@@ -4887,6 +4887,22 @@ test(
 			check(roof == math.max(1, math.floor(ThrowRules.BossIncome(1) + 0.5)) and roof > 0, "доход босса")
 			check(A:GetAttribute("Income") == before + roof, "доход босса не в общем доходе")
 			local text = AnnounceService.BossText(A.Name, 1)
+			-- без спойлера: до конца показа капсула скрыта и объявлений нет
+			check(ThrowService.Veiled(A), "капсула не скрыта до конца показа")
+			check(not B:WasNotified(text) and #published == 0, "босс объявлен до конца показа")
+			local carried = ItemRegistry.Get(result.uid)
+			local seen = 0
+			for _, d in if carried and carried.part then carried.part:GetDescendants() else {} do
+				if d:IsA("BasePart") and d.Transparency < 1 then
+					seen += 1
+				end
+			end
+			check(
+				carried and carried.part and carried.part.Transparency == 1 and seen == 0,
+				"капсула видна до конца показа"
+			)
+			ThrowService.Handlers.Action(A, "Shown")
+			check(not ThrowService.Veiled(A), "завеса не снята по концу показа")
 			check(A:WasNotified(text) and B:WasNotified(text), "босс не объявлен всем")
 			check(
 				#published == 1 and published[1].boss == 1 and published[1].name == A.Name,
@@ -4918,6 +4934,11 @@ test(
 			throwRolls(0.1, 0, 0.9999999, 0.9)
 			local diamond = throwOnce(A, 1, "Mega", true)
 			check(diamond.floor == "Diamond" and diamond.boss == nil, "Алмазный не выпал")
+			check(
+				not B:WasNotified(AnnounceService.Text(A.Name, "Diamond")),
+				"Алмазный объявлен до конца показа"
+			)
+			ThrowService.Shown(A)
 			check(B:WasNotified(AnnounceService.Text(A.Name, "Diamond")), "Алмазный не объявлен")
 			ThrowService.SellCarried(A)
 			-- калибровка дохода по зонам (Config/Throw.IncomeK)

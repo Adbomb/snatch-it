@@ -6,6 +6,8 @@
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
 -- её берёт фильтр авто-продажи игрока (в том числе повтор «Уже есть»: в башне не бывает двух одинаковых этажей).
 -- Клиент только показывает: шкалу (ThrowState), полёт (ThrowFlight — всем, с ником) и экран выпадения (ThrowResult).
+-- Без спойлера (владелец 2026-11-28): капсула в руках скрыта (у всех), объявления (босс, Мифический, Алмазный) ждут —
+-- до конца показа у бросавшего (ThrowAction «Shown») или до Show.RevealAfter секунд; запись профиля — сразу.
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши.
@@ -67,6 +69,9 @@ local limiter = RateLimiter.new(GameConfig.RateLimits.Throw)
 local sessions: { [any]: Session } = {}
 local tokens = 0
 local itemsFolder: Folder? = nil
+-- Ждут конца показа: скрытая капсула (что было видно до завесы) и объявления.
+type Pending = { part: BasePart?, saved: { [Instance]: any }, announce: () -> (), token: number }
+local pending: { [any]: Pending } = {}
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -170,6 +175,46 @@ local function sendState(player: any, session: Session?)
 	})
 end
 
+-- Завеса: скрыть всё видимое у капсулы (части, наклейки, подписи), запомнив, как было.
+local function veil(part: BasePart): { [Instance]: any }
+	local saved: { [Instance]: any } = {}
+	local function hide(d: Instance)
+		local o = d :: any
+		if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then
+			saved[d] = o.Transparency
+			o.Transparency = 1
+		elseif d:IsA("LayerCollector") or d:IsA("Highlight") or d:IsA("Light") or d:IsA("ParticleEmitter") then
+			saved[d] = o.Enabled
+			o.Enabled = false
+		end
+	end
+	hide(part)
+	for _, d in part:GetDescendants() do
+		hide(d)
+	end
+	return saved
+end
+
+-- Показ у бросавшего кончился (или вышло время): капсула видна всем, объявления уходят.
+local function reveal(player: any)
+	local p = pending[player]
+	if not p then
+		return
+	end
+	pending[player] = nil
+	for d, v in p.saved do
+		local o = d :: any
+		if d.Parent or d == p.part then
+			if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then
+				o.Transparency = v
+			else
+				o.Enabled = v
+			end
+		end
+	end
+	p.announce()
+end
+
 -- Полёт виден всем (ник над Ловибумом): каждому игроку сервера и бросавшему (тестового игрока нет в Players).
 local function broadcastFlight(player: any, payload: { [string]: any })
 	local sent = false
@@ -252,8 +297,12 @@ local function resolve(session: Session, quality: number)
 
 	-- реестр: капсула в руки (если не продана)
 	local uid: string? = nil
+	local hidden: BasePart? = nil
+	local saved: { [Instance]: any } = {}
 	if not sold then
 		local part = ItemFactory.Create(itemId)
+		saved = veil(part) -- до конца показа капсулу не видит никто (иначе приз виден до полёта)
+		hidden = part
 		local root = Validate.GetLiveRoot(player)
 		part.Anchored = true
 		part.CFrame = if root then root.CFrame * CFrame.new(0, 0, -3) else CFrame.new(MapLayout.ThrowSpot)
@@ -287,9 +336,27 @@ local function resolve(session: Session, quality: number)
 	end
 	if boss then
 		IncomeService.Handlers.Refresh(player)
-		AnnounceService.BossWon(player, zone)
 	end
-	AnnounceService.FloorWon(player, floor)
+	reveal(player) -- прошлая завеса (если клиент не сообщил) — снимается сейчас
+	tokens += 1
+	local token = tokens
+	pending[player] = {
+		part = hidden,
+		saved = saved,
+		token = token,
+		announce = function()
+			if boss then
+				AnnounceService.BossWon(player, zone)
+			end
+			AnnounceService.FloorWon(player, floor)
+		end,
+	}
+	task.delay(Throw.Show.RevealAfter, function()
+		local p = pending[player]
+		if p and p.token == token then
+			reveal(player)
+		end
+	end)
 	DataService.RequestSave(player)
 	ShopService.Sync(player) -- запас Ловибумов и монеты — клиенту
 	Log.Debug(
@@ -475,6 +542,8 @@ local function onAction(player: any, action: any, a: any, b: any)
 		ThrowService.SetAutoSell(player, a)
 	elseif action == "Roof" then
 		ThrowService.SetRoof(player, a)
+	elseif action == "Shown" then
+		reveal(player) -- показ кончился: капсула видна, объявления уходят
 	else
 		Log.Warn(
 			"ThrowService",
@@ -489,6 +558,17 @@ end
 -- Игрок вышел или погиб: шкала снимается, Ловибум не тратится.
 function ThrowService.OnPlayerRemoving(player: any)
 	sessions[player] = nil
+	reveal(player) -- вышел во время показа: объявления всё равно уходят
+end
+
+-- Показ кончился (тесты; клиент шлёт ThrowAction «Shown»).
+function ThrowService.Shown(player: any)
+	reveal(player)
+end
+
+-- Ждёт ли бросок конца показа (капсула скрыта, объявления не ушли).
+function ThrowService.Veiled(player: any): boolean
+	return pending[player] ~= nil
 end
 
 function ThrowService.Init()
