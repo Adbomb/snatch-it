@@ -1922,75 +1922,91 @@ def gold_mound(a, r=1.75, coins=((-1.4, -1.0, 20), (1.35, -1.1, -30), (0.95, -1.
     return 0.34
 
 
-# ── 24. Поезд-монстр: нос красного вагона метро стал огромной зубастой мордой — фары-глаза со злыми бровями,
-#        пасть-кабина с клыками (нижняя челюсть открывается), из боковых окон выглядывают крысята; рельсы на золоте ──
+# ── 24. Поезд-монстр v2 (владелец 2026-11-28: прежний — красный вагон с зубастой пастью — похож на известного
+#        персонажа-мем; без клыкастой пасти, другой силуэт и цвет): низкий бирюзовый поезд-сороконожка из двух вагонов
+#        на шести коротких лапах; нос — две круглые фары-глаза с сонными веками и маленькая улыбка, жёлтый
+#        скотосбрасыватель-«усы», на крыше два токоприёмника-усика; из окон выглядывают крысята. Задний вагон —
+#        своя часть (виляет, как хвост). На золоте без рельсов ──
 
 
 def monster_train():
     a = S.Art("Art_MonsterTrain", ring_z0=1.4)
-    a.paint("car", "D8352A", rings=True)
-    for key, code in RUNNER_PAINT + (("carD", "A11E2B"), ("cream", "EFE3C2"), ("window", "FFD86B"), ("mouth", "2A0E14"),
-                                     ("tongue", "F06A86"), ("lamp", "FFF3B0"), ("wheel", "2B2F38"), ("wood", "8A5A34"),
-                                     ("rail", "C3CAD4"), ("metal", "C3CAD4")):
+    a.paint("car", "2FB5A3", rings=True)
+    for key, code in RUNNER_PAINT + (("carD", "1C7D72"), ("cream", "F6E7B8"), ("window", "FFE07A"),
+                                     ("lamp", "FFF8D6"), ("bumper", "FFC23A"), ("foot", "F28C28"), ("legC", "1C7D72"),
+                                     ("tip", "FF6F91"), ("smile", "17423C"), ("metal", "C3CAD4"), ("tail", "FF5A4E")):
         a.paint(key, code)
     top = gold_mound(a)
-    sparkle(a, "glint", (1.45, -0.7, 3.4), 0.3)
+    sparkle(a, "glint", (1.45, -0.7, 3.0), 0.3)
     turn = tilt((0, 0, 0), "Z", 26)
-    rails(a, top, 1.5, 0.0, turn)
-    zb = top + 0.2
-    for x in (-0.55, 0.75):  # тележки с колёсами — свои части
-        part(a, "WheelF" if x < 0 else "WheelB", "Body", tuple(turn @ Vector((x, 0, zb + 0.24))))
-        a.transform = turn
-        a.box("metal", x - 0.3, x + 0.3, -0.45, 0.45, zb + 0.3, zb + 0.42, bevel=0)
-        for dx in (-0.18, 0.18):
-            for s in (-1, 1):
-                y0, y1 = sorted((s * 0.38, s * 0.48))
-                disc(a, "wheel", x + dx, zb + 0.22, 0.18, y0, y1, n=6, axis="y", bevel=0)
-        a.transform = None
-    # Вагон: кузов, кремовая полоса, окна с крысятами, крыша; нос — морда.
-    part(a, "Body", "Stand", tuple(turn @ Vector((0, 0, zb + 0.42))))
+    zb = top + 0.24  # низ вагонов: под ними короткие лапы
+    # Передний вагон (Body): низкий кузов, кремовая полоса, крыша-скат, окно с крысёнком, усики на крыше.
+    part(a, "Body", "Stand", tuple(turn @ Vector((-0.3, 0, zb + 0.3))))
     a.transform = turn
-    a.box("car", -0.95, 1.35, -0.58, 0.58, zb + 0.4, zb + 1.95)
-    a.box("cream", -0.97, 1.37, -0.6, 0.6, zb + 0.95, zb + 1.05, bevel=0)
-    a.frustum("metal", (-0.95, 1.35, -0.58, 0.58), (-0.85, 1.25, -0.42, 0.42), zb + 1.93, zb + 2.1)
+    a.box("car", -1.1, 0.38, -0.46, 0.46, zb, zb + 0.74)
+    a.box("cream", -1.12, 0.4, -0.48, 0.48, zb + 0.24, zb + 0.32, bevel=0)
+    a.frustum("carD", (-1.1, 0.38, -0.46, 0.46), (-0.98, 0.28, -0.3, 0.3), zb + 0.72, zb + 0.86)
     for s in (-1, 1):
-        y0, y1 = sorted((s * 0.58, s * 0.61))
-        for x in (-0.25, 0.4, 1.0):
-            a.box("window", x - 0.2, x + 0.18, y0, y1, zb + 1.2, zb + 1.7, bevel=0)
-    # Морда спереди (−x): брови, пасть с клыками сверху, язык.
-    a.box("carD", -1.25, -0.9, -0.58, 0.58, zb + 0.42, zb + 1.93)
-    a.box("mouth", -1.28, -1.2, -0.48, 0.48, zb + 0.7, zb + 1.28, bevel=0)
-    for i, y in enumerate((-0.36, -0.18, 0.0, 0.18, 0.36)):
-        a.frustum("white", (-1.36, -1.24, y - 0.08, y + 0.08), (-1.3, -1.3, y, y), zb + 1.3 + 0.006 * (i % 2),
-                  zb + 1.02 - 0.06 * (i % 2), bevel=0)  # основания через одно на разной высоте
+        y0, y1 = sorted((s * 0.46, s * 0.49))
+        for x in (-0.66, -0.2, 0.16):
+            a.box("window", x - 0.15, x + 0.15, y0, y1, zb + 0.4, zb + 0.64, bevel=0)
+        # усики-токоприёмники: тонкая стойка вперёд-вверх и розовый шарик
+        bar(a, "metal", (-0.7, s * 0.14, zb + 0.84), (-1.02, s * 0.3, zb + 1.22), 0.05, 0.05, bevel=0)
+        a.box("tip", -1.1, -0.94, s * 0.3 - 0.08, s * 0.3 + 0.08, zb + 1.17, zb + 1.31)
+    # Нос: скруглённый щит, маленькая улыбка (без зубов), щёчки
+    a.box("carD", -1.24, -1.08, -0.42, 0.42, zb + 0.04, zb + 0.7)
+    bar(a, "smile", (-1.26, -0.14, zb + 0.24), (-1.26, 0.0, zb + 0.17), 0.05, 0.05, bevel=0)
+    bar(a, "smile", (-1.26, 0.0, zb + 0.17), (-1.26, 0.14, zb + 0.24), 0.05, 0.05, bevel=0)
     for s in (-1, 1):
-        bar(a, "dark", (-1.3, s * 0.1, zb + 1.86), (-1.3, s * 0.52, zb + 1.74), 0.1, 0.08, bevel=0)
+        a.box("tip", -1.26, -1.24, s * 0.3 - 0.07, s * 0.3 + 0.07, zb + 0.2, zb + 0.28, bevel=0)
+    # сцепка и задний вагон — часть Tail (виляет)
+    a.box("metal", 0.36, 0.56, -0.12, 0.12, zb + 0.16, zb + 0.3, bevel=0)
     a.transform = None
-    for s in (-1, 1):  # фары-глаза
-        part(a, "EyeL" if s < 0 else "EyeR", "Body", tuple(turn @ Vector((-1.3, s * 0.3, zb + 1.55))))
-        a.transform = turn
-        disc(a, "lamp", zb + 1.55, s * 0.3, 0.17, -1.38, -1.24, n=8, axis="x")
-        disc(a, "dark", zb + 1.52, s * 0.3 - s * 0.04, 0.07, -1.41, -1.37, n=8, axis="x", bevel=0)
-        a.transform = None
-    part(a, "Jaw", "Body", tuple(turn @ Vector((-0.95, 0, zb + 0.62))))
+    part(a, "Tail", "Body", tuple(turn @ Vector((0.5, 0, zb + 0.25))))
     a.transform = turn
-    a.box("carD", -1.4, -0.92, -0.56, 0.56, zb + 0.32, zb + 0.66)
-    for i, y in enumerate((-0.3, -0.1, 0.1, 0.3)):
-        a.frustum("white", (-1.38, -1.26, y - 0.08, y + 0.08), (-1.32, -1.32, y, y), zb + 0.66, zb + 0.9 + 0.05 * (i % 2),
-                  bevel=0)
-    a.box("tongue", -1.34, -1.0, -0.26, 0.26, zb + 0.62, zb + 0.72, bevel=0)
+    a.box("car", 0.54, 1.74, -0.43, 0.43, zb + 0.02, zb + 0.68)
+    a.box("cream", 0.52, 1.76, -0.45, 0.45, zb + 0.22, zb + 0.3, bevel=0)
+    a.frustum("carD", (0.54, 1.74, -0.43, 0.43), (0.64, 1.62, -0.28, 0.28), zb + 0.66, zb + 0.8)
+    for s in (-1, 1):
+        y0, y1 = sorted((s * 0.43, s * 0.46))
+        for x in (0.86, 1.4):
+            a.box("window", x - 0.15, x + 0.15, y0, y1, zb + 0.36, zb + 0.58, bevel=0)
+    a.box("carD", 1.72, 1.82, -0.32, 0.32, zb + 0.08, zb + 0.6)
+    for s in (-1, 1):
+        a.box("tail", 1.81, 1.85, s * 0.2 - 0.07, s * 0.2 + 0.07, zb + 0.4, zb + 0.52, bevel=0)
     a.transform = None
-    # Крысята в окнах — свои части (выглядывают).
-    for k, (x, s) in enumerate(((-0.25, -1), (0.4, -1), (1.0, 1))):
-        c = Vector((x, s * 0.66, zb + 1.42))
-        part(a, f"Rat{k + 1}", "Body", tuple(turn @ (c + Vector((0, -s * 0.1, -0.2)))))
+    # Фары-глаза: круглые, сонные веки сверху (цвет носа), зрачки смотрят чуть вверх
+    for s in (-1, 1):
+        part(a, "EyeL" if s < 0 else "EyeR", "Body", tuple(turn @ Vector((-1.24, s * 0.2, zb + 0.46))))
+        a.transform = turn
+        disc(a, "lamp", zb + 0.46, s * 0.2, 0.19, -1.34, -1.22, n=8, axis="x")
+        disc(a, "dark", zb + 0.49, s * 0.2 + s * 0.03, 0.085, -1.37, -1.33, n=8, axis="x", bevel=0)
+        a.box("carD", -1.38, -1.22, s * 0.2 - 0.21, s * 0.2 + 0.21, zb + 0.54, zb + 0.68)
+        a.transform = None
+    # Скотосбрасыватель-«усы» (Jaw): жёлтый клин внизу носа, шевелится
+    part(a, "Jaw", "Body", tuple(turn @ Vector((-1.12, 0, zb + 0.06))))
+    a.transform = turn
+    a.frustum("bumper", (-1.5, -1.12, -0.44, 0.44), (-1.26, -1.12, -0.36, 0.36), top + 0.02, zb + 0.1)
+    a.transform = None
+    # Шесть коротких лап: пара у носа и в середине переднего вагона, пара под задним (родитель Tail)
+    for name, parent, x in (("LegF", "Body", -0.7), ("LegM", "Body", 0.05), ("LegB", "Tail", 1.2)):
+        for s in (-1, 1):
+            part(a, f"{name}{'L' if s < 0 else 'R'}", parent, tuple(turn @ Vector((x, s * 0.32, zb + 0.04))))
+            a.transform = turn
+            a.box("legC", x - 0.08, x + 0.08, s * 0.32 - 0.08, s * 0.32 + 0.08, top + 0.08, zb + 0.06)
+            a.box("foot", x - 0.18, x + 0.12, s * 0.32 - 0.11, s * 0.32 + 0.11, top, top + 0.1)
+            a.transform = None
+    # Крысята в окнах (выглядывают)
+    for k, (x, s) in enumerate(((-0.2, -1), (1.4, 1))):
+        c = Vector((x, s * 0.54, zb + 0.5))
+        part(a, f"Rat{k + 1}", "Body" if k == 0 else "Tail", tuple(turn @ (c + Vector((0, -s * 0.1, -0.2)))))
         a.transform = turn @ tilt(tuple(c), "Z", 0 if s < 0 else 180)
-        rat_head(a, tuple(c), 0.42, look=(0.3, 0.4))
+        rat_head(a, tuple(c), 0.32, look=(0.3, 0.4))
         for e in (-1, 1):
-            rat_ear(a, tuple(c), 0.42, e)
+            rat_ear(a, tuple(c), 0.32, e)
         a.transform = None
-    a.pose = {"Jaw": ((0, 20, 0), (0, 0, 0)), "EyeL": ((15, 0, 0), (0, 0, 0)), "Rat1": ((0, 0, 0), (0, 0, 0.1)),
-              "Rat2": ((0, 0, 20), (0, 0, 0)), "WheelF": ((0, 40, 0), (0, 0, 0))}
+    a.pose = {"Tail": ((0, 0, 12), (0, 0, 0)), "Jaw": ((0, 10, 0), (0, 0, 0)), "LegFL": ((0, 25, 0), (0, 0, 0)),
+              "LegMR": ((0, -25, 0), (0, 0, 0)), "Rat1": ((0, 0, 0), (0, 0, 0.1))}
     return a
 
 
