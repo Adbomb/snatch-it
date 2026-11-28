@@ -375,6 +375,51 @@ function BossService.BuildPersonal(zone: number, home: CFrame, parent: Instance)
 	return build(zone, home, parent)
 end
 
+-- Копия босса для показа поимки у клиента (D75: босс выпал при броске): та же модель, но без движения, тега и ИИ —
+-- ReplicatedStorage.BossPreviews.Boss<N>, корень закреплён, суставы скелета работают (позы ставит клиент). Строится
+-- один раз на зону: в мире далеко внизу (сборке нужен Workspace), затем переносится. Зон без модели — nil.
+function BossService.Preview(zone: number): Model?
+	if not RIGS[zone] or not BossModels[zone] then
+		return nil
+	end
+	local folder = ReplicatedStorage:FindFirstChild("BossPreviews")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "BossPreviews"
+		folder.Parent = ReplicatedStorage
+	end
+	local name = ("Boss%d"):format(zone)
+	local have = folder:FindFirstChild(name)
+	if have then
+		return have :: Model
+	end
+	local holder = Instance.new("Folder")
+	holder.Name = "BossPreviewBuild"
+	holder.Parent = workspace
+	local ok, boss = pcall(build, zone, CFrame.new(0, -4000, 0), holder)
+	if not ok or not boss then
+		holder:Destroy()
+		warn("[BossService] копия босса для показа не собрана:", boss)
+		return nil
+	end
+	local model = boss.model
+	CollectionService:RemoveTag(model, TAG)
+	for _, d in model:GetDescendants() do
+		if d:IsA("AlignPosition") or d:IsA("AlignOrientation") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		end
+	end
+	boss.root.Anchored = true
+	model.Name = name
+	model.Parent = folder
+	holder:Destroy()
+	return model
+end
+
 -- Рост босса стоя (от земли до макушки по габаритам частей скелета), стадов: над ним — полоска HP.
 function BossService.Height(boss: Boss): number
 	local top = 0

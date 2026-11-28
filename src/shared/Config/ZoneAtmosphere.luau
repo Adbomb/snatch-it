@@ -33,6 +33,42 @@ ZoneAtmosphere.Profiles = {
 		ColorCorrection = { TintColor = Color3.new(0.92, 0.96, 1), Brightness = -0.04 },
 		Aurora = true,
 	} :: Profile,
+	-- Трасса броска D75 (владелец 2026-11-28): у каждой зоны свой свет, полы в полёте — насыщеннее. Зоны 1–3 — только
+	-- насыщенность; дальше — оттенок и свет биома (Пустыня — тёплый, Джунгли — зелёный, Банк — тёмный с золотом,
+	-- Вулкан — красный, Космопорт — холодный синий, Замок — сиреневые сумерки).
+	[1] = { ColorCorrection = { Saturation = 0.15 } } :: Profile,
+	[2] = { ColorCorrection = { Saturation = 0.15, TintColor = Color3.new(1, 0.98, 0.95) } } :: Profile,
+	[3] = { ColorCorrection = { Saturation = 0.12, TintColor = Color3.new(0.95, 0.97, 1) } } :: Profile,
+	[4] = {
+		OutdoorAmbient = Color3.new(0.62, 0.52, 0.38),
+		ColorCorrection = { Saturation = 0.2, TintColor = Color3.new(1, 0.95, 0.86), Contrast = 0.05 },
+	} :: Profile,
+	[6] = {
+		OutdoorAmbient = Color3.new(0.4, 0.55, 0.38),
+		ColorCorrection = { Saturation = 0.25, TintColor = Color3.new(0.93, 1, 0.92), Contrast = 0.06 },
+	} :: Profile,
+	[7] = {
+		Ambient = Color3.new(0.3, 0.28, 0.25),
+		OutdoorAmbient = Color3.new(0.42, 0.38, 0.3),
+		ColorCorrection = {
+			Saturation = 0.15,
+			TintColor = Color3.new(1, 0.95, 0.84),
+			Brightness = -0.05,
+			Contrast = 0.1,
+		},
+	} :: Profile,
+	[8] = {
+		OutdoorAmbient = Color3.new(0.6, 0.36, 0.3),
+		ColorCorrection = { Saturation = 0.25, TintColor = Color3.new(1, 0.88, 0.82), Contrast = 0.1 },
+	} :: Profile,
+	[9] = {
+		OutdoorAmbient = Color3.new(0.38, 0.42, 0.62),
+		ColorCorrection = { Saturation = 0.2, TintColor = Color3.new(0.88, 0.92, 1), Contrast = 0.08 },
+	} :: Profile,
+	[10] = {
+		OutdoorAmbient = Color3.new(0.5, 0.42, 0.6),
+		ColorCorrection = { Saturation = 0.2, TintColor = Color3.new(0.95, 0.9, 1), Brightness = -0.03 },
+	} :: Profile,
 }
 
 -- Сияние (второй заход 2026-11-25: «мягкое», не бруски): каждая лента — луч Beam без текстуры, изогнутый

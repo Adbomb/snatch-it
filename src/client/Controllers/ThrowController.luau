@@ -5,18 +5,22 @@
 -- название зоны) → удар → затемнение → низкая дальняя камера медленно наезжает на Ловибум, сверху «1 из N», слева
 -- выходит монстр, имя открывается по буквам → «Удача!», вспышка, лучи, столб света, карточка (редкость этажа, имя,
 -- доход, «Новинка!») → монстра втягивает в Ловибум (решение владельца: монстр попадает в Ловибум), тот
--- захлопывается → белая вспышка, игрок снова у края с капсулой в руках.
+-- захлопывается → белая вспышка, игрок снова у края с капсулой в руках. Втягивание — по редкости (решение
+-- владельца 2026-11-28): обычное — луч, отрыв, сплющивание-вытягивание, спираль, хлопок; редкое — существо
+-- сопротивляется, Ловибум качается 3 раза и щёлкает; босс — 3 попытки вырваться, «ПОЙМАН!». Исход решён сервером.
 -- Результат решает сервер (ThrowAction → ThrowState / ThrowResult); здесь только показ. Всё движение считается каждый
 -- кадр по времени (кривые и пружины), склеек, кроме затемнений, нет. Бросается Ловибум старшего уровня, до зоны
 -- которого игрок добивает (выбора на экране броска нет — как в записи).
--- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, Util/Spring, Shared/ThrowRules, CatchRules, GameTime,
--- Config (GameConfig, Items, FloorRarity, UITokens, Catch, LovibumRigs), Remotes.
+-- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, Util/Spring, Shared/ThrowRules, CatchRules,
+-- GameTime, NumberFormat, TextCase, Config (GameConfig, Items, FloorRarity, Rarities, BossModels, UITokens, Catch,
+-- LovibumRigs), Remotes.
 
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -24,16 +28,21 @@ local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Items = require(Config:WaitForChild("Items"))
 local FloorRarity = require(Config:WaitForChild("FloorRarity"))
+local Rarities = require(Config:WaitForChild("Rarities"))
+local BossModels = require(Config:WaitForChild("BossModels"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local Catch = require(Config:WaitForChild("Catch"))
 local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
+local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
+local TextCase = require(Shared:WaitForChild("TextCase"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
 
 local Client = script.Parent.Parent
 local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumModel"))
+local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
 local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
@@ -42,6 +51,7 @@ local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
 
 local Throw = GameConfig.Throw
 local Show = Throw.Show
+local Capture = Show.Capture
 local player = Players.LocalPlayer
 
 local ThrowController = {}
@@ -77,6 +87,9 @@ local C = {
 	ShortLook = Vector3.new(2, 1.8, 0), -- от Ловибума
 	ShortFov = 58,
 	MonsterFrom = Vector3.new(7, 0, -16), -- откуда выходит монстр (от Ловибума): из-за левого края кадра
+	CaptureEye = Vector3.new(-1.2, 2.9, -13.5), -- втягивание (полное шоу): от середины между Ловибумом и существом
+	CaptureLook = Vector3.new(0, 2.4, 0),
+	CaptureFov = 52,
 	Hidden = Vector3.new(0, -300, 0), -- где монстр ждёт выхода (не виден)
 	MonsterGap = 1.6, -- зазор между монстром и Ловибумом
 	Hops = 6,
@@ -110,6 +123,7 @@ local ball: Model? = nil -- Ловибум показа
 local ballKind = "Boom"
 local monster: Model? = nil
 local monsterInfo: any = nil
+local monsterBoss = false -- в сцене босс (копия из BossPreviews), а не существо
 local fxFolder: Folder? = nil
 local fx: { (number) -> boolean } = {} -- эффекты: шаг(dt) → false, когда закончился
 local scene: any = nil -- текущая сцена показа: { name, t, ... }
@@ -119,6 +133,17 @@ local walkWas: number? = nil -- скорость персонажа до шка�
 local released = false -- игрок отпустил движение после выхода на полосу: новое движение — отмена шкалы
 local movedFor = 0
 local kindsAt = 0
+
+-- Звук сцены поимки: ID — GameConfig.Sounds.Capture (пока пусто — тишина).
+local function sound(key: string)
+	local id = (GameConfig.Sounds.Capture :: any)[key]
+	if type(id) == "string" and id ~= "" then
+		local s = Instance.new("Sound")
+		s.SoundId = id
+		SoundService:PlayLocalSound(s)
+		Debris:AddItem(s, 8)
+	end
+end
 
 -- ── кривые ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 local function smooth(t: number): number
@@ -344,7 +369,7 @@ end
 
 -- Полное шоу: сцена темнеет и насыщается (ColorCorrection у этого клиента) и края экрана затемняются. k: 0…1.
 local mood: ColorCorrectionEffect? = nil
-local function setMood(k: number)
+local function setMood(k: number, flicker: number?)
 	local amount = math.clamp(k, 0, 1)
 	if amount <= 0 then
 		if mood then
@@ -361,7 +386,7 @@ local function setMood(k: number)
 		effect.Parent = Lighting
 		mood = effect
 	end
-	effect.Brightness = -0.1 * amount
+	effect.Brightness = -0.1 * amount + (flicker or 0)
 	effect.Contrast = 0.18 * amount
 	effect.Saturation = 0.4 * amount
 	ThrowHud.Vignette(amount)
@@ -439,29 +464,70 @@ local function tumbleBall(at: Vector3, turn: CFrame, scale: number)
 end
 
 -- Монстр показа: копия предмета из ItemPreviews (как в инвентаре), без столкновений.
+local function adopt(source: Model, height: number, width: number): any
+	local model = source:Clone()
+	local root = model.PrimaryPart or model:FindFirstChild(source.Name) or model:FindFirstChild("Root")
+	model.Name = "Monster"
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			d.Massless = true
+			d.Anchored = d == root -- суставы двигают части, закреплён только корень (позы — CaptureFx.Joints)
+		elseif d:IsA("LayerCollector") or d:IsA("ProximityPrompt") or d:IsA("BaseScript") then
+			d:Destroy()
+		end
+	end
+	if not root then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+			end
+		end
+	end
+	local _, size = model:GetBoundingBox()
+	-- рост — height, но плоское и длинное существо не шире width (иначе закрывает кадр)
+	local w = math.max(size.X, size.Z)
+	local fit = math.min(height / math.max(0.5, size.Y), width / math.max(0.5, w))
+	local base = math.clamp(fit, 0.05, 9)
+	model.Parent = effects()
+	monster = model
+	return { base = base, width = w }
+end
+
 local function makeMonster(itemId: string): any
 	local previews = ReplicatedStorage:FindFirstChild("ItemPreviews")
 	local source = previews and previews:FindFirstChild(itemId)
 	if not (source and source:IsA("Model")) then
 		return nil
 	end
-	local model = source:Clone()
-	model.Name = "Monster"
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") then
-			ghost(d)
-		elseif d:IsA("LayerCollector") or d:IsA("ProximityPrompt") or d:IsA("BaseScript") then
-			d:Destroy()
+	monsterBoss = false
+	return adopt(source, Show.MonsterHeight, Show.MonsterWidth)
+end
+
+-- Босс выпал: в сцене — его копия (сервер кладёт в BossPreviews); нет модели — существо.
+local function makeCreature(r: any): any
+	if r.boss then
+		local folder = ReplicatedStorage:FindFirstChild("BossPreviews")
+		local source = folder and folder:FindFirstChild(("Boss%d"):format(r.boss))
+		if source and source:IsA("Model") then
+			local info = adopt(source, Show.BossHeight, Show.BossWidth)
+			monsterBoss = true
+			return info
 		end
 	end
-	local _, size = model:GetBoundingBox()
-	-- рост — Show.MonsterHeight, но плоское и длинное существо не шире Show.MonsterWidth (иначе закрывает кадр)
-	local width = math.max(size.X, size.Z)
-	local fit = math.min(Show.MonsterHeight / math.max(0.5, size.Y), Show.MonsterWidth / math.max(0.5, width))
-	local base = math.clamp(fit, 0.3, 9)
-	model.Parent = effects()
-	monster = model
-	return { base = base, width = width }
+	return makeMonster(r.itemId)
+end
+
+-- Куда смотрит существо: между Ловибумом и камерой (¾ к зрителю — видно морду).
+local function faceBetween(toBall: Vector3, toCamera: Vector3, share: number): Vector3
+	local a = Vector3.new(toBall.X, 0, toBall.Z)
+	local b = Vector3.new(toCamera.X, 0, toCamera.Z)
+	a = if a.Magnitude > 1e-3 then a.Unit else Vector3.xAxis
+	b = if b.Magnitude > 1e-3 then b.Unit else a
+	return a:Lerp(b, share)
 end
 
 -- Поставить монстра: низ в точке at, лицом по dir, масштаб k (от размера показа).
@@ -552,6 +618,7 @@ local function restore()
 		monster = nil
 	end
 	monsterInfo = nil
+	monsterBoss = false
 	clearFx()
 	setMood(0)
 	roll = 0
@@ -703,16 +770,34 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	end
 	ThrowHud.Flash(0.75, 0.45, Color3.fromRGB(255, 244, 214))
 	if stop and not short then -- полное шоу: столб света, искры и вращающиеся лучи за существом
-		pillar(stop, if monsterInfo then monsterInfo.width * monsterInfo.base * 0.8 else 3, Show.Card + Show.Suck)
+		pillar(stop, if monsterInfo then monsterInfo.width * monsterInfo.base * 0.8 else 3, Show.Card + 1)
 		burst(stop + Vector3.new(0, 2, 0), Color3.new(1, 1, 1), 26, SPARKLES, 18, 1.1)
 		rays(stop + Vector3.new(0, 2.8, 0), Vector3.new(0, 0, 3), rarity, 24)
 	end
-	local K = UITokens.Throw.Card
+	local T = UITokens.Throw
+	local floorName = FloorRarity.Names[r.floor] or ""
+	local floorColor = T.FloorColors[r.floor] or Color3.new(1, 1, 1)
+	local sub = ('Редкость: <font color="#%s">%s</font>  •  <font color="#%s">%s этаж</font>'):format(
+		rarity:ToHex(),
+		Rarities.Names[r.rarity] or r.rarity,
+		floorColor:ToHex(),
+		floorName
+	)
+	if r.boss then
+		local boss = BossModels[r.boss]
+		sub ..= ("  •  + босс «%s»"):format(if boss then boss.name else "?")
+	end
+	local K = T.Card
 	ThrowHud.Card({
-		{ text = FloorRarity.Names[r.floor] or "", color = rarity },
-		{ text = if def then def.displayName else "???", color = K.NameColor },
-		{ text = ("+%s/с"):format(tostring(r.income)), color = K.IncomeColor },
-	}, if r.sold then "Продано" elseif r.duplicate then "Уже есть" else "Новое!")
+		floor = r.floor,
+		floorName = floorName,
+		header = T.Header.Words[r.floor] or (TextCase.Upper(floorName) .. T.Header.Suffix),
+		sub = sub,
+		name = if def then def.displayName else "???",
+		income = ("+%s/с"):format(NumberFormat.Short(r.income)),
+		badge = if r.sold then "Продано" elseif r.duplicate then "Уже есть" else "Новое!",
+		badgeColor = if r.sold then K.BadgeSold elseif r.duplicate then K.BadgeHave else K.BadgeNew,
+	})
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
@@ -859,17 +944,17 @@ local function stepSlide(dt: number, s: any)
 	eye.speed, look.speed = 5, 8
 	aimCamera(dt, ground + C.SideEye, ground + C.SideLook, C.ChaseFov - 14)
 	if not isFull(result) then -- обычный результат: коротко — вспышка, существо рядом с Ловибумом, доход
-		if s.t >= Show.Slide then
+		if s.t >= Show.Slide * 0.6 then
 			if s.trail then
 				s.trail:Destroy()
 			end
-			monsterInfo = makeMonster(result.itemId)
+			monsterInfo = makeCreature(result)
 			local halfWidth = if monsterInfo then monsterInfo.width * monsterInfo.base / 2 else 2
 			beginCard(s.rest, s.rest + Vector3.new(C.MonsterGap + halfWidth, 0, 0.4), true, false)
 		end
 		return
 	end
-	local out = (s.t - Show.Slide - 0.25) / Show.Dip
+	local out = (s.t - Show.Slide * 0.55) / Show.Dip
 	ThrowHud.Fade(smooth(out))
 	if out >= 1 then
 		ThrowHud.Flight(false)
@@ -877,7 +962,7 @@ local function stepSlide(dt: number, s: any)
 			s.trail:Destroy()
 		end
 		local def = Items[result.itemId]
-		monsterInfo = makeMonster(result.itemId)
+		monsterInfo = makeCreature(result)
 		local name = if def then def.displayName else "???"
 		local letters: { string } = {}
 		for _, code in utf8.codes(name) do
@@ -939,46 +1024,46 @@ local function stepApproach(dt: number, s: any)
 	setMood(smooth(k / 0.25))
 	local rest = s.rest
 	placeBall(CFrame.new(rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
-	-- монстр: выходит на 0.42…0.66, дальше стоит и слегка покачивается
-	if not monsterInfo and k < 0.42 then -- модель монстра могла ещё не прийти с сервера
-		monsterInfo = makeMonster(result.itemId)
+	-- монстр выходит сразу (0…0.32), дальше стоит и слегка покачивается
+	if not monsterInfo then -- модель монстра могла ещё не прийти с сервера
+		monsterInfo = makeCreature(result)
 		if monsterInfo then
 			s.stop = rest + Vector3.new(C.MonsterGap + monsterInfo.width * monsterInfo.base / 2, 0, 0.4)
 		end
 	end
-	local walk = smooth((k - 0.42) / 0.24)
+	local walk = smooth(k / 0.32)
 	local from = rest + C.MonsterFrom
 	local at = from:Lerp(s.stop, walk)
 	local hop = math.abs(math.sin(walk * math.pi * C.Hops)) * 0.8 * (1 - walk * 0.5)
 	local idle = if walk >= 1 then math.sin(s.t * 3) * 0.06 else 0
-	if k < 0.42 then
-		placeMonster(rest + C.Hidden, Vector3.new(-1, 0, 0), 1)
-	else
-		placeMonster(
-			at + Vector3.new(0, hop + math.max(0, idle), 0),
-			if walk < 1 then s.stop - from else rest - s.stop,
-			1
-		)
+	local scale0 = if monsterBoss then Show.BossHeight / Show.MonsterHeight else 1
+	local settle = smooth((k - 0.3) / 0.15)
+	local face = if walk < 1
+		then s.stop - from
+		else faceBetween(rest - s.stop, rest + C.MidEye * scale0 - s.stop, 0.65 * settle)
+	placeMonster(at + Vector3.new(0, hop + math.max(0, idle), 0), face, 1)
+	if s.joints then
+		s.joints:Pose(s.t, if walk < 1 then 0.6 else 0.15)
+	elseif monster then
+		s.joints = CaptureFx.Joints(monster, if monsterBoss then nil else result.itemId)
 	end
-	-- камера: наезд (до 0.62), затем средний план
-	if k < 0.62 then
-		local push = smooth(k / 0.62)
+	-- камера: наезд (до 0.4), затем средний план
+	local scale = if monsterBoss then Show.BossHeight / Show.MonsterHeight else 1
+	if k < 0.4 then
+		local push = smooth(k / 0.4)
 		aimCamera(
 			dt,
-			rest + C.FarEye:Lerp(C.NearEye, push),
+			rest + C.FarEye:Lerp(C.NearEye, push) * scale,
 			rest + Vector3.new(0, 1, 0):Lerp(C.NearLook, push),
 			C.RevealFov
 		)
 	else
-		aimCamera(dt, rest + C.MidEye, rest + C.MidLook, C.RevealFov)
+		aimCamera(dt, rest + C.MidEye * scale, rest + C.MidLook, C.RevealFov)
 	end
-	-- «1 из N»: до выхода монстра почти стоит, потом растёт до выпавшего; имя — по буквам с 0.62
-	local grow = if k < 0.42
-		then 0.1 * (k / 0.42)
-		elseif k < 0.62 then mix(0.1, 0.3, (k - 0.42) / 0.2)
-		else mix(0.3, 1, smooth((k - 0.62) / 0.36))
+	-- «1 из N» растёт с выходом монстра до выпавшего; имя — по буквам с 0.4
+	local grow = if k < 0.32 then mix(0.05, 0.3, k / 0.32) else mix(0.3, 1, smooth((k - 0.32) / 0.58))
 	local n = math.max(1, math.floor(result.oneIn ^ grow + 0.5))
-	local share = if k < 0.56 then -1 else (k - 0.64) / 0.32
+	local share = if k < 0.36 then -1 else (k - 0.4) / 0.5
 	ThrowHud.SetReveal(n, masked(s, share), n > s.shown)
 	s.shown = n
 	if not s.lucky and k > 0.9 and result.oneIn >= Show.LuckyFrom then
@@ -989,121 +1074,322 @@ local function stepApproach(dt: number, s: any)
 	if k >= 1 then
 		ThrowHud.SetReveal(result.oneIn, masked(s, 1), true)
 		beginCard(rest, s.stop, false, s.lucky)
+		scene.joints = s.joints
 	end
 end
 
--- Карточка: монстр стоит в столбе света.
+local beginCapture: (s: any) -> ()
+
+-- Карточка: монстр стоит; затем втягивание.
 local function stepCard(dt: number, s: any)
 	s.t += dt
 	local rest = s.rest
 	placeBall(CFrame.new(rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
 	if s.stop then
 		if not monsterInfo then -- модель могла ещё не прийти с сервера
-			monsterInfo = makeMonster(result.itemId)
+			monsterInfo = makeCreature(result)
 		end
 		local near = s.short and not s.far -- обычный результат: существо выскакивает рядом и смотрит в камеру
 		local grow = if near then math.max(0.05, backOut(s.t / 0.35)) else 1
-		local face = if near then rest + C.ShortEye - s.stop else rest - s.stop
+		local face = if near then rest + C.ShortEye - s.stop else faceBetween(rest - s.stop, C.CardEye, 0.65)
 		placeMonster(s.stop + Vector3.new(0, math.max(0, math.sin(s.t * 3) * 0.06), 0), face, grow)
-		if s.short and not s.far then
+		if monster and not s.joints then
+			s.joints = CaptureFx.Joints(monster, if monsterBoss then nil else result.itemId)
+		end
+		if s.joints then
+			s.joints:Pose(s.t + 3, 0.2)
+		end
+		if near then
 			aimCamera(dt, rest + C.ShortEye, rest + C.ShortLook, C.ShortFov)
 		else
-			aimCamera(dt, s.stop + C.CardEye, s.stop + C.CardLook, C.CardFov)
+			local scale = if monsterBoss then Show.BossHeight / Show.MonsterHeight else 1
+			aimCamera(dt, s.stop + C.CardEye * scale, s.stop + C.CardLook * scale, C.CardFov)
 		end
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
 	end
-	if s.short then -- обычный результат или пропуск: без втягивания
-		if s.t >= Show.Quick then
-			scene = { name = "Fade", t = 0 }
-		end
+	if s.t >= (if s.short and not s.far then Show.Quick else Show.Card) then
+		beginCapture(s)
+	end
+end
+
+-- Точка «внутри» Ловибума: туда влетает существо и оттуда бьёт луч.
+local function coreOf(rest: Vector3): Vector3
+	local rig = LovibumRigs.Types[ballKind]
+	return rest + Vector3.new(0, (if rig then rig.Size.Y else 1.3) * Show.LovibumScale * 0.55, 0)
+end
+
+-- Центр рамки существа (для луча) и его рост.
+local function monsterCentre(): (Vector3?, number)
+	if not monster then
+		return nil, 0
+	end
+	local cf, size = monster:GetBoundingBox()
+	return cf.Position, size.Y
+end
+
+-- Финальный рывок (общий для всех уровней): u 0…1. Сплющивание перед прыжком → отрыв и вытягивание вверх →
+-- спираль к Ловибуму с вытягиванием вдоль пути и уменьшением. Модель «запекается» в начале (неравный масштаб).
+local function pullIn(s: any, u: number)
+	if not monster then
 		return
 	end
-	if s.t >= Show.Card then
-		-- вихрь: искры летят к Ловибуму со сферы вокруг него
-		local shell = Instance.new("Part")
-		shell.Name = "Vortex"
-		shell.Shape = Enum.PartType.Ball
-		shell.Transparency = 1
-		shell.Size = Vector3.new(14, 14, 14)
-		shell.CFrame = CFrame.new(rest + Vector3.new(0, 2, 0))
-		ghost(shell)
-		shell.Parent = effects()
-		local sparks = Instance.new("ParticleEmitter")
-		sparks.Texture = SPARKLES
-		sparks.Shape = Enum.ParticleEmitterShape.Sphere
-		sparks.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-		sparks.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
-		sparks.Color = ColorSequence.new(glowOf(ballKind), Color3.new(1, 1, 1))
-		sparks.LightEmission = 1
-		sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
-		sparks.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.2, 0),
-			NumberSequenceKeypoint.new(1, 0.2),
-		})
-		sparks.Lifetime = NumberRange.new(0.4, 0.5)
-		sparks.Speed = NumberRange.new(14, 16)
-		sparks.Rate = 90
-		sparks.Parent = shell
-		if ball then
-			LovibumModel.SetLight(ball, 16, 2.4)
+	if not s.baked then
+		if s.joints then
+			s.joints:Rest()
 		end
-		scene = { name = "Suck", t = 0, rest = rest, from = s.stop, shell = shell, sparks = sparks }
+		local cf, size = monster:GetBoundingBox()
+		s.bakeCf = cf
+		s.half = size.Y / 2
+		s.baked = CaptureFx.Bake(monster, cf)
+		sound("Beam")
+	end
+	local base: CFrame = s.bakeCf
+	local start = base.Position
+	local core = s.core
+	if u < 0.25 then -- присед: сплющило
+		local q = math.sin(u / 0.25 * math.pi)
+		local long, side = CaptureFx.Squash(1 - 0.32 * q)
+		s.baked:Apply(base * CFrame.new(0, -s.half * (1 - long), 0), Vector3.new(side, long, side))
+	elseif u < 0.5 then -- отрыв: вверх, вытянуло
+		local v = easeOut((u - 0.25) / 0.25)
+		local long, side = CaptureFx.Squash(mix(1, 1.4, v))
+		local at = start + Vector3.new(0, 2.4 * v, 0) + (core - start) * 0.18 * v
+		s.baked:Apply(CFrame.new(at) * base.Rotation * CFrame.Angles(0, v * 1.2, 0), Vector3.new(side, long, side))
+	else -- спираль к Ловибуму
+		local v = easeIn((u - 0.5) / 0.5)
+		local lifted = start + Vector3.new(0, 2.4, 0) + (core - start) * 0.18
+		local along = lifted:Lerp(core, v)
+		local dir = core - along
+		dir = if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis
+		local right = dir:Cross(Vector3.yAxis)
+		right = if right.Magnitude > 1e-3 then right.Unit else Vector3.xAxis
+		local spin = v * math.pi * 5
+		local radius = 1.8 * (1 - v)
+		local swirl = (right * math.cos(spin) + right:Cross(dir) * math.sin(spin)) * radius
+		local shrink = mix(1, 0.05, v)
+		local long, side = CaptureFx.Squash(mix(1.4, 2.1, v))
+		s.baked:Apply(
+			CFrame.fromMatrix(along + swirl, right, dir) * CFrame.Angles(0, spin * 2, 0),
+			Vector3.new(side, long, side) * shrink
+		)
 	end
 end
 
--- Монстр попадает в Ловибум: тот раскрывается, монстра отрывает от земли, крутит и затягивает внутрь.
-local function stepSuck(dt: number, s: any)
-	s.t += dt
-	local k = math.clamp(s.t / Show.Suck, 0, 1)
-	local rest = s.rest
-	local rig = LovibumRigs.Types[ballKind]
-	local core = rest + Vector3.new(0, (if rig then rig.Size.Y else 1.3) * Show.LovibumScale * 0.6, 0)
-	local wobble = CFrame.Angles(0, math.pi, math.rad(5) * math.sin(s.t * 40) * k)
-	placeBall(CFrame.new(rest) * wobble, backOut(s.t / 0.25), Show.LovibumScale * (1 + 0.1 * k))
-	local pull = easeIn(k)
-	local at = s.from:Lerp(core, pull) + Vector3.new(0, math.sin(k * math.pi) * 2.2, 0)
-	placeMonster(at, rest - s.from, mix(1, 0.04, pull), CFrame.Angles(0, pull * math.pi * 9, math.rad(25) * k))
+-- Существо внутри: хлопок, Ловибум захлопывается, вспышка.
+local function popIn(s: any, big: boolean)
+	if monster then
+		monster:Destroy()
+		monster = nil
+	end
+	s.popped = true
+	s.poppedAt = s.t
+	if s.beam then
+		s.beam:Destroy()
+		s.beam = nil
+	end
+	ThrowHud.Flash(if big then 1 else 0.6, if big then 0.5 else 0.25)
+	ring(s.rest, glowOf(ballKind), 1, if big then 18 else 10, 0.55)
+	burst(s.core, glowOf(ballKind), if big then 40 else 22, SPARKLES, if big then 34 else 22, 1.1)
+	shake:Kick(Vector3.new(0, if big then 26 else 10, 0))
+	sound("Pop")
+	sound("Snap")
+end
+
+function beginCapture(s: any)
+	local tier = if result.boss then "Boss" elseif isFull(result) then "Rare" else "Normal"
+	local from = s.stop or (s.rest + Vector3.new(3, 0, 0.4))
+	if tier == "Boss" then
+		ThrowHud.CardDetails(false) -- долгая борьба: внизу свободно, заголовок и «1 из N» остаются
+	end
+	scene = {
+		name = "Capture",
+		t = 0,
+		tier = tier,
+		rest = s.rest,
+		from = from,
+		core = coreOf(s.rest),
+		beam = CaptureFx.Beam(effects(), glowOf(ballKind)),
+		joints = s.joints,
+		near = s.short and not s.far,
+		popped = false,
+		dust = 0,
+		tries = 0,
+	}
 	if ball then
-		LovibumModel.SetLight(ball, mix(16, 30, k), mix(2.4, 6, k))
+		LovibumModel.SetLight(ball, 14, 2)
 	end
-	shake:Kick(Vector3.new(math.sin(s.t * 71), math.cos(s.t * 53), 0) * 6 * k * dt * 60)
-	aimCamera(
-		dt,
-		rest + C.MidEye:Lerp(C.SuckEye, smooth(k)),
-		rest + C.MidLook:Lerp(C.SuckLook, smooth(k)),
-		mix(C.RevealFov, C.SuckFov, smooth(k))
+	sound("Beam")
+end
+
+-- Сила, с которой рвётся существо, и где оно: p — доля пути к Ловибуму (0 — на месте), lift — над землёй, стад.
+local function struggle(s: any, effort: number, p: number, lift: number, lean: number)
+	local from: Vector3 = s.from
+	local at = from:Lerp(s.core - Vector3.new(0, 1, 0), p) + Vector3.new(0, lift, 0)
+	local k = if monsterBoss then mix(1, 0.62, p) else mix(1, 0.7, p)
+	placeMonster(
+		at,
+		faceBetween(s.rest - from, C.CaptureEye, 0.5),
+		k,
+		CFrame.Angles(math.rad(16) * lean, 0, math.rad(4) * math.sin(s.t * 23) * effort)
 	)
-	if k >= 1 then
-		if monster then
-			monster:Destroy()
-			monster = nil
-		end
-		s.sparks.Enabled = false
-		Debris:AddItem(s.shell, 1)
-		ThrowHud.Flash(0.85, 0.3)
-		ring(rest, glowOf(ballKind), 1, 12, 0.55)
-		burst(core, glowOf(ballKind), 26, SPARKLES, 26, 1.2)
-		shake:Kick(Vector3.new(0, 14, 0))
-		scene = { name = "Shake", t = 0, rest = rest }
+	if s.joints then
+		s.joints:Pose(s.t, effort)
 	end
 end
 
--- Захлопнулся и дрожит; затем белая вспышка — и обратно к краю.
-local function stepShake(dt: number, s: any)
+-- Втягивание: луч, борьба по уровню, финальный рывок, хлопок; после — качания (редкое) или «ПОЙМАН!» (босс).
+local function stepCapture(dt: number, s: any)
 	s.t += dt
-	local k = math.clamp(s.t / Show.Shake, 0, 1)
+	local t = s.t
 	local rest = s.rest
-	local hop = math.abs(math.sin(k * math.pi * 2)) * 1.1 * (1 - k)
-	local tilt = math.rad(18) * math.sin(k * math.pi * 6) * (1 - k)
+	local open = if s.popped then math.max(0, 1 - (t - s.poppedAt) / 0.12) else backOut(t / 0.2)
+	local tilt = 0
+	local beamWidth, beamAlpha = 0.55, 0
+	local mid = (rest + s.from) / 2
+	local scale = if monsterBoss then Show.BossHeight / Show.MonsterHeight else 1
+	if s.tier == "Normal" then
+		-- луч → присед, отрыв, спираль (0.2…1.35) → хлопок → Ловибум подпрыгивает и замирает
+		local pull0, pull1 = 0.2, 1.35
+		if not s.popped then
+			if t < pull0 then
+				struggle(s, 0.5, 0, 0, 0)
+			else
+				pullIn(s, (t - pull0) / (pull1 - pull0))
+				beamWidth = mix(0.55, 0.9, (t - pull0) / (pull1 - pull0))
+			end
+			if t >= pull1 then
+				popIn(s, false)
+			end
+		end
+	elseif s.tier == "Rare" then
+		-- сопротивление (0.25…1.5): упирается, тянется назад, луч дрожит; рывок (1.5…2.4); 3 качания и щелчок
+		local fight0, pull0, pull1 = 0.25, 1.5, 2.4
+		if not s.popped then
+			if t < pull0 then
+				local f = math.clamp((t - fight0) / (pull0 - fight0), 0, 1)
+				local tug = math.max(0, math.sin(t * 7.5)) ^ 3 * 0.12 * f
+				struggle(s, 0.4 + 0.9 * f, tug, 0, f * (0.8 + 0.2 * math.sin(t * 13)))
+				beamWidth = 0.6 + 0.25 * math.sin(t * 31) * f
+				shake:Kick(Vector3.new(math.sin(t * 61), math.cos(t * 47), 0) * 2.2 * f * dt * 60)
+				s.dust -= dt
+				if f > 0 and s.dust <= 0 then
+					s.dust = 0.32
+					burst(s.from, Color3.fromRGB(235, 225, 205), 6, SMOKE, 5, 1.4)
+				end
+			else
+				pullIn(s, (t - pull0) / (pull1 - pull0))
+				beamWidth = 0.95
+			end
+			if t >= pull1 then
+				popIn(s, false)
+			end
+		else
+			-- три качания: пауза 0.22, качание 0.3; после третьего — щелчок и искры
+			local after = t - s.poppedAt
+			local cycle = 0.52
+			local n = math.floor(after / cycle)
+			local phase = after - n * cycle
+			if n < 3 and phase > 0.22 then
+				local q = (phase - 0.22) / 0.3
+				tilt = math.rad(22) * math.sin(q * math.pi * 2) * (1 - 0.25 * n)
+				if not s.rocked or s.rocked < n + 1 then
+					s.rocked = n + 1
+					sound("Wobble")
+				end
+			end
+			if n >= 3 and not s.clicked then
+				s.clicked = true
+				ThrowHud.Flash(0.55, 0.3, Color3.fromRGB(255, 236, 150))
+				burst(s.core, Color3.fromRGB(255, 220, 90), 36, SPARKLES, 30, 0.9)
+				ring(rest, Color3.fromRGB(255, 220, 90), 1, 12, 0.5)
+				sound("Click")
+			end
+		end
+	else -- Boss
+		-- попытки вырваться (по 2.1 с): тянет наполовину → вырвался (Ловибум трещит, зона мигает, тряска) → рвётся →
+		-- луч перехватывает; затем финальный рывок, вспышка на весь экран и «ПОЙМАН!»
+		local start, try = 0.3, 2.1
+		local pull0 = start + try * Capture.BossTries
+		local pull1 = pull0 + 1.1
+		local flicker = 0
+		if not s.popped then
+			if t < start then
+				struggle(s, 0.7, 0, 0, 0.3)
+			elseif t < pull0 then
+				local i = math.floor((t - start) / try)
+				local v = (t - start - i * try) / try
+				if v < 0.45 then -- тянет: наполовину к Ловибуму
+					local w = smooth(v / 0.45)
+					struggle(s, 1, 0.5 * w, 1.6 * w, 0.6)
+					beamWidth = mix(0.7, 1.3, w)
+				elseif v < 0.6 then -- вырвался
+					local w = easeOut((v - 0.45) / 0.15)
+					struggle(s, 1.4, mix(0.5, 0.08, w), mix(1.6, 0, w), -0.4)
+					beamAlpha = 1
+					if s.tries <= i then
+						s.tries = i + 1
+						shake:Kick(Vector3.new(18, 22, 0))
+						burst(s.core, Color3.new(1, 1, 1), 24, SPARKLES, 28, 0.8)
+						ring(s.from, Color3.new(1, 1, 1), 1, 10, 0.4)
+						ThrowHud.Flash(0.35, 0.2)
+						sound("Crack")
+						sound("Roar")
+					end
+					flicker = 0.35 * (1 - w)
+				elseif v < 0.85 then -- рвётся на месте
+					struggle(s, 1.4, 0.08, 0, -0.6 + 0.3 * math.sin(t * 9))
+					beamAlpha = 1
+					shake:Kick(Vector3.new(math.sin(t * 57), math.cos(t * 41), 0) * 3 * dt * 60)
+					flicker = 0.12 * math.max(0, math.sin(t * 30))
+				else -- луч перехватывает
+					local w = (v - 0.85) / 0.15
+					struggle(s, 1.1, 0.08, 0, 0.2)
+					beamAlpha = 1 - w
+					beamWidth = 1.4
+				end
+				if ball then -- Ловибум трещит и светится
+					LovibumModel.SetLight(ball, 14 + 10 * flicker / 0.35, 2 + 6 * flicker / 0.35)
+				end
+				tilt = math.rad(8) * math.sin(t * 37) * (if beamAlpha > 0.5 then 1 else 0.3)
+			else
+				pullIn(s, (t - pull0) / (pull1 - pull0))
+				beamWidth = 1.5
+			end
+			if t >= pull1 then
+				popIn(s, true)
+				ThrowHud.Flash(1, 0.7) -- вспышка на весь экран
+				ThrowHud.Caught(true)
+				sound("Caught")
+			end
+		else
+			local after = t - s.poppedAt
+			tilt = math.rad(14) * math.sin(after * 9) * math.max(0, 1 - after / 0.9)
+		end
+		setMood(1, flicker)
+	end
+	-- луч от ядра Ловибума к существу
+	if s.beam then
+		local centre = monsterCentre()
+		if centre then
+			s.beam:Set(s.core, centre, beamWidth, beamAlpha)
+		end
+	end
+	-- Ловибум: раскрыт, пока тянет; после хлопка — закрыт и качается
+	local hop = if s.popped then math.abs(math.sin(math.min(1, (t - s.poppedAt) / 0.35) * math.pi)) * 0.6 else 0
 	placeBall(
 		CFrame.new(rest + Vector3.new(0, hop, 0)) * CFrame.Angles(0, math.pi, tilt),
-		math.max(0, 1 - s.t / 0.1),
-		Show.LovibumScale * (1.1 - 0.1 * k)
+		open,
+		Show.LovibumScale * (if s.popped then 1 else 1.08)
 	)
-	aimCamera(dt, rest + C.SuckEye, rest + C.SuckLook, C.SuckFov)
-	if s.t >= Show.Shake then
+	-- камера: обычный — как на карточке; редкое и босс — оба в кадре, ближе к концу — к Ловибуму
+	if s.near then
+		aimCamera(dt, rest + C.ShortEye, rest + C.ShortLook, C.ShortFov)
+	else
+		local focus = if s.popped then rest else mid
+		aimCamera(dt, focus + C.CaptureEye * scale, focus + C.CaptureLook, C.CaptureFov)
+	end
+	if t >= Capture[s.tier] then
 		scene = { name = "Fade", t = 0 }
 	end
 end
@@ -1115,6 +1401,7 @@ local function stepFade(dt: number, s: any)
 	ThrowHud.Fade(smooth(out), UITokens.Throw.Flash)
 	if out >= 1 then
 		ThrowHud.Card(nil)
+		ThrowHud.Caught(false)
 		restore()
 		ThrowHud.SetEnabled(true) -- белая вспышка гаснет уже на обычной камере
 		scene = { name = "Out", t = 0 }
@@ -1137,7 +1424,7 @@ function ThrowController.Skip()
 		local rest = s.rest
 		local stop: Vector3? = nil
 		if isFull(result) then
-			monsterInfo = monsterInfo or makeMonster(result.itemId)
+			monsterInfo = monsterInfo or makeCreature(result)
 			local halfWidth = if monsterInfo then monsterInfo.width * monsterInfo.base / 2 else 2
 			stop = s.stop or (rest + Vector3.new(C.MonsterGap + halfWidth, 0, 0.4))
 			aimCamera(0, rest + C.MidEye, rest + C.MidLook, C.RevealFov, true)
@@ -1151,8 +1438,12 @@ function ThrowController.Skip()
 		if full then
 			setMood(1)
 		end
-	elseif s.name == "Card" or s.name == "Suck" or s.name == "Shake" then
+	elseif s.name == "Card" then
 		scene = { name = "Fade", t = 0 }
+	elseif s.name == "Capture" then
+		if s.tier ~= "Boss" or s.t >= Capture.BossSkip then
+			scene = { name = "Fade", t = 0 }
+		end
 	end
 end
 
@@ -1172,8 +1463,7 @@ local STEPS: { [string]: (number, any) -> () } = {
 	Slide = stepSlide,
 	Approach = stepApproach,
 	Card = stepCard,
-	Suck = stepSuck,
-	Shake = stepShake,
+	Capture = stepCapture,
 	Fade = stepFade,
 	Out = stepOut,
 }

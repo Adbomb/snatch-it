@@ -1,6 +1,6 @@
 -- Темы зон трассы броска (D75, решение владельца 2026-11-28): у каждой зоны свои стены каньона, трава уступов, цвет
 -- пола и то, что стоит у стен; середина трассы пустая. Начало — зелень, как на снимках референса; дальше зоны
--- заметно разные: Пустыня — песок и кактусы, Ледник — лёд и снег, Джунгли — густая листва, Банк — тёмный мрамор и
+-- заметно разные (полы — насыщенные, владелец 2026-11-28: в полёте блёклые): Пустыня — песок и кактусы, Ледник — лёд и снег, Джунгли — густая листва, Банк — тёмный мрамор и
 -- золото; у зон 8–10 пока только цвет (свет зон — Config/ZoneAtmosphere у клиента). Только данные и кирпичи декора;
 -- строит World/WorldBuilder.buildTrack. Зависит от ModelBuilder, Palette.
 
@@ -39,16 +39,16 @@ local function theme(floor, light, wall, tile, grass, kind, leaf, leaf2): Theme
 end
 
 local THEMES: { [string]: Theme } = {
-	Junk = theme("6FD44A", "82E05C", "A86C42", "6E4022", "4EC326", "trees", "4FCB1E", "63D62C"), -- зелень, как на снимках
-	Flea = theme("4FB8A8", "63C8B8", "9A5A3C", "6A3A22", "8ACB3A", "trees", "F0A23A", "F7C24A"), -- осенняя листва
-	Subway = theme("8C8F9A", "A0A3AE", "6F7480", "50545E", "7E8894", "trees", "2E8F7A", "3BA58C"), -- камень, тёмная зелень
-	Desert = theme("E3BC6A", "EECB80", "D9A860", "B98444", "E8C883", "cacti"),
-	Glacier = theme("BFE6F5", "DDF3FB", "9CCFE8", "74B4D6", "F4FAFF", "ice"),
-	Jungle = theme("3FA33A", "4DB446", "5E5A34", "3F3D22", "2F8F2A", "jungle", "2FA02A", "45B838"),
-	Bank = theme("2B2E3A", "3A3E4C", "30333F", "1E2029", "3A3D47", "bank"),
-	Volcano = theme("5A3430", "6A4038", "4A2A26", "2E1816", "5A3430", "none"),
-	Spaceport = theme("56628A", "6672A0", "3A4460", "262E44", "56628A", "none"),
-	Castle = theme("7A7690", "8C88A2", "5A5670", "3E3A52", "7A7690", "none"),
+	Junk = theme("5FD83A", "76E64E", "A86C42", "6E4022", "4EC326", "trees", "4FCB1E", "63D62C"), -- зелень, как на снимках
+	Flea = theme("23C7AE", "3FDCC4", "9A5A3C", "6A3A22", "8ACB3A", "trees", "F0A23A", "F7C24A"), -- осенняя листва
+	Subway = theme("6A7DC0", "8094D6", "6F7480", "50545E", "7E8894", "trees", "2E8F7A", "3BA58C"), -- камень, тёмная зелень
+	Desert = theme("F5B23C", "FFC75A", "D9A860", "B98444", "E8C883", "cacti"),
+	Glacier = theme("7FD4FA", "A8E6FF", "9CCFE8", "74B4D6", "F4FAFF", "ice"),
+	Jungle = theme("27B520", "3ACB31", "5E5A34", "3F3D22", "2F8F2A", "jungle", "2FA02A", "45B838"),
+	Bank = theme("272C52", "363D6E", "30333F", "1E2029", "3A3D47", "bank"),
+	Volcano = theme("9A2C1C", "B83A22", "4A2A26", "2E1816", "5A3430", "none"),
+	Spaceport = theme("3F55C8", "566CE0", "3A4460", "262E44", "56628A", "none"),
+	Castle = theme("7D55B8", "9268CE", "5A5670", "3E3A52", "7A7690", "none"),
 }
 
 -- Тема зоны по её id (GameConfig.Zones); неизвестная — зелень.

@@ -787,36 +787,56 @@ UITokens.Throw = {
 		Zone = 26,
 	},
 	Reveal = {
-		OneIn = 30,
-		OneInAt = 87,
+		OneIn = 36, -- «1 из N» — золотом и крупнее (владелец 2026-11-28)
+		OneInAt = 104,
 		Lucky = 26,
 		LuckyAt = 33,
 		Rays = Color3.fromHex("FF4458"),
-		RaysSize = 190,
+		RaysSize = 200,
 		Name = 30,
-		NameAt = 448,
+		NameAt = 440,
 		From = 100, -- «1 из N» показывается только от 1 из 100 (решение владельца 2026-11-28)
 		Grow = 0.7, -- чем реже — тем крупнее: до × (1 + Grow) у 1 из 100 000 и реже
-		Hot = Color3.fromHex("FFE27A"), -- и ярче: от белого к золотому
+		Gold = Color3.fromHex("FFD23A"),
+		Hot = Color3.fromHex("FFF3B0"), -- и ярче: от золотого к светлому золоту
 	},
 	Vignette = 0.62, -- затемнение краёв экрана на полном шоу (непрозрачность у самого края)
-	Card = {
-		Rarity = 18,
-		RarityAt = 410,
-		Name = 26,
-		NameAt = 450,
-		Income = 24,
-		IncomeAt = 492,
-		NameColor = Color3.fromHex("F2EFA0"),
-		IncomeColor = Color3.fromHex("E6F08C"),
-		Tag = Vector2.new(100, 40),
-		TagShift = 190, -- от середины экрана вправо
-		TagAt = 430,
-		TagTurn = 0,
-		TagFill = Color3.fromHex("2FBF4A"), -- свой стиль (зелёная плашка Stud-UI), не копия чужой игры
-		TagEdge = Color3.fromHex("0E3A17"),
-		TagText = 18,
+	-- Экран выпадения (владелец 2026-11-28): сверху крупно «<РЕДКОСТЬ> ЭТАЖ!» в цвете этажа (у Мифического и
+	-- Алмазного — свои слова), под ним «1 из N»; внизу — редкость существа и этажа, имя, доход с монетой; «Новое!» —
+	-- значок у имени, а не кнопка.
+	Header = {
+		At = 50,
+		Size = { Wood = 30, Stone = 32, Marble = 36, Gold = 44, Mythic = 50, Diamond = 54 },
+		Words = { Mythic = "НЕВЕРОЯТНО!", Diamond = "НЕВОЗМОЖНО!" },
+		Suffix = " ЭТАЖ!",
 	},
+	FloorColors = {
+		Wood = Color3.fromHex("D9A066"),
+		Stone = Color3.fromHex("C3C9D3"),
+		Marble = Color3.fromHex("F6F3EC"),
+		Gold = Color3.fromHex("FFC23A"),
+		Mythic = Color3.fromHex("C79BFF"),
+		Diamond = Color3.fromHex("9FEAFF"),
+	},
+	Card = {
+		Sub = 17, -- «Редкость: Легендарный • Мифический этаж»
+		SubAt = 404,
+		Name = 28,
+		NameAt = 440,
+		Income = 26,
+		IncomeAt = 480,
+		Coin = 26, -- иконка монеты слева от дохода
+		NameColor = Color3.fromHex("FFFFFF"),
+		IncomeColor = Color3.fromHex("FFE15A"),
+		Badge = 13, -- значок у имени: маленький, наклонён, без обводки-кнопки
+		BadgePad = Vector2.new(8, 3),
+		BadgeTurn = -10,
+		BadgeNew = Color3.fromHex("FFD23A"),
+		BadgeHave = Color3.fromHex("B8BCC6"),
+		BadgeSold = Color3.fromHex("F59E3A"),
+		BadgeText = Color3.fromHex("3A2A00"),
+	},
+	Caught = { Text = "ПОЙМАН!", Size = 64, At = 250, Color = Color3.fromHex("FFE15A") },
 	-- Панель выбора вида Ловибума у края обрыва (решение владельца 2026-11-28; в записи референса её нет):
 	-- три плашки внизу по центру, выбранная — зелёная.
 	Kinds = {

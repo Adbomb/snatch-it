@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
+local HudIcons = require(script.Parent:WaitForChild("HudIcons"))
 
 local T = UITokens.Throw
 local FONT = UI.Fonts.Heavy -- шрифт игры (Stud-UI); вид и слова — свои, от референса — только места и размеры
@@ -44,9 +45,13 @@ local lucky: TextLabel
 local rays: ImageLabel
 local nameLabel: TextLabel
 local card: Frame
-local cardLines: { TextLabel } = {}
-local tag: Frame
-local tagLabel: TextLabel
+local header: TextLabel
+local subLine: TextLabel
+local cardName: TextLabel
+local income: TextLabel
+local badge: Frame
+local badgeLabel: TextLabel
+local caught: TextLabel
 local onTap: (() -> ())? = nil
 
 local unit = 1 -- пикселей экрана в одном пикселе кадра 540
@@ -269,34 +274,61 @@ function ThrowHud.Init(parent: Instance)
 		nameLabel.Position = UDim2.new(0.5, 0, 0, px(R.NameAt))
 	end)
 
-	-- карточка: редкость этажа, имя, доход; справа — метка
+	-- экран выпадения: сверху «<РЕДКОСТЬ> ЭТАЖ!»; внизу редкости, имя со значком, доход с монетой
 	local K = T.Card
+	local H = T.Header
 	card =
 		new("Frame", { Name = "Card", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, gui)
-	for i, spec in { { K.Rarity, K.RarityAt }, { K.Name, K.NameAt }, { K.Income, K.IncomeAt } } do
-		local line = text(card, "Line" .. i, spec[1])
-		cardLines[i] = line
-		table.insert(layouts, function()
-			line.Position = UDim2.new(0.5, 0, 0, px(spec[2]))
-		end)
-	end
-	tag = new("Frame", {
-		Name = "Tag",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = K.TagFill,
-		Rotation = K.TagTurn,
+	header = text(card, "Header", H.Size.Gold)
+	subLine = text(card, "Sub", K.Sub)
+	subLine.RichText = true
+	cardName = text(card, "Name", K.Name, K.NameColor)
+	income = text(card, "Income", K.Income, K.IncomeColor)
+	local coin = new("ImageLabel", {
+		Name = "Coin",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Image = (HudIcons.Get("Coins")),
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 11,
+	}, income)
+	-- значок «Новое!»: маленькая наклонённая плашка у правого верхнего угла имени, без обводки
+	badge = new("Frame", {
+		Name = "Badge",
+		AnchorPoint = Vector2.new(0, 0.5),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundColor3 = K.BadgeNew,
+		Rotation = K.BadgeTurn,
 		ZIndex = 12,
-	}, card)
-	local tagCorner = new("UICorner", {}, tag)
-	local tagStroke = new("UIStroke", { Color = K.TagEdge }, tag)
-	table.insert(strokes, { stroke = tagStroke, px = 3 })
-	tagLabel = text(tag, "Text", K.TagText)
-	tagLabel.ZIndex = 13
+	}, cardName)
+	local badgeCorner = new("UICorner", { CornerRadius = UDim.new(1, 0) }, badge)
+	local badgePad = new("UIPadding", {}, badge)
+	badgeLabel = new("TextLabel", {
+		Name = "Text",
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.XY,
+		FontFace = FONT,
+		TextColor3 = K.BadgeText,
+		ZIndex = 13,
+	}, badge)
+	caught = text(gui, "Caught", T.Caught.Size, T.Caught.Color)
+	caught.Text = T.Caught.Text
+	caught.Visible = false
 	table.insert(layouts, function()
-		tag.Size = UDim2.fromOffset(px(K.Tag.X), px(K.Tag.Y))
-		tag.Position = UDim2.new(0.5, px(K.TagShift), 0, px(K.TagAt))
-		tagCorner.CornerRadius = UDim.new(0, px(8))
-		tagLabel.Position = UDim2.fromScale(0.5, 0.5)
+		header.Position = UDim2.new(0.5, 0, 0, px(H.At))
+		subLine.Position = UDim2.new(0.5, 0, 0, px(K.SubAt))
+		cardName.Position = UDim2.new(0.5, 0, 0, px(K.NameAt))
+		income.Position = UDim2.new(0.5, px(K.Coin / 2), 0, px(K.IncomeAt))
+		coin.Size = UDim2.fromOffset(px(K.Coin), px(K.Coin))
+		coin.Position = UDim2.new(0, -px(4), 0.5, 0)
+		badge.Position = UDim2.new(1, px(6), 0, px(2))
+		badgeCorner.CornerRadius = UDim.new(1, 0)
+		badgePad.PaddingLeft = UDim.new(0, px(K.BadgePad.X))
+		badgePad.PaddingRight = UDim.new(0, px(K.BadgePad.X))
+		badgePad.PaddingTop = UDim.new(0, px(K.BadgePad.Y))
+		badgePad.PaddingBottom = UDim.new(0, px(K.BadgePad.Y))
+		badgeLabel.TextSize = px(K.Badge)
+		caught.Position = UDim2.new(0.5, 0, 0, px(T.Caught.At))
 	end)
 
 	-- чёрные поля кино и затемнение/вспышка — поверх всего
@@ -350,6 +382,8 @@ function ThrowHud.SetEnabled(on: boolean)
 	onTap = nil
 	ThrowHud.Bars(0)
 	ThrowHud.Vignette(0)
+	ThrowHud.Caught(false)
+	ThrowHud.CardDetails(true)
 	fade = 0
 	flash.alpha = 0
 	overlay.BackgroundTransparency = 1
@@ -448,7 +482,7 @@ function ThrowHud.SetReveal(n: number, name: string, bump: boolean)
 	oneIn.Visible = true
 	oneIn.Text = ("1 из %d"):format(n)
 	oneIn.TextSize = px(R.OneIn * (1 + R.Grow * rare))
-	oneIn.TextColor3 = WHITE:Lerp(R.Hot, rare)
+	oneIn.TextColor3 = R.Gold:Lerp(R.Hot, rare)
 	if bump then
 		pop(oneIn, 1.18, 0.16)
 	end
@@ -490,28 +524,59 @@ function ThrowHud.Vignette(amount: number)
 	end
 end
 
--- Карточка: лучи за числом, три строки (редкость этажа, имя, доход) и метка; имя по буквам убирается. nil — убрать.
-function ThrowHud.Card(lines: { { text: string, color: Color3? } }?, tagText: string?)
-	if not lines then
+export type CardSpec = {
+	floor: string, -- ключ редкости этажа (FloorRarity)
+	floorName: string, -- «Мифический»
+	header: string, -- «ЗОЛОТОЙ ЭТАЖ!» / «НЕВЕРОЯТНО!»
+	sub: string, -- RichText: редкость существа и этажа в их цветах
+	name: string,
+	income: string, -- «+15.5K/с»
+	badge: string?, -- «Новое!» / «Уже есть» / «Продано»
+	badgeColor: Color3?,
+}
+
+-- Экран выпадения: заголовок этажа сверху, лучи за «1 из N», внизу редкости, имя со значком и доход. nil — убрать.
+function ThrowHud.Card(spec: CardSpec?)
+	if not spec then
 		card.Visible = false
 		rays.Visible = false
 		return
 	end
 	nameLabel.Text = ""
+	lucky.Visible = false -- место «Удача!» занимает заголовок этажа
 	rays.Visible = oneIn.Visible -- лучи — только за числом от 1 из 100
 	if oneIn.Visible then
 		pop(rays, 0.3, 0.4)
 		pop(oneIn, 1.5, 0.34)
 	end
-	for i, label in cardLines do
-		local line = lines[i]
-		label.Text = if line then line.text else ""
-		label.TextColor3 = (line and line.color) or WHITE
-	end
-	tag.Visible = tagText ~= nil and tagText ~= ""
-	tagLabel.Text = tagText or ""
+	local H = T.Header
+	header.Text = spec.header
+	header.TextColor3 = T.FloorColors[spec.floor] or WHITE
+	header.TextSize = px(H.Size[spec.floor] or H.Size.Wood)
+	subLine.Text = spec.sub
+	cardName.Text = spec.name
+	income.Text = spec.income
+	badge.Visible = spec.badge ~= nil and spec.badge ~= ""
+	badgeLabel.Text = spec.badge or ""
+	badge.BackgroundColor3 = spec.badgeColor or T.Card.BadgeNew
 	card.Visible = true
-	pop(tag, 0.2, 0.38)
+	pop(header, 1.6, 0.36)
+	pop(badge, 0.2, 0.38)
+end
+
+-- Подписи карточки внизу (редкости, имя, доход) — спрятать или вернуть; заголовок и «1 из N» остаются.
+function ThrowHud.CardDetails(on: boolean)
+	subLine.Visible = on
+	cardName.Visible = on
+	income.Visible = on
+end
+
+-- «ПОЙМАН!» по центру (финал поимки босса); false — убрать.
+function ThrowHud.Caught(on: boolean)
+	caught.Visible = on
+	if on then
+		pop(caught, 2.2, 0.4)
+	end
 end
 
 -- ── панель выбора вида Ловибума у края (свой экранный слой: видна, пока шкалы нет) ──────────────────────────────

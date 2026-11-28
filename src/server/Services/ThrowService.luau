@@ -11,7 +11,7 @@
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши.
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, этаж, босс.
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
--- Зависит от DataService, ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
+-- Зависит от DataService, BossService (копия босса для показа), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items, Config/FloorRarity,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
 
@@ -32,6 +32,7 @@ local ThrowRules = require(Shared.ThrowRules)
 local TutorialRules = require(Shared.TutorialRules)
 local Server = ServerScriptService.Server
 local AnnounceService = require(Server.Services.AnnounceService)
+local BossService = require(Server.Services.BossService)
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local IncomeService = require(Server.Services.IncomeService)
@@ -90,7 +91,7 @@ local function pool(zone: number, rarity: string): { string }
 	if not pools[zone] then
 		local byRarity: { [string]: { string } } = {}
 		for id, def in Items do
-			if def.boss == zone and not def.legacy and def.income > 0 then
+			if def.boss == zone and not def.legacy and not def.noDrop and def.income > 0 then
 				byRarity[def.rarity] = byRarity[def.rarity] or {}
 				table.insert(byRarity[def.rarity], id)
 			end
@@ -243,6 +244,7 @@ local function resolve(session: Session, quality: number)
 		DataService.AddCoins(player, price)
 	end
 	if boss then
+		BossService.Preview(zone) -- модель босса для сцены поимки у клиента (BossPreviews)
 		local key = bossKey(zone)
 		throw.bosses[key] = (throw.bosses[key] or 0) + 1
 		throw.roof = throw.roof or zone -- первый босс сам встаёт на крышу
