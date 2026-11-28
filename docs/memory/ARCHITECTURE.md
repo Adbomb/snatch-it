@@ -158,7 +158,7 @@
   ничего не создают, `TutorialService` считает обучение неактивным, тесты старого цикла пропускаются
   (`ServerTests`, список `OLD_LOOP`). Карта — около 2 000 частей.
   Бросок у клиента (D75, по записи владельца): `Controllers/ThrowController` — режиссёр сцен Aim → Windup → Flight
-  → Slide → Approach → Card → Suck → Shake → Out (шаг каждого кадра `BindToRenderStep`, камера — пружины
+  → Slide → Approach → Card → Capture → Fade → Out (шаг каждого кадра `BindToRenderStep`, камера — пружины
   `Util/Spring`); шкала появляется сама на полосе у края (`World/ThrowPath.OnEdge`), нажатие шлёт `ThrowAction`
   «Press» с временем сервера; `UI/ThrowHud` — весь интерфейс (числа — `UITokens.Throw`, в пикселях кадра 540);
   `World/ThrowPose` — замах кодом через `Transform` суставов (Motor6D и AnimationConstraint, шаг `Stepped`);
@@ -170,6 +170,11 @@
   `ThrowHud.SetKinds` (слой `ThrowKinds`); свет зоны в полёте — `ZoneController.Probe`. Декор зон 1–5 строится
   только по бокам (`WorldBuilder.buildSideDecor`, детали целиком за `MapLayout.TrackHalf`); карта — 4 764 части.
   В Studio атрибут игрока `ThrowFullShow` включает полное шоу для любого результата (проверка сцен).
+  Втягивание (`Capture`): уровни Normal / Rare / Boss (`Show.Capture`); `World/CaptureFx` — луч (Beam), позы
+  через суставы (у монстра закреплён только корень: роли `CreatureAnim`, у боссов — общая «борьба» по Motor6D) и
+  сплющивание-вытягивание (модель «запекается»: части закреплены, суставы сняты, неравный масштаб). Босс в сцене —
+  копия `ReplicatedStorage.BossPreviews.Boss<N>` (`BossService.Preview`, строится при выпадении). Экран выпадения —
+  `ThrowHud.Card(spec)`, «ПОЙМАН!» — `ThrowHud.Caught`. `Items.<id>.noDrop` — временно не выпадает (Поезд-монстр).
   Карта строго по снимкам референса (2026-11-28, ночь): трасса — каньон `TrackHalf` = 40 глубиной `Drop` = 16,
   зоны `ZoneSize` = 48; по бокам до прежних обрывов — уступы высотой `Terrace` = 18 над базой (блоки в
   `buildCliffs`, их грани — стены каньона); все земляные блоки названы `CanyonWall` — клетку кладёт `paintCanyon`;
