@@ -186,4 +186,148 @@ function CaptureFx.Squash(stretch: number): (number, number)
 	return s, 1 / math.sqrt(s)
 end
 
+-- ── подсветка ───────────────────────────────────────────────────────────────────────────────────────────────────────
+-- Цветной контур вокруг существа, заливка почти прозрачна (владелец 2026-11-28: цвета существа не гасить; белая
+-- вспышка — только в момент хлопка).
+function CaptureFx.Outline(model: Model, color: Color3): Highlight
+	local h = Instance.new("Highlight")
+	h.Name = "CaptureOutline"
+	h.FillColor = color
+	h.FillTransparency = 1 -- без заливки: заливка смешивает цвета существа с цветом контура
+	h.OutlineColor = color
+	h.OutlineTransparency = 0
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Adornee = model
+	h.Parent = model
+	return h
+end
+
+-- ── трещины на Ловибуме ─────────────────────────────────────────────────────────────────────────────────────────────
+export type Cracks = {
+	Add: (self: Cracks, count: number) -> (),
+	Place: (self: Cracks, centre: CFrame, radius: number, glow: number) -> (),
+	Destroy: (self: Cracks) -> (),
+}
+
+-- Светящиеся трещины-зигзаги на стороне Ловибума, обращённой к камере (+Z шара в осях centre). Add — ещё трещин;
+-- Place — каждый кадр: centre — центр и оси шара, radius — его радиус, glow 0…1 — яркость.
+function CaptureFx.Cracks(parent: Instance, color: Color3): Cracks
+	local folder = Instance.new("Folder")
+	folder.Name = "Cracks"
+	folder.Parent = parent
+	local segments: { { part: BasePart, a: Vector3, b: Vector3 } } = {}
+	local rng = Random.new(7)
+	local handle = {}
+	function handle.Add(_self: Cracks, count: number)
+		for _ = 1, count do
+			-- начало трещины — на передней половине шара, зигзаг из трёх отрезков по поверхности
+			local yaw = rng:NextNumber(-0.9, 0.9)
+			local pitch = rng:NextNumber(-0.6, 0.7)
+			local points = {}
+			for i = 0, 3 do
+				local y = yaw + i * rng:NextNumber(-0.22, 0.22)
+				local p = pitch + i * rng:NextNumber(0.12, 0.25) * (if pitch > 0 then -1 else 1)
+				table.insert(points, Vector3.new(math.sin(y) * math.cos(p), math.sin(p), math.cos(y) * math.cos(p)))
+			end
+			for i = 1, 3 do
+				local part = Instance.new("Part")
+				part.Name = "Crack"
+				part.Material = Enum.Material.Neon
+				part.Color = color
+				ghost(part)
+				part.Parent = folder
+				table.insert(segments, { part = part, a = points[i], b = points[i + 1] })
+			end
+		end
+	end
+	function handle.Place(_self: Cracks, centre: CFrame, radius: number, glow: number)
+		local r = radius * 1.02 -- чуть над поверхностью
+		for _, s in segments do
+			local a = centre:PointToWorldSpace(s.a * r)
+			local b = centre:PointToWorldSpace(s.b * r)
+			local length = (b - a).Magnitude
+			s.part.Size = Vector3.new(0.09 * radius, 0.09 * radius, length + 0.05)
+			s.part.CFrame = CFrame.lookAt((a + b) / 2, b)
+			s.part.Transparency = 1 - math.clamp(glow, 0, 1)
+		end
+	end
+	function handle.Destroy(_self: Cracks)
+		folder:Destroy()
+	end
+	return handle :: any
+end
+
+-- ── борозды от когтей ───────────────────────────────────────────────────────────────────────────────────────────────
+export type Furrows = {
+	Grow: (self: Furrows, from: Vector3, to: Vector3) -> (),
+	Destroy: (self: Furrows) -> (),
+}
+
+-- Борозды на полу за упирающимся существом: две группы по три тёмные полосы на расстоянии spread друг от друга,
+-- тянутся от места, где оно стояло, туда, куда его утащило (Grow каждый кадр).
+function CaptureFx.Furrows(parent: Instance, spread: number, color: Color3): Furrows
+	local folder = Instance.new("Folder")
+	folder.Name = "Furrows"
+	folder.Parent = parent
+	local lines: { { part: BasePart, side: number } } = {}
+	for _, group in { -1, 1 } do
+		for i = -1, 1 do
+			local part = Instance.new("Part")
+			part.Name = "Furrow"
+			part.Color = color
+			ghost(part)
+			part.Parent = folder
+			table.insert(lines, { part = part, side = group * spread / 2 + i * 0.28 })
+		end
+	end
+	local handle = {}
+	function handle.Grow(_self: Furrows, from: Vector3, to: Vector3)
+		local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+		local length = flat.Magnitude
+		local dir = if length > 1e-3 then flat.Unit else Vector3.zAxis
+		local side = dir:Cross(Vector3.yAxis)
+		for _, line in lines do
+			local a = from + side * line.side
+			line.part.Size = Vector3.new(0.14, 0.08, math.max(0.05, length))
+			line.part.CFrame = CFrame.lookAt(
+				a + dir * length / 2 + Vector3.new(0, 0.03, 0),
+				a + dir * length + Vector3.new(0, 0.03, 0)
+			)
+		end
+	end
+	function handle.Destroy(_self: Furrows)
+		folder:Destroy()
+	end
+	return handle :: any
+end
+
+-- ── позы через суставы: рёв и «держится за край» ────────────────────────────────────────────────────────────────────
+export type Gesture = { arms: number?, head: number?, jaw: number? }
+
+-- Добавка к позе (поверх Joints:Pose): поворот рук, головы и челюсти вокруг оси «вправо» самой модели, градусы.
+-- arms > 0 — руки (передние лапы) вперёд и вверх (150 — над головой); head > 0 — голова назад (смотрит вверх);
+-- jaw > 0 — пасть открыта. Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов.
+function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
+	-- у скелетов боссов «вперёд» — +Z: ось «вправо» у них обратная
+	local right = model:GetPivot().RightVector * (if frontPlusZ then -1 else 1)
+	for _, d in model:GetDescendants() do
+		if d:IsA("Motor6D") and d.Part0 then
+			local name = d.Name
+			local angle = 0
+			if string.match(name, "^ArmUpper") or string.match(name, "^UpperArm") or string.match(name, "^FUpper") then
+				angle = g.arms or 0
+			elseif name == "Head" or name == "Neck1" then
+				angle = g.head or 0
+			elseif name == "Jaw" then
+				angle = -(g.jaw or 0)
+			end
+			if angle ~= 0 then
+				local frame = (d.Part0 :: BasePart).CFrame * d.C0
+				local axis = frame:VectorToObjectSpace(right)
+				d.Transform = d.Transform * CFrame.fromAxisAngle(axis, math.rad(angle))
+			end
+		end
+	end
+end
+
 return CaptureFx

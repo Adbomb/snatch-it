@@ -170,11 +170,15 @@
   `ThrowHud.SetKinds` (слой `ThrowKinds`); свет зоны в полёте — `ZoneController.Probe`. Декор зон 1–5 строится
   только по бокам (`WorldBuilder.buildSideDecor`, детали целиком за `MapLayout.TrackHalf`); карта — 4 764 части.
   В Studio атрибут игрока `ThrowFullShow` включает полное шоу для любого результата (проверка сцен).
-  Втягивание (`Capture`): уровни Normal / Rare / Boss (`Show.Capture`); `World/CaptureFx` — луч (Beam), позы
-  через суставы (у монстра закреплён только корень: роли `CreatureAnim`, у боссов — общая «борьба» по Motor6D) и
-  сплющивание-вытягивание (модель «запекается»: части закреплены, суставы сняты, неравный масштаб). Босс в сцене —
-  копия `ReplicatedStorage.BossPreviews.Boss<N>` (`BossService.Preview`, строится при выпадении). Экран выпадения —
-  `ThrowHud.Card(spec)`, «ПОЙМАН!» — `ThrowHud.Caught`. `Items.<id>.noDrop` — временно не выпадает (Поезд-монстр).
+  Втягивание (`Capture`): уровни Normal / Rare (`Show.Capture`); выпал босс — второй акт, сцена `Boss`
+  (`Show.BossAct`). `World/CaptureFx` — луч (Beam), позы через суставы (у монстра закреплён только корень: роли
+  `CreatureAnim`, у боссов — общая «борьба» по Motor6D, жесты `Gesture` — поворот вокруг оси «вправо» модели; у
+  скелетов боссов «вперёд» — +Z), контур `Outline`, трещины `Cracks`, борозды `Furrows` и сплющивание-вытягивание
+  (модель «запекается»). Босс в сцене — копия `ReplicatedStorage.BossPreviews.Boss<N>` (`BossService.Preview`).
+  Экран выпадения — `ThrowHud.Card(spec)` (заголовок, плашки, имя, доход), существо стоит на плите этажа
+  `World/FloorPlate`, камера — `frameBoxes` по габаритам. Без спойлера: сервер скрывает капсулу в руках
+  (`ThrowService` — «завеса») и откладывает объявления до `ThrowAction` «Shown» от клиента или `Show.RevealAfter`.
+  `Items.<id>.noDrop` — временно не выпадает (Поезд-монстр).
   Карта строго по снимкам референса (2026-11-28, ночь): трасса — каньон `TrackHalf` = 40 глубиной `Drop` = 16,
   зоны `ZoneSize` = 48; по бокам до прежних обрывов — уступы высотой `Terrace` = 18 над базой (блоки в
   `buildCliffs`, их грани — стены каньона); все земляные блоки названы `CanyonWall` — клетку кладёт `paintCanyon`;

@@ -34,7 +34,6 @@ local tube: Frame
 local marker: Frame
 local value: TextLabel
 local caption: TextLabel
-local power: TextLabel
 local perfect: TextLabel
 local flight: Frame
 local luck: TextLabel
@@ -46,9 +45,14 @@ local rays: ImageLabel
 local nameLabel: TextLabel
 local card: Frame
 local header: TextLabel
-local subLine: TextLabel
+local kicker: TextLabel
+local headerPill: any
+local pillRow: Frame
+local pills: { any } = {}
+local banner: TextLabel
 local cardName: TextLabel
 local income: TextLabel
+local coin: ImageLabel
 local badge: Frame
 local badgeLabel: TextLabel
 local caught: TextLabel
@@ -96,6 +100,75 @@ local function text(parent: Instance, name: string, size: number, color: Color3?
 		label.TextSize = px(size)
 	end)
 	return label
+end
+
+export type Tone = { top: Color3, bottom: Color3, stroke: Color3 }
+
+-- Надпись в цветах редкости: градиент сверху вниз и обводка тёмным тоном того же цвета (как лестница Stud-UI).
+local function tone(label: TextLabel, colors: Tone?)
+	local gradient = label:FindFirstChildOfClass("UIGradient")
+	local stroke = label:FindFirstChildOfClass("UIStroke")
+	if not colors then
+		if gradient then
+			gradient.Enabled = false
+		end
+		if stroke then
+			stroke.Color = BLACK
+		end
+		return
+	end
+	local g: UIGradient = gradient or new("UIGradient", { Rotation = 90 }, label)
+	g.Enabled = true
+	g.Color = ColorSequence.new(colors.top, colors.bottom)
+	label.TextColor3 = WHITE
+	if stroke then
+		stroke.Color = colors.stroke
+	end
+end
+
+-- Плашка: скруглённая полоса с градиентом цвета редкости, тёмной обводкой и белым текстом с обводкой.
+local function makePill(parent: Instance, size: number): any
+	local frame = new("Frame", {
+		Name = "Pill",
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundColor3 = WHITE,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ZIndex = 11,
+	}, parent)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, frame)
+	local gradient = new("UIGradient", { Rotation = 90 }, frame)
+	local stroke = new("UIStroke", { Color = BLACK, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+	local pad = new("UIPadding", {}, frame)
+	local label = new("TextLabel", {
+		Name = "Text",
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.XY,
+		FontFace = FONT,
+		TextColor3 = WHITE,
+		ZIndex = 12,
+	}, frame)
+	local labelStroke = new("UIStroke", { Color = BLACK, LineJoinMode = Enum.LineJoinMode.Round }, label)
+	local K = T.Card
+	table.insert(layouts, function()
+		label.TextSize = math.max(K.PillMin, px(size))
+		pad.PaddingLeft = UDim.new(0, px(K.PillPad.X))
+		pad.PaddingRight = UDim.new(0, px(K.PillPad.X))
+		pad.PaddingTop = UDim.new(0, px(K.PillPad.Y))
+		pad.PaddingBottom = UDim.new(0, px(K.PillPad.Y))
+		stroke.Thickness = math.max(1.5, px(2.5))
+		labelStroke.Thickness = math.max(1.2, px(2))
+	end)
+	return { frame = frame, label = label, gradient = gradient, stroke = stroke, labelStroke = labelStroke }
+end
+
+local function setPill(pill: any, label: string?, colors: Tone?)
+	pill.frame.Visible = label ~= nil and label ~= ""
+	pill.label.Text = label or ""
+	if colors then
+		pill.gradient.Color = ColorSequence.new(colors.top, colors.bottom)
+		pill.stroke.Color = colors.stroke
+		pill.labelStroke.Color = colors.stroke
+	end
 end
 
 local function scaleOf(object: GuiObject): UIScale
@@ -191,9 +264,6 @@ function ThrowHud.Init(parent: Instance)
 	value.AnchorPoint = Vector2.new(0, 0.5)
 	caption = text(aim, "Caption", S.Caption)
 	caption.Text = "Нажми, чтобы бросить!"
-	power = text(aim, "Power", S.Power)
-	power.AnchorPoint = Vector2.new(0, 0.5)
-	power.Visible = false
 	perfect = text(aim, "Perfect", S.Perfect)
 	perfect.Visible = false
 	table.insert(layouts, function()
@@ -204,7 +274,6 @@ function ThrowHud.Init(parent: Instance)
 		value.Position = UDim2.new(1, px(S.ValueGap), 0.5, 0)
 		caption.Position = UDim2.new(S.At.X, 0, S.At.Y, px(S.Size.Y / 2 + S.CaptionGap))
 		perfect.Position = caption.Position
-		power.Position = UDim2.new(S.At.X, px(S.PowerShift), S.At.Y, 0)
 	end)
 
 	-- полёт: светлая плашка «1.35X / Удача» и тёмная полоса с названием зоны
@@ -274,17 +343,39 @@ function ThrowHud.Init(parent: Instance)
 		nameLabel.Position = UDim2.new(0.5, 0, 0, px(R.NameAt))
 	end)
 
-	-- экран выпадения: сверху «<РЕДКОСТЬ> ЭТАЖ!»; внизу редкости, имя со значком, доход с монетой
+	-- экран выпадения (владелец 2026-11-28): сверху «<РЕДКОСТЬ> ЭТАЖ!» (Золотой и выше) или плашка (Мраморный);
+	-- внизу две плашки редкостей [ЭПИЧЕСКИЙ] [АЛМАЗНЫЙ ЭТАЖ], имя со значком за его правым краем, доход с монетой
 	local K = T.Card
 	local H = T.Header
 	card =
 		new("Frame", { Name = "Card", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, gui)
 	header = text(card, "Header", H.Size.Gold)
-	subLine = text(card, "Sub", K.Sub)
-	subLine.RichText = true
+	kicker = text(card, "Kicker", H.Kicker)
+	headerPill = makePill(card, H.PillText)
+	pillRow = new("Frame", {
+		Name = "Pills",
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.XY,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ZIndex = 11,
+	}, card)
+	local pillList = new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, pillRow)
+	for i = 1, 2 do
+		local pill = makePill(pillRow, K.Pill)
+		pill.frame.LayoutOrder = i
+		table.insert(pills, pill)
+	end
+	banner = text(gui, "Banner", T.Banner.Size)
+	banner.Text = T.Banner.Text
+	banner.Visible = false
 	cardName = text(card, "Name", K.Name, K.NameColor)
 	income = text(card, "Income", K.Income, K.IncomeColor)
-	local coin = new("ImageLabel", {
+	coin = new("ImageLabel", {
 		Name = "Coin",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -292,7 +383,8 @@ function ThrowHud.Init(parent: Instance)
 		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 11,
 	}, income)
-	-- значок «Новое!»: маленькая наклонённая плашка у правого верхнего угла имени, без обводки
+	-- значок «Новое!»: маленькая наклонённая плашка за правым краем имени (место считается по TextBounds — у
+	-- кириллицы запасной шрифт шире рамки надписи), без обводки
 	badge = new("Frame", {
 		Name = "Badge",
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -300,7 +392,7 @@ function ThrowHud.Init(parent: Instance)
 		BackgroundColor3 = K.BadgeNew,
 		Rotation = K.BadgeTurn,
 		ZIndex = 12,
-	}, cardName)
+	}, card)
 	local badgeCorner = new("UICorner", { CornerRadius = UDim.new(1, 0) }, badge)
 	local badgePad = new("UIPadding", {}, badge)
 	badgeLabel = new("TextLabel", {
@@ -316,12 +408,15 @@ function ThrowHud.Init(parent: Instance)
 	caught.Visible = false
 	table.insert(layouts, function()
 		header.Position = UDim2.new(0.5, 0, 0, px(H.At))
-		subLine.Position = UDim2.new(0.5, 0, 0, px(K.SubAt))
+		headerPill.frame.Position = header.Position
+		kicker.Position = UDim2.new(0.5, 0, 0, px(H.KickerAt))
+		pillRow.Position = UDim2.new(0.5, 0, 0, px(K.SubAt))
+		pillList.Padding = UDim.new(0, px(K.PillGap))
+		banner.Position = UDim2.new(0.5, 0, 0, px(T.Banner.At))
 		cardName.Position = UDim2.new(0.5, 0, 0, px(K.NameAt))
 		income.Position = UDim2.new(0.5, px(K.Coin / 2), 0, px(K.IncomeAt))
 		coin.Size = UDim2.fromOffset(px(K.Coin), px(K.Coin))
 		coin.Position = UDim2.new(0, -px(4), 0.5, 0)
-		badge.Position = UDim2.new(1, px(6), 0, px(2))
 		badgeCorner.CornerRadius = UDim.new(1, 0)
 		badgePad.PaddingLeft = UDim.new(0, px(K.BadgePad.X))
 		badgePad.PaddingRight = UDim.new(0, px(K.BadgePad.X))
@@ -384,6 +479,7 @@ function ThrowHud.SetEnabled(on: boolean)
 	ThrowHud.Vignette(0)
 	ThrowHud.Caught(false)
 	ThrowHud.CardDetails(true)
+	ThrowHud.Banner(false)
 	fade = 0
 	flash.alpha = 0
 	overlay.BackgroundTransparency = 1
@@ -412,7 +508,6 @@ end
 -- Шкала появилась: нажатие в любом месте экрана — handler.
 function ThrowHud.ShowAim()
 	onTap = nil
-	power.Visible = false
 	perfect.Visible = false
 	caption.Visible = true
 	aim.Visible = true
@@ -425,13 +520,13 @@ function ThrowHud.SetMarker(position: number, label: string)
 	value.Text = label
 end
 
--- Нажал: «+N Мощность» у шкалы; «Идеально!» под ней — только при идеальном попадании.
+-- Нажал: одна надпись «+N % к дальности» сбоку от шкалы — у бегунка, на месте числа (владелец 2026-11-28: две
+-- надписи наезжали друг на друга и на шкалу); «Идеально!» под шкалой — только при идеальном попадании.
 function ThrowHud.AimResult(label: string, isPerfect: boolean)
 	tap.Visible = false
 	caption.Visible = false
-	power.Text = label
-	power.Visible = true
-	pop(power, 1.6, 0.3)
+	value.Text = label
+	pop(value, 1.6, 0.3)
 	perfect.Text = "Идеально!"
 	perfect.Visible = isPerfect
 	if isPerfect then
@@ -482,7 +577,7 @@ function ThrowHud.SetReveal(n: number, name: string, bump: boolean)
 	oneIn.Visible = true
 	oneIn.Text = ("1 из %d"):format(n)
 	oneIn.TextSize = px(R.OneIn * (1 + R.Grow * rare))
-	oneIn.TextColor3 = R.Gold:Lerp(R.Hot, rare)
+	tone(oneIn, { top = R.Gold, bottom = R.Hot, stroke = R.GoldStroke })
 	if bump then
 		pop(oneIn, 1.18, 0.16)
 	end
@@ -524,18 +619,24 @@ function ThrowHud.Vignette(amount: number)
 	end
 end
 
+export type PillSpec = { text: string, tone: Tone }
+
 export type CardSpec = {
-	floor: string, -- ключ редкости этажа (FloorRarity)
-	floorName: string, -- «Мифический»
-	header: string, -- «ЗОЛОТОЙ ЭТАЖ!» / «НЕВЕРОЯТНО!»
-	sub: string, -- RichText: редкость существа и этажа в их цветах
+	header: string?, -- крупно сверху: «ЗОЛОТОЙ ЭТАЖ!» / «НЕВОЗМОЖНО!» / имя босса; nil — без заголовка
+	headerTone: Tone?,
+	headerSize: number?, -- в пикселях кадра 540
+	headerPill: PillSpec?, -- плашка вместо заголовка (Мраморный)
+	kicker: string?, -- строка над заголовком («БОСС ЗОНЫ»)
+	pills: { PillSpec }, -- внизу: редкость существа и этажа
 	name: string,
-	income: string, -- «+15.5K/с»
+	income: string?, -- «+15.5K/с» (с монетой) или подпись без монеты
+	coin: boolean?,
 	badge: string?, -- «Новое!» / «Уже есть» / «Продано»
 	badgeColor: Color3?,
+	rays: Color3?, -- лучи за «1 из N» — цвет того, что вызвало показ
 }
 
--- Экран выпадения: заголовок этажа сверху, лучи за «1 из N», внизу редкости, имя со значком и доход. nil — убрать.
+-- Экран выпадения: заголовок сверху, лучи за «1 из N», внизу плашки редкостей, имя со значком и доход. nil — убрать.
 function ThrowHud.Card(spec: CardSpec?)
 	if not spec then
 		card.Visible = false
@@ -545,35 +646,62 @@ function ThrowHud.Card(spec: CardSpec?)
 	nameLabel.Text = ""
 	lucky.Visible = false -- место «Удача!» занимает заголовок этажа
 	rays.Visible = oneIn.Visible -- лучи — только за числом от 1 из 100
+	rays.ImageColor3 = spec.rays or T.Reveal.Rays
 	if oneIn.Visible then
 		pop(rays, 0.3, 0.4)
 		pop(oneIn, 1.5, 0.34)
 	end
-	local H = T.Header
-	header.Text = spec.header
-	header.TextColor3 = T.FloorColors[spec.floor] or WHITE
-	header.TextSize = px(H.Size[spec.floor] or H.Size.Wood)
-	subLine.Text = spec.sub
+	header.Visible = spec.header ~= nil
+	header.Text = spec.header or ""
+	header.TextSize = px(spec.headerSize or T.Header.Size.Gold)
+	tone(header, spec.headerTone)
+	kicker.Visible = spec.kicker ~= nil
+	kicker.Text = spec.kicker or ""
+	tone(kicker, spec.headerTone)
+	setPill(headerPill, spec.headerPill and spec.headerPill.text, spec.headerPill and spec.headerPill.tone)
+	for i, pill in pills do
+		local p = spec.pills[i]
+		setPill(pill, p and p.text, p and p.tone)
+	end
 	cardName.Text = spec.name
-	income.Text = spec.income
+	income.Text = spec.income or ""
+	income.Visible = spec.income ~= nil
+	coin.Visible = spec.coin ~= false
 	badge.Visible = spec.badge ~= nil and spec.badge ~= ""
 	badgeLabel.Text = spec.badge or ""
 	badge.BackgroundColor3 = spec.badgeColor or T.Card.BadgeNew
 	card.Visible = true
-	pop(header, 1.6, 0.36)
+	if header.Visible then
+		pop(header, 1.6, 0.36)
+	end
+	if headerPill.frame.Visible then
+		pop(headerPill.frame, 1.5, 0.32)
+	end
+	pop(pillRow, 0.6, 0.3)
 	pop(badge, 0.2, 0.38)
+end
+
+-- Надпись по центру экрана («ЧТО-ТО ЕЩЁ…» перед боссом); false — убрать.
+function ThrowHud.Banner(on: boolean, colors: Tone?)
+	banner.Visible = on
+	if on then
+		tone(banner, colors)
+		pop(banner, 1.6, 0.4)
+	end
 end
 
 -- Подписи карточки внизу (редкости, имя, доход) — спрятать или вернуть; заголовок и «1 из N» остаются.
 function ThrowHud.CardDetails(on: boolean)
-	subLine.Visible = on
+	pillRow.Visible = on
 	cardName.Visible = on
-	income.Visible = on
+	income.Visible = on and income.Text ~= ""
+	badge.Visible = on and badgeLabel.Text ~= ""
 end
 
 -- «ПОЙМАН!» по центру (финал поимки босса); false — убрать.
 function ThrowHud.Caught(on: boolean)
 	caught.Visible = on
+	tone(caught, T.Boss)
 	if on then
 		pop(caught, 2.2, 0.4)
 	end
@@ -670,6 +798,10 @@ function ThrowHud.Update(dt: number)
 	end
 	if rays.Visible then
 		rays.Rotation = (clock * 40) % 360
+	end
+	if badge.Visible then
+		local K = T.Card
+		badge.Position = UDim2.new(0.5, cardName.TextBounds.X / 2 + px(K.BadgeGap), 0, px(K.NameAt - K.Name * 0.35))
 	end
 	if flash.alpha > 0 then
 		flash.alpha = math.max(0, flash.alpha - flash.decay * dt)

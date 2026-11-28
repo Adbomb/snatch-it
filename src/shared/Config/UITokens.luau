@@ -766,8 +766,6 @@ UITokens.Throw = {
 		ValueGap = 18, -- от бегунка до числа
 		Caption = 26, -- «Нажмите, чтобы бросить!»
 		CaptionGap = 37, -- от низа шкалы до середины подписи
-		Power = 28, -- «+N Мощность»
-		PowerShift = 20, -- левый край — от оси шкалы
 		Perfect = 30, -- «Идеально!»
 	},
 	Bars = 0.107, -- чёрные поля кино, доля высоты экрана каждое
@@ -797,29 +795,74 @@ UITokens.Throw = {
 		NameAt = 440,
 		From = 100, -- «1 из N» показывается только от 1 из 100 (решение владельца 2026-11-28)
 		Grow = 0.7, -- чем реже — тем крупнее: до × (1 + Grow) у 1 из 100 000 и реже
-		Gold = Color3.fromHex("FFD23A"),
-		Hot = Color3.fromHex("FFF3B0"), -- и ярче: от золотого к светлому золоту
+		-- насыщенное золото (владелец 2026-11-28: не кремовое): градиент сверху вниз и тёмная обводка того же тона
+		Gold = Color3.fromHex("FFD84A"),
+		Hot = Color3.fromHex("F59A0C"),
+		GoldStroke = Color3.fromHex("462200"),
 	},
 	Vignette = 0.62, -- затемнение краёв экрана на полном шоу (непрозрачность у самого края)
 	-- Экран выпадения (владелец 2026-11-28): сверху крупно «<РЕДКОСТЬ> ЭТАЖ!» в цвете этажа (у Мифического и
 	-- Алмазного — свои слова), под ним «1 из N»; внизу — редкость существа и этажа, имя, доход с монетой; «Новое!» —
 	-- значок у имени, а не кнопка.
+	-- Заголовок — только у Золотого и выше (Деревянный и Каменный — 85 % бросков — без него), у Мраморного — плашка
+	-- (владелец 2026-11-28). Кикер — строка над заголовком («БОСС ЗОНЫ»).
 	Header = {
-		At = 50,
-		Size = { Wood = 30, Stone = 32, Marble = 36, Gold = 44, Mythic = 50, Diamond = 54 },
+		At = 56,
+		Size = { Gold = 46, Mythic = 52, Diamond = 56 },
 		Words = { Mythic = "НЕВЕРОЯТНО!", Diamond = "НЕВОЗМОЖНО!" },
 		Suffix = " ЭТАЖ!",
+		Pill = { Marble = true }, -- вместо заголовка — плашка «МРАМОРНЫЙ ЭТАЖ»
+		PillText = 22,
+		Kicker = 20,
+		KickerAt = 20,
+		Boss = 48, -- имя босса во втором акте
 	},
+	-- Цвета этажей (вспышка, лучи, свет плиты) — насыщенные; надписи — градиентом FloorText.
 	FloorColors = {
-		Wood = Color3.fromHex("D9A066"),
-		Stone = Color3.fromHex("C3C9D3"),
-		Marble = Color3.fromHex("F6F3EC"),
-		Gold = Color3.fromHex("FFC23A"),
-		Mythic = Color3.fromHex("C79BFF"),
-		Diamond = Color3.fromHex("9FEAFF"),
+		Wood = Color3.fromHex("D08A45"),
+		Stone = Color3.fromHex("A9B3C2"),
+		Marble = Color3.fromHex("F2EEE6"),
+		Gold = Color3.fromHex("FFB52A"),
+		Mythic = Color3.fromHex("B94CFF"),
+		Diamond = Color3.fromHex("3FD0FF"),
 	},
+	-- Надписи и плашки редкостей (ярко, с обводкой тёмным тоном того же цвета — как лестница Stud-UI): этажи и существа.
+	FloorText = {
+		Wood = { top = Color3.fromHex("F2C48C"), bottom = Color3.fromHex("B8712E"), stroke = Color3.fromHex("3A1E06") },
+		Stone = { top = Color3.fromHex("EEF1F6"), bottom = Color3.fromHex("8E98A8"), stroke = Color3.fromHex("1E2229") },
+		Marble = {
+			top = Color3.fromHex("FFFFFF"),
+			bottom = Color3.fromHex("D6CFC0"),
+			stroke = Color3.fromHex("3A342A"),
+		},
+		Gold = { top = Color3.fromHex("FFE27A"), bottom = Color3.fromHex("F5A215"), stroke = Color3.fromHex("462200") },
+		Mythic = {
+			top = Color3.fromHex("E79BFF"),
+			bottom = Color3.fromHex("9B1FE0"),
+			stroke = Color3.fromHex("2C0446"),
+		},
+		Diamond = {
+			top = Color3.fromHex("C2F8FF"),
+			bottom = Color3.fromHex("22C3FF"),
+			stroke = Color3.fromHex("032C46"),
+		},
+	},
+	RarityStroke = { -- обводка плашки редкости существа (край вкладки Stud-UI)
+		Common = Color3.fromHex("282A30"),
+		Rare = Color3.fromHex("041E46"),
+		Epic = Color3.fromHex("220446"),
+		Legendary = Color3.fromHex("462200"),
+		Secret = Color3.fromHex("080414"),
+	},
+	Boss = { top = Color3.fromHex("FF9AB0"), bottom = Color3.fromHex("EE2F57"), stroke = Color3.fromHex("3C000E") },
+	-- Второй акт (босс-сюрприз): надпись по центру перед появлением босса.
+	Banner = { Text = "ЧТО-ТО ЕЩЁ…", Size = 44, At = 250 },
 	Card = {
-		Sub = 17, -- «Редкость: Легендарный • Мифический этаж»
+		-- Две плашки редкостей: [ЭПИЧЕСКИЙ] [АЛМАЗНЫЙ ЭТАЖ]; текст не мельче PillMin пикселей экрана (телефон, Stud-UI).
+		Pill = 20,
+		PillMin = 12,
+		PillPad = Vector2.new(12, 4),
+		PillGap = 10,
 		SubAt = 404,
 		Name = 28,
 		NameAt = 440,
@@ -828,8 +871,9 @@ UITokens.Throw = {
 		Coin = 26, -- иконка монеты слева от дохода
 		NameColor = Color3.fromHex("FFFFFF"),
 		IncomeColor = Color3.fromHex("FFE15A"),
-		Badge = 13, -- значок у имени: маленький, наклонён, без обводки-кнопки
+		Badge = 13, -- значок у имени: маленький, наклонён, без обводки-кнопки; стоит за правым краем имени
 		BadgePad = Vector2.new(8, 3),
+		BadgeGap = 12,
 		BadgeTurn = -10,
 		BadgeNew = Color3.fromHex("FFD23A"),
 		BadgeHave = Color3.fromHex("B8BCC6"),
