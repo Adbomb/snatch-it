@@ -97,5 +97,77 @@
   "seconds": 6,
   "kind": "stinger",
   "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
+ },
+ "LobbyR1": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, plucked marimba lead, ukulele chords, light claps",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR2": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, bright xylophone lead, pizzicato strings, soft shaker",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR3": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, toy piano melody, bouncy bass, finger snaps",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR4": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, steel drum lead, ukulele strums, light bongos",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR5": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, whistled-like synth lead, plucky guitar, tambourine",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR6": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, glockenspiel melody, staccato strings, kick and claps",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR7": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, chiptune-flavoured square lead blended with marimba, bouncy bass",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR8": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, kalimba melody, warm round bass, soft hand percussion",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR9": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, bright electric piano melody, funky plucked bass, light drums",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR10": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, recorder-like flute melody, acoustic guitar, playful percussion",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR11": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, bouncy synth pluck lead, sub bass, crisp claps, sparkly chimes",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
+ },
+ "LobbyR12": {
+  "text": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, banjo and marimba duet, upbeat bass, simple beat",
+  "seconds": 60,
+  "bpm": 144,
+  "key": "C major"
  }
 }

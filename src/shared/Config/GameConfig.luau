@@ -429,6 +429,17 @@ GameConfig.Sounds = {
 	-- музыка — DuckMusic (−12 дБ) на DuckHold с; Bed — громкость ветра-подложки весь показ (без цифровой тишины).
 	ShowMix = { Threshold = -12, Ratio = 4, Attack = 0.005, Release = 0.15, DuckSfx = 0.5, DuckMusic = 0.25,
 		DuckHold = 1.4, DuckIn = 0.04, DuckOut = 0.35, Bed = 0.35 },
+	-- Дорожки показа (дизайнер 2026-11-29, стиль симулятора Roblox): цельный звук сцены от удара Ловибума (ShowNormal,
+	-- ShowGold, ShowMythic, ShowDiamond) или от начала второго акта (ShowBoss) — scripts/audio/build_tracks.py;
+	-- пусто — прежние отдельные звуки. TrackLibrary — удары звуками библиотеки Roblox (партнёры ProSoundEffects, APM
+	-- Music) в их моменты: { t = с, id = "rbxassetid://…", volume }.
+	Tracks = { ShowNormal = "", ShowGold = "", ShowMythic = "", ShowDiamond = "", ShowBoss = "" },
+	TrackVolume = 0.8,
+	TrackLibrary = { -- scripts/audio/tracks.json: «бум» раскрытия и «та-да» Мифического и Алмазного — из библиотеки
+		ShowGold = { { t = 3.73, id = "rbxassetid://1841488866" } },
+		ShowMythic = { { t = 3.73, id = "rbxassetid://1841488866" }, { t = 9.53, id = "rbxassetid://9045294353" } },
+		ShowDiamond = { { t = 3.73, id = "rbxassetid://1841488866" }, { t = 9.53, id = "rbxassetid://1844278029" } },
+	},
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
 	Training = { Pop = "rbxassetid://75325620068296", LevelUp = "rbxassetid://77164079651537" },
 	TrainingVolume = { Pop = 0.5, LevelUp = 0.7 },
@@ -436,7 +447,16 @@ GameConfig.Sounds = {
 	-- ударе Ловибума). Пусто — тишина. Fade — сколько с затухает старая и нарастает новая; Back — возврат лобби после
 	-- показа (капсула в руках).
 	Music = { Lobby = "rbxassetid://79241664907496", Throw = "rbxassetid://126238713558123" },
-	MusicVolume = { Lobby = 0.5, Throw = 0.5 },
+	-- Лобби (дизайнер 2026-11-29: «надоедает»): на 6 дБ тише (0.5 → 0.25); 3–4 трека по очереди LobbyPlaylist, между
+	-- ними пауза LobbyPause с; пустой список — прежняя одна петля Music.Lobby. Кнопка «Музыка: вкл/выкл» — в меню слева.
+	-- Библиотека Roblox (APM Music), выбор по образцу scripts/audio/pick_music.py: места 1–3 (до выбора владельца)
+	LobbyPlaylist = {
+		"rbxassetid://1836459897", -- Cartoon Time 1
+		"rbxassetid://1839153331", -- Fun Kidz
+		"rbxassetid://1835450912", -- Crazy Games
+	},
+	LobbyPause = 6,
+	MusicVolume = { Lobby = 0.25, Throw = 0.5 },
 	MusicFade = { Fade = 0.25, Back = 0.5 },
 }
 

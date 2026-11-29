@@ -309,6 +309,9 @@ UITokens.HudIcons = {
 	Shop = { glyph = "Main/Shopping Cart/Shopping Cart White" }, -- «Магазин» Ловибумов (D55)
 	Museum = { glyph = "rbxassetid://107254124592158" }, -- кнопка меню и шапка окна «Улучшение музея» (D56)
 	OwnerTest = { glyph = "Main/Settings/Settings White" }, -- кнопка «Тест» владельца
+	-- кнопка «Музыка: вкл/выкл» (дизайнер 2026-11-29): нота и перечёркнутая нота (CheckUIIcons Music_ON/OFF White)
+	MusicOn = { glyph = "rbxassetid://124909269599181" },
+	MusicOff = { glyph = "rbxassetid://71111059841853" },
 	Day = { glyph = "rbxassetid://101917311109817" },
 	Preparation = { glyph = "Item/Clock/Clock White" },
 	Night = { glyph = "rbxassetid://89574346976067" },
@@ -373,8 +376,15 @@ UITokens.MenuHud = {
 	Margin = 12, -- от левого края (безопасной зоны экрана)
 	KeySize = 18, -- значок клавиши на ПК
 	Hover = 1.06,
-	Themes = { Shop = "green", Inventaire = "blue", Museum = "orange", Defense = "red", OwnerTest = "teal" },
-	Order = { Shop = 1, Inventaire = 2, Museum = 3, Defense = 4, OwnerTest = 9 },
+	Themes = {
+		Shop = "green",
+		Inventaire = "blue",
+		Museum = "orange",
+		Defense = "red",
+		Music = "purple",
+		OwnerTest = "teal",
+	},
+	Order = { Shop = 1, Inventaire = 2, Museum = 3, Defense = 4, Music = 5, OwnerTest = 9 },
 	EdgeGap = 8, -- px экрана: от столбика до кнопок Roblox сверху и до монет снизу
 }
 

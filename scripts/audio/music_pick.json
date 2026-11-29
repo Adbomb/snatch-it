@@ -1,0 +1,188 @@
+[
+ {
+  "name": "Cartoon Time 1",
+  "source": "Roblox library (APM)",
+  "asset": 1836459897,
+  "sim": 0.628,
+  "CE": 7.1,
+  "CU": 8.03,
+  "PC": 6.62,
+  "PQ": 7.98,
+  "score": 0.841
+ },
+ {
+  "name": "Fun Kidz",
+  "source": "Roblox library (APM)",
+  "asset": 1839153331,
+  "sim": 0.579,
+  "CE": 7.91,
+  "CU": 8.04,
+  "PC": 6.62,
+  "PQ": 7.81,
+  "score": 0.816
+ },
+ {
+  "name": "Crazy Games",
+  "source": "Roblox library (APM)",
+  "asset": 1835450912,
+  "sim": 0.566,
+  "CE": 7.75,
+  "CU": 8.26,
+  "PC": 5.35,
+  "PQ": 7.81,
+  "score": 0.798
+ },
+ {
+  "name": "Little Toys",
+  "source": "Roblox library (APM)",
+  "asset": 1835450413,
+  "sim": 0.553,
+  "CE": 7.62,
+  "CU": 8.14,
+  "PC": 4.97,
+  "PQ": 8.02,
+  "score": 0.782
+ },
+ {
+  "name": "Sunny Groove (a)",
+  "source": "Roblox library (APM)",
+  "asset": 1841004684,
+  "sim": 0.547,
+  "CE": 7.79,
+  "CU": 8.22,
+  "PC": 5.76,
+  "PQ": 8.34,
+  "score": 0.781
+ },
+ {
+  "name": "LobbyR6_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.483,
+  "CE": 7.6,
+  "CU": 8.51,
+  "PC": 4.95,
+  "PQ": 8.44,
+  "score": 0.711
+ },
+ {
+  "name": "Super Fun",
+  "source": "Roblox library (APM)",
+  "asset": 1839223355,
+  "sim": 0.456,
+  "CE": 6.96,
+  "CU": 7.92,
+  "PC": 6.07,
+  "PQ": 8.19,
+  "score": 0.665
+ },
+ {
+  "name": "LobbyR3_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.438,
+  "CE": 7.32,
+  "CU": 8.3,
+  "PC": 4.48,
+  "PQ": 8.22,
+  "score": 0.658
+ },
+ {
+  "name": "LobbyR2_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.432,
+  "CE": 7.48,
+  "CU": 8.38,
+  "PC": 5.16,
+  "PQ": 8.19,
+  "score": 0.656
+ },
+ {
+  "name": "LobbyR10_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.419,
+  "CE": 7.41,
+  "CU": 8.24,
+  "PC": 3.27,
+  "PQ": 8.27,
+  "score": 0.641
+ },
+ {
+  "name": "LobbyR5_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.404,
+  "CE": 7.22,
+  "CU": 8.25,
+  "PC": 5.01,
+  "PQ": 8.27,
+  "score": 0.621
+ },
+ {
+  "name": "LobbyR1_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.398,
+  "CE": 6.99,
+  "CU": 8.39,
+  "PC": 4.79,
+  "PQ": 8.28,
+  "score": 0.608
+ },
+ {
+  "name": "LobbyR4_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.378,
+  "CE": 7.08,
+  "CU": 8.36,
+  "PC": 4.92,
+  "PQ": 8.37,
+  "score": 0.59
+ },
+ {
+  "name": "LobbyR9_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.366,
+  "CE": 7.39,
+  "CU": 8.36,
+  "PC": 4.84,
+  "PQ": 8.31,
+  "score": 0.588
+ },
+ {
+  "name": "LobbyR11_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.367,
+  "CE": 7.06,
+  "CU": 8.24,
+  "PC": 5.4,
+  "PQ": 8.3,
+  "score": 0.579
+ },
+ {
+  "name": "LobbyR12_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.325,
+  "CE": 7.17,
+  "CU": 8.22,
+  "PC": 3.56,
+  "PQ": 8.23,
+  "score": 0.54
+ },
+ {
+  "name": "LobbyR8_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.333,
+  "CE": 6.69,
+  "CU": 8.16,
+  "PC": 3.65,
+  "PQ": 8.02,
+  "score": 0.534
+ },
+ {
+  "name": "LobbyR7_v1.mp3",
+  "source": "ElevenLabs",
+  "sim": 0.216,
+  "CE": 6.57,
+  "CU": 8.37,
+  "PC": 3.56,
+  "PQ": 8.35,
+  "score": 0.413
+ }
+]

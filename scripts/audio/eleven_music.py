@@ -12,6 +12,7 @@ Creator, коммерческая лицензия). Только инструм
 import argparse
 import datetime
 import json
+import time
 import os
 import sys
 import urllib.error
@@ -56,10 +57,20 @@ def main():
             if a.dry:
                 print("DRY", name, v, spec["text"][:70])
                 continue
-            try:
-                data, cost, body = generate(key, spec)
-            except urllib.error.HTTPError as e:
-                print("ERR", name, v, e.code, e.read()[:400].decode("utf-8", "replace"))
+            data = None
+            for attempt in range(6):  # 429 «system_busy» — подождать и повторить
+                try:
+                    data, cost, body = generate(key, spec)
+                    break
+                except urllib.error.HTTPError as e:
+                    msg = e.read()[:300].decode("utf-8", "replace")
+                    if e.code == 429 and attempt < 5:
+                        print("BUSY", name, v, "повтор через", 20 * (attempt + 1), "с", flush=True)
+                        time.sleep(20 * (attempt + 1))
+                        continue
+                    print("ERR", name, v, e.code, msg)
+                    return
+            if data is None:
                 return
             open(path, "wb").write(data)
             log.append({"file": os.path.relpath(path, ROOT).replace("\\", "/"), "name": name, "variant": v,
