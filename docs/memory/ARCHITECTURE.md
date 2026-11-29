@@ -189,6 +189,15 @@
   Музыка — `Controllers/MusicController` (`Play(name, fade)`, `Stop(fade)`; петли `Sounds.Music.Lobby / Throw`):
   шкала — Throw, удар — `Stop(0)`, `restore` (капсула в руках или уход со шкалы) — Lobby за `MusicFade.Back`.
   Тренировка — `GymController`: «+N» → `Sounds.Training.Pop`, рост своей гантели → `LevelUp`.
+  Микс показа (2026-11-29, `GameConfig.Sounds.ShowMix`): SoundGroup «Показ» и «Показ: акценты» с компрессором
+  (`showGroup`); акценты (`ACCENTS`: RevealHit, Sting*, Caught, Fanfare*) вызывают `duck()` — «Показ» ×DuckSfx и
+  `MusicController.Duck`; группа музыки «Музыка». Банк звуков: по одному загруженному Sound на ключ
+  (`Bank_<key>`, PreloadAsync в Init), занятый — копия. Вставки `Sting*` — слои (обрезанная вставка Eleven Music + SubBoom
+  + Shimmer, `scripts/audio/stingers.py`). Эпичные эффекты — `World/CaptureEpic` (Spotlights, ImpactFrame, Confetti,
+  Lightning, FloorCracks, Pebbles), числа — `Throw.Show.Epic`, `Throw.BossAct` (Flicker, RoarZoom, Plans, FinalSlow,
+  MinFace); позы редкого — `POSES` в `ThrowController`, жест ног — `CaptureFx.Gesture.legs`; тон вспышек —
+  `ThrowHud.FlashTone` (≤ `UITokens.Throw.FlashMax`). Объявления узнают свой сервер по `AnnounceService.ServerId()`.
+  Отчёты для дизайнера — `scripts/review/review_image.py`, `review_video.py` → snatch-it-review.
   Карта строго по снимкам референса (2026-11-28, ночь): трасса — каньон `TrackHalf` = 40 глубиной `Drop` = 16,
   зоны `ZoneSize` = 48; по бокам до прежних обрывов — уступы высотой `Terrace` = 18 над базой (блоки в
   `buildCliffs`, их грани — стены каньона); все земляные блоки названы `CanyonWall` — клетку кладёт `paintCanyon`;
