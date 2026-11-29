@@ -915,3 +915,9 @@ ojo-serve.ps1`).
 - laion_clap требует torchvision; без него падает при загрузке модели.
 - Раскадровка записей Studio в Blender: разрешение сцены должно равняться размеру видео (× 50 %), иначе VSE берёт
   центральный кусок 1:1 — кадр обрезан, заголовков не видно.
+- Импорт владельцем (File → Import 3D) во время моего Play пропадает при Stop — перед просьбой импортировать
+  останавливать Play. FBX моделей можно грузить самим: Open Cloud (`open_cloud_invoke`, Model) из `assets/models`;
+  папка `assets/textures/art` для Open Cloud не разрешена — карты грузить `upload_image` (локальный http.server 127.0.0.1).
+- Предмет, собранный `ItemFactory.Create` из MCP (своя копия модулей), на клиенте не виден (меши из контекста плагина
+  не доходят) — показывать через DevTools (`Showroom:Invoke(босс, origin)`), он работает в игре.
+- `screen_capture` в Play снимает не камеру клиента — кадры из Play брать из `video_capture` (Client).

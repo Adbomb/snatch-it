@@ -250,7 +250,7 @@ local function creature5(
 end
 
 -- D55: коллекция босса 3 (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)
-creature("LiveCheeseMonster", "Common", "Живой сыр-монстр", "Medium", 110, "E8AC2C", V(3.081, 2.234, 1.954))
+creature("LiveCheeseMonster", "Common", "Сырный клин", "Medium", 110, "EAA92B", V(2.8, 2.33, 1.405))
 creature("PizzaRat", "Common", "Пицца-крыса", "Heavy", 104, "E1B04C", V(3.393, 1.718, 3.42))
 creature("RunawayTicket", "Common", "Билетик-беглец", "Medium", 98, "F7D974", V(2.96, 2.416, 1.321))
 creature("RatKnight", "Common", "Крыса-рыцарь", "Medium", 95, "ACB3C0", V(2.401, 2.911, 2.066))
@@ -262,18 +262,18 @@ creature("SneakerTenant", "Common", "Кроссовок с жильцом", "Hea
 creature("DuckInspector", "Common", "Утка-контролёр", "Light", 118, "E4BC37", V(2.146, 2.13, 2.196))
 creature("PanicCone", "Common", "Конус-паникёр", "Medium", 120, "EAEBE4", V(2.14, 2.74, 1.78))
 creature("CheeseSkater", "Common", "Сырный скейтер", "Medium", 125, "BDBFC8", V(2.6, 2.163, 1.545))
-creature("DevourerVending", "Rare", "Автомат-пожиратель", "Heavy", 380, "AF2634", V(2, 3.7, 1.957))
+creature("DevourerVending", "Rare", "Автомат-пожиратель", "Heavy", 380, "B22735", V(2, 3.7, 1.67))
 creature("RoyalRatTrain", "Rare", "Королевский крысовоз", "Medium", 340, "9F2E4E", V(2.914, 2.32, 1.95))
 creature("BuffRat", "Rare", "Крыса-качок", "Heavy", 320, "7486B3", V(3.11, 3.533, 1.798))
-creature("TrashGobbler", "Rare", "Мусорный обжора", "Medium", 330, "267A3E", V(1.639, 2.953, 2.581))
+creature("TrashGobbler", "Rare", "Мусорный обжора", "Medium", 330, "2B67C7", V(1.96, 2.309, 1.584))
 creature("RatWizard", "Rare", "Крысиный маг", "Heavy", 370, "4B2A8B", V(2.475, 3.316, 1.553))
 creature("RatMimic", "Rare", "Сундук-мимик", "Medium", 350, "76472A", V(2.021, 2.277, 2.643))
 creature("ThreeHeadedRat", "Rare", "Трёхголовая крыса", "Heavy", 345, "848DAC", V(3.114, 3.336, 2.166))
-creature("TurnstileTerminator", "Rare", "Турникет-терминатор", "Heavy", 360, "283049", V(2.744, 3.28, 1.041))
+creature("TurnstileTerminator", "Rare", "Турникет-хваталка", "Heavy", 360, "283049", V(2.744, 3.28, 1.041))
 creature("PizzaUfo", "Rare", "Пицца-НЛО", "Medium", 400, "D49B48", V(3.154, 3.108, 3.13))
 creature("RubyThief", "Rare", "Рубиновый воришка", "Medium", 335, "4E5A6E", V(2.864, 2.65, 1.567))
 creature("RatThrone", "Epic", "Крысиный трон", "Heavy", 1500, "E2B734", V(3.56, 3.762, 3.56))
-creature("MonsterTrain", "Epic", "Поезд-монстр", "Medium", 1600, "C12D27", V(2.993, 2.061, 2.466))
+creature("MonsterTrain", "Epic", "Рельсовая сороконожка", "Medium", 1600, "C27129", V(3.195, 2.186, 2.181))
 creature("CheeseDragon", "Epic", "Сырный дракон", "Heavy", 1450, "EFA222", V(3.505, 3.283, 3.171))
 creature("GoldenRatMech", "Epic", "Золотой крысомех", "Heavy", 1300, "E1B42F", V(2.981, 3.795, 1.324))
 creature("SubwayOctopus", "Epic", "Подземный осьминог", "Heavy", 1400, "CA981F", V(3.5, 4.05, 3.5))
@@ -282,11 +282,8 @@ creature("CheeseVaultHeart", "Epic", "Сердце сырного хранили
 creature("ThreeTailEmperor", "Epic", "Император трёх хвостов", "Heavy", 1700, "DEB22E", V(3.5, 4.55, 3.5))
 -- D55: конец коллекции босса 3
 -- Новые образы Подземки (владелец 2026-11-28/29: прежние похожи на известных персонажей): Рельсовая сороконожка,
--- Сырный клин, Мусорный обжора, Автомат-пожиратель — модели собраны (scripts/blender/art_rats.py), меши ждут импорта
--- владельцем; до привязки мешей и перегенерации скелетов (scripts/creature_rigs_to_luau.py) старые не выпадают.
-for _, id in { "MonsterTrain", "LiveCheeseMonster", "TrashGobbler", "DevourerVending" } do
-	Items[id].noDrop = true
-end
+-- Сырный клин, Мусорный обжора, Автомат-пожиратель — модели scripts/blender/art_rats.py, меши и карты привязаны
+-- 2026-11-29 (Open Cloud, модель 112383811653049), снова выпадают.
 
 -- Черновик «Склада» (запасники музея, D38) до D54: только для старых сохранений.
 art("CratedVase", 3, "Common", "Ваза в ящике", "Vase", "Medium", "Block", "B98B5B", V(2.2, 2.2, 2.2))

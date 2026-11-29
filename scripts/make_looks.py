@@ -39,7 +39,9 @@ def main():
                 looks[f"Boss{boss.group(1)}_{group}"] = fields
     os.makedirs(OUT, exist_ok=True)
     for name, f in looks.items():
-        props = {"ColorMap": f["color"], "NormalMap": f["normal"]}
+        props = {"ColorMap": f["color"]}
+        if not f["normal"].endswith("//0"):  # 0 — карты нормалей нет (существа без нормалей)
+            props["NormalMap"] = f["normal"]
         if "metal" in f:
             props["MetalnessMap"] = f["metal"]
         props["RoughnessMap"] = f.get("rough", rough)

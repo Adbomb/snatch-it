@@ -50,7 +50,9 @@ def main():
     for item_id, pair in sorted(maps.items()):
         if item_id not in sizes:
             raise SystemExit(f"нет предмета {item_id} с размером в Config/Items")
-        line = f"\t{item_id} = model({asset(pair['color'])}, {asset(pair['normal'])}, V({sizes[item_id]})),"
+        # нормали существ со следующего босса не делаем (владелец 2026-11-26): нет normal — 0 (карты нормалей нет)
+        normal = asset(pair["normal"]) if pair.get("normal") else "0"
+        line = f"\t{item_id} = model({asset(pair['color'])}, {normal}, V({sizes[item_id]})),"
         pattern = re.compile(r"^\t%s = model\([^\n]*$" % re.escape(item_id), re.M)
         if pattern.search(body):
             body = pattern.sub(line, body, count=1)

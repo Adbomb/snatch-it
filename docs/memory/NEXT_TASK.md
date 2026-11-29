@@ -8,8 +8,9 @@
 - **2 Камера поимки — сделано** (отчёт `reports/2026-11-29_1700_kamera-poimki`): планы босса ≥ 0.8 с, смена на ударе
   звука (`hitShot`), крупный план спереди лица, корень ≤ 25°, «ПОЙМАН!» + карточка 2 с; редкий — существо ≈ 50 %
   кадра, после захлопа план на Ловибум. **6 Тест «D74 объявления»** переписан под D75 — зелёный.
-- **3 Подземка:** карты приняты; ждём «импортировал» `SubwayRedo_all.fbx` → MeshId, загрузка карт, glow, снять noDrop,
-  кадры из Studio → snatch-it-review.
+- **3 Подземка — сделано** (`reports/2026-11-29_1818_podzemka-v-igre`): FBX загружен через Open Cloud (модель
+  112383811653049), MeshId (`assets/models/SubwayRedo_meshids.json`), 4 карты цвета без нормалей
+  (`SubwayRedo_maps.json`, `model(color, 0, …)`), скелеты и блоки перегенерированы, noDrop снят, фонари — Neon `FFD34D`.
 - **Инструменты — установлены и проверены** (отчёт `reports/2026-11-29_1724_instrumenty-proverka`): venv, CLAP,
   Audiobox Aesthetics, 31 движение CMU (docs/MOCAP.md); оценка — `scripts/audio/ai_eval.py`, перенос движения —
   `scripts/blender/mocap_retarget.py`; пути — ARCHITECTURE «Инструменты вне репозитория». Ждём промпт владельца
