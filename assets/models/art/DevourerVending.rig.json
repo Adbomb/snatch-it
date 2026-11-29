@@ -9,7 +9,8 @@
   "Body",
   "EyeL",
   "EyeR",
-  "Jaw"
+  "Jaw",
+  "Tongue"
  ],
  "parts": {
   "Stand": {
@@ -165,20 +166,50 @@
    ],
    "center": [
     0.0,
-    0.28,
-    0.055
+    -0.03,
+    0.0567
    ],
    "size": [
-    1.44,
-    0.56,
-    0.11
+    1.6467,
+    0.18,
+    0.1535
+   ]
+  },
+  "Tongue": {
+   "parent": "Jaw",
+   "pivot": [
+    0.0,
+    0.86,
+    0.58
+   ],
+   "center": [
+    0.0,
+    -0.06,
+    0.18
+   ],
+   "size": [
+    0.38,
+    0.2462,
+    0.4992
    ]
   }
  },
  "demo_pose": {
   "Jaw": {
    "rot_xyz_blender_deg": [
-    -35,
+    -25,
+    0,
+    0
+   ],
+   "offset_blender": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Tongue": {
+   "rot_xyz_blender_deg": [
+    -20,
     0,
     0
    ],
