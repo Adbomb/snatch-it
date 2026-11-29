@@ -61,6 +61,7 @@ local ROLES: { [string]: Role } = {
 	spit = { axis = X, deg = 0, freq = 0.7, kind = "open", shift = Vector3.new(0, 0.15, 0.25) },
 	lift = { axis = X, deg = 0, freq = 0.6, kind = "open", shift = Vector3.new(0, 0.18, 0) },
 	stand = { axis = Y, deg = 0, freq = 0, kind = "none" },
+	glow = { axis = Y, deg = 0, freq = 0, kind = "none" }, -- стекло фонаря: неподвижно, светится (ItemFactory)
 
 	-- Существа «особого внимания» (D54, правила владельца; роли — SPECIAL_ROLES scripts/creature_rigs_to_luau.py).
 	-- own — ось и размах роли (пробная поза D54 направления не задаёт).

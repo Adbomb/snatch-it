@@ -417,6 +417,9 @@ GameConfig.Sounds = {
 	MusicFade = { Fade = 0.25, Back = 0.5 },
 }
 
+-- Светящиеся части существ (роль glow — стёкла фонарей сороконожки, владелец 2026-11-29): мягкий свет вокруг.
+GameConfig.CreatureGlow = { Brightness = 1.5, Range = 7 }
+
 -- Запас к дистанции на сервере: позиция игрока на сервере слегка отстаёт от клиента.
 GameConfig.DistanceTolerance = 4
 

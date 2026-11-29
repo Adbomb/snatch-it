@@ -15,7 +15,9 @@
 -- Этап C.2: у стеклянных по дизайну предметов (Config/ItemGlass — банка, шлем, бутылка, колпак) к модели приварены
 -- прозрачные стенки (ItemGlass.Style) между её светлыми рёбрами; они — часть модели и видны везде, где модель (мир, перенос,
 -- постамент, предпросмотр); мигание D10 их тоже касается.
--- Зависит от AssetService, Config/Items, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
+-- Светящиеся части существ (роль glow в Config/CreatureRigs — стёкла фонарей сороконожки, владелец 2026-11-29):
+-- Neon цветом glow и мягкий PointLight (GameConfig.CreatureGlow).
+-- Зависит от AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
 -- Config/UITokens, Shared/NumberFormat, Server/Looks.
 
 local AssetService = game:GetService("AssetService")
@@ -23,6 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local CreatureRigs = require(ReplicatedStorage.Shared.Config.CreatureRigs)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ItemModels = require(ReplicatedStorage.Shared.Config.ItemModels)
 local ItemGlass = require(ReplicatedStorage.Shared.Config.ItemGlass)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -225,6 +228,27 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 		else rarity
 end
 
+-- Светящаяся часть существа: Neon цветом color (карты SurfaceAppearance снимаются — иначе цвет не виден) и свет.
+local function glowPart(part: BasePart, color: string)
+	for _, child in part:GetChildren() do
+		if child:IsA("SurfaceAppearance") then
+			child:Destroy()
+		end
+	end
+	if part:IsA("MeshPart") then
+		part.TextureID = ""
+	end
+	part.Material = Enum.Material.Neon
+	part.Color = Color3.fromHex(color)
+	part.CastShadow = false
+	local light = Instance.new("PointLight")
+	light.Color = part.Color
+	light.Brightness = GameConfig.CreatureGlow.Brightness
+	light.Range = GameConfig.CreatureGlow.Range
+	light.Shadows = false
+	light.Parent = part
+end
+
 local function block(size: Vector3, color: string): Part
 	local b = Instance.new("Part")
 	b.Name = BLOCK_NAME
@@ -287,6 +311,9 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 			offset = CFrame.new(first[1])
 		end
 		joint.Name = name
+		if spec.glow then
+			glowPart(joint, spec.glow)
+		end
 		joint.CFrame = root.CFrame * frames[name] * offset
 		local motor = Instance.new("Motor6D")
 		motor.Name = name

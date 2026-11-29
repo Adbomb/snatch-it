@@ -39,8 +39,9 @@ ROLES = [  # подстрока роли D54 → ключ анимации
     ("вращается", "spin"), ("крыло", "wing"), ("щупальце", "tentacle"), ("маленький жилец", "tenant"),
     ("головной убор", "hat"), ("крупная часть", "sway"), ("язычок банки", "tab"), ("язык", "tongue"),
     ("звонок", "bell"), ("брови", "brow"), ("бантик-усы", "whisker"), ("стрелки-усы", "whisker"),
-    ("вылетают из пасти", "spit"), ("створка сейфа", "door"), ("штанга", "lift"),
+    ("вылетают из пасти", "spit"), ("створка сейфа", "door"), ("штанга", "lift"), ("стекло фонаря", "glow"),
 ]
+GLOW = {"MonsterTrain": "FFF1B8"}  # цвет свечения частей с ролью glow (стёкла фонарей): Neon и PointLight в игре
 
 
 # Существа «особого внимания» (D54, правила владельца для анимации): своя роль у части вместо общей по строке D54.
@@ -215,6 +216,8 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
                 fields.append("hidden = true")
             if info.get("transparency"):
                 fields.append(f"transparency = {num(info['transparency'])}")  # желе, купол: внутренности видны
+            if role_key(info.get("role")) == "glow":
+                fields.append(f"glow = \"{GLOW.get(item_id, 'FFF1B8')}\"")  # стекло фонаря: Neon и свет
             # габарит меша D54 части от её pivot (rig.json): меш после импорта встаёт на тот же сустав
             fields.append(f"center = V({', '.join(num(c) for c in r['center'])})")
             fields.append(f"size = V({', '.join(num(c) for c in r['size'])})")
