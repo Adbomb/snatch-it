@@ -1094,3 +1094,34 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   «Подземка» — колонны на 46.1, короткий эскалатор, декор у стен (69–81). `ZoneDecor.Path` — центральная и две
   боковые дорожки (x ±57) у зон 6–10.
 
+
+## Инструменты вне репозитория (2026-11-29)
+
+Папка `C:\Users\uzhgb\snatch-it-tools` — не в git, без ключей. Около 10 ГБ:
+- `venv` — Python 3.11.9, 5.1 ГБ;
+- `models` — 4.8 ГБ: CLAP 4.0 ГБ, кэш HF 1.3 ГБ;
+- `mocap` — 38 МБ.
+
+- **Окружение** `venv\Scripts\python.exe`:
+  - torch / torchaudio 2.11.0+cu128, torchvision 0.26.0+cu128 (CUDA 12.8 — нужна для RTX 5060 Ti, проверено на видеокарте);
+  - laion_clap 1.1.7, audiobox_aesthetics 0.0.4, transformers 5.24.1;
+  - librosa 0.11.0, soundfile 0.14.0, numpy 1.26.4, huggingface_hub 2.5.0.
+  
+  Ставить так:
+  ```
+  venv\Scripts\python.exe -m pip install --use-feature=truststore …
+  ```
+  PyTorch — с `--index-url https://download.pytorch.org/whl/cu128`.
+- **Модели** `models` (`HF_HOME = models\hf`):
+  - CLAP — `models\clap\630k-audioset-best.pt` (звуки) и `music_audioset_epoch_15_esc_90.14.pt` (музыка, `--music`);
+  - Audiobox Aesthetics — `facebook/audiobox-aesthetics` в кэше HF;
+  - текстовые части CLAP (roberta-base и др.) — там же.
+  
+  Скачивание — `snatch-it-tools\dl_models.py`.
+- **Оценка звуков** — `scripts/audio/ai_eval.py`: PQ / CE / CU / PC (Audiobox) и CLAP «к тексту» и «звук к звуку».
+  Запуск — из `venv`.
+- **Захват движения** — `mocap\<категория>\*.bvh`: 31 движение CMU; источник и условия — `docs/MOCAP.md`.
+  Перенос на босса из частей — `scripts/blender/mocap_retarget.py`: по направлениям костей, кадры для проверки.
+- **Звуки самого Roblox** (автор — Roblox) лежат в установке Studio:
+  `%LOCALAPPDATA%\Roblox\Versions\<версия>\content\sounds`.
+  Звуки «библиотеки» в магазине загружены партнёрами (ProSoundEffects и др.), а не аккаунтом Roblox.

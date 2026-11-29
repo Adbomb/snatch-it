@@ -907,3 +907,11 @@ ojo-serve.ps1`).
 - Проверки `scripts/lune/check_world.luau` и `export_zone.luau` считают зону по `MapLayout.ZoneSize` (теперь 48) и
   шириной коридора — они писались под прежние зоны 184 × 95 с декором в середине и для трассы D75 не годятся
   (не запускались после перестройки 2026-11-28); переписать или убрать на шаге 8.
+- Norton перехватывает HTTPS: у pip в новом venv — `CERTIFICATE_VERIFY_FAILED`. Помогает
+  `pip install --use-feature=truststore` (системное хранилище Windows; проверка не отключается). pip ≥ 26 включает
+  truststore сам.
+- Hugging Face Hub 2.x: старые имена моделей (`roberta-base`, их грузит laion_clap) через xet дают 404 — ставить
+  `HF_HUB_DISABLE_XET=1` (так сделано в `scripts/audio/ai_eval.py`). Симлинков в кэше HF на Windows нет — просто больше места.
+- laion_clap требует torchvision; без него падает при загрузке модели.
+- Раскадровка записей Studio в Blender: разрешение сцены должно равняться размеру видео (× 50 %), иначе VSE берёт
+  центральный кусок 1:1 — кадр обрезан, заголовков не видно.
