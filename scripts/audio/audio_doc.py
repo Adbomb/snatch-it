@@ -36,6 +36,22 @@ for name in prompts:
     out.append(f"| {name}{' (петля)' if prompts[name].get('loop') else ''} | `assets/audio/sfx/{name}.ogg` | {best} | "
                f"{prompts[name]['text']} ({prompts[name]['seconds']} с) | {e.get('date', '—')} | {e.get('plan', 'Creator')} "
                f"| {ids.get(name, '— (ждёт загрузки)')} |")
+levels = load("sfx_levels.json", {})
+if levels:
+    out += ["", "## Громкость и пики до/после (обработка v2, `scripts/audio/process_sfx.py`)", "",
+            "LUFS по BS.1770 (K-взвешивание): разовые и фанфары — максимум кратковременной (окно 3 с, короче — весь "
+            "звук), петли — интегральная. Пик — true peak (×4), потолок −1 dBTP. Шов петли — скачок сигнала на стыке "
+            "конца и начала (0 — без щелчка).", "",
+            "| Звук | вариант | замер | цель, LUFS | до: LUFS / dBTP / шов / каналы | после: LUFS / dBTP / шов / каналы |",
+            "|---|---|---|---|---|---|"]
+    for name, v in levels.items():
+        def cell(d):
+            if not d:
+                return "—"
+            s = "" if d.get("seam") is None else f" / {d['seam']}"
+            return f"{d['lufs']} / {d['tp']}{s} / {'моно' if d['ch'] == 1 else 'стерео'}"
+        out.append(f"| {name} | {v['variant']} | {'интегральная' if v['measure'] == 'integrated' else 'макс. кратковр.'} "
+                   f"| {v['target']:g} | {cell(v['before'])} | {cell(v['after'])} |")
 out += ["", f"## Запросы к ElevenLabs и расход", "",
         f"Всего запросов: {len(log)}; расход по заголовкам ответа (`character-cost`): **{cost} кредитов** "
         "(бюджет шага — 20 000).", "",

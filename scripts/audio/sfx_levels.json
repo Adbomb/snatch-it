@@ -1,0 +1,308 @@
+{
+ "Throw": {
+  "variant": "Throw_v1.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": {
+   "lufs": -14.6,
+   "tp": 0.6,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -14.3,
+   "tp": -1.6,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 1.0
+ },
+ "Flight": {
+  "variant": "Flight_v4.mp3",
+  "measure": "integrated",
+  "target": -20.0,
+  "before": {
+   "lufs": -12.3,
+   "tp": 0.3,
+   "seam": 0.098,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -20.2,
+   "tp": -6.4,
+   "seam": 0.025,
+   "ch": 2
+  },
+  "dur": 2.92
+ },
+ "Land": {
+  "variant": "Land_v1.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -18.9,
+   "tp": -1.7,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -13.8,
+   "tp": -1.1,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 1.2
+ },
+ "Reveal": {
+  "variant": "Reveal_v1.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": {
+   "lufs": -12.2,
+   "tp": -0.7,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -14.1,
+   "tp": -3.1,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 1.6
+ },
+ "Beam": {
+  "variant": "Beam_v2.mp3",
+  "measure": "integrated",
+  "target": -20.0,
+  "before": {
+   "lufs": -12.4,
+   "tp": -3.2,
+   "seam": 0.219,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -20.1,
+   "tp": -8.4,
+   "seam": 0.006,
+   "ch": 1
+  },
+  "dur": 2.17
+ },
+ "Pop": {
+  "variant": "Pop_v4.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": {
+   "lufs": -13.2,
+   "tp": -2.3,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -14.2,
+   "tp": -3.4,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 1.2
+ },
+ "Wobble": {
+  "variant": "Wobble_v3.mp3",
+  "measure": "short_max",
+  "target": -15.0,
+  "before": {
+   "lufs": -22.8,
+   "tp": -1.3,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -15.2,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 0.6
+ },
+ "Click": {
+  "variant": "Click_v2.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": {
+   "lufs": -16.8,
+   "tp": -0.4,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -14.3,
+   "tp": -1.5,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 0.68
+ },
+ "Roar": {
+  "variant": "Roar_v1.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": {
+   "lufs": -15.3,
+   "tp": -5.1,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -14.0,
+   "tp": -1.3,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 2.0
+ },
+ "Caught": {
+  "variant": "Caught_v2.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -12.6,
+   "tp": -0.2,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -12.2,
+   "tp": -1.3,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 2.0
+ },
+ "FanfareCommon": {
+  "variant": "FanfareCommon_v4.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -14.3,
+   "tp": -2.5,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -12.0,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 1.48
+ },
+ "FanfareGold": {
+  "variant": "FanfareGold_v2.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -13.3,
+   "tp": -3.4,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -12.0,
+   "tp": -2.1,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 2.48
+ },
+ "FanfareMythic": {
+  "variant": "FanfareMythic_v1.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -14.1,
+   "tp": -1.5,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -12.2,
+   "tp": -1.1,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 3.0
+ },
+ "FanfareDiamond": {
+  "variant": "FanfareDiamond_v4.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -10.9,
+   "tp": 0.2,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -12.2,
+   "tp": -1.7,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 3.48
+ },
+ "FanfareBoss": {
+  "variant": "FanfareBoss_v1.mp3",
+  "measure": "short_max",
+  "target": -12.0,
+  "before": {
+   "lufs": -15.4,
+   "tp": -0.5,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -12.2,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 3.0
+ },
+ "Crack": {
+  "variant": "Crack_v3.mp3",
+  "measure": "short_max",
+  "target": -15.0,
+  "before": {
+   "lufs": -27.0,
+   "tp": -1.3,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -15.3,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 0.8
+ },
+ "Yank": {
+  "variant": "Yank_v4.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": {
+   "lufs": -18.9,
+   "tp": -3.8,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -15.1,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 0.6
+ }
+}
