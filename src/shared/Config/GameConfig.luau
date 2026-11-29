@@ -366,17 +366,20 @@ GameConfig.Sounds = {
 	-- Pop — существо с хлопком влетает внутрь, Snap — Ловибум захлопнулся, Click — щелчок после третьего качания,
 	-- Crack — Ловибум трещит (босс вырывается), Roar — босс рвётся, Caught — «ПОЙМАН!», Yank — рывок существа к
 	-- Ловибуму, Thud — удар босса о трассу.
+	-- Звуки (владелец 2026-11-29: ставить сразу, оценит на слух в записи) — только с автором Roblox (классические
+	-- звуки Roblox в магазине): луч — Launching rocket, хлопок — splat, захлоп — button, качание — Short spring,
+	-- щелчок — clickfast, треск — snap, «ПОЙМАН!» — victory, рывок — swoosh, удар — bass. Рёва с автором Roblox нет.
 	Capture = {
-		Beam = "",
-		Pop = "",
-		Snap = "",
-		Wobble = "",
-		Click = "",
-		Crack = "",
+		Beam = "rbxassetid://12222065",
+		Pop = "rbxassetid://12222152",
+		Snap = "rbxassetid://12221967",
+		Wobble = "rbxassetid://12222124",
+		Click = "rbxassetid://12221976",
+		Crack = "rbxassetid://12222140",
 		Roar = "",
-		Caught = "",
-		Yank = "",
-		Thud = "",
+		Caught = "rbxassetid://12222253",
+		Yank = "rbxassetid://12222200",
+		Thud = "rbxassetid://12221944",
 	},
 }
 
