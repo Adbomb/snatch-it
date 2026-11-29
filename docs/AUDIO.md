@@ -114,6 +114,79 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 - запрос `StingBoss`: short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
 - запрос `StingCaught`: short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
 
+## Стиль симулятора Roblox (правка дизайнера 2026-11-29)
+
+Оркестр, медь и хор отменены: короткие мультяшные хлопки, «дзынь», блёстки, «вжух»; редкое — звон, «бум», «та-да»;
+босс — тяжелее, без хора.
+
+**Эталоны и оценка**
+- 23 эталона по классам: видео-образец и библиотека Roblox (партнёры ProSoundEffects, APM Music).
+  Нарезка — `scripts/audio/cut_refs.py`, файлы — `snatch-it-tools\refs`.
+- Классы и пороги — `scripts/audio/roblox_style.json`: PQ ≥ 7.0; CE по классу — pop 3.4, ding 3.9, whoosh 2.6,
+  boom 5.0, jingle 6.0, sparkle 3.0.
+- Запросы «R» — `sfx_prompts.json`, по 4 варианта.
+
+**Выбор звуков** (`scripts/audio/pick_roblox.py`)
+- Близость — CLAP «звук к звуку» к эталонам класса, без эталонов той же записи Studio.
+- Звук библиотеки берётся, если он ближе нашего лучшего на 0.02 или больше.
+
+| Роль | класс | выбран | близость нашего | PQ | CE | близость библиотеки |
+|---|---|---|---|---|---|---|
+| LandR | pop | LandR_v2.mp3 | 0.19 | 6.34 | 3.56 | — |
+| DingR | ding | DingR_v3.mp3 | 0.43 | 7.42 | 4.39 | 0.09 |
+| PullR | whoosh | PullR_v2.mp3 | 0.25 | 7.68 | 3.95 | — |
+| PopR | pop | PopR_v2.mp3 | 0.71 | 8.35 | 4.05 | 0.17 |
+| RiserR | sparkle | RiserR_v2.mp3 | 0.03 | 7.99 | 4.53 | — |
+| RevealBoomR | boom | библиотека 1841488866 | 0.48 | 8.32 | 5.20 | 0.57 |
+| YankR | whoosh | YankR_v1.mp3 | 0.33 | 7.41 | 3.57 | — |
+| SkidR | pop | SkidR_v2.mp3 | 0.21 | 7.19 | 4.09 | — |
+| ScratchR | pop | ScratchR_v2.mp3 | 0.15 | 6.98 | 3.23 | — |
+| WobbleR | pop | WobbleR_v2.mp3 | 0.53 | 7.85 | 4.29 | — |
+| ClickR | ding | ClickR_v4.mp3 | 0.35 | 7.81 | 4.00 | 0.09 |
+| TaDaGoldR | jingle | TaDaGoldR_v2.mp3 | 0.73 | 7.94 | 5.72 | 0.68 |
+| TaDaMythicR | jingle | библиотека 9045294353 | 0.53 | 8.32 | 5.07 | 0.74 |
+| TaDaDiamondR | jingle | библиотека 1844278029 | 0.61 | 7.79 | 5.92 | 0.78 |
+| BeamR | whoosh | BeamR_v2.mp3 | 0.15 | 6.44 | 3.29 | — |
+| RumbleR | boom | RumbleR_v4.mp3 | 0.10 | 5.69 | 3.19 | — |
+| HeartR | boom | HeartR_v2.mp3 | −0.09 | 7.18 | 3.63 | — |
+| BossLandR | boom | BossLandR_v4.mp3 | −0.03 | 6.96 | 3.44 | — |
+| GrowlR | boom | GrowlR_v2.mp3 | 0.15 | 7.25 | 2.93 | — |
+| SnapR | pop | SnapR_v1.mp3 | 0.56 | 7.49 | 3.87 | — |
+| BossTaDaR | jingle | BossTaDaR_v4.mp3 | 0.72 | 8.32 | 6.17 | 0.67 |
+
+**Слабые роли** (близость < 0.25 или ниже порога; взят лучший по PQ+CE)
+- LandR, RiserR, SkidR, ScratchR, BeamR, RumbleR, HeartR, BossLandR, GrowlR.
+- Для «бум» босса нет близких эталонов. Кандидаты на новые запросы или звуки библиотеки — после прослушивания
+  владельцем.
+
+**Дорожки показа** (`scripts/audio/build_tracks.py` → `assets/audio/tracks/*.ogg`, удары — `scripts/audio/tracks.json`)
+- Цельный звук сцены по замеренному таймлайну.
+- ShowNormal 3.6 с — от удара Ловибума.
+- ShowGold, ShowMythic 13.0 с; ShowDiamond 13.5 с — от удара Ловибума.
+- ShowBoss 14.6 с — от начала второго акта.
+- Пик −1.5 дБ (ShowNormal −1.8).
+- Звуки библиотеки не вклеиваются: игра играет их по Asset ID в те же моменты (`Sounds.TrackLibrary`).
+- Пока дорожка играет, отдельные звуки из неё молчат (`TRACK_KEYS` в ThrowController). Пустой ID дорожки — прежние
+  отдельные звуки.
+- **Не загружены:** нужна папка `assets\audio\tracks` в разрешённых для загрузки (Assistant Settings → MCP Permissions).
+
+**Музыка лобби** (`scripts/audio/pick_music.py` → `scripts/audio/music_pick.json`)
+- 12 вариантов Eleven Music (LobbyR1–R12) и 6 треков библиотеки (APM).
+- Близость — CLAP (музыкальная модель) к музыке видео-образца: окна 15–50 с и 70–85 с, без звуков показа.
+  Плюс 0.03 × CE.
+- Места 1–3 — библиотека: Cartoon Time 1 (1836459897), Fun Kidz (1839153331), Crazy Games (1835450912).
+  Лучший наш — LobbyR6 (6-е).
+- Куски по 20 с — `reports/2026-11-29_1901_muzyka-lobbi-vybor`.
+- До выбора владельца в `Sounds.LobbyPlaylist` стоят места 1–3.
+- Лобби тише на 6 дБ (0.5 → 0.25), пауза 6 с между треками, кнопка «Музыка: вкл/выкл» (до выхода из игры, не
+  сохраняется).
+
+**Автопроверка записи** (`scripts/audio/autocheck.py`, перед каждой записью владельцу)
+- Звук: клиппинг, цифровая тишина, PQ ≥ 7, CE ≥ 5.
+- Кадры: выпавшие ≤ 2 %, замирания (дыра в pts > 0.1 с).
+- Вспышки: ≤ 3 за секунду.
+- Синхрон ударов дорожки с картинкой: ±50 мс.
+
 ## Запросы к ElevenLabs и расход
 
 Всего запросов: 166; расход по заголовкам ответа (`character-cost`): **2312 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.

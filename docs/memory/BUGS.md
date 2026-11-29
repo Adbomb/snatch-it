@@ -921,3 +921,7 @@ ojo-serve.ps1`).
 - Предмет, собранный `ItemFactory.Create` из MCP (своя копия модулей), на клиенте не виден (меши из контекста плагина
   не доходят) — показывать через DevTools (`Showroom:Invoke(босс, origin)`), он работает в игре.
 - `screen_capture` в Play снимает не камеру клиента — кадры из Play брать из `video_capture` (Client).
+- `video_capture` при Studio в фоне пишет ~10 к/с (половина кадров теряется, `observed_capture_drops`); на переднем
+  плане — 30 к/с без потерь. Перед записью владельцу — Studio вперёд и `scripts/audio/autocheck.py`.
+- Звуки библиотеки Roblox нельзя перезалить: в дорожку показа они не вклеиваются, а играются по Asset ID
+  (`Sounds.TrackLibrary`). Чтобы оценить их вне Studio — записать `video_capture` и вынуть звук.
