@@ -4,6 +4,8 @@
 Зависит от Pillow и шрифтов Windows (Arial).
 """
 
+import re
+
 from PIL import Image, ImageDraw, ImageFont
 
 SKY_WORDS = [
@@ -24,6 +26,13 @@ def sky_of(text):
     return "9FC8F0"
 
 
+def mix(a, b, k):
+    """Смесь двух цветов hex: k — доля a."""
+    ca = [int(a[i : i + 2], 16) for i in (0, 2, 4)]
+    cb = [int(b[i : i + 2], 16) for i in (0, 2, 4)]
+    return "".join("%02X" % round(x * k + y * (1 - k)) for x, y in zip(ca, cb))
+
+
 def sheet(zs, path):
     font = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 15)
     small = ImageFont.truetype(r"C:\Windows\Fonts\arial.ttf", 13)
@@ -32,7 +41,10 @@ def sheet(zs, path):
     d = ImageDraw.Draw(img)
     for i, z in enumerate(zs):
         x0, y0 = (i % cols) * W, (i // cols) * H
-        d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill="#" + sky_of(z["sky"]))
+        sky = sky_of(z["sky"])
+        if "свечение" in z["plants"]:  # тёмная ступень: ночное небо и туман — в оттенок ступени, не общий синий
+            sky = mix(z["walls"][0], "10142A", 0.45)
+        d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill="#" + sky)
         fy = y0 + 120
         for k in range(6):
             for j in range(10):
@@ -54,6 +66,17 @@ def sheet(zs, path):
                 for b in range(0, w, 5):
                     if (b * 7 + s * 3) % 3:
                         d.rectangle([xa + b, yy + 4, xa + b + 4, yy + 4 + ((b + s) % 3 + 1) * 3], fill="#" + z["top"])
+        glow = re.search(r"свечение `([0-9A-F]{6})`", z["plants"])
+        if glow:  # тёмная ступень: светящиеся растения на уступах и у подножия
+            for side in (0, 1):
+                for s in range(4):
+                    yy = y0 + 30 + s * 25
+                    w = 30 + s * 12
+                    xa = x0 + (w - 6 if side == 0 else W - w - 1)
+                    d.rectangle([xa, yy - 7, xa + 6, yy - 1], fill="#" + glow.group(1))
+            for k in range(6):
+                xg = x0 + 30 + k * 45
+                d.rectangle([xg, fy - 8, xg + 7, fy - 1], fill="#" + glow.group(1))
         d.rectangle([x0, y0 + H - 38, x0 + W - 1, y0 + H - 1], fill="#111")
         d.text((x0 + 8, y0 + H - 36), "%d. %s %s" % (z["n"], z["biome"], z["stage"]), font=font, fill="white")
         d.text((x0 + 8, y0 + H - 18), z["theme"], font=small, fill="#ccc")

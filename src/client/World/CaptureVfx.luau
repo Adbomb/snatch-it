@@ -323,7 +323,7 @@ function CaptureVfx.Cracks(parent: Instance, color: Color3): any
 	-- вспышка света из трещин на каждой новой стадии
 	local light = Instance.new("PointLight")
 	light.Color = color
-	light.Range = 14
+	light.Range = 5 -- светит на Ловибум, а не на босса рядом (дизайнер 2026-11-29: босс пересвечивался)
 	light.Brightness = 0
 	light.Shadows = false
 	light.Parent = anchor
@@ -342,7 +342,7 @@ function CaptureVfx.Cracks(parent: Instance, color: Color3): any
 		local flash = math.max(0, 1 - (os.clock() - flashAt) / 0.35)
 		board.Size = UDim2.fromScale(radius * (1.9 + 0.3 * flash), radius * (1.9 + 0.3 * flash))
 		image.ImageTransparency = 1 - math.clamp(math.max(glow, flash), 0, 1)
-		light.Brightness = 8 * flash
+		light.Brightness = 3 * flash
 	end
 	function handle.Destroy(_self: any)
 		anchor:Destroy()

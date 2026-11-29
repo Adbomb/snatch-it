@@ -2264,7 +2264,7 @@ local function stepBoss(dt: number, s: any)
 	local base = CFrame.new(rest + Vector3.new(0, hop, knock)) * CFrame.Angles(0, math.pi, tilt)
 	placeBall(base, if s.popped then 0 else open, scale)
 	if ball then
-		LovibumModel.SetLight(ball, 8 + 6 * glow, 0.6 + 1.6 * glow) -- ярче — засвечивает босса
+		LovibumModel.SetLight(ball, 6 + 3 * glow, 0.6 + 0.8 * glow) -- свет Ловибума — на нём самом, босса не пересвечивает
 	end
 	if s.cracks then
 		local centre = base * CFrame.new(0, half, 0)
@@ -2469,7 +2469,13 @@ function ThrowController.Init()
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)
 	ThrowHud.InitKinds(gui, Catch.Kinds)
-	ThrowHud.OnFlash = CaptureVfx.Bloom
+	-- Bloom на вспышке — только не во втором акте: там вспышки идут по экрану цветом, модель босса не пересвечивается
+	-- (дизайнер 2026-11-29: на разрывах луча босс становился почти белым)
+	ThrowHud.OnFlash = function()
+		if not (scene and scene.name == "Boss") then
+			CaptureVfx.Bloom()
+		end
+	end
 	if CaptureVfx.Has("Speed") then
 		ThrowHud.SetSpeedImage(CaptureVfx.Texture("Speed") :: string)
 	end
