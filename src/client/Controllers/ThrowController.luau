@@ -144,14 +144,51 @@ local movedFor = 0
 local kindsAt = 0
 
 -- Звук сцены поимки: ID — GameConfig.Sounds.Capture (пока пусто — тишина).
-local function sound(key: string)
+local function soundId(key: string): string?
 	local id = (GameConfig.Sounds.Capture :: any)[key]
-	if type(id) == "string" and id ~= "" then
+	return if type(id) == "string" and id ~= "" then id else nil
+end
+
+local function sound(key: string)
+	local id = soundId(key)
+	if id then
 		local s = Instance.new("Sound")
 		s.SoundId = id
+		s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
 		SoundService:PlayLocalSound(s)
-		Debris:AddItem(s, 8)
+		Debris:AddItem(s, 10)
 	end
+end
+
+-- Петли (свист полёта, гул луча): играют, пока сцена их не остановит; конец показа гасит все.
+local loops: { [string]: Sound } = {}
+local function startLoop(key: string)
+	local id = soundId(key)
+	if not id or loops[key] then
+		return
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Looped = true
+	s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
+	s.Parent = SoundService
+	s:Play()
+	loops[key] = s
+end
+
+local function stopLoop(key: string?)
+	for k, s in loops do
+		if key == nil or k == key then
+			s:Destroy()
+			loops[k] = nil
+		end
+	end
+end
+
+-- Фанфара экрана выпадения — по редкости этажа (Деревянный … Мраморный — короткая обычная).
+local FANFARE = { Gold = "FanfareGold", Mythic = "FanfareMythic", Diamond = "FanfareDiamond" }
+local function fanfare(floor: string)
+	sound(FANFARE[floor] or "FanfareCommon")
 end
 
 -- ── кривые ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -662,6 +699,7 @@ local function restore()
 	monsterBoss = false
 	plate = nil
 	plateGlow = nil
+	stopLoop()
 	clearFx()
 	CaptureVfx.Clear()
 	slowUntil = 0
@@ -918,6 +956,10 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 		rays(stop + Vector3.new(0, 2.8, 0), Vector3.new(0, 0, -3), color, 24)
 	end
 	ThrowHud.Card(cardSpec(r))
+	if not short then
+		sound("Reveal")
+	end
+	fanfare(r.floor)
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
@@ -957,6 +999,7 @@ local function startFlight(from: Vector3)
 	trail.Parent = carrier
 	scene.trail = carrier
 	ThrowHud.Flight(true)
+	startLoop("Flight")
 end
 
 -- Замах и бросок: поля кино, облёт спереди, хлёст, возврат за спину; на Release Ловибум уходит в полёт.
@@ -981,6 +1024,7 @@ local function stepWindup(dt: number, s: any)
 		placeBall(handCFrame(), 0, 1 + 0.25 * easeIn(u / ThrowPose.Release))
 		if u >= ThrowPose.Release and result then
 			s.released = true
+			sound("Throw")
 			ThrowHud.HideAim()
 			local from = handCFrame().Position
 			local windup = s
@@ -1026,6 +1070,8 @@ local function stepFlight(dt: number, s: any)
 	if u >= 1 then
 		-- удар: белый круг по полу и пыль
 		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
+		stopLoop("Flight")
+		sound("Land")
 		ThrowHud.Speed(0)
 		shake:Kick(Vector3.new(0, -8, 0))
 		roll = 0
@@ -1255,7 +1301,6 @@ local function pullIn(s: any, u: number)
 		s.half = size.Y / 2
 		s.baked = CaptureFx.Bake(monster, cf)
 		CaptureVfx.Swirl(effects(), cf.Position, size.Y, glowOf(ballKind))
-		sound("Beam")
 	end
 	local base: CFrame = s.bakeCf
 	local start = base.Position
@@ -1304,8 +1349,8 @@ local function popIn(s: any, big: boolean)
 	ThrowHud.Flash(if big then 1 else 0.6, if big then 0.5 else 0.25)
 	event("Pop", s.core, glowOf(ballKind), if big then 1.6 else 1, true)
 	shake:Kick(Vector3.new(0, if big then 26 else 10, 0))
+	stopLoop("Beam")
 	sound("Pop")
-	sound("Snap")
 end
 
 function beginCapture(s: any)
@@ -1335,7 +1380,7 @@ function beginCapture(s: any)
 	if ball then
 		LovibumModel.SetLight(ball, 9, 0.9) -- в упор яркий свет засвечивает существо
 	end
-	sound("Beam")
+	startLoop("Beam")
 end
 
 -- Сила, с которой рвётся существо, и где оно: p — доля пути к Ловибуму (0 — на месте), lift — над землёй, стад;
@@ -1649,7 +1694,8 @@ local function stepBoss(dt: number, s: any)
 				ThrowHud.Banner(false)
 				event("Thud", s.land + Vector3.new(0, 0.5, 0), Color3.fromRGB(235, 225, 205), 1, true)
 				shake:Kick(Vector3.new(0, -30, 0))
-				sound("Thud")
+				sound("Land")
+				sound("FanfareBoss")
 				ThrowHud.SetReveal(ThrowRules.OneIn(Throw.BossChance), "", true)
 				ThrowHud.Card(bossSpec(false))
 				ThrowHud.CardDetails(false)
@@ -1668,6 +1714,7 @@ local function stepBoss(dt: number, s: any)
 				open = 1
 				if not s.beam then
 					s.beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
+					startLoop("Beam")
 					s.furrows = CaptureFx.Furrows(effects(), BossAct.Width * 0.35, Color3.fromRGB(60, 50, 42))
 					sound("Beam")
 				end

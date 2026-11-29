@@ -1,0 +1,1098 @@
+[
+ {
+  "file": "assets/audio/sfx_variants/Throw_v1.mp3",
+  "name": "Throw",
+  "variant": 1,
+  "request": {
+   "text": "cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "11"
+  },
+  "bytes": 17179
+ },
+ {
+  "file": "assets/audio/sfx_variants/Throw_v2.mp3",
+  "name": "Throw",
+  "variant": 2,
+  "request": {
+   "text": "cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "11"
+  },
+  "bytes": 17179
+ },
+ {
+  "file": "assets/audio/sfx_variants/Throw_v3.mp3",
+  "name": "Throw",
+  "variant": 3,
+  "request": {
+   "text": "cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "11"
+  },
+  "bytes": 17179
+ },
+ {
+  "file": "assets/audio/sfx_variants/Throw_v4.mp3",
+  "name": "Throw",
+  "variant": 4,
+  "request": {
+   "text": "cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "11"
+  },
+  "bytes": 17179
+ },
+ {
+  "file": "assets/audio/sfx_variants/Flight_v1.mp3",
+  "name": "Flight",
+  "variant": 1,
+  "request": {
+   "text": "steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Flight_v2.mp3",
+  "name": "Flight",
+  "variant": 2,
+  "request": {
+   "text": "steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Flight_v3.mp3",
+  "name": "Flight",
+  "variant": 3,
+  "request": {
+   "text": "steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Flight_v4.mp3",
+  "name": "Flight",
+  "variant": 4,
+  "request": {
+   "text": "steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Land_v1.mp3",
+  "name": "Land",
+  "variant": 1,
+  "request": {
+   "text": "heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Land_v2.mp3",
+  "name": "Land",
+  "variant": 2,
+  "request": {
+   "text": "heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Land_v3.mp3",
+  "name": "Land",
+  "variant": 3,
+  "request": {
+   "text": "heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Land_v4.mp3",
+  "name": "Land",
+  "variant": 4,
+  "request": {
+   "text": "heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Reveal_v1.mp3",
+  "name": "Reveal",
+  "variant": 1,
+  "request": {
+   "text": "magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Reveal_v2.mp3",
+  "name": "Reveal",
+  "variant": 2,
+  "request": {
+   "text": "magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Reveal_v3.mp3",
+  "name": "Reveal",
+  "variant": 3,
+  "request": {
+   "text": "magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Reveal_v4.mp3",
+  "name": "Reveal",
+  "variant": 4,
+  "request": {
+   "text": "magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Beam_v1.mp3",
+  "name": "Beam",
+  "variant": 1,
+  "request": {
+   "text": "warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/Beam_v2.mp3",
+  "name": "Beam",
+  "variant": 2,
+  "request": {
+   "text": "warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/Beam_v3.mp3",
+  "name": "Beam",
+  "variant": 3,
+  "request": {
+   "text": "warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/Beam_v4.mp3",
+  "name": "Beam",
+  "variant": 4,
+  "request": {
+   "text": "warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/Pop_v1.mp3",
+  "name": "Pop",
+  "variant": 1,
+  "request": {
+   "text": "cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Pop_v2.mp3",
+  "name": "Pop",
+  "variant": 2,
+  "request": {
+   "text": "cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Pop_v3.mp3",
+  "name": "Pop",
+  "variant": 3,
+  "request": {
+   "text": "cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Pop_v4.mp3",
+  "name": "Pop",
+  "variant": 4,
+  "request": {
+   "text": "cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/Wobble_v1.mp3",
+  "name": "Wobble",
+  "variant": 1,
+  "request": {
+   "text": "small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Wobble_v2.mp3",
+  "name": "Wobble",
+  "variant": 2,
+  "request": {
+   "text": "small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Wobble_v3.mp3",
+  "name": "Wobble",
+  "variant": 3,
+  "request": {
+   "text": "small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Wobble_v4.mp3",
+  "name": "Wobble",
+  "variant": 4,
+  "request": {
+   "text": "small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Click_v1.mp3",
+  "name": "Click",
+  "variant": 1,
+  "request": {
+   "text": "satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/Click_v2.mp3",
+  "name": "Click",
+  "variant": 2,
+  "request": {
+   "text": "satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/Click_v3.mp3",
+  "name": "Click",
+  "variant": 3,
+  "request": {
+   "text": "satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/Click_v4.mp3",
+  "name": "Click",
+  "variant": 4,
+  "request": {
+   "text": "satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/Roar_v1.mp3",
+  "name": "Roar",
+  "variant": 1,
+  "request": {
+   "text": "big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Roar_v2.mp3",
+  "name": "Roar",
+  "variant": 2,
+  "request": {
+   "text": "big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Roar_v3.mp3",
+  "name": "Roar",
+  "variant": 3,
+  "request": {
+   "text": "big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Roar_v4.mp3",
+  "name": "Roar",
+  "variant": 4,
+  "request": {
+   "text": "big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Caught_v1.mp3",
+  "name": "Caught",
+  "variant": 1,
+  "request": {
+   "text": "triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Caught_v2.mp3",
+  "name": "Caught",
+  "variant": 2,
+  "request": {
+   "text": "triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Caught_v3.mp3",
+  "name": "Caught",
+  "variant": 3,
+  "request": {
+   "text": "triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/Caught_v4.mp3",
+  "name": "Caught",
+  "variant": 4,
+  "request": {
+   "text": "triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareCommon_v1.mp3",
+  "name": "FanfareCommon",
+  "variant": 1,
+  "request": {
+   "text": "short cheerful pickup jingle with light bells and marimba, small game reward, instrumental",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareCommon_v2.mp3",
+  "name": "FanfareCommon",
+  "variant": 2,
+  "request": {
+   "text": "short cheerful pickup jingle with light bells and marimba, small game reward, instrumental",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareCommon_v3.mp3",
+  "name": "FanfareCommon",
+  "variant": 3,
+  "request": {
+   "text": "short cheerful pickup jingle with light bells and marimba, small game reward, instrumental",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareCommon_v4.mp3",
+  "name": "FanfareCommon",
+  "variant": 4,
+  "request": {
+   "text": "short cheerful pickup jingle with light bells and marimba, small game reward, instrumental",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareGold_v1.mp3",
+  "name": "FanfareGold",
+  "variant": 1,
+  "request": {
+   "text": "bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareGold_v2.mp3",
+  "name": "FanfareGold",
+  "variant": 2,
+  "request": {
+   "text": "bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareGold_v3.mp3",
+  "name": "FanfareGold",
+  "variant": 3,
+  "request": {
+   "text": "bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareGold_v4.mp3",
+  "name": "FanfareGold",
+  "variant": 4,
+  "request": {
+   "text": "bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareMythic_v1.mp3",
+  "name": "FanfareMythic",
+  "variant": 1,
+  "request": {
+   "text": "mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareMythic_v2.mp3",
+  "name": "FanfareMythic",
+  "variant": 2,
+  "request": {
+   "text": "mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareMythic_v3.mp3",
+  "name": "FanfareMythic",
+  "variant": 3,
+  "request": {
+   "text": "mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareMythic_v4.mp3",
+  "name": "FanfareMythic",
+  "variant": 4,
+  "request": {
+   "text": "mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareDiamond_v1.mp3",
+  "name": "FanfareDiamond",
+  "variant": 1,
+  "request": {
+   "text": "huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareDiamond_v2.mp3",
+  "name": "FanfareDiamond",
+  "variant": 2,
+  "request": {
+   "text": "huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareDiamond_v3.mp3",
+  "name": "FanfareDiamond",
+  "variant": 3,
+  "request": {
+   "text": "huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareDiamond_v4.mp3",
+  "name": "FanfareDiamond",
+  "variant": 4,
+  "request": {
+   "text": "huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareBoss_v1.mp3",
+  "name": "FanfareBoss",
+  "variant": 1,
+  "request": {
+   "text": "dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareBoss_v2.mp3",
+  "name": "FanfareBoss",
+  "variant": 2,
+  "request": {
+   "text": "dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareBoss_v3.mp3",
+  "name": "FanfareBoss",
+  "variant": 3,
+  "request": {
+   "text": "dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/FanfareBoss_v4.mp3",
+  "name": "FanfareBoss",
+  "variant": 4,
+  "request": {
+   "text": "dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack_v1.mp3",
+  "name": "Crack",
+  "variant": 1,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack_v2.mp3",
+  "name": "Crack",
+  "variant": 2,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack_v3.mp3",
+  "name": "Crack",
+  "variant": 3,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack_v4.mp3",
+  "name": "Crack",
+  "variant": 4,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Yank_v1.mp3",
+  "name": "Yank",
+  "variant": 1,
+  "request": {
+   "text": "quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Yank_v2.mp3",
+  "name": "Yank",
+  "variant": 2,
+  "request": {
+   "text": "quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Yank_v3.mp3",
+  "name": "Yank",
+  "variant": 3,
+  "request": {
+   "text": "quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Yank_v4.mp3",
+  "name": "Yank",
+  "variant": 4,
+  "request": {
+   "text": "quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ }
+]

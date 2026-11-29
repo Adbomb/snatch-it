@@ -1,0 +1,72 @@
+{
+ "Throw": {
+  "text": "cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect",
+  "seconds": 1.0
+ },
+ "Flight": {
+  "text": "steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop",
+  "seconds": 3.0,
+  "loop": true
+ },
+ "Land": {
+  "text": "heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact",
+  "seconds": 1.2
+ },
+ "Reveal": {
+  "text": "magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal",
+  "seconds": 1.6
+ },
+ "Beam": {
+  "text": "warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop",
+  "seconds": 2.0,
+  "loop": true
+ },
+ "Pop": {
+  "text": "cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound",
+  "seconds": 1.2
+ },
+ "Wobble": {
+  "text": "small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound",
+  "seconds": 0.6
+ },
+ "Click": {
+  "text": "satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound",
+  "seconds": 0.7
+ },
+ "Roar": {
+  "text": "big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound",
+  "seconds": 2.0
+ },
+ "Caught": {
+  "text": "triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game",
+  "seconds": 2.0
+ },
+ "FanfareCommon": {
+  "text": "short cheerful pickup jingle with light bells and marimba, small game reward, instrumental",
+  "seconds": 1.5
+ },
+ "FanfareGold": {
+  "text": "bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental",
+  "seconds": 2.5
+ },
+ "FanfareMythic": {
+  "text": "mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental",
+  "seconds": 3.0
+ },
+ "FanfareDiamond": {
+  "text": "huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental",
+  "seconds": 3.5
+ },
+ "FanfareBoss": {
+  "text": "dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental",
+  "seconds": 3.0
+ },
+ "Crack": {
+  "text": "glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound",
+  "seconds": 0.8
+ },
+ "Yank": {
+  "text": "quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound",
+  "seconds": 0.6
+ }
+}

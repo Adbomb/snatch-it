@@ -1,0 +1,49 @@
+"""Журнал звуков docs/AUDIO.md (подтверждение лицензии): для каждого звука игры — файл, запрос, дата, тариф, выбранный
+вариант, Asset ID; ниже — все запросы к ElevenLabs и расход кредитов. Источники: scripts/audio/sfx_log.json (журнал
+генерации), sfx_pick.json (выбор и громкость), sfx_ids.json ({имя: Asset ID} после загрузки; может не быть).
+Запуск: python scripts/audio/audio_doc.py
+"""
+
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+A = os.path.join(ROOT, "scripts", "audio")
+
+
+def load(name, default):
+    p = os.path.join(A, name)
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else default
+
+
+log, pick, ids = load("sfx_log.json", []), load("sfx_pick.json", {}), load("sfx_ids.json", {})
+prompts = load("sfx_prompts.json", {})
+by_file = {e["file"].split("/")[-1]: e for e in log}
+cost = sum(int(e.get("cost_headers", {}).get("character-cost", 0) or 0) for e in log)
+
+out = ["# Звуки игры — журнал и лицензия", "",
+       "Звуки показа броска (D75) — свои, сгенерированы ElevenLabs Sound Effects API (решение владельца 2026-11-29).",
+       "Тариф владельца — **Creator** (коммерческая лицензия на сгенерированное). Только инструментал и шумы, без имён",
+       "исполнителей в запросах. Файлы — `assets/audio/sfx/*.ogg` (выровнены: −18 dBFS RMS, пик ≤ −1 dBFS), все",
+       "варианты — `assets/audio/sfx_variants/`. Выбор варианта — по замерам (`scripts/audio/process_sfx.py`): длина,",
+       "начало без тишины, шов у петель; на слух — владелец. ID — в `Config/GameConfig.Sounds.Capture`.",
+       "Генерация: `scripts/audio/eleven_sfx.py` (ключ — переменная среды ELEVENLABS_API_KEY, нигде не хранится).", "",
+       "| Звук (ключ) | файл | вариант | запрос | дата | тариф | Asset ID |", "|---|---|---|---|---|---|---|"]
+for name in prompts:
+    p = pick.get(name)
+    best = p["best"] if p else "—"
+    e = by_file.get(best, {})
+    out.append(f"| {name}{' (петля)' if prompts[name].get('loop') else ''} | `assets/audio/sfx/{name}.ogg` | {best} | "
+               f"{prompts[name]['text']} ({prompts[name]['seconds']} с) | {e.get('date', '—')} | {e.get('plan', 'Creator')} "
+               f"| {ids.get(name, '— (ждёт загрузки)')} |")
+out += ["", f"## Запросы к ElevenLabs и расход", "",
+        f"Всего запросов: {len(log)}; расход по заголовкам ответа (`character-cost`): **{cost} кредитов** "
+        "(бюджет шага — 20 000).", "",
+        "| Дата | файл | длина, с | петля | кредитов |", "|---|---|---|---|---|"]
+for e in log:
+    r = e["request"]
+    out.append(f"| {e['date']} | `{e['file']}` | {r.get('duration_seconds')} | {'да' if r.get('loop') else ''} | "
+               f"{e.get('cost_headers', {}).get('character-cost', '?')} |")
+out.append("")
+open(os.path.join(ROOT, "docs", "AUDIO.md"), "w", encoding="utf-8", newline="\n").write("\n".join(out))
+print("ok", len(log), cost)

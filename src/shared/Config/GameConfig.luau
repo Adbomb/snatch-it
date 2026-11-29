@@ -366,21 +366,33 @@ GameConfig.Sounds = {
 	-- Pop — существо с хлопком влетает внутрь, Snap — Ловибум захлопнулся, Click — щелчок после третьего качания,
 	-- Crack — Ловибум трещит (босс вырывается), Roar — босс рвётся, Caught — «ПОЙМАН!», Yank — рывок существа к
 	-- Ловибуму, Thud — удар босса о трассу.
-	-- Звуки (владелец 2026-11-29: ставить сразу, оценит на слух в записи) — только с автором Roblox (классические
-	-- звуки Roblox в магазине): луч — Launching rocket, хлопок — splat, захлоп — button, качание — Short spring,
-	-- щелчок — clickfast, треск — snap, «ПОЙМАН!» — victory, рывок — swoosh, удар — bass. Рёва с автором Roblox нет.
+	-- Звуки показа (владелец 2026-11-29): свои, ElevenLabs Sound Effects API (тариф Creator, коммерческая лицензия),
+	-- журнал запросов и лицензии — docs/AUDIO.md; файлы — assets/audio/sfx/*.ogg. Пусто — звука нет (ещё не загружен).
+	-- Throw — бросок, Flight — свист полёта (петля), Land — удар о трассу (и прыжок босса), Reveal — раскрытие,
+	-- Beam — гул луча (петля до хлопка), Pop — втягивание и хлопок, Wobble — качание, Click — щелчок, Crack — треск
+	-- Ловибума, Yank — рывок, Roar — рёв босса, Caught — «ПОЙМАН!», Fanfare* — экран выпадения по редкости этажа
+	-- (Common — Деревянный … Мраморный) и появление босса.
 	Capture = {
-		Beam = "rbxassetid://12222065",
-		Pop = "rbxassetid://12222152",
-		Snap = "rbxassetid://12221967",
-		Wobble = "rbxassetid://12222124",
-		Click = "rbxassetid://12221976",
-		Crack = "rbxassetid://12222140",
+		Throw = "",
+		Flight = "",
+		Land = "",
+		Reveal = "",
+		Beam = "",
+		Pop = "",
+		Wobble = "",
+		Click = "",
+		Crack = "",
+		Yank = "",
 		Roar = "",
-		Caught = "rbxassetid://12222253",
-		Yank = "rbxassetid://12222200",
-		Thud = "rbxassetid://12221944",
+		Caught = "",
+		FanfareCommon = "",
+		FanfareGold = "",
+		FanfareMythic = "",
+		FanfareDiamond = "",
+		FanfareBoss = "",
 	},
+	-- Громкость звуков показа (файлы уже выровнены по громкости): по умолчанию Default, петли тише.
+	CaptureVolume = { Default = 0.7, Flight = 0.45, Beam = 0.45, Wobble = 0.6, Click = 0.8 },
 }
 
 -- Запас к дистанции на сервере: позиция игрока на сервере слегка отстаёт от клиента.
