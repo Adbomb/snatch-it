@@ -317,21 +317,32 @@ function CaptureVfx.Cracks(parent: Instance, color: Color3): any
 	image.Size = UDim2.fromScale(1, 1)
 	image.Image = CaptureVfx.Texture("Cracks") or ""
 	image.ImageColor3 = color
-	image.ImageRectSize = Vector2.new(256, 256)
+	image.ImageRectSize = Vector2.new(512, 512) -- ячейка cracks_3x1
 	image.Visible = false
 	image.Parent = board
+	-- вспышка света из трещин на каждой новой стадии
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 14
+	light.Brightness = 0
+	light.Shadows = false
+	light.Parent = anchor
 	local stage = 0
+	local flashAt = -10
 	local handle = {}
 	function handle.Add(_self: any, _count: number)
 		stage = math.min(3, stage + 1)
-		image.ImageRectOffset = Vector2.new(256 * (stage - 1), 0)
+		image.ImageRectOffset = Vector2.new(512 * (stage - 1), 0)
 		image.Visible = true
+		flashAt = os.clock()
 	end
 	function handle.Place(_self: any, centre: CFrame, radius: number, glow: number)
 		-- чуть ближе к камере, чем центр шара: трещины на видимой стороне
 		anchor.CFrame = centre * CFrame.new(0, 0, radius * 0.6)
-		board.Size = UDim2.fromScale(radius * 1.9, radius * 1.9)
-		image.ImageTransparency = 1 - math.clamp(glow, 0, 1)
+		local flash = math.max(0, 1 - (os.clock() - flashAt) / 0.35)
+		board.Size = UDim2.fromScale(radius * (1.9 + 0.3 * flash), radius * (1.9 + 0.3 * flash))
+		image.ImageTransparency = 1 - math.clamp(math.max(glow, flash), 0, 1)
+		light.Brightness = 8 * flash
 	end
 	function handle.Destroy(_self: any)
 		anchor:Destroy()

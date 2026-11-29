@@ -7,9 +7,9 @@
 #   "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup \
 #       -P scripts/blender/capture_vfx_textures.py -- assets/textures/vfx/capture
 # Файлы: beam_strip (лента энергии луча, бесшовная), swirl_4x4 (вихрь-спираль, 16 кадров), spark (искра-звёздочка),
-# shock_ring (ударная волна), dust_4x4 (клубы пыли, 16 кадров), cracks_3x1 (трещины, 3 стадии), glow (мягкое
+# shock_ring (ударная волна), dust_4x4 (клубы пыли, 16 кадров), glow (мягкое
 # свечение), speed_lines (полосы скорости, экранная накладка), plate_glint (блик алмазной грани), plate_shimmer_2x2
-# (мифическое сияние, 4 вида).
+# (мифическое сияние, 4 вида). Трещины cracks_3x1 рисует scripts/capture_cracks.py (ломаные линии).
 
 import math
 import os
@@ -251,20 +251,23 @@ def beam_strip():
 	render(os.path.join(OUT, "beam_strip.png"))
 
 
-# ── 2. Вихрь-спираль: рукава закручиваются к центру и тают, 16 кадров ─────────────────────────────────────────
+# ── 2. Воронка: 7 тонких спиральных рукавов закручиваются к центру и сжимаются по кадрам («засасывает»), 16 кадров ─
+# (владелец 2026-11-29: три изогнутых лучика читались как вращающийся символ — рукавов много и они тонкие)
 def swirl(t, path):
 	g = G()
 	x, y, r, a = polar(g)
-	shrink = 1.15 - 0.45 * t  # затягивает внутрь
-	rr = g.mul(r, 1 / shrink)
-	spin = 2 * math.pi * 1.2 * t
-	phase = g.add(g.add(g.mul(a, 3.0), g.mul(rr, -18.0)), spin)
-	arms = g.m("POWER", g.add(g.mul(g.m("COSINE", phase), 0.5), 0.5), 4.0)
-	breakup = g.noise(g.vec(g.mul(x, 5), g.mul(y, 5), 0.0), w=t * 2.0, scale=2.0, detail=3.0)
-	band = g.mul(g.smooth(rr, 0.03, 0.12), g.smooth(rr, 0.48, 0.3))
-	env = math.sin(math.pi * (0.06 + 0.94 * t)) ** 0.7
-	total = g.mul(g.mul(arms, g.add(0.45, g.mul(breakup, 0.65))), g.mul(band, env))
-	g.output(g.m("MINIMUM", total, 1.0), WHITE)
+	outer = 0.48 - 0.3 * t  # край воронки сжимается к центру
+	rr = g.mul(r, 1 / max(0.05, outer / 0.48))
+	spin = 2 * math.pi * 1.6 * t
+	twist = 22.0 + 14.0 * t  # закрутка растёт: рукава стягиваются в спираль
+	phase = g.add(g.add(g.mul(a, 7.0), g.mul(g.m("POWER", rr, 0.7), -twist)), spin)
+	arms = g.m("POWER", g.add(g.mul(g.m("COSINE", phase), 0.5), 0.5), 22.0)
+	breakup = g.noise(g.vec(g.mul(x, 6), g.mul(y, 6), 0.0), w=t * 2.0, scale=2.0, detail=2.0)
+	band = g.mul(g.smooth(rr, 0.02, 0.1), g.smooth(rr, 0.48, 0.34))
+	env = math.sin(math.pi * (0.04 + 0.96 * t)) ** 0.6
+	core = g.mul(g.smooth(rr, 0.08, 0.0), 0.35 * t)  # в центре копится свет
+	total = g.mul(g.add(g.mul(arms, g.add(0.55, g.mul(breakup, 0.5))), core), g.mul(band, env))
+	g.output(g.m("MINIMUM", g.mul(total, 1.2), 1.0), WHITE)
 	render(path)
 
 
@@ -312,26 +315,6 @@ def dust(t, path):
 	env = min(1.0, (t + 0.05) / 0.15) * (1.0 - t) ** 1.0
 	total = g.mul(g.mul(lumps, fall), env * 1.6)
 	g.output(g.m("MINIMUM", total, 1.0), DUST)
-	render(path)
-
-
-# ── 6. Трещины: светящиеся ломаные линии от центра, 3 стадии (больше и длиннее) ──────────────────────────────
-def cracks(stage, path):
-	g = G()
-	x, y, r, a = polar(g)
-	# лучи от центра: изолинии угла с ломкой шумом — 5, 8 и 12 трещин
-	count = [5, 8, 12][stage]
-	jag = g.noise(g.vec(g.mul(x, 9), g.mul(y, 9), 0.0), w=5.0, scale=1.0, detail=3.0, rough=0.7)
-	ang = g.add(g.mul(a, count / (2 * math.pi)), g.mul(g.sub(jag, 0.5), 1.7))
-	d = g.m("ABSOLUTE", g.sub(g.m("FRACT", ang), 0.5))
-	line = g.add(g.smooth(d, 0.035, 0.0), g.mul(g.smooth(d, 0.1, 0.0), 0.3))
-	reach = [0.26, 0.37, 0.48][stage]
-	# у каждой трещины своя длина (шум по углу)
-	length = g.noise(g.vec(g.m("COSINE", a), g.m("SINE", a), 0.0), w=3.0 + stage, scale=1.6, detail=1.0)
-	limit = g.mul(g.add(0.45, g.mul(length, 0.9)), reach)
-	spread = g.mul(g.smooth(g.m("DIVIDE", r, limit), 1.0, 0.55), g.smooth(r, 0.0, 0.04))
-	total = g.mul(line, spread)
-	g.output(g.m("MINIMUM", g.mul(total, 1.4), 1.0), WHITE)
 	render(path)
 
 
@@ -412,6 +395,5 @@ speed_lines()
 plate_glint()
 flipbook("swirl_4x4", swirl, 16, 4, 256, lambda i: i / 15)
 flipbook("dust_4x4", dust, 16, 4, 256, lambda i: i / 15)
-flipbook("cracks_3x1", cracks, 3, 3, 256, lambda i: i)
 flipbook("plate_shimmer_2x2", shimmer, 4, 2, 256, lambda i: 2.3 * i + 0.4)
 print("ГОТОВО", OUT)

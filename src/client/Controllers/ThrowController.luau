@@ -1739,6 +1739,16 @@ local function stepBoss(dt: number, s: any)
 				local v = (t - tm.try3) / BossAct.Tries[3]
 				open = 1
 				glow = 1
+				if not s.cracked3 and s.cracks then -- полная мощность: сеть трещин (стадия 3)
+					s.cracked3 = true
+					s.cracks:Add(4)
+				end
+				-- чистый кадр перед «ПОЙМАН!» (владелец 2026-11-29): последние ~1.5 с без надписей, камера та же
+				if not s.cleared and t >= tm.try3 + 0.82 * BossAct.Tries[3] - BossAct.Clean then
+					s.cleared = true
+					ThrowHud.Card(nil)
+					ThrowHud.SetReveal(1, "", false)
+				end
 				if v < 0.45 then
 					local w = smooth(v / 0.45)
 					struggle(s, 1.3, mix(0.1, 0.8, w), 0.8 * w, 0.8, s.face)
