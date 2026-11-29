@@ -506,16 +506,20 @@ end
 
 ThrowHud.OnFlash = nil :: (() -> ())? -- вспышка случилась (Bloom у бросающего)
 
--- Вспышка: сама гаснет за seconds. Не чаще 3 раз в секунду (безопасно для зрения): чаще — только усиливает текущую.
+-- Цвет вспышек показа (владелец 2026-11-29: вспышки — в цвете редкости или босса, не белые): ставит режиссёр.
+ThrowHud.FlashTone = nil :: Color3?
+
+-- Вспышка: сама гаснет за seconds, но не дольше T.FlashMax (≤ 0.15 с — не вымывает кадр); цвет — color, иначе
+-- FlashTone. Не чаще 3 раз в секунду (безопасно для зрения): чаще — только усиливает текущую.
 function ThrowHud.Flash(alpha: number, seconds: number, color: Color3?)
 	if clock - flash.at < 0.34 then
 		flash.alpha = math.max(flash.alpha, alpha * 0.5)
 		return
 	end
 	flash.at = clock
-	flash.alpha = alpha
-	flash.decay = alpha / math.max(0.01, seconds)
-	flash.color = color or T.Flash
+	flash.alpha = alpha * T.FlashAlpha
+	flash.decay = flash.alpha / math.clamp(seconds, 0.01, T.FlashMax)
+	flash.color = color or ThrowHud.FlashTone or T.Flash
 	local hook = ThrowHud.OnFlash
 	if hook then
 		hook()

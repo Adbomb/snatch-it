@@ -12,7 +12,7 @@ True peak (передискретизация ×4) — не выше −1 dBTP: 
 моно; остальные — стерео. Таблица громкости и пиков до/после — scripts/audio/sfx_levels.json (и docs/AUDIO.md).
 Выбор варианта: CHOICE ниже (номер, если владелец назвал), иначе — по замерам (длина, начало, шов у петель).
 
-Запуск: blender -b --factory-startup --python scripts/audio/process_sfx.py -- <репо>
+Запуск: blender -b --factory-startup --python scripts/audio/process_sfx.py -- <репо> [имя ...]
 """
 
 import json
@@ -24,6 +24,7 @@ import aud
 import numpy as np
 
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
+ONLY = set(sys.argv[sys.argv.index("--") + 2:])  # имена звуков (пусто — все); остальные файлы не трогаются
 VAR = os.path.join(ROOT, "assets", "audio", "sfx_variants")
 OUT = os.path.join(ROOT, "assets", "audio", "sfx")
 PROMPTS = json.load(open(os.path.join(ROOT, "scripts", "audio", "sfx_prompts.json"), encoding="utf-8"))
@@ -31,7 +32,8 @@ PICK = os.path.join(ROOT, "scripts", "audio", "sfx_pick.json")
 LEVELS = os.path.join(ROOT, "scripts", "audio", "sfx_levels.json")
 RATE = 44100
 CEIL = -1.0  # dBTP
-MONO = {"Beam", "Crack", "Yank", "Wobble", "Roar", "Tick", "TrainPop", "Crack2", "Rumble", "Heartbeat"}
+MONO = {"Beam", "Crack", "Yank", "Wobble", "Roar", "Tick", "TrainPop", "Crack2", "Rumble", "Heartbeat", "Skid", "Scratch",
+        "BeamSnap"}
 # Полоса частот (владелец 2026-11-29: «звук поимки с помехами»): ниже HP — инфранизы, которые хрипят на маленьких
 # динамиках, выше LP — шипение и «металл» генерации. По умолчанию 35 Гц … 15 кГц; исключения — ниже.
 BAND = {"Beam": (60, 15000), "Crack2": (40, 12000), "LandChime2": (40, 12000), "Rumble": (28, 8000),
@@ -209,7 +211,12 @@ def seam(x):
 def main():
     pick = json.load(open(PICK, encoding="utf-8")) if os.path.exists(PICK) else {}
     levels = {}
+    old = json.load(open(LEVELS, encoding="utf-8")) if os.path.exists(LEVELS) else {}
     for name, spec in PROMPTS.items():
+        if ONLY and name not in ONLY:
+            if name in old:
+                levels[name] = old[name]
+            continue
         kind, goal = target(name, spec)
         loop = bool(spec.get("loop"))
         old_path = os.path.join(OUT, name + ".ogg")

@@ -397,6 +397,19 @@ GameConfig.Sounds = {
 		-- босс: низкий гул земли под «ЧТО-ТО ЕЩЁ…» (нарастает к прыжку) и сердцебиение (владелец 2026-11-29)
 		Rumble = "rbxassetid://117242548546559",
 		Heartbeat = "rbxassetid://97375922565472",
+		-- эпичная поимка (владелец 2026-11-29): слоёные акценты — саб + оркестровая вставка Eleven Music + блеск
+		-- (StingReveal — удар раскрытия полного шоу, StingGold/Mythic/Diamond — фанфара захлопа по редкости этажа,
+		-- StingBoss — выход босса, StingCaught — «ПОЙМАН!»); позы сопротивления — Yank, Skid (упёрлось), Scratch
+		-- (вцепилось); BeamSnap — босс рвёт луч
+		StingReveal = "rbxassetid://79470787829204",
+		StingGold = "rbxassetid://100239398047429",
+		StingMythic = "rbxassetid://86235933054293",
+		StingDiamond = "rbxassetid://115571992531382",
+		StingBoss = "rbxassetid://92597878059632",
+		StingCaught = "rbxassetid://111802291948055",
+		Skid = "rbxassetid://140036255708132",
+		Scratch = "rbxassetid://76252179013798",
+		BeamSnap = "rbxassetid://89953403809596",
 		Ambience = "rbxassetid://130770298173656",
 		Tick = "rbxassetid://101581398032234",
 		Riser = "rbxassetid://116655459896534",

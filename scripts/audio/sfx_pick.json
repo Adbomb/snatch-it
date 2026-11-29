@@ -1198,5 +1198,60 @@
    }
   },
   "by": "замеры полос (2026-11-29, помехи)"
+ },
+ "Skid": {
+  "best": "Skid_v4.mp3",
+  "loop": false,
+  "variants": {
+   "Skid_v1.mp3": 0.707,
+   "Skid_v2.mp3": 0.747,
+   "Skid_v3.mp3": 0.835,
+   "Skid_v4.mp3": 0.842
+  },
+  "by": "полосы (2026-11-29, эпичная поимка)"
+ },
+ "Scratch": {
+  "best": "Scratch_v1.mp3",
+  "loop": false,
+  "variants": {
+   "Scratch_v1.mp3": 0.486,
+   "Scratch_v2.mp3": -0.004,
+   "Scratch_v3.mp3": -0.764,
+   "Scratch_v4.mp3": 0.006
+  },
+  "by": "полосы (2026-11-29, эпичная поимка)"
+ },
+ "BeamSnap": {
+  "best": "BeamSnap_v1.mp3",
+  "loop": false,
+  "variants": {
+   "BeamSnap_v1.mp3": 0.146,
+   "BeamSnap_v2.mp3": 0.03,
+   "BeamSnap_v3.mp3": -0.207,
+   "BeamSnap_v4.mp3": 0.03
+  },
+  "by": "полосы (2026-11-29, эпичная поимка)"
+ },
+ "SubBoom": {
+  "best": "SubBoom_v1.mp3",
+  "loop": false,
+  "variants": {
+   "SubBoom_v1.mp3": 1.0,
+   "SubBoom_v2.mp3": 1.0,
+   "SubBoom_v3.mp3": 1.0,
+   "SubBoom_v4.mp3": 1.0
+  },
+  "by": "полосы (2026-11-29, эпичная поимка)"
+ },
+ "Shimmer": {
+  "best": "Shimmer_v3.mp3",
+  "loop": false,
+  "variants": {
+   "Shimmer_v1.mp3": 0.504,
+   "Shimmer_v2.mp3": 0.521,
+   "Shimmer_v3.mp3": 0.535,
+   "Shimmer_v4.mp3": 0.509
+  },
+  "by": "полосы (2026-11-29, эпичная поимка)"
  }
 }

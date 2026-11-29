@@ -37,6 +37,11 @@
 | LandChime2 | `assets/audio/sfx/LandChime2.ogg` | LandChime2_v2.mp3 | soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound (0.6 с) | 2026-11-29 | Creator | 132752359166072 |
 | Rumble | `assets/audio/sfx/Rumble.ogg` | Rumble_v4.mp3 | low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music (3.0 с) | 2026-11-29 | Creator | 117242548546559 |
 | Heartbeat | `assets/audio/sfx/Heartbeat.ogg` | Heartbeat_v4.mp3 | slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music (1.6 с) | 2026-11-29 | Creator | 97375922565472 |
+| Skid | `assets/audio/sfx/Skid.ogg` | Skid_v4.mp3 | cartoon creature feet skidding and scraping hard on a stone floor, short gritty slide, game sound (0.6 с) | 2026-11-29 | Creator | 140036255708132 |
+| Scratch | `assets/audio/sfx/Scratch.ogg` | Scratch_v1.mp3 | cartoon claws gripping and scratching a stone floor, short desperate scrape, game sound (0.6 с) | 2026-11-29 | Creator | 76252179013798 |
+| BeamSnap | `assets/audio/sfx/BeamSnap.ogg` | BeamSnap_v1.mp3 | glowing energy tractor beam snapping apart, sharp electric zap with a crackle and a short whoosh, game sound (0.8 с) | 2026-11-29 | Creator | 89953403809596 |
+| SubBoom | `assets/audio/sfx/SubBoom.ogg` | SubBoom_v1.mp3 | deep cinematic sub bass boom impact, short powerful low thud with a soft tail, no high frequencies (1.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| Shimmer | `assets/audio/sfx/Shimmer.ogg` | Shimmer_v3.mp3 | bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward (1.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
 
 ## Громкость и пики до/после (обработка v2, `scripts/audio/process_sfx.py`)
 
@@ -72,6 +77,9 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 | LandChime2 | LandChime2_v2.mp3 | макс. кратковр. | -14 | — | -14.1 / -1.7 / стерео |
 | Rumble | Rumble_v4.mp3 | макс. кратковр. | -16 | — | -16.1 / -1.2 / моно |
 | Heartbeat | Heartbeat_v4.mp3 | макс. кратковр. | -14 | — | -14.1 / -1.2 / моно |
+| Skid | Skid_v4.mp3 | макс. кратковр. | -14 | — | -14.3 / -1.3 / моно |
+| Scratch | Scratch_v1.mp3 | макс. кратковр. | -14 | — | -14.1 / -1.1 / моно |
+| BeamSnap | BeamSnap_v1.mp3 | макс. кратковр. | -14 | — | -14.3 / -1.1 / моно |
 
 ## Звуки по образцу владельца (видео 2026-11-29)
 
@@ -99,10 +107,16 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 - запрос `Lobby`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, light plucked marimba and pizzicato strings melody, soft ukulele chords, gentle shaker and light claps, warm round bass, very wide stereo, mellow mid-range, no harsh highs, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
 - запрос `Lobby2`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
 - запрос `Throw`: energetic upbeat cartoon game music for charging a power meter and a long throw flight, 172 BPM, A minor, punchy bouncy drums with a snappy snare, driving plucked synth bass, bright plucky lead melody, exciting and playful, steady energy from start to end with no intro and no ending, instrumental, loopable (20 с)
+- запрос `StingReveal`: short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
+- запрос `StingGold`: short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
+- запрос `StingMythic`: short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
+- запрос `StingDiamond`: short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
+- запрос `StingBoss`: short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
+- запрос `StingCaught`: short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence (6 с)
 
 ## Запросы к ElevenLabs и расход
 
-Всего запросов: 116; расход по заголовкам ответа (`character-cost`): **2084 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
+Всего запросов: 166; расход по заголовкам ответа (`character-cost`): **2312 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
 
 | Дата | файл | длина, с | петля | кредитов |
 |---|---|---|---|---|
@@ -222,3 +236,53 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 | 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v2.mp3` | 1.6 |  | 18 |
 | 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v3.mp3` | 1.6 |  | 18 |
 | 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v4.mp3` | 1.6 |  | 18 |
+| 2026-11-29 | `assets/audio/music_variants/StingReveal_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingReveal_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingReveal_v3.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingReveal_v4.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingReveal_v5.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingGold_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingGold_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingGold_v3.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingGold_v4.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingGold_v5.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingMythic_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingMythic_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingMythic_v3.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingMythic_v4.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingMythic_v5.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingDiamond_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingDiamond_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingDiamond_v3.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingDiamond_v4.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingDiamond_v5.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingBoss_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingBoss_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingBoss_v3.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingBoss_v4.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingBoss_v5.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingCaught_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingCaught_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingCaught_v3.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingCaught_v4.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/StingCaught_v5.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/sfx_variants/Skid_v1.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Skid_v2.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Skid_v3.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Skid_v4.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Scratch_v1.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Scratch_v2.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Scratch_v3.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Scratch_v4.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/BeamSnap_v1.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/BeamSnap_v2.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/BeamSnap_v3.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/BeamSnap_v4.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/SubBoom_v1.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/SubBoom_v2.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/SubBoom_v3.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/SubBoom_v4.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v1.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v2.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v3.mp3` | 1.5 |  | 17 |
+| 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v4.mp3` | 1.5 |  | 17 |

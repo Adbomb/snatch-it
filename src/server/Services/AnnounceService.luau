@@ -5,8 +5,11 @@
 -- (announce = "Server" | "Global"). В Studio без доступа к API публикация молча не проходит — свой сервер объявление
 -- получает всегда.
 -- AnnounceService.Audience — подмена списка получателей, AnnounceService.Publish — подмена публикации (тесты).
+-- Своё объявление, вернувшееся с MessagingService, узнаётся по метке сервера SERVER_ID (GUID при запуске), а не по
+-- JobId: в Studio JobId пустой — объявление показывалось дважды (владелец 2026-11-29, «выбил Алмазный этаж!» ×2).
 -- Зависит от Config/FloorRarity, Util/Notify, Util/Log.
 
+local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +29,7 @@ AnnounceService.Publish = nil :: ((payload: { [string]: any }) -> ())?
 local CFG = FloorRarity.Announce
 local NAME_MAX = 40 -- длиннее имён Roblox не бывает: защита от мусора в чужом сообщении
 local lastPublish, lastShow = -math.huge, -math.huge
+local SERVER_ID = HttpService:GenerateGUID(false)
 
 -- Текст объявления.
 function AnnounceService.Text(name: string, key: string): string
@@ -65,7 +69,7 @@ function AnnounceService.BossWon(player: any, zone: number)
 		return
 	end
 	lastPublish = now
-	local payload = { name = name, boss = zone, job = game.JobId }
+	local payload = { name = name, boss = zone, job = SERVER_ID }
 	local hook = AnnounceService.Publish
 	if hook then
 		hook(payload)
@@ -99,7 +103,7 @@ function AnnounceService.FloorWon(player: any, key: string)
 		return -- слишком часто: на другие серверы не уходит
 	end
 	lastPublish = now
-	local payload = { name = name, rarity = key, job = game.JobId }
+	local payload = { name = name, rarity = key, job = SERVER_ID }
 	local hook = AnnounceService.Publish
 	if hook then
 		hook(payload)
@@ -122,7 +126,7 @@ function AnnounceService.Receive(data: any): boolean
 		return false
 	end
 	if type(data.boss) == "number" and data.boss == math.floor(data.boss) and data.boss >= 1 and data.boss <= 10 then
-		if data.job == game.JobId and game.JobId ~= "" then
+		if data.job == SERVER_ID then
 			return false
 		end
 		local t = os.clock()
@@ -143,7 +147,7 @@ function AnnounceService.Receive(data: any): boolean
 	if not signal or signal.announce ~= "Global" or #data.name == 0 or #data.name > NAME_MAX then
 		return false
 	end
-	if data.job == game.JobId and game.JobId ~= "" then
+	if data.job == SERVER_ID then
 		return false -- своё объявление этот сервер уже показал
 	end
 	local now = os.clock()
@@ -153,6 +157,11 @@ function AnnounceService.Receive(data: any): boolean
 	lastShow = now
 	show(data.name, data.rarity)
 	return true
+end
+
+-- Метка этого сервера в объявлениях (тесты: своё объявление не показывается второй раз).
+function AnnounceService.ServerId(): string
+	return SERVER_ID
 end
 
 -- Сброс счётчиков частоты (тесты).

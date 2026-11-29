@@ -61,5 +61,41 @@
   "source_bpm": 192,
   "pitch": -2,
   "note": "сервис дал 192 BPM вместо 172 — замедлено на 2 полутона (≈171 BPM, соль минор)"
+ },
+ "StingReveal": {
+  "text": "short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+  "seconds": 6,
+  "kind": "stinger",
+  "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
+ },
+ "StingGold": {
+  "text": "short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+  "seconds": 6,
+  "kind": "stinger",
+  "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
+ },
+ "StingMythic": {
+  "text": "short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+  "seconds": 6,
+  "kind": "stinger",
+  "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
+ },
+ "StingDiamond": {
+  "text": "short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+  "seconds": 6,
+  "kind": "stinger",
+  "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
+ },
+ "StingBoss": {
+  "text": "short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+  "seconds": 6,
+  "kind": "stinger",
+  "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
+ },
+ "StingCaught": {
+  "text": "short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+  "seconds": 6,
+  "kind": "stinger",
+  "note": "музыкальная вставка 2–6 с (владелец 2026-11-29): слои — саб + оркестровый удар + блеск"
  }
 }

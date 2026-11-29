@@ -97,8 +97,9 @@ local function openWindow(): GuiObject?
 	return nil
 end
 
--- HUD v3: колонка уведомлений — сверху по центру, под местом плашки входа в зону (плашка короткая и стоит выше —
--- друг друга не закрывают; справа сверху на ПК — список игроков Roblox). Пока открыто окно меню — в полосе справа
+-- HUD v3: колонка уведомлений — сверху по центру, сразу под верхней панелью Roblox (владелец 2026-11-29: ниже они
+-- закрывали подпись над существом в руках и над игроком; плашка входа в зону короткая — на 1 с может наложиться;
+-- справа сверху на ПК — список игроков Roblox). Пока открыто окно меню — в полосе справа
 -- от окна, а если она уже minWidth (телефон) — спрятаны до закрытия окна (D50).
 local function placeColumn()
 	local cfg = UITokens.Layout.Toasts
@@ -115,7 +116,7 @@ local function placeColumn()
 	local zone = UITokens.LevelBanner
 	column.AnchorPoint = Vector2.new(0.5, 0)
 	column.Size = cfg.size
-	column.Position = UDim2.new(0.5, 0, 0, zone.Top + (zone.Size.Y + 12) * HudLayout.Scale() + cfg.timerGap)
+	column.Position = UDim2.new(0.5, 0, 0, zone.Top)
 	column.Visible = true
 end
 

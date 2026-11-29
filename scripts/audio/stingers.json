@@ -1,0 +1,512 @@
+{
+ "StingReveal": {
+  "chosen": 1,
+  "by": "оценка (пока владелец не выбрал)",
+  "top3": [
+   {
+    "variant": 1,
+    "score": 2.95,
+    "cut_start_s": 0.04,
+    "dur": 2.9,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.0
+   },
+   {
+    "variant": 4,
+    "score": 2.795,
+    "cut_start_s": 0.04,
+    "dur": 3.2,
+    "attack_db": 0.0,
+    "holes": 0.03,
+    "harsh": 0.004
+   },
+   {
+    "variant": 2,
+    "score": 2.735,
+    "cut_start_s": 0.02,
+    "dur": 3.4,
+    "attack_db": 0.0,
+    "holes": 0.02,
+    "harsh": 0.0
+   }
+  ],
+  "all": [
+   {
+    "variant": 1,
+    "score": 2.95,
+    "cut_start_s": 0.04,
+    "dur": 2.9,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.0
+   },
+   {
+    "variant": 4,
+    "score": 2.795,
+    "cut_start_s": 0.04,
+    "dur": 3.2,
+    "attack_db": 0.0,
+    "holes": 0.03,
+    "harsh": 0.004
+   },
+   {
+    "variant": 2,
+    "score": 2.735,
+    "cut_start_s": 0.02,
+    "dur": 3.4,
+    "attack_db": 0.0,
+    "holes": 0.02,
+    "harsh": 0.0
+   },
+   {
+    "variant": 5,
+    "score": 2.659,
+    "cut_start_s": 0.04,
+    "dur": 3.56,
+    "attack_db": 0.0,
+    "holes": 0.02,
+    "harsh": 0.006
+   },
+   {
+    "variant": 3,
+    "score": 2.247,
+    "cut_start_s": 0.02,
+    "dur": 4.46,
+    "attack_db": 0.0,
+    "holes": 0.01,
+    "harsh": 0.003
+   }
+  ],
+  "layered": {
+   "lufs": -12.2,
+   "tp": -1.3,
+   "dur": 2.9
+  }
+ },
+ "StingGold": {
+  "chosen": 2,
+  "by": "оценка (пока владелец не выбрал)",
+  "top3": [
+   {
+    "variant": 2,
+    "score": 2.92,
+    "cut_start_s": 0.02,
+    "dur": 3.84,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.001
+   },
+   {
+    "variant": 3,
+    "score": 2.422,
+    "cut_start_s": 0.04,
+    "dur": 2.94,
+    "attack_db": -0.3,
+    "holes": 0.0,
+    "harsh": 0.005
+   },
+   {
+    "variant": 5,
+    "score": 2.356,
+    "cut_start_s": 0.02,
+    "dur": 2.86,
+    "attack_db": -0.4,
+    "holes": 0.0,
+    "harsh": 0.002
+   }
+  ],
+  "all": [
+   {
+    "variant": 2,
+    "score": 2.92,
+    "cut_start_s": 0.02,
+    "dur": 3.84,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.001
+   },
+   {
+    "variant": 3,
+    "score": 2.422,
+    "cut_start_s": 0.04,
+    "dur": 2.94,
+    "attack_db": -0.3,
+    "holes": 0.0,
+    "harsh": 0.005
+   },
+   {
+    "variant": 5,
+    "score": 2.356,
+    "cut_start_s": 0.02,
+    "dur": 2.86,
+    "attack_db": -0.4,
+    "holes": 0.0,
+    "harsh": 0.002
+   },
+   {
+    "variant": 1,
+    "score": 2.259,
+    "cut_start_s": 0.02,
+    "dur": 3.02,
+    "attack_db": -1.5,
+    "holes": 0.0,
+    "harsh": 0.0
+   },
+   {
+    "variant": 4,
+    "score": 1.818,
+    "cut_start_s": 0.06,
+    "dur": 4.22,
+    "attack_db": -6.4,
+    "holes": 0.0,
+    "harsh": 0.0
+   }
+  ],
+  "layered": {
+   "lufs": -12.1,
+   "tp": -1.1,
+   "dur": 3.84
+  }
+ },
+ "StingMythic": {
+  "chosen": 3,
+  "by": "оценка (пока владелец не выбрал)",
+  "top3": [
+   {
+    "variant": 3,
+    "score": 2.91,
+    "cut_start_s": 0.32,
+    "dur": 3.92,
+    "attack_db": -0.3,
+    "holes": 0.0,
+    "harsh": 0.002
+   },
+   {
+    "variant": 2,
+    "score": 2.265,
+    "cut_start_s": 0.26,
+    "dur": 2.98,
+    "attack_db": -0.4,
+    "holes": 0.0,
+    "harsh": 0.066
+   },
+   {
+    "variant": 1,
+    "score": 2.092,
+    "cut_start_s": 0.32,
+    "dur": 3.32,
+    "attack_db": -3.4,
+    "holes": 0.0,
+    "harsh": 0.015
+   }
+  ],
+  "all": [
+   {
+    "variant": 3,
+    "score": 2.91,
+    "cut_start_s": 0.32,
+    "dur": 3.92,
+    "attack_db": -0.3,
+    "holes": 0.0,
+    "harsh": 0.002
+   },
+   {
+    "variant": 2,
+    "score": 2.265,
+    "cut_start_s": 0.26,
+    "dur": 2.98,
+    "attack_db": -0.4,
+    "holes": 0.0,
+    "harsh": 0.066
+   },
+   {
+    "variant": 1,
+    "score": 2.092,
+    "cut_start_s": 0.32,
+    "dur": 3.32,
+    "attack_db": -3.4,
+    "holes": 0.0,
+    "harsh": 0.015
+   },
+   {
+    "variant": 4,
+    "score": 1.909,
+    "cut_start_s": 0.12,
+    "dur": 4.0,
+    "attack_db": -6.5,
+    "holes": 0.0,
+    "harsh": 0.007
+   },
+   {
+    "variant": 5,
+    "score": 1.159,
+    "cut_start_s": 0.28,
+    "dur": 4.38,
+    "attack_db": -9.9,
+    "holes": 0.0,
+    "harsh": 0.005
+   }
+  ],
+  "layered": {
+   "lufs": -12.0,
+   "tp": -2.2,
+   "dur": 3.92
+  }
+ },
+ "StingDiamond": {
+  "chosen": 5,
+  "by": "оценка (пока владелец не выбрал)",
+  "top3": [
+   {
+    "variant": 5,
+    "score": 2.057,
+    "cut_start_s": 0.16,
+    "dur": 3.28,
+    "attack_db": -0.5,
+    "holes": 0.0,
+    "harsh": 0.021
+   },
+   {
+    "variant": 3,
+    "score": 1.048,
+    "cut_start_s": 0.02,
+    "dur": 4.0,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.195
+   },
+   {
+    "variant": 4,
+    "score": 0.851,
+    "cut_start_s": 0.14,
+    "dur": 2.7,
+    "attack_db": -4.2,
+    "holes": 0.0,
+    "harsh": 0.08
+   }
+  ],
+  "all": [
+   {
+    "variant": 5,
+    "score": 2.057,
+    "cut_start_s": 0.16,
+    "dur": 3.28,
+    "attack_db": -0.5,
+    "holes": 0.0,
+    "harsh": 0.021
+   },
+   {
+    "variant": 3,
+    "score": 1.048,
+    "cut_start_s": 0.02,
+    "dur": 4.0,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.195
+   },
+   {
+    "variant": 4,
+    "score": 0.851,
+    "cut_start_s": 0.14,
+    "dur": 2.7,
+    "attack_db": -4.2,
+    "holes": 0.0,
+    "harsh": 0.08
+   },
+   {
+    "variant": 2,
+    "score": 0.598,
+    "cut_start_s": 0.04,
+    "dur": 6.0,
+    "attack_db": -11.4,
+    "holes": 0.0,
+    "harsh": 0.015
+   },
+   {
+    "variant": 1,
+    "score": -0.38,
+    "cut_start_s": 0.14,
+    "dur": 2.78,
+    "attack_db": -13.6,
+    "holes": 0.0,
+    "harsh": 0.043
+   }
+  ],
+  "layered": {
+   "lufs": -12.0,
+   "tp": -2.6,
+   "dur": 3.28
+  }
+ },
+ "StingBoss": {
+  "chosen": 4,
+  "by": "оценка (пока владелец не выбрал)",
+  "top3": [
+   {
+    "variant": 4,
+    "score": 2.669,
+    "cut_start_s": 0.02,
+    "dur": 4.52,
+    "attack_db": -0.5,
+    "holes": 0.0,
+    "harsh": 0.0
+   },
+   {
+    "variant": 3,
+    "score": 2.33,
+    "cut_start_s": 0.16,
+    "dur": 6.0,
+    "attack_db": -1.0,
+    "holes": 0.0,
+    "harsh": 0.002
+   },
+   {
+    "variant": 2,
+    "score": 2.29,
+    "cut_start_s": 0.06,
+    "dur": 3.58,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.0
+   }
+  ],
+  "all": [
+   {
+    "variant": 4,
+    "score": 2.669,
+    "cut_start_s": 0.02,
+    "dur": 4.52,
+    "attack_db": -0.5,
+    "holes": 0.0,
+    "harsh": 0.0
+   },
+   {
+    "variant": 3,
+    "score": 2.33,
+    "cut_start_s": 0.16,
+    "dur": 6.0,
+    "attack_db": -1.0,
+    "holes": 0.0,
+    "harsh": 0.002
+   },
+   {
+    "variant": 2,
+    "score": 2.29,
+    "cut_start_s": 0.06,
+    "dur": 3.58,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.0
+   },
+   {
+    "variant": 1,
+    "score": 2.279,
+    "cut_start_s": 0.18,
+    "dur": 3.64,
+    "attack_db": -0.2,
+    "holes": 0.0,
+    "harsh": 0.001
+   },
+   {
+    "variant": 5,
+    "score": 2.177,
+    "cut_start_s": 0.08,
+    "dur": 3.72,
+    "attack_db": -1.1,
+    "holes": 0.0,
+    "harsh": 0.0
+   }
+  ],
+  "layered": {
+   "lufs": -12.1,
+   "tp": -1.0,
+   "dur": 4.52
+  }
+ },
+ "StingCaught": {
+  "chosen": 1,
+  "by": "оценка (пока владелец не выбрал)",
+  "top3": [
+   {
+    "variant": 1,
+    "score": 2.82,
+    "cut_start_s": 0.04,
+    "dur": 3.14,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.005
+   },
+   {
+    "variant": 4,
+    "score": 2.62,
+    "cut_start_s": 0.04,
+    "dur": 2.74,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.007
+   },
+   {
+    "variant": 3,
+    "score": 2.429,
+    "cut_start_s": 0.26,
+    "dur": 4.1,
+    "attack_db": -1.6,
+    "holes": 0.0,
+    "harsh": 0.003
+   }
+  ],
+  "all": [
+   {
+    "variant": 1,
+    "score": 2.82,
+    "cut_start_s": 0.04,
+    "dur": 3.14,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.005
+   },
+   {
+    "variant": 4,
+    "score": 2.62,
+    "cut_start_s": 0.04,
+    "dur": 2.74,
+    "attack_db": 0.0,
+    "holes": 0.0,
+    "harsh": 0.007
+   },
+   {
+    "variant": 3,
+    "score": 2.429,
+    "cut_start_s": 0.26,
+    "dur": 4.1,
+    "attack_db": -1.6,
+    "holes": 0.0,
+    "harsh": 0.003
+   },
+   {
+    "variant": 5,
+    "score": 1.808,
+    "cut_start_s": 0.12,
+    "dur": 3.2,
+    "attack_db": -6.3,
+    "holes": 0.0,
+    "harsh": 0.009
+   },
+   {
+    "variant": 2,
+    "score": 1.601,
+    "cut_start_s": 0.04,
+    "dur": 5.3,
+    "attack_db": -3.0,
+    "holes": 0.0,
+    "harsh": 0.004
+   }
+  ],
+  "layered": {
+   "lufs": -12.1,
+   "tp": -1.0,
+   "dur": 3.14
+  }
+ }
+}

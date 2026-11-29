@@ -120,5 +120,25 @@
  "Heartbeat": {
   "text": "slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music",
   "seconds": 1.6
+ },
+ "Skid": {
+  "text": "cartoon creature feet skidding and scraping hard on a stone floor, short gritty slide, game sound",
+  "seconds": 0.6
+ },
+ "Scratch": {
+  "text": "cartoon claws gripping and scratching a stone floor, short desperate scrape, game sound",
+  "seconds": 0.6
+ },
+ "BeamSnap": {
+  "text": "glowing energy tractor beam snapping apart, sharp electric zap with a crackle and a short whoosh, game sound",
+  "seconds": 0.8
+ },
+ "SubBoom": {
+  "text": "deep cinematic sub bass boom impact, short powerful low thud with a soft tail, no high frequencies",
+  "seconds": 1.5
+ },
+ "Shimmer": {
+  "text": "bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward",
+  "seconds": 1.5
  }
 }

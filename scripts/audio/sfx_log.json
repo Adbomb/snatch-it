@@ -1866,5 +1866,805 @@
    "character-cost": "18"
   },
   "bytes": 26792
+ },
+ {
+  "file": "assets/audio/music_variants/StingReveal_v1.mp3",
+  "name": "StingReveal",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/music_variants/StingReveal_v2.mp3",
+  "name": "StingReveal",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/music_variants/StingReveal_v3.mp3",
+  "name": "StingReveal",
+  "variant": 3,
+  "kind": "music",
+  "request": {
+   "prompt": "short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 112893
+ },
+ {
+  "file": "assets/audio/music_variants/StingReveal_v4.mp3",
+  "name": "StingReveal",
+  "variant": 4,
+  "kind": "music",
+  "request": {
+   "prompt": "short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 115818
+ },
+ {
+  "file": "assets/audio/music_variants/StingReveal_v5.mp3",
+  "name": "StingReveal",
+  "variant": 5,
+  "kind": "music",
+  "request": {
+   "prompt": "short epic orchestral reveal hit: deep sub boom, big brass and timpani stab with a choir 'ah', sparkling chimes tail, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 112893
+ },
+ {
+  "file": "assets/audio/music_variants/StingGold_v1.mp3",
+  "name": "StingGold",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/music_variants/StingGold_v2.mp3",
+  "name": "StingGold",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 109967
+ },
+ {
+  "file": "assets/audio/music_variants/StingGold_v3.mp3",
+  "name": "StingGold",
+  "variant": 3,
+  "kind": "music",
+  "request": {
+   "prompt": "short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 97428
+ },
+ {
+  "file": "assets/audio/music_variants/StingGold_v4.mp3",
+  "name": "StingGold",
+  "variant": 4,
+  "kind": "music",
+  "request": {
+   "prompt": "short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 120834
+ },
+ {
+  "file": "assets/audio/music_variants/StingGold_v5.mp3",
+  "name": "StingGold",
+  "variant": 5,
+  "kind": "music",
+  "request": {
+   "prompt": "short triumphant golden brass fanfare, bright trumpets and horns, timpani roll into a big final chord with a shimmering cymbal, rare item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/music_variants/StingMythic_v1.mp3",
+  "name": "StingMythic",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 112893
+ },
+ {
+  "file": "assets/audio/music_variants/StingMythic_v2.mp3",
+  "name": "StingMythic",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingMythic_v3.mp3",
+  "name": "StingMythic",
+  "variant": 3,
+  "kind": "music",
+  "request": {
+   "prompt": "short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingMythic_v4.mp3",
+  "name": "StingMythic",
+  "variant": 4,
+  "kind": "music",
+  "request": {
+   "prompt": "short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 112893
+ },
+ {
+  "file": "assets/audio/music_variants/StingMythic_v5.mp3",
+  "name": "StingMythic",
+  "variant": 5,
+  "kind": "music",
+  "request": {
+   "prompt": "short mystical epic fanfare, heavenly choir and harp glissando, soft brass swell, magical shimmer, epic item reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingDiamond_v1.mp3",
+  "name": "StingDiamond",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingDiamond_v2.mp3",
+  "name": "StingDiamond",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 145493
+ },
+ {
+  "file": "assets/audio/music_variants/StingDiamond_v3.mp3",
+  "name": "StingDiamond",
+  "variant": 3,
+  "kind": "music",
+  "request": {
+   "prompt": "short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 112893
+ },
+ {
+  "file": "assets/audio/music_variants/StingDiamond_v4.mp3",
+  "name": "StingDiamond",
+  "variant": 4,
+  "kind": "music",
+  "request": {
+   "prompt": "short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/music_variants/StingDiamond_v5.mp3",
+  "name": "StingDiamond",
+  "variant": 5,
+  "kind": "music",
+  "request": {
+   "prompt": "short dazzling legendary fanfare, crystal bells and glass chimes with a big choir and orchestra hit, sparkling tail, jackpot reward, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 115818
+ },
+ {
+  "file": "assets/audio/music_variants/StingBoss_v1.mp3",
+  "name": "StingBoss",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingBoss_v2.mp3",
+  "name": "StingBoss",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 97428
+ },
+ {
+  "file": "assets/audio/music_variants/StingBoss_v3.mp3",
+  "name": "StingBoss",
+  "variant": 3,
+  "kind": "music",
+  "request": {
+   "prompt": "short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 145493
+ },
+ {
+  "file": "assets/audio/music_variants/StingBoss_v4.mp3",
+  "name": "StingBoss",
+  "variant": 4,
+  "kind": "music",
+  "request": {
+   "prompt": "short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingBoss_v5.mp3",
+  "name": "StingBoss",
+  "variant": 5,
+  "kind": "music",
+  "request": {
+   "prompt": "short heavy boss entrance sting, thunderous taiko and timpani hits, ominous choir and low brass, the boss appears, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 104533
+ },
+ {
+  "file": "assets/audio/music_variants/StingCaught_v1.mp3",
+  "name": "StingCaught",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 97428
+ },
+ {
+  "file": "assets/audio/music_variants/StingCaught_v2.mp3",
+  "name": "StingCaught",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 120834
+ },
+ {
+  "file": "assets/audio/music_variants/StingCaught_v3.mp3",
+  "name": "StingCaught",
+  "variant": 3,
+  "kind": "music",
+  "request": {
+   "prompt": "short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 120834
+ },
+ {
+  "file": "assets/audio/music_variants/StingCaught_v4.mp3",
+  "name": "StingCaught",
+  "variant": 4,
+  "kind": "music",
+  "request": {
+   "prompt": "short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/music_variants/StingCaught_v5.mp3",
+  "name": "StingCaught",
+  "variant": 5,
+  "kind": "music",
+  "request": {
+   "prompt": "short victorious capture sting, punchy orchestral hit with brass, timpani and choir, bright shimmering tail, the monster is caught, cartoon game, instrumental, no vocals with words, starts immediately with no silence",
+   "music_length_ms": 6000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 96592
+ },
+ {
+  "file": "assets/audio/sfx_variants/Skid_v1.mp3",
+  "name": "Skid",
+  "variant": 1,
+  "request": {
+   "text": "cartoon creature feet skidding and scraping hard on a stone floor, short gritty slide, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Skid_v2.mp3",
+  "name": "Skid",
+  "variant": 2,
+  "request": {
+   "text": "cartoon creature feet skidding and scraping hard on a stone floor, short gritty slide, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Skid_v3.mp3",
+  "name": "Skid",
+  "variant": 3,
+  "request": {
+   "text": "cartoon creature feet skidding and scraping hard on a stone floor, short gritty slide, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Skid_v4.mp3",
+  "name": "Skid",
+  "variant": 4,
+  "request": {
+   "text": "cartoon creature feet skidding and scraping hard on a stone floor, short gritty slide, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Scratch_v1.mp3",
+  "name": "Scratch",
+  "variant": 1,
+  "request": {
+   "text": "cartoon claws gripping and scratching a stone floor, short desperate scrape, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Scratch_v2.mp3",
+  "name": "Scratch",
+  "variant": 2,
+  "request": {
+   "text": "cartoon claws gripping and scratching a stone floor, short desperate scrape, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Scratch_v3.mp3",
+  "name": "Scratch",
+  "variant": 3,
+  "request": {
+   "text": "cartoon claws gripping and scratching a stone floor, short desperate scrape, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Scratch_v4.mp3",
+  "name": "Scratch",
+  "variant": 4,
+  "request": {
+   "text": "cartoon claws gripping and scratching a stone floor, short desperate scrape, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamSnap_v1.mp3",
+  "name": "BeamSnap",
+  "variant": 1,
+  "request": {
+   "text": "glowing energy tractor beam snapping apart, sharp electric zap with a crackle and a short whoosh, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamSnap_v2.mp3",
+  "name": "BeamSnap",
+  "variant": 2,
+  "request": {
+   "text": "glowing energy tractor beam snapping apart, sharp electric zap with a crackle and a short whoosh, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamSnap_v3.mp3",
+  "name": "BeamSnap",
+  "variant": 3,
+  "request": {
+   "text": "glowing energy tractor beam snapping apart, sharp electric zap with a crackle and a short whoosh, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamSnap_v4.mp3",
+  "name": "BeamSnap",
+  "variant": 4,
+  "request": {
+   "text": "glowing energy tractor beam snapping apart, sharp electric zap with a crackle and a short whoosh, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/SubBoom_v1.mp3",
+  "name": "SubBoom",
+  "variant": 1,
+  "request": {
+   "text": "deep cinematic sub bass boom impact, short powerful low thud with a soft tail, no high frequencies",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/SubBoom_v2.mp3",
+  "name": "SubBoom",
+  "variant": 2,
+  "request": {
+   "text": "deep cinematic sub bass boom impact, short powerful low thud with a soft tail, no high frequencies",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/SubBoom_v3.mp3",
+  "name": "SubBoom",
+  "variant": 3,
+  "request": {
+   "text": "deep cinematic sub bass boom impact, short powerful low thud with a soft tail, no high frequencies",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/SubBoom_v4.mp3",
+  "name": "SubBoom",
+  "variant": 4,
+  "request": {
+   "text": "deep cinematic sub bass boom impact, short powerful low thud with a soft tail, no high frequencies",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/Shimmer_v1.mp3",
+  "name": "Shimmer",
+  "variant": 1,
+  "request": {
+   "text": "bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/Shimmer_v2.mp3",
+  "name": "Shimmer",
+  "variant": 2,
+  "request": {
+   "text": "bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/Shimmer_v3.mp3",
+  "name": "Shimmer",
+  "variant": 3,
+  "request": {
+   "text": "bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/Shimmer_v4.mp3",
+  "name": "Shimmer",
+  "variant": 4,
+  "request": {
+   "text": "bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
  }
 ]

@@ -49,6 +49,7 @@ local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumM
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local FloorPlate = require(Client:WaitForChild("World"):WaitForChild("FloorPlate"))
 local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
+local CaptureEpic = require(Client:WaitForChild("World"):WaitForChild("CaptureEpic"))
 local VfxConfig = require(Config:WaitForChild("CaptureVfx"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
 local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
@@ -61,6 +62,7 @@ local Throw = GameConfig.Throw
 local Show = Throw.Show
 local Capture = Show.Capture
 local BossAct = Show.BossAct
+local Epic = Show.Epic
 local player = Players.LocalPlayer
 
 local ThrowController = {}
@@ -84,9 +86,9 @@ local C = {
 	-- раскрытие (владелец 2026-11-28): камера всегда смотрит вперёд по трассе (−Z) — фон — стены зоны приземления;
 	-- камера остаётся с той же стороны, что в полёте, — склеек и затемнений нет; слева на экране — −X
 	NearEye = Vector3.new(-1.2, 0.8, 7.5),
-	NearLook = Vector3.new(-1.0, 1.2, 0),
+	NearLook = Vector3.new(-1.0, 1.9, 0), -- выше: голова существа ниже «1 из N» (владелец 2026-11-29)
 	MidEye = Vector3.new(-2.6, 1.7, 14),
-	MidLook = Vector3.new(-2.4, 1.6, 0),
+	MidLook = Vector3.new(-2.4, 2.7, 0),
 	RevealFov = 55,
 	CardEye = Vector3.new(1.2, 2.7, 15), -- полное шоу, карточка: существо крупно — чуть больше трети высоты экрана
 	CardLook = Vector3.new(0.8, 2.6, 0), -- от места существа
@@ -127,6 +129,8 @@ local look = Spring.new(Vector3.zero, 16)
 local fov = Spring.new(70, 10)
 local shake = Spring.new(Vector3.zero, 22)
 local roll = 0
+local kickVec = Vector3.zero -- отскок камеры (раскрытие): смещение глаза, гаснет само
+local fovPunch = 0 -- толчок камеры (позы сопротивления): градусы FOV, гаснет сам
 
 local pose: any = nil
 local origin = Vector3.zero -- корень персонажа на полосе
@@ -160,6 +164,12 @@ local ACCENTS = {
 	FanfareDiamond = true,
 	FanfareBoss = true,
 	Caught = true,
+	StingReveal = true,
+	StingGold = true,
+	StingMythic = true,
+	StingDiamond = true,
+	StingBoss = true,
+	StingCaught = true,
 }
 local groups: { [string]: SoundGroup } = {}
 local duckToken = 0
@@ -211,16 +221,28 @@ local function duck()
 	end)
 end
 
+-- Банк: по одному загруженному экземпляру на звук (ThrowController.Init) — разовый звук играет из него сразу; новый
+-- экземпляр Roblox подгружает уже при воспроизведении (до 0.35 с тишины на ударе Ловибума). Если звук из банка ещё
+-- играет — отдельная копия.
+local bank: { [string]: Sound } = {}
+
 local function sound(key: string)
 	local id = soundId(key)
-	if id then
-		local s = makeSound(key, id)
-		if ACCENTS[key] then
-			duck()
-		end
-		s:Play()
-		Debris:AddItem(s, 10)
+	if not id then
+		return
 	end
+	if ACCENTS[key] then
+		duck()
+	end
+	local s = bank[key]
+	if s and s.IsLoaded and not s.IsPlaying then
+		s.TimePosition = 0
+		s:Play()
+		return
+	end
+	local copy = makeSound(key, id)
+	copy:Play()
+	Debris:AddItem(copy, 10)
 end
 
 -- Тот же звук чуть позже (громкие звуки одного события разнесены: треск → рёв, удар → фанфара).
@@ -270,7 +292,7 @@ local function soundFrom(key: string, offset: number): Sound?
 end
 
 -- Фанфара экрана выпадения — только Золотой этаж и выше (как в образце: у обычного — тишина после удара раскрытия).
-local FANFARE = { Gold = "FanfareGold", Mythic = "FanfareMythic", Diamond = "FanfareDiamond" }
+local FANFARE = { Gold = "StingGold", Mythic = "StingMythic", Diamond = "StingDiamond" }
 local SHOW_SOUND = GameConfig.Sounds.CaptureShow
 local riser: Sound? = nil -- нарастание под открытие имени: обрывается на раскрытии
 local rumble: Sound? = nil -- гул земли под «ЧТО-ТО ЕЩЁ…»: гаснет, когда босс приземлился
@@ -293,8 +315,9 @@ local function bed(volume: number)
 	end
 end
 
--- Раскрытие: нарастание обрывается, пауза, удар с блёстками, у Золотого+ — фанфара; ветер остаётся подложкой.
-local function revealSound(floor: string)
+-- Раскрытие: нарастание обрывается, пауза, удар (у полного шоу — слоёный StingReveal: саб, оркестр, блеск; фанфара
+-- редкости — на захлопе Ловибума); ветер остаётся подложкой.
+local function revealSound(full: boolean)
 	bed(MIX.Bed)
 	if riser then
 		riser:Stop()
@@ -304,17 +327,9 @@ local function revealSound(floor: string)
 	local token = soundToken
 	task.delay(SHOW_SOUND.HitPause, function()
 		if token == soundToken then
-			sound("RevealHit")
+			sound(if full then "StingReveal" else "RevealHit")
 		end
 	end)
-	local key = FANFARE[floor]
-	if key then
-		task.delay(SHOW_SOUND.HitPause + SHOW_SOUND.FanfareAfter, function()
-			if token == soundToken then
-				sound(key)
-			end
-		end)
-	end
 end
 
 -- ── кривые ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -488,45 +503,6 @@ local function burst(at: Vector3, color: Color3, count: number, texture: string,
 	Debris:AddItem(anchor, 1.6)
 end
 
--- Столб света над точкой (карточка): луч между двумя точками, сам гаснет.
-local function pillar(at: Vector3, width: number, seconds: number)
-	local base = Instance.new("Part")
-	base.Name = "Pillar"
-	base.Transparency = 1
-	base.Size = Vector3.new(0.4, 0.4, 0.4)
-	base.CFrame = CFrame.new(at)
-	ghost(base)
-	base.Parent = effects()
-	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	a1.Position = Vector3.new(0, 60, 0)
-	a0.Parent, a1.Parent = base, base
-	-- мягкий край: три луча один в другом — широкий едва виден, узкий ярче
-	local beams: { { beam: Beam, alpha: number } } = {}
-	for _, spec in { { 1.6, 0.93 }, { 1.0, 0.86 }, { 0.5, 0.8 } } do
-		local beam = Instance.new("Beam")
-		beam.Attachment0, beam.Attachment1 = a0, a1
-		beam.Width0, beam.Width1 = width * spec[1], width * spec[1]
-		beam.FaceCamera = true
-		beam.LightEmission = 1
-		beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
-		beam.Parent = base
-		table.insert(beams, { beam = beam, alpha = spec[2] })
-	end
-	local t = 0
-	table.insert(fx, function(dt: number): boolean
-		t += dt
-		local k = math.clamp(t / seconds, 0, 1)
-		for _, b in beams do
-			b.beam.Transparency = NumberSequence.new(mix(b.alpha, 1, easeIn(k)))
-		end
-		if k >= 1 then
-			base:Destroy()
-			return false
-		end
-		return true
-	end)
-end
-
 -- Полное шоу: сцена темнеет и насыщается (ColorCorrection у этого клиента) и края экрана затемняются. k: 0…1.
 local mood: ColorCorrectionEffect? = nil
 local function setMood(k: number, flicker: number?, tint: Color3?)
@@ -551,38 +527,6 @@ local function setMood(k: number, flicker: number?, tint: Color3?)
 	effect.Saturation = (if tint then 0.15 else 0.4) * amount
 	effect.TintColor = if tint then Color3.new(1, 1, 1):Lerp(tint, 0.45 * amount) else Color3.new(1, 1, 1)
 	ThrowHud.Vignette(amount)
-end
-
--- Вращающиеся лучи за существом (полное шоу): плоская картинка в мире позади него, цвет — редкости.
-local function rays(at: Vector3, away: Vector3, color: Color3, size: number)
-	local anchor = Instance.new("Part")
-	anchor.Name = "Rays"
-	anchor.Transparency = 1
-	anchor.Size = Vector3.new(0.4, 0.4, 0.4)
-	anchor.CFrame = CFrame.new(at + away)
-	ghost(anchor)
-	anchor.Parent = effects()
-	local board = Instance.new("BillboardGui")
-	board.Size = UDim2.fromScale(size, size)
-	board.LightInfluence = 0
-	board.Parent = anchor
-	local image = Instance.new("ImageLabel")
-	image.BackgroundTransparency = 1
-	image.Size = UDim2.fromScale(1, 1)
-	image.Image = ThrowHud.RaysImage
-	image.ImageColor3 = color
-	image.ImageTransparency = 1
-	image.Parent = board
-	local t = 0
-	table.insert(fx, function(dt: number): boolean
-		t += dt
-		if not image.Parent then
-			return false
-		end
-		image.Rotation = (t * 50) % 360
-		image.ImageTransparency = mix(1, 0.15, smooth(t / 0.4))
-		return true
-	end)
 end
 
 local function clearFx()
@@ -761,11 +705,22 @@ local function aimCamera(dt: number, eyeTo: Vector3, lookTo: Vector3, fovTo: num
 		fov:Step(fovTo, dt)
 	end
 	local jolt = shake:Step(Vector3.zero, dt)
+	kickVec = kickVec * math.exp(-dt * 5)
+	fovPunch = fovPunch * math.exp(-dt * 8)
 	camera.CameraType = Enum.CameraType.Scriptable
-	local from = eye.value + jolt
+	local from = eye.value + jolt + kickVec
 	camera.CFrame = CFrame.lookAt(from, look.value + jolt * 0.4) * CFrame.Angles(0, 0, math.rad(roll))
 	camera.Focus = CFrame.new(look.value)
-	camera.FieldOfView = fov.value
+	camera.FieldOfView = fov.value - fovPunch
+end
+
+-- Отскок камеры назад (от того, куда смотрит) на back стадов и толчок FOV на punch градусов: оба гаснут сами.
+local function kick(back: number, punch: number)
+	local dir = eye.value - look.value
+	if dir.Magnitude > 1e-3 then
+		kickVec += dir.Unit * back
+	end
+	fovPunch += punch
 end
 
 -- Своя башня (модель Tower с OwnerUserId игрока), а без режима башни — свой участок (Plot_N) — куда смотреть
@@ -832,6 +787,8 @@ local function restore()
 	end
 	soundToken += 1
 	fadeRumble(0.2)
+	ThrowHud.FlashTone = nil
+	kickVec, fovPunch = Vector3.zero, 0
 	MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- капсула в руках (или уход со шкалы)
 	clearFx()
 	CaptureVfx.Clear()
@@ -1079,18 +1036,33 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	if not lucky and r.oneIn >= Show.LuckyFrom then
 		ThrowHud.Lucky()
 	end
-	ThrowHud.Flash(0.75, 0.45, Color3.fromRGB(255, 244, 214))
+	ThrowHud.FlashTone = showColor(r)
+	ThrowHud.Flash(0.75, 0.15)
 	if stop and not plate then
 		makePlate(r.floor)
 	end
-	if stop and not short then -- полное шоу: столб света, искры и вращающиеся лучи за существом
+	if stop and not short then
+		-- полное шоу (владелец 2026-11-29): объёмные лучи-прожекторы за существом, большой взрыв частиц цвета
+		-- редкости, камера отскакивает назад
 		local color = showColor(r)
-		pillar(stop + Vector3.new(0, 0, -(plateRadius + 2)), plateRadius * 1.6, Show.Card + 1) -- позади: не засвечивает
-		event("Reveal", stop + Vector3.new(0, 2, 0), color)
-		rays(stop + Vector3.new(0, 2.8, 0), Vector3.new(0, 0, -3), color, 24)
+		table.insert(
+			fx,
+			CaptureEpic.Spotlights(
+				effects(),
+				stop + Vector3.new(0, 0.3, -0.6),
+				Vector3.new(0, 0, -1),
+				color,
+				Epic.Spots,
+				Epic.SpotHeight,
+				Show.Card + 1.2
+			)
+		)
+		event("Reveal", stop + Vector3.new(0, 2, 0), color, 1.8, true)
+		burst(stop + Vector3.new(0, 2.2, 0), color, 60, SPARKLES, 16, 0.9)
+		kick(Epic.Kick, -6)
 	end
 	ThrowHud.Card(cardSpec(r))
-	revealSound(r.floor)
+	revealSound(stop ~= nil and not short)
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
@@ -1407,7 +1379,13 @@ local function stepCard(dt: number, s: any)
 			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, fovTo, 0.5)
 		end
 		if s.eyeTo then
-			aimCamera(dt, s.eyeTo, s.lookTo, fovTo)
+			local eyeTo = s.eyeTo
+			if not near then -- полное шоу: камера медленно облетает существо на Orbit° и чуть приближается
+				local k = smooth(s.t / Show.Card)
+				local arm = (s.eyeTo - s.lookTo) * (1 - Epic.Closer * k)
+				eyeTo = s.lookTo + CFrame.Angles(0, math.rad(Epic.Orbit) * k, 0):VectorToWorldSpace(arm)
+			end
+			aimCamera(dt, eyeTo, s.lookTo, fovTo)
 		end
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
@@ -1480,22 +1458,33 @@ local function pullIn(s: any, u: number)
 end
 
 -- Существо внутри: хлопок, Ловибум захлопывается, вспышка.
-local function popIn(s: any, big: boolean)
+local function popIn(s: any, big: boolean, epic: boolean?)
 	if monster then
 		monster:Destroy()
 		monster = nil
 	end
 	s.popped = true
 	s.poppedAt = s.t
-	if s.beam then
-		s.beam:Destroy()
-		s.beam = nil
+	for _, key in { "beam", "beam2", "beam3" } do
+		if s[key] then
+			s[key]:Destroy()
+			s[key] = nil
+		end
 	end
-	ThrowHud.Flash(if big then 1 else 0.6, if big then 0.5 else 0.25)
-	event("Pop", s.core, glowOf(ballKind), if big then 1.6 else 1, true)
-	shake:Kick(Vector3.new(0, if big then 26 else 10, 0))
+	ThrowHud.Flash(if epic then 0.5 elseif big then 0.8 else 0.6, 0.15) -- кадр не вымывается
+	event("Pop", s.core, glowOf(ballKind), if big or epic then 1.6 else 1, true)
+	shake:Kick(Vector3.new(0, if big or epic then 26 else 10, 0))
 	stopLoop("Beam")
 	sound("Pop")
+	if epic and result then
+		-- захлоп редкого (владелец 2026-11-29): ударная волна по полу, кадр-удар (контрастный силуэт), взрыв частиц
+		-- цвета редкости, короткая музыкальная фанфара
+		local color = showColor(result)
+		ring(s.rest + Vector3.new(0, 0.1, 0), color, 1, 18, 0.7)
+		table.insert(fx, CaptureEpic.ImpactFrame(color))
+		burst(s.core, color, 70, SPARKLES, 20, 1)
+		soundLater(FANFARE[result.floor] or "StingGold", SHOW_SOUND.Stagger)
+	end
 end
 
 function beginCapture(s: any)
@@ -1521,6 +1510,8 @@ function beginCapture(s: any)
 	if tier == "Rare" and monster then -- цвета существа не гаснут: только цветной контур
 		scene.outline = CaptureFx.Outline(monster, showColor(result))
 		scene.furrows = CaptureFx.Furrows(effects(), plateRadius, Color3.fromRGB(70, 58, 48))
+		-- Ловибум раскрывается со светом изнутри, за ним — воронка
+		CaptureVfx.Swirl(effects(), scene.core + Vector3.new(0, 0.4, -1.2), 4, glowOf(ballKind))
 	end
 	if ball then
 		LovibumModel.SetLight(ball, 9, 0.9) -- в упор яркий свет засвечивает существо
@@ -1581,9 +1572,22 @@ local function wobble(s: any, after: number): number
 	end
 	if n >= 3 and not s.clicked then
 		s.clicked = true
-		ThrowHud.Flash(0.5, 0.3, Color3.fromRGB(255, 236, 150))
+		ThrowHud.Flash(0.5, 0.15)
 		event("Click", s.core, Color3.fromRGB(255, 220, 90))
 		sound("Click")
+		if (s.tier == "Rare" or s.name == "Boss") and result then
+			local color = if s.name == "Boss" then UITokens.Throw.Boss.bottom else showColor(result)
+			table.insert(
+				fx,
+				CaptureEpic.Confetti(
+					effects(),
+					s.core + Vector3.new(0, 0.6, 0),
+					{ color, Color3.new(1, 1, 1), color:Lerp(Color3.new(1, 0.85, 0.3), 0.5) },
+					Epic.Confetti,
+					s.rest.Y
+				)
+			)
+		end
 	end
 	return tilt
 end
@@ -1595,6 +1599,15 @@ local function endCapture(s: any)
 		scene = { name = "Fade", t = 0 }
 	end
 end
+
+-- Позы сопротивления редкого (lean — откинулось назад, доля Capture.Lean; p — доля пути к Ловибуму; arms, head,
+-- legs — градусы жеста; sound — звук рывка в позу; sparks — искры из-под лап; furrows — борозды).
+local POSE0 = { lean = 0.4, p = 0, arms = 0, head = 0, legs = 0 }
+local POSES = {
+	{ lean = 1.35, p = 0.03, arms = 130, head = 25, legs = 15, sound = "Yank" }, -- откинулось назад
+	{ lean = 0.75, p = 0.09, arms = 45, head = -5, legs = 35, sound = "Skid", sparks = true, furrows = true }, -- упёрлось
+	{ lean = -0.35, p = 0.15, arms = -45, head = -18, legs = -20, sound = "Scratch", furrows = true }, -- вцепилось в пол
+}
 
 -- Втягивание: обычное — луч, присед, отрыв, спираль, хлопок; редкое — упирается (откинулось назад, 3 рывка к
 -- Ловибуму со скольжением, пылью и бороздами), рывок внутрь, хлопок, 3 качания и щелчок.
@@ -1627,44 +1640,72 @@ local function stepCapture(dt: number, s: any)
 			if t < fight0 then
 				struggle(s, 0.6, 0, 0, smooth(t / fight0))
 			elseif t < pull0 then
-				-- рывок: резко на 0.08 пути к Ловибуму (лапы скользят, пыль), затем упирается и отползает на 0.03
+				-- три позы сопротивления (владелец 2026-11-29): откинулось назад → упёрлось ногами (искры, борозды) →
+				-- вцепилось в пол; каждая: замах против движения, рывок в позу, фиксация 0.15 с, пружинящая доводка;
+				-- на рывке — толчок камеры и свой звук
 				local i = math.floor((t - fight0) / Capture.Jerk)
 				local v = (t - fight0 - i * Capture.Jerk) / Capture.Jerk
-				local base = i * 0.05
-				local p, lean
-				if v < 0.3 then
-					ThrowHud.Speed(VfxConfig.Speed.Yank * (1 - v / 0.3))
-					p = base + 0.08 * easeOut(v / 0.3)
-					lean = mix(1, 0.45, v / 0.3)
-					if s.jerked ~= i then
-						s.jerked = i
-						sound("Yank")
-						shake:Kick(Vector3.new(0, 6, 0))
-					end
+				local pz = POSES[i + 1]
+				local prev = POSES[i] or POSE0
+				local a = Epic.PoseIn / Capture.Jerk
+				local b = (Epic.PoseIn + Epic.PoseAct) / Capture.Jerk
+				local c = (Epic.PoseIn + Epic.PoseAct + Epic.PoseHold) / Capture.Jerk
+				local w
+				if v < a then
+					w = -0.18 * smooth(v / a) -- замах: чуть против движения
+				elseif v < b then
+					w = mix(-0.18, 1, easeOut((v - a) / (b - a))) -- рывок в позу
 				else
-					p = base + 0.08 - 0.03 * smooth((v - 0.3) / 0.7)
-					lean = mix(0.45, 1, smooth((v - 0.3) / 0.3))
+					w = 1
 				end
-				local at = struggle(s, 1.1, p, 0, lean)
-				if s.furrows then
+				local settle = if v > c
+					then math.sin((v - c) / (1 - c) * math.pi * 2) * 0.08 * (1 - (v - c) / (1 - c))
+					else 0
+				local lean = mix(prev.lean, pz.lean, w) + settle
+				local p = mix(prev.p, pz.p, math.max(0, w))
+				if v >= a and s.posed ~= i then
+					s.posed = i
+					sound(pz.sound)
+					shake:Kick(Vector3.new(0, 8 + 4 * i, 0))
+					kick(0, 5 + i)
+					ThrowHud.Speed(VfxConfig.Speed.Yank)
+				end
+				if v >= a and v < b then
+					ThrowHud.Speed(VfxConfig.Speed.Yank * (1 - (v - a) / (b - a)))
+				end
+				local effort = if v >= b and v < c then 0.35 else 1.1 -- в фиксации поза читается
+				local at = struggle(s, effort, p, 0, lean)
+				if monster then
+					CaptureFx.Gesture(monster, {
+						arms = mix(prev.arms, pz.arms, w),
+						head = mix(prev.head, pz.head, w),
+						legs = mix(prev.legs, pz.legs, w),
+					}, false)
+				end
+				if s.furrows and pz.furrows then
 					s.furrows:Grow(s.from - Vector3.new(0, FloorPlate.Height - 0.05, 0), at)
 				end
 				s.dust -= dt
-				if v < 0.35 and s.dust <= 0 then -- след пыли из-под лап
+				if v >= a and v < c and s.dust <= 0 then -- из-под лап: искры (упёрлось) или пыль
 					s.dust = 0.05
-					event("Dust", at + Vector3.new(0, 0.2, 0), Color3.fromRGB(235, 225, 205))
+					if pz.sparks then
+						burst(at + Vector3.new(0, 0.15, 0), Color3.fromRGB(255, 190, 90), 10, SPARKLES, 9, 0.45)
+					else
+						event("Dust", at + Vector3.new(0, 0.2, 0), Color3.fromRGB(235, 225, 205))
+					end
 				end
 				beamWidth = 0.6 + 0.2 * math.sin(t * 31)
 			else
 				pullIn(s, (t - pull0) / (pull1 - pull0))
+				s.push = smooth((t - pull0) / (pull1 - pull0)) -- наезд камеры со сменой угла
 				beamWidth = 0.95
-				if not s.slowed and t >= pull1 - VfxConfig.Post.Slow.Time * VfxConfig.Post.Slow.Scale then
-					s.slowed = true -- замедление перед хлопком
-					slowUntil = clock + VfxConfig.Post.Slow.Time
+				if not s.slowed and t >= pull1 - Epic.Slow * VfxConfig.Post.Slow.Scale then
+					s.slowed = true -- замедление 0.4 с перед захлопом
+					slowUntil = clock + Epic.Slow
 				end
 			end
 			if t >= pull1 then
-				popIn(s, false)
+				popIn(s, false, true)
 			end
 		else
 			tilt = wobble(s, t - s.poppedAt)
@@ -1695,7 +1736,13 @@ local function stepCapture(dt: number, s: any)
 			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), C.CaptureEye - C.CaptureLook, C.CaptureFov, 0.46)
 		end
 		if s.eyeTo then
-			aimCamera(dt, s.eyeTo, s.lookTo, C.CaptureFov)
+			local eyeTo = s.eyeTo
+			local push = s.push or 0
+			if push > 0 then
+				local arm = (s.eyeTo - s.lookTo) * (1 - Epic.Push * push)
+				eyeTo = s.lookTo + CFrame.Angles(0, math.rad(Epic.PushTurn) * push, 0):VectorToWorldSpace(arm)
+			end
+			aimCamera(dt, eyeTo, s.lookTo, C.CaptureFov)
 		end
 	end
 	if t >= Capture[s.tier] then
@@ -1793,6 +1840,9 @@ function beginBoss(s: any)
 	if monster then
 		scene.outline = CaptureFx.Outline(monster, UITokens.Throw.Boss.bottom)
 	end
+	-- прибытие (владелец 2026-11-29): трещины расползаются по полу там, куда упадёт босс; вспышки — цветом босса
+	ThrowHud.FlashTone = UITokens.Throw.Boss.bottom
+	scene.floorCracks = CaptureEpic.FloorCracks(effects(), land, UITokens.Throw.Boss.bottom, BossAct.Width * 0.55)
 end
 
 -- Вспышка не чаще 3 раз в секунду (безопасно для зрения).
@@ -1835,6 +1885,10 @@ local function stepBoss(dt: number, s: any)
 		local k = (t - BossAct.Pause) / BossAct.Dim
 		dim = mix(0.3, 1, smooth(k))
 		shake:Kick(Vector3.new(math.sin(t * 53), math.cos(t * 47), 0) * 1.4 * k * dt * 60)
+		flicker = if math.floor(t * BossAct.Flicker * 2) % 2 == 0 then 0.14 * k else 0 -- 2 раза в секунду
+		if s.floorCracks then
+			s.floorCracks:Grow(0.7 * smooth(k))
+		end
 		if not s.bannered then
 			s.bannered = true
 			ThrowHud.Banner(true, boss)
@@ -1848,10 +1902,29 @@ local function stepBoss(dt: number, s: any)
 			if not s.landed then -- удар: кольцо пыли, тряска
 				s.landed = true
 				ThrowHud.Banner(false)
-				event("Thud", s.land + Vector3.new(0, 0.5, 0), Color3.fromRGB(235, 225, 205), 1, true)
-				shake:Kick(Vector3.new(0, -30, 0))
+				event("Thud", s.land + Vector3.new(0, 0.5, 0), Color3.fromRGB(235, 225, 205), 1.4, true)
+				shake:Kick(Vector3.new(14, -48, 0))
+				table.insert(fx, CaptureEpic.Pebbles(effects(), s.land, 28, Color3.fromRGB(150, 130, 110), s.land.Y))
+				if s.floorCracks then
+					s.floorCracks:Grow(1)
+				end
+				-- «БОСС ЗОНЫ» с молниями цвета босса
+				for i = 1, 3 do
+					local off = Vector3.new(math.cos(i * 2.1) * 6, 0, math.sin(i * 2.1) * 4 - 2)
+					table.insert(
+						fx,
+						CaptureEpic.Lightning(
+							effects(),
+							s.land + off + Vector3.new(0, 34, 0),
+							s.land + off,
+							boss.bottom,
+							0.35 + 0.1 * i
+						)
+					)
+				end
+				safeFlash(s, 0.8, 0.15)
 				sound("Land")
-				soundLater("FanfareBoss", SHOW_SOUND.Stagger * 2)
+				soundLater("StingBoss", SHOW_SOUND.Stagger * 2)
 				fadeRumble(0.3)
 				ThrowHud.SetReveal(ThrowRules.OneIn(Throw.BossChance), "", true)
 				ThrowHud.Card(bossSpec(false))
@@ -1863,6 +1936,7 @@ local function stepBoss(dt: number, s: any)
 				gesture = { arms = 150 * k, head = 35 * k, jaw = 30 * k }
 				if not s.roared and k > 0.5 then
 					s.roared = true
+					s.zoomAt = t -- наезд на морду BossAct.RoarZoom с
 					sound("Roar")
 					shake:Kick(Vector3.new(6, 10, 0))
 				end
@@ -1886,12 +1960,15 @@ local function stepBoss(dt: number, s: any)
 					lean = -0.2
 					if not s.broke1 then
 						s.broke1 = true
-						event("Break", (s.core + (s.at or s.land)) / 2, glowOf(ballKind), 1, true)
+						event("Break", (s.core + (s.at or s.land)) / 2, glowOf(ballKind), 1.3, true)
+						burst((s.core + (s.at or s.land)) / 2, glowOf(ballKind), 40, SPARKLES, 18, 0.7)
 						s.cracks:Add(2)
-						safeFlash(s, 0.35, 0.2)
+						safeFlash(s, 0.5, 0.15, glowOf(ballKind))
 						shake:Kick(Vector3.new(16, 20, 0))
-						sound("Crack")
-						soundLater("Roar", SHOW_SOUND.Stagger)
+						kick(0, 6)
+						sound("BeamSnap")
+						soundLater("Crack", SHOW_SOUND.Stagger)
+						soundLater("Roar", SHOW_SOUND.Stagger * 2)
 					end
 					knock = 1.2 * math.sin(math.clamp((v - 0.62) / 0.25, 0, 1) * math.pi)
 					gesture = { arms = 120, head = 25, jaw = 25 }
@@ -1918,17 +1995,20 @@ local function stepBoss(dt: number, s: any)
 					alpha = 1
 					if not s.broke2 then
 						s.broke2 = true
-						event("Break", s.core, glowOf(ballKind), 1.3, true)
+						event("Break", s.core, glowOf(ballKind), 1.6, true)
+						burst(s.core, glowOf(ballKind), 50, SPARKLES, 20, 0.8)
 						s.cracks:Add(3)
-						safeFlash(s, 0.45, 0.25)
+						safeFlash(s, 0.6, 0.15, glowOf(ballKind))
 						shake:Kick(Vector3.new(24, 30, 0))
-						sound("Crack")
-						soundLater("Roar", SHOW_SOUND.Stagger)
+						kick(0, 7)
+						sound("BeamSnap")
+						soundLater("Crack", SHOW_SOUND.Stagger)
+						soundLater("Roar", SHOW_SOUND.Stagger * 2)
 					end
 					knock = 1.6 * math.sin(math.clamp((v - 0.65) / 0.25, 0, 1) * math.pi)
 					gesture = { arms = 140, head = 30, jaw = 30 }
-					-- свет зоны мигает 2.5 раза в секунду (не чаще 3)
-					flicker = if math.floor(t * 5) % 2 == 0 then 0.16 else 0
+					-- свет зоны мигает BossAct.Flicker раз в секунду (не чаще 3)
+					flicker = if math.floor(t * BossAct.Flicker * 2) % 2 == 0 then 0.16 else 0
 				end
 				local at = struggle(s, 1.3, p, lift, if v < 0.65 then 0.9 else -0.3, s.face)
 				if lift < 0.1 then
@@ -1942,9 +2022,17 @@ local function stepBoss(dt: number, s: any)
 				local v = (t - tm.try3) / BossAct.Tries[3]
 				open = 1
 				glow = 1
-				if not s.cracked3 and s.cracks then -- полная мощность: сеть трещин (стадия 3)
+				if not s.cracked3 and s.cracks then -- полная мощность: сеть трещин (стадия 3), три луча и воронка
 					s.cracked3 = true
 					s.cracks:Add(4)
+					s.beam2 = s.beam2 or CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
+					s.beam3 = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
+					CaptureVfx.Swirl(
+						effects(),
+						s.land + Vector3.new(0, BossAct.Height * 0.5, 0),
+						BossAct.Height,
+						glowOf(ballKind)
+					)
 				end
 				-- чистый кадр перед «ПОЙМАН!» (владелец 2026-11-29): последние ~1.5 с без надписей, камера та же
 				if not s.cleared and t >= tm.try3 + 0.82 * BossAct.Tries[3] - BossAct.Clean then
@@ -1956,18 +2044,23 @@ local function stepBoss(dt: number, s: any)
 					local w = smooth(v / 0.45)
 					struggle(s, 1.3, mix(0.1, 0.8, w), 0.8 * w, 0.8, s.face)
 					gesture = { arms = 95 * w, head = 15, jaw = 20 }
-				elseif v < 0.62 then -- замедление: держится руками за край, почти замер
+				elseif v < 0.62 then -- замедление: держится руками за край, почти замер, крупный план морды
 					struggle(s, 0.25, 0.8 + 0.02 * (v - 0.45) / 0.17, 0.8, 0.8, s.face)
 					gesture = { arms = 95, head = 20, jaw = 25 }
+					if not s.held then
+						s.held = true
+						slowUntil = clock + BossAct.FinalSlow
+					end
 				else
 					local w = (v - 0.62) / 0.2
 					if not s.yanked then
 						s.yanked = true
 						sound("Yank")
-						slowUntil = clock + VfxConfig.Post.Slow.Time -- замедление перед финальным рывком
-						if s.beam2 then
-							s.beam2:Destroy()
-							s.beam2 = nil
+						for _, key in { "beam2", "beam3" } do
+							if s[key] then
+								s[key]:Destroy()
+								s[key] = nil
+							end
 						end
 					end
 					pullIn(s, 0.25 + 0.75 * math.clamp(w, 0, 1))
@@ -1975,10 +2068,12 @@ local function stepBoss(dt: number, s: any)
 						popIn(s, true)
 						s.cracks:Destroy()
 						s.cracks = nil
-						event("Caught", rest + Vector3.new(0, 1, 0), UITokens.Throw.Boss.bottom, 1, true) -- волна по зоне
-						safeFlash(s, 1, 0.7) -- вспышка на весь экран
+						event("Caught", rest + Vector3.new(0, 1, 0), boss.bottom, 1.4, true)
+						ring(rest + Vector3.new(0, 0.1, 0), boss.bottom, 2, 60, 1.1) -- ударная волна на всю зону
+						table.insert(fx, CaptureEpic.ImpactFrame(boss.bottom))
+						safeFlash(s, 1, 0.15)
 						ThrowHud.Caught(true)
-						soundLater("Caught", SHOW_SOUND.Stagger)
+						soundLater("StingCaught", SHOW_SOUND.Stagger)
 					end
 				end
 				-- спираль частиц вокруг луча
@@ -1993,6 +2088,8 @@ local function stepBoss(dt: number, s: any)
 				if s.beam then
 					beamTo(s, s.beam, 1.6, 0)
 				end
+				beamTo(s, s.beam2, 1.2, 0, 0.6)
+				beamTo(s, s.beam3, 1.2, 0, -0.6)
 				shake:Kick(Vector3.new(math.sin(t * 61), math.cos(t * 43), 0) * 2 * dt * 60)
 			end
 		end
@@ -2035,22 +2132,51 @@ local function stepBoss(dt: number, s: any)
 		)
 	end
 	CaptureVfx.Focus(if s.popped or t < tm.fall then nil else (s.eyeAt - s.lookAt).Magnitude)
-	-- камера: низко, три четверти спереди; после поимки — на Ловибум
-	local focus = if s.popped then rest + Vector3.new(0, half, 0) else s.lookAt
-	aimCamera(dt, s.eyeAt, focus, BossAct.Fov)
+	-- камера (владелец 2026-11-29): низко, три четверти спереди; попытки — общий → средний → крупный план (к морде);
+	-- рёв — короткий наезд на морду; держится за край — крупный план морды; после поимки — на Ловибум
+	local eyeTo, focus = s.eyeAt, s.lookAt
+	if not s.popped and monster and t >= tm.land then
+		local cf, size = monster:GetBoundingBox()
+		local face = cf.Position + Vector3.new(0, size.Y * 0.3, 0)
+		local plan = 0
+		if t >= tm.try3 then
+			plan = BossAct.Plans[3]
+		elseif t >= tm.try2 then
+			plan = BossAct.Plans[2]
+		elseif t >= tm.fight then
+			plan = BossAct.Plans[1]
+		end
+		if s.zoomAt and t - s.zoomAt < BossAct.RoarZoom then
+			plan = math.max(plan, 0.55 * math.sin((t - s.zoomAt) / BossAct.RoarZoom * math.pi))
+		end
+		if s.held and not s.yanked then
+			plan = math.max(plan, 0.62)
+		end
+		-- наезд — по линии от общего плана к морде, но не ближе MinFace роста босса: босса тянет к Ловибуму, то есть к
+		-- камере — без предела камера влетала в модель
+		local toEye = s.eyeAt - face
+		local dist = math.max(toEye.Magnitude * (1 - 0.6 * plan), BossAct.Height * BossAct.MinFace)
+		eyeTo = face + toEye.Unit * dist
+		focus = s.lookAt:Lerp(face, plan)
+	elseif s.popped then
+		focus = rest + Vector3.new(0, half, 0)
+	end
+	aimCamera(dt, eyeTo, focus, BossAct.Fov)
 end
 
 -- Белая вспышка — и обратно к краю: камера, управление и интерфейс возвращаются.
 local function stepFade(dt: number, s: any)
 	s.t += dt
 	local out = s.t / 0.25
-	ThrowHud.Fade(smooth(out), UITokens.Throw.Flash)
+	-- переход к краю — цветом редкости или босса (владелец 2026-11-29: не белым), не до конца непрозрачный
+	s.color = s.color or ThrowHud.FlashTone or UITokens.Throw.Flash
+	ThrowHud.Fade(smooth(out) * 0.85, s.color)
 	if out >= 1 then
 		ThrowHud.Card(nil)
 		ThrowHud.Caught(false)
 		restore()
 		ThrowHud.SetEnabled(true) -- белая вспышка гаснет уже на обычной камере
-		scene = { name = "Out", t = 0 }
+		scene = { name = "Out", t = 0, color = s.color }
 	end
 end
 
@@ -2099,7 +2225,7 @@ end
 
 local function stepOut(dt: number, s: any)
 	s.t += dt
-	ThrowHud.Fade(1 - smooth(s.t / 0.35), UITokens.Throw.Flash)
+	ThrowHud.Fade((1 - smooth(s.t / 0.35)) * 0.85, s.color or UITokens.Throw.Flash)
 	if s.t >= 0.35 then
 		ThrowHud.SetEnabled(false)
 		scene = nil
@@ -2207,6 +2333,19 @@ local function step(dt: number)
 end
 
 function ThrowController.Init()
+	-- звуки показа — заранее, в банк: на ударе Ловибума не должно быть паузы, пока звук грузится (цифровая тишина)
+	task.spawn(function()
+		local list = {}
+		for key, id in GameConfig.Sounds.Capture do
+			if type(id) == "string" and id ~= "" then
+				local s = makeSound(key, id)
+				s.Name = "Bank_" .. key
+				bank[key] = s
+				table.insert(list, s)
+			end
+		end
+		game:GetService("ContentProvider"):PreloadAsync(list)
+	end)
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)
 	ThrowHud.InitKinds(gui, Catch.Kinds)

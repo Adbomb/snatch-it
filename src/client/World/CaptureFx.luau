@@ -308,11 +308,12 @@ function CaptureFx.Furrows(parent: Instance, spread: number, color: Color3): Fur
 end
 
 -- ── позы через суставы: рёв и «держится за край» ────────────────────────────────────────────────────────────────────
-export type Gesture = { arms: number?, head: number?, jaw: number? }
+export type Gesture = { arms: number?, head: number?, jaw: number?, legs: number? }
 
 -- Добавка к позе (поверх Joints:Pose): поворот рук, головы и челюсти вокруг оси «вправо» самой модели, градусы.
 -- arms > 0 — руки (передние лапы) вперёд и вверх (150 — над головой); head > 0 — голова назад (смотрит вверх);
--- jaw > 0 — пасть открыта. Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов.
+-- jaw > 0 — пасть открыта; legs > 0 — ноги (лапы) вперёд: упирается, < 0 — назад. Суставы боссов и существ (ArmL/ArmR,
+-- Leg…). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов.
 function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 	-- у скелетов боссов «вперёд» — +Z: ось «вправо» у них обратная
 	local right = model:GetPivot().RightVector * (if frontPlusZ then -1 else 1)
@@ -320,8 +321,15 @@ function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 		if d:IsA("Motor6D") and d.Part0 then
 			local name = d.Name
 			local angle = 0
-			if string.match(name, "^ArmUpper") or string.match(name, "^UpperArm") or string.match(name, "^FUpper") then
+			if
+				string.match(name, "^ArmUpper")
+				or string.match(name, "^UpperArm")
+				or string.match(name, "^FUpper")
+				or string.match(name, "^Arm[LR]$")
+			then
 				angle = g.arms or 0
+			elseif string.match(name, "^Leg") then
+				angle = g.legs or 0
 			elseif name == "Head" or name == "Neck1" then
 				angle = g.head or 0
 			elseif name == "Jaw" then

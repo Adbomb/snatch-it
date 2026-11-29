@@ -894,6 +894,10 @@ UITokens.Throw = {
 		Empty = Color3.fromHex("8E98A8"), -- текст вида, которого нет в запасе
 	},
 	Flash = Color3.fromHex("FFFFFF"),
+	-- вспышки показа (владелец 2026-11-29): не дольше FlashMax с (не вымывают кадр), непрозрачность × FlashAlpha;
+	-- цвет — редкости или босса (ThrowHud.FlashTone)
+	FlashMax = 0.15,
+	FlashAlpha = 0.7,
 	Dip = Color3.fromHex("05070C"),
 }
 

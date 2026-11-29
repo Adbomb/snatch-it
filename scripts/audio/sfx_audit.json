@@ -1,20 +1,28 @@
 {
  "sfx": {
   "Ambience": {
-   "peak_dbfs": -7.54,
+   "peak_dbfs": -9.65,
    "clipped_samples": 0,
-   "noise_floor_db": -13.7,
+   "noise_floor_db": -17.0,
    "hf_in_quiet": 0.0,
-   "metal_db": 21.6,
+   "metal_db": 21.7,
    "dur": 3.92
   },
   "Beam": {
-   "peak_dbfs": -8.44,
+   "peak_dbfs": -9.02,
    "clipped_samples": 0,
-   "noise_floor_db": -3.2,
+   "noise_floor_db": -2.5,
    "hf_in_quiet": 0.0,
-   "metal_db": 72.0,
+   "metal_db": 72.4,
    "dur": 2.17
+  },
+  "BeamSnap": {
+   "peak_dbfs": -1.21,
+   "clipped_samples": 0,
+   "noise_floor_db": -57.6,
+   "hf_in_quiet": 0.032,
+   "metal_db": 18.2,
+   "dur": 0.81
   },
   "Caught": {
    "peak_dbfs": -1.29,
@@ -25,11 +33,11 @@
    "dur": 2.0
   },
   "Click": {
-   "peak_dbfs": -1.65,
+   "peak_dbfs": -1.58,
    "clipped_samples": 0,
-   "noise_floor_db": -60.7,
+   "noise_floor_db": -62.0,
    "hf_in_quiet": 0.003,
-   "metal_db": 29.0,
+   "metal_db": 30.8,
    "dur": 0.68
   },
   "Crack": {
@@ -38,6 +46,14 @@
    "noise_floor_db": -28.1,
    "hf_in_quiet": 0.761,
    "metal_db": 14.4,
+   "dur": 0.8
+  },
+  "Crack2": {
+   "peak_dbfs": -1.18,
+   "clipped_samples": 0,
+   "noise_floor_db": -36.9,
+   "hf_in_quiet": 0.55,
+   "metal_db": 13.0,
    "dur": 0.8
   },
   "FanfareBoss": {
@@ -81,19 +97,27 @@
    "dur": 3.0
   },
   "Flight": {
-   "peak_dbfs": -6.43,
+   "peak_dbfs": -6.42,
    "clipped_samples": 0,
    "noise_floor_db": -18.0,
    "hf_in_quiet": 0.0,
    "metal_db": 32.8,
    "dur": 2.92
   },
-  "Land": {
-   "peak_dbfs": -1.08,
+  "Heartbeat": {
+   "peak_dbfs": -1.19,
    "clipped_samples": 0,
-   "noise_floor_db": -3.1,
+   "noise_floor_db": -31.4,
+   "hf_in_quiet": 0.001,
+   "metal_db": 31.0,
+   "dur": 1.6
+  },
+  "Land": {
+   "peak_dbfs": -1.04,
+   "clipped_samples": 0,
+   "noise_floor_db": -7.2,
    "hf_in_quiet": 0.0,
-   "metal_db": 19.9,
+   "metal_db": 19.6,
    "dur": 1.2
   },
   "LandChime": {
@@ -104,19 +128,27 @@
    "metal_db": 30.2,
    "dur": 0.48
   },
-  "LevelUp": {
-   "peak_dbfs": -1.61,
+  "LandChime2": {
+   "peak_dbfs": -1.82,
    "clipped_samples": 0,
-   "noise_floor_db": -45.0,
-   "hf_in_quiet": 0.019,
-   "metal_db": 45.8,
+   "noise_floor_db": -56.4,
+   "hf_in_quiet": 0.0,
+   "metal_db": 56.8,
+   "dur": 0.62
+  },
+  "LevelUp": {
+   "peak_dbfs": -1.59,
+   "clipped_samples": 0,
+   "noise_floor_db": -45.1,
+   "hf_in_quiet": 0.021,
+   "metal_db": 45.7,
    "dur": 0.69
   },
   "Pop": {
-   "peak_dbfs": -3.8,
+   "peak_dbfs": -3.75,
    "clipped_samples": 0,
-   "noise_floor_db": -75.0,
-   "hf_in_quiet": 0.018,
+   "noise_floor_db": -75.1,
+   "hf_in_quiet": 0.019,
    "metal_db": 18.4,
    "dur": 1.2
   },
@@ -137,43 +169,115 @@
    "dur": 2.0
   },
   "Riser": {
-   "peak_dbfs": -1.3,
+   "peak_dbfs": -1.31,
    "clipped_samples": 0,
-   "noise_floor_db": -54.0,
+   "noise_floor_db": -53.9,
    "hf_in_quiet": 0.0,
    "metal_db": 41.9,
    "dur": 2.48
   },
   "Roar": {
-   "peak_dbfs": -1.31,
+   "peak_dbfs": -1.26,
    "clipped_samples": 0,
-   "noise_floor_db": -61.1,
+   "noise_floor_db": -75.1,
    "hf_in_quiet": 0.0,
-   "metal_db": 32.0,
+   "metal_db": 36.9,
    "dur": 2.0
   },
-  "Throw": {
-   "peak_dbfs": -1.6,
+  "Rumble": {
+   "peak_dbfs": -1.2,
    "clipped_samples": 0,
-   "noise_floor_db": -34.9,
+   "noise_floor_db": -47.8,
    "hf_in_quiet": 0.0,
-   "metal_db": 31.6,
+   "metal_db": 19.9,
+   "dur": 3.0
+  },
+  "Scratch": {
+   "peak_dbfs": -1.4,
+   "clipped_samples": 0,
+   "noise_floor_db": -56.6,
+   "hf_in_quiet": 0.246,
+   "metal_db": 21.2,
+   "dur": 0.6
+  },
+  "Skid": {
+   "peak_dbfs": -1.25,
+   "clipped_samples": 0,
+   "noise_floor_db": -62.7,
+   "hf_in_quiet": 0.205,
+   "metal_db": 18.3,
+   "dur": 0.62
+  },
+  "StingBoss": {
+   "peak_dbfs": -1.11,
+   "clipped_samples": 0,
+   "noise_floor_db": -21.3,
+   "hf_in_quiet": 0.001,
+   "metal_db": 16.6,
+   "dur": 4.52
+  },
+  "StingCaught": {
+   "peak_dbfs": -1.04,
+   "clipped_samples": 0,
+   "noise_floor_db": -20.1,
+   "hf_in_quiet": 0.001,
+   "metal_db": 24.3,
+   "dur": 3.14
+  },
+  "StingDiamond": {
+   "peak_dbfs": -2.62,
+   "clipped_samples": 0,
+   "noise_floor_db": -22.5,
+   "hf_in_quiet": 0.003,
+   "metal_db": 30.3,
+   "dur": 3.28
+  },
+  "StingGold": {
+   "peak_dbfs": -1.09,
+   "clipped_samples": 0,
+   "noise_floor_db": -23.3,
+   "hf_in_quiet": 0.0,
+   "metal_db": 28.7,
+   "dur": 3.84
+  },
+  "StingMythic": {
+   "peak_dbfs": -2.31,
+   "clipped_samples": 0,
+   "noise_floor_db": -23.4,
+   "hf_in_quiet": 0.01,
+   "metal_db": 20.6,
+   "dur": 3.92
+  },
+  "StingReveal": {
+   "peak_dbfs": -1.33,
+   "clipped_samples": 0,
+   "noise_floor_db": -13.8,
+   "hf_in_quiet": 0.0,
+   "metal_db": 20.5,
+   "dur": 2.9
+  },
+  "Throw": {
+   "peak_dbfs": -1.14,
+   "clipped_samples": 0,
+   "noise_floor_db": -40.3,
+   "hf_in_quiet": 0.002,
+   "metal_db": 31.2,
    "dur": 1.0
   },
   "Tick": {
-   "peak_dbfs": -1.21,
+   "peak_dbfs": -1.2,
    "clipped_samples": 0,
-   "noise_floor_db": -11.3,
+   "noise_floor_db": -17.8,
    "hf_in_quiet": 0.0,
-   "metal_db": 29.1,
+   "metal_db": 26.6,
    "dur": 0.48
   },
   "TrainPop": {
-   "peak_dbfs": -1.28,
+   "peak_dbfs": -1.27,
    "clipped_samples": 0,
-   "noise_floor_db": -2.8,
+   "noise_floor_db": -2.3,
    "hf_in_quiet": 0.0,
-   "metal_db": 20.4,
+   "metal_db": 20.6,
    "dur": 0.48
   },
   "Wobble": {
@@ -185,11 +289,11 @@
    "dur": 0.6
   },
   "Yank": {
-   "peak_dbfs": -1.2,
+   "peak_dbfs": -1.21,
    "clipped_samples": 0,
-   "noise_floor_db": -8.5,
+   "noise_floor_db": -13.8,
    "hf_in_quiet": 0.0,
-   "metal_db": 17.7,
+   "metal_db": 14.0,
    "dur": 0.6
   },
   "Music.Lobby": {
@@ -210,12 +314,89 @@
   }
  },
  "recordings": {
-  "wob-22128000047.mp4": {
-   "peak_dbfs": 0.13,
-   "clipped_samples": 434,
+  "1_redkiy_almazny.mp4": {
+   "peak_dbfs": -5.35,
+   "clipped_samples": 0,
+   "noise_floor_db": -25.6,
+   "hf_in_quiet": 0.01,
+   "metal_db": 29.7,
+   "dur": 24.21,
+   "digital_silence": [],
+   "per_sec_peak_dbfs": [
+    -5.5,
+    -12.6,
+    -14.2,
+    -14.7,
+    -7.4,
+    -8.3,
+    -9.2,
+    -6.8,
+    -7.6,
+    -8.7,
+    -7.4,
+    -8.8,
+    -9.3,
+    -8.3,
+    -7.4,
+    -5.6,
+    -5.3,
+    -11.7,
+    -17.3,
+    -17.4,
+    -16.6,
+    -16.3,
+    -18.7,
+    -17.9,
+    -14.4
+   ]
+  },
+  "2_boss_krysiny_korol.mp4": {
+   "peak_dbfs": -2.04,
+   "clipped_samples": 0,
+   "noise_floor_db": -23.4,
+   "hf_in_quiet": 0.013,
+   "metal_db": 24.3,
+   "dur": 29.72,
+   "digital_silence": [],
+   "per_sec_peak_dbfs": [
+    -6.3,
+    -13.0,
+    -14.8,
+    -14.0,
+    -5.6,
+    -8.3,
+    -10.8,
+    -8.8,
+    -9.3,
+    -7.4,
+    -5.6,
+    -5.9,
+    -7.6,
+    -2.8,
+    -7.3,
+    -6.6,
+    -7.0,
+    -9.2,
+    -8.1,
+    -7.3,
+    -7.4,
+    -4.3,
+    -2.0,
+    -17.2,
+    -17.1,
+    -16.5,
+    -16.5,
+    -19.4,
+    -14.3,
+    -14.9
+   ]
+  },
+  "2_redkiy_almazny.mp4": {
+   "peak_dbfs": -0.33,
+   "clipped_samples": 0,
    "noise_floor_db": -49.9,
-   "hf_in_quiet": 0.026,
-   "metal_db": 18.9,
+   "hf_in_quiet": 0.027,
+   "metal_db": 18.7,
    "dur": 27.35,
    "digital_silence": [
     [
@@ -231,48 +412,48 @@
      0.31
     ],
     [
-     20.27,
-     0.57
+     20.28,
+     0.56
     ]
    ],
    "per_sec_peak_dbfs": [
-    -14.5,
-    -13.8,
+    -14.4,
+    -14.1,
     -13.4,
-    -14.7,
-    -15.2,
-    -4.1,
-    -10.7,
+    -14.4,
+    -15.7,
+    -3.1,
+    -10.8,
     -14.4,
     -6.6,
     -1.2,
-    -2.3,
-    -6.4,
-    -4.1,
+    -2.2,
+    -6.5,
+    -3.8,
     -4.2,
-    -4.6,
-    -0.0,
-    0.1,
-    -19.5,
-    -6.3,
-    -2.6,
-    -9.3,
-    -4.4,
-    -17.3,
-    -17.7,
+    -5.5,
+    -0.5,
+    -0.3,
+    -19.6,
+    -6.1,
+    -2.3,
+    -9.2,
+    -4.8,
+    -17.4,
+    -17.8,
     -16.5,
-    -16.6,
-    -19.5,
-    -22.2
+    -16.5,
+    -19.6,
+    -22.6
    ]
   },
-  "wob-22128000049.mp4": {
-   "peak_dbfs": 0.15,
-   "clipped_samples": 118,
-   "noise_floor_db": -112.1,
-   "hf_in_quiet": 0.09,
-   "metal_db": 23.2,
-   "dur": 30.04,
+  "3_boss_krysiny_korol.mp4": {
+   "peak_dbfs": -0.14,
+   "clipped_samples": 0,
+   "noise_floor_db": -111.6,
+   "hf_in_quiet": 0.11,
+   "metal_db": 20.6,
+   "dur": 30.02,
    "digital_silence": [
     [
      8.66,
@@ -280,7 +461,7 @@
     ],
     [
      12.65,
-     2.04
+     2.05
     ],
     [
      23.2,
@@ -292,37 +473,37 @@
     ]
    ],
    "per_sec_peak_dbfs": [
-    -14.5,
-    -14.7,
+    -14.4,
+    -14.4,
+    -13.9,
     -13.6,
-    -14.5,
-    -15.2,
-    -3.5,
-    -12.1,
-    -14.8,
+    -15.9,
+    -3.0,
+    -11.8,
+    -14.9,
     -6.6,
     -4.1,
-    -4.3,
-    -7.5,
-    -6.2,
+    -4.2,
+    -7.2,
+    -5.7,
     -180.0,
-    -4.1,
-    0.1,
-    -1.3,
-    -4.5,
-    -5.8,
-    -5.5,
-    -4.1,
-    -6.8,
-    -6.3,
-    -0.4,
-    -0.7,
-    -5.2,
     -4.0,
+    -0.4,
+    -1.3,
+    -4.6,
+    -6.3,
+    -6.1,
+    -4.5,
+    -6.9,
+    -6.3,
+    -0.1,
+    -0.8,
+    -3.8,
+    -4.6,
     -17.1,
-    -11.4,
+    -11.5,
     -17.3,
-    -31.5
+    -31.8
    ]
   }
  }
