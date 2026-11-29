@@ -1610,5 +1610,261 @@
   "plan": "Creator",
   "cost_headers": {},
   "bytes": 320200
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack2_v1.mp3",
+  "name": "Crack2",
+  "variant": 1,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack2_v2.mp3",
+  "name": "Crack2",
+  "variant": 2,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack2_v3.mp3",
+  "name": "Crack2",
+  "variant": 3,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/Crack2_v4.mp3",
+  "name": "Crack2",
+  "variant": 4,
+  "request": {
+   "text": "glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime2_v1.mp3",
+  "name": "LandChime2",
+  "variant": 1,
+  "request": {
+   "text": "soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime2_v2.mp3",
+  "name": "LandChime2",
+  "variant": 2,
+  "request": {
+   "text": "soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime2_v3.mp3",
+  "name": "LandChime2",
+  "variant": 3,
+  "request": {
+   "text": "soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime2_v4.mp3",
+  "name": "LandChime2",
+  "variant": 4,
+  "request": {
+   "text": "soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Rumble_v1.mp3",
+  "name": "Rumble",
+  "variant": 1,
+  "request": {
+   "text": "low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Rumble_v2.mp3",
+  "name": "Rumble",
+  "variant": 2,
+  "request": {
+   "text": "low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Rumble_v3.mp3",
+  "name": "Rumble",
+  "variant": 3,
+  "request": {
+   "text": "low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Rumble_v4.mp3",
+  "name": "Rumble",
+  "variant": 4,
+  "request": {
+   "text": "low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/Heartbeat_v1.mp3",
+  "name": "Heartbeat",
+  "variant": 1,
+  "request": {
+   "text": "slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Heartbeat_v2.mp3",
+  "name": "Heartbeat",
+  "variant": 2,
+  "request": {
+   "text": "slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Heartbeat_v3.mp3",
+  "name": "Heartbeat",
+  "variant": 3,
+  "request": {
+   "text": "slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/Heartbeat_v4.mp3",
+  "name": "Heartbeat",
+  "variant": 4,
+  "request": {
+   "text": "slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
  }
 ]

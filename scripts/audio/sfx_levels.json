@@ -4,14 +4,14 @@
   "measure": "short_max",
   "target": -14.0,
   "before": {
-   "lufs": -14.6,
-   "tp": 0.6,
+   "lufs": -14.3,
+   "tp": -1.6,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -14.3,
-   "tp": -1.6,
+   "tp": -1.1,
    "seam": null,
    "ch": 2
   },
@@ -22,9 +22,9 @@
   "measure": "integrated",
   "target": -20.0,
   "before": {
-   "lufs": -12.3,
-   "tp": 0.3,
-   "seam": 0.098,
+   "lufs": -20.2,
+   "tp": -6.4,
+   "seam": 0.025,
    "ch": 2
   },
   "after": {
@@ -40,14 +40,14 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -18.9,
-   "tp": -1.7,
+   "lufs": -13.8,
+   "tp": -1.1,
    "seam": null,
    "ch": 2
   },
   "after": {
-   "lufs": -13.8,
-   "tp": -1.1,
+   "lufs": -12.2,
+   "tp": -1.0,
    "seam": null,
    "ch": 2
   },
@@ -58,14 +58,14 @@
   "measure": "short_max",
   "target": -14.0,
   "before": {
-   "lufs": -12.2,
-   "tp": -0.7,
+   "lufs": -14.1,
+   "tp": -3.1,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -14.1,
-   "tp": -3.1,
+   "tp": -3.0,
    "seam": null,
    "ch": 2
   },
@@ -76,15 +76,15 @@
   "measure": "integrated",
   "target": -20.0,
   "before": {
-   "lufs": -12.4,
-   "tp": -3.2,
-   "seam": 0.219,
-   "ch": 2
-  },
-  "after": {
    "lufs": -20.1,
    "tp": -8.4,
    "seam": 0.006,
+   "ch": 1
+  },
+  "after": {
+   "lufs": -20.1,
+   "tp": -9.0,
+   "seam": 0.005,
    "ch": 1
   },
   "dur": 2.17
@@ -94,14 +94,14 @@
   "measure": "short_max",
   "target": -14.0,
   "before": {
-   "lufs": -13.2,
-   "tp": -2.3,
+   "lufs": -14.2,
+   "tp": -3.4,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -14.2,
-   "tp": -3.4,
+   "tp": -3.5,
    "seam": null,
    "ch": 2
   },
@@ -112,10 +112,10 @@
   "measure": "short_max",
   "target": -15.0,
   "before": {
-   "lufs": -22.8,
-   "tp": -1.3,
+   "lufs": -15.2,
+   "tp": -1.2,
    "seam": null,
-   "ch": 2
+   "ch": 1
   },
   "after": {
    "lufs": -15.2,
@@ -130,8 +130,8 @@
   "measure": "short_max",
   "target": -14.0,
   "before": {
-   "lufs": -16.8,
-   "tp": -0.4,
+   "lufs": -14.3,
+   "tp": -1.5,
    "seam": null,
    "ch": 2
   },
@@ -148,14 +148,14 @@
   "measure": "short_max",
   "target": -14.0,
   "before": {
-   "lufs": -15.3,
-   "tp": -5.1,
+   "lufs": -14.0,
+   "tp": -1.3,
    "seam": null,
-   "ch": 2
+   "ch": 1
   },
   "after": {
    "lufs": -14.0,
-   "tp": -1.3,
+   "tp": -1.2,
    "seam": null,
    "ch": 1
   },
@@ -166,14 +166,14 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -12.6,
-   "tp": -0.2,
+   "lufs": -12.2,
+   "tp": -1.3,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -12.2,
-   "tp": -1.3,
+   "tp": -1.4,
    "seam": null,
    "ch": 2
   },
@@ -184,14 +184,14 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -14.3,
-   "tp": -2.5,
+   "lufs": -12.0,
+   "tp": -1.2,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -12.0,
-   "tp": -1.2,
+   "tp": -1.3,
    "seam": null,
    "ch": 2
   },
@@ -202,14 +202,14 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -13.3,
-   "tp": -3.4,
+   "lufs": -12.0,
+   "tp": -2.1,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -12.0,
-   "tp": -2.1,
+   "tp": -2.2,
    "seam": null,
    "ch": 2
   },
@@ -220,14 +220,14 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -14.1,
-   "tp": -1.5,
+   "lufs": -12.2,
+   "tp": -1.1,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -12.2,
-   "tp": -1.1,
+   "tp": -1.2,
    "seam": null,
    "ch": 2
   },
@@ -238,8 +238,8 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -10.9,
-   "tp": 0.2,
+   "lufs": -12.2,
+   "tp": -1.7,
    "seam": null,
    "ch": 2
   },
@@ -256,14 +256,14 @@
   "measure": "short_max",
   "target": -12.0,
   "before": {
-   "lufs": -15.4,
-   "tp": -0.5,
+   "lufs": -12.2,
+   "tp": -1.2,
    "seam": null,
    "ch": 2
   },
   "after": {
    "lufs": -12.2,
-   "tp": -1.2,
+   "tp": -1.3,
    "seam": null,
    "ch": 2
   },
@@ -274,10 +274,10 @@
   "measure": "short_max",
   "target": -15.0,
   "before": {
-   "lufs": -27.0,
-   "tp": -1.3,
+   "lufs": -15.3,
+   "tp": -1.2,
    "seam": null,
-   "ch": 2
+   "ch": 1
   },
   "after": {
    "lufs": -15.3,
@@ -292,13 +292,13 @@
   "measure": "short_max",
   "target": -14.0,
   "before": {
-   "lufs": -18.9,
-   "tp": -3.8,
+   "lufs": -15.1,
+   "tp": -1.2,
    "seam": null,
-   "ch": 2
+   "ch": 1
   },
   "after": {
-   "lufs": -15.1,
+   "lufs": -14.2,
    "tp": -1.2,
    "seam": null,
    "ch": 1
@@ -309,7 +309,12 @@
   "variant": "Tick_v4.mp3",
   "measure": "short_max",
   "target": -16.0,
-  "before": null,
+  "before": {
+   "lufs": -16.2,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
   "after": {
    "lufs": -16.2,
    "tp": -1.2,
@@ -322,7 +327,12 @@
   "variant": "Riser_v2.mp3",
   "measure": "short_max",
   "target": -12.0,
-  "before": null,
+  "before": {
+   "lufs": -12.2,
+   "tp": -1.3,
+   "seam": null,
+   "ch": 2
+  },
   "after": {
    "lufs": -12.2,
    "tp": -1.3,
@@ -335,7 +345,12 @@
   "variant": "RevealHit_v4.mp3",
   "measure": "short_max",
   "target": -12.0,
-  "before": null,
+  "before": {
+   "lufs": -12.2,
+   "tp": -1.0,
+   "seam": null,
+   "ch": 2
+  },
   "after": {
    "lufs": -12.2,
    "tp": -1.0,
@@ -348,10 +363,15 @@
   "variant": "LandChime_v4.mp3",
   "measure": "short_max",
   "target": -14.0,
-  "before": null,
-  "after": {
+  "before": {
    "lufs": -14.1,
    "tp": -2.3,
+   "seam": null,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -14.1,
+   "tp": -2.2,
    "seam": null,
    "ch": 2
   },
@@ -361,11 +381,16 @@
   "variant": "Ambience_v2.mp3",
   "measure": "integrated",
   "target": -32.0,
-  "before": null,
-  "after": {
+  "before": {
    "lufs": -32.0,
    "tp": -7.5,
    "seam": 0.018,
+   "ch": 2
+  },
+  "after": {
+   "lufs": -32.1,
+   "tp": -9.7,
+   "seam": 0.006,
    "ch": 2
   },
   "dur": 3.92
@@ -374,9 +399,14 @@
   "variant": "TrainPop_v1.mp3",
   "measure": "short_max",
   "target": -14.0,
-  "before": null,
-  "after": {
+  "before": {
    "lufs": -14.3,
+   "tp": -1.3,
+   "seam": null,
+   "ch": 1
+  },
+  "after": {
+   "lufs": -14.1,
    "tp": -1.3,
    "seam": null,
    "ch": 1
@@ -387,13 +417,70 @@
   "variant": "LevelUp_v2.mp3",
   "measure": "short_max",
   "target": -14.0,
-  "before": null,
-  "after": {
+  "before": {
    "lufs": -14.3,
    "tp": -1.5,
    "seam": null,
    "ch": 2
   },
+  "after": {
+   "lufs": -14.3,
+   "tp": -1.6,
+   "seam": null,
+   "ch": 2
+  },
   "dur": 0.69
+ },
+ "Crack2": {
+  "variant": "Crack2_v1.mp3",
+  "measure": "short_max",
+  "target": -15.0,
+  "before": null,
+  "after": {
+   "lufs": -15.2,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 0.8
+ },
+ "LandChime2": {
+  "variant": "LandChime2_v2.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": null,
+  "after": {
+   "lufs": -14.1,
+   "tp": -1.7,
+   "seam": null,
+   "ch": 2
+  },
+  "dur": 0.62
+ },
+ "Rumble": {
+  "variant": "Rumble_v4.mp3",
+  "measure": "short_max",
+  "target": -16.0,
+  "before": null,
+  "after": {
+   "lufs": -16.1,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 3.0
+ },
+ "Heartbeat": {
+  "variant": "Heartbeat_v4.mp3",
+  "measure": "short_max",
+  "target": -14.0,
+  "before": null,
+  "after": {
+   "lufs": -14.1,
+   "tp": -1.2,
+   "seam": null,
+   "ch": 1
+  },
+  "dur": 1.6
  }
 }

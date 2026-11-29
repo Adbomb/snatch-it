@@ -373,17 +373,17 @@ GameConfig.Sounds = {
 	-- Ловибума, Yank — рывок, Roar — рёв босса, Caught — «ПОЙМАН!», Fanfare* — экран выпадения по редкости этажа
 	-- (Common — Деревянный … Мраморный) и появление босса.
 	Capture = {
-		Throw = "rbxassetid://97753384548241",
-		Flight = "rbxassetid://118227208783140",
-		Land = "rbxassetid://116069968693948",
+		Throw = "rbxassetid://98514840540910",
+		Flight = "rbxassetid://71815633409854",
+		Land = "rbxassetid://96251620594250",
 		Reveal = "",
-		Beam = "rbxassetid://118906304515121",
-		Pop = "rbxassetid://124485156701512",
-		Wobble = "rbxassetid://99807777183321",
-		Click = "rbxassetid://122926242652477",
-		Crack = "rbxassetid://87416969047604",
-		Yank = "rbxassetid://85910717371516",
-		Roar = "rbxassetid://139186644747186",
+		Beam = "rbxassetid://93576266639015",
+		Pop = "rbxassetid://111004450447331",
+		Wobble = "rbxassetid://73178639492832",
+		Click = "rbxassetid://130060304152882",
+		Crack = "rbxassetid://79178539349196",
+		Yank = "rbxassetid://105488869044053",
+		Roar = "rbxassetid://111963075761586",
 		Caught = "rbxassetid://118399231599809",
 		FanfareCommon = "",
 		FanfareGold = "rbxassetid://99934664272152",
@@ -393,10 +393,13 @@ GameConfig.Sounds = {
 		-- по видео-образцу владельца (2026-11-29): LandChime — звон удара Ловибума, Ambience — ветер под подлётом
 		-- камеры (петля), Tick — тиканье подлёта, Riser — нарастание под открытие имени (обрывается резко),
 		-- RevealHit — удар раскрытия с блёстками
-		LandChime = "rbxassetid://118101712105106",
-		Ambience = "rbxassetid://84464568258566",
-		Tick = "rbxassetid://96417019813968",
-		Riser = "rbxassetid://89851407879805",
+		LandChime = "rbxassetid://132752359166072",
+		-- босс: низкий гул земли под «ЧТО-ТО ЕЩЁ…» (нарастает к прыжку) и сердцебиение (владелец 2026-11-29)
+		Rumble = "rbxassetid://117242548546559",
+		Heartbeat = "rbxassetid://97375922565472",
+		Ambience = "rbxassetid://130770298173656",
+		Tick = "rbxassetid://101581398032234",
+		Riser = "rbxassetid://116655459896534",
 		RevealHit = "rbxassetid://78271964618062",
 	},
 	-- Громкость звуков показа (файлы уже выровнены по громкости): по умолчанию Default, петли тише. 2026-11-29: −1.3 дБ
@@ -406,9 +409,15 @@ GameConfig.Sounds = {
 	-- ветер и Tick каждые TickEvery с (доля темпа лобби 144); имя по буквам — Riser (длина файла Riser, с; играет с
 	-- такого места, чтобы обрыв пришёлся на раскрытие); пауза HitPause — RevealHit; фанфара — только Золотой+ и босс,
 	-- через FanfareAfter после удара раскрытия.
-	CaptureShow = { TickEvery = 60 / 144, Riser = 2.5, HitPause = 0.1, FanfareAfter = 0.5 },
+	CaptureShow = { TickEvery = 60 / 144, Riser = 2.5, HitPause = 0.1, FanfareAfter = 0.5, Stagger = 0.15,
+		Heartbeat = { 0.3, 1.7 } },
+	-- Микс показа (владелец 2026-11-29, «звук с помехами»): у групп «Показ» и «Показ: акценты» компрессор (порог, дБ;
+	-- ratio; атака и отпускание, с); под акцентом (удар раскрытия, фанфары, «ПОЙМАН!») «Показ» — доля DuckSfx (−6 дБ),
+	-- музыка — DuckMusic (−12 дБ) на DuckHold с; Bed — громкость ветра-подложки весь показ (без цифровой тишины).
+	ShowMix = { Threshold = -12, Ratio = 4, Attack = 0.005, Release = 0.15, DuckSfx = 0.5, DuckMusic = 0.25,
+		DuckHold = 1.4, DuckIn = 0.04, DuckOut = 0.35, Bed = 0.35 },
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
-	Training = { Pop = "rbxassetid://140088097598415", LevelUp = "rbxassetid://131281216857790" },
+	Training = { Pop = "rbxassetid://75325620068296", LevelUp = "rbxassetid://77164079651537" },
 	TrainingVolume = { Pop = 0.5, LevelUp = 0.7 },
 	-- Музыка (владелец 2026-11-29, по образцу): Lobby — постоянная петля, Throw — шкала, замах и полёт (обрывается на
 	-- ударе Ловибума). Пусто — тишина. Fade — сколько с затухает старая и нарастает новая; Back — возврат лобби после

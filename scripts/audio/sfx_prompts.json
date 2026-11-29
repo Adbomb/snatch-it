@@ -104,5 +104,21 @@
   "text": "short bright level up ding, sparkling high bell chime, quick shimmer, game reward",
   "seconds": 0.7,
   "ref": "17.85-18.15"
+ },
+ "Crack2": {
+  "text": "glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound",
+  "seconds": 0.8
+ },
+ "LandChime2": {
+  "text": "soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound",
+  "seconds": 0.6
+ },
+ "Rumble": {
+  "text": "low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music",
+  "seconds": 3.0
+ },
+ "Heartbeat": {
+  "text": "slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music",
+  "seconds": 1.6
  }
 }

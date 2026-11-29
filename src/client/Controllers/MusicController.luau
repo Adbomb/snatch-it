@@ -1,7 +1,9 @@
 -- Музыка у игрока (владелец 2026-11-29, по видео-образцу): постоянная петля лобби; на шкале, замахе и полёте — трек
 -- броска; на ударе Ловибума музыка обрывается (показ идёт под звуки и тишину); когда капсула в руках — лобби
 -- возвращается плавно. Только у себя (звук не реплицируется). ID и громкость — GameConfig.Sounds.Music / MusicVolume /
--- MusicFade; пусто — тишина. Зависит от GameConfig.
+-- MusicFade; пусто — тишина. Все треки — в SoundGroup «Музыка»: Duck приглушает её под акцентами показа (удар
+-- раскрытия, фанфары, «ПОЙМАН!» — GameConfig.Sounds.ShowMix), громкость треков при этом не трогается.
+-- Зависит от GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -14,6 +16,19 @@ local MusicController = {}
 
 local tracks: { [string]: Sound } = {}
 local current: string? = nil
+local group: SoundGroup? = nil
+local duckToken = 0
+
+local function musicGroup(): SoundGroup
+	if not group then
+		local g = Instance.new("SoundGroup")
+		g.Name = "Музыка"
+		g.Volume = 1
+		g.Parent = SoundService
+		group = g
+	end
+	return group :: SoundGroup
+end
 
 local function track(name: string): Sound?
 	local id = (Sounds.Music :: any)[name]
@@ -27,6 +42,7 @@ local function track(name: string): Sound?
 		s.SoundId = id
 		s.Looped = true
 		s.Volume = 0
+		s.SoundGroup = musicGroup()
 		s.Parent = SoundService
 		tracks[name] = s
 	end
@@ -80,6 +96,19 @@ function MusicController.Stop(time: number?)
 			fadeTo(s, 0, time or 0, true)
 		end
 	end
+end
+
+-- Приглушить музыку до factor (доля громкости) на hold с: вход — fadeIn, выход — fadeOut.
+function MusicController.Duck(factor: number, hold: number, fadeIn: number, fadeOut: number)
+	local g = musicGroup()
+	duckToken += 1
+	local token = duckToken
+	TweenService:Create(g, TweenInfo.new(fadeIn, Enum.EasingStyle.Sine), { Volume = factor }):Play()
+	task.delay(fadeIn + hold, function()
+		if token == duckToken then
+			TweenService:Create(g, TweenInfo.new(fadeOut, Enum.EasingStyle.Sine), { Volume = 1 }):Play()
+		end
+	end)
 end
 
 function MusicController.Init()

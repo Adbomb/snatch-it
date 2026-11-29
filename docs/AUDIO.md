@@ -9,15 +9,15 @@
 
 | Звук (ключ) | файл | вариант | запрос | дата | тариф | Asset ID |
 |---|---|---|---|---|---|---|
-| Throw | `assets/audio/sfx/Throw.ogg` | Throw_v1.mp3 | cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect (1.0 с) | 2026-11-29 | Creator | 97753384548241 |
-| Flight (петля) | `assets/audio/sfx/Flight.ogg` | Flight_v4.mp3 | steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop (3.0 с) | 2026-11-29 | Creator | 118227208783140 |
-| Land | `assets/audio/sfx/Land.ogg` | Land_v1.mp3 | heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact (1.2 с) | 2026-11-29 | Creator | 116069968693948 |
+| Throw | `assets/audio/sfx/Throw.ogg` | Throw_v1.mp3 | cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect (1.0 с) | 2026-11-29 | Creator | 98514840540910 |
+| Flight (петля) | `assets/audio/sfx/Flight.ogg` | Flight_v4.mp3 | steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop (3.0 с) | 2026-11-29 | Creator | 71815633409854 |
+| Land | `assets/audio/sfx/Land.ogg` | Land_v1.mp3 | heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact (1.2 с) | 2026-11-29 | Creator | 96251620594250 |
 | Reveal | `assets/audio/sfx/Reveal.ogg` | Reveal_v1.mp3 | magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal (1.6 с) | 2026-11-29 | Creator | — (не используется — не загружен) |
-| Beam (петля) | `assets/audio/sfx/Beam.ogg` | Beam_v2.mp3 | warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop (2.0 с) | 2026-11-29 | Creator | 118906304515121 |
-| Pop | `assets/audio/sfx/Pop.ogg` | Pop_v4.mp3 | cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound (1.2 с) | 2026-11-29 | Creator | 124485156701512 |
-| Wobble | `assets/audio/sfx/Wobble.ogg` | Wobble_v3.mp3 | small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound (0.6 с) | 2026-11-29 | Creator | 99807777183321 |
-| Click | `assets/audio/sfx/Click.ogg` | Click_v2.mp3 | satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound (0.7 с) | 2026-11-29 | Creator | 122926242652477 |
-| Roar | `assets/audio/sfx/Roar.ogg` | Roar_v1.mp3 | big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound (2.0 с) | 2026-11-29 | Creator | 139186644747186 |
+| Beam (петля) | `assets/audio/sfx/Beam.ogg` | Beam_v2.mp3 | warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop (2.0 с) | 2026-11-29 | Creator | 93576266639015 |
+| Pop | `assets/audio/sfx/Pop.ogg` | Pop_v4.mp3 | cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound (1.2 с) | 2026-11-29 | Creator | 111004450447331 |
+| Wobble | `assets/audio/sfx/Wobble.ogg` | Wobble_v3.mp3 | small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound (0.6 с) | 2026-11-29 | Creator | 73178639492832 |
+| Click | `assets/audio/sfx/Click.ogg` | Click_v2.mp3 | satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound (0.7 с) | 2026-11-29 | Creator | 130060304152882 |
+| Roar | `assets/audio/sfx/Roar.ogg` | Roar_v1.mp3 | big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound (2.0 с) | 2026-11-29 | Creator | 111963075761586 |
 | Caught | `assets/audio/sfx/Caught.ogg` | Caught_v2.mp3 | triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game (2.0 с) | 2026-11-29 | Creator | 118399231599809 |
 | FanfareCommon | `assets/audio/sfx/FanfareCommon.ogg` | FanfareCommon_v4.mp3 | short cheerful pickup jingle with light bells and marimba, small game reward, instrumental (1.5 с) | 2026-11-29 | Creator | — (не используется — не загружен) |
 | FanfareGold | `assets/audio/sfx/FanfareGold.ogg` | FanfareGold_v2.mp3 | bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental (2.5 с) | 2026-11-29 | Creator | 99934664272152 |
@@ -25,14 +25,18 @@
 | FanfareDiamond | `assets/audio/sfx/FanfareDiamond.ogg` | FanfareDiamond_v4.mp3 | huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental (3.5 с) | 2026-11-29 | Creator | 140059215624926 |
 | FanfareBoss | `assets/audio/sfx/FanfareBoss.ogg` | FanfareBoss_v1.mp3 | dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental (3.0 с) | 2026-11-29 | Creator | 120597073417188 |
 | Crack | `assets/audio/sfx/Crack.ogg` | Crack_v3.mp3 | glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound (0.8 с) | 2026-11-29 | Creator | 87416969047604 |
-| Yank | `assets/audio/sfx/Yank.ogg` | Yank_v4.mp3 | quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound (0.6 с) | 2026-11-29 | Creator | 85910717371516 |
-| Tick | `assets/audio/sfx/Tick.ogg` | Tick_v4.mp3 | single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound (0.5 с) | 2026-11-29 | Creator | 96417019813968 |
-| Riser | `assets/audio/sfx/Riser.ogg` | Riser_v2.mp3 | suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental (2.5 с) | 2026-11-29 | Creator | 89851407879805 |
+| Yank | `assets/audio/sfx/Yank.ogg` | Yank_v4.mp3 | quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound (0.6 с) | 2026-11-29 | Creator | 105488869044053 |
+| Tick | `assets/audio/sfx/Tick.ogg` | Tick_v4.mp3 | single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound (0.5 с) | 2026-11-29 | Creator | 101581398032234 |
+| Riser | `assets/audio/sfx/Riser.ogg` | Riser_v2.mp3 | suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental (2.5 с) | 2026-11-29 | Creator | 116655459896534 |
 | RevealHit | `assets/audio/sfx/RevealHit.ogg` | RevealHit_v4.mp3 | reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental (2.0 с) | 2026-11-29 | Creator | 78271964618062 |
 | LandChime | `assets/audio/sfx/LandChime.ogg` | LandChime_v4.mp3 | short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound (0.5 с) | 2026-11-29 | Creator | 118101712105106 |
-| Ambience (петля) | `assets/audio/sfx/Ambience.ogg` | Ambience_v2.mp3 | quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop (4.0 с) | 2026-11-29 | Creator | 84464568258566 |
-| TrainPop | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | 140088097598415 |
-| LevelUp | `assets/audio/sfx/LevelUp.ogg` | LevelUp_v2.mp3 | short bright level up ding, sparkling high bell chime, quick shimmer, game reward (0.7 с) | 2026-11-29 | Creator | 131281216857790 |
+| Ambience (петля) | `assets/audio/sfx/Ambience.ogg` | Ambience_v2.mp3 | quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop (4.0 с) | 2026-11-29 | Creator | 130770298173656 |
+| TrainPop | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | 75325620068296 |
+| LevelUp | `assets/audio/sfx/LevelUp.ogg` | LevelUp_v2.mp3 | short bright level up ding, sparkling high bell chime, quick shimmer, game reward (0.7 с) | 2026-11-29 | Creator | 77164079651537 |
+| Crack2 | `assets/audio/sfx/Crack2.ogg` | Crack2_v1.mp3 | glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound (0.8 с) | 2026-11-29 | Creator | 79178539349196 |
+| LandChime2 | `assets/audio/sfx/LandChime2.ogg` | LandChime2_v2.mp3 | soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound (0.6 с) | 2026-11-29 | Creator | 132752359166072 |
+| Rumble | `assets/audio/sfx/Rumble.ogg` | Rumble_v4.mp3 | low ominous earth rumble swelling over three seconds, deep ground tremor building up tension before a giant monster arrives, cinematic, no music (3.0 с) | 2026-11-29 | Creator | 117242548546559 |
+| Heartbeat | `assets/audio/sfx/Heartbeat.ogg` | Heartbeat_v4.mp3 | slow deep tense heartbeat, two heavy thumps, cinematic suspense, clean low end, no music (1.6 с) | 2026-11-29 | Creator | 97375922565472 |
 
 ## Громкость и пики до/после (обработка v2, `scripts/audio/process_sfx.py`)
 
@@ -40,30 +44,34 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 
 | Звук | вариант | замер | цель, LUFS | до: LUFS / dBTP / шов / каналы | после: LUFS / dBTP / шов / каналы |
 |---|---|---|---|---|---|
-| Throw | Throw_v1.mp3 | макс. кратковр. | -14 | -14.6 / 0.6 / стерео | -14.3 / -1.6 / стерео |
-| Flight | Flight_v4.mp3 | интегральная | -20 | -12.3 / 0.3 / 0.098 / стерео | -20.2 / -6.4 / 0.025 / стерео |
-| Land | Land_v1.mp3 | макс. кратковр. | -12 | -18.9 / -1.7 / стерео | -13.8 / -1.1 / стерео |
-| Reveal | Reveal_v1.mp3 | макс. кратковр. | -14 | -12.2 / -0.7 / стерео | -14.1 / -3.1 / стерео |
-| Beam | Beam_v2.mp3 | интегральная | -20 | -12.4 / -3.2 / 0.219 / стерео | -20.1 / -8.4 / 0.006 / моно |
-| Pop | Pop_v4.mp3 | макс. кратковр. | -14 | -13.2 / -2.3 / стерео | -14.2 / -3.4 / стерео |
-| Wobble | Wobble_v3.mp3 | макс. кратковр. | -15 | -22.8 / -1.3 / стерео | -15.2 / -1.2 / моно |
-| Click | Click_v2.mp3 | макс. кратковр. | -14 | -16.8 / -0.4 / стерео | -14.3 / -1.5 / стерео |
-| Roar | Roar_v1.mp3 | макс. кратковр. | -14 | -15.3 / -5.1 / стерео | -14.0 / -1.3 / моно |
-| Caught | Caught_v2.mp3 | макс. кратковр. | -12 | -12.6 / -0.2 / стерео | -12.2 / -1.3 / стерео |
-| FanfareCommon | FanfareCommon_v4.mp3 | макс. кратковр. | -12 | -14.3 / -2.5 / стерео | -12.0 / -1.2 / стерео |
-| FanfareGold | FanfareGold_v2.mp3 | макс. кратковр. | -12 | -13.3 / -3.4 / стерео | -12.0 / -2.1 / стерео |
-| FanfareMythic | FanfareMythic_v1.mp3 | макс. кратковр. | -12 | -14.1 / -1.5 / стерео | -12.2 / -1.1 / стерео |
-| FanfareDiamond | FanfareDiamond_v4.mp3 | макс. кратковр. | -12 | -10.9 / 0.2 / стерео | -12.2 / -1.7 / стерео |
-| FanfareBoss | FanfareBoss_v1.mp3 | макс. кратковр. | -12 | -15.4 / -0.5 / стерео | -12.2 / -1.2 / стерео |
-| Crack | Crack_v3.mp3 | макс. кратковр. | -15 | -27.0 / -1.3 / стерео | -15.3 / -1.2 / моно |
-| Yank | Yank_v4.mp3 | макс. кратковр. | -14 | -18.9 / -3.8 / стерео | -15.1 / -1.2 / моно |
-| Tick | Tick_v4.mp3 | макс. кратковр. | -16 | — | -16.2 / -1.2 / моно |
-| Riser | Riser_v2.mp3 | макс. кратковр. | -12 | — | -12.2 / -1.3 / стерео |
-| RevealHit | RevealHit_v4.mp3 | макс. кратковр. | -12 | — | -12.2 / -1.0 / стерео |
-| LandChime | LandChime_v4.mp3 | макс. кратковр. | -14 | — | -14.1 / -2.3 / стерео |
-| Ambience | Ambience_v2.mp3 | интегральная | -32 | — | -32.0 / -7.5 / 0.018 / стерео |
-| TrainPop | TrainPop_v1.mp3 | макс. кратковр. | -14 | — | -14.3 / -1.3 / моно |
-| LevelUp | LevelUp_v2.mp3 | макс. кратковр. | -14 | — | -14.3 / -1.5 / стерео |
+| Throw | Throw_v1.mp3 | макс. кратковр. | -14 | -14.3 / -1.6 / стерео | -14.3 / -1.1 / стерео |
+| Flight | Flight_v4.mp3 | интегральная | -20 | -20.2 / -6.4 / 0.025 / стерео | -20.2 / -6.4 / 0.025 / стерео |
+| Land | Land_v1.mp3 | макс. кратковр. | -12 | -13.8 / -1.1 / стерео | -12.2 / -1.0 / стерео |
+| Reveal | Reveal_v1.mp3 | макс. кратковр. | -14 | -14.1 / -3.1 / стерео | -14.1 / -3.0 / стерео |
+| Beam | Beam_v2.mp3 | интегральная | -20 | -20.1 / -8.4 / 0.006 / моно | -20.1 / -9.0 / 0.005 / моно |
+| Pop | Pop_v4.mp3 | макс. кратковр. | -14 | -14.2 / -3.4 / стерео | -14.2 / -3.5 / стерео |
+| Wobble | Wobble_v3.mp3 | макс. кратковр. | -15 | -15.2 / -1.2 / моно | -15.2 / -1.2 / моно |
+| Click | Click_v2.mp3 | макс. кратковр. | -14 | -14.3 / -1.5 / стерео | -14.3 / -1.5 / стерео |
+| Roar | Roar_v1.mp3 | макс. кратковр. | -14 | -14.0 / -1.3 / моно | -14.0 / -1.2 / моно |
+| Caught | Caught_v2.mp3 | макс. кратковр. | -12 | -12.2 / -1.3 / стерео | -12.2 / -1.4 / стерео |
+| FanfareCommon | FanfareCommon_v4.mp3 | макс. кратковр. | -12 | -12.0 / -1.2 / стерео | -12.0 / -1.3 / стерео |
+| FanfareGold | FanfareGold_v2.mp3 | макс. кратковр. | -12 | -12.0 / -2.1 / стерео | -12.0 / -2.2 / стерео |
+| FanfareMythic | FanfareMythic_v1.mp3 | макс. кратковр. | -12 | -12.2 / -1.1 / стерео | -12.2 / -1.2 / стерео |
+| FanfareDiamond | FanfareDiamond_v4.mp3 | макс. кратковр. | -12 | -12.2 / -1.7 / стерео | -12.2 / -1.7 / стерео |
+| FanfareBoss | FanfareBoss_v1.mp3 | макс. кратковр. | -12 | -12.2 / -1.2 / стерео | -12.2 / -1.3 / стерео |
+| Crack | Crack_v3.mp3 | макс. кратковр. | -15 | -15.3 / -1.2 / моно | -15.3 / -1.2 / моно |
+| Yank | Yank_v4.mp3 | макс. кратковр. | -14 | -15.1 / -1.2 / моно | -14.2 / -1.2 / моно |
+| Tick | Tick_v4.mp3 | макс. кратковр. | -16 | -16.2 / -1.2 / моно | -16.2 / -1.2 / моно |
+| Riser | Riser_v2.mp3 | макс. кратковр. | -12 | -12.2 / -1.3 / стерео | -12.2 / -1.3 / стерео |
+| RevealHit | RevealHit_v4.mp3 | макс. кратковр. | -12 | -12.2 / -1.0 / стерео | -12.2 / -1.0 / стерео |
+| LandChime | LandChime_v4.mp3 | макс. кратковр. | -14 | -14.1 / -2.3 / стерео | -14.1 / -2.2 / стерео |
+| Ambience | Ambience_v2.mp3 | интегральная | -32 | -32.0 / -7.5 / 0.018 / стерео | -32.1 / -9.7 / 0.006 / стерео |
+| TrainPop | TrainPop_v1.mp3 | макс. кратковр. | -14 | -14.3 / -1.3 / моно | -14.1 / -1.3 / моно |
+| LevelUp | LevelUp_v2.mp3 | макс. кратковр. | -14 | -14.3 / -1.5 / стерео | -14.3 / -1.6 / стерео |
+| Crack2 | Crack2_v1.mp3 | макс. кратковр. | -15 | — | -15.2 / -1.2 / моно |
+| LandChime2 | LandChime2_v2.mp3 | макс. кратковр. | -14 | — | -14.1 / -1.7 / стерео |
+| Rumble | Rumble_v4.mp3 | макс. кратковр. | -16 | — | -16.1 / -1.2 / моно |
+| Heartbeat | Heartbeat_v4.mp3 | макс. кратковр. | -14 | — | -14.1 / -1.2 / моно |
 
 ## Звуки по образцу владельца (видео 2026-11-29)
 
@@ -94,7 +102,7 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 
 ## Запросы к ElevenLabs и расход
 
-Всего запросов: 100; расход по заголовкам ответа (`character-cost`): **1816 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
+Всего запросов: 116; расход по заголовкам ответа (`character-cost`): **2084 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
 
 | Дата | файл | длина, с | петля | кредитов |
 |---|---|---|---|---|
@@ -198,3 +206,19 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 | 2026-11-29 | `assets/audio/music_variants/Lobby2_v1.mp3` | None |  | ? |
 | 2026-11-29 | `assets/audio/music_variants/Throw_v1.mp3` | None |  | ? |
 | 2026-11-29 | `assets/audio/music_variants/Throw_v2.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/sfx_variants/Crack2_v1.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/Crack2_v2.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/Crack2_v3.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/Crack2_v4.mp3` | 0.8 |  | 9 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime2_v1.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime2_v2.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime2_v3.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime2_v4.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Rumble_v1.mp3` | 3.0 |  | 33 |
+| 2026-11-29 | `assets/audio/sfx_variants/Rumble_v2.mp3` | 3.0 |  | 33 |
+| 2026-11-29 | `assets/audio/sfx_variants/Rumble_v3.mp3` | 3.0 |  | 33 |
+| 2026-11-29 | `assets/audio/sfx_variants/Rumble_v4.mp3` | 3.0 |  | 33 |
+| 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v1.mp3` | 1.6 |  | 18 |
+| 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v2.mp3` | 1.6 |  | 18 |
+| 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v3.mp3` | 1.6 |  | 18 |
+| 2026-11-29 | `assets/audio/sfx_variants/Heartbeat_v4.mp3` | 1.6 |  | 18 |

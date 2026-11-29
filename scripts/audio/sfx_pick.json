@@ -946,5 +946,257 @@
    }
   },
   "by": "образец владельца"
+ },
+ "Crack2": {
+  "best": "Crack2_v1.mp3",
+  "loop": false,
+  "variants": {
+   "Crack2_v1.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.001,
+     "mid": 0.609,
+     "hmid": 0.12,
+     "high": 0.27
+    },
+    "centroid": 3809,
+    "rise": 0.06,
+    "beats": 2,
+    "tail_db": -61.2,
+    "score": 0.189
+   },
+   "Crack2_v2.mp3": {
+    "bands": {
+     "sub": 0.006,
+     "low": 0.003,
+     "mid": 0.47,
+     "hmid": 0.191,
+     "high": 0.329
+    },
+    "centroid": 4611,
+    "rise": 0.0,
+    "beats": 1,
+    "tail_db": -71.9,
+    "score": -0.003
+   },
+   "Crack2_v3.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.006,
+     "mid": 0.379,
+     "hmid": 0.229,
+     "high": 0.386
+    },
+    "centroid": 5047,
+    "rise": 0.0,
+    "beats": 1,
+    "tail_db": -73.0,
+    "score": -0.164
+   },
+   "Crack2_v4.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.001,
+     "mid": 0.137,
+     "hmid": 0.247,
+     "high": 0.616
+    },
+    "centroid": 7119,
+    "rise": 0.03,
+    "beats": 1,
+    "tail_db": -51.2,
+    "score": -0.848
+   }
+  },
+  "by": "замеры полос (2026-11-29, помехи)"
+ },
+ "LandChime2": {
+  "best": "LandChime2_v2.mp3",
+  "loop": false,
+  "variants": {
+   "LandChime2_v1.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.001,
+     "mid": 0.002,
+     "hmid": 0.004,
+     "high": 0.993
+    },
+    "centroid": 11938,
+    "rise": 0.12,
+    "beats": 0,
+    "tail_db": -26.8,
+    "score": -1.981
+   },
+   "LandChime2_v2.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.0,
+     "mid": 0.0,
+     "hmid": 0.37,
+     "high": 0.629
+    },
+    "centroid": 5843,
+    "rise": 0.02,
+    "beats": 1,
+    "tail_db": -57.6,
+    "score": -0.888
+   },
+   "LandChime2_v3.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.0,
+     "mid": 0.001,
+     "hmid": 0.003,
+     "high": 0.995
+    },
+    "centroid": 10109,
+    "rise": 0.5,
+    "beats": 1,
+    "tail_db": -19.3,
+    "score": -1.986
+   },
+   "LandChime2_v4.mp3": {
+    "bands": {
+     "sub": 0.0,
+     "low": 0.001,
+     "mid": 0.001,
+     "hmid": 0.129,
+     "high": 0.87
+    },
+    "centroid": 9247,
+    "rise": 0.04,
+    "beats": 1,
+    "tail_db": -39.2,
+    "score": -1.611
+   }
+  },
+  "by": "замеры полос (2026-11-29, помехи)"
+ },
+ "Rumble": {
+  "best": "Rumble_v4.mp3",
+  "loop": false,
+  "variants": {
+   "Rumble_v1.mp3": {
+    "bands": {
+     "sub": 0.703,
+     "low": 0.297,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 55,
+    "rise": 0.75,
+    "beats": 3,
+    "tail_db": -80.3,
+    "score": 0.873
+   },
+   "Rumble_v2.mp3": {
+    "bands": {
+     "sub": 0.539,
+     "low": 0.461,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 60,
+    "rise": 0.06,
+    "beats": 5,
+    "tail_db": -47.8,
+    "score": 0.749
+   },
+   "Rumble_v3.mp3": {
+    "bands": {
+     "sub": 0.715,
+     "low": 0.285,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 52,
+    "rise": 0.11,
+    "beats": 3,
+    "tail_db": -52.8,
+    "score": 0.675
+   },
+   "Rumble_v4.mp3": {
+    "bands": {
+     "sub": 0.783,
+     "low": 0.217,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 55,
+    "rise": 51.63,
+    "beats": 3,
+    "tail_db": -21.5,
+    "score": 1.808
+   }
+  },
+  "by": "замеры полос (2026-11-29, помехи)"
+ },
+ "Heartbeat": {
+  "best": "Heartbeat_v4.mp3",
+  "loop": false,
+  "variants": {
+   "Heartbeat_v1.mp3": {
+    "bands": {
+     "sub": 0.604,
+     "low": 0.395,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 61,
+    "rise": 0.16,
+    "beats": 1,
+    "tail_db": -62.7,
+    "score": 0.397
+   },
+   "Heartbeat_v2.mp3": {
+    "bands": {
+     "sub": 0.38,
+     "low": 0.619,
+     "mid": 0.001,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 71,
+    "rise": 0.16,
+    "beats": 0,
+    "tail_db": -54.5,
+    "score": 0.209
+   },
+   "Heartbeat_v3.mp3": {
+    "bands": {
+     "sub": 0.453,
+     "low": 0.547,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 64,
+    "rise": 0.0,
+    "beats": 1,
+    "tail_db": -77.4,
+    "score": 0.474
+   },
+   "Heartbeat_v4.mp3": {
+    "bands": {
+     "sub": 0.397,
+     "low": 0.603,
+     "mid": 0.0,
+     "hmid": 0.0,
+     "high": 0.0
+    },
+    "centroid": 80,
+    "rise": 1.48,
+    "beats": 1,
+    "tail_db": -66.9,
+    "score": 0.502
+   }
+  },
+  "by": "замеры полос (2026-11-29, помехи)"
  }
 }

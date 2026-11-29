@@ -24,6 +24,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -147,21 +148,90 @@ local released = false -- игрок отпустил движение посл�
 local movedFor = 0
 local kindsAt = 0
 
--- Звук сцены поимки: ID — GameConfig.Sounds.Capture (пока пусто — тишина).
+-- Звук сцены поимки: ID — GameConfig.Sounds.Capture (пусто — тишина). Микс (владелец 2026-11-29, «звук с помехами»):
+-- все звуки показа — в SoundGroup «Показ», акценты (удар раскрытия, фанфары, «ПОЙМАН!») — в «Показ: акценты»; у обеих
+-- компрессор (Sounds.ShowMix); пока звучит акцент, «Показ» тише на DuckSfx, музыка — на DuckMusic. Каждый звук — свой
+-- экземпляр, запускается один раз; петли не перезапускаются; скорость воспроизведения не меняется.
+local MIX = GameConfig.Sounds.ShowMix
+local ACCENTS = {
+	RevealHit = true,
+	FanfareGold = true,
+	FanfareMythic = true,
+	FanfareDiamond = true,
+	FanfareBoss = true,
+	Caught = true,
+}
+local groups: { [string]: SoundGroup } = {}
+local duckToken = 0
+
+local function showGroup(name: string): SoundGroup
+	local g = groups[name]
+	if not g then
+		g = Instance.new("SoundGroup")
+		g.Name = name
+		g.Volume = 1
+		local comp = Instance.new("CompressorSoundEffect")
+		comp.Threshold = MIX.Threshold
+		comp.Ratio = MIX.Ratio
+		comp.Attack = MIX.Attack
+		comp.Release = MIX.Release
+		comp.Parent = g
+		g.Parent = SoundService
+		groups[name] = g
+	end
+	return g
+end
+
 local function soundId(key: string): string?
 	local id = (GameConfig.Sounds.Capture :: any)[key]
 	return if type(id) == "string" and id ~= "" then id else nil
 end
 
+local function makeSound(key: string, id: string): Sound
+	local s = Instance.new("Sound")
+	s.Name = key
+	s.SoundId = id
+	s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
+	s.SoundGroup = showGroup(if ACCENTS[key] then "Показ: акценты" else "Показ")
+	s.Parent = SoundService
+	return s
+end
+
+-- Акцент: «Показ» тише на DuckSfx, музыка — на DuckMusic, на время DuckHold.
+local function duck()
+	duckToken += 1
+	local token = duckToken
+	local g = showGroup("Показ")
+	TweenService:Create(g, TweenInfo.new(MIX.DuckIn), { Volume = MIX.DuckSfx }):Play()
+	MusicController.Duck(MIX.DuckMusic, MIX.DuckHold, MIX.DuckIn, MIX.DuckOut)
+	task.delay(MIX.DuckIn + MIX.DuckHold, function()
+		if token == duckToken then
+			TweenService:Create(g, TweenInfo.new(MIX.DuckOut), { Volume = 1 }):Play()
+		end
+	end)
+end
+
 local function sound(key: string)
 	local id = soundId(key)
 	if id then
-		local s = Instance.new("Sound")
-		s.SoundId = id
-		s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
-		SoundService:PlayLocalSound(s)
+		local s = makeSound(key, id)
+		if ACCENTS[key] then
+			duck()
+		end
+		s:Play()
 		Debris:AddItem(s, 10)
 	end
+end
+
+-- Тот же звук чуть позже (громкие звуки одного события разнесены: треск → рёв, удар → фанфара).
+local soundToken = 0 -- отложенные звуки не играют после конца показа
+local function soundLater(key: string, delay: number)
+	local token = soundToken
+	task.delay(delay, function()
+		if token == soundToken then
+			sound(key)
+		end
+	end)
 end
 
 -- Петли (свист полёта, гул луча): играют, пока сцена их не остановит; конец показа гасит все.
@@ -171,11 +241,8 @@ local function startLoop(key: string)
 	if not id or loops[key] then
 		return
 	end
-	local s = Instance.new("Sound")
-	s.SoundId = id
+	local s = makeSound(key, id)
 	s.Looped = true
-	s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
-	s.Parent = SoundService
 	s:Play()
 	loops[key] = s
 end
@@ -195,11 +262,8 @@ local function soundFrom(key: string, offset: number): Sound?
 	if not id then
 		return nil
 	end
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
+	local s = makeSound(key, id)
 	s.TimePosition = math.max(0, offset)
-	s.Parent = SoundService
 	s:Play()
 	Debris:AddItem(s, 10)
 	return s
@@ -209,11 +273,29 @@ end
 local FANFARE = { Gold = "FanfareGold", Mythic = "FanfareMythic", Diamond = "FanfareDiamond" }
 local SHOW_SOUND = GameConfig.Sounds.CaptureShow
 local riser: Sound? = nil -- нарастание под открытие имени: обрывается на раскрытии
-local soundToken = 0 -- отложенные звуки раскрытия не играют после конца показа
+local rumble: Sound? = nil -- гул земли под «ЧТО-ТО ЕЩЁ…»: гаснет, когда босс приземлился
 
--- Раскрытие: нарастание обрывается, пауза, удар с блёстками, у Золотого+ — фанфара.
+local function fadeRumble(time: number)
+	local s = rumble
+	rumble = nil
+	if s then
+		TweenService:Create(s, TweenInfo.new(time), { Volume = 0 }):Play()
+		Debris:AddItem(s, time + 0.1)
+	end
+end
+
+-- Подложка: ветер тихо звучит весь показ (от удара до конца) — цифровой тишины в показе нет.
+local function bed(volume: number)
+	startLoop("Ambience")
+	local s = loops.Ambience
+	if s then
+		TweenService:Create(s, TweenInfo.new(0.4), { Volume = volume }):Play()
+	end
+end
+
+-- Раскрытие: нарастание обрывается, пауза, удар с блёстками, у Золотого+ — фанфара; ветер остаётся подложкой.
 local function revealSound(floor: string)
-	stopLoop("Ambience")
+	bed(MIX.Bed)
 	if riser then
 		riser:Stop()
 		riser = nil
@@ -749,6 +831,7 @@ local function restore()
 		riser = nil
 	end
 	soundToken += 1
+	fadeRumble(0.2)
 	MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- капсула в руках (или уход со шкалы)
 	clearFx()
 	CaptureVfx.Clear()
@@ -1121,6 +1204,7 @@ local function stepFlight(dt: number, s: any)
 		stopLoop("Flight")
 		sound("LandChime")
 		MusicController.Stop(0)
+		bed(MIX.Bed)
 		ThrowHud.Speed(0)
 		shake:Kick(Vector3.new(0, -8, 0))
 		roll = 0
@@ -1192,7 +1276,7 @@ local function stepSlide(dt: number, s: any)
 			lucky = false,
 			tickAt = 0, -- следующее тиканье
 		}
-		startLoop("Ambience")
+		bed((GameConfig.Sounds.CaptureVolume :: any).Ambience)
 		eye.speed, look.speed = 4, 6
 		ThrowHud.Flash(0.55, 0.3, showColor(result))
 		ThrowHud.Reveal(true)
@@ -1734,7 +1818,18 @@ local function stepBoss(dt: number, s: any)
 	if s.joints and not s.baked then
 		s.joints:Rest() -- поза собирается заново каждый кадр (жест — поверх)
 	end
-	if t < BossAct.Pause then -- пауза: Ловибум закрыт, тихо
+	-- «ЧТО-ТО ЕЩЁ…» (владелец 2026-11-29): низкий гул земли нарастает к прыжку босса, редкое сердцебиение
+	if not s.rumbled then
+		s.rumbled = true
+		rumble = soundFrom("Rumble", 0)
+	end
+	for i, at in SHOW_SOUND.Heartbeat do
+		if t >= at and (s.beats or 0) < i then
+			s.beats = i
+			sound("Heartbeat")
+		end
+	end
+	if t < BossAct.Pause then -- пауза: Ловибум закрыт
 		dim = 0.3
 	elseif t < tm.fall then -- земля дрожит, свет гаснет до цвета босса, «ЧТО-ТО ЕЩЁ…»
 		local k = (t - BossAct.Pause) / BossAct.Dim
@@ -1756,7 +1851,8 @@ local function stepBoss(dt: number, s: any)
 				event("Thud", s.land + Vector3.new(0, 0.5, 0), Color3.fromRGB(235, 225, 205), 1, true)
 				shake:Kick(Vector3.new(0, -30, 0))
 				sound("Land")
-				sound("FanfareBoss")
+				soundLater("FanfareBoss", SHOW_SOUND.Stagger * 2)
+				fadeRumble(0.3)
 				ThrowHud.SetReveal(ThrowRules.OneIn(Throw.BossChance), "", true)
 				ThrowHud.Card(bossSpec(false))
 				ThrowHud.CardDetails(false)
@@ -1777,7 +1873,6 @@ local function stepBoss(dt: number, s: any)
 					s.beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
 					startLoop("Beam")
 					s.furrows = CaptureFx.Furrows(effects(), BossAct.Width * 0.35, Color3.fromRGB(60, 50, 42))
-					sound("Beam")
 				end
 				local p, lean, alpha = 0, 0.8, 0
 				if v < 0.12 then
@@ -1796,7 +1891,7 @@ local function stepBoss(dt: number, s: any)
 						safeFlash(s, 0.35, 0.2)
 						shake:Kick(Vector3.new(16, 20, 0))
 						sound("Crack")
-						sound("Roar")
+						soundLater("Roar", SHOW_SOUND.Stagger)
 					end
 					knock = 1.2 * math.sin(math.clamp((v - 0.62) / 0.25, 0, 1) * math.pi)
 					gesture = { arms = 120, head = 25, jaw = 25 }
@@ -1828,7 +1923,7 @@ local function stepBoss(dt: number, s: any)
 						safeFlash(s, 0.45, 0.25)
 						shake:Kick(Vector3.new(24, 30, 0))
 						sound("Crack")
-						sound("Roar")
+						soundLater("Roar", SHOW_SOUND.Stagger)
 					end
 					knock = 1.6 * math.sin(math.clamp((v - 0.65) / 0.25, 0, 1) * math.pi)
 					gesture = { arms = 140, head = 30, jaw = 30 }
@@ -1883,7 +1978,7 @@ local function stepBoss(dt: number, s: any)
 						event("Caught", rest + Vector3.new(0, 1, 0), UITokens.Throw.Boss.bottom, 1, true) -- волна по зоне
 						safeFlash(s, 1, 0.7) -- вспышка на весь экран
 						ThrowHud.Caught(true)
-						sound("Caught")
+						soundLater("Caught", SHOW_SOUND.Stagger)
 					end
 				end
 				-- спираль частиц вокруг луча
@@ -1910,6 +2005,7 @@ local function stepBoss(dt: number, s: any)
 			ThrowHud.Caught(false)
 			ThrowHud.Card(bossSpec(true))
 			ThrowHud.CardDetails(true)
+			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
 		end
 		if s.final and t - s.finalAt >= BossAct.Card then
 			scene = { name = "Fade", t = 0 }

@@ -31,7 +31,12 @@ PICK = os.path.join(ROOT, "scripts", "audio", "sfx_pick.json")
 LEVELS = os.path.join(ROOT, "scripts", "audio", "sfx_levels.json")
 RATE = 44100
 CEIL = -1.0  # dBTP
-MONO = {"Beam", "Crack", "Yank", "Wobble", "Roar", "Tick", "TrainPop"}
+MONO = {"Beam", "Crack", "Yank", "Wobble", "Roar", "Tick", "TrainPop", "Crack2", "Rumble", "Heartbeat"}
+# Полоса частот (владелец 2026-11-29: «звук поимки с помехами»): ниже HP — инфранизы, которые хрипят на маленьких
+# динамиках, выше LP — шипение и «металл» генерации. По умолчанию 35 Гц … 15 кГц; исключения — ниже.
+BAND = {"Beam": (60, 15000), "Crack2": (40, 12000), "LandChime2": (40, 12000), "Rumble": (28, 8000),
+        "Heartbeat": (28, 8000)}
+BAND_DEFAULT = (35, 15000)
 CHOICE = {}  # имя → номер варианта, если владелец назвал (иначе — по замерам)
 FADE_IN, FADE_OUT, XFADE = 0.004, 0.010, 0.080
 
@@ -51,8 +56,10 @@ def target(name, spec):
         return "short_max", -12.0
     if name == "Land":
         return "short_max", -12.0
-    if name in ("Crack", "Wobble"):
+    if name in ("Crack", "Wobble", "Crack2"):
         return "short_max", -15.0
+    if name == "Rumble":  # гул под «ЧТО-ТО ЕЩЁ…»: фон, нарастает к прыжку босса
+        return "short_max", -16.0
     return "short_max", -14.0
 
 
@@ -148,6 +155,22 @@ def limit(x, ceil_db):
     return x * g[:, None]
 
 
+def bandlimit(x, hp, lp):
+    """Срез ниже hp и выше lp в частотной области (плавный край — косинус в октаву), без сдвига фазы."""
+    n = len(x)
+    n_fft = 1 << (n - 1).bit_length()
+    f = np.fft.rfftfreq(n_fft, 1 / RATE)
+    g = np.ones_like(f)
+    lo = (f < hp)
+    g[lo] = 0.5 - 0.5 * np.cos(np.pi * np.clip(np.log2(np.maximum(f[lo], 1e-3) / (hp / 2)), 0, 1))
+    hi = f > lp
+    g[hi] = 0.5 + 0.5 * np.cos(np.pi * np.clip(np.log2(f[hi] / lp), 0, 1))
+    out = np.empty_like(x)
+    for ch in range(x.shape[1]):
+        out[:, ch] = np.fft.irfft(np.fft.rfft(x[:, ch], n_fft) * g, n_fft)[:n]
+    return out
+
+
 def fades(x, loop):
     x = x.copy()
     n = len(x)
@@ -201,6 +224,7 @@ def main():
             x = x.mean(axis=1, keepdims=True)
         elif x.shape[1] == 1:
             x = np.repeat(x, 2, axis=1)
+        x = bandlimit(x, *BAND.get(name, BAND_DEFAULT))
         x = fades(x, loop)
         src = x
         ceil = CEIL - 0.3  # запас на кодек
