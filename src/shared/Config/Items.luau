@@ -281,9 +281,12 @@ creature("ClockGolem", "Epic", "Часовой голем", "Heavy", 1250, "212C
 creature("CheeseVaultHeart", "Epic", "Сердце сырного хранилища", "Heavy", 1350, "E4B62D", V(3.321, 2.101, 2.414))
 creature("ThreeTailEmperor", "Epic", "Император трёх хвостов", "Heavy", 1700, "DEB22E", V(3.5, 4.55, 3.5))
 -- D55: конец коллекции босса 3
--- Поезд-монстр: прежний образ (красный вагон с зубастой пастью) похож на известного персонажа-мем — переделка v2
--- (владелец 2026-11-28, концепт assets/concepts/d75/monster_train_v2.jpg). До импорта новых мешей не выпадает.
-Items.MonsterTrain.noDrop = true
+-- Новые образы Подземки (владелец 2026-11-28/29: прежние похожи на известных персонажей): Рельсовая сороконожка,
+-- Сырный клин, Мусорный обжора, Автомат-пожиратель — модели собраны (scripts/blender/art_rats.py), меши ждут импорта
+-- владельцем; до привязки мешей и перегенерации скелетов (scripts/creature_rigs_to_luau.py) старые не выпадают.
+for _, id in { "MonsterTrain", "LiveCheeseMonster", "TrashGobbler", "DevourerVending" } do
+	Items[id].noDrop = true
+end
 
 -- Черновик «Склада» (запасники музея, D38) до D54: только для старых сохранений.
 art("CratedVase", 3, "Common", "Ваза в ящике", "Vase", "Medium", "Block", "B98B5B", V(2.2, 2.2, 2.2))

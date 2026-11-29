@@ -72,7 +72,7 @@ def role(name):
 
 def catalog():
     text = open(os.path.join(ROOT, "docs", "CATALOG.md"), encoding="utf-8").read()
-    sec = text[text.index("## Босс 3"): text.index("## Боссы 4–10")]
+    sec = text[text.index("## Босс 3"): text.index("## Босс 4")]
     out = {}
     for m in re.finditer(r"^\| (\d+) \| (Common|Rare|Epic) \| ([^|]+) \| (\w+) \| ([^|]+) \|", sec, re.M):
         out[m.group(4)] = {"n": int(m.group(1)), "rarity": m.group(2), "name": m.group(3).strip(),
