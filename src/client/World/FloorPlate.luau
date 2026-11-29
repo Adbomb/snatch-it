@@ -5,12 +5,14 @@
 -- пояском (Золотой), фиолетовый камень с кристаллами (Мифический), алмаз — гранёный венец из стекла, блеск и искры
 -- (Алмазный). Neon — только у Золотого и выше и только как сигнал (D74). Детали без столкновений, ≤ 24 штук.
 -- Палитра — Config/FloorRarity.Signal, цвет свечения — UITokens.Throw.FloorColors. Только показ.
--- Зависит от Config/FloorRarity, Config/UITokens.
+-- Блики Золотого и выше — набор «Поимка» (World/CaptureVfx), пока он не загружен — встроенные искры.
+-- Зависит от Config/FloorRarity, Config/UITokens, World/CaptureVfx.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local FloorRarity = require(Config:WaitForChild("FloorRarity"))
+local CaptureVfx = require(script.Parent:WaitForChild("CaptureVfx"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 
 local FloorPlate = {}
@@ -145,7 +147,9 @@ function FloorPlate.Build(floor: string, r: number): Model
 	light.Brightness = if sig.glow then 1.3 else 0.6 -- светит плита, существо не засвечивает
 	light.Shadows = false
 	light.Parent = top
-	if floor == "Diamond" or floor == "Mythic" then
+	if CaptureVfx.Has("Glint") or CaptureVfx.Has("Shimmer") then
+		CaptureVfx.PlateGlints(top, floor, glow)
+	elseif floor == "Diamond" or floor == "Mythic" then
 		local sparkles = Instance.new("ParticleEmitter")
 		sparkles.Texture = SPARKLES
 		sparkles.Color = ColorSequence.new(Color3.new(1, 1, 1), glow)

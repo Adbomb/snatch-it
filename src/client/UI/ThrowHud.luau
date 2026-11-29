@@ -64,7 +64,8 @@ local layouts: { () -> () } = {}
 
 type Pop = { scale: UIScale, from: number, started: number, dur: number }
 local pops: { [UIScale]: Pop } = {}
-local flash = { alpha = 0, decay = 0, color = T.Flash }
+local flash = { alpha = 0, decay = 0, color = T.Flash, at = -1 }
+local speed: ImageLabel
 local fade = 0
 local fadeColor = T.Dip
 local clock = 0
@@ -426,6 +427,17 @@ function ThrowHud.Init(parent: Instance)
 		caught.Position = UDim2.new(0.5, 0, 0, px(T.Caught.At))
 	end)
 
+	-- полосы скорости (полёт, рывки) — под интерфейсом показа
+	speed = new("ImageLabel", {
+		Name = "Speed",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ScaleType = Enum.ScaleType.Stretch,
+		ImageTransparency = 1,
+		Visible = false,
+		ZIndex = 3,
+	}, gui)
+
 	-- чёрные поля кино и затемнение/вспышка — поверх всего
 	barTop = new("Frame", {
 		Name = "BarTop",
@@ -480,6 +492,7 @@ function ThrowHud.SetEnabled(on: boolean)
 	ThrowHud.Caught(false)
 	ThrowHud.CardDetails(true)
 	ThrowHud.Banner(false)
+	ThrowHud.Speed(0)
 	fade = 0
 	flash.alpha = 0
 	overlay.BackgroundTransparency = 1
@@ -491,11 +504,32 @@ function ThrowHud.Fade(alpha: number, color: Color3?)
 	fadeColor = color or T.Dip
 end
 
--- Вспышка: сама гаснет за seconds.
+ThrowHud.OnFlash = nil :: (() -> ())? -- вспышка случилась (Bloom у бросающего)
+
+-- Вспышка: сама гаснет за seconds. Не чаще 3 раз в секунду (безопасно для зрения): чаще — только усиливает текущую.
 function ThrowHud.Flash(alpha: number, seconds: number, color: Color3?)
+	if clock - flash.at < 0.34 then
+		flash.alpha = math.max(flash.alpha, alpha * 0.5)
+		return
+	end
+	flash.at = clock
 	flash.alpha = alpha
 	flash.decay = alpha / math.max(0.01, seconds)
 	flash.color = color or T.Flash
+	local hook = ThrowHud.OnFlash
+	if hook then
+		hook()
+	end
+end
+
+-- Полосы скорости (экранная накладка, набор «Поимка»): картинка и непрозрачность 0…1.
+function ThrowHud.SetSpeedImage(image: string)
+	speed.Image = image
+end
+
+function ThrowHud.Speed(alpha: number)
+	speed.Visible = alpha > 0.01 and speed.Image ~= ""
+	speed.ImageTransparency = 1 - math.clamp(alpha, 0, 1)
 end
 
 -- Чёрные поля кино: 0…1.

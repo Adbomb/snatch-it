@@ -11,7 +11,7 @@
 -- Результат решает сервер (ThrowAction → ThrowState / ThrowResult); здесь только показ. Всё движение считается каждый
 -- кадр по времени (кривые и пружины), склеек, кроме затемнений, нет. Бросается Ловибум старшего уровня, до зоны
 -- которого игрок добивает (выбора на экране броска нет — как в записи).
--- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules,
+-- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules,
 -- GameTime, NumberFormat, TextCase, Config (GameConfig, Items, FloorRarity, Rarities, BossModels, UITokens, Catch,
 -- LovibumRigs), Remotes.
 
@@ -44,6 +44,8 @@ local Client = script.Parent.Parent
 local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumModel"))
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local FloorPlate = require(Client:WaitForChild("World"):WaitForChild("FloorPlate"))
+local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
+local VfxConfig = require(Config:WaitForChild("CaptureVfx"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
 local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
@@ -129,6 +131,7 @@ local monster: Model? = nil
 local monsterInfo: any = nil
 local monsterBoss = false -- в сцене босс (копия из BossPreviews), а не существо
 local plate: Model? = nil -- плита этажа под существом (экран выпадения)
+local plateGlow: any = nil -- её мягкое свечение (набор «Поимка»)
 local plateRadius = 2
 local fxFolder: Folder? = nil
 local fx: { (number) -> boolean } = {} -- эффекты: шаг(dt) → false, когда закончился
@@ -258,8 +261,9 @@ local function hideInterface(hide: boolean, keepTouch: boolean?)
 end
 
 -- ── эффекты ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-local SPARKLES = "rbxasset://textures/particles/sparkles_main.dds" -- встроенные текстуры Roblox
-local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local SPARKLES = CaptureVfx.Texture("Spark") :: string -- набор «Поимка» (пока ID пуст — встроенная искра)
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds" -- встроенная текстура Roblox
+local slowUntil = 0 -- замедление финала (только у бросающего): до этого времени сцена идёт медленнее
 
 local function effects(): Folder
 	if not fxFolder or not fxFolder.Parent then
@@ -281,27 +285,18 @@ end
 
 -- Расходящийся круг по полу.
 local function ring(at: Vector3, color: Color3, from: number, to: number, seconds: number)
-	local disc = Instance.new("Part")
-	disc.Name = "Ring"
-	disc.Shape = Enum.PartType.Cylinder
-	disc.Material = Enum.Material.SmoothPlastic
-	disc.Color = color
-	ghost(disc)
-	disc.Parent = effects()
-	local t = 0
-	table.insert(fx, function(dt: number): boolean
-		t += dt
-		local k = easeOut(t / seconds)
-		local d = mix(from, to, k) * 2
-		disc.Size = Vector3.new(0.12, d, d)
-		disc.CFrame = CFrame.new(at + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90))
-		disc.Transparency = mix(0.45, 1, k)
-		if t >= seconds then
-			disc:Destroy()
-			return false
-		end
-		return true
-	end)
+	table.insert(fx, CaptureVfx.Ring(effects(), at, color, from, to, seconds))
+end
+
+-- Событие показа слоями (ядро, искры, дым) из набора «Поимка»; punch — «удар» насыщенности.
+local function event(kind: string, at: Vector3, color: Color3, scale: number?, punch: boolean?)
+	local stepper = CaptureVfx.Event(effects(), kind, at, color, scale)
+	if stepper then
+		table.insert(fx, stepper)
+	end
+	if punch then
+		CaptureVfx.Punch()
+	end
 end
 
 -- Разовый выброс частиц.
@@ -666,7 +661,10 @@ local function restore()
 	monsterInfo = nil
 	monsterBoss = false
 	plate = nil
+	plateGlow = nil
 	clearFx()
+	CaptureVfx.Clear()
+	slowUntil = 0
 	setMood(0)
 	roll = 0
 	eye.speed, look.speed = 14, 16
@@ -806,11 +804,15 @@ local function makePlate(floor: string)
 	local model = FloorPlate.Build(floor, plateRadius)
 	model.Parent = effects()
 	plate = model
+	plateGlow = CaptureVfx.Glow(effects(), UITokens.Throw.FloorColors[floor] or Color3.new(1, 1, 1))
 end
 
 local function placePlate(at: Vector3, k: number)
 	if plate then
 		FloorPlate.Place(plate, at, math.max(0.02, k))
+	end
+	if plateGlow then -- мягкое свечение плиты
+		plateGlow:Set(at + Vector3.new(0, FloorPlate.Height * 0.5, 0), plateRadius * VfxConfig.Glow.Plate * k, 0.7)
 	end
 end
 
@@ -912,7 +914,7 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	if stop and not short then -- полное шоу: столб света, искры и вращающиеся лучи за существом
 		local color = showColor(r)
 		pillar(stop + Vector3.new(0, 0, -(plateRadius + 2)), plateRadius * 1.6, Show.Card + 1) -- позади: не засвечивает
-		burst(stop + Vector3.new(0, 2, 0), Color3.new(1, 1, 1), 26, SPARKLES, 18, 1.1)
+		event("Reveal", stop + Vector3.new(0, 2, 0), color)
 		rays(stop + Vector3.new(0, 2.8, 0), Vector3.new(0, 0, -3), color, 24)
 	end
 	ThrowHud.Card(cardSpec(r))
@@ -1020,10 +1022,11 @@ local function stepFlight(dt: number, s: any)
 		ZoneController.Probe(index) -- свет зоны — за Ловибумом
 	end
 	ThrowHud.SetFlight(1 + (result.luck - 1) * p, zone.name, Color3.fromHex(zone.accent), changed)
+	ThrowHud.Speed(VfxConfig.Speed.Flight * smooth(s.t / 0.4) * (1 - late))
 	if u >= 1 then
 		-- удар: белый круг по полу и пыль
-		ring(s.floor, Color3.new(1, 1, 1), 1, 7, 0.5)
-		burst(s.floor, Color3.fromRGB(235, 225, 205), 10, SMOKE, 9, 2.2)
+		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
+		ThrowHud.Speed(0)
 		shake:Kick(Vector3.new(0, -8, 0))
 		roll = 0
 		scene = { name = "Slide", t = 0, to = s.to, floor = s.floor, rest = s.rest, trail = s.trail, spin = s.t * 8.5 }
@@ -1181,6 +1184,7 @@ end
 
 local beginCapture: (s: any) -> ()
 local beginBoss: (s: any) -> ()
+local beamTexture: () -> any
 
 -- Карточка: существо стоит на плите этажа, камера держит всё в средней половине кадра; затем втягивание.
 local function stepCard(dt: number, s: any)
@@ -1222,6 +1226,14 @@ local function stepCard(dt: number, s: any)
 	end
 end
 
+-- Лента энергии луча (своя текстура набора; нет — луч без текстуры).
+function beamTexture(): any
+	if CaptureVfx.Has("Beam") then
+		return { id = CaptureVfx.Texture("Beam"), length = VfxConfig.Beam.Length, speed = VfxConfig.Beam.Speed }
+	end
+	return nil
+end
+
 -- Точка «внутри» Ловибума: туда влетает существо и оттуда бьёт луч.
 local function coreOf(rest: Vector3): Vector3
 	local rig = LovibumRigs.Types[ballKind]
@@ -1242,6 +1254,7 @@ local function pullIn(s: any, u: number)
 		s.bakeCf = cf
 		s.half = size.Y / 2
 		s.baked = CaptureFx.Bake(monster, cf)
+		CaptureVfx.Swirl(effects(), cf.Position, size.Y, glowOf(ballKind))
 		sound("Beam")
 	end
 	local base: CFrame = s.bakeCf
@@ -1289,8 +1302,7 @@ local function popIn(s: any, big: boolean)
 		s.beam = nil
 	end
 	ThrowHud.Flash(if big then 1 else 0.6, if big then 0.5 else 0.25)
-	ring(s.rest, glowOf(ballKind), 1, if big then 18 else 10, 0.55)
-	burst(s.core, glowOf(ballKind), if big then 40 else 22, SPARKLES, if big then 34 else 22, 1.1)
+	event("Pop", s.core, glowOf(ballKind), if big then 1.6 else 1, true)
 	shake:Kick(Vector3.new(0, if big then 26 else 10, 0))
 	sound("Pop")
 	sound("Snap")
@@ -1307,7 +1319,8 @@ function beginCapture(s: any)
 		ground = stop,
 		from = stop + Vector3.new(0, if plate then FloorPlate.Height else 0, 0),
 		core = coreOf(s.rest),
-		beam = CaptureFx.Beam(effects(), glowOf(ballKind)),
+		beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture()),
+		glow = CaptureVfx.Glow(effects(), glowOf(ballKind)),
 		joints = s.joints,
 		near = s.short and not s.far,
 		eyeTo = s.eyeTo,
@@ -1379,8 +1392,7 @@ local function wobble(s: any, after: number): number
 	if n >= 3 and not s.clicked then
 		s.clicked = true
 		ThrowHud.Flash(0.5, 0.3, Color3.fromRGB(255, 236, 150))
-		burst(s.core, Color3.fromRGB(255, 220, 90), 36, SPARKLES, 30, 0.9)
-		ring(s.rest, Color3.fromRGB(255, 220, 90), 1, 12, 0.5)
+		event("Click", s.core, Color3.fromRGB(255, 220, 90))
 		sound("Click")
 	end
 	return tilt
@@ -1431,6 +1443,7 @@ local function stepCapture(dt: number, s: any)
 				local base = i * 0.05
 				local p, lean
 				if v < 0.3 then
+					ThrowHud.Speed(VfxConfig.Speed.Yank * (1 - v / 0.3))
 					p = base + 0.08 * easeOut(v / 0.3)
 					lean = mix(1, 0.45, v / 0.3)
 					if s.jerked ~= i then
@@ -1449,12 +1462,16 @@ local function stepCapture(dt: number, s: any)
 				s.dust -= dt
 				if v < 0.35 and s.dust <= 0 then -- след пыли из-под лап
 					s.dust = 0.05
-					burst(at + Vector3.new(0, 0.2, 0), Color3.fromRGB(235, 225, 205), 3, SMOKE, 3, 1)
+					event("Dust", at + Vector3.new(0, 0.2, 0), Color3.fromRGB(235, 225, 205))
 				end
 				beamWidth = 0.6 + 0.2 * math.sin(t * 31)
 			else
 				pullIn(s, (t - pull0) / (pull1 - pull0))
 				beamWidth = 0.95
+				if not s.slowed and t >= pull1 - VfxConfig.Post.Slow.Time * VfxConfig.Post.Slow.Scale then
+					s.slowed = true -- замедление перед хлопком
+					slowUntil = clock + VfxConfig.Post.Slow.Time
+				end
 			end
 			if t >= pull1 then
 				popIn(s, false)
@@ -1464,6 +1481,11 @@ local function stepCapture(dt: number, s: any)
 		end
 	end
 	beamTo(s, s.beam, beamWidth, beamAlpha)
+	if s.glow then -- мягкое свечение Ловибума: ярче, пока тянет
+		local rig = LovibumRigs.Types[ballKind]
+		local h = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale
+		s.glow:Set(s.core, h * VfxConfig.Glow.Ball, if s.popped then 0.4 else 0.8)
+	end
 	-- Ловибум: раскрыт, пока тянет; после хлопка — закрыт и качается
 	local hop = if s.popped then math.abs(math.sin(math.min(1, (t - s.poppedAt) / 0.35) * math.pi)) * 0.6 else 0
 	placeBall(
@@ -1533,6 +1555,13 @@ function beginBoss(s: any)
 		plate:Destroy()
 		plate = nil
 	end
+	-- лучи и столб света первого акта не остаются за боссом
+	for _, d in effects():GetChildren() do
+		if d.Name == "Rays" or d.Name == "Pillar" or d.Name == "FxGlow" then
+			d:Destroy()
+		end
+	end
+	plateGlow = nil
 	ThrowHud.Card(nil)
 	ThrowHud.SetReveal(1, "", false)
 	ThrowHud.CardDetails(true)
@@ -1559,7 +1588,9 @@ function beginBoss(s: any)
 		eyeAt = eyeAt,
 		lookAt = land + Vector3.new(0, BossAct.Height * 0.62, 0),
 		times = bossTimes(),
-		cracks = CaptureFx.Cracks(effects(), Color3.fromRGB(255, 240, 170)),
+		cracks = if CaptureVfx.Has("Cracks")
+			then CaptureVfx.Cracks(effects(), Color3.fromRGB(255, 240, 170))
+			else CaptureFx.Cracks(effects(), Color3.fromRGB(255, 240, 170)),
 		furrows = nil,
 		beam = nil,
 		beam2 = nil,
@@ -1616,8 +1647,7 @@ local function stepBoss(dt: number, s: any)
 			if not s.landed then -- удар: кольцо пыли, тряска
 				s.landed = true
 				ThrowHud.Banner(false)
-				ring(s.land, Color3.fromRGB(235, 225, 205), 2, 22, 0.7)
-				burst(s.land + Vector3.new(0, 1, 0), Color3.fromRGB(235, 225, 205), 30, SMOKE, 14, 3)
+				event("Thud", s.land + Vector3.new(0, 0.5, 0), Color3.fromRGB(235, 225, 205), 1, true)
 				shake:Kick(Vector3.new(0, -30, 0))
 				sound("Thud")
 				ThrowHud.SetReveal(ThrowRules.OneIn(Throw.BossChance), "", true)
@@ -1637,7 +1667,7 @@ local function stepBoss(dt: number, s: any)
 				local v = (t - tm.fight) / BossAct.Tries[1]
 				open = 1
 				if not s.beam then
-					s.beam = CaptureFx.Beam(effects(), glowOf(ballKind))
+					s.beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
 					s.furrows = CaptureFx.Furrows(effects(), BossAct.Width * 0.35, Color3.fromRGB(60, 50, 42))
 					sound("Beam")
 				end
@@ -1653,7 +1683,7 @@ local function stepBoss(dt: number, s: any)
 					lean = -0.2
 					if not s.broke1 then
 						s.broke1 = true
-						burst((s.core + (s.at or s.land)) / 2, Color3.new(1, 1, 1), 30, SPARKLES, 30, 0.9)
+						event("Break", (s.core + (s.at or s.land)) / 2, glowOf(ballKind), 1, true)
 						s.cracks:Add(2)
 						safeFlash(s, 0.35, 0.2)
 						shake:Kick(Vector3.new(16, 20, 0))
@@ -1671,7 +1701,7 @@ local function stepBoss(dt: number, s: any)
 				local v = (t - tm.try2) / BossAct.Tries[2]
 				open = 1
 				if not s.beam2 then
-					s.beam2 = CaptureFx.Beam(effects(), glowOf(ballKind))
+					s.beam2 = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
 				end
 				local p, lift, alpha = 0.03, 0, 0
 				if v < 0.12 then
@@ -1685,7 +1715,7 @@ local function stepBoss(dt: number, s: any)
 					alpha = 1
 					if not s.broke2 then
 						s.broke2 = true
-						burst(s.core, Color3.new(1, 1, 1), 36, SPARKLES, 34, 0.9)
+						event("Break", s.core, glowOf(ballKind), 1.3, true)
 						s.cracks:Add(3)
 						safeFlash(s, 0.45, 0.25)
 						shake:Kick(Vector3.new(24, 30, 0))
@@ -1721,6 +1751,7 @@ local function stepBoss(dt: number, s: any)
 					if not s.yanked then
 						s.yanked = true
 						sound("Yank")
+						slowUntil = clock + VfxConfig.Post.Slow.Time -- замедление перед финальным рывком
 						if s.beam2 then
 							s.beam2:Destroy()
 							s.beam2 = nil
@@ -1731,7 +1762,7 @@ local function stepBoss(dt: number, s: any)
 						popIn(s, true)
 						s.cracks:Destroy()
 						s.cracks = nil
-						ring(rest, UITokens.Throw.Boss.bottom, 2, 60, 0.9) -- ударная волна по зоне
+						event("Caught", rest + Vector3.new(0, 1, 0), UITokens.Throw.Boss.bottom, 1, true) -- волна по зоне
 						safeFlash(s, 1, 0.7) -- вспышка на весь экран
 						ThrowHud.Caught(true)
 						sound("Caught")
@@ -1789,6 +1820,7 @@ local function stepBoss(dt: number, s: any)
 			0.4 + 0.6 * glow
 		)
 	end
+	CaptureVfx.Focus(if s.popped or t < tm.fall then nil else (s.eyeAt - s.lookAt).Magnitude)
 	-- камера: низко, три четверти спереди; после поимки — на Ловибум
 	local focus = if s.popped then rest + Vector3.new(0, half, 0) else s.lookAt
 	aimCamera(dt, s.eyeAt, focus, BossAct.Fov)
@@ -1876,13 +1908,16 @@ local STEPS: { [string]: (number, any) -> () } = {
 -- ── каждый кадр ─────────────────────────────────────────────────────────────────────────────────────────────────────
 local function step(dt: number)
 	clock += dt
+	-- замедление финала (только у бросающего): сцена и эффекты идут медленнее
+	local sdt = if clock < slowUntil then dt * VfxConfig.Post.Slow.Scale else dt
 	for i = #fx, 1, -1 do
-		if not fx[i](dt) then
+		if not fx[i](sdt) then
 			table.remove(fx, i)
 		end
 	end
+	CaptureVfx.Update()
 	if scene then
-		STEPS[scene.name](dt, scene)
+		STEPS[scene.name](sdt, scene)
 		ThrowHud.Update(dt)
 	end
 	local root, humanoid = rootOf()
@@ -1961,6 +1996,10 @@ function ThrowController.Init()
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)
 	ThrowHud.InitKinds(gui, Catch.Kinds)
+	ThrowHud.OnFlash = CaptureVfx.Bloom
+	if CaptureVfx.Has("Speed") then
+		ThrowHud.SetSpeedImage(CaptureVfx.Texture("Speed") :: string)
+	end
 	Remotes.Get(Remotes.Names.LovibumsChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" and type(payload.lovibums) == "table" then
 			lovibums = payload.lovibums

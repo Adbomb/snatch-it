@@ -30,7 +30,7 @@ export type Beam = {
 
 -- Луч из Ловибума: две полосы (широкая мягкая и узкая яркая) между двумя точками, к камере лицом, с бегущей
 -- волной (CurveSize) — «тянет». width — толщина узкой полосы, alpha — прозрачность (1 — не видно).
-function CaptureFx.Beam(parent: Instance, color: Color3): Beam
+function CaptureFx.Beam(parent: Instance, color: Color3, texture: any?): Beam
 	local carrier = Instance.new("Part")
 	carrier.Name = "CaptureBeam"
 	carrier.Transparency = 1
@@ -48,6 +48,12 @@ function CaptureFx.Beam(parent: Instance, color: Color3): Beam
 		beam.LightInfluence = 0
 		beam.Segments = 16
 		beam.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+		if texture and spec[1] < 1 then -- узкая яркая полоса — лента энергии, бежит к Ловибуму (к Attachment0)
+			beam.Texture = texture.id
+			beam.TextureMode = Enum.TextureMode.Wrap
+			beam.TextureLength = texture.length
+			beam.TextureSpeed = -texture.speed
+		end
 		beam.Parent = carrier
 		table.insert(beams, { beam = beam :: any, k = spec[1], base = spec[2] })
 	end
