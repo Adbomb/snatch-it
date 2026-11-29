@@ -26,6 +26,13 @@
 | FanfareBoss | `assets/audio/sfx/FanfareBoss.ogg` | FanfareBoss_v1.mp3 | dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental (3.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
 | Crack | `assets/audio/sfx/Crack.ogg` | Crack_v3.mp3 | glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound (0.8 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
 | Yank | `assets/audio/sfx/Yank.ogg` | Yank_v4.mp3 | quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound (0.6 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| Tick | `assets/audio/sfx/Tick.ogg` | Tick_v4.mp3 | single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound (0.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| Riser | `assets/audio/sfx/Riser.ogg` | Riser_v2.mp3 | suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental (2.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| RevealHit | `assets/audio/sfx/RevealHit.ogg` | RevealHit_v4.mp3 | reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental (2.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| LandChime | `assets/audio/sfx/LandChime.ogg` | LandChime_v4.mp3 | short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound (0.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| Ambience (петля) | `assets/audio/sfx/Ambience.ogg` | Ambience_v2.mp3 | quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop (4.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| TrainPop | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| LevelUp | `assets/audio/sfx/LevelUp.ogg` | LevelUp_v2.mp3 | short bright level up ding, sparkling high bell chime, quick shimmer, game reward (0.7 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
 
 ## Громкость и пики до/после (обработка v2, `scripts/audio/process_sfx.py`)
 
@@ -50,10 +57,42 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 | FanfareBoss | FanfareBoss_v1.mp3 | макс. кратковр. | -12 | -15.4 / -0.5 / стерео | -12.2 / -1.2 / стерео |
 | Crack | Crack_v3.mp3 | макс. кратковр. | -15 | -27.0 / -1.3 / стерео | -15.3 / -1.2 / моно |
 | Yank | Yank_v4.mp3 | макс. кратковр. | -14 | -18.9 / -3.8 / стерео | -15.1 / -1.2 / моно |
+| Tick | Tick_v4.mp3 | макс. кратковр. | -16 | — | -16.2 / -1.2 / моно |
+| Riser | Riser_v2.mp3 | макс. кратковр. | -12 | — | -12.2 / -1.3 / стерео |
+| RevealHit | RevealHit_v4.mp3 | макс. кратковр. | -12 | — | -12.2 / -1.0 / стерео |
+| LandChime | LandChime_v4.mp3 | макс. кратковр. | -14 | — | -14.1 / -2.3 / стерео |
+| Ambience | Ambience_v2.mp3 | интегральная | -32 | — | -32.0 / -7.5 / 0.018 / стерео |
+| TrainPop | TrainPop_v1.mp3 | макс. кратковр. | -14 | — | -14.3 / -1.3 / моно |
+| LevelUp | LevelUp_v2.mp3 | макс. кратковр. | -14 | — | -14.3 / -1.5 / стерео |
+
+## Звуки по образцу владельца (видео 2026-11-29)
+
+Владелец прислал запись игры-образца и попросил такие же звуки. Сами звуки образца не берутся — по замерам (`scripts/audio/match_ref.py`: форма спектра, огибающая, длина звучащей части) составлен запрос, из 4 вариантов выбран ближайший. Расстояние — меньше лучше.
+
+| Звук | отрезок образца, с | длина в образце, с | выбран | спектр, дБ | огибающая, дБ |
+|---|---|---|---|---|---|
+| Tick | 54.39-54.50 | 0.1 | Tick_v4.mp3 | 11.4 | 2.8 |
+| Riser | 59.35-61.85 | 2.3 | Riser_v2.mp3 | 17.6 | 8.7 |
+| RevealHit | 61.90-63.75 | 1.52 | RevealHit_v4.mp3 | 14.3 | 8.3 |
+| LandChime | 92.00-92.35 | 0.34 | LandChime_v4.mp3 | 25.2 | 6.2 |
+| Ambience | 54.52-54.72 | 0.2 | Ambience_v2.mp3 | 12.4 | 0.0 |
+| TrainPop | 7.15-7.25 | 0.08 | TrainPop_v1.mp3 | 6.0 | 7.7 |
+| LevelUp | 17.85-18.15 | 0.28 | LevelUp_v2.mp3 | 17.0 | 7.3 |
+
+## Музыка (ElevenLabs Music, тариф Creator)
+
+Постоянная музыка по образцу владельца: темп и тональность — замер образца, тон подогнан эквалайзером по спектру образца, стерео расширено, петля — целое число тактов с перекрёстным затуханием 100 мс (`scripts/audio/process_music.py`). Мелодия своя. Файлы — `assets/audio/music/*.ogg`.
+
+| Музыка | вариант | темп | тактов / петля, с | бок/середина: образец / до / после, дБ | отличие спектра до → после, дБ | LUFS / dBTP | шов |
+|---|---|---|---|---|---|---|---|
+| Lobby | Lobby_v1.mp3 | 144 | 28 / 46.667 | -1.2 / -11.3 / -1.1 | 12.0 → 7.5 | -22.0 / -3.5 | 0.002 |
+
+- запрос `Lobby`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, light plucked marimba and pizzicato strings melody, soft ukulele chords, gentle shaker and light claps, warm round bass, very wide stereo, mellow mid-range, no harsh highs, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
+- запрос `Lobby2`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
 
 ## Запросы к ElevenLabs и расход
 
-Всего запросов: 68; расход по заголовкам ответа (`character-cost`): **1336 кредитов** (бюджет шага — 20 000).
+Всего запросов: 98; расход по заголовкам ответа (`character-cost`): **1816 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
 
 | Дата | файл | длина, с | петля | кредитов |
 |---|---|---|---|---|
@@ -125,3 +164,33 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 | 2026-11-29 | `assets/audio/sfx_variants/Yank_v2.mp3` | 0.6 |  | 7 |
 | 2026-11-29 | `assets/audio/sfx_variants/Yank_v3.mp3` | 0.6 |  | 7 |
 | 2026-11-29 | `assets/audio/sfx_variants/Yank_v4.mp3` | 0.6 |  | 7 |
+| 2026-11-29 | `assets/audio/sfx_variants/Tick_v1.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/Tick_v2.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/Tick_v3.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/Tick_v4.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/Riser_v1.mp3` | 2.5 |  | 28 |
+| 2026-11-29 | `assets/audio/sfx_variants/Riser_v2.mp3` | 2.5 |  | 28 |
+| 2026-11-29 | `assets/audio/sfx_variants/Riser_v3.mp3` | 2.5 |  | 28 |
+| 2026-11-29 | `assets/audio/sfx_variants/Riser_v4.mp3` | 2.5 |  | 28 |
+| 2026-11-29 | `assets/audio/sfx_variants/RevealHit_v1.mp3` | 2.0 |  | 22 |
+| 2026-11-29 | `assets/audio/sfx_variants/RevealHit_v2.mp3` | 2.0 |  | 22 |
+| 2026-11-29 | `assets/audio/sfx_variants/RevealHit_v3.mp3` | 2.0 |  | 22 |
+| 2026-11-29 | `assets/audio/sfx_variants/RevealHit_v4.mp3` | 2.0 |  | 22 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime_v1.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime_v2.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime_v3.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/LandChime_v4.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/Ambience_v1.mp3` | 4.0 | да | 44 |
+| 2026-11-29 | `assets/audio/sfx_variants/Ambience_v2.mp3` | 4.0 | да | 44 |
+| 2026-11-29 | `assets/audio/sfx_variants/Ambience_v3.mp3` | 4.0 | да | 44 |
+| 2026-11-29 | `assets/audio/sfx_variants/Ambience_v4.mp3` | 4.0 | да | 44 |
+| 2026-11-29 | `assets/audio/sfx_variants/TrainPop_v1.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/TrainPop_v2.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/TrainPop_v3.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/TrainPop_v4.mp3` | 0.5 |  | 6 |
+| 2026-11-29 | `assets/audio/sfx_variants/LevelUp_v1.mp3` | 0.7 |  | 8 |
+| 2026-11-29 | `assets/audio/sfx_variants/LevelUp_v2.mp3` | 0.7 |  | 8 |
+| 2026-11-29 | `assets/audio/sfx_variants/LevelUp_v3.mp3` | 0.7 |  | 8 |
+| 2026-11-29 | `assets/audio/sfx_variants/LevelUp_v4.mp3` | 0.7 |  | 8 |
+| 2026-11-29 | `assets/audio/music_variants/Lobby_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/Lobby2_v1.mp3` | None |  | ? |

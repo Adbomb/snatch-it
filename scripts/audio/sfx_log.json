@@ -1094,5 +1094,489 @@
    "character-cost": "7"
   },
   "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/Tick_v1.mp3",
+  "name": "Tick",
+  "variant": 1,
+  "request": {
+   "text": "single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/Tick_v2.mp3",
+  "name": "Tick",
+  "variant": 2,
+  "request": {
+   "text": "single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/Tick_v3.mp3",
+  "name": "Tick",
+  "variant": 3,
+  "request": {
+   "text": "single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/Tick_v4.mp3",
+  "name": "Tick",
+  "variant": 4,
+  "request": {
+   "text": "single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/Riser_v1.mp3",
+  "name": "Riser",
+  "variant": 1,
+  "request": {
+   "text": "suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/Riser_v2.mp3",
+  "name": "Riser",
+  "variant": 2,
+  "request": {
+   "text": "suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/Riser_v3.mp3",
+  "name": "Riser",
+  "variant": 3,
+  "request": {
+   "text": "suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/Riser_v4.mp3",
+  "name": "Riser",
+  "variant": 4,
+  "request": {
+   "text": "suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental",
+   "duration_seconds": 2.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "28"
+  },
+  "bytes": 40585
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealHit_v1.mp3",
+  "name": "RevealHit",
+  "variant": 1,
+  "request": {
+   "text": "reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealHit_v2.mp3",
+  "name": "RevealHit",
+  "variant": 2,
+  "request": {
+   "text": "reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealHit_v3.mp3",
+  "name": "RevealHit",
+  "variant": 3,
+  "request": {
+   "text": "reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealHit_v4.mp3",
+  "name": "RevealHit",
+  "variant": 4,
+  "request": {
+   "text": "reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime_v1.mp3",
+  "name": "LandChime",
+  "variant": 1,
+  "request": {
+   "text": "short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime_v2.mp3",
+  "name": "LandChime",
+  "variant": 2,
+  "request": {
+   "text": "short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime_v3.mp3",
+  "name": "LandChime",
+  "variant": 3,
+  "request": {
+   "text": "short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandChime_v4.mp3",
+  "name": "LandChime",
+  "variant": 4,
+  "request": {
+   "text": "short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/Ambience_v1.mp3",
+  "name": "Ambience",
+  "variant": 1,
+  "request": {
+   "text": "quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/Ambience_v2.mp3",
+  "name": "Ambience",
+  "variant": 2,
+  "request": {
+   "text": "quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/Ambience_v3.mp3",
+  "name": "Ambience",
+  "variant": 3,
+  "request": {
+   "text": "quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/Ambience_v4.mp3",
+  "name": "Ambience",
+  "variant": 4,
+  "request": {
+   "text": "quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/TrainPop_v1.mp3",
+  "name": "TrainPop",
+  "variant": 1,
+  "request": {
+   "text": "short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/TrainPop_v2.mp3",
+  "name": "TrainPop",
+  "variant": 2,
+  "request": {
+   "text": "short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/TrainPop_v3.mp3",
+  "name": "TrainPop",
+  "variant": 3,
+  "request": {
+   "text": "short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/TrainPop_v4.mp3",
+  "name": "TrainPop",
+  "variant": 4,
+  "request": {
+   "text": "short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/LevelUp_v1.mp3",
+  "name": "LevelUp",
+  "variant": 1,
+  "request": {
+   "text": "short bright level up ding, sparkling high bell chime, quick shimmer, game reward",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/LevelUp_v2.mp3",
+  "name": "LevelUp",
+  "variant": 2,
+  "request": {
+   "text": "short bright level up ding, sparkling high bell chime, quick shimmer, game reward",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/LevelUp_v3.mp3",
+  "name": "LevelUp",
+  "variant": 3,
+  "request": {
+   "text": "short bright level up ding, sparkling high bell chime, quick shimmer, game reward",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/sfx_variants/LevelUp_v4.mp3",
+  "name": "LevelUp",
+  "variant": 4,
+  "request": {
+   "text": "short bright level up ding, sparkling high bell chime, quick shimmer, game reward",
+   "duration_seconds": 0.7,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "8"
+  },
+  "bytes": 12163
+ },
+ {
+  "file": "assets/audio/music_variants/Lobby_v1.mp3",
+  "name": "Lobby",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, light plucked marimba and pizzicato strings melody, soft ukulele chords, gentle shaker and light claps, warm round bass, very wide stereo, mellow mid-range, no harsh highs, steady energy from start to end with no intro and no ending, instrumental, loopable",
+   "music_length_ms": 48000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 769088
+ },
+ {
+  "file": "assets/audio/music_variants/Lobby2_v1.mp3",
+  "name": "Lobby2",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable",
+   "music_length_ms": 48000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 769506
  }
 ]

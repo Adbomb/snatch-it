@@ -68,5 +68,41 @@
  "Yank": {
   "text": "quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound",
   "seconds": 0.6
+ },
+ "Tick": {
+  "text": "single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound",
+  "seconds": 0.5,
+  "ref": "54.39-54.50"
+ },
+ "Riser": {
+  "text": "suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental",
+  "seconds": 2.5,
+  "ref": "59.35-61.85"
+ },
+ "RevealHit": {
+  "text": "reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental",
+  "seconds": 2.0,
+  "ref": "61.90-63.75"
+ },
+ "LandChime": {
+  "text": "short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound",
+  "seconds": 0.5,
+  "ref": "92.00-92.35"
+ },
+ "Ambience": {
+  "text": "quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop",
+  "seconds": 4.0,
+  "loop": true,
+  "ref": "54.52-54.72"
+ },
+ "TrainPop": {
+  "text": "short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap",
+  "seconds": 0.5,
+  "ref": "7.15-7.25"
+ },
+ "LevelUp": {
+  "text": "short bright level up ding, sparkling high bell chime, quick shimmer, game reward",
+  "seconds": 0.7,
+  "ref": "17.85-18.15"
  }
 }

@@ -1,0 +1,16 @@
+{
+ "Lobby": {
+  "text": "cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, light plucked marimba and pizzicato strings melody, soft ukulele chords, gentle shaker and light claps, warm round bass, very wide stereo, mellow mid-range, no harsh highs, steady energy from start to end with no intro and no ending, instrumental, loopable",
+  "seconds": 48,
+  "bpm": 144,
+  "key": "C major",
+  "ref": "0-53, 67-79, 104-112 (замер: 144 BPM, до мажор / фа мажор, широкое стерео, середина 400–1500 Гц, мало верхов)"
+ },
+ "Lobby2": {
+  "text": "cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable",
+  "seconds": 48,
+  "bpm": 144,
+  "key": "C major",
+  "ref": "0-53, 67-79, 104-112 (замер: 144 BPM, до мажор / фа мажор, широкое стерео, середина 400–1500 Гц, мало верхов)"
+ }
+}

@@ -1,0 +1,219 @@
+{
+ "Tick": {
+  "ref": "54.39-54.50",
+  "ref_len": 0.1,
+  "best": "Tick_v4.mp3",
+  "variants": {
+   "Tick_v1.mp3": {
+    "score": 21.79,
+    "spectrum_db": 18.4,
+    "envelope_db": 2.4,
+    "length": 0.22
+   },
+   "Tick_v2.mp3": {
+    "score": 27.63,
+    "spectrum_db": 26.4,
+    "envelope_db": 2.4,
+    "length": 0.0
+   },
+   "Tick_v3.mp3": {
+    "score": 26.34,
+    "spectrum_db": 19.2,
+    "envelope_db": 4.9,
+    "length": 0.47
+   },
+   "Tick_v4.mp3": {
+    "score": 21.59,
+    "spectrum_db": 11.4,
+    "envelope_db": 2.8,
+    "length": 0.88
+   }
+  }
+ },
+ "Riser": {
+  "ref": "59.35-61.85",
+  "ref_len": 2.3,
+  "best": "Riser_v2.mp3",
+  "variants": {
+   "Riser_v1.mp3": {
+    "score": 34.35,
+    "spectrum_db": 27.1,
+    "envelope_db": 8.5,
+    "length": 0.3
+   },
+   "Riser_v2.mp3": {
+    "score": 27.51,
+    "spectrum_db": 17.6,
+    "envelope_db": 8.7,
+    "length": 0.56
+   },
+   "Riser_v3.mp3": {
+    "score": 31.0,
+    "spectrum_db": 26.4,
+    "envelope_db": 8.1,
+    "length": 0.05
+   },
+   "Riser_v4.mp3": {
+    "score": 33.2,
+    "spectrum_db": 26.6,
+    "envelope_db": 8.7,
+    "length": 0.22
+   }
+  }
+ },
+ "RevealHit": {
+  "ref": "61.90-63.75",
+  "ref_len": 1.52,
+  "best": "RevealHit_v4.mp3",
+  "variants": {
+   "RevealHit_v1.mp3": {
+    "score": 29.66,
+    "spectrum_db": 23.2,
+    "envelope_db": 6.9,
+    "length": 0.31
+   },
+   "RevealHit_v2.mp3": {
+    "score": 26.13,
+    "spectrum_db": 17.0,
+    "envelope_db": 9.1,
+    "length": 0.46
+   },
+   "RevealHit_v3.mp3": {
+    "score": 41.76,
+    "spectrum_db": 36.4,
+    "envelope_db": 6.9,
+    "length": 0.19
+   },
+   "RevealHit_v4.mp3": {
+    "score": 20.13,
+    "spectrum_db": 14.3,
+    "envelope_db": 8.3,
+    "length": 0.17
+   }
+  }
+ },
+ "LandChime": {
+  "ref": "92.00-92.35",
+  "ref_len": 0.34,
+  "best": "LandChime_v4.mp3",
+  "variants": {
+   "LandChime_v1.mp3": {
+    "score": 30.19,
+    "spectrum_db": 24.0,
+    "envelope_db": 6.3,
+    "length": 0.3
+   },
+   "LandChime_v2.mp3": {
+    "score": 30.74,
+    "spectrum_db": 27.1,
+    "envelope_db": 3.3,
+    "length": 0.19
+   },
+   "LandChime_v3.mp3": {
+    "score": 30.49,
+    "spectrum_db": 25.3,
+    "envelope_db": 4.4,
+    "length": 0.3
+   },
+   "LandChime_v4.mp3": {
+    "score": 28.85,
+    "spectrum_db": 25.2,
+    "envelope_db": 6.2,
+    "length": 0.06
+   }
+  }
+ },
+ "Ambience": {
+  "ref": "54.52-54.72",
+  "ref_len": 0.2,
+  "best": "Ambience_v2.mp3",
+  "variants": {
+   "Ambience_v1.mp3": {
+    "score": 15.35,
+    "spectrum_db": 15.4,
+    "envelope_db": 0.0,
+    "length": 0.0
+   },
+   "Ambience_v2.mp3": {
+    "score": 12.36,
+    "spectrum_db": 12.4,
+    "envelope_db": 0.0,
+    "length": 0.0
+   },
+   "Ambience_v3.mp3": {
+    "score": 13.64,
+    "spectrum_db": 13.6,
+    "envelope_db": 0.0,
+    "length": 0.0
+   },
+   "Ambience_v4.mp3": {
+    "score": 15.81,
+    "spectrum_db": 15.8,
+    "envelope_db": 0.0,
+    "length": 0.0
+   }
+  }
+ },
+ "TrainPop": {
+  "ref": "7.15-7.25",
+  "ref_len": 0.08,
+  "best": "TrainPop_v1.mp3",
+  "variants": {
+   "TrainPop_v1.mp3": {
+    "score": 12.71,
+    "spectrum_db": 6.0,
+    "envelope_db": 7.7,
+    "length": 0.29
+   },
+   "TrainPop_v2.mp3": {
+    "score": 20.67,
+    "spectrum_db": 12.2,
+    "envelope_db": 8.8,
+    "length": 0.41
+   },
+   "TrainPop_v3.mp3": {
+    "score": 24.39,
+    "spectrum_db": 11.3,
+    "envelope_db": 10.1,
+    "length": 0.81
+   },
+   "TrainPop_v4.mp3": {
+    "score": 30.03,
+    "spectrum_db": 13.1,
+    "envelope_db": 10.3,
+    "length": 1.18
+   }
+  }
+ },
+ "LevelUp": {
+  "ref": "17.85-18.15",
+  "ref_len": 0.28,
+  "best": "LevelUp_v2.mp3",
+  "variants": {
+   "LevelUp_v1.mp3": {
+    "score": 28.68,
+    "spectrum_db": 19.9,
+    "envelope_db": 6.8,
+    "length": 0.54
+   },
+   "LevelUp_v2.mp3": {
+    "score": 22.64,
+    "spectrum_db": 17.0,
+    "envelope_db": 7.3,
+    "length": 0.19
+   },
+   "LevelUp_v3.mp3": {
+    "score": 24.16,
+    "spectrum_db": 16.6,
+    "envelope_db": 7.9,
+    "length": 0.36
+   },
+   "LevelUp_v4.mp3": {
+    "score": 28.13,
+    "spectrum_db": 16.8,
+    "envelope_db": 4.9,
+    "length": 0.89
+   }
+  }
+ }
+}

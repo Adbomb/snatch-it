@@ -31,15 +31,22 @@ PICK = os.path.join(ROOT, "scripts", "audio", "sfx_pick.json")
 LEVELS = os.path.join(ROOT, "scripts", "audio", "sfx_levels.json")
 RATE = 44100
 CEIL = -1.0  # dBTP
-MONO = {"Beam", "Crack", "Yank", "Wobble", "Roar"}
+MONO = {"Beam", "Crack", "Yank", "Wobble", "Roar", "Tick", "TrainPop"}
 CHOICE = {}  # имя → номер варианта, если владелец назвал (иначе — по замерам)
 FADE_IN, FADE_OUT, XFADE = 0.004, 0.010, 0.080
 
 
 def target(name, spec):
     """(вид замера, цель LUFS)."""
+    if name == "Ambience":  # ветер под тиканьем (образец: −38 дБ против −13 у тиканья)
+        return "integrated", -32.0
     if spec.get("loop"):
         return "integrated", -20.0
+    # звуки по образцу владельца (2026-11-29): уровни — как в образце относительно друг друга
+    if name == "Tick":
+        return "short_max", -16.0
+    if name in ("Riser", "RevealHit"):
+        return "short_max", -12.0
     if name.startswith("Fanfare") or name == "Caught":
         return "short_max", -12.0
     if name == "Land":
@@ -176,47 +183,52 @@ def seam(x):
     return float(np.max(np.abs(x[0] - x[-1])))
 
 
-pick = json.load(open(PICK, encoding="utf-8")) if os.path.exists(PICK) else {}
-levels = {}
-for name, spec in PROMPTS.items():
-    kind, goal = target(name, spec)
-    loop = bool(spec.get("loop"))
-    old_path = os.path.join(OUT, name + ".ogg")
-    before = None
-    if os.path.exists(old_path):
-        ob = read(old_path)
-        before = {"lufs": round(lufs(ob, kind), 1), "tp": round(true_peak(ob), 1),
-                  "seam": round(seam(ob), 3) if loop else None, "ch": ob.shape[1]}
-    best = (f"{name}_v{CHOICE[name]}.mp3" if name in CHOICE else pick.get(name, {}).get("best"))
-    x = read(os.path.join(VAR, best))
-    if name in MONO:
-        x = x.mean(axis=1, keepdims=True)
-    elif x.shape[1] == 1:
-        x = np.repeat(x, 2, axis=1)
-    x = fades(x, loop)
-    src = x
-    ceil = CEIL - 0.3  # запас на кодек
-    for _attempt in range(4):
-        gain = 10 ** ((goal - lufs(src, kind)) / 20)
-        y = src
-        for _ in range(60):
-            y = src * gain
-            if true_peak(y) > ceil:
-                y = limit(y, ceil)
-            err = goal - lufs(y, kind)
-            if abs(err) < 0.2:
+def main():
+    pick = json.load(open(PICK, encoding="utf-8")) if os.path.exists(PICK) else {}
+    levels = {}
+    for name, spec in PROMPTS.items():
+        kind, goal = target(name, spec)
+        loop = bool(spec.get("loop"))
+        old_path = os.path.join(OUT, name + ".ogg")
+        before = None
+        if os.path.exists(old_path):
+            ob = read(old_path)
+            before = {"lufs": round(lufs(ob, kind), 1), "tp": round(true_peak(ob), 1),
+                      "seam": round(seam(ob), 3) if loop else None, "ch": ob.shape[1]}
+        best = (f"{name}_v{CHOICE[name]}.mp3" if name in CHOICE else pick.get(name, {}).get("best"))
+        x = read(os.path.join(VAR, best))
+        if name in MONO:
+            x = x.mean(axis=1, keepdims=True)
+        elif x.shape[1] == 1:
+            x = np.repeat(x, 2, axis=1)
+        x = fades(x, loop)
+        src = x
+        ceil = CEIL - 0.3  # запас на кодек
+        for _attempt in range(4):
+            gain = 10 ** ((goal - lufs(src, kind)) / 20)
+            y = src
+            for _ in range(60):
+                y = src * gain
+                if true_peak(y) > ceil:
+                    y = limit(y, ceil)
+                err = goal - lufs(y, kind)
+                if abs(err) < 0.2:
+                    break
+                gain *= 10 ** (err / 20)  # лимитер срезал громкость — прибавить до цели
+            write(old_path, y)
+            fin = read(old_path)
+            tp = true_peak(fin)
+            if tp <= CEIL:
                 break
-            gain *= 10 ** (err / 20)  # лимитер срезал громкость — прибавить до цели
-        write(old_path, y)
-        fin = read(old_path)
-        tp = true_peak(fin)
-        if tp <= CEIL:
-            break
-        ceil -= tp - CEIL + 0.2  # кодек поднял пик — потолок ниже и заново
-    after = {"lufs": round(lufs(fin, kind), 1), "tp": round(tp, 1),
-             "seam": round(seam(fin), 3) if loop else None, "ch": fin.shape[1]}
-    levels[name] = {"variant": best, "measure": kind, "target": goal, "before": before, "after": after,
-                    "dur": round(len(fin) / RATE, 2)}
-    print("LEVEL", name, best, before, "→", after)
-json.dump(levels, open(LEVELS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("ГОТОВО", len(levels))
+            ceil -= tp - CEIL + 0.2  # кодек поднял пик — потолок ниже и заново
+        after = {"lufs": round(lufs(fin, kind), 1), "tp": round(tp, 1),
+                 "seam": round(seam(fin), 3) if loop else None, "ch": fin.shape[1]}
+        levels[name] = {"variant": best, "measure": kind, "target": goal, "before": before, "after": after,
+                        "dur": round(len(fin) / RATE, 2)}
+        print("LEVEL", name, best, before, "→", after)
+    json.dump(levels, open(LEVELS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("ГОТОВО", len(levels))
+
+
+if __name__ == "__main__":
+    main()
