@@ -140,5 +140,90 @@
  "Shimmer": {
   "text": "bright magical sparkle shimmer tail, glittering chimes fading out, short, game reward",
   "seconds": 1.5
+ },
+ "LandR": {
+  "text": "cartoon ball landing with a soft bouncy thump and a tiny twinkle, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.8
+ },
+ "DingR": {
+  "text": "single bright reward ding, clear bell chime with a little sparkle, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.9
+ },
+ "PullR": {
+  "text": "rising magical cartoon whoosh, something sucked into a capsule, swirly and bright, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 1.4
+ },
+ "PopR": {
+  "text": "cartoon cork pop into a capsule, bouncy plop, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.6
+ },
+ "RiserR": {
+  "text": "rising sparkly glockenspiel and bell arpeggio build-up, cartoon reward anticipation, getting brighter and faster, ends at the peak with no tail, bright mobile game sound",
+  "seconds": 3.0
+ },
+ "RevealBoomR": {
+  "text": "deep soft bass boom followed by a bright cartoon ta-da chime with sparkles, reward reveal, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 2.0
+ },
+ "YankR": {
+  "text": "quick cartoon tug whoosh with a springy boing, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.5
+ },
+ "SkidR": {
+  "text": "cartoon feet skidding with a comedic squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.6
+ },
+ "ScratchR": {
+  "text": "cartoon claws scrabbling with a funny scratchy squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.6
+ },
+ "WobbleR": {
+  "text": "small cartoon boing wobble of a toy capsule, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.5
+ },
+ "ClickR": {
+  "text": "satisfying click followed by a sparkly ding, capsule locks shut, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.8
+ },
+ "TaDaGoldR": {
+  "text": "short cartoon victory ta-da jingle with bells, coins and sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 2.0
+ },
+ "TaDaMythicR": {
+  "text": "bright magical cartoon victory jingle, plucky glockenspiel and harp-like arpeggio, sparkles, a bit longer, bright mobile game sound, punchy, satisfying",
+  "seconds": 3.0
+ },
+ "TaDaDiamondR": {
+  "text": "dazzling cartoon jackpot jingle, glittering bells, a shower of coins and sparkles, longest and brightest reward, bright mobile game sound, punchy, satisfying",
+  "seconds": 4.0
+ },
+ "BeamR": {
+  "text": "soft magical cartoon tractor beam hum with gentle twinkles, steady, bright mobile game sound, seamless loop",
+  "seconds": 2.0,
+  "loop": true
+ },
+ "RumbleR": {
+  "text": "low soft cartoon ground rumble building up, deep wobbly bass, something big is coming, mobile game sound",
+  "seconds": 3.0
+ },
+ "HeartR": {
+  "text": "two deep soft cartoon heartbeat thumps, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 1.2
+ },
+ "BossLandR": {
+  "text": "huge cartoon low boom of a giant landing, deep bouncy thud with a dust puff, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 1.5
+ },
+ "GrowlR": {
+  "text": "big funny cartoon monster growl, short and grumpy, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 1.2
+ },
+ "SnapR": {
+  "text": "cartoon energy beam snapping with a zappy crack and a pop, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 0.6
+ },
+ "BossTaDaR": {
+  "text": "heavy cartoon victory jingle, low punchy drums and a deep boom, then a bright ta-da with sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+  "seconds": 3.0
  }
 }

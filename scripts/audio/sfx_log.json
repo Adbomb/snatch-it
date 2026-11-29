@@ -2666,5 +2666,1545 @@
    "character-cost": "17"
   },
   "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandR_v1.mp3",
+  "name": "LandR",
+  "variant": 1,
+  "request": {
+   "text": "cartoon ball landing with a soft bouncy thump and a tiny twinkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandR_v2.mp3",
+  "name": "LandR",
+  "variant": 2,
+  "request": {
+   "text": "cartoon ball landing with a soft bouncy thump and a tiny twinkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandR_v3.mp3",
+  "name": "LandR",
+  "variant": 3,
+  "request": {
+   "text": "cartoon ball landing with a soft bouncy thump and a tiny twinkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/LandR_v4.mp3",
+  "name": "LandR",
+  "variant": 4,
+  "request": {
+   "text": "cartoon ball landing with a soft bouncy thump and a tiny twinkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/DingR_v1.mp3",
+  "name": "DingR",
+  "variant": 1,
+  "request": {
+   "text": "single bright reward ding, clear bell chime with a little sparkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "10"
+  },
+  "bytes": 15089
+ },
+ {
+  "file": "assets/audio/sfx_variants/DingR_v2.mp3",
+  "name": "DingR",
+  "variant": 2,
+  "request": {
+   "text": "single bright reward ding, clear bell chime with a little sparkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "10"
+  },
+  "bytes": 15089
+ },
+ {
+  "file": "assets/audio/sfx_variants/DingR_v3.mp3",
+  "name": "DingR",
+  "variant": 3,
+  "request": {
+   "text": "single bright reward ding, clear bell chime with a little sparkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "10"
+  },
+  "bytes": 15089
+ },
+ {
+  "file": "assets/audio/sfx_variants/DingR_v4.mp3",
+  "name": "DingR",
+  "variant": 4,
+  "request": {
+   "text": "single bright reward ding, clear bell chime with a little sparkle, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.9,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "10"
+  },
+  "bytes": 15089
+ },
+ {
+  "file": "assets/audio/sfx_variants/PullR_v1.mp3",
+  "name": "PullR",
+  "variant": 1,
+  "request": {
+   "text": "rising magical cartoon whoosh, something sucked into a capsule, swirly and bright, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "15"
+  },
+  "bytes": 23030
+ },
+ {
+  "file": "assets/audio/sfx_variants/PullR_v2.mp3",
+  "name": "PullR",
+  "variant": 2,
+  "request": {
+   "text": "rising magical cartoon whoosh, something sucked into a capsule, swirly and bright, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "15"
+  },
+  "bytes": 23030
+ },
+ {
+  "file": "assets/audio/sfx_variants/PullR_v3.mp3",
+  "name": "PullR",
+  "variant": 3,
+  "request": {
+   "text": "rising magical cartoon whoosh, something sucked into a capsule, swirly and bright, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "15"
+  },
+  "bytes": 23030
+ },
+ {
+  "file": "assets/audio/sfx_variants/PullR_v4.mp3",
+  "name": "PullR",
+  "variant": 4,
+  "request": {
+   "text": "rising magical cartoon whoosh, something sucked into a capsule, swirly and bright, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "15"
+  },
+  "bytes": 23030
+ },
+ {
+  "file": "assets/audio/sfx_variants/PopR_v1.mp3",
+  "name": "PopR",
+  "variant": 1,
+  "request": {
+   "text": "cartoon cork pop into a capsule, bouncy plop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/PopR_v2.mp3",
+  "name": "PopR",
+  "variant": 2,
+  "request": {
+   "text": "cartoon cork pop into a capsule, bouncy plop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/PopR_v3.mp3",
+  "name": "PopR",
+  "variant": 3,
+  "request": {
+   "text": "cartoon cork pop into a capsule, bouncy plop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/PopR_v4.mp3",
+  "name": "PopR",
+  "variant": 4,
+  "request": {
+   "text": "cartoon cork pop into a capsule, bouncy plop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/RiserR_v1.mp3",
+  "name": "RiserR",
+  "variant": 1,
+  "request": {
+   "text": "rising sparkly glockenspiel and bell arpeggio build-up, cartoon reward anticipation, getting brighter and faster, ends at the peak with no tail, bright mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RiserR_v2.mp3",
+  "name": "RiserR",
+  "variant": 2,
+  "request": {
+   "text": "rising sparkly glockenspiel and bell arpeggio build-up, cartoon reward anticipation, getting brighter and faster, ends at the peak with no tail, bright mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RiserR_v3.mp3",
+  "name": "RiserR",
+  "variant": 3,
+  "request": {
+   "text": "rising sparkly glockenspiel and bell arpeggio build-up, cartoon reward anticipation, getting brighter and faster, ends at the peak with no tail, bright mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RiserR_v4.mp3",
+  "name": "RiserR",
+  "variant": 4,
+  "request": {
+   "text": "rising sparkly glockenspiel and bell arpeggio build-up, cartoon reward anticipation, getting brighter and faster, ends at the peak with no tail, bright mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealBoomR_v1.mp3",
+  "name": "RevealBoomR",
+  "variant": 1,
+  "request": {
+   "text": "deep soft bass boom followed by a bright cartoon ta-da chime with sparkles, reward reveal, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealBoomR_v2.mp3",
+  "name": "RevealBoomR",
+  "variant": 2,
+  "request": {
+   "text": "deep soft bass boom followed by a bright cartoon ta-da chime with sparkles, reward reveal, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealBoomR_v3.mp3",
+  "name": "RevealBoomR",
+  "variant": 3,
+  "request": {
+   "text": "deep soft bass boom followed by a bright cartoon ta-da chime with sparkles, reward reveal, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/RevealBoomR_v4.mp3",
+  "name": "RevealBoomR",
+  "variant": 4,
+  "request": {
+   "text": "deep soft bass boom followed by a bright cartoon ta-da chime with sparkles, reward reveal, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/YankR_v1.mp3",
+  "name": "YankR",
+  "variant": 1,
+  "request": {
+   "text": "quick cartoon tug whoosh with a springy boing, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/YankR_v2.mp3",
+  "name": "YankR",
+  "variant": 2,
+  "request": {
+   "text": "quick cartoon tug whoosh with a springy boing, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/YankR_v3.mp3",
+  "name": "YankR",
+  "variant": 3,
+  "request": {
+   "text": "quick cartoon tug whoosh with a springy boing, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/YankR_v4.mp3",
+  "name": "YankR",
+  "variant": 4,
+  "request": {
+   "text": "quick cartoon tug whoosh with a springy boing, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v1.mp3",
+  "name": "SkidR",
+  "variant": 1,
+  "request": {
+   "text": "cartoon feet skidding with a comedic squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v2.mp3",
+  "name": "SkidR",
+  "variant": 2,
+  "request": {
+   "text": "cartoon feet skidding with a comedic squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v3.mp3",
+  "name": "SkidR",
+  "variant": 3,
+  "request": {
+   "text": "cartoon feet skidding with a comedic squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v4.mp3",
+  "name": "SkidR",
+  "variant": 4,
+  "request": {
+   "text": "cartoon feet skidding with a comedic squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v1.mp3",
+  "name": "ScratchR",
+  "variant": 1,
+  "request": {
+   "text": "cartoon claws scrabbling with a funny scratchy squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v2.mp3",
+  "name": "ScratchR",
+  "variant": 2,
+  "request": {
+   "text": "cartoon claws scrabbling with a funny scratchy squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v3.mp3",
+  "name": "ScratchR",
+  "variant": 3,
+  "request": {
+   "text": "cartoon claws scrabbling with a funny scratchy squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v4.mp3",
+  "name": "ScratchR",
+  "variant": 4,
+  "request": {
+   "text": "cartoon claws scrabbling with a funny scratchy squeak, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/WobbleR_v1.mp3",
+  "name": "WobbleR",
+  "variant": 1,
+  "request": {
+   "text": "small cartoon boing wobble of a toy capsule, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/WobbleR_v2.mp3",
+  "name": "WobbleR",
+  "variant": 2,
+  "request": {
+   "text": "small cartoon boing wobble of a toy capsule, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/WobbleR_v3.mp3",
+  "name": "WobbleR",
+  "variant": 3,
+  "request": {
+   "text": "small cartoon boing wobble of a toy capsule, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/WobbleR_v4.mp3",
+  "name": "WobbleR",
+  "variant": 4,
+  "request": {
+   "text": "small cartoon boing wobble of a toy capsule, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/ClickR_v1.mp3",
+  "name": "ClickR",
+  "variant": 1,
+  "request": {
+   "text": "satisfying click followed by a sparkly ding, capsule locks shut, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/ClickR_v2.mp3",
+  "name": "ClickR",
+  "variant": 2,
+  "request": {
+   "text": "satisfying click followed by a sparkly ding, capsule locks shut, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/ClickR_v3.mp3",
+  "name": "ClickR",
+  "variant": 3,
+  "request": {
+   "text": "satisfying click followed by a sparkly ding, capsule locks shut, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/ClickR_v4.mp3",
+  "name": "ClickR",
+  "variant": 4,
+  "request": {
+   "text": "satisfying click followed by a sparkly ding, capsule locks shut, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.8,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "9"
+  },
+  "bytes": 13835
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaGoldR_v1.mp3",
+  "name": "TaDaGoldR",
+  "variant": 1,
+  "request": {
+   "text": "short cartoon victory ta-da jingle with bells, coins and sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaGoldR_v2.mp3",
+  "name": "TaDaGoldR",
+  "variant": 2,
+  "request": {
+   "text": "short cartoon victory ta-da jingle with bells, coins and sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaGoldR_v3.mp3",
+  "name": "TaDaGoldR",
+  "variant": 3,
+  "request": {
+   "text": "short cartoon victory ta-da jingle with bells, coins and sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaGoldR_v4.mp3",
+  "name": "TaDaGoldR",
+  "variant": 4,
+  "request": {
+   "text": "short cartoon victory ta-da jingle with bells, coins and sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 33061
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaMythicR_v1.mp3",
+  "name": "TaDaMythicR",
+  "variant": 1,
+  "request": {
+   "text": "bright magical cartoon victory jingle, plucky glockenspiel and harp-like arpeggio, sparkles, a bit longer, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaMythicR_v2.mp3",
+  "name": "TaDaMythicR",
+  "variant": 2,
+  "request": {
+   "text": "bright magical cartoon victory jingle, plucky glockenspiel and harp-like arpeggio, sparkles, a bit longer, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaMythicR_v3.mp3",
+  "name": "TaDaMythicR",
+  "variant": 3,
+  "request": {
+   "text": "bright magical cartoon victory jingle, plucky glockenspiel and harp-like arpeggio, sparkles, a bit longer, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaMythicR_v4.mp3",
+  "name": "TaDaMythicR",
+  "variant": 4,
+  "request": {
+   "text": "bright magical cartoon victory jingle, plucky glockenspiel and harp-like arpeggio, sparkles, a bit longer, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaDiamondR_v1.mp3",
+  "name": "TaDaDiamondR",
+  "variant": 1,
+  "request": {
+   "text": "dazzling cartoon jackpot jingle, glittering bells, a shower of coins and sparkles, longest and brightest reward, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaDiamondR_v2.mp3",
+  "name": "TaDaDiamondR",
+  "variant": 2,
+  "request": {
+   "text": "dazzling cartoon jackpot jingle, glittering bells, a shower of coins and sparkles, longest and brightest reward, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaDiamondR_v3.mp3",
+  "name": "TaDaDiamondR",
+  "variant": 3,
+  "request": {
+   "text": "dazzling cartoon jackpot jingle, glittering bells, a shower of coins and sparkles, longest and brightest reward, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/TaDaDiamondR_v4.mp3",
+  "name": "TaDaDiamondR",
+  "variant": 4,
+  "request": {
+   "text": "dazzling cartoon jackpot jingle, glittering bells, a shower of coins and sparkles, longest and brightest reward, bright mobile game sound, punchy, satisfying",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v1.mp3",
+  "name": "BeamR",
+  "variant": 1,
+  "request": {
+   "text": "soft magical cartoon tractor beam hum with gentle twinkles, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v2.mp3",
+  "name": "BeamR",
+  "variant": 2,
+  "request": {
+   "text": "soft magical cartoon tractor beam hum with gentle twinkles, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v3.mp3",
+  "name": "BeamR",
+  "variant": 3,
+  "request": {
+   "text": "soft magical cartoon tractor beam hum with gentle twinkles, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v4.mp3",
+  "name": "BeamR",
+  "variant": 4,
+  "request": {
+   "text": "soft magical cartoon tractor beam hum with gentle twinkles, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/RumbleR_v1.mp3",
+  "name": "RumbleR",
+  "variant": 1,
+  "request": {
+   "text": "low soft cartoon ground rumble building up, deep wobbly bass, something big is coming, mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RumbleR_v2.mp3",
+  "name": "RumbleR",
+  "variant": 2,
+  "request": {
+   "text": "low soft cartoon ground rumble building up, deep wobbly bass, something big is coming, mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RumbleR_v3.mp3",
+  "name": "RumbleR",
+  "variant": 3,
+  "request": {
+   "text": "low soft cartoon ground rumble building up, deep wobbly bass, something big is coming, mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/RumbleR_v4.mp3",
+  "name": "RumbleR",
+  "variant": 4,
+  "request": {
+   "text": "low soft cartoon ground rumble building up, deep wobbly bass, something big is coming, mobile game sound",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/HeartR_v1.mp3",
+  "name": "HeartR",
+  "variant": 1,
+  "request": {
+   "text": "two deep soft cartoon heartbeat thumps, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/HeartR_v2.mp3",
+  "name": "HeartR",
+  "variant": 2,
+  "request": {
+   "text": "two deep soft cartoon heartbeat thumps, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/HeartR_v3.mp3",
+  "name": "HeartR",
+  "variant": 3,
+  "request": {
+   "text": "two deep soft cartoon heartbeat thumps, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/HeartR_v4.mp3",
+  "name": "HeartR",
+  "variant": 4,
+  "request": {
+   "text": "two deep soft cartoon heartbeat thumps, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossLandR_v1.mp3",
+  "name": "BossLandR",
+  "variant": 1,
+  "request": {
+   "text": "huge cartoon low boom of a giant landing, deep bouncy thud with a dust puff, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossLandR_v2.mp3",
+  "name": "BossLandR",
+  "variant": 2,
+  "request": {
+   "text": "huge cartoon low boom of a giant landing, deep bouncy thud with a dust puff, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossLandR_v3.mp3",
+  "name": "BossLandR",
+  "variant": 3,
+  "request": {
+   "text": "huge cartoon low boom of a giant landing, deep bouncy thud with a dust puff, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossLandR_v4.mp3",
+  "name": "BossLandR",
+  "variant": 4,
+  "request": {
+   "text": "huge cartoon low boom of a giant landing, deep bouncy thud with a dust puff, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "17"
+  },
+  "bytes": 24702
+ },
+ {
+  "file": "assets/audio/sfx_variants/GrowlR_v1.mp3",
+  "name": "GrowlR",
+  "variant": 1,
+  "request": {
+   "text": "big funny cartoon monster growl, short and grumpy, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/GrowlR_v2.mp3",
+  "name": "GrowlR",
+  "variant": 2,
+  "request": {
+   "text": "big funny cartoon monster growl, short and grumpy, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/GrowlR_v3.mp3",
+  "name": "GrowlR",
+  "variant": 3,
+  "request": {
+   "text": "big funny cartoon monster growl, short and grumpy, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/GrowlR_v4.mp3",
+  "name": "GrowlR",
+  "variant": 4,
+  "request": {
+   "text": "big funny cartoon monster growl, short and grumpy, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 1.2,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "13"
+  },
+  "bytes": 20105
+ },
+ {
+  "file": "assets/audio/sfx_variants/SnapR_v1.mp3",
+  "name": "SnapR",
+  "variant": 1,
+  "request": {
+   "text": "cartoon energy beam snapping with a zappy crack and a pop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SnapR_v2.mp3",
+  "name": "SnapR",
+  "variant": 2,
+  "request": {
+   "text": "cartoon energy beam snapping with a zappy crack and a pop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SnapR_v3.mp3",
+  "name": "SnapR",
+  "variant": 3,
+  "request": {
+   "text": "cartoon energy beam snapping with a zappy crack and a pop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SnapR_v4.mp3",
+  "name": "SnapR",
+  "variant": 4,
+  "request": {
+   "text": "cartoon energy beam snapping with a zappy crack and a pop, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossTaDaR_v1.mp3",
+  "name": "BossTaDaR",
+  "variant": 1,
+  "request": {
+   "text": "heavy cartoon victory jingle, low punchy drums and a deep boom, then a bright ta-da with sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossTaDaR_v2.mp3",
+  "name": "BossTaDaR",
+  "variant": 2,
+  "request": {
+   "text": "heavy cartoon victory jingle, low punchy drums and a deep boom, then a bright ta-da with sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossTaDaR_v3.mp3",
+  "name": "BossTaDaR",
+  "variant": 3,
+  "request": {
+   "text": "heavy cartoon victory jingle, low punchy drums and a deep boom, then a bright ta-da with sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/sfx_variants/BossTaDaR_v4.mp3",
+  "name": "BossTaDaR",
+  "variant": 4,
+  "request": {
+   "text": "heavy cartoon victory jingle, low punchy drums and a deep boom, then a bright ta-da with sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 3.0,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "33"
+  },
+  "bytes": 48944
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR1_v1.mp3",
+  "name": "LobbyR1",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, plucked marimba lead, ukulele chords, light claps",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR2_v1.mp3",
+  "name": "LobbyR2",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, bright xylophone lead, pizzicato strings, soft shaker",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR3_v1.mp3",
+  "name": "LobbyR3",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, toy piano melody, bouncy bass, finger snaps",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR4_v1.mp3",
+  "name": "LobbyR4",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, steel drum lead, ukulele strums, light bongos",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR5_v1.mp3",
+  "name": "LobbyR5",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, whistled-like synth lead, plucky guitar, tambourine",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR6_v1.mp3",
+  "name": "LobbyR6",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, glockenspiel melody, staccato strings, kick and claps",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR7_v1.mp3",
+  "name": "LobbyR7",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, chiptune-flavoured square lead blended with marimba, bouncy bass",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR8_v1.mp3",
+  "name": "LobbyR8",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, kalimba melody, warm round bass, soft hand percussion",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR9_v1.mp3",
+  "name": "LobbyR9",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, bright electric piano melody, funky plucked bass, light drums",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 960514
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR10_v1.mp3",
+  "name": "LobbyR10",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, recorder-like flute melody, acoustic guitar, playful percussion",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR11_v1.mp3",
+  "name": "LobbyR11",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, bouncy synth pluck lead, sub bass, crisp claps, sparkly chimes",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
+ },
+ {
+  "file": "assets/audio/music_variants/LobbyR12_v1.mp3",
+  "name": "LobbyR12",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "cheerful bouncy simple bright background music for a cartoon mobile game lobby, 144 BPM, C major, catchy short melody, light and happy, steady groove, instrumental, no vocals, banjo and marimba duet, upbeat bass, simple beat",
+   "music_length_ms": 60000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 961350
  }
 ]

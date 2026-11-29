@@ -1,0 +1,36 @@
+{
+ "classes": {
+  "LandR": "pop",
+  "DingR": "ding",
+  "PullR": "whoosh",
+  "PopR": "pop",
+  "RiserR": "sparkle",
+  "RevealBoomR": "boom",
+  "YankR": "whoosh",
+  "SkidR": "pop",
+  "ScratchR": "pop",
+  "WobbleR": "pop",
+  "ClickR": "ding",
+  "TaDaGoldR": "jingle",
+  "TaDaMythicR": "jingle",
+  "TaDaDiamondR": "jingle",
+  "BeamR": "whoosh",
+  "RumbleR": "boom",
+  "HeartR": "boom",
+  "BossLandR": "boom",
+  "GrowlR": "boom",
+  "SnapR": "pop",
+  "BossTaDaR": "jingle"
+ },
+ "thresholds": {
+  "PQ": 7.0,
+  "CE": {
+   "pop": 3.4,
+   "ding": 3.9,
+   "whoosh": 2.6,
+   "boom": 5.0,
+   "jingle": 6.0,
+   "sparkle": 3.0
+  }
+ }
+}

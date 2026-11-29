@@ -1,0 +1,953 @@
+{
+ "LandR": {
+  "class": "pop",
+  "pick": "LandR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "LandR_v2.mp3",
+   "sim": 0.189,
+   "PQ": 6.34,
+   "CE": 3.56,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "LandR_v1.mp3",
+    "sim": 0.096,
+    "PQ": 6.06,
+    "CE": 3.24,
+    "ok": false
+   },
+   {
+    "file": "LandR_v2.mp3",
+    "sim": 0.189,
+    "PQ": 6.34,
+    "CE": 3.56,
+    "ok": false
+   },
+   {
+    "file": "LandR_v3.mp3",
+    "sim": 0.136,
+    "PQ": 5.57,
+    "CE": 3.26,
+    "ok": false
+   },
+   {
+    "file": "LandR_v4.mp3",
+    "sim": 0.156,
+    "PQ": 5.73,
+    "CE": 3.42,
+    "ok": false
+   }
+  ]
+ },
+ "DingR": {
+  "class": "ding",
+  "pick": "DingR_v3.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "DingR_v3.mp3",
+   "sim": 0.428,
+   "PQ": 7.42,
+   "CE": 4.39,
+   "ok": true
+  },
+  "best_library": {
+   "asset": 9126073001,
+   "file": "ding_ding4.wav",
+   "sim": 0.093,
+   "PQ": 7.7,
+   "CE": 4.36
+  },
+  "variants": [
+   {
+    "file": "DingR_v1.mp3",
+    "sim": 0.42,
+    "PQ": 7.59,
+    "CE": 3.62,
+    "ok": false
+   },
+   {
+    "file": "DingR_v2.mp3",
+    "sim": 0.485,
+    "PQ": 6.59,
+    "CE": 3.34,
+    "ok": false
+   },
+   {
+    "file": "DingR_v3.mp3",
+    "sim": 0.428,
+    "PQ": 7.42,
+    "CE": 4.39,
+    "ok": true
+   },
+   {
+    "file": "DingR_v4.mp3",
+    "sim": 0.486,
+    "PQ": 6.6,
+    "CE": 3.44,
+    "ok": false
+   }
+  ]
+ },
+ "PullR": {
+  "class": "whoosh",
+  "pick": "PullR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "PullR_v2.mp3",
+   "sim": 0.253,
+   "PQ": 7.68,
+   "CE": 3.95,
+   "ok": true
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "PullR_v1.mp3",
+    "sim": 0.258,
+    "PQ": 6.97,
+    "CE": 3.48,
+    "ok": false
+   },
+   {
+    "file": "PullR_v2.mp3",
+    "sim": 0.253,
+    "PQ": 7.68,
+    "CE": 3.95,
+    "ok": true
+   },
+   {
+    "file": "PullR_v3.mp3",
+    "sim": 0.09,
+    "PQ": 6.11,
+    "CE": 3.37,
+    "ok": false
+   },
+   {
+    "file": "PullR_v4.mp3",
+    "sim": 0.112,
+    "PQ": 6.65,
+    "CE": 3.2,
+    "ok": false
+   }
+  ]
+ },
+ "PopR": {
+  "class": "pop",
+  "pick": "PopR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "PopR_v2.mp3",
+   "sim": 0.711,
+   "PQ": 8.35,
+   "CE": 4.05,
+   "ok": true
+  },
+  "best_library": {
+   "asset": 9119668978,
+   "file": "pop_pop_suction3.wav",
+   "sim": 0.168,
+   "PQ": 8.23,
+   "CE": 4.07
+  },
+  "variants": [
+   {
+    "file": "PopR_v1.mp3",
+    "sim": 0.554,
+    "PQ": 8.34,
+    "CE": 4.87,
+    "ok": true
+   },
+   {
+    "file": "PopR_v2.mp3",
+    "sim": 0.711,
+    "PQ": 8.35,
+    "CE": 4.05,
+    "ok": true
+   },
+   {
+    "file": "PopR_v3.mp3",
+    "sim": 0.617,
+    "PQ": 8.46,
+    "CE": 4.59,
+    "ok": true
+   },
+   {
+    "file": "PopR_v4.mp3",
+    "sim": 0.625,
+    "PQ": 8.12,
+    "CE": 4.0,
+    "ok": true
+   }
+  ]
+ },
+ "RiserR": {
+  "class": "sparkle",
+  "pick": "RiserR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "RiserR_v2.mp3",
+   "sim": 0.033,
+   "PQ": 7.99,
+   "CE": 4.53,
+   "ok": true
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "RiserR_v1.mp3",
+    "sim": 0.024,
+    "PQ": 8.14,
+    "CE": 4.31,
+    "ok": true
+   },
+   {
+    "file": "RiserR_v2.mp3",
+    "sim": 0.033,
+    "PQ": 7.99,
+    "CE": 4.53,
+    "ok": true
+   },
+   {
+    "file": "RiserR_v3.mp3",
+    "sim": 0.013,
+    "PQ": 7.84,
+    "CE": 4.32,
+    "ok": true
+   },
+   {
+    "file": "RiserR_v4.mp3",
+    "sim": 0.022,
+    "PQ": 7.97,
+    "CE": 4.3,
+    "ok": true
+   }
+  ]
+ },
+ "RevealBoomR": {
+  "class": "boom",
+  "pick": 1841488866,
+  "source": "Roblox library",
+  "best_ours": {
+   "file": "RevealBoomR_v1.mp3",
+   "sim": 0.476,
+   "PQ": 8.32,
+   "CE": 5.2,
+   "ok": true
+  },
+  "best_library": {
+   "asset": 1841488866,
+   "file": "boom_bigbang.wav",
+   "sim": 0.573,
+   "PQ": 7.84,
+   "CE": 5.84
+  },
+  "variants": [
+   {
+    "file": "RevealBoomR_v1.mp3",
+    "sim": 0.476,
+    "PQ": 8.32,
+    "CE": 5.2,
+    "ok": true
+   },
+   {
+    "file": "RevealBoomR_v2.mp3",
+    "sim": 0.346,
+    "PQ": 8.47,
+    "CE": 4.5,
+    "ok": false
+   },
+   {
+    "file": "RevealBoomR_v3.mp3",
+    "sim": 0.515,
+    "PQ": 7.97,
+    "CE": 4.79,
+    "ok": false
+   },
+   {
+    "file": "RevealBoomR_v4.mp3",
+    "sim": 0.464,
+    "PQ": 8.21,
+    "CE": 5.57,
+    "ok": true
+   }
+  ]
+ },
+ "YankR": {
+  "class": "whoosh",
+  "pick": "YankR_v1.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "YankR_v1.mp3",
+   "sim": 0.333,
+   "PQ": 7.41,
+   "CE": 3.57,
+   "ok": true
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "YankR_v1.mp3",
+    "sim": 0.333,
+    "PQ": 7.41,
+    "CE": 3.57,
+    "ok": true
+   },
+   {
+    "file": "YankR_v2.mp3",
+    "sim": 0.276,
+    "PQ": 7.62,
+    "CE": 2.87,
+    "ok": true
+   },
+   {
+    "file": "YankR_v3.mp3",
+    "sim": 0.086,
+    "PQ": 7.17,
+    "CE": 4.01,
+    "ok": true
+   },
+   {
+    "file": "YankR_v4.mp3",
+    "sim": 0.163,
+    "PQ": 6.24,
+    "CE": 3.19,
+    "ok": false
+   }
+  ]
+ },
+ "SkidR": {
+  "class": "pop",
+  "pick": "SkidR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "SkidR_v2.mp3",
+   "sim": 0.214,
+   "PQ": 7.19,
+   "CE": 4.09,
+   "ok": true
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "SkidR_v1.mp3",
+    "sim": 0.256,
+    "PQ": 6.53,
+    "CE": 2.05,
+    "ok": false
+   },
+   {
+    "file": "SkidR_v2.mp3",
+    "sim": 0.214,
+    "PQ": 7.19,
+    "CE": 4.09,
+    "ok": true
+   },
+   {
+    "file": "SkidR_v3.mp3",
+    "sim": 0.166,
+    "PQ": 7.21,
+    "CE": 3.05,
+    "ok": false
+   },
+   {
+    "file": "SkidR_v4.mp3",
+    "sim": 0.214,
+    "PQ": 6.89,
+    "CE": 2.99,
+    "ok": false
+   }
+  ]
+ },
+ "ScratchR": {
+  "class": "pop",
+  "pick": "ScratchR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "ScratchR_v2.mp3",
+   "sim": 0.155,
+   "PQ": 6.98,
+   "CE": 3.23,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "ScratchR_v1.mp3",
+    "sim": 0.18,
+    "PQ": 6.24,
+    "CE": 3.29,
+    "ok": false
+   },
+   {
+    "file": "ScratchR_v2.mp3",
+    "sim": 0.155,
+    "PQ": 6.98,
+    "CE": 3.23,
+    "ok": false
+   },
+   {
+    "file": "ScratchR_v3.mp3",
+    "sim": 0.122,
+    "PQ": 6.33,
+    "CE": 3.24,
+    "ok": false
+   },
+   {
+    "file": "ScratchR_v4.mp3",
+    "sim": 0.202,
+    "PQ": 6.29,
+    "CE": 3.2,
+    "ok": false
+   }
+  ]
+ },
+ "WobbleR": {
+  "class": "pop",
+  "pick": "WobbleR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "WobbleR_v2.mp3",
+   "sim": 0.531,
+   "PQ": 7.85,
+   "CE": 4.29,
+   "ok": true
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "WobbleR_v1.mp3",
+    "sim": 0.381,
+    "PQ": 8.08,
+    "CE": 4.47,
+    "ok": true
+   },
+   {
+    "file": "WobbleR_v2.mp3",
+    "sim": 0.531,
+    "PQ": 7.85,
+    "CE": 4.29,
+    "ok": true
+   },
+   {
+    "file": "WobbleR_v3.mp3",
+    "sim": 0.259,
+    "PQ": 6.97,
+    "CE": 4.06,
+    "ok": false
+   },
+   {
+    "file": "WobbleR_v4.mp3",
+    "sim": 0.285,
+    "PQ": 7.98,
+    "CE": 4.03,
+    "ok": true
+   }
+  ]
+ },
+ "ClickR": {
+  "class": "ding",
+  "pick": "ClickR_v4.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "ClickR_v4.mp3",
+   "sim": 0.346,
+   "PQ": 7.81,
+   "CE": 4.0,
+   "ok": true
+  },
+  "best_library": {
+   "asset": 9126073001,
+   "file": "ding_ding4.wav",
+   "sim": 0.093,
+   "PQ": 7.7,
+   "CE": 4.36
+  },
+  "variants": [
+   {
+    "file": "ClickR_v1.mp3",
+    "sim": 0.292,
+    "PQ": 7.97,
+    "CE": 4.22,
+    "ok": true
+   },
+   {
+    "file": "ClickR_v2.mp3",
+    "sim": 0.319,
+    "PQ": 7.05,
+    "CE": 4.06,
+    "ok": true
+   },
+   {
+    "file": "ClickR_v3.mp3",
+    "sim": 0.34,
+    "PQ": 8.06,
+    "CE": 4.1,
+    "ok": true
+   },
+   {
+    "file": "ClickR_v4.mp3",
+    "sim": 0.346,
+    "PQ": 7.81,
+    "CE": 4.0,
+    "ok": true
+   }
+  ]
+ },
+ "TaDaGoldR": {
+  "class": "jingle",
+  "pick": "TaDaGoldR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "TaDaGoldR_v2.mp3",
+   "sim": 0.729,
+   "PQ": 7.94,
+   "CE": 5.72,
+   "ok": false
+  },
+  "best_library": {
+   "asset": 1840076509,
+   "file": "jingle_throughroof.wav",
+   "sim": 0.682,
+   "PQ": 8.2,
+   "CE": 6.47
+  },
+  "variants": [
+   {
+    "file": "TaDaGoldR_v1.mp3",
+    "sim": 0.629,
+    "PQ": 7.91,
+    "CE": 4.73,
+    "ok": false
+   },
+   {
+    "file": "TaDaGoldR_v2.mp3",
+    "sim": 0.729,
+    "PQ": 7.94,
+    "CE": 5.72,
+    "ok": false
+   },
+   {
+    "file": "TaDaGoldR_v3.mp3",
+    "sim": 0.578,
+    "PQ": 8.08,
+    "CE": 4.66,
+    "ok": false
+   },
+   {
+    "file": "TaDaGoldR_v4.mp3",
+    "sim": 0.674,
+    "PQ": 8.22,
+    "CE": 5.36,
+    "ok": false
+   }
+  ]
+ },
+ "TaDaMythicR": {
+  "class": "jingle",
+  "pick": 9045294353,
+  "source": "Roblox library",
+  "best_ours": {
+   "file": "TaDaMythicR_v3.mp3",
+   "sim": 0.525,
+   "PQ": 8.32,
+   "CE": 5.07,
+   "ok": false
+  },
+  "best_library": {
+   "asset": 9045294353,
+   "file": "jingle_shootingstars.wav",
+   "sim": 0.739,
+   "PQ": 8.2,
+   "CE": 7.07
+  },
+  "variants": [
+   {
+    "file": "TaDaMythicR_v1.mp3",
+    "sim": 0.527,
+    "PQ": 7.57,
+    "CE": 3.8,
+    "ok": false
+   },
+   {
+    "file": "TaDaMythicR_v2.mp3",
+    "sim": 0.472,
+    "PQ": 8.23,
+    "CE": 4.8,
+    "ok": false
+   },
+   {
+    "file": "TaDaMythicR_v3.mp3",
+    "sim": 0.525,
+    "PQ": 8.32,
+    "CE": 5.07,
+    "ok": false
+   },
+   {
+    "file": "TaDaMythicR_v4.mp3",
+    "sim": 0.504,
+    "PQ": 7.67,
+    "CE": 4.11,
+    "ok": false
+   }
+  ]
+ },
+ "TaDaDiamondR": {
+  "class": "jingle",
+  "pick": 1844278029,
+  "source": "Roblox library",
+  "best_ours": {
+   "file": "TaDaDiamondR_v1.mp3",
+   "sim": 0.606,
+   "PQ": 7.79,
+   "CE": 5.92,
+   "ok": false
+  },
+  "best_library": {
+   "asset": 1844278029,
+   "file": "jingle_cartoontime.wav",
+   "sim": 0.779,
+   "PQ": 8.21,
+   "CE": 7.16
+  },
+  "variants": [
+   {
+    "file": "TaDaDiamondR_v1.mp3",
+    "sim": 0.606,
+    "PQ": 7.79,
+    "CE": 5.92,
+    "ok": false
+   },
+   {
+    "file": "TaDaDiamondR_v2.mp3",
+    "sim": 0.532,
+    "PQ": 7.87,
+    "CE": 5.25,
+    "ok": false
+   },
+   {
+    "file": "TaDaDiamondR_v3.mp3",
+    "sim": 0.683,
+    "PQ": 7.68,
+    "CE": 4.92,
+    "ok": false
+   },
+   {
+    "file": "TaDaDiamondR_v4.mp3",
+    "sim": 0.44,
+    "PQ": 6.99,
+    "CE": 4.19,
+    "ok": false
+   }
+  ]
+ },
+ "BeamR": {
+  "class": "whoosh",
+  "pick": "BeamR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "BeamR_v2.mp3",
+   "sim": 0.153,
+   "PQ": 6.44,
+   "CE": 3.29,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "BeamR_v1.mp3",
+    "sim": 0.067,
+    "PQ": 5.55,
+    "CE": 2.94,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v2.mp3",
+    "sim": 0.153,
+    "PQ": 6.44,
+    "CE": 3.29,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v3.mp3",
+    "sim": -0.07,
+    "PQ": 5.06,
+    "CE": 2.66,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v4.mp3",
+    "sim": -0.094,
+    "PQ": 5.22,
+    "CE": 2.55,
+    "ok": false
+   }
+  ]
+ },
+ "RumbleR": {
+  "class": "boom",
+  "pick": "RumbleR_v4.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "RumbleR_v4.mp3",
+   "sim": 0.105,
+   "PQ": 5.69,
+   "CE": 3.19,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "RumbleR_v1.mp3",
+    "sim": 0.152,
+    "PQ": 5.2,
+    "CE": 2.89,
+    "ok": false
+   },
+   {
+    "file": "RumbleR_v2.mp3",
+    "sim": 0.093,
+    "PQ": 5.32,
+    "CE": 2.97,
+    "ok": false
+   },
+   {
+    "file": "RumbleR_v3.mp3",
+    "sim": 0.069,
+    "PQ": 4.93,
+    "CE": 2.59,
+    "ok": false
+   },
+   {
+    "file": "RumbleR_v4.mp3",
+    "sim": 0.105,
+    "PQ": 5.69,
+    "CE": 3.19,
+    "ok": false
+   }
+  ]
+ },
+ "HeartR": {
+  "class": "boom",
+  "pick": "HeartR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "HeartR_v2.mp3",
+   "sim": -0.093,
+   "PQ": 7.18,
+   "CE": 3.63,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "HeartR_v1.mp3",
+    "sim": -0.013,
+    "PQ": 6.6,
+    "CE": 3.36,
+    "ok": false
+   },
+   {
+    "file": "HeartR_v2.mp3",
+    "sim": -0.093,
+    "PQ": 7.18,
+    "CE": 3.63,
+    "ok": false
+   },
+   {
+    "file": "HeartR_v3.mp3",
+    "sim": 0.053,
+    "PQ": 6.06,
+    "CE": 3.57,
+    "ok": false
+   },
+   {
+    "file": "HeartR_v4.mp3",
+    "sim": -0.042,
+    "PQ": 6.18,
+    "CE": 3.53,
+    "ok": false
+   }
+  ]
+ },
+ "BossLandR": {
+  "class": "boom",
+  "pick": "BossLandR_v4.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "BossLandR_v4.mp3",
+   "sim": -0.025,
+   "PQ": 6.96,
+   "CE": 3.44,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "BossLandR_v1.mp3",
+    "sim": 0.032,
+    "PQ": 6.71,
+    "CE": 3.25,
+    "ok": false
+   },
+   {
+    "file": "BossLandR_v2.mp3",
+    "sim": 0.011,
+    "PQ": 6.37,
+    "CE": 3.26,
+    "ok": false
+   },
+   {
+    "file": "BossLandR_v3.mp3",
+    "sim": -0.035,
+    "PQ": 6.15,
+    "CE": 3.26,
+    "ok": false
+   },
+   {
+    "file": "BossLandR_v4.mp3",
+    "sim": -0.025,
+    "PQ": 6.96,
+    "CE": 3.44,
+    "ok": false
+   }
+  ]
+ },
+ "GrowlR": {
+  "class": "boom",
+  "pick": "GrowlR_v2.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "GrowlR_v2.mp3",
+   "sim": 0.155,
+   "PQ": 7.25,
+   "CE": 2.93,
+   "ok": false
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "GrowlR_v1.mp3",
+    "sim": 0.116,
+    "PQ": 7.24,
+    "CE": 2.73,
+    "ok": false
+   },
+   {
+    "file": "GrowlR_v2.mp3",
+    "sim": 0.155,
+    "PQ": 7.25,
+    "CE": 2.93,
+    "ok": false
+   },
+   {
+    "file": "GrowlR_v3.mp3",
+    "sim": 0.08,
+    "PQ": 6.94,
+    "CE": 2.95,
+    "ok": false
+   },
+   {
+    "file": "GrowlR_v4.mp3",
+    "sim": 0.095,
+    "PQ": 6.74,
+    "CE": 3.02,
+    "ok": false
+   }
+  ]
+ },
+ "SnapR": {
+  "class": "pop",
+  "pick": "SnapR_v1.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "SnapR_v1.mp3",
+   "sim": 0.564,
+   "PQ": 7.49,
+   "CE": 3.87,
+   "ok": true
+  },
+  "best_library": null,
+  "variants": [
+   {
+    "file": "SnapR_v1.mp3",
+    "sim": 0.564,
+    "PQ": 7.49,
+    "CE": 3.87,
+    "ok": true
+   },
+   {
+    "file": "SnapR_v2.mp3",
+    "sim": 0.384,
+    "PQ": 6.87,
+    "CE": 3.44,
+    "ok": false
+   },
+   {
+    "file": "SnapR_v3.mp3",
+    "sim": 0.341,
+    "PQ": 7.06,
+    "CE": 3.69,
+    "ok": true
+   },
+   {
+    "file": "SnapR_v4.mp3",
+    "sim": 0.644,
+    "PQ": 7.67,
+    "CE": 3.29,
+    "ok": false
+   }
+  ]
+ },
+ "BossTaDaR": {
+  "class": "jingle",
+  "pick": "BossTaDaR_v4.mp3",
+  "source": "ElevenLabs",
+  "best_ours": {
+   "file": "BossTaDaR_v4.mp3",
+   "sim": 0.725,
+   "PQ": 8.32,
+   "CE": 6.17,
+   "ok": true
+  },
+  "best_library": {
+   "asset": 9047102381,
+   "file": "boom_gameday.wav",
+   "sim": 0.668,
+   "PQ": 7.85,
+   "CE": 6.14
+  },
+  "variants": [
+   {
+    "file": "BossTaDaR_v1.mp3",
+    "sim": 0.711,
+    "PQ": 8.11,
+    "CE": 5.25,
+    "ok": false
+   },
+   {
+    "file": "BossTaDaR_v2.mp3",
+    "sim": 0.688,
+    "PQ": 7.84,
+    "CE": 5.32,
+    "ok": false
+   },
+   {
+    "file": "BossTaDaR_v3.mp3",
+    "sim": 0.685,
+    "PQ": 8.12,
+    "CE": 5.71,
+    "ok": false
+   },
+   {
+    "file": "BossTaDaR_v4.mp3",
+    "sim": 0.725,
+    "PQ": 8.32,
+    "CE": 6.17,
+    "ok": true
+   }
+  ]
+ }
+}

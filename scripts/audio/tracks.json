@@ -1,0 +1,287 @@
+{
+ "ShowNormal": {
+  "file": "assets/audio/tracks/ShowNormal.ogg",
+  "seconds": 3.6,
+  "peak_dbfs": -1.82,
+  "hits": [
+   {
+    "t": 0.0,
+    "sound": "LandR"
+   },
+   {
+    "t": 0.58,
+    "sound": "DingR"
+   },
+   {
+    "t": 2.8,
+    "sound": "PopR"
+   }
+  ],
+  "library": []
+ },
+ "ShowGold": {
+  "file": "assets/audio/tracks/ShowGold.ogg",
+  "seconds": 13.0,
+  "peak_dbfs": -1.5,
+  "hits": [
+   {
+    "t": 0.0,
+    "sound": "LandR"
+   },
+   {
+    "t": 3.73,
+    "sound": "RevealBoomR"
+   },
+   {
+    "t": 6.22,
+    "sound": "YankR"
+   },
+   {
+    "t": 6.92,
+    "sound": "SkidR"
+   },
+   {
+    "t": 7.62,
+    "sound": "ScratchR"
+   },
+   {
+    "t": 9.37,
+    "sound": "PopR"
+   },
+   {
+    "t": 9.53,
+    "sound": "TaDaGoldR"
+   },
+   {
+    "t": 9.78,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 10.52,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 11.27,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 11.63,
+    "sound": "ClickR"
+   }
+  ],
+  "library": [
+   {
+    "t": 3.73,
+    "sound": "RevealBoomR",
+    "asset": 1841488866,
+    "gain_db": 0
+   }
+  ]
+ },
+ "ShowMythic": {
+  "file": "assets/audio/tracks/ShowMythic.ogg",
+  "seconds": 13.0,
+  "peak_dbfs": -1.5,
+  "hits": [
+   {
+    "t": 0.0,
+    "sound": "LandR"
+   },
+   {
+    "t": 3.73,
+    "sound": "RevealBoomR"
+   },
+   {
+    "t": 6.22,
+    "sound": "YankR"
+   },
+   {
+    "t": 6.92,
+    "sound": "SkidR"
+   },
+   {
+    "t": 7.62,
+    "sound": "ScratchR"
+   },
+   {
+    "t": 9.37,
+    "sound": "PopR"
+   },
+   {
+    "t": 9.53,
+    "sound": "TaDaMythicR"
+   },
+   {
+    "t": 9.78,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 10.52,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 11.27,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 11.63,
+    "sound": "ClickR"
+   }
+  ],
+  "library": [
+   {
+    "t": 3.73,
+    "sound": "RevealBoomR",
+    "asset": 1841488866,
+    "gain_db": 0
+   },
+   {
+    "t": 9.53,
+    "sound": "TaDaMythicR",
+    "asset": 9045294353,
+    "gain_db": 0
+   }
+  ]
+ },
+ "ShowDiamond": {
+  "file": "assets/audio/tracks/ShowDiamond.ogg",
+  "seconds": 13.5,
+  "peak_dbfs": -1.5,
+  "hits": [
+   {
+    "t": 0.0,
+    "sound": "LandR"
+   },
+   {
+    "t": 3.73,
+    "sound": "RevealBoomR"
+   },
+   {
+    "t": 6.22,
+    "sound": "YankR"
+   },
+   {
+    "t": 6.92,
+    "sound": "SkidR"
+   },
+   {
+    "t": 7.62,
+    "sound": "ScratchR"
+   },
+   {
+    "t": 9.37,
+    "sound": "PopR"
+   },
+   {
+    "t": 9.53,
+    "sound": "TaDaDiamondR"
+   },
+   {
+    "t": 9.78,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 10.52,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 11.27,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 11.63,
+    "sound": "ClickR"
+   }
+  ],
+  "library": [
+   {
+    "t": 3.73,
+    "sound": "RevealBoomR",
+    "asset": 1841488866,
+    "gain_db": 0
+   },
+   {
+    "t": 9.53,
+    "sound": "TaDaDiamondR",
+    "asset": 1844278029,
+    "gain_db": 0
+   }
+  ]
+ },
+ "ShowBoss": {
+  "file": "assets/audio/tracks/ShowBoss.ogg",
+  "seconds": 14.6,
+  "peak_dbfs": -1.5,
+  "hits": [
+   {
+    "t": 0.0,
+    "sound": "RumbleR"
+   },
+   {
+    "t": 0.27,
+    "sound": "HeartR"
+   },
+   {
+    "t": 1.67,
+    "sound": "HeartR"
+   },
+   {
+    "t": 2.94,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 3.13,
+    "sound": "GrowlR"
+   },
+   {
+    "t": 5.74,
+    "sound": "SnapR"
+   },
+   {
+    "t": 6.05,
+    "sound": "GrowlR"
+   },
+   {
+    "t": 8.33,
+    "sound": "SnapR"
+   },
+   {
+    "t": 8.65,
+    "sound": "GrowlR"
+   },
+   {
+    "t": 9.27,
+    "sound": "SnapR"
+   },
+   {
+    "t": 11.53,
+    "sound": "YankR"
+   },
+   {
+    "t": 12.14,
+    "sound": "PopR"
+   },
+   {
+    "t": 12.3,
+    "sound": "BossTaDaR"
+   },
+   {
+    "t": 12.33,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 12.67,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 13.0,
+    "sound": "WobbleR"
+   },
+   {
+    "t": 13.2,
+    "sound": "ClickR"
+   }
+  ],
+  "library": []
+ }
+}

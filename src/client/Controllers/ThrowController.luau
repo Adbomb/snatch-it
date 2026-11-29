@@ -226,9 +226,49 @@ end
 -- играет — отдельная копия.
 local bank: { [string]: Sound } = {}
 
+-- Дорожки показа (дизайнер 2026-11-29): звук сцены — цельной дорожкой по таймлайну (GameConfig.Sounds.Tracks,
+-- scripts/audio/build_tracks.py); пока играет дорожка, отдельные звуки, вошедшие в неё (TRACK_KEYS), молчат, а звуки
+-- библиотеки Roblox (их в дорожку не вклеивают) играют в свои моменты по Asset ID (Sounds.TrackLibrary). Пустой ID
+-- дорожки — прежние отдельные звуки.
+local TRACK_KEYS = {
+	LandChime = true,
+	RevealHit = true,
+	StingReveal = true,
+	Tick = true,
+	Riser = true,
+	Beam = true,
+	Yank = true,
+	Skid = true,
+	Scratch = true,
+	Pop = true,
+	StingGold = true,
+	StingMythic = true,
+	StingDiamond = true,
+	Wobble = true,
+	Click = true,
+	Rumble = true,
+	Heartbeat = true,
+	Land = true,
+	Roar = true,
+	StingBoss = true,
+	BeamSnap = true,
+	Crack = true,
+	StingCaught = true,
+	Caught = true,
+	FanfareGold = true,
+	FanfareMythic = true,
+	FanfareDiamond = true,
+	FanfareBoss = true,
+}
+local trackSound: Sound? = nil
+local trackToken = 0
+local trackBank: { [string]: Sound } = {}
 local function sound(key: string)
 	local id = soundId(key)
 	if not id then
+		return
+	end
+	if trackSound and TRACK_KEYS[key] then
 		return
 	end
 	if ACCENTS[key] then
@@ -260,7 +300,7 @@ end
 local loops: { [string]: Sound } = {}
 local function startLoop(key: string)
 	local id = soundId(key)
-	if not id or loops[key] then
+	if not id or loops[key] or (trackSound and TRACK_KEYS[key]) then
 		return
 	end
 	local s = makeSound(key, id)
@@ -281,7 +321,7 @@ end
 -- Звук с середины файла (нарастание: играет с такого места, чтобы его конец пришёлся на раскрытие).
 local function soundFrom(key: string, offset: number): Sound?
 	local id = soundId(key)
-	if not id then
+	if not id or (trackSound and TRACK_KEYS[key]) then
 		return nil
 	end
 	local s = makeSound(key, id)
@@ -289,6 +329,50 @@ local function soundFrom(key: string, offset: number): Sound?
 	s:Play()
 	Debris:AddItem(s, 10)
 	return s
+end
+
+local function stopTrack()
+	trackToken += 1
+	if trackSound then
+		trackSound:Stop()
+		trackSound = nil
+	end
+end
+
+-- Включить дорожку показа name (с её начала — удар Ловибума или начало второго акта).
+local function playTrack(name: string)
+	stopTrack()
+	local id = (GameConfig.Sounds.Tracks :: any)[name]
+	if type(id) ~= "string" or id == "" then
+		return
+	end
+	local s = trackBank[name]
+	if not s then
+		s = Instance.new("Sound")
+		s.Name = "Track" .. name
+		s.SoundId = id
+		s.Volume = GameConfig.Sounds.TrackVolume
+		s.SoundGroup = showGroup("Показ")
+		s.Parent = SoundService
+		trackBank[name] = s
+	end
+	s.TimePosition = 0
+	s:Play()
+	trackSound = s
+	local token = trackToken
+	for _, hit in (GameConfig.Sounds.TrackLibrary :: any)[name] or {} do
+		task.delay(hit.t, function()
+			if token == trackToken then
+				local h = Instance.new("Sound")
+				h.SoundId = hit.id
+				h.Volume = hit.volume or GameConfig.Sounds.TrackVolume
+				h.SoundGroup = showGroup("Показ")
+				h.Parent = SoundService
+				h:Play()
+				Debris:AddItem(h, 8)
+			end
+		end)
+	end
 end
 
 -- Фанфара экрана выпадения — только Золотой этаж и выше (как в образце: у обычного — тишина после удара раскрытия).
@@ -781,6 +865,7 @@ local function restore()
 	plate = nil
 	plateGlow = nil
 	stopLoop()
+	stopTrack()
 	if riser then
 		riser:Stop()
 		riser = nil
@@ -1196,6 +1281,14 @@ local function stepFlight(dt: number, s: any)
 		-- удар: белый круг по полу и пыль
 		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
 		stopLoop("Flight")
+		-- дорожка показа: обычный — короткая; полное шоу — по этажу (Мифический, Алмазный, остальные — Золотой)
+		if result then
+			local floorTrack = if result.floor == "Diamond"
+				then "ShowDiamond"
+				elseif result.floor == "Mythic" then "ShowMythic"
+				else "ShowGold"
+			playTrack(if isFull(result) then floorTrack else "ShowNormal")
+		end
 		sound("LandChime")
 		MusicController.Stop(0)
 		bed(MIX.Bed)
@@ -1829,6 +1922,7 @@ local function bossSpec(final: boolean): any
 end
 
 function beginBoss(s: any)
+	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
 	if s.beam then
 		s.beam:Destroy()
 		s.beam = nil
