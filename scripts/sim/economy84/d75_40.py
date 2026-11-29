@@ -1,0 +1,353 @@
+"""Экономика D75 на 40 зон (10 биомов × 4 ступени, план docs/ZONES40_PLAN.md, «ок» владельца 2026-11-29): шаг 1 —
+только отчёт владельцу. Модель — та же, что у d75_recalc.py (econ84c: день и ночь, Судная ночь, музей, гантели,
+защита; бросок D75: дальность, удача по глубине, виды «фарм и охота», продажа капсул, запрет одинаковых этажей,
+босс на крыше), отличия:
+  1. 40 зон: ступень I биома N — нынешний порог силы и цена Бума биома N (D56, D61); ступени II–IV делят промежуток
+     до следующего биома поровну в логарифме (у Свалки пороги — поровну по силе); отметки — формула D75; конец трассы
+     15 000 м (сила конца — у обычного игрока, как в d75_recalc).
+  2. Ступень k (0…3) биома: доход наград = доход биома × r^(k/5), r — во сколько раз доход следующего биома больше;
+     удача × (1 / 1.15 / 1.3 / 1.5), шанс босса 1 из 2 500 / 1 900 / 1 400 / 1 000.
+  3. Калибровка: множитель дохода K — по биому (у всех 4 ступеней один), подбирается так, чтобы обычный игрок
+     приходил в ступень I следующего биома к цели плана; K биомов 1–2 = 1.
+Уровни музея, гантели, защита — как прежде (по 10, к зонам не привязаны). Цены и пороги не меняются.
+
+Запуск: python scripts/sim/economy84/d75_40.py [прогонов, по умолчанию 40] [keep] > report_d75_40[_keep].md  (≈ 1 мин)
+"""
+
+import io
+import json
+import math
+import random
+import statistics
+import sys
+from contextlib import redirect_stdout
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+HERE = Path(__file__).parent
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
+
+# ── берём модель d75_recalc.py (без её калибровки и отчёта) ──────────────────────────────────────────────────────────
+_src = (HERE / "d75_recalc.py").read_text(encoding="utf-8")
+_src = _src[: _src.index("cfg74 = variant(False)")]
+_src = _src.replace("sys.stdout.reconfigure(encoding=\"utf-8\")", "")
+M = {"__file__": str(HERE / "d75_recalc.py"), "__name__": "d75_model"}
+with redirect_stdout(io.StringIO()):
+    exec(compile(_src, "d75_recalc", "exec"), M)
+
+ZMAX, BIOMES, STEPS = 40, 10, 4
+NAMES = ["Свалка", "Барахолка", "Подземка", "Пустыня", "Ледник", "Джунгли", "Банк", "Вулкан", "Космопорт", "Замок"]
+ROMAN = ["I", "II", "III", "IV"]
+TIER_LUCK = [1.0, 1.15, 1.3, 1.5]
+TIER_BOSS = [1 / 2500, 1 / 1900, 1 / 1400, 1 / 1000]
+# цель обычного игрока: приход в ступень I биома (план, п. 2); конец трассы — 200 ч
+TARGET_I = {1: 0.0, 2: 0.3, 3: 1.2, 4: 3.5, 5: 8.0, 6: 16.0, 7: 30.0, 8: 55.0, 9: 95.0, 10: 145.0}
+TARGET_END = 200.0
+# утверждённые часы 10 зон (D56) и итог калибровки D75 (report_d75.md) — для сравнения середины игры
+APPROVED = {2: 0.25, 3: 0.6, 4: 2.0, 5: 4.5, 6: 8.5, 7: 14.0, 8: 28.0, 9: 56.0, 10: 84.0}
+D75_10 = {7: 10.1, 8: 22.6, 9: 57.3, 10: 75.7}
+
+
+def biome(z):
+    return (z - 1) // STEPS + 1
+
+
+def step(z):
+    return (z - 1) % STEPS
+
+
+def geo(a, b, k, n=STEPS):
+    return a * (b / a) ** (k / n)
+
+
+# ── таблицы 40 зон из утверждённых 10 ────────────────────────────────────────────────────────────────────────────────
+base = M["variant"](True, {})
+S10 = [0] + list(base["S"][1:10])  # S10[b] — порог силы биома b + 1 (S10[0] = 0 — Свалка)
+END_S_TYP = M["END_S"]["обычный"]
+
+
+def thr_biome(b):
+    """Порог силы ступени I биома b (1…10); для b = 11 — сила конца трассы."""
+    return 0.0 if b == 1 else (S10[b - 1] if b <= BIOMES else END_S_TYP)
+
+
+THR = {}  # THR[z] — сила, с которой долетаешь до зоны z
+for z in range(1, ZMAX + 1):
+    b, k = biome(z), step(z)
+    lo, hi = thr_biome(b), thr_biome(b + 1)
+    THR[z] = lo + (hi - lo) * k / STEPS if b == 1 else geo(lo, hi, k)
+THR[ZMAX + 1] = END_S_TYP
+
+boom10 = base["boom"]
+BOOM = {}
+for z in range(1, ZMAX + 1):
+    b, k = biome(z), step(z)
+    nxt = boom10[b + 1] if b < BIOMES else boom10[b] * 4  # за Замком — тот же шаг ×√2 на ступень
+    BOOM[z] = geo(boom10[b], nxt, k)
+
+# доход ступени: биом × r^(k/5); r — по среднему доходу биомов
+mean10, pool10 = base["mean"], base["pool"]
+
+
+def ratio(b):
+    nb = b + 1 if b < BIOMES else b
+    pb = b if b < BIOMES else b - 1
+    return mean10[nb]["Common"] / mean10[pb]["Common"]
+
+
+MEAN, POOL = {}, {}
+for z in range(1, ZMAX + 1):
+    b, k = biome(z), step(z)
+    f = ratio(b) ** (k / 5)
+    MEAN[z] = {r: v * f for r, v in mean10[b].items()}
+    POOL[z] = {r: [x * f for x in xs] for r, xs in pool10[b].items()}
+
+# ── модель на 40 зон: правки поверх src_d75 ─────────────────────────────────────────────────────────────────────────
+src = M["src_d75"]
+
+
+def patch(text, old, new, count=1):
+    assert text.count(old) == count, (old[:70], text.count(old))
+    return text.replace(old, new)
+
+
+src = patch(src, "tier, short, slots_of, sig2, nice, base_cfg = (ns[k] for k in (",
+            "_TIER10 = None\ntier, short, slots_of, sig2, nice, base_cfg = (ns[k] for k in (")
+src = patch(src, "HACK_B = HACK[:6]", "_TIER10 = tier\ntier = lambda z: _TIER10(BIOME_OF(z))\nHACK_B = HACK[:6]")
+src = patch(src, "if L < 10 else math.inf", "if L < ZMAX else math.inf")
+src = patch(src, "        if L < 10 and S >= need:", "        if L < ZMAX and S >= need:")
+src = patch(src, "            if L == 10:\n", "            if L == ZMAX:\n")
+src = patch(src, "(L == 10 and t - end_t", "(L == ZMAX and t - end_t")
+src = patch(src, "            luck = 1 + LUCK_DEPTH * f\n", "            luck = (1 + LUCK_DEPTH * f) * TIER_LUCK_Z[zone]\n")
+src = patch(src, "            if rng.random() < P_BOSS:", "            if rng.random() < P_BOSS_Z[zone]:")
+# рекорд дальности и первый бросок уровня (что ограничивает — сила или цена)
+src = patch(src, '            stock[(L, kind)] -= 1\n            bonus = 1 + ACC_MAX',
+            '            stock[(L, kind)] -= 1\n            cur.setdefault("first_throw", t)\n            bonus = 1 + ACC_MAX')
+src = patch(src, '                coins -= price\n                cur["lov"] += price\n',
+            '                coins -= price\n                cur["lov"] += price\n'
+            '                cfg["max_price"] = max(cfg.get("max_price", 0.0), price)\n')
+src = patch(src, "        day += 1\n",
+            "        cfg['max_coins'] = max(cfg.get('max_coins', 0.0), coins)\n"
+            "        cfg['max_inc'] = max(cfg.get('max_inc', 0.0), inc)\n        day += 1\n")
+
+MARK = M["MARK"]
+MARK.clear()
+for z in range(1, ZMAX + 1):
+    MARK[z] = M["metres"](THR[z]) if z > 1 else 0.0
+MARK[ZMAX + 1] = M["END_MARK"]
+
+g = {"__file__": str(HERE / "econ84c.py"), "ZMAX": ZMAX, "BIOME_OF": biome,
+     "TIER_LUCK_Z": {z: TIER_LUCK[step(z)] for z in range(1, ZMAX + 1)},
+     "P_BOSS_Z": {z: TIER_BOSS[step(z)] for z in range(1, ZMAX + 1)}}
+for key in ("FLOOR_MULT", "floor_weights", "expected_mult", "creature_weights", "metres", "value", "boss_income",
+            "MARK", "ACC", "ACC_MAX", "KIND_RANGE", "KIND_HUNT", "KINDS", "MIX", "END_S", "LUCK_DEPTH", "T_SCALE",
+            "T_FLY", "T_REVEAL", "T_QUICK", "T_CARRY", "P_BOSS", "SELL_S"):
+    g[key] = M[key]
+exec(compile(src, "econ84c_d75_40", "exec"), g)
+TYP, SKL = g["TYP"], g["SKL"]
+
+# таблицы ценности броска для 40 зон (с удачей ступени)
+GAIN = M["GAIN"]
+GAIN.clear()
+_rng = random.Random(7)
+R = g["R"]
+for z in range(1, ZMAX + 1):
+    for fb in M["F_BUCKETS"]:
+        luck = (1 + M["LUCK_DEPTH"] * fb) * TIER_LUCK[step(z)]
+        for kind in M["KINDS"]:
+            hc, hf = M["KIND_HUNT"][kind]
+            xs = []
+            for _ in range(1500):
+                r = _rng.choices(R, weights=M["creature_weights"](g["tier"](z), R, luck, hc))[0]
+                k = _rng.choices(range(len(M["FLOOR_MULT"])), weights=M["floor_weights"](r, luck, hf))[0]
+                xs.append(_rng.choice(POOL[z][r]) / M["expected_mult"](r) * M["FLOOR_MULT"][k])
+            xs.sort()
+            tail = [0.0] * (len(xs) + 1)
+            for i in range(len(xs) - 1, -1, -1):
+                tail[i] = tail[i + 1] + xs[i]
+            GAIN[(z, fb, kind)] = (xs, tail)
+
+
+def make_cfg(kb):
+    cfg = M["variant"](True, {})
+    cfg["S"] = [None] + [THR[z + 1] for z in range(1, ZMAX + 1)]  # S[L] — порог перехода в зону L + 1
+    cfg["boom"] = dict(BOOM)
+    cfg["mean"], cfg["pool"] = MEAN, POOL
+    cfg["K"] = {z: kb.get(biome(z), 1.0) for z in range(1, ZMAX + 1)}
+    cfg["stats"] = {}
+    return cfg
+
+
+def runs(cfg, sc, seed, n, stop_after=None, endgame_h=0.0):
+    rng = random.Random(seed)
+    sc = {s.name: s for s in (g["TYP"], g["SKL"], g["UNL"])}[sc.name]
+    return [g["simulate3"](cfg, sc, rng, cap_h=700, stop_after=stop_after, endgame_h=endgame_h)[0] for _ in range(n)]
+
+
+def need(cfg, L, sc):
+    return cfg["S"][L] / (1 + M["ACC_MAX"] * M["ACC"][sc.name]) ** 4
+
+
+def arrive(phs, z, cfg, sc):
+    """Час прихода в зону z (конец этапа z − 1), по прогонам; inf — не дошёл."""
+    if z == 1:
+        return [0.0] * len(phs)
+    out = []
+    for ph in phs:
+        L = z - 1
+        ok = len(ph) >= L and ph[L - 1]["L"] == L and ph[L - 1]["S"] >= need(cfg, L, sc)
+        out.append(ph[L - 1]["at"] / 3600 if ok else math.inf)
+    return out
+
+
+def med(xs):
+    return statistics.median(xs)
+
+
+# ── калибровка K по биомам ───────────────────────────────────────────────────────────────────────────────────────────
+KB = {b: 1.0 for b in range(1, BIOMES + 1)}
+bound = {}
+K_MIN, K_MAX = 0.1, 3.0
+# Вариант «как D75» (аргумент keep): у биомов 1–6 — утверждённые множители D75 (Config/Throw.IncomeK), подбираются
+# только биомы 7–10 (ранние цели плана доходом не достигаются — темп там задаёт тренировка силы).
+KEEP = "keep" in sys.argv[2:]
+D75_K = json.loads((HERE / "d75_income_k.json").read_text(encoding="utf-8"))
+if KEEP:
+    for b in range(1, 7):
+        KB[b] = float(D75_K[str(b)])
+for b in range(7 if KEEP else 3, BIOMES):
+    zi = STEPS * b + 1  # ступень I следующего биома
+    target = TARGET_I[b + 1]
+    lo, hi = max(K_MIN, 0.3 * KB[b - 1]), K_MAX
+    for _ in range(9):
+        mid = math.sqrt(lo * hi)
+        KB[b] = mid
+        cfg = make_cfg(KB)
+        m_ = med(arrive(runs(cfg, TYP, 100, 16, stop_after=zi - 1), zi, cfg, TYP))
+        if m_ > target:
+            lo = mid
+        else:
+            hi = mid
+    KB[b] = round(math.sqrt(lo * hi), 3)
+    bound[b] = "низ" if KB[b] <= max(K_MIN, 0.3 * KB[b - 1]) * 1.03 else ("верх" if KB[b] >= K_MAX * 0.97 else "")
+KB[BIOMES] = KB[BIOMES - 1]
+(HERE / ("d75_40_keep_income_k.json" if KEEP else "d75_40_income_k.json")).write_text(json.dumps({str(b): KB[b] for b in KB}, indent=1), encoding="utf-8")
+
+# ── прогоны ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+cfg = make_cfg(KB)
+data, stats = {}, {}
+for sc in (TYP, SKL):
+    cfg_s = make_cfg(KB)
+    data[sc.name] = runs(cfg_s, sc, 100, N, endgame_h=60)
+    stats[sc.name] = cfg_s
+short = g["short"]
+
+# ── отчёт ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+print(f"# Экономика D75 на 40 зон — шаг 1, отчёт владельцу (модель econ84c + бросок D75, {N} прогонов)\n")
+print("Пороги силы ступеней I и цены Бума ступеней I — утверждённые (D56, D61); ступени II–IV — поровну в логарифме до "
+      "следующего биома (план, п. 2). Доход ступени — биом × r^(k/5), удача и шанс босса растут по ступеням (план, "
+      "п. 3–4). Множитель дохода K — по биому, подобран под цели плана. Уровни музея, гантели, защита — как прежде.\n")
+
+print("## Калибровка дохода по биомам\n")
+print("| Биом | K | цель прихода в ступень I следующего биома, ч | примечание |")
+print("|---|---|---|---|")
+for b in range(1, BIOMES + 1):
+    note = {"низ": "нижний предел — цель доходом не достигается (слишком быстро)",
+            "верх": "верхний предел — цель доходом не достигается (слишком медленно)"}.get(bound.get(b, ""), "")
+    tgt = TARGET_I.get(b + 1, TARGET_END)
+    print(f"| {NAMES[b - 1]} | ×{KB[b]:g} | {tgt:g} | {note} |")
+print()
+
+
+def phase_of(ph, z):
+    return ph[z - 1] if len(ph) >= z and ph[z - 1]["L"] == z else None
+
+
+print("## Часы до каждой зоны: медиана (1 из 10 быстрее – 9 из 10 не позже)\n")
+print("«Ждёт денег» — сколько часов после прихода в зону игрок не может купить Ловибум этой ступени (медиана); "
+      "если это больше половины этапа — зону ограничивает **цена**, иначе — **сила** (тренировка).\n")
+print("| Зона | ступень | сила (порог) | Бум | цель | обычный | опытный | этап обычного, ч | ждёт денег, ч | что ограничивает |")
+print("|---|---|---|---|---|---|---|---|---|---|")
+gaps = []
+rows_typ = {}
+LIMIT = {}  # биом → что ограничивает по его ступеням
+for z in range(1, ZMAX + 1):
+    b, k = biome(z), step(z)
+    a_t = arrive(data[TYP.name], z, cfg, TYP)
+    a_s = arrive(data[SKL.name], z, cfg, SKL)
+    nxt = arrive(data[TYP.name], z + 1, cfg, TYP) if z < ZMAX else [math.inf] * len(a_t)
+    phase = [n_ - a_ for a_, n_ in zip(a_t, nxt) if math.isfinite(a_) and math.isfinite(n_)]
+    waits = []
+    for ph in data[TYP.name]:
+        p = phase_of(ph, z)
+        if p and "first_throw" in p:
+            waits.append((p["first_throw"] - p["start"]) / 3600)
+    ph_med = med(phase) if phase else math.nan
+    w_med = med(waits) if waits else math.nan
+    lim = "цена" if (phase and waits and w_med > 0.5 * ph_med) else ("сила" if phase else "—")
+    rows_typ[z] = med(a_t)
+    tgt = TARGET_I.get(b) if k == 0 else None
+
+    def fx(xs):
+        fin = [x for x in xs if math.isfinite(x)]
+        if len(fin) < len(xs) / 2:
+            return "не дошёл"
+        return f"**{med(xs):.1f}** ({sorted(xs)[int(0.1 * len(xs))]:.1f}–{sorted(xs)[min(len(xs) - 1, int(0.9 * len(xs)))]:.1f})"
+
+    print(f"| {z} | {NAMES[b - 1]} {ROMAN[k]} | {short(THR[z]) if z > 1 else '0'} | {short(BOOM[z])} | "
+          f"{'' if tgt is None else f'{tgt:g}'} | {fx(a_t)} | {fx(a_s)} | "
+          f"{'—' if not phase else f'{ph_med:.1f}'} | {'—' if not waits else f'{w_med:.2f}'} | {lim} |")
+    if phase:
+        gaps.append((ph_med, z))
+        LIMIT.setdefault(b, []).append(lim)
+print()
+
+ends =[x / 3600 for x in stats[TYP.name].get("end_times", [])]
+print("## Конец трассы и зона 40\n")
+z40 = med(arrive(data[TYP.name], ZMAX, cfg, TYP))
+z40s = med(arrive(data[SKL.name], ZMAX, cfg, SKL))
+print(f"- зона 40: обычный — {z40:.0f} ч, опытный — {z40s:.0f} ч (цель плана ≈ 186 ч, конец трассы ≈ 200 ч);")
+if ends:
+    print(f"- конец трассы (15 000 м): обычный — {med(ends):.0f} ч ({len(ends) / N * 100:.0f} % прогонов дошли за 60 ч после зоны 40);")
+else:
+    print("- конец трассы: за 60 ч после зоны 40 обычный игрок не дошёл;")
+gaps.sort(reverse=True)
+print("- самые длинные промежутки между зонами (обычный игрок): "
+      + "; ".join(f"зона {z} → {z + 1} ({NAMES[biome(z) - 1]} {ROMAN[step(z)]}) — {h:.1f} ч" for h, z in gaps[:3]) + ".\n")
+
+print("## Середина игры: 40 зон против утверждённых часов\n")
+print("Цель «зона 40 ≈ 200 ч» растягивает игру: ступени I биомов приходят позже, чем утверждённые биомы 10-зонной игры "
+      "(D56: цели 14 / 28 / 56 / 84 ч; итог калибровки D75: 10.1 / 22.6 / 57.3 / 75.7 ч).\n")
+print("| Биом | 10 зон: цель D56, ч | 10 зон: итог D75, ч | 40 зон: ступень I, ч (обычный) | разница |")
+print("|---|---|---|---|---|")
+for b in range(2, BIOMES + 1):
+    z = STEPS * (b - 1) + 1
+    a40 = rows_typ[z]
+    ap = APPROVED.get(b)
+    d10 = D75_10.get(b)
+    ref = d10 if d10 is not None else ap
+    diff = f"×{a40 / ref:.1f}" if ref and math.isfinite(a40) and ref > 0 else "—"
+    print(f"| {NAMES[b - 1]} I | {ap:g} | {'' if d10 is None else f'{d10:g}'} | {a40:.1f} | {diff} |")
+print()
+
+mx_coins = max(stats[s].get("max_coins", 0.0) for s in stats)
+mx_inc = max(stats[s].get("max_inc", 0.0) for s in stats)
+mx_price = max(stats[s].get("max_price", 0.0) for s in stats)
+print("## Числа ≤ 9e15\n")
+print(f"- наибольшая сила (конец трассы, обычный): {short(END_S_TYP)}; наибольший порог зоны 40: {short(THR[ZMAX])};")
+print(f"- наибольшая цена Ловибума в прогонах: {short(mx_price)} (Мега зоны 40 по таблице — {short(BOOM[ZMAX] * 3)});")
+print(f"- наибольший запас монет в прогонах: {short(mx_coins)}; наибольший доход: {short(mx_inc)}/с.")
+ok = max(mx_coins, mx_inc, mx_price, END_S_TYP) <= 9e15
+print(f"- **{'все числа ≤ 9e15' if ok else 'есть числа больше 9e15 — нужна правка'}**.\n")
+
+print("## Что ограничивает — по биомам (обычный игрок)\n")
+print("Если ограничивает **сила**, ускорить можно только тренировкой (бонус музея к силе не трогаем — решение владельца); "
+      "если **цена** — доходом (K) или ценами Ловибумов.\n")
+print("| Биом | ступени I–IV | итог |")
+print("|---|---|---|")
+for b in range(1, BIOMES + 1):
+    ls = LIMIT.get(b, [])
+    n_price = sum(1 for x in ls if x == "цена")
+    verdict = "цена" if n_price * 2 > len(ls) else ("сила" if ls else "—")
+    print(f"| {NAMES[b - 1]} | {' / '.join(ls) or '—'} | **{verdict}** |")
+print()
