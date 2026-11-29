@@ -17,6 +17,7 @@ def load(name, default):
 
 
 log, pick, ids = load("sfx_log.json", []), load("sfx_pick.json", {}), load("sfx_ids.json", {})
+UNUSED = {"Reveal", "FanfareCommon"}  # схема по образцу (2026-11-29): раскрытие — Riser + RevealHit, у обычных — тишина
 prompts = load("sfx_prompts.json", {})
 by_file = {e["file"].split("/")[-1]: e for e in log}
 cost = sum(int(e.get("cost_headers", {}).get("character-cost", 0) or 0) for e in log)
@@ -35,7 +36,7 @@ for name in prompts:
     e = by_file.get(best, {})
     out.append(f"| {name}{' (петля)' if prompts[name].get('loop') else ''} | `assets/audio/sfx/{name}.ogg` | {best} | "
                f"{prompts[name]['text']} ({prompts[name]['seconds']} с) | {e.get('date', '—')} | {e.get('plan', 'Creator')} "
-               f"| {ids.get(name, '— (ждёт загрузки)')} |")
+               f"| {ids.get(name, '— (не используется — не загружен)' if name in UNUSED else '— (ждёт загрузки)')} |")
 levels = load("sfx_levels.json", {})
 if levels:
     out += ["", "## Громкость и пики до/после (обработка v2, `scripts/audio/process_sfx.py`)", "",
@@ -71,14 +72,14 @@ if music:
             "корреляция 200–2000 Гц ≥ 0.5, потеря в моно ≤ 1.5 дБ), петля — целые такты из ровной середины трека "
             "(концы 0.8…1.25 средней громкости), стык — 100 мс (`scripts/audio/process_music.py`). Мелодия своя. "
             "Файлы — `assets/audio/music/*.ogg`.", "",
-            "| Музыка | вариант | темп | тактов / петля, с | корреляция 200–2000 Гц до → после | потеря в моно, дБ до → после | громкость 1-й / последней с к средней | отличие спектра от образца, дБ | LUFS / dBTP |",
-            "|---|---|---|---|---|---|---|---|---|"]
+            "| Музыка | вариант | темп | тактов / петля, с | корреляция 200–2000 Гц до → после | потеря в моно, дБ до → после | громкость 1-й / последней с к средней | отличие спектра от образца, дБ | LUFS / dBTP | Asset ID |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
     for name, v in music.items():
         c, m, r, sd = v["corr_200_2000"], v["mono_loss_db"], v["rms"], v["spectrum_rms_diff_db"]
         out.append(f"| {name} | {v['variant']}{' (−2 полутона)' if v.get('pitch') else ''} | {v['bpm']:g} | "
                    f"{v['bars']} / {v['loop_s']} | {c['до']} → {c['после']} | {m['до']} → {m['после']} | "
                    f"{r['первая / средняя']} / {r['последняя / средняя']} | {sd['до']} → {sd['после']} | "
-                   f"{v['lufs']} / {v['tp']} |")
+                   f"{v['lufs']} / {v['tp']} | {ids.get('Music.' + name, '— (ждёт загрузки)')} |")
     out.append("")
     for name, p in mprompts.items():
         out.append(f"- запрос `{name}`: {p['text']} ({p['seconds']} с)")

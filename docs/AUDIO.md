@@ -9,30 +9,30 @@
 
 | Звук (ключ) | файл | вариант | запрос | дата | тариф | Asset ID |
 |---|---|---|---|---|---|---|
-| Throw | `assets/audio/sfx/Throw.ogg` | Throw_v1.mp3 | cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect (1.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Flight (петля) | `assets/audio/sfx/Flight.ogg` | Flight_v4.mp3 | steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop (3.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Land | `assets/audio/sfx/Land.ogg` | Land_v1.mp3 | heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact (1.2 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Reveal | `assets/audio/sfx/Reveal.ogg` | Reveal_v1.mp3 | magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal (1.6 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Beam (петля) | `assets/audio/sfx/Beam.ogg` | Beam_v2.mp3 | warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop (2.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Pop | `assets/audio/sfx/Pop.ogg` | Pop_v4.mp3 | cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound (1.2 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Wobble | `assets/audio/sfx/Wobble.ogg` | Wobble_v3.mp3 | small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound (0.6 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Click | `assets/audio/sfx/Click.ogg` | Click_v2.mp3 | satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound (0.7 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Roar | `assets/audio/sfx/Roar.ogg` | Roar_v1.mp3 | big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound (2.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Caught | `assets/audio/sfx/Caught.ogg` | Caught_v2.mp3 | triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game (2.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| FanfareCommon | `assets/audio/sfx/FanfareCommon.ogg` | FanfareCommon_v4.mp3 | short cheerful pickup jingle with light bells and marimba, small game reward, instrumental (1.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| FanfareGold | `assets/audio/sfx/FanfareGold.ogg` | FanfareGold_v2.mp3 | bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental (2.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| FanfareMythic | `assets/audio/sfx/FanfareMythic.ogg` | FanfareMythic_v1.mp3 | mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental (3.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| FanfareDiamond | `assets/audio/sfx/FanfareDiamond.ogg` | FanfareDiamond_v4.mp3 | huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental (3.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| FanfareBoss | `assets/audio/sfx/FanfareBoss.ogg` | FanfareBoss_v1.mp3 | dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental (3.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Crack | `assets/audio/sfx/Crack.ogg` | Crack_v3.mp3 | glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound (0.8 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Yank | `assets/audio/sfx/Yank.ogg` | Yank_v4.mp3 | quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound (0.6 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Tick | `assets/audio/sfx/Tick.ogg` | Tick_v4.mp3 | single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound (0.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Riser | `assets/audio/sfx/Riser.ogg` | Riser_v2.mp3 | suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental (2.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| RevealHit | `assets/audio/sfx/RevealHit.ogg` | RevealHit_v4.mp3 | reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental (2.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| LandChime | `assets/audio/sfx/LandChime.ogg` | LandChime_v4.mp3 | short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound (0.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| Ambience (петля) | `assets/audio/sfx/Ambience.ogg` | Ambience_v2.mp3 | quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop (4.0 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| TrainPop | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
-| LevelUp | `assets/audio/sfx/LevelUp.ogg` | LevelUp_v2.mp3 | short bright level up ding, sparkling high bell chime, quick shimmer, game reward (0.7 с) | 2026-11-29 | Creator | — (ждёт загрузки) |
+| Throw | `assets/audio/sfx/Throw.ogg` | Throw_v1.mp3 | cartoon whoosh of a small ball thrown hard by hand, quick airy swoosh, punchy start, bright game sound effect (1.0 с) | 2026-11-29 | Creator | 97753384548241 |
+| Flight (петля) | `assets/audio/sfx/Flight.ogg` | Flight_v4.mp3 | steady airy whistle of a small object flying fast through the air, smooth wind rush, no voice, seamless loop (3.0 с) | 2026-11-29 | Creator | 118227208783140 |
+| Land | `assets/audio/sfx/Land.ogg` | Land_v1.mp3 | heavy cartoon thud of a ball landing hard on the ground with a short dusty puff and a tiny bounce, punchy game impact (1.2 с) | 2026-11-29 | Creator | 116069968693948 |
+| Reveal | `assets/audio/sfx/Reveal.ogg` | Reveal_v1.mp3 | magical shimmering reveal sting, rising sparkly chimes and a soft whoosh, short bright game reward reveal (1.6 с) | 2026-11-29 | Creator | — (не используется — не загружен) |
+| Beam (петля) | `assets/audio/sfx/Beam.ogg` | Beam_v2.mp3 | warm sci-fi tractor beam hum, pulsing energy beam pulling something, soft electric shimmer, seamless loop (2.0 с) | 2026-11-29 | Creator | 118906304515121 |
+| Pop | `assets/audio/sfx/Pop.ogg` | Pop_v4.mp3 | cartoon suction whoosh ending in a loud cork pop as a creature is sucked into a small capsule, playful game sound (1.2 с) | 2026-11-29 | Creator | 124485156701512 |
+| Wobble | `assets/audio/sfx/Wobble.ogg` | Wobble_v3.mp3 | small plastic toy capsule wobbling and rocking on the ground, soft rattle and thump, cute game sound (0.6 с) | 2026-11-29 | Creator | 99807777183321 |
+| Click | `assets/audio/sfx/Click.ogg` | Click_v2.mp3 | satisfying mechanical latch click with a tiny bright sparkle chime, capsule locks shut, game sound (0.7 с) | 2026-11-29 | Creator | 122926242652477 |
+| Roar | `assets/audio/sfx/Roar.ogg` | Roar_v1.mp3 | big friendly cartoon monster roar, comedic and playful, not scary, deep growl, game boss sound (2.0 с) | 2026-11-29 | Creator | 139186644747186 |
+| Caught | `assets/audio/sfx/Caught.ogg` | Caught_v2.mp3 | triumphant short orchestral brass hit with cymbal and sparkle, victory sting for catching a boss, game (2.0 с) | 2026-11-29 | Creator | 118399231599809 |
+| FanfareCommon | `assets/audio/sfx/FanfareCommon.ogg` | FanfareCommon_v4.mp3 | short cheerful pickup jingle with light bells and marimba, small game reward, instrumental (1.5 с) | 2026-11-29 | Creator | — (не используется — не загружен) |
+| FanfareGold | `assets/audio/sfx/FanfareGold.ogg` | FanfareGold_v2.mp3 | bright golden fanfare with chimes and trumpets, rare item found, short game reward, instrumental (2.5 с) | 2026-11-29 | Creator | 99934664272152 |
+| FanfareMythic | `assets/audio/sfx/FanfareMythic.ogg` | FanfareMythic_v1.mp3 | mystical shimmering fanfare with harp glissando, bells and soft synth pad, epic item found, instrumental (3.0 с) | 2026-11-29 | Creator | 138677740406887 |
+| FanfareDiamond | `assets/audio/sfx/FanfareDiamond.ogg` | FanfareDiamond_v4.mp3 | huge sparkling crystal fanfare with full orchestra, chimes and a big cymbal swell, legendary jackpot reveal, instrumental (3.5 с) | 2026-11-29 | Creator | 140059215624926 |
+| FanfareBoss | `assets/audio/sfx/FanfareBoss.ogg` | FanfareBoss_v1.mp3 | dramatic boss appearance sting with deep taiko drums, low brass and a rumble, cartoon game, instrumental (3.0 с) | 2026-11-29 | Creator | 120597073417188 |
+| Crack | `assets/audio/sfx/Crack.ogg` | Crack_v3.mp3 | glowing energy capsule cracking under strain, sharp glassy crackle with a short electric fizz, game sound (0.8 с) | 2026-11-29 | Creator | 87416969047604 |
+| Yank | `assets/audio/sfx/Yank.ogg` | Yank_v4.mp3 | quick strong tug whoosh, something yanked forward hard, short punchy swish, cartoon game sound (0.6 с) | 2026-11-29 | Creator | 85910717371516 |
+| Tick | `assets/audio/sfx/Tick.ogg` | Tick_v4.mp3 | single dry low wooden tock, short muted percussion hit like a slow clock tick, deep body, very short, no reverb, suspense game sound (0.5 с) | 2026-11-29 | Creator | 96417019813968 |
+| Riser | `assets/audio/sfx/Riser.ogg` | Riser_v2.mp3 | suspense build-up riser for a reveal: soft drum roll swelling under a rising bright synth tone, steady crescendo, ends abruptly with no tail, cartoon game reveal, instrumental (2.5 с) | 2026-11-29 | Creator | 89851407879805 |
+| RevealHit | `assets/audio/sfx/RevealHit.ogg` | RevealHit_v4.mp3 | reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental (2.0 с) | 2026-11-29 | Creator | 78271964618062 |
+| LandChime | `assets/audio/sfx/LandChime.ogg` | LandChime_v4.mp3 | short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound (0.5 с) | 2026-11-29 | Creator | 118101712105106 |
+| Ambience (петля) | `assets/audio/sfx/Ambience.ogg` | Ambience_v2.mp3 | quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop (4.0 с) | 2026-11-29 | Creator | 84464568258566 |
+| TrainPop | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | 140088097598415 |
+| LevelUp | `assets/audio/sfx/LevelUp.ogg` | LevelUp_v2.mp3 | short bright level up ding, sparkling high bell chime, quick shimmer, game reward (0.7 с) | 2026-11-29 | Creator | 131281216857790 |
 
 ## Громкость и пики до/после (обработка v2, `scripts/audio/process_sfx.py`)
 
@@ -83,10 +83,10 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 
 Музыка по образцу владельца: Lobby — постоянная, Throw — шкала, замах и полёт (обрывается на ударе). Темп и тональность — замер образца, тон — эквалайзером по его спектру, стерео по полосам (бас и мелодия по центру: корреляция 200–2000 Гц ≥ 0.5, потеря в моно ≤ 1.5 дБ), петля — целые такты из ровной середины трека (концы 0.8…1.25 средней громкости), стык — 100 мс (`scripts/audio/process_music.py`). Мелодия своя. Файлы — `assets/audio/music/*.ogg`.
 
-| Музыка | вариант | темп | тактов / петля, с | корреляция 200–2000 Гц до → после | потеря в моно, дБ до → после | громкость 1-й / последней с к средней | отличие спектра от образца, дБ | LUFS / dBTP |
-|---|---|---|---|---|---|---|---|---|
-| Lobby | Lobby_v1.mp3 | 144 | 27 / 45.0 | 0.86 → 0.62 | -0.31 → -0.88 | 1.14 / 1.12 | 11.9 → 7.5 | -22.0 / -2.5 |
-| Throw | Throw_v2.mp3 (−2 полутона) | 171.1 | 5 / 7.015 | 0.88 → 0.67 | -0.11 → -0.67 | 0.99 / 0.99 | 6.9 → 2.2 | -21.1 / -6.5 |
+| Музыка | вариант | темп | тактов / петля, с | корреляция 200–2000 Гц до → после | потеря в моно, дБ до → после | громкость 1-й / последней с к средней | отличие спектра от образца, дБ | LUFS / dBTP | Asset ID |
+|---|---|---|---|---|---|---|---|---|---|
+| Lobby | Lobby_v1.mp3 | 144 | 27 / 45.0 | 0.86 → 0.62 | -0.31 → -0.88 | 1.14 / 1.12 | 11.9 → 7.5 | -22.0 / -2.5 | 79241664907496 |
+| Throw | Throw_v2.mp3 (−2 полутона) | 171.1 | 5 / 7.015 | 0.88 → 0.67 | -0.11 → -0.67 | 0.99 / 0.99 | 6.9 → 2.2 | -21.1 / -6.5 | 126238713558123 |
 
 - запрос `Lobby`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, light plucked marimba and pizzicato strings melody, soft ukulele chords, gentle shaker and light claps, warm round bass, very wide stereo, mellow mid-range, no harsh highs, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
 - запрос `Lobby2`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
