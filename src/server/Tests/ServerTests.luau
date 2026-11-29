@@ -58,6 +58,7 @@ local DefenseService = require(Server.Services.DefenseService)
 local VaultService = require(Server.Services.VaultService)
 local CharacterGroups = require(Server.Util.CharacterGroups)
 local MuseumLayout = require(ReplicatedStorage.Shared.Config.MuseumLayout)
+local FloorRarity = require(ReplicatedStorage.Shared.Config.FloorRarity)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
@@ -4424,143 +4425,6 @@ test(
 	end
 )
 
-test(
-	"D74 объявления: Мифический — всем на сервере, Алмазный — ещё и на все серверы, не чаще положенного; момент получения",
-	function(A, B)
-		ensureDay()
-		check(waitBossHome(1), "пёс не дома")
-		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Turbo", 4)
-		local published: { any } = {}
-		AnnounceService.Reset()
-		AnnounceService.Audience = function()
-			return { A, B }
-		end
-		AnnounceService.Publish = function(payload)
-			table.insert(published, payload)
-		end
-		local function restore()
-			AnnounceService.Audience, AnnounceService.Publish = nil, nil
-			DevourService.Roll = nil
-			CatchService.Handlers.SetRoll(nil)
-		end
-		local ok, err = pcall(function()
-			-- бросок, дающий нужную редкость существу этого слота
-			local function rollFor(itemId: string, key: string): number
-				for i = 0, 99999 do
-					local r = i / 100000
-					if FloorRules.Roll(Items[itemId].rarity, r) == key then
-						return r
-					end
-				end
-				error("нет броска для " .. key)
-			end
-			local function catch(slot: number, key: string): string
-				local uid = BossLootService.SlotItem(1, slot) :: string
-				local itemId = ItemRegistry.Get(uid).itemId
-				local roll = rollFor(itemId, key)
-				DevourService.Roll = function()
-					return roll
-				end
-				CatchService.Handlers.SetRoll(0)
-				A:ClearSent()
-				B:ClearSent()
-				check(beginCatch(A, 1, slot), "поимка не началась")
-				throw(A, "Turbo", true)
-				check(
-					waitUntil(function()
-						return ItemRegistry.GetCarriedBy(A) == uid
-					end, CG.FlightTime + CG.CaptureTime + 3),
-					"существо не в руках"
-				)
-				check(ItemRegistry.Get(uid).floorRarity == key, "редкость этажа не та")
-				return uid
-			end
-			-- Деревянный: объявления нет
-			local uid = catch(1, "Wood")
-			check(
-				not B:WasNotified("выбил") and not A:WasNotified("выбил"),
-				"объявление о частом этаже"
-			)
-			CarryService.Drop(A)
-			local dropped = ItemRegistry.Get(uid)
-			ItemRegistry.Discard(uid, "тест объявлений")
-			if dropped and dropped.part then
-				dropped.part:Destroy()
-			end
-			-- Мифический: всем на сервере, на другие серверы не уходит
-			uid = catch(2, "Mythic")
-			local text = AnnounceService.Text(A.Name, "Mythic")
-			check(
-				text == A.Name .. " выбил Мифический этаж!",
-				"текст объявления: " .. text
-			)
-			check(
-				A:WasNotified(text) and B:WasNotified(text),
-				"Мифический не объявлен всем на сервере"
-			)
-			check(#published == 0, "Мифический ушёл на другие серверы")
-			-- момент получения: редкий этаж поставлен — точка эффекта у постамента
-			local plotA = plotOf(A)
-			near(A, plotA.showcases[1])
-			MuseumService.Handlers.Display(A, plotA, 1)
-			local arrival = plotA.exhibits:FindFirstChild("FloorArrival")
-			check(
-				arrival and arrival:GetAttribute("Rarity") == "Mythic",
-				"нет момента получения Мифического"
-			)
-			-- Алмазный: всем на сервере и одно сообщение на другие серверы; второй подряд — без публикации
-			uid = catch(3, "Diamond")
-			text = AnnounceService.Text(A.Name, "Diamond")
-			check(
-				A:WasNotified(text) and B:WasNotified(text),
-				"Алмазный не объявлен на сервере"
-			)
-			check(
-				#published == 1 and published[1].rarity == "Diamond" and published[1].name == A.Name,
-				"Алмазный не ушёл на другие серверы одним сообщением"
-			)
-			AnnounceService.FloorWon(A, "Diamond")
-			check(
-				#published == 1,
-				"второй Алмазный подряд опубликован (ограничение частоты)"
-			)
-			-- приём с другого сервера: показ, мусор и частые сообщения отбрасываются
-			B:ClearSent()
-			check(
-				AnnounceService.Receive({ name = "Гость", rarity = "Diamond", job = "другой" }),
-				"чужое не показано"
-			)
-			check(
-				B:WasNotified("Гость выбил Алмазный этаж!"),
-				"текст чужого объявления"
-			)
-			check(
-				not AnnounceService.Receive({ name = "Гость2", rarity = "Diamond", job = "другой" }),
-				"чужие объявления чаще положенного"
-			)
-			AnnounceService.Reset()
-			check(
-				not AnnounceService.Receive({ name = "Гость", rarity = "Mythic", job = "x" }),
-				"принят Мифический"
-			)
-			check(
-				not AnnounceService.Receive({ name = string.rep("я", 60), rarity = "Diamond" }),
-				"принято длинное имя"
-			)
-			check(
-				not AnnounceService.Receive("мусор") and not AnnounceService.Receive({ name = 5 }),
-				"принят мусор"
-			)
-		end)
-		restore()
-		AnnounceService.Reset()
-		if not ok then
-			error(err, 0)
-		end
-	end
-)
-
 -- D75, бросок вдаль: игрок на полосе у края обрыва, случайные числа по очереди (существо, предмет, этаж, босс), шкала с заданным
 -- началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
 local function onPad(player: any)
@@ -4604,6 +4468,139 @@ local function throwCleanup()
 	AnnounceService.Audience, AnnounceService.Publish = nil, nil
 	AnnounceService.Reset()
 end
+
+-- Случайное число броска, дающее этаж key существу редкости creature при любой удаче броска (1…2: глубина в зоне).
+local function rollForFloor(creature: string, kind: string, key: string): number
+	local lo, hi = 0, 1
+	for _, luck in { 1, 1.25, 1.5, 1.75, 2 } do
+		local acc = 0
+		for i, w in ThrowRules.FloorWeights(creature, luck, kind) do
+			if FloorRarity.Order[i] == key then
+				lo, hi = math.max(lo, acc), math.min(hi, acc + w)
+			end
+			acc += w
+		end
+	end
+	check(lo < hi, "нет броска на этаж " .. key)
+	return (lo + hi) / 2
+end
+
+test(
+	"D74 объявления (мир D75): Мифический — всем на сервере, Алмазный — ещё и на все серверы, не чаще положенного; свой сервер по метке; момент получения",
+	function(A, B)
+		ensureDay()
+		local published: { any } = {}
+		local ok, err = pcall(function()
+			AnnounceService.Reset()
+			AnnounceService.Audience = function()
+				return { A, B }
+			end
+			AnnounceService.Publish = function(payload)
+				table.insert(published, payload)
+			end
+			giveLovibums(A, 1, "Boom", 4)
+			DataService.GetData(A).strength = 0
+			-- бросок на этаж key: существо Common (0.1), первый предмет зоны, не босс; показ закончен — объявления
+			local function throwFloor(key: string): any
+				onPad(A)
+				A:ClearSent()
+				B:ClearSent()
+				local creature = ThrowRules.RollCreature(1, 1, "Boom", 0.1)
+				throwRolls(0.1, 0, rollForFloor(creature, "Boom", key), 0.9)
+				local result = throwOnce(A, 1, "Boom", true)
+				check(
+					result.floor == key and result.boss == nil,
+					"выпал не тот этаж: " .. tostring(result.floor)
+				)
+				ThrowService.Shown(A)
+				return result
+			end
+			-- Деревянный: объявления нет
+			throwFloor("Wood")
+			check(
+				not B:WasNotified("выбил") and not A:WasNotified("выбил"),
+				"объявление о частом этаже"
+			)
+			ThrowService.SellCarried(A)
+			-- Мифический: всем на сервере, на другие серверы не уходит
+			throwFloor("Mythic")
+			local text = AnnounceService.Text(A.Name, "Mythic")
+			check(
+				text == A.Name .. " выбил Мифический этаж!",
+				"текст объявления: " .. text
+			)
+			check(
+				A:WasNotified(text) and B:WasNotified(text),
+				"Мифический не объявлен всем на сервере"
+			)
+			check(#published == 0, "Мифический ушёл на другие серверы")
+			-- момент получения: редкий этаж поставлен — точка эффекта у постамента
+			local plotA = plotOf(A)
+			near(A, plotA.showcases[1])
+			MuseumService.Handlers.Display(A, plotA, 1)
+			local arrival = plotA.exhibits:FindFirstChild("FloorArrival")
+			check(
+				arrival and arrival:GetAttribute("Rarity") == "Mythic",
+				"нет момента получения Мифического"
+			)
+			-- Алмазный: всем на сервере и одно сообщение на другие серверы; второй подряд — без публикации
+			throwFloor("Diamond")
+			text = AnnounceService.Text(A.Name, "Diamond")
+			check(
+				A:WasNotified(text) and B:WasNotified(text),
+				"Алмазный не объявлен на сервере"
+			)
+			check(
+				#published == 1 and published[1].rarity == "Diamond" and published[1].name == A.Name,
+				"Алмазный не ушёл на другие серверы одним сообщением"
+			)
+			-- своё сообщение, вернувшееся с другого сервера, — не второй раз (метка сервера, не JobId: в Studio он пуст)
+			B:ClearSent()
+			check(
+				not AnnounceService.Receive(published[1]),
+				"своё объявление показано второй раз"
+			)
+			check(not B:WasNotified(text), "Алмазный пришёл дважды")
+			ThrowService.SellCarried(A)
+			AnnounceService.FloorWon(A, "Diamond")
+			check(
+				#published == 1,
+				"второй Алмазный подряд опубликован (ограничение частоты)"
+			)
+			-- приём с другого сервера: показ, мусор и частые сообщения отбрасываются
+			B:ClearSent()
+			check(
+				AnnounceService.Receive({ name = "Гость", rarity = "Diamond", job = "другой" }),
+				"чужое не показано"
+			)
+			check(
+				B:WasNotified("Гость выбил Алмазный этаж!"),
+				"текст чужого объявления"
+			)
+			check(
+				not AnnounceService.Receive({ name = "Гость2", rarity = "Diamond", job = "другой" }),
+				"чужие объявления чаще положенного"
+			)
+			AnnounceService.Reset()
+			check(
+				not AnnounceService.Receive({ name = "Гость", rarity = "Mythic", job = "x" }),
+				"принят Мифический"
+			)
+			check(
+				not AnnounceService.Receive({ name = string.rep("я", 60), rarity = "Diamond" }),
+				"принято длинное имя"
+			)
+			check(
+				not AnnounceService.Receive("мусор") and not AnnounceService.Receive({ name = 5 }),
+				"принят мусор"
+			)
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
 
 test(
 	"D75 бросок: шкала на времени сервера, Ловибум списан, капсула в руках с редкостью этажа, рекорд, продажа из рук",

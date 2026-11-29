@@ -980,6 +980,28 @@ local function frameBoxes(boxes: { { any } }, toEye: Vector3, fovDeg: number, sh
 	return centre + back * math.max(d, 4), centre
 end
 
+-- Рамка только видимых деталей модели (без невидимого корня-хитбокса), по осям мира.
+local function visibleBox(model: Model): (CFrame, Vector3)
+	local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 0.99 then
+			local half = d.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local p = d.CFrame:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z))
+						lo, hi = lo:Min(p), hi:Max(p)
+					end
+				end
+			end
+		end
+	end
+	if lo.X > hi.X then
+		return model:GetBoundingBox()
+	end
+	return CFrame.new((lo + hi) / 2), hi - lo
+end
+
 -- Рамки того, что на экране выпадения: существо, плита, Ловибум.
 local function shotBoxes(withBall: boolean): { { any } }
 	local boxes = {}
@@ -1436,7 +1458,8 @@ local function pullIn(s: any, u: number)
 		local v = easeOut((u - 0.25) / 0.25)
 		local long, side = CaptureFx.Squash(mix(1, 1.4, v))
 		local at = start + Vector3.new(0, 2.4 * v, 0) + (core - start) * 0.18 * v
-		s.baked:Apply(CFrame.new(at) * base.Rotation * CFrame.Angles(0, v * 1.2, 0), Vector3.new(side, long, side))
+		local yaw = if monsterBoss then 0 else v * 1.2
+		s.baked:Apply(CFrame.new(at) * base.Rotation * CFrame.Angles(0, yaw, 0), Vector3.new(side, long, side))
 	else -- спираль к Ловибуму
 		local v = easeIn((u - 0.5) / 0.5)
 		local lifted = start + Vector3.new(0, 2.4, 0) + (core - start) * 0.18
@@ -1450,10 +1473,15 @@ local function pullIn(s: any, u: number)
 		local swirl = (right * math.cos(spin) + right:Cross(dir) * math.sin(spin)) * radius
 		local shrink = mix(1, 0.05, v)
 		local long, side = CaptureFx.Squash(mix(1.4, 2.1, v))
-		s.baked:Apply(
-			CFrame.fromMatrix(along + swirl, right, dir) * CFrame.Angles(0, spin * 2, 0),
-			Vector3.new(side, long, side) * shrink
-		)
+		-- босс не вращается куклой (дизайнер 2026-11-29): корень качается не больше MaxRoot°, тянет его по спирали
+		local frame = if monsterBoss
+			then CFrame.new(along + swirl) * base.Rotation * CFrame.Angles(
+				0,
+				math.rad(BossAct.MaxRoot) * 0.8 * math.sin(spin),
+				0
+			)
+			else CFrame.fromMatrix(along + swirl, right, dir) * CFrame.Angles(0, spin * 2, 0)
+		s.baked:Apply(frame, Vector3.new(side, long, side) * shrink)
 	end
 end
 
@@ -1529,12 +1557,18 @@ local function struggle(s: any, effort: number, p: number, lift: number, lean: n
 	local toBall = s.rest - from
 	local flat = Vector3.new(toBall.X, 0, toBall.Z)
 	local axis = if flat.Magnitude > 1e-3 then Vector3.new(0, 1, 0):Cross(flat.Unit) else Vector3.xAxis
+	local leanDeg = Capture.Lean * lean
+	local shiver = 4 * effort
+	if monsterBoss then -- корень босса — не больше MaxRoot° вместе с дрожью
+		shiver = math.min(shiver, 5)
+		leanDeg = math.clamp(leanDeg, -(BossAct.MaxRoot - shiver), BossAct.MaxRoot - shiver)
+	end
 	placeMonster(
 		at,
 		face or faceBetween(toBall, C.CaptureEye, 0.5),
 		k,
-		CFrame.Angles(0, 0, math.rad(4) * math.sin(s.t * 23) * effort),
-		CFrame.fromAxisAngle(axis, -math.rad(Capture.Lean) * lean)
+		CFrame.Angles(0, 0, math.rad(shiver) * math.sin(s.t * 23)),
+		CFrame.fromAxisAngle(axis, -math.rad(leanDeg))
 	)
 	if s.joints then
 		s.joints:Pose(s.t, effort)
@@ -1666,6 +1700,13 @@ local function stepCapture(dt: number, s: any)
 				if v >= a and s.posed ~= i then
 					s.posed = i
 					sound(pz.sound)
+					if not s.close and monster then
+						-- на ударе первой позы — ближний план: существо Epic.Share высоты кадра до захлопа
+						s.close = true
+						local cf, size = visibleBox(monster)
+						s.eyeTo, s.lookTo =
+							frameBoxes({ { cf, size } }, C.CaptureEye - C.CaptureLook, C.CaptureFov, Epic.Share)
+					end
 					shake:Kick(Vector3.new(0, 8 + 4 * i, 0))
 					kick(0, 5 + i)
 					ThrowHud.Speed(VfxConfig.Speed.Yank)
@@ -1732,8 +1773,15 @@ local function stepCapture(dt: number, s: any)
 			aimCamera(dt, rest + C.ShortEye, rest + C.ShortLook, C.ShortFov)
 		end
 	else
-		if not s.popped and monster and not s.baked then
+		if not s.popped and monster and not s.baked and not s.close then
 			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), C.CaptureEye - C.CaptureLook, C.CaptureFov, 0.46)
+		end
+		if s.popped and s.close and ball and not s.ballShot then
+			-- захлоп (удар звука) — план на Ловибум: после ближнего плана существа он был у края кадра
+			s.ballShot = true
+			s.push = 0
+			local cf, size = (ball :: Model):GetBoundingBox()
+			s.eyeTo, s.lookTo = frameBoxes({ { cf, size } }, C.CaptureEye - C.CaptureLook, C.CaptureFov, Epic.BallShare)
 		end
 		if s.eyeTo then
 			local eyeTo = s.eyeTo
@@ -1845,6 +1893,95 @@ function beginBoss(s: any)
 	scene.floorCracks = CaptureEpic.FloorCracks(effects(), land, UITokens.Throw.Boss.bottom, BossAct.Width * 0.55)
 end
 
+-- Голова босса: деталь Head (иначе — верх рамки).
+local function headPos(s: any): (Vector3, number)
+	if monster then
+		if not s.head or not s.head.Parent then
+			s.head = nil
+			for _, d in monster:GetDescendants() do
+				if d.Name == "Head" and d:IsA("BasePart") then
+					s.head = d
+					break
+				end
+			end
+		end
+		local head = s.head
+		if head and head:IsA("BasePart") then
+			-- размер головы — по высоте (ширину дают уши — кадр широкий, они помещаются)
+			return head.Position, math.max(head.Size.Y, BossAct.Height * 0.25)
+		end
+		local cf, size = monster:GetBoundingBox()
+		return cf.Position + Vector3.new(0, size.Y * 0.3, 0), BossAct.Height * 0.3
+	end
+	return s.lookAt, BossAct.Height * 0.3
+end
+
+-- Сменить план камеры второго акта — только на ударе звука и не раньше MinHold с от прошлой смены (иначе план ждёт
+-- следующего удара). Средний и близкий планы и крупный план морды считаются в момент смены и дальше едут за боссом.
+local function hitShot(s: any, name: string)
+	if s.t - (s.shotAt or 0) < BossAct.MinHold then
+		s.shotNext = name
+		return
+	end
+	s.shotNext = nil
+	if name == s.shot then
+		return
+	end
+	s.shot, s.shotAt, s.cut = name, s.t, true
+	local head, span = headPos(s)
+	local anchor = s.at or s.land
+	s.shotScale = if monster then monster:GetScale() else 1
+	s.headF = head
+	if name == "face" then
+		-- спереди лица: скелеты боссов смотрят в +Z, то есть против s.face; камера повёрнута от взгляда на FaceTurn°
+		-- к прежней стороне (угол взгляда и камеры < 45°), чуть ниже глаз, голова целиком в кадре
+		local fwd = Vector3.new(-s.face.X, 0, -s.face.Z).Unit
+		local side = Vector3.new(s.eyeAt.X - head.X, 0, s.eyeAt.Z - head.Z)
+		local turn = if fwd:Cross(side).Y >= 0 then BossAct.FaceTurn else -BossAct.FaceTurn
+		local dir = CFrame.fromAxisAngle(Vector3.yAxis, math.rad(turn)):VectorToWorldSpace(fwd)
+		local dist = span / (BossAct.FaceShare * 2 * math.tan(math.rad(BossAct.Fov) / 2))
+		-- смотрим чуть выше середины головы (корона и уши — в кадре); всё — от головы (сглаженной), камера едет с ней
+		s.shotEye = dir * dist - Vector3.new(0, span * BossAct.FaceLow, 0)
+		s.shotLook = Vector3.new(0, span * BossAct.FaceUp, 0)
+	elseif name == "medium" or name == "close" then
+		local plan = BossAct.Plans[if name == "medium" then 2 else 3]
+		local toEye = s.eyeAt - head
+		local dist = math.max(toEye.Magnitude * (1 - 0.6 * plan), BossAct.Height * BossAct.MinFace)
+		local eyeTo = head + toEye.Unit * dist
+		-- не снизу: камера не ниже MidLow голов под головой (дизайнер 2026-11-29: «затылок и бок снизу»)
+		eyeTo = Vector3.new(eyeTo.X, math.max(eyeTo.Y, head.Y - span * BossAct.MidLow), eyeTo.Z)
+		s.shotEye = eyeTo - anchor
+		s.shotLook = s.lookAt:Lerp(head, plan) - anchor
+	end
+end
+
+-- Куда смотрит камера в нынешнем плане; true — план едет за боссом жёстко (без отставания пружин: голова не уходит
+-- из кадра). Крупный план — от головы (сглажена: дрожь суставов не трясёт кадр), средний и близкий — от корня;
+-- босса при втягивании уменьшает — расстояния уменьшаются с ним. Камера не ниже пола трассы.
+local function shotFrame(s: any, dt: number): (Vector3, Vector3, boolean)
+	local name = s.shot or "wide"
+	local eyeTo, lookTo, rigid = s.eyeAt, s.lookAt, false
+	if name == "face" or name == "medium" or name == "close" then
+		local r = if monster and s.shotScale and s.shotScale > 0 then monster:GetScale() / s.shotScale else 1
+		local anchor
+		if name == "face" then
+			local head = headPos(s)
+			s.headF = (s.headF or head):Lerp(head, 1 - math.exp(-dt * 12))
+			anchor = s.headF
+		else
+			anchor = s.at or s.land
+		end
+		eyeTo, lookTo, rigid = anchor + s.shotEye * r, anchor + s.shotLook * r, true
+	elseif name == "pull" then
+		eyeTo, lookTo = s.eyeAt, s.rest:Lerp(s.lookAt, 0.35)
+	end
+	local floor = s.rest.Y + 0.6
+	if eyeTo.Y < floor then
+		eyeTo = Vector3.new(eyeTo.X, floor, eyeTo.Z)
+	end
+	return eyeTo, lookTo, rigid
+end
+
 -- Вспышка не чаще 3 раз в секунду (безопасно для зрения).
 local function safeFlash(s: any, alpha: number, seconds: number, color: Color3?)
 	if s.t - s.flashAt >= 0.34 then
@@ -1936,8 +2073,8 @@ local function stepBoss(dt: number, s: any)
 				gesture = { arms = 150 * k, head = 35 * k, jaw = 30 * k }
 				if not s.roared and k > 0.5 then
 					s.roared = true
-					s.zoomAt = t -- наезд на морду BossAct.RoarZoom с
 					sound("Roar")
+					hitShot(s, "face") -- рёв — крупный план морды
 					shake:Kick(Vector3.new(6, 10, 0))
 				end
 			elseif t < tm.try2 then -- попытка 1: луч хватает → упирается, когти бороздят → вырвался, луч лопнул
@@ -1946,6 +2083,7 @@ local function stepBoss(dt: number, s: any)
 				if not s.beam then
 					s.beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
 					startLoop("Beam")
+					hitShot(s, "wide") -- луч схватил — общий план
 					s.furrows = CaptureFx.Furrows(effects(), BossAct.Width * 0.35, Color3.fromRGB(60, 50, 42))
 				end
 				local p, lean, alpha = 0, 0.8, 0
@@ -1967,6 +2105,7 @@ local function stepBoss(dt: number, s: any)
 						shake:Kick(Vector3.new(16, 20, 0))
 						kick(0, 6)
 						sound("BeamSnap")
+						hitShot(s, "medium") -- вырвался — средний план
 						soundLater("Crack", SHOW_SOUND.Stagger)
 						soundLater("Roar", SHOW_SOUND.Stagger * 2)
 					end
@@ -2002,6 +2141,7 @@ local function stepBoss(dt: number, s: any)
 						shake:Kick(Vector3.new(24, 30, 0))
 						kick(0, 7)
 						sound("BeamSnap")
+						hitShot(s, "close") -- снова вырвался — близкий план
 						soundLater("Crack", SHOW_SOUND.Stagger)
 						soundLater("Roar", SHOW_SOUND.Stagger * 2)
 					end
@@ -2025,6 +2165,8 @@ local function stepBoss(dt: number, s: any)
 				if not s.cracked3 and s.cracks then -- полная мощность: сеть трещин (стадия 3), три луча и воронка
 					s.cracked3 = true
 					s.cracks:Add(4)
+					sound("Crack")
+					hitShot(s, "face") -- полная мощность — крупный план морды до рывка
 					s.beam2 = s.beam2 or CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
 					s.beam3 = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
 					CaptureVfx.Swirl(
@@ -2056,6 +2198,7 @@ local function stepBoss(dt: number, s: any)
 					if not s.yanked then
 						s.yanked = true
 						sound("Yank")
+						hitShot(s, "pull") -- рывок внутрь — план на Ловибум, держится до карточки
 						for _, key in { "beam2", "beam3" } do
 							if s[key] then
 								s[key]:Destroy()
@@ -2095,7 +2238,8 @@ local function stepBoss(dt: number, s: any)
 		end
 	else -- пойман: 3 качания и щелчок, затем карточка «→ на крышу башни»
 		local after = t - s.poppedAt
-		tilt = wobble(s, after)
+		-- 3 качания укладываются в CaughtHold с (дизайнер 2026-11-29: «ПОЙМАН!» и карточка — 2 с)
+		tilt = wobble(s, after * 3 * (Capture.Pause + Capture.Rock) / BossAct.CaughtHold)
 		if s.clicked and not s.final then
 			s.final = true
 			s.finalAt = t
@@ -2132,36 +2276,12 @@ local function stepBoss(dt: number, s: any)
 		)
 	end
 	CaptureVfx.Focus(if s.popped or t < tm.fall then nil else (s.eyeAt - s.lookAt).Magnitude)
-	-- камера (владелец 2026-11-29): низко, три четверти спереди; попытки — общий → средний → крупный план (к морде);
-	-- рёв — короткий наезд на морду; держится за край — крупный план морды; после поимки — на Ловибум
-	local eyeTo, focus = s.eyeAt, s.lookAt
-	if not s.popped and monster and t >= tm.land then
-		local cf, size = monster:GetBoundingBox()
-		local face = cf.Position + Vector3.new(0, size.Y * 0.3, 0)
-		local plan = 0
-		if t >= tm.try3 then
-			plan = BossAct.Plans[3]
-		elseif t >= tm.try2 then
-			plan = BossAct.Plans[2]
-		elseif t >= tm.fight then
-			plan = BossAct.Plans[1]
-		end
-		if s.zoomAt and t - s.zoomAt < BossAct.RoarZoom then
-			plan = math.max(plan, 0.55 * math.sin((t - s.zoomAt) / BossAct.RoarZoom * math.pi))
-		end
-		if s.held and not s.yanked then
-			plan = math.max(plan, 0.62)
-		end
-		-- наезд — по линии от общего плана к морде, но не ближе MinFace роста босса: босса тянет к Ловибуму, то есть к
-		-- камере — без предела камера влетала в модель
-		local toEye = s.eyeAt - face
-		local dist = math.max(toEye.Magnitude * (1 - 0.6 * plan), BossAct.Height * BossAct.MinFace)
-		eyeTo = face + toEye.Unit * dist
-		focus = s.lookAt:Lerp(face, plan)
-	elseif s.popped then
-		focus = rest + Vector3.new(0, half, 0)
-	end
-	aimCamera(dt, eyeTo, focus, BossAct.Fov)
+	-- камера (дизайнер 2026-11-29): планы — общий (падение, луч схватил) → крупный план морды (рёв) → средний и
+	-- близкий (после разрывов луча) → крупный план морды (полная мощность, держится за край) → на Ловибум (рывок,
+	-- «ПОЙМАН!», карточка); смена — резкая, только на ударе звука, план держится не меньше MinHold с
+	local eyeTo, focus, rigid = shotFrame(s, dt)
+	aimCamera(dt, eyeTo, focus, BossAct.Fov, s.cut or rigid)
+	s.cut = false
 end
 
 -- Белая вспышка — и обратно к краю: камера, управление и интерфейс возвращаются.

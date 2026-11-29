@@ -92,15 +92,27 @@ export type Joints = {
 }
 
 -- Позы существа: effort 0…1 — сила «борьбы» (0 — спокойно, 1 — рвётся изо всех сил). У существ со скелетом
--- CreatureRigs — роли CreatureAnim (режим Held: «трепыхание»), у прочих и у боссов — все Motor6D качаются с
--- размахом по силе, у каждого сустава своя фаза. view — к зрителю (оси модели), для ролей «смотрит на зрителя».
+-- CreatureRigs — роли CreatureAnim (режим Held: «трепыхание»), у прочих и у боссов — суставы качаются с размахом по
+-- силе, у каждого своя фаза; корневые суставы (от корня модели) не качаются и кручение вокруг оси слабое — тело не
+-- вертится куклой (дизайнер 2026-11-29). view — к зрителю (оси модели), для ролей «смотрит на зрителя».
 function CaptureFx.Joints(model: Model, itemId: string?): Joints
 	local motors: { [string]: Motor6D } = {}
-	local list: { Motor6D } = {}
+	local all: { Motor6D } = {}
+	local driven: { [Instance]: boolean } = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("Motor6D") then
 			motors[d.Name] = d
-			table.insert(list, d)
+			table.insert(all, d)
+			if d.Part1 then
+				driven[d.Part1] = true
+			end
+		end
+	end
+	-- качаются только суставы, чья опора сама на суставе (не корневые)
+	local list: { Motor6D } = {}
+	for _, motor in all do
+		if motor.Part0 and driven[motor.Part0] then
+			table.insert(list, motor)
 		end
 	end
 	local rig = if itemId then (CreatureRigs :: any)[itemId] else nil
@@ -127,16 +139,16 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 		end
 		for i, motor in list do
 			local f = 5 + (i % 4) * 1.7
-			local a = math.rad(6 + 16 * e)
+			local a = math.rad(5 + 11 * e)
 			motor.Transform = CFrame.Angles(
 				math.sin(t * f + i * 1.3) * a,
-				math.sin(t * f * 0.7 + i * 2.1) * a * 0.6,
+				math.sin(t * f * 0.7 + i * 2.1) * a * 0.25,
 				math.sin(t * f * 1.3 + i * 0.7) * a * 0.5
 			)
 		end
 	end
 	function handle.Rest(_self: Joints)
-		for _, motor in list do
+		for _, motor in all do
 			motor.Transform = CFrame.identity
 		end
 	end

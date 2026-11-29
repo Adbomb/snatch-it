@@ -198,6 +198,11 @@
   MinFace); позы редкого — `POSES` в `ThrowController`, жест ног — `CaptureFx.Gesture.legs`; тон вспышек —
   `ThrowHud.FlashTone` (≤ `UITokens.Throw.FlashMax`). Объявления узнают свой сервер по `AnnounceService.ServerId()`.
   Отчёты для дизайнера — `scripts/review/review_image.py`, `review_video.py` → snatch-it-review.
+  Камера второго акта — планы (`hitShot` на ударах звука, `shotFrame`): wide / face / medium / close / pull, числа —
+  `Throw.BossAct` (MinHold, FaceTurn, FaceShare, FaceLow, FaceUp, MidLow, MaxRoot, CaughtHold, Card); голова — деталь
+  `Head` (размер по высоте). `CaptureFx.Joints` у моделей без CreatureRigs качает только некорневые суставы. Редкий
+  показ: на первой позе — ближний план по видимым деталям (`visibleBox`, `Epic.Share`), на захлопе — Ловибум
+  (`Epic.BallShare`). Раскадровка записей в Blender: разрешение = размер видео × 50 % (иначе кадр обрезается).
   Карта строго по снимкам референса (2026-11-28, ночь): трасса — каньон `TrackHalf` = 40 глубиной `Drop` = 16,
   зоны `ZoneSize` = 48; по бокам до прежних обрывов — уступы высотой `Terrace` = 18 над базой (блоки в
   `buildCliffs`, их грани — стены каньона); все земляные блоки названы `CanyonWall` — клетку кладёт `paintCanyon`;
