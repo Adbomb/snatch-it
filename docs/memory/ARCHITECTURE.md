@@ -182,6 +182,13 @@
   числа и ID — `Config/CaptureVfx`, текстуры — `assets/textures/vfx/capture`): события слоями (`Event`), кольцо
   (`Ring`), вихрь, свечение, блики плиты, трещины; пост-эффекты у бросающего (`Bloom` по `ThrowHud.OnFlash`, `Punch`,
   `Focus`), замедление финала — `slowUntil` в `ThrowController.step`; пустой ID — встроенная текстура или без слоя.
+  Звук показа (владелец 2026-11-29, по видео-образцу; `GameConfig.Sounds.CaptureShow`): удар — `LandChime` и обрыв
+  музыки; подлёт (Approach) — петля `Ambience` и `Tick` каждые 60/144 с до первой буквы; с первой буквы — `Riser`,
+  играет с такого места, чтобы его конец пришёлся на раскрытие, и обрывается в `revealSound`; через `HitPause` —
+  `RevealHit`, у Золотого+ ещё через `FanfareAfter` — фанфара; `soundToken` гасит отложенные звуки после конца показа.
+  Музыка — `Controllers/MusicController` (`Play(name, fade)`, `Stop(fade)`; петли `Sounds.Music.Lobby / Throw`):
+  шкала — Throw, удар — `Stop(0)`, `restore` (капсула в руках или уход со шкалы) — Lobby за `MusicFade.Back`.
+  Тренировка — `GymController`: «+N» → `Sounds.Training.Pop`, рост своей гантели → `LevelUp`.
   Карта строго по снимкам референса (2026-11-28, ночь): трасса — каньон `TrackHalf` = 40 глубиной `Drop` = 16,
   зоны `ZoneSize` = 48; по бокам до прежних обрывов — уступы высотой `Terrace` = 18 над базой (блоки в
   `buildCliffs`, их грани — стены каньона); все земляные блоки названы `CanyonWall` — клетку кладёт `paintCanyon`;

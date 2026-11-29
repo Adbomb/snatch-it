@@ -4,13 +4,62 @@
   "seconds": 48,
   "bpm": 144,
   "key": "C major",
-  "ref": "0-53, 67-79, 104-112 (замер: 144 BPM, до мажор / фа мажор, широкое стерео, середина 400–1500 Гц, мало верхов)"
+  "ref": "0-53, 67-79, 104-112 (замер: 144 BPM, до мажор / фа мажор, широкое стерео, середина 400–1500 Гц, мало верхов)",
+  "spans": [
+   [
+    0.0,
+    5.8
+   ],
+   [
+    19.0,
+    38.0
+   ],
+   [
+    68.0,
+    79.0
+   ],
+   [
+    104.0,
+    112.0
+   ]
+  ],
+  "bars": [
+   16,
+   28
+  ],
+  "lufs": -22
  },
  "Lobby2": {
   "text": "cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable",
   "seconds": 48,
   "bpm": 144,
   "key": "C major",
-  "ref": "0-53, 67-79, 104-112 (замер: 144 BPM, до мажор / фа мажор, широкое стерео, середина 400–1500 Гц, мало верхов)"
+  "ref": "0-53, 67-79, 104-112 (замер: 144 BPM, до мажор / фа мажор, широкое стерео, середина 400–1500 Гц, мало верхов)",
+  "note": "проба: не тот темп и тональность (120 BPM, ми мажор) — не используется"
+ },
+ "Throw": {
+  "text": "energetic upbeat cartoon game music for charging a power meter and a long throw flight, 172 BPM, A minor, punchy bouncy drums with a snappy snare, driving plucked synth bass, bright plucky lead melody, exciting and playful, steady energy from start to end with no intro and no ending, instrumental, loopable",
+  "seconds": 20,
+  "bpm": 172,
+  "key": "A minor",
+  "ref": "40-53.5, 80-91.5 (замер: ~172 BPM, ля минор / фа мажор, стерео уже лобби — бок −7 дБ, ярче)",
+  "spans": [
+   [
+    40.0,
+    53.5
+   ],
+   [
+    80.0,
+    91.5
+   ]
+  ],
+  "bars": [
+   5,
+   5
+  ],
+  "lufs": -21,
+  "source_bpm": 192,
+  "pitch": -2,
+  "note": "сервис дал 192 BPM вместо 172 — замедлено на 2 полутона (≈171 BPM, соль минор)"
  }
 }

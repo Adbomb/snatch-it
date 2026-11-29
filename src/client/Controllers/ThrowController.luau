@@ -11,6 +11,9 @@
 -- Результат решает сервер (ThrowAction → ThrowState / ThrowResult); здесь только показ. Всё движение считается каждый
 -- кадр по времени (кривые и пружины), склеек, кроме затемнений, нет. Бросается Ловибум старшего уровня, до зоны
 -- которого игрок добивает (выбора на экране броска нет — как в записи).
+-- Звук — схема владельца по видео-образцу (2026-11-29, GameConfig.Sounds.CaptureShow): на шкале и в полёте — трек
+-- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
+-- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
 -- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules,
 -- GameTime, NumberFormat, TextCase, Config (GameConfig, Items, FloorRarity, Rarities, BossModels, UITokens, Catch,
 -- LovibumRigs), Remotes.
@@ -51,6 +54,7 @@ local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose")
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
 local ThrowHud = require(Client:WaitForChild("UI"):WaitForChild("ThrowHud"))
 local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
+local MusicController = require(script.Parent:WaitForChild("MusicController"))
 
 local Throw = GameConfig.Throw
 local Show = Throw.Show
@@ -185,10 +189,50 @@ local function stopLoop(key: string?)
 	end
 end
 
--- Фанфара экрана выпадения — по редкости этажа (Деревянный … Мраморный — короткая обычная).
+-- Звук с середины файла (нарастание: играет с такого места, чтобы его конец пришёлся на раскрытие).
+local function soundFrom(key: string, offset: number): Sound?
+	local id = soundId(key)
+	if not id then
+		return nil
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = (GameConfig.Sounds.CaptureVolume :: any)[key] or GameConfig.Sounds.CaptureVolume.Default
+	s.TimePosition = math.max(0, offset)
+	s.Parent = SoundService
+	s:Play()
+	Debris:AddItem(s, 10)
+	return s
+end
+
+-- Фанфара экрана выпадения — только Золотой этаж и выше (как в образце: у обычного — тишина после удара раскрытия).
 local FANFARE = { Gold = "FanfareGold", Mythic = "FanfareMythic", Diamond = "FanfareDiamond" }
-local function fanfare(floor: string)
-	sound(FANFARE[floor] or "FanfareCommon")
+local SHOW_SOUND = GameConfig.Sounds.CaptureShow
+local riser: Sound? = nil -- нарастание под открытие имени: обрывается на раскрытии
+local soundToken = 0 -- отложенные звуки раскрытия не играют после конца показа
+
+-- Раскрытие: нарастание обрывается, пауза, удар с блёстками, у Золотого+ — фанфара.
+local function revealSound(floor: string)
+	stopLoop("Ambience")
+	if riser then
+		riser:Stop()
+		riser = nil
+	end
+	soundToken += 1
+	local token = soundToken
+	task.delay(SHOW_SOUND.HitPause, function()
+		if token == soundToken then
+			sound("RevealHit")
+		end
+	end)
+	local key = FANFARE[floor]
+	if key then
+		task.delay(SHOW_SOUND.HitPause + SHOW_SOUND.FanfareAfter, function()
+			if token == soundToken then
+				sound(key)
+			end
+		end)
+	end
 end
 
 -- ── кривые ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -700,6 +744,12 @@ local function restore()
 	plate = nil
 	plateGlow = nil
 	stopLoop()
+	if riser then
+		riser:Stop()
+		riser = nil
+	end
+	soundToken += 1
+	MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- капсула в руках (или уход со шкалы)
 	clearFx()
 	CaptureVfx.Clear()
 	slowUntil = 0
@@ -770,6 +820,7 @@ local function beginAim(payload: any)
 	hideInterface(true, true)
 	ThrowHud.SetEnabled(true)
 	ThrowHud.ShowAim()
+	MusicController.Play("Throw")
 	scene = { name = "Aim", t = 0, taken = false }
 end
 
@@ -956,10 +1007,7 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 		rays(stop + Vector3.new(0, 2.8, 0), Vector3.new(0, 0, -3), color, 24)
 	end
 	ThrowHud.Card(cardSpec(r))
-	if not short then
-		sound("Reveal")
-	end
-	fanfare(r.floor)
+	revealSound(r.floor)
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
@@ -1071,7 +1119,8 @@ local function stepFlight(dt: number, s: any)
 		-- удар: белый круг по полу и пыль
 		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
 		stopLoop("Flight")
-		sound("Land")
+		sound("LandChime")
+		MusicController.Stop(0)
 		ThrowHud.Speed(0)
 		shake:Kick(Vector3.new(0, -8, 0))
 		roll = 0
@@ -1141,7 +1190,9 @@ local function stepSlide(dt: number, s: any)
 			order = order,
 			shown = 0,
 			lucky = false,
+			tickAt = 0, -- следующее тиканье
 		}
+		startLoop("Ambience")
 		eye.speed, look.speed = 4, 6
 		ThrowHud.Flash(0.55, 0.3, showColor(result))
 		ThrowHud.Reveal(true)
@@ -1214,6 +1265,16 @@ local function stepApproach(dt: number, s: any)
 	local grow = if k < 0.32 then mix(0.05, 0.3, k / 0.32) else mix(0.3, 1, smooth((k - 0.32) / 0.58))
 	local n = math.max(1, math.floor(result.oneIn ^ grow + 0.5))
 	local share = if k < 0.36 then -1 else (k - 0.4) / 0.5
+	-- звук: тиканье до букв; с первой буквы — нарастание, его конец — на раскрытии (k = 1)
+	if share < 0 then
+		if s.t >= s.tickAt then
+			sound("Tick")
+			s.tickAt += SHOW_SOUND.TickEvery
+		end
+	elseif not s.riser then
+		s.riser = true
+		riser = soundFrom("Riser", SHOW_SOUND.Riser - (Show.Approach - s.t))
+	end
 	ThrowHud.SetReveal(n, masked(s, share), n > s.shown)
 	s.shown = n
 	if not s.lucky and k > 0.9 and result.oneIn >= Show.LuckyFrom then

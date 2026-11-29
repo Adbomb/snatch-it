@@ -5,10 +5,12 @@
 -- жирным курсивом с чёрной обводкой, без рамок — сила (белая) и монеты (зелёные); иконки — UI/HudIcons; доход в
 -- секунду — в списке игроков Roblox (IncomeService). Только показывает и
 -- просит: улучшение проверяет сервер. Зависит от Remotes, GameConfig, NumberFormat, UITokens, UI/UIKit, Shared/StudUI,
--- UI/HudIcons, UI/HudLayout.
+-- UI/HudIcons, UI/HudLayout. Звуки (владелец 2026-11-29, по образцу): каждый подход — Sounds.Training.Pop, повышение
+-- уровня гантели — LevelUp.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -128,6 +130,29 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 	refresh(sign)
 end
 
+local function playTraining(key: string)
+	local id = (GameConfig.Sounds.Training :: any)[key]
+	if type(id) == "string" and id ~= "" then
+		local s = Instance.new("Sound")
+		s.SoundId = id
+		s.Volume = (GameConfig.Sounds.TrainingVolume :: any)[key] or 0.6
+		SoundService:PlayLocalSound(s)
+		s:Destroy()
+	end
+end
+
+-- Повышение уровня своей гантели — звон (одно наблюдение на участок, не на сторону табло).
+local function watchLevel(plot: Model)
+	local last = plot:GetAttribute("DumbbellLevel") or 0
+	plot:GetAttributeChangedSignal("DumbbellLevel"):Connect(function()
+		local level = plot:GetAttribute("DumbbellLevel") or 0
+		if level > last and plot:GetAttribute("OwnerUserId") == player.UserId then
+			playTraining("LevelUp")
+		end
+		last = level
+	end)
+end
+
 -- Табло двустороннее (этап C.2, решение владельца 2026-11-16): с обратной стороны (от входа в музей) раньше была
 -- пустая тёмная грань.
 local function buildSign(plot: Model)
@@ -135,6 +160,7 @@ local function buildSign(plot: Model)
 	if not board or not board:IsA("BasePart") then
 		return
 	end
+	watchLevel(plot)
 	buildFace(plot, board, Enum.NormalId.Front, "")
 	buildFace(plot, board, Enum.NormalId.Back, "_Back")
 end
@@ -147,6 +173,7 @@ end
 
 -- «+N 💪» над головой: всплывает и тает.
 local function showGain(amount: number)
+	playTraining("Pop")
 	local character = player.Character
 	local head = character and character:FindFirstChild("Head")
 	if not head or not head:IsA("BasePart") then

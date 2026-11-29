@@ -1578,5 +1578,37 @@
   "plan": "Creator",
   "cost_headers": {},
   "bytes": 769506
+ },
+ {
+  "file": "assets/audio/music_variants/Throw_v1.mp3",
+  "name": "Throw",
+  "variant": 1,
+  "kind": "music",
+  "request": {
+   "prompt": "energetic upbeat cartoon game music for charging a power meter and a long throw flight, 172 BPM, A minor, punchy bouncy drums with a snappy snare, driving plucked synth bass, bright plucky lead melody, exciting and playful, steady energy from start to end with no intro and no ending, instrumental, loopable",
+   "music_length_ms": 20000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 320200
+ },
+ {
+  "file": "assets/audio/music_variants/Throw_v2.mp3",
+  "name": "Throw",
+  "variant": 2,
+  "kind": "music",
+  "request": {
+   "prompt": "energetic upbeat cartoon game music for charging a power meter and a long throw flight, 172 BPM, A minor, punchy bouncy drums with a snappy snare, driving plucked synth bass, bright plucky lead melody, exciting and playful, steady energy from start to end with no intro and no ending, instrumental, loopable",
+   "music_length_ms": 20000,
+   "model_id": "music_v1",
+   "force_instrumental": true
+  },
+  "date": "2026-11-29",
+  "plan": "Creator",
+  "cost_headers": {},
+  "bytes": 320200
  }
 ]

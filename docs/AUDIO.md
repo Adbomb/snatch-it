@@ -81,18 +81,20 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 
 ## Музыка (ElevenLabs Music, тариф Creator)
 
-Постоянная музыка по образцу владельца: темп и тональность — замер образца, тон подогнан эквалайзером по спектру образца, стерео расширено, петля — целое число тактов с перекрёстным затуханием 100 мс (`scripts/audio/process_music.py`). Мелодия своя. Файлы — `assets/audio/music/*.ogg`.
+Музыка по образцу владельца: Lobby — постоянная, Throw — шкала, замах и полёт (обрывается на ударе). Темп и тональность — замер образца, тон — эквалайзером по его спектру, стерео по полосам (бас и мелодия по центру: корреляция 200–2000 Гц ≥ 0.5, потеря в моно ≤ 1.5 дБ), петля — целые такты из ровной середины трека (концы 0.8…1.25 средней громкости), стык — 100 мс (`scripts/audio/process_music.py`). Мелодия своя. Файлы — `assets/audio/music/*.ogg`.
 
-| Музыка | вариант | темп | тактов / петля, с | бок/середина: образец / до / после, дБ | отличие спектра до → после, дБ | LUFS / dBTP | шов |
-|---|---|---|---|---|---|---|---|
-| Lobby | Lobby_v1.mp3 | 144 | 28 / 46.667 | -1.2 / -11.3 / -1.1 | 12.0 → 7.5 | -22.0 / -3.5 | 0.002 |
+| Музыка | вариант | темп | тактов / петля, с | корреляция 200–2000 Гц до → после | потеря в моно, дБ до → после | громкость 1-й / последней с к средней | отличие спектра от образца, дБ | LUFS / dBTP |
+|---|---|---|---|---|---|---|---|---|
+| Lobby | Lobby_v1.mp3 | 144 | 27 / 45.0 | 0.86 → 0.62 | -0.31 → -0.88 | 1.14 / 1.12 | 11.9 → 7.5 | -22.0 / -2.5 |
+| Throw | Throw_v2.mp3 (−2 полутона) | 171.1 | 5 / 7.015 | 0.88 → 0.67 | -0.11 → -0.67 | 0.99 / 0.99 | 6.9 → 2.2 | -21.1 / -6.5 |
 
 - запрос `Lobby`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, light plucked marimba and pizzicato strings melody, soft ukulele chords, gentle shaker and light claps, warm round bass, very wide stereo, mellow mid-range, no harsh highs, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
 - запрос `Lobby2`: cheerful bouncy cartoon adventure game background music for a sunny lobby, 144 BPM, C major, bright plucked marimba and xylophone melody in the upper-middle register, light pizzicato strings, airy ukulele strums panned wide left and right, gentle shaker and soft claps, light thin bass, no heavy low end, very wide stereo, clear and bright but not harsh, steady energy from start to end with no intro and no ending, instrumental, loopable (48 с)
+- запрос `Throw`: energetic upbeat cartoon game music for charging a power meter and a long throw flight, 172 BPM, A minor, punchy bouncy drums with a snappy snare, driving plucked synth bass, bright plucky lead melody, exciting and playful, steady energy from start to end with no intro and no ending, instrumental, loopable (20 с)
 
 ## Запросы к ElevenLabs и расход
 
-Всего запросов: 98; расход по заголовкам ответа (`character-cost`): **1816 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
+Всего запросов: 100; расход по заголовкам ответа (`character-cost`): **1816 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.
 
 | Дата | файл | длина, с | петля | кредитов |
 |---|---|---|---|---|
@@ -194,3 +196,5 @@ LUFS по BS.1770 (K-взвешивание): разовые и фанфары �
 | 2026-11-29 | `assets/audio/sfx_variants/LevelUp_v4.mp3` | 0.7 |  | 8 |
 | 2026-11-29 | `assets/audio/music_variants/Lobby_v1.mp3` | None |  | ? |
 | 2026-11-29 | `assets/audio/music_variants/Lobby2_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/Throw_v1.mp3` | None |  | ? |
+| 2026-11-29 | `assets/audio/music_variants/Throw_v2.mp3` | None |  | ? |
