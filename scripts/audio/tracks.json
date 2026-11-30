@@ -9,11 +9,11 @@
     "sound": "LandR"
    },
    {
-    "t": 0.58,
+    "t": 0.555,
     "sound": "DingR"
    },
    {
-    "t": 2.8,
+    "t": 2.7,
     "sound": "PopR"
    }
   ],
@@ -29,49 +29,49 @@
     "sound": "LandR"
    },
    {
-    "t": 3.73,
+    "t": 3.712,
     "sound": "RevealBoomR"
    },
    {
-    "t": 6.22,
+    "t": 6.208,
     "sound": "YankR"
    },
    {
-    "t": 6.92,
+    "t": 6.912,
     "sound": "SkidR"
    },
    {
-    "t": 7.62,
+    "t": 7.595,
     "sound": "ScratchR"
    },
    {
-    "t": 9.37,
+    "t": 9.344,
     "sound": "PopR"
    },
    {
-    "t": 9.53,
+    "t": 9.515,
     "sound": "TaDaGoldR"
    },
    {
-    "t": 9.78,
+    "t": 9.771,
     "sound": "WobbleR"
    },
    {
-    "t": 10.52,
+    "t": 10.517,
     "sound": "WobbleR"
    },
    {
-    "t": 11.27,
+    "t": 11.264,
     "sound": "WobbleR"
    },
    {
-    "t": 11.63,
+    "t": 11.605,
     "sound": "ClickR"
    }
   ],
   "library": [
    {
-    "t": 3.73,
+    "t": 3.712,
     "sound": "RevealBoomR",
     "asset": 1841488866,
     "gain_db": 0
@@ -88,55 +88,55 @@
     "sound": "LandR"
    },
    {
-    "t": 3.73,
+    "t": 3.712,
     "sound": "RevealBoomR"
    },
    {
-    "t": 6.22,
+    "t": 6.208,
     "sound": "YankR"
    },
    {
-    "t": 6.92,
+    "t": 6.912,
     "sound": "SkidR"
    },
    {
-    "t": 7.62,
+    "t": 7.595,
     "sound": "ScratchR"
    },
    {
-    "t": 9.37,
+    "t": 9.344,
     "sound": "PopR"
    },
    {
-    "t": 9.53,
+    "t": 9.515,
     "sound": "TaDaMythicR"
    },
    {
-    "t": 9.78,
+    "t": 9.771,
     "sound": "WobbleR"
    },
    {
-    "t": 10.52,
+    "t": 10.517,
     "sound": "WobbleR"
    },
    {
-    "t": 11.27,
+    "t": 11.264,
     "sound": "WobbleR"
    },
    {
-    "t": 11.63,
+    "t": 11.605,
     "sound": "ClickR"
    }
   ],
   "library": [
    {
-    "t": 3.73,
+    "t": 3.712,
     "sound": "RevealBoomR",
     "asset": 1841488866,
     "gain_db": 0
    },
    {
-    "t": 9.53,
+    "t": 9.515,
     "sound": "TaDaMythicR",
     "asset": 9045294353,
     "gain_db": 0
@@ -153,55 +153,55 @@
     "sound": "LandR"
    },
    {
-    "t": 3.73,
+    "t": 3.712,
     "sound": "RevealBoomR"
    },
    {
-    "t": 6.22,
+    "t": 6.208,
     "sound": "YankR"
    },
    {
-    "t": 6.92,
+    "t": 6.912,
     "sound": "SkidR"
    },
    {
-    "t": 7.62,
+    "t": 7.595,
     "sound": "ScratchR"
    },
    {
-    "t": 9.37,
+    "t": 9.344,
     "sound": "PopR"
    },
    {
-    "t": 9.53,
+    "t": 9.515,
     "sound": "TaDaDiamondR"
    },
    {
-    "t": 9.78,
+    "t": 9.771,
     "sound": "WobbleR"
    },
    {
-    "t": 10.52,
+    "t": 10.517,
     "sound": "WobbleR"
    },
    {
-    "t": 11.27,
+    "t": 11.264,
     "sound": "WobbleR"
    },
    {
-    "t": 11.63,
+    "t": 11.605,
     "sound": "ClickR"
    }
   ],
   "library": [
    {
-    "t": 3.73,
+    "t": 3.712,
     "sound": "RevealBoomR",
     "asset": 1841488866,
     "gain_db": 0
    },
    {
-    "t": 9.53,
+    "t": 9.515,
     "sound": "TaDaDiamondR",
     "asset": 1844278029,
     "gain_db": 0
@@ -218,67 +218,75 @@
     "sound": "RumbleR"
    },
    {
-    "t": 0.27,
+    "t": 0.32,
     "sound": "HeartR"
    },
    {
-    "t": 1.67,
+    "t": 1.707,
     "sound": "HeartR"
    },
    {
-    "t": 2.94,
+    "t": 2.987,
     "sound": "BossLandR"
    },
    {
-    "t": 3.13,
+    "t": 3.179,
     "sound": "GrowlR"
    },
    {
-    "t": 5.74,
+    "t": 5.803,
     "sound": "SnapR"
    },
    {
-    "t": 6.05,
+    "t": 5.973,
+    "sound": "SnapR"
+   },
+   {
+    "t": 6.123,
     "sound": "GrowlR"
    },
    {
-    "t": 8.33,
+    "t": 8.384,
     "sound": "SnapR"
    },
    {
-    "t": 8.65,
+    "t": 8.555,
+    "sound": "SnapR"
+   },
+   {
+    "t": 8.704,
     "sound": "GrowlR"
    },
    {
-    "t": 9.27,
+    "t": 9.323,
     "sound": "SnapR"
    },
    {
-    "t": 11.53,
+    "t": 11.584,
     "sound": "YankR"
    },
    {
-    "t": 12.14,
+    "t": 12.181,
     "sound": "PopR"
    },
    {
-    "t": 12.3,
+    "t": 12.352,
     "sound": "BossTaDaR"
    },
    {
-    "t": 12.33,
+    "t": 12.373,
     "sound": "WobbleR"
    },
    {
-    "t": 12.67,
+    "t": 12.693,
     "sound": "WobbleR"
    },
    {
-    "t": 13.0,
+    "t": 13.035,
     "sound": "WobbleR"
    },
    {
-    "t": 13.2,
+    "t": 13.184,
     "sound": "ClickR"
    }
   ],

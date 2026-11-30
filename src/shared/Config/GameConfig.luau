@@ -433,12 +433,18 @@ GameConfig.Sounds = {
 	-- ShowGold, ShowMythic, ShowDiamond) или от начала второго акта (ShowBoss) — scripts/audio/build_tracks.py;
 	-- пусто — прежние отдельные звуки. TrackLibrary — удары звуками библиотеки Roblox (партнёры ProSoundEffects, APM
 	-- Music) в их моменты: { t = с, id = "rbxassetid://…", volume }.
-	Tracks = { ShowNormal = "", ShowGold = "", ShowMythic = "", ShowDiamond = "", ShowBoss = "" },
+	Tracks = { -- v2 2026-11-30: удары по замеру в движке (assets/audio/tracks)
+		ShowNormal = "rbxassetid://136542676108009",
+		ShowGold = "rbxassetid://106302337662925",
+		ShowMythic = "rbxassetid://118140007263815",
+		ShowDiamond = "rbxassetid://73330135963462",
+		ShowBoss = "rbxassetid://98078058488493",
+	},
 	TrackVolume = 0.8,
 	TrackLibrary = { -- scripts/audio/tracks.json: «бум» раскрытия и «та-да» Мифического и Алмазного — из библиотеки
-		ShowGold = { { t = 3.73, id = "rbxassetid://1841488866" } },
-		ShowMythic = { { t = 3.73, id = "rbxassetid://1841488866" }, { t = 9.53, id = "rbxassetid://9045294353" } },
-		ShowDiamond = { { t = 3.73, id = "rbxassetid://1841488866" }, { t = 9.53, id = "rbxassetid://1844278029" } },
+		ShowGold = { { t = 3.712, id = "rbxassetid://1841488866" } },
+		ShowMythic = { { t = 3.712, id = "rbxassetid://1841488866" }, { t = 9.515, id = "rbxassetid://9045294353" } },
+		ShowDiamond = { { t = 3.712, id = "rbxassetid://1841488866" }, { t = 9.515, id = "rbxassetid://1844278029" } },
 	},
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
 	Training = { Pop = "rbxassetid://75325620068296", LevelUp = "rbxassetid://77164079651537" },

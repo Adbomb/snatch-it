@@ -263,12 +263,29 @@ local TRACK_KEYS = {
 local trackSound: Sound? = nil
 local trackToken = 0
 local trackBank: { [string]: Sound } = {}
+
+-- Замер синхрона для scripts/audio/autocheck.py (только при атрибуте workspace.ShowSyncLog): удар картинки вызывает
+-- sound(key) в тот же кадр, когда звук играет дорожка, — пишем, где в этот миг её воспроизведение.
+local function syncMark(key: string)
+	local s = trackSound
+	if s and workspace:GetAttribute("ShowSyncLog") then
+		local log = workspace:GetAttribute("ShowSyncLogData") or ""
+		if #log < 8000 then
+			workspace:SetAttribute(
+				"ShowSyncLogData",
+				`{log}{key}@{s.Name:sub(6)}@{string.format("%.3f", s.TimePosition)};`
+			)
+		end
+	end
+end
+
 local function sound(key: string)
 	local id = soundId(key)
 	if not id then
 		return
 	end
 	if trackSound and TRACK_KEYS[key] then
+		syncMark(key)
 		return
 	end
 	if ACCENTS[key] then
@@ -300,7 +317,11 @@ end
 local loops: { [string]: Sound } = {}
 local function startLoop(key: string)
 	local id = soundId(key)
-	if not id or loops[key] or (trackSound and TRACK_KEYS[key]) then
+	if not id or loops[key] then
+		return
+	end
+	if trackSound and TRACK_KEYS[key] then
+		syncMark(key)
 		return
 	end
 	local s = makeSound(key, id)
@@ -321,7 +342,11 @@ end
 -- Звук с середины файла (нарастание: играет с такого места, чтобы его конец пришёлся на раскрытие).
 local function soundFrom(key: string, offset: number): Sound?
 	local id = soundId(key)
-	if not id or (trackSound and TRACK_KEYS[key]) then
+	if not id then
+		return nil
+	end
+	if trackSound and TRACK_KEYS[key] then
+		syncMark(key)
 		return nil
 	end
 	local s = makeSound(key, id)
@@ -339,12 +364,11 @@ local function stopTrack()
 	end
 end
 
--- Включить дорожку показа name (с её начала — удар Ловибума или начало второго акта).
-local function playTrack(name: string)
-	stopTrack()
+-- Звук дорожки показа name (один на дорожку, грузится заранее в Init); пустой ID — nil.
+local function trackSoundOf(name: string): Sound?
 	local id = (GameConfig.Sounds.Tracks :: any)[name]
 	if type(id) ~= "string" or id == "" then
-		return
+		return nil
 	end
 	local s = trackBank[name]
 	if not s then
@@ -356,20 +380,56 @@ local function playTrack(name: string)
 		s.Parent = SoundService
 		trackBank[name] = s
 	end
-	s.TimePosition = 0
-	s:Play()
+	return s
+end
+
+-- Удар звуком библиотеки Roblox (один звук на Asset ID, грузится заранее в Init).
+local libraryBank: { [string]: Sound } = {}
+local function librarySoundOf(id: string): Sound
+	local s = libraryBank[id]
+	if not s then
+		s = Instance.new("Sound")
+		s.Name = "TrackHit_" .. id:match("%d+$")
+		s.SoundId = id
+		s.SoundGroup = showGroup("Показ")
+		s.Parent = SoundService
+		libraryBank[id] = s
+	end
+	return s
+end
+
+-- Включить дорожку показа name (с её начала — удар Ловибума или начало второго акта). Если дорожка ещё грузится,
+-- она вступает с того места, где была бы сейчас (картинка идёт по своему времени — синхрон не теряется).
+local function playTrack(name: string)
+	stopTrack()
+	local s = trackSoundOf(name)
+	if not s then
+		return
+	end
 	trackSound = s
 	local token = trackToken
+	local started = os.clock()
+	local function start()
+		if token == trackToken then
+			s.TimePosition = os.clock() - started
+			s:Play()
+		end
+	end
+	if s.IsLoaded then
+		start()
+	else
+		task.spawn(function()
+			s.Loaded:Wait()
+			start()
+		end)
+	end
 	for _, hit in (GameConfig.Sounds.TrackLibrary :: any)[name] or {} do
 		task.delay(hit.t, function()
 			if token == trackToken then
-				local h = Instance.new("Sound")
-				h.SoundId = hit.id
+				local h = librarySoundOf(hit.id)
 				h.Volume = hit.volume or GameConfig.Sounds.TrackVolume
-				h.SoundGroup = showGroup("Показ")
-				h.Parent = SoundService
+				h.TimePosition = 0
 				h:Play()
-				Debris:AddItem(h, 8)
 			end
 		end)
 	end
@@ -2556,6 +2616,18 @@ function ThrowController.Init()
 				s.Name = "Bank_" .. key
 				bank[key] = s
 				table.insert(list, s)
+			end
+		end
+		-- дорожки показа и удары библиотеки: без этого первая дорожка сессии вступала на ~0.4 с позже картинки
+		for name in GameConfig.Sounds.Tracks do
+			local s = trackSoundOf(name)
+			if s then
+				table.insert(list, s)
+			end
+		end
+		for _, hits in GameConfig.Sounds.TrackLibrary :: any do
+			for _, hit in hits do
+				table.insert(list, librarySoundOf(hit.id))
 			end
 		end
 		game:GetService("ContentProvider"):PreloadAsync(list)
