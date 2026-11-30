@@ -2,30 +2,22 @@
  "ShowNormal": {
   "file": "assets/audio/tracks/ShowNormal.ogg",
   "seconds": 3.6,
-  "peak_dbfs": -1.92,
+  "peak_dbfs": -1.5,
   "hits": [
    {
     "t": 0.0,
-    "sound": "LandR"
+    "sound": "K16Land"
    },
    {
     "t": 0.555,
-    "sound": "DingR"
+    "sound": "K19Reveal"
    },
    {
     "t": 2.7,
     "sound": "PopR"
    }
   ],
-  "library": [
-   {
-    "t": 0.0,
-    "sound": "LandR",
-    "asset": 9120931679,
-    "gain_db": 0,
-    "volume": 6.739
-   }
-  ]
+  "library": []
  },
  "ShowGold": {
   "file": "assets/audio/tracks/ShowGold.ogg",
@@ -34,11 +26,15 @@
   "hits": [
    {
     "t": 0.0,
-    "sound": "LandR"
+    "sound": "K16Land"
+   },
+   {
+    "t": 1.79,
+    "sound": "K17Letter"
    },
    {
     "t": 3.712,
-    "sound": "RevealBoomR"
+    "sound": "K19Reveal"
    },
    {
     "t": 3.712,
@@ -81,22 +77,7 @@
     "sound": "ClickR"
    }
   ],
-  "library": [
-   {
-    "t": 0.0,
-    "sound": "LandR",
-    "asset": 9120931679,
-    "gain_db": 0,
-    "volume": 6.739
-   },
-   {
-    "t": 3.712,
-    "sound": "RevealBoomR",
-    "asset": 1841488866,
-    "gain_db": 0,
-    "volume": null
-   }
-  ]
+  "library": []
  },
  "ShowMythic": {
   "file": "assets/audio/tracks/ShowMythic.ogg",
@@ -105,11 +86,15 @@
   "hits": [
    {
     "t": 0.0,
-    "sound": "LandR"
+    "sound": "K16Land"
+   },
+   {
+    "t": 1.79,
+    "sound": "K17Letter"
    },
    {
     "t": 3.712,
-    "sound": "RevealBoomR"
+    "sound": "K19Reveal"
    },
    {
     "t": 3.712,
@@ -154,20 +139,6 @@
   ],
   "library": [
    {
-    "t": 0.0,
-    "sound": "LandR",
-    "asset": 9120931679,
-    "gain_db": 0,
-    "volume": 6.739
-   },
-   {
-    "t": 3.712,
-    "sound": "RevealBoomR",
-    "asset": 1841488866,
-    "gain_db": 0,
-    "volume": null
-   },
-   {
     "t": 9.515,
     "sound": "TaDaMythicR",
     "asset": 9045294353,
@@ -183,11 +154,15 @@
   "hits": [
    {
     "t": 0.0,
-    "sound": "LandR"
+    "sound": "K16Land"
+   },
+   {
+    "t": 1.79,
+    "sound": "K17Letter"
    },
    {
     "t": 3.712,
-    "sound": "RevealBoomR"
+    "sound": "K19Reveal"
    },
    {
     "t": 3.712,
@@ -231,20 +206,6 @@
    }
   ],
   "library": [
-   {
-    "t": 0.0,
-    "sound": "LandR",
-    "asset": 9120931679,
-    "gain_db": 0,
-    "volume": 6.739
-   },
-   {
-    "t": 3.712,
-    "sound": "RevealBoomR",
-    "asset": 1841488866,
-    "gain_db": 0,
-    "volume": null
-   },
    {
     "t": 9.515,
     "sound": "TaDaDiamondR",

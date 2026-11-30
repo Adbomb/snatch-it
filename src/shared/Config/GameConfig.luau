@@ -373,8 +373,13 @@ GameConfig.Sounds = {
 	-- Ловибума, Yank — рывок, Roar — рёв босса, Caught — «ПОЙМАН!», Fanfare* — экран выпадения по редкости этажа
 	-- (Common — Деревянный … Мраморный) и появление босса.
 	Capture = {
-		Throw = "rbxassetid://98514840540910",
-		Flight = "rbxassetid://71815633409854",
+		-- из наборов Kenney CC0 по видео-образцу (2026-11-30): замах (Throw), полёт (Flight, петля), шаг шкалы, «Идеально!»,
+		-- вылет (Launch — через LaunchDelay после замаха)
+		Throw = "rbxassetid://131880038010814",
+		Flight = "rbxassetid://101976579641744",
+		MeterStep = "rbxassetid://90229727480469",
+		Perfect = "rbxassetid://93216048362976",
+		Launch = "rbxassetid://103333080685457",
 		Land = "rbxassetid://96251620594250",
 		Reveal = "",
 		Beam = "rbxassetid://93576266639015",
@@ -433,34 +438,27 @@ GameConfig.Sounds = {
 	-- ShowGold, ShowMythic, ShowDiamond) или от начала второго акта (ShowBoss) — scripts/audio/build_tracks.py;
 	-- пусто — прежние отдельные звуки. TrackLibrary — удары звуками библиотеки Roblox (партнёры ProSoundEffects, APM
 	-- Music) в их моменты: { t = с, id = "rbxassetid://…", volume }.
-	Tracks = { -- v3 2026-11-30: замер в движке, слабые звуки заменены, «дзынь» последней цифры
-		ShowNormal = "rbxassetid://74415214791933",
-		ShowGold = "rbxassetid://88866418512115",
-		ShowMythic = "rbxassetid://131441175968836",
-		ShowDiamond = "rbxassetid://74638645873316",
+	Tracks = { -- v4 2026-11-30: звуки образца из наборов Kenney CC0 (удар, буква, нарастание, раскрытие); босс — v3
+		ShowNormal = "rbxassetid://104830734067417",
+		ShowGold = "rbxassetid://129513209399739",
+		ShowMythic = "rbxassetid://80982635790581",
+		ShowDiamond = "rbxassetid://72954419547296",
 		ShowBoss = "rbxassetid://89538540664422",
 	},
 	TrackVolume = 0.8,
+	-- Шаг шкалы (образец: щелчок на каждую смену «+N», высота растёт с заполнением — лестница 2.8…5.1 кГц): не чаще
+	-- Gap с, PlaybackSpeed от PitchFrom (пусто) до PitchTo (полно); вылет — через LaunchDelay с после замаха
+	MeterStep = { Gap = 0.05, PitchFrom = 0.8, PitchTo = 1.46 },
+	LaunchDelay = 0.2,
 	-- Щелчки счётчика «1 из N» в полном шоу (дизайнер 2026-11-30): на смену видимых цифр; от первой видимой цифры к
 	-- раскрытию промежуток GapFrom → GapTo с (ускоряются), тон PitchFrom → PitchTo; Volume — на 6 дБ тише нарастания
 	-- в дорожке (Tick −8 дБ RMS → −27 дБ)
 	CounterClick = { Key = "Tick", GapFrom = 0.16, GapTo = 0.05, Volume = 0.11, PitchFrom = 1.0, PitchTo = 1.6 },
 	TrackLibrary = { -- scripts/audio/tracks.json: удары звуками библиотеки Roblox (volume — под уровень класса)
-		ShowNormal = {
-			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
-		},
-		ShowGold = {
-			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
-			{ t = 3.712, id = "rbxassetid://1841488866" },
-		},
 		ShowMythic = {
-			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
-			{ t = 3.712, id = "rbxassetid://1841488866" },
 			{ t = 9.515, id = "rbxassetid://9045294353" },
 		},
 		ShowDiamond = {
-			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
-			{ t = 3.712, id = "rbxassetid://1841488866" },
 			{ t = 9.515, id = "rbxassetid://1844278029" },
 		},
 		ShowBoss = {

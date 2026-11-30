@@ -34,15 +34,26 @@ LEVEL = {"pop": -17, "ding": -18, "whoosh": -20, "boom": -15, "jingle": -15, "sp
 
 # удары: (время, звук, поправка дБ); ("beam", начало, конец) — петля гула луча; ("endat", время, звук) — звук
 # кончается в этот момент (нарастание к раскрытию, втягивание к хлопку)
+# Звуки образца из наборов Kenney (CC0, решение владельца 2026-11-30; scripts/audio/kenney_fit.py): удар о землю,
+# буква имени, нарастание, удар раскрытия — вместо прежних LandR, RiserR, RevealBoomR и раскрытия обычного показа.
+KENNEY = {
+    "K16Land": ("assets/audio/tracks/kenney_16_land.ogg", "pop"),
+    "K17Letter": ("assets/audio/tracks/kenney_17_ding_letters.ogg", "ding"),
+    "K18Riser": ("assets/audio/tracks/kenney_18_riser.ogg", "sparkle"),
+    "K19Reveal": ("assets/audio/tracks/kenney_19_reveal_hit.ogg", "boom"),
+}
+
 NORMAL = [
-    (0.00, "LandR", 0), (0.555, "DingR", 0), ("beam", 1.35, 2.70), ("endat", 2.70, "PullR"), (2.70, "PopR", 0),
+    (0.00, "K16Land", 0), (0.555, "K19Reveal", 0), ("beam", 1.35, 2.70), ("endat", 2.70, "PullR"), (2.70, "PopR", 0),
 ]
 
 
 def full(tada):
     return [
         # «дзынь» последней цифры «1 из N» — на ударе раскрытия (дизайнер 2026-11-30); щелчки смены цифр — в игре
-        (0.00, "LandR", 0), ("endat", 3.61, "RiserR"), (3.712, "RevealBoomR", 0), (3.712, "DingR", -2),
+        # буква имени — начало букв (1.79 с); нарастание обрывается раскрытием
+        (0.00, "K16Land", 0), (1.79, "K17Letter", 0), ("endat", 3.61, "K18Riser"), (3.712, "K19Reveal", 0),
+        (3.712, "DingR", -2),
         ("beam", 5.81, 9.344),
         (6.208, "YankR", 0), (6.912, "SkidR", 0), (7.595, "ScratchR", 0), ("endat", 9.344, "PullR"),
         (9.344, "PopR", 1), (9.515, tada, 0), (9.771, "WobbleR", -3), (10.517, "WobbleR", -3), (11.264, "WobbleR", -3),
@@ -70,6 +81,9 @@ TRACKS = {
 
 def load(name):
     """Звук выбора: (сэмплы моно, класс, источник); у звука библиотеки сэмплов нет (None)."""
+    if name in KENNEY:
+        path, cls = KENNEY[name]
+        return load_file({"pick": os.path.join(ROOT, path), "class": cls, "source": "Kenney CC0"})
     p = PICK[name]
     if p["source"] != "ElevenLabs":
         return None, p["class"], p

@@ -1,0 +1,1582 @@
+{
+ "10_meter_step": {
+  "top": [
+   {
+    "file": "rpg-audio\\Audio_metalLatch.ogg",
+    "score": 0.771,
+    "seg": 1,
+    "shift_st": -7,
+    "len": 0.247,
+    "clap": 0.212
+   },
+   {
+    "file": "rpg-audio\\Audio_bookPlace1.ogg",
+    "score": 0.762,
+    "seg": 1,
+    "shift_st": -1,
+    "len": 0.261,
+    "clap": 0.29
+   },
+   {
+    "file": "rpg-audio\\Audio_cloth1.ogg",
+    "score": 0.756,
+    "seg": 1,
+    "shift_st": -1,
+    "len": 0.585,
+    "clap": 0.216
+   },
+   {
+    "file": "casino-audio\\Audio_card-slide-3.ogg",
+    "score": 0.754,
+    "seg": 1,
+    "shift_st": 7,
+    "len": 0.587,
+    "clap": 0.245
+   },
+   {
+    "file": "ui-audio\\Audio_switch6.ogg",
+    "score": 0.754,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.288,
+    "clap": 0.237
+   },
+   {
+    "file": "rpg-audio\\Audio_cloth3.ogg",
+    "score": 0.752,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.46
+   },
+   {
+    "file": "casino-audio\\Audio_card-slide-1.ogg",
+    "score": 0.751,
+    "seg": 1,
+    "shift_st": -3,
+    "len": 0.485
+   },
+   {
+    "file": "ui-audio\\Audio_switch31.ogg",
+    "score": 0.749,
+    "seg": 1,
+    "shift_st": -7,
+    "len": 0.376
+   },
+   {
+    "file": "casino-audio\\Audio_chips-handle-5.ogg",
+    "score": 0.748,
+    "seg": 1,
+    "shift_st": -1,
+    "len": 0.833
+   },
+   {
+    "file": "ui-audio\\Audio_switch30.ogg",
+    "score": 0.742,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.239
+   },
+   {
+    "file": "rpg-audio\\Audio_handleCoins2.ogg",
+    "score": 0.736,
+    "seg": 1,
+    "shift_st": -1,
+    "len": 0.318
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_explosionCrunch_004.ogg",
+    "score": 0.733,
+    "seg": 1,
+    "shift_st": -5,
+    "len": 1.98
+   },
+   {
+    "file": "ui-audio\\Audio_switch20.ogg",
+    "score": 0.73,
+    "seg": 1,
+    "shift_st": -4,
+    "len": 0.234
+   },
+   {
+    "file": "casino-audio\\Audio_cards-pack-take-out-2.ogg",
+    "score": 0.725,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.628
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_002.ogg",
+    "score": 0.725,
+    "seg": 1,
+    "shift_st": -6,
+    "len": 0.54
+   },
+   {
+    "file": "casino-audio\\Audio_card-slide-2.ogg",
+    "score": 0.723,
+    "seg": 1,
+    "shift_st": 7,
+    "len": 0.584
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_000.ogg",
+    "score": 0.721,
+    "seg": 1,
+    "shift_st": -2,
+    "len": 0.43
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_004.ogg",
+    "score": 0.72,
+    "seg": 1,
+    "shift_st": -6,
+    "len": 0.542
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_003.ogg",
+    "score": 0.719,
+    "seg": 1,
+    "shift_st": -6,
+    "len": 0.454
+   },
+   {
+    "file": "music-jingles\\Audio_8-Bit jingles_jingles_NES14.ogg",
+    "score": 0.719,
+    "seg": 1,
+    "shift_st": -7,
+    "len": 0.358
+   }
+  ],
+  "pick": {
+   "file": "rpg-audio\\Audio_metalLatch.ogg",
+   "score": 0.771,
+   "seg": 1,
+   "shift_st": -7,
+   "len": 0.247,
+   "clap": 0.212
+  },
+  "same": false
+ },
+ "11_perfect": {
+  "top": [
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_000.ogg",
+    "score": 0.603,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.11
+   },
+   {
+    "file": "rpg-audio\\Audio_doorClose_1.ogg",
+    "score": 0.594,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.669,
+    "clap": 0.192
+   },
+   {
+    "file": "casino-audio\\Audio_card-slide-1.ogg",
+    "score": 0.592,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.485,
+    "clap": 0.121
+   },
+   {
+    "file": "interface-sounds\\Audio_tick_004.ogg",
+    "score": 0.591,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.042,
+    "clap": 0.346
+   },
+   {
+    "file": "digital-audio\\Audio_threeTone2.ogg",
+    "score": 0.589,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.759,
+    "clap": 0.118
+   },
+   {
+    "file": "casino-audio\\Audio_dice-shake-2.ogg",
+    "score": 0.584,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.288
+   },
+   {
+    "file": "interface-sounds\\Audio_maximize_001.ogg",
+    "score": 0.584,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.251
+   },
+   {
+    "file": "rpg-audio\\Audio_doorOpen_2.ogg",
+    "score": 0.582,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.378
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT08.ogg",
+    "score": 0.58,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.259
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT03.ogg",
+    "score": 0.578,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.727
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT04.ogg",
+    "score": 0.578,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.621
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT05.ogg",
+    "score": 0.578,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.604
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT15.ogg",
+    "score": 0.578,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.161
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT02.ogg",
+    "score": 0.577,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.497
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_forceField_000.ogg",
+    "score": 0.577,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.95
+   },
+   {
+    "file": "ui-audio\\Audio_switch20.ogg",
+    "score": 0.577,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.234
+   },
+   {
+    "file": "interface-sounds\\Audio_maximize_002.ogg",
+    "score": 0.576,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.251
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_003.ogg",
+    "score": 0.576,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT01.ogg",
+    "score": 0.575,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.496
+   },
+   {
+    "file": "rpg-audio\\Audio_chop.ogg",
+    "score": 0.575,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.217
+   }
+  ],
+  "pick": {
+   "file": "sci-fi-sounds\\Audio_engineCircular_000.ogg",
+   "score": 0.603,
+   "seg": 0,
+   "shift_st": 0,
+   "len": 5.0,
+   "clap": 0.11
+  },
+  "same": false
+ },
+ "12_power_plus": {
+  "top": [
+   {
+    "file": "rpg-audio\\Audio_handleCoins2.ogg",
+    "score": 0.48,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.318,
+    "clap": 0.228
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_000.ogg",
+    "score": 0.463,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.43,
+    "clap": 0.231
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_001.ogg",
+    "score": 0.461,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.531,
+    "clap": 0.334
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_003.ogg",
+    "score": 0.46,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.454,
+    "clap": 0.332
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_004.ogg",
+    "score": 0.456,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.531,
+    "clap": 0.287
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_001.ogg",
+    "score": 0.455,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.404
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_003.ogg",
+    "score": 0.451,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.47
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_snow_004.ogg",
+    "score": 0.447,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.374
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_002.ogg",
+    "score": 0.446,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.54
+   },
+   {
+    "file": "rpg-audio\\Audio_bookPlace1.ogg",
+    "score": 0.444,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.261
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_002.ogg",
+    "score": 0.443,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.454
+   },
+   {
+    "file": "casino-audio\\Audio_chips-handle-5.ogg",
+    "score": 0.436,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.833
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_004.ogg",
+    "score": 0.436,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.542
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_000.ogg",
+    "score": 0.435,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.642
+   },
+   {
+    "file": "casino-audio\\Audio_card-shuffle.ogg",
+    "score": 0.425,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 2.983
+   },
+   {
+    "file": "ui-audio\\Audio_rollover6.ogg",
+    "score": 0.425,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.169
+   },
+   {
+    "file": "interface-sounds\\Audio_error_006.ogg",
+    "score": 0.424,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.477
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT04.ogg",
+    "score": 0.422,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.621
+   },
+   {
+    "file": "rpg-audio\\Audio_bookOpen.ogg",
+    "score": 0.422,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.15
+   },
+   {
+    "file": "rpg-audio\\Audio_clothBelt2.ogg",
+    "score": 0.422,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.691
+   }
+  ],
+  "pick": {
+   "file": "rpg-audio\\Audio_handleCoins2.ogg",
+   "score": 0.48,
+   "seg": 1,
+   "shift_st": 0,
+   "len": 0.318,
+   "clap": 0.228
+  },
+  "same": false
+ },
+ "13_throw": {
+  "top": [
+   {
+    "file": "rpg-audio\\Audio_metalPot3.ogg",
+    "score": 0.652,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.854,
+    "clap": 0.223
+   },
+   {
+    "file": "rpg-audio\\Audio_cloth4.ogg",
+    "score": 0.632,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.384,
+    "clap": 0.314
+   },
+   {
+    "file": "rpg-audio\\Audio_cloth1.ogg",
+    "score": 0.631,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.585,
+    "clap": 0.316
+   },
+   {
+    "file": "rpg-audio\\Audio_cloth3.ogg",
+    "score": 0.627,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.46,
+    "clap": 0.393
+   },
+   {
+    "file": "rpg-audio\\Audio_chop.ogg",
+    "score": 0.62,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.217,
+    "clap": 0.365
+   },
+   {
+    "file": "rpg-audio\\Audio_cloth2.ogg",
+    "score": 0.602,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.359
+   },
+   {
+    "file": "casino-audio\\Audio_card-slide-1.ogg",
+    "score": 0.591,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.485
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_002.ogg",
+    "score": 0.58,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "rpg-audio\\Audio_dropLeather.ogg",
+    "score": 0.578,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.412
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_doorClose_001.ogg",
+    "score": 0.573,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.486
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_explosionCrunch_002.ogg",
+    "score": 0.571,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.256
+   },
+   {
+    "file": "interface-sounds\\Audio_tick_004.ogg",
+    "score": 0.567,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.042
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT08.ogg",
+    "score": 0.559,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.259
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT09.ogg",
+    "score": 0.556,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.721
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT16.ogg",
+    "score": 0.554,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.283
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT01.ogg",
+    "score": 0.553,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.496
+   },
+   {
+    "file": "rpg-audio\\Audio_bookPlace1.ogg",
+    "score": 0.551,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.261
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT15.ogg",
+    "score": 0.55,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.161
+   },
+   {
+    "file": "music-jingles\\Audio_8-Bit jingles_jingles_NES12.ogg",
+    "score": 0.549,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.819
+   },
+   {
+    "file": "music-jingles\\Audio_Hit jingles_jingles_HIT00.ogg",
+    "score": 0.549,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.265
+   }
+  ],
+  "pick": {
+   "file": "rpg-audio\\Audio_metalPot3.ogg",
+   "score": 0.652,
+   "seg": 0,
+   "shift_st": 0,
+   "len": 0.854,
+   "clap": 0.223
+  },
+  "same": false
+ },
+ "14_flight_loop": {
+  "top": [
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_002.ogg",
+    "score": 0.681,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.02
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_001.ogg",
+    "score": 0.675,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.176
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_004.ogg",
+    "score": 0.67,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.106
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_003.ogg",
+    "score": 0.664,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.127
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_001.ogg",
+    "score": 0.66,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.064
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_004.ogg",
+    "score": 0.65,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_003.ogg",
+    "score": 0.646,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_002.ogg",
+    "score": 0.644,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLarge_003.ogg",
+    "score": 0.629,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_000.ogg",
+    "score": 0.616,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_004.ogg",
+    "score": 0.609,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLarge_002.ogg",
+    "score": 0.608,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLarge_004.ogg",
+    "score": 0.608,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_000.ogg",
+    "score": 0.608,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_001.ogg",
+    "score": 0.607,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_000.ogg",
+    "score": 0.602,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_002.ogg",
+    "score": 0.594,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 4.999
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_003.ogg",
+    "score": 0.593,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLarge_001.ogg",
+    "score": 0.588,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_002.ogg",
+    "score": 0.584,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0
+   }
+  ],
+  "pick": {
+   "file": "sci-fi-sounds\\Audio_engineCircular_002.ogg",
+   "score": 0.681,
+   "seg": 0,
+   "shift_st": 0,
+   "len": 5.0,
+   "clap": 0.02
+  },
+  "same": false
+ },
+ "15_approach_tick": {
+  "top": [
+   {
+    "file": "interface-sounds\\Audio_scratch_004.ogg",
+    "score": 0.604,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.325,
+    "clap": 0.02
+   },
+   {
+    "file": "interface-sounds\\Audio_back_001.ogg",
+    "score": 0.601,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.064,
+    "clap": -0.026
+   },
+   {
+    "file": "interface-sounds\\Audio_error_002.ogg",
+    "score": 0.6,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.165,
+    "clap": 0.082
+   },
+   {
+    "file": "interface-sounds\\Audio_scratch_001.ogg",
+    "score": 0.599,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.139,
+    "clap": 0.035
+   },
+   {
+    "file": "interface-sounds\\Audio_toggle_003.ogg",
+    "score": 0.599,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.139,
+    "clap": 0.219
+   },
+   {
+    "file": "rpg-audio\\Audio_metalPot3.ogg",
+    "score": 0.599,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.854
+   },
+   {
+    "file": "interface-sounds\\Audio_error_003.ogg",
+    "score": 0.598,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.522
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPlate_light_001.ogg",
+    "score": 0.597,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.655
+   },
+   {
+    "file": "interface-sounds\\Audio_back_003.ogg",
+    "score": 0.597,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.092
+   },
+   {
+    "file": "interface-sounds\\Audio_close_004.ogg",
+    "score": 0.597,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.323
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPlate_light_002.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.489
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPlate_light_003.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.528
+   },
+   {
+    "file": "interface-sounds\\Audio_scratch_005.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.325
+   },
+   {
+    "file": "rpg-audio\\Audio_bookFlip3.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.2
+   },
+   {
+    "file": "rpg-audio\\Audio_chop.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.217
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_laserSmall_003.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.3
+   },
+   {
+    "file": "ui-audio\\Audio_switch21.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.27
+   },
+   {
+    "file": "ui-audio\\Audio_switch24.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.199
+   },
+   {
+    "file": "ui-audio\\Audio_switch27.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.2
+   },
+   {
+    "file": "ui-audio\\Audio_switch35.ogg",
+    "score": 0.596,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.235
+   }
+  ],
+  "pick": {
+   "file": "interface-sounds\\Audio_scratch_004.ogg",
+   "score": 0.604,
+   "seg": 0,
+   "shift_st": 0,
+   "len": 0.325,
+   "clap": 0.02
+  },
+  "same": false
+ },
+ "16_land": {
+  "top": [
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_004.ogg",
+    "score": 0.878,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.542,
+    "clap": 0.318
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_001.ogg",
+    "score": 0.87,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.404,
+    "clap": 0.258
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_002.ogg",
+    "score": 0.866,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.54,
+    "clap": 0.356
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_003.ogg",
+    "score": 0.866,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.454,
+    "clap": 0.261
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_medium_000.ogg",
+    "score": 0.859,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.43,
+    "clap": 0.279
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_004.ogg",
+    "score": 0.851,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.531
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_000.ogg",
+    "score": 0.848,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.642
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_002.ogg",
+    "score": 0.847,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.454
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_snow_004.ogg",
+    "score": 0.843,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.374
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_003.ogg",
+    "score": 0.843,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.47
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_explosionCrunch_004.ogg",
+    "score": 0.839,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 1.98
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_003.ogg",
+    "score": 0.839,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "impact-sounds\\Audio_impactPunch_heavy_001.ogg",
+    "score": 0.833,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.531
+   },
+   {
+    "file": "rpg-audio\\Audio_bookClose.ogg",
+    "score": 0.831,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.173
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_000.ogg",
+    "score": 0.829,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_002.ogg",
+    "score": 0.819,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "digital-audio\\Audio_phaseJump1.ogg",
+    "score": 0.814,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.359
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_001.ogg",
+    "score": 0.813,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_snow_001.ogg",
+    "score": 0.81,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.373
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_snow_002.ogg",
+    "score": 0.808,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 0.373
+   }
+  ],
+  "pick": {
+   "file": "impact-sounds\\Audio_impactPunch_medium_002.ogg",
+   "score": 0.866,
+   "seg": 1,
+   "shift_st": 0,
+   "len": 0.54,
+   "clap": 0.356
+  },
+  "same": true
+ },
+ "17_ding_letters": {
+  "top": [
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_004.ogg",
+    "score": 0.896,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.251
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_001.ogg",
+    "score": 0.895,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.399
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_002.ogg",
+    "score": 0.892,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 4.999,
+    "clap": 0.027
+   },
+   {
+    "file": "ui-audio\\Audio_rollover6.ogg",
+    "score": 0.892,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.169,
+    "clap": 0.432
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_heavy_001.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.572,
+    "clap": 0.091
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_heavy_002.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.572
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_heavy_003.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.544
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_heavy_004.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.501
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_medium_001.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.183
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_medium_002.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.135
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_medium_003.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.14
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_medium_004.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.147
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_forceField_004.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.951
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_impactMetal_001.ogg",
+    "score": 0.891,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.687
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_wood_000.ogg",
+    "score": 0.89,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.249
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_wood_001.ogg",
+    "score": 0.89,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.251
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_wood_002.ogg",
+    "score": 0.89,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.251
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_wood_003.ogg",
+    "score": 0.89,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.251
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_wood_004.ogg",
+    "score": 0.89,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.248
+   },
+   {
+    "file": "impact-sounds\\Audio_impactSoft_heavy_000.ogg",
+    "score": 0.89,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.505
+   }
+  ],
+  "pick": {
+   "file": "ui-audio\\Audio_rollover6.ogg",
+   "score": 0.892,
+   "seg": 0,
+   "shift_st": 0,
+   "len": 0.169,
+   "clap": 0.432
+  },
+  "same": true
+ },
+ "18_riser": {
+  "top": [
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_001.ogg",
+    "score": 0.683,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": -0.036
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_002.ogg",
+    "score": 0.675,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": -0.057
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_003.ogg",
+    "score": 0.668,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": -0.001
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_004.ogg",
+    "score": 0.668,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": -0.023
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLarge_000.ogg",
+    "score": 0.649,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0,
+    "clap": 0.014
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_001.ogg",
+    "score": 0.633,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_002.ogg",
+    "score": 0.626,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineSmall_000.ogg",
+    "score": 0.602,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_002.ogg",
+    "score": 0.561,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_001.ogg",
+    "score": 0.557,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_000.ogg",
+    "score": 0.543,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_003.ogg",
+    "score": 0.541,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_engineCircular_004.ogg",
+    "score": 0.54,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngine_003.ogg",
+    "score": 0.532,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_000.ogg",
+    "score": 0.531,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_001.ogg",
+    "score": 0.523,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_003.ogg",
+    "score": 0.518,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_004.ogg",
+    "score": 0.517,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLow_002.ogg",
+    "score": 0.515,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 4.999
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_spaceEngineLarge_003.ogg",
+    "score": 0.503,
+    "seg": 1,
+    "shift_st": 0,
+    "len": 5.0
+   }
+  ],
+  "pick": {
+   "file": "sci-fi-sounds\\Audio_spaceEngineSmall_001.ogg",
+   "score": 0.683,
+   "seg": 1,
+   "shift_st": 0,
+   "len": 5.0,
+   "clap": -0.036
+  },
+  "same": false
+ },
+ "19_reveal_hit": {
+  "top": [
+   {
+    "file": "casino-audio\\Audio_dice-shake-2.ogg",
+    "score": 0.199,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.288,
+    "clap": 0.021
+   },
+   {
+    "file": "casino-audio\\Audio_card-fan-2.ogg",
+    "score": 0.193,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.146,
+    "clap": 0.017
+   },
+   {
+    "file": "interface-sounds\\Audio_scratch_001.ogg",
+    "score": 0.187,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.139,
+    "clap": 0.146
+   },
+   {
+    "file": "ui-audio\\Audio_rollover1.ogg",
+    "score": 0.182,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.227,
+    "clap": 0.328
+   },
+   {
+    "file": "interface-sounds\\Audio_scroll_001.ogg",
+    "score": 0.181,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.0,
+    "clap": -0.097
+   },
+   {
+    "file": "interface-sounds\\Audio_error_003.ogg",
+    "score": 0.18,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.522
+   },
+   {
+    "file": "interface-sounds\\Audio_scratch_002.ogg",
+    "score": 0.18,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.139
+   },
+   {
+    "file": "rpg-audio\\Audio_handleSmallLeather2.ogg",
+    "score": 0.18,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.246
+   },
+   {
+    "file": "casino-audio\\Audio_dice-grab-2.ogg",
+    "score": 0.179,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.727
+   },
+   {
+    "file": "rpg-audio\\Audio_chop.ogg",
+    "score": 0.179,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.217
+   },
+   {
+    "file": "casino-audio\\Audio_card-place-1.ogg",
+    "score": 0.178,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.59
+   },
+   {
+    "file": "rpg-audio\\Audio_bookPlace3.ogg",
+    "score": 0.178,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.249
+   },
+   {
+    "file": "rpg-audio\\Audio_metalLatch.ogg",
+    "score": 0.178,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.247
+   },
+   {
+    "file": "casino-audio\\Audio_card-slide-3.ogg",
+    "score": 0.177,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.587
+   },
+   {
+    "file": "impact-sounds\\Audio_footstep_snow_000.ogg",
+    "score": 0.177,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.374
+   },
+   {
+    "file": "music-jingles\\Audio_8-Bit jingles_jingles_NES13.ogg",
+    "score": 0.177,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 1.015
+   },
+   {
+    "file": "sci-fi-sounds\\Audio_laserSmall_001.ogg",
+    "score": 0.177,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.247
+   },
+   {
+    "file": "ui-audio\\Audio_switch11.ogg",
+    "score": 0.177,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.238
+   },
+   {
+    "file": "ui-audio\\Audio_switch21.ogg",
+    "score": 0.177,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.27
+   },
+   {
+    "file": "interface-sounds\\Audio_error_001.ogg",
+    "score": 0.176,
+    "seg": 0,
+    "shift_st": 0,
+    "len": 0.165
+   }
+  ],
+  "pick": {
+   "file": "casino-audio\\Audio_dice-shake-2.ogg",
+   "score": 0.199,
+   "seg": 0,
+   "shift_st": 0,
+   "len": 1.288,
+   "clap": 0.021
+  },
+  "same": false
+ }
+}

@@ -45,7 +45,7 @@ TRACK_STRONG = 0.5  # такой пик — дорожка звучит и бе�
 NOVELTY_FRAMES, NOVELTY_ON, NOVELTY_PEAK = 8, 0.02, 0.03  # события картинки (visual_events)
 # звук показа (sound(key) в ThrowController) → удар дорожки (build_tracks.py)
 KEY_TO_HIT = {
-    "LandChime": "LandR", "RevealHit": "DingR", "StingReveal": "RevealBoomR", "Yank": "YankR", "Skid": "SkidR",
+    "LandChime": "K16Land", "RevealHit": "K19Reveal", "StingReveal": "K19Reveal", "Yank": "YankR", "Skid": "SkidR",
     "Scratch": "ScratchR", "Pop": "PopR", "StingGold": "TaDaGoldR", "StingMythic": "TaDaMythicR",
     "StingDiamond": "TaDaDiamondR", "Wobble": "WobbleR", "Click": "ClickR", "Rumble": "RumbleR", "Heartbeat": "HeartR",
     "Land": "BossLandR", "Roar": "GrowlR", "BeamSnap": "SnapR", "Crack": "SnapR", "StingCaught": "BossTaDaR",

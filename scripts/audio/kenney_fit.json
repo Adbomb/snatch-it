@@ -1,0 +1,92 @@
+{
+ "10_meter_step": {
+  "source": "rpg-audio\\Audio_metalLatch.ogg",
+  "same": false,
+  "score_pick": 0.771,
+  "score_fit": 0.771,
+  "shift_st": -7,
+  "length_s": 0.12,
+  "file": "assets/audio/tracks/kenney_10_meter_step.ogg"
+ },
+ "11_perfect": {
+  "source": "sci-fi-sounds\\Audio_engineCircular_000.ogg",
+  "same": false,
+  "score_pick": 0.603,
+  "score_fit": 0.603,
+  "shift_st": 0,
+  "length_s": 0.259,
+  "file": "assets/audio/tracks/kenney_11_perfect.ogg"
+ },
+ "12_power_plus": {
+  "source": "rpg-audio\\Audio_handleCoins2.ogg",
+  "same": false,
+  "score_pick": 0.48,
+  "score_fit": 0.469,
+  "shift_st": 1,
+  "length_s": 0.224,
+  "file": "assets/audio/tracks/kenney_12_power_plus.ogg"
+ },
+ "13_throw": {
+  "source": "rpg-audio\\Audio_metalPot3.ogg",
+  "same": false,
+  "score_pick": 0.652,
+  "score_fit": 0.736,
+  "shift_st": -7,
+  "length_s": 0.259,
+  "file": "assets/audio/tracks/kenney_13_throw.ogg"
+ },
+ "14_flight_loop": {
+  "source": "sci-fi-sounds\\Audio_engineCircular_002.ogg",
+  "same": false,
+  "score_pick": 0.681,
+  "score_fit": 0.681,
+  "shift_st": 0,
+  "length_s": 5.0,
+  "file": "assets/audio/tracks/kenney_14_flight_loop.ogg"
+ },
+ "15_approach_tick": {
+  "source": "interface-sounds\\Audio_scratch_004.ogg",
+  "same": false,
+  "score_pick": 0.604,
+  "score_fit": 0.605,
+  "shift_st": -2,
+  "length_s": 0.325,
+  "file": "assets/audio/tracks/kenney_15_approach_tick.ogg"
+ },
+ "16_land": {
+  "source": "impact-sounds\\Audio_impactPunch_medium_002.ogg",
+  "same": true,
+  "score_pick": 0.866,
+  "score_fit": 0.781,
+  "shift_st": 0,
+  "length_s": 0.54,
+  "file": "assets/audio/tracks/kenney_16_land.ogg"
+ },
+ "17_ding_letters": {
+  "source": "ui-audio\\Audio_rollover6.ogg",
+  "same": true,
+  "score_pick": 0.892,
+  "score_fit": 0.892,
+  "shift_st": 0,
+  "length_s": 0.169,
+  "file": "assets/audio/tracks/kenney_17_ding_letters.ogg"
+ },
+ "18_riser": {
+  "source": "sci-fi-sounds\\Audio_spaceEngineSmall_001.ogg",
+  "same": false,
+  "score_pick": 0.683,
+  "score_fit": 0.637,
+  "shift_st": 7,
+  "length_s": 2.372,
+  "file": "assets/audio/tracks/kenney_18_riser.ogg"
+ },
+ "19_reveal_hit": {
+  "source": "casino-audio\\Audio_dice-shake-2.ogg",
+  "same": false,
+  "score_pick": 0.199,
+  "score_fit": 0.219,
+  "shift_st": 4,
+  "length_s": 1.288,
+  "file": "assets/audio/tracks/kenney_19_reveal_hit.ogg"
+ }
+}

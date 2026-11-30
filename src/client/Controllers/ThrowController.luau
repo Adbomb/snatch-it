@@ -1043,6 +1043,9 @@ function ThrowController.Press()
 	local bonus = math.floor(Throw.Accuracy.Max * 100 * quality + 0.5)
 	ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
 	ThrowHud.AimResult(("+%d %% к дальности"):format(bonus), quality >= 1)
+	if quality >= 1 then
+		sound("Perfect")
+	end
 	state = "Pressed"
 	stateAt = clock
 	-- на время показа управление и джойстик убраны
@@ -1088,6 +1091,20 @@ local function stepAim(dt: number, s: any)
 			ThrowRules.ScalePosition(workspace:GetServerTimeNow() - session.at, session.period, session.phase)
 		local bonus = math.floor(Throw.Accuracy.Max * 100 * ThrowRules.Quality(position) + 0.5)
 		ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
+		-- шаг шкалы (по образцу): щелчок на смену числа, выше тоном к полному
+		if bonus ~= s.lastBonus then
+			local step = GameConfig.Sounds.MeterStep
+			if s.lastBonus and clock - (s.stepAt or -1) >= step.Gap and bank.MeterStep then
+				s.stepAt = clock
+				local k = math.clamp(bonus / math.max(1, Throw.Accuracy.Max * 100), 0, 1)
+				local c = bank.MeterStep:Clone()
+				c.PlaybackSpeed = step.PitchFrom + (step.PitchTo - step.PitchFrom) * k
+				c.Parent = SoundService
+				c:Play()
+				Debris:AddItem(c, 1)
+			end
+			s.lastBonus = bonus
+		end
 	end
 end
 
@@ -1318,6 +1335,9 @@ local function stepWindup(dt: number, s: any)
 		if u >= ThrowPose.Release and result then
 			s.released = true
 			sound("Throw")
+			task.delay(GameConfig.Sounds.LaunchDelay, function()
+				sound("Launch")
+			end)
 			ThrowHud.HideAim()
 			local from = handCFrame().Position
 			local windup = s
