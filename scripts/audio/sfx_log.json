@@ -4598,5 +4598,1625 @@
    "character-cost": "22"
   },
   "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v1.mp3",
+  "name": "M10_Step",
+  "variant": 1,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v2.mp3",
+  "name": "M10_Step",
+  "variant": 2,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v3.mp3",
+  "name": "M10_Step",
+  "variant": 3,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v4.mp3",
+  "name": "M10_Step",
+  "variant": 4,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v5.mp3",
+  "name": "M10_Step",
+  "variant": 5,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v6.mp3",
+  "name": "M10_Step",
+  "variant": 6,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v7.mp3",
+  "name": "M10_Step",
+  "variant": 7,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v8.mp3",
+  "name": "M10_Step",
+  "variant": 8,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v9.mp3",
+  "name": "M10_Step",
+  "variant": 9,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M10_Step_v10.mp3",
+  "name": "M10_Step",
+  "variant": 10,
+  "request": {
+   "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v1.mp3",
+  "name": "M11_Perfect",
+  "variant": 1,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v2.mp3",
+  "name": "M11_Perfect",
+  "variant": 2,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v3.mp3",
+  "name": "M11_Perfect",
+  "variant": 3,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v4.mp3",
+  "name": "M11_Perfect",
+  "variant": 4,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v5.mp3",
+  "name": "M11_Perfect",
+  "variant": 5,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v6.mp3",
+  "name": "M11_Perfect",
+  "variant": 6,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v7.mp3",
+  "name": "M11_Perfect",
+  "variant": 7,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v8.mp3",
+  "name": "M11_Perfect",
+  "variant": 8,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v9.mp3",
+  "name": "M11_Perfect",
+  "variant": 9,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M11_Perfect_v10.mp3",
+  "name": "M11_Perfect",
+  "variant": 10,
+  "request": {
+   "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v1.mp3",
+  "name": "M12_Power",
+  "variant": 1,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v2.mp3",
+  "name": "M12_Power",
+  "variant": 2,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v3.mp3",
+  "name": "M12_Power",
+  "variant": 3,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v4.mp3",
+  "name": "M12_Power",
+  "variant": 4,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v5.mp3",
+  "name": "M12_Power",
+  "variant": 5,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v6.mp3",
+  "name": "M12_Power",
+  "variant": 6,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v7.mp3",
+  "name": "M12_Power",
+  "variant": 7,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v8.mp3",
+  "name": "M12_Power",
+  "variant": 8,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v9.mp3",
+  "name": "M12_Power",
+  "variant": 9,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M12_Power_v10.mp3",
+  "name": "M12_Power",
+  "variant": 10,
+  "request": {
+   "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v1.mp3",
+  "name": "M13_Throw",
+  "variant": 1,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v2.mp3",
+  "name": "M13_Throw",
+  "variant": 2,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v3.mp3",
+  "name": "M13_Throw",
+  "variant": 3,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v4.mp3",
+  "name": "M13_Throw",
+  "variant": 4,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v5.mp3",
+  "name": "M13_Throw",
+  "variant": 5,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v6.mp3",
+  "name": "M13_Throw",
+  "variant": 6,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v7.mp3",
+  "name": "M13_Throw",
+  "variant": 7,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v8.mp3",
+  "name": "M13_Throw",
+  "variant": 8,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v9.mp3",
+  "name": "M13_Throw",
+  "variant": 9,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M13_Throw_v10.mp3",
+  "name": "M13_Throw",
+  "variant": 10,
+  "request": {
+   "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v1.mp3",
+  "name": "M14_Flight",
+  "variant": 1,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v2.mp3",
+  "name": "M14_Flight",
+  "variant": 2,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v3.mp3",
+  "name": "M14_Flight",
+  "variant": 3,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v4.mp3",
+  "name": "M14_Flight",
+  "variant": 4,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v5.mp3",
+  "name": "M14_Flight",
+  "variant": 5,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v6.mp3",
+  "name": "M14_Flight",
+  "variant": 6,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v7.mp3",
+  "name": "M14_Flight",
+  "variant": 7,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v8.mp3",
+  "name": "M14_Flight",
+  "variant": 8,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v9.mp3",
+  "name": "M14_Flight",
+  "variant": 9,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M14_Flight_v10.mp3",
+  "name": "M14_Flight",
+  "variant": 10,
+  "request": {
+   "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+   "duration_seconds": 4.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "44"
+  },
+  "bytes": 65244
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v1.mp3",
+  "name": "M15_Approach",
+  "variant": 1,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v2.mp3",
+  "name": "M15_Approach",
+  "variant": 2,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v3.mp3",
+  "name": "M15_Approach",
+  "variant": 3,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v4.mp3",
+  "name": "M15_Approach",
+  "variant": 4,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v5.mp3",
+  "name": "M15_Approach",
+  "variant": 5,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v6.mp3",
+  "name": "M15_Approach",
+  "variant": 6,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v7.mp3",
+  "name": "M15_Approach",
+  "variant": 7,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v8.mp3",
+  "name": "M15_Approach",
+  "variant": 8,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v9.mp3",
+  "name": "M15_Approach",
+  "variant": 9,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M15_Approach_v10.mp3",
+  "name": "M15_Approach",
+  "variant": 10,
+  "request": {
+   "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+   "duration_seconds": 3.5,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "38"
+  },
+  "bytes": 56885
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v1.mp3",
+  "name": "M16_Land",
+  "variant": 1,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v2.mp3",
+  "name": "M16_Land",
+  "variant": 2,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v3.mp3",
+  "name": "M16_Land",
+  "variant": 3,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v4.mp3",
+  "name": "M16_Land",
+  "variant": 4,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v5.mp3",
+  "name": "M16_Land",
+  "variant": 5,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v6.mp3",
+  "name": "M16_Land",
+  "variant": 6,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v7.mp3",
+  "name": "M16_Land",
+  "variant": 7,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v8.mp3",
+  "name": "M16_Land",
+  "variant": 8,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v9.mp3",
+  "name": "M16_Land",
+  "variant": 9,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M16_Land_v10.mp3",
+  "name": "M16_Land",
+  "variant": 10,
+  "request": {
+   "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v1.mp3",
+  "name": "M17_Ding",
+  "variant": 1,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v2.mp3",
+  "name": "M17_Ding",
+  "variant": 2,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v3.mp3",
+  "name": "M17_Ding",
+  "variant": 3,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v4.mp3",
+  "name": "M17_Ding",
+  "variant": 4,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v5.mp3",
+  "name": "M17_Ding",
+  "variant": 5,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v6.mp3",
+  "name": "M17_Ding",
+  "variant": 6,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v7.mp3",
+  "name": "M17_Ding",
+  "variant": 7,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v8.mp3",
+  "name": "M17_Ding",
+  "variant": 8,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v9.mp3",
+  "name": "M17_Ding",
+  "variant": 9,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M17_Ding_v10.mp3",
+  "name": "M17_Ding",
+  "variant": 10,
+  "request": {
+   "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+   "duration_seconds": 0.5,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "6"
+  },
+  "bytes": 8820
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v1.mp3",
+  "name": "M18_Riser",
+  "variant": 1,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v2.mp3",
+  "name": "M18_Riser",
+  "variant": 2,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v3.mp3",
+  "name": "M18_Riser",
+  "variant": 3,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v4.mp3",
+  "name": "M18_Riser",
+  "variant": 4,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v5.mp3",
+  "name": "M18_Riser",
+  "variant": 5,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v6.mp3",
+  "name": "M18_Riser",
+  "variant": 6,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v7.mp3",
+  "name": "M18_Riser",
+  "variant": 7,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v8.mp3",
+  "name": "M18_Riser",
+  "variant": 8,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v9.mp3",
+  "name": "M18_Riser",
+  "variant": 9,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M18_Riser_v10.mp3",
+  "name": "M18_Riser",
+  "variant": 10,
+  "request": {
+   "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+   "duration_seconds": 2.4,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "26"
+  },
+  "bytes": 39331
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v1.mp3",
+  "name": "M19_Reveal",
+  "variant": 1,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v2.mp3",
+  "name": "M19_Reveal",
+  "variant": 2,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v3.mp3",
+  "name": "M19_Reveal",
+  "variant": 3,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v4.mp3",
+  "name": "M19_Reveal",
+  "variant": 4,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v5.mp3",
+  "name": "M19_Reveal",
+  "variant": 5,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v6.mp3",
+  "name": "M19_Reveal",
+  "variant": 6,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v7.mp3",
+  "name": "M19_Reveal",
+  "variant": 7,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v8.mp3",
+  "name": "M19_Reveal",
+  "variant": 8,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v9.mp3",
+  "name": "M19_Reveal",
+  "variant": 9,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
+ },
+ {
+  "file": "assets/audio/sfx_variants/M19_Reveal_v10.mp3",
+  "name": "M19_Reveal",
+  "variant": 10,
+  "request": {
+   "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+   "duration_seconds": 1.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "18"
+  },
+  "bytes": 26792
  }
 ]

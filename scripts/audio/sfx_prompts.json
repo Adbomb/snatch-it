@@ -225,5 +225,47 @@
  "BossTaDaR": {
   "text": "heavy cartoon victory jingle, low punchy drums and a deep boom, then a bright ta-da with sparkles, bright cartoon mobile game sound, short, punchy, satisfying",
   "seconds": 3.0
+ },
+ "M10_Step": {
+  "text": "a single very short high-pitched digital UI tick blip, about 3.5 kHz, sharp attack, 70 milliseconds, clean, no reverb",
+  "seconds": 0.5
+ },
+ "M11_Perfect": {
+  "text": "a single short bright high ding chime, about 2.8 kHz, quick attack and quick decay, 0.2 seconds, clean game interface sound",
+  "seconds": 0.5
+ },
+ "M12_Power": {
+  "text": "a short bright power up blip with a tiny sparkle, quick attack, 0.17 seconds, clean game interface sound",
+  "seconds": 0.5
+ },
+ "M13_Throw": {
+  "text": "a short quick airy whoosh of a thrown object, low-mid, 0.2 seconds, fast attack and fast fade",
+  "seconds": 0.5
+ },
+ "M14_Flight": {
+  "text": "a steady fast mechanical ticking rattle with soft rushing wind while flying, constant level, seamless loop",
+  "seconds": 4.0,
+  "loop": true
+ },
+ "M15_Approach": {
+  "text": "a soft steady low clock ticking, even rhythm, quiet and dry, seamless loop",
+  "seconds": 3.5,
+  "loop": true
+ },
+ "M16_Land": {
+  "text": "a single very short dull low thud click of a small object landing, 90 milliseconds, no reverb",
+  "seconds": 0.5
+ },
+ "M17_Ding": {
+  "text": "a soft gentle low bell ding swelling in, 0.4 seconds, game interface sound",
+  "seconds": 0.5
+ },
+ "M18_Riser": {
+  "text": "a magical rising swell riser building tension for 2.3 seconds, getting louder and brighter, then stopping abruptly",
+  "seconds": 2.4
+ },
+ "M19_Reveal": {
+  "text": "a magic reveal: a short soft hit, then half a second later a bigger bright sparkly burst hit with a shimmering tail, 1.5 seconds total",
+  "seconds": 1.6
  }
 }
