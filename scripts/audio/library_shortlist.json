@@ -1,0 +1,3093 @@
+{
+ "10_meter_step": {
+  "len": [
+   0.028,
+   1.085
+  ],
+  "candidates": [
+   {
+    "id": 9114303090,
+    "name": "Elevator Button 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Elevator Button, Pushes, Taps, Clicks\n\nDuration: 1.0 seconds\nCategory: Elevators\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "button"
+    ],
+    "sim": 0.55
+   },
+   {
+    "id": 9114213410,
+    "name": "Dvd Player Button 8 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "DVD Player Button, Hard Menu Button Clicks, Deck Off, Some Spring, Press, Push, CU\n\nDuration: 0.7 seconds\nCategory: Foley - Props\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "button"
+    ],
+    "sim": 0.51
+   },
+   {
+    "id": 9114215212,
+    "name": "Dvd Player Button 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "DVD Player Button, Hard Chapter Button Clicks, Deck Off, Some Spring, Press, Push, CU\n\nDuration: 1.2 seconds\nCategory: Foley - Props\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "button"
+    ],
+    "sim": 0.504
+   },
+   {
+    "id": 9114213189,
+    "name": "Dvd Player Button 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "DVD Player Button, Hard Menu Button Clicks, Deck Off, Some Spring, Press, Push, CU\n\nDuration: 1.0 seconds\nCategory: Foley - Props\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "button"
+    ],
+    "sim": 0.504
+   },
+   {
+    "id": 9114214301,
+    "name": "Dvd Player Button 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "DVD Player Button, Hard Eject Button Clicks, Deck Off, Some Spring, Press, Push, CU\n\nDuration: 1.4 seconds\nCategory: Foley - Props\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "button"
+    ],
+    "sim": 0.503
+   },
+   {
+    "id": 9120412125,
+    "name": "Video Game Buttons 22 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Video Game Buttons, Punching On Controller\n\nDuration: 0.6 seconds\nCategory: Games\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "button"
+    ],
+    "sim": 0.448
+   },
+   {
+    "id": 9120411418,
+    "name": "Video Game Buttons 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Video Game Buttons, Punching On Controller\n\nDuration: 1.0 seconds\nCategory: Games\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "button"
+    ],
+    "sim": 0.443
+   },
+   {
+    "id": 9113744424,
+    "name": "Cell Phone Beeps Pushing Buttons 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Cell Phone Beep, Pushing Button, Plastic Spring and Tone, Answering, Dialing\n\nDuration: 0.9 seconds\nCategory: Beeps\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "button"
+    ],
+    "sim": 0.417
+   },
+   {
+    "id": 9126049743,
+    "name": "Synth Beeps Yamaha Dx 7 Short Harsh Blips Fu (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Beeps, Yamaha DX7, Short Harsh Blips, Fuzzy, Stuttering Bursts\n\nFull Name: Synth Beeps Yamaha Dx 7 Short Harsh Blips Fuzzy 1\nDuration: 1.3 seconds\nCategory: Beeps\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.405
+   },
+   {
+    "id": 9113649171,
+    "name": "Button Click And Ring 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Button, Metal Button or Switch, Click and Ring, Two Versions\n\nDuration: 0.8 seconds\nCategory: Foley - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "button"
+    ],
+    "sim": 0.402
+   },
+   {
+    "id": 9120519275,
+    "name": "Water Drip Into Wood Bowl Light Blip 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.7 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.4
+   },
+   {
+    "id": 9125434359,
+    "name": "Cell Phone Volume Button Pressing Double Cli (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Cell Phone Volume Button, Pressing, Double Clicks, Sharp Small Plastic Ticking \n\nFull Name: Cell Phone Volume Button Pressing Double Clicks 36\nDuration: 0.6 seconds\nCategory: Telephone - Handling\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "button"
+    ],
+    "sim": 0.394
+   },
+   {
+    "id": 9119717529,
+    "name": "Switch Click On Or Off Toggle Button 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Switch, Click On or Off, Toggle Button\n\nDuration: 0.5 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "click",
+     "button"
+    ],
+    "sim": 0.389
+   },
+   {
+    "id": 9119717523,
+    "name": "Switch Click On Or Off Toggle Button 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Switch, Click On or Off, Toggle Button\n\nDuration: 0.4 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "click",
+     "button"
+    ],
+    "sim": 0.389
+   },
+   {
+    "id": 9120519016,
+    "name": "Water Drip Into Wood Bowl Light Blip 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.7 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.388
+   },
+   {
+    "id": 9120519762,
+    "name": "Water Drip Into Wood Bowl Light Blip 9 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.9 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.387
+   },
+   {
+    "id": 9119971288,
+    "name": "Television Channel Selector 8 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Television Channel Selector, TV, Pressing Buttons, Clicks\n\nDuration: 0.6 seconds\nCategory: Television FX\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "select"
+    ],
+    "sim": 0.384
+   },
+   {
+    "id": 9120519734,
+    "name": "Water Drip Into Wood Bowl Light Blip 7 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.8 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.376
+   },
+   {
+    "id": 9120519893,
+    "name": "Water Drip Into Wood Bowl Light Blip 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 1.2 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.373
+   },
+   {
+    "id": 9117286497,
+    "name": "Pen Taps Tip Of Pen 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Pen Taps, On Pad of Paper, Tip of Pen\n\nDuration: 2.7 seconds\nCategory: Foley - Props\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "tap"
+    ],
+    "sim": 0.368
+   },
+   {
+    "id": 9120519525,
+    "name": "Water Drip Into Wood Bowl Light Blip 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.7 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.367
+   },
+   {
+    "id": 9120519771,
+    "name": "Water Drip Into Wood Bowl Light Blip 8 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.8 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.364
+   },
+   {
+    "id": 9120519909,
+    "name": "Water Drip Into Wood Bowl Light Blip 11 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.8 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.361
+   },
+   {
+    "id": 9120520052,
+    "name": "Water Drip Into Wood Bowl Light Blip 15 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drip, Into Wood Bowl, Light Blip, Tapping Drops, Rhythmic\n\nDuration: 0.8 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.361
+   },
+   {
+    "id": 12221967,
+    "name": "button.wav",
+    "creator": "Roblox",
+    "desc": "\\sounds\\button.wav",
+    "dur": 0,
+    "words": [
+     "button"
+    ],
+    "sim": 0.598
+   },
+   {
+    "id": 12221976,
+    "name": "clickfast.wav",
+    "creator": "Roblox",
+    "desc": "\\sounds\\clickfast.wav",
+    "dur": 0,
+    "words": [
+     "click"
+    ],
+    "sim": 0.476
+   },
+   {
+    "id": 10128760939,
+    "name": "RBLX UI Select 01 (SFX)",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 1,
+    "words": [
+     "select"
+    ],
+    "sim": 0.429
+   },
+   {
+    "id": 10066968815,
+    "name": "RBLX UI Select 02 (SFX)",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 0,
+    "words": [
+     "select"
+    ],
+    "sim": 0.411
+   },
+   {
+    "id": 17208396156,
+    "name": "Roblox GUI - Select",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 1,
+    "words": [
+     "select"
+    ],
+    "sim": 0.382
+   },
+   {
+    "id": 15675059323,
+    "name": "Roblox_UI_Bright_Click",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 0,
+    "words": [
+     "click",
+     "ui click"
+    ],
+    "sim": 0.066
+   },
+   {
+    "id": 16480578434,
+    "name": "Audio/Roblox_Pinball_8Bit_Blip_09",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.047
+   },
+   {
+    "id": 16480579431,
+    "name": "Audio/Roblox_Pinball_8Bit_Blip_05",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.043
+   },
+   {
+    "id": 16480579685,
+    "name": "Audio/Roblox_Pinball_8Bit_Blip_04",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 2,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.042
+   },
+   {
+    "id": 16480578302,
+    "name": "Audio/Roblox_Pinball_8Bit_Blip_10",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 1,
+    "words": [
+     "blip"
+    ],
+    "sim": 0.04
+   }
+  ]
+ },
+ "11_perfect": {
+  "len": [
+   0.028,
+   0.89
+  ],
+  "candidates": [
+   {
+    "id": 9126073001,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 4\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding",
+     "bell"
+    ],
+    "sim": 0.658
+   },
+   {
+    "id": 9126073026,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 1\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding",
+     "bell"
+    ],
+    "sim": 0.658
+   },
+   {
+    "id": 9126073318,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 1\nDuration: 1.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding",
+     "bell"
+    ],
+    "sim": 0.658
+   },
+   {
+    "id": 9126073302,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 2\nDuration: 1.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.658
+   },
+   {
+    "id": 9126072698,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 2\nDuration: 2.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.658
+   },
+   {
+    "id": 9126072983,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 2\nDuration: 1.5 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.658
+   },
+   {
+    "id": 9119802009,
+    "name": "Synth Chime Single Synth Tone 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Chime, Single Synth Tone, Similar to Department Store P.A. Chime, Signal, Notify, UI\n\nDuration: 1.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "chime"
+    ],
+    "sim": 0.559
+   },
+   {
+    "id": 9126072453,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 7\nDuration: 1.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.501
+   },
+   {
+    "id": 9116395089,
+    "name": "Magic Glows Soft Clusters Of Chiming Hits 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Soft Cluster of Chiming Hits, Ringing, Shimmering, Twinkling\n\nDuration: 2.9 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "chime"
+    ],
+    "sim": 0.396
+   },
+   {
+    "id": 9116394545,
+    "name": "Magic Glows Soft Clusters Of Chiming Hits 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Soft Cluster of Chiming Hits, Ringing, Shimmering, Twinkling\n\nDuration: 2.1 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "chime"
+    ],
+    "sim": 0.386
+   },
+   {
+    "id": 9116394876,
+    "name": "Magic Glows Soft Clusters Of Chiming Hits 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Soft Cluster of Chiming Hits, Ringing, Shimmering, Twinkling\n\nDuration: 2.4 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "chime"
+    ],
+    "sim": 0.384
+   },
+   {
+    "id": 9116165081,
+    "name": "Key Dings Taps 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Individual Hits With Metal Screwdriver, Taps, Ring, Some Muted\n\nDuration: 1.6 seconds\nCategory: Foley - Props\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.34
+   },
+   {
+    "id": 9116163448,
+    "name": "Key Dings Metal Clinking 9 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 1.7 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.286
+   },
+   {
+    "id": 9116163687,
+    "name": "Key Dings Metal Clinking 11 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 0.9 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.28
+   },
+   {
+    "id": 9116163451,
+    "name": "Key Dings Metal Clinking 8 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 2.2 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.272
+   },
+   {
+    "id": 9116163913,
+    "name": "Key Dings Metal Clinking 14 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 1.0 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.271
+   },
+   {
+    "id": 9116163465,
+    "name": "Key Dings Metal Clinking 7 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 2.0 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.266
+   },
+   {
+    "id": 9116162487,
+    "name": "Key Dings Metal Clinking 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 2.1 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.257
+   },
+   {
+    "id": 9116163056,
+    "name": "Key Dings Metal Clinking 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 1.8 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.249
+   },
+   {
+    "id": 9116163066,
+    "name": "Key Dings Metal Clinking 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Key Dings, Jingle, Metal Clinking, Possible Use: Wind Chimes\n\nDuration: 2.4 seconds\nCategory: Metal - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.24
+   },
+   {
+    "id": 9114557075,
+    "name": "Gas Pump Bell Cu Metallic Dinging Muted 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Gas Pump Bell, CU Metallic Dinging, Muted, Sharp Ticking Ring\n\nDuration: 2.1 seconds\nCategory: Bells\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.179
+   },
+   {
+    "id": 9114556826,
+    "name": "Gas Pump Bell Cu Metallic Dinging Muted 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Gas Pump Bell, CU Metallic Dinging, Muted, Sharp Ticking Ring\n\nDuration: 1.8 seconds\nCategory: Bells\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding"
+    ],
+    "sim": 0.163
+   },
+   {
+    "id": 9113628549,
+    "name": "Bull Bellows 22 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Bull Bellows, Emitting Anxious Cries, Slowed\n\nDuration: 1.9 seconds\nCategory: Mammals - Wild\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.101
+   },
+   {
+    "id": 9113627540,
+    "name": "Bull Bellows 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Bull Bellows, Emitting Anxious Cries, Slowed\n\nDuration: 2.3 seconds\nCategory: Mammals - Wild\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.052
+   },
+   {
+    "id": 16480570385,
+    "name": "Audio/Roblox_Pinball_Bumper_Low_Bells_05",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 2,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.413
+   },
+   {
+    "id": 16480570986,
+    "name": "Audio/Roblox_Pinball_Bumper_Low_Bells_02",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 1,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.402
+   }
+  ]
+ },
+ "12_power_plus": {
+  "len": [
+   0.105,
+   0.825
+  ],
+  "candidates": [
+   {
+    "id": 9117886309,
+    "name": "Power Up Sweeteners 13 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 1.2 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.555
+   },
+   {
+    "id": 9117885161,
+    "name": "Power Up Sweeteners 13 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 1.6 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.555
+   },
+   {
+    "id": 9117888090,
+    "name": "Power Up Sweeteners 11 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thumping, Airy Humming, Clicking, Whirring Wind Ups, Air Release, Long\n\nDuration: 3.4 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.552
+   },
+   {
+    "id": 9117886660,
+    "name": "Power Up Sweeteners 16 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 1.2 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.545
+   },
+   {
+    "id": 9117886252,
+    "name": "Power Up Sweeteners 12 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 1.2 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.544
+   },
+   {
+    "id": 9117885457,
+    "name": "Power Up Sweeteners 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 0.8 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.541
+   },
+   {
+    "id": 9117885256,
+    "name": "Power Up Sweeteners 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 1.1 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.54
+   },
+   {
+    "id": 9117884499,
+    "name": "Power Up Sweeteners 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 0.9 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.539
+   },
+   {
+    "id": 9117887494,
+    "name": "Power Up Sweeteners 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thumping, Airy Humming, Clicking, Whirring Wind Ups, Air Release, Long\n\nDuration: 1.7 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.539
+   },
+   {
+    "id": 9117886560,
+    "name": "Power Up Sweeteners 15 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 1.2 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.539
+   },
+   {
+    "id": 9117885418,
+    "name": "Power Up Sweeteners 15 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 1.7 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.539
+   },
+   {
+    "id": 9117886786,
+    "name": "Power Up Sweeteners 17 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 2.0 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.538
+   },
+   {
+    "id": 9117885662,
+    "name": "Power Up Sweeteners 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 0.9 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.535
+   },
+   {
+    "id": 9117887138,
+    "name": "Power Up Sweeteners 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thumping, Airy Humming, Clicking, Whirring Wind Ups, Air Release, Long\n\nDuration: 2.3 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.535
+   },
+   {
+    "id": 9117885276,
+    "name": "Power Up Sweeteners 14 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 1.4 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.535
+   },
+   {
+    "id": 9117886506,
+    "name": "Power Up Sweeteners 14 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 1.1 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.535
+   },
+   {
+    "id": 9117884589,
+    "name": "Power Up Sweeteners 7 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 1.5 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.533
+   },
+   {
+    "id": 9117887393,
+    "name": "Power Up Sweeteners 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thumping, Airy Humming, Clicking, Whirring Wind Ups, Air Release, Long\n\nDuration: 2.8 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.532
+   },
+   {
+    "id": 9117884146,
+    "name": "Power Up Sweeteners 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 1.0 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.531
+   },
+   {
+    "id": 9117885435,
+    "name": "Power Up Sweeteners 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 0.7 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.531
+   },
+   {
+    "id": 9117884627,
+    "name": "Power Up Sweeteners 8 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Thunking Turn on, Airy Humming, Clicking Switches, Metallic Pings\n\nDuration: 3.2 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.526
+   },
+   {
+    "id": 9117886827,
+    "name": "Power Up Sweeteners 18 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up Sweeteners, Popping Buzzes, Clattering Impacts, Thudding, Deep Hits, Airy Decay\n\nDuration: 2.4 seconds\nCategory: Switches\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.525
+   },
+   {
+    "id": 9117883824,
+    "name": "Power Up And Down 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up and Down, Turning on and off, Decelerating and Accelerating Motors, Whirring, Scraping, Metallic, Hissing, Airy\n\nDuration: 2.3 seconds\nCategory: Motors - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.487
+   },
+   {
+    "id": 9117883683,
+    "name": "Power Up And Down 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Power Up and Down, Turning on and off, Decelerating and Accelerating Motors, Whirring, Scraping, Metallic, Hissing, Airy\n\nDuration: 2.6 seconds\nCategory: Motors - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "power up"
+    ],
+    "sim": 0.475
+   }
+  ]
+ },
+ "13_throw": {
+  "len": [
+   0.084,
+   0.76
+  ],
+  "candidates": [
+   {
+    "id": 9120718279,
+    "name": "Whoosh Fast Swish By 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh, Fast Swish By, Resonant Airy Whomps with Whistling Tone, Foliage Crackle\n\nDuration: 1.5 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.859
+   },
+   {
+    "id": 9120708843,
+    "name": "Whoosh Fast Short Dull Several Versions 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh, Fast, Short, Dull\n\nDuration: 0.8 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.853
+   },
+   {
+    "id": 9120709477,
+    "name": "Whoosh Fast Short Dull Several Versions 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh, Fast, Short, Dull\n\nDuration: 1.4 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.852
+   },
+   {
+    "id": 9120709480,
+    "name": "Whoosh Fast Short Dull Several Versions 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh, Fast, Short, Dull\n\nDuration: 0.8 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.846
+   },
+   {
+    "id": 9126283906,
+    "name": "Wood Swish Ruler Whoosh Fast Movement In Air (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Swish, Ruler Whoosh, Fast Movement in Air, Various Versions\n\nFull Name: Wood Swish Ruler Whoosh Fast Movement In Air 2\nDuration: 0.6 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.773
+   },
+   {
+    "id": 9126283592,
+    "name": "Wood Swish Ruler Whoosh Fast Movement In Air (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Swish, Ruler Whoosh, Fast Movement in Air, Various Versions\n\nFull Name: Wood Swish Ruler Whoosh Fast Movement In Air 17\nDuration: 0.7 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.773
+   },
+   {
+    "id": 9126283272,
+    "name": "Wood Swish Ruler Whoosh Fast Movement In Air (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Swish, Ruler Whoosh, Fast Movement in Air, Various Versions\n\nFull Name: Wood Swish Ruler Whoosh Fast Movement In Air 13\nDuration: 0.6 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.773
+   },
+   {
+    "id": 9126284094,
+    "name": "Wood Swish Ruler Whoosh Fast Movement In Air (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Swish, Ruler Whoosh, Fast Movement in Air, Various Versions\n\nFull Name: Wood Swish Ruler Whoosh Fast Movement In Air 5\nDuration: 0.6 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.773
+   },
+   {
+    "id": 9116414181,
+    "name": "Magic Swoosh Fast Zooming Pass Bys 15 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Swoosh, Fast Zooming Pass By, Engine Like Hum\n\nDuration: 2.2 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "swoosh"
+    ],
+    "sim": 0.764
+   },
+   {
+    "id": 9116411685,
+    "name": "Magic Swoosh Fast Zooming Pass Bys 18 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Swoosh, Fast Zooming Pass By, Light Engine Like Hum\n\nDuration: 2.4 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "swoosh"
+    ],
+    "sim": 0.756
+   },
+   {
+    "id": 9116414578,
+    "name": "Magic Swoosh Fast Zooming Pass Bys 19 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Swoosh, Fast Zooming Pass By, Engine Like Hum\n\nDuration: 2.4 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "swoosh"
+    ],
+    "sim": 0.751
+   },
+   {
+    "id": 9120972323,
+    "name": "Wood Whoosh Slicing Air Quick Swings 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Whoosh, Slicing Air, Quick Swing\n\nDuration: 0.9 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh",
+     "swing"
+    ],
+    "sim": 0.724
+   },
+   {
+    "id": 9120972689,
+    "name": "Wood Whoosh Slicing Air Quick Swings 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Whoosh, Slicing Air, Quick Swing\n\nDuration: 1.0 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.724
+   },
+   {
+    "id": 9120972321,
+    "name": "Wood Whoosh Slicing Air Quick Swings 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Whoosh, Slicing Air, Quick Swing\n\nDuration: 0.8 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh",
+     "swing"
+    ],
+    "sim": 0.715
+   },
+   {
+    "id": 9120972444,
+    "name": "Wood Whoosh Slicing Air Quick Swings 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Whoosh, Slicing Air, Quick Swing\n\nDuration: 0.8 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh",
+     "swing"
+    ],
+    "sim": 0.714
+   },
+   {
+    "id": 9120972724,
+    "name": "Wood Whoosh Slicing Air Quick Swings 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wood Whoosh, Slicing Air, Quick Swing\n\nDuration: 1.1 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh",
+     "swing"
+    ],
+    "sim": 0.706
+   },
+   {
+    "id": 9114374050,
+    "name": "Fast Pass By Airy Whooshes Windy 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Fast Pass By, Airy Whoosh, Windy, Hissing Grit Spray, Some Whistling\n\nDuration: 1.8 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.702
+   },
+   {
+    "id": 9114373678,
+    "name": "Fast Pass By Airy Whooshes Windy 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Fast Pass By, Airy Whoosh, Windy, Hissing Grit Spray, Some Whistling\n\nDuration: 1.1 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.691
+   },
+   {
+    "id": 9116399633,
+    "name": "Magic Movement Airy Whips Swooshes 17 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Movement, Airy Whip, Swoosh, Sizzling Hiss, Sharp, Very Fast\n\nDuration: 1.7 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "swoosh",
+     "whip"
+    ],
+    "sim": 0.686
+   },
+   {
+    "id": 9125646252,
+    "name": "Magic Whooshes Growly Magic Whooshes Airy Gu (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Whooshes, Growly Magic Whooshes, Airy, Gusts, Many Variations\n\nFull Name: Magic Whooshes Growly Magic Whooshes Airy Gusts 7\nDuration: 1.9 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.685
+   },
+   {
+    "id": 9125645963,
+    "name": "Magic Whooshes Growly Magic Whooshes Airy Gu (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Whooshes, Growly Magic Whooshes, Airy, Gusts, Many Variations\n\nFull Name: Magic Whooshes Growly Magic Whooshes Airy Gusts 5\nDuration: 2.2 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.685
+   },
+   {
+    "id": 9116399645,
+    "name": "Magic Movement Airy Whips Swooshes 18 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Movement, Airy Whip, Swoosh, Sizzling Hiss, Sharp, Very Fast\n\nDuration: 1.2 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "swoosh",
+     "whip"
+    ],
+    "sim": 0.683
+   },
+   {
+    "id": 9116400814,
+    "name": "Magic Movement Airy Whips Swooshes 33 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Movement, Airy Whip, Swoosh, Sizzling Hiss, Sharp, Very Fast\n\nDuration: 0.8 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "whip"
+    ],
+    "sim": 0.681
+   },
+   {
+    "id": 9116401003,
+    "name": "Magic Movement Airy Whips Swooshes 37 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Movement, Airy Whip, Swoosh, Sizzling Hiss, Sharp, Very Fast\n\nDuration: 0.9 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "swoosh",
+     "whip"
+    ],
+    "sim": 0.68
+   },
+   {
+    "id": 12222200,
+    "name": "swoosh.wav",
+    "creator": "Roblox",
+    "desc": "\\sounds\\swoosh.wav",
+    "dur": 0,
+    "words": [
+     "swoosh"
+    ],
+    "sim": 0.609
+   },
+   {
+    "id": 15675024286,
+    "name": "Roblox_UI_Whoosh_01",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.211
+   },
+   {
+    "id": 15675012262,
+    "name": "Roblox_UI_Whoosh_04",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 0,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.208
+   },
+   {
+    "id": 15674975792,
+    "name": "Roblox_UI_Whoosh_03",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.202
+   },
+   {
+    "id": 15675028888,
+    "name": "Roblox_UI_Whoosh_02",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 1,
+    "words": [
+     "whoosh"
+    ],
+    "sim": 0.197
+   },
+   {
+    "id": 12222065,
+    "name": "Launching rocket.wav",
+    "creator": "Roblox",
+    "desc": "\\sounds\\Launching rocket.wav",
+    "dur": 2,
+    "words": [
+     "launch"
+    ],
+    "sim": 0.163
+   }
+  ]
+ },
+ "14_flight_loop": {
+  "len": [
+   3.0,
+   600.0
+  ],
+  "candidates": [
+   {
+    "id": 9120698415,
+    "name": "Whoosh By Howling Wind Light Rumbling 12 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh By, Howling Wind, Light Rumbling, Thick and Airy\n\nDuration: 5.6 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 6,
+    "words": [
+     "wind"
+    ],
+    "sim": 0.678
+   },
+   {
+    "id": 9120769456,
+    "name": "Wind Whoosh Sonic Boom Low End Impact 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wind Whoosh, Sonic Boom, Low End Impact, Dry and Short Explosion, Light Debris\n\nDuration: 9.0 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 9,
+    "words": [
+     "wind"
+    ],
+    "sim": 0.554
+   },
+   {
+    "id": 9120769331,
+    "name": "Wind Whoosh Sonic Boom Low End Impact 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wind Whoosh, Sonic Boom, Low End Impact, Dry and Short Explosion, Light Debris\n\nDuration: 5.8 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 6,
+    "words": [
+     "wind"
+    ],
+    "sim": 0.553
+   },
+   {
+    "id": 9119226279,
+    "name": "Slow Whoosh Airy Rumble Slicing Spinning 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Slow Whoosh, Airy Rumble, Slicing, Spinning, Burst\n\nDuration: 3.0 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "spinning"
+    ],
+    "sim": 0.487
+   },
+   {
+    "id": 9113079909,
+    "name": "Airy Pass By Fast Breathing Rush Of Air 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Airy Pass By, Fast Breathing Rush of Air\n\nDuration: 3.1 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.48
+   },
+   {
+    "id": 9113079272,
+    "name": "Airy Pass By Fast Breathing Rush Of Air 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Airy Pass By, Fast Breathing Rush of Air\n\nDuration: 3.0 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.48
+   },
+   {
+    "id": 9113079766,
+    "name": "Airy Pass By Fast Breathing Rush Of Air 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Airy Pass By, Fast Breathing Rush of Air\n\nDuration: 2.8 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.48
+   },
+   {
+    "id": 9113079914,
+    "name": "Airy Pass By Fast Breathing Rush Of Air 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Airy Pass By, Fast Breathing Rush of Air\n\nDuration: 3.3 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.48
+   },
+   {
+    "id": 9113079775,
+    "name": "Airy Pass By Fast Breathing Rush Of Air 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Airy Pass By, Fast Breathing Rush of Air\n\nDuration: 2.5 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.477
+   },
+   {
+    "id": 9113079906,
+    "name": "Airy Pass By Fast Breathing Rush Of Air 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Airy Pass By, Fast Breathing Rush of Air\n\nDuration: 2.5 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.477
+   },
+   {
+    "id": 1841310696,
+    "name": "Air Rush Megaploder Air Expulsion 1",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 7,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.463
+   },
+   {
+    "id": 1841310689,
+    "name": "Air Rush Megaploder Air Expulsion 2",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 7,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.454
+   },
+   {
+    "id": 9126236071,
+    "name": "Wind Suck Slow Backwards Swooshing Build Up  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Wind Suck, Slow Backward Swooshing Build Up, Cold Howling Gust, Hiss\n\nFull Name: Wind Suck Slow Backwards Swooshing Build Up 1\nDuration: 4.3 seconds\nCategory: Whooshes - Reverse\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 4,
+    "words": [
+     "wind"
+    ],
+    "sim": 0.445
+   },
+   {
+    "id": 9038124771,
+    "name": "Anxiety Loop Whoosh to Hit",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 7,
+    "words": [
+     "whoosh loop"
+    ],
+    "sim": 0.412
+   },
+   {
+    "id": 1845670768,
+    "name": "Flying",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 7,
+    "words": [
+     "flying"
+    ],
+    "sim": 0.398
+   },
+   {
+    "id": 1846870485,
+    "name": "Flying The Flag C",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 9,
+    "words": [
+     "flying"
+    ],
+    "sim": 0.394
+   },
+   {
+    "id": 9119412790,
+    "name": "Spaceship Hover Hollow Air Rush Drone 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Spaceship Hover, Hollow Air Rush Drone, Insect Sizzle\n\nDuration: 9.0 seconds\nCategory: Spaceships\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 9,
+    "words": [
+     "air rush"
+    ],
+    "sim": 0.391
+   },
+   {
+    "id": 1842178392,
+    "name": "Flight Or Fight Sting",
+    "creator": "APMOfficial",
+    "desc": "Dramatic drum sting\r\nDuration: 5 seconds\r\n\r\nGenre: Film Score/Orchestral\r\nLibrary: KPM - FTV Media\r\nAlbum: HOPE AND TRAGEDY\r\nAlbum Info: \"Orchestral scenesetters for promos, trailers and drama.\"\r\n\r\nCourtesy of APM Music.",
+    "dur": 6,
+    "words": [
+     "flight"
+    ],
+    "sim": 0.372
+   },
+   {
+    "id": 75869334641231,
+    "name": "Winter Flight",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 4,
+    "words": [
+     "flight"
+    ],
+    "sim": 0.363
+   },
+   {
+    "id": 9119461863,
+    "name": "Spinning Swish 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Spinning Swish, Two Takes in a Circle, Classic Patch Cord Swing\n\nDuration: 7.8 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 8,
+    "words": [
+     "spinning"
+    ],
+    "sim": 0.338
+   },
+   {
+    "id": 9113943059,
+    "name": "Cord Twirl Swish Spin In Air Fast Constant 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Cord Twirl, Swish, Spin in Air Fast, Constant\n\nDuration: 5.6 seconds\nCategory: Swishes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 6,
+    "words": [
+     "spinning"
+    ],
+    "sim": 0.316
+   },
+   {
+    "id": 9120743306,
+    "name": "Whoosh Vocal Flying Breathy Swoosh 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh Vocal, Flying, Breathy, Swoosh\n\nDuration: 2.8 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "flying"
+    ],
+    "sim": 0.295
+   },
+   {
+    "id": 9120743779,
+    "name": "Whoosh Vocal Flying Breathy Swoosh 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Whoosh Vocal, Flying, Breathy, Swoosh\n\nDuration: 6.3 seconds\nCategory: Whooshes - Bys\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 6,
+    "words": [
+     "flying"
+    ],
+    "sim": 0.295
+   },
+   {
+    "id": 9113537722,
+    "name": "Boeing B- 17 Flying Fortress Turret Shake 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Boeing B-17 Flying Fortress Turret Shake, Bursts of Metallic Rattling, Clicking\n\nDuration: 4.4 seconds\nCategory: Aircraft - Prop Planes\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 4,
+    "words": [
+     "flying"
+    ],
+    "sim": 0.263
+   },
+   {
+    "id": 162670113,
+    "name": "UFO Flying",
+    "creator": "Roblox",
+    "desc": "Made by Luckymaxer",
+    "dur": 5,
+    "words": [
+     "flying"
+    ],
+    "sim": 0.17
+   }
+  ]
+ },
+ "15_approach_tick": {
+  "len": [
+   3.0,
+   600.0
+  ],
+  "candidates": [
+   {
+    "id": 1846896865,
+    "name": "The Clock Is Ticking 3",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 9,
+    "words": [
+     "clock ticking"
+    ],
+    "sim": 0.83
+   },
+   {
+    "id": 1846897009,
+    "name": "The Clock Is Ticking 4",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 10,
+    "words": [
+     "clock ticking"
+    ],
+    "sim": 0.799
+   },
+   {
+    "id": 1846897013,
+    "name": "The Clock Is Ticking 5",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 8,
+    "words": [
+     "clock ticking"
+    ],
+    "sim": 0.792
+   },
+   {
+    "id": 1846883977,
+    "name": "The Clock Is Ticking 6",
+    "creator": "APMOfficial",
+    "desc": "\"Commercial length; dramatic, ominous tensionBridges & Bumpers~Uneasy\"\r\nDuration: 9 seconds\r\n\r\nGenre: Film Score/Orchestral\r\nLibrary: Sonoton Music\r\nAlbum: \"DRAMATIC WORKSHOP 26 - Moodsetters, Link & Stings\"\r\nAlbum Info: \"Orchestral Moodsetters, Stings, Links And Transitions.\"\r\n\r\nCourtesy of APM Music.",
+    "dur": 8,
+    "words": [
+     "clock ticking",
+     "ticking"
+    ],
+    "sim": 0.775
+   },
+   {
+    "id": 139261552119695,
+    "name": "Tick-tock",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 20,
+    "words": [
+     "tick tock"
+    ],
+    "sim": 0.745
+   },
+   {
+    "id": 1841187195,
+    "name": "Tick Tock",
+    "creator": "APMOfficial",
+    "desc": "Fun & Quirky - Time's up! [KPM 709: 596]\r\nDuration: 5 seconds\r\n\r\nGenre: \r\nLibrary: KPM Main Series\r\nAlbum: \"SONIC LOGOS, LINKS AND BEDS - ALBUM 1\"\r\nAlbum Info: \"The best collection ever of links, logos, beds and stings for film styles, showbiz and for fun/quirky moods\"\r\n\r\nCourtesy of APM Music.",
+    "dur": 7,
+    "words": [
+     "tick tock"
+    ],
+    "sim": 0.63
+   },
+   {
+    "id": 9113816567,
+    "name": "Clock Mechanism 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Clock Mechanism, Rickety Metal Rattle of Broken Gears and Springs\n\nDuration: 3.1 seconds\nCategory: Foley - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "clock"
+    ],
+    "sim": 0.534
+   },
+   {
+    "id": 9113087676,
+    "name": "Alarm Clock 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Alarm Clock, Short Alarm Rings, Bell, Wind Up Clock\n\nDuration: 3.6 seconds\nCategory: Bells\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 4,
+    "words": [
+     "clock"
+    ],
+    "sim": 0.342
+   },
+   {
+    "id": 9043268881,
+    "name": "Countdown",
+    "creator": "APMOfficial",
+    "desc": "'Gotta start a countdown: 4, 3, 2, 1...'\n\nDuration: 8 seconds\nGenre: Pop\nLibrary: Hooked\nAlbum: Let's Dance\nAlbum Info: Bouncy, funky and clean-cut pop to get you hooked. Lyric themes of celebration, dancing, and all-round good times.\nAsset Type: Music\n\nCourtesy of APM Music.",
+    "dur": 8,
+    "words": [
+     "countdown"
+    ],
+    "sim": 0.339
+   },
+   {
+    "id": 9125535386,
+    "name": "Electronic Component By Rapid Ticking Pass B (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Electronic Component By, Rapid Ticking Pass By, Ringing, Keening\n\nFull Name: Electronic Component By Rapid Ticking Pass By 7\nDuration: 3.4 seconds\nCategory: Electric - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.298
+   },
+   {
+    "id": 9125535376,
+    "name": "Electronic Component By Rapid Ticking Pass B (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Electronic Component By, Rapid Ticking Pass By, Ringing, Keening\n\nFull Name: Electronic Component By Rapid Ticking Pass By 1\nDuration: 4.8 seconds\nCategory: Electric - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 5,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.298
+   },
+   {
+    "id": 9125535666,
+    "name": "Electronic Component By Rapid Ticking Pass B (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Electronic Component By, Rapid Ticking Pass By, Ringing, Keening\n\nFull Name: Electronic Component By Rapid Ticking Pass By 4\nDuration: 6.0 seconds\nCategory: Electric - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 6,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.298
+   },
+   {
+    "id": 9125535523,
+    "name": "Electronic Component By Rapid Ticking Pass B (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Electronic Component By, Rapid Ticking Pass By, Ringing, Keening\n\nFull Name: Electronic Component By Rapid Ticking Pass By 2\nDuration: 6.5 seconds\nCategory: Electric - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 7,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.298
+   },
+   {
+    "id": 9125536040,
+    "name": "Electronic Component By Rapid Ticking Pass B (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Electronic Component By, Rapid Ticking Pass By, Ringing, Keening\n\nFull Name: Electronic Component By Rapid Ticking Pass By 3\nDuration: 9.5 seconds\nCategory: Electric - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 10,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.298
+   },
+   {
+    "id": 9125682521,
+    "name": "Metal Ratchet Sharp Scraping Bursts Ticking  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Metal Ratchet, Sharp Scraping Burst, Ticking, Rattling, Very Thin and Tinny, Rapid Constant\n\nFull Name: Metal Ratchet Sharp Scraping Bursts Ticking 6\nDuration: 2.5 seconds\nCategory: Mechanical - Ratchets\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.291
+   },
+   {
+    "id": 9125682698,
+    "name": "Metal Ratchet Sharp Scraping Bursts Ticking  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Metal Ratchet, Sharp Scraping Burst, Ticking, Rattling, Very Thin and Tinny, Rapid Constant\n\nFull Name: Metal Ratchet Sharp Scraping Bursts Ticking 12\nDuration: 3.6 seconds\nCategory: Mechanical - Ratchets\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 4,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.291
+   },
+   {
+    "id": 81889396626953,
+    "name": "Winter's Clock - Link (No Ticking)",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 8,
+    "words": [
+     "clock ticking"
+    ],
+    "sim": 0.275
+   },
+   {
+    "id": 1846886637,
+    "name": "Death Clock (i)",
+    "creator": "APMOfficial",
+    "desc": "gloomy cluster\r\nDuration: 7 seconds\r\n\r\nGenre: Film Score/Orchestral\r\nLibrary: Sonoton Music\r\nAlbum: \"DRAMATIC WORKSHOP 26 - Moodsetters, Link & Stings\"\r\nAlbum Info: \"Orchestral Moodsetters, Stings, Links And Transitions.\"\r\n\r\nCourtesy of APM Music.",
+    "dur": 6,
+    "words": [
+     "clock"
+    ],
+    "sim": 0.222
+   },
+   {
+    "id": 1839856646,
+    "name": "60 Second Countdown Sting",
+    "creator": "APMOfficial",
+    "desc": "Percussive sting\r\nDuration: 5 seconds\r\n\r\nGenre: \r\nLibrary: Juice Music\r\nAlbum: TENSION BEDS\r\nAlbum Info: Drama and tension beds - the pressure is on.\r\n\r\nCourtesy of APM Music.",
+    "dur": 5,
+    "words": [
+     "countdown"
+    ],
+    "sim": 0.205
+   },
+   {
+    "id": 9116548819,
+    "name": "Metal Creak Pressurized Ticking Crackling 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Metal Creak, Pressurized Ticking and Crackling, Snapping Breaks, Gritty\n\nDuration: 4.7 seconds\nCategory: Metal - Scrapes & Squeaks\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 5,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.197
+   },
+   {
+    "id": 9043356167,
+    "name": "AIRY METAL RUMBLE 03",
+    "creator": "APMOfficial",
+    "desc": "Airy and metallic FX with low Rumble\n\nDuration: 6 seconds\nGenre: Sound Elements/Atmospheres\nLibrary: Epic Score\nAlbum: Horror Tools: Risers, Drones, Noises and Clocks\nAlbum Info: More scary sounds! From ticking clocks to bass bends to hanging textures and all sorts of other craziness. See Example Tracks at the beginning of ES067 for a taste of what's inside.\nAsset Type: Music\n\nCourtesy of APM Musi",
+    "dur": 6,
+    "words": [
+     "clock"
+    ],
+    "sim": 0.196
+   },
+   {
+    "id": 9120543930,
+    "name": "Water Drips Leaf Small Ticking Drops 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Water Drips Leaf, Small Ticking Drops, CU Soft Sharp Hits, Light Splatting, Slow with Rapid Bursts\n\nDuration: 9.2 seconds\nCategory: Water - Drips\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 9,
+    "words": [
+     "ticking"
+    ],
+    "sim": 0.196
+   },
+   {
+    "id": 9043356042,
+    "name": "AIRY METAL RUMBLE 01",
+    "creator": "APMOfficial",
+    "desc": "Airy and metallic FX with low Rumble\n\nDuration: 7 seconds\nGenre: Sound Elements/Atmospheres\nLibrary: Epic Score\nAlbum: Horror Tools: Risers, Drones, Noises and Clocks\nAlbum Info: More scary sounds! From ticking clocks to bass bends to hanging textures and all sorts of other craziness. See Example Tracks at the beginning of ES067 for a taste of what's inside.\nAsset Type: Music\n\nCourtesy of APM Musi",
+    "dur": 7,
+    "words": [
+     "clock"
+    ],
+    "sim": 0.195
+   },
+   {
+    "id": 9043356054,
+    "name": "AIRY METAL RUMBLE 02",
+    "creator": "APMOfficial",
+    "desc": "Airy and metallic FX with low Rumble\n\nDuration: 10 seconds\nGenre: Sound Elements/Atmospheres\nLibrary: Epic Score\nAlbum: Horror Tools: Risers, Drones, Noises and Clocks\nAlbum Info: More scary sounds! From ticking clocks to bass bends to hanging textures and all sorts of other craziness. See Example Tracks at the beginning of ES067 for a taste of what's inside.\nAsset Type: Music\n\nCourtesy of APM Mus",
+    "dur": 10,
+    "words": [
+     "clock"
+    ],
+    "sim": 0.185
+   }
+  ]
+ },
+ "16_land": {
+  "len": [
+   0.028,
+   0.63
+  ],
+  "candidates": [
+   {
+    "id": 9114153270,
+    "name": "Door Slams 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Door, Open and Close, Slams, Latch\n\nDuration: 2.0 seconds\nCategory: Doors - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.593
+   },
+   {
+    "id": 9114153291,
+    "name": "Door Slams 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Door, Open and Close, Slams, Latch\n\nDuration: 2.0 seconds\nCategory: Doors - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.574
+   },
+   {
+    "id": 9114153397,
+    "name": "Door Slams 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Door, Open and Close, Slams, Latch\n\nDuration: 2.2 seconds\nCategory: Doors - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.569
+   },
+   {
+    "id": 9120371080,
+    "name": "Vehicle Door Bump Slamming Metal Door 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Vehicle Door Bump, Slamming, Metal Door, Various Versions\n\nDuration: 2.0 seconds\nCategory: Vehicles - Doors\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.537
+   },
+   {
+    "id": 9120370865,
+    "name": "Vehicle Door Bump Slamming Metal Door 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Vehicle Door Bump, Slamming, Metal Door, Various Versions\n\nDuration: 1.2 seconds\nCategory: Vehicles - Doors\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.537
+   },
+   {
+    "id": 9120370628,
+    "name": "Vehicle Door Bump Slamming Metal Door 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Vehicle Door Bump, Slamming, Metal Door, Various Versions\n\nDuration: 1.2 seconds\nCategory: Vehicles - Doors\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.537
+   },
+   {
+    "id": 9120370871,
+    "name": "Vehicle Door Bump Slamming Metal Door 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Vehicle Door Bump, Slamming, Metal Door, Various Versions\n\nDuration: 1.4 seconds\nCategory: Vehicles - Doors\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.537
+   },
+   {
+    "id": 9120371230,
+    "name": "Vehicle Door Bump Slamming Metal Door 9 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Vehicle Door Bump, Slamming, Metal Door, Various Versions\n\nDuration: 1.1 seconds\nCategory: Vehicles - Doors\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.536
+   },
+   {
+    "id": 9118269934,
+    "name": "Robot Impact Hollow Metal Hits Golf Club 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Robot Impact, Hollow Metal Hit, Golf Club, Metal Clang, Ringy\n\nDuration: 1.3 seconds\nCategory: Robots - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "impact",
+     "hit"
+    ],
+    "sim": 0.532
+   },
+   {
+    "id": 9116488391,
+    "name": "Meaty Thud 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Body Hit, Punch, Kick, Fight, Impact\n\nDuration: 2.1 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.532
+   },
+   {
+    "id": 9116489905,
+    "name": "Meaty Thud 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 1.8 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.532
+   },
+   {
+    "id": 9116490173,
+    "name": "Meaty Thud 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 1.9 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.531
+   },
+   {
+    "id": 9116488618,
+    "name": "Meaty Thud 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Body Hit, Punch, Kick, Fight, Impact\n\nDuration: 2.0 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.531
+   },
+   {
+    "id": 9116489074,
+    "name": "Meaty Thud 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 2.1 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.531
+   },
+   {
+    "id": 9116487747,
+    "name": "Meaty Thud 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Body Hit, Punch, Kick, Fight, Impact\n\nDuration: 1.8 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.531
+   },
+   {
+    "id": 9116488438,
+    "name": "Meaty Thud 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Body Hit, Punch, Kick, Fight, Impact\n\nDuration: 2.2 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.53
+   },
+   {
+    "id": 9116487746,
+    "name": "Meaty Thud 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Body Hit, Punch, Kick, Fight, Impact\n\nDuration: 1.8 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.53
+   },
+   {
+    "id": 9116487372,
+    "name": "Meaty Thud 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Arm or Leg Block, Body Hit, Punch, Impact, Fight\n\nDuration: 1.4 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.529
+   },
+   {
+    "id": 9116490598,
+    "name": "Meaty Thud 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 1.7 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.529
+   },
+   {
+    "id": 9116489824,
+    "name": "Meaty Thud 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 2.2 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.529
+   },
+   {
+    "id": 9116489370,
+    "name": "Meaty Thud 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 2.4 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.529
+   },
+   {
+    "id": 9116490325,
+    "name": "Meaty Thud 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Hit Arm or Leg, Punch, Kick, Fight\n\nDuration: 2.4 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.529
+   },
+   {
+    "id": 9113437465,
+    "name": "Big Thuds Wall Impact 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Big Thuds, Hitting Large Tree Branch, Wall Impact\n\nDuration: 1.0 seconds\nCategory: Wood - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.526
+   },
+   {
+    "id": 9116486763,
+    "name": "Meaty Thud 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Meaty Thud, Arm or Leg Block, Body Hit, Punch, Impact, Fight\n\nDuration: 1.4 seconds\nCategory: Fight - Hits\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "thud"
+    ],
+    "sim": 0.522
+   },
+   {
+    "id": 12222046,
+    "name": "hit.wav",
+    "creator": "Roblox",
+    "desc": "\\sounds\\hit.wav",
+    "dur": 1,
+    "words": [
+     "hit"
+    ],
+    "sim": 0.456
+   },
+   {
+    "id": 16480556957,
+    "name": "Audio/Roblox_Pinball_Joystick_Slam_05",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 0,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.334
+   },
+   {
+    "id": 16480556770,
+    "name": "Audio/Roblox_Pinball_Joystick_Slam_04",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 0,
+    "words": [
+     "slam"
+    ],
+    "sim": 0.332
+   }
+  ]
+ },
+ "17_ding_letters": {
+  "len": [
+   0.21,
+   1.085
+  ],
+  "candidates": [
+   {
+    "id": 9126073001,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 4\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding",
+     "bell",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126073026,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 1\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "ding",
+     "bell",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126073318,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 1\nDuration: 1.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding",
+     "bell",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126073302,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 2\nDuration: 1.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126072698,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 2\nDuration: 2.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126072983,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 2\nDuration: 1.5 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "ding",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126073011,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 3\nDuration: 2.5 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "ding",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126072697,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 1\nDuration: 2.8 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "ding",
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126073064,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone, Ding, Ring, UI\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Ding 3\nDuration: 1.1 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.682
+   },
+   {
+    "id": 9126072453,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 7\nDuration: 1.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "bell",
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126071469,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 5\nDuration: 1.1 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126072038,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 13\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126071775,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 9\nDuration: 1.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126071452,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 4\nDuration: 1.0 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126071757,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 6\nDuration: 1.1 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126072246,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 3\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126072027,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 12\nDuration: 1.1 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126072433,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 10\nDuration: 1.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126072436,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 9\nDuration: 1.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126071458,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 2\nDuration: 1.1 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126072452,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 8\nDuration: 1.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9126071508,
+    "name": "Synth Sparkle Tone High Pitch Bell Tone Burs (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Bell Tone Burst, Ding, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Bell Tone Burst 1\nDuration: 1.5 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.621
+   },
+   {
+    "id": 9114302479,
+    "name": "Elevator Bell Synth Chimes 11 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Elevator Bell, Synth Chimes, Group of Tones, Up and Down\n\nDuration: 2.9 seconds\nCategory: Musical - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "chime",
+     "bell"
+    ],
+    "sim": 0.592
+   },
+   {
+    "id": 9114302628,
+    "name": "Elevator Bell Synth Chimes 12 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Elevator Bell, Synth Chimes, Group of Tones, Up and Down\n\nDuration: 2.8 seconds\nCategory: Musical - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "chime"
+    ],
+    "sim": 0.584
+   },
+   {
+    "id": 17208361335,
+    "name": "Roblox GUI - Notification High",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 2,
+    "words": [
+     "notification"
+    ],
+    "sim": 0.419
+   },
+   {
+    "id": 17208372272,
+    "name": "Roblox GUI - Notification Low",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 3,
+    "words": [
+     "notification"
+    ],
+    "sim": 0.364
+   },
+   {
+    "id": 16480570385,
+    "name": "Audio/Roblox_Pinball_Bumper_Low_Bells_05",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 2,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.107
+   },
+   {
+    "id": 16480570986,
+    "name": "Audio/Roblox_Pinball_Bumper_Low_Bells_02",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 1,
+    "words": [
+     "bell"
+    ],
+    "sim": 0.099
+   }
+  ]
+ },
+ "18_riser": {
+  "len": [
+   1.47,
+   3.75
+  ],
+  "candidates": [
+   {
+    "id": 9117297453,
+    "name": "Phasey Synth Power Up High Pitched Rise 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Phasey Synth Power Up, High Pitched Rise, Piercing, Reverberant, Spaceship Shuttle Take Off\n\nDuration: 3.2 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "rise"
+    ],
+    "sim": 0.79
+   },
+   {
+    "id": 9126085511,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 3\nDuration: 0.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126085527,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 2\nDuration: 0.4 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126085292,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 13\nDuration: 0.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126084539,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 2\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126084874,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 4\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126084549,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 1\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126085225,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 10\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126084905,
+    "name": "Synth Tone High Pitch Short Waa Tone Swell U (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, High Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone High Pitch Short Waa Tone Swell Ui 5\nDuration: 0.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.671
+   },
+   {
+    "id": 9126086045,
+    "name": "Synth Tone Multi Pitch Short Waa Tone Swell  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, Multi Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone Multi Pitch Short Waa Tone Swell Ui 3\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.667
+   },
+   {
+    "id": 9126085758,
+    "name": "Synth Tone Multi Pitch Short Waa Tone Swell  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, Multi Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone Multi Pitch Short Waa Tone Swell Ui 6\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.667
+   },
+   {
+    "id": 9126085756,
+    "name": "Synth Tone Multi Pitch Short Waa Tone Swell  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, Multi Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone Multi Pitch Short Waa Tone Swell Ui 4\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.667
+   },
+   {
+    "id": 9126086302,
+    "name": "Synth Tone Multi Pitch Short Waa Tone Swell  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, Multi Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone Multi Pitch Short Waa Tone Swell Ui 4\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.667
+   },
+   {
+    "id": 9126085747,
+    "name": "Synth Tone Multi Pitch Short Waa Tone Swell  (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Tone, Multi Pitch Short Waa Tone, Swell, UI\n\nFull Name: Synth Tone Multi Pitch Short Waa Tone Swell Ui 2\nDuration: 0.3 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 0,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.667
+   },
+   {
+    "id": 9040531832,
+    "name": "Anarchy Reverse Swell",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 3,
+    "words": [
+     "swell"
+    ],
+    "sim": 0.587
+   },
+   {
+    "id": 9042342699,
+    "name": "Colder Hearts - Sting 3",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 3,
+    "words": [
+     "uplifter"
+    ],
+    "sim": 0.586
+   },
+   {
+    "id": 9125805758,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 3\nDuration: 1.9 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125806758,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 3\nDuration: 1.8 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125805579,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 2\nDuration: 1.1 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125805759,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 2\nDuration: 1.5 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125806031,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 1\nDuration: 1.4 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125805390,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 4\nDuration: 1.2 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125806415,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 1\nDuration: 1.4 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 9125805751,
+    "name": "Rising Whoosh Hissing Build Up Ascending Swo (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Rising Whoosh, Hissing Build Up, Ascending Swoosh, Sharp and Airy\n\nFull Name: Rising Whoosh Hissing Build Up Ascending Swoosh 1\nDuration: 1.3 seconds\nCategory: Whooshes - Misc\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "build up"
+    ],
+    "sim": 0.582
+   },
+   {
+    "id": 16480577565,
+    "name": "Audio/Roblox_Pinball_8Bit_Riser_04",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 3,
+    "words": [
+     "riser",
+     "rise"
+    ],
+    "sim": 0.383
+   },
+   {
+    "id": 16480578169,
+    "name": "Audio/Roblox_Pinball_8Bit_Riser_01",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 2,
+    "words": [
+     "riser",
+     "rise"
+    ],
+    "sim": 0.379
+   },
+   {
+    "id": 16480578036,
+    "name": "Audio/Roblox_Pinball_8Bit_Riser_02",
+    "creator": "Roblox",
+    "desc": "Audio",
+    "dur": 3,
+    "words": [
+     "riser",
+     "rise"
+    ],
+    "sim": 0.369
+   }
+  ]
+ },
+ "19_reveal_hit": {
+  "len": [
+   1.12,
+   2.97
+  ],
+  "candidates": [
+   {
+    "id": 9048764475,
+    "name": "Magical Meetup - Hit2",
+    "creator": "APMOfficial",
+    "desc": "MAGICAL & JOYOUS. Enchanting and whimsical, this Orchestral piece features plucky pizzicato strings and bright, bewitching bells. Hit 2.\n\nDuration: 1 seconds\nGenre: Film Score/Orchestral\nLibrary: Spot On\nAlbum: Happy Place\nAlbum Info: Positive rock, pop, orchestral and electro in the categories of Optimistic, Magical, and Thoughtful.\nAsset Type: Music\n\nCourtesy of APM Music.",
+    "dur": 2,
+    "words": [
+     "magic"
+    ],
+    "sim": 0.831
+   },
+   {
+    "id": 9116384485,
+    "name": "Magic Burst 1 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Light Rattling, Glowing Tonal Decay\n\nDuration: 3.2 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.689
+   },
+   {
+    "id": 9116384473,
+    "name": "Magic Burst 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Light Rattling, Glowing Tonal Decay\n\nDuration: 3.2 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.681
+   },
+   {
+    "id": 9116384799,
+    "name": "Magic Burst 2 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Glowing Tonal Decay\n\nDuration: 1.8 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst"
+    ],
+    "sim": 0.681
+   },
+   {
+    "id": 9116384483,
+    "name": "Magic Burst 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Light Rattling, Glowing Tonal Decay\n\nDuration: 3.8 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 4,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.68
+   },
+   {
+    "id": 9116385056,
+    "name": "Magic Burst 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Glowing Tonal Decay\n\nDuration: 1.8 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst"
+    ],
+    "sim": 0.68
+   },
+   {
+    "id": 9116385079,
+    "name": "Magic Burst 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Glowing Tonal Decay\n\nDuration: 1.7 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst"
+    ],
+    "sim": 0.674
+   },
+   {
+    "id": 9116384762,
+    "name": "Magic Burst 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Light Rattling, Glowing Tonal Decay\n\nDuration: 2.7 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 3,
+    "words": [
+     "burst"
+    ],
+    "sim": 0.674
+   },
+   {
+    "id": 9116385087,
+    "name": "Magic Burst 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Burst, Big Beefy Impact, Thudding Hits, Glowing Tonal Decay\n\nDuration: 2.3 seconds\nCategory: Stings\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.674
+   },
+   {
+    "id": 9047024260,
+    "name": "Epic Win - Stinger 1",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 4,
+    "words": [
+     "stinger"
+    ],
+    "sim": 0.661
+   },
+   {
+    "id": 9116393976,
+    "name": "Magic Glow Short Pulsing Bursts 9 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Short Pulsing Burst, Fast Humming Swell, Some Pitch Bend\n\nDuration: 1.8 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.647
+   },
+   {
+    "id": 9116393512,
+    "name": "Magic Glow Short Pulsing Bursts 3 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Short Pulsing Burst, Fast Humming Swell, Some Pitch Bend\n\nDuration: 1.9 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst"
+    ],
+    "sim": 0.645
+   },
+   {
+    "id": 9119834079,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 10 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 0.7 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.645
+   },
+   {
+    "id": 9119834842,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 13 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 1.1 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.643
+   },
+   {
+    "id": 9119834248,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 0.7 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle",
+     "burst"
+    ],
+    "sim": 0.638
+   },
+   {
+    "id": 9119833793,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 4 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 1.2 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle",
+     "burst"
+    ],
+    "sim": 0.638
+   },
+   {
+    "id": 9116394525,
+    "name": "Magic Glow Short Pulsing Bursts 15 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Short Pulsing Burst, Fast Humming Swell, Some Pitch Bend\n\nDuration: 2.0 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.635
+   },
+   {
+    "id": 9116393765,
+    "name": "Magic Glow Short Pulsing Bursts 6 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Magic Glow, Short Pulsing Burst, Fast Humming Swell, Some Pitch Bend\n\nDuration: 2.0 seconds\nCategory: Energy\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 2,
+    "words": [
+     "burst",
+     "magic"
+    ],
+    "sim": 0.635
+   },
+   {
+    "id": 9119834603,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 8 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 0.7 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.632
+   },
+   {
+    "id": 9045122943,
+    "name": "Ghost With The Most - Hit1",
+    "creator": "APMOfficial",
+    "desc": "COMEDY. An over-the-top kitschy Halloween horror cue, with eerie theremin, spooky strings, and creepy child vocals. Hit 1.\n\nDuration: 2 seconds\nGenre: Kitsch/Retro\nLibrary: Spot On\nAlbum: LOL 2\nAlbum Info: An eclectic collection of fun tracks for light moments, dramedy, and tongue-in-cheek humor.  Categories include Quirky, Mischievous, and Comedy.\nAsset Type: Music\n\nCourtesy of APM Music.",
+    "dur": 2,
+    "words": [
+     "magic hit"
+    ],
+    "sim": 0.632
+   },
+   {
+    "id": 9119834424,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 5 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 0.6 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.632
+   },
+   {
+    "id": 9119834602,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst 9 (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Echoey Ring, UI\n\nDuration: 0.7 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle"
+    ],
+    "sim": 0.632
+   },
+   {
+    "id": 9038774154,
+    "name": "All in the Sauce (stinger)",
+    "creator": "APMOfficial",
+    "desc": "",
+    "dur": 4,
+    "words": [
+     "stinger"
+    ],
+    "sim": 0.631
+   },
+   {
+    "id": 9126076030,
+    "name": "Synth Sparkle Tone High Pitch Tone Burst Pin (SFX)",
+    "creator": "ProSoundEffects",
+    "desc": "Synth Sparkle Tone, High Pitch Tone Burst, Ping, UI, Echoey Ring\n\nFull Name: Synth Sparkle Tone High Pitch Tone Burst Ping 4\nDuration: 0.9 seconds\nCategory: User Interface\nAsset Type: Sound Effect\n\nCourtesy of Pro Sound Effects.",
+    "dur": 1,
+    "words": [
+     "sparkle",
+     "burst"
+    ],
+    "sim": 0.629
+   },
+   {
+    "id": 15675043410,
+    "name": "Roblox_UI_Tonal_Stinger",
+    "creator": "Roblox",
+    "desc": "",
+    "dur": 1,
+    "words": [
+     "stinger"
+    ],
+    "sim": 0.525
+   }
+  ]
+ }
+}

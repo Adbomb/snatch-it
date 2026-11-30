@@ -1,0 +1,1144 @@
+{
+ "_calibration": {
+  "11_perfect": {
+   "wave": 0.616,
+   "mel": 0.933,
+   "clap": 0.659
+  },
+  "12_power_plus": {
+   "wave": 0.295,
+   "mel": 0.972,
+   "clap": 0.96
+  },
+  "13_throw": {
+   "wave": 0.108,
+   "mel": 0.899,
+   "clap": 0.915
+  },
+  "14_flight_loop": {
+   "wave": 0.014,
+   "mel": 0.73,
+   "clap": 0.873
+  },
+  "15_approach_tick": {
+   "wave": 0.008,
+   "mel": 0.611,
+   "clap": 0.789
+  },
+  "16_land": {
+   "wave": 0.117,
+   "mel": 0.893,
+   "clap": 0.89
+  },
+  "18_riser": {
+   "wave": 0.932,
+   "mel": 0.97,
+   "clap": 0.704
+  },
+  "19_reveal_hit": {
+   "wave": 0.029,
+   "mel": 0.991,
+   "clap": 0.992
+  }
+ },
+ "10_meter_step": [
+  {
+   "wave": 0.325,
+   "mel": 0.707,
+   "clap": -0.028,
+   "seg": 0,
+   "semitones": -2,
+   "id": 9119971288,
+   "same": false
+  },
+  {
+   "wave": 0.12,
+   "mel": 0.644,
+   "clap": 0.082,
+   "seg": 1,
+   "semitones": -7,
+   "id": 9120519909,
+   "same": false
+  },
+  {
+   "wave": 0.135,
+   "mel": 0.642,
+   "clap": 0.024,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120519734,
+   "same": false
+  },
+  {
+   "wave": 0.157,
+   "mel": 0.632,
+   "clap": 0.119,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9114215212,
+   "same": false
+  },
+  {
+   "wave": 0.107,
+   "mel": 0.62,
+   "clap": 0.202,
+   "seg": 0,
+   "semitones": -3,
+   "id": 9120519016,
+   "same": false
+  },
+  {
+   "wave": 0.129,
+   "mel": 0.612,
+   "clap": 0.061,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120519275,
+   "same": false
+  },
+  {
+   "wave": 0.165,
+   "mel": 0.603,
+   "clap": 0.164,
+   "seg": 0,
+   "semitones": -6,
+   "id": 9114213410,
+   "same": false
+  },
+  {
+   "wave": 0.085,
+   "mel": 0.601,
+   "clap": 0.252,
+   "seg": 0,
+   "semitones": -1,
+   "id": 12221967,
+   "same": false
+  },
+  {
+   "wave": 0.22,
+   "mel": 0.601,
+   "clap": 0.322,
+   "seg": 0,
+   "semitones": -7,
+   "id": 16480578434,
+   "same": false
+  },
+  {
+   "wave": 0.157,
+   "mel": 0.597,
+   "clap": 0.196,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9114213189,
+   "same": false
+  },
+  {
+   "wave": 0.107,
+   "mel": 0.582,
+   "clap": 0.028,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120519771,
+   "same": false
+  },
+  {
+   "wave": 0.083,
+   "mel": 0.577,
+   "clap": 0.051,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120519762,
+   "same": false
+  },
+  {
+   "wave": 0.146,
+   "mel": 0.559,
+   "clap": 0.098,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9125434359,
+   "same": false
+  },
+  {
+   "wave": 0.142,
+   "mel": 0.554,
+   "clap": -0.015,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120412125,
+   "same": false
+  },
+  {
+   "wave": 0.211,
+   "mel": 0.539,
+   "clap": 0.054,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9114214301,
+   "same": false
+  },
+  {
+   "wave": 0.073,
+   "mel": 0.514,
+   "clap": -0.001,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120520052,
+   "same": false
+  },
+  {
+   "wave": 0.101,
+   "mel": 0.513,
+   "clap": 0.493,
+   "seg": 3,
+   "semitones": 6,
+   "id": 12221976,
+   "same": false
+  },
+  {
+   "wave": 0.042,
+   "mel": 0.493,
+   "clap": 0.052,
+   "seg": 1,
+   "semitones": -7,
+   "id": 9113744424,
+   "same": false
+  },
+  {
+   "wave": 0.086,
+   "mel": 0.467,
+   "clap": 0.108,
+   "seg": 0,
+   "semitones": 7,
+   "id": 9113649171,
+   "same": false
+  },
+  {
+   "wave": 0.115,
+   "mel": 0.436,
+   "clap": 0.068,
+   "seg": 2,
+   "semitones": -4,
+   "id": 9120519893,
+   "same": false
+  },
+  {
+   "wave": 0.073,
+   "mel": 0.428,
+   "clap": 0.015,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9120519525,
+   "same": false
+  },
+  {
+   "wave": 0.156,
+   "mel": 0.425,
+   "clap": 0.13,
+   "seg": 0,
+   "semitones": -7,
+   "id": 17208396156,
+   "same": false
+  },
+  {
+   "wave": 0.138,
+   "mel": 0.39,
+   "clap": 0.078,
+   "seg": 0,
+   "semitones": -7,
+   "id": 10066968815,
+   "same": false
+  },
+  {
+   "wave": 0.352,
+   "mel": 0.374,
+   "clap": 0.089,
+   "seg": 0,
+   "semitones": -7,
+   "id": 15675059323,
+   "same": false
+  },
+  {
+   "wave": 0.136,
+   "mel": 0.358,
+   "clap": 0.069,
+   "seg": 0,
+   "semitones": -5,
+   "id": 9114303090,
+   "same": false
+  },
+  {
+   "wave": 0.123,
+   "mel": 0.354,
+   "clap": 0.066,
+   "seg": 0,
+   "semitones": -5,
+   "id": 9120411418,
+   "same": false
+  },
+  {
+   "wave": 0.101,
+   "mel": 0.317,
+   "clap": 0.04,
+   "seg": 2,
+   "semitones": -7,
+   "id": 10128760939,
+   "same": false
+  },
+  {
+   "wave": 0.049,
+   "mel": 0.283,
+   "clap": 0.145,
+   "seg": 3,
+   "semitones": 7,
+   "id": 9119717523,
+   "same": false
+  },
+  {
+   "wave": 0.048,
+   "mel": 0.27,
+   "clap": 0.155,
+   "seg": 2,
+   "semitones": -7,
+   "id": 9119717529,
+   "same": false
+  },
+  {
+   "wave": 0.08,
+   "mel": 0.222,
+   "clap": 0.059,
+   "seg": 0,
+   "semitones": -7,
+   "id": 9126049743,
+   "same": false
+  }
+ ],
+ "11_perfect": [
+  {
+   "wave": 0.089,
+   "mel": 0.151,
+   "clap": 0.022,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9116163687,
+   "same": false
+  }
+ ],
+ "12_power_plus": [
+  {
+   "wave": 0.299,
+   "mel": 0.384,
+   "clap": 0.077,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9117884499,
+   "same": false
+  },
+  {
+   "wave": 0.102,
+   "mel": 0.364,
+   "clap": 0.263,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9117885662,
+   "same": false
+  },
+  {
+   "wave": 0.083,
+   "mel": 0.22,
+   "clap": 0.351,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9117885457,
+   "same": false
+  },
+  {
+   "wave": 0.081,
+   "mel": 0.211,
+   "clap": 0.33,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9117885435,
+   "same": false
+  }
+ ],
+ "13_throw": [
+  {
+   "wave": 0.12,
+   "mel": 0.611,
+   "clap": 0.088,
+   "seg": 1,
+   "semitones": 0,
+   "id": 15675028888,
+   "same": false
+  },
+  {
+   "wave": 0.14,
+   "mel": 0.588,
+   "clap": 0.117,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9120972321,
+   "same": false
+  },
+  {
+   "wave": 0.021,
+   "mel": 0.562,
+   "clap": 0.054,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9126283272,
+   "same": false
+  },
+  {
+   "wave": 0.104,
+   "mel": 0.554,
+   "clap": 0.063,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116401003,
+   "same": false
+  },
+  {
+   "wave": 0.032,
+   "mel": 0.543,
+   "clap": 0.028,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9126283592,
+   "same": false
+  },
+  {
+   "wave": 0.084,
+   "mel": 0.524,
+   "clap": 0.1,
+   "seg": 1,
+   "semitones": 0,
+   "id": 12222200,
+   "same": false
+  },
+  {
+   "wave": 0.052,
+   "mel": 0.513,
+   "clap": 0.343,
+   "seg": 0,
+   "semitones": 0,
+   "id": 15675012262,
+   "same": false
+  },
+  {
+   "wave": 0.028,
+   "mel": 0.461,
+   "clap": 0.048,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9126284094,
+   "same": false
+  },
+  {
+   "wave": 0.074,
+   "mel": 0.454,
+   "clap": 0.087,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116400814,
+   "same": false
+  },
+  {
+   "wave": 0.168,
+   "mel": 0.407,
+   "clap": -0.029,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9120972689,
+   "same": false
+  },
+  {
+   "wave": 0.018,
+   "mel": 0.393,
+   "clap": -0.071,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120708843,
+   "same": false
+  },
+  {
+   "wave": 0.09,
+   "mel": 0.385,
+   "clap": 0.044,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120972323,
+   "same": false
+  },
+  {
+   "wave": 0.089,
+   "mel": 0.385,
+   "clap": -0.023,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120972724,
+   "same": false
+  },
+  {
+   "wave": 0.067,
+   "mel": 0.361,
+   "clap": 0.129,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120709480,
+   "same": false
+  },
+  {
+   "wave": 0.02,
+   "mel": 0.359,
+   "clap": 0.03,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9126283906,
+   "same": false
+  },
+  {
+   "wave": 0.085,
+   "mel": 0.2,
+   "clap": 0.33,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120972444,
+   "same": false
+  }
+ ],
+ "14_flight_loop": [
+  {
+   "wave": 0.011,
+   "mel": 0.611,
+   "clap": 0.154,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9038124771,
+   "same": false
+  },
+  {
+   "wave": 0.041,
+   "mel": 0.584,
+   "clap": 0.033,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1841310696,
+   "same": false
+  },
+  {
+   "wave": 0.024,
+   "mel": 0.578,
+   "clap": 0.122,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120698415,
+   "same": false
+  },
+  {
+   "wave": 0.046,
+   "mel": 0.55,
+   "clap": 0.027,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9113079272,
+   "same": false
+  },
+  {
+   "wave": 0.041,
+   "mel": 0.549,
+   "clap": 0.326,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1846870485,
+   "same": false
+  },
+  {
+   "wave": 0.021,
+   "mel": 0.532,
+   "clap": 0.028,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1841310689,
+   "same": false
+  },
+  {
+   "wave": 0.028,
+   "mel": 0.532,
+   "clap": 0.191,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1842178392,
+   "same": false
+  },
+  {
+   "wave": 0.023,
+   "mel": 0.499,
+   "clap": 0.151,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120769456,
+   "same": false
+  },
+  {
+   "wave": 0.021,
+   "mel": 0.496,
+   "clap": 0.134,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9126236071,
+   "same": false
+  },
+  {
+   "wave": 0.019,
+   "mel": 0.461,
+   "clap": 0.204,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9119461863,
+   "same": false
+  },
+  {
+   "wave": 0.045,
+   "mel": 0.435,
+   "clap": 0.123,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9113079909,
+   "same": false
+  },
+  {
+   "wave": 0.016,
+   "mel": 0.434,
+   "clap": 0.166,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9120769331,
+   "same": false
+  },
+  {
+   "wave": 0.034,
+   "mel": 0.404,
+   "clap": 0.3,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9120743779,
+   "same": false
+  },
+  {
+   "wave": 0.039,
+   "mel": 0.383,
+   "clap": 0.298,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9119412790,
+   "same": false
+  },
+  {
+   "wave": 0.041,
+   "mel": 0.374,
+   "clap": 0.189,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9113079914,
+   "same": false
+  },
+  {
+   "wave": 0.031,
+   "mel": 0.342,
+   "clap": 0.167,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9113537722,
+   "same": false
+  },
+  {
+   "wave": 0.039,
+   "mel": 0.224,
+   "clap": 0.355,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1845670768,
+   "same": false
+  },
+  {
+   "wave": 0.015,
+   "mel": 0.184,
+   "clap": 0.215,
+   "seg": 1,
+   "semitones": 0,
+   "id": 162670113,
+   "same": false
+  },
+  {
+   "wave": 0.009,
+   "mel": 0.149,
+   "clap": 0.217,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9113943059,
+   "same": false
+  },
+  {
+   "wave": 0.018,
+   "mel": 0.125,
+   "clap": 0.169,
+   "seg": 1,
+   "semitones": 0,
+   "id": 75869334641231,
+   "same": false
+  }
+ ],
+ "15_approach_tick": [
+  {
+   "wave": 0.072,
+   "mel": 0.569,
+   "clap": 0.291,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1846896865,
+   "same": false
+  },
+  {
+   "wave": 0.071,
+   "mel": 0.567,
+   "clap": 0.212,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1846883977,
+   "same": false
+  },
+  {
+   "wave": 0.053,
+   "mel": 0.538,
+   "clap": 0.313,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1846897013,
+   "same": false
+  },
+  {
+   "wave": 0.028,
+   "mel": 0.523,
+   "clap": 0.165,
+   "seg": 0,
+   "semitones": 0,
+   "id": 81889396626953,
+   "same": false
+  },
+  {
+   "wave": 0.027,
+   "mel": 0.489,
+   "clap": 0.183,
+   "seg": 0,
+   "semitones": 0,
+   "id": 1846897009,
+   "same": false
+  },
+  {
+   "wave": 0.047,
+   "mel": 0.488,
+   "clap": 0.267,
+   "seg": 0,
+   "semitones": 0,
+   "id": 1839856646,
+   "same": false
+  },
+  {
+   "wave": 0.026,
+   "mel": 0.485,
+   "clap": 0.235,
+   "seg": 0,
+   "semitones": 0,
+   "id": 1846886637,
+   "same": false
+  },
+  {
+   "wave": 0.014,
+   "mel": 0.401,
+   "clap": 0.272,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125536040,
+   "same": false
+  },
+  {
+   "wave": 0.014,
+   "mel": 0.39,
+   "clap": 0.166,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9043356042,
+   "same": false
+  },
+  {
+   "wave": 0.027,
+   "mel": 0.379,
+   "clap": 0.176,
+   "seg": 1,
+   "semitones": 0,
+   "id": 1841187195,
+   "same": false
+  },
+  {
+   "wave": 0.018,
+   "mel": 0.362,
+   "clap": 0.314,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125535666,
+   "same": false
+  },
+  {
+   "wave": 0.006,
+   "mel": 0.332,
+   "clap": 0.35,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125535523,
+   "same": false
+  },
+  {
+   "wave": 0.004,
+   "mel": 0.33,
+   "clap": 0.153,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9043356054,
+   "same": false
+  },
+  {
+   "wave": 0.006,
+   "mel": 0.304,
+   "clap": 0.252,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125535376,
+   "same": false
+  },
+  {
+   "wave": 0.013,
+   "mel": 0.29,
+   "clap": 0.384,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9116548819,
+   "same": false
+  },
+  {
+   "wave": 0.006,
+   "mel": 0.281,
+   "clap": 0.181,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125535386,
+   "same": false
+  },
+  {
+   "wave": 0.056,
+   "mel": 0.269,
+   "clap": 0.387,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9120543930,
+   "same": false
+  },
+  {
+   "wave": 0.024,
+   "mel": 0.268,
+   "clap": 0.114,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9043268881,
+   "same": false
+  },
+  {
+   "wave": 0.004,
+   "mel": 0.262,
+   "clap": 0.14,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9043356167,
+   "same": false
+  },
+  {
+   "wave": 0.009,
+   "mel": 0.164,
+   "clap": 0.076,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9113087676,
+   "same": false
+  },
+  {
+   "wave": 0.007,
+   "mel": 0.101,
+   "clap": 0.363,
+   "seg": 0,
+   "semitones": 0,
+   "id": 139261552119695,
+   "same": false
+  },
+  {
+   "wave": 0.006,
+   "mel": -0.052,
+   "clap": 0.112,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125682698,
+   "same": false
+  }
+ ],
+ "16_land": [
+  {
+   "wave": 0.109,
+   "mel": 0.695,
+   "clap": 0.197,
+   "seg": 1,
+   "semitones": 0,
+   "id": 16480556957,
+   "same": false
+  },
+  {
+   "wave": 0.163,
+   "mel": 0.668,
+   "clap": 0.23,
+   "seg": 1,
+   "semitones": 0,
+   "id": 16480556770,
+   "same": false
+  }
+ ],
+ "17_ding_letters": [
+  {
+   "wave": 0.029,
+   "mel": 0.404,
+   "clap": 0.29,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9126071452,
+   "same": false
+  },
+  {
+   "wave": 0.02,
+   "mel": 0.273,
+   "clap": 0.255,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9126071458,
+   "same": false
+  }
+ ],
+ "18_riser": [
+  {
+   "wave": 0.025,
+   "mel": 0.245,
+   "clap": 0.14,
+   "seg": 1,
+   "semitones": 0,
+   "id": 16480578036,
+   "same": false
+  },
+  {
+   "wave": 0.025,
+   "mel": 0.215,
+   "clap": 0.138,
+   "seg": 1,
+   "semitones": 0,
+   "id": 16480577565,
+   "same": false
+  },
+  {
+   "wave": 0.028,
+   "mel": 0.142,
+   "clap": 0.147,
+   "seg": 1,
+   "semitones": 0,
+   "id": 16480578169,
+   "same": false
+  },
+  {
+   "wave": 0.009,
+   "mel": 0.099,
+   "clap": 0.382,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9042342699,
+   "same": false
+  },
+  {
+   "wave": 0.02,
+   "mel": 0.091,
+   "clap": 0.332,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9125805758,
+   "same": false
+  },
+  {
+   "wave": 0.02,
+   "mel": 0.086,
+   "clap": 0.522,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9040531832,
+   "same": false
+  },
+  {
+   "wave": 0.013,
+   "mel": -0.051,
+   "clap": 0.301,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9125805759,
+   "same": false
+  },
+  {
+   "wave": 0.012,
+   "mel": -0.003,
+   "clap": 0.295,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9125806758,
+   "same": false
+  },
+  {
+   "wave": 0.007,
+   "mel": -0.339,
+   "clap": 0.147,
+   "seg": 1,
+   "semitones": 0,
+   "id": 9117297453,
+   "same": false
+  }
+ ],
+ "19_reveal_hit": [
+  {
+   "wave": 0.042,
+   "mel": 0.508,
+   "clap": 0.464,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116384762,
+   "same": false
+  },
+  {
+   "wave": 0.027,
+   "mel": 0.431,
+   "clap": 0.316,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9119834842,
+   "same": false
+  },
+  {
+   "wave": 0.03,
+   "mel": 0.389,
+   "clap": 0.521,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9048764475,
+   "same": false
+  },
+  {
+   "wave": 0.037,
+   "mel": 0.378,
+   "clap": 0.374,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9045122943,
+   "same": false
+  },
+  {
+   "wave": 0.054,
+   "mel": 0.368,
+   "clap": 0.469,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116385087,
+   "same": false
+  },
+  {
+   "wave": 0.039,
+   "mel": 0.342,
+   "clap": 0.101,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116394525,
+   "same": false
+  },
+  {
+   "wave": 0.052,
+   "mel": 0.331,
+   "clap": 0.174,
+   "seg": 0,
+   "semitones": 0,
+   "id": 15675043410,
+   "same": false
+  },
+  {
+   "wave": 0.051,
+   "mel": 0.292,
+   "clap": 0.428,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116384799,
+   "same": false
+  },
+  {
+   "wave": 0.073,
+   "mel": 0.29,
+   "clap": 0.448,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116385056,
+   "same": false
+  },
+  {
+   "wave": 0.071,
+   "mel": 0.255,
+   "clap": 0.429,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116385079,
+   "same": false
+  },
+  {
+   "wave": 0.034,
+   "mel": 0.255,
+   "clap": 0.088,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116393765,
+   "same": false
+  },
+  {
+   "wave": 0.036,
+   "mel": 0.217,
+   "clap": 0.031,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116393512,
+   "same": false
+  },
+  {
+   "wave": 0.027,
+   "mel": 0.199,
+   "clap": 0.047,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9116393976,
+   "same": false
+  },
+  {
+   "wave": 0.017,
+   "mel": 0.045,
+   "clap": 0.406,
+   "seg": 0,
+   "semitones": 0,
+   "id": 9119833793,
+   "same": false
+  }
+ ]
+}
