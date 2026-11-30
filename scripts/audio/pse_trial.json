@@ -1,0 +1,317 @@
+[
+ [
+  {
+   "sound": "step",
+   "var": "A",
+   "name": "Blip Tone Single High Pitch Synth Blip (UI)",
+   "at": 1.0,
+   "len": 1.0,
+   "parts": [
+    {
+     "id": 9125397583,
+     "at": 1.0,
+     "len": 1.0
+    }
+   ]
+  },
+  {
+   "sound": "step",
+   "var": "B",
+   "name": "Computer Keyboard Beep 3",
+   "at": 2.6,
+   "len": 0.8,
+   "parts": [
+    {
+     "id": 9113880475,
+     "at": 2.6,
+     "len": 0.8
+    }
+   ]
+  },
+  {
+   "sound": "step",
+   "var": "C",
+   "name": "Metallic Beeps Quick Tones 8 (UI)",
+   "at": 4.0,
+   "len": 1.0,
+   "parts": [
+    {
+     "id": 9116731116,
+     "at": 4.0,
+     "len": 1.0
+    }
+   ]
+  },
+  {
+   "sound": "perfect",
+   "var": "A",
+   "name": "Synth Sparkle Tone High Pitch Bell Tone Ding (UI)",
+   "at": 5.6,
+   "len": 1.2,
+   "parts": [
+    {
+     "id": 9126073001,
+     "at": 5.6,
+     "len": 1.2
+    }
+   ]
+  },
+  {
+   "sound": "perfect",
+   "var": "B",
+   "name": "Magic Glows Soft Clusters Of Chiming Hits 4",
+   "at": 7.4,
+   "len": 2.0,
+   "parts": [
+    {
+     "id": 9116395089,
+     "at": 7.4,
+     "len": 2.0
+    }
+   ]
+  },
+  {
+   "sound": "perfect",
+   "var": "C",
+   "name": "Sparkle Bell Tree Wind Chimes 1",
+   "at": 10.0,
+   "len": 2.0,
+   "parts": [
+    {
+     "id": 9119447936,
+     "at": 10.0,
+     "len": 2.0
+    }
+   ]
+  },
+  {
+   "sound": "swing",
+   "var": "A",
+   "name": "Synth Air Whoosh Cheesy Karate Style Swishes",
+   "at": 12.6,
+   "len": 1.0,
+   "parts": [
+    {
+     "id": 9126046496,
+     "at": 12.6,
+     "len": 1.0
+    }
+   ]
+  },
+  {
+   "sound": "swing",
+   "var": "B",
+   "name": "Swish 1 (Dowel Swish)",
+   "at": 14.2,
+   "len": 1.2,
+   "parts": [
+    {
+     "id": 9119690516,
+     "at": 14.2,
+     "len": 1.2
+    }
+   ]
+  },
+  {
+   "sound": "swing",
+   "var": "C",
+   "name": "Mr.Twister Huge Beefy Swishes Whipping By 4",
+   "at": 16.0,
+   "len": 1.5,
+   "parts": [
+    {
+     "id": 9117034144,
+     "at": 16.0,
+     "len": 1.5
+    }
+   ]
+  },
+  {
+   "sound": "launch",
+   "var": "A",
+   "name": "Rising Whoosh Hissing Suck Burst Swooshing In",
+   "at": 18.1,
+   "len": 1.2,
+   "parts": [
+    {
+     "id": 9125807267,
+     "at": 18.1,
+     "len": 1.2
+    }
+   ]
+  },
+  {
+   "sound": "launch",
+   "var": "B",
+   "name": "Solar Whoosh Single Pass Or Fly By Short 1",
+   "at": 19.9,
+   "len": 1.5,
+   "parts": [
+    {
+     "id": 9119379402,
+     "at": 19.9,
+     "len": 1.5
+    }
+   ]
+  },
+  {
+   "sound": "launch",
+   "var": "C",
+   "name": "Rake Whooshes Fast Slightly Whistling 5",
+   "at": 22.0,
+   "len": 1.5,
+   "parts": [
+    {
+     "id": 9118035600,
+     "at": 22.0,
+     "len": 1.5
+    }
+   ]
+  }
+ ],
+ [
+  {
+   "sound": "flight",
+   "var": "A",
+   "name": "Magic Wind Airy Whooshy Wind 2",
+   "at": 1.0,
+   "len": 3.0,
+   "parts": [
+    {
+     "id": 9116431856,
+     "at": 1.0,
+     "len": 3.0
+    }
+   ]
+  },
+  {
+   "sound": "flight",
+   "var": "B",
+   "name": "Basement Wind Tubular Airy Swirling 13",
+   "at": 4.6,
+   "len": 3.0,
+   "parts": [
+    {
+     "id": 9113324270,
+     "at": 4.6,
+     "len": 3.0
+    }
+   ]
+  },
+  {
+   "sound": "flight",
+   "var": "C",
+   "name": "Magic Insect Flying Pixie Dust Twinkles 1",
+   "at": 8.2,
+   "len": 3.0,
+   "parts": [
+    {
+     "id": 9116396738,
+     "at": 8.2,
+     "len": 3.0
+    }
+   ]
+  },
+  {
+   "sound": "riser",
+   "var": "A",
+   "name": "Rising Synth Tone Ascending In Pitch",
+   "at": 11.8,
+   "len": 3.0,
+   "parts": [
+    {
+     "id": 9125805094,
+     "at": 11.8,
+     "len": 3.0
+    }
+   ]
+  },
+  {
+   "sound": "riser",
+   "var": "B",
+   "name": "Light Cone Suck Synth And Reverse Cymbal Build",
+   "at": 15.4,
+   "len": 3.0,
+   "parts": [
+    {
+     "id": 9125626602,
+     "at": 15.4,
+     "len": 3.0
+    }
+   ]
+  },
+  {
+   "sound": "riser",
+   "var": "C",
+   "name": "Magic Tone Tonal Shimmer Shaking Rattle 3",
+   "at": 19.0,
+   "len": 3.0,
+   "parts": [
+    {
+     "id": 9116420454,
+     "at": 19.0,
+     "len": 3.0
+    }
+   ]
+  },
+  {
+   "sound": "reveal",
+   "var": "A",
+   "name": "Magic Poof → Magic Burst 1",
+   "at": 22.6,
+   "len": 2.7,
+   "parts": [
+    {
+     "id": 9116405618,
+     "at": 22.6,
+     "len": 0.5
+    },
+    {
+     "id": 9116384485,
+     "at": 23.1,
+     "len": 2.2
+    }
+   ]
+  }
+ ],
+ [
+  {
+   "sound": "reveal",
+   "var": "B",
+   "name": "Magic Poof (wheezy) → Magic Glows Chiming Hits 4",
+   "at": 1.0,
+   "len": 2.5,
+   "parts": [
+    {
+     "id": 9125640290,
+     "at": 1.0,
+     "len": 0.5
+    },
+    {
+     "id": 9116395089,
+     "at": 1.5,
+     "len": 2.0
+    }
+   ]
+  },
+  {
+   "sound": "reveal",
+   "var": "C",
+   "name": "Magic Poof → Sparkle Bell Tree Wind Chimes 1",
+   "at": 4.1,
+   "len": 2.5,
+   "parts": [
+    {
+     "id": 9116405618,
+     "at": 4.1,
+     "len": 0.5
+    },
+    {
+     "id": 9119447936,
+     "at": 4.6,
+     "len": 2.0
+    }
+   ]
+  }
+ ]
+]
