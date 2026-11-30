@@ -19,6 +19,7 @@ local MusicController = {}
 local enabled = true
 local playlistIndex = 0
 local playlistToken = 0
+local playlistConn: RBXScriptConnection? = nil
 
 local tracks: { [string]: Sound } = {}
 local current: string? = nil
@@ -62,25 +63,35 @@ local function track(name: string): Sound?
 	return s
 end
 
+-- Остановить трек: трек плейлиста — на паузу (после показа лобби продолжается с того же места: без повторов вступления
+-- и без тишины в его начале — у треков библиотеки 0.4–0.9 с), остальные — с начала.
+local function halt(s: Sound)
+	if playlistId(s.Name:sub(6)) then
+		s:Pause()
+	else
+		s:Stop()
+	end
+end
+
 local function fadeTo(s: Sound, volume: number, time: number, stop: boolean)
 	if time <= 0 then
 		s.Volume = volume
 		if stop then
-			s:Stop()
+			halt(s)
 		end
 		return
 	end
 	local tween = TweenService:Create(s, TweenInfo.new(time, Enum.EasingStyle.Sine), { Volume = volume })
 	tween.Completed:Connect(function(state)
 		if stop and state == Enum.PlaybackState.Completed and (not enabled or current ~= s.Name:sub(6)) then
-			s:Stop()
+			halt(s)
 		end
 	end)
 	tween:Play()
 end
 
--- Включить трек name: остальные гаснут за time с, он нарастает за time с (с начала, если не играл). «Lobby» при
--- непустом плейлисте — его текущий трек, дальше по очереди.
+-- Включить трек name: остальные гаснут за time с, он нарастает за time с (с начала, если не играл; трек плейлиста на
+-- паузе — с места паузы). «Lobby» при непустом плейлисте — его текущий трек, дальше по очереди.
 local playName: (string, number?) -> ()
 function MusicController.Play(name: string, time: number?)
 	if name == "Lobby" and #(Sounds.LobbyPlaylist :: { string }) > 0 then
@@ -107,8 +118,12 @@ playName = function(name: string, time: number?)
 	local s = track(name)
 	if s then
 		if not s.IsPlaying then
-			s.TimePosition = 0
-			s:Play()
+			if playlistId(name) and s.IsPaused and s.TimePosition > 0 and s.TimePosition < s.TimeLength - 0.5 then
+				s:Resume()
+			else
+				s.TimePosition = 0
+				s:Play()
+			end
 		end
 		local volumeKey = if playlistId(name) then "Lobby" else name
 		fadeTo(s, (Sounds.MusicVolume :: any)[volumeKey] or 0.5, t, false)
@@ -116,9 +131,10 @@ playName = function(name: string, time: number?)
 			-- конец трека — пауза, затем следующий трек плейлиста (если лобби всё ещё играет)
 			playlistToken += 1
 			local token = playlistToken
-			local conn
-			conn = s.Ended:Connect(function()
-				conn:Disconnect()
+			if playlistConn then
+				playlistConn:Disconnect()
+			end
+			playlistConn = s.Ended:Connect(function()
 				task.delay(Sounds.LobbyPause, function()
 					if token == playlistToken and current == name and enabled then
 						current = nil
