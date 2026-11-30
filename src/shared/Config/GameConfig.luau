@@ -433,18 +433,42 @@ GameConfig.Sounds = {
 	-- ShowGold, ShowMythic, ShowDiamond) или от начала второго акта (ShowBoss) — scripts/audio/build_tracks.py;
 	-- пусто — прежние отдельные звуки. TrackLibrary — удары звуками библиотеки Roblox (партнёры ProSoundEffects, APM
 	-- Music) в их моменты: { t = с, id = "rbxassetid://…", volume }.
-	Tracks = { -- v2 2026-11-30: удары по замеру в движке (assets/audio/tracks)
-		ShowNormal = "rbxassetid://136542676108009",
-		ShowGold = "rbxassetid://106302337662925",
-		ShowMythic = "rbxassetid://118140007263815",
-		ShowDiamond = "rbxassetid://73330135963462",
-		ShowBoss = "rbxassetid://98078058488493",
+	Tracks = { -- v3 2026-11-30: замер в движке, слабые звуки заменены, «дзынь» последней цифры
+		ShowNormal = "rbxassetid://74415214791933",
+		ShowGold = "rbxassetid://88866418512115",
+		ShowMythic = "rbxassetid://131441175968836",
+		ShowDiamond = "rbxassetid://74638645873316",
+		ShowBoss = "rbxassetid://89538540664422",
 	},
 	TrackVolume = 0.8,
-	TrackLibrary = { -- scripts/audio/tracks.json: «бум» раскрытия и «та-да» Мифического и Алмазного — из библиотеки
-		ShowGold = { { t = 3.712, id = "rbxassetid://1841488866" } },
-		ShowMythic = { { t = 3.712, id = "rbxassetid://1841488866" }, { t = 9.515, id = "rbxassetid://9045294353" } },
-		ShowDiamond = { { t = 3.712, id = "rbxassetid://1841488866" }, { t = 9.515, id = "rbxassetid://1844278029" } },
+	-- Щелчки счётчика «1 из N» в полном шоу (дизайнер 2026-11-30): на смену видимых цифр; от первой видимой цифры к
+	-- раскрытию промежуток GapFrom → GapTo с (ускоряются), тон PitchFrom → PitchTo; Volume — на 6 дБ тише нарастания
+	-- в дорожке (Tick −8 дБ RMS → −27 дБ)
+	CounterClick = { Key = "Tick", GapFrom = 0.16, GapTo = 0.05, Volume = 0.11, PitchFrom = 1.0, PitchTo = 1.6 },
+	TrackLibrary = { -- scripts/audio/tracks.json: удары звуками библиотеки Roblox (volume — под уровень класса)
+		ShowNormal = {
+			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
+		},
+		ShowGold = {
+			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
+			{ t = 3.712, id = "rbxassetid://1841488866" },
+		},
+		ShowMythic = {
+			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
+			{ t = 3.712, id = "rbxassetid://1841488866" },
+			{ t = 9.515, id = "rbxassetid://9045294353" },
+		},
+		ShowDiamond = {
+			{ t = 0.0, id = "rbxassetid://9120931679", volume = 6.739 },
+			{ t = 3.712, id = "rbxassetid://1841488866" },
+			{ t = 9.515, id = "rbxassetid://1844278029" },
+		},
+		ShowBoss = {
+			{ t = 2.987, id = "rbxassetid://9116384485", volume = 0.748 },
+			{ t = 3.179, id = "rbxassetid://9113980319", volume = 1.617 },
+			{ t = 6.123, id = "rbxassetid://9113980319", volume = 1.145 },
+			{ t = 8.704, id = "rbxassetid://9113980319", volume = 1.285 },
+		},
 	},
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
 	Training = { Pop = "rbxassetid://75325620068296", LevelUp = "rbxassetid://77164079651537" },

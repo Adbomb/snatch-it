@@ -1,0 +1,192 @@
+{
+ "BossLandR": {
+  "class": "boom",
+  "ours": {
+   "file": "BossLandR_v4.mp3",
+   "sim": -0.025,
+   "PQ": 6.96,
+   "CE": 3.44,
+   "ok": false
+  },
+  "library": [
+   {
+    "asset": 9116384485,
+    "name": "Magic Burst 1",
+    "sim": 0.288,
+    "PQ": 7.74,
+    "CE": 3.45
+   },
+   {
+    "asset": 9113455345,
+    "name": "Blast Deflector 2",
+    "sim": 0.283,
+    "PQ": 7.13,
+    "CE": 2.69
+   },
+   {
+    "asset": 9116887596,
+    "name": "Metal Tank Impact 1",
+    "sim": 0.253,
+    "PQ": 7.31,
+    "CE": 3.07
+   }
+  ],
+  "best_library": {
+   "asset": 9116384485,
+   "name": "Magic Burst 1",
+   "sim": 0.288,
+   "PQ": 7.74,
+   "CE": 3.45
+  },
+  "use_library": true
+ },
+ "GrowlR": {
+  "class": "boom",
+  "ours": {
+   "file": "GrowlR_v2.mp3",
+   "sim": 0.155,
+   "PQ": 7.25,
+   "CE": 2.93,
+   "ok": false
+  },
+  "library": [
+   {
+    "asset": 9113980319,
+    "name": "Giant Crab Monster Roar Growl 1",
+    "sim": 0.185,
+    "PQ": 7.8,
+    "CE": 3.42
+   },
+   {
+    "asset": 9113980644,
+    "name": "Giant Crab Monster Roar Growl 4",
+    "sim": 0.003,
+    "PQ": 6.77,
+    "CE": 3.87
+   }
+  ],
+  "best_library": {
+   "asset": 9113980319,
+   "name": "Giant Crab Monster Roar Growl 1",
+   "sim": 0.185,
+   "PQ": 7.8,
+   "CE": 3.42
+  },
+  "use_library": true
+ },
+ "LandR": {
+  "class": "pop",
+  "ours": {
+   "file": "LandR_v2.mp3",
+   "sim": 0.189,
+   "PQ": 6.34,
+   "CE": 3.56,
+   "ok": false
+  },
+  "library": [
+   {
+    "asset": 9120931679,
+    "name": "Wood Paddle Impacts 6",
+    "sim": 0.29,
+    "PQ": 8.03,
+    "CE": 3.42
+   },
+   {
+    "asset": 9113431706,
+    "name": "Bicycle Tire Impact Metal Dumpster 4",
+    "sim": 0.072,
+    "PQ": 7.61,
+    "CE": 3.65
+   }
+  ],
+  "best_library": {
+   "asset": 9120931679,
+   "name": "Wood Paddle Impacts 6",
+   "sim": 0.29,
+   "PQ": 8.03,
+   "CE": 3.42
+  },
+  "use_library": true
+ },
+ "SkidR": {
+  "class": "pop",
+  "ours": {
+   "file": "SkidR_v2.mp3",
+   "sim": 0.214,
+   "PQ": 7.19,
+   "CE": 4.09,
+   "ok": true
+  },
+  "library": [
+   {
+    "asset": 9125647550,
+    "name": "Magic Zoom In And Stop Comic Squeal 8",
+    "sim": 0.094,
+    "PQ": 7.0,
+    "CE": 3.13
+   },
+   {
+    "asset": 9120079072,
+    "name": "Tire Swerve 1",
+    "sim": 0.142,
+    "PQ": 6.43,
+    "CE": 2.48
+   }
+  ],
+  "best_library": {
+   "asset": 9120079072,
+   "name": "Tire Swerve 1",
+   "sim": 0.142,
+   "PQ": 6.43,
+   "CE": 2.48
+  },
+  "use_library": false
+ },
+ "ScratchR": {
+  "class": "pop",
+  "ours": {
+   "file": "ScratchR_v2.mp3",
+   "sim": 0.155,
+   "PQ": 6.98,
+   "CE": 3.23,
+   "ok": false
+  },
+  "library": [
+   {
+    "asset": 9113597285,
+    "name": "Brush Scrub Wood Floor 5",
+    "sim": 0.17,
+    "PQ": 5.61,
+    "CE": 2.64
+   },
+   {
+    "asset": 9113594806,
+    "name": "Brush Scrub Wood 2",
+    "sim": 0.18,
+    "PQ": 6.86,
+    "CE": 3.28
+   }
+  ],
+  "best_library": {
+   "asset": 9113594806,
+   "name": "Brush Scrub Wood 2",
+   "sim": 0.18,
+   "PQ": 6.86,
+   "CE": 3.28
+  },
+  "use_library": true
+ },
+ "BeamR": {
+  "class": "whoosh",
+  "ours": {
+   "file": "BeamR_v2.mp3",
+   "sim": 0.153,
+   "PQ": 6.44,
+   "CE": 3.29,
+   "ok": false
+  },
+  "library": [],
+  "best_library": null,
+  "use_library": false
+ }
+}

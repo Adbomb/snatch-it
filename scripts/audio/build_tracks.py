@@ -25,6 +25,9 @@ VAR = os.path.join(ROOT, "assets", "audio", "sfx_variants")
 OUT = os.path.join(ROOT, "assets", "audio", "tracks")
 PICK = json.load(open(os.path.join(ROOT, "scripts", "audio", "roblox_pick.json"), encoding="utf-8"))
 SR = 44100
+REFS = r"C:\Users\uzhgb\snatch-it-tools\refs"
+TRACK_VOLUME = 0.8  # GameConfig.Sounds.TrackVolume
+REC_VOLUME = 0.5  # громкость Sound при записи кандидатов библиотеки (pick_library_weak.py)
 
 # громкость звука в дорожке, дБ RMS (по звучащей части)
 LEVEL = {"pop": -17, "ding": -18, "whoosh": -20, "boom": -15, "jingle": -15, "sparkle": -19}
@@ -38,7 +41,9 @@ NORMAL = [
 
 def full(tada):
     return [
-        (0.00, "LandR", 0), ("endat", 3.61, "RiserR"), (3.712, "RevealBoomR", 0), ("beam", 5.81, 9.344),
+        # «дзынь» последней цифры «1 из N» — на ударе раскрытия (дизайнер 2026-11-30); щелчки смены цифр — в игре
+        (0.00, "LandR", 0), ("endat", 3.61, "RiserR"), (3.712, "RevealBoomR", 0), (3.712, "DingR", -2),
+        ("beam", 5.81, 9.344),
         (6.208, "YankR", 0), (6.912, "SkidR", 0), (7.595, "ScratchR", 0), ("endat", 9.344, "PullR"),
         (9.344, "PopR", 1), (9.515, tada, 0), (9.771, "WobbleR", -3), (10.517, "WobbleR", -3), (11.264, "WobbleR", -3),
         (11.605, "ClickR", 0),
@@ -68,6 +73,23 @@ def load(name):
     p = PICK[name]
     if p["source"] != "ElevenLabs":
         return None, p["class"], p
+    return load_file(p)
+
+
+def library_volume(p, gain_db):
+    """Громкость Sound для удара библиотеки: чтобы он звучал на уровне своего класса, как наши звуки в дорожке.
+    Есть запись кандидата (volume_ref, громкость записи REC_VOLUME) — по её RMS; нет — None (как раньше, TrackVolume)."""
+    ref = p.get("volume_ref")
+    if not ref:
+        return None
+    x, _ = sf.read(os.path.join(REFS, ref), always_2d=True, dtype="float32")
+    x = x.mean(axis=1)
+    loud = x[np.abs(x) > 0.003]
+    rms1 = float(np.sqrt(np.mean(loud**2))) / REC_VOLUME if len(loud) else 1.0
+    return round(TRACK_VOLUME * 10 ** ((LEVEL[p["class"]] + gain_db) / 20) / max(rms1, 1e-6), 3)
+
+
+def load_file(p):
     x, sr = sf.read(os.path.join(VAR, p["pick"]), always_2d=True, dtype="float32")
     x = x.mean(axis=1)
     if sr != SR:
@@ -128,7 +150,8 @@ def build():
             x, cls, p = cache.setdefault(name, load(name))
             hits.append({"t": at, "sound": name})
             if x is None:
-                library.append({"t": at, "sound": name, "asset": p["pick"], "gain_db": gain})
+                library.append({"t": at, "sound": name, "asset": p["pick"], "gain_db": gain,
+                                "volume": library_volume(p, gain)})
                 continue
             place(buf, x * 10 ** (gain / 20), at)
         buf = limiter(buf, 10 ** (-1.5 / 20))

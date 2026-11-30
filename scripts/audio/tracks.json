@@ -2,7 +2,7 @@
  "ShowNormal": {
   "file": "assets/audio/tracks/ShowNormal.ogg",
   "seconds": 3.6,
-  "peak_dbfs": -1.82,
+  "peak_dbfs": -1.92,
   "hits": [
    {
     "t": 0.0,
@@ -17,7 +17,15 @@
     "sound": "PopR"
    }
   ],
-  "library": []
+  "library": [
+   {
+    "t": 0.0,
+    "sound": "LandR",
+    "asset": 9120931679,
+    "gain_db": 0,
+    "volume": 6.739
+   }
+  ]
  },
  "ShowGold": {
   "file": "assets/audio/tracks/ShowGold.ogg",
@@ -31,6 +39,10 @@
    {
     "t": 3.712,
     "sound": "RevealBoomR"
+   },
+   {
+    "t": 3.712,
+    "sound": "DingR"
    },
    {
     "t": 6.208,
@@ -71,10 +83,18 @@
   ],
   "library": [
    {
+    "t": 0.0,
+    "sound": "LandR",
+    "asset": 9120931679,
+    "gain_db": 0,
+    "volume": 6.739
+   },
+   {
     "t": 3.712,
     "sound": "RevealBoomR",
     "asset": 1841488866,
-    "gain_db": 0
+    "gain_db": 0,
+    "volume": null
    }
   ]
  },
@@ -90,6 +110,10 @@
    {
     "t": 3.712,
     "sound": "RevealBoomR"
+   },
+   {
+    "t": 3.712,
+    "sound": "DingR"
    },
    {
     "t": 6.208,
@@ -130,16 +154,25 @@
   ],
   "library": [
    {
+    "t": 0.0,
+    "sound": "LandR",
+    "asset": 9120931679,
+    "gain_db": 0,
+    "volume": 6.739
+   },
+   {
     "t": 3.712,
     "sound": "RevealBoomR",
     "asset": 1841488866,
-    "gain_db": 0
+    "gain_db": 0,
+    "volume": null
    },
    {
     "t": 9.515,
     "sound": "TaDaMythicR",
     "asset": 9045294353,
-    "gain_db": 0
+    "gain_db": 0,
+    "volume": null
    }
   ]
  },
@@ -155,6 +188,10 @@
    {
     "t": 3.712,
     "sound": "RevealBoomR"
+   },
+   {
+    "t": 3.712,
+    "sound": "DingR"
    },
    {
     "t": 6.208,
@@ -195,16 +232,25 @@
   ],
   "library": [
    {
+    "t": 0.0,
+    "sound": "LandR",
+    "asset": 9120931679,
+    "gain_db": 0,
+    "volume": 6.739
+   },
+   {
     "t": 3.712,
     "sound": "RevealBoomR",
     "asset": 1841488866,
-    "gain_db": 0
+    "gain_db": 0,
+    "volume": null
    },
    {
     "t": 9.515,
     "sound": "TaDaDiamondR",
     "asset": 1844278029,
-    "gain_db": 0
+    "gain_db": 0,
+    "volume": null
    }
   ]
  },
@@ -290,6 +336,35 @@
     "sound": "ClickR"
    }
   ],
-  "library": []
+  "library": [
+   {
+    "t": 2.987,
+    "sound": "BossLandR",
+    "asset": 9116384485,
+    "gain_db": 2,
+    "volume": 0.748
+   },
+   {
+    "t": 3.179,
+    "sound": "GrowlR",
+    "asset": 9113980319,
+    "gain_db": 0,
+    "volume": 1.617
+   },
+   {
+    "t": 6.123,
+    "sound": "GrowlR",
+    "asset": 9113980319,
+    "gain_db": -3,
+    "volume": 1.145
+   },
+   {
+    "t": 8.704,
+    "sound": "GrowlR",
+    "asset": 9113980319,
+    "gain_db": -2,
+    "volume": 1.285
+   }
+  ]
  }
 }

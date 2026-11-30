@@ -7,8 +7,9 @@
   STALL_S) — ни одного; неподвижная картинка дольше FREEZE_MAX — в сведения (спокойный план — не ошибка);
 - вспышки: пары встречных перепадов яркости ≥ 0.1 (тёмный кадр < 0.8) в любом окне 2×2 из сетки 4×4 —
   не больше 3 за любую секунду;
-- дорожка (с --track): должна звучать в записи — ищется формой волны (нормированная взаимная корреляция: пик ≥ 0.25
-  и в 2.5 раза выше любого другого места; своя дорожка — 9–12 раз (обрезанная вторым актом — 3.3), чужая — 1.1);
+- дорожка (с --track): должна звучать в записи — ищется формой волны (нормированная взаимная корреляция): пик ≥ 0.5
+  или пик ≥ 0.25 и в 2.5 раза выше любого другого места (своя дорожка — 0.36–0.96 и ×2.6–24, чужая — 0.10 и ×1.1).
+  Дорожку, оборванную следующей (второй акт), сравнивает только по прозвучавшей части;
 - синхрон картинки и звука (с --synclog): в игре при workspace.ShowSyncLog каждый удар картинки пишет, где в этот миг
   воспроизведение дорожки (ThrowController.syncMark); удар картинки сверяется с ударом дорожки (scripts/audio/
   tracks.json, KEY_TO_HIT) — расхождение не больше ±50 мс. Это замер в движке, без задержки вывода звука.
@@ -40,6 +41,7 @@ SYNC_MS = 50
 FLASH_DELTA, FLASH_DARK, FLASH_PER_S = 0.10, 0.80, 3
 WARMUP_S = 1.0  # начало записи без проверки тишины, с
 TRACK_MIN, TRACK_RATIO = 0.25, 2.5  # дорожка звучит: пик совпадения и во сколько раз он выше остального
+TRACK_STRONG = 0.5  # такой пик — дорожка звучит и без отношения (чужая дорожка даёт около 0.1)
 NOVELTY_FRAMES, NOVELTY_ON, NOVELTY_PEAK = 8, 0.02, 0.03  # события картинки (visual_events)
 # звук показа (sound(key) в ThrowController) → удар дорожки (build_tracks.py)
 KEY_TO_HIT = {
@@ -196,7 +198,7 @@ def visual_events(t, f):
     return ev
 
 
-def locate(x, track_path):
+def locate(x, track_path, max_seconds=None):
     import librosa
     import soundfile as sf
 
@@ -207,6 +209,8 @@ def locate(x, track_path):
     # корреляция (FFT); огибающие путаются с музыкой лобби до броска
     y = librosa.resample(y.mean(axis=1), orig_sr=sr, target_sr=SR)
     y = y[: min(len(y), len(x) - 1)]
+    if max_seconds is not None:  # дорожку оборвала следующая (второй акт) — сравнивается только прозвучавшая часть
+        y = y[: max(int(0.5 * SR), int(max_seconds * SR))]
     c = np.abs(correlate(x, y, mode="valid", method="fft"))
     energy = np.concatenate([[0.0], np.cumsum(x.astype(np.float64) ** 2)])
     local = np.sqrt(energy[len(y) :] - energy[: len(energy) - len(y)])[: len(c)]
@@ -222,10 +226,15 @@ def locate(x, track_path):
 def check_sync(x, a0, events, names):
     meta = json.load(open(TRACKS, encoding="utf-8"))
     out, ok = [], True
-    for name in names:
-        lag, score, ratio = locate(x, os.path.join(ROOT, meta[name]["file"]))
+    found_at = [locate(x, os.path.join(ROOT, meta[n]["file"]))[0] for n in names]
+    for i, name in enumerate(names):
+        # следующая дорожка вступила раньше конца этой (второй акт обрывает первую) — сравнить прозвучавшую часть
+        cut = None
+        if i + 1 < len(names) and found_at[i + 1] - found_at[i] < meta[name]["seconds"]:
+            cut = found_at[i + 1] - found_at[i]
+        lag, score, ratio = locate(x, os.path.join(ROOT, meta[name]["file"]), cut)
         lag += a0  # звук записи начинается в a0 на общей шкале кадров
-        found = score >= TRACK_MIN and ratio >= TRACK_RATIO
+        found = score >= TRACK_STRONG or (score >= TRACK_MIN and ratio >= TRACK_RATIO)
         hits = []
         for h in meta[name]["hits"]:
             at = lag + h["t"]

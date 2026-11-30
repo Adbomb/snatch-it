@@ -4206,5 +4206,397 @@
   "plan": "Creator",
   "cost_headers": {},
   "bytes": 961350
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v5.mp3",
+  "name": "SkidR",
+  "variant": 5,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v6.mp3",
+  "name": "SkidR",
+  "variant": 6,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v7.mp3",
+  "name": "SkidR",
+  "variant": 7,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v8.mp3",
+  "name": "SkidR",
+  "variant": 8,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v9.mp3",
+  "name": "SkidR",
+  "variant": 9,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v10.mp3",
+  "name": "SkidR",
+  "variant": 10,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v11.mp3",
+  "name": "SkidR",
+  "variant": 11,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/SkidR_v12.mp3",
+  "name": "SkidR",
+  "variant": 12,
+  "request": {
+   "text": "quick cartoon skid stop with a bright squeaky pop at the end, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v5.mp3",
+  "name": "ScratchR",
+  "variant": 5,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v6.mp3",
+  "name": "ScratchR",
+  "variant": 6,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v7.mp3",
+  "name": "ScratchR",
+  "variant": 7,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v8.mp3",
+  "name": "ScratchR",
+  "variant": 8,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v9.mp3",
+  "name": "ScratchR",
+  "variant": 9,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v10.mp3",
+  "name": "ScratchR",
+  "variant": 10,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v11.mp3",
+  "name": "ScratchR",
+  "variant": 11,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/ScratchR_v12.mp3",
+  "name": "ScratchR",
+  "variant": 12,
+  "request": {
+   "text": "quick cartoon scratching, three tiny bright scritch pops, playful, bright cartoon mobile game sound, short, punchy, satisfying",
+   "duration_seconds": 0.6,
+   "prompt_influence": 0.5
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "7"
+  },
+  "bytes": 10492
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v5.mp3",
+  "name": "BeamR",
+  "variant": 5,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v6.mp3",
+  "name": "BeamR",
+  "variant": 6,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v7.mp3",
+  "name": "BeamR",
+  "variant": 7,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v8.mp3",
+  "name": "BeamR",
+  "variant": 8,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v9.mp3",
+  "name": "BeamR",
+  "variant": 9,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v10.mp3",
+  "name": "BeamR",
+  "variant": 10,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v11.mp3",
+  "name": "BeamR",
+  "variant": 11,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
+ },
+ {
+  "file": "assets/audio/sfx_variants/BeamR_v12.mp3",
+  "name": "BeamR",
+  "variant": 12,
+  "request": {
+   "text": "bright airy cartoon magic whoosh hum with a soft sparkly swirl, steady, bright mobile game sound, seamless loop",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "loop": true
+  },
+  "date": "2026-11-30",
+  "plan": "Creator",
+  "cost_headers": {
+   "character-cost": "22"
+  },
+  "bytes": 37241
  }
 ]

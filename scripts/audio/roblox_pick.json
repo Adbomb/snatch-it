@@ -1,8 +1,8 @@
 {
  "LandR": {
   "class": "pop",
-  "pick": "LandR_v2.mp3",
-  "source": "ElevenLabs",
+  "pick": 9120931679,
+  "source": "Roblox library (поиск слабых ролей)",
   "best_ours": {
    "file": "LandR_v2.mp3",
    "sim": 0.189,
@@ -10,7 +10,13 @@
    "CE": 3.56,
    "ok": false
   },
-  "best_library": null,
+  "best_library": {
+   "asset": 9120931679,
+   "name": "Wood Paddle Impacts 6",
+   "sim": 0.29,
+   "PQ": 8.03,
+   "CE": 3.42
+  },
   "variants": [
    {
     "file": "LandR_v1.mp3",
@@ -40,7 +46,8 @@
     "CE": 3.42,
     "ok": false
    }
-  ]
+  ],
+  "volume_ref": "libweak/9120931679.wav"
  },
  "DingR": {
   "class": "ding",
@@ -320,13 +327,13 @@
  },
  "SkidR": {
   "class": "pop",
-  "pick": "SkidR_v2.mp3",
+  "pick": "SkidR_v6.mp3",
   "source": "ElevenLabs",
   "best_ours": {
-   "file": "SkidR_v2.mp3",
-   "sim": 0.214,
-   "PQ": 7.19,
-   "CE": 4.09,
+   "file": "SkidR_v6.mp3",
+   "sim": 0.351,
+   "PQ": 7.2,
+   "CE": 3.72,
    "ok": true
   },
   "best_library": null,
@@ -337,6 +344,27 @@
     "PQ": 6.53,
     "CE": 2.05,
     "ok": false
+   },
+   {
+    "file": "SkidR_v10.mp3",
+    "sim": 0.233,
+    "PQ": 6.92,
+    "CE": 2.98,
+    "ok": false
+   },
+   {
+    "file": "SkidR_v11.mp3",
+    "sim": 0.209,
+    "PQ": 6.96,
+    "CE": 4.41,
+    "ok": false
+   },
+   {
+    "file": "SkidR_v12.mp3",
+    "sim": 0.096,
+    "PQ": 7.31,
+    "CE": 3.73,
+    "ok": true
    },
    {
     "file": "SkidR_v2.mp3",
@@ -358,19 +386,54 @@
     "PQ": 6.89,
     "CE": 2.99,
     "ok": false
+   },
+   {
+    "file": "SkidR_v5.mp3",
+    "sim": 0.156,
+    "PQ": 7.18,
+    "CE": 3.55,
+    "ok": true
+   },
+   {
+    "file": "SkidR_v6.mp3",
+    "sim": 0.351,
+    "PQ": 7.2,
+    "CE": 3.72,
+    "ok": true
+   },
+   {
+    "file": "SkidR_v7.mp3",
+    "sim": 0.194,
+    "PQ": 7.81,
+    "CE": 4.17,
+    "ok": true
+   },
+   {
+    "file": "SkidR_v8.mp3",
+    "sim": 0.217,
+    "PQ": 7.12,
+    "CE": 3.65,
+    "ok": true
+   },
+   {
+    "file": "SkidR_v9.mp3",
+    "sim": 0.287,
+    "PQ": 7.5,
+    "CE": 3.35,
+    "ok": false
    }
   ]
  },
  "ScratchR": {
   "class": "pop",
-  "pick": "ScratchR_v2.mp3",
+  "pick": "ScratchR_v5.mp3",
   "source": "ElevenLabs",
   "best_ours": {
-   "file": "ScratchR_v2.mp3",
-   "sim": 0.155,
-   "PQ": 6.98,
-   "CE": 3.23,
-   "ok": false
+   "file": "ScratchR_v5.mp3",
+   "sim": 0.61,
+   "PQ": 7.62,
+   "CE": 4.03,
+   "ok": true
   },
   "best_library": null,
   "variants": [
@@ -380,6 +443,27 @@
     "PQ": 6.24,
     "CE": 3.29,
     "ok": false
+   },
+   {
+    "file": "ScratchR_v10.mp3",
+    "sim": 0.155,
+    "PQ": 6.74,
+    "CE": 3.57,
+    "ok": false
+   },
+   {
+    "file": "ScratchR_v11.mp3",
+    "sim": 0.573,
+    "PQ": 8.26,
+    "CE": 4.63,
+    "ok": true
+   },
+   {
+    "file": "ScratchR_v12.mp3",
+    "sim": 0.032,
+    "PQ": 7.68,
+    "CE": 3.79,
+    "ok": true
    },
    {
     "file": "ScratchR_v2.mp3",
@@ -401,6 +485,41 @@
     "PQ": 6.29,
     "CE": 3.2,
     "ok": false
+   },
+   {
+    "file": "ScratchR_v5.mp3",
+    "sim": 0.61,
+    "PQ": 7.62,
+    "CE": 4.03,
+    "ok": true
+   },
+   {
+    "file": "ScratchR_v6.mp3",
+    "sim": 0.148,
+    "PQ": 7.13,
+    "CE": 3.51,
+    "ok": true
+   },
+   {
+    "file": "ScratchR_v7.mp3",
+    "sim": 0.302,
+    "PQ": 7.06,
+    "CE": 3.72,
+    "ok": true
+   },
+   {
+    "file": "ScratchR_v8.mp3",
+    "sim": 0.407,
+    "PQ": 7.29,
+    "CE": 3.5,
+    "ok": true
+   },
+   {
+    "file": "ScratchR_v9.mp3",
+    "sim": 0.126,
+    "PQ": 7.69,
+    "CE": 4.0,
+    "ok": true
    }
   ]
  },
@@ -645,14 +764,14 @@
  },
  "BeamR": {
   "class": "whoosh",
-  "pick": "BeamR_v2.mp3",
+  "pick": "BeamR_v11.mp3",
   "source": "ElevenLabs",
   "best_ours": {
-   "file": "BeamR_v2.mp3",
-   "sim": 0.153,
-   "PQ": 6.44,
-   "CE": 3.29,
-   "ok": false
+   "file": "BeamR_v11.mp3",
+   "sim": 0.469,
+   "PQ": 7.2,
+   "CE": 2.91,
+   "ok": true
   },
   "best_library": null,
   "variants": [
@@ -661,6 +780,27 @@
     "sim": 0.067,
     "PQ": 5.55,
     "CE": 2.94,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v10.mp3",
+    "sim": 0.46,
+    "PQ": 6.07,
+    "CE": 3.11,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v11.mp3",
+    "sim": 0.469,
+    "PQ": 7.2,
+    "CE": 2.91,
+    "ok": true
+   },
+   {
+    "file": "BeamR_v12.mp3",
+    "sim": 0.304,
+    "PQ": 6.5,
+    "CE": 2.54,
     "ok": false
    },
    {
@@ -682,6 +822,41 @@
     "sim": -0.094,
     "PQ": 5.22,
     "CE": 2.55,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v5.mp3",
+    "sim": 0.382,
+    "PQ": 6.45,
+    "CE": 2.37,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v6.mp3",
+    "sim": 0.233,
+    "PQ": 6.72,
+    "CE": 2.9,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v7.mp3",
+    "sim": 0.353,
+    "PQ": 5.63,
+    "CE": 2.47,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v8.mp3",
+    "sim": 0.389,
+    "PQ": 5.73,
+    "CE": 3.02,
+    "ok": false
+   },
+   {
+    "file": "BeamR_v9.mp3",
+    "sim": 0.371,
+    "PQ": 5.87,
+    "CE": 3.07,
     "ok": false
    }
   ]
@@ -774,8 +949,8 @@
  },
  "BossLandR": {
   "class": "boom",
-  "pick": "BossLandR_v4.mp3",
-  "source": "ElevenLabs",
+  "pick": 9116384485,
+  "source": "Roblox library (поиск слабых ролей)",
   "best_ours": {
    "file": "BossLandR_v4.mp3",
    "sim": -0.025,
@@ -783,7 +958,13 @@
    "CE": 3.44,
    "ok": false
   },
-  "best_library": null,
+  "best_library": {
+   "asset": 9116384485,
+   "name": "Magic Burst 1",
+   "sim": 0.288,
+   "PQ": 7.74,
+   "CE": 3.45
+  },
   "variants": [
    {
     "file": "BossLandR_v1.mp3",
@@ -813,12 +994,13 @@
     "CE": 3.44,
     "ok": false
    }
-  ]
+  ],
+  "volume_ref": "libweak/9116384485.wav"
  },
  "GrowlR": {
   "class": "boom",
-  "pick": "GrowlR_v2.mp3",
-  "source": "ElevenLabs",
+  "pick": 9113980319,
+  "source": "Roblox library (поиск слабых ролей)",
   "best_ours": {
    "file": "GrowlR_v2.mp3",
    "sim": 0.155,
@@ -826,7 +1008,13 @@
    "CE": 2.93,
    "ok": false
   },
-  "best_library": null,
+  "best_library": {
+   "asset": 9113980319,
+   "name": "Giant Crab Monster Roar Growl 1",
+   "sim": 0.185,
+   "PQ": 7.8,
+   "CE": 3.42
+  },
   "variants": [
    {
     "file": "GrowlR_v1.mp3",
@@ -856,7 +1044,8 @@
     "CE": 3.02,
     "ok": false
    }
-  ]
+  ],
+  "volume_ref": "libweak/9113980319.wav"
  },
  "SnapR": {
   "class": "pop",

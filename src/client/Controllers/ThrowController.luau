@@ -424,14 +424,20 @@ local function playTrack(name: string)
 		end)
 	end
 	for _, hit in (GameConfig.Sounds.TrackLibrary :: any)[name] or {} do
-		task.delay(hit.t, function()
+		local function fire()
 			if token == trackToken then
 				local h = librarySoundOf(hit.id)
 				h.Volume = hit.volume or GameConfig.Sounds.TrackVolume
 				h.TimePosition = 0
 				h:Play()
 			end
-		end)
+		end
+		-- удар в начале дорожки (удар Ловибума) — в тот же кадр, остальные — по времени
+		if hit.t <= 0 then
+			fire()
+		else
+			task.delay(hit.t, fire)
+		end
 	end
 end
 
@@ -439,6 +445,23 @@ end
 local FANFARE = { Gold = "StingGold", Mythic = "StingMythic", Diamond = "StingDiamond" }
 local SHOW_SOUND = GameConfig.Sounds.CaptureShow
 local riser: Sound? = nil -- нарастание под открытие имени: обрывается на раскрытии
+local COUNTER = GameConfig.Sounds.CounterClick
+
+-- Щелчок счётчика «1 из N» (u — доля пути от первой видимой цифры до раскрытия, 0…1): звук Tick из банка, выше тоном
+-- к раскрытию. Играет всегда (смена цифр зависит от N — в дорожку не вклеить), поверх дорожки; громкость — на 6 дБ
+-- тише нарастания в дорожке.
+local function counterClick(u: number)
+	local base = bank[COUNTER.Key]
+	if not base then
+		return
+	end
+	local s = base:Clone()
+	s.Volume = COUNTER.Volume
+	s.PlaybackSpeed = COUNTER.PitchFrom + (COUNTER.PitchTo - COUNTER.PitchFrom) * math.clamp(u, 0, 1)
+	s.Parent = SoundService
+	s:Play()
+	Debris:AddItem(s, 1)
+end
 local rumble: Sound? = nil -- гул земли под «ЧТО-ТО ЕЩЁ…»: гаснет, когда босс приземлился
 
 local function fadeRumble(time: number)
@@ -1421,7 +1444,6 @@ local function stepSlide(dt: number, s: any)
 			order = order,
 			shown = 0,
 			lucky = false,
-			tickAt = 0, -- следующее тиканье
 		}
 		bed((GameConfig.Sounds.CaptureVolume :: any).Ambience)
 		eye.speed, look.speed = 4, 6
@@ -1496,15 +1518,22 @@ local function stepApproach(dt: number, s: any)
 	local grow = if k < 0.32 then mix(0.05, 0.3, k / 0.32) else mix(0.3, 1, smooth((k - 0.32) / 0.58))
 	local n = math.max(1, math.floor(result.oneIn ^ grow + 0.5))
 	local share = if k < 0.36 then -1 else (k - 0.4) / 0.5
-	-- звук: тиканье до букв; с первой буквы — нарастание, его конец — на раскрытии (k = 1)
-	if share < 0 then
-		if s.t >= s.tickAt then
-			sound("Tick")
-			s.tickAt += SHOW_SOUND.TickEvery
-		end
-	elseif not s.riser then
+	-- звук: с первой буквы — нарастание, его конец — на раскрытии (k = 1); смена цифр «1 из N» — мягкий щелчок
+	-- (дизайнер 2026-11-30): чаще с ускорением счёта (не чаще Gap), выше к раскрытию; последняя цифра — «дзынь» в дорожке
+	if share >= 0 and not s.riser then
 		s.riser = true
 		riser = soundFrom("Riser", SHOW_SOUND.Riser - (Show.Approach - s.t))
+	end
+	-- щёлкают только видимые цифры («1 из N» — от Reveal.From); от первой видимой цифры к раскрытию щелчки чаще
+	-- (промежуток GapFrom → GapTo) и выше тоном
+	if n >= UITokens.Throw.Reveal.From and n > s.shown and k < 1 then
+		s.clickFrom = s.clickFrom or k
+		local u = math.clamp((k - s.clickFrom) / math.max(1e-3, 1 - s.clickFrom), 0, 1)
+		local gap = COUNTER.GapFrom + (COUNTER.GapTo - COUNTER.GapFrom) * u
+		if s.t - (s.clickAt or -1) >= gap then
+			s.clickAt = s.t
+			counterClick(u)
+		end
 	end
 	ThrowHud.SetReveal(n, masked(s, share), n > s.shown)
 	s.shown = n

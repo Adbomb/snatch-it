@@ -26,6 +26,8 @@ VAR = os.path.join(ROOT, "assets", "audio", "sfx_variants")
 REFS = r"C:\Users\uzhgb\snatch-it-tools\refs"
 STYLE = json.load(open(os.path.join(ROOT, "scripts", "audio", "roblox_style.json"), encoding="utf-8"))
 OUT = os.path.join(ROOT, "scripts", "audio", "roblox_pick.json")
+WEAK_PATH = os.path.join(ROOT, "scripts", "audio", "library_weak.json")
+WEAK = json.load(open(WEAK_PATH, encoding="utf-8")) if os.path.exists(WEAK_PATH) else {}
 # Звук библиотеки — только для подходящей по смыслу роли (Asset ID эталонов из refs.json)
 ROLE_LIB = {
     "PopR": [9119668978], "DingR": [9126073001, 9126073318], "ClickR": [9126073001],
@@ -89,6 +91,13 @@ def main():
             "best_library": best_lib,
             "variants": rows,
         }
+        # слабые роли (дизайнер 2026-11-30): поиск в библиотеке — scripts/audio/pick_library_weak.py; звук берётся,
+        # если он ближе лучшего нашего (с новыми вариантами) на 0.02 и больше и проходит порог PQ
+        weak = WEAK.get(name, {}).get("best_library") if not use_lib else None
+        if weak and weak["sim"] > best["sim"] + 0.02 and weak["PQ"] >= th["PQ"]:
+            result[name].update({"pick": weak["asset"], "source": "Roblox library (поиск слабых ролей)",
+                                 "best_library": weak, "volume_ref": f"libweak/{weak['asset']}.wav"})
+            print(f"{'':14s} → БИБЛИОТЕКА (слабая роль): {weak['name']} sim {weak['sim']:.3f}")
         print(f"{name:14s} {cls:7s} ours {best['file']:22s} sim {best['sim']:.3f} PQ {best['PQ']:.2f} CE {best['CE']:.2f}"
               + (f" | lib {best_lib['file']} sim {best_lib['sim']:.3f}" if best_lib else "")
               + ("  → БИБЛИОТЕКА" if use_lib else ""))
