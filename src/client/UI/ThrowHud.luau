@@ -600,6 +600,39 @@ function ThrowHud.Reveal(on: boolean)
 	end
 end
 
+-- Нижний край надписей сверху экрана (заголовок этажа, плашка, «1 из N», «Удача!») в пикселях окна — как
+-- Camera:WorldToViewportPoint (интерфейс без отступа Roblox сверху), с запасом Reveal.ClearGap; nil — сверху пусто.
+-- Для рамки камеры (дизайнер 2026-11-30): верх существа — ниже этого края.
+function ThrowHud.TopClear(): number?
+	if not gui.Enabled then
+		return nil
+	end
+	local half = workspace.CurrentCamera.ViewportSize.Y * 0.45
+	local bottom: number? = nil
+	for _, root in { reveal, card } do
+		if root.Visible then
+			for _, d in root:GetDescendants() do
+				if (d:IsA("TextLabel") or d:IsA("ImageLabel")) and d.Name ~= "Rays" then
+					local shown = true
+					local node: Instance? = d
+					while node and node ~= root do
+						if node:IsA("GuiObject") and not node.Visible then
+							shown = false
+							break
+						end
+						node = node.Parent
+					end
+					local top, size = d.AbsolutePosition.Y, d.AbsoluteSize.Y
+					if shown and size > 0 and top + size / 2 < half then
+						bottom = math.max(bottom or 0, top + size)
+					end
+				end
+			end
+		end
+	end
+	return if bottom then bottom + px(T.Reveal.ClearGap) else nil
+end
+
 -- Раскрытие: «1 из N» и имя с пропусками; bump — число выросло (лёгкий толчок). Число видно только от Reveal.From;
 -- чем реже — тем крупнее и ярче.
 function ThrowHud.SetReveal(n: number, name: string, bump: boolean)

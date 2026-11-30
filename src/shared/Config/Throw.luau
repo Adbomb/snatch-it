@@ -166,6 +166,9 @@ return {
 			PoseHold = 0.15,
 			Orbit = 20,
 			Closer = 0.1,
+			-- верх существа ниже надписей сверху (дизайнер 2026-11-30): камера отходит шагами ClearStep, до ClearSteps
+			ClearStep = 1.06,
+			ClearSteps = 12,
 			Push = 0.25,
 			PushTurn = 15,
 			Slow = 0.4,

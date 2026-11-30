@@ -1553,6 +1553,44 @@ local beginCapture: (s: any) -> ()
 local beginBoss: (s: any) -> ()
 local beamTexture: () -> any
 
+-- Верх существа — вся модель, с усиками и антеннами (дизайнер 2026-11-30: усики заходили на «1 из N»), — ниже
+-- нижнего края надписей сверху (ThrowHud.TopClear). Если с глаза eyeAt верх выше края, камера отходит назад по той же
+-- линии шагами Epic.ClearStep (не больше Epic.ClearSteps); модель качается и облёт приближает — проверка каждый кадр.
+local function clearTop(eyeAt: Vector3, lookAt: Vector3, fovDeg: number): Vector3
+	local limit = ThrowHud.TopClear()
+	if not limit or not monster then
+		return eyeAt
+	end
+	local cf, size = (monster :: Model):GetBoundingBox()
+	local half = size / 2
+	local corners: { Vector3 } = {}
+	for _, sx in { -1, 1 } do
+		for _, sy in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				table.insert(corners, cf:PointToWorldSpace(Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)))
+			end
+		end
+	end
+	local height = workspace.CurrentCamera.ViewportSize.Y
+	local tanV = math.tan(math.rad(fovDeg) / 2)
+	local arm = eyeAt - lookAt
+	for _ = 1, Epic.ClearSteps do
+		local view = CFrame.lookAt(lookAt + arm, lookAt)
+		local top = math.huge
+		for _, p in corners do
+			local v = view:PointToObjectSpace(p)
+			if v.Z < -0.1 then
+				top = math.min(top, (0.5 - v.Y / -v.Z / tanV / 2) * height)
+			end
+		end
+		if top >= limit then
+			break
+		end
+		arm *= Epic.ClearStep
+	end
+	return lookAt + arm
+end
+
 -- Карточка: существо стоит на плите этажа, камера держит всё в средней половине кадра; затем втягивание.
 local function stepCard(dt: number, s: any)
 	s.t += dt
@@ -1589,7 +1627,7 @@ local function stepCard(dt: number, s: any)
 				local arm = (s.eyeTo - s.lookTo) * (1 - Epic.Closer * k)
 				eyeTo = s.lookTo + CFrame.Angles(0, math.rad(Epic.Orbit) * k, 0):VectorToWorldSpace(arm)
 			end
-			aimCamera(dt, eyeTo, s.lookTo, fovTo)
+			aimCamera(dt, clearTop(eyeTo, s.lookTo, fovTo), s.lookTo, fovTo)
 		end
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
