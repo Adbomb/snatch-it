@@ -929,5 +929,8 @@ ojo-serve.ps1`).
   трек лобби ставится на паузу (`MusicController.halt`).
 - После перезапуска Studio Rojo-сервер не работает. Наблюдатель запускать по «да» владельца; плагин подключился после
   одного `rojo plugin install` (2026-11-30, около 30 с).
+- Поиск звуков в Creator Store (MCP `search_asset`) выдаёт в основном пользовательские загрузки (рипы игр). Брать
+  только партнёров (ProSoundEffects, APMOfficial), в запросе помогают «SFX» и «Courtesy of Pro Sound Effects».
+  `TimeLength` у некоторых звуков ProSoundEffects меньше, чем в описании (Growl 4: 0.11 с вместо 2.9).
 - Звуки библиотеки Roblox нельзя перезалить: в дорожку показа они не вклеиваются, а играются по Asset ID
   (`Sounds.TrackLibrary`). Чтобы оценить их вне Studio — записать `video_capture` и вынуть звук.
