@@ -1107,6 +1107,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   - laion_clap 1.1.7, audiobox_aesthetics 0.0.4, transformers 5.24.1;
   - librosa 0.11.0, soundfile 0.14.0, numpy 1.26.4, huggingface_hub 2.5.0;
   - av (PyAV) 18.1.1 — кадры и звук из MP4 записей для `scripts/audio/autocheck.py`.
+  - Синхрон показа меряется в игре: атрибут клиента `workspace.ShowSyncLog` = true. ThrowController пишет в
+    `workspace.ShowSyncLogData` «ключ@дорожка@позиция;» на каждый удар картинки. Журнал — в `autocheck.py --synclog`.
   
   Ставить так:
   ```

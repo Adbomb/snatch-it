@@ -7,12 +7,17 @@
   STALL_S) — ни одного; неподвижная картинка дольше FREEZE_MAX — в сведения (спокойный план — не ошибка);
 - вспышки: пары встречных перепадов яркости ≥ 0.1 (тёмный кадр < 0.8) в любом окне 2×2 из сетки 4×4 —
   не больше 3 за любую секунду;
-- синхрон (с --track): дорожка показа ищется в записи по взаимной корреляции огибающих; для каждого её удара
-  (scripts/audio/tracks.json) ближайшее событие картинки (скачок кадра или яркости) в ±0.25 с должно быть в ±50 мс.
-  Удары без события картинки перечисляются отдельно (не ошибка: не на каждом ударе меняется кадр).
+- дорожка (с --track): должна звучать в записи — ищется формой волны (нормированная взаимная корреляция: пик ≥ 0.25
+  и в 2.5 раза выше любого другого места; своя дорожка — 9–12 раз (обрезанная вторым актом — 3.3), чужая — 1.1);
+- синхрон картинки и звука (с --synclog): в игре при workspace.ShowSyncLog каждый удар картинки пишет, где в этот миг
+  воспроизведение дорожки (ThrowController.syncMark); удар картинки сверяется с ударом дорожки (scripts/audio/
+  tracks.json, KEY_TO_HIT) — расхождение не больше ±50 мс. Это замер в движке, без задержки вывода звука.
+  По кадрам записи (visual_events) — только сведения: камера всё время движется, мелкие вспышки в уменьшенном
+  кадре не видны, и точности ±50 мс такой замер не даёт.
 Выход — JSON (--out) и сводка в консоль; код выхода 0 — всё прошло, 1 — есть провал.
 Запуск (окружение инструментов):
-  python scripts/audio/autocheck.py <запись.mp4> [--track ShowNormal [--track ShowBoss]] [--out отчёт.json]
+  python scripts/audio/autocheck.py <запись.mp4> [--track ShowNormal [--track ShowBoss]] [--synclog журнал.txt]
+         [--out отчёт.json]
 Зависит от: av (PyAV), numpy, librosa, soundfile, audiobox_aesthetics.
 """
 
@@ -33,6 +38,16 @@ STALL_S = 0.1  # дыра между кадрами, с — замирание
 FREEZE_MAX = 0.5  # неподвижная картинка дольше, с — в сведения
 SYNC_MS = 50
 FLASH_DELTA, FLASH_DARK, FLASH_PER_S = 0.10, 0.80, 3
+WARMUP_S = 1.0  # начало записи без проверки тишины, с
+TRACK_MIN, TRACK_RATIO = 0.25, 2.5  # дорожка звучит: пик совпадения и во сколько раз он выше остального
+NOVELTY_FRAMES, NOVELTY_ON, NOVELTY_PEAK = 8, 0.02, 0.03  # события картинки (visual_events)
+# звук показа (sound(key) в ThrowController) → удар дорожки (build_tracks.py)
+KEY_TO_HIT = {
+    "LandChime": "LandR", "RevealHit": "DingR", "StingReveal": "RevealBoomR", "Yank": "YankR", "Skid": "SkidR",
+    "Scratch": "ScratchR", "Pop": "PopR", "StingGold": "TaDaGoldR", "StingMythic": "TaDaMythicR",
+    "StingDiamond": "TaDaDiamondR", "Wobble": "WobbleR", "Click": "ClickR", "Rumble": "RumbleR", "Heartbeat": "HeartR",
+    "Land": "BossLandR", "Roar": "GrowlR", "BeamSnap": "SnapR", "Crack": "SnapR", "StingCaught": "BossTaDaR",
+}
 
 
 def decode(path):
@@ -105,8 +120,9 @@ def check_audio(x):
     loud = np.where(np.abs(x) > 1e-3)[0]
     silence = []
     if len(loud):
-        a, b = loud[0], loud[-1]
-        silence = [(a + s / SR, n / SR) for s, n in runs(np.abs(x[a:b]) < 1e-5) if n / SR > 0.3]
+        # первые WARMUP_S записи не смотрим: захват включается, музыка нарастает с нуля
+        a, b = max(loud[0], int(WARMUP_S * SR)), loud[-1]
+        silence = [((a + s) / SR, n / SR) for s, n in runs(np.abs(x[a:b]) < 1e-5) if n / SR > 0.3]
     import torch
     from audiobox_aesthetics.infer import initialize_predictor
 
@@ -160,17 +176,23 @@ def flashes(t, f):
     return {"max_flashes_per_s": worst, "at_s": where, "ok": worst <= FLASH_PER_S}
 
 
-def visual_events(t, f, diff):
-    lum = f.mean(axis=(1, 2))
-    jump = np.abs(np.diff(lum, prepend=lum[0]))
-    s = diff + jump
-    med = float(np.median(s))
-    mad = float(np.median(np.abs(s - med))) + 1e-6
-    thr = max(0.03, med + 6 * mad)
-    ev = []
-    for k in range(1, len(s) - 1):
-        if s[k] >= thr and s[k] >= s[k - 1] and s[k] >= s[k + 1]:
-            ev.append(float(t[k] - (t[k] - t[k - 1]) / 2))  # перемена — между кадрами k-1 и k
+def visual_events(t, f):
+    """Начала резких перемен картинки. Камера всё время движется, поэтому событие — не величина перемены, а её рост:
+    перемена кадра в самой изменившейся области сетки 4×4 минус медиана за 8 прошлых кадров (NOVELTY_FRAMES).
+    Событие — первый кадр выше NOVELTY_ON, если за 0.2 с рост доходит до NOVELTY_PEAK; время — между кадрами."""
+    h, w = f.shape[1:]
+    d = np.abs(np.diff(f, axis=0))
+    reg = np.stack([d[:, i * h // 4 : (i + 1) * h // 4, j * w // 4 : (j + 1) * w // 4].mean(axis=(1, 2))
+                    for i in range(4) for j in range(4)], axis=1).max(axis=1)
+    s = np.concatenate([[0.0], reg])
+    nov = np.array([s[k] - np.median(s[max(0, k - NOVELTY_FRAMES) : k]) if k else 0.0 for k in range(len(s))])
+    ev, above = [], False
+    for k in range(1, len(nov)):
+        if nov[k] >= NOVELTY_ON and not above:
+            window = nov[k : k + 1 + int(round(0.2 / max(1e-3, t[k] - t[k - 1])))]
+            if window.max() >= NOVELTY_PEAK:
+                ev.append(float(t[k] - (t[k] - t[k - 1]) / 2))
+        above = nov[k] >= NOVELTY_ON
     return ev
 
 
@@ -179,25 +201,31 @@ def locate(x, track_path):
     import soundfile as sf
 
     y, sr = sf.read(track_path, always_2d=True, dtype="float32")
+    from scipy.signal import correlate
+
+    # дорожка лежит в записи как есть (под музыкой и ветром) — ищем её формой волны: нормированная взаимная
+    # корреляция (FFT); огибающие путаются с музыкой лобби до броска
     y = librosa.resample(y.mean(axis=1), orig_sr=sr, target_sr=SR)
-    hop = 128
-    er = librosa.onset.onset_strength(y=x, sr=SR, hop_length=hop)
-    et = librosa.onset.onset_strength(y=y, sr=SR, hop_length=hop)
-    er, et = er - er.mean(), et - et.mean()
-    c = np.correlate(er, et, mode="valid") if len(er) >= len(et) else np.zeros(1)
-    k = int(np.argmax(c))
-    seg = er[k : k + len(et)]
-    score = float(c[k] / (np.linalg.norm(seg) * np.linalg.norm(et) + 1e-9))
-    return k * hop / SR, score
+    y = y[: min(len(y), len(x) - 1)]
+    c = np.abs(correlate(x, y, mode="valid", method="fft"))
+    energy = np.concatenate([[0.0], np.cumsum(x.astype(np.float64) ** 2)])
+    local = np.sqrt(energy[len(y) :] - energy[: len(energy) - len(y)])[: len(c)]
+    score = c / (local * np.linalg.norm(y) + 1e-9)
+    k = int(np.argmax(score))
+    # выраженность: пик против лучшего совпадения дальше 0.5 с (в плотном миксе полного шоу пик ниже — 0.4, но
+    # остальное — 0.03; чужая дорожка даёт пик ≈ остальному)
+    far = np.abs(np.arange(len(score)) - k) > int(0.5 * SR)
+    second = float(score[far].max()) if far.any() else 0.0
+    return k / SR, float(score[k]), float(score[k]) / max(second, 1e-6)
 
 
 def check_sync(x, a0, events, names):
     meta = json.load(open(TRACKS, encoding="utf-8"))
     out, ok = [], True
     for name in names:
-        lag, score = locate(x, os.path.join(ROOT, meta[name]["file"]))
+        lag, score, ratio = locate(x, os.path.join(ROOT, meta[name]["file"]))
         lag += a0  # звук записи начинается в a0 на общей шкале кадров
-        found = score >= 0.3
+        found = score >= TRACK_MIN and ratio >= TRACK_RATIO
         hits = []
         for h in meta[name]["hits"]:
             at = lag + h["t"]
@@ -208,20 +236,44 @@ def check_sync(x, a0, events, names):
             else:
                 hits.append({"sound": h["sound"], "t": h["t"], "offset_ms": None})
         matched = [h["offset_ms"] for h in hits if h["offset_ms"] is not None]
-        bad = [h for h in hits if h["offset_ms"] is not None and abs(h["offset_ms"]) > SYNC_MS]
-        track_ok = found and not bad
-        ok = ok and track_ok
-        out.append({"track": name, "start_s": round(lag, 3), "match_score": round(score, 2), "found": found,
-                    "hits": hits, "matched": len(matched),
-                    "median_offset_ms": round(float(np.median(matched))) if matched else None,
-                    "out_of_sync": [f"{h['sound']}@{h['t']}: {h['offset_ms']} мс" for h in bad], "ok": track_ok})
+        ok = ok and found
+        out.append({"track": name, "start_s": round(lag, 3), "match_score": round(score, 2),
+                    "match_ratio": round(ratio, 1), "found": found,
+                    "frame_hits_info": hits, "frame_matched": len(matched),
+                    "frame_median_offset_ms": round(float(np.median(matched))) if matched else None, "ok": found})
     return out, ok
+
+
+def check_synclog(path):
+    """Журнал ThrowController.syncMark: «ключ@дорожка@позиция;…» → расхождение удара картинки с ударом дорожки."""
+    meta = json.load(open(TRACKS, encoding="utf-8"))
+    raw = open(path, encoding="utf-8").read().strip()
+    marks, unmatched = [], []
+    for item in filter(None, raw.split(";")):
+        key, track, pos = item.split("@")
+        pos = float(pos)
+        want = KEY_TO_HIT.get(key)
+        cands = [h for h in meta.get(track, {}).get("hits", []) if h["sound"] == want and abs(h["t"] - pos) <= 0.5]
+        if not cands:
+            unmatched.append(f"{key}@{track}@{pos:.2f}")
+            continue
+        h = min(cands, key=lambda h: abs(h["t"] - pos))
+        marks.append({"key": key, "track": track, "hit": want, "t": h["t"], "pos": round(pos, 3),
+                      "offset_ms": round((pos - h["t"]) * 1000)})
+    bad = [m for m in marks if abs(m["offset_ms"]) > SYNC_MS]
+    offs = [m["offset_ms"] for m in marks]
+    return {"marks": marks, "unmatched_info": unmatched, "matched": len(marks),
+            "median_ms": round(float(np.median(offs))) if offs else None,
+            "max_abs_ms": max((abs(o) for o in offs), default=None),
+            "out_of_sync": [f"{m['key']}→{m['hit']}@{m['t']}: {m['offset_ms']} мс" for m in bad],
+            "ok": bool(marks) and not bad}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--track", action="append", default=[])
+    ap.add_argument("--synclog")
     ap.add_argument("--out")
     a = ap.parse_args()
     t, f, x, a0 = decode(a.video)
@@ -232,9 +284,12 @@ def main():
     rep["frames"], diff = check_frames(t, f, pts)
     rep["flashes"] = flashes(t, f)
     if a.track:
-        rep["sync"], sync_ok = check_sync(x, a0, visual_events(t, f, diff), a.track)
+        rep["sync"], sync_ok = check_sync(x, a0, visual_events(t, f), a.track)
     else:
         sync_ok = True
+    if a.synclog:
+        rep["engine_sync"] = check_synclog(a.synclog)
+        sync_ok = sync_ok and rep["engine_sync"]["ok"]
     rep["ok"] = rep["audio"]["ok"] and rep["frames"]["ok"] and rep["flashes"]["ok"] and sync_ok
     if a.out:
         with open(a.out, "w", encoding="utf-8", newline="\n") as fo:
@@ -248,9 +303,15 @@ def main():
     print(f"  начало звука {rep['audio_start_s']} с, кадров {rep['video_start_s']} с")
     print(f"  вспышки: до {fl['max_flashes_per_s']} в секунду — {'ок' if fl['ok'] else 'ПРОВАЛ'}")
     for s in rep.get("sync", []):
-        print(f"  синхрон {s['track']}: начало {s['start_s']} с (совпадение {s['match_score']}), ударов с картинкой"
-              f" {s['matched']}/{len(s['hits'])}, медиана {s['median_offset_ms']} мс, мимо {s['out_of_sync']}"
-              f" — {'ок' if s['ok'] else 'ПРОВАЛ'}")
+        print(f"  дорожка {s['track']}: звучит с {s['start_s']} с (совпадение {s['match_score']},"
+              f" ×{s['match_ratio']} к остальному) —"
+              f" {'ок' if s['ok'] else 'НЕ НАЙДЕНА'}; по кадрам (сведения) {s['frame_matched']}/"
+              f"{len(s['frame_hits_info'])} ударов, медиана {s['frame_median_offset_ms']} мс")
+    if "engine_sync" in rep:
+        e = rep["engine_sync"]
+        print(f"  синхрон в движке: ударов {e['matched']}, медиана {e['median_ms']} мс, наибольшее {e['max_abs_ms']} мс,"
+              f" мимо {e['out_of_sync']} — {'ок' if e['ok'] else 'ПРОВАЛ'}; без удара в дорожке (сведения)"
+              f" {e['unmatched_info']}")
     sys.exit(0 if rep["ok"] else 1)
 
 
