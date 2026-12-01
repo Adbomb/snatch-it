@@ -2,7 +2,7 @@
  "ShowNormal": {
   "file": "assets/audio/tracks/ShowNormal.ogg",
   "seconds": 3.6,
-  "peak_dbfs": -1.5,
+  "peak_dbfs": -1.92,
   "hits": [
    {
     "t": 0.0,
@@ -10,14 +10,33 @@
    },
    {
     "t": 0.555,
-    "sound": "K19Reveal"
+    "sound": "PPoof"
+   },
+   {
+    "t": 1.075,
+    "sound": "PBurst"
    },
    {
     "t": 2.7,
     "sound": "PopR"
    }
   ],
-  "library": []
+  "library": [
+   {
+    "t": 0.555,
+    "sound": "PPoof",
+    "asset": "rbxassetid://9116405618",
+    "gain_db": -3,
+    "volume": 1.265
+   },
+   {
+    "t": 1.075,
+    "sound": "PBurst",
+    "asset": "rbxassetid://9116384485",
+    "gain_db": 1,
+    "volume": 0.664
+   }
+  ]
  },
  "ShowGold": {
   "file": "assets/audio/tracks/ShowGold.ogg",
@@ -33,12 +52,16 @@
     "sound": "K17Letter"
    },
    {
-    "t": 3.712,
-    "sound": "K19Reveal"
+    "t": 1.24,
+    "sound": "PRiser"
    },
    {
     "t": 3.712,
-    "sound": "DingR"
+    "sound": "PPoof"
+   },
+   {
+    "t": 4.232,
+    "sound": "PBurst"
    },
    {
     "t": 6.208,
@@ -77,7 +100,30 @@
     "sound": "ClickR"
    }
   ],
-  "library": []
+  "library": [
+   {
+    "t": 1.24,
+    "sound": "PRiser",
+    "asset": "rbxassetid://9125626602",
+    "gain_db": 0,
+    "volume": 0.875,
+    "stop": 3.61
+   },
+   {
+    "t": 3.712,
+    "sound": "PPoof",
+    "asset": "rbxassetid://9116405618",
+    "gain_db": -3,
+    "volume": 1.265
+   },
+   {
+    "t": 4.232,
+    "sound": "PBurst",
+    "asset": "rbxassetid://9116384485",
+    "gain_db": 1,
+    "volume": 0.664
+   }
+  ]
  },
  "ShowMythic": {
   "file": "assets/audio/tracks/ShowMythic.ogg",
@@ -93,12 +139,16 @@
     "sound": "K17Letter"
    },
    {
-    "t": 3.712,
-    "sound": "K19Reveal"
+    "t": 1.24,
+    "sound": "PRiser"
    },
    {
     "t": 3.712,
-    "sound": "DingR"
+    "sound": "PPoof"
+   },
+   {
+    "t": 4.232,
+    "sound": "PBurst"
    },
    {
     "t": 6.208,
@@ -139,6 +189,28 @@
   ],
   "library": [
    {
+    "t": 1.24,
+    "sound": "PRiser",
+    "asset": "rbxassetid://9125626602",
+    "gain_db": 0,
+    "volume": 0.875,
+    "stop": 3.61
+   },
+   {
+    "t": 3.712,
+    "sound": "PPoof",
+    "asset": "rbxassetid://9116405618",
+    "gain_db": -3,
+    "volume": 1.265
+   },
+   {
+    "t": 4.232,
+    "sound": "PBurst",
+    "asset": "rbxassetid://9116384485",
+    "gain_db": 1,
+    "volume": 0.664
+   },
+   {
     "t": 9.515,
     "sound": "TaDaMythicR",
     "asset": 9045294353,
@@ -161,12 +233,16 @@
     "sound": "K17Letter"
    },
    {
-    "t": 3.712,
-    "sound": "K19Reveal"
+    "t": 1.24,
+    "sound": "PRiser"
    },
    {
     "t": 3.712,
-    "sound": "DingR"
+    "sound": "PPoof"
+   },
+   {
+    "t": 4.232,
+    "sound": "PBurst"
    },
    {
     "t": 6.208,
@@ -206,6 +282,28 @@
    }
   ],
   "library": [
+   {
+    "t": 1.24,
+    "sound": "PRiser",
+    "asset": "rbxassetid://9125626602",
+    "gain_db": 0,
+    "volume": 0.875,
+    "stop": 3.61
+   },
+   {
+    "t": 3.712,
+    "sound": "PPoof",
+    "asset": "rbxassetid://9116405618",
+    "gain_db": -3,
+    "volume": 1.265
+   },
+   {
+    "t": 4.232,
+    "sound": "PBurst",
+    "asset": "rbxassetid://9116384485",
+    "gain_db": 1,
+    "volume": 0.664
+   },
    {
     "t": 9.515,
     "sound": "TaDaDiamondR",

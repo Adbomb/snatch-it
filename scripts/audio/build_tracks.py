@@ -32,28 +32,38 @@ REC_VOLUME = 0.5  # громкость Sound при записи кандида�
 # громкость звука в дорожке, дБ RMS (по звучащей части)
 LEVEL = {"pop": -17, "ding": -18, "whoosh": -20, "boom": -15, "jingle": -15, "sparkle": -19}
 
-# удары: (время, звук, поправка дБ); ("beam", начало, конец) — петля гула луча; ("endat", время, звук) — звук
+# удары: (время, звук, поправка дБ[, обрыв — только звук библиотеки]); ("beam", начало, конец) — петля гула луча; ("endat", время, звук) — звук
 # кончается в этот момент (нарастание к раскрытию, втягивание к хлопку)
 # Звуки образца из наборов Kenney (CC0, решение владельца 2026-11-30; scripts/audio/kenney_fit.py): удар о землю,
 # буква имени, нарастание, удар раскрытия — вместо прежних LandR, RiserR, RevealBoomR и раскрытия обычного показа.
 KENNEY = {
     "K16Land": ("assets/audio/tracks/kenney_16_land.ogg", "pop"),
     "K17Letter": ("assets/audio/tracks/kenney_17_ding_letters.ogg", "ding"),
-    "K18Riser": ("assets/audio/tracks/kenney_18_riser.ogg", "sparkle"),
-    "K19Reveal": ("assets/audio/tracks/kenney_19_reveal_hit.ogg", "boom"),
+}
+
+# Выбор владельца по пробе ProSoundEffects (2026-12-01): нарастание B, удар раскрытия A (тихий «пуф», через 0.52 с —
+# большой с блёстками, как в образце). Звуки библиотеки Roblox — в дорожку не вклеиваются, играют по Asset ID.
+# rec_db — RMS звучащей части в записи (Studio 2026-12-01, scripts/audio/pse_trial2.json, громкость Sound REC_VOLUME); класс — уровень, как у наших звуков.
+PSE = {
+    "PRiser": {"pick": "rbxassetid://9125626602", "class": "sparkle", "rec_db": -25.8,
+               "name": "Light Cone Suck: Synth And Reverse Cymbal Build"},
+    "PPoof": {"pick": "rbxassetid://9116405618", "class": "boom", "rec_db": -28.0, "name": "Magic Poof Punchy"},
+    "PBurst": {"pick": "rbxassetid://9116384485", "class": "boom", "rec_db": -18.4, "name": "Magic Burst 1"},
 }
 
 NORMAL = [
-    (0.00, "K16Land", 0), (0.555, "K19Reveal", 0), ("beam", 1.35, 2.70), ("endat", 2.70, "PullR"), (2.70, "PopR", 0),
+    (0.00, "K16Land", 0), (0.555, "PPoof", -3), (1.075, "PBurst", 1), ("beam", 1.35, 2.70), ("endat", 2.70, "PullR"),
+    (2.70, "PopR", 0),
 ]
 
 
 def full(tada):
     return [
         # «дзынь» последней цифры «1 из N» — на ударе раскрытия (дизайнер 2026-11-30); щелчки смены цифр — в игре
-        # буква имени — начало букв (1.79 с); нарастание обрывается раскрытием
-        (0.00, "K16Land", 0), (1.79, "K17Letter", 0), ("endat", 3.61, "K18Riser"), (3.712, "K19Reveal", 0),
-        (3.712, "DingR", -2),
+        # буква имени — начало букв (1.79 с); нарастание (9 с в библиотеке) обрывается за 0.1 с до раскрытия, длина
+        # 2.37 с — как прежде; «дзынь» ElevenLabs на раскрытии убран (владелец 2026-12-01)
+        (0.00, "K16Land", 0), (1.79, "K17Letter", 0), (1.24, "PRiser", 0, 3.61), (3.712, "PPoof", -3),
+        (4.232, "PBurst", 1),
         ("beam", 5.81, 9.344),
         (6.208, "YankR", 0), (6.912, "SkidR", 0), (7.595, "ScratchR", 0), ("endat", 9.344, "PullR"),
         (9.344, "PopR", 1), (9.515, tada, 0), (9.771, "WobbleR", -3), (10.517, "WobbleR", -3), (11.264, "WobbleR", -3),
@@ -81,6 +91,8 @@ TRACKS = {
 
 def load(name):
     """Звук выбора: (сэмплы моно, класс, источник); у звука библиотеки сэмплов нет (None)."""
+    if name in PSE:
+        return None, PSE[name]["class"], PSE[name]
     if name in KENNEY:
         path, cls = KENNEY[name]
         return load_file({"pick": os.path.join(ROOT, path), "class": cls, "source": "Kenney CC0"})
@@ -94,12 +106,15 @@ def library_volume(p, gain_db):
     """Громкость Sound для удара библиотеки: чтобы он звучал на уровне своего класса, как наши звуки в дорожке.
     Есть запись кандидата (volume_ref, громкость записи REC_VOLUME) — по её RMS; нет — None (как раньше, TrackVolume)."""
     ref = p.get("volume_ref")
-    if not ref:
+    if "rec_db" in p:
+        rms1 = 10 ** (p["rec_db"] / 20) / REC_VOLUME
+    elif not ref:
         return None
-    x, _ = sf.read(os.path.join(REFS, ref), always_2d=True, dtype="float32")
-    x = x.mean(axis=1)
-    loud = x[np.abs(x) > 0.003]
-    rms1 = float(np.sqrt(np.mean(loud**2))) / REC_VOLUME if len(loud) else 1.0
+    else:
+        x, _ = sf.read(os.path.join(REFS, ref), always_2d=True, dtype="float32")
+        x = x.mean(axis=1)
+        loud = x[np.abs(x) > 0.003]
+        rms1 = float(np.sqrt(np.mean(loud**2))) / REC_VOLUME if len(loud) else 1.0
     return round(TRACK_VOLUME * 10 ** ((LEVEL[p["class"]] + gain_db) / 20) / max(rms1, 1e-6), 3)
 
 
@@ -160,12 +175,14 @@ def build():
                 if x is not None:
                     place(buf, x, max(0.0, t_end - len(x) / SR))
                 continue
-            at, name, gain = cue
+            at, name, gain = cue[:3]
             x, cls, p = cache.setdefault(name, load(name))
             hits.append({"t": at, "sound": name})
             if x is None:
-                library.append({"t": at, "sound": name, "asset": p["pick"], "gain_db": gain,
-                                "volume": library_volume(p, gain)})
+                hit = {"t": at, "sound": name, "asset": p["pick"], "gain_db": gain, "volume": library_volume(p, gain)}
+                if len(cue) > 3:
+                    hit["stop"] = cue[3]  # звук библиотеки обрывается в этот момент дорожки
+                library.append(hit)
                 continue
             place(buf, x * 10 ** (gain / 20), at)
         buf = limiter(buf, 10 ** (-1.5 / 20))

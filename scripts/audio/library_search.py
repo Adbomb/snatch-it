@@ -49,6 +49,25 @@ TARGETS = {
                                 "magic", "stinger", "impact"], "len": (0.4, 4.0), "type": "SoundEffect"},
     "M_music": {"words": ["happy", "kids", "cheerful", "playful", "bouncy", "cartoon", "ukulele", "marimba", "fun",
                           "sunny", "upbeat", "game"], "len": (30.0, 400.0), "type": "Music"},
+    # проба 2026-12-01 (владелец): шаг шкалы и «Идеально!» — по 3 разных вида; треск земли при броске — 3 вида
+    "P_step_pop": {"words": ["cartoon pop", "bubble pop", "pop", "bubble", "plop", "mouth pop"], "len": (0.03, 1.0),
+                   "type": "SoundEffect"},
+    "P_step_wood": {"words": ["marimba", "xylophone", "wood block", "woodblock", "wood tap", "wood knock"],
+                    "len": (0.03, 1.5), "type": "SoundEffect"},
+    "P_step_click": {"words": ["click", "ui click", "button click", "switch click", "tick"], "len": (0.02, 0.6),
+                     "type": "SoundEffect"},
+    "P_perfect_ding": {"words": ["ding", "bell ding", "coin", "coin collect", "bell", "glass ding"],
+                       "len": (0.2, 2.5), "type": "SoundEffect"},
+    "P_perfect_sparkle": {"words": ["pop sparkle", "magic pop", "sparkle", "twinkle", "glitter"], "len": (0.2, 2.5),
+                          "type": "SoundEffect"},
+    "P_perfect_jingle": {"words": ["success jingle", "jingle", "achievement", "positive", "level up", "win jingle",
+                                   "arpeggio"], "len": (0.3, 3.0), "type": "SoundEffect"},
+    "P_crack_stone": {"words": ["stone crunch", "rock crunch", "rock break", "stone break", "concrete break",
+                                "crunch"], "len": (0.2, 3.0), "type": "SoundEffect"},
+    "P_crack_debris": {"words": ["ground crack", "crack debris", "rock debris", "rubble", "debris", "earth crack",
+                                 "crumble"], "len": (0.3, 4.0), "type": "SoundEffect"},
+    "P_crack_thud": {"words": ["ground impact", "thud", "heavy impact", "slam ground", "boom impact", "body slam"],
+                     "len": (0.2, 3.0), "type": "SoundEffect"},
 }
 
 

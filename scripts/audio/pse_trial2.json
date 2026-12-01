@@ -1,0 +1,440 @@
+[
+ [
+  {
+   "sound": "level",
+   "var": "swing",
+   "name": "Synth Air Whoosh Cheesy Karate Style Swishes",
+   "at": 1.0,
+   "len": 1.3,
+   "parts": [
+    {
+     "id": 9126046496,
+     "at": 1.0,
+     "len": 1.3
+    }
+   ]
+  },
+  {
+   "sound": "level",
+   "var": "launch",
+   "name": "Rising Whoosh Hissing Suck Burst",
+   "at": 2.9,
+   "len": 1.35,
+   "parts": [
+    {
+     "id": 9125807267,
+     "at": 2.9,
+     "len": 1.35
+    }
+   ]
+  },
+  {
+   "sound": "level",
+   "var": "flight",
+   "name": "Magic Wind Airy Whooshy Wind 2",
+   "at": 4.85,
+   "len": 2.5,
+   "parts": [
+    {
+     "id": 9116431856,
+     "at": 4.85,
+     "len": 2.5
+    }
+   ]
+  },
+  {
+   "sound": "level",
+   "var": "riser",
+   "name": "Light Cone Suck: Synth And Reverse Cymbal Build",
+   "at": 7.95,
+   "len": 2.4,
+   "parts": [
+    {
+     "id": 9125626602,
+     "at": 7.95,
+     "len": 2.4
+    }
+   ]
+  },
+  {
+   "sound": "level",
+   "var": "poof",
+   "name": "Magic Poof Punchy",
+   "at": 10.95,
+   "len": 1.1,
+   "parts": [
+    {
+     "id": 9116405618,
+     "at": 10.95,
+     "len": 1.1
+    }
+   ]
+  },
+  {
+   "sound": "level",
+   "var": "burst",
+   "name": "Magic Burst 1",
+   "at": 12.65,
+   "len": 2.0,
+   "parts": [
+    {
+     "id": 9116384485,
+     "at": 12.65,
+     "len": 2.0
+    }
+   ]
+  },
+  {
+   "sound": "step",
+   "var": "A",
+   "name": "Boink Wet Suction Pop Blip Hollow 3 (мультяшный поп)",
+   "at": 15.25,
+   "len": 1.9,
+   "parts": [
+    {
+     "id": 9113537815,
+     "at": 15.25,
+     "len": 0.4,
+     "speed": 0.8
+    },
+    {
+     "id": 9113537815,
+     "at": 15.38,
+     "len": 0.4,
+     "speed": 0.86
+    },
+    {
+     "id": 9113537815,
+     "at": 15.51,
+     "len": 0.4,
+     "speed": 0.92
+    },
+    {
+     "id": 9113537815,
+     "at": 15.64,
+     "len": 0.4,
+     "speed": 0.98
+    },
+    {
+     "id": 9113537815,
+     "at": 15.77,
+     "len": 0.4,
+     "speed": 1.04
+    },
+    {
+     "id": 9113537815,
+     "at": 15.9,
+     "len": 0.4,
+     "speed": 1.1
+    },
+    {
+     "id": 9113537815,
+     "at": 16.03,
+     "len": 0.4,
+     "speed": 1.16
+    },
+    {
+     "id": 9113537815,
+     "at": 16.16,
+     "len": 0.4,
+     "speed": 1.22
+    },
+    {
+     "id": 9113537815,
+     "at": 16.29,
+     "len": 0.4,
+     "speed": 1.28
+    },
+    {
+     "id": 9113537815,
+     "at": 16.42,
+     "len": 0.4,
+     "speed": 1.34
+    },
+    {
+     "id": 9113537815,
+     "at": 16.55,
+     "len": 0.4,
+     "speed": 1.4
+    },
+    {
+     "id": 9113537815,
+     "at": 16.68,
+     "len": 0.4,
+     "speed": 1.46
+    }
+   ]
+  },
+  {
+   "sound": "step",
+   "var": "B",
+   "name": "Temple Block Small Wooden Pinging Impacts 10 (деревянный «тук»)",
+   "at": 17.75,
+   "len": 1.9,
+   "parts": [
+    {
+     "id": 9119982410,
+     "at": 17.75,
+     "len": 0.4,
+     "speed": 0.8
+    },
+    {
+     "id": 9119982410,
+     "at": 17.88,
+     "len": 0.4,
+     "speed": 0.86
+    },
+    {
+     "id": 9119982410,
+     "at": 18.01,
+     "len": 0.4,
+     "speed": 0.92
+    },
+    {
+     "id": 9119982410,
+     "at": 18.14,
+     "len": 0.4,
+     "speed": 0.98
+    },
+    {
+     "id": 9119982410,
+     "at": 18.27,
+     "len": 0.4,
+     "speed": 1.04
+    },
+    {
+     "id": 9119982410,
+     "at": 18.4,
+     "len": 0.4,
+     "speed": 1.1
+    },
+    {
+     "id": 9119982410,
+     "at": 18.53,
+     "len": 0.4,
+     "speed": 1.16
+    },
+    {
+     "id": 9119982410,
+     "at": 18.66,
+     "len": 0.4,
+     "speed": 1.22
+    },
+    {
+     "id": 9119982410,
+     "at": 18.79,
+     "len": 0.4,
+     "speed": 1.28
+    },
+    {
+     "id": 9119982410,
+     "at": 18.92,
+     "len": 0.4,
+     "speed": 1.34
+    },
+    {
+     "id": 9119982410,
+     "at": 19.05,
+     "len": 0.4,
+     "speed": 1.4
+    },
+    {
+     "id": 9119982410,
+     "at": 19.18,
+     "len": 0.4,
+     "speed": 1.46
+    }
+   ]
+  },
+  {
+   "sound": "step",
+   "var": "C",
+   "name": "Switch Click On Or Off Toggle Button 2 (короткий щелчок)",
+   "at": 20.25,
+   "len": 1.9,
+   "parts": [
+    {
+     "id": 9119717523,
+     "at": 20.25,
+     "len": 0.4,
+     "speed": 0.8
+    },
+    {
+     "id": 9119717523,
+     "at": 20.38,
+     "len": 0.4,
+     "speed": 0.86
+    },
+    {
+     "id": 9119717523,
+     "at": 20.51,
+     "len": 0.4,
+     "speed": 0.92
+    },
+    {
+     "id": 9119717523,
+     "at": 20.64,
+     "len": 0.4,
+     "speed": 0.98
+    },
+    {
+     "id": 9119717523,
+     "at": 20.77,
+     "len": 0.4,
+     "speed": 1.04
+    },
+    {
+     "id": 9119717523,
+     "at": 20.9,
+     "len": 0.4,
+     "speed": 1.1
+    },
+    {
+     "id": 9119717523,
+     "at": 21.03,
+     "len": 0.4,
+     "speed": 1.16
+    },
+    {
+     "id": 9119717523,
+     "at": 21.16,
+     "len": 0.4,
+     "speed": 1.22
+    },
+    {
+     "id": 9119717523,
+     "at": 21.29,
+     "len": 0.4,
+     "speed": 1.28
+    },
+    {
+     "id": 9119717523,
+     "at": 21.42,
+     "len": 0.4,
+     "speed": 1.34
+    },
+    {
+     "id": 9119717523,
+     "at": 21.55,
+     "len": 0.4,
+     "speed": 1.4
+    },
+    {
+     "id": 9119717523,
+     "at": 21.68,
+     "len": 0.4,
+     "speed": 1.46
+    }
+   ]
+  }
+ ],
+ [
+  {
+   "sound": "perfect",
+   "var": "A",
+   "name": "Graphic Tings Sharp Metallic Hits Tonal Ring (яркий «дзынь»)",
+   "at": 1.0,
+   "len": 1.6,
+   "parts": [
+    {
+     "id": 9125594498,
+     "at": 1.0,
+     "len": 1.6
+    }
+   ]
+  },
+  {
+   "sound": "perfect",
+   "var": "B",
+   "name": "Mouth Pop + Synth Sparkle Tone High Pitch Tone Burst 4 (поп + блёстки)",
+   "at": 3.2,
+   "len": 1.6,
+   "parts": [
+    {
+     "id": 9117020129,
+     "at": 3.2,
+     "len": 0.5
+    },
+    {
+     "id": 9119834248,
+     "at": 3.24,
+     "len": 1.5
+    }
+   ]
+  },
+  {
+   "sound": "perfect",
+   "var": "C",
+   "name": "Music Box Single Notes ×3 вверх, до-ми-соль (джингл)",
+   "at": 5.4,
+   "len": 1.6,
+   "parts": [
+    {
+     "id": 9117042092,
+     "at": 5.4,
+     "len": 0.5,
+     "speed": 1.0
+    },
+    {
+     "id": 9117042092,
+     "at": 5.51,
+     "len": 0.5,
+     "speed": 1.26
+    },
+    {
+     "id": 9117042092,
+     "at": 5.62,
+     "len": 1.3,
+     "speed": 1.498
+    }
+   ]
+  },
+  {
+   "sound": "crack",
+   "var": "A",
+   "name": "Shale Break Low End Crackling Rock 9 (хруст камня)",
+   "at": 7.6,
+   "len": 1.5,
+   "parts": [
+    {
+     "id": 9119050286,
+     "at": 7.6,
+     "len": 1.5
+    }
+   ]
+  },
+  {
+   "sound": "crack",
+   "var": "B",
+   "name": "Rock Crack Crackling Debris Splattering 1 (треск + осыпь)",
+   "at": 9.7,
+   "len": 2.2,
+   "parts": [
+    {
+     "id": 9118582938,
+     "at": 9.7,
+     "len": 2.2
+    }
+   ]
+  },
+  {
+   "sound": "crack",
+   "var": "C",
+   "name": "Big Thuds Wall Impact 6 + Shale Break 14 (глухой удар + треск)",
+   "at": 12.5,
+   "len": 1.6,
+   "parts": [
+    {
+     "id": 9113437833,
+     "at": 12.5,
+     "len": 1.6
+    },
+    {
+     "id": 9119037886,
+     "at": 12.53,
+     "len": 1.4
+    }
+   ]
+  }
+ ]
+]

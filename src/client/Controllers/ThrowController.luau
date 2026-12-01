@@ -356,12 +356,17 @@ local function soundFrom(key: string, offset: number): Sound?
 	return s
 end
 
+local libraryCut: { [Sound]: boolean } = {} -- звуки библиотеки с обрывом (stop), ещё звучат
 local function stopTrack()
 	trackToken += 1
 	if trackSound then
 		trackSound:Stop()
 		trackSound = nil
 	end
+	for h in libraryCut do
+		h:Stop()
+	end
+	table.clear(libraryCut)
 end
 
 -- Звук дорожки показа name (один на дорожку, грузится заранее в Init); пустой ID — nil.
@@ -430,6 +435,17 @@ local function playTrack(name: string)
 				h.Volume = hit.volume or GameConfig.Sounds.TrackVolume
 				h.TimePosition = 0
 				h:Play()
+				-- stop — момент дорожки, где звук обрывается (нарастание длиннее своего места, как в образце);
+				-- дорожку остановили раньше — звук обрывает stopTrack
+				if hit.stop then
+					libraryCut[h] = true
+					task.delay(hit.stop - hit.t, function()
+						if token == trackToken then
+							h:Stop()
+							libraryCut[h] = nil
+						end
+					end)
+				end
 			end
 		end
 		-- удар в начале дорожки (удар Ловибума) — в тот же кадр, остальные — по времени

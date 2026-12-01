@@ -373,13 +373,14 @@ GameConfig.Sounds = {
 	-- Ловибума, Yank — рывок, Roar — рёв босса, Caught — «ПОЙМАН!», Fanfare* — экран выпадения по редкости этажа
 	-- (Common — Деревянный … Мраморный) и появление босса.
 	Capture = {
-		-- из наборов Kenney CC0 по видео-образцу (2026-11-30): замах (Throw), полёт (Flight, петля), шаг шкалы, «Идеально!»,
-		-- вылет (Launch — через LaunchDelay после замаха)
-		Throw = "rbxassetid://131880038010814",
-		Flight = "rbxassetid://101976579641744",
+		-- замах (Throw), вылет (Launch — через LaunchDelay после замаха), полёт (Flight, петля) — ProSoundEffects из
+		-- библиотеки Roblox, выбор владельца по пробе (2026-12-01): Synth Air Whoosh Karate Swishes, Rising Whoosh
+		-- Hissing Suck Burst, Magic Wind Airy Whooshy Wind 2. Шаг шкалы и «Идеально!» — пока Kenney CC0 (новая проба)
+		Throw = "rbxassetid://9126046496",
+		Flight = "rbxassetid://9116431856",
 		MeterStep = "rbxassetid://90229727480469",
 		Perfect = "rbxassetid://93216048362976",
-		Launch = "rbxassetid://103333080685457",
+		Launch = "rbxassetid://9125807267",
 		Land = "rbxassetid://96251620594250",
 		Reveal = "",
 		Beam = "rbxassetid://93576266639015",
@@ -422,7 +423,10 @@ GameConfig.Sounds = {
 	},
 	-- Громкость звуков показа (файлы уже выровнены по громкости): по умолчанию Default, петли тише. 2026-11-29: −1.3 дБ
 	-- (на записях рывки, треск и хлопок поверх гула луча и рёв с фанфарой босса упирались в потолок).
-	CaptureVolume = { Default = 0.6, Flight = 0.4, Beam = 0.4, Wobble = 0.5, Click = 0.7, Ambience = 0.8 },
+	-- Throw, Launch, Flight (2026-12-01) — звуки библиотеки: громкость по записи в Studio под уровень класса
+	-- (scripts/audio/build_tracks.py: замах и вылет −20 дБ, полёт −22 дБ)
+	CaptureVolume = { Default = 0.6, Flight = 1.04, Beam = 0.4, Wobble = 0.5, Click = 0.7, Ambience = 0.8,
+		Throw = 1.49, Launch = 0.885 },
 	-- Звуковая схема показа (владелец 2026-11-29, как в образце): удар — LandChime, музыка обрывается; подлёт —
 	-- ветер и Tick каждые TickEvery с (доля темпа лобби 144); имя по буквам — Riser (длина файла Riser, с; играет с
 	-- такого места, чтобы обрыв пришёлся на раскрытие); пауза HitPause — RevealHit; фанфара — только Золотой+ и босс,
@@ -438,11 +442,12 @@ GameConfig.Sounds = {
 	-- ShowGold, ShowMythic, ShowDiamond) или от начала второго акта (ShowBoss) — scripts/audio/build_tracks.py;
 	-- пусто — прежние отдельные звуки. TrackLibrary — удары звуками библиотеки Roblox (партнёры ProSoundEffects, APM
 	-- Music) в их моменты: { t = с, id = "rbxassetid://…", volume }.
-	Tracks = { -- v4 2026-11-30: звуки образца из наборов Kenney CC0 (удар, буква, нарастание, раскрытие); босс — v3
-		ShowNormal = "rbxassetid://104830734067417",
-		ShowGold = "rbxassetid://129513209399739",
-		ShowMythic = "rbxassetid://80982635790581",
-		ShowDiamond = "rbxassetid://72954419547296",
+	-- v5 2026-12-01: удар и буква — Kenney CC0; нарастание и раскрытие — звуки библиотеки (TrackLibrary); босс — v3
+	Tracks = {
+		ShowNormal = "rbxassetid://96109738957096",
+		ShowGold = "rbxassetid://88307591726363",
+		ShowMythic = "rbxassetid://119164260319324",
+		ShowDiamond = "rbxassetid://89835370761849",
 		ShowBoss = "rbxassetid://89538540664422",
 	},
 	TrackVolume = 0.8,
@@ -454,11 +459,29 @@ GameConfig.Sounds = {
 	-- раскрытию промежуток GapFrom → GapTo с (ускоряются), тон PitchFrom → PitchTo; Volume — на 6 дБ тише нарастания
 	-- в дорожке (Tick −8 дБ RMS → −27 дБ)
 	CounterClick = { Key = "Tick", GapFrom = 0.16, GapTo = 0.05, Volume = 0.11, PitchFrom = 1.0, PitchTo = 1.6 },
-	TrackLibrary = { -- scripts/audio/tracks.json: удары звуками библиотеки Roblox (volume — под уровень класса)
+	-- scripts/audio/tracks.json: удары звуками библиотеки Roblox (volume — под уровень класса; stop — момент дорожки, где
+	-- звук обрывается). Выбор владельца 2026-12-01: нарастание — Light Cone Suck (обрыв за 0.1 с до раскрытия), удар
+	-- раскрытия — Magic Poof Punchy, через 0.52 с Magic Burst 1 (как в образце)
+	TrackLibrary = {
+		ShowNormal = {
+			{ t = 0.555, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ t = 1.075, id = "rbxassetid://9116384485", volume = 0.664 },
+		},
+		ShowGold = {
+			{ t = 1.24, id = "rbxassetid://9125626602", volume = 0.875, stop = 3.61 },
+			{ t = 3.712, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ t = 4.232, id = "rbxassetid://9116384485", volume = 0.664 },
+		},
 		ShowMythic = {
+			{ t = 1.24, id = "rbxassetid://9125626602", volume = 0.875, stop = 3.61 },
+			{ t = 3.712, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ t = 4.232, id = "rbxassetid://9116384485", volume = 0.664 },
 			{ t = 9.515, id = "rbxassetid://9045294353" },
 		},
 		ShowDiamond = {
+			{ t = 1.24, id = "rbxassetid://9125626602", volume = 0.875, stop = 3.61 },
+			{ t = 3.712, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ t = 4.232, id = "rbxassetid://9116384485", volume = 0.664 },
 			{ t = 9.515, id = "rbxassetid://1844278029" },
 		},
 		ShowBoss = {
