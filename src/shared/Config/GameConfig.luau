@@ -375,15 +375,11 @@ GameConfig.Sounds = {
 	Capture = {
 		-- замах (Throw), вылет (Launch — через LaunchDelay после замаха), полёт (Flight, петля) — ProSoundEffects из
 		-- библиотеки Roblox, выбор владельца по пробе (2026-12-01): Synth Air Whoosh Karate Swishes, Rising Whoosh
-		-- Hissing Suck Burst, Magic Wind Airy Whooshy Wind 2. Шаг шкалы и «Идеально!» — пока Kenney CC0 (новая проба)
+		-- Hissing Suck Burst, Magic Wind Airy Whooshy Wind 2. Шага шкалы нет (владелец 2026-12-01: в образце на шкале
+		-- только музыка); «Идеально!» — PerfectChime, треск земли — GroundCrack (ниже)
 		Throw = "rbxassetid://9126046496",
 		Flight = "rbxassetid://9116431856",
-		MeterStep = "rbxassetid://90229727480469",
-		Perfect = "rbxassetid://93216048362976",
 		Launch = "rbxassetid://9125807267",
-		-- треск земли при броске (D77): ProSoundEffects, вариант A «Shale Break Low End Crackling Rock 9» — до выбора
-		-- владельца по листу (A, B, C — в docs/AUDIO.md)
-		GroundCrack = "rbxassetid://9119050286",
 		Land = "rbxassetid://96251620594250",
 		Reveal = "",
 		Beam = "rbxassetid://93576266639015",
@@ -429,7 +425,7 @@ GameConfig.Sounds = {
 	-- Throw, Launch, Flight (2026-12-01) — звуки библиотеки: громкость по записи в Studio под уровень класса
 	-- (scripts/audio/build_tracks.py: замах и вылет −20 дБ, полёт −22 дБ)
 	CaptureVolume = { Default = 0.6, Flight = 1.04, Beam = 0.4, Wobble = 0.5, Click = 0.7, Ambience = 0.8,
-		Throw = 1.49, Launch = 0.885, GroundCrack = 0.7 },
+		Throw = 1.49, Launch = 0.885 },
 	-- Звуковая схема показа (владелец 2026-11-29, как в образце): удар — LandChime, музыка обрывается; подлёт —
 	-- ветер и Tick каждые TickEvery с (доля темпа лобби 144); имя по буквам — Riser (длина файла Riser, с; играет с
 	-- такого места, чтобы обрыв пришёлся на раскрытие); пауза HitPause — RevealHit; фанфара — только Золотой+ и босс,
@@ -454,10 +450,42 @@ GameConfig.Sounds = {
 		ShowBoss = "rbxassetid://89538540664422",
 	},
 	TrackVolume = 0.8,
-	-- Шаг шкалы (образец: щелчок на каждую смену «+N», высота растёт с заполнением — лестница 2.8…5.1 кГц): не чаще
-	-- Gap с, PlaybackSpeed от PitchFrom (пусто) до PitchTo (полно); вылет — через LaunchDelay с после замаха
-	MeterStep = { Gap = 0.05, PitchFrom = 0.8, PitchTo = 1.46 },
+	-- Вылет — через LaunchDelay с после замаха.
 	LaunchDelay = 0.2,
+	-- «Идеально!» (владелец 2026-12-01: мягче, шкатулка, тише на 4–6 дБ, мягкая атака, без резких верхов): три ноты
+	-- музыкальной шкатулки вверх (ProSoundEffects «Music Box Swan Lake Single Notes 3», PlaybackSpeed Speeds) через Gap
+	-- с; громкость — уровень −23 дБ (на 5 дБ тише «дзынь»), нарастание за Attack с, верха срезаны на HighGain дБ,
+	-- каждая нота звучит Length с.
+	PerfectChime = {
+		Id = "rbxassetid://9117042092",
+		Speeds = { 1, 1.26, 1.498 },
+		Gap = 0.11,
+		Volume = 0.52,
+		Attack = 0.04,
+		HighGain = -8,
+		Length = 1.3,
+	},
+	-- Треск земли (владелец 2026-12-01: эпичнее и по силе разлома, слоями ProSoundEffects, в кадр разлома): сила нажатия
+	-- < MediumFrom — Weak, иначе Medium, «Идеально!» (1) — Perfect. Слой: { id, volume, length? (обрыв, с), fade? (с) };
+	-- громкость — по записи в Studio под уровень (хруст −17…−18, осыпь −20, бум −13, гул −22 дБ). Light — доля громкости
+	-- у других игроков (звук в мире у ног).
+	-- Хруст — Shale Break Low End Crackling Rock 9; осыпь — Rock Crack Crackling Debris Splattering 1; бум — Sub Boom
+	-- Slapback Element 1 (96 % энергии ниже 150 Гц); гул — Earthquake Cracking 3.
+	GroundCrack = {
+		MediumFrom = 0.5,
+		Light = 0.5,
+		Weak = { { id = "rbxassetid://9119050286", volume = 0.5 } },
+		Medium = {
+			{ id = "rbxassetid://9119050286", volume = 0.56 },
+			{ id = "rbxassetid://9118582938", volume = 1.1 },
+		},
+		Perfect = {
+			{ id = "rbxassetid://9119661511", volume = 0.99 },
+			{ id = "rbxassetid://9119050286", volume = 0.56 },
+			{ id = "rbxassetid://9118582938", volume = 1.24 },
+			{ id = "rbxassetid://9114219864", volume = 0.33, length = 1.3, fade = 0.4 },
+		},
+	},
 	-- Щелчки счётчика «1 из N» в полном шоу (дизайнер 2026-11-30): на смену видимых цифр; от первой видимой цифры к
 	-- раскрытию промежуток GapFrom → GapTo с (ускоряются), тон PitchFrom → PitchTo; Volume — на 6 дБ тише нарастания
 	-- в дорожке (Tick −8 дБ RMS → −27 дБ)

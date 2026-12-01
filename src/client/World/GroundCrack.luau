@@ -7,12 +7,16 @@
 -- Полный — у бросающего; облегчённый (Light) — у остальных игроков: Light.Blocks блоков, пыли вдвое меньше, без тряски
 -- камеры (тряску ведёт ThrowController). На низкой графике блоков, трещин и пыли вдвое меньше.
 -- Возвращает шаг fx(dt) → false, когда кончился; nil — под ногами нет пола.
--- Зависит от World/CaptureVfx (текстура дыма, низкая графика), Config/Throw (числа Crack).
+-- Звук — слои ProSoundEffects по силе (GameConfig.Sounds.GroundCrack), в тот же кадр, что и разлом (GroundCrack.Sound).
+-- Зависит от World/CaptureVfx (текстура дыма, низкая графика), Config/Throw (числа Crack), Config/GameConfig (звук).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local CaptureVfx = require(script.Parent:WaitForChild("CaptureVfx"))
-local Throw = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Throw"))
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Throw = require(Config:WaitForChild("Throw"))
+local GameConfig = require(Config:WaitForChild("GameConfig"))
 
 local GroundCrack = {}
 
@@ -249,6 +253,31 @@ function GroundCrack.Play(
 			return false
 		end
 		return true
+	end
+end
+
+-- Звук разлома по силе k: слои Weak / Medium / Perfect (GameConfig.Sounds.GroundCrack). parent — SoundService (у
+-- бросающего, group — группа микса) или точка в мире (у других, громкость × mul).
+function GroundCrack.Sound(k: number, parent: Instance, mul: number, group: SoundGroup?)
+	local S = GameConfig.Sounds.GroundCrack
+	local layers = if k >= 1 then S.Perfect elseif k >= S.MediumFrom then S.Medium else S.Weak
+	for _, layer in layers do
+		local s = Instance.new("Sound")
+		s.SoundId = layer.id
+		s.Volume = layer.volume * mul
+		s.SoundGroup = group
+		s.RollOffMaxDistance = 90
+		s.Parent = parent
+		s:Play()
+		local life = layer.length or 6
+		if layer.length and layer.fade then
+			task.delay(math.max(0, layer.length - layer.fade), function()
+				TweenService:Create(s, TweenInfo.new(layer.fade), { Volume = 0 }):Play()
+			end)
+		end
+		task.delay(life, function()
+			s:Destroy()
+		end)
 	end
 end
 

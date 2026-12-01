@@ -209,6 +209,29 @@ local function makeSound(key: string, id: string): Sound
 	return s
 end
 
+-- «Идеально!» (владелец 2026-12-01: мягче): три ноты шкатулки вверх, мягкая атака, верха срезаны (Sounds.PerfectChime).
+local CHIME = GameConfig.Sounds.PerfectChime
+local function perfectChime()
+	for i, speed in CHIME.Speeds do
+		task.delay((i - 1) * CHIME.Gap, function()
+			local s = Instance.new("Sound")
+			s.SoundId = CHIME.Id
+			s.PlaybackSpeed = speed
+			s.Volume = 0
+			s.SoundGroup = showGroup("Показ")
+			local eq = Instance.new("EqualizerSoundEffect")
+			eq.HighGain = CHIME.HighGain
+			eq.MidGain = 0
+			eq.LowGain = 0
+			eq.Parent = s
+			s.Parent = SoundService
+			s:Play()
+			TweenService:Create(s, TweenInfo.new(CHIME.Attack), { Volume = CHIME.Volume }):Play()
+			Debris:AddItem(s, CHIME.Length)
+		end)
+	end
+end
+
 -- Акцент: «Показ» тише на DuckSfx, музыка — на DuckMusic, на время DuckHold.
 local function duck()
 	duckToken += 1
@@ -1062,7 +1085,7 @@ function ThrowController.Press()
 	ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
 	ThrowHud.AimResult(("+%d %% к дальности"):format(bonus), quality >= 1)
 	if quality >= 1 then
-		sound("Perfect")
+		perfectChime()
 	end
 	-- треск земли у ног — притоп на замахе (камера ещё за спиной, пол виден): сила — качество нажатия
 	task.delay(Throw.Crack.Delay, function()
@@ -1076,7 +1099,7 @@ function ThrowController.Press()
 		local step = GroundCrack.Play(effects(), origin, quality, false, { character, effects() }, away)
 		if step then
 			table.insert(fx, step)
-			sound("GroundCrack")
+			GroundCrack.Sound(quality, SoundService, 1, showGroup("Показ: акценты"))
 			shake:Kick(Vector3.new(0, -mix(Throw.Crack.Shake[1], Throw.Crack.Shake[2], quality), 0))
 		end
 	end)
@@ -1125,20 +1148,6 @@ local function stepAim(dt: number, s: any)
 			ThrowRules.ScalePosition(workspace:GetServerTimeNow() - session.at, session.period, session.phase)
 		local bonus = math.floor(Throw.Accuracy.Max * 100 * ThrowRules.Quality(position) + 0.5)
 		ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
-		-- шаг шкалы (по образцу): щелчок на смену числа, выше тоном к полному
-		if bonus ~= s.lastBonus then
-			local step = GameConfig.Sounds.MeterStep
-			if s.lastBonus and clock - (s.stepAt or -1) >= step.Gap and bank.MeterStep then
-				s.stepAt = clock
-				local k = math.clamp(bonus / math.max(1, Throw.Accuracy.Max * 100), 0, 1)
-				local c = bank.MeterStep:Clone()
-				c.PlaybackSpeed = step.PitchFrom + (step.PitchTo - step.PitchFrom) * k
-				c.Parent = SoundService
-				c:Play()
-				Debris:AddItem(c, 1)
-			end
-			s.lastBonus = bonus
-		end
 	end
 end
 
@@ -2751,7 +2760,15 @@ function ThrowController.Init()
 				table.insert(list, librarySoundOf(hit.id))
 			end
 		end
+		-- «Идеально!» и слои треска земли: в момент разлома звук уже загружен (в кадр с картинкой)
+		local ids = { CHIME.Id }
+		for _, tier in { "Weak", "Medium", "Perfect" } do
+			for _, layer in (GameConfig.Sounds.GroundCrack :: any)[tier] do
+				table.insert(ids, layer.id)
+			end
+		end
 		game:GetService("ContentProvider"):PreloadAsync(list)
+		game:GetService("ContentProvider"):PreloadAsync(ids)
 	end)
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)

@@ -82,21 +82,13 @@ local function begin(payload: any)
 				return
 			end
 			table.insert(cracks, step)
-			local id = GameConfig.Sounds.Capture.GroundCrack
-			if id ~= "" then
-				local spot = Instance.new("Attachment")
-				spot.WorldPosition = root.Position
-				spot.Parent = workspace.Terrain
-				local s = Instance.new("Sound")
-				s.SoundId = id
-				s.Volume = GameConfig.Sounds.CaptureVolume.GroundCrack * 0.5
-				s.RollOffMaxDistance = 90
-				s.Parent = spot
-				s:Play()
-				task.delay(4, function()
-					spot:Destroy()
-				end)
-			end
+			local spot = Instance.new("Attachment")
+			spot.WorldPosition = root.Position
+			spot.Parent = workspace.Terrain
+			GroundCrack.Sound(k, spot, GameConfig.Sounds.GroundCrack.Light)
+			task.delay(6, function()
+				spot:Destroy()
+			end)
 		end)
 	end
 	local half = LovibumRigs.Types[payload.kind].Size.Y * Show.LovibumScale / 2
