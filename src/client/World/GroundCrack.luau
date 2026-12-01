@@ -6,14 +6,18 @@
 -- под блоком — тёмная ямка. Сила k: 0 (низ шкалы) … 1 («Идеально!») → число блоков, радиус, высота взлёта и пыль.
 -- Полный — у бросающего; облегчённый (Light) — у остальных игроков: Light.Blocks блоков, пыли вдвое меньше, без тряски
 -- камеры (тряску ведёт ThrowController). На низкой графике блоков, трещин и пыли вдвое меньше.
+-- Сильный бросок (владелец 2026-12-01): плиты полосы целиком встают углом (Slabs) над светящимися ямками, трещины шире
+-- и со светящейся сердцевиной (Neon, с GlowFrom), больше пыли и камешков (CaptureEpic.Pebbles).
 -- Возвращает шаг fx(dt) → false, когда кончился; nil — под ногами нет пола.
 -- Звук — слои ProSoundEffects по силе (GameConfig.Sounds.GroundCrack), в тот же кадр, что и разлом (GroundCrack.Sound).
--- Зависит от World/CaptureVfx (текстура дыма, низкая графика), Config/Throw (числа Crack), Config/GameConfig (звук).
+-- Зависит от World/CaptureVfx (текстура дыма, низкая графика), CaptureEpic (камешки), Config/Throw (числа Crack),
+-- Config/GameConfig (звук).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local CaptureVfx = require(script.Parent:WaitForChild("CaptureVfx"))
+local CaptureEpic = require(script.Parent:WaitForChild("CaptureEpic"))
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Throw = require(Config:WaitForChild("Throw"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
@@ -42,8 +46,8 @@ local function mix(a: number, b: number, t: number): number
 	return a + (b - a) * t
 end
 
--- Пол под точкой: верх и цвет (луч вниз мимо персонажей и эффектов).
-local function floorAt(at: Vector3, ignore: { Instance }): (number?, Color3?)
+-- Пол под точкой: верх, цвет и деталь (луч вниз мимо персонажей и эффектов).
+local function floorAt(at: Vector3, ignore: { Instance }): (number?, Color3?, BasePart?)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
@@ -51,19 +55,24 @@ local function floorAt(at: Vector3, ignore: { Instance }): (number?, Color3?)
 	if not hit or not hit.Instance:IsA("BasePart") then
 		return nil, nil
 	end
-	return hit.Position.Y, (hit.Instance :: BasePart).Color
+	return hit.Position.Y, (hit.Instance :: BasePart).Color, hit.Instance :: BasePart
+end
+
+local function easeOutBack(t: number): number
+	local x = math.clamp(t, 0, 1) - 1
+	return 1 + x * x * (2.6 * x + 1.6)
 end
 
 -- feet — точка у ног бросающего; k — сила 0…1; light — облегчённый (чужой бросок); ignore — что не считать полом
--- (персонажи, папка эффектов); away — куда смотрит камера бросающего (по полу): блоки — только впереди и по бокам,
--- не в объектив (камера на замахе низко за спиной).
+-- (персонажи, папка эффектов); axis — ось, по которой ходит камера бросающего (вдоль полосы: спереди на приседе,
+-- сзади на выпуске): блоки и плиты — только по бокам от неё, чтобы не закрывать игрока ни с одной стороны.
 function GroundCrack.Play(
 	parent: Instance,
 	feet: Vector3,
 	k: number,
 	light: boolean,
 	ignore: { Instance },
-	away: Vector3?
+	axis: Vector3?
 ): ((number) -> boolean)?
 	local C = Throw.Crack
 	k = math.clamp(k, 0, 1)
@@ -94,7 +103,7 @@ function GroundCrack.Play(
 		for j = cz - reach, cz + reach do
 			local p = Vector3.new((i + 0.5) * CELL, top, (j + 0.5) * CELL)
 			local d = (p - center).Magnitude
-			local front = not away or (p - center):Dot(away) >= -C.Behind * d
+			local front = not axis or math.abs((p - center):Dot(axis)) <= C.Side * d
 			if d > C.Clear and d <= radius and front then
 				table.insert(cells, { pos = p, key = d + rng:NextNumber(0, CELL) })
 			end
@@ -143,7 +152,71 @@ function GroundCrack.Play(
 		})
 	end
 
-	-- ── трещины: тёмные борозды от ног, растут за Spread с ──
+	-- ── плиты: целые плитки полосы 4 × 4 встают углом (шарнир — внешний край), под ними — ямка (светится у сильного) ──
+	local slabs = {}
+	local SL = C.Slabs
+	local glow = k >= C.GlowFrom
+	if k >= SL.From and not light then
+		local q = (k - SL.From) / math.max(1e-3, 1 - SL.From)
+		local count = math.floor(mix(SL.Count[1], SL.Count[2], q) + 0.5)
+		if low then
+			count = math.max(1, math.floor(count / 2))
+		end
+		local ring = mix(SL.Ring[1], SL.Ring[2], q)
+		local used: { [BasePart]: boolean } = {}
+		local tries = 0
+		while #slabs < count and tries < 40 do
+			tries += 1
+			local ang = rng:NextNumber(0, math.pi * 2)
+			local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
+			if not axis or math.abs(dir:Dot(axis)) <= C.Side then
+				local _, color, tile = floorAt(center + dir * ring, ignore)
+				if tile and not used[tile] and math.abs(tile.Size.X - 4) < 0.2 and math.abs(tile.Size.Z - 4) < 0.2 then
+					used[tile] = true
+					local c = tile.Position
+					local off = Vector3.new(c.X - center.X, 0, c.Z - center.Z)
+					-- шарнир по оси плитки, дальней от ног
+					local o = if math.abs(off.X) > math.abs(off.Z)
+						then Vector3.new(math.sign(off.X), 0, 0)
+						else Vector3.new(0, 0, math.sign(off.Z))
+					local half = 2 - GAP / 2
+					local ground = Vector3.new(c.X, top, c.Z)
+					local hinge = CFrame.lookAt(ground + o * half, ground + o * 3)
+					local tint = color or base
+					local slab = Instance.new("Part")
+					slab.Name = "Slab"
+					slab.Size = Vector3.new(half * 2, C.Thick, half * 2)
+					slab.Color = tint
+					slab.Material = Enum.Material.Plastic
+					ghost(slab)
+					slab.CFrame = hinge * CFrame.new(0, LIFT - C.Thick / 2, half)
+					slab.Parent = folder
+					local pit = Instance.new("Part")
+					pit.Name = "SlabPit"
+					pit.Size = Vector3.new(half * 2, 0.05, half * 2)
+					pit.CFrame = CFrame.new(ground + Vector3.new(0, 0.03, 0))
+					pit.Material = if glow then Enum.Material.Neon else Enum.Material.Plastic
+					pit.Color = if glow
+						then C.Glow:Lerp(Color3.new(0, 0, 0), 0.08)
+						else tint:Lerp(Color3.new(0, 0, 0), 0.7)
+					ghost(pit)
+					pit.Parent = folder
+					table.insert(slabs, {
+						part = slab,
+						pit = pit,
+						hinge = hinge,
+						half = half,
+						tilt = math.rad(mix(SL.Tilt[1], SL.Tilt[2], q) * rng:NextNumber(0.8, 1.15)),
+						delay = off.Magnitude / (ring + 2) * C.Spread,
+						wob = rng:NextNumber(0, math.pi * 2),
+					})
+				end
+			end
+		end
+	end
+
+	-- ── трещины: тёмные борозды от ног, растут за Spread с; у сильного — шире и со светящейся сердцевиной ──
+	local width = mix(C.Width[1], C.Width[2], k)
 	local branches = if low or light then 4 else 7
 	local segs = {}
 	for b = 1, branches do
@@ -154,14 +227,24 @@ function GroundCrack.Play(
 			ang += rng:NextNumber(-0.5, 0.5)
 			local nxt = pos
 				+ Vector3.new(math.cos(ang), 0, math.sin(ang)) * (radius + 1) / steps * rng:NextNumber(0.7, 1.2)
-			local p = Instance.new("Part")
-			p.Name = "Crack"
-			p.Material = Enum.Material.Plastic
-			p.Color = base:Lerp(Color3.new(0, 0, 0), 0.72)
-			ghost(p)
-			p.Transparency = 1
-			p.Parent = folder
-			table.insert(segs, { part = p, from = pos, to = nxt, order = (s - 1) / steps, w = 0.3 - 0.06 * s })
+			local w = width * (1.15 - 0.2 * s)
+			for layer = 1, if glow and not light then 2 else 1 do
+				local p = Instance.new("Part")
+				p.Name = "Crack"
+				p.Material = if layer == 1 then Enum.Material.Plastic else Enum.Material.Neon
+				p.Color = if layer == 1 then base:Lerp(Color3.new(0, 0, 0), 0.72) else C.Glow
+				ghost(p)
+				p.Transparency = 1
+				p.Parent = folder
+				table.insert(segs, {
+					part = p,
+					from = pos,
+					to = nxt,
+					order = (s - 1) / steps,
+					w = if layer == 1 then w else w * 0.55,
+					h = if layer == 1 then 0.05 else 0.07,
+				})
+			end
 			pos = nxt
 		end
 	end
@@ -202,6 +285,12 @@ function GroundCrack.Play(
 		puffs = math.max(4, math.floor(puffs / 2))
 	end
 	dust:Emit(puffs)
+	-- камешки цвета плиток
+	local debris = math.floor(mix(C.Debris[1], C.Debris[2], k) + 0.5)
+	if light then
+		debris = math.floor(debris / 3)
+	end
+	local pebbles = if debris > 0 then CaptureEpic.Pebbles(folder, center, debris, base, top) else nil
 
 	local t = 0
 	local restore, back, life = C.Restore, C.Back, C.Restore + C.Back
@@ -215,8 +304,8 @@ function GroundCrack.Play(
 				s.part.Transparency = 1
 			else
 				local to = s.from:Lerp(s.to, g)
-				local mid = (s.from + to) / 2 + Vector3.new(0, 0.04, 0)
-				s.part.Size = Vector3.new(s.w, 0.05, math.max(0.05, (to - s.from).Magnitude))
+				local mid = (s.from + to) / 2 + Vector3.new(0, 0.015 + s.h / 2, 0)
+				s.part.Size = Vector3.new(s.w, s.h, math.max(0.05, (to - s.from).Magnitude))
 				s.part.CFrame = CFrame.lookAt(mid, Vector3.new(to.X, mid.Y, to.Z))
 				s.part.Transparency = fade
 			end
@@ -247,6 +336,22 @@ function GroundCrack.Play(
 				b.part.CFrame = from:Lerp(CFrame.new(b.rest), q)
 				b.hole.Transparency = q
 			end
+		end
+		-- плиты: встают углом с отскоком, чуть качаются, к Restore ложатся обратно, ямка гаснет
+		for _, sl in slabs do
+			local st = t - sl.delay
+			local a = 0
+			if st > 0 and t < restore then
+				a = sl.tilt * easeOutBack(st / C.Slabs.Rise)
+					+ math.rad(1.5) * math.sin(st * 9 + sl.wob) * math.exp(-st * 2)
+			elseif t >= restore then
+				a = sl.tilt * (1 - smooth((t - restore) / back))
+				sl.pit.Transparency = smooth((t - restore) / back)
+			end
+			sl.part.CFrame = sl.hinge * CFrame.Angles(-a, 0, 0) * CFrame.new(0, LIFT - C.Thick / 2, sl.half)
+		end
+		if pebbles and not pebbles(dt) then
+			pebbles = nil
 		end
 		if t >= life then
 			folder:Destroy()

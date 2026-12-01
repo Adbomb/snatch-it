@@ -79,6 +79,15 @@ local C = {
 	WindEye = Vector3.new(1.0, 1.9, 3.7),
 	WindFov = 62,
 	ReleaseEye = Vector3.new(1.7, 2.9, 6.6),
+	-- бросок с вращением (владелец 2026-12-01): камера отходит и смотрит на пол у ног — разлом в кадре. По образцу:
+	-- стоит → рывок на 180° к лицу игрока (SpinWhip, с от нажатия) → стоит → возврат за спину (SpinBack) к выпуску
+	SpinEye = Vector3.new(0.6, 3.4, 9.2),
+	SpinLook = Vector3.new(0, -2.3, 0),
+	SpinFov = 64,
+	SpinIn = { 0.5, 0.67 },
+	SpinWhip = { 0.67, 0.8 },
+	SpinBack = { 1.17, 1.45 },
+	HideAimAt = 0.77, -- шкала гаснет во время рывка камеры
 	ReleaseFov = 84,
 	ChaseEye = Vector3.new(0, 4.6, 12), -- от Ловибума: над и позади
 	ChaseLook = Vector3.new(0, -1, -18),
@@ -1093,13 +1102,15 @@ function ThrowController.Press()
 		if not character or state == "Idle" then
 			return
 		end
-		local view = workspace.CurrentCamera.CFrame.LookVector
-		local away = Vector3.new(view.X, 0, view.Z)
-		away = if away.Magnitude > 1e-3 then away.Unit else Vector3.new(0, 0, -1)
-		local step = GroundCrack.Play(effects(), origin, quality, false, { character, effects() }, away)
+		-- камера ходит вдоль полосы (спереди на приседе, сзади на выпуске): разлом — по бокам
+		local step =
+			GroundCrack.Play(effects(), origin, quality, false, { character, effects() }, Vector3.new(0, 0, -1))
 		if step then
 			table.insert(fx, step)
 			GroundCrack.Sound(quality, SoundService, 1, showGroup("Показ: акценты"))
+			if quality >= 1 then
+				slowUntil = clock + Throw.Crack.Slow -- короткое замедление на ударе «Идеально!»
+			end
 			shake:Kick(Vector3.new(0, -mix(Throw.Crack.Shake[1], Throw.Crack.Shake[2], quality), 0))
 		end
 	end)
@@ -1367,20 +1378,33 @@ local function stepWindup(dt: number, s: any)
 	if pose then
 		pose:Windup(u)
 	end
-	-- камера за спиной (лица и города не видно): подаётся ближе на замахе, отъезжает выше и шире на броске
-	local wind = smooth(u / ThrowPose.Release)
-	local throw = smooth((u - ThrowPose.Release) / (1 - ThrowPose.Release))
-	local back = C.AimEye:Lerp(C.WindEye, wind):Lerp(C.ReleaseEye, throw)
-	local fovTo = mix(mix(C.AimFov, C.WindFov, wind), C.ReleaseFov, throw)
-	aimCamera(dt, origin + back, origin + C.AimLook, fovTo)
+	-- поворот всего персонажа (2 оборота влево к выпуску); у других игроков виден тоже (корень у клиента)
+	local root = rootOf()
+	if root then
+		root.CFrame = CFrame.new(origin.X, root.Position.Y, origin.Z) * CFrame.Angles(0, math.rad(ThrowPose.Yaw(u)), 0)
+	end
+	-- камера: облёт вокруг игрока по образцу, отодвинута и смотрит на пол у ног (разлом в кадре)
+	local t = s.t
+	local into = smooth((t - C.SpinIn[1]) / (C.SpinIn[2] - C.SpinIn[1]))
+	local phi = -math.pi * smooth((t - C.SpinWhip[1]) / (C.SpinWhip[2] - C.SpinWhip[1]))
+		+ math.pi * smooth((t - C.SpinBack[1]) / (C.SpinBack[2] - C.SpinBack[1]))
+	local spin = CFrame.Angles(0, phi, 0)
+	local eyeTo = C.AimEye:Lerp(spin * C.SpinEye, into)
+	local lookTo = C.AimLook:Lerp(C.SpinLook, into)
+	aimCamera(dt, origin + eyeTo, origin + lookTo, mix(C.AimFov, C.SpinFov, into), into > 0)
+	if not s.hid and t >= C.HideAimAt then
+		s.hid = true
+		ThrowHud.HideAim()
+	end
+	if not s.swung and t >= C.SpinWhip[1] then
+		s.swung = true
+		sound("Throw") -- вжух замаха — на рывке камеры (как в образце)
+	end
 	if not s.released then
 		placeBall(handCFrame(), 0, 1 + 0.25 * easeIn(u / ThrowPose.Release))
 		if u >= ThrowPose.Release and result then
 			s.released = true
-			sound("Throw")
-			task.delay(GameConfig.Sounds.LaunchDelay, function()
-				sound("Launch")
-			end)
+			sound("Launch") -- вылет — в миг выпуска
 			ThrowHud.HideAim()
 			local from = handCFrame().Position
 			local windup = s
@@ -2761,14 +2785,23 @@ function ThrowController.Init()
 			end
 		end
 		-- «Идеально!» и слои треска земли: в момент разлома звук уже загружен (в кадр с картинкой)
-		local ids = { CHIME.Id }
+		-- (Sound, а не строка ID: строку загрузчик принимает за картинку — «Asset type does not match»)
+		local seen: { [string]: boolean } = {}
+		local function preloadSound(id: string)
+			if not seen[id] then
+				seen[id] = true
+				local s = Instance.new("Sound")
+				s.SoundId = id
+				table.insert(list, s)
+			end
+		end
+		preloadSound(CHIME.Id)
 		for _, tier in { "Weak", "Medium", "Perfect" } do
 			for _, layer in (GameConfig.Sounds.GroundCrack :: any)[tier] do
-				table.insert(ids, layer.id)
+				preloadSound(layer.id)
 			end
 		end
 		game:GetService("ContentProvider"):PreloadAsync(list)
-		game:GetService("ContentProvider"):PreloadAsync(ids)
 	end)
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)
