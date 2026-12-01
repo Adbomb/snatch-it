@@ -531,11 +531,10 @@ GameConfig.Sounds = {
 	Music = { Lobby = "rbxassetid://79241664907496", Throw = "rbxassetid://126238713558123" },
 	-- Лобби (дизайнер 2026-11-29: «надоедает»): на 6 дБ тише (0.5 → 0.25); 3–4 трека по очереди LobbyPlaylist, между
 	-- ними пауза LobbyPause с; пустой список — прежняя одна петля Music.Lobby. Кнопка «Музыка: вкл/выкл» — в меню слева.
-	-- Библиотека Roblox (APM Music), выбор по образцу scripts/audio/pick_music.py: места 1–3 (до выбора владельца)
+	-- Музыка «как в видео» (2026-12-01, scripts/audio/music_rank.json, лист reports/2026-12-01_1725_…): вариант A —
+	-- «Woodland Walks» (APM: пиццикато струнных, 137 BPM, до мажор); стоит по решению владельца до его выбора из A–E
 	LobbyPlaylist = {
-		"rbxassetid://1836459897", -- Cartoon Time 1
-		"rbxassetid://1839153331", -- Fun Kidz
-		"rbxassetid://1835450912", -- Crazy Games
+		"rbxassetid://9043323476", -- Woodland Walks
 	},
 	LobbyPause = 6,
 	MusicVolume = { Lobby = 0.25, Throw = 0.5 },
