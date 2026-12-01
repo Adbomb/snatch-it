@@ -1,0 +1,415 @@
+{
+ "source": "toolbox-service v2 search, partners APMOfficial/ProSoundEffects/Roblox; 42 requests; audio not downloaded",
+ "avoid_duplicates": {
+  "TrackLibrary_TaDa": [
+   {
+    "id": 9045294353,
+    "name": "Shooting Stars (APM, 4 с)"
+   },
+   {
+    "id": 1844278029,
+    "name": "Cartoon Time 3 (b) Link 2 (APM, 5 с)"
+   }
+  ],
+  "GameConfig.Sounds.Capture": {
+   "FanfareGold": 99934664272152,
+   "FanfareMythic": 138677740406887,
+   "FanfareDiamond": 140059215624926,
+   "FanfareBoss": 120597073417188,
+   "StingReveal": 79470787829204,
+   "StingGold": 100239398047429,
+   "StingMythic": 86235933054293,
+   "StingDiamond": 115571992531382,
+   "StingBoss": 92597878059632,
+   "StingCaught": 111802291948055
+  }
+ },
+ "note": "durationSeconds из поиска — целые секунды; у части APM описание даёт другую длину — точную длину и обрыв/хвост проверить в Studio после выбора",
+ "tiers": {
+  "common": {
+   "label": "обычный",
+   "recommended": 1841172502,
+   "candidates": [
+    {
+     "rank": 1,
+     "id": 1841172502,
+     "rbxassetid": "rbxassetid://1841172502",
+     "name": "Funny Time",
+     "creator": "APMOfficial",
+     "durationSeconds": 4,
+     "audioType": "SoundEffect",
+     "why": "Children/KPM Sonic Logos: «lively and fun», готовый логотип ~3 с",
+     "mood": "детский-весёлый",
+     "desc": "Children - Lively and fun\r\nDuration: 3 seconds\r\n\r\nGenre: Children\r\nLibrary: KPM Main Series\r\nAlbum: \"SONIC LOGOS, LINKS AND BEDS - ALBUM 1\"\r\nAlbum Info: \"The best collection ever of links, logos, beds",
+     "queries": [
+      "cartoon sting"
+     ]
+    },
+    {
+     "rank": 2,
+     "id": 9045807588,
+     "rbxassetid": "rbxassetid://9045807588",
+     "name": "Some Happy for Ya (sting a)",
+     "creator": "APMOfficial",
+     "durationSeconds": 2,
+     "audioType": "SoundEffect",
+     "why": "bouncy, happy, playful sting: баритон-сакс, хлопки, 2 с",
+     "mood": "задорный",
+     "desc": "Bouncy, happy and playful sting with sturdy baritone saxophone, lively kick and handclap beat, funky guitar licks, energetic trumpet riffs and bubbly synths\n\nDuration: 1 seconds\nGenre: Funk/Soul/R&B\nL",
+     "queries": [
+      "happy sting"
+     ]
+    },
+    {
+     "rank": 3,
+     "id": 9045808250,
+     "rbxassetid": "rbxassetid://9045808250",
+     "name": "High Five Happy (sting)",
+     "creator": "APMOfficial",
+     "durationSeconds": 3,
+     "audioType": "SoundEffect",
+     "why": "happy positive sting, солнечный, с медью, 3 с",
+     "mood": "солнечный",
+     "desc": "Happy, positive sting with a sunny, cheerful confidence, featuring filtered distorted electric guitar riff, lively brass riffs and minimal drums with percussive synth\n\nDuration: 3 seconds\nGenre: Funk/",
+     "queries": [
+      "happy sting"
+     ]
+    },
+    {
+     "rank": 4,
+     "id": 9038314266,
+     "rbxassetid": "rbxassetid://9038314266",
+     "name": "Funfair Fun (sting)",
+     "creator": "APMOfficial",
+     "durationSeconds": 4,
+     "audioType": "SoundEffect",
+     "why": "жанр Children: укулеле + аккордеон, 4 с",
+     "mood": "ярмарочный",
+     "desc": "Ukulele and accordion sting\n\nDuration: 4 seconds\nGenre: Children\nLibrary: Ded Good\nAlbum: Playtime\nAlbum Info: A collection of playful, sunny, happy cues, perfect for any children?s programming\nAsset ",
+     "queries": [
+      "positive stinger"
+     ]
+    },
+    {
+     "rank": 5,
+     "id": 9039546107,
+     "rbxassetid": "rbxassetid://9039546107",
+     "name": "Happy-Go-Plucky (sting)",
+     "creator": "APMOfficial",
+     "durationSeconds": 4,
+     "audioType": "SoundEffect",
+     "why": "breezy, carefree comedy sting, 4 с",
+     "mood": "беззаботный",
+     "desc": "Breezy, carefree comedy sting\n\nDuration: 4 seconds\nGenre: Easy Listening\nLibrary: Juice Music\nAlbum: Plucky Beats\nAlbum Info: Quirky, comedic pizzicato-string-led cues soundtracking moments of mischie",
+     "queries": [
+      "happy sting"
+     ]
+    },
+    {
+     "rank": 6,
+     "id": 1848278693,
+     "rbxassetid": "rbxassetid://1848278693",
+     "name": "Confused Competition - Tag",
+     "creator": "APMOfficial",
+     "durationSeconds": 4,
+     "audioType": "SoundEffect",
+     "why": "игривое пиццикато струнных — как музыка лобби (пиццикато 144 BPM), 4 с",
+     "mood": "пиццикато-комедия",
+     "desc": "DRAMEDY. Erratic groove with playful pizzicato strings comedically bouncing over a fat hip-hop beat. Tag.\r\nDuration: 4 seconds\r\n\r\nGenre: Hip Hop/Urban\r\nLibrary: Spot On\r\nAlbum: LOL\r\nAlbum Info: \"An ec",
+     "queries": [
+      "positive stinger"
+     ]
+    }
+   ]
+  },
+  "rare": {
+   "label": "редкий",
+   "recommended": 1848271878,
+   "candidates": [
+    {
+     "rank": 1,
+     "id": 1848271878,
+     "rbxassetid": "rbxassetid://1848271878",
+     "name": "Fairytown Waltz - Tag3",
+     "creator": "APMOfficial",
+     "durationSeconds": 3,
+     "audioType": "SoundEffect",
+     "why": "whimsical orchestral waltz, grand sweeping swells, fantastical — сказочный подъём, 3 с",
+     "mood": "сказочный-блеск",
+     "desc": "\"COMEDY. A whimsical, orchestral waltz with grand, sweeping swells and a fantastical feel. Tag 3.\"\r\nDuration: 3 seconds\r\n\r\nGenre: Classical\r\nLibrary: Spot On\r\nAlbum: LOL\r\nAlbum Info: \"An eclectic coll",
+     "queries": [
+      "boss victory sting"
+     ]
+    },
+    {
+     "rank": 2,
+     "id": 9045126116,
+     "rbxassetid": "rbxassetid://9045126116",
+     "name": "Welcome To Joyland - Mnemonic",
+     "creator": "APMOfficial",
+     "durationSeconds": 5,
+     "audioType": "SoundEffect",
+     "why": "bright bouncy pizzicato + happy woodwinds + silly synths — ярче лобби, 5 с",
+     "mood": "яркий-кич",
+     "desc": "QUIRKY. Bright and bouncy pizzicato strings combine with happy woodwinds and silly synths to create a fun, kitschy cue. Mnemonic.\n\nDuration: 5 seconds\nGenre: Kitsch/Retro\nLibrary: Spot On\nAlbum: LOL 2",
+     "queries": [
+      "cartoon sting"
+     ]
+    },
+    {
+     "rank": 3,
+     "id": 1840270052,
+     "rbxassetid": "rbxassetid://1840270052",
+     "name": "Fanfare Brass (A)",
+     "creator": "APMOfficial",
+     "durationSeconds": 4,
+     "audioType": "SoundEffect",
+     "why": "Fanfare Brass (A): короткая медная фанфара 4 с (серия A–I, можно выбрать тон)",
+     "mood": "лёгкая-фанфара",
+     "desc": "",
+     "queries": [
+      "brass fanfare"
+     ]
+    },
+    {
+     "rank": 4,
+     "id": 1837770278,
+     "rbxassetid": "rbxassetid://1837770278",
+     "name": "Winning Spirit (sting)",
+     "creator": "APMOfficial",
+     "durationSeconds": 5,
+     "audioType": "SoundEffect",
+     "why": "Winning Spirit (sting): победный стинг 5 с",
+     "mood": "победный",
+     "desc": "",
+     "queries": [
+      "kids jingle"
+     ]
+    },
+    {
+     "rank": 5,
+     "id": 1847249733,
+     "rbxassetid": "rbxassetid://1847249733",
+     "name": "Who's The Winner? E",
+     "creator": "APMOfficial",
+     "durationSeconds": 5,
+     "audioType": "SoundEffect",
+     "why": "Who's The Winner? E: игровой «кто победил» 5 с",
+     "mood": "шоу-победа",
+     "desc": "",
+     "queries": [
+      "cartoon logo"
+     ]
+    },
+    {
+     "rank": 6,
+     "id": 1841209502,
+     "rbxassetid": "rbxassetid://1841209502",
+     "name": "Beautiful Shimmer",
+     "creator": "APMOfficial",
+     "durationSeconds": 6,
+     "audioType": "SoundEffect",
+     "why": "Idents: atmospheric synthetic plucks — мерцающий логотип (описание 4 с)",
+     "mood": "мерцание",
+     "desc": "Idents - Atmospheric synthetic plucks\r\nDuration: 4 seconds\r\n\r\nGenre: \r\nLibrary: KPM Main Series\r\nAlbum: \"SONIC LOGOS, LINKS AND BEDS - ALBUM 2\"\r\nAlbum Info: \"The best collection ever of links, logos, ",
+     "queries": [
+      "positive stinger"
+     ]
+    }
+   ]
+  },
+  "epic": {
+   "label": "эпичный",
+   "recommended": 1841185010,
+   "candidates": [
+    {
+     "rank": 1,
+     "id": 1841185010,
+     "rbxassetid": "rbxassetid://1841185010",
+     "name": "Heraldic Entrance",
+     "creator": "APMOfficial",
+     "durationSeconds": 8,
+     "audioType": "SoundEffect",
+     "why": "Film Styles — historical epic fanfare (описание 6 с, поиск 8 с)",
+     "mood": "геральдический",
+     "desc": "Film Styles - Historical epic fanfare [KPM 709: 508]\r\nDuration: 6 seconds\r\n\r\nGenre: Film Score/Orchestral\r\nLibrary: KPM Main Series\r\nAlbum: \"SONIC LOGOS, LINKS AND BEDS - ALBUM 1\"\r\nAlbum Info: \"The be",
+     "queries": [
+      "heroic stinger"
+     ]
+    },
+    {
+     "rank": 2,
+     "id": 1842331985,
+     "rbxassetid": "rbxassetid://1842331985",
+     "name": "March to Victory (b)",
+     "creator": "APMOfficial",
+     "durationSeconds": 5,
+     "audioType": "SoundEffect",
+     "why": "March to Victory (b): «Fanfare», оркестр KPM 1000, 5 с",
+     "mood": "триумф-марш",
+     "desc": "Fanfare - thematic to above.\r\nDuration: 5 seconds\r\n\r\nGenre: Film Score/Orchestral\r\nLibrary: KPM 1000 LP Series\r\nAlbum: STORYTELLERS\r\nAlbum Info: \"Imaginative themes depicting the lyrical, dramatic and",
+     "queries": [
+      "triumphant fanfare"
+     ]
+    },
+    {
+     "rank": 3,
+     "id": 1841209555,
+     "rbxassetid": "rbxassetid://1841209555",
+     "name": "My Grand Design",
+     "creator": "APMOfficial",
+     "durationSeconds": 6,
+     "audioType": "SoundEffect",
+     "why": "Idents — serious fanfare with timpani drums (описание 5 с)",
+     "mood": "торжественный",
+     "desc": "Idents - Serious fanfare with timpani drums\r\nDuration: 5 seconds\r\n\r\nGenre: \r\nLibrary: KPM Main Series\r\nAlbum: \"SONIC LOGOS, LINKS AND BEDS - ALBUM 2\"\r\nAlbum Info: \"The best collection ever of links, l",
+     "queries": [
+      "epic orchestral sting"
+     ]
+    },
+    {
+     "rank": 4,
+     "id": 1845287239,
+     "rbxassetid": "rbxassetid://1845287239",
+     "name": "Triumphant Fanfare",
+     "creator": "APMOfficial",
+     "durationSeconds": 5,
+     "audioType": "SoundEffect",
+     "why": "Triumphant Fanfare — прямо по запросу, 5 с",
+     "mood": "триумфальный",
+     "desc": "",
+     "queries": [
+      "triumphant fanfare"
+     ]
+    },
+    {
+     "rank": 5,
+     "id": 9041812621,
+     "rbxassetid": "rbxassetid://9041812621",
+     "name": "Glorious Triumph",
+     "creator": "APMOfficial",
+     "durationSeconds": 5,
+     "audioType": "SoundEffect",
+     "why": "Glorious Triumph, 5 с",
+     "mood": "славный",
+     "desc": "",
+     "queries": [
+      "heroic stinger"
+     ]
+    },
+    {
+     "rank": 6,
+     "id": 1842059783,
+     "rbxassetid": "rbxassetid://1842059783",
+     "name": "Heroic Arrival (sting a)",
+     "creator": "APMOfficial",
+     "durationSeconds": 8,
+     "audioType": "SoundEffect",
+     "why": "Heroic Arrival (sting a), 8 с",
+     "mood": "героический",
+     "desc": "",
+     "queries": [
+      "epic orchestral sting"
+     ]
+    }
+   ]
+  },
+  "boss": {
+   "label": "босс",
+   "recommended": 9043656149,
+   "candidates": [
+    {
+     "rank": 1,
+     "id": 9043656149,
+     "rbxassetid": "rbxassetid://9043656149",
+     "name": "Olympic Victory - Sting Alt",
+     "creator": "APMOfficial",
+     "durationSeconds": 10,
+     "audioType": "SoundEffect",
+     "why": "Olympic Victory — Sting Alt: «A triumphant fanfare and victorious climax», 10 с",
+     "mood": "олимпийский-триумф",
+     "desc": "A triumphant fanfare and victorious climax. Key: D Maj - Back end mix\n\nDuration: 10 seconds\nGenre: Film Score/Orchestral\nLibrary: Lemoncake\nAlbum: Rise Of Heroes\nAlbum Info: Heroic and inspirational o",
+     "queries": [
+      "heroic stinger"
+     ]
+    },
+    {
+     "rank": 2,
+     "id": 1848274734,
+     "rbxassetid": "rbxassetid://1848274734",
+     "name": "Tremendous Excellence - Tag1",
+     "creator": "APMOfficial",
+     "durationSeconds": 11,
+     "audioType": "Music",
+     "why": "Tremendous Excellence — Tag1: «bold… triumphant orchestral anthem… epic achievement», ~10 с",
+     "mood": "гимн-гордости",
+     "desc": "\"FUN. A bold and bigly triumphant orchestral anthem, perfect for epic achievement and huge pride. Tag 1.\"\r\nDuration: 10 seconds\r\n\r\nGenre: Film Score/Orchestral\r\nLibrary: Spot On\r\nAlbum: LOL\r\nAlbum Inf",
+     "queries": [
+      "epic orchestral sting",
+      "heroic stinger"
+     ]
+    },
+    {
+     "rank": 3,
+     "id": 9043657526,
+     "rbxassetid": "rbxassetid://9043657526",
+     "name": "Dare To Live - Sting",
+     "creator": "APMOfficial",
+     "durationSeconds": 10,
+     "audioType": "SoundEffect",
+     "why": "Dare To Live — Sting: epic strings, unrelenting percussion, commanding horns, 10 с",
+     "mood": "эпик-барабаны",
+     "desc": "Epic, swashbuckling strings, unrelenting percussion and commanding horn themes. Key: E Min - Back end mix\n\nDuration: 10 seconds\nGenre: Film Score/Orchestral\nLibrary: Lemoncake\nAlbum: Rise Of Heroes\nAl",
+     "queries": [
+      "magic fanfare short"
+     ]
+    },
+    {
+     "rank": 4,
+     "id": 1836473422,
+     "rbxassetid": "rbxassetid://1836473422",
+     "name": "Victory Fanfare Sting",
+     "creator": "APMOfficial",
+     "durationSeconds": 10,
+     "audioType": "SoundEffect",
+     "why": "Victory Fanfare Sting, 10 с",
+     "mood": "победная-фанфара",
+     "desc": "",
+     "queries": [
+      "victory fanfare"
+     ]
+    },
+    {
+     "rank": 5,
+     "id": 85130118995016,
+     "rbxassetid": "rbxassetid://85130118995016",
+     "name": "Arc Of Triumph (Sting)",
+     "creator": "APMOfficial",
+     "durationSeconds": 11,
+     "audioType": "Music",
+     "why": "Arc Of Triumph (Sting), 11 с",
+     "mood": "арка-триумфа",
+     "desc": "",
+     "queries": [
+      "brass fanfare"
+     ]
+    },
+    {
+     "rank": 6,
+     "id": 87413168755228,
+     "rbxassetid": "rbxassetid://87413168755228",
+     "name": "Epic Drum Sting 3",
+     "creator": "APMOfficial",
+     "durationSeconds": 6,
+     "audioType": "SoundEffect",
+     "why": "Epic Drum Sting 3: большие барабаны, 6 с (слой под фанфару или короткий вариант)",
+     "mood": "барабаны",
+     "desc": "",
+     "queries": [
+      "epic drums sting"
+     ]
+    }
+   ]
+  }
+ }
+}
