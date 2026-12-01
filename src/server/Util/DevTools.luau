@@ -20,6 +20,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local GymService = require(ServerScriptService.Server.Services.GymService)
+local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 
 local DevTools = {}
 
@@ -191,7 +192,8 @@ function DevTools.Init()
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
-	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off".
+	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
+	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш).
 	-- Выполняются в потоке этого скрипта (как RunTests),
 	-- ответ — атрибут CommandResult.
 	folder:GetAttributeChangedSignal("Command"):Connect(function()
@@ -423,6 +425,29 @@ function DevTools.Init()
 					then { period = period, phase = math.clamp(phase, 0, 1) }
 					else nil
 				return if ThrowService.Scale then "ок" else "выкл"
+			elseif command == "ThrowWalk" or command == "ThrowPress" then
+				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
+				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала
+				-- открывается, как при входе ногами); «ThrowPress <userId>» — нажатие шкалы: атрибут игрока
+				-- DevThrowPress, его ловит ThrowController (только в Studio)
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local character = target and target.Character
+				if not target or not character then
+					return "нет игрока"
+				end
+				if command == "ThrowPress" then
+					target:SetAttribute("DevThrowPress", os.clock())
+					return "ок"
+				end
+				local edge = MapLayout.ThrowEdge
+				local mid = (edge.z0 + edge.z1) / 2
+				character:PivotTo(CFrame.lookAt(Vector3.new(0, 4.5, edge.z1 + 13), Vector3.new(0, 4.5, mid)))
+				task.wait(1.5)
+				character:PivotTo(CFrame.lookAt(Vector3.new(0, 4.5, mid), Vector3.new(0, 4.5, mid - 10)))
+				return "ок"
 			elseif command == "Strength" then
 				-- проверка капкана и нокаута на трёх клиентах (D53): сила игрока — урон в PvP. Только в локальном
 				-- Studio: в опубликованной игре DevTools не создаётся, и команда сама проверяет Studio ещё раз.

@@ -944,3 +944,14 @@ ojo-serve.ps1`).
 - Studio на графике 1 (`SavedQualityLevel` только чтение, `Rendering.QualityLevel` не менять): эффекты показа
   (`CaptureVfx.Low`) там всегда облегчённые; для записи полного вида — атрибут `workspace.VfxQuality` = "High" (только
   Studio). Несколько `RunTests` подряд без ожидания идут внахлёст и ломают друг друга — запускать по одному.
+- **2026-12-01, Studio в фоне.** Установлены Virtual Display Driver 25.7.23 (устройство Root\MttVDD, настройки
+  `C:\VirtualDisplayDriverdd_settings.xml` — только 1920×1080 60 Гц; монитор DISPLAY5 справа, ddagrab output_idx=1) и
+  VB-Audio Virtual Cable Pack46. VB-Cable при установке сам становится устройством по умолчанию (и вывод, и микрофон) —
+  вернуть наушники владельца: `AudioRoute.ps1` → `Set-SystemDefault "Razer"` и `-Capture`. Studio → CABLE:
+  `Set-StudioToCable` (по процессу; после обновления Studio — снова, и `powercfg /powerthrottling disable /path` на новый
+  путь — `snatch-it-tools\installers\install_background_studio.ps1`, от администратора). Окно Studio переносится на
+  монитор без активации: `SetWindowPos(…, 2560, 0, 1920, 1080, SWP_NOACTIVATE)`.
+- **Studio в фоне рисует 15 к/с** (замер 2026-12-01: клиент RenderStepped 15.0/с, захват ddagrab 48.7 к/с, новых кадров
+  5.7/с), хотя Windows-торможение выключено (`powercfg … Never On`), FramerateCap −1, FrameRateManager 0. Остался пункт
+  владельца — NVIDIA «Макс. частота кадров фонового приложения» для Roblox Studio (только через панель NVIDIA).
+

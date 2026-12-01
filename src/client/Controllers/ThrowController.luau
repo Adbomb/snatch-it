@@ -2842,6 +2842,15 @@ function ThrowController.Init()
 	end)
 	-- нажатие в любом месте экрана (мышь, касание), Enter, E или кнопка A: на шкале — бросок, во время показа
 	-- — пропуск. Касания джойстика и кнопок игра забирает сама (processed) — они не бросают.
+	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
+	-- ставит игроку атрибут DevThrowPress — нажатие шкалы без клавиш и мыши.
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("DevThrowPress"):Connect(function()
+			if state == "Aim" then
+				ThrowController.Press()
+			end
+		end)
+	end
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then
 			return
