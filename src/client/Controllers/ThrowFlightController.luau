@@ -3,7 +3,8 @@
 -- бросавший (его замах идёт Show.Windup × ThrowPose.Release секунд — на столько полёт отложен), путь и время — те же,
 -- что у своего полёта (World/ThrowPath). Все полёты ведёт один шаг кадра; после приземления Ловибум недолго лежит и
 -- исчезает. Свой полёт показывает Controllers/ThrowController.
--- Зависит от LovibumModel, ThrowPath, ThrowPose, Config/GameConfig, Config/LovibumRigs, Remotes.
+-- Треск земли у ног бросавшего (D77) — облегчённый (World/GroundCrack, Light), с тихим звуком в мире.
+-- Зависит от LovibumModel, ThrowPath, ThrowPose, GroundCrack, Config/GameConfig, Config/LovibumRigs, Remotes.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +20,7 @@ local Client = script.Parent.Parent
 local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumModel"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
 local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
+local GroundCrack = require(Client:WaitForChild("World"):WaitForChild("GroundCrack"))
 
 local Show = GameConfig.Throw.Show
 local player = Players.LocalPlayer
@@ -40,6 +42,7 @@ type Flight = {
 }
 
 local flights: { Flight } = {}
+local cracks: { (number) -> boolean } = {} -- треск земли у чужих бросков
 local folder: Folder? = nil
 
 local function holder(): Folder
@@ -66,6 +69,35 @@ local function begin(payload: any)
 	local floor = ThrowPath.Landing(payload.zone, payload.depth or 0.5, from.X)
 	if not floor then
 		return
+	end
+	-- треск земли — притоп на замахе (как у бросавшего): облегчённый, звук — в мире у ног, вдвое тише
+	if root and root:IsA("BasePart") and character then
+		local k = if type(payload.quality) == "number" then payload.quality else 0
+		task.delay(GameConfig.Throw.Crack.Delay, function()
+			if not root.Parent then
+				return
+			end
+			local step = GroundCrack.Play(holder(), root.Position, k, true, { character, holder() })
+			if not step then
+				return
+			end
+			table.insert(cracks, step)
+			local id = GameConfig.Sounds.Capture.GroundCrack
+			if id ~= "" then
+				local spot = Instance.new("Attachment")
+				spot.WorldPosition = root.Position
+				spot.Parent = workspace.Terrain
+				local s = Instance.new("Sound")
+				s.SoundId = id
+				s.Volume = GameConfig.Sounds.CaptureVolume.GroundCrack * 0.5
+				s.RollOffMaxDistance = 90
+				s.Parent = spot
+				s:Play()
+				task.delay(4, function()
+					spot:Destroy()
+				end)
+			end
+		end)
 	end
 	local half = LovibumRigs.Types[payload.kind].Size.Y * Show.LovibumScale / 2
 	local model = LovibumModel.Build(payload.kind)
@@ -121,6 +153,11 @@ local function begin(payload: any)
 end
 
 local function step(dt: number)
+	for i = #cracks, 1, -1 do
+		if not cracks[i](dt) then
+			table.remove(cracks, i)
+		end
+	end
 	for i = #flights, 1, -1 do
 		local f = flights[i]
 		f.t += dt

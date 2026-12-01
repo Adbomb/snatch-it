@@ -191,7 +191,7 @@ function DevTools.Init()
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
-	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10).
+	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off".
 	-- Выполняются в потоке этого скрипта (как RunTests),
 	-- ответ — атрибут CommandResult.
 	folder:GetAttributeChangedSignal("Command"):Connect(function()
@@ -409,6 +409,20 @@ function DevTools.Init()
 					return value or 0
 				end
 				return "ок"
+			elseif command == "ThrowScale" then
+				-- 2026-12-01 (только Studio): «ThrowScale <период, с> <фаза 0…1> | off» — шкала следующих бросков
+				-- (ThrowService.Scale), для записей: «ThrowScale 1000 0.5» — бегунок стоит наверху, «Идеально!»
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
+				local period, phase = tonumber(words[2]), tonumber(words[3])
+				ThrowService.Scale = if period
+						and phase
+						and period > 0
+					then { period = period, phase = math.clamp(phase, 0, 1) }
+					else nil
+				return if ThrowService.Scale then "ок" else "выкл"
 			elseif command == "Strength" then
 				-- проверка капкана и нокаута на трёх клиентах (D53): сила игрока — урон в PvP. Только в локальном
 				-- Studio: в опубликованной игре DevTools не создаётся, и команда сама проверяет Studio ещё раз.

@@ -14,9 +14,10 @@
 -- Звук — схема владельца по видео-образцу (2026-11-29, GameConfig.Sounds.CaptureShow): на шкале и в полёте — трек
 -- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
--- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules,
--- GameTime, NumberFormat, TextCase, Config (GameConfig, Items, FloorRarity, Rarities, BossModels, UITokens, Catch,
--- LovibumRigs), Remotes.
+-- Треск земли при броске (D77) — World/GroundCrack у ног через Throw.Crack.Delay после нажатия, сила — его качество.
+-- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, GroundCrack, FloorPlate, Util/Spring,
+-- Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items, FloorRarity, Rarities,
+-- BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
@@ -50,6 +51,7 @@ local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx")
 local FloorPlate = require(Client:WaitForChild("World"):WaitForChild("FloorPlate"))
 local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
 local CaptureEpic = require(Client:WaitForChild("World"):WaitForChild("CaptureEpic"))
+local GroundCrack = require(Client:WaitForChild("World"):WaitForChild("GroundCrack"))
 local VfxConfig = require(Config:WaitForChild("CaptureVfx"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
 local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
@@ -1062,6 +1064,22 @@ function ThrowController.Press()
 	if quality >= 1 then
 		sound("Perfect")
 	end
+	-- треск земли у ног — притоп на замахе (камера ещё за спиной, пол виден): сила — качество нажатия
+	task.delay(Throw.Crack.Delay, function()
+		local character = player.Character
+		if not character or state == "Idle" then
+			return
+		end
+		local view = workspace.CurrentCamera.CFrame.LookVector
+		local away = Vector3.new(view.X, 0, view.Z)
+		away = if away.Magnitude > 1e-3 then away.Unit else Vector3.new(0, 0, -1)
+		local step = GroundCrack.Play(effects(), origin, quality, false, { character, effects() }, away)
+		if step then
+			table.insert(fx, step)
+			sound("GroundCrack")
+			shake:Kick(Vector3.new(0, -mix(Throw.Crack.Shake[1], Throw.Crack.Shake[2], quality), 0))
+		end
+	end)
 	state = "Pressed"
 	stateAt = clock
 	-- на время показа управление и джойстик убраны

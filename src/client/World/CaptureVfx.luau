@@ -9,6 +9,7 @@
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("CaptureVfx"))
 
@@ -38,8 +39,14 @@ function CaptureVfx.Has(key: string): boolean
 	return type(id) == "string" and id ~= ""
 end
 
--- Низкая графика: уровень 1…Low.Level (автоматический уровень считается высоким).
+-- Низкая графика: уровень 1…Low.Level (автоматический уровень считается высоким). Только в Studio: атрибут
+-- workspace.VfxQuality «High» / «Low» подменяет уровень для записей и сравнений (Studio владельца стоит на графике 1,
+-- её не меняем — docs/memory/BUGS.md).
 function CaptureVfx.Low(): boolean
+	local forced = if RunService:IsStudio() then workspace:GetAttribute("VfxQuality") else nil
+	if forced == "High" or forced == "Low" then
+		return forced == "Low"
+	end
 	local ok, level = pcall(function()
 		return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
 	end)

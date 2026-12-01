@@ -29,7 +29,7 @@ Remotes.Names = {
 	-- ThrowState — сервер → бросающему: { level, kind, at, period, phase, timeout } (шкала идёт) | nil.
 	-- ThrowResult — сервер → бросавшему: { distance, zone, depth, luck, itemId, rarity, floor, chance, oneIn,
 	-- duplicate, sold, price, uid?, boss?, record, … }. ThrowFlight — сервер → всем: { user, name, level, kind,
-	-- distance, zone, at } (чужие полёты видны всем).
+	-- distance, zone, depth, quality, at } (чужие полёты и треск земли у ног видны всем).
 	ThrowAction = "ThrowAction",
 	ThrowState = "ThrowState",
 	ThrowResult = "ThrowResult",

@@ -384,6 +384,7 @@ local function resolve(session: Session, quality: number)
 		distance = distance,
 		zone = zone,
 		depth = depth,
+		quality = quality, -- сила треска земли у ног (D77)
 		at = at,
 	})
 	Remotes.FireClient(Remotes.Names.ThrowResult, player, {

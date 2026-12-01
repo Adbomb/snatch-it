@@ -381,6 +381,9 @@ GameConfig.Sounds = {
 		MeterStep = "rbxassetid://90229727480469",
 		Perfect = "rbxassetid://93216048362976",
 		Launch = "rbxassetid://9125807267",
+		-- треск земли при броске (D77): ProSoundEffects, вариант A «Shale Break Low End Crackling Rock 9» — до выбора
+		-- владельца по листу (A, B, C — в docs/AUDIO.md)
+		GroundCrack = "rbxassetid://9119050286",
 		Land = "rbxassetid://96251620594250",
 		Reveal = "",
 		Beam = "rbxassetid://93576266639015",
@@ -426,7 +429,7 @@ GameConfig.Sounds = {
 	-- Throw, Launch, Flight (2026-12-01) — звуки библиотеки: громкость по записи в Studio под уровень класса
 	-- (scripts/audio/build_tracks.py: замах и вылет −20 дБ, полёт −22 дБ)
 	CaptureVolume = { Default = 0.6, Flight = 1.04, Beam = 0.4, Wobble = 0.5, Click = 0.7, Ambience = 0.8,
-		Throw = 1.49, Launch = 0.885 },
+		Throw = 1.49, Launch = 0.885, GroundCrack = 0.7 },
 	-- Звуковая схема показа (владелец 2026-11-29, как в образце): удар — LandChime, музыка обрывается; подлёт —
 	-- ветер и Tick каждые TickEvery с (доля темпа лобби 144); имя по буквам — Riser (длина файла Riser, с; играет с
 	-- такого места, чтобы обрыв пришёлся на раскрытие); пауза HitPause — RevealHit; фанфара — только Золотой+ и босс,
