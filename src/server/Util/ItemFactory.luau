@@ -17,6 +17,7 @@
 -- постамент, предпросмотр); мигание D10 их тоже касается.
 -- Светящиеся части существ (роль glow в Config/CreatureRigs — стёкла фонарей сороконожки, владелец 2026-11-29):
 -- Neon цветом glow и мягкий PointLight (GameConfig.CreatureGlow).
+-- Монстры D78 (rig.EyeCam): Attachment «EyeCam» в части глаз — точка и направление взгляда для камеры «глазами».
 -- Зависит от AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
 -- Config/UITokens, Shared/NumberFormat, Server/Looks.
 
@@ -333,6 +334,18 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 		joint.Parent = root
 		joints[name] = { part = joint, offset = offset }
 		count += 1
+		local eye = rig.EyeCam
+		if eye and eye.part == name then
+			-- глаза монстра D78 (камера «глазами» в сцене поимки): точка от точки вращения части, взгляд вперёд
+			-- (+Z скелета) и вниз на pitch; offset — тот же, что у детали (меш или первый блок)
+			local cam = Instance.new("Attachment")
+			cam.Name = "EyeCam"
+			cam.CFrame = offset:Inverse()
+				* CFrame.new(eye.at)
+				* CFrame.Angles(0, math.pi, 0)
+				* CFrame.Angles(math.rad(eye.pitch), 0, 0)
+			cam.Parent = joint
+		end
 		if template then
 			continue
 		end

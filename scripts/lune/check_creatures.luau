@@ -54,6 +54,17 @@ for _, item in index.items do
 		continue
 	end
 	local file = serde.decode("json", fs.readFile(item.rig or ("assets/models/art/%s.rig.json"):format(id)))
+	-- монстр D78 (пилот П0): скелет из его клипов (assets/models/monsters/pilot/<id>.anim.json), без подставки
+	local pilotPath = ("assets/models/monsters/pilot/%s.anim.json"):format(id)
+	local pilot = rig.Clips ~= nil and fs.isFile(pilotPath)
+	if pilot then
+		local anim = serde.decode("json", fs.readFile(pilotPath))
+		file = { order = anim.order, parts = {} }
+		for _, n in anim.order do
+			file.parts[n] = { parent = anim.parents[n] }
+		end
+	end
+	check(not rig.Clips or pilot, id .. ": у скелета с клипами есть клипы пилота D78")
 	check(#rig.Order == #file.order, id .. ": части = rig.json")
 	local blocks = 0
 	for _, name in rig.Order do
@@ -78,10 +89,10 @@ for _, item in index.items do
 	check(blocks >= 8 and blocks <= 40, ("%s: блоков %d (8–40)"):format(id, blocks))
 	local standHidden = rig.Parts.Stand and rig.Parts.Stand.hidden == true
 	check(
-		standHidden == (item.stand_policy ~= "keep"),
-		id .. ": подставка по правилу D54 (" .. item.stand_policy .. ")"
+		pilot and rig.Parts.Stand == nil or standHidden == (item.stand_policy ~= "keep"),
+		id .. ": подставка по правилу D54 (" .. item.stand_policy .. ")" .. (if pilot then " — у D78 её нет" else "")
 	)
-	for _, extra in item.hide_with_stand or {} do
+	for _, extra in if pilot then {} else item.hide_with_stand or {} do
 		check(
 			rig.Parts[extra] and rig.Parts[extra].hidden == true,
 			id .. ": скрыта вместе с подставкой " .. extra
@@ -101,7 +112,7 @@ for _, item in index.items do
 			check(def.weight == item.weight, id .. ": вес = каталог (D58)")
 		end
 		-- прозрачные части (желе, купол — босс 5): прозрачность из индекса дошла до скелета
-		for _, part in item.parts do
+		for _, part in if pilot then {} else item.parts do -- у D78 части свои, прозрачных нет
 			check(
 				rig.Parts[part.name].transparency == part.transparency,
 				id .. "." .. part.name .. ": прозрачность = индекс"
@@ -225,7 +236,7 @@ for _, item in index.items do
 	end
 	local calm = {}
 	CreatureAnim.Transforms(rig, 1, 1700000000.5, "Calm", false, 0, calm)
-	for name, spec in rig.Parts do
+	for name, spec in if rig.Clips then {} else rig.Parts do -- у D78 на постаменте — клип покоя (дышит)
 		if spec.role == "leg" then
 			check(
 				calm[name] == CFrame.identity or calm[name].Position.Magnitude < 1e-6,
