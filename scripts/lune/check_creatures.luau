@@ -271,14 +271,22 @@ check(
 	"пропеллер: ось наклонена на 26°"
 )
 local train = CreatureRigs.MonsterTrain
-check(
-	train.Parts.WheelF.role == "bogie" and train.Parts.WheelB.role == "bogie",
-	"поезд-монстр: тележки качаются"
-)
-check(
-	train.Parts.Jaw.role == "jaw_wide",
-	"поезд-монстр: пасть открывается вниз и кусает"
-)
+if train.Parts.WheelF then
+	check(
+		train.Parts.WheelF.role == "bogie" and train.Parts.WheelB.role == "bogie",
+		"поезд-монстр: тележки качаются"
+	)
+	check(
+		train.Parts.Jaw.role == "jaw_wide",
+		"поезд-монстр: пасть открывается вниз и кусает"
+	)
+else
+	-- 1ae89aa: на месте поезда-монстра — Рельсовая сороконожка на ногах (тележек и пасти-кабины больше нет)
+	check(
+		train.Parts.LegFL and train.Parts.LegFL.role == "leg" and train.Parts.LegFR.role == "leg",
+		"рельсовая сороконожка (вместо поезда-монстра): ноги шагают"
+	)
+end
 local vault = CreatureRigs.CheeseVaultHeart
 local emperor = CreatureRigs.ThreeTailEmperor
 check(
