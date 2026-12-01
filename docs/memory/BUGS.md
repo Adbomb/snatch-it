@@ -958,3 +958,11 @@ ojo-serve.ps1`).
   кадры окна без фокуса (`RunService:setThrottleFramerateEnabled` — только для скриптов Roblox; в настройках Studio,
   `GlobalSettings_13.xml` и флагах `StudioAppSettings.json` переключателя нет).
 
+
+## Пилот П0 — загрузка (2026-12-01)
+- Импорт FBX (Blender и Roblox) выбрасывает грани нулевой площади и повторные грани на тех же вершинах: rig.json
+  считал 3 377 треугольников Автомата, FBX — 3 359. `pilot_prod/build.py` (`drop_degenerate`) чистит готовые части до
+  подсчёта и экспорта — числа совпадают.
+- `ServerStorage.PilotImport` (Edit) — три модели пилота вставлены вручную через MCP `insert_asset` (пакеты Open Cloud,
+  как `Boss4Import`); Rojo их не ведёт. Источник для сверки MeshId и размеров при привязке; после привязки — удалить.
+- `rig.json` пилота хранит размеры частей уже в осях Roblox (x, y вверх, z) — с MeshPart.Size совпадают без перестановки.
