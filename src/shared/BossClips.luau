@@ -158,6 +158,42 @@ function BossClips.At(rig: any, clip: Clip, t: number): Pose
 	return out
 end
 
+-- Два соседних кадра и доля между ними в момент t (как в At).
+local function framesAt(clip: Clip, t: number): (Pose, Pose, number)
+	local n = clip.count
+	if clip.loop then
+		local f = (t % clip.duration) * clip.fps
+		local i = math.floor(f)
+		return clip.frames[i % n + 1], clip.frames[(i + 1) % n + 1], f - i
+	end
+	local f = math.clamp(t, 0, clip.duration) * clip.fps
+	local i = math.min(math.floor(f), n - 1)
+	return clip.frames[i + 1], clip.frames[math.min(i + 2, n)], if i >= n - 1 then 0 else f - i
+end
+
+-- То же, что At, но в готовую таблицу out (без новых таблиц: так оживают десятки монстров D78 сразу).
+function BossClips.AtInto(rig: any, clip: Clip, t: number, out: Pose): Pose
+	local a, b, alpha = framesAt(clip, t)
+	for _, part in rig.Order do
+		out[part] = a[part]:Lerp(b[part], alpha)
+	end
+	return out
+end
+
+-- Подмешать позу клипа в момент t к позе out с долей w (0 — out без изменений, 1 — поза клипа).
+function BossClips.BlendInto(rig: any, clip: Clip, t: number, w: number, out: Pose): Pose
+	if w <= 0 then
+		return out
+	end
+	local a, b, alpha = framesAt(clip, t)
+	for _, part in rig.Order do
+		local cf = a[part]:Lerp(b[part], alpha)
+		local base = out[part]
+		out[part] = if base and w < 1 then base:Lerp(cf, w) else cf
+	end
+	return out
+end
+
 local function play(rig: any, name: string, t: number): Pose
 	return BossClips.At(rig, BossClips.Get(rig, name), t)
 end

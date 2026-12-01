@@ -8,7 +8,8 @@
 -- стражи сейфа, корона императора; ось вращения колёс и пропеллера — axis из скелета. Режимы:
 -- Wander (у босса: ноги шагают, когда идёт), Catch (мини-игра: живее, присед перед уклонением), Calm (экспонат на
 -- постаменте: медленно и вполовину), Held (в руках: «трепыхание»). Результат — Transform суставов Motor6D (имя
--- мотора = имя части, Util/ItemFactory). Ни от чего не зависит; вызывает Controllers/CreatureController.
+-- мотора = имя части, Util/ItemFactory). Монстры D78 со своими клипами (rig.Clips) — не по ролям, а клипами покоя,
+-- шага, бега и сопротивления (раздел ниже). Зависит от Shared/BossClips; вызывает Controllers/CreatureController.
 
 local CreatureAnim = {}
 
@@ -62,6 +63,7 @@ local ROLES: { [string]: Role } = {
 	lift = { axis = X, deg = 0, freq = 0.6, kind = "open", shift = Vector3.new(0, 0.18, 0) },
 	stand = { axis = Y, deg = 0, freq = 0, kind = "none" },
 	glow = { axis = Y, deg = 0, freq = 0, kind = "none" }, -- стекло фонаря: неподвижно, светится (ItemFactory)
+	coil = { axis = X, deg = 0, freq = 0, kind = "none" }, -- спирали Автомата-пожирателя (D78): движет клип корпуса
 
 	-- Существа «особого внимания» (D54, правила владельца; роли — SPECIAL_ROLES scripts/creature_rigs_to_luau.py).
 	-- own — ось и размах роли (пробная поза D54 направления не задаёт).
@@ -168,6 +170,119 @@ export type Rig = {
 
 local phases: { [string]: number } = {} -- фазы частей текущего вызова (для follow): Transforms не уступает поток
 
+-- ── Монстры D78 с клипами (rig.Clips, Config/MonsterClips): режим → клип ────────────────────────────────────────────
+-- Calm (постамент, этаж) — покой в полную силу и темп 1 (решение владельца 2026-12-01); Wander — шаг, пока идёт,
+-- быстрее шага — бег; Catch — покой, бег только на рывке уклонения; Flee — бег, стоя — покой; Held — сопротивление.
+-- Темп клипов шага и бега — скорость / скорость опоры клипа (ClipSpeed), в пределах RateMin…RateMax. Смена клипа —
+-- плавно за Blend. Состояние (веса и свои часы клипов) — gait у каждого существа (CreatureAnim.NewGait); без него —
+-- один клип по режиму по общему времени (проверки, предпросмотр).
+local CLIP_NAMES = { "idle", "walk", "run", "struggle" }
+local CLIP = {
+	Blend = 0.25, -- секунд на смену клипа (как BLEND у боссов)
+	RateMin = 0.6,
+	RateMax = 1.6,
+	Still = 0.05, -- стад/с: медленнее — стоит
+	Dash = 1.5, -- стад/с: мини-игра — быстрее только рывок уклонения (замах и присед — покой)
+}
+
+local BossClips = require(script.Parent.BossClips)
+
+export type Gait = {
+	weight: { [string]: number },
+	rate: { [string]: number },
+	clock: { [string]: number },
+	scale: number, -- масштаб модели (ScaleTo не масштабирует Transform моторов — сдвиги клипа умножаются на него)
+}
+
+-- Состояние походки существа: веса клипов (вначале — покой), свои часы клипов со сдвигом фазы по зерну.
+function CreatureAnim.NewGait(seed: number): Gait
+	local offset = ((seed % 997) * 0.618) % 1 * 10
+	local g: Gait = { weight = {}, rate = {}, clock = {}, scale = 1 }
+	for _, name in CLIP_NAMES do
+		g.weight[name] = if name == "idle" then 1 else 0
+		g.rate[name] = 1
+		g.clock[name] = offset
+	end
+	return g
+end
+
+-- Целевой клип и его темп по режиму и скорости существа (стад/с, по земле).
+local function clipFor(rig: any, mode: string, moving: boolean, speed: number): (string, number)
+	local cs = rig.ClipSpeed or {}
+	local function rateBy(name: string): number
+		local base = cs[name]
+		return if base and base > 0 then math.clamp(speed / base, CLIP.RateMin, CLIP.RateMax) else 1
+	end
+	if mode == "Held" then
+		return "struggle", 1
+	elseif mode == "Calm" then
+		return "idle", 1
+	elseif mode == "Catch" then
+		local dash = moving and speed > CLIP.Dash
+		return if dash then "run" else "idle", if dash then rateBy("run") else 1
+	elseif mode == "Flee" then
+		return if moving and speed > CLIP.Still then "run" else "idle", if moving then rateBy("run") else 1
+	end
+	if not moving or speed <= CLIP.Still then
+		return "idle", 1
+	elseif cs.walk and speed > cs.walk * CLIP.RateMax then
+		return "run", rateBy("run")
+	end
+	return "walk", rateBy("walk")
+end
+
+-- Шаг походки на dt секунд: вес целевого клипа растёт, остальных — гаснет; часы всех клипов идут своим темпом.
+function CreatureAnim.StepGait(g: Gait, rig: any, mode: string, moving: boolean, speed: number, dt: number)
+	local target, rate = clipFor(rig, mode, moving, speed)
+	g.rate[target] = rate
+	local k = math.clamp(dt / CLIP.Blend, 0, 1)
+	for _, name in CLIP_NAMES do
+		local w = g.weight[name]
+		g.weight[name] = if name == target then math.min(w + k, 1) else math.max(w - k, 0)
+		g.clock[name] += dt * g.rate[name]
+	end
+end
+
+local function clipTransforms(
+	rig: any,
+	seed: number,
+	t: number,
+	mode: string,
+	moving: boolean,
+	out: { [string]: CFrame },
+	gait: Gait?
+)
+	if not gait then
+		local name = clipFor(rig, mode, moving, if moving then math.huge else 0)
+		local offset = ((seed % 997) * 0.618) % 1 * 10
+		return BossClips.AtInto(rig, BossClips.Get(rig, name), t + offset, out)
+	end
+	-- взвешенная смесь: первый клип с весом — как есть, следующие — подмешиваются долей w / (сумма до них)
+	local total = 0
+	for _, name in CLIP_NAMES do
+		local w = gait.weight[name]
+		if w > 1e-3 then
+			total += w
+			local clip = BossClips.Get(rig, name)
+			if total == w then
+				BossClips.AtInto(rig, clip, gait.clock[name], out)
+			else
+				BossClips.BlendInto(rig, clip, gait.clock[name], w / total, out)
+			end
+		end
+	end
+	if total == 0 then
+		BossClips.AtInto(rig, BossClips.Get(rig, "idle"), gait.clock.idle, out)
+	end
+	local s = gait.scale
+	if s ~= 1 then
+		for name, cf in out do
+			out[name] = cf.Rotation + cf.Position * s
+		end
+	end
+	return out
+end
+
 -- Transform суставов существа rig в момент t: out[имя части] = CFrame (повторно используется таблица out).
 -- moving — существо идёт (ноги шагают быстрее), dodge — присед перед уклонением (−1…1); view — направление к зрителю
 -- в осях модели (лицо — +Z; без него стражи просто оглядываются).
@@ -179,8 +294,12 @@ function CreatureAnim.Transforms(
 	moving: boolean,
 	dodge: number,
 	out: { [string]: CFrame },
-	view: Vector3?
+	view: Vector3?,
+	gait: Gait?
 ): { [string]: CFrame }
+	if (rig :: any).Clips then
+		return clipTransforms(rig, seed, t, mode, moving, out, gait)
+	end
 	local m = MODES[mode] or MODES.Wander
 	local yaw = math.rad(rig.Yaw or 0)
 	local turn = if yaw ~= 0 then CFrame.Angles(0, yaw, 0) else nil

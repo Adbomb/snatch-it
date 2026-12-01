@@ -122,8 +122,28 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 		seed += string.byte(itemId :: string, i) * i
 	end
 	local handle = {}
+	-- монстры D78 со своими клипами: сопротивление (struggle) с темпом по силе борьбы, спокойно — покой; размах клипа
+	-- не раздувается (колени не выходят за пределы D78), сдвиги — в масштабе модели (сцена поимки её увеличивает)
+	local gait = if rig and rig.Clips then CreatureAnim.NewGait(seed) else nil
+	local lastT: number? = nil
 	function handle.Pose(_self: Joints, t: number, effort: number, view: Vector3?)
 		local e = math.clamp(effort, 0, 1.4)
+		if rig and gait then
+			local dt = if lastT then math.clamp(t - lastT, 0, 0.1) else 0
+			lastT = t
+			local mode = if e > 0.3 then "Held" else "Calm"
+			CreatureAnim.StepGait(gait, rig, mode, false, 0, dt)
+			gait.rate.struggle = 1 + e
+			gait.scale = model:GetScale()
+			CreatureAnim.Transforms(rig, seed, t, mode, false, 0, out, view, gait)
+			for name, cf in out do
+				local motor = motors[name]
+				if motor then
+					motor.Transform = cf
+				end
+			end
+			return
+		end
 		if rig then
 			CreatureAnim.Transforms(rig, seed, t * (1 + e), if e > 0.3 then "Held" else "Catch", e > 0.5, 0, out, view)
 			for name, cf in out do

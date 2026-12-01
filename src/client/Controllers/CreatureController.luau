@@ -12,6 +12,7 @@
 -- во время своей поимки обводок нет. Highlight на детали обводит только её саму, а блоки существа — дети невидимого
 -- корня: на время обводки блоки у этого клиента лежат в модели «Outline» внутри корня (её и обводит Highlight), потом
 -- возвращаются в корень — копия экспоната (PresentationController) и сервер видят прежнее устройство.
+-- Монстры D78 с клипами (rig.Clips): у каждого своё состояние походки (CreatureAnim.Gait) — клип по режиму и скорости.
 -- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Config/Items, Config/CreatureRigs, Config/GameConfig,
 -- Config/UITokens.
 
@@ -50,6 +51,10 @@ type Entry = {
 	outline: Highlight?,
 	group: Model?, -- модель «Outline» с блоками на время обводки
 	added: RBXScriptConnection?, -- дошедшие позже суставы и сварка меша (модель приходит на клиент по частям)
+	gait: CreatureAnim.Gait?, -- монстры D78 с клипами: веса и часы клипов (у прочих nil)
+	lastAt: number?, -- время прошлого обновления позы (скорость существа для темпа шага и бега)
+	lastOffset: Vector3?,
+	speed: number,
 }
 
 local tracked: { [BasePart]: Entry } = {}
@@ -171,7 +176,12 @@ local function track(root: BasePart)
 		hidden = false,
 		odd = seed % 2 == 1,
 		looks = false,
+		gait = nil,
+		speed = 0,
 	}
+	if entry.rig and entry.rig.Clips then
+		entry.gait = CreatureAnim.NewGait(seed)
+	end
 	-- Сустав или сварка меша: модель приходит на клиент по частям, поэтому их собирают и сейчас, и по мере прихода
 	-- (иначе у части существ навсегда двигались только ноги — те, что успели дойти к первому кадру).
 	local function adopt(d: Instance)
@@ -258,10 +268,21 @@ local function step(dt: number)
 			local pose = CreatureMotion.Pose(p, now)
 			root.CFrame = CreatureMotion.WorldCFrame(home, pose) * CFrame.new(0, root.Size.Y / 2, 0)
 			mode, moving, dodge = p.mode, pose.moving, pose.dodge
+			if entry.gait then
+				-- скорость по земле — от прошлого обновления (дальние обновляются через кадр); скачки времени — мимо
+				local last, lastAt = entry.lastOffset, entry.lastAt
+				local gap = if lastAt then now - lastAt else 0
+				if last and gap > 0 and gap < 0.5 then
+					local d = pose.offset - last
+					entry.speed = Vector3.new(d.X, 0, d.Z).Magnitude / gap
+				end
+				entry.lastOffset, entry.lastAt = pose.offset, now
+			end
 		else
 			setHidden(entry, false)
 			local placed = root:GetAttribute("Slot") ~= nil or root:GetAttribute("TowerFloor") ~= nil -- постамент, этаж
 			mode = if root.Anchored and placed then "Calm" else "Held"
+			entry.speed, entry.lastOffset, entry.lastAt = 0, nil, nil
 		end
 		if entry.rig then
 			-- к зрителю — в осях модели (скелет смотрит в +Z, корень — в −Z: поворот на 180°)
@@ -270,7 +291,13 @@ local function step(dt: number)
 				local l = root.CFrame:PointToObjectSpace(eye)
 				view = Vector3.new(-l.X, l.Y, -l.Z)
 			end
-			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, dodge, entry.out, view)
+			local gait = entry.gait
+			if gait then
+				local model = root.Parent
+				gait.scale = if model and model:IsA("Model") then model:GetScale() else 1
+				CreatureAnim.StepGait(gait, entry.rig, mode, moving, entry.speed, dt * (if dist > NEAR then 2 else 1))
+			end
+			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, dodge, entry.out, view, gait)
 			for name, cf in entry.out do
 				local motor = entry.motors[name]
 				if motor then
