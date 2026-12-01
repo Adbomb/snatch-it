@@ -1,0 +1,290 @@
+{
+ "windows": [
+  {
+   "window": [
+    15,
+    25
+   ],
+   "tempo": 139.7,
+   "key": "G мажор",
+   "key_r": 0.91,
+   "bass_share": 0.141,
+   "perc_share": 0.29
+  },
+  {
+   "window": [
+    20,
+    30
+   ],
+   "tempo": 143.6,
+   "key": "G мажор",
+   "key_r": 0.87,
+   "bass_share": 0.14,
+   "perc_share": 0.207
+  },
+  {
+   "window": [
+    25,
+    35
+   ],
+   "tempo": 143.6,
+   "key": "C мажор",
+   "key_r": 0.81,
+   "bass_share": 0.099,
+   "perc_share": 0.179
+  },
+  {
+   "window": [
+    30,
+    40
+   ],
+   "tempo": 143.6,
+   "key": "F мажор",
+   "key_r": 0.67,
+   "bass_share": 0.081,
+   "perc_share": 0.153
+  },
+  {
+   "window": [
+    35,
+    45
+   ],
+   "tempo": 73.8,
+   "key": "G минор",
+   "key_r": 0.65,
+   "bass_share": 0.109,
+   "perc_share": 0.213
+  },
+  {
+   "window": [
+    40,
+    50
+   ],
+   "tempo": 103.4,
+   "key": "G мажор",
+   "key_r": 0.51,
+   "bass_share": 0.122,
+   "perc_share": 0.332
+  },
+  {
+   "window": [
+    70,
+    80
+   ],
+   "tempo": 143.6,
+   "key": "A# мажор",
+   "key_r": 0.79,
+   "bass_share": 0.046,
+   "perc_share": 0.063
+  },
+  {
+   "window": [
+    75,
+    85
+   ],
+   "tempo": 103.4,
+   "key": "G минор",
+   "key_r": 0.69,
+   "bass_share": 0.092,
+   "perc_share": 0.214
+  }
+ ],
+ "tempo_median": 141.6,
+ "key_votes": {
+  "G мажор": 3,
+  "C мажор": 1,
+  "F мажор": 1,
+  "G минор": 2,
+  "A# мажор": 1
+ },
+ "bass_share": 0.104,
+ "perc_share": 0.206,
+ "instruments": [
+  {
+   "instrument": "pizzicato strings",
+   "weight": 0.599,
+   "sim": 0.254
+  },
+  {
+   "instrument": "tambourine",
+   "weight": 0.106,
+   "sim": 0.199
+  },
+  {
+   "instrument": "shaker",
+   "weight": 0.088,
+   "sim": 0.203
+  },
+  {
+   "instrument": "banjo",
+   "weight": 0.066,
+   "sim": 0.201
+  },
+  {
+   "instrument": "hand claps",
+   "weight": 0.057,
+   "sim": 0.18
+  },
+  {
+   "instrument": "electronic drum machine",
+   "weight": 0.029,
+   "sim": 0.165
+  },
+  {
+   "instrument": "steel drums",
+   "weight": 0.013,
+   "sim": 0.184
+  },
+  {
+   "instrument": "kalimba",
+   "weight": 0.006,
+   "sim": 0.138
+  },
+  {
+   "instrument": "flute",
+   "weight": 0.006,
+   "sim": 0.15
+  },
+  {
+   "instrument": "xylophone",
+   "weight": 0.006,
+   "sim": 0.132
+  },
+  {
+   "instrument": "marimba",
+   "weight": 0.006,
+   "sim": 0.133
+  },
+  {
+   "instrument": "ukulele",
+   "weight": 0.004,
+   "sim": 0.136
+  },
+  {
+   "instrument": "tuba",
+   "weight": 0.003,
+   "sim": 0.136
+  },
+  {
+   "instrument": "trumpet",
+   "weight": 0.002,
+   "sim": 0.131
+  },
+  {
+   "instrument": "8-bit chiptune",
+   "weight": 0.002,
+   "sim": 0.123
+  },
+  {
+   "instrument": "electric bass",
+   "weight": 0.002,
+   "sim": 0.125
+  },
+  {
+   "instrument": "string section",
+   "weight": 0.001,
+   "sim": 0.126
+  },
+  {
+   "instrument": "brass section",
+   "weight": 0.001,
+   "sim": 0.124
+  },
+  {
+   "instrument": "music box",
+   "weight": 0.001,
+   "sim": 0.103
+  },
+  {
+   "instrument": "bells",
+   "weight": 0.001,
+   "sim": 0.123
+  },
+  {
+   "instrument": "upright bass",
+   "weight": 0.001,
+   "sim": 0.12
+  },
+  {
+   "instrument": "synth bass",
+   "weight": 0.001,
+   "sim": 0.099
+  },
+  {
+   "instrument": "recorder",
+   "weight": 0.0,
+   "sim": 0.111
+  },
+  {
+   "instrument": "toy piano",
+   "weight": 0.0,
+   "sim": 0.099
+  },
+  {
+   "instrument": "glockenspiel",
+   "weight": 0.0,
+   "sim": 0.078
+  },
+  {
+   "instrument": "clarinet",
+   "weight": 0.0,
+   "sim": 0.088
+  },
+  {
+   "instrument": "electric guitar",
+   "weight": 0.0,
+   "sim": 0.059
+  },
+  {
+   "instrument": "synth lead",
+   "weight": 0.0,
+   "sim": 0.077
+  },
+  {
+   "instrument": "synth pad",
+   "weight": 0.0,
+   "sim": 0.068
+  },
+  {
+   "instrument": "accordion",
+   "weight": 0.0,
+   "sim": 0.086
+  },
+  {
+   "instrument": "whistling",
+   "weight": 0.0,
+   "sim": 0.073
+  },
+  {
+   "instrument": "acoustic drum kit",
+   "weight": 0.0,
+   "sim": 0.041
+  },
+  {
+   "instrument": "piano",
+   "weight": 0.0,
+   "sim": 0.067
+  },
+  {
+   "instrument": "square wave chiptune lead",
+   "weight": 0.0,
+   "sim": 0.029
+  },
+  {
+   "instrument": "acoustic guitar",
+   "weight": 0.0,
+   "sim": 0.027
+  },
+  {
+   "instrument": "vocal choir",
+   "weight": 0.0,
+   "sim": 0.023
+  },
+  {
+   "instrument": "harmonica",
+   "weight": 0.0,
+   "sim": 0.005
+  }
+ ],
+ "rss_gb": 2.44
+}

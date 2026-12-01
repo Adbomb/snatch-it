@@ -1,0 +1,205 @@
+{
+ "note": "Музыка лобби «как в видео» (2026-12-01): первый проход — 20 треков APM по 12 с, по 2 на запись; from — с какой секунды трека, at — момент в записи",
+ "batches": [
+  [
+   {
+    "id": 1847769780,
+    "name": "Cheeky Housewives A",
+    "dur": 108,
+    "desc": "\"Busy and animated pizzicato strings with quirky whistle and triangle loop, marimba bridge. 140 bpm (Cmaj) - Suggested for Lively, Animals - Zoo and Animals - funny\"\r",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9048568291,
+    "name": "Daily Routine B",
+    "dur": 124,
+    "desc": "Uptempo upbeat motivational Pop Rock rhythm underscore for everyday living, light sports and fun. 144 bpm (Cmaj) - Suggested for Lifestyle - Cars, Lifestyle - general, Propulsive and Teen Culture",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9046274992,
+    "name": "Shiny Life A",
+    "dur": 101,
+    "desc": "Minimalist acoustic bed with pizzicato strings, piano and light percussion. Repetitive patterns for bright, lighthearted and playful images. Remembering positive moments in life. 130 bpm (Fmaj) - Sugg",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9046273838,
+    "name": "Frolic Little Pets A",
+    "dur": 96,
+    "desc": "Playful, frolicking and whimsical pets and zoo animals. Humorous strings and woodwinds with bouncy mallets. Comedy with a light quirky Bolero touch. 130 bpm (Dmaj) - Suggested for Animals - Funny",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 1839965875,
+    "name": "Banjo Ben",
+    "dur": 66,
+    "desc": "\"Upbeat, happy, jovial country-style with banjos and pizzicato strings\"\r",
+    "from": 12.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9044709661,
+    "name": "Joyous Cha Cha",
+    "dur": 128,
+    "desc": "Underscore - MEDIUM - Dynamic, Sunny Cha Cha with Electric Guitar, Pizzicato Strings, Percussion, Organ - with Built-In Edit Points - for Reality TV, Light Entertainment",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9044669010,
+    "name": "Cheerful Children",
+    "dur": 85,
+    "desc": "Bass and Drums - MEDIUM-FAST - Upbeat, Repetitive Upright Bass and Drums with Claps for Daytime TV, Light Entertainment",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9044672176,
+    "name": "Playful Boogie",
+    "dur": 93,
+    "desc": "Underscore - MEDIUM-FAST - Driving, Repetitive Boogie with Upright Bass, Percussion, Claps for Light Comedy, Family Movie",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9043323476,
+    "name": "Woodland Walks",
+    "dur": 89,
+    "desc": "Light, playful, positive. Delicate pizzicato strings drive along with bright, reflective piano and percussion. Sentimental moments become adventurous, lightly determined and carefree. Innocent and liv",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9043322884,
+    "name": "Business As Usual",
+    "dur": 109,
+    "desc": "Positive, lively, uplifting. Pizzicato strings layer and weave reflectively. Delicate beginnings build with subtle percussion, bowed melodies and woodwind flourishes. Happy and elegant contemporary cl",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9043323481,
+    "name": "Exploration",
+    "dur": 112,
+    "desc": "Playful, positive, light. Reflective yet driving pizzicato string melodies are joined by lyrical, curious piano. Tentative beginnings become more confident, with uplifting, hopeful short strings bring",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9044769477,
+    "name": "Summer Fair (a)",
+    "dur": 163,
+    "desc": "Lively, sunny pastoral cue with a contented feel, featuring buoyant pizzicato and marcato strings, layered staccato vocal synth, elegant pianos, comforting woodwind melodies, tuned percussion and soar",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9043323553,
+    "name": "Taking Shape",
+    "dur": 136,
+    "desc": "Industrious, playful, hopeful. Delicate ticking percussion with lively pizzicato strings move through determined and emotive moments. Woodwind, piano and synth swells join, bringing a fun, happy feel.",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9046511900,
+    "name": "A Happy Rendezvous Underscore C",
+    "dur": 111,
+    "desc": "Positive, lively, light. Lovely, minimal string and piano underscore. Bright pizzicato strings weave and dance with happy, reflective piano melodies. Lighthearted sections with a whirling, fairground ",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9040171127,
+    "name": "Tiny Crafts (b)",
+    "dur": 111,
+    "desc": "Light, curious tasking cue with gentle pizzicato strings, soft shakers, acoustic guitar and celeste",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9038448572,
+    "name": "Jazzy Frenzy",
+    "dur": 118,
+    "desc": "Main No Drums - FAST - Upbeat, Lively Swing with Gypsy Acoustic Guitar, Pizz Strings, Percussion, Snaps for Light Comedy, French Comedy",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 9047837288,
+    "name": "Playful Promenade",
+    "dur": 144,
+    "desc": "Comedy. Childish, Carefree & Cheerful. Orchestra, Bassoon & Acoustic Guitar.",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9046048678,
+    "name": "Banjo Modjo",
+    "dur": 61,
+    "desc": "60 secs light version, electro-folk, quirky, fun and full of beans, with a playful banjo. Optimistic and driving guitars, catchy flute.",
+    "from": 12.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ],
+  [
+   {
+    "id": 1839965792,
+    "name": "A Short Interlude",
+    "dur": 72,
+    "desc": "\"Kitsch, charming, bright and happy pizzicato and vibes\"\r",
+    "from": 20.0,
+    "at": 1.0,
+    "len": 12.0
+   },
+   {
+    "id": 9046514919,
+    "name": "Weekend Activites Underscore C",
+    "dur": 94,
+    "desc": "Positive, light, happy. Bright underscore version. Playful pizzicato strings weave with piano and reflective woodwind. Melodies build and weave, pulling back to an upbeat yet minimal bridge. Bright an",
+    "from": 20.0,
+    "at": 14.0,
+    "len": 12.0
+   }
+  ]
+ ]
+}

@@ -49,6 +49,11 @@ TARGETS = {
                                 "magic", "stinger", "impact"], "len": (0.4, 4.0), "type": "SoundEffect"},
     "M_music": {"words": ["happy", "kids", "cheerful", "playful", "bouncy", "cartoon", "ukulele", "marimba", "fun",
                           "sunny", "upbeat", "game"], "len": (30.0, 400.0), "type": "Music"},
+    # музыка лобби «как в видео» (2026-12-01, scripts/audio/music_analysis.json): ~144 BPM, мажор, ведут пиццикато
+    # струнных, бубен/шейкер, банджо, хлопки, лёгкий бит
+    "M2_music": {"words": ["pizzicato", "pizzicato comedy", "quirky", "playful", "cartoon", "comedy", "banjo",
+                           "bouncy", "mischief", "sneaky", "whimsical", "happy kids", "fun", "silly", "cheeky"],
+                 "len": (30.0, 400.0), "type": "Music"},
     # проба 2026-12-01 (владелец): шаг шкалы и «Идеально!» — по 3 разных вида; треск земли при броске — 3 вида
     "P_step_pop": {"words": ["cartoon pop", "bubble pop", "pop", "bubble", "plop", "mouth pop"], "len": (0.03, 1.0),
                    "type": "SoundEffect"},

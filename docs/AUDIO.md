@@ -297,6 +297,27 @@ ElevenLabs совпадений не было. Взяты бесплатные �
   119164260319324, Алмазный 89835370761849; босс — v3.
 - Шаг шкалы и «Идеально!» — пока Kenney; новая проба по 3 вида — в листе выбора.
 
+## Проба 2026-12-01: шаг шкалы, «Идеально!», треск земли; музыка лобби
+
+Лист выбора — `reports/2026-12-01_1725_vybor-zvukov-tresk-muzyka` (`scripts/audio/choice_sheet.py`), расписание
+записи — `scripts/audio/pse_trial2.json` (3 записи Studio, громкость Sound 0.5). Только ProSoundEffects, по названию.
+
+| Звук | A | B | C |
+|---|---|---|---|
+| шаг шкалы (лестница 12 шагов) | Boink Wet Suction Pop Blip Hollow 3 — 9113537815 | Temple Block Small Wooden Pinging Impacts 10 — 9119982410 | Switch Click On Or Off Toggle Button 2 — 9119717523 |
+| «Идеально!» | Graphic Tings Sharp Metallic Hits Tonal Ring — 9125594498 | Mouth Pop 9117020129 + Synth Sparkle Tone Burst 4 9119834248 | Music Box Single Notes 3 ×3 вверх — 9117042092 |
+| треск земли | Shale Break Low End Crackling Rock 9 — 9119050286 (в игре до выбора) | Rock Crack Crackling Debris Splattering 1 — 9118582938 | Big Thuds Wall Impact 6 9113437833 + Shale Break 14 9119037886 |
+
+Уровни записи (RMS звучащей части при Sound 0.5): треск A −19.9, B −29.8, C −25.0 дБ; «Идеально!» A −23.4, B −29.5,
+C −25.2 дБ. Громкость в игре — по правилу раздела выше.
+
+**Музыка лобби «как в видео».** Разбор образца (`scripts/audio/music_analyze.py` → `music_analysis.json`): ~144 BPM,
+мажор (соль/до), ведут пиццикато струнных, бубен и шейкер, хлопки, банджо; бас ~10 %, ударные ~21 % энергии. Поиск
+APM — 1 739 треков (`library_search.py M2_music`), 20 записаны в Studio (`music_batches.json`, ~24 мин записи),
+ранжирование `music_rank.py` (CLAP к образцу + темп + пиццикато). Топ-5: Woodland Walks 9043323476, Shiny Life A
+9046274992, Exploration 9043323481, A Short Interlude 1839965792, Cheeky Housewives A 1847769780. В игру — после выбора
+владельца.
+
 ## Запросы к ElevenLabs и расход
 
 Всего запросов: 166; расход по заголовкам ответа (`character-cost`): **2312 кредитов** (бюджет шага — 20 000). У музыки стоимость в заголовках ответа не приходит — смотреть в кабинете ElevenLabs.

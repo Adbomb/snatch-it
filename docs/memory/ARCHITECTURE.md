@@ -197,6 +197,9 @@
   Lightning, FloorCracks, Pebbles), числа — `Throw.Show.Epic`, `Throw.BossAct` (Flicker, RoarZoom, Plans, FinalSlow,
   MinFace); позы редкого — `POSES` в `ThrowController`, жест ног — `CaptureFx.Gesture.legs`; тон вспышек —
   `ThrowHud.FlashTone` (≤ `UITokens.Throw.FlashMax`). Объявления узнают свой сервер по `AnnounceService.ServerId()`.
+  Треск земли при броске (D77) — `World/GroundCrack.Play(папка, ноги, сила, облегчённый, исключения, away)` → шаг fx;
+  у бросающего — из `ThrowController.Press` (через `Throw.Crack.Delay`), у остальных — из `ThrowFlightController`
+  (`ThrowFlight.quality`); звук `Capture.GroundCrack`. Звуки библиотеки в дорожке — `TrackLibrary` {t, id, volume, stop}.
   Отчёты для дизайнера — `scripts/review/review_image.py`, `review_video.py` → snatch-it-review.
   Камера второго акта — планы (`hitShot` на ударах звука, `shotFrame`): wide / face / medium / close / pull, числа —
   `Throw.BossAct` (MinHold, FaceTurn, FaceShare, FaceLow, FaceUp, MidLow, MaxRoot, CaughtHold, Card); голова — деталь
