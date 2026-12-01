@@ -1,0 +1,218 @@
+-- Сцена поимки D79: чистые правила показа (без Instance) для клиента и проверок; исход уже решён сервером (ThrowResult),
+-- здесь только «как показать».
+--   Tier(result)        — ступень первого акта: "Common" | "Rare" | "Epic" (старшая из «существо» и «этаж»; босс в
+--                         первом акте — ступень существа);
+--   BossTier            — ступень второго акта ("Boss");
+--   Signal(result)      — чем красить экран: этаж или существо (цвет не ниже старшего из двух), { tier, source, key,
+--                         color };
+--   Timeline(tier)      — метки сцены, секунды по часам сцены от удара Ловибума (у босса — от начала второго акта);
+--   Order(tier)         — те же метки по порядку;
+--   Duration(tier)      — длина сцены в настоящем времени (с остановкой кадра и замедлением);
+--   Locomotion(rig)     — как монстр бежит: "legs" | "wheels" | "float" | "glide" (по ролям частей CreatureRigs);
+--   SkipAllowed(tier, t) — можно ли пропустить касанием через t секунд.
+-- Проверка — scripts/lune/check_capture_scene.luau.
+-- Зависит от Config/Throw (Show.Scene, Show.Capture, Show.BossAct), Config/CaptureVfx (Grade), Config/Rarities,
+-- Config/FloorRarity, Config/UITokens (цвета ступеней, слои раскрытия).
+
+local Config = script.Parent.Config
+local CaptureVfx = require(Config.CaptureVfx)
+local FloorRarity = require(Config.FloorRarity)
+local Rarities = require(Config.Rarities)
+local Throw = require(Config.Throw)
+local UITokens = require(Config.UITokens)
+
+local Show = Throw.Show
+local Scene = Show.Scene
+
+local CaptureScene = {}
+
+CaptureScene.BossTier = "Boss"
+-- Ступени первого акта от тихой к эпичной.
+CaptureScene.Tiers = { "Common", "Rare", "Epic" }
+
+local function rank(tier: string): number
+	return table.find(CaptureScene.Tiers, tier) or 1
+end
+
+-- Ступень одного признака: существо (kind = "Creatures") или этаж (kind = "Floors").
+local function tierOf(kind: string, key: string): string
+	for i = #CaptureScene.Tiers, 2, -1 do
+		local name = CaptureScene.Tiers[i]
+		local set = Scene.Tiers[name][kind]
+		if set and set[key] == true then
+			return name
+		end
+	end
+	return "Common"
+end
+
+local function keysOf(result: any): (string, string)
+	local rarity = if type(result) == "table" and type(result.rarity) == "string" then result.rarity else nil
+	local floor = if type(result) == "table" and type(result.floor) == "string" then result.floor else nil
+	if rarity == nil or table.find(Rarities.Order, rarity) == nil then
+		rarity = Rarities.Order[1]
+	end
+	if floor == nil or table.find(FloorRarity.Order, floor) == nil then
+		floor = FloorRarity.Default
+	end
+	return rarity :: string, floor :: string
+end
+
+-- Ступень первого акта по результату броска (поля ThrowResult: rarity, floor). Мусор на входе — Common.
+function CaptureScene.Tier(result: any): string
+	local rarity, floor = keysOf(result)
+	local a, b = tierOf("Creatures", rarity), tierOf("Floors", floor)
+	return if rank(a) >= rank(b) then a else b
+end
+
+-- Источник цвета: старший из «существо» и «этаж»; при равных — этаж (как прежний показ). Ступень Common почти
+-- бесцветна — светло-серый Common лестницы Stud-UI.
+function CaptureScene.Signal(result: any): { tier: string, source: string, key: string, color: Color3 }
+	local rarity, floor = keysOf(result)
+	local a, b = tierOf("Creatures", rarity), tierOf("Floors", floor)
+	local tier = if rank(a) >= rank(b) then a else b
+	if tier == "Common" then
+		return { tier = tier, source = "none", key = "Common", color = UITokens.Rarity.Common.top }
+	end
+	if rank(b) >= rank(a) then
+		return { tier = tier, source = "floor", key = floor, color = UITokens.Throw.FloorColors[floor] }
+	end
+	return { tier = tier, source = "creature", key = rarity, color = UITokens.RarityColor(rarity) }
+end
+
+-- Втягивание до хлопка: «редкое» (позы сопротивления) — как прежнее полное шоу, иначе Pull ступени.
+local function pullOf(t: any): number
+	if t.Resist then
+		local c = Show.Capture
+		return c.Jerks * c.Jerk + c.Pull
+	end
+	return t.Pull
+end
+
+-- Метки первого акта в порядке сцены.
+local function firstAct(name: string): ({ [string]: number }, { string })
+	local t = Scene.Tiers[name]
+	local stagger = UITokens.Throw.Reveal.Stagger
+	local marks, order = {}, {}
+	local function mark(key: string, at: number)
+		marks[key] = at
+		table.insert(order, key)
+	end
+	mark("Land", 0)
+	mark("RunStart", t.LandHold)
+	mark("ToneStart", t.LandHold + t.ToneFrom * t.Run)
+	local cut = t.LandHold + t.Run
+	mark("Cut", cut) -- склейка: из глаз монстра на вид сбоку
+	local arrive = cut + t.Arrive
+	mark("Arrive", arrive) -- монстр встал на плиту
+	mark("Roll", arrive) -- начало счёта «1 из N» и имени по буквам (Roll = 0 — нет счёта)
+	local beat = arrive + t.Roll
+	mark("Beat", beat) -- такт тишины
+	local reveal = beat + t.Beat
+	mark("Reveal", reveal) -- удар раскрытия
+	mark("Plates", reveal + stagger.Plates)
+	mark("Name", reveal + stagger.Name)
+	mark("OneIn", reveal + stagger.OneIn)
+	local capture = reveal + t.Hold
+	mark("CaptureStart", capture)
+	local snap = capture + pullOf(t)
+	mark("Snap", snap) -- хлопок: существо внутри
+	for i = 1, t.Wobbles do
+		mark("Wobble" .. i, snap + i * t.WobblePause + (i - 1) * t.WobbleRock)
+	end
+	local click = snap + t.Wobbles * (t.WobblePause + t.WobbleRock)
+	mark("Click", click) -- щелчок с остановкой кадра
+	mark("End", click + t.After)
+	return marks, order
+end
+
+-- Метки второго акта (от его начала; как ThrowController.bossTimes и stepBoss).
+local function bossAct(): ({ [string]: number }, { string })
+	local b = Show.BossAct
+	local try3 = Scene.BossTry3
+	local marks, order = {}, {}
+	local function mark(key: string, at: number)
+		marks[key] = at
+		table.insert(order, key)
+	end
+	mark("Start", 0)
+	mark("Dim", b.Pause) -- «ЧТО-ТО ЕЩЁ…», свет гаснет
+	local fall = b.Pause + b.Dim
+	mark("Fall", fall)
+	local thud = fall + b.Fall
+	mark("Thud", thud) -- босс ударился о трассу
+	local fight = thud + b.Roar
+	mark("Fight", fight)
+	local t2 = fight + b.Tries[1]
+	mark("Try2", t2)
+	local t3 = t2 + b.Tries[2]
+	mark("Try3", t3)
+	mark("Hold", t3 + try3.Hold * b.Tries[3]) -- держится за край, замедление
+	mark("Yank", t3 + try3.Yank * b.Tries[3])
+	local caught = t3 + try3.Caught * b.Tries[3]
+	mark("Caught", caught) -- «ПОЙМАН!»
+	mark("Card", caught + b.CaughtHold)
+	mark("End", caught + b.CaughtHold + b.Card)
+	return marks, order
+end
+
+local function build(tier: string): ({ [string]: number }, { string })
+	if tier == CaptureScene.BossTier then
+		return bossAct()
+	end
+	return firstAct(if Scene.Tiers[tier] then tier else "Common")
+end
+
+-- Метки сцены ступени: { метка = секунды по часам сцены }.
+function CaptureScene.Timeline(tier: string): { [string]: number }
+	local marks = build(tier)
+	return marks
+end
+
+-- Метки ступени по порядку сцены.
+function CaptureScene.Order(tier: string): { string }
+	local _, order = build(tier)
+	return order
+end
+
+-- Длина сцены в настоящем времени: конец по часам сцены + остановка кадра на щелчке + то, на сколько замедление
+-- растягивает время (Time × (1 − множитель)).
+function CaptureScene.Duration(tier: string): number
+	local name = if tier == CaptureScene.BossTier or Scene.Tiers[tier] then tier else "Common"
+	local t = Scene.Tiers[name]
+	local marks = build(name)
+	local slow = 0
+	if t.Slow then
+		slow = t.Slow.Time * (1 - CaptureVfx.Grade[name].SlowScale)
+	end
+	return marks.End + t.HitStop + slow
+end
+
+-- Как монстр бежит в глазах: колёса → "wheels"; ноги (leg, tentacle) → "legs"; парит (float) → "float"; иначе
+-- (ползёт, скользит, нет рига) → "glide". Скрытые части (подставка) не в счёт.
+function CaptureScene.Locomotion(rig: any): string
+	local roles = {}
+	if type(rig) == "table" and type(rig.Parts) == "table" then
+		for _, part in rig.Parts do
+			if type(part) == "table" and not part.hidden and type(part.role) == "string" then
+				roles[part.role] = true
+			end
+		end
+	end
+	if roles.wheel then
+		return "wheels"
+	elseif roles.leg or roles.tentacle then
+		return "legs"
+	elseif roles.float then
+		return "float"
+	end
+	return "glide"
+end
+
+-- Пропуск касанием (ответ 3 владельца): обычная и редкая — сразу, эпичная и босс — не раньше SkipAfter секунд.
+function CaptureScene.SkipAllowed(tier: string, t: number): boolean
+	local s = Scene.Tiers[tier] or Scene.Tiers.Common
+	return type(t) == "number" and t == t and t >= s.SkipAfter
+end
+
+return CaptureScene

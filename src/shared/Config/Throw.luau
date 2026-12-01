@@ -181,8 +181,119 @@ return {
 			Share = 0.6,
 			BallShare = 0.3, -- после захлопа — план на Ловибум: он BallShare высоты кадра
 		},
+		-- Прежний показ (пока Scene.Pov = false): полное шоу — этажи FullFloors и существа FullCreatures. В новой сцене
+		-- (D79) их заменяет состав ступеней Scene.Tiers.*.Floors / Creatures; удаляются после «ок» на записи.
 		FullFloors = { Gold = true, Mythic = true, Diamond = true },
 		FullCreatures = { Legendary = true, Secret = true },
+		-- Сцена поимки D79 (решение владельца 2026-12-01; план — docs/CAPTURE_SCENE_PLAN.md, правила —
+		-- Shared/CaptureScene, проверка — scripts/lune/check_capture_scene.luau). Все времена — секунды по часам сцены
+		-- от удара Ловибума о трассу; замедление и остановка кадра растягивают только настоящее время.
+		Scene = {
+			-- false — прежний показ (Flight → Slide → Approach → Card → Capture); true — новая сцена D79
+			Pov = false,
+			-- Ступени эпичности (вариант Б «по частоте»): Epic — существо Creatures или этаж Floors; иначе Rare — так же;
+			-- иначе Common. Ступень — старшая из «существо» и «этаж». Босс в первом акте — ступень существа.
+			-- LandHold — Ловибум лежит до склейки в глаза монстра; Run — бег глазами; ToneFrom — тон экрана с этой доли
+			-- бега (не раньше 40 %); Arrive — вид сбоку: монстр добегает и встаёт на плиту; Roll — счёт «1 из N» и имя
+			-- по буквам до удара (0 — сразу слоями); Beat — такт тишины перед ударом раскрытия; Hold — раскрытие на
+			-- экране; Pull — втягивание до хлопка (Resist — «редкое» с позами сопротивления: Show.Capture.Jerks × Jerk +
+			-- Pull); Wobbles качаний: пауза WobblePause, качание WobbleRock; на последнем — щелчок с остановкой кадра
+			-- HitStop (не длиннее 0.33 с); After — итог после щелчка; Slow — одно замедление на пике (At — метка, Time —
+			-- секунд настоящего времени; множитель — CaptureVfx.Grade[ступень].SlowScale); SkipAfter — пропуск
+			-- касанием не раньше стольких секунд от удара (0 — сразу).
+			Tiers = {
+				Common = {
+					LandHold = 0.12,
+					Run = 0.8,
+					ToneFrom = 0.4,
+					Arrive = 0.25,
+					Roll = 0,
+					Beat = 0.15,
+					Hold = 0.6,
+					Pull = 0.75,
+					Resist = false,
+					Wobbles = 1,
+					WobblePause = 0.12,
+					WobbleRock = 0.22,
+					HitStop = 0.06,
+					After = 0.3,
+					Slow = false,
+					SkipAfter = 0,
+				},
+				Rare = {
+					Creatures = { Epic = true },
+					Floors = { Gold = true },
+					LandHold = 0.12,
+					Run = 1.2,
+					ToneFrom = 0.4,
+					Arrive = 0.35,
+					Roll = 0.6,
+					Beat = 0.2,
+					Hold = 1.2,
+					Pull = 1.0,
+					Resist = false,
+					Wobbles = 2,
+					WobblePause = 0.25,
+					WobbleRock = 0.3,
+					HitStop = 0.08,
+					After = 0.5,
+					Slow = false,
+					SkipAfter = 0,
+				},
+				Epic = {
+					Creatures = { Legendary = true, Secret = true },
+					Floors = { Mythic = true, Diamond = true },
+					LandHold = 0.12,
+					Run = 1.8,
+					ToneFrom = 0.4,
+					Arrive = 0.5,
+					Roll = 1.2,
+					Beat = 0.3,
+					Hold = 2.2, -- = Show.Card
+					Pull = 0, -- не используется: Resist
+					Resist = true,
+					Wobbles = 3,
+					WobblePause = 0.4, -- = Show.Capture.Pause
+					WobbleRock = 0.35, -- = Show.Capture.Rock
+					HitStop = 0.11,
+					After = 0.8,
+					Slow = { At = "Reveal", Time = 0.25 },
+					SkipAfter = 2,
+				},
+				-- второй акт босса — без изменений (BossAct); здесь только то, что нужно сцене D79
+				Boss = {
+					HitStop = 0.15,
+					Slow = { At = "Hold", Time = 0.6 }, -- = BossAct.FinalSlow
+					SkipAfter = 2, -- = BossAct.Skip
+				},
+			},
+			-- Метки второго акта внутри третьей попытки (доли Tries[3], как в ThrowController.stepBoss): держится за
+			-- край, рывок внутрь, «ПОЙМАН!».
+			BossTry3 = { Hold = 0.45, Yank = 0.62, Caught = 0.82 },
+			-- Бег глазами монстра (World/CapturePov; план §3.2): Speed — стад/с при росте Show.MonsterHeight; глаза — EyeShare роста,
+			-- камера на EyeBack стад позади глаз (лапы попадают в кадр); взгляд вниз на Pitch°; Steps шагов в секунду —
+			-- такт покачивания (Bob вверх-вниз и Sway вбок, стадов; Roll — крен, °) и звука шага; FOV FovFrom → FovTo
+			-- (Ловибум растёт — ощущение, что добегаешь); бег кончается, когда Ловибум — EndShare высоты кадра; старт не
+			-- ближе WallGap стад к стене каньона. Glide — без ног (колёса, улитки, парящие): плавное покачивание с
+			-- частотой Rate в секунду, без шагов. (Ключ Eyes, а не Pov: Pov — флаг новой сцены.)
+			Eyes = {
+				Speed = 13,
+				EyeShare = 0.8,
+				EyeBack = 0.6,
+				Pitch = -7,
+				Steps = 3,
+				Bob = 0.15,
+				Sway = 0.08,
+				Roll = 1.2,
+				FovFrom = 76,
+				FovTo = 68,
+				EndShare = 0.25,
+				WallGap = 6,
+				Glide = { Bob = 0.04, Sway = 0.03, Roll = 0.5, Rate = 1.2, Steps = 0 },
+			},
+			-- Сплющивание Ловибума на щелчке (ответ 15 — делаем): Wide × Flat за In с, возврат к 1 за Back с.
+			Squash = { Wide = 1.3, Flat = 0.7, In = 0.08, Back = 0.45 },
+		},
 		-- Без спойлера: капсула в руках и объявления — после показа у бросавшего, но не позже стольких секунд после
 		-- броска (игрок ушёл, клиент молчит). Самый долгий показ (босс) — около 35 с.
 		RevealAfter = 45,

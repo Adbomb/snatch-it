@@ -1,0 +1,448 @@
+--!nocheck
+-- Проверка сцены поимки D79 без Roblox Studio: ступени на всех парах «редкость существа × этаж» (5 × 6) и с боссом,
+-- источник цвета, метки сцены по порядку, бег глазами по ступеням, остановка кадра, план вспышек (≤ 3 в любую
+-- секунду, полноэкранная — не чаще раза в секунду), подсказки звука Sounds.Scene ссылаются на метки, длина обычной
+-- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск.
+-- Запуск из корня репозитория: lune run scripts/lune/check_capture_scene.luau.
+
+local process = require("@lune/process")
+
+local Env = require("./env")
+
+local CaptureVfx = Env.Require("ReplicatedStorage.Shared.Config.CaptureVfx")
+local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
+local FloorRarity = Env.Require("ReplicatedStorage.Shared.Config.FloorRarity")
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
+local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
+local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
+local UITokens = Env.Require("ReplicatedStorage.Shared.Config.UITokens")
+local CaptureScene = Env.Require("ReplicatedStorage.Shared.CaptureScene")
+
+local failed, passed = 0, 0
+local function check(ok: boolean, message: string)
+	if not ok then
+		print("  ОШИБКА " .. message)
+		failed += 1
+	else
+		passed += 1
+	end
+end
+local function near(a: number, b: number, eps: number): boolean
+	return math.abs(a - b) <= eps
+end
+
+local Show = Throw.Show
+local Scene = Show.Scene
+local TIERS = { "Common", "Rare", "Epic" }
+local ALL = { "Common", "Rare", "Epic", "Boss" }
+local RANK = { Common = 1, Rare = 2, Epic = 3 }
+
+print("· ступени (вариант Б, ответ 1 владельца)")
+local function expected(rarity: string, floor: string): string
+	local c = if rarity == "Legendary" or rarity == "Secret"
+		then "Epic"
+		elseif rarity == "Epic" then "Rare"
+		else "Common"
+	local f = if floor == "Mythic" or floor == "Diamond" then "Epic" elseif floor == "Gold" then "Rare" else "Common"
+	return if RANK[c] >= RANK[f] then c else f
+end
+check(
+	#Rarities.Order == 5 and #FloorRarity.Order == 6,
+	"лестницы: 5 редкостей существ и 6 этажей"
+)
+local counts = { Common = 0, Rare = 0, Epic = 0 }
+for _, rarity in Rarities.Order do
+	for _, floor in FloorRarity.Order do
+		local r = { itemId = "X", rarity = rarity, floor = floor, oneIn = 10 }
+		local tier = CaptureScene.Tier(r)
+		counts[tier] += 1
+		check(
+			tier == expected(rarity, floor),
+			("%s × %s → %s (ждали %s)"):format(rarity, floor, tier, expected(rarity, floor))
+		)
+		-- босс выпал: первый акт — ступень существа (ответ 2), второй — "Boss"
+		local b = table.clone(r)
+		b.boss = 3
+		check(
+			CaptureScene.Tier(b) == tier,
+			("%s × %s с боссом — та же ступень первого акта"):format(rarity, floor)
+		)
+		-- цвет: не ниже старшего из двух
+		local s = CaptureScene.Signal(r)
+		local ct, ft = expected(rarity, "Wood"), expected("Common", floor)
+		check(s.tier == tier, ("Signal %s × %s: ступень %s"):format(rarity, floor, s.tier))
+		if tier == "Common" then
+			check(
+				s.source == "none" and s.color == UITokens.Rarity.Common.top,
+				("%s × %s: почти без цвета"):format(rarity, floor)
+			)
+		elseif RANK[ct] > RANK[ft] then
+			check(
+				s.source == "creature" and s.key == rarity and s.color == UITokens.RarityColor(rarity),
+				("%s × %s: цвет существа"):format(rarity, floor)
+			)
+		else
+			check(
+				s.source == "floor" and s.key == floor and s.color == UITokens.Throw.FloorColors[floor],
+				("%s × %s: цвет этажа"):format(rarity, floor)
+			)
+		end
+		local src = if s.source == "floor"
+			then expected("Common", s.key)
+			elseif s.source == "creature" then expected(s.key, "Wood")
+			else "Common"
+		check(
+			RANK[src] >= math.max(RANK[ct], RANK[ft]),
+			("%s × %s: цвет не ниже старшего"):format(rarity, floor)
+		)
+	end
+end
+print(("  пар: Common %d, Rare %d, Epic %d"):format(counts.Common, counts.Rare, counts.Epic))
+check(CaptureScene.Tier({ rarity = "Common", floor = "Wood" }) == "Common", "Common × Wood — обычная")
+check(CaptureScene.Tier({ rarity = "Common", floor = "Gold" }) == "Rare", "Золотой этаж — редкая")
+check(CaptureScene.Tier({ rarity = "Epic", floor = "Wood" }) == "Rare", "Epic-существо — редкая")
+check(
+	CaptureScene.Tier({ rarity = "Rare", floor = "Marble" }) == "Common",
+	"Rare × Marble — обычная (вариант Б)"
+)
+check(CaptureScene.Tier({ rarity = "Secret", floor = "Wood" }) == "Epic", "Secret — эпичная")
+check(CaptureScene.Tier({ rarity = "Common", floor = "Diamond" }) == "Epic", "Алмазный — эпичная")
+check(
+	CaptureScene.Tier(nil) == "Common" and CaptureScene.Tier({ rarity = 5, floor = {} }) == "Common",
+	"мусор — Common"
+)
+check(CaptureScene.Tier({ rarity = "Legendary" }) == "Epic", "без этажа — Деревянный")
+check(CaptureScene.BossTier == "Boss", "BossTier = Boss")
+
+print("· ключи ступеней")
+local KEYS = {
+	"LandHold",
+	"Run",
+	"ToneFrom",
+	"Arrive",
+	"Roll",
+	"Beat",
+	"Hold",
+	"Pull",
+	"Wobbles",
+	"WobblePause",
+	"WobbleRock",
+	"HitStop",
+	"After",
+	"SkipAfter",
+}
+for _, name in TIERS do
+	local t = Scene.Tiers[name]
+	for _, key in KEYS do
+		check(type(t[key]) == "number" and t[key] >= 0, ("%s.%s — число ≥ 0"):format(name, key))
+	end
+	check(type(t.Resist) == "boolean", name .. ".Resist")
+	check(t.Slow == false or type(t.Slow) == "table", name .. ".Slow — false или таблица")
+end
+for _, name in ALL do
+	check(type(Scene.Tiers[name]) == "table", "ступень " .. name)
+	check(type(CaptureVfx.Grade[name]) == "table", "CaptureVfx.Grade." .. name)
+	check(type(UITokens.Throw.VignetteTier[name]) == "number", "UITokens.Throw.VignetteTier." .. name)
+	check(type(UITokens.Throw.VignettePulse[name]) == "number", "UITokens.Throw.VignettePulse." .. name)
+	check(type(GameConfig.Sounds.Scene[name]) == "table", "GameConfig.Sounds.Scene." .. name)
+	check(
+		Scene.Tiers[name].HitStop > 0 and Scene.Tiers[name].HitStop <= 0.33,
+		name .. ": остановка кадра ≤ 0.33 с"
+	)
+end
+
+print("· числа владельца (2026-12-01)")
+local T = Scene.Tiers
+check(Scene.Pov == false, "шаг 1: Scene.Pov = false — поведение игры не меняется")
+check(
+	T.Common.Run == 0.8 and T.Rare.Run == 1.2 and T.Epic.Run == 1.8,
+	"бег глазами 0.8 / 1.2 / 1.8 с (ответ 12)"
+)
+for _, name in TIERS do
+	check(T[name].Run >= 0.8 and T[name].Run <= 1.8, name .. ": бег в [0.8, 1.8]")
+	check(T[name].ToneFrom >= 0.4, name .. ": тон не раньше 40 % бега")
+	check(T[name].Beat >= 0.15 and T[name].Beat <= 0.3, name .. ": такт тишины 0.15–0.3 с")
+end
+check(
+	T.Common.Roll == 0 and T.Rare.Roll == 0.6 and T.Epic.Roll == 1.2,
+	"счёт «1 из N»: 0 / 0.6 / 1.2 с (ответ 5)"
+)
+check(
+	T.Common.SkipAfter == 0 and T.Rare.SkipAfter == 0 and T.Epic.SkipAfter == 2 and T.Boss.SkipAfter == 2,
+	"пропуск: 0 / 0 / 2 / 2 с (ответ 3)"
+)
+check(T.Boss.SkipAfter == Show.BossAct.Skip, "пропуск босса = BossAct.Skip")
+check(T.Common.Wobbles == 1 and T.Rare.Wobbles == 2 and T.Epic.Wobbles == 3, "качаний 1 / 2 / 3")
+check(
+	T.Common.Slow == false and T.Rare.Slow == false,
+	"замедления нет у обычной и редкой (ответ 4)"
+)
+check(
+	type(T.Epic.Slow) == "table" and T.Epic.Slow.At == "Reveal",
+	"эпичная: одно замедление — на ударе раскрытия"
+)
+check(T.Boss.Slow and T.Boss.Slow.Time == Show.BossAct.FinalSlow, "босс: замедление = BossAct.FinalSlow")
+check(
+	T.Epic.Resist == true and T.Common.Resist == false and T.Rare.Resist == false,
+	"позы сопротивления — только эпичная"
+)
+check(type(Scene.Pov) == "boolean", "Scene.Pov — флаг (блок бега — Scene.Eyes)")
+local Eyes = Scene.Eyes
+check(type(Eyes) == "table", "блок бега Scene.Eyes")
+if type(Eyes) == "table" then
+	check(Eyes.FovFrom == 76 and Eyes.FovTo == 68, "FOV бега 76 → 68 (ответ 6)")
+	for _, key in { "Speed", "EyeShare", "EyeBack", "Steps", "Bob", "Sway", "Roll", "EndShare", "WallGap" } do
+		check(type(Eyes[key]) == "number" and Eyes[key] > 0, "Eyes." .. key)
+	end
+	check(Eyes.EyeShare < 1 and Eyes.EndShare < 1, "доли меньше 1")
+	check(Eyes.Pitch < 0, "взгляд вниз")
+	check(
+		type(Eyes.Glide) == "table" and Eyes.Glide.Steps == 0 and Eyes.Glide.Rate > 0,
+		"Glide: без шагов, плавно"
+	)
+end
+local sq = Scene.Squash
+check(
+	type(sq) == "table" and sq.Wide > 1 and sq.Flat < 1 and sq.In > 0 and sq.Back > 0,
+	"Squash: ключи сплющивания"
+)
+
+print("· метки сцены")
+local KEY_ORDER = { "Land", "RunStart", "Cut", "Arrive", "Reveal", "CaptureStart", "Snap", "Click", "End" }
+for _, name in ALL do
+	local marks = CaptureScene.Timeline(name)
+	local order = CaptureScene.Order(name)
+	check(#order > 0, name .. ": есть метки")
+	local prev = -1
+	local okOrder = true
+	for _, key in order do
+		local at = marks[key]
+		if type(at) ~= "number" or at < prev or at < 0 then
+			okOrder = false
+		end
+		prev = at or prev
+	end
+	check(okOrder, name .. ": метки по порядку не убывают")
+	if name ~= "Boss" then
+		local last = -1
+		for _, key in KEY_ORDER do
+			check(
+				type(marks[key]) == "number" and marks[key] > last,
+				("%s: %s позже предыдущей"):format(name, key)
+			)
+			last = marks[key] or last
+		end
+		local t = T[name]
+		check(near(marks.Cut - marks.RunStart, t.Run, 1e-9), name .. ": бег = Run")
+		check(marks.ToneStart - marks.RunStart >= 0.4 * t.Run - 1e-9, name .. ": тон с 40 % бега")
+		for i = 1, t.Wobbles do
+			check(type(marks["Wobble" .. i]) == "number", ("%s: Wobble%d"):format(name, i))
+		end
+		check(marks["Wobble" .. (t.Wobbles + 1)] == nil, name .. ": лишних качаний нет")
+		check(
+			marks.Plates < marks.Name and marks.Name < marks.OneIn,
+			name .. ": слои раскрытия: плашки → имя → «1 из N»"
+		)
+		if t.Slow then
+			check(marks[t.Slow.At] ~= nil, name .. ": метка замедления есть")
+		end
+	else
+		local b = Show.BossAct
+		check(near(marks.Thud, b.Pause + b.Dim + b.Fall, 1e-9), "Boss: удар о трассу как в bossTimes")
+		check(marks.Caught < marks.End, "Boss: «ПОЙМАН!» до конца")
+		check(marks[T.Boss.Slow.At] ~= nil, "Boss: метка замедления есть")
+	end
+end
+local e = CaptureScene.Timeline("Epic")
+local c = Show.Capture
+check(
+	near(e.Snap - e.CaptureStart, c.Jerks * c.Jerk + c.Pull, 1e-9),
+	"эпичная: втягивание = прежнее «редкое»"
+)
+check(
+	near(CaptureScene.Timeline("Unknown").End, CaptureScene.Timeline("Common").End, 1e-9),
+	"чужая ступень — как Common"
+)
+
+print("· вспышки (≤ 3 в секунду, полноэкранная ≤ 1 в секунду)")
+local fullEvery = UITokens.Throw.FlashFullEvery
+check(fullEvery == 1, "FlashFullEvery = 1")
+for _, name in ALL do
+	local g = CaptureVfx.Grade[name]
+	local marks = CaptureScene.Timeline(name)
+	local times, full = {}, {}
+	for _, f in g.Flashes do
+		local at = marks[f.at]
+		check(at ~= nil, ("%s: вспышка на метке %s — метка есть"):format(name, tostring(f.at)))
+		check(type(f.alpha) == "number" and f.alpha > 0 and f.alpha <= 1, name .. ": alpha вспышки в (0, 1]")
+		local time = (at or 0) + (f.dt or 0)
+		table.insert(times, time)
+		if f.full then
+			table.insert(full, time)
+		end
+	end
+	table.sort(times)
+	table.sort(full)
+	local worst = 0
+	for i = 1, #times do
+		local n = 0
+		for j = i, #times do
+			if times[j] - times[i] < 1 then
+				n += 1
+			end
+		end
+		worst = math.max(worst, n)
+	end
+	check(worst <= 3, ("%s: вспышек в окне 1 с — %d (≤ 3)"):format(name, worst))
+	for i = 2, #full do
+		check(
+			full[i] - full[i - 1] >= fullEvery,
+			name .. ": полноэкранные не чаще раза в секунду"
+		)
+	end
+	check(g.Pulse >= 0 and g.Pulse < 0.1, name .. ": импульс яркости < 10 % (не вспышка)")
+	check(g.SlowScale > 0 and g.SlowScale <= 1, name .. ": множитель замедления в (0, 1]")
+	print(
+		("  %s: вспышек %d, полноэкранных %d, в окне 1 с не больше %d"):format(
+			name,
+			#times,
+			#full,
+			worst
+		)
+	)
+end
+check(#CaptureVfx.Grade.Common.Flashes == 0, "обычная — без вспышек")
+check(#CaptureVfx.Grade.Rare.Flashes == 1, "редкая — 1 мягкая вспышка")
+local V = UITokens.Throw.VignetteTier
+check(
+	V.Common < V.Rare and V.Rare < V.Epic and V.Epic < V.Boss,
+	"края экрана растут со ступенью"
+)
+check(
+	CaptureVfx.Comfort.LessFlashes == false and CaptureVfx.Comfort.LessShake == false,
+	"«меньше вспышек / тряски» по умолчанию выключены"
+)
+check(CaptureVfx.Comfort.FlashPulse < 0.1, "замена вспышки — импульс < 10 %")
+local S = UITokens.Throw.Reveal.Stagger
+check(S.Plates > 0 and S.Plates < S.Name and S.Name < S.OneIn, "Reveal.Stagger растёт")
+
+print("· звук по меткам (Sounds.Scene)")
+local function validId(id: any): boolean
+	return type(id) == "string" and id:match("^rbxassetid://%d+$") ~= nil
+end
+local cues = GameConfig.Sounds.Scene
+for _, name in ALL do
+	local marks = CaptureScene.Timeline(name)
+	for i, cue in cues[name] do
+		local tag = ("%s[%d]"):format(name, i)
+		check(
+			type(cue.at) == "string" and marks[cue.at] ~= nil,
+			("%s: метка %s есть"):format(tag, tostring(cue.at))
+		)
+		check(type(cue.dt) == "number", tag .. ": dt — число")
+		check(validId(cue.id), tag .. ": id — rbxassetid://<цифры>")
+		check(
+			type(cue.volume) == "number" and cue.volume > 0 and cue.volume <= 3,
+			tag .. ": громкость в (0, 3]"
+		)
+		local at = (marks[cue.at] or 0) + (cue.dt or 0)
+		check(at >= 0, tag .. ": не раньше удара")
+		if cue.stop ~= nil then
+			check(
+				marks[cue.stop] ~= nil and marks[cue.stop] > at,
+				tag .. ": обрыв на метке позже начала"
+			)
+		end
+		if cue.byFloor ~= nil then
+			for floor, id in cue.byFloor do
+				check(
+					table.find(FloorRarity.Order, floor) ~= nil and validId(id),
+					tag .. ": byFloor." .. tostring(floor)
+				)
+			end
+		end
+	end
+end
+local function has(name: string, at: string, id: string, dt: number?): boolean
+	for _, cue in cues[name] do
+		if cue.at == at and cue.id == "rbxassetid://" .. id and (dt == nil or near(cue.dt, dt, 1e-9)) then
+			return true
+		end
+	end
+	return false
+end
+for _, name in TIERS do
+	check(has(name, "Reveal", "9116405618", 0), name .. ": удар раскрытия Magic Poof на Reveal")
+	check(has(name, "Reveal", "9116384485", 0.52), name .. ": Magic Burst через 0.52 с")
+end
+check(has("Common", "Reveal", "1841172502"), "джингл обычной 1841172502")
+check(has("Rare", "Reveal", "1848271878"), "джингл редкой 1848271878")
+check(has("Epic", "Reveal", "1841185010"), "джингл эпичной 1841185010")
+check(has("Boss", "Caught", "9043656149"), "джингл босса 9043656149")
+check(
+	has("Rare", "RunStart", "9125626602") and has("Epic", "ToneStart", "9125626602"),
+	"нарастание Light Cone Suck"
+)
+
+print("· длительности")
+local d = {}
+for _, name in ALL do
+	d[name] = CaptureScene.Duration(name)
+	print(("  %s: %.2f с"):format(name, d[name]))
+end
+check(
+	d.Common <= 3.5,
+	("обычная сцена ≤ 3.5 с — ответ 12 владельца (%.2f)"):format(d.Common)
+)
+check(d.Common < d.Rare and d.Rare < d.Epic, "длина растёт со ступенью")
+local longest = Show.Windup + Show.FlightMax + d.Epic + d.Boss + 4 * Show.Dip
+check(
+	Show.RevealAfter > longest,
+	("RevealAfter %d > самый долгий показ %.1f с"):format(Show.RevealAfter, longest)
+)
+
+print("· способ бега (CreatureRigs)")
+local kinds = { legs = 0, wheels = 0, float = 0, glide = 0 }
+for _, rig in CreatureRigs do
+	local k = CaptureScene.Locomotion(rig)
+	check(kinds[k] ~= nil, "известный способ: " .. tostring(k))
+	kinds[k] = (kinds[k] or 0) + 1
+end
+print(
+	("  ноги %d, колёса %d, парят %d, скользят %d"):format(
+		kinds.legs,
+		kinds.wheels,
+		kinds.float,
+		kinds.glide
+	)
+)
+check(CaptureScene.Locomotion(CreatureRigs.LiveCheeseMonster) == "legs", "LiveCheeseMonster — ноги")
+check(CaptureScene.Locomotion(CreatureRigs.CheeseSkater) == "wheels", "CheeseSkater — колёса")
+check(CaptureScene.Locomotion(CreatureRigs.CheeseVaultHeart) == "float", "CheeseVaultHeart — парит")
+check(CaptureScene.Locomotion(CreatureRigs.PizzaRat) == "glide", "PizzaRat — скользит")
+check(CaptureScene.Locomotion(nil) == "glide", "без рига — плавно")
+check(
+	CaptureScene.Locomotion({ Parts = { A = { role = "leg", hidden = true } } }) == "glide",
+	"скрытые части не в счёт"
+)
+
+print("· пропуск")
+check(
+	CaptureScene.SkipAllowed("Common", 0) and CaptureScene.SkipAllowed("Rare", 0),
+	"обычная и редкая — сразу"
+)
+check(
+	not CaptureScene.SkipAllowed("Epic", 1.99) and CaptureScene.SkipAllowed("Epic", 2),
+	"эпичная — после 2 с"
+)
+check(
+	not CaptureScene.SkipAllowed("Boss", 1.99) and CaptureScene.SkipAllowed("Boss", 2),
+	"босс — после 2 с"
+)
+check(
+	not CaptureScene.SkipAllowed("Epic", 0 / 0) and not CaptureScene.SkipAllowed("Epic", nil),
+	"мусор — нельзя"
+)
+
+print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
+process.exit(if failed == 0 then 0 else 1)

@@ -110,6 +110,76 @@ CaptureVfx.Post = {
 	Slow = { Scale = 0.3, Time = 0.5 },
 }
 
+-- «Эпичность» экрана по ступеням сцены поимки D79 (World/CaptureGrade; ступень — Shared/CaptureScene).
+-- ColorCorrection: Saturation, Contrast, Tint — доля цвета ступени в TintColor, Brightness. Spots — лучей за
+-- монстром, Spin — их вращение, °/с. Trauma — «травма» тряски на ударе (тряска = травма², Shake ниже). Pulse —
+-- импульс яркости на ударе раскрытия (< 0.1 — по WCAG не вспышка). Flashes — план вспышек цветом ступени:
+-- { at = метка Timeline, dt? = с после неё, alpha, full? — полноэкранная }; не больше 3 в любую секунду,
+-- полноэкранная — не чаще раза в секунду (UITokens.Throw.FlashFullEvery). SlowScale — множитель часов сцены на
+-- замедлении ступени (когда и сколько — Throw.Show.Scene.Tiers[ступень].Slow). Края экрана — UITokens.Throw.VignetteTier.
+CaptureVfx.Grade = {
+	Common = {
+		Saturation = 0.05,
+		Contrast = 0.04,
+		Tint = 0,
+		Brightness = 0,
+		Spots = 0,
+		Spin = 0,
+		Trauma = 0.15,
+		Pulse = 0.08,
+		Flashes = {},
+		SlowScale = 1,
+	},
+	Rare = {
+		Saturation = 0.12,
+		Contrast = 0.08,
+		Tint = 0.1,
+		Brightness = 0,
+		Spots = 4,
+		Spin = 0,
+		Trauma = 0.3,
+		Pulse = 0,
+		Flashes = { { at = "Reveal", alpha = 0.35 } },
+		SlowScale = 1,
+	},
+	Epic = {
+		Saturation = 0.3,
+		Contrast = 0.15,
+		Tint = 0.22,
+		Brightness = -0.04,
+		Spots = 10,
+		Spin = 12,
+		Trauma = 0.6,
+		Pulse = 0,
+		Flashes = { { at = "Reveal", alpha = 0.5, full = true }, { at = "Click", alpha = 0.4 } },
+		SlowScale = 0.3,
+	},
+	-- второй акт: как прежний setMood с цветом босса; вспышек 3 (сейчас 4: прыжок, два разрыва луча, «ПОЙМАН!» —
+	-- ответ 11 владельца: безопасность важнее, смягчаем на шаге 4)
+	Boss = {
+		Saturation = 0.15,
+		Contrast = 0.18,
+		Tint = 0.45,
+		Brightness = -0.22,
+		Spots = 0, -- свои лучи и молнии второго акта
+		Spin = 0,
+		Trauma = 0.9,
+		Pulse = 0,
+		Flashes = {
+			{ at = "Thud", alpha = 0.6 },
+			{ at = "Try3", alpha = 0.5 },
+			{ at = "Caught", alpha = 0.8, full = true },
+		},
+		SlowScale = 0.3, -- = Post.Slow.Scale
+	},
+}
+-- Тряска по «травме»: при травме 1 — поворот до MaxAngle° и сдвиг до MaxShift стада; травма спадает на Decay в секунду.
+CaptureVfx.Shake = { MaxAngle = 3, MaxShift = 0.35, Decay = 1.8 }
+-- Настройки игрока «меньше вспышек» и «меньше тряски» (ответ 15 владельца — делаем; по умолчанию выключены):
+-- LessFlashes — вспышки ступени заменяются импульсом яркости FlashPulse (< 0.1); LessShake — травма × ShakeScale,
+-- остановка кадра и замедление остаются.
+CaptureVfx.Comfort = { LessFlashes = false, LessShake = false, FlashPulse = 0.08, ShakeScale = 0.25 }
+
 -- Низкая графика (уровень 1–3): частиц меньше, без вихря, бликов плиты, размытия и Bloom.
 CaptureVfx.Low = { Level = 3, Particles = 0.4 }
 

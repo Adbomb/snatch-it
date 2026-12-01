@@ -419,6 +419,7 @@ GameConfig.Sounds = {
 		Tick = "rbxassetid://101581398032234",
 		Riser = "rbxassetid://116655459896534",
 		RevealHit = "rbxassetid://78271964618062",
+		Step = "", -- D79: шаг бега глазами монстра (пусто до подбора — тишина)
 	},
 	-- Громкость звуков показа (файлы уже выровнены по громкости): по умолчанию Default, петли тише. 2026-11-29: −1.3 дБ
 	-- (на записях рывки, треск и хлопок поверх гула луча и рёв с фанфарой босса упирались в потолок).
@@ -520,6 +521,57 @@ GameConfig.Sounds = {
 			{ t = 3.179, id = "rbxassetid://9113980319", volume = 1.617 },
 			{ t = 6.123, id = "rbxassetid://9113980319", volume = 1.145 },
 			{ t = 8.704, id = "rbxassetid://9113980319", volume = 1.285 },
+		},
+	},
+	-- Сцена поимки D79 (владелец 2026-12-01, ответы 7–8): звук — подсказки по меткам сцены (Shared/CaptureScene.Timeline),
+	-- а не по времени от удара: длина ступени не ломает синхрон. Дорожки ShowNormal/Gold/Mythic/Diamond в новой сцене
+	-- не играют; ShowBoss и звуки второго акта — как сейчас. Подсказка: { at = "<метка>", dt = с после неё, id, volume,
+	-- stop? = "<метка>" — обрыв на ней, byFloor? = { этаж = id } — вместо id на этих этажах }. Сохранены выбранные
+	-- владельцем: нарастание Light Cone Suck 9125626602, удар раскрытия Magic Poof Punchy 9116405618 и через 0.52 с
+	-- Magic Burst 1 9116384485 (громкости — как в TrackLibrary). Джинглы ступеней — временно рекомендации
+	-- scripts/audio/tier_music.json (APM): обычная «Funny Time», редкая «Fairytown Waltz — Tag3», эпичная «Heraldic
+	-- Entrance», босс «Olympic Victory — Sting Alt»; точная длина и хвост — проверить в Studio, меняются одной строкой.
+	-- Шаги бега — Capture.Step в такт Throw.Show.Scene.Eyes.Steps (не по меткам).
+	Scene = {
+		Common = {
+			{ at = "Reveal", dt = 0, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ at = "Reveal", dt = 0.52, id = "rbxassetid://9116384485", volume = 0.664 },
+			{ at = "Reveal", dt = 0.1, id = "rbxassetid://1841172502", volume = 0.5 },
+			{ at = "Snap", dt = 0, id = "rbxassetid://111004450447331", volume = 0.6 },
+			{ at = "Wobble1", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
+			{ at = "Click", dt = 0, id = "rbxassetid://130060304152882", volume = 0.7 },
+		},
+		Rare = {
+			{ at = "RunStart", dt = 0, id = "rbxassetid://9125626602", volume = 0.875, stop = "Beat" },
+			{ at = "Reveal", dt = 0, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ at = "Reveal", dt = 0.52, id = "rbxassetid://9116384485", volume = 0.664 },
+			{ at = "Reveal", dt = 0.1, id = "rbxassetid://1848271878", volume = 0.6 },
+			{ at = "Snap", dt = 0, id = "rbxassetid://111004450447331", volume = 0.6 },
+			{ at = "Wobble1", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
+			{ at = "Wobble2", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
+			{ at = "Click", dt = 0, id = "rbxassetid://130060304152882", volume = 0.7 },
+		},
+		Epic = {
+			{ at = "ToneStart", dt = 0, id = "rbxassetid://9125626602", volume = 0.875, stop = "Beat" },
+			{ at = "Reveal", dt = 0, id = "rbxassetid://9116405618", volume = 1.265 },
+			{ at = "Reveal", dt = 0.52, id = "rbxassetid://9116384485", volume = 0.664 },
+			{ at = "Reveal", dt = 0.1, id = "rbxassetid://1841185010", volume = 0.7 },
+			{ at = "Snap", dt = 0, id = "rbxassetid://111004450447331", volume = 0.6 },
+			{
+				at = "Snap",
+				dt = 0.15,
+				id = "rbxassetid://100239398047429",
+				volume = 0.6,
+				byFloor = { Mythic = "rbxassetid://86235933054293", Diamond = "rbxassetid://115571992531382" },
+			},
+			{ at = "Wobble1", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
+			{ at = "Wobble2", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
+			{ at = "Wobble3", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
+			{ at = "Click", dt = 0, id = "rbxassetid://130060304152882", volume = 0.7 },
+		},
+		-- второй акт: дорожка ShowBoss, её удары и StingCaught — как сейчас; джингл босса — после «ПОЙМАН!»
+		Boss = {
+			{ at = "Caught", dt = 0.5, id = "rbxassetid://9043656149", volume = 0.7 },
 		},
 	},
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
