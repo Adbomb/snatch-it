@@ -954,4 +954,7 @@ ojo-serve.ps1`).
 - **Studio в фоне рисует 15 к/с** (замер 2026-12-01: клиент RenderStepped 15.0/с, захват ddagrab 48.7 к/с, новых кадров
   5.7/с), хотя Windows-торможение выключено (`powercfg … Never On`), FramerateCap −1, FrameRateManager 0. Остался пункт
   владельца — NVIDIA «Макс. частота кадров фонового приложения» для Roblox Studio (только через панель NVIDIA).
+  Повтор 2026-12-01 после «Выкл» в NVIDIA — снова 15.0 к/с. Значит, тормозит сама Studio: движок ограничивает
+  кадры окна без фокуса (`RunService:setThrottleFramerateEnabled` — только для скриптов Roblox; в настройках Studio,
+  `GlobalSettings_13.xml` и флагах `StudioAppSettings.json` переключателя нет).
 
