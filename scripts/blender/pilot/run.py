@@ -589,10 +589,12 @@ def pov_view():
         if e is None:
             e = Vector(((st.lo.x + st.hi.x) / 2, st.lo.y + 0.1, st.lo.z + 0.85 * (st.hi.z - st.lo.z)))
             META["warnings"].append("pov: build не вернул eye — камера поставлена на 85 % роста у морды")
-        down = math.radians(15)
+        # модуль может задать свой наклон и объектив (POV_PITCH, POV_LENS); по умолчанию 15° вниз, 24 мм
+        down = math.radians(float(getattr(MOD, "POV_PITCH", 15)))
+        lens = float(getattr(MOD, "POV_LENS", 24))
         fwd = Vector((0, -math.cos(down), -math.sin(down)))
         st.cam.data.clip_start = 0.02
-        st.snap("pov", e + fwd * 0.02, e + fwd * 10, 24, RES_POV)
+        st.snap("pov", e + fwd * 0.02, e + fwd * 10, lens, RES_POV)
     except Exception:
         fail("кадр pov")
 
