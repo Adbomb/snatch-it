@@ -1,0 +1,734 @@
+{
+ "id": "CanScorpion",
+ "name_ru": "Скорпион-лейка",
+ "rarity": "Common",
+ "module": "scripts/blender/pilot/can_scorpion.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmUpperL",
+  "ArmUpperR",
+  "FemurL1",
+  "FemurL2",
+  "FemurL3",
+  "FemurR1",
+  "FemurR2",
+  "FemurR3",
+  "Tail1",
+  "ArmLowerL",
+  "ArmLowerR",
+  "TibiaL1",
+  "TibiaL2",
+  "TibiaL3",
+  "TibiaR1",
+  "TibiaR2",
+  "TibiaR3",
+  "Tail2",
+  "ClawL",
+  "ClawR",
+  "Can"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.2,
+    -0.15
+   ],
+   "center": [
+    0.0,
+    0.04,
+    0.045
+   ],
+   "size": [
+    1.8,
+    1.08,
+    1.65
+   ],
+   "role": "body",
+   "pivot_from": "call",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_Body"
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    1.12,
+    0.58
+   ],
+   "center": [
+    -0.2804,
+    0.1721,
+    0.0281
+   ],
+   "size": [
+    0.6791,
+    0.5158,
+    0.2638
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_ArmUpperL"
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    1.12,
+    0.58
+   ],
+   "center": [
+    0.2709,
+    0.2149,
+    0.0551
+   ],
+   "size": [
+    0.6982,
+    0.5902,
+    0.3298
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_ArmUpperR"
+  },
+  "FemurL1": {
+   "parent": "Body",
+   "pivot": [
+    -0.8,
+    0.98,
+    0.32
+   ],
+   "center": [
+    -0.2658,
+    0.0254,
+    0.0844
+   ],
+   "size": [
+    0.5977,
+    0.2201,
+    0.3354
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_FemurL1"
+  },
+  "FemurL2": {
+   "parent": "Body",
+   "pivot": [
+    -0.8,
+    0.98,
+    -0.15
+   ],
+   "center": [
+    -0.2776,
+    0.0368,
+    0.0
+   ],
+   "size": [
+    0.5775,
+    0.2421,
+    0.17
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_FemurL2"
+  },
+  "FemurL3": {
+   "parent": "Body",
+   "pivot": [
+    -0.8,
+    0.98,
+    -0.58
+   ],
+   "center": [
+    -0.2637,
+    0.0232,
+    -0.0912
+   ],
+   "size": [
+    0.5963,
+    0.2159,
+    0.3477
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_FemurL3"
+  },
+  "FemurR1": {
+   "parent": "Body",
+   "pivot": [
+    0.8,
+    0.98,
+    0.32
+   ],
+   "center": [
+    0.2658,
+    0.0254,
+    0.0844
+   ],
+   "size": [
+    0.5977,
+    0.2201,
+    0.3354
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_FemurR1"
+  },
+  "FemurR2": {
+   "parent": "Body",
+   "pivot": [
+    0.8,
+    0.98,
+    -0.15
+   ],
+   "center": [
+    0.2776,
+    0.0368,
+    0.0
+   ],
+   "size": [
+    0.5775,
+    0.2421,
+    0.17
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_FemurR2"
+  },
+  "FemurR3": {
+   "parent": "Body",
+   "pivot": [
+    0.8,
+    0.98,
+    -0.58
+   ],
+   "center": [
+    0.2637,
+    0.0232,
+    -0.0912
+   ],
+   "size": [
+    0.5963,
+    0.2159,
+    0.3477
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_FemurR3"
+  },
+  "Tail1": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4,
+    -0.78
+   ],
+   "center": [
+    0.0,
+    0.3983,
+    -0.3611
+   ],
+   "size": [
+    0.46,
+    1.1628,
+    1.0005
+   ],
+   "role": "tail",
+   "pivot_from": "call",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_Tail1"
+  },
+  "ArmLowerL": {
+   "parent": "ArmUpperL",
+   "pivot": [
+    -1.0,
+    1.42,
+    0.62
+   ],
+   "center": [
+    0.0,
+    -0.135,
+    0.18
+   ],
+   "size": [
+    0.22,
+    0.446,
+    0.492
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_ArmLowerL"
+  },
+  "ArmLowerR": {
+   "parent": "ArmUpperR",
+   "pivot": [
+    1.0,
+    1.5,
+    0.68
+   ],
+   "center": [
+    0.06,
+    0.175,
+    0.17
+   ],
+   "size": [
+    0.3785,
+    0.5079,
+    0.5577
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_ArmLowerR"
+  },
+  "TibiaL1": {
+   "parent": "FemurL1",
+   "pivot": [
+    -1.3316,
+    1.0308,
+    0.4887
+   ],
+   "center": [
+    -0.0917,
+    -0.4579,
+    0.1131
+   ],
+   "size": [
+    0.3934,
+    1.1458,
+    0.4363
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CanScorpion_TibiaL1"
+  },
+  "TibiaL2": {
+   "parent": "FemurL2",
+   "pivot": [
+    -1.3551,
+    1.0536,
+    -0.15
+   ],
+   "center": [
+    -0.0799,
+    -0.4693,
+    0.02
+   ],
+   "size": [
+    0.3699,
+    1.1686,
+    0.26
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CanScorpion_TibiaL2"
+  },
+  "TibiaL3": {
+   "parent": "FemurL3",
+   "pivot": [
+    -1.3274,
+    1.0264,
+    -0.7625
+   ],
+   "center": [
+    -0.0938,
+    -0.4557,
+    -0.1013
+   ],
+   "size": [
+    0.3976,
+    1.1414,
+    0.4125
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CanScorpion_TibiaL3"
+  },
+  "TibiaR1": {
+   "parent": "FemurR1",
+   "pivot": [
+    1.3316,
+    1.0308,
+    0.4887
+   ],
+   "center": [
+    0.0917,
+    -0.4579,
+    0.1131
+   ],
+   "size": [
+    0.3934,
+    1.1458,
+    0.4363
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CanScorpion_TibiaR1"
+  },
+  "TibiaR2": {
+   "parent": "FemurR2",
+   "pivot": [
+    1.3551,
+    1.0536,
+    -0.15
+   ],
+   "center": [
+    0.0799,
+    -0.4693,
+    0.02
+   ],
+   "size": [
+    0.3699,
+    1.1686,
+    0.26
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CanScorpion_TibiaR2"
+  },
+  "TibiaR3": {
+   "parent": "FemurR3",
+   "pivot": [
+    1.3274,
+    1.0264,
+    -0.7625
+   ],
+   "center": [
+    0.0938,
+    -0.4557,
+    -0.1013
+   ],
+   "size": [
+    0.3976,
+    1.1414,
+    0.4125
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CanScorpion_TibiaR3"
+  },
+  "Tail2": {
+   "parent": "Tail1",
+   "pivot": [
+    0.0,
+    2.32,
+    -1.44
+   ],
+   "center": [
+    -0.0521,
+    0.337,
+    0.2759
+   ],
+   "size": [
+    0.5649,
+    1.1346,
+    1.0125
+   ],
+   "role": "tail",
+   "pivot_from": "call",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_CanScorpion_Tail2"
+  },
+  "ClawL": {
+   "parent": "ArmLowerL",
+   "pivot": [
+    -1.0,
+    1.15,
+    0.98
+   ],
+   "center": [
+    0.0,
+    0.3984,
+    0.3675
+   ],
+   "size": [
+    0.8,
+    1.1968,
+    0.835
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_ClawL"
+  },
+  "ClawR": {
+   "parent": "ArmLowerR",
+   "pivot": [
+    1.12,
+    1.85,
+    1.02
+   ],
+   "center": [
+    -0.0,
+    0.215,
+    0.3462
+   ],
+   "size": [
+    0.48,
+    0.7683,
+    0.8624
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_ClawR"
+  },
+  "Can": {
+   "parent": "Tail2",
+   "pivot": [
+    -0.1224,
+    3.0155,
+    -0.7811
+   ],
+   "center": [
+    -0.3915,
+    0.1642,
+    0.819
+   ],
+   "size": [
+    1.2677,
+    1.2406,
+    1.8758
+   ],
+   "role": "sway",
+   "pivot_from": "contact",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanScorpion_Can"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2124,
+  "budget": 3500,
+  "by_part": {
+   "Body": 368,
+   "ArmUpperL": 78,
+   "ArmUpperR": 78,
+   "FemurL1": 12,
+   "FemurL2": 12,
+   "FemurL3": 12,
+   "FemurR1": 12,
+   "FemurR2": 12,
+   "FemurR3": 12,
+   "Tail1": 34,
+   "ArmLowerL": 12,
+   "ArmLowerR": 12,
+   "TibiaL1": 154,
+   "TibiaL2": 154,
+   "TibiaL3": 154,
+   "TibiaR1": 154,
+   "TibiaR2": 154,
+   "TibiaR3": 154,
+   "Tail2": 46,
+   "ClawL": 276,
+   "ClawR": 54,
+   "Can": 170
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.28,
+   0.72
+  ],
+  "offset": [
+   0.0,
+   0.08,
+   0.87
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 6075,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2124
+  }
+ ],
+ "decals_to_maps": 11,
+ "hidden_faces_dropped": 1,
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/pilot/CanScorpion.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/pilot/CanScorpion_color.png",
+  "normal": "assets/textures/monsters/pilot/CanScorpion_normal.png",
+  "color_512": "assets/textures/monsters/pilot/CanScorpion_color_512.png",
+  "normal_512": "assets/textures/monsters/pilot/CanScorpion_normal_512.png",
+  "size": 1024
+ },
+ "uv": {
+  "uv_fill": 0.625,
+  "texels_per_stud": 114.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 39.6,
+ "warnings": []
+}

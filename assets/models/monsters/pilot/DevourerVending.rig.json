@@ -1,0 +1,621 @@
+{
+ "id": "DevourerVending",
+ "name_ru": "Автомат-пожиратель",
+ "rarity": "Rare",
+ "module": "scripts/blender/pilot/devourer_vending.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmUpperL",
+  "ArmUpperR",
+  "BrowL",
+  "BrowR",
+  "Coil",
+  "Jaw",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "ArmLowerL",
+  "ArmLowerR",
+  "ShinL",
+  "ShinR",
+  "FistL",
+  "FistR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.24,
+    -0.2
+   ],
+   "center": [
+    0.0,
+    1.3357,
+    0.6737
+   ],
+   "size": [
+    2.52,
+    3.1931,
+    2.5303
+   ],
+   "role": "body",
+   "pivot_from": "joints_mid",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_DevourerVending_Body"
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    1.2,
+    3.3104,
+    0.2666
+   ],
+   "center": [
+    0.1947,
+    -0.5881,
+    -0.0631
+   ],
+   "size": [
+    0.858,
+    1.7163,
+    0.5948
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_ArmUpperL"
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    -1.2,
+    3.3104,
+    0.2666
+   ],
+   "center": [
+    -0.1981,
+    -0.5884,
+    -0.0905
+   ],
+   "size": [
+    0.8649,
+    1.7168,
+    0.6496
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_ArmUpperR"
+  },
+  "BrowL": {
+   "parent": "Body",
+   "pivot": [
+    0.2902,
+    3.2129,
+    1.3968
+   ],
+   "center": [
+    0.0001,
+    -0.0001,
+    -0.0
+   ],
+   "size": [
+    0.535,
+    0.1504,
+    0.1028
+   ],
+   "role": "brow",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_BrowL"
+  },
+  "BrowR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5902,
+    3.2129,
+    1.3968
+   ],
+   "center": [
+    -0.0001,
+    -0.0001,
+    -0.0
+   ],
+   "size": [
+    0.535,
+    0.1504,
+    0.1028
+   ],
+   "role": "brow",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_BrowR"
+  },
+  "Coil": {
+   "parent": "Body",
+   "pivot": [
+    -0.1606,
+    1.9405,
+    1.0101
+   ],
+   "center": [
+    -0.0,
+    0.0,
+    0.0015
+   ],
+   "size": [
+    1.1502,
+    0.4542,
+    0.2288
+   ],
+   "role": "wheel",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_Coil"
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    -0.15,
+    2.2875,
+    1.1728
+   ],
+   "center": [
+    -0.0,
+    -0.0209,
+    0.2178
+   ],
+   "size": [
+    1.2,
+    0.3481,
+    0.5843
+   ],
+   "role": "jaw",
+   "pivot_from": "call",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_Jaw"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.3005,
+    1.6224,
+    -0.6673
+   ],
+   "center": [
+    0.3864,
+    -0.7716,
+    -0.478
+   ],
+   "size": [
+    0.9045,
+    1.6674,
+    1.0206
+   ],
+   "role": "tail",
+   "pivot_from": "contact",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_DevourerVending_Tail"
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    1.24,
+    -0.2
+   ],
+   "center": [
+    -0.0065,
+    -0.2065,
+    0.1715
+   ],
+   "size": [
+    0.5703,
+    0.8362,
+    0.8235
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_DevourerVending_ThighL"
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    1.24,
+    -0.2
+   ],
+   "center": [
+    -0.0088,
+    -0.2119,
+    0.1783
+   ],
+   "size": [
+    0.5721,
+    0.8347,
+    0.8203
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_DevourerVending_ThighR"
+  },
+  "ArmLowerL": {
+   "parent": "ArmUpperL",
+   "pivot": [
+    1.6204,
+    1.9319,
+    0.1072
+   ],
+   "center": [
+    -0.069,
+    -0.5451,
+    0.263
+   ],
+   "size": [
+    0.5345,
+    1.5501,
+    0.9225
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_ArmLowerL"
+  },
+  "ArmLowerR": {
+   "parent": "ArmUpperR",
+   "pivot": [
+    -1.6285,
+    1.9419,
+    0.0519
+   ],
+   "center": [
+    0.066,
+    -0.5535,
+    0.2593
+   ],
+   "size": [
+    0.5286,
+    1.567,
+    0.9152
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_ArmLowerR"
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.5111,
+    0.7638,
+    0.1648
+   ],
+   "center": [
+    0.0,
+    -0.1762,
+    -0.156
+   ],
+   "size": [
+    0.64,
+    0.8725,
+    0.7626
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_DevourerVending_ShinL"
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.5106,
+    0.7859,
+    0.1921
+   ],
+   "center": [
+    0.0,
+    -0.1813,
+    -0.1433
+   ],
+   "size": [
+    0.64,
+    0.8826,
+    0.7373
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_DevourerVending_ShinR"
+  },
+  "FistL": {
+   "parent": "ArmLowerL",
+   "pivot": [
+    1.45,
+    0.6751,
+    0.7
+   ],
+   "center": [
+    -0.0054,
+    -0.2573,
+    0.1122
+   ],
+   "size": [
+    0.7539,
+    0.8357,
+    0.7796
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_FistL"
+  },
+  "FistR": {
+   "parent": "ArmLowerR",
+   "pivot": [
+    -1.45,
+    0.6749,
+    0.62
+   ],
+   "center": [
+    0.0078,
+    -0.2586,
+    0.1075
+   ],
+   "size": [
+    0.7627,
+    0.8325,
+    0.7843
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_DevourerVending_FistR"
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.52,
+    0.32,
+    -0.16
+   ],
+   "center": [
+    -0.0,
+    -0.07,
+    0.15
+   ],
+   "size": [
+    0.66,
+    0.5,
+    1.02
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_DevourerVending_FootL"
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.52,
+    0.32,
+    -0.1
+   ],
+   "center": [
+    0.0,
+    -0.07,
+    0.15
+   ],
+   "size": [
+    0.66,
+    0.5,
+    1.02
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_DevourerVending_FootR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 3377,
+  "budget": 3500,
+  "by_part": {
+   "Body": 1043,
+   "ArmUpperL": 185,
+   "ArmUpperR": 185,
+   "BrowL": 24,
+   "BrowR": 24,
+   "Coil": 613,
+   "Jaw": 96,
+   "Tail": 242,
+   "ThighL": 47,
+   "ThighR": 46,
+   "ArmLowerL": 169,
+   "ArmLowerR": 169,
+   "ShinL": 112,
+   "ShinR": 110,
+   "FistL": 73,
+   "FistR": 74,
+   "FootL": 83,
+   "FootR": 82
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   -0.15,
+   3.788,
+   1.9349
+  ],
+  "offset": [
+   -0.15,
+   2.548,
+   2.1349
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 14077,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 5154
+  },
+  {
+   "step": "многоугольники дисков ≤ 8 сторон",
+   "tris": 5154
+  },
+  {
+   "step": "слияние почти плоских стыков до 5°",
+   "tris": 5154
+  },
+  {
+   "step": "COLLAPSE 0.66 у частей > 40 тр. (слепое упрощение)",
+   "tris": 3377
+  }
+ ],
+ "decals_to_maps": 70,
+ "hidden_faces_dropped": 72,
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/pilot/DevourerVending.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/pilot/DevourerVending_color.png",
+  "normal": "assets/textures/monsters/pilot/DevourerVending_normal.png",
+  "size": 1024
+ },
+ "uv": {
+  "uv_fill": 0.459,
+  "texels_per_stud": 64.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 57.2,
+ "warnings": [
+  "бюджет взят слепым упрощением COLLAPSE 0.66 — сверить силуэт на листе compare"
+ ]
+}

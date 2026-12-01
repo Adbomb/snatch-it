@@ -1,0 +1,685 @@
+{
+ "id": "CanteenCamel",
+ "name_ru": "Верблюжонок-фляга",
+ "rarity": "Common",
+ "module": "scripts/blender/pilot/canteen_camel.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Canteen",
+  "Neck",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Cap",
+  "Head",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "Jaw",
+  "Lids",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    -0.0337,
+    1.6774,
+    0.0778
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0004
+   ],
+   "size": [
+    1.0935,
+    0.9518,
+    2.0463
+   ],
+   "role": "body",
+   "pivot_from": "bbox",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Body"
+  },
+  "Canteen": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    2.1317,
+    -0.0003
+   ],
+   "center": [
+    0.0,
+    0.5647,
+    -0.0537
+   ],
+   "size": [
+    0.6615,
+    1.3572,
+    1.242
+   ],
+   "role": "sway",
+   "pivot_from": "contact",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Canteen"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0134,
+    1.6473,
+    0.8259
+   ],
+   "center": [
+    -0.0203,
+    0.533,
+    0.0845
+   ],
+   "size": [
+    0.4264,
+    1.2066,
+    0.9393
+   ],
+   "role": "sway",
+   "pivot_from": "contact",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Neck"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.7728,
+    -0.872
+   ],
+   "center": [
+    -0.0,
+    -0.2286,
+    -0.1447
+   ],
+   "size": [
+    0.243,
+    0.7892,
+    0.5123
+   ],
+   "role": "tail",
+   "pivot_from": "contact",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Tail"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.297,
+    1.5255,
+    -0.567
+   ],
+   "center": [
+    -0.0,
+    -0.3799,
+    -0.0624
+   ],
+   "size": [
+    0.486,
+    1.1341,
+    0.7332
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_ThighBL"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.297,
+    1.5255,
+    -0.567
+   ],
+   "center": [
+    0.0,
+    -0.3799,
+    -0.0624
+   ],
+   "size": [
+    0.486,
+    1.1341,
+    0.7332
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_ThighBR"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.297,
+    1.5255,
+    0.567
+   ],
+   "center": [
+    -0.0,
+    -0.3904,
+    0.0524
+   ],
+   "size": [
+    0.405,
+    1.0551,
+    0.5628
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_UpperFL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.297,
+    1.5255,
+    0.567
+   ],
+   "center": [
+    0.0,
+    -0.3904,
+    0.0524
+   ],
+   "size": [
+    0.405,
+    1.0551,
+    0.5628
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_UpperFR"
+  },
+  "Cap": {
+   "parent": "Canteen",
+   "pivot": [
+    0.0,
+    3.0105,
+    -0.2632
+   ],
+   "center": [
+    0.0,
+    0.2329,
+    0.1894
+   ],
+   "size": [
+    0.339,
+    0.4657,
+    0.3788
+   ],
+   "role": "lid",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Cap"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0067,
+    2.4441,
+    1.1329
+   ],
+   "center": [
+    0.03,
+    0.5259,
+    0.2949
+   ],
+   "size": [
+    1.4435,
+    1.323,
+    1.4352
+   ],
+   "role": "head",
+   "pivot_from": "contact",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Head"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.297,
+    0.7705,
+    -0.7154
+   ],
+   "center": [
+    -0.0,
+    -0.2872,
+    0.0739
+   ],
+   "size": [
+    0.324,
+    0.7088,
+    0.4286
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CanteenCamel_ShinBL"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.297,
+    0.7705,
+    -0.7154
+   ],
+   "center": [
+    0.0,
+    -0.2872,
+    0.0739
+   ],
+   "size": [
+    0.324,
+    0.7088,
+    0.4286
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CanteenCamel_ShinBR"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.297,
+    0.8037,
+    0.669
+   ],
+   "center": [
+    -0.0,
+    -0.3028,
+    -0.058
+   ],
+   "size": [
+    0.324,
+    0.7242,
+    0.3947
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CanteenCamel_LowerFL"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.297,
+    0.8037,
+    0.669
+   ],
+   "center": [
+    0.0,
+    -0.3028,
+    -0.058
+   ],
+   "size": [
+    0.324,
+    0.7242,
+    0.3947
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CanteenCamel_LowerFR"
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.1251,
+    2.4705,
+    1.5405
+   ],
+   "center": [
+    -0.0,
+    -0.0945,
+    0.2438
+   ],
+   "size": [
+    0.496,
+    0.189,
+    0.496
+   ],
+   "role": "jaw",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Jaw"
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    -0.1276,
+    3.2434,
+    1.4495
+   ],
+   "center": [
+    0.001,
+    -0.1299,
+    0.1857
+   ],
+   "size": [
+    0.7351,
+    0.2598,
+    0.3755
+   ],
+   "role": "lid",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CanteenCamel_Lids"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.297,
+    0.189,
+    -0.594
+   ],
+   "center": [
+    -0.0,
+    -0.0321,
+    0.0945
+   ],
+   "size": [
+    0.4455,
+    0.3137,
+    0.459
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_FootBL"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.297,
+    0.189,
+    -0.594
+   ],
+   "center": [
+    0.0,
+    -0.0321,
+    0.0945
+   ],
+   "size": [
+    0.4455,
+    0.3137,
+    0.459
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_FootBR"
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.297,
+    0.189,
+    0.5805
+   ],
+   "center": [
+    -0.0,
+    -0.0321,
+    0.0945
+   ],
+   "size": [
+    0.4455,
+    0.3137,
+    0.459
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_PawFL"
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.297,
+    0.189,
+    0.5805
+   ],
+   "center": [
+    0.0,
+    -0.0321,
+    0.0945
+   ],
+   "size": [
+    0.4455,
+    0.3137,
+    0.459
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CanteenCamel_PawFR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2062,
+  "budget": 3500,
+  "by_part": {
+   "Body": 382,
+   "Canteen": 214,
+   "Neck": 22,
+   "Tail": 32,
+   "ThighBL": 82,
+   "ThighBR": 82,
+   "UpperFL": 82,
+   "UpperFR": 82,
+   "Cap": 90,
+   "Head": 308,
+   "ShinBL": 50,
+   "ShinBR": 50,
+   "LowerFL": 50,
+   "LowerFR": 50,
+   "Jaw": 22,
+   "Lids": 72,
+   "FootBL": 98,
+   "FootBR": 98,
+   "PawFL": 98,
+   "PawFR": 98
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   -0.1642,
+   3.105,
+   1.7739
+  ],
+  "offset": [
+   -0.1709,
+   0.6609,
+   0.641
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 6283,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2062
+  }
+ ],
+ "decals_to_maps": 29,
+ "hidden_faces_dropped": 11,
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/pilot/CanteenCamel.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/pilot/CanteenCamel_color.png",
+  "normal": "assets/textures/monsters/pilot/CanteenCamel_normal.png",
+  "color_512": "assets/textures/monsters/pilot/CanteenCamel_color_512.png",
+  "normal_512": "assets/textures/monsters/pilot/CanteenCamel_normal_512.png",
+  "size": 1024
+ },
+ "uv": {
+  "uv_fill": 0.598,
+  "texels_per_stud": 105.4,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 40.6,
+ "warnings": []
+}
