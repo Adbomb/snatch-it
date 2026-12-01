@@ -440,19 +440,19 @@
   "Lids": {
    "parent": "Head",
    "pivot": [
-    -0.1276,
-    3.2434,
-    1.4495
+    -0.1302,
+    3.1988,
+    1.4425
    ],
    "center": [
-    0.001,
-    -0.1299,
-    0.1857
+    -0.0,
+    0.0414,
+    0.2137
    ],
    "size": [
-    0.7351,
-    0.2598,
-    0.3755
+    0.7944,
+    0.2763,
+    0.4316
    ],
    "role": "lid",
    "pivot_from": "bbox",
@@ -609,7 +609,7 @@
   "run_cycle_s": 0.5
  },
  "tris": {
-  "total": 2062,
+  "total": 2074,
   "budget": 3500,
   "by_part": {
    "Body": 382,
@@ -621,13 +621,13 @@
    "UpperFL": 82,
    "UpperFR": 82,
    "Cap": 90,
-   "Head": 308,
+   "Head": 312,
    "ShinBL": 50,
    "ShinBR": 50,
    "LowerFL": 50,
    "LowerFR": 50,
    "Jaw": 22,
-   "Lids": 72,
+   "Lids": 80,
    "FootBL": 98,
    "FootBR": 98,
    "PawFL": 98,
@@ -649,11 +649,11 @@
   "pitch_deg": -15.0,
   "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
  },
- "concept_tris": 6283,
+ "concept_tris": 6311,
  "ladder": [
   {
    "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
-   "tris": 2062
+   "tris": 2074
   }
  ],
  "decals_to_maps": 29,
@@ -672,14 +672,14 @@
   "size": 1024
  },
  "uv": {
-  "uv_fill": 0.598,
-  "texels_per_stud": 105.4,
+  "uv_fill": 0.591,
+  "texels_per_stud": 104.2,
   "uv_in_0_1": true
  },
  "joint_issues": [],
  "materials_per_part": [
   1
  ],
- "total_s": 40.6,
+ "total_s": 39.4,
  "warnings": []
 }

@@ -535,10 +535,10 @@
   "run_cycle_s": 0.5
  },
  "tris": {
-  "total": 3377,
+  "total": 3359,
   "budget": 3500,
   "by_part": {
-   "Body": 1043,
+   "Body": 1025,
    "ArmUpperL": 185,
    "ArmUpperR": 185,
    "BrowL": 24,
@@ -590,6 +590,10 @@
   {
    "step": "COLLAPSE 0.66 у частей > 40 тр. (слепое упрощение)",
    "tris": 3377
+  },
+  {
+   "step": "части: убраны вырожденные и повторные грани",
+   "tris": 3359
   }
  ],
  "decals_to_maps": 70,
@@ -614,7 +618,7 @@
  "materials_per_part": [
   1
  ],
- "total_s": 57.2,
+ "total_s": 57.0,
  "warnings": [
   "бюджет взят слепым упрощением COLLAPSE 0.66 — сверить силуэт на листе compare"
  ]

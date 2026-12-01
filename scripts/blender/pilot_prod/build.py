@@ -139,7 +139,7 @@ SPECS = {
             "Body": ("Root", "body", ("bbox", 0.5, 0.5, 0.5), "spine"),
             "Neck": ("Body", "sway", ("contact",), "neck"),
             "Head": ("Neck", "head", ("contact",), "neck"),
-            "Lids": ("Head", "lid", ("bbox", 0.5, 1.0, 1.0), None),
+            "Lids": ("Head", "lid", ("bbox", 0.5, 1.0, 0.35), None),  # внутри головы (веки выше её верха — 2026-12-01)
             "Jaw": ("Head", "jaw", ("bbox", 0.5, 1.0, 1.0), None),
             "Canteen": ("Body", "sway", ("contact",), None),
             "Cap": ("Canteen", "lid", ("bbox", 0.5, 1.0, 0.0), None),  # винтовая крышка (правка 2026-12-01)
@@ -348,6 +348,28 @@ def ntris(o):
 
 def total_tris(parts):
     return sum(ntris(o) for o in parts.values())
+
+
+def drop_degenerate(o, eps=1e-9):
+    """Убирает грани нулевой площади и повторы граней на тех же вершинах (импорт FBX их выбрасывает — иначе число
+    треугольников в rig.json и в FBX расходится). Возвращает число убранных граней."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    seen, bad = set(), []
+    for f in bm.faces:
+        key = frozenset(v.index for v in f.verts)
+        if f.calc_area() < eps or key in seen:
+            bad.append(f)
+        seen.add(key)
+    if bad:
+        bmesh.ops.delete(bm, geom=bad, context="FACES_ONLY")
+        loose = [v for v in bm.verts if not v.link_faces]
+        if loose:
+            bmesh.ops.delete(bm, geom=loose, context="VERTS")
+        bm.to_mesh(o.data)
+        o.data.update()
+    bm.free()
+    return len(bad)
 
 
 def clean_low(parts, angle_deg, enclosed=True):
@@ -831,6 +853,15 @@ def main():
     pivots = {n: rig[n]["pivot"] for n in order}
     parts = S.split_groups(obj, SimpleNamespace(face_groups=owner), pivots, col)
     bpy.context.view_layer.update()
+    # одно число треугольников: итог — по готовым частям после чистки (те же сетки уходят в FBX)
+    gone = {n: k for n, o in parts.items() if (k := drop_degenerate(o))}
+    if gone:
+        log("убраны вырожденные и повторные грани: " + ", ".join(f"{n} {k}" for n, k in gone.items()))
+    final = total_tris(parts)
+    if final != tris:
+        ladder.append({"step": "части: убраны вырожденные и повторные грани", "tris": final})
+        log(f"после разделения на части: {tris} → {final} тр.")
+        tris = final
     rig_world = {n: (None if rig[n]["parent"] == "Root" else rig[n]["parent"], tuple(rig[n]["pivot"])) for n in order}
     issues = check_joints(parts, rig_world, gap=0.05) + check_bends(parts, rig_world)
     for it in issues:

@@ -601,7 +601,7 @@ class Camel(Creature):
             ch["jz"] += 0.012 * (1 - math.cos(2 * math.pi * 8 * t / dur)) / 2
             ch["droopL"] += 14.0 * bump(t, 0.9, 1.25)  # ухо дёрнулось
             ch["droopR"] += 14.0 * bump(t, 2.1, 2.45)
-            ch["lid"] += (0.66 - rest["lid"]) * bump(t, 2.45, 2.95)  # медленно моргнул (сонный)
+            ch["lid"] += (0.55 - rest["lid"]) * bump(t, 2.45, 2.95)  # медленно моргнул (сонный)
             ch["tail"] += 6.0 * wave(t, dur, 2)
             ch["tside"] += 10.0 * wave(t, dur, 1)
             ch["canteen"] += 1.5 * wave(t, dur, 2)
@@ -623,7 +623,7 @@ class Camel(Creature):
                         events=self.contacts(g)))
 
         # шаг: тот же цикл медленнее и меньше (ключи — 40 % пути от покоя к бегу), опора дольше половины цикла
-        neutral = dict(rest, hyaw=0.0, lid=0.42)
+        neutral = dict(rest, hyaw=0.0, lid=0.3)
         wkeys = [blend(neutral, k, 0.4) for k in keys]
         wc = {n: lerp(self.idle_y[n], center[n], 0.5) for n in self.limbs}
         gw = self.run_gait(1.0, 0.62, 0.25, {"front": 0.16, "hind": 0.12},
