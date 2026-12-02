@@ -69,6 +69,9 @@ local speed: ImageLabel
 local fade = 0
 local fadeColor = T.Dip
 local clock = 0
+-- Отложенные появления карточки слоями (D79): { at = clock, fn }; убираются вместе с карточкой.
+local later: { { at: number, fn: () -> () } } = {}
+local details = true -- подписи карточки не спрятаны (CardDetails)
 
 local function new(class: string, props: { [string]: any }, parent: Instance?): any
 	local object = Instance.new(class)
@@ -486,6 +489,7 @@ function ThrowHud.SetEnabled(on: boolean)
 	flight.Visible = false
 	reveal.Visible = false
 	card.Visible = false
+	table.clear(later)
 	onTap = nil
 	ThrowHud.Bars(0)
 	ThrowHud.Vignette(0)
@@ -705,10 +709,15 @@ export type CardSpec = {
 	badge: string?, -- «Новое!» / «Уже есть» / «Продано»
 	badgeColor: Color3?,
 	rays: Color3?, -- лучи за «1 из N» — цвет того, что вызвало показ
+	-- D79 шаг 3: раскрытие слоями — заголовок сразу, плашки, имя и «1 из N» — через свои задержки (Reveal.Stagger)
+	stagger: { Plates: number, Name: number, OneIn: number }?,
+	oneIn: number?, -- «1 из N» показать слоем OneIn (иначе — как поставил SetReveal)
+	lucky: boolean?, -- со слоем OneIn — «Удача!»
 }
 
 -- Экран выпадения: заголовок сверху, лучи за «1 из N», внизу плашки редкостей, имя со значком и доход. nil — убрать.
 function ThrowHud.Card(spec: CardSpec?)
+	table.clear(later)
 	if not spec then
 		card.Visible = false
 		rays.Visible = false
@@ -750,6 +759,52 @@ function ThrowHud.Card(spec: CardSpec?)
 	end
 	pop(pillRow, 0.6, 0.3)
 	pop(badge, 0.2, 0.38)
+	local stagger = spec.stagger
+	if not stagger then
+		return
+	end
+	-- слоями: подписи прячутся и выходят каждая в свой момент
+	local incomeOn, badgeOn = income.Visible, badge.Visible
+	pillRow.Visible = false
+	cardName.Visible = false
+	income.Visible = false
+	badge.Visible = false
+	ThrowHud.After(stagger.Plates, function()
+		if details then
+			pillRow.Visible = true
+			pop(pillRow, 0.6, 0.3)
+		end
+	end)
+	ThrowHud.After(stagger.Name, function()
+		if details then
+			cardName.Visible = true
+			income.Visible = incomeOn
+			badge.Visible = badgeOn
+			pop(cardName, 1.3, 0.3)
+			pop(badge, 0.2, 0.38)
+		end
+	end)
+	local n = spec.oneIn
+	if n then
+		local withLucky = spec.lucky == true
+		ThrowHud.After(stagger.OneIn, function()
+			ThrowHud.SetReveal(n, nameLabel.Text, false)
+			-- «Удача!» — на месте заголовка этажа: заголовок или плашка (Мраморный) уже там — без неё
+			if withLucky and not header.Visible and not headerPill.frame.Visible then
+				ThrowHud.Lucky()
+			end
+			rays.Visible = oneIn.Visible
+			if oneIn.Visible then
+				pop(rays, 0.3, 0.4)
+				pop(oneIn, 1.5, 0.34)
+			end
+		end)
+	end
+end
+
+-- Сделать fn через delay секунд показа (кадры ThrowHud.Update); Card и SetEnabled(false) отменяют.
+function ThrowHud.After(delay: number, fn: () -> ())
+	table.insert(later, { at = clock + delay, fn = fn })
 end
 
 -- Надпись по центру экрана («ЧТО-ТО ЕЩЁ…» перед боссом); false — убрать.
@@ -763,6 +818,7 @@ end
 
 -- Подписи карточки внизу (редкости, имя, доход) — спрятать или вернуть; заголовок и «1 из N» остаются.
 function ThrowHud.CardDetails(on: boolean)
+	details = on
 	pillRow.Visible = on
 	cardName.Visible = on
 	income.Visible = on and income.Text ~= ""
@@ -858,6 +914,16 @@ end
 -- Каждый кадр: появления, лучи, вспышка, затемнение.
 function ThrowHud.Update(dt: number)
 	clock += dt
+	local i = 1
+	while i <= #later do
+		local job = later[i]
+		if clock >= job.at then
+			table.remove(later, i)
+			job.fn()
+		else
+			i += 1
+		end
+	end
 	for scale, p in pops do
 		local t = (clock - p.started) / p.dur
 		if t >= 1 then

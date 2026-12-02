@@ -2,7 +2,8 @@
 -- Проверка сцены поимки D79 без Roblox Studio: ступени на всех парах «редкость существа × этаж» (5 × 6) и с боссом,
 -- источник цвета, метки сцены по порядку, бег глазами по ступеням, остановка кадра, план вспышек (≤ 3 в любую
 -- секунду, полноэкранная — не чаще раза в секунду), подсказки звука Sounds.Scene ссылаются на метки, длина обычной
--- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск.
+-- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск, такт перед раскрытием
+-- (доли жеста, длина такта, детали жеста у трёх пилотных существ, возврат головы при втягивании).
 -- Запуск из корня репозитория: lune run scripts/lune/check_capture_scene.luau.
 
 local process = require("@lune/process")
@@ -472,6 +473,47 @@ check(
 	not CaptureScene.SkipAllowed("Epic", 0 / 0) and not CaptureScene.SkipAllowed("Epic", nil),
 	"мусор — нельзя"
 )
+
+print("· такт перед раскрытием: голова и жест (владелец 2026-12-02)")
+local G = Scene.Gesture
+check(G ~= nil, "Show.Scene.Gesture есть")
+for _, key in { "Turn", "Open", "Fire" } do
+	check(type(G[key]) == "number" and G[key] > 0 and G[key] <= 1, key .. " — доля такта, в нём (0…1]")
+end
+check(G.Fire <= G.Open, "выброс — не позже, чем жест раскрылся")
+check(G.MaxYaw > 0 and G.MaxYaw <= 90, "голова — не дальше 90° от корпуса")
+check(G.Body >= 0 and G.Body <= 1, "доворот корпуса — доля")
+check(G.Hop > 0 and G.Hop <= 0.25, "подскок — не выше четверти роста")
+check(G.Close > 0 and G.Close <= 0.6, "жест закрывается быстро")
+check(G.Release > 0 and G.Release <= 0.4, "втягивание возвращает голову от камеры быстро, без рывка")
+check(
+	G.MusicDuck >= 0 and G.MusicDuck < 1 and G.Duck > 0 and G.Duck <= 0.15,
+	"музыка в такте тише, быстро"
+)
+for _, name in TIERS do
+	local t = Scene.Tiers[name]
+	check(t.Beat >= 0.15 and t.Beat <= 0.3, name .. ": такт 0.15–0.3 с (не растёт)")
+	check(G.Duck <= t.Beat, name .. ": музыка стихает за такт")
+end
+-- жест — по частям скелета: суставы и детали есть у существа
+local gags = CaptureVfx.Gag
+for itemId, g in gags do
+	local rig = CreatureRigs[itemId]
+	check(rig ~= nil and rig.Clips ~= nil, itemId .. ": есть скелет со своими клипами")
+	if rig then
+		for _, key in { "Motor", "From", "Can", "Flower" } do
+			if g[key] then
+				check(rig.Parts[g[key]] ~= nil, ("%s: часть %s = %s есть"):format(itemId, key, g[key]))
+			end
+		end
+	end
+	check(g.Kind == "Cap" or g.Kind == "Water" or g.Kind == "Candy", itemId .. ": вид жеста известен")
+	check(math.abs(g.Angle) <= 150, itemId .. ": угол жеста ≤ 150°")
+	if g.Life then
+		check(g.Life <= 1.5, itemId .. ": выброс живёт ≤ 1.5 с")
+	end
+end
+check(gags.CanteenCamel and gags.CanScorpion and gags.DevourerVending, "жесты трёх пилотов D78")
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 process.exit(if failed == 0 then 0 else 1)

@@ -61,6 +61,9 @@ local D79 = {
 	CreatureAnim = require(Shared:WaitForChild("CreatureAnim")),
 	CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any,
 	CapturePov = require(Client:WaitForChild("World"):WaitForChild("CapturePov")),
+	Gesture = require(Client:WaitForChild("World"):WaitForChild("CaptureGesture")),
+	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
+	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
 }
@@ -461,6 +464,11 @@ local function playTrack(name: string, offset: number?)
 		return
 	end
 	trackSound = s
+	if D79.duckTween then
+		D79.duckTween:Cancel()
+		D79.duckTween = nil
+	end
+	s.Volume = GameConfig.Sounds.TrackVolume
 	local token = trackToken
 	local started = os.clock()
 	local function start()
@@ -478,17 +486,18 @@ local function playTrack(name: string, offset: number?)
 		end)
 	end
 	for _, hit in (GameConfig.Sounds.TrackLibrary :: any)[name] or {} do
-		local function fire()
+		-- from — с какой секунды самого звука (сдвиг дорожки пришёлся на его середину — играет хвост)
+		local function fire(from: number)
 			if token == trackToken then
 				local h = librarySoundOf(hit.id)
 				h.Volume = hit.volume or GameConfig.Sounds.TrackVolume
-				h.TimePosition = 0
+				h.TimePosition = from
 				h:Play()
 				-- stop — момент дорожки, где звук обрывается (нарастание длиннее своего места, как в образце);
 				-- дорожку остановили раньше — звук обрывает stopTrack
 				if hit.stop then
 					libraryCut[h] = true
-					task.delay(hit.stop - hit.t, function()
+					task.delay(hit.stop - hit.t - from, function()
 						if token == trackToken then
 							h:Stop()
 							libraryCut[h] = nil
@@ -497,11 +506,14 @@ local function playTrack(name: string, offset: number?)
 				end
 			end
 		end
-		-- удар в начале дорожки (удар Ловибума) — в тот же кадр, остальные — по времени; пропущенные сдвигом — нет
+		-- удар в начале дорожки (удар Ловибума) — в тот же кадр, остальные — по времени; пропущенные сдвигом — нет,
+		-- кроме долгих (stop) — сдвиг посреди нарастания (D79: счёт короче прежнего выхода) играет его остаток
 		if hit.t <= 0 and skip <= 0 then
-			fire()
+			fire(0)
 		elseif hit.t > skip then
-			task.delay(hit.t - skip, fire)
+			task.delay(hit.t - skip, fire, 0)
+		elseif hit.stop and hit.t > 0 and skip < hit.stop then
+			fire(skip - hit.t)
 		end
 	end
 end
@@ -612,6 +624,11 @@ local function isFull(r: any): boolean
 	if RunService:IsStudio() and player:GetAttribute("ThrowFullShow") == true then
 		return true
 	end
+	-- D79: в новой сцене большой показ — по ступени CaptureScene (редкая и эпичная), чтобы дорожка, цвет, сдвиг ударов
+	-- и втягивание совпадали с раскрытием (эпичное существо на простом этаже — тоже редкая ступень)
+	if Show.Scene.Pov then
+		return D79.CaptureScene.Tier(r) ~= "Common"
+	end
 	return Show.FullFloors[r.floor] == true or Show.FullCreatures[r.rarity] == true
 end
 
@@ -619,6 +636,13 @@ end
 -- иначе (только босс) — цвет этажа.
 local function showColor(r: any): Color3
 	local T = UITokens.Throw
+	if Show.Scene.Pov then
+		-- D79: цвет по источнику ступени — старший из существа и этажа (CaptureScene.Signal)
+		local signal = D79.CaptureScene.Signal(r)
+		if signal.tier ~= "Common" then
+			return signal.color
+		end
+	end
 	if Show.FullFloors[r.floor] or not Show.FullCreatures[r.rarity] then
 		return T.FloorColors[r.floor] or Color3.new(1, 1, 1)
 	end
@@ -1310,13 +1334,25 @@ end
 
 -- Итог: вспышка, «1 из N» с лучами, карточка, существо на плите этажа. stop — где стоит существо (на полу; плита —
 -- там же). short — обычный результат: карточка держится Show.Quick.
-local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: boolean)
+-- layered (D79 шаг 3) — раскрытие слоями: заголовок сразу, плашки, имя и «1 из N» — через UITokens.Throw.Reveal.Stagger;
+-- у обычного результата «1 из N» и «Удача!» выходят своим слоем (у полного шоу число уже насчитано).
+local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: boolean, layered: boolean?)
 	local r = result
 	ThrowHud.Flight(false)
 	ThrowHud.Reveal(true)
-	ThrowHud.SetReveal(r.oneIn, "", true)
-	if not lucky and r.oneIn >= Show.LuckyFrom then
-		ThrowHud.Lucky()
+	local spec = cardSpec(r)
+	if layered then
+		spec.stagger = UITokens.Throw.Reveal.Stagger
+	end
+	if layered and short then
+		ThrowHud.SetReveal(1, "", false)
+		spec.oneIn = r.oneIn
+		spec.lucky = not lucky and r.oneIn >= Show.LuckyFrom
+	else
+		ThrowHud.SetReveal(r.oneIn, "", true)
+		if not lucky and r.oneIn >= Show.LuckyFrom then
+			ThrowHud.Lucky()
+		end
 	end
 	ThrowHud.FlashTone = showColor(r)
 	ThrowHud.Flash(0.75, 0.15)
@@ -1343,7 +1379,7 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 		burst(stop + Vector3.new(0, 2.2, 0), color, 60, SPARKLES, 16, 0.9)
 		kick(Epic.Kick, -6)
 	end
-	ThrowHud.Card(cardSpec(r))
+	ThrowHud.Card(spec)
 	revealSound(stop ~= nil and not short)
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
@@ -1502,6 +1538,7 @@ function STEPS.Flight(dt: number, s: any)
 			track = track,
 			tier = if result then D79.CaptureScene.Tier(result) else "Common",
 		}
+		D79.landedAt = os.clock()
 	end
 end
 
@@ -1553,7 +1590,7 @@ end
 
 -- Полное шоу: раскрытие с наездом камеры, выходом монстра, счётом «1 из N» и именем по буквам (stepApproach). stop —
 -- монстр уже добежал (D79): стоит там, плита выскакивает под ним; joints — его суставы.
-function D79.beginApproach(rest: Vector3, stop: Vector3?, joints: any?)
+function D79.beginApproach(rest: Vector3, stop: Vector3?, joints: any?, tier: string?)
 	ThrowHud.Flight(false)
 	local def = Items[result.itemId]
 	if not (monster and monsterInfo) then
@@ -1586,6 +1623,9 @@ function D79.beginApproach(rest: Vector3, stop: Vector3?, joints: any?)
 		order = order,
 		shown = 0,
 		lucky = false,
+		-- D79 шаг 3: ступень задаёт счёт «1 из N» и имя по буквам за Roll, затем такт (Beat); без неё — прежние 3 с
+		tier = tier,
+		len = if tier then (Show.Scene.Tiers[tier] or Show.Scene.Tiers.Epic).Roll else nil,
 	}
 	bed((GameConfig.Sounds.CaptureVolume :: any).Ambience)
 	eye.speed, look.speed = 4, 6
@@ -1664,20 +1704,158 @@ end
 -- выскакивает под ним), joints — его суставы (походка гаснет из бега в покой); без stop — прежний выход.
 function D79.toReveal(s: any, stop: Vector3?, joints: any?)
 	D79.stopSteps()
-	local full = isFull(result)
+	-- D79 шаг 3: монстр добежал — раскрытие по ступени (обычная — такт и карточка слоями; редкая и эпичная — счёт
+	-- «1 из N» за Roll, такт, карточка слоями); без stop — прежний показ
+	local layered = stop ~= nil
+	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
+	local full = if layered then s.tier ~= "Common" else isFull(result)
 	if s.track then
-		playTrack(s.track, D79.sideAt(full))
+		-- удары дорожки — на раскрытии: оно теперь через Roll + Beat (прежде — через Show.Approach у полного шоу и
+		-- сразу у обычного)
+		local at = D79.sideAt(isFull(result))
+		if layered then
+			at += (if isFull(result) then Show.Approach else 0) - ((if full then tier.Roll else 0) + tier.Beat)
+		end
+		playTrack(s.track, math.max(0, at))
 	end
 	if full then
 		if not stop then
 			aimCamera(0, s.rest + C.NearEye, s.rest + Vector3.new(0, 1, 0), C.RevealFov, true)
 		end
-		D79.beginApproach(s.rest, stop, joints)
-	else
-		if not stop then
-			aimCamera(0, s.rest + C.SideEye, s.rest + C.SideLook, C.ChaseFov - 14, true)
+		D79.beginApproach(s.rest, stop, joints, if layered then s.tier else nil)
+	elseif layered then
+		if not (monster and monsterInfo) then
+			monsterInfo = makeCreature(result)
 		end
+		D79.beginBeat({ rest = s.rest, stop = stop, joints = joints, tier = s.tier, t = 0 }, false, 0)
+	else
+		aimCamera(0, s.rest + C.SideEye, s.rest + C.SideLook, C.ChaseFov - 14, true)
 		D79.beginShort(s.rest, stop, joints, s.tier)
+	end
+end
+
+-- Музыка тише на такт перед раскрытием (on) и обратно.
+function D79.duckTrack(on: boolean)
+	if D79.duckTween then
+		D79.duckTween:Cancel()
+		D79.duckTween = nil
+	end
+	local track = trackSound
+	if not track then
+		return
+	end
+	local g = Show.Scene.Gesture
+	local volume = GameConfig.Sounds.TrackVolume * (if on then g.MusicDuck else 1)
+	local tween = TweenService:Create(track, TweenInfo.new(g.Duck), { Volume = volume })
+	D79.duckTween = tween
+	tween:Play()
+end
+
+-- Куда смотрит монстр на карточке (и в такте перед ней): обычный — в камеру сбоку, полное шоу — ¾ к зрителю.
+function D79.cardFace(s: any, near: boolean): Vector3
+	return if near then s.rest + C.ShortEye - s.stop else faceBetween(s.rest - s.stop, C.CardEye, 0.65)
+end
+
+-- Такт перед раскрытием (владелец 2026-12-02): Beat ступени, музыка тише; монстр поворачивает голову к камере и делает
+-- свой жест (World/CaptureGesture). since — сколько секунд он уже стоит (плита выскакивает от остановки).
+function D79.beginBeat(s: any, full: boolean, since: number)
+	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
+	local stop = s.stop
+	local gesture = nil
+	if monster then
+		gesture = D79.Gesture.New(
+			monster,
+			if monsterBoss then nil else result.itemId,
+			effects(),
+			fx,
+			tier.Beat,
+			{ y = stop.Y + FloorPlate.Height, ground = stop.Y, center = stop, radius = plateRadius }
+		)
+	end
+	D79.duckTrack(true)
+	scene = {
+		name = "Beat",
+		t = 0,
+		rest = s.rest,
+		stop = stop,
+		tier = s.tier,
+		full = full,
+		joints = s.joints,
+		faceFrom = s.rest - stop,
+		since = since,
+		len = tier.Beat,
+		-- часы позы без скачка: полное шоу — дальше от счёта (Approach позирует по s.t), обычное — как прежде с 3
+		pose = if full then since else 3,
+		lucky = s.lucky == true,
+		near = s.near,
+		mid = s.mid,
+		gesture = gesture,
+	}
+end
+
+-- Удар раскрытия после такта: карточка слоями; монстр, плита, жест — дальше в сцене Card.
+function D79.reveal(s: any)
+	D79.duckTrack(false)
+	beginCard(s.rest, s.stop, not s.full, s.lucky, true)
+	scene.arrived = true
+	scene.joints = s.joints
+	scene.faceFrom = s.faceFrom
+	scene.since = s.since + s.t
+	scene.gesture = s.gesture
+	scene.pose = s.pose + s.t
+	scene.tier = s.tier
+	scene.hold = (Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common).Hold
+	scene.fast = D79.fast(s.tier)
+	if s.full then
+		setMood(1)
+	end
+end
+
+function STEPS.Beat(dt: number, s: any)
+	s.t += dt
+	local rest, stop = s.rest, s.stop
+	placeBall(CFrame.new(rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
+	if not monsterInfo then
+		monsterInfo = makeCreature(result)
+	end
+	if monsterInfo and not plate then
+		makePlate(result.floor)
+	end
+	local rise = math.max(0.02, backOut((s.since + s.t) / Show.Scene.PlateRise))
+	placePlate(stop, rise)
+	local lift, body = 0, 0
+	if s.gesture then
+		lift, body = s.gesture:Step(dt)
+	end
+	local near = not s.full
+	placeMonster(
+		stop + Vector3.new(0, FloorPlate.Height * math.min(rise, 1.2) + lift, 0),
+		faceBetween(s.faceFrom, D79.cardFace(s, near), body),
+		1
+	)
+	if monster and not s.joints then
+		s.joints = CaptureFx.Joints(monster, if monsterBoss then nil else result.itemId)
+	end
+	if s.joints then
+		s.joints:Pose(s.pose + s.t, 0.2)
+	end
+	local camera = workspace.CurrentCamera
+	if s.gesture and camera then
+		s.gesture:Apply(camera.CFrame.Position)
+	end
+	-- камера: обычный — кадр карточки (по габаритам, плита растёт), полное шоу — средний план
+	if near then
+		local toEye = C.ShortEye - C.ShortLook
+		s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, C.ShortFov, 0.5)
+		aimCamera(dt, s.eyeTo, s.lookTo, C.ShortFov)
+	else
+		if not s.mid then
+			s.mid = { frameBoxes(shotBoxes(true), C.MidEye - C.MidLook, C.RevealFov, 0.5) }
+		end
+		aimCamera(dt, s.mid[1], s.mid[2], C.RevealFov)
+	end
+	if s.t >= s.len then
+		D79.reveal(s)
 	end
 end
 
@@ -1904,7 +2082,8 @@ end
 -- монстр, камера отходит на средний план, растёт «1 из N», имя открывается по буквам; в конце — «Удача!» и круг.
 function STEPS.Approach(dt: number, s: any)
 	s.t += dt
-	local k = math.clamp(s.t / Show.Approach, 0, 1)
+	local len = s.len or Show.Approach
+	local k = math.clamp(s.t / len, 0, 1)
 	setMood(smooth(k / 0.25))
 	local rest = s.rest
 	placeBall(CFrame.new(rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
@@ -1936,6 +2115,9 @@ function STEPS.Approach(dt: number, s: any)
 	local face = if walk < 1
 		then s.stop - from
 		else faceBetween(rest - s.stop, rest + C.MidEye * scale0 - s.stop, 0.65 * settle)
+	if s.len then -- D79: на счёте смотрит на Ловибум; к камере повернётся в такте (голова и жест)
+		face = rest - s.stop
+	end
 	placeMonster(at + Vector3.new(0, hop + math.max(0, idle), 0), face, 1)
 	if s.joints then
 		s.joints:Pose(s.t, if walk < 1 then 0.6 else 0.15)
@@ -1947,7 +2129,7 @@ function STEPS.Approach(dt: number, s: any)
 	if s.arrived then
 		-- D79: монстр встал там, где затормозил, — кадр по габаритам (монстр, плита, Ловибум), с тех же сторон, что и
 		-- прежний наезд и средний план; считается один раз на план (без дрожи от покачивания)
-		if k < 0.4 then
+		if k < 0.4 or s.len then -- D79: весь короткий счёт — наезд, средний план — с такта
 			if not s.near then
 				s.near = { frameBoxes(shotBoxes(true), C.NearEye - C.NearLook, C.RevealFov, 0.5) }
 			end
@@ -1972,7 +2154,7 @@ function STEPS.Approach(dt: number, s: any)
 	-- (дизайнер 2026-11-30): чаще с ускорением счёта (не чаще Gap), выше к раскрытию; последняя цифра — «дзынь» в дорожке
 	if share >= 0 and not s.riser then
 		s.riser = true
-		riser = soundFrom("Riser", SHOW_SOUND.Riser - (Show.Approach - s.t))
+		riser = soundFrom("Riser", SHOW_SOUND.Riser - (len - s.t))
 	end
 	-- щёлкают только видимые цифры («1 из N» — от Reveal.From); от первой видимой цифры к раскрытию щелчки чаще
 	-- (промежуток GapFrom → GapTo) и выше тоном
@@ -1994,8 +2176,12 @@ function STEPS.Approach(dt: number, s: any)
 	end
 	if k >= 1 then
 		ThrowHud.SetReveal(result.oneIn, masked(s, 1), true)
-		beginCard(rest, s.stop, false, s.lucky)
-		scene.joints = s.joints
+		if s.len then
+			D79.beginBeat(s, true, s.t)
+		else
+			beginCard(rest, s.stop, false, s.lucky)
+			scene.joints = s.joints
+		end
 	end
 end
 
@@ -2057,19 +2243,29 @@ function STEPS.Card(dt: number, s: any)
 		local grow = if near then math.max(0.05, backOut(s.t / 0.35)) else 1
 		local face = if near then rest + C.ShortEye - s.stop else faceBetween(rest - s.stop, C.CardEye, 0.65)
 		local size = grow
+		local lift = 0
 		if s.arrived then -- D79: монстр добежал — стоит в полный рост, плита выскакивает под ним, он поворачивается к нам
-			grow = math.max(0.02, backOut(s.t / Show.Scene.PlateRise))
+			local since = (s.since or 0) + s.t
+			grow = math.max(0.02, backOut(since / Show.Scene.PlateRise))
 			size = 1
-			face = s.faceFrom:Lerp(face, smooth(s.t / Show.Scene.PlateRise))
+			local turn = smooth(since / Show.Scene.PlateRise)
+			if s.gesture then -- после такта: голова у камеры, корпус довёрнут, жест закрывается
+				lift, turn = s.gesture:Step(dt)
+			end
+			face = faceBetween(s.faceFrom, face, turn)
 		end
 		placePlate(s.stop, grow)
 		local idle = math.max(0, math.sin(s.t * 3) * 0.06)
-		placeMonster(s.stop + Vector3.new(0, FloorPlate.Height * math.min(grow, 1.2) + idle, 0), face, size)
+		placeMonster(s.stop + Vector3.new(0, FloorPlate.Height * math.min(grow, 1.2) + idle + lift, 0), face, size)
 		if monster and not s.joints then
 			s.joints = CaptureFx.Joints(monster, result.itemId)
 		end
 		if s.joints then
-			s.joints:Pose(s.t + 3, 0.2)
+			s.joints:Pose((s.pose or 3) + s.t, 0.2)
+		end
+		local camera = workspace.CurrentCamera
+		if s.gesture and camera then
+			s.gesture:Apply(camera.CFrame.Position)
 		end
 		local toEye = if near then C.ShortEye - C.ShortLook else C.CardEye - C.CardLook
 		local fovTo = if near then C.ShortFov else C.CardFov
@@ -2088,7 +2284,8 @@ function STEPS.Card(dt: number, s: any)
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
 	end
-	local hold = if s.fast then Show.Scene.Tiers.Common.Hold elseif s.short and not s.far then Show.Quick else Show.Card
+	local hold = s.hold
+		or if s.fast then Show.Scene.Tiers.Common.Hold elseif s.short and not s.far then Show.Quick else Show.Card
 	if s.t >= hold then
 		beginCapture(s)
 	end
@@ -2201,6 +2398,7 @@ function beginCapture(s: any)
 		tier = tier,
 		rest = s.rest,
 		ground = stop,
+		gesture = s.gesture, -- голова у камеры после такта: втягивание возвращает её за Gesture.Release
 		from = stop + Vector3.new(0, if plate then FloorPlate.Height else 0, 0),
 		core = coreOf(s.rest),
 		beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture()),
@@ -2251,6 +2449,10 @@ local function struggle(s: any, effort: number, p: number, lift: number, lean: n
 	)
 	if s.joints then
 		s.joints:Pose(s.t, effort)
+	end
+	local camera = workspace.CurrentCamera
+	if s.gesture and camera then
+		s.gesture:Apply(camera.CFrame.Position, 1 - smooth(s.t / Show.Scene.Gesture.Release))
 	end
 	s.at = at
 	return at
@@ -2986,7 +3188,21 @@ function ThrowController.Skip()
 	if not s or not result then
 		return
 	end
-	if s.name == "Flight" or s.name == "Slide" or s.name == "Pov" or s.name == "Arrive" or s.name == "Approach" then
+	-- ответ 3 владельца (D79): обычная и редкая — сразу, эпичная — не раньше SkipAfter с от удара
+	-- в полёте удара ещё не было: ступень — по итогу, с удара прошло 0 с
+	local gate = s.tier or (if s.name == "Flight" then D79.CaptureScene.Tier(result) else nil)
+	local since = if s.name == "Flight" then 0 else os.clock() - D79.landedAt
+	if gate and not D79.CaptureScene.SkipAllowed(gate, since) then
+		return
+	end
+	if
+		s.name == "Flight"
+		or s.name == "Slide"
+		or s.name == "Pov"
+		or s.name == "Arrive"
+		or s.name == "Approach"
+		or s.name == "Beat"
+	then
 		if s.trail then
 			s.trail:Destroy()
 		end
@@ -2996,16 +3212,20 @@ function ThrowController.Skip()
 		end
 		D79.stopSteps()
 		if (s.name == "Pov" or s.name == "Arrive") and s.track then
-			playTrack(s.track, D79.sideAt(isFull(result))) -- дорожка глазами и на добегании ещё не шла
+			-- дорожка глазами и на добегании ещё не шла: с места раскрытия (оно сейчас)
+			playTrack(s.track, D79.sideAt(isFull(result)) + (if isFull(result) then Show.Approach else 0))
 		end
+		D79.duckTrack(false)
 		roll = 0
 		ThrowHud.Bars(0)
 		D79.fadeToken += 1 -- проявление из чёрного — прочь, иначе оно снова затемнит карточку
 		ThrowHud.Fade(0)
 		local rest = s.rest
 		local stop: Vector3? = nil
-		local arrived = s.name == "Arrive" or (s.name == "Approach" and s.arrived)
-		if isFull(result) then
+		local arrived = s.name == "Arrive" or s.name == "Beat" or (s.name == "Approach" and s.arrived)
+		local layered = Show.Scene.Pov and s.tier ~= nil -- прежний показ (Pov = false) — по isFull, как без пропуска
+		local full = if layered then s.tier ~= "Common" else isFull(result)
+		if full then
 			monsterInfo = monsterInfo or makeCreature(result)
 			stop = s.stop or fullStop(rest)
 			aimCamera(0, rest + C.MidEye, rest + C.MidLook, C.RevealFov, true)
@@ -3016,13 +3236,20 @@ function ThrowController.Skip()
 			aimCamera(0, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14, true)
 		end
 		ZoneController.Probe(result.zone)
-		local full = isFull(result)
 		beginCard(rest, stop, true, s.lucky == true)
 		scene.far = full -- камера остаётся со стороны раскрытия
-		if arrived and not full and stop then
+		if arrived and stop then
 			scene.arrived = true
 			scene.joints = s.joints
 			scene.faceFrom = rest - stop
+			-- плита — от остановки; жест такта летит дальше
+			scene.since = if s.name == "Beat" then s.since + s.t elseif s.name == "Approach" then s.t else 0
+			scene.gesture = s.gesture
+			scene.pose = if s.name == "Beat" then s.pose + s.t else nil
+		end
+		scene.tier = s.tier
+		if layered then
+			scene.hold = (Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common).Hold
 		end
 		scene.fast = D79.fast(s.tier)
 		if full then
