@@ -733,7 +733,7 @@ return {
 		},
 		Clips = require(script.Parent.MonsterClips.CanteenCamel),
 		ClipSpeed = { walk = 1.089, run = 4.05 },
-		EyeCam = { part = "Head", at = V(-0.192, 0.473, 0.717), pitch = -15 },
+		EyeCam = { part = "Head", at = V(-0.28, 0.54, 1.043), pitch = -15 },
 	},
 	DuneTurtle = {
 		Size = Vector3.new(2.12, 1.392, 2.389),
