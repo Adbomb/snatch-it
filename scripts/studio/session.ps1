@@ -19,7 +19,7 @@ $ErrorActionPreference = "Continue"
 $log = Join-Path $env:TEMP "snatch-it-session.log"
 function Say([string]$text) {
 	$line = (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "  " + $text
-	$line
+	Write-Host $line # не в вывод функции: иначе строка подмешается в возвращаемое значение (Invoke-Session)
 	Add-Content -Path $log -Value $line -Encoding UTF8
 }
 
