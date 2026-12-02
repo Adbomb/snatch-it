@@ -55,6 +55,15 @@ local GroundCrack = require(Client:WaitForChild("World"):WaitForChild("GroundCra
 local VfxConfig = require(Config:WaitForChild("CaptureVfx"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
 local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
+-- Сцена поимки D79 — одной таблицей (предел Luau — 200 имён верхнего уровня): зависимости, вид глазами и его шаги.
+local D79 = {
+	CaptureScene = require(Shared:WaitForChild("CaptureScene")),
+	CreatureAnim = require(Shared:WaitForChild("CreatureAnim")),
+	CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any,
+	CapturePov = require(Client:WaitForChild("World"):WaitForChild("CapturePov")),
+	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
+	Eyes = nil :: any,
+}
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
 local ThrowHud = require(Client:WaitForChild("UI"):WaitForChild("ThrowHud"))
 local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
@@ -155,6 +164,9 @@ local plateGlow: any = nil -- её мягкое свечение (набор «�
 local plateRadius = 2
 local fxFolder: Folder? = nil
 local fx: { (number) -> boolean } = {} -- эффекты: шаг(dt) → false, когда закончился
+-- Сцены показа: имя → шаг(dt, сцена). Функции сцен — сразу поля таблицы (в файле почти 200 имён верхнего уровня —
+-- предел Luau; так их на 11 меньше).
+local STEPS: { [string]: (number, any) -> () } = {}
 local scene: any = nil -- текущая сцена показа: { name, t, ... }
 local lastZone = 0
 local selectedKind: string = Catch.Kinds[1] -- вид с панели у края; по умолчанию Бум: дорогие виды сами не тратятся
@@ -439,7 +451,10 @@ end
 
 -- Включить дорожку показа name (с её начала — удар Ловибума или начало второго акта). Если дорожка ещё грузится,
 -- она вступает с того места, где была бы сейчас (картинка идёт по своему времени — синхрон не теряется).
-local function playTrack(name: string)
+-- offset — с какой секунды дорожки начать (D79: бег глазами вставлен перед видом сбоку — дорожка начинается на
+-- склейке с того места, где прежний показ доходил до вида сбоку, и удары раскрытия совпадают с картинкой)
+local function playTrack(name: string, offset: number?)
+	local skip = offset or 0
 	stopTrack()
 	local s = trackSoundOf(name)
 	if not s then
@@ -450,7 +465,7 @@ local function playTrack(name: string)
 	local started = os.clock()
 	local function start()
 		if token == trackToken then
-			s.TimePosition = os.clock() - started
+			s.TimePosition = skip + os.clock() - started
 			s:Play()
 		end
 	end
@@ -482,11 +497,11 @@ local function playTrack(name: string)
 				end
 			end
 		end
-		-- удар в начале дорожки (удар Ловибума) — в тот же кадр, остальные — по времени
-		if hit.t <= 0 then
+		-- удар в начале дорожки (удар Ловибума) — в тот же кадр, остальные — по времени; пропущенные сдвигом — нет
+		if hit.t <= 0 and skip <= 0 then
 			fire()
-		else
-			task.delay(hit.t, fire)
+		elseif hit.t > skip then
+			task.delay(hit.t - skip, fire)
 		end
 	end
 end
@@ -989,6 +1004,11 @@ local function restore()
 		ball:Destroy()
 		ball = nil
 	end
+	if D79.view then
+		D79.view:End()
+		D79.view = nil
+	end
+	ThrowHud.Fade(0)
 	if monster then
 		monster:Destroy()
 		monster = nil
@@ -1142,7 +1162,7 @@ local function handCFrame(): CFrame
 end
 
 -- Шкала у края: затемнение, камера за плечом, стойка, бегунок по времени сервера.
-local function stepAim(dt: number, s: any)
+function STEPS.Aim(dt: number, s: any)
 	s.t += dt
 	-- без затемнения (владелец 2026-11-28: чёрный кадр — как сбой): камера плавно приезжает за плечо
 	if not s.taken then
@@ -1367,7 +1387,7 @@ local function startFlight(from: Vector3)
 end
 
 -- Замах и бросок: поля кино, облёт спереди, хлёст, возврат за спину; на Release Ловибум уходит в полёт.
-local function stepWindup(dt: number, s: any)
+function STEPS.Windup(dt: number, s: any)
 	-- без ответа сервера замах дожидается в верхней точке
 	if not (result or s.t / Show.Windup < 0.6) then
 		dt = 0
@@ -1415,7 +1435,7 @@ local function stepWindup(dt: number, s: any)
 end
 
 -- Полёт: погоня на пружинах, удача, смена зон.
-local function stepFlight(dt: number, s: any)
+function STEPS.Flight(dt: number, s: any)
 	s.t += dt
 	if s.windup then -- доводка позы и уход полей
 		local w = s.windup
@@ -1452,12 +1472,16 @@ local function stepFlight(dt: number, s: any)
 		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
 		stopLoop("Flight")
 		-- дорожка показа: обычный — короткая; полное шоу — по этажу (Мифический, Алмазный, остальные — Золотой)
+		local track: string? = nil
 		if result then
 			local floorTrack = if result.floor == "Diamond"
 				then "ShowDiamond"
 				elseif result.floor == "Mythic" then "ShowMythic"
 				else "ShowGold"
-			playTrack(if isFull(result) then floorTrack else "ShowNormal")
+			track = if isFull(result) then floorTrack else "ShowNormal"
+			if not Show.Scene.Pov then
+				playTrack(track :: string)
+			end
 		end
 		sound("LandChime")
 		MusicController.Stop(0)
@@ -1465,14 +1489,25 @@ local function stepFlight(dt: number, s: any)
 		ThrowHud.Speed(0)
 		shake:Kick(Vector3.new(0, -8, 0))
 		roll = 0
-		scene = { name = "Slide", t = 0, to = s.to, floor = s.floor, rest = s.rest, trail = s.trail, spin = s.t * 8.5 }
+		scene = {
+			-- D79: бег глазами монстра перед видом сбоку (Show.Scene.Pov), иначе — прежний показ
+			name = if Show.Scene.Pov and result then "Pov" else "Slide",
+			t = 0,
+			to = s.to,
+			floor = s.floor,
+			rest = s.rest,
+			trail = s.trail,
+			spin = s.t * 8.5,
+			track = track,
+			tier = if result then D79.CaptureScene.Tier(result) else "Common",
+		}
 	end
 end
 
--- После удара Ловибум докатывается и замирает; затем затемнение и сцена раскрытия.
-local function stepSlide(dt: number, s: any)
-	s.t += dt
-	local k = easeOut(s.t / Show.Slide)
+-- Ловибум после удара в момент t сцены: докатывается от точки удара до места покоя и замирает. Возвращает точку на
+-- земле под ним.
+function D79.slideBall(s: any, t: number): Vector3
+	local k = easeOut(t / Show.Slide)
 	local ground = s.floor:Lerp(s.rest, k)
 	local hop = math.abs(math.sin(k * math.pi * 2)) * 0.7 * (1 - k)
 	local turn = CFrame.Angles(s.spin + k * 4, 0, 0):Lerp(CFrame.Angles(0, math.pi, 0), smooth(k * 1.3))
@@ -1484,60 +1519,203 @@ local function stepSlide(dt: number, s: any)
 	if s.trail then
 		s.trail.CFrame = CFrame.new(ground + Vector3.new(0, 1, 0))
 	end
+	return ground
+end
+
+-- Обычный результат: коротко — существо выскакивает рядом с Ловибумом, доход.
+function D79.beginShort(rest: Vector3)
+	monsterInfo = makeCreature(result)
+	local halfWidth = if monsterInfo then monsterInfo.width * monsterInfo.base / 2 else 2
+	beginCard(rest, rest + Vector3.new(C.MonsterGap + halfWidth, 0, 0.4), true, false)
+end
+
+-- Полное шоу: раскрытие с наездом камеры, выходом монстра, счётом «1 из N» и именем по буквам (stepApproach).
+function D79.beginApproach(rest: Vector3)
+	ThrowHud.Flight(false)
+	local def = Items[result.itemId]
+	monsterInfo = makeCreature(result)
+	local name = if def then def.displayName else "???"
+	local letters: { string } = {}
+	for _, code in utf8.codes(name) do
+		table.insert(letters, utf8.char(code))
+	end
+	local order: { number } = {}
+	for i, ch in letters do
+		if ch ~= " " then
+			table.insert(order, i)
+		end
+	end
+	local rng = Random.new(#name * 7 + result.oneIn)
+	for i = #order, 2, -1 do
+		local j = rng:NextInteger(1, i)
+		order[i], order[j] = order[j], order[i]
+	end
+	scene = {
+		name = "Approach",
+		t = 0,
+		rest = rest,
+		stop = fullStop(rest),
+		letters = letters,
+		order = order,
+		shown = 0,
+		lucky = false,
+	}
+	bed((GameConfig.Sounds.CaptureVolume :: any).Ambience)
+	eye.speed, look.speed = 4, 6
+	ThrowHud.Flash(0.55, 0.3, showColor(result))
+	ThrowHud.Reveal(true)
+	ThrowHud.SetReveal(1, "", false)
+	placeMonster(rest + C.Hidden, Vector3.new(-1, 0, 0), 1)
+end
+
+-- Где прежний показ доходил до вида сбоку (с от удара): обычный — Slide × 0.6, полное шоу — Slide × 0.55 + Dip.
+function D79.sideAt(full: boolean): number
+	return if full then Show.Slide * 0.55 + Show.Dip else Show.Slide * 0.6
+end
+
+-- После удара Ловибум докатывается и замирает; затем затемнение и сцена раскрытия.
+function STEPS.Slide(dt: number, s: any)
+	s.t += dt
+	local ground = D79.slideBall(s, s.t)
 	eye.speed, look.speed = 5, 8
 	aimCamera(dt, ground + C.SideEye, ground + C.SideLook, C.ChaseFov - 14)
 	if not isFull(result) then -- обычный результат: коротко — вспышка, существо рядом с Ловибумом, доход
-		if s.t >= Show.Slide * 0.6 then
+		if s.t >= D79.sideAt(false) then
 			if s.trail then
 				s.trail:Destroy()
 			end
-			monsterInfo = makeCreature(result)
-			local halfWidth = if monsterInfo then monsterInfo.width * monsterInfo.base / 2 else 2
-			beginCard(s.rest, s.rest + Vector3.new(C.MonsterGap + halfWidth, 0, 0.4), true, false)
+			D79.beginShort(s.rest)
 		end
 		return
 	end
 	-- без затемнения (владелец 2026-11-28): короткая вспышка цвета редкости, камера плавно опускается к Ловибуму
-	if s.t >= Show.Slide * 0.55 + Show.Dip then
-		ThrowHud.Flight(false)
+	if s.t >= D79.sideAt(true) then
 		if s.trail then
 			s.trail:Destroy()
 		end
-		local def = Items[result.itemId]
-		monsterInfo = makeCreature(result)
-		local name = if def then def.displayName else "???"
-		local letters: { string } = {}
-		for _, code in utf8.codes(name) do
-			table.insert(letters, utf8.char(code))
+		D79.beginApproach(s.rest)
+	end
+end
+
+-- ── бег глазами монстра (D79, шаг 2; вид — World/CapturePov, по образцу владельца) ─────────────────────────────────
+-- После удара Ловибум докатывается; через LandHold ступени — в чёрное (Eyes.Fade), из чёрного — глазами монстра: он в
+-- родном размере (высота глаз своя) бежит к Ловибуму с той стороны, откуда потом выходит на виде сбоку; Ловибум всё
+-- время в середине кадра и растёт, FOV FovFrom → FovTo, Run ступени секунд. В конце — в чёрное, склейка на вид сбоку
+-- (дальше прежний показ: обычный — карточка рядом, полное шоу — раскрытие) и из чёрного. Дорожка показа начинается на
+-- склейке с места прежнего вида сбоку (sideAt). Модели монстра ещё нет — сразу вид сбоку.
+D79.Eyes = Show.Scene.Eyes
+
+function D79.fadeIn(time: number)
+	local t = 0
+	table.insert(fx, function(dt: number): boolean
+		t += dt
+		ThrowHud.Fade(1 - smooth(t / time))
+		return t < time
+	end)
+end
+
+-- Склейка в чёрном: вид глазами — прочь (тело монстра снова видно), дальше прежний показ с вида сбоку.
+function D79.cutToSide(s: any)
+	if D79.view then
+		D79.view:End()
+		D79.view = nil
+	end
+	if s.trail then
+		s.trail:Destroy()
+		s.trail = nil
+	end
+	placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
+	local full = isFull(result)
+	if s.track then
+		playTrack(s.track, D79.sideAt(full))
+	end
+	if full then
+		aimCamera(0, s.rest + C.NearEye, s.rest + Vector3.new(0, 1, 0), C.RevealFov, true)
+		D79.beginApproach(s.rest)
+	else
+		aimCamera(0, s.rest + C.SideEye, s.rest + C.SideLook, C.ChaseFov - 14, true)
+		D79.beginShort(s.rest)
+	end
+	D79.fadeIn(D79.Eyes.Fade.In)
+end
+
+function STEPS.Pov(dt: number, s: any)
+	s.t += dt
+	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
+	local f = D79.Eyes.Fade
+	local ground = D79.slideBall(s, s.t)
+	local enter = tier.LandHold -- начало затемнения входа
+	local runFrom = enter + f.Out + f.Hold -- в чёрном — уже глазами; выход из чёрного — первые Fade.In бега
+	local runTo = runFrom + tier.Run
+	if s.t < runFrom then
+		eye.speed, look.speed = 5, 8
+		aimCamera(dt, ground + C.SideEye, ground + C.SideLook, C.ChaseFov - 14)
+		ThrowHud.Fade(smooth((s.t - enter) / f.Out))
+		return
+	end
+	if not s.started then
+		s.started = true
+		ThrowHud.Flight(false) -- экран чистый (образец): ни плашки удачи, ни зоны
+		ThrowHud.Speed(0)
+		if s.trail then
+			s.trail:Destroy()
+			s.trail = nil
 		end
-		local order: { number } = {}
-		for i, ch in letters do
-			if ch ~= " " then
-				table.insert(order, i)
-			end
+		monsterInfo = monsterInfo or makeCreature(result)
+		local model = monster
+		local root = model and (model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart"))
+		if not (model and root) then
+			D79.cutToSide(s) -- модели ещё нет: сразу вид сбоку
+			return
 		end
-		local rng = Random.new(#name * 7 + result.oneIn)
-		for i = #order, 2, -1 do
-			local j = rng:NextInteger(1, i)
-			order[i], order[j] = order[j], order[i]
+		local rig = D79.CreatureRigs[result.itemId]
+		D79.view = D79.CapturePov.Begin(model :: Model, rig)
+		local _, size = (model :: Model):GetBoundingBox()
+		local rigBall = LovibumRigs.Types[ballKind]
+		local ballHeight = (if rigBall then rigBall.Size.Y else 1.3) * Show.LovibumScale
+		-- скорость — по росту (Speed при росте Show.MonsterHeight); бег кончается, когда Ловибум — EndShare кадра
+		local speed = D79.Eyes.Speed * size.Y / Show.MonsterHeight
+		local stopAt = ballHeight / D79.Eyes.EndShare / (2 * math.tan(math.rad(D79.Eyes.FovTo) / 2))
+		local away = Vector3.new(C.MonsterFrom.X, 0, C.MonsterFrom.Z).Unit -- откуда монстр выходит на виде сбоку
+		local length = speed * tier.Run + stopAt
+		local edge = ThrowPath.Edge()
+		if edge and math.abs(s.rest.X + away.X * length) > edge.halfX - D79.Eyes.WallGap then
+			away = Vector3.new(-away.X, 0, away.Z) -- у стены каньона — с другой стороны
 		end
-		local rest = s.rest
-		scene = {
-			name = "Approach",
-			t = 0,
-			rest = rest,
-			stop = fullStop(rest),
-			letters = letters,
-			order = order,
-			shown = 0,
-			lucky = false,
-		}
-		bed((GameConfig.Sounds.CaptureVolume :: any).Ambience)
-		eye.speed, look.speed = 4, 6
-		ThrowHud.Flash(0.55, 0.3, showColor(result))
-		ThrowHud.Reveal(true)
-		ThrowHud.SetReveal(1, "", false)
-		placeMonster(rest + C.Hidden, Vector3.new(-1, 0, 0), 1)
+		s.runFrom = s.rest + away * length
+		s.runDir = -away
+		s.runLength = speed * tier.Run
+		s.speed = speed
+		s.half = (root :: BasePart).Size.Y / 2
+		s.ballHeight = ballHeight
+		s.rig = rig
+		s.gait = if rig and rig.Clips then D79.CreatureAnim.NewGait(0) else nil
+		s.rate = if rig and rig.Clips then D79.CapturePov.RunRate(rig) else nil
+	end
+	local view = D79.view
+	if not view then
+		return
+	end
+	local r = math.clamp((s.t - runFrom) / tier.Run, 0, 1)
+	local at = s.runFrom + s.runDir * (s.runLength * r)
+	local up = Vector3.new(0, s.half, 0)
+	local rootCf = CFrame.lookAt(at + up, at + up + s.runDir)
+	if s.gait then
+		D79.CreatureAnim.StepGait(s.gait, s.rig, "Flee", true, s.speed, dt, s.rate)
+	end
+	local target = ground + Vector3.new(0, s.ballHeight * 0.5, 0) -- Ловибум — в середине кадра
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = view:Camera(rootCf, s.gait, s.t, target)
+	camera.FieldOfView = mix(D79.Eyes.FovFrom, D79.Eyes.FovTo, smooth(r))
+	-- выход из чёрного в начале бега, в чёрное — после
+	if s.t < runFrom + f.In then
+		ThrowHud.Fade(1 - smooth((s.t - runFrom) / f.In))
+	elseif s.t >= runTo then
+		ThrowHud.Fade(smooth((s.t - runTo) / f.Out))
+	end
+	if s.t >= runTo + f.Out + f.Hold then
+		D79.cutToSide(s)
 	end
 end
 
@@ -1559,7 +1737,7 @@ end
 
 -- Раскрытие, как в записи: низкая дальняя камера медленно наезжает на Ловибум (сверху «1 из 1»), слева выходит
 -- монстр, камера отходит на средний план, растёт «1 из N», имя открывается по буквам; в конце — «Удача!» и круг.
-local function stepApproach(dt: number, s: any)
+function STEPS.Approach(dt: number, s: any)
 	s.t += dt
 	local k = math.clamp(s.t / Show.Approach, 0, 1)
 	setMood(smooth(k / 0.25))
@@ -1679,7 +1857,7 @@ local function clearTop(eyeAt: Vector3, lookAt: Vector3, fovDeg: number): Vector
 end
 
 -- Карточка: существо стоит на плите этажа, камера держит всё в средней половине кадра; затем втягивание.
-local function stepCard(dt: number, s: any)
+function STEPS.Card(dt: number, s: any)
 	s.t += dt
 	local rest = s.rest
 	placeBall(CFrame.new(rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
@@ -1952,7 +2130,7 @@ local POSES = {
 
 -- Втягивание: обычное — луч, присед, отрыв, спираль, хлопок; редкое — упирается (откинулось назад, 3 рывка к
 -- Ловибуму со скольжением, пылью и бороздами), рывок внутрь, хлопок, 3 качания и щелчок.
-local function stepCapture(dt: number, s: any)
+function STEPS.Capture(dt: number, s: any)
 	s.t += dt
 	local t = s.t
 	local rest = s.rest
@@ -2298,7 +2476,7 @@ local function safeFlash(s: any, alpha: number, seconds: number, color: Color3?)
 	end
 end
 
-local function stepBoss(dt: number, s: any)
+function STEPS.Boss(dt: number, s: any)
 	s.t += dt
 	local t = s.t
 	local tm = s.times
@@ -2593,7 +2771,7 @@ local function stepBoss(dt: number, s: any)
 end
 
 -- Белая вспышка — и обратно к краю: камера, управление и интерфейс возвращаются.
-local function stepFade(dt: number, s: any)
+function STEPS.Fade(dt: number, s: any)
 	s.t += dt
 	local out = s.t / 0.25
 	-- переход к краю — цветом редкости или босса (владелец 2026-11-29: не белым), не до конца непрозрачный
@@ -2614,9 +2792,16 @@ function ThrowController.Skip()
 	if not s or not result then
 		return
 	end
-	if s.name == "Flight" or s.name == "Slide" or s.name == "Approach" then
+	if s.name == "Flight" or s.name == "Slide" or s.name == "Pov" or s.name == "Approach" then
 		if s.trail then
 			s.trail:Destroy()
+		end
+		if D79.view then
+			D79.view:End()
+			D79.view = nil
+		end
+		if s.name == "Pov" and s.track then
+			playTrack(s.track, D79.sideAt(isFull(result))) -- дорожка глазами ещё не шла
 		end
 		roll = 0
 		ThrowHud.Bars(0)
@@ -2651,7 +2836,7 @@ function ThrowController.Skip()
 	end
 end
 
-local function stepOut(dt: number, s: any)
+function STEPS.Out(dt: number, s: any)
 	s.t += dt
 	ThrowHud.Fade((1 - smooth(s.t / 0.35)) * 0.85, s.color or UITokens.Throw.Flash)
 	if s.t >= 0.35 then
@@ -2659,19 +2844,6 @@ local function stepOut(dt: number, s: any)
 		scene = nil
 	end
 end
-
-local STEPS: { [string]: (number, any) -> () } = {
-	Aim = stepAim,
-	Windup = stepWindup,
-	Flight = stepFlight,
-	Slide = stepSlide,
-	Approach = stepApproach,
-	Card = stepCard,
-	Capture = stepCapture,
-	Boss = stepBoss,
-	Fade = stepFade,
-	Out = stepOut,
-}
 
 -- ── каждый кадр ─────────────────────────────────────────────────────────────────────────────────────────────────────
 local function step(dt: number)

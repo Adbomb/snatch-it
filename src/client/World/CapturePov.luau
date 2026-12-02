@@ -28,7 +28,8 @@ local CapturePov = {}
 
 export type Pov = {
 	SetFade: (self: Pov, alpha: number) -> (),
-	Camera: (self: Pov, rootCf: CFrame, gait: any?, now: number) -> CFrame,
+	Camera: (self: Pov, rootCf: CFrame, gait: any?, now: number, target: Vector3?) -> CFrame,
+	EyeHeight: number,
 	End: (self: Pov) -> (),
 }
 
@@ -184,12 +185,14 @@ function CapturePov.Begin(model: Model, rig: any?, stepsOnly: boolean?): Pov
 	end
 
 	local pov = {}
+	pov.EyeHeight = height
 	function pov.SetFade(_self: Pov, alpha: number)
 		if black then
 			black.BackgroundTransparency = 1 - math.clamp(alpha, 0, 1)
 		end
 	end
-	function pov.Camera(_self: Pov, rootCf: CFrame, gait: any?, now: number): CFrame
+	-- target — точка, которая всё время в середине кадра (Ловибум в сцене поимки); без неё — взгляд по бегу на Pitch
+	function pov.Camera(_self: Pov, rootCf: CFrame, gait: any?, now: number, target: Vector3?): CFrame
 		-- шаги
 		if #events > 0 and gait and gait.weight.run > 0.5 then
 			local phase = gait.clock.run % duration
@@ -214,10 +217,15 @@ function CapturePov.Begin(model: Model, rig: any?, stepsOnly: boolean?): Pov
 		local since = now - state.lastStep
 		local dip = if since < DIP_IN then smooth(since / DIP_IN) else 1 - smooth((since - DIP_IN) / DIP_OUT)
 		local pos = rootCf:PointToWorldSpace(eyeLocal) - Vector3.new(0, E.Bob * height * dip, 0)
-		local flat = Vector3.new(rootCf.LookVector.X, 0, rootCf.LookVector.Z)
-		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
-		local pitch = math.rad(E.Pitch)
-		local look = flat * math.cos(pitch) + Vector3.new(0, math.sin(pitch), 0)
+		local look: Vector3
+		if target and (target - pos).Magnitude > 1e-3 then
+			look = (target - pos).Unit
+		else
+			local flat = Vector3.new(rootCf.LookVector.X, 0, rootCf.LookVector.Z)
+			flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
+			local pitch = math.rad(E.Pitch)
+			look = flat * math.cos(pitch) + Vector3.new(0, math.sin(pitch), 0)
+		end
 		local roll = math.rad(E.Roll) * math.sin(2 * math.pi * now / E.RollPeriod)
 		return CFrame.lookAt(pos, pos + look) * CFrame.Angles(0, 0, roll)
 	end

@@ -153,7 +153,7 @@ end
 
 print("· числа владельца (2026-12-01)")
 local T = Scene.Tiers
-check(Scene.Pov == false, "шаг 1: Scene.Pov = false — поведение игры не меняется")
+check(Scene.Pov == true, "шаг 2 (владелец 2026-12-02): Scene.Pov = true — после удара бег глазами монстра")
 check(
 	T.Common.Run == 0.8 and T.Rare.Run == 1.2 and T.Epic.Run == 1.8,
 	"бег глазами 0.8 / 1.2 / 1.8 с (ответ 12)"

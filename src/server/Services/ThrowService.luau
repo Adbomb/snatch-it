@@ -13,6 +13,7 @@
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши.
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, этаж, босс.
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
+-- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
 -- Зависит от DataService, BossService (копия босса для показа), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items, Config/FloorRarity,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
@@ -53,6 +54,7 @@ local ThrowService = {}
 
 ThrowService.Random = nil :: (() -> number)?
 ThrowService.Scale = nil :: { period: number, phase: number }?
+ThrowService.ForceItem = nil :: string?
 
 type Session = {
 	player: any,
@@ -265,6 +267,11 @@ local function resolve(session: Session, quality: number)
 		return
 	end
 	local itemId = list[math.clamp(math.floor(random() * #list) + 1, 1, #list)]
+	local forced = ThrowService.ForceItem
+	if forced and game:GetService("RunService"):IsStudio() and Items[forced] then
+		itemId = forced -- только Studio: существо для записи сцены поимки, один бросок
+		ThrowService.ForceItem = nil
+	end
 	InventoryService.EnsurePreview(itemId) -- модель монстра для показа поимки у клиента (ItemPreviews)
 	rarity = Items[itemId].rarity -- если редкости в коллекции не было — выпала ближайшая ниже
 	local floor = ThrowRules.RollFloor(rarity, luck, kind, random())

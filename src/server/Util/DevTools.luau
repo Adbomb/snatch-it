@@ -193,7 +193,7 @@ function DevTools.Init()
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
-	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) |
+	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет>" |
 	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с]" (записи монстров D78).
 	-- Выполняются в потоке этого скрипта (как RunTests),
 	-- ответ — атрибут CommandResult.
@@ -393,6 +393,18 @@ function DevTools.Init()
 				BossLootService.Handlers.FillWith(boss :: number, slot, itemId)
 				local uid = BossLootService.SlotItem(boss :: number, slot)
 				return if uid then ("%s в слоте %d"):format(itemId, slot) else "не положено"
+			elseif command == "ThrowItem" then
+				-- записи D79 (только Studio): «ThrowItem <предмет>» — существо следующего броска
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local Items = require(ReplicatedStorage.Shared.Config.Items)
+				if not Items[words[2] or ""] then
+					return "нет предмета " .. tostring(words[2])
+				end
+				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
+				ThrowService.ForceItem = words[2]
+				return "следующий бросок: " .. words[2]
 			elseif command == "ThrowRolls" then
 				-- D75 (только Studio): «ThrowRolls <существо> <предмет> <этаж> <босс>» — случайные числа 0…1 следующего
 				-- броска по очереди (ThrowService.Random): 0.999 — самая редкая ступень; после броска — снова случайно

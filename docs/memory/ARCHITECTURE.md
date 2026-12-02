@@ -1122,6 +1122,14 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   (`Sounds.Capture.Step`, один удар петли), провал камеры и крен, кольца по краям (`UITokens.Throw.PovVignette`:
   окружности с толстой обводкой наружу — `UIStroke.BorderStrokePosition = Outer`), чёрный вход (`SetFade`). Сцена
   поимки его ещё не включает (`Show.Scene.Pov = false`, шаг 2 плана D79); сейчас — сцена записей.
+- **Бег глазами в сцене поимки** (`Show.Scene.Pov = true`, владелец 2026-12-02): `ThrowController` сцена `Pov` после
+  удара — Ловибум докатывается (`D79.slideBall`), в чёрное (`ThrowHud.Fade`, `Eyes.Fade`), глазами монстра в родном
+  размере: он бежит к Ловибуму со стороны `C.MonsterFrom` (у стены каньона — с другой), Ловибум в середине кадра
+  (`CapturePov` Camera с target), FOV `FovFrom → FovTo`, бег — `Tiers[ступень].Run`; в конце — в чёрное, склейка
+  `D79.cutToSide` → прежний показ (обычный — карточка рядом `beginShort`, полное шоу — `beginApproach`), из чёрного.
+  Дорожка показа начинается на склейке с места прежнего вида сбоку (`playTrack(name, sideAt)`). Всё новое D79 в
+  ThrowController — в таблице `D79`, сцены — поля `STEPS`: в файле почти предел Luau (200 имён верхнего уровня; было
+  200, стало 191). DevTools «ThrowItem <предмет>» (только Studio) — существо следующего броска.
 - **Сцена записей (только Studio)** — DevTools «MonsterStage <userId> <предмет> <режим> [с]» → атрибуты игрока
   `DevStage`/`DevStageAt` → `Controllers/DevStageController` (копия из ItemPreviews без uid, свои клипы и камера;
   режимы front / 34 / side / back / face / turn / run / eyes / off). Числа — `GameConfig.DevStage`.
