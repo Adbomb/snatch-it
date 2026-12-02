@@ -88,7 +88,9 @@ end
 -- ── позы через суставы ──────────────────────────────────────────────────────────────────────────────────────────────
 export type Joints = {
 	Pose: (self: Joints, t: number, effort: number, view: Vector3?) -> (),
+	Run: (self: Joints, t: number, dt: number, speed: number, rate: number?) -> (),
 	Rest: (self: Joints) -> (),
+	gait: any?, -- походка монстров D78 (веса и часы клипов) — для шагов CapturePov; у прочих nil
 }
 
 -- Позы существа: effort 0…1 — сила «борьбы» (0 — спокойно, 1 — рвётся изо всех сил). У существ со скелетом
@@ -167,11 +169,50 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 			)
 		end
 	end
+	-- Бег (добегание на виде сбоку, D79): speed — стад/с по земле (0 — стоит: клип бега гаснет в покой за
+	-- CreatureAnim CLIP.Blend); rate — темп клипа бега (шаги в такт образца, CapturePov.RunRate). У существ без клипов —
+	-- роли CreatureAnim в режиме Flee, у прочих — качание суставов, как при выходе монстра (Pose с силой 0.6).
+	function handle.Run(self: Joints, t: number, dt: number, speed: number, rate: number?)
+		local moving = speed > 0
+		if rig and gait then
+			lastT = t
+			CreatureAnim.StepGait(
+				gait,
+				rig,
+				"Flee",
+				moving,
+				speed,
+				math.clamp(dt, 0, 0.25),
+				if moving then rate else nil
+			)
+			gait.scale = model:GetScale()
+			CreatureAnim.Transforms(rig, seed, t, "Flee", moving, 0, out, nil, gait)
+			for name, cf in out do
+				local motor = motors[name]
+				if motor then
+					motor.Transform = cf
+				end
+			end
+			return
+		end
+		if rig then
+			CreatureAnim.Transforms(rig, seed, t, "Flee", moving, 0, out)
+			for name, cf in out do
+				local motor = motors[name]
+				if motor then
+					motor.Transform = cf
+				end
+			end
+			return
+		end
+		self:Pose(t, if moving then 0.6 else 0.15)
+	end
 	function handle.Rest(_self: Joints)
 		for _, motor in all do
 			motor.Transform = CFrame.identity
 		end
 	end
+	handle.gait = gait
 	return handle :: any
 end
 

@@ -1008,6 +1008,7 @@ local function restore()
 		D79.view:End()
 		D79.view = nil
 	end
+	D79.stopSteps()
 	ThrowHud.Fade(0)
 	if monster then
 		monster:Destroy()
@@ -1522,18 +1523,42 @@ function D79.slideBall(s: any, t: number): Vector3
 	return ground
 end
 
--- Обычный результат: коротко — существо выскакивает рядом с Ловибумом, доход.
-function D79.beginShort(rest: Vector3)
-	monsterInfo = makeCreature(result)
+-- Обычный результат: коротко — существо выскакивает рядом с Ловибумом, доход. stop — монстр уже добежал (D79): стоит
+-- там, плита выскакивает под ним; joints — его суставы.
+function D79.beginShort(rest: Vector3, stop: Vector3?, joints: any?, tier: string?)
+	if not (monster and monsterInfo) then
+		monsterInfo = makeCreature(result)
+	end
 	local halfWidth = if monsterInfo then monsterInfo.width * monsterInfo.base / 2 else 2
-	beginCard(rest, rest + Vector3.new(C.MonsterGap + halfWidth, 0, 0.4), true, false)
+	beginCard(rest, stop or rest + Vector3.new(C.MonsterGap + halfWidth, 0, 0.4), true, false)
+	if stop then
+		scene.arrived = true
+		scene.joints = joints
+		scene.faceFrom = rest - stop
+	end
+	scene.fast = D79.fast(tier)
 end
 
--- Полное шоу: раскрытие с наездом камеры, выходом монстра, счётом «1 из N» и именем по буквам (stepApproach).
-function D79.beginApproach(rest: Vector3)
+-- Обычная ступень D79 — короткая (владелец 2026-12-02, вопрос 12: вся сцена ~4.0 с): карточка Hold ступени, втягивание
+-- Pull + качания ступени (то же обычное втягивание, быстрее). Только при Show.Scene.Pov.
+function D79.fast(tier: string?): boolean
+	return Show.Scene.Pov and tier == "Common"
+end
+
+-- Сколько идёт быстрое втягивание обычной ступени (с): Pull + качания.
+function D79.captureTime(): number
+	local t = Show.Scene.Tiers.Common
+	return t.Pull + t.Wobbles * (t.WobblePause + t.WobbleRock)
+end
+
+-- Полное шоу: раскрытие с наездом камеры, выходом монстра, счётом «1 из N» и именем по буквам (stepApproach). stop —
+-- монстр уже добежал (D79): стоит там, плита выскакивает под ним; joints — его суставы.
+function D79.beginApproach(rest: Vector3, stop: Vector3?, joints: any?)
 	ThrowHud.Flight(false)
 	local def = Items[result.itemId]
-	monsterInfo = makeCreature(result)
+	if not (monster and monsterInfo) then
+		monsterInfo = makeCreature(result)
+	end
 	local name = if def then def.displayName else "???"
 	local letters: { string } = {}
 	for _, code in utf8.codes(name) do
@@ -1554,7 +1579,9 @@ function D79.beginApproach(rest: Vector3)
 		name = "Approach",
 		t = 0,
 		rest = rest,
-		stop = fullStop(rest),
+		stop = stop or fullStop(rest),
+		arrived = stop ~= nil,
+		joints = joints,
 		letters = letters,
 		order = order,
 		shown = 0,
@@ -1565,7 +1592,9 @@ function D79.beginApproach(rest: Vector3)
 	ThrowHud.Flash(0.55, 0.3, showColor(result))
 	ThrowHud.Reveal(true)
 	ThrowHud.SetReveal(1, "", false)
-	placeMonster(rest + C.Hidden, Vector3.new(-1, 0, 0), 1)
+	if not stop then
+		placeMonster(rest + C.Hidden, Vector3.new(-1, 0, 0), 1)
+	end
 end
 
 -- Где прежний показ доходил до вида сбоку (с от удара): обычный — Slide × 0.6, полное шоу — Slide × 0.55 + Dip.
@@ -1600,21 +1629,59 @@ end
 -- ── бег глазами монстра (D79, шаг 2; вид — World/CapturePov, по образцу владельца) ─────────────────────────────────
 -- После удара Ловибум докатывается; через LandHold ступени — в чёрное (Eyes.Fade), из чёрного — глазами монстра: он в
 -- родном размере (высота глаз своя) бежит к Ловибуму с той стороны, откуда потом выходит на виде сбоку; Ловибум всё
--- время в середине кадра и растёт, FOV FovFrom → FovTo, Run ступени секунд. В конце — в чёрное, склейка на вид сбоку
--- (дальше прежний показ: обычный — карточка рядом, полное шоу — раскрытие) и из чёрного. Дорожка показа начинается на
--- склейке с места прежнего вида сбоку (sideAt). Модели монстра ещё нет — сразу вид сбоку.
+-- время в середине кадра и растёт, FOV FovFrom → FovTo, Run ступени секунд. Выход — как в образце (58.9 с): чёрный
+-- кадр и проявление вида сбоку за Exit ступени (правка владельца 2026-12-02). Вид сбоку застаёт монстра на бегу:
+-- последние ArriveSteps шагов с той же стороны, торможение у Ловибума (Eyes.Arrive), и только потом плита этажа и
+-- прежний показ (обычный — карточка, полное шоу — раскрытие); дорожка показа начинается тогда же, с места прежнего
+-- вида сбоку (sideAt). Модели монстра ещё нет — сразу прежний показ.
 D79.Eyes = Show.Scene.Eyes
+D79.steps = nil :: any -- тихие шаги монстра на виде сбоку (CapturePov без камеры)
 
+D79.fadeToken = 0
 function D79.fadeIn(time: number)
+	D79.fadeToken += 1
+	local token = D79.fadeToken
 	local t = 0
 	table.insert(fx, function(dt: number): boolean
+		if token ~= D79.fadeToken then
+			return false -- отменено (пропуск)
+		end
 		t += dt
 		ThrowHud.Fade(1 - smooth(t / time))
 		return t < time
 	end)
 end
 
--- Склейка в чёрном: вид глазами — прочь (тело монстра снова видно), дальше прежний показ с вида сбоку.
+-- Тихие шаги вида сбоку — прочь.
+function D79.stopSteps()
+	if D79.steps then
+		D79.steps:End()
+		D79.steps = nil
+	end
+end
+
+-- Дальше — прежний показ: обычный — карточка, полное шоу — раскрытие. stop — где монстр затормозил (добегание; плита
+-- выскакивает под ним), joints — его суставы (походка гаснет из бега в покой); без stop — прежний выход.
+function D79.toReveal(s: any, stop: Vector3?, joints: any?)
+	D79.stopSteps()
+	local full = isFull(result)
+	if s.track then
+		playTrack(s.track, D79.sideAt(full))
+	end
+	if full then
+		if not stop then
+			aimCamera(0, s.rest + C.NearEye, s.rest + Vector3.new(0, 1, 0), C.RevealFov, true)
+		end
+		D79.beginApproach(s.rest, stop, joints)
+	else
+		if not stop then
+			aimCamera(0, s.rest + C.SideEye, s.rest + C.SideLook, C.ChaseFov - 14, true)
+		end
+		D79.beginShort(s.rest, stop, joints, s.tier)
+	end
+end
+
+-- Склейка из глаз (образец 58.9 с): чёрный кадр — сразу вид сбоку, проявление за Exit ступени.
 function D79.cutToSide(s: any)
 	if D79.view then
 		D79.view:End()
@@ -1625,24 +1692,121 @@ function D79.cutToSide(s: any)
 		s.trail = nil
 	end
 	placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
-	local full = isFull(result)
-	if s.track then
-		playTrack(s.track, D79.sideAt(full))
+	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
+	ThrowHud.Fade(1)
+	D79.fadeIn(tier.Exit)
+	if not D79.beginArrive(s, tier) then
+		D79.toReveal(s)
 	end
-	if full then
-		aimCamera(0, s.rest + C.NearEye, s.rest + Vector3.new(0, 1, 0), C.RevealFov, true)
-		D79.beginApproach(s.rest)
+end
+
+-- Вид сбоку: монстр (в размере показа) добегает ArriveSteps шагов по той же линии, что бежал глазами, и тормозит
+-- центром на Arrive.Gap своих ростов от Ловибума. false — модели нет или бег глазами не начинался.
+function D79.beginArrive(s: any, tier: any): boolean
+	local model = monster
+	local dir = s.runDir
+	if not (model and monsterInfo and dir) then
+		return false
+	end
+	local A = D79.Eyes.Arrive
+	local rig = D79.CreatureRigs[result.itemId]
+	placeMonster(s.rest + C.Hidden, dir, 1) -- размер показа
+	local _, size = (model :: Model):GetBoundingBox()
+	local height = size.Y
+	local speed = D79.Eyes.Speed * height / Show.MonsterHeight
+	-- ArriveTime ступени — всё добегание вместе с торможением (обычная: 2 шага за ~0.6 с); без него — шаги по Eyes.Steps
+	local brake = tier.ArriveBrake or A.Brake
+	local runTime = if tier.ArriveTime then tier.ArriveTime - brake else tier.ArriveSteps / D79.Eyes.Steps
+	local cadence = tier.ArriveSteps / runTime / D79.Eyes.Steps -- темп шагов относительно бега глазами
+	local rigBall = LovibumRigs.Types[ballKind]
+	local ballHalf = (if rigBall then math.max(rigBall.Size.X, rigBall.Size.Z) else 1.3) * Show.LovibumScale / 2
+	local halfLength = monsterInfo.width * monsterInfo.base / 2
+	-- плита этажа выскочит под ним (радиус — как makePlate): ни монстр, ни плита не заходят на Ловибум
+	local plateHalf = math.clamp(halfLength + 0.6, 1.6, 6)
+	local gap = math.max(A.Gap * height, ballHalf + math.max(halfLength, plateHalf) + A.Clear)
+	local stop = s.rest - dir * gap
+	local from = stop - dir * (speed * runTime + speed * brake / 2)
+	-- камера сбоку — со стороны трассы к бросающему (+Z), чуть впереди монстра; кадр — путь и Ловибум, к концу наезд
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	if side.Z < 0 then
+		side = -side
+	end
+	local toEye = (side + dir * A.Ahead).Unit + Vector3.new(0, A.Up, 0)
+	local body = Vector3.new(halfLength * 2, height, halfLength * 2)
+	local up = Vector3.new(0, height / 2, 0)
+	local ballBox = { CFrame.new(s.rest + Vector3.new(0, ballHalf, 0)), Vector3.one * ballHalf * 2 }
+	local eyeFrom, lookFrom =
+		frameBoxes({ { CFrame.new(from + up), body }, { CFrame.new(stop + up), body }, ballBox }, toEye, A.Fov, A.Share)
+	local eyeTo, lookTo = frameBoxes({ { CFrame.new(stop + up), body }, ballBox }, toEye, A.Fov, A.Share)
+	D79.stopSteps()
+	D79.steps = D79.CapturePov.Begin(model :: Model, rig, true)
+	local joints = CaptureFx.Joints(model :: Model, result.itemId)
+	-- застать на бегу: походка сразу в беге (веса и часы клипов — из бега глазами), без смешивания из покоя
+	if joints.gait and s.gait then
+		for name, w in s.gait.weight do
+			joints.gait.weight[name] = w
+			joints.gait.clock[name] = s.gait.clock[name]
+		end
+	end
+	scene = {
+		name = "Arrive",
+		t = 0,
+		rest = s.rest,
+		track = s.track,
+		tier = s.tier,
+		from = from,
+		stop = stop,
+		dir = dir,
+		speed = speed,
+		runTime = runTime,
+		brake = brake,
+		joints = joints,
+		rate = if rig and rig.Clips then D79.CapturePov.RunRate(rig) * cadence else nil,
+		eyeFrom = eyeFrom,
+		lookFrom = lookFrom,
+		eyeTo = eyeFrom:Lerp(eyeTo, A.Push),
+		lookTo = lookFrom:Lerp(lookTo, A.Push),
+	}
+	roll = 0
+	STEPS.Arrive(0, scene)
+	return true
+end
+
+-- Добегание: бег с постоянной скоростью runTime с, торможение brake с (скорость гаснет до нуля), затем — плита этажа и
+-- прежний показ.
+function STEPS.Arrive(dt: number, s: any)
+	s.t += dt
+	local placed: number
+	local speedNow: number
+	if s.t <= s.runTime then
+		placed = s.speed * s.t
+		speedNow = s.speed
 	else
-		aimCamera(0, s.rest + C.SideEye, s.rest + C.SideLook, C.ChaseFov - 14, true)
-		D79.beginShort(s.rest)
+		local u = math.min((s.t - s.runTime) / s.brake, 1)
+		placed = s.speed * s.runTime + s.speed * s.brake * (u - u * u / 2)
+		speedNow = s.speed * (1 - u)
 	end
-	D79.fadeIn(D79.Eyes.Fade.In)
+	local at = s.from + s.dir * placed
+	placeMonster(at, s.dir, 1)
+	local share = speedNow / s.speed
+	-- темп клипа гаснет вместе со скоростью; почти стоит — клип бега гаснет в покой
+	local moving = share > 0.3
+	s.joints:Run(s.t, dt, if moving then speedNow else 0, if s.rate then s.rate * math.max(share, 0.5) else nil)
+	if D79.steps and moving then
+		D79.steps:Camera(CFrame.lookAt(at, at + s.dir), s.joints.gait, s.t) -- только шаги: кадр не берём
+	end
+	local k = smooth(s.t / (s.runTime + s.brake))
+	placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
+	aimCamera(dt, s.eyeFrom:Lerp(s.eyeTo, k), s.lookFrom:Lerp(s.lookTo, k), D79.Eyes.Arrive.Fov, true)
+	if s.t >= s.runTime + s.brake then
+		D79.toReveal(s, s.stop, s.joints)
+	end
 end
 
 function STEPS.Pov(dt: number, s: any)
 	s.t += dt
 	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
-	local f = D79.Eyes.Fade
+	local f = tier.Fade or D79.Eyes.Fade -- у обычной ступени вход короче (владелец 2026-12-02)
 	local ground = D79.slideBall(s, s.t)
 	local enter = tier.LandHold -- начало затемнения входа
 	local runFrom = enter + f.Out + f.Hold -- в чёрном — уже глазами; выход из чёрного — первые Fade.In бега
@@ -1661,11 +1825,14 @@ function STEPS.Pov(dt: number, s: any)
 			s.trail:Destroy()
 			s.trail = nil
 		end
-		monsterInfo = monsterInfo or makeCreature(result)
+		if not (monster and monsterInfo) then
+			monsterInfo = makeCreature(result)
+		end
 		local model = monster
 		local root = model and (model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart"))
 		if not (model and root) then
-			D79.cutToSide(s) -- модели ещё нет: сразу вид сбоку
+			ThrowHud.Fade(0)
+			D79.cutToSide(s) -- модели ещё нет: сразу прежний показ
 			return
 		end
 		local rig = D79.CreatureRigs[result.itemId]
@@ -1708,13 +1875,11 @@ function STEPS.Pov(dt: number, s: any)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = view:Camera(rootCf, s.gait, s.t, target)
 	camera.FieldOfView = mix(D79.Eyes.FovFrom, D79.Eyes.FovTo, smooth(r))
-	-- выход из чёрного в начале бега, в чёрное — после
+	-- выход из чёрного в начале бега; в конце — склейка без затемнения (образец)
 	if s.t < runFrom + f.In then
 		ThrowHud.Fade(1 - smooth((s.t - runFrom) / f.In))
-	elseif s.t >= runTo then
-		ThrowHud.Fade(smooth((s.t - runTo) / f.Out))
 	end
-	if s.t >= runTo + f.Out + f.Hold then
+	if s.t >= runTo then
 		D79.cutToSide(s)
 	end
 end
@@ -1750,15 +1915,21 @@ function STEPS.Approach(dt: number, s: any)
 			s.stop = fullStop(rest)
 		end
 	end
-	local walk = smooth(k / 0.32)
+	local walk = if s.arrived then 1 else smooth(k / 0.32)
 	local from = rest + C.MonsterFrom
 	local at = from:Lerp(s.stop, walk)
-	local hop = math.abs(math.sin(walk * math.pi * C.Hops)) * 0.8 * (1 - walk * 0.5)
+	local hop = if s.arrived then 0 else math.abs(math.sin(walk * math.pi * C.Hops)) * 0.8 * (1 - walk * 0.5)
 	if monsterInfo and not plate then
 		makePlate(result.floor)
 	end
-	placePlate(s.stop, backOut((k - 0.12) / 0.16))
-	hop += FloorPlate.Height * smooth((walk - 0.8) / 0.2) -- последним прыжком — на плиту
+	if s.arrived then -- D79: монстр затормозил — плита выскакивает под ним и поднимает его
+		local rise = backOut(s.t / Show.Scene.PlateRise)
+		placePlate(s.stop, rise)
+		hop += FloorPlate.Height * math.clamp(rise, 0, 1.2)
+	else
+		placePlate(s.stop, backOut((k - 0.12) / 0.16))
+		hop += FloorPlate.Height * smooth((walk - 0.8) / 0.2) -- последним прыжком — на плиту
+	end
 	local idle = if walk >= 1 then math.sin(s.t * 3) * 0.06 else 0
 	local scale0 = 1
 	local settle = smooth((k - 0.3) / 0.15)
@@ -1773,7 +1944,21 @@ function STEPS.Approach(dt: number, s: any)
 	end
 	-- камера: наезд (до 0.4), затем средний план
 	local scale = 1
-	if k < 0.4 then
+	if s.arrived then
+		-- D79: монстр встал там, где затормозил, — кадр по габаритам (монстр, плита, Ловибум), с тех же сторон, что и
+		-- прежний наезд и средний план; считается один раз на план (без дрожи от покачивания)
+		if k < 0.4 then
+			if not s.near then
+				s.near = { frameBoxes(shotBoxes(true), C.NearEye - C.NearLook, C.RevealFov, 0.5) }
+			end
+			aimCamera(dt, s.near[1], s.near[2], C.RevealFov)
+		else
+			if not s.mid then
+				s.mid = { frameBoxes(shotBoxes(true), C.MidEye - C.MidLook, C.RevealFov, 0.5) }
+			end
+			aimCamera(dt, s.mid[1], s.mid[2], C.RevealFov)
+		end
+	elseif k < 0.4 then
 		local push = smooth(k / 0.4)
 		aimCamera(dt, rest + C.NearEye * scale, rest + Vector3.new(0, 1, 0):Lerp(C.NearLook, push), C.RevealFov)
 	else
@@ -1871,9 +2056,15 @@ function STEPS.Card(dt: number, s: any)
 		local near = s.short and not s.far -- обычный результат: существо выскакивает рядом и смотрит в камеру
 		local grow = if near then math.max(0.05, backOut(s.t / 0.35)) else 1
 		local face = if near then rest + C.ShortEye - s.stop else faceBetween(rest - s.stop, C.CardEye, 0.65)
+		local size = grow
+		if s.arrived then -- D79: монстр добежал — стоит в полный рост, плита выскакивает под ним, он поворачивается к нам
+			grow = math.max(0.02, backOut(s.t / Show.Scene.PlateRise))
+			size = 1
+			face = s.faceFrom:Lerp(face, smooth(s.t / Show.Scene.PlateRise))
+		end
 		placePlate(s.stop, grow)
 		local idle = math.max(0, math.sin(s.t * 3) * 0.06)
-		placeMonster(s.stop + Vector3.new(0, FloorPlate.Height * grow + idle, 0), face, grow)
+		placeMonster(s.stop + Vector3.new(0, FloorPlate.Height * math.min(grow, 1.2) + idle, 0), face, size)
 		if monster and not s.joints then
 			s.joints = CaptureFx.Joints(monster, result.itemId)
 		end
@@ -1882,7 +2073,7 @@ function STEPS.Card(dt: number, s: any)
 		end
 		local toEye = if near then C.ShortEye - C.ShortLook else C.CardEye - C.CardLook
 		local fovTo = if near then C.ShortFov else C.CardFov
-		if grow > 0.6 then
+		if size * grow > 0.6 then
 			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, fovTo, 0.5)
 		end
 		if s.eyeTo then
@@ -1897,7 +2088,8 @@ function STEPS.Card(dt: number, s: any)
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
 	end
-	if s.t >= (if s.short and not s.far then Show.Quick else Show.Card) then
+	local hold = if s.fast then Show.Scene.Tiers.Common.Hold elseif s.short and not s.far then Show.Quick else Show.Card
+	if s.t >= hold then
 		beginCapture(s)
 	end
 end
@@ -2019,6 +2211,8 @@ function beginCapture(s: any)
 		lookTo = s.lookTo,
 		popped = false,
 		dust = 0,
+		-- обычная ступень D79: то же втягивание быстрее — за D79.captureTime() вместо Capture.Normal
+		rate = if s.fast and tier == "Normal" then Capture.Normal / D79.captureTime() else 1,
 	}
 	if tier == "Rare" and monster then -- цвета существа не гаснут: только цветной контур
 		scene.outline = CaptureFx.Outline(monster, showColor(result))
@@ -2131,7 +2325,7 @@ local POSES = {
 -- Втягивание: обычное — луч, присед, отрыв, спираль, хлопок; редкое — упирается (откинулось назад, 3 рывка к
 -- Ловибуму со скольжением, пылью и бороздами), рывок внутрь, хлопок, 3 качания и щелчок.
 function STEPS.Capture(dt: number, s: any)
-	s.t += dt
+	s.t += dt * (s.rate or 1)
 	local t = s.t
 	local rest = s.rest
 	local open = if s.popped then math.max(0, 1 - (t - s.poppedAt) / 0.12) else backOut(t / 0.2)
@@ -2792,7 +2986,7 @@ function ThrowController.Skip()
 	if not s or not result then
 		return
 	end
-	if s.name == "Flight" or s.name == "Slide" or s.name == "Pov" or s.name == "Approach" then
+	if s.name == "Flight" or s.name == "Slide" or s.name == "Pov" or s.name == "Arrive" or s.name == "Approach" then
 		if s.trail then
 			s.trail:Destroy()
 		end
@@ -2800,25 +2994,37 @@ function ThrowController.Skip()
 			D79.view:End()
 			D79.view = nil
 		end
-		if s.name == "Pov" and s.track then
-			playTrack(s.track, D79.sideAt(isFull(result))) -- дорожка глазами ещё не шла
+		D79.stopSteps()
+		if (s.name == "Pov" or s.name == "Arrive") and s.track then
+			playTrack(s.track, D79.sideAt(isFull(result))) -- дорожка глазами и на добегании ещё не шла
 		end
 		roll = 0
 		ThrowHud.Bars(0)
+		D79.fadeToken += 1 -- проявление из чёрного — прочь, иначе оно снова затемнит карточку
 		ThrowHud.Fade(0)
 		local rest = s.rest
 		local stop: Vector3? = nil
+		local arrived = s.name == "Arrive" or (s.name == "Approach" and s.arrived)
 		if isFull(result) then
 			monsterInfo = monsterInfo or makeCreature(result)
 			stop = s.stop or fullStop(rest)
 			aimCamera(0, rest + C.MidEye, rest + C.MidLook, C.RevealFov, true)
 		else
+			if arrived then
+				stop = s.stop -- монстр уже у Ловибума: карточка с ним там же, плита выскакивает под ним
+			end
 			aimCamera(0, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14, true)
 		end
 		ZoneController.Probe(result.zone)
 		local full = isFull(result)
 		beginCard(rest, stop, true, s.lucky == true)
 		scene.far = full -- камера остаётся со стороны раскрытия
+		if arrived and not full and stop then
+			scene.arrived = true
+			scene.joints = s.joints
+			scene.faceFrom = rest - stop
+		end
+		scene.fast = D79.fast(s.tier)
 		if full then
 			setMood(1)
 		end
@@ -3015,11 +3221,13 @@ function ThrowController.Init()
 	-- нажатие в любом месте экрана (мышь, касание), Enter, E или кнопка A: на шкале — бросок, во время показа
 	-- — пропуск. Касания джойстика и кнопок игра забирает сама (processed) — они не бросают.
 	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
-	-- ставит игроку атрибут DevThrowPress — нажатие шкалы без клавиш и мыши.
+	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок, во время показа — пропуск.
 	if RunService:IsStudio() then
 		player:GetAttributeChangedSignal("DevThrowPress"):Connect(function()
 			if state == "Aim" then
 				ThrowController.Press()
+			elseif state == "Show" then
+				ThrowController.Skip()
 			end
 		end)
 	end

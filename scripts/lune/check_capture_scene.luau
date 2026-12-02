@@ -119,7 +119,8 @@ local KEYS = {
 	"LandHold",
 	"Run",
 	"ToneFrom",
-	"Arrive",
+	"Exit",
+	"ArriveSteps",
 	"Roll",
 	"Beat",
 	"Hold",
@@ -153,7 +154,10 @@ end
 
 print("· числа владельца (2026-12-01)")
 local T = Scene.Tiers
-check(Scene.Pov == true, "шаг 2 (владелец 2026-12-02): Scene.Pov = true — после удара бег глазами монстра")
+check(
+	Scene.Pov == true,
+	"шаг 2 (владелец 2026-12-02): Scene.Pov = true — после удара бег глазами монстра"
+)
 check(
 	T.Common.Run == 0.8 and T.Rare.Run == 1.2 and T.Epic.Run == 1.8,
 	"бег глазами 0.8 / 1.2 / 1.8 с (ответ 12)"
@@ -196,7 +200,10 @@ if type(Eyes) == "table" then
 	end
 	-- образец владельца (видео 2026-11-29, 54–58 с): тела в кадре нет, шаги ~2.5 в секунду, крен ±1.2°, вход через чёрное
 	check(Eyes.ShowBody == false, "глазами — без тела монстра в кадре (образец)")
-	check(Eyes.Steps > 2 and Eyes.Steps < 3.2 and Eyes.Roll <= 2 and Eyes.Duck < 0.2, "шаги, крен и приглушение — по образцу")
+	check(
+		Eyes.Steps > 2 and Eyes.Steps < 3.2 and Eyes.Roll <= 2 and Eyes.Duck < 0.2,
+		"шаги, крен и приглушение — по образцу"
+	)
 	check(
 		type(Eyes.Fade) == "table" and Eyes.Fade.Out > 0 and Eyes.Fade.In >= Eyes.Fade.Out and Eyes.Fade.Hold >= 0,
 		"вход через чёрное"
@@ -207,6 +214,23 @@ if type(Eyes) == "table" then
 		type(Eyes.Glide) == "table" and Eyes.Glide.Steps == 0 and Eyes.Glide.Rate > 0,
 		"Glide: без шагов, плавно"
 	)
+	-- правки владельца 2026-12-02: выход из глаз — чёрный кадр и проявление ≤ 0.2 с (образец 58.9 с), у обычной —
+	-- короче всего; вид сбоку застаёт монстра на бегу (2–3 шага), торможение у Ловибума на ~1 рост
+	local A = Eyes.Arrive
+	check(type(A) == "table", "Eyes.Arrive — добегание сбоку")
+	if type(A) == "table" then
+		check(A.Brake > 0 and A.Brake <= 0.4, "торможение — короткое")
+		check(A.Gap >= 0.8 and A.Gap <= 1.2, "встаёт на ~1 рост от Ловибума")
+		for _, key in { "Clear", "Up", "Ahead", "Fov", "Share", "Push" } do
+			check(type(A[key]) == "number" and A[key] > 0, "Eyes.Arrive." .. key)
+		end
+	end
+	for _, name in TIERS do
+		local t = Scene.Tiers[name]
+		check(t.Exit > 0 and t.Exit <= 0.2, name .. ": выход из глаз ≤ 0.2 с")
+		check(t.ArriveSteps >= 2 and t.ArriveSteps <= 3, name .. ": сбоку 2–3 шага")
+		check(t.Exit >= Scene.Tiers.Common.Exit, name .. ": у обычной выход короче всего")
+	end
 end
 local sq = Scene.Squash
 check(
@@ -397,10 +421,8 @@ for _, name in ALL do
 	d[name] = CaptureScene.Duration(name)
 	print(("  %s: %.2f с"):format(name, d[name]))
 end
-check(
-	d.Common <= 3.5,
-	("обычная сцена ≤ 3.5 с — ответ 12 владельца (%.2f)"):format(d.Common)
-)
+-- обычная сцена — не дольше ~4.0 с (владелец 2026-12-02, вопрос 12: короче только обычная ступень)
+check(d.Common <= 4.0, ("обычная сцена ≤ 4.0 с (%.2f)"):format(d.Common))
 check(d.Common < d.Rare and d.Rare < d.Epic, "длина растёт со ступенью")
 local longest = Show.Windup + Show.FlightMax + d.Epic + d.Boss + 4 * Show.Dip
 check(

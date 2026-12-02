@@ -98,13 +98,18 @@ local function firstAct(name: string): ({ [string]: number }, { string })
 		marks[key] = at
 		table.insert(order, key)
 	end
+	local eyes = Scene.Eyes
 	mark("Land", 0)
-	mark("RunStart", t.LandHold)
-	mark("ToneStart", t.LandHold + t.ToneFrom * t.Run)
-	local cut = t.LandHold + t.Run
-	mark("Cut", cut) -- склейка: из глаз монстра на вид сбоку
-	local arrive = cut + t.Arrive
-	mark("Arrive", arrive) -- монстр встал на плиту
+	-- вход в глаза: LandHold, затем в чёрное и чёрное (Eyes.Fade.Out + Hold); бег — с выхода из чёрного
+	local fade = t.Fade or eyes.Fade -- у обычной ступени вход короче
+	local run = t.LandHold + fade.Out + fade.Hold
+	mark("RunStart", run)
+	mark("ToneStart", run + t.ToneFrom * t.Run)
+	local cut = run + t.Run
+	mark("Cut", cut) -- склейка: из глаз монстра на вид сбоку (чёрный кадр, проявление за Exit)
+	-- добегание: ArriveTime ступени (вместе с торможением) или шаги по Eyes.Steps + торможение
+	local arrive = cut + (t.ArriveTime or (t.ArriveSteps / eyes.Steps + eyes.Arrive.Brake))
+	mark("Arrive", arrive) -- монстр добежал и затормозил у Ловибума; дальше плита этажа и раскрытие
 	mark("Roll", arrive) -- начало счёта «1 из N» и имени по буквам (Roll = 0 — нет счёта)
 	local beat = arrive + t.Roll
 	mark("Beat", beat) -- такт тишины

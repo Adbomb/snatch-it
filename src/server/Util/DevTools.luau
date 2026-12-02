@@ -441,8 +441,8 @@ function DevTools.Init()
 			elseif command == "ThrowWalk" or command == "ThrowPress" then
 				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
 				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала
-				-- открывается, как при входе ногами); «ThrowPress <userId>» — нажатие шкалы: атрибут игрока
-				-- DevThrowPress, его ловит ThrowController (только в Studio)
+				-- открывается, как при входе ногами); «ThrowPress <userId>» — касание: на шкале — бросок, во время
+				-- показа — пропуск; атрибут игрока DevThrowPress, его ловит ThrowController (только в Studio)
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end
