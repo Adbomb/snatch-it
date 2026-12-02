@@ -485,7 +485,10 @@ check(G.MaxYaw > 0 and G.MaxYaw <= 90, "голова — не дальше 90° 
 check(G.Body >= 0 and G.Body <= 1, "доворот корпуса — доля")
 check(G.Hop > 0 and G.Hop <= 0.25, "подскок — не выше четверти роста")
 check(G.Close > 0 and G.Close <= 0.6, "жест закрывается быстро")
-check(G.Release > 0 and G.Release <= 0.4, "втягивание возвращает голову от камеры быстро, без рывка")
+check(
+	G.Release > 0 and G.Release <= 0.4,
+	"втягивание возвращает голову от камеры быстро, без рывка"
+)
 check(
 	G.MusicDuck >= 0 and G.MusicDuck < 1 and G.Duck > 0 and G.Duck <= 0.15,
 	"музыка в такте тише, быстро"
@@ -514,6 +517,175 @@ for itemId, g in gags do
 	end
 end
 check(gags.CanteenCamel and gags.CanScorpion and gags.DevourerVending, "жесты трёх пилотов D78")
+for itemId, g in gags do
+	if g.View then
+		check(
+			g.View.Yaw > 0 and g.View.Yaw <= 45,
+			itemId .. ": камера такта сбоку — не больше 45°"
+		)
+		check(
+			g.View.Back > 0 and g.View.Back <= 1,
+			itemId .. ": камера возвращается не дольше 1 с"
+		)
+		check(
+			g.Flower ~= nil or g.Can ~= nil,
+			itemId .. ": есть деталь, к которой поворачивается камера"
+		)
+	end
+end
+check(
+	gags.CanScorpion.View ~= nil,
+	"Скорпион: камера такта сбоку (дизайнер 2026-12-02)"
+)
+
+print(
+	"· надписи показа — целиком ниже полосы кнопок Roblox (дизайнер 2026-12-02)"
+)
+do
+	local TT = UITokens.Throw
+	local HH, RR, KK = TT.Header, TT.Reveal, TT.Card
+	local bar = UITokens.Hud.TopBar
+	-- верхние надписи: центр и высота в кадре 540, всплытие (pop) — как в UI/ThrowHud
+	local labels = {
+		{ "«Удача!»", RR.LuckyAt, RR.Lucky, 1.8 },
+		{ "«1 из N»", RR.OneInAt, RR.OneIn * (1 + RR.Grow), 1.5 },
+		{ "«БОСС ЗОНЫ»", HH.KickerAt, HH.Kicker, 1 },
+		{ "плашка этажа", HH.At, HH.PillText + KK.PillPad.Y * 2, 1.5 },
+		{ "имя босса", HH.At, HH.Boss, 1.6 },
+	}
+	for floor, size in HH.Size do
+		table.insert(labels, { "заголовок " .. floor, HH.At, size, 1.6 })
+	end
+	for _, height in { 1080, 644, 540, 511, 390, 375, 360, 320 } do
+		local unit = math.max(0.4, height / 540)
+		local shift = math.max(0, math.round(bar + (TT.TopMargin - TT.TopEdge) * unit))
+		check(
+			math.round(TT.Flight.PlateTop * unit) + shift >= bar + 2,
+			("%d px: подложка полёта ниже кнопок Roblox"):format(height)
+		)
+		for _, l in labels do
+			local name, at, size, pop = l[1], l[2], l[3], l[4]
+			local topEdge = math.round(at * unit) + shift - size * unit * pop / 2
+			check(
+				topEdge >= bar + 2,
+				("%d px: %s — верх %.0f ниже кнопок (%d)"):format(height, name, topEdge, bar)
+			)
+		end
+		-- «1 из N» под заголовком, имя внизу — не наезжает
+		local headerBottom = math.round(HH.At * unit) + shift + HH.Size.Diamond * unit / 2
+		local oneInTop = math.round(RR.OneInAt * unit) + shift - RR.OneIn * unit / 2
+		check(oneInTop >= headerBottom - 2, ("%d px: «1 из N» под заголовком"):format(height))
+		check(
+			math.round(RR.OneInAt * unit) + shift + RR.OneIn * (1 + RR.Grow) * unit / 2 < math.round(KK.SubAt * unit),
+			("%d px: «1 из N» выше плашек карточки"):format(height)
+		)
+	end
+end
+
+print(
+	"· плита этажа: украшения по краю, не выше ступней, вне следа ног (дизайнер 2026-12-02)"
+)
+do
+	local Vector3 = Env.roblox.Vector3
+	local FloorPlate = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.FloorPlate")
+	local PH = FloorPlate.Height
+	-- след пилота в покое: масштаб показа как в adopt (рост MonsterHeight, ширина ≤ MonsterWidth), вылет частей,
+	-- чей низ — в нижней полосе FootBand (стадов показа)
+	local function footprint(rig)
+		local size, c = rig.Size, rig.Center
+		local fit = math.clamp(
+			math.min(
+				Show.MonsterHeight / math.max(0.5, size.Y),
+				Show.MonsterWidth / math.max(0.5, math.max(size.X, size.Z))
+			),
+			0.05,
+			9
+		)
+		local reach = 0
+		for _, part in rig.Parts do
+			local at, half = part.pivot + part.center, part.size / 2
+			if (at.Y - half.Y) * fit <= Show.FootBand then
+				local dx, dz = math.abs(at.X - c.X) + half.X, math.abs(at.Z - c.Z) + half.Z
+				reach = math.max(reach, math.sqrt(dx * dx + dz * dz) * fit)
+			end
+		end
+		return math.max(size.X, size.Z) * fit, reach
+	end
+	-- верх и ближняя к оси точка детали (решётка 5³ по объёму; клин — с запасом как блок)
+	local function extent(part)
+		local cf, half = part:GetAttribute("Local"), part.Size / 2
+		local topY, inner, outer = -math.huge, math.huge, 0
+		for i = -2, 2 do
+			for j = -2, 2 do
+				for k = -2, 2 do
+					local q = cf * Vector3.new(half.X * i / 2, half.Y * j / 2, half.Z * k / 2)
+					topY = math.max(topY, q.Y)
+					local d = math.sqrt(q.X * q.X + q.Z * q.Z)
+					inner, outer = math.min(inner, d), math.max(outer, d)
+				end
+			end
+		end
+		return topY, inner, outer
+	end
+	-- швы и прожилки (Inlay) — целиком над верхним диском на любом радиусе плиты (проверка кода 2026-12-02)
+	for _, floor in { "Wood", "Marble" } do
+		for r = FloorPlate.Min, FloorPlate.Max + 1e-6, 0.2 do
+			local model = FloorPlate.Build(floor, r)
+			for _, part in model:GetChildren() do
+				if part:IsA("BasePart") and part.Name == "Inlay" then
+					local _, _, outer = extent(part)
+					check(
+						outer <= r - FloorPlate.Inset + 1e-3,
+						("%s r=%.1f: шов до %.2f за краем верха %.2f"):format(
+							floor,
+							r,
+							outer,
+							r - FloorPlate.Inset
+						)
+					)
+				end
+			end
+			model:Destroy()
+		end
+	end
+	for _, id in { "CanteenCamel", "CanScorpion", "DevourerVending" } do
+		local width, reach = footprint(CreatureRigs[id])
+		local r = FloorPlate.Radius(width, reach)
+		check(
+			reach <= r - FloorPlate.Inset - FloorPlate.Margin + 1e-3,
+			("%s: след ног %.2f на площадке %.2f"):format(id, reach, r - FloorPlate.Inset)
+		)
+		for _, floor in { "Wood", "Stone", "Marble", "Gold", "Mythic", "Diamond" } do
+			local model = FloorPlate.Build(floor, r)
+			for _, part in model:GetChildren() do
+				if part:IsA("BasePart") and part.Name ~= "Body" then
+					local topY, inner = extent(part)
+					local tag = ("%s × %s: %s"):format(id, floor, part.Name)
+					check(
+						topY <= PH + 1e-3,
+						("%s — верх %.2f не выше ступней %.2f"):format(tag, topY, PH)
+					)
+					if part.Name == "Rim" then
+						check(
+							topY <= PH - FloorPlate.Below + 1e-3,
+							tag .. " — верх украшения ниже ступней"
+						)
+						check(
+							inner >= reach + FloorPlate.Margin - 1e-3,
+							("%s — ближний край %.2f вне следа %.2f"):format(tag, inner, reach)
+						)
+					else
+						check(
+							part.Name == "Ring" or part.Name == "Inlay",
+							tag .. " — деталь с меткой Body/Ring/Rim/Inlay"
+						)
+					end
+				end
+			end
+			model:Destroy()
+		end
+	end
+end
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 process.exit(if failed == 0 then 0 else 1)
