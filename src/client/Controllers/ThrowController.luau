@@ -853,9 +853,26 @@ local function adopt(source: Model, height: number, width: number): any
 	local w = math.max(size.X, size.Z)
 	local fit = math.min(height / math.max(0.5, size.Y), width / math.max(0.5, w))
 	local base = math.clamp(fit, 0.05, 9)
+	-- след ног (дизайнер 2026-12-02: украшения плиты — вне следа): самый дальний от центра габарита вылет видимых
+	-- частей у низа (нижняя полоса FootBand стадов показа); невидимый корень-хитбокс — во весь габарит, без него
+	local boxCf = model:GetBoundingBox()
+	local reach = 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local rel = boxCf:ToObjectSpace(d.CFrame)
+			local _, _, _, r00, r01, r02, r10, r11, r12, r20, r21, r22 = rel:GetComponents()
+			local half = d.Size / 2
+			local hx = math.abs(r00) * half.X + math.abs(r01) * half.Y + math.abs(r02) * half.Z
+			local hy = math.abs(r10) * half.X + math.abs(r11) * half.Y + math.abs(r12) * half.Z
+			local hz = math.abs(r20) * half.X + math.abs(r21) * half.Y + math.abs(r22) * half.Z
+			if rel.Y - hy <= -size.Y / 2 + Show.FootBand / base then
+				reach = math.max(reach, math.sqrt((math.abs(rel.X) + hx) ^ 2 + (math.abs(rel.Z) + hz) ^ 2))
+			end
+		end
+	end
 	model.Parent = effects()
 	monster = model
-	return { base = base, width = w }
+	return { base = base, width = w, reach = reach }
 end
 
 local function makeMonster(itemId: string): any
@@ -1213,7 +1230,8 @@ local function makePlate(floor: string)
 		plate:Destroy()
 	end
 	local width = if monsterInfo then monsterInfo.width * monsterInfo.base else 4
-	plateRadius = math.clamp(width / 2 + 0.6, 1.6, 6)
+	local reach = if monsterInfo then (monsterInfo.reach or 0) * monsterInfo.base else 0
+	plateRadius = FloorPlate.Radius(width, reach)
 	local model = FloorPlate.Build(floor, plateRadius)
 	model.Parent = effects()
 	plate = model
@@ -1335,7 +1353,7 @@ end
 -- Итог: вспышка, «1 из N» с лучами, карточка, существо на плите этажа. stop — где стоит существо (на полу; плита —
 -- там же). short — обычный результат: карточка держится Show.Quick.
 -- layered (D79 шаг 3) — раскрытие слоями: заголовок сразу, плашки, имя и «1 из N» — через UITokens.Throw.Reveal.Stagger;
--- у обычного результата «1 из N» и «Удача!» выходят своим слоем (у полного шоу число уже насчитано).
+-- у обычного результата «1 из N» и «Удача!» выходят своим слоем (у полного шоу число и имя уже насчитаны и остаются).
 local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: boolean, layered: boolean?)
 	local r = result
 	ThrowHud.Flight(false)
@@ -1343,6 +1361,7 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	local spec = cardSpec(r)
 	if layered then
 		spec.stagger = UITokens.Throw.Reveal.Stagger
+		spec.nameShown = not short -- полное шоу: имя уже сложено по буквам — на ударе не гаснет
 	end
 	if layered and short then
 		ThrowHud.SetReveal(1, "", false)
@@ -1756,6 +1775,45 @@ function D79.cardFace(s: any, near: boolean): Vector3
 	return if near then s.rest + C.ShortEye - s.stop else faceBetween(s.rest - s.stop, C.CardEye, 0.65)
 end
 
+-- Камера жеста сбоку (CaptureVfx.Gag[*].View, дизайнер 2026-12-02): глаз поворачивается вокруг точки взгляда на Yaw°
+-- к стороне детали Flower, пока летит выброс, потом за Back с возвращается. elapsed — с начала такта. Сторона
+-- выбирается один раз (s.viewSign): из двух поворотов — тот, где глаз ближе к цветку. Возвращает новый глаз.
+function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Vector3
+	local gag = if monster and not monsterBoss then VfxConfig.Gag[result.itemId] else nil
+	local view = gag and gag.View
+	if not view then
+		return from
+	end
+	local arm = from - lookAt
+	local yaw = math.rad(view.Yaw)
+	if s.viewSign == nil then
+		s.viewSign = 0
+		local flower: BasePart? = nil
+		for _, d in (monster :: Model):GetDescendants() do
+			if d:IsA("BasePart") and d.Name == (gag.Flower or gag.Can) then
+				flower = d
+				break
+			end
+		end
+		if flower then
+			local centre = (monster :: Model):GetBoundingBox().Position
+			local side = Vector3.new(flower.Position.X - centre.X, 0, flower.Position.Z - centre.Z)
+			local plus = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(arm)
+			local minus = CFrame.Angles(0, -yaw, 0):VectorToWorldSpace(arm)
+			s.viewSign = if plus:Dot(side) >= minus:Dot(side) then 1 else -1
+		end
+	end
+	local hold = Show.Scene.Gesture.Fire * (s.beat or 0)
+		+ (gag.Drops - 1) * (gag.Spacing or 0)
+		+ 0.03
+		+ (gag.Flight or 0)
+	local w = 1 - smooth((elapsed - hold) / view.Back)
+	if s.viewSign == 0 or w <= 0 then
+		return from
+	end
+	return lookAt + CFrame.Angles(0, yaw * s.viewSign * w, 0):VectorToWorldSpace(arm)
+end
+
 -- Такт перед раскрытием (владелец 2026-12-02): Beat ступени, музыка тише; монстр поворачивает голову к камере и делает
 -- свой жест (World/CaptureGesture). since — сколько секунд он уже стоит (плита выскакивает от остановки).
 function D79.beginBeat(s: any, full: boolean, since: number)
@@ -1784,6 +1842,7 @@ function D79.beginBeat(s: any, full: boolean, since: number)
 		faceFrom = s.rest - stop,
 		since = since,
 		len = tier.Beat,
+		beat = tier.Beat, -- для камеры жеста (len у Approach — флаг счёта, в Card не передаётся)
 		-- часы позы без скачка: полное шоу — дальше от счёта (Approach позирует по s.t), обычное — как прежде с 3
 		pose = if full then since else 3,
 		lucky = s.lucky == true,
@@ -1803,6 +1862,7 @@ function D79.reveal(s: any)
 	scene.since = s.since + s.t
 	scene.gesture = s.gesture
 	scene.pose = s.pose + s.t
+	scene.viewSign, scene.viewAt, scene.beat = s.viewSign, s.t, s.beat
 	scene.tier = s.tier
 	scene.hold = (Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common).Hold
 	scene.fast = D79.fast(s.tier)
@@ -1847,12 +1907,12 @@ function STEPS.Beat(dt: number, s: any)
 	if near then
 		local toEye = C.ShortEye - C.ShortLook
 		s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, C.ShortFov, 0.5)
-		aimCamera(dt, s.eyeTo, s.lookTo, C.ShortFov)
+		aimCamera(dt, D79.gagEye(s, s.eyeTo, s.lookTo, s.t), s.lookTo, C.ShortFov)
 	else
 		if not s.mid then
 			s.mid = { frameBoxes(shotBoxes(true), C.MidEye - C.MidLook, C.RevealFov, 0.5) }
 		end
-		aimCamera(dt, s.mid[1], s.mid[2], C.RevealFov)
+		aimCamera(dt, D79.gagEye(s, s.mid[1], s.mid[2], s.t), s.mid[2], C.RevealFov)
 	end
 	if s.t >= s.len then
 		D79.reveal(s)
@@ -2278,6 +2338,9 @@ function STEPS.Card(dt: number, s: any)
 				local k = smooth(s.t / Show.Card)
 				local arm = (s.eyeTo - s.lookTo) * (1 - Epic.Closer * k)
 				eyeTo = s.lookTo + CFrame.Angles(0, math.rad(Epic.Orbit) * k, 0):VectorToWorldSpace(arm)
+			end
+			if s.viewAt then -- после такта камера жеста возвращается сбоку (s.eyeTo не трогаем — его берёт втягивание)
+				eyeTo = D79.gagEye(s, eyeTo, s.lookTo, s.viewAt + s.t)
 			end
 			aimCamera(dt, clearTop(eyeTo, s.lookTo, fovTo), s.lookTo, fovTo)
 		end
