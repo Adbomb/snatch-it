@@ -6073,11 +6073,26 @@ test(
 				elseif d:IsA("MeshPart") then
 					meshes += 1
 					withMaps += if d:FindFirstChildOfClass("SurfaceAppearance") then 1 else 0
+					-- размер самого ассета (MeshSize), а не Size: Size сборка ставит из скелета сама; оси те же (поворот
+					-- CreatureTurn — в CFrame)
 					local spec = rig.Parts[d.Name]
-					if not spec or (d.Size - spec.size).Magnitude > 2e-3 then
+					local ms = d.MeshSize
+					local gap = if spec
+						then math.max(
+							math.abs(ms.X - spec.size.X),
+							math.abs(ms.Y - spec.size.Y),
+							math.abs(ms.Z - spec.size.Z)
+						)
+						else math.huge
+					if gap > 0.01 * (if spec then spec.size.Magnitude else 1) then
 						table.insert(
 							problems,
-							("%s.%s: размер меша не равен части"):format(id, d.Name)
+							("%s.%s: MeshSize %s ≠ часть %s"):format(
+								id,
+								d.Name,
+								tostring(ms),
+								tostring(spec and spec.size)
+							)
 						)
 					end
 					-- в покое меши повёрнуты только вокруг вертикали (CreatureTurn): низ — центр минус половина высоты

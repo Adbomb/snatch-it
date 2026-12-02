@@ -94,8 +94,13 @@ for _, id in MONSTERS do
 		local worst = 0
 		for _, part in anim.order do
 			local p = anim.rest.pivots[part]
-			local q = live.Parts[part].pivot
-			worst = math.max(worst, math.abs(q.X - p[1]), math.abs(q.Y - p[2]), math.abs(q.Z - p[3]))
+			local spec = live.Parts[part]
+			if p == nil or spec == nil or spec.pivot == nil then
+				worst = math.huge -- части нет в скелете игры — ошибка, а не обрыв проверки
+			else
+				local q = spec.pivot
+				worst = math.max(worst, math.abs(q.X - p[1]), math.abs(q.Y - p[2]), math.abs(q.Z - p[3]))
+			end
 		end
 		check(worst < 1e-3, ("точки вращения = покой клипов (до %.4f)"):format(worst))
 		local cs = live.ClipSpeed or {}

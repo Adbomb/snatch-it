@@ -172,7 +172,7 @@ local phases: { [string]: number } = {} -- фазы частей текущег�
 
 -- ── Монстры D78 с клипами (rig.Clips, Config/MonsterClips): режим → клип ────────────────────────────────────────────
 -- Calm (постамент, этаж) — покой в полную силу и темп 1 (решение владельца 2026-12-01); Wander — шаг, пока идёт,
--- быстрее шага — бег; Catch — покой, бег только на рывке уклонения; Flee — бег, стоя — покой; Held — сопротивление.
+-- быстрее шага — бег; Catch — покой, бег только на рывке уклонения (по фазе уклонения, не по скорости); Flee — бег, стоя — покой; Held — сопротивление.
 -- Темп клипов шага и бега — скорость / скорость опоры клипа (ClipSpeed), в пределах RateMin…RateMax. Смена клипа —
 -- плавно за Blend. Состояние (веса и свои часы клипов) — gait у каждого существа (CreatureAnim.NewGait); без него —
 -- один клип по режиму по общему времени (проверки, предпросмотр).
@@ -182,7 +182,6 @@ local CLIP = {
 	RateMin = 0.6,
 	RateMax = 1.6,
 	Still = 0.05, -- стад/с: медленнее — стоит
-	Dash = 1.5, -- стад/с: мини-игра — быстрее только рывок уклонения (замах и присед — покой)
 }
 
 local BossClips = require(script.Parent.BossClips)
@@ -218,8 +217,9 @@ local function clipFor(rig: any, mode: string, moving: boolean, speed: number): 
 	elseif mode == "Calm" then
 		return "idle", 1
 	elseif mode == "Catch" then
-		local dash = moving and speed > CLIP.Dash
-		return if dash then "run" else "idle", if dash then rateBy("run") else 1
+		-- moving здесь — рывок уклонения (|dodge| ≈ 1, CreatureController), а не скорость: на рывке существо прыгает
+		-- вверх, и скорость по земле — только покачивание
+		return if moving then "run" else "idle", 1
 	elseif mode == "Flee" then
 		return if moving and speed > CLIP.Still then "run" else "idle", if moving then rateBy("run") else 1
 	end
@@ -232,9 +232,18 @@ local function clipFor(rig: any, mode: string, moving: boolean, speed: number): 
 end
 
 -- Шаг походки на dt секунд: вес целевого клипа растёт, остальных — гаснет; часы всех клипов идут своим темпом.
-function CreatureAnim.StepGait(g: Gait, rig: any, mode: string, moving: boolean, speed: number, dt: number)
-	local target, rate = clipFor(rig, mode, moving, speed)
-	g.rate[target] = rate
+-- rate — свой темп целевого клипа вместо темпа по скорости (сопротивление по силе борьбы, бег глазами в такт образца).
+function CreatureAnim.StepGait(
+	g: Gait,
+	rig: any,
+	mode: string,
+	moving: boolean,
+	speed: number,
+	dt: number,
+	rate: number?
+)
+	local target, byMode = clipFor(rig, mode, moving, speed)
+	g.rate[target] = rate or byMode
 	local k = math.clamp(dt / CLIP.Blend, 0, 1)
 	for _, name in CLIP_NAMES do
 		local w = g.weight[name]

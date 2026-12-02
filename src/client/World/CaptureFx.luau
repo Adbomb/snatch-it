@@ -132,8 +132,8 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 			local dt = if lastT then math.clamp(t - lastT, 0, 0.1) else 0
 			lastT = t
 			local mode = if e > 0.3 then "Held" else "Calm"
-			CreatureAnim.StepGait(gait, rig, mode, false, 0, dt)
-			gait.rate.struggle = 1 + e
+			-- сопротивление — темп 1 + e по силе борьбы (покой — темп 1)
+			CreatureAnim.StepGait(gait, rig, mode, false, 0, dt, if mode == "Held" then 1 + e else nil)
 			gait.scale = model:GetScale()
 			CreatureAnim.Transforms(rig, seed, t, mode, false, 0, out, view, gait)
 			for name, cf in out do

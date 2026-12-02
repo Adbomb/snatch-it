@@ -2,7 +2,8 @@
 -- Сервер (DevTools «MonsterStage») пишет игроку атрибуты DevStage = «<предмет> <режим> <секунд> <метка>» и DevStageAt
 -- (CFrame места на земле, взгляд места — куда смотрит существо). Здесь — копия модели из ReplicatedStorage.ItemPreviews
 -- в workspace.__DevStage (без столкновений, без uid — CreatureController её не трогает), клипы — CreatureAnim (покой,
--- бег), камера — своя (Scriptable, после игровой), интерфейс и свой персонаж на время сцены скрыты. Режимы:
+-- бег), камера — своя (Scriptable, после игровой), интерфейс (свой и системный Roblox) и свой персонаж на время сцены
+-- скрыты. Режимы:
 --   front / 34 / side / back — развороты в покое; face — «Морда» крупно (по части глаз EyeCam); turn — оборот за
 --   DevStage.Turn с; run — бег по прямой DevStage.Track стадов со скоростью опоры клипа, камера сбоку; eyes — бег, камера
 --   в глазах (Attachment EyeCam). Секунд > 0 — сцена сама уберётся. Ничего не шлёт серверу.
@@ -13,6 +14,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
@@ -27,6 +29,14 @@ local S = GameConfig.DevStage
 local EYES = Throw.Show.Scene.Eyes
 local BIND = "DevStage"
 -- угол камеры от морды (по часовой сверху): 3/4 и «Морда» — с той стороны, где за существом открытое поле, а не деревья
+-- системный интерфейс Roblox, который на время сцены прячется (если был включён)
+local CORE = {
+	Enum.CoreGuiType.PlayerList,
+	Enum.CoreGuiType.Chat,
+	Enum.CoreGuiType.Backpack,
+	Enum.CoreGuiType.EmotesMenu,
+	Enum.CoreGuiType.Health,
+}
 local ANGLE = { front = 0, ["34"] = -35, side = 90, back = 180, face = -20, turn = -35 }
 
 local DevStageController = {}
@@ -43,9 +53,11 @@ type Stage = {
 	started: number,
 	seconds: number,
 	hiddenGuis: { ScreenGui },
+	hiddenCore: { Enum.CoreGuiType },
 	camera: CFrame?,
 	pov: CapturePov.Pov?, -- глазами (вид World/CapturePov) и тихие шаги бега
 	speed: number, -- бег, стад/с: скорость опоры клипа; глазами — в темпе шагов образца (CapturePov.RunRate)
+	rate: number?, -- глазами: свой темп клипа бега (без пределов по скорости — стопы под телом не видны)
 	lap: number, -- круг дорожки бега (новый круг — камера без сглаживания: существо вернулось к началу)
 }
 
@@ -67,6 +79,9 @@ local function stop()
 	stage.model:Destroy()
 	for _, gui in stage.hiddenGuis do
 		gui.Enabled = true
+	end
+	for _, kind in stage.hiddenCore do
+		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, true)
 	end
 	local character = Players.LocalPlayer.Character
 	if character then
@@ -145,7 +160,15 @@ local function step(dt: number)
 	local moving = stage.mode == "run" or stage.mode == "eyes"
 	local speed = if moving then stage.speed else 0
 	-- шаг до 0.25 с: при редких кадрах (Studio без фокуса) темп шагов не отстаёт от времени
-	CreatureAnim.StepGait(stage.gait, stage.rig, if moving then "Flee" else "Calm", moving, speed, math.min(dt, 0.25))
+	CreatureAnim.StepGait(
+		stage.gait,
+		stage.rig,
+		if moving then "Flee" else "Calm",
+		moving,
+		speed,
+		math.min(dt, 0.25),
+		stage.rate
+	)
 	CreatureAnim.Transforms(stage.rig, 0, t, "Calm", moving, 0, stage.out, nil, stage.gait)
 	for name, cf in stage.out do
 		local motor = stage.motors[name]
@@ -219,6 +242,14 @@ local function start(itemId: string, mode: string, seconds: number)
 			table.insert(hidden, gui)
 		end
 	end
+	local hiddenCore = {}
+	for _, kind in CORE do
+		local ok, on = pcall(StarterGui.GetCoreGuiEnabled, StarterGui, kind)
+		if ok and on then
+			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, false)
+			table.insert(hiddenCore, kind)
+		end
+	end
 	local character = player.Character
 	if character then
 		for _, d in character:GetDescendants() do
@@ -239,15 +270,18 @@ local function start(itemId: string, mode: string, seconds: number)
 		started = os.clock(),
 		seconds = seconds,
 		hiddenGuis = hidden,
+		hiddenCore = hiddenCore,
 		camera = nil,
 		pov = nil,
 		speed = 0,
+		rate = nil,
 		lap = 0,
 	}
 	local stage = current :: Stage
 	local base = (rig.ClipSpeed and rig.ClipSpeed.run) or 4
 	-- темп клипа: глазами — шаги как в образце (2.55 в секунду), сбоку — опора клипа (темп 1); стопы не скользят
-	stage.speed = base * (if mode == "eyes" then math.clamp(CapturePov.RunRate(rig), 0.6, 1.6) else 1)
+	stage.rate = if mode == "eyes" then CapturePov.RunRate(rig) else nil
+	stage.speed = base * (stage.rate or 1)
 	if mode == "eyes" or mode == "run" then
 		-- модель в покое (Transform суставов ещё не трогали): CapturePov замеряет точку глаз сейчас
 		stage.pov = CapturePov.Begin(model, rig, mode == "run")

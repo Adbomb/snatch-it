@@ -295,7 +295,16 @@ local function step(dt: number)
 			if gait then
 				local model = root.Parent
 				gait.scale = if model and model:IsA("Model") then model:GetScale() else 1
-				CreatureAnim.StepGait(gait, entry.rig, mode, moving, entry.speed, dt * (if dist > NEAR then 2 else 1))
+				-- мини-игра: бег только на рывке уклонения (|dodge| ≈ 1 — рывок и пауза; замах и присед — до 0.5)
+				local gaitMoving = if mode == "Catch" then math.abs(dodge) > 0.9 else moving
+				CreatureAnim.StepGait(
+					gait,
+					entry.rig,
+					mode,
+					gaitMoving,
+					entry.speed,
+					dt * (if dist > NEAR then 2 else 1)
+				)
 			end
 			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, dodge, entry.out, view, gait)
 			for name, cf in entry.out do

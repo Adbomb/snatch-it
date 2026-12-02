@@ -89,13 +89,16 @@ local function buildOverlay(): (ScreenGui, Frame)
 	return gui, black
 end
 
--- Моменты касания земли в клипе бега rig (доли секунды цикла, без повторов: у рыси две ноги ставятся разом — один
--- «тук»).
+-- Моменты касания земли ногами в клипе бега rig (секунды цикла, без повторов: у рыси две ноги ставятся разом — один
+-- «тук»; кулаки не в счёт).
 function CapturePov.Contacts(rig: any): { number }
 	local clip = BossClips.Get(rig, "run")
 	local times: { number } = {}
 	for name, at in clip.events do
-		if string.find(name, "касается земли", 1, true) then
+		-- шаги — ноги; кулаки Автомата (опора при беге «как горилла») не стучат шагом
+		if
+			string.find(name, "касается земли", 1, true) and not string.find(name, "кулак", 1, true)
+		then
 			local seen = false
 			for _, t in times do
 				seen = seen or math.abs(t - at) < 1e-3
