@@ -8,6 +8,7 @@
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
 -- Зависит от StudUI (лучи), Config/UITokens.
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -84,6 +85,12 @@ end
 
 local function px(n: number): number
 	return math.round(n * unit)
+end
+
+-- Место сверху: та же точка кадра 540, сдвинутая под полосу кнопок Roblox (topShift считает relayout).
+local topShift = 0
+local function fromTop(n: number): number
+	return px(n) + topShift
 end
 
 -- Текст с чёрной обводкой; размер и место ставит layout (в пикселях кадра 540).
@@ -194,6 +201,9 @@ local function relayout()
 	local camera = workspace.CurrentCamera
 	local height = if camera then camera.ViewportSize.Y else 540
 	unit = math.max(0.4, height / 540)
+	-- полоса кнопок Roblox: TopbarInset бывает 0 в первые кадры — не меньше Hud.TopBar
+	local inset = math.max(UITokens.Hud.TopBar, GuiService.TopbarInset.Max.Y)
+	topShift = math.max(0, math.round(inset + (T.TopMargin - T.TopEdge) * unit))
 	for _, fn in layouts do
 		fn()
 	end
@@ -316,12 +326,12 @@ function ThrowHud.Init(parent: Instance)
 	zoneLabel = text(band, "Zone", F.Zone)
 	table.insert(layouts, function()
 		plate.Size = UDim2.fromOffset(px(F.Plate.X), px(F.Plate.Y))
-		plate.Position = UDim2.new(0.5, 0, 0, px(F.PlateTop))
+		plate.Position = UDim2.new(0.5, 0, 0, fromTop(F.PlateTop))
 		plateCorner.CornerRadius = UDim.new(0, px(F.Plate.Y * 0.45))
 		luck.Position = UDim2.new(0.5, 0, 0, px(F.LuckAt))
 		luckWord.Position = UDim2.new(0.5, 0, 0, px(F.WordAt))
 		band.Size = UDim2.new(F.BandWidth, 0, 0, px(F.BandHeight))
-		band.Position = UDim2.new(0.5, 0, 0, px(F.BandTop))
+		band.Position = UDim2.new(0.5, 0, 0, fromTop(F.BandTop))
 		zoneLabel.Position = UDim2.fromScale(0.5, 0.5)
 	end)
 
@@ -340,9 +350,9 @@ function ThrowHud.Init(parent: Instance)
 	lucky.Visible = false
 	nameLabel = text(reveal, "Name", R.Name)
 	table.insert(layouts, function()
-		oneIn.Position = UDim2.new(0.5, 0, 0, px(R.OneInAt))
-		lucky.Position = UDim2.new(0.5, 0, 0, px(R.LuckyAt))
-		rays.Position = UDim2.new(0.5, 0, 0, px(R.OneInAt))
+		oneIn.Position = UDim2.new(0.5, 0, 0, fromTop(R.OneInAt))
+		lucky.Position = UDim2.new(0.5, 0, 0, fromTop(R.LuckyAt))
+		rays.Position = UDim2.new(0.5, 0, 0, fromTop(R.OneInAt))
 		rays.Size = UDim2.fromOffset(px(R.RaysSize), px(R.RaysSize))
 		nameLabel.Position = UDim2.new(0.5, 0, 0, px(R.NameAt))
 	end)
@@ -411,9 +421,9 @@ function ThrowHud.Init(parent: Instance)
 	caught.Text = T.Caught.Text
 	caught.Visible = false
 	table.insert(layouts, function()
-		header.Position = UDim2.new(0.5, 0, 0, px(H.At))
+		header.Position = UDim2.new(0.5, 0, 0, fromTop(H.At))
 		headerPill.frame.Position = header.Position
-		kicker.Position = UDim2.new(0.5, 0, 0, px(H.KickerAt))
+		kicker.Position = UDim2.new(0.5, 0, 0, fromTop(H.KickerAt))
 		pillRow.Position = UDim2.new(0.5, 0, 0, px(K.SubAt))
 		pillList.Padding = UDim.new(0, px(K.PillGap))
 		banner.Position = UDim2.new(0.5, 0, 0, px(T.Banner.At))
@@ -472,6 +482,7 @@ function ThrowHud.Init(parent: Instance)
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(relayout)
 	end
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(relayout)
 end
 
 function ThrowHud.Gui(): ScreenGui
@@ -712,6 +723,8 @@ export type CardSpec = {
 	-- D79 шаг 3: раскрытие слоями — заголовок сразу, плашки, имя и «1 из N» — через свои задержки (Reveal.Stagger)
 	stagger: { Plates: number, Name: number, OneIn: number }?,
 	oneIn: number?, -- «1 из N» показать слоем OneIn (иначе — как поставил SetReveal)
+	-- имя уже сложено по буквам (редкая и эпичная): на ударе не гаснет (владелец 2026-12-02), слоем Name — доход и значок
+	nameShown: boolean?,
 	lucky: boolean?, -- со слоем OneIn — «Удача!»
 }
 
@@ -765,8 +778,12 @@ function ThrowHud.Card(spec: CardSpec?)
 	end
 	-- слоями: подписи прячутся и выходят каждая в свой момент
 	local incomeOn, badgeOn = income.Visible, badge.Visible
+	local nameShown = spec.nameShown == true
 	pillRow.Visible = false
-	cardName.Visible = false
+	cardName.Visible = nameShown and details
+	if cardName.Visible then
+		pop(cardName, 1.3, 0.3)
+	end
 	income.Visible = false
 	badge.Visible = false
 	ThrowHud.After(stagger.Plates, function()
@@ -777,10 +794,12 @@ function ThrowHud.Card(spec: CardSpec?)
 	end)
 	ThrowHud.After(stagger.Name, function()
 		if details then
-			cardName.Visible = true
 			income.Visible = incomeOn
 			badge.Visible = badgeOn
-			pop(cardName, 1.3, 0.3)
+			if not nameShown then
+				cardName.Visible = true
+				pop(cardName, 1.3, 0.3)
+			end
 			pop(badge, 0.2, 0.38)
 		end
 	end)
