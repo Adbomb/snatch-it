@@ -67,6 +67,56 @@ function ThrowRules.Landing(distance: number, level: number?): (number, number)
 	return zone, math.clamp((d - from) / (to - from), 0, 1)
 end
 
+-- Разброс точки падения (владелец 2026-12-02) по четырём случайным числам 0…1 сервера: side — точка удара поперёк
+-- трассы, доля полуширины каньона −Side…Side (с запасом на откат: место покоя не дальше Side); arc — множитель
+-- высоты дуги; roll — откат после удара, стадов; angle — его направление, радианы (0 — вглубь трассы, −Z); bounce —
+-- множитель высоты отскоков. Мусор вместо числа — середина.
+function ThrowRules.Scatter(
+	r1: number,
+	r2: number,
+	r3: number,
+	r4: number,
+	r5: number
+): {
+	side: number,
+	arc: number,
+	roll: number,
+	angle: number,
+	bounce: number,
+}
+	local function unit(x: any): number
+		return if number(x) then math.clamp(x, 0, 1) else 0.5
+	end
+	local S = Throw.Scatter
+	return {
+		side = (unit(r1) * 2 - 1) * S.Side,
+		arc = 1 + (unit(r2) * 2 - 1) * S.Arc,
+		roll = S.Roll[1] + (S.Roll[2] - S.Roll[1]) * unit(r3),
+		angle = unit(r4) * math.pi * 2,
+		bounce = S.Bounce[1] + (S.Bounce[2] - S.Bounce[1]) * unit(r5),
+	}
+end
+
+-- Место покоя после отката: точка удара поперёк (x, стадов от оси) и глубина в зоне длиной length стадов; откат roll
+-- в направлении angle (0 — вглубь, −Z). Возвращает x места покоя (не дальше halfX — края разброса), смещение отката
+-- (dx, dz) в мире и глубину места покоя 0…1 — по ней удача.
+function ThrowRules.Rest(
+	x: number,
+	depth: number,
+	length: number,
+	halfX: number,
+	roll: number,
+	angle: number
+): (number, number, number, number)
+	local dx, dz = math.sin(angle) * roll, -math.cos(angle) * roll
+	local restX = math.clamp(x + dx, -halfX, halfX)
+	dx = restX - x
+	local d = if number(depth) then math.clamp(depth, 0, 1) else 0
+	local rest = math.clamp(d - dz / math.max(1, length), 0, 1)
+	dz = -(rest - d) * math.max(1, length)
+	return restX, dx, dz, rest
+end
+
 -- ---------- шкала точности ----------
 
 -- Положение маркера на шкале 0…1 через elapsed секунд после начала: ходит туда-обратно за period секунд, начиная с

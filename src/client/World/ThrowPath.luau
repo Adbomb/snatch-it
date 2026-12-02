@@ -1,5 +1,5 @@
--- Путь Ловибума при броске вдаль (D75), общий для своего и чужих полётов: точка приземления по зоне и глубине
--- (границы зон — по полам зон на карте), время полёта (не дольше Show.FlightMax даже до конца трассы: скорость растёт
+-- Путь Ловибума при броске вдаль (D75), общий для своего и чужих полётов: место покоя по зоне, глубине и разбросу
+-- сервера (границы зон — по полам зон на карте), точка удара (место покоя минус откат), время полёта (не дольше Show.FlightMax даже до конца трассы: скорость растёт
 -- с дальностью) и положение на дуге в долю времени u. Только расчёт, без объектов.
 -- Зависит от Config/GameConfig (Throw.Show).
 
@@ -98,16 +98,30 @@ function ThrowPath.Length(): number
 	return math.max(1, near - far)
 end
 
--- Точка приземления: зона, глубина 0…1 в ней и смещение по x (от места броска — к оси трассы).
-function ThrowPath.Landing(zone: number, depth: number, fromX: number): Vector3?
+export type Landing = { x: number, rollX: number, rollZ: number, arc: number, bounce: number }
+
+-- Место покоя Ловибума: зона, глубина 0…1 в ней и x. landing — разброс от сервера (место поперёк трассы решено
+-- там); без него — у оси трассы со смещением от места броска (прежний показ).
+function ThrowPath.Landing(zone: number, depth: number, fromX: number, landing: Landing?): Vector3?
 	local z = ThrowPath.Zone(zone)
 	if not z then
 		return nil
 	end
 	local d = math.clamp(depth, 0.02, 0.98)
-	-- рядом с осевой линией (на 4 в сторону), а не на ней: линия не закрывает Ловибум на раскрытии
-	local x = math.clamp(fromX * 0.15 - 4, -14, 14) -- середина каньона: у стен — деревья и кусты
+	local x = if landing and type(landing.x) == "number"
+		then math.clamp(landing.x, -z.halfX + 4, z.halfX - 4)
+		-- рядом с осевой линией (на 4 в сторону), а не на ней: линия не закрывает Ловибум на раскрытии
+		else math.clamp(fromX * 0.15 - 4, -14, 14) -- середина каньона: у стен — деревья и кусты
 	return Vector3.new(x, z.floor, z.near - d * (z.near - z.far))
+end
+
+-- Точка удара: место покоя минус откат (landing.rollX / rollZ — смещение от удара к покою, стадов); без разброса —
+-- SlideLength назад по трассе.
+function ThrowPath.Impact(rest: Vector3, landing: Landing?, slideLength: number): Vector3
+	if landing and type(landing.rollX) == "number" and type(landing.rollZ) == "number" then
+		return rest - Vector3.new(landing.rollX, 0, landing.rollZ)
+	end
+	return rest + Vector3.new(0, 0, slideLength)
 end
 
 -- Время полёта от from до to, секунды.
@@ -122,12 +136,13 @@ function ThrowPath.Progress(u: number): number
 	return t * (1.4 - 0.4 * t)
 end
 
--- Положение на дуге: from → to, u — доля времени 0…1. Вторым числом — доля пути.
-function ThrowPath.At(from: Vector3, to: Vector3, u: number): (Vector3, number)
+-- Положение на дуге: from → to, u — доля времени 0…1; lift — множитель высоты дуги (разброс сервера, 1 — обычная).
+-- Вторым числом — доля пути.
+function ThrowPath.At(from: Vector3, to: Vector3, u: number, lift: number?): (Vector3, number)
 	local p = ThrowPath.Progress(u)
 	local flat = from:Lerp(to, p)
 	local span = (Vector3.new(to.X, 0, to.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude
-	local arc = math.min(Show.ArcMax, Show.Arc * span + 2)
+	local arc = math.min(Show.ArcMax, Show.Arc * span + 2) * (if type(lift) == "number" then lift else 1)
 	return flat + Vector3.new(0, arc * 4 * p * (1 - p), 0), p
 end
 

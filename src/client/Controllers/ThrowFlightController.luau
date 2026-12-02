@@ -66,10 +66,13 @@ local function begin(payload: any)
 	local from = if root and root:IsA("BasePart")
 		then root.Position + Vector3.new(0.9, 1.6, -1.2)
 		else Vector3.new(0, (if edge then edge.top else 0) + 4, if edge then edge.z0 else 2)
-	local floor = ThrowPath.Landing(payload.zone, payload.depth or 0.5, from.X)
-	if not floor then
+	-- место покоя и откат — разброс сервера (payload.landing); удар — место покоя минус откат
+	local landing = if type(payload.landing) == "table" then payload.landing else nil
+	local rest = ThrowPath.Landing(payload.zone, payload.depth or 0.5, from.X, landing)
+	if not rest then
 		return
 	end
+	local floor = ThrowPath.Impact(rest, landing, 0)
 	-- треск земли — притоп на замахе (как у бросавшего): облегчённый, звук — в мире у ног, вдвое тише
 	if root and root:IsA("BasePart") and character then
 		local k = if type(payload.quality) == "number" then payload.quality else 0
@@ -139,6 +142,8 @@ local function begin(payload: any)
 		kind = payload.kind,
 		from = from,
 		to = floor + Vector3.new(0, half, 0),
+		rest = rest + Vector3.new(0, half, 0),
+		lift = if landing and type(landing.arc) == "number" then landing.arc else 1,
 		t = -Show.Windup * ThrowPose.Release, -- пока идёт замах бросавшего
 		duration = ThrowPath.Duration(from, floor),
 	})
@@ -158,7 +163,11 @@ local function step(dt: number)
 			table.remove(flights, i)
 		elseif f.t >= 0 then
 			local u = math.clamp(f.t / f.duration, 0, 1)
-			local at = ThrowPath.At(f.from, f.to, u)
+			local at = ThrowPath.At(f.from, f.to, u, f.lift)
+			if u >= 1 then -- откат после удара к месту покоя
+				local k = 1 - (1 - math.clamp((f.t - f.duration) / Show.Slide, 0, 1)) ^ 2
+				at = f.to:Lerp(f.rest, k)
+			end
 			local half = LovibumRigs.Types[f.kind].Size.Y * Show.LovibumScale / 2
 			local turn = if u < 1 then CFrame.Angles(f.t * 8.5, f.t * 2.1, 0) else CFrame.identity
 			LovibumModel.Place(f.model, CFrame.new(at) * turn * CFrame.new(0, -half, 0), 0, Show.LovibumScale)

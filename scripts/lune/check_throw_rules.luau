@@ -511,5 +511,53 @@ check(
 	"пустая редкость этажа = Деревянный"
 )
 
+print("· разброс точки падения (владелец 2026-12-02)")
+do
+	local S = Throw.Scatter
+	local lo = ThrowRules.Scatter(0, 0, 0, 0, 0)
+	local hi = ThrowRules.Scatter(1, 1, 1, 1, 1)
+	check(math.abs(lo.side + S.Side) < 1e-9 and math.abs(hi.side - S.Side) < 1e-9, "поперёк — ±Side")
+	check(math.abs(lo.arc - (1 - S.Arc)) < 1e-9 and math.abs(hi.arc - (1 + S.Arc)) < 1e-9, "дуга — ±Arc")
+	check(lo.roll == S.Roll[1] and hi.roll == S.Roll[2], "откат — Roll")
+	check(lo.bounce == S.Bounce[1] and hi.bounce == S.Bounce[2], "отскок — Bounce")
+	check(
+		S.Side <= 0.7 and S.Arc <= 0.15 and S.Roll[1] >= 0.5 and S.Roll[2] <= 3,
+		"в пределах заказа владельца"
+	)
+	local mid = ThrowRules.Scatter(0 / 0, "x" :: any, nil :: any, math.huge, -1)
+	check(mid.side == 0 and mid.arc == 1 and mid.bounce >= S.Bounce[1], "мусор — середина")
+	-- откат вглубь (angle 0) прибавляет глубину, назад (π) — убавляет; поперёк — не дальше края разброса
+	local x, dx, dz, d = ThrowRules.Rest(0, 0.5, 48, 24, 3, 0)
+	check(x == 0 and math.abs(dx) < 1e-9 and math.abs(dz + 3) < 1e-9, "откат вглубь: −Z на 3")
+	check(math.abs(d - (0.5 + 3 / 48)) < 1e-9, "глубина места покоя — после отката")
+	local _, _, _, back = ThrowRules.Rest(0, 0.5, 48, 24, 3, math.pi)
+	check(math.abs(back - (0.5 - 3 / 48)) < 1e-9, "откат назад — меньше глубина")
+	local x2, dx2 = ThrowRules.Rest(23, 0.5, 48, 24, 3, math.pi / 2)
+	check(x2 == 24 and math.abs(dx2 - 1) < 1e-9, "поперёк — не дальше края разброса")
+	local _, _, dz3, edge = ThrowRules.Rest(0, 1, 48, 24, 3, 0)
+	check(edge == 1 and math.abs(dz3) < 1e-9, "у конца зоны глубже 1 не катится")
+	-- 10 бросков с одной силой — 10 разных мест покоя
+	local seen, distinct = {}, 0
+	local seed = 7
+	local rnd = {
+		NextNumber = function(_self): number -- своё зерно: в Lune нет Random
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return seed / 2147483648
+		end,
+	}
+	for _ = 1, 10 do
+		local sc =
+			ThrowRules.Scatter(rnd:NextNumber(), rnd:NextNumber(), rnd:NextNumber(), rnd:NextNumber(), rnd:NextNumber())
+		local zone, depth = ThrowRules.Landing(ThrowRules.Distance(0, rnd:NextNumber(), "Boom", 1), 1)
+		local rx, _, _, rd = ThrowRules.Rest(sc.side * 40, depth, 48, S.Side * 40, sc.roll, sc.angle)
+		local key = ("%d:%.1f:%.1f"):format(zone, rx, rd * 48)
+		if not seen[key] then
+			seen[key] = true
+			distinct += 1
+		end
+	end
+	check(distinct == 10, "10 бросков — 10 разных мест, а не " .. distinct)
+end
+
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 process.exit(if failed == 0 then 0 else 1)

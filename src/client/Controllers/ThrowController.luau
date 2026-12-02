@@ -104,6 +104,8 @@ local C = {
 	ChaseEye = Vector3.new(0, 4.6, 12), -- от Ловибума: над и позади
 	ChaseLook = Vector3.new(0, -1, -18),
 	ChaseFov = 80,
+	EdgeGap = 1.5, -- камера погони над полосой броска (z > края − EdgeGap) — не ниже её верха + EdgeClear
+	EdgeClear = 1.6,
 	SideEye = Vector3.new(0.5, 3.4, 9), -- после удара: камера оседает за Ловибумом
 	SideLook = Vector3.new(0, 0.6, -2),
 	-- раскрытие (владелец 2026-11-28): камера всегда смотрит вперёд по трассе (−Z) — фон — стены зоны приземления;
@@ -1405,7 +1407,9 @@ end
 
 local function startFlight(from: Vector3)
 	local r = result
-	local to = ThrowPath.Landing(r.zone, r.depth, origin.X) or (origin + Vector3.new(0, -10, -60))
+	-- место покоя, удар, дуга и отскок — разброс сервера (r.landing); удар — место покоя минус откат
+	local rest = ThrowPath.Landing(r.zone, r.depth, origin.X, r.landing) or (origin + Vector3.new(0, -10, -60))
+	local to = ThrowPath.Impact(rest, r.landing, C.SlideLength)
 	local rig = LovibumRigs.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2
 	scene = {
@@ -1414,7 +1418,9 @@ local function startFlight(from: Vector3)
 		from = from,
 		to = to + Vector3.new(0, half, 0),
 		floor = to,
-		rest = to + Vector3.new(0, 0, -C.SlideLength),
+		rest = rest,
+		lift = if r.landing then r.landing.arc else 1,
+		bounce = if r.landing then r.landing.bounce else 1,
 		duration = ThrowPath.Duration(from, to),
 		trail = nil,
 	}
@@ -1502,7 +1508,7 @@ function STEPS.Flight(dt: number, s: any)
 		ThrowHud.Bars(1 - smooth(s.t / 0.35))
 	end
 	local u = math.clamp(s.t / s.duration, 0, 1)
-	local at, p = ThrowPath.At(s.from, s.to, u)
+	local at, p = ThrowPath.At(s.from, s.to, u, s.lift)
 	local grow = mix(1.25, Show.LovibumScale, smooth(s.t / 0.3))
 	tumbleBall(at, CFrame.Angles(s.t * 8.5, s.t * 2.1, 0), grow)
 	if s.trail then
@@ -1513,7 +1519,13 @@ function STEPS.Flight(dt: number, s: any)
 	local back = C.ChaseEye:Lerp(C.SideEye, late)
 	eye.speed = mix(6, 13, smooth(s.t / 0.6))
 	roll = math.sin(s.t * 1.4) * C.Bank * (1 - late)
-	aimCamera(dt, at + back, at + C.ChaseLook:Lerp(C.SideLook, late), C.ChaseFov)
+	-- над безопасной зоной камера не ниже верха полосы броска (иначе низкая короткая дуга уводит её в край обрыва)
+	local chase = at + back
+	local edge = ThrowPath.Edge()
+	if edge and chase.Z > edge.z0 - C.EdgeGap then
+		chase = Vector3.new(chase.X, math.max(chase.Y, edge.top + C.EdgeClear), chase.Z)
+	end
+	aimCamera(dt, chase, at + C.ChaseLook:Lerp(C.SideLook, late), C.ChaseFov)
 	local index = ThrowPath.ZoneAt(at.Z) or 1
 	local zone = GameConfig.Zones[index]
 	local changed = index ~= lastZone
@@ -1552,6 +1564,7 @@ function STEPS.Flight(dt: number, s: any)
 			to = s.to,
 			floor = s.floor,
 			rest = s.rest,
+			bounce = s.bounce,
 			trail = s.trail,
 			spin = s.t * 8.5,
 			track = track,
@@ -1566,8 +1579,11 @@ end
 function D79.slideBall(s: any, t: number): Vector3
 	local k = easeOut(t / Show.Slide)
 	local ground = s.floor:Lerp(s.rest, k)
-	local hop = math.abs(math.sin(k * math.pi * 2)) * 0.7 * (1 - k)
-	local turn = CFrame.Angles(s.spin + k * 4, 0, 0):Lerp(CFrame.Angles(0, math.pi, 0), smooth(k * 1.3))
+	-- отскок — сила от сервера (landing.bounce); катится в сторону отката
+	local hop = math.abs(math.sin(k * math.pi * 2)) * 0.7 * (s.bounce or 1) * (1 - k)
+	local way = Vector3.new(s.rest.X - s.floor.X, 0, s.rest.Z - s.floor.Z)
+	local axis = if way.Magnitude > 1e-3 then Vector3.new(-way.Z, 0, way.X).Unit else Vector3.xAxis
+	local turn = CFrame.fromAxisAngle(axis, -(s.spin + k * 4)):Lerp(CFrame.Angles(0, math.pi, 0), smooth(k * 1.3))
 	if k < 0.75 then
 		tumbleBall(ground + Vector3.new(0, s.to.Y - s.floor.Y + hop, 0), turn, Show.LovibumScale)
 	else

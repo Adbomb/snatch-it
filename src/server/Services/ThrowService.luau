@@ -11,6 +11,8 @@
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши.
+-- Точка падения разбросана (Throw.Scatter): место покоя поперёк трассы, откат, дуга и отскок решает сервер и шлёт в
+-- landing; глубина и удача — по месту покоя.
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, этаж, босс.
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
 -- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
@@ -258,7 +260,21 @@ local function resolve(session: Session, quality: number)
 
 	-- расчёт: дальность, зона, удача, розыгрыш (сервер)
 	local distance = ThrowRules.Distance(data.strength, quality, kind, level)
-	local zone, depth = ThrowRules.Landing(distance, level)
+	local zone, hit = ThrowRules.Landing(distance, level)
+	-- разброс (владелец 2026-12-02): поперёк трассы, дуга, отскок и откат — свои случайные числа (не очередь тестов
+	-- ThrowService.Random); удача — по глубине места покоя
+	local scatter =
+		ThrowRules.Scatter(rng:NextNumber(), rng:NextNumber(), rng:NextNumber(), rng:NextNumber(), rng:NextNumber())
+	local spread = Throw.Scatter.Side * MapLayout.TrackHalf
+	local x, rollX, rollZ, depth = ThrowRules.Rest(
+		scatter.side * MapLayout.TrackHalf,
+		hit,
+		MapLayout.ZoneLength(zone),
+		spread,
+		scatter.roll,
+		scatter.angle
+	)
+	local landing = { x = x, rollX = rollX, rollZ = rollZ, arc = scatter.arc, bounce = scatter.bounce }
 	local luck = ThrowRules.Luck(depth)
 	local rarity = ThrowRules.RollCreature(zone, luck, kind, random())
 	local list = pool(zone, rarity)
@@ -368,13 +384,14 @@ local function resolve(session: Session, quality: number)
 	ShopService.Sync(player) -- запас Ловибумов и монеты — клиенту
 	Log.Debug(
 		"ThrowService",
-		("%s: %s ур. %d — %.0f м, зона %d (глубина %.2f, удача ×%.2f), %s на этаже «%s»%s%s"):format(
+		("%s: %s ур. %d — %.0f м, зона %d (глубина %.2f, x %.1f, удача ×%.2f), %s на этаже «%s»%s%s"):format(
 			player.Name,
 			kind,
 			level,
 			distance,
 			zone,
 			depth,
+			x,
 			luck,
 			itemId,
 			FloorRarity.Names[floor],
@@ -391,6 +408,7 @@ local function resolve(session: Session, quality: number)
 		distance = distance,
 		zone = zone,
 		depth = depth,
+		landing = landing, -- место покоя поперёк, откат, дуга и отскок — решены сервером
 		quality = quality, -- сила треска земли у ног (D77)
 		at = at,
 	})
@@ -402,6 +420,7 @@ local function resolve(session: Session, quality: number)
 		distance = distance,
 		zone = zone,
 		depth = depth,
+		landing = landing,
 		luck = luck,
 		itemId = itemId,
 		rarity = rarity,
