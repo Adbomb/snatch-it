@@ -193,7 +193,8 @@ function DevTools.Init()
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
-	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш).
+	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) |
+	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с]" (записи монстров D78).
 	-- Выполняются в потоке этого скрипта (как RunTests),
 	-- ответ — атрибут CommandResult.
 	folder:GetAttributeChangedSignal("Command"):Connect(function()
@@ -448,6 +449,56 @@ function DevTools.Init()
 				task.wait(1.5)
 				character:PivotTo(CFrame.lookAt(Vector3.new(0, 4.5, mid), Vector3.new(0, 4.5, mid - 10)))
 				return "ок"
+			elseif command == "MonsterStage" then
+				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд]» — существо
+				-- на пустом поле у полосы броска, игрок — в стороне; режимы и камера — Controllers/DevStageController
+				-- (атрибуты игрока DevStage и DevStageAt). «off» — убрать. Профиль и реестр не трогаются.
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local character = target and target.Character
+				if not target or not character then
+					return "нет игрока"
+				end
+				local itemId, mode = words[3] or "", words[4] or "front"
+				if itemId == "off" or mode == "off" then
+					target:SetAttribute("DevStage", nil)
+					return "сцена убрана"
+				end
+				local CreatureRigs = require(ReplicatedStorage.Shared.Config.CreatureRigs) :: any
+				local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
+				local InventoryService = require(ServerScriptService.Server.Services.InventoryService)
+				local rig = CreatureRigs[itemId]
+				if not rig then
+					return "нет существа " .. itemId
+				end
+				local visible = 0
+				for _, spec in rig.Parts do
+					visible += if spec.hidden then 0 else 1
+				end
+				if ItemFactory.CreatureMeshCount(itemId) ~= visible then
+					return "меши не загружены (будет Part-версия) — "
+						.. ItemFactory.CreatureMeshCount(itemId)
+						.. "/"
+						.. visible
+				end
+				InventoryService.EnsurePreview(itemId) -- модель у клиента (ReplicatedStorage.ItemPreviews)
+				local edge = MapLayout.ThrowEdge
+				local spot = Vector3.new(0, 50, (edge.z0 + edge.z1) / 2 - GameConfig.DevStage.Ahead)
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { character }
+				local hit = workspace:Raycast(spot, Vector3.new(0, -100, 0), params)
+				local ground = if hit then hit.Position else Vector3.new(spot.X, 0, spot.Z)
+				-- лицом к игроку (+Z места — к краю обрыва), сам игрок — сбоку, вне кадра
+				target:SetAttribute("DevStageAt", CFrame.new(ground) * CFrame.Angles(0, math.pi, 0))
+				character:PivotTo(CFrame.new(ground + Vector3.new(GameConfig.DevStage.Aside, 4.5, 0)))
+				target:SetAttribute(
+					"DevStage",
+					("%s %s %s %d"):format(itemId, mode, words[5] or "0", os.clock() * 1000)
+				)
+				return "сцена: " .. itemId .. " " .. mode
 			elseif command == "Strength" then
 				-- проверка капкана и нокаута на трёх клиентах (D53): сила игрока — урон в PvP. Только в локальном
 				-- Studio: в опубликованной игре DevTools не создаётся, и команда сама проверяет Studio ещё раз.
