@@ -6043,6 +6043,86 @@ test(
 	end
 )
 
+-- ── Монстры D78 (пилот П0): Автомат-пожиратель, Верблюжонок-фляга, Скорпион-лейка — новые модели со своими клипами ─
+
+test(
+	"Монстры D78 (пилот П0): меши с картами без блоков, моторы = Order, размеры мешей = части, EyeCam вперёд, клипы и скорость опоры, низ на земле",
+	function(_A, _B, _ctx)
+		local problems = {}
+		for _, id in { "DevourerVending", "CanteenCamel", "CanScorpion" } do
+			local rig = (CreatureRigs :: any)[id]
+			if not (rig and rig.Clips and rig.ClipSpeed and rig.EyeCam) then
+				table.insert(problems, id .. ": у скелета нет Clips, ClipSpeed или EyeCam")
+				continue
+			end
+			for _, clip in { "idle", "walk", "run", "struggle" } do
+				if not rig.Clips.Load(clip) then
+					table.insert(problems, id .. ": нет клипа " .. clip)
+				end
+			end
+			if not (rig.ClipSpeed.walk > 0 and rig.ClipSpeed.run > rig.ClipSpeed.walk) then
+				table.insert(problems, id .. ": скорость опоры шага и бега")
+			end
+			ItemFactory.SetCreatureMeshes(id, nil)
+			local built = ItemFactory.Create(id)
+			local motors, meshes, blocks, withMaps, eye = {}, 0, 0, 0, nil
+			local bottom = math.huge
+			for _, d in built:GetDescendants() do
+				if d:IsA("Motor6D") then
+					motors[d.Name] = true
+				elseif d:IsA("MeshPart") then
+					meshes += 1
+					withMaps += if d:FindFirstChildOfClass("SurfaceAppearance") then 1 else 0
+					local spec = rig.Parts[d.Name]
+					if not spec or (d.Size - spec.size).Magnitude > 2e-3 then
+						table.insert(
+							problems,
+							("%s.%s: размер меша не равен части"):format(id, d.Name)
+						)
+					end
+					-- в покое меши повёрнуты только вокруг вертикали (CreatureTurn): низ — центр минус половина высоты
+					bottom = math.min(bottom, d.Position.Y - d.Size.Y / 2)
+				elseif d:IsA("Part") and d ~= built then
+					blocks += 1
+				elseif d:IsA("Attachment") and d.Name == "EyeCam" then
+					eye = d
+				end
+			end
+			local same = #rig.Order == meshes
+			for _, name in rig.Order do
+				same = same and motors[name] == true
+			end
+			if not same or withMaps ~= meshes or blocks > 0 then
+				table.insert(
+					problems,
+					("%s: частей %d, мешей %d, с картами %d, блоков %d, моторы = Order: %s"):format(
+						id,
+						#rig.Order,
+						meshes,
+						withMaps,
+						blocks,
+						tostring(same)
+					)
+				)
+			end
+			-- взгляд вперёд (лицо предмета — −Z корня) и вниз, глаза на части rig.EyeCam.part
+			local look = eye and built.CFrame:VectorToObjectSpace(eye.WorldCFrame.LookVector)
+			if not (eye and eye.Parent and eye.Parent.Name == rig.EyeCam.part and look.Z < -0.9 and look.Y < 0) then
+				table.insert(
+					problems,
+					id .. ": EyeCam не на месте или смотрит не вперёд-вниз"
+				)
+			end
+			local floor = built.Position.Y - built.Size.Y / 2
+			if math.abs(bottom - floor) > 0.05 then
+				table.insert(problems, ("%s: низ на %.3f от земли"):format(id, bottom - floor))
+			end
+			built:Destroy()
+		end
+		check(#problems == 0, table.concat(problems, "; "))
+	end
+)
+
 -- ── Босс 4: отдельные тесты Сфинкса — занятость для второго игрока, бой, поражение, восстановление, повтор ──────────
 -- A и B — серверные NPC-игроки (TestPlayer): проверяются правила сервера, а не игра двух настоящих клиентов.
 

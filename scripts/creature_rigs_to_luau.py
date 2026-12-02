@@ -343,4 +343,5 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
     print(f"CreatureRigs: босс {boss} — {len(index['items'])}")
     return items_text[:items_text.index(begin)] + "\n".join(item_lines) + items_text[items_text.index(end) + len(end):]
 
-main()
+if __name__ == "__main__":
+    main()
