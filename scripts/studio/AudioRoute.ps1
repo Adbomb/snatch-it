@@ -1,4 +1,4 @@
-# Звук Studio — в VB-Audio Virtual Cable (задача владельца 2026-12-01: владелец Studio не слышит, запись — только с
+﻿# Звук Studio — в VB-Audio Virtual Cable (задача владельца 2026-12-01: владелец Studio не слышит, запись — только с
 # «CABLE Output»). Без сторонних программ: Windows Core Audio (IMMDeviceEnumerator) и внутренний API Windows для
 # «Громкость приложений» (IAudioPolicyConfigFactory, как в EarTrumpet; Windows 10 21H2+ / 11).
 # Использование (обычные права):
