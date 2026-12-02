@@ -1098,6 +1098,37 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   боковые дорожки (x ±57) у зон 6–10.
 
 
+## 2026-12-02: монстры D78 в игре (пилот П0) и вид глазами
+
+- **Данные.** Блок-аут и модель — `scripts/blender/pilot/<модуль>.py` → `pilot_prod/build.py` (FBX, rig.json, карты;
+  перед подсчётом и экспортом убирает вырожденные грани) → `pilot_prod/clips.py` (anim.json) →
+  `pilot_prod/part_colors.py` (`<ID>.colors.json` — цвет блока Part-версии) → загрузка (Open Cloud, ID —
+  `assets/models/monsters/pilot/pilot_ids.json`). Привязка: `scripts/monster_clips_to_luau.py` → `Config/MonsterClips/<ID>`;
+  `scripts/creature_rigs_to_luau.py` — если есть файлы пилота, скелет по клипам (Order и родители — anim.json, без
+  подставки, точка вращения — `rest.pivots`, center пересчитан, Clips, ClipSpeed, EyeCam, один блок на часть);
+  `scripts/pilot_bind.py` — карты, меши (старые строки частей убираются), Looks. Скорпион: в модели L = −X, в клипах
+  L = +X — имена скелета по клипам, меш берётся у части с другой буквой (`model_name`).
+- **Анимация.** `CreatureAnim.Transforms` у рига с `Clips` — клипы, а не роли (`clipTransforms`): постамент и этаж —
+  покой (темп 1), у босса — шаг или бег по скорости, мини-игра — покой и бег только на рывке (> `CLIP.Dash`), побег —
+  бег, в руках — сопротивление. Состояние — `CreatureAnim.NewGait` (веса и свои часы клипов) у каждого существа в
+  `CreatureController`; `BossClips.AtInto/BlendInto` без новых таблиц. Существа без клипов — как раньше (снимок
+  145 000 поз совпал). Сдвиги клипа × масштаб модели (`gait.scale`: ScaleTo этажей и сцены поимки не масштабирует
+  Transform).
+- **EyeCam** — Attachment в части `rig.EyeCam.part` (`ItemFactory`): точка глаз в покое и взгляд +Z скелета с наклоном
+  `pitch`. У Верблюжонка точка перед мордой (`EYE_CAM` модуля, 2026-12-02).
+- **Вид глазами — `World/CapturePov`** (по образцу владельца, D79 уточнение 2026-12-02): тело скрыто, камера на высоте
+  EyeCam (замер в покое при `Begin`), взгляд по бегу на `Eyes.Pitch`, шаги по меткам «касается земли» клипа бега
+  (`CapturePov.Contacts` — без повторов; `RunRate` — темп клипа под `Eyes.Steps`), «тук» — встроенный звук шагов
+  (`Sounds.Capture.Step`, один удар петли), провал камеры и крен, кольца по краям (`UITokens.Throw.PovVignette`:
+  окружности с толстой обводкой наружу — `UIStroke.BorderStrokePosition = Outer`), чёрный вход (`SetFade`). Сцена
+  поимки его ещё не включает (`Show.Scene.Pov = false`, шаг 2 плана D79); сейчас — сцена записей.
+- **Сцена записей (только Studio)** — DevTools «MonsterStage <userId> <предмет> <режим> [с]» → атрибуты игрока
+  `DevStage`/`DevStageAt` → `Controllers/DevStageController` (копия из ItemPreviews без uid, свои клипы и камера;
+  режимы front / 34 / side / back / face / turn / run / eyes / off). Числа — `GameConfig.DevStage`.
+- **Проверки:** Lune `check_monster_clips` (кадры = экспорт, скелет игры = клипы), `check_creatures` (ветка пилота),
+  серверный тест «Монстры D78 (пилот П0)…», `scripts/blender/pilot_prod/floor_fit.py` (монстр на своём этаже-витрине:
+  интерьер FBX против меша в месте и масштабе темы, запас — замер покоя в Studio).
+
 ## Инструменты вне репозитория (2026-11-29)
 
 Папка `C:\Users\uzhgb\snatch-it-tools` — не в git, без ключей. Около 10 ГБ:
