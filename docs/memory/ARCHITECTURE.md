@@ -1158,6 +1158,13 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   = ступень ≠ Common: дорожка, цвет (`CaptureScene.Signal`), сдвиг ударов и втягивание — по ступени; сдвиг дорожки
   посреди долгого удара (`stop`) играет его остаток. Пропуск: эпичная — не раньше `SkipAfter` от удара (в полёте —
   нет), из `Beat` — с жестом и часами позы.
+  Правки дизайнера 2026-12-02: имя, сложенное по буквам, остаётся с удара (`CardSpec.nameShown`). Верхние надписи
+  ставятся через `fromTop` (сдвиг на полосу кнопок `max(Hud.TopBar, TopbarInset)` + `TopMargin − TopEdge`); у
+  ScreenGui с IgnoreGuiInset AbsolutePosition отсчитывается от низа полосы (верх экрана = −58). Плита
+  (`FloorPlate`): части Body / Rim / Ring / Inlay; Rim — на стенке ниже `H − Below` и снаружи следа ног, радиус
+  `FloorPlate.Radius(width, reach)` (`reach` — след ног из `adopt`, полоса `Show.FootBand`). Камера такта у жестов
+  с `Gag.View` поворачивается на Yaw к стороне цветка, пока летит выброс, и за Back с возвращается (`D79.gagEye`;
+  в `Card` — от `viewAt`). Позы Автомата и Верблюжонка сами опускают кулак/копыто до 0.1 ниже верха плиты.
 - **Сцена записей (только Studio)** — DevTools «MonsterStage <userId> <предмет> <режим> [с]» → атрибуты игрока
   `DevStage`/`DevStageAt` → `Controllers/DevStageController` (копия из ItemPreviews без uid, свои клипы и камера;
   режимы front / 34 / side / back / face / turn / run / eyes / off). Числа — `GameConfig.DevStage`.
