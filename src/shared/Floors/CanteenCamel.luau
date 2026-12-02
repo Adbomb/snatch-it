@@ -22,7 +22,9 @@ return MeshTheme.new({
 			box(-3.6, 3.6, 0, 1.3, -6.6, 0.6, "Well"),
 		}
 	end,
-	exhibit = { at = Vector3.new(0, 1.3, -3), yaw = 180, scale = 3.0 },
+	-- Верблюжонок D78 (2026-12-01) длинный, с шеей вперёд: середина габарита сдвинута на 1.05 вперёд, чтобы все четыре
+	-- копыта стояли на верхе сруба, а не на его бортике (scripts/blender/pilot_prod/floor_fit.py)
+	exhibit = { at = Vector3.new(0, 1.3, -1.95), yaw = 180, scale = 3.0 },
 	lamps = {
 		-- мягкий общий свет, прожектор на экспонат, свет спереди, цветные отсветы темы
 		{ at = Vector3.new(0, 14, 5), light = { range = 40, brightness = 0.6, color = Color3.fromHex("FFF4E8") } },
