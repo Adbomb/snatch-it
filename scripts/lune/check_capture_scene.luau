@@ -191,9 +191,16 @@ local Eyes = Scene.Eyes
 check(type(Eyes) == "table", "блок бега Scene.Eyes")
 if type(Eyes) == "table" then
 	check(Eyes.FovFrom == 76 and Eyes.FovTo == 68, "FOV бега 76 → 68 (ответ 6)")
-	for _, key in { "Speed", "EyeShare", "EyeBack", "Steps", "Bob", "Sway", "Roll", "EndShare", "WallGap" } do
+	for _, key in { "Speed", "EyeShare", "Steps", "Bob", "Sway", "Roll", "RollPeriod", "Duck", "EndShare", "WallGap" } do
 		check(type(Eyes[key]) == "number" and Eyes[key] > 0, "Eyes." .. key)
 	end
+	-- образец владельца (видео 2026-11-29, 54–58 с): тела в кадре нет, шаги ~2.5 в секунду, крен ±1.2°, вход через чёрное
+	check(Eyes.ShowBody == false, "глазами — без тела монстра в кадре (образец)")
+	check(Eyes.Steps > 2 and Eyes.Steps < 3.2 and Eyes.Roll <= 2 and Eyes.Duck < 0.2, "шаги, крен и приглушение — по образцу")
+	check(
+		type(Eyes.Fade) == "table" and Eyes.Fade.Out > 0 and Eyes.Fade.In >= Eyes.Fade.Out and Eyes.Fade.Hold >= 0,
+		"вход через чёрное"
+	)
 	check(Eyes.EyeShare < 1 and Eyes.EndShare < 1, "доли меньше 1")
 	check(Eyes.Pitch < 0, "взгляд вниз")
 	check(

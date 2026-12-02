@@ -6,7 +6,9 @@
 --   front / 34 / side / back — развороты в покое; face — «Морда» крупно (по части глаз EyeCam); turn — оборот за
 --   DevStage.Turn с; run — бег по прямой DevStage.Track стадов со скоростью опоры клипа, камера сбоку; eyes — бег, камера
 --   в глазах (Attachment EyeCam). Секунд > 0 — сцена сама уберётся. Ничего не шлёт серверу.
--- Зависит от Config/GameConfig, Config/CreatureRigs, Shared/CreatureAnim.
+-- Глазами — вид World/CapturePov (образец владельца: без тела в кадре, кольца по краям, шаги и крен, музыка тише).
+-- Зависит от Config/GameConfig, Config/CreatureRigs, Config/Throw, Shared/CreatureAnim, World/CapturePov,
+-- Controllers/MusicController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,12 +17,17 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local CreatureAnim = require(Shared:WaitForChild("CreatureAnim"))
+local CapturePov = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CapturePov"))
+local MusicController = require(script.Parent:WaitForChild("MusicController"))
+local Throw = require(Config:WaitForChild("Throw"))
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 
 local S = GameConfig.DevStage
+local EYES = Throw.Show.Scene.Eyes
 local BIND = "DevStage"
-local ANGLE = { front = 0, ["34"] = 35, side = 90, back = 180, face = 20, turn = 35 }
+-- угол камеры от морды (по часовой сверху): 3/4 и «Морда» — с той стороны, где за существом открытое поле, а не деревья
+local ANGLE = { front = 0, ["34"] = -35, side = 90, back = 180, face = -20, turn = -35 }
 
 local DevStageController = {}
 
@@ -37,6 +44,9 @@ type Stage = {
 	seconds: number,
 	hiddenGuis: { ScreenGui },
 	camera: CFrame?,
+	pov: CapturePov.Pov?, -- глазами (вид World/CapturePov) и тихие шаги бега
+	speed: number, -- бег, стад/с: скорость опоры клипа; глазами — в темпе шагов образца (CapturePov.RunRate)
+	lap: number, -- круг дорожки бега (новый круг — камера без сглаживания: существо вернулось к началу)
 }
 
 local current: Stage? = nil
@@ -47,6 +57,12 @@ local function stop()
 	RunService:UnbindFromRenderStep(BIND)
 	if not stage then
 		return
+	end
+	if stage.pov then
+		stage.pov:End()
+		if stage.mode == "eyes" then
+			MusicController.Duck(1, 0, 0.3, 0.3) -- музыка обратно
+		end
 	end
 	stage.model:Destroy()
 	for _, gui in stage.hiddenGuis do
@@ -72,7 +88,14 @@ local function rootAt(stage: Stage, t: number): CFrame
 	if stage.mode == "turn" then
 		return base * CFrame.Angles(0, -2 * math.pi * t / S.Turn, 0)
 	elseif stage.mode == "run" or stage.mode == "eyes" then
-		local speed = (stage.rig.ClipSpeed and stage.rig.ClipSpeed.run) or 4
+		-- бег — от обрыва в открытое поле (место смотрит к обрыву: для разворотов за существом поле)
+		base *= CFrame.Angles(0, math.pi, 0)
+		local speed = stage.speed
+		local lap = math.floor(t * speed / S.Track)
+		if lap ~= stage.lap then
+			stage.lap = lap
+			stage.camera = nil
+		end
 		local d = (t * speed) % S.Track - S.Track / 2
 		return base * CFrame.new(0, 0, -d) -- лицо существа — −Z корня, место смотрит туда же
 	end
@@ -83,12 +106,6 @@ end
 -- глаза — Attachment EyeCam.
 local function cameraFor(stage: Stage, rootCf: CFrame): CFrame
 	local tanHalf = math.tan(math.rad(S.Fov) / 2)
-	if stage.mode == "eyes" then
-		local eye = stage.model:FindFirstChild("EyeCam", true)
-		if eye and eye:IsA("Attachment") then
-			return eye.WorldCFrame
-		end
-	end
 	local size = stage.root.Size
 	local target = rootCf.Position
 	local span = math.max(size.Y, size.X * 0.75)
@@ -103,10 +120,9 @@ local function cameraFor(stage: Stage, rootCf: CFrame): CFrame
 		span /= S.Fill
 	end
 	if stage.mode == "run" then
-		-- сбоку, на месте середины дорожки: существо пробегает через кадр
-		local mid = stage.at * CFrame.new(0, size.Y / 2, 0)
-		local side = mid.RightVector * (span / 2 / tanHalf + size.X / 2)
-		return CFrame.lookAt(mid.Position + side + Vector3.new(0, size.Y * 0.1, 0), mid.Position)
+		-- сбоку и вровень с существом: камера едет рядом (сглаживание — чуть отстаёт, видно движение)
+		local side = rootCf.RightVector * (span / 2 / tanHalf + size.X / 2)
+		return CFrame.lookAt(rootCf.Position + side + Vector3.new(0, size.Y * 0.1, 0), rootCf.Position)
 	end
 	-- морда смотрит по взгляду места: 0° — камера прямо перед мордой, дальше — по кругу
 	local dir = CFrame.fromAxisAngle(Vector3.yAxis, math.rad(ANGLE[stage.mode] or 0))
@@ -127,8 +143,9 @@ local function step(dt: number)
 		return
 	end
 	local moving = stage.mode == "run" or stage.mode == "eyes"
-	local speed = if moving then (stage.rig.ClipSpeed and stage.rig.ClipSpeed.run or 4) else 0
-	CreatureAnim.StepGait(stage.gait, stage.rig, if moving then "Flee" else "Calm", moving, speed, math.min(dt, 0.1))
+	local speed = if moving then stage.speed else 0
+	-- шаг до 0.25 с: при редких кадрах (Studio без фокуса) темп шагов не отстаёт от времени
+	CreatureAnim.StepGait(stage.gait, stage.rig, if moving then "Flee" else "Calm", moving, speed, math.min(dt, 0.25))
 	CreatureAnim.Transforms(stage.rig, 0, t, "Calm", moving, 0, stage.out, nil, stage.gait)
 	for name, cf in stage.out do
 		local motor = stage.motors[name]
@@ -138,10 +155,21 @@ local function step(dt: number)
 	end
 	local rootCf = rootAt(stage, t)
 	stage.root.CFrame = rootCf
-	local want = cameraFor(stage, rootCf)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = if stage.mode == "eyes" then 72 else S.Fov
+	local pov = stage.pov
+	if pov and stage.mode == "eyes" then
+		-- глазами: вход из чёрного (Fade.Hold, затем Fade.In), камера и шаги — CapturePov, без сглаживания
+		local f = EYES.Fade
+		pov:SetFade(if t < f.Hold then 1 else 1 - math.clamp((t - f.Hold) / f.In, 0, 1))
+		camera.FieldOfView = EYES.FovFrom
+		camera.CFrame = pov:Camera(rootCf, stage.gait, t)
+		return
+	elseif pov then
+		pov:Camera(rootCf, stage.gait, t) -- бег сбоку: только тихие шаги
+	end
+	local want = cameraFor(stage, rootCf)
+	camera.FieldOfView = S.Fov
 	-- сглаживание камеры (кроме первого кадра и разворотов в покое — там она стоит)
 	local k = if stage.camera then 1 - math.exp(-math.max(dt, 1 / 240) / S.Smooth) else 1
 	stage.camera = if stage.camera then stage.camera:Lerp(want, k) else want
@@ -212,7 +240,22 @@ local function start(itemId: string, mode: string, seconds: number)
 		seconds = seconds,
 		hiddenGuis = hidden,
 		camera = nil,
+		pov = nil,
+		speed = 0,
+		lap = 0,
 	}
+	local stage = current :: Stage
+	local base = (rig.ClipSpeed and rig.ClipSpeed.run) or 4
+	-- темп клипа: глазами — шаги как в образце (2.55 в секунду), сбоку — опора клипа (темп 1); стопы не скользят
+	stage.speed = base * (if mode == "eyes" then math.clamp(CapturePov.RunRate(rig), 0.6, 1.6) else 1)
+	if mode == "eyes" or mode == "run" then
+		-- модель в покое (Transform суставов ещё не трогали): CapturePov замеряет точку глаз сейчас
+		stage.pov = CapturePov.Begin(model, rig, mode == "run")
+		if mode == "eyes" then
+			stage.pov:SetFade(1)
+			MusicController.Duck(EYES.Duck, if seconds > 0 then seconds else 3600, 0.2, 0.4)
+		end
+	end
 	RunService:BindToRenderStep(BIND, Enum.RenderPriority.Last.Value + 1, step)
 end
 

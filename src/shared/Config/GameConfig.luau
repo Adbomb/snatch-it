@@ -424,14 +424,18 @@ GameConfig.Sounds = {
 		Tick = "rbxassetid://101581398032234",
 		Riser = "rbxassetid://116655459896534",
 		RevealHit = "rbxassetid://78271964618062",
-		Step = "", -- D79: шаг бега глазами монстра (пусто до подбора — тишина)
+		-- D79: шаг бега глазами монстра — короткий тихий «тук» (образец: 29 мс, ~3 кГц, 2.55 в секунду): встроенный звук
+		-- шагов Roblox, один удар из петли (StepRegions — начало и конец, с; чередуются), ускорен в StepSpeed раз
+		Step = "rbxasset://sounds/action_footsteps_plastic.mp3",
+		StepRegions = { { 0.635, 0.69 }, { 0.765, 0.81 } },
+		StepSpeed = 1.75,
 	},
 	-- Громкость звуков показа (файлы уже выровнены по громкости): по умолчанию Default, петли тише. 2026-11-29: −1.3 дБ
 	-- (на записях рывки, треск и хлопок поверх гула луча и рёв с фанфарой босса упирались в потолок).
 	-- Throw, Launch, Flight (2026-12-01) — звуки библиотеки: громкость по записи в Studio под уровень класса
 	-- (scripts/audio/build_tracks.py: замах и вылет −20 дБ, полёт −22 дБ)
 	CaptureVolume = { Default = 0.6, Flight = 1.04, Beam = 0.4, Wobble = 0.5, Click = 0.7, Ambience = 0.8,
-		Throw = 1.49, Launch = 0.885 },
+		Throw = 1.49, Launch = 0.885, Step = 0.35 },
 	-- Звуковая схема показа (владелец 2026-11-29, как в образце): удар — LandChime, музыка обрывается; подлёт —
 	-- ветер и Tick каждые TickEvery с (доля темпа лобби 144); имя по буквам — Riser (длина файла Riser, с; играет с
 	-- такого места, чтобы обрыв пришёлся на раскрытие); пауза HitPause — RevealHit; фанфара — только Золотой+ и босс,
@@ -536,7 +540,8 @@ GameConfig.Sounds = {
 	-- Magic Burst 1 9116384485 (громкости — как в TrackLibrary). Джинглы ступеней — временно рекомендации
 	-- scripts/audio/tier_music.json (APM): обычная «Funny Time», редкая «Fairytown Waltz — Tag3», эпичная «Heraldic
 	-- Entrance», босс «Olympic Victory — Sting Alt»; точная длина и хвост — проверить в Studio, меняются одной строкой.
-	-- Шаги бега — Capture.Step в такт Throw.Show.Scene.Eyes.Steps (не по меткам).
+	-- Шаги бега — Capture.Step на метках «касается земли» клипа бега монстра (без клипа — Throw.Show.Scene.Eyes.Steps
+	-- в секунду).
 	Scene = {
 		Common = {
 			{ at = "Reveal", dt = 0, id = "rbxassetid://9116405618", volume = 1.265 },
