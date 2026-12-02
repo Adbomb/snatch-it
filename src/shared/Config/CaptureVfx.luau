@@ -180,6 +180,70 @@ CaptureVfx.Shake = { MaxAngle = 3, MaxShift = 0.35, Decay = 1.8 }
 -- остановка кадра и замедление остаются.
 CaptureVfx.Comfort = { LessFlashes = false, LessShake = false, FlashPulse = 0.08, ShakeScale = 0.25 }
 
+-- Фирменные жесты в такте перед раскрытием (D79, владелец 2026-12-02; World/CaptureGesture). Размеры и скорости — в
+-- стадах скелета (умножаются на масштаб модели), углы — градусы вокруг оси «вправо» модели (> 0 — назад, вверх).
+-- Вид — по концептам (scripts/blender/pilot/*.py, гэг-эффекты в модель не идут — MONSTER_PIPELINE §4): Plastic, вода —
+-- цвет воды концепта. Motor — сустав жеста (Pop — подъём крышки, стад).
+CaptureVfx.Gag = {
+	-- Верблюжонок: крышка фляги откидывается назад на привязи, из горлышка — брызги (canteen_camel.py: капля r 0.085 × 1.35)
+	CanteenCamel = {
+		Kind = "Cap",
+		Motor = "Cap",
+		From = "Canteen",
+		Angle = 115,
+		Pop = 0.12,
+		Drops = 7,
+		Size = 0.22,
+		Up = 9,
+		Spread = 3.2,
+		Gravity = 38,
+		Life = 0.9,
+		Water = Color3.fromHex("6FD6FF"),
+		Shine = Color3.fromHex("D8FBFF"),
+	},
+	-- Скорпион: хвост наклоняет лейку, три струйки дугой на свой цветок (can_scorpion.py: 3 струи, капли r 0.075–0.085,
+	-- изгиб 0.35, разнос ±0.16)
+	CanScorpion = {
+		Kind = "Water",
+		Motor = "Tail2",
+		Angle = -28,
+		Can = "Can",
+		Flower = "ClawR",
+		Streams = 3,
+		Drops = 5,
+		Size = 0.17,
+		Offset = 0.16,
+		Bulge = 0.35,
+		Flight = 0.3,
+		Spacing = 0.05,
+		Water = Color3.fromHex("6FD6FF"),
+	},
+	-- Автомат: лоток-челюсть хлопает и выплёвывает батончик (devourer_vending.py: 0.40 × 0.12 × 0.18, середина 0.12,
+	-- жёлтые концы 0.07, обёртка 7B3FC4)
+	DevourerVending = {
+		Kind = "Candy",
+		Motor = "Jaw",
+		Angle = -35,
+		Bar = Vector3.new(0.4, 0.12, 0.18),
+		-- в кадре показа батончик концепта мелок: Grow — крупнее для читаемости; Count — сколько вылетает (концепт:
+		-- 2–3 на бегу), разлёт в стороны от корпуса на Side
+		Grow = 1.5,
+		Count = 2,
+		Side = 0.8,
+		Band = 0.12,
+		Ends = 0.07,
+		Wrap = Color3.fromHex("7B3FC4"),
+		Middle = Color3.fromHex("FFFFFF"),
+		Tips = Color3.fromHex("FFC93C"),
+		Ahead = 6,
+		Up = 7,
+		Spin = 14,
+		Gravity = 38,
+		Bounce = 0.35,
+		Life = 1.3,
+	},
+}
+
 -- Низкая графика (уровень 1–3): частиц меньше, без вихря, бликов плиты, размытия и Bloom.
 CaptureVfx.Low = { Level = 3, Particles = 0.4 }
 
