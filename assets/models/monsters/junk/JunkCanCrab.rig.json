@@ -1,0 +1,1446 @@
+{
+ "id": "JunkCanCrab",
+ "name_ru": "Банка-краб",
+ "rarity": "Common",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_can_crab.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmUpperL",
+  "ArmUpperR",
+  "FemurL1",
+  "FemurL2",
+  "FemurL3",
+  "FemurL4",
+  "FemurR1",
+  "FemurR2",
+  "FemurR3",
+  "FemurR4",
+  "Jaw",
+  "Key",
+  "ArmLowerL",
+  "ArmLowerR",
+  "TibiaL1",
+  "TibiaL2",
+  "TibiaL3",
+  "TibiaL4",
+  "TibiaR1",
+  "TibiaR2",
+  "TibiaR3",
+  "TibiaR4",
+  "ClawL",
+  "ClawR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    0.78,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.9109,
+    0.1275
+   ],
+   "size": [
+    1.44,
+    3.2514,
+    1.665
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    0.6,
+    0.63,
+    0.38
+   ],
+   "center": [
+    0.1329,
+    -0.1368,
+    0.279
+   ],
+   "size": [
+    0.4479,
+    0.4302,
+    0.6914
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_ArmUpperL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    -0.6,
+    0.63,
+    0.38
+   ],
+   "center": [
+    -0.1003,
+    -0.1752,
+    0.2709
+   ],
+   "size": [
+    0.3899,
+    0.497,
+    0.6815
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_ArmUpperR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurL1": {
+   "parent": "Body",
+   "pivot": [
+    0.6,
+    0.9,
+    0.39
+   ],
+   "center": [
+    0.2827,
+    0.0824,
+    0.2071
+   ],
+   "size": [
+    0.736,
+    0.3789,
+    0.6215
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurL1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurL2": {
+   "parent": "Body",
+   "pivot": [
+    0.6,
+    0.9,
+    0.13
+   ],
+   "center": [
+    0.3298,
+    0.1201,
+    0.0799
+   ],
+   "size": [
+    0.7828,
+    0.4476,
+    0.3909
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurL2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurL3": {
+   "parent": "Body",
+   "pivot": [
+    0.6,
+    0.9,
+    -0.13
+   ],
+   "center": [
+    0.3298,
+    0.1201,
+    -0.0799
+   ],
+   "size": [
+    0.7828,
+    0.4476,
+    0.3909
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurL3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurL4": {
+   "parent": "Body",
+   "pivot": [
+    0.6,
+    0.9,
+    -0.39
+   ],
+   "center": [
+    0.2882,
+    0.0887,
+    -0.1967
+   ],
+   "size": [
+    0.7451,
+    0.3907,
+    0.6057
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurL4",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR1": {
+   "parent": "Body",
+   "pivot": [
+    -0.6,
+    0.9,
+    0.39
+   ],
+   "center": [
+    -0.2862,
+    0.097,
+    0.1956
+   ],
+   "size": [
+    0.7455,
+    0.4059,
+    0.6063
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurR1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR2": {
+   "parent": "Body",
+   "pivot": [
+    -0.6,
+    0.9,
+    0.13
+   ],
+   "center": [
+    -0.332,
+    0.1224,
+    0.066
+   ],
+   "size": [
+    0.7804,
+    0.4518,
+    0.3624
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurR2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR3": {
+   "parent": "Body",
+   "pivot": [
+    -0.6,
+    0.9,
+    -0.13
+   ],
+   "center": [
+    -0.3282,
+    0.114,
+    -0.0943
+   ],
+   "size": [
+    0.7841,
+    0.4367,
+    0.4194
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurR3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR4": {
+   "parent": "Body",
+   "pivot": [
+    -0.6,
+    0.9,
+    -0.39
+   ],
+   "center": [
+    -0.2839,
+    0.0709,
+    -0.2097
+   ],
+   "size": [
+    0.7334,
+    0.3574,
+    0.6221
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_FemurR4",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.33,
+    0.63
+   ],
+   "center": [
+    -0.0,
+    0.5144,
+    0.1842
+   ],
+   "size": [
+    1.1398,
+    1.1945,
+    0.4915
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.342,
+     0.9397
+    ],
+    "z": [
+     0.0,
+     -0.9397,
+     -0.342
+    ]
+   }
+  },
+  "Key": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.78,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    -0.9
+   ],
+   "size": [
+    1.0137,
+    0.7139,
+    0.52
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_Key",
+   "axes": {
+    "x": [
+     0.9063,
+     -0.4226,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.4226,
+     0.9063,
+     0.0
+    ]
+   }
+  },
+  "ArmLowerL": {
+   "parent": "ArmUpperL",
+   "pivot": [
+    0.8469,
+    0.3881,
+    0.8947
+   ],
+   "center": [
+    0.1516,
+    0.146,
+    0.2276
+   ],
+   "size": [
+    0.5109,
+    0.4595,
+    0.6351
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_ArmLowerL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmLowerR": {
+   "parent": "ArmUpperR",
+   "pivot": [
+    -0.7853,
+    0.3163,
+    0.8817
+   ],
+   "center": [
+    -0.1324,
+    0.1068,
+    0.2592
+   ],
+   "size": [
+    0.4637,
+    0.392,
+    0.6631
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_ArmLowerR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL1": {
+   "parent": "FemurL1",
+   "pivot": [
+    1.1654,
+    1.0647,
+    0.8043
+   ],
+   "center": [
+    0.1499,
+    -0.4499,
+    0.1505
+   ],
+   "size": [
+    0.5694,
+    1.2197,
+    0.5705
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkCanCrab_TibiaL1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL2": {
+   "parent": "FemurL2",
+   "pivot": [
+    1.2597,
+    1.1402,
+    0.2898
+   ],
+   "center": [
+    0.1052,
+    -0.4876,
+    0.0344
+   ],
+   "size": [
+    0.4702,
+    1.2952,
+    0.3286
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkCanCrab_TibiaL2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL3": {
+   "parent": "FemurL3",
+   "pivot": [
+    1.2597,
+    1.1402,
+    -0.2898
+   ],
+   "center": [
+    0.1052,
+    -0.4876,
+    -0.0344
+   ],
+   "size": [
+    0.4702,
+    1.2952,
+    0.3286
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkCanCrab_TibiaL3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL4": {
+   "parent": "FemurL4",
+   "pivot": [
+    1.1763,
+    1.0774,
+    -0.7834
+   ],
+   "center": [
+    0.1442,
+    -0.4562,
+    -0.1355
+   ],
+   "size": [
+    0.559,
+    1.2324,
+    0.5423
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkCanCrab_TibiaL4",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR1": {
+   "parent": "FemurR1",
+   "pivot": [
+    -1.1724,
+    1.0941,
+    0.7812
+   ],
+   "center": [
+    -0.1467,
+    -0.4645,
+    0.1015
+   ],
+   "size": [
+    0.5618,
+    1.2491,
+    0.4745
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkCanCrab_TibiaR1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR2": {
+   "parent": "FemurR2",
+   "pivot": [
+    -1.2641,
+    1.1449,
+    0.2621
+   ],
+   "center": [
+    -0.103,
+    -0.4899,
+    0.0
+   ],
+   "size": [
+    0.4658,
+    1.2999,
+    0.2598
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkCanCrab_TibiaR2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR3": {
+   "parent": "FemurR3",
+   "pivot": [
+    -1.2564,
+    1.128,
+    -0.3187
+   ],
+   "center": [
+    -0.1034,
+    -0.4815,
+    -0.0743
+   ],
+   "size": [
+    0.4806,
+    1.283,
+    0.4239
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkCanCrab_TibiaR3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR4": {
+   "parent": "FemurR4",
+   "pivot": [
+    -1.1679,
+    1.0417,
+    -0.8093
+   ],
+   "center": [
+    -0.1493,
+    -0.4384,
+    -0.1843
+   ],
+   "size": [
+    0.5657,
+    1.1967,
+    0.6326
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkCanCrab_TibiaR4",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ClawL": {
+   "parent": "ArmLowerL",
+   "pivot": [
+    1.15,
+    0.68,
+    1.35
+   ],
+   "center": [
+    -0.373,
+    0.3098,
+    0.2824
+   ],
+   "size": [
+    1.1103,
+    1.0939,
+    1.0068
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_ClawL",
+   "axes": {
+    "x": [
+     0.6428,
+     0.0,
+     0.766
+    ],
+    "y": [
+     0.6998,
+     -0.4067,
+     -0.5872
+    ],
+    "z": [
+     0.3116,
+     0.9135,
+     -0.2614
+    ]
+   }
+  },
+  "ClawR": {
+   "parent": "ArmLowerR",
+   "pivot": [
+    -1.05,
+    0.53,
+    1.4
+   ],
+   "center": [
+    0.287,
+    0.0918,
+    0.2455
+   ],
+   "size": [
+    0.8116,
+    0.5973,
+    0.7631
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCanCrab_ClawR",
+   "axes": {
+    "x": [
+     0.6691,
+     0.0,
+     -0.7431
+    ],
+    "y": [
+     -0.7269,
+     -0.2079,
+     -0.6545
+    ],
+    "z": [
+     -0.1545,
+     0.9781,
+     -0.1391
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 3064,
+  "budget": 3500,
+  "by_part": {
+   "Body": 1298,
+   "ArmUpperL": 82,
+   "ArmUpperR": 80,
+   "FemurL1": 12,
+   "FemurL2": 12,
+   "FemurL3": 12,
+   "FemurL4": 12,
+   "FemurR1": 12,
+   "FemurR2": 12,
+   "FemurR3": 12,
+   "FemurR4": 12,
+   "Jaw": 358,
+   "Key": 116,
+   "ArmLowerL": 12,
+   "ArmLowerR": 12,
+   "TibiaL1": 86,
+   "TibiaL2": 84,
+   "TibiaL3": 84,
+   "TibiaL4": 86,
+   "TibiaR1": 86,
+   "TibiaR2": 84,
+   "TibiaR3": 86,
+   "TibiaR4": 86,
+   "ClawL": 174,
+   "ClawR": 154
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   2.96,
+   0.64
+  ],
+  "offset": [
+   0.0,
+   2.18,
+   0.64
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 9836,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 3064
+  }
+ ],
+ "decals_to_maps": 9,
+ "hidden_faces_dropped": 110,
+ "joints": {
+  "ShoulderL": [
+   0.6,
+   0.63,
+   0.38
+  ],
+  "ElbowL": [
+   0.8469,
+   0.3881,
+   0.8947
+  ],
+  "WristL": [
+   1.15,
+   0.68,
+   1.35
+  ],
+  "ClawL": [
+   0.6251,
+   0.9851,
+   1.7904
+  ],
+  "ShoulderR": [
+   -0.6,
+   0.63,
+   0.38
+  ],
+  "ElbowR": [
+   -0.7853,
+   0.3163,
+   0.8817
+  ],
+  "WristR": [
+   -1.05,
+   0.53,
+   1.4
+  ],
+  "ClawR": [
+   -0.6487,
+   0.6448,
+   1.7613
+  ],
+  "HipL1": [
+   0.6,
+   0.9,
+   0.39
+  ],
+  "KneeL1": [
+   1.1654,
+   1.0647,
+   0.8043
+  ],
+  "AnkleL1": [
+   1.4283,
+   0.2674,
+   1.0681
+  ],
+  "FootL1": [
+   1.5,
+   0.05,
+   1.14
+  ],
+  "HipL2": [
+   0.6,
+   0.9,
+   0.13
+  ],
+  "KneeL2": [
+   1.2597,
+   1.1402,
+   0.2898
+  ],
+  "AnkleL2": [
+   1.4485,
+   0.2836,
+   0.3607
+  ],
+  "FootL2": [
+   1.5,
+   0.05,
+   0.38
+  ],
+  "HipL3": [
+   0.6,
+   0.9,
+   -0.13
+  ],
+  "KneeL3": [
+   1.2597,
+   1.1402,
+   -0.2898
+  ],
+  "AnkleL3": [
+   1.4485,
+   0.2836,
+   -0.3607
+  ],
+  "FootL3": [
+   1.5,
+   0.05,
+   -0.38
+  ],
+  "HipL4": [
+   0.6,
+   0.9,
+   -0.39
+  ],
+  "KneeL4": [
+   1.1763,
+   1.0774,
+   -0.7834
+  ],
+  "AnkleL4": [
+   1.4306,
+   0.2702,
+   -1.0243
+  ],
+  "FootL4": [
+   1.5,
+   0.05,
+   -1.09
+  ],
+  "HipR1": [
+   -0.6,
+   0.9,
+   0.39
+  ],
+  "KneeR1": [
+   -1.1724,
+   1.0941,
+   0.7812
+  ],
+  "AnkleR1": [
+   -1.4298,
+   0.2737,
+   0.9688
+  ],
+  "FootR1": [
+   -1.5,
+   0.05,
+   1.02
+  ],
+  "HipR2": [
+   -0.6,
+   0.9,
+   0.13
+  ],
+  "KneeR2": [
+   -1.2641,
+   1.1449,
+   0.2621
+  ],
+  "AnkleR2": [
+   -1.4494,
+   0.2846,
+   0.2604
+  ],
+  "FootR2": [
+   -1.5,
+   0.05,
+   0.26
+  ],
+  "HipR3": [
+   -0.6,
+   0.9,
+   -0.13
+  ],
+  "KneeR3": [
+   -1.2564,
+   1.128,
+   -0.3187
+  ],
+  "AnkleR3": [
+   -1.4478,
+   0.281,
+   -0.4611
+  ],
+  "FootR3": [
+   -1.5,
+   0.05,
+   -0.5
+  ],
+  "HipR4": [
+   -0.6,
+   0.9,
+   -0.39
+  ],
+  "KneeR4": [
+   -1.1679,
+   1.0417,
+   -0.8093
+  ],
+  "AnkleR4": [
+   -1.4288,
+   0.2625,
+   -1.1241
+  ],
+  "FootR4": [
+   -1.5,
+   0.05,
+   -1.21
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkCanCrab.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkCanCrab_color.png",
+  "normal": "assets/textures/monsters/junk/JunkCanCrab_normal.png",
+  "color_512": "assets/textures/monsters/junk/JunkCanCrab_color_512.png",
+  "normal_512": "assets/textures/monsters/junk/JunkCanCrab_normal_512.png",
+  "size": 1024
+ },
+ "uv": {
+  "uv_fill": 0.462,
+  "texels_per_stud": 88.9,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 65.1,
+ "warnings": []
+}

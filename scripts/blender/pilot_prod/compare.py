@@ -2,16 +2,17 @@
 
 Запуск (из корня репозитория, Blender в фоне; после build.py того же модуля):
   "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe" --background --factory-startup ^
-      --python scripts/blender/pilot_prod/compare.py -- <репо> <модуль> [keepfx]
-  <модуль> — файл scripts/blender/pilot/<модуль>.py без .py; keepfx — не прятать у концепта гэг-эффекты (Splash,
-  Candy, Water), если модель строилась с keepfx.
+      --python scripts/blender/pilot_prod/compare.py -- <репо> <модуль> [set=pilot] [keepfx]
+  <модуль> — файл scripts/blender/pilot/<модуль>.py без .py; set — набор (папка в assets/…/monsters/, как у build.py:
+  у модулей junk_* по умолчанию junk); keepfx — не прятать у концепта гэг-эффекты (Splash, Candy, Water), если модель
+  строилась с keepfx.
 
 Что делает: строит концепт build("idle") (как pilot/run.py: студия ck, EEVEE 32 сэмпла, экспозиция модуля), снимает
 3/4 спереди, сбоку и сзади поворотом модели (камера и свет стоят), прячет концепт, загружает
-assets/models/monsters/pilot/<ID>.fbx с картами assets/textures/monsters/pilot/<ID>_color.png / _normal.png
+assets/models/monsters/<набор>/<ID>.fbx с картами assets/textures/monsters/<набор>/<ID>_color.png / _normal.png
 (шероховатость 0.5, как SurfaceAppearance в игре, задние грани не рисуются) и снимает те же три вида той же камерой.
 Масштаб FBX сверяется по росту: расхождение > 3 % — предупреждение, и модель подгоняется к концепту для кадра.
-Кадры — assets/concepts/monsters/pilot/compare/<ID>_concept_<вид>.png и <ID>_model_<вид>.png (вид: 34, side, back),
+Кадры — assets/concepts/monsters/<набор>/compare/<ID>_concept_<вид>.png и <ID>_model_<вид>.png (вид: 34, side, back),
 данные для листа — <ID>_compare.json (треугольники модели и концепта, частей, карты, предупреждения).
 Лист собирает scripts/blender/pilot_prod/compare_sheet.py (venv Python, Pillow). Печатает «[compare] …» и «DONE <ID>».
 Зависит от Blender 5.2 (bpy), scripts/blender/concepts510/ck.py и модуля концепта scripts/blender/pilot/<модуль>.py.
@@ -57,17 +58,19 @@ def log(*args):
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if len(argv) < 2:
     log("использование: blender --background --factory-startup --python scripts/blender/pilot_prod/compare.py -- "
-        "<репо> <модуль> [keepfx]")
+        "<репо> <модуль> [set=pilot] [keepfx]")
     sys.exit(2)
 REPO = os.path.abspath(argv[0])
 MODNAME = os.path.splitext(os.path.basename(argv[1]))[0]
-KEEP_FX = "keepfx" in argv[2:]
+OPTS = {k: v for k, _, v in (a.partition("=") for a in argv[2:])}
+KEEP_FX = "keepfx" in OPTS
+SET = OPTS.get("set") or ("junk" if MODNAME.startswith("junk_") else "pilot")  # как build.py
 MOD = importlib.import_module(MODNAME)
 ID = str(getattr(MOD, "ID", MODNAME))
-FBX = os.path.join(REPO, "assets", "models", "monsters", "pilot", f"{ID}.fbx")
-RIG = os.path.join(REPO, "assets", "models", "monsters", "pilot", f"{ID}.rig.json")
-TEXDIR = os.path.join(REPO, "assets", "textures", "monsters", "pilot")
-OUT = os.path.join(REPO, "assets", "concepts", "monsters", "pilot", "compare")
+FBX = os.path.join(REPO, "assets", "models", "monsters", SET, f"{ID}.fbx")
+RIG = os.path.join(REPO, "assets", "models", "monsters", SET, f"{ID}.rig.json")
+TEXDIR = os.path.join(REPO, "assets", "textures", "monsters", SET)
+OUT = os.path.join(REPO, "assets", "concepts", "monsters", SET, "compare")
 WARN = []
 
 

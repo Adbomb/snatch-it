@@ -1,0 +1,1020 @@
+{
+ "id": "JunkBucketHedgehog",
+ "name_ru": "Ведро-ёж",
+ "rarity": "Common",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_bucket_hedgehog.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Handle",
+  "Head",
+  "Sock",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Jaw",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.8877,
+    -0.3424
+   ],
+   "center": [
+    0.0,
+    -0.0015,
+    0.0
+   ],
+   "size": [
+    2.9088,
+    2.3922,
+    2.4593
+   ],
+   "role": "body",
+   "pivot_from": "bbox",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.2419,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     0.9703,
+     -0.2419
+    ]
+   }
+  },
+  "Handle": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.3286,
+    -0.102
+   ],
+   "center": [
+    0.0,
+    -0.0904,
+    -0.584
+   ],
+   "size": [
+    2.24,
+    0.2873,
+    1.2746
+   ],
+   "role": "sway",
+   "pivot_from": "call",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_Handle",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     -0.1392
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    -0.0073,
+    0.9404,
+    0.61
+   ],
+   "center": [
+    0.0263,
+    0.1803,
+    0.6241
+   ],
+   "size": [
+    1.3628,
+    1.0812,
+    1.5118
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_Head",
+   "axes": {
+    "x": [
+     0.9925,
+     -0.1219,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1219,
+     0.9925,
+     0.0
+    ]
+   }
+  },
+  "Sock": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.3383,
+    -1.2401
+   ],
+   "center": [
+    -0.0,
+    -0.3958,
+    -0.1661
+   ],
+   "size": [
+    0.432,
+    0.9171,
+    0.4947
+   ],
+   "role": "sway",
+   "pivot_from": "call",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_Sock",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0349,
+     -0.9994
+    ],
+    "z": [
+     0.0,
+     0.9994,
+     0.0349
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.52,
+    0.98,
+    -0.48
+   ],
+   "center": [
+    -0.0,
+    -0.2045,
+    0.0809
+   ],
+   "size": [
+    0.29,
+    0.7217,
+    0.5194
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_ThighBL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4457,
+     -0.8952
+    ],
+    "z": [
+     0.0,
+     0.8952,
+     -0.4457
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.52,
+    0.98,
+    -0.48
+   ],
+   "center": [
+    -0.0,
+    -0.2045,
+    0.0809
+   ],
+   "size": [
+    0.29,
+    0.7217,
+    0.5194
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_ThighBR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4457,
+     -0.8952
+    ],
+    "z": [
+     0.0,
+     0.8952,
+     -0.4457
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.52,
+    0.98,
+    0.42
+   ],
+   "center": [
+    0.0,
+    -0.2045,
+    -0.0809
+   ],
+   "size": [
+    0.29,
+    0.7217,
+    0.5194
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_UpperFL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4457,
+     -0.8952
+    ],
+    "z": [
+     0.0,
+     0.8952,
+     0.4457
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.52,
+    0.98,
+    0.42
+   ],
+   "center": [
+    0.0,
+    -0.2045,
+    -0.0809
+   ],
+   "size": [
+    0.29,
+    0.7217,
+    0.5194
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_UpperFR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4457,
+     -0.8952
+    ],
+    "z": [
+     0.0,
+     0.8952,
+     0.4457
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.0262,
+    0.7807,
+    1.2942
+   ],
+   "center": [
+    -0.0162,
+    -0.1463,
+    0.1858
+   ],
+   "size": [
+    0.369,
+    0.1795,
+    0.372
+   ],
+   "role": "jaw",
+   "pivot_from": "call+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_Jaw",
+   "axes": {
+    "x": [
+     0.9925,
+     -0.1219,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1219,
+     0.9925,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0342,
+    1.2335,
+    1.2804
+   ],
+   "center": [
+    0.0154,
+    0.1708,
+    0.1246
+   ],
+   "size": [
+    0.8099,
+    0.1947,
+    0.174
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_Lids",
+   "axes": {
+    "x": [
+     0.9925,
+     -0.1219,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1219,
+     0.9925,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.52,
+    0.5324,
+    -0.2571
+   ],
+   "center": [
+    -0.0,
+    -0.2029,
+    -0.1199
+   ],
+   "size": [
+    0.23,
+    0.5455,
+    0.4264
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkBucketHedgehog_ShinBL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4845,
+     -0.8748
+    ],
+    "z": [
+     0.0,
+     0.8748,
+     0.4845
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.52,
+    0.5324,
+    -0.2571
+   ],
+   "center": [
+    -0.0,
+    -0.2029,
+    -0.1199
+   ],
+   "size": [
+    0.23,
+    0.5455,
+    0.4264
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkBucketHedgehog_ShinBR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4845,
+     -0.8748
+    ],
+    "z": [
+     0.0,
+     0.8748,
+     0.4845
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.52,
+    0.5324,
+    0.1971
+   ],
+   "center": [
+    0.0,
+    -0.2029,
+    0.1199
+   ],
+   "size": [
+    0.23,
+    0.5455,
+    0.4264
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBucketHedgehog_LowerFL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4845,
+     -0.8748
+    ],
+    "z": [
+     0.0,
+     0.8748,
+     -0.4845
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.52,
+    0.5324,
+    0.1971
+   ],
+   "center": [
+    -0.0,
+    -0.2029,
+    0.1199
+   ],
+   "size": [
+    0.23,
+    0.5455,
+    0.4264
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBucketHedgehog_LowerFR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4845,
+     -0.8748
+    ],
+    "z": [
+     0.0,
+     0.8748,
+     -0.4845
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.52,
+    0.13,
+    -0.48
+   ],
+   "center": [
+    -0.0,
+    -0.0188,
+    0.0938
+   ],
+   "size": [
+    0.3,
+    0.2224,
+    0.3724
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_FootBL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.52,
+    0.13,
+    -0.48
+   ],
+   "center": [
+    0.0,
+    -0.0188,
+    0.0938
+   ],
+   "size": [
+    0.3,
+    0.2224,
+    0.3724
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_FootBR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.52,
+    0.13,
+    0.42
+   ],
+   "center": [
+    0.0,
+    -0.0188,
+    0.0938
+   ],
+   "size": [
+    0.3,
+    0.2224,
+    0.3724
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_PawFL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.52,
+    0.13,
+    0.42
+   ],
+   "center": [
+    0.0,
+    -0.0188,
+    0.0938
+   ],
+   "size": [
+    0.3,
+    0.2224,
+    0.3724
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBucketHedgehog_PawFR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2938,
+  "budget": 3500,
+  "by_part": {
+   "Body": 1348,
+   "Handle": 172,
+   "Head": 484,
+   "Sock": 80,
+   "ThighBL": 78,
+   "ThighBR": 78,
+   "UpperFL": 78,
+   "UpperFR": 78,
+   "Jaw": 22,
+   "Lids": 32,
+   "ShinBL": 50,
+   "ShinBR": 50,
+   "LowerFL": 50,
+   "LowerFR": 50,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0234,
+   1.1906,
+   1.57
+  ],
+  "offset": [
+   0.0307,
+   0.2501,
+   0.96
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 6822,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2938
+  }
+ ],
+ "decals_to_maps": 12,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 46,
+ "joints": {
+  "hip_FL": [
+   0.52,
+   0.98,
+   0.42
+  ],
+  "knee_FL": [
+   0.52,
+   0.5324,
+   0.1971
+  ],
+  "ankle_FL": [
+   0.52,
+   0.13,
+   0.42
+  ],
+  "toe_FL": [
+   0.52,
+   0.04,
+   0.7
+  ],
+  "hip_FR": [
+   -0.52,
+   0.98,
+   0.42
+  ],
+  "knee_FR": [
+   -0.52,
+   0.5324,
+   0.1971
+  ],
+  "ankle_FR": [
+   -0.52,
+   0.13,
+   0.42
+  ],
+  "toe_FR": [
+   -0.52,
+   0.04,
+   0.7
+  ],
+  "hip_BL": [
+   0.52,
+   0.98,
+   -0.48
+  ],
+  "knee_BL": [
+   0.52,
+   0.5324,
+   -0.2571
+  ],
+  "ankle_BL": [
+   0.52,
+   0.13,
+   -0.48
+  ],
+  "toe_BL": [
+   0.52,
+   0.04,
+   -0.2
+  ],
+  "hip_BR": [
+   -0.52,
+   0.98,
+   -0.48
+  ],
+  "knee_BR": [
+   -0.52,
+   0.5324,
+   -0.2571
+  ],
+  "ankle_BR": [
+   -0.52,
+   0.13,
+   -0.48
+  ],
+  "toe_BR": [
+   -0.52,
+   0.04,
+   -0.2
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkBucketHedgehog.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkBucketHedgehog_color.png",
+  "normal": "assets/textures/monsters/junk/JunkBucketHedgehog_normal.png",
+  "color_512": "assets/textures/monsters/junk/JunkBucketHedgehog_color_512.png",
+  "normal_512": "assets/textures/monsters/junk/JunkBucketHedgehog_normal_512.png",
+  "size": 1024,
+  "cage": 0.08,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.05905
+ },
+ "uv": {
+  "uv_fill": 0.49,
+  "texels_per_stud": 85.7,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 114.9,
+ "warnings": []
+}

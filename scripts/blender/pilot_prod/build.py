@@ -3,11 +3,16 @@
 Запуск (из корня репозитория, Blender в фоне; тяжёлое — по одному существу за раз):
   "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe" --background --factory-startup ^
       --python scripts/blender/pilot_prod/build.py -- <репо> <модуль> [ключи]
-  <модуль> — файл scripts/blender/pilot/<модуль>.py без .py (devourer_vending, canteen_camel, can_scorpion).
-Ключи: tex=1024 — размер карт; ss=2 — запас запекания цвета и нормалей (карта tex·ss, потом усреднение до tex; 4 — как
-  D39 v2, памяти в 4 раза больше); budget=3500 — предел треугольников; quick — без развёртки, запекания и FBX (части,
-  счёт, rig.json — быстро проверить бюджет и точки вращения); nodecals — мелкие накладки остаются геометрией;
-  noao — без окклюзии в цвете; keepfx — оставить гэг-эффекты (Splash, Candy, Water); blend — сохранить .blend модели.
+  <модуль> — файл scripts/blender/pilot/<модуль>.py без .py (devourer_vending, canteen_camel, can_scorpion,
+  junk_tire_turtle…).
+Ключи: set=pilot — папка набора в assets/models/monsters/ и assets/textures/monsters/ (у модулей junk_* по умолчанию
+  junk — Свалка, Э3); tex=1024 — размер карт; ss=2 — запас запекания цвета и нормалей (карта tex·ss, потом
+  усреднение до tex; 4 — как D39 v2, памяти в 4 раза больше); budget=3500 — предел треугольников; quick — без
+  развёртки, запекания и FBX (части, счёт, rig.json — быстро проверить бюджет и точки вращения); nodecals — мелкие
+  накладки остаются геометрией; cage=0.1 — вынос клетки запекания (меньше — без полос на ступенях морды, но
+  накладка выше клетки теряет верх); fixcage=0.02 — клетка второго запекания для текселей, где луч основной клетки
+  попал в изнанку соседней детали (0 — выключить); noao — без окклюзии в цвете; keepfx — оставить гэг-эффекты
+  (Splash, Candy, Water); blend — сохранить .blend модели.
 
 Как делает (docs/MONSTER_PIPELINE.md):
 1. Концепт build("idle") как есть (фаски 0.012, накладки, кольца D39 в материалах) — «высокая» модель, источник карт.
@@ -26,8 +31,8 @@
 5. Меш режется обратно на части с началом координат в точке вращения → FBX (как art_style.export_fbx), rig.json в осях
    Roblox (родитель, pivot, center, size, роль CreatureAnim, предел сустава D78, EyeCam), проверка joint_check.
 
-Пишет: assets/models/monsters/pilot/<ID>.fbx (объекты Art_<ID>_<Часть>), <ID>.rig.json;
-  assets/textures/monsters/pilot/<ID>_color.png, <ID>_normal.png (у Common ещё *_512.png — D64: Common 512²).
+Пишет: assets/models/monsters/<набор>/<ID>.fbx (объекты Art_<ID>_<Часть>), <ID>.rig.json;
+  assets/textures/monsters/<набор>/<ID>_color.png, <ID>_normal.png (у Common ещё *_512.png — D64: Common 512²).
 Печатает строки «[prod] …» и в конце «DONE <ID>» (ошибка — «FAIL <ID>», код 1). Ничего не загружает.
 Зависит от Blender 5.2 (bpy, bmesh, numpy), scripts/blender/art_style.py, concepts510/ck.py, creature_kit.py,
 joint_check.py и модуля концепта scripts/blender/pilot/<модуль>.py (договор — pilot/run.py).
@@ -46,7 +51,7 @@ from types import SimpleNamespace
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 for _stream in (sys.stdout, sys.stderr):  # русские строки в консоли Windows (cp1252) не должны ронять запуск
@@ -77,7 +82,7 @@ def log(*args):
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if len(argv) < 2:
     log("использование: blender --background --factory-startup --python scripts/blender/pilot_prod/build.py -- "
-        "<репо> <модуль> [tex=1024] [ss=2] [budget=3500] [quick] [nodecals] [noao] [keepfx] [blend]")
+        "<репо> <модуль> [set=pilot] [tex=1024] [ss=2] [budget=3500] [quick] [nodecals] [noao] [keepfx] [blend]")
     sys.exit(2)
 REPO = os.path.abspath(argv[0])
 MODNAME = os.path.splitext(os.path.basename(argv[1]))[0]
@@ -91,8 +96,9 @@ USE_AO = "noao" not in OPTS
 KEEP_FX = "keepfx" in OPTS
 SAVE_BLEND = "blend" in OPTS
 
-MODELS = os.path.join(REPO, "assets", "models", "monsters", "pilot")
-TEXDIR = os.path.join(REPO, "assets", "textures", "monsters", "pilot")
+SET = OPTS.get("set") or ("junk" if MODNAME.startswith("junk_") else "pilot")  # набор: пилот П0, Свалка (Э3)…
+MODELS = os.path.join(REPO, "assets", "models", "monsters", SET)
+TEXDIR = os.path.join(REPO, "assets", "textures", "monsters", SET)
 
 # ── Числа конвейера ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -101,8 +107,13 @@ DECAL_T = 0.06  # накладка тоньше этого (стады) — в �
 DECAL_SMALL = 0.1  # деталь, у которой все размеры меньше этого, — в карты
 DECAL_REACH = 0.09  # …если все её вершины ближе этого к оставшейся геометрии своей части (лежит на детали)
 DECAL_SIDE = 0.015  # …и над поверхностью, а не сбоку от края (реснички под веком остаются геометрией)
-CAGE = 0.1  # вынос «клетки» низкой модели при запекании: выше самой высокой накладки
+DECAL_TOUCH = 0.01  # детали касаются (вершина ближе этого к другой или внутри неё) — граф опор накладок
+CAGE = 0.1  # вынос «клетки» низкой модели при запекании: выше самой высокой накладки (ключ cage=, SPECS "cage")
 RAY = 0.3  # дальность луча от клетки к высокой модели
+# клетка второго запекания — для текселей, где луч основной клетки попал в изнанку соседней детали (ключ fixcage=)
+FIX_CAGE = float(OPTS.get("fixcage") or 0.02)
+FIX_DOT = 0.3  # …найденная грань повёрнута к своей меньше этого косинуса (изнанка, бок соседней детали)
+BAKEFIX = {}  # итог исправления изнанки → rig.json maps
 CONTACT = 0.08  # вершины части ближе этого к родителю — место крепления (точка вращения «contact»)
 NGON_CAP = 8  # шаг 2 лесенки бюджета: многоугольники дисков и труб ≤ 8 сторон
 PROJECT_ANGLE, PACK_MARGIN = 66, 0.003  # развёртка как у D39 v2 (creature_kit.D39V2)
@@ -131,7 +142,12 @@ def _devourer_hinge(m):
 
 # Части кроме ног и рук: имя → (родитель, роль CreatureAnim, точка вращения, предел D78 или None).
 # Точка вращения: ("joint", имя) | ("joints_mid", (имена…)) | ("bbox", fx, fy, fz) — доли рамки части (y: 0 — морда,
-# 1 — зад; z: 0 — низ) | ("contact",) — середина касания с родителем | ("call", f(модуль) → (x, y, z) в сцене).
+# 1 — зад; z: 0 — низ) | ("contact",) — середина касания с родителем | ("call", f(модуль) → (x, y, z) в сцене) |
+# ("local", f(модуль) → точка в осях детали) — через матрицу Art.transform самой части в позе idle (модуль ставит
+# деталь этой матрицей: шарнир, вокруг которого он её поворачивает, — точно на месте; числа модуля не повторяются) |
+# ("local_of", часть, f(модуль)) — то же в осях другой части (основание шеи в осях корпуса) |
+# ("in", глубина, точка) — любая точка выше, утопленная на глубину в родителя (к середине его рамки): брови, веки и
+# уши лежат на голове — ось внутри головы, сгиб не раскрывается (joint_check.check_bends).
 SPECS = {
     "CanteenCamel": {
         "eye_part": "Head",
@@ -166,6 +182,77 @@ SPECS = {
             "Tail1": ("Body", "tail", ("call", lambda m: m.TAIL[0]), "tail"),
             "Tail2": ("Tail1", "tail", ("call", lambda m: m.TAIL[2]), "tail"),
             "Can": ("Tail2", "sway", ("contact",), None),
+        },
+    },
+
+    # Свалка, пачка 1 (Э3, D80): шарниры — точки, вокруг которых модуль сам поворачивает деталь («local»)
+    "JunkTireTurtle": {
+        "eye_part": "Head",
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Hub": ("Body", "wheel", ("local", lambda m: m.HUB_PIVOT), None),  # колёсный диск-спиннер (гэг)
+            "Neck": ("Body", "sway", ("local_of", "Body", lambda m: m.NECK_BASE), "neck"),
+            "Head": ("Neck", "head", ("local", lambda m: m.NECK_TOP), "neck"),
+            "BrowL": ("Head", "brow", ("in", 0.15, ("bbox", 0.5, 0.5, 0.5)), None),
+            "BrowR": ("Head", "brow", ("in", 0.15, ("bbox", 0.5, 0.5, 0.5)), None),
+            "Tail": ("Body", "tail", ("local", lambda m: m.TAIL_PIVOT), "tail"),
+        },
+    },
+    "JunkCanCrab": {
+        "eye_part": "Body",
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.CENTER), "spine"),
+            "Jaw": ("Body", "jaw", ("local", lambda m: m.HINGE), None),  # крышка банки — рот на шарнире сверху
+            "Key": ("Body", "wheel", ("local", lambda m: m.KEY_C), None),  # заводной ключ на дне (гэг)
+        },
+    },
+    "JunkBucketHedgehog": {
+        "eye_part": "Head",
+        "cage": 0.08,  # при 0.1 луч со ступеней морды попадает в соседний ярус — серые полосы; блики глаз целы
+        # улыбка-уголок лежит поперёк ступеней морды — в карте рвётся пунктиром; тёмное (улыбка, зрачки) — геометрией
+        "keep_keys": ("dark",),
+        "parts": {
+            "Body": ("Root", "body", ("bbox", 0.5, 0.5, 0.5), "spine"),
+            "Handle": ("Body", "sway", ("call", lambda m: m.pivot("Handle")), None),  # дужка ведра брякает
+            "Sock": ("Body", "sway", ("call", lambda m: m.pivot("Sock")), None),  # носок на прищепке (гэг)
+            "Head": ("Body", "head", ("local", lambda m: (0.0, 0.3, -0.05)), "neck"),  # затылок под краем ведра
+            "Lids": ("Head", "lid", ("in", 0.12, ("bbox", 0.5, 1.0, 0.2)), None),
+            "Jaw": ("Head", "jaw", ("in", 0.08, ("call", lambda m: m.pivot("Jaw"))), None),
+        },
+    },
+    "JunkKettlePlatypus": {
+        "eye_part": "Body",
+        "parts": {
+            "Body": ("Root", "body", ("call", lambda m: m.body_point(m.BODY_C)), "spine"),
+            "Jaw": ("Body", "jaw", ("call", lambda m: m.jaw_hinge()), None),  # нижняя пластина клюва
+            "Lids": ("Body", "lid", ("bbox", 0.5, 1.0, 0.2), None),
+            "Cap": ("Body", "lid", ("call", lambda m: m.cap_pivot()), None),  # крышка-шапочка подпрыгивает (гэг)
+            "Tail": ("Body", "tail", ("call", lambda m: m.tail_pivot()), "tail"),  # ручка-весло
+        },
+    },
+    "JunkPotToad": {
+        "eye_part": "Body",  # концепт: крышка хлопает на 12–28° — камера глаз на Head дёргалась бы (ревью 2026-12-03)
+        "cage": 0.08,  # при 0.1 серое пятно у основания глаз-бугров (луч уходит в соседнюю деталь)
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            # крышка с глазами — верхняя челюсть на петле; HINGE ±28° концепта в пределе шеи D78 ±30°
+            "Head": ("Body", "lid", ("local", lambda m: m.HINGE), "neck"),
+            "Lids": ("Head", "lid", ("bbox", 0.5, 1.0, 0.2), None),
+            "Tongue": ("Body", "tongue", ("local", lambda m: m.TONGUE_PIVOT), None),  # язык-половник (гэг)
+        },
+    },
+    "JunkBootDachshund": {
+        "eye_part": "Head",
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Head": ("Body", "head", ("local", lambda m: m.P_HEAD), "neck"),
+            "Jaw": ("Head", "jaw", ("local", lambda m: m.J_PIVOT), None),  # отставшая подошва «просит каши» (гэг)
+            "BrowL": ("Head", "brow", ("in", 0.15, ("bbox", 0.5, 0.5, 0.5)), None),
+            "BrowR": ("Head", "brow", ("in", 0.15, ("bbox", 0.5, 0.5, 0.5)), None),
+            "EarL": ("Head", "ear", ("in", 0.08, ("local", lambda m: m.EAR_TOP)), None),
+            "EarR": ("Head", "ear", ("in", 0.08, ("local", lambda m: (-m.EAR_TOP[0], m.EAR_TOP[1], m.EAR_TOP[2]))),
+                     None),
+            "Tail": ("Body", "tail", ("local", lambda m: m.T_PIVOT), "tail"),  # носок-хвост
         },
     },
 }
@@ -211,11 +298,24 @@ def remove_object(o):
         bpy.data.meshes.remove(me)
 
 
+XF = {}  # часть → матрица Art.transform (оси детали → сцена) высокой модели в позе idle (точки вращения «local»)
+
+
 def build_parts(tag, col_name):
     """build("idle") модуля → {часть: объект} (объекты переименованы <tag>_<часть> и перенесены в коллекцию col_name);
-    суставы и EyeCam из ответа build."""
+    суставы и EyeCam из ответа build. Матрицы деталей запоминаются в XF."""
     before = set(bpy.data.objects)
-    res = MOD.build("idle")
+    inner = S.Art.build
+
+    def recording_build(self, col):
+        XF[part_name(self.name)] = self.transform.copy() if self.transform is not None else Matrix.Identity(4)
+        return inner(self, col)
+
+    S.Art.build = recording_build
+    try:
+        res = MOD.build("idle")
+    finally:
+        S.Art.build = inner
     col = collection(col_name)
     parts, joints, eye = {}, [], None
     for o in [o for o in bpy.data.objects if o not in before]:
@@ -248,7 +348,8 @@ def build_parts(tag, col_name):
 # ── Подмены для низкой модели ─────────────────────────────────────────────────────────────────────────────────
 
 ORIG = {"bevel": S._bevel, "build": S.Art.build, "ngon": ck.ngon}
-LOWCFG = {"cap": None, "moved": 0, "keep": set(SPEC.get("keep_geometry", ()))}
+LOWCFG = {"cap": None, "moved": 0, "restored": 0, "keep": set(SPEC.get("keep_geometry", ())),
+          "keep_keys": set(SPEC.get("keep_keys", ()))}
 
 
 def _no_bevel(bm, bevel):
@@ -287,8 +388,8 @@ def _filter_decals(art):
         return group if group else own
 
     cand = set()
-    for i, (bm, _, solid, group) in enumerate(art.parts):
-        if solid is None or not bm.verts or group_of(group) in LOWCFG["keep"]:
+    for i, (bm, key, solid, group) in enumerate(art.parts):
+        if solid is None or not bm.verts or group_of(group) in LOWCFG["keep"] or key in LOWCFG["keep_keys"]:
             continue
         if _width(bm) <= DECAL_T or _extent(bm) <= DECAL_SMALL:
             cand.add(i)
@@ -307,23 +408,113 @@ def _filter_decals(art):
         if polys:
             trees[g] = BVHTree.FromPolygons(verts, polys)
     def lies_on(tree, co):
-        """Вершина над поверхностью детали (не свисает за край): ближайшая точка — по нормали, не сбоку."""
+        """Точка над поверхностью детали (не свисает за край): ближайшая точка — по нормали, не сбоку."""
         loc, nrm, _, _ = tree.find_nearest(co, DECAL_REACH)
         if loc is None:
             return False
         d = co - loc
         return (d - nrm * d.dot(nrm)).length <= DECAL_SIDE
 
+    def probe_points(bm):
+        """Вершины и середины граней: длинный тонкий брусок (отрезок дужки) касается других деталей только концами —
+        по одним вершинам он «лежит», по середине своих граней — висит в воздухе и остаётся геометрией (2026-12-03)."""
+        return [v.co for v in bm.verts] + [f.calc_center_median() for f in bm.faces]
+
+    removed = set()
+    for i in cand:
+        tree = trees.get(group_of(art.parts[i][3]))
+        if tree is not None and all(lies_on(tree, co) for co in probe_points(art.parts[i][0])):
+            removed.add(i)
+    restored = _keep_supports(art, removed, group_of) if removed else 0
     keep, moved = [], 0
     for i, entry in enumerate(art.parts):
-        tree = trees.get(group_of(entry[3]))
-        if i in cand and tree is not None and all(lies_on(tree, v.co) for v in entry[0].verts):
+        if i in removed:
             entry[0].free()
             moved += 1
             continue
         keep.append(entry)
     art.parts = keep
     LOWCFG["moved"] += moved
+    LOWCFG["restored"] += restored
+
+
+def _keep_supports(art, removed, group_of):
+    """Накладка, на которой держится оставшаяся деталь, — опора, а не накладка: без неё деталь повисает в воздухе
+    (узелок шнурка Сапога-таксы лежал на язычке и люверсах — 2026-12-03). Граф касаний деталей одной части: оставшиеся
+    детали, которые в полном графе связаны с главной (самой крупной оставшейся) деталью, а без убранных — нет,
+    возвращают убранные детали, которых касаются (и так вниз, пока не дойдут до главной). Меняет removed; возвращает,
+    сколько деталей вернулось."""
+    n = len(art.parts)
+    boxes, trees = [], []
+    for bm, _, _, _ in art.parts:
+        co = [v.co for v in bm.verts]
+        if not co:
+            boxes.append(None)
+            trees.append(None)
+            continue
+        lo = Vector([min(c[k] for c in co) for k in range(3)])
+        hi = Vector([max(c[k] for c in co) for k in range(3)])
+        boxes.append((lo, hi))
+        bm.normal_update()
+        trees.append(BVHTree.FromBMesh(bm))
+
+    def inside_or_near(tree, co):
+        loc, nrm, _, dist = tree.find_nearest(co)
+        return loc is not None and (dist <= DECAL_TOUCH or (co - loc).dot(nrm) < 0)  # детали выпуклые
+
+    def touch(i, j):
+        (lo_i, hi_i), (lo_j, hi_j) = boxes[i], boxes[j]
+        if any(lo_i[k] > hi_j[k] + DECAL_TOUCH or lo_j[k] > hi_i[k] + DECAL_TOUCH for k in range(3)):
+            return False
+        return (any(inside_or_near(trees[j], v.co) for v in art.parts[i][0].verts)
+                or any(inside_or_near(trees[i], v.co) for v in art.parts[j][0].verts))
+
+    groups = {}
+    for i in range(n):
+        if boxes[i] is not None:
+            groups.setdefault(group_of(art.parts[i][3]), []).append(i)
+    restored = 0
+    for idx in groups.values():
+        if not any(i in removed for i in idx):
+            continue
+        nbr = {i: [j for j in idx if j != i and touch(i, j)] for i in idx}
+
+        def size(i):
+            lo, hi = boxes[i]
+            return (hi - lo).length
+
+        seen = set()
+        for start in idx:  # по компонентам полного графа
+            if start in seen:
+                continue
+            comp, queue = {start}, [start]
+            while queue:
+                for j in nbr[queue.pop()]:
+                    if j not in comp:
+                        comp.add(j)
+                        queue.append(j)
+            seen |= comp
+            kept = [i for i in comp if i not in removed]
+            if not kept:
+                continue
+            reach = {max(kept, key=size)}
+            while True:
+                queue = list(reach)  # оставшиеся детали, связанные с главной без убранных
+                while queue:
+                    for j in nbr[queue.pop()]:
+                        if j not in reach and j not in removed:
+                            reach.add(j)
+                            queue.append(j)
+                stranded = [i for i in comp if i not in removed and i not in reach]
+                if not stranded:
+                    break
+                # опоры висящих деталей возвращаются все сразу (узелок лежит на четырёх люверсах), затем — опоры опор
+                back = {j for i in stranded for j in nbr[i] if j in removed}
+                if not back:
+                    break
+                removed -= back
+                restored += len(back)
+    return restored
 
 
 def _low_art_build(self, col):
@@ -333,7 +524,7 @@ def _low_art_build(self, col):
 
 
 def build_low(cap):
-    LOWCFG["cap"], LOWCFG["moved"] = cap, 0
+    LOWCFG["cap"], LOWCFG["moved"], LOWCFG["restored"] = cap, 0, 0
     S._bevel, S.Art.build, ck.ngon = _no_bevel, _low_art_build, _capped_ngon
     try:
         parts, _, _ = build_parts("LO", "Low")
@@ -500,7 +691,9 @@ def make_rig(high, joints):
             warn(f"{name}: родителя {r['parent']} нет — родитель Body")
             r["parent"] = "Body"
     for name, r in rig.items():
-        kind = r["pivot_kind"]
+        kind, depth = r["pivot_kind"], 0.0
+        if kind[0] == "in":
+            depth, kind = kind[1], kind[2]
         obj, parent_obj = high[name], high.get(r["parent"])
         try:
             if kind[0] == "jpos":
@@ -514,13 +707,20 @@ def make_rig(high, joints):
                 p = Vector([lo[i] + (hi[i] - lo[i]) * kind[1 + i] for i in range(3)])
             elif kind[0] == "call":
                 p = Vector(kind[1](MOD))
+            elif kind[0] == "local":
+                p = XF[name] @ Vector(kind[1](MOD))
+            elif kind[0] == "local_of":
+                p = XF[kind[1]] @ Vector(kind[2](MOD))
             else:
                 p = contact_point(obj, parent_obj)
         except Exception as exc:  # модуль поменялся — точку берём по касанию и пишем предупреждение
             warn(f"{name}: точка вращения {kind[0]} не посчиталась ({exc}) — точка касания")
             p = contact_point(obj, parent_obj)
+        if depth and parent_obj is not None:  # «in»: точка утоплена в родителя (к середине его рамки)
+            lo, hi = CK.world_bounds([parent_obj])
+            p = Vector(p) + ((lo + hi) / 2 - Vector(p)).normalized() * depth
         r["pivot"] = Vector(p)
-        r["joint"] = kind[0] if kind[0] != "jpos" else "joints"
+        r["joint"] = (kind[0] if kind[0] != "jpos" else "joints") + ("+in" if depth else "")
         if r["limit"] == "knee":  # колено сгибается в одну сторону: вперёд (к морде, −y) или назад
             info = limbs[name]
             hip, ankle = jidx.get((info[0], 0, info[2])), jidx.get((info[0], 2, info[2]))
@@ -632,7 +832,10 @@ def bake_maps(low, high):
     highs = list(high.values())
     mats = {m for o in highs for m in o.data.materials if m is not None}
 
-    def run(kind):
+    cage_main = float(OPTS.get("cage") or SPEC.get("cage") or CAGE)
+
+    def run(kind, cage, space="TANGENT", selected=True):
+        """Одно запекание → массив size × size × 3 (без усреднения; size = TEX × ss, у окклюзии TEX)."""
         k = 1 if kind == "ao" else SS
         size = TEX * k
         img = bpy.data.images.new(f"{ID}_{kind}", size, size, alpha=False, float_buffer=True)
@@ -644,26 +847,60 @@ def bake_maps(low, high):
                 b.inputs["Emission Strength"].default_value = 1.0 if kind == "color" else 0.0
         scene.cycles.samples = SAMPLES[kind]
         bpy.ops.object.select_all(action="DESELECT")
-        for o in highs:
+        for o in highs if selected else ():
             o.select_set(True)
         low.select_set(True)
         bpy.context.view_layer.objects.active = low
-        kw = {"type": {"color": "EMIT", "ao": "AO", "normal": "NORMAL"}[kind], "use_selected_to_active": True,
-              "cage_extrusion": CAGE, "max_ray_distance": RAY, "margin": 8 * k, "use_clear": True,
-              "target": "IMAGE_TEXTURES"}
+        kw = {"type": {"color": "EMIT", "ao": "AO", "normal": "NORMAL"}[kind], "use_selected_to_active": selected,
+              "margin": 8 * k, "use_clear": True, "target": "IMAGE_TEXTURES"}
+        if selected:
+            kw.update(cage_extrusion=cage, max_ray_distance=RAY)
         if kind == "normal":
-            kw["normal_space"] = "TANGENT"
+            kw["normal_space"] = space
         t = time.perf_counter()
         bpy.ops.object.bake(**kw)
         arr = np.empty(size * size * 4, np.float32)
         img.pixels.foreach_get(arr)
         bpy.data.images.remove(img)
-        log(f"запекание {kind}: {size}², {time.perf_counter() - t:.0f} с")
-        return S._downsample(arr.reshape(size, size, 4)[::-1, :, :3], k, unit=kind == "normal")
+        log(f"запекание {kind}{'' if space == 'TANGENT' else ' ' + space.lower()}"
+            f"{f', клетка {cage:g}' if selected else ', своя'}: {size}², {time.perf_counter() - t:.0f} с")
+        return arr.reshape(size, size, 4)[::-1, :, :3].copy()
 
-    color = run("color")
-    ao = run("ao") if USE_AO else np.ones_like(color)
-    normal = run("normal")
+    def facing(hit, own):
+        """Косинус между нормалью найденной лучом грани высокой модели и нормалью своей грани низкой (оси объекта)."""
+        return np.sum((hit * 2 - 1) * (own * 2 - 1), axis=-1)
+
+    maps = {"color": run("color", cage_main), "normal": run("normal", cage_main)}
+    if USE_AO:
+        maps["ao"] = run("ao", cage_main)
+    share = 0.0
+    if FIX_CAGE and FIX_CAGE < cage_main:
+        # Луч от клетки, начатый внутри соседней детали той же части (глаз нависает над мордой ближе клетки), попадает
+        # в её изнанку: серые полосы и пятна (Шина-черепаха, Ведро-ёж, Кастрюля-жаба — 2026-12-03). Такие тексели
+        # видно по нормали: найденная грань смотрит не туда, куда своя. Там берётся запекание с малой клеткой.
+        own = run("normal", cage_main, space="OBJECT", selected=False)
+        f_main = facing(run("normal", cage_main, space="OBJECT"), own)
+        f_fix = facing(run("normal", FIX_CAGE, space="OBJECT"), own)
+        swap = (f_main < FIX_DOT) & (f_fix > f_main)
+        del own, f_main, f_fix
+        share = float(swap.mean())
+        if share > 0:
+            for kind in ("color", "normal"):
+                fix = run(kind, FIX_CAGE)
+                maps[kind][swap] = fix[swap]
+                del fix
+            if USE_AO:
+                n = TEX
+                swap_ao = swap.reshape(n, SS, n, SS).mean(axis=(1, 3)) >= 0.5
+                fix = run("ao", FIX_CAGE)
+                maps["ao"][swap_ao] = fix[swap_ao]
+                del fix
+        log(f"исправление изнанки: тексели с клеткой {FIX_CAGE:g} — {100 * share:.2f} %")
+        del swap
+    color = S._downsample(maps["color"], SS)
+    normal = S._downsample(maps["normal"], SS, unit=True)
+    ao = maps["ao"] if USE_AO else np.ones_like(color)
+    BAKEFIX["cage_fix"], BAKEFIX["share"] = FIX_CAGE, round(share, 5)
     return S.to_srgb(color * (S.AO_MIX + (1 - S.AO_MIX) * ao[..., :1])), normal
 
 
@@ -725,7 +962,7 @@ def rbx(v):
 
 
 def write_rig(rig, order, parts, eye, tris, extra):
-    out = {"id": ID, "name_ru": NAME_RU, "rarity": RARITY, "module": f"scripts/blender/pilot/{MODNAME}.py",
+    out = {"id": ID, "name_ru": NAME_RU, "rarity": RARITY, "set": SET, "module": f"scripts/blender/pilot/{MODNAME}.py",
            "made_by": "scripts/blender/pilot_prod/build.py",
            "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
            "root": "Root", "order": ["Root"] + order,
@@ -744,6 +981,9 @@ def write_rig(rig, order, parts, eye, tris, extra):
                            "role": r["role"], "pivot_from": r["joint"], "limit": r["limit"],
                            "limit_deg": list(LIMITS[r["limit"]]) if r["limit"] else None, "bend": r.get("bend"),
                            "mesh": parts[n].name}
+        if n in XF:  # оси детали в концепте (Art.transform, оси Roblox): ось вращения колёс и ключей для клипов
+            m3 = XF[n].to_3x3()
+            out["parts"][n]["axes"] = {a: rbx(m3.col[i].normalized()) for i, a in enumerate("xyz")}
     eye_part = SPEC.get("eye_part", "Head")
     if eye_part not in rig:
         eye_part = "Head" if "Head" in rig else "Body"
@@ -781,7 +1021,7 @@ def rel(p):
 
 
 def main():
-    log(f"{ID} ({NAME_RU}, {RARITY}) — модуль {MODNAME}; tex {TEX}, ss {SS}, бюджет {BUDGET}"
+    log(f"{ID} ({NAME_RU}, {RARITY}) — модуль {MODNAME}, набор {SET}; tex {TEX}, ss {SS}, бюджет {BUDGET}"
         + (", quick" if QUICK else "") + ("" if DECALS else ", без накладок в карты"))
     os.makedirs(MODELS, exist_ok=True)
     ck.reset_scene()
@@ -795,10 +1035,11 @@ def main():
     ladder = []
     low = build_low(None)
     dropped = clean_low(low, 1.0)
-    moved = LOWCFG["moved"]
+    moved, restored = LOWCFG["moved"], LOWCFG["restored"]
     tris = total_tris(low)
     ladder.append({"step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°", "tris": tris})
-    log(f"низкая модель: {tris} тр. (накладок в карты {moved}, невидимых граней {dropped})")
+    log(f"низкая модель: {tris} тр. (накладок в карты {moved}, опор возвращено {restored}, "
+        f"невидимых граней {dropped})")
     if set(low) != set(high):
         raise RuntimeError(f"части низкой и высокой модели разные: {sorted(set(low) ^ set(high))}")
     if tris > BUDGET:
@@ -829,7 +1070,9 @@ def main():
 
     col = collection("Model")
     obj, owner = join_low(low, order, col)
-    extra = {"concept_tris": concept_tris, "ladder": ladder, "decals_to_maps": moved, "hidden_faces_dropped": dropped,
+    extra = {"concept_tris": concept_tris, "ladder": ladder, "decals_to_maps": moved, "decal_supports_kept": restored,
+             "hidden_faces_dropped": dropped,
+             "joints": {n: rbx(p) for n, p in joints},  # суставы концепта (оси Roblox): опоры стоп для клипов
              "fx_removed": [] if KEEP_FX else sorted(FX_PARTS), "fbx": None, "maps": None}
     if QUICK:
         grey = bpy.data.materials.new("Quick")
@@ -848,6 +1091,8 @@ def main():
         extra["uv"] = uv_stats(obj)
         extra["maps"] = {k: rel(p) for k, p in paths.items()}
         extra["maps"]["size"] = TEX
+        extra["maps"]["cage"] = float(OPTS.get("cage") or SPEC.get("cage") or CAGE)
+        extra["maps"]["cage_fix"], extra["maps"]["cage_fix_share"] = BAKEFIX.get("cage_fix"), BAKEFIX.get("share")
         log("карты: " + ", ".join(extra["maps"][k] for k in ("color", "normal")) + f"; развёртка {extra['uv']}")
 
     pivots = {n: rig[n]["pivot"] for n in order}

@@ -1,0 +1,973 @@
+{
+ "id": "JunkKettlePlatypus",
+ "name_ru": "Чайник-утконос",
+ "rarity": "Common",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_kettle_platypus.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Cap",
+  "Jaw",
+  "Lids",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.3224,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.0912,
+    0.5108
+   ],
+   "size": [
+    1.8924,
+    1.4592,
+    2.9139
+   ],
+   "role": "body",
+   "pivot_from": "call",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Cap": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.1432,
+    0.0
+   ],
+   "center": [
+    0.0071,
+    0.1946,
+    0.0
+   ],
+   "size": [
+    1.0113,
+    0.7126,
+    1.0131
+   ],
+   "role": "lid",
+   "pivot_from": "call",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_Cap",
+   "axes": {
+    "x": [
+     0.9877,
+     -0.1564,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1564,
+     0.9877,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.2691,
+    1.1621
+   ],
+   "center": [
+    0.0,
+    -0.0385,
+    0.3459
+   ],
+   "size": [
+    0.7524,
+    0.1338,
+    0.6997
+   ],
+   "role": "jaw",
+   "pivot_from": "call",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.9552,
+    0.7866
+   ],
+   "center": [
+    -0.0,
+    0.0137,
+    0.0798
+   ],
+   "size": [
+    0.8548,
+    0.0456,
+    0.1596
+   ],
+   "role": "lid",
+   "pivot_from": "bbox",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.938,
+    -0.513
+   ],
+   "center": [
+    -0.0,
+    -0.7645,
+    -0.5272
+   ],
+   "size": [
+    0.684,
+    1.7343,
+    1.1684
+   ],
+   "role": "tail",
+   "pivot_from": "call",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.57,
+    0.9576,
+    -0.4788
+   ],
+   "center": [
+    0.0479,
+    -0.2015,
+    -0.1032
+   ],
+   "size": [
+    0.5485,
+    0.8038,
+    0.6274
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_ThighBL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     -0.1628,
+     0.5011,
+     -0.85
+    ],
+    "z": [
+     -0.2627,
+     0.8084,
+     0.5268
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.57,
+    0.9576,
+    -0.4788
+   ],
+   "center": [
+    -0.0479,
+    -0.2015,
+    -0.1032
+   ],
+   "size": [
+    0.5485,
+    0.8038,
+    0.6274
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_ThighBR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     0.1628,
+     0.5011,
+     -0.85
+    ],
+    "z": [
+     0.2627,
+     0.8084,
+     0.5268
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.57,
+    0.9576,
+    0.5016
+   ],
+   "center": [
+    0.0577,
+    -0.2019,
+    0.1065
+   ],
+   "size": [
+    0.5173,
+    0.7672,
+    0.5952
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_UpperFL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     0.1623,
+     -0.4994,
+     -0.851
+    ],
+    "z": [
+     -0.263,
+     0.8094,
+     -0.5251
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.57,
+    0.9576,
+    0.5016
+   ],
+   "center": [
+    -0.0577,
+    -0.2019,
+    0.1065
+   ],
+   "size": [
+    0.5173,
+    0.7672,
+    0.5952
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_UpperFR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     -0.1623,
+     -0.4994,
+     -0.851
+    ],
+    "z": [
+     0.263,
+     0.8094,
+     -0.5251
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.7077,
+    0.5337,
+    -0.7551
+   ],
+   "center": [
+    0.0698,
+    -0.1929,
+    0.1227
+   ],
+   "size": [
+    0.3744,
+    0.583,
+    0.457
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkKettlePlatypus_ShinBL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     0.1563,
+     -0.4811,
+     -0.8626
+    ],
+    "z": [
+     -0.2666,
+     0.8204,
+     -0.5059
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.7077,
+    0.5337,
+    -0.7551
+   ],
+   "center": [
+    -0.0698,
+    -0.1929,
+    0.1227
+   ],
+   "size": [
+    0.3744,
+    0.583,
+    0.457
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkKettlePlatypus_ShinBR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     -0.1563,
+     -0.4811,
+     -0.8626
+    ],
+    "z": [
+     0.2666,
+     0.8204,
+     -0.5059
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.7019,
+    0.5516,
+    0.765
+   ],
+   "center": [
+    0.0726,
+    -0.2013,
+    -0.1052
+   ],
+   "size": [
+    0.3775,
+    0.587,
+    0.4252
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkKettlePlatypus_LowerFL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     -0.1322,
+     0.4067,
+     -0.9039
+    ],
+    "z": [
+     -0.2793,
+     0.8597,
+     0.4277
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.7019,
+    0.5516,
+    0.765
+   ],
+   "center": [
+    -0.0726,
+    -0.2013,
+    -0.1052
+   ],
+   "size": [
+    0.3775,
+    0.587,
+    0.4252
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkKettlePlatypus_LowerFR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     0.1322,
+     0.4067,
+     -0.9039
+    ],
+    "z": [
+     0.2793,
+     0.8597,
+     0.4277
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.8293,
+    0.1596,
+    -0.5244
+   ],
+   "center": [
+    0.0678,
+    -0.035,
+    0.176
+   ],
+   "size": [
+    0.5343,
+    0.2491,
+    0.5839
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_FootBL",
+   "axes": {
+    "x": [
+     0.9659,
+     0.0,
+     -0.2588
+    ],
+    "y": [
+     -0.2588,
+     0.0,
+     -0.9659
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.8293,
+    0.1596,
+    -0.5244
+   ],
+   "center": [
+    -0.0678,
+    -0.035,
+    0.176
+   ],
+   "size": [
+    0.5343,
+    0.2491,
+    0.5839
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_FootBR",
+   "axes": {
+    "x": [
+     0.9659,
+     0.0,
+     0.2588
+    ],
+    "y": [
+     0.2588,
+     0.0,
+     -0.9659
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.8293,
+    0.1596,
+    0.57
+   ],
+   "center": [
+    0.0678,
+    -0.035,
+    0.176
+   ],
+   "size": [
+    0.5343,
+    0.2491,
+    0.5839
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_PawFL",
+   "axes": {
+    "x": [
+     0.9659,
+     0.0,
+     -0.2588
+    ],
+    "y": [
+     -0.2588,
+     0.0,
+     -0.9659
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.8293,
+    0.1596,
+    0.57
+   ],
+   "center": [
+    -0.0678,
+    -0.035,
+    0.176
+   ],
+   "size": [
+    0.5343,
+    0.2491,
+    0.5839
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkKettlePlatypus_PawFR",
+   "axes": {
+    "x": [
+     0.9659,
+     0.0,
+     0.2588
+    ],
+    "y": [
+     0.2588,
+     0.0,
+     -0.9659
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1514,
+  "budget": 3500,
+  "by_part": {
+   "Body": 352,
+   "Cap": 234,
+   "Jaw": 28,
+   "Lids": 24,
+   "Tail": 124,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "ShinBL": 50,
+   "ShinBR": 50,
+   "LowerFL": 50,
+   "LowerFR": 50,
+   "FootBL": 66,
+   "FootBR": 66,
+   "PawFL": 66,
+   "PawFR": 66
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.824,
+   1.1172
+  ],
+  "offset": [
+   0.0,
+   0.5016,
+   1.1172
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 6396,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1514
+  }
+ ],
+ "decals_to_maps": 41,
+ "hidden_faces_dropped": 2,
+ "joints": {
+  "hip_FL": [
+   0.57,
+   0.9576,
+   0.5016
+  ],
+  "knee_FL": [
+   0.7019,
+   0.5516,
+   0.765
+  ],
+  "ankle_FL": [
+   0.8293,
+   0.1596,
+   0.57
+  ],
+  "toe_FL": [
+   0.9267,
+   0.0456,
+   0.9334
+  ],
+  "hip_FR": [
+   -0.57,
+   0.9576,
+   0.5016
+  ],
+  "knee_FR": [
+   -0.7019,
+   0.5516,
+   0.765
+  ],
+  "ankle_FR": [
+   -0.8293,
+   0.1596,
+   0.57
+  ],
+  "toe_FR": [
+   -0.9267,
+   0.0456,
+   0.9334
+  ],
+  "hip_BL": [
+   0.57,
+   0.9576,
+   -0.4788
+  ],
+  "knee_BL": [
+   0.7077,
+   0.5337,
+   -0.7551
+  ],
+  "ankle_BL": [
+   0.8293,
+   0.1596,
+   -0.5244
+  ],
+  "toe_BL": [
+   0.9267,
+   0.0456,
+   -0.161
+  ],
+  "hip_BR": [
+   -0.57,
+   0.9576,
+   -0.4788
+  ],
+  "knee_BR": [
+   -0.7077,
+   0.5337,
+   -0.7551
+  ],
+  "ankle_BR": [
+   -0.8293,
+   0.1596,
+   -0.5244
+  ],
+  "toe_BR": [
+   -0.9267,
+   0.0456,
+   -0.161
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkKettlePlatypus.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkKettlePlatypus_color.png",
+  "normal": "assets/textures/monsters/junk/JunkKettlePlatypus_normal.png",
+  "color_512": "assets/textures/monsters/junk/JunkKettlePlatypus_color_512.png",
+  "normal_512": "assets/textures/monsters/junk/JunkKettlePlatypus_normal_512.png",
+  "size": 1024
+ },
+ "uv": {
+  "uv_fill": 0.591,
+  "texels_per_stud": 113.2,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 55.0,
+ "warnings": []
+}

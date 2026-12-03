@@ -1,8 +1,10 @@
 """Лист «концепт → модель» пилота П0 (D78) из кадров compare.py: обычный Python + Pillow, без Blender.
 
-  C:\\Users\\uzhgb\\snatch-it-tools\\venv\\Scripts\\python.exe scripts/blender/pilot_prod/compare_sheet.py [<ID> ...]
+  C:\\Users\\uzhgb\\snatch-it-tools\\venv\\Scripts\\python.exe scripts/blender/pilot_prod/compare_sheet.py
+      [--set junk] [<ID> ...]
 
-Без аргументов — все существа, у которых есть assets/concepts/monsters/pilot/compare/<ID>_compare.json.
+Без ID — все существа набора, у которых есть assets/concepts/monsters/<набор>/compare/<ID>_compare.json
+(набор — --set, по умолчанию pilot; у ID Свалки Junk* — junk).
 Пишет туда же <ID>_concept_vs_model.jpg (≤ 2560 px по длинной стороне, как картинки отчётов дизайнеру): сверху ряд
 «Концепт», под ним «Модель (N треугольников)» — те же виды (3/4 спереди, сбоку, сзади), тот же свет и камера;
 внизу — бюджет, частей, карты и предупреждения compare.py. Нет кадра — серая заглушка с подписью.
@@ -23,7 +25,9 @@ for _stream in (sys.stdout, sys.stderr):  # русские строки в ко�
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-DIR = os.path.join(REPO, "assets", "concepts", "monsters", "pilot", "compare")
+SETS = {"pilot": "пилот П0 (D78)", "junk": "Свалка, пачка 1 (Э3, D80)"}  # набор → подпись листа
+DIR = os.path.join(REPO, "assets", "concepts", "monsters", "pilot", "compare")  # main меняет по --set
+SET = "pilot"
 FONT = "C:/Windows/Fonts/segoeui.ttf"
 FONTB = "C:/Windows/Fonts/segoeuib.ttf"
 BG, PANEL, INK, DIM, WARN_INK = (24, 26, 36), (36, 39, 52), (240, 242, 248), (160, 166, 184), (255, 196, 92)
@@ -112,7 +116,7 @@ def sheet(item_id):
     d = ImageDraw.Draw(img)
     rarity = RARITY_RU.get(data.get("rarity"), data.get("rarity", ""))
     d.text((M, M), f"{data.get('name_ru', item_id)} ({item_id}) — концепт → модель", font=font(46, True), fill=INK)
-    d.text((M, M + 58), f"{rarity}; пилот П0 (D78); кадры Blender, не Studio", font=font(24), fill=DIM)
+    d.text((M, M + 58), f"{rarity}; {SETS.get(SET, SET)}; кадры Blender, не Studio", font=font(24), fill=DIM)
     y = M + title_h
     for k, v in enumerate(views):
         x = M + k * (TILE[0] + GAP)
@@ -140,7 +144,15 @@ def sheet(item_id):
     return out
 
 
-def main(ids):
+def main(args):
+    global DIR, SET
+    ids = [a for a in args if not a.startswith("--")]
+    if "--set" in args and args.index("--set") + 1 < len(args):
+        SET = args[args.index("--set") + 1]
+        ids.remove(SET)
+    elif ids and all(i.startswith("Junk") for i in ids):
+        SET = "junk"
+    DIR = os.path.join(REPO, "assets", "concepts", "monsters", SET, "compare")
     if not ids:
         ids = sorted(f[: -len("_compare.json")] for f in os.listdir(DIR) if f.endswith("_compare.json")) \
             if os.path.isdir(DIR) else []
