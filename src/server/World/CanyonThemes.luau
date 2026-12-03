@@ -1,0 +1,915 @@
+-- Каньоны зон 1–4 «Свалка I–IV» по видео владельца (docs/LEVELS_VIDEO_SPEC.md, замеры 2026-12-03): только данные —
+-- масштаб k, клетка и тона пола, профиль ярусов (tiers), кладка стен, дыры, накладки, верхний слой и подтёки, растения,
+-- кадр для сравнения. Числа — из разделов §1–§4 спецификации (X — от оси, высоты — от верха пола зоны, z — от входа в
+-- зону вглубь); цвета — цели кадра (§0.3), с них начинается калибровка. Строит World/Models/Canyon (стены, пол, слой),
+-- World/Models/CanyonPlants (растения). Тема ищется по НОМЕРУ зоны (TrackThemes.Canyon). Ни от чего не зависит.
+
+export type Range = { number } -- { от, до } (или { от, мода, до } у распределений)
+
+export type Tier = {
+	face: number, -- X грани яруса
+	top: number, -- верх яруса (вместе со слоем) над полом зоны
+	layer: number, -- толщина верхнего слоя (0 — слоя нет, верх — порода)
+	detail: boolean?, -- кладка с тонами и дырами-углублениями; иначе — один брусок среднего тона (дальние ярусы)
+	drips: string?, -- вид подтёков с кромки (ключ layer.drips); nil — без подтёков
+	bumps: boolean?, -- кочки на верхнем слое
+}
+
+export type DripStyle = {
+	len: Range, -- длина ниже слоя: { мин, медиана, макс }
+	width: Range, -- ширина: { мин, медиана, макс }
+	gap: Range, -- промежуток: { мин, медиана, макс } (медиану подгоняет генератор под долю cover)
+	quant: number, -- шаг ступенек (кратно блоку)
+	cover: number, -- доля длины кромки под подтёками (правило §1.4, проверка Lune ±0.06)
+	steps: number?, -- доля подтёков из двух столбиков разной длины (ступенька)
+	alternate: boolean?, -- длины чередуются: короткий, длинный (§2.4)
+}
+
+export type Plant = {
+	model: string, -- строитель World/Models/CanyonPlants
+	at: string | number, -- "foot" — пол; 1, 2, 3… — верх яруса с этим номером (p.lift — ещё выше)
+	x: number | Range, -- X центра основания (от оси, для обеих сторон)
+	z: { number }, -- места вдоль зоны от входа
+	side: string, -- "both" | "left" (−X) | "right" (+X)
+	zRight: { number }?, -- у "both": свои места справа (иначе те же)
+	p: { [string]: any }, -- размеры и цвета модели
+}
+
+export type Theme = {
+	zone: number,
+	name: string,
+	video: string, -- каньон видео (snatch-it-review/work/levels_video/ZONE_MAP.md)
+	k: number, -- масштаб: 80 / ширина каньона видео у подножия
+	seed: number,
+	cell: number, -- клетка пола, н (столбцы от оси, ряды от входа)
+	floor: { string }, -- тон 1 (клетка у входа на оси), тон 2
+	free: number, -- свободный пол ±, н (растения не ближе)
+	tiers: { Tier },
+	wall: {
+		bond: string, -- rows | strata | bands | full
+		tones: { string },
+		shares: { number }?,
+		row: number?, -- высота ряда (rows, strata, full)
+		len: { Range }?, -- длины блоков ряда (несколько групп — поровну)
+		quant: number?, -- шаг длины блока
+		cycle: { string }?, -- full: тона рядов снизу вверх по кругу
+		bottom: string?, -- full: нижний ряд у пола
+		bands: { { number | string } }?, -- bands: { низ, верх, тон } от видимого низа яруса
+		depth: number, -- глубина кладки = глубина дыр-углублений
+		plain: string?, -- тон дальних ярусов (иначе — средний по долям)
+		edgeBands: { number }?, -- светлые полосы-кромки пластов (накладки), высоты от пола
+		edgeBand: number?, -- их высота
+		edgeDrips: string?, -- подтёки с полос-кромок (ключ layer.drips); nil — без подтёков
+	},
+	holes: {
+		size: { number }, -- ширина × высота
+		alt: { number }?, -- вторая форма { ширина, высота, доля }
+		hRange: Range?, -- высота дыры от … до (иначе size[2])
+		wRange: Range?,
+		per100: Range, -- дыр на 100 н² грани { от, до }
+		color: string,
+	},
+	patches: {
+		w: Range,
+		h: Range,
+		perSide: number?, -- на сторону зоны на каждый ярус с кладкой
+		per100: number?, -- или плотность на 100 н²
+		tiers: { number }?, -- только на этих ярусах (иначе — на всех с кладкой)
+		color: string,
+		tee: number?, -- доля «Т» (полоса + выступ 1.3 × 0.7)
+	},
+	layer: {
+		color: string,
+		lit: string,
+		bumps: { size: number, h: Range, every: number, color: string }?,
+		drips: { [string]: DripStyle },
+	},
+	grass: { width: number, height: number, color: string, tuft: Range, tuftH: number }?,
+	plants: { Plant },
+	camera: {
+		x: number,
+		y: number, -- над полом
+		yaw: number, -- градусы: + влево (к −X), − вправо (к +X)
+		pitch: number, -- градусы: + вверх
+		fov: number,
+		z: number, -- место камеры от входа зоны (карта)
+		zLong: number, -- то же в длинной зоне (от её входа)
+		note: string,
+	},
+}
+
+local CanyonThemes = {}
+
+-- Общие числа построения (вид, не баланс).
+CanyonThemes.Build = {
+	Overhang = 0.2, -- слой и подтёки выступают над гранью (D36: ≥ 0.1)
+	PatchOut = 0.15, -- накладки на грани — толщина перед гранью
+	ToneOut = 0.1, -- кладка rows/strata: блоки не главного тона выступают перед полосой главного (меньше деталей)
+	EndReach = 24, -- подтёки торцов — только до стольких от грани яруса (дальше по плато — слой без подтёков)
+	EndPlate = 0.1, -- облицовка торца яруса на границе зон
+	EndLip = 0.25, -- слой и подтёки над торцом
+	Margin = 0.5, -- от торцов зоны до подтёков, дыр и кочек
+	Sink = 0.5, -- низ стен ниже низа земли трассы (Heights.Track − 2): без совпадающих граней с ней
+	PartBudget = 1300, -- деталей на зону в Part-версии (меши — §5: 47–169); проверка Lune
+	MeshBudget = 200, -- деталей на зону, когда меши стен загружены
+	Threshold = 0.5, -- подтёк — ниже низа плиты не меньше чем на полблока (§1.4)
+	Percentile = 0.15, -- низ плиты — 15-й процентиль низа зелёного по кромке (§1.4)
+}
+
+-- Режим «длинная зона» для листа сравнения (§8 п.4): вид зоны N повторён Copies раз, вне острова (вода до ±1500).
+CanyonThemes.Long = { Origin = 2200, Copies = 5 }
+
+local Z1_BLOCK = 1.43
+local Z3_BLOCK = 4 / 3
+
+CanyonThemes.Zones = {
+	-- §1: C01 «зелёный лес», k = 1.43
+	[1] = {
+		zone = 1,
+		name = "Свалка I",
+		video = "C01",
+		k = 1.43,
+		seed = 101,
+		cell = 17.1,
+		floor = { "BEDE22", "8DD608" },
+		free = 30,
+		tiers = {
+			{ face = 40, top = 40, layer = 3.8, detail = true, drips = "edge", bumps = true }, -- стена 1, плита A
+			{ face = 55.7, top = 75.7, layer = 3.7, detail = true, drips = "edge", bumps = true }, -- стена 2, плита B
+			{ face = 128.6, top = 179.4, layer = 3.9, drips = "edge", bumps = true }, -- дальний холм, плита C
+		},
+		wall = {
+			bond = "rows",
+			tones = { "471C01", "2A0B00" },
+			shares = { 0.45, 0.55 },
+			row = Z1_BLOCK,
+			len = { { Z1_BLOCK, 4 * Z1_BLOCK } },
+			quant = Z1_BLOCK,
+			depth = Z1_BLOCK,
+		},
+		holes = {
+			size = { Z1_BLOCK, Z1_BLOCK },
+			alt = { 2 * Z1_BLOCK, Z1_BLOCK, 0.15 }, -- изредка 2 × 1 блок
+			per100 = { 2.1, 2.8 }, -- 2.45 ± 15 %
+			color = "1D0200",
+		},
+		patches = { w = { 2.86, 7.15 }, h = { 1.43, 4.29 }, perSide = 1, color = "076100" },
+		layer = {
+			color = "076100",
+			lit = "0A7D00",
+			bumps = { size = Z1_BLOCK, h = { Z1_BLOCK, Z1_BLOCK }, every = 7, color = "0A7D00" },
+			drips = {
+				edge = {
+					len = { 1.43, 2.86, 3.58 },
+					width = { 1.43, 3.3, 5.0 },
+					gap = { 0.72, 1.6, 5.7 },
+					quant = Z1_BLOCK / 2,
+					cover = 0.67,
+					steps = 0.3,
+				},
+			},
+		},
+		grass = { width = 1.8, height = 0.2, color = "084A00", tuft = { 30.5, 33 }, tuftH = 0.6 },
+		plants = {
+			{
+				model = "DiscTree",
+				at = "foot",
+				x = { 34.3, 38.6 },
+				z = { 4.8, 14.4, 24, 33.6, 43.2 },
+				side = "both",
+				p = {
+					trunkH = { 8.6, 10.7 },
+					crownH = { 9.7, 10.9 },
+					crown = { 9.7, 11.9 },
+					topW = 5.7,
+					trunkW = 3.6,
+					rings = { pitch = 1.8, ridge = 1.3 },
+					colors = {
+						crown = "0C7500",
+						crown2 = "096F00",
+						trunk = "240300",
+						ridge = "4A0E00",
+						groove = "220100",
+					},
+					tuft = true,
+				},
+			},
+			-- ритм выше подножия не замерен (§1.9-5): шаг подножия 10, ряды на уступе 1, у края террасы, на холме
+			{
+				model = "DiscTree",
+				at = 1,
+				x = { 47, 49 },
+				z = { 9.6, 19.2, 28.8, 38.4 },
+				side = "both",
+				p = {
+					trunkH = { 8.6, 10.7 },
+					crownH = { 9.7, 10.9 },
+					crown = { 9.7, 11.9 },
+					topW = 5.7,
+					trunkW = 3.6,
+					colors = { crown = "0C7500", crown2 = "096F00", trunk = "240300" },
+				},
+			},
+			{
+				model = "DiscTree",
+				at = 2,
+				x = { 61, 65 },
+				z = { 5, 15, 25, 35, 45 },
+				side = "both",
+				p = {
+					trunkH = { 8.6, 10.7 },
+					crownH = { 9.7, 10.9 },
+					crown = { 9.7, 11.9 },
+					topW = 5.7,
+					trunkW = 3.6,
+					colors = { crown = "0C7500", crown2 = "096F00", trunk = "240300" },
+				},
+			},
+			{
+				model = "DiscTree",
+				at = 3,
+				x = { 134, 138 },
+				z = { 4.8, 14.4, 24, 33.6, 43.2 }, -- шаг подножия (§1.9-5), как у дерева у стены
+				side = "both",
+				p = {
+					trunkH = { 8.6, 10.7 },
+					crownH = { 9.7, 10.9 },
+					crown = { 9.7, 11.9 },
+					topW = 5.7,
+					trunkW = 3.6,
+					colors = { crown = "0C7500", crown2 = "096F00", trunk = "240300" },
+				},
+			},
+			{
+				model = "FlowerBush",
+				at = "foot",
+				-- X куста в §1.5 (31.4) — по видимому переднему краю: центром 31.4 куст 12.9 заходил на свободный пол ±30
+				-- и закрывал вид сбоку у стены (запись D80). Центр 33.4: задний край большого куста 39.85 — ещё перед
+				-- выступом кладки стены (39.9), без совпадающих граней; передний край ≈ 27 (Blender-набор — 34.5–35, там
+				-- куст входит в стену-меш)
+				x = 33.4,
+				z = { 14, 33.5 },
+				side = "both",
+				p = {
+					sizes = { { 11.1, 7.1 }, { 12.9, 8.1 } },
+					block = Z1_BLOCK,
+					colors = { leaf = "178100", flower = "B73A69" },
+				},
+			},
+			{
+				model = "Daisies",
+				at = "foot",
+				x = { 32.9, 35.7 },
+				z = { 9.6, 28.8 },
+				side = "both",
+				p = {
+					height = { 3.9, 4.6 },
+					width = { 5.1, 6.1 },
+					head = Z1_BLOCK,
+					center = { 1.3, 0.65 },
+					colors = { head = "B7BDB5", stem = "064200", center = "9D8A0A" },
+				},
+			},
+			{
+				model = "LanternPost",
+				at = "foot",
+				x = 31.4,
+				z = { 7, 40.6 },
+				side = "both",
+				p = {
+					height = { 8.1, 8.4 },
+					pole = Z1_BLOCK,
+					stripe = 0.71,
+					lantern = { 2.3, 2.6 },
+					base = { 3.3, 0.7 },
+					window = { 0.5, 1.2 },
+					knob = { 0.7, 0.55 },
+					colors = {
+						red = "801306",
+						white = "E8E8E8",
+						lantern = "1D293F",
+						window = "839823",
+						knob = "7F740D",
+						base = "1A1A22",
+					},
+				},
+			},
+		},
+		camera = {
+			x = 0,
+			y = 20,
+			yaw = 0,
+			pitch = -3.1,
+			fov = 70,
+			z = 7 - 51.4, -- ближняя пара столбиков на 51.4 впереди (§1.8)
+			zLong = 48 + 7 - 51.4,
+			note = "f0124: ближняя пара столбиков 51.4, следующая 82.9 (у нас 85: зона 48)",
+		},
+	} :: Theme,
+
+	-- §2: C05 «пустыня», k = 1.384
+	[2] = {
+		zone = 2,
+		name = "Свалка II",
+		video = "C05",
+		k = 1.384,
+		seed = 202,
+		cell = 16.6,
+		floor = { "EBD162", "DAD074" },
+		free = 25,
+		tiers = {
+			-- нижняя стена 40 → 41.4: отступы по 0.45 (§2.2) на кромках 11.5, 29.1, 33.2 — как меши canyon_kit.py
+			{ face = 40, top = 11.5, layer = 1.5, detail = true, drips = "strata" },
+			{ face = 40.45, top = 29.1, layer = 1.5, detail = true, drips = "strata" },
+			{ face = 40.9, top = 33.2, layer = 1.5, detail = true, drips = "strata" },
+			{ face = 41.4, top = 40, layer = 2.0, detail = true, drips = "ledge" }, -- уступ 1 до 47
+			-- средняя стена: 9 пластов по 4.15, отступ 1.0 (склон ≈ 70°)
+			{ face = 47, top = 44.15, layer = 0.8 },
+			{ face = 48, top = 48.3, layer = 0.8 },
+			{ face = 49, top = 52.45, layer = 0.8 },
+			{ face = 50, top = 56.6, layer = 0.8 },
+			{ face = 51, top = 60.75, layer = 1.6 }, -- кромки 60–65 сильнее
+			{ face = 52, top = 64.9, layer = 1.6 },
+			{ face = 53, top = 69.05, layer = 0.8 },
+			{ face = 54, top = 73.2, layer = 1.6 }, -- кромка 73
+			{ face = 55, top = 77.35, layer = 0.8 },
+			{ face = 56, top = 82, layer = 2.0, drips = "ledge" }, -- уступ 2 до 69
+			-- верхняя стена 69 → 72, кромка каньона 108
+			{ face = 69, top = 90.7, layer = 0.8 },
+			{ face = 70.5, top = 99.3, layer = 0.8 },
+			{ face = 72, top = 108, layer = 2.0, drips = "ledge" },
+		},
+		wall = {
+			bond = "strata",
+			tones = { "6A1D00", "561200", "430800" },
+			shares = { 0.25, 0.45, 0.30 },
+			row = 4.15,
+			len = { { 2.4, 3.2 }, { 4.7, 5.7 } },
+			quant = 0.1,
+			depth = 0.7,
+			plain = "731D00", -- верх средней стены (стартовая пара калибровки 882600 / 5B1300)
+			edgeBands = { 9.1, 13.7, 16.5, 18.4, 21.2, 25.5 }, -- кромки пластов без отступа (33.2 — отступ, ярус 3)
+			edgeBand = 0.8,
+			edgeDrips = "strata", -- подтёки с кромок пластов (§2.4, строка «Пласты»)
+		},
+		holes = { size = { 0.7, 0.7 }, per100 = { 0.9, 1.8 }, color = "3C0500" },
+		-- песочные блоки: 1–2 на сторону зоны (§2.3) — по одному на ярусах 1 и 2 нижней стены
+		patches = { w = { 2.8, 4.2 }, h = { 1.4, 1.4 }, perSide = 1, tiers = { 1, 2 }, color = "B05510" },
+		layer = {
+			color = "963600",
+			lit = "C55307",
+			drips = {
+				ledge = { -- от кромки 4.7–5.4 (3.6–7.3) минус полоса 2.0; ширина 1.4–2.1; шаг 4.6–5.8
+					len = { 1.6, 3.0, 5.3 },
+					width = { 1.4, 1.75, 2.1 },
+					gap = { 2.0, 3.4, 4.4 },
+					quant = 0.1,
+					cover = 0.34,
+					alternate = true,
+				},
+				strata = { -- от кромки 3.7–4.2 (до 4.8) минус полоса 1.5; ширина 0.8–1.7; шаг 3.7–4.3
+					len = { 1.8, 2.4, 3.3 },
+					width = { 0.8, 1.25, 1.7 },
+					gap = { 2.0, 2.75, 3.5 },
+					quant = 0.1,
+					cover = 0.31,
+					alternate = true,
+				},
+			},
+		},
+		plants = {
+			{
+				model = "Mesa",
+				at = "foot",
+				x = 25.9,
+				z = { 30 },
+				side = "right",
+				p = {
+					tiers = { 3.6, 3.6, 2.6 },
+					slab = 0.5,
+					depth = 11,
+					length = 15.2,
+					setback = { 0.9, 1.6 },
+					colors = { a = "822401", b = "9E3E07", seam = "631700", top = "A67D30", top2 = "9A500B" },
+				},
+			},
+			{
+				model = "Mesa",
+				at = "foot",
+				x = 25.9,
+				z = { 14 },
+				side = "left",
+				p = {
+					tiers = { 1.9, 1.9, 1.9 },
+					slab = 0.4,
+					depth = 8,
+					length = 9,
+					setback = { 0.5, 1.0 },
+					colors = { a = "822401", b = "9E3E07", seam = "631700", top = "A67D30", top2 = "9A500B" },
+				},
+			},
+			{
+				model = "Saguaro",
+				at = "foot",
+				x = 38,
+				z = { 40 },
+				zRight = { 8 },
+				side = "both",
+				p = {
+					height = 13.4,
+					width = 7.6,
+					trunk = 3.0,
+					arms = { 4.0, 10.2 },
+					colors = { trunk = "295301", arm = "265D01", flower = "AE2947", spine = "E8E8E0" },
+				},
+			},
+			{
+				model = "Saguaro",
+				at = 4, -- уступ 1
+				x = 45,
+				z = { 34 },
+				zRight = { 12 },
+				side = "both",
+				p = {
+					height = 15.0,
+					width = 9.3,
+					trunk = 3.7,
+					arms = { 5.7, 13.4 },
+					colors = { trunk = "295301", arm = "265D01", flower = "9C2F26", spine = "E8E8E0" },
+				},
+			},
+			{
+				model = "Saguaro",
+				at = "foot",
+				x = 30,
+				z = { 28 },
+				side = "left",
+				p = {
+					height = 9.3,
+					width = 6.2,
+					trunk = 2.4,
+					arms = { 3.0, 6.5 },
+					colors = { trunk = "295301", arm = "265D01", flower = "AE2947", spine = "E8E8E0" },
+				},
+			},
+			{
+				model = "Saguaro", -- одиночный кактус на кромке каньона, на фоне неба (0–1 на зону)
+				at = 17,
+				x = 76,
+				z = { 24 },
+				side = "left",
+				p = {
+					height = 9.3,
+					width = 6.2,
+					trunk = 2.4,
+					arms = { 3.0, 6.5 },
+					colors = { trunk = "295301", arm = "265D01", flower = "AE2947", spine = "E8E8E0" },
+				},
+			},
+			{
+				model = "Barrel",
+				at = "foot",
+				x = 33,
+				z = { 30 },
+				side = "right",
+				p = {
+					lift = 3.6 + 3.6 + 2.6 + 0.5, -- на верху большой мезы (ярусы + плита)
+					height = 4.0,
+					width = 6.6,
+					flower = 1.4,
+					colors = { body = "265D01", flower = "AE2947", top = "AF6F11" },
+				},
+			},
+			{
+				model = "Barrel",
+				at = 4, -- уступ 1
+				x = 44,
+				z = { 20 },
+				side = "left",
+				p = {
+					height = 4.3,
+					width = 4.6,
+					flower = 1.2,
+					colors = { body = "265D01", flower = "963A2B", top = "AF6F11" },
+				},
+			},
+			{
+				model = "Column",
+				at = "foot",
+				x = 33,
+				z = { 4 },
+				zRight = { 44 },
+				side = "both",
+				p = { height = { 4.2, 4.7 }, width = { 1.9, 2.8 }, colors = { body = "265D01" } }, -- 66890A — цель кадра в дымке
+			},
+			{
+				model = "RockPile",
+				at = "foot",
+				x = { 28.5, 31 },
+				z = { 22, 35 },
+				zRight = { 18, 42 },
+				side = "both",
+				p = {
+					height = { 2.2, 3.9 },
+					width = { 2.8, 6.9 },
+					plate = { 0.55, 0.7 },
+					palettes = { { "B18744", "8C5313" }, { "BD8529", "995A06" }, { "694811", "522901" } },
+				},
+			},
+		},
+		camera = {
+			x = 0,
+			y = 14.3,
+			yaw = 0,
+			pitch = 0.5,
+			fov = 61,
+			z = 30 - 35, -- правая меза на 30–40 впереди (§2.8)
+			zLong = 48 + 30 - 35,
+			note = "f0296: FOV 61 (70, если глубина клетки окажется короче, §2.9-1)",
+		},
+	} :: Theme,
+
+	-- §3: C12 «сакура», k = 4/3
+	[3] = {
+		zone = 3,
+		name = "Свалка III",
+		video = "C12",
+		k = 4 / 3,
+		seed = 303,
+		cell = 16,
+		floor = { "ADC569", "798B41" }, -- середина кадра f0450: C4D580 / 9AB952 (калибровать по участкам)
+		free = 28,
+		tiers = {
+			{ face = 40, top = 39.3, layer = 2.6, detail = true, drips = "edge", bumps = true },
+			{ face = 58.7, top = 78.7, layer = 2.6, detail = true, drips = "edge", bumps = true },
+			{ face = 77.3, top = 117.3, layer = 2.6, drips = "edge", bumps = true },
+		},
+		wall = {
+			bond = "bands", -- пласты грани 1 снизу вверх (§3.3); ниже 3.5 не замерено — светлый
+			tones = { "450C10", "3A090C" },
+			bands = {
+				{ 0, 3.5, 1 },
+				{ 3.5, 6.7, 1 },
+				{ 6.7, 7.7, 2 },
+				{ 7.7, 12.2, 1 },
+				{ 12.2, 13.2, 2 },
+				{ 13.2, 16.6, 1 },
+				{ 16.6, 21.3, 2 }, -- широкий тёмный
+				{ 21.3, 23.9, 1 },
+				{ 23.9, 25.3, 2 },
+				{ 25.3, 30.1, 1 },
+				{ 30.1, 31.8, 2 },
+				{ 31.8, 40, 1 },
+			},
+			depth = Z3_BLOCK,
+			plain = "420B0A",
+		},
+		holes = { size = { Z3_BLOCK, Z3_BLOCK }, per100 = { 1.7, 1.9 }, color = "1D0000" },
+		patches = { w = { 2.7, 5.3 }, h = { 1.3, 2.7 }, per100 = 100 / 356, color = "A45494", tee = 0.3 },
+		layer = {
+			color = "A45494",
+			lit = "B55DA3",
+			bumps = { size = Z3_BLOCK, h = { 0.7, 1.3 }, every = 5, color = "8C3670" },
+			drips = {
+				edge = { -- столбики из блоков 1.33: длина 1.3–4.0 (мед. 2.5–2.9), ширина 1.3–4.7 (чаще 1.3), шаг 5.1
+					len = { Z3_BLOCK, 2.7, 4.0 },
+					width = { Z3_BLOCK, Z3_BLOCK, 4.0 },
+					gap = { 1.0, 3.3, 6.7 },
+					quant = Z3_BLOCK,
+					cover = 0.35, -- выведено: средняя ширина / шаг
+				},
+			},
+		},
+		plants = {
+			{
+				model = "CloudTree",
+				at = "foot",
+				x = 38.3,
+				z = { 30 },
+				zRight = { 24 },
+				side = "both",
+				p = {
+					inner = 30.7,
+					trunk = 3.0,
+					clear = 5, -- у дерева f0450 x 455: 4–6
+					clearRight = 12.3, -- у дерева f0450 x 618 (кадр сравнения смотрит на правую стену)
+					height = { 12, 13.3 },
+					top = { 17.3, 24 }, -- верх кроны от пола (§3.5): у дерева x 618 — 22.3–24, крона ниже 12
+					length = { 17.3, 22.7 },
+					colors = { crown = "BD3A91", lit = "DA53B2", trunk = "2F0913" },
+				},
+			},
+			{
+				model = "Pagoda",
+				at = 1,
+				x = 45,
+				z = { 14 },
+				zRight = { 36 },
+				side = "both",
+				p = { ball = { 12, 16 }, colors = { crown = "BD3A91", trunk = "2F0913" } },
+			},
+			{
+				model = "Pagoda",
+				at = 2,
+				x = 64,
+				z = { 36 },
+				side = "left",
+				p = { ball = { 14, 18 }, colors = { crown = "BD3A91", trunk = "2F0913" } },
+			},
+			{
+				model = "Pagoda",
+				at = 3,
+				x = 83,
+				z = { 10 },
+				side = "right",
+				p = { ball = { 16, 22 }, colors = { crown = "BD3A91", trunk = "2F0913" } },
+			},
+			{
+				model = "BlockBush",
+				at = "foot",
+				x = 33.3,
+				z = { 8 },
+				side = "left",
+				p = { width = { 4, 4.7 }, height = 3.5, colors = { a = "BD3A91", b = "A41470" } },
+			},
+			{
+				model = "BlockBush",
+				at = "foot",
+				x = 37,
+				z = { 42 },
+				side = "right",
+				p = { width = { 2.7, 2.7 }, height = 1.6, colors = { a = "3C941A", b = "0A5E00" } },
+			},
+		},
+		camera = {
+			x = -24,
+			y = 11.3,
+			yaw = -45,
+			pitch = 10,
+			fov = 70,
+			z = 16, -- сдвиг кратен клетке 16: точно — по сетке ev_450_lattice.png (§3.8)
+			zLong = 16,
+			note = "f0450: 16 от левой стены, взгляд 45° вправо, вверх 10°",
+		},
+	} :: Theme,
+
+	-- §4: C03 «ночной грибной», k = 4/3 (допущение §4.0, вопрос §7-1)
+	[4] = {
+		zone = 4,
+		name = "Свалка IV",
+		video = "C03",
+		k = 4 / 3,
+		seed = 404,
+		cell = 16,
+		floor = { "8AA019", "677C0D" },
+		free = 24.5,
+		tiers = {
+			{ face = 40, top = 37.3, layer = 2.7, detail = true, drips = "moss" }, -- 9 рядов по 4.0 + мох
+			{ face = 54.7, top = 70.7, layer = 2.7, detail = true, drips = "moss" },
+			{ face = 69.3, top = 102.7, layer = 2.7, drips = "moss" }, -- отступ и высота — допущение (§4.9-2)
+		},
+		wall = {
+			bond = "full", -- сплошные ряды во всю длину, вертикальных швов нет
+			tones = { "0C001C", "160025", "220225" },
+			row = 4.0,
+			cycle = { "0C001C", "160025", "220225", "160025" },
+			bottom = "08001C",
+			depth = 0.8,
+			plain = "160025",
+		},
+		holes = {
+			size = { 0.8, 1.5 },
+			wRange = { 0.7, 0.9 },
+			hRange = { 1.1, 2.0 },
+			per100 = { 2.15, 2.85 }, -- 2.5 ± 15 %
+			color = "030018",
+		},
+		patches = { w = { 4, 4 }, h = { 1.3, 1.3 }, per100 = 0.75, color = "1A3016", tee = 1 }, -- мох «Т»
+		layer = {
+			color = "172B1B",
+			lit = "233A25",
+			drips = {
+				moss = { -- ступеньки 0.67; ширина 1.3–2.7 (изредка 4); ниже слоя 1.3–2.7 (до 3.6); шаг мед. 4.7
+					len = { 1.34, 2.0, 3.35 },
+					width = { 1.34, 2.0, 4.0 },
+					gap = { 0.67, 2.7, 5.4 },
+					quant = 0.67,
+					cover = 0.5,
+					steps = 0.5,
+				},
+			},
+		},
+		plants = {
+			-- у подножия левой стены (§4.5), z — от входа (z_l)
+			{
+				model = "Mushroom",
+				at = "foot",
+				x = 36,
+				z = { 2 },
+				side = "left",
+				p = { -- M1: шляпка из 4–5 колец, белый низ
+					height = 6.5,
+					width = 7.1,
+					under = 3.7,
+					stem = 1.8,
+					rings = 4,
+					colors = { cap = "84272B", under = "8761C7", stem = "8761C7" },
+				},
+			},
+			{
+				model = "Mushroom",
+				at = "foot",
+				x = 35,
+				z = { 12 },
+				side = "left",
+				p = { -- M2: красный в белых пятнах, листья у основания
+					height = 3.5,
+					width = 3.9,
+					under = 1.9,
+					stem = 1.0,
+					spots = 3,
+					leaves = true,
+					colors = { cap = "B0002B", under = "8761C7", stem = "8761C7", spot = "9D6FC4", leaf = "1A3016" },
+				},
+			},
+			{
+				model = "StepBush",
+				at = "foot",
+				x = 34.5,
+				z = { 17.6 },
+				side = "left",
+				p = { height = 9.9, width = 10.4, flowers = 4, colors = { leaf = "264225", flower = "894C21" } },
+			},
+			{
+				model = "FlowerCubes",
+				at = "foot",
+				x = 36,
+				z = { 26.5 }, -- было 27.7: вслед за сдвигом гигантских грибов, чтобы не входить в ножку
+				side = "left",
+				p = { height = 2.7, width = 4.1, colors = { flower = "4952BE", stem = "1A3016" } },
+			},
+			{
+				model = "GiantMushroom",
+				at = "foot",
+				x = 35,
+				z = { 34.6 }, -- сдвиг: шляпка 21–48 не нависает над зоной 5
+				side = "left",
+				p = {
+					stemH = 14.7,
+					stems = { 5.5, 5.5 },
+					gap = 0.3,
+					capLen = 26.7,
+					inner = 24.5,
+					outer = 39.6,
+					capH = 9,
+					colors = { cap = "BB0135", rim = "9D6FC4", stem = "8762C6" },
+				},
+			},
+			{
+				model = "RoundBush",
+				at = "foot",
+				x = 29.4,
+				z = { 40 },
+				side = "left",
+				p = { height = 5.5, width = 7.9, colors = { leaf = "27393A" } },
+			},
+			{
+				model = "Mushroom",
+				at = "foot",
+				x = 35,
+				z = { 44 },
+				side = "left",
+				p = { -- M3: бурая шляпка
+					height = 6.5,
+					width = 5.3,
+					under = 4.2,
+					stem = 1.5,
+					colors = { cap = "862650", under = "75214E", stem = "5B4F91" },
+				},
+			},
+			-- правая сторона: огромный гриб у подножия (сдвиг к стене, §6.5) и мелочь у основания
+			{
+				model = "HugeMushroom",
+				at = "foot",
+				x = 32,
+				z = { 36 },
+				side = "right",
+				p = {
+					height = 58.7,
+					stem = 7,
+					inner = 24.6,
+					outer = 39.5,
+					caps = { 18, 15, 12, 9 },
+					colors = { cap = "620000", belt = "523659", stem = "8762C6" },
+				},
+			},
+			{
+				model = "Mushroom",
+				at = "foot",
+				x = 37,
+				z = { 25 },
+				side = "right",
+				p = {
+					height = 3.5,
+					width = 3.9,
+					under = 1.9,
+					stem = 1.0,
+					spots = 3,
+					colors = { cap = "B0002B", under = "8761C7", stem = "8761C7", spot = "9D6FC4" },
+				},
+			},
+			{
+				model = "FlowerCubes",
+				at = "foot",
+				x = 37,
+				z = { 46 },
+				side = "right",
+				p = { height = 2.7, width = 4.1, colors = { flower = "4952BE", stem = "1A3016" } },
+			},
+			{
+				model = "RoundBush",
+				at = "foot",
+				x = 34,
+				z = { 18 },
+				side = "right",
+				p = { height = 5.5, width = 7.9, colors = { leaf = "27393A" } },
+			},
+			-- на уступах левой стены (у самой кромки)
+			{
+				model = "Mushroom",
+				at = 1,
+				x = 44.5,
+				z = { 9 },
+				side = "left",
+				p = {
+					height = 5.9,
+					width = 8.0,
+					under = 3.0,
+					stem = 1.6,
+					spots = 4,
+					colors = { cap = "A3074E", under = "8149A0", stem = "8149A0", spot = "8149A0" },
+				},
+			},
+			{
+				model = "Mushroom",
+				at = 1,
+				x = 44.5,
+				z = { 17.5 },
+				side = "left",
+				p = { -- оранжевая шляпка: в кадре 872E51 (ночной свет), материал оранжевый — калибровка
+					height = 4.9,
+					width = 7.9,
+					under = 2.6,
+					stem = 1.4,
+					colors = { cap = "C8641E", under = "864DA7", stem = "864DA7" },
+				},
+			},
+			{
+				model = "Mushroom",
+				at = 1,
+				x = 43.8,
+				z = { 44 },
+				side = "left",
+				p = {
+					height = 4.7,
+					width = 6.7,
+					under = 2.4,
+					stem = 1.3,
+					spots = 3,
+					colors = { cap = "B60D6B", under = "8D56BA", stem = "8D56BA", spot = "8D56BA" },
+				},
+			},
+			{
+				model = "Mushroom",
+				at = 2,
+				x = 59.5,
+				z = { 13 },
+				side = "left",
+				p = {
+					height = 8.4,
+					width = 10.1,
+					under = 4.4,
+					stem = 2.0,
+					colors = { cap = "742E5B", under = "6D4393", stem = "6D4393" },
+				},
+			},
+		},
+		camera = {
+			x = 21.3,
+			y = 11.3,
+			yaw = 43,
+			pitch = 10,
+			fov = 67,
+			z = 2 - 23.6, -- M1 на 23.6 впереди вдоль оси (§4.8): камера ещё в зоне 3
+			zLong = 48 + 2 - 23.6,
+			note = "f0185: 61.3 от левой стены, взгляд 43° к ней, вверх 10°",
+		},
+	} :: Theme,
+}
+
+-- Тема каньона зоны по номеру (nil — у зоны нет каньона по видео).
+function CanyonThemes.Of(index: number): Theme?
+	return CanyonThemes.Zones[index]
+end
+
+return CanyonThemes

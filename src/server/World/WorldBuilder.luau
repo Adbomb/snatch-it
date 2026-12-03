@@ -6,8 +6,11 @@
 -- Воду вокруг острова строит BuildWater (Terrain; только в Play), под музеями — без воды по объёму хранилищ (D48-C);
 -- в плите травы — проёмы под хранилищами. Участки-музеи с полем качалки строит PlotService.
 -- Совпадающих граней у разных деталей нет (D36): трава обрывов, свесы и «натёки» лежат встык или с выступом.
+-- Зоны 1–4 трассы — каньоны по видео владельца (docs/LEVELS_VIDEO_SPEC.md): пол клеткой зоны, стены, слой, подтёки и
+-- растения строит World/Models/Canyon по теме зоны (TrackThemes.Canyon); на z этих зон вместо переднего обрыва — плато
+-- их последнего яруса до края острова (§6.7), клетка paintCanyon на них не ставится.
 -- Зависит от MapLayout, ModelBuilder, Palette, Studs, Hologram, Signs, World/Models/*, GameConfig, ZonePatterns,
--- Config/MuseumLayout.
+-- Config/MuseumLayout, TrackThemes.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +26,7 @@ local ModelBuilder = require(World.ModelBuilder)
 local Palette = require(World.Palette)
 local Signs = require(World.Signs)
 local Studs = require(World.Studs)
+local Canyon = require(World.Models.Canyon)
 local FleaMarket = require(World.Models.FleaMarket)
 local SubwayStation = require(World.Models.SubwayStation)
 local Junkyard = require(World.Models.Junkyard)
@@ -31,6 +35,7 @@ local GlacierHall = require(World.Models.GlacierHall)
 local Shops = require(World.Models.Shops)
 local Tree = require(World.Models.Tree)
 local TrackThemes = require(World.TrackThemes)
+local CanyonThemes = require(World.CanyonThemes)
 local ZoneDecor = require(World.Models.ZoneDecor)
 
 local B = ModelBuilder.Brick
@@ -163,6 +168,19 @@ local function drips(
 	end
 end
 
+-- Мировая z конца зон-каньонов по видео (зоны 1, 2, … подряд с темой TrackThemes.Canyon); 0 — таких зон нет. На этих z
+-- передний обрыв не строится: его место занимают стены и плато каньонов.
+local function canyonEnd(): number
+	local z = 0
+	for index = 1, #GameConfig.Zones do
+		if not TrackThemes.Canyon(index) then
+			break
+		end
+		z = MapLayout.ZoneStartZ(index + 1)
+	end
+	return z
+end
+
 -- Обрывы вокруг безопасной зоны и коридора. Земляные блоки не перекрываются; трава поверху — по их следу,
 -- свесы травы (lip) — отдельными полосами вдоль открытых граней, обрезанными так, чтобы не накладываться.
 local function buildCliffs(parent: Instance)
@@ -172,6 +190,7 @@ local function buildCliffs(parent: Instance)
 	local D, HI, LO, L = c.terrace, c.height, c.low, c.lip
 	local ZE = MapLayout.ZonesEnd
 	local OX = SX + D + c.outer
+	local CE = canyonEnd() -- до этой z передний обрыв — стены каньонов зон 1–4
 	local deep = { variant = DEEP, name = "CanyonWall" }
 	local dirt, grass = Palette.CliffDirt, Palette.CliffGrass
 	local bricks: { ModelBuilder.Brick } = {}
@@ -194,19 +213,21 @@ local function buildCliffs(parent: Instance)
 		block(x0, x1, 0, SZ + D, LO, c.lowGrass)
 		x0, x1 = X(SX + D, OX)
 		block(x0, x1, 0, SZ + D + c.outer, HI, c.grass)
-		-- Передний обрыв: от коридора до края острова, вдоль всего коридора.
+		-- Передний обрыв: от коридора до края острова, вдоль коридора (кроме зон-каньонов).
 		x0, x1 = X(CX, OX)
-		block(x0, x1, ZE - c.outer, 0, HI, c.grass)
+		block(x0, x1, ZE - c.outer, CE, HI, c.grass)
 
 		-- Свесы травы: боковая терраса, боковой верхний обрыв, передний обрыв со стороны поля, стенка коридора.
 		x0, x1 = X(SX - L, SX)
 		table.insert(bricks, box(x0, x1, LO, LO + c.lowGrass, 0, SZ - L, grass))
 		x0, x1 = X(SX + D - L, SX + D)
 		table.insert(bricks, box(x0, x1, HI, HI + c.grass, L, SZ + D - L, grass))
-		x0, x1 = X(CX, SX + D)
-		table.insert(bricks, box(x0, x1, HI, HI + c.grass, 0, L, grass))
+		if CE == 0 then
+			x0, x1 = X(CX, SX + D)
+			table.insert(bricks, box(x0, x1, HI, HI + c.grass, 0, L, grass))
+		end
 		x0, x1 = X(CX - L, CX)
-		table.insert(bricks, box(x0, x1, HI, HI + c.grass, ZE + L, 0, grass))
+		table.insert(bricks, box(x0, x1, HI, HI + c.grass, ZE + L, CE, grass))
 	end
 	table.insert(bricks, box(-SX, SX, LO, LO + c.lowGrass, SZ - L, SZ, grass))
 	table.insert(bricks, box(-(SX + D), SX + D, HI, HI + c.grass, SZ + D - L, SZ + D, grass))
@@ -229,8 +250,19 @@ local function buildCliffs(parent: Instance)
 		drips(bricks, random, "z", 0, SZ, s * SX, -s, LO, 4)
 		drips(bricks, random, "z", 0, SZ + D, s * (SX + D), -s, HI, 6)
 		local a, b = math.min(s * CX, s * (SX + D)), math.max(s * CX, s * (SX + D))
-		drips(bricks, random, "x", a, b, 0, 1, HI, 8)
-		drips(bricks, random, "z", ZE, 0, s * CX, -s, HI, 8)
+		-- у зон-каньонов натёки не ставятся, но случайные числа тратятся те же: натёки зон 5+ — как раньше
+		local front: { ModelBuilder.Brick } = {}
+		drips(front, random, "x", a, b, 0, 1, HI, 8)
+		local wall: { ModelBuilder.Brick } = {}
+		drips(wall, random, "z", ZE, 0, s * CX, -s, HI, 8)
+		if CE == 0 then
+			table.move(front, 1, #front, #bricks + 1, bricks)
+		end
+		for _, brick in wall do
+			if brick.cframe.Position.Z - brick.size.Z / 2 < CE then
+				table.insert(bricks, brick)
+			end
+		end
 	end
 	ModelBuilder.Build("Cliffs", bricks).Parent = f
 
@@ -479,7 +511,8 @@ local function buildThrowEdge(parent: Instance)
 	model.Parent = parent
 end
 
--- Крупная клетка на стенах каньона (как на снимках референса): узор поверх земли на всех гранях стен.
+-- Крупная клетка на стенах каньона (как на снимках референса): узор поверх земли на всех гранях стен. Детали каньонов
+-- зон 1–4 (World/Models/Canyon) называются иначе — на них клетки нет (в видео её нет, §0.5).
 local WALL_TILES = Color3.fromHex("6E4022")
 local function paintCanyon(map: Instance)
 	for _, d in map:GetDescendants() do
@@ -504,27 +537,70 @@ end
 -- бокам), вид — свой у каждой зоны (World/TrackThemes): цвет пола, стены каньона и трава уступов, у стен — деревья
 -- с кронами из кубов, кактусы, лёд или мрамор с золотом. Середина (|x| < 24) пустая; надписей и построек нет.
 local TRACK_TILE = 4
+
+-- Верх соседа зоны-каньона по X над полом трассы (§6.3, §6.4): каньон — его ярусы; зона трассы без каньона — уступ до
+-- прежнего обрыва и передний обрыв; перед зоной 1 — безопасная зона (поле, нижняя терраса, боковой обрыв).
+local function neighborProfile(index: number): { Canyon.Segment }
+	local c = MapLayout.Cliff
+	local SX, D = MapLayout.SafeZone.halfX, c.terrace
+	local OX = SX + D + c.outer
+	local TH, CX = MapLayout.TrackHalf, MapLayout.CorridorHalf
+	if index < 1 then
+		return {
+			{ x0 = TH, x1 = SX, top = H.Ground - H.Path },
+			{ x0 = SX, x1 = SX + D, top = c.low + c.lowGrass - H.Path },
+			{ x0 = SX + D, x1 = OX, top = c.height + c.grass - H.Path },
+		}
+	end
+	if TrackThemes.Canyon(index) then
+		return Canyon.Profile(index, OX)
+	end
+	return {
+		{ x0 = TH, x1 = CX, top = MapLayout.Terrace + H.Ground - H.Path },
+		{ x0 = CX, x1 = OX, top = c.height + c.grass - H.Path },
+	}
+end
+
+-- Опции Canyon для зоны index на карте.
+function WorldBuilder.CanyonOptions(index: number): Canyon.Options
+	local c = MapLayout.Cliff
+	return {
+		start = MapLayout.ZoneStartZ(index),
+		floorY = H.Path,
+		low = H.Track - GROUND - CanyonThemes.Build.Sink,
+		outer = MapLayout.SafeZone.halfX + c.terrace + c.outer,
+		length = MapLayout.ZoneLength(index),
+		prev = neighborProfile(index - 1),
+		next = neighborProfile(index + 1),
+	}
+end
+
 local function buildTrack(index: number, zone: any, parent: Instance)
 	local theme = TrackThemes.Of(zone.id)
+	local canyon = TrackThemes.Canyon(index) -- зоны 1–4: каньон по видео владельца
 	local start, length = MapLayout.ZoneStartZ(index), MapLayout.ZoneLength(index)
 	local half = MapLayout.TrackHalf
 	local z0, z1 = start - length, start
-	local tiles: { ModelBuilder.Brick } = {}
-	local row = 0
-	local z = z0
-	while z < z1 - 1e-3 do
-		local column = 0
-		local x = -half
-		while x < half - 1e-3 do
-			local color = if (row + column) % 2 == 0 then theme.floor else theme.light
-			table.insert(tiles, box(x, x + TRACK_TILE, H.Path - SLAB, H.Path, z, z + TRACK_TILE, color))
-			x += TRACK_TILE
-			column += 1
+	if canyon then
+		Canyon.Build(index, parent, WorldBuilder.CanyonOptions(index))
+	else
+		local tiles: { ModelBuilder.Brick } = {}
+		local row = 0
+		local z = z0
+		while z < z1 - 1e-3 do
+			local column = 0
+			local x = -half
+			while x < half - 1e-3 do
+				local color = if (row + column) % 2 == 0 then theme.floor else theme.light
+				table.insert(tiles, box(x, x + TRACK_TILE, H.Path - SLAB, H.Path, z, z + TRACK_TILE, color))
+				x += TRACK_TILE
+				column += 1
+			end
+			z += TRACK_TILE
+			row += 1
 		end
-		z += TRACK_TILE
-		row += 1
+		ModelBuilder.Build("Floor", tiles).Parent = parent
 	end
-	ModelBuilder.Build("Floor", tiles).Parent = parent
 	if index > 1 then
 		local line = Instance.new("Part")
 		line.Name = "Border"
@@ -535,9 +611,15 @@ local function buildTrack(index: number, zone: any, parent: Instance)
 		line.CastShadow = false
 		line.Material = Enum.Material.SmoothPlastic
 		line.Color = Palette.White
-		line.Size = Vector3.new(half * 2, 0.12, 0.6)
+		-- у каньона — не доходя до выступающих блоков кладки стен и до торца травы у подножия (иначе грани совпали
+		-- бы с их торцами)
+		local reach = if canyon then half - 2 * CanyonThemes.Build.ToneOut else half
+		line.Size = Vector3.new(reach * 2, 0.12, 0.6)
 		line.CFrame = CFrame.new(0, H.Path + 0.06, start)
 		line.Parent = parent
+	end
+	if canyon then
+		return
 	end
 
 	-- уступы по бокам: стены каньона этой зоны, сверху трава со свесами и натёками

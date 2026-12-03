@@ -2,6 +2,13 @@
 -- ColorCorrection к профилю, при выходе — к исходным настройкам места (запомнены при запуске). Только у этого клиента.
 -- У зоны с Aurora — мягкое северное сияние: бледные полупрозрачные ленты высоко за ледником, медленно колышутся,
 -- появляются и гаснут вместе со светом (лучи Beam без текстуры на невидимых опорах, только у клиента).
+-- Зоны 1–4 (каньоны по видео, docs/LEVELS_VIDEO_SPEC.md §x.6): солнце по направлению профиля (ClockTime и
+-- GeographicLatitude подбираются по Lighting:GetSunDirection и запоминаются), облака Terrain (Clouds), скайбокс
+-- зоны (только когда ZoneAtmosphere.SkyboxEnabled и id заданы), частицы (светящиеся шарики, лепестки, светлячки) и
+-- острова в небе — детали этого клиента в модели workspace.ZoneScene, только у текущей зоны; острова двигаются вместе
+-- с камерой (без параллакса), частицы «camera» — вокруг камеры, «zone» — на месте над трассой зоны.
+-- Hold(index, frame) — держать вид зоны index независимо от зоны под игроком (кадры сравнения DevCanyonController,
+-- frame — вход зоны: длинная зона вне карты); Hold(nil) — снова по зоне под игроком.
 -- Зона под игроком — ZoneController.Changed, координаты зоны — по её полу (ZoneController.Bounds).
 -- Зависит от Config/ZoneAtmosphere, Controllers/ZoneController.
 
@@ -16,14 +23,25 @@ local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
 
 local ZoneAtmosphereController = {}
 
-local LIGHT_KEYS = { "Ambient", "OutdoorAmbient", "ExposureCompensation" }
-local ATMOSPHERE_KEYS = { "Color", "Decay", "Density", "Haze", "Glare" }
+local LIGHT_KEYS =
+	{ "Ambient", "OutdoorAmbient", "ExposureCompensation", "Brightness", "ClockTime", "GeographicLatitude" }
+local ATMOSPHERE_KEYS = { "Color", "Decay", "Density", "Offset", "Haze", "Glare" }
 local CC_KEYS = { "TintColor", "Brightness", "Contrast", "Saturation" }
+local CLOUD_KEYS = { "Cover", "Density", "Color" }
+local SKY_FACES = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
 
 local base: ZoneAtmosphere.Profile = {}
 local atmosphere: Atmosphere? = nil
 local correction: ColorCorrectionEffect? = nil
+local clouds: Clouds? = nil
+local baseClouds: { [string]: any }? = nil -- облака места (nil — своих не было: создаём выключенными)
+local placeSky: Sky? = nil
+local zoneSky: Sky? = nil
 local tweens: { Tween } = {}
+
+local current: number? = nil -- зона под игроком
+local held: number? = nil
+local heldFrame: CFrame? = nil
 
 local aurora: Model? = nil
 local auroraZone: number? = nil
@@ -33,6 +51,7 @@ local auroraTarget = 0
 local function remember()
 	atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	placeSky = Lighting:FindFirstChildOfClass("Sky")
 	for _, key in LIGHT_KEYS do
 		(base :: any)[key] = (Lighting :: any)[key]
 	end
@@ -50,19 +69,130 @@ local function remember()
 		end
 		base.ColorCorrection = c
 	end
+	clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if clouds then
+		local c: { [string]: any } = { Enabled = clouds.Enabled }
+		for _, key in CLOUD_KEYS do
+			c[key] = (clouds :: any)[key]
+		end
+		baseClouds = c
+	end
 end
 
-local function tween(target: Instance, goal: { [string]: any })
+local function tween(target: Instance, goal: { [string]: any }): Tween?
 	if next(goal) == nil then
-		return
+		return nil
 	end
 	local t = TweenService:Create(target, TweenInfo.new(ZoneAtmosphere.Fade, Enum.EasingStyle.Sine), goal)
 	table.insert(tweens, t)
 	t:Play()
+	return t
+end
+
+-- ── Солнце ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+local sunCache: { [number]: { number } } = {}
+
+-- ClockTime и GeographicLatitude, при которых Lighting:GetSunDirection() ближе всего к dir: перебор по сетке, затем
+-- уточнение рядом с лучшим (свойства Lighting ставятся на время подбора и возвращаются в том же кадре).
+local function sunFor(index: number, dir: Vector3): (number, number)
+	local cached = sunCache[index]
+	if cached then
+		return cached[1], cached[2]
+	end
+	local want = dir.Unit
+	local saveTime, saveLat = Lighting.ClockTime, Lighting.GeographicLatitude
+	local best, bestTime, bestLat = -2, saveTime, saveLat
+	local function try(t: number, lat: number)
+		t, lat = t % 24, math.clamp(lat, -90, 90)
+		Lighting.ClockTime, Lighting.GeographicLatitude = t, lat
+		local d = Lighting:GetSunDirection():Dot(want)
+		if d > best then
+			best, bestTime, bestLat = d, t, lat
+		end
+	end
+	for t = 0, 23.5, 0.5 do
+		for lat = -90, 90, 5 do
+			try(t, lat)
+		end
+	end
+	local t0, lat0 = bestTime, bestLat
+	for dt = -0.5, 0.5, 0.05 do
+		for dl = -5, 5, 0.5 do
+			try(t0 + dt, lat0 + dl)
+		end
+	end
+	Lighting.ClockTime, Lighting.GeographicLatitude = saveTime, saveLat
+	sunCache[index] = { bestTime, bestLat }
+	return bestTime, bestLat
+end
+
+-- ── Облака и небо ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+local function applyClouds(profile: ZoneAtmosphere.Profile)
+	local want = profile.Sky and profile.Sky.clouds
+	if want then
+		if not clouds then
+			local c = Instance.new("Clouds")
+			c.Cover = 0
+			c.Enabled = false
+			c.Parent = workspace.Terrain
+			clouds = c
+		end
+		local c = clouds :: Clouds
+		c.Enabled = true
+		tween(c, { Cover = want.Cover, Density = want.Density, Color = want.Color })
+	elseif clouds then
+		local c = clouds :: Clouds
+		if baseClouds then
+			c.Enabled = baseClouds.Enabled
+			tween(c, { Cover = baseClouds.Cover, Density = baseClouds.Density, Color = baseClouds.Color })
+		elseif c.Enabled then
+			local t = tween(c, { Cover = 0 })
+			if t then
+				t.Completed:Connect(function(state)
+					if state == Enum.PlaybackState.Completed then
+						c.Enabled = false
+					end
+				end)
+			end
+		end
+	end
+end
+
+-- Скайбокс зоны: только при SkyboxEnabled и всех шести id; иначе — небо места.
+local function applySky(profile: ZoneAtmosphere.Profile)
+	local faces = profile.Sky and profile.Sky.skybox
+	local ready = ZoneAtmosphere.SkyboxEnabled and faces ~= nil
+	if ready and faces then
+		for _, face in SKY_FACES do
+			if (faces[face] or "") == "" then
+				ready = false
+			end
+		end
+	end
+	if zoneSky then
+		zoneSky:Destroy()
+		zoneSky = nil
+	end
+	if ready and faces then
+		local sky = Instance.new("Sky")
+		sky.Name = "ZoneSky"
+		for _, face in SKY_FACES do
+			(sky :: any)[face] = faces[face]
+		end
+		if placeSky then
+			placeSky.Parent = nil
+		end
+		sky.Parent = Lighting
+		zoneSky = sky
+	elseif placeSky and placeSky.Parent ~= Lighting then
+		placeSky.Parent = Lighting
+	end
 end
 
 -- Свет к профилю: заданные ключи — из профиля, остальные — исходные.
-local function apply(profile: ZoneAtmosphere.Profile?)
+local function apply(index: number?, profile: ZoneAtmosphere.Profile?)
 	for _, t in tweens do
 		t:Cancel()
 	end
@@ -71,6 +201,9 @@ local function apply(profile: ZoneAtmosphere.Profile?)
 	local goal = {}
 	for _, key in LIGHT_KEYS do
 		goal[key] = (p :: any)[key] or (base :: any)[key]
+	end
+	if p.Sun and index then
+		goal.ClockTime, goal.GeographicLatitude = sunFor(index, p.Sun.dir)
 	end
 	tween(Lighting, goal)
 	if atmosphere and base.Atmosphere then
@@ -87,7 +220,11 @@ local function apply(profile: ZoneAtmosphere.Profile?)
 		end
 		tween(correction, g)
 	end
+	applyClouds(p)
+	applySky(p)
 end
+
+-- ── Сияние ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 -- Прозрачность вдоль ленты: концы невидимы, середина — mid (с поправкой на проявленность shown).
 local function fade(mid: number, shown: number): NumberSequence
@@ -197,21 +334,337 @@ local function animateAurora(dt: number)
 	end
 end
 
-local function onZone(index: number?)
+-- ── Частицы и острова зоны ──────────────────────────────────────────────────────────────────────────────────────────
+
+type Mote = { parts: { BasePart }, home: Vector3, phase: number, spin: number }
+type IslandPiece = { part: BasePart, at: CFrame }
+type IslandRig = { offset: Vector3, pieces: { IslandPiece } }
+type Scene = {
+	index: number,
+	model: Model,
+	cfg: ZoneAtmosphere.Particles?,
+	motes: { Mote },
+	islands: { IslandRig },
+	visible: { { part: BasePart, alpha: number } }, -- прозрачность детали при полной проявленности
+	shown: number,
+	target: number,
+}
+
+local scenes: { Scene } = {}
+
+local function piece(model: Model, shape: Enum.PartType, size: Vector3, color: Color3, neon: boolean?): Part
+	local p = Instance.new("Part")
+	p.Shape = shape
+	p.Size = size
+	p.Color = color
+	p.Material = if neon then Enum.Material.Neon else Enum.Material.Plastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Transparency = 1
+	p.Parent = model
+	return p
+end
+
+local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- ось цилиндра вертикально
+
+-- Остров из ≤ 12 деталей: перевёрнутый конус (4 диска книзу уже) или округлая скала (3 диска), верх травы и растение.
+local function buildIsland(scene: Scene, isl: ZoneAtmosphere.Island)
+	local W = 2 * isl.dist * math.tan(math.rad(isl.width) / 2)
+	local H = W * isl.height
+	local yaw, pitch = math.rad(isl.yaw), math.rad(isl.pitch)
+	local dir = Vector3.new(math.sin(yaw) * math.cos(pitch), math.sin(pitch), -math.cos(yaw) * math.cos(pitch))
+	local rig: IslandRig = { offset = dir * isl.dist, pieces = {} }
+	local function add(shape: Enum.PartType, size: Vector3, at: CFrame, color: Color3)
+		table.insert(rig.pieces, { part = piece(scene.model, shape, size, color), at = at })
+	end
+	local rock2 = isl.rock2 or isl.rock
+	local radii = if isl.kind == "round" then { 0.8, 1, 0.75 } else { 1, 0.74, 0.48, 0.22 }
+	local h = H / #radii
+	for k, r in radii do
+		local y = -(k - 0.5) * h -- верх острова — у начала координат, диски вниз
+		local d = W * r
+		add(
+			Enum.PartType.Cylinder,
+			Vector3.new(h, d, d),
+			CFrame.new(0, y, 0) * UPRIGHT,
+			if k % 2 == 1 then rock2 else isl.rock
+		)
+	end
+	if isl.top then
+		add(
+			Enum.PartType.Cylinder,
+			Vector3.new(H * 0.06, W * 1.02, W * 1.02),
+			CFrame.new(0, H * 0.03, 0) * UPRIGHT,
+			isl.top
+		)
+	end
+	local colors = isl.plantColors or { isl.rock }
+	local c1, c2 = colors[1], colors[#colors]
+	local u = W * 0.1
+	if isl.plant == "Palm" then
+		add(Enum.PartType.Block, Vector3.new(u * 0.5, u * 3.2, u * 0.5), CFrame.new(u, u * 1.6, 0), c1)
+		for k = 0, 3 do
+			local a = k * math.pi / 2
+			add(
+				Enum.PartType.Block,
+				Vector3.new(u * 2.4, u * 0.25, u * 0.7),
+				CFrame.new(u, u * 3.2, 0)
+					* CFrame.Angles(0, a, 0)
+					* CFrame.new(u * 1.1, 0, 0)
+					* CFrame.Angles(0, 0, -0.35),
+				c2
+			)
+		end
+	elseif isl.plant == "Mushroom" then
+		add(Enum.PartType.Cylinder, Vector3.new(u * 1.6, u * 0.9, u * 0.9), CFrame.new(0, u * 0.8, 0) * UPRIGHT, c1)
+		add(Enum.PartType.Cylinder, Vector3.new(u * 0.9, u * 3, u * 3), CFrame.new(0, u * 2, 0) * UPRIGHT, c2)
+	elseif isl.plant == "Crystals" then
+		add(
+			Enum.PartType.Block,
+			Vector3.new(u * 0.9, u * 3, u * 0.9),
+			CFrame.new(-u, u * 1.4, 0) * CFrame.Angles(0, 0, 0.25),
+			c1
+		)
+		add(
+			Enum.PartType.Block,
+			Vector3.new(u * 0.8, u * 2.2, u * 0.8),
+			CFrame.new(u, u * 1, u * 0.5) * CFrame.Angles(0.2, 0, -0.3),
+			c1
+		)
+	elseif isl.plant == "Tuft" then
+		for k = -1, 1 do
+			add(
+				Enum.PartType.Block,
+				Vector3.new(u * 0.5, u * (2 - math.abs(k) * 0.6), u * 0.5),
+				CFrame.new(k * u * 0.7, u, 0) * CFrame.Angles(0, 0, -k * 0.35),
+				c1
+			)
+		end
+	end
+	for _, pc in rig.pieces do
+		table.insert(scene.visible, { part = pc.part, alpha = 0 })
+	end
+	table.insert(scene.islands, rig)
+end
+
+-- Частицы: «zone» — на своих местах над трассой зоны (frame — вход зоны на уровне пола, −Z — вглубь), «camera» —
+-- смещения в коробке вокруг камеры.
+local function buildMotes(scene: Scene, cfg: ZoneAtmosphere.Particles, frame: CFrame?)
+	if cfg.space == "zone" and not (frame and cfg.area) then
+		return -- вход зоны неизвестен: «zone»-частицы не ставятся (иначе повисли бы у начала координат)
+	end
+	local rng = Random.new(cfg.seed)
+	for i = 1, cfg.count do
+		local color = cfg.colors[(i - 1) % #cfg.colors + 1]
+		local size = rng:NextNumber(cfg.core[1], cfg.core[#cfg.core])
+		local parts: { BasePart } = {}
+		if cfg.kind == "Petals" then
+			local p = piece(scene.model, Enum.PartType.Block, Vector3.new(size, 0.08, size), color)
+			table.insert(parts, p)
+			table.insert(scene.visible, { part = p, alpha = 0 })
+		else
+			local p = piece(scene.model, Enum.PartType.Ball, Vector3.one * size, color, true)
+			table.insert(parts, p)
+			table.insert(scene.visible, { part = p, alpha = 0 })
+			if cfg.halo then
+				local glow = if cfg.glow then cfg.glow[(i - 1) % #cfg.glow + 1] else color
+				local hs = rng:NextNumber(cfg.halo[1], cfg.halo[#cfg.halo])
+				local h = piece(scene.model, Enum.PartType.Ball, Vector3.one * hs, glow, true)
+				table.insert(parts, h)
+				table.insert(scene.visible, { part = h, alpha = cfg.haloTransparency or 0.7 })
+			end
+		end
+		local home: Vector3
+		if cfg.space == "zone" and frame and cfg.area then
+			local a = cfg.area
+			local local3 = Vector3.new(
+				rng:NextNumber(a.x[1], a.x[2]),
+				rng:NextNumber(a.y[1], a.y[2]),
+				-rng:NextNumber(a.l[1], a.l[2])
+			)
+			home = frame:PointToWorldSpace(local3)
+		else
+			local box = cfg.box or Vector3.new(80, 40, 80)
+			home = Vector3.new(
+				rng:NextNumber(-0.5, 0.5) * box.X,
+				rng:NextNumber(-0.5, 0.5) * box.Y,
+				rng:NextNumber(-0.5, 0.5) * box.Z
+			)
+		end
+		table.insert(
+			scene.motes,
+			{ parts = parts, home = home, phase = rng:NextNumber(0, 2 * math.pi), spin = cfg.spin or 0 }
+		)
+	end
+end
+
+-- Вход зоны index (на уровне пола): из ZoneController.Bounds или кадра Hold.
+local function zoneFrame(index: number): CFrame?
+	if held == index and heldFrame then
+		return heldFrame
+	end
+	local min, max = ZoneController.Bounds(index)
+	if not min or not max then
+		return nil
+	end
+	return CFrame.new((min.X + max.X) / 2, min.Y, max.Z)
+end
+
+local function buildScene(index: number, profile: ZoneAtmosphere.Profile)
+	if not profile.Particles and not profile.Islands then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = "ZoneScene"
+	model.Archivable = false
+	local scene: Scene = {
+		index = index,
+		model = model,
+		cfg = profile.Particles,
+		motes = {},
+		islands = {},
+		visible = {},
+		shown = 0,
+		target = 1,
+	}
+	if profile.Particles then
+		buildMotes(scene, profile.Particles, zoneFrame(index))
+	end
+	for _, isl in profile.Islands or {} do
+		buildIsland(scene, isl)
+	end
+	model.Parent = workspace
+	table.insert(scenes, scene)
+end
+
+-- Положение по смещению home в коробке box вокруг камеры (заворачивается: частицы всегда рядом).
+local function wrap(v: Vector3, box: Vector3): Vector3
+	local function w(x: number, s: number): number
+		return (x + s / 2) % s - s / 2
+	end
+	return Vector3.new(w(v.X, box.X), w(v.Y, box.Y), w(v.Z, box.Z))
+end
+
+local function animateScenes(dt: number)
+	if #scenes == 0 then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	local t = os.clock()
+	local parts: { BasePart } = {}
+	local frames: { CFrame } = {}
+	for i = #scenes, 1, -1 do
+		local scene = scenes[i]
+		local was = scene.shown
+		scene.shown += math.clamp(scene.target - scene.shown, -dt / ZoneAtmosphere.Fade, dt / ZoneAtmosphere.Fade)
+		if scene.shown ~= was then
+			for _, v in scene.visible do
+				v.part.Transparency = 1 - (1 - v.alpha) * scene.shown
+			end
+		end
+		if scene.shown <= 0 and scene.target <= 0 then
+			scene.model:Destroy()
+			table.remove(scenes, i)
+			continue
+		end
+		local cfg = scene.cfg
+		for _, mote in scene.motes do
+			local at: Vector3
+			if cfg and cfg.space == "camera" then
+				local drift = (cfg.drift or Vector3.zero) * t
+				local sway = (cfg.wobble or 0)
+					* Vector3.new(
+						math.sin(t * 0.6 + mote.phase),
+						math.sin(t * 0.45 + mote.phase * 1.3) * 0.5,
+						math.cos(t * 0.5 + mote.phase)
+					)
+				at = eye + wrap(mote.home + drift + sway, cfg.box or Vector3.new(80, 40, 80))
+			else
+				at = mote.home
+			end
+			local turn = if mote.spin ~= 0
+				then CFrame.Angles(t * mote.spin + mote.phase, t * mote.spin * 0.7, mote.phase)
+				else CFrame.new()
+			for _, part in mote.parts do
+				table.insert(parts, part)
+				table.insert(frames, CFrame.new(at) * turn)
+			end
+		end
+		for _, rig in scene.islands do
+			local root = CFrame.new(eye + rig.offset)
+			for _, pc in rig.pieces do
+				table.insert(parts, pc.part)
+				table.insert(frames, root * pc.at)
+			end
+		end
+	end
+	if #parts > 0 then
+		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+-- ── Смена зоны ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+local function show(index: number?)
 	local profile = if index then ZoneAtmosphere.Profiles[index] else nil
-	apply(profile)
+	apply(index, profile)
 	if profile and profile.Aurora and index then
 		buildAurora(index)
 		auroraTarget = 1
 	else
 		auroraTarget = 0
 	end
+	-- частицы и острова: прежняя сцена гаснет, новая проявляется
+	for _, scene in scenes do
+		if scene.index ~= index then
+			scene.target = 0
+		end
+	end
+	local has = false
+	for _, scene in scenes do
+		if scene.index == index and scene.target > 0 then
+			has = true
+		end
+	end
+	if profile and index and not has then
+		buildScene(index, profile)
+	end
+end
+
+local function onZone(index: number?)
+	current = index
+	if held == nil then
+		show(index)
+	end
+end
+
+-- Держать вид зоны index (кадры сравнения): frame — вход зоны на уровне пола (длинная зона вне карты); nil — снова
+-- по зоне под игроком.
+function ZoneAtmosphereController.Hold(index: number?, frame: CFrame?)
+	if index == held and frame == heldFrame then
+		return
+	end
+	-- сцена зоны строится заново: у длинной зоны частицы «zone» стоят над ней, а не над зоной карты
+	for _, scene in scenes do
+		scene.target = 0
+		scene.index = -1
+	end
+	held, heldFrame = index, frame
+	show(if index then index else current)
 end
 
 function ZoneAtmosphereController.Init()
 	remember()
 	ZoneController.Changed:Connect(onZone)
 	RunService.Heartbeat:Connect(animateAurora)
+	RunService.RenderStepped:Connect(animateScenes)
 end
 
 return ZoneAtmosphereController

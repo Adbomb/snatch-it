@@ -10,6 +10,11 @@
 --   Battle(userId, slot) → бой настоящим персонажем с псом за предмет слота (показ анимаций)
 --   BossState(state) → состояние пса для показа анимаций
 --   Showroom(boss?, origin?) → все предметы коллекции босса в ряд (папка __Showroom, только показ)
+--   Каньоны зон 1–4 по видео (docs/LEVELS_VIDEO_SPEC.md §8 п.4–5) — командами атрибутом (DevTools.Canyon):
+--   «CanyonLong <N> [копий] | off» — длинная зона: вид зоны N повторён подряд (по умолчанию 5 × 48 = 240 н) вне острова
+--   (x = CanyonThemes.Long.Origin), папка workspace.__CanyonLong (не сохраняется в место);
+--   «CanyonCam <userId> <N> <long|map> | <userId> off» — камера кадра сравнения §x.8 у игрока (DevCanyonController):
+--   long — в длинной зоне, map — в настоящей зоне N карты; свет, небо, частицы и острова — зоны N.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -274,6 +279,8 @@ function DevTools.Init()
 				or command == "TowerStats"
 			then
 				return DevTools.Tower(words)
+			elseif command == "CanyonLong" or command == "CanyonCam" then
+				return DevTools.Canyon(words)
 			elseif command == "GiveCoins" then
 				local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 				if not player then
@@ -726,6 +733,78 @@ function DevTools.Tower(words: { string }): any
 		return if ok then "переставлен" else reason
 	end
 	return "неизвестная команда"
+end
+
+-- ── Каньоны зон 1–4 по видео: длинная зона и камера кадра сравнения (только Studio DevMode) ──────────────────────
+function DevTools.Canyon(words: { string }): any
+	local World = ServerScriptService.Server.World
+	local Canyon = require(World.Models.Canyon)
+	local CanyonThemes = require(World.CanyonThemes)
+	local H = MapLayout.Heights
+	local c = MapLayout.Cliff
+	local outer = MapLayout.SafeZone.halfX + c.terrace + c.outer
+	local origin = CanyonThemes.Long.Origin
+	if words[1] == "CanyonLong" then
+		local old = workspace:FindFirstChild("__CanyonLong")
+		if old then
+			old:Destroy()
+		end
+		if words[2] == "off" then
+			return "длинная зона убрана"
+		end
+		local index = tonumber(words[2]) or 0
+		if not CanyonThemes.Of(index) then
+			return "нет каньона у зоны " .. tostring(words[2]) .. " (есть 1–4)"
+		end
+		local copies = math.clamp(math.floor(tonumber(words[3]) or CanyonThemes.Long.Copies), 1, 10)
+		local folder = Instance.new("Folder")
+		folder.Name = "__CanyonLong"
+		folder.Archivable = false
+		folder:SetAttribute("Zone", index)
+		folder.Parent = workspace
+		local low = require(World.WorldBuilder).CanyonOptions(index).low -- низ стен — как у карты
+		local total = Canyon.BuildLong(index, copies, folder, H.Path, low, outer, origin)
+		return ("зона %d × %d (%d н) у x = %d: деталей %d"):format(
+			index,
+			copies,
+			copies * MapLayout.ZoneSize,
+			origin,
+			total
+		)
+	end
+	local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+	if not player then
+		return "нет игрока"
+	end
+	if words[3] == "off" then
+		player:SetAttribute("DevCanyonCam", nil)
+		player:SetAttribute("DevCanyonZone", nil)
+		player:SetAttribute("DevCanyonOrigin", nil)
+		player:SetAttribute("DevCanyonFov", nil)
+		return "камера снята"
+	end
+	local index = tonumber(words[3]) or 0
+	if not CanyonThemes.Of(index) then
+		return "нет каньона у зоны " .. tostring(words[3]) .. " (есть 1–4)"
+	end
+	local mode = if words[4] == "map" then "map" else "long"
+	local note = ""
+	local start, originX = 0, origin
+	if mode == "map" then
+		start, originX = MapLayout.ZoneStartZ(index), 0
+	else
+		local long = workspace:FindFirstChild("__CanyonLong")
+		if not long or long:GetAttribute("Zone") ~= index then
+			note = " (длинной зоны " .. index .. " нет: «CanyonLong " .. index .. "»)"
+		end
+	end
+	local cframe, fov = Canyon.Camera(index, mode, start, H.Path, originX)
+	-- сначала зона и вход (их читает DevCanyonController по смене DevCanyonCam)
+	player:SetAttribute("DevCanyonZone", index)
+	player:SetAttribute("DevCanyonOrigin", CFrame.new(originX, H.Path, start))
+	player:SetAttribute("DevCanyonFov", fov)
+	player:SetAttribute("DevCanyonCam", cframe)
+	return ("камера зоны %d (%s) у %s, FOV %d%s"):format(index, mode, tostring(cframe.Position), fov, note)
 end
 
 return DevTools

@@ -2,10 +2,13 @@
 -- пола и то, что стоит у стен; середина трассы пустая. Начало — зелень, как на снимках референса; дальше зоны
 -- заметно разные (полы — насыщенные, владелец 2026-11-28: в полёте блёклые): Пустыня — песок и кактусы, Ледник — лёд и снег, Джунгли — густая листва, Банк — тёмный мрамор и
 -- золото; у зон 8–10 пока только цвет (свет зон — Config/ZoneAtmosphere у клиента). Только данные и кирпичи декора;
--- строит World/WorldBuilder.buildTrack. Зависит от ModelBuilder, Palette.
+-- строит World/WorldBuilder.buildTrack. Зоны 1–4 (Свалка I–IV) — каньоны по видео владельца: их тема ищется по НОМЕРУ
+-- зоны (TrackThemes.Canyon → World/CanyonThemes, поля §0.5 docs/LEVELS_VIDEO_SPEC.md), а не по id, — до трассы 40 зон
+-- зоны 1–4 карты — это Junk/Flea/Subway/Desert. Зависит от ModelBuilder, Palette, CanyonThemes.
 
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local CanyonThemes = require(ServerScriptService.Server.World.CanyonThemes)
 local ModelBuilder = require(ServerScriptService.Server.World.ModelBuilder)
 local Palette = require(ServerScriptService.Server.World.Palette)
 
@@ -54,6 +57,11 @@ local THEMES: { [string]: Theme } = {
 -- Тема зоны по её id (GameConfig.Zones); неизвестная — зелень.
 function TrackThemes.Of(zoneId: string): Theme
 	return THEMES[zoneId] or THEMES.Junk
+end
+
+-- Каньон зоны по НОМЕРУ (1–4 — Свалка I–IV по видео; nil — у зоны каньона нет, строится по теме Of).
+function TrackThemes.Canyon(index: number): CanyonThemes.Theme?
+	return CanyonThemes.Of(index)
 end
 
 -- Дерево с широкой кроной из кубов (как на снимках референса): толстый ствол из блоков, наверху два-три больших
