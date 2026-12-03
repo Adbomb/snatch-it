@@ -1165,6 +1165,24 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   `FloorPlate.Radius(width, reach)` (`reach` — след ног из `adopt`, полоса `Show.FootBand`). Камера такта у жестов
   с `Gag.View` поворачивается на Yaw к стороне цветка, пока летит выброс, и за Back с возвращается (`D79.gagEye`;
   в `Card` — от `viewAt`). Позы Автомата и Верблюжонка сами опускают кулак/копыто до 0.1 ниже верха плиты.
+- **Экран, втягивание, звук по ступени (D79 шаги 4–6, 2026-12-03)**:
+  - `World/CaptureGrade` — всё, что сцена делает с экраном: свой ColorCorrection «CaptureGrade» (тон `CaptureVfx.Grade
+    [ступень]`, создаётся лениво), цветные края `ThrowHud.Vignette(тон, цвет)` (эпичная пульсирует в такт шагам
+    `CapturePov.OnStep`), вспышки по плану ступени с бюджетом (`Admit`: ≤ `UITokens.Throw.FlashPerSecond` = 3 в
+    секунду, полноэкранная — не чаще `FlashFullEvery`, иначе по краям или импульс яркости < 0.1), травма-тряска
+    (trauma² × MaxAngle/MaxShift, `Shake`), часы сцены (`Slow`, `Freeze`, `TimeScale`; `Mark("Reveal")` — замедление
+    эпичной, `Mark("Click")` — остановка кадра `Tiers[*].HitStop`), лучи `CaptureEpic.Spotlights` с `spin`, прежний
+    `Mood`. «Меньше вспышек / тряски» — `CaptureVfx.Comfort` + `SetComfort` (в меню настроек пока нет). Прежний путь
+    (`Scene.Pov = false`) Grade не включает. `restore()` → `Grade.Clear()`.
+  - Втягивание: ступень из сцены (`scene.stage`); обычная и редкая — луч держит `Pull × PullLead`, затем присед,
+    спираль, хлопок за `Tiers[*].Pull`, качания `CaptureScene.Rock` (те же числа, что метки Wobble1…/Click шкалы),
+    щелчок + `After`; эпичная — позы сопротивления (`Show.Capture.Brace`). Сплющивание щелчка `Squash` с `Overshoot`
+    (в настоящем времени — и в остановке кадра), `LovibumModel.Place` держит низ.
+  - `World/CaptureCues` (`D79.Cues`) — звук по меткам, не по времени от удара: `Plan(tier, floor)` (якорь — ближайшая
+    сработавшая метка), `Mark`, пропуск касанием глушит прошедшие подсказки; `Sounds.SceneMutes` глушат прежние
+    отдельные звуки показа в первом акте, `Sounds.SceneFade` — затухание на переходе ко второму акту и в конце.
+  - Конец показа: `STEPS.Fade` после `restore()` снова ставит цветное затемнение — иначе кадр обычной камеры между
+    двумя цветными (мигание, найдено `scripts/review/flash_check.py`).
 - **Сцена записей (только Studio)** — DevTools «MonsterStage <userId> <предмет> <режим> [с]» → атрибуты игрока
   `DevStage`/`DevStageAt` → `Controllers/DevStageController` (копия из ItemPreviews без uid, свои клипы и камера;
   режимы front / 34 / side / back / face / turn / run / eyes / off). Числа — `GameConfig.DevStage`.
