@@ -4,8 +4,9 @@
 -- MusicFade; пусто — тишина. Все треки — в SoundGroup «Музыка»: Duck приглушает её под акцентами показа (удар
 -- раскрытия, фанфары, «ПОЙМАН!» — GameConfig.Sounds.ShowMix), громкость треков при этом не трогается.
 -- Лобби (дизайнер 2026-11-29): 3–4 трека по очереди (Sounds.LobbyPlaylist) с паузами Sounds.LobbyPause, на 6 дБ тише;
--- кнопка «Музыка: вкл/выкл» в меню слева (выбор — до выхода из игры).
--- Зависит от GameConfig, UI/MenuHud, UI/HudIcons.
+-- вкл/выкл — переключатель «Музыка» в окне «Настройки» (D80, Controllers/SettingsController: сохраняется в профиле и
+-- зовёт SetEnabled).
+-- Зависит от GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -195,30 +196,8 @@ function MusicController.IsEnabled(): boolean
 	return enabled
 end
 
--- Кнопка «Музыка» в меню слева: значок — нота или перечёркнутая нота.
-local function addButton()
-	local Client = script.Parent.Parent
-	local MenuHud = require(Client:WaitForChild("UI"):WaitForChild("MenuHud"))
-	local HudIcons = require(Client:WaitForChild("UI"):WaitForChild("HudIcons"))
-	local onImage = HudIcons.Get("MusicOn")
-	local offImage = HudIcons.Get("MusicOff")
-	local button: GuiButton
-	button = MenuHud.Add("Music", "Музыка", "purple", 5, function()
-		MusicController.SetEnabled(not enabled)
-		local from, to = if enabled then offImage else onImage, if enabled then onImage else offImage
-		for _, d in button:GetDescendants() do
-			if d:IsA("ImageLabel") and d.Image == from then
-				d.Image = to
-			end
-		end
-		button:SetAttribute("Label", if enabled then "Музыка: вкл" else "Музыка: выкл")
-	end, { icon = "MusicOn" })
-	button:SetAttribute("Label", "Музыка: вкл")
-end
-
 function MusicController.Init()
 	MusicController.Play("Lobby", Sounds.MusicFade.Back)
-	task.spawn(addButton)
 end
 
 return MusicController

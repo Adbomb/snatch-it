@@ -54,6 +54,9 @@ Remotes.Names = {
 	-- сервер → игроку: { ok, plot, index, reason? }. Окно лифта открывает OpenWindow("Elevator", участок).
 	ElevatorGo = "ElevatorGo",
 	ElevatorResult = "ElevatorResult",
+	-- D80, настройки игрока: клиент → сервер: (ключ "LessFlashes" | "LessShake", значение boolean) — «поставь так»;
+	-- сервер (Services/SettingsService) пишет профиль и отвечает атрибутами игрока LessFlashes / LessShake.
+	SettingsAction = "SettingsAction",
 }
 
 function Remotes.CreateAll()

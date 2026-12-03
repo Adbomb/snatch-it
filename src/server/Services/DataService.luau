@@ -14,6 +14,8 @@
 -- (TowerRules.Migrate / Normalize); у обычных профилей (нет tower и builtAt) ничего не создаётся. Построенный
 -- экземпляр нельзя поставить на постамент, удалить общей функцией или передать прежней кражей экспоната — проверка
 -- здесь, в одном месте для всех служб (SetItemPlace, ReplaceInSlot, RemoveItem, TransferItem).
+-- D80: настройки игрока Settings (Settings / SetSetting) — без смены схемы: поле добавляет Reconcile, запись проверяет
+-- Settings при каждом чтении.
 -- Зависит от Vendor/ProfileStore, ProfileTemplate, GameConfig, Config/Items, Shared/Inventory, Shared/CatchRules,
 -- Shared/DefenseRules, Shared/MuseumRules, Shared/TutorialRules, Shared/TowerRules, Util/TransferJournal,
 -- Util/TowerMode, Util/Log.
@@ -888,6 +890,47 @@ function DataService.Throw(player: Player): any
 		t.autoSell = nil
 	end
 	return t
+end
+
+-- ── Настройки игрока (D80) ─────────────────────────────────────────────────────────────────────────────────────────
+
+-- Настройки игрока, проверенные: { LessFlashes, LessShake } — только ключи ProfileTemplate.Settings, значения boolean
+-- (нет поля или не та запись — значение по умолчанию; чужие ключи убираются). nil — профиль не загружен.
+function DataService.Settings(player: Player): { [string]: boolean }?
+	local data = DataService.GetData(player)
+	if not data then
+		return nil
+	end
+	local settings = data.Settings
+	if type(settings) ~= "table" then
+		settings = {}
+		data.Settings = settings
+	end
+	for key in settings do
+		if ProfileTemplate.Settings[key] == nil then
+			settings[key] = nil
+		end
+	end
+	for key, default in ProfileTemplate.Settings do
+		if type(settings[key]) ~= "boolean" then
+			settings[key] = default
+		end
+	end
+	return settings
+end
+
+-- Записать одну настройку: key — ключ ProfileTemplate.Settings, value — boolean. Без yield. false — отказ (профиль не
+-- загружен, чужой ключ или не тот тип).
+function DataService.SetSetting(player: Player, key: any, value: any): boolean
+	if type(key) ~= "string" or ProfileTemplate.Settings[key] == nil or type(value) ~= "boolean" then
+		return false
+	end
+	local settings = DataService.Settings(player)
+	if not settings then
+		return false
+	end
+	settings[key] = value
+	return true
 end
 
 -- ── Обучение (D55) ─────────────────────────────────────────────────────────────────────────────────────────

@@ -69,6 +69,7 @@ local CreatureRigs = require(ReplicatedStorage.Shared.Config.CreatureRigs)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local CatchService = require(Server.Services.CatchService)
 local ShopService = require(Server.Services.ShopService)
+local SettingsService = require(Server.Services.SettingsService)
 local TutorialService = require(Server.Services.TutorialService)
 
 local TEST_ITEM = "Moai" -- Common из коллекции босса 1 (D40)
@@ -8818,6 +8819,154 @@ test(
 			check(not (arg(bad)), "/fight " .. bad .. " принят")
 		end
 		check(#GameConfig.Zones == 10, "зон не 10: " .. #GameConfig.Zones)
+	end
+)
+
+-- ── D80: настройки игрока «Меньше вспышек» и «Меньше тряски» (Services/SettingsService) ──────────────────────────
+
+-- Пауза, после которой ограничитель частоты настроек снова пропускает запрос (отказ — только из-за проверки).
+local function settingsPause()
+	task.wait(1.1 / GameConfig.RateLimits.Settings)
+end
+
+test(
+	"D80 настройки: по умолчанию выкл.; профиль до D80 и испорченная запись — значения по умолчанию",
+	function(A)
+		check(
+			ProfileTemplate.Settings.LessFlashes == false and ProfileTemplate.Settings.LessShake == false,
+			"в шаблоне профиля настройки не выкл."
+		)
+		local settings = DataService.Settings(A)
+		check(
+			settings ~= nil and settings.LessFlashes == false and settings.LessShake == false,
+			"новый профиль: настройки не выкл."
+		)
+		check(
+			ProfileTemplate.Settings.Music == true and settings.Music == true and A:GetAttribute("Music") == true,
+			"новый профиль: музыка не включена"
+		)
+		check(
+			A:GetAttribute("LessFlashes") == false and A:GetAttribute("LessShake") == false,
+			"при входе атрибуты LessFlashes / LessShake не выставлены"
+		)
+		local data = DataService.GetData(A)
+		data.Settings = nil -- профиль до D80
+		settings = DataService.Settings(A)
+		check(
+			type(data.Settings) == "table" and settings.LessFlashes == false and settings.LessShake == false,
+			"профиль без Settings не получил значения по умолчанию"
+		)
+		data.Settings = { LessFlashes = "да", LessShake = 1, Junk = true }
+		settings = DataService.Settings(A)
+		check(
+			settings.LessFlashes == false and settings.LessShake == false and settings.Junk == nil,
+			"испорченная запись Settings не исправлена"
+		)
+		data.Settings = "мусор"
+		check(DataService.Settings(A).LessShake == false, "Settings не таблица — не исправлено")
+	end
+)
+
+test(
+	"D80 настройки: переключатели пишутся в профиль и атрибуты, сохраняются после повторного входа",
+	function(A, B, ctx)
+		local act = SettingsService.Handlers.Action
+		check(act(A, "LessFlashes", true), "«Меньше вспышек» не принято")
+		check(
+			DataService.GetData(A).Settings.LessFlashes == true and A:GetAttribute("LessFlashes") == true,
+			"«Меньше вспышек»: профиль или атрибут не включены"
+		)
+		check(act(A, "LessShake", true), "«Меньше тряски» не принято")
+		check(
+			DataService.GetData(A).Settings.LessShake == true and A:GetAttribute("LessShake") == true,
+			"«Меньше тряски»: профиль или атрибут не включены"
+		)
+		check(
+			B:GetAttribute("LessFlashes") == false and DataService.Settings(B).LessFlashes == false,
+			"настройка A попала к B"
+		)
+		check(act(A, "LessFlashes", false), "выключение не принято")
+		check(
+			DataService.GetData(A).Settings.LessFlashes == false and A:GetAttribute("LessFlashes") == false,
+			"«Меньше вспышек» не выключилось"
+		)
+		local userId = A.UserId
+		leave(A)
+		local again = TestPlayer.new("Тест_A_снова")
+		again.UserId = userId
+		ctx.track(again)
+		check(join(again), "A не вошёл повторно")
+		check(
+			again:GetAttribute("LessFlashes") == false and again:GetAttribute("LessShake") == true,
+			"после повторного входа атрибуты не из профиля"
+		)
+		check(
+			DataService.Settings(again).LessShake == true,
+			"после повторного входа «Меньше тряски» не сохранилось"
+		)
+	end
+)
+
+test(
+	"D80 настройки: чужой ключ, не boolean, NaN и пустые аргументы — отказ, профиль не меняется",
+	function(A)
+		local act = SettingsService.Handlers.Action
+		local bad = {
+			{ "Coins", true },
+			{ "coins", true },
+			{ "lessflashes", true },
+			{ "LessFlashes", "true" },
+			{ "LessFlashes", 1 },
+			{ "LessFlashes", 0 / 0 },
+			{ "LessFlashes", nil },
+			{ nil, true },
+			{ {}, true },
+			{ 1, true },
+		}
+		local coins = DataService.GetData(A).coins
+		for _, case in bad do
+			settingsPause()
+			check(
+				not act(A, case[1], case[2]),
+				("принято: %s = %s"):format(tostring(case[1]), tostring(case[2]))
+			)
+			local settings = DataService.Settings(A)
+			check(
+				settings.LessFlashes == false and settings.LessShake == false,
+				"отказ изменил настройки"
+			)
+			check(A:GetAttribute("LessFlashes") == false, "отказ изменил атрибут")
+		end
+		local data = DataService.GetData(A)
+		check(data.coins == coins and data.Coins == nil, "отказ записал чужое поле профиля")
+		check(not DataService.SetSetting(A, "coins", true), "DataService.SetSetting принял чужой ключ")
+		check(not DataService.SetSetting(A, "LessShake", "да"), "DataService.SetSetting принял не boolean")
+		settingsPause()
+		check(act(A, "LessShake", true), "после отказов верный запрос не принят")
+	end
+)
+
+test(
+	"D80 настройки: частые запросы — не больше RateLimits.Settings в секунду",
+	function(A, _B, ctx)
+		local act = SettingsService.Handlers.Action
+		local rate = GameConfig.RateLimits.Settings
+		local sent, accepted = rate * 5, 0
+		for i = 1, sent do
+			if act(A, "LessShake", i % 2 == 1) then
+				accepted += 1
+			end
+		end
+		ctx.note(
+			("подряд принято %d из %d (предел %d в секунду)"):format(accepted, sent, rate)
+		)
+		check(accepted >= 1 and accepted <= rate + 1, ("принято %d из %d подряд"):format(accepted, sent))
+		check(
+			A:GetAttribute("LessShake") == DataService.Settings(A).LessShake,
+			"атрибут разошёлся с профилем"
+		)
+		settingsPause()
+		check(act(A, "LessFlashes", true), "после паузы запрос не принят")
 	end
 )
 

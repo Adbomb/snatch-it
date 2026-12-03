@@ -1,6 +1,7 @@
 -- Шаблон профиля игрока строго по DESIGN.md §2 (schema = 2: + сила и уровень гантели, D30; schema = 3: единый
 -- инвентарь D46 — проверка записей items, Shared/Inventory; schema = 4: Ловибумы и обучение D55 — Shared/CatchRules,
--- Shared/TutorialRules; schema = 5: запас защиты по уровням музея D56 — Shared/DefenseRules.Normalize).
+-- Shared/TutorialRules; schema = 5: запас защиты по уровням музея D56 — Shared/DefenseRules.Normalize). Поля без
+-- миграции (добавляет Reconcile, схема не меняется): throw (D75), Settings (D80).
 -- Используется DataService: новые профили и Reconcile. Ни от чего не зависит.
 
 return {
@@ -26,4 +27,7 @@ return {
 	-- Бросок вдаль (D75): рекорд дальности, м; боссы (Z<зона> → количество); roof — зона босса на крыше;
 	-- autoSell — фильтр авто-продажи { creature, floor, duplicates } или пусто (DataService.Throw проверяет запись).
 	throw = { record = 0, bosses = {} },
+	-- Настройки игрока (D80): «Меньше вспышек» и «Меньше тряски» — по умолчанию выкл. Ключи этой таблицы — весь список
+	-- настроек, которые клиент может менять (Services/SettingsService, DataService.SetSetting); значения — только boolean.
+	Settings = { Music = true, LessFlashes = false, LessShake = false },
 }

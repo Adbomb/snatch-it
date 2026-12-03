@@ -579,9 +579,10 @@ GameConfig.Sounds = {
 			{ at = "Wobble3", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
 			{ at = "Click", dt = 0, id = "rbxassetid://130060304152882", volume = 0.7 },
 		},
-		-- второй акт: дорожка ShowBoss, её удары и StingCaught — как сейчас; джингл босса — после «ПОЙМАН!»
+		-- второй акт: дорожка ShowBoss, её удары и StingCaught — как сейчас; джингл босса — после «ПОЙМАН!»; hold — звучит
+		-- до конца (не дольше Throw.Show.BossAct.Jingle.Max), карточка босса держится, пока он играет (D80)
 		Boss = {
-			{ at = "Caught", dt = 0.5, id = "rbxassetid://9043656149", volume = 0.7 },
+			{ at = "Caught", dt = 0.5, id = "rbxassetid://9043656149", volume = 0.7, hold = true },
 		},
 	},
 	-- D79 шаг 6: в первом акте новой сцены эти отдельные звуки показа (Capture.*) молчат — их место заняли подсказки
@@ -591,6 +592,7 @@ GameConfig.Sounds = {
 		StingGold = true, StingMythic = true, StingDiamond = true },
 	-- Затухание звучащих подсказок, с: Switch — переход ко второму акту (джингл первого акта не тянется под «ЧТО-ТО
 	-- ЕЩЁ…»), End — конец показа (хвост джингла уходит под возвращение музыки лобби). [наше], проверить в Studio.
+	-- Пропуск касанием во втором акте гасит джингл босса быстрее — Throw.Show.BossAct.Jingle.Skip (D80).
 	SceneFade = { Switch = 0.25, End = 1.5 },
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
 	Training = { Pop = "rbxassetid://75325620068296", LevelUp = "rbxassetid://77164079651537" },
@@ -639,6 +641,7 @@ GameConfig.RateLimits = {
 	TowerBuild = 4, -- «Построить этаж» (этап B, режим башни DEV)
 	Elevator = 3, -- запросы лифта (этап B)
 	Throw = 6, -- действия броска вдаль (D75): шкала, нажатие, продажа
+	Settings = 4, -- переключатели окна «Настройки» (D80)
 }
 
 -- Музей-небоскрёб (этап B, docs/TOWER_PLAN.md v3): технический прототип только в Studio с DevMode, для явно

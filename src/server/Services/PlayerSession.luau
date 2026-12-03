@@ -3,7 +3,8 @@
 -- Этап B: игрок в режиме башни DEV (Util/TowerMode — только Studio, явно включённые) вместо музея получает башню
 -- (TowerService.LoadTower / UnloadTower); у остальных вход и выход не меняются.
 -- Зависит от CarryService, DataService, GymService, MuseumService, PlotService, InventoryService, TheftService, DefenseService,
--- VaultService, ShopService и TutorialService (D55), TowerService, Util/TowerMode, Util/Notify, Util/Log.
+-- VaultService, ShopService и TutorialService (D55), SettingsService (D80), TowerService, Util/TowerMode, Util/Notify,
+-- Util/Log.
 
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -18,6 +19,7 @@ local TheftService = require(Server.Services.TheftService)
 local DefenseService = require(Server.Services.DefenseService)
 local VaultService = require(Server.Services.VaultService)
 local ShopService = require(Server.Services.ShopService)
+local SettingsService = require(Server.Services.SettingsService)
 local TutorialService = require(Server.Services.TutorialService)
 local TowerService = require(Server.Services.TowerService)
 local Log = require(Server.Util.Log)
@@ -70,6 +72,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	DefenseService.OnPlayerLoaded(player) -- поставленное к ещё не прошедшей ночи — снова в запасе
 	DefenseService.Sync(player)
 	ShopService.Sync(player) -- запас Ловибумов и доступность магазина (D55)
+	SettingsService.Sync(player) -- «Меньше вспышек» и «Меньше тряски» — атрибутами игрока (D80)
 	TutorialService.OnPlayerLoaded(player) -- обязательное обучение новичка (D55)
 	Notify.Send(
 		player,

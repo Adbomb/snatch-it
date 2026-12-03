@@ -309,6 +309,7 @@ UITokens.HudIcons = {
 	Shop = { glyph = "Main/Shopping Cart/Shopping Cart White" }, -- «Магазин» Ловибумов (D55)
 	Museum = { glyph = "rbxassetid://107254124592158" }, -- кнопка меню и шапка окна «Улучшение музея» (D56)
 	OwnerTest = { glyph = "Main/Settings/Settings White" }, -- кнопка «Тест» владельца
+	Settings = { glyph = "Main/Settings/Settings White" }, -- кнопка меню и шапка окна «Настройки» (D80): шестерёнка
 	-- кнопка «Музыка: вкл/выкл» (дизайнер 2026-11-29): нота и перечёркнутая нота (CheckUIIcons Music_ON/OFF White)
 	MusicOn = { glyph = "rbxassetid://124909269599181" },
 	MusicOff = { glyph = "rbxassetid://71111059841853" },
@@ -381,10 +382,10 @@ UITokens.MenuHud = {
 		Inventaire = "blue",
 		Museum = "orange",
 		Defense = "red",
-		Music = "purple",
+		Settings = "gray",
 		OwnerTest = "teal",
 	},
-	Order = { Shop = 1, Inventaire = 2, Museum = 3, Defense = 4, Music = 5, OwnerTest = 9 },
+	Order = { Shop = 1, Inventaire = 2, Museum = 3, Defense = 4, Settings = 5, OwnerTest = 9 },
 	EdgeGap = 8, -- px экрана: от столбика до кнопок Roblox сверху и до монет снизу
 }
 
@@ -500,6 +501,31 @@ UITokens.MuseumUpgrade = {
 	Wait = 1.5, -- секунд: после «Улучшить» ждём ответа сервера, повторное нажатие не шлём
 	MessageTime = 4, -- секунд: сколько показывается ответ сервера об отказе
 	Refresh = 0.25, -- секунд: как часто обновляется отсчёт запрета, пока окно открыто
+}
+
+-- Окно «Настройки» (D80, Stud-UI D20; Client/Controllers/SettingsController): серая шапка с шестерёнкой, строки-
+-- переключатели «Меньше вспышек» и «Меньше тряски»: слева название и подсказка, справа кнопка «ВКЛ» (зелёная) /
+-- «ВЫКЛ» (серая). Px опорного экрана 1050 × 620 (масштаб — StudMotion); на маленьком экране окно — по экрану без
+-- Margin, не меньше MinWindow; на касании масштаб не меньше PhoneScale, кнопка не ниже MinTouch px экрана (D32).
+UITokens.Settings = {
+	Window = Vector2.new(600, 0), -- ширина; высота — по строкам (шапка + строки + поля)
+	MinWindow = Vector2.new(420, 0),
+	Margin = 16,
+	PhoneScale = 0.78,
+	MinTouch = 52,
+	Header = "gray", -- как кнопка меню
+	Pad = 14, -- поля корпуса и зазор между строками
+	RowPad = 12, -- поля внутри строки
+	Row = 92, -- высота строки (не меньше кнопки + 2 × RowPad)
+	Button = Vector2.new(140, 56), -- «ВКЛ» / «ВЫКЛ»
+	ButtonText = 26,
+	TitleText = 28, -- «Меньше вспышек»
+	HintText = 18, -- подсказка под названием
+	MinText = 13,
+	Hint = Color3.fromHex("C8D2DC"), -- цвет подсказки
+	TitleGap = 0.55, -- доля высоты строки под названием (остальное — подсказка)
+	HeaderHeight = 80, -- шапка окна Stud-UI (78) + нижний край корпуса (2)
+	Wait = 1.5, -- секунд: после нажатия ждём ответа сервера (атрибут), повторно не шлём
 }
 
 -- Статистика (вид — по референсу владельца 2026-11-17): слева внизу — сила и монеты, цветная 2D-наклейка и число
