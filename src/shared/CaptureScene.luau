@@ -14,11 +14,13 @@
 --   Squash(u)           — сплющивание Ловибума через u секунд после щелчка: (вширь, ввысь).
 -- Проверка — scripts/lune/check_capture_scene.luau.
 -- Зависит от Config/Throw (Show.Scene, Show.Capture, Show.BossAct), Config/CaptureVfx (Grade), Config/Rarities,
--- Config/FloorRarity, Config/UITokens (цвета ступеней, слои раскрытия).
+-- Config/FloorRarity, Config/UITokens (цвета ступеней, слои раскрытия), Config/GameConfig (Sounds.Scene — джингл
+-- босса, D80).
 
 local Config = script.Parent.Config
 local CaptureVfx = require(Config.CaptureVfx)
 local FloorRarity = require(Config.FloorRarity)
+local GameConfig = require(Config.GameConfig)
 local Rarities = require(Config.Rarities)
 local Throw = require(Config.Throw)
 local UITokens = require(Config.UITokens)
@@ -160,7 +162,15 @@ local function bossAct(): ({ [string]: number }, { string })
 	local caught = t3 + try3.Caught * b.Tries[3]
 	mark("Caught", caught) -- «ПОЙМАН!»
 	mark("Card", caught + b.CaughtHold)
-	mark("End", caught + b.CaughtHold + b.Card)
+	-- карточка держится не меньше Card с и, пока звучит джингл босса (подсказка hold на «ПОЙМАН!», D80), — до его
+	-- конца: dt подсказки + длина, не больше Jingle.Max (здесь — по Jingle.Length; в игре — по TimeLength звука)
+	local jingle = 0
+	for _, cue in (GameConfig.Sounds :: any).Scene[CaptureScene.BossTier] or {} do
+		if type(cue) == "table" and cue.hold == true and cue.at == "Caught" then
+			jingle = math.max(jingle, (tonumber(cue.dt) or 0) + math.min(b.Jingle.Length, b.Jingle.Max))
+		end
+	end
+	mark("End", caught + math.max(b.CaughtHold + b.Card, jingle))
 	return marks, order
 end
 

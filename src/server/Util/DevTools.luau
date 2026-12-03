@@ -199,6 +199,7 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет>" |
+	-- "ThrowLand <x> | off" (Ловибум следующего броска — у стены каньона, D80) |
 	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с]" (записи монстров D78).
 	-- Выполняются в потоке этого скрипта (как RunTests),
 	-- ответ — атрибут CommandResult.
@@ -445,6 +446,18 @@ function DevTools.Init()
 					then { period = period, phase = math.clamp(phase, 0, 1) }
 					else nil
 				return if ThrowService.Scale then "ок" else "выкл"
+			elseif command == "ThrowLand" then
+				-- D80 п. 3 (только Studio): «ThrowLand <x> | off» — Ловибум следующего броска ложится в x поперёк трассы
+				-- (±24 — у стены каньона; клиент держит его в пределах каньона): проверка камеры вида сбоку у стены
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
+				local x = tonumber(words[2])
+				ThrowService.ForceLand = if x and x == x and math.abs(x) < 1e4 then x else nil
+				return if ThrowService.ForceLand
+					then ("следующий бросок: x = %g"):format(x :: number)
+					else "выкл"
 			elseif command == "ThrowWalk" or command == "ThrowPress" then
 				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
 				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала

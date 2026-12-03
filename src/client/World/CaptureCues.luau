@@ -12,16 +12,21 @@
 --   Mutes(key)         — отдельный звук показа (ThrowController.sound) молчит: его место заняли подсказки (первый акт,
 --                        Sounds.SceneMutes);
 --   Active(), Tier()   — идёт ли сцена с подсказками и какая ступень;
---   Clear()            — конец показа: звучащее затухает за SceneFade.End, отложенное отменяется;
+--   Holding()          — звучит (или вот-вот вступит) подсказка hold = true: сцена её ждёт (D80 — карточка босса
+--                        держится, пока играет джингл); такая подсказка длиннее Jingle.Max обрезается — затухает
+--                        последние Jingle.Tail с и смолкает ровно через Max с от вступления; длина — TimeLength звука,
+--                        а не загрузился за Jingle.Wait с — Jingle.Length (Throw.Show.BossAct.Jingle);
+--   Clear(fade?)       — конец показа: звучащее затухает за fade с (по умолчанию SceneFade.End; пропуск касанием —
+--                        короче), отложенное отменяется;
 --   SetGroup(group), Preload() — SoundGroup «Показ» и звуки всех подсказок заранее (ThrowController.Init).
 -- Подсказку на метке, которую показ сам не отмечает (не в Fired: Plates, Name, OneIn, метки второго акта кроме Start и
 -- Caught), ведёт ближайшая предыдущая отмеченная метка с задержкой — разницей их времён в Timeline.
 -- Журнал синхрона (OnLog → ThrowController.syncMark → scripts/audio/autocheck.py --synclog): запись
 -- «<метка>+<dt>@Scene<ступень>@<опоздание, с>» — насколько звук вступил позже своей метки (+ dt); в журнале дорожек на
 -- этом месте — позиция дорожки.
--- Hooks — воспроизведение, обрыв, часы и задержка (Lune-проверка подменяет их своими).
+-- Hooks — воспроизведение, обрыв, часы, задержка и длина звука (Lune-проверка подменяет их своими).
 -- Только показ у бросающего: ничего не решает и не шлёт серверу.
--- Зависит от Config/GameConfig (Sounds.Scene, SceneMutes, SceneFade), Shared/CaptureScene.
+-- Зависит от Config/GameConfig (Sounds.Scene, SceneMutes, SceneFade, Throw.Show.BossAct.Jingle), Shared/CaptureScene.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -32,6 +37,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local CaptureScene = require(Shared:WaitForChild("CaptureScene"))
 
 local Sounds = GameConfig.Sounds :: any
+local Jingle = GameConfig.Throw.Show.BossAct.Jingle
 
 local CaptureCues = {}
 
@@ -65,6 +71,7 @@ export type Cue = {
 	id: string,
 	volume: number,
 	stop: string?, -- метка обрыва
+	hold: boolean, -- сцена ждёт конца звука (Holding), длиннее Jingle.Max — обрезается
 }
 
 -- Подсказки ступени tier (этаж floor — для byFloor) по порядку конфига; без метки, якоря или id — пропуск.
@@ -102,6 +109,7 @@ function CaptureCues.Plan(tier: string, floor: string?): { Cue }
 					id = id,
 					volume = if type(cue.volume) == "number" then cue.volume else 1,
 					stop = if marks[cue.stop] ~= nil then cue.stop else nil,
+					hold = cue.hold == true,
 				})
 			end
 		end
@@ -180,13 +188,19 @@ CaptureCues.Hooks = {
 	delay = function(seconds: number, fn: () -> ())
 		task.delay(seconds, fn)
 	end,
+	-- длина звука, с (0 — ещё не загружен)
+	length = function(sound: any): number
+		return if typeof(sound) == "Instance" and sound:IsA("Sound") then sound.TimeLength else 0
+	end,
 }
 
 -- Журнал синхрона: (ключ «<метка>+<dt>», «Scene<ступень>», опоздание, с); nil — не пишется.
 CaptureCues.OnLog = nil :: ((string, string, number) -> ())?
 
 -- ── сцена ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-type Pending = { cue: Cue, dead: boolean }
+-- Подсказка hold: когда должна вступить (due), когда сыграна (firedAt), когда вступила (startedAt), её звук.
+type Hold = { due: number, firedAt: number?, startedAt: number?, sound: any, trimmed: boolean, done: boolean }
+type Pending = { cue: Cue, dead: boolean, hold: Hold? }
 type State = {
 	tier: string,
 	plan: { Cue },
@@ -196,6 +210,7 @@ type State = {
 	fired: { [string]: boolean },
 	pending: { Pending },
 	playing: { [any]: Cue },
+	holds: { Hold },
 }
 
 local current: State? = nil
@@ -205,25 +220,79 @@ local function release(s: State, fade: number)
 	for _, p in s.pending do
 		p.dead = true
 	end
+	for _, h in s.holds do
+		h.done = true
+	end
 	for sound in s.playing do
 		CaptureCues.Hooks.stop(sound, fade)
 	end
 	table.clear(s.playing)
 end
 
-local function fire(s: State, cue: Cue, due: number)
+-- Длина звука подсказки hold, с: TimeLength, а не загружен — Jingle.Length.
+local function holdLength(h: Hold): number
+	local n = if h.sound then CaptureCues.Hooks.length(h.sound) else 0
+	return if type(n) == "number" and n > 0 then n else Jingle.Length
+end
+
+-- Когда смолкнет подсказка hold (часы Hooks.now): от вступления, а не вступила за Jingle.Wait — от своего мига; не
+-- дольше Jingle.Max.
+local function holdEnd(h: Hold): number
+	local length = math.min(holdLength(h), Jingle.Max)
+	local fired = h.firedAt or h.due
+	if h.startedAt and h.startedAt - fired <= Jingle.Wait then
+		return h.startedAt + length
+	end
+	return fired + length
+end
+
+-- Звук hold вступил: длиннее Jingle.Max — затухает последние Tail с и смолкает ровно через Max с от вступления.
+local function trim(s: State, h: Hold)
+	if h.trimmed or not h.sound or not h.startedAt or holdLength(h) <= Jingle.Max then
+		return
+	end
+	h.trimmed = true
+	local sound = h.sound
+	local wait = math.max(0, h.startedAt + Jingle.Max - Jingle.Tail - CaptureCues.Hooks.now())
+	CaptureCues.Hooks.delay(wait, function()
+		if current == s and s.playing[sound] then -- сцена не сменилась и звук не оборван
+			s.playing[sound] = nil
+			CaptureCues.Hooks.stop(sound, Jingle.Tail)
+		end
+	end)
+end
+
+local function fire(s: State, cue: Cue, due: number, hold: Hold?)
 	if current ~= s or (cue.stop and s.fired[cue.stop]) then
+		if hold then
+			hold.done = true
+		end
 		return -- сцена сменилась или метка обрыва уже прошла (пропуск)
 	end
 	local tier = s.tier
+	if hold then
+		hold.firedAt = CaptureCues.Hooks.now()
+	end
 	local sound = CaptureCues.Hooks.play(cue, function(at: number)
 		local log = CaptureCues.OnLog
 		if log then
 			log(("%s+%g"):format(cue.at, cue.dt), "Scene" .. tier, at - due)
 		end
+		if hold and not hold.done then
+			hold.startedAt = at
+			trim(s, hold) -- звук уже известен, если вступил не сразу (по загрузке)
+		end
 	end)
 	if sound then
 		s.playing[sound] = cue
+	end
+	if hold then
+		if sound then
+			hold.sound = sound
+			trim(s, hold) -- вступил сразу (загружен) — звук стал известен только сейчас
+		else
+			hold.done = true
+		end
 	end
 end
 
@@ -246,6 +315,7 @@ function CaptureCues.Begin(tier: string, floor: string?)
 		fired = {},
 		pending = {},
 		playing = {},
+		holds = {},
 	}
 end
 
@@ -278,23 +348,31 @@ function CaptureCues.Mark(mark: string)
 	end
 	if jumped then
 		for _, p in s.pending do
-			if p.cue.time < s.marks[mark] then
+			if p.cue.time < s.marks[mark] and not p.dead then
 				p.dead = true
+				if p.hold then
+					p.hold.done = true
+				end
 			end
 		end
 	end
 	for _, cue in s.plan do
 		if cue.anchor == mark then
 			local due = now + cue.delay
+			local hold: Hold? = nil
+			if cue.hold then
+				hold = { due = due, sound = nil, trimmed = false, done = false }
+				table.insert(s.holds, hold :: Hold)
+			end
 			if cue.delay <= 0 then
-				fire(s, cue, due)
+				fire(s, cue, due, hold)
 			else
-				local entry: Pending = { cue = cue, dead = false }
+				local entry: Pending = { cue = cue, dead = false, hold = hold }
 				table.insert(s.pending, entry)
 				CaptureCues.Hooks.delay(cue.delay, function()
 					if not entry.dead then
 						entry.dead = true
-						fire(s, cue, due)
+						fire(s, cue, due, hold)
 					end
 				end)
 			end
@@ -315,11 +393,26 @@ function CaptureCues.Tier(): string?
 	return if current then current.tier else nil
 end
 
-function CaptureCues.Clear()
+-- Сцена ждёт подсказку hold: она ещё не вступила или звучит (не дольше Jingle.Max; не загрузилась — Jingle.Length).
+function CaptureCues.Holding(): boolean
+	local s = current
+	if not s then
+		return false
+	end
+	local now = CaptureCues.Hooks.now()
+	for _, h in s.holds do
+		if not h.done and now < holdEnd(h) then
+			return true
+		end
+	end
+	return false
+end
+
+function CaptureCues.Clear(fade: number?)
 	local s = current
 	current = nil
 	if s then
-		release(s, Sounds.SceneFade.End)
+		release(s, fade or Sounds.SceneFade.End)
 	end
 end
 

@@ -16,6 +16,8 @@
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, этаж, босс.
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
 -- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
+-- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
+-- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от DataService, BossService (копия босса для показа), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items, Config/FloorRarity,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
@@ -57,6 +59,7 @@ local ThrowService = {}
 ThrowService.Random = nil :: (() -> number)?
 ThrowService.Scale = nil :: { period: number, phase: number }?
 ThrowService.ForceItem = nil :: string?
+ThrowService.ForceLand = nil :: number?
 
 type Session = {
 	player: any,
@@ -275,6 +278,11 @@ local function resolve(session: Session, quality: number)
 		scatter.angle
 	)
 	local landing = { x = x, rollX = rollX, rollZ = rollZ, arc = scatter.arc, bounce = scatter.bounce }
+	local forcedX = ThrowService.ForceLand
+	if forcedX and game:GetService("RunService"):IsStudio() then
+		landing.x, landing.rollX = forcedX, 0 -- только Studio: Ловибум ложится у стены (камера сбоку, D80), один бросок
+		ThrowService.ForceLand = nil
+	end
 	local luck = ThrowRules.Luck(depth)
 	local rarity = ThrowRules.RollCreature(zone, luck, kind, random())
 	local list = pool(zone, rarity)

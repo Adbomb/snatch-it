@@ -16,7 +16,9 @@
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
 -- Треск земли при броске (D77) — World/GroundCrack у ног через Throw.Crack.Delay после нажатия, сила — его качество.
 -- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
--- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, GroundCrack,
+-- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
+-- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
+-- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight, GroundCrack,
 -- FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
 -- FloorRarity, Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
@@ -66,6 +68,10 @@ local D79 = {
 	Grade = require(Client:WaitForChild("World"):WaitForChild("CaptureGrade")),
 	-- звук по меткам сцены (Sounds.Scene) вместо дорожек v5 первого акта (шаг 6)
 	Cues = require(Client:WaitForChild("World"):WaitForChild("CaptureCues")),
+	-- линия взгляда камеры (D80 п. 3): стена или дерево закрывает кадр — другая сторона, выше, ближе
+	Sight = require(Client:WaitForChild("World"):WaitForChild("CaptureSight")),
+	sight = nil :: any, -- поправка кадров раскрытия после добегания (сторона, подъём, предел вылета), выбрана один раз
+	arriveSign = 1, -- сторона вида сбоку: 1 — к бросающему (+Z), −1 — другая (D80)
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
@@ -1038,6 +1044,7 @@ local function restore()
 		D79.view = nil
 	end
 	D79.stopSteps()
+	D79.sight, D79.arriveSign = nil, 1
 	ThrowHud.Fade(0)
 	if monster then
 		monster:Destroy()
@@ -1302,6 +1309,101 @@ local function shotBoxes(withBall: boolean): { { any } }
 		end
 	end
 	return boxes
+end
+
+-- ── линия взгляда камеры (D80 п. 3, World/CaptureSight) ─────────────────────────────────────────────────────────────
+-- Что не загораживает кадр: сцена показа (монстр, Ловибум, плита, эффекты — папка ThrowFx) и персонажи игроков.
+function D79.sightExclude(): { Instance }
+	local list: { Instance } = { effects() }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(list, p.Character)
+		end
+	end
+	return list
+end
+
+-- Вектор кадра раскрытия (смещение от Ловибума или направление) с выбранной стороны: на другой стороне — отражён
+-- через вертикальную плоскость линии монстр — Ловибум.
+function D79.mirror(v: Vector3): Vector3
+	local sight = D79.sight
+	if sight and sight.sign < 0 then
+		return D79.Sight.Mirror(v, sight.normal)
+	end
+	return v
+end
+
+-- Направление взгляда кадра раскрытия (от цели к глазу) — с выбранной стороны и с подъёмом.
+function D79.arm(toEye: Vector3): Vector3
+	local sight = D79.sight
+	if not sight or (sight.sign > 0 and sight.raise == 0) then
+		return toEye
+	end
+	return D79.mirror(toEye).Unit + Vector3.new(0, sight.raise, 0)
+end
+
+-- Глаз кадра key не дальше предела (крайний случай — камера ближе перед помехой, кадр шире FOV): глаз и FOV.
+function D79.fit(key: string, eyeAt: Vector3, lookAt: Vector3, fovDeg: number): (Vector3, number)
+	local sight = D79.sight
+	return D79.Sight.Fit(eyeAt, lookAt, fovDeg, if sight then sight.reach[key] else nil)
+end
+
+-- Камера раскрытия — на другой стороне, чем вид сбоку: первый кадр раскрытия — склейкой (не пролетать сквозь монстра).
+function D79.takeCut(): boolean
+	local sight = D79.sight
+	if sight and sight.cut then
+		sight.cut = false
+		return true
+	end
+	return false
+end
+
+-- Кадры раскрытия после добегания (rest — Ловибум, stop — где встал монстр): линия взгляда проверяется один раз — с
+-- какой стороны и на какой высоте снимать (сначала — сторона вида сбоку); full — полное шоу (наезд, средний план,
+-- карточка, втягивание), иначе — кадр обычной ступени.
+function D79.decideSight(rest: Vector3, stop: Vector3, full: boolean)
+	D79.sight = nil
+	if not monster then
+		return
+	end
+	local _, size = (monster :: Model):GetBoundingBox()
+	local rigBall = LovibumRigs.Types[ballKind]
+	local ballHalf = (if rigBall then rigBall.Size.Y else 1.3) * Show.LovibumScale / 2
+	local body = stop + Vector3.new(0, FloorPlate.Height + size.Y / 2, 0)
+	local ballAt = rest + Vector3.new(0, ballHalf, 0)
+	local boxes = { { CFrame.new(body), size }, { CFrame.new(ballAt), Vector3.one * ballHalf * 2 } }
+	local axis = Vector3.new(rest.X - stop.X, 0, rest.Z - stop.Z)
+	local normal = if axis.Magnitude > 1e-3 then Vector3.new(-axis.Z, 0, axis.X).Unit else Vector3.zAxis
+	-- { кадр, направление взгляда, FOV, доля высоты кадра } — как в сценах Beat, Approach, Card, Capture
+	local shots = if full
+		then {
+			{ "Near", C.NearEye - C.NearLook, C.RevealFov, 0.5 },
+			{ "Mid", C.MidEye - C.MidLook, C.RevealFov, 0.5 },
+			{ "Card", C.CardEye - C.CardLook, C.CardFov, 0.5 },
+			{ "Capture", C.CaptureEye - C.CaptureLook, C.CaptureFov, 0.46 },
+		}
+		else { { "Short", C.ShortEye - C.ShortLook, C.ShortFov, 0.5 } }
+	local sight = { sign = 1, raise = 0, normal = normal, reach = {}, cut = false }
+	local function build(sign: number, raise: number): { any }
+		sight.sign, sight.raise = sign, raise
+		D79.sight = sight
+		local views = {}
+		for _, shot in shots do
+			local eyeAt, lookAt = frameBoxes(boxes, D79.arm(shot[2]), shot[3], shot[4])
+			table.insert(
+				views,
+				{ key = shot[1], eye = eyeAt, look = lookAt, fov = shot[3], targets = { body, ballAt } }
+			)
+		end
+		return views
+	end
+	local sign, raise, views = D79.Sight.Choose(build, D79.arriveSign, D79.sightExclude())
+	sight.sign, sight.raise = sign, raise
+	for _, v in views do
+		sight.reach[v.key] = v.reach
+	end
+	sight.cut = sign ~= D79.arriveSign
+	D79.sight = sight
 end
 
 local function rarityTone(rarity: string): any
@@ -1744,6 +1846,7 @@ function D79.toReveal(s: any, stop: Vector3?, joints: any?)
 	if layered then -- монстр добежал; счёт «1 из N» (Roll) — с этого же мига
 		D79.Cues.Mark("Arrive")
 		D79.Cues.Mark("Roll")
+		D79.decideSight(s.rest, stop :: Vector3, full) -- D80: кадры раскрытия не закрывает стена (один раз)
 	end
 	if full then
 		if not stop then
@@ -1780,7 +1883,9 @@ end
 
 -- Куда смотрит монстр на карточке (и в такте перед ней): обычный — в камеру сбоку, полное шоу — ¾ к зрителю.
 function D79.cardFace(s: any, near: boolean): Vector3
-	return if near then s.rest + C.ShortEye - s.stop else faceBetween(s.rest - s.stop, C.CardEye, 0.65)
+	return if near
+		then s.rest + D79.mirror(C.ShortEye) - s.stop
+		else faceBetween(s.rest - s.stop, D79.mirror(C.CardEye), 0.65)
 end
 
 -- Камера жеста сбоку (CaptureVfx.Gag[*].View, дизайнер 2026-12-02): глаз поворачивается вокруг точки взгляда на Yaw°
@@ -1912,15 +2017,18 @@ function STEPS.Beat(dt: number, s: any)
 		s.gesture:Apply(camera.CFrame.Position)
 	end
 	-- камера: обычный — кадр карточки (по габаритам, плита растёт), полное шоу — средний план
+	-- (D80: сторона, подъём и предел вылета — D79.arm / D79.fit, выбраны при остановке)
 	if near then
-		local toEye = C.ShortEye - C.ShortLook
+		local toEye = D79.arm(C.ShortEye - C.ShortLook)
 		s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, C.ShortFov, 0.5)
-		aimCamera(dt, D79.gagEye(s, s.eyeTo, s.lookTo, s.t), s.lookTo, C.ShortFov)
+		local eyeAt, fovAt = D79.fit("Short", D79.gagEye(s, s.eyeTo, s.lookTo, s.t), s.lookTo, C.ShortFov)
+		aimCamera(dt, eyeAt, s.lookTo, fovAt, D79.takeCut())
 	else
 		if not s.mid then
-			s.mid = { frameBoxes(shotBoxes(true), C.MidEye - C.MidLook, C.RevealFov, 0.5) }
+			s.mid = { frameBoxes(shotBoxes(true), D79.arm(C.MidEye - C.MidLook), C.RevealFov, 0.5) }
 		end
-		aimCamera(dt, D79.gagEye(s, s.mid[1], s.mid[2], s.t), s.mid[2], C.RevealFov)
+		local eyeAt, fovAt = D79.fit("Mid", D79.gagEye(s, s.mid[1], s.mid[2], s.t), s.mid[2], C.RevealFov)
+		aimCamera(dt, eyeAt, s.mid[2], fovAt, D79.takeCut())
 	end
 	if s.t >= s.len then
 		D79.reveal(s)
@@ -1979,13 +2087,33 @@ function D79.beginArrive(s: any, tier: any): boolean
 	if side.Z < 0 then
 		side = -side
 	end
-	local toEye = (side + dir * A.Ahead).Unit + Vector3.new(0, A.Up, 0)
 	local body = Vector3.new(halfLength * 2, height, halfLength * 2)
 	local up = Vector3.new(0, height / 2, 0)
-	local ballBox = { CFrame.new(s.rest + Vector3.new(0, ballHalf, 0)), Vector3.one * ballHalf * 2 }
-	local eyeFrom, lookFrom =
-		frameBoxes({ { CFrame.new(from + up), body }, { CFrame.new(stop + up), body }, ballBox }, toEye, A.Fov, A.Share)
-	local eyeTo, lookTo = frameBoxes({ { CFrame.new(stop + up), body }, ballBox }, toEye, A.Fov, A.Share)
+	local ballAt = s.rest + Vector3.new(0, ballHalf, 0)
+	local ballBox = { CFrame.new(ballAt), Vector3.one * ballHalf * 2 }
+	-- D80 п. 3: перед кадром — линия взгляда от камеры до монстра (в начале пути и в конце наезда) и до Ловибума;
+	-- закрыта стеной или деревом — другая сторона (sign = −1), не помогает — выше (raise), на крайний случай — ближе
+	local function build(sign: number, raise: number): { any }
+		local toEye = (side * sign + dir * A.Ahead).Unit + Vector3.new(0, A.Up + raise, 0)
+		local eyeFrom, lookFrom = frameBoxes(
+			{ { CFrame.new(from + up), body }, { CFrame.new(stop + up), body }, ballBox },
+			toEye,
+			A.Fov,
+			A.Share
+		)
+		local eyeTo, lookTo = frameBoxes({ { CFrame.new(stop + up), body }, ballBox }, toEye, A.Fov, A.Share)
+		return {
+			{ eye = eyeFrom, look = lookFrom, fov = A.Fov, targets = { from + up, ballAt } },
+			{
+				eye = eyeFrom:Lerp(eyeTo, A.Push),
+				look = lookFrom:Lerp(lookTo, A.Push),
+				fov = A.Fov,
+				targets = { stop + up, ballAt },
+			},
+		}
+	end
+	local sign, _, views = D79.Sight.Choose(build, 1, D79.sightExclude())
+	D79.arriveSign = sign
 	D79.stopSteps()
 	D79.steps = D79.CapturePov.Begin(model :: Model, rig, true)
 	D79.steps.OnStep = D79.Grade.Footstep -- пульс краёв в такт шагам
@@ -2010,10 +2138,12 @@ function D79.beginArrive(s: any, tier: any): boolean
 		brake = brake,
 		joints = joints,
 		rate = if rig and rig.Clips then D79.CapturePov.RunRate(rig) * cadence else nil,
-		eyeFrom = eyeFrom,
-		lookFrom = lookFrom,
-		eyeTo = eyeFrom:Lerp(eyeTo, A.Push),
-		lookTo = lookFrom:Lerp(lookTo, A.Push),
+		eyeFrom = views[1].eye,
+		lookFrom = views[1].look,
+		fovFrom = views[1].fov,
+		eyeTo = views[2].eye,
+		lookTo = views[2].look,
+		fovTo = views[2].fov,
 	}
 	roll = 0
 	STEPS.Arrive(0, scene)
@@ -2045,7 +2175,7 @@ function STEPS.Arrive(dt: number, s: any)
 	end
 	local k = smooth(s.t / (s.runTime + s.brake))
 	placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
-	aimCamera(dt, s.eyeFrom:Lerp(s.eyeTo, k), s.lookFrom:Lerp(s.lookTo, k), D79.Eyes.Arrive.Fov, true)
+	aimCamera(dt, s.eyeFrom:Lerp(s.eyeTo, k), s.lookFrom:Lerp(s.lookTo, k), mix(s.fovFrom, s.fovTo, k), true)
 	if s.t >= s.runTime + s.brake then
 		D79.toReveal(s, s.stop, s.joints)
 	end
@@ -2208,16 +2338,19 @@ function STEPS.Approach(dt: number, s: any)
 	if s.arrived then
 		-- D79: монстр встал там, где затормозил, — кадр по габаритам (монстр, плита, Ловибум), с тех же сторон, что и
 		-- прежний наезд и средний план; считается один раз на план (без дрожи от покачивания)
+		-- (D80: сторона, подъём и предел вылета — D79.arm / D79.fit, выбраны при остановке)
 		if k < 0.4 or s.len then -- D79: весь короткий счёт — наезд, средний план — с такта
 			if not s.near then
-				s.near = { frameBoxes(shotBoxes(true), C.NearEye - C.NearLook, C.RevealFov, 0.5) }
+				s.near = { frameBoxes(shotBoxes(true), D79.arm(C.NearEye - C.NearLook), C.RevealFov, 0.5) }
 			end
-			aimCamera(dt, s.near[1], s.near[2], C.RevealFov)
+			local eyeAt, fovAt = D79.fit("Near", s.near[1], s.near[2], C.RevealFov)
+			aimCamera(dt, eyeAt, s.near[2], fovAt, D79.takeCut())
 		else
 			if not s.mid then
-				s.mid = { frameBoxes(shotBoxes(true), C.MidEye - C.MidLook, C.RevealFov, 0.5) }
+				s.mid = { frameBoxes(shotBoxes(true), D79.arm(C.MidEye - C.MidLook), C.RevealFov, 0.5) }
 			end
-			aimCamera(dt, s.mid[1], s.mid[2], C.RevealFov)
+			local eyeAt, fovAt = D79.fit("Mid", s.mid[1], s.mid[2], C.RevealFov)
+			aimCamera(dt, eyeAt, s.mid[2], fovAt, D79.takeCut())
 		end
 	elseif k < 0.4 then
 		local push = smooth(k / 0.4)
@@ -2320,7 +2453,9 @@ function STEPS.Card(dt: number, s: any)
 		end
 		local near = s.short and not s.far -- обычный результат: существо выскакивает рядом и смотрит в камеру
 		local grow = if near then math.max(0.05, backOut(s.t / 0.35)) else 1
-		local face = if near then rest + C.ShortEye - s.stop else faceBetween(rest - s.stop, C.CardEye, 0.65)
+		local face = if near
+			then rest + D79.mirror(C.ShortEye) - s.stop
+			else faceBetween(rest - s.stop, D79.mirror(C.CardEye), 0.65)
 		local size = grow
 		local lift = 0
 		if s.arrived then -- D79: монстр добежал — стоит в полный рост, плита выскакивает под ним, он поворачивается к нам
@@ -2346,7 +2481,7 @@ function STEPS.Card(dt: number, s: any)
 		if s.gesture and camera then
 			s.gesture:Apply(camera.CFrame.Position)
 		end
-		local toEye = if near then C.ShortEye - C.ShortLook else C.CardEye - C.CardLook
+		local toEye = D79.arm(if near then C.ShortEye - C.ShortLook else C.CardEye - C.CardLook)
 		local fovTo = if near then C.ShortFov else C.CardFov
 		if size * grow > 0.6 then
 			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, fovTo, 0.5)
@@ -2361,7 +2496,10 @@ function STEPS.Card(dt: number, s: any)
 			if s.viewAt then -- после такта камера жеста возвращается сбоку (s.eyeTo не трогаем — его берёт втягивание)
 				eyeTo = D79.gagEye(s, eyeTo, s.lookTo, s.viewAt + s.t)
 			end
-			aimCamera(dt, clearTop(eyeTo, s.lookTo, fovTo), s.lookTo, fovTo)
+			-- D80: не дальше предела вылета (крайний случай — ближе перед помехой, кадр шире FOV)
+			local eyeAt, fovAt =
+				D79.fit(if near then "Short" else "Card", clearTop(eyeTo, s.lookTo, fovTo), s.lookTo, fovTo)
+			aimCamera(dt, eyeAt, s.lookTo, fovAt, D79.takeCut())
 		end
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
@@ -2536,7 +2674,7 @@ local function struggle(s: any, effort: number, p: number, lift: number, lean: n
 	end
 	placeMonster(
 		at,
-		face or faceBetween(toBall, C.CaptureEye, 0.5),
+		face or faceBetween(toBall, D79.mirror(C.CaptureEye), 0.5),
 		k,
 		CFrame.Angles(0, 0, math.rad(shiver) * math.sin(s.t * 23)),
 		CFrame.fromAxisAngle(axis, -math.rad(leanDeg))
@@ -2699,8 +2837,12 @@ function STEPS.Capture(dt: number, s: any)
 						-- на ударе первой позы — ближний план: существо Epic.Share высоты кадра до захлопа
 						s.close = true
 						local cf, size = visibleBox(monster)
-						s.eyeTo, s.lookTo =
-							frameBoxes({ { cf, size } }, C.CaptureEye - C.CaptureLook, C.CaptureFov, Epic.Share)
+						s.eyeTo, s.lookTo = frameBoxes(
+							{ { cf, size } },
+							D79.arm(C.CaptureEye - C.CaptureLook),
+							C.CaptureFov,
+							Epic.Share
+						)
 					end
 					-- «меньше тряски» (D79) — толчки слабее: × ShakeScale в aimCamera
 					shake:Kick(Vector3.new(0, 8 + 4 * i, 0))
@@ -2763,23 +2905,26 @@ function STEPS.Capture(dt: number, s: any)
 		Show.LovibumScale * (if s.popped then 1 else 1.08),
 		D79.squash(s)
 	)
-	-- камера: обычное — как на карточке; редкое — всё в кадре по габаритам, после хлопка — стоит
+	-- камера: обычное — как на карточке; редкое — всё в кадре по габаритам, после хлопка — стоит (D80: сторона,
+	-- подъём и предел вылета — D79.arm / D79.fit, выбраны при остановке монстра)
 	if s.near or s.tier == "Normal" then
 		if s.eyeTo then
-			aimCamera(dt, s.eyeTo, s.lookTo, C.ShortFov)
+			local eyeAt, fovAt = D79.fit(if s.near then "Short" else "Card", s.eyeTo, s.lookTo, C.ShortFov)
+			aimCamera(dt, eyeAt, s.lookTo, fovAt)
 		else
-			aimCamera(dt, rest + C.ShortEye, rest + C.ShortLook, C.ShortFov)
+			aimCamera(dt, rest + D79.mirror(C.ShortEye), rest + D79.mirror(C.ShortLook), C.ShortFov)
 		end
 	else
 		if not s.popped and monster and not s.baked and not s.close then
-			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), C.CaptureEye - C.CaptureLook, C.CaptureFov, 0.46)
+			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), D79.arm(C.CaptureEye - C.CaptureLook), C.CaptureFov, 0.46)
 		end
 		if s.popped and s.close and ball and not s.ballShot then
 			-- захлоп (удар звука) — план на Ловибум: после ближнего плана существа он был у края кадра
 			s.ballShot = true
 			s.push = 0
 			local cf, size = (ball :: Model):GetBoundingBox()
-			s.eyeTo, s.lookTo = frameBoxes({ { cf, size } }, C.CaptureEye - C.CaptureLook, C.CaptureFov, Epic.BallShare)
+			s.eyeTo, s.lookTo =
+				frameBoxes({ { cf, size } }, D79.arm(C.CaptureEye - C.CaptureLook), C.CaptureFov, Epic.BallShare)
 		end
 		if s.eyeTo then
 			local eyeTo = s.eyeTo
@@ -2788,7 +2933,8 @@ function STEPS.Capture(dt: number, s: any)
 				local arm = (s.eyeTo - s.lookTo) * (1 - Epic.Push * push)
 				eyeTo = s.lookTo + CFrame.Angles(0, math.rad(Epic.PushTurn) * push, 0):VectorToWorldSpace(arm)
 			end
-			aimCamera(dt, eyeTo, s.lookTo, C.CaptureFov)
+			local eyeAt, fovAt = D79.fit("Capture", eyeTo, s.lookTo, C.CaptureFov)
+			aimCamera(dt, eyeAt, s.lookTo, fovAt)
 		end
 	end
 	-- D79: итог After ступени после щелчка (метка End); прежний показ — по длине Capture[tier]
@@ -2830,6 +2976,7 @@ end
 
 function beginBoss(s: any)
 	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
+	D79.sight = nil -- поправка кадров первого акта (D80) боссу не нужна: у второго акта свои планы
 	if D79.Grade.Active() then -- D79: второй акт — ступень «Босс» (тон, края, план вспышек, тряска), цвет босса
 		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.Boss.bottom)
 	end
@@ -3253,9 +3400,14 @@ function STEPS.Boss(dt: number, s: any)
 			ThrowHud.Caught(false)
 			ThrowHud.Card(bossSpec(true))
 			ThrowHud.CardDetails(true)
-			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
+			if not D79.Cues.Holding() then -- джингл босса звучит один, музыка лобби — после него (D80)
+				MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
+			end
 		end
-		if s.final and t - s.finalAt >= BossAct.Card then
+		-- D80 (владелец 2026-12-03): карточка держится не меньше Card с и, пока звучит джингл босса, — до его конца
+		-- (длиннее BossAct.Jingle.Max — обрезан затуханием, World/CaptureCues)
+		if s.final and t - s.finalAt >= BossAct.Card and not D79.Cues.Holding() then
+			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
 			scene = { name = "Fade", t = 0 }
 		end
 	end
@@ -3351,15 +3503,23 @@ function ThrowController.Skip()
 		local arrived = s.name == "Arrive" or s.name == "Beat" or (s.name == "Approach" and s.arrived)
 		local layered = Show.Scene.Pov and s.tier ~= nil -- прежний показ (Pov = false) — по isFull, как без пропуска
 		local full = if layered then s.tier ~= "Common" else isFull(result)
+		-- D80: монстр добежал, а линия взгляда раскрытия ещё не проверена (пропуск на виде сбоку) — проверить сейчас;
+		-- камера ставится склейкой — уже с выбранной стороны
+		if arrived and s.stop and not D79.sight then
+			D79.decideSight(rest, s.stop, full)
+		end
+		if D79.sight then
+			D79.sight.cut = false
+		end
 		if full then
 			monsterInfo = monsterInfo or makeCreature(result)
 			stop = s.stop or fullStop(rest)
-			aimCamera(0, rest + C.MidEye, rest + C.MidLook, C.RevealFov, true)
+			aimCamera(0, rest + D79.mirror(C.MidEye), rest + D79.mirror(C.MidLook), C.RevealFov, true)
 		else
 			if arrived then
 				stop = s.stop -- монстр уже у Ловибума: карточка с ним там же, плита выскакивает под ним
 			end
-			aimCamera(0, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14, true)
+			aimCamera(0, rest + D79.mirror(C.SideEye), rest + D79.mirror(C.SideLook), C.ChaseFov - 14, true)
 		end
 		ZoneController.Probe(result.zone)
 		beginCard(rest, stop, true, s.lucky == true)
@@ -3392,6 +3552,7 @@ function ThrowController.Skip()
 		endCapture(s)
 	elseif s.name == "Boss" then
 		if s.t >= BossAct.Skip then
+			D79.Cues.Clear(BossAct.Jingle.Skip) -- D80: пропуск — джингл босса гаснет коротко, не тянется под возврат
 			scene = { name = "Fade", t = 0 }
 		end
 	end

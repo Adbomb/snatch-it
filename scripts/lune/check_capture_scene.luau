@@ -285,6 +285,15 @@ for _, name in ALL do
 		local b = Show.BossAct
 		check(near(marks.Thud, b.Pause + b.Dim + b.Fall, 1e-9), "Boss: удар о трассу как в bossTimes")
 		check(marks.Caught < marks.End, "Boss: «ПОЙМАН!» до конца")
+		-- D80: карточка держится, пока звучит джингл босса (через 0.5 с после «ПОЙМАН!», не дольше Jingle.Max)
+		check(
+			near(
+				marks.End,
+				marks.Caught + math.max(b.CaughtHold + b.Card, 0.5 + math.min(b.Jingle.Length, b.Jingle.Max)),
+				1e-9
+			),
+			"Boss: конец — когда смолкнет джингл (D80)"
+		)
 		check(marks[T.Boss.Slow.At] ~= nil, "Boss: метка замедления есть")
 	end
 end
@@ -842,7 +851,7 @@ do
 	local queue = {}
 	local played, stopped, logs = {}, {}, {}
 	local hooks = Cues.Hooks
-	local saved = { play = hooks.play, stop = hooks.stop, now = hooks.now, delay = hooks.delay }
+	local saved = { play = hooks.play, stop = hooks.stop, now = hooks.now, delay = hooks.delay, length = hooks.length }
 	hooks.now = function()
 		return now
 	end
@@ -1014,12 +1023,84 @@ do
 	advance(10.6)
 	check(ids() == "9043656149", "джингл босса через 0.5 с после «ПОЙМАН!»")
 	Cues.Clear()
+
+	-- D80 (владелец 2026-12-03): джингл босса звучит до конца, карточка держится (Holding), длиннее Jingle.Max —
+	-- затухает последние Tail с и смолкает ровно через Max с от вступления; пропуск — гаснет за Skip с
+	local J = Show.BossAct.Jingle
+	local fakePlay = hooks.play
+	local function caught(length: number)
+		reset()
+		hooks.length = function()
+			return length
+		end
+		Cues.Begin("Boss", "Wood")
+		Cues.Mark("Start")
+		now = 1
+		Cues.Mark("Caught")
+	end
+	caught(0) -- длина не известна: Jingle.Length (10 с) > Max
+	check(Cues.Holding(), "джингл ещё не вступил — карточка ждёт")
+	advance(1.6)
+	local start = played[1] and played[1].at or 0
+	check(#played == 1 and Cues.Holding(), "джингл звучит — карточка держится")
+	advance(start + J.Max - J.Tail - 0.01)
+	check(#stopped == 0, "длинный джингл звучит до затухания")
+	advance(start + J.Max - J.Tail + 0.01)
+	check(
+		#stopped == 1 and stopped[1].id == "9043656149" and near(stopped[1].fade, J.Tail, 1e-9),
+		"длинный джингл: затухает за Jingle.Tail"
+	)
+	now = start + J.Max - 0.01
+	check(Cues.Holding(), "карточка держится до конца затухания")
+	now = start + J.Max + 0.01
+	check(not Cues.Holding(), "джингл смолк ровно через Max — карточка уходит")
+	Cues.Clear()
+	caught(3) -- короткий джингл: целиком, без обрезки
+	advance(1.6)
+	start = played[1] and played[1].at or 0
+	now = start + 2.99
+	check(Cues.Holding(), "короткий джингл: держится до его конца")
+	advance(start + J.Max + 1)
+	check(
+		not Cues.Holding() and #stopped == 0,
+		"короткий джингл: не обрезается, карточка уходит с ним"
+	)
+	Cues.Clear()
+	caught(10) -- пропуск касанием: гаснет за Jingle.Skip, обрезка потом не срабатывает
+	advance(1.6)
+	Cues.Clear(J.Skip)
+	check(
+		#stopped == 1 and near(stopped[1].fade, J.Skip, 1e-9) and not Cues.Holding(),
+		"пропуск: джингл гаснет за Jingle.Skip, карточка не ждёт"
+	)
+	advance(30)
+	check(#stopped == 1, "после пропуска обрезка не срабатывает")
+	caught(10) -- пропуск до вступления: отложенный джингл отменён
+	Cues.Clear(J.Skip)
+	advance(30)
+	check(#played == 0 and not Cues.Holding(), "пропуск до джингла: он не звучит")
+	-- не загрузился за Wait: держится по Jingle.Length (не дольше Max) от своего мига
+	caught(0)
+	hooks.play = function(cue)
+		local handle = { id = cue.id:match("%d+$"), at = now }
+		table.insert(played, handle)
+		return handle -- не вступил (не загружен)
+	end
+	advance(1.6)
+	local fired = played[1] and played[1].at or 0
+	now = fired + math.min(J.Length, J.Max) - 0.01
+	check(Cues.Holding(), "не загрузился: карточка держится по Jingle.Length")
+	now = fired + math.min(J.Length, J.Max) + 0.01
+	check(not Cues.Holding(), "не загрузился: не дольше Jingle.Max")
+	Cues.Clear()
+	hooks.play, hooks.length = fakePlay, saved.length
 	-- без Begin — ничего
 	reset()
 	Cues.Mark("Reveal")
 	check(#played == 0 and not Cues.Active(), "без сцены метки молчат")
 	Cues.OnLog = nil
-	hooks.play, hooks.stop, hooks.now, hooks.delay = saved.play, saved.stop, saved.now, saved.delay
+	hooks.play, hooks.stop, hooks.now, hooks.delay, hooks.length =
+		saved.play, saved.stop, saved.now, saved.delay, saved.length
 
 	-- переход ко второму акту гасит звук первого
 	do
@@ -1056,6 +1137,8 @@ do
 			"D79.Cues.Begin(scene.tier, result.floor)",
 			"D79.Cues.Begin(D79.CaptureScene.BossTier, result.floor)",
 			"D79.Cues.Clear()",
+			"D79.Cues.Holding()", -- D80: карточка босса ждёт джингл
+			"D79.Cues.Clear(BossAct.Jingle.Skip)", -- D80: пропуск гасит джингл коротко
 			"D79.Cues.Preload()",
 			"D79.Cues.OnLog = syncMark",
 			'playTrack("ShowBoss")',
@@ -1068,6 +1151,167 @@ do
 		string.find(source, "playTrack(s.track", 1, true) == nil,
 		"новая сцена: дорожек v5 первого акта нет"
 	)
+end
+
+print("· джингл босса и линия взгляда камеры (D80)")
+do
+	local J = Show.BossAct.Jingle
+	check(
+		type(J) == "table"
+			and J.Max >= 4
+			and J.Max <= 5
+			and J.Tail > 0
+			and J.Tail < J.Max
+			and J.Length > 0
+			and J.Wait > 0
+			and J.Wait <= 1
+			and J.Skip > 0
+			and J.Skip <= 0.5,
+		"BossAct.Jingle: обрезка ~4–5 с, короткие затухания"
+	)
+	local holds = 0
+	for _, list in GameConfig.Sounds.Scene do
+		for _, cue in list do
+			if cue.hold then
+				holds += 1
+				check(cue.at == "Caught", "hold — только у джингла после «ПОЙМАН!»")
+			end
+		end
+	end
+	check(holds == 1, "джингл босса — подсказка hold (карточка ждёт)")
+
+	local SI = Scene.Sight
+	check(type(SI) == "table", "Show.Scene.Sight есть")
+	for _, key in { "Radius", "Opaque", "Skips", "RaiseStep", "RaiseMax", "Margin", "MinArm", "FovMax" } do
+		check(type(SI[key]) == "number" and SI[key] == SI[key], "Sight." .. key .. " — число")
+	end
+	check(SI.Radius >= 0 and SI.Radius <= 1, "Sight.Radius — маленький шар (0…1 стад)")
+	check(SI.Opaque > 0 and SI.Opaque <= 1, "Sight.Opaque — доля прозрачности")
+	check(SI.Skips >= 1 and SI.RaiseStep > 0 and SI.RaiseMax >= SI.RaiseStep, "Sight: шаги подъёма")
+	check(
+		SI.Margin > 0 and SI.MinArm > SI.Margin,
+		"Sight: зазор до помехи и наименьшее расстояние"
+	)
+	check(
+		SI.FovMax > Scene.Eyes.Arrive.Fov and SI.FovMax <= 90,
+		"Sight.FovMax шире кадра сбоку, не рыбий глаз"
+	)
+
+	-- выбор стороны и высоты на своём мире (коробки-стены по осям), без Studio
+	local Vector3 = require("@lune/roblox").Vector3
+	local Sight = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureSight")
+	local walls = {}
+	local function cast(from, to)
+		local d = to - from
+		local best = nil
+		for _, w in walls do
+			local t0, t1 = 0, 1
+			local inside = true
+			for _, axis in { "X", "Y", "Z" } do
+				local o, v, lo, hi = from[axis], d[axis], w.lo[axis], w.hi[axis]
+				inside = inside and o >= lo and o <= hi
+				if math.abs(v) < 1e-9 then
+					if o < lo or o > hi then
+						t0 = 2
+					end
+				else
+					local a, b = (lo - o) / v, (hi - o) / v
+					if a > b then
+						a, b = b, a
+					end
+					t0, t1 = math.max(t0, a), math.min(t1, b)
+				end
+			end
+			-- как в Roblox: изнутри стены луч её не видит
+			if not inside and t0 <= t1 and t0 <= 1 then
+				local dist = t0 * d.Magnitude
+				best = if best then math.min(best, dist) else dist
+			end
+		end
+		return best
+	end
+	local savedCast = Sight.Hooks.cast
+	Sight.Hooks.cast = cast
+	local look = Vector3.new(0, 1, 0)
+	local targets = { Vector3.new(-1, 1, 0), Vector3.new(1.5, 1, 0) }
+	local function build(sign, raise)
+		return {
+			{
+				eye = look + Vector3.new(0, (0.2 + raise) * 10, sign * 10),
+				look = look,
+				fov = 50,
+				targets = targets,
+			},
+		}
+	end
+	local function box(x0, y0, z0, x1, y1, z1)
+		return { lo = Vector3.new(x0, y0, z0), hi = Vector3.new(x1, y1, z1) }
+	end
+	local sign, raise, views = Sight.Choose(build, 1, {})
+	check(
+		sign == 1 and raise == 0 and views[1].reach == nil,
+		"пусто — своя сторона, без подъёма"
+	)
+	sign = Sight.Choose(build, -1, {})
+	check(sign == -1, "начинать можно с другой стороны (сторона вида сбоку)")
+	walls = { box(-50, -10, 5, 50, 30, 6) } -- высокая стена со своей стороны
+	sign, raise = Sight.Choose(build, 1, {})
+	check(sign == -1 and raise == 0, "стена со своей стороны — другая сторона")
+	walls = { box(-50, -10, 5, 50, 3.5, 6), box(-50, -10, -6, 50, 3.5, -5) } -- низкие стены с обеих сторон
+	sign, raise, views = Sight.Choose(build, 1, {})
+	check(
+		sign == 1 and raise > 0 and raise <= Scene.Sight.RaiseMax and Sight.Blocked(views[1], {}) == 0,
+		("низкие стены с обеих сторон — выше (подъём %.2f)"):format(raise)
+	)
+	-- с одной стороны закрыт один луч, с другой — оба: выше — на менее закрытой
+	walls = { box(-50, -10, 5, 50, 100, 6), box(-3, -10, -6, 0, 100, -5) }
+	sign, raise, views = Sight.Choose(build, 1, {})
+	check(sign == -1, "обе стороны закрыты — менее закрытая")
+	local v = views[1]
+	local arm = (v.eye - v.look).Magnitude
+	check(
+		v.reach ~= nil and near(arm, v.reach, 1e-6) and v.reach >= Scene.Sight.MinArm and v.reach <= 5,
+		("крайний случай — ближе перед помехой (%.2f стад)"):format(arm)
+	)
+	check(v.fov > 50 and v.fov <= Scene.Sight.FovMax, ("кадр шире FOV (%.1f°)"):format(v.fov))
+	walls = { box(-50, -10, 5, 50, 100, 6), box(-50, -10, -6, 50, 100, -5) }
+	sign, raise, views = Sight.Choose(build, 1, {})
+	check(sign == 1 and views[1].reach ~= nil, "закрыто поровну — своя сторона, ближе")
+	-- глаз внутри стены: луч от цели упирается в её грань
+	walls = { box(-50, -10, 8, 50, 100, 30) }
+	check(Sight.Blocked(build(1, 0)[1], {}) == 2, "глаз внутри стены — закрыт")
+	-- отражение и FOV
+	local m = Sight.Mirror(Vector3.new(1, 2, 3), Vector3.new(0, 0, 1))
+	check(near(m.X, 1, 1e-9) and near(m.Y, 2, 1e-9) and near(m.Z, -3, 1e-9), "Mirror: другая сторона")
+	local e2, f2 = Sight.Fit(Vector3.new(0, 0, 10), Vector3.zero, 50, 8)
+	check(
+		near(e2.Z, 8, 1e-9) and near(f2, math.deg(2 * math.atan(math.tan(math.rad(25)) * 10 / 8)), 1e-6),
+		"Fit: ближе и шире настолько, чтобы кадр остался"
+	)
+	local e3, f3 = Sight.Fit(Vector3.new(0, 0, 10), Vector3.zero, 50, 20)
+	check(near(e3.Z, 10, 1e-9) and f3 == 50, "Fit: предел дальше глаза — без изменений")
+	local _, f4 = Sight.Fit(Vector3.new(0, 0, 10), Vector3.zero, 50, 2)
+	check(f4 == Scene.Sight.FovMax, "Fit: не шире FovMax")
+	Sight.Hooks.cast = savedCast
+
+	-- ThrowController: проверка перед кадром сбоку и один раз перед кадрами раскрытия; пропуск босса гасит джингл
+	local fs = require("@lune/fs")
+	local source = fs.readFile("src/client/Controllers/ThrowController.luau")
+	for _, needle in
+		{
+			"D79.Sight.Choose(build, 1, D79.sightExclude())",
+			"D79.Sight.Choose(build, D79.arriveSign, D79.sightExclude())",
+			"D79.decideSight(s.rest, stop :: Vector3, full)",
+			"D79.decideSight(rest, s.stop, full)",
+			'D79.fit("Near"',
+			'D79.fit("Mid"',
+			'D79.fit("Capture"',
+			'if near then "Short" else "Card"',
+			"mix(s.fovFrom, s.fovTo, k)",
+		}
+	do
+		check(string.find(source, needle, 1, true) ~= nil, "ThrowController: " .. needle)
+	end
 end
 
 print("· длительности")
