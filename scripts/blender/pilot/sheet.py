@@ -121,7 +121,7 @@ def module_constants():
         for node in tree.body:
             if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
                 key = node.targets[0].id
-                if key in ("ID", "NAME_RU", "RARITY", "ZONE", "NOTES", "PALETTE"):
+                if key in ("ID", "NAME_RU", "RARITY", "ZONE", "NOTES", "PALETTE", "POV_PITCH", "POV_LENS"):
                     try:
                         consts[key] = ast.literal_eval(node.value)
                     except ValueError:
@@ -149,6 +149,18 @@ def load(cid, mods):
         except (OSError, ValueError) as exc:
             print(cid, "checks.json не прочитан:", exc)
     return meta
+
+
+def pov_caption(meta):
+    """Подпись кадра pov: наклон и объектив модуля (POV_PITCH, POV_LENS), как в run.py; по умолчанию 15° и 24 мм."""
+    def num(key, default):
+        try:
+            return float(meta.get(key, default))
+        except (TypeError, ValueError):
+            return float(default)
+
+    lens, pitch = (f"{num(k, d):g}".replace(".", ",") for k, d in (("POV_LENS", 24), ("POV_PITCH", 15)))
+    return f"Глазами монстра (поза бега, {lens} мм, {pitch}° вниз)"
 
 
 def palette_items(pal):
@@ -298,7 +310,7 @@ def concept_sheet(cid, meta):
         x += w + GAP
 
     # 3) глазами монстра, рост, силуэт и цифры
-    panel(sheet, dr, M, y3, 1040, h3, cid, "pov", "Глазами монстра (поза бега, 24 мм, 15° вниз)")
+    panel(sheet, dr, M, y3, 1040, h3, cid, "pov", pov_caption(meta))
     panel(sheet, dr, M + 1040 + GAP, y3, 780, h3, cid, "scale", "Рост рядом с игроком (серая фигура — 5 ст.)")
     nx = M + 1040 + 780 + 2 * GAP
     nw = W - M - nx

@@ -14,6 +14,8 @@
   face — морда спереди чуть сверху; sil_front / sil_side / sil_back — силуэт чёрной заливкой (шаблон D78);
   scale — рядом с серой фигурой игрока ростом 5; run_a / run_b — бег сбоку, ортографическая камера;
   skeleton_a / skeleton_b — тот же вид, тело полупрозрачное серое, суставы шарами, кости брусками;
+  разворот, силуэты и бег сбоку — рамка по настоящему габариту позы с полем FRAME_PAD (fit_frame; что сдвинуто —
+  в meta.json → framing);
   pov — глазами монстра (камера в точке eye, вперёд −y и 15° вниз, 24 мм, поза pov, пол в клетку);
   meta.json — данные модуля, суставы, счётчики треугольников, время кадров, предупреждения по договору.
 Каждый вид — в своём try: сломанный вид пишет ошибку в meta.json, остальные снимаются.
@@ -57,6 +59,7 @@ RES_SIL = (400, 500)
 PLAYER_H = 5.0  # рост аватара Roblox в стадах
 TILT = math.radians(6)  # ортокамеры сбоку чуть сверху: виден пол и касание лап (высоты × cos 6° ≈ 0.995)
 CAM_D = 60.0  # расстояние ортокамеры
+FRAME_PAD = 0.08  # поле кадра с каждой стороны (доля ширины и высоты) для разворота, силуэтов и бега сбоку
 SKY = (0.75, 0.78, 0.85)
 
 # Цвета разметки скелета (не палитра существа): левые кости ближе к камере сбоку
@@ -124,6 +127,7 @@ META = {
     "poses": {},
     "counts": {},
     "size": {},
+    "framing": {},
     "warnings": [],
     "errors": [],
 }
@@ -208,6 +212,100 @@ def world_bounds(objs):
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
     hi = Vector([max(p[i] for p in pts) for i in range(3)])
     return lo, hi
+
+
+def mesh_points(meshes):
+    """Вершины мешей (после модификаторов) в мировых координатах при текущем повороте корня."""
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for o in meshes:
+        e = o.evaluated_get(dg)
+        me = e.to_mesh()
+        mw = o.matrix_world.copy()
+        pts.extend(mw @ v.co for v in me.vertices)
+        e.to_mesh_clear()
+    return pts
+
+
+def frame_half(cam_data, res, lens, ortho):
+    """Половины кадра по x и y: у орто — в стадах, у перспективы — на единицу глубины (как считает Blender)."""
+    w, h = res
+    fit = cam_data.sensor_fit
+    horiz = (w >= h) if fit == "AUTO" else fit == "HORIZONTAL"
+    sensor = cam_data.sensor_height if fit == "VERTICAL" else cam_data.sensor_width
+    base = ortho / 2.0 if ortho else sensor / 2.0 / lens
+    return (base, base * h / w) if horiz else (base * w / h, base)
+
+
+def frame_extent(pts, eye, axes, half, ortho):
+    """Габарит точек в кадре в долях половины кадра: (x0, x1, y0, y1), кадр — от −1 до 1."""
+    r, u, b = axes
+    hx, hy = half
+    x0 = y0 = math.inf
+    x1 = y1 = -math.inf
+    for p in pts:
+        d = p - eye
+        x, y = d.dot(r), d.dot(u)
+        if not ortho:
+            z = max(-d.dot(b), 1e-4)
+            x, y = x / z, y / z
+        x0, x1, y0, y1 = min(x0, x), max(x1, x), min(y0, y), max(y1, y)
+    return x0 / hx, x1 / hx, y0 / hy, y1 / hy
+
+
+def fit_frame(st, view, eye, target, lens, res, ortho=None, pad=FRAME_PAD):
+    """Рамка по настоящему габариту позы (все вершины при текущем повороте), обе оси, поле pad с каждой стороны.
+
+    Кадр, в который существо уже влезает с полем, не меняется. Иначе камера сдвигается параллельно кадру к центру
+    габарита и отъезжает назад (у орто — шире масштаб); направление взгляда и объектив прежние, ближе исходного
+    камера не подъезжает. Возвращает (eye, target, ortho)."""
+    pts = mesh_points(st.meshes)
+    eye0, target0 = Vector(eye), Vector(target)
+    m = (eye0 - target0).to_track_quat("Z", "Y").to_matrix()
+    axes = (m.col[0].copy(), m.col[1].copy(), m.col[2].copy())  # вправо, вверх, назад (от цели к камере)
+    r, u, b = axes
+    lim = 1.0 - 2.0 * pad
+
+    def fits(ext, tol=1e-3):
+        return max(-ext[0], ext[1], -ext[2], ext[3]) <= lim + tol
+
+    half = frame_half(st.cam.data, res, lens, ortho)
+    ext = frame_extent(pts, eye0, axes, half, ortho)
+    if fits(ext):
+        return eye0, target0, ortho
+    if ortho:
+        hx, hy = half
+        shift = r * ((ext[0] + ext[1]) / 2 * hx) + u * ((ext[2] + ext[3]) / 2 * hy)
+        grow = max(1.0, (ext[1] - ext[0]) / (2 * lim), (ext[3] - ext[2]) / (2 * lim)) * 1.002
+        new = (eye0 + shift, target0 + shift, ortho * grow)
+    else:
+        kx, ky = half
+        dist = (eye0 - target0).length
+        t = a = c = 0.0  # отъезд назад и сдвиг вправо и вверх
+        for _ in range(30):
+            e = eye0 + b * t + r * a + u * c
+            ext = frame_extent(pts, e, axes, half, None)
+            cx, cy = (ext[0] + ext[1]) / 2, (ext[2] + ext[3]) / 2
+            s = max(ext[1] - ext[0], ext[3] - ext[2]) / (2 * lim)
+            if abs(cx) < 0.005 and abs(cy) < 0.005 and s <= 1.0 and (s > 0.97 or t == 0.0):
+                break
+            dd = dist + t
+            a += cx * kx * dd
+            c += cy * ky * dd
+            t = max(0.0, dd * s - dist)
+        for _ in range(40):  # страховка: сходимость не дотянула — отъезжаем, пока не влезет
+            if fits(frame_extent(pts, eye0 + b * t + r * a + u * c, axes, half, None)):
+                break
+            t = (dist + t) * 1.04 - dist
+        pan = r * a + u * c
+        new = (eye0 + b * t + pan, target0 + pan, None)
+    ext = frame_extent(pts, new[0], axes, frame_half(st.cam.data, res, lens, new[2]), new[2])
+    META["framing"][view] = {"moved": (new[1] - target0).length, "back": (new[0] - new[1]).length
+                             - (eye0 - target0).length, "ortho": new[2], "extent": ext}
+    log(f"рамка {view}: существо не влезало — сдвиг {(new[1] - target0).length:.2f}, "
+        + (f"орто {ortho:.2f} → {new[2]:.2f}" if ortho else f"камера дальше на {META['framing'][view]['back']:.2f}"))
+    return new
 
 
 def mesh_stats(meshes):
@@ -491,7 +589,8 @@ def idle_views():
     for view, angle in (("idle_front", 0), ("idle_34", -35), ("idle_side", -90), ("idle_back", 180),
                         ("idle_34back", -145)):
         st.spin(angle)
-        st.snap(view, (0, -dist, cz + 0.22 * size), (0, 0, cz), 60, RES_TURN)
+        eye, target, _ = fit_frame(st, view, (0, -dist, cz + 0.22 * size), (0, 0, cz), 60, RES_TURN)
+        st.snap(view, eye, target, 60, RES_TURN)
     st.spin(0)
     # 2) морда спереди чуть сверху
     try:
@@ -531,14 +630,16 @@ def idle_views():
         ck.engine(st.scene, samples=4)
         for view, angle in (("sil_front", 0), ("sil_side", -90), ("sil_back", 180)):
             st.spin(angle)
-            st.snap(view, (0, -dist, cz), (0, 0, cz), 60, RES_SIL)
+            eye, target, _ = fit_frame(st, view, (0, -dist, cz), (0, 0, cz), 60, RES_SIL)
+            st.snap(view, eye, target, 60, RES_SIL)
     except Exception:
         fail("силуэты")
     return {"lo": lo.copy(), "hi": hi.copy(), "size": size}
 
 
 def side_frame(st, idle):
-    """Ортографический вид сбоку одного масштаба для обеих поз бега (по габариту покоя с запасом)."""
+    """Ортографический вид сбоку одного масштаба для обеих поз бега (по габариту покоя с запасом); если поза
+    вылезает за кадр с полем FRAME_PAD — рамка по её настоящему габариту (fit_frame)."""
     st.spin(-90)  # левый бок (+x) к камере, морда влево
     lo, hi = world_bounds(st.meshes)
     if idle:
@@ -553,7 +654,7 @@ def side_frame(st, idle):
     span_z = top * 1.25 + 0.4
     ortho = max(span_x, span_z * RES_SIDE[0] / RES_SIDE[1])
     cz = span_z / 2 - 0.25
-    return (cx, -CAM_D, cz + CAM_D * math.tan(TILT)), (cx, 0, cz), ortho
+    return fit_frame(st, st.pose, (cx, -CAM_D, cz + CAM_D * math.tan(TILT)), (cx, 0, cz), 50, RES_SIDE, ortho)
 
 
 def run_views(pose, idle):
