@@ -1,0 +1,820 @@
+{
+ "about": "Стены каньона зон 1–4 (LEVELS_VIDEO_SPEC §8-2). Меш — правая сторона; левая — тот же меш, повёрнутый на 180° вокруг Y через центр зоны: (x, z) → (−x, −48 − z). Координаты локальные: x поперёк, y от верха пола зоны (MapLayout.Heights.Path), z от входа в зону (0 … −48). color — цель в кадре видео (калибровка §0.3), а не итог материала.",
+ "meshes": [
+  {
+   "name": "Canyon1_Holes",
+   "file": "assets/models/canyon/Canyon1_Holes.fbx",
+   "zone": 1,
+   "side": "R",
+   "role": "Holes",
+   "color": "1D0200",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    85.045,
+    87.31,
+    -22.88
+   ],
+   "size": [
+    90.09,
+    168.0,
+    45.76
+   ],
+   "tris": 1801
+  },
+  {
+   "name": "Canyon1_Layer",
+   "file": "assets/models/canyon/Canyon1_Layer.fbx",
+   "zone": 1,
+   "side": "R",
+   "role": "Layer",
+   "color": "076100",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.3,
+    99.22,
+    -24.0
+   ],
+   "size": [
+    217.4,
+    163.22,
+    48.0
+   ],
+   "tris": 1010
+  },
+  {
+   "name": "Canyon1_Tone1",
+   "file": "assets/models/canyon/Canyon1_Tone1.fbx",
+   "zone": 1,
+   "side": "R",
+   "role": "Tone1",
+   "color": "471C01",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    86.8,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    177.6,
+    48.0
+   ],
+   "tris": 902
+  },
+  {
+   "name": "Canyon1_Tone2",
+   "file": "assets/models/canyon/Canyon1_Tone2.fbx",
+   "zone": 1,
+   "side": "R",
+   "role": "Tone2",
+   "color": "2A0B00",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    86.085,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    176.17,
+    48.0
+   ],
+   "tris": 1381
+  },
+  {
+   "name": "Canyon2_Edge",
+   "file": "assets/models/canyon/Canyon2_Edge.fbx",
+   "zone": 2,
+   "side": "R",
+   "role": "Edge",
+   "color": "963600",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.325,
+    56.474,
+    -24.0
+   ],
+   "size": [
+    217.35,
+    103.052,
+    48.0
+   ],
+   "tris": 5436
+  },
+  {
+   "name": "Canyon2_Holes",
+   "file": "assets/models/canyon/Canyon2_Holes.fbx",
+   "zone": 2,
+   "side": "R",
+   "role": "Holes",
+   "color": "3C0500",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    56.046,
+    50.359,
+    -24.912
+   ],
+   "size": [
+    32.092,
+    100.025,
+    44.288
+   ],
+   "tris": 417
+  },
+  {
+   "name": "Canyon2_Sand",
+   "file": "assets/models/canyon/Canyon2_Sand.fbx",
+   "zone": 2,
+   "side": "R",
+   "role": "Sand",
+   "color": "B05510",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    40.075,
+    14.134,
+    -19.156
+   ],
+   "size": [
+    0.75,
+    19.964,
+    32.272
+   ],
+   "tris": 19
+  },
+  {
+   "name": "Canyon2_ToneA",
+   "file": "assets/models/canyon/Canyon2_ToneA.fbx",
+   "zone": 2,
+   "side": "R",
+   "role": "ToneA",
+   "color": "6A1D00",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.746,
+    40.0,
+    -24.0
+   ],
+   "size": [
+    31.492,
+    84.0,
+    48.0
+   ],
+   "tris": 322
+  },
+  {
+   "name": "Canyon2_ToneB",
+   "file": "assets/models/canyon/Canyon2_ToneB.fbx",
+   "zone": 2,
+   "side": "R",
+   "role": "ToneB",
+   "color": "561200",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    51.95,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    107.9,
+    48.0
+   ],
+   "tris": 1109
+  },
+  {
+   "name": "Canyon2_ToneC",
+   "file": "assets/models/canyon/Canyon2_ToneC.fbx",
+   "zone": 2,
+   "side": "R",
+   "role": "ToneC",
+   "color": "430800",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    56.571,
+    51.083,
+    -24.0
+   ],
+   "size": [
+    32.242,
+    79.167,
+    48.0
+   ],
+   "tris": 451
+  },
+  {
+   "name": "Canyon3_Dark",
+   "file": "assets/models/canyon/Canyon3_Dark.fbx",
+   "zone": 3,
+   "side": "R",
+   "role": "Dark",
+   "color": "3A090C",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    58.55,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    103.7,
+    48.0
+   ],
+   "tris": 448
+  },
+  {
+   "name": "Canyon3_Holes",
+   "file": "assets/models/canyon/Canyon3_Holes.fbx",
+   "zone": 3,
+   "side": "R",
+   "role": "Holes",
+   "color": "1D0000",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    59.332,
+    55.7,
+    -22.667
+   ],
+   "size": [
+    38.663,
+    107.334,
+    45.333
+   ],
+   "tris": 885
+  },
+  {
+   "name": "Canyon3_Layer",
+   "file": "assets/models/canyon/Canyon3_Layer.fbx",
+   "zone": 3,
+   "side": "R",
+   "role": "Layer",
+   "color": "A45494",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.3,
+    59.983,
+    -24.0
+   ],
+   "size": [
+    217.4,
+    117.3,
+    48.0
+   ],
+   "tris": 1427
+  },
+  {
+   "name": "Canyon3_Light",
+   "file": "assets/models/canyon/Canyon3_Light.fbx",
+   "zone": 3,
+   "side": "R",
+   "role": "Light",
+   "color": "450C10",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    56.35,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    116.7,
+    48.0
+   ],
+   "tris": 1169
+  },
+  {
+   "name": "Canyon4_Dark",
+   "file": "assets/models/canyon/Canyon4_Dark.fbx",
+   "zone": 4,
+   "side": "R",
+   "role": "Dark",
+   "color": "0C001C",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.999,
+    44.335,
+    -24.0
+   ],
+   "size": [
+    31.997,
+    92.67,
+    48.0
+   ],
+   "tris": 462
+  },
+  {
+   "name": "Canyon4_Holes",
+   "file": "assets/models/canyon/Canyon4_Holes.fbx",
+   "zone": 4,
+   "side": "R",
+   "role": "Holes",
+   "color": "040018",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    54.999,
+    48.335,
+    -23.333
+   ],
+   "size": [
+    29.997,
+    93.336,
+    45.333
+   ],
+   "tris": 1168
+  },
+  {
+   "name": "Canyon4_Light",
+   "file": "assets/models/canyon/Canyon4_Light.fbx",
+   "zone": 4,
+   "side": "R",
+   "role": "Light",
+   "color": "220225",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.999,
+    53.333,
+    -24.0
+   ],
+   "size": [
+    31.997,
+    90.667,
+    48.0
+   ],
+   "tris": 502
+  },
+  {
+   "name": "Canyon4_Mid",
+   "file": "assets/models/canyon/Canyon4_Mid.fbx",
+   "zone": 4,
+   "side": "R",
+   "role": "Mid",
+   "color": "160025",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    49.0,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    102.0,
+    48.0
+   ],
+   "tris": 1244
+  },
+  {
+   "name": "Canyon4_Moss",
+   "file": "assets/models/canyon/Canyon4_Moss.fbx",
+   "zone": 4,
+   "side": "R",
+   "role": "Moss",
+   "color": "172B1B",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.35,
+    52.668,
+    -24.0
+   ],
+   "size": [
+    217.3,
+    100.003,
+    48.0
+   ],
+   "tris": 1604
+  }
+ ],
+ "drips": {
+  "1": [
+   {
+    "cover": 0.672,
+    "drips": 9,
+    "len_med": 2.86,
+    "len_max": 2.86,
+    "width_med": 4.29,
+    "gap_med": 1.43,
+    "gap_min": 1.43,
+    "gap_max": 2.86,
+    "edge": "face",
+    "step": 0,
+    "x": 40.0,
+    "y": 36.2
+   },
+   {
+    "cover": 0.685,
+    "drips": 9,
+    "len_med": 2.86,
+    "len_max": 2.86,
+    "width_med": 4.29,
+    "gap_med": 1.43,
+    "gap_min": 1.43,
+    "gap_max": 2.86,
+    "edge": "face",
+    "step": 1,
+    "x": 55.73,
+    "y": 71.9
+   },
+   {
+    "cover": 0.655,
+    "drips": 9,
+    "len_med": 2.86,
+    "len_max": 2.86,
+    "width_med": 2.86,
+    "gap_med": 1.43,
+    "gap_min": 1.43,
+    "gap_max": 2.86,
+    "edge": "face",
+    "step": 2,
+    "x": 128.66,
+    "y": 175.6
+   }
+  ],
+  "2": [
+   {
+    "cover": 0.265,
+    "drips": 11,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 3.46,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 0,
+    "x": 40.0,
+    "y": 10.1
+   },
+   {
+    "cover": 0.303,
+    "drips": 14,
+    "len_med": 2.42,
+    "len_max": 2.77,
+    "width_med": 1.04,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 1,
+    "x": 40.45,
+    "y": 27.700000000000003
+   },
+   {
+    "cover": 0.274,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 0.69,
+    "gap_med": 2.08,
+    "gap_min": 2.08,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 2,
+    "x": 40.9,
+    "y": 31.800000000000004
+   },
+   {
+    "cover": 0.294,
+    "drips": 10,
+    "len_med": 2.42,
+    "len_max": 3.46,
+    "width_med": 1.38,
+    "gap_med": 3.46,
+    "gap_min": 2.77,
+    "gap_max": 4.15,
+    "edge": "face",
+    "step": 3,
+    "x": 41.4,
+    "y": 37.9
+   },
+   {
+    "cover": 0.294,
+    "drips": 14,
+    "len_med": 2.42,
+    "len_max": 2.77,
+    "width_med": 1.04,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 4,
+    "x": 47.0,
+    "y": 42.93333333333334
+   },
+   {
+    "cover": 0.288,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.42,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 5,
+    "x": 48.0,
+    "y": 47.266666666666666
+   },
+   {
+    "cover": 0.274,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 0.69,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 6,
+    "x": 49.0,
+    "y": 51.6
+   },
+   {
+    "cover": 0.317,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.42,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 7,
+    "x": 50.0,
+    "y": 55.93333333333333
+   },
+   {
+    "cover": 0.259,
+    "drips": 12,
+    "len_med": 2.42,
+    "len_max": 2.77,
+    "width_med": 1.04,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 8,
+    "x": 51.0,
+    "y": 60.266666666666666
+   },
+   {
+    "cover": 0.337,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 9,
+    "x": 52.0,
+    "y": 64.6
+   },
+   {
+    "cover": 0.317,
+    "drips": 14,
+    "len_med": 2.42,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.08,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 10,
+    "x": 53.0,
+    "y": 68.93333333333332
+   },
+   {
+    "cover": 0.245,
+    "drips": 11,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 3.11,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 11,
+    "x": 54.0,
+    "y": 73.26666666666665
+   },
+   {
+    "cover": 0.288,
+    "drips": 11,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 3.11,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 12,
+    "x": 55.0,
+    "y": 77.6
+   },
+   {
+    "cover": 0.346,
+    "drips": 9,
+    "len_med": 2.08,
+    "len_max": 3.46,
+    "width_med": 2.08,
+    "gap_med": 3.81,
+    "gap_min": 2.77,
+    "gap_max": 4.15,
+    "edge": "face",
+    "step": 13,
+    "x": 56.0,
+    "y": 79.9
+   },
+   {
+    "cover": 0.288,
+    "drips": 12,
+    "len_med": 2.42,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 3.46,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 14,
+    "x": 69.0,
+    "y": 84.93333333333332
+   },
+   {
+    "cover": 0.303,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 15,
+    "x": 69.6,
+    "y": 89.26666666666667
+   },
+   {
+    "cover": 0.274,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 0.69,
+    "gap_med": 2.77,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 16,
+    "x": 70.2,
+    "y": 93.6
+   },
+   {
+    "cover": 0.288,
+    "drips": 13,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.08,
+    "gap_min": 1.38,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 17,
+    "x": 70.8,
+    "y": 97.93333333333332
+   },
+   {
+    "cover": 0.279,
+    "drips": 12,
+    "len_med": 2.08,
+    "len_max": 2.77,
+    "width_med": 1.38,
+    "gap_med": 2.77,
+    "gap_min": 2.08,
+    "gap_max": 4.84,
+    "edge": "face",
+    "step": 18,
+    "x": 71.4,
+    "y": 102.26666666666665
+   },
+   {
+    "cover": 0.308,
+    "drips": 10,
+    "len_med": 2.77,
+    "len_max": 3.46,
+    "width_med": 1.38,
+    "gap_med": 3.46,
+    "gap_min": 2.77,
+    "gap_max": 4.15,
+    "edge": "face",
+    "step": 19,
+    "x": 72.0,
+    "y": 105.9
+   }
+  ],
+  "3": [
+   {
+    "cover": 0.556,
+    "drips": 8,
+    "len_med": 2.67,
+    "len_max": 4.0,
+    "width_med": 4.0,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 4.0,
+    "edge": "face",
+    "step": 0,
+    "x": 40.0,
+    "y": 36.699999999999996
+   },
+   {
+    "cover": 0.389,
+    "drips": 11,
+    "len_med": 2.67,
+    "len_max": 4.0,
+    "width_med": 1.33,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 5.33,
+    "edge": "face",
+    "step": 1,
+    "x": 58.67,
+    "y": 76.10000000000001
+   },
+   {
+    "cover": 0.306,
+    "drips": 10,
+    "len_med": 2.67,
+    "len_max": 4.0,
+    "width_med": 1.33,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 5.33,
+    "edge": "face",
+    "step": 2,
+    "x": 77.33,
+    "y": 114.7
+   }
+  ],
+  "4": [
+   {
+    "cover": 0.5,
+    "drips": 10,
+    "len_med": 1.67,
+    "len_max": 3.33,
+    "width_med": 2.33,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 3.33,
+    "edge": "face",
+    "step": 0,
+    "x": 40.0,
+    "y": 34.66
+   },
+   {
+    "cover": 0.5,
+    "drips": 11,
+    "len_med": 2.67,
+    "len_max": 3.33,
+    "width_med": 2.0,
+    "gap_med": 2.33,
+    "gap_min": 1.33,
+    "gap_max": 3.33,
+    "edge": "face",
+    "step": 1,
+    "x": 54.67,
+    "y": 68.0
+   },
+   {
+    "cover": 0.5,
+    "drips": 11,
+    "len_med": 2.0,
+    "len_max": 3.33,
+    "width_med": 1.33,
+    "gap_med": 2.0,
+    "gap_min": 1.33,
+    "gap_max": 3.33,
+    "edge": "face",
+    "step": 2,
+    "x": 69.33,
+    "y": 100.0
+   }
+  ]
+ }
+}

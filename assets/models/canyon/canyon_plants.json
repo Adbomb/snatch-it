@@ -1,0 +1,2889 @@
+{
+ "about": "Растения каньона зон 1–4 (LEVELS_VIDEO_SPEC §x.5). Модель — FBX с мешем на цвет; начало — центр основания, лицом к оси −X (правая стена), у левой — поворот 180°. color — цель кадра (калибровка §0.3). place — расстановка листа сравнения (локальные координаты зоны: x поперёк, y от пола зоны, z от входа 0 … −48). preview — только для листа, не загружать.",
+ "models": [
+  {
+   "model": "BushPinkA",
+   "zone": 1,
+   "file": "assets/models/canyon/plants/Plant1_BushPinkA.fbx",
+   "preview": false,
+   "size": [
+    12.15,
+    7.15,
+    12.15
+   ],
+   "center": [
+    -0.36,
+    3.58,
+    -0.36
+   ],
+   "tris": 696,
+   "parts": [
+    {
+     "name": "Plant1_BushPinkA_Leaves",
+     "role": "Leaves",
+     "color": "178100",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.575,
+      0.0
+     ],
+     "size": [
+      11.44,
+      7.15,
+      11.44
+     ],
+     "tris": 586
+    },
+    {
+     "name": "Plant1_BushPinkA_Flowers",
+     "role": "Flowers",
+     "color": "B73A69",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.358,
+      3.575,
+      -0.358
+     ],
+     "size": [
+      12.155,
+      5.72,
+      12.155
+     ],
+     "tris": 110
+    }
+   ]
+  },
+  {
+   "model": "BushPinkB",
+   "zone": 1,
+   "file": "assets/models/canyon/plants/Plant1_BushPinkB.fbx",
+   "preview": false,
+   "size": [
+    13.59,
+    7.86,
+    12.87
+   ],
+   "center": [
+    0.36,
+    3.93,
+    0.0
+   ],
+   "tris": 937,
+   "parts": [
+    {
+     "name": "Plant1_BushPinkB_Leaves",
+     "role": "Leaves",
+     "color": "178100",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.932,
+      0.0
+     ],
+     "size": [
+      12.87,
+      7.865,
+      12.87
+     ],
+     "tris": 809
+    },
+    {
+     "name": "Plant1_BushPinkB_Flowers",
+     "role": "Flowers",
+     "color": "B73A69",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.715,
+      3.933,
+      -0.358
+     ],
+     "size": [
+      12.87,
+      6.435,
+      12.155
+     ],
+     "tris": 128
+    }
+   ]
+  },
+  {
+   "model": "Daisies",
+   "zone": 1,
+   "file": "assets/models/canyon/plants/Plant1_Daisies.fbx",
+   "preview": false,
+   "size": [
+    5.72,
+    3.9,
+    3.93
+   ],
+   "center": [
+    0.0,
+    1.95,
+    -0.18
+   ],
+   "tris": 236,
+   "parts": [
+    {
+     "name": "Plant1_Daisies_Heads",
+     "role": "Heads",
+     "color": "B7BDB5",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.478,
+      -0.179
+     ],
+     "size": [
+      5.72,
+      2.845,
+      3.932
+     ],
+     "tris": 88
+    },
+    {
+     "name": "Plant1_Daisies_Yellow",
+     "role": "Yellow",
+     "color": "9D8A0A",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.413,
+      -0.179
+     ],
+     "size": [
+      4.29,
+      2.115,
+      3.218
+     ],
+     "tris": 70
+    },
+    {
+     "name": "Plant1_Daisies_Stems",
+     "role": "Stems",
+     "color": "064200",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.235,
+      -0.179
+     ],
+     "size": [
+      5.362,
+      2.47,
+      2.86
+     ],
+     "tris": 78
+    }
+   ]
+  },
+  {
+   "model": "PostLantern",
+   "zone": 1,
+   "file": "assets/models/canyon/plants/Plant1_PostLantern.fbx",
+   "preview": false,
+   "size": [
+    3.58,
+    8.25,
+    3.58
+   ],
+   "center": [
+    0.0,
+    4.12,
+    0.0
+   ],
+   "tris": 267,
+   "parts": [
+    {
+     "name": "Plant1_PostLantern_Red",
+     "role": "Red",
+     "color": "801306",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.9,
+      0.0
+     ],
+     "size": [
+      1.43,
+      4.4,
+      1.43
+     ],
+     "tris": 34
+    },
+    {
+     "name": "Plant1_PostLantern_White",
+     "role": "White",
+     "color": "E4E4E4",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.185,
+      0.0
+     ],
+     "size": [
+      1.43,
+      3.55,
+      1.43
+     ],
+     "tris": 24
+    },
+    {
+     "name": "Plant1_PostLantern_Lantern",
+     "role": "Lantern",
+     "color": "1D293F",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.85,
+      0.0
+     ],
+     "size": [
+      3.576,
+      7.7,
+      3.576
+     ],
+     "tris": 159
+    },
+    {
+     "name": "Plant1_PostLantern_Window",
+     "role": "Window",
+     "color": "839823",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      7.025,
+      0.0
+     ],
+     "size": [
+      2.3,
+      2.45,
+      2.3
+     ],
+     "tris": 50
+    }
+   ]
+  },
+  {
+   "model": "TreeDisc",
+   "zone": 1,
+   "file": "assets/models/canyon/plants/Plant1_TreeDisc.fbx",
+   "preview": false,
+   "size": [
+    11.44,
+    20.02,
+    11.44
+   ],
+   "center": [
+    0.0,
+    10.01,
+    0.0
+   ],
+   "tris": 952,
+   "parts": [
+    {
+     "name": "Plant1_TreeDisc_Crown",
+     "role": "Crown",
+     "color": "0C7500",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      15.01,
+      0.0
+     ],
+     "size": [
+      11.44,
+      10.02,
+      11.44
+     ],
+     "tris": 762
+    },
+    {
+     "name": "Plant1_TreeDisc_Ridge",
+     "role": "Ridge",
+     "color": "4A0E00",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "size": [
+      3.58,
+      10.0,
+      3.58
+     ],
+     "tris": 158
+    },
+    {
+     "name": "Plant1_TreeDisc_Groove",
+     "role": "Groove",
+     "color": "220100",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      5.005,
+      0.0
+     ],
+     "size": [
+      2.86,
+      7.15,
+      2.86
+     ],
+     "tris": 32
+    }
+   ]
+  },
+  {
+   "model": "BarrelBig",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_BarrelBig.fbx",
+   "preview": false,
+   "size": [
+    5.54,
+    5.54,
+    5.54
+   ],
+   "center": [
+    0.0,
+    2.77,
+    -0.35
+   ],
+   "tris": 470,
+   "parts": [
+    {
+     "name": "Plant2_BarrelBig_Green",
+     "role": "Green",
+     "color": "265D01",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.903,
+      -0.346
+     ],
+     "size": [
+      5.536,
+      3.806,
+      5.536
+     ],
+     "tris": 329
+    },
+    {
+     "name": "Plant2_BarrelBig_Flower",
+     "role": "Flower",
+     "color": "AE2947",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.325,
+      0.0
+     ],
+     "size": [
+      2.768,
+      1.038,
+      2.768
+     ],
+     "tris": 103
+    },
+    {
+     "name": "Plant2_BarrelBig_Top",
+     "role": "Top",
+     "color": "AF6F11",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.671,
+      0.0
+     ],
+     "size": [
+      1.384,
+      1.73,
+      1.384
+     ],
+     "tris": 38
+    }
+   ]
+  },
+  {
+   "model": "BarrelLedge",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_BarrelLedge.fbx",
+   "preview": false,
+   "size": [
+    4.15,
+    5.54,
+    2.77
+   ],
+   "center": [
+    0.0,
+    2.77,
+    0.0
+   ],
+   "tris": 249,
+   "parts": [
+    {
+     "name": "Plant2_BarrelLedge_Green",
+     "role": "Green",
+     "color": "265D01",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.076,
+      0.0
+     ],
+     "size": [
+      4.152,
+      4.152,
+      2.768
+     ],
+     "tris": 201
+    },
+    {
+     "name": "Plant2_BarrelLedge_Flower",
+     "role": "Flower",
+     "color": "AE2947",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.498,
+      0.0
+     ],
+     "size": [
+      2.076,
+      0.692,
+      2.076
+     ],
+     "tris": 38
+    },
+    {
+     "name": "Plant2_BarrelLedge_Top",
+     "role": "Top",
+     "color": "AF6F11",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      5.19,
+      0.0
+     ],
+     "size": [
+      0.692,
+      0.692,
+      0.692
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  {
+   "model": "CactusPost",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_CactusPost.fbx",
+   "preview": false,
+   "size": [
+    2.77,
+    4.5,
+    2.08
+   ],
+   "center": [
+    0.35,
+    2.25,
+    0.0
+   ],
+   "tris": 112,
+   "parts": [
+    {
+     "name": "Plant2_CactusPost_Green",
+     "role": "Green",
+     "color": "265D01",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.346,
+      2.249,
+      0.0
+     ],
+     "size": [
+      2.768,
+      4.498,
+      2.076
+     ],
+     "tris": 112
+    }
+   ]
+  },
+  {
+   "model": "MesaBig",
+   "zone": 2,
+   "file": "C:/Users/uzhgb/snatch-it-review/work/levels_video/kit_sheets/preview_models/Plant2_MesaBig.fbx",
+   "preview": true,
+   "size": [
+    11.4,
+    10.3,
+    15.21
+   ],
+   "center": [
+    0.0,
+    5.15,
+    -0.01
+   ],
+   "tris": 1248,
+   "parts": [
+    {
+     "name": "Plant2_MesaBig_Face",
+     "role": "Face",
+     "color": "822401",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.9,
+      -2.8
+     ],
+     "size": [
+      11.4,
+      9.4,
+      9.2
+     ],
+     "tris": 406
+    },
+    {
+     "name": "Plant2_MesaBig_Seam",
+     "role": "Seam",
+     "color": "631700",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.9,
+      -0.006
+     ],
+     "size": [
+      11.0,
+      9.8,
+      15.212
+     ],
+     "tris": 491
+    },
+    {
+     "name": "Plant2_MesaBig_Top",
+     "role": "Top",
+     "color": "A67D30",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      1.35,
+      10.05,
+      0.0
+     ],
+     "size": [
+      8.3,
+      0.5,
+      14.6
+     ],
+     "tris": 19
+    },
+    {
+     "name": "Plant2_MesaBig_FaceLight",
+     "role": "FaceLight",
+     "color": "9E3E07",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.9,
+      4.2
+     ],
+     "size": [
+      11.4,
+      9.4,
+      6.4
+     ],
+     "tris": 332
+    }
+   ]
+  },
+  {
+   "model": "MesaSmall",
+   "zone": 2,
+   "file": "C:/Users/uzhgb/snatch-it-review/work/levels_video/kit_sheets/preview_models/Plant2_MesaSmall.fbx",
+   "preview": true,
+   "size": [
+    7.4,
+    6.2,
+    9.0
+   ],
+   "center": [
+    0.0,
+    3.1,
+    -0.0
+   ],
+   "tris": 819,
+   "parts": [
+    {
+     "name": "Plant2_MesaSmall_Face",
+     "role": "Face",
+     "color": "822401",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.85,
+      -0.4
+     ],
+     "size": [
+      7.4,
+      5.3,
+      7.8
+     ],
+     "tris": 334
+    },
+    {
+     "name": "Plant2_MesaSmall_Seam",
+     "role": "Seam",
+     "color": "631700",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.85,
+      -0.001
+     ],
+     "size": [
+      7.0,
+      5.7,
+      8.998
+     ],
+     "tris": 338
+    },
+    {
+     "name": "Plant2_MesaSmall_Top",
+     "role": "Top",
+     "color": "A67D30",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.95,
+      5.95,
+      0.0
+     ],
+     "size": [
+      5.1,
+      0.5,
+      8.4
+     ],
+     "tris": 15
+    },
+    {
+     "name": "Plant2_MesaSmall_FaceLight",
+     "role": "FaceLight",
+     "color": "9E3E07",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.85,
+      3.5
+     ],
+     "size": [
+      7.4,
+      5.3,
+      1.6
+     ],
+     "tris": 132
+    }
+   ]
+  },
+  {
+   "model": "Rocks",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_Rocks.fbx",
+   "preview": false,
+   "size": [
+    6.82,
+    3.1,
+    4.34
+   ],
+   "center": [
+    0.0,
+    1.55,
+    0.0
+   ],
+   "tris": 416,
+   "parts": [
+    {
+     "name": "Plant2_Rocks_Light",
+     "role": "Light",
+     "color": "B18744",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.55,
+      0.0
+     ],
+     "size": [
+      6.82,
+      3.1,
+      4.34
+     ],
+     "tris": 244
+    },
+    {
+     "name": "Plant2_Rocks_Dark",
+     "role": "Dark",
+     "color": "8C5313",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.155,
+      1.55,
+      0.0
+     ],
+     "size": [
+      5.89,
+      1.86,
+      3.72
+     ],
+     "tris": 172
+    }
+   ],
+   "colorVariants": {
+    "Beige": [
+     "B18744",
+     "8C5313"
+    ],
+    "Sand": [
+     "BD8529",
+     "995A06"
+    ],
+    "Olive": [
+     "694811",
+     "522901"
+    ]
+   }
+  },
+  {
+   "model": "SaguaroLedge",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_SaguaroLedge.fbx",
+   "preview": false,
+   "size": [
+    9.0,
+    15.69,
+    4.37
+   ],
+   "center": [
+    0.0,
+    7.85,
+    -0.01
+   ],
+   "tris": 1540,
+   "parts": [
+    {
+     "name": "Plant2_SaguaroLedge_Green",
+     "role": "Green",
+     "color": "265D01",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      7.439,
+      -0.001
+     ],
+     "size": [
+      8.996,
+      14.878,
+      3.459
+     ],
+     "tris": 1015
+    },
+    {
+     "name": "Plant2_SaguaroLedge_Spines",
+     "role": "Spines",
+     "color": "E8E2C8",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.026,
+      7.491,
+      -0.009
+     ],
+     "size": [
+      4.328,
+      11.478,
+      4.365
+     ],
+     "tris": 473
+    },
+    {
+     "name": "Plant2_SaguaroLedge_Flower",
+     "role": "Flower",
+     "color": "AE2947",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      15.296,
+      0.0
+     ],
+     "size": [
+      1.384,
+      0.792,
+      1.384
+     ],
+     "tris": 52
+    }
+   ]
+  },
+  {
+   "model": "SaguaroSmall",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_SaguaroSmall.fbx",
+   "preview": false,
+   "size": [
+    6.23,
+    9.99,
+    3.07
+   ],
+   "center": [
+    0.0,
+    5.0,
+    0.01
+   ],
+   "tris": 662,
+   "parts": [
+    {
+     "name": "Plant2_SaguaroSmall_Green",
+     "role": "Green",
+     "color": "265D01",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.6,
+      0.0
+     ],
+     "size": [
+      6.228,
+      9.2,
+      2.076
+     ],
+     "tris": 382
+    },
+    {
+     "name": "Plant2_SaguaroSmall_Spines",
+     "role": "Spines",
+     "color": "E8E2C8",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.002,
+      4.495,
+      0.008
+     ],
+     "size": [
+      3.088,
+      7.735,
+      3.073
+     ],
+     "tris": 238
+    },
+    {
+     "name": "Plant2_SaguaroSmall_Flower",
+     "role": "Flower",
+     "color": "AE2947",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      9.596,
+      0.0
+     ],
+     "size": [
+      1.384,
+      0.792,
+      1.384
+     ],
+     "tris": 42
+    }
+   ]
+  },
+  {
+   "model": "SaguaroWall",
+   "zone": 2,
+   "file": "assets/models/canyon/plants/Plant2_SaguaroWall.fbx",
+   "preview": false,
+   "size": [
+    7.61,
+    14.09,
+    3.62
+   ],
+   "center": [
+    0.0,
+    7.05,
+    0.02
+   ],
+   "tris": 1106,
+   "parts": [
+    {
+     "name": "Plant2_SaguaroWall_Green",
+     "role": "Green",
+     "color": "265D01",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      6.65,
+      0.003
+     ],
+     "size": [
+      7.612,
+      13.3,
+      2.761
+     ],
+     "tris": 692
+    },
+    {
+     "name": "Plant2_SaguaroWall_Spines",
+     "role": "Spines",
+     "color": "E8E2C8",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.003,
+      6.426,
+      0.021
+     ],
+     "size": [
+      3.685,
+      11.623,
+      3.616
+     ],
+     "tris": 364
+    },
+    {
+     "name": "Plant2_SaguaroWall_Flower",
+     "role": "Flower",
+     "color": "AE2947",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.001,
+      13.696,
+      0.007
+     ],
+     "size": [
+      1.381,
+      0.792,
+      1.397
+     ],
+     "tris": 50
+    }
+   ]
+  },
+  {
+   "model": "BushGreen",
+   "zone": 3,
+   "file": "assets/models/canyon/plants/Plant3_BushGreen.fbx",
+   "preview": false,
+   "size": [
+    2.67,
+    1.33,
+    2.67
+   ],
+   "center": [
+    0.0,
+    0.67,
+    0.0
+   ],
+   "tris": 30,
+   "parts": [
+    {
+     "name": "Plant3_BushGreen_Leaves",
+     "role": "Leaves",
+     "color": "3C941A",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      0.666,
+      0.0
+     ],
+     "size": [
+      2.666,
+      1.333,
+      2.666
+     ],
+     "tris": 30
+    }
+   ]
+  },
+  {
+   "model": "BushPink",
+   "zone": 3,
+   "file": "assets/models/canyon/plants/Plant3_BushPink.fbx",
+   "preview": false,
+   "size": [
+    4.0,
+    3.33,
+    4.0
+   ],
+   "center": [
+    0.0,
+    1.67,
+    0.0
+   ],
+   "tris": 81,
+   "parts": [
+    {
+     "name": "Plant3_BushPink_Leaves",
+     "role": "Leaves",
+     "color": "BD3A91",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.666,
+      0.0
+     ],
+     "size": [
+      4.0,
+      3.333,
+      4.0
+     ],
+     "tris": 81
+    }
+   ]
+  },
+  {
+   "model": "TreeCloudHigh",
+   "zone": 3,
+   "file": "assets/models/canyon/plants/Plant3_TreeCloudHigh.fbx",
+   "preview": false,
+   "size": [
+    10.66,
+    24.0,
+    18.67
+   ],
+   "center": [
+    -4.0,
+    12.0,
+    0.0
+   ],
+   "tris": 722,
+   "parts": [
+    {
+     "name": "Plant3_TreeCloudHigh_Crown",
+     "role": "Crown",
+     "color": "BD3A91",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -4.002,
+      18.0,
+      0.0
+     ],
+     "size": [
+      10.663,
+      12.0,
+      18.666
+     ],
+     "tris": 713
+    },
+    {
+     "name": "Plant3_TreeCloudHigh_Trunk",
+     "role": "Trunk",
+     "color": "2F0913",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.001,
+      6.667,
+      -0.001
+     ],
+     "size": [
+      2.663,
+      13.333,
+      2.663
+     ],
+     "tris": 9
+    }
+   ]
+  },
+  {
+   "model": "TreeCloudLow",
+   "zone": 3,
+   "file": "assets/models/canyon/plants/Plant3_TreeCloudLow.fbx",
+   "preview": false,
+   "size": [
+    12.0,
+    17.33,
+    20.0
+   ],
+   "center": [
+    -4.67,
+    8.67,
+    0.67
+   ],
+   "tris": 685,
+   "parts": [
+    {
+     "name": "Plant3_TreeCloudLow_Crown",
+     "role": "Crown",
+     "color": "BD3A91",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -4.668,
+      11.333,
+      0.667
+     ],
+     "size": [
+      11.997,
+      12.0,
+      20.0
+     ],
+     "tris": 675
+    },
+    {
+     "name": "Plant3_TreeCloudLow_Trunk",
+     "role": "Trunk",
+     "color": "2F0913",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.001,
+      3.25,
+      -0.001
+     ],
+     "size": [
+      2.663,
+      6.5,
+      2.663
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  {
+   "model": "TreePagoda",
+   "zone": 3,
+   "file": "assets/models/canyon/plants/Plant3_TreePagoda.fbx",
+   "preview": false,
+   "size": [
+    16.0,
+    30.67,
+    16.0
+   ],
+   "center": [
+    0.0,
+    15.33,
+    0.0
+   ],
+   "tris": 1241,
+   "parts": [
+    {
+     "name": "Plant3_TreePagoda_Crown",
+     "role": "Crown",
+     "color": "BD3A91",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      16.0,
+      0.0
+     ],
+     "size": [
+      16.0,
+      29.334,
+      16.0
+     ],
+     "tris": 1233
+    },
+    {
+     "name": "Plant3_TreePagoda_Trunk",
+     "role": "Trunk",
+     "color": "2F0913",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.001,
+      0.666,
+      -0.001
+     ],
+     "size": [
+      2.663,
+      1.333,
+      2.663
+     ],
+     "tris": 8
+    }
+   ]
+  },
+  {
+   "model": "BushBlueFlat",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_BushBlueFlat.fbx",
+   "preview": false,
+   "size": [
+    10.67,
+    4.67,
+    10.67
+   ],
+   "center": [
+    0.0,
+    2.33,
+    0.0
+   ],
+   "tris": 673,
+   "parts": [
+    {
+     "name": "Plant4_BushBlueFlat_Leaves",
+     "role": "Leaves",
+     "color": "363DA9",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.333,
+      0.0
+     ],
+     "size": [
+      10.666,
+      4.667,
+      10.666
+     ],
+     "tris": 673
+    }
+   ]
+  },
+  {
+   "model": "BushCone",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_BushCone.fbx",
+   "preview": false,
+   "size": [
+    10.67,
+    9.33,
+    10.67
+   ],
+   "center": [
+    0.0,
+    4.67,
+    0.0
+   ],
+   "tris": 207,
+   "parts": [
+    {
+     "name": "Plant4_BushCone_Leaves",
+     "role": "Leaves",
+     "color": "264225",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.667,
+      0.0
+     ],
+     "size": [
+      10.666,
+      9.333,
+      10.666
+     ],
+     "tris": 136
+    },
+    {
+     "name": "Plant4_BushCone_Flowers",
+     "role": "Flowers",
+     "color": "894C21",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      10.666,
+      8.0,
+      10.666
+     ],
+     "tris": 71
+    }
+   ]
+  },
+  {
+   "model": "BushRound",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_BushRound.fbx",
+   "preview": false,
+   "size": [
+    8.0,
+    5.33,
+    8.0
+   ],
+   "center": [
+    0.0,
+    2.67,
+    0.0
+   ],
+   "tris": 609,
+   "parts": [
+    {
+     "name": "Plant4_BushRound_Leaves",
+     "role": "Leaves",
+     "color": "27393A",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.667,
+      0.0
+     ],
+     "size": [
+      8.0,
+      5.333,
+      8.0
+     ],
+     "tris": 609
+    }
+   ]
+  },
+  {
+   "model": "FlowersBlue",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_FlowersBlue.fbx",
+   "preview": false,
+   "size": [
+    4.0,
+    2.7,
+    4.0
+   ],
+   "center": [
+    0.0,
+    1.35,
+    0.0
+   ],
+   "tris": 162,
+   "parts": [
+    {
+     "name": "Plant4_FlowersBlue_Blue",
+     "role": "Blue",
+     "color": "4952BE",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.385,
+      0.0
+     ],
+     "size": [
+      4.0,
+      2.63,
+      4.0
+     ],
+     "tris": 111
+    },
+    {
+     "name": "Plant4_FlowersBlue_Stems",
+     "role": "Stems",
+     "color": "264225",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      0.685,
+      0.0
+     ],
+     "size": [
+      3.334,
+      1.37,
+      3.334
+     ],
+     "tris": 51
+    }
+   ]
+  },
+  {
+   "model": "GiantTwins",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_GiantTwins.fbx",
+   "preview": false,
+   "size": [
+    14.67,
+    24.0,
+    26.67
+   ],
+   "center": [
+    0.0,
+    12.0,
+    0.0
+   ],
+   "tris": 3014,
+   "parts": [
+    {
+     "name": "Plant4_GiantTwins_Cap",
+     "role": "Cap",
+     "color": "BB0135",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      19.333,
+      0.0
+     ],
+     "size": [
+      14.666,
+      9.333,
+      26.666
+     ],
+     "tris": 1984
+    },
+    {
+     "name": "Plant4_GiantTwins_Squares",
+     "role": "Squares",
+     "color": "9D6FC4",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      19.0,
+      0.0
+     ],
+     "size": [
+      14.666,
+      10.0,
+      26.666
+     ],
+     "tris": 950
+    },
+    {
+     "name": "Plant4_GiantTwins_Stems",
+     "role": "Stems",
+     "color": "8762C6",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      7.333,
+      0.0
+     ],
+     "size": [
+      5.334,
+      14.667,
+      17.334
+     ],
+     "tris": 80
+    }
+   ]
+  },
+  {
+   "model": "GrassTuft",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_GrassTuft.fbx",
+   "preview": false,
+   "size": [
+    1.33,
+    1.33,
+    1.33
+   ],
+   "center": [
+    0.0,
+    0.67,
+    0.0
+   ],
+   "tris": 10,
+   "parts": [
+    {
+     "name": "Plant4_GrassTuft_Leaves",
+     "role": "Leaves",
+     "color": "1A3016",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      0.666,
+      0.0
+     ],
+     "size": [
+      1.334,
+      1.333,
+      1.334
+     ],
+     "tris": 10
+    }
+   ]
+  },
+  {
+   "model": "HugeMushroom",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_HugeMushroom.fbx",
+   "preview": false,
+   "size": [
+    21.33,
+    60.0,
+    21.33
+   ],
+   "center": [
+    0.0,
+    30.0,
+    0.0
+   ],
+   "tris": 1679,
+   "parts": [
+    {
+     "name": "Plant4_HugeMushroom_Caps",
+     "role": "Caps",
+     "color": "620000",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      36.0,
+      0.0
+     ],
+     "size": [
+      21.334,
+      48.0,
+      21.334
+     ],
+     "tris": 1017
+    },
+    {
+     "name": "Plant4_HugeMushroom_Belts",
+     "role": "Belts",
+     "color": "523659",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      30.0,
+      0.0
+     ],
+     "size": [
+      18.666,
+      41.334,
+      18.666
+     ],
+     "tris": 438
+    },
+    {
+     "name": "Plant4_HugeMushroom_Stem",
+     "role": "Stem",
+     "color": "8762C6",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      24.0,
+      0.0
+     ],
+     "size": [
+      10.666,
+      48.0,
+      10.666
+     ],
+     "tris": 224
+    }
+   ]
+  },
+  {
+   "model": "LedgeOrange",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_LedgeOrange.fbx",
+   "preview": false,
+   "size": [
+    8.0,
+    4.67,
+    8.0
+   ],
+   "center": [
+    0.0,
+    2.33,
+    0.0
+   ],
+   "tris": 312,
+   "parts": [
+    {
+     "name": "Plant4_LedgeOrange_Cap",
+     "role": "Cap",
+     "color": "872E51",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.667,
+      0.0
+     ],
+     "size": [
+      8.0,
+      2.0,
+      8.0
+     ],
+     "tris": 266
+    },
+    {
+     "name": "Plant4_LedgeOrange_White",
+     "role": "White",
+     "color": "864DA7",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      1.334,
+      0.0
+     ],
+     "size": [
+      6.666,
+      2.667,
+      6.666
+     ],
+     "tris": 46
+    }
+   ]
+  },
+  {
+   "model": "LedgeRedSpots",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_LedgeRedSpots.fbx",
+   "preview": false,
+   "size": [
+    8.0,
+    6.0,
+    8.0
+   ],
+   "center": [
+    0.0,
+    3.0,
+    0.0
+   ],
+   "tris": 485,
+   "parts": [
+    {
+     "name": "Plant4_LedgeRedSpots_Cap",
+     "role": "Cap",
+     "color": "A3074E",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.334,
+      0.0
+     ],
+     "size": [
+      8.0,
+      3.333,
+      8.0
+     ],
+     "tris": 329
+    },
+    {
+     "name": "Plant4_LedgeRedSpots_White",
+     "role": "White",
+     "color": "8149A0",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.334,
+      3.0,
+      0.334
+     ],
+     "size": [
+      7.333,
+      6.0,
+      7.333
+     ],
+     "tris": 156
+    }
+   ]
+  },
+  {
+   "model": "LedgeRedWhite",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_LedgeRedWhite.fbx",
+   "preview": false,
+   "size": [
+    6.67,
+    4.67,
+    6.67
+   ],
+   "center": [
+    0.0,
+    2.33,
+    0.0
+   ],
+   "tris": 212,
+   "parts": [
+    {
+     "name": "Plant4_LedgeRedWhite_Cap",
+     "role": "Cap",
+     "color": "B60D6B",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.667,
+      0.0
+     ],
+     "size": [
+      6.666,
+      2.0,
+      6.666
+     ],
+     "tris": 150
+    },
+    {
+     "name": "Plant4_LedgeRedWhite_White",
+     "role": "White",
+     "color": "8D56BA",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.333,
+      0.0
+     ],
+     "size": [
+      5.334,
+      4.667,
+      5.334
+     ],
+     "tris": 62
+    }
+   ]
+  },
+  {
+   "model": "LedgeWhitePink",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_LedgeWhitePink.fbx",
+   "preview": false,
+   "size": [
+    10.67,
+    8.67,
+    10.67
+   ],
+   "center": [
+    0.0,
+    4.33,
+    0.0
+   ],
+   "tris": 613,
+   "parts": [
+    {
+     "name": "Plant4_LedgeWhitePink_Cap",
+     "role": "Cap",
+     "color": "692C5D",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      6.333,
+      0.0
+     ],
+     "size": [
+      10.666,
+      4.667,
+      10.666
+     ],
+     "tris": 565
+    },
+    {
+     "name": "Plant4_LedgeWhitePink_White",
+     "role": "White",
+     "color": "6D4393",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "size": [
+      9.334,
+      4.0,
+      9.334
+     ],
+     "tris": 48
+    }
+   ]
+  },
+  {
+   "model": "M1",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_M1.fbx",
+   "preview": false,
+   "size": [
+    6.67,
+    6.67,
+    6.67
+   ],
+   "center": [
+    0.0,
+    3.33,
+    0.0
+   ],
+   "tris": 291,
+   "parts": [
+    {
+     "name": "Plant4_M1_Cap",
+     "role": "Cap",
+     "color": "84272B",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      5.333,
+      0.0
+     ],
+     "size": [
+      6.666,
+      2.667,
+      6.666
+     ],
+     "tris": 261
+    },
+    {
+     "name": "Plant4_M1_White",
+     "role": "White",
+     "color": "8762C6",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "size": [
+      5.334,
+      4.0,
+      5.334
+     ],
+     "tris": 30
+    }
+   ]
+  },
+  {
+   "model": "M2",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_M2.fbx",
+   "preview": false,
+   "size": [
+    4.0,
+    3.33,
+    4.0
+   ],
+   "center": [
+    0.0,
+    1.67,
+    0.0
+   ],
+   "tris": 565,
+   "parts": [
+    {
+     "name": "Plant4_M2_Cap",
+     "role": "Cap",
+     "color": "B0002B",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.5,
+      0.0
+     ],
+     "size": [
+      4.0,
+      1.666,
+      4.0
+     ],
+     "tris": 327
+    },
+    {
+     "name": "Plant4_M2_White",
+     "role": "White",
+     "color": "8762C6",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.166,
+      1.666,
+      0.0
+     ],
+     "size": [
+      3.667,
+      3.333,
+      4.0
+     ],
+     "tris": 203
+    },
+    {
+     "name": "Plant4_M2_Leaves",
+     "role": "Leaves",
+     "color": "1A3016",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.198,
+      0.167,
+      -0.005
+     ],
+     "size": [
+      2.334,
+      0.333,
+      2.424
+     ],
+     "tris": 35
+    }
+   ]
+  },
+  {
+   "model": "M3",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_M3.fbx",
+   "preview": false,
+   "size": [
+    5.33,
+    6.67,
+    5.33
+   ],
+   "center": [
+    0.0,
+    3.33,
+    0.0
+   ],
+   "tris": 239,
+   "parts": [
+    {
+     "name": "Plant4_M3_Cap",
+     "role": "Cap",
+     "color": "862650",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      5.333,
+      0.0
+     ],
+     "size": [
+      5.334,
+      2.667,
+      5.334
+     ],
+     "tris": 209
+    },
+    {
+     "name": "Plant4_M3_White",
+     "role": "White",
+     "color": "75214E",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      4.0,
+      0.0,
+      4.0
+     ],
+     "tris": 22
+    },
+    {
+     "name": "Plant4_M3_Stem",
+     "role": "Stem",
+     "color": "5B4F91",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "size": [
+      1.334,
+      4.0,
+      1.334
+     ],
+     "tris": 8
+    }
+   ]
+  },
+  {
+   "model": "M4",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_M4.fbx",
+   "preview": false,
+   "size": [
+    4.67,
+    4.0,
+    4.67
+   ],
+   "center": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "tris": 617,
+   "parts": [
+    {
+     "name": "Plant4_M4_Cap",
+     "role": "Cap",
+     "color": "B0002B",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      3.0,
+      0.0
+     ],
+     "size": [
+      4.666,
+      2.0,
+      4.666
+     ],
+     "tris": 391
+    },
+    {
+     "name": "Plant4_M4_White",
+     "role": "White",
+     "color": "8762C6",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "size": [
+      4.666,
+      4.0,
+      4.0
+     ],
+     "tris": 226
+    }
+   ]
+  },
+  {
+   "model": "MushroomStriped",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_MushroomStriped.fbx",
+   "preview": false,
+   "size": [
+    10.67,
+    10.67,
+    10.67
+   ],
+   "center": [
+    0.0,
+    5.33,
+    0.0
+   ],
+   "tris": 1002,
+   "parts": [
+    {
+     "name": "Plant4_MushroomStriped_Red",
+     "role": "Red",
+     "color": "B0002B",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "size": [
+      9.334,
+      7.334,
+      9.334
+     ],
+     "tris": 370
+    },
+    {
+     "name": "Plant4_MushroomStriped_White",
+     "role": "White",
+     "color": "8762C6",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "size": [
+      10.666,
+      10.0,
+      10.666
+     ],
+     "tris": 632
+    }
+   ]
+  },
+  {
+   "model": "Palm",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_Palm.fbx",
+   "preview": false,
+   "size": [
+    13.4,
+    22.27,
+    11.85
+   ],
+   "center": [
+    1.6,
+    11.14,
+    0.0
+   ],
+   "tris": 787,
+   "parts": [
+    {
+     "name": "Plant4_Palm_Leaves",
+     "role": "Leaves",
+     "color": "175EA7",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      1.6,
+      20.135,
+      0.0
+     ],
+     "size": [
+      13.4,
+      4.27,
+      11.846
+     ],
+     "tris": 541
+    },
+    {
+     "name": "Plant4_Palm_TrunkDark",
+     "role": "TrunkDark",
+     "color": "201830",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.745,
+      9.975,
+      0.0
+     ],
+     "size": [
+      3.49,
+      19.95,
+      2.0
+     ],
+     "tris": 123
+    },
+    {
+     "name": "Plant4_Palm_TrunkLight",
+     "role": "TrunkLight",
+     "color": "3A2C4E",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.851,
+      10.665,
+      0.0
+     ],
+     "size": [
+      3.49,
+      18.67,
+      2.0
+     ],
+     "tris": 123
+    }
+   ]
+  },
+  {
+   "model": "TreeTwoCrowns",
+   "zone": 4,
+   "file": "assets/models/canyon/plants/Plant4_TreeTwoCrowns.fbx",
+   "preview": false,
+   "size": [
+    10.67,
+    21.33,
+    18.67
+   ],
+   "center": [
+    0.0,
+    10.67,
+    0.0
+   ],
+   "tris": 641,
+   "parts": [
+    {
+     "name": "Plant4_TreeTwoCrowns_Crown",
+     "role": "Crown",
+     "color": "1F7356",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      0.0,
+      15.333,
+      0.0
+     ],
+     "size": [
+      10.666,
+      12.0,
+      18.666
+     ],
+     "tris": 625
+    },
+    {
+     "name": "Plant4_TreeTwoCrowns_Trunk",
+     "role": "Trunk",
+     "color": "2B1530",
+     "material": "Plastic",
+     "variant": "LegoSquares",
+     "center": [
+      -0.001,
+      5.5,
+      -0.001
+     ],
+     "size": [
+      2.663,
+      11.0,
+      2.663
+     ],
+     "tris": 16
+    }
+   ]
+  }
+ ],
+ "place": {
+  "1": [
+   {
+    "model": "TreeDisc",
+    "x": 36.5,
+    "y": 0.0,
+    "z": -5,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -36.5,
+    "y": 0.0,
+    "z": -43.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 36.5,
+    "y": 0.0,
+    "z": -15,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -36.5,
+    "y": 0.0,
+    "z": -33.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 36.5,
+    "y": 0.0,
+    "z": -25,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -36.5,
+    "y": 0.0,
+    "z": -23.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 36.5,
+    "y": 0.0,
+    "z": -35,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -36.5,
+    "y": 0.0,
+    "z": -13.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 36.5,
+    "y": 0.0,
+    "z": -45,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -36.5,
+    "y": 0.0,
+    "z": -3.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 47.5,
+    "y": 40.0,
+    "z": -10,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -47.5,
+    "y": 40.0,
+    "z": -38.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 47.5,
+    "y": 40.0,
+    "z": -22,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -47.5,
+    "y": 40.0,
+    "z": -26.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 47.5,
+    "y": 40.0,
+    "z": -34,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -47.5,
+    "y": 40.0,
+    "z": -14.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 47.5,
+    "y": 40.0,
+    "z": -46,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -47.5,
+    "y": 40.0,
+    "z": -2.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 61.0,
+    "y": 75.7,
+    "z": -4,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -61.0,
+    "y": 75.7,
+    "z": -44.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 61.0,
+    "y": 75.7,
+    "z": -16,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -61.0,
+    "y": 75.7,
+    "z": -32.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 61.0,
+    "y": 75.7,
+    "z": -28,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -61.0,
+    "y": 75.7,
+    "z": -20.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 61.0,
+    "y": 75.7,
+    "z": -40,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -61.0,
+    "y": 75.7,
+    "z": -8.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 134.0,
+    "y": 179.4,
+    "z": -8,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -134.0,
+    "y": 179.4,
+    "z": -40.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 134.0,
+    "y": 179.4,
+    "z": -24,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -134.0,
+    "y": 179.4,
+    "z": -24.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 134.0,
+    "y": 179.4,
+    "z": -40,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -134.0,
+    "y": 179.4,
+    "z": -8.0,
+    "turn": 180.0
+   },
+   {
+    "model": "BushPinkA",
+    "x": 35.0,
+    "y": 0.0,
+    "z": -20.0,
+    "turn": 0.0
+   },
+   {
+    "model": "BushPinkA",
+    "x": -35.0,
+    "y": 0.0,
+    "z": -28.0,
+    "turn": 180.0
+   },
+   {
+    "model": "BushPinkB",
+    "x": 34.5,
+    "y": 0.0,
+    "z": -41.0,
+    "turn": 0.0
+   },
+   {
+    "model": "BushPinkB",
+    "x": -34.5,
+    "y": 0.0,
+    "z": -7.0,
+    "turn": 180.0
+   },
+   {
+    "model": "Daisies",
+    "x": 33.5,
+    "y": 0.0,
+    "z": -11.0,
+    "turn": 0.0
+   },
+   {
+    "model": "Daisies",
+    "x": -33.5,
+    "y": 0.0,
+    "z": -37.0,
+    "turn": 180.0
+   },
+   {
+    "model": "Daisies",
+    "x": 33.0,
+    "y": 0.0,
+    "z": -29.5,
+    "turn": 0.0
+   },
+   {
+    "model": "Daisies",
+    "x": -33.0,
+    "y": 0.0,
+    "z": -18.5,
+    "turn": 180.0
+   },
+   {
+    "model": "PostLantern",
+    "x": 31.4,
+    "y": 0.0,
+    "z": -7.0,
+    "turn": 0.0
+   },
+   {
+    "model": "PostLantern",
+    "x": -31.4,
+    "y": 0.0,
+    "z": -41.0,
+    "turn": 180.0
+   },
+   {
+    "model": "PostLantern",
+    "x": 31.4,
+    "y": 0.0,
+    "z": -40.6,
+    "turn": 0.0
+   },
+   {
+    "model": "PostLantern",
+    "x": -31.4,
+    "y": 0.0,
+    "z": -7.399999999999999,
+    "turn": 180.0
+   }
+  ],
+  "4": [
+   {
+    "model": "M1",
+    "x": -36.5,
+    "y": 0.0,
+    "z": -2.0,
+    "turn": 180
+   },
+   {
+    "model": "M2",
+    "x": -37.0,
+    "y": 0.0,
+    "z": -12.0,
+    "turn": 180
+   },
+   {
+    "model": "BushCone",
+    "x": -34.5,
+    "y": 0.0,
+    "z": -17.6,
+    "turn": 180
+   },
+   {
+    "model": "FlowersBlue",
+    "x": -37.0,
+    "y": 0.0,
+    "z": -27.7,
+    "turn": 180
+   },
+   {
+    "model": "GiantTwins",
+    "x": -33.0,
+    "y": 0.0,
+    "z": -34.6,
+    "turn": 180
+   },
+   {
+    "model": "BushRound",
+    "x": -36.0,
+    "y": 0.0,
+    "z": -41.2,
+    "turn": 180
+   },
+   {
+    "model": "M3",
+    "x": -37.0,
+    "y": 0.0,
+    "z": -45.1,
+    "turn": 180
+   },
+   {
+    "model": "LedgeRedSpots",
+    "x": -43.5,
+    "y": 37.33,
+    "z": -9.0,
+    "turn": 180
+   },
+   {
+    "model": "LedgeOrange",
+    "x": -43.0,
+    "y": 37.33,
+    "z": -17.5,
+    "turn": 180
+   },
+   {
+    "model": "LedgeRedWhite",
+    "x": -43.0,
+    "y": 37.33,
+    "z": -44.0,
+    "turn": 180
+   },
+   {
+    "model": "LedgeWhitePink",
+    "x": -58.5,
+    "y": 70.67,
+    "z": -13.0,
+    "turn": 180
+   },
+   {
+    "model": "HugeMushroom",
+    "x": 35.5,
+    "y": 0.0,
+    "z": -36.0,
+    "turn": 0.0
+   },
+   {
+    "model": "M2",
+    "x": 30.0,
+    "y": 0.0,
+    "z": -27.0,
+    "turn": 0.0
+   },
+   {
+    "model": "FlowersBlue",
+    "x": 33.0,
+    "y": 0.0,
+    "z": -46.0,
+    "turn": 0.0
+   },
+   {
+    "model": "BushRound",
+    "x": 29.5,
+    "y": 0.0,
+    "z": -44.0,
+    "turn": 0.0
+   }
+  ],
+  "2": [
+   {
+    "model": "MesaBig",
+    "x": 31.6,
+    "y": 0.0,
+    "z": -15.5,
+    "turn": 0.0
+   },
+   {
+    "model": "BarrelBig",
+    "x": 31.0,
+    "y": 10.3,
+    "z": -15.0,
+    "turn": 0.0
+   },
+   {
+    "model": "SaguaroWall",
+    "x": 38.0,
+    "y": 0.0,
+    "z": -31.0,
+    "turn": 0.0
+   },
+   {
+    "model": "SaguaroLedge",
+    "x": 44.2,
+    "y": 40.0,
+    "z": -12.0,
+    "turn": 0.0
+   },
+   {
+    "model": "BarrelLedge",
+    "x": 44.0,
+    "y": 40.0,
+    "z": -37.0,
+    "turn": 0.0
+   },
+   {
+    "model": "SaguaroSmall",
+    "x": 30.5,
+    "y": 0.0,
+    "z": -44.0,
+    "turn": 0.0
+   },
+   {
+    "model": "Rocks",
+    "x": 29.0,
+    "y": 0.0,
+    "z": -26.0,
+    "turn": 0.0
+   },
+   {
+    "model": "Rocks",
+    "x": 30.5,
+    "y": 0.0,
+    "z": -3.0,
+    "turn": 0.0
+   },
+   {
+    "model": "CactusPost",
+    "x": 33.0,
+    "y": 0.0,
+    "z": -38.0,
+    "turn": 0.0
+   },
+   {
+    "model": "SaguaroSmall",
+    "x": 75.0,
+    "y": 108.0,
+    "z": -22.0,
+    "turn": 0.0
+   },
+   {
+    "model": "MesaSmall",
+    "x": -30.0,
+    "y": 0.0,
+    "z": -30.0,
+    "turn": 180
+   },
+   {
+    "model": "BarrelLedge",
+    "x": -30.0,
+    "y": 5.7,
+    "z": -30.0,
+    "turn": 180
+   },
+   {
+    "model": "SaguaroWall",
+    "x": -38.0,
+    "y": 0.0,
+    "z": -10.0,
+    "turn": 180
+   },
+   {
+    "model": "SaguaroLedge",
+    "x": -44.2,
+    "y": 40.0,
+    "z": -38.0,
+    "turn": 180
+   },
+   {
+    "model": "Rocks",
+    "x": -29.0,
+    "y": 0.0,
+    "z": -20.0,
+    "turn": 180
+   },
+   {
+    "model": "Rocks",
+    "x": -30.0,
+    "y": 0.0,
+    "z": -44.0,
+    "turn": 180
+   },
+   {
+    "model": "CactusPost",
+    "x": -34.0,
+    "y": 0.0,
+    "z": -6.0,
+    "turn": 180
+   }
+  ],
+  "3": [
+   {
+    "model": "TreeCloudHigh",
+    "x": 38.4,
+    "y": 0.0,
+    "z": -24.0,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeCloudLow",
+    "x": -38.4,
+    "y": 0.0,
+    "z": -20.0,
+    "turn": 180
+   },
+   {
+    "model": "TreePagoda",
+    "x": 45.0,
+    "y": 39.3,
+    "z": -10.0,
+    "turn": 0.0
+   },
+   {
+    "model": "TreePagoda",
+    "x": 63.5,
+    "y": 78.7,
+    "z": -36.0,
+    "turn": 0.0
+   },
+   {
+    "model": "TreePagoda",
+    "x": 82.0,
+    "y": 117.3,
+    "z": -18.0,
+    "turn": 0.0
+   },
+   {
+    "model": "TreePagoda",
+    "x": -45.0,
+    "y": 39.3,
+    "z": -38.0,
+    "turn": 180
+   },
+   {
+    "model": "TreePagoda",
+    "x": -82.0,
+    "y": 117.3,
+    "z": -30.0,
+    "turn": 180
+   },
+   {
+    "model": "BushPink",
+    "x": 33.3,
+    "y": 0.0,
+    "z": -40.0,
+    "turn": 0.0
+   },
+   {
+    "model": "BushGreen",
+    "x": 37.0,
+    "y": 0.0,
+    "z": -8.0,
+    "turn": 0.0
+   },
+   {
+    "model": "BushPink",
+    "x": -33.3,
+    "y": 0.0,
+    "z": -6.0,
+    "turn": 180
+   },
+   {
+    "model": "BushGreen",
+    "x": -37.0,
+    "y": 0.0,
+    "z": -42.0,
+    "turn": 180
+   }
+  ]
+ }
+}
