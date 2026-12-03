@@ -38,7 +38,8 @@ end
 -- ── лучи-прожекторы ─────────────────────────────────────────────────────────────────────────────────────────────────
 -- Веер из count лучей из-под существа вверх и назад (away — от камеры): каждый луч — два перекрещенных Beam (объём с
 -- любого угла), раскрывается конусом и тает к концу, медленно качается; появляется за 0.15 с, гаснет за
--- последние 0.4 с. Цвет — редкости.
+-- последние 0.4 с. Цвет — редкости. spin — медленное вращение веера вокруг вертикали, °/с (D79: у эпичной ступени;
+-- nil или 0 — без вращения).
 function CaptureEpic.Spotlights(
 	parent: Instance,
 	base: Vector3,
@@ -46,7 +47,8 @@ function CaptureEpic.Spotlights(
 	color: Color3,
 	count: number,
 	height: number,
-	seconds: number
+	seconds: number,
+	spin: number?
 ): (number) -> boolean
 	if CaptureVfx.Low() then
 		count = math.max(2, math.floor(count / 2))
@@ -89,12 +91,15 @@ function CaptureEpic.Spotlights(
 		local appear = smooth(t / 0.15)
 		local fade = 1 - smooth((t - (seconds - 0.4)) / 0.4)
 		local alpha = appear * fade
+		-- вращение веера вокруг вертикали (spin °/с)
+		local turn = CFrame.Angles(0, math.rad((spin or 0) * t), 0)
+		local backNow, sideNow = turn:VectorToWorldSpace(back), turn:VectorToWorldSpace(side)
 		for _, L in lights do
 			local swing = math.sin(t * 0.9 + L.phase) * 8
 			local fan = math.rad(L.fan + swing)
 			local tiltBack = math.rad(25 + 10 * math.sin(t * 0.6 + L.phase))
-			local dir = (Vector3.yAxis * math.cos(tiltBack) + back * math.sin(tiltBack))
-			dir = (dir * math.cos(fan) + side * math.sin(fan)).Unit
+			local dir = (Vector3.yAxis * math.cos(tiltBack) + backNow * math.sin(tiltBack))
+			dir = (dir * math.cos(fan) + sideNow * math.sin(fan)).Unit
 			local top = base + dir * height
 			local look = CFrame.lookAt(base, top)
 			-- ширина ленты лежит вдоль оси X вложения: вторая пара повёрнута на 90° вокруг луча

@@ -30,6 +30,7 @@ export type Pov = {
 	SetFade: (self: Pov, alpha: number) -> (),
 	Camera: (self: Pov, rootCf: CFrame, gait: any?, now: number, target: Vector3?) -> CFrame,
 	EyeHeight: number,
+	OnStep: (() -> ())?, -- зовётся на каждом шаге (пульс краёв экрана ступени — World/CaptureGrade)
 	End: (self: Pov) -> (),
 }
 
@@ -174,6 +175,8 @@ function CapturePov.Begin(model: Model, rig: any?, stepsOnly: boolean?): Pov
 		lastClock = 0,
 		count = 0,
 	}
+	local pov = {}
+	pov.OnStep = nil :: (() -> ())?
 	local function step(now: number)
 		state.lastStep = now
 		state.count += 1
@@ -182,9 +185,12 @@ function CapturePov.Begin(model: Model, rig: any?, stepsOnly: boolean?): Pov
 			s.TimePosition = s.PlaybackRegion.Min
 			s:Play()
 		end
+		local hook = pov.OnStep
+		if hook then
+			hook()
+		end
 	end
 
-	local pov = {}
 	pov.EyeHeight = height
 	function pov.SetFade(_self: Pov, alpha: number)
 		if black then

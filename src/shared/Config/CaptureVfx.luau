@@ -115,7 +115,9 @@ CaptureVfx.Post = {
 -- монстром, Spin — их вращение, °/с. Trauma — «травма» тряски на ударе (тряска = травма², Shake ниже). Pulse —
 -- импульс яркости на ударе раскрытия (< 0.1 — по WCAG не вспышка). Flashes — план вспышек цветом ступени:
 -- { at = метка Timeline, dt? = с после неё, alpha, full? — полноэкранная }; не больше 3 в любую секунду,
--- полноэкранная — не чаще раза в секунду (UITokens.Throw.FlashFullEvery). SlowScale — множитель часов сцены на
+-- полноэкранная — не чаще раза в секунду (UITokens.Throw.FlashFullEvery), не полноэкранная — по краям экрана; метки
+-- не из плана (хлопок, счёт, разрывы луча) и сверх бюджета — импульс яркости Pulse (0 — Comfort.FlashPulse).
+-- Trauma — на ударах раскрытия, хлопка и щелчка (World/CaptureGrade). SlowScale — множитель часов сцены на
 -- замедлении ступени (когда и сколько — Throw.Show.Scene.Tiers[ступень].Slow). Края экрана — UITokens.Throw.VignetteTier.
 CaptureVfx.Grade = {
 	Common = {
@@ -154,8 +156,8 @@ CaptureVfx.Grade = {
 		Flashes = { { at = "Reveal", alpha = 0.5, full = true }, { at = "Click", alpha = 0.4 } },
 		SlowScale = 0.3,
 	},
-	-- второй акт: как прежний setMood с цветом босса; вспышек 3 (сейчас 4: прыжок, два разрыва луча, «ПОЙМАН!» —
-	-- ответ 11 владельца: безопасность важнее, смягчаем на шаге 4)
+	-- второй акт: как прежний setMood с цветом босса (Mood.Tint*); вспышек 3 — прыжок, полная мощность (Try3),
+	-- «ПОЙМАН!»; разрывы луча (прежде вспышки) — импульс яркости (ответ 11 владельца: безопасность важнее; шаг 4)
 	Boss = {
 		Saturation = 0.15,
 		Contrast = 0.18,
@@ -173,8 +175,20 @@ CaptureVfx.Grade = {
 		SlowScale = 0.3, -- = Post.Slow.Scale
 	},
 }
--- Тряска по «травме»: при травме 1 — поворот до MaxAngle° и сдвиг до MaxShift стада; травма спадает на Decay в секунду.
-CaptureVfx.Shake = { MaxAngle = 3, MaxShift = 0.35, Decay = 1.8 }
+-- Тряска по «травме» (World/CaptureGrade): при травме 1 — поворот до MaxAngle° и сдвиг до MaxShift стада (сила ∝
+-- травма²); травма спадает на Decay в секунду; Rate — скорость плавного шума тряски (колебаний в секунду, порядок).
+CaptureVfx.Shake = { MaxAngle = 3, MaxShift = 0.35, Decay = 1.8, Rate = 14 }
+-- Прежнее «настроение» показа (Scene.Pov = false; бывший setMood ThrowController, теперь CaptureGrade.Mood): при k = 1
+-- яркость Brightness, контраст Contrast, насыщенность Saturation; во втором акте с цветом босса — TintBrightness,
+-- TintSaturation и доля цвета Tint. Числа прежние.
+CaptureVfx.Mood = {
+	Brightness = -0.1,
+	Contrast = 0.18,
+	Saturation = 0.4,
+	TintBrightness = -0.22,
+	TintSaturation = 0.15,
+	Tint = 0.45,
+}
 -- Настройки игрока «меньше вспышек» и «меньше тряски» (ответ 15 владельца — делаем; по умолчанию выключены):
 -- LessFlashes — вспышки ступени заменяются импульсом яркости FlashPulse (< 0.1); LessShake — травма × ShakeScale,
 -- остановка кадра и замедление остаются.

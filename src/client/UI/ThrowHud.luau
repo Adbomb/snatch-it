@@ -65,7 +65,7 @@ local layouts: { () -> () } = {}
 
 type Pop = { scale: UIScale, from: number, started: number, dur: number }
 local pops: { [UIScale]: Pop } = {}
-local flash = { alpha = 0, decay = 0, color = T.Flash, at = -1 }
+local flash = { alpha = 0, decay = 0, color = T.Flash, at = -1, full = -math.huge, edge = 0, edgeDecay = 0 }
 local speed: ImageLabel
 local fade = 0
 local fadeColor = T.Dip
@@ -489,6 +489,38 @@ function ThrowHud.Gui(): ScreenGui
 	return gui
 end
 
+-- Полосы по краям экрана (затемнение краёв и вспышка по краям): четыре полосы с градиентом от края, без картинок.
+local function edgeStrips(name: string, z: number): { Frame }
+	local list = {}
+	for _, side in { { 0, 0, 1, 0.3, 90 }, { 0, 0.7, 1, 0.3, 270 }, { 0, 0, 0.22, 1, 0 }, { 0.78, 0, 0.22, 1, 180 } } do
+		local frame = new("Frame", {
+			Name = name,
+			BackgroundColor3 = BLACK,
+			BorderSizePixel = 0,
+			Position = UDim2.fromScale(side[1], side[2]),
+			Size = UDim2.fromScale(side[3], side[4]),
+			Visible = false,
+			ZIndex = z,
+		}, gui)
+		new("UIGradient", { Rotation = side[5] }, frame)
+		table.insert(list, frame)
+	end
+	return list
+end
+
+-- Полосы: непрозрачность у края alpha (к середине — 0), цвет color.
+local function paintStrips(list: { Frame }, alpha: number, color: Color3)
+	local a = math.clamp(alpha, 0, 1)
+	for _, frame in list do
+		frame.Visible = a > 0.01
+		frame.BackgroundColor3 = color
+		local gradient = frame:FindFirstChildOfClass("UIGradient") :: UIGradient
+		gradient.Transparency = NumberSequence.new(1 - a, 1)
+	end
+end
+
+local edgeFlash: { Frame } = {}
+
 function ThrowHud.SetEnabled(on: boolean)
 	gui.Enabled = on
 	if on then
@@ -510,6 +542,10 @@ function ThrowHud.SetEnabled(on: boolean)
 	ThrowHud.Speed(0)
 	fade = 0
 	flash.alpha = 0
+	flash.edge = 0
+	if #edgeFlash > 0 then
+		paintStrips(edgeFlash, 0, flash.color)
+	end
 	overlay.BackgroundTransparency = 1
 end
 
@@ -519,22 +555,35 @@ function ThrowHud.Fade(alpha: number, color: Color3?)
 	fadeColor = color or T.Dip
 end
 
-ThrowHud.OnFlash = nil :: (() -> ())? -- вспышка случилась (Bloom у бросающего)
+ThrowHud.OnFlash = nil :: (() -> ())? -- полноэкранная вспышка случилась (Bloom у бросающего; по краям — без него)
 
 -- Цвет вспышек показа (владелец 2026-11-29: вспышки — в цвете редкости или босса, не белые): ставит режиссёр.
 ThrowHud.FlashTone = nil :: Color3?
 
 -- Вспышка: сама гаснет за seconds, но не дольше T.FlashMax (≤ 0.15 с — не вымывает кадр); цвет — color, иначе
--- FlashTone. Не чаще 3 раз в секунду (безопасно для зрения): чаще — только усиливает текущую.
-function ThrowHud.Flash(alpha: number, seconds: number, color: Color3?)
-	if clock - flash.at < 0.34 then
-		flash.alpha = math.max(flash.alpha, alpha * 0.5)
+-- FlashTone. Не чаще 3 раз в секунду (безопасно для зрения): чаще — только усиливает текущую. edge — только по краям
+-- экрана (D79); полноэкранная — не чаще раза в T.FlashFullEvery с, чаще — тоже по краям.
+function ThrowHud.Flash(alpha: number, seconds: number, color: Color3?, edge: boolean?)
+	if clock - flash.at < 0.34 then -- усиливает текущую: полноэкранную (если она идёт) или по краям
+		if not edge and flash.alpha > 0 then
+			flash.alpha = math.max(flash.alpha, alpha * 0.5)
+		else
+			flash.edge = math.max(flash.edge, alpha * 0.5 * T.FlashAlpha)
+			flash.edgeDecay = math.max(flash.edgeDecay, flash.edge / T.FlashMax)
+		end
 		return
 	end
 	flash.at = clock
-	flash.alpha = alpha * T.FlashAlpha
-	flash.decay = flash.alpha / math.clamp(seconds, 0.01, T.FlashMax)
 	flash.color = color or ThrowHud.FlashTone or T.Flash
+	local time = math.clamp(seconds, 0.01, T.FlashMax)
+	if edge or clock - flash.full < T.FlashFullEvery then
+		flash.edge = alpha * T.FlashAlpha
+		flash.edgeDecay = flash.edge / time
+		return -- по краям — без Bloom: свечение на весь кадр сделало бы её полноэкранной
+	end
+	flash.full = clock
+	flash.alpha = alpha * T.FlashAlpha
+	flash.decay = flash.alpha / time
 	local hook = ThrowHud.OnFlash
 	if hook then
 		hook()
@@ -677,32 +726,14 @@ function ThrowHud.Lucky()
 	end
 end
 
--- Затемнение краёв экрана (полное шоу): 0…1.
+-- Затемнение краёв экрана: amount 0…1 × непрозрачность у края edge (по умолчанию T.Vignette — прежнее полное шоу);
+-- color — цвет краёв (сцена D79: цвет ступени против чёрного, World/CaptureGrade), по умолчанию чёрный.
 local vignette: { Frame } = {}
-function ThrowHud.Vignette(amount: number)
+function ThrowHud.Vignette(amount: number, color: Color3?, edge: number?)
 	if #vignette == 0 then
-		-- четыре полосы с градиентом от края: без картинок
-		for _, side in
-			{ { 0, 0, 1, 0.3, 90 }, { 0, 0.7, 1, 0.3, 270 }, { 0, 0, 0.22, 1, 0 }, { 0.78, 0, 0.22, 1, 180 } }
-		do
-			local frame = new("Frame", {
-				Name = "Vignette",
-				BackgroundColor3 = BLACK,
-				BorderSizePixel = 0,
-				Position = UDim2.fromScale(side[1], side[2]),
-				Size = UDim2.fromScale(side[3], side[4]),
-				ZIndex = 2,
-			}, gui)
-			new("UIGradient", { Rotation = side[5] }, frame)
-			table.insert(vignette, frame)
-		end
+		vignette = edgeStrips("Vignette", 2)
 	end
-	local k = math.clamp(amount, 0, 1)
-	for _, frame in vignette do
-		frame.Visible = k > 0.01
-		local gradient = frame:FindFirstChildOfClass("UIGradient") :: UIGradient
-		gradient.Transparency = NumberSequence.new(1 - T.Vignette * k, 1)
-	end
+	paintStrips(vignette, (edge or T.Vignette) * math.clamp(amount, 0, 1), color or BLACK)
 end
 
 export type PillSpec = { text: string, tone: Tone }
@@ -961,6 +992,14 @@ function ThrowHud.Update(dt: number)
 	end
 	if flash.alpha > 0 then
 		flash.alpha = math.max(0, flash.alpha - flash.decay * dt)
+	end
+	-- вспышка по краям: выше сцены и надписей, ниже полноэкранной вспышки и затемнения (overlay)
+	if flash.edge > 0 or (edgeFlash[1] and edgeFlash[1].Visible) then
+		flash.edge = math.max(0, flash.edge - flash.edgeDecay * dt)
+		if #edgeFlash == 0 then
+			edgeFlash = edgeStrips("EdgeFlash", 45)
+		end
+		paintStrips(edgeFlash, flash.edge, flash.color)
 	end
 	if flash.alpha > fade then
 		overlay.BackgroundColor3 = flash.color

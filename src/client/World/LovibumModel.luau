@@ -1,7 +1,7 @@
 -- Модель Ловибума на клиенте (D55): превью в магазине и инвентаре (ViewportFrame), в руке, в полёте и при поимке.
 -- Пока меши не импортированы (импорт и загрузка запрещены владельцем) — Part-версия из Config/LovibumRigs: детали
--- закреплены (Anchored), без столкновений и запросов; положение и раскрытие когтей ставит Place одним BulkMoveTo
--- (в ViewportFrame — CFrame по одной: там BulkMoveTo не нужен, суставов нет). Ядро — Neon (решение владельца
+-- закреплены (Anchored), без столкновений и запросов; положение, раскрытие когтей и сплющивание (щелчок D79) ставит
+-- Place одним BulkMoveTo (в ViewportFrame — CFrame по одной: там BulkMoveTo не нужен, суставов нет). Ядро — Neon (решение владельца
 -- 2026-11-08); кристалл — стекло (этап C.2, решение владельца 2026-11-15): прозрачная оболочка той же формы цвета
 -- кристалла, внутри — светящееся Neon-сердце меньшего размера (видно сквозь стекло; в превью магазина и инвентаря,
 -- где Neon не светится, кристалл читается как самоцвет в стекле, а не как голубой пластик). Когти, основа и металл —
@@ -25,6 +25,7 @@ type Built = {
 	axes: { [string]: Vector3 },
 	lift: number,
 	light: PointLight?,
+	squashed: boolean?, -- размеры деталей сейчас неравные (Place с squash)
 }
 
 local built: { [Model]: Built } = setmetatable({}, { __mode = "k" }) :: any
@@ -121,37 +122,58 @@ function LovibumModel.Build(kind: string): Model
 	return model
 end
 
+-- Размер детали при неравном масштабе squash (в осях модели): ось детали растягивается на |squash × ось|. Точно
+-- для деталей вдоль осей модели, для повёрнутых — близко (сплющивание короткое, на щелчке).
+local function squashedSize(entry: PartInfo, squash: Vector3): Vector3
+	local r = entry.offset
+	local function along(axis: Vector3): number
+		return (axis * squash).Magnitude
+	end
+	return entry.size * Vector3.new(along(r.XVector), along(r.YVector), along(r.ZVector))
+end
+
 -- Поставить модель: низ в cf, когти раскрыты на долю open (0…1, кристалл поднимается), масштаб scale (по умолчанию 1:
--- размер меняется у деталей только при смене масштаба). inViewport — по одной детали (в ViewportFrame).
-function LovibumModel.Place(model: Model, cf: CFrame, open: number?, scale: number?, inViewport: boolean?)
+-- размер меняется у деталей только при смене масштаба). inViewport — по одной детали (в ViewportFrame). squash —
+-- неравный масштаб в осях модели от низа (сплющивание на щелчке D79: вширь X и Z, ввысь Y); nil — равный.
+function LovibumModel.Place(
+	model: Model,
+	cf: CFrame,
+	open: number?,
+	scale: number?,
+	inViewport: boolean?,
+	squash: Vector3?
+)
 	local info = built[model]
 	if not info then
 		return
 	end
 	local s = scale or 1
-	if model:GetAttribute("Scale") ~= s then
+	local sq = if squash and squash ~= Vector3.one then squash else nil
+	if model:GetAttribute("Scale") ~= s or sq or info.squashed then
 		model:SetAttribute("Scale", s)
 		for _, entry in info.parts do
-			entry.part.Size = entry.size * s
+			entry.part.Size = (if sq then squashedSize(entry, sq) else entry.size) * s
 		end
+		info.squashed = sq ~= nil
 	end
+	local k = if sq then sq * s else Vector3.one * s -- масштаб положений
 	local f = math.clamp(open or 0, 0, 1)
 	local angle = math.rad(LovibumRigs.OpenDeg) * f
 	local frames: { [string]: CFrame } = {}
 	for name, pivot in info.pivots do
 		local axis = info.axes[name]
-		local local_ = CFrame.new(pivot * s)
+		local local_ = CFrame.new(pivot * k)
 		if axis then
 			local_ *= CFrame.fromAxisAngle(axis, angle)
 		elseif name == "Crystal" then
-			local_ += Vector3.new(0, info.lift * f * s, 0)
+			local_ += Vector3.new(0, info.lift * f * k.Y, 0)
 		end
 		frames[name] = cf * local_
 	end
 	if inViewport or not model:IsDescendantOf(workspace) then
 		for _, entry in info.parts do
 			local o = entry.offset
-			entry.part.CFrame = frames[entry.group] * (if s == 1 then o else o.Rotation + o.Position * s)
+			entry.part.CFrame = frames[entry.group] * (if s == 1 and not sq then o else o.Rotation + o.Position * k)
 		end
 		return
 	end
@@ -159,7 +181,7 @@ function LovibumModel.Place(model: Model, cf: CFrame, open: number?, scale: numb
 	for i, entry in info.parts do
 		local o = entry.offset
 		parts[i] = entry.part
-		cframes[i] = frames[entry.group] * (if s == 1 then o else o.Rotation + o.Position * s)
+		cframes[i] = frames[entry.group] * (if s == 1 and not sq then o else o.Rotation + o.Position * k)
 	end
 	workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)
 end

@@ -584,6 +584,14 @@ GameConfig.Sounds = {
 			{ at = "Caught", dt = 0.5, id = "rbxassetid://9043656149", volume = 0.7 },
 		},
 	},
+	-- D79 шаг 6: в первом акте новой сцены эти отдельные звуки показа (Capture.*) молчат — их место заняли подсказки
+	-- Sounds.Scene: удар раскрытия — Magic Poof + Magic Burst, нарастание под счёт — Light Cone Suck, хлопок, качания,
+	-- щелчок и фанфара этажа на хлопке — по меткам (World/CaptureCues). Второй акт — как прежде (дорожка ShowBoss).
+	SceneMutes = { RevealHit = true, StingReveal = true, Riser = true, Pop = true, Wobble = true, Click = true,
+		StingGold = true, StingMythic = true, StingDiamond = true },
+	-- Затухание звучащих подсказок, с: Switch — переход ко второму акту (джингл первого акта не тянется под «ЧТО-ТО
+	-- ЕЩЁ…»), End — конец показа (хвост джингла уходит под возвращение музыки лобби). [наше], проверить в Studio.
+	SceneFade = { Switch = 0.25, End = 1.5 },
 	-- Тренировка: Pop — каждый подход («+N»), LevelUp — повышение уровня гантели.
 	Training = { Pop = "rbxassetid://75325620068296", LevelUp = "rbxassetid://77164079651537" },
 	TrainingVolume = { Pop = 0.5, LevelUp = 0.7 },

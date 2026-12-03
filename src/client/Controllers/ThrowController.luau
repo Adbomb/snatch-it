@@ -15,12 +15,12 @@
 -- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
 -- Треск земли при броске (D77) — World/GroundCrack у ног через Throw.Crack.Delay после нажатия, сила — его качество.
--- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, GroundCrack, FloorPlate, Util/Spring,
--- Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items, FloorRarity, Rarities,
--- BossModels, UITokens, Catch, LovibumRigs), Remotes.
+-- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
+-- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, GroundCrack,
+-- FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
+-- FloorRarity, Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
 local Debris = game:GetService("Debris")
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -62,6 +62,10 @@ local D79 = {
 	CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any,
 	CapturePov = require(Client:WaitForChild("World"):WaitForChild("CapturePov")),
 	Gesture = require(Client:WaitForChild("World"):WaitForChild("CaptureGesture")),
+	-- экран сцены по ступени: тон, края, лучи, вспышки с бюджетом, тряска, замедление и остановка кадра (шаг 4)
+	Grade = require(Client:WaitForChild("World"):WaitForChild("CaptureGrade")),
+	-- звук по меткам сцены (Sounds.Scene) вместо дорожек v5 первого акта (шаг 6)
+	Cues = require(Client:WaitForChild("World"):WaitForChild("CaptureCues")),
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
@@ -316,16 +320,17 @@ local trackToken = 0
 local trackBank: { [string]: Sound } = {}
 
 -- Замер синхрона для scripts/audio/autocheck.py (только при атрибуте workspace.ShowSyncLog): удар картинки вызывает
--- sound(key) в тот же кадр, когда звук играет дорожка, — пишем, где в этот миг её воспроизведение.
-local function syncMark(key: string)
+-- sound(key) в тот же кадр, когда звук играет дорожка, — пишем, где в этот миг её воспроизведение. D79 (шаг 6):
+-- подсказки по меткам пишут то же «ключ@где@секунды» — track = «Scene<ступень>», pos — опоздание звука от метки
+-- (World/CaptureCues.OnLog).
+local function syncMark(key: string, track: string?, pos: number?)
 	local s = trackSound
-	if s and workspace:GetAttribute("ShowSyncLog") then
+	if (s or track) and workspace:GetAttribute("ShowSyncLog") then
 		local log = workspace:GetAttribute("ShowSyncLogData") or ""
 		if #log < 8000 then
-			workspace:SetAttribute(
-				"ShowSyncLogData",
-				`{log}{key}@{s.Name:sub(6)}@{string.format("%.3f", s.TimePosition)};`
-			)
+			local where = track or (s :: Sound).Name:sub(6)
+			local at = pos or (s :: Sound).TimePosition
+			workspace:SetAttribute("ShowSyncLogData", `{log}{key}@{where}@{string.format("%.3f", at)};`)
 		end
 	end
 end
@@ -338,6 +343,9 @@ local function sound(key: string)
 	if trackSound and TRACK_KEYS[key] then
 		syncMark(key)
 		return
+	end
+	if D79.Cues.Mutes(key) then
+		return -- D79: этот звук играет подсказка по метке (Sounds.Scene)
 	end
 	if ACCENTS[key] then
 		duck()
@@ -371,7 +379,7 @@ local function startLoop(key: string)
 	if not id or loops[key] then
 		return
 	end
-	if trackSound and TRACK_KEYS[key] then
+	if (trackSound and TRACK_KEYS[key]) or D79.Cues.Mutes(key) then
 		syncMark(key)
 		return
 	end
@@ -396,7 +404,7 @@ local function soundFrom(key: string, offset: number): Sound?
 	if not id then
 		return nil
 	end
-	if trackSound and TRACK_KEYS[key] then
+	if (trackSound and TRACK_KEYS[key]) or D79.Cues.Mutes(key) then
 		syncMark(key)
 		return nil
 	end
@@ -699,7 +707,6 @@ end
 -- ── эффекты ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 local SPARKLES = CaptureVfx.Texture("Spark") :: string -- набор «Поимка» (пока ID пуст — встроенная искра)
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds" -- встроенная текстура Roblox
-local slowUntil = 0 -- замедление финала (только у бросающего): до этого времени сцена идёт медленнее
 
 local function effects(): Folder
 	if not fxFolder or not fxFolder.Parent then
@@ -761,32 +768,6 @@ local function burst(at: Vector3, color: Color3, count: number, texture: string,
 	Debris:AddItem(anchor, 1.6)
 end
 
--- Полное шоу: сцена темнеет и насыщается (ColorCorrection у этого клиента) и края экрана затемняются. k: 0…1.
-local mood: ColorCorrectionEffect? = nil
-local function setMood(k: number, flicker: number?, tint: Color3?)
-	local amount = math.clamp(k, 0, 1)
-	if amount <= 0 then
-		if mood then
-			mood:Destroy()
-			mood = nil
-		end
-		ThrowHud.Vignette(0)
-		return
-	end
-	local effect = mood
-	if not effect then
-		effect = Instance.new("ColorCorrectionEffect")
-		effect.Name = "ThrowMood"
-		effect.Parent = Lighting
-		mood = effect
-	end
-	effect.Brightness = (if tint then -0.22 else -0.1) * amount + (flicker or 0)
-	effect.Contrast = 0.18 * amount
-	effect.Saturation = (if tint then 0.15 else 0.4) * amount
-	effect.TintColor = if tint then Color3.new(1, 1, 1):Lerp(tint, 0.45 * amount) else Color3.new(1, 1, 1)
-	ThrowHud.Vignette(amount)
-end
-
 local function clearFx()
 	table.clear(fx)
 	if fxFolder then
@@ -811,9 +792,9 @@ local function makeBall(kind: string)
 	ball = model
 end
 
-local function placeBall(cf: CFrame, open: number, scale: number)
+local function placeBall(cf: CFrame, open: number, scale: number, squash: Vector3?)
 	if ball then
-		LovibumModel.Place(ball, cf, open, scale)
+		LovibumModel.Place(ball, cf, open, scale, nil, squash)
 	end
 end
 
@@ -979,14 +960,19 @@ local function aimCamera(dt: number, eyeTo: Vector3, lookTo: Vector3, fovTo: num
 		look:Step(lookTo, dt)
 		fov:Step(fovTo, dt)
 	end
-	local jolt = shake:Step(Vector3.zero, dt)
+	-- «меньше тряски» (D79, CaptureVfx.Comfort): все толчки пружины и отскоки камеры сцены — × ShakeScale
+	local calm = D79.Grade.ShakeScale()
+	local jolt = shake:Step(Vector3.zero, dt) * calm
 	kickVec = kickVec * math.exp(-dt * 5)
 	fovPunch = fovPunch * math.exp(-dt * 8)
 	camera.CameraType = Enum.CameraType.Scriptable
-	local from = eye.value + jolt + kickVec
-	camera.CFrame = CFrame.lookAt(from, look.value + jolt * 0.4) * CFrame.Angles(0, 0, math.rad(roll))
+	local from = eye.value + jolt + kickVec * calm
+	-- тряска по «травме» сцены D79 (CaptureGrade) — поворот поверх
+	camera.CFrame = CFrame.lookAt(from, look.value + jolt * 0.4)
+		* CFrame.Angles(0, 0, math.rad(roll))
+		* D79.Grade.ShakeCFrame()
 	camera.Focus = CFrame.new(look.value)
-	camera.FieldOfView = fov.value - fovPunch
+	camera.FieldOfView = fov.value - fovPunch * calm
 end
 
 -- Отскок камеры назад (от того, куда смотрит) на back стадов и толчок FOV на punch градусов: оба гаснут сами.
@@ -1063,6 +1049,7 @@ local function restore()
 	plateGlow = nil
 	stopLoop()
 	stopTrack()
+	D79.Cues.Clear() -- подсказки: отложенные — прочь, звучащие затухают
 	if riser then
 		riser:Stop()
 		riser = nil
@@ -1074,8 +1061,7 @@ local function restore()
 	MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- капсула в руках (или уход со шкалы)
 	clearFx()
 	CaptureVfx.Clear()
-	slowUntil = 0
-	setMood(0)
+	D79.Grade.Clear() -- тон, края, замедление и остановка кадра — прочь (и при CharacterAdded)
 	roll = 0
 	eye.speed, look.speed = 14, 16
 	if shown then
@@ -1173,7 +1159,7 @@ function ThrowController.Press()
 			table.insert(fx, step)
 			GroundCrack.Sound(quality, SoundService, 1, showGroup("Показ: акценты"))
 			if quality >= 1 then
-				slowUntil = clock + Throw.Crack.Slow -- короткое замедление на ударе «Идеально!»
+				D79.Grade.Slow(VfxConfig.Post.Slow.Scale, Throw.Crack.Slow) -- короткое замедление на ударе «Идеально!»
 			end
 			shake:Kick(Vector3.new(0, -mix(Throw.Crack.Shake[1], Throw.Crack.Shake[2], quality), 0))
 		end
@@ -1376,32 +1362,35 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 		end
 	end
 	ThrowHud.FlashTone = showColor(r)
-	ThrowHud.Flash(0.75, 0.15)
+	-- D79: вспышка по плану ступени (бюджет, иначе импульс яркости) и удар тряски; прежний показ — прежняя вспышка
+	D79.Grade.Flash("Reveal", 0.75, 0.15)
+	D79.Grade.Trauma()
 	if stop and not plate then
 		makePlate(r.floor)
 	end
 	if stop and not short then
 		-- полное шоу (владелец 2026-11-29): объёмные лучи-прожекторы за существом, большой взрыв частиц цвета
-		-- редкости, камера отскакивает назад
+		-- редкости, камера отскакивает назад; D79 — число лучей и вращение по ступени (CaptureVfx.Grade)
 		local color = showColor(r)
-		table.insert(
-			fx,
-			CaptureEpic.Spotlights(
-				effects(),
-				stop + Vector3.new(0, 0.3, -0.6),
-				Vector3.new(0, 0, -1),
-				color,
-				Epic.Spots,
-				Epic.SpotHeight,
-				Show.Card + 1.2
-			)
+		local rays = D79.Grade.Rays(
+			effects(),
+			stop + Vector3.new(0, 0.3, -0.6),
+			Vector3.new(0, 0, -1),
+			color,
+			Epic.SpotHeight,
+			Show.Card + 1.2,
+			Epic.Spots
 		)
+		if rays then
+			table.insert(fx, rays)
+		end
 		event("Reveal", stop + Vector3.new(0, 2, 0), color, 1.8, true)
 		burst(stop + Vector3.new(0, 2.2, 0), color, 60, SPARKLES, 16, 0.9)
 		kick(Epic.Kick, -6)
 	end
 	ThrowHud.Card(spec)
 	revealSound(stop ~= nil and not short)
+	D79.Cues.Mark("Reveal") -- удар раскрытия и джингл ступени (и при пропуске касанием)
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
@@ -1539,17 +1528,14 @@ function STEPS.Flight(dt: number, s: any)
 		-- удар: белый круг по полу и пыль
 		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
 		stopLoop("Flight")
-		-- дорожка показа: обычный — короткая; полное шоу — по этажу (Мифический, Алмазный, остальные — Золотой)
-		local track: string? = nil
-		if result then
+		-- дорожка показа (прежний показ): обычный — короткая; полное шоу — по этажу (Мифический, Алмазный, остальные —
+		-- Золотой). D79 (шаг 6): в новой сцене дорожек v5 нет — звук подсказками по меткам (World/CaptureCues)
+		if result and not Show.Scene.Pov then
 			local floorTrack = if result.floor == "Diamond"
 				then "ShowDiamond"
 				elseif result.floor == "Mythic" then "ShowMythic"
 				else "ShowGold"
-			track = if isFull(result) then floorTrack else "ShowNormal"
-			if not Show.Scene.Pov then
-				playTrack(track :: string)
-			end
+			playTrack(if isFull(result) then floorTrack else "ShowNormal")
 		end
 		sound("LandChime")
 		MusicController.Stop(0)
@@ -1567,10 +1553,15 @@ function STEPS.Flight(dt: number, s: any)
 			bounce = s.bounce,
 			trail = s.trail,
 			spin = s.t * 8.5,
-			track = track,
 			tier = if result then D79.CaptureScene.Tier(result) else "Common",
 		}
 		D79.landedAt = os.clock()
+		if scene.name == "Pov" then
+			-- экран сцены по ступени: тон — с ToneFrom бега, цвет — старший из существа и этажа
+			D79.Grade.Begin(scene.tier, D79.CaptureScene.Signal(result).color)
+			D79.Cues.Begin(scene.tier, result.floor) -- звук ступени по меткам
+			D79.Cues.Mark("Land")
+		end
 	end
 end
 
@@ -1617,10 +1608,17 @@ function D79.fast(tier: string?): boolean
 	return Show.Scene.Pov and tier == "Common"
 end
 
--- Сколько идёт быстрое втягивание обычной ступени (с): Pull + качания.
-function D79.captureTime(): number
-	local t = Show.Scene.Tiers.Common
-	return t.Pull + t.Wobbles * (t.WobblePause + t.WobbleRock)
+-- Сплющивание Ловибума после щелчка (Show.Scene.Squash, шаг 5 D79): s.squashAt — clock щелчка (настоящее время —
+-- идёт и в остановке кадра). nil — нет сплющивания.
+function D79.squash(s: any): Vector3?
+	if not s.squashAt then
+		return nil
+	end
+	local wide, flat = D79.CaptureScene.Squash(clock - s.squashAt)
+	if wide == 1 and flat == 1 then
+		return nil
+	end
+	return Vector3.new(wide, flat, wide)
 end
 
 -- Полное шоу: раскрытие с наездом камеры, выходом монстра, счётом «1 из N» и именем по буквам (stepApproach). stop —
@@ -1664,7 +1662,7 @@ function D79.beginApproach(rest: Vector3, stop: Vector3?, joints: any?, tier: st
 	}
 	bed((GameConfig.Sounds.CaptureVolume :: any).Ambience)
 	eye.speed, look.speed = 4, 6
-	ThrowHud.Flash(0.55, 0.3, showColor(result))
+	D79.Grade.Flash("Roll", 0.55, 0.3, showColor(result)) -- D79: не в плане ступени — импульс яркости
 	ThrowHud.Reveal(true)
 	ThrowHud.SetReveal(1, "", false)
 	if not stop then
@@ -1707,8 +1705,8 @@ end
 -- время в середине кадра и растёт, FOV FovFrom → FovTo, Run ступени секунд. Выход — как в образце (58.9 с): чёрный
 -- кадр и проявление вида сбоку за Exit ступени (правка владельца 2026-12-02). Вид сбоку застаёт монстра на бегу:
 -- последние ArriveSteps шагов с той же стороны, торможение у Ловибума (Eyes.Arrive), и только потом плита этажа и
--- прежний показ (обычный — карточка, полное шоу — раскрытие); дорожка показа начинается тогда же, с места прежнего
--- вида сбоку (sideAt). Модели монстра ещё нет — сразу прежний показ.
+-- прежний показ (обычный — карточка, полное шоу — раскрытие). Звук — подсказками по меткам (D79.Cues, шаг 6), дорожек
+-- v5 нет. Модели монстра ещё нет — сразу прежний показ.
 D79.Eyes = Show.Scene.Eyes
 D79.steps = nil :: any -- тихие шаги монстра на виде сбоку (CapturePov без камеры)
 
@@ -1742,16 +1740,10 @@ function D79.toReveal(s: any, stop: Vector3?, joints: any?)
 	-- D79 шаг 3: монстр добежал — раскрытие по ступени (обычная — такт и карточка слоями; редкая и эпичная — счёт
 	-- «1 из N» за Roll, такт, карточка слоями); без stop — прежний показ
 	local layered = stop ~= nil
-	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
 	local full = if layered then s.tier ~= "Common" else isFull(result)
-	if s.track then
-		-- удары дорожки — на раскрытии: оно теперь через Roll + Beat (прежде — через Show.Approach у полного шоу и
-		-- сразу у обычного)
-		local at = D79.sideAt(isFull(result))
-		if layered then
-			at += (if isFull(result) then Show.Approach else 0) - ((if full then tier.Roll else 0) + tier.Beat)
-		end
-		playTrack(s.track, math.max(0, at))
+	if layered then -- монстр добежал; счёт «1 из N» (Roll) — с этого же мига
+		D79.Cues.Mark("Arrive")
+		D79.Cues.Mark("Roll")
 	end
 	if full then
 		if not stop then
@@ -1834,6 +1826,7 @@ end
 -- свой жест (World/CaptureGesture). since — сколько секунд он уже стоит (плита выскакивает от остановки).
 function D79.beginBeat(s: any, full: boolean, since: number)
 	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
+	D79.Cues.Mark("Beat") -- обрыв нарастания (Light Cone Suck)
 	local stop = s.stop
 	local gesture = nil
 	if monster then
@@ -1882,9 +1875,8 @@ function D79.reveal(s: any)
 	scene.tier = s.tier
 	scene.hold = (Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common).Hold
 	scene.fast = D79.fast(s.tier)
-	if s.full then
-		setMood(1)
-	end
+	D79.Grade.Tone(1)
+	D79.Grade.Mark("Reveal") -- эпичная: одно замедление — на ударе раскрытия (ответ 4 владельца)
 end
 
 function STEPS.Beat(dt: number, s: any)
@@ -1947,8 +1939,10 @@ function D79.cutToSide(s: any)
 	end
 	placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
 	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
+	D79.Cues.Mark("Cut")
 	ThrowHud.Fade(1)
 	D79.fadeIn(tier.Exit)
+	D79.Grade.Tone(1) -- вид сбоку — в полном тоне ступени
 	if not D79.beginArrive(s, tier) then
 		D79.toReveal(s)
 	end
@@ -1994,6 +1988,7 @@ function D79.beginArrive(s: any, tier: any): boolean
 	local eyeTo, lookTo = frameBoxes({ { CFrame.new(stop + up), body }, ballBox }, toEye, A.Fov, A.Share)
 	D79.stopSteps()
 	D79.steps = D79.CapturePov.Begin(model :: Model, rig, true)
+	D79.steps.OnStep = D79.Grade.Footstep -- пульс краёв в такт шагам
 	local joints = CaptureFx.Joints(model :: Model, result.itemId)
 	-- застать на бегу: походка сразу в беге (веса и часы клипов — из бега глазами), без смешивания из покоя
 	if joints.gait and s.gait then
@@ -2006,7 +2001,6 @@ function D79.beginArrive(s: any, tier: any): boolean
 		name = "Arrive",
 		t = 0,
 		rest = s.rest,
-		track = s.track,
 		tier = s.tier,
 		from = from,
 		stop = stop,
@@ -2073,6 +2067,7 @@ function STEPS.Pov(dt: number, s: any)
 	end
 	if not s.started then
 		s.started = true
+		D79.Cues.Mark("RunStart")
 		ThrowHud.Flight(false) -- экран чистый (образец): ни плашки удачи, ни зоны
 		ThrowHud.Speed(0)
 		if s.trail then
@@ -2091,6 +2086,7 @@ function STEPS.Pov(dt: number, s: any)
 		end
 		local rig = D79.CreatureRigs[result.itemId]
 		D79.view = D79.CapturePov.Begin(model :: Model, rig)
+		D79.view.OnStep = D79.Grade.Footstep -- пульс краёв в такт шагам
 		local _, size = (model :: Model):GetBoundingBox()
 		local rigBall = LovibumRigs.Types[ballKind]
 		local ballHeight = (if rigBall then rigBall.Size.Y else 1.3) * Show.LovibumScale
@@ -2127,8 +2123,13 @@ function STEPS.Pov(dt: number, s: any)
 	local target = ground + Vector3.new(0, s.ballHeight * 0.5, 0) -- Ловибум — в середине кадра
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.CFrame = view:Camera(rootCf, s.gait, s.t, target)
+	camera.CFrame = view:Camera(rootCf, s.gait, s.t, target) * D79.Grade.ShakeCFrame()
 	camera.FieldOfView = mix(D79.Eyes.FovFrom, D79.Eyes.FovTo, smooth(r))
+	-- тон экрана ступени — не раньше ToneFrom бега, к склейке — полный
+	D79.Grade.Tone(smooth((r - tier.ToneFrom) / (1 - tier.ToneFrom)))
+	if r >= tier.ToneFrom then
+		D79.Cues.Mark("ToneStart") -- эпичная: нарастание — с тона
+	end
 	-- выход из чёрного в начале бега; в конце — склейка без затемнения (образец)
 	if s.t < runFrom + f.In then
 		ThrowHud.Fade(1 - smooth((s.t - runFrom) / f.In))
@@ -2160,7 +2161,9 @@ function STEPS.Approach(dt: number, s: any)
 	s.t += dt
 	local len = s.len or Show.Approach
 	local k = math.clamp(s.t / len, 0, 1)
-	setMood(smooth(k / 0.25))
+	if not s.len then -- прежний показ: сцена темнеет с наездом (D79 — тон ступени уже полный)
+		D79.Grade.Mood(smooth(k / 0.25))
+	end
 	local rest = s.rest
 	placeBall(CFrame.new(rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
 	-- монстр выходит сразу (0…0.32), дальше стоит и слегка покачивается
@@ -2452,24 +2455,36 @@ local function popIn(s: any, big: boolean, epic: boolean?)
 			s[key] = nil
 		end
 	end
-	ThrowHud.Flash(if epic then 0.5 elseif big then 0.8 else 0.6, 0.15) -- кадр не вымывается
+	-- кадр не вымывается; D79 — хлопок не в плане вспышек ступени: импульс яркости и удар тряски по ступени
+	D79.Grade.Flash("Snap", if epic then 0.5 elseif big then 0.8 else 0.6, 0.15)
 	event("Pop", s.core, glowOf(ballKind), if big or epic then 1.6 else 1, true)
-	shake:Kick(Vector3.new(0, if big or epic then 26 else 10, 0))
+	if D79.Grade.Active() then
+		D79.Grade.Trauma()
+	else
+		shake:Kick(Vector3.new(0, if big or epic then 26 else 10, 0))
+	end
 	stopLoop("Beam")
 	sound("Pop")
+	D79.Cues.Mark("Snap") -- хлопок (у эпичной — и фанфара этажа)
 	if epic and result then
 		-- захлоп редкого (владелец 2026-11-29): ударная волна по полу, кадр-удар (контрастный силуэт), взрыв частиц
 		-- цвета редкости, короткая музыкальная фанфара
 		local color = showColor(result)
 		ring(s.rest + Vector3.new(0, 0.1, 0), color, 1, 18, 0.7)
-		table.insert(fx, CaptureEpic.ImpactFrame(color))
+		if not D79.Grade.LessFlashes() then -- кадр-удар — тоже вспышка: «меньше вспышек» его снимает
+			table.insert(fx, CaptureEpic.ImpactFrame(color))
+		end
 		burst(s.core, color, 70, SPARKLES, 20, 1)
 		soundLater(FANFARE[result.floor] or "StingGold", SHOW_SOUND.Stagger)
 	end
 end
 
 function beginCapture(s: any)
-	local tier = if isFull(result) then "Rare" else "Normal"
+	-- D79 шаг 5 (сцена идёт — CaptureGrade): ступень первого акта задаёт втягивание (Resist — «редкое» с позами
+	-- сопротивления, иначе обычное за Pull ступени), качания, щелчок и итог (Show.Scene.Tiers); прежний показ — по isFull
+	local stage = if D79.Grade.Active() then Show.Scene.Tiers[D79.Grade.Tier() or ""] else nil
+	local resist = if stage then stage.Resist == true else isFull(result)
+	local tier = if resist then "Rare" else "Normal"
 	local stop = s.stop or (s.rest + Vector3.new(3, 0, 0.4))
 	scene = {
 		name = "Capture",
@@ -2488,8 +2503,7 @@ function beginCapture(s: any)
 		lookTo = s.lookTo,
 		popped = false,
 		dust = 0,
-		-- обычная ступень D79: то же втягивание быстрее — за D79.captureTime() вместо Capture.Normal
-		rate = if s.fast and tier == "Normal" then Capture.Normal / D79.captureTime() else 1,
+		stage = stage, -- ступень D79 (nil — прежний показ: длина Capture[tier], качания только у «редкого»)
 	}
 	if tier == "Rare" and monster then -- цвета существа не гаснут: только цветной контур
 		scene.outline = CaptureFx.Outline(monster, showColor(result))
@@ -2501,6 +2515,7 @@ function beginCapture(s: any)
 		LovibumModel.SetLight(ball, 9, 0.9) -- в упор яркий свет засвечивает существо
 	end
 	startLoop("Beam")
+	D79.Cues.Mark("CaptureStart")
 end
 
 -- Сила, с которой рвётся существо, и где оно: p — доля пути к Ловибуму (0 — на месте), lift — над землёй, стад;
@@ -2550,25 +2565,36 @@ local function beamTo(s: any, beam: any, width: number, alpha: number, swing: nu
 	beam:Set(s.core + sideways * 0.3, centre + edge + sideways, width, alpha)
 end
 
--- Три качания закрытого Ловибума (пауза — качание), на третьем — щелчок и искры. after — с хлопка. Наклон, рад.
-local function wobble(s: any, after: number): number
-	local cycle = Capture.Pause + Capture.Rock
-	local n = math.floor(after / cycle)
-	local phase = after - n * cycle
+-- Качания закрытого Ловибума (пауза — качание), после последнего — щелчок и искры. after — с хлопка; stage — ступень
+-- D79 (Wobbles качаний по WobblePause + WobbleRock), без неё — 3 качания Show.Capture. Наклон, рад.
+local function wobble(s: any, after: number, stage: any?): number
+	local count = if stage then stage.Wobbles else 3
+	local pause = if stage then stage.WobblePause else Capture.Pause
+	local rock = if stage then stage.WobbleRock else Capture.Rock
+	local n, q, click = D79.CaptureScene.Rock(after, count, pause, rock)
 	local tilt = 0
-	if n < 3 and phase > Capture.Pause then
-		local q = (phase - Capture.Pause) / Capture.Rock
+	if n > 0 then
 		tilt = math.rad(Capture.Tilt) * math.sin(q * math.pi * 2)
-		if (s.rocked or 0) < n + 1 then
-			s.rocked = n + 1
+		if (s.rocked or 0) < n then
+			s.rocked = n
 			sound("Wobble")
+			D79.Cues.Mark("Wobble" .. n)
 		end
 	end
-	if n >= 3 and not s.clicked then
+	if click and not s.clicked then
 		s.clicked = true
-		ThrowHud.Flash(0.5, 0.15)
+		s.clickedAt = s.t
+		-- D79: вспышка щелчка по плану ступени, удар тряски, остановка кадра (Tiers[*].HitStop) и сплющивание
+		-- Ловибума (Scene.Squash, в настоящем времени — и в остановке кадра)
+		D79.Grade.Flash("Click", 0.5, 0.15)
+		D79.Grade.Trauma()
+		D79.Grade.Mark("Click")
+		if D79.Grade.Active() then
+			s.squashAt = clock
+		end
 		event("Click", s.core, Color3.fromRGB(255, 220, 90))
 		sound("Click")
+		D79.Cues.Mark("Click")
 		if (s.tier == "Rare" or s.name == "Boss") and result then
 			local color = if s.name == "Boss" then UITokens.Throw.Boss.bottom else showColor(result)
 			table.insert(
@@ -2590,7 +2616,9 @@ local function endCapture(s: any)
 	if result and result.boss then
 		beginBoss(s)
 	else
-		scene = { name = "Fade", t = 0 }
+		D79.Cues.Mark("End")
+		-- Ловибум досплющивается и под затемнением (D79: итог после щелчка короче возврата сплющивания)
+		scene = { name = "Fade", t = 0, rest = if s.squashAt then s.rest else nil, squashAt = s.squashAt }
 	end
 end
 
@@ -2606,15 +2634,20 @@ local POSES = {
 -- Втягивание: обычное — луч, присед, отрыв, спираль, хлопок; редкое — упирается (откинулось назад, 3 рывка к
 -- Ловибуму со скольжением, пылью и бороздами), рывок внутрь, хлопок, 3 качания и щелчок.
 function STEPS.Capture(dt: number, s: any)
-	s.t += dt * (s.rate or 1)
+	s.t += dt
 	local t = s.t
 	local rest = s.rest
 	local open = if s.popped then math.max(0, 1 - (t - s.poppedAt) / 0.12) else backOut(t / 0.2)
 	local tilt = 0
 	local beamWidth, beamAlpha = 0.55, 0
+	local stage = s.stage
 	if s.tier == "Normal" then
-		-- луч → присед, отрыв, спираль (0.2…1.35) → хлопок → Ловибум подпрыгивает и замирает
+		-- луч → присед, отрыв, спираль (0.2…1.35) → хлопок → Ловибум подпрыгивает и замирает; D79 (stage) — за Pull
+		-- ступени (луч держит PullLead доли), после хлопка — качания ступени и щелчок
 		local pull0, pull1 = 0.2, 1.35
+		if stage then
+			pull0, pull1 = stage.Pull * Show.Scene.PullLead, stage.Pull
+		end
 		if not s.popped then
 			if t < pull0 then
 				struggle(s, 0.5, 0, 0, 0)
@@ -2625,9 +2658,11 @@ function STEPS.Capture(dt: number, s: any)
 			if t >= pull1 then
 				popIn(s, false)
 			end
+		elseif stage then
+			tilt = wobble(s, t - s.poppedAt, stage)
 		end
 	else -- Rare
-		local fight0 = 0.25
+		local fight0 = Capture.Brace
 		local pull0 = fight0 + Capture.Jerks * Capture.Jerk
 		local pull1 = pull0 + Capture.Pull
 		if not s.popped then
@@ -2667,6 +2702,7 @@ function STEPS.Capture(dt: number, s: any)
 						s.eyeTo, s.lookTo =
 							frameBoxes({ { cf, size } }, C.CaptureEye - C.CaptureLook, C.CaptureFov, Epic.Share)
 					end
+					-- «меньше тряски» (D79) — толчки слабее: × ShakeScale в aimCamera
 					shake:Kick(Vector3.new(0, 8 + 4 * i, 0))
 					kick(0, 5 + i)
 					ThrowHud.Speed(VfxConfig.Speed.Yank)
@@ -2700,16 +2736,17 @@ function STEPS.Capture(dt: number, s: any)
 				pullIn(s, (t - pull0) / (pull1 - pull0))
 				s.push = smooth((t - pull0) / (pull1 - pull0)) -- наезд камеры со сменой угла
 				beamWidth = 0.95
-				if not s.slowed and t >= pull1 - Epic.Slow * VfxConfig.Post.Slow.Scale then
-					s.slowed = true -- замедление 0.4 с перед захлопом
-					slowUntil = clock + Epic.Slow
+				-- замедление 0.4 с перед захлопом — только прежний показ (D79: одно замедление на сцену, на раскрытии)
+				if not s.slowed and not D79.Grade.Active() and t >= pull1 - Epic.Slow * VfxConfig.Post.Slow.Scale then
+					s.slowed = true
+					D79.Grade.Slow(VfxConfig.Post.Slow.Scale, Epic.Slow)
 				end
 			end
 			if t >= pull1 then
 				popIn(s, false, true)
 			end
 		else
-			tilt = wobble(s, t - s.poppedAt)
+			tilt = wobble(s, t - s.poppedAt, stage)
 		end
 	end
 	beamTo(s, s.beam, beamWidth, beamAlpha)
@@ -2723,7 +2760,8 @@ function STEPS.Capture(dt: number, s: any)
 	placeBall(
 		CFrame.new(rest + Vector3.new(0, hop, 0)) * CFrame.Angles(0, math.pi, tilt),
 		open,
-		Show.LovibumScale * (if s.popped then 1 else 1.08)
+		Show.LovibumScale * (if s.popped then 1 else 1.08),
+		D79.squash(s)
 	)
 	-- камера: обычное — как на карточке; редкое — всё в кадре по габаритам, после хлопка — стоит
 	if s.near or s.tier == "Normal" then
@@ -2753,7 +2791,9 @@ function STEPS.Capture(dt: number, s: any)
 			aimCamera(dt, eyeTo, s.lookTo, C.CaptureFov)
 		end
 	end
-	if t >= Capture[s.tier] then
+	-- D79: итог After ступени после щелчка (метка End); прежний показ — по длине Capture[tier]
+	local done = if stage then s.clicked == true and t >= s.clickedAt + stage.After else t >= Capture[s.tier]
+	if done then
 		endCapture(s)
 	end
 end
@@ -2790,6 +2830,13 @@ end
 
 function beginBoss(s: any)
 	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
+	if D79.Grade.Active() then -- D79: второй акт — ступень «Босс» (тон, края, план вспышек, тряска), цвет босса
+		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.Boss.bottom)
+	end
+	if D79.Cues.Active() then -- D79: подсказки ступени «Босс» (джингл после «ПОЙМАН!»); джингл первого акта затухает
+		D79.Cues.Begin(D79.CaptureScene.BossTier, result.floor)
+		D79.Cues.Mark("Start")
+	end
 	if s.beam then
 		s.beam:Destroy()
 		s.beam = nil
@@ -2842,8 +2889,8 @@ function beginBoss(s: any)
 		beam2 = nil,
 		joints = nil,
 		popped = false,
-		flashAt = -1,
 		dust = 0,
+		squashAt = s.squashAt, -- сплющивание щелчка первого акта договаривается (без скачка размера)
 	}
 	placeMonster(rest + C.Hidden, face, 1)
 	if monster then
@@ -2943,14 +2990,6 @@ local function shotFrame(s: any, dt: number): (Vector3, Vector3, boolean)
 	return eyeTo, lookTo, rigid
 end
 
--- Вспышка не чаще 3 раз в секунду (безопасно для зрения).
-local function safeFlash(s: any, alpha: number, seconds: number, color: Color3?)
-	if s.t - s.flashAt >= 0.34 then
-		s.flashAt = s.t
-		ThrowHud.Flash(alpha, seconds, color)
-	end
-end
-
 function STEPS.Boss(dt: number, s: any)
 	s.t += dt
 	local t = s.t
@@ -3020,7 +3059,9 @@ function STEPS.Boss(dt: number, s: any)
 						)
 					)
 				end
-				safeFlash(s, 0.8, 0.15)
+				-- вспышки второго акта (D79 — план ступени «Босс» с бюджетом: прыжок, полная мощность,
+				-- «ПОЙМАН!»; прежний показ — прежние, не чаще 3 в секунду — ThrowHud.Flash)
+				D79.Grade.Flash("Thud", 0.8, 0.15)
 				sound("Land")
 				soundLater("StingBoss", SHOW_SOUND.Stagger * 2)
 				fadeRumble(0.3)
@@ -3062,7 +3103,7 @@ function STEPS.Boss(dt: number, s: any)
 						event("Break", (s.core + (s.at or s.land)) / 2, glowOf(ballKind), 1.3, true)
 						burst((s.core + (s.at or s.land)) / 2, glowOf(ballKind), 40, SPARKLES, 18, 0.7)
 						s.cracks:Add(2)
-						safeFlash(s, 0.5, 0.15, glowOf(ballKind))
+						D79.Grade.Flash("Break", 0.5, 0.15, glowOf(ballKind)) -- D79: импульс яркости
 						shake:Kick(Vector3.new(16, 20, 0))
 						kick(0, 6)
 						sound("BeamSnap")
@@ -3098,7 +3139,7 @@ function STEPS.Boss(dt: number, s: any)
 						event("Break", s.core, glowOf(ballKind), 1.6, true)
 						burst(s.core, glowOf(ballKind), 50, SPARKLES, 20, 0.8)
 						s.cracks:Add(3)
-						safeFlash(s, 0.6, 0.15, glowOf(ballKind))
+						D79.Grade.Flash("Break", 0.6, 0.15, glowOf(ballKind)) -- D79: импульс яркости
 						shake:Kick(Vector3.new(24, 30, 0))
 						kick(0, 7)
 						sound("BeamSnap")
@@ -3126,6 +3167,7 @@ function STEPS.Boss(dt: number, s: any)
 				if not s.cracked3 and s.cracks then -- полная мощность: сеть трещин (стадия 3), три луча и воронка
 					s.cracked3 = true
 					s.cracks:Add(4)
+					D79.Grade.Flash("Try3") -- D79: вспышка полной мощности (прежний показ — без неё)
 					sound("Crack")
 					hitShot(s, "face") -- полная мощность — крупный план морды до рывка
 					s.beam2 = s.beam2 or CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture())
@@ -3152,7 +3194,8 @@ function STEPS.Boss(dt: number, s: any)
 					gesture = { arms = 95, head = 20, jaw = 25 }
 					if not s.held then
 						s.held = true
-						slowUntil = clock + BossAct.FinalSlow
+						-- = прежнее Post.Slow.Scale × BossAct.FinalSlow (Grade.Boss.SlowScale × Tiers.Boss.Slow.Time)
+						D79.Grade.Slow(VfxConfig.Grade.Boss.SlowScale, Show.Scene.Tiers.Boss.Slow.Time)
 					end
 				else
 					local w = (v - 0.62) / 0.2
@@ -3174,10 +3217,13 @@ function STEPS.Boss(dt: number, s: any)
 						s.cracks = nil
 						event("Caught", rest + Vector3.new(0, 1, 0), boss.bottom, 1.4, true)
 						ring(rest + Vector3.new(0, 0.1, 0), boss.bottom, 2, 60, 1.1) -- ударная волна на всю зону
-						table.insert(fx, CaptureEpic.ImpactFrame(boss.bottom))
-						safeFlash(s, 1, 0.15)
+						if not D79.Grade.LessFlashes() then -- «меньше вспышек» — без кадра-удара
+							table.insert(fx, CaptureEpic.ImpactFrame(boss.bottom))
+						end
+						D79.Grade.Flash("Caught", 1, 0.15)
 						ThrowHud.Caught(true)
 						soundLater("StingCaught", SHOW_SOUND.Stagger)
+						D79.Cues.Mark("Caught")
 					end
 				end
 				-- спираль частиц вокруг луча
@@ -3216,14 +3262,14 @@ function STEPS.Boss(dt: number, s: any)
 	if gesture and monster then
 		CaptureFx.Gesture(monster, gesture, true)
 	end
-	setMood(dim, flicker, boss.bottom)
+	D79.Grade.Mood(dim, flicker, boss.bottom)
 	-- Ловибум: открыт, пока тянет; отброшен при срыве; трещины светятся
 	local rig = LovibumRigs.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2
 	local hop = if s.popped then math.abs(math.sin(math.min(1, (t - s.poppedAt) / 0.35) * math.pi)) * 0.6 else 0
 	local scale = Show.LovibumScale * (1 + 0.06 * glow)
 	local base = CFrame.new(rest + Vector3.new(0, hop, knock)) * CFrame.Angles(0, math.pi, tilt)
-	placeBall(base, if s.popped then 0 else open, scale)
+	placeBall(base, if s.popped then 0 else open, scale, D79.squash(s))
 	if ball then
 		LovibumModel.SetLight(ball, 6 + 3 * glow, 0.6 + 0.8 * glow) -- свет Ловибума — на нём самом, босса не пересвечивает
 	end
@@ -3248,6 +3294,9 @@ end
 -- Белая вспышка — и обратно к краю: камера, управление и интерфейс возвращаются.
 function STEPS.Fade(dt: number, s: any)
 	s.t += dt
+	if s.rest then -- D79: сплющивание щелчка договаривается под затемнением
+		placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale, D79.squash(s))
+	end
 	local out = s.t / 0.25
 	-- переход к краю — цветом редкости или босса (владелец 2026-11-29: не белым), не до конца непрозрачный
 	s.color = s.color or ThrowHud.FlashTone or UITokens.Throw.Flash
@@ -3256,6 +3305,8 @@ function STEPS.Fade(dt: number, s: any)
 		ThrowHud.Card(nil)
 		ThrowHud.Caught(false)
 		restore()
+		-- restore() снимает затемнение; без этого один кадр обычной камеры между двумя цветными — мигание (flash_check)
+		ThrowHud.Fade(0.85, s.color)
 		ThrowHud.SetEnabled(true) -- белая вспышка гаснет уже на обычной камере
 		scene = { name = "Out", t = 0, color = s.color }
 	end
@@ -3290,10 +3341,6 @@ function ThrowController.Skip()
 			D79.view = nil
 		end
 		D79.stopSteps()
-		if (s.name == "Pov" or s.name == "Arrive") and s.track then
-			-- дорожка глазами и на добегании ещё не шла: с места раскрытия (оно сейчас)
-			playTrack(s.track, D79.sideAt(isFull(result)) + (if isFull(result) then Show.Approach else 0))
-		end
 		D79.duckTrack(false)
 		roll = 0
 		ThrowHud.Bars(0)
@@ -3331,8 +3378,10 @@ function ThrowController.Skip()
 			scene.hold = (Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common).Hold
 		end
 		scene.fast = D79.fast(s.tier)
-		if full then
-			setMood(1)
+		if D79.Grade.Active() then
+			D79.Grade.Tone(1) -- D79: раскрытие в полном тоне ступени (и у обычной)
+		elseif full then
+			D79.Grade.Mood(1)
 		end
 	elseif s.name == "Card" or s.name == "Capture" then
 		-- первый акт пропускается сразу; выпал босс — сразу ко второму акту
@@ -3360,8 +3409,8 @@ end
 -- ── каждый кадр ─────────────────────────────────────────────────────────────────────────────────────────────────────
 local function step(dt: number)
 	clock += dt
-	-- замедление финала (только у бросающего): сцена и эффекты идут медленнее
-	local sdt = if clock < slowUntil then dt * VfxConfig.Post.Slow.Scale else dt
+	-- замедление и остановка кадра (только у бросающего, CaptureGrade): сцена и эффекты идут медленнее или стоят
+	local sdt = D79.Grade.TimeScale(dt)
 	for i = #fx, 1, -1 do
 		if not fx[i](sdt) then
 			table.remove(fx, i)
@@ -3372,6 +3421,7 @@ local function step(dt: number)
 		STEPS[scene.name](sdt, scene)
 		ThrowHud.Update(dt)
 	end
+	D79.Grade.Update(dt) -- тон, края, спад тряски и импульсов — в настоящем времени
 	local root, humanoid = rootOf()
 	-- панель выбора вида: пока игрок подходит к краю (и шкалы нет)
 	if clock - kindsAt > 0.25 then
@@ -3467,6 +3517,12 @@ function ThrowController.Init()
 			for _, hit in hits do
 				table.insert(list, librarySoundOf(hit.id))
 			end
+		end
+		-- D79: подсказки по меткам (Sounds.Scene) — в группе «Показ», журнал синхрона — тот же, что у дорожек
+		D79.Cues.SetGroup(showGroup("Показ"))
+		D79.Cues.OnLog = syncMark
+		for _, s in D79.Cues.Preload() do
+			table.insert(list, s)
 		end
 		-- «Идеально!» и слои треска земли: в момент разлома звук уже загружен (в кадр с картинкой)
 		-- (Sound, а не строка ID: строку загрузчик принимает за картинку — «Asset type does not match»)

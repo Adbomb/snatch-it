@@ -9,7 +9,9 @@
 --   Order(tier)         — те же метки по порядку;
 --   Duration(tier)      — длина сцены в настоящем времени (с остановкой кадра и замедлением);
 --   Locomotion(rig)     — как монстр бежит: "legs" | "wheels" | "float" | "glide" (по ролям частей CreatureRigs);
---   SkipAllowed(tier, t) — можно ли пропустить касанием через t секунд.
+--   SkipAllowed(tier, t) — можно ли пропустить касанием через t секунд;
+--   Rock(after, count, pause, rock) — качания закрытого Ловибума после хлопка и время щелчка;
+--   Squash(u)           — сплющивание Ловибума через u секунд после щелчка: (вширь, ввысь).
 -- Проверка — scripts/lune/check_capture_scene.luau.
 -- Зависит от Config/Throw (Show.Scene, Show.Capture, Show.BossAct), Config/CaptureVfx (Grade), Config/Rarities,
 -- Config/FloorRarity, Config/UITokens (цвета ступеней, слои раскрытия).
@@ -80,11 +82,12 @@ function CaptureScene.Signal(result: any): { tier: string, source: string, key: 
 	return { tier = tier, source = "creature", key = rarity, color = UITokens.RarityColor(rarity) }
 end
 
--- Втягивание до хлопка: «редкое» (позы сопротивления) — как прежнее полное шоу, иначе Pull ступени.
+-- Втягивание до хлопка: «редкое» (откинулось назад, позы сопротивления, рывок внутрь) — как прежнее полное шоу,
+-- иначе Pull ступени.
 local function pullOf(t: any): number
 	if t.Resist then
 		local c = Show.Capture
-		return c.Jerks * c.Jerk + c.Pull
+		return c.Brace + c.Jerks * c.Jerk + c.Pull
 	end
 	return t.Pull
 end
@@ -212,6 +215,46 @@ function CaptureScene.Locomotion(rig: any): string
 		return "float"
 	end
 	return "glide"
+end
+
+-- Качания закрытого Ловибума после хлопка (как метки WobbleN и Click в Timeline): after — секунд с хлопка, count
+-- качаний, каждое — пауза pause и качание rock. Возвращает номер идущего качания (1…count; 0 — пауза или всё уже
+-- откачалось), долю этого качания 0…1 и пора ли щёлкнуть (все качания позади).
+function CaptureScene.Rock(after: number, count: number, pause: number, rock: number): (number, number, boolean)
+	local cycle = pause + rock
+	if cycle <= 0 or after ~= after then
+		return 0, 0, cycle <= 0
+	end
+	local n = math.floor(math.max(0, after) / cycle)
+	if n >= count then
+		return 0, 0, true
+	end
+	local phase = after - n * cycle
+	if phase > pause and rock > 0 then
+		return n + 1, math.min(1, (phase - pause) / rock), false
+	end
+	return 0, 0, false
+end
+
+local function smooth(u: number): number
+	u = math.clamp(u, 0, 1)
+	return u * u * (3 - 2 * u)
+end
+
+-- Сплющивание Ловибума на щелчке (Show.Scene.Squash) через u секунд после щелчка: множители (вширь, ввысь). За In
+-- — до Wide × Flat; за Back — назад с перехлёстом Overshoot (первая половина) и к 1 (вторая). До щелчка и после — 1, 1.
+function CaptureScene.Squash(u: number): (number, number)
+	local q = Scene.Squash
+	local k
+	if type(u) ~= "number" or u ~= u or u < 0 or u >= q.In + q.Back then
+		return 1, 1
+	elseif u < q.In then
+		k = smooth(u / q.In)
+	else
+		local v = (u - q.In) / q.Back
+		k = if v < 0.5 then 1 + (-q.Overshoot - 1) * smooth(v / 0.5) else -q.Overshoot * (1 - smooth((v - 0.5) / 0.5))
+	end
+	return 1 + (q.Wide - 1) * k, 1 + (q.Flat - 1) * k
 end
 
 -- Пропуск касанием (ответ 3 владельца): обычная и редкая — сразу, эпичная и босс — не раньше SkipAfter секунд.

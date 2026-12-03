@@ -3,7 +3,10 @@
 -- источник цвета, метки сцены по порядку, бег глазами по ступеням, остановка кадра, план вспышек (≤ 3 в любую
 -- секунду, полноэкранная — не чаще раза в секунду), подсказки звука Sounds.Scene ссылаются на метки, длина обычной
 -- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск, такт перед раскрытием
--- (доли жеста, длина такта, детали жеста у трёх пилотных существ, возврат головы при втягивании).
+-- (доли жеста, длина такта, детали жеста у трёх пилотных существ, возврат головы при втягивании), экран по ступени
+-- World/CaptureGrade (бюджет вспышек, тряска, лучи, остановка кадра и замедление, прежнее настроение второго акта),
+-- втягивание по ступеням (шаг 5: качания и щелчок как метки сцены, остановка кадра на щелчке, сплющивание Ловибума,
+-- «меньше вспышек / тряски»).
 -- Запуск из корня репозитория: lune run scripts/lune/check_capture_scene.luau.
 
 local process = require("@lune/process")
@@ -288,8 +291,8 @@ end
 local e = CaptureScene.Timeline("Epic")
 local c = Show.Capture
 check(
-	near(e.Snap - e.CaptureStart, c.Jerks * c.Jerk + c.Pull, 1e-9),
-	"эпичная: втягивание = прежнее «редкое»"
+	near(e.Snap - e.CaptureStart, c.Brace + c.Jerks * c.Jerk + c.Pull, 1e-9),
+	"эпичная: втягивание = прежнее «редкое» (откинулось, позы, рывок внутрь)"
 )
 check(
 	near(CaptureScene.Timeline("Unknown").End, CaptureScene.Timeline("Common").End, 1e-9),
@@ -358,6 +361,366 @@ check(CaptureVfx.Comfort.FlashPulse < 0.1, "замена вспышки — им
 local S = UITokens.Throw.Reveal.Stagger
 check(S.Plates > 0 and S.Plates < S.Name and S.Name < S.OneIn, "Reveal.Stagger растёт")
 
+print("· экран по ступени (World/CaptureGrade, шаг 4)")
+do
+	local Grade = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureGrade")
+	local G = CaptureVfx.Grade
+	local UT = UITokens.Throw
+	check(UT.FlashPerSecond == 3, "FlashPerSecond = 3")
+	-- бюджет: 5 вспышек за 0.4 с — пропущены 3, остальные — импульс яркости
+	local log = Grade.NewLog()
+	local verdicts = {}
+	for i = 0, 4 do
+		table.insert(verdicts, Grade.Admit(log, i * 0.1, false))
+	end
+	check(
+		verdicts[1] == "edge" and verdicts[3] == "edge" and verdicts[4] == "pulse" and verdicts[5] == "pulse",
+		"бюджет: 3 вспышки в секунду, сверх — импульс ("
+			.. table.concat(verdicts, ", ")
+			.. ")"
+	)
+	check(Grade.Admit(log, 1.05, false) == "edge", "через секунду — снова вспышка")
+	-- полноэкранная — не чаще раза в FlashFullEvery: вторая через 0.5 с — по краям, через 1 с — снова полноэкранная
+	local full = Grade.NewLog()
+	check(
+		Grade.Admit(full, 0, true) == "full",
+		"первая полноэкранная — полноэкранная"
+	)
+	check(
+		Grade.Admit(full, 0.5, true) == "edge",
+		"вторая полноэкранная через 0.5 с — по краям"
+	)
+	check(Grade.Admit(full, 1.6, true) == "full", "через ≥ 1 с — снова полноэкранная")
+	check(
+		Grade.Admit(Grade.NewLog(), 0, true, true) == "pulse",
+		"«меньше вспышек» — только импульс яркости"
+	)
+	-- план каждой ступени через бюджет: всё, что запланировано, проходит (план уже в бюджете)
+	for _, name in ALL do
+		local marks = CaptureScene.Timeline(name)
+		local plan = {}
+		for _, f in G[name].Flashes do
+			table.insert(plan, { at = (marks[f.at] or 0) + (f.dt or 0), full = f.full == true })
+		end
+		table.sort(plan, function(a, b)
+			return a.at < b.at
+		end)
+		local l = Grade.NewLog()
+		for _, f in plan do
+			local v = Grade.Admit(l, f.at, f.full)
+			check(
+				v == (if f.full then "full" else "edge"),
+				("%s: вспышка плана на %.2f с проходит"):format(name, f.at)
+			)
+		end
+	end
+	-- тряска: травма² ступени не больше 1, растёт со ступенью; импульсы < 10 %
+	check(
+		Grade.ShakeAmount(0) == 0 and Grade.ShakeAmount(1) == 1 and Grade.ShakeAmount(2) == 1,
+		"тряска = травма², ≤ 1"
+	)
+	check(
+		G.Common.Trauma < G.Rare.Trauma and G.Rare.Trauma < G.Epic.Trauma and G.Epic.Trauma < G.Boss.Trauma,
+		"травма растёт со ступенью"
+	)
+	check(
+		CaptureVfx.Shake.MaxAngle <= 3 and CaptureVfx.Shake.MaxShift <= 0.35 and CaptureVfx.Shake.Decay > 0,
+		"тряска: ≤ 3°, ≤ 0.35 стада, спадает"
+	)
+	check(
+		type(CaptureVfx.Shake.Rate) == "number" and CaptureVfx.Shake.Rate > 0,
+		"тряска: скорость шума"
+	)
+	check(
+		CaptureVfx.Comfort.ShakeScale > 0 and CaptureVfx.Comfort.ShakeScale < 1,
+		"«меньше тряски» — слабее"
+	)
+	-- лучи: обычная — без лучей, редкая — 4 без вращения, эпичная — 10 вращаются
+	check(G.Common.Spots == 0 and G.Rare.Spots == 4 and G.Rare.Spin == 0, "лучи: обычная 0, редкая 4")
+	check(G.Epic.Spots == 10 and G.Epic.Spin > 0, "лучи: эпичная 10 с вращением")
+	-- второй акт и прежний показ: те же числа, что прежний setMood и slowUntil
+	local M = CaptureVfx.Mood
+	check(
+		G.Boss.Saturation == M.TintSaturation
+			and G.Boss.Contrast == M.Contrast
+			and G.Boss.Tint == M.Tint
+			and G.Boss.Brightness == M.TintBrightness,
+		"ступень «Босс» = прежнее настроение второго акта"
+	)
+	check(
+		G.Boss.SlowScale == CaptureVfx.Post.Slow.Scale,
+		"замедление босса — прежний множитель Post.Slow"
+	)
+	check(
+		UT.VignettePulseFade > 0 and UT.VignettePulseFade <= 1,
+		"пульс краёв гаснет за ≤ 1 шаг"
+	)
+	-- часы сцены: остановка кадра на щелчке (HitStop ступени), замедление эпичной на раскрытии
+	for _, name in ALL do
+		Grade.Clear()
+		Grade.Begin(name, UITokens.Rarity.Common.top)
+		check(Grade.Active() and Grade.Tier() == name, name .. ": сцена началась")
+		Grade.Mark("Click")
+		local hit = Scene.Tiers[name].HitStop
+		local frozen, time = 0, 0
+		while time < 1 do
+			local dt = 1 / 60
+			time += dt
+			if Grade.TimeScale(dt) == 0 then
+				frozen += dt
+			end
+		end
+		check(
+			near(frozen, hit, 1 / 60 + 1e-6),
+			("%s: остановка кадра %.3f с (HitStop %.2f)"):format(name, frozen, hit)
+		)
+	end
+	Grade.Clear()
+	Grade.Begin("Epic", UITokens.Rarity.Common.top)
+	Grade.Mark("Reveal")
+	local slow = Scene.Tiers.Epic.Slow
+	local scene, real = 0, 0
+	while real < slow.Time + 0.5 do
+		real += 1 / 60
+		scene += Grade.TimeScale(1 / 60)
+	end
+	check(
+		near(real - scene, slow.Time * (1 - G.Epic.SlowScale), 2 / 60),
+		"эпичная: замедление на раскрытии растягивает сцену на Time × (1 − SlowScale)"
+	)
+	Grade.Clear()
+	Grade.Begin("Common", UITokens.Rarity.Common.top)
+	Grade.Mark("Reveal")
+	check(Grade.TimeScale(0.1) == 0.1, "обычная: без замедления")
+	Grade.Clear()
+	check(
+		not Grade.Active() and Grade.TimeScale(0.1) == 0.1,
+		"после Clear — обычные часы, сцены нет"
+	)
+	-- вспышка по краям не зовёт Bloom (OnFlash) — иначе свечение на весь кадр делает её полноэкранной
+	local Hud = Env.Require("StarterPlayer.StarterPlayerScripts.Client.UI.ThrowHud")
+	local blooms = 0
+	Hud.OnFlash = function()
+		blooms += 1
+	end
+	Hud.Flash(0.5, UT.FlashMax, nil, true)
+	check(blooms == 0, "вспышка по краям — без Bloom")
+	Hud.OnFlash = nil
+end
+
+print(
+	"· втягивание по ступеням (шаг 5: качания, щелчок, остановка кадра, сплющивание)"
+)
+do
+	local fs = require("@lune/fs")
+	-- D79: рывок, хлопок, 1 / 2 / 3 покачивания, щелчок с остановкой кадра 0.06 / 0.08 / 0.11 с
+	check(
+		T.Common.HitStop == 0.06 and T.Rare.HitStop == 0.08 and T.Epic.HitStop == 0.11,
+		"остановка кадра на щелчке 0.06 / 0.08 / 0.11 с"
+	)
+	check(
+		T.Common.Pull > 0 and T.Rare.Pull > 0,
+		"обычная и редкая — обычное втягивание за Pull"
+	)
+	check(T.Common.Pull < T.Rare.Pull, "обычная втягивается быстрее редкой")
+	check(
+		Scene.PullLead > 0 and Scene.PullLead < 0.5,
+		"PullLead: луч держит меньше половины втягивания"
+	)
+	check(
+		type(c.Brace) == "number" and c.Brace > 0,
+		"Capture.Brace — откидывается назад перед позами"
+	)
+	-- обычная: рывок и одно покачивание ≈ 0.94 с (D79, вопрос 12)
+	local cm = CaptureScene.Timeline("Common")
+	check(
+		near(cm.Click - cm.CaptureStart, 0.94, 0.05),
+		("обычная: втягивание до щелчка %.2f с (≈ 0.94)"):format(cm.Click - cm.CaptureStart)
+	)
+	-- качания в коде (CaptureScene.Rock) совпадают с метками WobbleN и Click
+	local dt = 1 / 240
+	local function rocks(count, pause, rock)
+		local starts, clickAt, last = {}, nil, 0
+		local after = 0
+		while after < count * (pause + rock) + 1 do
+			local n, q, click = CaptureScene.Rock(after, count, pause, rock)
+			if n > last then
+				starts[n] = after
+				last = n
+			end
+			check(q >= 0 and q <= 1, "Rock: доля качания в [0, 1]")
+			if click and not clickAt then
+				clickAt = after
+			end
+			after += dt
+		end
+		return starts, clickAt, last
+	end
+	for _, name in TIERS do
+		local t = T[name]
+		local marks = CaptureScene.Timeline(name)
+		local starts, clickAt, last = rocks(t.Wobbles, t.WobblePause, t.WobbleRock)
+		check(last == t.Wobbles, ("%s: качаний в коде %d (ждали %d)"):format(name, last, t.Wobbles))
+		for i = 1, t.Wobbles do
+			check(
+				starts[i] ~= nil and near(starts[i], marks["Wobble" .. i] - marks.Snap, 2 * dt),
+				("%s: качание %d — на метке Wobble%d"):format(name, i, i)
+			)
+		end
+		check(
+			clickAt ~= nil and near(clickAt, marks.Click - marks.Snap, 2 * dt),
+			name .. ": щелчок — на метке Click"
+		)
+	end
+	-- второй акт босса: прежние 3 качания Show.Capture
+	local _, bossClick, bossLast = rocks(3, c.Pause, c.Rock)
+	check(
+		bossLast == 3 and bossClick ~= nil and near(bossClick, 3 * (c.Pause + c.Rock), 2 * dt),
+		"босс: 3 прежних качания и щелчок"
+	)
+	local nan = math.huge - math.huge
+	local n0, q0, k0 = CaptureScene.Rock(nan, 2, 0.2, 0.3)
+	check(n0 == 0 and q0 == 0 and k0 == false, "Rock: NaN — тихо, без щелчка")
+	-- сплющивание: до и после — 1; пик — Wide × Flat на In; перехлёст ≤ Overshoot; без скачков
+	local q = Scene.Squash
+	check(type(q.Overshoot) == "number" and q.Overshoot >= 0 and q.Overshoot < 0.5, "Squash.Overshoot")
+	local w0, f0 = CaptureScene.Squash(0)
+	local wb, fb = CaptureScene.Squash(-0.1)
+	local wp, fp = CaptureScene.Squash(q.In)
+	local we, fe = CaptureScene.Squash(q.In + q.Back)
+	check(
+		w0 == 1 and f0 == 1 and wb == 1 and fb == 1,
+		"сплющивание: на щелчке и до него — 1 × 1"
+	)
+	check(
+		near(wp, q.Wide, 1e-6) and near(fp, q.Flat, 1e-6),
+		"сплющивание: пик Wide × Flat через In"
+	)
+	check(we == 1 and fe == 1, "сплющивание: после In + Back — 1 × 1")
+	local maxJump, tallest = 0, 1
+	local pw, pf = 1, 1
+	local u = 0
+	while u < q.In + q.Back + 0.05 do
+		local w, f = CaptureScene.Squash(u)
+		maxJump = math.max(maxJump, math.abs(w - pw), math.abs(f - pf))
+		if u > q.In then
+			tallest = math.max(tallest, f)
+		end
+		pw, pf = w, f
+		u += dt
+	end
+	check(maxJump < 0.05, ("сплющивание без скачков (шаг %.3f)"):format(maxJump))
+	check(
+		tallest <= 1 + (1 - q.Flat) * q.Overshoot + 1e-6,
+		("перехлёст не больше Overshoot (%.3f)"):format(tallest)
+	)
+	-- пик сплющивания — в остановке кадра щелчка или сразу после неё
+	for _, name in TIERS do
+		check(
+			q.In <= T[name].HitStop + 0.05,
+			name .. ": пик сплющивания — около остановки кадра"
+		)
+	end
+	-- модель: низ на месте, высота × Flat, ширина × Wide; без squash — прежние размеры
+	local LovibumModel = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.LovibumModel")
+	local CF, V3 = Env.roblox.CFrame, Env.roblox.Vector3
+	local function bounds(model)
+		local lo, hi = V3.new(math.huge, math.huge, math.huge), V3.new(-math.huge, -math.huge, -math.huge)
+		for _, part in model:GetChildren() do
+			if part:IsA("BasePart") then
+				local h = part.Size / 2
+				for _, sx in { -1, 1 } do
+					for _, sy in { -1, 1 } do
+						for _, sz in { -1, 1 } do
+							local p = part.CFrame * V3.new(sx * h.X, sy * h.Y, sz * h.Z)
+							lo = V3.new(math.min(lo.X, p.X), math.min(lo.Y, p.Y), math.min(lo.Z, p.Z))
+							hi = V3.new(math.max(hi.X, p.X), math.max(hi.Y, p.Y), math.max(hi.Z, p.Z))
+						end
+					end
+				end
+			end
+		end
+		return lo, hi
+	end
+	for _, kind in LovibumModel.Kinds do
+		local model = LovibumModel.Build(kind)
+		local scale = Show.LovibumScale
+		LovibumModel.Place(model, CF.new(), 0, scale, true)
+		local lo, hi = bounds(model)
+		local sizes = {}
+		for _, part in model:GetChildren() do
+			sizes[part] = part.Size
+		end
+		LovibumModel.Place(model, CF.new(), 0, scale, true, V3.new(q.Wide, q.Flat, q.Wide))
+		local slo, shi = bounds(model)
+		local h0, h1 = hi.Y - lo.Y, shi.Y - slo.Y
+		local x0, x1 = hi.X - lo.X, shi.X - slo.X
+		check(
+			near(slo.Y, lo.Y * q.Flat, 0.05 * h0),
+			kind .. ": сплющенный стоит на месте (низ)"
+		)
+		check(
+			math.abs(h1 / h0 - q.Flat) <= 0.08,
+			("%s: высота × %.2f (ждали %.2f)"):format(kind, h1 / h0, q.Flat)
+		)
+		check(
+			math.abs(x1 / x0 - q.Wide) <= 0.08,
+			("%s: ширина × %.2f (ждали %.2f)"):format(kind, x1 / x0, q.Wide)
+		)
+		LovibumModel.Place(model, CF.new(), 0, scale, true)
+		local same = true
+		for part, size in sizes do
+			if (part.Size - size).Magnitude > 1e-4 then
+				same = false
+			end
+		end
+		check(same, kind .. ": после сплющивания размеры деталей прежние")
+		model:Destroy()
+	end
+	-- «меньше вспышек / тряски»: в сцене — кадр-удар снят, толчки × ShakeScale; без сцены — как было
+	local Grade = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureGrade")
+	local Comfort = CaptureVfx.Comfort
+	Grade.Clear()
+	Grade.SetComfort(true, true)
+	check(
+		not Grade.LessFlashes() and Grade.ShakeScale() == 1,
+		"без сцены D79 настройки не трогают прежний показ"
+	)
+	Grade.Begin("Epic", UITokens.Rarity.Common.top)
+	check(Grade.LessFlashes(), "«меньше вспышек» — без кадра-удара")
+	check(Grade.ShakeScale() == Comfort.ShakeScale, "«меньше тряски» — толчки × ShakeScale")
+	Grade.SetComfort(Comfort.LessFlashes, Comfort.LessShake)
+	check(
+		not Grade.LessFlashes() and Grade.ShakeScale() == 1,
+		"по умолчанию — полные эффекты"
+	)
+	Grade.Clear()
+	-- код показа берёт те же числа, что метки сцены
+	local source = fs.readFile("src/client/Controllers/ThrowController.luau")
+	for _, needle in
+		{
+			"D79.CaptureScene.Rock(",
+			"stage.Pull * Show.Scene.PullLead",
+			"local fight0 = Capture.Brace",
+			"s.clickedAt + stage.After",
+			"D79.CaptureScene.Squash(",
+			"D79.Grade.LessFlashes()",
+			"D79.Grade.ShakeScale()",
+			-- «меньше тряски» — на все толчки камеры (и второго акта), сплющивание первого акта доходит в боссе
+			"local jolt = shake:Step(Vector3.zero, dt) * calm",
+			"kickVec * calm",
+			"fovPunch * calm",
+			"squashAt = s.squashAt,",
+		}
+	do
+		check(string.find(source, needle, 1, true) ~= nil, "ThrowController: " .. needle)
+	end
+	check(
+		string.find(source, "captureTime", 1, true) == nil,
+		"ThrowController: прежнего ускорения rate нет"
+	)
+end
+
 print("· звук по меткам (Sounds.Scene)")
 local function validId(id: any): boolean
 	return type(id) == "string" and id:match("^rbxassetid://%d+$") ~= nil
@@ -415,6 +778,297 @@ check(
 	has("Rare", "RunStart", "9125626602") and has("Epic", "ToneStart", "9125626602"),
 	"нарастание Light Cone Suck"
 )
+
+print("· звук по меткам в сцене (World/CaptureCues, шаг 6)")
+do
+	local fs = require("@lune/fs")
+	local Cues = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureCues")
+	-- план: каждая подсказка разрешена; якорь — метка, которую показ отмечает сам, и не позже метки подсказки
+	for _, name in ALL do
+		local plan = Cues.Plan(name, "Wood")
+		local marks = CaptureScene.Timeline(name)
+		check(#plan == #cues[name], ("%s: все %d подсказок в плане"):format(name, #cues[name]))
+		for i, cue in plan do
+			local tag = ("%s[%d] %s+%g"):format(name, i, cue.at, cue.dt)
+			check(
+				Cues.Fired[cue.anchor] == true,
+				tag .. ": якорь " .. cue.anchor .. " отмечает показ"
+			)
+			check(
+				cue.delay >= 0 and marks[cue.anchor] <= marks[cue.at],
+				tag .. ": якорь не позже метки"
+			)
+			check(
+				near(marks[cue.anchor] + cue.delay, cue.time, 1e-9),
+				tag .. ": якорь + задержка = метка + dt"
+			)
+			check(
+				not string.find(cue.at, "[@;]") and not string.find(name, "[@;]"),
+				tag .. ": журнал синхрона без «@» и «;»"
+			)
+		end
+	end
+	-- фанфара этажа на хлопке эпичной: по этажу (byFloor), иначе Золотой
+	local function snapId(floor: string): string?
+		for _, cue in Cues.Plan("Epic", floor) do
+			if cue.at == "Snap" and cue.dt > 0 then
+				return cue.id
+			end
+		end
+		return nil
+	end
+	check(snapId("Wood") == "rbxassetid://100239398047429", "эпичная на Деревянном — StingGold")
+	check(snapId("Gold") == "rbxassetid://100239398047429", "эпичная на Золотом — StingGold")
+	check(snapId("Mythic") == "rbxassetid://86235933054293", "эпичная на Мифическом — StingMythic")
+	check(snapId("Diamond") == "rbxassetid://115571992531382", "эпичная на Алмазном — StingDiamond")
+	-- отдельные звуки, которые молчат в новой сцене, — ключи Sounds.Capture
+	for key in GameConfig.Sounds.SceneMutes do
+		check(GameConfig.Sounds.Capture[key] ~= nil, "SceneMutes." .. key .. " — звук Sounds.Capture")
+	end
+	for _, key in { "Beam", "LandChime", "Yank", "Skid", "Scratch", "Ambience", "Step" } do
+		check(
+			GameConfig.Sounds.SceneMutes[key] == nil,
+			key .. " в новой сцене звучит (подсказок для него нет)"
+		)
+	end
+	local fade = GameConfig.Sounds.SceneFade
+	check(
+		fade.Switch > 0 and fade.Switch <= 0.5 and fade.End > 0 and fade.End <= 3,
+		"SceneFade в разумных пределах"
+	)
+
+	-- прогон без Studio: свои часы, задержки и звуки (Hooks)
+	local now = 0
+	local queue = {}
+	local played, stopped, logs = {}, {}, {}
+	local hooks = Cues.Hooks
+	local saved = { play = hooks.play, stop = hooks.stop, now = hooks.now, delay = hooks.delay }
+	hooks.now = function()
+		return now
+	end
+	hooks.delay = function(seconds, fn)
+		table.insert(queue, { at = now + seconds, fn = fn })
+	end
+	hooks.play = function(cue, started)
+		local handle = { id = cue.id:match("%d+$"), at = now }
+		table.insert(played, handle)
+		started(now)
+		return handle
+	end
+	hooks.stop = function(handle, fadeTime)
+		table.insert(stopped, { id = handle.id, fade = fadeTime })
+	end
+	Cues.OnLog = function(key, track, pos)
+		table.insert(logs, ("%s@%s@%.3f"):format(key, track, pos))
+	end
+	local function advance(to: number)
+		now = to
+		table.sort(queue, function(a, b)
+			return a.at < b.at
+		end)
+		while queue[1] and queue[1].at <= now do
+			table.remove(queue, 1).fn()
+		end
+	end
+	local function reset()
+		table.clear(played)
+		table.clear(stopped)
+		table.clear(logs)
+		table.clear(queue)
+		now = 0
+	end
+	local function ids(): string
+		local out = {}
+		for _, h in played do
+			table.insert(out, h.id)
+		end
+		return table.concat(out, ",")
+	end
+
+	-- редкая: нарастание с бега, обрыв на такте, удар раскрытия сразу, Magic Burst через 0.52 с, джингл через 0.1 с
+	reset()
+	Cues.Begin("Rare", "Wood")
+	check(Cues.Active() and Cues.Tier() == "Rare", "Begin: сцена с подсказками")
+	check(
+		Cues.Mutes("Pop") and Cues.Mutes("RevealHit") and Cues.Mutes("Riser"),
+		"первый акт: хлопок, удар, нарастание — подсказками"
+	)
+	check(
+		not Cues.Mutes("Beam") and not Cues.Mutes("LandChime"),
+		"гул луча и звон удара — как прежде"
+	)
+	Cues.Mark("Land")
+	now = 0.5
+	Cues.Mark("RunStart")
+	check(ids() == "9125626602", "RunStart — Light Cone Suck (" .. ids() .. ")")
+	Cues.Mark("RunStart")
+	check(#played == 1, "повтор метки — без повтора звука")
+	for _, m in { "ToneStart", "Cut", "Arrive", "Roll" } do
+		Cues.Mark(m)
+	end
+	check(#stopped == 0, "нарастание звучит до такта")
+	Cues.Mark("Beat")
+	check(
+		#stopped == 1 and stopped[1].id == "9125626602" and stopped[1].fade == 0,
+		"обрыв нарастания на Beat"
+	)
+	now = 3
+	Cues.Mark("Reveal")
+	check(ids() == "9125626602,9116405618", "Reveal — Magic Poof сразу")
+	advance(3.05)
+	check(#played == 2, "джингл — не раньше 0.1 с")
+	advance(3.15)
+	check(played[3] and played[3].id == "1848271878", "джингл редкой через 0.1 с")
+	advance(3.5)
+	check(#played == 3, "Magic Burst — не раньше 0.52 с")
+	advance(3.55)
+	check(played[4] and played[4].id == "9116384485", "Magic Burst через 0.52 с")
+	Cues.Mark("Snap")
+	Cues.Mark("Wobble1")
+	Cues.Mark("Wobble2")
+	Cues.Mark("Wobble3") -- у редкой двух качаний — третьей метки нет
+	Cues.Mark("Click")
+	check(
+		ids()
+			== "9125626602,9116405618,1848271878,9116384485,111004450447331,73178639492832,73178639492832,130060304152882",
+		"хлопок, 2 качания, щелчок (" .. ids() .. ")"
+	)
+	-- журнал: «метка+dt@Scene<ступень>@опоздание» — три поля, как у дорожек (autocheck.py: key, track, pos)
+	local function entry(i: number): (string?, string?, number?)
+		local key, track, pos = string.match(logs[i] or "", "^([^@;]+)@([^@;]+)@([^@;]+)$")
+		return key, track, tonumber(pos)
+	end
+	local k1, t1, p1 = entry(1)
+	local k3, _, p3 = entry(3)
+	check(
+		k1 == "RunStart+0" and t1 == "SceneRare" and p1 ~= nil and math.abs(p1) < 1e-6,
+		"журнал синхрона: RunStart+0@SceneRare@0 (" .. tostring(logs[1]) .. ")"
+	)
+	-- опоздание = (миг, когда звук вступил) − (метка + dt): здесь часы шагают на 0.05 с — 0.05 с
+	check(
+		k3 == "Reveal+0.1" and p3 ~= nil and near(p3, 0.05, 1e-3),
+		"журнал: Reveal+0.1, опоздание 0.05 (" .. tostring(logs[3]) .. ")"
+	)
+	Cues.Clear()
+	check(
+		not Cues.Active() and not Cues.Mutes("Pop"),
+		"Clear: сцены нет, отдельные звуки снова звучат"
+	)
+	check(
+		#stopped > 1 and stopped[#stopped].fade == GameConfig.Sounds.SceneFade.End,
+		"Clear: звучащее затухает за SceneFade.End"
+	)
+
+	-- пропуск касанием посреди бега: такт перескочен — нарастание обрывается на раскрытии, отложенное раньше — нет
+	reset()
+	Cues.Begin("Epic", "Mythic")
+	Cues.Mark("Land")
+	Cues.Mark("RunStart")
+	Cues.Mark("ToneStart")
+	check(ids() == "9125626602", "эпичная: нарастание с тона")
+	now = 1
+	Cues.Mark("Reveal")
+	check(
+		#stopped == 1 and stopped[1].id == "9125626602",
+		"пропуск: нарастание оборвано на раскрытии"
+	)
+	check(played[2] and played[2].id == "9116405618", "пропуск: удар раскрытия играет")
+	Cues.Mark("Beat")
+	check(#played == 2, "перескоченная метка не играет позже")
+	-- пропуск карточки к концу: отложенные звуки раскрытия отменены
+	now = 1.05
+	Cues.Mark("End")
+	advance(5)
+	check(#played == 2, "пропуск к концу: Magic Burst и джингл отменены")
+	Cues.Clear()
+
+	-- эпичная целиком: фанфара этажа через 0.15 с после хлопка, 3 качания
+	reset()
+	Cues.Begin("Epic", "Diamond")
+	for _, m in CaptureScene.Order("Epic") do
+		Cues.Mark(m)
+		advance(now + 1)
+	end
+	local epicIds = ids()
+	check(
+		string.find(epicIds, "111004450447331,115571992531382", 1, true) ~= nil,
+		"эпичная: хлопок, затем StingDiamond (" .. epicIds .. ")"
+	)
+	local wobbles = select(2, epicIds:gsub("73178639492832", ""))
+	check(wobbles == 3, "эпичная: 3 качания")
+	-- второй акт: прежние звуки затухают за SceneFade.Switch; джингл босса — через 0.5 с после «ПОЙМАН!»
+	reset()
+	Cues.Begin("Boss", "Diamond")
+	check(
+		Cues.Tier() == "Boss" and not Cues.Mutes("Pop"),
+		"второй акт: отдельные звуки — как прежде (дорожка ShowBoss)"
+	)
+	Cues.Mark("Start")
+	Cues.Mark("Snap") -- метки первого акта во втором — ничего
+	Cues.Mark("Click")
+	check(#played == 0, "второй акт: чужие метки молчат")
+	now = 10
+	Cues.Mark("Caught")
+	advance(10.4)
+	check(#played == 0, "джингл босса — не раньше 0.5 с")
+	advance(10.6)
+	check(ids() == "9043656149", "джингл босса через 0.5 с после «ПОЙМАН!»")
+	Cues.Clear()
+	-- без Begin — ничего
+	reset()
+	Cues.Mark("Reveal")
+	check(#played == 0 and not Cues.Active(), "без сцены метки молчат")
+	Cues.OnLog = nil
+	hooks.play, hooks.stop, hooks.now, hooks.delay = saved.play, saved.stop, saved.now, saved.delay
+
+	-- переход ко второму акту гасит звук первого
+	do
+		local swaps = {}
+		hooks.play = function(cue)
+			return { id = cue.id }
+		end
+		hooks.stop = function(_, f)
+			table.insert(swaps, f)
+		end
+		Cues.Begin("Common", "Wood")
+		Cues.Mark("Reveal")
+		Cues.Begin("Boss", "Wood")
+		check(
+			#swaps == 1 and swaps[1] == GameConfig.Sounds.SceneFade.Switch,
+			"второй акт: звук первого затухает за Switch"
+		)
+		Cues.Clear()
+		hooks.play, hooks.stop = saved.play, saved.stop
+	end
+
+	-- код показа: все метки, которые отмечает показ, — в ThrowController; дорожки v5 первого акта в новой сцене нет
+	local source = fs.readFile("src/client/Controllers/ThrowController.luau")
+	for mark in Cues.Fired do
+		local needle = if mark:match("^Wobble%d$")
+			then 'D79.Cues.Mark("Wobble" .. n)'
+			else ('D79.Cues.Mark("%s")'):format(mark)
+		check(string.find(source, needle, 1, true) ~= nil, "ThrowController отмечает " .. mark)
+	end
+	for _, needle in
+		{
+			"if D79.Cues.Mutes(key) then",
+			"or D79.Cues.Mutes(key) then",
+			"D79.Cues.Begin(scene.tier, result.floor)",
+			"D79.Cues.Begin(D79.CaptureScene.BossTier, result.floor)",
+			"D79.Cues.Clear()",
+			"D79.Cues.Preload()",
+			"D79.Cues.OnLog = syncMark",
+			'playTrack("ShowBoss")',
+			"if result and not Show.Scene.Pov then",
+		}
+	do
+		check(string.find(source, needle, 1, true) ~= nil, "ThrowController: " .. needle)
+	end
+	check(
+		string.find(source, "playTrack(s.track", 1, true) == nil,
+		"новая сцена: дорожек v5 первого акта нет"
+	)
+end
 
 print("· длительности")
 local d = {}
@@ -592,7 +1246,7 @@ do
 	-- след пилота в покое: масштаб показа как в adopt (рост MonsterHeight, ширина ≤ MonsterWidth), вылет частей,
 	-- чей низ — в нижней полосе FootBand (стадов показа)
 	local function footprint(rig)
-		local size, c = rig.Size, rig.Center
+		local size, centre = rig.Size, rig.Center
 		local fit = math.clamp(
 			math.min(
 				Show.MonsterHeight / math.max(0.5, size.Y),
@@ -605,7 +1259,7 @@ do
 		for _, part in rig.Parts do
 			local at, half = part.pivot + part.center, part.size / 2
 			if (at.Y - half.Y) * fit <= Show.FootBand then
-				local dx, dz = math.abs(at.X - c.X) + half.X, math.abs(at.Z - c.Z) + half.Z
+				local dx, dz = math.abs(at.X - centre.X) + half.X, math.abs(at.Z - centre.Z) + half.Z
 				reach = math.max(reach, math.sqrt(dx * dx + dz * dz) * fit)
 			end
 		end
@@ -620,8 +1274,8 @@ do
 				for k = -2, 2 do
 					local q = cf * Vector3.new(half.X * i / 2, half.Y * j / 2, half.Z * k / 2)
 					topY = math.max(topY, q.Y)
-					local d = math.sqrt(q.X * q.X + q.Z * q.Z)
-					inner, outer = math.min(inner, d), math.max(outer, d)
+					local dist = math.sqrt(q.X * q.X + q.Z * q.Z)
+					inner, outer = math.min(inner, dist), math.max(outer, dist)
 				end
 			end
 		end
