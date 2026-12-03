@@ -12,7 +12,7 @@
 --   7) длинная зона (DevTools «CanyonLong», 3 копии: первая, средняя, последняя) — тоже без совпадающих граней.
 -- Запуск из корня репозитория: lune run scripts/lune/check_canyon.luau. Ошибка — код возврата 1.
 -- Зависит от env, World/Models/Canyon, World/CanyonThemes, World/WorldBuilder, World/FaceCheck, World/MapLayout,
--- World/ModelBuilder, World/Models/Shops, World/TrackThemes, Config/Throw.
+-- World/ModelBuilder, World/Models/Shops, World/TrackThemes, World/CanyonMeshes, Config/Throw.
 
 local process = require("@lune/process")
 
@@ -30,6 +30,11 @@ local Canyon = Env.Require("ServerScriptService.Server.World.Models.Canyon")
 local TrackThemes = Env.Require("ServerScriptService.Server.World.TrackThemes")
 local WorldBuilder = Env.Require("ServerScriptService.Server.World.WorldBuilder")
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
+local CanyonMeshes = Env.Require("ServerScriptService.Server.World.CanyonMeshes")
+
+-- Lune не грузит меши (нет AssetService): стены проверяются в Part-версии. Меши canyon_kit.py собраны из того же набора
+-- брусков и занимают тот же объём; сами меши смотрит World/FaceCheck на предпросмотре в Studio.
+CanyonMeshes.Walls = {}
 
 local K = CanyonThemes.Build
 local FREE = MapLayout.TrackHalf * Throw.Scatter.Side

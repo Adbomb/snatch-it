@@ -1087,6 +1087,7 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 	end
 	model("Floor", res.groups.Floor)
 	if CanyonMeshes.WallsReady(index) then
+		CanyonMeshes.Preload() -- первый вызов грузит все меши разом, дальше — из кэша
 		model("CanyonCollide", res.collide)
 		local folder = Instance.new("Folder")
 		folder.Name = "CanyonMeshes"

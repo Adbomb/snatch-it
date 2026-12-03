@@ -1,0 +1,24 @@
+{
+ "about": "Загрузки Open Cloud 2026-12-03 (Model → MeshId через InsertService:LoadAsset в Studio). Привязка — scripts/canyon_bind.py.",
+ "walls": {
+  "Canyon1_Holes": {"asset": 100946495757396, "mesh": "rbxassetid://75668439519820"},
+  "Canyon1_Layer": {"asset": 138424505118906, "mesh": "rbxassetid://129827870319689"},
+  "Canyon1_Tone1": {"asset": 127894103767839, "mesh": "rbxassetid://84366283173284"},
+  "Canyon1_Tone2": {"asset": 105558390335029, "mesh": "rbxassetid://72582017234748"},
+  "Canyon2_Edge": {"asset": 140180471442859, "mesh": "rbxassetid://93175462314257"},
+  "Canyon2_Holes": {"asset": 113530323218440, "mesh": "rbxassetid://77413447136976"},
+  "Canyon2_Sand": {"asset": 134245899254782, "mesh": "rbxassetid://126964216332791"},
+  "Canyon2_ToneA": {"asset": 127572382594967, "mesh": "rbxassetid://88964680584375"},
+  "Canyon2_ToneB": {"asset": 99340089136261, "mesh": "rbxassetid://111871191375160"},
+  "Canyon2_ToneC": {"asset": 89033353690907, "mesh": "rbxassetid://96840888309118"},
+  "Canyon3_Dark": {"asset": 84957260336247, "mesh": "rbxassetid://107440950521300"},
+  "Canyon3_Holes": {"asset": 73322931657221, "mesh": "rbxassetid://81413990012076"},
+  "Canyon3_Layer": {"asset": 106855886564767, "mesh": "rbxassetid://136426470789253"},
+  "Canyon3_Light": {"asset": 79141364168571, "mesh": "rbxassetid://71788392895906"},
+  "Canyon4_Dark": {"asset": 102355763255827, "mesh": "rbxassetid://134146851748246"},
+  "Canyon4_Holes": {"asset": 117457168420717, "mesh": "rbxassetid://91629916509004"},
+  "Canyon4_Light": {"asset": 105796771305110, "mesh": "rbxassetid://105496106070026"},
+  "Canyon4_Mid": {"asset": 140714024387374, "mesh": "rbxassetid://129970954152432"},
+  "Canyon4_Moss": {"asset": 72851205812578, "mesh": "rbxassetid://110424966516289"}
+ }
+}
