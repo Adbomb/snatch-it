@@ -1,23 +1,27 @@
 --!strict
 -- Жест в такте перед раскрытием (D79, владелец 2026-12-02): монстр не замирает — поворачивает голову к камере и делает
 -- свой фирменный жест из концепта: Верблюжонок — крышка фляги откидывается, из горлышка брызги; Скорпион — хвост
--- наклоняет лейку, три струйки дугой на свой цветок; Автомат — лоток-челюсть выплёвывает батончик. Без своего жеста —
--- короткий подскок. Длина такта — Beat ступени, жест её не удлиняет: выброс летит и после такта (шаги — в списке fx
--- режиссёра, живут при смене сцены; детали — в папке показа, её убирает конец показа).
+-- наклоняет лейку, три струйки дугой на свой цветок; Автомат — лоток-челюсть выплёвывает батончик; монстры Свалки —
+-- жест частями скелета (Kind "Moves": челюсть, уши, крышка, носок, ключ, диск…, D82 п. 8). Жест — у всех, у кого он
+-- придуман (Shared/CaptureScene.GestureOf, от редкости не зависит), без жеста — короткий подскок. Длина такта — Beat
+-- ступени, жест её не удлиняет: выброс летит и после такта, жест частями доигрывает на карточке (своё время Time, не
+-- дольше такта и карточки обычной ступени) — шаги в списке fx режиссёра живут при смене сцены; детали — в папке
+-- показа, её убирает конец показа.
 -- Добавка к позе поверх CaptureFx.Joints:Pose (Motor6D.Transform): голова — поворот вокруг вертикали мира, жест —
 -- вокруг оси «вправо» модели (оси переводятся в оси сустава). Брызги и батончик — Plastic (гэг-эффекты в модель не
 -- идут, MONSTER_PIPELINE §4). Числа: Config/Throw Show.Scene.Gesture (доли такта), Config/CaptureVfx.Gag (вид).
--- Зависит от Config/GameConfig, Config/CaptureVfx, Config/CreatureRigs.
+-- Зависит от Config/GameConfig, Config/CreatureRigs, Config/CaptureVfx (Steam), Shared/CaptureScene (правило жеста, вид — Config/CaptureVfx.Gag).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
-local VfxConfig = require(Config:WaitForChild("CaptureVfx")) :: any
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any
+local CaptureScene = require(Shared:WaitForChild("CaptureScene")) :: any
+local Steam = (require(Config:WaitForChild("CaptureVfx")) :: any).Steam
 
 local G = (GameConfig.Throw :: any).Show.Scene.Gesture
-local GAGS = VfxConfig.Gag
 
 local CaptureGesture = {}
 
@@ -246,6 +250,80 @@ local function candy(folder: Instance, at: Vector3, out: Vector3, scale: number,
 	end
 end
 
+-- Клубы пара (жест частями, Puffs): белые шары поднимаются, расходятся, растут и тают.
+local function puffs(folder: Instance, at: Vector3, scale: number, p: any, color: Color3)
+	local rng = Random.new()
+	local list = {}
+	for i = 1, p.Count do
+		local b = Instance.new("Part")
+		b.Name = "Steam"
+		local d = p.Size * scale * rng:NextNumber(0.8, 1.15)
+		ghost(b, color, Vector3.new(d, d, d), Enum.PartType.Ball)
+		b.Transparency = Steam.Alpha
+		b.CFrame = CFrame.new(at)
+		b.Parent = folder
+		local yaw = (i / p.Count + rng:NextNumber(-0.1, 0.1)) * math.pi * 2
+		local vel = Vector3.new(math.cos(yaw) * p.Spread, p.Rise * rng:NextNumber(0.8, 1.2), math.sin(yaw) * p.Spread)
+		table.insert(list, { part = b, pos = at, vel = vel * scale, size = d, delay = (i - 1) * Steam.Stagger })
+	end
+	local t = 0
+	return function(dt: number): boolean
+		t += dt
+		for _, b in list do
+			local u = math.clamp((t - b.delay) / p.Life, 0, 1)
+			if t >= b.delay then
+				b.pos += b.vel * dt
+				b.vel *= math.max(0, 1 - Steam.Drag * dt) -- пар тормозит
+			end
+			local d = b.size * (1 + (p.Grow - 1) * u)
+			b.part.Size = Vector3.new(d, d, d)
+			b.part.CFrame = CFrame.new(b.pos)
+			b.part.Transparency = if t < b.delay then 1 else Steam.Alpha + (1 - Steam.Alpha) * smooth((u - 0.4) / 0.6)
+		end
+		if t >= p.Life + p.Count * Steam.Stagger then
+			for _, b in list do
+				b.part:Destroy()
+			end
+			return false
+		end
+		return true
+	end
+end
+
+-- Огибающая движения жеста частями: 0 до At, нарастание In, держится, спад Out к концу Len, 0 после.
+local function envelope(m: any, clock: number): number
+	local u = clock - m.At
+	if u <= 0 or u >= m.Len then
+		return 0
+	end
+	local rise = if (m.In or 0) > 0 then smooth(u / m.In) else 1
+	local fall = if (m.Out or 0) > 0 then 1 - smooth((u - (m.Len - m.Out)) / m.Out) else 1
+	return rise * fall
+end
+
+-- Поворот (рад) и доля сдвига движения m сейчас (Spin — угол копится в spun по шагам Step).
+local function moveAt(m: any, clock: number, spun: number): (number, number)
+	local a = math.rad(m.Angle or 0)
+	if m.Shape == "Spin" then
+		return spun, envelope(m, clock)
+	elseif m.Shape == "Wave" then
+		local e = envelope(m, clock)
+		return a * e * math.sin(2 * math.pi * m.Rate * (clock - m.At)), e
+	elseif m.Shape == "Hops" then
+		local u = clock - m.At
+		if u <= 0 or u >= m.Len then
+			return 0, 0
+		end
+		local phase = u / m.Len * m.Count
+		local k = math.floor(phase)
+		local bump = math.sin(math.pi * (phase - k))
+		local sign = if m.Alternate and k % 2 == 1 then -1 else 1
+		return a * bump * sign, bump
+	end
+	local e = envelope(m, clock) -- Hold
+	return a * e, e
+end
+
 -- ── жест ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 -- model — монстр показа (масштаб показа), itemId — его предмет (nil — босс или без скелета: только подскок), folder —
@@ -260,7 +338,7 @@ function CaptureGesture.New(
 	floor: Floor
 ): Gesture
 	local rig = if itemId then CreatureRigs[itemId] else nil
-	local gag = if itemId and rig then GAGS[itemId] else nil
+	local kind, gag = CaptureScene.GestureOf(itemId) -- D82 п. 8: жест — если придуман, иначе подскок
 	local motors: { [string]: Motor6D } = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("Motor6D") then
@@ -270,7 +348,10 @@ function CaptureGesture.New(
 	local headNames = heads(rig)
 	local clock, fired = 0, false
 	local len = math.max(beat, 1e-3)
-	local self = { kind = if gag then gag.Kind else "Hop" }
+	local self = { kind = kind }
+	local moves = if gag and gag.Kind == "Moves" then gag.Moves else nil
+	local spun: { number } = {} -- накопленный угол раскрутки (Spin) по номеру движения
+	local puffed: { [number]: boolean } = {}
 
 	local function facing(): (CFrame, Vector3)
 		local box = model:GetBoundingBox()
@@ -334,6 +415,13 @@ function CaptureGesture.New(
 	-- Шаг жеста: (подъём модели над плитой, стад; доля доворота корпуса к камере 0…1).
 	function self.Step(_self: Gesture, dt: number): (number, number)
 		clock += dt
+		if moves then
+			for i, m in moves do
+				if m.Shape == "Spin" then
+					spun[i] = (spun[i] or 0) + math.rad(m.Angle) * envelope(m, clock) * dt
+				end
+			end
+		end
 		local u = clock / len
 		local turn = smooth(u / G.Turn)
 		local lift = 0
@@ -362,7 +450,38 @@ function CaptureGesture.New(
 				end
 			end
 		end
-		if gag then
+		if moves then
+			-- жест частями: своё время (Time), поворот в осях сустава после позы клипа (у оси Spin — вокруг себя);
+			-- weight (втягивание) гасит качание, а раскрученный угол остаётся (иначе деталь крутанётся назад)
+			local scale = model:GetScale()
+			local w = weight or 1
+			for i, m in moves do
+				local motor = motors[m.Motor]
+				if motor then
+					local angle, share = moveAt(m, clock, spun[i] or 0)
+					if m.Shape ~= "Spin" then
+						angle *= w
+					end
+					local move = if m.Shift then CFrame.new(m.Shift * scale * share * w) else CFrame.identity
+					local rot = if m.Axis and angle ~= 0
+						then CFrame.fromAxisAngle(m.Axis.Unit, angle)
+						else CFrame.identity
+					motor.Transform = motor.Transform * move * rot
+				end
+			end
+			for i, p in gag.Puffs or {} do
+				if not puffed[i] and clock >= p.At then
+					puffed[i] = true
+					local from = part(p.From)
+					if from then
+						local at = if p.Front
+							then from.Position + look * from.Size.Z * 0.5
+							else from.Position + Vector3.new(0, from.Size.Y * 0.3, 0)
+						table.insert(fx, puffs(folder, at, model:GetScale(), p, gag.Steam or Color3.new(1, 1, 1)))
+					end
+				end
+			end
+		elseif gag then
 			local open = if clock <= len then smooth(u / G.Open) else 1 - smooth((clock - len) / G.Close)
 			if open > 0 then
 				local motor = motors[gag.Motor]
@@ -370,7 +489,7 @@ function CaptureGesture.New(
 				overlay(motor, box.RightVector, math.rad(gag.Angle) * open, pop)
 			end
 		end
-		if not fired and u >= G.Fire then
+		if not fired and not moves and u >= G.Fire then
 			fired = true
 			fire(camera)
 		end

@@ -11,14 +11,17 @@
 --   Locomotion(rig)     — как монстр бежит: "legs" | "wheels" | "float" | "glide" (по ролям частей CreatureRigs);
 --   SkipAllowed(tier, t) — можно ли пропустить касанием через t секунд;
 --   Rock(after, count, pause, rock) — качания закрытого Ловибума после хлопка и время щелчка;
---   Squash(u)           — сплющивание Ловибума через u секунд после щелчка: (вширь, ввысь).
+--   Squash(u)           — сплющивание Ловибума через u секунд после щелчка: (вширь, ввысь);
+--   GestureOf(itemId)   — жест такта перед раскрытием: вид жеста существа (Kind его CaptureVfx.Gag) или "Hop" —
+--                         подскок (D82 п. 8).
 -- Проверка — scripts/lune/check_capture_scene.luau.
 -- Зависит от Config/Throw (Show.Scene, Show.Capture, Show.BossAct), Config/CaptureVfx (Grade), Config/Rarities,
 -- Config/FloorRarity, Config/UITokens (цвета ступеней, слои раскрытия), Config/GameConfig (Sounds.Scene — джингл
--- босса, D80).
+-- босса, D80), Config/CreatureRigs (скелет существа для жеста).
 
 local Config = script.Parent.Config
 local CaptureVfx = require(Config.CaptureVfx)
+local CreatureRigs = require(Config.CreatureRigs) :: any
 local FloorRarity = require(Config.FloorRarity)
 local GameConfig = require(Config.GameConfig)
 local Rarities = require(Config.Rarities)
@@ -271,6 +274,21 @@ end
 function CaptureScene.SkipAllowed(tier: string, t: number): boolean
 	local s = Scene.Tiers[tier] or Scene.Tiers.Common
 	return type(t) == "number" and t == t and t >= s.SkipAfter
+end
+
+-- Жест такта перед раскрытием (D79; D82 п. 8, владелец 2026-12-04): жест — у каждого существа, у которого он придуман в
+-- концепте (запись CaptureVfx.Gag и скелет со своими клипами, на чьих суставах он играет), независимо от редкости и
+-- ступени сцены; без жеста — подскок ("Hop"). Босс (itemId = nil) — подскок. Возвращает вид и запись жеста.
+function CaptureScene.GestureOf(itemId: string?): (string, any?)
+	if type(itemId) ~= "string" then
+		return "Hop", nil
+	end
+	local gag = (CaptureVfx :: any).Gag[itemId]
+	local rig = CreatureRigs[itemId]
+	if gag and rig and rig.Clips then
+		return gag.Kind, gag
+	end
+	return "Hop", nil
 end
 
 return CaptureScene

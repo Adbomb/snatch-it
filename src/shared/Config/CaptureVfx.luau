@@ -259,6 +259,276 @@ CaptureVfx.Gag = {
 		Bounce = 0.35,
 		Life = 1.3,
 	},
+
+	-- ── Свалка (D82 п. 8: жест у всех, у кого он придуман в концепте; у Свалки — у всех) ──
+	-- Kind = "Moves" — жест частями скелета, по концепту (scripts/blender/pilot/junk_*.py, «Гэг»). Своё время в
+	-- секундах от начала такта (а не доли Beat): такт обычной ступени — 0.15 с (владелец: 0.15–0.3 с, не растёт), а
+	-- жест в 2–3 движения читается от ~0.5 с, и удлинить такт Common на длину жеста нельзя (сцена 3.77 с → 4.3 с при
+	-- пределе 4.0 с, ответ 12). Поэтому жест начинается в такте и доигрывает на карточке (монстр в кадре карточки):
+	-- Time — не дольше Beat + Hold обычной ступени (0.15 + 0.6 с; проверка check_capture_scene), к втягиванию он
+	-- закончен. Moves — движения: Motor — сустав; Axis — ось поворота в осях скелета (лицо +Z, верх +Y; поворот —
+	-- после позы клипа, Motor6D.Transform); Angle — градусы (у Spin — градусов в секунду на пике); Shift — сдвиг, стад
+	-- скелета (× масштаб модели); At / Len — начало и длина от начала такта, с; In / Out — нарастание и спад, с.
+	-- Shape: Hold — раскрыться и держать; Wave — качание с частотой Rate в секунду; Hops — Count толчков (Alternate —
+	-- наклон через раз в другую сторону, Shift — на каждом толчке); Spin — раскрутка (угол копится, после жеста
+	-- деталь остаётся, где остановилась). Like — клип, в котором сустав отклоняется в ту же сторону (check_capture_scene
+	-- сверяет знак: челюсть открывается туда же, куда на бегу). Puffs — клубы пара (Plastic, белые, тают): From —
+	-- деталь, Front — с переднего края детали, иначе с верха; At — когда; Count, Size, Rise (стад/с вверх), Spread
+	-- (стад/с вбок), Grow (во сколько раз растут), Life (с).
+	-- Сапог-такса «сапог просит каши» (junk_boot_dachshund.py, поза gag: jaw 32°, уши 45°, хвост 35°, брови +0.07):
+	-- подошва-челюсть распахивается, уши-лоскуты взлетают, хвост-носок виляет, брови вверх. Языка отдельной частью
+	-- в модели нет (он в меше челюсти).
+	JunkBootDachshund = {
+		Kind = "Moves",
+		Time = 0.7,
+		Moves = {
+			{
+				Motor = "Jaw",
+				Shape = "Hold",
+				Axis = Vector3.xAxis,
+				Angle = 32,
+				At = 0,
+				Len = 0.7,
+				In = 0.08,
+				Out = 0.2,
+				Like = "run",
+			},
+			{
+				Motor = "EarL",
+				Shape = "Hold",
+				Axis = Vector3.new(0.45, 0, 0.89),
+				Angle = 45,
+				At = 0,
+				Len = 0.7,
+				In = 0.1,
+				Out = 0.25,
+				Like = "run",
+			},
+			{
+				Motor = "EarR",
+				Shape = "Hold",
+				Axis = Vector3.new(0.45, 0, -0.89),
+				Angle = 45,
+				At = 0,
+				Len = 0.7,
+				In = 0.1,
+				Out = 0.25,
+				Like = "run",
+			},
+			{
+				Motor = "Tail",
+				Shape = "Wave",
+				Axis = Vector3.yAxis,
+				Angle = 35,
+				Rate = 4,
+				At = 0,
+				Len = 0.7,
+				In = 0.1,
+				Out = 0.15,
+			},
+			{
+				Motor = "BrowL",
+				Shape = "Hold",
+				Shift = Vector3.new(0, 0.07, 0),
+				At = 0,
+				Len = 0.7,
+				In = 0.1,
+				Out = 0.2,
+			},
+			{
+				Motor = "BrowR",
+				Shape = "Hold",
+				Shift = Vector3.new(0, 0.07, 0),
+				At = 0,
+				Len = 0.7,
+				In = 0.1,
+				Out = 0.2,
+			},
+		},
+	},
+	-- Ведро-ёж (junk_bucket_hedgehog.py): носок на прищепке откидывается, как на бегу, и машет из стороны в сторону —
+	-- «привет!» (мах вокруг оси спины).
+	JunkBucketHedgehog = {
+		Kind = "Moves",
+		Time = 0.7,
+		Moves = {
+			{
+				Motor = "Sock",
+				Shape = "Hold",
+				Axis = Vector3.xAxis,
+				Angle = -30,
+				At = 0,
+				Len = 0.7,
+				In = 0.1,
+				Out = 0.2,
+				Like = "run",
+			},
+			{
+				Motor = "Sock",
+				Shape = "Wave",
+				Axis = Vector3.zAxis,
+				Angle = 40,
+				Rate = 3,
+				At = 0.05,
+				Len = 0.65,
+				In = 0.1,
+				Out = 0.15,
+			},
+		},
+	},
+	-- Банка-краб (junk_can_crab.py): заводной ключ раскручивается вовсю (ось и сторона — как в клипе покоя), крышка-рот
+	-- клацает в такт клешням (3 раза).
+	JunkCanCrab = {
+		Kind = "Moves",
+		Time = 0.7,
+		Moves = {
+			{
+				Motor = "Key",
+				Shape = "Spin",
+				Axis = Vector3.new(0, 0, -1),
+				Angle = 1080,
+				At = 0,
+				Len = 0.7,
+				In = 0.2,
+				Out = 0.2,
+				Like = "idle",
+			},
+			{
+				Motor = "Jaw",
+				Shape = "Hops",
+				Axis = Vector3.xAxis,
+				Angle = 22,
+				Count = 3,
+				At = 0.05,
+				Len = 0.6,
+				Like = "run",
+			},
+			{
+				Motor = "ClawL",
+				Shape = "Hops",
+				Axis = Vector3.yAxis,
+				Angle = 25,
+				Count = 3,
+				At = 0.05,
+				Len = 0.6,
+				Like = "struggle",
+			},
+			{
+				Motor = "ClawR",
+				Shape = "Hops",
+				Axis = Vector3.new(0, -1, 0),
+				Angle = 25,
+				Count = 3,
+				At = 0.05,
+				Len = 0.6,
+				Like = "struggle",
+			},
+		},
+	},
+	-- Чайник-утконос «закипел» (junk_kettle_platypus.py): крышка-шапочка 3 раза подпрыгивает и дребезжит, наклоняясь то
+	-- в одну, то в другую сторону; клюв приоткрывается, как свисток; пар из-под крышки и из клюва — эффект игры.
+	JunkKettlePlatypus = {
+		Kind = "Moves",
+		Time = 0.7,
+		Moves = {
+			{
+				Motor = "Cap",
+				Shape = "Hops",
+				Axis = Vector3.zAxis,
+				Angle = 10,
+				Alternate = true,
+				Shift = Vector3.new(0, 0.16, 0),
+				Count = 3,
+				At = 0,
+				Len = 0.6,
+			},
+			{
+				Motor = "Jaw",
+				Shape = "Hold",
+				Axis = Vector3.xAxis,
+				Angle = 18,
+				At = 0,
+				Len = 0.7,
+				In = 0.08,
+				Out = 0.2,
+				Like = "run",
+			},
+		},
+		Puffs = {
+			{ From = "Cap", At = 0.05, Count = 4, Size = 0.3, Rise = 3, Spread = 1.2, Grow = 2.2, Life = 0.7 },
+			{
+				From = "Jaw",
+				Front = true,
+				At = 0.15,
+				Count = 3,
+				Size = 0.22,
+				Rise = 2,
+				Spread = 0.8,
+				Grow = 2,
+				Life = 0.6,
+			},
+		},
+		Steam = Color3.fromHex("F4F8FF"),
+	},
+	-- Кастрюля-жаба (junk_pot_toad.py, поза pov: язык сдвиг 0.8, поворот −26°): крышка-рот приоткрывается, язык-половник
+	-- выстреливает вперёд и вверх «шлёп!» и втягивается раньше, чем крышка закрывается (иначе ручка пройдёт сквозь нёбо).
+	JunkPotToad = {
+		Kind = "Moves",
+		Time = 0.7,
+		Moves = {
+			{
+				Motor = "Head",
+				Shape = "Hold",
+				Axis = Vector3.new(-1, 0, 0),
+				Angle = 24,
+				At = 0,
+				Len = 0.7,
+				In = 0.08,
+				Out = 0.2,
+				Like = "run",
+			},
+			{
+				Motor = "Tongue",
+				Shape = "Hold",
+				Axis = Vector3.xAxis,
+				Angle = -26,
+				Shift = Vector3.new(0, 0, 0.8),
+				At = 0.05,
+				Len = 0.5,
+				In = 0.07,
+				Out = 0.15,
+			},
+		},
+	},
+	-- Шина-черепаха (junk_tire_turtle.py): колёсный диск раскручивается всё быстрее (ось и сторона — как в клипе покоя),
+	-- черепаха гордо задирает голову.
+	JunkTireTurtle = {
+		Kind = "Moves",
+		Time = 0.7,
+		Moves = {
+			{
+				Motor = "Hub",
+				Shape = "Spin",
+				Axis = Vector3.new(0, 0.95, 0.31),
+				Angle = 1440,
+				At = 0,
+				Len = 0.7,
+				In = 0.45,
+				Out = 0.15,
+				Like = "idle",
+			},
+			{
+				Motor = "Head",
+				Shape = "Hold",
+				Axis = Vector3.new(-1, 0, 0),
+				Angle = 12,
+				At = 0.05,
+				Len = 0.65,
+				In = 0.15,
+				Out = 0.2,
+			},
+		},
+	},
 }
 
 -- Низкая графика (уровень 1–3): частиц меньше, без вихря, бликов плиты, размытия и Bloom.
@@ -266,5 +536,9 @@ CaptureVfx.Low = { Level = 3, Particles = 0.4 }
 
 -- Не больше стольких частиц от событий показа одновременно (бюджет ~300 на экране).
 CaptureVfx.Budget = 260
+
+-- Клубы пара жеста частями (Gag.Puffs): Stagger — задержка между клубами, с; Drag — торможение, доля скорости в
+-- секунду; Alpha — прозрачность клуба в начале.
+CaptureVfx.Steam = { Stagger = 0.04, Drag = 2.5, Alpha = 0.2 }
 
 return CaptureVfx

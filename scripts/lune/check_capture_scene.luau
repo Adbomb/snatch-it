@@ -3,7 +3,8 @@
 -- источник цвета, метки сцены по порядку, бег глазами по ступеням, остановка кадра, план вспышек (≤ 3 в любую
 -- секунду, полноэкранная — не чаще раза в секунду), подсказки звука Sounds.Scene ссылаются на метки, длина обычной
 -- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск, такт перед раскрытием
--- (доли жеста, длина такта, детали жеста у трёх пилотных существ, возврат головы при втягивании), экран по ступени
+-- (доли жеста, длина такта, детали жеста у пилотов и Свалки, жест частями в такте и карточке обычной ступени, сторона
+-- движений как в клипах, правило D82 п. 8 «жест у кого придуман, иначе подскок», возврат головы при втягивании), экран по ступени
 -- World/CaptureGrade (бюджет вспышек, тряска, лучи, остановка кадра и замедление, прежнее настроение второго акта),
 -- втягивание по ступеням (шаг 5: качания и щелчок как метки сцены, остановка кадра на щелчке, сплющивание Ловибума,
 -- «меньше вспышек / тряски»).
@@ -21,6 +22,8 @@ local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
 local UITokens = Env.Require("ReplicatedStorage.Shared.Config.UITokens")
 local CaptureScene = Env.Require("ReplicatedStorage.Shared.CaptureScene")
+local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
+local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -1398,6 +1401,22 @@ for _, name in TIERS do
 end
 -- жест — по частям скелета: суставы и детали есть у существа
 local gags = CaptureVfx.Gag
+local KINDS = { Cap = true, Water = true, Candy = true, Moves = true }
+local SHAPES = { Hold = true, Wave = true, Hops = true, Spin = true }
+-- жест частями (Moves) доигрывает на карточке и кончается до втягивания самой короткой ступени (Common): такт и
+-- карточка обычной ступени не растут (D82 п. 8: такт 0.15–0.3 с, обычная сцена ≤ 4.0 с)
+local window = math.huge
+for _, name in TIERS do
+	window = math.min(window, Scene.Tiers[name].Beat + Scene.Tiers[name].Hold)
+end
+-- поворот сустава в клипе: ось × знак угла (единичный вектор; нулевой — сустав в клипе не двигается)
+local function turnOf(cf): any
+	local axis, angle = cf:ToAxisAngle()
+	if math.abs(angle) < 1e-4 then
+		return Env.roblox.Vector3.zero
+	end
+	return axis.Unit * (if angle < 0 then -1 else 1)
+end
 for itemId, g in gags do
 	local rig = CreatureRigs[itemId]
 	check(rig ~= nil and rig.Clips ~= nil, itemId .. ": есть скелет со своими клипами")
@@ -1408,13 +1427,147 @@ for itemId, g in gags do
 			end
 		end
 	end
-	check(g.Kind == "Cap" or g.Kind == "Water" or g.Kind == "Candy", itemId .. ": вид жеста известен")
-	check(math.abs(g.Angle) <= 150, itemId .. ": угол жеста ≤ 150°")
+	check(KINDS[g.Kind] == true, itemId .. ": вид жеста известен")
+	if g.Kind ~= "Moves" then
+		check(math.abs(g.Angle) <= 150, itemId .. ": угол жеста ≤ 150°")
+	else
+		check(
+			type(g.Time) == "number" and g.Time > 0 and g.Time <= window,
+			("%s: жест частями %.2f с — в такте и карточке обычной ступени (≤ %.2f с)"):format(
+				itemId,
+				g.Time or -1,
+				window
+			)
+		)
+		check(type(g.Moves) == "table" and #g.Moves > 0, itemId .. ": есть движения")
+		for n, m in g.Moves or {} do
+			local tag = ("%s: движение %d (%s)"):format(itemId, n, tostring(m.Motor))
+			check(rig ~= nil and rig.Parts[m.Motor] ~= nil, tag .. " — сустав есть")
+			check(SHAPES[m.Shape] == true, tag .. " — вид движения известен")
+			check(m.Axis ~= nil or m.Shift ~= nil, tag .. " — есть поворот или сдвиг")
+			check(
+				m.At >= 0 and m.Len > 0 and m.At + m.Len <= g.Time + 1e-6,
+				tag .. " — внутри времени жеста"
+			)
+			check(
+				(m.In or 0) + (m.Out or 0) <= m.Len + 1e-6,
+				tag .. " — нарастание и спад внутри движения"
+			)
+			if m.Shape == "Spin" then
+				-- ровное вращение, а не рывок: за кадр 1/30 с — не больше 60° (как ключ и диск в клипах)
+				check(m.Angle > 0 and m.Angle / 30 <= 60, tag .. " — раскрутка ≤ 60° за кадр")
+			elseif m.Axis then
+				check(
+					math.abs(m.Angle) <= (if m.Shape == "Hops" then 60 else 150),
+					tag .. " — угол в пределе"
+				)
+			end
+			if m.Shape == "Wave" then
+				check(
+					m.Rate and m.Rate > 0 and m.Rate <= 6,
+					tag .. " — качание 0…6 раз в секунду"
+				)
+			elseif m.Shape == "Hops" then
+				check(m.Count and m.Count >= 1 and m.Count <= 4, tag .. " — 1–4 толчка")
+			end
+			if m.Shift then
+				check(m.Shift.Magnitude <= 1, tag .. " — сдвиг ≤ 1 стада скелета")
+			end
+			-- сторона — как в клипе (Like): челюсть открывается, уши взлетают, ключ и диск крутятся туда же, куда в клипе
+			if m.Like and rig and rig.Clips and m.Axis then
+				local clip = BossClips.Get(rig, m.Like)
+				local want = m.Axis.Unit * (if m.Angle < 0 then -1 else 1)
+				local got = Env.roblox.Vector3.zero
+				if m.Shape == "Spin" then -- шаг вращения от кадра к кадру
+					got = turnOf(clip.frames[1][m.Motor]:Inverse() * clip.frames[2][m.Motor])
+				else -- самое большое отклонение сустава в клипе
+					local best = -1
+					for f = 1, clip.count do
+						local _, ang = clip.frames[f][m.Motor]:ToAxisAngle()
+						if math.abs(ang) > best then
+							best = math.abs(ang)
+							got = turnOf(clip.frames[f][m.Motor])
+						end
+					end
+				end
+				check(
+					want:Dot(got) > 0.5,
+					("%s — в ту же сторону, что в клипе %s (%.2f)"):format(
+						tag,
+						m.Like,
+						want:Dot(got)
+					)
+				)
+			end
+		end
+		for n, p in g.Puffs or {} do
+			check(
+				rig ~= nil and rig.Parts[p.From] ~= nil,
+				("%s: пар %d из части %s"):format(itemId, n, tostring(p.From))
+			)
+			check(
+				p.At >= 0 and p.At < g.Time and p.Life <= 1.5,
+				("%s: пар %d — в жесте, живёт ≤ 1.5 с"):format(itemId, n)
+			)
+		end
+	end
 	if g.Life then
 		check(g.Life <= 1.5, itemId .. ": выброс живёт ≤ 1.5 с")
 	end
 end
 check(gags.CanteenCamel and gags.CanScorpion and gags.DevourerVending, "жесты трёх пилотов D78")
+
+print(
+	"· правило жеста (D82 п. 8): жест — у кого придуман, подскок — у кого нет; от редкости не зависит"
+)
+check(CaptureScene.GestureOf(nil) == "Hop", "босс (без существа) — подскок")
+check(
+	CaptureScene.GestureOf("LiveCheeseMonster") == "Hop",
+	"существо без жеста в концепте — подскок"
+)
+check(CaptureScene.GestureOf(5 :: any) == "Hop", "мусор — подскок")
+local junk, junkRarity = 0, {}
+for itemId, rig in CreatureRigs do
+	if rig.Clips then -- монстры D78 со своими клипами
+		local kind, gag = CaptureScene.GestureOf(itemId)
+		if gags[itemId] then
+			check(
+				kind == gags[itemId].Kind and gag == gags[itemId],
+				itemId .. ": жест из концепта — " .. kind
+			)
+		end
+		if string.sub(itemId, 1, 4) == "Junk" then
+			junk += 1
+			local def = Items[itemId]
+			local rarity = if def then def.rarity else "?"
+			junkRarity[rarity] = true
+			check(
+				kind ~= "Hop",
+				("%s (%s): у Свалки жест у всех — не подскок"):format(
+					itemId,
+					tostring(rarity)
+				)
+			)
+		end
+	end
+end
+check(junk >= 6, ("монстры Свалки со скелетом: %d"):format(junk))
+check(
+	junkRarity.Common == true,
+	"жест есть и у обычных (Common) — не только у Rare и выше"
+)
+do
+	local fs = require("@lune/fs")
+	local source = fs.readFile("src/client/World/CaptureGesture.luau")
+	check(
+		string.find(source, "CaptureScene.GestureOf(itemId)", 1, true) ~= nil,
+		"CaptureGesture берёт жест по правилу CaptureScene.GestureOf"
+	)
+	check(
+		string.find(source, "Rare", 1, true) == nil and string.find(source, "rarity", 1, true) == nil,
+		"CaptureGesture не смотрит на редкость"
+	)
+end
 for itemId, g in gags do
 	if g.View then
 		check(

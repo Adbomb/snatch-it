@@ -9,7 +9,8 @@
 --      (ровное вращение, а не рывок; меньше 90°, чтобы вращение не читалось обратным);
 --   4) когда скелет подключён (Config/CreatureRigs.<ID>.Clips): Order и родители = anim.json, точки вращения =
 --      rest.pivots, ClipSpeed = groundSpeed, EyeCam на своей части (у Свалки скелет обязателен: новые id без
---      прежней модели).
+--      прежней модели);
+--   5) жест такта перед раскрытием (D82 п. 8): у пилота и Свалки — у всех свой (Config/CaptureVfx.Gag), не подскок.
 -- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_clips.luau
 
 local fs = require("@lune/fs")
@@ -21,9 +22,11 @@ local CFrame = Env.roblox.CFrame
 
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
+local CaptureScene = Env.Require("ReplicatedStorage.Shared.CaptureScene")
 
 local SETS = { "pilot", "junk" } -- наборы монстров D78: пилот П0, Свалка (Э3)
 local REQUIRED = { junk = true } -- набор, у которого скелет игры с клипами обязателен
+local GESTURE = { pilot = true, junk = true } -- наборы, у которых жест придуман у всех (D82 п. 8: у Свалки — у всех)
 local NAMES = { "idle", "run", "walk", "struggle" }
 local JUMP = 35 -- градусов за кадр (1/30 с)
 local SPIN_JUMP = 60 -- то же у вращающейся части (роль wheel)
@@ -142,6 +145,17 @@ for _, entry in MONSTERS do
 			"ClipSpeed = скорость опоры бега и шага"
 		)
 		check(live.EyeCam ~= nil and live.Parts[live.EyeCam.part] ~= nil, "EyeCam на части скелета")
+		-- D82 п. 8: жест перед раскрытием — у всех, у кого он придуман в концепте (у Свалки — у всех); подскок — только
+		-- без жеста. Жест — запись Config/CaptureVfx.Gag (подробно — check_capture_scene)
+		local kind = CaptureScene.GestureOf(id)
+		if GESTURE[kit] then
+			check(
+				kind ~= "Hop",
+				("жест такта перед раскрытием: %s (не подскок)"):format(kind)
+			)
+		else
+			print(("  —    жест такта: %s"):format(kind))
+		end
 	elseif REQUIRED[kit] then
 		check(false, "скелет игры с клипами (Config/CreatureRigs, creature_rigs_to_luau.py)")
 	else
