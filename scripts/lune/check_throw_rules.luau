@@ -2,7 +2,8 @@
 -- Проверка правил «броска вдаль» (D75) без Roblox Studio: отметки зон (сила босса N гарантирует зону N), потолок по
 -- уровню Ловибума, глубина и удача, шкала точности на времени сервера (задержка с потолком, подделка момента), шансы
 -- редкости существа и этажа (без удачи — D37 и D74, с удачей — сдвиг вверх), «1 из N», доход с калибровкой зоны, доход
--- босса, продажа, запрет одинаковых этажей и фильтр авто-продажи, защита от мусора на входе.
+-- босса, продажа, запрет одинаковых этажей и фильтр авто-продажи, защита от мусора на входе; ступени биома и
+-- Легендарные Свалки только на Свалке IV (D82 п.6).
 -- Запуск из корня репозитория: lune run scripts/lune/check_throw_rules.luau.
 
 local process = require("@lune/process")
@@ -423,6 +424,154 @@ do
 		end
 	end
 	check(near(sum, 1, 1e-9), "шансы всех сочетаний в сумме 100 %")
+end
+
+print("· ступени биома и Легендарные Свалки (D76, D82 п.6)")
+do
+	local rule = Throw.StageLegendary[1]
+	check(
+		rule ~= nil and rule.stage == 4 and rule.chance == 0.01,
+		"Свалка: Легендарные — ступень IV, 1 %"
+	)
+	local st = Throw.StageStrength[1]
+	check(
+		#st == 4 and st[1] == 0 and st[2] == 35 and st[3] == 70 and st[4] == 105 and st[4] < Progression.Bosses[2],
+		"пороги ступеней Свалки D76: 0 / 35 / 70 / 105, ниже Барахолки I"
+	)
+	local want = { 0, 0.711, 0.842, 0.931 } -- отметки 24.5 / 29.0 / 32.1 м из 34.5 м зоны 1
+	for k = 1, 4 do
+		check(
+			near(ThrowRules.StageDepth(1, k), want[k], 0.002),
+			("Свалка %d начинается с глубины %.3f"):format(k, ThrowRules.StageDepth(1, k))
+		)
+	end
+	check(
+		ThrowRules.StageDepth(2, 3) == 0 and ThrowRules.StageDepth(1, 5) > 1 and ThrowRules.StageDepth(1, NAN) == 0,
+		"глубина ступени: зона без порогов, ступень сверх порогов, мусор"
+	)
+	check(
+		ThrowRules.Stage(1, 0) == 1
+			and ThrowRules.Stage(1, 0.5) == 1
+			and ThrowRules.Stage(1, 0.75) == 2
+			and ThrowRules.Stage(1, 0.9) == 3
+			and ThrowRules.Stage(1, 0.95) == 4
+			and ThrowRules.Stage(1, 1) == 4,
+		"ступень Свалки по глубине"
+	)
+	local edge = ThrowRules.StageDepth(1, 4)
+	check(
+		ThrowRules.Stage(1, edge) == 4 and ThrowRules.Stage(1, edge - 1e-6) == 3,
+		"граница ступени IV входит в неё"
+	)
+	check(
+		ThrowRules.Stage(1, NAN) == 1 and ThrowRules.Stage(1, 7) == 4 and ThrowRules.Stage(1, -1) == 1,
+		"ступень: мусор и выход за 0…1"
+	)
+	check(
+		ThrowRules.Stage(2, 1) == 1 and ThrowRules.Stage(5, 0.99) == 1 and ThrowRules.Stage(NAN, 1) == 1,
+		"у зон без порогов ступень всегда I"
+	)
+	-- сила порога ступени при худшем нажатии приводит в эту ступень (Бум уровня 1, без отката)
+	for k = 2, 4 do
+		local _, depth = ThrowRules.Landing(ThrowRules.Distance(st[k], 0, "Boom", 1), 1)
+		local _, below = ThrowRules.Landing(ThrowRules.Distance(st[k] - 1, 0, "Boom", 1), 1)
+		check(
+			ThrowRules.Stage(1, depth) == k and ThrowRules.Stage(1, below) == k - 1,
+			("сила %d — Свалка %d, на единицу меньше — %d"):format(st[k], k, k - 1)
+		)
+	end
+	-- Бум, упёршийся в конец зоны своего уровня 1, — на Свалке IV
+	local _, capped = ThrowRules.Landing(ThrowRules.Distance(1e6, 1, "Boom", 1), 1)
+	check(
+		ThrowRules.Stage(1, capped) == 4,
+		"бросок дальше зоны уровня 1 — на Свалке IV"
+	)
+
+	local L = table.find(Rarities.Order, "Legendary")
+	local hunt = { Boom = 0.01, Turbo = 0.014, Mega = 0.0175 }
+	for kind, p in hunt do
+		for _, luck in { 1, 1.93, 2 } do
+			local w4 = ThrowRules.CreatureWeights(1, luck, kind, 4)
+			local plain = ThrowRules.CreatureWeights(1, luck, kind)
+			local sum = 0
+			for _, x in w4 do
+				sum += x
+			end
+			check(
+				near(w4[L], p, 1e-12) and near(sum, 1, 1e-12) and w4[5] == 0,
+				("Свалка IV, %s, удача ×%.2f: Легендарные %.2f %%"):format(
+					kind,
+					luck,
+					w4[L] * 100
+				)
+			)
+			check(
+				near(w4[1], plain[1] * (1 - p), 1e-12)
+					and near(w4[2], plain[2] * (1 - p), 1e-12)
+					and near(w4[3], plain[3] * (1 - p), 1e-12),
+				("Свалка IV, %s: Common, Rare и Epic делят остаток в прежних пропорциях"):format(
+					kind
+				)
+			)
+		end
+	end
+	for stage = 1, 3 do
+		check(
+			ThrowRules.CreatureWeights(1, 2, "Mega", stage)[L] == 0,
+			("Свалка %d: Легендарных нет даже у Меги на краю"):format(stage)
+		)
+	end
+	check(
+		ThrowRules.CreatureWeights(1, 2, "Mega")[L] == 0,
+		"без ступени — ступень I: Легендарных нет"
+	)
+	do -- в других зонах ступень шансы не меняет
+		local same = true
+		for zone = 2, 10 do
+			local a, b =
+				ThrowRules.CreatureWeights(zone, 1.5, "Turbo", 4), ThrowRules.CreatureWeights(zone, 1.5, "Turbo")
+			for i in a do
+				same = same and a[i] == b[i]
+			end
+		end
+		check(same, "зоны 2–10: ступень шансы не меняет")
+	end
+	check(
+		ThrowRules.RollCreature(1, 2, nil, 0.995, 4) == "Legendary"
+			and ThrowRules.RollCreature(1, 2, nil, 0.9899, 4) ~= "Legendary"
+			and ThrowRules.RollCreature(1, 2, nil, 0.995, 3) == "Epic",
+		"бросок: Legendary — только на Свалке IV, верхний 1 %"
+	)
+	check(
+		near(ThrowRules.Chance(1, 1.97, "Boom", "Legendary", nil, nil, 4), 0.01, 1e-12)
+			and ThrowRules.OneIn(ThrowRules.Chance(1, 1.97, "Mega", "Legendary", nil, nil, 4)) == 57
+			and ThrowRules.Chance(1, 1.97, "Boom", "Legendary", nil, nil, 3) == 0,
+		"«1 из N» Легендарного Свалки: 1 из 100 у Бума, 1 из 57 у Меги, на Свалке III — нет"
+	)
+	-- пока в коллекции Свалки только Common: Rare, Epic и Legendary выпадают как Common — «1 из N» = 1
+	local all = { "Common", "Rare", "Epic", "Legendary" }
+	check(
+		near(ThrowRules.Chance(1, 1.97, "Mega", "Common", nil, all, 4), 1, 1e-12),
+		"откат редкости на Свалке IV: Common — все броски"
+	)
+	local sum = 0
+	for _, rarity in Rarities.Order do
+		for _, floor in FloorRarity.Order do
+			sum += ThrowRules.Chance(1, 1.97, "Turbo", rarity, floor, nil, 4)
+		end
+	end
+	check(near(sum, 1, 1e-9), "Свалка IV: шансы всех сочетаний в сумме 100 %")
+	local n, hits = 200000, 0
+	math.randomseed(4242)
+	for _ = 1, n do
+		if ThrowRules.RollCreature(1, 1.97, "Boom", math.random(), 4) == "Legendary" then
+			hits += 1
+		end
+	end
+	check(
+		hits > n * 0.009 and hits < n * 0.011,
+		("200 000 бросков Бума на Свалке IV: Легендарных %d"):format(hits)
+	)
 end
 
 print("· доход, босс, продажа")

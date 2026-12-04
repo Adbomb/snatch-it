@@ -5,6 +5,7 @@
 --               учётом задержки и защитой от подделки), AccuracyMult;
 --   бросок    — Distance (сила × точность × вид, не дальше зоны уровня Ловибума), Luck (удача по глубине), Hunt
 --               (охота вида: Бум — фарм, Турбо и Мега поднимают верхние редкости), SuggestLevel (подсказка магазина);
+--   ступени   — Stage / StageDepth (ступень биома I–IV по глубине зоны, D76; Легендарные Свалки — только IV, D82);
 --   розыгрыш  — CreatureWeights / RollCreature (редкость существа, D37 + удача), FloorWeights / RollFloor (редкость этажа,
 --               D74 + удача), IsBoss, Chance и OneIn («1 из N» для экрана выпадения и окна шансов);
 --   награда   — Income (доход этажа с калибровкой зоны), BossIncome, SellPrice;
@@ -187,6 +188,40 @@ function ThrowRules.SuggestLevel(strength: number): number
 	return (ThrowRules.Landing(ThrowRules.Metres(strength)))
 end
 
+-- ---------- ступени биома ----------
+
+-- Глубина 0…1 в зоне zone, с которой начинается ступень stage (D76; пороги силы — Throw.StageStrength): отметка
+-- дальности при силе порога ступени. Ступень I и зоны без порогов — с нуля; ступени сверх порогов — за концом зоны (2).
+function ThrowRules.StageDepth(zone: number, stage: number): number
+	local strengths = Throw.StageStrength[zone]
+	if not strengths or not number(stage) or stage <= 1 then
+		return 0
+	end
+	local s = strengths[math.floor(stage)]
+	if not s then
+		return 2
+	end
+	local from, to = ThrowRules.Mark(zone), ThrowRules.Mark(zone + 1)
+	return math.clamp((ThrowRules.Metres(s) - from) / (to - from), 0, 1)
+end
+
+-- Ступень биома I…IV (1…4) места покоя на глубине depth зоны броска zone. Пока трасса — 10 зон (зона = биом): ступень
+-- по глубине; у зон без порогов — 1. На трассе 40 зон ступень станет номером зоны внутри биома.
+function ThrowRules.Stage(zone: number, depth: number): number
+	local strengths = Throw.StageStrength[zone]
+	if not strengths then
+		return 1
+	end
+	local d = if number(depth) then math.clamp(depth, 0, 1) else 0
+	local stage = 1
+	for k = 2, #strengths do
+		if d >= ThrowRules.StageDepth(zone, k) - 1e-9 then -- граница входит в ступень (погрешность дробных чисел)
+			stage = k
+		end
+	end
+	return stage
+end
+
 -- ---------- розыгрыш ----------
 
 local function step(luck: number?): number
@@ -204,8 +239,9 @@ local function tierOf(zone: number): { [string]: number }
 end
 
 -- Шансы редкости существа в зоне (в порядке Rarities.Order, в сумме 1): D37, вес каждой следующей ступени × удача^Power,
--- веса верхних редкостей × охота вида kind (без kind — Бум).
-function ThrowRules.CreatureWeights(zone: number, luck: number?, kind: string?): { number }
+-- веса верхних редкостей × охота вида kind (без kind — Бум). stage — ступень биома (ThrowRules.Stage; без неё — I): на
+-- ступени Throw.StageLegendary Легендарные — доля chance × охота, остальные делят остаток в прежних пропорциях (D82).
+function ThrowRules.CreatureWeights(zone: number, luck: number?, kind: string?, stage: number?): { number }
 	local chances, s = tierOf(zone), step(luck)
 	local hunt = ThrowRules.Hunt(kind)
 	local weights, total = {}, 0
@@ -216,6 +252,15 @@ function ThrowRules.CreatureWeights(zone: number, luck: number?, kind: string?):
 	end
 	for i, w in weights do
 		weights[i] = w / total
+	end
+	local rule = Throw.StageLegendary[zone]
+	if rule and stage == rule.stage then
+		local legendary = table.find(Rarities.Order, "Legendary") :: number
+		local p = math.clamp(rule.chance * (if Throw.HuntCreatures.Legendary then hunt else 1), 0, 1)
+		local rest = 1 - weights[legendary]
+		for i, w in weights do
+			weights[i] = if i == legendary then p elseif rest > 0 then w / rest * (1 - p) else 0
+		end
 	end
 	return weights
 end
@@ -256,9 +301,9 @@ local function pick(weights: { number }, order: { string }, roll: number): strin
 	return order[1]
 end
 
--- Редкость существа: roll — случайное число 0 ≤ roll < 1 (сервер).
-function ThrowRules.RollCreature(zone: number, luck: number?, kind: string?, roll: number): string
-	return pick(ThrowRules.CreatureWeights(zone, luck, kind), Rarities.Order, roll)
+-- Редкость существа: roll — случайное число 0 ≤ roll < 1 (сервер); stage — ступень биома (без неё — I).
+function ThrowRules.RollCreature(zone: number, luck: number?, kind: string?, roll: number, stage: number?): string
+	return pick(ThrowRules.CreatureWeights(zone, luck, kind, stage), Rarities.Order, roll)
 end
 
 -- Редкость этажа: roll — случайное число 0 ≤ roll < 1 (сервер).
@@ -274,19 +319,20 @@ end
 -- Шанс сочетания «существо редкости creatureRarity на этаже floorRarity» в зоне при удаче и виде Ловибума, доля
 -- 0…1. Без floorRarity — шанс редкости существа. rolled — выпавшие редкости, которые в зоне становятся creatureRarity
 -- (в коллекции зоны нет своей редкости — выпадает ближайшая ниже, ThrowService.pool): их веса складываются; без
--- rolled — только своя.
+-- rolled — только своя. stage — ступень биома (без неё — I), как у RollCreature.
 function ThrowRules.Chance(
 	zone: number,
 	luck: number?,
 	kind: string?,
 	creatureRarity: string,
 	floorRarity: string?,
-	rolled: { string }?
+	rolled: { string }?,
+	stage: number?
 ): number
 	if not table.find(Rarities.Order, creatureRarity) then
 		return 0
 	end
-	local weights = ThrowRules.CreatureWeights(zone, luck, kind)
+	local weights = ThrowRules.CreatureWeights(zone, luck, kind, stage)
 	local p = 0
 	for _, rarity in rolled or { creatureRarity } do
 		local i = table.find(Rarities.Order, rarity)

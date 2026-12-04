@@ -12,7 +12,7 @@
 -- между ними нет yield.
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши.
 -- Точка падения разбросана (Throw.Scatter): место покоя поперёк трассы, откат, дуга и отскок решает сервер и шлёт в
--- landing; глубина и удача — по месту покоя.
+-- landing; глубина, удача и ступень биома (D76; Легендарные Свалки — только Свалка IV, D82) — по месту покоя.
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, этаж, босс.
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
 -- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
@@ -296,7 +296,8 @@ local function resolve(session: Session, quality: number)
 		ThrowService.ForceLand = nil
 	end
 	local luck = ThrowRules.Luck(depth)
-	local rarity = ThrowRules.RollCreature(zone, luck, kind, random())
+	local stage = ThrowRules.Stage(zone, depth) -- ступень биома по месту покоя: Легендарные Свалки — только IV (D82)
+	local rarity = ThrowRules.RollCreature(zone, luck, kind, random(), stage)
 	local list = pool(zone, rarity)
 	if #list == 0 then
 		Notify.Send(player, "Эта зона ещё не открыта", "Stop")
@@ -314,7 +315,7 @@ local function resolve(session: Session, quality: number)
 	local boss = ThrowRules.IsBoss(random())
 	-- пустой список — существо не из пула зоны (ForceItem в Studio): шанс своей редкости, как раньше
 	local rolled = rolledInto(zone, rarity)
-	local chance = ThrowRules.Chance(zone, luck, kind, rarity, floor, if #rolled > 0 then rolled else nil)
+	local chance = ThrowRules.Chance(zone, luck, kind, rarity, floor, if #rolled > 0 then rolled else nil, stage)
 	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, floor) ~= nil
 	local income = IncomeService.Of(itemId, floor)
 	local price = ThrowRules.SellPrice(income)
@@ -406,12 +407,13 @@ local function resolve(session: Session, quality: number)
 	ShopService.Sync(player) -- запас Ловибумов и монеты — клиенту
 	Log.Debug(
 		"ThrowService",
-		("%s: %s ур. %d — %.0f м, зона %d (глубина %.2f, x %.1f, удача ×%.2f), %s на этаже «%s»%s%s"):format(
+		("%s: %s ур. %d — %.0f м, зона %d, ступень %d (глубина %.2f, x %.1f, удача ×%.2f), %s на этаже «%s»%s%s"):format(
 			player.Name,
 			kind,
 			level,
 			distance,
 			zone,
+			stage,
 			depth,
 			x,
 			luck,
@@ -442,6 +444,7 @@ local function resolve(session: Session, quality: number)
 		distance = distance,
 		zone = zone,
 		depth = depth,
+		stage = stage, -- ступень биома I–IV (D76, D82)
 		landing = landing,
 		luck = luck,
 		itemId = itemId,

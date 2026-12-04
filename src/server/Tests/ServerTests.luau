@@ -4762,6 +4762,23 @@ test(
 				capped.distance == ThrowRules.Mark(2),
 				"дальность не упёрлась в конец зоны"
 			)
+			-- D82 п.6: начало зоны 1 — Свалка I, конец — Свалка IV (Легендарные 1 %); пока Легендарных в коллекции нет,
+			-- их доля уходит в Common — «1 из N» по этажу
+			check(
+				result.stage == 1 and capped.stage == 4,
+				("ступень биома: %s и %s"):format(tostring(result.stage), tostring(capped.stage))
+			)
+			if onlyCommon then
+				local wood =
+					ThrowRules.FloorWeights("Common", capped.luck, "Boom")[table.find(FloorRarity.Order, "Wood")]
+				check(
+					capped.rarity == "Common" and math.abs(capped.chance - wood) < 1e-9,
+					("Свалка IV: откат Легендарной не учтён: %s ≠ %s"):format(
+						capped.chance,
+						wood
+					)
+				)
+			end
 			ThrowService.SellCarried(A)
 			DataService.GetData(A).strength = 0
 		end)
