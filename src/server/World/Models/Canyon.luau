@@ -1109,45 +1109,52 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		for _ in CanyonMeshes.Walls[index] do
 			roles += 1
 		end
-		-- трава и растения строятся и при мешах стен: считаются ниже
+		-- трава и растения строятся и при мешах стен: растения досчитываются ниже
 		res.count = #res.groups.Floor + #res.collide + 2 * roles + #res.groups.Grass
-		for _, placement in res.plants do
-			local set = CanyonMeshes.Plants[placement.model]
-			if set and CanyonMeshes.PlantReady(placement.model) then
-				for _ in set do
-					res.count += 1
-				end
-			else
-				res.count += #placement.bricks
-			end
-		end
 	else
 		model("Canyon", res.groups.Walls)
 		model("CanyonLayer", res.groups.Layer)
 		model("CanyonOverlays", res.groups.Overlays)
 	end
 	model("Grass", res.groups.Grass)
+	-- растения: меши по расстановке зоны (как на листе сравнения), блоками — только PlantBricks; меши не готовы —
+	-- Part-версия целиком
+	local meshPlants = opts.plants ~= false and CanyonMeshes.PlantsReady(index)
+	local keep = CanyonMeshes.PlantBricks[index] or {}
 	local fallback: { ModelBuilder.Brick } = {}
-	local meshes: Folder? = nil
 	for _, placement in res.plants do
-		local set = CanyonMeshes.Plants[placement.model]
-		if set and CanyonMeshes.PlantReady(placement.model) then
-			if not meshes then
-				local f = Instance.new("Folder")
-				f.Name = "PlantMeshes"
-				f.Parent = parent
-				meshes = f
-			end
-			local colors: { [string]: Color3 } = {}
-			for role, h in placement.p.colors or {} do
-				colors[role] = hex(h)
-			end
-			CanyonMeshes.Place(set, placement.cframe, colors, nil, meshes :: Folder)
-		else
+		if not meshPlants or keep[placement.model] then
 			for _, brick in placement.bricks do
 				table.insert(fallback, brick)
 			end
 		end
+	end
+	local plantParts = #fallback
+	if meshPlants then
+		CanyonMeshes.Preload()
+		local folder = Instance.new("Folder")
+		folder.Name = "PlantMeshes"
+		folder.Parent = parent
+		local ox, fy, start = opts.originX or 0, opts.floorY, opts.start
+		for _, place in CanyonMeshes.PlantPlaces[index] do
+			local set = CanyonMeshes.Plants[place.model]
+			local at = CFrame.new(ox + place.at.X, fy + place.at.Y, start + place.at.Z)
+				* CFrame.Angles(0, math.rad(place.turn), 0)
+			CanyonMeshes.Place(set, at, {}, nil, folder, true)
+			for _ in set do
+				plantParts += 1
+			end
+		end
+	end
+	if CanyonMeshes.WallsReady(index) or meshPlants then
+		-- без мешей стен Generate уже посчитал блоки растений: заменить их число настоящим
+		local brickPlants = 0
+		if not CanyonMeshes.WallsReady(index) then
+			for _, placement in res.plants do
+				brickPlants += #placement.bricks
+			end
+		end
+		res.count += plantParts - brickPlants
 	end
 	model("Plants", fallback)
 	return res

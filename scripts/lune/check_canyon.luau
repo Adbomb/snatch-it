@@ -32,9 +32,10 @@ local WorldBuilder = Env.Require("ServerScriptService.Server.World.WorldBuilder"
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
 local CanyonMeshes = Env.Require("ServerScriptService.Server.World.CanyonMeshes")
 
--- Lune не грузит меши (нет AssetService): стены проверяются в Part-версии. Меши canyon_kit.py собраны из того же набора
--- брусков и занимают тот же объём; сами меши смотрит World/FaceCheck на предпросмотре в Studio.
+-- Lune не грузит меши (нет AssetService): стены и растения проверяются в Part-версии. Меши canyon_kit.py и
+-- canyon_plants.py собраны из тех же наборов брусков; сами меши смотрит World/FaceCheck на предпросмотре в Studio.
 CanyonMeshes.Walls = {}
+CanyonMeshes.PlantPlaces = {}
 
 local K = CanyonThemes.Build
 local FREE = MapLayout.TrackHalf * Throw.Scatter.Side
