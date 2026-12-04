@@ -4,7 +4,9 @@
 -- появляются и гаснут вместе со светом (лучи Beam без текстуры на невидимых опорах, только у клиента).
 -- Зоны 1–4 (каньоны по видео, docs/LEVELS_VIDEO_SPEC.md §x.6): солнце по направлению профиля (ClockTime и
 -- GeographicLatitude подбираются по Lighting:GetSunDirection и запоминаются), облака Terrain (Clouds), скайбокс
--- зоны (только когда ZoneAtmosphere.SkyboxEnabled и id заданы), частицы (светящиеся шарики, лепестки, светлячки) и
+-- зоны (Sky «ZoneSky» вместо неба места — только когда ZoneAtmosphere.SkyboxEnabled и заданы все шесть id; со
+-- свойствами Sky.celestial; у неба с нарисованными облаками, Sky.paintedClouds, облака Terrain не включаются; при
+-- выходе из зоны и Hold(nil) — снова небо места), частицы (светящиеся шарики, лепестки, светлячки) и
 -- острова в небе — детали этого клиента в модели workspace.ZoneScene, только у текущей зоны; острова двигаются вместе
 -- с камерой (без параллакса), частицы «camera» — вокруг камеры, «zone» — на месте над трассой зоны.
 -- Hold(index, frame) — держать вид зоны index независимо от зоны под игроком (кадры сравнения DevCanyonController,
@@ -23,16 +25,27 @@ local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
 
 local ZoneAtmosphereController = {}
 
-local LIGHT_KEYS =
-	{ "Ambient", "OutdoorAmbient", "ExposureCompensation", "Brightness", "ClockTime", "GeographicLatitude" }
+local LIGHT_KEYS = {
+	"Ambient",
+	"OutdoorAmbient",
+	"ExposureCompensation",
+	"Brightness",
+	"ClockTime",
+	"GeographicLatitude",
+	"EnvironmentDiffuseScale",
+	"EnvironmentSpecularScale",
+	"ColorShift_Top",
+}
 local ATMOSPHERE_KEYS = { "Color", "Decay", "Density", "Offset", "Haze", "Glare" }
 local CC_KEYS = { "TintColor", "Brightness", "Contrast", "Saturation" }
+local BLOOM_KEYS = { "Intensity", "Size", "Threshold" }
 local CLOUD_KEYS = { "Cover", "Density", "Color" }
 local SKY_FACES = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
 
 local base: ZoneAtmosphere.Profile = {}
 local atmosphere: Atmosphere? = nil
 local correction: ColorCorrectionEffect? = nil
+local bloom: BloomEffect? = nil
 local clouds: Clouds? = nil
 local baseClouds: { [string]: any }? = nil -- облака места (nil — своих не было: создаём выключенными)
 local placeSky: Sky? = nil
@@ -51,6 +64,7 @@ local auroraTarget = 0
 local function remember()
 	atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	placeSky = Lighting:FindFirstChildOfClass("Sky")
 	for _, key in LIGHT_KEYS do
 		(base :: any)[key] = (Lighting :: any)[key]
@@ -68,6 +82,13 @@ local function remember()
 			c[key] = (correction :: any)[key]
 		end
 		base.ColorCorrection = c
+	end
+	if bloom then
+		local b = {}
+		for _, key in BLOOM_KEYS do
+			b[key] = (bloom :: any)[key]
+		end
+		base.Bloom = b
 	end
 	clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
 	if clouds then
@@ -129,8 +150,9 @@ end
 
 -- ── Облака и небо ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-local function applyClouds(profile: ZoneAtmosphere.Profile)
-	local want = profile.Sky and profile.Sky.clouds
+-- Облака Terrain по профилю; painted — облака уже нарисованы на скайбоксе зоны: Terrain — как у места.
+local function applyClouds(profile: ZoneAtmosphere.Profile, painted: boolean)
+	local want = if painted then nil else profile.Sky and profile.Sky.clouds
 	if want then
 		if not clouds then
 			local c = Instance.new("Clouds")
@@ -160,26 +182,37 @@ local function applyClouds(profile: ZoneAtmosphere.Profile)
 	end
 end
 
--- Скайбокс зоны: только при SkyboxEnabled и всех шести id; иначе — небо места.
-local function applySky(profile: ZoneAtmosphere.Profile)
+-- Грани скайбокса зоны, если он ставится: SkyboxEnabled и все шесть id; иначе nil (небо места).
+local function skyFaces(profile: ZoneAtmosphere.Profile): { [string]: string }?
 	local faces = profile.Sky and profile.Sky.skybox
-	local ready = ZoneAtmosphere.SkyboxEnabled and faces ~= nil
-	if ready and faces then
-		for _, face in SKY_FACES do
-			if (faces[face] or "") == "" then
-				ready = false
-			end
+	if not ZoneAtmosphere.SkyboxEnabled or not faces then
+		return nil
+	end
+	for _, face in SKY_FACES do
+		if (faces[face] or "") == "" then
+			return nil
 		end
 	end
+	return faces
+end
+
+-- Скайбокс зоны (faces из skyFaces) со свойствами celestial профиля; nil — небо места.
+local function applySky(profile: ZoneAtmosphere.Profile, faces: { [string]: string }?)
 	if zoneSky then
 		zoneSky:Destroy()
 		zoneSky = nil
 	end
-	if ready and faces then
+	if faces then
 		local sky = Instance.new("Sky")
 		sky.Name = "ZoneSky"
 		for _, face in SKY_FACES do
 			(sky :: any)[face] = faces[face]
+		end
+		local celestial = profile.Sky and profile.Sky.celestial
+		if celestial then
+			for key, value in celestial :: { [string]: any } do
+				(sky :: any)[key] = value
+			end
 		end
 		if placeSky then
 			placeSky.Parent = nil
@@ -220,8 +253,16 @@ local function apply(index: number?, profile: ZoneAtmosphere.Profile?)
 		end
 		tween(correction, g)
 	end
-	applyClouds(p)
-	applySky(p)
+	if bloom and base.Bloom then
+		local b, g = p.Bloom or {}, {}
+		for _, key in BLOOM_KEYS do
+			g[key] = (b :: any)[key] or (base.Bloom :: any)[key]
+		end
+		tween(bloom, g)
+	end
+	local faces = skyFaces(p)
+	applyClouds(p, faces ~= nil and p.Sky ~= nil and p.Sky.paintedClouds == true)
+	applySky(p, faces)
 end
 
 -- ── Сияние ──────────────────────────────────────────────────────────────────────────────────────────────────────────
