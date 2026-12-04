@@ -45,11 +45,18 @@ GROWTH, LEGENDARY_OF_EPIC, SECRET_OF_LEGENDARY = 3.2, 3, 3  # D56: доходы 
 def incomes():
     text = ITEMS.read_text(encoding="utf-8")
     out = {}
-    for fn, boss in (("wonder", 1), ("find", 2)):
-        for m in re.finditer(r"\n" + fn + r'\("(\w+)", "(\w+)", "[^"]*", "\w+", "\w+", (\d+(?:\.\d+)?)', text):
+    # босс 1 — существа Свалки creature1(id, редкость, имя, вес, доход, …) (D81; прежде — чудеса wonder(…, вид, вес,
+    # доход, …)), босс 2 — find(id, редкость, имя, вид, вес, доход, …): доход — первое число после строковых полей
+    for fn, boss in (("wonder|creature1", 1), ("find", 2)):
+        for m in re.finditer(r"\n(?:" + fn + r')\("(\w+)", "(\w+)", "[^"]*", (?:"\w+", )+(\d+(?:\.\d+)?)', text):
             out.setdefault(boss, {}).setdefault(m.group(2), []).append(float(m.group(3)))
     for m in re.finditer(r'\ncreature\("(\w+)", "(\w+)", "[^"]*", "\w+", (\d+(?:\.\d+)?)', text):
         out.setdefault(3, {}).setdefault(m.group(2), []).append(float(m.group(3)))
+    # редкости, которых в коллекции ещё нет (Свалка — пока только Common, D81), выпадают ближайшей ниже, как в игре
+    for L in (1, 2, 3):
+        for i, r in enumerate(R[1:3], 1):
+            if r not in out[L]:
+                out[L][r] = out[L][R[i - 1]]
     mean = {L: {r: statistics.mean(v) for r, v in out[L].items()} for L in (1, 2, 3)}
     for L in range(4, 11):
         mean[L] = {r: mean[3][r] * GROWTH ** (L - 3) for r in ("Common", "Rare", "Epic")}

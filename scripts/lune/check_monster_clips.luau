@@ -1,11 +1,15 @@
 --!nocheck
--- Проверка клипов монстров D78 (пилот П0) без Studio: настоящие Config/MonsterClips и Shared/BossClips против экспорта
--- assets/models/monsters/pilot/<ID>.anim.json (пишет scripts/blender/pilot_prod/clips.py):
+-- Проверка клипов монстров D78 (пилот П0, Свалка) без Studio: настоящие Config/MonsterClips и Shared/BossClips против
+-- экспорта assets/models/monsters/<набор>/<ID>.anim.json (наборы SETS — все модели папки; пишет
+-- scripts/blender/pilot_prod/clips.py):
 --   1) четыре клипа (idle, run, walk, struggle), кадров = длительность × fps, у шага и бега есть groundSpeed;
 --   2) проигрыватель разбирает данные и совпадает с экспортом кадр в кадр (поворот до 0.1°, сдвиг до 0.002 стада);
 --   3) циклы замкнуты и без рывков: сустав поворачивается не больше чем на 35° за кадр, и на стыке конца с началом;
+--      часть, которая крутится (роль wheel в rig.json: ступица Шины-черепахи, ключ Банки-краба), — до 60° за кадр
+--      (ровное вращение, а не рывок; меньше 90°, чтобы вращение не читалось обратным);
 --   4) когда скелет подключён (Config/CreatureRigs.<ID>.Clips): Order и родители = anim.json, точки вращения =
---      rest.pivots, ClipSpeed = groundSpeed, EyeCam на своей части.
+--      rest.pivots, ClipSpeed = groundSpeed, EyeCam на своей части (у Свалки скелет обязателен: новые id без
+--      прежней модели).
 -- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_clips.luau
 
 local fs = require("@lune/fs")
@@ -18,9 +22,11 @@ local CFrame = Env.roblox.CFrame
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
 
-local MONSTERS = { "DevourerVending", "CanteenCamel", "CanScorpion" }
+local SETS = { "pilot", "junk" } -- наборы монстров D78: пилот П0, Свалка (Э3)
+local REQUIRED = { junk = true } -- набор, у которого скелет игры с клипами обязателен
 local NAMES = { "idle", "run", "walk", "struggle" }
 local JUMP = 35 -- градусов за кадр (1/30 с)
+local SPIN_JUMP = 60 -- то же у вращающейся части (роль wheel)
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -42,9 +48,27 @@ local function exported(v)
 	return CFrame.new(v[1], v[2], v[3], v[4], v[5], v[6], v[7])
 end
 
-for _, id in MONSTERS do
-	print(id)
-	local anim = serde.decode("json", fs.readFile(("assets/models/monsters/pilot/%s.anim.json"):format(id)))
+local MONSTERS = {} -- { { набор, ID } } — все <ID>.anim.json наборов (ID по алфавиту внутри набора)
+for _, kit in SETS do
+	local ids = {}
+	for _, name in fs.readDir("assets/models/monsters/" .. kit) do
+		local id = name:match("^(.+)%.anim%.json$")
+		if id then
+			table.insert(ids, id)
+		end
+	end
+	table.sort(ids)
+	check(#ids > 0, ("набор %s: есть клипы монстров (%d)"):format(kit, #ids))
+	for _, id in ids do
+		table.insert(MONSTERS, { kit, id })
+	end
+end
+
+for _, entry in MONSTERS do
+	local kit, id = entry[1], entry[2]
+	print(("%s (%s)"):format(id, kit))
+	local anim = serde.decode("json", fs.readFile(("assets/models/monsters/%s/%s.anim.json"):format(kit, id)))
+	local model = serde.decode("json", fs.readFile(("assets/models/monsters/%s/%s.rig.json"):format(kit, id)))
 	local Clips = Env.Require("ReplicatedStorage.Shared.Config.MonsterClips." .. id)
 	-- свой временный скелет: те же Order и Clips, что даст генератор CreatureRigs (BossClips кэширует по таблице рига)
 	local rig = { Order = anim.order, Clips = Clips }
@@ -60,7 +84,7 @@ for _, id in MONSTERS do
 		local okSpeed = (name ~= "run" and name ~= "walk")
 			or (raw.groundSpeed ~= nil and math.abs(raw.groundSpeed - src.ground_speed) < 1e-3)
 		local clip = BossClips.Get(rig, name)
-		local maxAng, maxPos, maxJump = 0, 0, 0
+		local maxAng, maxPos, maxJump, maxSpin = 0, 0, 0, 0
 		for f = 1, clip.count do
 			for i, part in anim.order do
 				local want = exported(src.frames[f][i])
@@ -68,17 +92,23 @@ for _, id in MONSTERS do
 				maxAng = math.max(maxAng, angle(want, got))
 				maxPos = math.max(maxPos, (want.Position - got.Position).Magnitude)
 				local nextFrame = clip.frames[f % clip.count + 1][part] -- у последнего — первый (цикл)
-				maxJump = math.max(maxJump, angle(got, nextFrame))
+				local spec = model.parts[part] -- у SIDE_SWAP имя другой стороны — та же роль
+				if spec and spec.role == "wheel" then
+					maxSpin = math.max(maxSpin, angle(got, nextFrame))
+				else
+					maxJump = math.max(maxJump, angle(got, nextFrame))
+				end
 			end
 		end
 		check(
-			okFrames and okSpeed and maxAng < 0.1 and maxPos < 0.002 and maxJump <= JUMP,
-			("%-8s кадров %d, расхождение %.3f° / %.4f ст., рывок %.1f°%s"):format(
+			okFrames and okSpeed and maxAng < 0.1 and maxPos < 0.002 and maxJump <= JUMP and maxSpin <= SPIN_JUMP,
+			("%-8s кадров %d, расхождение %.3f° / %.4f ст., рывок %.1f°%s%s"):format(
 				name,
 				clip.count,
 				maxAng,
 				maxPos,
 				maxJump,
+				if maxSpin > 0 then (", вращение %.1f°"):format(maxSpin) else "",
 				if raw.groundSpeed then (", опора %.2f ст./с"):format(raw.groundSpeed) else ""
 			)
 		)
@@ -105,14 +135,15 @@ for _, id in MONSTERS do
 		check(worst < 1e-3, ("точки вращения = покой клипов (до %.4f)"):format(worst))
 		local cs = live.ClipSpeed or {}
 		check(
-			cs.run and cs.walk and math.abs(cs.run - anim.clips.run.ground_speed) < 1e-3
+			cs.run
+				and cs.walk
+				and math.abs(cs.run - anim.clips.run.ground_speed) < 1e-3
 				and math.abs(cs.walk - anim.clips.walk.ground_speed) < 1e-3,
 			"ClipSpeed = скорость опоры бега и шага"
 		)
-		check(
-			live.EyeCam ~= nil and live.Parts[live.EyeCam.part] ~= nil,
-			"EyeCam на части скелета"
-		)
+		check(live.EyeCam ~= nil and live.Parts[live.EyeCam.part] ~= nil, "EyeCam на части скелета")
+	elseif REQUIRED[kit] then
+		check(false, "скелет игры с клипами (Config/CreatureRigs, creature_rigs_to_luau.py)")
 	else
 		print("  —    скелет игры ещё без клипов (шаг 3 плана)")
 	end

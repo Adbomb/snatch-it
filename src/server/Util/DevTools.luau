@@ -356,7 +356,7 @@ function DevTools.Init()
 				items.Name = "__DevItems"
 				items.Archivable = false
 				items.Parent = workspace
-				local itemId = words[4] or "Moai"
+				local itemId = words[4] or "JunkCanCrab"
 				local part = ItemFactory.Create(itemId)
 				part.Anchored = true
 				part.CFrame = root.CFrame * CFrame.new(0, 0, -2)

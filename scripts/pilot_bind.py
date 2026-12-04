@@ -1,9 +1,11 @@
-"""Привязка пилота П0 (D78): загруженные меши и карты трёх монстров → Config/ItemModels и шаблоны Server/Looks.
+"""Привязка монстров D78 (пилот П0, Свалка…): загруженные меши и карты набора → Config/ItemModels и шаблоны
+Server/Looks.
 
-Вход — только assets/models/monsters/pilot/pilot_ids.json (ID Open Cloud: меши частей с размерами, карты цвета и
-нормалей). Скелеты уже в Config/CreatureRigs (scripts/creature_rigs_to_luau.py — запускать раньше: размер model()
-и проверка частей берутся оттуда и из Config/Items). Порядок:
-  1) проверки: ни одного запрещённого ID (check_project.py), 60 MeshId разные и не совпадают с картами, части каждого
+Вход — только assets/models/monsters/<набор>/<набор>_ids.json (--set pilot по умолчанию, --set junk — Свалка; ID Open
+Cloud: меши частей с размерами, карты цвета и нормалей). Скелеты уже в Config/CreatureRigs
+(scripts/creature_rigs_to_luau.py — запускать раньше: размер model() и проверка частей берутся оттуда и из
+Config/Items). Порядок:
+  1) проверки: ни одного запрещённого ID (check_project.py), MeshId разные и не совпадают с картами, части каждого
      монстра = видимые части скелета (у Скорпиона стороны L/R — как в клипах: меш части модели с другой буквой,
      creature_rigs_to_luau.model_name), размер меша = размер части скелета;
   2) карты → scripts/bind_maps.py (строка <id> = model(color, normal, V(размер)));
@@ -11,7 +13,12 @@
      иначе остались бы и грузились при каждом старте сервера);
   4) меши частей → scripts/bind_meshes.py (без --creature-turn: поворот 180° у всех существ, как у этих мешей);
   5) scripts/make_looks.py — шаблоны Looks/<id>.
---dry-run — только проверки и что будет сделано. Запуск: python scripts/pilot_bind.py [--dry-run]
+--dry-run — только проверки и что будет сделано. Запуск: python scripts/pilot_bind.py [--set junk] [--dry-run]
+
+Режим удаления (D81: 20 чудес света уходят из игры): python scripts/pilot_bind.py --remove <ID ...> [--dry-run] —
+убирает из Config/ItemModels строки <ID> = model(…) (карты), <ID> = … в MESHES и <ID>_<Часть> в CREATURE_MESHES и
+удаляет файлы src/server/Looks/<ID>.model.json по одному (папку не трогает: её держит Rojo). Предмет сначала убирается
+из Config/Items — иначе отказ (без модели он стал бы заготовкой).
 """
 
 import json
@@ -26,7 +33,9 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from bind_meshes import creature_parts  # noqa: E402
 from creature_rigs_to_luau import model_name  # noqa: E402
 
-IDS = os.path.join(ROOT, "assets", "models", "monsters", "pilot", "pilot_ids.json")
+MONSTERS = os.path.join(ROOT, "assets", "models", "monsters")
+ITEMS = os.path.join(ROOT, "src", "shared", "Config", "Items.luau")
+LOOKS = os.path.join(ROOT, "src", "server", "Looks")
 RIGS = os.path.join(ROOT, "src", "shared", "Config", "CreatureRigs.luau")
 MODELS = os.path.join(ROOT, "src", "shared", "Config", "ItemModels.luau")
 SIZE_EPS = 0.002
@@ -44,10 +53,52 @@ def rig_sizes(item_id):
     return out
 
 
+def remove(ids, dry):
+    """Режим --remove: убрать предметы ids из Config/ItemModels и их шаблоны Looks (файлы по одному)."""
+    items = open(ITEMS, encoding="utf-8").read()
+    still = [i for i in ids if re.search(r'"%s"' % re.escape(i), items)]
+    if still:
+        raise SystemExit(f"сначала убрать из Config/Items: {still}")
+    text = open(MODELS, encoding="utf-8").read()
+    names = "|".join(re.escape(i) for i in ids)
+    patterns = {
+        "карты model()": re.compile(r"^\t(%s) = model\([^\n]*\),\n" % names, re.M),
+        "MESHES": re.compile(r"^\t(%s) = \d+,\n" % names, re.M),
+        "CREATURE_MESHES": re.compile(r"^\t(%s)_\w+ = \d+,\n" % names, re.M),
+    }
+    for what, pattern in patterns.items():
+        found = pattern.findall(text)
+        print(f"{what}: строк {len(found)}")
+        text = pattern.sub("", text)
+    looks = [os.path.join(LOOKS, f"{i}.model.json") for i in ids]
+    looks = [path for path in looks if os.path.exists(path)]
+    print(f"Looks: файлов {len(looks)}")
+    left = re.findall(r"\b(%s)\b" % names, text)
+    if left:
+        raise SystemExit(f"в ItemModels остались упоминания: {sorted(set(left))}")
+    if dry:
+        print("--dry-run: ничего не записано")
+        return
+    open(MODELS, "w", encoding="utf-8", newline="\n").write(text)
+    for path in looks:  # по одному файлу: папку Looks держит Rojo
+        os.remove(path)
+    print(f"REMOVE_OK: убрано предметов {len(ids)}")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     dry = "--dry-run" in sys.argv
-    data = json.load(open(IDS, encoding="utf-8"))
+    args = [a for a in sys.argv[1:] if a != "--dry-run"]
+    if args and args[0] == "--remove":
+        if len(args) < 2:
+            raise SystemExit("--remove: нужен хотя бы один ID")
+        remove(args[1:], dry)
+        return
+    kit = args[args.index("--set") + 1] if "--set" in args else "pilot"
+    ids_path = os.path.join(MONSTERS, kit, f"{kit}_ids.json")
+    if not os.path.exists(ids_path):
+        raise SystemExit(f"нет {ids_path}")
+    data = json.load(open(ids_path, encoding="utf-8"))
     check = open(os.path.join(ROOT, "scripts", "check_project.py"), encoding="utf-8").read()
     forbidden = set(re.findall(r'"(\d+)":', re.search(r"FORBIDDEN_IDS = \{([^}]*)\}", check).group(1)))
     meshes = [p["mesh"] for parts in data["meshes"].values() for p in parts.values()]
@@ -104,7 +155,7 @@ def main():
     if bound != want:
         raise SystemExit(f"после привязки строки частей не совпали: лишние {sorted(bound - want)}, "
                          f"нет {sorted(want - bound)}")
-    print(f"PILOT_BIND_OK: строк частей {len(bound)} (было {len(old)})")
+    print(f"PILOT_BIND_OK ({kit}): строк частей {len(bound)} (было {len(old)})")
 
 
 if __name__ == "__main__":

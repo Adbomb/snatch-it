@@ -1,6 +1,6 @@
 -- Серверные тесты на двух игроков (только Studio, в Play): владение участками, профили, запрет действий с чужими
 -- витринами, сундуком, хранилищем, гантелью и полем качалки, один носитель у предмета, повторный вход, перестройка
--- музея; время и ночь (этап 2 D37); предметы у боссов (этап 3); босс 1 (D40): каталог из 20 предметов, модели,
+-- музея; время и ночь (этап 2 D37); предметы у боссов (этап 3); босс 1 (Свалка, D81): каталог существ, модели,
 -- автобой (победа, поражение с отбросом, повтор без ожидания, один бой на босса, ночь, побег, сила), доход экспонатов
 -- и полный путь «победа → витрина → доход → повторный вход»; музей D48-C (места по уровням, хранилище только
 -- владельцу, лестница и оболочка в режимах Parts и Mesh, Terrain под хранилищем). Игроки — Tests/TestPlayer с профилями в памяти
@@ -72,7 +72,7 @@ local ShopService = require(Server.Services.ShopService)
 local SettingsService = require(Server.Services.SettingsService)
 local TutorialService = require(Server.Services.TutorialService)
 
-local TEST_ITEM = "Moai" -- Common из коллекции босса 1 (D40)
+local TEST_ITEM = "JunkCanCrab" -- Common из коллекции босса 1 (Свалка, D81)
 local ITEMS_FOLDER = "__TestItems"
 
 -- note — строка с конкретным результатом теста: печатается в отчёте под строкой теста (D56)
@@ -347,8 +347,8 @@ end
 test(
 	"Инвентарь: выставить, снять и заменить из окна откуда угодно, доход пересчитывается",
 	function(A, _B, ctx)
-		local first = toInventory(ctx, A, "Moai")
-		local second = toInventory(ctx, A, "Sunflowers")
+		local first = toInventory(ctx, A, "JunkCanCrab")
+		local second = toInventory(ctx, A, "JunkPotToad") -- доход другой (15 и 17)
 		farAway(A)
 		InventoryService.Handlers.Action(A, "Display", first, 2)
 		local e1 = ItemRegistry.Get(first)
@@ -359,7 +359,7 @@ test(
 		check(DataService.GetData(A).items[first].place == "slot", "профиль: не на постаменте")
 		IncomeService.Handlers.Refresh(A)
 		check(
-			A:GetAttribute("Income") == IncomeService.Of("Moai"),
+			A:GetAttribute("Income") == IncomeService.Of("JunkCanCrab"),
 			"доход не равен доходу выставленного"
 		)
 		settle()
@@ -373,7 +373,7 @@ test(
 		)
 		check(countUid(first) == 0 and countUid(second) == 1, "дубли деталей после замены")
 		IncomeService.Handlers.Refresh(A)
-		check(A:GetAttribute("Income") == IncomeService.Of("Sunflowers"), "доход после замены")
+		check(A:GetAttribute("Income") == IncomeService.Of("JunkPotToad"), "доход после замены")
 		settle()
 		InventoryService.Handlers.Action(A, "Remove", second)
 		check(ItemRegistry.Get(second).state == "Stored", "снять не получилось")
@@ -496,7 +496,7 @@ test(
 	function(A, _B, ctx)
 		local uids = {}
 		for i = 1, 12 do
-			uids[i] = toInventory(ctx, A, if i % 2 == 0 then "Moai" else "Sunflowers")
+			uids[i] = toInventory(ctx, A, if i % 2 == 0 then "JunkCanCrab" else "JunkPotToad")
 		end
 		InventoryService.Handlers.Action(A, "Display", uids[1], 1)
 		check(A:GetAttribute("StorageCount") == 11, "StorageCount не 11")
@@ -2008,8 +2008,8 @@ test(
 		local keep = displayOwn(ctx, A, 1)
 		local data = DataService.GetData(A)
 		data.schema = 2
-		data.items["dup-late"] = { id = "Moai", mods = {}, place = "slot", slot = 1, rot = 0, acquiredAt = 9e9 }
-		data.items["far"] = { id = "Moai", mods = {}, place = "slot", slot = 99, rot = 0 }
+		data.items["dup-late"] = { id = TEST_ITEM, mods = {}, place = "slot", slot = 1, rot = 0, acquiredAt = 9e9 }
+		data.items["far"] = { id = TEST_ITEM, mods = {}, place = "slot", slot = 99, rot = 0 }
 		data.items["num"] = 5
 		data.items["flag"] = true
 		local userId = A.UserId
@@ -2769,15 +2769,15 @@ local function ensureDay(): boolean
 end
 
 test(
-	"Коллекции: босс 1 — 8/8/4, босс 2 и 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
+	"Коллекции: босс 1 — 6 Common (Свалка, пачка 1 из 5), босс 2 и 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
 	function()
 		for id, def in Items do
 			check(table.find(Rarities.Order, def.rarity), id .. ": редкость " .. tostring(def.rarity))
 			check(def.boss >= 1 and def.boss <= #GameConfig.Zones, id .. ": босс " .. tostring(def.boss))
 		end
-		-- D40 и D42; у босса 2 модели появятся после импорта мешей (до него — заготовки цвета и размера модели).
+		-- D81 и D42; у босса 2 модели появятся после импорта мешей (до него — заготовки цвета и размера модели).
 		local wants = {
-			[1] = { Common = 8, Rare = 8, Epic = 4, Legendary = 0, Secret = 0 },
+			[1] = { Common = 6, Rare = 0, Epic = 0, Legendary = 0, Secret = 0 }, -- Свалка: пачка 1 из 5 (D81)
 			[2] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 },
 			[3] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 }, -- D54 / D55: 30 существ
 			[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 }, -- D57: 30 существ Пустыни
@@ -2947,7 +2947,7 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех 20 предметов и 16 частей пса загружены настоящие меши (импорт FBX)",
+	"Модели: у всех существ Свалки и 16 частей пса загружены настоящие меши (импорт FBX)",
 	function()
 		local missing = {}
 		for id, def in Items do
@@ -3816,24 +3816,25 @@ test(
 test(
 	"Доход: свой у каждого экспоната на витрине, сумма в Income, надпись «+X/сек»; в руках и хранилище — 0",
 	function(A, B, ctx)
-		local moai = displayOwn(ctx, A, 1, "Moai")
-		local starry = displayOwn(ctx, A, 2, "StarryNight")
-		local m, s = IncomeService.Of("Moai"), IncomeService.Of("StarryNight")
+		-- Common Свалки и Epic другой зоны (у Свалки пока только Common, D81)
+		local crab = displayOwn(ctx, A, 1, "JunkCanCrab")
+		local dragon = displayOwn(ctx, A, 2, "PocketDragon")
+		local m, s = IncomeService.Of("JunkCanCrab"), IncomeService.Of("PocketDragon")
 		local coins = DataService.GetData(A).coins
 		IncomeService.Handlers.Tick({ A })
 		check(DataService.GetData(A).coins == coins + m + s, "за секунду начислено не m + s")
 		check(A:GetAttribute("Income") == m + s, "атрибут Income " .. tostring(A:GetAttribute("Income")))
-		local label = (ItemRegistry.Get(moai) :: any).part:FindFirstChild("IncomeLabel")
+		local label = (ItemRegistry.Get(crab) :: any).part:FindFirstChild("IncomeLabel")
 		check(
 			label and label.Text.Text == ("+%d/сек"):format(m),
 			"нет надписи дохода над экспонатом"
 		)
-		carry(ctx, A, "TRexSkeleton")
+		carry(ctx, A, "CrystalDino")
 		local plotA = plotOf(A)
 		CarryService.LoseCarried(A, "тест")
 		near(A, plotA.showcases[2])
 		InventoryService.Handlers.StoreDisplayed(A, plotA, 2)
-		check(ItemRegistry.Get(starry).state == "Stored", "экспонат не убран в хранилище")
+		check(ItemRegistry.Get(dragon).state == "Stored", "экспонат не убран в хранилище")
 		coins = DataService.GetData(A).coins
 		IncomeService.Handlers.Tick({ A })
 		check(
@@ -4883,6 +4884,12 @@ test(
 			)
 			local roof = IncomeService.RoofOf(A)
 			check(roof == math.max(1, math.floor(ThrowRules.BossIncome(1) + 0.5)) and roof > 0, "доход босса")
+			-- D81: у Свалки пока только Common — доход босса 1 идёт от закреплённого Легендарного 521.25
+			check(
+				math.abs(ThrowRules.LegendaryBase(1) - 521.25) < 1e-9,
+				"доход босса 1 не от 521.25 (D81)"
+			)
+			check(roof > 1, "доход босса 1 обнулился")
 			check(A:GetAttribute("Income") == before + roof, "доход босса не в общем доходе")
 			local text = AnnounceService.BossText(A.Name, 1)
 			-- без спойлера: до конца показа капсула скрыта и объявлений нет
@@ -6044,13 +6051,26 @@ test(
 	end
 )
 
--- ── Монстры D78 (пилот П0): Автомат-пожиратель, Верблюжонок-фляга, Скорпион-лейка — новые модели со своими клипами ─
+-- ── Монстры D78 (пилот П0: Автомат-пожиратель, Верблюжонок-фляга, Скорпион-лейка; Свалка, пачка 1 — 6 Common, D81) —
+-- новые модели со своими клипами ──────────────────────────────────────────────────────────────────────────────────────
 
 test(
-	"Монстры D78 (пилот П0): меши с картами без блоков, моторы = Order, размеры мешей = части, EyeCam вперёд, клипы и скорость опоры, низ на земле",
+	"Монстры D78 (пилот П0 и Свалка, пачка 1): меши с картами без блоков, моторы = Order, размеры мешей = части, EyeCam вперёд, клипы и скорость опоры, низ на земле",
 	function(_A, _B, _ctx)
 		local problems = {}
-		for _, id in { "DevourerVending", "CanteenCamel", "CanScorpion" } do
+		local ids = {
+			"DevourerVending",
+			"CanteenCamel",
+			"CanScorpion",
+			-- Свалка, пачка 1 (D81)
+			"JunkTireTurtle",
+			"JunkCanCrab",
+			"JunkBucketHedgehog",
+			"JunkKettlePlatypus",
+			"JunkBootDachshund",
+			"JunkPotToad",
+		}
+		for _, id in ids do
 			local rig = (CreatureRigs :: any)[id]
 			if not (rig and rig.Clips and rig.ClipSpeed and rig.EyeCam) then
 				table.insert(problems, id .. ": у скелета нет Clips, ClipSpeed или EyeCam")

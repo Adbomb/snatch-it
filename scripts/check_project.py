@@ -174,6 +174,14 @@ for _idx in ("assets/models/art/Boss3Creatures.index.json", "assets/models/art/b
     if os.path.isfile(os.path.join(ROOT, _idx)):
         for _it in json.load(open(os.path.join(ROOT, _idx), encoding="utf-8"))["items"]:
             creature_fbx[_it["id"]] = _it["fbx"]
+# монстры D78 (пилот П0, Свалка): FBX частей — assets/models/monsters/<набор>/<id>.fbx (у пилота — прежний id в индексе
+# босса 3–4, путь оттуда; у Свалки индекса нет)
+_monsters = os.path.join(ROOT, "assets/models/monsters")
+for _kit in sorted(os.listdir(_monsters)) if os.path.isdir(_monsters) else []:
+    for _f in sorted(os.listdir(os.path.join(_monsters, _kit))):
+        if _f.endswith(".rig.json"):
+            _id = _f[: -len(".rig.json")]
+            creature_fbx.setdefault(_id, f"assets/models/monsters/{_kit}/{_id}.fbx")
 _cm = im.split("local CREATURE_MESHES")[1].split("\n}")[0] if "local CREATURE_MESHES" in im else ""
 creature_meshed = {k.split("_")[0] for k, _id in re.findall(r"^\s*(\w+?_\w+) = (\d{9,}),", _cm, re.M)}
 creatures_waiting = []
@@ -210,7 +218,7 @@ for boss, body in re.findall(r"^\t\[(\d+)\] = \{(.*?)^\t\} :: BossModel", bm, re
 # ── 4. Коллекция босса 2 ─────────────────────────────────────────────────────────────────────────────────────
 
 items_src = open(os.path.join(ROOT, "src/shared/Config/Items.luau"), encoding="utf-8").read()
-declared = re.findall(r'^\s*(\w+)\(\s*"([A-Z]\w+)",', items_src, re.M)  # (функция, id): art(…), wonder(…), find(…)
+declared = re.findall(r'^\s*(\w+)\(\s*"([A-Z]\w+)",', items_src, re.M)  # (функция, id): art(…), find(…), creature1(…)…
 seen = {}
 for fn, i in declared:
     if i in seen:
@@ -290,6 +298,30 @@ for clip in ("SleepIdle", "Wake", "CombatIdle", "Walk", "HeavyPaw", "TailStrike"
         errors.append(f"нет клипа {path}")
     elif os.path.getsize(os.path.join(ROOT, path)) > 200_000:
         errors.append(f"{path}: больше 200 000 знаков")
+# Свалка (босс 1, D78, D81): коллекция = раздел «## Босс 1» каталога (пачка 1 — 6 Common), строки creature1 в Items,
+# у каждого монстра — FBX, rig.json, anim.json, colors.json набора junk, клипы Config/MonsterClips/<id> и меши частей;
+# 20 чудес света «Музея чудес» убраны совсем (D80 п.5, D81)
+_boss1 = catalog.split("## Босс 1")[1].split("\n## ")[0] if "## Босс 1" in catalog else ""
+_junk_cat = re.findall(r"^\| \d+ \| \w+ \| [^|]+ \| (Junk\w+) \|", _boss1, re.M)
+_junk_items = re.findall(r'^creature1\("(\w+)"', src("src/shared/Config/Items.luau"), re.M)
+if not _junk_cat or _junk_items != _junk_cat:
+    errors.append(f"Свалка: строки creature1 в Items {_junk_items} ≠ каталог {_junk_cat} (creature_rigs_to_luau.py)")
+for _id in _junk_cat:
+    for _ext in ("fbx", "rig.json", "anim.json", "colors.json"):
+        if not os.path.isfile(os.path.join(ROOT, f"assets/models/monsters/junk/{_id}.{_ext}")):
+            errors.append(f"Свалка: нет assets/models/monsters/junk/{_id}.{_ext}")
+    if not os.path.isfile(os.path.join(ROOT, f"src/shared/Config/MonsterClips/{_id}/init.luau")):
+        errors.append(f"Свалка: нет клипов Config/MonsterClips/{_id} (monster_clips_to_luau.py)")
+    if _id not in creature_meshed:
+        errors.append(f"Свалка: у {_id} нет мешей частей в CREATURE_MESHES (pilot_bind.py --set junk)")
+_wonders = ("Moai", "EgyptianCat", "AnubisStatue", "TerracottaWarrior", "MiniStonehenge", "TriceratopsSkull",
+            "EgyptianSarcophagus", "GladiatorHelmet", "Sunflowers", "GreatWave", "PearlEarring", "TheScream",
+            "GreatSphinx", "NefertitiBust", "GizaPyramids", "Colosseum", "StarryNight", "StatueOfLiberty",
+            "TRexSkeleton", "TutMask")
+_left = [w for w in _wonders if w in seen or w in models or w in meshes
+         or os.path.exists(os.path.join(ROOT, "src/server/Looks", f"{w}.model.json"))]
+if _left:
+    errors.append("чудеса света остались в игре (D81: Items, ItemModels, Looks): " + ", ".join(_left))
 # Босс 5 «Йети-коллекционер» (подключение 2026-11-24, D64): коллекция из 30 существ, но закрыт до общего выпуска
 # боссов 5–10 (D64 п. 7); сила D56; удар до контура тела; скелет и 10 клипов из Blender; арена «Ледник»
 strength5 = re.search(r"\[5\] = \{[^}]*?Strength = (\d+)", battle)

@@ -1,9 +1,9 @@
 --!strict
 -- Темы этажей музея-небоскрёба (этапы B–C): ItemID → модуль темы с одной таблицей функций (shell — серверный каркас,
 -- exhibit — место и масштаб показа экспоната, decor — убранство клиента по уровням детализации). Эталоны этапа C —
--- GoldenThrone, TRexSkeleton, SpaceHelmet; первая партия новых — Colosseum, MagicMushroom, GoldenMic (Floors/MeshTheme),
--- вторая — ещё десять тем (Moai … WorldInBottle) на том же конвейере;
--- у остальных предметов — временный этаж Placeholder. Новые темы
+-- GoldenThrone, TRexSkeleton (убран вместе с чудесами света, D81; исходники — в assets и scripts/blender), SpaceHelmet;
+-- дальше — партии тем на общем конвейере Floors/MeshTheme. 16 тем чудес света убраны вместе с предметами (D81);
+-- у остальных предметов (и у новых монстров Свалки) — временный этаж Placeholder. Новые темы
 -- добавляются в THEMES без изменения сервисов. Общие детали тем — Floors/Kit.
 -- Здесь же холл (нулевой этаж: вход, сундук участка, лифт) и крыша — общие для всех башен.
 -- Координаты — оси этажа: центр башни на уровне пола, вход в −Z (GameConfig.Tower).
@@ -23,17 +23,11 @@ Floors.Kit = require(script.Kit)
 
 local THEMES: { [string]: any } = {
 	GoldenThrone = require(script.GoldenThrone),
-	TRexSkeleton = require(script.TRexSkeleton),
 	SpaceHelmet = require(script.SpaceHelmet),
 	-- первая партия новых этажей (2026-11-21): общий конвейер Floors/MeshTheme
-	Colosseum = require(script.Colosseum),
 	MagicMushroom = require(script.MagicMushroom),
 	GoldenMic = require(script.GoldenMic),
 	-- вторая партия (2026-11-21): тот же конвейер
-	Moai = require(script.Moai),
-	TutMask = require(script.TutMask),
-	TerracottaWarrior = require(script.TerracottaWarrior),
-	StatueOfLiberty = require(script.StatueOfLiberty),
 	GoldenGamepad = require(script.GoldenGamepad),
 	UfoJar = require(script.UfoJar),
 	GoldenBanana = require(script.GoldenBanana),
@@ -41,7 +35,6 @@ local THEMES: { [string]: any } = {
 	TrophyBurger = require(script.TrophyBurger),
 	WorldInBottle = require(script.WorldInBottle),
 	-- третья партия (2026-11-21): тот же конвейер
-	MiniStonehenge = require(script.MiniStonehenge),
 	PocketDragon = require(script.PocketDragon),
 	CursedTV = require(script.CursedTV),
 	NeonHeart = require(script.NeonHeart),
@@ -52,7 +45,6 @@ local THEMES: { [string]: any } = {
 	RoyalDuck = require(script.RoyalDuck),
 	MonsterFlower = require(script.MonsterFlower),
 	-- четвёртая партия (2026-11-22): тот же конвейер
-	GizaPyramids = require(script.GizaPyramids),
 	AstroCat = require(script.AstroCat),
 	LivingCassette = require(script.LivingCassette),
 	MagicSoda = require(script.MagicSoda),
@@ -61,7 +53,6 @@ local THEMES: { [string]: any } = {
 	PortalMirror = require(script.PortalMirror),
 	BlackCatIdol = require(script.BlackCatIdol),
 	CrystalHotDog = require(script.CrystalHotDog),
-	Sunflowers = require(script.Sunflowers),
 	-- пятая партия (2026-11-22): тот же конвейер
 	CheeseSkater = require(script.CheeseSkater),
 	BuffRat = require(script.BuffRat),
@@ -129,13 +120,6 @@ local THEMES: { [string]: any } = {
 	ClockGolem = require(script.ClockGolem),
 	CheeseVaultHeart = require(script.CheeseVaultHeart),
 	-- одиннадцатая партия (2026-11-22): тот же конвейер и каркас floorshell.py
-	EgyptianCat = require(script.EgyptianCat),
-	AnubisStatue = require(script.AnubisStatue),
-	TriceratopsSkull = require(script.TriceratopsSkull),
-	EgyptianSarcophagus = require(script.EgyptianSarcophagus),
-	GladiatorHelmet = require(script.GladiatorHelmet),
-	GreatSphinx = require(script.GreatSphinx),
-	NefertitiBust = require(script.NefertitiBust),
 	AllSeeingEye = require(script.AllSeeingEye),
 }
 

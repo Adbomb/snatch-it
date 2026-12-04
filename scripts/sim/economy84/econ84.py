@@ -57,12 +57,20 @@ def slots_of(level):  # GameConfig.Museum: max(6, 2 × уровень), не б�
 
 def incomes(step=3.2, leg=3.0, sec=3.0, common_up=1.0):
     pool = {}
-    for fn, boss in (("wonder", 1), ("find", 2)):
-        for m in re.finditer(r"\n" + fn + r'\("(\w+)", "(\w+)", "[^"]*", "\w+", "\w+", (\d+(?:\.\d+)?)', ITEMS):
+    # босс 1 — существа Свалки creature1(id, редкость, имя, вес, доход, …) (D81; прежде — чудеса wonder(…, вид, вес,
+    # доход, …)), босс 2 — find(id, редкость, имя, вид, вес, доход, …): доход — первое число после строковых полей
+    for fn, boss in (("wonder|creature1", 1), ("find", 2)):
+        for m in re.finditer(r"\n(?:" + fn + r')\("(\w+)", "(\w+)", "[^"]*", (?:"\w+", )+(\d+(?:\.\d+)?)', ITEMS):
             pool.setdefault(boss, {}).setdefault(m.group(2), []).append(float(m.group(3)))
     for m in re.finditer(r'\ncreature\("(\w+)", "(\w+)", "[^"]*", "\w+", (\d+(?:\.\d+)?)', ITEMS):
         v = float(m.group(3))
         pool.setdefault(3, {}).setdefault(m.group(2), []).append(round(v * common_up) if m.group(2) == "Common" else v)
+    # редкости, которых в коллекции ещё нет (Свалка — пока только Common, D81), выпадают ближайшей ниже, как в игре
+    # (ThrowService: откат пула вниз)
+    for L in (1, 2, 3):
+        for i, r in enumerate(R[1:3], 1):
+            if r not in pool[L]:
+                pool[L][r] = pool[L][R[i - 1]]
     mean = {L: {r: statistics.mean(v) for r, v in pool[L].items()} for L in (1, 2, 3)}
     for L in range(4, 11):
         mean[L] = {r: mean[L - 1][r] * step for r in ("Common", "Rare", "Epic")}

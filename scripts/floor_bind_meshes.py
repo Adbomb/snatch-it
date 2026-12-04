@@ -7,6 +7,7 @@
 Дальний силуэт <префикс>_S_All, если есть assets/models/floors_lod/<Тема>Sil.json (scripts/blender/lod_silhouette.py):
 число треугольников берётся оттуда (≤ 400), габарит нового силуэта сверяется с габаритом детали — меш в ids.json
 уже от Sil.fbx. Пересобрал этаж — заново прогони lod_silhouette.py и загрузи его Sil.fbx (BUGS.md).
+Этажи из ARCHIVED (темы убранных из игры предметов) пропускает: их json и FBX остаются в assets как архив.
 Запуск: python scripts/floor_bind_meshes.py [--dry-run], затем stylua src/shared/Floors/FloorMeshes.luau
 """
 
@@ -22,6 +23,12 @@ SRC = os.path.join(REPO, "assets", "models", "floors")
 OUT = os.path.join(REPO, "src", "shared", "Floors", "FloorMeshes.luau")
 LOD = os.path.join(REPO, "assets", "models", "floors_lod")
 SIL_TRIS = 400  # предел дальнего силуэта (как MESH_TRIS.silhouette в scripts/lune/check_tower.luau)
+# D81: 16 тем этажей чудес света ушли из игры вместе с предметами (архив — assets/models/floors)
+ARCHIVED = {
+    "Moai", "EgyptianCat", "AnubisStatue", "TerracottaWarrior", "MiniStonehenge", "TriceratopsSkull",
+    "EgyptianSarcophagus", "GladiatorHelmet", "Sunflowers", "GreatSphinx", "NefertitiBust", "GizaPyramids",
+    "Colosseum", "StatueOfLiberty", "TRexSkeleton", "TutMask",
+}
 
 
 def silhouette(theme, name, d, errors):
@@ -67,6 +74,8 @@ def main():
     seen, errors, owner = {}, [], {}
     for path in sorted(glob.glob(os.path.join(SRC, "*Floor.json"))):
         theme = os.path.basename(path)[: -len("Floor.json")]
+        if theme in ARCHIVED:
+            continue
         ids_path = path[: -len(".json")] + ".ids.json"
         if not os.path.exists(ids_path):
             errors.append("%s: нет файла идентификаторов %s" % (theme, os.path.basename(ids_path)))

@@ -1,12 +1,14 @@
 """Цвет каждой части монстра D78 для Part-версии (один блок на часть цветом части — решение владельца 2026-12-01).
 
-Читает готовый FBX (assets/models/monsters/pilot/<ID>.fbx) и его карту цвета (assets/textures/monsters/pilot/
+Читает готовый FBX (assets/models/monsters/<набор>/<ID>.fbx) и его карту цвета (assets/textures/monsters/<набор>/
 <ID>_color.png — та же, что загружена; у обычных загружено её 512² уменьшение), берёт цвет карты в 7 точках UV
 каждого треугольника и выбирает цвет, занимающий наибольшую видимую игроку площадь части: бока — полностью, верх —
 вполовину, днище — нет. Группы цветов — оттенок по 12 секторам, серые — по яркости (запечённая тень не дробит один
-цвет); итог — среднее настоящих цветов группы по площади. Пишет assets/models/monsters/pilot/<ID>.colors.json
+цвет); итог — среднее настоящих цветов группы по площади. Пишет assets/models/monsters/<набор>/<ID>.colors.json
 {часть: "RRGGBB"}; больше ничего не меняет.
-Запуск: blender --background --factory-startup --python scripts/blender/pilot_prod/part_colors.py -- <repo> [ID ...]
+Запуск: blender --background --factory-startup --python scripts/blender/pilot_prod/part_colors.py --
+  <repo> [set=junk] [ID ...]
+Набор: set=pilot (по умолчанию; пилот П0) или set=junk (Свалка, Э3); без ID — все модели набора (<ID>.rig.json).
 """
 
 import colorsys
@@ -18,10 +20,13 @@ import sys
 import bpy
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-REPO = ARGS[0] if ARGS else os.getcwd()
-IDS = ARGS[1:] or ["DevourerVending", "CanteenCamel", "CanScorpion"]
-MODELS = os.path.join(REPO, "assets", "models", "monsters", "pilot")
-TEX = os.path.join(REPO, "assets", "textures", "monsters", "pilot")
+REPO = os.path.abspath(ARGS[0] if ARGS else os.getcwd())  # Blender читает картинки по абсолютному пути
+OPTS = dict(a.split("=", 1) for a in ARGS[1:] if "=" in a)
+SET = OPTS.get("set", "pilot")  # набор: пилот П0, Свалка (Э3)…
+MODELS = os.path.join(REPO, "assets", "models", "monsters", SET)
+TEX = os.path.join(REPO, "assets", "textures", "monsters", SET)
+IDS = [a for a in ARGS[1:] if "=" not in a] or sorted(
+    f[: -len(".rig.json")] for f in os.listdir(MODELS) if f.endswith(".rig.json"))
 # точки на треугольнике (барицентрические): середина, у вершин и на серединах сторон
 SAMPLES = [(1 / 3, 1 / 3, 1 / 3), (2 / 3, 1 / 6, 1 / 6), (1 / 6, 2 / 3, 1 / 6), (1 / 6, 1 / 6, 2 / 3),
            (0.45, 0.45, 0.1), (0.1, 0.45, 0.45), (0.45, 0.1, 0.45)]

@@ -432,9 +432,14 @@ check(
 )
 check(near(ThrowRules.LegendaryBase(4), 13860, 1e-6), "Легендарное зоны 4 — из D56")
 check(
-	ThrowRules.LegendaryBase(1) > 0 and ThrowRules.LegendaryBase(3) > ThrowRules.LegendaryBase(2),
-	"зоны 1–3: 3 × Эпическое"
+	near(ThrowRules.LegendaryBase(1), 521.25, 1e-9),
+	"Легендарное зоны 1 — закреплено D81 (521.25)"
 )
+check(
+	near(ThrowRules.BossIncome(1), 521.25 / FloorRules.ExpectedMult("Legendary") * 8 * (Throw.IncomeK[1] or 1), 1e-6),
+	"босс зоны 1 на крыше — от закреплённых 521.25 (D81)"
+)
+check(ThrowRules.LegendaryBase(3) > ThrowRules.LegendaryBase(2), "зоны 2–3: 3 × Эпическое")
 check(
 	near(ThrowRules.BossIncome(4), 13860 / FloorRules.ExpectedMult("Legendary") * 8 * Throw.IncomeK[4], 1e-6),
 	"босс = Легендарное на Золотом этаже своей зоны"

@@ -37,7 +37,7 @@ local POSES = {
 	"dizzy",
 }
 local COLLECTIONS = {
-	[1] = { Common = 8, Rare = 8, Epic = 4 },
+	[1] = { Common = 6 }, -- Свалка: пачка 1 из 5, D81
 	[2] = { Common = 12, Rare = 10, Epic = 8 },
 	[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- D57
 }
@@ -76,9 +76,9 @@ for boss, want in COLLECTIONS do
 			got.Rare or 0,
 			got.Epic or 0,
 			got.Legendary or 0,
-			want.Common,
-			want.Rare,
-			want.Epic,
+			want.Common or 0,
+			want.Rare or 0,
+			want.Epic or 0,
 			want.Legendary or 0
 		)
 	)
@@ -567,7 +567,14 @@ do
 		end
 	end
 	local incomeOk = income.Growth == 3.2 and income.LegendaryOfEpic == 3 and income.SecretOfLegendary == 3
-	for boss = 1, 3 do
+	-- D81: у босса 1 закреплён только средний доход Легендарного (доход босса на крыше), боссы 2–3 — по Items
+	local row1 = income.ByBoss[1]
+	local only1 = true
+	for key in row1 do
+		only1 = only1 and key == "Legendary"
+	end
+	incomeOk = incomeOk and only1 and row1.Legendary == 521.25
+	for boss = 2, 3 do
 		incomeOk = incomeOk and next(income.ByBoss[boss]) == nil
 	end
 	local worst = 0

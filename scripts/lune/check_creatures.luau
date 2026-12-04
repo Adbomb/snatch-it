@@ -4,6 +4,9 @@
 -- босса 3 в Config/Items (12 / 10 / 8, доход, размер = габариты живого существа); сборка Util/ItemFactory: каждый
 -- Motor6D и Weld сходятся с местом своего блока (Transform = покой), низ существа — на низе корня, лицо — вперёд (−Z),
 -- скрытой подставки нет; анимации по ролям в любой момент — конечные повороты без смещений больше пробных.
+-- Свалка (босс 1, D78, D81): монстры assets/models/monsters/junk/<id> из Config/Items — те же проверки скелета и сборки
+-- (роли, блоков 8–40, родители раньше детей, клипы), в коллекции босса 1 (kind Creature, доход > 0, вес по правилу
+-- D58, размер = габариты), у босса 1 появляются только они (20 чудес света убраны, D81).
 -- Запуск из корня репозитория: lune run scripts/lune/check_creatures.luau.
 
 local fs = require("@lune/fs")
@@ -43,6 +46,35 @@ for boss, src in { [3] = index3, [4] = index4, [5] = index5 } do
 		table.insert(index.items, item)
 	end
 end
+-- Свалка (босс 1): индекса D54 нет — запись из rig.json монстра (без подставки, yaw 0); модель без строки Items — следующая
+-- пачка, ещё не в игре
+local JUNK = "assets/models/monsters/junk"
+local junkIds = {}
+for _, name in fs.readDir(JUNK) do
+	local id = name:match("^(.+)%.rig%.json$")
+	if id then
+		table.insert(junkIds, id)
+	end
+end
+table.sort(junkIds)
+local junkCount = 0
+for _, id in junkIds do
+	if Items[id] == nil then
+		print("  —    " .. id .. ": модель Свалки ещё без строки Items (не в игре)")
+		continue
+	end
+	local model = serde.decode("json", fs.readFile(("%s/%s.rig.json"):format(JUNK, id)))
+	junkCount += 1
+	table.insert(index.items, {
+		id = id,
+		boss = 1,
+		rarity = model.rarity,
+		rig = ("%s/%s.rig.json"):format(JUNK, id),
+		stand_policy = "none",
+		parts = {},
+	})
+end
+check(junkCount > 0, ("Свалка: монстров в игре %d"):format(junkCount))
 
 print("· скелеты и коллекция")
 local byRarity = {}
@@ -54,8 +86,8 @@ for _, item in index.items do
 		continue
 	end
 	local file = serde.decode("json", fs.readFile(item.rig or ("assets/models/art/%s.rig.json"):format(id)))
-	-- монстр D78 (пилот П0): скелет из его клипов (assets/models/monsters/pilot/<id>.anim.json), без подставки
-	local pilotPath = ("assets/models/monsters/pilot/%s.anim.json"):format(id)
+	-- монстр D78 (пилот П0, Свалка): скелет из его клипов (assets/models/monsters/<набор>/<id>.anim.json), без подставки
+	local pilotPath = ("assets/models/monsters/%s/%s.anim.json"):format(if item.boss == 1 then "junk" else "pilot", id)
 	local pilot = rig.Clips ~= nil and fs.isFile(pilotPath)
 	if pilot then
 		local anim = serde.decode("json", fs.readFile(pilotPath))
@@ -65,6 +97,10 @@ for _, item in index.items do
 		end
 	end
 	check(not rig.Clips or pilot, id .. ": у скелета с клипами есть клипы пилота D78")
+	check(
+		item.boss ~= 1 or pilot,
+		id .. ": у монстра Свалки скелет с клипами (CreatureRigs.Clips)"
+	)
 	check(#rig.Order == #file.order, id .. ": части = rig.json")
 	local blocks = 0
 	for _, name in rig.Order do
@@ -75,10 +111,10 @@ for _, item in index.items do
 			id .. "." .. name .. ": родитель"
 		)
 		check(CreatureAnim.Roles[spec.role] ~= nil, id .. "." .. name .. ": роль " .. tostring(spec.role))
-		-- у босса 4 части упорядочены «родитель раньше детей» (у босса 3 ноги раньше туловища — крепятся к корню, как
-		-- утверждено; не менялось)
+		-- у боссов 1, 4, 5 части упорядочены «родитель раньше детей» (у босса 3 ноги раньше туловища — крепятся к корню,
+		-- как утверждено; не менялось)
 		check(
-			item.boss < 4 or spec.parent == nil or table.find(rig.Order, spec.parent) < table.find(rig.Order, name),
+			item.boss == 3 or spec.parent == nil or table.find(rig.Order, spec.parent) < table.find(rig.Order, name),
 			id .. "." .. name .. ": родитель раньше в Order (ItemFactory.buildCreature)"
 		)
 		blocks += #spec.blocks
@@ -90,7 +126,11 @@ for _, item in index.items do
 	local standHidden = rig.Parts.Stand and rig.Parts.Stand.hidden == true
 	check(
 		pilot and rig.Parts.Stand == nil or standHidden == (item.stand_policy ~= "keep"),
-		id .. ": подставка по правилу D54 (" .. item.stand_policy .. ")" .. (if pilot then " — у D78 её нет" else "")
+		id
+			.. ": подставка по правилу D54 ("
+			.. item.stand_policy
+			.. ")"
+			.. (if pilot then " — у D78 её нет" else "")
 	)
 	for _, extra in if pilot then {} else item.hide_with_stand or {} do
 		check(
@@ -110,6 +150,11 @@ for _, item in index.items do
 		if item.boss >= 4 then
 			check(def.income == item.income, id .. ": доход = каталог (D57, D64)")
 			check(def.weight == item.weight, id .. ": вес = каталог (D58)")
+		elseif item.boss == 1 then -- Свалка: вес по правилу D58 — наибольший габарит (D81 п.3)
+			local big = math.max(rig.Size.X, rig.Size.Y, rig.Size.Z)
+			local want = if big > 3.2 then "Heavy" elseif big > 2.2 then "Medium" else "Light"
+			check(def.weight == want, ("%s: вес %s по правилу D58 (%s)"):format(id, def.weight, want))
+			check(def.source == "существо Свалки", id .. ": существо Свалки")
 		end
 		-- прозрачные части (желе, купол — босс 5): прозрачность из индекса дошла до скелета
 		for _, part in if pilot then {} else item.parts do -- у D78 части свои, прозрачных нет
@@ -126,7 +171,30 @@ for _, item in index.items do
 		byRarity[item.boss][def.rarity] = (byRarity[item.boss][def.rarity] or 0) + 1
 	end
 end
-local b3, b4, b5 = byRarity[3] or {}, byRarity[4] or {}, byRarity[5] or {}
+local b1, b3, b4, b5 = byRarity[1] or {}, byRarity[3] or {}, byRarity[4] or {}, byRarity[5] or {}
+check(b1.Common == junkCount and junkCount > 0, ("Свалка: %d Common пачки 1 (D81)"):format(junkCount))
+local active1 = 0
+for _, def in Items do
+	if def.boss == 1 and not def.legacy then
+		active1 += 1
+	end
+end
+check(
+	active1 == junkCount,
+	("у босса 1 появляются только монстры Свалки (%d из %d)"):format(
+		junkCount,
+		active1
+	)
+)
+for _, id in { "Moai", "Sunflowers", "StarryNight", "TRexSkeleton", "TutMask", "GreatWave" } do
+	check(Items[id] == nil, id .. ": чудо света убрано из игры (D81)")
+end
+for _, id in { "FolkWhistle", "PaintedTray", "NestingDoll", "RockingHorse" } do
+	check(
+		Items[id] and Items[id].legacy == true,
+		id .. ": промыслы D38 — только для старых сохранений"
+	)
+end
 check(b3.Common == 12 and b3.Rare == 10 and b3.Epic == 8, "босс 3: 12 Common, 10 Rare, 8 Epic")
 check(
 	b4.Common == 12 and b4.Rare == 9 and b4.Epic == 6 and b4.Legendary == 3,
@@ -214,7 +282,14 @@ for _, item in index.items do
 	-- лицо вперёд: у головы, клюва или туловища центр масс блоков смещён к −Z корня
 	local face = root:FindFirstChild("Head") or root:FindFirstChild("Beak") or root:FindFirstChild("Face")
 	if face then
-		front = (root.CFrame:PointToObjectSpace(face.CFrame.Position)).Z
+		-- у монстра D78 — центр меша головы, а не точка вращения: голова-крышка Кастрюли-жабы на петле сзади
+		local spec = CreatureRigs[id].Parts[face.Name]
+		local at = if CreatureRigs[id].Clips
+				and spec
+				and spec.center
+			then face.CFrame:PointToWorldSpace(spec.center)
+			else face.CFrame.Position
+		front = (root.CFrame:PointToObjectSpace(at)).Z
 		check(front <= 0.25, ("%s: голова не сзади (z %.2f)"):format(id, front))
 	end
 end
@@ -388,22 +463,26 @@ do
 	for _, item in index.items do
 		local rig = CreatureRigs[item.id]
 		local def = Items[item.id]
-		-- сколько суставов поворачивается больше чем на 3° за 6 с (у босса стоя и на ходу, на постаменте, в руках)
+		-- сколько суставов двигается за 6 с (у босса стоя и на ходу, на постаменте, в руках): поворот больше 3° или
+		-- сдвиг больше 0.05 стада (моргание веками Lids и брови в клипах D78 — сдвиг, а не поворот; D81, Кастрюля-жаба:
+		-- голова-крышка на петле только приоткрывается, зато жаба моргает)
 		local moving = {}
 		for _, case in { { "Wander", false }, { "Wander", true }, { "Calm", false }, { "Held", false } } do
-			local first, swing = {}, {}
+			local first, swing, shift = {}, {}, {}
 			local out = {}
 			for k = 0, 90 do
 				CreatureAnim.Transforms(rig, 777, T0 + k / 15, case[1], case[2], 0, out, Vector3.new(0, 0, 5))
 				for name, cf in out do
 					first[name] = first[name] or cf
-					local _, angle = (first[name]:Inverse() * cf):ToAxisAngle()
+					local rel = first[name]:Inverse() * cf
+					local _, angle = rel:ToAxisAngle()
 					swing[name] = math.max(swing[name] or 0, math.deg(math.abs(angle)))
+					shift[name] = math.max(shift[name] or 0, rel.Position.Magnitude)
 				end
 			end
 			local n = 0
-			for _, a in swing do
-				if a > 3 then
+			for name, a in swing do
+				if a > 3 or shift[name] > 0.05 then
 					n += 1
 				end
 			end

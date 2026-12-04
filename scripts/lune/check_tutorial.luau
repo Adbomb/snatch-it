@@ -72,17 +72,17 @@ local function v3(items, extra)
 end
 
 print("· миграция v3 → v4")
-local onSlot = v3({ a = { id = "Moai", place = "slot", slot = 1, rot = 0 } })
+local onSlot = v3({ a = { id = "JunkCanCrab", place = "slot", slot = 1, rot = 0 } })
 check(load(onSlot) and onSlot.schema == 4, "экспонат на постаменте: мигрировал")
 check(onSlot.tutorial.step == "Done" and onSlot.tutorial.migrated == true, "  обучение засчитано")
 check(
 	onSlot.tutorial.uid == nil and not TutorialRules.IsProtected(onSlot, "a"),
 	"  без стартового существа и защиты"
 )
-local inStorage = v3({ b = { id = "Moai", place = "storage" } })
+local inStorage = v3({ b = { id = "JunkCanCrab", place = "storage" } })
 load(inStorage)
 check(inStorage.tutorial.step == "Done", "только в инвентаре — засчитано")
-local pendingOnly = v3({ c = { id = "Moai", place = "storage", pending = "t1", from = 5 } })
+local pendingOnly = v3({ c = { id = "JunkCanCrab", place = "storage", pending = "t1", from = 5 } })
 load(pendingOnly)
 check(
 	pendingOnly.tutorial.step == "Intro",
@@ -97,7 +97,7 @@ check(
 local empty = v3({})
 load(empty)
 check(empty.tutorial.step == "Intro" and empty.schema == 4, "пусто — обучение")
-local v2 = { schema = 2, coins = 5, items = { d = { id = "Moai", place = "slot", slot = 1 } }, stats = {} }
+local v2 = { schema = 2, coins = 5, items = { d = { id = "JunkCanCrab", place = "slot", slot = 1 } }, stats = {} }
 load(v2)
 check(v2.schema == 4 and v2.tutorial.step == "Done", "v2 → v3 → v4 за одну загрузку")
 
@@ -110,8 +110,8 @@ check(
 )
 local done = v3({})
 load(done)
-done.tutorial = { step = "Done", itemId = "Moai", uid = "start", placed = true }
-done.items.start = { id = "Moai", place = "slot", slot = 1 }
+done.tutorial = { step = "Done", itemId = "JunkCanCrab", uid = "start", placed = true }
+done.items.start = { id = "JunkCanCrab", place = "slot", slot = 1 }
 load(done)
 check(
 	done.schema == 4 and done.tutorial.step == "Done" and TutorialRules.IsProtected(done, "start"),
@@ -128,7 +128,7 @@ check(
 )
 -- профиль v4 с начатым с нуля обучением и своим предметом: при схеме шаблона 5 миграция обучения не повторяется
 local v4intro =
-	{ schema = 4, items = { a = { id = "Moai", place = "storage" } }, tutorial = { step = "Intro" }, stats = {} }
+	{ schema = 4, items = { a = { id = "JunkCanCrab", place = "storage" } }, tutorial = { step = "Intro" }, stats = {} }
 check(
 	not load(v4intro) and v4intro.tutorial.step == "Intro" and v4intro.schema == 4,
 	"профиль v4 миграцию обучения второй раз не проходит (схема шаблона новее)"
@@ -137,8 +137,8 @@ check(
 print("· старый сервер сохранил профиль v4 со схемой 3")
 local rolled = {
 	schema = 3,
-	items = { start = { id = "Moai", place = "slot", slot = 1 } },
-	tutorial = { step = "Done", itemId = "Moai", uid = "start", placed = true },
+	items = { start = { id = "JunkCanCrab", place = "slot", slot = 1 } },
+	tutorial = { step = "Done", itemId = "JunkCanCrab", uid = "start", placed = true },
 	lovibums = { L1 = { Boom = 4 } },
 	stats = {},
 }
@@ -151,7 +151,8 @@ check(
 	TutorialRules.IsProtected(rolled, "start") and rolled.lovibums.L1.Boom == 4,
 	"защита и Ловибумы на месте"
 )
-local carrying = { schema = 3, items = {}, tutorial = { step = "Carry", itemId = "Moai", uid = "u7" }, stats = {} }
+local carrying =
+	{ schema = 3, items = {}, tutorial = { step = "Carry", itemId = "JunkCanCrab", uid = "u7" }, stats = {} }
 load(carrying)
 check(
 	carrying.tutorial.step == "Carry" and carrying.tutorial.uid == "u7",
@@ -159,7 +160,7 @@ check(
 )
 
 print("· изменение записи обучения (SetTutorial)")
-local rec = { tutorial = { step = "Catch", itemId = "Moai", uid = "u1" }, items = {} }
+local rec = { tutorial = { step = "Catch", itemId = "JunkCanCrab", uid = "u1" }, items = {} }
 local t = TutorialRules.Normalize(rec)
 check(not TutorialRules.Apply(t, rec.items, { uid = "u2" }), "uid второй раз не меняется")
 check(
@@ -174,20 +175,20 @@ check(
 	"placed без записи предмета — нельзя"
 )
 check(TutorialRules.Apply(t, rec.items, { step = "Battle" }) and t.step == "Battle", "вперёд на шаг")
-rec.items.u1 = { id = "Moai", place = "slot", slot = 2 }
+rec.items.u1 = { id = "JunkCanCrab", place = "slot", slot = 2 }
 check(
 	TutorialRules.Apply(t, rec.items, { placed = true }) and t.placed == true,
 	"placed при записи предмета"
 )
-local bad = { tutorial = { step = "Ghost", itemId = "Moai", uid = "u9" }, items = {} }
+local bad = { tutorial = { step = "Ghost", itemId = "JunkCanCrab", uid = "u9" }, items = {} }
 TutorialRules.Normalize(bad)
 check(
-	bad.tutorial.uid == "u9" and bad.tutorial.itemId == "Moai" and bad.tutorial.step == "Catch",
+	bad.tutorial.uid == "u9" and bad.tutorial.itemId == "JunkCanCrab" and bad.tutorial.step == "Catch",
 	"испорченный шаг: существо и uid целы"
 )
 local twice = {
-	tutorial = { step = "Carry", itemId = "Moai", uid = "u3" },
-	items = { u3 = { id = "Moai", place = "slot", slot = 1 } },
+	tutorial = { step = "Carry", itemId = "JunkCanCrab", uid = "u3" },
+	items = { u3 = { id = "JunkCanCrab", place = "slot", slot = 1 } },
 }
 TutorialRules.Normalize(twice)
 check(
@@ -224,19 +225,21 @@ print("· запись обучения в порядке")
 local broken = { tutorial = { step = "Nope", itemId = 5, uid = {} }, items = {} }
 TutorialRules.Normalize(broken)
 check(broken.tutorial.step == "Intro" and broken.tutorial.itemId == nil, "испорченная — с начала")
-local lost = { tutorial = { step = "Income", itemId = "Moai", uid = "u1", placed = true }, items = {} }
+local lost = { tutorial = { step = "Income", itemId = "JunkCanCrab", uid = "u1", placed = true }, items = {} }
 TutorialRules.Normalize(lost)
 check(
 	lost.tutorial.step == "Carry" and lost.tutorial.uid == "u1",
 	"Income без предмета — снова Carry тем же uid"
 )
-local ok =
-	{ tutorial = { step = "Income", itemId = "Moai", uid = "u1", placed = true }, items = { u1 = { id = "Moai" } } }
+local ok = {
+	tutorial = { step = "Income", itemId = "JunkCanCrab", uid = "u1", placed = true },
+	items = { u1 = { id = "JunkCanCrab" } },
+}
 TutorialRules.Normalize(ok)
 check(ok.tutorial.step == "Income", "Income с предметом — как было")
 
 print("· защита стартового существа")
-local data = { tutorial = { step = "Done", itemId = "Moai", uid = "start", placed = true }, items = {} }
+local data = { tutorial = { step = "Done", itemId = "JunkCanCrab", uid = "start", placed = true }, items = {} }
 check(TutorialRules.IsProtected(data, "start"), "стартовый uid защищён")
 check(
 	not TutorialRules.IsProtected(data, "other"),

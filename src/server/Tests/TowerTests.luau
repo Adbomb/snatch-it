@@ -216,23 +216,23 @@ function TowerTests.Register(test: (string, (any, any, any) -> ()) -> (), h: { [
 		function(A, B)
 			enable(A)
 			enable(B)
-			local a1 = give(A, "Moai")
+			local a1 = give(A, "JunkCanCrab")
 			build(A, a1)
-			local a2 = give(A, "Moai")
+			local a2 = give(A, "JunkCanCrab")
 			local ok, reason = TowerService.Build(A, a2, { quiet = true })
 			check(
 				not ok and reason and string.find(reason, "уже есть"),
-				"второй Moai построен: " .. tostring(reason)
+				"второй JunkCanCrab построен: " .. tostring(reason)
 			)
-			check(TowerRules.IsDuplicate(DataService.GetData(A), a2), "второй Moai не повтор")
+			check(TowerRules.IsDuplicate(DataService.GetData(A), a2), "второй JunkCanCrab не повтор")
 			check(ItemRegistry.Get(a2).state == "Stored" and #order(A) == 1, "повтор изменил башню")
-			local b1 = give(B, "Moai")
+			local b1 = give(B, "JunkCanCrab")
 			build(B, b1)
 			check(
-				#order(B) == 1 and ItemRegistry.GetFloor(B.UserId, "Moai") == b1,
-				"у B нет своего этажа Moai"
+				#order(B) == 1 and ItemRegistry.GetFloor(B.UserId, "JunkCanCrab") == b1,
+				"у B нет своего этажа JunkCanCrab"
 			)
-			check(ItemRegistry.GetFloor(A.UserId, "Moai") == a1, "этаж A изменился")
+			check(ItemRegistry.GetFloor(A.UserId, "JunkCanCrab") == a1, "этаж A изменился")
 			invariants(A)
 			invariants(B)
 		end
@@ -296,7 +296,7 @@ function TowerTests.Register(test: (string, (any, any, any) -> ()) -> (), h: { [
 			local data = DataService.GetData(A)
 			-- чужой, поддельный, слишком длинный uid
 			enable(B)
-			local foreign = give(B, "Moai")
+			local foreign = give(B, "JunkCanCrab")
 			check(not TowerService.Build(A, foreign, { quiet = true }), "построен чужой предмет")
 			check(
 				not TowerService.Build(A, "нет-такого", { quiet = true }),
@@ -305,7 +305,7 @@ function TowerTests.Register(test: (string, (any, any, any) -> ()) -> (), h: { [
 			check(not TowerService.Build(A, string.rep("x", 200), { quiet = true }), "длинный uid")
 			check(not TowerService.Build(A, 42, { quiet = true }), "uid-число")
 			-- pending, legacy, без дохода, неизвестный
-			local pend = give(A, "TRexSkeleton")
+			local pend = give(A, "PocketDragon")
 			data.items[pend].pending = "проверка"
 			check(not TowerService.Build(A, pend, { quiet = true }), "построен pending")
 			data.items[pend].pending = nil
@@ -417,9 +417,9 @@ function TowerTests.Register(test: (string, (any, any, any) -> ()) -> (), h: { [
 			local function put(uid: string, id: string, place: string, slot: number?)
 				data.items[uid] = { id = id, mods = {}, place = place, slot = slot, rot = 0, acquiredAt = 1 }
 			end
-			put("m1", "Moai", "slot", 1)
-			put("m2", "Moai", "slot", 2)
-			put("m3", "Moai", "storage")
+			put("m1", "JunkCanCrab", "slot", 1)
+			put("m2", "JunkCanCrab", "slot", 2)
+			put("m3", "JunkCanCrab", "storage")
 			put("t1", "GoldenThrone", "slot", 3)
 			if LEGACY then
 				put("lg", LEGACY, "slot", 4)
@@ -433,7 +433,10 @@ function TowerTests.Register(test: (string, (any, any, any) -> ()) -> (), h: { [
 				#order(A) == 2 and order(A)[1] == "m1" and order(A)[2] == "t1",
 				"этажи после миграции"
 			)
-			check(TowerRules.IsDuplicate(data, "m2") and TowerRules.IsDuplicate(data, "m3"), "повторы Moai")
+			check(
+				TowerRules.IsDuplicate(data, "m2") and TowerRules.IsDuplicate(data, "m3"),
+				"повторы JunkCanCrab"
+			)
 			check(LEGACY == nil or data.items.lg.builtAt == nil, "legacy стал этажом")
 			local after = 0
 			for uid, r in data.items do
@@ -775,7 +778,7 @@ function TowerTests.Register(test: (string, (any, any, any) -> ()) -> (), h: { [
 			local floor = give(A, "GoldenThrone")
 			build(A, floor)
 			local dup = give(A, "GoldenThrone")
-			local free = give(A, "Moai")
+			local free = give(A, "JunkCanCrab")
 			A:ClearSent()
 			InventoryService.Sync(A)
 			local list = lastInventory(A)

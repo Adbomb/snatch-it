@@ -225,9 +225,9 @@ do
 	end
 	local UID, ID, AT = "stolen", "t1", 1000
 	local RECORD =
-		{ id = "Moai", mods = {}, place = "slot", slot = 2, rot = 0, acquiredAt = 1, source = "boss", boss = 1 }
+		{ id = "JunkCanCrab", mods = {}, place = "slot", slot = 2, rot = 0, acquiredAt = 1, source = "boss", boss = 1 }
 	local THIEF_RECORD =
-		{ id = "Moai", mods = {}, place = "storage", rot = 0, source = "raid", from = OWNER, acquiredAt = AT }
+		{ id = "JunkCanCrab", mods = {}, place = "storage", rot = 0, source = "raid", from = OWNER, acquiredAt = AT }
 
 	-- Профиль: живые данные, сохранённые данные и «снимок в очереди» (сохранение, начатое раньше, ещё не записано).
 	local function newProfile(items)
@@ -370,7 +370,7 @@ do
 		local old = AT
 		local now = AT + TransferJournal.MarkerTtl + 1
 		local data = {
-			items = { kept = { id = "Moai", pending = "p1" } },
+			items = { kept = { id = "JunkCanCrab", pending = "p1" } },
 			transfersIn = { gone = { uid = "x", at = old }, p1 = { uid = "kept", at = old }, j1 = { uid = "y", at = old } },
 			transfersOut = { out1 = { uid = "z", at = old } },
 		}
@@ -400,7 +400,7 @@ do
 
 	-- Жертва ещё в живой сессии, которая могла не сохранить удаление: ждём, а не отбираем у вора.
 	local pendingData = {
-		items = { [UID] = { id = "Moai", pending = ID, from = OWNER, acquiredAt = AT } },
+		items = { [UID] = { id = "JunkCanCrab", pending = ID, from = OWNER, acquiredAt = AT } },
 		transfersIn = { [ID] = { uid = UID, at = AT } },
 	}
 	local wait = TransferJournal.Resolve({}, pendingData, AT + 10, function()
@@ -417,7 +417,7 @@ do
 		"несвежее сохранение без метки не подтверждает"
 	)
 	check(
-		TransferJournal.Confirmed(grant, { items = { [UID] = { id = "Moai" } }, transfersIn = { [ID] = {} } }),
+		TransferJournal.Confirmed(grant, { items = { [UID] = { id = "JunkCanCrab" } }, transfersIn = { [ID] = {} } }),
 		"сохранение с меткой и записью подтверждает"
 	)
 end

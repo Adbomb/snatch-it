@@ -108,7 +108,7 @@ end
 
 section("обычный профиль без башни")
 do
-	local data = profile({ a = record("Moai"), b = record("Moai", { place = "slot", slot = 1 }) })
+	local data = profile({ a = record("JunkCanCrab"), b = record("JunkCanCrab", { place = "slot", slot = 1 }) })
 	local before = deepCopy(data)
 	local report = TowerRules.Normalize(data, Items)
 	check(
@@ -121,23 +121,23 @@ end
 section("постройка, повторы, отказы")
 do
 	local data = profile({
-		m1 = record("Moai"),
-		m2 = record("Moai"),
+		m1 = record("JunkCanCrab"),
+		m2 = record("JunkCanCrab"),
 		t1 = record("GoldenThrone"),
-		leg = record(legacyId or "Moai"),
-		draft = record(draftId or "Moai"),
+		leg = record(legacyId or "JunkCanCrab"),
+		draft = record(draftId or "JunkCanCrab"),
 		unk = record("NoSuchItem"),
-		pend = record("TRexSkeleton", { pending = "tr-1" }),
+		pend = record("PocketDragon", { pending = "tr-1" }),
 		shown = record("SpaceHelmet", { place = "slot", slot = 2 }),
 	})
 	local ok = TowerRules.CanBuild(data, "m1", Items)
-	check(ok, "первый Moai строится")
+	check(ok, "первый JunkCanCrab строится")
 	TowerRules.AddFloor(data, "m1", 100)
 	check(TowerRules.IndexOf(data, "m1") == 1 and data.items.m1.builtAt == 100, "этаж 1 = m1, builtAt")
 	local ok2, why2 = TowerRules.CanBuild(data, "m2", Items)
 	check(
 		not ok2 and why2 and string.find(why2, "уже есть"),
-		"второй Moai — отказ (вид уже стоит)"
+		"второй JunkCanCrab — отказ (вид уже стоит)"
 	)
 	check(TowerRules.IsDuplicate(data, "m2"), "m2 — повтор")
 	check(not TowerRules.IsDuplicate(data, "m1"), "этаж — не повтор")
@@ -159,7 +159,7 @@ do
 	TowerRules.AddFloor(data, "t1", 101)
 	check(TowerRules.Check(data, Items), "инварианты после двух построек")
 	-- у другого игрока тот же вид — свой этаж
-	local other = profile({ x = record("Moai") })
+	local other = profile({ x = record("JunkCanCrab") })
 	check(TowerRules.CanBuild(other, "x", Items), "другой игрок строит тот же вид")
 end
 
@@ -204,10 +204,10 @@ end
 section("миграция v5 → v6")
 do
 	local data = profile({
-		a = record("Moai", { place = "slot", slot = 1 }),
-		b = record("Moai", { place = "slot", slot = 2 }),
-		c = record("Moai"),
-		d = record(legacyId or "Moai", { place = "slot", slot = 3 }),
+		a = record("JunkCanCrab", { place = "slot", slot = 1 }),
+		b = record("JunkCanCrab", { place = "slot", slot = 2 }),
+		c = record("JunkCanCrab"),
+		d = record(legacyId or "JunkCanCrab", { place = "slot", slot = 3 }),
 		e = record("NoSuchItem", { place = "slot", slot = 4 }),
 		f = record("GoldenThrone", { place = "slot", slot = 5 }),
 	})
@@ -217,14 +217,14 @@ do
 	local order = TowerRules.Order(data)
 	check(
 		#order == 2 and order[1] == "a" and order[2] == "f",
-		"этажи: Moai (место 1), Золотой трон"
+		"этажи: JunkCanCrab (место 1), Золотой трон"
 	)
 	for uid, r in data.items do
 		check(r.place == "storage" and r.slot == nil, "после миграции " .. uid .. " в инвентаре")
 	end
 	check(
 		TowerRules.IsDuplicate(data, "b") and TowerRules.IsDuplicate(data, "c"),
-		"второй и третий Moai — повторы"
+		"второй и третий JunkCanCrab — повторы"
 	)
 	check(TowerRules.Check(data, Items), "инварианты после миграции")
 	local after = deepCopy(data)
@@ -242,11 +242,11 @@ end
 section("починка испорченного профиля")
 do
 	local data = profile({
-		a = record("Moai", { builtAt = 1 }),
-		b = record("Moai", { builtAt = 2 }), -- второй этаж того же вида
+		a = record("JunkCanCrab", { builtAt = 1 }),
+		b = record("JunkCanCrab", { builtAt = 2 }), -- второй этаж того же вида
 		c = record("GoldenThrone", { builtAt = 3 }), -- этаж вне порядка
-		d = record("TRexSkeleton", { builtAt = 4, pending = "tr" }), -- передаётся
-		e = record(legacyId or "Moai", { builtAt = 5 }), -- без дохода
+		d = record("PocketDragon", { builtAt = 4, pending = "tr" }), -- передаётся
+		e = record(legacyId or "JunkCanCrab", { builtAt = 5 }), -- без дохода
 		f = record("SpaceHelmet", { builtAt = 6, place = "slot", slot = 7 }), -- этаж на постаменте
 	})
 	data.tower = { v = 1, order = { "a", "ghost", "a", "b", "d", 7, "f" } }
@@ -273,7 +273,7 @@ do
 	local again = TowerRules.Normalize(data, Items)
 	check(not again.changed and deepEqual(snap, data), "повторный Normalize ничего не меняет")
 	-- нечитаемая башня
-	local broken = profile({ x = record("Moai", { builtAt = 1 }) })
+	local broken = profile({ x = record("JunkCanCrab", { builtAt = 1 }) })
 	broken.tower = "мусор"
 	TowerRules.Normalize(broken, Items)
 	check(

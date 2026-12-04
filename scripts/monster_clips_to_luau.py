@@ -1,6 +1,7 @@
-"""Клипы монстров D78 (пилот П0) → src/shared/Config/MonsterClips/<ID>/ (init.luau + модуль на клип).
+"""Клипы монстров D78 (пилот П0, Свалка) → src/shared/Config/MonsterClips/<ID>/ (init.luau + модуль на клип).
 
-Вход — assets/models/monsters/pilot/<ID>.anim.json (scripts/blender/pilot_prod/clips.py): idle / run / walk / struggle,
+Вход — assets/models/monsters/<набор>/<ID>.anim.json (наборы SETS: pilot, junk; все модели папки;
+scripts/blender/pilot_prod/clips.py): idle / run / walk / struggle,
 кадры [x, y, z, qx, qy, qz, qw] — Transform Motor6D в осях Roblox, система сустава в покое без поворота в точке
 rest.pivots. Формат модулей — как у клипов боссов (Config/Boss5YetiClips): data по кадрам, части по Order, кватернион
 и сдвиг у частей из moved; разбирает Shared/BossClips.Get. Order и точки вращения скелета (Config/CreatureRigs) берёт
@@ -17,14 +18,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from boss4_to_luau import LIMIT, lua_str, num, quat_canon, write  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PILOT = os.path.join(ROOT, "assets", "models", "monsters", "pilot")
+MONSTERS_DIR = os.path.join(ROOT, "assets", "models", "monsters")
 OUT = os.path.join(ROOT, "src", "shared", "Config", "MonsterClips")
-MONSTERS = ("DevourerVending", "CanteenCamel", "CanScorpion")
+SETS = ("pilot", "junk")  # наборы монстров: пилот П0, Свалка (Э3) — папки assets/models/monsters/<набор>/
 MODULE = {"idle": "Idle", "run": "Run", "walk": "Walk", "struggle": "Struggle"}
 MOVED_EPS = 5e-4  # сдвиг меньше — часть только поворачивается
 
 
-def clip_module(cid, name, clip, order, fps):
+def monsters():
+    """[(набор, ID)] — все <ID>.anim.json наборов SETS (ID по алфавиту внутри набора)."""
+    out = []
+    for kit in SETS:
+        folder = os.path.join(MONSTERS_DIR, kit)
+        ids = sorted(f[: -len(".anim.json")] for f in os.listdir(folder) if f.endswith(".anim.json"))
+        assert ids, f"{kit}: нет ни одного .anim.json в {folder}"
+        out += [(kit, cid) for cid in ids]
+    return out
+
+
+def clip_module(kit, cid, name, clip, order, fps):
     frames = clip["frames"]
     assert clip["loop"], f"{cid}/{name}: ожидался цикл"
     assert len(frames) == round(clip["duration"] * fps), f"{cid}/{name}: кадров {len(frames)} ≠ длительность × {fps}"
@@ -43,7 +55,7 @@ def clip_module(cid, name, clip, order, fps):
     speed = clip.get("ground_speed")
     text = "\n".join([
         f"-- Клип «{clip['title']}» монстра {cid} (D78, Config/CreatureRigs). Сгенерировано scripts/monster_clips_to_luau.py",
-        f"-- из assets/models/monsters/pilot/{cid}.anim.json — руками не править. data: по кадрам, в каждом — части по",
+        f"-- из assets/models/monsters/{kit}/{cid}.anim.json — руками не править. data: по кадрам, в каждом — части по",
         "-- Order: кватернион qx, qy, qz, qw, а у частей из moved ещё сдвиг x, y, z — Transform сустава; groundSpeed —",
         "-- скорость опоры клипа, стад/с (у шага и бега; стопы не скользят при этой скорости). Ни от чего не зависит.",
         "",
@@ -69,8 +81,8 @@ def clip_module(cid, name, clip, order, fps):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    for cid in MONSTERS:
-        anim = json.load(open(os.path.join(PILOT, f"{cid}.anim.json"), encoding="utf-8"))
+    for kit, cid in monsters():
+        anim = json.load(open(os.path.join(MONSTERS_DIR, kit, f"{cid}.anim.json"), encoding="utf-8"))
         order, fps = anim["order"], anim["fps"]
         assert set(anim["clips"]) == set(MODULE), f"{cid}: клипы {sorted(anim['clips'])}"
         seen = set()
@@ -81,9 +93,9 @@ def main():
         folder = os.path.join(OUT, cid)
         os.makedirs(folder, exist_ok=True)
         for name, mod in MODULE.items():
-            text, moved = clip_module(cid, name, anim["clips"][name], order, fps)
+            text, moved = clip_module(kit, cid, name, anim["clips"][name], order, fps)
             write(os.path.join(folder, mod + ".luau"), text)
-            print(f"{cid:16s} {name:9s} кадров {len(anim['clips'][name]['frames']):3d}, со сдвигом {len(moved):2d}, "
+            print(f"{cid:18s} {name:9s} кадров {len(anim['clips'][name]['frames']):3d}, со сдвигом {len(moved):2d}, "
                   f"{len(text):6d} знаков")
         loaders = "\n".join(f"\t{n} = function()\n\t\treturn require(script.{m})\n\tend," for n, m in MODULE.items())
         write(os.path.join(folder, "init.luau"), "\n".join([

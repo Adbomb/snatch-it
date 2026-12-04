@@ -1106,7 +1106,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   `assets/models/monsters/pilot/pilot_ids.json`). Привязка: `scripts/monster_clips_to_luau.py` → `Config/MonsterClips/<ID>`;
   `scripts/creature_rigs_to_luau.py` — если есть файлы пилота, скелет по клипам (Order и родители — anim.json, без
   подставки, точка вращения — `rest.pivots`, center пересчитан, Clips, ClipSpeed, EyeCam, один блок на часть);
-  `scripts/pilot_bind.py` — карты, меши (старые строки частей убираются), Looks. Скорпион: в модели L = −X, в клипах
+  `scripts/pilot_bind.py` — карты, меши (старые строки частей убираются), Looks; `--set junk` — пачки Свалки
+  (`assets/models/monsters/junk/junk_ids.json`), `--remove <ID…>` — убрать предметы из привязки (D81: чудеса). Скорпион: в модели L = −X, в клипах
   L = +X — имена скелета по клипам, меш берётся у части с другой буквой (`model_name`).
 - **Анимация.** `CreatureAnim.Transforms` у рига с `Clips` — клипы, а не роли (`clipTransforms`): постамент и этаж —
   покой (темп 1), у босса — шаг или бег по скорости, мини-игра — покой и бег только на рывке (> `CLIP.Dash`), побег —

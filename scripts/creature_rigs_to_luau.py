@@ -1,6 +1,7 @@
-"""Скелеты и Part-версия живых существ боссов 3 (D54, D55) и 4 (D57, D58) → src/shared/Config/CreatureRigs.luau и
-строки коллекций для src/shared/Config/Items.luau (между метками «-- D55: коллекция босса 3 (сгенерировано…)» и
-«-- D57: коллекция босса 4 (сгенерировано…)»).
+"""Скелеты и Part-версия живых существ боссов 3 (D54, D55), 4 (D57, D58), 5 (D64) и монстров D78 (пилот П0, Свалка)
+→ src/shared/Config/CreatureRigs.luau и строки коллекций для src/shared/Config/Items.luau (между метками
+«-- D55: коллекция босса 3 (сгенерировано…)», «-- D57: коллекция босса 4 (сгенерировано…)», «-- D64: …» и
+«-- D78: коллекция Свалки (сгенерировано…)»).
 
 Босс 3: assets/models/art/Boss3Creatures.index.json (части, роли, пробные позы, поворот yaw, правила подставки D54),
 <id>.rig.json, Boss3Creatures.parts.json (блоки, scripts/blender/creature_parts.py) и docs/CATALOG.md (названия,
@@ -8,6 +9,9 @@
 Босс 4: то же из assets/models/art/boss4/ (Boss4Creatures.index.json — scripts/build_boss4_index.py,
 Boss4Creatures.parts.json — creature_parts.py --boss 4); доход (D57) и вес (D58) — из каталога, вес не
 пересчитывается; части упорядочены «родитель раньше детей» (ItemFactory.buildCreature идёт по Order).
+Монстры D78: assets/models/monsters/<набор>/<id>.rig.json, .anim.json, .colors.json (наборы MONSTER_SETS: pilot —
+существа боссов 3–4 с прежними ID, junk — Свалка, босс 1). Коллекция Свалки — по разделу «## Босс 1» каталога
+(название, редкость, доход, вес D81), функция creature1 в Items; нет файла монстра из каталога — ошибка.
 Оси Roblox; модель собирается в осях скелета (лицо к +Z, низ подставки на y = 0), игра поворачивает её на 180°,
 чтобы лицо смотрело вперёд (−Z). Lift — низ живого существа (без скрытой подставки), Size — его габариты в покое.
 Роль части (строка D54) → ключ анимации (Shared/CreatureAnim).
@@ -121,7 +125,10 @@ def parents_first(order, parts):
     return out
 
 
-PILOT = os.path.join(REPO, "assets", "models", "monsters", "pilot")
+BEGIN1 = "-- D78: коллекция Свалки (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
+END1 = "-- D78: конец коллекции Свалки"
+MONSTERS = os.path.join(REPO, "assets", "models", "monsters")
+MONSTER_SETS = ("pilot", "junk")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1)
 # Скорпион-лейка: в модели (rig.json, меши) левая сторона — −X, в клипах — +X. Имена скелета — как в клипах, а деталь
 # берётся у части модели с другой буквой стороны (ArmUpperL клипа ← ArmUpperR модели). Только здесь и в привязке мешей.
 SIDE_SWAP = {"CanScorpion"}
@@ -136,15 +143,28 @@ def model_name(item_id, name):
     return f"{m.group(1)}{'R' if m.group(2) == 'L' else 'L'}{m.group(3)}" if m else name
 
 
-def pilot_entry(item_id, lines):
-    """Монстр D78 (пилот П0): скелет из assets/models/monsters/pilot/<id>.rig.json и .anim.json, клипы —
+def monster_files(item_id):
+    """Пути rig / anim / colors монстра D78 в его наборе (папка, где лежит <id>.rig.json); None — монстра нет."""
+    for kit in MONSTER_SETS:
+        folder = os.path.join(MONSTERS, kit)
+        if os.path.exists(os.path.join(folder, f"{item_id}.rig.json")):
+            return {k: os.path.join(folder, f"{item_id}.{k}.json") for k in ("rig", "anim", "colors")}
+    return None
+
+
+def pilot_entry(item_id, lines, required=False):
+    """Монстр D78 (пилот П0, Свалка): скелет из assets/models/monsters/<набор>/<id>.rig.json и .anim.json, клипы —
     Config/MonsterClips/<id> (scripts/monster_clips_to_luau.py). Order и родители — из клипов (без корня Root: Body
     крепится к корню предмета), точка вращения — покой клипов (rest.pivots), меш остаётся на месте (center = точка
     модели + её center − точка клипа). Part-версия — один блок на часть цветом части (<id>.colors.json,
     pilot_prod/part_colors.py). EyeCam — точка глаз (сцена поимки «глазами»), смещение от точки вращения части.
-    Возвращает (size, main_color) для строки Items или None, если файлов пилота нет."""
-    paths = {k: os.path.join(PILOT, f"{item_id}.{k}.json") for k in ("rig", "anim", "colors")}
-    if not all(os.path.exists(p) for p in paths.values()):
+    Возвращает (size, main_color) для строки Items или None, если файлов монстра нет (required — тогда ошибка:
+    у Свалки нет прежней модели, без colors.json существо пропало бы из коллекции молча)."""
+    paths = monster_files(item_id)
+    missing = [p for p in (paths or {}).values() if not os.path.exists(p)] if paths else [f"{item_id}.rig.json"]
+    if missing:
+        if required:
+            raise SystemExit(f"{item_id}: нет файлов монстра D78: {', '.join(missing)}")
         return None
     rig, anim, colors = (json.load(open(paths[k], encoding="utf-8")) for k in ("rig", "anim", "colors"))
     order, parents, rest = anim["order"], anim["parents"], anim["rest"]["pivots"]
@@ -207,7 +227,7 @@ def pilot_entry(item_id, lines):
     lines.append(f'		EyeCam = {{ part = "{eye_part}", at = V({", ".join(num(c) for c in at)}), '
                  f"pitch = {num(eye['pitch_deg'])} }},")
     lines.append("	},")
-    print(f"CreatureRigs: {item_id} — пилот D78 ({len(order)} частей, клипы, EyeCam {eye_part})")
+    print(f"CreatureRigs: {item_id} — монстр D78 ({len(order)} частей, клипы, EyeCam {eye_part})")
     return size, max(volume, key=volume.get)
 
 
@@ -221,9 +241,9 @@ COLLECTIONS = [  # босс, папка моделей, раздел катал�
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     lines = [
-        "-- Живые существа боссов 3 «Крысиный король» (D55, данные D54), 4 «Сфинкс-лежебока» (D57, D58) и 5",
-        "-- «Йети-коллекционер» (D64; transparency — прозрачная часть, желе и купол): скелет, роли",
-        "-- частей и Part-версия до импорта",
+        "-- Живые существа боссов 3 «Крысиный король» (D55, данные D54), 4 «Сфинкс-лежебока» (D57, D58), 5",
+        "-- «Йети-коллекционер» (D64; transparency — прозрачная часть, желе и купол) и монстры Свалки (босс 1, D78, D81):",
+        "-- скелет, роли частей и Part-версия до импорта",
         "-- мешей. Сгенерировано scripts/creature_rigs_to_luau.py — руками не править. Оси Roblox, стады; модель в осях",
         "-- скелета: лицо к +Z, низ подставки на y = 0 (игра поворачивает на 180°: лицо вперёд, −Z). Parts: родитель,",
         "-- точка вращения (pivot), роль (ключ Shared/CreatureAnim), пробная поза D54 (demo — градусы XYZ в осях модели,",
@@ -233,7 +253,8 @@ def main():
         "-- «особого внимания» (головы трёхголовой крысы, створки сейфа, корона императора…) — SPECIAL_ROLES генератора.",
         "-- Yaw — поворот корпуса к зрителю (D54: суставы анимировать в осях, повёрнутых на него).",
         "-- Lift — низ живого существа над низом подставки, Size — его габариты. Монстры D78 (пилот П0: Автомат-пожиратель,",
-        "-- Верблюжонок-фляга, Скорпион-лейка) — без подставки, со своими клипами: Clips (Config/MonsterClips), ClipSpeed —",
+        "-- Верблюжонок-фляга, Скорпион-лейка; Свалка — в конце списка) — без подставки, со своими клипами: Clips",
+        "-- (Config/MonsterClips), ClipSpeed —",
         "-- скорость опоры шага и бега (стад/с), EyeCam — точка глаз (часть, смещение от её точки вращения, наклон взгляда).",
         "-- Зависит от Config/MonsterClips.",
         "",
@@ -247,6 +268,7 @@ def main():
         items_text = collection(boss, art, catalog(*cat_range) if cat_range else None, begin, end, fn, lines,
                                 items_text)
         total += 1
+    items_text = junk_collection(lines, items_text)
     lines += ["}", ""]
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
@@ -342,6 +364,32 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
         raise SystemExit(f"В Items.luau нет меток коллекции босса {boss}")
     print(f"CreatureRigs: босс {boss} — {len(index['items'])}")
     return items_text[:items_text.index(begin)] + "\n".join(item_lines) + items_text[items_text.index(end) + len(end):]
+
+def junk_collection(lines, items_text):
+    """Коллекция Свалки (босс 1, D78, D81): монстры раздела «## Босс 1» каталога по порядку номеров — скелет и клипы
+    из assets/models/monsters/junk (pilot_entry, файлы обязательны), строки creature1 между метками BEGIN1 / END1."""
+    cat = catalog("## Босс 1", "## Босс 2")
+    if not cat:
+        raise SystemExit("docs/CATALOG.md: в разделе «## Босс 1» нет строк коллекции Свалки")
+    item_lines = [BEGIN1]
+    for item_id, c in sorted(cat.items(), key=lambda kv: kv[1]["n"]):
+        size, main_color = pilot_entry(item_id, lines, required=True)
+        weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
+        item_lines.append(
+            f"creature1(\"{item_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
+            f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
+    item_lines.append(END1)
+    folder = os.path.join(MONSTERS, "junk")
+    models = sorted(f[: -len(".rig.json")] for f in os.listdir(folder) if f.endswith(".rig.json"))
+    extra = [i for i in models if i not in cat]
+    if extra:  # модель готова, но в каталоге её ещё нет — в игру не входит (следующая пачка ждёт чисел D81)
+        print(f"CreatureRigs: Свалка — модели без строки каталога пропущены: {', '.join(extra)}")
+    if BEGIN1 not in items_text or END1 not in items_text:
+        raise SystemExit("В Items.luau нет меток коллекции Свалки")
+    print(f"CreatureRigs: Свалка (босс 1) — {len(cat)}")
+    head, tail = items_text[:items_text.index(BEGIN1)], items_text[items_text.index(END1) + len(END1):]
+    return head + "\n".join(item_lines) + tail
+
 
 if __name__ == "__main__":
     main()
