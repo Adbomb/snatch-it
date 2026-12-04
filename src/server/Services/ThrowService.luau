@@ -122,6 +122,18 @@ local function pool(zone: number, rarity: string): { string }
 	return {}
 end
 
+-- Редкости, которые при выпадении становятся rarity (своя и те, которых в коллекции зоны нет): для «1 из N».
+local function rolledInto(zone: number, rarity: string): { string }
+	local out = {}
+	for _, rolled in Rarities.Order do
+		local list = pool(zone, rolled)
+		if #list > 0 and Items[list[1]].rarity == rarity then
+			table.insert(out, rolled)
+		end
+	end
+	return out
+end
+
 -- Есть ли в зоне хоть одно существо (уровни без коллекции бросать нельзя).
 function ThrowService.ZoneReady(zone: number): boolean
 	return #pool(zone, Rarities.Order[#Rarities.Order]) > 0
@@ -300,7 +312,9 @@ local function resolve(session: Session, quality: number)
 	rarity = Items[itemId].rarity -- если редкости в коллекции не было — выпала ближайшая ниже
 	local floor = ThrowRules.RollFloor(rarity, luck, kind, random())
 	local boss = ThrowRules.IsBoss(random())
-	local chance = ThrowRules.Chance(zone, luck, kind, rarity, floor)
+	-- пустой список — существо не из пула зоны (ForceItem в Studio): шанс своей редкости, как раньше
+	local rolled = rolledInto(zone, rarity)
+	local chance = ThrowRules.Chance(zone, luck, kind, rarity, floor, if #rolled > 0 then rolled else nil)
 	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, floor) ~= nil
 	local income = IncomeService.Of(itemId, floor)
 	local price = ThrowRules.SellPrice(income)

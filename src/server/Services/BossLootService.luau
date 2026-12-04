@@ -343,8 +343,8 @@ end
 
 function BossLootService.Init(world: Folder)
 	for id, def in Items do
-		if def.legacy then
-			continue -- прежние предметы — только для старых сохранений
+		if def.legacy or def.noDrop then
+			continue -- прежние предметы — только для старых сохранений; noDrop — модель на переделке, не выставляется
 		end
 		pools[def.boss] = pools[def.boss] or {}
 		pools[def.boss][def.rarity] = pools[def.boss][def.rarity] or {}

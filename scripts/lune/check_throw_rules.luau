@@ -385,6 +385,24 @@ check(
 	"Common на Алмазном — 0.052 %"
 )
 check(ThrowRules.OneIn(ThrowRules.Chance(5, 1, nil, "Common", "Diamond")) == 1923, "1 из 1 923")
+do -- в коллекции зоны нет Rare и Epic — они выпадают как Common: веса складываются (D81, зона 1 — только Common)
+	local w = ThrowRules.CreatureWeights(1, 1, nil)
+	local merged = ThrowRules.Chance(1, 1, nil, "Common", nil, { "Common", "Rare", "Epic" })
+	check(
+		near(merged, w[1] + w[2] + w[3], 1e-12),
+		"откат редкости: веса Common, Rare, Epic складываются"
+	)
+	check(
+		near(
+			ThrowRules.Chance(1, 1, nil, "Common", "Gold", { "Common", "Rare", "Epic" }),
+			merged * ThrowRules.FloorWeights("Common", 1, nil)[table.find(FloorRarity.Order, "Gold")],
+			1e-12
+		),
+		"откат редкости: этаж — по выпавшей редкости"
+	)
+	check(ThrowRules.Chance(1, 1, nil, "Common") == w[1], "без rolled — только своя редкость")
+	check(ThrowRules.Chance(1, 1, nil, "Common", nil, { "Нет" }) == 0, "rolled с мусором — 0")
+end
 check(
 	ThrowRules.Chance(1, 1, "Mega", "Secret") == 0 and ThrowRules.OneIn(0) == math.huge,
 	"закрытая редкость — шанса нет"

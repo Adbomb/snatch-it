@@ -1,7 +1,8 @@
 -- Модели произведений искусства (D39, D40): меш из Blender (импорт FBX в Studio даёт MeshId) и карты
 -- SurfaceAppearance (загружены, assets/textures/art/IDS.md). size — габариты модели в игре (оси Roblox), turn — поворот
 -- меша вокруг вертикали после импорта, чтобы лицо смотрело вперёд (−Z, LookVector). Нет mesh — меш ещё не загружен,
--- предмет показывается заготовкой из Config/Items. Исходники: scripts/blender/art_wonders.py, assets/models/art/.
+-- предмет показывается заготовкой из Config/Items. Исходники: assets/models/art/ (чудеса D40 убраны из игры, D81);
+-- существа D78 — Creatures ниже (части-меши; привязка scripts/pilot_bind.py, Свалка — --set junk).
 -- Ни от чего не зависит.
 
 export type ItemModel = {

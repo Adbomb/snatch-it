@@ -59,6 +59,7 @@ local VaultService = require(Server.Services.VaultService)
 local CharacterGroups = require(Server.Util.CharacterGroups)
 local MuseumLayout = require(ReplicatedStorage.Shared.Config.MuseumLayout)
 local FloorRarity = require(ReplicatedStorage.Shared.Config.FloorRarity)
+local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
@@ -2951,7 +2952,15 @@ test(
 	function()
 		local missing = {}
 		for id, def in Items do
-			if def.boss == 1 and not def.legacy and not ItemFactory.HasModel(id) then
+			-- существо (D78) строится мешами всех видимых частей (CreatureMeshCount), предмет — одним мешем (HasModel)
+			local visible = 0
+			for _, spec in (CreatureRigs[id] or { Parts = {} }).Parts do
+				visible += if spec.hidden then 0 else 1
+			end
+			local built = if CreatureRigs[id]
+				then ItemFactory.CreatureMeshCount(id) == visible and visible > 0
+				else ItemFactory.HasModel(id)
+			if def.boss == 1 and not def.legacy and not built then
 				table.insert(missing, id)
 			end
 		end
@@ -4627,6 +4636,28 @@ test(
 				"удача по глубине"
 			)
 			check(result.oneIn == ThrowRules.OneIn(result.chance) and result.chance > 0, "«1 из N»")
+			-- D81: в зоне 1 выпадают только Common — любая выпавшая редкость становится Common, шанс существа = 1, «1 из N»
+			-- считается по этажу (откат редкости, ThrowService.rolledInto)
+			local onlyCommon = true
+			for _, def in Items do
+				if
+					def.boss == 1
+					and not def.legacy
+					and not def.noDrop
+					and def.income > 0
+					and def.rarity ~= "Common"
+				then
+					onlyCommon = false
+				end
+			end
+			if onlyCommon then
+				local wood =
+					ThrowRules.FloorWeights("Common", result.luck, "Boom")[table.find(FloorRarity.Order, "Wood")]
+				check(
+					math.abs(result.chance - wood) < 1e-9,
+					("откат редкости не учтён: %s ≠ %s"):format(result.chance, wood)
+				)
+			end
 			check(
 				result.record == true and A:GetAttribute("ThrowRecord") == math.floor(result.distance + 0.5),
 				"рекорд"
@@ -4713,13 +4744,19 @@ test(
 				"мусор вместо уровня"
 			)
 			check(stockOf(A, 1, "Boom") == 1, "отказы списали Ловибум")
-			-- уровень Ловибума — потолок: сила на зону 10, Ловибум уровня 1 — конец зоны 1, удача ×2
+			-- уровень Ловибума — потолок: сила на зону 10, Ловибум уровня 1 — конец зоны 1; удача — по месту покоя после
+			-- отката (разброс, владелец 2026-12-02): у самого конца зоны, не дальше отката Throw.Scatter.Roll
 			DataService.GetData(A).strength = 1e12
 			throwRolls(0.1, 0, 0, 0.9)
 			local capped = throwOnce(A, 1, "Boom", true)
+			local rollBack = Throw.Scatter.Roll[2] / MapLayout.ZoneLength(1)
+			check(capped.zone == 1, "уровень 1 улетел дальше зоны 1")
 			check(
-				capped.zone == 1 and capped.depth == 1 and capped.luck == 2,
-				"уровень 1 улетел дальше зоны 1"
+				capped.depth >= 1 - rollBack - 1e-6 and math.abs(capped.luck - ThrowRules.Luck(capped.depth)) < 1e-9,
+				("потолок: место покоя не у конца зоны (глубина %s, удача %s)"):format(
+					capped.depth,
+					capped.luck
+				)
 			)
 			check(
 				capped.distance == ThrowRules.Mark(2),

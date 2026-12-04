@@ -272,19 +272,26 @@ function ThrowRules.IsBoss(roll: number): boolean
 end
 
 -- Шанс сочетания «существо редкости creatureRarity на этаже floorRarity» в зоне при удаче и виде Ловибума, доля
--- 0…1. Без floorRarity — шанс редкости существа.
+-- 0…1. Без floorRarity — шанс редкости существа. rolled — выпавшие редкости, которые в зоне становятся creatureRarity
+-- (в коллекции зоны нет своей редкости — выпадает ближайшая ниже, ThrowService.pool): их веса складываются; без
+-- rolled — только своя.
 function ThrowRules.Chance(
 	zone: number,
 	luck: number?,
 	kind: string?,
 	creatureRarity: string,
-	floorRarity: string?
+	floorRarity: string?,
+	rolled: { string }?
 ): number
-	local i = table.find(Rarities.Order, creatureRarity)
-	if not i then
+	if not table.find(Rarities.Order, creatureRarity) then
 		return 0
 	end
-	local p = ThrowRules.CreatureWeights(zone, luck, kind)[i]
+	local weights = ThrowRules.CreatureWeights(zone, luck, kind)
+	local p = 0
+	for _, rarity in rolled or { creatureRarity } do
+		local i = table.find(Rarities.Order, rarity)
+		p += if i then weights[i] else 0
+	end
 	if floorRarity == nil then
 		return p
 	end

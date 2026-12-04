@@ -15,8 +15,9 @@
   босса) → `assets/models/Art_Boss<N>.fbx` (меш `Art_<id>` на предмет; Blender z вверх, лицо в −y, низ на z = 0) и
   карты `assets/textures/art/<id>_{color,normal}.png` для SurfaceAppearance (шероховатость общая). Предпросмотр в
   Studio — EditableMesh из `<id>.json` (оси Roblox) через временный модуль `src/server/__Preview`.
-  Коллекция босса 1 «Музей чудес» (D40) — `scripts/blender/art_wonders.py`: FBX на каждый предмет
-  `assets/models/art/<id>.fbx`. Картина: `Art.paint_image` (изображение спереди в окно холста, пропорции сохраняются)
+  Прежняя коллекция босса 1 «Музей чудес» (D40) — `scripts/blender/art_wonders.py`: FBX на каждый предмет
+  `assets/models/art/<id>.fbx`; с D81 (2026-12-04) убрана из игры, файлы остались — зона 1 теперь «Свалка» (D78,
+  монстры, `pilot_bind.py --set junk`). Картина: `Art.paint_image` (изображение спереди в окно холста, пропорции сохраняются)
   и `uv_boost` (остров холста в развёртке крупнее: ≈ 500 × 650 пикселей на карте 1024²); исходники картин и их права —
   `assets/art_sources/` (`SOURCES.md`). Рамы ровняются по сетке квадратов D39 (планки 0.44–0.5, центры на шаге 0.6).
 - Боссы (D40): `scripts/blender/boss<N>_<имя>.py` на тех же инструментах. Модель из подвижных частей (`Art.group`):
@@ -715,7 +716,8 @@
   заготовка из Items. `Server/Looks/*.model.json` — шаблоны карт (Rojo; `scripts/make_looks.py` из ItemModels и
   BossModels): свойства карт SurfaceAppearance скрипт игры задать не может. MeshId после импорта —
   `scripts/bind_meshes.py <json>` (json — имена MeshPart импорта → MeshId).
-- Предметы у боссов (D37, D38): `Config/Items` — коллекции босса 1 «Музей чудес» (20, D40, `wonder`) и босса 2
+- Предметы у боссов (D37, D38): `Config/Items` — коллекции босса 1 «Свалка» (D78/D81: монстры `creature1`, пачками;
+  20 чудес D40 убраны из игры) и босса 2
   «Музей безумных находок» (30, D42, `find`; до импорта — заготовки), черновые 3–10 (вид — заготовка), прежние
   предметы боссов 1–2 — `legacy` (только для старых сохранений);
   `Progression.BossLoot` — шансы по группам боссов. `Services/BossLootService` — слоты `MapLayout.ArtSlotPoints()`
@@ -1008,7 +1010,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   внутри модели интерьера на месте хитбокса, `ScaleTo(Scale)`, без столкновений; у корня `ItemUid` и `TowerFloor` —
   `CreatureController` оживляет её спокойной позой, хитбокс (`TowerHitbox`) пропускает. Превью теперь с суставами и
   сваркой (во ViewportFrame не мешают).
-- **Темы.** `Shared/Floors/init` — THEMES { GoldenThrone, TRexSkeleton, SpaceHelmet }, `Floors.ExhibitAt(theme, cfg)`
+- **Темы.** `Shared/Floors/init` — THEMES { GoldenThrone, SpaceHelmet; TRexSkeleton — в архиве с D81 },
+  `Floors.ExhibitAt(theme, cfg)`
   → (CFrame верха подставки с поворотом, масштаб); у темы `shell`, `exhibit`, `decor(cfg, ctx, tier)`. Общие детали —
   `Floors/Kit`: стены с проёмами-объединениями и поясами цвета (строки по высоте, слияние одинаковых), стекло в
   толще стены, двери лифта в нише задней стены (площадка лифта пуста), пояса, кромка плиты, потолок, пол, каркас
@@ -1065,9 +1068,10 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   и средний размер ≥ 0.9 → Props (кольца), иначе гладкое; накладки `slab`/`chamfer` ≥ 0.9 в плоскости → квадраты;
   узкие грани Props < 0.5 → гладкая. Якоря-«невидимки» симметричны (фасад ±30, зал ±17/±16), чтобы центр рисунка
   совпадал с целой координатой этажа.
-- **Вещи на утверждённых этажах (2026-11-21, «да, перевести»).** 13 утверждённых этажей (GoldenThrone, TRexSkeleton,
-  SpaceHelmet, Colosseum, MagicMushroom, GoldenMic, Moai, TutMask, TerracottaWarrior, StatueOfLiberty, GoldenGamepad,
-  CrystalDino, TrophyBurger) пересобраны с Props, архитектура не тронута: `B.Floor(..., keep_arch=True)` выключает
+- **Вещи на утверждённых этажах (2026-11-21, «да, перевести»; D81 — темы чудес TRexSkeleton, Colosseum, Moai, TutMask,
+  TerracottaWarrior, StatueOfLiberty в архиве `floor_bind_meshes.py` ARCHIVED).** 13 утверждённых этажей (GoldenThrone,
+  TRexSkeleton, SpaceHelmet, Colosseum, MagicMushroom, GoldenMic, Moai, TutMask, TerracottaWarrior, StatueOfLiberty,
+  GoldenGamepad, CrystalDino, TrophyBurger) пересобраны с Props, архитектура не тронута: `B.Floor(..., keep_arch=True)` выключает
   автоматическую разводку, на кольца уходят только тела в участках `F.objects(True)` … `F.objects(False)` (у эталонов
   GoldenThrone/TRex/Space — своя `objects()`); в участке гладкие и брусковые тела (FS/IS, FR/IR) толщиной ≥ 0.25 и
   средним размером ≥ 0.6 идут в FP/IP (`floorkit.FORCE_THICK/FORCE_MID`), ткань (Quiet) и стекло — как были. Пустые
