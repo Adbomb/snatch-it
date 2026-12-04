@@ -11,6 +11,7 @@
 сравнения и как предложение коду: x, y, z в локальных координатах зоны, turn). Модели «только для листа»
 (мезы зоны 2 — по спецификации строит ModelBuilder) пишутся в <папка листов>/preview_models и не загружаются.
 Запуск: blender --background --factory-startup --python scripts/blender/canyon_plants.py -- <репо> <папка листов> [зоны]
+[only=Модель,Модель] (only — пересобрать только эти модели, остальные FBX и записи манифеста остаются)
 Зависит от canyon_mesh (та же папка), bpy, numpy.
 """
 
@@ -39,6 +40,11 @@ def sq(cx, cz, h, y0, y1):
 
 def ell(cx, cy, cz, rx, ry, rz):
     return lambda X, Y, Z: ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 + ((Z - cz) / rz) ** 2 <= 1.0
+
+
+def cushion(cx, cy, cz, rx, ry, rz, p=2.0):
+    """Эллипсоид с показателем p по высоте: p > 2 — «подушка» (бок круче, верх и низ площе)."""
+    return lambda X, Y, Z: ((X - cx) / rx) ** 2 + ((Z - cz) / rz) ** 2 + np.abs((Y - cy) / ry) ** p <= 1.0
 
 
 def dome(cx, cz, r, y0, h, p=2.0):
@@ -81,11 +87,30 @@ class Model:
 # ---- зона 1 ------------------------------------------------------------------------------------------------------
 
 
+def puff(M, cx, cy, cz, R, ry, m, rng, n, ball=0.4, core=0.78, p=2.0, clip=()):
+    """Пышный ярус «из шаров» (D82 п.3): ядро-эллипсоид и n круглых шаров по ободу (край — гребешками, низ
+    подворачивается внутрь), сверху — шар-купол. Габарит по горизонтали — R, по высоте — ±ry. Всё ступенями кубиков
+    решётки, гладких шаров нет. core — доля радиуса ядра (больше — ровнее край), p — показатель ядра по высоте
+    (cushion)."""
+    M.s(AND(cushion(cx, cy, cz, R * core, ry, R * core, p), *clip), m)
+    a0 = rng.uniform(0, 2 * math.pi)
+    for i in range(n):
+        a = a0 + 2 * math.pi * i / n + rng.uniform(-0.2, 0.2)
+        rb = R * ball * rng.uniform(0.92, 1.08)
+        d = R - rb
+        y = cy + ry * rng.uniform(-0.1, 0.12)
+        M.s(AND(ell(cx + math.cos(a) * d, y, cz + math.sin(a) * d, rb, min(ry * 0.9, rb * 0.95), rb), *clip), m)
+    M.s(AND(ell(cx, cy + ry * 0.35, cz, R * 0.56, ry * 0.66, R * 0.56), *clip), m)
+
+
 def tree_disc():
-    """Дерево-«шайбы»: ствол 3.6 с кольцами (валик 1.43 / бороздка 0.72, шаг 2.15), 3 яруса дисков 11.4 / 8.6 / 5.7."""
+    """Дерево зоны 1 (D82 п.3, кадр видео f0124): ствол 3.6 с кольцами (валик 1.43 / бороздка 0.72, шаг 2.15) и
+    пышная крона из 3 ярусов-подушек «из шаров» (замер f0124: ширины 1 : 0.8 : 0.58, высота яруса ≈ 0.45 ширины,
+    ярусы наплывают друг на друга, крона ≈ 11.4 × 10.8, низ кроны на 9.4). Имя модели прежнее — привязка не
+    меняется."""
     v = 0.715
-    M = Model(1, "TreeDisc", v, 6.2, 20.2, {1: ("Crown", "0C7500"), 2: ("Ridge", "4A0E00"), 3: ("Groove", "220100")})
-    trunk_top = 10.0
+    M = Model(1, "TreeDisc", v, 6.2, 20.6, {1: ("Crown", "2A9006"), 2: ("Ridge", "4A0E00"), 3: ("Groove", "220100")})
+    trunk_top = 12.0  # ствол уходит в нижний ярус
     y = 0.0
     while y < trunk_top:
         M.b(-1.79, 1.79, y, min(y + 2 * v, trunk_top), -1.79, 1.79, 2)
@@ -93,19 +118,16 @@ def tree_disc():
         if y < trunk_top:
             M.b(-1.43, 1.43, y, y + v, -1.43, 1.43, 3)
             y += v
-    y0 = trunk_top
-    for r, h in ((5.7, 5 * v), (4.3, 5 * v), (2.85, 4 * v)):
-        M.s(cyl(0, 0, r - v, y0, y0 + v), 1)
-        M.s(cyl(0, 0, r, y0 + v, y0 + h - v), 1)
-        M.s(cyl(0, 0, r - v, y0 + h - v, y0 + h), 1)
-        y0 += h
+    rng = np.random.default_rng(12)
+    for cy, R, ry, n in ((11.9, 5.7, 2.6, 6), (15.6, 4.6, 2.3, 6), (18.8, 3.3, 2.0, 5)):
+        puff(M, 0.0, cy, 0.0, R, ry, 1, rng, n, ball=0.34, core=0.9, p=3.0)
     return M
 
 
 def bush_pink(name, w, h, seed):
     """Куст с розовыми цветами: купол из ступеней, цветы-кубики 1.43."""
     v = 0.715
-    M = Model(1, name, v, w / 2 + 1, h + 1, {1: ("Leaves", "178100"), 2: ("Flowers", "B73A69")})
+    M = Model(1, name, v, w / 2 + 1, h + 1, {1: ("Leaves", "3A9A05"), 2: ("Flowers", "B73A69")})
     M.s(dome(0, 0, w / 2, 0, h, p=2.4), 1)
     rng = np.random.default_rng(seed)
     for _ in range(int(w * 0.9)):
@@ -255,43 +277,62 @@ def mesa(name, tiers, depth, length, preview=True):
 # ---- зона 3 ------------------------------------------------------------------------------------------------------
 
 
-def lumpy(M, c, r, m, rng, n, rr, clip=()):
-    """Пышный ком: ядро 0.75 эллипсоида и n комков радиуса rr по его поверхности (крона «из облачков», ступени
-    кубиков, без гладкого шара)."""
+def cumulus(M, c, r, m, rng, balls, clip=()):
+    """Крона-«облако» (D82 п.3, кадр f0450): купол, широкий у плоского низа, и крупные шары-клубы по верху и бокам
+    (balls — их число), между ними — мелкие комки «сладкой ваты». Габарит — полуоси r от центра низа c."""
     cx, cy, cz = c
     rx, ry, rz = r
-    M.s(AND(ell(cx, cy, cz, rx * 0.75, ry * 0.75, rz * 0.75), *clip), m)
-    for _ in range(n):
+    M.s(AND(ell(cx, cy + ry * 0.1, cz, rx * 0.86, ry * 0.86, rz * 0.86), *clip), m)
+    for i in range(balls):
+        # клубы ровно по куполу: угол вдоль длинной оси и подъём — по порядку, с разбросом
+        t = (i + 0.5) / balls
+        a = math.pi * (0.06 + 0.88 * t) + rng.uniform(-0.12, 0.12)
+        up = rng.uniform(0.25, 0.75)
+        k = rng.uniform(0.34, 0.42)
+        b = min(rx, rz) * k
+        dx = math.sin(a) * math.cos(up * math.pi / 2)
+        dz = -math.cos(a)
+        dy = math.sin(up * math.pi / 2)
+        n = np.array([dx, dy, dz])
+        n /= np.linalg.norm(n)
+        p = (cx - abs(n[0]) * (rx - b), cy + n[1] * (ry - b * 0.9), cz + n[2] * (rz - b))
+        M.s(AND(ell(*p, b, b * 0.9, b), *clip), m)
+    for _ in range(balls):
         d = rng.normal(size=3)
+        d[1] = abs(d[1])
         d /= np.linalg.norm(d)
-        k = rng.uniform(0.6, 0.85)
-        b = rng.uniform(*rr)
-        M.s(AND(ell(cx + d[0] * rx * k, cy + d[1] * ry * k, cz + d[2] * rz * k, b, b * 0.85, b), *clip), m)
+        b = rng.uniform(1.4, 2.2)
+        M.s(AND(ell(cx - abs(d[0]) * rx * 0.85, cy + d[1] * ry * 0.85, cz + d[2] * rz * 0.85, b, b * 0.85, b), *clip),
+            m)
+
+
+# шаг кубиков крон зоны 3: в видео ступени крон мельче блоков стены (f0450: ≈ 30 ступеней на крону пагоды Ø16)
+CROWN3_V = 1.0
 
 
 def cloud_tree(name, clear, top):
-    """Дерево-«облако»: плоская пышная крона из ступеней 1.33 (ширина 20 вдоль стены, вынос к оси 9.3 от стены),
-    ствол ≈ 1 блок у самой стены. Начало — у ствола; ствол стоит на 1.6 от стены (+X)."""
-    v = 4 / 3
+    """Дерево-«облако»: пышная крона-купол из клубов (D82 п.3; ширина 20 вдоль стены, вынос к оси 9.3 от стены,
+    высота top − clear), ствол ≈ 1 блок у самой стены. Начало — у ствола; ствол стоит на 1.6 от стены (+X)."""
+    v = CROWN3_V
     h = top - clear
-    M = Model(3, name, v, 11.5, top + 1, {1: ("Crown", "BD3A91"), 2: ("Trunk", "2F0913")})
+    M = Model(3, name, v, 11.5, top + 1, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
     M.b(-1.33, 1.33, 0, clear + 1.5, -1.33, 1.33, 2)
     back = lambda X, Y, Z: X <= 1.4  # noqa: E731 — крона не заходит в стену
     low = lambda X, Y, Z: Y >= clear  # noqa: E731
     rng = np.random.default_rng(int(clear * 10))
-    lumpy(M, (-3.6, clear + h * 0.48, 0.0), (6.0, h * 0.5, 10.0), 1, rng, 30, (2.0, 3.4), (back, low))
+    cumulus(M, (-3.4, clear, 0.0), (6.0, h, 10.0), 1, rng, 7, (back, low))
     return M
 
 
 def pagoda_tree():
-    """Дерево-«пагода»: 3 шара 1 : 0.6 : 0.4 (нижний Ø16) на коротком стволе."""
-    v = 4 / 3
-    M = Model(3, "TreePagoda", v, 8.6, 30.5, {1: ("Crown", "BD3A91"), 2: ("Trunk", "2F0913")})
+    """Дерево-«пагода» (D82 п.3, f0450): 3 пышных шара друг на друге, наплывом, 1 : 0.75 : 0.5 (нижний Ø16, замер
+    видео 1 : 0.7–0.83 : 0.3–0.57), у каждого — клубы по ободу и купол сверху; короткий ствол."""
+    v = CROWN3_V
+    M = Model(3, "TreePagoda", v, 8.6, 27.0, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
     M.b(-1.33, 1.33, 0, 4.0, -1.33, 1.33, 2)
     rng = np.random.default_rng(31)
-    lumpy(M, (0, 9.5, 0), (8.0, 7.0, 8.0), 1, rng, 26, (2.2, 3.4))
-    lumpy(M, (0, 19.6, 0), (4.8, 4.3, 4.8), 1, rng, 12, (1.6, 2.6))
-    lumpy(M, (0, 26.4, 0), (3.2, 3.2, 3.2), 1, rng, 7, (1.3, 2.0))
+    for cy, R, ry, n in ((8.4, 8.0, 6.0, 6), (16.1, 6.0, 4.6, 5), (22.3, 4.0, 3.4, 4)):
+        puff(M, 0.0, cy, 0.0, R, ry, 1, rng, n, ball=0.44)
     return M
 
 
@@ -441,7 +482,7 @@ def models_for(zone):
                 mesa("MesaSmall", [(2.0, 0), (2.0, 0.8), (1.7, 0.8)], 7.0, 9.0)]
     if zone == 3:
         return [cloud_tree("TreeCloudHigh", 12.3, 24.0), cloud_tree("TreeCloudLow", 5.0, 18.0), pagoda_tree(),
-                bush3("BushPink", 4.4, 3.5, "BD3A91"), bush3("BushGreen", 2.7, 1.6, "3C941A")]
+                bush3("BushPink", 4.4, 3.5, "EA51B6"), bush3("BushGreen", 2.7, 1.6, "3C941A")]
     if zone == 4:
         return [mushroom("M1", 6.5, 7.1, 3.7, "84272B", WHITE_NIGHT, WHITE_NIGHT, 2.0, 2 / 3),
                 mushroom("M2", 3.5, 3.9, 1.8, "B0002B", WHITE_NIGHT, WHITE_NIGHT, 1.2, 1 / 3, spots=0.3,
@@ -506,7 +547,8 @@ def place_list(zone):
     return out
 
 
-def run(repo, sheets, zones):
+def run(repo, sheets, zones, only=None):
+    """only — имена моделей: пересобрать только их (остальные FBX и записи манифеста не трогать)."""
     import json
 
     out_dir = os.path.join(repo, "assets", "models", "canyon", "plants")
@@ -519,10 +561,13 @@ def run(repo, sheets, zones):
            "models": [], "place": {}}
     if os.path.exists(man_path):
         old = json.load(open(man_path, encoding="utf-8"))
-        man["models"] = [m for m in old.get("models", []) if m["zone"] not in zones]
+        man["models"] = [m for m in old.get("models", [])
+                         if m["zone"] not in zones or (only and m["model"] not in only)]
         man["place"] = {k: v for k, v in old.get("place", {}).items() if int(k) not in zones}
     for zone in zones:
         for M in models_for(zone):
+            if only and M.name not in only:
+                continue
             C.reset()
             g = M.vox.grid()
             names = {k: f"Plant{zone}_{M.name}_{p[0]}" for k, p in M.parts.items()}
@@ -558,4 +603,7 @@ def run(repo, sheets, zones):
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1 :]
-    run(os.path.abspath(argv[0]), os.path.abspath(argv[1]), [int(a) for a in argv[2:]] or [1, 2, 3, 4])
+    rest = argv[2:]
+    only = {n for a in rest if a.startswith("only=") for n in a[5:].split(",")} or None
+    zones = [int(a) for a in rest if not a.startswith("only=")] or [1, 2, 3, 4]
+    run(os.path.abspath(argv[0]), os.path.abspath(argv[1]), zones, only)

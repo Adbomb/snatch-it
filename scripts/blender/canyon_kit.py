@@ -37,7 +37,7 @@ ZONES = {
     1: {  # §1.2–1.4, k = 1.43
         "b": 1.43,
         "parts": {1: ("Tone1", "471C01", "LegoSquaresDeep"), 2: ("Tone2", "2A0B00", "LegoSquaresDeep"),
-                  3: ("Holes", "1D0200", "LegoSquaresDeep"), 4: ("Layer", "076100", "LegoSquares")},
+                  3: ("Holes", "1D0200", "LegoSquaresDeep"), 4: ("Layer", "1F8A05", "LegoSquares")},
         "tiers": [(40.0, 40.0, 3.8), (55.73, 75.7, 3.8), (128.66, 179.4, 3.8)],  # (грань X, верх Y, слой)
         "lip": 0.3,
         "share1": 0.45,
@@ -49,9 +49,9 @@ ZONES = {
     },
     2: {  # §2.2–2.4, k = 1.384
         "b": 0.692,
-        "parts": {1: ("ToneA", "6A1D00", "LegoSquaresDeep"), 2: ("ToneB", "561200", "LegoSquaresDeep"),
-                  3: ("ToneC", "430800", "LegoSquaresDeep"), 4: ("Sand", "B05510", "LegoSquaresDeep"),
-                  5: ("Holes", "3C0500", "LegoSquaresDeep"), 6: ("Edge", "963600", "LegoSquaresDeep")},
+        "parts": {1: ("ToneA", "9E1000", "LegoSquaresDeep"), 2: ("ToneB", "820500", "LegoSquaresDeep"),
+                  3: ("ToneC", "660100", "LegoSquaresDeep"), 4: ("Sand", "B05510", "LegoSquaresDeep"),
+                  5: ("Holes", "3C0500", "LegoSquaresDeep"), 6: ("Edge", "982800", "LegoSquaresDeep")},
         "shares": (0.25, 0.45, 0.30),
         "lip": 0.35,
         "holes": {"per100": 1.35, "sizes": [((1, 1), 1.0)]},

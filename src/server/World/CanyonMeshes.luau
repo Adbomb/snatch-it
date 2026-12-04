@@ -40,7 +40,7 @@ CanyonMeshes.Walls = {
 		Layer = {
 			id = "rbxassetid://129827870319689",
 			center = Vector3.new(148.3, 99.22, 0),
-			color = "076100",
+			color = "1F8A05",
 			variant = "LegoSquares",
 		},
 		Tone1 = {
@@ -60,7 +60,7 @@ CanyonMeshes.Walls = {
 		Edge = {
 			id = "rbxassetid://93175462314257",
 			center = Vector3.new(148.325, 56.474, 0),
-			color = "963600",
+			color = "982800",
 			variant = "LegoSquaresDeep",
 		},
 		Holes = {
@@ -78,19 +78,19 @@ CanyonMeshes.Walls = {
 		ToneA = {
 			id = "rbxassetid://88964680584375",
 			center = Vector3.new(55.746, 40, 0),
-			color = "6A1D00",
+			color = "9E1000",
 			variant = "LegoSquaresDeep",
 		},
 		ToneB = {
 			id = "rbxassetid://111871191375160",
 			center = Vector3.new(148.5, 51.95, 0),
-			color = "561200",
+			color = "820500",
 			variant = "LegoSquaresDeep",
 		},
 		ToneC = {
 			id = "rbxassetid://96840888309118",
 			center = Vector3.new(56.571, 51.083, 0),
-			color = "430800",
+			color = "660100",
 			variant = "LegoSquaresDeep",
 		},
 	},
@@ -242,7 +242,7 @@ CanyonMeshes.Plants = {
 		Leaves = {
 			id = "rbxassetid://113032731379768",
 			center = Vector3.new(0, 1.666, 0),
-			color = "BD3A91",
+			color = "EA51B6",
 			variant = "LegoSquares",
 			height = 3.333,
 		},
@@ -258,7 +258,7 @@ CanyonMeshes.Plants = {
 		Leaves = {
 			id = "rbxassetid://84381249340899",
 			center = Vector3.new(0, 3.575, 0),
-			color = "178100",
+			color = "3A9A05",
 			variant = "LegoSquares",
 			height = 7.15,
 		},
@@ -274,7 +274,7 @@ CanyonMeshes.Plants = {
 		Leaves = {
 			id = "rbxassetid://126640772666515",
 			center = Vector3.new(0, 3.932, 0),
-			color = "178100",
+			color = "3A9A05",
 			variant = "LegoSquares",
 			height = 7.865,
 		},
@@ -689,31 +689,31 @@ CanyonMeshes.Plants = {
 	},
 	TreeCloudHigh = {
 		Crown = {
-			id = "rbxassetid://102175525779189",
-			center = Vector3.new(-4.002, 18, 0),
-			color = "BD3A91",
+			id = "rbxassetid://132096001044898",
+			center = Vector3.new(-4.5, 18, -0.5),
+			color = "EA51B6",
 			variant = "LegoSquares",
 			height = 12,
 		},
 		Trunk = {
-			id = "rbxassetid://109904008491640",
-			center = Vector3.new(-0.001, 6.667, -0.001),
+			id = "rbxassetid://125046765733928",
+			center = Vector3.new(0, 6.9, 0),
 			color = "2F0913",
 			variant = "LegoSquares",
-			height = 13.333,
+			height = 13.8,
 		},
 	},
 	TreeCloudLow = {
 		Crown = {
-			id = "rbxassetid://110051561418920",
-			center = Vector3.new(-4.668, 11.333, 0.667),
-			color = "BD3A91",
+			id = "rbxassetid://111343927528286",
+			center = Vector3.new(-5, 11, 0),
+			color = "EA51B6",
 			variant = "LegoSquares",
 			height = 12,
 		},
 		Trunk = {
-			id = "rbxassetid://134383752299777",
-			center = Vector3.new(-0.001, 3.25, -0.001),
+			id = "rbxassetid://108002509195474",
+			center = Vector3.new(0, 3.25, 0),
 			color = "2F0913",
 			variant = "LegoSquares",
 			height = 6.5,
@@ -721,11 +721,11 @@ CanyonMeshes.Plants = {
 	},
 	TreeDisc = {
 		Crown = {
-			id = "rbxassetid://126221241205469",
-			center = Vector3.new(0, 15.01, 0),
-			color = "0C7500",
+			id = "rbxassetid://94854375478495",
+			center = Vector3.new(-0.357, 15.015, 0),
+			color = "2A9006",
 			variant = "LegoSquares",
-			height = 10.02,
+			height = 11.44,
 		},
 		Groove = {
 			id = "rbxassetid://123778708476684",
@@ -735,27 +735,27 @@ CanyonMeshes.Plants = {
 			height = 7.15,
 		},
 		Ridge = {
-			id = "rbxassetid://121358018139292",
-			center = Vector3.new(0, 5, 0),
+			id = "rbxassetid://121061209882055",
+			center = Vector3.new(0, 4.648, 0),
 			color = "4A0E00",
 			variant = "LegoSquares",
-			height = 10,
+			height = 9.295,
 		},
 	},
 	TreePagoda = {
 		Crown = {
-			id = "rbxassetid://94323461281005",
-			center = Vector3.new(0, 16, 0),
-			color = "BD3A91",
+			id = "rbxassetid://105838733306393",
+			center = Vector3.new(-0.5, 14.5, 0),
+			color = "EA51B6",
 			variant = "LegoSquares",
-			height = 29.334,
+			height = 23,
 		},
 		Trunk = {
-			id = "rbxassetid://95296867886767",
-			center = Vector3.new(-0.001, 0.666, -0.001),
+			id = "rbxassetid://93211553920980",
+			center = Vector3.new(0, 1.5, 0),
 			color = "2F0913",
 			variant = "LegoSquares",
-			height = 1.333,
+			height = 3,
 		},
 	},
 	TreeTwoCrowns = {

@@ -28,7 +28,7 @@
    "zone": 1,
    "side": "R",
    "role": "Layer",
-   "color": "076100",
+   "color": "1F8A05",
    "material": "Plastic",
    "variant": "LegoSquares",
    "center": [
@@ -91,7 +91,7 @@
    "zone": 2,
    "side": "R",
    "role": "Edge",
-   "color": "963600",
+   "color": "982800",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -154,7 +154,7 @@
    "zone": 2,
    "side": "R",
    "role": "ToneA",
-   "color": "6A1D00",
+   "color": "9E1000",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -175,7 +175,7 @@
    "zone": 2,
    "side": "R",
    "role": "ToneB",
-   "color": "561200",
+   "color": "820500",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -196,7 +196,7 @@
    "zone": 2,
    "side": "R",
    "role": "ToneC",
-   "color": "430800",
+   "color": "660100",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [

@@ -482,6 +482,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 	end
 
 	-- Пол: клетка зоны, центральный столбец на оси, крайние неполные; ряды от входа; у входа на оси — тон 1.
+	-- Рельеф — квадраты без шашки 4 × 4 (K.FloorVariant, D82 п.4): мелкой клетки внутри клетки зоны нет.
 	do
 		local c, half = theme.cell, MapLayout.TrackHalf
 		local pos = {}
@@ -516,7 +517,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 						start - l,
 						start - l1,
 						color,
-						{ name = "Cell" }
+						{ name = "Cell", variant = K.FloorVariant }
 					)
 				)
 			end

@@ -114,6 +114,8 @@ CanyonThemes.Build = {
 	MeshBudget = 200, -- деталей на зону, когда меши стен загружены
 	Threshold = 0.5, -- подтёк — ниже низа плиты не меньше чем на полблока (§1.4)
 	Percentile = 0.15, -- низ плиты — 15-й процентиль низа зелёного по кромке (§1.4)
+	-- Пол зон 1–4 (D82 п.4): квадраты без шашки 4 × 4 — клетку пола даёт только cell и тона floor (Config/Textures)
+	FloorVariant = "LegoSquaresCanyon",
 }
 
 -- Режим «длинная зона» для листа сравнения (§8 п.4): вид зоны N повторён Copies раз, вне острова (вода до ±1500).
@@ -131,7 +133,7 @@ CanyonThemes.Zones = {
 		k = 1.43,
 		seed = 101,
 		cell = 17.1,
-		floor = { "BEDE22", "8DD608" },
+		floor = { "B0CD1F", "83C607" }, -- D82: калибровка по f0124 (× 0.925)
 		free = 30,
 		tiers = {
 			{ face = 40, top = 40, layer = 3.8, detail = true, drips = "edge", bumps = true }, -- стена 1, плита A
@@ -153,11 +155,11 @@ CanyonThemes.Zones = {
 			per100 = { 2.1, 2.8 }, -- 2.45 ± 15 %
 			color = "1D0200",
 		},
-		patches = { w = { 2.86, 7.15 }, h = { 1.43, 4.29 }, perSide = 1, color = "076100" },
+		patches = { w = { 2.86, 7.15 }, h = { 1.43, 4.29 }, perSide = 1, color = "1F8A05" },
 		layer = {
-			color = "076100",
-			lit = "0A7D00",
-			bumps = { size = Z1_BLOCK, h = { Z1_BLOCK, Z1_BLOCK }, every = 7, color = "0A7D00" },
+			color = "1F8A05", -- D82: калибровка по f0124 (было 076100 / 0A7D00)
+			lit = "34A709",
+			bumps = { size = Z1_BLOCK, h = { Z1_BLOCK, Z1_BLOCK }, every = 7, color = "34A709" },
 			drips = {
 				edge = {
 					len = { 1.43, 2.86, 3.58 },
@@ -185,8 +187,8 @@ CanyonThemes.Zones = {
 					trunkW = 3.6,
 					rings = { pitch = 1.8, ridge = 1.3 },
 					colors = {
-						crown = "0C7500",
-						crown2 = "096F00",
+						crown = "2A9006",
+						crown2 = "248205",
 						trunk = "240300",
 						ridge = "4A0E00",
 						groove = "220100",
@@ -207,7 +209,7 @@ CanyonThemes.Zones = {
 					crown = { 9.7, 11.9 },
 					topW = 5.7,
 					trunkW = 3.6,
-					colors = { crown = "0C7500", crown2 = "096F00", trunk = "240300" },
+					colors = { crown = "2A9006", crown2 = "248205", trunk = "240300" },
 				},
 			},
 			{
@@ -222,7 +224,7 @@ CanyonThemes.Zones = {
 					crown = { 9.7, 11.9 },
 					topW = 5.7,
 					trunkW = 3.6,
-					colors = { crown = "0C7500", crown2 = "096F00", trunk = "240300" },
+					colors = { crown = "2A9006", crown2 = "248205", trunk = "240300" },
 				},
 			},
 			{
@@ -237,7 +239,7 @@ CanyonThemes.Zones = {
 					crown = { 9.7, 11.9 },
 					topW = 5.7,
 					trunkW = 3.6,
-					colors = { crown = "0C7500", crown2 = "096F00", trunk = "240300" },
+					colors = { crown = "2A9006", crown2 = "248205", trunk = "240300" },
 				},
 			},
 			{
@@ -315,7 +317,7 @@ CanyonThemes.Zones = {
 		k = 1.384,
 		seed = 202,
 		cell = 16.6,
-		floor = { "EBD162", "DAD074" },
+		floor = { "D2D080", "BBAD5A" }, -- D82 п.4: соседние клетки f0296 (тёмная / светлая 0.844); D82 п.2: калибровка под свет зоны
 		free = 25,
 		tiers = {
 			-- нижняя стена 40 → 41.4: отступы по 0.45 (§2.2) на кромках 11.5, 29.1, 33.2 — как меши canyon_kit.py
@@ -341,13 +343,13 @@ CanyonThemes.Zones = {
 		},
 		wall = {
 			bond = "strata",
-			tones = { "6A1D00", "561200", "430800" },
+			tones = { "9E1000", "820500", "660100" }, -- D82 п.2: калибровка по f0296 (было 6A1D00 / 561200 / 430800)
 			shares = { 0.25, 0.45, 0.30 },
 			row = 4.15,
 			len = { { 2.4, 3.2 }, { 4.7, 5.7 } },
 			quant = 0.1,
 			depth = 0.7,
-			plain = "731D00", -- верх средней стены (стартовая пара калибровки 882600 / 5B1300)
+			plain = "901400", -- верх средней стены (стартовая пара калибровки 882600 / 5B1300)
 			edgeBands = { 9.1, 13.7, 16.5, 18.4, 21.2, 25.5 }, -- кромки пластов без отступа (33.2 — отступ, ярус 3)
 			edgeBand = 0.8,
 			edgeDrips = "strata", -- подтёки с кромок пластов (§2.4, строка «Пласты»)
@@ -356,7 +358,7 @@ CanyonThemes.Zones = {
 		-- песочные блоки: 1–2 на сторону зоны (§2.3) — по одному на ярусах 1 и 2 нижней стены
 		patches = { w = { 2.8, 4.2 }, h = { 1.4, 1.4 }, perSide = 1, tiers = { 1, 2 }, color = "B05510" },
 		layer = {
-			color = "963600",
+			color = "982800", -- D82 п.2 (было 963600)
 			lit = "C55307",
 			drips = {
 				ledge = { -- от кромки 4.7–5.4 (3.6–7.3) минус полоса 2.0; ширина 1.4–2.1; шаг 4.6–5.8
@@ -537,7 +539,9 @@ CanyonThemes.Zones = {
 		k = 4 / 3,
 		seed = 303,
 		cell = 16,
-		floor = { "ADC569", "798B41" }, -- середина кадра f0450: C4D580 / 9AB952 (калибровать по участкам)
+		-- соседние клетки в середине кадра f0450 (D82 п.4, замер 2026-12-04): L тёмной / светлой 0.87; прежняя пара
+		-- ADC569 / 798B41 (k-means всего пола с тенью у стены, 0.70) давала жёсткую шашку
+		floor = { "ABC660", "8CB542" }, -- D82 п.2: калибровка по f0450 (было C5D37F / A1C157)
 		free = 28,
 		tiers = {
 			{ face = 40, top = 39.3, layer = 2.6, detail = true, drips = "edge", bumps = true },
@@ -596,7 +600,7 @@ CanyonThemes.Zones = {
 					height = { 12, 13.3 },
 					top = { 17.3, 24 }, -- верх кроны от пола (§3.5): у дерева x 618 — 22.3–24, крона ниже 12
 					length = { 17.3, 22.7 },
-					colors = { crown = "BD3A91", lit = "DA53B2", trunk = "2F0913" },
+					colors = { crown = "EA51B6", lit = "FF6AD0", trunk = "2F0913" },
 				},
 			},
 			{
@@ -606,7 +610,7 @@ CanyonThemes.Zones = {
 				z = { 14 },
 				zRight = { 36 },
 				side = "both",
-				p = { ball = { 12, 16 }, colors = { crown = "BD3A91", trunk = "2F0913" } },
+				p = { ball = { 12, 16 }, colors = { crown = "EA51B6", trunk = "2F0913" } },
 			},
 			{
 				model = "Pagoda",
@@ -614,7 +618,7 @@ CanyonThemes.Zones = {
 				x = 64,
 				z = { 36 },
 				side = "left",
-				p = { ball = { 14, 18 }, colors = { crown = "BD3A91", trunk = "2F0913" } },
+				p = { ball = { 14, 18 }, colors = { crown = "EA51B6", trunk = "2F0913" } },
 			},
 			{
 				model = "Pagoda",
@@ -622,7 +626,7 @@ CanyonThemes.Zones = {
 				x = 83,
 				z = { 10 },
 				side = "right",
-				p = { ball = { 16, 22 }, colors = { crown = "BD3A91", trunk = "2F0913" } },
+				p = { ball = { 16, 22 }, colors = { crown = "EA51B6", trunk = "2F0913" } },
 			},
 			{
 				model = "BlockBush",
@@ -630,7 +634,7 @@ CanyonThemes.Zones = {
 				x = 33.3,
 				z = { 8 },
 				side = "left",
-				p = { width = { 4, 4.7 }, height = 3.5, colors = { a = "BD3A91", b = "A41470" } },
+				p = { width = { 4, 4.7 }, height = 3.5, colors = { a = "EA51B6", b = "CC2A92" } },
 			},
 			{
 				model = "BlockBush",
@@ -661,7 +665,8 @@ CanyonThemes.Zones = {
 		k = 4 / 3,
 		seed = 404,
 		cell = 16,
-		floor = { "8AA019", "677C0D" },
+		-- светлая — у камеры (§4.1), тёмная — по соседним клеткам f0185 (D82 п.4, замер 2026-12-04): L 0.85 вместо 0.76
+		floor = { "8EC200", "76A800" }, -- D82 п.2: калибровка по f0185 (было 8AA019 / 728A10)
 		free = 24.5,
 		tiers = {
 			{ face = 40, top = 37.3, layer = 2.7, detail = true, drips = "moss" }, -- 9 рядов по 4.0 + мох
