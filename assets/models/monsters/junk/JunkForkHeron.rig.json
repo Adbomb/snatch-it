@@ -1,0 +1,784 @@
+{
+ "id": "JunkForkHeron",
+ "name_ru": "Вилка-цапля",
+ "rarity": "Common",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_fork_heron.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Neck",
+  "ThighL",
+  "ThighR",
+  "WingL",
+  "WingR",
+  "Head",
+  "ShinL",
+  "ShinR",
+  "Crest",
+  "Jaw",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.072,
+    -0.2016
+   ],
+   "center": [
+    0.0,
+    0.0045,
+    -0.0638
+   ],
+   "size": [
+    0.7616,
+    1.0085,
+    2.1478
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    2.3296,
+    0.4032
+   ],
+   "center": [
+    -0.0958,
+    0.1883,
+    0.368
+   ],
+   "size": [
+    0.763,
+    1.1974,
+    1.4978
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_Neck",
+   "axes": {
+    "x": [
+     0.9511,
+     0.0,
+     0.309
+    ],
+    "y": [
+     0.2296,
+     0.6691,
+     -0.7068
+    ],
+    "z": [
+     -0.2068,
+     0.7431,
+     0.6364
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.112,
+    1.7472,
+    -0.112
+   ],
+   "center": [
+    -0.0,
+    -0.3967,
+    -0.0673
+   ],
+   "size": [
+    0.1792,
+    1.1024,
+    0.409
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2049,
+     -0.9788
+    ],
+    "z": [
+     0.0,
+     0.9788,
+     0.2049
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.112,
+    1.7472,
+    -0.112
+   ],
+   "center": [
+    0.0,
+    -0.3855,
+    -0.105
+   ],
+   "size": [
+    0.1792,
+    1.0941,
+    0.5035
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.296,
+     -0.9552
+    ],
+    "z": [
+     0.0,
+     0.9552,
+     0.296
+    ]
+   }
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.364,
+    2.184,
+    -0.168
+   ],
+   "center": [
+    -0.166,
+    -0.1231,
+    -0.5641
+   ],
+   "size": [
+    0.3961,
+    0.3986,
+    1.169
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_WingL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.364,
+    2.184,
+    -0.168
+   ],
+   "center": [
+    0.166,
+    -0.1231,
+    -0.5641
+   ],
+   "size": [
+    0.3961,
+    0.3986,
+    1.169
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_WingR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.2985,
+    2.9671,
+    1.3218
+   ],
+   "center": [
+    -0.4524,
+    0.2064,
+    0.3615
+   ],
+   "size": [
+    1.3622,
+    0.6742,
+    1.1844
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_Head",
+   "axes": {
+    "x": [
+     0.6428,
+     0.0,
+     0.766
+    ],
+    "y": [
+     0.7198,
+     0.342,
+     -0.604
+    ],
+    "z": [
+     -0.262,
+     0.9397,
+     0.2198
+    ]
+   },
+   "hinge": [
+    0.6428,
+    0.0,
+    0.766
+   ]
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.112,
+    0.8921,
+    -0.291
+   ],
+   "center": [
+    -0.0,
+    -0.3901,
+    0.1399
+   ],
+   "size": [
+    0.112,
+    0.7547,
+    0.3625
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkForkHeron_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3376,
+     -0.9413
+    ],
+    "z": [
+     0.0,
+     0.9413,
+     -0.3376
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.112,
+    0.9128,
+    -0.3706
+   ],
+   "center": [
+    0.0,
+    -0.4004,
+    0.1069
+   ],
+   "size": [
+    0.112,
+    0.7647,
+    0.3047
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkForkHeron_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.258,
+     -0.9662
+    ],
+    "z": [
+     0.0,
+     0.9662,
+     -0.258
+    ]
+   }
+  },
+  "Crest": {
+   "parent": "Head",
+   "pivot": [
+    -0.3876,
+    3.4534,
+    1.3938
+   ],
+   "center": [
+    0.2105,
+    0.1173,
+    -0.1717
+   ],
+   "size": [
+    0.4564,
+    0.2632,
+    0.395
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_Crest",
+   "axes": {
+    "x": [
+     0.6428,
+     0.0,
+     0.766
+    ],
+    "y": [
+     0.7198,
+     0.342,
+     -0.604
+    ],
+    "z": [
+     -0.262,
+     0.9397,
+     0.2198
+    ]
+   },
+   "hinge": [
+    0.6428,
+    0.0,
+    0.766
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.8058,
+    3.0176,
+    1.7475
+   ],
+   "center": [
+    -0.3379,
+    -0.1685,
+    0.2828
+   ],
+   "size": [
+    0.5338,
+    0.2144,
+    0.4545
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_Jaw",
+   "axes": {
+    "x": [
+     0.6428,
+     0.0,
+     0.766
+    ],
+    "y": [
+     0.7198,
+     0.342,
+     -0.604
+    ],
+    "z": [
+     -0.262,
+     0.9397,
+     0.2198
+    ]
+   },
+   "hinge": [
+    0.6428,
+    0.0,
+    0.766
+   ]
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.112,
+    0.112,
+    -0.0112
+   ],
+   "center": [
+    -0.0,
+    -0.0168,
+    0.1301
+   ],
+   "size": [
+    0.4421,
+    0.1904,
+    0.6633
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_FootL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.112,
+    0.112,
+    -0.1568
+   ],
+   "center": [
+    0.0,
+    -0.0168,
+    0.1301
+   ],
+   "size": [
+    0.4421,
+    0.1904,
+    0.6633
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkForkHeron_FootR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1180,
+  "budget": 3500,
+  "by_part": {
+   "Body": 202,
+   "Neck": 152,
+   "ThighL": 72,
+   "ThighR": 72,
+   "WingL": 52,
+   "WingR": 52,
+   "Head": 222,
+   "ShinL": 28,
+   "ShinR": 28,
+   "Crest": 58,
+   "Jaw": 50,
+   "FootL": 96,
+   "FootR": 96
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   -1.5145,
+   2.7111,
+   2.3421
+  ],
+  "offset": [
+   -1.216,
+   -0.256,
+   1.0204
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2676,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1180
+  }
+ ],
+ "decals_to_maps": 6,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 1,
+ "joints": {
+  "hip_L": [
+   0.112,
+   1.7472,
+   -0.112
+  ],
+  "knee_L": [
+   0.112,
+   0.8921,
+   -0.291
+  ],
+  "ankle_L": [
+   0.112,
+   0.112,
+   -0.0112
+  ],
+  "toe_L": [
+   0.112,
+   0.0336,
+   0.4592
+  ],
+  "hip_R": [
+   -0.112,
+   1.7472,
+   -0.112
+  ],
+  "knee_R": [
+   -0.112,
+   0.9128,
+   -0.3706
+  ],
+  "ankle_R": [
+   -0.112,
+   0.112,
+   -0.1568
+  ],
+  "toe_R": [
+   -0.112,
+   0.0336,
+   0.3136
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkForkHeron.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkForkHeron_color.png",
+  "normal": "assets/textures/monsters/junk/JunkForkHeron_normal.png",
+  "color_512": "assets/textures/monsters/junk/JunkForkHeron_color_512.png",
+  "normal_512": "assets/textures/monsters/junk/JunkForkHeron_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01069
+ },
+ "uv": {
+  "uv_fill": 0.568,
+  "texels_per_stud": 159.1,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [
+  {
+   "kind": "сустав раскрывается",
+   "part": "Jaw",
+   "parent": "Head",
+   "share": 0.78
+  }
+ ],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 121.0,
+ "warnings": [
+  "сустав: {'kind': 'сустав раскрывается', 'part': 'Jaw', 'parent': 'Head', 'share': 0.78}"
+ ]
+}

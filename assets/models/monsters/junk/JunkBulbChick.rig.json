@@ -1,0 +1,754 @@
+{
+ "id": "JunkBulbChick",
+ "name_ru": "Лампочка-цыплёнок",
+ "rarity": "Common",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_bulb_chick.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Cap",
+  "Jaw",
+  "Lids",
+  "ThighL",
+  "ThighR",
+  "WingL",
+  "WingR",
+  "Tuft",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.72,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.41,
+    0.0995
+   ],
+   "size": [
+    1.9515,
+    2.3,
+    2.6409
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Cap": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.2,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.355,
+    0.0
+   ],
+   "size": [
+    1.0432,
+    0.79,
+    1.0432
+   ],
+   "role": "lid",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_Cap",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.0,
+    0.85
+   ],
+   "center": [
+    0.0,
+    -0.06,
+    0.245
+   ],
+   "size": [
+    0.38,
+    0.12,
+    0.59
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.4952,
+    0.8094
+   ],
+   "center": [
+    -0.0,
+    0.0686,
+    0.1616
+   ],
+   "size": [
+    0.8478,
+    0.045,
+    0.11
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.3,
+    1.32,
+    -0.08
+   ],
+   "center": [
+    -0.0,
+    -0.2007,
+    -0.1342
+   ],
+   "size": [
+    0.4,
+    0.7159,
+    0.6517
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.583,
+     -0.8125
+    ],
+    "z": [
+     0.0,
+     0.8125,
+     0.583
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3,
+    1.32,
+    -0.08
+   ],
+   "center": [
+    -0.0,
+    -0.2007,
+    -0.1342
+   ],
+   "size": [
+    0.4,
+    0.7159,
+    0.6517
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.583,
+     -0.8125
+    ],
+    "z": [
+     0.0,
+     0.8125,
+     0.583
+    ]
+   }
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.88,
+    2.22,
+    -0.05
+   ],
+   "center": [
+    0.2411,
+    -0.2136,
+    -0.2432
+   ],
+   "size": [
+    0.8023,
+    0.8151,
+    1.2501
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_WingL",
+   "axes": {
+    "x": [
+     0.9228,
+     0.2301,
+     0.309
+    ],
+    "y": [
+     0.2998,
+     0.0748,
+     -0.9511
+    ],
+    "z": [
+     -0.2419,
+     0.9703,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.88,
+    2.22,
+    -0.05
+   ],
+   "center": [
+    -0.2411,
+    -0.2136,
+    -0.2432
+   ],
+   "size": [
+    0.8023,
+    0.8151,
+    1.2501
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_WingR",
+   "axes": {
+    "x": [
+     0.9228,
+     -0.2301,
+     -0.309
+    ],
+    "y": [
+     -0.2998,
+     0.0748,
+     -0.9511
+    ],
+    "z": [
+     0.2419,
+     0.9703,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "Tuft": {
+   "parent": "Cap",
+   "pivot": [
+    0.0,
+    3.34,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.12,
+    0.0
+   ],
+   "size": [
+    0.66,
+    1.36,
+    0.5229
+   ],
+   "role": "sway",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_Tuft",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.3,
+    0.8163,
+    -0.4415
+   ],
+   "center": [
+    0.0,
+    -0.2856,
+    0.1358
+   ],
+   "size": [
+    0.2,
+    0.8343,
+    0.502
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBulbChick_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4378,
+     -0.8991
+    ],
+    "z": [
+     0.0,
+     0.8991,
+     -0.4378
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.3,
+    0.8163,
+    -0.4415
+   ],
+   "center": [
+    -0.0,
+    -0.2856,
+    0.1358
+   ],
+   "size": [
+    0.2,
+    0.8343,
+    0.502
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBulbChick_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4378,
+     -0.8991
+    ],
+    "z": [
+     0.0,
+     0.8991,
+     -0.4378
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.3,
+    0.115,
+    -0.1
+   ],
+   "center": [
+    0.0486,
+    -0.01,
+    0.0694
+   ],
+   "size": [
+    0.4141,
+    0.21,
+    0.5466
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_FootL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.3,
+    0.115,
+    -0.1
+   ],
+   "center": [
+    -0.0486,
+    -0.01,
+    0.0694
+   ],
+   "size": [
+    0.4141,
+    0.21,
+    0.5466
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBulbChick_FootR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1894,
+  "budget": 3500,
+  "by_part": {
+   "Body": 358,
+   "Cap": 422,
+   "Jaw": 12,
+   "Lids": 24,
+   "ThighL": 50,
+   "ThighR": 50,
+   "WingL": 29,
+   "WingR": 29,
+   "Tuft": 504,
+   "ShinL": 94,
+   "ShinR": 94,
+   "FootL": 114,
+   "FootR": 114
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   2.39,
+   1.52
+  ],
+  "offset": [
+   0.0,
+   0.67,
+   1.52
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5718,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1894
+  }
+ ],
+ "decals_to_maps": 12,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 26,
+ "joints": {
+  "hip_L": [
+   0.3,
+   1.32,
+   -0.08
+  ],
+  "knee_L": [
+   0.3,
+   0.8163,
+   -0.4415
+  ],
+  "ankle_L": [
+   0.3,
+   0.115,
+   -0.1
+  ],
+  "toe_L": [
+   0.3625,
+   0.035,
+   0.2545
+  ],
+  "hip_R": [
+   -0.3,
+   1.32,
+   -0.08
+  ],
+  "knee_R": [
+   -0.3,
+   0.8163,
+   -0.4415
+  ],
+  "ankle_R": [
+   -0.3,
+   0.115,
+   -0.1
+  ],
+  "toe_R": [
+   -0.3625,
+   0.035,
+   0.2545
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkBulbChick.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkBulbChick_color.png",
+  "normal": "assets/textures/monsters/junk/JunkBulbChick_normal.png",
+  "color_512": "assets/textures/monsters/junk/JunkBulbChick_color_512.png",
+  "normal_512": "assets/textures/monsters/junk/JunkBulbChick_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.05034
+ },
+ "uv": {
+  "uv_fill": 0.581,
+  "texels_per_stud": 101.5,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 117.0,
+ "warnings": []
+}
