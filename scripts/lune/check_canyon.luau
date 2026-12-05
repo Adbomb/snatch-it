@@ -42,14 +42,27 @@ local CanyonMeshes = Env.Require("ServerScriptService.Server.World.CanyonMeshes"
 
 -- Lune не грузит меши (нет AssetService): стены и растения проверяются в Part-версии. Меши canyon_kit.py и
 -- canyon_plants.py собраны из тех же наборов брусков; сами меши смотрит World/FaceCheck на предпросмотре в Studio.
--- Наборы мешей запомнены до сброса: по ним считаются детали хвоста при мешах (п. 8).
+-- Куски зон 5–12 (D88 п.2, scripts/blender/canyon_pieces.py) — меши тех же брусков Part-версии, что проверяются здесь.
+-- Наборы мешей запомнены до сброса: по ним считаются детали карты (п. 4) и хвоста (п. 8) при мешах.
 local MESH_WALLS, MESH_PLACES = CanyonMeshes.Walls, CanyonMeshes.PlantPlaces
+local MESH_PIECES, PIECE_COLLIDE = CanyonMeshes.Pieces, CanyonMeshes.PieceCollide
+local pieceReady = CanyonMeshes.PieceReady
 CanyonMeshes.Walls = {}
 CanyonMeshes.PlantPlaces = {}
+CanyonMeshes.Pieces = {}
+
+-- Кусок k зоны — меши (как в игре после загрузки): все id заданы.
+local function piecesReady(index, k): boolean
+	local saved = CanyonMeshes.Pieces
+	CanyonMeshes.Pieces = MESH_PIECES
+	local ok = pieceReady(index, k)
+	CanyonMeshes.Pieces = saved
+	return ok
+end
 
 local K = CanyonThemes.Build
 local FREE = MapLayout.TrackHalf * Throw.Scatter.Side
-local MAP_PARTS = GameConfig.World.MaxParts -- D88: временно 24 000
+local MAP_PARTS = GameConfig.World.MaxParts -- D88: 12 000 (при мешах кусков зон 5–12)
 local COVER_TOL = 0.06
 local STEP = 0.02 -- шаг выборки кромки
 local MAP_ZONES = #GameConfig.Zones
@@ -329,7 +342,38 @@ local function zoneOf(part): string
 end
 
 -- Детали копии хвоста так, как их считает Canyon.Build при мешах стен и растений (ghost — без брусков столкновений).
-local function meshCount(index, res): number
+-- У зон без общего меша стен (5–12: меши — по кускам карты, копия хвоста не совпадает с куском) — Part-версия.
+-- Шары и цилиндры куска (при мешах кусков остаются деталями).
+local function roundCount(res): number
+	local n = 0
+	local function add(list)
+		for _, brick in list do
+			if brick.shape and brick.shape ~= "Block" then
+				n += 1
+			end
+		end
+	end
+	for _, name in { "Walls", "Layer", "Overlays", "Grass" } do
+		add(res.groups[name])
+	end
+	for _, placement in res.plants do
+		add(placement.bricks)
+	end
+	return n
+end
+
+local function meshCount(index, res, opts): number
+	if opts and opts.meshPiece and piecesReady(index, opts.meshPiece) then
+		-- копия — средний кусок карты мешами (D88 п.2): пол и меши, без столкновений
+		local roles = 0
+		for _ in MESH_PIECES[index][opts.meshPiece] do
+			roles += 1
+		end
+		return #res.groups.Floor + roles + roundCount(res)
+	end
+	if not MESH_WALLS[index] then
+		return res.count
+	end
 	local n = #res.groups.Floor + #res.groups.Grass
 	local roles = 0
 	for _ in MESH_WALLS[index] or {} do
@@ -373,11 +417,40 @@ local after = buildMap()
 -- Зоны с мешами (в игре стены и растения — меши): Lune строит их брусками, поэтому их детали пересчитываются так,
 -- как их считает Canyon.Build при мешах (D88: по кускам зоны, с брусками столкновений)
 local meshFix = 0
-for index in MESH_WALLS do
-	if index <= MAP_ZONES then
-		for k = 0, MapLayout.ZoneSegments - 1 do
+local meshPieces = 0
+for index = 1, MAP_ZONES do
+	for k = 0, MapLayout.ZoneSegments - 1 do
+		if piecesReady(index, k) then
+			-- D88 п.2: пол, бруски столкновений стен, коробки растений и меши куска
+			local res = Canyon.Generate(index, WorldBuilder.CanyonOptions(index, k))
+			local roles = 0
+			for _ in MESH_PIECES[index][k] do
+				roles += 1
+			end
+			local boxes = #((PIECE_COLLIDE[index] or {})[k] or {})
+			meshFix += #res.groups.Floor + #res.collide + boxes + roles + roundCount(res) - res.count
+			meshPieces += 1
+		elseif MESH_WALLS[index] then
 			local res = Canyon.Generate(index, WorldBuilder.CanyonOptions(index, k))
 			meshFix += meshCount(index, res) + #res.collide - res.count
+		end
+	end
+end
+-- конец трассы: копия хвоста — средний кусок последней зоны мешами (D88 п.2), Lune строит её брусками
+do
+	local last = MAP_ZONES
+	if CanyonThemes.Of(last) then
+		local base = WorldBuilder.CanyonOptions(last)
+		local plan = Canyon.Tail(last, {
+			start = MapLayout.ZonesEnd,
+			floorY = base.floorY,
+			low = base.low,
+			outer = base.outer,
+			length = MapLayout.ZoneSegment,
+		}, { copies = CanyonThemes.Long.TailCopies, far = CanyonThemes.Long.TrackEndFar })
+		for _, nearOpts in plan.near do
+			local res = Canyon.Generate(last, nearOpts)
+			meshFix += meshCount(last, res, nearOpts) - res.count
 		end
 	end
 end
@@ -386,9 +459,16 @@ print("Карта WorldBuilder:")
 check(
 	#after + shopParts + meshFix <= MAP_PARTS,
 	(
-		"деталей %d при мешах зон 1–4 (брусками %d; без каньонов было %d, разница %+d); бюджет %d; музеи, башни, "
-		.. "боссы — сверх, Studio CountParts"
-	):format(#after + shopParts + meshFix, #after + shopParts, #before + shopParts, #after - #before, MAP_PARTS)
+		"деталей %d при мешах зон 1–4 и %d кусков зон 5–12 (брусками %d; без каньонов было %d, разница %+d); бюджет %d; "
+		.. "музеи, башни, боссы — сверх, Studio CountParts"
+	):format(
+		#after + shopParts + meshFix,
+		meshPieces,
+		#after + shopParts,
+		#before + shopParts,
+		#after - #before,
+		MAP_PARTS
+	)
 )
 
 -- зоны карты без темы — те же детали
@@ -697,7 +777,7 @@ for _, index in ZONES do
 	for _, nearOpts in plan.near do
 		local res = Canyon.Generate(index, nearOpts)
 		table.insert(nearRes, res)
-		count += meshCount(index, res)
+		count += meshCount(index, res, nearOpts)
 	end
 	check(
 		count <= LT.TailBudget,

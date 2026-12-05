@@ -46,6 +46,7 @@ export type Theme = {
 	video: string, -- каньон видео (snatch-it-review/work/levels_video/ZONE_MAP.md)
 	k: number, -- масштаб: 80 / ширина каньона видео у подножия
 	seed: number,
+	pieces: boolean?, -- D88 п.2: меши по кускам карты (CanyonMeshes.Pieces), у копии хвоста — средний кусок
 	cell: number, -- клетка пола, н (столбцы от оси, ряды от входа)
 	floor: { string }, -- тон 1 (клетка у входа на оси), тон 2
 	-- X шва клеток пола поперёк (зоны 11, 12: в видео шов не на ±cell/2); nil — клетка на оси. Тон 1 у входа — у клетки,
@@ -1016,6 +1017,7 @@ local ZoneModules = script.Parent:WaitForChild("CanyonZones")
 for n = 5, 12 do
 	local mod = require(ZoneModules:WaitForChild("Zone" .. n)) :: any
 	if mod.Theme then
+		mod.Theme.pieces = true -- D88 п.2: зоны 5–12 — меши по кускам карты
 		CanyonThemes.Zones[n] = mod.Theme :: Theme
 	end
 end

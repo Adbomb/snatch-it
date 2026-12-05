@@ -1119,6 +1119,18 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   частиц `Particles.soft` — оболочки от ядра к ореолу (мягкий край, ×soft деталей на шарик). Небеса — PNG из
   `scripts/sky/zone_skyboxes.py` с `gain` (текстура = цель × gain, подобрано по кадрам Studio Play), id — в
   `ZoneAtmosphere.SkyIds`; подбор света — `CanyonLong` + `CanyonCam <uid> N long` и медианы участков против кадра видео.
+- Меши каньонов по кускам (D88 п.2, 2026-12-05). `WorldBuilder.CanyonOptions(index, k)` передаёт `meshPiece` = k.
+  Зоны 5–12 (`theme.pieces`): `Canyon.Build` при `CanyonMeshes.PieceReady(зона, k)` ставит меши куска
+  `CanyonMeshes.Pieces[зона][k]` (роль `<вариант>_<цвет>[_<материал>]`, центр — от начала куска: ось трассы, верх пола,
+  середина куска по z), шары и цилиндры — деталями `CanyonRound`, столкновения — `CanyonCollide` (бруски стен) и
+  `PlantCollide` (невидимые коробки растений из `PieceCollide`). Конвейер: `lune run scripts/lune/export_canyon_pieces.luau
+  <папка>` (бруски Canyon.Generate по кускам) → `blender … scripts/blender/canyon_pieces.py -- <репо> <папка>` (меш на
+  цвет и материал, скрытые грани убраны, FBX `assets/models/canyon/pieces/Canyon<N>_<k>.fbx`, манифест
+  `canyon_pieces.json`) → загрузка → `canyon_ids.json` «pieces» → `python scripts/canyon_bind.py`. Меш пересобирать
+  при любой правке темы зоны 5–12 (иначе меш и Part-версия разойдутся; `check_canyon` считает детали по мешам).
+  Зоны 1–4: стены — `canyon_kit.py`; кусок 0 — `CanyonMeshes.Walls`, куски 1–2 (`--pieces 1 2`, посев
+  1000 + зона + k · 104729) — `CanyonMeshes.WallPieces`, выбор — `CanyonMeshes.WallSet(зона, k)`. Хвост зон с
+  кусками — копия куска 1 (`Canyon.Tail`, `meshPiece` = 1).
 - Зоны 5–12 (D84 п.9): тема — модуль `World/CanyonZones/Zone<N>` (`{ Theme }`, без require CanyonThemes),
   `CanyonThemes` подключает их циклом; свои растения — `Theme.plantModels`, общие детали — `CanyonPlants.Kit`.
 - Размытие дали (D84 п.4): профиль `ZoneAtmosphere.Depth`, у клиента свой `DepthOfFieldEffect` «ZoneDepth»; на

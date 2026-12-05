@@ -1,0 +1,13348 @@
+{
+ "meshes": [
+  {
+   "name": "Canyon5_0_D_140000",
+   "zone": 5,
+   "piece": 0,
+   "role": "D_140000",
+   "color": "140000",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.4,
+    0.0
+   ],
+   "size": [
+    132.0,
+    80.2,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon5_0_D_1B0000",
+   "zone": 5,
+   "piece": 0,
+   "role": "D_1B0000",
+   "color": "1B0000",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.6,
+    0.0
+   ],
+   "size": [
+    117.08,
+    59.8,
+    48.0
+   ],
+   "tris": 642,
+   "bricks": 136
+  },
+  {
+   "name": "Canyon5_0_D_2C0001",
+   "zone": 5,
+   "piece": 0,
+   "role": "D_2C0001",
+   "color": "2C0001",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    66.05,
+    0.05
+   ],
+   "size": [
+    514.0,
+    137.5,
+    48.1
+   ],
+   "tris": 868,
+   "bricks": 190
+  },
+  {
+   "name": "Canyon5_0_D_42040A",
+   "zone": 5,
+   "piece": 0,
+   "role": "D_42040A",
+   "color": "42040A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    33.1,
+    0.0
+   ],
+   "size": [
+    117.08,
+    53.8,
+    48.0
+   ],
+   "tris": 528,
+   "bricks": 109
+  },
+  {
+   "name": "Canyon5_0_P_0E61B4",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_0E61B4",
+   "color": "0E61B4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0033,
+    1.0826,
+    5.9973
+   ],
+   "size": [
+    68.9464,
+    2.1653,
+    18.0059
+   ],
+   "tris": 66,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon5_0_P_1E7BE0",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_1E7BE0",
+   "color": "1E7BE0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.0,
+    4.35,
+    22.0
+   ],
+   "size": [
+    5.082,
+    8.8,
+    9.8
+   ],
+   "tris": 88,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_0_P_2E8B1E",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_2E8B1E",
+   "color": "2E8B1E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.301,
+    7.825,
+    -3.051
+   ],
+   "size": [
+    68.7162,
+    7.7499,
+    6.2162
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon5_0_P_2F7FD9",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_2F7FD9",
+   "color": "2F7FD9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3,
+    2.2,
+    4.0
+   ],
+   "size": [
+    6.9,
+    4.4,
+    6.9
+   ],
+   "tris": 22,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon5_0_P_2FB04A",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_2FB04A",
+   "color": "2FB04A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -48.0,
+    44.75,
+    6.0
+   ],
+   "size": [
+    2.8298,
+    4.9,
+    10.0
+   ],
+   "tris": 84,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_0_P_3FC4C9",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_3FC4C9",
+   "color": "3FC4C9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -6.8115,
+    54.5677,
+    -0.1969
+   ],
+   "size": [
+    110.877,
+    87.0203,
+    41.6411
+   ],
+   "tris": 162,
+   "bricks": 14
+  },
+  {
+   "name": "Canyon5_0_P_89357E",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_89357E",
+   "color": "89357E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.11,
+    62.34,
+    0.3222
+   ],
+   "size": [
+    125.86,
+    40.08,
+    45.1757
+   ],
+   "tris": 280,
+   "bricks": 28
+  },
+  {
+   "name": "Canyon5_0_P_A0032E",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_A0032E",
+   "color": "A0032E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    5.4425,
+    0.0
+   ],
+   "size": [
+    73.5,
+    10.115,
+    37.95
+   ],
+   "tris": 408,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon5_0_P_A14394",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_A14394",
+   "color": "A14394",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    84.15,
+    0.125
+   ],
+   "size": [
+    514.0,
+    107.7,
+    48.25
+   ],
+   "tris": 436,
+   "bricks": 49
+  },
+  {
+   "name": "Canyon5_0_P_B78400",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_B78400",
+   "color": "B78400",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.039,
+    1.0535,
+    -8.0419
+   ],
+   "size": [
+    69.2002,
+    2.1072,
+    14.2519
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon5_0_P_C737A7",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_C737A7",
+   "color": "C737A7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    1.1275,
+    2.34,
+    -3.8775
+   ],
+   "size": [
+    73.225,
+    4.68,
+    10.725
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon5_0_P_C794C7",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_C794C7",
+   "color": "C794C7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    1.225,
+    5.4966,
+    -3.975
+   ],
+   "size": [
+    73.75,
+    7.6332,
+    11.25
+   ],
+   "tris": 54,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon5_0_P_E25AC8",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_E25AC8",
+   "color": "E25AC8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -6.7742,
+    53.7679,
+    -0.9488
+   ],
+   "size": [
+    110.9516,
+    88.6205,
+    39.9448
+   ],
+   "tris": 186,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon5_0_P_E8A6D8",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_E8A6D8",
+   "color": "E8A6D8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    70.05,
+    2.15
+   ],
+   "size": [
+    125.2,
+    55.5,
+    30.9
+   ],
+   "tris": 304,
+   "bricks": 26
+  },
+  {
+   "name": "Canyon5_0_P_F0E6EE",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_F0E6EE",
+   "color": "F0E6EE",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    5.25,
+    0.0
+   ],
+   "size": [
+    70.46,
+    10.5,
+    37.5
+   ],
+   "tris": 72,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon5_0_P_F2C200",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_F2C200",
+   "color": "F2C200",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -45.0,
+    43.4,
+    -10.0
+   ],
+   "size": [
+    1.2705,
+    2.2,
+    4.0
+   ],
+   "tris": 84,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_0_P_F4E9F2",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_F4E9F2",
+   "color": "F4E9F2",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -6.9066,
+    47.5998,
+    -0.0904
+   ],
+   "size": [
+    110.9867,
+    95.1995,
+    35.0608
+   ],
+   "tris": 112,
+   "bricks": 10
+  },
+  {
+   "name": "Canyon5_0_P_FFFFFF",
+   "zone": 5,
+   "piece": 0,
+   "role": "P_FFFFFF",
+   "color": "FFFFFF",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    70.07,
+    2.15
+   ],
+   "size": [
+    125.0,
+    52.46,
+    30.7
+   ],
+   "tris": 176,
+   "bricks": 22
+  },
+  {
+   "name": "Canyon5_1_D_140000",
+   "zone": 5,
+   "piece": 1,
+   "role": "D_140000",
+   "color": "140000",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.4,
+    0.0
+   ],
+   "size": [
+    132.0,
+    80.2,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon5_1_D_1B0000",
+   "zone": 5,
+   "piece": 1,
+   "role": "D_1B0000",
+   "color": "1B0000",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.6,
+    0.0
+   ],
+   "size": [
+    117.08,
+    59.8,
+    48.0
+   ],
+   "tris": 594,
+   "bricks": 126
+  },
+  {
+   "name": "Canyon5_1_D_2C0001",
+   "zone": 5,
+   "piece": 1,
+   "role": "D_2C0001",
+   "color": "2C0001",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    66.05,
+    0.0
+   ],
+   "size": [
+    514.0,
+    137.5,
+    48.0
+   ],
+   "tris": 834,
+   "bricks": 182
+  },
+  {
+   "name": "Canyon5_1_D_42040A",
+   "zone": 5,
+   "piece": 1,
+   "role": "D_42040A",
+   "color": "42040A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    33.1,
+    0.0
+   ],
+   "size": [
+    117.08,
+    53.8,
+    48.0
+   ],
+   "tris": 596,
+   "bricks": 126
+  },
+  {
+   "name": "Canyon5_1_P_0E61B4",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_0E61B4",
+   "color": "0E61B4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0033,
+    1.0826,
+    5.9973
+   ],
+   "size": [
+    68.9464,
+    2.1653,
+    18.0059
+   ],
+   "tris": 66,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon5_1_P_1E7BE0",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_1E7BE0",
+   "color": "1E7BE0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.0,
+    4.35,
+    22.0
+   ],
+   "size": [
+    5.082,
+    8.8,
+    9.8
+   ],
+   "tris": 88,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_1_P_2E8B1E",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_2E8B1E",
+   "color": "2E8B1E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.301,
+    7.825,
+    -3.051
+   ],
+   "size": [
+    68.7162,
+    7.7499,
+    6.2162
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon5_1_P_2F7FD9",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_2F7FD9",
+   "color": "2F7FD9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.3,
+    2.2,
+    4.0
+   ],
+   "size": [
+    6.9,
+    4.4,
+    6.9
+   ],
+   "tris": 22,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon5_1_P_2FB04A",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_2FB04A",
+   "color": "2FB04A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    48.0,
+    44.75,
+    6.0
+   ],
+   "size": [
+    2.8298,
+    4.9,
+    10.0
+   ],
+   "tris": 84,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_1_P_3FC4C9",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_3FC4C9",
+   "color": "3FC4C9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    6.8115,
+    54.5677,
+    -0.1969
+   ],
+   "size": [
+    110.877,
+    87.0203,
+    41.6411
+   ],
+   "tris": 162,
+   "bricks": 14
+  },
+  {
+   "name": "Canyon5_1_P_89357E",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_89357E",
+   "color": "89357E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.04,
+    62.32,
+    -1.1929
+   ],
+   "size": [
+    126.38,
+    40.04,
+    44.0257
+   ],
+   "tris": 278,
+   "bricks": 28
+  },
+  {
+   "name": "Canyon5_1_P_A0032E",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_A0032E",
+   "color": "A0032E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    5.4425,
+    0.0
+   ],
+   "size": [
+    73.5,
+    10.115,
+    37.95
+   ],
+   "tris": 408,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon5_1_P_A14394",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_A14394",
+   "color": "A14394",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    84.15,
+    0.0
+   ],
+   "size": [
+    514.0,
+    107.7,
+    48.0
+   ],
+   "tris": 312,
+   "bricks": 35
+  },
+  {
+   "name": "Canyon5_1_P_B78400",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_B78400",
+   "color": "B78400",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.039,
+    1.0535,
+    -8.0419
+   ],
+   "size": [
+    69.2002,
+    2.1072,
+    14.2519
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon5_1_P_C737A7",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_C737A7",
+   "color": "C737A7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -1.1275,
+    2.34,
+    -3.8775
+   ],
+   "size": [
+    73.225,
+    4.68,
+    10.725
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon5_1_P_C794C7",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_C794C7",
+   "color": "C794C7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -1.225,
+    5.4966,
+    -3.975
+   ],
+   "size": [
+    73.75,
+    7.6332,
+    11.25
+   ],
+   "tris": 54,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon5_1_P_E25AC8",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_E25AC8",
+   "color": "E25AC8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    6.7742,
+    53.7679,
+    -0.9488
+   ],
+   "size": [
+    110.9516,
+    88.6205,
+    39.9448
+   ],
+   "tris": 186,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon5_1_P_E8A6D8",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_E8A6D8",
+   "color": "E8A6D8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    70.05,
+    2.15
+   ],
+   "size": [
+    125.2,
+    55.5,
+    30.9
+   ],
+   "tris": 304,
+   "bricks": 26
+  },
+  {
+   "name": "Canyon5_1_P_F0E6EE",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_F0E6EE",
+   "color": "F0E6EE",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    5.25,
+    0.0
+   ],
+   "size": [
+    70.46,
+    10.5,
+    37.5
+   ],
+   "tris": 72,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon5_1_P_F2C200",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_F2C200",
+   "color": "F2C200",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    45.0,
+    43.4,
+    -10.0
+   ],
+   "size": [
+    1.2705,
+    2.2,
+    4.0
+   ],
+   "tris": 84,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_1_P_F4E9F2",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_F4E9F2",
+   "color": "F4E9F2",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    6.9066,
+    47.5998,
+    -0.0904
+   ],
+   "size": [
+    110.9867,
+    95.1995,
+    35.0608
+   ],
+   "tris": 112,
+   "bricks": 10
+  },
+  {
+   "name": "Canyon5_1_P_FFFFFF",
+   "zone": 5,
+   "piece": 1,
+   "role": "P_FFFFFF",
+   "color": "FFFFFF",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    70.07,
+    2.15
+   ],
+   "size": [
+    125.0,
+    52.46,
+    30.7
+   ],
+   "tris": 176,
+   "bricks": 22
+  },
+  {
+   "name": "Canyon5_2_D_140000",
+   "zone": 5,
+   "piece": 2,
+   "role": "D_140000",
+   "color": "140000",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.4,
+    0.0
+   ],
+   "size": [
+    132.0,
+    80.2,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon5_2_D_1B0000",
+   "zone": 5,
+   "piece": 2,
+   "role": "D_1B0000",
+   "color": "1B0000",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.6,
+    0.0
+   ],
+   "size": [
+    117.08,
+    59.8,
+    48.0
+   ],
+   "tris": 552,
+   "bricks": 118
+  },
+  {
+   "name": "Canyon5_2_D_2C0001",
+   "zone": 5,
+   "piece": 2,
+   "role": "D_2C0001",
+   "color": "2C0001",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    66.05,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    137.5,
+    48.1
+   ],
+   "tris": 838,
+   "bricks": 180
+  },
+  {
+   "name": "Canyon5_2_D_42040A",
+   "zone": 5,
+   "piece": 2,
+   "role": "D_42040A",
+   "color": "42040A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    33.1,
+    0.0
+   ],
+   "size": [
+    117.08,
+    53.8,
+    48.0
+   ],
+   "tris": 638,
+   "bricks": 136
+  },
+  {
+   "name": "Canyon5_2_P_0E61B4",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_0E61B4",
+   "color": "0E61B4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0033,
+    1.0826,
+    5.9973
+   ],
+   "size": [
+    68.9464,
+    2.1653,
+    18.0059
+   ],
+   "tris": 66,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon5_2_P_1E7BE0",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_1E7BE0",
+   "color": "1E7BE0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.0,
+    4.35,
+    22.0
+   ],
+   "size": [
+    5.082,
+    8.8,
+    9.8
+   ],
+   "tris": 88,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_2_P_2E8B1E",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_2E8B1E",
+   "color": "2E8B1E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.301,
+    7.825,
+    -3.051
+   ],
+   "size": [
+    68.7162,
+    7.7499,
+    6.2162
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon5_2_P_2F7FD9",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_2F7FD9",
+   "color": "2F7FD9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3,
+    2.2,
+    4.0
+   ],
+   "size": [
+    6.9,
+    4.4,
+    6.9
+   ],
+   "tris": 22,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon5_2_P_2FB04A",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_2FB04A",
+   "color": "2FB04A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -48.0,
+    44.75,
+    6.0
+   ],
+   "size": [
+    2.8298,
+    4.9,
+    10.0
+   ],
+   "tris": 84,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_2_P_3FC4C9",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_3FC4C9",
+   "color": "3FC4C9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -6.8115,
+    54.5677,
+    -0.1969
+   ],
+   "size": [
+    110.877,
+    87.0203,
+    41.6411
+   ],
+   "tris": 162,
+   "bricks": 14
+  },
+  {
+   "name": "Canyon5_2_P_89357E",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_89357E",
+   "color": "89357E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.51,
+    62.33,
+    0.1421
+   ],
+   "size": [
+    126.0,
+    40.06,
+    46.5157
+   ],
+   "tris": 278,
+   "bricks": 28
+  },
+  {
+   "name": "Canyon5_2_P_A0032E",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_A0032E",
+   "color": "A0032E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    5.4425,
+    0.0
+   ],
+   "size": [
+    73.5,
+    10.115,
+    37.95
+   ],
+   "tris": 408,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon5_2_P_A14394",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_A14394",
+   "color": "A14394",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    84.15,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    107.7,
+    48.25
+   ],
+   "tris": 440,
+   "bricks": 50
+  },
+  {
+   "name": "Canyon5_2_P_B78400",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_B78400",
+   "color": "B78400",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.039,
+    1.0535,
+    -8.0419
+   ],
+   "size": [
+    69.2002,
+    2.1072,
+    14.2519
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon5_2_P_C737A7",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_C737A7",
+   "color": "C737A7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    1.1275,
+    2.34,
+    -3.8775
+   ],
+   "size": [
+    73.225,
+    4.68,
+    10.725
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon5_2_P_C794C7",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_C794C7",
+   "color": "C794C7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    1.225,
+    5.4966,
+    -3.975
+   ],
+   "size": [
+    73.75,
+    7.6332,
+    11.25
+   ],
+   "tris": 54,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon5_2_P_E25AC8",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_E25AC8",
+   "color": "E25AC8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -6.7742,
+    53.7679,
+    -0.9488
+   ],
+   "size": [
+    110.9516,
+    88.6205,
+    39.9448
+   ],
+   "tris": 186,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon5_2_P_E8A6D8",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_E8A6D8",
+   "color": "E8A6D8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    70.05,
+    2.15
+   ],
+   "size": [
+    125.2,
+    55.5,
+    30.9
+   ],
+   "tris": 304,
+   "bricks": 26
+  },
+  {
+   "name": "Canyon5_2_P_F0E6EE",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_F0E6EE",
+   "color": "F0E6EE",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    5.25,
+    0.0
+   ],
+   "size": [
+    70.46,
+    10.5,
+    37.5
+   ],
+   "tris": 72,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon5_2_P_F2C200",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_F2C200",
+   "color": "F2C200",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -45.0,
+    43.4,
+    -10.0
+   ],
+   "size": [
+    1.2705,
+    2.2,
+    4.0
+   ],
+   "tris": 84,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon5_2_P_F4E9F2",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_F4E9F2",
+   "color": "F4E9F2",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -6.9066,
+    47.5998,
+    -0.0904
+   ],
+   "size": [
+    110.9867,
+    95.1995,
+    35.0608
+   ],
+   "tris": 112,
+   "bricks": 10
+  },
+  {
+   "name": "Canyon5_2_P_FFFFFF",
+   "zone": 5,
+   "piece": 2,
+   "role": "P_FFFFFF",
+   "color": "FFFFFF",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    70.07,
+    2.15
+   ],
+   "size": [
+    125.0,
+    52.46,
+    30.7
+   ],
+   "tris": 176,
+   "bricks": 22
+  },
+  {
+   "name": "Canyon6_0_D_311400",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_311400",
+   "color": "311400",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.35,
+    0.0
+   ],
+   "size": [
+    173.0,
+    82.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon6_0_D_694600",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_694600",
+   "color": "694600",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    41.9,
+    0.0
+   ],
+   "size": [
+    173.0,
+    89.2,
+    48.0
+   ],
+   "tris": 642,
+   "bricks": 147
+  },
+  {
+   "name": "Canyon6_0_D_825900",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_825900",
+   "color": "825900",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.65,
+    0.0
+   ],
+   "size": [
+    173.0,
+    90.1,
+    48.0
+   ],
+   "tris": 458,
+   "bricks": 94
+  },
+  {
+   "name": "Canyon6_0_D_A37400",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_A37400",
+   "color": "A37400",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    75.6,
+    0.0
+   ],
+   "size": [
+    173.0,
+    89.8,
+    48.0
+   ],
+   "tris": 346,
+   "bricks": 72
+  },
+  {
+   "name": "Canyon6_0_D_B18205",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_B18205",
+   "color": "B18205",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    50.05,
+    0.0
+   ],
+   "size": [
+    173.0,
+    90.1,
+    48.0
+   ],
+   "tris": 436,
+   "bricks": 90
+  },
+  {
+   "name": "Canyon6_0_D_BD8A07",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_BD8A07",
+   "color": "BD8A07",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    65.1,
+    0.0
+   ],
+   "size": [
+    173.0,
+    85.8,
+    48.0
+   ],
+   "tris": 460,
+   "bricks": 92
+  },
+  {
+   "name": "Canyon6_0_D_C9910A",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_C9910A",
+   "color": "C9910A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.9,
+    0.0
+   ],
+   "size": [
+    514.0,
+    123.2,
+    48.0
+   ],
+   "tris": 16,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon6_0_D_DBA813",
+   "zone": 6,
+   "piece": 0,
+   "role": "D_DBA813",
+   "color": "DBA813",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    69.35,
+    0.0
+   ],
+   "size": [
+    173.0,
+    85.7,
+    48.0
+   ],
+   "tris": 502,
+   "bricks": 105
+  },
+  {
+   "name": "Canyon6_0_P_02A30A",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_02A30A",
+   "color": "02A30A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0713,
+    77.4359,
+    0.9711
+   ],
+   "size": [
+    196.6321,
+    124.4234,
+    54.9406
+   ],
+   "tris": 1380,
+   "bricks": 115
+  },
+  {
+   "name": "Canyon6_0_P_0EB212",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_0EB212",
+   "color": "0EB212",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0587,
+    77.396,
+    -1.025
+   ],
+   "size": [
+    197.8792,
+    124.4233,
+    55.0196
+   ],
+   "tris": 1176,
+   "bricks": 98
+  },
+  {
+   "name": "Canyon6_0_P_2A6FD0",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_2A6FD0",
+   "color": "2A6FD0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    0.15,
+    -10.5
+   ],
+   "size": [
+    73.8,
+    0.3,
+    3.9
+   ],
+   "tris": 88,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon6_0_P_2C517D",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_2C517D",
+   "color": "2C517D",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    25.3812,
+    -3.0
+   ],
+   "size": [
+    89.1,
+    50.7624,
+    39.9
+   ],
+   "tris": 168,
+   "bricks": 18
+  },
+  {
+   "name": "Canyon6_0_P_4E2300",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_4E2300",
+   "color": "4E2300",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    67.0438,
+    0.0
+   ],
+   "size": [
+    182.7,
+    134.0876,
+    42.7
+   ],
+   "tris": 124,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon6_0_P_68A9C9",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_68A9C9",
+   "color": "68A9C9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.0,
+    0.15,
+    5.0
+   ],
+   "size": [
+    2.5,
+    0.3,
+    5.9
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_0_P_6B5A10",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_6B5A10",
+   "color": "6B5A10",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2,
+    11.25,
+    -20.0
+   ],
+   "size": [
+    0.3,
+    1.8,
+    0.3
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_0_P_754D14",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_754D14",
+   "color": "754D14",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    66.275,
+    0.0
+   ],
+   "size": [
+    183.0,
+    131.95,
+    43.0
+   ],
+   "tris": 984,
+   "bricks": 82
+  },
+  {
+   "name": "Canyon6_0_P_7593AD",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_7593AD",
+   "color": "7593AD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    25.7,
+    -3.0
+   ],
+   "size": [
+    89.1,
+    43.8,
+    39.9
+   ],
+   "tris": 80,
+   "bricks": 10
+  },
+  {
+   "name": "Canyon6_0_P_828D5D",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_828D5D",
+   "color": "828D5D",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    78.105,
+    0.125
+   ],
+   "size": [
+    514.0,
+    88.99,
+    48.25
+   ],
+   "tris": 516,
+   "bricks": 65
+  },
+  {
+   "name": "Canyon6_0_P_88A4BB",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_88A4BB",
+   "color": "88A4BB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0245,
+    28.6312,
+    -1.4414
+   ],
+   "size": [
+    100.5033,
+    43.0624,
+    54.4696
+   ],
+   "tris": 960,
+   "bricks": 80
+  },
+  {
+   "name": "Canyon6_0_P_8A9260",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_8A9260",
+   "color": "8A9260",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    41.85,
+    0.15
+   ],
+   "size": [
+    128.6,
+    64.7,
+    45.5
+   ],
+   "tris": 356,
+   "bricks": 37
+  },
+  {
+   "name": "Canyon6_0_P_8E7C1A",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_8E7C1A",
+   "color": "8E7C1A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.88,
+    5.15,
+    -20.0
+   ],
+   "size": [
+    5.96,
+    3.328,
+    11.9
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon6_0_P_9F8B20",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_9F8B20",
+   "color": "9F8B20",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2,
+    5.15,
+    -20.0
+   ],
+   "size": [
+    7.0,
+    10.4,
+    12.3
+   ],
+   "tris": 22,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon6_0_P_A20000",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_A20000",
+   "color": "A20000",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.026,
+    28.385,
+    -2.9188
+   ],
+   "size": [
+    101.2725,
+    42.51,
+    52.287
+   ],
+   "tris": 936,
+   "bricks": 78
+  },
+  {
+   "name": "Canyon6_0_P_C0121A",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_C0121A",
+   "color": "C0121A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2,
+    11.75,
+    -20.75
+   ],
+   "size": [
+    0.2,
+    0.8,
+    1.2
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_0_P_E8EEF2",
+   "zone": 6,
+   "piece": 0,
+   "role": "P_E8EEF2",
+   "color": "E8EEF2",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.0,
+    0.35,
+    5.0
+   ],
+   "size": [
+    2.3,
+    0.1,
+    4.4054
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon6_1_D_311400",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_311400",
+   "color": "311400",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.35,
+    0.0
+   ],
+   "size": [
+    173.0,
+    82.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon6_1_D_694600",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_694600",
+   "color": "694600",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    41.9,
+    0.0
+   ],
+   "size": [
+    173.0,
+    89.2,
+    48.0
+   ],
+   "tris": 450,
+   "bricks": 101
+  },
+  {
+   "name": "Canyon6_1_D_825900",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_825900",
+   "color": "825900",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.65,
+    0.0
+   ],
+   "size": [
+    173.0,
+    90.1,
+    48.0
+   ],
+   "tris": 460,
+   "bricks": 94
+  },
+  {
+   "name": "Canyon6_1_D_A37400",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_A37400",
+   "color": "A37400",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    75.6,
+    0.0
+   ],
+   "size": [
+    173.0,
+    89.8,
+    48.0
+   ],
+   "tris": 370,
+   "bricks": 77
+  },
+  {
+   "name": "Canyon6_1_D_B18205",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_B18205",
+   "color": "B18205",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    50.05,
+    0.0
+   ],
+   "size": [
+    173.0,
+    90.1,
+    48.0
+   ],
+   "tris": 490,
+   "bricks": 102
+  },
+  {
+   "name": "Canyon6_1_D_BD8A07",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_BD8A07",
+   "color": "BD8A07",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    65.1,
+    0.0
+   ],
+   "size": [
+    173.0,
+    85.8,
+    48.0
+   ],
+   "tris": 524,
+   "bricks": 109
+  },
+  {
+   "name": "Canyon6_1_D_C9910A",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_C9910A",
+   "color": "C9910A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.9,
+    0.0
+   ],
+   "size": [
+    514.0,
+    123.2,
+    48.0
+   ],
+   "tris": 16,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon6_1_D_DBA813",
+   "zone": 6,
+   "piece": 1,
+   "role": "D_DBA813",
+   "color": "DBA813",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    69.35,
+    0.0
+   ],
+   "size": [
+    173.0,
+    85.7,
+    48.0
+   ],
+   "tris": 538,
+   "bricks": 110
+  },
+  {
+   "name": "Canyon6_1_P_02A30A",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_02A30A",
+   "color": "02A30A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0713,
+    77.4359,
+    0.9711
+   ],
+   "size": [
+    196.6321,
+    124.4234,
+    54.9406
+   ],
+   "tris": 1380,
+   "bricks": 115
+  },
+  {
+   "name": "Canyon6_1_P_0EB212",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_0EB212",
+   "color": "0EB212",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0587,
+    77.396,
+    -1.025
+   ],
+   "size": [
+    197.8792,
+    124.4233,
+    55.0196
+   ],
+   "tris": 1176,
+   "bricks": 98
+  },
+  {
+   "name": "Canyon6_1_P_2A6FD0",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_2A6FD0",
+   "color": "2A6FD0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    0.15,
+    -10.5
+   ],
+   "size": [
+    73.8,
+    0.3,
+    3.9
+   ],
+   "tris": 88,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon6_1_P_2C517D",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_2C517D",
+   "color": "2C517D",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    25.3812,
+    -3.0
+   ],
+   "size": [
+    89.1,
+    50.7624,
+    39.9
+   ],
+   "tris": 168,
+   "bricks": 18
+  },
+  {
+   "name": "Canyon6_1_P_4E2300",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_4E2300",
+   "color": "4E2300",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    67.0438,
+    0.0
+   ],
+   "size": [
+    182.7,
+    134.0876,
+    42.7
+   ],
+   "tris": 124,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon6_1_P_68A9C9",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_68A9C9",
+   "color": "68A9C9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.0,
+    0.15,
+    5.0
+   ],
+   "size": [
+    2.5,
+    0.3,
+    5.9
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_1_P_6B5A10",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_6B5A10",
+   "color": "6B5A10",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.2,
+    11.25,
+    -20.0
+   ],
+   "size": [
+    0.3,
+    1.8,
+    0.3
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_1_P_754D14",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_754D14",
+   "color": "754D14",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    66.275,
+    0.0
+   ],
+   "size": [
+    183.0,
+    131.95,
+    43.0
+   ],
+   "tris": 984,
+   "bricks": 82
+  },
+  {
+   "name": "Canyon6_1_P_7593AD",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_7593AD",
+   "color": "7593AD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    25.7,
+    -3.0
+   ],
+   "size": [
+    89.1,
+    43.8,
+    39.9
+   ],
+   "tris": 80,
+   "bricks": 10
+  },
+  {
+   "name": "Canyon6_1_P_828D5D",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_828D5D",
+   "color": "828D5D",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    78.105,
+    0.0
+   ],
+   "size": [
+    514.0,
+    88.99,
+    48.0
+   ],
+   "tris": 532,
+   "bricks": 68
+  },
+  {
+   "name": "Canyon6_1_P_88A4BB",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_88A4BB",
+   "color": "88A4BB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0245,
+    28.6312,
+    -1.4414
+   ],
+   "size": [
+    100.5033,
+    43.0624,
+    54.4696
+   ],
+   "tris": 960,
+   "bricks": 80
+  },
+  {
+   "name": "Canyon6_1_P_8A9260",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_8A9260",
+   "color": "8A9260",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    36.75,
+    -0.45
+   ],
+   "size": [
+    128.6,
+    72.3,
+    43.3
+   ],
+   "tris": 316,
+   "bricks": 32
+  },
+  {
+   "name": "Canyon6_1_P_8E7C1A",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_8E7C1A",
+   "color": "8E7C1A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.88,
+    5.15,
+    -20.0
+   ],
+   "size": [
+    5.96,
+    3.328,
+    11.9
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon6_1_P_9F8B20",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_9F8B20",
+   "color": "9F8B20",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.2,
+    5.15,
+    -20.0
+   ],
+   "size": [
+    7.0,
+    10.4,
+    12.3
+   ],
+   "tris": 22,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon6_1_P_A20000",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_A20000",
+   "color": "A20000",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.026,
+    28.385,
+    -2.9188
+   ],
+   "size": [
+    101.2725,
+    42.51,
+    52.287
+   ],
+   "tris": 936,
+   "bricks": 78
+  },
+  {
+   "name": "Canyon6_1_P_C0121A",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_C0121A",
+   "color": "C0121A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.2,
+    11.75,
+    -20.75
+   ],
+   "size": [
+    0.2,
+    0.8,
+    1.2
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_1_P_E8EEF2",
+   "zone": 6,
+   "piece": 1,
+   "role": "P_E8EEF2",
+   "color": "E8EEF2",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.0,
+    0.35,
+    5.0
+   ],
+   "size": [
+    2.3,
+    0.1,
+    4.4054
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon6_2_D_311400",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_311400",
+   "color": "311400",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.35,
+    0.0
+   ],
+   "size": [
+    173.0,
+    82.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon6_2_D_694600",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_694600",
+   "color": "694600",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    41.9,
+    0.0
+   ],
+   "size": [
+    173.0,
+    89.2,
+    48.0
+   ],
+   "tris": 506,
+   "bricks": 115
+  },
+  {
+   "name": "Canyon6_2_D_825900",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_825900",
+   "color": "825900",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.65,
+    0.0
+   ],
+   "size": [
+    173.0,
+    90.1,
+    48.0
+   ],
+   "tris": 494,
+   "bricks": 102
+  },
+  {
+   "name": "Canyon6_2_D_A37400",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_A37400",
+   "color": "A37400",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    75.6,
+    0.0
+   ],
+   "size": [
+    173.0,
+    89.8,
+    48.0
+   ],
+   "tris": 418,
+   "bricks": 87
+  },
+  {
+   "name": "Canyon6_2_D_B18205",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_B18205",
+   "color": "B18205",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    50.05,
+    0.0
+   ],
+   "size": [
+    173.0,
+    90.1,
+    48.0
+   ],
+   "tris": 564,
+   "bricks": 118
+  },
+  {
+   "name": "Canyon6_2_D_BD8A07",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_BD8A07",
+   "color": "BD8A07",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    65.1,
+    0.0
+   ],
+   "size": [
+    173.0,
+    85.8,
+    48.0
+   ],
+   "tris": 402,
+   "bricks": 83
+  },
+  {
+   "name": "Canyon6_2_D_C9910A",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_C9910A",
+   "color": "C9910A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.9,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    123.2,
+    48.1
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon6_2_D_DBA813",
+   "zone": 6,
+   "piece": 2,
+   "role": "D_DBA813",
+   "color": "DBA813",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    69.35,
+    0.0
+   ],
+   "size": [
+    173.0,
+    85.7,
+    48.0
+   ],
+   "tris": 440,
+   "bricks": 92
+  },
+  {
+   "name": "Canyon6_2_P_02A30A",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_02A30A",
+   "color": "02A30A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0713,
+    77.4359,
+    0.9711
+   ],
+   "size": [
+    196.6321,
+    124.4234,
+    54.9406
+   ],
+   "tris": 1380,
+   "bricks": 115
+  },
+  {
+   "name": "Canyon6_2_P_0EB212",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_0EB212",
+   "color": "0EB212",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0587,
+    77.396,
+    -1.025
+   ],
+   "size": [
+    197.8792,
+    124.4233,
+    55.0196
+   ],
+   "tris": 1176,
+   "bricks": 98
+  },
+  {
+   "name": "Canyon6_2_P_2A6FD0",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_2A6FD0",
+   "color": "2A6FD0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    0.15,
+    -10.5
+   ],
+   "size": [
+    73.8,
+    0.3,
+    3.9
+   ],
+   "tris": 88,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon6_2_P_2C517D",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_2C517D",
+   "color": "2C517D",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    25.3812,
+    -3.0
+   ],
+   "size": [
+    89.1,
+    50.7624,
+    39.9
+   ],
+   "tris": 168,
+   "bricks": 18
+  },
+  {
+   "name": "Canyon6_2_P_4E2300",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_4E2300",
+   "color": "4E2300",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    67.0438,
+    0.0
+   ],
+   "size": [
+    182.7,
+    134.0876,
+    42.7
+   ],
+   "tris": 124,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon6_2_P_68A9C9",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_68A9C9",
+   "color": "68A9C9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.0,
+    0.15,
+    5.0
+   ],
+   "size": [
+    2.5,
+    0.3,
+    5.9
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_2_P_6B5A10",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_6B5A10",
+   "color": "6B5A10",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2,
+    11.25,
+    -20.0
+   ],
+   "size": [
+    0.3,
+    1.8,
+    0.3
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_2_P_754D14",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_754D14",
+   "color": "754D14",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    66.275,
+    0.0
+   ],
+   "size": [
+    183.0,
+    131.95,
+    43.0
+   ],
+   "tris": 984,
+   "bricks": 82
+  },
+  {
+   "name": "Canyon6_2_P_7593AD",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_7593AD",
+   "color": "7593AD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    25.7,
+    -3.0
+   ],
+   "size": [
+    89.1,
+    43.8,
+    39.9
+   ],
+   "tris": 80,
+   "bricks": 10
+  },
+  {
+   "name": "Canyon6_2_P_828D5D",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_828D5D",
+   "color": "828D5D",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    78.105,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    88.99,
+    48.25
+   ],
+   "tris": 590,
+   "bricks": 75
+  },
+  {
+   "name": "Canyon6_2_P_88A4BB",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_88A4BB",
+   "color": "88A4BB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0245,
+    28.6312,
+    -1.4414
+   ],
+   "size": [
+    100.5033,
+    43.0624,
+    54.4696
+   ],
+   "tris": 960,
+   "bricks": 80
+  },
+  {
+   "name": "Canyon6_2_P_8A9260",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_8A9260",
+   "color": "8A9260",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.25,
+    -0.45
+   ],
+   "size": [
+    128.6,
+    69.9,
+    44.5
+   ],
+   "tris": 388,
+   "bricks": 41
+  },
+  {
+   "name": "Canyon6_2_P_8E7C1A",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_8E7C1A",
+   "color": "8E7C1A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.88,
+    5.15,
+    -20.0
+   ],
+   "size": [
+    5.96,
+    3.328,
+    11.9
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon6_2_P_9F8B20",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_9F8B20",
+   "color": "9F8B20",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2,
+    5.15,
+    -20.0
+   ],
+   "size": [
+    7.0,
+    10.4,
+    12.3
+   ],
+   "tris": 22,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon6_2_P_A20000",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_A20000",
+   "color": "A20000",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.026,
+    28.385,
+    -2.9188
+   ],
+   "size": [
+    101.2725,
+    42.51,
+    52.287
+   ],
+   "tris": 936,
+   "bricks": 78
+  },
+  {
+   "name": "Canyon6_2_P_C0121A",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_C0121A",
+   "color": "C0121A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2,
+    11.75,
+    -20.75
+   ],
+   "size": [
+    0.2,
+    0.8,
+    1.2
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon6_2_P_E8EEF2",
+   "zone": 6,
+   "piece": 2,
+   "role": "P_E8EEF2",
+   "color": "E8EEF2",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.0,
+    0.35,
+    5.0
+   ],
+   "size": [
+    2.3,
+    0.1,
+    4.4054
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon7_0_D_200100",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_200100",
+   "color": "200100",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    17.0,
+    0.0
+   ],
+   "size": [
+    124.2,
+    39.4,
+    48.0
+   ],
+   "tris": 16,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon7_0_D_290703",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_290703",
+   "color": "290703",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    32.9,
+    0.0
+   ],
+   "size": [
+    124.2,
+    58.6,
+    48.0001
+   ],
+   "tris": 1372,
+   "bricks": 214
+  },
+  {
+   "name": "Canyon7_0_D_360C04",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_360C04",
+   "color": "360C04",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0001
+   ],
+   "tris": 652,
+   "bricks": 106
+  },
+  {
+   "name": "Canyon7_0_D_380C05",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_380C05",
+   "color": "380C05",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.0,
+    0.0
+   ],
+   "size": [
+    124.2,
+    79.4,
+    48.0
+   ],
+   "tris": 950,
+   "bricks": 161
+  },
+  {
+   "name": "Canyon7_0_D_3B0E04",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_3B0E04",
+   "color": "3B0E04",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    57.0,
+    0.05
+   ],
+   "size": [
+    514.0,
+    119.4,
+    48.1
+   ],
+   "tris": 48,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_0_D_431106",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_431106",
+   "color": "431106",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.75,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0
+   ],
+   "tris": 796,
+   "bricks": 126
+  },
+  {
+   "name": "Canyon7_0_D_431205",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_431205",
+   "color": "431205",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.6,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.6,
+    48.0
+   ],
+   "tris": 654,
+   "bricks": 109
+  },
+  {
+   "name": "Canyon7_0_D_521706",
+   "zone": 7,
+   "piece": 0,
+   "role": "D_521706",
+   "color": "521706",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.85,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0
+   ],
+   "tris": 612,
+   "bricks": 98
+  },
+  {
+   "name": "Canyon7_0_P_075C00",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_075C00",
+   "color": "075C00",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    1.35,
+    1.75
+   ],
+   "size": [
+    79.7,
+    2.7,
+    38.6
+   ],
+   "tris": 168,
+   "bricks": 14
+  },
+  {
+   "name": "Canyon7_0_P_084600",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_084600",
+   "color": "084600",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.35,
+    0.0
+   ],
+   "size": [
+    110.7,
+    6.7,
+    37.09
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_0_P_136E0C",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_136E0C",
+   "color": "136E0C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.7908,
+    0.2367
+   ],
+   "size": [
+    77.1179,
+    9.5817,
+    48.2745
+   ],
+   "tris": 474,
+   "bricks": 45
+  },
+  {
+   "name": "Canyon7_0_P_18760A",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_18760A",
+   "color": "18760A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.575,
+    0.125
+   ],
+   "size": [
+    514.0,
+    86.85,
+    48.25
+   ],
+   "tris": 544,
+   "bricks": 65
+  },
+  {
+   "name": "Canyon7_0_P_1A64AC",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_1A64AC",
+   "color": "1A64AC",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0686,
+    4.1231,
+    0.3357
+   ],
+   "size": [
+    77.7334,
+    5.0912,
+    44.8714
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_0_P_268A12",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_268A12",
+   "color": "268A12",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    16.35,
+    2.55
+   ],
+   "size": [
+    80.0,
+    31.1,
+    40.3
+   ],
+   "tris": 440,
+   "bricks": 44
+  },
+  {
+   "name": "Canyon7_0_P_400606",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_400606",
+   "color": "400606",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    10.7541,
+    5.0
+   ],
+   "size": [
+    77.4879,
+    7.3552,
+    29.0
+   ],
+   "tris": 48,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_0_P_561109",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_561109",
+   "color": "561109",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    7.195,
+    4.5
+   ],
+   "size": [
+    76.9,
+    14.39,
+    2.9
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon7_0_P_5E1BA1",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_5E1BA1",
+   "color": "5E1BA1",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0143,
+    4.6547,
+    -12.4376
+   ],
+   "size": [
+    77.8287,
+    5.3607,
+    22.3314
+   ],
+   "tris": 60,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon7_0_P_A38388",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_A38388",
+   "color": "A38388",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    27.25,
+    64.2,
+    -8.0
+   ],
+   "size": [
+    129.7,
+    128.4,
+    24.3
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_0_P_AB8789",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_AB8789",
+   "color": "AB8789",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    91.9,
+    132.6745,
+    0.0
+   ],
+   "size": [
+    17.0,
+    9.149,
+    20.0
+   ],
+   "tris": 76,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon7_0_P_AD8120",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_AD8120",
+   "color": "AD8120",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0033,
+    4.3782,
+    -0.1847
+   ],
+   "size": [
+    78.264,
+    4.7798,
+    46.1133
+   ],
+   "tris": 192,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon7_0_P_C1A7AD",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_C1A7AD",
+   "color": "C1A7AD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.3994,
+    8.4406,
+    -1.285
+   ],
+   "size": [
+    78.4012,
+    14.2808,
+    49.43
+   ],
+   "tris": 136,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon7_0_P_C77796",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_C77796",
+   "color": "C77796",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.7459,
+    44.0875,
+    -0.6358
+   ],
+   "size": [
+    94.8273,
+    7.345,
+    28.5235
+   ],
+   "tris": 80,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon7_0_P_D1940E",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_D1940E",
+   "color": "D1940E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    10.7541,
+    5.0
+   ],
+   "size": [
+    77.0879,
+    11.0552,
+    32.7
+   ],
+   "tris": 158,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon7_0_P_D70219",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_D70219",
+   "color": "D70219",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -34.8,
+    13.7,
+    -16.0
+   ],
+   "size": [
+    9.1,
+    9.4,
+    17.2
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon7_0_P_D70B27",
+   "zone": 7,
+   "piece": 0,
+   "role": "P_D70B27",
+   "color": "D70B27",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    91.9,
+    135.0,
+    0.0
+   ],
+   "size": [
+    16.5,
+    12.6,
+    16.9
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon7_1_D_200100",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_200100",
+   "color": "200100",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    17.0,
+    0.0
+   ],
+   "size": [
+    124.2,
+    39.4,
+    48.0
+   ],
+   "tris": 16,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon7_1_D_290703",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_290703",
+   "color": "290703",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    32.9,
+    -0.0
+   ],
+   "size": [
+    124.2,
+    58.6,
+    48.0
+   ],
+   "tris": 1362,
+   "bricks": 214
+  },
+  {
+   "name": "Canyon7_1_D_360C04",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_360C04",
+   "color": "360C04",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0
+   ],
+   "tris": 682,
+   "bricks": 109
+  },
+  {
+   "name": "Canyon7_1_D_380C05",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_380C05",
+   "color": "380C05",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.0,
+    -0.0
+   ],
+   "size": [
+    124.2,
+    79.4,
+    48.0
+   ],
+   "tris": 988,
+   "bricks": 169
+  },
+  {
+   "name": "Canyon7_1_D_3B0E04",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_3B0E04",
+   "color": "3B0E04",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    57.0,
+    0.0
+   ],
+   "size": [
+    514.0,
+    119.4,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_1_D_431106",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_431106",
+   "color": "431106",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.75,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0
+   ],
+   "tris": 650,
+   "bricks": 103
+  },
+  {
+   "name": "Canyon7_1_D_431205",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_431205",
+   "color": "431205",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.6,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.6,
+    48.0
+   ],
+   "tris": 726,
+   "bricks": 114
+  },
+  {
+   "name": "Canyon7_1_D_521706",
+   "zone": 7,
+   "piece": 1,
+   "role": "D_521706",
+   "color": "521706",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.025,
+    -0.0
+   ],
+   "size": [
+    124.2,
+    45.35,
+    48.0
+   ],
+   "tris": 600,
+   "bricks": 101
+  },
+  {
+   "name": "Canyon7_1_P_075C00",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_075C00",
+   "color": "075C00",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    1.35,
+    1.75
+   ],
+   "size": [
+    79.7,
+    2.7,
+    38.6
+   ],
+   "tris": 168,
+   "bricks": 14
+  },
+  {
+   "name": "Canyon7_1_P_084600",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_084600",
+   "color": "084600",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.35,
+    0.0
+   ],
+   "size": [
+    110.7,
+    6.7,
+    37.09
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_1_P_136E0C",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_136E0C",
+   "color": "136E0C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0,
+    4.7908,
+    0.2367
+   ],
+   "size": [
+    77.1179,
+    9.5817,
+    48.2745
+   ],
+   "tris": 474,
+   "bricks": 45
+  },
+  {
+   "name": "Canyon7_1_P_18760A",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_18760A",
+   "color": "18760A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.575,
+    0.0
+   ],
+   "size": [
+    514.0,
+    86.85,
+    48.0
+   ],
+   "tris": 520,
+   "bricks": 63
+  },
+  {
+   "name": "Canyon7_1_P_1A64AC",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_1A64AC",
+   "color": "1A64AC",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0686,
+    4.1231,
+    0.3357
+   ],
+   "size": [
+    77.7334,
+    5.0912,
+    44.8714
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_1_P_268A12",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_268A12",
+   "color": "268A12",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    16.3,
+    -0.6
+   ],
+   "size": [
+    80.0,
+    31.0,
+    43.4
+   ],
+   "tris": 440,
+   "bricks": 44
+  },
+  {
+   "name": "Canyon7_1_P_400606",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_400606",
+   "color": "400606",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0,
+    10.7541,
+    5.0
+   ],
+   "size": [
+    77.4879,
+    7.3552,
+    29.0
+   ],
+   "tris": 48,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_1_P_561109",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_561109",
+   "color": "561109",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    7.195,
+    4.5
+   ],
+   "size": [
+    76.9,
+    14.39,
+    2.9
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon7_1_P_5E1BA1",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_5E1BA1",
+   "color": "5E1BA1",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0143,
+    4.6547,
+    -12.4376
+   ],
+   "size": [
+    77.8287,
+    5.3607,
+    22.3314
+   ],
+   "tris": 60,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon7_1_P_A38388",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_A38388",
+   "color": "A38388",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -27.25,
+    64.2,
+    -8.0
+   ],
+   "size": [
+    129.7,
+    128.4,
+    24.3
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_1_P_AB8789",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_AB8789",
+   "color": "AB8789",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -91.9,
+    132.6745,
+    0.0
+   ],
+   "size": [
+    17.0,
+    9.149,
+    20.0
+   ],
+   "tris": 76,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon7_1_P_AD8120",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_AD8120",
+   "color": "AD8120",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0033,
+    4.3782,
+    -0.1847
+   ],
+   "size": [
+    78.264,
+    4.7798,
+    46.1133
+   ],
+   "tris": 192,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon7_1_P_C1A7AD",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_C1A7AD",
+   "color": "C1A7AD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.3994,
+    8.4406,
+    -1.285
+   ],
+   "size": [
+    78.4012,
+    14.2808,
+    49.43
+   ],
+   "tris": 136,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon7_1_P_C77796",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_C77796",
+   "color": "C77796",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.7459,
+    44.0875,
+    -0.6358
+   ],
+   "size": [
+    94.8273,
+    7.345,
+    28.5235
+   ],
+   "tris": 80,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon7_1_P_D1940E",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_D1940E",
+   "color": "D1940E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0,
+    10.7541,
+    5.0
+   ],
+   "size": [
+    77.0879,
+    11.0552,
+    32.7
+   ],
+   "tris": 158,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon7_1_P_D70219",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_D70219",
+   "color": "D70219",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    34.8,
+    13.7,
+    -16.0
+   ],
+   "size": [
+    9.1,
+    9.4,
+    17.2
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon7_1_P_D70B27",
+   "zone": 7,
+   "piece": 1,
+   "role": "P_D70B27",
+   "color": "D70B27",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -91.9,
+    135.0,
+    0.0
+   ],
+   "size": [
+    16.5,
+    12.6,
+    16.9
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon7_2_D_200100",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_200100",
+   "color": "200100",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    17.0,
+    0.0
+   ],
+   "size": [
+    124.2,
+    39.4,
+    48.0
+   ],
+   "tris": 16,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon7_2_D_290703",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_290703",
+   "color": "290703",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    32.9,
+    -0.0
+   ],
+   "size": [
+    124.2,
+    58.6,
+    48.0
+   ],
+   "tris": 1334,
+   "bricks": 212
+  },
+  {
+   "name": "Canyon7_2_D_360C04",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_360C04",
+   "color": "360C04",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0
+   ],
+   "tris": 596,
+   "bricks": 94
+  },
+  {
+   "name": "Canyon7_2_D_380C05",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_380C05",
+   "color": "380C05",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.0,
+    0.0
+   ],
+   "size": [
+    124.2,
+    79.4,
+    48.0
+   ],
+   "tris": 1110,
+   "bricks": 195
+  },
+  {
+   "name": "Canyon7_2_D_3B0E04",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_3B0E04",
+   "color": "3B0E04",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    57.0,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    119.4,
+    48.1
+   ],
+   "tris": 48,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_2_D_431106",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_431106",
+   "color": "431106",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.75,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0001
+   ],
+   "tris": 706,
+   "bricks": 108
+  },
+  {
+   "name": "Canyon7_2_D_431205",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_431205",
+   "color": "431205",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.6,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.6,
+    48.0001
+   ],
+   "tris": 616,
+   "bricks": 99
+  },
+  {
+   "name": "Canyon7_2_D_521706",
+   "zone": 7,
+   "piece": 2,
+   "role": "D_521706",
+   "color": "521706",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.85,
+    0.0
+   ],
+   "size": [
+    124.2,
+    45.7,
+    48.0001
+   ],
+   "tris": 650,
+   "bricks": 103
+  },
+  {
+   "name": "Canyon7_2_P_075C00",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_075C00",
+   "color": "075C00",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    1.35,
+    1.75
+   ],
+   "size": [
+    79.7,
+    2.7,
+    38.6
+   ],
+   "tris": 168,
+   "bricks": 14
+  },
+  {
+   "name": "Canyon7_2_P_084600",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_084600",
+   "color": "084600",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.35,
+    0.0
+   ],
+   "size": [
+    110.7,
+    6.7,
+    37.09
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_2_P_136E0C",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_136E0C",
+   "color": "136E0C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.7908,
+    0.2367
+   ],
+   "size": [
+    77.1179,
+    9.5817,
+    48.2745
+   ],
+   "tris": 474,
+   "bricks": 45
+  },
+  {
+   "name": "Canyon7_2_P_18760A",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_18760A",
+   "color": "18760A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.575,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    86.85,
+    48.25
+   ],
+   "tris": 756,
+   "bricks": 92
+  },
+  {
+   "name": "Canyon7_2_P_1A64AC",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_1A64AC",
+   "color": "1A64AC",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0686,
+    4.1231,
+    0.3357
+   ],
+   "size": [
+    77.7334,
+    5.0912,
+    44.8714
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon7_2_P_268A12",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_268A12",
+   "color": "268A12",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    16.4,
+    0.1
+   ],
+   "size": [
+    80.0,
+    30.4,
+    43.8
+   ],
+   "tris": 440,
+   "bricks": 44
+  },
+  {
+   "name": "Canyon7_2_P_400606",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_400606",
+   "color": "400606",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    10.7541,
+    5.0
+   ],
+   "size": [
+    77.4879,
+    7.3552,
+    29.0
+   ],
+   "tris": 48,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_2_P_561109",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_561109",
+   "color": "561109",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    7.195,
+    4.5
+   ],
+   "size": [
+    76.9,
+    14.39,
+    2.9
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon7_2_P_5E1BA1",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_5E1BA1",
+   "color": "5E1BA1",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0143,
+    4.6547,
+    -12.4376
+   ],
+   "size": [
+    77.8287,
+    5.3607,
+    22.3314
+   ],
+   "tris": 60,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon7_2_P_A38388",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_A38388",
+   "color": "A38388",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    27.25,
+    64.2,
+    -8.0
+   ],
+   "size": [
+    129.7,
+    128.4,
+    24.3
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon7_2_P_AB8789",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_AB8789",
+   "color": "AB8789",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    91.9,
+    132.6745,
+    0.0
+   ],
+   "size": [
+    17.0,
+    9.149,
+    20.0
+   ],
+   "tris": 76,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon7_2_P_AD8120",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_AD8120",
+   "color": "AD8120",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0033,
+    4.3782,
+    -0.1847
+   ],
+   "size": [
+    78.264,
+    4.7798,
+    46.1133
+   ],
+   "tris": 192,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon7_2_P_C1A7AD",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_C1A7AD",
+   "color": "C1A7AD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.3994,
+    8.4406,
+    -1.285
+   ],
+   "size": [
+    78.4012,
+    14.2808,
+    49.43
+   ],
+   "tris": 136,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon7_2_P_C77796",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_C77796",
+   "color": "C77796",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.7459,
+    44.0875,
+    -0.6358
+   ],
+   "size": [
+    94.8273,
+    7.345,
+    28.5235
+   ],
+   "tris": 80,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon7_2_P_D1940E",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_D1940E",
+   "color": "D1940E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    10.7541,
+    5.0
+   ],
+   "size": [
+    77.0879,
+    11.0552,
+    32.7
+   ],
+   "tris": 158,
+   "bricks": 16
+  },
+  {
+   "name": "Canyon7_2_P_D70219",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_D70219",
+   "color": "D70219",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -34.8,
+    13.7,
+    -16.0
+   ],
+   "size": [
+    9.1,
+    9.4,
+    17.2
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon7_2_P_D70B27",
+   "zone": 7,
+   "piece": 2,
+   "role": "P_D70B27",
+   "color": "D70B27",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    91.9,
+    135.0,
+    0.0
+   ],
+   "size": [
+    16.5,
+    12.6,
+    16.9
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon8_0_D_000030",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_000030",
+   "color": "000030",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    145.2,
+    75.5,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon8_0_D_00004D",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_00004D",
+   "color": "00004D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    -0.0
+   ],
+   "size": [
+    114.4,
+    75.5,
+    48.0001
+   ],
+   "tris": 430,
+   "bricks": 91
+  },
+  {
+   "name": "Canyon8_0_D_00004E",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_00004E",
+   "color": "00004E",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.6,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0
+   ],
+   "tris": 190,
+   "bricks": 39
+  },
+  {
+   "name": "Canyon8_0_D_000054",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_000054",
+   "color": "000054",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    51.7,
+    0.05
+   ],
+   "size": [
+    514.0,
+    108.8,
+    48.1
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon8_0_D_000055",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_000055",
+   "color": "000055",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.8,
+    -0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0001
+   ],
+   "tris": 206,
+   "bricks": 42
+  },
+  {
+   "name": "Canyon8_0_D_000056",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_000056",
+   "color": "000056",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    29.0,
+    -0.0
+   ],
+   "size": [
+    114.4,
+    49.2,
+    48.0001
+   ],
+   "tris": 670,
+   "bricks": 138
+  },
+  {
+   "name": "Canyon8_0_D_00005A",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_00005A",
+   "color": "00005A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    40.0,
+    -0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0001
+   ],
+   "tris": 244,
+   "bricks": 50
+  },
+  {
+   "name": "Canyon8_0_D_00006A",
+   "zone": 8,
+   "piece": 0,
+   "role": "D_00006A",
+   "color": "00006A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    44.4,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0
+   ],
+   "tris": 280,
+   "bricks": 57
+  },
+  {
+   "name": "Canyon8_0_LegoSquaresCanyon_6C10DA",
+   "zone": 8,
+   "piece": 0,
+   "role": "LegoSquaresCanyon_6C10DA",
+   "color": "6C10DA",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -37.8,
+    2.255,
+    3.1
+   ],
+   "size": [
+    3.87,
+    4.51,
+    4.3
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_0_LegoSquaresCanyon_8A46F2",
+   "zone": 8,
+   "piece": 0,
+   "role": "LegoSquaresCanyon_8A46F2",
+   "color": "8A46F2",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -2.3354,
+    22.58,
+    -1.4137
+   ],
+   "size": [
+    81.1109,
+    45.16,
+    44.3727
+   ],
+   "tris": 92,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon8_0_LegoSquaresCanyon_8C7FCD",
+   "zone": 8,
+   "piece": 0,
+   "role": "LegoSquaresCanyon_8C7FCD",
+   "color": "8C7FCD",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -42.0,
+    45.15,
+    7.6387
+   ],
+   "size": [
+    1.9749,
+    9.5,
+    14.6774
+   ],
+   "tris": 120,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon8_0_LegoSquaresCanyon_C0B0FF",
+   "zone": 8,
+   "piece": 0,
+   "role": "LegoSquaresCanyon_C0B0FF",
+   "color": "C0B0FF",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -2.885,
+    20.2,
+    -12.575
+   ],
+   "size": [
+    73.23,
+    40.4,
+    20.95
+   ],
+   "tris": 54,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon8_0_LegoSquaresCanyon_D8D0F0",
+   "zone": 8,
+   "piece": 0,
+   "role": "LegoSquaresCanyon_D8D0F0",
+   "color": "D8D0F0",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -39.0946,
+    23.6,
+    8.4572
+   ],
+   "size": [
+    7.5924,
+    47.2,
+    30.1644
+   ],
+   "tris": 202,
+   "bricks": 19
+  },
+  {
+   "name": "Canyon8_0_P_201496",
+   "zone": 8,
+   "piece": 0,
+   "role": "P_201496",
+   "color": "201496",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    71.4,
+    0.125
+   ],
+   "size": [
+    514.0,
+    74.8,
+    48.25
+   ],
+   "tris": 560,
+   "bricks": 71
+  },
+  {
+   "name": "Canyon8_0_P_2618CD",
+   "zone": 8,
+   "piece": 0,
+   "role": "P_2618CD",
+   "color": "2618CD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.15,
+    0.3
+   ],
+   "size": [
+    112.6,
+    65.3,
+    45.2
+   ],
+   "tris": 440,
+   "bricks": 44
+  },
+  {
+   "name": "Canyon8_0_P_49408B",
+   "zone": 8,
+   "piece": 0,
+   "role": "P_49408B",
+   "color": "49408B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0,
+    0.7,
+    -2.0
+   ],
+   "size": [
+    9.0,
+    1.4,
+    12.0
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_0_P_8C7FCD",
+   "zone": 8,
+   "piece": 0,
+   "role": "P_8C7FCD",
+   "color": "8C7FCD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0,
+    2.1,
+    -1.8
+   ],
+   "size": [
+    7.02,
+    1.4,
+    9.36
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_1_D_000030",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_000030",
+   "color": "000030",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    145.2,
+    75.5,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon8_1_D_00004D",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_00004D",
+   "color": "00004D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    114.4,
+    75.5,
+    48.0
+   ],
+   "tris": 476,
+   "bricks": 107
+  },
+  {
+   "name": "Canyon8_1_D_00004E",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_00004E",
+   "color": "00004E",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.6,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0
+   ],
+   "tris": 344,
+   "bricks": 71
+  },
+  {
+   "name": "Canyon8_1_D_000054",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_000054",
+   "color": "000054",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    51.7,
+    0.0
+   ],
+   "size": [
+    514.0,
+    108.8,
+    48.0
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon8_1_D_000055",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_000055",
+   "color": "000055",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.8,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0
+   ],
+   "tris": 200,
+   "bricks": 41
+  },
+  {
+   "name": "Canyon8_1_D_000056",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_000056",
+   "color": "000056",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    29.0,
+    -0.0
+   ],
+   "size": [
+    114.4,
+    49.2,
+    48.0001
+   ],
+   "tris": 502,
+   "bricks": 102
+  },
+  {
+   "name": "Canyon8_1_D_00005A",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_00005A",
+   "color": "00005A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    40.0,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0001
+   ],
+   "tris": 272,
+   "bricks": 57
+  },
+  {
+   "name": "Canyon8_1_D_00006A",
+   "zone": 8,
+   "piece": 1,
+   "role": "D_00006A",
+   "color": "00006A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    44.4,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0002
+   ],
+   "tris": 258,
+   "bricks": 53
+  },
+  {
+   "name": "Canyon8_1_LegoSquaresCanyon_6C10DA",
+   "zone": 8,
+   "piece": 1,
+   "role": "LegoSquaresCanyon_6C10DA",
+   "color": "6C10DA",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    37.8,
+    2.255,
+    3.1
+   ],
+   "size": [
+    3.87,
+    4.51,
+    4.3
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_1_LegoSquaresCanyon_8A46F2",
+   "zone": 8,
+   "piece": 1,
+   "role": "LegoSquaresCanyon_8A46F2",
+   "color": "8A46F2",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    2.3354,
+    22.58,
+    -1.4137
+   ],
+   "size": [
+    81.1109,
+    45.16,
+    44.3727
+   ],
+   "tris": 92,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon8_1_LegoSquaresCanyon_8C7FCD",
+   "zone": 8,
+   "piece": 1,
+   "role": "LegoSquaresCanyon_8C7FCD",
+   "color": "8C7FCD",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    42.0,
+    45.15,
+    7.6387
+   ],
+   "size": [
+    1.9749,
+    9.5,
+    14.6774
+   ],
+   "tris": 120,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon8_1_LegoSquaresCanyon_C0B0FF",
+   "zone": 8,
+   "piece": 1,
+   "role": "LegoSquaresCanyon_C0B0FF",
+   "color": "C0B0FF",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    2.885,
+    20.2,
+    -12.575
+   ],
+   "size": [
+    73.23,
+    40.4,
+    20.95
+   ],
+   "tris": 54,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon8_1_LegoSquaresCanyon_D8D0F0",
+   "zone": 8,
+   "piece": 1,
+   "role": "LegoSquaresCanyon_D8D0F0",
+   "color": "D8D0F0",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    39.0946,
+    23.6,
+    8.4572
+   ],
+   "size": [
+    7.5924,
+    47.2,
+    30.1644
+   ],
+   "tris": 202,
+   "bricks": 19
+  },
+  {
+   "name": "Canyon8_1_P_201496",
+   "zone": 8,
+   "piece": 1,
+   "role": "P_201496",
+   "color": "201496",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    71.03,
+    0.0
+   ],
+   "size": [
+    514.0,
+    75.54,
+    48.0
+   ],
+   "tris": 482,
+   "bricks": 63
+  },
+  {
+   "name": "Canyon8_1_P_2618CD",
+   "zone": 8,
+   "piece": 1,
+   "role": "P_2618CD",
+   "color": "2618CD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.65,
+    -0.6
+   ],
+   "size": [
+    112.6,
+    65.9,
+    38.8
+   ],
+   "tris": 440,
+   "bricks": 44
+  },
+  {
+   "name": "Canyon8_1_P_49408B",
+   "zone": 8,
+   "piece": 1,
+   "role": "P_49408B",
+   "color": "49408B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.0,
+    0.7,
+    -2.0
+   ],
+   "size": [
+    9.0,
+    1.4,
+    12.0
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_1_P_8C7FCD",
+   "zone": 8,
+   "piece": 1,
+   "role": "P_8C7FCD",
+   "color": "8C7FCD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.0,
+    2.1,
+    -1.8
+   ],
+   "size": [
+    7.02,
+    1.4,
+    9.36
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_2_D_000030",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_000030",
+   "color": "000030",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    0.0
+   ],
+   "size": [
+    145.2,
+    75.5,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon8_2_D_00004D",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_00004D",
+   "color": "00004D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.05,
+    -0.0
+   ],
+   "size": [
+    114.4,
+    75.5,
+    48.0001
+   ],
+   "tris": 556,
+   "bricks": 118
+  },
+  {
+   "name": "Canyon8_2_D_00004E",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_00004E",
+   "color": "00004E",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.6,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0
+   ],
+   "tris": 306,
+   "bricks": 64
+  },
+  {
+   "name": "Canyon8_2_D_000054",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_000054",
+   "color": "000054",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    51.7,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    108.8,
+    48.1
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon8_2_D_000055",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_000055",
+   "color": "000055",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.8,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0
+   ],
+   "tris": 92,
+   "bricks": 18
+  },
+  {
+   "name": "Canyon8_2_D_000056",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_000056",
+   "color": "000056",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    29.0,
+    0.0
+   ],
+   "size": [
+    114.4,
+    49.2,
+    48.0
+   ],
+   "tris": 650,
+   "bricks": 131
+  },
+  {
+   "name": "Canyon8_2_D_00005A",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_00005A",
+   "color": "00005A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    40.0,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0001
+   ],
+   "tris": 264,
+   "bricks": 55
+  },
+  {
+   "name": "Canyon8_2_D_00006A",
+   "zone": 8,
+   "piece": 2,
+   "role": "D_00006A",
+   "color": "00006A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    44.4,
+    0.0
+   ],
+   "size": [
+    114.4,
+    44.8,
+    48.0001
+   ],
+   "tris": 204,
+   "bricks": 42
+  },
+  {
+   "name": "Canyon8_2_LegoSquaresCanyon_6C10DA",
+   "zone": 8,
+   "piece": 2,
+   "role": "LegoSquaresCanyon_6C10DA",
+   "color": "6C10DA",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -37.8,
+    2.255,
+    3.1
+   ],
+   "size": [
+    3.87,
+    4.51,
+    4.3
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_2_LegoSquaresCanyon_8A46F2",
+   "zone": 8,
+   "piece": 2,
+   "role": "LegoSquaresCanyon_8A46F2",
+   "color": "8A46F2",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -2.3354,
+    22.58,
+    -1.4137
+   ],
+   "size": [
+    81.1109,
+    45.16,
+    44.3727
+   ],
+   "tris": 92,
+   "bricks": 9
+  },
+  {
+   "name": "Canyon8_2_LegoSquaresCanyon_8C7FCD",
+   "zone": 8,
+   "piece": 2,
+   "role": "LegoSquaresCanyon_8C7FCD",
+   "color": "8C7FCD",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -42.0,
+    45.15,
+    7.6387
+   ],
+   "size": [
+    1.9749,
+    9.5,
+    14.6774
+   ],
+   "tris": 120,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon8_2_LegoSquaresCanyon_C0B0FF",
+   "zone": 8,
+   "piece": 2,
+   "role": "LegoSquaresCanyon_C0B0FF",
+   "color": "C0B0FF",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -2.885,
+    20.2,
+    -12.575
+   ],
+   "size": [
+    73.23,
+    40.4,
+    20.95
+   ],
+   "tris": 54,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon8_2_LegoSquaresCanyon_D8D0F0",
+   "zone": 8,
+   "piece": 2,
+   "role": "LegoSquaresCanyon_D8D0F0",
+   "color": "D8D0F0",
+   "variant": "LegoSquaresCanyon",
+   "material": "Plastic",
+   "center": [
+    -39.0946,
+    23.6,
+    8.4572
+   ],
+   "size": [
+    7.5924,
+    47.2,
+    30.1644
+   ],
+   "tris": 202,
+   "bricks": 19
+  },
+  {
+   "name": "Canyon8_2_P_201496",
+   "zone": 8,
+   "piece": 2,
+   "role": "P_201496",
+   "color": "201496",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    71.03,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    75.54,
+    48.25
+   ],
+   "tris": 532,
+   "bricks": 68
+  },
+  {
+   "name": "Canyon8_2_P_2618CD",
+   "zone": 8,
+   "piece": 2,
+   "role": "P_2618CD",
+   "color": "2618CD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.55,
+    -0.2
+   ],
+   "size": [
+    112.6,
+    64.3,
+    44.2
+   ],
+   "tris": 440,
+   "bricks": 44
+  },
+  {
+   "name": "Canyon8_2_P_49408B",
+   "zone": 8,
+   "piece": 2,
+   "role": "P_49408B",
+   "color": "49408B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0,
+    0.7,
+    -2.0
+   ],
+   "size": [
+    9.0,
+    1.4,
+    12.0
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon8_2_P_8C7FCD",
+   "zone": 8,
+   "piece": 2,
+   "role": "P_8C7FCD",
+   "color": "8C7FCD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0,
+    2.1,
+    -1.8
+   ],
+   "size": [
+    7.02,
+    1.4,
+    9.36
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon9_0_D_340300",
+   "zone": 9,
+   "piece": 0,
+   "role": "D_340300",
+   "color": "340300",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    121.6,
+    81.1,
+    48.0002
+   ],
+   "tris": 1960,
+   "bricks": 318
+  },
+  {
+   "name": "Canyon9_0_D_370100",
+   "zone": 9,
+   "piece": 0,
+   "role": "D_370100",
+   "color": "370100",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    160.0,
+    81.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon9_0_D_530E09",
+   "zone": 9,
+   "piece": 0,
+   "role": "D_530E09",
+   "color": "530E09",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.15,
+    0.05
+   ],
+   "size": [
+    514.0,
+    121.7,
+    48.1
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon9_0_D_651209",
+   "zone": 9,
+   "piece": 0,
+   "role": "D_651209",
+   "color": "651209",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    121.6,
+    81.1,
+    48.0002
+   ],
+   "tris": 1928,
+   "bricks": 312
+  },
+  {
+   "name": "Canyon9_0_P_3C530A",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_3C530A",
+   "color": "3C530A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.1043,
+    -1.0
+   ],
+   "size": [
+    76.6,
+    1.0501,
+    22.6
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon9_0_P_590A01",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_590A01",
+   "color": "590A01",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    67.3727,
+    0.0
+   ],
+   "size": [
+    174.4,
+    134.7455,
+    40.4
+   ],
+   "tris": 182,
+   "bricks": 17
+  },
+  {
+   "name": "Canyon9_0_P_790200",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_790200",
+   "color": "790200",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    0.1,
+    0.0
+   ],
+   "size": [
+    79.8,
+    0.2,
+    48.0
+   ],
+   "tris": 320,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon9_0_P_913113",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_913113",
+   "color": "913113",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -38.5,
+    3.95,
+    -8.0
+   ],
+   "size": [
+    3.6,
+    1.9,
+    3.24
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon9_0_P_9E1001",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_9E1001",
+   "color": "9E1001",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.425,
+    0.125
+   ],
+   "size": [
+    514.0,
+    90.95,
+    48.25
+   ],
+   "tris": 726,
+   "bricks": 80
+  },
+  {
+   "name": "Canyon9_0_P_A91907",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_A91907",
+   "color": "A91907",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    36.85,
+    1.1
+   ],
+   "size": [
+    120.0,
+    67.3,
+    43.6
+   ],
+   "tris": 240,
+   "bricks": 24
+  },
+  {
+   "name": "Canyon9_0_P_D8C3A0",
+   "zone": 9,
+   "piece": 0,
+   "role": "P_D8C3A0",
+   "color": "D8C3A0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -38.5,
+    1.5,
+    -8.0
+   ],
+   "size": [
+    3.024,
+    3.0,
+    2.736
+   ],
+   "tris": 18,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon9_1_D_340300",
+   "zone": 9,
+   "piece": 1,
+   "role": "D_340300",
+   "color": "340300",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    121.6,
+    81.1,
+    48.0002
+   ],
+   "tris": 1926,
+   "bricks": 319
+  },
+  {
+   "name": "Canyon9_1_D_370100",
+   "zone": 9,
+   "piece": 1,
+   "role": "D_370100",
+   "color": "370100",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    160.0,
+    81.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon9_1_D_530E09",
+   "zone": 9,
+   "piece": 1,
+   "role": "D_530E09",
+   "color": "530E09",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.15,
+    0.0
+   ],
+   "size": [
+    514.0,
+    121.7,
+    48.0
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon9_1_D_651209",
+   "zone": 9,
+   "piece": 1,
+   "role": "D_651209",
+   "color": "651209",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    121.6,
+    81.1,
+    48.0002
+   ],
+   "tris": 1766,
+   "bricks": 292
+  },
+  {
+   "name": "Canyon9_1_P_3C530A",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_3C530A",
+   "color": "3C530A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.1043,
+    -1.0
+   ],
+   "size": [
+    76.6,
+    1.0501,
+    22.6
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon9_1_P_590A01",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_590A01",
+   "color": "590A01",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    67.3727,
+    0.0
+   ],
+   "size": [
+    174.4,
+    134.7455,
+    40.4
+   ],
+   "tris": 182,
+   "bricks": 17
+  },
+  {
+   "name": "Canyon9_1_P_790200",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_790200",
+   "color": "790200",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    0.1,
+    0.0
+   ],
+   "size": [
+    79.8,
+    0.2,
+    48.0
+   ],
+   "tris": 322,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon9_1_P_913113",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_913113",
+   "color": "913113",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    38.5,
+    3.95,
+    -8.0
+   ],
+   "size": [
+    3.6,
+    1.9,
+    3.24
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon9_1_P_9E1001",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_9E1001",
+   "color": "9E1001",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    77.855,
+    0.0
+   ],
+   "size": [
+    514.0,
+    88.09,
+    48.0
+   ],
+   "tris": 516,
+   "bricks": 55
+  },
+  {
+   "name": "Canyon9_1_P_A91907",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_A91907",
+   "color": "A91907",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.8,
+    -0.5
+   ],
+   "size": [
+    120.0,
+    68.6,
+    44.6
+   ],
+   "tris": 240,
+   "bricks": 24
+  },
+  {
+   "name": "Canyon9_1_P_D8C3A0",
+   "zone": 9,
+   "piece": 1,
+   "role": "P_D8C3A0",
+   "color": "D8C3A0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    38.5,
+    1.5,
+    -8.0
+   ],
+   "size": [
+    3.024,
+    3.0,
+    2.736
+   ],
+   "tris": 18,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon9_2_D_340300",
+   "zone": 9,
+   "piece": 2,
+   "role": "D_340300",
+   "color": "340300",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    121.6,
+    81.1,
+    48.0002
+   ],
+   "tris": 1854,
+   "bricks": 298
+  },
+  {
+   "name": "Canyon9_2_D_370100",
+   "zone": 9,
+   "piece": 2,
+   "role": "D_370100",
+   "color": "370100",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    160.0,
+    81.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon9_2_D_530E09",
+   "zone": 9,
+   "piece": 2,
+   "role": "D_530E09",
+   "color": "530E09",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    58.15,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    121.7,
+    48.1
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon9_2_D_651209",
+   "zone": 9,
+   "piece": 2,
+   "role": "D_651209",
+   "color": "651209",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    37.85,
+    0.0
+   ],
+   "size": [
+    121.6,
+    81.1,
+    48.0002
+   ],
+   "tris": 1814,
+   "bricks": 310
+  },
+  {
+   "name": "Canyon9_2_P_3C530A",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_3C530A",
+   "color": "3C530A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.1043,
+    -1.0
+   ],
+   "size": [
+    76.6,
+    1.0501,
+    22.6
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon9_2_P_590A01",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_590A01",
+   "color": "590A01",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    67.3727,
+    0.0
+   ],
+   "size": [
+    174.4,
+    134.7455,
+    40.4
+   ],
+   "tris": 182,
+   "bricks": 17
+  },
+  {
+   "name": "Canyon9_2_P_790200",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_790200",
+   "color": "790200",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    0.1,
+    -0.0
+   ],
+   "size": [
+    79.8,
+    0.2,
+    47.9999
+   ],
+   "tris": 334,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon9_2_P_913113",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_913113",
+   "color": "913113",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -38.5,
+    3.95,
+    -8.0
+   ],
+   "size": [
+    3.6,
+    1.9,
+    3.24
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon9_2_P_9E1001",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_9E1001",
+   "color": "9E1001",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    77.14,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    89.52,
+    48.25
+   ],
+   "tris": 714,
+   "bricks": 79
+  },
+  {
+   "name": "Canyon9_2_P_A91907",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_A91907",
+   "color": "A91907",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    35.55,
+    -1.4
+   ],
+   "size": [
+    120.0,
+    70.1,
+    41.2
+   ],
+   "tris": 240,
+   "bricks": 24
+  },
+  {
+   "name": "Canyon9_2_P_D8C3A0",
+   "zone": 9,
+   "piece": 2,
+   "role": "P_D8C3A0",
+   "color": "D8C3A0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -38.5,
+    1.5,
+    -8.0
+   ],
+   "size": [
+    3.024,
+    3.0,
+    2.736
+   ],
+   "tris": 18,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon10_0_D_000403",
+   "zone": 10,
+   "piece": 0,
+   "role": "D_000403",
+   "color": "000403",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    143.4,
+    74.0,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_0_D_000501",
+   "zone": 10,
+   "piece": 0,
+   "role": "D_000501",
+   "color": "000501",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    113.1,
+    74.0,
+    48.0002
+   ],
+   "tris": 2522,
+   "bricks": 321
+  },
+  {
+   "name": "Canyon10_0_D_000B07",
+   "zone": 10,
+   "piece": 0,
+   "role": "D_000B07",
+   "color": "000B07",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    50.45,
+    0.05
+   ],
+   "size": [
+    514.0,
+    106.3,
+    48.1
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_0_D_00110D",
+   "zone": 10,
+   "piece": 0,
+   "role": "D_00110D",
+   "color": "00110D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    113.1,
+    74.0,
+    48.0001
+   ],
+   "tris": 2576,
+   "bricks": 327
+  },
+  {
+   "name": "Canyon10_0_P_001400",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_001400",
+   "color": "001400",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.0,
+    3.5,
+    2.0
+   ],
+   "size": [
+    8.36,
+    7.0,
+    35.0
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon10_0_P_032605",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_032605",
+   "color": "032605",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.4,
+    1.8
+   ],
+   "size": [
+    80.0,
+    7.0,
+    24.0
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_0_P_062D10",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_062D10",
+   "color": "062D10",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    54.1,
+    0.125
+   ],
+   "size": [
+    514.0,
+    107.4,
+    48.25
+   ],
+   "tris": 994,
+   "bricks": 107
+  },
+  {
+   "name": "Canyon10_0_P_08362B",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_08362B",
+   "color": "08362B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.3,
+    2.15
+   ],
+   "size": [
+    163.0,
+    71.0,
+    30.7
+   ],
+   "tris": 50,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon10_0_P_092D17",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_092D17",
+   "color": "092D17",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.9,
+    2.05,
+    -4.0
+   ],
+   "size": [
+    3.2,
+    0.7,
+    3.2
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon10_0_P_09401F",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_09401F",
+   "color": "09401F",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.2973,
+    0.35,
+    -4.0
+   ],
+   "size": [
+    74.4914,
+    0.7,
+    29.0
+   ],
+   "tris": 70,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon10_0_P_1B402C",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_1B402C",
+   "color": "1B402C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.9,
+    0.85,
+    -4.0
+   ],
+   "size": [
+    2.9,
+    1.7,
+    2.9
+   ],
+   "tris": 8,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon10_0_P_2D1F71",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_2D1F71",
+   "color": "2D1F71",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.4,
+    2.378,
+    2.0
+   ],
+   "size": [
+    7.92,
+    3.444,
+    7.92
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon10_0_P_454C63",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_454C63",
+   "color": "454C63",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.4,
+    1.9065,
+    2.0
+   ],
+   "size": [
+    8.8,
+    3.813,
+    8.8
+   ],
+   "tris": 52,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon10_0_P_F0E8F0",
+   "zone": 10,
+   "piece": 0,
+   "role": "P_F0E8F0",
+   "color": "F0E8F0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0298,
+    0.7152,
+    -4.0
+   ],
+   "size": [
+    76.1456,
+    2.1695,
+    30.0
+   ],
+   "tris": 138,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon10_1_D_000403",
+   "zone": 10,
+   "piece": 1,
+   "role": "D_000403",
+   "color": "000403",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    143.4,
+    74.0,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_1_D_000501",
+   "zone": 10,
+   "piece": 1,
+   "role": "D_000501",
+   "color": "000501",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    -0.0
+   ],
+   "size": [
+    113.1,
+    74.0,
+    48.0001
+   ],
+   "tris": 3032,
+   "bricks": 370
+  },
+  {
+   "name": "Canyon10_1_D_000B07",
+   "zone": 10,
+   "piece": 1,
+   "role": "D_000B07",
+   "color": "000B07",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    50.45,
+    0.0
+   ],
+   "size": [
+    514.0,
+    106.3,
+    48.0
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon10_1_D_00110D",
+   "zone": 10,
+   "piece": 1,
+   "role": "D_00110D",
+   "color": "00110D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    113.1,
+    74.0,
+    48.0002
+   ],
+   "tris": 2020,
+   "bricks": 260
+  },
+  {
+   "name": "Canyon10_1_P_001400",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_001400",
+   "color": "001400",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.0,
+    3.5,
+    2.0
+   ],
+   "size": [
+    8.36,
+    7.0,
+    35.0
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon10_1_P_032605",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_032605",
+   "color": "032605",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.9,
+    0.85
+   ],
+   "size": [
+    80.0,
+    6.6,
+    40.3
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_1_P_062D10",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_062D10",
+   "color": "062D10",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    54.55,
+    0.0
+   ],
+   "size": [
+    514.0,
+    106.5,
+    48.0
+   ],
+   "tris": 984,
+   "bricks": 107
+  },
+  {
+   "name": "Canyon10_1_P_08362B",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_08362B",
+   "color": "08362B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.3,
+    2.15
+   ],
+   "size": [
+    163.0,
+    71.0,
+    30.7
+   ],
+   "tris": 50,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon10_1_P_092D17",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_092D17",
+   "color": "092D17",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    32.9,
+    2.05,
+    -4.0
+   ],
+   "size": [
+    3.2,
+    0.7,
+    3.2
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon10_1_P_09401F",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_09401F",
+   "color": "09401F",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.2973,
+    0.35,
+    -4.0
+   ],
+   "size": [
+    74.4914,
+    0.7,
+    29.0
+   ],
+   "tris": 70,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon10_1_P_1B402C",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_1B402C",
+   "color": "1B402C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    32.9,
+    0.85,
+    -4.0
+   ],
+   "size": [
+    2.9,
+    1.7,
+    2.9
+   ],
+   "tris": 8,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon10_1_P_2D1F71",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_2D1F71",
+   "color": "2D1F71",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.4,
+    2.378,
+    2.0
+   ],
+   "size": [
+    7.92,
+    3.444,
+    7.92
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon10_1_P_454C63",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_454C63",
+   "color": "454C63",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.4,
+    1.9065,
+    2.0
+   ],
+   "size": [
+    8.8,
+    3.813,
+    8.8
+   ],
+   "tris": 52,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon10_1_P_F0E8F0",
+   "zone": 10,
+   "piece": 1,
+   "role": "P_F0E8F0",
+   "color": "F0E8F0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0298,
+    0.7152,
+    -4.0
+   ],
+   "size": [
+    76.1456,
+    2.1695,
+    30.0
+   ],
+   "tris": 138,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon10_2_D_000403",
+   "zone": 10,
+   "piece": 2,
+   "role": "D_000403",
+   "color": "000403",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    143.4,
+    74.0,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_2_D_000501",
+   "zone": 10,
+   "piece": 2,
+   "role": "D_000501",
+   "color": "000501",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    113.1,
+    74.0,
+    48.0001
+   ],
+   "tris": 2678,
+   "bricks": 333
+  },
+  {
+   "name": "Canyon10_2_D_000B07",
+   "zone": 10,
+   "piece": 2,
+   "role": "D_000B07",
+   "color": "000B07",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    50.45,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    106.3,
+    48.1
+   ],
+   "tris": 36,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_2_D_00110D",
+   "zone": 10,
+   "piece": 2,
+   "role": "D_00110D",
+   "color": "00110D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.3,
+    0.0
+   ],
+   "size": [
+    113.1,
+    74.0,
+    48.0002
+   ],
+   "tris": 2388,
+   "bricks": 308
+  },
+  {
+   "name": "Canyon10_2_P_001400",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_001400",
+   "color": "001400",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.0,
+    3.5,
+    2.0
+   ],
+   "size": [
+    8.36,
+    7.0,
+    35.0
+   ],
+   "tris": 64,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon10_2_P_032605",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_032605",
+   "color": "032605",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    4.5,
+    -5.1
+   ],
+   "size": [
+    80.0,
+    7.6,
+    28.2
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon10_2_P_062D10",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_062D10",
+   "color": "062D10",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    54.15,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    107.3,
+    48.25
+   ],
+   "tris": 1222,
+   "bricks": 137
+  },
+  {
+   "name": "Canyon10_2_P_08362B",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_08362B",
+   "color": "08362B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    76.3,
+    2.15
+   ],
+   "size": [
+    163.0,
+    71.0,
+    30.7
+   ],
+   "tris": 50,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon10_2_P_092D17",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_092D17",
+   "color": "092D17",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.9,
+    2.05,
+    -4.0
+   ],
+   "size": [
+    3.2,
+    0.7,
+    3.2
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon10_2_P_09401F",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_09401F",
+   "color": "09401F",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.2973,
+    0.35,
+    -4.0
+   ],
+   "size": [
+    74.4914,
+    0.7,
+    29.0
+   ],
+   "tris": 70,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon10_2_P_1B402C",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_1B402C",
+   "color": "1B402C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.9,
+    0.85,
+    -4.0
+   ],
+   "size": [
+    2.9,
+    1.7,
+    2.9
+   ],
+   "tris": 8,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon10_2_P_2D1F71",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_2D1F71",
+   "color": "2D1F71",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.4,
+    2.378,
+    2.0
+   ],
+   "size": [
+    7.92,
+    3.444,
+    7.92
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon10_2_P_454C63",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_454C63",
+   "color": "454C63",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.4,
+    1.9065,
+    2.0
+   ],
+   "size": [
+    8.8,
+    3.813,
+    8.8
+   ],
+   "tris": 52,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon10_2_P_F0E8F0",
+   "zone": 10,
+   "piece": 2,
+   "role": "P_F0E8F0",
+   "color": "F0E8F0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0298,
+    0.7152,
+    -4.0
+   ],
+   "size": [
+    76.1456,
+    2.1695,
+    30.0
+   ],
+   "tris": 138,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_0_D_181D00",
+   "zone": 11,
+   "piece": 0,
+   "role": "D_181D00",
+   "color": "181D00",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.65,
+    0.0
+   ],
+   "size": [
+    240.0,
+    92.7,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_0_D_3A3F11",
+   "zone": 11,
+   "piece": 0,
+   "role": "D_3A3F11",
+   "color": "3A3F11",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.1,
+    0.0
+   ],
+   "size": [
+    147.0,
+    65.6,
+    48.0001
+   ],
+   "tris": 820,
+   "bricks": 180
+  },
+  {
+   "name": "Canyon11_0_D_4E541D",
+   "zone": 11,
+   "piece": 0,
+   "role": "D_4E541D",
+   "color": "4E541D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    82.15,
+    0.0
+   ],
+   "size": [
+    514.0,
+    169.7,
+    48.0
+   ],
+   "tris": 1164,
+   "bricks": 242
+  },
+  {
+   "name": "Canyon11_0_D_676D2B",
+   "zone": 11,
+   "piece": 0,
+   "role": "D_676D2B",
+   "color": "676D2B",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.75,
+    0.0
+   ],
+   "size": [
+    147.0,
+    44.9,
+    48.0
+   ],
+   "tris": 322,
+   "bricks": 66
+  },
+  {
+   "name": "Canyon11_0_P_007D07",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_007D07",
+   "color": "007D07",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0483,
+    60.2798,
+    0.8018
+   ],
+   "size": [
+    181.0316,
+    104.6027,
+    37.9345
+   ],
+   "tris": 384,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon11_0_P_03A509",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_03A509",
+   "color": "03A509",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0483,
+    61.6973,
+    0.8018
+   ],
+   "size": [
+    181.0316,
+    104.4677,
+    37.9345
+   ],
+   "tris": 360,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon11_0_P_18AA1E",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_18AA1E",
+   "color": "18AA1E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0133,
+    62.0049,
+    -0.2723
+   ],
+   "size": [
+    170.0089,
+    104.7527,
+    31.7753
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_0_P_211100",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_211100",
+   "color": "211100",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0437,
+    55.6158,
+    0.0973
+   ],
+   "size": [
+    168.8066,
+    110.0315,
+    30.6131
+   ],
+   "tris": 744,
+   "bricks": 62
+  },
+  {
+   "name": "Canyon11_0_P_330788",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_330788",
+   "color": "330788",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.7048,
+    0.225,
+    1.2631
+   ],
+   "size": [
+    7.87,
+    0.35,
+    47.9671
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_0_P_4B3F06",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_4B3F06",
+   "color": "4B3F06",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0437,
+    56.2406,
+    0.0973
+   ],
+   "size": [
+    168.6067,
+    112.3812,
+    30.413
+   ],
+   "tris": 60,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_0_P_5A24A6",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_5A24A6",
+   "color": "5A24A6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.5048,
+    1.2896,
+    1.2631
+   ],
+   "size": [
+    6.87,
+    1.7792,
+    46.7671
+   ],
+   "tris": 50,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon11_0_P_5E5520",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_5E5520",
+   "color": "5E5520",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0445,
+    56.1156,
+    0.0311
+   ],
+   "size": [
+    163.0378,
+    111.6312,
+    28.7722
+   ],
+   "tris": 60,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_0_P_5E815F",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_5E815F",
+   "color": "5E815F",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    86.05,
+    0.125
+   ],
+   "size": [
+    514.0,
+    167.9,
+    48.25
+   ],
+   "tris": 864,
+   "bricks": 97
+  },
+  {
+   "name": "Canyon11_0_P_5F3500",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_5F3500",
+   "color": "5F3500",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.1772,
+    0.325,
+    -6.0
+   ],
+   "size": [
+    7.0455,
+    0.55,
+    13.4332
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon11_0_P_62ABA6",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_62ABA6",
+   "color": "62ABA6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0902,
+    0.8,
+    -1.0
+   ],
+   "size": [
+    3.1522,
+    0.4,
+    39.0
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_0_P_711E6A",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_711E6A",
+   "color": "711E6A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    0.9602,
+    10.0
+   ],
+   "size": [
+    3.5071,
+    1.8204,
+    3.5071
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon11_0_P_754800",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_754800",
+   "color": "754800",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2122,
+    4.5322,
+    -6.0
+   ],
+   "size": [
+    4.8944,
+    7.8645,
+    13.1332
+   ],
+   "tris": 24,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_0_P_7D2477",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_7D2477",
+   "color": "7D2477",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.1824,
+    41.4088,
+    3.8643
+   ],
+   "size": [
+    104.2469,
+    1.9176,
+    27.4179
+   ],
+   "tris": 48,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_0_P_7D2B7A",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_7D2B7A",
+   "color": "7D2B7A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    9.8777,
+    10.0
+   ],
+   "size": [
+    2.8381,
+    16.0144,
+    18.922
+   ],
+   "tris": 70,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon11_0_P_886298",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_886298",
+   "color": "886298",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    15.3518,
+    10.0
+   ],
+   "size": [
+    2.3443,
+    7.8718,
+    9.0807
+   ],
+   "tris": 36,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_0_P_9156D4",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_9156D4",
+   "color": "9156D4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.9557,
+    2.2809,
+    0.7231
+   ],
+   "size": [
+    3.6806,
+    0.4966,
+    42.8071
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_0_P_936AA1",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_936AA1",
+   "color": "936AA1",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    15.1616,
+    10.0
+   ],
+   "size": [
+    1.7364,
+    2.9249,
+    18.788
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_0_P_955E03",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_955E03",
+   "color": "955E03",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0156,
+    4.109,
+    -0.7706
+   ],
+   "size": [
+    68.8212,
+    7.0179,
+    43.2693
+   ],
+   "tris": 70,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon11_0_P_963D96",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_963D96",
+   "color": "963D96",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.1214,
+    50.3132,
+    3.6858
+   ],
+   "size": [
+    103.639,
+    17.2505,
+    42.7428
+   ],
+   "tris": 288,
+   "bricks": 32
+  },
+  {
+   "name": "Canyon11_0_P_965899",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_965899",
+   "color": "965899",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.3389,
+    7.7826,
+    10.0
+   ],
+   "size": [
+    0.5409,
+    11.2242,
+    17.7998
+   ],
+   "tris": 28,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_0_P_996EA9",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_996EA9",
+   "color": "996EA9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.1092,
+    55.2062,
+    3.8251
+   ],
+   "size": [
+    103.1575,
+    10.4158,
+    32.9767
+   ],
+   "tris": 144,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_0_P_9B923B",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_9B923B",
+   "color": "9B923B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2122,
+    9.6193,
+    -6.0
+   ],
+   "size": [
+    5.0944,
+    8.0657,
+    13.3332
+   ],
+   "tris": 36,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_0_P_9C9062",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_9C9062",
+   "color": "9C9062",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0152,
+    0.035,
+    -0.6559
+   ],
+   "size": [
+    6.8044,
+    0.07,
+    46.6038
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_0_P_A474B4",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_A474B4",
+   "color": "A474B4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0786,
+    48.136,
+    3.7292
+   ],
+   "size": [
+    99.732,
+    12.2962,
+    41.649
+   ],
+   "tris": 112,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_0_P_A8A452",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_A8A452",
+   "color": "A8A452",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2197,
+    12.1602,
+    -6.0
+   ],
+   "size": [
+    2.7472,
+    6.2996,
+    11.4754
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_0_P_AA7BBB",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_AA7BBB",
+   "color": "AA7BBB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0776,
+    54.7856,
+    3.7002
+   ],
+   "size": [
+    102.5814,
+    5.7351,
+    42.6182
+   ],
+   "tris": 96,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon11_0_P_B0879C",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_B0879C",
+   "color": "B0879C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0152,
+    0.32,
+    -0.6559
+   ],
+   "size": [
+    5.8044,
+    0.56,
+    45.6038
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_0_P_ECF5F7",
+   "zone": 11,
+   "piece": 0,
+   "role": "P_ECF5F7",
+   "color": "ECF5F7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.136,
+    0.8,
+    -1.2294
+   ],
+   "size": [
+    2.8606,
+    0.4,
+    34.5307
+   ],
+   "tris": 18,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_1_D_181D00",
+   "zone": 11,
+   "piece": 1,
+   "role": "D_181D00",
+   "color": "181D00",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.65,
+    0.0
+   ],
+   "size": [
+    240.0,
+    92.7,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_1_D_3A3F11",
+   "zone": 11,
+   "piece": 1,
+   "role": "D_3A3F11",
+   "color": "3A3F11",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.1,
+    -0.0
+   ],
+   "size": [
+    147.0,
+    65.6,
+    48.0001
+   ],
+   "tris": 846,
+   "bricks": 187
+  },
+  {
+   "name": "Canyon11_1_D_4E541D",
+   "zone": 11,
+   "piece": 1,
+   "role": "D_4E541D",
+   "color": "4E541D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    82.15,
+    0.0
+   ],
+   "size": [
+    514.0,
+    169.7,
+    48.0002
+   ],
+   "tris": 1096,
+   "bricks": 226
+  },
+  {
+   "name": "Canyon11_1_D_676D2B",
+   "zone": 11,
+   "piece": 1,
+   "role": "D_676D2B",
+   "color": "676D2B",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.75,
+    -0.0
+   ],
+   "size": [
+    147.0,
+    44.9,
+    48.0001
+   ],
+   "tris": 356,
+   "bricks": 73
+  },
+  {
+   "name": "Canyon11_1_P_007D07",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_007D07",
+   "color": "007D07",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0483,
+    60.2798,
+    0.8018
+   ],
+   "size": [
+    181.0316,
+    104.6027,
+    37.9345
+   ],
+   "tris": 384,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon11_1_P_03A509",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_03A509",
+   "color": "03A509",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0483,
+    61.6973,
+    0.8018
+   ],
+   "size": [
+    181.0316,
+    104.4677,
+    37.9345
+   ],
+   "tris": 360,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon11_1_P_18AA1E",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_18AA1E",
+   "color": "18AA1E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0133,
+    62.0049,
+    -0.2723
+   ],
+   "size": [
+    170.0089,
+    104.7527,
+    31.7753
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_1_P_211100",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_211100",
+   "color": "211100",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0437,
+    55.6158,
+    0.0973
+   ],
+   "size": [
+    168.8066,
+    110.0315,
+    30.6131
+   ],
+   "tris": 744,
+   "bricks": 62
+  },
+  {
+   "name": "Canyon11_1_P_330788",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_330788",
+   "color": "330788",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    32.7048,
+    0.225,
+    1.2631
+   ],
+   "size": [
+    7.87,
+    0.35,
+    47.9671
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_1_P_4B3F06",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_4B3F06",
+   "color": "4B3F06",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0437,
+    56.2406,
+    0.0973
+   ],
+   "size": [
+    168.6067,
+    112.3812,
+    30.413
+   ],
+   "tris": 60,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_1_P_5A24A6",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_5A24A6",
+   "color": "5A24A6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    32.5048,
+    1.2896,
+    1.2631
+   ],
+   "size": [
+    6.87,
+    1.7792,
+    46.7671
+   ],
+   "tris": 50,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon11_1_P_5E5520",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_5E5520",
+   "color": "5E5520",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0445,
+    56.1156,
+    0.0311
+   ],
+   "size": [
+    163.0378,
+    111.6312,
+    28.7722
+   ],
+   "tris": 60,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_1_P_5E815F",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_5E815F",
+   "color": "5E815F",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    85.6,
+    0.0
+   ],
+   "size": [
+    514.0,
+    168.8,
+    48.0
+   ],
+   "tris": 752,
+   "bricks": 83
+  },
+  {
+   "name": "Canyon11_1_P_5F3500",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_5F3500",
+   "color": "5F3500",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.1772,
+    0.325,
+    -6.0
+   ],
+   "size": [
+    7.0455,
+    0.55,
+    13.4332
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon11_1_P_62ABA6",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_62ABA6",
+   "color": "62ABA6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.0902,
+    0.8,
+    -1.0
+   ],
+   "size": [
+    3.1522,
+    0.4,
+    39.0
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_1_P_711E6A",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_711E6A",
+   "color": "711E6A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.3575,
+    0.9602,
+    10.0
+   ],
+   "size": [
+    3.5071,
+    1.8204,
+    3.5071
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon11_1_P_754800",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_754800",
+   "color": "754800",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.2122,
+    4.5322,
+    -6.0
+   ],
+   "size": [
+    4.8944,
+    7.8645,
+    13.1332
+   ],
+   "tris": 24,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_1_P_7D2477",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_7D2477",
+   "color": "7D2477",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.1824,
+    41.4088,
+    3.8643
+   ],
+   "size": [
+    104.2469,
+    1.9176,
+    27.4179
+   ],
+   "tris": 48,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_1_P_7D2B7A",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_7D2B7A",
+   "color": "7D2B7A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.3575,
+    9.8777,
+    10.0
+   ],
+   "size": [
+    2.8381,
+    16.0144,
+    18.922
+   ],
+   "tris": 70,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon11_1_P_886298",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_886298",
+   "color": "886298",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.3575,
+    15.3518,
+    10.0
+   ],
+   "size": [
+    2.3443,
+    7.8718,
+    9.0807
+   ],
+   "tris": 36,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_1_P_9156D4",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_9156D4",
+   "color": "9156D4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    32.9557,
+    2.2809,
+    0.7231
+   ],
+   "size": [
+    3.6806,
+    0.4966,
+    42.8071
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_1_P_936AA1",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_936AA1",
+   "color": "936AA1",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.3575,
+    15.1616,
+    10.0
+   ],
+   "size": [
+    1.7364,
+    2.9249,
+    18.788
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_1_P_955E03",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_955E03",
+   "color": "955E03",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0156,
+    4.109,
+    -0.7706
+   ],
+   "size": [
+    68.8212,
+    7.0179,
+    43.2693
+   ],
+   "tris": 70,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon11_1_P_963D96",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_963D96",
+   "color": "963D96",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.1214,
+    50.3132,
+    3.6858
+   ],
+   "size": [
+    103.639,
+    17.2505,
+    42.7428
+   ],
+   "tris": 288,
+   "bricks": 32
+  },
+  {
+   "name": "Canyon11_1_P_965899",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_965899",
+   "color": "965899",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    35.3389,
+    7.7826,
+    10.0
+   ],
+   "size": [
+    0.5409,
+    11.2242,
+    17.7998
+   ],
+   "tris": 28,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_1_P_996EA9",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_996EA9",
+   "color": "996EA9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.1092,
+    55.2062,
+    3.8251
+   ],
+   "size": [
+    103.1575,
+    10.4158,
+    32.9767
+   ],
+   "tris": 144,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_1_P_9B923B",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_9B923B",
+   "color": "9B923B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.2122,
+    9.6193,
+    -6.0
+   ],
+   "size": [
+    5.0944,
+    8.0657,
+    13.3332
+   ],
+   "tris": 36,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_1_P_9C9062",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_9C9062",
+   "color": "9C9062",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.0152,
+    0.035,
+    -0.6559
+   ],
+   "size": [
+    6.8044,
+    0.07,
+    46.6038
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_1_P_A474B4",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_A474B4",
+   "color": "A474B4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0786,
+    48.136,
+    3.7292
+   ],
+   "size": [
+    99.732,
+    12.2962,
+    41.649
+   ],
+   "tris": 112,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_1_P_A8A452",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_A8A452",
+   "color": "A8A452",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    36.2197,
+    12.1602,
+    -6.0
+   ],
+   "size": [
+    2.7472,
+    6.2996,
+    11.4754
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_1_P_AA7BBB",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_AA7BBB",
+   "color": "AA7BBB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0776,
+    54.7856,
+    3.7002
+   ],
+   "size": [
+    102.5814,
+    5.7351,
+    42.6182
+   ],
+   "tris": 96,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon11_1_P_B0879C",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_B0879C",
+   "color": "B0879C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.0152,
+    0.32,
+    -0.6559
+   ],
+   "size": [
+    5.8044,
+    0.56,
+    45.6038
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_1_P_ECF5F7",
+   "zone": 11,
+   "piece": 1,
+   "role": "P_ECF5F7",
+   "color": "ECF5F7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -33.136,
+    0.8,
+    -1.2294
+   ],
+   "size": [
+    2.8606,
+    0.4,
+    34.5307
+   ],
+   "tris": 18,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_2_D_181D00",
+   "zone": 11,
+   "piece": 2,
+   "role": "D_181D00",
+   "color": "181D00",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    43.65,
+    0.0
+   ],
+   "size": [
+    240.0,
+    92.7,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_2_D_3A3F11",
+   "zone": 11,
+   "piece": 2,
+   "role": "D_3A3F11",
+   "color": "3A3F11",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.1,
+    -0.0
+   ],
+   "size": [
+    147.0,
+    65.6,
+    48.0001
+   ],
+   "tris": 694,
+   "bricks": 154
+  },
+  {
+   "name": "Canyon11_2_D_4E541D",
+   "zone": 11,
+   "piece": 2,
+   "role": "D_4E541D",
+   "color": "4E541D",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    82.15,
+    -0.05
+   ],
+   "size": [
+    514.0,
+    169.7,
+    48.1
+   ],
+   "tris": 1162,
+   "bricks": 239
+  },
+  {
+   "name": "Canyon11_2_D_676D2B",
+   "zone": 11,
+   "piece": 2,
+   "role": "D_676D2B",
+   "color": "676D2B",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    48.75,
+    -0.0
+   ],
+   "size": [
+    147.0,
+    44.9,
+    48.0001
+   ],
+   "tris": 440,
+   "bricks": 93
+  },
+  {
+   "name": "Canyon11_2_P_007D07",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_007D07",
+   "color": "007D07",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0483,
+    60.2798,
+    0.8018
+   ],
+   "size": [
+    181.0316,
+    104.6027,
+    37.9345
+   ],
+   "tris": 384,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon11_2_P_03A509",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_03A509",
+   "color": "03A509",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0483,
+    61.6973,
+    0.8018
+   ],
+   "size": [
+    181.0316,
+    104.4677,
+    37.9345
+   ],
+   "tris": 360,
+   "bricks": 36
+  },
+  {
+   "name": "Canyon11_2_P_18AA1E",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_18AA1E",
+   "color": "18AA1E",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0133,
+    62.0049,
+    -0.2723
+   ],
+   "size": [
+    170.0089,
+    104.7527,
+    31.7753
+   ],
+   "tris": 72,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_2_P_211100",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_211100",
+   "color": "211100",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0437,
+    55.6158,
+    0.0973
+   ],
+   "size": [
+    168.8066,
+    110.0315,
+    30.6131
+   ],
+   "tris": 744,
+   "bricks": 62
+  },
+  {
+   "name": "Canyon11_2_P_330788",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_330788",
+   "color": "330788",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.7048,
+    0.225,
+    1.2631
+   ],
+   "size": [
+    7.87,
+    0.35,
+    47.9671
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_2_P_4B3F06",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_4B3F06",
+   "color": "4B3F06",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0437,
+    56.2406,
+    0.0973
+   ],
+   "size": [
+    168.6067,
+    112.3812,
+    30.413
+   ],
+   "tris": 60,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_2_P_5A24A6",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_5A24A6",
+   "color": "5A24A6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.5048,
+    1.2896,
+    1.2631
+   ],
+   "size": [
+    6.87,
+    1.7792,
+    46.7671
+   ],
+   "tris": 50,
+   "bricks": 5
+  },
+  {
+   "name": "Canyon11_2_P_5E5520",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_5E5520",
+   "color": "5E5520",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0445,
+    56.1156,
+    0.0311
+   ],
+   "size": [
+    163.0378,
+    111.6312,
+    28.7722
+   ],
+   "tris": 60,
+   "bricks": 6
+  },
+  {
+   "name": "Canyon11_2_P_5E815F",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_5E815F",
+   "color": "5E815F",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    85.55,
+    -0.125
+   ],
+   "size": [
+    514.0,
+    168.9,
+    48.25
+   ],
+   "tris": 976,
+   "bricks": 110
+  },
+  {
+   "name": "Canyon11_2_P_5F3500",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_5F3500",
+   "color": "5F3500",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.1772,
+    0.325,
+    -6.0
+   ],
+   "size": [
+    7.0455,
+    0.55,
+    13.4332
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon11_2_P_62ABA6",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_62ABA6",
+   "color": "62ABA6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0902,
+    0.8,
+    -1.0
+   ],
+   "size": [
+    3.1522,
+    0.4,
+    39.0
+   ],
+   "tris": 40,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_2_P_711E6A",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_711E6A",
+   "color": "711E6A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    0.9602,
+    10.0
+   ],
+   "size": [
+    3.5071,
+    1.8204,
+    3.5071
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon11_2_P_754800",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_754800",
+   "color": "754800",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2122,
+    4.5322,
+    -6.0
+   ],
+   "size": [
+    4.8944,
+    7.8645,
+    13.1332
+   ],
+   "tris": 24,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_2_P_7D2477",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_7D2477",
+   "color": "7D2477",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.1824,
+    41.4088,
+    3.8643
+   ],
+   "size": [
+    104.2469,
+    1.9176,
+    27.4179
+   ],
+   "tris": 48,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon11_2_P_7D2B7A",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_7D2B7A",
+   "color": "7D2B7A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    9.8777,
+    10.0
+   ],
+   "size": [
+    2.8381,
+    16.0144,
+    18.922
+   ],
+   "tris": 70,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon11_2_P_886298",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_886298",
+   "color": "886298",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    15.3518,
+    10.0
+   ],
+   "size": [
+    2.3443,
+    7.8718,
+    9.0807
+   ],
+   "tris": 36,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_2_P_9156D4",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_9156D4",
+   "color": "9156D4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -32.9557,
+    2.2809,
+    0.7231
+   ],
+   "size": [
+    3.6806,
+    0.4966,
+    42.8071
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_2_P_936AA1",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_936AA1",
+   "color": "936AA1",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.3575,
+    15.1616,
+    10.0
+   ],
+   "size": [
+    1.7364,
+    2.9249,
+    18.788
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_2_P_955E03",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_955E03",
+   "color": "955E03",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0156,
+    4.109,
+    -0.7706
+   ],
+   "size": [
+    68.8212,
+    7.0179,
+    43.2693
+   ],
+   "tris": 70,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon11_2_P_963D96",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_963D96",
+   "color": "963D96",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.1214,
+    50.3132,
+    3.6858
+   ],
+   "size": [
+    103.639,
+    17.2505,
+    42.7428
+   ],
+   "tris": 288,
+   "bricks": 32
+  },
+  {
+   "name": "Canyon11_2_P_965899",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_965899",
+   "color": "965899",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -35.3389,
+    7.7826,
+    10.0
+   ],
+   "size": [
+    0.5409,
+    11.2242,
+    17.7998
+   ],
+   "tris": 28,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_2_P_996EA9",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_996EA9",
+   "color": "996EA9",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.1092,
+    55.2062,
+    3.8251
+   ],
+   "size": [
+    103.1575,
+    10.4158,
+    32.9767
+   ],
+   "tris": 144,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_2_P_9B923B",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_9B923B",
+   "color": "9B923B",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2122,
+    9.6193,
+    -6.0
+   ],
+   "size": [
+    5.0944,
+    8.0657,
+    13.3332
+   ],
+   "tris": 36,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_2_P_9C9062",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_9C9062",
+   "color": "9C9062",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0152,
+    0.035,
+    -0.6559
+   ],
+   "size": [
+    6.8044,
+    0.07,
+    46.6038
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_2_P_A474B4",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_A474B4",
+   "color": "A474B4",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0786,
+    48.136,
+    3.7292
+   ],
+   "size": [
+    99.732,
+    12.2962,
+    41.649
+   ],
+   "tris": 112,
+   "bricks": 12
+  },
+  {
+   "name": "Canyon11_2_P_A8A452",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_A8A452",
+   "color": "A8A452",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -36.2197,
+    12.1602,
+    -6.0
+   ],
+   "size": [
+    2.7472,
+    6.2996,
+    11.4754
+   ],
+   "tris": 30,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon11_2_P_AA7BBB",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_AA7BBB",
+   "color": "AA7BBB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.0776,
+    54.7856,
+    3.7002
+   ],
+   "size": [
+    102.5814,
+    5.7351,
+    42.6182
+   ],
+   "tris": 96,
+   "bricks": 8
+  },
+  {
+   "name": "Canyon11_2_P_B0879C",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_B0879C",
+   "color": "B0879C",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.0152,
+    0.32,
+    -0.6559
+   ],
+   "size": [
+    5.8044,
+    0.56,
+    45.6038
+   ],
+   "tris": 20,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon11_2_P_ECF5F7",
+   "zone": 11,
+   "piece": 2,
+   "role": "P_ECF5F7",
+   "color": "ECF5F7",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    33.136,
+    0.8,
+    -1.2294
+   ],
+   "size": [
+    2.8606,
+    0.4,
+    34.5307
+   ],
+   "tris": 18,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon12_0_D_00061F",
+   "zone": 12,
+   "piece": 0,
+   "role": "D_00061F",
+   "color": "00061F",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    17.25,
+    0.0
+   ],
+   "size": [
+    126.6,
+    39.9,
+    48.0
+   ],
+   "tris": 68,
+   "bricks": 15
+  },
+  {
+   "name": "Canyon12_0_D_000A33",
+   "zone": 12,
+   "piece": 0,
+   "role": "D_000A33",
+   "color": "000A33",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.85,
+    0.0
+   ],
+   "size": [
+    126.6,
+    57.1,
+    48.0
+   ],
+   "tris": 126,
+   "bricks": 23
+  },
+  {
+   "name": "Canyon12_0_D_00122A",
+   "zone": 12,
+   "piece": 0,
+   "role": "D_00122A",
+   "color": "00122A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.35,
+    0.0
+   ],
+   "size": [
+    170.0,
+    66.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_0_D_001245",
+   "zone": 12,
+   "piece": 0,
+   "role": "D_001245",
+   "color": "001245",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.55,
+    0.05
+   ],
+   "size": [
+    514.0,
+    100.5,
+    48.1
+   ],
+   "tris": 170,
+   "bricks": 29
+  },
+  {
+   "name": "Canyon12_0_D_001F59",
+   "zone": 12,
+   "piece": 0,
+   "role": "D_001F59",
+   "color": "001F59",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.55,
+    0.0
+   ],
+   "size": [
+    126.6,
+    38.9,
+    48.0
+   ],
+   "tris": 46,
+   "bricks": 7
+  },
+  {
+   "name": "Canyon12_0_P_004211",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_004211",
+   "color": "004211",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    1.925,
+    1.4,
+    2.475
+   ],
+   "size": [
+    73.45,
+    2.8,
+    20.95
+   ],
+   "tris": 34,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon12_0_P_0196A0",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_0196A0",
+   "color": "0196A0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    63.3,
+    0.125
+   ],
+   "size": [
+    514.0,
+    73.8,
+    48.25
+   ],
+   "tris": 964,
+   "bricks": 121
+  },
+  {
+   "name": "Canyon12_0_P_02ADB6",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_02ADB6",
+   "color": "02ADB6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    38.0,
+    0.6,
+    -2.0
+   ],
+   "size": [
+    2.16,
+    1.2,
+    2.7
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon12_0_P_04BBBD",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_04BBBD",
+   "color": "04BBBD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    38.0405,
+    1.6,
+    -2.027
+   ],
+   "size": [
+    1.539,
+    0.8,
+    1.728
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon12_0_P_06B3BB",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_06B3BB",
+   "color": "06B3BB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.175,
+    67.625,
+    -0.135
+   ],
+   "size": [
+    181.67,
+    69.25,
+    42.95
+   ],
+   "tris": 300,
+   "bricks": 30
+  },
+  {
+   "name": "Canyon12_0_P_089AA8",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_089AA8",
+   "color": "089AA8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    28.9,
+    1.2
+   ],
+   "size": [
+    125.0,
+    56.8,
+    42.4
+   ],
+   "tris": 582,
+   "bricks": 59
+  },
+  {
+   "name": "Canyon12_0_P_83C29A",
+   "zone": 12,
+   "piece": 0,
+   "role": "P_83C29A",
+   "color": "83C29A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.48,
+    1.898,
+    -4.405
+   ],
+   "size": [
+    68.04,
+    3.796,
+    11.79
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon12_1_D_00061F",
+   "zone": 12,
+   "piece": 1,
+   "role": "D_00061F",
+   "color": "00061F",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    17.25,
+    0.0
+   ],
+   "size": [
+    126.6,
+    39.9,
+    48.0
+   ],
+   "tris": 28,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_1_D_000A33",
+   "zone": 12,
+   "piece": 1,
+   "role": "D_000A33",
+   "color": "000A33",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.85,
+    -0.0
+   ],
+   "size": [
+    126.6,
+    57.1,
+    48.0001
+   ],
+   "tris": 192,
+   "bricks": 31
+  },
+  {
+   "name": "Canyon12_1_D_00122A",
+   "zone": 12,
+   "piece": 1,
+   "role": "D_00122A",
+   "color": "00122A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.35,
+    0.0
+   ],
+   "size": [
+    170.0,
+    66.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_1_D_001245",
+   "zone": 12,
+   "piece": 1,
+   "role": "D_001245",
+   "color": "001245",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.55,
+    0.0
+   ],
+   "size": [
+    514.0,
+    100.5,
+    48.0
+   ],
+   "tris": 174,
+   "bricks": 30
+  },
+  {
+   "name": "Canyon12_1_D_001F59",
+   "zone": 12,
+   "piece": 1,
+   "role": "D_001F59",
+   "color": "001F59",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.55,
+    0.0
+   ],
+   "size": [
+    126.6,
+    38.9,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_1_P_004211",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_004211",
+   "color": "004211",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -1.925,
+    1.4,
+    2.475
+   ],
+   "size": [
+    73.45,
+    2.8,
+    20.95
+   ],
+   "tris": 34,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon12_1_P_0196A0",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_0196A0",
+   "color": "0196A0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    63.3,
+    0.0
+   ],
+   "size": [
+    514.0,
+    73.8,
+    48.0
+   ],
+   "tris": 802,
+   "bricks": 101
+  },
+  {
+   "name": "Canyon12_1_P_02ADB6",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_02ADB6",
+   "color": "02ADB6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -38.0,
+    0.6,
+    -2.0
+   ],
+   "size": [
+    2.16,
+    1.2,
+    2.7
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon12_1_P_04BBBD",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_04BBBD",
+   "color": "04BBBD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -38.0405,
+    1.6,
+    -2.027
+   ],
+   "size": [
+    1.539,
+    0.8,
+    1.728
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon12_1_P_06B3BB",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_06B3BB",
+   "color": "06B3BB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.245,
+    67.615,
+    -0.885
+   ],
+   "size": [
+    182.07,
+    69.23,
+    43.7901
+   ],
+   "tris": 300,
+   "bricks": 30
+  },
+  {
+   "name": "Canyon12_1_P_089AA8",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_089AA8",
+   "color": "089AA8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.15,
+    0.35
+   ],
+   "size": [
+    125.0,
+    56.7,
+    43.9
+   ],
+   "tris": 618,
+   "bricks": 64
+  },
+  {
+   "name": "Canyon12_1_P_83C29A",
+   "zone": 12,
+   "piece": 1,
+   "role": "P_83C29A",
+   "color": "83C29A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    -0.48,
+    1.898,
+    -4.405
+   ],
+   "size": [
+    68.04,
+    3.796,
+    11.79
+   ],
+   "tris": 24,
+   "bricks": 2
+  },
+  {
+   "name": "Canyon12_2_D_00061F",
+   "zone": 12,
+   "piece": 2,
+   "role": "D_00061F",
+   "color": "00061F",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    17.25,
+    0.0
+   ],
+   "size": [
+    126.6,
+    39.9,
+    48.0
+   ],
+   "tris": 28,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_2_D_000A33",
+   "zone": 12,
+   "piece": 2,
+   "role": "D_000A33",
+   "color": "000A33",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    34.85,
+    0.0
+   ],
+   "size": [
+    126.6,
+    57.1,
+    48.0
+   ],
+   "tris": 168,
+   "bricks": 26
+  },
+  {
+   "name": "Canyon12_2_D_00122A",
+   "zone": 12,
+   "piece": 2,
+   "role": "D_00122A",
+   "color": "00122A",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    30.35,
+    0.0
+   ],
+   "size": [
+    170.0,
+    66.1,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_2_D_001245",
+   "zone": 12,
+   "piece": 2,
+   "role": "D_001245",
+   "color": "001245",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    47.55,
+    0.0
+   ],
+   "size": [
+    514.0,
+    100.5,
+    48.0
+   ],
+   "tris": 176,
+   "bricks": 30
+  },
+  {
+   "name": "Canyon12_2_D_001F59",
+   "zone": 12,
+   "piece": 2,
+   "role": "D_001F59",
+   "color": "001F59",
+   "variant": "LegoSquaresDeep",
+   "material": "Plastic",
+   "center": [
+    0.0,
+    38.55,
+    0.0
+   ],
+   "size": [
+    126.6,
+    38.9,
+    48.0
+   ],
+   "tris": 32,
+   "bricks": 4
+  },
+  {
+   "name": "Canyon12_2_P_004211",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_004211",
+   "color": "004211",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    1.925,
+    1.4,
+    2.475
+   ],
+   "size": [
+    73.45,
+    2.8,
+    20.95
+   ],
+   "tris": 34,
+   "bricks": 3
+  },
+  {
+   "name": "Canyon12_2_P_0196A0",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_0196A0",
+   "color": "0196A0",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    63.3,
+    0.0
+   ],
+   "size": [
+    514.0,
+    73.8,
+    48.0
+   ],
+   "tris": 806,
+   "bricks": 101
+  },
+  {
+   "name": "Canyon12_2_P_02ADB6",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_02ADB6",
+   "color": "02ADB6",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    38.0,
+    0.6,
+    -2.0
+   ],
+   "size": [
+    2.16,
+    1.2,
+    2.7
+   ],
+   "tris": 12,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon12_2_P_04BBBD",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_04BBBD",
+   "color": "04BBBD",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    38.0405,
+    1.6,
+    -2.027
+   ],
+   "size": [
+    1.539,
+    0.8,
+    1.728
+   ],
+   "tris": 10,
+   "bricks": 1
+  },
+  {
+   "name": "Canyon12_2_P_06B3BB",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_06B3BB",
+   "color": "06B3BB",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.785,
+    67.625,
+    0.695
+   ],
+   "size": [
+    179.87,
+    69.25,
+    44.4101
+   ],
+   "tris": 300,
+   "bricks": 30
+  },
+  {
+   "name": "Canyon12_2_P_089AA8",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_089AA8",
+   "color": "089AA8",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.0,
+    29.55,
+    -0.7
+   ],
+   "size": [
+    125.0,
+    55.7,
+    44.2
+   ],
+   "tris": 636,
+   "bricks": 66
+  },
+  {
+   "name": "Canyon12_2_P_83C29A",
+   "zone": 12,
+   "piece": 2,
+   "role": "P_83C29A",
+   "color": "83C29A",
+   "variant": null,
+   "material": "Plastic",
+   "center": [
+    0.48,
+    1.898,
+    -4.405
+   ],
+   "size": [
+    68.04,
+    3.796,
+    11.79
+   ],
+   "tris": 24,
+   "bricks": 2
+  }
+ ],
+ "collide": {
+  "5_0": [
+   {
+    "center": [
+     -34.4,
+     5.25,
+     18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     -34.4,
+     5.25,
+     -18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     34.4,
+     5.25,
+     18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     34.4,
+     5.25,
+     -18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     -36.3,
+     10.7827,
+     4.0
+    ],
+    "size": [
+     6.9,
+     21.5653,
+     9.957
+    ]
+   },
+   {
+    "center": [
+     37.5,
+     8.5827,
+     10.0
+    ],
+    "size": [
+     2.8219,
+     17.1654,
+     10.1567
+    ]
+   },
+   {
+    "center": [
+     34.5,
+     5.85,
+     -6.0
+    ],
+    "size": [
+     7.2,
+     11.7,
+     7.2
+    ]
+   },
+   {
+    "center": [
+     -34.0,
+     2.1,
+     0.0
+    ],
+    "size": [
+     3.3,
+     4.2,
+     3.3
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     52.225,
+     -6.0
+    ],
+    "size": [
+     3.2,
+     19.85,
+     3.2
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     52.225,
+     16.0
+    ],
+    "size": [
+     3.2,
+     19.85,
+     3.2
+    ]
+   },
+   {
+    "center": [
+     -61.3,
+     89.3497,
+     0.0
+    ],
+    "size": [
+     2.6,
+     16.8994,
+     2.6
+    ]
+   },
+   {
+    "center": [
+     61.3,
+     89.35,
+     -12.0
+    ],
+    "size": [
+     2.6,
+     16.8999,
+     2.6
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     50.8884,
+     -16.0
+    ],
+    "size": [
+     3.4031,
+     17.1767,
+     10.0349
+    ]
+   },
+   {
+    "center": [
+     -61.0,
+     89.489,
+     16.0
+    ],
+    "size": [
+     2.8,
+     17.1778,
+     9.2473
+    ]
+   },
+   {
+    "center": [
+     -61.0,
+     89.4891,
+     -16.0
+    ],
+    "size": [
+     2.8,
+     17.1782,
+     9.8425
+    ]
+   }
+  ],
+  "5_1": [
+   {
+    "center": [
+     -34.4,
+     5.25,
+     18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     -34.4,
+     5.25,
+     -18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     34.4,
+     5.25,
+     18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     34.4,
+     5.25,
+     -18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     -37.5,
+     8.5827,
+     10.0
+    ],
+    "size": [
+     2.8219,
+     17.1654,
+     10.1567
+    ]
+   },
+   {
+    "center": [
+     36.3,
+     10.7827,
+     4.0
+    ],
+    "size": [
+     6.9,
+     21.5653,
+     9.957
+    ]
+   },
+   {
+    "center": [
+     -34.5,
+     5.85,
+     -6.0
+    ],
+    "size": [
+     7.2,
+     11.7,
+     7.2
+    ]
+   },
+   {
+    "center": [
+     34.0,
+     2.1,
+     0.0
+    ],
+    "size": [
+     3.3,
+     4.2,
+     3.3
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     52.225,
+     16.0
+    ],
+    "size": [
+     3.2,
+     19.85,
+     3.2
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     52.225,
+     -6.0
+    ],
+    "size": [
+     3.2,
+     19.85,
+     3.2
+    ]
+   },
+   {
+    "center": [
+     -61.3,
+     89.35,
+     -12.0
+    ],
+    "size": [
+     2.6,
+     16.8999,
+     2.6
+    ]
+   },
+   {
+    "center": [
+     61.3,
+     89.3497,
+     0.0
+    ],
+    "size": [
+     2.6,
+     16.8994,
+     2.6
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     50.8884,
+     -16.0
+    ],
+    "size": [
+     3.4031,
+     17.1767,
+     10.0349
+    ]
+   },
+   {
+    "center": [
+     61.0,
+     89.489,
+     16.0
+    ],
+    "size": [
+     2.8,
+     17.1778,
+     9.2473
+    ]
+   },
+   {
+    "center": [
+     61.0,
+     89.4891,
+     -16.0
+    ],
+    "size": [
+     2.8,
+     17.1782,
+     9.8425
+    ]
+   }
+  ],
+  "5_2": [
+   {
+    "center": [
+     -34.4,
+     5.25,
+     18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     -34.4,
+     5.25,
+     -18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     34.4,
+     5.25,
+     18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     34.4,
+     5.25,
+     -18.0
+    ],
+    "size": [
+     4.7,
+     10.5,
+     1.95
+    ]
+   },
+   {
+    "center": [
+     -36.3,
+     10.7827,
+     4.0
+    ],
+    "size": [
+     6.9,
+     21.5653,
+     9.957
+    ]
+   },
+   {
+    "center": [
+     37.5,
+     8.5827,
+     10.0
+    ],
+    "size": [
+     2.8219,
+     17.1654,
+     10.1567
+    ]
+   },
+   {
+    "center": [
+     34.5,
+     5.85,
+     -6.0
+    ],
+    "size": [
+     7.2,
+     11.7,
+     7.2
+    ]
+   },
+   {
+    "center": [
+     -34.0,
+     2.1,
+     0.0
+    ],
+    "size": [
+     3.3,
+     4.2,
+     3.3
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     52.225,
+     -6.0
+    ],
+    "size": [
+     3.2,
+     19.85,
+     3.2
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     52.225,
+     16.0
+    ],
+    "size": [
+     3.2,
+     19.85,
+     3.2
+    ]
+   },
+   {
+    "center": [
+     -61.3,
+     89.3497,
+     0.0
+    ],
+    "size": [
+     2.6,
+     16.8994,
+     2.6
+    ]
+   },
+   {
+    "center": [
+     61.3,
+     89.35,
+     -12.0
+    ],
+    "size": [
+     2.6,
+     16.8999,
+     2.6
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     50.8884,
+     -16.0
+    ],
+    "size": [
+     3.4031,
+     17.1767,
+     10.0349
+    ]
+   },
+   {
+    "center": [
+     -61.0,
+     89.489,
+     16.0
+    ],
+    "size": [
+     2.8,
+     17.1778,
+     9.2473
+    ]
+   },
+   {
+    "center": [
+     -61.0,
+     89.4891,
+     -16.0
+    ],
+    "size": [
+     2.8,
+     17.1782,
+     9.8425
+    ]
+   }
+  ],
+  "6_0": [
+   {
+    "center": [
+     -32.988,
+     8.7891,
+     15.6887
+    ],
+    "size": [
+     13.4126,
+     17.5783,
+     20.2093
+    ]
+   },
+   {
+    "center": [
+     33.3102,
+     8.7892,
+     -5.707
+    ],
+    "size": [
+     12.7683,
+     17.5784,
+     19.0277
+    ]
+   },
+   {
+    "center": [
+     -36.0408,
+     5.15,
+     -14.0706
+    ],
+    "size": [
+     7.1728,
+     10.3,
+     10.3436
+    ]
+   },
+   {
+    "center": [
+     36.0408,
+     5.15,
+     12.0706
+    ],
+    "size": [
+     7.1728,
+     10.3,
+     10.3436
+    ]
+   },
+   {
+    "center": [
+     -34.4349,
+     10.6421,
+     -0.6598
+    ],
+    "size": [
+     10.401,
+     21.2842,
+     15.43
+    ]
+   },
+   {
+    "center": [
+     34.2841,
+     10.6421,
+     -19.9951
+    ],
+    "size": [
+     10.5991,
+     21.2843,
+     17.0795
+    ]
+   },
+   {
+    "center": [
+     -44.221,
+     48.9082,
+     20.0007
+    ],
+    "size": [
+     15.6569,
+     17.8166,
+     16.0346
+    ]
+   },
+   {
+    "center": [
+     -44.0646,
+     48.9086,
+     -11.2989
+    ],
+    "size": [
+     13.8753,
+     17.8174,
+     13.7217
+    ]
+   },
+   {
+    "center": [
+     44.2098,
+     48.9084,
+     20.1694
+    ],
+    "size": [
+     16.8727,
+     17.8168,
+     16.544
+    ]
+   },
+   {
+    "center": [
+     44.1643,
+     48.9088,
+     -10.9951
+    ],
+    "size": [
+     14.6666,
+     17.8176,
+     15.3319
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     45.3812,
+     7.0
+    ],
+    "size": [
+     13.9428,
+     10.7624,
+     13.9428
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     45.3812,
+     -22.0
+    ],
+    "size": [
+     14.1245,
+     10.7624,
+     14.1245
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     45.3812,
+     7.0
+    ],
+    "size": [
+     14.0206,
+     10.7624,
+     14.0208
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     45.3812,
+     -22.0
+    ],
+    "size": [
+     13.8971,
+     10.7624,
+     13.8971
+    ]
+   },
+   {
+    "center": [
+     -68.5692,
+     91.33,
+     4.1827
+    ],
+    "size": [
+     17.7572,
+     19.66,
+     16.8332
+    ]
+   },
+   {
+    "center": [
+     68.3055,
+     91.33,
+     3.8282
+    ],
+    "size": [
+     17.3623,
+     19.66,
+     17.6025
+    ]
+   },
+   {
+    "center": [
+     -89.5729,
+     131.1232,
+     14.0032
+    ],
+    "size": [
+     17.6179,
+     17.0463,
+     19.5029
+    ]
+   },
+   {
+    "center": [
+     -90.0044,
+     131.1236,
+     -16.2934
+    ],
+    "size": [
+     17.7529,
+     17.0472,
+     17.2503
+    ]
+   },
+   {
+    "center": [
+     89.3806,
+     131.1234,
+     13.5962
+    ],
+    "size": [
+     19.2355,
+     17.0466,
+     18.9419
+    ]
+   },
+   {
+    "center": [
+     89.7479,
+     131.1238,
+     -15.9993
+    ],
+    "size": [
+     17.2789,
+     17.0476,
+     18.9159
+    ]
+   },
+   {
+    "center": [
+     -36.2,
+     6.05,
+     -20.0
+    ],
+    "size": [
+     7.0,
+     12.2,
+     12.3
+    ]
+   }
+  ],
+  "6_1": [
+   {
+    "center": [
+     -33.3102,
+     8.7892,
+     -5.707
+    ],
+    "size": [
+     12.7683,
+     17.5784,
+     19.0277
+    ]
+   },
+   {
+    "center": [
+     32.988,
+     8.7891,
+     15.6887
+    ],
+    "size": [
+     13.4126,
+     17.5783,
+     20.2093
+    ]
+   },
+   {
+    "center": [
+     -36.0408,
+     5.15,
+     12.0706
+    ],
+    "size": [
+     7.1728,
+     10.3,
+     10.3436
+    ]
+   },
+   {
+    "center": [
+     36.0408,
+     5.15,
+     -14.0706
+    ],
+    "size": [
+     7.1728,
+     10.3,
+     10.3436
+    ]
+   },
+   {
+    "center": [
+     -34.2841,
+     10.6421,
+     -19.9951
+    ],
+    "size": [
+     10.5991,
+     21.2843,
+     17.0795
+    ]
+   },
+   {
+    "center": [
+     34.4349,
+     10.6421,
+     -0.6598
+    ],
+    "size": [
+     10.401,
+     21.2842,
+     15.43
+    ]
+   },
+   {
+    "center": [
+     -44.2098,
+     48.9084,
+     20.1694
+    ],
+    "size": [
+     16.8727,
+     17.8168,
+     16.544
+    ]
+   },
+   {
+    "center": [
+     -44.1643,
+     48.9088,
+     -10.9951
+    ],
+    "size": [
+     14.6666,
+     17.8176,
+     15.3319
+    ]
+   },
+   {
+    "center": [
+     44.221,
+     48.9082,
+     20.0007
+    ],
+    "size": [
+     15.6569,
+     17.8166,
+     16.0346
+    ]
+   },
+   {
+    "center": [
+     44.0646,
+     48.9086,
+     -11.2989
+    ],
+    "size": [
+     13.8753,
+     17.8174,
+     13.7217
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     45.3812,
+     7.0
+    ],
+    "size": [
+     14.0206,
+     10.7624,
+     14.0208
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     45.3812,
+     -22.0
+    ],
+    "size": [
+     13.8971,
+     10.7624,
+     13.8971
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     45.3812,
+     7.0
+    ],
+    "size": [
+     13.9428,
+     10.7624,
+     13.9428
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     45.3812,
+     -22.0
+    ],
+    "size": [
+     14.1245,
+     10.7624,
+     14.1245
+    ]
+   },
+   {
+    "center": [
+     -68.3055,
+     91.33,
+     3.8282
+    ],
+    "size": [
+     17.3623,
+     19.66,
+     17.6025
+    ]
+   },
+   {
+    "center": [
+     68.5692,
+     91.33,
+     4.1827
+    ],
+    "size": [
+     17.7572,
+     19.66,
+     16.8332
+    ]
+   },
+   {
+    "center": [
+     -89.3806,
+     131.1234,
+     13.5962
+    ],
+    "size": [
+     19.2355,
+     17.0466,
+     18.9419
+    ]
+   },
+   {
+    "center": [
+     -89.7479,
+     131.1238,
+     -15.9993
+    ],
+    "size": [
+     17.2789,
+     17.0476,
+     18.9159
+    ]
+   },
+   {
+    "center": [
+     89.5729,
+     131.1232,
+     14.0032
+    ],
+    "size": [
+     17.6179,
+     17.0463,
+     19.5029
+    ]
+   },
+   {
+    "center": [
+     90.0044,
+     131.1236,
+     -16.2934
+    ],
+    "size": [
+     17.7529,
+     17.0472,
+     17.2503
+    ]
+   },
+   {
+    "center": [
+     36.2,
+     6.05,
+     -20.0
+    ],
+    "size": [
+     7.0,
+     12.2,
+     12.3
+    ]
+   }
+  ],
+  "6_2": [
+   {
+    "center": [
+     -32.988,
+     8.7891,
+     15.6887
+    ],
+    "size": [
+     13.4126,
+     17.5783,
+     20.2093
+    ]
+   },
+   {
+    "center": [
+     33.3102,
+     8.7892,
+     -5.707
+    ],
+    "size": [
+     12.7683,
+     17.5784,
+     19.0277
+    ]
+   },
+   {
+    "center": [
+     -36.0408,
+     5.15,
+     -14.0706
+    ],
+    "size": [
+     7.1728,
+     10.3,
+     10.3436
+    ]
+   },
+   {
+    "center": [
+     36.0408,
+     5.15,
+     12.0706
+    ],
+    "size": [
+     7.1728,
+     10.3,
+     10.3436
+    ]
+   },
+   {
+    "center": [
+     -34.4349,
+     10.6421,
+     -0.6598
+    ],
+    "size": [
+     10.401,
+     21.2842,
+     15.43
+    ]
+   },
+   {
+    "center": [
+     34.2841,
+     10.6421,
+     -19.9951
+    ],
+    "size": [
+     10.5991,
+     21.2843,
+     17.0795
+    ]
+   },
+   {
+    "center": [
+     -44.221,
+     48.9082,
+     20.0007
+    ],
+    "size": [
+     15.6569,
+     17.8166,
+     16.0346
+    ]
+   },
+   {
+    "center": [
+     -44.0646,
+     48.9086,
+     -11.2989
+    ],
+    "size": [
+     13.8753,
+     17.8174,
+     13.7217
+    ]
+   },
+   {
+    "center": [
+     44.2098,
+     48.9084,
+     20.1694
+    ],
+    "size": [
+     16.8727,
+     17.8168,
+     16.544
+    ]
+   },
+   {
+    "center": [
+     44.1643,
+     48.9088,
+     -10.9951
+    ],
+    "size": [
+     14.6666,
+     17.8176,
+     15.3319
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     45.3812,
+     7.0
+    ],
+    "size": [
+     13.9428,
+     10.7624,
+     13.9428
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     45.3812,
+     -22.0
+    ],
+    "size": [
+     14.1245,
+     10.7624,
+     14.1245
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     45.3812,
+     7.0
+    ],
+    "size": [
+     14.0206,
+     10.7624,
+     14.0208
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     45.3812,
+     -22.0
+    ],
+    "size": [
+     13.8971,
+     10.7624,
+     13.8971
+    ]
+   },
+   {
+    "center": [
+     -68.5692,
+     91.33,
+     4.1827
+    ],
+    "size": [
+     17.7572,
+     19.66,
+     16.8332
+    ]
+   },
+   {
+    "center": [
+     68.3055,
+     91.33,
+     3.8282
+    ],
+    "size": [
+     17.3623,
+     19.66,
+     17.6025
+    ]
+   },
+   {
+    "center": [
+     -89.5729,
+     131.1232,
+     14.0032
+    ],
+    "size": [
+     17.6179,
+     17.0463,
+     19.5029
+    ]
+   },
+   {
+    "center": [
+     -90.0044,
+     131.1236,
+     -16.2934
+    ],
+    "size": [
+     17.7529,
+     17.0472,
+     17.2503
+    ]
+   },
+   {
+    "center": [
+     89.3806,
+     131.1234,
+     13.5962
+    ],
+    "size": [
+     19.2355,
+     17.0466,
+     18.9419
+    ]
+   },
+   {
+    "center": [
+     89.7479,
+     131.1238,
+     -15.9993
+    ],
+    "size": [
+     17.2789,
+     17.0476,
+     18.9159
+    ]
+   },
+   {
+    "center": [
+     -36.2,
+     6.05,
+     -20.0
+    ],
+    "size": [
+     7.0,
+     12.2,
+     12.3
+    ]
+   }
+  ],
+  "7_0": [
+   {
+    "center": [
+     -37.0,
+     7.195,
+     4.5
+    ],
+    "size": [
+     2.9,
+     14.39,
+     2.9
+    ]
+   },
+   {
+    "center": [
+     37.0,
+     7.195,
+     4.5
+    ],
+    "size": [
+     2.9,
+     14.39,
+     2.9
+    ]
+   },
+   {
+    "center": [
+     -34.8,
+     9.2,
+     -16.0
+    ],
+    "size": [
+     9.6,
+     18.4,
+     17.7
+    ]
+   },
+   {
+    "center": [
+     -46.0,
+     43.35,
+     12.0
+    ],
+    "size": [
+     18.7,
+     6.7,
+     13.09
+    ]
+   },
+   {
+    "center": [
+     46.0,
+     43.35,
+     -12.0
+    ],
+    "size": [
+     18.7,
+     6.7,
+     13.09
+    ]
+   },
+   {
+    "center": [
+     91.9,
+     130.65,
+     0.0
+    ],
+    "size": [
+     17.0,
+     21.3,
+     17.4
+    ]
+   }
+  ],
+  "7_1": [
+   {
+    "center": [
+     -37.0,
+     7.195,
+     4.5
+    ],
+    "size": [
+     2.9,
+     14.39,
+     2.9
+    ]
+   },
+   {
+    "center": [
+     37.0,
+     7.195,
+     4.5
+    ],
+    "size": [
+     2.9,
+     14.39,
+     2.9
+    ]
+   },
+   {
+    "center": [
+     34.8,
+     9.2,
+     -16.0
+    ],
+    "size": [
+     9.6,
+     18.4,
+     17.7
+    ]
+   },
+   {
+    "center": [
+     -46.0,
+     43.35,
+     -12.0
+    ],
+    "size": [
+     18.7,
+     6.7,
+     13.09
+    ]
+   },
+   {
+    "center": [
+     46.0,
+     43.35,
+     12.0
+    ],
+    "size": [
+     18.7,
+     6.7,
+     13.09
+    ]
+   },
+   {
+    "center": [
+     -91.9,
+     130.65,
+     0.0
+    ],
+    "size": [
+     17.0,
+     21.3,
+     17.4
+    ]
+   }
+  ],
+  "7_2": [
+   {
+    "center": [
+     -37.0,
+     7.195,
+     4.5
+    ],
+    "size": [
+     2.9,
+     14.39,
+     2.9
+    ]
+   },
+   {
+    "center": [
+     37.0,
+     7.195,
+     4.5
+    ],
+    "size": [
+     2.9,
+     14.39,
+     2.9
+    ]
+   },
+   {
+    "center": [
+     -34.8,
+     9.2,
+     -16.0
+    ],
+    "size": [
+     9.6,
+     18.4,
+     17.7
+    ]
+   },
+   {
+    "center": [
+     -46.0,
+     43.35,
+     12.0
+    ],
+    "size": [
+     18.7,
+     6.7,
+     13.09
+    ]
+   },
+   {
+    "center": [
+     46.0,
+     43.35,
+     -12.0
+    ],
+    "size": [
+     18.7,
+     6.7,
+     13.09
+    ]
+   },
+   {
+    "center": [
+     91.9,
+     130.65,
+     0.0
+    ],
+    "size": [
+     17.0,
+     21.3,
+     17.4
+    ]
+   }
+  ],
+  "8_0": [
+   {
+    "center": [
+     -36.2,
+     1.55,
+     16.9
+    ],
+    "size": [
+     1.8032,
+     3.1,
+     8.176
+    ]
+   },
+   {
+    "center": [
+     -37.8,
+     2.75,
+     3.1
+    ],
+    "size": [
+     3.87,
+     5.5,
+     4.3
+    ]
+   },
+   {
+    "center": [
+     -37.5,
+     3.05,
+     -3.0
+    ],
+    "size": [
+     2.025,
+     6.1,
+     7.25
+    ]
+   },
+   {
+    "center": [
+     -37.0,
+     20.2,
+     -16.0
+    ],
+    "size": [
+     5.0,
+     40.4,
+     14.1
+    ]
+   },
+   {
+    "center": [
+     -32.0,
+     4.35,
+     -17.0
+    ],
+    "size": [
+     9.88,
+     8.7,
+     13.0
+    ]
+   },
+   {
+    "center": [
+     31.0,
+     9.6,
+     -6.0
+    ],
+    "size": [
+     5.46,
+     19.2,
+     7.8
+    ]
+   },
+   {
+    "center": [
+     35.0,
+     4.65,
+     -19.0
+    ],
+    "size": [
+     6.44,
+     9.3,
+     9.2
+    ]
+   },
+   {
+    "center": [
+     -42.0,
+     43.8,
+     19.5
+    ],
+    "size": [
+     1.7817,
+     6.8,
+     8.0787
+    ]
+   },
+   {
+    "center": [
+     -42.0,
+     45.15,
+     10.5
+    ],
+    "size": [
+     1.9749,
+     9.5,
+     8.9547
+    ]
+   },
+   {
+    "center": [
+     -42.0,
+     42.05,
+     1.7
+    ],
+    "size": [
+     1.96,
+     3.3,
+     2.8
+    ]
+   }
+  ],
+  "8_1": [
+   {
+    "center": [
+     36.2,
+     1.55,
+     16.9001
+    ],
+    "size": [
+     1.8032,
+     3.1,
+     8.1761
+    ]
+   },
+   {
+    "center": [
+     37.8,
+     2.75,
+     3.1
+    ],
+    "size": [
+     3.87,
+     5.5,
+     4.3
+    ]
+   },
+   {
+    "center": [
+     37.5,
+     3.05,
+     -3.0
+    ],
+    "size": [
+     2.025,
+     6.1,
+     7.25
+    ]
+   },
+   {
+    "center": [
+     37.0,
+     20.2,
+     -16.0
+    ],
+    "size": [
+     5.0,
+     40.4,
+     14.1
+    ]
+   },
+   {
+    "center": [
+     32.0,
+     4.35,
+     -17.0
+    ],
+    "size": [
+     9.88,
+     8.7,
+     13.0
+    ]
+   },
+   {
+    "center": [
+     -31.0,
+     9.6,
+     -6.0
+    ],
+    "size": [
+     5.46,
+     19.2,
+     7.8
+    ]
+   },
+   {
+    "center": [
+     -35.0,
+     4.65,
+     -19.0
+    ],
+    "size": [
+     6.44,
+     9.3,
+     9.2
+    ]
+   },
+   {
+    "center": [
+     42.0,
+     43.8,
+     19.5
+    ],
+    "size": [
+     1.7817,
+     6.8,
+     8.0787
+    ]
+   },
+   {
+    "center": [
+     42.0,
+     45.15,
+     10.5
+    ],
+    "size": [
+     1.9749,
+     9.5,
+     8.9547
+    ]
+   },
+   {
+    "center": [
+     42.0,
+     42.05,
+     1.7
+    ],
+    "size": [
+     1.96,
+     3.3,
+     2.8
+    ]
+   }
+  ],
+  "8_2": [
+   {
+    "center": [
+     -36.2,
+     1.55,
+     16.9001
+    ],
+    "size": [
+     1.8032,
+     3.1,
+     8.1761
+    ]
+   },
+   {
+    "center": [
+     -37.8,
+     2.75,
+     3.1
+    ],
+    "size": [
+     3.87,
+     5.5,
+     4.3
+    ]
+   },
+   {
+    "center": [
+     -37.5,
+     3.05,
+     -3.0
+    ],
+    "size": [
+     2.025,
+     6.1,
+     7.25
+    ]
+   },
+   {
+    "center": [
+     -37.0,
+     20.2,
+     -16.0
+    ],
+    "size": [
+     5.0,
+     40.4,
+     14.1
+    ]
+   },
+   {
+    "center": [
+     -32.0,
+     4.35,
+     -17.0
+    ],
+    "size": [
+     9.88,
+     8.7,
+     13.0
+    ]
+   },
+   {
+    "center": [
+     31.0,
+     9.6,
+     -6.0
+    ],
+    "size": [
+     5.46,
+     19.2,
+     7.8
+    ]
+   },
+   {
+    "center": [
+     35.0,
+     4.65,
+     -19.0
+    ],
+    "size": [
+     6.44,
+     9.3,
+     9.2
+    ]
+   },
+   {
+    "center": [
+     -42.0,
+     43.8,
+     19.5
+    ],
+    "size": [
+     1.7817,
+     6.8,
+     8.0787
+    ]
+   },
+   {
+    "center": [
+     -42.0,
+     45.15,
+     10.5
+    ],
+    "size": [
+     1.9749,
+     9.5,
+     8.9547
+    ]
+   },
+   {
+    "center": [
+     -42.0,
+     42.05,
+     1.7
+    ],
+    "size": [
+     1.96,
+     3.3,
+     2.8
+    ]
+   }
+  ],
+  "9_0": [
+   {
+    "center": [
+     -38.5,
+     6.6756,
+     19.0
+    ],
+    "size": [
+     2.4,
+     13.3511,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     7.0625,
+     -17.0
+    ],
+    "size": [
+     2.4,
+     14.125,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     6.8414,
+     -19.0
+    ],
+    "size": [
+     2.4,
+     13.6828,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     7.475,
+     1.0
+    ],
+    "size": [
+     2.4,
+     14.95,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     7.475,
+     -4.0
+    ],
+    "size": [
+     2.4,
+     14.95,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     37.0,
+     4.0,
+     15.0
+    ],
+    "size": [
+     2.4,
+     8.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     2.45,
+     -8.0
+    ],
+    "size": [
+     3.6,
+     4.9,
+     3.24
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     51.325,
+     4.0
+    ],
+    "size": [
+     2.4,
+     20.65,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     51.325,
+     -10.0
+    ],
+    "size": [
+     2.4,
+     20.65,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     45.075,
+     -14.0
+    ],
+    "size": [
+     2.4,
+     8.15,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     45.075,
+     16.0
+    ],
+    "size": [
+     2.4,
+     8.15,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -67.0,
+     88.6071,
+     -12.0
+    ],
+    "size": [
+     2.4,
+     14.6143,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     67.0,
+     88.6072,
+     12.0
+    ],
+    "size": [
+     2.4,
+     14.6145,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3221,
+     14.0
+    ],
+    "size": [
+     2.4,
+     12.8441,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3222,
+     -10.0
+    ],
+    "size": [
+     2.4,
+     12.8444,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3221,
+     2.0
+    ],
+    "size": [
+     2.4,
+     12.8442,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3227,
+     0.0
+    ],
+    "size": [
+     2.4,
+     12.8454,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3227,
+     -16.0
+    ],
+    "size": [
+     2.4,
+     12.8455,
+     2.4
+    ]
+   }
+  ],
+  "9_1": [
+   {
+    "center": [
+     -38.5,
+     6.8414,
+     -19.0
+    ],
+    "size": [
+     2.4,
+     13.6828,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     6.6756,
+     19.0
+    ],
+    "size": [
+     2.4,
+     13.3511,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     7.0625,
+     -17.0
+    ],
+    "size": [
+     2.4,
+     14.125,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     7.475,
+     -4.0
+    ],
+    "size": [
+     2.4,
+     14.95,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     7.475,
+     1.0
+    ],
+    "size": [
+     2.4,
+     14.95,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -37.0,
+     4.0,
+     15.0
+    ],
+    "size": [
+     2.4,
+     8.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     2.45,
+     -8.0
+    ],
+    "size": [
+     3.6,
+     4.9,
+     3.24
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     51.325,
+     -10.0
+    ],
+    "size": [
+     2.4,
+     20.65,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     51.325,
+     4.0
+    ],
+    "size": [
+     2.4,
+     20.65,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     45.075,
+     16.0
+    ],
+    "size": [
+     2.4,
+     8.15,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     45.075,
+     -14.0
+    ],
+    "size": [
+     2.4,
+     8.15,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -67.0,
+     88.6072,
+     12.0
+    ],
+    "size": [
+     2.4,
+     14.6145,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     67.0,
+     88.6071,
+     -12.0
+    ],
+    "size": [
+     2.4,
+     14.6143,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3221,
+     2.0
+    ],
+    "size": [
+     2.4,
+     12.8442,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3221,
+     14.0
+    ],
+    "size": [
+     2.4,
+     12.8441,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3222,
+     -10.0
+    ],
+    "size": [
+     2.4,
+     12.8444,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3227,
+     -16.0
+    ],
+    "size": [
+     2.4,
+     12.8455,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3227,
+     0.0
+    ],
+    "size": [
+     2.4,
+     12.8454,
+     2.4
+    ]
+   }
+  ],
+  "9_2": [
+   {
+    "center": [
+     -38.5,
+     6.6756,
+     19.0
+    ],
+    "size": [
+     2.4,
+     13.3511,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     7.0625,
+     -17.0
+    ],
+    "size": [
+     2.4,
+     14.125,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     6.8414,
+     -19.0
+    ],
+    "size": [
+     2.4,
+     13.6828,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     7.475,
+     1.0
+    ],
+    "size": [
+     2.4,
+     14.95,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     38.5,
+     7.475,
+     -4.0
+    ],
+    "size": [
+     2.4,
+     14.95,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     37.0,
+     4.0,
+     15.0
+    ],
+    "size": [
+     2.4,
+     8.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -38.5,
+     2.45,
+     -8.0
+    ],
+    "size": [
+     3.6,
+     4.9,
+     3.24
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     51.325,
+     4.0
+    ],
+    "size": [
+     2.4,
+     20.65,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     51.325,
+     -10.0
+    ],
+    "size": [
+     2.4,
+     20.65,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -47.0,
+     45.075,
+     -14.0
+    ],
+    "size": [
+     2.4,
+     8.15,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     47.0,
+     45.075,
+     16.0
+    ],
+    "size": [
+     2.4,
+     8.15,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -67.0,
+     88.6071,
+     -12.0
+    ],
+    "size": [
+     2.4,
+     14.6143,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     67.0,
+     88.6072,
+     12.0
+    ],
+    "size": [
+     2.4,
+     14.6145,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3221,
+     14.0
+    ],
+    "size": [
+     2.4,
+     12.8441,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3222,
+     -10.0
+    ],
+    "size": [
+     2.4,
+     12.8444,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3221,
+     2.0
+    ],
+    "size": [
+     2.4,
+     12.8442,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -86.0,
+     128.3227,
+     0.0
+    ],
+    "size": [
+     2.4,
+     12.8454,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     86.0,
+     128.3227,
+     -16.0
+    ],
+    "size": [
+     2.4,
+     12.8455,
+     2.4
+    ]
+   }
+  ],
+  "10_0": [
+   {
+    "center": [
+     -35.0,
+     3.5,
+     14.0
+    ],
+    "size": [
+     8.36,
+     7.0,
+     11.0
+    ]
+   },
+   {
+    "center": [
+     -35.0,
+     3.5,
+     -10.0
+    ],
+    "size": [
+     8.36,
+     7.0,
+     11.0
+    ]
+   },
+   {
+    "center": [
+     33.4,
+     2.05,
+     2.0
+    ],
+    "size": [
+     8.8,
+     4.1,
+     8.8
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     44.4,
+     -6.0
+    ],
+    "size": [
+     3.8,
+     7.2,
+     3.8
+    ]
+   },
+   {
+    "center": [
+     -63.0,
+     77.5,
+     10.0
+    ],
+    "size": [
+     2.4,
+     4.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     63.0,
+     77.5,
+     -12.0
+    ],
+    "size": [
+     2.4,
+     4.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -80.0,
+     109.8,
+     -6.0
+    ],
+    "size": [
+     3.0,
+     4.0,
+     3.0
+    ]
+   },
+   {
+    "center": [
+     80.0,
+     109.8,
+     16.0
+    ],
+    "size": [
+     3.0,
+     4.0,
+     3.0
+    ]
+   }
+  ],
+  "10_1": [
+   {
+    "center": [
+     35.0,
+     3.5,
+     14.0
+    ],
+    "size": [
+     8.36,
+     7.0,
+     11.0
+    ]
+   },
+   {
+    "center": [
+     35.0,
+     3.5,
+     -10.0
+    ],
+    "size": [
+     8.36,
+     7.0,
+     11.0
+    ]
+   },
+   {
+    "center": [
+     -33.4,
+     2.05,
+     2.0
+    ],
+    "size": [
+     8.8,
+     4.1,
+     8.8
+    ]
+   },
+   {
+    "center": [
+     43.6,
+     44.4,
+     -6.0
+    ],
+    "size": [
+     3.8,
+     7.2,
+     3.8
+    ]
+   },
+   {
+    "center": [
+     -63.0,
+     77.5,
+     -12.0
+    ],
+    "size": [
+     2.4,
+     4.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     63.0,
+     77.5,
+     10.0
+    ],
+    "size": [
+     2.4,
+     4.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -80.0,
+     109.8,
+     16.0
+    ],
+    "size": [
+     3.0,
+     4.0,
+     3.0
+    ]
+   },
+   {
+    "center": [
+     80.0,
+     109.8,
+     -6.0
+    ],
+    "size": [
+     3.0,
+     4.0,
+     3.0
+    ]
+   }
+  ],
+  "10_2": [
+   {
+    "center": [
+     -35.0,
+     3.5,
+     14.0
+    ],
+    "size": [
+     8.36,
+     7.0,
+     11.0
+    ]
+   },
+   {
+    "center": [
+     -35.0,
+     3.5,
+     -10.0
+    ],
+    "size": [
+     8.36,
+     7.0,
+     11.0
+    ]
+   },
+   {
+    "center": [
+     33.4,
+     2.05,
+     2.0
+    ],
+    "size": [
+     8.8,
+     4.1,
+     8.8
+    ]
+   },
+   {
+    "center": [
+     -43.6,
+     44.4,
+     -6.0
+    ],
+    "size": [
+     3.8,
+     7.2,
+     3.8
+    ]
+   },
+   {
+    "center": [
+     -63.0,
+     77.5,
+     10.0
+    ],
+    "size": [
+     2.4,
+     4.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     63.0,
+     77.5,
+     -12.0
+    ],
+    "size": [
+     2.4,
+     4.0,
+     2.4
+    ]
+   },
+   {
+    "center": [
+     -80.0,
+     109.8,
+     -6.0
+    ],
+    "size": [
+     3.0,
+     4.0,
+     3.0
+    ]
+   },
+   {
+    "center": [
+     80.0,
+     109.8,
+     16.0
+    ],
+    "size": [
+     3.0,
+     4.0,
+     3.0
+    ]
+   }
+  ],
+  "11_0": [
+   {
+    "center": [
+     -36.3575,
+     9.6689,
+     10.0
+    ],
+    "size": [
+     3.5071,
+     19.2377,
+     18.922
+    ]
+   },
+   {
+    "center": [
+     -36.1772,
+     7.68,
+     -6.0
+    ],
+    "size": [
+     7.0455,
+     15.26,
+     13.4332
+    ]
+   },
+   {
+    "center": [
+     35.0711,
+     5.6642,
+     15.3269
+    ],
+    "size": [
+     8.8844,
+     11.2285,
+     8.8844
+    ]
+   },
+   {
+    "center": [
+     34.6338,
+     9.2747,
+     -5.7202
+    ],
+    "size": [
+     10.1325,
+     18.4493,
+     11.9166
+    ]
+   },
+   {
+    "center": [
+     -50.4587,
+     48.9247,
+     16.0
+    ],
+    "size": [
+     3.1464,
+     16.9496,
+     18.1144
+    ]
+   },
+   {
+    "center": [
+     -50.4612,
+     50.4321,
+     -8.0
+    ],
+    "size": [
+     3.6893,
+     19.9641,
+     19.3712
+    ]
+   },
+   {
+    "center": [
+     50.4597,
+     49.3779,
+     16.0
+    ],
+    "size": [
+     2.4148,
+     17.8558,
+     16.9387
+    ]
+   },
+   {
+    "center": [
+     50.4622,
+     48.5353,
+     -8.0
+    ],
+    "size": [
+     2.9577,
+     16.1705,
+     18.1956
+    ]
+   },
+   {
+    "center": [
+     -55.7713,
+     51.3878,
+     2.2724
+    ],
+    "size": [
+     11.5677,
+     21.8757,
+     11.5678
+    ]
+   },
+   {
+    "center": [
+     55.8185,
+     49.5256,
+     -12.2257
+    ],
+    "size": [
+     11.8795,
+     18.1511,
+     11.8795
+    ]
+   },
+   {
+    "center": [
+     -84.6325,
+     103.0778,
+     -11.7718
+    ],
+    "size": [
+     11.8633,
+     20.0558,
+     11.8635
+    ]
+   },
+   {
+    "center": [
+     84.6109,
+     103.7156,
+     11.7494
+    ],
+    "size": [
+     11.7132,
+     21.3312,
+     11.7131
+    ]
+   }
+  ],
+  "11_1": [
+   {
+    "center": [
+     36.3575,
+     9.6689,
+     10.0
+    ],
+    "size": [
+     3.5071,
+     19.2377,
+     18.922
+    ]
+   },
+   {
+    "center": [
+     36.1772,
+     7.68,
+     -6.0
+    ],
+    "size": [
+     7.0455,
+     15.26,
+     13.4332
+    ]
+   },
+   {
+    "center": [
+     -35.0711,
+     5.6642,
+     15.3269
+    ],
+    "size": [
+     8.8844,
+     11.2285,
+     8.8844
+    ]
+   },
+   {
+    "center": [
+     -34.6338,
+     9.2747,
+     -5.7202
+    ],
+    "size": [
+     10.1325,
+     18.4493,
+     11.9166
+    ]
+   },
+   {
+    "center": [
+     -50.4597,
+     49.3779,
+     16.0
+    ],
+    "size": [
+     2.4148,
+     17.8558,
+     16.9387
+    ]
+   },
+   {
+    "center": [
+     -50.4622,
+     48.5353,
+     -8.0
+    ],
+    "size": [
+     2.9577,
+     16.1705,
+     18.1956
+    ]
+   },
+   {
+    "center": [
+     50.4587,
+     48.9247,
+     16.0
+    ],
+    "size": [
+     3.1464,
+     16.9496,
+     18.1144
+    ]
+   },
+   {
+    "center": [
+     50.4612,
+     50.4321,
+     -8.0
+    ],
+    "size": [
+     3.6893,
+     19.9641,
+     19.3712
+    ]
+   },
+   {
+    "center": [
+     -55.8185,
+     49.5256,
+     -12.2257
+    ],
+    "size": [
+     11.8795,
+     18.1511,
+     11.8795
+    ]
+   },
+   {
+    "center": [
+     55.7713,
+     51.3878,
+     2.2724
+    ],
+    "size": [
+     11.5677,
+     21.8757,
+     11.5678
+    ]
+   },
+   {
+    "center": [
+     -84.6109,
+     103.7156,
+     11.7494
+    ],
+    "size": [
+     11.7132,
+     21.3312,
+     11.7131
+    ]
+   },
+   {
+    "center": [
+     84.6325,
+     103.0778,
+     -11.7718
+    ],
+    "size": [
+     11.8633,
+     20.0558,
+     11.8635
+    ]
+   }
+  ],
+  "11_2": [
+   {
+    "center": [
+     -36.3575,
+     9.6689,
+     10.0
+    ],
+    "size": [
+     3.5071,
+     19.2377,
+     18.922
+    ]
+   },
+   {
+    "center": [
+     -36.1772,
+     7.68,
+     -6.0
+    ],
+    "size": [
+     7.0455,
+     15.26,
+     13.4332
+    ]
+   },
+   {
+    "center": [
+     35.0711,
+     5.6642,
+     15.3269
+    ],
+    "size": [
+     8.8844,
+     11.2285,
+     8.8844
+    ]
+   },
+   {
+    "center": [
+     34.6338,
+     9.2747,
+     -5.7202
+    ],
+    "size": [
+     10.1325,
+     18.4493,
+     11.9166
+    ]
+   },
+   {
+    "center": [
+     -50.4587,
+     48.9247,
+     16.0
+    ],
+    "size": [
+     3.1464,
+     16.9496,
+     18.1144
+    ]
+   },
+   {
+    "center": [
+     -50.4612,
+     50.4321,
+     -8.0
+    ],
+    "size": [
+     3.6893,
+     19.9641,
+     19.3712
+    ]
+   },
+   {
+    "center": [
+     50.4597,
+     49.3779,
+     16.0
+    ],
+    "size": [
+     2.4148,
+     17.8558,
+     16.9387
+    ]
+   },
+   {
+    "center": [
+     50.4622,
+     48.5353,
+     -8.0
+    ],
+    "size": [
+     2.9577,
+     16.1705,
+     18.1956
+    ]
+   },
+   {
+    "center": [
+     -55.7713,
+     51.3878,
+     2.2724
+    ],
+    "size": [
+     11.5677,
+     21.8757,
+     11.5678
+    ]
+   },
+   {
+    "center": [
+     55.8185,
+     49.5256,
+     -12.2257
+    ],
+    "size": [
+     11.8795,
+     18.1511,
+     11.8795
+    ]
+   },
+   {
+    "center": [
+     -84.6325,
+     103.0778,
+     -11.7718
+    ],
+    "size": [
+     11.8633,
+     20.0558,
+     11.8635
+    ]
+   },
+   {
+    "center": [
+     84.6109,
+     103.7156,
+     11.7494
+    ],
+    "size": [
+     11.7132,
+     21.3312,
+     11.7131
+    ]
+   }
+  ],
+  "12_0": [
+   {
+    "center": [
+     -32.05,
+     1.898,
+     0.0
+    ],
+    "size": [
+     2.98,
+     3.796,
+     2.98
+    ]
+   }
+  ],
+  "12_1": [
+   {
+    "center": [
+     32.05,
+     1.898,
+     0.0
+    ],
+    "size": [
+     2.98,
+     3.796,
+     2.98
+    ]
+   }
+  ],
+  "12_2": [
+   {
+    "center": [
+     -32.05,
+     1.898,
+     0.0
+    ],
+    "size": [
+     2.98,
+     3.796,
+     2.98
+    ]
+   }
+  ]
+ },
+ "about": "D88 п.2: меши кусков каньонов зон 5–12 из брусков Part-версии (scripts/blender/canyon_pieces.py); центр и размер — в координатах куска (ось трассы, верх пола, середина куска по z)"
+}

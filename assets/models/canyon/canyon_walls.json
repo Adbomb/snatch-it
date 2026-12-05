@@ -20,7 +20,8 @@
     169.43,
     45.76
    ],
-   "tris": 1800
+   "tris": 1800,
+   "piece": 0
   },
   {
    "name": "Canyon1_Layer",
@@ -41,7 +42,8 @@
     174.26,
     48.0
    ],
-   "tris": 924
+   "tris": 924,
+   "piece": 0
   },
   {
    "name": "Canyon1_Tone1",
@@ -62,7 +64,8 @@
     178.0,
     48.0
    ],
-   "tris": 914
+   "tris": 914,
+   "piece": 0
   },
   {
    "name": "Canyon1_Tone2",
@@ -83,7 +86,184 @@
     176.57,
     48.0
    ],
-   "tris": 1331
+   "tris": 1331,
+   "piece": 0
+  },
+  {
+   "name": "Canyon1_1_Holes",
+   "file": "assets/models/canyon/Canyon1_1_Holes.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 1,
+   "role": "Holes",
+   "color": "1D0200",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    85.045,
+    86.995,
+    -22.88
+   ],
+   "size": [
+    90.09,
+    169.43,
+    45.76
+   ],
+   "tris": 1793
+  },
+  {
+   "name": "Canyon1_1_Layer",
+   "file": "assets/models/canyon/Canyon1_1_Layer.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 1,
+   "role": "Layer",
+   "color": "1F8A05",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.3,
+    100.135,
+    -24.0
+   ],
+   "size": [
+    217.4,
+    161.39,
+    48.0
+   ],
+   "tris": 905
+  },
+  {
+   "name": "Canyon1_1_Tone1",
+   "file": "assets/models/canyon/Canyon1_1_Tone1.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 1,
+   "role": "Tone1",
+   "color": "471C01",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    87.0,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    178.0,
+    48.0
+   ],
+   "tris": 883
+  },
+  {
+   "name": "Canyon1_1_Tone2",
+   "file": "assets/models/canyon/Canyon1_1_Tone2.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 1,
+   "role": "Tone2",
+   "color": "2A0B00",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    86.285,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    176.57,
+    48.0
+   ],
+   "tris": 1265
+  },
+  {
+   "name": "Canyon1_2_Holes",
+   "file": "assets/models/canyon/Canyon1_2_Holes.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 2,
+   "role": "Holes",
+   "color": "1D0200",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    85.045,
+    86.995,
+    -22.88
+   ],
+   "size": [
+    90.09,
+    169.43,
+    45.76
+   ],
+   "tris": 1797
+  },
+  {
+   "name": "Canyon1_2_Layer",
+   "file": "assets/models/canyon/Canyon1_2_Layer.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 2,
+   "role": "Layer",
+   "color": "1F8A05",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.3,
+    95.845,
+    -24.0
+   ],
+   "size": [
+    217.4,
+    169.97,
+    48.0
+   ],
+   "tris": 871
+  },
+  {
+   "name": "Canyon1_2_Tone1",
+   "file": "assets/models/canyon/Canyon1_2_Tone1.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 2,
+   "role": "Tone1",
+   "color": "471C01",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    87.0,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    178.0,
+    48.0
+   ],
+   "tris": 912
+  },
+  {
+   "name": "Canyon1_2_Tone2",
+   "file": "assets/models/canyon/Canyon1_2_Tone2.fbx",
+   "zone": 1,
+   "side": "R",
+   "piece": 2,
+   "role": "Tone2",
+   "color": "2A0B00",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    86.285,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    176.57,
+    48.0
+   ],
+   "tris": 1333
   },
   {
    "name": "Canyon2_Edge",
@@ -104,7 +284,8 @@
     103.068,
     48.0
    ],
-   "tris": 5710
+   "tris": 5710,
+   "piece": 0
   },
   {
    "name": "Canyon2_Holes",
@@ -125,7 +306,8 @@
     33.2,
     46.364
    ],
-   "tris": 278
+   "tris": 278,
+   "piece": 0
   },
   {
    "name": "Canyon2_Sand",
@@ -146,7 +328,8 @@
     31.124,
     19.376
    ],
-   "tris": 43
+   "tris": 43,
+   "piece": 0
   },
   {
    "name": "Canyon2_ToneA",
@@ -167,7 +350,8 @@
     84.0,
     48.0
    ],
-   "tris": 570
+   "tris": 570,
+   "piece": 0
   },
   {
    "name": "Canyon2_ToneB",
@@ -188,7 +372,8 @@
     107.208,
     48.0
    ],
-   "tris": 1783
+   "tris": 1783,
+   "piece": 0
   },
   {
    "name": "Canyon2_ToneC",
@@ -209,7 +394,272 @@
     99.584,
     48.0
    ],
-   "tris": 2182
+   "tris": 2182,
+   "piece": 0
+  },
+  {
+   "name": "Canyon2_1_Edge",
+   "file": "assets/models/canyon/Canyon2_1_Edge.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 1,
+   "role": "Edge",
+   "color": "640D00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.154,
+    56.466,
+    -24.0
+   ],
+   "size": [
+    217.692,
+    103.068,
+    48.0
+   ],
+   "tris": 5760
+  },
+  {
+   "name": "Canyon2_1_Holes",
+   "file": "assets/models/canyon/Canyon2_1_Holes.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 1,
+   "role": "Holes",
+   "color": "240200",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    41.567,
+    17.638,
+    -22.836
+   ],
+   "size": [
+    2.434,
+    34.584,
+    45.672
+   ],
+   "tris": 257
+  },
+  {
+   "name": "Canyon2_1_Sand",
+   "file": "assets/models/canyon/Canyon2_1_Sand.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 1,
+   "role": "Sand",
+   "color": "B05510",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    41.071,
+    17.984,
+    -8.65
+   ],
+   "size": [
+    2.042,
+    34.584,
+    3.46
+   ],
+   "tris": 46
+  },
+  {
+   "name": "Canyon2_1_ToneA",
+   "file": "assets/models/canyon/Canyon2_1_ToneA.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 1,
+   "role": "ToneA",
+   "color": "5B0E00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    55.921,
+    40.0,
+    -24.0
+   ],
+   "size": [
+    31.142,
+    84.0,
+    48.0
+   ],
+   "tris": 485
+  },
+  {
+   "name": "Canyon2_1_ToneB",
+   "file": "assets/models/canyon/Canyon2_1_ToneB.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 1,
+   "role": "ToneB",
+   "color": "540B00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.675,
+    51.604,
+    -24.0
+   ],
+   "size": [
+    216.65,
+    107.208,
+    48.0
+   ],
+   "tris": 1848
+  },
+  {
+   "name": "Canyon2_1_ToneC",
+   "file": "assets/models/canyon/Canyon2_1_ToneC.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 1,
+   "role": "ToneC",
+   "color": "470700",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.5,
+    56.108,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    99.584,
+    48.0
+   ],
+   "tris": 2094
+  },
+  {
+   "name": "Canyon2_2_Edge",
+   "file": "assets/models/canyon/Canyon2_2_Edge.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 2,
+   "role": "Edge",
+   "color": "640D00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.154,
+    56.466,
+    -24.0
+   ],
+   "size": [
+    217.692,
+    103.068,
+    48.0
+   ],
+   "tris": 5585
+  },
+  {
+   "name": "Canyon2_2_Holes",
+   "file": "assets/models/canyon/Canyon2_2_Holes.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 2,
+   "role": "Holes",
+   "color": "240200",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    41.567,
+    17.638,
+    -23.182
+   ],
+   "size": [
+    2.434,
+    34.584,
+    44.98
+   ],
+   "tris": 262
+  },
+  {
+   "name": "Canyon2_2_Sand",
+   "file": "assets/models/canyon/Canyon2_2_Sand.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 2,
+   "role": "Sand",
+   "color": "B05510",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    41.596,
+    34.584,
+    -15.916
+   ],
+   "size": [
+    0.992,
+    1.384,
+    8.304
+   ],
+   "tris": 50
+  },
+  {
+   "name": "Canyon2_2_ToneA",
+   "file": "assets/models/canyon/Canyon2_2_ToneA.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 2,
+   "role": "ToneA",
+   "color": "5B0E00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    55.921,
+    40.0,
+    -24.0
+   ],
+   "size": [
+    31.142,
+    84.0,
+    48.0
+   ],
+   "tris": 397
+  },
+  {
+   "name": "Canyon2_2_ToneB",
+   "file": "assets/models/canyon/Canyon2_2_ToneB.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 2,
+   "role": "ToneB",
+   "color": "540B00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.675,
+    51.604,
+    -24.0
+   ],
+   "size": [
+    216.65,
+    107.208,
+    48.0
+   ],
+   "tris": 1861
+  },
+  {
+   "name": "Canyon2_2_ToneC",
+   "file": "assets/models/canyon/Canyon2_2_ToneC.fbx",
+   "zone": 2,
+   "side": "R",
+   "piece": 2,
+   "role": "ToneC",
+   "color": "470700",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.5,
+    56.108,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    99.584,
+    48.0
+   ],
+   "tris": 2166
   },
   {
    "name": "Canyon3_Dark",
@@ -230,7 +680,8 @@
     103.7,
     48.0
    ],
-   "tris": 448
+   "tris": 448,
+   "piece": 0
   },
   {
    "name": "Canyon3_Holes",
@@ -251,7 +702,8 @@
     107.334,
     45.333
    ],
-   "tris": 885
+   "tris": 885,
+   "piece": 0
   },
   {
    "name": "Canyon3_Layer",
@@ -272,7 +724,8 @@
     117.3,
     48.0
    ],
-   "tris": 1427
+   "tris": 1427,
+   "piece": 0
   },
   {
    "name": "Canyon3_Light",
@@ -293,7 +746,184 @@
     116.7,
     48.0
    ],
-   "tris": 1169
+   "tris": 1169,
+   "piece": 0
+  },
+  {
+   "name": "Canyon3_1_Dark",
+   "file": "assets/models/canyon/Canyon3_1_Dark.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 1,
+   "role": "Dark",
+   "color": "3A090C",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    58.55,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    103.7,
+    48.0
+   ],
+   "tris": 419
+  },
+  {
+   "name": "Canyon3_1_Holes",
+   "file": "assets/models/canyon/Canyon3_1_Holes.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 1,
+   "role": "Holes",
+   "color": "1D0000",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    59.332,
+    55.7,
+    -23.333
+   ],
+   "size": [
+    38.663,
+    107.334,
+    46.667
+   ],
+   "tris": 868
+  },
+  {
+   "name": "Canyon3_1_Layer",
+   "file": "assets/models/canyon/Canyon3_1_Layer.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 1,
+   "role": "Layer",
+   "color": "A45494",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.3,
+    61.65,
+    -24.0
+   ],
+   "size": [
+    217.4,
+    113.966,
+    48.0
+   ],
+   "tris": 1349
+  },
+  {
+   "name": "Canyon3_1_Light",
+   "file": "assets/models/canyon/Canyon3_1_Light.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 1,
+   "role": "Light",
+   "color": "450C10",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    56.35,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    116.7,
+    48.0
+   ],
+   "tris": 1202
+  },
+  {
+   "name": "Canyon3_2_Dark",
+   "file": "assets/models/canyon/Canyon3_2_Dark.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 2,
+   "role": "Dark",
+   "color": "3A090C",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    58.55,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    103.7,
+    48.0
+   ],
+   "tris": 481
+  },
+  {
+   "name": "Canyon3_2_Holes",
+   "file": "assets/models/canyon/Canyon3_2_Holes.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 2,
+   "role": "Holes",
+   "color": "1D0000",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    59.332,
+    55.7,
+    -23.333
+   ],
+   "size": [
+    38.663,
+    107.334,
+    46.667
+   ],
+   "tris": 888
+  },
+  {
+   "name": "Canyon3_2_Layer",
+   "file": "assets/models/canyon/Canyon3_2_Layer.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 2,
+   "role": "Layer",
+   "color": "A45494",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.3,
+    60.983,
+    -24.0
+   ],
+   "size": [
+    217.4,
+    115.3,
+    48.0
+   ],
+   "tris": 1450
+  },
+  {
+   "name": "Canyon3_2_Light",
+   "file": "assets/models/canyon/Canyon3_2_Light.fbx",
+   "zone": 3,
+   "side": "R",
+   "piece": 2,
+   "role": "Light",
+   "color": "450C10",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    56.35,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    116.7,
+    48.0
+   ],
+   "tris": 1124
   },
   {
    "name": "Canyon4_Dark",
@@ -314,7 +944,8 @@
     92.67,
     48.0
    ],
-   "tris": 462
+   "tris": 462,
+   "piece": 0
   },
   {
    "name": "Canyon4_Holes",
@@ -335,7 +966,8 @@
     93.336,
     45.333
    ],
-   "tris": 1168
+   "tris": 1168,
+   "piece": 0
   },
   {
    "name": "Canyon4_Light",
@@ -356,7 +988,8 @@
     90.667,
     48.0
    ],
-   "tris": 502
+   "tris": 502,
+   "piece": 0
   },
   {
    "name": "Canyon4_Mid",
@@ -377,7 +1010,8 @@
     102.0,
     48.0
    ],
-   "tris": 1244
+   "tris": 1244,
+   "piece": 0
   },
   {
    "name": "Canyon4_Moss",
@@ -398,7 +1032,228 @@
     100.003,
     48.0
    ],
-   "tris": 1604
+   "tris": 1604,
+   "piece": 0
+  },
+  {
+   "name": "Canyon4_1_Dark",
+   "file": "assets/models/canyon/Canyon4_1_Dark.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 1,
+   "role": "Dark",
+   "color": "0C001C",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.999,
+    44.335,
+    -24.0
+   ],
+   "size": [
+    31.997,
+    92.67,
+    48.0
+   ],
+   "tris": 489
+  },
+  {
+   "name": "Canyon4_1_Holes",
+   "file": "assets/models/canyon/Canyon4_1_Holes.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 1,
+   "role": "Holes",
+   "color": "040018",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    54.999,
+    47.668,
+    -23.667
+   ],
+   "size": [
+    29.997,
+    93.337,
+    47.333
+   ],
+   "tris": 1111
+  },
+  {
+   "name": "Canyon4_1_Light",
+   "file": "assets/models/canyon/Canyon4_1_Light.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 1,
+   "role": "Light",
+   "color": "220225",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.999,
+    53.333,
+    -24.0
+   ],
+   "size": [
+    31.997,
+    90.667,
+    48.0
+   ],
+   "tris": 428
+  },
+  {
+   "name": "Canyon4_1_Mid",
+   "file": "assets/models/canyon/Canyon4_1_Mid.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 1,
+   "role": "Mid",
+   "color": "160025",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    49.0,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    102.0,
+    48.0
+   ],
+   "tris": 1230
+  },
+  {
+   "name": "Canyon4_1_Moss",
+   "file": "assets/models/canyon/Canyon4_1_Moss.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 1,
+   "role": "Moss",
+   "color": "16AA00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.35,
+    52.001,
+    -24.0
+   ],
+   "size": [
+    217.3,
+    101.337,
+    48.0
+   ],
+   "tris": 1531
+  },
+  {
+   "name": "Canyon4_2_Dark",
+   "file": "assets/models/canyon/Canyon4_2_Dark.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 2,
+   "role": "Dark",
+   "color": "0C001C",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.999,
+    44.335,
+    -24.0
+   ],
+   "size": [
+    31.997,
+    92.67,
+    48.0
+   ],
+   "tris": 474
+  },
+  {
+   "name": "Canyon4_2_Holes",
+   "file": "assets/models/canyon/Canyon4_2_Holes.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 2,
+   "role": "Holes",
+   "color": "040018",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    54.999,
+    47.335,
+    -23.667
+   ],
+   "size": [
+    29.997,
+    91.336,
+    47.333
+   ],
+   "tris": 1179
+  },
+  {
+   "name": "Canyon4_2_Light",
+   "file": "assets/models/canyon/Canyon4_2_Light.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 2,
+   "role": "Light",
+   "color": "220225",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    55.999,
+    53.333,
+    -24.0
+   ],
+   "size": [
+    31.997,
+    90.667,
+    48.0
+   ],
+   "tris": 478
+  },
+  {
+   "name": "Canyon4_2_Mid",
+   "file": "assets/models/canyon/Canyon4_2_Mid.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 2,
+   "role": "Mid",
+   "color": "160025",
+   "material": "Plastic",
+   "variant": "LegoSquaresDeep",
+   "center": [
+    148.5,
+    49.0,
+    -24.0
+   ],
+   "size": [
+    217.0,
+    102.0,
+    48.0
+   ],
+   "tris": 1247
+  },
+  {
+   "name": "Canyon4_2_Moss",
+   "file": "assets/models/canyon/Canyon4_2_Moss.fbx",
+   "zone": 4,
+   "side": "R",
+   "piece": 2,
+   "role": "Moss",
+   "color": "16AA00",
+   "material": "Plastic",
+   "variant": "LegoSquares",
+   "center": [
+    148.35,
+    52.001,
+    -24.0
+   ],
+   "size": [
+    217.3,
+    101.337,
+    48.0
+   ],
+   "tris": 1699
   }
  ],
  "drips": {

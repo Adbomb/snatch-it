@@ -601,6 +601,7 @@ function WorldBuilder.CanyonOptions(index: number, segment: number?): Canyon.Opt
 		outer = outer,
 		length = MapLayout.ZoneSegment,
 		variant = k,
+		meshPiece = k, -- D88 п.2: у зон 5–12 кусок — меши CanyonMeshes.Pieces (если загружены)
 		prev = if k == 0 then neighborProfile(index - 1) else own,
 		next = if k == MapLayout.ZoneSegments - 1 then neighborProfile(index + 1) else own,
 	}

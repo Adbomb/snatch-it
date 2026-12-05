@@ -12,6 +12,8 @@
 треугольники, статистика подтёков). Локальные координаты: x поперёк, y от верха пола зоны (y_f), z от входа в зону
 (0 … −48). Привязка в коде: центр детали (S_N + …), левая сторона — поворот на π.
 Запуск: blender --background --factory-startup --python scripts/blender/canyon_kit.py -- <репо> [зоны 1 2 3 4]
+[--pieces 1 2]. D88 п.2: у кусков 1 и 2 зоны свой посев (1000 + зона + k·104729) — своя раскладка подтёков, дыр, кочек
+и пятен при том же профиле; файлы Canyon<N>_<k>_<Роль>.fbx, в манифесте piece = k. Кусок 0 — прежние Canyon<N>_<Роль>.
 Зависит от canyon_mesh (та же папка), bpy, numpy.
 """
 
@@ -365,8 +367,9 @@ class Wall:
         self.add(f - protrude, f, y0, y0 + h * qy, z1 - w * z_q, z1, m, "add")
 
 
-def finish(zone, wall, grid, parts, out_dir):
-    names = {k: f"Canyon{zone}_{v[0]}" for k, v in parts.items()}
+def finish(zone, wall, grid, parts, out_dir, piece=0):
+    tag = f"{zone}_{piece}" if piece else f"{zone}"
+    names = {k: f"Canyon{tag}_{v[0]}" for k, v in parts.items()}
     quads = C.faces(grid, skip={(1, -1)})
     polys = C.polygons(quads)
     objs = C.build_objects(polys, names)
@@ -377,7 +380,7 @@ def finish(zone, wall, grid, parts, out_dir):
         C.export_fbx([ob], path)
         c, s = C.game_bounds(ob)
         data.append({"name": ob.name, "file": f"assets/models/canyon/{ob.name}.fbx", "zone": zone, "side": "R",
-                     "role": role, "color": color, "material": "Plastic", "variant": variant,
+                     "piece": piece, "role": role, "color": color, "material": "Plastic", "variant": variant,
                      "center": [round(float(v), 3) for v in c], "size": [round(float(v), 3) for v in s],
                      "tris": C.tris(ob)})
         print(f"MESH {ob.name} tris={C.tris(ob)} size={np.round(s, 1).tolist()}")
@@ -627,7 +630,10 @@ def zone4(rng):
 BUILDERS = {1: (zone1, 4), 2: (zone2, 6), 3: (zone3, 4), 4: (zone4, 5)}
 
 
-def run(repo, zones):
+PIECE_SEED = 104729  # D88 п.2: свой посев у куска k зоны (как у Canyon.Generate) — кусок 0 = прежний меш
+
+
+def run(repo, zones, pieces=(0,)):
     out_dir = os.path.join(repo, "assets", "models", "canyon")
     man_path = os.path.join(out_dir, "canyon_walls.json")
     manifest = {"about": "Стены каньона зон 1–4 (LEVELS_VIDEO_SPEC §8-2). Меш — правая сторона; левая — тот же меш, "
@@ -638,21 +644,25 @@ def run(repo, zones):
     if os.path.exists(man_path):
         with open(man_path, encoding="utf-8") as f:
             old = json.load(f)
-        manifest["meshes"] = [m for m in old.get("meshes", []) if m["zone"] not in zones]
-        manifest["drips"] = {k: v for k, v in old.get("drips", {}).items() if int(k) not in zones}
-    for zone in zones:
+        manifest["meshes"] = [m for m in old.get("meshes", [])
+                              if not (m["zone"] in zones and m.get("piece", 0) in pieces)]
+        manifest["drips"] = {k: v for k, v in old.get("drips", {}).items() if not (int(k) in zones and 0 in pieces)}
+    for zone, piece in [(z, k) for z in zones for k in pieces]:
         C.reset()
-        rng = np.random.default_rng(1000 + zone)
+        rng = np.random.default_rng(1000 + zone + piece * PIECE_SEED)
         fn, layer_m = BUILDERS[zone]
         wall, tone = fn(rng)
         grid = wall.build(tone, layer_m)
-        print(f"ZONE {zone} grid={grid.shape}")
-        data, _ = finish(zone, wall, grid, ZONES[zone]["parts"], out_dir)
+        print(f"ZONE {zone} piece {piece} grid={grid.shape}")
+        data, _ = finish(zone, wall, grid, ZONES[zone]["parts"], out_dir, piece)
         manifest["meshes"] += data
-        manifest["drips"][str(zone)] = wall.stats
+        if piece == 0:
+            manifest["drips"][str(zone)] = wall.stats
         for st in wall.stats:
             print("DRIPS", zone, st)
-    manifest["meshes"].sort(key=lambda m: (m["zone"], m["name"]))
+    for m in manifest["meshes"]:
+        m.setdefault("piece", 0)
+    manifest["meshes"].sort(key=lambda m: (m["zone"], m["piece"], m["name"]))
     C.write_json(man_path, manifest)
     print("KIT_OK", man_path)
 
@@ -660,5 +670,11 @@ def run(repo, zones):
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     repo = os.path.abspath(argv[0]) if argv else os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    zs = [int(a) for a in argv[1:]] or [1, 2, 3, 4]
-    run(repo, zs)
+    rest = argv[1:]
+    pcs = (0,)
+    if "--pieces" in rest:  # --pieces 1 2 — только эти куски (кусок 0 — прежние меши, загружены 2026-12-03)
+        i = rest.index("--pieces")
+        pcs = tuple(int(a) for a in rest[i + 1 :])
+        rest = rest[:i]
+    zs = [int(a) for a in rest] or [1, 2, 3, 4]
+    run(repo, zs, pcs)

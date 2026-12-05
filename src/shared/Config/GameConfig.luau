@@ -178,8 +178,8 @@ GameConfig.AssetLoad = {
 GameConfig.World = {
 	PlotCount = 5, -- D35: до 5 игроков на сервере (Max Players места = 5)
 	PlotSize = Vector3.new(44, 1, 44),
-	-- D88: временно 24 000, пока каньоны зон 5–12 не собраны в меши Blender; после — снова 12 000
-	MaxParts = 24000, -- бюджет частей всей карты
+	-- D88 п.2: каньоны зон 1–12 — меши Blender по кускам, бюджет снова 12 000 (было временно 24 000)
+	MaxParts = 12000, -- бюджет частей всей карты
 	-- D88: зона карты — ZoneSegments кусков каньона по ZoneSegment стадов (MapLayout.ZoneSize = их произведение)
 	ZoneSegment = 48,
 	ZoneSegments = 3,

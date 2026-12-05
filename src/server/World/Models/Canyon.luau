@@ -43,6 +43,7 @@ export type Options = {
 	originX: number?, -- сдвиг по X (длинная зона вне карты)
 	length: number?, -- длина куска (MapLayout.ZoneSegment; зона карты D88 — MapLayout.ZoneSegments кусков)
 	variant: number?, -- D88: номер куска в зоне (0…2) — свои случайные числа; у нечётного растения с другой стороны
+	meshPiece: number?, -- D88 п.2: кусок карты (0…2) — его меши CanyonMeshes.Pieces собраны ровно для этих опций
 	prev: { Segment }?, -- профиль соседа у входа (сторона безопасной зоны)
 	next: { Segment }?, -- профиль соседа у выхода
 	plants: boolean?, -- false — без растений
@@ -1243,6 +1244,67 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		return m
 	end
 	model("Floor", res.groups.Floor)
+	-- D88 п.2 (зоны 5–12): кусок карты целиком — меши по цветам (бруски стен, слоя, накладок, травы и растений), шары и
+	-- цилиндры деталями, бруски столкновений стен и невидимые коробки растений
+	local piece = opts.meshPiece
+	if piece and CanyonMeshes.PieceReady(index, piece) then
+		CanyonMeshes.Preload()
+		local L = opts.length or MapLayout.ZoneSegment
+		local origin = CFrame.new(opts.originX or 0, opts.floorY, opts.start - L / 2)
+		local set = CanyonMeshes.Pieces[index][piece]
+		local folder = Instance.new("Folder")
+		folder.Name = "CanyonMeshes"
+		folder.Parent = parent
+		CanyonMeshes.Place(set, origin, {}, nil, folder)
+		local roles = 0
+		for _ in set do
+			roles += 1
+		end
+		-- шары и цилиндры — деталями, как в Part-версии (у Part-шара LegoSquares ложится «шашкой», на меше — иначе)
+		local round: { ModelBuilder.Brick } = {}
+		local function keepRound(list: { ModelBuilder.Brick })
+			for _, brick in list do
+				if brick.shape and brick.shape ~= "Block" then
+					table.insert(round, brick)
+				end
+			end
+		end
+		for _, name in { "Walls", "Layer", "Overlays", "Grass" } do
+			keepRound(res.groups[name])
+		end
+		for _, placement in res.plants do
+			keepRound(placement.bricks)
+		end
+		model("CanyonRound", round)
+		local boxes: { ModelBuilder.Brick } = {}
+		if not opts.ghost then
+			model("CanyonCollide", res.collide)
+			for _, b in (CanyonMeshes.PieceCollide[index] or {})[piece] or {} do
+				table.insert(
+					boxes,
+					B(b.size, origin * CFrame.new(b.center), hex(res.theme.wall.tones[1]), {
+						name = "PlantCollide",
+						transparency = 1,
+						shadow = false,
+					})
+				)
+			end
+			model("PlantCollide", boxes)
+		end
+		res.count = #res.groups.Floor + (if opts.ghost then 0 else #res.collide + #boxes) + roles + #round
+		if opts.ghost then
+			for _, d in parent:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+					d.CastShadow = false
+				end
+			end
+		end
+		return res
+	end
 	if CanyonMeshes.WallsReady(index) then
 		CanyonMeshes.Preload() -- первый вызов грузит все меши разом, дальше — из кэша
 		if not opts.ghost then
@@ -1263,10 +1325,11 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		local L = opts.length or MapLayout.ZoneSegment
 		local right = CFrame.new(opts.originX or 0, opts.floorY, opts.start - L / 2)
 		local variant = theme.wall.variant or DEEP
-		CanyonMeshes.Place(CanyonMeshes.Walls[index], right, colors, variant, folder)
-		CanyonMeshes.Place(CanyonMeshes.Walls[index], right * CFrame.Angles(0, math.pi, 0), colors, variant, folder)
+		local walls = CanyonMeshes.WallSet(index, opts.meshPiece) -- D88 п.2: своя раскладка куска
+		CanyonMeshes.Place(walls, right, colors, variant, folder)
+		CanyonMeshes.Place(walls, right * CFrame.Angles(0, math.pi, 0), colors, variant, folder)
 		local roles = 0
-		for _ in CanyonMeshes.Walls[index] do
+		for _ in walls do
 			roles += 1
 		end
 		-- трава и растения строятся и при мешах стен: растения досчитываются ниже
@@ -1410,6 +1473,8 @@ function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 	local deep = wall.variant or DEEP
 	local own = Canyon.Profile(index, outer)
 
+	-- D88 п.2: у зон с мешами по кускам копия — средний кусок карты (те же опции: торцов нет, variant 1), её меши готовы
+	local mid = if theme.pieces then 1 else nil
 	local near: { Options } = {}
 	for c = 0, tail.copies - 1 do
 		table.insert(near, {
@@ -1419,6 +1484,8 @@ function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 			outer = outer,
 			originX = opts.originX,
 			length = opts.length,
+			variant = mid,
+			meshPiece = mid,
 			prev = own,
 			next = own,
 			plants = opts.plants,
