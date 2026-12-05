@@ -666,6 +666,32 @@ check(
 	"босс = Легендарное на Золотом этаже своей зоны"
 )
 
+print("· «Лучший для тебя» в магазине (D87 п.2)")
+do
+	local function price(level: number, kind: string): number?
+		local mult = ({ Boom = 1, Turbo = 2, Mega = 3 })[kind]
+		return if level <= 12 then 1000 * level * mult else nil
+	end
+	local l0, k0 = ThrowRules.BestBuy(0, 0, price)
+	check(l0 == 1 and k0 == "Boom", ("новичок без денег: %d %s"):format(l0, k0))
+	local l1, k1 = ThrowRules.BestBuy(0, 1e12, price)
+	check(k1 == "Mega" and l1 >= 1, ("с деньгами — Мега: %d %s"):format(l1, k1))
+	local s = 139
+	local boomLevel = ThrowRules.SuggestLevel(s)
+	local lm = ThrowRules.BestBuy(s, 1e12, price)
+	check(lm >= boomLevel, "Мега добивает не ближе Бума")
+	local lt, kt = ThrowRules.BestBuy(s, price(lm, "Mega") - 1, price)
+	check(kt ~= "Mega", ("Мега не по карману — вид ниже: %s"):format(kt))
+	local lb, kb = ThrowRules.BestBuy(s, 1, price)
+	check(lb == boomLevel and kb == "Boom", "ни на что не хватает — Бум своего уровня")
+	local lz, kz = ThrowRules.BestBuy(1e15, 1e15, price)
+	check(
+		lz == ThrowRules.Zones and kz == "Mega",
+		("сильный — последняя зона карты: %d %s"):format(lz, kz)
+	)
+	check(lt >= 1, "уровень в пределах")
+end
+
 print("· доход ступени (D76 §3, D87 п.1)")
 do
 	-- средний Обычный биома — как в ThrowRules: D56 или коллекция биома

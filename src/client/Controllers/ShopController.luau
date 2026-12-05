@@ -1,6 +1,8 @@
--- Окно «Магазин» Ловибумов (D55, Stud-UI D20: красная кнопка и розовая шапка — магазин). Сверху — уровни 1…Levels
--- (D86: уровень = зона трассы, Ловибум уровня N летит не дальше зоны N и ловит существ её биома), ниже три карточки: Бум, Турбо, Мега — вращающаяся 3D-модель
--- (World/LovibumModel), бонус к шансу, запас, цена, наклейка «×3» и «Купить»: одна покупка — всегда набор из
+-- Окно «Магазин» Ловибумов (D55, Stud-UI D20: красная кнопка и розовая шапка — магазин). Сверху — вкладки (D87 п.2):
+-- первая — жёлтая «Лучший для тебя» (уровень и вид под силу игрока, ThrowRules.BestBuy; с неё магазин и открывается),
+-- дальше биомы и справа ступени I–IV выбранного биома (D86: уровень = зона трассы = ступень биома, Ловибум уровня N
+-- летит не дальше зоны N и ловит существ её биома). Ниже три карточки: Бум, Турбо, Мега — вращающаяся 3D-модель
+-- (World/LovibumModel), бонус к шансу, запас, цена, наклейка «×3» и «Купить»; у лучшего вида — наклейка «Лучший для тебя»: одна покупка — всегда набор из
 -- Catch.PerBuy штук за цену из Prices (D61), количество не выбирается.
 -- Покупку проверяет и проводит сервер (ShopAction → ShopService); окно только показывает его ответ (LovibumsChanged).
 -- Кнопки «Магазин» нет, пока не пройдено обучение; во время поимки (атрибут Catching) окно не открывается и
@@ -10,7 +12,8 @@
 -- кнопки на касание не ниже MinTouch px; в Studio экран подменяют атрибуты игрока DevViewport и DevTouch. Низкое или
 -- узкое окно (телефон) — компактная раскладка «уровень → вид»: три карточки-выбора вида (превью, запас, цена;
 -- выбранная — салатовая рамка) и одна строка внизу: вид и цена, «×3», «Купить» для выбранного вида.
--- Зависит от Shared/StudUI, Shared/NumberFormat, Remotes, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudIcons,
+-- Зависит от Shared/StudUI, Shared/NumberFormat, Shared/ThrowRules, Remotes, Config/GameConfig, Config/UITokens,
+-- UI/MenuHud, UI/HudIcons,
 -- World/LovibumModel.
 
 local GuiService = game:GetService("GuiService")
@@ -24,6 +27,7 @@ local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
@@ -51,6 +55,7 @@ type Card = {
 	price: TextLabel,
 	buy: GuiButton?, -- у карточки ПК; на телефоне — общая строка (bar)
 	select: GuiObject?, -- рамка выбора (телефон)
+	best: GuiObject, -- наклейка «Лучший для тебя»
 	view: ViewportFrame,
 	camera: Camera,
 	center: Vector3,
@@ -64,7 +69,8 @@ local profile: Profile
 local gui: ScreenGui? = nil
 local win: any
 local menu: any
-local tabs: { GuiButton } = {}
+local biomeTabs: { GuiButton } = {}
+local stageTabs: { GuiButton } = {}
 local subtitle: TextLabel
 local footer: TextLabel
 local cards: { [string]: Card } = {}
@@ -85,6 +91,12 @@ end
 local function priceOf(lvl: number, kind: string): number?
 	local byLevel = state.prices and (state.prices[lvl] or state.prices[tostring(lvl)])
 	return byLevel and byLevel[kind] or nil
+end
+
+-- «Лучший для тебя» (D87 п.2): уровень и вид под силу и деньги игрока.
+local function bestBuy(): (number, string)
+	local lvl, kind = ThrowRules.BestBuy(player:GetAttribute("Strength") or 0, state.coins or 0, priceOf)
+	return math.clamp(lvl, 1, Catch.Levels), kind
 end
 
 -- Раскладка под текущий экран (как у «Инвентаря»).
@@ -262,7 +274,26 @@ local function card(parent: Instance, kind: string, x: number, width: number, he
 			ZIndex = 7,
 		})
 	end
+	-- наклейка «Лучший для тебя»: ПК — над превью слева; телефон — коротко, внизу превью (текст справа не закрывает)
+	local sticker = UI.Text(box, if compact then "Лучший" else "Лучший для тебя", {
+		Name = "Meilleur",
+		Size = if compact
+			then UDim2.fromOffset(stageSize + 8, T.BestStickerCompact + 4)
+			else UDim2.fromOffset(math.min(T.BestSticker.X, width - 2 * pad), T.BestSticker.Y),
+		Position = if compact
+			then UDim2.fromOffset(pad - 4, pad + stageSize - T.BestStickerCompact)
+			else UDim2.fromOffset(pad, pad),
+		AnchorPoint = Vector2.zero,
+		AlignX = if compact then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
+		Max = if compact then T.BestStickerCompact else T.BestStickerText,
+		Min = 12,
+		Color = T.PackColor,
+		ZIndex = 9,
+	})
+	sticker.Rotation = T.BestStickerTilt
+	sticker.Visible = false
 	local c: Card = {
+		best = sticker,
 		stock = info("Stock", textTop + T.NameText + 6),
 		price = info("Prix", textTop + T.NameText + 6 + T.InfoText + 4),
 		view = view,
@@ -328,25 +359,62 @@ local function build()
 	local H = corps.Size.Y.Offset
 	local pad = T.Pad
 	local b = profile.button
-	-- уровни в ряд: уровень = зона трассы (D86, первый выпуск — 12)
-	tabs = {}
-	local tabW = math.floor((W - 2 * pad - (Catch.Levels - 1) * 6) / Catch.Levels)
-	for lvl = 1, Catch.Levels do
-		local tab = UI.Button(corps, {
-			Name = "Niveau" .. lvl,
+	-- вкладки в ряд (D87 п.2): «Лучший для тебя» | биомы | ступени I–IV выбранного биома
+	local stages = GameConfig.StagesPerBiome
+	local biomes = math.ceil(Catch.Levels / stages)
+	local bestW = if profile.compact then T.BestCompact else T.BestTab
+	local stageW = math.max(T.StageTab, b)
+	local stagesW = stages * stageW + (stages - 1) * T.TabGap
+	local biomeW = math.floor((W - 2 * pad - bestW - stagesW - 2 * T.GroupGap - (biomes - 1) * T.TabGap) / biomes)
+	local tabY = pad + b / 2
+	local function tabButton(name: string, text: string, theme: string, x: number, width: number): GuiButton
+		return UI.Button(corps, {
+			Name = name,
 			Style = "Chunky",
-			Theme = "gray",
-			Size = Vector2.new(tabW, b),
-			Position = UDim2.fromOffset(pad + (lvl - 1) * (tabW + 6) + tabW / 2, pad + b / 2),
-			Text = tostring(lvl),
-			TextSize = 26,
+			Theme = theme,
+			Size = Vector2.new(width, b),
+			Position = UDim2.fromOffset(x + width / 2, tabY),
+			Text = text,
+			TextSize = T.TabText,
 			ZIndex = 5,
 		})
+	end
+	local bestButton = tabButton(
+		"Meilleur",
+		if profile.compact then "Лучший" else "Лучший для тебя",
+		"yellow",
+		pad,
+		bestW
+	)
+	Motion.BindButton(bestButton, 1.05, nil, function()
+		level, selected = bestBuy()
+		render()
+	end)
+	biomeTabs, stageTabs = {}, {}
+	local x = pad + bestW + T.GroupGap
+	for biome = 1, biomes do
+		local tab = tabButton("Biome" .. biome, GameConfig.Biomes[biome].name, "gray", x, biomeW)
 		Motion.BindButton(tab, 1.05, nil, function()
-			level = lvl
+			-- та же ступень в другом биоме (если уровень продаётся), иначе — его ступень I
+			local lvl = (biome - 1) * stages + ThrowRules.StageOf(level)
+			level = if lvl <= Catch.Levels then lvl else (biome - 1) * stages + 1
 			render()
 		end)
-		tabs[lvl] = tab
+		biomeTabs[biome] = tab
+		x += biomeW + T.TabGap
+	end
+	x = W - pad - stagesW
+	for stage = 1, stages do
+		local tab = tabButton("Etape" .. stage, GameConfig.StageNames[stage], "gray", x, stageW)
+		Motion.BindButton(tab, 1.05, nil, function()
+			local lvl = (ThrowRules.Biome(level) - 1) * stages + stage
+			if lvl <= Catch.Levels then
+				level = lvl
+				render()
+			end
+		end)
+		stageTabs[stage] = tab
+		x += stageW + T.TabGap
 	end
 	local function line(name: string, y: number, width: number, max: number): TextLabel
 		return UI.Text(corps, "", {
@@ -427,9 +495,16 @@ render = function()
 	if not menu then
 		return
 	end
-	for lvl, tab in tabs do
-		UI.Recolor(tab, if lvl == level then "green" else "gray")
+	local biome, stage = ThrowRules.Biome(level), ThrowRules.StageOf(level)
+	for b, tab in biomeTabs do
+		UI.Recolor(tab, if b == biome then "green" else "gray")
 	end
+	for st, tab in stageTabs do
+		local lvl = (biome - 1) * GameConfig.StagesPerBiome + st
+		UI.Recolor(tab, if st == stage then "green" else "gray")
+		UI.SetDisabled(tab, lvl > Catch.Levels)
+	end
+	local bestLevel, bestKind = bestBuy()
 	local zone = GameConfig.Zones[level]
 	-- в подвале телефона — коротко (длинная строка сжалась бы до нечитаемой)
 	local levelText = (if bar
@@ -460,6 +535,7 @@ render = function()
 		if c.select then
 			c.select.Visible = kind == selected
 		end
+		c.best.Visible = level == bestLevel and kind == bestKind
 	end
 	if bar then
 		bar.total.Text = priceLine(
@@ -498,6 +574,7 @@ function ShopController.Open()
 	if not menu or measure().key ~= profile.key then
 		build()
 	end
+	level, selected = bestBuy() -- магазин открывается на «Лучшем для тебя» (D87 п.2)
 	render()
 	menu.Open()
 	send("Open")
@@ -548,6 +625,12 @@ function ShopController.Init()
 	player:GetAttributeChangedSignal("Catching"):Connect(function()
 		if player:GetAttribute("Catching") and isOpen() then
 			menu.Close()
+		end
+	end)
+	-- окно может открыть сервер (Remotes.OpenWindow «Shop»: подсказки, проверки в Studio)
+	Remotes.Get(Remotes.Names.OpenWindow).OnClientEvent:Connect(function(window)
+		if window == "Shop" and not isOpen() then
+			ShopController.Open()
 		end
 	end)
 	-- превью медленно обходит Ловибумов, пока окно открыто

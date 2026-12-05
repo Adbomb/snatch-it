@@ -6,7 +6,7 @@
 --               учётом задержки и защитой от подделки), AccuracyMult;
 --   бросок    — Distance (сила × точность × вид, не дальше зоны уровня Ловибума), Luck (удача по глубине и ступени),
 --               Hunt (охота вида: Бум — фарм, Турбо и Мега поднимают верхние редкости), SuggestLevel (подсказка
---               магазина);
+--               магазина), BestBuy («Лучший для тебя» в магазине, D87);
 --   розыгрыш  — CreatureWeights / RollCreature (редкость существа биома, D37 + удача; Легендарные Свалки — только на
 --               ступени IV, D82), FloorWeights / RollFloor (редкость этажа, D74 + удача), BossChance / IsBoss (шанс
 --               босса по ступени), Chance и OneIn («1 из N» для экрана выпадения и окна шансов);
@@ -212,6 +212,35 @@ end
 -- Уровень Ловибума, который стоит купить: самая дальняя зона, до которой игрок добивает при любом нажатии.
 function ThrowRules.SuggestLevel(strength: number): number
 	return (ThrowRules.Landing(ThrowRules.Metres(strength)))
+end
+
+-- «Лучший для тебя» в магазине (D87 п.2): уровень и вид Ловибума под силу игрока. Сначала самый сильный вид (Мега →
+-- Турбо → Бум): уровень — зона, до которой этот вид добивает при любом нажатии (дальность вида Throw.KindRange), и
+-- набор по цене price(уровень, вид) игроку по карману. Не по карману ни один — Бум своего уровня (копить на него).
+-- price — цена набора или nil (уровень не продаётся).
+function ThrowRules.BestBuy(
+	strength: number,
+	coins: number,
+	price: (level: number, kind: string) -> number?
+): (number, string)
+	local metres = ThrowRules.Metres(if number(strength) then strength else 0)
+	local money = if number(coins) then coins else 0
+	local kinds: { string } = {}
+	for kind in Throw.KindRange do
+		table.insert(kinds, kind)
+	end
+	table.sort(kinds, function(a, b)
+		return Throw.KindRange[a] > Throw.KindRange[b]
+	end)
+	local boom = (ThrowRules.Landing(metres * Throw.KindRange.Boom))
+	for _, kind in kinds do
+		local level = (ThrowRules.Landing(metres * Throw.KindRange[kind]))
+		local cost = price(level, kind)
+		if cost and money >= cost then
+			return level, kind
+		end
+	end
+	return boom, "Boom"
 end
 
 -- ---------- розыгрыш ----------
