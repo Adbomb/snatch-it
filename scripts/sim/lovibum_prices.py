@@ -12,10 +12,14 @@
   • стоимость поимки — цена / (0.7 попаданий × шанс), шансы D55.
 
   python scripts/sim/lovibum_prices.py           — таблица
-  python scripts/sim/lovibum_prices.py --check   — сверить Config/Catch: Prices 1–3 — с APPROVED, PreliminaryPrices
-                                                  4–10 — с UPCOMING (D56); Турбо = 2 Бума, Мега = 3 Бума
+  python scripts/sim/lovibum_prices.py --check   — сверить Config/Catch с трассой 40 зон (D76, D86): Boom — 40 цен,
+      ступень I биома N — утверждённая цена N (APPROVED, UPCOMING); ступени II–IV Свалки–Джунглей — поровну в
+      логарифме до следующего биома, Банка–Замка — по равному времени (economy84/d75_40_eq2_income_k.json, «boom»);
+      всё округлено до 3 значащих цифр и растёт; KindPrice — Турбо = 2 Бума, Мега = 3 Бума; в продаже Levels = 12
+      (зоны карты, D86)
 """
 
+import json
 import math
 import re
 import statistics
@@ -101,30 +105,61 @@ def dur(sec):
     return f"{sec / 3600:.1f} ч"
 
 
-def config_prices():
-    """Цены из Config/Catch.luau: утверждённые {уровень: (Бум, Турбо, Мега)} и предварительные Бумы {уровень: Бум}."""
+EQ2 = ROOT / "scripts" / "sim" / "economy84" / "d75_40_eq2_income_k.json"
+ZONES, STAGES, GEO_BIOMES, MAP_ZONES = 40, 4, 6, 12  # D76: 10 биомов × 4 ступени; D86: на карте 12 зон
+
+
+def sig3(x):
+    return float(f"{x:.3g}")
+
+
+def config_catch():
+    """Из Config/Catch.luau: Бум зон 1..40, KindPrice (Бум, Турбо, Мега) и Levels (зоны в продаже)."""
     text = CATCH.read_text(encoding="utf-8")
-    final = {
-        int(m.group(1)): (float(m.group(2)), float(m.group(3)), float(m.group(4)))
-        for m in re.finditer(r"\[(\d+)\] = \{ Boom = ([\d.e_]+), Turbo = ([\d.e_]+), Mega = ([\d.e_]+) \}", text)
-    }
-    block = re.search(r"PreliminaryPrices = \(function\(\)\s*local boom = \{([^}]*)\}", text)
-    if not final or not block:
-        sys.exit("Не нашёл Prices / PreliminaryPrices в Config/Catch.luau — формат изменился, обнови разбор")
-    pre = {int(m.group(1)): float(m.group(2)) for m in re.finditer(r"\[(\d+)\] = ([\d.e_]+)", block.group(1))}
-    return final, pre
+    block = re.search(r"\n\tBoom = \{(.*?)\n\t\}", text, re.S)
+    kinds = re.search(r"KindPrice = \{ Boom = (\d+), Turbo = (\d+), Mega = (\d+) \}", text)
+    levels = re.search(r"\n\tLevels = (\d+),", text)
+    if not block or not kinds or not levels:
+        sys.exit("Не нашёл Boom / KindPrice / Levels в Config/Catch.luau — формат изменился, обнови разбор")
+    boom = [float(x) for x in re.findall(r"^\s*([\d.e_]+),", block.group(1), re.M)]
+    return boom, tuple(int(k) for k in kinds.groups()), int(levels.group(1))
+
+
+def expected_boom():
+    """Ожидаемый Бум зон 1..40 по D76: ступень I — утверждённая цена биома, II–IV — см. --check."""
+    biome = {**APPROVED, **UPCOMING}
+    eq2 = json.loads(EQ2.read_text(encoding="utf-8"))["boom"]
+    out = {}
+    for b in range(1, 11):
+        for k in range(STAGES):
+            z = (b - 1) * STAGES + k + 1
+            if k == 0:
+                out[z] = float(biome[b])
+            elif b <= GEO_BIOMES:
+                out[z] = sig3(biome[b] * (biome[b + 1] / biome[b]) ** (k / STAGES))
+            else:
+                out[z] = sig3(eq2[str(z)])
+    return out
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     mean, slot, fresh, adv, boom = model()
     if "--check" in sys.argv:
-        final, pre = config_prices()
-        bad = [L for L, b in APPROVED.items() if final.get(L) != (b, 2 * b, 3 * b)]
-        bad += [L for L in range(4, 11) if pre.get(L) != UPCOMING[L]]
-        bad += [L for L in final if L not in APPROVED]  # в Prices — только уровни готовых боссов
-        print("Config/Catch совпадает: 1–3 — продаются, 4–10 — утверждены D56 (не продаются)" if not bad
-              else f"РАСХОЖДЕНИЕ на уровнях {bad}")
+        boom, kinds, levels = config_catch()
+        want = expected_boom()
+        bad = []
+        if len(boom) != ZONES:
+            bad.append(f"Boom: {len(boom)} цен вместо {ZONES}")
+        bad += [f"зона {z}: {short(boom[z - 1])} вместо {short(want[z])}"
+                for z in range(1, min(len(boom), ZONES) + 1) if boom[z - 1] != want[z]]
+        bad += [f"зона {z} не дороже зоны {z - 1}" for z in range(2, len(boom) + 1) if boom[z - 1] <= boom[z - 2]]
+        if kinds != (PRICE_MULT["Boom"], PRICE_MULT["Turbo"], PRICE_MULT["Mega"]):
+            bad.append(f"KindPrice {kinds} вместо (1, 2, 3)")
+        if levels != MAP_ZONES:
+            bad.append(f"Levels = {levels} вместо {MAP_ZONES}")
+        print("Config/Catch совпадает: 40 зон по D76, в продаже 12, Турбо = 2 Бума, Мега = 3 Бума" if not bad
+              else "РАСХОЖДЕНИЕ:\n  " + "\n  ".join(bad))
         sys.exit(1 if bad else 0)
     print("## Цены Ловибумов: 1–3 утверждены 2026-11-09 (D55), 4–10 — 2026-11-11 (D56; ⚠ не продаются: боссов ещё нет)\n")
     print("| Босс | Бум | Турбо | Мега | Средний доход существа, /с | Новичок: 1 / 3 Бума | Прокачанный: 1 / 3 Бума |")
