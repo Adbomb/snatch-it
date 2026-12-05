@@ -12,15 +12,15 @@
    "variant": "LegoSquaresDeep",
    "center": [
     85.045,
-    87.31,
+    86.995,
     -22.88
    ],
    "size": [
     90.09,
-    168.0,
+    169.43,
     45.76
    ],
-   "tris": 1801
+   "tris": 1800
   },
   {
    "name": "Canyon1_Layer",
@@ -33,15 +33,15 @@
    "variant": "LegoSquares",
    "center": [
     148.3,
-    99.22,
+    93.7,
     -24.0
    ],
    "size": [
     217.4,
-    163.22,
+    174.26,
     48.0
    ],
-   "tris": 1010
+   "tris": 924
   },
   {
    "name": "Canyon1_Tone1",
@@ -54,15 +54,15 @@
    "variant": "LegoSquaresDeep",
    "center": [
     148.5,
-    86.8,
+    87.0,
     -24.0
    ],
    "size": [
     217.0,
-    177.6,
+    178.0,
     48.0
    ],
-   "tris": 902
+   "tris": 914
   },
   {
    "name": "Canyon1_Tone2",
@@ -75,15 +75,15 @@
    "variant": "LegoSquaresDeep",
    "center": [
     148.5,
-    86.085,
+    86.285,
     -24.0
    ],
    "size": [
     217.0,
-    176.17,
+    176.57,
     48.0
    ],
-   "tris": 1381
+   "tris": 1331
   },
   {
    "name": "Canyon2_Edge",
@@ -91,7 +91,7 @@
    "zone": 2,
    "side": "R",
    "role": "Edge",
-   "color": "982800",
+   "color": "8C2900",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -104,7 +104,7 @@
     103.052,
     48.0
    ],
-   "tris": 5436
+   "tris": 5397
   },
   {
    "name": "Canyon2_Holes",
@@ -116,16 +116,16 @@
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
-    56.046,
-    50.359,
+    41.046,
+    17.638,
     -24.912
    ],
    "size": [
-    32.092,
-    100.025,
+    2.092,
+    34.584,
     44.288
    ],
-   "tris": 417
+   "tris": 236
   },
   {
    "name": "Canyon2_Sand",
@@ -137,16 +137,16 @@
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
-    40.075,
-    14.134,
-    -19.156
+    40.3,
+    16.972,
+    -26.988
    ],
    "size": [
-    0.75,
-    19.964,
-    32.272
+    1.2,
+    28.408,
+    31.832
    ],
-   "tris": 19
+   "tris": 32
   },
   {
    "name": "Canyon2_ToneA",
@@ -154,7 +154,7 @@
    "zone": 2,
    "side": "R",
    "role": "ToneA",
-   "color": "9E1000",
+   "color": "982900",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -167,7 +167,7 @@
     84.0,
     48.0
    ],
-   "tris": 322
+   "tris": 299
   },
   {
    "name": "Canyon2_ToneB",
@@ -175,7 +175,7 @@
    "zone": 2,
    "side": "R",
    "role": "ToneB",
-   "color": "820500",
+   "color": "8C1F00",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -188,7 +188,7 @@
     107.9,
     48.0
    ],
-   "tris": 1109
+   "tris": 1022
   },
   {
    "name": "Canyon2_ToneC",
@@ -196,7 +196,7 @@
    "zone": 2,
    "side": "R",
    "role": "ToneC",
-   "color": "660100",
+   "color": "771300",
    "material": "Plastic",
    "variant": "LegoSquaresDeep",
    "center": [
@@ -209,7 +209,7 @@
     79.167,
     48.0
    ],
-   "tris": 451
+   "tris": 413
   },
   {
    "name": "Canyon3_Dark",
@@ -402,48 +402,136 @@
   }
  ],
  "drips": {
-  "1": [
+  "3": [
    {
-    "cover": 0.672,
-    "drips": 9,
-    "len_med": 2.86,
-    "len_max": 2.86,
-    "width_med": 4.29,
-    "gap_med": 1.43,
-    "gap_min": 1.43,
-    "gap_max": 2.86,
+    "cover": 0.556,
+    "drips": 8,
+    "len_med": 2.67,
+    "len_max": 4.0,
+    "width_med": 4.0,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 4.0,
     "edge": "face",
     "step": 0,
     "x": 40.0,
-    "y": 36.2
+    "y": 36.699999999999996
    },
    {
-    "cover": 0.685,
-    "drips": 9,
-    "len_med": 2.86,
+    "cover": 0.389,
+    "drips": 11,
+    "len_med": 2.67,
+    "len_max": 4.0,
+    "width_med": 1.33,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 5.33,
+    "edge": "face",
+    "step": 1,
+    "x": 58.67,
+    "y": 76.10000000000001
+   },
+   {
+    "cover": 0.306,
+    "drips": 10,
+    "len_med": 2.67,
+    "len_max": 4.0,
+    "width_med": 1.33,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 5.33,
+    "edge": "face",
+    "step": 2,
+    "x": 77.33,
+    "y": 114.7
+   }
+  ],
+  "4": [
+   {
+    "cover": 0.5,
+    "drips": 10,
+    "len_med": 1.67,
+    "len_max": 3.33,
+    "width_med": 2.33,
+    "gap_med": 2.67,
+    "gap_min": 1.33,
+    "gap_max": 3.33,
+    "edge": "face",
+    "step": 0,
+    "x": 40.0,
+    "y": 34.66
+   },
+   {
+    "cover": 0.5,
+    "drips": 11,
+    "len_med": 2.67,
+    "len_max": 3.33,
+    "width_med": 2.0,
+    "gap_med": 2.33,
+    "gap_min": 1.33,
+    "gap_max": 3.33,
+    "edge": "face",
+    "step": 1,
+    "x": 54.67,
+    "y": 68.0
+   },
+   {
+    "cover": 0.5,
+    "drips": 11,
+    "len_med": 2.0,
+    "len_max": 3.33,
+    "width_med": 1.33,
+    "gap_med": 2.0,
+    "gap_min": 1.33,
+    "gap_max": 3.33,
+    "edge": "face",
+    "step": 2,
+    "x": 69.33,
+    "y": 100.0
+   }
+  ],
+  "1": [
+   {
+    "cover": 0.583,
+    "drips": 8,
+    "len_med": 2.15,
     "len_max": 2.86,
     "width_med": 4.29,
+    "gap_med": 2.86,
+    "gap_min": 1.43,
+    "gap_max": 5.72,
+    "edge": "face",
+    "step": 0,
+    "x": 40.0,
+    "y": 36.6
+   },
+   {
+    "cover": 0.583,
+    "drips": 8,
+    "len_med": 1.43,
+    "len_max": 2.86,
+    "width_med": 3.58,
     "gap_med": 1.43,
     "gap_min": 1.43,
-    "gap_max": 2.86,
+    "gap_max": 4.29,
     "edge": "face",
     "step": 1,
     "x": 55.73,
-    "y": 71.9
+    "y": 72.3
    },
    {
-    "cover": 0.655,
-    "drips": 9,
-    "len_med": 2.86,
+    "cover": 0.566,
+    "drips": 7,
+    "len_med": 1.43,
     "len_max": 2.86,
     "width_med": 2.86,
-    "gap_med": 1.43,
+    "gap_med": 2.86,
     "gap_min": 1.43,
-    "gap_max": 2.86,
+    "gap_max": 4.29,
     "edge": "face",
     "step": 2,
     "x": 128.66,
-    "y": 175.6
+    "y": 176.0
    }
   ],
   "2": [
@@ -726,94 +814,6 @@
     "step": 19,
     "x": 72.0,
     "y": 105.9
-   }
-  ],
-  "3": [
-   {
-    "cover": 0.556,
-    "drips": 8,
-    "len_med": 2.67,
-    "len_max": 4.0,
-    "width_med": 4.0,
-    "gap_med": 2.67,
-    "gap_min": 1.33,
-    "gap_max": 4.0,
-    "edge": "face",
-    "step": 0,
-    "x": 40.0,
-    "y": 36.699999999999996
-   },
-   {
-    "cover": 0.389,
-    "drips": 11,
-    "len_med": 2.67,
-    "len_max": 4.0,
-    "width_med": 1.33,
-    "gap_med": 2.67,
-    "gap_min": 1.33,
-    "gap_max": 5.33,
-    "edge": "face",
-    "step": 1,
-    "x": 58.67,
-    "y": 76.10000000000001
-   },
-   {
-    "cover": 0.306,
-    "drips": 10,
-    "len_med": 2.67,
-    "len_max": 4.0,
-    "width_med": 1.33,
-    "gap_med": 2.67,
-    "gap_min": 1.33,
-    "gap_max": 5.33,
-    "edge": "face",
-    "step": 2,
-    "x": 77.33,
-    "y": 114.7
-   }
-  ],
-  "4": [
-   {
-    "cover": 0.5,
-    "drips": 10,
-    "len_med": 1.67,
-    "len_max": 3.33,
-    "width_med": 2.33,
-    "gap_med": 2.67,
-    "gap_min": 1.33,
-    "gap_max": 3.33,
-    "edge": "face",
-    "step": 0,
-    "x": 40.0,
-    "y": 34.66
-   },
-   {
-    "cover": 0.5,
-    "drips": 11,
-    "len_med": 2.67,
-    "len_max": 3.33,
-    "width_med": 2.0,
-    "gap_med": 2.33,
-    "gap_min": 1.33,
-    "gap_max": 3.33,
-    "edge": "face",
-    "step": 1,
-    "x": 54.67,
-    "y": 68.0
-   },
-   {
-    "cover": 0.5,
-    "drips": 11,
-    "len_med": 2.0,
-    "len_max": 3.33,
-    "width_med": 1.33,
-    "gap_med": 2.0,
-    "gap_min": 1.33,
-    "gap_max": 3.33,
-    "edge": "face",
-    "step": 2,
-    "x": 69.33,
-    "y": 100.0
    }
   ]
  }

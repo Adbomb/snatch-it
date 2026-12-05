@@ -281,16 +281,16 @@
    "file": "assets/models/canyon/plants/Plant1_TreeDisc.fbx",
    "preview": false,
    "size": [
-    10.72,
-    20.74,
-    11.44
+    8.58,
+    19.31,
+    8.58
    ],
    "center": [
-    -0.36,
-    10.37,
+    0.0,
+    9.65,
     0.0
    ],
-   "tris": 1386,
+   "tris": 1073,
    "parts": [
     {
      "name": "Plant1_TreeDisc_Crown",
@@ -299,16 +299,16 @@
      "material": "Plastic",
      "variant": "LegoSquares",
      "center": [
-      -0.357,
-      15.015,
+      0.0,
+      14.3,
       0.0
      ],
      "size": [
-      10.725,
-      11.44,
-      11.44
+      8.58,
+      10.01,
+      8.58
      ],
-     "tris": 1195
+     "tris": 860
     },
     {
      "name": "Plant1_TreeDisc_Ridge",
@@ -318,15 +318,15 @@
      "variant": "LegoSquares",
      "center": [
       0.0,
-      4.648,
+      5.005,
       0.0
      ],
      "size": [
       3.58,
-      9.295,
+      10.01,
       3.58
      ],
-     "tris": 159
+     "tris": 181
     },
     {
      "name": "Plant1_TreeDisc_Groove",
@@ -1083,14 +1083,14 @@
    "size": [
     9.33,
     24.0,
-    20.0
+    18.0
    ],
    "center": [
     -3.33,
     12.0,
     0.0
    ],
-   "tris": 956,
+   "tris": 742,
    "parts": [
     {
      "name": "Plant3_TreeCloudHigh_Crown",
@@ -1106,9 +1106,9 @@
      "size": [
       9.0,
       12.0,
-      20.0
+      18.0
      ],
-     "tris": 928
+     "tris": 714
     },
     {
      "name": "Plant3_TreeCloudHigh_Trunk",
@@ -1138,14 +1138,14 @@
    "size": [
     9.33,
     18.0,
-    20.0
+    18.0
    ],
    "center": [
     -3.33,
     9.0,
     0.0
    ],
-   "tris": 877,
+   "tris": 782,
    "parts": [
     {
      "name": "Plant3_TreeCloudLow_Crown",
@@ -1161,9 +1161,9 @@
      "size": [
       9.0,
       13.0,
-      20.0
+      18.0
      ],
-     "tris": 850
+     "tris": 755
     },
     {
      "name": "Plant3_TreeCloudLow_Trunk",
@@ -1192,15 +1192,15 @@
    "preview": false,
    "size": [
     13.2,
-    25.3,
-    15.4
+    24.2,
+    13.2
    ],
    "center": [
     0.0,
-    12.65,
+    12.1,
     0.0
    ],
-   "tris": 1005,
+   "tris": 926,
    "parts": [
     {
      "name": "Plant3_TreePagoda_Crown",
@@ -1210,15 +1210,15 @@
      "variant": "LegoSquares",
      "center": [
       0.0,
-      14.3,
+      13.75,
       0.0
      ],
      "size": [
       13.2,
-      22.0,
-      15.4
+      20.9,
+      13.2
      ],
-     "tris": 997
+     "tris": 918
     },
     {
      "name": "Plant3_TreePagoda_Trunk",
@@ -2501,224 +2501,126 @@
     "model": "TreeDisc",
     "x": 36.5,
     "y": 0.0,
-    "z": -5,
+    "z": -6,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
     "x": -36.5,
     "y": 0.0,
-    "z": -43.0,
+    "z": -42.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
     "x": 36.5,
     "y": 0.0,
-    "z": -15,
+    "z": -18,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
     "x": -36.5,
     "y": 0.0,
-    "z": -33.0,
+    "z": -30.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
     "x": 36.5,
     "y": 0.0,
-    "z": -25,
+    "z": -30,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
     "x": -36.5,
     "y": 0.0,
-    "z": -23.0,
+    "z": -18.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
     "x": 36.5,
     "y": 0.0,
-    "z": -35,
+    "z": -42,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
     "x": -36.5,
     "y": 0.0,
-    "z": -13.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 36.5,
-    "y": 0.0,
-    "z": -45,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -36.5,
-    "y": 0.0,
-    "z": -3.0,
+    "z": -6.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
     "x": 47.5,
-    "y": 40.0,
-    "z": -10,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -47.5,
-    "y": 40.0,
-    "z": -38.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 47.5,
-    "y": 40.0,
-    "z": -22,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -47.5,
-    "y": 40.0,
-    "z": -26.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 47.5,
-    "y": 40.0,
-    "z": -34,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -47.5,
     "y": 40.0,
     "z": -14.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 47.5,
-    "y": 40.0,
-    "z": -46,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
     "x": -47.5,
     "y": 40.0,
-    "z": -2.0,
+    "z": -34.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
     "x": 61.0,
     "y": 75.7,
-    "z": -4,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -61.0,
-    "y": 75.7,
-    "z": -44.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 61.0,
-    "y": 75.7,
-    "z": -16,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -61.0,
-    "y": 75.7,
-    "z": -32.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 61.0,
-    "y": 75.7,
-    "z": -28,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -61.0,
-    "y": 75.7,
-    "z": -20.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 61.0,
-    "y": 75.7,
-    "z": -40,
-    "turn": 0.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": -61.0,
-    "y": 75.7,
-    "z": -8.0,
-    "turn": 180.0
-   },
-   {
-    "model": "TreeDisc",
-    "x": 134.0,
-    "y": 179.4,
     "z": -8,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
-    "x": -134.0,
-    "y": 179.4,
+    "x": -61.0,
+    "y": 75.7,
     "z": -40.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
-    "x": 134.0,
-    "y": 179.4,
-    "z": -24,
+    "x": 61.0,
+    "y": 75.7,
+    "z": -32,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
-    "x": -134.0,
-    "y": 179.4,
-    "z": -24.0,
+    "x": -61.0,
+    "y": 75.7,
+    "z": -16.0,
     "turn": 180.0
    },
    {
     "model": "TreeDisc",
     "x": 134.0,
     "y": 179.4,
-    "z": -40,
+    "z": -12,
     "turn": 0.0
    },
    {
     "model": "TreeDisc",
     "x": -134.0,
     "y": 179.4,
-    "z": -8.0,
+    "z": -36.0,
+    "turn": 180.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": 134.0,
+    "y": 179.4,
+    "z": -36,
+    "turn": 0.0
+   },
+   {
+    "model": "TreeDisc",
+    "x": -134.0,
+    "y": 179.4,
+    "z": -12.0,
     "turn": 180.0
    },
    {
