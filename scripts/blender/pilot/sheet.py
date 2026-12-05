@@ -5,7 +5,7 @@
 Без аргументов — все существа, у которых есть assets/concepts/monsters/pilot/raw/<ID>/ (или модуль в этой папке).
 Пишет в assets/concepts/monsters/pilot/ (папка не в git):
   <ID>_concept.png    — разворот, морда, бег (шаг и перенос), скелет ног, глазами монстра, рост рядом с игроком,
-                        силуэт, заметки, палитра, счётчики и пустая графа проверки;
+                        силуэт, гэг (если run.py снял gag_*), заметки, палитра, счётчики и графа проверки;
   pilot_overview.png  — все существа рядом: 3/4 и бег (шаг).
 Данные — raw/<ID>/meta.json (пишет run.py); если его нет — константы модуля читаются из исходника (ast, без запуска).
 Графа проверки заполняется из raw/<ID>/checks.json, если он есть: {"likeness": "…", "moderation": "…"}.
@@ -46,6 +46,7 @@ RARITY_RU = {"Common": "Обычное", "Rare": "Редкое", "Epic": "Эпи
 NOTE = ("Черновой концепт П0: блок-аут в Blender, кольца D39 процедурные; не финальная модель, в Roblox не "
         "загружалось. Цвет и нормали запекаются позже.")
 SKIP = {"run", "sheet", "__init__"}
+GAG_VIEWS = (("gag_front", "Гэг: спереди"), ("gag_34", "Гэг: 3/4"), ("gag_side", "Гэг: сбоку"))  # как в run.py
 W = 2400
 M = 24  # поля
 GAP = 12
@@ -287,7 +288,10 @@ def concept_sheet(cid, meta):
     h2 = 420
     y3 = y2 + h2 + GAP
     h3 = 625
-    y4 = y3 + h3 + GAP
+    gag = [v for v, _ in GAG_VIEWS if view_path(cid, v)]
+    yg = y3 + h3 + GAP
+    hg = 560 if gag else 0
+    y4 = yg + (hg + GAP if gag else 0)
     H = y4 + h4 + 60
     sheet = Image.new("RGB", (W, H), BG)
     dr = ImageDraw.Draw(sheet)
@@ -326,6 +330,24 @@ def concept_sheet(cid, meta):
     for rgb, line in LEGEND:
         dr.rectangle((nx + 16, yy + 6, nx + 40, yy + 18), fill=rgb)
         yy = text_block(dr, (nx + 50, yy), line, font(18), nw - 66, fill=DIM, gap=3) + 2
+
+    # 3б) гэг (такт тишины): три вида позы gag и её описание — если run.py снял их
+    if gag:
+        gw = 520
+        for i, (view, cap) in enumerate(GAG_VIEWS):
+            panel(sheet, dr, M + i * (gw + GAP), yg, gw, hg, cid, view, cap)
+        tx = M + 3 * (gw + GAP)
+        tw = W - M - tx
+        dr.rectangle((tx, yg, tx + tw - 1, yg + hg - 1), fill=PANEL)
+        dr.text((tx + 16, yg + 10), "Гэг — такт тишины перед раскрытием", font=font(24, True), fill=INK)
+        yy = yg + 52
+        sg = meta.get("size_gag") or {}
+        if sg:
+            yy = text_block(dr, (tx + 16, yy), f"Рост в позе гэга {fmt(sg.get('height'))} ст. (≤ 4,5)", font(20),
+                            tw - 32, fill=INK, gap=4) + 8
+        for n in notes:
+            if n.lower().startswith("гэг"):
+                yy = text_block(dr, (tx + 16, yy), n, font(19), tw - 32, fill=DIM, gap=4) + 6
 
     # 4) заметки, палитра, проверка
     dr.rectangle((M, y4, M + w_notes - 1, y4 + h4 - 1), fill=PANEL)

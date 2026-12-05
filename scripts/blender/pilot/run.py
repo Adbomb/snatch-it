@@ -17,6 +17,7 @@
   разворот, силуэты и бег сбоку — рамка по настоящему габариту позы с полем FRAME_PAD (fit_frame; что сдвинуто —
   в meta.json → framing);
   pov — глазами монстра (камера в точке eye, вперёд −y и 15° вниз, 24 мм, поза pov, пол в клетку);
+  gag_front / gag_34 / gag_side — поза gag (такт тишины), если она есть в POSES модуля (рост — meta.json → size_gag);
   meta.json — данные модуля, суставы, счётчики треугольников, время кадров, предупреждения по договору.
 Каждый вид — в своём try: сломанный вид пишет ошибку в meta.json, остальные снимаются.
 Зависит от Blender (bpy, bmesh) и scripts/blender/concepts510/ck.py (студия, кадры, детали D39).
@@ -81,6 +82,8 @@ KNEE_LEVEL = 1  # колено и локоть — второй уровень �
 
 VIEWS = ("idle_front", "idle_34", "idle_side", "idle_back", "idle_34back", "face", "sil_front", "sil_side",
          "sil_back", "scale", "run_a", "run_b", "skeleton_a", "skeleton_b", "pov")
+# Кадры гэга (такт тишины) — только если у модуля есть поза gag (POSES["gag"]); на лист идут отдельным рядом
+GAG_VIEWS = (("gag_front", 0), ("gag_34", -35), ("gag_side", -90))
 
 
 def log(*args):
@@ -107,7 +110,7 @@ except Exception:
 ID = str(getattr(MOD, "ID", MODNAME))
 OUT = os.path.join(REPO, "assets", "concepts", "monsters", "pilot", "raw", ID)
 os.makedirs(OUT, exist_ok=True)
-for v in VIEWS:  # старые кадры не должны попасть на лист вместо сломанного вида
+for v in VIEWS + tuple(name for name, _ in GAG_VIEWS):  # старые кадры не должны попасть на лист вместо сломанного
     old = os.path.join(OUT, v + ".png")
     if os.path.exists(old):
         os.remove(old)
@@ -594,7 +597,10 @@ def idle_views():
     st.spin(0)
     # 2) морда спереди чуть сверху
     try:
-        e = st.eye or Vector(((lo.x + hi.x) / 2, lo.y, hi.z - 0.2 * h))
+        # FACE_AT модуля — центр морды для кадра face, если eye (точка POV) от неё далеко (повёрнутая шея)
+        face_at = getattr(MOD, "FACE_AT", None)
+        e = (vec3(face_at) if face_at is not None else None) or st.eye or Vector(
+            ((lo.x + hi.x) / 2, lo.y, hi.z - 0.2 * h))
         frame = min(max(0.42 * h, 1.1), 2.4)
         d = frame * 85 / 36
         up = math.radians(18)
@@ -700,6 +706,27 @@ def pov_view():
         fail("кадр pov")
 
 
+def gag_views():
+    """Поза gag (такт тишины перед раскрытием) спереди, в 3/4 и сбоку — как разворот покоя; рост позы — в meta."""
+    if "gag" not in (getattr(MOD, "POSES", None) or {}):
+        return
+    st = stage_or_none("gag")
+    if st is None:
+        return
+    lo, hi = st.lo, st.hi
+    h = hi.z - lo.z
+    META["size_gag"] = {"height": h, "width_x": hi.x - lo.x, "length_y": hi.y - lo.y, "min_z": lo.z}
+    if h > 4.5:
+        META["warnings"].append(f"gag: рост {h:.2f} больше 4.5 (договор)")
+    cz = (lo.z + hi.z) / 2
+    dist = 1.95 * st.size + 1.0
+    for view, angle in GAG_VIEWS:
+        st.spin(angle)
+        eye, target, _ = fit_frame(st, view, (0, -dist, cz + 0.22 * st.size), (0, 0, cz), 60, RES_TURN)
+        st.snap(view, eye, target, 60, RES_TURN)
+    st.spin(0)
+
+
 # ── Проверки договора (предупреждения на лист, не ошибки) ─────────────────────────────────────────────────────
 
 
@@ -751,8 +778,14 @@ def main():
     except Exception:
         fail("pov")
     write_meta()
-    missing = [v for v in VIEWS if v not in META["files"]]
-    log(f"готово за {META['total_s']} с; кадров {len(META['files'])}/{len(VIEWS)}"
+    try:
+        gag_views()
+    except Exception:
+        fail("gag")
+    write_meta()
+    views = VIEWS + (tuple(v for v, _ in GAG_VIEWS) if "gag" in (getattr(MOD, "POSES", None) or {}) else ())
+    missing = [v for v in views if v not in META["files"]]
+    log(f"готово за {META['total_s']} с; кадров {len(META['files'])}/{len(views)}"
         + (f"; нет: {', '.join(missing)}" if missing else "") + f"; ошибок {len(META['errors'])}, "
         f"предупреждений {len(META['warnings'])}")
     for line in META["warnings"]:
