@@ -255,6 +255,90 @@ SPECS = {
             "Tail": ("Body", "tail", ("local", lambda m: m.T_PIVOT), "tail"),  # носок-хвост
         },
     },
+
+    # Свалка, пачка 2 (Э3, D83 п.8): так же — шарниры модуля («local»), веки, брови и уши — «in».
+    # "pop": части, которые в клипах выскакивают вверх (тосты из щелей).
+# "hinge": часть → ось её поворота в клипах (clips_rig.py): буква — ось детали (Art.transform в покое: челюсть и
+    # голова, повёрнутые в покое вбок), кортеж — ось сцены Blender (крылья: подъём вокруг y, отвод вокруг z)
+    "JunkBoxCat": {
+        "eye_part": "Head",
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Head": ("Body", "head", ("local", lambda m: m.P_HEAD), "neck"),  # шея-шар внутри груди
+            "Lids": ("Head", "lid", ("in", 0.12, ("bbox", 0.5, 1.0, 0.2)), None),
+            # клапаны-уши на переднем верхнем ребре головы (гэг: складываются на морду крышкой коробки)
+            "EarL": ("Head", "ear", ("in", 0.08, ("local", lambda m: m.EAR_HINGE)), None),
+            "EarR": ("Head", "ear", ("in", 0.08, ("local", lambda m: (-m.EAR_HINGE[0], *m.EAR_HINGE[1:]))), None),
+            "Tail": ("Body", "tail", ("local", lambda m: m.T_PIVOT), "tail"),  # картонная трубка
+        },
+    },
+    "JunkBulbChick": {
+        "eye_part": "Body",  # глаза на колбе-тельце (головы нет)
+        "hinge": {"WingL": (0.0, 1.0, 0.0), "WingR": (0.0, 1.0, 0.0)},  # крылышки поднимаются вбок (концепт: Y)
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Jaw": ("Body", "jaw", ("local", lambda m: m.JAW_HINGE), None),  # нижняя половина клюва
+            "Lids": ("Body", "lid", ("in", 0.12, ("bbox", 0.5, 1.0, 0.2)), None),
+            "Cap": ("Body", "lid", ("local", lambda m: m.CAP_C), None),  # цоколь подпрыгивает (гэг — откручен)
+            # хохолок-пружинка с помпоном в покое внутри цоколя: едет с ним (clips_rig RIDE), выскакивает только в гэге
+            "Tuft": ("Cap", "sway", ("in", 0.2, ("local", lambda m: m.TUFT_C)), None),
+            "WingL": ("Body", "wing", ("local", lambda m: m.WING_PIVOT), None),
+            "WingR": ("Body", "wing", ("local", lambda m: (-m.WING_PIVOT[0], *m.WING_PIVOT[1:])), None),
+        },
+    },
+    "JunkForkHeron": {
+        "eye_part": "Head",
+        # голова в покое повёрнута на 50° вбок: клюв-вилка раскрывается и голова кивает вокруг своей оси x;
+        # сложенные крылья отводятся от боков вокруг вертикали (концепт: Z)
+        "hinge": {"Head": "x", "Jaw": "x", "Crest": "x", "WingL": (0.0, 0.0, 1.0), "WingR": (0.0, 0.0, 1.0)},
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Neck": ("Body", "sway", ("local", lambda m: m.NECK_BASE), "neck"),  # ручка вилки из груди
+            "Head": ("Neck", "head", ("local", lambda m: m.HEAD_J), "neck"),
+            "Jaw": ("Head", "jaw", ("local", lambda m: tuple(m._beak_m() @ m.JAW_HINGE)), None),  # нижние зубцы
+            "Crest": ("Head", "ear", ("in", 0.1, ("local", lambda m: m.CREST_P)), None),  # перо-хохолок
+            "WingL": ("Body", "wing", ("local", lambda m: m._wing_pivot(1)), None),
+            "WingR": ("Body", "wing", ("local", lambda m: m._wing_pivot(-1)), None),
+        },
+    },
+    "JunkSpringHopper": {
+        "eye_part": "Head",
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Head": ("Body", "head", ("local", lambda m: m.NECK), "neck"),
+            "Lids": ("Head", "lid", ("in", 0.12, ("bbox", 0.5, 1.0, 0.2)), None),
+            # усики-пружинки: роль sway, в клипах качаются с запаздыванием (clips_rig — по имени Antenna)
+            "AntennaL": ("Head", "sway", ("local", lambda m: m.ANT_ROOT), None),
+            "AntennaR": ("Head", "sway", ("local", lambda m: (-m.ANT_ROOT[0], *m.ANT_ROOT[1:])), None),
+            "Tail": ("Body", "tail", ("local", lambda m: m.TAIL_C), "tail"),  # брюшко-конус (v18: торец плоский)
+        },
+    },
+    "JunkToasterBulldog": {
+        "eye_part": "Body",  # морда на передней грани корпуса
+        "pop": ("EarL", "EarR"),  # тосты в клипах выскакивают из щелей (наклон вбок сводил их «домиком»; ревью 2026-12-05)
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Jaw": ("Body", "jaw", ("local", lambda m: m.JAW_HINGE), None),  # лоток для крошек — нижняя челюсть
+            "Brow": ("Body", "brow", ("in", 0.15, ("bbox", 0.5, 0.5, 0.5)), None),
+            # тосты-уши в щелях: ось — середина щели на верху корпуса
+            "EarL": ("Body", "ear", ("in", 0.08, ("local", lambda m: (m.EAR_X, 0.0, m.TOP))), None),
+            "EarR": ("Body", "ear", ("in", 0.08, ("local", lambda m: (-m.EAR_X, 0.0, m.TOP))), None),
+            "Tail": ("Body", "tail", ("local", lambda m: m.TAIL_PIVOT), "tail"),  # рычажок-хвостик
+        },
+    },
+    "JunkVacuumAnteater": {
+        "eye_part": "Head",  # EyeCam впереди щётки — едет с головой
+        "parts": {
+            "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
+            "Head": ("Body", "head", ("local", lambda m: m.NECK), "neck"),  # гнездо шланга на носу баллона
+            # тонкое колено телескопа — продолжение морды (clips_rig RIDE), щётка на его конце держится ровно над
+            # полом (clips_rig LEVEL — как в концепте: только поворот головы вбок и свой наклон)
+            "Wand": ("Head", "sway", ("local", lambda m: (0.0, 0.0, 0.0)), None),
+            "Brush": ("Wand", "sway", ("local", lambda m: (0.0, 0.0, 0.0)), None),
+            "Lid": ("Body", "lid", ("local", lambda m: m.LID_HINGE), None),  # крышка пылесборника на петле
+            "Tail": ("Body", "tail", ("local", lambda m: m.TAIL_PIVOT), "tail"),  # шнур питания
+        },
+    },
 }
 
 WARN = []
@@ -984,6 +1068,13 @@ def write_rig(rig, order, parts, eye, tris, extra):
         if n in XF:  # оси детали в концепте (Art.transform, оси Roblox): ось вращения колёс и ключей для клипов
             m3 = XF[n].to_3x3()
             out["parts"][n]["axes"] = {a: rbx(m3.col[i].normalized()) for i, a in enumerate("xyz")}
+        if n in SPEC.get("pop", ()):  # в клипах часть выскакивает вверх (clips_rig.py), а не качается по роли
+            out["parts"][n]["pop"] = True
+        hinge = SPEC.get("hinge", {}).get(n)  # ось поворота части в клипах (SPECS "hinge"; оси Roblox)
+        if isinstance(hinge, str) and n in XF:
+            out["parts"][n]["hinge"] = rbx(XF[n].to_3x3().col["xyz".index(hinge)].normalized())
+        elif hinge is not None and not isinstance(hinge, str):
+            out["parts"][n]["hinge"] = rbx(Vector(hinge).normalized())
     eye_part = SPEC.get("eye_part", "Head")
     if eye_part not in rig:
         eye_part = "Head" if "Head" in rig else "Body"

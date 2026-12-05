@@ -1,7 +1,7 @@
 """Клипы монстров D78 (пилот П0, Свалка) → src/shared/Config/MonsterClips/<ID>/ (init.luau + модуль на клип).
 
-Вход — assets/models/monsters/<набор>/<ID>.anim.json (наборы SETS: pilot, junk; все модели папки;
-scripts/blender/pilot_prod/clips.py): idle / run / walk / struggle,
+Вход — assets/models/monsters/<набор>/<ID>.anim.json (наборы SETS: pilot, junk; модели папки, у которых есть строка
+в Config/Items — остальные ещё не в игре и пропускаются; scripts/blender/pilot_prod/clips.py): idle / run / walk / struggle,
 кадры [x, y, z, qx, qy, qz, qw] — Transform Motor6D в осях Roblox, система сустава в покое без поворота в точке
 rest.pivots. Формат модулей — как у клипов боссов (Config/Boss5YetiClips): data по кадрам, части по Order, кватернион
 и сдвиг у частей из moved; разбирает Shared/BossClips.Get. Order и точки вращения скелета (Config/CreatureRigs) берёт
@@ -12,6 +12,7 @@ scripts/creature_rigs_to_luau.py из того же anim.json — данные �
 
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,19 +21,25 @@ from boss4_to_luau import LIMIT, lua_str, num, quat_canon, write  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MONSTERS_DIR = os.path.join(ROOT, "assets", "models", "monsters")
 OUT = os.path.join(ROOT, "src", "shared", "Config", "MonsterClips")
+ITEMS = os.path.join(ROOT, "src", "shared", "Config", "Items.luau")  # есть строка "<ID>" — существо в игре
 SETS = ("pilot", "junk")  # наборы монстров: пилот П0, Свалка (Э3) — папки assets/models/monsters/<набор>/
 MODULE = {"idle": "Idle", "run": "Run", "walk": "Walk", "struggle": "Struggle"}
 MOVED_EPS = 5e-4  # сдвиг меньше — часть только поворачивается
 
 
 def monsters():
-    """[(набор, ID)] — все <ID>.anim.json наборов SETS (ID по алфавиту внутри набора)."""
+    """[(набор, ID)] — <ID>.anim.json наборов SETS (ID по алфавиту внутри набора), только существа со строкой в
+    Config/Items: модель следующей пачки без чисел дохода в игру не входит, и клипов без скелета CreatureRigs нет."""
+    items = open(ITEMS, encoding="utf-8").read()
     out = []
     for kit in SETS:
         folder = os.path.join(MONSTERS_DIR, kit)
         ids = sorted(f[: -len(".anim.json")] for f in os.listdir(folder) if f.endswith(".anim.json"))
         assert ids, f"{kit}: нет ни одного .anim.json в {folder}"
-        out += [(kit, cid) for cid in ids]
+        skipped = [cid for cid in ids if not re.search(r'"%s"' % re.escape(cid), items)]
+        if skipped:
+            print(f"{kit}: без строки Items (не в игре) — пропущены: {', '.join(skipped)}")
+        out += [(kit, cid) for cid in ids if cid not in skipped]
     return out
 
 

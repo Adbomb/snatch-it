@@ -5,7 +5,8 @@ Server/Looks.
 Cloud: меши частей с размерами, карты цвета и нормалей). Скелеты уже в Config/CreatureRigs
 (scripts/creature_rigs_to_luau.py — запускать раньше: размер model() и проверка частей берутся оттуда и из
 Config/Items). Порядок:
-  1) проверки: ни одного запрещённого ID (check_project.py), MeshId разные и не совпадают с картами, части каждого
+  1) проверки: ни одного запрещённого ID (check_project.py), MeshId разные и не совпадают с картами; монстр без
+     скелета в CreatureRigs (нет строки Items — пачка ждёт чисел дохода) пропускается с сообщением; части каждого
      монстра = видимые части скелета (у Скорпиона стороны L/R — как в клипах: меш части модели с другой буквой,
      creature_rigs_to_luau.model_name), размер меша = размер части скелета;
   2) карты → scripts/bind_maps.py (строка <id> = model(color, normal, V(размер)));
@@ -110,11 +111,17 @@ def main():
     if len(set(meshes)) != len(meshes) or set(meshes) & set(maps):
         raise SystemExit("MeshId повторяются или совпадают с картами")
     visible = creature_parts()
+    # загружено, но скелета в CreatureRigs нет (нет строки Items — следующая пачка ждёт чисел дохода): не привязывается
+    skipped = sorted(i for i in data["meshes"] if not visible.get(i))
+    if skipped:
+        print(f"без скелета в CreatureRigs (нет строки Items) — пропущены: {', '.join(skipped)}")
+        data["meshes"] = {i: v for i, v in data["meshes"].items() if i not in skipped}
+        data["maps"] = {i: v for i, v in data["maps"].items() if i not in skipped}
+    if not data["meshes"]:
+        raise SystemExit("ни одного монстра со скелетом в CreatureRigs (сначала creature_rigs_to_luau.py)")
     mesh_ids = {}
     for item_id, parts in data["meshes"].items():
-        skeleton = visible.get(item_id)
-        if not skeleton:
-            raise SystemExit(f"{item_id}: нет видимых частей в CreatureRigs (сначала creature_rigs_to_luau.py)")
+        skeleton = visible[item_id]
         if {model_name(item_id, p) for p in parts} != skeleton:
             raise SystemExit(f"{item_id}: части мешей ≠ части скелета")
         sizes = rig_sizes(item_id)
@@ -124,7 +131,7 @@ def main():
             if gap > SIZE_EPS:
                 raise SystemExit(f"{item_id}.{name}: меш {entry['size']} ≠ часть {sizes[name]}")
             mesh_ids[f"Art_{item_id}_{name}"] = entry["mesh"]
-    print(f"проверки: монстров {len(data['meshes'])}, мешей {len(mesh_ids)}, карт {len(maps)} — ок")
+    print(f"проверки: монстров {len(data['meshes'])}, мешей {len(mesh_ids)}, карт {2 * len(data['maps'])} — ок")
 
     text = open(MODELS, encoding="utf-8").read()
     pattern = re.compile(r"^\t(%s)_\w+ = \d+,\n" % "|".join(data["meshes"]), re.M)

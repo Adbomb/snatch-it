@@ -14,6 +14,12 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
+for _stream in (sys.stdout, sys.stderr):  # русские строки в консоли Windows (cp1252) не должны ронять запуск
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 FONT = "C:/Windows/Fonts/segoeui.ttf"

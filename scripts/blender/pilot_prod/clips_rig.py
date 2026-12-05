@@ -6,14 +6,23 @@
 выхода и проверки — как у clips.py (Creature.bake / export: frames[кадр][часть по order] = [x, y, z, qx, qy, qz, qw],
 оси Roblox, стады, 30 к/с; покой — поза idle концепта, rest.pivots — точки rig.json).
   ноги — по именам частей (MONSTER_PIPELINE §4): четвероногие Upper/Thigh → Lower/Shin → Paw/Foot (стопа на земле:
-    пятка и носок — по рамке части стопы), шести- и восьминогие Femur → Tibia (кончик голени — сустав Foot<сторона><№>
-    концепта); колено — двухзвенная IK к цели стопы, плоскость сгиба — как в покое (полюс в осях корпуса);
+    пятка и носок — по рамке части стопы), двуногие ThighL/R → ShinL/R → FootL/R (птицы Свалки: ноги в противофазе,
+    корпус наклонён вперёд и переваливается с боку на бок), шести- и восьминогие Femur → Tibia (кончик голени —
+    сустав Foot<сторона><№> концепта); колено — двухзвенная IK к цели стопы, плоскость сгиба — как в покое (полюс в
+    осях корпуса); нога-пружина (Femur → Tibia → Foot<тег>, стопа — ребёнок голени: задние ноги Пружины-кузнечика) —
+    как в концепте: бедро жёстко с корпусом, голень-пружина поворачивается у колена к цели, нижняя половина пружины
+    (Foot) скользит вдоль её оси — сжимается и растягивается (растяжение ≤ SPRING_EXT[1]: половины заходят друг в
+    друга на 0.16, щели нет);
   руки ArmUpper → ArmLower → Claw|Fist|Hand — прямой поворот (машут на бегу, рвутся при сопротивлении);
   остальное — по роли: body (подскок, наклон, крен), head / neck (поворот и кивок), jaw (открыть), lid (крышка —
     подскок и приоткрыть; веки Lids — опустить), brow, ear, tail, tongue, sway, wheel (вращение вокруг оси детали:
-    SPIN — какая из осей axes).
+    SPIN — какая из осей axes), wing (взмах вокруг оси hinge), усики Antenna* (роль sway — качаются с запаздыванием);
+    rig.json "pop" — выскакивают вверх (тосты Тостера-бульдога из щелей); RIDE — едут на родителе без своего движения (хохолок в цоколе, колено телескопа), LEVEL — держатся ровно, как
+    корпус, и не уходят под пол (щётка пылесоса). Ось hinge части в rig.json (build.py SPECS "hinge") заменяет ось x
+    у челюсти, кивка головы и уха — у головы, повёрнутой в покое вбок, челюсть раскрывается в своей плоскости.
   idle 3.2 с — дыхание, голова, моргание, хвост, гэг-деталь; run 0.5 с — рысь (четвероногие: FR+BL, затем FL+BR;
-  многоногие — две четвёрки через одну); walk 1.0 с — то же медленнее и ниже; struggle 0.8 с — упирается, рывки.
+  двуногие — L, затем R; многоногие — две четвёрки (тройки) через одну); walk 1.0 с — то же медленнее и ниже;
+  struggle 0.8 с — упирается, рывки.
 Пределы D78 (бедро −50…+60°, колено 0…130°, стопа ±40°, шея ±30°, хвост ±35°, спина ±15°) — ключами и проверкой
 (отчёт в check и stdout, «!» — нарушение).
 
@@ -43,6 +52,12 @@ HANDS = ("Claw", "Fist", "Hand")
 HINGE_X = {"Handle"}  # детали sway на поперечной оси (дужка ведра)
 POP = {"Cap"}  # детали lid, которые подпрыгивают (у остальных крышек — петля, только поворот)
 SPIN = {"Hub": "z", "Key": "y"}  # ось вращения детали wheel — ось её детали в концепте (axes rig.json); иначе x
+RIDE = {"Tuft", "Wand"}  # едут на родителе без своего движения (хохолок Лампочки в цоколе, колено телескопа Пылесоса)
+LEVEL = {"Brush"}  # держатся ровно, как корпус, и не ниже покоя: голова приподнимает морду (щётка Пылесоса по полу)
+POP_K = 2.0  # части rig.json "pop" подскакивают на POP_K × канал pop (тосты сидят в щелях на 0.3 глубже)
+BIPED_ROLL = 1.6  # двуногие переваливаются с боку на бок сильнее (крен корпуса на бегу и шаге)
+STRAIGHT = 0.95  # нога почти прямая в покое (расстояние бедро — стопа / длина): шаг назад от покоя, вперёд не тянется
+SPRING_EXT = (-0.5, 0.12)  # нога-пружина: сжатие и растяжение нижней половины вдоль оси (стады; нахлёст половин 0.16)
 IDLE, RUN, WALK, STRUGGLE = 3.2, 0.5, 1.0, 0.8
 TILT_REF, TILT_DROP = 6.0, 0.1  # наклон 6° опускает крайнее бедро не больше чем на 0.1 длины ноги
 ANKLE_MAX = 38.0  # стопа относительно голени (D78 ±40°, запас 2°)
@@ -111,15 +126,18 @@ class RigCreature(CL.Creature):
             for top, (mid, foot) in LEG_TOP.items():
                 if n.startswith(top) and len(n) > len(top):
                     tag = n[len(top):]
-                    if mid + tag in parts and foot + tag in parts:
-                        self.legs[tag] = {"top": n, "mid": mid + tag, "foot": foot + tag, "kind": "quad"}
+                    if mid + tag in parts and foot + tag in parts:  # ThighL / ThighR — двуногие (птицы)
+                        kind = "biped" if tag in ("L", "R") else "quad"
+                        self.legs[tag] = {"top": n, "mid": mid + tag, "foot": foot + tag, "kind": kind}
             if n.startswith("Femur") and "Tibia" + n[5:] in parts:
                 tag = n[5:]
                 tip = joints.get(("foot" + tag).lower())
                 if tip is None:  # кончика нет в суставах — самая дальняя от колена нижняя точка рамки голени
                     lo, hi = self.box["Tibia" + tag]
                     tip = V((lo[0] if self.P["Tibia" + tag][0] < 0 else hi[0]), (lo[1] + hi[1]) / 2, lo[2])
-                self.legs[tag] = {"top": n, "mid": "Tibia" + tag, "foot": None, "kind": "multi", "tip": tip}
+                spring = "Foot" + tag if parts.get("Foot" + tag, {}).get("parent") == "Tibia" + tag else None
+                self.legs[tag] = {"top": n, "mid": "Tibia" + tag, "foot": None, "kind": "spring" if spring else "multi",
+                                  "tip": tip, "spring": spring}
         if not self.legs:
             raise RuntimeError(f"{self.ID}: в rig.json нет ног по именам MONSTER_PIPELINE §4")
         self.arms = {}
@@ -130,18 +148,20 @@ class RigCreature(CL.Creature):
                 self.arms[s] = ("ArmUpper" + s, "ArmLower" + s if "ArmLower" + s in parts else None, hand)
 
         self.limbs, self.idle_xy, self.pole = {}, {}, {}
-        multi = [t for t, lg in self.legs.items() if lg["kind"] == "multi"]
+        multi = [t for t, lg in self.legs.items() if lg["kind"] in ("multi", "spring")]
         multi.sort(key=lambda t: (t[0], t[1:]))
         for tag, lg in self.legs.items():
             hip, knee = self.P[lg["top"]], self.P[lg["mid"]]
-            if lg["kind"] == "quad":
+            if lg["kind"] in ("quad", "biped"):
                 ankle = self.P[lg["foot"]]
                 lo, hi = self.box[lg["foot"]]
                 heel, toe = (hi[1] - ankle[1], -ankle[2]), (lo[1] - ankle[1], -ankle[2])  # подошва плоская, z = 0
                 lg["len"] = (np.linalg.norm(knee - hip), np.linalg.norm(ankle - knee))
-                front = tag.startswith("F")
-                phase = 0.0 if tag in ("FR", "BL") else 0.5
-                group = "front" if front else "hind"
+                if lg["kind"] == "biped":  # двуногие: левая и правая в противофазе
+                    phase, group = (0.0 if tag == "L" else 0.5), "leg"
+                else:
+                    phase = 0.0 if tag in ("FR", "BL") else 0.5
+                    group = "front" if tag.startswith("F") else "hind"
             else:
                 ankle = lg["tip"]
                 heel = toe = (0.0, -ankle[2])  # кончик — точечная опора на своей высоте
@@ -157,7 +177,17 @@ class RigCreature(CL.Creature):
             self.pole[tag] = unit(knee - mid) if np.linalg.norm(knee - mid) > 1e-4 else V(0.0, -1.0, 0.0)
             if lg["foot"]:
                 self.ROLE[lg["foot"]] = "foot"
-        self.leg_len = float(np.mean([sum(lg["len"]) for lg in self.legs.values()]))
+        # длина шага — по обычным ногам (длинная нога-пружина кузнечика в неё не входит)
+        plain = [sum(lg["len"]) for lg in self.legs.values() if lg["kind"] != "spring"]
+        self.leg_len = float(np.mean(plain or [sum(lg["len"]) for lg in self.legs.values()]))
+        # почти прямые ноги (передние кузнечика): дальше покоя не дотянутся — шагают от него назад, не упираются вперёд
+        self.straight = {t for t, lg in self.legs.items() if lg["kind"] != "spring"
+                         and np.linalg.norm(lg["ankle"] - self.P[lg["top"]]) > STRAIGHT * sum(lg["len"])}
+        self.biped = all(lg["kind"] == "biped" for lg in self.legs.values())
+        self.roll_k = BIPED_ROLL if self.biped else 1.0
+        # ось поворота части в клипах (build.py SPECS "hinge"): челюсть, кивок и ухо у головы, повёрнутой вбок; крылья
+        self.hinge = {n: unit(to_bl(parts[n]["hinge"])) for n in order if parts[n].get("hinge")}
+        self.pops = {n for n in order if parts[n].get("pop")}  # rig.json "pop": выскакивает вверх (тосты из щелей)
         # наклон и крен корпуса — не больше, чем выдержат ноги: бедро у края корпуса опускается не больше чем на
         # TILT_DROP длины ноги (длинная такса на коротких лапах кивает меньше, чем черепаха)
         hips = [self.P[lg["top"]] - self.P["Body"] for lg in self.legs.values()]
@@ -174,7 +204,7 @@ class RigCreature(CL.Creature):
         ch = {"lift": 0.0, "pitch": 0.0, "roll": 0.0, "yaw": 0.0, "hyaw": 0.0, "hnod": 0.0, "hroll": 0.0,
               "jaw": 0.0, "lid": 0.0, "blink": 0.0, "brow": 0.0, "ear": 0.0, "earL": 0.0, "earR": 0.0, "tail": 0.0,
               "tside": 0.0, "tongue": 0.0, "sway": 0.0, "swayx": 0.0, "spin": 0.0, "pop": 0.0, "arm": 0.0,
-              "armL": 0.0, "armR": 0.0, "pinch": 0.0}
+              "armL": 0.0, "armR": 0.0, "pinch": 0.0, "wing": 0.0, "ant": 0.0}
         ch.update(kw)
         return ch
 
@@ -210,15 +240,28 @@ class RigCreature(CL.Creature):
         """Поворот части n относительно родителя по её роли (вокруг своей точки покоя)."""
         p, role = self.P[n], self.role[n]
         side = 1.0 if n.endswith("L") else -1.0 if n.endswith("R") else 0.0
+        hinge = self.hinge.get(n)
+
+        def nod(deg):  # поворот «перед вниз»: вокруг оси hinge части, иначе вокруг x
+            return rot_axis(p, hinge, deg) if hinge is not None else tilt(p, "X", deg)
+
+        if n in RIDE or n in LEVEL:  # LEVEL — в solve
+            return np.eye(4)
+        if n in self.pops:  # тост выскакивает из щели вдвое выше крышки-шапочки, чуть качаясь в своей плоскости
+            return T((0.0, 0.0, POP_K * ch["pop"])) @ tilt(p, "Y", 0.5 * ch["sway"])
         if role in ("head", "sway") and n in ("Neck", "Head"):
             k = 0.4 if n == "Neck" and "Head" in self.P else 1.0
             if n == "Head" and self.parent.get("Head") == "Neck":
                 k = 0.6
-            return tilt(p, "Z", k * ch["hyaw"]) @ tilt(p, "X", k * ch["hnod"]) @ tilt(p, "Y", k * ch["hroll"])
+            return tilt(p, "Z", k * ch["hyaw"]) @ nod(k * ch["hnod"]) @ tilt(p, "Y", k * ch["hroll"])
         if role == "head":
-            return tilt(p, "Z", ch["hyaw"]) @ tilt(p, "X", ch["hnod"]) @ tilt(p, "Y", ch["hroll"])
+            return tilt(p, "Z", ch["hyaw"]) @ nod(ch["hnod"]) @ tilt(p, "Y", ch["hroll"])
         if role == "jaw":
-            return tilt(p, "X", ch["jaw"])  # +X: перед опускается — рот открывается
+            return nod(ch["jaw"])  # +X: перед опускается — рот открывается
+        if role == "wing":  # взмах: вокруг hinge (по умолчанию — ось вперёд-назад: крыло поднимается вбок)
+            return rot_axis(p, hinge if hinge is not None else V(0.0, 1.0, 0.0), -side * ch["wing"])
+        if n.startswith("Antenna"):  # усик: вперёд-назад с запаздыванием и вбок
+            return tilt(p, "X", ch["ant"]) @ tilt(p, "Y", side * 0.5 * ch["sway"])
         if role == "lid":
             if n == "Lids":  # веки: опустить на долю высоты (моргнуть)
                 lo, hi = self.box[n]
@@ -229,7 +272,7 @@ class RigCreature(CL.Creature):
         if role == "brow":
             return T((0.0, 0.0, ch["brow"]))
         if role == "ear":
-            return tilt(p, "Y", side * (ch["ear"] + ch["ear" + n[-1]])) @ tilt(p, "X", -0.5 * ch["ear"])
+            return tilt(p, "Y", side * (ch["ear"] + ch.get("ear" + n[-1], 0.0))) @ nod(-0.5 * ch["ear"])
         if role == "tail":
             return tilt(p, "Z", ch["tside"]) @ tilt(p, "X", ch["tail"])
         if role == "tongue":
@@ -246,13 +289,48 @@ class RigCreature(CL.Creature):
         F, J = {}, {}
         mb = self.body(ch)
         F["Body"], J["Body"] = mb, app(mb, self.P["Body"])
-        leg_parts = {n for lg in self.legs.values() for n in (lg["top"], lg["mid"], lg["foot"]) if n}
+        leg_parts = {n for lg in self.legs.values() for n in (lg["top"], lg["mid"], lg["foot"], lg.get("spring")) if n}
         arm_parts = {n for a in self.arms.values() for n in a if n}
+        def place(n, parent, ch):
+            F[n] = F[parent] @ self.local(n, ch)
+            J[n] = app(F[parent], self.P[n])
+            if n in LEVEL:  # ровно, как корпус, в точке крепления
+                m = T(J[n])
+                m[:3, :3] = mb[:3, :3]
+                F[n] = m @ T(-self.P[n])
+
+        def sink(n):  # на сколько низ рамки части ниже, чем в покое
+            lo, hi = self.box[n]
+            return lo[2] - min(app(F[n], (x, y, lo[2]))[2] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]))
+
+        later = []  # части на ноге или руке (стопа задней ноги-пружины на голени) — после ног и рук
         for n, parent in self.ORDER[1:]:
             if n in leg_parts or n in arm_parts:
                 continue
-            F[n] = F[parent] @ self.local(n, ch)
-            J[n] = app(F[parent], self.P[n])
+            if parent not in F:
+                later.append((n, parent))
+                continue
+            place(n, parent, ch)
+        for n in [n for n in LEVEL if n in F]:  # щётка ушла бы под пол — голова чуть поднимает морду
+            head = n
+            while head in self.parent and self.role.get(head) != "head":
+                head = self.parent[head]
+            hk = ch
+            for _ in range(3):
+                drop = sink(n)
+                if drop <= 1e-4 or self.role.get(head) != "head":
+                    break
+                d = J[n] - J[head]
+                hk = dict(hk, hnod=hk["hnod"] - math.degrees(drop / max(math.hypot(d[0], d[1]), 0.3)))
+                for m, parent in self.ORDER:  # голова и всё, что на ней, заново
+                    a = m
+                    while a in self.parent and a != head:
+                        a = self.parent[a]
+                    if a == head and m not in leg_parts and m not in arm_parts:
+                        place(m, parent, hk)
+            drop = sink(n)
+            if drop > 0:  # остаток — щётка скользит вверх по трубке телескопа
+                F[n] = T((0.0, 0.0, drop)) @ F[n]
         # руки: прямой поворот (плечо вниз-вверх, локоть, кисть сжимается)
         for s, (up, low, hand) in self.arms.items():
             sg = 1.0 if s == "L" else -1.0
@@ -271,6 +349,23 @@ class RigCreature(CL.Creature):
         for tag, lg in self.legs.items():
             target, phi, _ = tg[tag]
             hip = app(mb, self.P[lg["top"]])
+            if lg["kind"] == "spring":  # бедро с корпусом, голень к цели, нижняя половина пружины скользит по оси
+                knee, l2 = app(mb, self.P[lg["mid"]]), lg["len"][1]
+                d0, d = unit(rb @ (lg["ankle"] - self.P[lg["mid"]])), unit(target - knee)
+                axis = np.cross(d0, d)
+                ang = math.degrees(math.atan2(np.linalg.norm(axis), float(np.dot(d0, d))))
+                turn = rot_axis((0.0, 0.0, 0.0), axis, ang) if np.linalg.norm(axis) > 1e-9 else np.eye(4)
+                rot = np.eye(4)
+                rot[:3, :3] = rb
+                dist = float(np.linalg.norm(target - knee))
+                ext = min(max(dist - l2, SPRING_EXT[0]), SPRING_EXT[1])
+                miss = max(miss, abs(dist - l2 - ext))
+                F[lg["top"]], J[lg["top"]] = mb, hip
+                F[lg["mid"]], J[lg["mid"]] = T(knee) @ turn @ rot @ T(-self.P[lg["mid"]]), knee
+                F[lg["spring"]] = T(d * ext) @ F[lg["mid"]]
+                J[lg["spring"]] = app(F[lg["mid"]], self.P[lg["spring"]])
+                lowest = min(lowest, (knee + d * (l2 + ext))[2] + self.limbs[tag].heel[1])
+                continue
             pole = rb @ self.pole[tag]
             l1, l2 = lg["len"]
             knee, ankle, m = ik(hip, target, l1, l2, pole)
@@ -303,6 +398,9 @@ class RigCreature(CL.Creature):
                 if np.dot(knee - (hip + ankle) / 2, pole) < -1e-4:
                     bend = -bend
                 signed[f"knee:{tag}"] = bend
+        for n, parent in later:  # едут на своей ноге или руке (роль — как у остальных частей)
+            F[n] = F[parent] @ self.local(n, ch)
+            J[n] = app(F[parent], self.P[n])
         return F, J, {"miss": miss, "lowest": lowest, "signed": signed}
 
     # ── клипы ──
@@ -310,7 +408,10 @@ class RigCreature(CL.Creature):
         groups = {lb.group for lb in self.limbs.values()}
         g = {"T": period, "duty": {gr: duty for gr in groups}, "h": {gr: h for gr in groups},
              "phi": {gr: phi for gr in groups}, "xin": {}, "center": {n: self.idle_xy[n][1] for n in self.limbs}}
-        return CL.gait_a(g, v)
+        g = CL.gait_a(g, v)
+        for n in self.straight:  # почти прямая нога: опора от покоя назад (+y), вперёд дальше покоя не ставится
+            g["center"][n] += g["a"][self.limbs[n].group]
+        return g
 
     def reach_miss(self, g, dur, extra):
         """Наибольший недотяг IK, самая низкая точка стоп и выход бедра или колена за предел D78 за цикл походки g
@@ -359,6 +460,8 @@ class RigCreature(CL.Creature):
             ch["lid"] += 6.0 * bump(t, 0.3, 0.85)
             ch["arm"] += 4.0 * wave(t, IDLE, 1)
             ch["pinch"] += 10.0 * bump(t, 1.6, 2.0)
+            ch["wing"] += 4.0 * wave(t, IDLE, 2)
+            ch["ant"] += 6.0 * wave(t, IDLE, 2, 0.6)
 
         out.append(CL.Clip("idle", "Покой", IDLE, [rest], lambda t: self.planted({}), idle_extra))
 
@@ -369,7 +472,7 @@ class RigCreature(CL.Creature):
             u = 2 * math.pi * t / dur
             ch["lift"] += amp * lift * (0.5 + 0.5 * math.cos(2 * u)) - amp * lift * 0.5
             ch["pitch"] += amp * (pitch + 1.5 * math.sin(2 * u))
-            ch["roll"] += amp * 2.5 * math.sin(u)
+            ch["roll"] += amp * 2.5 * self.roll_k * math.sin(u)
             ch["yaw"] += amp * 2.0 * math.sin(u)
             ch["hnod"] += amp * (-3.0 - 3.0 * math.sin(2 * u + 0.6))
             ch["hyaw"] += -amp * 3.0 * math.sin(u)
@@ -387,6 +490,8 @@ class RigCreature(CL.Creature):
             ch["armL"] += amp * 14.0 * math.sin(u)
             ch["armR"] -= amp * 14.0 * math.sin(u)
             ch["pinch"] += amp * 12.0 * (0.5 + 0.5 * math.sin(2 * u))
+            ch["wing"] += amp * (12.0 + 8.0 * math.sin(2 * u))  # крылья отведены и машут в такт шагам
+            ch["ant"] += amp * (-14.0 + 6.0 * math.sin(2 * u + 1.5))  # усики отклонены назад, дрожат с запаздыванием
 
         a_run, h_run, k_phi = 0.26 * L, 0.28 * L, 1.0
         for _ in range(16):  # шаг короче и ниже, пока каждая стопа достаёт до цели (сложенные лапы жабы: колено ≤ 130°)
@@ -407,7 +512,11 @@ class RigCreature(CL.Creature):
                            lambda t, ch: run_extra(t, ch, WALK, 0.4), gait=gw, events=self.contacts(gw)))
 
         # сопротивление: передние упёрты вперёд, корпус откинут и рвётся то влево, то вправо
-        where = {n: (0.0, -0.12 * L if n.startswith("F") or n[1:] in ("1", "2") else 0.1 * L) for n in self.limbs}
+        where = {n: (0.0, -0.12 * L if n.startswith("F") or n[1:] in ("1", "2") or n == "L" else 0.1 * L)
+                 for n in self.limbs}  # двуногие: левая упёрта вперёд, правая отставлена назад
+        for n, lg in self.legs.items():
+            if lg["kind"] == "spring" or n in self.straight:  # нога-пружина и почти прямая нога упираются на месте
+                where[n] = (0.0, 0.0)
 
         def struggle_extra(t, ch):
             u = 2 * math.pi * t / STRUGGLE
@@ -434,6 +543,8 @@ class RigCreature(CL.Creature):
             ch["armL"] += 16.0 * math.sin(u)
             ch["armR"] -= 16.0 * math.sin(u)
             ch["pinch"] += 20.0 * (0.5 + 0.5 * math.sin(4 * u))
+            ch["wing"] += 26.0 + 14.0 * math.sin(4 * u)  # хлопает крыльями
+            ch["ant"] += 18.0 * math.sin(2 * u)
 
         out.append(CL.Clip("struggle", "Сопротивление (втягивание в Ловибум)", STRUGGLE, [rest],
                            lambda t, w=where: self.planted(w), struggle_extra))

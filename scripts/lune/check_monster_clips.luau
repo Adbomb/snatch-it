@@ -9,7 +9,8 @@
 --      (ровное вращение, а не рывок; меньше 90°, чтобы вращение не читалось обратным);
 --   4) когда скелет подключён (Config/CreatureRigs.<ID>.Clips): Order и родители = anim.json, точки вращения =
 --      rest.pivots, ClipSpeed = groundSpeed, EyeCam на своей части (у Свалки скелет обязателен: новые id без
---      прежней модели);
+--      прежней модели; модель Свалки без строки Config/Items — следующая пачка, ещё не в игре: клипов в
+--      Config/MonsterClips у неё нет, она пропускается с пометкой);
 --   5) жест такта перед раскрытием (D82 п. 8): у пилота и Свалки — у всех свой (Config/CaptureVfx.Gag), не подскок.
 -- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_clips.luau
 
@@ -23,6 +24,7 @@ local CFrame = Env.roblox.CFrame
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
 local CaptureScene = Env.Require("ReplicatedStorage.Shared.CaptureScene")
+local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 
 local SETS = { "pilot", "junk" } -- наборы монстров D78: пилот П0, Свалка (Э3)
 local REQUIRED = { junk = true } -- набор, у которого скелет игры с клипами обязателен
@@ -56,7 +58,9 @@ for _, kit in SETS do
 	local ids = {}
 	for _, name in fs.readDir("assets/models/monsters/" .. kit) do
 		local id = name:match("^(.+)%.anim%.json$")
-		if id then
+		if id and REQUIRED[kit] and Items[id] == nil then
+			print(("  —    %s (%s): модель без строки Items (не в игре)"):format(id, kit))
+		elseif id then
 			table.insert(ids, id)
 		end
 	end
