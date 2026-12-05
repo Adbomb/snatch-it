@@ -373,10 +373,11 @@ ZoneAtmosphere.Profiles = {
 		Particles = {
 			kind = "Fireflies",
 			space = "camera", -- 13–18 в кадре по всей высоте; медленный дрейф вверх и вбок
-			count = 30,
+			-- замер f0185 (2026-12-05): ≈ 14 точек в кадре, ядро ≈ 6 px, свечение ≈ 16 px из 1024 — мельче и чаще §4.6
+			count = 70,
 			box = Vector3.new(110, 60, 110),
-			core = { 1.8, 2.2 }, -- поперечник: ядро ≈ 2.0 (§4.6)
-			halo = { 3.3, 4.7 }, -- свечение Ø 3.3–4.7
+			core = { 0.7, 0.9 },
+			halo = { 1.5, 2.1 },
 			haloTransparency = 0.75,
 			colors = { hex("A1BED6"), hex("DE92E8"), hex("B3D9E0"), hex("EE97FA") },
 			glow = { hex("44828F"), hex("8D5291"), hex("83BAC9"), hex("DC7EEC") },
