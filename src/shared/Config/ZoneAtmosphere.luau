@@ -26,6 +26,7 @@ export type Particles = {
 	core: Range,
 	halo: Range?,
 	haloTransparency: number?,
+	soft: number?, -- оболочек от ядра до ореола (мягкий край; 1 или нет — один ореол)
 	colors: { Color3 },
 	glow: { Color3 }?,
 	drift: Vector3?,
@@ -124,12 +125,12 @@ ZoneAtmosphere.SkyIds = {
 		SkyboxUp = "rbxassetid://83635900644610",
 	},
 	[2] = {
-		SkyboxBk = "rbxassetid://76731066908450",
-		SkyboxDn = "rbxassetid://98174709927259",
-		SkyboxFt = "rbxassetid://124825096393693",
-		SkyboxLf = "rbxassetid://86546647810934",
-		SkyboxRt = "rbxassetid://84958690125973",
-		SkyboxUp = "rbxassetid://122537392180141",
+		SkyboxBk = "rbxassetid://140004356123230",
+		SkyboxDn = "rbxassetid://99395532335684",
+		SkyboxFt = "rbxassetid://117370786440363",
+		SkyboxLf = "rbxassetid://71473436384951",
+		SkyboxRt = "rbxassetid://131054127645012",
+		SkyboxUp = "rbxassetid://125609259116845",
 	},
 	[3] = {
 		SkyboxBk = "rbxassetid://94867039223233",
@@ -140,16 +141,49 @@ ZoneAtmosphere.SkyIds = {
 		SkyboxUp = "rbxassetid://108080408220405",
 	},
 	[4] = {
-		SkyboxBk = "rbxassetid://99874372110245",
+		SkyboxBk = "rbxassetid://76744314464933",
 		SkyboxDn = "rbxassetid://71366422121631",
-		SkyboxFt = "rbxassetid://133246241865698",
-		SkyboxLf = "rbxassetid://138982441281305",
-		SkyboxRt = "rbxassetid://139285251326471",
-		SkyboxUp = "rbxassetid://103645290730017",
+		SkyboxFt = "rbxassetid://94256282703721",
+		SkyboxLf = "rbxassetid://85694734950590",
+		SkyboxRt = "rbxassetid://81150845745062",
+		SkyboxUp = "rbxassetid://117219999624342",
+	},
+	-- зоны 5–8: загружены 2026-12-05 (upload_image)
+	[5] = {
+		SkyboxBk = "rbxassetid://132452204001244",
+		SkyboxDn = "rbxassetid://110429701835177",
+		SkyboxFt = "rbxassetid://125479120988619",
+		SkyboxLf = "rbxassetid://111753103120211",
+		SkyboxRt = "rbxassetid://136160833928010",
+		SkyboxUp = "rbxassetid://126764455505198",
+	},
+	[6] = {
+		SkyboxBk = "rbxassetid://99665041332865",
+		SkyboxDn = "rbxassetid://103045465182444",
+		SkyboxFt = "rbxassetid://102775414592270",
+		SkyboxLf = "rbxassetid://123600461513461",
+		SkyboxRt = "rbxassetid://121915949644742",
+		SkyboxUp = "rbxassetid://109289693910036",
+	},
+	[7] = {
+		SkyboxBk = "rbxassetid://88498650404615",
+		SkyboxDn = "rbxassetid://83528026601584",
+		SkyboxFt = "rbxassetid://129996188675487",
+		SkyboxLf = "rbxassetid://132447011838429",
+		SkyboxRt = "rbxassetid://103299501160482",
+		SkyboxUp = "rbxassetid://101161885750077",
+	},
+	[8] = {
+		SkyboxBk = "rbxassetid://120677229906629",
+		SkyboxDn = "rbxassetid://83636301560816",
+		SkyboxFt = "rbxassetid://136564654781089",
+		SkyboxLf = "rbxassetid://121547798061272",
+		SkyboxRt = "rbxassetid://88340012866623",
+		SkyboxUp = "rbxassetid://116661710452851",
 	},
 } :: { [number]: { [string]: string } }
--- зоны 5–12: грани сгенерированы, не загружены
-for zone = 5, 12 do
+-- зоны 9–12: грани сгенерированы, не загружены
+for zone = 9, 12 do
 	ZoneAtmosphere.SkyIds[zone] = {
 		SkyboxBk = "",
 		SkyboxDn = "",
@@ -249,17 +283,20 @@ ZoneAtmosphere.Profiles = {
 		Brightness = 1.6,
 		EnvironmentDiffuseScale = 0.5,
 		ColorShift_Top = hex("C8DCFF"),
+		-- D87 п.5 (дизайнер, лист 2026-12-05): тёплая дымка вглубь — плотнее (0.12 → 0.32), оранжевая; Decay в тон неба
+		-- (E16817 красил небо в оранжевый). Дымка гасит насыщенность стен — насыщенность 0.15 → 0.3, стены темнее
+		-- (canyon_kit.py, ZONES[2]); ближняя стена f0296 ±16, пол ±6
 		Atmosphere = {
-			Color = hex("F9BC64"),
-			Decay = hex("E16817"),
-			Density = 0.12,
+			Color = hex("F2A04A"),
+			Decay = hex("F0B060"),
+			Density = 0.32,
 			Offset = 0,
-			Haze = 2,
+			Haze = 1.5,
 			Glare = 0,
 		},
 		Bloom = { Intensity = 0.6, Size = 48, Threshold = 0.9 }, -- D83 п.10: мягкое свечение, светлый пол не пересвечен
 		Depth = ZoneAtmosphere.DepthDefault,
-		ColorCorrection = { Saturation = 0.15, Contrast = 0, Brightness = 0.06, TintColor = Color3.new(1, 1, 1) },
+		ColorCorrection = { Saturation = 0.3, Contrast = 0.05, Brightness = 0.06, TintColor = Color3.new(1, 1, 1) },
 		Sky = {
 			gradient = {
 				hex("C89D61"),
@@ -383,12 +420,14 @@ ZoneAtmosphere.Profiles = {
 		Particles = {
 			kind = "Fireflies",
 			space = "camera", -- 13–18 в кадре по всей высоте; медленный дрейф вверх и вбок
-			-- замер f0185 (2026-12-05): ≈ 14 точек в кадре, ядро ≈ 6 px, свечение ≈ 16 px из 1024 — мельче и чаще §4.6
-			count = 70,
+			-- замер f0185 (2026-12-05): ≈ 14 точек в кадре, ядро ≈ 6 px, свечение ≈ 16 px из 1024 — мельче и чаще §4.6;
+			-- дизайнер (лист 2026-12-05): мягкие точки, не кольца — ядро и ореол вдвое мельче, ореол прозрачнее
+			count = 90,
 			box = Vector3.new(110, 60, 110),
-			core = { 0.7, 0.9 },
-			halo = { 1.5, 2.1 },
-			haloTransparency = 0.75,
+			core = { 0.35, 0.45 },
+			halo = { 0.85, 1.15 },
+			haloTransparency = 0.88,
+			soft = 4,
 			colors = { hex("A1BED6"), hex("DE92E8"), hex("B3D9E0"), hex("EE97FA") },
 			glow = { hex("44828F"), hex("8D5291"), hex("83BAC9"), hex("DC7EEC") },
 			drift = Vector3.new(0.4, 0.5, 0.2),
@@ -429,7 +468,7 @@ ZoneAtmosphere.Profiles = {
 	-- (D82 п.5), dist ≥ (верх стен − глаз) / sin(pitch).
 	-- C06 «конфетный каньон»: розово-сиреневая дымка, стены тёмно-вишнёвые, посыпка падает, 2 острова.
 	[5] = {
-		OutdoorAmbient = hex("FFF4E0"),
+		OutdoorAmbient = hex("A8A098"), -- D87 п.5 (Studio, f0328): с розовым небом FFF4E0 пересвечивал пол (+55) и стены
 		Ambient = hex("C8B8A0"),
 		Brightness = 0.5, -- 0.4–0.6 по калибровке
 		EnvironmentDiffuseScale = 0.5,
@@ -535,7 +574,8 @@ ZoneAtmosphere.Profiles = {
 				hex("598CB7"),
 				hex("6187B1"),
 			},
-			clouds = { Cover = 0.4, Density = 0.5, Color = hex("D4C1D6") },
+			-- D87 п.5 (Studio, p0149): крупные белые облака, как в видео (было 0.4 / 0.5 / D4C1D6 — почти не видны)
+			clouds = { Cover = 0.55, Density = 0.6, Color = hex("F2EEF4") },
 			skybox = skybox(7),
 		},
 		Sun = { dir = Vector3.new(-0.45, 0.89, 0) },
@@ -598,9 +638,11 @@ ZoneAtmosphere.Profiles = {
 			space = "camera",
 			count = 40,
 			box = Vector3.new(110, 60, 110),
-			core = { 1.2, 1.6 },
-			halo = { 2.8, 3.6 },
-			haloTransparency = 0.7,
+			-- D87 п.5 (дизайнер): шары мельче и мягче (было ядро 1.2–1.6, ореол 2.8–3.6 при 0.7)
+			core = { 0.5, 0.65 },
+			halo = { 1.1, 1.45 },
+			haloTransparency = 0.88,
+			soft = 4,
 			colors = { hex("EDF5FF"), hex("D2C5CD") },
 			drift = Vector3.new(0.1, 0.6, 0.1),
 			wobble = 1,

@@ -581,9 +581,18 @@ local function buildMotes(scene: Scene, cfg: ZoneAtmosphere.Particles, frame: CF
 			if cfg.halo then
 				local glow = if cfg.glow then cfg.glow[(i - 1) % #cfg.glow + 1] else color
 				local hs = rng:NextNumber(cfg.halo[1], cfg.halo[#cfg.halo])
-				local h = piece(scene.model, shape, Vector3.one * hs, glow, true)
-				table.insert(parts, h)
-				table.insert(scene.visible, { part = h, alpha = cfg.haloTransparency or 0.7 })
+				local haloAlpha = cfg.haloTransparency or 0.7
+				-- soft (D87 п.5, «мягкие точки, не кольца»): оболочки между ядром и ореолом — свечение спадает к краю
+				-- ступенями, последняя — сам ореол
+				local shells = math.max(1, cfg.soft or 1)
+				for j = 1, shells do
+					local k = j / shells
+					local s = if shells == 1 then hs else size + (hs - size) * k
+					local alpha = if shells == 1 then haloAlpha else 0.6 + (haloAlpha - 0.6) * k
+					local h = piece(scene.model, shape, Vector3.one * s, glow, true)
+					table.insert(parts, h)
+					table.insert(scene.visible, { part = h, alpha = alpha })
+				end
 			end
 		end
 		local home: Vector3

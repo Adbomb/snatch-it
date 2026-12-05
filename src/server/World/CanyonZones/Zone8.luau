@@ -8,7 +8,18 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Kit = require(ServerScriptService.Server.World.Models.CanyonPlants).Kit
 
-local hex, box = Kit.hex, Kit.box
+local hex = Kit.hex
+
+-- Кристаллы — рельеф без шашки (дизайнер, лист 2026-12-05: «светлые лавандовые, без шашки»): квадраты 4 × 4, как у
+-- пола каньонов (LegoSquaresCanyon); у LegoSquares на крупной светлой грани видна тёмно-светлая шашка.
+local CRYSTAL_VARIANT = "LegoSquaresCanyon"
+
+local function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: Color3, extra: any?)
+	if extra and extra.name == "Crystal" then
+		extra.variant = CRYSTAL_VARIANT
+	end
+	return Kit.box(x0, x1, y0, y1, z0, z1, c, extra)
+end
 
 type Bricks = { any }
 
@@ -160,6 +171,8 @@ end
 
 local WHITE = "D8D0F0"
 local DRUSE = "8C7FCD"
+-- D87 п.5 (дизайнер): кристаллы-столбы светло-лавандовые (было 754CF9 — в кадре 2E278E против 7451FA)
+local CRYSTAL = "C0B0FF"
 
 local Theme = {
 	zone = 8,
@@ -168,7 +181,8 @@ local Theme = {
 	k = 1.48,
 	seed = 808,
 	cell = 17.8,
-	floor = { "5634D9", "472AD7" },
+	-- D87 п.5 (Studio, f0487): пол темнее и лиловее — было 5634D9 / 472AD7, в кадре 5C3AFF против 4A2CD0
+	floor = { "452AA8", "3922A4" },
 	free = 26,
 	tiers = {
 		{ face = 40, top = 40.4, layer = 2.7, detail = true, drips = "frost" },
@@ -235,13 +249,13 @@ local Theme = {
 			37,
 			40,
 			"left",
-			{ height = 40.4, width = 14.1, depth = 5, colors = { body = "754CF9" } }
+			{ height = 40.4, width = 14.1, depth = 5, colors = { body = CRYSTAL } }
 		),
 		-- O7 «перед столбом»: ближе к оси, z 43.5 → 41.5 (ширина 13 не выходит из зоны)
 		-- z 41.5 → 41, 44 → 43: ширина 13 и 9.2 заходила на линию границы зон
 		plant("StepCrystal", "foot", 32, 41, "left", { height = 8.7, width = 13, colors = { body = "8A46F2" } }),
 		-- у подножия правой стены (§4.2, «сдвиг» в зону)
-		plant("TallPrism", "foot", 31, 30, "right", { height = 19.2, width = 7.8, colors = { body = "754CF9" } }),
+		plant("TallPrism", "foot", 31, 30, "right", { height = 19.2, width = 7.8, colors = { body = CRYSTAL } }),
 		plant("SlabRock", "foot", 33, 26, "right", {
 			height = 2.8,
 			width = 12,
