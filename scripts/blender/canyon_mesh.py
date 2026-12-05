@@ -10,7 +10,8 @@
 
 Координаты — игры, локальные: X поперёк (стена каньона справа, грань на +X), Y вверх от верха пола зоны,
 Z вдоль (вход в зону z = 0, взгляд в −Z). В Blender точка переводится как в floorkit: (x, y, z) → (−x, z, y);
-FBX — floorkit.export_fbx (те же оси, что у этажей). Зависит от bpy, bmesh, numpy (Blender 5.2).
+FBX — floorkit.export_fbx (те же оси, что у этажей); цвета вершин (атрибут «Col», если есть) пишутся в sRGB, как
+у этажей (BUGS.md: Roblox умножает их на Color MeshPart). Зависит от bpy, bmesh, numpy (Blender 5.2).
 """
 
 import json
@@ -240,7 +241,7 @@ def export_fbx(objs, path):
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
                              axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", path_mode="STRIP",
-                             use_mesh_modifiers=False, bake_space_transform=False)
+                             use_mesh_modifiers=False, bake_space_transform=False, colors_type="SRGB")
 
 
 def write_json(path, data):

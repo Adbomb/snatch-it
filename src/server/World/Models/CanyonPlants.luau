@@ -394,15 +394,18 @@ end
 -- Дерево-«облако» (D83 п.10): короткий тёмный ствол у стены, круглая пышная крона — кластер шаров, наплывающих друг
 -- на друга (как меш canyon_plants.py: шар посередине и клубы по контуру, низ круглый). Крона выступает в трассу до
 -- p.inner от оси и уходит в стену. Шар облака: (доля по z от центра к краю, доля высоты центра, диаметр в долях высоты
--- кроны, освещённый — верхние клубы).
+-- кроны, освещённый — верхние клубы, отступ от переднего края к стене в долях диаметра). D84 п.7: клубы не касаются
+-- одной плоскости — середина выступает к трассе, края и верх отступают (объёмный ком, не плоский диск). Шар крупнее
+-- глубины кроны уходит задней частью в стену (как ком в видео: центр за стволом, f0450 x 618) — видна та же часть,
+-- что у меша, срезанного стеной.
 local CLOUD_BALLS = {
-	{ 0, 0.5, 0.95, false },
-	{ -0.55, 0.38, 0.7, false },
-	{ 0.55, 0.38, 0.7, false },
-	{ -0.3, 0.66, 0.62, true },
-	{ 0.32, 0.66, 0.62, true },
+	{ 0, 0.5, 0.95, false, 0 },
+	{ -0.55, 0.38, 0.7, false, 0.15 },
+	{ 0.55, 0.38, 0.7, false, 0.15 },
+	{ -0.3, 0.66, 0.62, true, 0.1 },
+	{ 0.32, 0.66, 0.62, true, 0.1 },
 }
-local CLOUD_END = { y = 0.4, d = 0.54 } -- крайние клубы вдоль стены: доля высоты центра, диаметр
+local CLOUD_END = { y = 0.4, d = 0.54, back = 0.25 } -- крайние клубы вдоль стены: доля высоты центра, диаметр, отступ
 
 function CanyonPlants.CloudTree(r: Rng, p: any, ctx: Ctx): Bricks
 	local c = p.colors
@@ -412,26 +415,27 @@ function CanyonPlants.CloudTree(r: Rng, p: any, ctx: Ctx): Bricks
 		-- верх кроны в пределах p.top от пола: при большом просвете крона ниже (§3.5)
 		Hc = math.clamp(Hc, p.top[1] - clear, p.top[#p.top] - clear)
 	end
-	local inner = p.inner - ctx.x -- внутренний край кроны (к оси): шары его не переходят
+	-- внутренний край кроны (к оси): шары его не переходят; у правой (кадр сравнения f0450 x 618) — свой, по замеру
+	local inner = (if ctx.side > 0 and p.innerRight then p.innerRight else p.inner) - ctx.x
 	local crown, lit = hex(c.crown), hex(c.lit)
 	local out: Bricks = {
 		box(-p.trunk / 2, p.trunk / 2, 0, clear + 1, -p.trunk / 2, p.trunk / 2, hex(c.trunk), { name = "Trunk" }),
 	}
-	local function ball(z: number, fy: number, d: number, color: Color3)
+	local function ball(z: number, fy: number, d: number, color: Color3, back: number)
 		local sink = r.range(0, 0.6) -- клубы чуть утоплены от края — контур комковатый
 		table.insert(
 			out,
-			B(Vector3.new(d, d, d), Vector3.new(inner + d / 2 + sink, clear + Hc * fy, z), color, {
+			B(Vector3.new(d, d, d), Vector3.new(inner + d / 2 + sink + back * d, clear + Hc * fy, z), color, {
 				shape = "Ball",
 				name = "Crown",
 			})
 		)
 	end
 	for _, b in CLOUD_BALLS do
-		ball(b[1] * (Lz / 2 - Hc * b[3] / 2), b[2], Hc * b[3], if b[4] then lit else crown)
+		ball(b[1] * (Lz / 2 - Hc * b[3] / 2), b[2], Hc * b[3], if b[4] then lit else crown, b[5])
 	end
 	for _, s in { -1, 1 } do
-		ball(s * (Lz / 2 - Hc * CLOUD_END.d / 2), CLOUD_END.y, Hc * CLOUD_END.d, crown)
+		ball(s * (Lz / 2 - Hc * CLOUD_END.d / 2), CLOUD_END.y, Hc * CLOUD_END.d, crown, CLOUD_END.back)
 	end
 	return out
 end

@@ -13,6 +13,9 @@
 Запуск: blender --background --factory-startup --python scripts/blender/canyon_plants.py -- <репо> <папка листов> [зоны]
 [only=Модель,Модель] (only — пересобрать только эти модели, остальные FBX и записи манифеста остаются)
 Модель с частью-кроной (Crown) — не больше CROWN_TRIS треугольников (D83 п.4), иначе ошибка с именем модели.
+У деревьев зоны 3 (SHADED) светотень кроны запечена в цвета вершин (D84 п.7: верхушки клубов светлые и бледные, низ и
+щели тёмные насыщенные; Color кроны — самый светлый тон CROWN3_COLOR; в манифесте у части — vertexColors: яркость
+цвета вершин min, p5, медиана, p95, max).
 Зависит от canyon_mesh (та же папка), bpy, numpy.
 """
 
@@ -77,6 +80,10 @@ class Model:
         lo = -math.ceil(half / v + 1) * v
         self.vox = C.Vox(v, (lo, 0.0, lo), (-lo, height + v, -lo))
         self.v = v
+        self.bands = None  # кроны (ярусы) по высоте для светотени в цветах вершин (tone_classes)
+        self.prims = None  # клубы кроны [(x, y, z, rx, ry, rz)] для светотени (tone_classes)
+        self.classes = None  # тонов кубиков кроны (None — SHADE["classes"])
+        self.stretch = None  # растяжка ранга тона (None — SHADE["stretch"])
 
     def s(self, fn, m, mode="set"):
         self.vox.shape(fn, m, mode)
@@ -275,48 +282,6 @@ def balls(M, items, m, clip=()):
         M.s(AND(ell(x, y, z, r, r * k, r), *clip), m)
 
 
-# шары кроны-«облака» зоны 3 (D83 п.10, кадр f0450): (угол по контуру кроны от верха, град, + — к +Z; радиус в долях
-# высоты кроны; утоплен от передней грани (к трассе) в долях радиуса; выпирает за контур, доля радиуса). Шары лежат
-# по контуру эллипса кроны (вид с трассы): контур круглый и комковатый (клубы через один выпирают); снизу — один
-# крупный шар посередине и клуб сбоку, без нижнего ряда: ряд шаров даёт плоский низ.
-CLOUD_BALLS = (
-    (0, 0.46, 0.15, 0.0),
-    (-50, 0.4, 0.05, 0.34),
-    (55, 0.38, 0.3, 0.2),
-    (-110, 0.37, 0.2, 0.3),
-    (105, 0.4, 0.05, 0.32),
-    (180, 0.44, 0.0, 0.0),
-    (-160, 0.35, 0.3, 0.18),
-)
-CLOUD_CORE = 0.6  # ядро — доля габарита кроны: меньше — клубы читаются сильнее
-# D84 п.7 (замер f0450 2026-12-05, маска розового): кроны у пола в кадре — высота / ширина 0.66–0.73 (x 571–666:
-# 96 × ≥ 63 px; x 419–509: 90 × 66 px), низ круглый (ширина спадает 96 → 74 px к стволу). У нас было 0.45: крона
-# 20 вдоль стены при высоте 11.7 (шары выпирали за полуширину 8.8). Теперь шары круглые (сжатие 1.0 вместо 0.92) и
-# полуширина 7.4 — крона ≈ 17.5 вдоль стены (нижняя граница §3.5), высота / ширина ≈ 0.67.
-CLOUD_K = 1.0
-CLOUD_RZ = 7.4
-
-
-def cloud_balls(front, y0, h, rz, rng, plan=CLOUD_BALLS):
-    """Шары кроны-«облака»: front — X передней грани (к трассе), y0 — низ кроны, h — высота, rz — полуширина вдоль
-    стены. Шар касается изнутри эллипса кроны (полуоси rz × h/2; выпирающие — немного за него) и целиком лежит в её
-    высоте; радиус 0.35–0.46 высоты (D83 п.10)."""
-    out = []
-    k = CLOUD_K
-    yc, bv = y0 + h / 2, h / 2
-    for deg, fr, sink, bulge in plan:
-        t = math.radians(deg + rng.uniform(-6, 6))
-        r = h * fr * rng.uniform(0.96, 1.04)
-        pz, py = rz * math.sin(t), bv * math.cos(t)
-        nz, ny = math.sin(t) / rz, math.cos(t) / bv
-        nn = math.hypot(nz, ny)
-        nz, ny = nz / nn, ny / nn
-        e = r * math.hypot(nz, k * ny) * (1 - bulge)  # вынос шара по нормали контура
-        y = min(max(yc + py - ny * e, y0 + r * k), y0 + h - r * k)
-        out.append((front + r * (1 + sink), y, pz - nz * e, r, k))
-    return out
-
-
 # шаг кубиков крон зоны 3: в видео ступени крон мельче блоков стены (f0450: ≈ 30 ступеней на крону пагоды Ø16)
 CROWN3_V = 1.0
 # предел треугольников модели дерева (D83 п.4): проверяет run() у моделей с частью-кроной
@@ -326,70 +291,360 @@ MUSHROOM_TRIS = 3150
 MUSHROOMS = ("GiantTwins", "HugeMushroom", "MushroomStriped")
 
 
+# D84 п.7, «объёмные облака, не блины» (2026-12-05, круг 2). Крона — «цветная капуста», как в видео (f0450 x 455 и
+# x 618: светлая шапка на каждом клубе и тёмные щели по всей кроне): ядро-эллипсоид и ≈ 14 крупных клубов-шаров по
+# видимой оболочке (верх, перед, бока, низ); клуб выпирает за оболочку на CLOUD_PUFF[1] своего радиуса — между
+# клубами щели до ядра. Светотень — в цветах вершин (tone_classes, shade_join): свой верх у каждого клуба.
+# Вынос к трассе — замер видео (камера кадра сравнения canyon_sheet CAMS[3], 2026-12-05):
+# - крона f0450 x 618 (ствол виден: x 619, основание y 428 — ствол у стены, X 38.4–40.5): силуэт 570.5–667 ×
+#   295–359, подбор эллипсоида, круглого в плане (полуось к трассе a = k·b, k 0.6–1.0), срезанного стеной X 40:
+#   просвет 11.5, полудлина b 8.7–8.8, полувысота 5.5, центр за стволом (s −0.4…−2.1: ком «утоплен» в стену),
+#   передний край от ствола 4.9 / 6.0 / 6.6 при k 0.6 / 0.8 / 1.0. Чувствительность — 2.5 px края силуэта на 1 стад
+#   выноса, невязка подбора < 0.1 px;
+# - ближняя низкая крона f0431 x 727–940 × 312–427 (камера f0431 — CAMS[3], сдвинутая по той же кроне x 618 на
+#   dx −0.6…−1.4, dz 13.3–13.8; невязка 2.2 px): при тех же b и полувысоте — центр в 10–11 от ствола, передний край
+#   15–19 от ствола (ось 19–23) — над свободным полом темы (free 28), так нельзя: крона выше 3 — коробка столкновений.
+# Поэтому TreeCloudHigh (просвет 12.3, как x 618) — передний край 6.6 от ствола (k 1: круглая в плане; по кубикам
+# −6.6, ось 31.8), центр оболочки за стволом; TreeCloudLow (просвет 5, как ближняя f0431) — к пределу свободного
+# пола: 9.6 от ствола (ось 28.8 при free 28). Было (круг 1): обе 10.0 — у High вынос в 1.5 раза больше видео.
+# (центр оболочки X от ствола, передний край кроны с клубами от ствола, полудлина вдоль стены с клубами, жёсткий
+# предел к трассе, сужение кверху): оболочка меньше на выступ клуба r·CLOUD_PUFF[1]. Сужение — по силуэту f0450
+# (ширина по высоте сверху вниз, доли наибольшей): у x 618 0.40 / 0.55 / 0.74 / 0.93 / 0.97 / 0.80 — купол сверху,
+# шире всего внизу; у x 455 0.67 / 0.85 / 1.0 / 0.93 / 0.92 / 0.26 — круглый ком.
+CLOUD = {
+    "TreeCloudHigh": (0.4, -7.0, 9.8, -7.4, 0.8),  # полудлина с запасом: самое широкое место — под просветом
+    "TreeCloudLow": (-3.4, -10.0, 9.0, -10.2, 0.15),  # полудлина с запасом: крайний клуб не всегда на оси Z
+}
+# радиус клуба (доля высоты кроны), выступ за оболочку (доля радиуса), видимых клубов: клубы крупные и выпирают на
+# половину радиуса — контур комками (f0450: внизу два клуба по краям), щели между ними до ядра
+CLOUD_PUFF = (0.32, 0.5, 14)
+CLOUD_LOW = 0.42  # центр оболочки по высоте кроны (доля от низа)
+CLOUD_CORE = 0.75  # ядро — доля оболочки: щели между клубами доходят до него
+CLOUD_WALL = 1.4  # крона не заходит в стену (грань стены — 1.6 от ствола)
+
+
+def puff_cloud(cx, yc, cz, ax, hy, az, r, bulge, n_vis, seed, keep, y_lim=None, taper=0.0):
+    """Клубы на оболочке-эллипсоиде (центр cx, yc, cz; полуоси ax, hy, az): точки Фибоначчи на сфере, только видимые
+    (keep(x, y, z) точки оболочки), число точек растёт, пока видимых не станет n_vis. Шар радиуса r (± 10 %) касается
+    оболочки изнутри и выпирает на bulge радиуса (± 30 %: контур комками); y_lim = (низ или None, верх) — шар не выходит
+    за них по высоте; taper — оболочка внизу шире, вверху уже на эту долю (облако: широкий низ, купол сверху).
+    Возвращает [(x, y, z, r)]."""
+    rng = np.random.default_rng(seed)
+    n = n_vis
+    while True:
+        pts = []
+        for i in range(n):
+            uy = 1 - 2 * (i + 0.5) / n
+            rr = math.sqrt(max(1 - uy * uy, 0.0))
+            a = i * math.pi * (3 - math.sqrt(5)) + seed
+            ux, uz = rr * math.cos(a), rr * math.sin(a)
+            wz = 1 - taper * uy
+            sx, sy, sz = cx + ax * ux, yc + hy * uy, cz + az * wz * uz
+            if keep(sx, sy, sz):
+                pts.append((ux, uy, uz, sx, sy, sz))
+        if len(pts) >= n_vis or n > 8 * n_vis:
+            break
+        n += 1
+    out = []
+    for ux, uy, uz, sx, sy, sz in pts:
+        nx, ny, nz = ux / ax, uy / hy, uz / az
+        nn = math.sqrt(nx * nx + ny * ny + nz * nz)
+        nx, ny, nz = nx / nn, ny / nn, nz / nn
+        rb = r * rng.uniform(0.85, 1.12)
+        d = rb * (1 - bulge * rng.uniform(0.7, 1.3))
+        x, y, z = sx - nx * d, sy - ny * d, sz - nz * d
+        if y_lim:
+            y = min(y if y_lim[0] is None else max(y, y_lim[0] + rb), y_lim[1] - rb)
+        out.append((x, y, z, rb))
+    return out
+
+
 def cloud_tree(name, clear, top):
-    """Дерево-«облако» (D83 п.10, D84 п.7): круглая пышная крона из 7 шаров по контуру и ядра, низ круглый (клубами);
-    ширина ≈ 17.5 вдоль стены, вынос к оси 8.5 от ствола, высота top − clear; ствол ≈ 1 блок у самой стены. Начало — у
-    ствола; ствол стоит на 1.6 от стены (+X), крона в стену не заходит (обрезка X ≤ 1.4)."""
+    """Дерево-«облако» (D83 п.10, D84 п.7): объёмная круглая крона-«капуста» — ядро и ≈ 14 клубов по видимой оболочке
+    (CLOUD, CLOUD_PUFF); ствол ≈ 1 блок у самой стены. Начало — у ствола; ствол стоит на 1.6 от стены (+X), крона в
+    стену не заходит (X ≤ CLOUD_WALL), к трассе — не дальше предела оболочки."""
     v = CROWN3_V
     h = top - clear
-    M = Model(3, name, v, 11.5, top + 1, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
+    M = Model(3, name, v, 11.5, top + 1, {1: ("Crown", CROWN3_PART), 2: ("Trunk", "2F0913")})
+    # решётка по X сдвинута на 0.4: задняя грань кубиков кроны — ровно на CLOUD_WALL (1.4, в 0.2 от грани стены), а не
+    # на 1.0 (круг 1: крона кончалась в 0.6–0.7 от стены)
+    M.vox.lo[0] += 0.4
+    M.vox.hi[0] += 0.4
     M.b(-1.33, 1.33, 0, clear + 2.0, -1.33, 1.33, 2)
-    back = lambda X, Y, Z: X <= 1.4  # noqa: E731 — крона не заходит в стену
-    rng = np.random.default_rng(int(clear * 10))
-    front, rz = -8.5, CLOUD_RZ
-    # ядро-эллипсоид заполняет щели между шарами, контур дают шары
-    M.s(AND(ell(-2.6, clear + h * 0.5, 0.0, 5.4, h / 2 * CLOUD_CORE, rz * CLOUD_CORE), back), 1)
-    balls(M, cloud_balls(front, clear, h, rz, rng), 1, (back,))
+    cx, reach, half, front, taper = CLOUD[name]
+    r = h * CLOUD_PUFF[0]
+    p = r * CLOUD_PUFF[1]
+    # полуоси оболочки: с клубами — до reach и half (по Z — в самом широком месте суженной оболочки)
+    u = np.linspace(-1, 1, 401)
+    ax, az = cx - reach - p, (half - p) / float(np.max(np.sqrt(1 - u * u) * (1 - taper * u)))
+    # центр оболочки ниже середины: нижние клубы уходят под просвет и срезаются по нему — низ кроны широкий и ровный
+    # (f0450 x 618: ширина у низа 0.8 от наибольшей), верх — купол из верхних клубов
+    yc = clear + h * CLOUD_LOW
+    hy = top - p - yc
+    clip = lambda X, Y, Z: (X <= CLOUD_WALL) & (X >= front) & (Y >= clear)  # noqa: E731 — не в стену и не в пол трассы
+    core = (cx, yc, 0.0, ax * CLOUD_CORE, hy * CLOUD_CORE, az * CLOUD_CORE)
+    M.s(AND(ell(*core), clip), 1)
+    puffs = puff_cloud(cx, yc, 0.0, ax, hy, az, r, CLOUD_PUFF[1], CLOUD_PUFF[2], int(clear * 10) + 2,
+                       keep=lambda x, y, z: x <= CLOUD_WALL - 0.5, y_lim=(None, top), taper=taper)
+    balls(M, [(x, y, z, rb, 1.0) for x, y, z, rb in puffs], 1, (clip,))
+    M.bands = [(clear, top)]  # светотень: крона по высоте — один ком
+    M.prims = [core] + [(x, y, z, rb, rb, rb) for x, y, z, rb in puffs]
     return M
 
 
 # ярусы «пагоды» (D84 п.7: «круглые шары, не конусы-пагоды»; замер f0450 2026-12-05 — маска розового по рядам и
 # кроп кадра): дерево уступа x 710–785 — 3 шара 70 : 50 : 30 px (1 : 0.71 : 0.43), высота шара 0.64–0.7 ширины, между
 # шарами тёмные перехваты; дерево x 524–623 — 97 : 70 : 32 px (1 : 0.72 : 0.33), средний и верхний шар 0.76–0.84.
-# Было 16 : 13.4 : 9.8 (1 : 0.84 : 0.61) — ширины почти равны, стопка читалась конусом. Теперь 1 : 0.71 : 0.4,
-# шар 0.72 ширины, наплыв мал (0.8 и 0.5) — перехваты между шарами видны с трассы.
-# (ширина, высота шара, клубов по кругу, наплыв на нижний шар)
-PAGODA_TIERS = ((15.0, 10.8, 4, 0.0), (10.6, 7.6, 4, 0.8), (6.0, 4.4, 3, 0.5))
+# Ширины 1 : 0.71 : 0.4, шар 0.72 ширины, наплыв мал (0.8 и 0.5) — перехваты между шарами видны с трассы.
+# Круг 2: ярус — круглый шар (эллипсоид ширина × высота, без сплющенных клубов по ободу: они давали горизонтальные
+# «плиты» и отвесный бок), по верхней половине и экватору — небольшие клубы, выпирают на PAGODA_PUFF[1] радиуса.
+# (ширина, высота шара, видимых клубов, наплыв на нижний шар)
+PAGODA_TIERS = ((15.0, 10.8, 7, 0.0), (10.6, 7.6, 5, 0.8), (6.0, 4.4, 3, 0.5))
 PAGODA_STEM = 3.0  # просвет ствола под нижним ярусом
+PAGODA_PUFF = (0.28, 0.3, 1.5)  # радиус клуба (доля высоты яруса), выпирает (доля радиуса), наименьший радиус
 # шаг кубиков пагоды: крупнее, чем у облака, — 3 яруса шаров при шаге 1.0 давали до ≈ 1 800 треугольников (D83 п.4)
 PAGODA_V = 1.1
 
 
-def cloud_tier(y0, D, H, n, rng):
-    """Ярус пагоды — приплюснутый круглый ком из шаров (D83 п.10): ядро-эллипсоид, n шаров по кругу на середине
-    высоты (комковатый обод), шар-купол сверху и шар снизу (верх и низ круглые — между ярусами перехват).
-    y0 — низ яруса, D — ширина, H — высота. Возвращает [(x, y, z, r, k)]."""
-    R = D / 2
-    rc = R * 0.82
-    out = [(0.0, y0 + H / 2, 0.0, rc, 0.46 * H / rc)]  # ядро
-    a0 = rng.uniform(0, 2 * math.pi)
-    for i in range(n):
-        a = a0 + 2 * math.pi * i / n + rng.uniform(-0.15, 0.15)
-        rb = R * 0.46 * rng.uniform(0.94, 1.06)
-        d = R - rb
-        y = y0 + H * rng.uniform(0.46, 0.54)
-        out.append((math.cos(a) * d, y, math.sin(a) * d, rb, min(1.0, 0.36 * H / rb)))
-    rt = R * 0.56
-    out.append((rng.uniform(-0.4, 0.4), y0 + H * 0.58, rng.uniform(-0.4, 0.4), rt, 0.42 * H / rt))  # купол
-    rl = R * 0.5
-    out.append((0.0, y0 + H * 0.38, 0.0, rl, 0.38 * H / rl))  # круглый низ
+def pagoda_tree():
+    """Дерево-«пагода» из шаров (D83 п.10, D84 п.7, f0450): 3 круглых шара друг на друге, ширины 15 : 10.6 : 6
+    (1 : 0.71 : 0.4) с перехватами, на шарах — клубы; контур — стопка шаров, не конус. Короткий ствол."""
+    v = PAGODA_V
+    top = PAGODA_STEM + sum(t[1] - t[3] for t in PAGODA_TIERS)
+    M = Model(3, "TreePagoda", v, 8.6, top + 1, {1: ("Crown", CROWN3_PART), 2: ("Trunk", "2F0913")})
+    M.b(-1.33, 1.33, 0, PAGODA_STEM + 2.0, -1.33, 1.33, 2)
+    y = PAGODA_STEM
+    M.bands, M.prims = [], []  # светотень: у каждого яруса свой светлый верх и тёмный низ
+    M.classes = 3  # 3 шара с клубами: при 6 тонах ≈ 1 800 треугольников, при 4 — 1 560 (D83 п.4)
+    # пагоду видно снизу — много нижних граней: без растяжки в кадре f0450 низ / верх яркости ≈ видео (0.77)
+    M.stretch = 1.0
+    for i, (D, H, n, lap) in enumerate(PAGODA_TIERS):
+        y -= lap
+        R, yc = D / 2, y + H / 2
+        r = max(H * PAGODA_PUFF[0], PAGODA_PUFF[2])
+        p = r * PAGODA_PUFF[1]
+        core = (0.0, yc, 0.0, R - p, H / 2 - p * 0.5, R - p)
+        M.s(ell(*core), 1)
+        puffs = puff_cloud(0.0, yc, 0.0, R - p, H / 2 - p, R - p, r, PAGODA_PUFF[1], n, 31 + i,
+                           keep=lambda x, yy, z, yc=yc, H=H: yy >= yc - H * 0.12, y_lim=(y, y + H))
+        balls(M, [(x, yy, z, rb, 1.0) for x, yy, z, rb in puffs], 1)
+        M.bands.append((y, y + H))
+        M.prims += [core] + [(x, yy, z, rb, rb, rb) for x, yy, z, rb in puffs]
+        y += H
+    return M
+
+
+# ---- светотень в цветах вершин (D84 п.7) ---------------------------------------------------------------------------
+
+# Свет зоны 3 почти весь рассеянный (OutdoorAmbient белый, Brightness 0.3): грани разной ориентации в Studio одного
+# цвета, крона читается плоским диском. Светотень запекается в цвета вершин (как у этажей башни, BUGS.md: цвет вершин
+# × Color MeshPart, BYTE_COLOR, FBX colors_type SRGB; у этажей в вершинах и оттенки палитры): у каждого клуба светлая
+# бледная верхушка, низ клуба и щели между клубами — тёмные насыщенные.
+# Замер видео f0450 (маска розового, кроны у пола x 455 и x 618, 2026-12-05): разница светлого и тёмного — прежде
+# всего в бледности (G), R почти постоянен. Тона по долям яркости (среднее двух крон, sRGB):
+CROWN3_VIDEO = (  # (середина доли, R, G, B)
+    (0.05, 0.652, 0.107, 0.458),  # 0–10 %: щели
+    (0.20, 0.749, 0.182, 0.561),  # 10–30 %: низ клубов
+    (0.40, 0.805, 0.279, 0.643),
+    (0.60, 0.834, 0.326, 0.682),
+    (0.80, 0.835, 0.390, 0.713),
+    (0.95, 0.850, 0.462, 0.756),  # 90–100 %: верхушки клубов, бледные
+)
+# Studio (кадр z3_base, крона EA51B6 под LegoSquares): на экране в среднем 0.84 × Color (светлые клетки текстуры
+# ≈ 1.0, тёмные 0.68). Значит Color × цвет вершины = видео / 0.84. Серый множитель ≤ 1 только темнит — бледной
+# верхушки им не сделать (круг 1: верх G 0.29 при 0.42 в видео), поэтому Color меша — самый светлый тон (верхушка,
+# видео / 0.84 = FF8CE7), а темнее и насыщеннее вниз — цветом вершин (G падает быстрее R). Part-версия и кусты
+# остаются EA51B6 (без цветов вершин).
+CROWN3_STUDIO = 0.84
+CROWN3_COLOR = "FF8CE7"
+# Color части меша в игре (сверка в Studio Play 2026-12-05: с FF8CE7 крона в кадре D257B3 при видео C7409D — G +23,
+# B +22); цвета вершин считаются от CROWN3_COLOR, на экране — CROWN3_PART × цвет вершины.
+CROWN3_PART = "F267CB"
+SHADED = {"TreeCloudHigh": 1.6, "TreeCloudLow": 1.6, "TreePagoda": None}  # модель → X стены за кроной (окклюзия)
+# Тон кубика кроны (круг 2): высота в своём клубе (верхушка светлая), высота в кроне или ярусе, окклюзия (щели между
+# клубами, перехваты, у стены темнее); у грани — ещё её ориентация. Кубики делятся на SHADE["classes"] тонов по
+# долям, грани склеиваются только внутри своего тона — у грани один цвет (как блоки в видео: светлая шапка клуба,
+# тёмная щель), без размытых переходов по длинным граням.
+SHADE = {
+    "puff": 0.7,  # вес высоты кубика в своём клубе: светлая шапка и тёмный низ у каждого клуба
+    "crown": 0.25,  # вес высоты в кроне (ярусе): нижняя треть кроны в видео насыщеннее
+    "ao": 0.6,  # вес окклюзии
+    "up": 0.25,  # грань вверх светлее
+    "down": 0.3,  # грань вниз темнее
+    "sigma": 1.0,  # размытие занятости кубиков, стад: щели масштаба клуба
+    "classes": 5,  # тонов кубиков: больше — мельче грани и больше треугольников (6 — до 1 550 у TreeCloudLow)
+    # растяжка ранга от середины: в кадре видны в основном боковые грани среднего тона, а у Studio своя рябь
+    # LegoSquares (p5 / p95 яркости 0.71 у ровной кроны) — светотени нужен свой размах p5 / p95 ≈ 0.5–0.55 (видео 0.47
+    # вместе с рябью: ln 0.47² − ln 0.71² → 0.51)
+    "stretch": 1.4,
+}
+CLASS0 = 100  # материал кубиков кроны тона k в сетке — CLASS0 + k
+
+
+def crown3_palette():
+    """Цвета вершин по доле: [(доля, (r, g, b))] — видео / CROWN3_STUDIO / Color меша, не больше 1; концы 0 и 1 —
+    продолжение крайних отрезков таблицы."""
+    base = C.rgb(CROWN3_COLOR)
+    pal = [(q, [min(1.0, c / CROWN3_STUDIO / b) for c, b in zip(rgb, base)]) for q, *rgb in CROWN3_VIDEO]
+    (q0, a), (q1, b) = pal[0], pal[1]
+    lo = [min(1.0, max(0.0, x - (y - x) * q0 / (q1 - q0))) for x, y in zip(a, b)]
+    (q0, a), (q1, b) = pal[-2], pal[-1]
+    hi = [min(1.0, max(0.0, y + (y - x) * (1 - q1) / (q1 - q0))) for x, y in zip(a, b)]
+    return [(0.0, tuple(lo))] + [(q, tuple(c)) for q, c in pal] + [(1.0, tuple(hi))]
+
+
+def _blur(a, sigma, step):
+    """Гауссово размытие 3D-массива по осям (свёртка сдвигами, края — нули)."""
+    rad = int(math.ceil(3 * sigma / step))
+    ks = np.exp(-0.5 * (np.arange(-rad, rad + 1) * step / sigma) ** 2)
+    ks /= ks.sum()
+    for ax in range(3):
+        p = np.pad(a, [(rad, rad) if i == ax else (0, 0) for i in range(3)])
+        out = np.zeros_like(a)
+        n = a.shape[ax]
+        for j, k in enumerate(ks):
+            sl = [slice(None)] * 3
+            sl[ax] = slice(j, j + n)
+            out += k * p[tuple(sl)]
+        a = out
+    return a
+
+
+def density_at(g, wall_x, pts, step=0.5):
+    """Плотность занятости модели (доля твёрдого вокруг точки) в точках pts [N × 3] (оси игры): кубики сетки g на
+    решётке шага step, размытые гауссом SHADE["sigma"]; стена (X ≥ wall_x) — твёрдая."""
+    pad = 4 * SHADE["sigma"]
+    axes, idx = [], []
+    for a in range(3):
+        e = g.e[a]
+        c = np.arange(e[0] - pad + step / 2, e[-1] + pad, step)
+        axes.append(c)
+        idx.append(np.searchsorted(e, c) - 1)
+    inside = [(i >= 0) & (i < g.shape[a]) for a, i in enumerate(idx)]
+    sub = g.mat[np.ix_(*[np.clip(i, 0, g.shape[a] - 1) for a, i in enumerate(idx)])] > 0
+    occ = (sub & inside[0][:, None, None] & inside[1][None, :, None] & inside[2][None, None, :]).astype(float)
+    if wall_x is not None:
+        occ[axes[0] >= wall_x, :, :] = 1.0
+    den = _blur(occ, SHADE["sigma"], step)
+    f = np.stack([(pts[:, a] - axes[a][0]) / step for a in range(3)], 1)
+    i = np.clip(np.floor(f).astype(int), 0, np.array(den.shape) - 2)
+    u = np.clip(f - i, 0, 1)
+    out = np.zeros(len(pts))
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (u[:, 0] if dx else 1 - u[:, 0]) * (u[:, 1] if dy else 1 - u[:, 1]) * (u[:, 2] if dz else 1 - u[:, 2])
+                out += w * den[i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz]
     return out
 
 
-def pagoda_tree():
-    """Дерево-«пагода» из шаров (D83 п.10, D84 п.7, f0450): 3 круглых кома из шаров друг на друге, ширины
-    15 : 10.6 : 6 (1 : 0.71 : 0.4) с перехватами; контур — стопка шаров, не конус. Короткий ствол."""
-    v = PAGODA_V
-    top = PAGODA_STEM + sum(t[1] - t[3] for t in PAGODA_TIERS)
-    M = Model(3, "TreePagoda", v, 8.6, top + 1, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
-    M.b(-1.33, 1.33, 0, PAGODA_STEM + 2.0, -1.33, 1.33, 2)
-    rng = np.random.default_rng(31)
-    y = PAGODA_STEM
-    for D, H, n, lap in PAGODA_TIERS:
-        y -= lap
-        balls(M, cloud_tier(y, D, H, n, rng), 1)
-        y += H
-    return M
+def _smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def tone_classes(M, g, crown_mat, wall_x):
+    """Тон кубиков кроны и деление на SHADE["classes"] тонов: поверхностные кубики кроны в сетке g перекрашиваются в
+    CLASS0 + k (k — тон по долям, 0 — самый тёмный). Тон: высота кубика в клубе M.prims, где он глубже всего
+    (верхушка светлая, низ тёмный), высота в кроне или ярусе M.bands, окклюзия (плотность кубиков вокруг: выше в щелях
+    и перехватах, у стены). Возвращает {материал: средний тон}."""
+    crown = g.mat == crown_mat
+    solid = g.mat > 0
+    surf = np.zeros_like(crown)
+    for a in range(3):
+        for d in (-1, 1):
+            nb = np.roll(solid, -d, axis=a)
+            edge = [slice(None)] * 3
+            edge[a] = -1 if d == 1 else 0
+            nb[tuple(edge)] = False
+            surf |= crown & ~nb
+    ii = np.argwhere(surf)
+    pts = np.stack([g.c[a][ii[:, a]] for a in range(3)], 1)
+    P = np.array(M.prims, float)
+    e = np.sqrt(sum(((pts[:, None, a] - P[None, :, a]) / P[None, :, 3 + a]) ** 2 for a in range(3)))
+    k = np.argmin(e, 1)
+    t_puff = (pts[:, 1] - (P[k, 1] - P[k, 4])) / (2 * P[k, 4])
+    bands = np.array(M.bands, float)
+    bi = np.argmin(np.where((pts[:, 1:2] >= bands[None, :, 0]) & (pts[:, 1:2] <= bands[None, :, 1]), 0.0,
+                            np.minimum(np.abs(pts[:, 1:2] - bands[None, :, 0]), np.abs(pts[:, 1:2] - bands[None, :, 1]))), 1)
+    t_crown = np.clip((pts[:, 1] - bands[bi, 0]) / (bands[bi, 1] - bands[bi, 0]), 0, 1)
+    den = density_at(g, wall_x, pts)
+    lo, hi = np.percentile(den, [20, 95])
+    shut = np.clip((den - lo) / max(hi - lo, 1e-6), 0, 1)
+    tone = SHADE["puff"] * _smooth(0.2, 0.95, t_puff) + SHADE["crown"] * t_crown - SHADE["ao"] * shut
+    K = M.classes or SHADE["classes"]
+    edges = np.percentile(tone, np.linspace(0, 100, K + 1)[1:-1])
+    cls = np.searchsorted(edges, tone)
+    g.mat[ii[:, 0], ii[:, 1], ii[:, 2]] = CLASS0 + cls
+    return {CLASS0 + c: float(tone[cls == c].mean()) for c in range(K) if (cls == c).any()}
+
+
+def shade_join(objs, tones, name, wall_x, stretch=None):
+    """Цвет граней кроны по тону: тон кубика (tones — {материал: тон}) + ориентация грани; ранг тона по площади
+    видимых граней → цвет по таблице видео crown3_palette (у грани один цвет: атрибут «Col», BYTE_COLOR на углах,
+    sRGB). Рёбра между гранями разной нормали разрезаются: в Roblox цвет — на вершине (BUGS.md). Части тонов
+    сливаются в один объект name. Возвращает (объект, (min, p5, медиана, p95, max) яркости Rec. 709 по площади
+    видимых граней)."""
+    import bmesh
+    import bpy
+
+    faces = []  # (объект, индекс грани, тон, площадь, видима)
+    for m, ob in objs.items():
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.normal_update()
+        cut = [ed for ed in bm.edges
+               if len(ed.link_faces) != 2 or ed.link_faces[0].normal.dot(ed.link_faces[1].normal) < 0.999]
+        bmesh.ops.split_edges(bm, edges=cut)
+        bm.to_mesh(ob.data)
+        bm.free()
+        for poly in ob.data.polygons:
+            ny = poly.normal.z  # Blender Z — вверх в игре
+            t = tones[m] + SHADE["up"] * max(ny, 0.0) - SHADE["down"] * max(-ny, 0.0)
+            vis = not (wall_x is not None and -poly.normal.x > 0.9 and -poly.center.x > wall_x - 0.4)
+            faces.append((ob, poly.index, t, poly.area, vis))
+    vis = [f for f in faces if f[4]]
+    order = sorted(vis, key=lambda f: f[2])
+    tot = sum(f[3] for f in order)
+    ts, rs, acc = [], [], 0.0
+    for f in order:
+        ts.append(f[2])
+        rs.append((acc + f[3] / 2) / tot)
+        acc += f[3]
+    pal = crown3_palette()
+    qs = [q for q, _ in pal]
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]  # noqa: E731
+    vals, ws = [], []
+    for ob in objs.values():
+        col = ob.data.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+    for ob, pi, t, area, v in faces:
+        r = min(max(0.5 + (float(np.interp(t, ts, rs)) - 0.5) * (stretch or SHADE["stretch"]), 0.0), 1.0)
+        c = tuple(float(np.interp(r, qs, [p[1][j] for p in pal])) for j in range(3))
+        poly = ob.data.polygons[pi]
+        col = ob.data.color_attributes["Col"]
+        for li in poly.loop_indices:
+            col.data[li].color_srgb = (c[0], c[1], c[2], 1.0)
+        if v:
+            vals.append(lum(c))
+            ws.append(area)
+    # слить тона в один объект
+    obs = list(objs.values())
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in obs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.join()
+    out = obs[0]
+    out.name = name
+    out.data.name = name
+    out.data.color_attributes.active_color = out.data.color_attributes["Col"]
+    out.data.color_attributes.render_color_index = 0
+    vals, ws = np.array(vals), np.array(ws)
+    o = np.argsort(vals)
+    cw = np.cumsum(ws[o]) / ws.sum()
+    pct = [float(vals[o][min(np.searchsorted(cw, q), len(vals) - 1)]) for q in (0.05, 0.5, 0.95)]
+    return out, (round(float(vals.min()), 3), round(pct[0], 3), round(pct[1], 3), round(pct[2], 3),
+                 round(float(vals.max()), 3))
 
 
 def bush3(name, w, h, color):
@@ -633,8 +888,20 @@ def run(repo, sheets, zones, only=None):
             C.reset()
             g = M.vox.grid()
             names = {k: f"Plant{zone}_{M.name}_{p[0]}" for k, p in M.parts.items()}
+            tones = None
+            if M.name in SHADED:
+                # D84 п.7: светотень кроны — в цветах вершин (свет зоны рассеянный, грани иначе одного цвета); кубики
+                # кроны делятся на тона, грани склеиваются внутри тона
+                kc = next(k for k, p in M.parts.items() if p[0] == "Crown")
+                tones = tone_classes(M, g, kc, SHADED[M.name])
+                names.update({m: f"{names[kc]}_t{m - CLASS0}" for m in tones})
             quads = C.faces(g, skip={(1, -1)})
             objs = C.build_objects(C.polygons(quads), names)
+            shade = None
+            if tones:
+                objs[kc], shade = shade_join({m: objs.pop(m) for m in tones}, tones, names[kc], SHADED[M.name],
+                                           M.stretch)
+                print(f"SHADE {M.name} min/p5/p50/p95/max={shade}")
             fname = f"Plant{zone}_{M.name}.fbx"
             path = os.path.join(prev_dir if M.preview else out_dir, fname)
             obs = [objs[k] for k in sorted(objs)]
@@ -658,6 +925,9 @@ def run(repo, sheets, zones, only=None):
                                        "material": "Plastic", "variant": "LegoSquares",
                                        "center": [round(float(x), 3) for x in c], "size": [round(float(x), 3) for x in s],
                                        "tris": C.tris(o)})
+                if shade and M.parts[k][0] == "Crown":
+                    # яркость цвета вершин по площади: min, p5, медиана, p95, max
+                    entry["parts"][-1]["vertexColors"] = list(shade)
             if M.name == "Rocks":
                 entry["colorVariants"] = {"Beige": ["B18744", "8C5313"], "Sand": ["BD8529", "995A06"],
                                           "Olive": ["694811", "522901"]}
