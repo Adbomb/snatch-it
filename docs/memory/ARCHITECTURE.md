@@ -1112,6 +1112,11 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   — воздушная перспектива; Atmosphere сама вглубь почти не меняет медианы), в конце ступенчатая перемычка на всю высоту.
   Хвост длинной зоны — `Canyon.BuildTail`; тот же хвост в конце настоящей трассы — `WorldBuilder.buildTrackEnd`
   (если последняя зона карты — каньон; `Long.TrackEndFar` = 480). Проверка — `scripts/lune/check_canyon.luau` п.8.
+  D87 п.5 (2026-12-05): у места растения необязательный `scale` (`canyon_plants.json` → `PlantPlace.scale`,
+  `CanyonMeshes.Place(…, scale)`); у накладок стены `patches.band` — только полоса этой высоты под подтёками; у
+  частиц `Particles.soft` — оболочки от ядра к ореолу (мягкий край, ×soft деталей на шарик). Небеса — PNG из
+  `scripts/sky/zone_skyboxes.py` с `gain` (текстура = цель × gain, подобрано по кадрам Studio Play), id — в
+  `ZoneAtmosphere.SkyIds`; подбор света — `CanyonLong` + `CanyonCam <uid> N long` и медианы участков против кадра видео.
 - Зоны 5–12 (D84 п.9): тема — модуль `World/CanyonZones/Zone<N>` (`{ Theme }`, без require CanyonThemes),
   `CanyonThemes` подключает их циклом; свои растения — `Theme.plantModels`, общие детали — `CanyonPlants.Kit`.
 - Размытие дали (D84 п.4): профиль `ZoneAtmosphere.Depth`, у клиента свой `DepthOfFieldEffect` «ZoneDepth»; на
