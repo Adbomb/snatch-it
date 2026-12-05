@@ -108,7 +108,7 @@ end
 
 -- Грани скайбоксов зон 1–4: «rbxassetid://<id>» после загрузки файлов
 -- assets/textures/sky/zone<N>/z<N>_<грань>.png (scripts/sky/zone_skyboxes.py). Пустая строка — не загружено.
--- загружены 2026-12-04 (upload_image, assets/textures/sky/zone<N>/z<N>_<Грань>.png)
+-- загружены 2026-12-04, зона 3 — 2026-12-05 (upload_image, assets/textures/sky/zone<N>/z<N>_<Грань>.png)
 ZoneAtmosphere.SkyIds = {
 	[1] = {
 		SkyboxBk = "rbxassetid://97277538696965",
@@ -127,12 +127,12 @@ ZoneAtmosphere.SkyIds = {
 		SkyboxUp = "rbxassetid://122537392180141",
 	},
 	[3] = {
-		SkyboxBk = "rbxassetid://101498753596438",
-		SkyboxDn = "rbxassetid://109028568913821",
-		SkyboxFt = "rbxassetid://75481197823241",
-		SkyboxLf = "rbxassetid://98724272862564",
-		SkyboxRt = "rbxassetid://85743661527314",
-		SkyboxUp = "rbxassetid://108752781811312",
+		SkyboxBk = "rbxassetid://94867039223233",
+		SkyboxDn = "rbxassetid://108729513784393",
+		SkyboxFt = "rbxassetid://128319144249048",
+		SkyboxLf = "rbxassetid://85509629209974",
+		SkyboxRt = "rbxassetid://87052134450646",
+		SkyboxUp = "rbxassetid://108080408220405",
 	},
 	[4] = {
 		SkyboxBk = "rbxassetid://99874372110245",
