@@ -139,8 +139,15 @@
   `Config/CreatureRigs`) → `World/Models/MonsterFloor.Build(itemId, tier)` (общий тёмный скелет, облицовка по семье,
   свои меши существа через `World/MonsterParts`) + комната зоны `World/Models/ZoneRooms`; предпросмотр —
   `World/ShowcasePreview` (режимы `monsters`, `mtower`). К башне (`TowerBuilder`) не подключено.
+- Трасса 40 зон (D76, D86): зона = ступень биома. `GameConfig.Biomes` — 10 биомов (босс, цвета, смайлик; номер биома =
+  `Items.boss`, `Progression.Bosses`, `BossLoot`, `IncomeK`, `throw.bosses` Z<биом>, `roof`); `GameConfig.Zones` —
+  зоны карты (`MapZones` = 12: поля биома + `biome`, `stage`, имя «Свалка II»). Пороги 40 зон —
+  `Progression.ZoneStrength`, цены Бума 40 зон — `Catch.Boom` (Турбо ×2, Мега ×3), в продаже `Catch.Levels` = 12
+  уровней = зон. `ThrowRules.Biome/StageOf(зона)`; удача × `Throw.StageLuck`, шанс босса `Throw.StageBoss` по ступени.
+  Профиль schema 6: `CatchRules.MigrateToZones` (Ловибум уровня-биома N → зона 4N − 3) в `DataService` до Normalize.
+  Старый цикл (OldLoop) по-прежнему считает «зона N = босс N» через `GameConfig.Biomes`.
 - Бросок вдаль (D75, идёт по шагам `docs/D75_PLAN.md`): числа — `Config/Throw` (метры, шкала, удача, босс, продажа,
-  `IncomeK` по зонам); правила — `Shared/ThrowRules`: `Metres`/`Mark`/`Landing` (трасса), `ScalePosition`/`Quality`/
+  `IncomeK` по биомам); правила — `Shared/ThrowRules`: `Metres`/`Mark`/`Landing`/`Biome`/`StageOf` (трасса), `ScalePosition`/`Quality`/
   `PressTime` (шкала на времени сервера), `Distance`/`Luck`/`SuggestLevel`, `CreatureWeights`/`FloorWeights`/`Roll…`/
   `IsBoss`/`Chance`/`OneIn` (розыгрыш), `Income`/`BossIncome`/`SellPrice`, `SameFloor`/`HasFloor`/`AutoSell`.
   Сервер — `Services/ThrowService`: `Start` (отказы: обучение, ночь, руки, площадка `MapLayout.ThrowPad`, запас, 5 мест)
@@ -561,7 +568,7 @@
 - Босс 2 (D42, D43): `Config/Boss2TraderRig` (12 частей, 13 поз с теми же именами — `boss2_trader.py -- . <превью>
   rig`), `BossModels[2]` (карты Head/Body/Limbs, `TRADER_MESHES` пусто до импорта). Скелеты по номеру зоны — `RIGS`
   в BossService и BossAnimController (боссов без скелета нет на карте, их предметы без боя только в Studio).
-  `BossService.Height` — рост по скелету (полоска HP над макушкой), сообщения боя — с `GameConfig.Zones[i].boss`.
+  `BossService.Height` — рост по скелету (полоска HP над макушкой), сообщения боя — с `GameConfig.Biomes[i].boss`.
 - Босс 4 «Сфинкс-лежебока» (интеграция 2026-11-12, решения D57 ещё нет — владелец запретил править DESIGN.md):
   клипы вместо поз. `scripts/boss4_to_luau.py` из `assets/models/Boss4_Sphinx.{rig,anim,colors}.json` пишет
   `Config/Boss4SphinxRig` (27 частей, 13 поз, `Clips`) и `Config/Boss4SphinxClips/<Клип>` (10 модулей, ≤ 85 тыс.
