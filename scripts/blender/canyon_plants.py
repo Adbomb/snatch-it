@@ -325,6 +325,9 @@ def cloud_balls(front, y0, h, rz, rng, plan=CLOUD_BALLS):
 CROWN3_V = 1.0
 # предел треугольников модели дерева (D83 п.4): проверяет run() у моделей с частью-кроной
 CROWN_TRIS = 1500
+# предел треугольников гриба (D84 п.6: грибы — не кроны, ~3 000; допуск 5 %: GiantTwins 3 014)
+MUSHROOM_TRIS = 3150
+MUSHROOMS = ("GiantTwins", "HugeMushroom", "MushroomStriped")
 
 
 def cloud_tree(name, clear, top):
@@ -635,6 +638,8 @@ def run(repo, sheets, zones, only=None):
             if any(p[0] == "Crown" for p in M.parts.values()) and n_tris > CROWN_TRIS:
                 # D83 п.4: дерево — до ~1 500 треугольников; крупнее шаг кубика или меньше мелких клубов
                 raise RuntimeError(f"{M.name}: {n_tris} треугольников > {CROWN_TRIS} (D83 п.4)")
+            if M.name in MUSHROOMS and n_tris > MUSHROOM_TRIS:
+                raise RuntimeError(f"{M.name}: {n_tris} треугольников > {MUSHROOM_TRIS} (D84 п.6)")
             C.export_fbx(obs, path)
             allv = np.array([(-v.co.x, v.co.z, v.co.y) for o in obs for v in o.data.vertices])
             lo, hi = allv.min(0), allv.max(0)

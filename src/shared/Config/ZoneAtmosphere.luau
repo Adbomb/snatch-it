@@ -80,6 +80,8 @@ export type Profile = {
 	}?,
 	ColorCorrection: { TintColor: Color3?, Brightness: number?, Contrast: number?, Saturation: number? }?,
 	Bloom: { Intensity: number?, Size: number?, Threshold: number? }?,
+	-- размытие дальнего плана (D84 п.4): DepthOfFieldEffect этого клиента; ближний план резкий (NearIntensity 0)
+	Depth: { FocusDistance: number, InFocusRadius: number, FarIntensity: number }?,
 	Aurora: boolean?,
 	-- небо по видео (сверху вниз) — цель калибровки; clouds — облака Terrain; skybox — грани Sky зоны (SkyIds);
 	-- celestial — свойства этого Sky (солнце, луна, звёзды движка); paintedClouds — облака нарисованы на гранях:
@@ -101,6 +103,10 @@ local ZoneAtmosphere = {}
 ZoneAtmosphere.Fade = 1.5 -- секунд на переход света
 -- скайбоксы-градиенты зон 1–4 (D82 п.1): общий выключатель; зона без всех шести id и так остаётся с небом места
 ZoneAtmosphere.SkyboxEnabled = true
+-- D84 п.4: лёгкое размытие только дальнего плана (каньоны зон 1–4, как мягкость видео); на низкой графике выключено —
+-- уровень графики игрока (UserGameSettings.SavedQualityLevel) ниже DepthMinQuality; «Автоматически» — включено
+ZoneAtmosphere.DepthMinQuality = 5
+ZoneAtmosphere.DepthDefault = { FocusDistance = 60, InFocusRadius = 60, FarIntensity = 0.18 }
 
 local function hex(h: string): Color3
 	return Color3.fromHex(h)
@@ -180,6 +186,7 @@ ZoneAtmosphere.Profiles = {
 		Atmosphere = { Color = hex("D8EFD0"), Decay = hex("0F88DA"), Density = 0.22, Offset = 0, Haze = 0.6, Glare = 0 },
 		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
 		Bloom = { Intensity = 0.7, Size = 40, Threshold = 0.75 },
+		Depth = ZoneAtmosphere.DepthDefault,
 		Sky = {
 			gradient = {
 				hex("0068C7"),
@@ -257,6 +264,7 @@ ZoneAtmosphere.Profiles = {
 			Glare = 0,
 		},
 		Bloom = { Intensity = 0.6, Size = 48, Threshold = 0.9 }, -- D83 п.10: мягкое свечение, светлый пол не пересвечен
+		Depth = ZoneAtmosphere.DepthDefault,
 		ColorCorrection = { Saturation = 0.15, Contrast = 0, Brightness = 0.06, TintColor = Color3.new(1, 1, 1) },
 		Sky = {
 			gradient = {
@@ -318,6 +326,7 @@ ZoneAtmosphere.Profiles = {
 		EnvironmentDiffuseScale = 0.3,
 		Atmosphere = { Color = hex("A9C8E6"), Decay = hex("5C8EC4"), Density = 0.15, Offset = 0, Haze = 0.8, Glare = 0 },
 		Bloom = { Intensity = 0.6, Size = 40, Threshold = 0.8 }, -- D83 п.10: мягкое свечение (медианы участков без сдвига)
+		Depth = ZoneAtmosphere.DepthDefault,
 		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
 		Sky = {
 			gradient = { hex("003F94"), hex("0050A3"), hex("0F68B0"), hex("2880B6"), hex("4B8EBD"), hex("667AA3") },
@@ -366,6 +375,7 @@ ZoneAtmosphere.Profiles = {
 		EnvironmentDiffuseScale = 0,
 		Atmosphere = { Color = hex("A47CF0"), Decay = hex("404DC3"), Density = 0.35, Offset = 0, Haze = 2, Glare = 0 },
 		Bloom = { Intensity = 0.8, Size = 56, Threshold = 0.7 }, -- D83 п.10: ночь — светлячки и светлый конец каньона
+		Depth = ZoneAtmosphere.DepthDefault,
 		ColorCorrection = { Saturation = 0.15, Contrast = 0.05, TintColor = Color3.new(1, 0.92, 0.9) },
 		Sky = {
 			gradient = { hex("8B68B5"), hex("7F5CA6"), hex("404DC3"), hex("3945C2"), hex("3A2CB0"), hex("572B90") },

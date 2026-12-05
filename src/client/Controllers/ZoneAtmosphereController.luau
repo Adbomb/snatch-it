@@ -12,6 +12,8 @@
 -- Hold(index, frame) — держать вид зоны index независимо от зоны под игроком (кадры сравнения DevCanyonController,
 -- frame — вход зоны: длинная зона вне карты); Hold(nil) — снова по зоне под игроком.
 -- Зона под игроком — ZoneController.Changed, координаты зоны — по её полу (ZoneController.Bounds).
+-- Размытие дальнего плана (D84 п.4): свой DepthOfFieldEffect «ZoneDepth» в Lighting — у профиля с Depth плавно
+-- к его FarIntensity, иначе к 0; на графике ниже ZoneAtmosphere.DepthMinQuality — выключен.
 -- Зависит от Config/ZoneAtmosphere, Controllers/ZoneController.
 
 local Lighting = game:GetService("Lighting")
@@ -46,6 +48,8 @@ local base: ZoneAtmosphere.Profile = {}
 local atmosphere: Atmosphere? = nil
 local correction: ColorCorrectionEffect? = nil
 local bloom: BloomEffect? = nil
+local depth: DepthOfFieldEffect? = nil -- свой эффект этого клиента (у места его нет)
+local depthGoal = 0 -- FarIntensity по профилю текущей зоны (до проверки графики)
 local clouds: Clouds? = nil
 local baseClouds: { [string]: any }? = nil -- облака места (nil — своих не было: создаём выключенными)
 local placeSky: Sky? = nil
@@ -225,6 +229,36 @@ local function applySky(profile: ZoneAtmosphere.Profile, faces: { [string]: stri
 end
 
 -- Свет к профилю: заданные ключи — из профиля, остальные — исходные.
+-- Графика игрока позволяет размытие: «Автоматически» или уровень не ниже DepthMinQuality.
+local function depthAllowed(): boolean
+	local ok, level = pcall(function()
+		return UserSettings():GetService("UserGameSettings").SavedQualityLevel
+	end)
+	if not ok or level == Enum.SavedQualitySetting.Automatic then
+		return true
+	end
+	return level.Value >= ZoneAtmosphere.DepthMinQuality
+end
+
+local function applyDepth(d: { FocusDistance: number, InFocusRadius: number, FarIntensity: number }?)
+	if not depth then
+		local e = Instance.new("DepthOfFieldEffect")
+		e.Name = "ZoneDepth"
+		e.NearIntensity = 0
+		e.FarIntensity = 0
+		e.Parent = Lighting
+		depth = e
+	end
+	local e = depth :: DepthOfFieldEffect
+	depthGoal = if d then d.FarIntensity else 0
+	if d then
+		e.FocusDistance, e.InFocusRadius = d.FocusDistance, d.InFocusRadius
+	end
+	local far = if depthAllowed() then depthGoal else 0
+	e.Enabled = far > 0 or e.FarIntensity > 0
+	tween(e, { FarIntensity = far })
+end
+
 local function apply(index: number?, profile: ZoneAtmosphere.Profile?)
 	for _, t in tweens do
 		t:Cancel()
@@ -260,6 +294,7 @@ local function apply(index: number?, profile: ZoneAtmosphere.Profile?)
 		end
 		tween(bloom, g)
 	end
+	applyDepth(p.Depth)
 	local faces = skyFaces(p)
 	applyClouds(p, faces ~= nil and p.Sky ~= nil and p.Sky.paintedClouds == true)
 	applySky(p, faces)
@@ -706,6 +741,17 @@ function ZoneAtmosphereController.Init()
 	ZoneController.Changed:Connect(onZone)
 	RunService.Heartbeat:Connect(animateAurora)
 	RunService.RenderStepped:Connect(animateScenes)
+	-- игрок сменил графику: размытие сразу по новому уровню (без перехода)
+	pcall(function()
+		local settings = UserSettings():GetService("UserGameSettings")
+		settings:GetPropertyChangedSignal("SavedQualityLevel"):Connect(function()
+			if depth then
+				local far = if depthAllowed() then depthGoal else 0
+				depth.FarIntensity = far
+				depth.Enabled = far > 0
+			end
+		end)
+	end)
 end
 
 return ZoneAtmosphereController
