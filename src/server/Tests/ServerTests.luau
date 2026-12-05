@@ -4744,37 +4744,60 @@ test(
 				"мусор вместо уровня"
 			)
 			check(stockOf(A, 1, "Boom") == 1, "отказы списали Ловибум")
-			-- уровень Ловибума — потолок: сила на зону 10, Ловибум уровня 1 — конец зоны 1; удача — по месту покоя после
-			-- отката (разброс, владелец 2026-12-02): у самого конца зоны, не дальше отката Throw.Scatter.Roll
+			-- уровень Ловибума — потолок: сила на зону 10, Ловибум уровня 1 — конец Свалки I (D83 п.1, LevelReach);
+			-- удача — по месту покоя после отката (разброс, владелец 2026-12-02): у самого предела, не дальше отката
+			-- Throw.Scatter.Roll и не за пределом
 			DataService.GetData(A).strength = 1e12
 			throwRolls(0.1, 0, 0, 0.9)
 			local capped = throwOnce(A, 1, "Boom", true)
 			local rollBack = Throw.Scatter.Roll[2] / MapLayout.ZoneLength(1)
+			local reach = ThrowRules.LevelReach(1, 1)
 			check(capped.zone == 1, "уровень 1 улетел дальше зоны 1")
 			check(
-				capped.depth >= 1 - rollBack - 1e-6 and math.abs(capped.luck - ThrowRules.Luck(capped.depth)) < 1e-9,
-				("потолок: место покоя не у конца зоны (глубина %s, удача %s)"):format(
+				capped.depth <= reach + 1e-9
+					and capped.depth >= reach - rollBack - 1e-6
+					and capped.stage == 1
+					and math.abs(capped.luck - ThrowRules.Luck(capped.depth)) < 1e-9,
+				("потолок: место покоя не у предела Свалки I (глубина %s из %s, ступень %s, удача %s)"):format(
 					capped.depth,
+					reach,
+					tostring(capped.stage),
 					capped.luck
 				)
 			)
 			check(
-				capped.distance == ThrowRules.Mark(2),
-				"дальность не упёрлась в конец зоны"
+				math.abs(capped.distance - ThrowRules.Mark(2) * reach) < 1e-6,
+				"дальность не упёрлась в предел Свалки I"
 			)
-			-- D82 п.6: начало зоны 1 — Свалка I, конец — Свалка IV (Легендарные 1 %); пока Легендарных в коллекции нет,
-			-- их доля уходит в Common — «1 из N» по этажу
+			-- D82 п.6, D83 п.1–2: начало зоны 1 — Свалка I; Свалка IV (Легендарные весом ≈ 1 %) — с уровня 2; пока
+			-- Легендарных в коллекции нет, их доля уходит в Common — «1 из N» по этажу
 			check(
-				result.stage == 1 and capped.stage == 4,
+				result.stage == 1 and capped.stage == 1,
 				("ступень биома: %s и %s"):format(tostring(result.stage), tostring(capped.stage))
 			)
+			ThrowService.SellCarried(A)
+			giveLovibums(A, 2, "Boom", 1)
+			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — конец Свалки IV
+			throwRolls(0.1, 0, 0, 0.9)
+			local deep = throwOnce(A, 2, "Boom", false)
+			-- уровень 2 в зоне 1 не упирается в предел ступени I; откат может вернуть место покоя на Свалку III
+			check(
+				deep.zone == 1
+					and deep.depth > reach
+					and deep.stage >= 3
+					and deep.stage == ThrowRules.Stage(1, deep.depth),
+				("уровень 2, сила 139: зона %s, глубина %s, ступень %s"):format(
+					tostring(deep.zone),
+					tostring(deep.depth),
+					tostring(deep.stage)
+				)
+			)
 			if onlyCommon then
-				local wood =
-					ThrowRules.FloorWeights("Common", capped.luck, "Boom")[table.find(FloorRarity.Order, "Wood")]
+				local wood = ThrowRules.FloorWeights("Common", deep.luck, "Boom")[table.find(FloorRarity.Order, "Wood")]
 				check(
-					capped.rarity == "Common" and math.abs(capped.chance - wood) < 1e-9,
+					deep.rarity == "Common" and math.abs(deep.chance - wood) < 1e-9,
 					("Свалка IV: откат Легендарной не учтён: %s ≠ %s"):format(
-						capped.chance,
+						deep.chance,
 						wood
 					)
 				)
