@@ -229,8 +229,13 @@ local function applySky(profile: ZoneAtmosphere.Profile, faces: { [string]: stri
 end
 
 -- Свет к профилю: заданные ключи — из профиля, остальные — исходные.
--- Графика игрока позволяет размытие: «Автоматически» или уровень не ниже DepthMinQuality.
+-- Графика игрока позволяет размытие: «Автоматически» или уровень не ниже DepthMinQuality. Только в Studio атрибут
+-- workspace «DevDepthForce» = true включает его при любой графике (кадры сравнения: в Studio сохранён уровень 1, а
+-- скрипт менять уровень графики не может).
 local function depthAllowed(): boolean
+	if RunService:IsStudio() and workspace:GetAttribute("DevDepthForce") == true then
+		return true
+	end
 	local ok, level = pcall(function()
 		return UserSettings():GetService("UserGameSettings").SavedQualityLevel
 	end)
@@ -741,17 +746,21 @@ function ZoneAtmosphereController.Init()
 	ZoneController.Changed:Connect(onZone)
 	RunService.Heartbeat:Connect(animateAurora)
 	RunService.RenderStepped:Connect(animateScenes)
-	-- игрок сменил графику: размытие сразу по новому уровню (без перехода)
+	-- игрок сменил графику (или в Studio — DevDepthForce): размытие сразу по новому уровню (без перехода)
+	local function refreshDepth()
+		if depth then
+			local far = if depthAllowed() then depthGoal else 0
+			depth.FarIntensity = far
+			depth.Enabled = far > 0
+		end
+	end
 	pcall(function()
-		local settings = UserSettings():GetService("UserGameSettings")
-		settings:GetPropertyChangedSignal("SavedQualityLevel"):Connect(function()
-			if depth then
-				local far = if depthAllowed() then depthGoal else 0
-				depth.FarIntensity = far
-				depth.Enabled = far > 0
-			end
-		end)
+		UserSettings()
+			:GetService("UserGameSettings")
+			:GetPropertyChangedSignal("SavedQualityLevel")
+			:Connect(refreshDepth)
 	end)
+	workspace:GetAttributeChangedSignal("DevDepthForce"):Connect(refreshDepth)
 end
 
 return ZoneAtmosphereController
