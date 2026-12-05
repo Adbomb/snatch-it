@@ -5,6 +5,7 @@
 -- ctx.rows — шаг рядов кладки стены за растением (от его основания): плоские грани крон не ложатся на швы рядов.
 -- Мелочь (цветы, ромашки) — без столкновений. Совпадающих граней нет (D36): соседние бруски разной толщины или встык.
 -- Числа внешнего вида, которых нет в таблицах (доли ярусов, сдвиги), — здесь, рядом со строителем.
+-- Кроны зоны 3 — кластеры шаров (Ball, D83 п.10), как меши canyon_plants.py: круглые пышные «облака», не конусы.
 -- Зависит от World/ModelBuilder.
 
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -390,8 +391,19 @@ end
 
 -- ── Зона 3 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
--- Дерево-«облако»: короткий тёмный ствол у стены, плоская пышная крона ступеньками; крона выступает в трассу до
--- p.inner от оси и уходит в стену.
+-- Дерево-«облако» (D83 п.10): короткий тёмный ствол у стены, круглая пышная крона — кластер шаров, наплывающих друг
+-- на друга (как меш canyon_plants.py: шар посередине и клубы по контуру, низ круглый). Крона выступает в трассу до
+-- p.inner от оси и уходит в стену. Шар облака: (доля по z от центра к краю, доля высоты центра, диаметр в долях высоты
+-- кроны, освещённый — верхние клубы).
+local CLOUD_BALLS = {
+	{ 0, 0.5, 0.95, false },
+	{ -0.55, 0.38, 0.7, false },
+	{ 0.55, 0.38, 0.7, false },
+	{ -0.3, 0.66, 0.62, true },
+	{ 0.32, 0.66, 0.62, true },
+}
+local CLOUD_END = { y = 0.4, d = 0.54 } -- крайние клубы вдоль стены: доля высоты центра, диаметр
+
 function CanyonPlants.CloudTree(r: Rng, p: any, ctx: Ctx): Bricks
 	local c = p.colors
 	local clear = if ctx.side > 0 and p.clearRight then p.clearRight else p.clear
@@ -400,33 +412,76 @@ function CanyonPlants.CloudTree(r: Rng, p: any, ctx: Ctx): Bricks
 		-- верх кроны в пределах p.top от пола: при большом просвете крона ниже (§3.5)
 		Hc = math.clamp(Hc, p.top[1] - clear, p.top[#p.top] - clear)
 	end
-	local inner = p.inner - ctx.x -- внутренний край кроны (к оси)
-	local outer = ctx.wall + 1.6 - ctx.x -- в стену
+	local inner = p.inner - ctx.x -- внутренний край кроны (к оси): шары его не переходят
 	local crown, lit = hex(c.crown), hex(c.lit)
-	local y1, y2 = clear + Hc * 0.4, clear + Hc * 0.75
-	return {
+	local out: Bricks = {
 		box(-p.trunk / 2, p.trunk / 2, 0, clear + 1, -p.trunk / 2, p.trunk / 2, hex(c.trunk), { name = "Trunk" }),
-		box(inner, outer, clear, y1, -Lz / 2, Lz / 2, crown, { name = "Crown" }),
-		box(inner + 1.33, outer, y1, y2, -Lz / 2 + 2, Lz / 2 - 2, crown, { name = "Crown" }),
-		box(inner + 3, outer, y2, clear + Hc, -Lz / 2 + 4.5, Lz / 2 - 4.5, lit, { name = "Crown" }),
-		box(inner + 1, outer, clear - 1.33, clear, Lz / 2 - 5.3, Lz / 2 - 1.2, crown, { name = "Puff" }),
-		box(inner + 2.2, outer, clear - 1.33, clear, -Lz / 2 + 1.4, -Lz / 2 + 4.6, crown, { name = "Puff" }),
 	}
+	local function ball(z: number, fy: number, d: number, color: Color3)
+		local sink = r.range(0, 0.6) -- клубы чуть утоплены от края — контур комковатый
+		table.insert(
+			out,
+			B(Vector3.new(d, d, d), Vector3.new(inner + d / 2 + sink, clear + Hc * fy, z), color, {
+				shape = "Ball",
+				name = "Crown",
+			})
+		)
+	end
+	for _, b in CLOUD_BALLS do
+		ball(b[1] * (Lz / 2 - Hc * b[3] / 2), b[2], Hc * b[3], if b[4] then lit else crown)
+	end
+	for _, s in { -1, 1 } do
+		ball(s * (Lz / 2 - Hc * CLOUD_END.d / 2), CLOUD_END.y, Hc * CLOUD_END.d, crown)
+	end
+	return out
 end
 
--- Дерево-«пагода»: 2–3 шара друг на друге (1 : 0.6 : 0.4) на коротком стволе.
+-- Дерево-«пагода» (D83 п.10): 3 яруса друг на друге, каждый — приплюснутый ком из шаров (шар-ядро и клубы по кругу,
+-- шире ядра), ширины 1 : 0.84 : 0.61 с перехватами (как меш canyon_plants.py); контур — стопка облаков, не ёлка.
+local PAGODA = {
+	widths = { 1, 0.84, 0.61 }, -- ширина яруса в долях нижнего (p.ball)
+	core = 0.64, -- диаметр шара-ядра в долях ширины яруса (= высота яруса)
+	lumps = 3, -- клубов по кругу яруса
+	lump = 0.46, -- диаметр клуба в долях ширины яруса (клубы доходят до края яруса)
+	lap = 0.05, -- наплыв яруса на нижний, доля ширины нижнего
+	stem = 0.2, -- просвет ствола под нижним ярусом, доля p.ball
+}
+
 function CanyonPlants.Pagoda(r: Rng, p: any, _ctx: Ctx): Bricks
 	local D = pick(r, p.ball)
 	local crown = hex(p.colors.crown)
-	local y1 = D * 0.25 + D / 2
-	local y2 = y1 + D / 2 + 0.15 * D
-	local y3 = y2 + 0.3 * D + 0.1 * D
-	return {
-		box(-D * 0.08, D * 0.08, 0, D * 0.35, -D * 0.08, D * 0.08, hex(p.colors.trunk), { name = "Trunk" }),
-		B(Vector3.new(D, D, D), Vector3.new(0, y1, 0), crown, { shape = "Ball", name = "Crown" }),
-		B(Vector3.new(0.6 * D, 0.6 * D, 0.6 * D), Vector3.new(0, y2, 0), crown, { shape = "Ball", name = "Crown" }),
-		B(Vector3.new(0.4 * D, 0.4 * D, 0.4 * D), Vector3.new(0, y3, 0), crown, { shape = "Ball", name = "Crown" }),
+	local out: Bricks = {
+		box(-D * 0.08, D * 0.08, 0, D * (PAGODA.stem + 0.15), -D * 0.08, D * 0.08, hex(p.colors.trunk), {
+			name = "Trunk",
+		}),
 	}
+	local y = D * PAGODA.stem -- низ яруса
+	for k, f in PAGODA.widths do
+		local W = D * f
+		local h = W * PAGODA.core
+		if k > 1 then
+			y -= D * PAGODA.widths[k - 1] * PAGODA.lap
+		end
+		local cy = y + h / 2
+		table.insert(out, B(Vector3.new(h, h, h), Vector3.new(0, cy, 0), crown, { shape = "Ball", name = "Crown" }))
+		local d = W * PAGODA.lump
+		local a0 = r.range(0, 2 * math.pi)
+		for i = 1, PAGODA.lumps do
+			local a = a0 + 2 * math.pi * i / PAGODA.lumps
+			local rr = W / 2 - d / 2
+			table.insert(
+				out,
+				B(
+					Vector3.new(d, d, d),
+					Vector3.new(math.cos(a) * rr, cy + r.range(-0.05, 0.05) * h, math.sin(a) * rr),
+					crown,
+					{ shape = "Ball", name = "Crown" }
+				)
+			)
+		end
+		y += h
+	end
+	return out
 end
 
 -- Куст-холмик из блоков (розовый и зелёный).

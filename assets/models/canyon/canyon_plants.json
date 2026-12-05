@@ -1081,16 +1081,16 @@
    "file": "assets/models/canyon/plants/Plant3_TreeCloudHigh.fbx",
    "preview": false,
    "size": [
-    11.33,
+    9.33,
     24.0,
-    19.0
+    20.0
    ],
    "center": [
-    -4.33,
+    -3.33,
     12.0,
-    -0.5
+    0.0
    ],
-   "tris": 781,
+   "tris": 956,
    "parts": [
     {
      "name": "Plant3_TreeCloudHigh_Crown",
@@ -1099,16 +1099,16 @@
      "material": "Plastic",
      "variant": "LegoSquares",
      "center": [
-      -4.5,
+      -3.5,
       18.0,
-      -0.5
+      0.0
      ],
      "size": [
-      11.0,
+      9.0,
       12.0,
-      19.0
+      20.0
      ],
-     "tris": 762
+     "tris": 928
     },
     {
      "name": "Plant3_TreeCloudHigh_Trunk",
@@ -1118,15 +1118,15 @@
      "variant": "LegoSquares",
      "center": [
       0.0,
-      6.9,
+      7.15,
       0.0
      ],
      "size": [
       2.66,
-      13.8,
+      14.3,
       2.66
      ],
-     "tris": 19
+     "tris": 28
     }
    ]
   },
@@ -1136,16 +1136,16 @@
    "file": "assets/models/canyon/plants/Plant3_TreeCloudLow.fbx",
    "preview": false,
    "size": [
-    12.33,
-    17.0,
-    18.0
+    9.33,
+    18.0,
+    20.0
    ],
    "center": [
-    -4.83,
-    8.5,
+    -3.33,
+    9.0,
     0.0
    ],
-   "tris": 898,
+   "tris": 877,
    "parts": [
     {
      "name": "Plant3_TreeCloudLow_Crown",
@@ -1154,16 +1154,16 @@
      "material": "Plastic",
      "variant": "LegoSquares",
      "center": [
-      -5.0,
-      11.0,
+      -3.5,
+      11.5,
       0.0
      ],
      "size": [
-      12.0,
-      12.0,
-      18.0
+      9.0,
+      13.0,
+      20.0
      ],
-     "tris": 879
+     "tris": 850
     },
     {
      "name": "Plant3_TreeCloudLow_Trunk",
@@ -1173,15 +1173,15 @@
      "variant": "LegoSquares",
      "center": [
       0.0,
-      3.25,
+      3.5,
       0.0
      ],
      "size": [
       2.66,
-      6.5,
+      7.0,
       2.66
      ],
-     "tris": 19
+     "tris": 27
     }
    ]
   },
@@ -1191,16 +1191,16 @@
    "file": "assets/models/canyon/plants/Plant3_TreePagoda.fbx",
    "preview": false,
    "size": [
-    15.0,
-    26.0,
-    16.0
+    13.2,
+    25.3,
+    15.4
    ],
    "center": [
-    -0.5,
-    13.0,
+    0.0,
+    12.65,
     0.0
    ],
-   "tris": 1595,
+   "tris": 1005,
    "parts": [
     {
      "name": "Plant3_TreePagoda_Crown",
@@ -1209,16 +1209,16 @@
      "material": "Plastic",
      "variant": "LegoSquares",
      "center": [
-      -0.5,
-      14.5,
+      0.0,
+      14.3,
       0.0
      ],
      "size": [
-      15.0,
-      23.0,
-      16.0
+      13.2,
+      22.0,
+      15.4
      ],
-     "tris": 1585
+     "tris": 997
     },
     {
      "name": "Plant3_TreePagoda_Trunk",
@@ -1228,15 +1228,15 @@
      "variant": "LegoSquares",
      "center": [
       0.0,
-      1.5,
+      1.65,
       0.0
      ],
      "size": [
       2.66,
-      3.0,
+      3.3,
       2.66
      ],
-     "tris": 10
+     "tris": 8
     }
    ]
   },

@@ -12,6 +12,7 @@
 (мезы зоны 2 — по спецификации строит ModelBuilder) пишутся в <папка листов>/preview_models и не загружаются.
 Запуск: blender --background --factory-startup --python scripts/blender/canyon_plants.py -- <репо> <папка листов> [зоны]
 [only=Модель,Модель] (only — пересобрать только эти модели, остальные FBX и записи манифеста остаются)
+Модель с частью-кроной (Crown) — не больше CROWN_TRIS треугольников (D83 п.4), иначе ошибка с именем модели.
 Зависит от canyon_mesh (та же папка), bpy, numpy.
 """
 
@@ -277,62 +278,116 @@ def mesa(name, tiers, depth, length, preview=True):
 # ---- зона 3 ------------------------------------------------------------------------------------------------------
 
 
-def cumulus(M, c, r, m, rng, balls, clip=()):
-    """Крона-«облако» (D82 п.3, кадр f0450): купол, широкий у плоского низа, и крупные шары-клубы по верху и бокам
-    (balls — их число), между ними — мелкие комки «сладкой ваты». Габарит — полуоси r от центра низа c."""
-    cx, cy, cz = c
-    rx, ry, rz = r
-    M.s(AND(ell(cx, cy + ry * 0.1, cz, rx * 0.86, ry * 0.86, rz * 0.86), *clip), m)
-    for i in range(balls):
-        # клубы ровно по куполу: угол вдоль длинной оси и подъём — по порядку, с разбросом
-        t = (i + 0.5) / balls
-        a = math.pi * (0.06 + 0.88 * t) + rng.uniform(-0.12, 0.12)
-        up = rng.uniform(0.25, 0.75)
-        k = rng.uniform(0.34, 0.42)
-        b = min(rx, rz) * k
-        dx = math.sin(a) * math.cos(up * math.pi / 2)
-        dz = -math.cos(a)
-        dy = math.sin(up * math.pi / 2)
-        n = np.array([dx, dy, dz])
-        n /= np.linalg.norm(n)
-        p = (cx - abs(n[0]) * (rx - b), cy + n[1] * (ry - b * 0.9), cz + n[2] * (rz - b))
-        M.s(AND(ell(*p, b, b * 0.9, b), *clip), m)
-    for _ in range(balls):
-        d = rng.normal(size=3)
-        d[1] = abs(d[1])
-        d /= np.linalg.norm(d)
-        b = rng.uniform(1.4, 2.2)
-        M.s(AND(ell(cx - abs(d[0]) * rx * 0.85, cy + d[1] * ry * 0.85, cz + d[2] * rz * 0.85, b, b * 0.85, b), *clip),
-            m)
+def balls(M, items, m, clip=()):
+    """Кластер почти целых шаров (D83 п.10): items — [(x, y, z, r, k)], шар — эллипсоид r × r·k × r (k — сжатие по
+    высоте). Шары наплывают друг на друга — контур комковатый; всё ступенями кубиков решётки, гладких шаров нет."""
+    for x, y, z, r, k in items:
+        M.s(AND(ell(x, y, z, r, r * k, r), *clip), m)
+
+
+# шары кроны-«облака» зоны 3 (D83 п.10, кадр f0450): (угол по контуру кроны от верха, град, + — к +Z; радиус в долях
+# высоты кроны; утоплен от передней грани (к трассе) в долях радиуса; выпирает за контур, доля радиуса). Шары лежат
+# по контуру эллипса кроны (вид с трассы): контур круглый и комковатый (клубы через один выпирают); снизу — один
+# крупный шар посередине и клуб сбоку, без нижнего ряда: ряд шаров даёт плоский низ.
+CLOUD_BALLS = (
+    (0, 0.46, 0.15, 0.0),
+    (-50, 0.4, 0.05, 0.34),
+    (55, 0.38, 0.3, 0.2),
+    (-110, 0.37, 0.2, 0.3),
+    (105, 0.4, 0.05, 0.32),
+    (180, 0.44, 0.0, 0.0),
+    (-160, 0.35, 0.3, 0.18),
+)
+CLOUD_CORE = 0.55  # ядро — доля габарита кроны: меньше — клубы читаются сильнее
+
+
+def cloud_balls(front, y0, h, rz, rng, plan=CLOUD_BALLS):
+    """Шары кроны-«облака»: front — X передней грани (к трассе), y0 — низ кроны, h — высота, rz — полуширина вдоль
+    стены. Шар касается изнутри эллипса кроны (полуоси rz × h/2; выпирающие — немного за него) и целиком лежит в её
+    высоте; радиус 0.35–0.46 высоты (D83 п.10)."""
+    out = []
+    k = 0.92
+    yc, bv = y0 + h / 2, h / 2
+    for deg, fr, sink, bulge in plan:
+        t = math.radians(deg + rng.uniform(-6, 6))
+        r = h * fr * rng.uniform(0.96, 1.04)
+        pz, py = rz * math.sin(t), bv * math.cos(t)
+        nz, ny = math.sin(t) / rz, math.cos(t) / bv
+        nn = math.hypot(nz, ny)
+        nz, ny = nz / nn, ny / nn
+        e = r * math.hypot(nz, k * ny) * (1 - bulge)  # вынос шара по нормали контура
+        y = min(max(yc + py - ny * e, y0 + r * k), y0 + h - r * k)
+        out.append((front + r * (1 + sink), y, pz - nz * e, r, k))
+    return out
 
 
 # шаг кубиков крон зоны 3: в видео ступени крон мельче блоков стены (f0450: ≈ 30 ступеней на крону пагоды Ø16)
 CROWN3_V = 1.0
+# предел треугольников модели дерева (D83 п.4): проверяет run() у моделей с частью-кроной
+CROWN_TRIS = 1500
 
 
 def cloud_tree(name, clear, top):
-    """Дерево-«облако»: пышная крона-купол из клубов (D82 п.3; ширина 20 вдоль стены, вынос к оси 9.3 от стены,
-    высота top − clear), ствол ≈ 1 блок у самой стены. Начало — у ствола; ствол стоит на 1.6 от стены (+X)."""
+    """Дерево-«облако» (D83 п.10): круглая пышная крона из 7 шаров по контуру и ядра, низ круглый (клубами);
+    ширина ≈ 18 вдоль стены, вынос к оси 8.5 от ствола, высота top − clear; ствол ≈ 1 блок у самой стены. Начало — у
+    ствола; ствол стоит на 1.6 от стены (+X), крона в стену не заходит (обрезка X ≤ 1.4)."""
     v = CROWN3_V
     h = top - clear
     M = Model(3, name, v, 11.5, top + 1, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
-    M.b(-1.33, 1.33, 0, clear + 1.5, -1.33, 1.33, 2)
+    M.b(-1.33, 1.33, 0, clear + 2.0, -1.33, 1.33, 2)
     back = lambda X, Y, Z: X <= 1.4  # noqa: E731 — крона не заходит в стену
-    low = lambda X, Y, Z: Y >= clear  # noqa: E731
     rng = np.random.default_rng(int(clear * 10))
-    cumulus(M, (-3.4, clear, 0.0), (6.0, h, 10.0), 1, rng, 7, (back, low))
+    front, rz = -8.5, 8.8
+    # ядро-эллипсоид заполняет щели между шарами, контур дают шары
+    M.s(AND(ell(-2.6, clear + h * 0.5, 0.0, 5.4, h / 2 * CLOUD_CORE, rz * CLOUD_CORE), back), 1)
+    balls(M, cloud_balls(front, clear, h, rz, rng), 1, (back,))
     return M
 
 
+# ярусы «пагоды из облаков» (D83 п.10; f0450: ширины 1 : 0.77–0.85 : 0.4–0.6, спецификация 1 : 0.6 : 0.4 —
+# по кадру ближе 1 : 0.8 : 0.6; ярус приплюснут, высота ≈ 0.6–0.65 ширины): (ширина, высота яруса, шаров по кругу,
+# наплыв на нижний ярус; больше наплыв — мельче перехват, снизу пагода читается конусом)
+PAGODA_TIERS = ((16.0, 9.8, 4, 0.0), (13.4, 8.2, 4, 1.0), (9.8, 6.4, 3, 0.8))
+PAGODA_STEM = 3.0  # просвет ствола под нижним ярусом
+# шаг кубиков пагоды: крупнее, чем у облака, — 3 яруса шаров при шаге 1.0 давали до ≈ 1 800 треугольников (D83 п.4)
+PAGODA_V = 1.1
+
+
+def cloud_tier(y0, D, H, n, rng):
+    """Ярус пагоды — приплюснутый круглый ком из шаров (D83 п.10): ядро-эллипсоид, n шаров по кругу на середине
+    высоты (комковатый обод), шар-купол сверху и шар снизу (верх и низ круглые — между ярусами перехват).
+    y0 — низ яруса, D — ширина, H — высота. Возвращает [(x, y, z, r, k)]."""
+    R = D / 2
+    rc = R * 0.82
+    out = [(0.0, y0 + H / 2, 0.0, rc, 0.46 * H / rc)]  # ядро
+    a0 = rng.uniform(0, 2 * math.pi)
+    for i in range(n):
+        a = a0 + 2 * math.pi * i / n + rng.uniform(-0.15, 0.15)
+        rb = R * 0.46 * rng.uniform(0.94, 1.06)
+        d = R - rb
+        y = y0 + H * rng.uniform(0.46, 0.54)
+        out.append((math.cos(a) * d, y, math.sin(a) * d, rb, min(1.0, 0.36 * H / rb)))
+    rt = R * 0.56
+    out.append((rng.uniform(-0.4, 0.4), y0 + H * 0.58, rng.uniform(-0.4, 0.4), rt, 0.42 * H / rt))  # купол
+    rl = R * 0.5
+    out.append((0.0, y0 + H * 0.38, 0.0, rl, 0.38 * H / rl))  # круглый низ
+    return out
+
+
 def pagoda_tree():
-    """Дерево-«пагода» (D82 п.3, f0450): 3 пышных шара друг на друге, наплывом, 1 : 0.75 : 0.5 (нижний Ø16, замер
-    видео 1 : 0.7–0.83 : 0.3–0.57), у каждого — клубы по ободу и купол сверху; короткий ствол."""
-    v = CROWN3_V
-    M = Model(3, "TreePagoda", v, 8.6, 27.0, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
-    M.b(-1.33, 1.33, 0, 4.0, -1.33, 1.33, 2)
+    """Дерево-«пагода» из облаков (D83 п.10, f0450): 3 яруса, каждый — приплюснутый круглый ком из шаров, ширины
+    16 : 13.4 : 9.8 (1 : 0.84 : 0.61) с перехватами между ярусами (видны и снизу, с трассы); контур — стопка облаков,
+    не ёлка. Короткий ствол."""
+    v = PAGODA_V
+    top = PAGODA_STEM + sum(t[1] - t[3] for t in PAGODA_TIERS)
+    M = Model(3, "TreePagoda", v, 8.6, top + 1, {1: ("Crown", "EA51B6"), 2: ("Trunk", "2F0913")})
+    M.b(-1.33, 1.33, 0, PAGODA_STEM + 2.0, -1.33, 1.33, 2)
     rng = np.random.default_rng(31)
-    for cy, R, ry, n in ((8.4, 8.0, 6.0, 6), (16.1, 6.0, 4.6, 5), (22.3, 4.0, 3.4, 4)):
-        puff(M, 0.0, cy, 0.0, R, ry, 1, rng, n, ball=0.44)
+    y = PAGODA_STEM
+    for D, H, n, lap in PAGODA_TIERS:
+        y -= lap
+        balls(M, cloud_tier(y, D, H, n, rng), 1)
+        y += H
     return M
 
 
@@ -576,13 +631,17 @@ def run(repo, sheets, zones, only=None):
             fname = f"Plant{zone}_{M.name}.fbx"
             path = os.path.join(prev_dir if M.preview else out_dir, fname)
             obs = [objs[k] for k in sorted(objs)]
+            n_tris = sum(C.tris(o) for o in obs)
+            if any(p[0] == "Crown" for p in M.parts.values()) and n_tris > CROWN_TRIS:
+                # D83 п.4: дерево — до ~1 500 треугольников; крупнее шаг кубика или меньше мелких клубов
+                raise RuntimeError(f"{M.name}: {n_tris} треугольников > {CROWN_TRIS} (D83 п.4)")
             C.export_fbx(obs, path)
             allv = np.array([(-v.co.x, v.co.z, v.co.y) for o in obs for v in o.data.vertices])
             lo, hi = allv.min(0), allv.max(0)
             entry = {"model": M.name, "zone": zone, "file": os.path.relpath(path, repo).replace("\\", "/")
                      if not M.preview else path.replace("\\", "/"), "preview": M.preview,
                      "size": [round(float(x), 2) for x in hi - lo], "center": [round(float(x), 2) for x in (hi + lo) / 2],
-                     "tris": sum(C.tris(o) for o in obs), "parts": []}
+                     "tris": n_tris, "parts": []}
             for k in sorted(objs):
                 o = objs[k]
                 c, s = C.game_bounds(o)
