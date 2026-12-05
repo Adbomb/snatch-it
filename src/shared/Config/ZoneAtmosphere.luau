@@ -165,13 +165,13 @@ ZoneAtmosphere.SkyIds = {
 		SkyboxRt = "rbxassetid://121915949644742",
 		SkyboxUp = "rbxassetid://109289693910036",
 	},
-	[7] = {
-		SkyboxBk = "rbxassetid://88498650404615",
-		SkyboxDn = "rbxassetid://83528026601584",
-		SkyboxFt = "rbxassetid://129996188675487",
-		SkyboxLf = "rbxassetid://132447011838429",
-		SkyboxRt = "rbxassetid://103299501160482",
-		SkyboxUp = "rbxassetid://101161885750077",
+	[7] = { -- 2026-12-05: повторно, синее (солнечнее)
+		SkyboxBk = "rbxassetid://114561530714394",
+		SkyboxDn = "rbxassetid://93962204648923",
+		SkyboxFt = "rbxassetid://121733658064872",
+		SkyboxLf = "rbxassetid://140552745091589",
+		SkyboxRt = "rbxassetid://95288414584831",
+		SkyboxUp = "rbxassetid://104392684199422",
 	},
 	[8] = {
 		SkyboxBk = "rbxassetid://120677229906629",
@@ -182,17 +182,39 @@ ZoneAtmosphere.SkyIds = {
 		SkyboxUp = "rbxassetid://116661710452851",
 	},
 } :: { [number]: { [string]: string } }
--- зоны 9–12: грани сгенерированы, не загружены
-for zone = 9, 12 do
-	ZoneAtmosphere.SkyIds[zone] = {
-		SkyboxBk = "",
-		SkyboxDn = "",
-		SkyboxFt = "",
-		SkyboxLf = "",
-		SkyboxRt = "",
-		SkyboxUp = "",
-	}
-end
+-- зоны 9–12 загружены 2026-12-05 (upload_image); 9 и 12 — повторно, с gain под свет Studio
+ZoneAtmosphere.SkyIds[9] = {
+	SkyboxBk = "rbxassetid://134374959219561",
+	SkyboxDn = "rbxassetid://110236647052050",
+	SkyboxFt = "rbxassetid://110243417346595",
+	SkyboxLf = "rbxassetid://128321442143093",
+	SkyboxRt = "rbxassetid://122404731335134",
+	SkyboxUp = "rbxassetid://119226388946501",
+}
+ZoneAtmosphere.SkyIds[10] = {
+	SkyboxBk = "rbxassetid://137980620721156",
+	SkyboxDn = "rbxassetid://108689064856941",
+	SkyboxFt = "rbxassetid://121266689685746",
+	SkyboxLf = "rbxassetid://76035987456081",
+	SkyboxRt = "rbxassetid://89917258743474",
+	SkyboxUp = "rbxassetid://130364940987191",
+}
+ZoneAtmosphere.SkyIds[11] = {
+	SkyboxBk = "rbxassetid://94773008425684",
+	SkyboxDn = "rbxassetid://122422835629555",
+	SkyboxFt = "rbxassetid://86827889921821",
+	SkyboxLf = "rbxassetid://102015301252496",
+	SkyboxRt = "rbxassetid://105250866535887",
+	SkyboxUp = "rbxassetid://111890258486906",
+}
+ZoneAtmosphere.SkyIds[12] = {
+	SkyboxBk = "rbxassetid://83884398855978",
+	SkyboxDn = "rbxassetid://84455424114398",
+	SkyboxFt = "rbxassetid://92636360890740",
+	SkyboxLf = "rbxassetid://138099562679549",
+	SkyboxRt = "rbxassetid://114486707191163",
+	SkyboxUp = "rbxassetid://78273595063210",
+}
 
 local function skybox(zone: number): { [string]: string }
 	return ZoneAtmosphere.SkyIds[zone]
@@ -574,8 +596,9 @@ ZoneAtmosphere.Profiles = {
 				hex("598CB7"),
 				hex("6187B1"),
 			},
-			-- D87 п.5 (Studio, p0149): крупные белые облака, как в видео (было 0.4 / 0.5 / D4C1D6 — почти не видны)
-			clouds = { Cover = 0.55, Density = 0.6, Color = hex("F2EEF4") },
+			-- D87 п.5 (Studio, p0149): крупные белые облака, как в видео (было 0.4 / 0.5 / D4C1D6 — почти не видны);
+			-- 2026-12-05 (владелец): легче — солнечное небо, облака прозрачнее (было 0.55 / 0.6; 0.45 / 0.3 — не видно)
+			clouds = { Cover = 0.5, Density = 0.42, Color = hex("F2EEF4") },
 			skybox = skybox(7),
 		},
 		Sun = { dir = Vector3.new(-0.45, 0.89, 0) },
@@ -675,7 +698,7 @@ ZoneAtmosphere.Profiles = {
 		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
 		Sky = {
 			gradient = { hex("003D80"), hex("125E91"), hex("407081") },
-			clouds = { Cover = 0.35, Density = 0.6, Color = hex("F0E8EC") }, -- в кадре A5939C из-за дымки
+			clouds = { Cover = 0.5, Density = 0.6, Color = hex("F0E8EC") }, -- 2026-12-05: 0.35 почти не видно; в видео крупные
 			skybox = skybox(9),
 		},
 		Sun = { dir = Vector3.new(0.4, 0.9, 0) }, -- уверенность низкая
@@ -701,7 +724,8 @@ ZoneAtmosphere.Profiles = {
 		Brightness = 0.5,
 		EnvironmentDiffuseScale = 0,
 		ColorShift_Top = hex("2E6B3C"), -- зелёный, подбирается калибровкой
-		Atmosphere = { Color = hex("2B6B60"), Decay = hex("4E7754"), Density = 0.45, Offset = 0, Haze = 2, Glare = 0 },
+		-- 2026-12-05: 0.3 темнит небо и пол (−60): дымка здесь и даёт свет дали; 0.45 → 0.4 (стены +18 по G)
+		Atmosphere = { Color = hex("2B6B60"), Decay = hex("4E7754"), Density = 0.4, Offset = 0, Haze = 2, Glare = 0 },
 		Bloom = { Intensity = 0.8, Size = 50, Threshold = 0.7 },
 		Depth = ZoneAtmosphere.DepthDefault,
 		Sky = {
@@ -715,9 +739,11 @@ ZoneAtmosphere.Profiles = {
 			space = "camera",
 			count = 70, -- 8–14 в кадре
 			box = Vector3.new(110, 60, 110),
-			core = { 0.6, 1.0 },
-			halo = { 1.5, 3.2 },
-			haloTransparency = 0.75,
+			-- 2026-12-05 (f0520): мягкие точки, как в видео, — не квадратные ореолы-коробки
+			core = { 0.45, 0.7 },
+			halo = { 1.1, 1.6 },
+			haloTransparency = 0.88,
+			soft = 4,
 			colors = { hex("AFD294"), hex("C9E786"), hex("BEDC95") },
 			glow = { hex("647237"), hex("48580C") },
 			drift = Vector3.new(0.4, 0.5, 0.2),
@@ -758,9 +784,11 @@ ZoneAtmosphere.Profiles = {
 			space = "camera", -- 7–9 в кадре
 			count = 40,
 			box = Vector3.new(110, 60, 110),
-			core = { 0.9, 1.1 },
-			halo = { 2.3, 2.6 },
-			haloTransparency = 0.7,
+			-- 2026-12-05 (f0472): в видео — мелкие светящиеся точки, у нас были белые диски
+			core = { 0.35, 0.5 },
+			halo = { 0.9, 1.2 },
+			haloTransparency = 0.88,
+			soft = 4,
 			colors = { hex("ECF5F7") },
 			glow = { hex("E2E2EC") },
 			seed = 111,
@@ -793,11 +821,11 @@ ZoneAtmosphere.Profiles = {
 	} :: Profile,
 	-- C15 «кристальная глубина»: пещера, солнца нет; стены у подножия 000930, всё уходит в дымку 007495; светлячки.
 	[12] = {
-		OutdoorAmbient = hex("0A2A55"),
+		OutdoorAmbient = hex("164078"), -- 2026-12-05: пол и даль темнее видео на 25–50
 		Ambient = hex("061838"),
 		Brightness = 0.7, -- 0.5–1
 		EnvironmentDiffuseScale = 0,
-		Atmosphere = { Color = hex("007495"), Decay = hex("005C96"), Density = 0.4, Offset = 0, Haze = 1.5, Glare = 0 },
+		Atmosphere = { Color = hex("1590AA"), Decay = hex("0A7AA8"), Density = 0.3, Offset = 0, Haze = 1.8, Glare = 0 }, -- даль 148CA6 (r0503)
 		Bloom = { Intensity = 0.9, Size = 48, Threshold = 0.7 },
 		Depth = ZoneAtmosphere.DepthDefault,
 		Sky = {
@@ -819,10 +847,12 @@ ZoneAtmosphere.Profiles = {
 			space = "camera",
 			count = 60,
 			box = Vector3.new(110, 60, 110),
-			core = { 0.7, 1.1 },
-			halo = { 2.0, 3.2 },
-			haloTransparency = 0.7,
-			colors = { hex("D8E4DB"), hex("E7EDF0") },
+			-- 2026-12-05 (r0503): мягкие жёлто-зелёные точки, не кольца
+			core = { 0.35, 0.55 },
+			halo = { 0.9, 1.4 },
+			haloTransparency = 0.88,
+			soft = 4,
+			colors = { hex("E8F0C8"), hex("E7EDF0") },
 			glow = { hex("A0C160"), hex("63B166"), hex("449A69") },
 			drift = Vector3.new(0.3, 0.4, 0.2),
 			wobble = 1.5,
