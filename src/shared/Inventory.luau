@@ -7,6 +7,8 @@
 
 local Inventory = {}
 
+local STAGES = 4 -- ступеней в биоме (= GameConfig.StagesPerBiome; модуль ни от чего не зависит)
+
 Inventory.Schema = 3
 
 export type Record = {
@@ -18,6 +20,8 @@ export type Record = {
 	acquiredAt: number?,
 	source: string?, -- "map" | "boss" | "raid"
 	boss: number?, -- уровень босса-источника (локация происхождения)
+	floor: string?, -- редкость этажа (D74)
+	stage: number?, -- ступень биома 1…4, где поймано (D87 п.1: доход ступени); пусто — I
 	from: number?, -- UserId прежнего владельца (украденное, D46)
 }
 
@@ -108,6 +112,11 @@ function Inventory.Normalize(data: any, slotCount: number, itemDefs: { [string]:
 		end
 		if type(record.mods) ~= "table" then
 			record.mods = {}
+			wasFixed = true
+		end
+		local stage = record.stage
+		if stage ~= nil and not (isWhole(stage) and stage >= 1 and stage <= STAGES) then
+			record.stage = nil -- нечитаемая ступень — I (D87 п.1)
 			wasFixed = true
 		end
 		if record.boss == nil and type(itemDefs[record.id].boss) == "number" then

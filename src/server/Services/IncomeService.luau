@@ -27,22 +27,28 @@ local IncomeService = {}
 
 -- Доход предмета в секунду (D74): доход существа ÷ средний множитель его редкости × множитель редкости этажа
 -- (Shared/FloorRules.Income; матожидание по броску — доход существа из каталога). floorRarity пусто — Деревянный.
--- Целое число монет, у доходного предмета — не меньше 1.
-function IncomeService.Of(itemId: string, floorRarity: string?): number
+-- stage — ступень биома, где поймано (D87 п.1: доход ступени; пусто — I). Целое число монет, у доходного предмета —
+-- не меньше 1.
+function IncomeService.Of(itemId: string, floorRarity: string?, stage: number?): number
 	local def = Items[itemId]
 	local base = if def then def.income or 0 else 0
 	if base <= 0 then
 		return 0
 	end
 	-- D75: доход наград зоны умножается на калибровку темпа (Config/Throw.IncomeK по зоне существа)
-	return math.max(1, math.floor(ThrowRules.Income(base, def.rarity, floorRarity, def.boss) + 0.5))
+	return math.max(1, math.floor(ThrowRules.Income(base, def.rarity, floorRarity, def.boss, stage) + 0.5))
 end
 
--- Доход босса на крыше башни игрока (D75): как у Легендарного существа на Золотом этаже своей зоны; 0 — босса нет.
+-- Доход босса на крыше башни игрока (D75): как у Легендарного существа на Золотом этаже своего биома, от лучшей
+-- ступени, где этот босс пойман (D76 §4); 0 — босса нет.
 function IncomeService.RoofOf(player: any): number
 	local throw = DataService.Throw(player)
-	local zone = throw and throw.roof
-	return if zone then math.max(1, math.floor(ThrowRules.BossIncome(zone) + 0.5)) else 0
+	local biome = throw and throw.roof
+	if not biome then
+		return 0
+	end
+	local stage = throw.bossStage["Z" .. biome]
+	return math.max(1, math.floor(ThrowRules.BossIncome(biome, stage) + 0.5))
 end
 
 -- Общий доход владельца в секунду: сумма по экспонатам на витринах и построенным этажам (Floor — этап B, режим
@@ -52,7 +58,7 @@ function IncomeService.TotalFor(userId: number): number
 	for _, uid in ItemRegistry.GetOwnedBy(userId) do
 		local entry = ItemRegistry.Get(uid)
 		if entry and (entry.state == "Displayed" or entry.state == "Floor") then
-			total += IncomeService.Of(entry.itemId, entry.floorRarity)
+			total += IncomeService.Of(entry.itemId, entry.floorRarity, entry.stage)
 		end
 	end
 	return total
@@ -62,7 +68,8 @@ end
 function IncomeService.Label(part: BasePart, itemId: string)
 	local uid = part:GetAttribute("ItemUid")
 	local entry = if type(uid) == "string" then ItemRegistry.Get(uid) else nil
-	local income = IncomeService.Of(itemId, if entry then entry.floorRarity else nil)
+	local income =
+		IncomeService.Of(itemId, if entry then entry.floorRarity else nil, if entry then entry.stage else nil)
 	local billboard = part:FindFirstChild(LABEL_NAME) :: BillboardGui?
 	if income <= 0 then
 		if billboard then

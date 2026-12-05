@@ -867,8 +867,9 @@ function DataService.RefundLovibum(player: Player, level: number, kind: string):
 	return true
 end
 
--- Запись броска вдаль (D75), проверенная: { record = рекорд дальности, м; bosses = { Z<зона> → количество };
--- roof = зона босса на крыше или nil; autoSell = фильтр авто-продажи или nil }. nil — профиль не загружен.
+-- Запись броска вдаль (D75), проверенная: { record = рекорд дальности, м; bosses = { Z<биом> → количество };
+-- bossStage = { Z<биом> → лучшая ступень 1…4, где пойман босс (D76 §4: доход босса на крыше) }; roof = биом босса на
+-- крыше или nil; autoSell = фильтр авто-продажи или nil }. nil — профиль не загружен.
 function DataService.Throw(player: Player): any
 	local data = DataService.GetData(player)
 	if not data then
@@ -889,6 +890,20 @@ function DataService.Throw(player: Player): any
 		local zone = type(key) == "string" and tonumber(key:match("^Z(%d+)$"))
 		if not zone or zone < 1 or zone > 10 or type(n) ~= "number" or n < 1 or n ~= math.floor(n) then
 			t.bosses[key] = nil
+		end
+	end
+	if type(t.bossStage) ~= "table" then
+		t.bossStage = {}
+	end
+	for key, stage in t.bossStage do
+		if
+			t.bosses[key] == nil
+			or type(stage) ~= "number"
+			or stage ~= math.floor(stage)
+			or stage < 1
+			or stage > GameConfig.StagesPerBiome
+		then
+			t.bossStage[key] = nil
 		end
 	end
 	if type(t.roof) ~= "number" or (t.bosses["Z" .. t.roof] or 0) < 1 then

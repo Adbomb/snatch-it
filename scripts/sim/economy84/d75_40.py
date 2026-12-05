@@ -99,10 +99,17 @@ for z in range(1, ZMAX + 1):
 mean10, pool10 = base["mean"], base["pool"]
 
 
+_RK = json.loads((HERE / "d75_income_k.json").read_text(encoding="utf-8"))  # = Config/Throw.IncomeK
+
+
 def ratio(b):
+    # D87 п.1: r — во сколько раз доход следующего биома больше, с калибровкой IncomeK (ThrowRules.StageIncome):
+    # ступень IV (r^0.6) всегда ниже ступени I следующего биома
     nb = b + 1 if b < BIOMES else b
     pb = b if b < BIOMES else b - 1
-    return mean10[nb]["Common"] / mean10[pb]["Common"]
+    raw = mean10[nb]["Common"] / mean10[pb]["Common"]
+    eff = raw * float(_RK[str(nb)]) / float(_RK[str(pb)])
+    return max(1.0, min(raw, eff))
 
 
 MEAN, POOL = {}, {}

@@ -231,6 +231,7 @@ local function tryStoreCarried(player: Player, plot: PlotService.Plot)
 		source = if entry.boss then "boss" else "map",
 		boss = entry.boss, -- уровень босса-источника: локация происхождения (D37, D46)
 		floor = entry.floorRarity, -- редкость этажа (D74); пусто — Деревянный
+		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
 	})
 	if not recorded then
 		Notify.Send(
@@ -478,7 +479,7 @@ local function sell(player: Player, data: any, uid: any)
 		return
 	end
 	local record = data.items[uid]
-	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity))
+	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity, entry.stage))
 	DataService.RemoveItem(player, uid)
 	if data.items[uid] ~= nil or not DataService.AddCoins(player, price) then
 		data.items[uid] = record

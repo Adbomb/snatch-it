@@ -24,9 +24,11 @@ return {
 	lovibums = {},
 	-- Обучение новичка (D55, Shared/TutorialRules): шаг, учебное существо и его uid (защита от кражи).
 	tutorial = { step = "Intro" },
-	-- Бросок вдаль (D75): рекорд дальности, м; боссы (Z<биом> → количество); roof — биом босса на крыше;
-	-- autoSell — фильтр авто-продажи { creature, floor, duplicates } или пусто (DataService.Throw проверяет запись).
-	throw = { record = 0, bosses = {} },
+	-- Бросок вдаль (D75): рекорд дальности, м; боссы (Z<биом> → количество); bossStage (Z<биом> → лучшая ступень 1…4,
+	-- где пойман босс: доход босса на крыше, D76 §4); roof — биом босса на крыше; autoSell — фильтр авто-продажи
+	-- { creature, floor, duplicates } или пусто (DataService.Throw проверяет запись). Записи items — со ступенью stage
+	-- (D87 п.1: доход ступени; пусто — I).
+	throw = { record = 0, bosses = {}, bossStage = {} },
 	-- Настройки игрока (D80): «Меньше вспышек» и «Меньше тряски» — по умолчанию выкл. Ключи этой таблицы — весь список
 	-- настроек, которые клиент может менять (Services/SettingsService, DataService.SetSetting); значения — только boolean.
 	Settings = { Music = true, LessFlashes = false, LessShake = false },

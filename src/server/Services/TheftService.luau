@@ -638,7 +638,16 @@ local function resolveWaitingOnce(player: any, ids: { string }): { string }
 						)
 					)
 				elseif
-					not ItemRegistry.Restore(action.uid, record.id, player.UserId, "storage", nil, nil, record.floor)
+					not ItemRegistry.Restore(
+						action.uid,
+						record.id,
+						player.UserId,
+						"storage",
+						nil,
+						nil,
+						record.floor,
+						record.stage
+					)
 				then
 					Log.Warn(
 						"TheftService",

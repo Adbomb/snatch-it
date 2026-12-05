@@ -12,6 +12,7 @@ local Env = require("./env")
 
 local FloorRarity = Env.Require("ReplicatedStorage.Shared.Config.FloorRarity")
 local Progression = Env.Require("ReplicatedStorage.Shared.Config.Progression")
+local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
 local FloorRules = Env.Require("ReplicatedStorage.Shared.FloorRules")
@@ -664,6 +665,78 @@ check(
 	near(ThrowRules.BossIncome(4), 13860 / FloorRules.ExpectedMult("Legendary") * 8 * Throw.IncomeK[4], 1e-6),
 	"босс = Легендарное на Золотом этаже своей зоны"
 )
+
+print("· доход ступени (D76 §3, D87 п.1)")
+do
+	-- средний Обычный биома — как в ThrowRules: D56 или коллекция биома
+	local function common(b: number): number
+		local row = Progression.CreatureIncome.ByBoss[b]
+		if row and row.Common then
+			return row.Common
+		end
+		local sum, n = 0, 0
+		for _, def in Items do
+			if def.boss == b and def.rarity == "Common" and not def.legacy and not def.noDrop and def.income > 0 then
+				sum += def.income
+				n += 1
+			end
+		end
+		return sum / n
+	end
+	local steps = {}
+	for b = 1, 10 do
+		local r = ThrowRules.IncomeStep(b)
+		table.insert(steps, ("%d:%.3f"):format(b, r))
+		check(r >= 1 and r < 10, ("шаг дохода биома %d в пределах (%.3f)"):format(b, r))
+		check(
+			ThrowRules.StageIncome(b, 1) == 1 and ThrowRules.StageIncome(b, nil) == 1,
+			("ступень I биома %d — ×1"):format(b)
+		)
+		for stage = 2, 4 do
+			check(
+				near(ThrowRules.StageIncome(b, stage), r ^ ((stage - 1) / 5), 1e-12),
+				("ступень %d биома %d — r^(%d/5)"):format(stage, b, stage - 1)
+			)
+			check(
+				r == 1 or ThrowRules.StageIncome(b, stage) > ThrowRules.StageIncome(b, stage - 1),
+				("ступень %d биома %d доходнее ступени %d"):format(stage, b, stage - 1)
+			)
+		end
+		check(
+			ThrowRules.StageIncome(b, 9) == ThrowRules.StageIncome(b, 4),
+			"ступень больше IV — как IV"
+		)
+		check(
+			near(
+				ThrowRules.Income(1000, "Rare", "Gold", b, 3),
+				ThrowRules.Income(1000, "Rare", "Gold", b) * ThrowRules.StageIncome(b, 3),
+				1e-9
+			),
+			("доход ступени III биома %d = доход биома × множитель ступени"):format(
+				b
+			)
+		)
+		if b < 10 then
+			local iv = common(b) * Throw.IncomeK[b] * ThrowRules.StageIncome(b, 4)
+			local nextI = common(b + 1) * Throw.IncomeK[b + 1]
+			check(
+				iv < nextI,
+				("ступень IV биома %d (%.1f) ниже ступени I биома %d (%.1f)"):format(
+					b,
+					iv,
+					b + 1,
+					nextI
+				)
+			)
+		end
+	end
+	print("  шаг r по биомам: " .. table.concat(steps, " "))
+	check(
+		near(ThrowRules.BossIncome(4, 4), ThrowRules.BossIncome(4) * ThrowRules.IncomeStep(4) ^ 0.6, 1e-9),
+		"босс на крыше — от своей ступени"
+	)
+end
+
 check(
 	ThrowRules.SellPrice(100) == 100 * Throw.SellSeconds and ThrowRules.SellPrice(0) == 1,
 	"продажа: секунды дохода, не меньше 1"

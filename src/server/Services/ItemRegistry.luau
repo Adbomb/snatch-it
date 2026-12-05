@@ -30,7 +30,21 @@ export type Entry = {
 	-- редкость этажа (D74): ключ Config/FloorRarity; задаётся один раз при выдаче после поимки (AtBoss → Carried)
 	-- и дальше живёт вместе с записью (перенос, витрина, кража, сохранение); nil — Деревянный
 	floorRarity: string?,
+	-- ступень биома 1…4, где поймано (D87 п.1: доход ступени); задаётся при создании награды броска и живёт вместе с
+	-- записью, как floorRarity; nil — ступень I
+	stage: number?,
 }
+
+local STAGES = 4 -- ступеней в биоме (= GameConfig.StagesPerBiome)
+
+local function validStage(stage: any): number?
+	return if type(stage) == "number"
+			and stage == math.floor(stage)
+			and stage >= 1
+			and stage <= STAGES
+		then stage
+		else nil
+end
 
 type Listener = (uid: string, fromState: State, toState: State?, entry: Entry) -> ()
 
@@ -135,12 +149,21 @@ function ItemRegistry.CreateOnMap(itemId: string, part: BasePart): string
 	return uid
 end
 
--- Награда броска (D75): новый экземпляр существа зоны zone с уже разыгранной редкостью этажа. Состояние OnMap —
--- дальше обычный переход в руки (OnMap → Carried, граф §1 не меняется). uid выдаётся здесь.
-function ItemRegistry.CreateReward(itemId: string, part: BasePart, zone: number, floorRarity: string?): string
+-- Награда броска (D75): новый экземпляр существа биома biome с уже разыгранной редкостью этажа и ступенью, где
+-- поймано (D87 п.1). Состояние OnMap — дальше обычный переход в руки (OnMap → Carried, граф §1 не меняется). uid
+-- выдаётся здесь.
+function ItemRegistry.CreateReward(
+	itemId: string,
+	part: BasePart,
+	biome: number,
+	floorRarity: string?,
+	stage: number?
+): string
 	local uid = ItemRegistry.CreateOnMap(itemId, part)
 	local entry = entries[uid]
-	entry.boss = zone
+	entry.boss = biome
+	entry.stage = validStage(stage)
+	part:SetAttribute("Stage", entry.stage)
 	if type(floorRarity) == "string" and FloorRarity.Mult[floorRarity] then
 		entry.floorRarity = floorRarity
 		part:SetAttribute("FloorRarity", floorRarity)
@@ -197,7 +220,8 @@ function ItemRegistry.Restore(
 	place: string,
 	slot: number?,
 	part: BasePart?,
-	floorRarity: string?
+	floorRarity: string?,
+	stage: number?
 ): (boolean, string?)
 	if entries[uid] then
 		return refuse(uid, entries[uid].state, "Restore", "uid уже есть на сервере")
@@ -223,10 +247,12 @@ function ItemRegistry.Restore(
 	if type(floorRarity) == "string" and FloorRarity.Mult[floorRarity] then
 		entry.floorRarity = floorRarity
 	end
+	entry.stage = validStage(stage)
 	entries[uid] = entry
 	if part then
 		part:SetAttribute("ItemUid", uid)
 		part:SetAttribute("FloorRarity", entry.floorRarity)
+		part:SetAttribute("Stage", entry.stage)
 	end
 	return true, nil
 end
@@ -400,6 +426,9 @@ function ItemRegistry.Transition(uid: string, toState: State, args: { [string]: 
 	entry.state = toState
 	if entry.part and entry.floorRarity then
 		entry.part:SetAttribute("FloorRarity", entry.floorRarity) -- подписи и клиент читают с предмета
+	end
+	if entry.part and entry.stage then
+		entry.part:SetAttribute("Stage", entry.stage) -- ступень, где поймано (D87 п.1)
 	end
 	Log.Debug("ItemRegistry", ("%s: %s → %s"):format(uid, fromState, toState))
 	notify(uid, fromState, toState, entry)

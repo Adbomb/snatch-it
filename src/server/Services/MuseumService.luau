@@ -186,6 +186,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		source = if entry.boss then "boss" else "map",
 		boss = entry.boss, -- уровень босса-источника (D37, доход — этап 6)
 		floor = entry.floorRarity, -- редкость этажа (D74); пусто — Деревянный
+		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
 	})
 	if not recorded then
 		Notify.Send(
@@ -452,14 +453,16 @@ function MuseumService.LoadMuseum(player: Player)
 				)
 			else
 				local part = ItemFactory.Create(record.id)
-				if ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.floor) then
+				if
+					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.floor, record.stage)
+				then
 					MuseumService.PlaceExhibit(part, plot, slot, record.rot or 0)
 				else
 					part:Destroy()
 				end
 			end
 		else
-			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.floor)
+			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.floor, record.stage)
 		end
 	end
 	Log.Debug(

@@ -226,6 +226,22 @@ do
 	)
 end
 
+do
+	-- Ступень, где поймано (D87 п.1): 1…4 остаётся, нечитаемая убирается (доход — как у ступени I).
+	local items = {
+		s3 = rec(ids[1], "storage", nil),
+		s9 = rec(ids[2], "storage", nil),
+		sx = rec(ids[3], "storage", nil),
+	}
+	items.s3.stage, items.s9.stage, items.sx.stage = 3, 9, "IV"
+	local data = v2Profile(items)
+	Inventory.Normalize(data, SLOTS, Items)
+	check(
+		data.items.s3.stage == 3 and data.items.s9.stage == nil and data.items.sx.stage == nil,
+		"ступень этажа: 3 остаётся, 9 и «IV» убираются"
+	)
+end
+
 print("Когда можно менять экспонаты и красть (D46):")
 do
 	local cfg = GameConfig.Time

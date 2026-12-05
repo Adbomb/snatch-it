@@ -319,7 +319,7 @@ local function resolve(session: Session, quality: number)
 	local rolled = rolledInto(biome, rarity)
 	local chance = ThrowRules.Chance(biome, luck, kind, rarity, floor, if #rolled > 0 then rolled else nil, stage)
 	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, floor) ~= nil
-	local income = IncomeService.Of(itemId, floor)
+	local income = IncomeService.Of(itemId, floor, stage)
 	local price = ThrowRules.SellPrice(income)
 	local sold = ThrowRules.AutoSell(throw.autoSell, rarity, floor, duplicate)
 
@@ -329,6 +329,7 @@ local function resolve(session: Session, quality: number)
 		return
 	end
 	local oldRecord, oldRoof = throw.record, throw.roof
+	local oldStage = throw.bossStage[bossKey(biome)]
 	local isRecord = distance > throw.record
 	if isRecord then
 		throw.record = distance
@@ -341,6 +342,7 @@ local function resolve(session: Session, quality: number)
 		local key = bossKey(biome)
 		throw.bosses[key] = (throw.bosses[key] or 0) + 1
 		throw.roof = throw.roof or biome -- первый босс сам встаёт на крышу
+		throw.bossStage[key] = math.max(oldStage or 1, stage) -- доход босса — от лучшей ступени (D76 §4)
 	end
 
 	-- реестр: капсула в руки (если не продана)
@@ -355,7 +357,7 @@ local function resolve(session: Session, quality: number)
 		part.Anchored = true
 		part.CFrame = if root then root.CFrame * CFrame.new(0, 0, -3) else CFrame.new(MapLayout.ThrowSpot)
 		part.Parent = itemsFolder or workspace
-		local created = ItemRegistry.CreateReward(itemId, part, biome, floor)
+		local created = ItemRegistry.CreateReward(itemId, part, biome, floor, stage)
 		if not ItemRegistry.Transition(created, "Carried", { carrier = player }) then
 			-- откат записи профиля: Ловибум, рекорд и босс возвращаются как были
 			ItemRegistry.Discard(created, "бросок: капсулу не удалось выдать")
@@ -365,6 +367,7 @@ local function resolve(session: Session, quality: number)
 			if boss then
 				local key = bossKey(biome)
 				throw.bosses[key] = if throw.bosses[key] > 1 then throw.bosses[key] - 1 else nil
+				throw.bossStage[key] = oldStage
 			end
 			Notify.Send(
 				player,
@@ -533,7 +536,7 @@ function ThrowService.SellCarried(player: any): boolean
 		Notify.Send(player, "Учебное существо не продаётся", "Stop")
 		return false
 	end
-	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity))
+	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity, entry.stage))
 	if not DataService.AddCoins(player, price) then
 		return false
 	end

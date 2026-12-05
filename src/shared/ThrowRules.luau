@@ -10,7 +10,8 @@
 --   розыгрыш  — CreatureWeights / RollCreature (редкость существа биома, D37 + удача; Легендарные Свалки — только на
 --               ступени IV, D82), FloorWeights / RollFloor (редкость этажа, D74 + удача), BossChance / IsBoss (шанс
 --               босса по ступени), Chance и OneIn («1 из N» для экрана выпадения и окна шансов);
---   награда   — Income (доход этажа с калибровкой биома), BossIncome, SellPrice;
+--   награда   — Income (доход этажа с калибровкой биома и ступени), IncomeStep / StageIncome (доход ступени, D87),
+--               BossIncome, SellPrice;
 --   башня     — SameFloor / HasFloor (двух одинаковых этажей — то же существо и та же редкость этажа — быть не может),
 --               AutoSell (фильтр авто-продажи).
 -- Проверка — scripts/lune/check_throw_rules.luau.
@@ -351,10 +352,75 @@ local function incomeK(biome: number): number
 	return Throw.IncomeK[biome] or 1
 end
 
+local commonMean: { [number]: number } = {}
+
+-- Средний доход Обычного существа биома по каталогу: Progression.CreatureIncome (биомы 4–10) или коллекция биома в
+-- Config/Items (без старых и невыпадающих). 0 — в биоме нет Обычных.
+local function commonBase(biome: number): number
+	if commonMean[biome] then
+		return commonMean[biome]
+	end
+	local value = (Progression.CreatureIncome.ByBoss[biome] or {}).Common
+	if not value then
+		local sum, n = 0, 0
+		for _, def in Items do
+			if
+				def.boss == biome
+				and def.rarity == "Common"
+				and not def.legacy
+				and not def.noDrop
+				and def.income > 0
+			then
+				sum += def.income
+				n += 1
+			end
+		end
+		value = if n > 0 then sum / n else 0
+	end
+	commonMean[biome] = value
+	return value
+end
+
+local stepCache: { [number]: number } = {}
+
+-- Шаг дохода биома r (D76 §3, D87 п.1): во сколько раз доход наград следующего биома больше, чем этого, — по среднему
+-- Обычному существу; не больше того же шага с калибровкой IncomeK (ступень IV = r^0.6 всегда ниже ступени I следующего
+-- биома, новая коллекция выгоднее). У последнего биома — шаг от предыдущего. Не меньше 1.
+function ThrowRules.IncomeStep(biome: number): number
+	if stepCache[biome] then
+		return stepCache[biome]
+	end
+	local last = #GameConfig.Biomes
+	local b = math.clamp(math.floor(biome), 1, last)
+	local this, nextB = if b < last then b else b - 1, if b < last then b + 1 else b
+	local a, c = commonBase(this), commonBase(nextB)
+	local r = 1
+	if a > 0 and c > 0 then
+		local raw = c / a
+		r = math.max(1, math.min(raw, raw * incomeK(nextB) / incomeK(this)))
+	end
+	stepCache[biome] = r
+	return r
+end
+
+-- Множитель дохода ступени (D76 §3, D87 п.1): r^((ступень − 1)/5), ступень I — ×1. Без ступени (старые записи) — I.
+function ThrowRules.StageIncome(biome: number, stage: number?): number
+	local k = if number(stage) then math.clamp(math.floor(stage :: number), 1, GameConfig.StagesPerBiome) - 1 else 0
+	return ThrowRules.IncomeStep(biome) ^ (k / 5)
+end
+
 -- Доход этажа в секунду (дробный): доход существа ÷ средний множитель этажа × множитель редкости этажа (D74) ×
--- калибровка биома существа (D75, D76).
-function ThrowRules.Income(baseIncome: number, creatureRarity: string?, floorRarity: any, biome: number): number
-	return FloorRules.Income(baseIncome, creatureRarity, floorRarity) * incomeK(biome)
+-- калибровка биома существа (D75, D76) × доход ступени, где поймано (D87 п.1; без ступени — I).
+function ThrowRules.Income(
+	baseIncome: number,
+	creatureRarity: string?,
+	floorRarity: any,
+	biome: number,
+	stage: number?
+): number
+	return FloorRules.Income(baseIncome, creatureRarity, floorRarity)
+		* incomeK(biome)
+		* ThrowRules.StageIncome(biome, stage)
 end
 
 local legendary: { [number]: number } = {}
@@ -388,9 +454,10 @@ function ThrowRules.LegendaryBase(biome: number): number
 	return value
 end
 
--- Доход босса биома на крыше башни, в секунду (дробный): как у Легендарного существа на Золотом этаже своего биома.
-function ThrowRules.BossIncome(biome: number): number
-	return ThrowRules.Income(ThrowRules.LegendaryBase(biome), Throw.Boss.Rarity, Throw.Boss.Floor, biome)
+-- Доход босса биома на крыше башни, в секунду (дробный): как у Легендарного существа на Золотом этаже своего биома,
+-- от ступени, где босс пойман (D76 §4; без ступени — I).
+function ThrowRules.BossIncome(biome: number, stage: number?): number
+	return ThrowRules.Income(ThrowRules.LegendaryBase(biome), Throw.Boss.Rarity, Throw.Boss.Floor, biome, stage)
 end
 
 -- Цена продажи капсулы, монет: доход этажа за SellSeconds секунд, не меньше 1.

@@ -4801,7 +4801,36 @@ test(
 					)
 				)
 			end
+			-- D87 п.1: доход ступени — ступень IV хранится в записи этажа и даёт ×r^0.6
+			local entry = deep.uid and ItemRegistry.Get(deep.uid)
+			check(
+				entry ~= nil and entry.stage == 4 and entry.part and entry.part:GetAttribute("Stage") == 4,
+				"ступень IV не записана в награду"
+			)
+			check(
+				deep.income == IncomeService.Of(deep.itemId, deep.floor, 4)
+					and deep.income >= IncomeService.Of(deep.itemId, deep.floor),
+				("доход ступени IV: %s"):format(tostring(deep.income))
+			)
+			check(
+				entry ~= nil
+					and ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity, entry.stage))
+						== deep.price,
+				"цена продажи — от ступени"
+			)
 			ThrowService.SellCarried(A)
+			-- восстановление из профиля сохраняет ступень; нечитаемая — I
+			local ok3 = ItemRegistry.Restore("d87-stage-3", deep.itemId, A.UserId, "storage", nil, nil, "Gold", 3)
+			local ok9 = ItemRegistry.Restore("d87-stage-9", deep.itemId, A.UserId, "storage", nil, nil, "Gold", 9)
+			check(
+				ok3
+					and ok9
+					and ItemRegistry.Get("d87-stage-3").stage == 3
+					and ItemRegistry.Get("d87-stage-9").stage == nil,
+				"ступень из профиля"
+			)
+			ItemRegistry.Unload("d87-stage-3")
+			ItemRegistry.Unload("d87-stage-9")
 			DataService.GetData(A).strength = 0
 		end)
 		throwCleanup()
