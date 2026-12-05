@@ -1,5 +1,6 @@
 --!nocheck
--- Проверка каньонов зон 1–4 по видео владельца (docs/LEVELS_VIDEO_SPEC.md §8 п.3) без Roblox Studio (Lune):
+-- Проверка каньонов по видео владельца (docs/LEVELS_VIDEO_SPEC.md §8 п.3; все зоны с темой CanyonThemes.Zones — 1–12,
+-- зоны вне карты (> GameConfig.Zones) — за её концом подряд) без Roblox Studio (Lune):
 --   1) свободная полоса |x| ≤ TrackHalf × Throw.Scatter.Side (24) — в ней только клетки пола (в зоне и на карте);
 --   2) доля кромки под подтёками — одним правилом §1.4 (низ плиты — 15-й процентиль низа зелёного, подтёк — ниже на
 --      полблока), цель темы ± 0.06;
@@ -7,15 +8,18 @@
 --      глубине кладки пусто, за ней — сердцевина цвета дыр;
 --   4) детали: зона ≤ CanyonThemes.Build.PartBudget, карта WorldBuilder ≤ 12 000 (музеи, башни и боссы считаются в
 --      Studio — ModelBuilder.CountParts);
---   5) совпадающих граней (World/FaceCheck, D36) с участием зон 1–4 нет — на карте, собранной WorldBuilder.Build;
---   6) зоны 5–10 карты те же, что без каньонов (сравнение деталей сборки с каньонами и без них);
+--   5) совпадающих граней (World/FaceCheck, D36) с участием зон-каньонов и конца трассы нет — на карте WorldBuilder.Build;
+--   6) зоны карты без темы те же, что без каньонов (сравнение деталей сборки с каньонами и без них); обрывы за концом
+--      каньонов те же;
+--   6а) конец трассы (D84 п.5, WorldBuilder: TrackEnd): если последняя зона карты — каньон, за ней хвост CanyonTail —
+--      весь за концом трассы, Anchored, без столкновений, запросов, касаний и теней;
 --   7) длинная зона (DevTools «CanyonLong», 3 копии: первая, средняя, последняя) — тоже без совпадающих граней;
 --   8) хвост длинной зоны (D83 п.10, Canyon.Tail / BuildTail): вне карты (за водой и островом), деталей при мешах
 --      ≤ CanyonThemes.Long.TailBudget, у всех деталей нет столкновений, запросов, касаний и теней, всё Anchored,
 --      модель CanyonTail; стык «последняя копия — копии хвоста (Part-версия вместо мешей) — силуэт» без совпадающих граней.
 -- Запуск из корня репозитория: lune run scripts/lune/check_canyon.luau. Ошибка — код возврата 1.
 -- Зависит от env, World/Models/Canyon, World/CanyonThemes, World/WorldBuilder, World/FaceCheck, World/MapLayout,
--- World/ModelBuilder, World/Models/Shops, World/TrackThemes, World/CanyonMeshes, Config/Throw.
+-- World/ModelBuilder, World/Models/Shops, World/TrackThemes, World/CanyonMeshes, Config/Throw, Config/GameConfig.
 
 local process = require("@lune/process")
 
@@ -33,6 +37,7 @@ local Canyon = Env.Require("ServerScriptService.Server.World.Models.Canyon")
 local TrackThemes = Env.Require("ServerScriptService.Server.World.TrackThemes")
 local WorldBuilder = Env.Require("ServerScriptService.Server.World.WorldBuilder")
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local CanyonMeshes = Env.Require("ServerScriptService.Server.World.CanyonMeshes")
 
 -- Lune не грузит меши (нет AssetService): стены и растения проверяются в Part-версии. Меши canyon_kit.py и
@@ -47,7 +52,27 @@ local FREE = MapLayout.TrackHalf * Throw.Scatter.Side
 local MAP_PARTS = 12000
 local COVER_TOL = 0.06
 local STEP = 0.02 -- шаг выборки кромки
-local ZONES = { 1, 2, 3, 4 }
+local MAP_ZONES = #GameConfig.Zones
+-- все зоны с темой каньона (World/CanyonZones подключает CanyonThemes)
+local ZONES = {}
+for index in CanyonThemes.Zones do
+	table.insert(ZONES, index)
+end
+table.sort(ZONES)
+
+-- Опции зоны: на карте — WorldBuilder.CanyonOptions; за концом карты (зоны 11, 12 до трассы 40 зон, D86) — подряд за
+-- последней зоной карты, соседи — профили своих тем.
+local function optionsFor(index: number)
+	if index <= MAP_ZONES then
+		return WorldBuilder.CanyonOptions(index)
+	end
+	local opts = table.clone(WorldBuilder.CanyonOptions(MAP_ZONES))
+	opts.start = MapLayout.ZonesEnd - (index - MAP_ZONES - 1) * MapLayout.ZoneSize
+	opts.length = MapLayout.ZoneSize
+	opts.prev = if CanyonThemes.Of(index - 1) then Canyon.Profile(index - 1, opts.outer) else nil
+	opts.next = if CanyonThemes.Of(index + 1) then Canyon.Profile(index + 1, opts.outer) else nil
+	return opts
+end
 
 local failed = 0
 local function check(ok: boolean, message: string)
@@ -78,7 +103,7 @@ end
 
 local results = {}
 for _, index in ZONES do
-	local opts = WorldBuilder.CanyonOptions(index)
+	local opts = optionsFor(index)
 	results[index] = { res = Canyon.Generate(index, opts), opts = opts }
 end
 
@@ -170,7 +195,7 @@ for _, index in ZONES do
 					return a > b
 				end)
 				local slab = sorted[math.max(1, math.ceil(K.Percentile * #sorted))]
-				local need = theme.k * K.Threshold - 1e-6
+				local need = theme.k * K.Threshold - 1e-3 -- допуск float32 координат (подтёк ровно в полблока считается)
 				local under = 0
 				for _, bottom in bottoms do
 					if slab - bottom >= need then
@@ -273,7 +298,7 @@ for _, index in ZONES do
 	zonesTotal += res.count
 	check(res.count <= K.PartBudget, ("зона %d: %d из %d"):format(index, res.count, K.PartBudget))
 end
-print(("  зоны 1–4 вместе: %d"):format(zonesTotal))
+print(("  зоны с темой (%d) вместе: %d"):format(#ZONES, zonesTotal))
 
 -- ── Карта WorldBuilder ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -333,7 +358,7 @@ check(
 	)
 )
 
--- зоны 5–10 — те же детали
+-- зоны карты без темы — те же детали
 local function signature(parts, zone: string): { string }
 	local out = {}
 	for _, part in parts do
@@ -367,7 +392,7 @@ end
 local changed = {}
 for zone in zoneNames do
 	local index = tonumber(string.match(zone, "^Zone(%d+)"))
-	if index and index > 4 then
+	if index and not CanyonThemes.Of(index) then
 		local a, b = signature(before, zone), signature(after, zone)
 		local same = #a == #b
 		if same then
@@ -383,16 +408,35 @@ for zone in zoneNames do
 		end
 	end
 end
-check(#changed == 0, "зоны 5+ без изменений " .. table.concat(changed, ", "))
--- натёки и плиты обрывов вдоль зон 5+ те же
+local plain = {}
+for index = 1, MAP_ZONES do
+	if not CanyonThemes.Of(index) then
+		table.insert(plain, index)
+	end
+end
+check(
+	#changed == 0,
+	("зоны без темы (%s) без изменений %s"):format(
+		if #plain > 0 then table.concat(plain, ", ") else "нет",
+		table.concat(changed, ", ")
+	)
+)
+-- натёки и плиты обрывов за концом каньонов (первая зона подряд без темы или конец трассы) те же
+local CANYON_END = MapLayout.ZonesEnd
+for index = 1, MAP_ZONES do
+	if not CanyonThemes.Of(index) then
+		CANYON_END = MapLayout.ZoneStartZ(index)
+		break
+	end
+end
 local function cliffsBeyond(parts): { string }
 	local out = {}
-	local ce = MapLayout.ZoneStartZ(5)
+	local ce = CANYON_END
 	for _, part in parts do
 		if part.Parent and part.Parent.Name == "Cliffs" then
 			local lo, hi = bounds(part.Size, part.CFrame)
 			if lo.Z < ce - 1e-3 then
-				-- передний обрыв укорочен до конца каньонов: сравниваем его часть в зонах 5+
+				-- передний обрыв укорочен до конца каньонов: сравниваем его часть за ним
 				table.insert(
 					out,
 					("%.2f %.2f %.2f %.2f %.2f %.2f"):format(lo.X, lo.Y, lo.Z, hi.X, hi.Y, math.min(hi.Z, ce))
@@ -413,13 +457,32 @@ if sameCliffs then
 		end
 	end
 end
-check(sameCliffs, ("обрывы вдоль зон 5+ те же (%d / %d деталей)"):format(#ca, #cb))
+if CANYON_END > MapLayout.ZonesEnd + 1e-3 then
+	check(
+		sameCliffs,
+		("обрывы за концом каньонов (z < %.0f) те же (%d / %d деталей)"):format(
+			CANYON_END,
+			#ca,
+			#cb
+		)
+	)
+else
+	-- все зоны карты — каньоны: за концом трассы хвост (D84 п.5), конца коридора и переднего обрыва за ним нет
+	check(
+		#cb == 0,
+		("за концом трассы (z < %.0f) обрывов нет: %d (без каньонов %d)"):format(
+			CANYON_END,
+			#cb,
+			#ca
+		)
+	)
+end
 
--- полоса на карте: в папках зон 1–4 в ней только пол и линия границы
+-- полоса на карте: в папках зон-каньонов в ней только пол и линия границы
 local mapBad, mapExample = 0, ""
 for _, part in after do
 	local index = tonumber(string.match(zoneOf(part), "^Zone(%d+)") or "")
-	if index and index <= 4 and part.Parent.Name ~= "Floor" and part.Name ~= "Border" then
+	if index and CanyonThemes.Of(index) and part.Parent.Name ~= "Floor" and part.Name ~= "Border" then
 		local lo, hi = bounds(part.Size, part.CFrame)
 		if lo.X < FREE - 1e-3 and hi.X > -FREE + 1e-3 then
 			mapBad += 1
@@ -429,7 +492,51 @@ for _, part in after do
 		end
 	end
 end
-check(mapBad == 0, ("на карте в полосе зон 1–4 деталей %d %s"):format(mapBad, mapExample))
+check(
+	mapBad == 0,
+	("на карте в полосе зон-каньонов деталей %d %s"):format(mapBad, mapExample)
+)
+
+-- конец трассы (D84 п.5): хвост за последней зоной карты, если она каньон
+do
+	local last = MAP_ZONES
+	local n, bad, early, example = 0, 0, 0, ""
+	for _, part in after do
+		if zoneOf(part) == "TrackEnd" then
+			n += 1
+			if not part.Anchored or part.CanCollide or part.CanQuery or part.CanTouch or part.CastShadow then
+				bad += 1
+				if example == "" then
+					example = part:GetFullName()
+				end
+			end
+			local _, hi = bounds(part.Size, part.CFrame)
+			if hi.Z > MapLayout.ZonesEnd + 1e-3 then
+				early += 1
+			end
+		end
+	end
+	if CanyonThemes.Of(last) then
+		check(
+			n > 0 and bad == 0 and early == 0,
+			("конец трассы за зоной %d: деталей хвоста %d, со столкновением, запросом, касанием или тенью %d, ближе конца трассы %d %s"):format(
+				last,
+				n,
+				bad,
+				early,
+				example
+			)
+		)
+	else
+		check(
+			n == 0,
+			("конец трассы: зона %d без каньона — хвоста нет (деталей %d)"):format(
+				last,
+				n
+			)
+		)
+	end
+end
 
 -- ── Совпадающие грани ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -460,10 +567,23 @@ local function fakeRoot(parts)
 	}
 end
 
+-- пара с деталью зоны-каньона или конца трассы
+local function isCanyonKey(key: string): boolean
+	if string.find(key, "TrackEnd", 1, true) then
+		return true
+	end
+	for index in string.gmatch(key, "Zone(%d+)_") do
+		if CanyonThemes.Of(tonumber(index) :: number) then
+			return true
+		end
+	end
+	return false
+end
+
 local function canyonPairs(found): (number, number, { string })
 	local mine, other, lines = 0, 0, {}
 	for key, group in found do
-		if string.find(key, "Zone[1-4]_") then
+		if isCanyonKey(key) then
 			mine += group.n
 			table.insert(lines, ("    %s: %d (%s)"):format(key, group.n, group.example))
 		else
@@ -481,7 +601,7 @@ local mine, other, lines = canyonPairs(foundAfter)
 for _, line in lines do
 	print(line)
 end
-check(mine == 0, ("пар с деталями зон 1–4: %d"):format(mine))
+check(mine == 0, ("пар с деталями зон-каньонов и конца трассы: %d"):format(mine))
 check(
 	other <= otherBefore,
 	("прочих пар на карте: %d (без каньонов %d)"):format(other, otherBefore)
@@ -493,12 +613,12 @@ for _, line in anyLines do
 end
 check(
 	anyMine == 0,
-	("пар под углом и у дисков с деталями зон 1–4: %d"):format(anyMine)
+	("пар под углом и у дисков с деталями зон-каньонов: %d"):format(anyMine)
 )
 
 print("Длинная зона (3 копии, без совпадающих граней):")
 for _, index in ZONES do
-	local opts = WorldBuilder.CanyonOptions(index)
+	local opts = optionsFor(index)
 	local groups = {}
 	for c = 0, 2 do
 		local res = Canyon.Generate(
@@ -556,7 +676,7 @@ end
 
 print("Хвост длинной зоны (D83 п.10):")
 for _, index in ZONES do
-	local opts = WorldBuilder.CanyonOptions(index)
+	local opts = optionsFor(index)
 	local copies = LT.Copies
 	local tailOpts, tail = Canyon.TailOptions(copies, opts.floorY, opts.low, opts.outer, LT.Origin)
 	local plan = Canyon.Tail(index, tailOpts, tail)
@@ -696,7 +816,7 @@ end
 
 print(
 	if failed == 0
-		then "Каньоны зон 1–4: всё в порядке"
-		else ("Каньоны зон 1–4: ошибок %d"):format(failed)
+		then ("Каньоны зон %s: всё в порядке"):format(table.concat(ZONES, ", "))
+		else ("Каньоны зон %s: ошибок %d"):format(table.concat(ZONES, ", "), failed)
 )
 process.exit(if failed == 0 then 0 else 1)

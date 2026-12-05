@@ -6,8 +6,8 @@
 -- GeographicLatitude подбираются по Lighting:GetSunDirection и запоминаются), облака Terrain (Clouds), скайбокс
 -- зоны (Sky «ZoneSky» вместо неба места — только когда ZoneAtmosphere.SkyboxEnabled и заданы все шесть id; со
 -- свойствами Sky.celestial; у неба с нарисованными облаками, Sky.paintedClouds, облака Terrain не включаются; при
--- выходе из зоны и Hold(nil) — снова небо места), частицы (светящиеся шарики, лепестки, светлячки) и
--- острова в небе — детали этого клиента в модели workspace.ZoneScene, только у текущей зоны; острова двигаются вместе
+-- выходе из зоны и Hold(nil) — снова небо места), частицы (светящиеся шарики, лепестки, посыпка, светлячки — и
+-- квадратные) и острова в небе — детали этого клиента в модели workspace.ZoneScene, только у текущей зоны; острова двигаются вместе
 -- с камерой (без параллакса), частицы «camera» — вокруг камеры, «zone» — на месте над трассой зоны.
 -- Hold(index, frame) — держать вид зоны index независимо от зоны под игроком (кадры сравнения DevCanyonController,
 -- frame — вход зоны: длинная зона вне карты); Hold(nil) — снова по зоне под игроком.
@@ -451,7 +451,8 @@ end
 
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- ось цилиндра вертикально
 
--- Остров из ≤ 12 деталей: перевёрнутый конус (4 диска книзу уже) или округлая скала (3 диска), верх травы и растение.
+-- Остров из ≤ 12 деталей: перевёрнутый конус (4 диска книзу уже), округлая скала (3 диска) или плоская плита (slab:
+-- брусок, сверху светлые блоки top), верх травы и растение.
 local function buildIsland(scene: Scene, isl: ZoneAtmosphere.Island)
 	local W = 2 * isl.dist * math.tan(math.rad(isl.width) / 2)
 	local H = W * isl.height
@@ -462,19 +463,39 @@ local function buildIsland(scene: Scene, isl: ZoneAtmosphere.Island)
 		table.insert(rig.pieces, { part = piece(scene.model, shape, size, color), at = at })
 	end
 	local rock2 = isl.rock2 or isl.rock
-	local radii = if isl.kind == "round" then { 0.8, 1, 0.75 } else { 1, 0.74, 0.48, 0.22 }
-	local h = H / #radii
-	for k, r in radii do
-		local y = -(k - 0.5) * h -- верх острова — у начала координат, диски вниз
-		local d = W * r
-		add(
-			Enum.PartType.Cylinder,
-			Vector3.new(h, d, d),
-			CFrame.new(0, y, 0) * UPRIGHT,
-			if k % 2 == 1 then rock2 else isl.rock
-		)
+	local slab = isl.kind == "slab"
+	if slab then
+		-- плита с плоским низом (зона 8): брусок W × H × 0.6 W, сверху два светлых блока
+		add(Enum.PartType.Block, Vector3.new(W, H, W * 0.6), CFrame.new(0, -H / 2, 0), isl.rock)
+		if isl.top then
+			add(
+				Enum.PartType.Block,
+				Vector3.new(W * 0.45, H * 0.3, W * 0.4),
+				CFrame.new(-W * 0.2, H * 0.15, 0),
+				isl.top
+			)
+			add(
+				Enum.PartType.Block,
+				Vector3.new(W * 0.3, H * 0.2, W * 0.3),
+				CFrame.new(W * 0.22, H * 0.1, W * 0.05),
+				isl.top
+			)
+		end
+	else
+		local radii = if isl.kind == "round" then { 0.8, 1, 0.75 } else { 1, 0.74, 0.48, 0.22 }
+		local h = H / #radii
+		for k, r in radii do
+			local y = -(k - 0.5) * h -- верх острова — у начала координат, диски вниз
+			local d = W * r
+			add(
+				Enum.PartType.Cylinder,
+				Vector3.new(h, d, d),
+				CFrame.new(0, y, 0) * UPRIGHT,
+				if k % 2 == 1 then rock2 else isl.rock
+			)
+		end
 	end
-	if isl.top then
+	if isl.top and not slab then
 		add(
 			Enum.PartType.Cylinder,
 			Vector3.new(H * 0.06, W * 1.02, W * 1.02),
@@ -546,14 +567,21 @@ local function buildMotes(scene: Scene, cfg: ZoneAtmosphere.Particles, frame: CF
 			local p = piece(scene.model, Enum.PartType.Block, Vector3.new(size, 0.08, size), color)
 			table.insert(parts, p)
 			table.insert(scene.visible, { part = p, alpha = 0 })
+		elseif cfg.kind == "Sprinkles" then
+			-- посыпка (зона 5): плоская палочка длиной size, Plastic, не светится
+			local p = piece(scene.model, Enum.PartType.Block, Vector3.new(size * 0.3, 0.12, size), color)
+			table.insert(parts, p)
+			table.insert(scene.visible, { part = p, alpha = 0 })
 		else
-			local p = piece(scene.model, Enum.PartType.Ball, Vector3.one * size, color, true)
+			-- шарик или квадратный светлячок (shape "square", зона 10)
+			local shape = if cfg.shape == "square" then Enum.PartType.Block else Enum.PartType.Ball
+			local p = piece(scene.model, shape, Vector3.one * size, color, true)
 			table.insert(parts, p)
 			table.insert(scene.visible, { part = p, alpha = 0 })
 			if cfg.halo then
 				local glow = if cfg.glow then cfg.glow[(i - 1) % #cfg.glow + 1] else color
 				local hs = rng:NextNumber(cfg.halo[1], cfg.halo[#cfg.halo])
-				local h = piece(scene.model, Enum.PartType.Ball, Vector3.one * hs, glow, true)
+				local h = piece(scene.model, shape, Vector3.one * hs, glow, true)
 				table.insert(parts, h)
 				table.insert(scene.visible, { part = h, alpha = cfg.haloTransparency or 0.7 })
 			end

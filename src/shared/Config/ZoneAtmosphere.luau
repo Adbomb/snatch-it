@@ -1,25 +1,24 @@
 -- Свет по зонам (план docs/LANES_PLAN.md, раздел Б; одобрен владельцем 2026-11-25): у зоны с профилем свет плавно
 -- меняется, когда игрок в неё входит, и возвращается к исходному (настройки места) при выходе. Только у клиента.
--- Зона 5 «Ледник»: голубые тени (Ambient, OutdoorAmbient), синеватая дымка с бледным вечерне-фиолетовым горизонтом
--- (Atmosphere: дальний ледник светлее и отделяется от неба), белое не выжигается (ExposureCompensation,
--- ColorCorrection). Aurora — мягкое северное сияние высоко за ледником (решение владельца по снимку: включено или нет).
--- Числа подобраны по кадрам от входа в зону.
+-- Зоны 1–12 — каньоны по видео владельца (D84 п.9, D86).
 -- Зоны 1–4 (Свалка I–IV по видео владельца, docs/LEVELS_VIDEO_SPEC.md §1.6, §2.6, §3.6, §4.6): начальные числа до
 -- калибровки кадром (§0.3) — дымка Atmosphere (небо-градиент без картинки — приближённо: Color — горизонт, Decay — верх
 -- неба), облака Terrain (Clouds), солнце по направлению GetSunDirection (контроллер подбирает ClockTime и
 -- GeographicLatitude), частицы и острова (детали только у клиента, у зоны под камерой). Скайбокс-градиент (D82 п.1,
 -- §7-5): грани генерирует scripts/sky/zone_skyboxes.py (assets/textures/sky/zone<N>/), id после загрузки — в SkyIds;
--- пока у зоны не вписаны все шесть id, небо — как у места.
+-- пока у зоны не вписаны все шесть id, небо — как у места. Зоны 5–12 (Барахолка I–IV, Подземка I–IV) — так же, по
+-- замерам snatch-it-review/work/levels_video/zone<N>/SPEC.md.
 -- Ни от чего не зависит.
 
 export type Range = { number }
 
 -- Частицы зоны: space "zone" — висят на месте над трассой зоны (area: x, y от пола, l от входа); "camera" — вокруг
 -- камеры в коробке box (заворачиваются), дрейф drift ст/с, кувырок spin рад/с. Ядро core и ореол halo (Neon:
--- светящиеся шарики и светлячки) или плоский лепесток (Petals: Plastic). Цвета — по кругу (colors[i] — ядро,
--- glow[i] — ореол).
+-- светящиеся шарики и светлячки; shape "square" — кубики), плоский лепесток (Petals) или палочка посыпки (Sprinkles;
+-- оба Plastic). Цвета — по кругу (colors[i] — ядро, glow[i] — ореол).
 export type Particles = {
-	kind: string, -- Orbs | Petals | Fireflies
+	kind: string, -- Orbs | Petals | Fireflies | Sprinkles
+	shape: string?, -- Orbs, Fireflies: "square" — кубики вместо шариков
 	space: string, -- zone | camera
 	count: number,
 	area: { x: Range, y: Range, l: Range }?,
@@ -35,13 +34,13 @@ export type Particles = {
 	seed: number,
 }
 
--- Остров: перевёрнутый конус (cone) или округлая скала (round) на угловом месте от взгляда вдоль −Z (yaw — вправо,
+-- Остров: перевёрнутый конус (cone), округлая скала (round) или плита с плоским низом (slab) на угловом месте от взгляда вдоль −Z (yaw — вправо,
 -- pitch — над горизонтом, градусы), угловая ширина width°, высота — height × ширина; дальность dist — дымка
 -- Atmosphere (дальше — бледнее; на 600+ при Density 0.2–0.35 остров тонет в небе целиком) и порог перед стенами:
 -- остров двигается вместе с камерой (без параллакса), поэтому dist ≥ (верх стен − глаз) / sin(pitch) — иначе со
 -- стороны трассы он рисуется поверх кромки каньона. Сверху — пальма, гриб, кристаллы или пучок.
 export type Island = {
-	kind: string, -- cone | round
+	kind: string, -- cone | round | slab
 	yaw: number,
 	pitch: number,
 	width: number,
@@ -149,29 +148,24 @@ ZoneAtmosphere.SkyIds = {
 		SkyboxUp = "rbxassetid://103645290730017",
 	},
 } :: { [number]: { [string]: string } }
+-- зоны 5–12: грани сгенерированы, не загружены
+for zone = 5, 12 do
+	ZoneAtmosphere.SkyIds[zone] = {
+		SkyboxBk = "",
+		SkyboxDn = "",
+		SkyboxFt = "",
+		SkyboxLf = "",
+		SkyboxRt = "",
+		SkyboxUp = "",
+	}
+end
 
 local function skybox(zone: number): { [string]: string }
 	return ZoneAtmosphere.SkyIds[zone]
 end
 
 ZoneAtmosphere.Profiles = {
-	[5] = {
-		Ambient = Color3.new(0.36, 0.42, 0.55),
-		OutdoorAmbient = Color3.new(0.5, 0.58, 0.75),
-		ExposureCompensation = -0.45,
-		Atmosphere = {
-			Color = Color3.new(0.84, 0.86, 0.99),
-			Decay = Color3.new(0.62, 0.58, 0.88),
-			Density = 0.36,
-			Haze = 1.9,
-			Glare = 0,
-		},
-		ColorCorrection = { TintColor = Color3.new(0.92, 0.96, 1), Brightness = -0.04 },
-		Aurora = true,
-	} :: Profile,
-	-- Трасса броска D75 (владелец 2026-11-28): у каждой зоны свой свет, полы в полёте — насыщеннее. Дальше зоны 4 —
-	-- оттенок и свет биома (Джунгли — зелёный, Банк — тёмный с золотом, Вулкан — красный, Космопорт — холодный синий,
-	-- Замок — сиреневые сумерки). Зоны 1–4 — по видео владельца (ниже; §6-9: прежняя насыщенность заменена).
+	-- Зоны 1–4 — по видео владельца (§6-9: прежняя насыщенность трассы D75 заменена).
 	-- §1.6 «зелёный лес»: голубое небо, слабый голубой туман, редкие светящиеся шарики, 2–4 острова; стены в тени.
 	[1] = {
 		-- D82 (калибровка по f0124, 2026-12-04): солнце слабое, свет почти белый и тёплый — стены и кусты близки к цвету
@@ -429,34 +423,387 @@ ZoneAtmosphere.Profiles = {
 			},
 		},
 	} :: Profile,
-	[6] = {
-		OutdoorAmbient = Color3.new(0.4, 0.55, 0.38),
-		ColorCorrection = { Saturation = 0.25, TintColor = Color3.new(0.93, 1, 0.92), Contrast = 0.06 },
-	} :: Profile,
-	[7] = {
-		Ambient = Color3.new(0.3, 0.28, 0.25),
-		OutdoorAmbient = Color3.new(0.42, 0.38, 0.3),
-		ColorCorrection = {
-			Saturation = 0.15,
-			TintColor = Color3.new(1, 0.95, 0.84),
-			Brightness = -0.05,
-			Contrast = 0.1,
+	-- Зоны 5–12 (D84 п.9, D86: Барахолка I–IV, Подземка I–IV) — числа из замеров snatch-it-review/work/levels_video/
+	-- zone<N>/SPEC.md (§5 «Небо, туман, частицы, острова, свет»); где в SPEC чисел нет (Ambient, Brightness, солнце) —
+	-- стартовые как у зон 1–4 того же света, до калибровки кадром (медианы участков ±12). Острова — не больше двух
+	-- (D82 п.5), dist ≥ (верх стен − глаз) / sin(pitch).
+	-- C06 «конфетный каньон»: розово-сиреневая дымка, стены тёмно-вишнёвые, посыпка падает, 2 острова.
+	[5] = {
+		OutdoorAmbient = hex("FFF4E0"),
+		Ambient = hex("C8B8A0"),
+		Brightness = 0.5, -- 0.4–0.6 по калибровке
+		EnvironmentDiffuseScale = 0.5,
+		ColorShift_Top = hex("FFE8C8"),
+		-- цели: ближняя грань 440002, дальняя у точки схода 7A1342, пол на средней глубине светлеет к A4E8F2
+		Atmosphere = { Color = hex("EBB2EC"), Decay = hex("C88DBC"), Density = 0.2, Offset = 0, Haze = 0.8, Glare = 0 },
+		Bloom = { Intensity = 0.6, Size = 40, Threshold = 0.8 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		Sky = {
+			gradient = { hex("C187B4"), hex("C88DBC"), hex("CC8BC1"), hex("D49BCF"), hex("C9A3E1"), hex("EBB2EC") },
+			clouds = { Cover = 0.5, Density = 0.55, Color = hex("F0C2EA") }, -- розовые
+			skybox = skybox(5),
+		},
+		Sun = { dir = Vector3.new(0, 0.95, 0.3) }, -- направление не замерено
+		Particles = {
+			kind = "Sprinkles", -- плоские палочки посыпки, Plastic, не светятся
+			space = "camera",
+			count = 12,
+			box = Vector3.new(90, 50, 90),
+			core = { 0.54, 0.72 },
+			colors = { hex("F2C200"), hex("FF8A1E"), hex("FFFFFF"), hex("3FC4C9") },
+			drift = Vector3.new(0, -1.5, 0),
+			spin = 1,
+			seed = 51,
+		},
+		Islands = {
+			-- dist 600 / 640 ≥ (138 − 3) / sin(pitch): за верхом 4-го яруса
+			{
+				kind = "cone",
+				yaw = 16,
+				pitch = 22.5,
+				width = 3.5,
+				height = 1.2,
+				dist = 600,
+				rock = hex("592F78"),
+				plant = "Palm",
+				plantColors = { hex("44667B") },
+			},
+			{ kind = "cone", yaw = -6.4, pitch = 12.3, width = 1.4, height = 1.2, dist = 640, rock = hex("B79BD0") },
 		},
 	} :: Profile,
+	-- C04 «пляж»: дневной свет, голубое небо без облаков, белые искры висят почти неподвижно. Остров (конфетный конус,
+	-- SPEC §5.4) не ставится: цветов и места в SPEC нет, может принадлежать соседнему каньону (§8-6) — вопрос.
+	[6] = {
+		OutdoorAmbient = hex("FFF4E0"),
+		Ambient = hex("C8B8A0"),
+		Brightness = 0.6, -- калибровка по r0205
+		ExposureCompensation = 0.1, -- SPEC: 0…+0.2
+		EnvironmentDiffuseScale = 0.5,
+		ColorShift_Top = hex("FFE8C8"),
+		Atmosphere = { Color = hex("C8E0F0"), Decay = hex("0C87C5"), Density = 0.18, Offset = 0, Haze = 0.5, Glare = 0 },
+		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
+		Bloom = { Intensity = 0.6, Size = 40, Threshold = 0.8 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		Sky = {
+			gradient = {
+				hex("0049A8"),
+				hex("0054B1"),
+				hex("005FB9"),
+				hex("006BBE"),
+				hex("007AC4"),
+				hex("0C87C5"),
+				hex("1A92C2"),
+				hex("2895BC"),
+				hex("3B95C0"),
+				hex("478CB5"),
+			},
+			skybox = skybox(6),
+		},
+		Sun = { dir = Vector3.new(0.3, 0.9, -0.3) }, -- высоко, спереди-справа (§5.5); уверенность низкая
+		Particles = {
+			kind = "Orbs",
+			space = "zone", -- белые мягкие искры, 3–5 в кадре, висят почти неподвижно (§5.3)
+			count = 5,
+			area = { x = { -34, 34 }, y = { 6, 40 }, l = { 4, 44 } },
+			core = { 1.3, 1.6 },
+			colors = { hex("D2CDCA"), hex("C4B9B4") },
+			seed = 61,
+		},
+	} :: Profile,
+	-- C02 «подсолнухи»: синее небо, крупные светлые облака, лепестки; дымка сиреневая.
+	[7] = {
+		OutdoorAmbient = hex("FFFFFF"),
+		Ambient = hex("B0A8B8"),
+		Brightness = 0.3,
+		EnvironmentDiffuseScale = 0.5,
+		Atmosphere = { Color = hex("726591"), Decay = hex("6187B1"), Density = 0.15, Offset = 0, Haze = 0.8, Glare = 0 },
+		Bloom = { Intensity = 0.6, Size = 40, Threshold = 0.75 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
+		Sky = {
+			gradient = {
+				hex("004799"),
+				hex("00499F"),
+				hex("0554A6"),
+				hex("045AAC"),
+				hex("0C63B0"),
+				hex("126DB6"),
+				hex("1D77BA"),
+				hex("2981BC"),
+				hex("398ABF"),
+				hex("488BBB"),
+				hex("598CB7"),
+				hex("6187B1"),
+			},
+			clouds = { Cover = 0.4, Density = 0.5, Color = hex("D4C1D6") },
+			skybox = skybox(7),
+		},
+		Sun = { dir = Vector3.new(-0.45, 0.89, 0) },
+		Particles = {
+			kind = "Petals",
+			space = "camera",
+			count = 8,
+			box = Vector3.new(90, 50, 90),
+			core = { 0.4, 0.8 },
+			colors = { hex("C77796"), hex("DE9BBB") },
+			drift = Vector3.new(1.6, -0.5, 0.4),
+			wobble = 1.2,
+			spin = 1.6,
+			seed = 71,
+		},
+		Islands = {
+			-- в SPEC 4 острова; по D82 п.5 — два ближних. height не замерен (как у конусов зон 1, 4); dist ≥ (120 − 3) /
+			-- sin(pitch): 255 и 375
+			{
+				kind = "cone",
+				yaw = 18,
+				pitch = 27.3,
+				width = 4.1,
+				height = 1.1,
+				dist = 260,
+				rock = hex("9C705B"),
+				plant = "Palm",
+				plantColors = { hex("4F415E"), hex("287763") },
+			},
+			{
+				kind = "cone",
+				yaw = 14.5,
+				pitch = 18.2,
+				width = 2.3,
+				height = 1.1,
+				dist = 380,
+				rock = hex("9A5D70"),
+				plant = "Tuft",
+			},
+		},
+	} :: Profile,
+	-- C14 «кристальная ночь»: без света неба, стены 000041–00006C, пол 5634D9 / 472AD7, сиреневые облака, светящиеся
+	-- шарики. Цели дымки: 50 % к 89 н, 75 % к 111, 90 % к 190.
 	[8] = {
-		OutdoorAmbient = Color3.new(0.6, 0.36, 0.3),
-		ColorCorrection = { Saturation = 0.25, TintColor = Color3.new(1, 0.88, 0.82), Contrast = 0.1 },
+		OutdoorAmbient = hex("2A2A80"),
+		Ambient = hex("100830"),
+		EnvironmentDiffuseScale = 0,
+		Atmosphere = { Color = hex("262DB4"), Decay = hex("1A25B8"), Density = 0.4, Offset = 0, Haze = 1.5, Glare = 0 },
+		Bloom = { Intensity = 0.8, Size = 56, Threshold = 0.7 }, -- светятся только шарики
+		Depth = ZoneAtmosphere.DepthDefault,
+		Sky = {
+			gradient = { hex("5E5DB5"), hex("BA9FDE"), hex("2F5BBE"), hex("2F3CBC"), hex("262DB4") },
+			clouds = { Cover = 0.45, Density = 0.5, Color = hex("BA9FDE") },
+			skybox = skybox(8),
+			paintedClouds = true, -- сиреневые облака на гранях (zone_skyboxes.py)
+			celestial = { CelestialBodiesShown = false, StarCount = 0 },
+		},
+		Particles = {
+			kind = "Orbs",
+			space = "camera",
+			count = 40,
+			box = Vector3.new(110, 60, 110),
+			core = { 1.2, 1.6 },
+			halo = { 2.8, 3.6 },
+			haloTransparency = 0.7,
+			colors = { hex("EDF5FF"), hex("D2C5CD") },
+			drift = Vector3.new(0.1, 0.6, 0.1),
+			wobble = 1,
+			seed = 81,
+		},
+		Islands = {
+			-- плоская плита со светло-лиловыми блоками сверху; dist ≥ (108.8 − 3) / sin 22° = 283
+			{
+				kind = "slab",
+				yaw = 7,
+				pitch = 22,
+				width = 11,
+				height = 0.85,
+				dist = 600,
+				rock = hex("110363"),
+				top = hex("8C7FCD"),
+			},
+		},
 	} :: Profile,
+	-- C08 «осень»: голубое небо, конец каньона в рыжей дымке 8A5149, падающие листья; островов нет (в видео они зимние,
+	-- над C09).
 	[9] = {
-		OutdoorAmbient = Color3.new(0.38, 0.42, 0.62),
-		ColorCorrection = { Saturation = 0.2, TintColor = Color3.new(0.88, 0.92, 1), Contrast = 0.08 },
+		OutdoorAmbient = hex("FFFFFF"),
+		Ambient = hex("B0A8B8"),
+		Brightness = 0.3,
+		EnvironmentDiffuseScale = 0.3,
+		Atmosphere = { Color = hex("8A5149"), Decay = hex("8A5149"), Density = 0.22, Offset = 0, Haze = 1, Glare = 0 },
+		Bloom = { Intensity = 0.6, Size = 40, Threshold = 0.8 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
+		Sky = {
+			gradient = { hex("003D80"), hex("125E91"), hex("407081") },
+			clouds = { Cover = 0.35, Density = 0.6, Color = hex("F0E8EC") }, -- в кадре A5939C из-за дымки
+			skybox = skybox(9),
+		},
+		Sun = { dir = Vector3.new(0.4, 0.9, 0) }, -- уверенность низкая
+		Particles = {
+			kind = "Petals", -- падающие листья, 3–8 в кадре
+			space = "camera",
+			count = 6,
+			box = Vector3.new(90, 50, 90),
+			core = { 0.7, 1.4 },
+			colors = { hex("A94336"), hex("DC3507"), hex("C86906") },
+			drift = Vector3.new(1.6, -0.5, 0.4),
+			wobble = 1.2,
+			spin = 1.6,
+			seed = 91,
+		},
 	} :: Profile,
+	-- C16 «тёмный мох»: плотная зелёно-бирюзовая дымка 2B6B60, без облаков, солнца и звёзд, квадратные светлячки; в
+	-- конце трассы — купол-холм (хвост каньона, CanyonThemes tail.dome). Стенка 1 на 45–68 н 00110D, на 68–106 н
+	-- 001813–031E18, купол ≥ 90 % тумана.
 	[10] = {
-		OutdoorAmbient = Color3.new(0.5, 0.42, 0.6),
-		ColorCorrection = { Saturation = 0.2, TintColor = Color3.new(0.95, 0.9, 1), Brightness = -0.03 },
+		OutdoorAmbient = hex("1E4A30"),
+		Ambient = hex("0A1A12"),
+		Brightness = 0.5,
+		EnvironmentDiffuseScale = 0,
+		ColorShift_Top = hex("2E6B3C"), -- зелёный, подбирается калибровкой
+		Atmosphere = { Color = hex("2B6B60"), Decay = hex("4E7754"), Density = 0.45, Offset = 0, Haze = 2, Glare = 0 },
+		Bloom = { Intensity = 0.8, Size = 50, Threshold = 0.7 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		Sky = {
+			gradient = { hex("436845"), hex("486E4A"), hex("4E7754"), hex("588463"), hex("568365") },
+			skybox = skybox(10),
+			celestial = { CelestialBodiesShown = false, StarCount = 0 },
+		},
+		Particles = {
+			kind = "Fireflies",
+			shape = "square", -- квадратные (§5.3)
+			space = "camera",
+			count = 70, -- 8–14 в кадре
+			box = Vector3.new(110, 60, 110),
+			core = { 0.6, 1.0 },
+			halo = { 1.5, 3.2 },
+			haloTransparency = 0.75,
+			colors = { hex("AFD294"), hex("C9E786"), hex("BEDC95") },
+			glow = { hex("647237"), hex("48580C") },
+			drift = Vector3.new(0.4, 0.5, 0.2),
+			wobble = 1.5,
+			seed = 101,
+		},
+	} :: Profile,
+	-- C13 «коралловый риф»: голубое небо без облаков, бело-голубые шарики без дрейфа, 2 острова в дали.
+	[11] = {
+		OutdoorAmbient = hex("FFF4E0"),
+		Ambient = hex("C8B8A0"),
+		Brightness = 0.8, -- 0.6–1, по медианам пластов
+		EnvironmentDiffuseScale = 0.5,
+		ColorShift_Top = hex("FFE8C8"),
+		Atmosphere = { Color = hex("C8EDE0"), Decay = hex("3BCAF5"), Density = 0.2, Offset = 0, Haze = 0.6, Glare = 0 },
+		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
+		Bloom = { Intensity = 0.7, Size = 40, Threshold = 0.75 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		Sky = {
+			gradient = {
+				hex("0063C0"),
+				hex("006CC7"),
+				hex("0076CF"),
+				hex("0082D6"),
+				hex("008EDC"),
+				hex("0B9AE1"),
+				hex("13A9E8"),
+				hex("1EB5ED"),
+				hex("2ABDF1"),
+				hex("3BCAF5"),
+			},
+			skybox = skybox(11),
+			celestial = { CelestialBodiesShown = false },
+		},
+		Sun = { dir = Vector3.new(0, 0.84, -0.54) },
+		Particles = {
+			kind = "Orbs",
+			space = "camera", -- 7–9 в кадре
+			count = 40,
+			box = Vector3.new(110, 60, 110),
+			core = { 0.9, 1.1 },
+			halo = { 2.3, 2.6 },
+			haloTransparency = 0.7,
+			colors = { hex("ECF5F7") },
+			glow = { hex("E2E2EC") },
+			seed = 111,
+		},
+		Islands = {
+			-- dist ≥ (170 − 3) / sin(pitch): 676 и 1080
+			{
+				kind = "cone",
+				yaw = 10.9,
+				pitch = 14.3,
+				width = 2.1,
+				height = 1.1,
+				dist = 1000,
+				rock = hex("004C7E"),
+				top = hex("66CED4"),
+			},
+			{
+				kind = "cone",
+				yaw = 7.2,
+				pitch = 8.9,
+				width = 2.1,
+				height = 1.1,
+				dist = 1100,
+				rock = hex("7FC7FA"),
+				top = hex("7FC7FA"),
+				plant = "Tuft",
+				plantColors = { hex("7FC7FA") },
+			},
+		},
+	} :: Profile,
+	-- C15 «кристальная глубина»: пещера, солнца нет; стены у подножия 000930, всё уходит в дымку 007495; светлячки.
+	[12] = {
+		OutdoorAmbient = hex("0A2A55"),
+		Ambient = hex("061838"),
+		Brightness = 0.7, -- 0.5–1
+		EnvironmentDiffuseScale = 0,
+		Atmosphere = { Color = hex("007495"), Decay = hex("005C96"), Density = 0.4, Offset = 0, Haze = 1.5, Glare = 0 },
+		Bloom = { Intensity = 0.9, Size = 48, Threshold = 0.7 },
+		Depth = ZoneAtmosphere.DepthDefault,
+		Sky = {
+			gradient = {
+				hex("005C96"),
+				hex("00719D"),
+				hex("0084A5"),
+				hex("0796AC"),
+				hex("17A5B1"),
+				hex("28B2B6"),
+				hex("39BABB"),
+				hex("45BDBE"),
+			},
+			skybox = skybox(12),
+			celestial = { CelestialBodiesShown = false, StarCount = 0 },
+		},
+		Particles = {
+			kind = "Fireflies",
+			space = "camera",
+			count = 60,
+			box = Vector3.new(110, 60, 110),
+			core = { 0.7, 1.1 },
+			halo = { 2.0, 3.2 },
+			haloTransparency = 0.7,
+			colors = { hex("D8E4DB"), hex("E7EDF0") },
+			glow = { hex("A0C160"), hex("63B166"), hex("449A69") },
+			drift = Vector3.new(0.3, 0.4, 0.2),
+			wobble = 1.5,
+			seed = 121,
+		},
+		Islands = {
+			-- dist ≥ (100.2 − 3) / sin 17.9° = 317; дальний холм-купол по оси (SPEC) — вопрос, не ставится
+			{
+				kind = "cone",
+				yaw = 15.7,
+				pitch = 17.9,
+				width = 2.5,
+				height = 1.0,
+				dist = 320,
+				rock = hex("099EDD"),
+				plant = "Tuft",
+				plantColors = { hex("0BABD1") },
+			},
+		},
 	} :: Profile,
 }
 
+-- Сияние прежней зоны 5 «Ледник» (профиль с Aurora = true; сейчас ни у одной зоны нет — зона 5 стала каньоном C06).
 -- Сияние (второй заход 2026-11-25: «мягкое», не бруски): каждая лента — луч Beam без текстуры, изогнутый
 -- S-образно, прозрачность к концам плавно растёт до 1; поверх ядра — вдвое шире и бледнее ореол. Координаты зоны
 -- (x поперёк, z вдоль от входа −47.5 к выходу +47.5, y от пола): x центра, y середины, z, длина, ширина, подъём

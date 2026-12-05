@@ -89,7 +89,8 @@ def exists(vp):
     return None  # вне проекта Rojo — не проверяется
 
 
-STEP = re.compile(r'\s*(?:\.(\w+)|:(?:WaitForChild|FindFirstChild)\(\s*"([^"]+)"[^)]*\)|:GetService\(\s*"(\w+)"\s*\))')
+# имя ребёнка — только строка целиком (с таймаутом WaitForChild): "Zone" .. n — динамический require, не проверяется
+STEP = re.compile(r'\s*(?:\.(\w+)|:(?:WaitForChild|FindFirstChild)\(\s*"([^"]+)"\s*(?:,\s*[\w.]+\s*)?\)|:GetService\(\s*"(\w+)"\s*\))')
 
 
 def resolve(expr, aliases, own):

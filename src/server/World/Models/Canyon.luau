@@ -1,14 +1,16 @@
--- Каньон зоны 1–4 по видео владельца (docs/LEVELS_VIDEO_SPEC.md §0.5, §1–§4, §6): пол клеткой зоны в два тона, стены
--- ярусами по профилю темы (World/CanyonThemes) — кладка рядами двух-трёх тонов с дырами-углублениями (вынутые блоки:
--- в ряду просвет, за ним тёмная сердцевина), накладки и светлые кромки пластов, верхний слой с подтёками и кочками,
--- торцы ярусов на границах зон (облицовка, слой и подтёки по открытому краю, §6.3), плато последнего яруса до края
--- острова (§6.7), трава у подножия, растения (World/Models/CanyonPlants).
+-- Каньон зоны 1–12 по видео владельца (docs/LEVELS_VIDEO_SPEC.md §0.5, §1–§4, §6; зоны 5–12 — CanyonZones/Zone<N>):
+-- пол клеткой зоны в два тона (шов клеток — по cellSeam темы), стены ярусами по профилю темы (World/CanyonThemes) —
+-- кладка рядами двух-трёх тонов с дырами-углублениями (вынутые блоки: в ряду просвет, за ним тёмная сердцевина; у
+-- яруса lite — без дыр и накладок), полосы bands с волнистыми границами (wall.wave), накладки, бруски мха у подножия
+-- (bars) и светлые кромки пластов, верхний слой с подтёками и кочками, торцы ярусов на границах зон (облицовка, слой и
+-- подтёки по открытому краю, §6.3), плато последнего яруса до края острова (§6.7), трава у подножия (ступенчатый край
+-- — grass.jag), растения (World/Models/CanyonPlants и theme.plantModels).
 -- Две версии: меши стен (World/CanyonMeshes, когда их id заданы) с невидимыми брусками столкновений — или Part-версия
 -- (сейчас): бруски ModelBuilder в бюджете CanyonThemes.Build.PartBudget. Дальние ярусы (без detail) — один брусок
 -- среднего тона.
 -- Хвост длинной зоны (D83 п.10, Tail / BuildTail): за концом каньон не обрывается — TailCopies копий зоны без
--- столкновений и теней, дальше до TailFar — силуэт: бруски ярусов среднего тона, слой, плита пола, шары-кроны и
--- перемычка в конце (в дымке зоны). Всё без столкновений, запросов, касаний и теней.
+-- столкновений и теней, дальше до TailFar — силуэт: бруски ярусов среднего тона, слой, плита пола, шары-кроны,
+-- перемычка в конце (в дымке зоны) и за ней купол-холм (tail.dome). Всё без столкновений, запросов, касаний и теней.
 -- Generate — чистая функция (её же проверяет scripts/lune/check_canyon.luau): свой генератор случайных чисел, поэтому в
 -- Roblox и Lune одинаковые стены. Совпадающих граней нет (D36): накладки и подтёки выступают перед гранью, детали
 -- стоят встык. Координаты темы: X — от оси (обе стороны), высоты — от верха пола зоны, z — от входа в зону вглубь.
@@ -443,6 +445,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 	local low = (opts.low or (fy - 2.2)) - fy
 	local outer = opts.outer
 	local wall, holeCfg, patchCfg, layerCfg = theme.wall, theme.holes, theme.patches, theme.layer
+	local deep = wall.variant or DEEP -- D85: у зоны 2 стены с мелкими пупырышками (исключение из D36)
 	local tiers = theme.tiers
 	local OH, M = K.Overhang, K.Margin
 
@@ -489,24 +492,44 @@ function Canyon.Generate(index: number, opts: Options): Result
 	end
 
 	-- Пол: клетка зоны, центральный столбец на оси, крайние неполные; ряды от входа; у входа на оси — тон 1.
+	-- У темы с cellSeam — швы на cellSeam + n · cell, тон 1 у входа — у клетки, в которой ось.
 	-- Рельеф — квадраты без шашки 4 × 4 (K.FloorVariant, D82 п.4): мелкой клетки внутри клетки зоны нет.
 	do
 		local c, half = theme.cell, MapLayout.TrackHalf
-		local pos = {}
-		local x = c / 2
-		while x < half - 1e-3 do
-			table.insert(pos, x)
-			x += c
-		end
 		local edges = { -half }
-		for i = #pos, 1, -1 do
-			table.insert(edges, -pos[i])
+		local center: number
+		local seam = theme.cellSeam
+		if seam then
+			local x = seam - math.floor((seam + half) / c) * c
+			while x < half - 1e-3 do
+				if x > -half + 1e-3 then
+					table.insert(edges, x)
+				end
+				x += c
+			end
+			table.insert(edges, half)
+			center = 1
+			for ci = 1, #edges - 1 do
+				if edges[ci] <= 0 and edges[ci + 1] > 0 then
+					center = ci
+				end
+			end
+		else
+			local pos = {}
+			local x = c / 2
+			while x < half - 1e-3 do
+				table.insert(pos, x)
+				x += c
+			end
+			for i = #pos, 1, -1 do
+				table.insert(edges, -pos[i])
+			end
+			for _, p in pos do
+				table.insert(edges, p)
+			end
+			table.insert(edges, half)
+			center = #pos + 1
 		end
-		for _, p in pos do
-			table.insert(edges, p)
-		end
-		table.insert(edges, half)
-		local center = #pos + 1
 		local floor1, floor2 = hex(theme.floor[1]), hex(theme.floor[2])
 		local row, l = 0, 0
 		while l < L - 1e-3 do
@@ -557,7 +580,8 @@ function Canyon.Generate(index: number, opts: Options): Result
 				dripList = Canyon.Drips(seed, style, M, L - M, L, yTop - base - 0.2)
 			end
 
-			-- сердцевина: у яруса с кладкой — цвета дыр (видна в углублениях), у дальнего — средний тон
+			-- сердцевина: у яруса с кладкой — цвета дыр (видна в углублениях), у дальнего и у кладки без дыр (lite) —
+			-- средний тон
 			put(
 				G.Walls,
 				s,
@@ -567,8 +591,8 @@ function Canyon.Generate(index: number, opts: Options): Result
 				yTop,
 				0,
 				L,
-				if t.detail then holeColor else plain,
-				{ variant = DEEP, name = "Core" }
+				if t.detail and not t.lite then holeColor else plain,
+				{ variant = deep, name = "Core" }
 			)
 			table.insert(
 				result.collide,
@@ -636,7 +660,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 				local area = L * (yTop - base)
 				-- накладки (кучки блоков цвета слоя, песочные блоки, мох «Т»): ниже подтёков
 				local n = if patchCfg.perSide then patchCfg.perSide else math.round((patchCfg.per100 or 0) / 100 * area)
-				if patchCfg.tiers and not table.find(patchCfg.tiers, i) then
+				if (patchCfg.tiers and not table.find(patchCfg.tiers, i)) or t.lite then
 					n = 0
 				end
 				local yMax = yTop - dripMaxOf(t) - 0.6
@@ -694,9 +718,39 @@ function Canyon.Generate(index: number, opts: Options): Result
 					end
 				end
 
-				-- ряды кладки и дыры-углубления
+				-- бруски мха у подножия (зона 10): на грани яруса 1 ниже подтёков; в reserved — дыры и кладка их обходят
+				local bars = theme.bars
+				if bars and i == 1 and not t.lite then
+					local rb = Canyon.Rng(theme.seed * 523 + (if s > 0 then 2 else 1))
+					local barColor = hex(bars.color)
+					local done, tried = 0, 0
+					while done < bars.perSide and tried < 80 do
+						tried += 1
+						local h = snap(rb.range(bars.h[1], bars.h[#bars.h]), 0.1)
+						local y0 = snap(rb.range(bars.base[1], bars.base[#bars.base]), 0.1)
+						local l0 = snap(rb.range(M + 0.5, L - M - 0.5 - bars.w), 0.1)
+						local rect = { l0, l0 + bars.w, y0, y0 + h }
+						local free = y0 >= base + 0.3 and y0 + h <= yMax
+						for _, other in reserved do
+							if overlaps(rect, other, 0.5) then
+								free = false
+							end
+						end
+						if free then
+							put(G.Overlays, s, t.face - K.PatchOut, t.face, y0, y0 + h, l0, l0 + bars.w, barColor, {
+								name = "Bar",
+							})
+							table.insert(reserved, rect)
+							done += 1
+						end
+					end
+				end
+
+				-- ряды кладки и дыры-углубления (у lite — без дыр)
 				local rows = makeRows(r, wall, i, from, base, yTop, L)
-				local target = math.round((holeCfg.per100[1] + holeCfg.per100[2]) / 2 / 100 * area)
+				local target = if t.lite
+					then 0
+					else math.round((holeCfg.per100[1] + holeCfg.per100[2]) / 2 / 100 * area)
 				local holes: { { number } } = {} -- { l0, l1, y0, y1, ряд }
 				tries = 0
 				while #holes < target and tries < target * 60 + 60 do
@@ -751,13 +805,15 @@ function Canyon.Generate(index: number, opts: Options): Result
 						end
 					end
 				end
-				table.insert(result.faces, {
-					side = s,
-					tier = i,
-					face = t.face,
-					area = area,
-					per100 = holeCfg.per100,
-				})
+				if not t.lite then
+					table.insert(result.faces, {
+						side = s,
+						tier = i,
+						face = t.face,
+						area = area,
+						per100 = holeCfg.per100,
+					})
+				end
 				for _, hole in holes do
 					table.insert(result.holes, {
 						side = s,
@@ -815,7 +871,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 							a,
 							b,
 							color,
-							{ variant = DEEP, name = "Skin" }
+							{ variant = deep, name = "Skin" }
 						)
 					end
 					-- главный тон ряда — тот, что занимает в нём больше длины
@@ -851,7 +907,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 											bx[2],
 											tones[seg[3]],
 											{
-												variant = DEEP,
+												variant = deep,
 												name = "Tone",
 											}
 										)
@@ -880,21 +936,71 @@ function Canyon.Generate(index: number, opts: Options): Result
 						local split = math.clamp(base, row.y0, hole[3])
 						if split - row.y0 > 0.01 then
 							put(G.Walls, s, t.face, t.face + d, row.y0, split, hole[1], hole[2], color, {
-								variant = DEEP,
+								variant = deep,
 								name = "Fill",
 							})
 						end
 						if hole[3] - split > 0.01 then
 							put(G.Walls, s, u0, t.face + d, split, hole[3], hole[1], hole[2], color, {
-								variant = DEEP,
+								variant = deep,
 								name = "Fill",
 							})
 						end
 						if row.y1 - hole[4] > 0.01 then
 							put(G.Walls, s, u0, t.face + d, hole[4], row.y1, hole[1], hole[2], color, {
-								variant = DEEP,
+								variant = deep,
 								name = "Fill",
 							})
+						end
+					end
+				end
+
+				-- волнистые границы полос (bands, зона 7): по длине ступенями wave.len граница сдвинута на ±amp (шаг
+				-- amp / 2) — брусок тона соседней полосы перед гранью на ToneOut; дыры, накладки и подтёки он обходит
+				-- (по длине с зазором 0.1, по высоте встык)
+				local wave = wall.wave
+				if wave and wall.bond == "bands" then
+					local rw = Canyon.Rng(theme.seed * 613 + i * 17 + (if s > 0 then 2 else 1))
+					local block: { { number } } = table.clone(reserved)
+					for _, hole in holes do
+						table.insert(block, { hole[1], hole[2], hole[3], hole[4] })
+					end
+					for _, drip in dripList do
+						table.insert(block, { drip.a, drip.b, yTop - drip.len, yTop })
+					end
+					local step = wave.amp / 2
+					for k = 1, #rows - 1 do
+						local lower, upper = rows[k], rows[k + 1]
+						local yb = lower.y1
+						local toneLo, toneUp = lower.segs[1][3], upper.segs[1][3]
+						if toneLo ~= toneUp and yb > base + wave.amp + 0.2 and yb < yTop - wave.amp - 0.2 then
+							local l = 0
+							while l < L - EPS do
+								local l1 = math.min(L, l + rw.range(wave.len[1], wave.len[#wave.len]))
+								if L - l1 < wave.len[1] * 0.5 then
+									l1 = L
+								end
+								local o = math.round(rw.range(-wave.amp, wave.amp) / step) * step
+								if math.abs(o) > EPS then
+									local tone = if o > 0 then toneLo else toneUp
+									local y0, y1 = math.min(yb, yb + o), math.max(yb, yb + o)
+									for _, bx in carve(l, l1, y0, y1, block) do
+										put(
+											G.Walls,
+											s,
+											t.face - K.ToneOut,
+											t.face,
+											bx[3],
+											bx[4],
+											bx[1],
+											bx[2],
+											tones[tone],
+											{ variant = deep, name = "Wave" }
+										)
+									end
+								end
+								l = l1
+							end
 						end
 					end
 				end
@@ -951,7 +1057,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 							l0,
 							l1,
 							plain,
-							{ variant = DEEP, name = "Plate" }
+							{ variant = deep, name = "Plate" }
 						)
 					end
 					if t.layer > 0 then
@@ -999,10 +1105,25 @@ function Canyon.Generate(index: number, opts: Options): Result
 					and wall.bond ~= "full"
 				then face - K.ToneOut
 				else face
-			put(G.Grass, s, face - grass.width, edge, 0, grass.height, 0, L, color, {
-				name = "Grass",
-				collide = false,
-			})
+			if grass.jag then
+				-- ступенчатый внутренний край (зона 9): куски длиной jag × 1…3, край ± jag
+				local rj = Canyon.Rng(theme.seed * 389 + (if s > 0 then 2 else 1))
+				local l = 0
+				while l < L - EPS do
+					local l1 = math.min(L, l + grass.jag * rj.int(1, 3))
+					if L - l1 < grass.jag * 0.5 then
+						l1 = L
+					end
+					local inner = face - grass.width + grass.jag * rj.int(-1, 1)
+					put(G.Grass, s, inner, edge, 0, grass.height, l, l1, color, { name = "Grass", collide = false })
+					l = l1
+				end
+			else
+				put(G.Grass, s, face - grass.width, edge, 0, grass.height, 0, L, color, {
+					name = "Grass",
+					collide = false,
+				})
+			end
 			local spans: { { number } } = {}
 			for _, plant in theme.plants do
 				if plant.at == "foot" and plant.p.tuft or plant.model == "FlowerBush" then
@@ -1028,7 +1149,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 			end
 			for _, sp in merged do
 				local inner = snap(r.range(grass.tuft[1], grass.tuft[2]), 0.1)
-				put(G.Grass, s, inner, face - grass.width, 0, grass.tuftH, sp[1], sp[2], color, {
+				put(G.Grass, s, inner, face - grass.width - (grass.jag or 0), 0, grass.tuftH, sp[1], sp[2], color, {
 					name = "Tuft",
 					collide = false,
 				})
@@ -1114,8 +1235,9 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		end
 		local L = opts.length or MapLayout.ZoneSize
 		local right = CFrame.new(opts.originX or 0, opts.floorY, opts.start - L / 2)
-		CanyonMeshes.Place(CanyonMeshes.Walls[index], right, colors, DEEP, folder)
-		CanyonMeshes.Place(CanyonMeshes.Walls[index], right * CFrame.Angles(0, math.pi, 0), colors, DEEP, folder)
+		local variant = theme.wall.variant or DEEP
+		CanyonMeshes.Place(CanyonMeshes.Walls[index], right, colors, variant, folder)
+		CanyonMeshes.Place(CanyonMeshes.Walls[index], right * CFrame.Angles(0, math.pi, 0), colors, variant, folder)
 		local roles = 0
 		for _ in CanyonMeshes.Walls[index] do
 			roles += 1
@@ -1253,6 +1375,7 @@ function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 	local outer = opts.outer
 	local tiers, wall = theme.tiers, theme.wall
 	local R = LT.TailRecess
+	local deep = wall.variant or DEEP
 	local own = Canyon.Profile(index, outer)
 
 	local near: { Options } = {}
@@ -1309,7 +1432,7 @@ function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 				local nxt = tiers[i + 1]
 				local x0, x1 = t.face + R, if nxt then nxt.face + R else outer
 				local yTop = t.top - t.layer
-				put(s, x0, x1, low, yTop, l0, l1, aerial(plain, f), { variant = DEEP, name = "FarWall" })
+				put(s, x0, x1, low, yTop, l0, l1, aerial(plain, f), { variant = deep, name = "FarWall" })
 				if t.layer > 0 then
 					put(s, x0, x1, yTop, t.top, l0, l1, aerial(layerColor, f), { name = "FarLayer" })
 				end
@@ -1331,7 +1454,7 @@ function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 		local nxt = tiers[i + 1]
 		local x1 = if nxt then nxt.face + R else outer
 		put(1, -x1, x1, yFrom, t.top - t.layer, far, far + LT.TailBend, aerial(plain, fEnd), {
-			variant = DEEP,
+			variant = deep,
 			name = "Bend",
 		})
 		if t.layer > 0 then
@@ -1370,6 +1493,21 @@ function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 				)
 			end
 		end
+	end
+
+	-- купол-холм в конце (зона 10): шар на оси сразу за перемычкой (зазор 0.1), цвет — замер кадра (почти дымка)
+	local dome = cfg and cfg.dome
+	if dome then
+		local at = Vector3.new(ox, fy + dome.y, start - (far + LT.TailBend + dome.d / 2 + 0.1))
+		table.insert(
+			bricks,
+			B(Vector3.new(dome.d, dome.d, dome.d), at, hex(dome.color), {
+				shape = "Ball",
+				name = "FarDome",
+				collide = false,
+				shadow = false,
+			})
+		)
 	end
 
 	return { near = near, bricks = bricks }

@@ -168,6 +168,12 @@ local function drips(
 	end
 end
 
+-- Последняя зона карты — каньон (D84 п.5): за концом трассы — хвост каньона (buildTrackEnd), конца коридора (земляной
+-- стены за последней зоной) нет.
+local function hasTrackEnd(): boolean
+	return not GameConfig.Throw.OldLoop and TrackThemes.Canyon(#GameConfig.Zones) ~= nil
+end
+
 -- Мировая z конца зон-каньонов по видео (зоны 1, 2, … подряд с темой TrackThemes.Canyon); 0 — таких зон нет. На этих z
 -- передний обрыв не строится: его место занимают стены и плато каньонов.
 local function canyonEnd(): number
@@ -190,7 +196,8 @@ local function buildCliffs(parent: Instance)
 	local D, HI, LO, L = c.terrace, c.height, c.low, c.lip
 	local ZE = MapLayout.ZonesEnd
 	local OX = SX + D + c.outer
-	local CE = canyonEnd() -- до этой z передний обрыв — стены каньонов зон 1–4
+	local CE = canyonEnd() -- до этой z передний обрыв — стены каньонов
+	local tail = hasTrackEnd() -- за концом трассы — хвост каньона: ни конца коридора, ни переднего обрыва за ним
 	local deep = { variant = DEEP, name = "CanyonWall" }
 	local dirt, grass = Palette.CliffDirt, Palette.CliffGrass
 	local bricks: { ModelBuilder.Brick } = {}
@@ -204,7 +211,9 @@ local function buildCliffs(parent: Instance)
 	-- Верхний обрыв сзади.
 	block(-(SX + D), SX + D, SZ + D, SZ + D + c.outer, HI, c.grass)
 	-- Конец коридора.
-	block(-CX, CX, ZE - c.outer, ZE, HI, c.grass)
+	if not tail then
+		block(-CX, CX, ZE - c.outer, ZE, HI, c.grass)
+	end
 	for _, s in { -1, 1 } do
 		local function X(a: number, b: number): (number, number)
 			return math.min(s * a, s * b), math.max(s * a, s * b)
@@ -215,7 +224,9 @@ local function buildCliffs(parent: Instance)
 		block(x0, x1, 0, SZ + D + c.outer, HI, c.grass)
 		-- Передний обрыв: от коридора до края острова, вдоль коридора (кроме зон-каньонов).
 		x0, x1 = X(CX, OX)
-		block(x0, x1, ZE - c.outer, CE, HI, c.grass)
+		if not tail then
+			block(x0, x1, ZE - c.outer, CE, HI, c.grass)
+		end
 
 		-- Свесы травы: боковая терраса, боковой верхний обрыв, передний обрыв со стороны поля, стенка коридора.
 		x0, x1 = X(SX - L, SX)
@@ -227,11 +238,15 @@ local function buildCliffs(parent: Instance)
 			table.insert(bricks, box(x0, x1, HI, HI + c.grass, 0, L, grass))
 		end
 		x0, x1 = X(CX - L, CX)
-		table.insert(bricks, box(x0, x1, HI, HI + c.grass, ZE + L, CE, grass))
+		if CE > ZE + L then
+			table.insert(bricks, box(x0, x1, HI, HI + c.grass, ZE + L, CE, grass))
+		end
 	end
 	table.insert(bricks, box(-SX, SX, LO, LO + c.lowGrass, SZ - L, SZ, grass))
 	table.insert(bricks, box(-(SX + D), SX + D, HI, HI + c.grass, SZ + D - L, SZ + D, grass))
-	table.insert(bricks, box(-(CX - L), CX - L, HI, HI + c.grass, ZE, ZE + L, grass))
+	if not tail then
+		table.insert(bricks, box(-(CX - L), CX - L, HI, HI + c.grass, ZE, ZE + L, grass))
+	end
 
 	-- Каньон трассы (D75): стена обрыва под полосой броска (с облицовкой до самой полосы — на снимках стена идёт до
 	-- оранжевой кромки) и торец каньона. Уступы по бокам (стены каньона) строит buildTrack: у каждой зоны свои цвета.
@@ -239,13 +254,20 @@ local function buildCliffs(parent: Instance)
 	local TH = MapLayout.TrackHalf
 	table.insert(bricks, box(-TH, TH, LOW, gy - GROUND, 0, 8, dirt, deep))
 	table.insert(bricks, box(-TH, TH, LOW, gy - 0.88, -0.5, 0, dirt, deep))
-	table.insert(bricks, box(-TH, TH, LOW, 0, ZE - 8, ZE, dirt, deep))
+	if not tail then
+		table.insert(bricks, box(-TH, TH, LOW, 0, ZE - 8, ZE, dirt, deep))
+	end
 
 	-- Натёки травы на открытых гранях.
 	local random = Random.new(DRIP_SEED)
 	drips(bricks, random, "x", -SX, SX, SZ, -1, LO, 4)
 	drips(bricks, random, "x", -(SX + D), SX + D, SZ + D, -1, HI, 6)
-	drips(bricks, random, "x", -CX, CX, ZE, 1, HI, 8)
+	-- у хвоста за концом трассы натёков конца коридора нет, но случайные числа тратятся те же
+	local endDrips: { ModelBuilder.Brick } = {}
+	drips(endDrips, random, "x", -CX, CX, ZE, 1, HI, 8)
+	if not tail then
+		table.move(endDrips, 1, #endDrips, #bricks + 1, bricks)
+	end
 	for _, s in { -1, 1 } do
 		drips(bricks, random, "z", 0, SZ, s * SX, -s, LO, 4)
 		drips(bricks, random, "z", 0, SZ + D, s * (SX + D), -s, HI, 6)
@@ -552,7 +574,10 @@ local function neighborProfile(index: number): { Canyon.Segment }
 			{ x0 = SX + D, x1 = OX, top = c.height + c.grass - H.Path },
 		}
 	end
-	if TrackThemes.Canyon(index) then
+	if index > #GameConfig.Zones and hasTrackEnd() then
+		return Canyon.Profile(#GameConfig.Zones, OX) -- за концом трассы — копия последней зоны (хвост)
+	end
+	if index <= #GameConfig.Zones and TrackThemes.Canyon(index) then
 		return Canyon.Profile(index, OX)
 	end
 	return {
@@ -703,7 +728,7 @@ end
 -- зоны (Canyon.BuildTail: копия зоны без столкновений и силуэт, уходящий в дымку). Иначе ничего.
 local function buildTrackEnd(parent: Instance)
 	local last = #GameConfig.Zones
-	if GameConfig.Throw.OldLoop or not TrackThemes.Canyon(last) then
+	if not hasTrackEnd() then
 		return
 	end
 	local base = WorldBuilder.CanyonOptions(last)
