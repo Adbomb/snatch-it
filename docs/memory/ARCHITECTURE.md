@@ -1099,7 +1099,14 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   (команда DevTools `CanyonLong N`, `Canyon.LongOptions`/`BuildLong`) кончается хвостом `Canyon.BuildTail`: копия зоны
   без столкновений (`ghost`) и силуэт до `TailFar` = 720 н в 3 отрезках дымки `TailHaze` (цвет тянется к `theme.tail.haze`
   — воздушная перспектива; Atmosphere сама вглубь почти не меняет медианы), в конце ступенчатая перемычка на всю высоту.
-  Хвост — только в длинной зоне, на карте его нет; проверка — `scripts/lune/check_canyon.luau` п.8.
+  Хвост длинной зоны — `Canyon.BuildTail`; тот же хвост в конце настоящей трассы — `WorldBuilder.buildTrackEnd`
+  (если последняя зона карты — каньон; `Long.TrackEndFar` = 480). Проверка — `scripts/lune/check_canyon.luau` п.8.
+- Зоны 5–12 (D84 п.9): тема — модуль `World/CanyonZones/Zone<N>` (`{ Theme }`, без require CanyonThemes),
+  `CanyonThemes` подключает их циклом; свои растения — `Theme.plantModels`, общие детали — `CanyonPlants.Kit`.
+- Размытие дали (D84 п.4): профиль `ZoneAtmosphere.Depth`, у клиента свой `DepthOfFieldEffect` «ZoneDepth»; на
+  графике < `DepthMinQuality` (5) выключено; в Studio — атрибут workspace `DevDepthForce`.
+- Кроны зоны 3 (D84 п.7): светотень — цвета вершин FBX (`canyon_mesh.export_fbx colors_type SRGB`, 5 тонов по таблице
+  видео), Color части меша — `CROWN3_PART` (на экране Color × цвет вершины); Part-версия без цветов вершин.
 - Сквозные полосы (D66, 2026-11-25): `MapLayout.Lane = {48, 66}`, `MapLayout.LaneHeight = {1.1, 7}`; `check_world`
   проверяет полосы во всех 10 зонах (зоны 6–10 собирает как `WorldBuilder`: `ZoneDecor`, `Path`, постаменты,
   столбики), «у стен твёрдое ≤ 24» и «декор не в стене» для зон 1, 2 (4 и 5 — свои блоки). Зоны 1–3 перестроены:
