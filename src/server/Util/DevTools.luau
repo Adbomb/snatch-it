@@ -12,7 +12,8 @@
 --   Showroom(boss?, origin?) → все предметы коллекции босса в ряд (папка __Showroom, только показ)
 --   Каньоны зон 1–4 по видео (docs/LEVELS_VIDEO_SPEC.md §8 п.4–5) — командами атрибутом (DevTools.Canyon):
 --   «CanyonLong <N> [копий] | off» — длинная зона: вид зоны N повторён подряд (по умолчанию 5 × 48 = 240 н) вне острова
---   (x = CanyonThemes.Long.Origin), папка workspace.__CanyonLong (не сохраняется в место);
+--   (x = CanyonThemes.Long.Origin), за ней хвост в дымку (D83 п.10, Canyon.BuildTail, без столкновений), папка
+--   workspace.__CanyonLong (не сохраняется в место);
 --   «CanyonCam <userId> <N> <long|map> | <userId> off» — камера кадра сравнения §x.8 у игрока (DevCanyonController):
 --   long — в длинной зоне, map — в настоящей зоне N карты; свет, небо, частицы и острова — зоны N.
 

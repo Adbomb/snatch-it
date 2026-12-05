@@ -6,6 +6,9 @@
 -- Две версии: меши стен (World/CanyonMeshes, когда их id заданы) с невидимыми брусками столкновений — или Part-версия
 -- (сейчас): бруски ModelBuilder в бюджете CanyonThemes.Build.PartBudget. Дальние ярусы (без detail) — один брусок
 -- среднего тона.
+-- Хвост длинной зоны (D83 п.10, Tail / BuildTail): за концом каньон не обрывается — TailCopies копий зоны без
+-- столкновений и теней, дальше до TailFar — силуэт: бруски ярусов среднего тона, слой, плита пола, шары-кроны и
+-- перемычка в конце (в дымке зоны). Всё без столкновений, запросов, касаний и теней.
 -- Generate — чистая функция (её же проверяет scripts/lune/check_canyon.luau): свой генератор случайных чисел, поэтому в
 -- Roblox и Lune одинаковые стены. Совпадающих граней нет (D36): накладки и подтёки выступают перед гранью, детали
 -- стоят встык. Координаты темы: X — от оси (обе стороны), высоты — от верха пола зоны, z — от входа в зону вглубь.
@@ -40,7 +43,11 @@ export type Options = {
 	prev: { Segment }?, -- профиль соседа у входа (сторона безопасной зоны)
 	next: { Segment }?, -- профиль соседа у выхода
 	plants: boolean?, -- false — без растений
+	ghost: boolean?, -- хвост: без брусков столкновений, всё без столкновений, запросов, касаний и теней
 }
+
+-- Хвост: copies копий зоны у конца, far — длина хвоста от opts.start (конец дальнего силуэта).
+export type Tail = { copies: number, far: number }
 
 export type Hole = { side: number, tier: number, face: number, l0: number, l1: number, y0: number, y1: number }
 
@@ -1089,7 +1096,9 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 	model("Floor", res.groups.Floor)
 	if CanyonMeshes.WallsReady(index) then
 		CanyonMeshes.Preload() -- первый вызов грузит все меши разом, дальше — из кэша
-		model("CanyonCollide", res.collide)
+		if not opts.ghost then
+			model("CanyonCollide", res.collide)
+		end
 		local folder = Instance.new("Folder")
 		folder.Name = "CanyonMeshes"
 		folder.Parent = parent
@@ -1111,7 +1120,7 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 			roles += 1
 		end
 		-- трава и растения строятся и при мешах стен: растения досчитываются ниже
-		res.count = #res.groups.Floor + #res.collide + 2 * roles + #res.groups.Grass
+		res.count = #res.groups.Floor + (if opts.ghost then 0 else #res.collide) + 2 * roles + #res.groups.Grass
 	else
 		model("Canyon", res.groups.Walls)
 		model("CanyonLayer", res.groups.Layer)
@@ -1141,7 +1150,7 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 			local set = CanyonMeshes.Plants[place.model]
 			local at = CFrame.new(ox + place.at.X, fy + place.at.Y, start + place.at.Z)
 				* CFrame.Angles(0, math.rad(place.turn), 0)
-			CanyonMeshes.Place(set, at, {}, nil, folder, true)
+			CanyonMeshes.Place(set, at, {}, nil, folder, not opts.ghost)
 			for _ in set do
 				plantParts += 1
 			end
@@ -1158,6 +1167,17 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		res.count += plantParts - brickPlants
 	end
 	model("Plants", fallback)
+	if opts.ghost then
+		for _, d in parent:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanQuery = false
+				d.CanTouch = false
+				d.CastShadow = false
+			end
+		end
+	end
 	return res
 end
 
@@ -1171,11 +1191,11 @@ function Canyon.Camera(index: number, mode: string, start: number, floorY: numbe
 	return cframe, cam.fov
 end
 
--- Опции копии c (0…copies − 1) длинной зоны: копии одинаковые, торцы закрыты только у первой и последней.
+-- Опции копии c (0…copies − 1) длинной зоны: копии одинаковые, торец закрыт только у первой (за последней — хвост).
 function Canyon.LongOptions(
 	index: number,
 	c: number,
-	copies: number,
+	_copies: number, -- число копий: торец последней больше не закрывается (за ней хвост), оставлено для вызовов
 	floorY: number,
 	low: number,
 	outer: number,
@@ -1190,12 +1210,192 @@ function Canyon.LongOptions(
 		outer = outer,
 		originX = originX,
 		prev = if c == 0 then flat else own,
-		next = if c == copies - 1 then flat else own,
+		next = own,
 	}
 end
 
+-- Опции и размеры хвоста длинной зоны из copies копий (CanyonThemes.Long): начало — конец последней копии.
+function Canyon.TailOptions(
+	copies: number,
+	floorY: number,
+	low: number,
+	outer: number,
+	originX: number
+): (Options, Tail)
+	local LT = CanyonThemes.Long
+	local opts: Options = {
+		start = -MapLayout.ZoneSize * copies,
+		floorY = floorY,
+		low = low,
+		outer = outer,
+		originX = originX,
+	}
+	return opts, { copies = LT.TailCopies, far = LT.TailFar - MapLayout.ZoneSize * copies }
+end
+
+export type TailResult = {
+	near: { Options }, -- опции копий у конца (ghost, торцов нет)
+	bricks: { ModelBuilder.Brick }, -- дальний силуэт
+}
+
+-- Хвост (D83 п.10) — чистая функция: копии у конца и бруски дальнего силуэта от конца копий до tail.far (не ближе
+-- одной зоны за копиями). Силуэт: на сторону и ярус — брусок среднего тона стены (глубже грани на TailRecess) и
+-- брусок верхнего слоя, плита пола средним тоном клетки (ниже пола на TailSink), ряд шаров-крон темы (theme.tail);
+-- по длине — отрезки CanyonThemes.Long.TailHaze с цветом всё ближе к дали темы (воздушная перспектива); в конце —
+-- ступенчатая перемычка на всю высоту ярусов. Без совпадающих граней с копиями (D36).
+function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
+	local theme = assert(CanyonThemes.Of(index), "Canyon: нет темы зоны " .. index)
+	local LT = CanyonThemes.Long
+	local L = opts.length or MapLayout.ZoneSize
+	local ox, fy, start = opts.originX or 0, opts.floorY, opts.start
+	local low = (opts.low or (fy - 2.2)) - fy
+	local outer = opts.outer
+	local tiers, wall = theme.tiers, theme.wall
+	local R = LT.TailRecess
+	local own = Canyon.Profile(index, outer)
+
+	local near: { Options } = {}
+	for c = 0, tail.copies - 1 do
+		table.insert(near, {
+			start = start - L * c,
+			floorY = fy,
+			low = opts.low,
+			outer = outer,
+			originX = opts.originX,
+			length = opts.length,
+			prev = own,
+			next = own,
+			plants = opts.plants,
+			ghost = true,
+		})
+	end
+
+	local n0 = L * tail.copies
+	local far = math.max(tail.far, n0 + L)
+	local bricks: { ModelBuilder.Brick } = {}
+	local function put(
+		s: number,
+		u0: number,
+		u1: number,
+		y0: number,
+		y1: number,
+		l0: number,
+		l1: number,
+		color: Color3,
+		extra: { [string]: any }
+	)
+		extra.collide = false
+		extra.shadow = false
+		table.insert(bricks, box(ox + s * u0, ox + s * u1, fy + y0, fy + y1, start - l0, start - l1, color, extra))
+	end
+
+	local plain = if wall.plain then hex(wall.plain) else mean(wall.tones, wall.shares)
+	local layerColor = hex(theme.layer.color)
+	local floorColor = mean(theme.floor)
+	-- воздушная перспектива: отрезок j длины силуэта — цвет на долю TailHaze[j] ближе к дали темы
+	local haze = if theme.tail then hex(theme.tail.haze) else nil
+	local function aerial(c: Color3, f: number): Color3
+		return if haze then c:Lerp(haze, f) else c
+	end
+	local segs = LT.TailHaze
+	local step = (far - n0) / #segs
+
+	for j, f in segs do
+		local l0, l1 = n0 + step * (j - 1), n0 + step * j
+		-- ярусы: брусок стены и брусок слоя, до грани следующего яруса (у последнего — до края острова: плато)
+		for _, s in { -1, 1 } do
+			for i, t in tiers do
+				local nxt = tiers[i + 1]
+				local x0, x1 = t.face + R, if nxt then nxt.face + R else outer
+				local yTop = t.top - t.layer
+				put(s, x0, x1, low, yTop, l0, l1, aerial(plain, f), { variant = DEEP, name = "FarWall" })
+				if t.layer > 0 then
+					put(s, x0, x1, yTop, t.top, l0, l1, aerial(layerColor, f), { name = "FarLayer" })
+				end
+			end
+		end
+		-- пол — плита средним тоном клетки до граней первого яруса силуэта
+		local half = tiers[1].face + R
+		put(1, -half, half, -LT.TailSink - SLAB, -LT.TailSink, l0, l1, aerial(floorColor, f), {
+			variant = K.FloorVariant,
+			name = "FarFloor",
+		})
+	end
+
+	-- в конце — ступенчатая перемычка на всю высоту ярусов (под горизонтом и между ярусами нет пустоты и неба-«моря»):
+	-- на ярус i — от оси до грани следующего яруса, от низа до верха яруса; цвет почти дали
+	local fEnd = LT.TailHazeEnd
+	local yFrom = low
+	for i, t in tiers do
+		local nxt = tiers[i + 1]
+		local x1 = if nxt then nxt.face + R else outer
+		put(1, -x1, x1, yFrom, t.top - t.layer, far, far + LT.TailBend, aerial(plain, fEnd), {
+			variant = DEEP,
+			name = "Bend",
+		})
+		if t.layer > 0 then
+			put(1, -x1, x1, t.top - t.layer, t.top, far, far + LT.TailBend, aerial(layerColor, fEnd), {
+				name = "BendLayer",
+			})
+		end
+		yFrom = t.top
+	end
+
+	-- шары-кроны: по TailCrowns на сторону, равными долями от n0 до far со сдвигом, ярусы theme.tail.at по кругу
+	local cfg = theme.tail
+	if cfg and opts.plants ~= false then
+		for _, s in { -1, 1 } do
+			local r = Canyon.Rng(theme.seed * 4241 + (if s > 0 then 2 else 1))
+			local n = LT.TailCrowns
+			local slot = (far - n0) / n
+			for k = 0, n - 1 do
+				local ti = cfg.at[(k % #cfg.at) + 1]
+				local t = assert(tiers[ti], "Canyon: в хвосте зоны " .. index .. " нет яруса " .. ti)
+				local d = snap(r.range(cfg.size[1], cfg.size[#cfg.size]), 0.1)
+				local l = n0 + (k + r.range(0.25, 0.75)) * slot
+				local x = t.face + R + r.range(cfg.inset[1], cfg.inset[#cfg.inset])
+				local color = aerial(
+					hex(cfg.crowns[r.int(1, #cfg.crowns)]),
+					segs[math.clamp(math.ceil((l - n0) / step), 1, #segs)]
+				)
+				table.insert(
+					bricks,
+					B(Vector3.new(d, d, d), Vector3.new(ox + s * x, fy + t.top + d * LT.TailSit, start - l), color, {
+						shape = "Ball",
+						name = "FarCrown",
+						collide = false,
+						shadow = false,
+					})
+				)
+			end
+		end
+	end
+
+	return { near = near, bricks = bricks }
+end
+
+-- Хвост в мир: модель CanyonTail в parent — копии у конца (Near1…, Build с ghost снимает столкновения, запросы, касания
+-- и тени) и силуэт Far (ModelBuilder: collide и shadow false — то же). Возвращает число деталей.
+function Canyon.BuildTail(index: number, parent: Instance, opts: Options, tail: Tail): number
+	local plan = Canyon.Tail(index, opts, tail)
+	local root = Instance.new("Model")
+	root.Name = "CanyonTail"
+	local count = 0
+	for c, nearOpts in plan.near do
+		local folder = Instance.new("Folder")
+		folder.Name = ("Near%d"):format(c)
+		folder.Parent = root
+		count += Canyon.Build(index, folder, nearOpts).count
+	end
+	local farModel = ModelBuilder.Build("Far", plan.bricks, { collide = false, shadow = false })
+	farModel.Parent = root
+	count += #plan.bricks
+	root.Parent = parent
+	return count
+end
+
 -- Длинная зона для листа сравнения (§8 п.4): вид зоны index повторён copies раз подряд, вход — z = 0, X сдвинут на
--- originX (вне острова). Возвращает число деталей.
+-- originX (вне острова), за последней копией — хвост в дымку (D83 п.10). Возвращает число деталей.
 function Canyon.BuildLong(
 	index: number,
 	copies: number,
@@ -1213,6 +1413,8 @@ function Canyon.BuildLong(
 		local res = Canyon.Build(index, folder, Canyon.LongOptions(index, c, copies, floorY, low, outer, originX))
 		total += res.count
 	end
+	local tailOpts, tail = Canyon.TailOptions(copies, floorY, low, outer, originX)
+	total += Canyon.BuildTail(index, parent, tailOpts, tail)
 	return total
 end
 

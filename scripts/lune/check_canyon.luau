@@ -9,7 +9,10 @@
 --      Studio — ModelBuilder.CountParts);
 --   5) совпадающих граней (World/FaceCheck, D36) с участием зон 1–4 нет — на карте, собранной WorldBuilder.Build;
 --   6) зоны 5–10 карты те же, что без каньонов (сравнение деталей сборки с каньонами и без них);
---   7) длинная зона (DevTools «CanyonLong», 3 копии: первая, средняя, последняя) — тоже без совпадающих граней.
+--   7) длинная зона (DevTools «CanyonLong», 3 копии: первая, средняя, последняя) — тоже без совпадающих граней;
+--   8) хвост длинной зоны (D83 п.10, Canyon.Tail / BuildTail): вне карты (за водой и островом), деталей при мешах
+--      ≤ CanyonThemes.Long.TailBudget, у всех деталей нет столкновений, запросов, касаний и теней, всё Anchored,
+--      модель CanyonTail; стык «последняя копия — копии хвоста (Part-версия вместо мешей) — силуэт» без совпадающих граней.
 -- Запуск из корня репозитория: lune run scripts/lune/check_canyon.luau. Ошибка — код возврата 1.
 -- Зависит от env, World/Models/Canyon, World/CanyonThemes, World/WorldBuilder, World/FaceCheck, World/MapLayout,
 -- World/ModelBuilder, World/Models/Shops, World/TrackThemes, World/CanyonMeshes, Config/Throw.
@@ -34,6 +37,8 @@ local CanyonMeshes = Env.Require("ServerScriptService.Server.World.CanyonMeshes"
 
 -- Lune не грузит меши (нет AssetService): стены и растения проверяются в Part-версии. Меши canyon_kit.py и
 -- canyon_plants.py собраны из тех же наборов брусков; сами меши смотрит World/FaceCheck на предпросмотре в Studio.
+-- Наборы мешей запомнены до сброса: по ним считаются детали хвоста при мешах (п. 8).
+local MESH_WALLS, MESH_PLACES = CanyonMeshes.Walls, CanyonMeshes.PlantPlaces
 CanyonMeshes.Walls = {}
 CanyonMeshes.PlantPlaces = {}
 
@@ -518,6 +523,174 @@ for _, index in ZONES do
 	check(
 		n == 0 and nAny == 0,
 		("зона %d: пар %d, под углом и у дисков %d"):format(index, n, nAny)
+	)
+end
+
+-- ── Хвост длинной зоны (D83 п.10) ───────────────────────────────────────────────────────────────────────────────
+
+-- Вода карты (WorldBuilder.BuildWater): квадрат WATER_SIZE = 3000 с центром на оси — до |x| = 1500.
+local WATER_HALF = 1500
+local LT = CanyonThemes.Long
+
+-- Детали копии хвоста так, как их считает Canyon.Build при мешах стен и растений (ghost — без брусков столкновений).
+local function meshCount(index, res): number
+	local n = #res.groups.Floor + #res.groups.Grass
+	local roles = 0
+	for _ in MESH_WALLS[index] or {} do
+		roles += 1
+	end
+	n += 2 * roles
+	local keep = CanyonMeshes.PlantBricks[index] or {}
+	for _, placement in res.plants do
+		if keep[placement.model] then
+			n += #placement.bricks
+		end
+	end
+	for _, place in MESH_PLACES[index] or {} do
+		for _ in CanyonMeshes.Plants[place.model] or {} do
+			n += 1
+		end
+	end
+	return n
+end
+
+print("Хвост длинной зоны (D83 п.10):")
+for _, index in ZONES do
+	local opts = WorldBuilder.CanyonOptions(index)
+	local copies = LT.Copies
+	local tailOpts, tail = Canyon.TailOptions(copies, opts.floorY, opts.low, opts.outer, LT.Origin)
+	local plan = Canyon.Tail(index, tailOpts, tail)
+
+	-- детали: копии у конца (как при мешах) + силуэт
+	local nearRes, count = {}, #plan.bricks
+	for _, nearOpts in plan.near do
+		local res = Canyon.Generate(index, nearOpts)
+		table.insert(nearRes, res)
+		count += meshCount(index, res)
+	end
+	check(
+		count <= LT.TailBudget,
+		("зона %d: деталей хвоста при мешах %d из %d (силуэт %d, копий %d)"):format(
+			index,
+			count,
+			LT.TailBudget,
+			#plan.bricks,
+			#plan.near
+		)
+	)
+
+	-- вне карты: все бруски силуэта и копий хвоста за водой и островом по X (z — для справки: растения копии
+	-- заходят в последнюю копию длинной зоны, как копии друг в друга)
+	local minX, maxZ, farZ = math.huge, -math.huge, math.huge
+	local function scan(list)
+		for _, brick in list do
+			local lo, hi = bounds(brick.size, brick.cframe)
+			minX = math.min(minX, lo.X)
+			maxZ = math.max(maxZ, hi.Z)
+			farZ = math.min(farZ, lo.Z)
+		end
+	end
+	scan(plan.bricks)
+	for _, res in nearRes do
+		for _, list in res.groups do
+			scan(list)
+		end
+		scan(res.collide)
+		for _, placement in res.plants do
+			scan(placement.bricks)
+		end
+	end
+	check(
+		minX > math.max(WATER_HALF, MapLayout.Island.maxX) + 1e-3,
+		("зона %d: хвост вне карты (x от %.1f, вода до %d; z от %.1f до %.1f, конец копий %.1f)"):format(
+			index,
+			minX,
+			WATER_HALF,
+			maxZ,
+			farZ,
+			tailOpts.start
+		)
+	)
+
+	-- силуэт: ни одного бруска со столкновением или тенью
+	local solid = 0
+	for _, brick in plan.bricks do
+		if brick.collide ~= false or brick.shadow ~= false then
+			solid += 1
+		end
+	end
+	check(
+		solid == 0,
+		("зона %d: брусков силуэта со столкновением или тенью %d"):format(
+			index,
+			solid
+		)
+	)
+
+	-- в мире (Part-версия копий: меши в Lune не грузятся): всё Anchored, без столкновений, запросов, касаний, теней
+	local holder = roblox.Instance.new("Folder")
+	Canyon.BuildTail(index, holder, tailOpts, tail)
+	local root = holder:FindFirstChild("CanyonTail")
+	local parts, bad, example = 0, 0, ""
+	if root then
+		for _, d in root:GetDescendants() do
+			if d:IsA("BasePart") then
+				parts += 1
+				if not d.Anchored or d.CanCollide or d.CanQuery or d.CanTouch or d.CastShadow then
+					bad += 1
+					if example == "" then
+						example = d:GetFullName()
+					end
+				end
+			end
+		end
+	end
+	check(
+		root ~= nil and root:IsA("Model") and parts > 0 and bad == 0,
+		("зона %d: модель CanyonTail %s, деталей %d, со столкновением, запросом, касанием или тенью %d %s"):format(
+			index,
+			if root then "есть" else "НЕТ",
+			parts,
+			bad,
+			example
+		)
+	)
+	holder:Destroy()
+
+	-- стык без совпадающих граней: последняя копия длинной зоны + копии хвоста + силуэт
+	local groups = {}
+	local last = Canyon.Generate(
+		index,
+		Canyon.LongOptions(index, copies - 1, copies, opts.floorY, opts.low, opts.outer, LT.Origin)
+	)
+	local function add(prefix, res)
+		for name, list in res.groups do
+			table.insert(groups, { name = prefix .. "_" .. name, bricks = list })
+		end
+		for k, placement in res.plants do
+			table.insert(groups, { name = ("%s_%s%d"):format(prefix, placement.model, k), bricks = placement.bricks })
+		end
+	end
+	add("Last", last)
+	for c, res in nearRes do
+		add("Near" .. c, res)
+	end
+	table.insert(groups, { name = "Far", bricks = plan.bricks })
+	local n, found = FaceCheck.Scan(Env.FakeRoot(groups))
+	local nAny, foundAny = FaceCheck.ScanAny(Env.FakeRoot(groups))
+	for key, group in found do
+		print(("    %s: %d (%s)"):format(key, group.n, group.example))
+	end
+	for key, group in foundAny do
+		print(("    ∠%s: %d (%s)"):format(key, group.n, group.example))
+	end
+	check(
+		n == 0 and nAny == 0,
+		("зона %d: стык хвоста — пар %d, под углом и у дисков %d"):format(
+			index,
+			n,
+			nAny
+		)
 	)
 end
 
