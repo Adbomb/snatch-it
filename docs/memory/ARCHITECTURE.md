@@ -1093,6 +1093,13 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   вдоль ленты color → color2, S-изгиб
   через оси Attachment и CurveSize, колыхание — CurveSize); координаты — по полу зоны (`ZoneController.Bounds`),
   появляется и гаснет вместе со светом. Зона 5 — единственный профиль.
+- Каньоны зон 1–4 (D82–D83, 2026-12-05): стены и ярусы — `World/Models/Canyon` по теме `World/CanyonThemes`, растения —
+  меши `World/Models/CanyonPlants` + `World/CanyonMeshes` (генерирует `scripts/canyon_bind.py` из `canyon_ids.json`).
+  Свет зон 1–4 — профили `Config/ZoneAtmosphere` (Atmosphere, ColorCorrection, Bloom). Длинная зона для листа сравнения
+  (команда DevTools `CanyonLong N`, `Canyon.LongOptions`/`BuildLong`) кончается хвостом `Canyon.BuildTail`: копия зоны
+  без столкновений (`ghost`) и силуэт до `TailFar` = 720 н в 3 отрезках дымки `TailHaze` (цвет тянется к `theme.tail.haze`
+  — воздушная перспектива; Atmosphere сама вглубь почти не меняет медианы), в конце ступенчатая перемычка на всю высоту.
+  Хвост — только в длинной зоне, на карте его нет; проверка — `scripts/lune/check_canyon.luau` п.8.
 - Сквозные полосы (D66, 2026-11-25): `MapLayout.Lane = {48, 66}`, `MapLayout.LaneHeight = {1.1, 7}`; `check_world`
   проверяет полосы во всех 10 зонах (зоны 6–10 собирает как `WorldBuilder`: `ZoneDecor`, `Path`, постаменты,
   столбики), «у стен твёрдое ≤ 24» и «декор не в стене» для зон 1, 2 (4 и 5 — свои блоки). Зоны 1–3 перестроены:
