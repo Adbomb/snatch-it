@@ -102,6 +102,12 @@ creature1("JunkBucketHedgehog", "Common", "Ведро-ёж", "Heavy", 13, "2C9DE
 creature1("JunkKettlePlatypus", "Common", "Чайник-утконос", "Heavy", 14, "E5703F", V(2.329, 2.694, 3.592))
 creature1("JunkBootDachshund", "Common", "Сапог-такса", "Heavy", 11, "EAB332", V(1.412, 1.778, 3.668))
 creature1("JunkPotToad", "Common", "Кастрюля-жаба", "Heavy", 17, "3BB958", V(3.55, 3.433, 3.692))
+creature1("JunkBoxCat", "Common", "Коробка-кот", "Medium", 12, "B48C5C", V(1.73, 3.131, 2.756))
+creature1("JunkBulbChick", "Common", "Лампочка-цыплёнок", "Heavy", 13, "F0CD58", V(3.045, 3.95, 2.641))
+creature1("JunkForkHeron", "Common", "Вилка-цапля", "Heavy", 10, "EFEDE7", V(1.828, 3.702, 3.615))
+creature1("JunkSpringHopper", "Common", "Пружина-кузнечик", "Heavy", 16, "64AD32", V(2.714, 3.391, 3.288))
+creature1("JunkToasterBulldog", "Common", "Тостер-бульдог", "Medium", 14, "D73D39", V(3, 2.989, 2.172))
+creature1("JunkVacuumAnteater", "Common", "Пылесос-муравьед", "Heavy", 17, "6A46B2", V(2.047, 2.587, 3.63))
 -- D78: конец коллекции Свалки
 
 -- Прежние предметы босса 1 (народные промыслы D38): только для старых сохранений.
