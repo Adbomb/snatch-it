@@ -50,8 +50,24 @@ function ThrowRules.Mark(zone: number): number
 	return ThrowRules.Metres(Progression.Bosses[zone])
 end
 
+-- Предел глубины 0…1 в зоне zone для Ловибума уровня level (D75: уровень N не улетает дальше зоны N). Временно, до
+-- трассы 40 зон (D83 п.1, выбор владельца 2026-12-05): уровни 1–10 — уровни ступеней I, поэтому в своей зоне Ловибум
+-- долетает только до конца ступени I (у зон со ступенями, Throw.StageStrength), чуть раньше границы ступени II
+-- (Throw.StageCapGap); в остальных зонах и в зонах ниже своего уровня — до конца зоны (1).
+function ThrowRules.LevelReach(zone: number, level: number?): number
+	if not number(level) or not number(zone) or math.floor(zone) ~= math.max(1, math.floor(level :: number)) then
+		return 1
+	end
+	local strengths = Throw.StageStrength[math.floor(zone)]
+	if not strengths or #strengths < 2 then
+		return 1
+	end
+	return math.max(0, ThrowRules.StageDepth(math.floor(zone), 2) - Throw.StageCapGap)
+end
+
 -- Зона приземления и глубина в ней (0 — у начала зоны, 1 — у конца) по дальности, м. level — уровень Ловибума:
--- бросок, упёршийся в конец зоны level, остаётся в ней на глубине 1 (а не в начале следующей).
+-- бросок, упёршийся в предел уровня (конец зоны level или её ступени I, LevelReach), остаётся на пределе (а не в
+-- начале следующей зоны или ступени).
 function ThrowRules.Landing(distance: number, level: number?): (number, number)
 	local d = if number(distance) then math.clamp(distance, 0, Throw.EndMark) else 0
 	local zone = 1
@@ -62,10 +78,11 @@ function ThrowRules.Landing(distance: number, level: number?): (number, number)
 		end
 	end
 	if number(level) and zone > math.max(1, math.floor(level :: number)) then
-		return math.max(1, math.floor(level :: number)), 1
+		local top = math.max(1, math.floor(level :: number))
+		return top, ThrowRules.LevelReach(top, top)
 	end
 	local from, to = ThrowRules.Mark(zone), ThrowRules.Mark(zone + 1)
-	return zone, math.clamp((d - from) / (to - from), 0, 1)
+	return zone, math.min(math.clamp((d - from) / (to - from), 0, 1), ThrowRules.LevelReach(zone, level))
 end
 
 -- Разброс точки падения (владелец 2026-12-02) по четырём случайным числам 0…1 сервера: side — точка удара поперёк
@@ -100,20 +117,23 @@ end
 
 -- Место покоя после отката: точка удара поперёк (x, стадов от оси) и глубина в зоне длиной length стадов; откат roll
 -- в направлении angle (0 — вглубь, −Z). Возвращает x места покоя (не дальше halfX — края разброса), смещение отката
--- (dx, dz) в мире и глубину места покоя 0…1 — по ней удача.
+-- (dx, dz) в мире и глубину места покоя 0…1 — по ней удача. limit — предел глубины уровня Ловибума (LevelReach):
+-- откат не уносит дальше него (без limit — до конца зоны).
 function ThrowRules.Rest(
 	x: number,
 	depth: number,
 	length: number,
 	halfX: number,
 	roll: number,
-	angle: number
+	angle: number,
+	limit: number?
 ): (number, number, number, number)
 	local dx, dz = math.sin(angle) * roll, -math.cos(angle) * roll
 	local restX = math.clamp(x + dx, -halfX, halfX)
 	dx = restX - x
-	local d = if number(depth) then math.clamp(depth, 0, 1) else 0
-	local rest = math.clamp(d - dz / math.max(1, length), 0, 1)
+	local top = if number(limit) then math.clamp(limit :: number, 0, 1) else 1
+	local d = if number(depth) then math.clamp(depth, 0, top) else 0
+	local rest = math.clamp(d - dz / math.max(1, length), 0, top)
 	dz = -(rest - d) * math.max(1, length)
 	return restX, dx, dz, rest
 end
@@ -164,11 +184,13 @@ local function kindOf(kind: any): string
 	return if type(kind) == "string" and Throw.KindRange[kind] then kind else "Boom"
 end
 
--- Дальность броска, м: сила × точность × вид; Ловибум уровня level не летит дальше конца зоны level.
+-- Дальность броска, м: сила × точность × вид; Ловибум уровня level не летит дальше предела своей зоны level (конец
+-- зоны или её ступени I, LevelReach).
 function ThrowRules.Distance(strength: number, quality: number, kind: string, level: number): number
 	local lv = if number(level) then math.clamp(math.floor(level), 1, ThrowRules.Zones) else 1
 	local d = ThrowRules.Metres(strength) * ThrowRules.AccuracyMult(quality) * Throw.KindRange[kindOf(kind)]
-	return math.min(d, ThrowRules.Mark(lv + 1))
+	local from, to = ThrowRules.Mark(lv), ThrowRules.Mark(lv + 1)
+	return math.min(d, from + (to - from) * ThrowRules.LevelReach(lv, lv))
 end
 
 -- Удача броска по глубине в зоне приземления: ×1 у начала зоны … ×(1 + Depth) у конца.
@@ -183,9 +205,14 @@ function ThrowRules.Hunt(kind: any): (number, number)
 	return hunt.creature, hunt.floor
 end
 
--- Уровень Ловибума, который стоит купить: самая дальняя зона, до которой игрок добивает при любом нажатии.
+-- Уровень Ловибума, который стоит купить: самая дальняя зона, до которой игрок добивает при любом нажатии; добивает
+-- дальше предела уровня в ней (ступень II и дальше, LevelReach) — следующий уровень.
 function ThrowRules.SuggestLevel(strength: number): number
-	return (ThrowRules.Landing(ThrowRules.Metres(strength)))
+	local zone, depth = ThrowRules.Landing(ThrowRules.Metres(strength))
+	if zone < ThrowRules.Zones and depth > ThrowRules.LevelReach(zone, zone) then
+		return zone + 1
+	end
+	return zone
 end
 
 -- ---------- ступени биома ----------
@@ -240,27 +267,21 @@ end
 
 -- Шансы редкости существа в зоне (в порядке Rarities.Order, в сумме 1): D37, вес каждой следующей ступени × удача^Power,
 -- веса верхних редкостей × охота вида kind (без kind — Бум). stage — ступень биома (ThrowRules.Stage; без неё — I): на
--- ступени Throw.StageLegendary Легендарные — доля chance × охота, остальные делят остаток в прежних пропорциях (D82).
+-- ступени Throw.StageLegendary у Легендарных свой вес weight среди редкостей (D83 п.2) — как у всех, × удача и охота.
 function ThrowRules.CreatureWeights(zone: number, luck: number?, kind: string?, stage: number?): { number }
 	local chances, s = tierOf(zone), step(luck)
 	local hunt = ThrowRules.Hunt(kind)
+	local rule = Throw.StageLegendary[zone]
+	local staged = rule ~= nil and stage == rule.stage
 	local weights, total = {}, 0
 	for i, rarity in Rarities.Order do
-		local w = (chances[rarity] or 0) * s ^ (i - 1) * (if Throw.HuntCreatures[rarity] then hunt else 1)
+		local base = if staged and rarity == "Legendary" then (rule :: any).weight else chances[rarity] or 0
+		local w = base * s ^ (i - 1) * (if Throw.HuntCreatures[rarity] then hunt else 1)
 		weights[i] = w
 		total += w
 	end
 	for i, w in weights do
 		weights[i] = w / total
-	end
-	local rule = Throw.StageLegendary[zone]
-	if rule and stage == rule.stage then
-		local legendary = table.find(Rarities.Order, "Legendary") :: number
-		local p = math.clamp(rule.chance * (if Throw.HuntCreatures.Legendary then hunt else 1), 0, 1)
-		local rest = 1 - weights[legendary]
-		for i, w in weights do
-			weights[i] = if i == legendary then p elseif rest > 0 then w / rest * (1 - p) else 0
-		end
 	end
 	return weights
 end

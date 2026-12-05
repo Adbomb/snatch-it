@@ -80,15 +80,21 @@ print("· потолок по уровню Ловибума")
 for level = 1, 10 do
 	local d = ThrowRules.Distance(1e15, 1, "Mega", level)
 	local zone, depth = ThrowRules.Landing(d, level)
+	local reach = ThrowRules.LevelReach(level, level) -- уровень 1 — конец Свалки I (D83 п.1), остальные — конец зоны
+	local from, to = ThrowRules.Mark(level), ThrowRules.Mark(level + 1)
 	check(
-		d == ThrowRules.Mark(level + 1),
-		("уровень %d не летит дальше конца своей зоны"):format(level)
+		near(d, from + (to - from) * reach, 1e-9) and (level == 1) == (reach < 1),
+		("уровень %d не летит дальше предела своей зоны (глубина %.4f)"):format(
+			level,
+			reach
+		)
 	)
 	check(
-		zone == level and depth == 1,
-		("уровень %d: упёрся в конец своей зоны — зона %d, глубина 1"):format(
+		zone == level and near(depth, reach, 1e-9),
+		("уровень %d: упёрся в предел своей зоны — зона %d, глубина %.4f"):format(
 			level,
-			level
+			level,
+			reach
 		)
 	)
 end
@@ -144,8 +150,12 @@ check(
 	"мусор и глубина вне 0…1"
 )
 check(
-	ThrowRules.SuggestLevel(0) == 1 and ThrowRules.SuggestLevel(139) == 1,
-	"подсказка: до порога — уровень 1"
+	ThrowRules.SuggestLevel(0) == 1 and ThrowRules.SuggestLevel(34) == 1,
+	"подсказка: в Свалке I — уровень 1"
+)
+check(
+	ThrowRules.SuggestLevel(35) == 2 and ThrowRules.SuggestLevel(139) == 2,
+	"подсказка: дальше Свалки I — уровень 2 (D83 п.1, предел уровня 1)"
 )
 check(
 	ThrowRules.SuggestLevel(140) == 2 and ThrowRules.SuggestLevel(5.6e11) == 10,
@@ -426,12 +436,12 @@ do
 	check(near(sum, 1, 1e-9), "шансы всех сочетаний в сумме 100 %")
 end
 
-print("· ступени биома и Легендарные Свалки (D76, D82 п.6)")
+print("· ступени биома и Легендарные Свалки (D76, D82 п.6, D83 п.1–2)")
 do
 	local rule = Throw.StageLegendary[1]
 	check(
-		rule ~= nil and rule.stage == 4 and rule.chance == 0.01,
-		"Свалка: Легендарные — ступень IV, 1 %"
+		rule ~= nil and rule.stage == 4 and rule.weight == 0.42 and rule.chance == nil,
+		"Свалка: Легендарные — ступень IV, вес 0.42 среди редкостей"
 	)
 	local st = Throw.StageStrength[1]
 	check(
@@ -471,25 +481,68 @@ do
 		ThrowRules.Stage(2, 1) == 1 and ThrowRules.Stage(5, 0.99) == 1 and ThrowRules.Stage(NAN, 1) == 1,
 		"у зон без порогов ступень всегда I"
 	)
-	-- сила порога ступени при худшем нажатии приводит в эту ступень (Бум уровня 1, без отката)
+	-- сила порога ступени при худшем нажатии приводит в эту ступень (Бум уровня 2 — без предела в зоне 1, без отката)
 	for k = 2, 4 do
-		local _, depth = ThrowRules.Landing(ThrowRules.Distance(st[k], 0, "Boom", 1), 1)
-		local _, below = ThrowRules.Landing(ThrowRules.Distance(st[k] - 1, 0, "Boom", 1), 1)
+		local _, depth = ThrowRules.Landing(ThrowRules.Distance(st[k], 0, "Boom", 2), 2)
+		local _, below = ThrowRules.Landing(ThrowRules.Distance(st[k] - 1, 0, "Boom", 2), 2)
 		check(
 			ThrowRules.Stage(1, depth) == k and ThrowRules.Stage(1, below) == k - 1,
 			("сила %d — Свалка %d, на единицу меньше — %d"):format(st[k], k, k - 1)
 		)
 	end
-	-- Бум, упёршийся в конец зоны своего уровня 1, — на Свалке IV
-	local _, capped = ThrowRules.Landing(ThrowRules.Distance(1e6, 1, "Boom", 1), 1)
+	-- D83 п.1 (временно): Ловибум уровня 1 — только Свалка I при любой силе, нажатии и виде
+	local reach = ThrowRules.LevelReach(1, 1)
 	check(
-		ThrowRules.Stage(1, capped) == 4,
-		"бросок дальше зоны уровня 1 — на Свалке IV"
+		near(reach, ThrowRules.StageDepth(1, 2) - Throw.StageCapGap, 1e-12) and ThrowRules.Stage(1, reach) == 1,
+		("предел уровня 1 в зоне 1 — конец Свалки I (глубина %.4f)"):format(reach)
+	)
+	check(
+		ThrowRules.LevelReach(1, 2) == 1
+			and ThrowRules.LevelReach(2, 2) == 1
+			and ThrowRules.LevelReach(5, 5) == 1
+			and ThrowRules.LevelReach(1, nil) == 1
+			and ThrowRules.LevelReach(1, NAN) == 1
+			and ThrowRules.LevelReach(NAN, 1) == 1,
+		"предел уровня: зона ниже уровня, зоны без ступеней, без уровня и мусор — до конца зоны"
+	)
+	for _, kind in { "Boom", "Turbo", "Mega" } do
+		for _, s in { 35, 105, 139, 1e6 } do
+			local zone, depth = ThrowRules.Landing(ThrowRules.Distance(s, 1, kind, 1), 1)
+			check(
+				zone == 1 and ThrowRules.Stage(1, depth) == 1 and depth <= reach,
+				("уровень 1, %s, сила %g, «Идеально!» — Свалка I (глубина %.4f)"):format(
+					kind,
+					s,
+					depth
+				)
+			)
+		end
+	end
+	do -- откат не уносит за предел уровня, даже вглубь на 3 стада от самого предела
+		local _, _, dz, rest = ThrowRules.Rest(0, reach, 48, 24, 3, 0, reach)
+		local _, _, _, back = ThrowRules.Rest(0, reach, 48, 24, 3, math.pi, reach)
+		local _, _, _, free = ThrowRules.Rest(0, reach, 48, 24, 3, 0)
+		check(
+			rest <= reach and dz == 0 and back < reach and free > reach and ThrowRules.Stage(1, rest) == 1,
+			"откат: предел уровня держит место покоя в Свалке I (назад — можно, без предела — дальше)"
+		)
+	end
+	-- уровень 2 долетает до Свалки IV
+	local deepZone, deep = ThrowRules.Landing(ThrowRules.Distance(139, 0, "Boom", 2), 2)
+	check(
+		deepZone == 1 and ThrowRules.Stage(1, deep) == 4,
+		"уровень 2, сила 139, слабое нажатие — Свалка IV"
 	)
 
 	local L = table.find(Rarities.Order, "Legendary")
-	local hunt = { Boom = 0.01, Turbo = 0.014, Mega = 0.0175 }
-	for kind, p in hunt do
+	-- вес среди редкостей: 70 / 25 / 5 зоны 1 и 0.42 Легендарных, у всех × удача^(Power × ступень) и охота
+	local function expected(luck: number, kind: string): number
+		local sp = luck ^ Throw.Luck.Power
+		local h = Throw.KindHunt[kind].creature
+		local w = { 70, 25 * sp, 5 * sp ^ 2, 0.42 * sp ^ 3 * h }
+		return w[4] / (w[1] + w[2] + w[3] + w[4])
+	end
+	for _, kind in { "Boom", "Turbo", "Mega" } do
 		for _, luck in { 1, 1.93, 2 } do
 			local w4 = ThrowRules.CreatureWeights(1, luck, kind, 4)
 			local plain = ThrowRules.CreatureWeights(1, luck, kind)
@@ -498,22 +551,36 @@ do
 				sum += x
 			end
 			check(
-				near(w4[L], p, 1e-12) and near(sum, 1, 1e-12) and w4[5] == 0,
-				("Свалка IV, %s, удача ×%.2f: Легендарные %.2f %%"):format(
+				near(w4[L], expected(luck, kind), 1e-12) and near(sum, 1, 1e-12) and w4[5] == 0,
+				("Свалка IV, %s, удача ×%.2f: Легендарные %.3f %%"):format(
 					kind,
 					luck,
 					w4[L] * 100
 				)
 			)
 			check(
-				near(w4[1], plain[1] * (1 - p), 1e-12)
-					and near(w4[2], plain[2] * (1 - p), 1e-12)
-					and near(w4[3], plain[3] * (1 - p), 1e-12),
-				("Свалка IV, %s: Common, Rare и Epic делят остаток в прежних пропорциях"):format(
-					kind
-				)
+				near(w4[2] / w4[1], plain[2] / plain[1], 1e-12) and near(w4[3] / w4[1], plain[3] / plain[1], 1e-12),
+				("Свалка IV, %s: Common, Rare и Epic — в прежних пропорциях"):format(kind)
 			)
 		end
+	end
+	do -- в среднем по глубине Свалки IV у Бума ≈ 1 % (D83 п.2), у Турбо и Меги больше
+		local from = ThrowRules.StageDepth(1, 4)
+		local avg = { Boom = 0, Turbo = 0, Mega = 0 }
+		for kind in avg do
+			for i = 0, 100 do
+				local depth = from + (1 - from) * i / 100
+				avg[kind] += ThrowRules.CreatureWeights(1, ThrowRules.Luck(depth), kind, 4)[L] / 101
+			end
+		end
+		check(
+			near(avg.Boom, 0.01, 0.0005) and avg.Turbo > avg.Boom * 1.35 and avg.Mega > avg.Turbo,
+			("Свалка IV в среднем: Бум %.3f %%, Турбо %.3f %%, Мега %.3f %%"):format(
+				avg.Boom * 100,
+				avg.Turbo * 100,
+				avg.Mega * 100
+			)
+		)
 	end
 	for stage = 1, 3 do
 		check(
@@ -538,16 +605,24 @@ do
 	end
 	check(
 		ThrowRules.RollCreature(1, 2, nil, 0.995, 4) == "Legendary"
-			and ThrowRules.RollCreature(1, 2, nil, 0.9899, 4) ~= "Legendary"
+			and ThrowRules.RollCreature(1, 2, nil, 0.985, 4) ~= "Legendary"
 			and ThrowRules.RollCreature(1, 2, nil, 0.995, 3) == "Epic",
-		"бросок: Legendary — только на Свалке IV, верхний 1 %"
+		"бросок: Legendary — только на Свалке IV, верхний ≈ 1 %"
 	)
-	check(
-		near(ThrowRules.Chance(1, 1.97, "Boom", "Legendary", nil, nil, 4), 0.01, 1e-12)
-			and ThrowRules.OneIn(ThrowRules.Chance(1, 1.97, "Mega", "Legendary", nil, nil, 4)) == 57
-			and ThrowRules.Chance(1, 1.97, "Boom", "Legendary", nil, nil, 3) == 0,
-		"«1 из N» Легендарного Свалки: 1 из 100 у Бума, 1 из 57 у Меги, на Свалке III — нет"
-	)
+	do
+		local boom = ThrowRules.OneIn(ThrowRules.Chance(1, 1.97, "Boom", "Legendary", nil, nil, 4))
+		local mega = ThrowRules.OneIn(ThrowRules.Chance(1, 1.97, "Mega", "Legendary", nil, nil, 4))
+		check(
+			boom >= 97
+				and boom <= 103
+				and mega < boom * 0.6
+				and ThrowRules.Chance(1, 1.97, "Boom", "Legendary", nil, nil, 3) == 0,
+			("«1 из N» Легендарного Свалки: 1 из %d у Бума, 1 из %d у Меги, на Свалке III — нет"):format(
+				boom,
+				mega
+			)
+		)
+	end
 	-- пока в коллекции Свалки только Common: Rare, Epic и Legendary выпадают как Common — «1 из N» = 1
 	local all = { "Common", "Rare", "Epic", "Legendary" }
 	check(

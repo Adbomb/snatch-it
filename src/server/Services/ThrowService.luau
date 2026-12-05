@@ -287,7 +287,8 @@ local function resolve(session: Session, quality: number)
 		MapLayout.ZoneLength(zone),
 		spread,
 		scatter.roll,
-		scatter.angle
+		scatter.angle,
+		ThrowRules.LevelReach(zone, level) -- D83 п.1: откат не уносит дальше предела уровня
 	)
 	local landing = { x = x, rollX = rollX, rollZ = rollZ, arc = scatter.arc, bounce = scatter.bounce }
 	local forcedX = ThrowService.ForceLand
