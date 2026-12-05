@@ -5,12 +5,14 @@
 #   -Action size -Width W -Height H — окно W×H; вид игры = окно − 455 × 563 px (панели нынешней раскладки Studio):
 #       1299×953 → 844×390 (телефон), 1122×938 → 667×375, 1735×1283 → 1280×720 (ПК)
 #   -Action max    — развернуть
-#   -Action shot -Out файл.png — снимок клиентской области окна (вид игры потом вырезает crop_view.py)
+#   -Action shot -Out файл.png — снимок клиентской области окна (вид игры потом вырезает crop_view.py); ВЫВОДИТ ОКНО
+#     ВПЕРЁД — при владельце за компьютером не использовать (правило «Studio в фоне», 2026-12-01)
+#   -Action bgshot -Out файл.png — то же без фокуса: Studio развёрнута на виртуальном мониторе, снимается его область
 #   -Action keys -Text "%p" — SendKeys в окно (так публиковали Alt+P; публикация — только с разрешения владельца)
 # Пример: .\scripts\studio\window.ps1 -Action size -Process RobloxStudioBeta -Width 1299 -Height 953
 # Ни от чего в репозитории не зависит.
 param(
-	[string]$Action = "shot",       # shot | keys | info | front | size | max
+	[string]$Action = "bgshot",     # bgshot | shot | keys | info | front | size | max
 	[string]$Process = "RobloxPlayerBeta",
 	[string]$Out = "",
 	[string]$Text = "",
@@ -65,8 +67,8 @@ switch ($Action) {
 		[RW]::SetForegroundWindow($h) | Out-Null
 		"maximized"
 	}
-	"shot" {
-		$ok = Front
+	{ $_ -in "shot", "bgshot" } {
+		$ok = if ($Action -eq "shot") { Front } else { "bg" }
 		$c = New-Object RW+RECT; [RW]::GetClientRect($h, [ref]$c) | Out-Null
 		$pt = New-Object RW+POINT; [RW]::ClientToScreen($h, [ref]$pt) | Out-Null
 		$w = $c.R - $c.L; $hh = $c.B - $c.T

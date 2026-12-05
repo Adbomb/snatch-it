@@ -1042,3 +1042,8 @@ ojo-serve.ps1`).
 - После показа существо у игрока в руках: следующий бросок не начнётся. Отпустить — с клиента `Remotes.DropItem`
   (не `CarryService.Drop` из MCP — своя копия модулей). Профиль в Studio пустой — `Lovibums <uid> 1 Boom 30`.
 - Ночью коридор к полосе закрыт: `TimeSkip Day` и `TimeScale 0.05`, в конце — `TimeScale 1`.
+
+## Снимок Studio без фокуса (2026-12-05)
+- `scripts/studio/window.ps1 -Action shot` выводит окно вперёд (Alt + SetForegroundWindow) — при владельце за компьютером
+  нельзя. Для замеров — `-Action bgshot` (по умолчанию): та же область окна на виртуальном мониторе без фокуса, затем
+  `scripts/studio/crop_view.py`. 2026-12-05 один снимок по ошибке сделан через `shot` (фокус ушёл в Studio).
