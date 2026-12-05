@@ -83,11 +83,14 @@ end
 MapLayout.ThrowSpot = Vector3.new(0, MapLayout.Heights.Ground, (MapLayout.ThrowEdge.z0 + MapLayout.ThrowEdge.z1) / 2)
 
 -- Трасса зон (D75) — строго по снимкам референса владельца (2026-11-28), размеры сняты по клеткам (клетка — 4
--- стада): каньон шириной 2 × TrackHalf = 80 (20 клеток), зоны одной длины ZoneSize = 48 (12 клеток; D76 — у всех 40),
+-- стада): каньон шириной 2 × TrackHalf = 80 (20 клеток), зоны одной длины ZoneSize (D88 — ниже; D76 — у всех 40),
 -- на карте — GameConfig.MapZones (D86). По бокам каньона, до прежних обрывов (±CorridorHalf), — уступы высотой
 -- Terrace над безопасной зоной: стены каньона поднимаются выше базы, наверху трава и деревья. DecorSize — длина зоны, под которую сделан прежний декор зон
 -- (на трассе D75 он не строится).
-MapLayout.ZoneSize = 48
+-- D88 (2026-12-05): зона — ZoneSegments кусков каньона по ZoneSegment = 48 (12 клеток), ZoneSize = 144.
+MapLayout.ZoneSegment = GameConfig.World.ZoneSegment
+MapLayout.ZoneSegments = GameConfig.World.ZoneSegments
+MapLayout.ZoneSize = MapLayout.ZoneSegment * MapLayout.ZoneSegments
 MapLayout.ZoneGrowth = 1
 MapLayout.TrackHalf = 40
 MapLayout.Terrace = 18

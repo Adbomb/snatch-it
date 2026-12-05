@@ -781,7 +781,7 @@ function DevTools.Canyon(words: { string }): any
 		return ("зона %d × %d (%d н) у x = %d: деталей %d"):format(
 			index,
 			copies,
-			copies * MapLayout.ZoneSize,
+			copies * MapLayout.ZoneSegment,
 			origin,
 			total
 		)

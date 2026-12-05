@@ -41,7 +41,8 @@ export type Options = {
 	low: number?, -- низ стен (мировая y), иначе floorY − 2.2
 	outer: number, -- X края острова: до него плато последнего яруса
 	originX: number?, -- сдвиг по X (длинная зона вне карты)
-	length: number?, -- длина зоны (MapLayout.ZoneSize)
+	length: number?, -- длина куска (MapLayout.ZoneSegment; зона карты D88 — MapLayout.ZoneSegments кусков)
+	variant: number?, -- D88: номер куска в зоне (0…2) — свои случайные числа; у нечётного растения с другой стороны
 	prev: { Segment }?, -- профиль соседа у входа (сторона безопасной зоны)
 	next: { Segment }?, -- профиль соседа у выхода
 	plants: boolean?, -- false — без растений
@@ -101,6 +102,12 @@ local function tri(r: Rng, range: { number }): number
 		return lo + math.sqrt(u * (hi - lo) * (mode - lo))
 	end
 	return hi - math.sqrt((1 - u) * (hi - lo) * (hi - mode))
+end
+
+-- Отражение CFrame через плоскость x = ox (у брусков и клиньев форма симметрична по своей X — отражение точное).
+local function mirrorX(cf: CFrame, ox: number): CFrame
+	local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = cf:GetComponents()
+	return CFrame.new(2 * ox - x, y, z, r00, -r01, -r02, -r10, r11, r12, -r20, r21, r22)
 end
 
 local function snap(v: number, step: number): number
@@ -440,8 +447,16 @@ end
 
 function Canyon.Generate(index: number, opts: Options): Result
 	local theme = assert(CanyonThemes.Of(index), "Canyon: нет темы зоны " .. index)
-	local L = opts.length or MapLayout.ZoneSize
+	local L = opts.length or MapLayout.ZoneSegment
 	local ox, fy, start = opts.originX or 0, opts.floorY, opts.start
+	-- D88: у каждого куска зоны свои случайные числа стен; растения нечётного куска — с другой стороны (side — сторона по
+	-- теме, геометрия — у настоящей стороны). Зеркала вдоль трассы нет: растение у конца куска встало бы рядом со
+	-- своей копией в начале следующего.
+	local variant = opts.variant or 0
+	local seed0 = theme.seed + variant * 104729
+	local function themeSide(s: number): number
+		return if variant % 2 == 1 then -s else s
+	end
 	local low = (opts.low or (fy - 2.2)) - fy
 	local outer = opts.outer
 	local wall, holeCfg, patchCfg, layerCfg = theme.wall, theme.holes, theme.patches, theme.layer
@@ -562,7 +577,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 	end
 
 	for _, s in { -1, 1 } do
-		local r = Canyon.Rng(theme.seed * 10 + (if s > 0 then 2 else 1))
+		local r = Canyon.Rng(seed0 * 10 + (if s > 0 then 2 else 1))
 		for i, t in tiers do
 			local nxt, prevT = tiers[i + 1], tiers[i - 1]
 			local x1 = if nxt then nxt.face else outer
@@ -576,7 +591,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 			local style = t.drips and layerCfg.drips[t.drips]
 			local dripList: { Drip } = {}
 			if style and t.layer > 0 then
-				local seed = theme.seed * 1000 + i * 10 + (if s > 0 then 1 else 0)
+				local seed = seed0 * 1000 + i * 10 + (if s > 0 then 1 else 0)
 				dripList = Canyon.Drips(seed, style, M, L - M, L, yTop - base - 0.2)
 			end
 
@@ -623,7 +638,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 						})
 						table.insert(reserved, { 0, L, yb, e + hb / 2 })
 						if bandStyle and yb - floorOf >= bandStyle.len[1] / 2 then
-							local seed = theme.seed * 3001 + i * 37 + bi * 7 + (if s > 0 then 1 else 0)
+							local seed = seed0 * 3001 + i * 37 + bi * 7 + (if s > 0 then 1 else 0)
 							for _, drip in Canyon.Drips(seed, bandStyle, M, L - M, L, yb - floorOf) do
 								local rect = { drip.a, drip.b, yb - drip.len, yb }
 								local free = true
@@ -723,7 +738,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 				-- бруски мха у подножия (зона 10): на грани яруса 1 ниже подтёков; в reserved — дыры и кладка их обходят
 				local bars = theme.bars
 				if bars and i == 1 and not t.lite then
-					local rb = Canyon.Rng(theme.seed * 523 + (if s > 0 then 2 else 1))
+					local rb = Canyon.Rng(seed0 * 523 + (if s > 0 then 2 else 1))
 					local barColor = hex(bars.color)
 					local done, tried = 0, 0
 					while done < bars.perSide and tried < 80 do
@@ -962,7 +977,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 				-- (по длине с зазором 0.1, по высоте встык)
 				local wave = wall.wave
 				if wave and wall.bond == "bands" then
-					local rw = Canyon.Rng(theme.seed * 613 + i * 17 + (if s > 0 then 2 else 1))
+					local rw = Canyon.Rng(seed0 * 613 + i * 17 + (if s > 0 then 2 else 1))
 					local block: { { number } } = table.clone(reserved)
 					for _, hole in holes do
 						table.insert(block, { hole[1], hole[2], hole[3], hole[4] })
@@ -1075,7 +1090,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 					then
 						local inner = if t.detail then K.EndPlate else 0
 						local l0, l1 = span(inner, K.EndLip)
-						local seed = theme.seed * 7919 + i * 101 + math.floor(a * 10) + (if dir > 0 then 5 else 0)
+						local seed = seed0 * 7919 + i * 101 + math.floor(a * 10) + (if dir > 0 then 5 else 0)
 						local bEnd = math.min(b, t.face + K.EndReach)
 						for _, drip in Canyon.Drips(seed, style, a + M, bEnd - M, bEnd - a, yTop - nTop - 0.2) do
 							put(
@@ -1109,7 +1124,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 				else face
 			if grass.jag then
 				-- ступенчатый внутренний край (зона 9): куски длиной jag × 1…3, край ± jag
-				local rj = Canyon.Rng(theme.seed * 389 + (if s > 0 then 2 else 1))
+				local rj = Canyon.Rng(seed0 * 389 + (if s > 0 then 2 else 1))
 				local l = 0
 				while l < L - EPS do
 					local l1 = math.min(L, l + grass.jag * rj.int(1, 3))
@@ -1129,8 +1144,9 @@ function Canyon.Generate(index: number, opts: Options): Result
 			local spans: { { number } } = {}
 			for _, plant in theme.plants do
 				if plant.at == "foot" and plant.p.tuft or plant.model == "FlowerBush" then
-					if plant.side == "both" or (plant.side == "left") == (s < 0) then
-						local list = if s > 0 and plant.zRight then plant.zRight else plant.z
+					local ts = themeSide(s)
+					if plant.side == "both" or (plant.side == "left") == (ts < 0) then
+						local list = if ts > 0 and plant.zRight then plant.zRight else plant.z
 						for _, z in list do
 							table.insert(spans, { math.max(M, z - 3), math.min(L - M, z + 3) })
 						end
@@ -1165,25 +1181,34 @@ function Canyon.Generate(index: number, opts: Options): Result
 		local rows = if wall.bond == "bands" then nil else wall.row
 		for pi, plant in theme.plants do
 			for _, s in { -1, 1 } do
-				local onSide = plant.side == "both" or (plant.side == "left") == (s < 0)
+				local ts = themeSide(s)
+				local onSide = plant.side == "both" or (plant.side == "left") == (ts < 0)
 				if onSide then
-					local list = if s > 0 and plant.zRight then plant.zRight else plant.z
+					local list = if ts > 0 and plant.zRight then plant.zRight else plant.z
 					for zi, z in list do
-						local r = Canyon.Rng(theme.seed * 977 + pi * 31 + zi * 7 + (if s > 0 then 3 else 0))
+						-- форма растения — от его места и стороны по теме, не от куска (D88: проверенные формы)
+						local r = Canyon.Rng(theme.seed * 977 + pi * 31 + zi * 7 + (if ts > 0 then 3 else 0))
 						local x = if type(plant.x) == "number" then plant.x else r.range(plant.x[1], plant.x[2])
 						local y = if plant.at == "foot" then 0 else tiers[plant.at :: number].top
 						y += plant.p.lift or 0
 						local build = CanyonPlants[plant.model]
 							or (theme.plantModels and theme.plantModels[plant.model])
 						assert(build, "Canyon: нет растения " .. plant.model)
-						local ctx = { x = x, side = s, wall = ctxBase.wall, free = ctxBase.free, rows = rows }
+						local ctx = { x = x, side = ts, wall = ctxBase.wall, free = ctxBase.free, rows = rows }
 						local bricks = build(r, plant.p, ctx)
 						-- локально: +X — к стене, +Z — вдоль; у левой стороны — поворот на 180°
-						local at = CFrame.new(ox + s * x, fy + y, start - z)
-							* (if s < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.new())
+						local at = CFrame.new(ox + ts * x, fy + y, start - z)
+							* (if ts < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.new())
 						for _, brick in bricks do
 							brick.cframe = at * brick.cframe
+							-- D88: у нечётного куска — точное зеркало через ось трассы (та же форма, другая сторона)
+							if ts ~= s then
+								brick.cframe = mirrorX(brick.cframe, ox)
+							end
 							brick.name = brick.name or plant.model
+						end
+						if ts ~= s then
+							at = mirrorX(at, ox)
 						end
 						table.insert(result.plants, { model = plant.model, cframe = at, p = plant.p, bricks = bricks })
 					end
@@ -1235,7 +1260,7 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		for i, h in theme.wall.cycle or theme.wall.tones do
 			colors["Tone" .. i] = hex(h)
 		end
-		local L = opts.length or MapLayout.ZoneSize
+		local L = opts.length or MapLayout.ZoneSegment
 		local right = CFrame.new(opts.originX or 0, opts.floorY, opts.start - L / 2)
 		local variant = theme.wall.variant or DEEP
 		CanyonMeshes.Place(CanyonMeshes.Walls[index], right, colors, variant, folder)
@@ -1271,10 +1296,15 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 		folder.Name = "PlantMeshes"
 		folder.Parent = parent
 		local ox, fy, start = opts.originX or 0, opts.floorY, opts.start
+		local variant = opts.variant or 0
 		for _, place in CanyonMeshes.PlantPlaces[index] do
 			local set = CanyonMeshes.Plants[place.model]
-			local at = CFrame.new(ox + place.at.X, fy + place.at.Y, start + place.at.Z)
-				* CFrame.Angles(0, math.rad(place.turn), 0)
+			-- D88: у нечётного куска — с другой стороны (как у растений из деталей)
+			local px, pz, turn = place.at.X, place.at.Z, place.turn
+			if variant % 2 == 1 then
+				px, turn = -px, turn + 180
+			end
+			local at = CFrame.new(ox + px, fy + place.at.Y, start + pz) * CFrame.Angles(0, math.rad(turn), 0)
 			CanyonMeshes.Place(set, at, {}, nil, folder, not opts.ghost, place.scale)
 			for _ in set do
 				plantParts += 1
@@ -1329,7 +1359,7 @@ function Canyon.LongOptions(
 	local own = Canyon.Profile(index, outer)
 	local flat = { { x0 = 0, x1 = outer, top = 0 } }
 	return {
-		start = -MapLayout.ZoneSize * c,
+		start = -MapLayout.ZoneSegment * c,
 		floorY = floorY,
 		low = low,
 		outer = outer,
@@ -1349,13 +1379,13 @@ function Canyon.TailOptions(
 ): (Options, Tail)
 	local LT = CanyonThemes.Long
 	local opts: Options = {
-		start = -MapLayout.ZoneSize * copies,
+		start = -MapLayout.ZoneSegment * copies,
 		floorY = floorY,
 		low = low,
 		outer = outer,
 		originX = originX,
 	}
-	return opts, { copies = LT.TailCopies, far = LT.TailFar - MapLayout.ZoneSize * copies }
+	return opts, { copies = LT.TailCopies, far = LT.TailFar - MapLayout.ZoneSegment * copies }
 end
 
 export type TailResult = {
@@ -1371,7 +1401,7 @@ export type TailResult = {
 function Canyon.Tail(index: number, opts: Options, tail: Tail): TailResult
 	local theme = assert(CanyonThemes.Of(index), "Canyon: нет темы зоны " .. index)
 	local LT = CanyonThemes.Long
-	local L = opts.length or MapLayout.ZoneSize
+	local L = opts.length or MapLayout.ZoneSegment
 	local ox, fy, start = opts.originX or 0, opts.floorY, opts.start
 	local low = (opts.low or (fy - 2.2)) - fy
 	local outer = opts.outer

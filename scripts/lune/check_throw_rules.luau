@@ -17,6 +17,8 @@ local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
 local FloorRules = Env.Require("ReplicatedStorage.Shared.FloorRules")
 local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
+local MapLayout = Env.Require("ServerScriptService.Server.World.MapLayout")
+local ZL = MapLayout.ZoneSize -- длина зоны карты (D88)
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -851,14 +853,14 @@ do
 	local mid = ThrowRules.Scatter(0 / 0, "x" :: any, nil :: any, math.huge, -1)
 	check(mid.side == 0 and mid.arc == 1 and mid.bounce >= S.Bounce[1], "мусор — середина")
 	-- откат вглубь (angle 0) прибавляет глубину, назад (π) — убавляет; поперёк — не дальше края разброса
-	local x, dx, dz, d = ThrowRules.Rest(0, 0.5, 48, 24, 3, 0)
+	local x, dx, dz, d = ThrowRules.Rest(0, 0.5, ZL, 24, 3, 0)
 	check(x == 0 and math.abs(dx) < 1e-9 and math.abs(dz + 3) < 1e-9, "откат вглубь: −Z на 3")
-	check(math.abs(d - (0.5 + 3 / 48)) < 1e-9, "глубина места покоя — после отката")
-	local _, _, _, back = ThrowRules.Rest(0, 0.5, 48, 24, 3, math.pi)
-	check(math.abs(back - (0.5 - 3 / 48)) < 1e-9, "откат назад — меньше глубина")
-	local x2, dx2 = ThrowRules.Rest(23, 0.5, 48, 24, 3, math.pi / 2)
+	check(math.abs(d - (0.5 + 3 / ZL)) < 1e-9, "глубина места покоя — после отката")
+	local _, _, _, back = ThrowRules.Rest(0, 0.5, ZL, 24, 3, math.pi)
+	check(math.abs(back - (0.5 - 3 / ZL)) < 1e-9, "откат назад — меньше глубина")
+	local x2, dx2 = ThrowRules.Rest(23, 0.5, ZL, 24, 3, math.pi / 2)
 	check(x2 == 24 and math.abs(dx2 - 1) < 1e-9, "поперёк — не дальше края разброса")
-	local _, _, dz3, edge = ThrowRules.Rest(0, 1, 48, 24, 3, 0)
+	local _, _, dz3, edge = ThrowRules.Rest(0, 1, ZL, 24, 3, 0)
 	check(edge == 1 and math.abs(dz3) < 1e-9, "у конца зоны глубже 1 не катится")
 	-- 10 бросков с одной силой — 10 разных мест покоя
 	local seen, distinct = {}, 0
@@ -873,8 +875,8 @@ do
 		local sc =
 			ThrowRules.Scatter(rnd:NextNumber(), rnd:NextNumber(), rnd:NextNumber(), rnd:NextNumber(), rnd:NextNumber())
 		local zone, depth = ThrowRules.Landing(ThrowRules.Distance(0, rnd:NextNumber(), "Boom", 1), 1)
-		local rx, _, _, rd = ThrowRules.Rest(sc.side * 40, depth, 48, S.Side * 40, sc.roll, sc.angle)
-		local key = ("%d:%.1f:%.1f"):format(zone, rx, rd * 48)
+		local rx, _, _, rd = ThrowRules.Rest(sc.side * 40, depth, ZL, S.Side * 40, sc.roll, sc.angle)
+		local key = ("%d:%.1f:%.1f"):format(zone, rx, rd * ZL)
 		if not seen[key] then
 			seen[key] = true
 			distinct += 1

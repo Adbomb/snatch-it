@@ -49,7 +49,7 @@ CanyonMeshes.PlantPlaces = {}
 
 local K = CanyonThemes.Build
 local FREE = MapLayout.TrackHalf * Throw.Scatter.Side
-local MAP_PARTS = 12000
+local MAP_PARTS = GameConfig.World.MaxParts -- D88: временно 24 000
 local COVER_TOL = 0.06
 local STEP = 0.02 -- шаг выборки кромки
 local MAP_ZONES = #GameConfig.Zones
@@ -68,7 +68,7 @@ local function optionsFor(index: number)
 	end
 	local opts = table.clone(WorldBuilder.CanyonOptions(MAP_ZONES))
 	opts.start = MapLayout.ZonesEnd - (index - MAP_ZONES - 1) * MapLayout.ZoneSize
-	opts.length = MapLayout.ZoneSize
+	opts.length = MapLayout.ZoneSegment
 	opts.prev = if CanyonThemes.Of(index - 1) then Canyon.Profile(index - 1, opts.outer) else nil
 	opts.next = if CanyonThemes.Of(index + 1) then Canyon.Profile(index + 1, opts.outer) else nil
 	return opts
@@ -157,7 +157,7 @@ print("Подтёки (правило §1.4: 15-й процентиль, пол�
 for _, index in ZONES do
 	local res, opts = results[index].res, results[index].opts
 	local theme = res.theme
-	local L = opts.length or MapLayout.ZoneSize
+	local L = opts.length or MapLayout.ZoneSegment
 	local ox, fy, start = opts.originX or 0, opts.floorY, opts.start
 	for _, s in { -1, 1 } do
 		for i, t in theme.tiers do
@@ -328,6 +328,28 @@ local function zoneOf(part): string
 	return ""
 end
 
+-- Детали копии хвоста так, как их считает Canyon.Build при мешах стен и растений (ghost — без брусков столкновений).
+local function meshCount(index, res): number
+	local n = #res.groups.Floor + #res.groups.Grass
+	local roles = 0
+	for _ in MESH_WALLS[index] or {} do
+		roles += 1
+	end
+	n += 2 * roles
+	local keep = CanyonMeshes.PlantBricks[index] or {}
+	for _, placement in res.plants do
+		if keep[placement.model] then
+			n += #placement.bricks
+		end
+	end
+	for _, place in MESH_PLACES[index] or {} do
+		for _ in CanyonMeshes.Plants[place.model] or {} do
+			n += 1
+		end
+	end
+	return n
+end
+
 local function buildMap()
 	local root = roblox.Instance.new("Folder")
 	WorldBuilder.Build(root)
@@ -348,14 +370,25 @@ local before = buildMap()
 TrackThemes.Canyon = canyonFn
 local after = buildMap()
 
+-- Зоны с мешами (в игре стены и растения — меши): Lune строит их брусками, поэтому их детали пересчитываются так,
+-- как их считает Canyon.Build при мешах (D88: по кускам зоны, с брусками столкновений)
+local meshFix = 0
+for index in MESH_WALLS do
+	if index <= MAP_ZONES then
+		for k = 0, MapLayout.ZoneSegments - 1 do
+			local res = Canyon.Generate(index, WorldBuilder.CanyonOptions(index, k))
+			meshFix += meshCount(index, res) + #res.collide - res.count
+		end
+	end
+end
+
 print("Карта WorldBuilder:")
 check(
-	#after + shopParts <= MAP_PARTS,
-	("деталей %d (без каньонов было %d, разница %+d); музеи, башни, боссы — сверх, Studio CountParts"):format(
-		#after + shopParts,
-		#before + shopParts,
-		#after - #before
-	)
+	#after + shopParts + meshFix <= MAP_PARTS,
+	(
+		"деталей %d при мешах зон 1–4 (брусками %d; без каньонов было %d, разница %+d); бюджет %d; музеи, башни, "
+		.. "боссы — сверх, Studio CountParts"
+	):format(#after + shopParts + meshFix, #after + shopParts, #before + shopParts, #after - #before, MAP_PARTS)
 )
 
 -- зоны карты без темы — те же детали
@@ -651,28 +684,6 @@ end
 -- Вода карты (WorldBuilder.BuildWater): квадрат WATER_SIZE = 3000 с центром на оси — до |x| = 1500.
 local WATER_HALF = 1500
 local LT = CanyonThemes.Long
-
--- Детали копии хвоста так, как их считает Canyon.Build при мешах стен и растений (ghost — без брусков столкновений).
-local function meshCount(index, res): number
-	local n = #res.groups.Floor + #res.groups.Grass
-	local roles = 0
-	for _ in MESH_WALLS[index] or {} do
-		roles += 1
-	end
-	n += 2 * roles
-	local keep = CanyonMeshes.PlantBricks[index] or {}
-	for _, placement in res.plants do
-		if keep[placement.model] then
-			n += #placement.bricks
-		end
-	end
-	for _, place in MESH_PLACES[index] or {} do
-		for _ in CanyonMeshes.Plants[place.model] or {} do
-			n += 1
-		end
-	end
-	return n
-end
 
 print("Хвост длинной зоны (D83 п.10):")
 for _, index in ZONES do

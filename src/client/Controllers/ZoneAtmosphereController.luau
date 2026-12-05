@@ -14,7 +14,7 @@
 -- Зона под игроком — ZoneController.Changed, координаты зоны — по её полу (ZoneController.Bounds).
 -- Размытие дальнего плана (D84 п.4): свой DepthOfFieldEffect «ZoneDepth» в Lighting — у профиля с Depth плавно
 -- к его FarIntensity, иначе к 0; на графике ниже ZoneAtmosphere.DepthMinQuality — выключен.
--- Зависит от Config/ZoneAtmosphere, Controllers/ZoneController.
+-- Зависит от Config/ZoneAtmosphere, Config/GameConfig (куски зоны D88), Controllers/ZoneController.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +23,7 @@ local TweenService = game:GetService("TweenService")
 
 local ZoneAtmosphere =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("ZoneAtmosphere"))
+local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("GameConfig"))
 local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
 
 local ZoneAtmosphereController = {}
@@ -559,7 +560,10 @@ local function buildMotes(scene: Scene, cfg: ZoneAtmosphere.Particles, frame: CF
 		return -- вход зоны неизвестен: «zone»-частицы не ставятся (иначе повисли бы у начала координат)
 	end
 	local rng = Random.new(cfg.seed)
-	for i = 1, cfg.count do
+	-- D88: «zone»-частицы — в каждом куске зоны (area.l — от входа куска), в каждом по cfg.count
+	local segments = if cfg.space == "zone" then GameConfig.World.ZoneSegments else 1
+	for i = 1, cfg.count * segments do
+		local segmentShift = ((i - 1) % segments) * GameConfig.World.ZoneSegment
 		local color = cfg.colors[(i - 1) % #cfg.colors + 1]
 		local size = rng:NextNumber(cfg.core[1], cfg.core[#cfg.core])
 		local parts: { BasePart } = {}
@@ -601,7 +605,7 @@ local function buildMotes(scene: Scene, cfg: ZoneAtmosphere.Particles, frame: CF
 			local local3 = Vector3.new(
 				rng:NextNumber(a.x[1], a.x[2]),
 				rng:NextNumber(a.y[1], a.y[2]),
-				-rng:NextNumber(a.l[1], a.l[2])
+				-rng:NextNumber(a.l[1], a.l[2]) - segmentShift
 			)
 			home = frame:PointToWorldSpace(local3)
 		else

@@ -125,7 +125,8 @@ local function buildGround(parent: Instance)
 		box(x0, -CX - 0.5, y0, y1, island.minZ - 2, 0, Palette.Field), -- под наружными обрывами
 		box(CX + 0.5, x1, y0, y1, island.minZ - 2, 0, Palette.Field),
 		box(-CX - 0.5, CX + 0.5, y0, y1, island.minZ - 2, ZE - 0.5, Palette.Field), -- за концом каньона
-		box(-TH, TH, H.Track - GROUND, H.Track, ZE, 0, Palette.Field), -- земля каньона
+		-- земля каньона: уже трассы на 0.1 — боковые грани не совпадают с клетками пола у стен (D36, D88)
+		box(-TH + 0.1, TH - 0.1, H.Track - GROUND, H.Track, ZE, 0, Palette.Field),
 		box(x0, x1, y0, y1, hz1, island.maxZ + 2, Palette.Field),
 	}
 	local from = x0
@@ -586,18 +587,46 @@ local function neighborProfile(index: number): { Canyon.Segment }
 	}
 end
 
--- Опции Canyon для зоны index на карте.
-function WorldBuilder.CanyonOptions(index: number): Canyon.Options
+-- Опции Canyon для куска segment (0 … ZoneSegments − 1, по умолчанию 0) зоны index на карте (D88: зона — куски по
+-- ZoneSegment подряд; у входа первого куска — профиль соседа, у выхода последнего — тоже, между кусками — свой).
+function WorldBuilder.CanyonOptions(index: number, segment: number?): Canyon.Options
 	local c = MapLayout.Cliff
+	local k = segment or 0
+	local outer = MapLayout.SafeZone.halfX + c.terrace + c.outer
+	local own = Canyon.Profile(index, outer)
 	return {
-		start = MapLayout.ZoneStartZ(index),
+		start = MapLayout.ZoneStartZ(index) - k * MapLayout.ZoneSegment,
 		floorY = H.Path,
 		low = H.Track - GROUND - CanyonThemes.Build.Sink,
-		outer = MapLayout.SafeZone.halfX + c.terrace + c.outer,
-		length = MapLayout.ZoneLength(index),
-		prev = neighborProfile(index - 1),
-		next = neighborProfile(index + 1),
+		outer = outer,
+		length = MapLayout.ZoneSegment,
+		variant = k,
+		prev = if k == 0 then neighborProfile(index - 1) else own,
+		next = if k == MapLayout.ZoneSegments - 1 then neighborProfile(index + 1) else own,
 	}
+end
+
+-- Собирает куски зоны в parent одним набором: дочерние модели и папки с одним именем (Floor, Canyon, Plants …)
+-- сливаются в первую — у зоны один Floor (его границы читают ZoneController и ThrowPath у клиента).
+local function buildCanyonZone(index: number, parent: Instance)
+	local first: { [string]: Instance } = {}
+	for k = 0, MapLayout.ZoneSegments - 1 do
+		local piece = Instance.new("Folder")
+		Canyon.Build(index, piece, WorldBuilder.CanyonOptions(index, k))
+		for _, child in piece:GetChildren() do
+			local into = first[child.Name]
+			if into then
+				for _, item in child:GetChildren() do
+					item.Parent = into
+				end
+				child:Destroy()
+			else
+				first[child.Name] = child
+				child.Parent = parent
+			end
+		end
+		piece:Destroy()
+	end
 end
 
 local function buildTrack(index: number, zone: any, parent: Instance)
@@ -607,7 +636,7 @@ local function buildTrack(index: number, zone: any, parent: Instance)
 	local half = MapLayout.TrackHalf
 	local z0, z1 = start - length, start
 	if canyon then
-		Canyon.Build(index, parent, WorldBuilder.CanyonOptions(index))
+		buildCanyonZone(index, parent)
 	else
 		local tiles: { ModelBuilder.Brick } = {}
 		local row = 0
@@ -737,7 +766,7 @@ local function buildTrackEnd(parent: Instance)
 		floorY = base.floorY,
 		low = base.low,
 		outer = base.outer,
-		length = base.length,
+		length = MapLayout.ZoneSegment,
 	}
 	local f = folder("TrackEnd", parent)
 	Canyon.BuildTail(last, f, opts, { copies = CanyonThemes.Long.TailCopies, far = CanyonThemes.Long.TrackEndFar })
