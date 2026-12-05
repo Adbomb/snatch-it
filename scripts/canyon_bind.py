@@ -90,7 +90,9 @@ def plants_table():
                 raise SystemExit(f"зона {zone}: {pl['model']} — нет модели в манифесте")
             lines.append(
                 f'\t\t{{ model = "{pl["model"]}", at = Vector3.new({num(pl["x"])}, {num(pl["y"])}, {num(pl["z"])}), '
-                f'turn = {num(pl["turn"] % 360)} }},'
+                f'turn = {num(pl["turn"] % 360)}'
+                + (f', scale = {num(pl["scale"])}' if pl.get("scale", 1) != 1 else "")
+                + " },"
             )
         lines.append("\t},")
     lines.append("} :: { [number]: { PlantPlace } }")

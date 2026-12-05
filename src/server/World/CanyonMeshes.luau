@@ -15,8 +15,9 @@ local AssetService = game:GetService("AssetService")
 -- color — цвет меша (hex, из манифеста Blender), variant — MaterialVariant; без них — цвет роли из темы и общий вариант.
 -- height — высота части (растения: часть от COLLIDE_HEIGHT и выше — твёрдая, коробкой).
 export type MeshRef = { id: string, center: Vector3, color: string?, variant: string?, height: number? }
--- Место растения в зоне: x поперёк, y от пола зоны, z от входа (0 … −48), turn — поворот вокруг вертикали, градусы.
-export type PlantPlace = { model: string, at: Vector3, turn: number }
+-- Место растения в зоне: x поперёк, y от пола зоны, z от входа (0 … −48), turn — поворот вокруг вертикали, градусы,
+-- scale — масштаб меша от основания (разные размеры одной модели, зона 4).
+export type PlantPlace = { model: string, at: Vector3, turn: number, scale: number? }
 
 -- Часть растения ниже этого — декор без столкновений (как цветы и мелкие кубики Part-версии), выше — коробка.
 local COLLIDE_HEIGHT = 3
@@ -60,13 +61,13 @@ CanyonMeshes.Walls = {
 		Edge = {
 			id = "rbxassetid://84949092609207",
 			center = Vector3.new(148.154, 56.466, 0),
-			color = "A62600",
+			color = "640D00",
 			variant = "LegoSquares",
 		},
 		Holes = {
 			id = "rbxassetid://81562738187906",
 			center = Vector3.new(41.567, 18.33, 0.818),
-			color = "3C0500",
+			color = "240200",
 			variant = "LegoSquares",
 		},
 		Sand = {
@@ -78,19 +79,19 @@ CanyonMeshes.Walls = {
 		ToneA = {
 			id = "rbxassetid://125830202731682",
 			center = Vector3.new(55.921, 40, 0),
-			color = "982900",
+			color = "5B0E00",
 			variant = "LegoSquares",
 		},
 		ToneB = {
 			id = "rbxassetid://127946362149190",
 			center = Vector3.new(148.675, 51.604, 0),
-			color = "8C1F00",
+			color = "540B00",
 			variant = "LegoSquares",
 		},
 		ToneC = {
 			id = "rbxassetid://106537136649262",
 			center = Vector3.new(148.5, 56.108, 0),
-			color = "771300",
+			color = "470700",
 			variant = "LegoSquares",
 		},
 	},
@@ -354,7 +355,7 @@ CanyonMeshes.Plants = {
 		Stems = {
 			id = "rbxassetid://71563575761069",
 			center = Vector3.new(0, 7.333, 0),
-			color = "8762C6",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 14.667,
 		},
@@ -386,7 +387,7 @@ CanyonMeshes.Plants = {
 		Stem = {
 			id = "rbxassetid://97590278824677",
 			center = Vector3.new(0, 24, 0),
-			color = "8762C6",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 48,
 		},
@@ -402,7 +403,7 @@ CanyonMeshes.Plants = {
 		White = {
 			id = "rbxassetid://94686527030159",
 			center = Vector3.new(0, 1.334, 0),
-			color = "864DA7",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 2.667,
 		},
@@ -418,7 +419,7 @@ CanyonMeshes.Plants = {
 		White = {
 			id = "rbxassetid://138098625132470",
 			center = Vector3.new(-0.334, 3, 0.334),
-			color = "8149A0",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 6,
 		},
@@ -434,7 +435,7 @@ CanyonMeshes.Plants = {
 		White = {
 			id = "rbxassetid://110425441257097",
 			center = Vector3.new(0, 2.333, 0),
-			color = "8D56BA",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 4.667,
 		},
@@ -450,7 +451,7 @@ CanyonMeshes.Plants = {
 		White = {
 			id = "rbxassetid://128524893238311",
 			center = Vector3.new(0, 2, 0),
-			color = "6D4393",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 4,
 		},
@@ -466,7 +467,7 @@ CanyonMeshes.Plants = {
 		White = {
 			id = "rbxassetid://121424303105186",
 			center = Vector3.new(0, 2, 0),
-			color = "8762C6",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 4,
 		},
@@ -489,7 +490,7 @@ CanyonMeshes.Plants = {
 		White = {
 			id = "rbxassetid://75797709289363",
 			center = Vector3.new(0.166, 1.666, 0),
-			color = "8762C6",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 3.333,
 		},
@@ -505,14 +506,14 @@ CanyonMeshes.Plants = {
 		Stem = {
 			id = "rbxassetid://115274724140725",
 			center = Vector3.new(0, 2, 0),
-			color = "5B4F91",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 4,
 		},
 		White = {
 			id = "rbxassetid://88223268526948",
 			center = Vector3.new(0, 4, 0),
-			color = "75214E",
+			color = "E6DCF0",
 			variant = "LegoSquares",
 			height = 0,
 		},
@@ -840,13 +841,13 @@ CanyonMeshes.PlantPlaces = {
 		{ model = "BushGreen", at = Vector3.new(-37, 0, -42), turn = 180 },
 	},
 	[4] = {
-		{ model = "M1", at = Vector3.new(-36.5, 0, -2), turn = 180 },
+		{ model = "M1", at = Vector3.new(-36.5, 0, -2), turn = 180, scale = 1.3 },
 		{ model = "M2", at = Vector3.new(-37, 0, -12), turn = 180 },
 		{ model = "BushCone", at = Vector3.new(-34.5, 0, -17.6), turn = 180 },
 		{ model = "FlowersBlue", at = Vector3.new(-37, 0, -27.7), turn = 180 },
 		{ model = "GiantTwins", at = Vector3.new(-33, 0, -34.6), turn = 180 },
 		{ model = "BushRound", at = Vector3.new(-36, 0, -41.2), turn = 180 },
-		{ model = "M3", at = Vector3.new(-37, 0, -45.1), turn = 180 },
+		{ model = "M3", at = Vector3.new(-37, 0, -45.1), turn = 180, scale = 0.7 },
 		{ model = "LedgeRedSpots", at = Vector3.new(-43.5, 37.33, -9), turn = 180 },
 		{ model = "LedgeOrange", at = Vector3.new(-43, 37.33, -17.5), turn = 180 },
 		{ model = "LedgeRedWhite", at = Vector3.new(-43, 37.33, -44), turn = 180 },
@@ -855,6 +856,16 @@ CanyonMeshes.PlantPlaces = {
 		{ model = "M2", at = Vector3.new(30, 0, -27), turn = 0 },
 		{ model = "FlowersBlue", at = Vector3.new(33, 0, -46), turn = 0 },
 		{ model = "BushRound", at = Vector3.new(29.5, 0, -44), turn = 0 },
+		{ model = "M2", at = Vector3.new(36.5, 0, -8), turn = 0, scale = 0.6 },
+		{ model = "M1", at = Vector3.new(36, 0, -17), turn = 0, scale = 0.8 },
+		{ model = "Palm", at = Vector3.new(-60, 70.67, -30), turn = 180 },
+		{ model = "Palm", at = Vector3.new(-76, 102.7, -8), turn = 180 },
+		{ model = "Palm", at = Vector3.new(-76, 102.7, -40), turn = 180 },
+		{ model = "Palm", at = Vector3.new(60, 70.67, -40), turn = 0 },
+		{ model = "Palm", at = Vector3.new(76, 102.7, -20), turn = 0 },
+		{ model = "M2", at = Vector3.new(-37.5, 0, -8.5), turn = 180, scale = 0.6 },
+		{ model = "M2", at = Vector3.new(-28, 0, -24), turn = 180, scale = 0.5 },
+		{ model = "M2", at = Vector3.new(-28, 0, -31), turn = 180, scale = 0.7 },
 	},
 } :: { [number]: { PlantPlace } }
 
@@ -980,18 +991,23 @@ function CanyonMeshes.Place(
 	colors: { [string]: Color3 },
 	variant: string?,
 	parent: Instance,
-	solid: boolean?
+	solid: boolean?,
+	scale: number?
 )
+	local k = scale or 1
 	for role, ref in set do
 		local template = CanyonMeshes.Template(ref.id)
 		if template then
 			local part = template:Clone()
 			part.Name = role
 			part.Anchored = true
-			part.CanCollide = solid == true and (ref.height or 0) >= COLLIDE_HEIGHT
+			part.CanCollide = solid == true and (ref.height or 0) * k >= COLLIDE_HEIGHT
 			part.CanQuery = part.CanCollide
 			part.CanTouch = false
-			part.CFrame = frame * CFrame.new(ref.center) * CanyonMeshes.Flip
+			if k ~= 1 then
+				part.Size *= k
+			end
+			part.CFrame = frame * CFrame.new(ref.center * k) * CanyonMeshes.Flip
 			part.Color = if ref.color then Color3.fromHex(ref.color) else colors[role] or part.Color
 			part.Material = Enum.Material.Plastic
 			local v = ref.variant or variant

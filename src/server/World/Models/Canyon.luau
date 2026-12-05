@@ -664,6 +664,8 @@ function Canyon.Generate(index: number, opts: Options): Result
 					n = 0
 				end
 				local yMax = yTop - dripMaxOf(t) - 0.6
+				-- band: накладки только в полосе этой высоты под подтёками (зона 5: ниже стена чистая)
+				local yMin = if patchCfg.band then math.max(base, yMax - patchCfg.band) else base
 				local placed, tries = 0, 0
 				while placed < n and tries < n * 40 + 40 do
 					tries += 1
@@ -671,10 +673,10 @@ function Canyon.Generate(index: number, opts: Options): Result
 					local h = snap(r.range(patchCfg.h[1], patchCfg.h[2]), 0.1)
 					local tee = patchCfg.tee and r.next() < patchCfg.tee
 					local stub = if tee then 0.7 else 0
-					local y0 = snap(r.range(base + 0.4 + stub, yMax - h - stub), 0.1)
+					local y0 = snap(r.range(yMin + 0.4 + stub, yMax - h - stub), 0.1)
 					local l0 = snap(r.range(M + 0.5, L - M - 0.5 - w), 0.1)
 					local rect = { l0, l0 + w, y0 - stub, y0 + h + stub }
-					local free = y0 - stub >= base + 0.3 and y0 + h + stub <= yMax
+					local free = y0 - stub >= yMin + 0.3 and y0 + h + stub <= yMax
 					for _, other in reserved do
 						if overlaps(rect, other, 0.5) then
 							free = false
@@ -1273,7 +1275,7 @@ function Canyon.Build(index: number, parent: Instance, opts: Options): Result
 			local set = CanyonMeshes.Plants[place.model]
 			local at = CFrame.new(ox + place.at.X, fy + place.at.Y, start + place.at.Z)
 				* CFrame.Angles(0, math.rad(place.turn), 0)
-			CanyonMeshes.Place(set, at, {}, nil, folder, not opts.ghost)
+			CanyonMeshes.Place(set, at, {}, nil, folder, not opts.ghost, place.scale)
 			for _ in set do
 				plantParts += 1
 			end
