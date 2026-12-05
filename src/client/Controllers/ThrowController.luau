@@ -3567,11 +3567,31 @@ function STEPS.Out(dt: number, s: any)
 	end
 end
 
+-- Только Studio (DevMode), для проверки кадров: атрибут игрока DevShowSpeed — множитель времени сцены показа;
+-- DevShowFreeze «<сцена> <секунды>» (например «Card 0.4») — стоп-кадр, когда сцена простояла столько секунд.
+local function devTime(sdt: number): number
+	if not GameConfig.DevMode then
+		return sdt
+	end
+	local speed = player:GetAttribute("DevShowSpeed")
+	if type(speed) == "number" then
+		sdt *= speed
+	end
+	local freeze = player:GetAttribute("DevShowFreeze")
+	if type(freeze) == "string" and scene and type(scene.t) == "number" then
+		local name, at = string.match(freeze, "^(%S+)%s+([%d%.]+)$")
+		if name == scene.name and scene.t >= (tonumber(at) or 0) then
+			return 0
+		end
+	end
+	return sdt
+end
+
 -- ── каждый кадр ─────────────────────────────────────────────────────────────────────────────────────────────────────
 local function step(dt: number)
 	clock += dt
 	-- замедление и остановка кадра (только у бросающего, CaptureGrade): сцена и эффекты идут медленнее или стоят
-	local sdt = D79.Grade.TimeScale(dt)
+	local sdt = devTime(D79.Grade.TimeScale(dt))
 	for i = #fx, 1, -1 do
 		if not fx[i](sdt) then
 			table.remove(fx, i)
