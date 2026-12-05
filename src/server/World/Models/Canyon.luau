@@ -1051,6 +1051,7 @@ function Canyon.Generate(index: number, opts: Options): Result
 						local y = if plant.at == "foot" then 0 else tiers[plant.at :: number].top
 						y += plant.p.lift or 0
 						local build = CanyonPlants[plant.model]
+							or (theme.plantModels and theme.plantModels[plant.model])
 						assert(build, "Canyon: нет растения " .. plant.model)
 						local ctx = { x = x, side = s, wall = ctxBase.wall, free = ctxBase.free, rows = rows }
 						local bricks = build(r, plant.p, ctx)

@@ -86,6 +86,9 @@ export type Theme = {
 	},
 	grass: { width: number, height: number, color: string, tuft: Range, tuftH: number }?,
 	plants: { Plant },
+	-- свои строители растений зоны (зоны 5–12, модуль World/CanyonZones/Zone<N>): имя модели → функция, как в
+	-- World/Models/CanyonPlants (ищется сначала там, потом здесь)
+	plantModels: { [string]: (any, any, any) -> { any } }?,
 	-- хвост длинной зоны (D83 п.10, Canyon.Tail): ряд шаров-крон дальнего силуэта на верху ярусов at (по кругу)
 	tail: {
 		crowns: { string }, -- цвета шаров (как кроны и кусты темы)
@@ -981,6 +984,16 @@ CanyonThemes.Zones = {
 		},
 	} :: Theme,
 }
+
+-- Зоны 5–12 (D84 п.9): тема каждой — свой модуль World/CanyonZones/Zone<N>, возвращает { Theme = тема или nil }.
+-- Модуль зоны не подключает CanyonThemes (иначе круговой require); общие детали растений — CanyonPlants.Kit.
+local ZoneModules = script.Parent:WaitForChild("CanyonZones")
+for n = 5, 12 do
+	local mod = require(ZoneModules:WaitForChild("Zone" .. n)) :: any
+	if mod.Theme then
+		CanyonThemes.Zones[n] = mod.Theme :: Theme
+	end
+end
 
 -- Тема каньона зоны по номеру (nil — у зоны нет каньона по видео).
 function CanyonThemes.Of(index: number): Theme?

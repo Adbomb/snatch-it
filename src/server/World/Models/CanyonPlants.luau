@@ -721,4 +721,14 @@ function CanyonPlants.RoundBush(_r: Rng, p: any, _ctx: Ctx): Bricks
 	}
 end
 
+-- Общие детали для строителей растений зон 5–12 (World/CanyonZones/Zone<N>, D84 п.9): не растение, а набор функций.
+CanyonPlants.Kit = {
+	B = B,
+	UPRIGHT = UPRIGHT,
+	hex = hex,
+	pick = pick,
+	box = box,
+	offSeam = offSeam,
+}
+
 return CanyonPlants
