@@ -146,6 +146,10 @@
   уровней = зон. `ThrowRules.Biome/StageOf(зона)`; удача × `Throw.StageLuck`, шанс босса `Throw.StageBoss` по ступени.
   Профиль schema 6: `CatchRules.MigrateToZones` (Ловибум уровня-биома N → зона 4N − 3) в `DataService` до Normalize.
   Старый цикл (OldLoop) по-прежнему считает «зона N = босс N» через `GameConfig.Biomes`.
+  Доход ступени (D87 п.1): `ThrowRules.Income(…, biome, stage)` × `StageIncome` = `IncomeStep(biome)`^((ступень−1)/5);
+  ступень — в записи реестра и профиля (`stage`, атрибут `Stage` на предмете; пусто — I), у босса на крыше —
+  `throw.bossStage[Z<биом>]` (лучшая ступень). Магазин (D87 п.2): вкладки «Лучший для тебя» (`ThrowRules.BestBuy`:
+  Мега → Турбо → Бум по силе и деньгам), биомы, ступени I–IV.
 - Бросок вдаль (D75, идёт по шагам `docs/D75_PLAN.md`): числа — `Config/Throw` (метры, шкала, удача, босс, продажа,
   `IncomeK` по биомам); правила — `Shared/ThrowRules`: `Metres`/`Mark`/`Landing`/`Biome`/`StageOf` (трасса), `ScalePosition`/`Quality`/
   `PressTime` (шкала на времени сервера), `Distance`/`Luck`/`SuggestLevel`, `CreatureWeights`/`FloorWeights`/`Roll…`/

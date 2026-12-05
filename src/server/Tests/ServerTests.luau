@@ -4081,7 +4081,7 @@ test(
 		for _, bad in
 			{
 				{ 0, "Boom" },
-				{ 11, "Boom" },
+				{ GameConfig.Catch.Levels + 1, "Boom" }, -- за последним уровнем в продаже (D86: 12)
 				{ 1.5, "Boom" },
 				{ 0 / 0, "Boom" },
 				{ 1, "Ultra" },
