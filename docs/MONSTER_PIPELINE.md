@@ -155,6 +155,16 @@ C:\Users\uzhgb\snatch-it-tools\venv\Scripts\python.exe scripts/blender/pilot_pro
 C:\Users\uzhgb\snatch-it-tools\venv\Scripts\python.exe scripts/blender/pilot_prod/clip_sheet.py JunkTireTurtle
 ```
 
+**Пачка 2 Свалки (2026-12-05, D83 п.8):** SPECS ×6. Ключ SPECS `"hinge"` {часть: "x" | (x, y, z)} → rig.json
+`parts.<часть>.hinge` (оси Roblox) — ось челюсти, кивка, уха, крыла в clips_rig, когда голова в покое повёрнута вбок
+(цапля) и у крыльев (цыплёнок — подъём вокруг y, цапля — отвод вокруг z). Ключ `"pop"` → `parts.<часть>.pop`: часть в
+клипах выскакивает (тосты). clips_rig: двуногие (фазы 0 / 0.5, крен ×1.6); нога-пружина Femur → Tibia → Foot (стопа —
+ребёнок голени): бедро с корпусом, голень к цели, Foot скользит по оси (−0.5…+0.12); почти прямые ноги (> 0.95 длины)
+шагают от покоя назад; длина шага — без ног-пружин; роли wing, Antenna*; RIDE (Tuft, Wand), LEVEL (Brush: ровно, голова
+поднимает морду, щётка не под полом). Модели без строки Config/Items `monster_clips_to_luau`, `check_monster_clips` и
+`pilot_bind` пропускают с сообщением (пачка ждёт чисел дохода). Время на существо: полный build ≈ 1.6–2 мин,
+compare ≈ 10 с, clip_frames ≈ 7 с.
+
 ## 11. Риски
 
 1. **Ни один из трёх скриптов ещё не запускался** (запуск Blender — в основной сессии, по одному). Первый прогон — `quick`.
