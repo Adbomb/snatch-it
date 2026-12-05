@@ -175,8 +175,11 @@ ZoneAtmosphere.Profiles = {
 		Brightness = 0.6,
 		EnvironmentDiffuseScale = 0.5,
 		ColorShift_Top = hex("FFE8C8"),
-		Atmosphere = { Color = hex("69C3E1"), Decay = hex("0F88DA"), Density = 0.08, Offset = 0, Haze = 0.6, Glare = 0 },
+		-- D83 п.10 (2026-12-05): дымка плотнее и светлее (даль в видео 9EEE9B — бледная, не синяя), Offset 0 — небо
+		-- не трогает; Bloom с порогом 0.75 — мягкое свечение светлого пола; медианы участков ±12
+		Atmosphere = { Color = hex("D8EFD0"), Decay = hex("0F88DA"), Density = 0.22, Offset = 0, Haze = 0.6, Glare = 0 },
 		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
+		Bloom = { Intensity = 0.7, Size = 40, Threshold = 0.75 },
 		Sky = {
 			gradient = {
 				hex("0068C7"),
@@ -253,6 +256,7 @@ ZoneAtmosphere.Profiles = {
 			Haze = 2,
 			Glare = 0,
 		},
+		Bloom = { Intensity = 0.6, Size = 48, Threshold = 0.9 }, -- D83 п.10: мягкое свечение, светлый пол не пересвечен
 		ColorCorrection = { Saturation = 0.15, Contrast = 0, Brightness = 0.06, TintColor = Color3.new(1, 1, 1) },
 		Sky = {
 			gradient = {
@@ -313,6 +317,7 @@ ZoneAtmosphere.Profiles = {
 		Brightness = 0.3,
 		EnvironmentDiffuseScale = 0.3,
 		Atmosphere = { Color = hex("A9C8E6"), Decay = hex("5C8EC4"), Density = 0.15, Offset = 0, Haze = 0.8, Glare = 0 },
+		Bloom = { Intensity = 0.6, Size = 40, Threshold = 0.8 }, -- D83 п.10: мягкое свечение (медианы участков без сдвига)
 		ColorCorrection = { Saturation = 0.05, Contrast = 0.05 },
 		Sky = {
 			gradient = { hex("003F94"), hex("0050A3"), hex("0F68B0"), hex("2880B6"), hex("4B8EBD"), hex("667AA3") },
@@ -360,6 +365,7 @@ ZoneAtmosphere.Profiles = {
 		Brightness = 2,
 		EnvironmentDiffuseScale = 0,
 		Atmosphere = { Color = hex("A47CF0"), Decay = hex("404DC3"), Density = 0.35, Offset = 0, Haze = 2, Glare = 0 },
+		Bloom = { Intensity = 0.8, Size = 56, Threshold = 0.7 }, -- D83 п.10: ночь — светлячки и светлый конец каньона
 		ColorCorrection = { Saturation = 0.15, Contrast = 0.05, TintColor = Color3.new(1, 0.92, 0.9) },
 		Sky = {
 			gradient = { hex("8B68B5"), hex("7F5CA6"), hex("404DC3"), hex("3945C2"), hex("3A2CB0"), hex("572B90") },
