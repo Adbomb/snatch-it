@@ -61,12 +61,23 @@ ZONES = {
         # 308, по перекраске кадра станет ≈ 117). Было ToneA 9E1000, ToneB 820500, ToneC 660100, Edge 982800.
         # Сверка в Studio Play (2026-12-05): стена в кадре на 16–19 краснее видео не дотягивала — R тонов и кромки +21
         # (стена ±11 к видео). Цвет — свойство части, меши не пересобираются.
-        "parts": {1: ("ToneA", "982900", "LegoSquaresDeep"), 2: ("ToneB", "8C1F00", "LegoSquaresDeep"),
-                  3: ("ToneC", "771300", "LegoSquaresDeep"), 4: ("Sand", "B05510", "LegoSquaresDeep"),
-                  5: ("Holes", "3C0500", "LegoSquaresDeep"), 6: ("Edge", "8C2900", "LegoSquaresDeep")},
+        # D85: стены зоны 2 — мелкие пупырышки LegoSquares (исключение из D36, ближе к видео); кромка светлее и желтее
+        # тонов, как в видео (§3: кромка 963600 при грани 7D2100) — по поправке кадра выше: было 8C2900
+        "parts": {1: ("ToneA", "982900", "LegoSquares"), 2: ("ToneB", "8C1F00", "LegoSquares"),
+                  3: ("ToneC", "771300", "LegoSquares"), 4: ("Sand", "B05510", "LegoSquares"),
+                  5: ("Holes", "3C0500", "LegoSquares"), 6: ("Edge", "A62600", "LegoSquares")},  # Studio 2026-12-05: A63800 давал G +17 к видео
         "shares": (0.25, 0.45, 0.30),
-        "lip": 0.35,
-        "holes": {"per100": 1.35, "sizes": [((1, 1), 1.0)], "tiers": 4},
+        # D85: каждый пласт — уступ с кромкой, выступающей на блок (было 0.35): под кромкой — полоса тени, как в видео
+        "lip": 0.692,
+        # D85: кромки пластов нижней стены (§1: Y видео 6.6 … 28.2 × 1.384) — настоящие уступы (верх пласта, грань X):
+        # на сильных кромках 11.5 / 29.1 / 33.2 / 40 — грани ярусов CanyonThemes 40 / 40.45 / 40.9 / 41.4, пласты внутри
+        # яруса через один утоплены на 0.35 (пила: выше — выступ, ниже — вглубь, как в видео)
+        "lower": [(9.1, 40.35), (11.5, 40.0), (13.7, 40.8), (16.5, 40.45), (18.4, 40.8), (21.2, 40.45), (25.5, 40.8),
+                  (29.1, 40.45), (33.2, 40.9), (40.0, 41.4)],
+        "lumps": 0.45,  # доля отрезков пласта, утопленных на блок (D85)
+        "shade": 2,  # тёмных блоков под кромкой пласта (D85)
+        # D85: на тонких пластах (под кромкой < 2 блоков) дыр нет — на остальных гуще, всего на сторону ≈ как было (23)
+        "holes": {"per100": 2.8, "sizes": [((1, 1), 1.0)], "tiers": 10},
         "sand": 2,
     },
     3: {  # §3.2–3.4, k = 4/3; блок кладки 2.67, шаг подтёков и дыр 1.33
@@ -87,7 +98,11 @@ ZONES = {
         "b": 2 / 3,
         "parts": {1: ("Dark", "0C001C", "LegoSquaresDeep"), 2: ("Mid", "160025", "LegoSquaresDeep"),
                   3: ("Light", "220225", "LegoSquaresDeep"), 4: ("Holes", "040018", "LegoSquaresDeep"),
-                  5: ("Moss", "172B1B", "LegoSquares")},
+                  5: ("Moss", "16AA00", "LegoSquares")},
+        # D85: мох — цвет части под свет зоны 4 (ночь: OutdoorAmbient 6A2048 почти без зелёного, пурпурная дымка). Кадр
+        # Studio final4: мох 172B1B давал 1A1234 при стене 1A0D34 — не виден; в линейном свете кадр G ≈ 0.084·G + 0.004,
+        # R ≈ 0.84·R + 0.0036 → для медианы мха видео 19301F нужен 159600, взят 16AA00 — ближе к p75 213C2B (ожидаемо
+        # 1D3735: синий дымки не убрать). Меш не пересобирается — цвет части (манифест), сверка в Studio — главной сессией
         "tiers": [(40.0, 37.33, 2.67), (54.67, 70.67, 2.67), (69.33, 102.67, 2.67)],
         "lip": 0.3,
         "row": 4.0,
@@ -431,8 +446,9 @@ def zone2(rng):
     Z = ZONES[2]
     q = Z["b"]
     lip = Z["lip"]
-    # нижняя стена: пласты с отступами 0.45 на сильных кромках (11.5, 29.1, 33.2), кромка уступа 1 — 40 (§2.2)
-    steps = [(40.0, 11.5, 1.4, "lip"), (40.45, 29.1, 1.4, "lip"), (40.9, 33.2, 1.4, "lip"), (41.4, 40.0, 2.1, "tier")]
+    # нижняя стена (D85): 10 пластов-уступов с кромкой и подтёками; грани не ближе ярусов CanyonThemes (40 / 40.45 /
+    # 40.9 / 41.4 — коробки столкновений Part-версии те же), кромка уступа 1 — 40 (§2.2)
+    steps = [(f, t, 2.1 if t == 40.0 else 1.4, "tier" if t == 40.0 else "lip") for t, f in Z["lower"]]
     # средняя стена: 9 пластов 40 → 79, отступ 1.0 на пласт (≈ 70°), уступ 2 на 82 (X 56 → 69)
     hm = (79.0 - 40.0) / 9
     for i in range(9):
@@ -443,19 +459,29 @@ def zone2(rng):
     for i in range(6):
         steps.append((69.0 + i * 0.6, 82.0 + (i + 1) * hu, 2.1 if i == 5 else 1.4, "tier" if i == 5 else "lip"))
     w = Wall(2, steps, q, lip)
-    # внутренние кромки нижней стены без отступа (полоса-кромка с выступом)
-    inner = [9.1, 13.7, 16.5, 18.4, 21.2, 25.5]
-    strata = sorted(set([s[1] for s in steps] + inner))
+    strata = sorted(s[1] for s in steps)
     ys = list(strata)
-    for e in inner:
-        i = int(np.searchsorted([s[1] for s in steps], e))
-        f = w.F(i)
-        band = q * int(rng.integers(1, 3))
-        w.add(f - lip, f + q, e - band, e, -ZL, 0.0, 6, "set")
-        ys.append(e - band)
+    # D85: грань пласта неровная, как в видео — отрезки вдоль трассы (3–7 блоков) утоплены на блок от низа пласта до
+    # 0–2 блоков под кромкой: кромка над ними свисает на lip + блок, низ пласта — ступеньками (только вглубь — коробки
+    # столкновений Part-версии не задеты)
+    edges_z, _ = lattice(-ZL, 0.0, q)
+    for i, (f, t, layer, kind) in enumerate(steps):
+        base = max(w.Tprev(i), 0.0)
+        s = t - layer
+        j = int(rng.integers(0, 4))
+        while j < len(edges_z) - 1:
+            L = choice(rng, {3: 0.3, 5: 0.4, 7: 0.3})
+            if rng.random() < Z["lumps"]:
+                y1 = s - q * int(choice(rng, {0: 0.4, 1: 0.4, 2: 0.2}))
+                if y1 - base >= q:
+                    z0, z1 = edges_z[j], edges_z[min(j + L, len(edges_z) - 1)]
+                    w.add(f, f + q, base, y1, z0, z1, 0, "set")
+                    ys.append(y1)
+            j += L + int(rng.integers(1, 4))
     w.base_edges(q, ys)
     sh = Z["shares"]
     strata_arr = np.array(strata)
+    s_arr = np.array([t - layer for f, t, layer, kind in steps])  # низ кромки по ступеням (idx — как Ts)
     ncol = int(math.ceil(ZL / q))
     tab = np.zeros((len(strata) + 1, ncol), int)
     for r in range(len(strata) + 1):
@@ -474,6 +500,10 @@ def zone2(rng):
         xb = np.floor((X - 40.0) / (6 * q) + 0.5 * (row % 2)).astype(int)
         h = hash01(row, brick, xb)
         m = np.where(h < sh[0], 1, np.where(h < sh[0] + sh[1], 2, 3))
+        # D85: под кромкой пласта — тёмная полоса (тон C, «shade» блоков): в видео между светлыми подтёками темно —
+        # тень под выступом; в Studio солнце вдоль стен (Sun.dir без X), тени на грани нет — запекаем цветом
+        under = (Y >= s_arr[idx] - Z["shade"] * q) & (Y < s_arr[idx])
+        m = np.where(under, 3, m)
         return np.where(deep, 2, m)
 
     # подтёки: уступы и кромка каньона — от кромки 4.7–5.4, чередуются короткий / длинный; пласты — 3.7–4.2 (§2.4)
@@ -485,30 +515,24 @@ def zone2(rng):
             w.drips_caps(rng, i, 6, q, q, ledge, alternate=(3, 5))
         else:
             w.drips_face(rng, i, 6, q, q, strat, alternate=(3, 4))
-    for e in inner:
-        i = int(np.searchsorted([s[1] for s in steps], e))
-        f = w.F(i)
-        edges, lens = lattice(-ZL, 0.0, q)
-        cols = drip_run(rng, lens, q, strat, alternate=(3, 4))
-        band_lo = e - 2 * q
-        room = int((e - 2 * q - max(w.Tprev(i), 0.0)) // q) - 1
-        for j, d in enumerate(cols):
-            d = min(d, room)
-            if d > 0:
-                w.add(f - lip, f + q, band_lo - d * q, band_lo + q, edges[j], edges[j + 1], 6, "set")
     # дыры 0.7 × 0.7 (1 шаг), 0.9–1.8 на 100 н² — только на нижней стене (ярусы 1–4, как detail в CanyonThemes).
     # D84 п.7: пятна темнее 0.6 местной медианы на нижней стене — видео 36–40, у нас 35 (равно); на средней видео
     # 0–2, у нас 6 → на средней и верхней стене дыр нет (всего дыр на сторону 58 → 23, в 2.5 раза меньше)
+    n_holes = 0
     for i in range(Z["holes"]["tiers"]):
-        w.holes(rng, i, 5, q, q, lambda yi, y0: y0 + yi * q, Z["holes"]["per100"], Z["holes"]["sizes"], q,
-                avoid=(3 if steps[i][3] == "tier" else 1) * q)
-    # светлые песочные блоки 1.4 × 2.8–4.2, 1–2 на сторону, на нижней стене
+        # глубина 2 блока: дыра видна и на утопленном отрезке пласта
+        n_holes += w.holes(rng, i, 5, q, q, lambda yi, y0: y0 + yi * q, Z["holes"]["per100"], Z["holes"]["sizes"], 2 * q,
+                avoid=(3 if steps[i][3] == "tier" else 0) * q)
+    print("HOLES 2", n_holes)
+    # светлые песочные блоки 1.4 × 2.8–4.2, 1–2 на сторону, на нижней стене — на пластах, где под кромкой ≥ 3.5
+    tall = [i for i in range(Z["holes"]["tiers"]) if w.S(i) - max(w.Tprev(i), 0.0) >= 3.5]
     for k in range(Z["sand"]):
-        i = int(rng.integers(0, 3))
+        i = tall[int(rng.integers(0, len(tall)))]
         L = int(rng.integers(4, 7))
         z1 = -q * int(rng.integers(3, int(ZL / q) - L - 3))
         y0 = max(w.Tprev(i), 0.0) + q * int(rng.integers(1, max(2, int((w.S(i) - max(w.Tprev(i), 0)) / q) - 4)))
-        w.patch(i, 4, z1, y0, L, 2, 0.3, q, q)
+        # D85: сквозь утопленный отрезок пласта — до f + блок (без щели за накладкой); заполняет только воздух
+        w.add(w.F(i) - 0.3, w.F(i) + q, y0, y0 + 2 * q, z1 - L * q, z1, 4, "add")
     return w, tone
 
 
