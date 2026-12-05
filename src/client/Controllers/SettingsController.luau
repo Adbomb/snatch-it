@@ -270,6 +270,15 @@ function SettingsController.Init()
 			SettingsController.Close() -- шкала броска пошла: окно не мешает сцене
 		end
 	end)
+	if GameConfig.DevMode then -- только Studio: проверка окна из MCP без ввода (атрибут игрока DevSettingsOpen)
+		player:GetAttributeChangedSignal("DevSettingsOpen"):Connect(function()
+			if player:GetAttribute("DevSettingsOpen") then
+				SettingsController.Open()
+			else
+				SettingsController.Close()
+			end
+		end)
+	end
 end
 
 return SettingsController
