@@ -699,6 +699,25 @@ local function buildTrack(index: number, zone: any, parent: Instance)
 	ModelBuilder.Build("Greens", greens).Parent = parent
 end
 
+-- Конец трассы (D84 п.5): если последняя зона карты — каньон, за ней каньон не обрывается — хвост, как у длинной
+-- зоны (Canyon.BuildTail: копия зоны без столкновений и силуэт, уходящий в дымку). Иначе ничего.
+local function buildTrackEnd(parent: Instance)
+	local last = #GameConfig.Zones
+	if GameConfig.Throw.OldLoop or not TrackThemes.Canyon(last) then
+		return
+	end
+	local base = WorldBuilder.CanyonOptions(last)
+	local opts: Canyon.Options = {
+		start = MapLayout.ZonesEnd,
+		floorY = base.floorY,
+		low = base.low,
+		outer = base.outer,
+		length = base.length,
+	}
+	local f = folder("TrackEnd", parent)
+	Canyon.BuildTail(last, f, opts, { copies = CanyonThemes.Long.TailCopies, far = CanyonThemes.Long.TrackEndFar })
+end
+
 local function buildZone(index: number, parent: Instance)
 	local zone = GameConfig.Zones[index]
 	local frame = MapLayout.ZoneCFrame(index)
@@ -854,6 +873,7 @@ function WorldBuilder.Build(parent: Instance)
 	for index in GameConfig.Zones do
 		buildZone(index, zones)
 	end
+	buildTrackEnd(zones)
 	paintCanyon(map) -- после зон: уступы зон тоже в клетку
 end
 
