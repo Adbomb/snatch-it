@@ -91,7 +91,7 @@ export type BeginOptions = {
 
 -- Имя босса зоны для сообщений («Сторожевой пёс победил!»).
 local function bossName(zone: number): string
-	return GameConfig.Zones[zone].boss
+	return GameConfig.Biomes[zone].boss -- старый цикл (OldLoop): номер зоны = номер биома
 end
 
 -- Множитель силы: HP и урон × (1 + сила) ^ Growth.

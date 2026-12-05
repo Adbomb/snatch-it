@@ -2020,7 +2020,7 @@ test(
 		ctx.track(again)
 		check(join(again), "A не вошёл после миграции")
 		local items = DataService.GetData(again).items
-		check(DataService.GetData(again).schema == 5, "схема не 5 (v2 → v3 → v4 D55 → v5 D56)")
+		check(DataService.GetData(again).schema == 6, "схема не 6 (v2 → v3 → v4 D55 → v5 D56 → v6 D86)")
 		check(
 			ItemRegistry.Get(keep).state == "Displayed" and ItemRegistry.Get(keep).slot == 1,
 			"старший экспонат не на месте"
@@ -2770,20 +2770,20 @@ local function ensureDay(): boolean
 end
 
 test(
-	"Коллекции: босс 1 — 6 Common (Свалка, пачка 1 из 5), босс 2 и 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
+	"Коллекции: босс 1 — 12 Common (Свалка, пачки 1–2 из 5), босс 2 и 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
 	function()
 		for id, def in Items do
 			check(table.find(Rarities.Order, def.rarity), id .. ": редкость " .. tostring(def.rarity))
-			check(def.boss >= 1 and def.boss <= #GameConfig.Zones, id .. ": босс " .. tostring(def.boss))
+			check(def.boss >= 1 and def.boss <= #GameConfig.Biomes, id .. ": босс " .. tostring(def.boss))
 		end
 		-- D81 и D42; у босса 2 модели появятся после импорта мешей (до него — заготовки цвета и размера модели).
 		local wants = {
-			[1] = { Common = 6, Rare = 0, Epic = 0, Legendary = 0, Secret = 0 }, -- Свалка: пачка 1 из 5 (D81)
+			[1] = { Common = 12, Rare = 0, Epic = 0, Legendary = 0, Secret = 0 }, -- Свалка: пачки 1–2 из 5 (D81, D84)
 			[2] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 },
 			[3] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 }, -- D54 / D55: 30 существ
 			[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 }, -- D57: 30 существ Пустыни
 		}
-		for boss = 1, #GameConfig.Zones do
+		for boss = 1, #GameConfig.Biomes do
 			local want = wants[boss]
 			local chances = BossLootService.Chances(boss)
 			for _, rarity in Rarities.Order do
@@ -2815,7 +2815,7 @@ test(
 test(
 	"Шансы: Legendary только у боссов 4–10, Secret — 8–10; частоты как в таблице",
 	function()
-		for boss = 1, #GameConfig.Zones do
+		for boss = 1, #GameConfig.Biomes do
 			local chances = BossLootService.Chances(boss)
 			check(((chances.Legendary or 0) > 0) == (boss >= 4), ("босс %d: Legendary"):format(boss))
 			check(((chances.Secret or 0) > 0) == (boss >= 8), ("босс %d: Secret"):format(boss))
@@ -2852,7 +2852,7 @@ test(
 test("Слоты: у каждого из 10 боссов 4 предмета из его коллекции", function()
 	BossLootService.Handlers.Refresh()
 	local slots = bossSlots()
-	for boss = 1, #GameConfig.Zones do
+	for boss = 1, #GameConfig.Biomes do
 		for slot = 1, GameConfig.Progression.BossLoot.Slots do
 			local uid = slots[boss][slot].uid
 			local entry = uid and ItemRegistry.Get(uid)
@@ -3241,7 +3241,7 @@ test(
 		check(boss, "у зоны 2 нет босса")
 		local trader = boss :: BossService.Boss
 		check(
-			trader.model:GetAttribute("BossName") == GameConfig.Zones[2].boss,
+			trader.model:GetAttribute("BossName") == GameConfig.Biomes[2].boss,
 			"имя босса не совпадает с зоной"
 		)
 		local joints = 0
@@ -3304,7 +3304,7 @@ test(
 	function(A)
 		local uid = prepareFight(A, 1, 2)
 		local boss = BossService.Get(2) :: BossService.Boss
-		local name = GameConfig.Zones[2].boss
+		local name = GameConfig.Biomes[2].boss
 		A:ClearSent()
 		local fight = BattleService.Handlers.Begin(A, 2, 1)
 		check(fight, "бой не начался: " .. table.concat(A:Notices(), "; "))
@@ -4147,27 +4147,27 @@ test(
 )
 
 test(
-	"D55 цены: утверждённые 1–4 прежние, набор ×3 списывает цену один раз, повторы режутся, запас и монеты сохраняются",
+	"D55, D86 цены: уровни 1–12 — зоны трассы (D76), набор ×3 списывает цену один раз, повторы режутся, запас и монеты сохраняются",
 	function(A, _B, ctx)
-		-- цены: боссы 1–4 — утверждённые (как в опубликованной игре; босс 4 открыт с коллекцией, D59), 5–10 — только в Studio
+		-- цены (D86): уровень = зона трассы; ступени I — утверждённые цены биомов (1K / 10K / 30K), II–IV — D76
 		local live = CatchRules.Prices(false)
 		check(
-			live[1] and live[1].Boom == 1000 and live[2].Turbo == 20000 and live[3].Mega == 90000,
-			"утверждённые цены 1–3"
+			live[1] and live[1].Boom == 1000 and live[5].Turbo == 20000 and live[9].Mega == 90000,
+			"ступени I зон 1 / 5 / 9 — цены биомов"
 		)
 		check(
-			live[4] and live[4].Boom == 300000 and live[4].Mega == 900000,
-			"утверждённая цена 4 (D56)"
+			live[4] and live[4].Boom == 5620 and live[12] and live[12].Mega == 507000,
+			"цены Свалки IV и Подземки IV (D76)"
 		)
-		check(live[5] == nil and ShopService.Prices()[5] ~= nil, "босс 5 — только в Studio")
-		-- покупка настоящим обработчиком (D61): набор Турбо босса 2 — минус ровно 20K (цена прежняя), плюс 3 в запас
+		check(live[13] == nil and ShopService.Prices()[13] == nil, "зоны 13+ не продаются")
+		-- покупка настоящим обработчиком (D61): набор Турбо зоны 5 (Барахолка I) — минус ровно 20K, плюс 3 в запас
 		local data = DataService.GetData(A)
 		task.wait(1.1) -- лимит запросов прошлых тестов
 		data.coins = 100000
-		ShopService.Handlers.Action(A, "Buy", 2, "Turbo")
+		ShopService.Handlers.Action(A, "Buy", 5, "Turbo")
 		check(
-			data.coins == 80000 and stockOf(A, 2, "Turbo") == 3,
-			("набор Турбо ур. 2: монет %d, запас %d"):format(data.coins, stockOf(A, 2, "Turbo"))
+			data.coins == 80000 and stockOf(A, 5, "Turbo") == 3,
+			("набор Турбо ур. 5: монет %d, запас %d"):format(data.coins, stockOf(A, 5, "Turbo"))
 		)
 		check(A:GetAttribute("Coins") == 80000, "атрибут Coins не обновился")
 		check(
@@ -4744,52 +4744,51 @@ test(
 				"мусор вместо уровня"
 			)
 			check(stockOf(A, 1, "Boom") == 1, "отказы списали Ловибум")
-			-- уровень Ловибума — потолок: сила на зону 10, Ловибум уровня 1 — конец Свалки I (D83 п.1, LevelReach);
-			-- удача — по месту покоя после отката (разброс, владелец 2026-12-02): у самого предела, не дальше отката
-			-- Throw.Scatter.Roll и не за пределом
+			-- уровень Ловибума — потолок (D75, D86): сила на конец карты, Ловибум уровня 1 — не дальше зоны 1 «Свалка I»;
+			-- удача — по месту покоя после отката (разброс, владелец 2026-12-02): у конца зоны, не дальше отката
+			-- Throw.Scatter.Roll
 			DataService.GetData(A).strength = 1e12
 			throwRolls(0.1, 0, 0, 0.9)
 			local capped = throwOnce(A, 1, "Boom", true)
 			local rollBack = Throw.Scatter.Roll[2] / MapLayout.ZoneLength(1)
-			local reach = ThrowRules.LevelReach(1, 1)
 			check(capped.zone == 1, "уровень 1 улетел дальше зоны 1")
 			check(
-				capped.depth <= reach + 1e-9
-					and capped.depth >= reach - rollBack - 1e-6
+				capped.depth <= 1
+					and capped.depth >= 1 - rollBack - 1e-6
 					and capped.stage == 1
-					and math.abs(capped.luck - ThrowRules.Luck(capped.depth)) < 1e-9,
-				("потолок: место покоя не у предела Свалки I (глубина %s из %s, ступень %s, удача %s)"):format(
+					and capped.biome == 1
+					and math.abs(capped.luck - ThrowRules.Luck(capped.depth, 1)) < 1e-9,
+				("потолок: место покоя не у конца Свалки I (глубина %s, ступень %s, удача %s)"):format(
 					capped.depth,
-					reach,
 					tostring(capped.stage),
 					capped.luck
 				)
 			)
 			check(
-				math.abs(capped.distance - ThrowRules.Mark(2) * reach) < 1e-6,
-				"дальность не упёрлась в предел Свалки I"
+				math.abs(capped.distance - ThrowRules.Mark(2)) < 1e-6,
+				"дальность не упёрлась в конец зоны 1"
 			)
-			-- D82 п.6, D83 п.1–2: начало зоны 1 — Свалка I; Свалка IV (Легендарные весом ≈ 1 %) — с уровня 2; пока
+			-- D86: зона трассы = ступень биома (зона 1 — Свалка I, зона 4 — Свалка IV с Легендарными весом ≈ 1 %); пока
 			-- Легендарных в коллекции нет, их доля уходит в Common — «1 из N» по этажу
 			check(
 				result.stage == 1 and capped.stage == 1,
 				("ступень биома: %s и %s"):format(tostring(result.stage), tostring(capped.stage))
 			)
 			ThrowService.SellCarried(A)
-			giveLovibums(A, 2, "Boom", 1)
-			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — конец Свалки IV
+			giveLovibums(A, 4, "Boom", 1)
+			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — Свалка IV (порог 105)
 			throwRolls(0.1, 0, 0, 0.9)
-			local deep = throwOnce(A, 2, "Boom", false)
-			-- уровень 2 в зоне 1 не упирается в предел ступени I; откат может вернуть место покоя на Свалку III
+			local deep = throwOnce(A, 4, "Boom", false)
 			check(
-				deep.zone == 1
-					and deep.depth > reach
-					and deep.stage >= 3
-					and deep.stage == ThrowRules.Stage(1, deep.depth),
-				("уровень 2, сила 139: зона %s, глубина %s, ступень %s"):format(
+				deep.zone == 4
+					and deep.biome == 1
+					and deep.stage == 4
+					and math.abs(deep.luck - ThrowRules.Luck(deep.depth, 4)) < 1e-9,
+				("уровень 4, сила 139: зона %s, биом %s, ступень %s, удача %s"):format(
 					tostring(deep.zone),
-					tostring(deep.depth),
-					tostring(deep.stage)
+					tostring(deep.biome),
+					tostring(deep.stage),
+					tostring(deep.luck)
 				)
 			)
 			if onlyCommon then
@@ -7263,6 +7262,8 @@ test(
 		old.Data.coins = 5000
 		old.Data.museumLevel = 3
 		old.Data.tutorial = { step = "Done", migrated = true }
+		-- D86: Ловибумы уровней-биомов (v5 и раньше) переходят в ступени I — зоны 4N − 3
+		old.Data.lovibums = { L1 = { Boom = 2 }, L2 = { Turbo = 4 }, L3 = { Mega = 1 } }
 		old.Data.defense = {
 			owned = { Trap = 2, Robot = 1, Snare = 0 },
 			hacks = { L2 = 1 },
@@ -7273,7 +7274,15 @@ test(
 		check(join(C), "игрок со старым профилем не вошёл")
 		local data = DataService.GetData(C)
 		local defense = data.defense
-		check(data.schema == 5, "схема не 5")
+		check(data.schema == 6, "схема не 6")
+		check(
+			data.lovibums.L1.Boom == 2
+				and data.lovibums.L5.Turbo == 4
+				and data.lovibums.L9.Mega == 1
+				and data.lovibums.L2 == nil
+				and data.lovibums.L3 == nil,
+			"Ловибумы v5 не перешли в зоны 1 / 5 / 9 (D86)"
+		)
 		check(
 			data.museumLevel == 3 and data.coins == 5000,
 			"уровень музея или монеты изменились"
@@ -7311,7 +7320,11 @@ test(
 		ctx.track(again)
 		check(join(again), "повторный вход не удался")
 		defense = DataService.Defense(again)
-		check(DataService.GetData(again).schema == 5, "схема после повторного входа")
+		check(DataService.GetData(again).schema == 6, "схема после повторного входа")
+		check(
+			DataService.GetData(again).lovibums.L5.Turbo == 4,
+			"повторный вход перенёс Ловибумы ещё раз"
+		)
 		check(
 			defense.owned.Trap.L3 == 2 and defense.owned.Robot.L3 == 1 and defense.owned.Door.L3 == 1,
 			"запас изменился"
@@ -8915,7 +8928,7 @@ test(
 		for _, bad in { "0", "11", "-1", "5x", "5 6", "1.5", "abc", "100" } do
 			check(not (arg(bad)), "/fight " .. bad .. " принят")
 		end
-		check(#GameConfig.Zones == 10, "зон не 10: " .. #GameConfig.Zones)
+		check(#GameConfig.Biomes == 10, "биомов не 10: " .. #GameConfig.Biomes)
 	end
 )
 

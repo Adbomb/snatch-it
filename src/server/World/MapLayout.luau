@@ -1,8 +1,9 @@
 -- Раскладка карты (D36, утверждённый рисунок заказчика; D22) только данными. Безопасная зона — поле травы между
 -- земляными обрывами: у дальней стены (+Z) пять музеев в ряд входом к полю, у каждого спереди слева (по +X —
 -- левая рука игрока, смотрящего на музеи) поле качалки с огромной гантелью и табличкой «Улучшение»; у переднего
--- края — лавки «Аура» и «Продажа» по бокам от коридора уровней. Коридор уходит в -Z: 10 зон подряд, игрок
--- проходит зону N, чтобы попасть в N+1. Ни от чего не зависит, кроме GameConfig.
+-- края — лавки «Аура» и «Продажа» по бокам от коридора уровней. Коридор уходит в -Z: зоны трассы подряд (D86: зона —
+-- ступень биома, на карте GameConfig.MapZones), игрок проходит зону N, чтобы попасть в N+1.
+-- Ни от чего не зависит, кроме GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -82,9 +83,9 @@ end
 MapLayout.ThrowSpot = Vector3.new(0, MapLayout.Heights.Ground, (MapLayout.ThrowEdge.z0 + MapLayout.ThrowEdge.z1) / 2)
 
 -- Трасса зон (D75) — строго по снимкам референса владельца (2026-11-28), размеры сняты по клеткам (клетка — 4
--- стада): каньон шириной 2 × TrackHalf = 80 (20 клеток), зоны одной длины ZoneSize = 48 (12 клеток), их 10. По
--- бокам каньона, до прежних обрывов (±CorridorHalf), — уступы высотой Terrace над безопасной зоной: стены каньона
--- поднимаются выше базы, наверху трава и деревья. DecorSize — длина зоны, под которую сделан прежний декор зон
+-- стада): каньон шириной 2 × TrackHalf = 80 (20 клеток), зоны одной длины ZoneSize = 48 (12 клеток; D76 — у всех 40),
+-- на карте — GameConfig.MapZones (D86). По бокам каньона, до прежних обрывов (±CorridorHalf), — уступы высотой
+-- Terrace над безопасной зоной: стены каньона поднимаются выше базы, наверху трава и деревья. DecorSize — длина зоны, под которую сделан прежний декор зон
 -- (на трассе D75 он не строится).
 MapLayout.ZoneSize = 48
 MapLayout.ZoneGrowth = 1
@@ -235,7 +236,7 @@ export type ArtSlotPoint = { name: string, cframe: CFrame, zone: number, slot: n
 
 function MapLayout.ArtSlotPoints(): { ArtSlotPoint }
 	local points: { ArtSlotPoint } = {}
-	for zone = 1, ZONE_COUNT do
+	for zone = 1, math.min(ZONE_COUNT, #GameConfig.Biomes) do -- старый цикл (OldLoop): зона N — босс биома N
 		local frame = MapLayout.ZoneCFrame(zone)
 		local arena = MapLayout.Arenas[zone]
 		for slot, spot in (arena and arena.slots) or MapLayout.ArtSlots do

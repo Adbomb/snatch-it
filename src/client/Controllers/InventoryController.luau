@@ -106,8 +106,8 @@ end
 
 local function originName(itemId: string): string
 	local boss = def(itemId).boss
-	local zone = boss and GameConfig.Zones[boss]
-	return if zone then zone.name else "—"
+	local biome = boss and GameConfig.Biomes[boss]
+	return if biome then biome.name else "—"
 end
 
 local function rarityGradient(rarity: string): ColorSequence
@@ -780,9 +780,9 @@ local function buildBar()
 		render()
 	end)
 	local order = 5
-	for boss, zone in GameConfig.Zones do
+	for boss, biome in GameConfig.Biomes do
 		if present[boss] then
-			chip(zone.name, origin == boss, order + boss, function()
+			chip(biome.name, origin == boss, order + boss, function()
 				origin = if origin == boss then nil else boss
 				render()
 			end)

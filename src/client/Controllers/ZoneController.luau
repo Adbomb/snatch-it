@@ -122,7 +122,7 @@ function ZoneController.Show(index: number)
 	local serial = showSerial
 	local degrade = parts.panel:FindFirstChild("Degrade")
 	if degrade and degrade:IsA("UIGradient") then
-		degrade.Color = gradient(index)
+		degrade.Color = gradient(zone.biome or index) -- цвета плашки — по биому (D86: зона — ступень биома)
 	end
 	parts.emoji.Text = zone.mood or "🙂"
 	local name = TextCase.Upper(zone.name)

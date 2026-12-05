@@ -66,24 +66,23 @@ check(
 
 -- ── Покупка ───────────────────────────────────────────────────────────────────────────────────────────────
 section("покупка")
--- цены утверждены владельцем: боссы 1–3 — 2026-11-09 (D55), боссы 4–10 — 2026-11-11 (D56); уровень 4 продаётся —
--- босс 4 открыт со своей коллекцией (D59); уровни 5–10 не продаются, пока нет самих боссов (только Studio + DevMode)
-local OPEN = 4 -- последний открытый босс
-local APPROVED = { [1] = 1000, [2] = 10000, [3] = 30000, [4] = 3e5 }
-local PRELIMINARY = { [5] = 4e6, [6] = 20e6, [7] = 80e6, [8] = 400e6, [9] = 2e9, [10] = 8e9 }
-for level, boom in APPROVED do
+-- D86: уровень Ловибума = зона трассы (ступень биома D76); в продаже зоны карты 1–12, все цены утверждены: ступени I —
+-- цены биомов (D55, D56), II–IV — по D76 (поровну в логарифме до следующего биома, 3 значащие цифры)
+local LEVELS = 12
+local BOOM = { 1000, 1780, 3160, 5620, 10000, 13200, 17300, 22800, 30000, 53300, 94900, 169000 }
+check(Catch.Levels == LEVELS and #GameConfig.Zones == LEVELS, "уровней 12 = зон на карте (D86)")
+check(#Catch.Boom == 40, "цены Бума всех 40 зон (D76)")
+for level, boom in BOOM do
 	local p = Catch.Prices[level]
 	check(
 		p ~= nil and p.Boom == boom and p.Turbo == 2 * boom and p.Mega == 3 * boom,
-		("утверждённая цена босса %d"):format(level)
+		("утверждённая цена зоны %d"):format(level)
 	)
 end
-for level = OPEN + 1, 10 do
-	check(Catch.Prices[level] == nil, ("босс %d не в утверждённых"):format(level))
-	local p = Catch.PreliminaryPrices[level]
+for biome, boom in { 1000, 10000, 30000, 3e5, 4e6, 20e6, 80e6, 400e6, 2e9, 8e9 } do
 	check(
-		p ~= nil and p.Boom == PRELIMINARY[level] and p.Turbo == 2 * p.Boom and p.Mega == 3 * p.Boom,
-		("предварительная цена босса %d"):format(level)
+		Catch.Boom[(biome - 1) * 4 + 1] == boom,
+		("ступень I биома %d — цена биома (D56)"):format(biome)
 	)
 end
 check(
@@ -93,19 +92,16 @@ check(
 local live = CatchRules.Prices(false) -- опубликованная игра
 local studio = CatchRules.Prices(true) -- Studio + DevMode
 local last = 0
-for level = 1, 10 do
-	local boom = (studio[level] or {}).Boom or 0
-	check(boom > last, ("цена растёт с уровнем: босс %d"):format(level))
+for level = 1, 40 do
+	local boom = Catch.Boom[level]
+	check(boom > last, ("цена растёт с зоной: %d"):format(level))
 	last = boom
-	check(
-		(live[level] ~= nil) == (level <= OPEN),
-		("в игре продаётся только 1–%d: босс %d"):format(OPEN, level)
-	)
-	check(
-		CatchRules.IsPreliminary(level) == (level > OPEN),
-		("предварительная — только %d–10: босс %d"):format(OPEN + 1, level)
-	)
 end
+for level = 1, LEVELS do
+	check(live[level] ~= nil and studio[level] ~= nil, ("в игре продаётся зона %d"):format(level))
+	check(not CatchRules.IsPreliminary(level), ("цена зоны %d утверждена"):format(level))
+end
+check(live[LEVELS + 1] == nil and not CatchRules.IsLevel(LEVELS + 1), "зоны 13+ не продаются")
 -- D61: одна покупка — всегда набор из PerBuy = 3 штук, цена набора — прежние числа Prices (списывается один раз)
 local prices = studio
 local function buy(level, kind, coins, lov)
@@ -114,9 +110,9 @@ end
 check(Catch.PerBuy == 3, "в наборе 3 Ловибума (D61)")
 check(Catch.MaxBuy == nil, "выбора количества больше нет (MaxBuy убран)")
 check(buy(1, "Boom") == 1000, "набор Бум ур. 1 = 1K (цена прежняя)")
-check(buy(2, "Turbo") == 20000, "набор Турбо ур. 2 = 20K")
-check(buy(3, "Mega") == 90000, "набор Мега ур. 3 = 90K")
-for level = 1, 10 do
+check(buy(5, "Turbo") == 20000, "набор Турбо ур. 5 (Барахолка I) = 20K")
+check(buy(9, "Mega") == 90000, "набор Мега ур. 9 (Подземка I) = 90K")
+for level = 1, LEVELS do
 	for _, kind in Catch.Kinds do
 		check(
 			buy(level, kind) == CatchRules.Price(prices, level, kind),
@@ -124,13 +120,13 @@ for level = 1, 10 do
 		)
 	end
 end
-for _, bad in { 0, 11, 1.5, -1, 0 / 0, math.huge, "1", nil } do
+for _, bad in { 0, 13, 1.5, -1, 0 / 0, math.huge, "1", nil } do
 	check(buy(bad, "Boom") == nil, "уровень " .. tostring(bad))
 end
 for _, bad in { "Ultra", "", 1, nil } do
 	check(buy(1, bad) == nil, "вид " .. tostring(bad))
 end
-local total, reason = buy(10, "Mega", 1e9)
+local total, reason = buy(12, "Mega", 1e5)
 check(total == nil and reason == "Не хватает монет", "мало монет")
 check(buy(1, "Boom", 0 / 0) == nil, "монеты NaN")
 check(
@@ -139,14 +135,9 @@ check(
 )
 check(buy(1, "Boom", 1e12, { L1 = { Boom = 9997 } }) == nil, "набор сверх 9999 не влезает")
 check(buy(1, "Boom", 1e12, { L1 = { Boom = 9996 } }) == 1000, "до 9999 ровно — можно")
-local liveTotal, liveReason = CatchRules.CheckBuy(live, OPEN + 1, "Boom", 1e12, {})
 check(
-	liveTotal == nil and liveReason == "Ловибумы пока не продаются",
-	("в игре босс %d не продаётся"):format(OPEN + 1)
-)
-check(
-	CatchRules.CheckBuy(live, 4, "Boom", 1e12, {}) == 300000,
-	"в игре набор Бум ур. 4 = 300K (D56, босс 4 открыт)"
+	CatchRules.CheckBuy(live, 12, "Boom", 1e12, {}) == 169000,
+	"в игре набор Бум ур. 12 (Подземка IV) = 169K (D76)"
 )
 check(CatchRules.CheckBuy(nil, 1, "Boom", 1e12, {}) == nil, "без цен не продаётся")
 
@@ -154,12 +145,12 @@ section("запас в профиле")
 local lov = CatchRules.Normalize({
 	L1 = { Boom = 3, Turbo = 0, Mega = -2, Ultra = 5 },
 	L2 = { Boom = 2.5 },
-	L11 = { Boom = 1 },
+	L13 = { Boom = 1 },
 	X = 5,
 	L3 = { Mega = 1e9 },
 })
 check(lov.L1.Boom == 3 and lov.L1.Turbo == nil and lov.L1.Mega == nil and lov.L1.Ultra == nil, "L1 почищен")
-check(lov.L2 == nil and lov.L11 == nil and lov.X == nil, "мусор убран")
+check(lov.L2 == nil and lov.L13 == nil and lov.X == nil, "мусор убран")
 check(lov.L3.Mega == Catch.MaxStock, "сверх запаса — потолок")
 check(
 	type(CatchRules.Normalize(nil)) == "table" and type(CatchRules.Normalize(5)) == "table",
@@ -167,6 +158,26 @@ check(
 )
 check(CatchRules.Stock(lov, 1, "Boom") == 3 and CatchRules.Stock(lov, 2, "Boom") == 0, "Stock")
 check(CatchRules.StockOfLevel({ L4 = { Boom = 1, Mega = 2 } }, 4) == 3, "StockOfLevel")
+-- D86: запас уровня биома N (schema 5) — в ступень I биома (зона 4N − 3), не дальше зон в продаже, ничего не теряется
+do
+	local moved = CatchRules.MigrateToZones({
+		L1 = { Boom = 2 },
+		L2 = { Turbo = 3 },
+		L3 = { Mega = 1 },
+		L4 = { Boom = 5 },
+		L10 = { Boom = 1 },
+		X = 1,
+	}, 4)
+	check(
+		moved.L1.Boom == 2 and moved.L5.Turbo == 3 and moved.L9.Mega == 1 and moved.L12.Boom == 6,
+		"L1 → L1, L2 → L5, L3 → L9, L4 и L10 → L12 (6 штук)"
+	)
+	check(
+		moved.L2 == nil and moved.L3 == nil and moved.L4 == nil and moved.L10 == nil and moved.X == nil,
+		"старые ключи убраны"
+	)
+	check(next(CatchRules.MigrateToZones(nil, 4)) == nil, "не таблица — пусто")
+end
 
 -- ── Мини-игра ─────────────────────────────────────────────────────────────────────────────────────────────
 section("автомат мини-игры")

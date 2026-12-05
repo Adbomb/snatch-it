@@ -114,7 +114,7 @@ function CatchRules.CheckBuy(
 	return price, nil
 end
 
--- Запас Ловибумов из профиля в порядке: только L1…L10 и известные виды, целые 1…MaxStock (остальное — убрать).
+-- Запас Ловибумов из профиля в порядке: только L1…L<Catch.Levels> и известные виды, целые 1…MaxStock (остальное — убрать).
 -- Меняет таблицу на месте и возвращает её; не таблица — новая пустая.
 function CatchRules.Normalize(lovibums: any): { [string]: { [string]: number } }
 	local out = if type(lovibums) == "table" then lovibums else {}
@@ -136,6 +136,32 @@ function CatchRules.Normalize(lovibums: any): { [string]: { [string]: number } }
 		end
 	end
 	return out
+end
+
+-- Миграция schema 5 → 6 (D86): уровень Ловибума был номером биома (L1…L10), стал зоной трассы — ступенью биома. Запас
+-- уровня биома N переходит в его ступень I (зона 4N − 3), но не дальше последней зоны в продаже (Catch.Levels):
+-- ничего не теряется. Меняет таблицу на месте и возвращает её (затем — Normalize).
+function CatchRules.MigrateToZones(lovibums: any, stages: number): { [string]: any }
+	local old = if type(lovibums) == "table" then lovibums else {}
+	local out: { [string]: any } = {}
+	for key, byKind in old do
+		local level = type(key) == "string" and tonumber(string.match(key, "^L(%d+)$"))
+		if level and CatchRules.IsWhole(level) and level >= 1 and type(byKind) == "table" then
+			local zone = math.min((level - 1) * stages + 1, Catch.Levels)
+			local into = out[CatchRules.LevelKey(zone)] or {}
+			for kind, n in byKind do
+				if CatchRules.IsKind(kind) and CatchRules.IsWhole(n) and n > 0 then
+					into[kind] = math.min((into[kind] or 0) + n, Catch.MaxStock)
+				end
+			end
+			out[CatchRules.LevelKey(zone)] = into
+		end
+	end
+	table.clear(old)
+	for key, byKind in out do
+		old[key] = byKind
+	end
+	return old
 end
 
 -- ── Круг прицеливания и попадание ────────────────────────────────────────────────────────────────────────────

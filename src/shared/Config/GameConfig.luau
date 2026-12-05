@@ -272,38 +272,130 @@ GameConfig.Spawn = {
 	BlinkTransparency = 0.8,
 }
 
--- D22: 10 зон добычи одним коридором без рамок (D41), порядок — от Safe Zone вглубь. boss — имя босса-стража
--- (сила — Progression.Bosses[номер зоны]), floor — цвет пола, accent — цвет голограммы и полосы-границы зоны.
--- mood — смайлик плашки входа в уровень (от доброго к страшному, D41). pattern — узор пола (Config/ZonePatterns):
+-- Биомы (D22; D86: биом — 4 ступени трассы D76): 10 биомов по порядку, у каждого босс и своя коллекция. boss — имя
+-- босса биома (сила — Progression.Bosses[номер биома]), floor — цвет пола, accent — цвет голограммы и полосы-границы
+-- зоны. mood — смайлик плашки входа в уровень (от доброго к страшному, D41). pattern — узор пола (Config/ZonePatterns):
 -- kind, color, tile (стадов на плитку узора), alpha (непрозрачность узора, 0…1).
--- Предметы у боссов — Progression.BossLoot (D37), коллекции — Config/Items.
+-- Предметы у боссов — Progression.BossLoot (D37), коллекции — Config/Items (поле boss — номер биома).
 local function pattern(kind: string, color: string, tile: number, alpha: number)
 	return { kind = kind, color = color, tile = tile, alpha = alpha }
 end
-GameConfig.Zones = {
-	{ id = "Junk", name = "Свалка", boss = "Сторожевой пёс", floor = "8C7A60", accent = "8D6E63", mood = "😊",
-		pattern = pattern("gravel", "4A3A2A", 11, 0.65) },
+GameConfig.Biomes = {
+	{
+		id = "Junk",
+		name = "Свалка",
+		boss = "Сторожевой пёс",
+		floor = "8C7A60",
+		accent = "8D6E63",
+		mood = "😊",
+		pattern = pattern("gravel", "4A3A2A", 11, 0.65),
+	},
 	-- Барахолка (D43, D44): пол зоны виден между павильонами, мощение и площадку босса кладёт декор
 	-- (World/Models/FleaMarket), узора нет.
-	{ id = "Flea", name = "Барахолка", boss = "Торговец-громила", floor = "565D6D", accent = "2CB5A8", mood = "🙂" },
+	{
+		id = "Flea",
+		name = "Барахолка",
+		boss = "Торговец-громила",
+		floor = "565D6D",
+		accent = "2CB5A8",
+		mood = "🙂",
+	},
 	-- Подземка (D54, заменила «Склад»): перрон, пути, платформы и площадку босса кладёт декор
 	-- (World/Models/SubwayStation), узора нет.
-	{ id = "Subway", name = "Подземка", boss = "Крысиный король", floor = "8B8478", accent = "3D8EE0", mood = "😐" },
-	{ id = "Desert", name = "Пустыня", boss = "Сфинкс", floor = "DBAF5C", accent = "E08A1E", mood = "😬",
-		pattern = pattern("waves", "C98B33", 28, 0.38) }, -- пол темнее на 8 %: был пересвет
-	{ id = "Glacier", name = "Ледник", boss = "Йети-коллекционер", floor = "DDF3FF", accent = "4FC3F7", mood = "😨",
-		pattern = pattern("diamonds", "8FD3F5", 20, 0.45) },
-	{ id = "Jungle", name = "Джунгли", boss = "Горилла", floor = "2E8B3A", accent = "1B7A2B", mood = "😠",
-		pattern = pattern("tiles", "1E6B2A", 16, 0.45) },
-	{ id = "Bank", name = "Банк", boss = "Бронированный охранник", floor = "ECEFF1", accent = "F5A215", mood = "😡",
-		pattern = pattern("grid", "D9A21E", 10, 0.7) },
-	{ id = "Volcano", name = "Вулкан", boss = "Лавовый голем", floor = "4E342E", accent = "FF5722", mood = "👹",
-		pattern = pattern("waves", "FF6A1E", 22, 0.55) },
-	{ id = "Spaceport", name = "Космопорт", boss = "Пришелец-генерал", floor = "3B3561", accent = "6A45F5", mood = "😈",
-		pattern = pattern("grid", "9B7BFF", 12, 0.75) },
-	{ id = "Castle", name = "Замок", boss = "Король-дракон", floor = "9E9E9E", accent = "C62828", mood = "☠️",
-		pattern = pattern("tiles", "6E6E6E", 8, 0.4) },
+	{
+		id = "Subway",
+		name = "Подземка",
+		boss = "Крысиный король",
+		floor = "8B8478",
+		accent = "3D8EE0",
+		mood = "😐",
+	},
+	{
+		id = "Desert",
+		name = "Пустыня",
+		boss = "Сфинкс",
+		floor = "DBAF5C",
+		accent = "E08A1E",
+		mood = "😬",
+		pattern = pattern("waves", "C98B33", 28, 0.38),
+	}, -- пол темнее на 8 %: был пересвет
+	{
+		id = "Glacier",
+		name = "Ледник",
+		boss = "Йети-коллекционер",
+		floor = "DDF3FF",
+		accent = "4FC3F7",
+		mood = "😨",
+		pattern = pattern("diamonds", "8FD3F5", 20, 0.45),
+	},
+	{
+		id = "Jungle",
+		name = "Джунгли",
+		boss = "Горилла",
+		floor = "2E8B3A",
+		accent = "1B7A2B",
+		mood = "😠",
+		pattern = pattern("tiles", "1E6B2A", 16, 0.45),
+	},
+	{
+		id = "Bank",
+		name = "Банк",
+		boss = "Бронированный охранник",
+		floor = "ECEFF1",
+		accent = "F5A215",
+		mood = "😡",
+		pattern = pattern("grid", "D9A21E", 10, 0.7),
+	},
+	{
+		id = "Volcano",
+		name = "Вулкан",
+		boss = "Лавовый голем",
+		floor = "4E342E",
+		accent = "FF5722",
+		mood = "👹",
+		pattern = pattern("waves", "FF6A1E", 22, 0.55),
+	},
+	{
+		id = "Spaceport",
+		name = "Космопорт",
+		boss = "Пришелец-генерал",
+		floor = "3B3561",
+		accent = "6A45F5",
+		mood = "😈",
+		pattern = pattern("grid", "9B7BFF", 12, 0.75),
+	},
+	{
+		id = "Castle",
+		name = "Замок",
+		boss = "Король-дракон",
+		floor = "9E9E9E",
+		accent = "C62828",
+		mood = "☠️",
+		pattern = pattern("tiles", "6E6E6E", 8, 0.4),
+	},
 }
+
+-- Зоны карты (D86, трасса D76): зона = ступень биома, одной длины (MapLayout.ZoneSize); ступени идут подряд — Свалка
+-- I → II → III → IV → Барахолка I … Первый выпуск — зоны 1–12 (Свалка, Барахолка, Подземка I–IV), 13–40 — обновлениями
+-- (MapZones растёт, пороги и цены зон уже есть: Progression.ZoneStrength, Catch.Boom). Поля зоны — поля её биома и
+-- biome (номер биома), stage (ступень 1…4), name — «Свалка II».
+GameConfig.MapZones = 12
+GameConfig.StagesPerBiome = 4
+GameConfig.StageNames = { "I", "II", "III", "IV" }
+GameConfig.Zones = (function()
+	local out = {}
+	for index = 1, GameConfig.MapZones do
+		local biome = math.ceil(index / GameConfig.StagesPerBiome)
+		local stage = index - (biome - 1) * GameConfig.StagesPerBiome
+		local zone = table.clone(GameConfig.Biomes[biome])
+		zone.biome = biome
+		zone.stage = stage
+		zone.biomeName = zone.name
+		zone.name = zone.name .. " " .. GameConfig.StageNames[stage]
+		out[index] = zone
+	end
+	return out
+end)()
 
 -- Боссы (D37, D40, D42): 4 предмета у каждого. Забрать предмет — победой в автобое (BattleService, Config/Battle); у
 -- боссов, у которых боя ещё нет (3–10), без боя — только в тестовом режиме Studio (DevMode), в опубликованной игре —
@@ -317,7 +409,8 @@ GameConfig.Bosses = {
 -- Сцена записей монстров D78 (только Studio, DevTools «MonsterStage», Controllers/DevStageController): место — на поле
 -- Ahead стадов дальше середины полосы броска, игрок — Aside стадов в стороне; FOV камеры, доля кадра под существо
 -- (Fill; «Морда» — FaceFill по голове), оборот «turn» за Turn с, бег — Track стадов, сглаживание камеры Smooth с.
-GameConfig.DevStage = { Ahead = 25, Aside = 18, Fov = 40, Fill = 0.62, FaceFill = 0.8, Turn = 8, Track = 24, Smooth = 0.12 }
+GameConfig.DevStage =
+	{ Ahead = 25, Aside = 18, Fov = 40, Fill = 0.62, FaceFill = 0.8, Turn = 8, Track = 24, Smooth = 0.12 }
 
 -- Тестовый режим владельца (решение владельца 2026-11-16: Король-дракон в опубликованной игре, обычный клиент Roblox).
 -- Только подтверждённое DEV-место (вселенная UniverseId, место PlaceId) и только отдельный резервный сервер, куда
@@ -434,19 +527,44 @@ GameConfig.Sounds = {
 	-- (на записях рывки, треск и хлопок поверх гула луча и рёв с фанфарой босса упирались в потолок).
 	-- Throw, Launch, Flight (2026-12-01) — звуки библиотеки: громкость по записи в Studio под уровень класса
 	-- (scripts/audio/build_tracks.py: замах и вылет −20 дБ, полёт −22 дБ)
-	CaptureVolume = { Default = 0.6, Flight = 1.04, Beam = 0.4, Wobble = 0.5, Click = 0.7, Ambience = 0.8,
-		Throw = 1.49, Launch = 0.885, Step = 0.35 },
+	CaptureVolume = {
+		Default = 0.6,
+		Flight = 1.04,
+		Beam = 0.4,
+		Wobble = 0.5,
+		Click = 0.7,
+		Ambience = 0.8,
+		Throw = 1.49,
+		Launch = 0.885,
+		Step = 0.35,
+	},
 	-- Звуковая схема показа (владелец 2026-11-29, как в образце): удар — LandChime, музыка обрывается; подлёт —
 	-- ветер и Tick каждые TickEvery с (доля темпа лобби 144); имя по буквам — Riser (длина файла Riser, с; играет с
 	-- такого места, чтобы обрыв пришёлся на раскрытие); пауза HitPause — RevealHit; фанфара — только Золотой+ и босс,
 	-- через FanfareAfter после удара раскрытия.
-	CaptureShow = { TickEvery = 60 / 144, Riser = 2.5, HitPause = 0.1, FanfareAfter = 0.5, Stagger = 0.15,
-		Heartbeat = { 0.3, 1.7 } },
+	CaptureShow = {
+		TickEvery = 60 / 144,
+		Riser = 2.5,
+		HitPause = 0.1,
+		FanfareAfter = 0.5,
+		Stagger = 0.15,
+		Heartbeat = { 0.3, 1.7 },
+	},
 	-- Микс показа (владелец 2026-11-29, «звук с помехами»): у групп «Показ» и «Показ: акценты» компрессор (порог, дБ;
 	-- ratio; атака и отпускание, с); под акцентом (удар раскрытия, фанфары, «ПОЙМАН!») «Показ» — доля DuckSfx (−6 дБ),
 	-- музыка — DuckMusic (−12 дБ) на DuckHold с; Bed — громкость ветра-подложки весь показ (без цифровой тишины).
-	ShowMix = { Threshold = -12, Ratio = 4, Attack = 0.005, Release = 0.15, DuckSfx = 0.5, DuckMusic = 0.25,
-		DuckHold = 1.4, DuckIn = 0.04, DuckOut = 0.35, Bed = 0.35 },
+	ShowMix = {
+		Threshold = -12,
+		Ratio = 4,
+		Attack = 0.005,
+		Release = 0.15,
+		DuckSfx = 0.5,
+		DuckMusic = 0.25,
+		DuckHold = 1.4,
+		DuckIn = 0.04,
+		DuckOut = 0.35,
+		Bed = 0.35,
+	},
 	-- Дорожки показа (дизайнер 2026-11-29, стиль симулятора Roblox): цельный звук сцены от удара Ловибума (ShowNormal,
 	-- ShowGold, ShowMythic, ShowDiamond) или от начала второго акта (ShowBoss) — scripts/audio/build_tracks.py;
 	-- пусто — прежние отдельные звуки. TrackLibrary — удары звуками библиотеки Roblox (партнёры ProSoundEffects, APM
@@ -588,8 +706,17 @@ GameConfig.Sounds = {
 	-- D79 шаг 6: в первом акте новой сцены эти отдельные звуки показа (Capture.*) молчат — их место заняли подсказки
 	-- Sounds.Scene: удар раскрытия — Magic Poof + Magic Burst, нарастание под счёт — Light Cone Suck, хлопок, качания,
 	-- щелчок и фанфара этажа на хлопке — по меткам (World/CaptureCues). Второй акт — как прежде (дорожка ShowBoss).
-	SceneMutes = { RevealHit = true, StingReveal = true, Riser = true, Pop = true, Wobble = true, Click = true,
-		StingGold = true, StingMythic = true, StingDiamond = true },
+	SceneMutes = {
+		RevealHit = true,
+		StingReveal = true,
+		Riser = true,
+		Pop = true,
+		Wobble = true,
+		Click = true,
+		StingGold = true,
+		StingMythic = true,
+		StingDiamond = true,
+	},
 	-- Затухание звучащих подсказок, с: Switch — переход ко второму акту (джингл первого акта не тянется под «ЧТО-ТО
 	-- ЕЩЁ…»), End — конец показа (хвост джингла уходит под возвращение музыки лобби). [наше], проверить в Studio.
 	-- Пропуск касанием во втором акте гасит джингл босса быстрее — Throw.Show.BossAct.Jingle.Skip (D80).

@@ -199,7 +199,7 @@ local function zoneArg(rest: string): (boolean, number?)
 		return true, nil
 	end
 	local n = tonumber(string.match(rest, "^(%d%d?)$"))
-	if n and n >= 1 and n <= #GameConfig.Zones then
+	if n and n >= 1 and n <= #GameConfig.Biomes then
 		return true, n
 	end
 	return false, nil
@@ -218,7 +218,7 @@ local function onChat(player: Player, message: string)
 			if OwnerTest.IsOwner(player) and OwnerTest.ServerKind() == "Test" then
 				Notify.Send(
 					player,
-					("Номер босса — от 1 до %d: /fight 5"):format(#GameConfig.Zones),
+					("Номер босса — от 1 до %d: /fight 5"):format(#GameConfig.Biomes),
 					"Stop"
 				)
 			end

@@ -605,7 +605,7 @@ function DevTools.Init()
 					local level, kind = tonumber(words[3]), words[4]
 					local n = math.floor(tonumber(words[5]) or 1)
 					if not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) or n < 1 then
-						return "уровень 1–10, вид Boom | Turbo | Mega"
+						return ("уровень 1–%d, вид Boom | Turbo | Mega"):format(GameConfig.Catch.Levels)
 					end
 					local lovibums = DataService.Lovibums(player) :: any
 					local key = CatchRules.LevelKey(level :: number)

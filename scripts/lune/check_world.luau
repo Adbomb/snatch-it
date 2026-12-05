@@ -74,7 +74,7 @@ local glacier = placed(5, glacierBricks)
 -- деревья), дорожки ZoneDecor.Path (середина и сквозные полосы), постаменты на MapLayout.ArtSlots, столбики границы
 -- на ±PylonX у входа. Кирпичи — в мировых координатах.
 local function plainZone(index: number): { any }
-	local zone = GameConfig.Zones[index]
+	local zone = GameConfig.Biomes[index]
 	local frame = MapLayout.ZoneCFrame(index)
 	local size = MapLayout.ZoneSize
 	local accent = Color3.fromHex(zone.accent)
@@ -120,7 +120,7 @@ local function plainZone(index: number): { any }
 end
 
 local plain = {}
-for index = 6, #GameConfig.Zones do
+for index = 6, #GameConfig.Biomes do
 	plain[index] = plainZone(index)
 end
 
@@ -133,10 +133,10 @@ local groups = {
 	{ name = "Glacier", bricks = glacier },
 }
 local floors = {}
-for index = 1, #GameConfig.Zones do
+for index = 1, #GameConfig.Biomes do
 	table.insert(floors, floorOf(index))
 	if plain[index] then
-		table.insert(groups, { name = ("Zone%d_%s"):format(index, GameConfig.Zones[index].id), bricks = plain[index] })
+		table.insert(groups, { name = ("Zone%d_%s"):format(index, GameConfig.Biomes[index].id), bricks = plain[index] })
 	end
 end
 table.insert(groups, { name = "Floor", bricks = floors })
@@ -687,8 +687,8 @@ local titled = {
 	{ 4, "Пустыня", desert },
 	{ 5, "Ледник", glacier },
 }
-for index = 6, #GameConfig.Zones do
-	table.insert(titled, { index, GameConfig.Zones[index].name, plain[index] })
+for index = 6, #GameConfig.Biomes do
+	table.insert(titled, { index, GameConfig.Biomes[index].name, plain[index] })
 end
 for _, entry in titled do
 	laneFree(entry[1], entry[2], entry[3])

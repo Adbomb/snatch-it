@@ -1620,11 +1620,13 @@ function STEPS.Flight(dt: number, s: any)
 	local index = ThrowPath.ZoneAt(at.Z) or 1
 	local zone = GameConfig.Zones[index]
 	local changed = index ~= lastZone
+	-- надпись — «биом ступень» (D86); подпрыгивает только при смене биома (план 40 зон, п. 5: без мигания)
+	local newBiome = changed and (GameConfig.Zones[lastZone] or {}).biome ~= zone.biome
 	lastZone = index
 	if changed then
 		ZoneController.Probe(index) -- свет зоны — за Ловибумом
 	end
-	ThrowHud.SetFlight(1 + (result.luck - 1) * p, zone.name, Color3.fromHex(zone.accent), changed)
+	ThrowHud.SetFlight(1 + (result.luck - 1) * p, zone.name, Color3.fromHex(zone.accent), newBiome)
 	ThrowHud.Speed(VfxConfig.Speed.Flight * smooth(s.t / 0.4) * (1 - late))
 	if u >= 1 then
 		-- удар: белый круг по полу и пыль
@@ -3212,7 +3214,7 @@ function STEPS.Boss(dt: number, s: any)
 				sound("Land")
 				soundLater("StingBoss", SHOW_SOUND.Stagger * 2)
 				fadeRumble(0.3)
-				ThrowHud.SetReveal(ThrowRules.OneIn(Throw.BossChance), "", true)
+				ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", true)
 				ThrowHud.Card(bossSpec(false))
 				ThrowHud.CardDetails(false)
 			end

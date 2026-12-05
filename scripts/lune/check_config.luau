@@ -37,7 +37,7 @@ local POSES = {
 	"dizzy",
 }
 local COLLECTIONS = {
-	[1] = { Common = 6 }, -- Свалка: пачка 1 из 5, D81
+	[1] = { Common = 12 }, -- Свалка: пачки 1–2 из 5 (D81, D84 п.1)
 	[2] = { Common = 12, Rare = 10, Epic = 8 },
 	[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- D57
 }
@@ -100,7 +100,7 @@ print("Боссы:")
 for zone, rig in RIGS do
 	local model = BossModels[zone]
 	check(
-		model ~= nil and model.name == GameConfig.Zones[zone].boss,
+		model ~= nil and model.name == GameConfig.Biomes[zone].boss,
 		("босс %d: имя «%s»"):format(zone, model and model.name or "?")
 	)
 	local missing = {}
@@ -610,7 +610,10 @@ do
 	for rarity, want4 in income.ByBoss[4] do
 		mean4Ok = mean4Ok and n4[rarity] ~= nil and math.abs(sum4[rarity] / n4[rarity] - want4) < 0.5
 	end
-	check(mean4Ok, "босс 4: средние доходы существ по редкостям = D56 (349 / 1 130 / 4 620 / 13 860, D57)")
+	check(
+		mean4Ok,
+		"босс 4: средние доходы существ по редкостям = D56 (349 / 1 130 / 4 620 / 13 860, D57)"
+	)
 	check(
 		incomeOk and worst < 0.002,
 		("доходы существ боссов 4–10 — по правилу ×3.2 за уровень (расхождение с таблицей ≤ %.3f %%)"):format(

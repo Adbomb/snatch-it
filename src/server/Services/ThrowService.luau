@@ -97,13 +97,14 @@ local function count(): number
 	return n
 end
 
--- Набор зоны: существа редкости rarity из коллекции зоны; если такой редкости в коллекции нет — ближайшая ниже.
+-- Набор биома: существа редкости rarity из коллекции биома (у 4 ступеней биома — одна, D76); если такой редкости в
+-- коллекции нет — ближайшая ниже.
 local pools: { [number]: { [string]: { string } } } = {}
-local function pool(zone: number, rarity: string): { string }
-	if not pools[zone] then
+local function pool(biome: number, rarity: string): { string }
+	if not pools[biome] then
 		local byRarity: { [string]: { string } } = {}
 		for id, def in Items do
-			if def.boss == zone and not def.legacy and not def.noDrop and def.income > 0 then
+			if def.boss == biome and not def.legacy and not def.noDrop and def.income > 0 then
 				byRarity[def.rarity] = byRarity[def.rarity] or {}
 				table.insert(byRarity[def.rarity], id)
 			end
@@ -111,10 +112,10 @@ local function pool(zone: number, rarity: string): { string }
 		for _, list in byRarity do
 			table.sort(list)
 		end
-		pools[zone] = byRarity
+		pools[biome] = byRarity
 	end
 	for i = Rarities.Rank(rarity), 1, -1 do
-		local list = pools[zone][Rarities.Order[i]]
+		local list = pools[biome][Rarities.Order[i]]
 		if list and #list > 0 then
 			return list
 		end
@@ -122,11 +123,11 @@ local function pool(zone: number, rarity: string): { string }
 	return {}
 end
 
--- Редкости, которые при выпадении становятся rarity (своя и те, которых в коллекции зоны нет): для «1 из N».
-local function rolledInto(zone: number, rarity: string): { string }
+-- Редкости, которые при выпадении становятся rarity (своя и те, которых в коллекции биома нет): для «1 из N».
+local function rolledInto(biome: number, rarity: string): { string }
 	local out = {}
 	for _, rolled in Rarities.Order do
-		local list = pool(zone, rolled)
+		local list = pool(biome, rolled)
 		if #list > 0 and Items[list[1]].rarity == rarity then
 			table.insert(out, rolled)
 		end
@@ -134,9 +135,9 @@ local function rolledInto(zone: number, rarity: string): { string }
 	return out
 end
 
--- Есть ли в зоне хоть одно существо (уровни без коллекции бросать нельзя).
+-- Есть ли в биоме зоны трассы zone хоть одно существо (уровни без коллекции бросать нельзя).
 function ThrowService.ZoneReady(zone: number): boolean
-	return #pool(zone, Rarities.Order[#Rarities.Order]) > 0
+	return #pool(ThrowRules.Biome(zone), Rarities.Order[#Rarities.Order]) > 0
 end
 
 -- Отказ начала броска (сообщение) или nil.
@@ -246,8 +247,8 @@ local function broadcastFlight(player: any, payload: { [string]: any })
 	end
 end
 
-local function bossKey(zone: number): string
-	return "Z" .. zone
+local function bossKey(biome: number): string
+	return "Z" .. biome
 end
 
 -- Бросок состоялся: качество нажатия 0…1. Все проверки заново — между шкалой и нажатием прошло время.
@@ -276,6 +277,8 @@ local function resolve(session: Session, quality: number)
 	-- расчёт: дальность, зона, удача, розыгрыш (сервер)
 	local distance = ThrowRules.Distance(data.strength, quality, kind, level)
 	local zone, hit = ThrowRules.Landing(distance, level)
+	-- зона трассы — ступень биома (D86): коллекция, босс и калибровка — биома, удача и шанс босса — ступени
+	local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
 	-- разброс (владелец 2026-12-02): поперёк трассы, дуга, отскок и откат — свои случайные числа (не очередь тестов
 	-- ThrowService.Random); удача — по глубине места покоя
 	local scatter =
@@ -287,8 +290,7 @@ local function resolve(session: Session, quality: number)
 		MapLayout.ZoneLength(zone),
 		spread,
 		scatter.roll,
-		scatter.angle,
-		ThrowRules.LevelReach(zone, level) -- D83 п.1: откат не уносит дальше предела уровня
+		scatter.angle
 	)
 	local landing = { x = x, rollX = rollX, rollZ = rollZ, arc = scatter.arc, bounce = scatter.bounce }
 	local forcedX = ThrowService.ForceLand
@@ -296,10 +298,9 @@ local function resolve(session: Session, quality: number)
 		landing.x, landing.rollX = forcedX, 0 -- только Studio: Ловибум ложится у стены (камера сбоку, D80), один бросок
 		ThrowService.ForceLand = nil
 	end
-	local luck = ThrowRules.Luck(depth)
-	local stage = ThrowRules.Stage(zone, depth) -- ступень биома по месту покоя: Легендарные Свалки — только IV (D82)
-	local rarity = ThrowRules.RollCreature(zone, luck, kind, random(), stage)
-	local list = pool(zone, rarity)
+	local luck = ThrowRules.Luck(depth, stage)
+	local rarity = ThrowRules.RollCreature(biome, luck, kind, random(), stage) -- Легендарные Свалки — только IV (D82)
+	local list = pool(biome, rarity)
 	if #list == 0 then
 		Notify.Send(player, "Эта зона ещё не открыта", "Stop")
 		return
@@ -313,10 +314,10 @@ local function resolve(session: Session, quality: number)
 	InventoryService.EnsurePreview(itemId) -- модель монстра для показа поимки у клиента (ItemPreviews)
 	rarity = Items[itemId].rarity -- если редкости в коллекции не было — выпала ближайшая ниже
 	local floor = ThrowRules.RollFloor(rarity, luck, kind, random())
-	local boss = ThrowRules.IsBoss(random())
+	local boss = ThrowRules.IsBoss(random(), stage)
 	-- пустой список — существо не из пула зоны (ForceItem в Studio): шанс своей редкости, как раньше
-	local rolled = rolledInto(zone, rarity)
-	local chance = ThrowRules.Chance(zone, luck, kind, rarity, floor, if #rolled > 0 then rolled else nil, stage)
+	local rolled = rolledInto(biome, rarity)
+	local chance = ThrowRules.Chance(biome, luck, kind, rarity, floor, if #rolled > 0 then rolled else nil, stage)
 	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, floor) ~= nil
 	local income = IncomeService.Of(itemId, floor)
 	local price = ThrowRules.SellPrice(income)
@@ -336,10 +337,10 @@ local function resolve(session: Session, quality: number)
 		DataService.AddCoins(player, price)
 	end
 	if boss then
-		BossService.Preview(zone) -- модель босса для сцены поимки у клиента (BossPreviews)
-		local key = bossKey(zone)
+		BossService.Preview(biome) -- модель босса для сцены поимки у клиента (BossPreviews)
+		local key = bossKey(biome)
 		throw.bosses[key] = (throw.bosses[key] or 0) + 1
-		throw.roof = throw.roof or zone -- первый босс сам встаёт на крышу
+		throw.roof = throw.roof or biome -- первый босс сам встаёт на крышу
 	end
 
 	-- реестр: капсула в руки (если не продана)
@@ -354,7 +355,7 @@ local function resolve(session: Session, quality: number)
 		part.Anchored = true
 		part.CFrame = if root then root.CFrame * CFrame.new(0, 0, -3) else CFrame.new(MapLayout.ThrowSpot)
 		part.Parent = itemsFolder or workspace
-		local created = ItemRegistry.CreateReward(itemId, part, zone, floor)
+		local created = ItemRegistry.CreateReward(itemId, part, biome, floor)
 		if not ItemRegistry.Transition(created, "Carried", { carrier = player }) then
 			-- откат записи профиля: Ловибум, рекорд и босс возвращаются как были
 			ItemRegistry.Discard(created, "бросок: капсулу не удалось выдать")
@@ -362,7 +363,7 @@ local function resolve(session: Session, quality: number)
 			DataService.RefundLovibum(player, level, kind)
 			throw.record, throw.roof = oldRecord, oldRoof
 			if boss then
-				local key = bossKey(zone)
+				local key = bossKey(biome)
 				throw.bosses[key] = if throw.bosses[key] > 1 then throw.bosses[key] - 1 else nil
 			end
 			Notify.Send(
@@ -393,7 +394,7 @@ local function resolve(session: Session, quality: number)
 		token = token,
 		announce = function()
 			if boss then
-				AnnounceService.BossWon(player, zone)
+				AnnounceService.BossWon(player, biome)
 			end
 			AnnounceService.FloorWon(player, floor)
 		end,
@@ -444,8 +445,9 @@ local function resolve(session: Session, quality: number)
 		quality = quality,
 		distance = distance,
 		zone = zone,
+		biome = biome,
 		depth = depth,
-		stage = stage, -- ступень биома I–IV (D76, D82)
+		stage = stage, -- ступень биома I–IV (D76, D86: ступень зоны)
 		landing = landing,
 		luck = luck,
 		itemId = itemId,
@@ -458,7 +460,7 @@ local function resolve(session: Session, quality: number)
 		sold = sold,
 		price = price,
 		uid = uid,
-		boss = if boss then zone else nil,
+		boss = if boss then biome else nil, -- номер биома босса
 		record = isRecord,
 	})
 end
@@ -566,7 +568,7 @@ function ThrowService.SetAutoSell(player: any, filter: any): boolean
 	return true
 end
 
--- Какой из своих боссов стоит на крыше (zone — зона босса, который у игрока есть).
+-- Какой из своих боссов стоит на крыше (zone — биом босса, который у игрока есть).
 function ThrowService.SetRoof(player: any, zone: any): boolean
 	local throw = DataService.Throw(player)
 	if not throw or type(zone) ~= "number" or zone ~= math.floor(zone) or (throw.bosses[bossKey(zone)] or 0) < 1 then

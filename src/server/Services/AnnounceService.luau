@@ -37,11 +37,11 @@ function AnnounceService.Text(name: string, key: string): string
 end
 
 -- Текст объявления о боссе.
-function AnnounceService.BossText(name: string, zone: number): string
-	local def = GameConfig.Zones[zone]
+function AnnounceService.BossText(name: string, biome: number): string
+	local def = GameConfig.Biomes[biome]
 	return ("%s выбил БОССА: %s!"):format(
 		name,
-		if def and def.boss then def.boss else "босс зоны " .. zone
+		if def and def.boss then def.boss else "босс биома " .. biome
 	)
 end
 

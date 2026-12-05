@@ -201,6 +201,11 @@ finishLoad = function(player: Player, profile: any): boolean
 			("%s: миграция v3 → v4, обучение — %s"):format(player.Name, profile.Data.tutorial.step)
 		)
 	end
+	-- schema 5 → 6 (D86): уровень Ловибума был номером биома, стал зоной трассы — запас переходит в ступень I биома
+	-- (до Normalize: она убрала бы уровни сверх зон карты)
+	if type(profile.Data.schema) == "number" and profile.Data.schema < 6 then
+		profile.Data.lovibums = CatchRules.MigrateToZones(profile.Data.lovibums, GameConfig.StagesPerBiome)
+	end
 	profile.Data.lovibums = CatchRules.Normalize(profile.Data.lovibums)
 	TutorialRules.Normalize(profile.Data)
 	-- schema 4 → 5 (D56): запас защиты — по уровням музея. Устройствам прежнего формата (без уровня) и стоявшим на
@@ -220,8 +225,11 @@ finishLoad = function(player: Player, profile: any): boolean
 			)
 		)
 	end
-	if profile.Data.schema == ProfileTemplate.schema - 1 then
-		profile.Data.schema = ProfileTemplate.schema
+	if profile.Data.schema == 4 then
+		profile.Data.schema = 5
+	end
+	if profile.Data.schema == 5 then
+		profile.Data.schema = 6 -- D86: Ловибумы уже перенесены в зоны (выше)
 	end
 	if profile.Data.schema ~= ProfileTemplate.schema then
 		Log.Warn(
