@@ -1,0 +1,1110 @@
+{
+ "id": "JunkCraneGiraffe",
+ "name_ru": "Кран-жираф",
+ "rarity": "Epic",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_crane_giraffe.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Neck",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Head",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "EarL",
+  "EarR",
+  "Hook",
+  "Jaw",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.95,
+    0.0
+   ],
+   "center": [
+    -0.0125,
+    0.02,
+    -0.01
+   ],
+   "size": [
+    0.865,
+    1.16,
+    1.66
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.42,
+    0.62
+   ],
+   "center": [
+    -0.0,
+    0.4832,
+    0.1218
+   ],
+   "size": [
+    0.62,
+    1.2126,
+    0.8807
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_Neck",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.342,
+     -0.9397
+    ],
+    "z": [
+     0.0,
+     0.9397,
+     0.342
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.9,
+    -0.84
+   ],
+   "center": [
+    -0.0,
+    -0.4924,
+    -0.12
+   ],
+   "size": [
+    0.26,
+    1.1249,
+    0.32
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.28,
+    1.58,
+    -0.6
+   ],
+   "center": [
+    0.0137,
+    -0.3313,
+    -0.09
+   ],
+   "size": [
+    0.3427,
+    0.9402,
+    0.536
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_ThighBL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0698,
+     0.0
+    ],
+    "y": [
+     -0.0251,
+     0.3583,
+     -0.9333
+    ],
+    "z": [
+     -0.0651,
+     0.931,
+     0.3592
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.28,
+    1.58,
+    -0.6
+   ],
+   "center": [
+    -0.0137,
+    -0.3313,
+    -0.09
+   ],
+   "size": [
+    0.3427,
+    0.9402,
+    0.536
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_ThighBR",
+   "axes": {
+    "x": [
+     0.9976,
+     -0.0698,
+     0.0
+    ],
+    "y": [
+     0.0251,
+     0.3583,
+     -0.9333
+    ],
+    "z": [
+     0.0651,
+     0.931,
+     0.3592
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.28,
+    1.58,
+    0.5
+   ],
+   "center": [
+    0.0241,
+    -0.3382,
+    0.0944
+   ],
+   "size": [
+    0.3224,
+    0.9339,
+    0.5069
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_UpperFL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0698,
+     0.0
+    ],
+    "y": [
+     0.0241,
+     -0.3451,
+     -0.9383
+    ],
+    "z": [
+     -0.0655,
+     0.936,
+     -0.3459
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.28,
+    1.58,
+    0.5
+   ],
+   "center": [
+    -0.0241,
+    -0.3382,
+    0.0944
+   ],
+   "size": [
+    0.3224,
+    0.9339,
+    0.5069
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_UpperFR",
+   "axes": {
+    "x": [
+     0.9976,
+     -0.0698,
+     0.0
+    ],
+    "y": [
+     -0.0241,
+     -0.3451,
+     -0.9383
+    ],
+    "z": [
+     0.0655,
+     0.936,
+     -0.3459
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.3597,
+    0.962
+   ],
+   "center": [
+    0.0,
+    0.3863,
+    0.6677
+   ],
+   "size": [
+    0.6682,
+    1.1611,
+    1.6795
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.766,
+     -0.6428
+    ],
+    "z": [
+     0.0,
+     0.6428,
+     0.766
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.3295,
+    0.8724,
+    -0.873
+   ],
+   "center": [
+    0.0191,
+    -0.2966,
+    0.0978
+   ],
+   "size": [
+    0.2158,
+    0.7352,
+    0.3829
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkCraneGiraffe_ShinBL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0698,
+     0.0
+    ],
+    "y": [
+     0.0245,
+     -0.3505,
+     -0.9362
+    ],
+    "z": [
+     -0.0653,
+     0.934,
+     -0.3514
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.3295,
+    0.8724,
+    -0.873
+   ],
+   "center": [
+    -0.0191,
+    -0.2966,
+    0.0978
+   ],
+   "size": [
+    0.2158,
+    0.7352,
+    0.3829
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkCraneGiraffe_ShinBR",
+   "axes": {
+    "x": [
+     0.9976,
+     -0.0698,
+     0.0
+    ],
+    "y": [
+     -0.0245,
+     -0.3505,
+     -0.9362
+    ],
+    "z": [
+     0.0653,
+     0.934,
+     -0.3514
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.3297,
+    0.8687,
+    0.7629
+   ],
+   "center": [
+    0.0191,
+    -0.2946,
+    -0.1024
+   ],
+   "size": [
+    0.2157,
+    0.7332,
+    0.3922
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkCraneGiraffe_LowerFL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0698,
+     0.0
+    ],
+    "y": [
+     -0.0255,
+     0.3642,
+     -0.931
+    ],
+    "z": [
+     -0.0649,
+     0.9287,
+     0.3651
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.3297,
+    0.8687,
+    0.7629
+   ],
+   "center": [
+    -0.0191,
+    -0.2946,
+    -0.1024
+   ],
+   "size": [
+    0.2157,
+    0.7332,
+    0.3922
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkCraneGiraffe_LowerFR",
+   "axes": {
+    "x": [
+     0.9976,
+     -0.0698,
+     0.0
+    ],
+    "y": [
+     0.0255,
+     0.3642,
+     -0.931
+    ],
+    "z": [
+     0.0649,
+     0.9287,
+     0.3651
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.1191,
+    3.9364,
+    1.6955
+   ],
+   "center": [
+    0.1281,
+    0.0115,
+    -0.0009
+   ],
+   "size": [
+    0.2395,
+    0.1747,
+    0.1243
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_EarL",
+   "axes": {
+    "x": [
+     0.9069,
+     -0.3339,
+     -0.2569
+    ],
+    "y": [
+     -0.1928,
+     0.2133,
+     -0.9578
+    ],
+    "z": [
+     0.3746,
+     0.9182,
+     0.129
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.1191,
+    3.9364,
+    1.6955
+   ],
+   "center": [
+    -0.1281,
+    0.0115,
+    -0.0009
+   ],
+   "size": [
+    0.2395,
+    0.1747,
+    0.1243
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_EarR",
+   "axes": {
+    "x": [
+     0.9069,
+     0.3339,
+     0.2569
+    ],
+    "y": [
+     0.1928,
+     0.2133,
+     -0.9578
+    ],
+    "z": [
+     -0.3746,
+     0.9182,
+     0.129
+    ]
+   }
+  },
+  "Hook": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    3.7869,
+    1.6134
+   ],
+   "center": [
+    0.0,
+    -0.5539,
+    0.0421
+   ],
+   "size": [
+    0.3,
+    1.1078,
+    0.3331
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_Hook",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    3.8084,
+    2.0709
+   ],
+   "center": [
+    0.0,
+    -0.0658,
+    0.1291
+   ],
+   "size": [
+    0.22,
+    0.1399,
+    0.3286
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2079,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     0.9781,
+     0.2079
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.3765,
+    0.2,
+    -0.62
+   ],
+   "center": [
+    0.0021,
+    -0.07,
+    0.0299
+   ],
+   "size": [
+    0.3224,
+    0.2601,
+    0.3224
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_FootBL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0,
+     -0.0698
+    ],
+    "y": [
+     -0.0698,
+     0.0,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.3765,
+    0.2,
+    -0.62
+   ],
+   "center": [
+    -0.0021,
+    -0.07,
+    0.0299
+   ],
+   "size": [
+    0.3224,
+    0.2601,
+    0.3224
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_FootBR",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0,
+     0.0698
+    ],
+    "y": [
+     0.0698,
+     0.0,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.3765,
+    0.2,
+    0.5
+   ],
+   "center": [
+    0.0021,
+    -0.07,
+    0.0299
+   ],
+   "size": [
+    0.3224,
+    0.2601,
+    0.3224
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_PawFL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0,
+     -0.0698
+    ],
+    "y": [
+     -0.0698,
+     0.0,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.3765,
+    0.2,
+    0.5
+   ],
+   "center": [
+    -0.0021,
+    -0.07,
+    0.0299
+   ],
+   "size": [
+    0.3224,
+    0.2601,
+    0.3224
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkCraneGiraffe_PawFR",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0,
+     0.0698
+    ],
+    "y": [
+     0.0698,
+     0.0,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2510,
+  "budget": 3500,
+  "by_part": {
+   "Body": 204,
+   "Neck": 368,
+   "Tail": 72,
+   "ThighBL": 78,
+   "ThighBR": 78,
+   "UpperFL": 78,
+   "UpperFR": 78,
+   "Head": 608,
+   "ShinBL": 72,
+   "ShinBR": 72,
+   "LowerFL": 72,
+   "LowerFR": 72,
+   "EarL": 12,
+   "EarR": 12,
+   "Hook": 318,
+   "Jaw": 28,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.8527,
+   2.582
+  ],
+  "offset": [
+   0.0,
+   0.493,
+   1.62
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 7304,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2510
+  }
+ ],
+ "decals_to_maps": 48,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 10,
+ "joints": {
+  "hip_FL": [
+   0.28,
+   1.58,
+   0.5
+  ],
+  "knee_FL": [
+   0.3297,
+   0.8687,
+   0.7629
+  ],
+  "ankle_FL": [
+   0.3765,
+   0.2,
+   0.5
+  ],
+  "toe_FL": [
+   0.3905,
+   0.04,
+   0.6995
+  ],
+  "hip_FR": [
+   -0.28,
+   1.58,
+   0.5
+  ],
+  "knee_FR": [
+   -0.3297,
+   0.8687,
+   0.7629
+  ],
+  "ankle_FR": [
+   -0.3765,
+   0.2,
+   0.5
+  ],
+  "toe_FR": [
+   -0.3905,
+   0.04,
+   0.6995
+  ],
+  "hip_BL": [
+   0.28,
+   1.58,
+   -0.6
+  ],
+  "knee_BL": [
+   0.3295,
+   0.8724,
+   -0.873
+  ],
+  "ankle_BL": [
+   0.3765,
+   0.2,
+   -0.62
+  ],
+  "toe_BL": [
+   0.3905,
+   0.04,
+   -0.4205
+  ],
+  "hip_BR": [
+   -0.28,
+   1.58,
+   -0.6
+  ],
+  "knee_BR": [
+   -0.3295,
+   0.8724,
+   -0.873
+  ],
+  "ankle_BR": [
+   -0.3765,
+   0.2,
+   -0.62
+  ],
+  "toe_BR": [
+   -0.3905,
+   0.04,
+   -0.4205
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkCraneGiraffe.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkCraneGiraffe_color.png",
+  "normal": "assets/textures/monsters/junk/JunkCraneGiraffe_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.04343
+ },
+ "uv": {
+  "uv_fill": 0.582,
+  "texels_per_stud": 136.3,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 105.7,
+ "warnings": []
+}

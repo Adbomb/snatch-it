@@ -1,0 +1,857 @@
+{
+ "id": "JunkLampFlamingo",
+ "name_ru": "Торшер-фламинго",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_lamp_flamingo.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Chain",
+  "Neck",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "WingL",
+  "WingR",
+  "Head",
+  "ShinL",
+  "ShinR",
+  "Jaw",
+  "Lids",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.2,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "size": [
+    1.6949,
+    1.64,
+    1.885
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Chain": {
+   "parent": "Body",
+   "pivot": [
+    -0.36,
+    1.68,
+    0.52
+   ],
+   "center": [
+    0.0,
+    -0.3125,
+    0.0
+   ],
+   "size": [
+    0.16,
+    0.605,
+    0.16
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Chain",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.88,
+    0.04
+   ],
+   "center": [
+    -0.0092,
+    0.5575,
+    0.0975
+   ],
+   "size": [
+    0.2518,
+    1.187,
+    0.4359
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Neck",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1732,
+     0.0698,
+     -0.9824
+    ],
+    "z": [
+     -0.0121,
+     0.9976,
+     0.0687
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.26,
+    1.7,
+    -0.72
+   ],
+   "center": [
+    0.0838,
+    -0.498,
+    -0.163
+   ],
+   "size": [
+    0.2324,
+    1.164,
+    0.3758
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.18,
+    1.75,
+    -0.04
+   ],
+   "center": [
+    0.0,
+    -0.3434,
+    -0.1042
+   ],
+   "size": [
+    0.26,
+    0.8939,
+    0.4944
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3673,
+     -0.9301
+    ],
+    "z": [
+     0.0,
+     0.9301,
+     0.3673
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.18,
+    1.75,
+    -0.04
+   ],
+   "center": [
+    -0.0,
+    -0.333,
+    -0.1246
+   ],
+   "size": [
+    0.26,
+    0.8837,
+    0.5356
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.418,
+     -0.9084
+    ],
+    "z": [
+     0.0,
+     0.9084,
+     0.418
+    ]
+   }
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    2.6,
+    -0.02
+   ],
+   "center": [
+    -0.03,
+    -0.2494,
+    -0.595
+   ],
+   "size": [
+    0.4882,
+    0.6604,
+    1.399
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_WingL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    2.6,
+    -0.02
+   ],
+   "center": [
+    0.03,
+    -0.2494,
+    -0.595
+   ],
+   "size": [
+    0.4882,
+    0.6604,
+    1.399
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_WingR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    -0.0445,
+    3.9648,
+    0.2924
+   ],
+   "center": [
+    -0.1126,
+    0.0498,
+    0.1659
+   ],
+   "size": [
+    0.5601,
+    0.4151,
+    0.6462
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Head",
+   "axes": {
+    "x": [
+     0.7882,
+     -0.0327,
+     0.6145
+    ],
+    "y": [
+     0.608,
+     -0.1126,
+     -0.7859
+    ],
+    "z": [
+     0.0949,
+     0.9931,
+     -0.0688
+    ]
+   },
+   "hinge": [
+    0.7882,
+    -0.0327,
+    0.6145
+   ]
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.18,
+    0.9315,
+    -0.3633
+   ],
+   "center": [
+    -0.0,
+    -0.3267,
+    0.13
+   ],
+   "size": [
+    0.19,
+    0.9322,
+    0.5238
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkLampFlamingo_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4128,
+     -0.9108
+    ],
+    "z": [
+     0.0,
+     0.9108,
+     -0.4128
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.18,
+    0.9506,
+    -0.4079
+   ],
+   "center": [
+    0.0,
+    -0.336,
+    0.1103
+   ],
+   "size": [
+    0.19,
+    0.9458,
+    0.4773
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkLampFlamingo_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3612,
+     -0.9325
+    ],
+    "z": [
+     0.0,
+     0.9325,
+     -0.3612
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    -0.175,
+    4.0243,
+    0.4629
+   ],
+   "center": [
+    -0.0654,
+    -0.0196,
+    0.0867
+   ],
+   "size": [
+    0.2199,
+    0.0901,
+    0.2305
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Jaw",
+   "axes": {
+    "x": [
+     0.7882,
+     -0.0327,
+     0.6145
+    ],
+    "y": [
+     0.608,
+     -0.1126,
+     -0.7859
+    ],
+    "z": [
+     0.0949,
+     0.9931,
+     -0.0688
+    ]
+   },
+   "hinge": [
+    0.7882,
+    -0.0327,
+    0.6145
+   ]
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    -0.149,
+    4.0415,
+    0.4475
+   ],
+   "center": [
+    0.0357,
+    0.0877,
+    -0.0454
+   ],
+   "size": [
+    0.3716,
+    0.0874,
+    0.3222
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_Lids",
+   "axes": {
+    "x": [
+     0.7882,
+     -0.0327,
+     0.6145
+    ],
+    "y": [
+     0.608,
+     -0.1126,
+     -0.7859
+    ],
+    "z": [
+     0.0949,
+     0.9931,
+     -0.0688
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.18,
+    0.13,
+    0.0
+   ],
+   "center": [
+    0.0164,
+    -0.035,
+    0.1386
+   ],
+   "size": [
+    0.5534,
+    0.19,
+    0.7328
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_FootL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.18,
+    0.13,
+    -0.09
+   ],
+   "center": [
+    -0.0164,
+    -0.035,
+    0.1386
+   ],
+   "size": [
+    0.5534,
+    0.19,
+    0.7328
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkLampFlamingo_FootR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1666,
+  "budget": 3500,
+  "by_part": {
+   "Body": 410,
+   "Chain": 146,
+   "Neck": 178,
+   "Tail": 88,
+   "ThighL": 50,
+   "ThighR": 50,
+   "WingL": 74,
+   "WingR": 74,
+   "Head": 172,
+   "ShinL": 50,
+   "ShinR": 50,
+   "Jaw": 12,
+   "Lids": 48,
+   "FootL": 132,
+   "FootR": 132
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   -0.4845,
+   4.1523,
+   0.8667
+  ],
+  "offset": [
+   -0.44,
+   0.1876,
+   0.5743
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3184,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1666
+  }
+ ],
+ "decals_to_maps": 28,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 6,
+ "joints": {
+  "hip_L": [
+   0.18,
+   1.75,
+   -0.04
+  ],
+  "knee_L": [
+   0.18,
+   0.9315,
+   -0.3633
+  ],
+  "ankle_L": [
+   0.18,
+   0.13,
+   0.0
+  ],
+  "toe_L": [
+   0.2468,
+   0.03,
+   0.4753
+  ],
+  "hip_R": [
+   -0.18,
+   1.75,
+   -0.04
+  ],
+  "knee_R": [
+   -0.18,
+   0.9506,
+   -0.4079
+  ],
+  "ankle_R": [
+   -0.18,
+   0.13,
+   -0.09
+  ],
+  "toe_R": [
+   -0.2468,
+   0.03,
+   0.3853
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkLampFlamingo.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkLampFlamingo_color.png",
+  "normal": "assets/textures/monsters/junk/JunkLampFlamingo_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01047
+ },
+ "uv": {
+  "uv_fill": 0.606,
+  "texels_per_stud": 160.5,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 91.7,
+ "warnings": []
+}

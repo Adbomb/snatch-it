@@ -1,0 +1,1107 @@
+{
+ "id": "JunkMowerRam",
+ "name_ru": "Газонокосилка-баран",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_mower_ram.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Starter",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Brow",
+  "EarL",
+  "EarR",
+  "Jaw",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.404,
+    0.0
+   ],
+   "center": [
+    -0.0195,
+    0.2286,
+    -0.0626
+   ],
+   "size": [
+    2.613,
+    1.5187,
+    2.3447
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.664,
+    1.04
+   ],
+   "center": [
+    0.0,
+    0.3766,
+    0.2817
+   ],
+   "size": [
+    1.7318,
+    1.1412,
+    1.4748
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0523,
+     -0.9986
+    ],
+    "z": [
+     0.0,
+     0.9986,
+     -0.0523
+    ]
+   }
+  },
+  "Starter": {
+   "parent": "Body",
+   "pivot": [
+    -0.065,
+    2.405,
+    -0.546
+   ],
+   "center": [
+    0.0,
+    0.026,
+    -0.312
+   ],
+   "size": [
+    0.468,
+    0.117,
+    0.676
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_Starter",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.586,
+    -1.092
+   ],
+   "center": [
+    -0.0,
+    0.3636,
+    -0.2076
+   ],
+   "size": [
+    1.092,
+    0.8198,
+    0.5598
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.624,
+    1.144,
+    -0.78
+   ],
+   "center": [
+    0.0081,
+    -0.2227,
+    -0.1134
+   ],
+   "size": [
+    0.4063,
+    0.7948,
+    0.6184
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_ThighBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.1045,
+     0.0
+    ],
+    "y": [
+     -0.055,
+     0.5228,
+     -0.8507
+    ],
+    "z": [
+     -0.0889,
+     0.846,
+     0.5257
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.624,
+    1.144,
+    -0.78
+   ],
+   "center": [
+    -0.0081,
+    -0.2227,
+    -0.1134
+   ],
+   "size": [
+    0.4063,
+    0.7948,
+    0.6184
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_ThighBR",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.055,
+     0.5228,
+     -0.8507
+    ],
+    "z": [
+     0.0889,
+     0.846,
+     0.5257
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.624,
+    1.144,
+    0.65
+   ],
+   "center": [
+    0.012,
+    -0.2262,
+    0.0996
+   ],
+   "size": [
+    0.3862,
+    0.7744,
+    0.5706
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_UpperFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.1045,
+     0.0
+    ],
+    "y": [
+     0.0502,
+     -0.4774,
+     -0.8772
+    ],
+    "z": [
+     -0.0917,
+     0.8724,
+     -0.48
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.624,
+    1.144,
+    0.65
+   ],
+   "center": [
+    -0.012,
+    -0.2262,
+    0.0996
+   ],
+   "size": [
+    0.3862,
+    0.7744,
+    0.5706
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_UpperFR",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     -0.0502,
+     -0.4774,
+     -0.8772
+    ],
+    "z": [
+     0.0917,
+     0.8724,
+     -0.48
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.3087,
+    1.5038
+   ],
+   "center": [
+    -0.0,
+    0.1259,
+    0.0816
+   ],
+   "size": [
+    0.7674,
+    0.1396,
+    0.2145
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0523,
+     -0.9986
+    ],
+    "z": [
+     0.0,
+     0.9986,
+     -0.0523
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.2913,
+    1.9867,
+    1.0758
+   ],
+   "center": [
+    0.2764,
+    -0.0434,
+    -0.0809
+   ],
+   "size": [
+    0.4749,
+    0.1775,
+    0.2579
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_EarL",
+   "axes": {
+    "x": [
+     0.9806,
+     -0.1462,
+     -0.1303
+    ],
+    "y": [
+     -0.1392,
+     -0.0518,
+     -0.9889
+    ],
+    "z": [
+     0.1378,
+     0.9879,
+     -0.0712
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.2913,
+    1.9867,
+    1.0758
+   ],
+   "center": [
+    -0.2764,
+    -0.0434,
+    -0.0809
+   ],
+   "size": [
+    0.4749,
+    0.1775,
+    0.2579
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_EarR",
+   "axes": {
+    "x": [
+     0.9806,
+     0.1462,
+     0.1303
+    ],
+    "y": [
+     0.1392,
+     -0.0518,
+     -0.9889
+    ],
+    "z": [
+     -0.1378,
+     0.9879,
+     -0.0712
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.6052,
+    1.4076
+   ],
+   "center": [
+    0.0,
+    -0.0249,
+    0.2176
+   ],
+   "size": [
+    0.364,
+    0.267,
+    0.6566
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0523,
+     -0.9986
+    ],
+    "z": [
+     0.0,
+     0.9986,
+     0.0523
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.6749,
+    0.6601,
+    -1.0807
+   ],
+   "center": [
+    0.019,
+    -0.1811,
+    0.1133
+   ],
+   "size": [
+    0.2734,
+    0.5605,
+    0.4555
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkMowerRam_ShinBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.1045,
+     0.0
+    ],
+    "y": [
+     0.0552,
+     -0.5254,
+     -0.8491
+    ],
+    "z": [
+     -0.0888,
+     0.8444,
+     -0.5283
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.6749,
+    0.6601,
+    -1.0807
+   ],
+   "center": [
+    -0.019,
+    -0.1811,
+    0.1133
+   ],
+   "size": [
+    0.2734,
+    0.5605,
+    0.4555
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkMowerRam_ShinBR",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     -0.0552,
+     -0.5254,
+     -0.8491
+    ],
+    "z": [
+     0.0888,
+     0.8444,
+     -0.5283
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.6741,
+    0.6676,
+    0.9121
+   ],
+   "center": [
+    0.0194,
+    -0.1842,
+    -0.1081
+   ],
+   "size": [
+    0.2738,
+    0.5626,
+    0.4464
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkMowerRam_LowerFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.1045,
+     0.0
+    ],
+    "y": [
+     -0.0527,
+     0.5013,
+     -0.8637
+    ],
+    "z": [
+     -0.0903,
+     0.8589,
+     0.5041
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.6741,
+    0.6676,
+    0.9121
+   ],
+   "center": [
+    -0.0194,
+    -0.1842,
+    -0.1081
+   ],
+   "size": [
+    0.2738,
+    0.5626,
+    0.4464
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkMowerRam_LowerFR",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0527,
+     0.5013,
+     -0.8637
+    ],
+    "z": [
+     0.0903,
+     0.8589,
+     0.5041
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.721,
+    0.221,
+    -0.806
+   ],
+   "center": [
+    0.0048,
+    -0.0625,
+    0.0418
+   ],
+   "size": [
+    0.3286,
+    0.3171,
+    0.3354
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_FootBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.721,
+    0.221,
+    -0.806
+   ],
+   "center": [
+    -0.0048,
+    -0.0625,
+    0.0418
+   ],
+   "size": [
+    0.3286,
+    0.3171,
+    0.3354
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_FootBR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.721,
+    0.221,
+    0.65
+   ],
+   "center": [
+    0.0048,
+    -0.0625,
+    0.0418
+   ],
+   "size": [
+    0.3286,
+    0.3171,
+    0.3354
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_PawFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.721,
+    0.221,
+    0.65
+   ],
+   "center": [
+    -0.0048,
+    -0.0625,
+    0.0418
+   ],
+   "size": [
+    0.3286,
+    0.3171,
+    0.3354
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkMowerRam_PawFR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 3008,
+  "budget": 3500,
+  "by_part": {
+   "Body": 1338,
+   "Head": 766,
+   "Starter": 22,
+   "Tail": 68,
+   "ThighBL": 78,
+   "ThighBR": 78,
+   "UpperFL": 78,
+   "UpperFR": 78,
+   "Brow": 24,
+   "EarL": 12,
+   "EarR": 12,
+   "Jaw": 22,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 80,
+   "FootBR": 80,
+   "PawFL": 80,
+   "PawFR": 80
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.1639,
+   2.1333
+  ],
+  "offset": [
+   0.0,
+   0.4999,
+   1.0933
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 7753,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 3008
+  }
+ ],
+ "decals_to_maps": 11,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 9,
+ "joints": {
+  "hip_FL": [
+   0.624,
+   1.144,
+   0.65
+  ],
+  "knee_FL": [
+   0.6741,
+   0.6676,
+   0.9121
+  ],
+  "ankle_FL": [
+   0.721,
+   0.221,
+   0.65
+  ],
+  "toe_FL": [
+   0.7414,
+   0.091,
+   0.8439
+  ],
+  "hip_FR": [
+   -0.624,
+   1.144,
+   0.65
+  ],
+  "knee_FR": [
+   -0.6741,
+   0.6676,
+   0.9121
+  ],
+  "ankle_FR": [
+   -0.721,
+   0.221,
+   0.65
+  ],
+  "toe_FR": [
+   -0.7414,
+   0.091,
+   0.8439
+  ],
+  "hip_BL": [
+   0.624,
+   1.144,
+   -0.78
+  ],
+  "knee_BL": [
+   0.6749,
+   0.6601,
+   -1.0807
+  ],
+  "ankle_BL": [
+   0.721,
+   0.221,
+   -0.806
+  ],
+  "toe_BL": [
+   0.7414,
+   0.091,
+   -0.6121
+  ],
+  "hip_BR": [
+   -0.624,
+   1.144,
+   -0.78
+  ],
+  "knee_BR": [
+   -0.6749,
+   0.6601,
+   -1.0807
+  ],
+  "ankle_BR": [
+   -0.721,
+   0.221,
+   -0.806
+  ],
+  "toe_BR": [
+   -0.7414,
+   0.091,
+   -0.6121
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkMowerRam.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkMowerRam_color.png",
+  "normal": "assets/textures/monsters/junk/JunkMowerRam_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.09776
+ },
+ "uv": {
+  "uv_fill": 0.611,
+  "texels_per_stud": 90.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 122.6,
+ "warnings": []
+}

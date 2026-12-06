@@ -1,0 +1,1155 @@
+{
+ "id": "JunkBarrelBeetle",
+ "name_ru": "Бочка-жук",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_barrel_beetle.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ElytraL",
+  "ElytraR",
+  "FemurL1",
+  "FemurL2",
+  "FemurL3",
+  "FemurR1",
+  "FemurR2",
+  "FemurR3",
+  "Head",
+  "TibiaL1",
+  "TibiaL2",
+  "TibiaL3",
+  "TibiaR1",
+  "TibiaR2",
+  "TibiaR3",
+  "AntennaL",
+  "AntennaR",
+  "Brow",
+  "Jaw"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.15,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1398,
+    0.0
+   ],
+   "size": [
+    2.0077,
+    1.7289,
+    2.2
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ElytraL": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.05,
+    1.1
+   ],
+   "center": [
+    0.4949,
+    -0.4051,
+    -1.1
+   ],
+   "size": [
+    1.018,
+    1.018,
+    2.2
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_ElytraL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "ElytraR": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.05,
+    1.1
+   ],
+   "center": [
+    -0.4949,
+    -0.4051,
+    -1.1
+   ],
+   "size": [
+    1.018,
+    1.018,
+    2.2
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_ElytraR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "FemurL1": {
+   "parent": "Body",
+   "pivot": [
+    0.7,
+    0.73,
+    0.72
+   ],
+   "center": [
+    0.2314,
+    0.141,
+    0.1506
+   ],
+   "size": [
+    0.6481,
+    0.4602,
+    0.5184
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_FemurL1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurL2": {
+   "parent": "Body",
+   "pivot": [
+    0.8,
+    0.73,
+    0.0
+   ],
+   "center": [
+    0.263,
+    0.1641,
+    0.0
+   ],
+   "size": [
+    0.6318,
+    0.498,
+    0.2
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_FemurL2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurL3": {
+   "parent": "Body",
+   "pivot": [
+    0.7,
+    0.73,
+    -0.72
+   ],
+   "center": [
+    0.234,
+    0.1424,
+    -0.145
+   ],
+   "size": [
+    0.6516,
+    0.4625,
+    0.5085
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_FemurL3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR1": {
+   "parent": "Body",
+   "pivot": [
+    -0.7,
+    0.73,
+    0.72
+   ],
+   "center": [
+    -0.2314,
+    0.141,
+    0.1506
+   ],
+   "size": [
+    0.6481,
+    0.4602,
+    0.5184
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_FemurR1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR2": {
+   "parent": "Body",
+   "pivot": [
+    -0.8,
+    0.73,
+    0.0
+   ],
+   "center": [
+    -0.263,
+    0.1641,
+    0.0
+   ],
+   "size": [
+    0.6318,
+    0.498,
+    0.2
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_FemurR2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FemurR3": {
+   "parent": "Body",
+   "pivot": [
+    -0.7,
+    0.73,
+    -0.72
+   ],
+   "center": [
+    -0.234,
+    0.1424,
+    -0.145
+   ],
+   "size": [
+    0.6516,
+    0.4625,
+    0.5085
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_FemurR3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.05,
+    1.1
+   ],
+   "center": [
+    0.0,
+    0.01,
+    0.4025
+   ],
+   "size": [
+    1.24,
+    1.02,
+    1.005
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL1": {
+   "parent": "FemurL1",
+   "pivot": [
+    1.1628,
+    1.0121,
+    1.0211
+   ],
+   "center": [
+    0.2013,
+    -0.4285,
+    0.0498
+   ],
+   "size": [
+    0.645,
+    1.1571,
+    0.3421
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkBarrelBeetle_TibiaL1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL2": {
+   "parent": "FemurL2",
+   "pivot": [
+    1.3259,
+    1.0583,
+    0.0
+   ],
+   "center": [
+    0.1197,
+    -0.4516,
+    0.0
+   ],
+   "size": [
+    0.4818,
+    1.2033,
+    0.2425
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBarrelBeetle_TibiaL2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaL3": {
+   "parent": "FemurL3",
+   "pivot": [
+    1.1681,
+    1.0149,
+    -1.01
+   ],
+   "center": [
+    0.1986,
+    -0.4299,
+    -0.0453
+   ],
+   "size": [
+    0.6397,
+    1.1599,
+    0.3332
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBarrelBeetle_TibiaL3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR1": {
+   "parent": "FemurR1",
+   "pivot": [
+    -1.1628,
+    1.0121,
+    1.0211
+   ],
+   "center": [
+    -0.2013,
+    -0.4285,
+    0.0498
+   ],
+   "size": [
+    0.645,
+    1.1571,
+    0.3421
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkBarrelBeetle_TibiaR1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR2": {
+   "parent": "FemurR2",
+   "pivot": [
+    -1.3259,
+    1.0583,
+    0.0
+   ],
+   "center": [
+    -0.1197,
+    -0.4516,
+    0.0
+   ],
+   "size": [
+    0.4818,
+    1.2033,
+    0.2425
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBarrelBeetle_TibiaR2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TibiaR3": {
+   "parent": "FemurR3",
+   "pivot": [
+    -1.1681,
+    1.0149,
+    -1.01
+   ],
+   "center": [
+    -0.1986,
+    -0.4299,
+    -0.0453
+   ],
+   "size": [
+    0.6397,
+    1.1599,
+    0.3332
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkBarrelBeetle_TibiaR3",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "AntennaL": {
+   "parent": "Head",
+   "pivot": [
+    0.18,
+    1.54,
+    1.4
+   ],
+   "center": [
+    0.2454,
+    0.5273,
+    0.3363
+   ],
+   "size": [
+    0.6273,
+    1.0825,
+    0.808
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_AntennaL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "AntennaR": {
+   "parent": "Head",
+   "pivot": [
+    -0.18,
+    1.54,
+    1.4
+   ],
+   "center": [
+    -0.2454,
+    0.5273,
+    0.3363
+   ],
+   "size": [
+    0.6273,
+    1.0825,
+    0.808
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_AntennaR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.354,
+    1.6831
+   ],
+   "center": [
+    -0.0,
+    0.221,
+    0.1169
+   ],
+   "size": [
+    0.9704,
+    0.1293,
+    0.32
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    0.73,
+    1.66
+   ],
+   "center": [
+    0.0,
+    -0.1356,
+    0.2588
+   ],
+   "size": [
+    0.8052,
+    0.1958,
+    0.6783
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkBarrelBeetle_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     0.1392
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2366,
+  "budget": 3500,
+  "by_part": {
+   "Body": 676,
+   "ElytraL": 204,
+   "ElytraR": 204,
+   "FemurL1": 12,
+   "FemurL2": 12,
+   "FemurL3": 12,
+   "FemurR1": 12,
+   "FemurR2": 12,
+   "FemurR3": 12,
+   "Head": 290,
+   "TibiaL1": 104,
+   "TibiaL2": 104,
+   "TibiaL3": 104,
+   "TibiaR1": 104,
+   "TibiaR2": 104,
+   "TibiaR3": 104,
+   "AntennaL": 100,
+   "AntennaR": 100,
+   "Brow": 24,
+   "Jaw": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   1.25,
+   2.08
+  ],
+  "offset": [
+   0.0,
+   0.2,
+   0.98
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5284,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2366
+  }
+ ],
+ "decals_to_maps": 17,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 48,
+ "joints": {
+  "HipL1": [
+   0.7,
+   0.73,
+   0.72
+  ],
+  "KneeL1": [
+   1.1628,
+   1.0121,
+   1.0211
+  ],
+  "AnkleL1": [
+   1.3991,
+   0.2952,
+   1.1097
+  ],
+  "FootL1": [
+   1.48,
+   0.05,
+   1.14
+  ],
+  "HipL2": [
+   0.8,
+   0.73,
+   0.0
+  ],
+  "KneeL2": [
+   1.3259,
+   1.0583,
+   0.0
+  ],
+  "AnkleL2": [
+   1.4407,
+   0.307,
+   0.0
+  ],
+  "FootL2": [
+   1.48,
+   0.05,
+   0.0
+  ],
+  "HipL3": [
+   0.7,
+   0.73,
+   -0.72
+  ],
+  "KneeL3": [
+   1.1681,
+   1.0149,
+   -1.01
+  ],
+  "AnkleL3": [
+   1.4005,
+   0.296,
+   -1.092
+  ],
+  "FootL3": [
+   1.48,
+   0.05,
+   -1.12
+  ],
+  "HipR1": [
+   -0.7,
+   0.73,
+   0.72
+  ],
+  "KneeR1": [
+   -1.1628,
+   1.0121,
+   1.0211
+  ],
+  "AnkleR1": [
+   -1.3991,
+   0.2952,
+   1.1097
+  ],
+  "FootR1": [
+   -1.48,
+   0.05,
+   1.14
+  ],
+  "HipR2": [
+   -0.8,
+   0.73,
+   0.0
+  ],
+  "KneeR2": [
+   -1.3259,
+   1.0583,
+   0.0
+  ],
+  "AnkleR2": [
+   -1.4407,
+   0.307,
+   0.0
+  ],
+  "FootR2": [
+   -1.48,
+   0.05,
+   0.0
+  ],
+  "HipR3": [
+   -0.7,
+   0.73,
+   -0.72
+  ],
+  "KneeR3": [
+   -1.1681,
+   1.0149,
+   -1.01
+  ],
+  "AnkleR3": [
+   -1.4005,
+   0.296,
+   -1.092
+  ],
+  "FootR3": [
+   -1.48,
+   0.05,
+   -1.12
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkBarrelBeetle.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkBarrelBeetle_color.png",
+  "normal": "assets/textures/monsters/junk/JunkBarrelBeetle_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.05059
+ },
+ "uv": {
+  "uv_fill": 0.522,
+  "texels_per_stud": 78.7,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 108.8,
+ "warnings": [],
+ "wing_run": 0.25
+}

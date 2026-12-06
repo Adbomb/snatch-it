@@ -1,0 +1,1069 @@
+{
+ "id": "JunkPianoDachshund",
+ "name_ru": "Пианино-такса",
+ "rarity": "Epic",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_piano_dachshund.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Lid",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "EarL",
+  "EarR",
+  "Jaw",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.06,
+    -0.2
+   ],
+   "center": [
+    -0.0075,
+    -0.21,
+    -0.0525
+   ],
+   "size": [
+    1.365,
+    1.22,
+    2.295
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.05,
+    0.95
+   ],
+   "center": [
+    0.0,
+    0.32,
+    0.385
+   ],
+   "size": [
+    0.88,
+    0.9,
+    1.27
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lid": {
+   "parent": "Body",
+   "pivot": [
+    -0.64,
+    1.4,
+    0.0
+   ],
+   "center": [
+    0.64,
+    0.03,
+    -0.4329
+   ],
+   "size": [
+    1.33,
+    0.06,
+    1.8659
+   ],
+   "role": "stand",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_Lid",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.15,
+    1.12,
+    -1.36
+   ],
+   "center": [
+    -0.0,
+    0.4415,
+    -0.0997
+   ],
+   "size": [
+    0.1,
+    0.9768,
+    0.2893
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.9781,
+     -0.2079
+    ],
+    "z": [
+     0.0,
+     0.2079,
+     0.9781
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    0.76,
+    -0.9
+   ],
+   "center": [
+    0.01,
+    -0.1482,
+    -0.0992
+   ],
+   "size": [
+    0.41,
+    0.6405,
+    0.5574
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_ThighBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     -0.0844,
+     0.6005,
+     -0.7952
+    ],
+    "z": [
+     -0.1107,
+     0.7875,
+     0.6064
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    0.76,
+    -0.9
+   ],
+   "center": [
+    -0.01,
+    -0.1482,
+    -0.0992
+   ],
+   "size": [
+    0.41,
+    0.6405,
+    0.5574
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_ThighBR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     0.0844,
+     0.6005,
+     -0.7952
+    ],
+    "z": [
+     0.1107,
+     0.7875,
+     0.6064
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    0.76,
+    0.45
+   ],
+   "center": [
+    0.01,
+    -0.1519,
+    0.1032
+   ],
+   "size": [
+    0.3885,
+    0.6331,
+    0.5494
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_UpperFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     0.0844,
+     -0.6005,
+     -0.7952
+    ],
+    "z": [
+     -0.1107,
+     0.7875,
+     -0.6064
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    0.76,
+    0.45
+   ],
+   "center": [
+    -0.01,
+    -0.1519,
+    0.1032
+   ],
+   "size": [
+    0.3885,
+    0.6331,
+    0.5494
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_UpperFR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     -0.0844,
+     -0.6005,
+     -0.7952
+    ],
+    "z": [
+     0.1107,
+     0.7875,
+     -0.6064
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.3809,
+    1.5864,
+    1.0623
+   ],
+   "center": [
+    0.1312,
+    -0.3583,
+    -0.0323
+   ],
+   "size": [
+    0.1747,
+    0.9268,
+    0.36
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_EarL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.1045,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.1045,
+     0.9945,
+     0.0
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.3809,
+    1.5864,
+    1.0623
+   ],
+   "center": [
+    -0.1312,
+    -0.3583,
+    -0.0323
+   ],
+   "size": [
+    0.1747,
+    0.9268,
+    0.36
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_EarR",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1045,
+     0.9945,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.0,
+    1.22
+   ],
+   "center": [
+    0.0,
+    -0.1589,
+    0.376
+   ],
+   "size": [
+    0.72,
+    0.3771,
+    0.8539
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1736,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     0.9848,
+     0.1736
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.4443,
+    0.445,
+    -1.1425
+   ],
+   "center": [
+    0.0307,
+    -0.1331,
+    0.1009
+   ],
+   "size": [
+    0.2768,
+    0.4484,
+    0.3991
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkPianoDachshund_ShinBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     0.0815,
+     -0.5799,
+     -0.8106
+    ],
+    "z": [
+     -0.1128,
+     0.8027,
+     -0.5856
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.4443,
+    0.445,
+    -1.1425
+   ],
+   "center": [
+    -0.0307,
+    -0.1331,
+    0.1009
+   ],
+   "size": [
+    0.2768,
+    0.4484,
+    0.3991
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkPianoDachshund_ShinBR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     -0.0815,
+     -0.5799,
+     -0.8106
+    ],
+    "z": [
+     0.1128,
+     0.8027,
+     -0.5856
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.5443,
+    0.445,
+    0.6925
+   ],
+   "center": [
+    0.0307,
+    -0.1331,
+    -0.1009
+   ],
+   "size": [
+    0.2768,
+    0.4484,
+    0.3991
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkPianoDachshund_LowerFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     -0.0815,
+     0.5799,
+     -0.8106
+    ],
+    "z": [
+     -0.1128,
+     0.8027,
+     0.5856
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.5443,
+    0.445,
+    0.6925
+   ],
+   "center": [
+    -0.0307,
+    -0.1331,
+    -0.1009
+   ],
+   "size": [
+    0.2768,
+    0.4484,
+    0.3991
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkPianoDachshund_LowerFR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     0.0815,
+     0.5799,
+     -0.8106
+    ],
+    "z": [
+     0.1128,
+     0.8027,
+     0.5856
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.4871,
+    0.14,
+    -0.92
+   ],
+   "center": [
+    0.0047,
+    -0.0238,
+    0.0717
+   ],
+   "size": [
+    0.3423,
+    0.2324,
+    0.4229
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_FootBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.4871,
+    0.14,
+    -0.92
+   ],
+   "center": [
+    -0.0047,
+    -0.0238,
+    0.0717
+   ],
+   "size": [
+    0.3423,
+    0.2324,
+    0.4229
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_FootBR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.5871,
+    0.14,
+    0.47
+   ],
+   "center": [
+    0.0047,
+    -0.0238,
+    0.0717
+   ],
+   "size": [
+    0.3423,
+    0.2324,
+    0.4229
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_PawFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.5871,
+    0.14,
+    0.47
+   ],
+   "center": [
+    -0.0047,
+    -0.0238,
+    0.0717
+   ],
+   "size": [
+    0.3423,
+    0.2324,
+    0.4229
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkPianoDachshund_PawFR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1833,
+  "budget": 3500,
+  "by_part": {
+   "Body": 271,
+   "Head": 238,
+   "Lid": 32,
+   "Tail": 22,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "EarL": 62,
+   "EarR": 84,
+   "Jaw": 224,
+   "ShinBL": 50,
+   "ShinBR": 50,
+   "LowerFL": 50,
+   "LowerFR": 50,
+   "FootBL": 98,
+   "FootBR": 108,
+   "PawFL": 98,
+   "PawFR": 108
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   1.48,
+   2.08
+  ],
+  "offset": [
+   0.0,
+   0.43,
+   1.13
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4632,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1833
+  }
+ ],
+ "decals_to_maps": 23,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 9,
+ "joints": {
+  "hip_FL": [
+   0.5,
+   0.76,
+   0.45
+  ],
+  "knee_FL": [
+   0.5443,
+   0.445,
+   0.6925
+  ],
+  "ankle_FL": [
+   0.5871,
+   0.14,
+   0.47
+  ],
+  "toe_FL": [
+   0.6133,
+   0.04,
+   0.7186
+  ],
+  "hip_FR": [
+   -0.5,
+   0.76,
+   0.45
+  ],
+  "knee_FR": [
+   -0.5443,
+   0.445,
+   0.6925
+  ],
+  "ankle_FR": [
+   -0.5871,
+   0.14,
+   0.47
+  ],
+  "toe_FR": [
+   -0.6133,
+   0.04,
+   0.7186
+  ],
+  "hip_BL": [
+   0.4,
+   0.76,
+   -0.9
+  ],
+  "knee_BL": [
+   0.4443,
+   0.445,
+   -1.1425
+  ],
+  "ankle_BL": [
+   0.4871,
+   0.14,
+   -0.92
+  ],
+  "toe_BL": [
+   0.5133,
+   0.04,
+   -0.6714
+  ],
+  "hip_BR": [
+   -0.4,
+   0.76,
+   -0.9
+  ],
+  "knee_BR": [
+   -0.4443,
+   0.445,
+   -1.1425
+  ],
+  "ankle_BR": [
+   -0.4871,
+   0.14,
+   -0.92
+  ],
+  "toe_BR": [
+   -0.5133,
+   0.04,
+   -0.6714
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkPianoDachshund.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkPianoDachshund_color.png",
+  "normal": "assets/textures/monsters/junk/JunkPianoDachshund_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.02832
+ },
+ "uv": {
+  "uv_fill": 0.603,
+  "texels_per_stud": 118.2,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 100.3,
+ "warnings": []
+}

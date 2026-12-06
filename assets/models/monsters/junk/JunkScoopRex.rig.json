@@ -1,0 +1,850 @@
+{
+ "id": "JunkScoopRex",
+ "name_ru": "Ковш-тираннозавр",
+ "rarity": "Epic",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_scoop_rex.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmUpperL",
+  "ArmUpperR",
+  "Neck",
+  "Tail1",
+  "ThighL",
+  "ThighR",
+  "Head",
+  "Tail2",
+  "ShinL",
+  "ShinR",
+  "Brow",
+  "Jaw",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.6,
+    -0.15
+   ],
+   "center": [
+    0.0,
+    0.3908,
+    0.05
+   ],
+   "size": [
+    1.39,
+    1.6859,
+    1.5
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    0.42,
+    1.72,
+    0.42
+   ],
+   "center": [
+    -0.0,
+    -0.1303,
+    0.3044
+   ],
+   "size": [
+    0.18,
+    0.4572,
+    0.7938
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_ArmUpperL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.2588,
+     -0.9659
+    ],
+    "z": [
+     0.0,
+     0.9659,
+     -0.2588
+    ]
+   }
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    -0.42,
+    1.72,
+    0.42
+   ],
+   "center": [
+    -0.0,
+    -0.1303,
+    0.3044
+   ],
+   "size": [
+    0.18,
+    0.4572,
+    0.7938
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_ArmUpperR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.2588,
+     -0.9659
+    ],
+    "z": [
+     0.0,
+     0.9659,
+     -0.2588
+    ]
+   }
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.0,
+    0.3
+   ],
+   "center": [
+    0.0,
+    0.13,
+    0.0464
+   ],
+   "size": [
+    0.66,
+    0.6147,
+    0.6272
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Neck",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail1": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.78,
+    -0.62
+   ],
+   "center": [
+    0.0,
+    0.0302,
+    -0.253
+   ],
+   "size": [
+    0.88,
+    0.6756,
+    0.7844
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Tail1",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    1.35,
+    -0.25
+   ],
+   "center": [
+    0.0146,
+    -0.2065,
+    0.1096
+   ],
+   "size": [
+    0.7093,
+    0.9669,
+    0.834
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.5688,
+     -0.8225
+    ],
+    "z": [
+     0.0,
+     0.8225,
+     -0.5688
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    1.35,
+    -0.25
+   ],
+   "center": [
+    -0.0146,
+    -0.2065,
+    0.1096
+   ],
+   "size": [
+    0.7093,
+    0.9669,
+    0.834
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.5688,
+     -0.8225
+    ],
+    "z": [
+     0.0,
+     0.8225,
+     -0.5688
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    2.3,
+    0.45
+   ],
+   "center": [
+    0.0,
+    0.24,
+    0.635
+   ],
+   "size": [
+    0.92,
+    0.72,
+    1.33
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail2": {
+   "parent": "Tail1",
+   "pivot": [
+    0.0,
+    1.8105,
+    -1.1993
+   ],
+   "center": [
+    0.0,
+    0.0439,
+    -0.2706
+   ],
+   "size": [
+    0.62,
+    0.447,
+    0.6165
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Tail2",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1045,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     0.9945,
+     0.1045
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.4,
+    0.7578,
+    0.1596
+   ],
+   "center": [
+    -0.0,
+    -0.2439,
+    -0.2648
+   ],
+   "size": [
+    0.3,
+    0.6396,
+    0.6604
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkScoopRex_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.7355,
+     -0.6775
+    ],
+    "z": [
+     0.0,
+     0.6775,
+     0.7355
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.4,
+    0.7578,
+    0.1596
+   ],
+   "center": [
+    0.0,
+    -0.2439,
+    -0.2648
+   ],
+   "size": [
+    0.3,
+    0.6396,
+    0.6604
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkScoopRex_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.7355,
+     -0.6775
+    ],
+    "z": [
+     0.0,
+     0.6775,
+     0.7355
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.8086,
+    0.9623
+   ],
+   "center": [
+    -0.0,
+    0.1364,
+    -0.0623
+   ],
+   "size": [
+    0.9469,
+    0.1197,
+    0.26
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.12,
+    0.62
+   ],
+   "center": [
+    0.0,
+    -0.2146,
+    0.566
+   ],
+   "size": [
+    1.04,
+    0.5648,
+    1.2675
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     0.1392
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.4,
+    0.27,
+    -0.37
+   ],
+   "center": [
+    0.0278,
+    -0.08,
+    0.2547
+   ],
+   "size": [
+    0.513,
+    0.38,
+    1.0008
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_FootL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.4,
+    0.27,
+    -0.37
+   ],
+   "center": [
+    -0.0278,
+    -0.08,
+    0.2547
+   ],
+   "size": [
+    0.513,
+    0.38,
+    1.0008
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkScoopRex_FootR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1516,
+  "budget": 3500,
+  "by_part": {
+   "Body": 228,
+   "ArmUpperL": 52,
+   "ArmUpperR": 52,
+   "Neck": 96,
+   "Tail1": 90,
+   "ThighL": 118,
+   "ThighR": 118,
+   "Head": 190,
+   "Tail2": 60,
+   "ShinL": 38,
+   "ShinR": 38,
+   "Brow": 24,
+   "Jaw": 140,
+   "FootL": 136,
+   "FootR": 136
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.45,
+   1.95
+  ],
+  "offset": [
+   0.0,
+   0.15,
+   1.5
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4614,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1516
+  }
+ ],
+ "decals_to_maps": 46,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 7,
+ "joints": {
+  "shoulder_L": [
+   0.42,
+   1.72,
+   0.42
+  ],
+  "shoulder_R": [
+   -0.42,
+   1.72,
+   0.42
+  ],
+  "hip_L": [
+   0.4,
+   1.35,
+   -0.25
+  ],
+  "knee_L": [
+   0.4,
+   0.7578,
+   0.1596
+  ],
+  "ankle_L": [
+   0.4,
+   0.27,
+   -0.37
+  ],
+  "toe_L": [
+   0.4974,
+   0.12,
+   0.3232
+  ],
+  "hip_R": [
+   -0.4,
+   1.35,
+   -0.25
+  ],
+  "knee_R": [
+   -0.4,
+   0.7578,
+   0.1596
+  ],
+  "ankle_R": [
+   -0.4,
+   0.27,
+   -0.37
+  ],
+  "toe_R": [
+   -0.4974,
+   0.12,
+   0.3232
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkScoopRex.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkScoopRex_color.png",
+  "normal": "assets/textures/monsters/junk/JunkScoopRex_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.04961
+ },
+ "uv": {
+  "uv_fill": 0.602,
+  "texels_per_stud": 110.3,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.7,
+ "warnings": []
+}

@@ -258,6 +258,7 @@ SPECS = {
 
     # Свалка, пачка 2 (Э3, D83 п.8): так же — шарниры модуля («local»), веки, брови и уши — «in».
     # "pop": части, которые в клипах выскакивают вверх (тосты из щелей).
+    # "wing_run": доля взмаха крыльев (роль wing) на бегу, по умолчанию 1 (створки-надкрылья жука — дребезг, D91).
 # "hinge": часть → ось её поворота в клипах (clips_rig.py): буква — ось детали (Art.transform в покое: челюсть и
     # голова, повёрнутые в покое вбок), кортеж — ось сцены Blender (крылья: подъём вокруг y, отвод вокруг z)
     "JunkBoxCat": {
@@ -1089,6 +1090,8 @@ def write_rig(rig, order, parts, eye, tris, extra):
                                   "(+Z модели) и на 15° вниз, как кадр pov концепта"}
     else:
         warn("build не вернул eye — EyeCam не записан")
+    if "wing_run" in SPEC:  # clips_rig.py: доля взмаха крыльев на бегу
+        out["wing_run"] = SPEC["wing_run"]
     out.update(extra)
     out["warnings"] = WARN
     path = os.path.join(MODELS, f"{ID}.rig.json")
