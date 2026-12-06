@@ -22,14 +22,73 @@ local CaptureScene = require(Shared:WaitForChild("CaptureScene")) :: any
 local Steam = (require(Config:WaitForChild("CaptureVfx")) :: any).Steam
 
 local G = (GameConfig.Throw :: any).Show.Scene.Gesture
+local FRAME = (GameConfig.Throw :: any).Show.Scene.Frame
 
 local CaptureGesture = {}
 
 export type Gesture = {
 	Step: (self: Gesture, dt: number) -> (number, number),
 	Apply: (self: Gesture, camera: Vector3, weight: number?) -> (),
+	Reach: (self: Gesture) -> { Vector3 },
 	kind: string,
 }
+
+-- Рамка видимых деталей модели в осях её корня (D92 п. 2: кадр такта и карточки) — по суставам: деталь =
+-- деталь-родитель · C0 · Transform · добавка · C1⁻¹; сами детали не двигаются (позу читаем из Transform, их CFrame
+-- может отставать на кадр). add(сустав, рамка сустава до добавки) — добавка жеста к Transform; nil — поза как есть.
+-- points — сюда же складываются углы деталей (оси корня): по ним кадр проверяет, что жест не вылез.
+function CaptureGesture.Bounds(
+	model: Model,
+	add: ((Motor6D, CFrame) -> CFrame)?,
+	points: { Vector3 }?
+): (Vector3, Vector3)
+	local root = model.PrimaryPart
+	local base = if root then root.CFrame else model:GetPivot()
+	local parentOf: { [BasePart]: Motor6D } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Motor6D") and d.Part0 and d.Part1 then
+			parentOf[d.Part1 :: BasePart] = d
+		end
+	end
+	local world: { [BasePart]: CFrame } = {}
+	local function at(p: BasePart, depth: number): CFrame
+		local known = world[p]
+		if known then
+			return known
+		end
+		local motor = parentOf[p]
+		local cf = p.CFrame
+		if motor and depth < 64 then
+			local frame = at(motor.Part0 :: BasePart, depth + 1) * motor.C0 * motor.Transform
+			local extra = if add then add(motor, frame) else CFrame.identity
+			cf = frame * extra * motor.C1:Inverse()
+		end
+		world[p] = cf
+		return cf
+	end
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d ~= root and d.Transparency < 0.99 then
+			local cf, half = at(d, 0), d.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local q = base:PointToObjectSpace(cf:PointToWorldSpace(half * Vector3.new(sx, sy, sz)))
+						lo, hi = lo:Min(q), hi:Max(q)
+						if points then
+							table.insert(points, q)
+						end
+					end
+				end
+			end
+		end
+	end
+	if lo.X > hi.X then
+		local _, size = model:GetBoundingBox()
+		return -size / 2, size / 2
+	end
+	return lo, hi
+end
 
 local function smooth(t: number): number
 	local x = math.clamp(t, 0, 1)
@@ -493,6 +552,53 @@ function CaptureGesture.New(
 			fired = true
 			fire(camera)
 		end
+	end
+
+	-- Весь ход жеста в осях корня (D92 п. 2) — углы видимых деталей: поза такта как есть плюс жест в FRAME.Samples
+	-- мигах своего времени (раскрутка Spin не меняет места — вращение вокруг своей оси); голова к камере не
+	-- учитывается. Звать после Joints:Pose и до Apply (в Transform — только поза).
+	function self.Reach(_self: Gesture): { Vector3 }
+		local points: { Vector3 } = {}
+		CaptureGesture.Bounds(model, nil, points)
+		local function grow(add: (Motor6D, CFrame) -> CFrame)
+			CaptureGesture.Bounds(model, add, points)
+		end
+		local scale = model:GetScale()
+		if moves then
+			local last = 0
+			for _, m in moves do
+				last = math.max(last, (m.At or 0) + (m.Len or 0))
+			end
+			for k = 1, FRAME.Samples do
+				local c = last * k / FRAME.Samples
+				grow(function(motor: Motor6D, _frame: CFrame): CFrame
+					local extra = CFrame.identity
+					for _, m in moves do
+						if m.Motor == motor.Name and m.Shape ~= "Spin" then
+							local angle, share = moveAt(m, c, 0)
+							local move = if m.Shift then CFrame.new(m.Shift * scale * share) else CFrame.identity
+							local rot = if m.Axis and angle ~= 0
+								then CFrame.fromAxisAngle(m.Axis.Unit, angle)
+								else CFrame.identity
+							extra = extra * move * rot
+						end
+					end
+					return extra
+				end)
+			end
+		elseif gag and gag.Motor then
+			local right = (facing()).RightVector
+			grow(function(motor: Motor6D, frame: CFrame): CFrame
+				if motor.Name ~= gag.Motor then
+					return CFrame.identity
+				end
+				local move = if gag.Pop
+					then CFrame.new(frame:VectorToObjectSpace(Vector3.new(0, gag.Pop * scale, 0)))
+					else CFrame.identity
+				return move * CFrame.fromAxisAngle(frame:VectorToObjectSpace(right), math.rad(gag.Angle))
+			end)
+		end
+		return points
 	end
 
 	return (self :: any) :: Gesture

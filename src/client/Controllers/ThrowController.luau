@@ -1474,10 +1474,19 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 		-- полное шоу (владелец 2026-11-29): объёмные лучи-прожекторы за существом, большой взрыв частиц цвета
 		-- редкости, камера отскакивает назад; D79 — число лучей и вращение по ступени (CaptureVfx.Grade)
 		local color = showColor(r)
+		-- D92 п. 3: лучи — за монстром от камеры карточки, не сквозь него (ленты поверх модели её перекрашивали)
+		local toEye = D79.arm(C.CardEye - C.CardLook)
+		local away = Vector3.new(-toEye.X, 0, -toEye.Z)
+		away = if away.Magnitude > 1e-3 then away.Unit else Vector3.new(0, 0, -1)
+		local radius = 0
+		if monster then
+			local _, size = visibleBox(monster :: Model)
+			radius = Vector2.new(size.X, size.Z).Magnitude / 2
+		end
 		local rays = D79.Grade.Rays(
 			effects(),
-			stop + Vector3.new(0, 0.3, -0.6),
-			Vector3.new(0, 0, -1),
+			stop + Vector3.new(0, 0.3, 0) + away * (radius + Epic.SpotGap),
+			away,
 			color,
 			Epic.SpotHeight,
 			Show.Card + 1.2,
@@ -1929,6 +1938,110 @@ function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Ve
 	return lookAt + CFrame.Angles(0, yaw * s.viewSign * w, 0):VectorToWorldSpace(arm)
 end
 
+-- Рамки кадра такта и карточки (D92 п. 2) в осях корня монстра: s.body — рамка монстра в позе такта, s.reach —
+-- углы видимых деталей по всему ходу жеста (без жеста — в позе). Один раз, после Joints:Pose и до Gesture:Apply.
+function D79.measure(s: any)
+	if s.body or not monster then
+		return
+	end
+	if s.gesture then
+		s.body = { D79.Gesture.Bounds(monster :: Model) }
+		s.reach = s.gesture:Reach()
+	else
+		local points = {}
+		s.body = { D79.Gesture.Bounds(monster :: Model, nil, points) }
+		s.reach = points
+	end
+end
+
+-- Кадр такта и карточки по габариту монстра (D92 п. 2, Show.Scene.Frame): монстр в позе такта — Share высоты кадра,
+-- его середина на Raise кадра выше середины экрана; весь ход жеста — в доле Fit кадра и после наезда closer (доля
+-- приближения камеры к концу карточки). Возвращает глаз и точку взгляда; без рамок — прежний кадр сцены.
+function D79.monsterFrame(s: any, toEye: Vector3, fovDeg: number, closer: number): (Vector3, Vector3)
+	if not (monster and s.body) then
+		return frameBoxes(shotBoxes(true), toEye, fovDeg, 0.5)
+	end
+	local F = Show.Scene.Frame
+	local view = workspace.CurrentCamera.ViewportSize
+	local aspect = if view.Y > 0 then view.X / view.Y else 16 / 9
+	local tanV = math.tan(math.rad(fovDeg) / 2)
+	local back = toEye.Unit
+	local right = (-back):Cross(Vector3.yAxis).Unit
+	local up = right:Cross(-back).Unit
+	local root = (monster :: Model).PrimaryPart
+	local base = if root then root.CFrame else (monster :: Model):GetPivot()
+	local function boxOf(r: { Vector3 }): { any }
+		return { base * CFrame.new((r[1] + r[2]) / 2), r[2] - r[1] }
+	end
+	local function corners(b: { any }, each: (Vector3) -> ())
+		local cf: CFrame, half: Vector3 = b[1], b[2] / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					each(cf:PointToWorldSpace(half * Vector3.new(sx, sy, sz)))
+				end
+			end
+		end
+	end
+	-- монстр — Share высоты кадра
+	local body = boxOf(s.body)
+	local c0: Vector3 = body[1].Position
+	local minR, maxR, minU, maxU = math.huge, -math.huge, math.huge, -math.huge
+	corners(body, function(p: Vector3)
+		local v = p - c0
+		minR, maxR = math.min(minR, v:Dot(right)), math.max(maxR, v:Dot(right))
+		minU, maxU = math.min(minU, v:Dot(up)), math.max(maxU, v:Dot(up))
+	end)
+	local centre = c0 + right * (minR + maxR) / 2 + up * (minU + maxU) / 2
+	-- дальность до середины монстра (без поправки на глубину: от обрезки бережёт Fit ниже)
+	local d = (maxU - minU) / 2 / (F.Share * tanV)
+	-- весь ход жеста (углы деталей, не общая коробка: у длинного монстра в ¾ её угол — лишний) — в доле Fit кадра
+	-- и после наезда; середина кадра сдвигается вместе с дальностью. Плита и Ловибум кадр не отодвигают (широкая
+	-- плита у ног съедала размер монстра): край плиты уходит под надписи
+	local fit: { Vector3 } = table.create(#s.reach)
+	for i, q in s.reach do
+		fit[i] = base:PointToWorldSpace(q)
+	end
+	local keep = math.max(1 - closer, 0.05)
+	local lookAt = centre
+	for _ = 1, 4 do
+		lookAt = centre - up * (F.Raise * 2 * tanV * d)
+		local need = d
+		for _, p in fit do
+			local v = p - lookAt
+			local depth = v:Dot(back)
+			need = math.max(
+				need,
+				(depth + math.abs(v:Dot(up)) / (F.Fit * tanV)) / keep,
+				(depth + math.abs(v:Dot(right)) / (F.Fit * aspect * tanV)) / keep
+			)
+		end
+		if need <= d + 1e-3 then
+			break
+		end
+		d = need
+	end
+	lookAt = centre - up * (F.Raise * 2 * tanV * d)
+	d = math.max(d, 4)
+	-- надписи сверху: верх монстра (рамка модели, как в clearTop) опускается под них — не больше Drop кадра
+	local limit = ThrowHud.TopClear()
+	if limit then
+		local height = workspace.CurrentCamera.ViewportSize.Y
+		local shot = CFrame.lookAt(lookAt + back * d, lookAt)
+		local cf, size = (monster :: Model):GetBoundingBox()
+		local top = math.huge
+		corners({ cf, size }, function(p: Vector3)
+			local v = shot:PointToObjectSpace(p)
+			if v.Z < -0.1 then
+				top = math.min(top, 0.5 - v.Y / -v.Z / tanV / 2)
+			end
+		end)
+		local drop = math.clamp(limit / math.max(height, 1) - top, 0, F.Drop)
+		lookAt += up * (drop * 2 * tanV * d)
+	end
+	return lookAt + back * d, lookAt
+end
+
 -- Такт перед раскрытием (владелец 2026-12-02): Beat ступени, музыка тише; монстр поворачивает голову к камере и делает
 -- свой жест (World/CaptureGesture). since — сколько секунд он уже стоит (плита выскакивает от остановки).
 function D79.beginBeat(s: any, full: boolean, since: number)
@@ -1977,6 +2090,7 @@ function D79.reveal(s: any)
 	scene.faceFrom = s.faceFrom
 	scene.since = s.since + s.t
 	scene.gesture = s.gesture
+	scene.body, scene.reach = s.body, s.reach
 	scene.pose = s.pose + s.t
 	scene.viewSign, scene.viewAt, scene.beat = s.viewSign, s.t, s.beat
 	scene.tier = s.tier
@@ -2014,20 +2128,21 @@ function STEPS.Beat(dt: number, s: any)
 	if s.joints then
 		s.joints:Pose(s.pose + s.t, 0.2)
 	end
+	D79.measure(s) -- D92 п. 2: рамки монстра и хода жеста — до жеста
 	local camera = workspace.CurrentCamera
 	if s.gesture and camera then
 		s.gesture:Apply(camera.CFrame.Position)
 	end
-	-- камера: обычный — кадр карточки (по габаритам, плита растёт), полное шоу — средний план
-	-- (D80: сторона, подъём и предел вылета — D79.arm / D79.fit, выбраны при остановке)
+	-- камера: по габариту монстра и хода жеста (D92 п. 2); обычный — кадр карточки (плита растёт), полное шоу —
+	-- средний план (D80: сторона, подъём и предел вылета — D79.arm / D79.fit, выбраны при остановке)
 	if near then
 		local toEye = D79.arm(C.ShortEye - C.ShortLook)
-		s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, C.ShortFov, 0.5)
+		s.eyeTo, s.lookTo = D79.monsterFrame(s, toEye, C.ShortFov, 0)
 		local eyeAt, fovAt = D79.fit("Short", D79.gagEye(s, s.eyeTo, s.lookTo, s.t), s.lookTo, C.ShortFov)
 		aimCamera(dt, eyeAt, s.lookTo, fovAt, D79.takeCut())
 	else
 		if not s.mid then
-			s.mid = { frameBoxes(shotBoxes(true), D79.arm(C.MidEye - C.MidLook), C.RevealFov, 0.5) }
+			s.mid = { D79.monsterFrame(s, D79.arm(C.MidEye - C.MidLook), C.RevealFov, 0) }
 		end
 		local eyeAt, fovAt = D79.fit("Mid", D79.gagEye(s, s.mid[1], s.mid[2], s.t), s.mid[2], C.RevealFov)
 		aimCamera(dt, eyeAt, s.mid[2], fovAt, D79.takeCut())
@@ -2479,14 +2594,17 @@ function STEPS.Card(dt: number, s: any)
 		if s.joints then
 			s.joints:Pose((s.pose or 3) + s.t, 0.2)
 		end
+		if size * grow > 0.6 then
+			D79.measure(s) -- без такта (прежний показ) — рамка монстра здесь
+		end
 		local camera = workspace.CurrentCamera
 		if s.gesture and camera then
 			s.gesture:Apply(camera.CFrame.Position)
 		end
 		local toEye = D79.arm(if near then C.ShortEye - C.ShortLook else C.CardEye - C.CardLook)
 		local fovTo = if near then C.ShortFov else C.CardFov
-		if size * grow > 0.6 then
-			s.eyeTo, s.lookTo = frameBoxes(shotBoxes(true), toEye, fovTo, 0.5)
+		if size * grow > 0.6 then -- D92 п. 2: по габариту монстра и хода жеста, с наездом полного шоу
+			s.eyeTo, s.lookTo = D79.monsterFrame(s, toEye, fovTo, if near then 0 else Epic.Closer)
 		end
 		if s.eyeTo then
 			local eyeTo = s.eyeTo
