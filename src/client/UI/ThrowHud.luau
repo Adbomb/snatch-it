@@ -702,7 +702,8 @@ end
 function ThrowHud.SetReveal(n: number, name: string, bump: boolean)
 	local R = T.Reveal
 	nameLabel.Text = name
-	if n < R.From then
+	-- нулевой шанс (math.huge) — только Studio ForceItem вне ступени редкости: числа нет
+	if n < R.From or n == math.huge then
 		oneIn.Visible = false
 		lucky.Visible = false
 		rays.Visible = false

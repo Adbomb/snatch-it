@@ -67,7 +67,8 @@ PHI = {"run": (10.0, -24.0, -32.0), "walk": (5.0, -12.0, -16.0)}  # стопа: 
 # сложено до 102°, чтобы поднять лапу на 0.28 ноги; за последние 4 кадра переноса колено разгибалось на 83°, у самого
 # касания — 38° за кадр (рывок, «щелчок» голени). Ниже подъём — меньше сгиб и разгиб: рывок 28°
 # Кран-жираф (D91): длинные задние ноги-опоры — рывок голени 49° → 0.45 подъёма → 34°.
-HIND_LIFT = {"JunkBoxCat": 0.6, "JunkCraneGiraffe": 0.45}
+# Лодка-утка (D93): двуногая (группа ног «leg») — рывок голени 37.6° на бегу; подъём ниже.
+HIND_LIFT = {"JunkBoxCat": 0.6, "JunkCraneGiraffe": 0.45, "JunkBoatDuck": 0.7}
 
 
 def to_bl(p):
@@ -504,8 +505,9 @@ class RigCreature(CL.Creature):
         for _ in range(16):  # шаг короче и ниже, пока каждая стопа достаёт до цели (сложенные лапы жабы: колено ≤ 130°)
             v_run = 2 * a_run / (0.42 * RUN)
             g = self.gait(RUN, 0.42, v_run, h_run, tuple(k_phi * a for a in PHI["run"]))
-            if "hind" in g["h"]:  # задние лапы ниже (HIND_LIFT)
-                g["h"]["hind"] *= HIND_LIFT.get(self.ID, 1.0)
+            for gr in ("hind", "leg"):  # задние лапы (у двуногих — обе ноги) ниже (HIND_LIFT)
+                if gr in g["h"]:
+                    g["h"][gr] *= HIND_LIFT.get(self.ID, 1.0)
             miss, low, over = self.reach_miss(g, RUN, run_extra)
             if miss > 0.01 or over:
                 a_run, h_run = a_run * 0.93, h_run * 0.85

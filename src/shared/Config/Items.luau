@@ -120,6 +120,12 @@ creature1("JunkMowerRam", "Rare", "Газонокосилка-баран", "Heav
 creature1("JunkScoopRex", "Epic", "Ковш-тираннозавр", "Heavy", 186, "DB9F22", V(1.538, 3.005, 3.598))
 creature1("JunkCraneGiraffe", "Epic", "Кран-жираф", "Heavy", 172, "DFA01A", V(1.08, 4.327, 3.589))
 creature1("JunkPianoDachshund", "Epic", "Пианино-такса", "Heavy", 164, "7E2F22", V(1.526, 2.05, 3.627))
+creature1("JunkMixerArmadillo", "Epic", "Бетономешалка-броненосец", "Heavy", 170, "BD5A1F", V(1.902, 2.506, 3.589))
+creature1("JunkRadiatorCentipede", "Epic", "Батарея-сороконожка", "Heavy", 181, "26847F", V(2.64, 2.745, 3.503))
+creature1("JunkBoatDuck", "Epic", "Лодка-утка", "Heavy", 171, "8D552F", V(2.204, 3.623, 3.65))
+creature1("JunkRaccoonKing", "Legendary", "Король-енот", "Heavy", 549, "83858F", V(1.947, 4.196, 3.051))
+creature1("JunkDumpsterWhale", "Legendary", "Мусорный кит-контейнер", "Heavy", 511, "3C70AE", V(3.523, 3.639, 3.56))
+creature1("JunkCarBulldog", "Legendary", "Машинка-бульдог", "Heavy", 504, "369D91", V(3.093, 3.008, 3.651))
 -- D78: конец коллекции Свалки
 
 -- Прежние предметы босса 1 (народные промыслы D38): только для старых сохранений.

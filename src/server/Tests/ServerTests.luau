@@ -2770,7 +2770,7 @@ local function ensureDay(): boolean
 end
 
 test(
-	"Коллекции: босс 1 — 12 Common, 9 Rare и 3 Epic (Свалка, пачки 1–4 из 5), босс 2 и 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
+	"Коллекции: босс 1 — 12/9/6/3 (Свалка, пачки 1–5, D93), босс 2 и 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
 	function()
 		for id, def in Items do
 			check(table.find(Rarities.Order, def.rarity), id .. ": редкость " .. tostring(def.rarity))
@@ -2778,7 +2778,7 @@ test(
 		end
 		-- D81 и D42; у босса 2 модели появятся после импорта мешей (до него — заготовки цвета и размера модели).
 		local wants = {
-			[1] = { Common = 12, Rare = 9, Epic = 3, Legendary = 0, Secret = 0 }, -- Свалка: пачки 1–4 из 5 (D81, D84, D89, D91)
+			[1] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 }, -- Свалка: пачки 1–5 (D81, D84, D89, D91, D93)
 			[2] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 },
 			[3] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 }, -- D54 / D55: 30 существ
 			[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 }, -- D57: 30 существ Пустыни

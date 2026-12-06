@@ -309,6 +309,74 @@ local function candy(folder: Instance, at: Vector3, out: Vector3, scale: number,
 	end
 end
 
+-- Россыпь (жест частями, Bits; D93): разноцветные кусочки — бумажки, банки, конфетти, пробки — вылетают из детали
+-- в сторону Dir (оси корпуса: X вправо, Y вверх, Z к морде) с разбросом Spread, кувыркаются, падают на плиту или
+-- землю, ложатся и тают к концу Life. Flat — плоские (бумажки, конфетти), иначе кубики. Место вылета — Offset в
+-- осях детали From, в долях её половины (0, 1, 0 — середина верха).
+local function bits(folder: Instance, at: Vector3, box: CFrame, look: Vector3, scale: number, floor: Floor, b: any)
+	local rng = Random.new()
+	local d0 = b.Dir or Vector3.yAxis
+	local dir = flat(box.RightVector) * d0.X + Vector3.yAxis * d0.Y + look * d0.Z
+	dir = if dir.Magnitude > 1e-3 then dir.Unit else Vector3.yAxis
+	local list = {}
+	for i = 1, b.Count do
+		local p = Instance.new("Part")
+		p.Name = "Bit"
+		local d = b.Size * scale * rng:NextNumber(0.7, 1.2)
+		local size = if b.Flat then Vector3.new(d, d * 0.2, d * rng:NextNumber(0.6, 1)) else Vector3.new(d, d, d)
+		ghost(p, b.Colors[(i - 1) % #b.Colors + 1], size, nil)
+		p.CFrame = CFrame.new(at)
+		p.Parent = folder
+		local yaw = rng:NextNumber(0, math.pi * 2)
+		local side = Vector3.new(math.cos(yaw), 0, math.sin(yaw)) * b.Spread * rng:NextNumber(0.3, 1)
+		local vel = (dir * b.Speed * rng:NextNumber(0.8, 1.15) + side) * scale
+		local spin = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-1, 1), rng:NextNumber(-1, 1))
+		spin = (if spin.Magnitude > 1e-3 then spin.Unit else Vector3.xAxis) * (b.Spin or 8)
+		local delay = (i - 1) * (b.Stagger or 0.02)
+		table.insert(list, {
+			part = p,
+			pos = at,
+			vel = vel,
+			spin = spin,
+			rot = CFrame.identity,
+			half = size.Y / 2,
+			delay = delay,
+			rest = false,
+		})
+	end
+	local t = 0
+	return function(dt: number): boolean
+		t += dt
+		local alpha = smooth((t - (b.Life - 0.35)) / 0.35)
+		for _, q in list do
+			if t < q.delay then
+				q.part.Transparency = 1
+				continue
+			end
+			if not q.rest then
+				q.vel += Vector3.new(0, -b.Gravity * scale * dt, 0)
+				q.pos += q.vel * dt
+				q.rot = CFrame.fromAxisAngle(q.spin.Unit, q.spin.Magnitude * dt) * q.rot
+				local y = floorAt(floor, q.pos)
+				if q.vel.Y < 0 and q.pos.Y < y + q.half then -- лёг плашмя
+					q.pos = Vector3.new(q.pos.X, y + q.half, q.pos.Z)
+					q.rot = CFrame.fromMatrix(Vector3.zero, flat(q.rot.RightVector), Vector3.yAxis)
+					q.rest = true
+				end
+			end
+			q.part.CFrame = CFrame.new(q.pos) * q.rot
+			q.part.Transparency = alpha
+		end
+		if t >= b.Life then
+			for _, q in list do
+				q.part:Destroy()
+			end
+			return false
+		end
+		return true
+	end
+end
+
 -- Клубы пара (жест частями, Puffs): белые шары поднимаются, расходятся, растут и тают.
 local function puffs(folder: Instance, at: Vector3, scale: number, p: any, color: Color3)
 	local rng = Random.new()
@@ -411,6 +479,7 @@ function CaptureGesture.New(
 	local moves = if gag and gag.Kind == "Moves" then gag.Moves else nil
 	local spun: { number } = {} -- накопленный угол раскрутки (Spin) по номеру движения
 	local puffed: { [number]: boolean } = {}
+	local spilled: { [number]: boolean } = {} -- россыпи Bits, что уже вылетели
 
 	local function facing(): (CFrame, Vector3)
 		local box = model:GetBoundingBox()
@@ -537,6 +606,16 @@ function CaptureGesture.New(
 							then from.Position + look * from.Size.Z * 0.5
 							else from.Position + Vector3.new(0, from.Size.Y * 0.3, 0)
 						table.insert(fx, puffs(folder, at, model:GetScale(), p, gag.Steam or Color3.new(1, 1, 1)))
+					end
+				end
+			end
+			for i, b in gag.Bits or {} do
+				if not spilled[i] and clock >= b.At then
+					spilled[i] = true
+					local from = part(b.From)
+					if from then
+						local at = from.CFrame:PointToWorldSpace((b.Offset or Vector3.zero) * from.Size / 2)
+						table.insert(fx, bits(folder, at, box, look, model:GetScale(), floor, b))
 					end
 				end
 			end
