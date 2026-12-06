@@ -1081,7 +1081,11 @@ ojo-serve.ps1`).
   Свалки), остальные модули совпадали. Признак: `MonsterStage` отвечает «меши не загружены (будет Part-версия) — 0/N»
   у всех монстров Свалки, в сцене — блоки. Rojo сам не исправляет (его дерево уже новое): правка файла (любая) — и
   Studio получает весь файл. Проверка после перезапуска: длины `Source` модулей `Config` = байты файлов на диске
-  (скрипт в Edit, JSON размеров с диска).
+  (скрипт в Edit, JSON размеров с диска). **Повторилось** после перезапуска Studio 2026-12-06 10:24 (в Studio опять
+  старый ItemModels, 41 014 байт) — сверять после КАЖДОГО перезапуска, до Play.
+- Кадр жеста такта: жест начинается в сцене Beat и доигрывает на карточке; стоп-кадр — `DevShowFreeze` «Card 0.08»
+  (раньше — дверца уже закрывается); перед броском `Lovibums <uid> 1 Boom 30` (без силы броска нет), после — снять
+  атрибут, `ThrowPress` (пропуск) и с клиента `Remotes.DropItem:FireServer()`.
 - Пачка 3 (6 Rare): FBX — Open Cloud (`open_cloud_invoke`, Model, creator userId из `game.CreatorId`), карты —
   `upload_image` (http.server 127.0.0.1), MeshId — `InsertService:LoadAsset` в Edit → `junk_ids.json`; затем
   `creature_rigs_to_luau.py`, `monster_clips_to_luau.py`, `pilot_bind.py --set junk`. Жесты писали агенты-авторы

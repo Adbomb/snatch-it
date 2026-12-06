@@ -51,7 +51,7 @@
     0.0346
    ],
    "size": [
-    1.7652,
+    1.76,
     1.9171,
     1.1525
    ],
@@ -763,10 +763,10 @@
   "run_cycle_s": 0.5
  },
  "tris": {
-  "total": 1776,
+  "total": 1752,
   "budget": 3500,
   "by_part": {
-   "Body": 383,
+   "Body": 359,
    "ArmUpperL": 116,
    "ArmUpperR": 116,
    "Door": 107,
@@ -799,16 +799,16 @@
   "pitch_deg": -15.0,
   "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
  },
- "concept_tris": 5062,
+ "concept_tris": 5398,
  "ladder": [
   {
    "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
-   "tris": 1776
+   "tris": 1752
   }
  ],
- "decals_to_maps": 23,
- "decal_supports_kept": 4,
- "hidden_faces_dropped": 51,
+ "decals_to_maps": 35,
+ "decal_supports_kept": 6,
+ "hidden_faces_dropped": 31,
  "joints": {
   "shoulder_L": [
    0.96,
@@ -903,17 +903,17 @@
   "size": 1024,
   "cage": 0.1,
   "cage_fix": 0.02,
-  "cage_fix_share": 0.02778
+  "cage_fix_share": 0.03189
  },
  "uv": {
-  "uv_fill": 0.637,
-  "texels_per_stud": 105.2,
+  "uv_fill": 0.633,
+  "texels_per_stud": 107.5,
   "uv_in_0_1": true
  },
  "joint_issues": [],
  "materials_per_part": [
   1
  ],
- "total_s": 103.3,
+ "total_s": 111.0,
  "warnings": []
 }

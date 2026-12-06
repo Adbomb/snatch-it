@@ -333,7 +333,7 @@ def _body(a):
     a.prism("grille", S.octagon(-FW + 0.12, FW - 0.12, FY0 + 0.1, FY1 - 0.1, 0.06), 0.95, ZS0 + 0.03)
     # корпус: задняя часть сплошная, спереди — стенки вокруг ниши
     a.prism("enamel", SHELL, CAVITY_Y, FY1, axis="y")
-    a.frame("enamel", SHELL, RIM, FY0, CAVITY_Y + 0.005, axis="y")
+    _ring(a, "enamel", SHELL, RIM, FY0, CAVITY_Y + 0.005)
     # меховой воротник из-под крышки — голова сидит в нём без шеи
     a.prism("fur", S.octagon(-0.58, 0.58, -0.52, 0.34, 0.16), ZS1 - 0.14, ZS1 + 0.07)
     # решётка конденсатора сзади — 2 толстые горизонтальные трубки (D89: 4 тонкие читались «≡»; стоек нет — не «#»)
@@ -342,16 +342,34 @@ def _body(a):
     _inside(a)
 
 
+def _ring(a, key, outer, inset, y0, y1, sill=0.02):
+    """Рамка проёма (вместо Art.frame): по выпуклой трапеции на каждую сторону профиля outer, вытянутой по y от y0
+    до y1. D90: у Art.frame передняя грань — кольцо; в низкой модели build.py (clean_low: dissolve_limit +
+    triangulate) кольцо сливалось в многоугольник с дырой и затягивалось плёнкой через весь проём — ниша запекалась
+    чёрной. Здесь нижние стороны (порог) начинаются на sill глубже: передняя грань — «П» без замкнутого кольца."""
+    inner = S._inset(outer, inset)
+    n = len(outer)
+    zmin = min(z for _, z in outer)
+    for i in range(n):
+        j = (i + 1) % n
+        quad = [outer[i], outer[j], inner[j], inner[i]]
+        low = max(outer[i][1], outer[j][1]) <= zmin + inset + 1e-6  # сторона у низа профиля — порог
+        a.prism(key, quad, y0 + (sill if low else 0.0), y1, axis="y")
+
+
 def _inside(a):
     """Ниша холодильника: белые стенки, полки, лампочка, еда (видно, когда дверца открыта)."""
     inner = S._inset(SHELL, RIM + 0.002)
-    a.frame("liner", inner, 0.03, FY0 + 0.02, CAVITY_Y - 0.01, axis="y")
+    _ring(a, "liner", inner, 0.03, FY0 + 0.02, CAVITY_Y - 0.01)
     a.prism("liner", S._inset(SHELL, RIM + 0.03), CAVITY_Y - 0.04, CAVITY_Y + 0.005, axis="y")
     sx = FW - RIM - 0.035
     y0, y1 = FY0 + 0.03, CAVITY_Y - 0.035
     for z in (1.6, 2.1):  # полки
         a.box("shelf", -sx, sx, y0, y1, z - 0.03, z, bevel=0)
-    a.box("neonLamp", -0.09, 0.09, -0.36, -0.2, 2.52, 2.6, bevel=0)  # лампочка под потолком ниши
+    # D90: лампочка — светлая накладка на задней стенке под потолком (видна спереди, когда дверца открыта; в модели
+    # уходит в карту цвета); плафон вокруг — белый ярус
+    a.prism("liner", S.octagon(-0.2, 0.2, 2.34, 2.54, 0.05), CAVITY_Y - 0.065, CAVITY_Y - 0.035, axis="y", bevel=0)
+    a.prism("neonLamp", S.octagon(-0.15, 0.15, 2.37, 2.51, 0.04), CAVITY_Y - 0.08, CAVITY_Y - 0.06, axis="y", bevel=0)
     # верхняя полка: рыба на тарелке (к ней тянется правая лапа в гэге) и банка варенья
     a.prism("plate", S.octagon(-0.5, -0.06, -0.36, -0.2, 0.05), 2.1, 2.125, bevel=0)
     _fish(a, "fish", -0.28, 2.2, 0.85, -0.32, -0.24)

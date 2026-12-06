@@ -108,7 +108,7 @@ creature1("JunkForkHeron", "Common", "Вилка-цапля", "Heavy", 10, "EFED
 creature1("JunkSpringHopper", "Common", "Пружина-кузнечик", "Heavy", 16, "64AD32", V(2.714, 3.391, 3.288))
 creature1("JunkToasterBulldog", "Common", "Тостер-бульдог", "Medium", 14, "D73D39", V(3, 2.989, 2.172))
 creature1("JunkVacuumAnteater", "Common", "Пылесос-муравьед", "Heavy", 17, "6A46B2", V(2.047, 2.587, 3.63))
-creature1("JunkFridgeBear", "Rare", "Холодильник-медведь", "Heavy", 49, "8DD1BF", V(2.668, 3.528, 1.691))
+creature1("JunkFridgeBear", "Rare", "Холодильник-медведь", "Heavy", 49, "8DD0BE", V(2.668, 3.528, 1.691))
 creature1("JunkWasherOwl", "Rare", "Стиралка-сова", "Heavy", 42, "F1ECDF", V(3.283, 4.23, 2.72))
 creature1("JunkArmchairHippo", "Rare", "Кресло-бегемот", "Heavy", 46, "3D938F", V(2.44, 2.668, 3.449))
 creature1("JunkBathCroc", "Rare", "Ванна-крокодил", "Heavy", 53, "F3F0E6", V(2.152, 2.58, 3.612))
