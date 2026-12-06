@@ -355,6 +355,10 @@ MOD = importlib.import_module(MODNAME)
 ID = str(getattr(MOD, "ID", MODNAME))
 NAME_RU = getattr(MOD, "NAME_RU", ID)
 RARITY = getattr(MOD, "RARITY", "Common")
+# Пачка 3 и дальше (2026-12-06): таблица существа может жить в его модуле (PROD_SPEC = {...}, формат SPECS) — чтобы
+# параллельные правки модулей не трогали общий build.py; запись в SPECS здесь важнее модульной.
+if ID not in SPECS and isinstance(getattr(MOD, "PROD_SPEC", None), dict):
+    SPECS[ID] = MOD.PROD_SPEC
 SPEC = SPECS.get(ID, {"eye_part": "Head", "parts": {}})
 if ID not in SPECS:
     warn(f"{ID}: нет таблицы SPECS — части кроме ног и рук получат родителя Body и точку касания")
