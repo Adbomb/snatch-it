@@ -1,0 +1,919 @@
+{
+ "id": "JunkFridgeBear",
+ "name_ru": "Холодильник-медведь",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_fridge_bear.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmUpperL",
+  "ArmUpperR",
+  "Door",
+  "Head",
+  "ThighL",
+  "ThighR",
+  "ArmLowerL",
+  "ArmLowerR",
+  "Brow",
+  "EarL",
+  "EarR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.382,
+    0.0346
+   ],
+   "size": [
+    1.7652,
+    1.9171,
+    1.1525
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   }
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    0.96,
+    2.0843,
+    0.2483
+   ],
+   "center": [
+    0.0345,
+    -0.0834,
+    0.0451
+   ],
+   "size": [
+    0.5061,
+    0.6972,
+    0.5382
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_ArmUpperL",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3737,
+     0.0261
+    ],
+    "y": [
+     0.1873,
+     -0.4021,
+     -0.8963
+    ],
+    "z": [
+     -0.3244,
+     0.8359,
+     -0.4428
+    ]
+   }
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    -0.96,
+    2.0843,
+    0.2483
+   ],
+   "center": [
+    -0.0345,
+    -0.0834,
+    0.0451
+   ],
+   "size": [
+    0.5061,
+    0.6972,
+    0.5382
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_ArmUpperR",
+   "axes": {
+    "x": [
+     0.9272,
+     -0.3737,
+     -0.0261
+    ],
+    "y": [
+     -0.1873,
+     -0.4021,
+     -0.8963
+    ],
+    "z": [
+     0.3244,
+     0.8359,
+     -0.4428
+    ]
+   }
+  },
+  "Door": {
+   "parent": "Body",
+   "pivot": [
+    0.84,
+    1.7603,
+    0.5816
+   ],
+   "center": [
+    -0.84,
+    0.0151,
+    -0.0036
+   ],
+   "size": [
+    1.68,
+    1.5928,
+    0.3063
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_Door",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.5089,
+    0.1978
+   ],
+   "center": [
+    0.0,
+    0.4917,
+    0.3332
+   ],
+   "size": [
+    1.341,
+    1.0099,
+    1.2371
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1736,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     0.9848,
+     0.1736
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    0.9824,
+    -0.0492
+   ],
+   "center": [
+    0.0,
+    -0.1692,
+    0.0932
+   ],
+   "size": [
+    0.46,
+    0.7547,
+    0.6817
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.5385,
+     -0.8426
+    ],
+    "z": [
+     0.0,
+     0.8426,
+     -0.5385
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    0.9824,
+    -0.0492
+   ],
+   "center": [
+    -0.0,
+    -0.1862,
+    0.0667
+   ],
+   "size": [
+    0.46,
+    0.7495,
+    0.6348
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4266,
+     -0.9044
+    ],
+    "z": [
+     0.0,
+     0.9044,
+     -0.4266
+    ]
+   }
+  },
+  "ArmLowerL": {
+   "parent": "ArmUpperL",
+   "pivot": [
+    1.0703,
+    1.8001,
+    0.3989
+   ],
+   "center": [
+    0.0416,
+    -0.1116,
+    0.2818
+   ],
+   "size": [
+    0.444,
+    0.4966,
+    0.6076
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_ArmLowerL",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3737,
+     0.0261
+    ],
+    "y": [
+     0.352,
+     -0.8453,
+     -0.402
+    ],
+    "z": [
+     -0.1281,
+     0.3819,
+     -0.9153
+    ]
+   }
+  },
+  "ArmLowerR": {
+   "parent": "ArmUpperR",
+   "pivot": [
+    -1.0703,
+    1.8001,
+    0.3989
+   ],
+   "center": [
+    -0.0416,
+    -0.1116,
+    0.2818
+   ],
+   "size": [
+    0.444,
+    0.4966,
+    0.6076
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_ArmLowerR",
+   "axes": {
+    "x": [
+     0.9272,
+     -0.3737,
+     -0.0261
+    ],
+    "y": [
+     -0.352,
+     -0.8453,
+     -0.402
+    ],
+    "z": [
+     0.1281,
+     0.3819,
+     -0.9153
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    3.1676,
+    0.6909
+   ],
+   "center": [
+    -0.0,
+    0.0879,
+    0.0817
+   ],
+   "size": [
+    0.8137,
+    0.129,
+    0.0895
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1736,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     0.9848,
+     0.1736
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.4105,
+    3.2083,
+    0.427
+   ],
+   "center": [
+    0.0695,
+    0.1533,
+    0.0024
+   ],
+   "size": [
+    0.3141,
+    0.3337,
+    0.1924
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_EarL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1736,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     0.9848,
+     0.1736
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.4105,
+    3.2083,
+    0.427
+   ],
+   "center": [
+    -0.0695,
+    0.1533,
+    0.0024
+   ],
+   "size": [
+    0.3141,
+    0.3337,
+    0.1924
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_EarR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1736,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     0.9848,
+     0.1736
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.5,
+    0.5864,
+    0.2039
+   ],
+   "center": [
+    0.0,
+    -0.2179,
+    -0.0735
+   ],
+   "size": [
+    0.32,
+    0.4434,
+    0.4183
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkFridgeBear_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3197,
+     -0.9475
+    ],
+    "z": [
+     0.0,
+     0.9475,
+     0.3197
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.5,
+    0.5573,
+    0.1513
+   ],
+   "center": [
+    -0.0,
+    -0.2031,
+    -0.108
+   ],
+   "size": [
+    0.32,
+    0.4681,
+    0.4515
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkFridgeBear_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4695,
+     -0.883
+    ],
+    "z": [
+     0.0,
+     0.883,
+     0.4695
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.5,
+    0.16,
+    0.06
+   ],
+   "center": [
+    0.0331,
+    -0.05,
+    0.1332
+   ],
+   "size": [
+    0.514,
+    0.22,
+    0.6457
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_FootL",
+   "axes": {
+    "x": [
+     0.9613,
+     0.0,
+     -0.2756
+    ],
+    "y": [
+     -0.2756,
+     0.0,
+     -0.9613
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.5,
+    0.16,
+    -0.06
+   ],
+   "center": [
+    -0.0331,
+    -0.05,
+    0.1511
+   ],
+   "size": [
+    0.514,
+    0.22,
+    0.6814
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkFridgeBear_FootR",
+   "axes": {
+    "x": [
+     0.9613,
+     0.0,
+     0.2756
+    ],
+    "y": [
+     0.2756,
+     0.0,
+     -0.9613
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1776,
+  "budget": 3500,
+  "by_part": {
+   "Body": 383,
+   "ArmUpperL": 116,
+   "ArmUpperR": 116,
+   "Door": 107,
+   "Head": 316,
+   "ThighL": 72,
+   "ThighR": 72,
+   "ArmLowerL": 152,
+   "ArmLowerR": 152,
+   "Brow": 24,
+   "EarL": 28,
+   "EarR": 28,
+   "ShinL": 28,
+   "ShinR": 28,
+   "FootL": 72,
+   "FootR": 82
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.7315,
+   1.3541
+  ],
+  "offset": [
+   0.0,
+   0.2226,
+   1.1562
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5062,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1776
+  }
+ ],
+ "decals_to_maps": 23,
+ "decal_supports_kept": 4,
+ "hidden_faces_dropped": 51,
+ "joints": {
+  "shoulder_L": [
+   0.96,
+   2.0843,
+   0.2483
+  ],
+  "elbow_L": [
+   1.0703,
+   1.8001,
+   0.3989
+  ],
+  "wrist_L": [
+   1.1087,
+   1.6856,
+   0.6735
+  ],
+  "hand_L": [
+   1.1395,
+   1.5939,
+   0.8931
+  ],
+  "shoulder_R": [
+   -0.96,
+   2.0843,
+   0.2483
+  ],
+  "elbow_R": [
+   -1.0703,
+   1.8001,
+   0.3989
+  ],
+  "wrist_R": [
+   -1.1087,
+   1.6856,
+   0.6735
+  ],
+  "hand_R": [
+   -1.1395,
+   1.5939,
+   0.8931
+  ],
+  "hip_L": [
+   0.5,
+   0.9824,
+   -0.0492
+  ],
+  "knee_L": [
+   0.5,
+   0.5864,
+   0.2039
+  ],
+  "ankle_L": [
+   0.5,
+   0.16,
+   0.06
+  ],
+  "toe_L": [
+   0.5,
+   0.06,
+   0.5
+  ],
+  "hip_R": [
+   -0.5,
+   0.9824,
+   -0.0492
+  ],
+  "knee_R": [
+   -0.5,
+   0.5573,
+   0.1513
+  ],
+  "ankle_R": [
+   -0.5,
+   0.16,
+   -0.06
+  ],
+  "toe_R": [
+   -0.5,
+   0.06,
+   0.38
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkFridgeBear.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkFridgeBear_color.png",
+  "normal": "assets/textures/monsters/junk/JunkFridgeBear_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.02778
+ },
+ "uv": {
+  "uv_fill": 0.637,
+  "texels_per_stud": 105.2,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 103.3,
+ "warnings": []
+}

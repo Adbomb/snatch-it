@@ -1,0 +1,1150 @@
+{
+ "id": "JunkArmchairHippo",
+ "name_ru": "Кресло-бегемот",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_armchair_hippo.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "SpringL",
+  "SpringR",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "EarL",
+  "EarR",
+  "Jaw",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.26,
+    -0.15
+   ],
+   "center": [
+    0.0,
+    0.4042,
+    -0.0456
+   ],
+   "size": [
+    2.44,
+    2.0083,
+    2.0112
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.28,
+    0.7
+   ],
+   "center": [
+    0.0,
+    0.3965,
+    0.6272
+   ],
+   "size": [
+    1.9112,
+    1.2858,
+    1.5232
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "SpringL": {
+   "parent": "Body",
+   "pivot": [
+    0.22,
+    1.64,
+    -0.12
+   ],
+   "center": [
+    0.0489,
+    0.2796,
+    0.0236
+   ],
+   "size": [
+    0.4552,
+    0.5828,
+    0.3597
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_SpringL",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.0121,
+     0.0687,
+     -0.9976
+    ],
+    "z": [
+     0.1732,
+     0.9824,
+     0.0698
+    ]
+   }
+  },
+  "SpringR": {
+   "parent": "Body",
+   "pivot": [
+    -0.2,
+    1.64,
+    -0.32
+   ],
+   "center": [
+    -0.0574,
+    0.2314,
+    -0.0201
+   ],
+   "size": [
+    0.4346,
+    0.6163,
+    0.3662
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_SpringR",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.0253,
+     -0.1014,
+     -0.9945
+    ],
+    "z": [
+     -0.2406,
+     0.965,
+     -0.1045
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.58,
+    -1.04
+   ],
+   "center": [
+    0.0,
+    -0.1192,
+    -0.1297
+   ],
+   "size": [
+    0.22,
+    0.3617,
+    0.3806
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.84,
+    0.76,
+    -0.74
+   ],
+   "center": [
+    0.0132,
+    -0.1369,
+    -0.1057
+   ],
+   "size": [
+    0.5117,
+    0.7101,
+    0.6389
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_ThighBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1129,
+     0.64,
+     -0.76
+    ],
+    "z": [
+     -0.132,
+     0.7485,
+     0.6499
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.84,
+    0.76,
+    -0.74
+   ],
+   "center": [
+    -0.0132,
+    -0.1369,
+    -0.1057
+   ],
+   "size": [
+    0.5117,
+    0.7101,
+    0.6389
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_ThighBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.1129,
+     0.64,
+     -0.76
+    ],
+    "z": [
+     0.132,
+     0.7485,
+     0.6499
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.84,
+    0.76,
+    0.45
+   ],
+   "center": [
+    0.0132,
+    -0.1369,
+    0.1072
+   ],
+   "size": [
+    0.4678,
+    0.6784,
+    0.6112
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_UpperFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.1132,
+     -0.6422,
+     -0.7582
+    ],
+    "z": [
+     -0.1317,
+     0.7466,
+     -0.6521
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.84,
+    0.76,
+    0.45
+   ],
+   "center": [
+    -0.0132,
+    -0.1369,
+    0.1072
+   ],
+   "size": [
+    0.4678,
+    0.6784,
+    0.6112
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_UpperFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1132,
+     -0.6422,
+     -0.7582
+    ],
+    "z": [
+     0.1317,
+     0.7466,
+     -0.6521
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.5621,
+    1.7026,
+    0.9257
+   ],
+   "center": [
+    0.0651,
+    0.2606,
+    -0.0465
+   ],
+   "size": [
+    0.336,
+    0.6048,
+    0.1568
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_EarL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.5621,
+    1.7026,
+    0.9257
+   ],
+   "center": [
+    -0.0651,
+    0.2606,
+    -0.0465
+   ],
+   "size": [
+    0.336,
+    0.6048,
+    0.1568
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_EarR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.1008,
+    1.1704
+   ],
+   "center": [
+    -0.0,
+    -0.1848,
+    0.4032
+   ],
+   "size": [
+    1.7024,
+    0.392,
+    0.8512
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.0727,
+    1.3186
+   ],
+   "center": [
+    0.0,
+    0.1725,
+    0.0758
+   ],
+   "size": [
+    1.2096,
+    0.1752,
+    0.1568
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.8954,
+    0.4456,
+    -1.013
+   ],
+   "center": [
+    0.0248,
+    -0.1206,
+    0.095
+   ],
+   "size": [
+    0.3147,
+    0.4467,
+    0.4006
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkArmchairHippo_ShinBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.1065,
+     -0.6038,
+     -0.79
+    ],
+    "z": [
+     -0.1372,
+     0.778,
+     -0.6131
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.8954,
+    0.4456,
+    -1.013
+   ],
+   "center": [
+    -0.0248,
+    -0.1206,
+    0.095
+   ],
+   "size": [
+    0.3147,
+    0.4467,
+    0.4006
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkArmchairHippo_ShinBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1065,
+     -0.6038,
+     -0.79
+    ],
+    "z": [
+     0.1372,
+     0.778,
+     -0.6131
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.8927,
+    0.4613,
+    0.7108
+   ],
+   "center": [
+    0.0261,
+    -0.127,
+    -0.086
+   ],
+   "size": [
+    0.3131,
+    0.4494,
+    0.3883
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkArmchairHippo_LowerFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0963,
+     0.5464,
+     -0.832
+    ],
+    "z": [
+     -0.1445,
+     0.8193,
+     0.5548
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.8927,
+    0.4613,
+    0.7108
+   ],
+   "center": [
+    -0.0261,
+    -0.127,
+    -0.086
+   ],
+   "size": [
+    0.3131,
+    0.4494,
+    0.3883
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkArmchairHippo_LowerFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.0963,
+     0.5464,
+     -0.832
+    ],
+    "z": [
+     0.1445,
+     0.8193,
+     0.5548
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.9476,
+    0.15,
+    -0.78
+   ],
+   "center": [
+    0.0083,
+    -0.0288,
+    0.0777
+   ],
+   "size": [
+    0.4097,
+    0.2424,
+    0.4804
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_FootBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.9476,
+    0.15,
+    -0.78
+   ],
+   "center": [
+    -0.0083,
+    -0.0288,
+    0.0777
+   ],
+   "size": [
+    0.4097,
+    0.2424,
+    0.4804
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_FootBR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.9476,
+    0.15,
+    0.5
+   ],
+   "center": [
+    0.0083,
+    -0.0288,
+    0.0777
+   ],
+   "size": [
+    0.4097,
+    0.2424,
+    0.4804
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_PawFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.9476,
+    0.15,
+    0.5
+   ],
+   "center": [
+    -0.0084,
+    -0.0288,
+    0.0777
+   ],
+   "size": [
+    0.4097,
+    0.2424,
+    0.4804
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkArmchairHippo_PawFR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2200,
+  "budget": 3500,
+  "by_part": {
+   "Body": 384,
+   "Head": 370,
+   "SpringL": 180,
+   "SpringR": 180,
+   "Tail": 24,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 70,
+   "UpperFR": 70,
+   "EarL": 28,
+   "EarR": 28,
+   "Jaw": 66,
+   "Lids": 24,
+   "ShinBL": 56,
+   "ShinBR": 56,
+   "LowerFL": 56,
+   "LowerFR": 56,
+   "FootBL": 102,
+   "FootBR": 102,
+   "PawFL": 102,
+   "PawFR": 102
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.064,
+   2.1336
+  ],
+  "offset": [
+   0.0,
+   0.784,
+   1.4336
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5952,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2200
+  }
+ ],
+ "decals_to_maps": 12,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 33,
+ "joints": {
+  "hip_FL": [
+   0.84,
+   0.76,
+   0.45
+  ],
+  "knee_FL": [
+   0.8927,
+   0.4613,
+   0.7108
+  ],
+  "ankle_FL": [
+   0.9476,
+   0.15,
+   0.5
+  ],
+  "toe_FL": [
+   0.9893,
+   0.05,
+   0.7971
+  ],
+  "hip_FR": [
+   -0.84,
+   0.76,
+   0.45
+  ],
+  "knee_FR": [
+   -0.8927,
+   0.4613,
+   0.7108
+  ],
+  "ankle_FR": [
+   -0.9476,
+   0.15,
+   0.5
+  ],
+  "toe_FR": [
+   -0.9893,
+   0.05,
+   0.7971
+  ],
+  "hip_BL": [
+   0.84,
+   0.76,
+   -0.74
+  ],
+  "knee_BL": [
+   0.8954,
+   0.4456,
+   -1.013
+  ],
+  "ankle_BL": [
+   0.9476,
+   0.15,
+   -0.78
+  ],
+  "toe_BL": [
+   0.9893,
+   0.05,
+   -0.4829
+  ],
+  "hip_BR": [
+   -0.84,
+   0.76,
+   -0.74
+  ],
+  "knee_BR": [
+   -0.8954,
+   0.4456,
+   -1.013
+  ],
+  "ankle_BR": [
+   -0.9476,
+   0.15,
+   -0.78
+  ],
+  "toe_BR": [
+   -0.9893,
+   0.05,
+   -0.4829
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkArmchairHippo.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkArmchairHippo_color.png",
+  "normal": "assets/textures/monsters/junk/JunkArmchairHippo_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.03577
+ },
+ "uv": {
+  "uv_fill": 0.669,
+  "texels_per_stud": 89.4,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 118.2,
+ "warnings": []
+}

@@ -1,0 +1,940 @@
+{
+ "id": "JunkUmbrellaBat",
+ "name_ru": "Зонт-летучая мышь",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_umbrella_bat.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "WingL",
+  "WingR",
+  "EarL",
+  "EarR",
+  "Jaw",
+  "Lids",
+  "ShinL",
+  "ShinR",
+  "WingTipL",
+  "WingTipR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.6,
+    -0.05
+   ],
+   "center": [
+    0.0,
+    0.32,
+    0.025
+   ],
+   "size": [
+    1.6762,
+    1.68,
+    1.529
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.55,
+    0.05
+   ],
+   "center": [
+    0.047,
+    0.4515,
+    0.1204
+   ],
+   "size": [
+    1.6125,
+    1.2938,
+    1.4423
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_Head",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1045,
+     0.9945,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.3,
+    -0.55
+   ],
+   "center": [
+    0.1466,
+    -0.3201,
+    -0.1357
+   ],
+   "size": [
+    0.4965,
+    0.7621,
+    0.4341
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    1.22,
+    -0.12
+   ],
+   "center": [
+    0.0,
+    -0.2012,
+    -0.1003
+   ],
+   "size": [
+    0.44,
+    0.7134,
+    0.6299
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.5114,
+     -0.8593
+    ],
+    "z": [
+     0.0,
+     0.8593,
+     0.5114
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    1.22,
+    -0.12
+   ],
+   "center": [
+    0.0,
+    -0.2012,
+    -0.1003
+   ],
+   "size": [
+    0.44,
+    0.7134,
+    0.6299
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.5114,
+     -0.8593
+    ],
+    "z": [
+     0.0,
+     0.8593,
+     0.5114
+    ]
+   }
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.78,
+    2.5,
+    -0.12
+   ],
+   "center": [
+    0.4028,
+    -0.7603,
+    -0.4288
+   ],
+   "size": [
+    1.1146,
+    1.8147,
+    1.2212
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_WingL",
+   "axes": {
+    "x": [
+     0.1693,
+     -0.9839,
+     0.0578
+    ],
+    "y": [
+     0.5601,
+     0.0477,
+     -0.827
+    ],
+    "z": [
+     0.8109,
+     0.1724,
+     0.5592
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.78,
+    2.5,
+    -0.12
+   ],
+   "center": [
+    -0.4028,
+    -0.7603,
+    -0.4288
+   ],
+   "size": [
+    1.1146,
+    1.8147,
+    1.2212
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_WingR",
+   "axes": {
+    "x": [
+     -0.1693,
+     -0.9839,
+     0.0578
+    ],
+    "y": [
+     -0.5601,
+     0.0477,
+     -0.827
+    ],
+    "z": [
+     -0.8109,
+     0.1724,
+     0.5592
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.4483,
+    3.323,
+    0.0406
+   ],
+   "center": [
+    0.1569,
+    0.4028,
+    -0.0206
+   ],
+   "size": [
+    0.7195,
+    0.9005,
+    0.14
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_EarL",
+   "axes": {
+    "x": [
+     0.9397,
+     -0.342,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.342,
+     0.9397,
+     0.0
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.2779,
+    3.3993,
+    0.0407
+   ],
+   "center": [
+    -0.0934,
+    0.4533,
+    -0.0207
+   ],
+   "size": [
+    0.6536,
+    0.8649,
+    0.14
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_EarR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.1392,
+     0.9903,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0052,
+    2.5997,
+    0.55
+   ],
+   "center": [
+    -0.0073,
+    -0.0696,
+    0.0916
+   ],
+   "size": [
+    0.4124,
+    0.181,
+    0.32
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_Jaw",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1045,
+     0.9945,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.067,
+    3.1707,
+    0.6479
+   ],
+   "center": [
+    0.0043,
+    0.0845,
+    0.1728
+   ],
+   "size": [
+    0.8921,
+    0.1476,
+    0.12
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_Lids",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1045,
+     0.9945,
+     0.0
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.4,
+    0.7044,
+    -0.4269
+   ],
+   "center": [
+    -0.0,
+    -0.2332,
+    0.111
+   ],
+   "size": [
+    0.2,
+    0.7293,
+    0.4518
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkUmbrellaBat_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4346,
+     -0.9006
+    ],
+    "z": [
+     0.0,
+     0.9006,
+     -0.4346
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.4,
+    0.7044,
+    -0.4269
+   ],
+   "center": [
+    -0.0,
+    -0.2332,
+    0.111
+   ],
+   "size": [
+    0.2,
+    0.7293,
+    0.4518
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkUmbrellaBat_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4346,
+     -0.9006
+    ],
+    "z": [
+     0.0,
+     0.9006,
+     -0.4346
+    ]
+   }
+  },
+  "WingTipL": {
+   "parent": "WingL",
+   "pivot": [
+    0.8611,
+    2.5172,
+    -0.0641
+   ],
+   "center": [
+    0.4479,
+    -0.7707,
+    -0.4665
+   ],
+   "size": [
+    1.0242,
+    1.6156,
+    1.146
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_WingTipL",
+   "axes": {
+    "x": [
+     -0.303,
+     -0.6938,
+     0.6533
+    ],
+    "y": [
+     0.5006,
+     -0.6992,
+     -0.5104
+    ],
+    "z": [
+     0.8109,
+     0.1724,
+     0.5592
+    ]
+   },
+   "hinge": [
+    -0.8109,
+    -0.1724,
+    -0.5592
+   ]
+  },
+  "WingTipR": {
+   "parent": "WingR",
+   "pivot": [
+    -0.8611,
+    2.5172,
+    -0.0641
+   ],
+   "center": [
+    -0.4704,
+    -0.7707,
+    -0.5524
+   ],
+   "size": [
+    1.069,
+    1.6156,
+    1.3178
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_WingTipR",
+   "axes": {
+    "x": [
+     0.303,
+     -0.6938,
+     0.6533
+    ],
+    "y": [
+     -0.5006,
+     -0.6992,
+     -0.5104
+    ],
+    "z": [
+     -0.8109,
+     0.1724,
+     0.5592
+    ]
+   },
+   "hinge": [
+    0.8109,
+    -0.1724,
+    -0.5592
+   ]
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.4,
+    0.11,
+    -0.14
+   ],
+   "center": [
+    0.0443,
+    -0.01,
+    0.0835
+   ],
+   "size": [
+    0.3621,
+    0.22,
+    0.4995
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_FootL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.4,
+    0.11,
+    -0.14
+   ],
+   "center": [
+    -0.0443,
+    -0.01,
+    0.0835
+   ],
+   "size": [
+    0.3621,
+    0.22,
+    0.4995
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkUmbrellaBat_FootR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2476,
+  "budget": 3500,
+  "by_part": {
+   "Body": 172,
+   "Head": 286,
+   "Tail": 380,
+   "ThighL": 50,
+   "ThighR": 50,
+   "WingL": 264,
+   "WingR": 228,
+   "EarL": 28,
+   "EarR": 28,
+   "Jaw": 28,
+   "Lids": 24,
+   "ShinL": 94,
+   "ShinR": 94,
+   "WingTipL": 208,
+   "WingTipR": 198,
+   "FootL": 172,
+   "FootR": 172
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0523,
+   3.0473,
+   0.9916
+  ],
+  "offset": [
+   0.0523,
+   0.4973,
+   0.9416
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5412,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2476
+  }
+ ],
+ "decals_to_maps": 11,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 23,
+ "joints": {
+  "hip_L": [
+   0.4,
+   1.22,
+   -0.12
+  ],
+  "knee_L": [
+   0.4,
+   0.7044,
+   -0.4269
+  ],
+  "ankle_L": [
+   0.4,
+   0.11,
+   -0.14
+  ],
+  "toe_L": [
+   0.4556,
+   0.04,
+   0.1751
+  ],
+  "hip_R": [
+   -0.4,
+   1.22,
+   -0.12
+  ],
+  "knee_R": [
+   -0.4,
+   0.7044,
+   -0.4269
+  ],
+  "ankle_R": [
+   -0.4,
+   0.11,
+   -0.14
+  ],
+  "toe_R": [
+   -0.4556,
+   0.04,
+   0.1751
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkUmbrellaBat.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkUmbrellaBat_color.png",
+  "normal": "assets/textures/monsters/junk/JunkUmbrellaBat_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01577
+ },
+ "uv": {
+  "uv_fill": 0.561,
+  "texels_per_stud": 92.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 98.1,
+ "warnings": []
+}

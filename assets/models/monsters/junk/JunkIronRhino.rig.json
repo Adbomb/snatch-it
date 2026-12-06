@@ -1,0 +1,1061 @@
+{
+ "id": "JunkIronRhino",
+ "name_ru": "Утюг-носорог",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_iron_rhino.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Brow",
+  "Dial",
+  "EarL",
+  "EarR",
+  "Jaw",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.365,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.2826,
+    0.1235
+   ],
+   "size": [
+    1.872,
+    1.8652,
+    2.717
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.8827,
+    0.5534
+   ],
+   "center": [
+    0.0,
+    0.074,
+    0.1305
+   ],
+   "size": [
+    1.2318,
+    0.3834,
+    0.5216
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Dial": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    2.015,
+    -0.26
+   ],
+   "center": [
+    -0.0,
+    0.091,
+    0.0
+   ],
+   "size": [
+    0.328,
+    0.13,
+    0.3372
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_Dial",
+   "axes": {
+    "x": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "y": [
+     0.6428,
+     0.0,
+     -0.766
+    ],
+    "z": [
+     -0.766,
+     -0.0,
+     -0.6428
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Body",
+   "pivot": [
+    0.4833,
+    1.9727,
+    0.3379
+   ],
+   "center": [
+    0.1095,
+    0.229,
+    0.0164
+   ],
+   "size": [
+    0.3075,
+    0.487,
+    0.1885
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_EarL",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.309,
+     0.9511,
+     0.0
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4833,
+    1.9727,
+    0.3379
+   ],
+   "center": [
+    -0.1095,
+    0.229,
+    0.0164
+   ],
+   "size": [
+    0.3075,
+    0.487,
+    0.1885
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_EarR",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.309,
+     0.9511,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.871,
+    0.715
+   ],
+   "center": [
+    0.0,
+    -0.1289,
+    0.3958
+   ],
+   "size": [
+    1.3988,
+    0.2578,
+    0.8859
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1219,
+     -0.9925
+    ],
+    "z": [
+     0.0,
+     0.9925,
+     0.1219
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.442,
+    1.521,
+    -1.144
+   ],
+   "center": [
+    0.2197,
+    -0.2292,
+    -0.2249
+   ],
+   "size": [
+    0.6012,
+    0.6236,
+    0.6212
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.65,
+    0.923,
+    -0.754
+   ],
+   "center": [
+    0.0133,
+    -0.1654,
+    -0.0832
+   ],
+   "size": [
+    0.65,
+    0.893,
+    0.7758
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_ThighBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     -0.0797,
+     0.5671,
+     -0.8198
+    ],
+    "z": [
+     -0.1141,
+     0.8118,
+     0.5727
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.65,
+    0.923,
+    -0.754
+   ],
+   "center": [
+    -0.0133,
+    -0.1654,
+    -0.0832
+   ],
+   "size": [
+    0.65,
+    0.893,
+    0.7758
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_ThighBR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     0.0797,
+     0.5671,
+     -0.8198
+    ],
+    "z": [
+     0.1141,
+     0.8118,
+     0.5727
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.65,
+    0.923,
+    0.39
+   ],
+   "center": [
+    0.0136,
+    -0.1692,
+    0.0819
+   ],
+   "size": [
+    0.5942,
+    0.8563,
+    0.7337
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_UpperFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     0.077,
+     -0.5481,
+     -0.8329
+    ],
+    "z": [
+     -0.1159,
+     0.8247,
+     -0.5535
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.65,
+    0.923,
+    0.39
+   ],
+   "center": [
+    -0.0136,
+    -0.1692,
+    0.0819
+   ],
+   "size": [
+    0.5942,
+    0.8563,
+    0.7337
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_UpperFR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     -0.077,
+     -0.5481,
+     -0.8329
+    ],
+    "z": [
+     0.1159,
+     0.8247,
+     -0.5535
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.7034,
+    0.5431,
+    -1.022
+   ],
+   "center": [
+    0.0177,
+    -0.1257,
+    0.0908
+   ],
+   "size": [
+    0.4246,
+    0.5582,
+    0.5229
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkIronRhino_ShinBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     0.081,
+     -0.5761,
+     -0.8134
+    ],
+    "z": [
+     -0.1132,
+     0.8055,
+     -0.5817
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.7034,
+    0.5431,
+    -1.022
+   ],
+   "center": [
+    -0.0177,
+    -0.1257,
+    0.0908
+   ],
+   "size": [
+    0.4246,
+    0.5582,
+    0.5229
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkIronRhino_ShinBR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     -0.081,
+     -0.5761,
+     -0.8134
+    ],
+    "z": [
+     0.1132,
+     0.8055,
+     -0.5817
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.7012,
+    0.5585,
+    0.6346
+   ],
+   "center": [
+    0.0185,
+    -0.1314,
+    -0.082
+   ],
+   "size": [
+    0.4247,
+    0.5524,
+    0.5146
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkIronRhino_LowerFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.1392,
+     0.0
+    ],
+    "y": [
+     -0.0731,
+     0.5205,
+     -0.8507
+    ],
+    "z": [
+     -0.1184,
+     0.8425,
+     0.5256
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.7012,
+    0.5585,
+    0.6346
+   ],
+   "center": [
+    -0.0185,
+    -0.1314,
+    -0.082
+   ],
+   "size": [
+    0.4247,
+    0.5524,
+    0.5146
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_JunkIronRhino_LowerFR",
+   "axes": {
+    "x": [
+     0.9903,
+     -0.1392,
+     0.0
+    ],
+    "y": [
+     0.0731,
+     0.5205,
+     -0.8507
+    ],
+    "z": [
+     0.1184,
+     0.8425,
+     0.5256
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.7505,
+    0.208,
+    -0.78
+   ],
+   "center": [
+    0.0075,
+    -0.0319,
+    0.1065
+   ],
+   "size": [
+    0.5198,
+    0.3521,
+    0.579
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_FootBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.7505,
+    0.208,
+    -0.78
+   ],
+   "center": [
+    -0.0075,
+    -0.0319,
+    0.1065
+   ],
+   "size": [
+    0.5198,
+    0.3521,
+    0.579
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_FootBR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.7505,
+    0.208,
+    0.416
+   ],
+   "center": [
+    0.0075,
+    -0.0319,
+    0.1065
+   ],
+   "size": [
+    0.5198,
+    0.3521,
+    0.579
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_PawFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.7505,
+    0.208,
+    0.416
+   ],
+   "center": [
+    -0.0075,
+    -0.0319,
+    0.1065
+   ],
+   "size": [
+    0.5198,
+    0.3521,
+    0.579
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkIronRhino_PawFR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1388,
+  "budget": 3500,
+  "by_part": {
+   "Body": 368,
+   "Brow": 24,
+   "Dial": 48,
+   "EarL": 34,
+   "EarR": 34,
+   "Jaw": 24,
+   "Tail": 32,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 106,
+   "FootBR": 106,
+   "PawFL": 106,
+   "PawFR": 106
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.651,
+   1.69
+  ],
+  "offset": [
+   0.0,
+   0.286,
+   1.69
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4096,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1388
+  }
+ ],
+ "decals_to_maps": 9,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 13,
+ "joints": {
+  "hip_FL": [
+   0.65,
+   0.923,
+   0.39
+  ],
+  "knee_FL": [
+   0.7012,
+   0.5585,
+   0.6346
+  ],
+  "ankle_FL": [
+   0.7505,
+   0.208,
+   0.416
+  ],
+  "toe_FL": [
+   0.7858,
+   0.065,
+   0.7521
+  ],
+  "hip_FR": [
+   -0.65,
+   0.923,
+   0.39
+  ],
+  "knee_FR": [
+   -0.7012,
+   0.5585,
+   0.6346
+  ],
+  "ankle_FR": [
+   -0.7505,
+   0.208,
+   0.416
+  ],
+  "toe_FR": [
+   -0.7858,
+   0.065,
+   0.7521
+  ],
+  "hip_BL": [
+   0.65,
+   0.923,
+   -0.754
+  ],
+  "knee_BL": [
+   0.7034,
+   0.5431,
+   -1.022
+  ],
+  "ankle_BL": [
+   0.7505,
+   0.208,
+   -0.78
+  ],
+  "toe_BL": [
+   0.7858,
+   0.065,
+   -0.4439
+  ],
+  "hip_BR": [
+   -0.65,
+   0.923,
+   -0.754
+  ],
+  "knee_BR": [
+   -0.7034,
+   0.5431,
+   -1.022
+  ],
+  "ankle_BR": [
+   -0.7505,
+   0.208,
+   -0.78
+  ],
+  "toe_BR": [
+   -0.7858,
+   0.065,
+   -0.4439
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkIronRhino.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkIronRhino_color.png",
+  "normal": "assets/textures/monsters/junk/JunkIronRhino_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01831
+ },
+ "uv": {
+  "uv_fill": 0.65,
+  "texels_per_stud": 99.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 116.8,
+ "warnings": []
+}

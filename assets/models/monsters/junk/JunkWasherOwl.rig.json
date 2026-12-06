@@ -1,0 +1,929 @@
+{
+ "id": "JunkWasherOwl",
+ "name_ru": "Стиралка-сова",
+ "rarity": "Rare",
+ "set": "junk",
+ "module": "scripts/blender/pilot/junk_washer_owl.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Brow",
+  "Door",
+  "Drum",
+  "EarL",
+  "EarR",
+  "Foam",
+  "Jaw",
+  "Lids",
+  "ThighL",
+  "ThighR",
+  "WingL",
+  "WingR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.2,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.16,
+    -0.04
+   ],
+   "size": [
+    2.56,
+    2.48,
+    2.7201
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Body",
+   "pivot": [
+    0.0464,
+    3.0297,
+    1.1153
+   ],
+   "center": [
+    0.0035,
+    0.0754,
+    0.1297
+   ],
+   "size": [
+    1.8404,
+    0.2582,
+    0.13
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Door": {
+   "parent": "Body",
+   "pivot": [
+    -1.02,
+    2.42,
+    1.16
+   ],
+   "center": [
+    0.57,
+    0.0,
+    0.005
+   ],
+   "size": [
+    1.22,
+    1.0818,
+    0.21
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Door",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  "Drum": {
+   "parent": "Body",
+   "pivot": [
+    -0.44,
+    2.42,
+    0.0
+   ],
+   "center": [
+    -0.0,
+    0.0,
+    1.06
+   ],
+   "size": [
+    0.85,
+    0.85,
+    0.06
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Drum",
+   "axes": {
+    "x": [
+     -0.0,
+     0.0,
+     1.0
+    ],
+    "y": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Body",
+   "pivot": [
+    0.7383,
+    3.4851,
+    0.3289
+   ],
+   "center": [
+    0.0917,
+    0.4049,
+    0.0211
+   ],
+   "size": [
+    0.7,
+    0.68,
+    0.48
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_EarL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7371,
+    3.4858,
+    0.3291
+   ],
+   "center": [
+    -0.0929,
+    0.4042,
+    0.0209
+   ],
+   "size": [
+    0.7,
+    0.68,
+    0.48
+   ],
+   "role": "ear",
+   "pivot_from": "local+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_EarR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Foam": {
+   "parent": "Body",
+   "pivot": [
+    -0.44,
+    1.97,
+    0.6
+   ],
+   "center": [
+    0.035,
+    0.02,
+    0.02
+   ],
+   "size": [
+    0.95,
+    0.88,
+    0.6
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Foam",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.2,
+    1.86,
+    1.02
+   ],
+   "center": [
+    0.0,
+    -0.015,
+    0.1
+   ],
+   "size": [
+    0.2,
+    0.09,
+    0.2
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.5848,
+    2.7734,
+    0.9813
+   ],
+   "center": [
+    0.0552,
+    0.102,
+    0.1587
+   ],
+   "size": [
+    0.6066,
+    0.2066,
+    0.12
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.62,
+    1.3,
+    -0.05
+   ],
+   "center": [
+    0.0,
+    -0.2251,
+    -0.0808
+   ],
+   "size": [
+    0.48,
+    0.7444,
+    0.6386
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4244,
+     -0.9055
+    ],
+    "z": [
+     0.0,
+     0.9055,
+     0.4244
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.62,
+    1.3,
+    -0.05
+   ],
+   "center": [
+    -0.0,
+    -0.2251,
+    -0.0808
+   ],
+   "size": [
+    0.48,
+    0.7444,
+    0.6386
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4244,
+     -0.9055
+    ],
+    "z": [
+     0.0,
+     0.9055,
+     0.4244
+    ]
+   }
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    1.28,
+    3.15,
+    -0.1
+   ],
+   "center": [
+    0.1486,
+    -0.5662,
+    -0.175
+   ],
+   "size": [
+    0.4262,
+    1.5681,
+    1.75
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_WingL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0698,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.0698,
+     0.9976,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -1.28,
+    3.15,
+    -0.1
+   ],
+   "center": [
+    -0.1486,
+    -0.5662,
+    -0.175
+   ],
+   "size": [
+    0.4262,
+    1.5681,
+    1.75
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_WingR",
+   "axes": {
+    "x": [
+     0.9976,
+     -0.0698,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0698,
+     0.9976,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.62,
+    0.7386,
+    -0.3131
+   ],
+   "center": [
+    0.0,
+    -0.2404,
+    0.1121
+   ],
+   "size": [
+    0.28,
+    0.8124,
+    0.5075
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkWasherOwl_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3683,
+     -0.9297
+    ],
+    "z": [
+     0.0,
+     0.9297,
+     -0.3683
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.62,
+    0.7386,
+    -0.3131
+   ],
+   "center": [
+    0.0,
+    -0.2404,
+    0.1121
+   ],
+   "size": [
+    0.28,
+    0.8124,
+    0.5075
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_JunkWasherOwl_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3683,
+     -0.9297
+    ],
+    "z": [
+     0.0,
+     0.9297,
+     -0.3683
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.62,
+    0.125,
+    -0.07
+   ],
+   "center": [
+    0.0498,
+    -0.0125,
+    0.0792
+   ],
+   "size": [
+    0.442,
+    0.225,
+    0.568
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_FootL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.62,
+    0.125,
+    -0.07
+   ],
+   "center": [
+    -0.0498,
+    -0.0125,
+    0.0792
+   ],
+   "size": [
+    0.442,
+    0.225,
+    0.568
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_JunkWasherOwl_FootR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1816,
+  "budget": 3500,
+  "by_part": {
+   "Body": 350,
+   "Brow": 36,
+   "Door": 192,
+   "Drum": 44,
+   "EarL": 112,
+   "EarR": 112,
+   "Foam": 266,
+   "Jaw": 24,
+   "Lids": 20,
+   "ThighL": 50,
+   "ThighR": 50,
+   "WingL": 72,
+   "WingR": 72,
+   "ShinL": 94,
+   "ShinR": 94,
+   "FootL": 114,
+   "FootR": 114
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.1,
+   2.54,
+   1.42
+  ],
+  "offset": [
+   0.1,
+   0.34,
+   1.42
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5510,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1816
+  }
+ ],
+ "decals_to_maps": 29,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 38,
+ "joints": {
+  "hip_L": [
+   0.62,
+   1.3,
+   -0.05
+  ],
+  "knee_L": [
+   0.62,
+   0.7386,
+   -0.3131
+  ],
+  "ankle_L": [
+   0.62,
+   0.125,
+   -0.07
+  ],
+  "toe_L": [
+   0.6895,
+   0.045,
+   0.3239
+  ],
+  "hip_R": [
+   -0.62,
+   1.3,
+   -0.05
+  ],
+  "knee_R": [
+   -0.62,
+   0.7386,
+   -0.3131
+  ],
+  "ankle_R": [
+   -0.62,
+   0.125,
+   -0.07
+  ],
+  "toe_R": [
+   -0.6895,
+   0.045,
+   0.3239
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/junk/JunkWasherOwl.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/junk/JunkWasherOwl_color.png",
+  "normal": "assets/textures/monsters/junk/JunkWasherOwl_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01145
+ },
+ "uv": {
+  "uv_fill": 0.643,
+  "texels_per_stud": 89.4,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 98.9,
+ "warnings": []
+}

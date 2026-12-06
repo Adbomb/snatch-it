@@ -1075,3 +1075,14 @@ ojo-serve.ps1`).
   только декор старого цикла — при `Throw.OldLoop = false` пропускается (D87 п.3).
 - **2026-12-05, D87.** Магазин в Studio открывать с сервера: `Remotes.OpenWindow` → `FireClient(player, "Shop")`
   (клик MCP не умеет); раскладка телефона — атрибуты игрока `DevViewport` (Vector2) и `DevTouch` до открытия.
+
+## Rojo не довёз ItemModels после перезапуска Studio (2026-12-06)
+- После перезапуска Studio и переподключения Rojo `Config/ItemModels` в Studio остался старым (40 957 байт, без
+  Свалки), остальные модули совпадали. Признак: `MonsterStage` отвечает «меши не загружены (будет Part-версия) — 0/N»
+  у всех монстров Свалки, в сцене — блоки. Rojo сам не исправляет (его дерево уже новое): правка файла (любая) — и
+  Studio получает весь файл. Проверка после перезапуска: длины `Source` модулей `Config` = байты файлов на диске
+  (скрипт в Edit, JSON размеров с диска).
+- Пачка 3 (6 Rare): FBX — Open Cloud (`open_cloud_invoke`, Model, creator userId из `game.CreatorId`), карты —
+  `upload_image` (http.server 127.0.0.1), MeshId — `InsertService:LoadAsset` в Edit → `junk_ids.json`; затем
+  `creature_rigs_to_luau.py`, `monster_clips_to_luau.py`, `pilot_bind.py --set junk`. Жесты писали агенты-авторы
+  моделей (текст записи, файл правит основная сессия), `check_capture_scene` ловит неверный `Like`.
