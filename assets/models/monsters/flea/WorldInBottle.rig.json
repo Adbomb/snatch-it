@@ -1,0 +1,975 @@
+{
+ "id": "WorldInBottle",
+ "name_ru": "Мир в бутылке",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_world_in_bottle.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Palm",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Cork",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.74,
+    -0.28
+   ],
+   "center": [
+    0.0,
+    -0.0836,
+    -0.095
+   ],
+   "size": [
+    1.5955,
+    1.7927,
+    1.67
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.74,
+    0.36
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.535
+   ],
+   "size": [
+    1.4296,
+    1.4296,
+    0.99
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Palm": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.62,
+    -0.3
+   ],
+   "center": [
+    0.1782,
+    0.3025,
+    -0.0
+   ],
+   "size": [
+    0.9816,
+    0.7491,
+    0.9871
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_WorldInBottle_Palm",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.1045,
+     0.9945,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.54,
+    0.8,
+    -0.9
+   ],
+   "center": [
+    0.0204,
+    -0.1546,
+    -0.2113
+   ],
+   "size": [
+    0.3316,
+    0.6119,
+    0.6765
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_ThighBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1375,
+     0.7798,
+     -0.6108
+    ],
+    "z": [
+     -0.1061,
+     0.6015,
+     0.7918
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.54,
+    0.8,
+    -0.9
+   ],
+   "center": [
+    -0.0204,
+    -0.1546,
+    -0.2113
+   ],
+   "size": [
+    0.3316,
+    0.6119,
+    0.6765
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_ThighBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.1375,
+     0.7798,
+     -0.6108
+    ],
+    "z": [
+     0.1061,
+     0.6015,
+     0.7918
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.54,
+    0.8,
+    0.14
+   ],
+   "center": [
+    0.0204,
+    -0.1546,
+    0.2113
+   ],
+   "size": [
+    0.3316,
+    0.6119,
+    0.6765
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_UpperFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.1375,
+     -0.7798,
+     -0.6108
+    ],
+    "z": [
+     -0.1061,
+     0.6015,
+     -0.7918
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.54,
+    0.8,
+    0.14
+   ],
+   "center": [
+    -0.0204,
+    -0.1546,
+    0.2113
+   ],
+   "size": [
+    0.3316,
+    0.6119,
+    0.6765
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_UpperFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1375,
+     -0.7798,
+     -0.6108
+    ],
+    "z": [
+     0.1061,
+     0.6015,
+     -0.7918
+    ]
+   }
+  },
+  "Cork": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.74,
+    1.34
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.388,
+    0.388,
+    0.28
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_WorldInBottle_Cork",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.1584,
+    0.8863
+   ],
+   "center": [
+    0.0,
+    0.06,
+    -0.0013
+   ],
+   "size": [
+    1.16,
+    0.0632,
+    0.07
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_WorldInBottle_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.5994,
+    0.4631,
+    -1.3434
+   ],
+   "center": [
+    0.0241,
+    -0.1367,
+    0.1707
+   ],
+   "size": [
+    0.2236,
+    0.4379,
+    0.4733
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_WorldInBottle_ShinBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.1347,
+     -0.764,
+     -0.631
+    ],
+    "z": [
+     -0.1096,
+     0.6214,
+     -0.7758
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.5994,
+    0.4631,
+    -1.3434
+   ],
+   "center": [
+    -0.0241,
+    -0.1367,
+    0.1707
+   ],
+   "size": [
+    0.2236,
+    0.4379,
+    0.4733
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_WorldInBottle_ShinBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1347,
+     -0.764,
+     -0.631
+    ],
+    "z": [
+     0.1096,
+     0.6214,
+     -0.7758
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.5994,
+    0.4631,
+    0.5834
+   ],
+   "center": [
+    0.0241,
+    -0.1367,
+    -0.1707
+   ],
+   "size": [
+    0.2236,
+    0.4379,
+    0.4733
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_WorldInBottle_LowerFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1347,
+     0.764,
+     -0.631
+    ],
+    "z": [
+     -0.1096,
+     0.6214,
+     0.7758
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.5994,
+    0.4631,
+    0.5834
+   ],
+   "center": [
+    -0.0241,
+    -0.1367,
+    -0.1707
+   ],
+   "size": [
+    0.2236,
+    0.4379,
+    0.4733
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_WorldInBottle_LowerFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.1347,
+     0.764,
+     -0.631
+    ],
+    "z": [
+     0.1096,
+     0.6214,
+     0.7758
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.6564,
+    0.14,
+    -0.94
+   ],
+   "center": [
+    0.0084,
+    -0.025,
+    0.0467
+   ],
+   "size": [
+    0.3565,
+    0.23,
+    0.3305
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_FootBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.6564,
+    0.14,
+    -0.94
+   ],
+   "center": [
+    -0.0084,
+    -0.025,
+    0.0467
+   ],
+   "size": [
+    0.3565,
+    0.23,
+    0.3305
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_FootBR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.6564,
+    0.14,
+    0.18
+   ],
+   "center": [
+    0.0084,
+    -0.025,
+    0.0467
+   ],
+   "size": [
+    0.3565,
+    0.23,
+    0.3305
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_PawFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.6564,
+    0.14,
+    0.18
+   ],
+   "center": [
+    -0.0084,
+    -0.025,
+    0.0467
+   ],
+   "size": [
+    0.3565,
+    0.23,
+    0.3305
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_WorldInBottle_PawFR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2234,
+  "budget": 3500,
+  "by_part": {
+   "Body": 648,
+   "Head": 402,
+   "Palm": 282,
+   "ThighBL": 100,
+   "ThighBR": 100,
+   "UpperFL": 100,
+   "UpperFR": 100,
+   "Cork": 50,
+   "Lids": 48,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 58,
+   "FootBR": 88,
+   "PawFL": 58,
+   "PawFR": 88
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.06,
+   0.95
+  ],
+  "offset": [
+   0.0,
+   0.32,
+   0.59
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4348,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2234
+  }
+ ],
+ "decals_to_maps": 18,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 10,
+ "joints": {
+  "hip_FL": [
+   0.54,
+   0.8,
+   0.14
+  ],
+  "knee_FL": [
+   0.5994,
+   0.4631,
+   0.5834
+  ],
+  "ankle_FL": [
+   0.6564,
+   0.14,
+   0.18
+  ],
+  "toe_FL": [
+   0.6759,
+   0.04,
+   0.3186
+  ],
+  "hip_FR": [
+   -0.54,
+   0.8,
+   0.14
+  ],
+  "knee_FR": [
+   -0.5994,
+   0.4631,
+   0.5834
+  ],
+  "ankle_FR": [
+   -0.6564,
+   0.14,
+   0.18
+  ],
+  "toe_FR": [
+   -0.6759,
+   0.04,
+   0.3186
+  ],
+  "hip_BL": [
+   0.54,
+   0.8,
+   -0.9
+  ],
+  "knee_BL": [
+   0.5994,
+   0.4631,
+   -1.3434
+  ],
+  "ankle_BL": [
+   0.6564,
+   0.14,
+   -0.94
+  ],
+  "toe_BL": [
+   0.6759,
+   0.04,
+   -0.8014
+  ],
+  "hip_BR": [
+   -0.54,
+   0.8,
+   -0.9
+  ],
+  "knee_BR": [
+   -0.5994,
+   0.4631,
+   -1.3434
+  ],
+  "ankle_BR": [
+   -0.6564,
+   0.14,
+   -0.94
+  ],
+  "toe_BR": [
+   -0.6759,
+   0.04,
+   -0.8014
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/WorldInBottle.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/WorldInBottle_color.png",
+  "normal": "assets/textures/monsters/flea/WorldInBottle_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.0288
+ },
+ "uv": {
+  "uv_fill": 0.541,
+  "texels_per_stud": 112.0,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 85.1,
+ "warnings": []
+}

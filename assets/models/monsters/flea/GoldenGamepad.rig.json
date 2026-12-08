@@ -1,0 +1,755 @@
+{
+ "id": "GoldenGamepad",
+ "name_ru": "Золотой геймпад",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_golden_gamepad.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "BumperL",
+  "BumperR",
+  "Buttons",
+  "Jaw",
+  "Lids",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.9,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.25,
+    0.1125
+   ],
+   "size": [
+    2.16,
+    1.46,
+    0.825
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "BumperL": {
+   "parent": "Body",
+   "pivot": [
+    0.42,
+    2.36,
+    0.0
+   ],
+   "center": [
+    0.28,
+    0.06,
+    0.0
+   ],
+   "size": [
+    0.56,
+    0.2,
+    0.4
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_BumperL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "BumperR": {
+   "parent": "Body",
+   "pivot": [
+    -0.42,
+    2.36,
+    0.0
+   ],
+   "center": [
+    -0.28,
+    0.06,
+    0.0
+   ],
+   "size": [
+    0.56,
+    0.2,
+    0.4
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_BumperR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "Buttons": {
+   "parent": "Body",
+   "pivot": [
+    0.7,
+    1.6,
+    0.34
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.045
+   ],
+   "size": [
+    0.5207,
+    0.53,
+    0.13
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_Buttons",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.7,
+    0.28
+   ],
+   "center": [
+    -0.0,
+    -0.0856,
+    0.0016
+   ],
+   "size": [
+    0.58,
+    0.2559,
+    0.2586
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1045,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     0.9945,
+     0.1045
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.129,
+    0.4746
+   ],
+   "center": [
+    0.0,
+    0.0485,
+    0.0354
+   ],
+   "size": [
+    1.08,
+    0.045,
+    0.06
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.28,
+    -0.26
+   ],
+   "center": [
+    0.0722,
+    -0.4184,
+    -0.4506
+   ],
+   "size": [
+    0.244,
+    1.1232,
+    1.0466
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.64,
+    1.1,
+    0.0
+   ],
+   "center": [
+    -0.0,
+    -0.1763,
+    0.06
+   ],
+   "size": [
+    0.2425,
+    0.6467,
+    0.4266
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.37,
+     -0.929
+    ],
+    "z": [
+     0.0,
+     0.929,
+     -0.37
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.64,
+    1.1,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1763,
+    0.06
+   ],
+   "size": [
+    0.2425,
+    0.6467,
+    0.4266
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.37,
+     -0.929
+    ],
+    "z": [
+     0.0,
+     0.929,
+     -0.37
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.64,
+    0.5983,
+    0.1998
+   ],
+   "center": [
+    -0.0,
+    -0.158,
+    -0.0559
+   ],
+   "size": [
+    0.24,
+    0.5953,
+    0.4117
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenGamepad_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3997,
+     -0.9167
+    ],
+    "z": [
+     0.0,
+     0.9167,
+     0.3997
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.64,
+    0.5983,
+    0.1998
+   ],
+   "center": [
+    0.0,
+    -0.158,
+    -0.0559
+   ],
+   "size": [
+    0.24,
+    0.5953,
+    0.4117
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenGamepad_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3997,
+     -0.9167
+    ],
+    "z": [
+     0.0,
+     0.9167,
+     0.3997
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.64,
+    0.14,
+    0.0
+   ],
+   "center": [
+    0.0122,
+    -0.0275,
+    0.0689
+   ],
+   "size": [
+    0.366,
+    0.235,
+    0.5607
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_FootL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.64,
+    0.14,
+    0.0
+   ],
+   "center": [
+    -0.0122,
+    -0.025,
+    0.0788
+   ],
+   "size": [
+    0.322,
+    0.23,
+    0.5364
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenGamepad_FootR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1162,
+  "budget": 3500,
+  "by_part": {
+   "Body": 440,
+   "BumperL": 16,
+   "BumperR": 16,
+   "Buttons": 144,
+   "Jaw": 24,
+   "Lids": 24,
+   "Tail": 84,
+   "ThighL": 66,
+   "ThighR": 66,
+   "ShinL": 50,
+   "ShinR": 50,
+   "FootL": 94,
+   "FootR": 88
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   2.04,
+   0.48
+  ],
+  "offset": [
+   0.0,
+   0.14,
+   0.48
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2433,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1162
+  }
+ ],
+ "decals_to_maps": 10,
+ "decal_supports_kept": 8,
+ "hidden_faces_dropped": 2,
+ "joints": {
+  "hip_L": [
+   0.64,
+   1.1,
+   0.0
+  ],
+  "knee_L": [
+   0.64,
+   0.5983,
+   0.1998
+  ],
+  "ankle_L": [
+   0.64,
+   0.14,
+   0.0
+  ],
+  "toe_L": [
+   0.6921,
+   0.04,
+   0.2954
+  ],
+  "hip_R": [
+   -0.64,
+   1.1,
+   0.0
+  ],
+  "knee_R": [
+   -0.64,
+   0.5983,
+   0.1998
+  ],
+  "ankle_R": [
+   -0.64,
+   0.14,
+   0.0
+  ],
+  "toe_R": [
+   -0.6921,
+   0.04,
+   0.2954
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/GoldenGamepad.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/GoldenGamepad_color.png",
+  "normal": "assets/textures/monsters/flea/GoldenGamepad_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01822
+ },
+ "uv": {
+  "uv_fill": 0.676,
+  "texels_per_stud": 174.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 99.8,
+ "warnings": []
+}

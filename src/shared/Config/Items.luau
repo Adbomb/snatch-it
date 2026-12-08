@@ -180,16 +180,13 @@ creature2("PortalMirror", "Rare", "Зеркало-портал", "Medium", 128, 
 creature2("AllSeeingEye", "Rare", "Всевидящее око", "Medium", 115, "EEEBF4", V(1.627, 3.447, 2.403))
 creature2("RoyalDuck", "Rare", "Королевская утка", "Medium", 110, "F2C62B", V(1.54, 3.09, 2.35))
 creature2("MonsterFlower", "Rare", "Цветок-монстр", "Medium", 112, "954E2F", V(1.511, 3.397, 1.26))
-find("WorldInBottle", "Rare", "Мир в бутылке", "Artifact", "Medium", 125, "A8E6F0", V(3.34, 1.78, 1.52),
-	"находка Барахолки")
+creature2("WorldInBottle", "Rare", "Мир в бутылке", "Medium", 125, "7DC8DC", V(1.686, 2.553, 2.93))
 find("MonaLisa", "Rare", "Мона Лиза", "Painting", "Medium", 150, "E8B530", V(3.18, 4.73, 1.28),
 	"Леонардо да Винчи, 1503–1506")
-find("GoldenMic", "Rare", "Золотой микрофон", "Instrument", "Light", 140, "F2C230", V(2.05, 4, 1.85),
-	"находка Барахолки")
+creature2("GoldenMic", "Rare", "Золотой микрофон", "Light", 140, "C19429", V(1.15, 3.077, 1.884))
 find("VanGoghSelfPortrait", "Rare", "Автопортрет ван Гога", "Painting", "Medium", 132, "2F5BD8", V(3.28, 3.53,
 	1.8), "Винсент ван Гог, 1887")
-find("GoldenGamepad", "Rare", "Золотой геймпад", "Artifact", "Medium", 136, "F2C230", V(3.08, 2.57, 1.74),
-	"находка Барахолки")
+creature2("GoldenGamepad", "Rare", "Золотой геймпад", "Medium", 136, "EEBF31", V(2.16, 2.525, 1.774))
 -- Epic
 find("GoldenThrone", "Epic", "Золотой трон", "Artifact", "Heavy", 480, "F2C230", V(3.16, 4.66, 2.44),
 	"находка Барахолки")
@@ -197,8 +194,7 @@ find("BlackCatIdol", "Epic", "Чёрная кошка-идол", "Sculpture", "M
 	"находка Барахолки")
 find("CrystalDino", "Epic", "Кристальный динозавр", "Sculpture", "Heavy", 520, "4FD8F0", V(4.33, 4.37, 1.74),
 	"находка Барахолки")
-find("PrizeMachine", "Epic", "Легендарный автомат с призами", "Artifact", "Heavy", 460, "D8352A", V(1.72, 4.2,
-	1.79), "находка Барахолки")
+creature2("PrizeMachine", "Epic", "Легендарный автомат с призами", "Heavy", 460, "7DD4E6", V(1.443, 3.44, 1.128))
 find("PocketDragon", "Epic", "Портативный дракон", "Sculpture", "Medium", 540, "3FBF5A", V(2.84, 2.42, 1.79),
 	"находка Барахолки")
 find("NeonHeart", "Epic", "Сердце из неона", "Artifact", "Medium", 420, "FF2E7E", V(2.78, 3.05, 1.4),
@@ -207,6 +203,13 @@ find("SpaceHelmet", "Epic", "Гигантский космический шле�
 	2.34), "находка Барахолки")
 find("ChaosCrown", "Epic", "Тёмная корона хаоса", "Jewel", "Medium", 600, "2A1F3D", V(2.89, 2.64, 2.16),
 	"находка Барахолки")
+-- D96: «Портативный дракон» и «Космический шлем» уходят в Замок и Космопорт (D94) — больше не выпадают, у кого есть —
+-- остаются; их места в Барахолке — Самовар и Поющий граммофон (доход — прежний, до этапа экономики; id граммофона
+-- не Gramophone — он занят прежним предметом коллекции)
+Items.PocketDragon.noDrop = true
+Items.SpaceHelmet.noDrop = true
+creature2("Samovar", "Epic", "Самовар", "Medium", 450, "AF5B32", V(2.24, 2.672, 1.874))
+creature2("SingingGramophone", "Epic", "Поющий граммофон", "Medium", 540, "E9C243", V(1.612, 2.73, 1.237))
 -- D95: картины с людьми убраны (D69) — не выпадают, у кого есть — остаются; взамен «Рама-краб» и ещё одна находка
 Items.MonaLisa.legacy = true
 Items.VanGoghSelfPortrait.legacy = true

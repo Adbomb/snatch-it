@@ -59,6 +59,8 @@ SPIN.update({"PocketSafe.Tail": "y"})
 SPIN.update({"SewingMachine.Wheel": "y", "SewingMachine.Spool": "z", "BellowsCamera.Lens": "y"})
 # Барахолка, пачка 3: воронка Зеркала-портала — вдоль y
 SPIN.update({"PortalMirror.Swirl": "y"})
+# Барахолка, пачка 4: пластинка Граммофона — вокруг z (ручки Граммофона и Автомата — по умолчанию x)
+SPIN.update({"SingingGramophone.Record": "z"})
 RIDE = {"Tuft", "Wand"}  # едут на родителе без своего движения (хохолок Лампочки в цоколе, колено телескопа Пылесоса)
 LEVEL = {"Brush"}  # держатся ровно, как корпус, и не ниже покоя: голова приподнимает морду (щётка Пылесоса по полу)
 POP_K = 2.0  # части rig.json "pop" подскакивают на POP_K × канал pop (тосты сидят в щелях на 0.3 глубже)
@@ -75,7 +77,7 @@ PHI = {"run": (10.0, -24.0, -32.0), "walk": (5.0, -12.0, -16.0)}  # стопа: 
 # касания — 38° за кадр (рывок, «щелчок» голени). Ниже подъём — меньше сгиб и разгиб: рывок 28°
 # Кран-жираф (D91): длинные задние ноги-опоры — рывок голени 49° → 0.45 подъёма → 34°.
 # Лодка-утка (D93): двуногая (группа ног «leg») — рывок голени 37.6° на бегу; подъём ниже.
-HIND_LIFT = {"JunkBoxCat": 0.6, "JunkCraneGiraffe": 0.45, "JunkBoatDuck": 0.7, "MonsterFlower": 0.8}
+HIND_LIFT = {"JunkBoxCat": 0.6, "JunkCraneGiraffe": 0.45, "JunkBoatDuck": 0.7, "MonsterFlower": 0.8, "SingingGramophone": 0.8}
 
 
 def to_bl(p):

@@ -1,0 +1,659 @@
+{
+ "id": "PrizeMachine",
+ "name_ru": "Легендарный автомат с призами",
+ "rarity": "Epic",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_prize_machine.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Crank",
+  "Head",
+  "Jaw",
+  "Lids",
+  "ThighL",
+  "ThighR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.42,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.05,
+    0.015
+   ],
+   "size": [
+    1.12,
+    1.26,
+    0.99
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_PrizeMachine_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Crank": {
+   "parent": "Body",
+   "pivot": [
+    0.54,
+    1.54,
+    0.0
+   ],
+   "center": [
+    0.17,
+    -0.1569,
+    0.0
+   ],
+   "size": [
+    0.34,
+    0.6463,
+    0.3326
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PrizeMachine_Crank",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.1,
+    0.0
+   ],
+   "center": [
+    -0.0031,
+    0.67,
+    0.0065
+   ],
+   "size": [
+    1.1196,
+    1.38,
+    1.1264
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_PrizeMachine_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.1,
+    0.48
+   ],
+   "center": [
+    0.0,
+    0.1682,
+    0.0457
+   ],
+   "size": [
+    0.46,
+    0.342,
+    0.0915
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PrizeMachine_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.9019,
+    0.4678
+   ],
+   "center": [
+    0.0,
+    0.0426,
+    0.0422
+   ],
+   "size": [
+    0.84,
+    0.071,
+    0.08
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PrizeMachine_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.26,
+    0.92,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1307,
+    0.0321
+   ],
+   "size": [
+    0.2598,
+    0.5296,
+    0.3716
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PrizeMachine_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.297,
+     -0.9549
+    ],
+    "z": [
+     0.0,
+     0.9549,
+     -0.297
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.26,
+    0.92,
+    0.0
+   ],
+   "center": [
+    -0.0,
+    -0.1307,
+    0.0321
+   ],
+   "size": [
+    0.2598,
+    0.5296,
+    0.3716
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PrizeMachine_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.297,
+     -0.9549
+    ],
+    "z": [
+     0.0,
+     0.9549,
+     -0.297
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.26,
+    0.5189,
+    0.1247
+   ],
+   "center": [
+    0.0,
+    -0.1281,
+    -0.0341
+   ],
+   "size": [
+    0.25,
+    0.4517,
+    0.3438
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_PrizeMachine_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3282,
+     -0.9446
+    ],
+    "z": [
+     0.0,
+     0.9446,
+     0.3282
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.26,
+    0.5189,
+    0.1247
+   ],
+   "center": [
+    -0.0,
+    -0.1281,
+    -0.0341
+   ],
+   "size": [
+    0.25,
+    0.4517,
+    0.3438
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_PrizeMachine_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3282,
+     -0.9446
+    ],
+    "z": [
+     0.0,
+     0.9446,
+     0.3282
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.26,
+    0.16,
+    0.0
+   ],
+   "center": [
+    0.0083,
+    -0.08,
+    0.0594
+   ],
+   "size": [
+    0.3333,
+    0.12,
+    0.3843
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PrizeMachine_FootL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.26,
+    0.16,
+    0.0
+   ],
+   "center": [
+    -0.0083,
+    -0.08,
+    0.0594
+   ],
+   "size": [
+    0.3333,
+    0.12,
+    0.3843
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PrizeMachine_FootR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2456,
+  "budget": 3500,
+  "by_part": {
+   "Body": 178,
+   "Crank": 156,
+   "Head": 1764,
+   "Jaw": 22,
+   "Lids": 48,
+   "ThighL": 66,
+   "ThighR": 66,
+   "ShinL": 50,
+   "ShinR": 50,
+   "FootL": 28,
+   "FootR": 28
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.8,
+   0.56
+  ],
+  "offset": [
+   0.0,
+   0.38,
+   0.56
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5448,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2456
+  }
+ ],
+ "decals_to_maps": 13,
+ "decal_supports_kept": 4,
+ "hidden_faces_dropped": 71,
+ "joints": {
+  "hip_L": [
+   0.26,
+   0.92,
+   0.0
+  ],
+  "knee_L": [
+   0.26,
+   0.5189,
+   0.1247
+  ],
+  "ankle_L": [
+   0.26,
+   0.16,
+   0.0
+  ],
+  "toe_L": [
+   0.2906,
+   0.04,
+   0.2179
+  ],
+  "hip_R": [
+   -0.26,
+   0.92,
+   0.0
+  ],
+  "knee_R": [
+   -0.26,
+   0.5189,
+   0.1247
+  ],
+  "ankle_R": [
+   -0.26,
+   0.16,
+   0.0
+  ],
+  "toe_R": [
+   -0.2906,
+   0.04,
+   0.2179
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/PrizeMachine.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/PrizeMachine_color.png",
+  "normal": "assets/textures/monsters/flea/PrizeMachine_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.10626
+ },
+ "uv": {
+  "uv_fill": 0.644,
+  "texels_per_stud": 140.7,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 78.4,
+ "warnings": []
+}

@@ -6198,6 +6198,13 @@ test(
 			"RoyalDuck",
 			"MonsterFlower",
 			"FrameCrab",
+			-- Барахолка, пачка 4 (D96): 3 Rare + 3 Epic
+			"WorldInBottle",
+			"GoldenMic",
+			"GoldenGamepad",
+			"Samovar",
+			"SingingGramophone",
+			"PrizeMachine",
 		}
 		for _, id in ids do
 			local rig = (CreatureRigs :: any)[id]

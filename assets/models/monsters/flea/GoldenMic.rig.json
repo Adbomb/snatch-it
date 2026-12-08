@@ -1,0 +1,662 @@
+{
+ "id": "GoldenMic",
+ "name_ru": "Золотой микрофон",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_golden_mic.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "Jaw",
+  "Lids",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.42,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.01,
+    0.0
+   ],
+   "size": [
+    0.6955,
+    1.1,
+    0.6955
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.96,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.5227,
+    -0.0302
+   ],
+   "size": [
+    1.1497,
+    1.1892,
+    1.1611
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     -0.0698
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.0,
+    -0.22
+   ],
+   "center": [
+    0.0623,
+    0.0081,
+    -0.4923
+   ],
+   "size": [
+    0.2632,
+    0.7037,
+    1.1632
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.2,
+    0.96,
+    0.0
+   ],
+   "center": [
+    -0.0,
+    -0.1543,
+    0.0736
+   ],
+   "size": [
+    0.2078,
+    0.531,
+    0.3968
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4786,
+     -0.878
+    ],
+    "z": [
+     0.0,
+     0.878,
+     -0.4786
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.2,
+    0.96,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1543,
+    0.0736
+   ],
+   "size": [
+    0.2078,
+    0.531,
+    0.3968
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4786,
+     -0.878
+    ],
+    "z": [
+     0.0,
+     0.878,
+     -0.4786
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.3686,
+    0.2521
+   ],
+   "center": [
+    0.0,
+    -0.0648,
+    0.1375
+   ],
+   "size": [
+    0.46,
+    0.1939,
+    0.4005
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenMic_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0349,
+     -0.9994
+    ],
+    "z": [
+     0.0,
+     0.9994,
+     0.0349
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    -0.0,
+    2.767,
+    0.4819
+   ],
+   "center": [
+    0.0,
+    0.0294,
+    0.0523
+   ],
+   "size": [
+    0.8,
+    0.0692,
+    0.0746
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenMic_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     -0.0698
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.2,
+    0.5385,
+    0.2297
+   ],
+   "center": [
+    -0.0,
+    -0.1423,
+    -0.0762
+   ],
+   "size": [
+    0.17,
+    0.5081,
+    0.3796
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenMic_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4994,
+     -0.8664
+    ],
+    "z": [
+     0.0,
+     0.8664,
+     0.4994
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.2,
+    0.5385,
+    0.2297
+   ],
+   "center": [
+    0.0,
+    -0.1423,
+    -0.0762
+   ],
+   "size": [
+    0.17,
+    0.5081,
+    0.3796
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenMic_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4994,
+     -0.8664
+    ],
+    "z": [
+     0.0,
+     0.8664,
+     0.4994
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.2,
+    0.14,
+    0.0
+   ],
+   "center": [
+    0.0028,
+    -0.03,
+    0.0198
+   ],
+   "size": [
+    0.397,
+    0.22,
+    0.397
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_FootL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.2,
+    0.14,
+    0.0
+   ],
+   "center": [
+    -0.0028,
+    -0.03,
+    0.0198
+   ],
+   "size": [
+    0.397,
+    0.22,
+    0.397
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenMic_FootR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1470,
+  "budget": 3500,
+  "by_part": {
+   "Body": 376,
+   "Head": 484,
+   "Tail": 142,
+   "ThighL": 66,
+   "ThighR": 66,
+   "Jaw": 24,
+   "Lids": 48,
+   "ShinL": 50,
+   "ShinR": 50,
+   "FootL": 82,
+   "FootR": 82
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.6851,
+   0.6209
+  ],
+  "offset": [
+   0.0,
+   0.7251,
+   0.6209
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3907,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1470
+  }
+ ],
+ "decals_to_maps": 121,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 18,
+ "joints": {
+  "hip_L": [
+   0.2,
+   0.96,
+   0.0
+  ],
+  "knee_L": [
+   0.2,
+   0.5385,
+   0.2297
+  ],
+  "ankle_L": [
+   0.2,
+   0.14,
+   0.0
+  ],
+  "toe_L": [
+   0.2278,
+   0.04,
+   0.1981
+  ],
+  "hip_R": [
+   -0.2,
+   0.96,
+   0.0
+  ],
+  "knee_R": [
+   -0.2,
+   0.5385,
+   0.2297
+  ],
+  "ankle_R": [
+   -0.2,
+   0.14,
+   0.0
+  ],
+  "toe_R": [
+   -0.2278,
+   0.04,
+   0.1981
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/GoldenMic.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/GoldenMic_color.png",
+  "normal": "assets/textures/monsters/flea/GoldenMic_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.02016
+ },
+ "uv": {
+  "uv_fill": 0.629,
+  "texels_per_stud": 180.8,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 72.2,
+ "warnings": []
+}

@@ -1,0 +1,1071 @@
+{
+ "id": "Samovar",
+ "name_ru": "Самовар",
+ "rarity": "Epic",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_samovar.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "HandleL",
+  "HandleR",
+  "Head",
+  "Jaw",
+  "Lids",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Teapot",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.32,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.01,
+    0.1933
+   ],
+   "size": [
+    1.5624,
+    1.42,
+    1.874
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "HandleL": {
+   "parent": "Body",
+   "pivot": [
+    0.62,
+    1.66,
+    0.0
+   ],
+   "center": [
+    0.2466,
+    -0.2274,
+    0.0
+   ],
+   "size": [
+    0.5069,
+    0.6434,
+    0.16
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_Samovar_HandleL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "HandleR": {
+   "parent": "Body",
+   "pivot": [
+    -0.62,
+    1.66,
+    0.0
+   ],
+   "center": [
+    -0.2466,
+    -0.2274,
+    0.0
+   ],
+   "size": [
+    0.5069,
+    0.6434,
+    0.16
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_Samovar_HandleR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.98,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.14,
+    0.0015
+   ],
+   "size": [
+    0.7341,
+    0.2,
+    0.7371
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.08,
+    0.66
+   ],
+   "center": [
+    0.0,
+    -0.0408,
+    0.0058
+   ],
+   "size": [
+    0.38,
+    0.1863,
+    0.2586
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_Samovar_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1045,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     0.9945,
+     0.1045
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.5483,
+    0.65
+   ],
+   "center": [
+    0.0,
+    0.0277,
+    0.0532
+   ],
+   "size": [
+    0.94,
+    0.068,
+    0.07
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_Samovar_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.36,
+    0.66,
+    -0.32
+   ],
+   "center": [
+    0.0224,
+    -0.1199,
+    -0.0741
+   ],
+   "size": [
+    0.3235,
+    0.5073,
+    0.4136
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_ThighBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     -0.1385,
+     0.5555,
+     -0.8199
+    ],
+    "z": [
+     -0.1984,
+     0.7956,
+     0.5725
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.36,
+    0.66,
+    -0.32
+   ],
+   "center": [
+    -0.0224,
+    -0.1199,
+    -0.0741
+   ],
+   "size": [
+    0.3235,
+    0.5073,
+    0.4136
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_ThighBR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     0.1385,
+     0.5555,
+     -0.8199
+    ],
+    "z": [
+     0.1984,
+     0.7956,
+     0.5725
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.36,
+    0.66,
+    0.32
+   ],
+   "center": [
+    0.0224,
+    -0.1199,
+    0.0741
+   ],
+   "size": [
+    0.3235,
+    0.5073,
+    0.4136
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_UpperFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.1385,
+     -0.5555,
+     -0.8199
+    ],
+    "z": [
+     -0.1984,
+     0.7956,
+     -0.5725
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.36,
+    0.66,
+    0.32
+   ],
+   "center": [
+    -0.0224,
+    -0.1199,
+    0.0741
+   ],
+   "size": [
+    0.3235,
+    0.5073,
+    0.4136
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_UpperFR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     -0.1385,
+     -0.5555,
+     -0.8199
+    ],
+    "z": [
+     0.1984,
+     0.7956,
+     -0.5725
+    ]
+   }
+  },
+  "Teapot": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.12,
+    0.0
+   ],
+   "center": [
+    0.0396,
+    0.2634,
+    0.0
+   ],
+   "size": [
+    0.8887,
+    0.5578,
+    0.6143
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_Samovar_Teapot",
+   "axes": {
+    "x": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "y": [
+     -0.9976,
+     0.0698,
+     -0.0
+    ],
+    "z": [
+     0.0698,
+     0.9976,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.4235,
+    0.4054,
+    -0.5032
+   ],
+   "center": [
+    0.0243,
+    -0.0973,
+    0.0452
+   ],
+   "size": [
+    0.2128,
+    0.314,
+    0.2435
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_Samovar_ShinBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.0993,
+     -0.3984,
+     -0.9118
+    ],
+    "z": [
+     -0.2206,
+     0.8847,
+     -0.4106
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.4235,
+    0.4054,
+    -0.5032
+   ],
+   "center": [
+    -0.0243,
+    -0.0973,
+    0.0452
+   ],
+   "size": [
+    0.2128,
+    0.314,
+    0.2435
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_Samovar_ShinBR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     -0.0993,
+     -0.3984,
+     -0.9118
+    ],
+    "z": [
+     0.2206,
+     0.8847,
+     -0.4106
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.4235,
+    0.4054,
+    0.5032
+   ],
+   "center": [
+    0.0243,
+    -0.0973,
+    -0.0452
+   ],
+   "size": [
+    0.2128,
+    0.314,
+    0.2435
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_Samovar_LowerFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     -0.0993,
+     0.3984,
+     -0.9118
+    ],
+    "z": [
+     -0.2206,
+     0.8847,
+     0.4106
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.4235,
+    0.4054,
+    0.5032
+   ],
+   "center": [
+    -0.0243,
+    -0.0973,
+    -0.0452
+   ],
+   "size": [
+    0.2128,
+    0.314,
+    0.2435
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_Samovar_LowerFR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     0.0993,
+     0.3984,
+     -0.9118
+    ],
+    "z": [
+     0.2206,
+     0.8847,
+     0.4106
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.4897,
+    0.14,
+    -0.38
+   ],
+   "center": [
+    0.0035,
+    -0.015,
+    0.0197
+   ],
+   "size": [
+    0.2877,
+    0.27,
+    0.2877
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_FootBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.4897,
+    0.14,
+    -0.38
+   ],
+   "center": [
+    -0.0035,
+    -0.015,
+    0.0197
+   ],
+   "size": [
+    0.2877,
+    0.27,
+    0.2877
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_FootBR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.4897,
+    0.14,
+    0.38
+   ],
+   "center": [
+    0.0035,
+    -0.015,
+    0.0197
+   ],
+   "size": [
+    0.2877,
+    0.27,
+    0.2877
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_PawFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.4897,
+    0.14,
+    0.38
+   ],
+   "center": [
+    -0.0035,
+    -0.015,
+    0.0197
+   ],
+   "size": [
+    0.2877,
+    0.27,
+    0.2877
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_Samovar_PawFR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1906,
+  "budget": 3500,
+  "by_part": {
+   "Body": 492,
+   "HandleL": 58,
+   "HandleR": 58,
+   "Head": 250,
+   "Jaw": 24,
+   "Lids": 48,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "Teapot": 288,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.44,
+   0.86
+  ],
+  "offset": [
+   0.0,
+   0.12,
+   0.86
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4850,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1906
+  }
+ ],
+ "decals_to_maps": 36,
+ "decal_supports_kept": 1,
+ "hidden_faces_dropped": 4,
+ "joints": {
+  "hip_FL": [
+   0.36,
+   0.66,
+   0.32
+  ],
+  "knee_FL": [
+   0.4235,
+   0.4054,
+   0.5032
+  ],
+  "ankle_FL": [
+   0.4897,
+   0.14,
+   0.38
+  ],
+  "toe_FL": [
+   0.5105,
+   0.04,
+   0.4982
+  ],
+  "hip_FR": [
+   -0.36,
+   0.66,
+   0.32
+  ],
+  "knee_FR": [
+   -0.4235,
+   0.4054,
+   0.5032
+  ],
+  "ankle_FR": [
+   -0.4897,
+   0.14,
+   0.38
+  ],
+  "toe_FR": [
+   -0.5105,
+   0.04,
+   0.4982
+  ],
+  "hip_BL": [
+   0.36,
+   0.66,
+   -0.32
+  ],
+  "knee_BL": [
+   0.4235,
+   0.4054,
+   -0.5032
+  ],
+  "ankle_BL": [
+   0.4897,
+   0.14,
+   -0.38
+  ],
+  "toe_BL": [
+   0.5105,
+   0.04,
+   -0.2618
+  ],
+  "hip_BR": [
+   -0.36,
+   0.66,
+   -0.32
+  ],
+  "knee_BR": [
+   -0.4235,
+   0.4054,
+   -0.5032
+  ],
+  "ankle_BR": [
+   -0.4897,
+   0.14,
+   -0.38
+  ],
+  "toe_BR": [
+   -0.5105,
+   0.04,
+   -0.2618
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/Samovar.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/Samovar_color.png",
+  "normal": "assets/textures/monsters/flea/Samovar_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.00904
+ },
+ "uv": {
+  "uv_fill": 0.619,
+  "texels_per_stud": 154.2,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.9,
+ "warnings": []
+}
