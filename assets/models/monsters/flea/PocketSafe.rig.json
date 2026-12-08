@@ -1,0 +1,1076 @@
+{
+ "id": "PocketSafe",
+ "name_ru": "Карманный сейф",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_pocket_safe.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "CheekL",
+  "CheekR",
+  "Door",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Brow",
+  "Dial",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.4375,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.3354,
+    -0.0288
+   ],
+   "size": [
+    2.139,
+    2.3267,
+    1.6675
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "CheekL": {
+   "parent": "Body",
+   "pivot": [
+    0.971,
+    1.2006,
+    0.5013
+   ],
+   "center": [
+    0.202,
+    0.0875,
+    0.0737
+   ],
+   "size": [
+    0.7552,
+    1.1271,
+    0.9612
+   ],
+   "role": "pocket",
+   "pivot_from": "contact",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PocketSafe_CheekL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "CheekR": {
+   "parent": "Body",
+   "pivot": [
+    -0.971,
+    1.2006,
+    0.5013
+   ],
+   "center": [
+    -0.202,
+    0.0875,
+    0.0737
+   ],
+   "size": [
+    0.7552,
+    1.1271,
+    0.9612
+   ],
+   "role": "pocket",
+   "pivot_from": "contact",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PocketSafe_CheekR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Door": {
+   "parent": "Body",
+   "pivot": [
+    0.759,
+    1.5525,
+    0.828
+   ],
+   "center": [
+    -0.7791,
+    -0.115,
+    0.0288
+   ],
+   "size": [
+    1.5583,
+    1.702,
+    0.276
+   ],
+   "role": "door",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PocketSafe_Door",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    -0.0,
+    1.9205,
+    -0.92
+   ],
+   "center": [
+    0.0,
+    0.0,
+    -0.3088
+   ],
+   "size": [
+    0.2826,
+    0.3487,
+    0.6176
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PocketSafe_Tail",
+   "axes": {
+    "x": [
+     0.8192,
+     -0.5736,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.5736,
+     0.8192,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.69,
+    0.7705,
+    -0.483
+   ],
+   "center": [
+    0.0272,
+    -0.1328,
+    -0.1134
+   ],
+   "size": [
+    0.5683,
+    0.748,
+    0.6611
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_ThighBL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     -0.2066,
+     0.6358,
+     -0.7437
+    ],
+    "z": [
+     -0.2298,
+     0.7073,
+     0.6685
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.69,
+    0.7705,
+    -0.483
+   ],
+   "center": [
+    -0.0272,
+    -0.1328,
+    -0.1134
+   ],
+   "size": [
+    0.5683,
+    0.748,
+    0.6611
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_ThighBR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     0.2066,
+     0.6358,
+     -0.7437
+    ],
+    "z": [
+     0.2298,
+     0.7073,
+     0.6685
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.667,
+    0.7705,
+    0.483
+   ],
+   "center": [
+    0.0366,
+    -0.1309,
+    0.1179
+   ],
+   "size": [
+    0.5345,
+    0.7053,
+    0.6321
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_UpperFL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     0.2115,
+     -0.651,
+     -0.729
+    ],
+    "z": [
+     -0.2253,
+     0.6933,
+     -0.6845
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.667,
+    0.7705,
+    0.483
+   ],
+   "center": [
+    -0.0366,
+    -0.1309,
+    0.1179
+   ],
+   "size": [
+    0.5345,
+    0.7053,
+    0.6321
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_UpperFR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     -0.2115,
+     -0.651,
+     -0.729
+    ],
+    "z": [
+     0.2253,
+     0.6933,
+     -0.6845
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Door",
+   "pivot": [
+    -0.0024,
+    2.0247,
+    0.926
+   ],
+   "center": [
+    0.0024,
+    0.0798,
+    0.0055
+   ],
+   "size": [
+    1.2969,
+    0.126,
+    0.092
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PocketSafe_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Dial": {
+   "parent": "Door",
+   "pivot": [
+    0.0,
+    1.2995,
+    0.897
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.1322
+   ],
+   "size": [
+    0.514,
+    0.5405,
+    0.1955
+   ],
+   "role": "dial",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PocketSafe_Dial",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.7904,
+    0.4614,
+    -0.7752
+   ],
+   "center": [
+    0.0359,
+    -0.1105,
+    0.0941
+   ],
+   "size": [
+    0.3625,
+    0.4767,
+    0.4282
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_PocketSafe_ShinBL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     0.1945,
+     -0.5987,
+     -0.777
+    ],
+    "z": [
+     -0.2401,
+     0.7389,
+     -0.6296
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.7904,
+    0.4614,
+    -0.7752
+   ],
+   "center": [
+    -0.0359,
+    -0.1105,
+    0.0941
+   ],
+   "size": [
+    0.3625,
+    0.4767,
+    0.4282
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_PocketSafe_ShinBR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     -0.1945,
+     -0.5987,
+     -0.777
+    ],
+    "z": [
+     0.2401,
+     0.7389,
+     -0.6296
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.7603,
+    0.4835,
+    0.7664
+   ],
+   "center": [
+    0.0386,
+    -0.1189,
+    -0.082
+   ],
+   "size": [
+    0.3649,
+    0.4779,
+    0.4134
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_PocketSafe_LowerFL",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     -0.1694,
+     0.5215,
+     -0.8363
+    ],
+    "z": [
+     -0.2584,
+     0.7953,
+     0.5483
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.7603,
+    0.4835,
+    0.7664
+   ],
+   "center": [
+    -0.0386,
+    -0.1189,
+    -0.082
+   ],
+   "size": [
+    0.3649,
+    0.4779,
+    0.4134
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_PocketSafe_LowerFR",
+   "axes": {
+    "x": [
+     0.9511,
+     -0.309,
+     0.0
+    ],
+    "y": [
+     0.1694,
+     0.5215,
+     -0.8363
+    ],
+    "z": [
+     0.2584,
+     0.7953,
+     0.5483
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.8843,
+    0.1725,
+    -0.529
+   ],
+   "center": [
+    0.0251,
+    -0.0331,
+    0.1238
+   ],
+   "size": [
+    0.4245,
+    0.2787,
+    0.5156
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_FootBL",
+   "axes": {
+    "x": [
+     0.9781,
+     0.0,
+     -0.2079
+    ],
+    "y": [
+     -0.2079,
+     0.0,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.8843,
+    0.1725,
+    -0.529
+   ],
+   "center": [
+    -0.0251,
+    -0.0331,
+    0.1238
+   ],
+   "size": [
+    0.4245,
+    0.2787,
+    0.5156
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_FootBR",
+   "axes": {
+    "x": [
+     0.9781,
+     0.0,
+     0.2079
+    ],
+    "y": [
+     0.2079,
+     0.0,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.8613,
+    0.1725,
+    0.552
+   ],
+   "center": [
+    0.0251,
+    -0.0331,
+    0.1238
+   ],
+   "size": [
+    0.4245,
+    0.2787,
+    0.5156
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_PawFL",
+   "axes": {
+    "x": [
+     0.9781,
+     0.0,
+     -0.2079
+    ],
+    "y": [
+     -0.2079,
+     0.0,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.8613,
+    0.1725,
+    0.552
+   ],
+   "center": [
+    -0.0251,
+    -0.0331,
+    0.1238
+   ],
+   "size": [
+    0.4245,
+    0.2787,
+    0.5156
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PocketSafe_PawFR",
+   "axes": {
+    "x": [
+     0.9781,
+     0.0,
+     0.2079
+    ],
+    "y": [
+     0.2079,
+     0.0,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1774,
+  "budget": 3500,
+  "by_part": {
+   "Body": 312,
+   "CheekL": 206,
+   "CheekR": 206,
+   "Door": 146,
+   "Tail": 66,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 66,
+   "UpperFR": 66,
+   "Brow": 24,
+   "Dial": 58,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 92,
+   "FootBR": 92,
+   "PawFL": 92,
+   "PawFR": 92
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.8055,
+   1.196
+  ],
+  "offset": [
+   0.0,
+   0.368,
+   1.196
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 5150,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1774
+  }
+ ],
+ "decals_to_maps": 28,
+ "decal_supports_kept": 1,
+ "hidden_faces_dropped": 21,
+ "joints": {
+  "hip_FL": [
+   0.667,
+   0.7705,
+   0.483
+  ],
+  "knee_FL": [
+   0.7603,
+   0.4835,
+   0.7664
+  ],
+  "ankle_FL": [
+   0.8613,
+   0.1725,
+   0.552
+  ],
+  "toe_FL": [
+   0.933,
+   0.0575,
+   0.8895
+  ],
+  "hip_FR": [
+   -0.667,
+   0.7705,
+   0.483
+  ],
+  "knee_FR": [
+   -0.7603,
+   0.4835,
+   0.7664
+  ],
+  "ankle_FR": [
+   -0.8613,
+   0.1725,
+   0.552
+  ],
+  "toe_FR": [
+   -0.933,
+   0.0575,
+   0.8895
+  ],
+  "hip_BL": [
+   0.69,
+   0.7705,
+   -0.483
+  ],
+  "knee_BL": [
+   0.7904,
+   0.4614,
+   -0.7752
+  ],
+  "ankle_BL": [
+   0.8843,
+   0.1725,
+   -0.529
+  ],
+  "toe_BL": [
+   0.956,
+   0.0575,
+   -0.1915
+  ],
+  "hip_BR": [
+   -0.69,
+   0.7705,
+   -0.483
+  ],
+  "knee_BR": [
+   -0.7904,
+   0.4614,
+   -0.7752
+  ],
+  "ankle_BR": [
+   -0.8843,
+   0.1725,
+   -0.529
+  ],
+  "toe_BR": [
+   -0.956,
+   0.0575,
+   -0.1915
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/PocketSafe.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/PocketSafe_color.png",
+  "normal": "assets/textures/monsters/flea/PocketSafe_normal.png",
+  "color_512": "assets/textures/monsters/flea/PocketSafe_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/PocketSafe_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.03209
+ },
+ "uv": {
+  "uv_fill": 0.654,
+  "texels_per_stud": 99.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [
+  {
+   "kind": "щель в суставе",
+   "part": "Tail",
+   "parent": "Body",
+   "gap": 0.058
+  },
+  {
+   "kind": "сустав раскрывается",
+   "part": "Dial",
+   "parent": "Door",
+   "share": 0.33
+  }
+ ],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.9,
+ "warnings": [
+  "сустав: {'kind': 'щель в суставе', 'part': 'Tail', 'parent': 'Body', 'gap': 0.058}",
+  "сустав: {'kind': 'сустав раскрывается', 'part': 'Dial', 'parent': 'Door', 'share': 0.33}"
+ ]
+}

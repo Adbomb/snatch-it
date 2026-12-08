@@ -52,6 +52,9 @@ HANDS = ("Claw", "Fist", "Hand")
 HINGE_X = {"Handle"}  # детали sway на поперечной оси (дужка ведра)
 POP = {"Cap"}  # детали lid, которые подпрыгивают (у остальных крышек — петля, только поворот)
 SPIN = {"Hub": "z", "Key": "y"}  # ось вращения детали wheel — ось её детали в концепте (axes rig.json); иначе x
+# …у существа: «ID.часть» важнее имени (ключ-хвост Сейфа крутится вокруг y своей детали). Катушки-глаза Кассеты,
+# ручка ТВ и нос-колесо Сейфа в клипах стоят (роли reel, knob, dial — на них зрачки и лицо), крутятся только в жесте
+SPIN.update({"PocketSafe.Tail": "y"})
 RIDE = {"Tuft", "Wand"}  # едут на родителе без своего движения (хохолок Лампочки в цоколе, колено телескопа Пылесоса)
 LEVEL = {"Brush"}  # держатся ровно, как корпус, и не ниже покоя: голова приподнимает морду (щётка Пылесоса по полу)
 POP_K = 2.0  # части rig.json "pop" подскакивают на POP_K × канал pop (тосты сидят в щелях на 0.3 глубже)
@@ -285,7 +288,7 @@ class RigCreature(CL.Creature):
         if role == "tongue":
             return tilt(p, "X", ch["tongue"]) @ tilt(p, "Y", 0.5 * ch["sway"])
         if role == "wheel":
-            return rot_axis(p, self.axis_of(n, SPIN.get(n, "x")), ch["spin"])
+            return rot_axis(p, self.axis_of(n, SPIN.get(f"{self.ID}.{n}", SPIN.get(n, "x"))), ch["spin"])
         if role == "sway" and n in HINGE_X:  # дужка ведра висит в ушках: качается только вокруг их оси
             return tilt(p, "X", 0.5 * ch["swayx"])
         if role == "sway":

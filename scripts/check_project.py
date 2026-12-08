@@ -234,8 +234,8 @@ if len(boss2_ids) != 30:
     errors.append(f"в каталоге босса 2 {len(boss2_ids)} предметов, нужно 30")
 waiting = []
 for i in boss2_ids:
-    if seen.get(i) != "find":
-        errors.append(f"босс 2: «{i}» не подключён в Config/Items (find)")
+    if seen.get(i) not in ("find", "creature2"):  # creature2 — живая находка (D94, D95)
+        errors.append(f"босс 2: «{i}» не подключён в Config/Items (find / creature2)")
     for path in (f"assets/models/art/{i}.fbx", f"assets/textures/art/{i}_color.png", f"assets/textures/art/{i}_normal.png"):
         if not os.path.isfile(os.path.join(ROOT, path)):
             errors.append(f"босс 2: нет {path}")

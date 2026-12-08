@@ -96,7 +96,7 @@ USE_AO = "noao" not in OPTS
 KEEP_FX = "keepfx" in OPTS
 SAVE_BLEND = "blend" in OPTS
 
-SET = OPTS.get("set") or ("junk" if MODNAME.startswith("junk_") else "pilot")  # набор: пилот П0, Свалка (Э3)…
+SET = OPTS.get("set") or {"junk_": "junk", "flea_": "flea"}.get(MODNAME[:5], "pilot")  # набор: пилот П0, Свалка (Э3)…
 MODELS = os.path.join(REPO, "assets", "models", "monsters", SET)
 TEXDIR = os.path.join(REPO, "assets", "textures", "monsters", SET)
 

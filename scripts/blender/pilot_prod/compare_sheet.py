@@ -25,7 +25,7 @@ for _stream in (sys.stdout, sys.stderr):  # русские строки в ко�
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-SETS = {"pilot": "пилот П0 (D78)", "junk": "Свалка (Э3, D80, D83)"}  # набор → подпись листа
+SETS = {"pilot": "пилот П0 (D78)", "junk": "Свалка (Э3, D80, D83)", "flea": "Барахолка (Э3, D94, D95)"}  # набор → подпись листа
 DIR = os.path.join(REPO, "assets", "concepts", "monsters", "pilot", "compare")  # main меняет по --set
 SET = "pilot"
 FONT = "C:/Windows/Fonts/segoeui.ttf"

@@ -1,0 +1,974 @@
+{
+ "id": "MonsterRadio",
+ "name_ru": "Монстр-радио",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_monster_radio.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Antenna",
+  "Handle",
+  "Jaw",
+  "Needle",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.38,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.204,
+    0.048
+   ],
+   "size": [
+    3.072,
+    1.944,
+    1.8
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Antenna": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.34,
+    -0.624
+   ],
+   "center": [
+    0.0,
+    0.509,
+    -0.5646
+   ],
+   "size": [
+    0.216,
+    1.1734,
+    1.2793
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterRadio_Antenna",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.7431,
+     -0.6691
+    ],
+    "z": [
+     0.0,
+     0.6691,
+     -0.7431
+    ]
+   }
+  },
+  "Handle": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.86,
+    -0.144
+   ],
+   "center": [
+    0.0,
+    0.1781,
+    0.6163
+   ],
+   "size": [
+    2.928,
+    0.5709,
+    1.4471
+   ],
+   "role": "lid",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterRadio_Handle",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.2756,
+     -0.9613
+    ],
+    "z": [
+     0.0,
+     0.9613,
+     -0.2756
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.804,
+    0.432
+   ],
+   "center": [
+    -0.0,
+    -0.0548,
+    0.2773
+   ],
+   "size": [
+    1.752,
+    0.4399,
+    0.6072
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterRadio_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1564,
+     -0.9877
+    ],
+    "z": [
+     0.0,
+     0.9877,
+     0.1564
+    ]
+   }
+  },
+  "Needle": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.5,
+    0.912
+   ],
+   "center": [
+    -0.0165,
+    0.0743,
+    0.033
+   ],
+   "size": [
+    0.1388,
+    0.2544,
+    0.042
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterRadio_Needle",
+   "axes": {
+    "x": [
+     0.9511,
+     0.309,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.309,
+     0.9511,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    1.008,
+    0.804,
+    -0.408
+   ],
+   "center": [
+    0.0722,
+    -0.182,
+    -0.1449
+   ],
+   "size": [
+    0.5923,
+    0.7218,
+    0.6195
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_ThighBL",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3746,
+     0.0
+    ],
+    "y": [
+     -0.2421,
+     0.5991,
+     -0.7632
+    ],
+    "z": [
+     -0.2859,
+     0.7076,
+     0.6462
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.008,
+    0.804,
+    -0.408
+   ],
+   "center": [
+    -0.0722,
+    -0.182,
+    -0.1449
+   ],
+   "size": [
+    0.5923,
+    0.7218,
+    0.6195
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_ThighBR",
+   "axes": {
+    "x": [
+     0.9272,
+     -0.3746,
+     0.0
+    ],
+    "y": [
+     0.2421,
+     0.5991,
+     -0.7632
+    ],
+    "z": [
+     0.2859,
+     0.7076,
+     0.6462
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.008,
+    0.804,
+    0.384
+   ],
+   "center": [
+    0.0744,
+    -0.1755,
+    0.1452
+   ],
+   "size": [
+    0.5699,
+    0.6903,
+    0.5973
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_UpperFL",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3746,
+     0.0
+    ],
+    "y": [
+     0.2469,
+     -0.6112,
+     -0.752
+    ],
+    "z": [
+     -0.2817,
+     0.6973,
+     -0.6592
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.008,
+    0.804,
+    0.384
+   ],
+   "center": [
+    -0.0744,
+    -0.1755,
+    0.1452
+   ],
+   "size": [
+    0.5699,
+    0.6903,
+    0.5973
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_UpperFR",
+   "axes": {
+    "x": [
+     0.9272,
+     -0.3746,
+     0.0
+    ],
+    "y": [
+     -0.2469,
+     -0.6112,
+     -0.752
+    ],
+    "z": [
+     0.2817,
+     0.6973,
+     -0.6592
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    1.1384,
+    0.4813,
+    -0.7027
+   ],
+   "center": [
+    0.0466,
+    -0.1152,
+    0.0943
+   ],
+   "size": [
+    0.4001,
+    0.499,
+    0.4424
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_MonsterRadio_ShinBL",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3746,
+     0.0
+    ],
+    "y": [
+     0.2265,
+     -0.5605,
+     -0.7966
+    ],
+    "z": [
+     -0.2984,
+     0.7386,
+     -0.6046
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -1.1384,
+    0.4813,
+    -0.7027
+   ],
+   "center": [
+    -0.0465,
+    -0.1152,
+    0.0943
+   ],
+   "size": [
+    0.4001,
+    0.499,
+    0.4424
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_MonsterRadio_ShinBR",
+   "axes": {
+    "x": [
+     0.9272,
+     -0.3746,
+     0.0
+    ],
+    "y": [
+     -0.2265,
+     -0.5605,
+     -0.7966
+    ],
+    "z": [
+     0.2984,
+     0.7386,
+     -0.6046
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.1297,
+    0.5028,
+    0.6688
+   ],
+   "center": [
+    0.0499,
+    -0.1234,
+    -0.0813
+   ],
+   "size": [
+    0.4027,
+    0.4989,
+    0.4255
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MonsterRadio_LowerFL",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3746,
+     0.0
+    ],
+    "y": [
+     -0.1953,
+     0.4835,
+     -0.8533
+    ],
+    "z": [
+     -0.3196,
+     0.7911,
+     0.5215
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.1297,
+    0.5028,
+    0.6688
+   ],
+   "center": [
+    -0.0499,
+    -0.1234,
+    -0.0813
+   ],
+   "size": [
+    0.4027,
+    0.4989,
+    0.4255
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MonsterRadio_LowerFR",
+   "axes": {
+    "x": [
+     0.9272,
+     -0.3746,
+     0.0
+    ],
+    "y": [
+     0.1953,
+     0.4835,
+     -0.8533
+    ],
+    "z": [
+     0.3196,
+     0.7911,
+     0.5215
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    1.2601,
+    0.18,
+    -0.456
+   ],
+   "center": [
+    0.0319,
+    -0.0346,
+    0.1281
+   ],
+   "size": [
+    0.4539,
+    0.2909,
+    0.5413
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_FootBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     -0.2419
+    ],
+    "y": [
+     -0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -1.2601,
+    0.18,
+    -0.456
+   ],
+   "center": [
+    -0.0319,
+    -0.0346,
+    0.1281
+   ],
+   "size": [
+    0.4539,
+    0.2909,
+    0.5413
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_FootBR",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     0.2419
+    ],
+    "y": [
+     0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.2601,
+    0.18,
+    0.456
+   ],
+   "center": [
+    0.0319,
+    -0.0346,
+    0.1281
+   ],
+   "size": [
+    0.4539,
+    0.2909,
+    0.5413
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_PawFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     -0.2419
+    ],
+    "y": [
+     -0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.2601,
+    0.18,
+    0.456
+   ],
+   "center": [
+    -0.0319,
+    -0.0346,
+    0.1281
+   ],
+   "size": [
+    0.4539,
+    0.2909,
+    0.5413
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterRadio_PawFR",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     0.2419
+    ],
+    "y": [
+     0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1512,
+  "budget": 3500,
+  "by_part": {
+   "Body": 472,
+   "Antenna": 160,
+   "Handle": 104,
+   "Jaw": 36,
+   "Needle": 24,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 66,
+   "UpperFR": 66,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 82,
+   "FootBR": 82,
+   "PawFL": 82,
+   "PawFR": 82
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.836,
+   1.272
+  ],
+  "offset": [
+   0.0,
+   0.456,
+   1.272
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4354,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1512
+  }
+ ],
+ "decals_to_maps": 30,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 9,
+ "joints": {
+  "hip_FL": [
+   1.008,
+   0.804,
+   0.384
+  ],
+  "knee_FL": [
+   1.1297,
+   0.5028,
+   0.6688
+  ],
+  "ankle_FL": [
+   1.2601,
+   0.18,
+   0.456
+  ],
+  "toe_FL": [
+   1.3472,
+   0.06,
+   0.8053
+  ],
+  "hip_FR": [
+   -1.008,
+   0.804,
+   0.384
+  ],
+  "knee_FR": [
+   -1.1297,
+   0.5028,
+   0.6688
+  ],
+  "ankle_FR": [
+   -1.2601,
+   0.18,
+   0.456
+  ],
+  "toe_FR": [
+   -1.3472,
+   0.06,
+   0.8053
+  ],
+  "hip_BL": [
+   1.008,
+   0.804,
+   -0.408
+  ],
+  "knee_BL": [
+   1.1384,
+   0.4813,
+   -0.7027
+  ],
+  "ankle_BL": [
+   1.2601,
+   0.18,
+   -0.456
+  ],
+  "toe_BL": [
+   1.3472,
+   0.06,
+   -0.1067
+  ],
+  "hip_BR": [
+   -1.008,
+   0.804,
+   -0.408
+  ],
+  "knee_BR": [
+   -1.1384,
+   0.4813,
+   -0.7027
+  ],
+  "ankle_BR": [
+   -1.2601,
+   0.18,
+   -0.456
+  ],
+  "toe_BR": [
+   -1.3472,
+   0.06,
+   -0.1067
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/MonsterRadio.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/MonsterRadio_color.png",
+  "normal": "assets/textures/monsters/flea/MonsterRadio_normal.png",
+  "color_512": "assets/textures/monsters/flea/MonsterRadio_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/MonsterRadio_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01734
+ },
+ "uv": {
+  "uv_fill": 0.647,
+  "texels_per_stud": 103.1,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.7,
+ "warnings": []
+}

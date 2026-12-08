@@ -1,0 +1,860 @@
+{
+ "id": "GoldenBanana",
+ "name_ru": "Золотой банан",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_golden_banana.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmUpperL",
+  "ArmUpperR",
+  "Bib",
+  "Jaw",
+  "Lids",
+  "Quiff",
+  "ThighL",
+  "ThighR",
+  "ArmLowerL",
+  "ArmLowerR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.725,
+    0.067
+   ],
+   "size": [
+    2.4624,
+    2.35,
+    2.454
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenBanana_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    0.89,
+    2.32,
+    0.52
+   ],
+   "center": [
+    0.2375,
+    -0.1839,
+    0.0
+   ],
+   "size": [
+    0.5809,
+    0.4589,
+    0.62
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_ArmUpperL",
+   "axes": {
+    "x": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "y": [
+     0.5299,
+     0.848,
+     -0.0
+    ],
+    "z": [
+     0.848,
+     -0.5299,
+     0.0
+    ]
+   }
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    -0.89,
+    2.32,
+    0.52
+   ],
+   "center": [
+    -0.2182,
+    -0.2097,
+    0.0
+   ],
+   "size": [
+    0.5595,
+    0.5016,
+    0.62
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_ArmUpperR",
+   "axes": {
+    "x": [
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "y": [
+     -0.6157,
+     0.788,
+     0.0
+    ],
+    "z": [
+     -0.788,
+     -0.6157,
+     0.0
+    ]
+   }
+  },
+  "Bib": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.32,
+    1.404
+   ],
+   "center": [
+    -0.0,
+    -0.2354,
+    -0.0011
+   ],
+   "size": [
+    1.16,
+    0.4707,
+    0.1935
+   ],
+   "role": "lid",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_Bib",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2079,
+     0.9781
+    ],
+    "z": [
+     0.0,
+     -0.9781,
+     0.2079
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.55,
+    0.072
+   ],
+   "center": [
+    -0.0,
+    -0.055,
+    0.902
+   ],
+   "size": [
+    0.4,
+    0.11,
+    0.044
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.8893,
+    0.9266
+   ],
+   "center": [
+    0.0,
+    0.0734,
+    0.0949
+   ],
+   "size": [
+    0.8548,
+    0.1094,
+    0.115
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Quiff": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.37,
+    -0.678
+   ],
+   "center": [
+    0.1582,
+    0.2301,
+    0.3094
+   ],
+   "size": [
+    1.1641,
+    0.8076,
+    1.3524
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_Quiff",
+   "axes": {
+    "x": [
+     0.8192,
+     0.0,
+     -0.5736
+    ],
+    "y": [
+     -0.5736,
+     0.0,
+     -0.8192
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.42,
+    1.2,
+    -0.3
+   ],
+   "center": [
+    0.0,
+    -0.2193,
+    0.0975
+   ],
+   "size": [
+    0.32,
+    0.6783,
+    0.5361
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenBanana_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4062,
+     -0.9138
+    ],
+    "z": [
+     0.0,
+     0.9138,
+     -0.4062
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.42,
+    1.2,
+    -0.3
+   ],
+   "center": [
+    -0.0,
+    -0.2193,
+    0.0975
+   ],
+   "size": [
+    0.32,
+    0.6783,
+    0.5361
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenBanana_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4062,
+     -0.9138
+    ],
+    "z": [
+     0.0,
+     0.9138,
+     -0.4062
+    ]
+   }
+  },
+  "ArmLowerL": {
+   "parent": "ArmUpperL",
+   "pivot": [
+    1.3988,
+    2.002,
+    0.52
+   ],
+   "center": [
+    0.0779,
+    -0.2671,
+    0.0
+   ],
+   "size": [
+    0.3637,
+    0.6162,
+    0.5
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_ArmLowerL",
+   "axes": {
+    "x": [
+     -0.0,
+     -0.0,
+     -1.0
+    ],
+    "y": [
+     0.9272,
+     0.3746,
+     -0.0
+    ],
+    "z": [
+     0.3746,
+     -0.9272,
+     0.0
+    ]
+   }
+  },
+  "ArmLowerR": {
+   "parent": "ArmUpperR",
+   "pivot": [
+    -1.3628,
+    1.9506,
+    0.52
+   ],
+   "center": [
+    -0.0606,
+    -0.2725,
+    0.0
+   ],
+   "size": [
+    0.3299,
+    0.6201,
+    0.5
+   ],
+   "role": "arm",
+   "pivot_from": "joints",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenBanana_ArmLowerR",
+   "axes": {
+    "x": [
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "y": [
+     -0.9511,
+     0.309,
+     0.0
+    ],
+    "z": [
+     -0.309,
+     -0.9511,
+     0.0
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.42,
+    0.67,
+    -0.0644
+   ],
+   "center": [
+    0.0,
+    -0.1915,
+    -0.0803
+   ],
+   "size": [
+    0.25,
+    0.7054,
+    0.4405
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenBanana_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4062,
+     -0.9138
+    ],
+    "z": [
+     0.0,
+     0.9138,
+     0.4062
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.42,
+    0.67,
+    -0.0644
+   ],
+   "center": [
+    0.0,
+    -0.1915,
+    -0.0803
+   ],
+   "size": [
+    0.25,
+    0.7054,
+    0.4405
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenBanana_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4062,
+     -0.9138
+    ],
+    "z": [
+     0.0,
+     0.9138,
+     0.4062
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.42,
+    0.14,
+    -0.3
+   ],
+   "center": [
+    0.0312,
+    -0.0225,
+    0.1795
+   ],
+   "size": [
+    0.5302,
+    0.205,
+    0.7652
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenBanana_FootL",
+   "axes": {
+    "x": [
+     0.9781,
+     0.0,
+     -0.2079
+    ],
+    "y": [
+     -0.2079,
+     0.0,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.42,
+    0.14,
+    -0.3
+   ],
+   "center": [
+    -0.0312,
+    -0.0225,
+    0.1795
+   ],
+   "size": [
+    0.5302,
+    0.205,
+    0.7652
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenBanana_FootR",
+   "axes": {
+    "x": [
+     0.9781,
+     0.0,
+     0.2079
+    ],
+    "y": [
+     0.2079,
+     0.0,
+     -0.9781
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1150,
+  "budget": 3500,
+  "by_part": {
+   "Body": 496,
+   "ArmUpperL": 22,
+   "ArmUpperR": 22,
+   "Bib": 12,
+   "Jaw": 22,
+   "Lids": 40,
+   "Quiff": 60,
+   "ThighL": 28,
+   "ThighR": 28,
+   "ArmLowerL": 22,
+   "ArmLowerR": 22,
+   "ShinL": 94,
+   "ShinR": 94,
+   "FootL": 94,
+   "FootR": 94
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   2.81,
+   1.5
+  ],
+  "offset": [
+   0.0,
+   1.31,
+   1.5
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2390,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1150
+  }
+ ],
+ "decals_to_maps": 31,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 0,
+ "joints": {
+  "shoulder_L": [
+   0.89,
+   2.32,
+   0.52
+  ],
+  "elbow_L": [
+   1.3988,
+   2.002,
+   0.52
+  ],
+  "wrist_L": [
+   1.6161,
+   1.4643,
+   0.52
+  ],
+  "shoulder_R": [
+   -0.89,
+   2.32,
+   0.52
+  ],
+  "elbow_R": [
+   -1.3628,
+   1.9506,
+   0.52
+  ],
+  "wrist_R": [
+   -1.542,
+   1.399,
+   0.52
+  ],
+  "hip_L": [
+   0.42,
+   1.2,
+   -0.3
+  ],
+  "knee_L": [
+   0.42,
+   0.67,
+   -0.0644
+  ],
+  "ankle_L": [
+   0.42,
+   0.14,
+   -0.3
+  ],
+  "toe_L": [
+   0.5115,
+   0.08,
+   0.1304
+  ],
+  "hip_R": [
+   -0.42,
+   1.2,
+   -0.3
+  ],
+  "knee_R": [
+   -0.42,
+   0.67,
+   -0.0644
+  ],
+  "ankle_R": [
+   -0.42,
+   0.14,
+   -0.3
+  ],
+  "toe_R": [
+   -0.5115,
+   0.08,
+   0.1304
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/GoldenBanana.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/GoldenBanana_color.png",
+  "normal": "assets/textures/monsters/flea/GoldenBanana_normal.png",
+  "color_512": "assets/textures/monsters/flea/GoldenBanana_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/GoldenBanana_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01174
+ },
+ "uv": {
+  "uv_fill": 0.65,
+  "texels_per_stud": 99.9,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 114.5,
+ "warnings": []
+}

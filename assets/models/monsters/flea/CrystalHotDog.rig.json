@@ -1,0 +1,1109 @@
+{
+ "id": "CrystalHotDog",
+ "name_ru": "Кристальный хот-дог",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_crystal_hotdog.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "BunL",
+  "BunR",
+  "Crest",
+  "Head",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "BrowL",
+  "BrowR",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.4396,
+    -0.061
+   ],
+   "center": [
+    0.0,
+    -0.0854,
+    0.0122
+   ],
+   "size": [
+    1.3664,
+    1.342,
+    1.8056
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "BunL": {
+   "parent": "Body",
+   "pivot": [
+    0.549,
+    0.8052,
+    0.0
+   ],
+   "center": [
+    0.201,
+    0.378,
+    -0.0244
+   ],
+   "size": [
+    0.6316,
+    0.8867,
+    2.0008
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_BunL",
+   "axes": {
+    "x": [
+     0.9986,
+     -0.0523,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0523,
+     0.9986,
+     0.0
+    ]
+   }
+  },
+  "BunR": {
+   "parent": "Body",
+   "pivot": [
+    -0.549,
+    0.8052,
+    0.0
+   ],
+   "center": [
+    -0.201,
+    0.378,
+    -0.0244
+   ],
+   "size": [
+    0.6316,
+    0.8867,
+    2.0008
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_BunR",
+   "axes": {
+    "x": [
+     0.9986,
+     0.0523,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.0523,
+     0.9986,
+     0.0
+    ]
+   }
+  },
+  "Crest": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.0496,
+    0.0
+   ],
+   "center": [
+    0.0104,
+    0.0049,
+    -0.061
+   ],
+   "size": [
+    0.5915,
+    0.1928,
+    1.6127
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_Crest",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4396,
+    0.7564
+   ],
+   "center": [
+    -0.0,
+    0.0537,
+    0.3264
+   ],
+   "size": [
+    1.0566,
+    1.3274,
+    1.4579
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4396,
+    -0.9028
+   ],
+   "center": [
+    0.0,
+    0.036,
+    -0.1413
+   ],
+   "size": [
+    0.972,
+    1.1859,
+    1.1265
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1736,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     0.9848,
+     0.1736
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.4392,
+    0.8052,
+    -0.61
+   ],
+   "center": [
+    -0.0,
+    -0.082,
+    -0.031
+   ],
+   "size": [
+    0.3592,
+    0.5451,
+    0.518
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_ThighBL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.5153,
+     -0.857
+    ],
+    "z": [
+     0.0,
+     0.857,
+     0.5153
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4392,
+    0.8052,
+    -0.61
+   ],
+   "center": [
+    0.0,
+    -0.082,
+    -0.031
+   ],
+   "size": [
+    0.3592,
+    0.5451,
+    0.518
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_ThighBR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.5153,
+     -0.857
+    ],
+    "z": [
+     0.0,
+     0.857,
+     0.5153
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.4392,
+    0.8052,
+    0.549
+   ],
+   "center": [
+    -0.0,
+    -0.088,
+    0.0371
+   ],
+   "size": [
+    0.3275,
+    0.5347,
+    0.4993
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_UpperFL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.5021,
+     -0.8648
+    ],
+    "z": [
+     0.0,
+     0.8648,
+     -0.5021
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4392,
+    0.8052,
+    0.549
+   ],
+   "center": [
+    0.0,
+    -0.088,
+    0.0371
+   ],
+   "size": [
+    0.3275,
+    0.5347,
+    0.4993
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_UpperFR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.5021,
+     -0.8648
+    ],
+    "z": [
+     0.0,
+     0.8648,
+     -0.5021
+    ]
+   }
+  },
+  "BrowL": {
+   "parent": "Head",
+   "pivot": [
+    0.2036,
+    1.7401,
+    1.7049
+   ],
+   "center": [
+    0.0252,
+    0.0289,
+    0.0702
+   ],
+   "size": [
+    0.2867,
+    0.1168,
+    0.0854
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_BrowL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "BrowR": {
+   "parent": "Head",
+   "pivot": [
+    -0.2052,
+    1.7399,
+    1.7044
+   ],
+   "center": [
+    -0.0235,
+    0.0291,
+    0.0707
+   ],
+   "size": [
+    0.2867,
+    0.1168,
+    0.0854
+   ],
+   "role": "brow",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_BrowR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.4392,
+    0.4915,
+    -0.7986
+   ],
+   "center": [
+    0.0,
+    -0.0812,
+    0.0294
+   ],
+   "size": [
+    0.3294,
+    0.4673,
+    0.3635
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CrystalHotDog_ShinBL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3503,
+     -0.9366
+    ],
+    "z": [
+     0.0,
+     0.9366,
+     -0.3503
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.4392,
+    0.4915,
+    -0.7986
+   ],
+   "center": [
+    -0.0,
+    -0.0812,
+    0.0294
+   ],
+   "size": [
+    0.3294,
+    0.4673,
+    0.3635
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_CrystalHotDog_ShinBR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3503,
+     -0.9366
+    ],
+    "z": [
+     0.0,
+     0.9366,
+     -0.3503
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.4392,
+    0.4887,
+    0.7328
+   ],
+   "center": [
+    -0.0,
+    -0.0812,
+    -0.0321
+   ],
+   "size": [
+    0.3294,
+    0.4674,
+    0.3692
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CrystalHotDog_LowerFL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3727,
+     -0.928
+    ],
+    "z": [
+     0.0,
+     0.928,
+     0.3727
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.4392,
+    0.4887,
+    0.7328
+   ],
+   "center": [
+    -0.0,
+    -0.0812,
+    -0.0321
+   ],
+   "size": [
+    0.3294,
+    0.4674,
+    0.3692
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CrystalHotDog_LowerFR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3727,
+     -0.928
+    ],
+    "z": [
+     0.0,
+     0.928,
+     0.3727
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.4392,
+    0.183,
+    -0.6832
+   ],
+   "center": [
+    -0.0,
+    -0.038,
+    0.1037
+   ],
+   "size": [
+    0.3416,
+    0.2901,
+    0.4514
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_FootBL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.4392,
+    0.183,
+    -0.6832
+   ],
+   "center": [
+    -0.0,
+    -0.038,
+    0.1037
+   ],
+   "size": [
+    0.3416,
+    0.2901,
+    0.4514
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_FootBR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.4392,
+    0.183,
+    0.61
+   ],
+   "center": [
+    0.0,
+    -0.038,
+    0.1037
+   ],
+   "size": [
+    0.3416,
+    0.2901,
+    0.4514
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_PawFL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.4392,
+    0.183,
+    0.61
+   ],
+   "center": [
+    0.0,
+    -0.038,
+    0.1037
+   ],
+   "size": [
+    0.3416,
+    0.2901,
+    0.4514
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalHotDog_PawFR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1346,
+  "budget": 3500,
+  "by_part": {
+   "Body": 48,
+   "BunL": 114,
+   "BunR": 114,
+   "Crest": 246,
+   "Head": 214,
+   "Tail": 114,
+   "ThighBL": 36,
+   "ThighBR": 36,
+   "UpperFL": 36,
+   "UpperFR": 36,
+   "BrowL": 12,
+   "BrowR": 12,
+   "ShinBL": 44,
+   "ShinBR": 44,
+   "LowerFL": 44,
+   "LowerFR": 44,
+   "FootBL": 38,
+   "FootBR": 38,
+   "PawFL": 38,
+   "PawFR": 38
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.3668,
+   1.22
+  ],
+  "offset": [
+   0.0,
+   0.9272,
+   0.4636
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4066,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1346
+  }
+ ],
+ "decals_to_maps": 25,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 4,
+ "joints": {
+  "hip_FL": [
+   0.4392,
+   0.8052,
+   0.549
+  ],
+  "knee_FL": [
+   0.4392,
+   0.4887,
+   0.7328
+  ],
+  "ankle_FL": [
+   0.4392,
+   0.183,
+   0.61
+  ],
+  "toe_FL": [
+   0.4392,
+   0.0244,
+   0.9516
+  ],
+  "hip_FR": [
+   -0.4392,
+   0.8052,
+   0.549
+  ],
+  "knee_FR": [
+   -0.4392,
+   0.4887,
+   0.7328
+  ],
+  "ankle_FR": [
+   -0.4392,
+   0.183,
+   0.61
+  ],
+  "toe_FR": [
+   -0.4392,
+   0.0244,
+   0.9516
+  ],
+  "hip_BL": [
+   0.4392,
+   0.8052,
+   -0.61
+  ],
+  "knee_BL": [
+   0.4392,
+   0.4915,
+   -0.7986
+  ],
+  "ankle_BL": [
+   0.4392,
+   0.183,
+   -0.6832
+  ],
+  "toe_BL": [
+   0.4392,
+   0.0244,
+   -0.3416
+  ],
+  "hip_BR": [
+   -0.4392,
+   0.8052,
+   -0.61
+  ],
+  "knee_BR": [
+   -0.4392,
+   0.4915,
+   -0.7986
+  ],
+  "ankle_BR": [
+   -0.4392,
+   0.183,
+   -0.6832
+  ],
+  "toe_BR": [
+   -0.4392,
+   0.0244,
+   -0.3416
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/CrystalHotDog.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/CrystalHotDog_color.png",
+  "normal": "assets/textures/monsters/flea/CrystalHotDog_normal.png",
+  "color_512": "assets/textures/monsters/flea/CrystalHotDog_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/CrystalHotDog_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01692
+ },
+ "uv": {
+  "uv_fill": 0.609,
+  "texels_per_stud": 101.5,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 92.3,
+ "warnings": []
+}

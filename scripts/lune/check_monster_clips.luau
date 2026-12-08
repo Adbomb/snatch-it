@@ -26,9 +26,9 @@ local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
 local CaptureScene = Env.Require("ReplicatedStorage.Shared.CaptureScene")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 
-local SETS = { "pilot", "junk" } -- наборы монстров D78: пилот П0, Свалка (Э3)
-local REQUIRED = { junk = true } -- набор, у которого скелет игры с клипами обязателен
-local GESTURE = { pilot = true, junk = true } -- наборы, у которых жест придуман у всех (D82 п. 8: у Свалки — у всех)
+local SETS = { "pilot", "junk", "flea" } -- наборы монстров D78: пилот П0, Свалка, Барахолка (Э3)
+local REQUIRED = { junk = true, flea = true } -- набор, у которого скелет игры с клипами обязателен
+local GESTURE = { pilot = true, junk = true, flea = true } -- наборы, у которых жест придуман у всех (D82 п. 8: у Свалки — у всех)
 local NAMES = { "idle", "run", "walk", "struggle" }
 local JUMP = 35 -- градусов за кадр (1/30 с)
 local SPIN_JUMP = 60 -- то же у вращающейся части (роль wheel)

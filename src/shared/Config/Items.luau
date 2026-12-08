@@ -77,6 +77,20 @@ local function find(...)
 	collectible(2, ...)
 end
 
+-- Живая находка Барахолки (D94, D95): монстр D78 — скелет и клипы в Config/CreatureRigs. Строки пишет
+-- scripts/creature_rigs_to_luau.py из прежних find(...) — название, редкость, вес и доход прежние.
+local function creature2(
+	id: string,
+	rarity: string,
+	displayName: string,
+	weight: string,
+	income: number,
+	color: string,
+	size: Vector3
+)
+	collectible(2, id, rarity, displayName, "Creature", weight, income, color, size, "находка Барахолки")
+end
+
 local V = Vector3.new
 
 -- 1. Свалка — «Сторожевой пёс»: коллекция Свалки «зверь + хлам» (D78; пачка 1 — 6 Common, числа D81,
@@ -142,27 +156,21 @@ end
 -- 2. Барахолка — «Торговец-громила»: «Музей безумных находок» (D42), 12 Common, 10 Rare, 8 Epic. Доход —
 -- предварительный баланс, не утверждён. №20 и №22 — золотой микрофон и золотой геймпад вместо исключённых картин.
 -- Common
-find("GoldenBanana", "Common", "Золотой банан", "Artifact", "Light", 34, "F7C531", V(3.11, 2.39, 1.94),
-	"находка Барахолки")
-find("CursedTV", "Common", "Проклятый телевизор", "Artifact", "Medium", 38, "E0782C", V(2.2, 3.46, 2),
-	"находка Барахолки")
+creature2("GoldenBanana", "Common", "Золотой банан", "Light", 34, "E2B22E", V(3.247, 3.989, 2.66))
+creature2("CursedTV", "Common", "Проклятый телевизор", "Medium", 38, "C46624", V(3.153, 4.311, 3.237))
 find("UfoJar", "Common", "НЛО в банке", "Artifact", "Light", 42, "A8E6F0", V(1.88, 3.1, 2.01), "находка Барахолки")
 find("AstroCat", "Common", "Кот в шлеме", "Sculpture", "Medium", 40, "EEF0F3", V(2.24, 3.14, 2), "находка Барахолки")
 find("MagicMushroom", "Common", "Магический гриб", "Sculpture", "Light", 36, "8E44D9", V(2.55, 2.87, 2.69),
 	"находка Барахолки")
-find("LivingCassette", "Common", "Живая кассета", "Artifact", "Light", 33, "26272E", V(2.8, 2.06, 1.51),
-	"находка Барахолки")
+creature2("LivingCassette", "Common", "Живая кассета", "Light", 33, "2E2F37", V(2.62, 3.369, 2.317))
 find("TrophyBurger", "Common", "Трофейный бургер", "Artifact", "Medium", 35, "E39A43", V(2.92, 2.73, 2.2),
 	"находка Барахолки")
-find("CrystalHotDog", "Common", "Кристальный хот-дог", "Jewel", "Light", 39, "FF4F7B", V(3.32, 2.01, 1.7),
-	"находка Барахолки")
+creature2("CrystalHotDog", "Common", "Кристальный хот-дог", "Light", 39, "FC638A", V(2.132, 2.157, 3.425))
 find("RoboDuck", "Common", "Робо-утёнок", "Sculpture", "Light", 41, "FFD12E", V(1.6, 2.64, 2.5), "находка Барахолки")
 find("MagicSoda", "Common", "Магическая газировка", "Artifact", "Light", 32, "E040A0", V(2.12, 3.72, 1.89),
 	"находка Барахолки")
-find("MonsterRadio", "Common", "Монстр-радио", "Instrument", "Medium", 37, "D8352A", V(2.84, 3.42, 1.4),
-	"находка Барахолки")
-find("PocketSafe", "Common", "Карманный сейф", "Artifact", "Heavy", 44, "3E6B9E", V(2.6, 2.6, 1.97),
-	"находка Барахолки")
+creature2("MonsterRadio", "Common", "Монстр-радио", "Medium", 37, "C42F26", V(3.072, 3.436, 3.024))
+creature2("PocketSafe", "Common", "Карманный сейф", "Heavy", 44, "2E4F7C", V(3.101, 2.936, 2.665))
 -- Rare
 find("MimicChest", "Rare", "Живой сундук-мимик", "Artifact", "Heavy", 120, "8A4E2B", V(2.91, 2.55, 2.94),
 	"находка Барахолки")
@@ -201,6 +209,9 @@ find("SpaceHelmet", "Epic", "Гигантский космический шле�
 	2.34), "находка Барахолки")
 find("ChaosCrown", "Epic", "Тёмная корона хаоса", "Jewel", "Medium", 600, "2A1F3D", V(2.89, 2.64, 2.16),
 	"находка Барахолки")
+-- D95: картины с людьми убраны (D69) — не выпадают, у кого есть — остаются; взамен «Рама-краб» и ещё одна находка
+Items.MonaLisa.legacy = true
+Items.VanGoghSelfPortrait.legacy = true
 
 -- Черновик-антиквариат босса 2 до D42: только для старых сохранений.
 art("PorcelainDog", 2, "Common", "Фарфоровая собачка", "Sculpture", "Light", "Block", "F5F0E6", V(1.4, 1.8, 1.8))

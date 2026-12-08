@@ -128,7 +128,7 @@ def parents_first(order, parts):
 BEGIN1 = "-- D78: коллекция Свалки (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
 END1 = "-- D78: конец коллекции Свалки"
 MONSTERS = os.path.join(REPO, "assets", "models", "monsters")
-MONSTER_SETS = ("pilot", "junk")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1)
+MONSTER_SETS = ("pilot", "junk", "flea")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1), Барахолка
 # Скорпион-лейка: в модели (rig.json, меши) левая сторона — −X, в клипах — +X. Имена скелета — как в клипах, а деталь
 # берётся у части модели с другой буквой стороны (ArmUpperL клипа ← ArmUpperR модели). Только здесь и в привязке мешей.
 SIDE_SWAP = {"CanScorpion"}
@@ -269,6 +269,7 @@ def main():
                                 items_text)
         total += 1
     items_text = junk_collection(lines, items_text)
+    items_text = flea_collection(lines, items_text)
     lines += ["}", ""]
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
@@ -389,6 +390,34 @@ def junk_collection(lines, items_text):
     print(f"CreatureRigs: Свалка (босс 1) — {len(cat)}")
     head, tail = items_text[:items_text.index(BEGIN1)], items_text[items_text.index(END1) + len(END1):]
     return head + "\n".join(item_lines) + tail
+
+
+
+# Строка находки Барахолки в Items: find(...) — прежняя статичная, creature2(...) — уже живая (D94, D95)
+FLEA_ROW = (r'(?:find|creature2)\(\s*"{id}",\s*"(\w+)",\s*"([^"]*)",\s*(?:"(?:Artifact|Sculpture|Jewel|Instrument|Painting|'
+            r'Creature)",\s*)?"(Light|Medium|Heavy)",\s*([\d.]+),\s*"\w+",\s*V\([^)]*\)(?:,\s*"[^"]*")?,?\s*\)')
+
+
+def flea_collection(lines, items_text):
+    """Живые находки Барахолки (босс 2, D94, D95): у кого есть модель в assets/models/monsters/flea — скелет и клипы
+    (pilot_entry), а их строка find(...) в Items становится creature2(...) с тем же названием, редкостью, весом и
+    доходом (цвет и размер — модели). Строки без модели не трогаются (статичная находка до своей пачки)."""
+    folder = os.path.join(MONSTERS, "flea")
+    if not os.path.isdir(folder):
+        return items_text
+    done = []
+    for item_id in sorted(f[: -len(".rig.json")] for f in os.listdir(folder) if f.endswith(".rig.json")):
+        found = list(re.finditer(FLEA_ROW.format(id=item_id), items_text))
+        if len(found) != 1:
+            raise SystemExit(f"{item_id}: строк находки в Items.luau {len(found)} (нужна одна find/creature2)")
+        m = found[0]
+        size, main_color = pilot_entry(item_id, lines, required=True)
+        row = (f"creature2(\"{item_id}\", \"{m.group(1)}\", \"{m.group(2)}\", \"{m.group(3)}\", {m.group(4)}, "
+               f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
+        items_text = items_text[:m.start()] + row + items_text[m.end():]
+        done.append(item_id)
+    print(f"CreatureRigs: Барахолка (босс 2) — живых {len(done)}: {', '.join(done)}")
+    return items_text
 
 
 if __name__ == "__main__":

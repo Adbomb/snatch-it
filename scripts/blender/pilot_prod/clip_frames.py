@@ -47,7 +47,7 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 REPO = os.path.abspath(argv[0])
 MODNAME = os.path.splitext(os.path.basename(argv[1]))[0]
 OPTS = {k: v for k, _, v in (a.partition("=") for a in argv[2:])}
-SET = OPTS.get("set") or ("junk" if MODNAME.startswith("junk_") else "pilot")
+SET = OPTS.get("set") or {"junk_": "junk", "flea_": "flea"}.get(MODNAME[:5], "pilot")
 MOD = importlib.import_module(MODNAME)
 ID = str(getattr(MOD, "ID", MODNAME))
 ANIM = os.path.join(REPO, "assets", "models", "monsters", SET, f"{ID}.anim.json")
