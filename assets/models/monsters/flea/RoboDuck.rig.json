@@ -1,0 +1,790 @@
+{
+ "id": "RoboDuck",
+ "name_ru": "Робо-утка",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_robo_duck.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Key",
+  "ThighL",
+  "ThighR",
+  "WingL",
+  "WingR",
+  "Antenna",
+  "Jaw",
+  "Lids",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.55,
+    -0.1
+   ],
+   "center": [
+    0.0,
+    0.16,
+    -0.145
+   ],
+   "size": [
+    1.8,
+    1.46,
+    2.15
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_RoboDuck_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.24,
+    0.22
+   ],
+   "center": [
+    0.0021,
+    0.45,
+    0.2324
+   ],
+   "size": [
+    1.2923,
+    0.9,
+    1.7293
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_RoboDuck_Head",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Key": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.58,
+    -1.0
+   ],
+   "center": [
+    -0.0,
+    0.0,
+    -0.17
+   ],
+   "size": [
+    0.92,
+    0.4,
+    0.46
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_RoboDuck_Key",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.36,
+    1.08,
+    -0.14
+   ],
+   "center": [
+    -0.0,
+    -0.1287,
+    0.0402
+   ],
+   "size": [
+    0.34,
+    0.6824,
+    0.4455
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_RoboDuck_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3412,
+     -0.94
+    ],
+    "z": [
+     0.0,
+     0.94,
+     -0.3412
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.36,
+    1.08,
+    -0.14
+   ],
+   "center": [
+    0.0,
+    -0.1287,
+    0.0402
+   ],
+   "size": [
+    0.34,
+    0.6824,
+    0.4455
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_RoboDuck_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3412,
+     -0.94
+    ],
+    "z": [
+     0.0,
+     0.94,
+     -0.3412
+    ]
+   }
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.87,
+    2.0,
+    0.18
+   ],
+   "center": [
+    0.0767,
+    -0.2748,
+    -0.52
+   ],
+   "size": [
+    0.1674,
+    0.7658,
+    1.36
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_RoboDuck_WingL",
+   "axes": {
+    "x": [
+     0.9976,
+     0.0698,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     -0.0698,
+     0.9976,
+     0.0
+    ]
+   }
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.87,
+    2.0,
+    0.18
+   ],
+   "center": [
+    -0.0767,
+    -0.2748,
+    -0.52
+   ],
+   "size": [
+    0.1674,
+    0.7658,
+    1.36
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_RoboDuck_WingR",
+   "axes": {
+    "x": [
+     0.9976,
+     -0.0698,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0698,
+     0.9976,
+     0.0
+    ]
+   }
+  },
+  "Antenna": {
+   "parent": "Head",
+   "pivot": [
+    -0.0105,
+    3.14,
+    0.1205
+   ],
+   "center": [
+    0.0319,
+    0.2875,
+    -0.0055
+   ],
+   "size": [
+    0.2835,
+    0.6754,
+    0.2358
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_RoboDuck_Antenna",
+   "axes": {
+    "x": [
+     0.9891,
+     -0.1045,
+     -0.104
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.104,
+     0.9945,
+     -0.0109
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.069,
+    2.47,
+    0.8764
+   ],
+   "center": [
+    0.014,
+    -0.0693,
+    0.1328
+   ],
+   "size": [
+    0.581,
+    0.1512,
+    0.4468
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_RoboDuck_Jaw",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.104,
+     0.1045,
+     -0.9891
+    ],
+    "z": [
+     0.0109,
+     0.9945,
+     0.104
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0687,
+    2.8795,
+    0.9071
+   ],
+   "center": [
+    0.0107,
+    0.0305,
+    0.0732
+   ],
+   "size": [
+    0.915,
+    0.06,
+    0.2244
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_RoboDuck_Lids",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.36,
+    0.61,
+    0.0306
+   ],
+   "center": [
+    -0.0,
+    -0.1722,
+    -0.0674
+   ],
+   "size": [
+    0.2,
+    0.5442,
+    0.3346
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_RoboDuck_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3412,
+     -0.94
+    ],
+    "z": [
+     0.0,
+     0.94,
+     0.3412
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.36,
+    0.61,
+    0.0306
+   ],
+   "center": [
+    -0.0,
+    -0.1722,
+    -0.0674
+   ],
+   "size": [
+    0.2,
+    0.5442,
+    0.3346
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_RoboDuck_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3412,
+     -0.94
+    ],
+    "z": [
+     0.0,
+     0.94,
+     0.3412
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.36,
+    0.14,
+    -0.14
+   ],
+   "center": [
+    0.0823,
+    -0.02,
+    0.1576
+   ],
+   "size": [
+    0.5822,
+    0.24,
+    0.6742
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_RoboDuck_FootL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     -0.2419
+    ],
+    "y": [
+     -0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.36,
+    0.14,
+    -0.14
+   ],
+   "center": [
+    -0.0823,
+    -0.02,
+    0.1576
+   ],
+   "size": [
+    0.5822,
+    0.24,
+    0.6742
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_RoboDuck_FootR",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     0.2419
+    ],
+    "y": [
+     0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1754,
+  "budget": 3500,
+  "by_part": {
+   "Body": 234,
+   "Head": 282,
+   "Key": 162,
+   "ThighL": 142,
+   "ThighR": 142,
+   "WingL": 46,
+   "WingR": 46,
+   "Antenna": 308,
+   "Jaw": 28,
+   "Lids": 48,
+   "ShinL": 72,
+   "ShinR": 72,
+   "FootL": 86,
+   "FootR": 86
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.78,
+   0.98
+  ],
+  "offset": [
+   0.0,
+   0.54,
+   0.76
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3220,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1754
+  }
+ ],
+ "decals_to_maps": 26,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 2,
+ "joints": {
+  "hip_L": [
+   0.36,
+   1.08,
+   -0.14
+  ],
+  "knee_L": [
+   0.36,
+   0.61,
+   0.0306
+  ],
+  "ankle_L": [
+   0.36,
+   0.14,
+   -0.14
+  ],
+  "toe_L": [
+   0.4713,
+   0.04,
+   0.3063
+  ],
+  "hip_R": [
+   -0.36,
+   1.08,
+   -0.14
+  ],
+  "knee_R": [
+   -0.36,
+   0.61,
+   0.0306
+  ],
+  "ankle_R": [
+   -0.36,
+   0.14,
+   -0.14
+  ],
+  "toe_R": [
+   -0.4713,
+   0.04,
+   0.3063
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/RoboDuck.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/RoboDuck_color.png",
+  "normal": "assets/textures/monsters/flea/RoboDuck_normal.png",
+  "color_512": "assets/textures/monsters/flea/RoboDuck_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/RoboDuck_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01665
+ },
+ "uv": {
+  "uv_fill": 0.664,
+  "texels_per_stud": 121.1,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.0,
+ "warnings": []
+}

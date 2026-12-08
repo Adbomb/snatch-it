@@ -1,0 +1,701 @@
+{
+ "id": "MagicMushroom",
+ "name_ru": "Магический гриб",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_magic_mushroom.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Cap",
+  "Jaw",
+  "Lids",
+  "ThighL",
+  "ThighR",
+  "SproutL",
+  "SproutR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.2,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.42,
+    0.0
+   ],
+   "size": [
+    1.48,
+    1.68,
+    1.4
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_MagicMushroom_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Cap": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.42,
+    -0.06
+   ],
+   "center": [
+    -0.0,
+    0.5876,
+    0.1415
+   ],
+   "size": [
+    2.84,
+    1.4882,
+    2.9464
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MagicMushroom_Cap",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     -0.0698
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.58,
+    0.36
+   ],
+   "center": [
+    0.0,
+    -0.0208,
+    0.1874
+   ],
+   "size": [
+    0.44,
+    0.1326,
+    0.1711
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MagicMushroom_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     0.1392
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.1203,
+    0.594
+   ],
+   "center": [
+    -0.0,
+    0.0518,
+    0.061
+   ],
+   "size": [
+    0.88,
+    0.0758,
+    0.07
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MagicMushroom_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.3,
+    0.9,
+    -0.02
+   ],
+   "center": [
+    0.0,
+    -0.141,
+    0.0511
+   ],
+   "size": [
+    0.32,
+    0.5269,
+    0.4429
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MagicMushroom_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4259,
+     -0.9048
+    ],
+    "z": [
+     0.0,
+     0.9048,
+     -0.4259
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3,
+    0.9,
+    -0.02
+   ],
+   "center": [
+    0.0,
+    -0.141,
+    0.0511
+   ],
+   "size": [
+    0.32,
+    0.5269,
+    0.4429
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MagicMushroom_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.4259,
+     -0.9048
+    ],
+    "z": [
+     0.0,
+     0.9048,
+     -0.4259
+    ]
+   }
+  },
+  "SproutL": {
+   "parent": "Cap",
+   "pivot": [
+    0.5,
+    3.4092,
+    -0.2495
+   ],
+   "center": [
+    0.0871,
+    0.2326,
+    -0.0244
+   ],
+   "size": [
+    0.456,
+    0.5828,
+    0.4518
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MagicMushroom_SproutL",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2413,
+     0.0169
+    ],
+    "y": [
+     0.0,
+     -0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.2419,
+     0.9679,
+     -0.0677
+    ]
+   }
+  },
+  "SproutR": {
+   "parent": "Cap",
+   "pivot": [
+    -0.5,
+    3.4092,
+    -0.2495
+   ],
+   "center": [
+    -0.1349,
+    0.2274,
+    -0.0233
+   ],
+   "size": [
+    0.4529,
+    0.5874,
+    0.454
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MagicMushroom_SproutR",
+   "axes": {
+    "x": [
+     0.9272,
+     0.3737,
+     -0.0261
+    ],
+    "y": [
+     0.0,
+     -0.0698,
+     -0.9976
+    ],
+    "z": [
+     -0.3746,
+     0.9249,
+     -0.0647
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.3,
+    0.52,
+    0.1589
+   ],
+   "center": [
+    -0.0,
+    -0.0818,
+    -0.0317
+   ],
+   "size": [
+    0.24,
+    0.4751,
+    0.3359
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MagicMushroom_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4259,
+     -0.9048
+    ],
+    "z": [
+     0.0,
+     0.9048,
+     0.4259
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.3,
+    0.52,
+    0.1589
+   ],
+   "center": [
+    0.0,
+    -0.0818,
+    -0.0317
+   ],
+   "size": [
+    0.24,
+    0.4751,
+    0.3359
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MagicMushroom_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.4259,
+     -0.9048
+    ],
+    "z": [
+     0.0,
+     0.9048,
+     0.4259
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.3,
+    0.14,
+    -0.02
+   ],
+   "center": [
+    0.0193,
+    -0.051,
+    0.1132
+   ],
+   "size": [
+    0.4228,
+    0.1979,
+    0.5779
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MagicMushroom_FootL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.3,
+    0.14,
+    -0.02
+   ],
+   "center": [
+    -0.021,
+    -0.051,
+    0.1132
+   ],
+   "size": [
+    0.4264,
+    0.1979,
+    0.5779
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MagicMushroom_FootR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1148,
+  "budget": 3500,
+  "by_part": {
+   "Body": 294,
+   "Cap": 182,
+   "Jaw": 24,
+   "Lids": 48,
+   "ThighL": 50,
+   "ThighR": 50,
+   "SproutL": 72,
+   "SproutR": 72,
+   "ShinL": 76,
+   "ShinR": 76,
+   "FootL": 102,
+   "FootR": 102
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   2.02,
+   0.88
+  ],
+  "offset": [
+   0.0,
+   0.82,
+   0.88
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2638,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1148
+  }
+ ],
+ "decals_to_maps": 31,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 14,
+ "joints": {
+  "hip_L": [
+   0.3,
+   0.9,
+   -0.02
+  ],
+  "knee_L": [
+   0.3,
+   0.52,
+   0.1589
+  ],
+  "ankle_L": [
+   0.3,
+   0.14,
+   -0.02
+  ],
+  "toe_L": [
+   0.3625,
+   0.04,
+   0.3345
+  ],
+  "hip_R": [
+   -0.3,
+   0.9,
+   -0.02
+  ],
+  "knee_R": [
+   -0.3,
+   0.52,
+   0.1589
+  ],
+  "ankle_R": [
+   -0.3,
+   0.14,
+   -0.02
+  ],
+  "toe_R": [
+   -0.3625,
+   0.04,
+   0.3345
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/MagicMushroom.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/MagicMushroom_color.png",
+  "normal": "assets/textures/monsters/flea/MagicMushroom_normal.png",
+  "color_512": "assets/textures/monsters/flea/MagicMushroom_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/MagicMushroom_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.02307
+ },
+ "uv": {
+  "uv_fill": 0.689,
+  "texels_per_stud": 95.3,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 103.7,
+ "warnings": []
+}

@@ -1,0 +1,1020 @@
+{
+ "id": "SewingMachine",
+ "name_ru": "Швейная машинка",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_sewing_machine.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Spool",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Wheel",
+  "Lids",
+  "Needle",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.6,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.215,
+    0.04
+   ],
+   "size": [
+    1.16,
+    1.73,
+    2.36
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.4,
+    0.56
+   ],
+   "center": [
+    0.0,
+    -0.31,
+    0.315
+   ],
+   "size": [
+    1.04,
+    1.34,
+    0.75
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Spool": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.68,
+    -0.3
+   ],
+   "center": [
+    0.0,
+    0.17,
+    0.0
+   ],
+   "size": [
+    0.2772,
+    0.38,
+    0.2772
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SewingMachine_Spool",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    1.03,
+    -0.78
+   ],
+   "center": [
+    0.0265,
+    -0.2245,
+    -0.1111
+   ],
+   "size": [
+    0.3357,
+    0.673,
+    0.488
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_ThighBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0854,
+     0.4845,
+     -0.8706
+    ],
+    "z": [
+     -0.1512,
+     0.8574,
+     0.492
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    1.03,
+    -0.78
+   ],
+   "center": [
+    -0.0265,
+    -0.2245,
+    -0.1111
+   ],
+   "size": [
+    0.3357,
+    0.673,
+    0.488
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_ThighBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.0854,
+     0.4845,
+     -0.8706
+    ],
+    "z": [
+     0.1512,
+     0.8574,
+     0.492
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    1.03,
+    0.84
+   ],
+   "center": [
+    0.0265,
+    -0.2245,
+    0.1111
+   ],
+   "size": [
+    0.3357,
+    0.673,
+    0.488
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_UpperFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.0854,
+     -0.4845,
+     -0.8706
+    ],
+    "z": [
+     -0.1512,
+     0.8574,
+     -0.492
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    1.03,
+    0.84
+   ],
+   "center": [
+    -0.0265,
+    -0.2245,
+    0.1111
+   ],
+   "size": [
+    0.3357,
+    0.673,
+    0.488
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_UpperFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0854,
+     -0.4845,
+     -0.8706
+    ],
+    "z": [
+     0.1512,
+     0.8574,
+     -0.492
+    ]
+   }
+  },
+  "Wheel": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.12,
+    -1.1
+   ],
+   "center": [
+    0.0,
+    0.0,
+    -0.1
+   ],
+   "size": [
+    0.7608,
+    0.8,
+    0.2
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SewingMachine_Wheel",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.3809,
+    1.2018
+   ],
+   "center": [
+    0.0,
+    0.0416,
+    0.0432
+   ],
+   "size": [
+    0.84,
+    0.055,
+    0.07
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SewingMachine_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Needle": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.46,
+    0.92
+   ],
+   "center": [
+    0.0,
+    -0.11,
+    -0.06
+   ],
+   "size": [
+    0.2,
+    0.22,
+    0.24
+   ],
+   "role": "needle",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SewingMachine_Needle",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.4786,
+    0.5842,
+    -1.0358
+   ],
+   "center": [
+    0.0345,
+    -0.1954,
+    0.095
+   ],
+   "size": [
+    0.2137,
+    0.4664,
+    0.3162
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_SewingMachine_ShinBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.075,
+     -0.4251,
+     -0.902
+    ],
+    "z": [
+     -0.1566,
+     0.8883,
+     -0.4317
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.4786,
+    0.5842,
+    -1.0358
+   ],
+   "center": [
+    -0.0345,
+    -0.1954,
+    0.095
+   ],
+   "size": [
+    0.2137,
+    0.4664,
+    0.3162
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_SewingMachine_ShinBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.075,
+     -0.4251,
+     -0.902
+    ],
+    "z": [
+     0.1566,
+     0.8883,
+     -0.4317
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.4786,
+    0.5842,
+    1.0958
+   ],
+   "center": [
+    0.0345,
+    -0.1954,
+    -0.095
+   ],
+   "size": [
+    0.2137,
+    0.4664,
+    0.3162
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_SewingMachine_LowerFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.075,
+     0.4251,
+     -0.902
+    ],
+    "z": [
+     -0.1566,
+     0.8883,
+     0.4317
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.4786,
+    0.5842,
+    1.0958
+   ],
+   "center": [
+    -0.0345,
+    -0.1954,
+    -0.095
+   ],
+   "size": [
+    0.2137,
+    0.4664,
+    0.3162
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_SewingMachine_LowerFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.075,
+     0.4251,
+     -0.902
+    ],
+    "z": [
+     0.1566,
+     0.8883,
+     0.4317
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.5569,
+    0.14,
+    -0.82
+   ],
+   "center": [
+    0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.326,
+    0.25,
+    0.326
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_FootBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.5569,
+    0.14,
+    -0.82
+   ],
+   "center": [
+    -0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.326,
+    0.25,
+    0.326
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_FootBR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.5569,
+    0.14,
+    0.88
+   ],
+   "center": [
+    0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.326,
+    0.25,
+    0.326
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_PawFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.5569,
+    0.14,
+    0.88
+   ],
+   "center": [
+    -0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.326,
+    0.25,
+    0.326
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SewingMachine_PawFR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1700,
+  "budget": 3500,
+  "by_part": {
+   "Body": 166,
+   "Head": 170,
+   "Spool": 100,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "Wheel": 94,
+   "Lids": 48,
+   "Needle": 66,
+   "ShinBL": 76,
+   "ShinBR": 76,
+   "LowerFL": 76,
+   "LowerFR": 76,
+   "FootBL": 116,
+   "FootBR": 116,
+   "PawFL": 116,
+   "PawFR": 116
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.28,
+   1.29
+  ],
+  "offset": [
+   0.0,
+   -0.12,
+   0.73
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2954,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1700
+  }
+ ],
+ "decals_to_maps": 22,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 1,
+ "joints": {
+  "hip_FL": [
+   0.4,
+   1.03,
+   0.84
+  ],
+  "knee_FL": [
+   0.4786,
+   0.5842,
+   1.0958
+  ],
+  "ankle_FL": [
+   0.5569,
+   0.14,
+   0.88
+  ],
+  "toe_FL": [
+   0.5716,
+   0.04,
+   1.0192
+  ],
+  "hip_FR": [
+   -0.4,
+   1.03,
+   0.84
+  ],
+  "knee_FR": [
+   -0.4786,
+   0.5842,
+   1.0958
+  ],
+  "ankle_FR": [
+   -0.5569,
+   0.14,
+   0.88
+  ],
+  "toe_FR": [
+   -0.5716,
+   0.04,
+   1.0192
+  ],
+  "hip_BL": [
+   0.4,
+   1.03,
+   -0.78
+  ],
+  "knee_BL": [
+   0.4786,
+   0.5842,
+   -1.0358
+  ],
+  "ankle_BL": [
+   0.5569,
+   0.14,
+   -0.82
+  ],
+  "toe_BL": [
+   0.5716,
+   0.04,
+   -0.6808
+  ],
+  "hip_BR": [
+   -0.4,
+   1.03,
+   -0.78
+  ],
+  "knee_BR": [
+   -0.4786,
+   0.5842,
+   -1.0358
+  ],
+  "ankle_BR": [
+   -0.5569,
+   0.14,
+   -0.82
+  ],
+  "toe_BR": [
+   -0.5716,
+   0.04,
+   -0.6808
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/SewingMachine.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/SewingMachine_color.png",
+  "normal": "assets/textures/monsters/flea/SewingMachine_normal.png",
+  "color_512": "assets/textures/monsters/flea/SewingMachine_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/SewingMachine_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.00731
+ },
+ "uv": {
+  "uv_fill": 0.698,
+  "texels_per_stud": 144.5,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 98.8,
+ "warnings": []
+}

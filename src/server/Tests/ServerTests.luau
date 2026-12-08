@@ -2790,7 +2790,8 @@ test(
 			for _, rarity in Rarities.Order do
 				local count = 0
 				for id, def in Items do
-					if def.boss == boss and def.rarity == rarity and not def.legacy then
+					-- noDrop — уходит из коллекции (D96: НЛО в банке и Кот в шлеме → Космопорт), у игроков остаётся
+					if def.boss == boss and def.rarity == rarity and not def.legacy and not def.noDrop then
 						count += 1
 						if want then
 							check((def.income or 0) > 0, id .. ": нет дохода")
@@ -6161,7 +6162,7 @@ test(
 -- новые модели со своими клипами ──────────────────────────────────────────────────────────────────────────────────────
 
 test(
-	"Монстры D78 (пилот П0 и Свалка, пачка 1): меши с картами без блоков, моторы = Order, размеры мешей = части, EyeCam вперёд, клипы и скорость опоры, низ на земле",
+	"Монстры D78 (пилот П0, Свалка, Барахолка): меши с картами без блоков, моторы = Order, размеры мешей = части, EyeCam вперёд, клипы и скорость опоры, низ на земле",
 	function(_A, _B, _ctx)
 		local problems = {}
 		local ids = {
@@ -6182,6 +6183,13 @@ test(
 			"CrystalHotDog",
 			"MonsterRadio",
 			"PocketSafe",
+			-- Барахолка, пачка 2 (D96)
+			"MagicMushroom",
+			"TrophyBurger",
+			"RoboDuck",
+			"MagicSoda",
+			"SewingMachine",
+			"BellowsCamera",
 		}
 		for _, id in ids do
 			local rig = (CreatureRigs :: any)[id]

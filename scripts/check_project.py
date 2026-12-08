@@ -236,12 +236,17 @@ waiting = []
 for i in boss2_ids:
     if seen.get(i) not in ("find", "creature2"):  # creature2 — живая находка (D94, D95)
         errors.append(f"босс 2: «{i}» не подключён в Config/Items (find / creature2)")
-    for path in (f"assets/models/art/{i}.fbx", f"assets/textures/art/{i}_color.png", f"assets/textures/art/{i}_normal.png"):
+    # живая находка (creature2) — модель D78 из набора flea, статичная (find) — из assets/models/art
+    src = (("assets/models/monsters/flea", "assets/textures/monsters/flea") if seen.get(i) == "creature2"
+           else ("assets/models/art", "assets/textures/art"))
+    for path in (f"{src[0]}/{i}.fbx", f"{src[1]}/{i}_color.png", f"{src[1]}/{i}_normal.png"):
         if not os.path.isfile(os.path.join(ROOT, path)):
             errors.append(f"босс 2: нет {path}")
     if i not in models:
         waiting.append(i)
-extra = sorted(i for i, fn in seen.items() if fn == "find" and i not in boss2_ids)
+# noDrop — находка уходит из коллекции (D96: НЛО в банке и Кот в шлеме → Космопорт), у игроков остаётся
+leaving = set(re.findall(r"^Items\.(\w+)\.noDrop = true", items_src, re.M))
+extra = sorted(i for i, fn in seen.items() if fn == "find" and i not in boss2_ids and i not in leaving)
 if extra:
     errors.append("в Config/Items у босса 2 лишние предметы: " + ", ".join(extra))
 if waiting:

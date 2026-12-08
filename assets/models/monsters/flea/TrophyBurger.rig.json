@@ -1,0 +1,658 @@
+{
+ "id": "TrophyBurger",
+ "name_ru": "Трофейный бургер",
+ "rarity": "Common",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_trophy_burger.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "EarL",
+  "EarR",
+  "ThighL",
+  "ThighR",
+  "Tongue",
+  "TopBun",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.4,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.36,
+    0.0
+   ],
+   "size": [
+    2.2474,
+    1.8,
+    2.1701
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_TrophyBurger_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Body",
+   "pivot": [
+    0.98,
+    2.02,
+    0.0
+   ],
+   "center": [
+    0.19,
+    0.4741,
+    0.0
+   ],
+   "size": [
+    0.58,
+    1.1083,
+    0.18
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_TrophyBurger_EarL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "EarR": {
+   "parent": "Body",
+   "pivot": [
+    -0.98,
+    2.02,
+    0.0
+   ],
+   "center": [
+    -0.19,
+    0.4741,
+    0.0
+   ],
+   "size": [
+    0.58,
+    1.1083,
+    0.18
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_TrophyBurger_EarR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.3,
+    0.92,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1641,
+    0.0304
+   ],
+   "size": [
+    0.3,
+    0.4949,
+    0.3709
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_TrophyBurger_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3011,
+     -0.9536
+    ],
+    "z": [
+     0.0,
+     0.9536,
+     -0.3011
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3,
+    0.92,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1641,
+    0.0304
+   ],
+   "size": [
+    0.3,
+    0.4949,
+    0.3709
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_TrophyBurger_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.3011,
+     -0.9536
+    ],
+    "z": [
+     0.0,
+     0.9536,
+     -0.3011
+    ]
+   }
+  },
+  "Tongue": {
+   "parent": "Body",
+   "pivot": [
+    0.12,
+    2.5,
+    1.02
+   ],
+   "center": [
+    -0.0,
+    -0.23,
+    0.01
+   ],
+   "size": [
+    0.26,
+    0.46,
+    0.06
+   ],
+   "role": "tongue",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_TrophyBurger_Tongue",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "TopBun": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.72,
+    -0.92
+   ],
+   "center": [
+    -0.0,
+    0.4367,
+    0.9286
+   ],
+   "size": [
+    2.08,
+    0.8929,
+    2.0738
+   ],
+   "role": "lid",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_TrophyBurger_TopBun",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1219,
+     -0.9925
+    ],
+    "z": [
+     0.0,
+     0.9925,
+     -0.1219
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.3,
+    0.5195,
+    0.1264
+   ],
+   "center": [
+    -0.0,
+    -0.0906,
+    -0.0168
+   ],
+   "size": [
+    0.26,
+    0.5081,
+    0.3141
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_TrophyBurger_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3161,
+     -0.9487
+    ],
+    "z": [
+     0.0,
+     0.9487,
+     0.3161
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.3,
+    0.5195,
+    0.1264
+   ],
+   "center": [
+    -0.0,
+    -0.0906,
+    -0.0168
+   ],
+   "size": [
+    0.26,
+    0.5081,
+    0.3141
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_TrophyBurger_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.3161,
+     -0.9487
+    ],
+    "z": [
+     0.0,
+     0.9487,
+     0.3161
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.3,
+    0.14,
+    0.0
+   ],
+   "center": [
+    0.0052,
+    -0.05,
+    0.0497
+   ],
+   "size": [
+    0.4522,
+    0.18,
+    0.648
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_TrophyBurger_FootL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.3,
+    0.14,
+    0.0
+   ],
+   "center": [
+    -0.0052,
+    -0.05,
+    0.0497
+   ],
+   "size": [
+    0.4522,
+    0.18,
+    0.648
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_TrophyBurger_FootR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1314,
+  "budget": 3500,
+  "by_part": {
+   "Body": 406,
+   "EarL": 146,
+   "EarR": 146,
+   "ThighL": 50,
+   "ThighR": 50,
+   "Tongue": 22,
+   "TopBun": 230,
+   "ShinL": 82,
+   "ShinR": 82,
+   "FootL": 50,
+   "FootR": 50
+  }
+ },
+ "eye_cam": {
+  "part": "TopBun",
+  "position": [
+   0.0,
+   2.95,
+   1.3
+  ],
+  "offset": [
+   0.0,
+   0.23,
+   2.22
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2511,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1314
+  }
+ ],
+ "decals_to_maps": 20,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 16,
+ "joints": {
+  "hip_L": [
+   0.3,
+   0.92,
+   0.0
+  ],
+  "knee_L": [
+   0.3,
+   0.5195,
+   0.1264
+  ],
+  "ankle_L": [
+   0.3,
+   0.14,
+   0.0
+  ],
+  "toe_L": [
+   0.3314,
+   0.04,
+   0.2984
+  ],
+  "hip_R": [
+   -0.3,
+   0.92,
+   0.0
+  ],
+  "knee_R": [
+   -0.3,
+   0.5195,
+   0.1264
+  ],
+  "ankle_R": [
+   -0.3,
+   0.14,
+   0.0
+  ],
+  "toe_R": [
+   -0.3314,
+   0.04,
+   0.2984
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/TrophyBurger.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/TrophyBurger_color.png",
+  "normal": "assets/textures/monsters/flea/TrophyBurger_normal.png",
+  "color_512": "assets/textures/monsters/flea/TrophyBurger_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/TrophyBurger_normal_512.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.02446
+ },
+ "uv": {
+  "uv_fill": 0.627,
+  "texels_per_stud": 89.5,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 109.8,
+ "warnings": []
+}

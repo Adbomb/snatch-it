@@ -160,15 +160,18 @@ creature2("GoldenBanana", "Common", "Золотой банан", "Light", 34, "E
 creature2("CursedTV", "Common", "Проклятый телевизор", "Medium", 38, "C46624", V(3.153, 4.311, 3.237))
 find("UfoJar", "Common", "НЛО в банке", "Artifact", "Light", 42, "A8E6F0", V(1.88, 3.1, 2.01), "находка Барахолки")
 find("AstroCat", "Common", "Кот в шлеме", "Sculpture", "Medium", 40, "EEF0F3", V(2.24, 3.14, 2), "находка Барахолки")
-find("MagicMushroom", "Common", "Магический гриб", "Sculpture", "Light", 36, "8E44D9", V(2.55, 2.87, 2.69),
-	"находка Барахолки")
+-- D96: «НЛО в банке» и «Кот в шлеме» уходят в Космопорт (D94) — больше не выпадают, у кого есть — остаются; их места
+-- в Барахолке — швейная машинка и фотоаппарат-гармошка (доход — прежний, до этапа экономики)
+Items.UfoJar.noDrop = true
+Items.AstroCat.noDrop = true
+creature2("SewingMachine", "Common", "Швейная машинка", "Medium", 42, "5EBEA4", V(1.444, 3.04, 2.58))
+creature2("BellowsCamera", "Common", "Фотоаппарат-гармошка", "Light", 40, "825A3A", V(1.24, 3.148, 2.11))
+creature2("MagicMushroom", "Common", "Магический гриб", "Light", 36, "8543C8", V(2.84, 3.943, 2.946))
 creature2("LivingCassette", "Common", "Живая кассета", "Light", 33, "2E2F37", V(2.62, 3.369, 2.317))
-find("TrophyBurger", "Common", "Трофейный бургер", "Artifact", "Medium", 35, "E39A43", V(2.92, 2.73, 2.2),
-	"находка Барахолки")
+creature2("TrophyBurger", "Common", "Трофейный бургер", "Medium", 35, "B67D20", V(2.92, 3.603, 2.17))
 creature2("CrystalHotDog", "Common", "Кристальный хот-дог", "Light", 39, "FC638A", V(2.132, 2.157, 3.425))
-find("RoboDuck", "Common", "Робо-утёнок", "Sculpture", "Light", 41, "FFD12E", V(1.6, 2.64, 2.5), "находка Барахолки")
-find("MagicSoda", "Common", "Магическая газировка", "Artifact", "Light", 32, "E040A0", V(2.12, 3.72, 1.89),
-	"находка Барахолки")
+creature2("RoboDuck", "Common", "Робо-утёнок", "Light", 41, "F5C92C", V(2.061, 3.765, 2.717))
+creature2("MagicSoda", "Common", "Магическая газировка", "Light", 32, "C4348B", V(1.312, 3.954, 3.108))
 creature2("MonsterRadio", "Common", "Монстр-радио", "Medium", 37, "C42F26", V(3.072, 3.436, 3.024))
 creature2("PocketSafe", "Common", "Карманный сейф", "Heavy", 44, "2E4F7C", V(3.101, 2.936, 2.665))
 -- Rare
