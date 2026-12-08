@@ -1,0 +1,929 @@
+{
+ "id": "PortalMirror",
+ "name_ru": "Зеркало-портал",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_portal_mirror.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Brow",
+  "Lids",
+  "Swirl",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    1.72,
+    2.4,
+    0.92
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Brow": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.1,
+    0.16
+   ],
+   "center": [
+    0.0,
+    0.145,
+    0.02
+   ],
+   "size": [
+    1.12,
+    0.33,
+    0.2
+   ],
+   "role": "brow",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PortalMirror_Brow",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.7778,
+    0.2469
+   ],
+   "center": [
+    0.0,
+    0.0572,
+    0.0181
+   ],
+   "size": [
+    0.88,
+    0.05,
+    0.07
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PortalMirror_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Swirl": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.86,
+    0.14
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.02
+   ],
+   "size": [
+    0.9615,
+    1.0158,
+    0.03
+   ],
+   "role": "wheel",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_PortalMirror_Swirl",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    0.84,
+    -0.3
+   ],
+   "center": [
+    0.0508,
+    -0.1722,
+    -0.1214
+   ],
+   "size": [
+    0.3554,
+    0.5728,
+    0.4676
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_ThighBL",
+   "axes": {
+    "x": [
+     0.9613,
+     0.2756,
+     0.0
+    ],
+    "y": [
+     -0.163,
+     0.5684,
+     -0.8064
+    ],
+    "z": [
+     -0.2223,
+     0.7752,
+     0.5913
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    0.84,
+    -0.3
+   ],
+   "center": [
+    -0.0508,
+    -0.1722,
+    -0.1214
+   ],
+   "size": [
+    0.3554,
+    0.5728,
+    0.4676
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_ThighBR",
+   "axes": {
+    "x": [
+     0.9613,
+     -0.2756,
+     0.0
+    ],
+    "y": [
+     0.163,
+     0.5684,
+     -0.8064
+    ],
+    "z": [
+     0.2223,
+     0.7752,
+     0.5913
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.5,
+    0.84,
+    0.3
+   ],
+   "center": [
+    0.0508,
+    -0.1722,
+    0.1214
+   ],
+   "size": [
+    0.3554,
+    0.5728,
+    0.4676
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_UpperFL",
+   "axes": {
+    "x": [
+     0.9613,
+     0.2756,
+     0.0
+    ],
+    "y": [
+     0.163,
+     -0.5684,
+     -0.8064
+    ],
+    "z": [
+     -0.2223,
+     0.7752,
+     -0.5913
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5,
+    0.84,
+    0.3
+   ],
+   "center": [
+    -0.0508,
+    -0.1722,
+    0.1214
+   ],
+   "size": [
+    0.3554,
+    0.5728,
+    0.4676
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_UpperFR",
+   "axes": {
+    "x": [
+     0.9613,
+     -0.2756,
+     0.0
+    ],
+    "y": [
+     -0.163,
+     -0.5684,
+     -0.8064
+    ],
+    "z": [
+     0.2223,
+     0.7752,
+     -0.5913
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.5934,
+    0.5144,
+    -0.5484
+   ],
+   "center": [
+    0.0549,
+    -0.1683,
+    0.0621
+   ],
+   "size": [
+    0.3138,
+    0.4649,
+    0.3174
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_PortalMirror_ShinBL",
+   "axes": {
+    "x": [
+     0.9613,
+     0.2756,
+     0.0
+    ],
+    "y": [
+     0.0842,
+     -0.2938,
+     -0.9522
+    ],
+    "z": [
+     -0.2625,
+     0.9153,
+     -0.3056
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.5934,
+    0.5144,
+    -0.5484
+   ],
+   "center": [
+    -0.0549,
+    -0.1683,
+    0.0621
+   ],
+   "size": [
+    0.3138,
+    0.4649,
+    0.3174
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_PortalMirror_ShinBR",
+   "axes": {
+    "x": [
+     0.9613,
+     -0.2756,
+     0.0
+    ],
+    "y": [
+     -0.0842,
+     -0.2938,
+     -0.9522
+    ],
+    "z": [
+     0.2625,
+     0.9153,
+     -0.3056
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.5934,
+    0.5144,
+    0.5484
+   ],
+   "center": [
+    0.0549,
+    -0.1683,
+    -0.0621
+   ],
+   "size": [
+    0.3138,
+    0.4649,
+    0.3174
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_PortalMirror_LowerFL",
+   "axes": {
+    "x": [
+     0.9613,
+     0.2756,
+     0.0
+    ],
+    "y": [
+     -0.0842,
+     0.2938,
+     -0.9522
+    ],
+    "z": [
+     -0.2625,
+     0.9153,
+     0.3056
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.5934,
+    0.5144,
+    0.5484
+   ],
+   "center": [
+    -0.0549,
+    -0.1683,
+    -0.0621
+   ],
+   "size": [
+    0.3138,
+    0.4649,
+    0.3174
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_PortalMirror_LowerFR",
+   "axes": {
+    "x": [
+     0.9613,
+     -0.2756,
+     0.0
+    ],
+    "y": [
+     0.0842,
+     0.2938,
+     -0.9522
+    ],
+    "z": [
+     0.2625,
+     0.9153,
+     0.3056
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.7036,
+    0.13,
+    -0.42
+   ],
+   "center": [
+    0.0028,
+    -0.025,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_FootBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.7036,
+    0.13,
+    -0.42
+   ],
+   "center": [
+    -0.0028,
+    -0.025,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_FootBR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.7036,
+    0.13,
+    0.42
+   ],
+   "center": [
+    0.0028,
+    -0.025,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_PawFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.7036,
+    0.13,
+    0.42
+   ],
+   "center": [
+    -0.0028,
+    -0.025,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_PortalMirror_PawFR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1656,
+  "budget": 3500,
+  "by_part": {
+   "Body": 328,
+   "Brow": 116,
+   "Lids": 48,
+   "Swirl": 244,
+   "ThighBL": 108,
+   "ThighBR": 108,
+   "UpperFL": 108,
+   "UpperFR": 108,
+   "ShinBL": 50,
+   "ShinBR": 50,
+   "LowerFL": 50,
+   "LowerFR": 50,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   2.68,
+   0.32
+  ],
+  "offset": [
+   0.0,
+   0.68,
+   0.32
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2990,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1656
+  }
+ ],
+ "decals_to_maps": 22,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 15,
+ "joints": {
+  "hip_FL": [
+   0.5,
+   0.84,
+   0.3
+  ],
+  "knee_FL": [
+   0.5934,
+   0.5144,
+   0.5484
+  ],
+  "ankle_FL": [
+   0.7036,
+   0.13,
+   0.42
+  ],
+  "toe_FL": [
+   0.7231,
+   0.03,
+   0.5586
+  ],
+  "hip_FR": [
+   -0.5,
+   0.84,
+   0.3
+  ],
+  "knee_FR": [
+   -0.5934,
+   0.5144,
+   0.5484
+  ],
+  "ankle_FR": [
+   -0.7036,
+   0.13,
+   0.42
+  ],
+  "toe_FR": [
+   -0.7231,
+   0.03,
+   0.5586
+  ],
+  "hip_BL": [
+   0.5,
+   0.84,
+   -0.3
+  ],
+  "knee_BL": [
+   0.5934,
+   0.5144,
+   -0.5484
+  ],
+  "ankle_BL": [
+   0.7036,
+   0.13,
+   -0.42
+  ],
+  "toe_BL": [
+   0.7231,
+   0.03,
+   -0.2814
+  ],
+  "hip_BR": [
+   -0.5,
+   0.84,
+   -0.3
+  ],
+  "knee_BR": [
+   -0.5934,
+   0.5144,
+   -0.5484
+  ],
+  "ankle_BR": [
+   -0.7036,
+   0.13,
+   -0.42
+  ],
+  "toe_BR": [
+   -0.7231,
+   0.03,
+   -0.2814
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/PortalMirror.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/PortalMirror_color.png",
+  "normal": "assets/textures/monsters/flea/PortalMirror_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.05426
+ },
+ "uv": {
+  "uv_fill": 0.621,
+  "texels_per_stud": 158.7,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.4,
+ "warnings": []
+}

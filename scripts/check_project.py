@@ -244,8 +244,9 @@ for i in boss2_ids:
             errors.append(f"босс 2: нет {path}")
     if i not in models:
         waiting.append(i)
-# noDrop — находка уходит из коллекции (D96: НЛО в банке и Кот в шлеме → Космопорт), у игроков остаётся
-leaving = set(re.findall(r"^Items\.(\w+)\.noDrop = true", items_src, re.M))
+# noDrop — находка уходит из коллекции (D96: НЛО в банке и Кот в шлеме → Космопорт), у игроков остаётся;
+# legacy — убранная картина (D69, D95: «Мона Лиза» → «Рама-краб»), тоже не выпадает
+leaving = set(re.findall(r"^Items\.(\w+)\.(?:noDrop|legacy) = true", items_src, re.M))
 extra = sorted(i for i, fn in seen.items() if fn == "find" and i not in boss2_ids and i not in leaving)
 if extra:
     errors.append("в Config/Items у босса 2 лишние предметы: " + ", ".join(extra))

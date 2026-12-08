@@ -1,0 +1,975 @@
+{
+ "id": "MimicChest",
+ "name_ru": "Живой сундук-мимик",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_mimic_chest.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "ThighBL",
+  "ThighBR",
+  "Tongue",
+  "UpperFL",
+  "UpperFR",
+  "Lids",
+  "Lock",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.35,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.005
+   ],
+   "size": [
+    2.16,
+    1.06,
+    1.51
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.86,
+    -0.68
+   ],
+   "center": [
+    0.0,
+    0.3531,
+    0.6526
+   ],
+   "size": [
+    1.92,
+    0.7174,
+    1.5468
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     -0.1392
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.66,
+    0.88,
+    -0.5
+   ],
+   "center": [
+    0.0255,
+    -0.1885,
+    -0.1234
+   ],
+   "size": [
+    0.3561,
+    0.6326,
+    0.5212
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_ThighBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1008,
+     0.5718,
+     -0.8142
+    ],
+    "z": [
+     -0.1414,
+     0.8018,
+     0.5806
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.66,
+    0.88,
+    -0.5
+   ],
+   "center": [
+    -0.0255,
+    -0.1885,
+    -0.1234
+   ],
+   "size": [
+    0.3561,
+    0.6326,
+    0.5212
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_ThighBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.1008,
+     0.5718,
+     -0.8142
+    ],
+    "z": [
+     0.1414,
+     0.8018,
+     0.5806
+    ]
+   }
+  },
+  "Tongue": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.74,
+    0.2
+   ],
+   "center": [
+    0.0,
+    -0.0907,
+    0.3553
+   ],
+   "size": [
+    0.52,
+    0.3247,
+    0.8306
+   ],
+   "role": "tongue",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MimicChest_Tongue",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.66,
+    0.88,
+    0.5
+   ],
+   "center": [
+    0.0255,
+    -0.1885,
+    0.1234
+   ],
+   "size": [
+    0.3561,
+    0.6326,
+    0.5212
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_UpperFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.1008,
+     -0.5718,
+     -0.8142
+    ],
+    "z": [
+     -0.1414,
+     0.8018,
+     -0.5806
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.66,
+    0.88,
+    0.5
+   ],
+   "center": [
+    -0.0255,
+    -0.1885,
+    0.1234
+   ],
+   "size": [
+    0.3561,
+    0.6326,
+    0.5212
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_UpperFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.1008,
+     -0.5718,
+     -0.8142
+    ],
+    "z": [
+     0.1414,
+     0.8018,
+     -0.5806
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.4641,
+    0.6857
+   ],
+   "center": [
+    -0.0,
+    0.02,
+    0.0566
+   ],
+   "size": [
+    1.08,
+    0.086,
+    0.081
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MimicChest_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     -0.1392
+    ]
+   }
+  },
+  "Lock": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.1226,
+    0.7574
+   ],
+   "center": [
+    0.0,
+    -0.0693,
+    0.0097
+   ],
+   "size": [
+    0.3,
+    0.2742,
+    0.155
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MimicChest_Lock",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     -0.1392
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.725,
+    0.5112,
+    -0.7671
+   ],
+   "center": [
+    0.0268,
+    -0.1518,
+    0.0929
+   ],
+   "size": [
+    0.2475,
+    0.4497,
+    0.3606
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_MimicChest_ShinBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.0896,
+     -0.5082,
+     -0.8566
+    ],
+    "z": [
+     -0.1487,
+     0.8435,
+     -0.5161
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.725,
+    0.5112,
+    -0.7671
+   ],
+   "center": [
+    -0.0268,
+    -0.1518,
+    0.0929
+   ],
+   "size": [
+    0.2475,
+    0.4497,
+    0.3606
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_MimicChest_ShinBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0896,
+     -0.5082,
+     -0.8566
+    ],
+    "z": [
+     0.1487,
+     0.8435,
+     -0.5161
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.725,
+    0.5112,
+    0.7671
+   ],
+   "center": [
+    0.0268,
+    -0.1518,
+    -0.0929
+   ],
+   "size": [
+    0.2475,
+    0.4497,
+    0.3606
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MimicChest_LowerFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0896,
+     0.5082,
+     -0.8566
+    ],
+    "z": [
+     -0.1487,
+     0.8435,
+     0.5161
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.725,
+    0.5112,
+    0.7671
+   ],
+   "center": [
+    -0.0268,
+    -0.1518,
+    -0.0929
+   ],
+   "size": [
+    0.2475,
+    0.4497,
+    0.3606
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MimicChest_LowerFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.0896,
+     0.5082,
+     -0.8566
+    ],
+    "z": [
+     0.1487,
+     0.8435,
+     0.5161
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.7905,
+    0.14,
+    -0.54
+   ],
+   "center": [
+    0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.2776,
+    0.27,
+    0.2776
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_FootBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.7905,
+    0.14,
+    -0.54
+   ],
+   "center": [
+    -0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.2776,
+    0.27,
+    0.2776
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_FootBR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.7905,
+    0.14,
+    0.54
+   ],
+   "center": [
+    0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.2776,
+    0.27,
+    0.2776
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_PawFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.7905,
+    0.14,
+    0.54
+   ],
+   "center": [
+    -0.0021,
+    -0.015,
+    0.0199
+   ],
+   "size": [
+    0.2776,
+    0.27,
+    0.2776
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MimicChest_PawFR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1368,
+  "budget": 3500,
+  "by_part": {
+   "Body": 204,
+   "Head": 244,
+   "ThighBL": 100,
+   "ThighBR": 100,
+   "Tongue": 56,
+   "UpperFL": 100,
+   "UpperFR": 100,
+   "Lids": 36,
+   "Lock": 28,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.3643,
+   0.8245
+  ],
+  "offset": [
+   0.0,
+   0.5043,
+   1.5045
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2514,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1368
+  }
+ ],
+ "decals_to_maps": 18,
+ "decal_supports_kept": 2,
+ "hidden_faces_dropped": 3,
+ "joints": {
+  "hip_FL": [
+   0.66,
+   0.88,
+   0.5
+  ],
+  "knee_FL": [
+   0.725,
+   0.5112,
+   0.7671
+  ],
+  "ankle_FL": [
+   0.7905,
+   0.14,
+   0.54
+  ],
+  "toe_FL": [
+   0.803,
+   0.04,
+   0.6593
+  ],
+  "hip_FR": [
+   -0.66,
+   0.88,
+   0.5
+  ],
+  "knee_FR": [
+   -0.725,
+   0.5112,
+   0.7671
+  ],
+  "ankle_FR": [
+   -0.7905,
+   0.14,
+   0.54
+  ],
+  "toe_FR": [
+   -0.803,
+   0.04,
+   0.6593
+  ],
+  "hip_BL": [
+   0.66,
+   0.88,
+   -0.5
+  ],
+  "knee_BL": [
+   0.725,
+   0.5112,
+   -0.7671
+  ],
+  "ankle_BL": [
+   0.7905,
+   0.14,
+   -0.54
+  ],
+  "toe_BL": [
+   0.803,
+   0.04,
+   -0.4207
+  ],
+  "hip_BR": [
+   -0.66,
+   0.88,
+   -0.5
+  ],
+  "knee_BR": [
+   -0.725,
+   0.5112,
+   -0.7671
+  ],
+  "ankle_BR": [
+   -0.7905,
+   0.14,
+   -0.54
+  ],
+  "toe_BR": [
+   -0.803,
+   0.04,
+   -0.4207
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/MimicChest.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/MimicChest_color.png",
+  "normal": "assets/textures/monsters/flea/MimicChest_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01639
+ },
+ "uv": {
+  "uv_fill": 0.636,
+  "texels_per_stud": 111.2,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 89.6,
+ "warnings": []
+}

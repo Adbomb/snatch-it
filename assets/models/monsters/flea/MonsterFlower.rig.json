@@ -1,0 +1,788 @@
+{
+ "id": "MonsterFlower",
+ "name_ru": "Цветок-монстр",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_monster_flower.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "LeafL",
+  "LeafR",
+  "ThighL",
+  "ThighR",
+  "Jaw",
+  "Lids",
+  "PetalL",
+  "PetalR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.42,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.28,
+    0.0
+   ],
+   "size": [
+    1.26,
+    1.44,
+    1.26
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterFlower_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.3,
+    0.0
+   ],
+   "center": [
+    0.0562,
+    0.4898,
+    0.0809
+   ],
+   "size": [
+    0.9043,
+    1.2148,
+    0.8281
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterFlower_Head",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0109,
+     0.104,
+     -0.9945
+    ],
+    "z": [
+     0.104,
+     0.9891,
+     0.1045
+    ]
+   }
+  },
+  "LeafL": {
+   "parent": "Body",
+   "pivot": [
+    0.08,
+    2.08,
+    -0.04
+   ],
+   "center": [
+    0.3291,
+    0.19,
+    0.0
+   ],
+   "size": [
+    0.6932,
+    0.4406,
+    0.32
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterFlower_LeafL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "LeafR": {
+   "parent": "Body",
+   "pivot": [
+    -0.08,
+    2.02,
+    -0.04
+   ],
+   "center": [
+    -0.3291,
+    0.19,
+    0.0
+   ],
+   "size": [
+    0.6932,
+    0.4406,
+    0.32
+   ],
+   "role": "wing",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterFlower_LeafR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.26,
+    1.04,
+    -0.04
+   ],
+   "center": [
+    0.0,
+    -0.1709,
+    0.0129
+   ],
+   "size": [
+    0.26,
+    0.5131,
+    0.305
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterFlower_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.2074,
+     -0.9783
+    ],
+    "z": [
+     0.0,
+     0.9783,
+     -0.2074
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.26,
+    1.04,
+    -0.04
+   ],
+   "center": [
+    -0.0,
+    -0.1709,
+    0.0129
+   ],
+   "size": [
+    0.26,
+    0.5131,
+    0.305
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterFlower_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.2074,
+     -0.9783
+    ],
+    "z": [
+     0.0,
+     0.9783,
+     -0.2074
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0293,
+    2.5787,
+    0.3955
+   ],
+   "center": [
+    -0.0001,
+    -0.0012,
+    -0.051
+   ],
+   "size": [
+    0.2214,
+    0.2352,
+    0.2479
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterFlower_Jaw",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0182,
+     0.1727,
+     -0.9848
+    ],
+    "z": [
+     0.1029,
+     0.9794,
+     0.1736
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0674,
+    2.921,
+    0.3928
+   ],
+   "center": [
+    0.0049,
+    0.0575,
+    0.1275
+   ],
+   "size": [
+    0.7204,
+    0.1359,
+    0.0696
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterFlower_Lids",
+   "axes": {
+    "x": [
+     0.9945,
+     -0.1045,
+     0.0
+    ],
+    "y": [
+     0.0109,
+     0.104,
+     -0.9945
+    ],
+    "z": [
+     0.104,
+     0.9891,
+     0.1045
+    ]
+   }
+  },
+  "PetalL": {
+   "parent": "Head",
+   "pivot": [
+    0.3587,
+    2.4602,
+    0.0408
+   ],
+   "center": [
+    0.1667,
+    0.3085,
+    0.0232
+   ],
+   "size": [
+    0.3514,
+    0.7827,
+    0.5993
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterFlower_PetalL",
+   "axes": {
+    "x": [
+     0.9512,
+     -0.3079,
+     -0.0217
+    ],
+    "y": [
+     0.0109,
+     0.104,
+     -0.9945
+    ],
+    "z": [
+     0.3085,
+     0.9457,
+     0.1022
+    ]
+   }
+  },
+  "PetalR": {
+   "parent": "Head",
+   "pivot": [
+    -0.3176,
+    2.5313,
+    0.0408
+   ],
+   "center": [
+    -0.0961,
+    0.3364,
+    0.0232
+   ],
+   "size": [
+    0.202,
+    0.7912,
+    0.5993
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_MonsterFlower_PetalR",
+   "axes": {
+    "x": [
+     0.9944,
+     0.1034,
+     0.0217
+    ],
+    "y": [
+     0.0109,
+     0.104,
+     -0.9945
+    ],
+    "z": [
+     -0.1051,
+     0.9892,
+     0.1022
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.26,
+    0.59,
+    0.0554
+   ],
+   "center": [
+    0.0,
+    -0.1735,
+    -0.0251
+   ],
+   "size": [
+    0.18,
+    0.5017,
+    0.2512
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MonsterFlower_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2074,
+     -0.9783
+    ],
+    "z": [
+     0.0,
+     0.9783,
+     0.2074
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.26,
+    0.59,
+    0.0554
+   ],
+   "center": [
+    0.0,
+    -0.1735,
+    -0.0251
+   ],
+   "size": [
+    0.18,
+    0.5017,
+    0.2512
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_MonsterFlower_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2074,
+     -0.9783
+    ],
+    "z": [
+     0.0,
+     0.9783,
+     0.2074
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.26,
+    0.14,
+    -0.04
+   ],
+   "center": [
+    0.0632,
+    -0.035,
+    0.0849
+   ],
+   "size": [
+    0.3105,
+    0.21,
+    0.4705
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterFlower_FootL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     -0.2419
+    ],
+    "y": [
+     -0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.26,
+    0.14,
+    -0.04
+   ],
+   "center": [
+    -0.0632,
+    -0.035,
+    0.0849
+   ],
+   "size": [
+    0.3105,
+    0.21,
+    0.4705
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_MonsterFlower_FootR",
+   "axes": {
+    "x": [
+     0.9703,
+     0.0,
+     0.2419
+    ],
+    "y": [
+     0.2419,
+     0.0,
+     -0.9703
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1148,
+  "budget": 3500,
+  "by_part": {
+   "Body": 160,
+   "Head": 336,
+   "LeafL": 24,
+   "LeafR": 24,
+   "ThighL": 78,
+   "ThighR": 78,
+   "Jaw": 12,
+   "Lids": 48,
+   "PetalL": 24,
+   "PetalR": 24,
+   "ShinL": 50,
+   "ShinR": 50,
+   "FootL": 120,
+   "FootR": 120
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0586,
+   2.8571,
+   0.6018
+  ],
+  "offset": [
+   0.0586,
+   0.5571,
+   0.6018
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2456,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1148
+  }
+ ],
+ "decals_to_maps": 9,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 8,
+ "joints": {
+  "hip_L": [
+   0.26,
+   1.04,
+   -0.04
+  ],
+  "knee_L": [
+   0.26,
+   0.59,
+   0.0554
+  ],
+  "ankle_L": [
+   0.26,
+   0.14,
+   -0.04
+  ],
+  "toe_L": [
+   0.3374,
+   0.04,
+   0.2705
+  ],
+  "hip_R": [
+   -0.26,
+   1.04,
+   -0.04
+  ],
+  "knee_R": [
+   -0.26,
+   0.59,
+   0.0554
+  ],
+  "ankle_R": [
+   -0.26,
+   0.14,
+   -0.04
+  ],
+  "toe_R": [
+   -0.3374,
+   0.04,
+   0.2705
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/MonsterFlower.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/MonsterFlower_color.png",
+  "normal": "assets/textures/monsters/flea/MonsterFlower_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.00946
+ },
+ "uv": {
+  "uv_fill": 0.63,
+  "texels_per_stud": 160.9,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 89.1,
+ "warnings": []
+}

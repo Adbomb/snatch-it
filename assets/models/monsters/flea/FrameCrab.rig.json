@@ -1,0 +1,1018 @@
+{
+ "id": "FrameCrab",
+ "name_ru": "Рама-краб",
+ "rarity": "Rare",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_frame_crab.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ClawL",
+  "ClawR",
+  "Head",
+  "Jaw",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.8,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.025,
+    0.015
+   ],
+   "size": [
+    2.5584,
+    2.1484,
+    0.51
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ClawL": {
+   "parent": "Body",
+   "pivot": [
+    1.08,
+    1.86,
+    0.02
+   ],
+   "center": [
+    0.307,
+    0.1645,
+    0.335
+   ],
+   "size": [
+    0.754,
+    0.549,
+    0.89
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_FrameCrab_ClawL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ClawR": {
+   "parent": "Body",
+   "pivot": [
+    -1.08,
+    1.86,
+    0.02
+   ],
+   "center": [
+    -0.307,
+    0.1645,
+    0.335
+   ],
+   "size": [
+    0.754,
+    0.549,
+    0.89
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_FrameCrab_ClawR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.7,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.19,
+    0.0427
+   ],
+   "size": [
+    1.0092,
+    0.98,
+    0.3746
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.62,
+    0.22
+   ],
+   "center": [
+    -0.0,
+    -0.0817,
+    0.0121
+   ],
+   "size": [
+    0.38,
+    0.1497,
+    0.111
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_FrameCrab_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1045,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     0.9945,
+     0.1045
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.62,
+    1.01,
+    -0.1
+   ],
+   "center": [
+    0.0904,
+    -0.1422,
+    -0.1734
+   ],
+   "size": [
+    0.4618,
+    0.5553,
+    0.5737
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_ThighBL",
+   "axes": {
+    "x": [
+     0.829,
+     0.5592,
+     0.0
+    ],
+    "y": [
+     -0.3922,
+     0.5815,
+     -0.7128
+    ],
+    "z": [
+     -0.3986,
+     0.5909,
+     0.7014
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.62,
+    1.01,
+    -0.1
+   ],
+   "center": [
+    -0.0904,
+    -0.1422,
+    -0.1734
+   ],
+   "size": [
+    0.4618,
+    0.5553,
+    0.5737
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_ThighBR",
+   "axes": {
+    "x": [
+     0.829,
+     -0.5592,
+     0.0
+    ],
+    "y": [
+     0.3922,
+     0.5815,
+     -0.7128
+    ],
+    "z": [
+     0.3986,
+     0.5909,
+     0.7014
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.62,
+    1.01,
+    0.1
+   ],
+   "center": [
+    0.0904,
+    -0.1422,
+    0.1734
+   ],
+   "size": [
+    0.4618,
+    0.5553,
+    0.5737
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_UpperFL",
+   "axes": {
+    "x": [
+     0.829,
+     0.5592,
+     0.0
+    ],
+    "y": [
+     0.3922,
+     -0.5815,
+     -0.7128
+    ],
+    "z": [
+     -0.3986,
+     0.5909,
+     -0.7014
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.62,
+    1.01,
+    0.1
+   ],
+   "center": [
+    -0.0904,
+    -0.1422,
+    0.1734
+   ],
+   "size": [
+    0.4618,
+    0.5553,
+    0.5737
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_UpperFR",
+   "axes": {
+    "x": [
+     0.829,
+     -0.5592,
+     0.0
+    ],
+    "y": [
+     -0.3922,
+     -0.5815,
+     -0.7128
+    ],
+    "z": [
+     0.3986,
+     0.5909,
+     -0.7014
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    3.2965,
+    0.0439
+   ],
+   "center": [
+    -0.0,
+    0.06,
+    -0.0009
+   ],
+   "size": [
+    0.992,
+    0.093,
+    0.3241
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_FrameCrab_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.8671,
+    0.6436,
+    -0.5349
+   ],
+   "center": [
+    0.1392,
+    -0.2147,
+    0.0207
+   ],
+   "size": [
+    0.5012,
+    0.6392,
+    0.214
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_FrameCrab_ShinBL",
+   "axes": {
+    "x": [
+     0.829,
+     0.5592,
+     0.0
+    ],
+    "y": [
+     0.0634,
+     -0.094,
+     -0.9935
+    ],
+    "z": [
+     -0.5556,
+     0.8237,
+     -0.1134
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.8671,
+    0.6436,
+    -0.5349
+   ],
+   "center": [
+    -0.1392,
+    -0.2147,
+    0.0207
+   ],
+   "size": [
+    0.5012,
+    0.6392,
+    0.214
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_FrameCrab_ShinBR",
+   "axes": {
+    "x": [
+     0.829,
+     -0.5592,
+     0.0
+    ],
+    "y": [
+     -0.0634,
+     -0.094,
+     -0.9935
+    ],
+    "z": [
+     0.5556,
+     0.8237,
+     -0.1134
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.8671,
+    0.6436,
+    0.5349
+   ],
+   "center": [
+    0.1392,
+    -0.2147,
+    -0.0207
+   ],
+   "size": [
+    0.5012,
+    0.6392,
+    0.214
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_FrameCrab_LowerFL",
+   "axes": {
+    "x": [
+     0.829,
+     0.5592,
+     0.0
+    ],
+    "y": [
+     -0.0634,
+     0.094,
+     -0.9935
+    ],
+    "z": [
+     -0.5556,
+     0.8237,
+     0.1134
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.8671,
+    0.6436,
+    0.5349
+   ],
+   "center": [
+    -0.1392,
+    -0.2147,
+    -0.0207
+   ],
+   "size": [
+    0.5012,
+    0.6392,
+    0.214
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_FrameCrab_LowerFR",
+   "axes": {
+    "x": [
+     0.829,
+     -0.5592,
+     0.0
+    ],
+    "y": [
+     0.0634,
+     0.094,
+     -0.9935
+    ],
+    "z": [
+     0.5556,
+     0.8237,
+     0.1134
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    1.2338,
+    0.1,
+    -0.46
+   ],
+   "center": [
+    0.0,
+    -0.02,
+    0.0098
+   ],
+   "size": [
+    0.1661,
+    0.16,
+    0.2492
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_FootBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -1.2338,
+    0.1,
+    -0.46
+   ],
+   "center": [
+    0.0,
+    -0.02,
+    0.0098
+   ],
+   "size": [
+    0.1661,
+    0.16,
+    0.2492
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_FootBR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.2338,
+    0.1,
+    0.46
+   ],
+   "center": [
+    -0.0,
+    -0.02,
+    0.0098
+   ],
+   "size": [
+    0.1661,
+    0.16,
+    0.2492
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_PawFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.2338,
+    0.1,
+    0.46
+   ],
+   "center": [
+    0.0,
+    -0.02,
+    0.0098
+   ],
+   "size": [
+    0.1661,
+    0.16,
+    0.2492
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_FrameCrab_PawFR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1710,
+  "budget": 3500,
+  "by_part": {
+   "Body": 244,
+   "ClawL": 182,
+   "ClawR": 182,
+   "Head": 264,
+   "Jaw": 46,
+   "ThighBL": 50,
+   "ThighBR": 50,
+   "UpperFL": 50,
+   "UpperFR": 50,
+   "Lids": 168,
+   "ShinBL": 50,
+   "ShinBR": 50,
+   "LowerFL": 50,
+   "LowerFR": 50,
+   "FootBL": 56,
+   "FootBR": 56,
+   "PawFL": 56,
+   "PawFR": 56
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.2,
+   0.22
+  ],
+  "offset": [
+   0.0,
+   0.5,
+   0.22
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3054,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1710
+  }
+ ],
+ "decals_to_maps": 18,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 10,
+ "joints": {
+  "hip_FL": [
+   0.62,
+   1.01,
+   0.1
+  ],
+  "knee_FL": [
+   0.8671,
+   0.6436,
+   0.5349
+  ],
+  "ankle_FL": [
+   1.2338,
+   0.1,
+   0.46
+  ],
+  "toe_FL": [
+   1.2512,
+   0.02,
+   0.5585
+  ],
+  "hip_FR": [
+   -0.62,
+   1.01,
+   0.1
+  ],
+  "knee_FR": [
+   -0.8671,
+   0.6436,
+   0.5349
+  ],
+  "ankle_FR": [
+   -1.2338,
+   0.1,
+   0.46
+  ],
+  "toe_FR": [
+   -1.2512,
+   0.02,
+   0.5585
+  ],
+  "hip_BL": [
+   0.62,
+   1.01,
+   -0.1
+  ],
+  "knee_BL": [
+   0.8671,
+   0.6436,
+   -0.5349
+  ],
+  "ankle_BL": [
+   1.2338,
+   0.1,
+   -0.46
+  ],
+  "toe_BL": [
+   1.2512,
+   0.02,
+   -0.3615
+  ],
+  "hip_BR": [
+   -0.62,
+   1.01,
+   -0.1
+  ],
+  "knee_BR": [
+   -0.8671,
+   0.6436,
+   -0.5349
+  ],
+  "ankle_BR": [
+   -1.2338,
+   0.1,
+   -0.46
+  ],
+  "toe_BR": [
+   -1.2512,
+   0.02,
+   -0.3615
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/FrameCrab.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/FrameCrab_color.png",
+  "normal": "assets/textures/monsters/flea/FrameCrab_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01182
+ },
+ "uv": {
+  "uv_fill": 0.637,
+  "texels_per_stud": 152.8,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 84.4,
+ "warnings": []
+}

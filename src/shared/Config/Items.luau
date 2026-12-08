@@ -175,16 +175,11 @@ creature2("MagicSoda", "Common", "Магическая газировка", "Lig
 creature2("MonsterRadio", "Common", "Монстр-радио", "Medium", 37, "C42F26", V(3.072, 3.436, 3.024))
 creature2("PocketSafe", "Common", "Карманный сейф", "Heavy", 44, "2E4F7C", V(3.101, 2.936, 2.665))
 -- Rare
-find("MimicChest", "Rare", "Живой сундук-мимик", "Artifact", "Heavy", 120, "8A4E2B", V(2.91, 2.55, 2.94),
-	"находка Барахолки")
-find("PortalMirror", "Rare", "Зеркало-портал", "Artifact", "Medium", 128, "7A3FD8", V(3.26, 4.85, 1.2),
-	"находка Барахолки")
-find("AllSeeingEye", "Rare", "Всевидящее око", "Artifact", "Medium", 115, "F2C230", V(2.97, 3.8, 1.75),
-	"находка Барахолки")
-find("RoyalDuck", "Rare", "Королевская утка", "Sculpture", "Medium", 110, "FFD12E", V(2.36, 3.26, 2.2),
-	"находка Барахолки")
-find("MonsterFlower", "Rare", "Цветок-монстр", "Sculpture", "Medium", 112, "E040A0", V(2.46, 4.17, 1.56),
-	"находка Барахолки")
+creature2("MimicChest", "Rare", "Живой сундук-мимик", "Heavy", 120, "814A26", V(2.16, 2.582, 1.855))
+creature2("PortalMirror", "Rare", "Зеркало-портал", "Medium", 128, "582E9C", V(1.72, 3.43, 1.31))
+creature2("AllSeeingEye", "Rare", "Всевидящее око", "Medium", 115, "EEEBF4", V(1.627, 3.447, 2.403))
+creature2("RoyalDuck", "Rare", "Королевская утка", "Medium", 110, "F2C62B", V(1.54, 3.09, 2.35))
+creature2("MonsterFlower", "Rare", "Цветок-монстр", "Medium", 112, "954E2F", V(1.511, 3.397, 1.26))
 find("WorldInBottle", "Rare", "Мир в бутылке", "Artifact", "Medium", 125, "A8E6F0", V(3.34, 1.78, 1.52),
 	"находка Барахолки")
 find("MonaLisa", "Rare", "Мона Лиза", "Painting", "Medium", 150, "E8B530", V(3.18, 4.73, 1.28),
@@ -215,6 +210,9 @@ find("ChaosCrown", "Epic", "Тёмная корона хаоса", "Jewel", "Med
 -- D95: картины с людьми убраны (D69) — не выпадают, у кого есть — остаются; взамен «Рама-краб» и ещё одна находка
 Items.MonaLisa.legacy = true
 Items.VanGoghSelfPortrait.legacy = true
+-- D96: «Рама-краб» — пустая позолоченная рама на крабьих ножках, без изображения (на место «Моны Лизы»; доход —
+-- прежний, до этапа экономики)
+creature2("FrameCrab", "Rare", "Рама-краб", "Medium", 150, "F0C849", V(3.528, 3.403, 1.421))
 
 -- Черновик-антиквариат босса 2 до D42: только для старых сохранений.
 art("PorcelainDog", 2, "Common", "Фарфоровая собачка", "Sculpture", "Light", "Block", "F5F0E6", V(1.4, 1.8, 1.8))
