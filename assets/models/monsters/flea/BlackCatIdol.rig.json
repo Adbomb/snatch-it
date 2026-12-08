@@ -1,0 +1,1074 @@
+{
+ "id": "BlackCatIdol",
+ "name_ru": "Чёрная кошка-идол",
+ "rarity": "Epic",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_black_cat_idol.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "Tail",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "EarL",
+  "EarR",
+  "Jaw",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.2544,
+    -0.1344
+   ],
+   "center": [
+    0.0,
+    0.0974,
+    0.1729
+   ],
+   "size": [
+    1.1043,
+    1.2252,
+    1.7151
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.6352,
+    0.4032
+   ],
+   "center": [
+    0.0,
+    0.4812,
+    0.1982
+   ],
+   "size": [
+    1.016,
+    1.0349,
+    1.0175
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.2544,
+    -0.7392
+   ],
+   "center": [
+    0.0032,
+    0.4677,
+    -0.1284
+   ],
+   "size": [
+    0.1616,
+    1.0582,
+    0.4694
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.336,
+    0.9184,
+    -0.5152
+   ],
+   "center": [
+    0.0082,
+    -0.156,
+    -0.0839
+   ],
+   "size": [
+    0.3753,
+    0.697,
+    0.5219
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_ThighBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0908,
+     0.5149,
+     -0.8524
+    ],
+    "z": [
+     -0.148,
+     0.8395,
+     0.5228
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.336,
+    0.9184,
+    -0.5152
+   ],
+   "center": [
+    -0.0082,
+    -0.156,
+    -0.0839
+   ],
+   "size": [
+    0.3753,
+    0.697,
+    0.5219
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_ThighBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.0908,
+     0.5149,
+     -0.8524
+    ],
+    "z": [
+     0.148,
+     0.8395,
+     0.5228
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.336,
+    0.9184,
+    0.2688
+   ],
+   "center": [
+    0.0082,
+    -0.156,
+    0.0839
+   ],
+   "size": [
+    0.3753,
+    0.697,
+    0.5219
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_UpperFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.0908,
+     -0.5149,
+     -0.8524
+    ],
+    "z": [
+     -0.148,
+     0.8395,
+     -0.5228
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.336,
+    0.9184,
+    0.2688
+   ],
+   "center": [
+    -0.0082,
+    -0.156,
+    0.0839
+   ],
+   "size": [
+    0.3753,
+    0.697,
+    0.5219
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_UpperFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0908,
+     -0.5149,
+     -0.8524
+    ],
+    "z": [
+     0.148,
+     0.8395,
+     -0.5228
+    ]
+   }
+  },
+  "EarL": {
+   "parent": "Head",
+   "pivot": [
+    0.2912,
+    2.4416,
+    0.5152
+   ],
+   "center": [
+    -0.0,
+    0.1008,
+    0.0
+   ],
+   "size": [
+    0.336,
+    0.4704,
+    0.1568
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_EarL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "EarR": {
+   "parent": "Head",
+   "pivot": [
+    -0.2912,
+    2.4416,
+    0.5152
+   ],
+   "center": [
+    0.0,
+    0.1008,
+    0.0
+   ],
+   "size": [
+    0.336,
+    0.4704,
+    0.1568
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_EarR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.8592,
+    0.9632
+   ],
+   "center": [
+    -0.0,
+    -0.0621,
+    0.0851
+   ],
+   "size": [
+    0.3136,
+    0.1752,
+    0.2689
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.2699,
+    1.0513
+   ],
+   "center": [
+    0.0,
+    0.0205,
+    0.0564
+   ],
+   "size": [
+    0.8064,
+    0.1232,
+    0.0672
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.4023,
+    0.5423,
+    -0.7494
+   ],
+   "center": [
+    0.0268,
+    -0.1522,
+    0.0659
+   ],
+   "size": [
+    0.2575,
+    0.4419,
+    0.3246
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_BlackCatIdol_ShinBL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     0.0681,
+     -0.3865,
+     -0.9198
+    ],
+    "z": [
+     -0.1597,
+     0.9058,
+     -0.3924
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.4023,
+    0.5423,
+    -0.7494
+   ],
+   "center": [
+    -0.0268,
+    -0.1522,
+    0.0659
+   ],
+   "size": [
+    0.2575,
+    0.4419,
+    0.3246
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_BlackCatIdol_ShinBR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0681,
+     -0.3865,
+     -0.9198
+    ],
+    "z": [
+     0.1597,
+     0.9058,
+     -0.3924
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.4023,
+    0.5423,
+    0.503
+   ],
+   "center": [
+    0.0268,
+    -0.1522,
+    -0.0659
+   ],
+   "size": [
+    0.2575,
+    0.4419,
+    0.3246
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_BlackCatIdol_LowerFL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.1736,
+     0.0
+    ],
+    "y": [
+     -0.0681,
+     0.3865,
+     -0.9198
+    ],
+    "z": [
+     -0.1597,
+     0.9058,
+     0.3924
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.4023,
+    0.5423,
+    0.503
+   ],
+   "center": [
+    -0.0268,
+    -0.1522,
+    -0.0659
+   ],
+   "size": [
+    0.2575,
+    0.4419,
+    0.3246
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_BlackCatIdol_LowerFR",
+   "axes": {
+    "x": [
+     0.9848,
+     -0.1736,
+     0.0
+    ],
+    "y": [
+     0.0681,
+     0.3865,
+     -0.9198
+    ],
+    "z": [
+     0.1597,
+     0.9058,
+     0.3924
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.4703,
+    0.1568,
+    -0.5824
+   ],
+   "center": [
+    0.0047,
+    -0.0367,
+    0.0446
+   ],
+   "size": [
+    0.287,
+    0.163,
+    0.3458
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_FootBL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.4703,
+    0.1568,
+    -0.5824
+   ],
+   "center": [
+    -0.0047,
+    -0.0367,
+    0.0446
+   ],
+   "size": [
+    0.287,
+    0.163,
+    0.3458
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_FootBR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.4703,
+    0.1568,
+    0.336
+   ],
+   "center": [
+    0.0047,
+    -0.0367,
+    0.0446
+   ],
+   "size": [
+    0.287,
+    0.163,
+    0.3458
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_PawFL",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     -0.1045
+    ],
+    "y": [
+     -0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.4703,
+    0.1568,
+    0.336
+   ],
+   "center": [
+    -0.0047,
+    -0.0367,
+    0.0446
+   ],
+   "size": [
+    0.287,
+    0.163,
+    0.3458
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_BlackCatIdol_PawFR",
+   "axes": {
+    "x": [
+     0.9945,
+     0.0,
+     0.1045
+    ],
+    "y": [
+     0.1045,
+     0.0,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1726,
+  "budget": 3500,
+  "by_part": {
+   "Body": 280,
+   "Head": 334,
+   "Tail": 100,
+   "ThighBL": 120,
+   "ThighBR": 120,
+   "UpperFL": 120,
+   "UpperFR": 120,
+   "EarL": 16,
+   "EarR": 16,
+   "Jaw": 24,
+   "Lids": 36,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 82,
+   "FootBR": 82,
+   "PawFL": 82,
+   "PawFR": 82
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.1728,
+   1.1872
+  ],
+  "offset": [
+   0.0,
+   0.5376,
+   0.784
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 4184,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1726
+  }
+ ],
+ "decals_to_maps": 17,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 14,
+ "joints": {
+  "hip_FL": [
+   0.336,
+   0.9184,
+   0.2688
+  ],
+  "knee_FL": [
+   0.4023,
+   0.5423,
+   0.503
+  ],
+  "ankle_FL": [
+   0.4703,
+   0.1568,
+   0.336
+  ],
+  "toe_FL": [
+   0.4843,
+   0.0448,
+   0.4697
+  ],
+  "hip_FR": [
+   -0.336,
+   0.9184,
+   0.2688
+  ],
+  "knee_FR": [
+   -0.4023,
+   0.5423,
+   0.503
+  ],
+  "ankle_FR": [
+   -0.4703,
+   0.1568,
+   0.336
+  ],
+  "toe_FR": [
+   -0.4843,
+   0.0448,
+   0.4697
+  ],
+  "hip_BL": [
+   0.336,
+   0.9184,
+   -0.5152
+  ],
+  "knee_BL": [
+   0.4023,
+   0.5423,
+   -0.7494
+  ],
+  "ankle_BL": [
+   0.4703,
+   0.1568,
+   -0.5824
+  ],
+  "toe_BL": [
+   0.4843,
+   0.0448,
+   -0.4487
+  ],
+  "hip_BR": [
+   -0.336,
+   0.9184,
+   -0.5152
+  ],
+  "knee_BR": [
+   -0.4023,
+   0.5423,
+   -0.7494
+  ],
+  "ankle_BR": [
+   -0.4703,
+   0.1568,
+   -0.5824
+  ],
+  "toe_BR": [
+   -0.4843,
+   0.0448,
+   -0.4487
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/BlackCatIdol.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/BlackCatIdol_color.png",
+  "normal": "assets/textures/monsters/flea/BlackCatIdol_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01461
+ },
+ "uv": {
+  "uv_fill": 0.62,
+  "texels_per_stud": 142.3,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 119.4,
+ "warnings": []
+}

@@ -1,0 +1,748 @@
+{
+ "id": "CrystalDino",
+ "name_ru": "Кристальный динозавр",
+ "rarity": "Legendary",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_crystal_dino.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmL",
+  "ArmR",
+  "Head",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "Jaw",
+  "Lids",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.491,
+    -0.126
+   ],
+   "center": [
+    0.0,
+    0.1301,
+    -0.0247
+   ],
+   "size": [
+    0.854,
+    1.1841,
+    1.663
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.315,
+    1.575,
+    0.315
+   ],
+   "center": [
+    0.0134,
+    -0.0277,
+    0.1109
+   ],
+   "size": [
+    0.1723,
+    0.2444,
+    0.3674
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalDino_ArmL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -0.315,
+    1.575,
+    0.315
+   ],
+   "center": [
+    -0.0134,
+    -0.0277,
+    0.1109
+   ],
+   "size": [
+    0.1723,
+    0.2444,
+    0.3674
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalDino_ArmR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.806,
+    0.378
+   ],
+   "center": [
+    0.0,
+    0.4924,
+    0.2994
+   ],
+   "size": [
+    0.732,
+    0.8169,
+    0.9867
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.428,
+    -0.63
+   ],
+   "center": [
+    0.0028,
+    -0.1593,
+    -0.5947
+   ],
+   "size": [
+    0.3835,
+    0.643,
+    1.4598
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.252,
+    1.134,
+    -0.168
+   ],
+   "center": [
+    -0.0,
+    -0.1978,
+    0.0615
+   ],
+   "size": [
+    0.4067,
+    0.6396,
+    0.5382
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1948,
+     -0.9809
+    ],
+    "z": [
+     0.0,
+     0.9809,
+     -0.1948
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.252,
+    1.134,
+    -0.168
+   ],
+   "center": [
+    0.0,
+    -0.1978,
+    0.0615
+   ],
+   "size": [
+    0.4067,
+    0.6396,
+    0.5382
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.1948,
+     -0.9809
+    ],
+    "z": [
+     0.0,
+     0.9809,
+     -0.1948
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.1,
+    0.525
+   ],
+   "center": [
+    0.0,
+    -0.1152,
+    0.2758
+   ],
+   "size": [
+    0.504,
+    0.2719,
+    0.6399
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalDino_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     0.1392
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.6403,
+    1.1136
+   ],
+   "center": [
+    -0.0,
+    0.0377,
+    0.0467
+   ],
+   "size": [
+    0.714,
+    0.062,
+    0.0735
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_CrystalDino_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.252,
+    0.6191,
+    -0.0658
+   ],
+   "center": [
+    0.0,
+    -0.2258,
+    -0.0489
+   ],
+   "size": [
+    0.252,
+    0.587,
+    0.3619
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CrystalDino_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2117,
+     -0.9773
+    ],
+    "z": [
+     0.0,
+     0.9773,
+     0.2117
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.252,
+    0.6191,
+    -0.0658
+   ],
+   "center": [
+    0.0,
+    -0.2258,
+    -0.0489
+   ],
+   "size": [
+    0.252,
+    0.587,
+    0.3619
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_CrystalDino_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.2117,
+     -0.9773
+    ],
+    "z": [
+     0.0,
+     0.9773,
+     0.2117
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.252,
+    0.147,
+    -0.168
+   ],
+   "center": [
+    0.01,
+    0.0,
+    0.0896
+   ],
+   "size": [
+    0.3765,
+    0.294,
+    0.4813
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_FootL",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     -0.1736
+    ],
+    "y": [
+     -0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.252,
+    0.147,
+    -0.168
+   ],
+   "center": [
+    -0.01,
+    0.0,
+    0.0896
+   ],
+   "size": [
+    0.3765,
+    0.294,
+    0.4813
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_CrystalDino_FootR",
+   "axes": {
+    "x": [
+     0.9848,
+     0.0,
+     0.1736
+    ],
+    "y": [
+     0.1736,
+     0.0,
+     -0.9848
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1378,
+  "budget": 3500,
+  "by_part": {
+   "Body": 322,
+   "ArmL": 66,
+   "ArmR": 66,
+   "Head": 358,
+   "Tail": 64,
+   "ThighL": 88,
+   "ThighR": 88,
+   "Jaw": 22,
+   "Lids": 48,
+   "ShinL": 28,
+   "ShinR": 28,
+   "FootL": 100,
+   "FootR": 100
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.562,
+   1.113
+  ],
+  "offset": [
+   0.0,
+   0.756,
+   0.735
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3518,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1378
+  }
+ ],
+ "decals_to_maps": 19,
+ "decal_supports_kept": 4,
+ "hidden_faces_dropped": 32,
+ "joints": {
+  "hip_L": [
+   0.252,
+   1.134,
+   -0.168
+  ],
+  "knee_L": [
+   0.252,
+   0.6191,
+   -0.0658
+  ],
+  "ankle_L": [
+   0.252,
+   0.147,
+   -0.168
+  ],
+  "toe_L": [
+   0.2921,
+   0.042,
+   0.0595
+  ],
+  "hip_R": [
+   -0.252,
+   1.134,
+   -0.168
+  ],
+  "knee_R": [
+   -0.252,
+   0.6191,
+   -0.0658
+  ],
+  "ankle_R": [
+   -0.252,
+   0.147,
+   -0.168
+  ],
+  "toe_R": [
+   -0.2921,
+   0.042,
+   0.0595
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/CrystalDino.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/CrystalDino_color.png",
+  "normal": "assets/textures/monsters/flea/CrystalDino_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.02743
+ },
+ "uv": {
+  "uv_fill": 0.623,
+  "texels_per_stud": 153.6,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 91.7,
+ "warnings": []
+}

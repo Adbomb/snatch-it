@@ -46,6 +46,9 @@ ROLES = [  # подстрока роли D54 → ключ анимации
     ("звонок", "bell"), ("брови", "brow"), ("бантик-усы", "whisker"), ("стрелки-усы", "whisker"),
     ("вылетают из пасти", "spit"), ("створка сейфа", "door"), ("штанга", "lift"), ("стекло фонаря", "glow"),
 ]
+# главный цвет предмета (Items, интерфейс) вручную, если по объёму выходит не тот: у Короны хаоса больше всего хромовых
+# зубцов, а находка — «тёмная», фиолетовая (бархатная подушка)
+MAIN_COLOR = {"ChaosCrown": "6F2680"}
 GLOW = {"MonsterTrain": "FFD34D"}  # цвет свечения частей с ролью glow (стёкла фонарей): Neon и PointLight в игре; тёплый жёлтый — днём видно, что горят
 
 
@@ -228,7 +231,7 @@ def pilot_entry(item_id, lines, required=False):
                  f"pitch = {num(eye['pitch_deg'])} }},")
     lines.append("	},")
     print(f"CreatureRigs: {item_id} — монстр D78 ({len(order)} частей, клипы, EyeCam {eye_part})")
-    return size, max(volume, key=volume.get)
+    return size, MAIN_COLOR.get(item_id) or max(volume, key=volume.get)
 
 
 COLLECTIONS = [  # босс, папка моделей, раздел каталога, метки строк Items, функция каталога в Items

@@ -188,21 +188,16 @@ find("VanGoghSelfPortrait", "Rare", "Автопортрет ван Гога", "P
 	1.8), "Винсент ван Гог, 1887")
 creature2("GoldenGamepad", "Rare", "Золотой геймпад", "Medium", 136, "EEBF31", V(2.16, 2.525, 1.774))
 -- Epic
-find("GoldenThrone", "Epic", "Золотой трон", "Artifact", "Heavy", 480, "F2C230", V(3.16, 4.66, 2.44),
-	"находка Барахолки")
-find("BlackCatIdol", "Epic", "Чёрная кошка-идол", "Sculpture", "Medium", 440, "26232E", V(2, 2.82, 1.7),
-	"находка Барахолки")
-find("CrystalDino", "Epic", "Кристальный динозавр", "Sculpture", "Heavy", 520, "4FD8F0", V(4.33, 4.37, 1.74),
-	"находка Барахолки")
+creature2("GoldenThrone", "Legendary", "Золотой трон", "Heavy", 480, "E9BB2E", V(1.478, 2.83, 1.266))
+creature2("BlackCatIdol", "Epic", "Чёрная кошка-идол", "Medium", 440, "24212C", V(1.237, 2.739, 2.285))
+creature2("CrystalDino", "Legendary", "Кристальный динозавр", "Heavy", 520, "56D0E6", V(0.911, 2.709, 3.152))
 creature2("PrizeMachine", "Epic", "Легендарный автомат с призами", "Heavy", 460, "7DD4E6", V(1.443, 3.44, 1.128))
 find("PocketDragon", "Epic", "Портативный дракон", "Sculpture", "Medium", 540, "3FBF5A", V(2.84, 2.42, 1.79),
 	"находка Барахолки")
-find("NeonHeart", "Epic", "Сердце из неона", "Artifact", "Medium", 420, "FF2E7E", V(2.78, 3.05, 1.4),
-	"находка Барахолки")
+creature2("NeonHeart", "Epic", "Сердце из неона", "Medium", 420, "ED377D", V(2.604, 2.585, 1.827))
 find("SpaceHelmet", "Epic", "Гигантский космический шлем", "Artifact", "Medium", 450, "EEF0F3", V(2.52, 3.44,
 	2.34), "находка Барахолки")
-find("ChaosCrown", "Epic", "Тёмная корона хаоса", "Jewel", "Medium", 600, "2A1F3D", V(2.89, 2.64, 2.16),
-	"находка Барахолки")
+creature2("ChaosCrown", "Legendary", "Тёмная корона хаоса", "Medium", 600, "6F2680", V(1.951, 2.738, 1.715))
 -- D96: «Портативный дракон» и «Космический шлем» уходят в Замок и Космопорт (D94) — больше не выпадают, у кого есть —
 -- остаются; их места в Барахолке — Самовар и Поющий граммофон (доход — прежний, до этапа экономики; id граммофона
 -- не Gramophone — он занят прежним предметом коллекции)
@@ -210,6 +205,10 @@ Items.PocketDragon.noDrop = true
 Items.SpaceHelmet.noDrop = true
 creature2("Samovar", "Epic", "Самовар", "Medium", 450, "AF5B32", V(2.24, 2.672, 1.874))
 creature2("SingingGramophone", "Epic", "Поющий граммофон", "Medium", 540, "E9C243", V(1.612, 2.73, 1.237))
+-- D96: «Снежный шар» — шестая находка Epic на место «ван Гога» (стеклянный шар со снегом и домиком, без мистики;
+-- доход — предварительный, по нижней Epic Барахолки, до этапа экономики). Корона хаоса, Золотой трон и Кристальный
+-- динозавр — Legendary (D95: 12/9/6/3)
+creature2("SnowGlobe", "Epic", "Снежный шар", "Medium", 420, "ECF4F9", V(1.465, 2.558, 1.465))
 -- D95: картины с людьми убраны (D69) — не выпадают, у кого есть — остаются; взамен «Рама-краб» и ещё одна находка
 Items.MonaLisa.legacy = true
 Items.VanGoghSelfPortrait.legacy = true

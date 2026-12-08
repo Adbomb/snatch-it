@@ -1,0 +1,712 @@
+{
+ "id": "NeonHeart",
+ "name_ru": "Сердце из неона",
+ "rarity": "Epic",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_neon_heart.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "BoltL",
+  "BoltR",
+  "Jaw",
+  "Lids",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "ShinL",
+  "ShinR",
+  "FootL",
+  "FootR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.5741,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.1598,
+    0.0315
+   ],
+   "size": [
+    1.8446,
+    1.7796,
+    0.735
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_NeonHeart_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "BoltL": {
+   "parent": "Body",
+   "pivot": [
+    0.777,
+    1.8891,
+    0.0
+   ],
+   "center": [
+    0.2625,
+    0.063,
+    0.0
+   ],
+   "size": [
+    0.525,
+    0.294,
+    0.126
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_NeonHeart_BoltL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "BoltR": {
+   "parent": "Body",
+   "pivot": [
+    -0.777,
+    1.8891,
+    0.0
+   ],
+   "center": [
+    -0.2625,
+    0.063,
+    0.0
+   ],
+   "size": [
+    0.525,
+    0.294,
+    0.126
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_NeonHeart_BoltR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "Jaw": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.4691,
+    0.336
+   ],
+   "center": [
+    0.0,
+    -0.0491,
+    -0.0288
+   ],
+   "size": [
+    0.42,
+    0.1806,
+    0.251
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_NeonHeart_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1392,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     0.9903,
+     0.1392
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.9041,
+    0.3573
+   ],
+   "center": [
+    -0.0,
+    0.0296,
+    0.0522
+   ],
+   "size": [
+    0.903,
+    0.0578,
+    0.063
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_NeonHeart_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.1541,
+    -0.273
+   ],
+   "center": [
+    0.1044,
+    0.0217,
+    -0.5128
+   ],
+   "size": [
+    0.2953,
+    0.7127,
+    1.2004
+   ],
+   "role": "tail",
+   "pivot_from": "local",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "bend": null,
+   "mesh": "Art_NeonHeart_Tail",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.21,
+    1.0491,
+    0.0
+   ],
+   "center": [
+    -0.0,
+    -0.1724,
+    0.0025
+   ],
+   "size": [
+    0.2182,
+    0.5012,
+    0.2295
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_NeonHeart_ThighL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0437,
+     -0.999
+    ],
+    "z": [
+     0.0,
+     0.999,
+     -0.0437
+    ]
+   }
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.21,
+    1.0491,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.1724,
+    0.0025
+   ],
+   "size": [
+    0.2182,
+    0.5012,
+    0.2295
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_NeonHeart_ThighR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     -0.0437,
+     -0.999
+    ],
+    "z": [
+     0.0,
+     0.999,
+     -0.0437
+    ]
+   }
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.21,
+    0.5875,
+    0.0202
+   ],
+   "center": [
+    0.0,
+    -0.162,
+    -0.0
+   ],
+   "size": [
+    0.1995,
+    0.4799,
+    0.206
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_NeonHeart_ShinL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0458,
+     -0.999
+    ],
+    "z": [
+     0.0,
+     0.999,
+     0.0458
+    ]
+   }
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.21,
+    0.5875,
+    0.0202
+   ],
+   "center": [
+    0.0,
+    -0.162,
+    -0.0
+   ],
+   "size": [
+    0.1995,
+    0.4799,
+    0.206
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_NeonHeart_ShinR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0458,
+     -0.999
+    ],
+    "z": [
+     0.0,
+     0.999,
+     0.0458
+    ]
+   }
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.21,
+    0.147,
+    0.0
+   ],
+   "center": [
+    0.0058,
+    -0.0289,
+    0.0416
+   ],
+   "size": [
+    0.3705,
+    0.1585,
+    0.4414
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_NeonHeart_FootL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.21,
+    0.147,
+    0.0
+   ],
+   "center": [
+    -0.0058,
+    -0.0289,
+    0.0416
+   ],
+   "size": [
+    0.3705,
+    0.1585,
+    0.4414
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_NeonHeart_FootR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1504,
+  "budget": 3500,
+  "by_part": {
+   "Body": 928,
+   "BoltL": 24,
+   "BoltR": 24,
+   "Jaw": 24,
+   "Lids": 48,
+   "Tail": 80,
+   "ThighL": 66,
+   "ThighR": 66,
+   "ShinL": 50,
+   "ShinR": 50,
+   "FootL": 72,
+   "FootR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   1.7841,
+   0.441
+  ],
+  "offset": [
+   0.0,
+   0.21,
+   0.441
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 2766,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1504
+  }
+ ],
+ "decals_to_maps": 14,
+ "decal_supports_kept": 0,
+ "hidden_faces_dropped": 30,
+ "joints": {
+  "hip_L": [
+   0.21,
+   1.0491,
+   0.0
+  ],
+  "knee_L": [
+   0.21,
+   0.5875,
+   0.0202
+  ],
+  "ankle_L": [
+   0.21,
+   0.147,
+   0.0
+  ],
+  "toe_L": [
+   0.2363,
+   0.042,
+   0.1872
+  ],
+  "hip_R": [
+   -0.21,
+   1.0491,
+   0.0
+  ],
+  "knee_R": [
+   -0.21,
+   0.5875,
+   0.0202
+  ],
+  "ankle_R": [
+   -0.21,
+   0.147,
+   0.0
+  ],
+  "toe_R": [
+   -0.2363,
+   0.042,
+   0.1872
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/NeonHeart.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/NeonHeart_color.png",
+  "normal": "assets/textures/monsters/flea/NeonHeart_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.03019
+ },
+ "uv": {
+  "uv_fill": 0.622,
+  "texels_per_stud": 159.3,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 97.5,
+ "warnings": []
+}

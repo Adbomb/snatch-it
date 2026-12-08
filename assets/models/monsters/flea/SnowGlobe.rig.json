@@ -1,0 +1,975 @@
+{
+ "id": "SnowGlobe",
+ "name_ru": "Снежный шар",
+ "rarity": "Epic",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_snow_globe.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "ThighBL",
+  "ThighBR",
+  "Tree",
+  "UpperFL",
+  "UpperFR",
+  "Jaw",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.6192,
+    0.0
+   ],
+   "size": [
+    1.4654,
+    1.8783,
+    1.4654
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.28,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.43,
+    0.02
+   ],
+   "size": [
+    0.8,
+    0.94,
+    0.56
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    0.74,
+    -0.34
+   ],
+   "center": [
+    0.0283,
+    -0.147,
+    -0.057
+   ],
+   "size": [
+    0.312,
+    0.5276,
+    0.3642
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_ThighBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     -0.1046,
+     0.4197,
+     -0.9016
+    ],
+    "z": [
+     -0.2181,
+     0.8748,
+     0.4325
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    0.74,
+    -0.34
+   ],
+   "center": [
+    -0.0283,
+    -0.147,
+    -0.057
+   ],
+   "size": [
+    0.312,
+    0.5276,
+    0.3642
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_ThighBR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     0.1046,
+     0.4197,
+     -0.9016
+    ],
+    "z": [
+     0.2181,
+     0.8748,
+     0.4325
+    ]
+   }
+  },
+  "Tree": {
+   "parent": "Body",
+   "pivot": [
+    0.46,
+    1.28,
+    -0.12
+   ],
+   "center": [
+    0.0,
+    0.28,
+    0.0425
+   ],
+   "size": [
+    0.2958,
+    0.6,
+    0.255
+   ],
+   "role": "sway",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SnowGlobe_Tree",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.4,
+    0.74,
+    0.34
+   ],
+   "center": [
+    0.0283,
+    -0.147,
+    0.057
+   ],
+   "size": [
+    0.312,
+    0.5276,
+    0.3642
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_UpperFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.1046,
+     -0.4197,
+     -0.9016
+    ],
+    "z": [
+     -0.2181,
+     0.8748,
+     -0.4325
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4,
+    0.74,
+    0.34
+   ],
+   "center": [
+    -0.0283,
+    -0.147,
+    0.057
+   ],
+   "size": [
+    0.312,
+    0.5276,
+    0.3642
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_UpperFR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     -0.1046,
+     -0.4197,
+     -0.9016
+    ],
+    "z": [
+     0.2181,
+     0.8748,
+     -0.4325
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.3,
+    0.24
+   ],
+   "center": [
+    0.0,
+    0.0478,
+    -0.0481
+   ],
+   "size": [
+    0.2,
+    0.3035,
+    0.2369
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SnowGlobe_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0698,
+     -0.9976
+    ],
+    "z": [
+     0.0,
+     0.9976,
+     0.0698
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.7205,
+    0.1901
+   ],
+   "center": [
+    0.0,
+    0.004,
+    0.0599
+   ],
+   "size": [
+    0.6,
+    0.051,
+    0.1
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_SnowGlobe_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.4753,
+    0.4382,
+    -0.4892
+   ],
+   "center": [
+    0.0279,
+    -0.1118,
+    0.0335
+   ],
+   "size": [
+    0.2074,
+    0.322,
+    0.2125
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_SnowGlobe_ShinBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.0675,
+     -0.2705,
+     -0.9603
+    ],
+    "z": [
+     -0.2323,
+     0.9318,
+     -0.2788
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.4753,
+    0.4382,
+    -0.4892
+   ],
+   "center": [
+    -0.0279,
+    -0.1118,
+    0.0335
+   ],
+   "size": [
+    0.2074,
+    0.322,
+    0.2125
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_SnowGlobe_ShinBR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     -0.0675,
+     -0.2705,
+     -0.9603
+    ],
+    "z": [
+     0.2323,
+     0.9318,
+     -0.2788
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.4753,
+    0.4382,
+    0.4892
+   ],
+   "center": [
+    0.0279,
+    -0.1118,
+    -0.0335
+   ],
+   "size": [
+    0.2074,
+    0.322,
+    0.2125
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_SnowGlobe_LowerFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     -0.0675,
+     0.2705,
+     -0.9603
+    ],
+    "z": [
+     -0.2323,
+     0.9318,
+     0.2788
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.4753,
+    0.4382,
+    0.4892
+   ],
+   "center": [
+    -0.0279,
+    -0.1118,
+    -0.0335
+   ],
+   "size": [
+    0.2074,
+    0.322,
+    0.2125
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_SnowGlobe_LowerFR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     0.0675,
+     0.2705,
+     -0.9603
+    ],
+    "z": [
+     0.2323,
+     0.9318,
+     0.2788
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.5496,
+    0.14,
+    -0.4
+   ],
+   "center": [
+    0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_FootBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.5496,
+    0.14,
+    -0.4
+   ],
+   "center": [
+    -0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_FootBR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.5496,
+    0.14,
+    0.4
+   ],
+   "center": [
+    0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_PawFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.5496,
+    0.14,
+    0.4
+   ],
+   "center": [
+    -0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.261,
+    0.25,
+    0.261
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_SnowGlobe_PawFR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 2026,
+  "budget": 3500,
+  "by_part": {
+   "Body": 1130,
+   "Head": 100,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "Tree": 38,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "Jaw": 34,
+   "Lids": 36,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   1.63,
+   0.32
+  ],
+  "offset": [
+   0.0,
+   0.35,
+   0.32
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3542,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 2026
+  }
+ ],
+ "decals_to_maps": 19,
+ "decal_supports_kept": 1,
+ "hidden_faces_dropped": 6,
+ "joints": {
+  "hip_FL": [
+   0.4,
+   0.74,
+   0.34
+  ],
+  "knee_FL": [
+   0.4753,
+   0.4382,
+   0.4892
+  ],
+  "ankle_FL": [
+   0.5496,
+   0.14,
+   0.4
+  ],
+  "toe_FL": [
+   0.5663,
+   0.04,
+   0.5188
+  ],
+  "hip_FR": [
+   -0.4,
+   0.74,
+   0.34
+  ],
+  "knee_FR": [
+   -0.4753,
+   0.4382,
+   0.4892
+  ],
+  "ankle_FR": [
+   -0.5496,
+   0.14,
+   0.4
+  ],
+  "toe_FR": [
+   -0.5663,
+   0.04,
+   0.5188
+  ],
+  "hip_BL": [
+   0.4,
+   0.74,
+   -0.34
+  ],
+  "knee_BL": [
+   0.4753,
+   0.4382,
+   -0.4892
+  ],
+  "ankle_BL": [
+   0.5496,
+   0.14,
+   -0.4
+  ],
+  "toe_BL": [
+   0.5663,
+   0.04,
+   -0.2812
+  ],
+  "hip_BR": [
+   -0.4,
+   0.74,
+   -0.34
+  ],
+  "knee_BR": [
+   -0.4753,
+   0.4382,
+   -0.4892
+  ],
+  "ankle_BR": [
+   -0.5496,
+   0.14,
+   -0.4
+  ],
+  "toe_BR": [
+   -0.5663,
+   0.04,
+   -0.2812
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/SnowGlobe.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/SnowGlobe_color.png",
+  "normal": "assets/textures/monsters/flea/SnowGlobe_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.06974
+ },
+ "uv": {
+  "uv_fill": 0.608,
+  "texels_per_stud": 155.4,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 99.7,
+ "warnings": []
+}

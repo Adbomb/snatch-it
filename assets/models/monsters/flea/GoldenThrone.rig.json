@@ -1,0 +1,1028 @@
+{
+ "id": "GoldenThrone",
+ "name_ru": "Золотой трон",
+ "rarity": "Legendary",
+ "set": "flea",
+ "module": "scripts/blender/pilot/flea_golden_throne.py",
+ "made_by": "scripts/blender/pilot_prod/build.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "ArmL",
+  "ArmR",
+  "Head",
+  "ThighBL",
+  "ThighBR",
+  "UpperFL",
+  "UpperFR",
+  "Jaw",
+  "Lids",
+  "ShinBL",
+  "ShinBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "PawFL",
+  "PawFR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    0.92,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.0975,
+    0.0681
+   ],
+   "size": [
+    1.26,
+    0.595,
+    1.1161
+   ],
+   "role": "body",
+   "pivot_from": "local",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_Body",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ArmL": {
+   "parent": "Body",
+   "pivot": [
+    0.56,
+    1.16,
+    -0.3
+   ],
+   "center": [
+    0.0,
+    -0.025,
+    0.4
+   ],
+   "size": [
+    0.24,
+    0.55,
+    0.88
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenThrone_ArmL",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ArmR": {
+   "parent": "Body",
+   "pivot": [
+    -0.56,
+    1.16,
+    -0.3
+   ],
+   "center": [
+    0.0,
+    -0.025,
+    0.4
+   ],
+   "size": [
+    0.24,
+    0.55,
+    0.88
+   ],
+   "role": "ear",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenThrone_ArmR",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "hinge": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.12,
+    -0.38
+   ],
+   "center": [
+    0.0,
+    0.83,
+    0.1054
+   ],
+   "size": [
+    1.34,
+    1.74,
+    0.4307
+   ],
+   "role": "head",
+   "pivot_from": "local",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_Head",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.44,
+    0.76,
+    -0.34
+   ],
+   "center": [
+    0.0296,
+    -0.1504,
+    -0.0766
+   ],
+   "size": [
+    0.3368,
+    0.5581,
+    0.4209
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_ThighBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     -0.123,
+     0.4932,
+     -0.8612
+    ],
+    "z": [
+     -0.2083,
+     0.8356,
+     0.5083
+    ]
+   }
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.44,
+    0.76,
+    -0.34
+   ],
+   "center": [
+    -0.0296,
+    -0.1504,
+    -0.0766
+   ],
+   "size": [
+    0.3368,
+    0.5581,
+    0.4209
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_ThighBR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     0.123,
+     0.4932,
+     -0.8612
+    ],
+    "z": [
+     0.2083,
+     0.8356,
+     0.5083
+    ]
+   }
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.44,
+    0.76,
+    0.36
+   ],
+   "center": [
+    0.0304,
+    -0.1538,
+    0.0725
+   ],
+   "size": [
+    0.3378,
+    0.5612,
+    0.413
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_UpperFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.1174,
+     -0.471,
+     -0.8743
+    ],
+    "z": [
+     -0.2115,
+     0.8483,
+     -0.4854
+    ]
+   }
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.44,
+    0.76,
+    0.36
+   ],
+   "center": [
+    -0.0304,
+    -0.1538,
+    0.0725
+   ],
+   "size": [
+    0.3378,
+    0.5612,
+    0.413
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_UpperFR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     -0.1174,
+     -0.471,
+     -0.8743
+    ],
+    "z": [
+     0.2115,
+     0.8483,
+     -0.4854
+    ]
+   }
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.62,
+    -0.23
+   ],
+   "center": [
+    0.0,
+    -0.0288,
+    -0.0131
+   ],
+   "size": [
+    0.5,
+    0.202,
+    0.2376
+   ],
+   "role": "jaw",
+   "pivot_from": "local",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenThrone_Jaw",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.1045,
+     -0.9945
+    ],
+    "z": [
+     0.0,
+     0.9945,
+     0.1045
+    ]
+   }
+  },
+  "Lids": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.0856,
+    -0.2104
+   ],
+   "center": [
+    0.0,
+    0.0544,
+    0.0254
+   ],
+   "size": [
+    0.78,
+    0.1,
+    0.07
+   ],
+   "role": "lid",
+   "pivot_from": "bbox+in",
+   "limit": null,
+   "limit_deg": null,
+   "bend": null,
+   "mesh": "Art_GoldenThrone_Lids",
+   "axes": {
+    "x": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.5171,
+    0.4508,
+    -0.5281
+   ],
+   "center": [
+    0.0298,
+    -0.1194,
+    0.0492
+   ],
+   "size": [
+    0.223,
+    0.353,
+    0.2525
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_GoldenThrone_ShinBL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     0.0898,
+     -0.3602,
+     -0.9285
+    ],
+    "z": [
+     -0.2246,
+     0.901,
+     -0.3712
+    ]
+   }
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.5171,
+    0.4508,
+    -0.5281
+   ],
+   "center": [
+    -0.0298,
+    -0.1194,
+    0.0492
+   ],
+   "size": [
+    0.223,
+    0.353,
+    0.2525
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "back",
+   "mesh": "Art_GoldenThrone_ShinBR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     -0.0898,
+     -0.3602,
+     -0.9285
+    ],
+    "z": [
+     0.2246,
+     0.901,
+     -0.3712
+    ]
+   }
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.5183,
+    0.4461,
+    0.5396
+   ],
+   "center": [
+    0.0293,
+    -0.1176,
+    -0.0536
+   ],
+   "size": [
+    0.2228,
+    0.3537,
+    0.2606
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenThrone_LowerFL",
+   "axes": {
+    "x": [
+     0.9703,
+     0.2419,
+     0.0
+    ],
+    "y": [
+     -0.0979,
+     0.3926,
+     -0.9145
+    ],
+    "z": [
+     -0.2212,
+     0.8873,
+     0.4046
+    ]
+   }
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.5183,
+    0.4461,
+    0.5396
+   ],
+   "center": [
+    -0.0293,
+    -0.1176,
+    -0.0536
+   ],
+   "size": [
+    0.2228,
+    0.3537,
+    0.2606
+   ],
+   "role": "leg",
+   "pivot_from": "joints",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "bend": "forward",
+   "mesh": "Art_GoldenThrone_LowerFR",
+   "axes": {
+    "x": [
+     0.9703,
+     -0.2419,
+     0.0
+    ],
+    "y": [
+     0.0979,
+     0.3926,
+     -0.9145
+    ],
+    "z": [
+     0.2212,
+     0.8873,
+     0.4046
+    ]
+   }
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.5946,
+    0.14,
+    -0.4
+   ],
+   "center": [
+    0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.2828,
+    0.27,
+    0.2828
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_FootBL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.5946,
+    0.14,
+    -0.4
+   ],
+   "center": [
+    -0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.2828,
+    0.27,
+    0.2828
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_FootBR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.5946,
+    0.14,
+    0.4
+   ],
+   "center": [
+    0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.2828,
+    0.27,
+    0.2828
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_PawFL",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     -0.1392
+    ],
+    "y": [
+     -0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.5946,
+    0.14,
+    0.4
+   ],
+   "center": [
+    -0.0028,
+    -0.015,
+    0.0198
+   ],
+   "size": [
+    0.2828,
+    0.27,
+    0.2828
+   ],
+   "role": "paw",
+   "pivot_from": "joints",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "bend": null,
+   "mesh": "Art_GoldenThrone_PawFR",
+   "axes": {
+    "x": [
+     0.9903,
+     0.0,
+     0.1392
+    ],
+    "y": [
+     0.1392,
+     0.0,
+     -0.9903
+    ],
+    "z": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "tris": {
+  "total": 1700,
+  "budget": 3500,
+  "by_part": {
+   "Body": 392,
+   "ArmL": 96,
+   "ArmR": 96,
+   "Head": 368,
+   "ThighBL": 72,
+   "ThighBR": 72,
+   "UpperFL": 72,
+   "UpperFR": 72,
+   "Jaw": 24,
+   "Lids": 36,
+   "ShinBL": 28,
+   "ShinBR": 28,
+   "LowerFL": 28,
+   "LowerFR": 28,
+   "FootBL": 72,
+   "FootBR": 72,
+   "PawFL": 72,
+   "PawFR": 72
+  }
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.02,
+   -0.13
+  ],
+  "offset": [
+   0.0,
+   0.9,
+   0.25
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
+ },
+ "concept_tris": 3954,
+ "ladder": [
+  {
+   "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
+   "tris": 1700
+  }
+ ],
+ "decals_to_maps": 20,
+ "decal_supports_kept": 8,
+ "hidden_faces_dropped": 8,
+ "joints": {
+  "hip_FL": [
+   0.44,
+   0.76,
+   0.36
+  ],
+  "knee_FL": [
+   0.5183,
+   0.4461,
+   0.5396
+  ],
+  "ankle_FL": [
+   0.5946,
+   0.14,
+   0.4
+  ],
+  "toe_FL": [
+   0.6113,
+   0.04,
+   0.5188
+  ],
+  "hip_FR": [
+   -0.44,
+   0.76,
+   0.36
+  ],
+  "knee_FR": [
+   -0.5183,
+   0.4461,
+   0.5396
+  ],
+  "ankle_FR": [
+   -0.5946,
+   0.14,
+   0.4
+  ],
+  "toe_FR": [
+   -0.6113,
+   0.04,
+   0.5188
+  ],
+  "hip_BL": [
+   0.44,
+   0.76,
+   -0.34
+  ],
+  "knee_BL": [
+   0.5171,
+   0.4508,
+   -0.5281
+  ],
+  "ankle_BL": [
+   0.5946,
+   0.14,
+   -0.4
+  ],
+  "toe_BL": [
+   0.6113,
+   0.04,
+   -0.2812
+  ],
+  "hip_BR": [
+   -0.44,
+   0.76,
+   -0.34
+  ],
+  "knee_BR": [
+   -0.5171,
+   0.4508,
+   -0.5281
+  ],
+  "ankle_BR": [
+   -0.5946,
+   0.14,
+   -0.4
+  ],
+  "toe_BR": [
+   -0.6113,
+   0.04,
+   -0.2812
+  ]
+ },
+ "fx_removed": [
+  "Candy",
+  "Splash",
+  "Water"
+ ],
+ "fbx": "assets/models/monsters/flea/GoldenThrone.fbx",
+ "maps": {
+  "color": "assets/textures/monsters/flea/GoldenThrone_color.png",
+  "normal": "assets/textures/monsters/flea/GoldenThrone_normal.png",
+  "size": 1024,
+  "cage": 0.1,
+  "cage_fix": 0.02,
+  "cage_fix_share": 0.01989
+ },
+ "uv": {
+  "uv_fill": 0.663,
+  "texels_per_stud": 163.2,
+  "uv_in_0_1": true
+ },
+ "joint_issues": [],
+ "materials_per_part": [
+  1
+ ],
+ "total_s": 95.3,
+ "warnings": []
+}
