@@ -45,6 +45,11 @@ $SWP = 0x0010 -bor 0x0004 -bor 0x0200  # SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOO
 
 # Виртуальный монитор: не основной экран (если их несколько — самый правый).
 function Get-VirtualScreen {
+	# Screen кэширует список экранов до сообщения WM_DISPLAYCHANGE, а у наблюдателя нет цикла сообщений: без сброса
+	# кэша он всегда видит экраны со своего запуска (2026-12-08: физический монитор уснул, наблюдатель уводил окно на
+	# несуществующий 2560,0). Сбрасываем кэш каждый раз.
+	$field = [System.Windows.Forms.Screen].GetField("screens", [System.Reflection.BindingFlags]"NonPublic,Static")
+	if ($field) { $field.SetValue($null, $null) }
 	$screens = [System.Windows.Forms.Screen]::AllScreens | Where-Object { -not $_.Primary }
 	if (-not $screens) { return $null }
 	return ($screens | Sort-Object { $_.Bounds.X } -Descending | Select-Object -First 1).Bounds
@@ -82,7 +87,13 @@ function Set-StudioWindow($proc, $bounds) {
 
 function Invoke-Session([int]$lastPid) {
 	$bounds = Get-VirtualScreen
-	if (-not $bounds) { Say "виртуального монитора нет — окно не переносится"; return $lastPid }
+	if (-not $bounds) {
+		if (-not $script:noScreen) { Say "виртуального монитора нет — окно не переносится" }  # раз, не каждые 5 с
+		$script:noScreen = $true
+		return $lastPid
+	}
+	if ($script:noScreen) { Say "виртуальный монитор снова есть" }
+	$script:noScreen = $false
 	$proc = Get-StudioWindow
 	if (-not $proc) { return $lastPid }
 	if ($proc.Id -ne $lastPid) {

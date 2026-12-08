@@ -1101,3 +1101,11 @@ ojo-serve.ps1`).
   таймаут. Запрос питания `SetThreadExecutionState(ES_DISPLAY_REQUIRED)` экран не будит, а ввод имитировать нельзя —
   кадры в очередь записей. Наблюдатель `session.ps1` при одном экране окно не двигает (виртуального «нет»); окно я
   перенёс на 0,0 без активации — когда монитор проснётся, наблюдатель вернёт его на виртуальный.
+- **Сон экрана и компьютера отключён (владелец, 2026-12-08, «не дома»):** `powercfg /change monitor-timeout-ac 0`,
+  `powercfg /change standby-timeout-ac 0` (схема «Моя настраиваемая схема 1», f6a3763b…). **Было (от сети):** экран —
+  2700 с (45 мин), сон — 2700 с (45 мин); от батарей: экран 600 с, сон 0. Вернуть:
+  `powercfg /change monitor-timeout-ac 45`, `powercfg /change standby-timeout-ac 45`.
+- **Разбудить экран без ввода:** `SendMessageTimeout(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, -1)` (0xFFFF,
+  0x0112, 0xF170, −1) — помогло 2026-12-08, `SetThreadExecutionState` одно не помогает. Если физический монитор
+  выключен, виртуальный становится основным (0,0) — окно Studio перенести туда без активации (SetWindowPos
+  NOACTIVATE), `screen_capture` и `bgshot` снова работают.
