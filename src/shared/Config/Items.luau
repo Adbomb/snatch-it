@@ -166,7 +166,9 @@ Items.UfoJar.noDrop = true
 Items.AstroCat.noDrop = true
 creature2("SewingMachine", "Common", "Швейная машинка", "Medium", 42, "5EBEA4", V(1.444, 3.04, 2.58))
 creature2("BellowsCamera", "Common", "Фотоаппарат-гармошка", "Light", 40, "825A3A", V(1.24, 3.148, 2.11))
-creature2("MagicMushroom", "Common", "Магический гриб", "Light", 36, "8543C8", V(2.84, 3.943, 2.946))
+-- D97: «Сказочный гриб» (id FairyMushroom; до D97 — MagicMushroom, «Магический гриб»: у прежнего имени в
+-- английском значение наркотика). Старые записи профилей переводит Config/ItemRenames при загрузке.
+creature2("FairyMushroom", "Common", "Сказочный гриб", "Light", 36, "8543C8", V(2.84, 3.943, 2.946))
 creature2("LivingCassette", "Common", "Живая кассета", "Light", 33, "2E2F37", V(2.62, 3.369, 2.317))
 creature2("TrophyBurger", "Common", "Трофейный бургер", "Medium", 35, "B67D20", V(2.92, 3.603, 2.17))
 creature2("CrystalHotDog", "Common", "Кристальный хот-дог", "Light", 39, "FC638A", V(2.132, 2.157, 3.425))
@@ -191,7 +193,7 @@ creature2("GoldenGamepad", "Rare", "Золотой геймпад", "Medium", 13
 creature2("GoldenThrone", "Legendary", "Золотой трон", "Heavy", 480, "E9BB2E", V(1.478, 2.83, 1.266))
 creature2("BlackCatIdol", "Epic", "Чёрная кошка-идол", "Medium", 440, "24212C", V(1.237, 2.739, 2.285))
 creature2("CrystalDino", "Legendary", "Кристальный динозавр", "Heavy", 520, "56D0E6", V(0.911, 2.709, 3.152))
-creature2("PrizeMachine", "Epic", "Легендарный автомат с призами", "Heavy", 460, "7DD4E6", V(1.443, 3.44, 1.128))
+creature2("PrizeMachine", "Epic", "Автомат с призами", "Heavy", 460, "C23128", V(1.443, 3.44, 1.128))
 find("PocketDragon", "Epic", "Портативный дракон", "Sculpture", "Medium", 540, "3FBF5A", V(2.84, 2.42, 1.79),
 	"находка Барахолки")
 creature2("NeonHeart", "Epic", "Сердце из неона", "Medium", 420, "ED377D", V(2.604, 2.585, 1.827))
@@ -204,7 +206,7 @@ creature2("ChaosCrown", "Legendary", "Тёмная корона хаоса", "Me
 Items.PocketDragon.noDrop = true
 Items.SpaceHelmet.noDrop = true
 creature2("Samovar", "Epic", "Самовар", "Medium", 450, "AF5B32", V(2.24, 2.672, 1.874))
-creature2("SingingGramophone", "Epic", "Поющий граммофон", "Medium", 540, "E9C243", V(1.612, 2.73, 1.237))
+creature2("SingingGramophone", "Epic", "Поющий граммофон", "Medium", 540, "E9C244", V(1.912, 2.73, 1.355))
 -- D96: «Снежный шар» — шестая находка Epic на место «ван Гога» (стеклянный шар со снегом и домиком, без мистики;
 -- доход — предварительный, по нижней Epic Барахолки, до этапа экономики). Корона хаоса, Золотой трон и Кристальный
 -- динозавр — Legendary (D95: 12/9/6/3)

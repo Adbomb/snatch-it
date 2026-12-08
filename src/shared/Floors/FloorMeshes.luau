@@ -3905,7 +3905,7 @@ local FloorMeshes: { [string]: { asset: string, parts: { [string]: MeshInfo } } 
 			},
 		},
 	},
-	MagicMushroom = {
+	FairyMushroom = {
 		asset = "81350400608439",
 		parts = {
 			MM_F_Glass = {

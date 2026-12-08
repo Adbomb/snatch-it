@@ -133,14 +133,14 @@
     -0.4
    ],
    "center": [
-    0.0,
+    -0.425,
     0.7,
-    0.4
+    0.4843
    ],
    "size": [
-    1.32,
+    1.2132,
     1.44,
-    1.06
+    1.2848
    ],
    "role": "head",
    "pivot_from": "local",
@@ -153,14 +153,14 @@
    "mesh": "Art_SingingGramophone_Head",
    "axes": {
     "x": [
-     1.0,
+     0.866,
      0.0,
-     0.0
+     0.5
     ],
     "y": [
+     0.5,
      0.0,
-     0.0,
-     -1.0
+     -0.866
     ],
     "z": [
      0.0,
@@ -430,19 +430,19 @@
   "Lids": {
    "parent": "Head",
    "pivot": [
-    -0.0,
-    2.3169,
-    0.5049
+    -0.4689,
+    2.3071,
+    0.383
    ],
    "center": [
-    0.0,
-    0.0331,
-    0.0501
+    -0.0061,
+    0.0429,
+    0.0415
    ],
    "size": [
-    0.78,
+    0.7055,
     0.08,
-    0.07
+    0.4456
    ],
    "role": "lid",
    "pivot_from": "bbox+in",
@@ -452,14 +452,14 @@
    "mesh": "Art_SingingGramophone_Lids",
    "axes": {
     "x": [
-     1.0,
+     0.866,
      0.0,
-     0.0
+     0.5
     ],
     "y": [
+     0.5,
      0.0,
-     0.0,
-     -1.0
+     -0.866
     ],
     "z": [
      0.0,
@@ -860,12 +860,12 @@
   "run_cycle_s": 0.5
  },
  "tris": {
-  "total": 1804,
+  "total": 1844,
   "budget": 3500,
   "by_part": {
    "Body": 72,
    "Crank": 62,
-   "Head": 662,
+   "Head": 702,
    "Record": 212,
    "ThighBL": 72,
    "ThighBR": 72,
@@ -886,14 +886,14 @@
  "eye_cam": {
   "part": "Head",
   "position": [
-   0.0,
+   -0.54,
    2.23,
-   0.68
+   0.5353
   ],
   "offset": [
-   0.0,
+   -0.54,
    0.93,
-   1.08
+   0.9353
   ],
   "pitch_deg": -15.0,
   "note": "Attachment EyeCam: смещение от точки вращения части в осях модели; взгляд вперёд (+Z модели) и на 15° вниз, как кадр pov концепта"
@@ -902,11 +902,11 @@
  "ladder": [
   {
    "step": "без фасок, накладки в карты, скрытые грани, плоские стыки 1°",
-   "tris": 1804
+   "tris": 1844
   }
  ],
- "decals_to_maps": 22,
- "decal_supports_kept": 2,
+ "decals_to_maps": 18,
+ "decal_supports_kept": 8,
  "hidden_faces_dropped": 0,
  "joints": {
   "hip_FL": [
@@ -1002,17 +1002,17 @@
   "size": 1024,
   "cage": 0.1,
   "cage_fix": 0.02,
-  "cage_fix_share": 0.03441
+  "cage_fix_share": 0.03431
  },
  "uv": {
-  "uv_fill": 0.64,
-  "texels_per_stud": 161.4,
+  "uv_fill": 0.636,
+  "texels_per_stud": 160.6,
   "uv_in_0_1": true
  },
  "joint_issues": [],
  "materials_per_part": [
   1
  ],
- "total_s": 81.9,
+ "total_s": 83.6,
  "warnings": []
 }

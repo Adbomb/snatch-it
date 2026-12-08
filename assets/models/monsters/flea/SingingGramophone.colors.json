@@ -3,7 +3,7 @@
  "Crank": "4A2C18",
  "FootBL": "A7693C",
  "FootBR": "A7693C",
- "Head": "E9C243",
+ "Head": "E9C244",
  "Lids": "F1C130",
  "LowerFL": "8A5530",
  "LowerFR": "8A5530",
@@ -13,8 +13,8 @@
  "ShinBL": "8A5530",
  "ShinBR": "8A5530",
  "ThighBL": "57341D",
- "ThighBR": "57351D",
- "Tonearm": "49505F",
- "UpperFL": "57351D",
+ "ThighBR": "57341D",
+ "Tonearm": "4A505F",
+ "UpperFL": "57341D",
  "UpperFR": "57341D"
 }

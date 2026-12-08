@@ -1,9 +1,9 @@
 {
- "id": "MagicMushroom",
- "name_ru": "Магический гриб",
+ "id": "FairyMushroom",
+ "name_ru": "Сказочный гриб",
  "rarity": "Common",
  "set": "flea",
- "module": "scripts/blender/pilot/flea_magic_mushroom.py",
+ "module": "scripts/blender/pilot/flea_fairy_mushroom.py",
  "made_by": "scripts/blender/pilot_prod/build.py",
  "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
  "root": "Root",
@@ -59,7 +59,7 @@
     15
    ],
    "bend": null,
-   "mesh": "Art_MagicMushroom_Body",
+   "mesh": "Art_FairyMushroom_Body",
    "axes": {
     "x": [
      1.0,
@@ -100,7 +100,7 @@
    "limit": null,
    "limit_deg": null,
    "bend": null,
-   "mesh": "Art_MagicMushroom_Cap",
+   "mesh": "Art_FairyMushroom_Cap",
    "axes": {
     "x": [
      1.0,
@@ -141,7 +141,7 @@
    "limit": null,
    "limit_deg": null,
    "bend": null,
-   "mesh": "Art_MagicMushroom_Jaw",
+   "mesh": "Art_FairyMushroom_Jaw",
    "axes": {
     "x": [
      1.0,
@@ -182,7 +182,7 @@
    "limit": null,
    "limit_deg": null,
    "bend": null,
-   "mesh": "Art_MagicMushroom_Lids",
+   "mesh": "Art_FairyMushroom_Lids",
    "axes": {
     "x": [
      1.0,
@@ -226,7 +226,7 @@
     60
    ],
    "bend": null,
-   "mesh": "Art_MagicMushroom_ThighL",
+   "mesh": "Art_FairyMushroom_ThighL",
    "axes": {
     "x": [
      1.0,
@@ -270,7 +270,7 @@
     60
    ],
    "bend": null,
-   "mesh": "Art_MagicMushroom_ThighR",
+   "mesh": "Art_FairyMushroom_ThighR",
    "axes": {
     "x": [
      1.0,
@@ -311,7 +311,7 @@
    "limit": null,
    "limit_deg": null,
    "bend": null,
-   "mesh": "Art_MagicMushroom_SproutL",
+   "mesh": "Art_FairyMushroom_SproutL",
    "axes": {
     "x": [
      0.9703,
@@ -352,7 +352,7 @@
    "limit": null,
    "limit_deg": null,
    "bend": null,
-   "mesh": "Art_MagicMushroom_SproutR",
+   "mesh": "Art_FairyMushroom_SproutR",
    "axes": {
     "x": [
      0.9272,
@@ -396,7 +396,7 @@
     130
    ],
    "bend": "forward",
-   "mesh": "Art_MagicMushroom_ShinL",
+   "mesh": "Art_FairyMushroom_ShinL",
    "axes": {
     "x": [
      1.0,
@@ -440,7 +440,7 @@
     130
    ],
    "bend": "forward",
-   "mesh": "Art_MagicMushroom_ShinR",
+   "mesh": "Art_FairyMushroom_ShinR",
    "axes": {
     "x": [
      1.0,
@@ -484,7 +484,7 @@
     40
    ],
    "bend": null,
-   "mesh": "Art_MagicMushroom_FootL",
+   "mesh": "Art_FairyMushroom_FootL",
    "axes": {
     "x": [
      0.9848,
@@ -528,7 +528,7 @@
     40
    ],
    "bend": null,
-   "mesh": "Art_MagicMushroom_FootR",
+   "mesh": "Art_FairyMushroom_FootR",
    "axes": {
     "x": [
      0.9848,
@@ -676,12 +676,12 @@
   "Splash",
   "Water"
  ],
- "fbx": "assets/models/monsters/flea/MagicMushroom.fbx",
+ "fbx": "assets/models/monsters/flea/FairyMushroom.fbx",
  "maps": {
-  "color": "assets/textures/monsters/flea/MagicMushroom_color.png",
-  "normal": "assets/textures/monsters/flea/MagicMushroom_normal.png",
-  "color_512": "assets/textures/monsters/flea/MagicMushroom_color_512.png",
-  "normal_512": "assets/textures/monsters/flea/MagicMushroom_normal_512.png",
+  "color": "assets/textures/monsters/flea/FairyMushroom_color.png",
+  "normal": "assets/textures/monsters/flea/FairyMushroom_normal.png",
+  "color_512": "assets/textures/monsters/flea/FairyMushroom_color_512.png",
+  "normal_512": "assets/textures/monsters/flea/FairyMushroom_normal_512.png",
   "size": 1024,
   "cage": 0.1,
   "cage_fix": 0.02,
@@ -696,6 +696,6 @@
  "materials_per_part": [
   1
  ],
- "total_s": 103.7,
+ "total_s": 94.7,
  "warnings": []
 }

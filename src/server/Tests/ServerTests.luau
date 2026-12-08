@@ -6185,7 +6185,7 @@ test(
 			"MonsterRadio",
 			"PocketSafe",
 			-- Барахолка, пачка 2 (D96)
-			"MagicMushroom",
+			"FairyMushroom",
 			"TrophyBurger",
 			"RoboDuck",
 			"MagicSoda",

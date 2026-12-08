@@ -211,6 +211,42 @@ do
 end
 
 do
+	-- D97: переименованный предмет (Config/ItemRenames) — новый id при загрузке; место, uid и поля прежние
+	local Renames = Env.Require("ReplicatedStorage.Shared.Config.ItemRenames")
+	local data = v2Profile({
+		m = rec("MagicMushroom", "slot", 1, { boss = 2 }),
+		x = rec("NoSuchItemAtAll", "slot", 2),
+	})
+	local report = Inventory.Normalize(data, SLOTS, Items, nil, Renames)
+	check(
+		Renames.MagicMushroom == "FairyMushroom" and Items.MagicMushroom == nil and Items.FairyMushroom ~= nil,
+		"ItemRenames: MagicMushroom → FairyMushroom, старого id в Items нет"
+	)
+	check(
+		data.items.m.id == "FairyMushroom"
+			and data.items.m.place == "slot"
+			and data.items.m.slot == 1
+			and table.find(report.fixed, "m") ~= nil
+			and table.find(report.unknown, "m") == nil,
+		"гриб со старым id: новый id, остался на постаменте 1"
+	)
+	check(
+		data.items.x.id == "NoSuchItemAtAll"
+			and data.items.x.place == "storage"
+			and table.find(report.unknown, "x") ~= nil,
+		"неизвестный предмет без переименования — как прежде: в инвентарь, запись цела"
+	)
+	local again = Inventory.Normalize(data, SLOTS, Items, nil, Renames)
+	check(table.find(again.fixed, "m") == nil, "повторная загрузка гриб не трогает")
+	local plain = v2Profile({ m = rec("MagicMushroom", "storage") })
+	Inventory.Normalize(plain, SLOTS, Items)
+	check(
+		plain.items.m.id == "MagicMushroom",
+		"без таблицы переименований id не меняется"
+	)
+end
+
+do
 	-- Большой инвентарь: 1000 экземпляров, 6 на постаментах — все сохраняются.
 	local items = {}
 	for i = 1, 1000 do

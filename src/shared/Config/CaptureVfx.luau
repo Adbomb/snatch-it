@@ -3376,9 +3376,9 @@ CaptureVfx.Gag = {
 		},
 	},
 	-- ── Барахолка, пачка 2 (D96): жесты по позам gag концептов (scripts/blender/pilot/flea_*.py, gag_moves.py) ──
-	-- Магический гриб «апчхи спорами»: шляпка подлетает и запрокидывается, ростки вразлёт, рот распахнут — облачко
+	-- Сказочный гриб «апчхи спорами»: шляпка подлетает и запрокидывается, ростки вразлёт, рот распахнут — облачко
 	-- спор изо рта.
-	MagicMushroom = {
+	FairyMushroom = {
 		Kind = "Moves",
 		Time = 0.7,
 		Moves = {
@@ -4513,7 +4513,7 @@ CaptureVfx.Gag = {
 			{
 				Motor = "Head",
 				Shape = "Hold",
-				Axis = -Vector3.xAxis,
+				Axis = Vector3.new(-0.866, 0, -0.5), -- D97: рупор повёрнут на 30° — запрокидывается вдоль своей оси
 				Angle = 14,
 				At = 0,
 				Len = 0.7,
@@ -4533,9 +4533,9 @@ CaptureVfx.Gag = {
 			{
 				Motor = "Lids",
 				Shape = "Hold",
-				Axis = Vector3.xAxis,
+				Axis = Vector3.new(0.866, 0, 0.5),
 				Angle = 6,
-				Shift = Vector3.new(0, -0.073, -0.002),
+				Shift = Vector3.new(0.002, -0.074, -0.003),
 				At = 0,
 				Len = 0.7,
 				In = 0.06,

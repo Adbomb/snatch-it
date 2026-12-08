@@ -574,14 +574,43 @@ do
 	)
 	do -- в других биомах ступень шансы не меняет
 		local same = true
-		for biome = 2, 10 do
+		for biome = 3, 10 do
 			local a, b =
 				ThrowRules.CreatureWeights(biome, 1.5, "Turbo", 4), ThrowRules.CreatureWeights(biome, 1.5, "Turbo")
 			for i in a do
 				same = same and a[i] == b[i]
 			end
 		end
-		check(same, "биомы 2–10: ступень шансы не меняет")
+		check(same, "биомы 3–10: ступень шансы не меняет")
+	end
+	do -- D97 п.4: Барахолка — как Свалка: Легендарные только на Барахолке IV, в среднем ≈ 1 % у Бума
+		local rule2 = Throw.StageLegendary[2]
+		check(
+			rule2 ~= nil and rule2.stage == 4 and rule2.weight == Throw.StageLegendary[1].weight,
+			"Барахолка: Легендарные — ступень IV (зона 8), вес как у Свалки"
+		)
+		local avg = { Boom = 0, Turbo = 0, Mega = 0 }
+		for kind in avg do
+			for i = 0, 100 do
+				avg[kind] += ThrowRules.CreatureWeights(2, ThrowRules.Luck(i / 100, 4), kind, 4)[L] / 101
+			end
+		end
+		check(
+			near(avg.Boom, 0.01, 0.0002) and near(avg.Turbo, 0.0139, 0.0003) and near(avg.Mega, 0.0174, 0.0003),
+			("Барахолка IV в среднем: Бум %.3f %%, Турбо %.3f %%, Мега %.3f %%"):format(
+				avg.Boom * 100,
+				avg.Turbo * 100,
+				avg.Mega * 100
+			)
+		)
+		local none = true
+		for stage = 1, 3 do
+			none = none and ThrowRules.CreatureWeights(2, 2, "Mega", stage)[L] == 0
+		end
+		check(
+			none and ThrowRules.CreatureWeights(2, 2, "Mega")[L] == 0,
+			"Барахолка I–III: Легендарных нет даже у Меги"
+		)
 	end
 	check(
 		ThrowRules.RollCreature(1, 2, nil, 0.995, 4) == "Legendary"

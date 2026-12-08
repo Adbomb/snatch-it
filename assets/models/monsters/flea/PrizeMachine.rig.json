@@ -1,6 +1,6 @@
 {
  "id": "PrizeMachine",
- "name_ru": "Легендарный автомат с призами",
+ "name_ru": "Автомат с призами",
  "rarity": "Epic",
  "set": "flea",
  "module": "scripts/blender/pilot/flea_prize_machine.py",

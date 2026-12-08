@@ -358,11 +358,11 @@ def astro_cat():
     return a
 
 
-# ── 5. Магический гриб: огромная фиолетовая шляпка в белых пятнах, светящиеся грибочки, мох, искры ─────────
+# ── 5. Сказочный гриб: огромная фиолетовая шляпка в белых пятнах, светящиеся грибочки, мох, искры ─────────
 
 
-def magic_mushroom():
-    a = S.Art("Art_MagicMushroom", ring_z0=1.0)
+def fairy_mushroom():
+    a = S.Art("Art_FairyMushroom", ring_z0=1.0)
     a.paint("cap", "8E44D9", rings=True)
     a.paint("stem", "F2EADF", rings=True)
     a.paint("moss", "5FAE45", rings=True)
@@ -1383,7 +1383,7 @@ def crystal_dino():
     return a
 
 
-# ── 26. Легендарный автомат с призами: красный корпус, стеклянный купол с капсулами, ручка, лоток с призом ─────
+# ── 26. Автомат с призами: красный корпус, стеклянный купол с капсулами, ручка, лоток с призом ─────
 
 
 def prize_machine():
@@ -1644,7 +1644,7 @@ def chaos_crown():
 # ══ Сборка, запекание, экспорт, проверочные рендеры ════════════════════════════════════════════════════════
 
 COMMON = [("GoldenBanana", golden_banana), ("CursedTV", cursed_tv), ("UfoJar", ufo_jar), ("AstroCat", astro_cat),
-          ("MagicMushroom", magic_mushroom), ("LivingCassette", living_cassette), ("TrophyBurger", trophy_burger),
+          ("FairyMushroom", fairy_mushroom), ("LivingCassette", living_cassette), ("TrophyBurger", trophy_burger),
           ("CrystalHotDog", crystal_hotdog), ("RoboDuck", robo_duck), ("MagicSoda", magic_soda),
           ("MonsterRadio", monster_radio), ("PocketSafe", pocket_safe)]
 RARE = [("MimicChest", mimic_chest), ("PortalMirror", portal_mirror), ("AllSeeingEye", all_seeing_eye),

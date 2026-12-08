@@ -75,6 +75,7 @@ ZB, ZT = 0.7, 1.3  # низ и верх ящика
 BODY_C = Vector((0.0, 0.0, 1.0))
 HEAD_P = Vector((0.0, 0.4, ZT))  # основание рупора сзади на крышке
 BELL_Z = 2.06  # ось раструба
+HORN_YAW = -30.0  # D97 п.3: рупор повёрнут вбок (от камеры 3/4) — спереди читается рупором, а не медальоном
 BELL_Y = -0.52  # передний край раструба
 EYE_DX, EYE_Z, EYE_R = 0.21, BELL_Z + 0.15, 0.15
 RECORD_P = Vector((0.0, 0.02, ZT + 0.02))
@@ -255,7 +256,7 @@ def _build(pose):
 
     add("Body", g @ mb, _body)
     nod, yaw = p["head"]
-    mh = mb @ C.tilt(HEAD_P, "Z", yaw) @ C.tilt(HEAD_P, "X", nod)
+    mh = mb @ C.tilt(HEAD_P, "Z", yaw + HORN_YAW) @ C.tilt(HEAD_P, "X", nod)
     add("Head", g @ mh, _head, p)
     add("Lids", g @ mh, _lids, p["lids"])
     add("Record", g @ mb @ Matrix.Translation(RECORD_P) @ Matrix.Rotation(math.radians(p["spin"]), 4, "Z"), _record)

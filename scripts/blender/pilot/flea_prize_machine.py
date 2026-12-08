@@ -1,4 +1,4 @@
-"""Концепт Э3, зона 2 «Барахолка», пачка 4 (D96): «Легендарный автомат с призами» (PrizeMachine, Epic) — двуногое.
+"""Концепт Э3, зона 2 «Барахолка», пачка 4 (D96): «Автомат с призами» (PrizeMachine, Epic) — двуногое.
 
 Что делает: строит в текущей сцене Blender черновую модель существа в стиле D39 в одной из поз (idle, run_a, run_b,
 pov, gag) и отдаёт суставы ног и точку EyeCam (договор — scripts/blender/pilot/run.py).
@@ -18,7 +18,7 @@ import flea_kit as KIT
 from flea_kit import C, S, Matrix, Vector
 
 ID = "PrizeMachine"
-NAME_RU = "Легендарный автомат с призами"
+NAME_RU = "Автомат с призами"
 RARITY = "Epic"
 ZONE = 2
 NOTES = [

@@ -1,5 +1,5 @@
--- Клип «Бег (рысь с подскоком)» монстра MagicMushroom (D78, Config/CreatureRigs). Сгенерировано scripts/monster_clips_to_luau.py
--- из assets/models/monsters/flea/MagicMushroom.anim.json — руками не править. data: по кадрам, в каждом — части по
+-- Клип «Бег (рысь с подскоком)» монстра FairyMushroom (D78, Config/CreatureRigs). Сгенерировано scripts/monster_clips_to_luau.py
+-- из assets/models/monsters/flea/FairyMushroom.anim.json — руками не править. data: по кадрам, в каждом — части по
 -- Order: кватернион qx, qy, qz, qw, а у частей из moved ещё сдвиг x, y, z — Transform сустава; groundSpeed —
 -- скорость опоры клипа, стад/с (у шага и бега; стопы не скользят при этой скорости). Ни от чего не зависит.
 

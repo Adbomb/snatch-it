@@ -1083,7 +1083,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   совпадал с целой координатой этажа.
 - **Вещи на утверждённых этажах (2026-11-21, «да, перевести»; D81 — темы чудес TRexSkeleton, Colosseum, Moai, TutMask,
   TerracottaWarrior, StatueOfLiberty в архиве `floor_bind_meshes.py` ARCHIVED).** 13 утверждённых этажей (GoldenThrone,
-  TRexSkeleton, SpaceHelmet, Colosseum, MagicMushroom, GoldenMic, Moai, TutMask, TerracottaWarrior, StatueOfLiberty,
+  TRexSkeleton, SpaceHelmet, Colosseum, FairyMushroom, GoldenMic, Moai, TutMask, TerracottaWarrior, StatueOfLiberty,
   GoldenGamepad, CrystalDino, TrophyBurger) пересобраны с Props, архитектура не тронута: `B.Floor(..., keep_arch=True)` выключает
   автоматическую разводку, на кольца уходят только тела в участках `F.objects(True)` … `F.objects(False)` (у эталонов
   GoldenThrone/TRex/Space — своя `objects()`); в участке гладкие и брусковые тела (FS/IS, FR/IR) толщиной ≥ 0.25 и

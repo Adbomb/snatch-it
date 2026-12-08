@@ -1,4 +1,4 @@
-"""Этаж «Магический гриб» музея-небоскрёба (первая партия новых этажей, 2026-11-21; общий конвейер — floorbase.py).
+"""Этаж «Сказочный гриб» музея-небоскрёба (первая партия новых этажей, 2026-11-21; общий конвейер — floorbase.py).
 
 Замысел: этаж — сказочный дом-гриб. Снаружи — стены-ножка гриба (кремовые продольные бороздки) с круглыми окнами в
 деревянных рамах, светящимися янтарём; наверху — огромная фиолетовая шляпка в белых пятнах, нависает над стенами,
@@ -27,7 +27,7 @@ PINK, CYAN, YEL, WIN, WATER = "FF6FD0", "4FE0F0", "FFE07A", "FFC85A", "3FB6D8"
 STONE, STONE2, FLOWER1, FLOWER2, LEAF = "8E9098", "6E7078", "FF8AD8", "FFD84A", "5DA83E"
 FOREST, DEEP, GILL_IN = "2A4A34", "1C3326", "5C3F84"
 
-F = B.Floor("MM", "MagicMushroom", quiet=(MOSS, MOSS2, GILL, GILL2, GILL_IN), keep_arch=True)
+F = B.Floor("MM", "FairyMushroom", quiet=(MOSS, MOSS2, GILL, GILL2, GILL_IN), keep_arch=True)
 FR, FS, FQ, FG, IR, IS, IQ, IG, SL = F.FR, F.FS, F.FQ, F.FG, F.IR, F.IS, F.IQ, F.IG, F.SL
 
 

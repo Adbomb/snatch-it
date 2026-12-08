@@ -16,9 +16,9 @@
 -- здесь, в одном месте для всех служб (SetItemPlace, ReplaceInSlot, RemoveItem, TransferItem).
 -- D80: настройки игрока Settings (Settings / SetSetting) — без смены схемы: поле добавляет Reconcile, запись проверяет
 -- Settings при каждом чтении.
--- Зависит от Vendor/ProfileStore, ProfileTemplate, GameConfig, Config/Items, Shared/Inventory, Shared/CatchRules,
--- Shared/DefenseRules, Shared/MuseumRules, Shared/TutorialRules, Shared/TowerRules, Util/TransferJournal,
--- Util/TowerMode, Util/Log.
+-- Зависит от Vendor/ProfileStore, ProfileTemplate, GameConfig, Config/Items, Config/ItemRenames, Shared/Inventory,
+-- Shared/CatchRules, Shared/DefenseRules, Shared/MuseumRules, Shared/TutorialRules, Shared/TowerRules,
+-- Util/TransferJournal, Util/TowerMode, Util/Log.
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -34,6 +34,7 @@ local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local TowerRules = require(ReplicatedStorage.Shared.TowerRules)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
+local ItemRenames = require(ReplicatedStorage.Shared.Config.ItemRenames)
 local ProfileStore = require(ServerScriptService.Server.Vendor.ProfileStore)
 local Log = require(ServerScriptService.Server.Util.Log)
 local TowerMode = require(ServerScriptService.Server.Util.TowerMode)
@@ -174,12 +175,13 @@ finishLoad = function(player: Player, profile: any): boolean
 	end
 	-- Незавершённые передачи украденного (DESIGN §6): до проверки записей; подтверждение — после загрузки.
 	local confirmLater, waitLater = DataService.ResolveTransfers(player, profile.Data)
-	-- schema 2 → 3 (D46) и проверка записей при каждой загрузке.
+	-- schema 2 → 3 (D46) и проверка записей при каждой загрузке; переименованные предметы — новый id (D97).
 	local report = Inventory.Normalize(
 		profile.Data,
 		DataService.SlotCountFor(profile.Data.museumLevel),
 		Items,
-		GameConfig.Museum.RotateStep
+		GameConfig.Museum.RotateStep,
+		ItemRenames
 	)
 	if #report.moved > 0 or #report.unknown > 0 then
 		Log.Warn(

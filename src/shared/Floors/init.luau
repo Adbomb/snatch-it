@@ -25,7 +25,7 @@ local THEMES: { [string]: any } = {
 	GoldenThrone = require(script.GoldenThrone),
 	SpaceHelmet = require(script.SpaceHelmet),
 	-- первая партия новых этажей (2026-11-21): общий конвейер Floors/MeshTheme
-	MagicMushroom = require(script.MagicMushroom),
+	FairyMushroom = require(script.FairyMushroom),
 	GoldenMic = require(script.GoldenMic),
 	-- вторая партия (2026-11-21): тот же конвейер
 	GoldenGamepad = require(script.GoldenGamepad),
