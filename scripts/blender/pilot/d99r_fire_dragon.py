@@ -19,6 +19,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import boss_kit as BK  # noqa: E402
 import ref_dragon as RD  # noqa: E402
+from mathutils import Matrix  # noqa: E402
+
+C = RD.C
 
 ID = "D99rFireDragon"
 NAME_RU = "Огненный дракон"
@@ -34,10 +37,11 @@ NOTES = [
     "Гэг (поза gag): рык — пасть открыта, крылья распахнуты, голова вверх.",
     "Сходство: проверить — не Charizard (стоит на четырёх, золотые щитки и рога), не Спайро (не фиолетовый).",
 ]
-PALETTE = BK.palette("junk_magnet", main="D6452C", pattern="F08A2E", light="F7C24A", dark="5E1A1A", metal="F8B21C",
-                     gem="B44CE6", iris="B44CE6", spike="F7C24A", horn="F7C24A", frill="F7C24A", frillD="E6A43A",
-                     membrane="F7C24A", membraneD="F08A2E", flame="FF7A2E", flameL="FFD84A", tooth="FFF8EC",
-                     claw="F7C24A", brow="7A2020")
+PALETTE = BK.palette("junk_magnet", main="A63C2A", mainL="B84C34", mainD="7E2C20", mainS="983626", pattern="B84C34",
+                     light="DA9440", lightD="BE7A36", dark="4A1A16", metal="E8A84E", gem="A24AD8", gemL="E2BCFF",
+                     iris="8E3FC8", spike="DA9440", horn="D8903C", hornD="B06E30", frill="DA9440",
+                     membrane="E59A42", membraneD="C8542E", flame="D8703A", flameL="EEC26A", tooth="FFF2DC",
+                     claw="D89E54", brow="7E2C20", patch="B84C34", rim="9A6424")
 RINGS = BK.RINGS
 QUALITY = [
     ("силуэт как на референсе", True, "грудь, шея вверх, рога назад, крылья, хвост дугой с пламенем"),
@@ -46,19 +50,24 @@ QUALITY = [
     ("узор и украшения (Epic)", True, "чешуя рядами, щитки; самоцвет на лбу, гребни, шипы"),
     ("гэг меняет силуэт", True, "крылья распахнуты, пасть открыта, голова вверх"),
 ]
-FACE_STYLE = {"eye_h": 0.72, "cut": 0.14, "round": False, "nose": None, "cheek": None, "lid_key": "mainS",
-              "brow_len": 1.5, "brow_thick": 0.3, "mouth": False}
+FACE_STYLE = {"eye_h": 0.74, "cut": 0.2, "round": False, "nose": None, "cheek": None, "lid_key": "mainD",
+              "brow_len": 1.7, "brow_thick": 0.36, "mouth": False}
 
 
-def _flame(a, end):
-    """Язык пламени на конце хвоста: три языка ступенями — красный, оранжевый, жёлтый."""
-    for key, k, t in (("main", 1.35, 0.14), ("flame", 1.0, 0.22), ("flameL", 0.62, 0.3)):  # меньше — толще
-        pts = [(end.z - 0.1 * k, end.y - 0.26 * k), (end.z + 0.3 * k, end.y - 0.34 * k),
-               (end.z + 0.62 * k, end.y - 0.12 * k), (end.z + 0.86 * k, end.y + 0.1 * k),
-               (end.z + 0.5 * k, end.y + 0.3 * k), (end.z - 0.1 * k, end.y + 0.22 * k)]
-        BK.slab(a, key, [(y, z) for z, y in pts], -t, t)
+def _flame(a, end, d):
+    """Наконечник хвоста — язык пламени: круглая шишка ступенями (красная → оранжевая → жёлтая) и золотое острие."""
+    up = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    m = Matrix.Translation(end) @ up
+    C.blob(a, "main", (0.0, 0.0, 0.22), 0.4, 0.4, 0.36, n=4, matrix=m)
+    C.blob(a, "flame", (0.0, 0.0, 0.5), 0.3, 0.3, 0.28, n=3, matrix=m)
+    C.blob(a, "flameL", (0.0, 0.0, 0.72), 0.18, 0.18, 0.2, n=2, matrix=m)
+    a.frustum("spike", (-0.09, 0.09, -0.09, 0.09), (0.0, 0.0, 0.0, 0.0), 0.86, 1.18, bevel=0, matrix=m)
+    for s in (1, -1):  # боковые языки
+        a.frustum("flame", (-0.07, 0.07, -0.07, 0.07), (0.0, 0.0, 0.0, 0.0), 0.0, 0.34, bevel=0,
+                  matrix=m @ BK.at(s * 0.3, 0.0, 0.32, roll=s * 40.0))
 
 
-V = {"spike": "spike", "horn": "horn", "frill": "frill", "membrane": "membrane", "membraneD": "membraneD",
-     "claw": "claw", "brow_gem": True, "body_gems": False, "tail_tip": _flame}
+V = {"spike": "spike", "horn": "horn", "hornD": "hornD", "frill": "frill", "membrane": "membrane",
+     "membraneD": "membraneD", "claw": "claw", "tooth": "tooth", "patch": "patch", "brow_gem": True, "body_gems": False,
+     "tail_tip": _flame}
 RD.install(sys.modules[__name__], V)

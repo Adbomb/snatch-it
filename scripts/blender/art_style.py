@@ -98,7 +98,10 @@ def _face_coords(nt):
 def _ring_material(name, code, z0, ring=None):
     """Сплошной цвет + отдельные скруглённые квадраты-контуры D39 одной сеткой на весь объект (ряд по центру z0).
     ring — свои числа контура вместо RING (те же ключи); ring["core"] — доля ширины контура с полной глубиной
-    (профиль «полка с коротким скатом»: край чётче при той же ширине). Без core — прежний плавный профиль."""
+    (профиль «полка с коротким скатом»: край чётче при той же ширине). Без core — прежний плавный профиль.
+    ring["blocks"] = (клетка, контраст) — поверх цвета крупные блоки 3 близких оттенков (×1 ± контраст), сетка
+    выровнена по сетке контуров (клетка = шаг / 2 — блоки ровно по четвертям квадрата); ring["no_ring"] — только
+    блоки, без контуров (рога, шипы, щитки)."""
     ring = ring or RING
     mat = _flat_material(name, code)
     nt = mat.node_tree
@@ -106,6 +109,35 @@ def _ring_material(name, code, z0, ring=None):
     u, v, top = _face_coords(nt)
     step, inner = ring["step"], ring["size"] / 2 - ring["rad"]
     off_v = _math(nt, "SUBTRACT", step / 2, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, top), z0))
+    factor = 1.0
+    if ring.get("blocks"):
+        cell, contrast = ring["blocks"]
+        n = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"], n.inputs["Vector"])
+        side = _math(nt, "ADD", _math(nt, "MULTIPLY", _math(nt, "ROUND", n.outputs["X"]), 3.0),
+                     _math(nt, "MULTIPLY", _math(nt, "ROUND", n.outputs["Y"]), 5.0))
+        cv = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(_math(nt, "FLOOR", _math(nt, "DIVIDE", _math(nt, "ADD", u, step / 2), cell)), cv.inputs["X"])
+        nt.links.new(_math(nt, "FLOOR", _math(nt, "DIVIDE", _math(nt, "ADD", v, off_v), cell)), cv.inputs["Y"])
+        nt.links.new(_math(nt, "ADD", side, _math(nt, "MULTIPLY", top, 7.0)), cv.inputs["Z"])
+        wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
+        wn.noise_dimensions = "3D"
+        nt.links.new(cv.outputs["Vector"], wn.inputs["Vector"])
+        level = _math(nt, "MINIMUM", _math(nt, "FLOOR", _math(nt, "MULTIPLY", wn.outputs["Value"], 3.0)), 2.0)
+        factor = _math(nt, "ADD", 1.0, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", level, 1.0), contrast))
+    if ring.get("no_ring"):
+        shade = nt.nodes.new("ShaderNodeMixRGB")
+        shade.name = "RingShade"
+        shade.blend_type = "MULTIPLY"
+        shade.inputs["Fac"].default_value = 1.0
+        shade.inputs["Color1"].default_value = (*lin(code), 1)
+        if isinstance(factor, float):
+            shade.inputs["Color2"].default_value = (factor, factor, factor, 1)
+        else:
+            nt.links.new(factor, shade.inputs["Color2"])
+        nt.links.new(shade.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(shade.outputs["Color"], bsdf.inputs["Emission Color"])
+        return mat
     d2 = None
     for coord, off in ((u, step / 2), (v, off_v)):
         frac = _math(nt, "FRACT", _math(nt, "DIVIDE", _math(nt, "ADD", coord, off), step))
@@ -125,7 +157,8 @@ def _ring_material(name, code, z0, ring=None):
     shade.blend_type = "MULTIPLY"
     shade.inputs["Fac"].default_value = 1.0
     shade.inputs["Color1"].default_value = (*lin(code), 1)
-    nt.links.new(_math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", g, ring["dark"])), shade.inputs["Color2"])
+    nt.links.new(_math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", g, ring["dark"])), factor),
+                 shade.inputs["Color2"])
     nt.links.new(shade.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(shade.outputs["Color"], bsdf.inputs["Emission Color"])
     bump = nt.nodes.new("ShaderNodeBump")
@@ -260,9 +293,13 @@ class Art:
         self.group = None  # подвижная часть, к которой идут следующие детали (у предметов — одна, None)
         self.transform = None  # Matrix: сдвиг всех следующих деталей (поднять голову, не переписывая координаты)
         self.ring = None  # свои числа контура D39 для этого произведения (None — общий RING)
+        self.key_rings = {}  # свои числа контура/блоков отдельных ключей (paint(..., rings={...}))
 
     def paint(self, key, code, rings=False):
-        self.colors[key] = (code, rings)
+        """rings — True (общие числа self.ring) или свой словарь контура/блоков для этого ключа."""
+        if isinstance(rings, dict):
+            self.key_rings[key] = rings
+        self.colors[key] = (code, bool(rings))
 
     def paint_image(self, key, path, window, boost=1.0):
         """Изображение (картина) на гранях детали key: проекция спереди, окно (x0, x1, z0, z1) заполняется целиком
@@ -427,7 +464,8 @@ class Art:
             if key in self.images:
                 mats.append(_image_material(f"{self.name}_{key}", *self.images[key]))
             else:
-                mats.append(_ring_material(f"{self.name}_{key}", code, self.ring_z0, self.ring) if rings
+                mats.append(_ring_material(f"{self.name}_{key}", code, self.ring_z0, self.key_rings.get(key, self.ring))
+                            if rings
                             else _flat_material(f"{self.name}_{key}", code))
         whole = bmesh.new()
         owner = []  # номер детали у каждой грани итогового меша

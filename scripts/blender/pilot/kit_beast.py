@@ -121,7 +121,7 @@ def _build(M, pose):
     p = M.POSES[pose]
     col = D.collection()
     mb, chains, g, mh = rig(M, p)
-    part = D.part_factory(M.ID, M.PALETTE, M.RINGS)
+    part = D.part_factory(M.ID, M.PALETTE, M.RINGS, getattr(M, "BLOCKS", None))
     arts = []
 
     def add(name, transform, fn, *args):

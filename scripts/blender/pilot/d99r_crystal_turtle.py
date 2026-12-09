@@ -1,15 +1,16 @@
-"""Концепт по референсу владельца (2026-12-09), Epic: «Кристальная черепаха» (D99rCrystalTurtle).
+"""Концепт по референсу владельца (2026-12-09, v2 по замечаниям дизайнера), Epic: «Кристальная черепаха».
 
-Что делает: строит в текущей сцене Blender кристальную черепаху по референсу владельца в стиле наших боссов (D39) в
-позах idle, run_a, run_b, pov и gag. Морда (глаза, веки, брови) — из набора босса (boss_kit.py); сборка позы —
-kit_beast.py.
-По референсу: бирюзовые голова, шея и ноги-столбы с фиолетовыми квадратными пятнами, золотые квадратные ногти,
-бежевая челюсть-клюв; панцирь куполом ступенями — фиолетовые и бирюзовые щитки в золотых оправах, на щитках
-кристаллы (голубые и фиолетовые) в золотых шестигранных гнёздах, большой кристалл на макушке, золотой обод по краю
-панциря и бежевый пластрон; короткий хвостик.
+Что делает: строит в текущей сцене Blender кристальную черепаху (D99rCrystalTurtle) по референсу владельца в стиле
+наших боссов (D39: ступени, кольца, блоки 2–3 близких оттенков) в позах idle, run_a, run_b, pov и gag. Из набора
+босса (boss_kit.py) — только глаза, веки и брови, подогнанные под круглую голову; сборка позы — kit_beast.py.
+По референсу: высокий ровный шестигранный купол ступенями — макушка-шестиугольник и два пояса по шесть крупных
+чистых щитков, фиолетовые и бирюзовые через один, в золотых рамках; на щитках кристаллы (голубые и фиолетовые) в
+золотых шестигранных гнёздах, большой кристалл на макушке; широкий золотой обод с насечками; бежевый пластрон.
+Круглая черепашья голова на шее из-под панциря: купол ступенями, бежевая нижняя челюсть, фиолетовые пятна. Лапы —
+толстые столбики по углам панциря с фиолетовыми камнями и четырьмя золотыми когтями; короткий хвостик с кристаллом.
 Гэг «щёлк»: пасть открыта, голова вверх, передние ноги приподняты.
 Части (19): Body, Head, Jaw, Tail, EyelidL/R, BrowL/R + ноги 4 × 3. Правила — docs/CREATURE_QUALITY.md.
-Зависит от Blender, kit_beast.py, boss_kit.py, d39_limbs.py.
+Зависит от Blender, kit_beast.py, boss_kit.py, d39_limbs.py, d99_kit.py.
 """
 
 import math
@@ -20,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import boss_kit as BK  # noqa: E402
 import d39_limbs as L  # noqa: E402
+import d99_kit as D  # noqa: E402
 import kit_beast as KB  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
@@ -31,150 +33,173 @@ RARITY = "Epic"
 ZONE = 0
 NOTES = [
     "По референсу владельца (2026-12-09), в стиле наших боссов (D39): анатомия, цвета и детали — с референса.",
-    "Силуэт: сбоку — высокий купол панциря с кристаллами, голова-коробка на короткой шее, ноги-столбы; "
-    "спереди — голова под краем панциря, золотые ногти; сзади — купол, обод и хвостик.",
-    "Цвета: бирюзовое тело (кольца D39), фиолетовые и бирюзовые щитки, золото оправ и обода, голубые и фиолетовые "
-    "кристаллы, бежевые клюв и пластрон.",
-    "Набор: глаза с фиолетовой радужкой, веки, брови; кристаллы в оправах; квадратные пятна.",
+    "Силуэт: сбоку — высокий ровный купол с кристаллами на широком золотом ободе, круглая голова из-под панциря, "
+    "ноги-столбики; спереди — голова под ободом, золотые когти; сзади — купол, обод и хвостик.",
+    "Цвета: бирюзовое тело (кольца D39 и блоки оттенков), фиолетовые и бирюзовые щитки в золотых рамках, золото "
+    "гнёзд и обода, голубые и фиолетовые кристаллы, бежевые челюсть и пластрон.",
+    "Набор: глаза с фиолетовой радужкой, веки, брови — подогнаны под круглую голову.",
     "Гэг (поза gag): щёлк — пасть открыта, голова вверх, передние ноги приподняты.",
     "Сходство: проверить — не Torterra (там дерево), не Carbink; черепаха-сокровищница своя.",
 ]
-PALETTE = BK.palette("junk_magnet", main="4FB8A8", pattern="8A4FC8", light="E2C9A0", dark="1F3B3A", metal="E8B43A",
-                     gem="9FDBF5", iris="8A4FC8", shellP="8A4FC8", shellPL="A874E0", shellPD="4A2A6E", shellT="4FB8A8",
-                     shellTL="74D0C2", amethyst="B07CF0", amethystL="E4CCFF", ice="9ED8F5", iceL="E2F5FF",
-                     brow="1F3B3A", lash="1F3B3A", beak="E2C9A0", beakD="BFA27A", spot="8A4FC8")
+PALETTE = BK.palette("junk_magnet", main="62A6A4", mainL="74B8B4", mainD="4A8684", mainS="5A9A98", pattern="8A62B4",
+                     light="C8A878", lightD="AE8E62", dark="1E3434", metal="D8AA5C", metalL="ECC680", rim="9A7434",
+                     gem="A8D8EC", iris="7E4CB0", shellP="7E54AA", shellPL="8C62B8", shellPD="3E2A58",
+                     shellT="4F9694", shellTL="5CA4A0", amethyst="B48ADC", amethystL="E6D2FF", ice="A8D8EC",
+                     iceL="E8F6FF", brow="4A8684", lash="1E3434", beak="C8A878", beakD="A88A5E", spot="8A62B4",
+                     stone="9A6AC8", stoneL="D2B6F0", claw="D8AA5C")
 RINGS = BK.RINGS
+BLOCKS = {"cell": 0.3, "contrast": 0.1, "keys": {"shellP", "shellT", "shellPL", "shellTL", "metal", "metalL", "light",
+                                                  "beak", "claw", "mainL", "mainS"}}
 QUALITY = [
-    ("силуэт как на референсе", True, "купол с кристаллами, голова-коробка, ноги-столбы"),
-    ("морда из набора", True, "глаза, веки, брови; клюв своей формы"),
+    ("силуэт как на референсе", True, "высокий купол из шестиугольников, обод, круглая голова, ноги-столбики"),
+    ("морда из набора", True, "глаза, веки, брови — по форме головы"),
     ("цвета референса, 6", True, "бирюза, фиолетовый, золото, бежевый, голубой и аметистовый кристаллы"),
-    ("узор и украшения (Epic)", True, "щитки в золотых оправах, кристаллы в гнёздах, обод, пятна"),
+    ("узор и украшения (Epic)", True, "щитки в золотых рамках, кристаллы в гнёздах, обод с насечками, камни"),
     ("гэг меняет силуэт", True, "пасть открыта, голова вверх, передние ноги подняты"),
 ]
 
-K = 1.2
+K = 1.0
 DROP = 0.0
 BODY_C = Vector((0.0, 0.15, 1.3))
-NECK = Vector((0.0, -1.45, 1.3))
-HEAD_P = Vector((0.0, -1.8, 1.4))
-HEAD_S = 1.05
-JAW_HINGE = Vector((0.0, -1.75, 1.18))
-TAIL_ROOT = Vector((0.0, 1.85, 1.05))
-EYE_CAM = (0.0, -2.6, 1.6)
+NECK = Vector((0.0, -1.55, 1.25))
+HEAD_P = NECK
+HEAD_S = 1.0
+JAW_HINGE = Vector((0.0, -2.0, 1.2))
+TAIL_ROOT = Vector((0.0, 2.4, 1.0))
+EYE_CAM = (0.0, -3.1, 1.7)
 POV_PITCH = 10.0
 POV_LENS = 16.0
 
-FACE = BK.FaceLayout(front=-2.46, eye=(0.28, 1.62), eye_w=0.36, eye_h=0.64, brow=(0.02, 0.3), nose=(1.4, 0.3),
-                     nose_y=-2.5, mouth=(1.25, 0.6), mouth_y=-2.48, cheek=(0.5, 1.35, 0.2), cheek_y=-2.4)
-FACE_STYLE = {"eye_h": 0.64, "cut": 0.2, "round": False, "nose": None, "cheek": None, "lid_key": "mainS",
-              "brow_len": 1.3, "brow_thick": 0.24, "mouth": False}
+HEAD_C, HEAD_R, HEAD_N = (0.0, -2.3, 1.5), (0.62, 0.66, 0.52), 4
+_EYE_Z = 1.66
+FACE = BK.FaceLayout(front=D.blob_front(HEAD_C, HEAD_R, HEAD_N, _EYE_Z) - 0.01, eye=(0.3, _EYE_Z), eye_w=0.34,
+                     eye_h=0.8, brow=(0.02, 0.3), nose=(1.4, 0.3), nose_y=-2.9, mouth=(1.3, 0.6), mouth_y=-2.9,
+                     cheek=(0.4, 1.4, 0.2), cheek_y=-2.8)
+FACE_STYLE = {"eye_h": 0.8, "cut": 0.2, "round": False, "nose": None, "cheek": None, "lid_key": "mainD",
+              "brow_len": 1.0, "brow_thick": 0.18, "mouth": False}
 
 LEGS = {
-    "FL": (1.0, -0.85, 0.95, 0.38, 0.36, True),
-    "FR": (-1.0, -0.85, 0.95, 0.38, 0.36, True),
-    "BL": (1.0, 1.05, 0.95, 0.38, 0.36, False),
-    "BR": (-1.0, 1.05, 0.95, 0.38, 0.36, False),
+    "FL": (1.42, -1.05, 0.95, 0.62, 0.58, True),
+    "FR": (-1.42, -1.05, 0.95, 0.62, 0.58, True),
+    "BL": (1.42, 1.35, 0.95, 0.62, 0.58, False),
+    "BR": (-1.42, 1.35, 0.95, 0.62, 0.58, False),
 }
-YAW = 12.0
+YAW = 14.0
 ANK = 0.3
-SOLE = [(-0.46, -0.3), (0.38, -0.3)]
+SOLE = [(-0.62, -0.3), (0.4, -0.3)]
 SOLES = {n: SOLE for n in LEGS}
-TOE = (0.0, -0.46, -0.2)
+TOE = (0.0, -0.6, -0.2)
 
 _STAND = {"FL": (-0.04, ANK, 0.0), "FR": (0.0, ANK, 0.0), "BL": (0.04, ANK, 0.0), "BR": (0.02, ANK, 0.0)}
 POSES = {
-    "idle": {"lift": 0.0, "pitch": 0.0, "head": (-10.0, 0.0, 4.0), "look": (0.06, 0.0), "cover": 0.24,
+    "idle": {"lift": 0.48, "pitch": 0.0, "head": (24.0, 0.0, 3.0), "look": (0.06, 0.0), "cover": 0.12,
              "brow": "calm", "mouth": "smile", "jaw": 0.0, "tail": 0.0, "legs": _STAND},
-    "run_a": {"lift": -0.04, "pitch": 3.0, "head": (0.0, 6.0, 0.0), "look": (0.0, -0.04), "cover": 0.24,
+    "run_a": {"lift": 0.44, "pitch": 3.0, "head": (0.0, 6.0, 0.0), "look": (0.0, -0.04), "cover": 0.16,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "tail": -10.0,
               "legs": {"FR": (-0.3, ANK, 10.0), "BL": (-0.26, ANK, 8.0), "FL": (0.26, ANK + 0.1, -22.0),
                        "BR": (0.3, ANK + 0.1, -24.0)}},
-    "run_b": {"lift": 0.06, "pitch": -2.0, "head": (0.0, 2.0, 0.0), "look": (0.0, -0.04), "cover": 0.24,
+    "run_b": {"lift": 0.54, "pitch": -2.0, "head": (0.0, 2.0, 0.0), "look": (0.0, -0.04), "cover": 0.16,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "tail": 10.0,
               "legs": {"FR": (0.0, ANK, 0.0), "BL": (0.04, ANK, 0.0), "FL": (-0.16, 0.5, 20.0),
                        "BR": (0.16, 0.46, -20.0)}},
-    "gag": {"lift": 0.12, "pitch": -12.0, "head": (0.0, -24.0, 0.0), "look": (0.0, 0.14), "cover": 0.0,
-            "brow": "surprised", "mouth": "smile", "jaw": 30.0, "tail": 20.0,
+    "gag": {"lift": 0.6, "pitch": -12.0, "head": (0.0, -26.0, 0.0), "look": (0.0, 0.14), "cover": 0.0,
+            "brow": "surprised", "mouth": "smile", "jaw": 32.0, "tail": 20.0,
             "legs": {"FL": (-0.3, 0.62, 18.0), "FR": (-0.26, 0.56, 14.0), "BL": (0.12, ANK, 0.0),
                      "BR": (0.08, ANK, 0.0)}},
 }
 POSES["pov"] = POSES["run_a"]
 
-# ── Панцирь: купол ступенями, щитки в золотых оправах, кристаллы в гнёздах, обод и пластрон ─────────────────────
+# ── Панцирь: высокий ровный купол из крупных шестиугольников в золотых рамках, кристаллы в гнёздах, обод ────────
 
-SHELL_C, SHELL_R = Vector((0.0, 0.15, 1.05)), (1.5, 1.85, 1.45)
-# щитки: (угол от макушки θ°, азимут φ° (0 — вперёд), цвет, кристалл, размер)
-PLATES = [(0.0, 0.0, "shellT", "amethyst", 0.62)] + \
-    [(40.0, f, "shellP" if i % 2 == 0 else "shellT", "ice" if i % 2 == 0 else "amethyst", 0.6)
-     for i, f in enumerate(range(0, 360, 60))] + \
-    [(70.0, f, "shellT" if i % 2 == 0 else "shellP", None, 0.56) for i, f in enumerate(range(30, 390, 60))]
-
-
-def _surface(theta, phi):
-    """Точка и нормаль эллипсоида панциря; φ = 0 — вперёд (−y)."""
-    t, f = math.radians(theta), math.radians(phi)
-    rx, ry, rz = SHELL_R
-    u = Vector((math.sin(t) * math.sin(f), -math.sin(t) * math.cos(f), math.cos(t)))
-    p = SHELL_C + Vector((rx * u.x, ry * u.y, rz * u.z))
-    n = Vector((u.x / rx, u.y / ry, u.z / rz)).normalized()
-    return p, n
+SHELL_C = Vector((0.0, 0.15, 0.0))
+SY = 1.3  # вытянуть купол по длине
+# купол — шестигранная ступенчатая «пирамида»: макушка-шестиугольник и два пояса по 6 щитков-трапеций,
+# все грани плоские и стыкуются без щелей; (радиус шестиугольника, высота) снизу вверх
+HEX = [(1.86, 1.2), (1.56, 2.12), (0.78, 2.62)]
+GEMS = {0: ("ice", "amethyst"), 1: (None, "ice", None, "amethyst", None, "ice")}
 
 
-def _on(p, n):
-    """Оси детали на поверхности: z — по нормали."""
-    return Matrix.Translation(p) @ n.to_track_quat("Z", "Y").to_matrix().to_4x4()
+def _hex_pt(r, z, k):
+    """Вершина k шестиугольника радиуса r на высоте z (ребро смотрит вперёд), купол вытянут по y."""
+    ang = math.radians(60.0 * k + 30.0)
+    return Vector((r * math.sin(ang), SHELL_C.y - SY * r * math.cos(ang), z))
+
+
+def _plate_frame(corners):
+    """Оси плоского щитка: начало — центр, z — наружная нормаль, x — вдоль нижнего ребра."""
+    c = sum(corners, Vector()) / len(corners)
+    xa = (corners[1] - corners[0]).normalized()
+    n = xa.cross(corners[-1] - corners[0]).normalized()
+    if n.dot(c - Vector((0.0, SHELL_C.y, 1.0))) < 0:
+        n = -n
+    ya = n.cross(xa)
+    m = Matrix((xa, ya, n)).transposed().to_4x4()
+    m.translation = c
+    return m
+
+
+def _plate(a, corners, key, gem, big=False):
+    m = _plate_frame(corners)
+    inv = m.inverted()
+    pts = [(q.x, q.y) for q in (inv @ v for v in corners)]
+    a.prism(key, pts, -0.22, 0.0, axis="z", matrix=m)  # щиток
+    a.prism(key + "L", BK.scaled(pts, 0.74), 0.0, 0.05, axis="z", bevel=0, matrix=m)  # светлая середина
+    a.frame("metal", BK.scaled(pts, 1.0), 0.07, -0.02, 0.06, axis="z", bevel=0, matrix=m)  # золотая рамка
+    if gem:
+        r = 0.3 if big else 0.24
+        a.prism("metal", C.ngon(0.0, 0.0, r, n=6), 0.04, 0.16, axis="z", matrix=m)  # гнездо
+        a.frame("rim", C.ngon(0.0, 0.0, r + 0.01, n=6), 0.03, 0.15, 0.17, axis="z", bevel=0, matrix=m)
+        KB.crystal(a, gem, gem + "L", 0.46 if big else 0.36, 1.0 if big else 0.72, m=m @ BK.at(z=0.14))
 
 
 def body(a, p):
-    rx, ry, rz = SHELL_R
-    KB.dome(a, "shellPD", tuple(SHELL_C), rx * 0.92, ry * 0.92, rz * 0.92, n=5, z0=1.05)  # тёмные швы
-    # обод: золотая рамка по краю панциря и светлая кромка
-    ring = C.ngon(0.0, 0.15, 1.0, n=16, sy=ry / rx)
-    ring = [(x * (rx + 0.08), 0.15 + (y - 0.15) * (rx + 0.08)) for x, y in ring]
-    a.frame("metal", ring, 0.42, 0.82, 1.28, axis="z")
-    a.frame("rim", [(x * 1.005, 0.15 + (y - 0.15) * 1.005) for x, y in ring], 0.05, 0.98, 1.02, axis="z", bevel=0)
-    BK.oct_z(a, "beak", -1.2, 1.2, -1.4, 1.75, 0.4, 0.62, 0.9)  # пластрон
-    for y in (-0.7, 0.0, 0.7, 1.3):  # швы пластрона
-        a.box("beakD", -1.0, 1.0, y - 0.03, y + 0.03, 0.6, 0.63, bevel=0)
-    a.box("main", -0.5, 0.5, -1.7, -1.0, 0.85, 1.55)  # шея из-под панциря
-    for theta, phi, key, gem, r in PLATES:
-        pt, n = _surface(theta, phi)
-        m = _on(pt, n)
-        hexa = C.ngon(0.0, 0.0, r, n=6)
-        a.prism(key, hexa, -0.4, 0.06, axis="z", matrix=m)
-        a.prism(key + "L", C.ngon(0.0, 0.0, r * 0.72, n=6), 0.05, 0.09, axis="z", bevel=0, matrix=m)
-        a.frame("metal", C.ngon(0.0, 0.0, r * 0.62, n=6), 0.07, 0.08, 0.13, axis="z", bevel=0, matrix=m)
-        if gem:
-            a.prism("metal", C.ngon(0.0, 0.0, r * 0.4, n=6), 0.08, 0.18, axis="z", matrix=m)  # гнездо
-            big = theta == 0.0
-            KB.crystal(a, gem, gem + "L", 0.42 if big else 0.32, 0.9 if big else 0.6, m=m @ BK.at(z=0.16))
+    rings = [[_hex_pt(r, z, k) for k in range(6)] for r, z in HEX]
+    for band in range(2):  # два пояса щитков-трапеций, цвета через один (ровный порядок, как на референсе)
+        lo, hi = rings[band], rings[band + 1]
+        for k in range(6):
+            corners = [lo[k], lo[(k + 1) % 6], hi[(k + 1) % 6], hi[k]]
+            key = "shellP" if (k + band) % 2 == 0 else "shellT"
+            gem = GEMS[band][k % len(GEMS[band])]
+            _plate(a, corners, key, gem)
+    _plate(a, rings[2], "shellT", "amethyst", big=True)  # макушка
+    # внутренность купола: сплошной ступенчатый объём под щитками
+    C.blob(a, "shellPD", (0.0, SHELL_C.y, 1.2), 1.36, 1.36 * SY, 1.2, n=4, z0=1.2)
+    # обод: широкий золотой пояс по краю, насечки-сегменты и светлая кромка
+    r0, z0 = HEX[0]
+    ring = [(q.x * 1.12, SHELL_C.y + (q.y - SHELL_C.y) * 1.12) for q in (_hex_pt(r0, z0, k / 2) for k in range(12))]
+    a.frame("metal", ring, 0.56, 0.8, 1.3, axis="z")
+    a.frame("metalL", [(x * 1.004, SHELL_C.y + (y - SHELL_C.y) * 1.004) for x, y in ring], 0.08, 1.22, 1.26,
+            axis="z", bevel=0)
+    for x0, y0 in ring:  # насечки между сегментами
+        a.box("rim", x0 * 1.004 - 0.03, x0 * 1.004 + 0.03, y0 - 0.03, y0 + 0.03, 0.82, 1.21, bevel=0)
+    C.blob(a, "light", (0.0, SHELL_C.y, 1.0), 1.35, 1.35 * SY, 0.28, n=2, z1=1.05)  # пластрон
+    for y in (-0.6, 0.15, 0.9):  # швы пластрона
+        a.box("lightD", -1.0, 1.0, y - 0.03, y + 0.03, 0.71, 0.74, bevel=0)
+    C.blob(a, "main", (0.0, -1.5, 1.26), 0.5, 0.56, 0.38, n=3)  # шея из-под панциря
 
 
-# ── Голова: коробка, бежевый клюв, фиолетовые пятна ─────────────────────────────────────────────────────────────
+# ── Голова: круглый купол ступенями, бежевая нижняя челюсть, пятна ─────────────────────────────────────────────
 
 
 def head(a, p):
-    a.box("main", -0.52, 0.52, -2.46, -1.6, 1.25, 2.0)  # голова
-    a.box("main", -0.46, 0.46, -2.4, -1.65, 1.95, 2.08)  # темя ступенью
-    a.box("beak", -0.5, 0.5, -2.5, -1.85, 1.18, 1.38)  # верхний клюв
-    a.box("beakD", -0.48, 0.48, -2.52, -1.9, 1.16, 1.2, bevel=0)
-    for x, y, w in ((0.0, -2.1, 0.18), (0.26, -1.85, 0.1), (-0.3, -2.3, 0.08)):  # пятна на темени
-        a.box("spot", x - w, x + w, y - w, y + w, 2.08, 2.12, bevel=0)
+    C.blob(a, "main", HEAD_C, *HEAD_R, n=HEAD_N, cut=0.42)
+    C.blob(a, "main", (0.0, -1.8, 1.42), 0.5, 0.46, 0.44, n=3)  # затылок к шее
+    C.blob(a, "mainL", (0.0, -2.62, 1.34), 0.44, 0.34, 0.2, n=2)  # верхняя губа-клюв
     for s in (1, -1):
-        a.box("dark", *BK.sx(s, 0.1, 0.16), -2.47, -2.44, 1.46, 1.5, bevel=0)  # ноздри
-        a.box("spot", s * 0.52, s * 0.555, -1.95, -1.75, 1.45, 1.65, bevel=0)  # пятна на щеках
+        a.box("dark", *BK.sx(s, 0.1, 0.17), -2.97, -2.9, 1.46, 1.53, bevel=0)  # ноздри
+    for x, y, z, w in ((0.0, -2.4, 2.01, 0.13), (0.3, -2.1, 1.96, 0.09), (-0.34, -2.18, 1.94, 0.08)):  # пятна
+        a.box("spot", x - w, x + w, y - w, y + w, z - 0.03, z + 0.03, bevel=0)
 
 
 def jaw(a, p):
-    a.box("beak", -0.46, 0.46, -2.44, -1.75, 0.98, 1.2)
-    a.box("beakD", -0.4, 0.4, -2.36, -1.82, 1.19, 1.22, bevel=0)  # пасть
-    for x in (-0.3, -0.1, 0.1, 0.3):  # зубчатый край клюва
-        a.box("beak", x - 0.06, x + 0.06, -2.46, -2.4, 1.2, 1.27, bevel=0)
+    C.blob(a, "beak", (0.0, -2.42, 1.1), 0.52, 0.5, 0.18, n=2)  # нижняя челюсть
+    a.box("dark", -0.36, 0.36, -2.8, -2.1, 1.2, 1.23, bevel=0)  # пасть
 
 
 def _tail(a):
-    a.prism("main", [(-0.22, 0.0), (0.22, 0.0), (0.0, 0.6)], -0.15, 0.15, axis="z")
-    a.box("spot", -0.08, 0.08, 0.1, 0.26, 0.15, 0.18, bevel=0)
+    a.prism("main", [(-0.24, 0.0), (0.24, 0.0), (0.0, 0.62)], -0.16, 0.16, axis="z")
+    a.box("spot", -0.08, 0.08, 0.1, 0.26, 0.16, 0.19, bevel=0)
+    KB.crystal(a, "amethyst", "amethystL", 0.16, 0.32, m=BK.at(0.0, 0.34, 0.14, pitch=-30.0))
 
 
 def extra(add, g, mb, mh, p):
@@ -182,27 +207,32 @@ def extra(add, g, mb, mh, p):
     add("Tail", g @ mb @ Matrix.Translation(TAIL_ROOT) @ BK.at(pitch=p["tail"]), _tail)
 
 
-# ── Ноги-столбы: квадратные, с пятнами; ступня — плита с четырьмя золотыми ногтями ──────────────────────────────
+# ── Ноги-столбики: толстые, фиолетовые камни; ступня с четырьмя золотыми когтями ───────────────────────────────
 
 
 def upper(a, length, front):
-    L.limb(a, "main", length, 0.46, 0.44, tiers=2, sx=1.0, cut=0.2)
+    L.limb(a, "main", length, 0.5, 0.48, tiers=2, sx=1.0, cut=0.3)
 
 
 def lower(a, length, front):
-    L.limb(a, "main", length, 0.44, 0.44, tiers=2, cap=0.7, tail=0.0, sx=1.0, cut=0.2)
-    for s in (1, -1):  # квадратные пятна по бокам
-        a.box("spot", s * 0.44, s * 0.47, -0.12, 0.12, -length * 0.6 - 0.12, -length * 0.6 + 0.12, bevel=0)
+    L.limb(a, "main", length, 0.48, 0.48, tiers=2, cap=0.7, tail=0.0, sx=1.0, cut=0.3)
+    for s in (1, -1):  # фиолетовые камни по бокам и спереди
+        m = BK.at(s * 0.48, 0.0, -length * 0.55, yaw=s * 90.0)
+        a.box("stone", -0.13, 0.13, -0.05, 0.03, -0.13, 0.13, bevel=0.01, matrix=m)
+        a.box("stoneL", -0.09, -0.01, -0.06, -0.045, 0.01, 0.09, bevel=0, matrix=m)
+    a.box("stone", -0.1, 0.1, -0.52, -0.44, -length * 0.4 - 0.1, -length * 0.4 + 0.1, bevel=0.01)
 
 
 def foot(a, front, name):
-    a.box("main", -0.46, 0.46, -0.36, 0.38, -0.3, 0.06)
-    a.box("mainS", -0.42, 0.42, -0.32, 0.34, -0.31, -0.27, bevel=0)
-    for x in (-0.33, -0.11, 0.11, 0.33):  # четыре золотых ногтя-кубика
-        a.box("metal", x - 0.09, x + 0.09, -0.46, -0.3, -0.3, -0.12)
+    C.disc(a, "main", 0.0, -0.05, 0.5, -0.3, 0.06, n=8)
+    C.disc(a, "mainD", 0.0, -0.05, 0.47, -0.31, -0.26, n=8, bevel=0)
+    for i in range(4):  # четыре золотых когтя веером
+        yaw = (i - 1.5) * 26.0
+        a.prism("claw", [(-0.3, -0.42), (-0.1, -0.44), (-0.16, -0.62), (-0.3, -0.66)], -0.09, 0.09, axis="x",
+                bevel=0, matrix=Matrix.Rotation(math.radians(yaw), 4, "Z"))
 
 
-FACE_AT = KB.face_at(sys.modules[__name__], (0.0, -2.5, 1.55))
+FACE_AT = KB.face_at(sys.modules[__name__], (0.0, -2.9, 1.6))
 
 
 def build(pose="idle"):

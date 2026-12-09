@@ -39,11 +39,13 @@ NOTES = [
     "Гэг (поза gag): клич — клюв открыт, голова вверх, крылья распахнуты.",
     "Сходство: проверить — не Hippogriff Гарри Поттера (тот серый, без доспеха); золото с голубым — своё.",
 ]
-PALETTE = BK.palette("junk_magnet", main="DDA437", pattern="3D8ED6", light="F3E4C0", dark="3A2A1E", metal="F7CB42",
-                     gem="3FD8CF", iris="6A3A1C", beak="F2B630", beakD="C98A1E", claw="3A2A1E", feather="3D8ED6",
-                     featherL="6FB4EA", cream="F3E4C0", creamD="DCC79A", brow="8A5A1C", lash="3A2A1E",
-                     mainL="EDC05A", mainS="C9902E", mainD="A8741F")
+PALETTE = BK.palette("junk_magnet", main="C49A52", pattern="4C86B4", light="EADCB0", dark="2E2A28", metal="DDB862",
+                     metalL="EAC97A", rim="8E6A30", gem="5CD0CC", iris="6A3A1C", beak="D9AE58", beakD="B08638",
+                     claw="3A3430", feather="4C86B4", featherL="78AFD4", featherD="3A6C94", cream="DCCB98",
+                     creamD="C6B27E", brow="9B723C", lash="2E2A28", mainL="D6B66C", mainS="B08A48", mainD="9B723C")
 RINGS = BK.RINGS
+BLOCKS = {"cell": 0.3, "contrast": 0.12, "keys": {"cream", "creamD", "feather", "featherL", "featherD", "metal",
+                                                  "beak", "mainL"}}
 QUALITY = [
     ("силуэт как на референсе", True, "орлиная голова, крылья вверх-назад, львиный круп, хвост с кисточкой"),
     ("морда и лапы из набора", True, "глаза, веки, брови; птичьи лапы спереди, кошачьи сзади"),
@@ -55,9 +57,9 @@ QUALITY = [
 K = 0.95
 DROP = 0.0
 BODY_C = Vector((0.0, 0.2, 1.55))
-NECK = Vector((0.0, -1.0, 2.15))
-HEAD_P = Vector((0.0, -1.25, 2.4))
-HEAD_S = 1.22
+NECK = Vector((0.0, -1.0, 2.3))
+HEAD_P = Vector((0.0, -1.0, 2.0))
+HEAD_S = 1.36
 JAW_HINGE = Vector((0.0, -1.95, 2.42))
 TAIL_ROOT = Vector((0.0, 1.35, 1.75))
 WING_ROOT = (0.55, -0.5, 2.05)
@@ -65,19 +67,19 @@ EYE_CAM = (0.0, -2.0, 2.85)
 POV_PITCH = 10.0
 POV_LENS = 16.0
 
-FACE = BK.FaceLayout(front=-1.92, eye=(0.34, 2.86), eye_w=0.36, eye_h=0.66, brow=(0.02, 0.3), nose=(2.5, 0.3),
+FACE = BK.FaceLayout(front=-1.92, eye=(0.38, 3.0), eye_w=0.36, eye_h=0.68, brow=(0.02, 0.3), nose=(2.5, 0.3),
                      nose_y=-2.5, mouth=(2.3, 0.6), mouth_y=-2.48, cheek=(0.5, 2.5, 0.2), cheek_y=-1.9)
-FACE_STYLE = {"eye_h": 0.66, "cut": 0.16, "round": True, "nose": None, "cheek": None, "lid_key": "creamD",
-              "brow_len": 1.35, "brow_thick": 0.26, "mouth": False}
+FACE_STYLE = {"eye_h": 0.68, "cut": 0.16, "round": True, "nose": None, "cheek": None, "lid_key": "creamD",
+              "brow_len": 1.1, "brow_thick": 0.2, "mouth": False}
 
 LEGS = {
-    "FL": (0.56, -0.62, 1.2, 0.5, 0.5, True),
-    "FR": (-0.56, -0.62, 1.2, 0.5, 0.5, True),
-    "BL": (0.62, 0.95, 1.25, 0.5, 0.52, False),
-    "BR": (-0.62, 0.95, 1.25, 0.5, 0.52, False),
+    "FL": (0.56, -0.62, 1.38, 0.64, 0.62, True),
+    "FR": (-0.56, -0.62, 1.38, 0.64, 0.62, True),
+    "BL": (0.62, 0.95, 1.25, 0.64, 0.64, False),
+    "BR": (-0.62, 0.95, 1.25, 0.64, 0.64, False),
 }
 YAW = 8.0
-BIRD_K, PAW_K = 1.05, 0.74
+BIRD_K, PAW_K = 1.2, 0.8
 ANK_F, ANK_B = 0.3 * BIRD_K, 0.29 * PAW_K
 SOLES = {n: ([(-0.88 * BIRD_K, -0.3 * BIRD_K), (0.5 * BIRD_K, -0.3 * BIRD_K)] if n[0] == "F" else
              [(-0.84 * PAW_K, -0.29 * PAW_K), (0.3 * PAW_K, -0.29 * PAW_K)]) for n in LEGS}
@@ -85,17 +87,17 @@ TOE = (0.0, -0.7, -0.22)
 
 _STAND = {"FL": (-0.06, ANK_F, 0.0), "FR": (-0.02, ANK_F, 0.0), "BL": (0.08, ANK_B, 0.0), "BR": (0.04, ANK_B, 0.0)}
 POSES = {
-    "idle": {"lift": 0.0, "pitch": 0.0, "head": (-8.0, 0.0, 4.0), "look": (0.06, 0.0), "cover": 0.1,
+    "idle": {"lift": 0.26, "pitch": 0.0, "head": (-8.0, 0.0, 4.0), "look": (0.06, 0.0), "cover": 0.1,
              "brow": "angry", "mouth": "smile", "jaw": 0.0, "wing": (22.0, 0.0), "tail": 0.0, "legs": _STAND},
-    "run_a": {"lift": -0.05, "pitch": 4.0, "head": (0.0, 8.0, 0.0), "look": (0.0, -0.04), "cover": 0.12,
+    "run_a": {"lift": 0.21, "pitch": 4.0, "head": (0.0, 8.0, 0.0), "look": (0.0, -0.04), "cover": 0.12,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "wing": (30.0, -10.0), "tail": -14.0,
               "legs": {"FR": (-0.5, ANK_F, 14.0), "BL": (-0.4, ANK_B, 8.0), "FL": (0.4, ANK_F + 0.1, -30.0),
                        "BR": (0.5, ANK_B + 0.1, -32.0)}},
-    "run_b": {"lift": 0.1, "pitch": -2.0, "head": (0.0, 2.0, 0.0), "look": (0.0, -0.04), "cover": 0.12,
+    "run_b": {"lift": 0.36, "pitch": -2.0, "head": (0.0, 2.0, 0.0), "look": (0.0, -0.04), "cover": 0.12,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "wing": (30.0, 14.0), "tail": 10.0,
               "legs": {"FR": (0.0, ANK_F, 0.0), "BL": (0.05, ANK_B, 0.0), "FL": (-0.24, 0.7, 26.0),
                        "BR": (0.24, 0.66, -26.0)}},
-    "gag": {"lift": 0.0, "pitch": -8.0, "head": (0.0, -26.0, 0.0), "look": (0.0, 0.14), "cover": 0.0,
+    "gag": {"lift": 0.26, "pitch": -8.0, "head": (0.0, -26.0, 0.0), "look": (0.0, 0.14), "cover": 0.0,
             "brow": "surprised", "mouth": "smile", "jaw": 28.0, "wing": (62.0, 20.0), "tail": 22.0,
             "legs": {"FL": (-0.14, ANK_F, 0.0), "FR": (-0.1, ANK_F, 0.0), "BL": (0.16, ANK_B, 0.0),
                      "BR": (0.1, ANK_B, 0.0)}},
@@ -112,96 +114,121 @@ SH_W, HA_W = 0.86, 0.92
 
 
 def body(a, p):
-    BK.layered(a, "main", BODY, [(0.62, 1.0, 1.0), (0.76, 0.93, 0.88), (0.82, 0.84, 0.74)], (0.2, 1.55))
-    BK.layered(a, "main", SHOULDER, [(0.76, 1.0, 1.0), (SH_W, 0.92, 0.9)], (-0.65, 1.5))
-    BK.layered(a, "main", HAUNCH, [(0.8, 1.0, 1.0), (HA_W, 0.92, 0.9)], (0.95, 1.5))
-    BK.oct_z(a, "mainL", -0.5, 0.5, -0.9, 1.0, 0.2, 0.86, 0.98)  # брюхо
-    # кремовая грудь перьями: ступенчатые «чешуйки» сверху вниз (как на референсе — шейный пух)
-    for i, (z, w, y) in enumerate(((2.05, 0.62, -1.18), (1.82, 0.7, -1.3), (1.58, 0.62, -1.34))):
-        a.box("cream" if i % 2 == 0 else "creamD", -w, w, y - 0.1, y + 0.5, z - 0.28, z, bevel=0.04)
-        for x in (-w * 0.5, 0.0, w * 0.5):  # зубцы пуха вниз
-            a.box("cream", x - 0.12, x + 0.12, y - 0.11, y + 0.1, z - 0.4, z - 0.27, bevel=0.02)
+    C.blob(a, "main", (0.0, 0.3, 1.58), 0.7, 1.05, 0.56, n=4, cut=0.3)  # львиное тело
+    for sx in (1, -1):
+        C.blob(a, "main", (sx * 0.56, 0.92, 1.56), 0.4, 0.56, 0.62, n=3, cut=0.3)  # бедро
+        C.blob(a, "main", (sx * 0.56, -0.6, 1.62), 0.4, 0.48, 0.6, n=3, cut=0.3)  # плечо
+    C.blob(a, "cream", (0.0, -1.0, 2.0), 0.62, 0.55, 0.62, n=4, cut=0.3)  # грудь
+    # кремовые перья слоями: ряды «чешуек» с зубчатым нижним краем от шеи к нагруднику
+    for i in range(3):
+        z, w, y = 2.45 - i * 0.28, 0.62 - i * 0.04, -1.5 + i * 0.03
+        key = "cream" if i % 2 == 0 else "creamD"
+        a.box(key, -w, w, y, y + 0.5, z - 0.22, z, bevel=0.03)
+        n = 4
+        for k in range(n):  # зубцы пера вниз
+            x = -w + (k + 0.5) * 2 * w / n
+            a.box(key, x - w / n + 0.02, x + w / n - 0.02, y - 0.02, y + 0.42, z - 0.36, z - 0.2, bevel=0.02)
     # нагрудник: золотая пластина с кантом и бирюзовым ромбом
-    m = BK.at(0.0, -1.42, 1.25)
-    a.prism("metal", [(-0.5, 0.0), (0.5, 0.0), (0.56, 0.3), (0.0, 0.5), (-0.56, 0.3)], 0.0, 0.14, axis="y",
-            matrix=m @ BK.at(z=-0.18))
-    a.frame("rim", [(-0.5, 0.0), (0.5, 0.0), (0.56, 0.3), (0.0, 0.5), (-0.56, 0.3)], 0.05, -0.02, 0.1, axis="y",
-            bevel=0, matrix=m @ BK.at(z=-0.18))
-    BK.gem(a, 0.13, "diamond", m=BK.at(0.0, -1.43, 1.2))
-    for x in (-0.54, -0.27, 0.0, 0.27, 0.54):  # голубой мех зубцами под нагрудником (как на референсе)
-        a.box("feather", x - 0.13, x + 0.13, -1.38, -0.9, 0.92, 1.12, bevel=0.02)
-        a.box("featherL", x - 0.08, x + 0.08, -1.36, -1.0, 0.84, 0.94, bevel=0.02)
-    for s in (1, -1):  # наплечники с ромбами и голубой мех под ними; ряды узора на бёдрах
-        mp = BK.at(s * (SH_W + 0.02), -0.62, 1.62, yaw=s * 90.0)
-        a.prism("metal", BK.regular_oct(0.0, 0.0, 0.42), -0.06, 0.08, axis="y", matrix=mp)
-        a.frame("rim", BK.regular_oct(0.0, 0.0, 0.42), 0.05, -0.08, 0.04, axis="y", bevel=0, matrix=mp)
-        BK.gem(a, 0.12, "diamond", m=mp @ BK.at(y=-0.06))
-        for k in range(4):  # голубой мех зубцами под наплечником
-            y = -0.98 + k * 0.24
-            a.box("feather", s * SH_W - 0.06, s * SH_W + 0.06, y, y + 0.22, 1.05, 1.3, bevel=0.02)
-            a.box("feather", s * SH_W - 0.05, s * SH_W + 0.05, y + 0.04, y + 0.18, 0.92, 1.06, bevel=0.02)
-        BK.rows(a, "mainS", w=0.6, h=0.4, nx=2, ny=2, r=0.06, m=BK.at(s * HA_W, 0.95, 1.55, yaw=s * 90.0))
-    BK.edge(a, ("metal", "pattern"), length=1.0, h=0.12, m=BK.at(0.0, -0.25, 2.16, pitch=-90.0, yaw=90.0))
+    plate = [(-0.62, 0.0), (0.62, 0.0), (0.7, 0.36), (0.0, 0.62), (-0.7, 0.36)]
+    m = BK.at(0.0, -1.48, 1.12)
+    a.prism("metal", plate, 0.0, 0.18, axis="y", matrix=m)
+    a.frame("rim", plate, 0.06, -0.02, 0.12, axis="y", bevel=0, matrix=m)
+    a.prism("metalL", BK.scaled(plate, 0.7, 0.0, 0.3), -0.03, 0.0, axis="y", bevel=0, matrix=m)
+    BK.gem(a, 0.19, "diamond", m=BK.at(0.0, -1.52, 1.42))
+    for x in (-0.56, -0.28, 0.0, 0.28, 0.56):  # голубой мех зубцами под нагрудником
+        a.box("feather", x - 0.14, x + 0.14, -1.44, -0.9, 0.86, 1.14, bevel=0.02)
+        a.box("featherL", x - 0.09, x + 0.09, -1.42, -1.0, 0.76, 0.88, bevel=0.02)
+    for sx in (1, -1):  # наплечники с ромбами и голубой мех под ними
+        mp = BK.at(sx * 0.98, -0.6, 1.66, yaw=sx * 90.0)
+        a.prism("metal", BK.regular_oct(0.0, 0.0, 0.5), -0.06, 0.1, axis="y", matrix=mp)
+        a.frame("rim", BK.regular_oct(0.0, 0.0, 0.5), 0.06, -0.08, 0.06, axis="y", bevel=0, matrix=mp)
+        BK.gem(a, 0.16, "diamond", m=mp @ BK.at(y=-0.08))
+        for k in range(4):
+            y = -1.0 + k * 0.24
+            a.box("feather", sx * 0.92 - 0.07, sx * 0.92 + 0.07, y, y + 0.22, 1.0, 1.24, bevel=0.02)
+        BK.rows(a, "mainS", w=0.6, h=0.4, nx=2, ny=2, r=0.06, m=BK.at(sx * 0.97, 0.95, 1.55, yaw=sx * 90.0))
 
 
 # ── Голова орла: кремовые перья, крючковатый клюв, шлем-обруч с ромбом, перья-рога, голубой затылок ─────────────
 
 
 def head(a, p):
-    a.box("cream", -0.58, 0.58, -1.92, -0.95, 2.3, 3.2)  # череп
+    a.box("cream", -0.58, 0.58, -1.92, -0.95, 2.3, 3.32)  # череп
     BK.oct_y(a, "cream", -0.64, 0.64, 2.4, 3.0, 0.16, -1.8, -1.05)  # скулы
     for s in (1, -1):  # перья щёк ступенями назад-вниз
         for i in range(3):
             z = 2.6 - i * 0.22
             a.box("cream" if i % 2 else "creamD", s * 0.58, s * (0.7 - i * 0.03), -1.6 + i * 0.12, -0.95, z - 0.2, z,
                   bevel=0.02)
+    for s in (1, -1):  # голубая полоса перьев за глазом, как на референсе
+        a.box("feather", s * 0.56, s * 0.61, -1.7, -1.05, 2.78, 2.94, bevel=0.01)
+        a.box("featherL", s * 0.56, s * 0.6, -1.5, -1.05, 2.94, 3.04, bevel=0.01)
     # голубой затылок: перья назад
     for i, (z, ln) in enumerate(((3.05, 0.55), (2.8, 0.62), (2.55, 0.5))):
         a.box("feather" if i % 2 == 0 else "featherL", -0.5, 0.5, -1.0, -1.0 + ln, z - 0.2, z, bevel=0.03)
     # клюв: верхняя часть — клин вперёд с крючком вниз, полоса у основания
-    beak = [(2.8, -1.9), (2.8, -2.12), (2.66, -2.38), (2.42, -2.5), (2.2, -2.46), (2.3, -2.34), (2.44, -1.9)]
-    a.prism("beak", beak, -0.24, 0.24, axis="x")
-    a.prism("beak", [(2.8, -1.9), (2.8, -2.08), (2.6, -2.14), (2.44, -1.9)], -0.3, 0.3, axis="x")  # основание
-    a.prism("beakD", [(2.3, -2.34), (2.2, -2.46), (2.27, -2.48), (2.36, -2.38)], -0.25, 0.25, axis="x", bevel=0)
-    a.box("beakD", -0.32, 0.32, -1.98, -1.88, 2.42, 2.84, bevel=0)  # восковица
+    beak = [(2.82, -1.9), (2.82, -2.22), (2.68, -2.52), (2.44, -2.68), (2.12, -2.64), (2.26, -2.46), (2.42, -1.9)]
+    a.prism("beak", beak, -0.3, 0.3, axis="x")
+    a.prism("beak", [(2.82, -1.9), (2.82, -2.12), (2.6, -2.18), (2.42, -1.9)], -0.36, 0.36, axis="x")  # основание
+    a.prism("beakD", [(2.26, -2.46), (2.12, -2.64), (2.2, -2.68), (2.34, -2.54)], -0.31, 0.31, axis="x", bevel=0)
+    a.box("beakD", -0.38, 0.38, -1.98, -1.88, 2.4, 2.86, bevel=0)  # восковица
     for s in (1, -1):
-        a.box("dark", *BK.sx(s, 0.06, 0.13), -2.2, -2.12, 2.74, 2.8, bevel=0)  # ноздри
+        a.box("dark", *BK.sx(s, 0.08, 0.16), -2.24, -2.14, 2.76, 2.83, bevel=0)  # ноздри
     # шлем-обруч: золотой край над глазами, ромб на лбу, два пера-рога
-    a.box("metal", -0.62, 0.62, -1.98, -1.85, 3.12, 3.3)
-    a.box("rim", -0.6, 0.6, -2.0, -1.97, 3.14, 3.18, bevel=0)
-    a.prism("metal", [(-0.24, 3.1), (0.24, 3.1), (0.0, 3.6)], -1.98, -1.86, axis="y")
-    BK.gem(a, 0.12, "diamond", m=BK.at(0.0, -1.99, 3.33))
+    a.box("metal", -0.64, 0.64, -1.98, -1.0, 3.28, 3.46)
+    a.box("rim", -0.62, 0.62, -2.0, -1.97, 3.3, 3.34, bevel=0)
+    a.prism("metal", [(-0.28, 3.26), (0.28, 3.26), (0.0, 3.8)], -2.0, -1.86, axis="y")
+    a.frame("rim", [(-0.28, 3.26), (0.28, 3.26), (0.0, 3.8)], 0.04, -2.02, -1.98, axis="y", bevel=0)
+    BK.gem(a, 0.14, "diamond", m=BK.at(0.0, -2.01, 3.46))
     for s in (1, -1):
-        for i, (q0, q1, w) in enumerate((((0.4, -1.55, 3.15), (0.5, -1.4, 3.75), 0.26),
-                                          ((0.5, -1.4, 3.75), (0.56, -1.2, 4.05), 0.16))):
+        for i, (q0, q1, w) in enumerate((((0.4, -1.55, 3.3), (0.5, -1.4, 3.85), 0.26),
+                                          ((0.5, -1.4, 3.85), (0.56, -1.2, 4.12), 0.16))):
             BK.bar(a, "metal", Vector((s * q0[0], q0[1], q0[2])), Vector((s * q1[0], q1[1], q1[2])), w)
-        BK.bar(a, "feather", Vector((s * 0.5, -1.3, 3.1)), Vector((s * 0.62, -1.05, 3.55)), 0.16)
+        BK.bar(a, "feather", Vector((s * 0.5, -1.3, 3.24)), Vector((s * 0.62, -1.05, 3.7)), 0.16)
 
 
 def jaw(a, p):
     """Нижняя часть клюва (открывается в гэге) и тёмная пасть."""
-    a.prism("beakD", [(2.44, -1.9), (2.4, -2.26), (2.3, -2.32), (2.24, -2.2), (2.26, -1.9)], -0.2, 0.2, axis="x")
-    a.box("dark", -0.22, 0.22, -2.3, -1.95, 2.42, 2.45, bevel=0)
+    a.prism("beakD", [(2.42, -1.9), (2.38, -2.36), (2.28, -2.42), (2.2, -2.28), (2.22, -1.9)], -0.26, 0.26, axis="x")
+    a.box("dark", -0.28, 0.28, -2.4, -1.95, 2.4, 2.43, bevel=0)
 
 
 # ── Крылья: золотая кость по переднему краю, перья рядами — голубые у основания, золотые на концах ──────────────
 
 ARM = [(0.0, 0.0), (0.1, 0.9), (0.55, 1.75), (1.1, 2.15)]  # (y назад, z вверх)
-PRIMARY = [(0.15, 0.6, 0.85), (0.3, 1.0, 1.05), (0.45, 1.35, 1.3), (0.62, 1.65, 1.5), (0.85, 1.92, 1.6),
-           (1.1, 2.12, 1.55)]  # (y, z основания на кости, длина пера)
+
+
+def _arm_at(t):
+    """Точка на кости крыла, t от 0 (плечо) до 1 (запястье)."""
+    seg = [(Vector((0.0, *q0)), Vector((0.0, *q1))) for q0, q1 in zip(ARM, ARM[1:])]
+    lens = [(q1 - q0).length for q0, q1 in seg]
+    d = t * sum(lens)
+    for (q0, q1), ln in zip(seg, lens):
+        if d <= ln:
+            return q0.lerp(q1, d / ln)
+        d -= ln
+    return seg[-1][1]
+
+
+def _feather(a, key, b0, d, ln, w, h):
+    """Перо: брусок назад и ступенчатый кончик (уже и короче)."""
+    BK.bar(a, key, b0, b0 + d * ln, w, h)
+    BK.bar(a, key, b0 + d * (ln - 0.02), b0 + d * (ln + 0.14), w * 0.8, h * 0.55)
 
 
 def wing(a, p, s):
-    for (y0, z0), (y1, z1) in zip(ARM, ARM[1:]):
-        BK.bar(a, "metal", Vector((0.0, y0, z0)), Vector((0.0, y1, z1)), 0.26, 0.2)
-    for i, (y, z, ln) in enumerate(PRIMARY):
-        d = Vector((0.0, 1.0, -0.08 + i * 0.05)).normalized()
-        b0 = Vector((0.0, y, z))
-        mid = b0 + d * ln * 0.5
-        BK.bar(a, "feather", b0, mid, 0.08, 0.26)
-        BK.bar(a, "metal", mid - d * 0.02, b0 + d * ln, 0.07, 0.26)
-        BK.bar(a, "featherL", b0 - Vector((0.0, 0.0, 0.1)), b0 + d * ln * 0.3 - Vector((0.0, 0.0, 0.1)), 0.1, 0.2)
-    a.box("mainS", -0.12, 0.12, -0.1, 0.25, -0.15, 0.25)  # плечо крыла
+    for (y0, z0), (y1, z1) in zip(ARM, ARM[1:]):  # кость — толстый золотой брус по переднему краю
+        BK.bar(a, "metal", Vector((0.0, y0, z0)), Vector((0.0, y1, z1)), 0.3, 0.24)
+    n = 9
+    for i in range(n):  # три слоя перьев рядами: длинные золотые, голубые кроющие, светлые у кости
+        t = 0.12 + 0.88 * i / (n - 1)
+        b0 = _arm_at(t) - Vector((0.0, 0.0, 0.08))
+        d = Vector((0.0, 1.0, -0.1 + 0.08 * t)).normalized()
+        ln = 0.7 + 1.1 * t
+        _feather(a, "mainL" if i % 2 else "metal", b0, d, ln, 0.08, 0.24)
+        _feather(a, "feather" if i % 2 else "featherD", b0 + Vector((0.0, 0.02, 0.0)), d, ln * 0.58, 0.14, 0.24)
+        _feather(a, "featherL", b0 + Vector((0.0, 0.04, 0.0)), d, ln * 0.28, 0.2, 0.22)
+    a.box("mainS", -0.14, 0.14, -0.1, 0.25, -0.15, 0.25)  # плечо крыла
 
 
 def wing_matrix(g, mb, p, s):
@@ -242,20 +269,20 @@ def upper(a, length, front):
 
 def lower(a, length, front):
     if front:  # птичья голень: уже, с поперечными щитками
-        L.limb(a, "beak", length, 0.28, 0.26, tiers=2, cap=0.7, tail=0.0, sx=0.95)
+        L.limb(a, "main", length, 0.34, 0.32, tiers=2, cap=0.7, tail=0.0, sx=0.95)
         for k in range(4):  # голубая «манжета» перьев на локте
             ang = math.radians(45.0 + 90.0 * k)
             a.box("feather", -0.12, 0.12, -0.12, 0.12, -0.04, 0.2, bevel=0.02,
                   matrix=Matrix.Rotation(ang, 4, "Z") @ Matrix.Translation((0.0, -0.26, 0.0)))
         for z in (-0.18, -0.36):
-            a.box("beakD", -0.27, 0.27, -0.3, -0.24, z - 0.05, z, bevel=0)
+            a.box("mainD", -0.33, 0.33, -0.36, -0.3, z - 0.05, z, bevel=0)
     else:
         L.limb(a, "main", length, 0.36, 0.34, tiers=2, cap=0.7, tail=0.0, sx=0.92)
 
 
 def foot(a, front, name):
     if front:
-        BK.bird_foot(a, key="beak", stripe="beakD", claw="claw", m=BK.at(k=BIRD_K))
+        BK.bird_foot(a, key="main", stripe="mainD", claw="claw", m=BK.at(k=BIRD_K))
     else:
         BK.paw_cat(a, toes=4, claws=True, key="main", toe="mainL", groove="mainD", pad="mainD", claw="claw",
                    m=BK.at(k=PAW_K))

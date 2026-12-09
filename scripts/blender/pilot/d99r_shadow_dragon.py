@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boss_kit as BK  # noqa: E402
 import kit_beast as KB  # noqa: E402
 import ref_dragon as RD  # noqa: E402
+from mathutils import Matrix  # noqa: E402
 
 ID = "D99rShadowDragon"
 NAME_RU = "Теневой дракон"
@@ -34,11 +35,12 @@ NOTES = [
     "Гэг (поза gag): рык — светящаяся пасть открыта, крылья распахнуты, голова вверх.",
     "Сходство: проверить — не Ender Dragon (не чёрный и длинный, а пухлый на четырёх с кристаллами).",
 ]
-PALETTE = BK.palette("junk_mazut", main="3E3550", pattern="5E4A80", light="7A6498", dark="1E1A28", metal="B57BEA",
-                     gem="B57BEA", spike="B57BEA", horn="C894F2", frill="9A6AD6", frillD="7A50B8",
-                     membrane="8E5CC8", membraneD="B57BEA", claw="B57BEA", neonEye="E27CFF", neonIris="F7D6FF",
-                     neonIrisD="E9A8FF", pupil="FFFFFF", neonTooth="F2A6FF", neonMouth="C860F0", brow="241E30",
-                     lash="1E1A28", gemL="EAD2FF", crystal="B57BEA", crystalL="E6CCFF")
+PALETTE = BK.palette("junk_mazut", main="2E2638", mainL="3C3249", mainD="1C1726", mainS="282131", pattern="3C3249",
+                     light="6E5A86", lightD="584870", dark="16121E", metal="A866D0", gem="B070D8", gemL="EAD2FF",
+                     spike="9A58C4", horn="A866D0", hornL="E2C2FF", hornD="7A44A0", frill="7E4AA8", membrane="6A3A8E",
+                     membraneD="3A2A50", claw="B07CD8", patch="4A3E5C", neonEye="E070FF", neonIris="FAD8FF",
+                     neonIrisD="EBA8FF", pupil="FFFFFF", neonTooth="F08CFF", neonMouth="C056F0", brow="1E1828",
+                     lash="16121E", crystal="A866D0", crystalL="E2C2FF", rim="5A3478")
 RINGS = BK.RINGS
 QUALITY = [
     ("силуэт как на референсе", True, "грудь, шея вверх, рога, крылья, хвост с кристаллом"),
@@ -47,18 +49,22 @@ QUALITY = [
     ("узор и украшения (Epic)", True, "чешуя рядами, щитки; кристаллы на плечах, бёдрах и хвосте"),
     ("гэг меняет силуэт", True, "крылья распахнуты, пасть открыта, голова вверх"),
 ]
-FACE_STYLE = {"eye_h": 0.72, "cut": 0.14, "round": False, "nose": None, "cheek": None, "lid_key": "mainS",
-              "brow_len": 1.5, "brow_thick": 0.3, "mouth": False, "white_key": "neonEye", "iris_key": "neonIris"}
+FACE_STYLE = {"eye_h": 0.74, "cut": 0.2, "round": False, "nose": None, "cheek": None, "lid_key": "mainD",
+              "brow_len": 1.7, "brow_thick": 0.36, "mouth": False, "white_key": "neonEye", "iris_key": "neonIris"}
 
 
-def _crystal_tip(a, end):
-    """Большой кристалл на конце хвоста, наклонён назад; у основания — два малых."""
-    KB.crystal(a, "crystal", "crystalL", 0.42, 1.0, m=BK.at(end.x, end.y, end.z - 0.1, pitch=-18.0))
-    for s in (1, -1):
-        KB.crystal(a, "crystal", "crystalL", 0.2, 0.42, m=BK.at(s * 0.16, end.y + 0.05, end.z - 0.12, roll=s * 30.0))
+def _crystal_tip(a, end, d):
+    """Большой кристалл на конце хвоста по оси хвоста; у основания — три малых."""
+    up = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    m = Matrix.Translation(end) @ up
+    a.box("mainS", -0.2, 0.2, -0.2, 0.2, -0.1, 0.12, matrix=m)  # гнездо
+    KB.crystal(a, "crystal", "crystalL", 0.46, 1.1, m=m @ BK.at(z=0.05))
+    for k in range(3):
+        KB.crystal(a, "crystal", "crystalL", 0.2, 0.46, m=m @ BK.at(yaw=k * 120.0) @ BK.at(0.0, -0.2, 0.0, pitch=30.0))
 
 
-V = {"spike": "spike", "horn": "horn", "frill": "frill", "membrane": "membrane", "membraneD": "membraneD",
-     "claw": "claw", "brow_gem": False, "body_gems": True, "tail_tip": _crystal_tip, "tooth": "neonTooth",
-     "mouth": "neonMouth", "mouth_line": "neonMouth"}
+V = {"spike": "spike", "horn": "horn", "hornD": "hornD", "frill": "frill", "membrane": "membrane",
+     "membraneD": "membraneD", "claw": "claw", "patch": "patch", "brow_gem": False, "body_gems": True,
+     "tail_tip": _crystal_tip, "tooth": "neonTooth", "mouth": "neonMouth",
+     "horn_crystal": True, "mouth_glow": True}
 RD.install(sys.modules[__name__], V)
