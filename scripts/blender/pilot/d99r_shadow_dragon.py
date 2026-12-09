@@ -11,6 +11,7 @@
 Зависит от Blender, ref_dragon.py, kit_beast.py, boss_kit.py.
 """
 
+import copy
 import os
 import sys
 
@@ -39,7 +40,7 @@ PALETTE = BK.palette("junk_mazut", main="2E2638", mainL="3C3249", mainD="1C1726"
                      light="6E5A86", lightD="584870", dark="16121E", metal="A866D0", gem="B070D8", gemL="EAD2FF",
                      spike="9A58C4", horn="A866D0", hornL="E2C2FF", hornD="7A44A0", frill="7E4AA8", membrane="6A3A8E",
                      membraneD="3A2A50", claw="B07CD8", patch="4A3E5C", neonEye="E070FF", neonIris="FAD8FF",
-                     neonIrisD="EBA8FF", pupil="FFFFFF", neonTooth="F08CFF", neonMouth="C056F0", brow="1E1828",
+                     neonIrisD="EBA8FF", pupil="FFFFFF", tooth="C4B4D6", neonMouth="C056F0", brow="1E1828",
                      lash="16121E", crystal="A866D0", crystalL="E2C2FF", rim="5A3478")
 RINGS = BK.RINGS
 QUALITY = [
@@ -65,6 +66,10 @@ def _crystal_tip(a, end, d):
 
 V = {"spike": "spike", "horn": "horn", "hornD": "hornD", "frill": "frill", "membrane": "membrane",
      "membraneD": "membraneD", "claw": "claw", "patch": "patch", "brow_gem": False, "body_gems": True,
-     "tail_tip": _crystal_tip, "tooth": "neonTooth", "mouth": "neonMouth",
+     "tail_tip": _crystal_tip, "tooth": "tooth", "mouth": "neonMouth",
      "horn_crystal": True, "mouth_glow": True}
+POSES = copy.deepcopy(RD.POSES)  # пасть приоткрыта — видно свечение внутри
+for _name, _jaw in (("idle", 14.0), ("run_a", 16.0), ("run_b", 16.0)):
+    POSES[_name]["jaw"] = _jaw
+POSES["pov"] = POSES["run_a"]
 RD.install(sys.modules[__name__], V)

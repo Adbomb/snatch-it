@@ -66,16 +66,16 @@ HEAD_P = NECK
 HEAD_S = 1.0
 JAW_HINGE = Vector((0.0, -2.0, 1.2))
 TAIL_ROOT = Vector((0.0, 2.4, 1.0))
-EYE_CAM = (0.0, -3.1, 1.7)
+EYE_CAM = (0.0, -3.4, 1.85)
 POV_PITCH = 10.0
 POV_LENS = 16.0
 
-HEAD_C, HEAD_R, HEAD_N = (0.0, -2.3, 1.5), (0.62, 0.66, 0.52), 4
-_EYE_Z = 1.66
-FACE = BK.FaceLayout(front=D.blob_front(HEAD_C, HEAD_R, HEAD_N, _EYE_Z) - 0.01, eye=(0.3, _EYE_Z), eye_w=0.34,
-                     eye_h=0.8, brow=(0.02, 0.3), nose=(1.4, 0.3), nose_y=-2.9, mouth=(1.3, 0.6), mouth_y=-2.9,
+HEAD_C, HEAD_R, HEAD_N = (0.0, -2.12, 1.58), (0.56, 0.56, 0.5), 4
+_EYE_Z = 1.84
+FACE = BK.FaceLayout(front=D.blob_front(HEAD_C, HEAD_R, HEAD_N, _EYE_Z) - 0.01, eye=(0.3, _EYE_Z), eye_w=0.3,
+                     eye_h=0.62, brow=(0.02, 0.3), nose=(1.4, 0.3), nose_y=-3.2, mouth=(1.3, 0.6), mouth_y=-3.2,
                      cheek=(0.4, 1.4, 0.2), cheek_y=-2.8)
-FACE_STYLE = {"eye_h": 0.8, "cut": 0.2, "round": False, "nose": None, "cheek": None, "lid_key": "mainD",
+FACE_STYLE = {"eye_h": 0.62, "cut": 0.2, "round": False, "nose": None, "cheek": None, "lid_key": "mainD",
               "brow_len": 1.0, "brow_thick": 0.18, "mouth": False}
 
 LEGS = {
@@ -182,18 +182,20 @@ def body(a, p):
 
 
 def head(a, p):
-    C.blob(a, "main", HEAD_C, *HEAD_R, n=HEAD_N, cut=0.42)
+    C.blob(a, "main", HEAD_C, *HEAD_R, n=HEAD_N, cut=0.42)  # череп
     C.blob(a, "main", (0.0, -1.8, 1.42), 0.5, 0.46, 0.44, n=3)  # затылок к шее
-    C.blob(a, "mainL", (0.0, -2.62, 1.34), 0.44, 0.34, 0.2, n=2)  # верхняя губа-клюв
+    C.blob(a, "main", (0.0, -2.72, 1.42), 0.46, 0.56, 0.3, n=3, cut=0.35)  # продолговатая морда вперёд
+    C.blob(a, "mainL", (0.0, -2.92, 1.28), 0.42, 0.4, 0.14, n=2)  # верхняя губа светлее
     for s in (1, -1):
-        a.box("dark", *BK.sx(s, 0.1, 0.17), -2.97, -2.9, 1.46, 1.53, bevel=0)  # ноздри
-    for x, y, z, w in ((0.0, -2.4, 2.01, 0.13), (0.3, -2.1, 1.96, 0.09), (-0.34, -2.18, 1.94, 0.08)):  # пятна
+        a.box("dark", *BK.sx(s, 0.08, 0.15), -3.29, -3.22, 1.5, 1.57, bevel=0)  # ноздри на кончике морды
+    for x, y, z, w in ((0.0, -2.2, 2.09, 0.13), (0.3, -1.95, 2.0, 0.09), (-0.34, -2.02, 1.98, 0.08),
+                       (0.16, -2.75, 1.73, 0.07)):  # пятна
         a.box("spot", x - w, x + w, y - w, y + w, z - 0.03, z + 0.03, bevel=0)
 
 
 def jaw(a, p):
-    C.blob(a, "beak", (0.0, -2.42, 1.1), 0.52, 0.5, 0.18, n=2)  # нижняя челюсть
-    a.box("dark", -0.36, 0.36, -2.8, -2.1, 1.2, 1.23, bevel=0)  # пасть
+    C.blob(a, "beak", (0.0, -2.62, 1.1), 0.46, 0.64, 0.18, n=2)  # нижняя челюсть — длинная
+    a.box("dark", -0.34, 0.34, -3.1, -2.1, 1.2, 1.23, bevel=0)  # пасть
 
 
 def _tail(a):
@@ -232,7 +234,7 @@ def foot(a, front, name):
                 bevel=0, matrix=Matrix.Rotation(math.radians(yaw), 4, "Z"))
 
 
-FACE_AT = KB.face_at(sys.modules[__name__], (0.0, -2.9, 1.6))
+FACE_AT = KB.face_at(sys.modules[__name__], (0.0, -3.2, 1.7))
 
 
 def build(pose="idle"):
