@@ -158,14 +158,14 @@ def t_paw(kind):
             stub(a, "main", 0.32, 0.28)
             K.hoof(a, band="metal")
         elif kind == "bird":
-            stub(a, "beak", 0.15, 0.13)
+            stub(a, "beak", 0.23, 0.2)
             K.bird_foot(a)
         elif kind == "lizard":
             stub(a, "main", 0.32, 0.28)
             K.lizard_foot(a)
         else:
             stub(a, "main", 0.46, 0.44)
-            K.column_foot(a, fringe="mainL")
+            K.column_foot(a)
         return [a]
     return build
 
@@ -279,8 +279,9 @@ ITEMS = [
     ("mouth_sly", "face", "Рот хитрый", "flea_velvet", t_mouth("sly")),
     ("mouth_grin", "face", "Рот: широкая улыбка", "metro_tile", t_mouth("grin")),
     ("cheek_blush", "face", "Щека: румянец", "flea_velvet", t_cheek("blush")),
-    ("cheek_tuft", "face", "Щёки: вихры", "metro_stone", t_cheek("tuft")),
-    ("face_kind", "faces", "Добрый: домиком, «W», кошачий нос", "junk_magnet", t_face(("kind", "kind"), "smile", "cat", 0.2)),
+    ("cheek_tuft", "face", "Щёки: мягкие пучки", "metro_stone", t_cheek("tuft")),
+    ("face_kind", "faces", "Добрый: домиком, «W», кошачий нос", "junk_magnet",
+     t_face(("kind", "kind"), "smile", "cat", 0.2)),
     ("face_angry", "faces", "Сердитый: брови вниз, широкая улыбка", "junk_mazut",
      t_face(("angry", "angry"), "grin", "dog", 0.32, cheek="tuft")),
     ("face_surprised", "faces", "Удивлённый: «О», круглые глаза", "flea_crystal",
@@ -293,10 +294,10 @@ ITEMS = [
      t_face(("calm", "calm"), "smile", "dog", 0.55)),
     ("paw_cat", "paws", "Лапа кошачья (Царь)", "junk_magnet", t_paw("cat")),
     ("paw_dog", "paws", "Лапа собачья, когти", "junk_rust", t_paw("dog")),
-    ("paw_hoof", "paws", "Копыто, щётка, кольцо", "flea_brass", t_paw("hoof")),
+    ("paw_hoof", "paws", "Копыто раздвоенное", "flea_brass", t_paw("hoof")),
     ("paw_bird", "paws", "Лапа птичья", "flea_velvet", t_paw("bird")),
     ("paw_lizard", "paws", "Лапа ящера", "metro_mould", t_paw("lizard")),
-    ("paw_column", "paws", "Нога-колонна, бахрома", "metro_stone", t_paw("column")),
+    ("paw_column", "paws", "Нога-колонна, 3 ногтя", "metro_stone", t_paw("column")),
     ("crown_nuts", "gear", "Корона из гаек (Царь)", "junk_magnet", t_crown("nuts")),
     ("crown_points", "gear", "Корона с зубцами", "flea_velvet", t_crown("points")),
     ("circlet", "gear", "Обруч с камнями", "flea_crystal", t_circlet),
@@ -308,10 +309,10 @@ ITEMS = [
     ("gems", "gear", "Самоцветы: 8 граней, капля, ромб", "metro_stone", t_gems),
     ("ray_fan", "gear", "Веер лучей (грива, воротник)", "junk_magnet", t_fan, (0.0, 0.12)),
     ("pat_bolt", "patterns", "Молния", "junk_magnet", t_pattern("bolt")),
-    ("pat_stripes", "patterns", "Полосы", "junk_rust", t_pattern("stripes")),
+    ("pat_stripes", "patterns", "Полосы ровные", "junk_rust", t_pattern("stripes")),
     ("pat_rows", "patterns", "Ряды (заклёпки, чешуя)", "junk_scrap", t_pattern("rows")),
     ("pat_spots", "patterns", "Пятна с каймой", "metro_mould", t_pattern("spots")),
-    ("pat_edge", "patterns", "Кромка D39", "flea_velvet", t_pattern("edge")),
+    ("pat_edge", "patterns", "Кромка D39 сплошная", "flea_velvet", t_pattern("edge")),
 ]
 
 

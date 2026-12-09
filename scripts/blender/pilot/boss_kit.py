@@ -151,8 +151,10 @@ def palette(theme, **over):
         "darkL": lighten(base["dark"], 0.2), "metalS": base["metal"], "metalL": lighten(base["metal"], 0.35),
         "rim": darken(base["metal"], 0.38), "gemL": lighten(base["gem"], 0.6), "beakD": darken(FACE["beak"], 0.22),
     })
-    p["irisD"] = darken(p["iris"], 0.25)
+    p["brow"] = base["dark"]  # брови — тёмный тон своей палитры (правка дизайнера)
     p.update(over)
+    if "irisD" not in over:
+        p["irisD"] = darken(p["iris"], 0.25)
     return p
 
 
@@ -277,13 +279,15 @@ def mouth(a, kind="smile", line="line", inside="mouth", tongue="tongue", tooth="
 
 
 def cheek(a, s, kind="blush", key="blush", m=None):
-    """Щека шириной 1: blush — румянец-восьмигранник (накладка); tuft — пушистый вихор щеки наружу (сторона s)."""
+    """Щека шириной 1: blush — румянец-восьмигранник (накладка); tuft — мягкий пучок шерсти наружу (сторона s):
+    четыре скруглённых комка-восьмигранника, как облачко, без острых концов (правка дизайнера: не шипы)."""
     with placed(a, m):
         if kind == "blush":
             a.prism(key, S.octagon(-0.5, 0.5, -0.3, 0.3, 0.15), -0.025, 0.01, axis="y", bevel=0)
         elif kind == "tuft":
-            pts = [(0.0, 0.3), (0.42, 0.36), (0.3, 0.14), (0.66, 0.06), (0.34, -0.06), (0.52, -0.26), (0.0, -0.3)]
-            a.extrude(key, [(s * u, v) for u, v in pts], -0.12, 0.12, axis="y")
+            for x, z, r, d in ((0.16, 0.06, 0.24, 0.13), (0.4, 0.14, 0.17, 0.11), (0.44, -0.1, 0.16, 0.1),
+                               (0.62, 0.02, 0.12, 0.085)):
+                a.prism(key, regular_oct(s * x, z, r), -d, d, axis="y", bevel=0.02)
         else:
             raise ValueError(f"щека {kind!r}")
 
@@ -352,42 +356,44 @@ def paw_cat(a, toes=4, claws=False, key="main", toe="mainL", groove="mainD", pad
         a.box(pad, -hw * 0.62, hw * 0.62, -0.36, 0.2, z0 - 0.005, z0 + 0.04, bevel=0.012)
 
 
-def hoof(a, cloven=True, key="dark", fur="mainL", groove="line", sole="darkL", band=None, m=None):
-    """Копыто: два яруса восьмигранника (низ шире), щель раздвоенного копыта спереди, светлая подошва; над копытом —
-    щётка шерсти двумя ступенями и свисающие пряди; band — металлическое кольцо на щётке (ключ) или None."""
+def hoof(a, cloven=True, key="dark", fur="mainL", sole="darkL", band=None, m=None):
+    """Копыто (правка дизайнера: раздвоенное, не «барабан»): две половинки со щелью между ними; стенка копыта скошена
+    вперёд, носок скруглён ступенью, подошва светлее; над копытом — венчик шерсти двумя ступенями и прядь сзади;
+    cloven=False — цельное копыто (лошадь). band — металлическое кольцо на венчике (ключ) или None."""
+    wall = [(-0.42, -0.58), (-0.42, 0.3), (0.0, 0.22), (0.0, -0.3)]  # бок (z, y): стенка скошена вперёд
+    inner = [(-0.42, -0.5), (-0.42, 0.26), (-0.04, 0.18), (-0.04, -0.26)]  # скруглённый край половинки
+    sides = ((1, 0.05), (-1, 0.05)) if cloven else ((1, -0.47),)
     with placed(a, m):
-        oct_z(a, key, -0.5, 0.5, -0.56, 0.36, 0.16, -0.42, -0.16)
-        oct_z(a, key, -0.44, 0.44, -0.48, 0.3, 0.14, -0.17, 0.0)
-        oct_z(a, key + "L", -0.465, 0.465, -0.505, 0.325, 0.15, -0.2, -0.135, bevel=0)  # светлый ободок копыта
-        oct_z(a, sole, -0.46, 0.46, -0.52, 0.32, 0.15, -0.445, -0.41, bevel=0)
-        if cloven:
-            a.box(groove, -0.035, 0.035, -0.575, -0.3, -0.43, -0.16, bevel=0)
-            a.box(groove, -0.03, 0.03, -0.495, -0.25, -0.17, -0.01, bevel=0)
-        oct_z(a, fur, -0.42, 0.42, -0.4, 0.34, 0.16, -0.03, 0.16)
-        oct_z(a, fur, -0.34, 0.34, -0.32, 0.28, 0.13, 0.15, 0.3)
-        for yaw in (60.0, -60.0, 120.0, -120.0, 180.0):  # пряди щётки свисают на копыто сбоку и сзади
-            a.prism(fur, [(-0.15, 0.02), (0.15, 0.02), (0.0, -0.2)], -0.52, -0.44, axis="y",
-                    matrix=Matrix.Rotation(math.radians(yaw), 4, "Z"))
+        for s, x_in in sides:  # половинка: середина — полный бок, края — скруглённый профиль
+            a.prism(key, wall, *sx(s, x_in + 0.035, 0.4), axis="x")
+            a.prism(key, inner, *sx(s, 0.4, 0.47), axis="x")
+            a.prism(key, inner, *sx(s, x_in, x_in + 0.035), axis="x")
+            a.prism(sole, [(-0.445, -0.52), (-0.445, 0.26), (-0.4, 0.26), (-0.4, -0.52)], *sx(s, x_in + 0.03, 0.44),
+                    axis="x", bevel=0)
+        oct_z(a, key + "L", -0.44, 0.44, -0.34, 0.26, 0.14, -0.06, 0.02, bevel=0)  # венчик копыта
+        oct_z(a, fur, -0.38, 0.38, -0.3, 0.26, 0.13, 0.0, 0.16)
+        oct_z(a, fur, -0.32, 0.32, -0.25, 0.24, 0.11, 0.14, 0.3)
+        a.prism(fur, [(-0.16, 0.12), (0.16, 0.12), (0.0, -0.16)], 0.26, 0.34, axis="y")  # прядь щётки сзади
         if band:
-            oct_z(a, band, -0.36, 0.36, -0.34, 0.3, 0.14, 0.17, 0.25, bevel=0)
+            oct_z(a, band, -0.35, 0.35, -0.28, 0.27, 0.12, 0.18, 0.26, bevel=0)
 
 
 def bird_foot(a, key="beak", stripe="beakD", claw="claw", m=None):
     """Птичья лапа: узел, три пальца вперёд веером и один назад; пальцы двумя звеньями ступенькой (без дисков),
     поперечные щитки, когти-клинья."""
     with placed(a, m):
-        oct_z(a, key, -0.2, 0.2, -0.2, 0.18, 0.07, -0.27, -0.04)
+        oct_z(a, key, -0.27, 0.27, -0.26, 0.24, 0.09, -0.28, -0.02)  # узел под толстой голенью (×1,5)
         for yaw in (-28.0, 0.0, 28.0):
             r = Matrix.Rotation(math.radians(yaw), 4, "Z")
-            a.box(key, -0.075, 0.075, -0.5, -0.05, -0.3, -0.16, matrix=r)
-            a.box(key, -0.062, 0.062, -0.72, -0.46, -0.3, -0.19, matrix=r)
+            a.box(key, -0.09, 0.09, -0.52, -0.05, -0.3, -0.15, matrix=r)
+            a.box(key, -0.072, 0.072, -0.74, -0.48, -0.3, -0.18, matrix=r)
             for y0 in (-0.36, -0.64):
-                a.box(stripe, -0.08, 0.08, y0, y0 + 0.05, -0.295, -0.145 if y0 > -0.5 else -0.175, bevel=0,
+                a.box(stripe, -0.095, 0.095, y0, y0 + 0.05, -0.295, -0.135 if y0 > -0.5 else -0.165, bevel=0,
                       matrix=r)
-            a.prism(claw, [(-0.3, -0.7), (-0.205, -0.7), (-0.27, -0.85)], -0.045, 0.045, axis="x", bevel=0,
+            a.prism(claw, [(-0.3, -0.72), (-0.195, -0.72), (-0.27, -0.88)], -0.05, 0.05, axis="x", bevel=0,
                     matrix=r)
-        a.box(key, -0.065, 0.065, 0.05, 0.34, -0.3, -0.18)
-        a.prism(claw, [(-0.3, 0.32), (-0.215, 0.32), (-0.28, 0.45)], -0.04, 0.04, axis="x", bevel=0)
+        a.box(key, -0.08, 0.08, 0.05, 0.38, -0.3, -0.17)
+        a.prism(claw, [(-0.3, 0.36), (-0.205, 0.36), (-0.28, 0.5)], -0.045, 0.045, axis="x", bevel=0)
 
 
 def lizard_foot(a, key="main", toe="mainL", claw="claw", scale="pattern", m=None):
@@ -406,20 +412,19 @@ def lizard_foot(a, key="main", toe="mainL", claw="claw", scale="pattern", m=None
             a.box(scale, x - 0.07, x + 0.07, -0.4, -0.32, -0.075, -0.045, bevel=0)
 
 
-def column_foot(a, key="main", nail="claw", sole="mainL", fringe=None, m=None):
-    """Нога-колонна (мамонт, голем): широкий низ двумя ярусами, светлая подошва, три ногтя спереди; fringe — ключ
-    бахромы шерсти по верху стопы (или None)."""
+def column_foot(a, key="main", nail="claw", sole="mainL", nails=3, m=None):
+    """Нога-колонна (мамонт, голем): круглый широкий низ двумя ярусами (16 граней), светлая подошва и nails (3–4)
+    отдельных крупных ногтей по переднему краю (правка дизайнера: ногти вместо бахромы)."""
     with placed(a, m):
-        oct_z(a, key, -0.5, 0.5, -0.5, 0.5, 0.18, -0.5, -0.2)
-        oct_z(a, key, -0.44, 0.44, -0.44, 0.44, 0.16, -0.21, 0.08)
-        oct_z(a, sole, -0.46, 0.46, -0.46, 0.46, 0.16, -0.525, -0.49, bevel=0)
-        for x in (-0.22, 0.0, 0.22):
-            a.prism(nail, [(x - 0.11, -0.5), (x + 0.11, -0.5), (x + 0.11, -0.37), (x + 0.06, -0.3), (x - 0.06, -0.3),
-                           (x - 0.11, -0.37)], -0.53, -0.42, axis="y")
-        if fringe:
-            for k in range(8):
-                a.prism(fringe, [(-0.18, 0.14), (0.18, 0.14), (0.0, -0.14)], -0.5, -0.42, axis="y",
-                        matrix=Matrix.Rotation(math.radians(22.5 + 45.0 * k), 4, "Z"))
+        C.disc(a, key, 0.0, 0.0, 0.52, -0.5, -0.2, n=16)
+        C.disc(a, key, 0.0, 0.0, 0.46, -0.21, 0.08, n=16)
+        C.disc(a, sole, 0.0, 0.0, 0.49, -0.525, -0.49, n=16, bevel=0)
+        spread = 30.0 if nails == 4 else 38.0
+        for i in range(nails):
+            yaw = (i - (nails - 1) / 2) * spread
+            r = Matrix.Rotation(math.radians(yaw), 4, "Z")
+            a.prism(nail, [(-0.15, -0.5), (0.15, -0.5), (0.15, -0.41), (0.09, -0.35), (-0.09, -0.35),
+                           (-0.15, -0.41)], -0.56, -0.47, axis="y", matrix=r)  # широкий низкий ноготь-полумесяц
 
 
 PAWS = {"cat": paw_cat, "dog": lambda a, **kw: paw_cat(a, claws=True, **kw), "hoof": hoof, "bird": bird_foot,
@@ -593,7 +598,7 @@ def ray(a, key, tip, w, ln, th, matrix, rib=None):
 # слой веера: (y, толщина, r0, длина, ширина, лучей, сдвиг в шагах, без низа °, отклонение назад °, кончик, сужение)
 FAN_TSAR = [  # два слоя: короткие лучи с камнем и длинные с золотом через один — спереди ровное «солнце»
     (0.0, 0.22, 0.74, 0.56, 0.38, 12, 0.0, 44.0, 0.0, "gem", 0.0),
-    (0.3, 0.3, 0.76, 0.98, 0.44, 12, 0.5, 30.0, 12.0, "metalS", 0.12),
+    (0.3, 0.3, 0.76, 0.98, 0.44, 12, 0.5, 30.0, 0.0, "metalS", 0.0),
 ]
 
 def ray_fan(a, layers=FAN_TSAR, grow=1.0, sq=0.9, keys=("dark", "darkL"), ribs=None, m=None):
@@ -633,17 +638,16 @@ def bolt(a, key="pattern", size=1.0, flip=1, t=0.025, m=None):
         a.extrude(key, [(flip * u * size, v * size) for u, v in BOLT], -t, 0.015, axis="y")
 
 
-def stripes(a, key="pattern", w=1.0, h=1.0, n=3, slant=0.12, t=0.025, m=None):
-    """Полосы-клинья сверху вниз (как у тигра, но ступенчатые): n полос на ширине w, чётные длиннее."""
+def stripes(a, key="pattern", w=1.0, h=1.0, n=3, slant=0.0, t=0.025, m=None):
+    """Ровные полосы одной ширины (правка дизайнера: не клинья): n полос через равный промежуток на ширине w,
+    slant — наклон (сдвиг верха относительно низа в долях h)."""
+    sw = w / (2 * n)
+    sk = slant * h
     with placed(a, m):
         for i in range(n):
             xc = -w / 2 + w * (i + 0.5) / n
-            sw = w / n * 0.5
-            sk = slant * h
-            bot = -h / 2 + (0.0 if i % 2 == 0 else h * 0.22)
-            pts = [(xc - sw / 2, h / 2), (xc + sw / 2, h / 2), (xc + sw * 0.32 + sk * 0.5, (h / 2 + bot) / 2),
-                   (xc + sk, bot), (xc - sw * 0.3 + sk * 0.5, (h / 2 + bot) / 2)]
-            a.extrude(key, pts, -t, 0.015, axis="y")
+            a.prism(key, [(xc - sw / 2 - sk / 2, -h / 2), (xc + sw / 2 - sk / 2, -h / 2), (xc + sw / 2 + sk / 2, h / 2),
+                          (xc - sw / 2 + sk / 2, h / 2)], -t, 0.015, axis="y", bevel=0)
 
 
 def rows(a, key="pattern", w=1.0, h=1.0, nx=4, ny=3, r=0.08, alt=None, t=0.025, m=None):
@@ -682,18 +686,16 @@ def spots(a, key="pattern", w=1.0, h=1.0, n=6, seed=3, ring=None, t=0.025, m=Non
             a.prism(key, S.octagon(x - r, x + r, z - r * ky, z + r * ky, r * 0.4), -t, 0.012, axis="y", bevel=0)
 
 
-def edge(a, keys=("metal", "pattern"), length=2.0, h=0.16, step=0.16, t=0.03, rim="rim", m=None):
-    """Кромка D39: тёмная основа и квадраты двух цветов через один, каждый второй выше — ступенчатый край
-    (по низу платка, попоны, воротника)."""
-    n = max(1, int(round(length / step)))
-    step = length / n
+def edge(a, keys=("metal", "pattern"), length=2.0, h=0.16, t=0.04, rim="rim", m=None):
+    """Кромка D39 (правка дизайнера: сплошная, не ряд кубиков): тёмная основа, на ней сплошная полоса металла с
+    фасками сверху и снизу и тонкая светлая жилка посередине — край платка, попоны, воротника."""
     with placed(a, m):
-        a.box(rim, -length / 2, length / 2, -t * 0.5, 0.015, -h / 2 - 0.03, h / 2 + 0.03, bevel=0)
-        for i in range(n):
-            x0 = -length / 2 + i * step + 0.012
-            up = i % 2
-            a.box(keys[up], x0, x0 + step - 0.024, -t - 0.02 * up, -t * 0.5 + 0.004, -h / 2, h / 2 + 0.04 * up,
-                  bevel=0)
+        a.prism(rim, [(-h / 2 - 0.035, 0.015), (h / 2 + 0.035, 0.015), (h / 2 + 0.035, -t * 0.45),
+                      (-h / 2 - 0.035, -t * 0.45)], -length / 2 - 0.02, length / 2 + 0.02, axis="x", bevel=0)
+        a.prism(keys[0], [(-h / 2, -t * 0.4), (h / 2, -t * 0.4), (h / 2 - 0.035, -t - 0.02),
+                          (-h / 2 + 0.035, -t - 0.02)], -length / 2, length / 2, axis="x", bevel=0)
+        a.prism(keys[1], [(-0.022, -t - 0.012), (0.022, -t - 0.012), (0.016, -t - 0.04), (-0.016, -t - 0.04)],
+                -length / 2 + 0.03, length / 2 - 0.03, axis="x", bevel=0)
 
 
 PATTERNS = {"bolt": bolt, "stripes": stripes, "rows": rows, "spots": spots, "edge": edge}

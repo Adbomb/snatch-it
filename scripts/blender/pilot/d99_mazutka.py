@@ -1,14 +1,15 @@
-"""Концепт D99, зона 1 «Свалка», образец Common: «Мазутка» (D99Mazutka) — капля мазута, ожившая в луже.
+"""Концепт D99, зона 1 «Свалка», Common: «Мазутка» (D99Mazutka) — капля мазута, ожившая в луже. Пачка Свалки 1, v2.
 
-Что делает: строит в текущей сцене Blender черновую модель монстра в стиле D39 в одной из поз (idle, run_a, run_b,
-pov и gag — фирменный жест) и отдаёт суставы ног для разметки скелета и точку EyeCam. Идея (D99, список v2 №1):
-мазутный слизень — плоское широкое тело ступенями, тёмное, как мазут, на спине радужная плёнка (кольца-разводы
-четырёх цветов), на голове гребешок, по бокам стекают капли; спереди — голова-лоб с большими глазами и открытой
-улыбкой. Ходит на четырёх коротких лапках-ложноножках: толще у тела, сужаются, на конце три пальчика с радужными
-кончиками (D98). Гэг «поскользнулась»: лапки разъехались, Мазутка едет на пузе, рот «о».
-Части — Body, Head + ноги 4 × 3 = 14. Head ← Body (NECK).
-Не финальная модель. Договор модуля — scripts/blender/pilot/run.py.
-Зависит от Blender, scripts/blender/pilot/d99_kit.py, d39_limbs.py и concepts510/ck.py.
+Что делает: строит в текущей сцене Blender монстра на «наборе босса» (boss_kit.py: глаза, веки, брови, рот, щёки,
+лапы, кольцо на хвост, палитра «Мазут») в позах idle, run_a, run_b, pov и gag; сборка позы и ног — kit_beast.py.
+Своё — тело-капля, голова-лоб, гребешок, радужная плёнка по хребту, потёки по бокам и хвост-капля.
+Замысел (D99, список v2 №1): мазутный слизень — длинная капля, высокая спереди (лоб с гребешком из трёх капель) и
+сходящая на нет к хвосту; по хребту — радужная плёнка тремя полосами (бирюза, розовый, лайм), по бокам свисают
+капли-потёки; хвост-капля загнут вверх, на нём кольцо с лаймовыми камнями. Морда — большие лаймовые глаза, светлая
+морда-пятно с открытой улыбкой, румянец. Лапки короткие, пальчики бирюзовые (радужные кончики).
+Гэг «поскользнулась»: передние лапки уехали вперёд, задние назад, едет на пузе, рот «о», глаза вверх.
+Части (18): Body, Head, Tail, EyelidL/R, BrowL/R + ноги 4 × 3. Правила — docs/CREATURE_QUALITY.md (чек-лист D99).
+Зависит от Blender, kit_beast.py, boss_kit.py, d99_kit.py, d39_limbs.py.
 """
 
 import os
@@ -16,222 +17,166 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import boss_kit as BK  # noqa: E402
 import d39_limbs as L  # noqa: E402
-import d99_kit as D  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
+import kit_beast as KB  # noqa: E402
 
-C = D.C
-S = D.S
+C = KB.C
+from mathutils import Matrix, Vector  # noqa: E402
 
 ID = "D99Mazutka"
 NAME_RU = "Мазутка"
 RARITY = "Common"
 ZONE = 1
 NOTES = [
-    "Идея (D99): монстр Свалки — капля мазута, ожившая в луже. Не вещь и не зверь: слизень на лапках.",
-    "Силуэт: низкое широкое тело-лепёшка ступенями D39, спереди голова-лоб с гребешком; сбоку — длинная капля на "
-    "четырёх коротких лапках; сзади — радужная плёнка на спине и капли по бокам.",
-    "Цвета: мазут тёмно-синий в два тона (тело и брюхо), радужная плёнка — четыре чистых цвета кольцами, без шума.",
-    "Морда: большие глаза с бликом, открытая улыбка с языком, румянец, голова набок.",
-    "Ноги (D98): четыре лапки-ложноножки — толще у тела, сужаются, лапа с тремя пальчиками, кончики радужные; "
-    "передний локоть назад, заднее колено вперёд; в покое чуть согнуты.",
-    "Гэг (поза gag): поскользнулась на своём следе — лапки разъехались, едет на пузе, рот «о», глаза вверх. "
-    "Радужная лужа под ней — эффект игры.",
-    "Сходство: не капля с макушкой (Dragon Quest), не фиолетовый Grimer — чёрно-синяя с радугой, на лапах.",
+    "Идея (D99): Common Свалки — капля мазута, ожившая в луже; слизень на лапках. Пачка Свалки 1 на наборе босса.",
+    "Силуэт: сбоку — длинная капля, высокая спереди (лоб с гребешком из трёх капель) и сходящая к хвосту-капле, "
+    "загнутой вверх; спереди — широкий купол с потёками по бокам; сзади — радужная полоса по хребту и хвост.",
+    "Цвета (палитра «Мазут»): тело тёмно-фиолетовое, плёнка по хребту — бирюза, розовый и лайм полосами, светлая "
+    "сиреневая морда-пятно, лаймовые глаза и камни.",
+    "Набор: глаза с круглой радужкой, веки, брови «домиком», рот «открытый» (гэг — «о»), румянец; лапы кошачьи "
+    "на три пальчика с бирюзовыми пальцами; кольцо на хвосте с камнями (Common — одно украшение).",
+    "Гэг (поза gag): поскользнулась — лапки разъехались вперёд и назад, едет на пузе, рот «о», глаза вверх.",
+    "Сходство: не капля с макушкой (Dragon Quest), не фиолетовый Grimer — длинная капля на лапках, плёнка-радуга.",
 ]
-PALETTE = {
-    "mazut": "2A2C44",  # тело (кольца D39)
-    "mazutD": "1C1D2E",  # брюхо, нижний ярус, лапы снизу
-    "filmV": "8A5CFF",  # радужная плёнка
-    "filmT": "36D6C8",
-    "filmY": "D8F25A",
-    "filmP": "FF7BC5",
-    "white": "FFFDF4",
-    "dark": "14141F",
-    "glint": "FFFFFF",
-    "mouth": "3A0F22",
-    "tongue": "FF8FA8",
-    "cheek": "FF7BC5",
-}
-RINGS = {"mazut"}
-FILM = ("filmV", "filmT", "filmY", "filmP")
+PALETTE = BK.palette("junk_mazut", film="FF7BC5", filmS="FF7BC5", drip="2A2444")
+RINGS = BK.RINGS
+QUALITY = [
+    ("силуэт спереди / сбоку / сзади", True, "капля с гребешком; купол с потёками; хребет-радуга и хвост"),
+    ("морда и лапы из набора", True, "глаза, веки, брови, рот, румянец; кошачьи лапы на 3 пальца"),
+    ("палитра зоны, 6 цветов", True, "«Мазут»: фиолетовый, бирюза, розовый, лайм, сиреневый, тёмный"),
+    ("узор и украшение (Common)", True, "радужная плёнка по хребту, потёки; кольцо на хвосте"),
+    ("гэг меняет силуэт", True, "лапки разъехались, тело на полу, голова вверх"),
+]
 
-K = 1.08
-BC, BR, BN = (0.0, 0.2, 1.25), (1.2, 1.4, 0.78), 8  # тело: центр, полуоси, ярусы
-Z_BELLY = 0.62  # низ тела (срез)
-HC, HR, HN = (0.0, -0.95, 1.55), (1.0, 0.75, 0.68), 6  # голова-лоб
-NECK = Vector((0.0, -0.55, 1.3))
-EYE_X, EYE_Z, EYE_R = 0.42, 1.84, 0.25
-EYE_CAM = (0.0, -1.9, 1.65)
+K = 1.0
+DROP = 0.0
+BODY_C = Vector((0.0, 0.75, 0.9))
+NECK = Vector((0.0, -0.75, 1.1))
+HEAD_P = NECK
+EYE_CAM = (0.0, -1.95, 1.5)
 POV_PITCH = 8.0
 POV_LENS = 16.0
+TAIL_ROOT = Vector((0.0, 2.3, 0.62))
+
+FACE = BK.FaceLayout(front=-1.875, eye=(0.41, 1.62), eye_w=0.6, eye_h=0.84, brow=(0.03, 0.4), nose=(1.2, 0.3),
+                     nose_y=-1.9, mouth=(1.04, 0.6), mouth_y=-1.905, cheek=(0.6, 1.16, 0.24), cheek_y=-1.875)
+FACE_STYLE = {"eye_h": 0.84, "cut": 0.22, "round": True, "nose": None, "cheek": "blush", "lid_key": "mainS",
+              "brow_len": 1.15, "brow_thick": 0.26}
 
 LEGS = {
-    "FL": (0.92, -0.5, 0.82, 0.38, 0.34, True),
-    "FR": (-0.92, -0.5, 0.82, 0.38, 0.34, True),
-    "BL": (0.95, 0.85, 0.82, 0.4, 0.35, False),
-    "BR": (-0.95, 0.85, 0.82, 0.4, 0.35, False),
+    "FL": (0.8, -0.3, 0.62, 0.3, 0.28, True),
+    "FR": (-0.8, -0.3, 0.62, 0.3, 0.28, True),
+    "BL": (0.7, 1.2, 0.62, 0.3, 0.28, False),
+    "BR": (-0.7, 1.2, 0.62, 0.3, 0.28, False),
 }
-YAW = 12.0
-ANK = 0.14
-SOLE = [(-0.33, -0.12), (0.09, -0.12)]
+YAW = 14.0
+PAW_K = 0.58
+ANK = 0.29 * PAW_K
+SOLE = [(-0.84 * PAW_K, -0.29 * PAW_K), (0.3 * PAW_K, -0.29 * PAW_K)]
 SOLES = {n: SOLE for n in LEGS}
+TOE = (0.0, -0.75 * PAW_K, -0.2 * PAW_K)
 
-_STAND = {"FL": (-0.06, ANK, 0.0), "FR": (-0.06, ANK, 0.0), "BL": (0.06, ANK, 0.0), "BR": (0.06, ANK, 0.0)}
-# lift, pitch, roll (крен тела), head (поворот, кивок, наклон набок), look, mouth (open / o)
+_STAND = {"FL": (-0.06, ANK, 0.0), "FR": (-0.02, ANK, 0.0), "BL": (0.06, ANK, 0.0), "BR": (0.02, ANK, 0.0)}
 POSES = {
-    "idle": {"lift": 0.0, "pitch": 0.0, "roll": 0.0, "head": (-8.0, 4.0, 10.0), "look": (0.2, -0.05),
-             "mouth": "open", "legs": _STAND},
-    "run_a": {"lift": -0.04, "pitch": 5.0, "roll": 3.0, "head": (0.0, 8.0, 0.0), "look": (0.0, -0.1),
-              "mouth": "open",
-              "legs": {"FR": (-0.26, ANK, 12.0), "BL": (-0.18, ANK, 8.0), "FL": (0.2, ANK + 0.05, -28.0),
-                       "BR": (0.26, ANK + 0.06, -30.0)}},
-    "run_b": {"lift": 0.08, "pitch": -2.0, "roll": -3.0, "head": (0.0, 0.0, 0.0), "look": (0.0, -0.1),
-              "mouth": "open",
-              "legs": {"FR": (0.0, ANK, 0.0), "BL": (0.04, ANK, 0.0), "FL": (-0.12, 0.42, 22.0),
-                       "BR": (0.12, 0.4, -22.0)}},
-    # поскользнулась: тело на брюхе, лапки разъехались вперёд и назад
-    "gag": {"lift": -0.3, "pitch": -6.0, "roll": 10.0, "head": (10.0, -14.0, -8.0), "look": (-0.1, 0.8),
-            "mouth": "o",
-            "legs": {"FL": (-0.55, ANK + 0.05, 35.0), "FR": (-0.5, ANK + 0.08, 30.0), "BL": (0.55, ANK + 0.05, -40.0),
-                     "BR": (0.6, ANK + 0.06, -45.0)}},
+    "idle": {"lift": 0.0, "pitch": 0.0, "head": (0.0, 0.0, 6.0), "look": (0.06, 0.02), "cover": 0.0,
+             "brow": "kind", "mouth": "open", "tail": 0.0, "legs": _STAND},
+    "run_a": {"lift": -0.04, "pitch": 3.0, "head": (0.0, 4.0, 0.0), "look": (0.0, -0.03), "cover": 0.16,
+              "brow": "calm", "mouth": "open", "tail": -12.0,
+              "legs": {"FR": (-0.34, ANK, 12.0), "BL": (-0.26, ANK, 8.0), "FL": (0.28, ANK + 0.08, -28.0),
+                       "BR": (0.34, ANK + 0.09, -30.0)}},
+    "run_b": {"lift": 0.08, "pitch": -2.0, "head": (0.0, -2.0, 0.0), "look": (0.0, -0.03), "cover": 0.16,
+              "brow": "calm", "mouth": "open", "tail": 10.0,
+              "legs": {"FR": (0.0, ANK, 0.0), "BL": (0.04, ANK, 0.0), "FL": (-0.16, 0.42, 25.0),
+                       "BR": (0.16, 0.4, -25.0)}},
+    "gag": {"lift": -0.42, "pitch": -5.0, "head": (0.0, -16.0, -4.0), "look": (0.0, 0.12), "cover": 0.0,
+            "brow": "surprised", "mouth": "surprised", "tail": 28.0,
+            "legs": {"FL": (-0.62, 0.17, -70.0), "FR": (-0.56, 0.17, -70.0), "BL": (0.62, 0.17, 70.0),
+                     "BR": (0.56, 0.17, 70.0)}},
 }
 POSES["pov"] = POSES["run_a"]
-part = D.part_factory(ID, PALETTE, RINGS)
+
+# ── Тело: капля сужается к хвосту тремя куполами; на макушке каждого — радужная плёнка ярусами ──────────────────
+
+# сегменты: (y, полуоси rx, ry, rz, низ z, ярусов, сколько верхних ярусов — плёнка)
+SEGS = [(0.05, 1.18, 0.95, 0.82, 0.38, 7, 3), (1.15, 0.92, 0.72, 0.6, 0.4, 6, 2), (1.95, 0.62, 0.5, 0.4, 0.42, 5, 1)]
+FILM = ("film", "pattern", "gem")  # розовый, бирюза, лайм — снизу вверх
 
 
-# ── Тело ──────────────────────────────────────────────────────────────────────────────────────────────────────
-
-
-def _body(a):
-    C.blob(a, "mazut", BC, *BR, n=BN, cut=0.5, z0=Z_BELLY)
-    # брюхо — тёмный нижний ярус чуть шире (лепёшка расплылась)
-    a.prism("mazutD", S.octagon(-0.95, 0.95, -0.9, 1.3, 0.4), Z_BELLY - 0.06, Z_BELLY + 0.1)
-    # радужная плёнка на спине: разводы-кольца со сдвигом, каждый выше прошлого
-    top = BC[2] + BR[2]
-    rings = [(0.0, 0.4, 0.62, 0.74), (0.08, 0.34, 0.47, 0.56), (-0.04, 0.46, 0.31, 0.37), (0.05, 0.4, 0.15, 0.18)]
-    for i, (cx, cy, wx, wy) in enumerate(rings):
-        a.prism(FILM[i], S.octagon(cx - wx, cx + wx, cy - wy, cy + wy, min(wx, wy) * 0.45), top - 0.04,
-                top + 0.03 + 0.03 * i, bevel=0.01)
-    # капли по бокам: потёк и капля внизу
+def body(a, p):
+    for y, rx, ry, rz, z0, n, nf in SEGS:
+        zc = z0 + rz * 0.55
+        keys = ["main"] * (n - nf) + list(FILM[:nf])
+        KB.dome(a, keys, (0.0, y, zc), rx, ry, rz, n=n, z0=z0)
+    # капли-потёки свисают с боков переднего сегмента; блик бирюзой
+    drop = [(0.15, 0.14), (0.12, -0.06), (0.0, -0.26), (-0.12, -0.06), (-0.15, 0.14)]
     for s in (1, -1):
-        for y, z, r in ((-0.15, 0.88, 0.13), (0.5, 0.84, 0.15), (1.0, 0.92, 0.11)):
-            x = s * (BR[0] * 0.95)
-            a.box("mazut", x - 0.07, x + 0.07, y - 0.06, y + 0.06, z, z + 0.3, bevel=0.02)
-            C.blob(a, "mazut", (x, y, z - r * 0.4), r, r, r * 1.1, n=3)
+        for y, z, k in ((-0.35, 0.62, 1.0), (0.4, 0.58, 1.2), (1.2, 0.56, 0.9)):
+            pts = [(y + u * k, z + v * k) for u, v in drop]
+            x_in = {-0.35: 1.0, 0.4: 1.02, 1.2: 0.8}[y]
+            BK.slab(a, "drip", pts, s * x_in, s * (x_in + 0.24))
+            a.box("pattern", *BK.sx(s, x_in + 0.235, x_in + 0.25), y - 0.08 * k, y - 0.01, z, z + 0.08 * k, bevel=0)
 
 
-# ── Голова ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Голова-лоб: купол ступенями, светлое пятно морды, гребешок из трёх капель ───────────────────────────────────
+
+HEAD_C, HEAD_R = (0.0, -1.05, 1.42), (1.08, 0.85, 0.96)
 
 
-def _head(a, look, mouth):
-    C.blob(a, "mazut", HC, *HR, n=HN, cut=0.5)
-    # гребешок: три плавника по макушке, радужные
-    top = HC[2] + HR[2]
-    for y, h, key in ((-1.18, 0.2, "filmT"), (-0.95, 0.3, "filmV"), (-0.7, 0.22, "filmP")):
-        # плавник: широкий у основания, кончик откинут назад (волна, не столбик)
-        a.frustum(key, (-0.07, 0.07, y - 0.13, y + 0.13), (-0.035, 0.035, y + 0.06, y + 0.14), top - 0.12, top + h,
-                  bevel=0)
-    ye = D.blob_front(HC, HR, HN, EYE_Z)
-    for s in (1, -1):
-        C.round_eye(a, (s * EYE_X, ye - 0.02, EYE_Z), EYE_R, look=look, pupil=0.55, depth=0.06)
-    for s in (1, -1):  # брови домиком — удивлённо-радостная
-        x0 = s * (EYE_X - 0.2)
-        x1 = s * (EYE_X + 0.2)
-        zb = EYE_Z + EYE_R + 0.08
-        yb = D.blob_front(HC, HR, HN, zb) - 0.02
-        C.bar(a, "dark", (x0, yb, zb + 0.05), (x1, yb, zb - 0.01), 0.07, 0.06, bevel=0)
-    zc = 1.56
-    yc = D.blob_front(HC, HR, HN, zc)
-    for s in (1, -1):
-        x0, x1 = sorted((s * 0.58, s * 0.74))
-        a.box("cheek", x0, x1, yc - 0.012, yc + 0.03, zc - 0.03, zc + 0.03, bevel=0)
-    zm = 1.3
-    ym = D.blob_front(HC, HR, HN, zm)
-    if mouth == "o":
-        C.disc(a, "mouth", 0.0, zm, 0.12, ym - 0.03, ym + 0.04, n=8, axis="y", bevel=0)
-    else:  # открытая улыбка с языком
-        a.prism("mouth", S.octagon(-0.32, 0.32, zm - 0.16, zm + 0.08, 0.1), ym - 0.03, ym + 0.04, axis="y", bevel=0)
-        a.prism("tongue", S.octagon(-0.17, 0.17, zm - 0.15, zm - 0.04, 0.05), ym - 0.045, ym + 0.02, axis="y",
-                bevel=0)
+def head(a, p):
+    C.blob(a, "main", HEAD_C, *HEAD_R, n=6, z0=0.4, z1=HEAD_C[2] + 0.74)  # круглая голова, макушка ровная
+    BK.oct_y(a, "light", -0.5, 0.5, 0.84, 1.32, 0.16, -1.9, -1.6)  # светлое пятно морды под глазами
+    # гребешок: три капли от лба к затылку (бирюза, кончики розовые), передняя — выше
+    for y, h, w in ((-1.36, 0.5, 0.36), (-1.0, 0.42, 0.32), (-0.68, 0.32, 0.28)):
+        z0 = 2.12
+        drop = [(z0, y - w / 2), (z0 + h * 0.55, y - w / 2), (z0 + h, y - w * 0.12), (z0 + h, y + w * 0.12),
+                (z0 + h * 0.55, y + w / 2), (z0, y + w / 2)]
+        a.prism("pattern", drop, -0.12, 0.12, axis="x")
+        a.prism("film", [(z0 + h * 0.72, y - w * 0.32), (z0 + h + 0.03, y - w * 0.1), (z0 + h + 0.03, y + w * 0.1),
+                         (z0 + h * 0.72, y + w * 0.32)], -0.135, 0.135, axis="x", bevel=0)
 
 
-# ── Ноги-ложноножки (D98: толще у тела, сужаются, пальчики) ───────────────────────────────────────────────────────
+# ── Хвост-капля: загнут вверх, кольцо с камнями, капля на конце ─────────────────────────────────────────────────
+
+TAIL = [Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.5, 0.22)), Vector((0.0, 0.78, 0.66)), Vector((0.0, 0.8, 1.02))]
 
 
-def _upper(a, length, front):
-    L.limb(a, "mazut", length, 0.3, 0.22, tiers=2, front=0.04 if front else 0.0, back=0.0 if front else 0.05,
-           sx=0.95)
+def _tail(a):
+    for i, (p0, p1) in enumerate(zip(TAIL, TAIL[1:])):
+        BK.bar(a, "main", p0, p1, 0.5 - i * 0.1, 0.42 - i * 0.09)
+    end = TAIL[-1]
+    BK.tail_ring(a, 0.19, 0.16, gem_key="gem", m=Matrix.Translation(TAIL[2] + Vector((0.0, 0.01, 0.16))))
+    BK.oct_z(a, "main", -0.22, 0.22, end.y - 0.22, end.y + 0.22, 0.09, end.z - 0.04, end.z + 0.2)
+    BK.oct_z(a, "main", -0.13, 0.13, end.y - 0.13, end.y + 0.13, 0.05, end.z + 0.18, end.z + 0.36)
+    a.box("pattern", -0.07, 0.03, end.y - 0.235, end.y - 0.215, end.z + 0.04, end.z + 0.16, bevel=0)
 
 
-def _lower(a, length):
-    L.limb(a, "mazutD", length, 0.21, 0.18, tiers=2, cap=0.7, tail=0.0)
+def extra(add, g, mb, mh, p):
+    add("Tail", g @ mb @ Matrix.Translation(TAIL_ROOT) @ BK.at(pitch=p["tail"]), _tail)
 
 
-def _paw(a, s):
-    L.paw(a, "mazut", 0.38, 0.34, 0.12, toes=3, spread=12.0, claw_key=FILM[(s + 1) // 2 + 1], claw=0.05)
+# ── Ноги: короткие толстые лапки, кошачья лапа набора на три пальчика ───────────────────────────────────────────
 
 
-# ── Сборка ────────────────────────────────────────────────────────────────────────────────────────────────────
+def upper(a, length, front):
+    L.limb(a, "main", length, 0.28, 0.22, tiers=2, front=0.04 if front else 0.0, back=0.0 if front else 0.05,
+           sx=0.85)
 
 
-def _rig(p):
-    mb = Matrix.Translation((0.0, 0.0, p["lift"])) @ C.tilt(BC, "X", p["pitch"]) @ C.tilt(BC, "Y", p["roll"])
-    chains = D.legs(LEGS, p["legs"], mb, YAW)
-    g = Matrix.Scale(K, 4) @ Matrix.Translation((0.0, 0.0, -D.ground(chains, SOLES)))
-    yaw, nod, roll = p["head"]
-    mh = mb @ C.tilt(NECK, "Z", yaw) @ C.tilt(NECK, "X", nod) @ C.tilt(NECK, "Y", roll)
-    return mb, chains, g, mh
+def lower(a, length, front):
+    L.limb(a, "main", length, 0.22, 0.2, tiers=2, cap=0.7, tail=0.0, sx=0.9)
 
 
-def _face_at():
-    _, _, g, mh = _rig(POSES["idle"])
-    return tuple(g @ mh @ Vector((0.0, -1.4, 1.4)))
+def foot(a, front, name):
+    BK.paw_cat(a, toes=3, toe="pattern", groove="dark", m=BK.at(k=PAW_K))
 
 
-FACE_AT = _face_at()
+FACE_AT = KB.face_at(sys.modules[__name__], (0.0, -2.0, 1.3))
 
 
 def build(pose="idle"):
     """Строит Мазутку в позе pose (idle / run_a / run_b / pov / gag) в коллекции Concept."""
-    return D.lean(_build, pose)
+    return KB.build(sys.modules[__name__], pose)
 
 
-def _build(pose):
-    if pose not in POSES:
-        raise ValueError(f"{ID}: неизвестная поза {pose!r}")
-    p = POSES[pose]
-    col = D.collection()
-    mb, chains, g, mh = _rig(p)
-    arts = []
-
-    def add(name, transform, fn, *args):
-        a = part(name, transform)
-        fn(a, *args)
-        arts.append(a)
-
-    add("Body", g @ mb, _body)
-    add("Head", g @ mh, _head, p["look"], p["mouth"])
-    joints = []
-    for name, (hip, knee, ankle, foot) in chains.items():
-        _, _, _, l1, l2, front = LEGS[name]
-        top, low, end = ("Upper", "Lower", "Paw") if front else ("Thigh", "Shin", "Foot")
-        add(top + name, g @ D.seg(hip, knee), _upper, l1, front)
-        add(low + name, g @ D.seg(knee, ankle), _lower, l2)
-        add(end + name, g @ foot, _paw, 1 if LEGS[name][0] > 0 else -1)
-        toe = foot @ Vector((0.0, -0.33, -0.06))
-        joints += [(f"hip_{name}", tuple(g @ hip)), (f"knee_{name}", tuple(g @ knee)),
-                   (f"ankle_{name}", tuple(g @ ankle)), (f"toe_{name}", tuple(g @ toe))]
-    objects = [C.finish(a, col) for a in arts]
-    eye = tuple(g @ mh @ Vector(EYE_CAM))
-    tris = sum(a.stats["tris"] for a in arts)
-    return {"objects": objects, "joints": joints, "eye": eye, "stats": {"tris": tris, "parts": len(arts)}}
-
-
-PROD_SPEC = {
-    "eye_part": "Head",
-    "parts": {
-        "Body": ("Root", "body", ("local", lambda m: Vector(m.BC)), "spine"),
-        "Head": ("Body", "head", ("local", lambda m: m.NECK), "neck"),
-    },
-}
+PROD_SPEC = KB.prod_spec({"Tail": ("Body", "tail", ("local", lambda m: m.TAIL_ROOT), None)})
