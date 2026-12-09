@@ -716,8 +716,9 @@ def gag_views():
     lo, hi = st.lo, st.hi
     h = hi.z - lo.z
     META["size_gag"] = {"height": h, "width_x": hi.x - lo.x, "length_y": hi.y - lo.y, "min_z": lo.z}
-    if h > 4.5:
-        META["warnings"].append(f"gag: рост {h:.2f} больше 4.5 (договор)")
+    top = 7.0 if META.get("RARITY") == "Legendary" else 4.5  # D99: Legendary — до 7
+    if h > top:
+        META["warnings"].append(f"gag: рост {h:.2f} больше {top:g} (договор)")
     cz = (lo.z + hi.z) / 2
     dist = 1.95 * st.size + 1.0
     for view, angle in GAG_VIEWS:
@@ -733,12 +734,14 @@ def gag_views():
 def check_contract(st):
     w = META["warnings"]
     h = st.hi.z - st.lo.z
-    if not 2.5 <= h <= 4.5:
-        w.append(f"рост {h:.2f} вне 2.5…4.5 (договор), в игре предел 5.5")
+    top = 7.0 if META.get("RARITY") == "Legendary" else 4.5  # D99: Legendary — до 7
+    if not 2.5 <= h <= top:
+        w.append(f"рост {h:.2f} вне 2.5…{top:g} (договор), в игре предел 5.5")
     if abs(st.lo.z) > 0.05:
         w.append(f"низ модели на z = {st.lo.z:.2f}, а не на 0")
-    if max(st.hi.x - st.lo.x, st.hi.y - st.lo.y) > 3.7:
-        w.append(f"площадка {st.hi.x - st.lo.x:.2f} × {st.hi.y - st.lo.y:.2f} больше 3.7 × 3.7 (бюджет D78)")
+    pad = 7.5 if top > 4.5 else 3.7  # Legendary: длина — до ширины показа (Throw.Show.MonsterWidth)
+    if max(st.hi.x - st.lo.x, st.hi.y - st.lo.y) > pad:
+        w.append(f"площадка {st.hi.x - st.lo.x:.2f} × {st.hi.y - st.lo.y:.2f} больше {pad:.1f} × {pad:.1f} (бюджет D78)")
     if len(st.meshes) < 3:
         w.append(f"мешей {len(st.meshes)} — ноги, похоже, не отдельными частями по сегментам")
     if not st.joints:
