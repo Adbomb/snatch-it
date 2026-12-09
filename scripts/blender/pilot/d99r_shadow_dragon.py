@@ -72,5 +72,5 @@ POSES = copy.deepcopy(RD.POSES)  # пасть приоткрыта — видн�
 for _name, _jaw in (("idle", 14.0), ("run_a", 16.0), ("run_b", 16.0)):
     POSES[_name]["jaw"] = _jaw
 POSES["pov"] = POSES["run_a"]
-K = 0.825  # кристаллы рогов выше — чуть меньше масштаб
+K = 0.78  # кристаллы рогов выше — чуть меньше масштаб
 RD.install(sys.modules[__name__], V)

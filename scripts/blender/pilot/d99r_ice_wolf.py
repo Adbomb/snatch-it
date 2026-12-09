@@ -59,7 +59,7 @@ NECK = Vector((0.0, -1.0, 2.1))
 HEAD_P = Vector((0.0, -1.2, 2.3))
 HEAD_S = 1.2
 JAW_HINGE = Vector((0.0, -1.75, 2.22))
-TAIL_ROOT = Vector((0.0, 1.62, 1.82))
+TAIL_ROOT = Vector((0.0, 1.2, 1.9))
 HEAD_OFF = (0.0, -0.32, 0.08)  # голова вынесена вперёд на шее (дизайнер v3)
 EYE_CAM = (0.0, -2.9, 2.85)
 POV_PITCH = 10.0
@@ -79,10 +79,10 @@ FACE_STYLE = {"eye_h": 0.32, "cut": 0.2, "round": False, "nose": None, "cheek": 
               "brow_len": 1.3, "brow_thick": 0.24, "mouth": False}
 
 LEGS = {
-    "FL": (0.54, -0.66, 1.4, 0.52, 0.5, True),  # ноги короче — тело ниже и длиннее (дизайнер v3)
-    "FR": (-0.54, -0.66, 1.4, 0.52, 0.5, True),
-    "BL": (0.58, 1.18, 1.42, 0.52, 0.52, False),
-    "BR": (-0.58, 1.18, 1.42, 0.52, 0.52, False),
+    "FL": (0.54, -0.66, 1.4, 0.66, 0.62, True),  # v4: тело компактное, лапы длиннее
+    "FR": (-0.54, -0.66, 1.4, 0.66, 0.62, True),
+    "BL": (0.58, 0.86, 1.42, 0.66, 0.64, False),
+    "BR": (-0.58, 0.86, 1.42, 0.66, 0.64, False),
 }
 YAW = 8.0
 PAW_K = 0.8
@@ -129,33 +129,33 @@ def _mane(a):
     """Воротник: два кольца осколков вокруг основания шеи — наружу и чуть назад, по бокам и на груди (не борода)."""
     n = Vector((0.0, -0.62, 0.78)).normalized()  # ось шеи
     e1, e2 = Vector((1.0, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)).cross(n)  # e2 — вниз-вперёд, к груди
-    for t, (c, r, cnt, w, h, off) in enumerate(((Vector((0.0, -0.98, 2.02)), 0.56, 12, 0.4, 0.9, 0.0),
-                                                (Vector((0.0, -0.8, 1.74)), 0.66, 12, 0.42, 0.86, 15.0))):
+    for t, (c, r, cnt, w, h, off) in enumerate(((Vector((0.0, -0.98, 2.02)), 0.56, 12, 0.42, 0.92, 0.0),
+                                                (Vector((0.0, -0.86, 1.74)), 0.66, 12, 0.44, 0.88, 15.0),
+                                                (Vector((0.0, -1.0, 1.42)), 0.56, 12, 0.4, 0.72, 0.0))):
         for i in range(cnt):
             phi = math.radians(off + 360.0 * i / cnt)
-            if t == 1 and math.cos(phi) > 0.6:  # нижнее кольцо — без осколков внизу: лапы видны
+            if t == 2 and math.cos(phi) < 0.5:  # третий ярус — только на груди: воротник спускается на грудь (v4)
                 continue
             out = e1 * math.sin(phi) + e2 * math.cos(phi)  # 0 — грудь, ±90 — бока, 180 — холка
             d = out - n * 0.45  # чуть назад, вдоль шеи
             key = "ice" if (i + t) % 3 else "iceD"
-            hk = 0.62 if math.cos(phi) > 0.6 else 1.0  # на груди — короче
-            _crystal(a, c + out * r, d - (n * 0.4 if math.cos(phi) > 0.6 else Vector()), w * hk ** 0.5, h * hk,
-                     flat=0.5, key=key)
+            _crystal(a, c + out * r, d, w, h, flat=0.5, key=key)
 
 
 def body(a, p):
-    C.blob(a, "main", (0.0, 0.36, 1.72), 0.62, 1.36, 0.5, n=4, cut=0.3)  # спина и брюхо — длинные
-    C.blob(a, "main", (0.0, -0.72, 1.85), 0.7, 0.62, 0.62, n=4, cut=0.3)  # грудь
-    C.blob(a, "main", (0.0, -1.0, 2.25), 0.5, 0.5, 0.5, n=3, cut=0.3)  # шея
+    # v4: крупные чистые массы, тело компактное, грудь глубокая
+    KB.chunk(a, "main", (0.0, 0.14, 1.8), 0.6, 0.98, 0.48, step=0.16)  # спина и брюхо
+    KB.chunk(a, "main", (0.0, -0.72, 1.72), 0.72, 0.62, 0.78, step=0.14)  # глубокая грудь
+    KB.chunk(a, "main", (0.0, -1.0, 2.3), 0.5, 0.48, 0.48, step=0.16)  # шея
     for s in (1, -1):
-        C.blob(a, "main", (s * 0.52, -0.62, 1.8), 0.34, 0.46, 0.56, n=3, cut=0.3)  # плечо
-        C.blob(a, "main", (s * 0.54, 1.18, 1.68), 0.38, 0.54, 0.5, n=3, cut=0.3)  # бедро
-        for y, z, w in ((-0.62, 1.7, 0.86), (1.18, 1.74, 0.92)):  # квадратные ледяные пластины
+        KB.chunk(a, "main", (s * 0.52, -0.62, 1.78), 0.34, 0.46, 0.56, step=0.16)  # плечо
+        KB.chunk(a, "main", (s * 0.54, 0.86, 1.74), 0.4, 0.56, 0.56, step=0.16)  # бедро
+        for y, z, w in ((-0.62, 1.7, 0.86), (0.86, 1.74, 0.94)):  # квадратные ледяные пластины
             m = BK.at(s * w, y, z, yaw=s * 90.0)
             a.box("iceD", -0.2, 0.2, -0.02, 0.05, -0.2, 0.2, bevel=0, matrix=m)
             a.box("ice", -0.15, 0.15, -0.05, 0.0, -0.15, 0.15, bevel=0, matrix=m)
             a.box("iceL", -0.11, -0.03, -0.06, -0.045, 0.03, 0.11, bevel=0, matrix=m)
-        for y in (-0.1, 0.5):  # иней на боках
+        for y in (-0.2, 0.3):  # иней на боках
             a.box("mainS", s * 0.6, s * 0.63, y - 0.14, y + 0.14, 1.5, 1.62, bevel=0)
     _mane(a)
     for d, pos, w, h in (((0.0, 0.3, 1.0), (0.0, -0.55, 2.3), 0.3, 0.7),
@@ -207,26 +207,24 @@ def jaw(a, p):
 
 # ── Хвост: пушистый — ступенчатые массы дугой вверх-назад, кристаллы на конце и по верху ───────────────────────
 
-TAIL = [Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.6, 0.06)), Vector((0.0, 1.14, 0.3)), Vector((0.0, 1.52, 0.74)),
-        Vector((0.0, 1.66, 1.24))]  # дуга назад и вверх
-TAIL_R = (0.3, 0.38, 0.4, 0.36, 0.28)
+TAIL = [Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.46, 0.16)), Vector((0.0, 0.86, 0.46))]  # основа назад-вверх
+TAIL_R = (0.28, 0.34, 0.3)
+# веер крупных кристаллов на конце (v4: «веер, не колонна»): (наклон назад от вертикали °, вбок, ширина, высота)
+TAIL_FAN = [(10.0, 0.0, 0.46, 1.2), (44.0, 0.0, 0.42, 1.04), (-18.0, 0.0, 0.38, 0.9), (26.0, 0.55, 0.38, 0.9),
+            (26.0, -0.55, 0.38, 0.9), (68.0, 0.35, 0.32, 0.76), (68.0, -0.35, 0.32, 0.76)]
 
 
 def tail(a, p):
-    """Пушистый хвост из кристаллов: тонкая белая основа, вокруг каждого звена — пучок осколков наружу и назад."""
+    """Пушистая основа из двух масс и веер крупных кристаллов вверх-назад."""
     for i, (q, r) in enumerate(zip(TAIL, TAIL_R)):
-        C.blob(a, "main" if i % 2 == 0 else "mainL", tuple(q), r, r, r * 1.1, n=3, cut=0.3)
-    for i in range(1, len(TAIL)):
-        q, d = TAIL[i], (TAIL[i] - TAIL[i - 1]).normalized()
-        side = Vector((1.0, 0.0, 0.0))
-        up = d.cross(side).normalized()  # наружу от дуги (вверх-назад)
-        for k, (u, w, h) in enumerate(((up, 0.26, 0.62), (up * 0.6 + side * 0.8, 0.22, 0.5),
-                                       (up * 0.6 - side * 0.8, 0.22, 0.5), (-up * 0.3 + side, 0.18, 0.4),
-                                       (-up * 0.3 - side, 0.18, 0.4))):
-            _crystal(a, q + u.normalized() * TAIL_R[i] * 0.7, u + d * 0.7, w * (1.0 + 0.1 * i), h * (1.0 + 0.1 * i),
-                     flat=0.55, key="iceD" if (i + k) % 3 == 0 else "ice")
-    end, d = TAIL[-1], (TAIL[-1] - TAIL[-2]).normalized()
-    _crystal(a, end + d * 0.12, d, 0.44, 1.1)  # кристалл на кончике
+        KB.chunk(a, "main" if i % 2 == 0 else "mainL", tuple(q), r, r, r * 1.1, step=0.2)
+    end = TAIL[-1]
+    for k, (back, side, w, h) in enumerate(TAIL_FAN):
+        b = math.radians(back)
+        d = Vector((side, math.sin(b), math.cos(b)))
+        _crystal(a, end + d.normalized() * 0.12, d, w, h, flat=0.55, key="iceD" if k % 3 == 2 else "ice")
+    for q in TAIL[1:]:  # осколки по основе — наружу
+        _crystal(a, q + Vector((0.0, 0.24, 0.1)), (0.0, 1.0, 0.3), 0.26, 0.5, flat=0.55)
 
 
 def extra(add, g, mb, mh, p):
@@ -238,12 +236,12 @@ def extra(add, g, mb, mh, p):
 
 
 def upper(a, length, front):
-    L.limb(a, "main", length, 0.42, 0.36, tiers=2, front=0.06 if front else 0.0, back=0.0 if front else 0.12,
+    L.limb(a, "main", length, 0.42, 0.36, tiers=1, front=0.06 if front else 0.0, back=0.0 if front else 0.12,
            sx=0.9, cut=0.3)
 
 
 def lower(a, length, front):
-    L.limb(a, "main", length, 0.34, 0.32, tiers=2, cap=0.7, tail=0.0, sx=0.92, cut=0.3)
+    L.limb(a, "main", length, 0.36, 0.34, tiers=1, cap=0.7, tail=0.0, sx=0.92, cut=0.3)
     # иней: голубой «носок» ступенями — нижний ряд сплошной, над ним зубцы разной высоты
     z0 = -length
     a.box("ice", -0.34, 0.34, -0.35, 0.35, z0, z0 + 0.18, bevel=0.01)

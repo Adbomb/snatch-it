@@ -77,6 +77,24 @@ def dome(a, keys, c, rx, ry, rz, n=6, z0=None, cut=0.38, matrix=None):
                 c[2] + a0 - (0.008 if k else 0), c[2] + a1 + 0.008, axis="z", matrix=matrix)
 
 
+def chunk(a, key, c, rx, ry, rz, cut=0.24, step=0.0, z0=None, matrix=None):
+    """Крупная чистая форма (дизайнер v4: «немного крупных блоков, не куча пластин»): одна масса — восьмигранник в
+    плане (срезанные вертикальные рёбра, cut — доля меньшей полуоси); step > 0 — по краю сверху и снизу один узкий
+    ярус высотой rz·step (изгиб только по краю); z0 — обрезать снизу."""
+    lo = c[2] - rz if z0 is None else max(c[2] - rz, z0)
+    hi = c[2] + rz
+    h = rz * step
+
+    def oct_(k):
+        return BK.S.octagon(c[0] - rx * k, c[0] + rx * k, c[1] - ry * k, c[1] + ry * k, min(rx, ry) * k * cut)
+
+    a.prism(key, oct_(1.0), lo + h, hi - h, axis="z", matrix=matrix)
+    if step:
+        a.prism(key, oct_(0.84), hi - h - 0.01, hi, axis="z", matrix=matrix)
+        if z0 is None:
+            a.prism(key, oct_(0.84), lo, lo + h + 0.01, axis="z", matrix=matrix)
+
+
 def crystal(a, key, key_l, w=0.3, h=0.7, m=None):
     """Кристалл (лёд, аметист): квадратный столбик с острой четырёхгранной вершиной и светлой гранью-бликом;
     основание — z = 0, ось — z. Острия нет у основания: стоит на поверхности, не втыкается."""
