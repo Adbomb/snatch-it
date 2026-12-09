@@ -101,7 +101,7 @@ def _ring_material(name, code, z0, ring=None):
     (профиль «полка с коротким скатом»: край чётче при той же ширине). Без core — прежний плавный профиль.
     ring["blocks"] = (клетка, контраст) — поверх цвета крупные блоки 3 близких оттенков (×1 ± контраст), сетка
     выровнена по сетке контуров (клетка = шаг / 2 — блоки ровно по четвертям квадрата); ring["no_ring"] — только
-    блоки, без контуров (рога, шипы, щитки)."""
+    блоки, без контуров (рога, шипы, щитки); ring["bump"] — сила рельефа контура (по умолчанию 0.8)."""
     ring = ring or RING
     mat = _flat_material(name, code)
     nt = mat.node_tree
@@ -162,7 +162,7 @@ def _ring_material(name, code, z0, ring=None):
     nt.links.new(shade.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(shade.outputs["Color"], bsdf.inputs["Emission Color"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.8, 0.012
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = ring.get("bump", 0.8), 0.012
     nt.links.new(_math(nt, "SUBTRACT", 1.0, g), bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat

@@ -7,7 +7,8 @@
 функции модуля, стопы — из набора). Договор результата — scripts/blender/pilot/run.py.
 
 Что модуль задаёт (имена в модуле):
-  ID, PALETTE, RINGS, K (масштаб до стадов), DROP, BODY_C, NECK, HEAD_P, HEAD_S, LEGS, YAW, SOLES, POSES, EYE_CAM,
+  ID, PALETTE, RINGS, K (масштаб до стадов), DROP, BODY_C, NECK, HEAD_P, HEAD_S, HEAD_OFF (необязательно: вынос
+  головы на шее, в осях тела), LEGS, YAW, SOLES, POSES, EYE_CAM,
   FACE (boss_kit.FaceLayout), FACE_STYLE {eye_h, cut, round, nose, nose_key, cheek, cheek_key, lid_key, brow_len,
   brow_thick, iris_key, white_key, mouth (False — рта из набора нет: у монстра своя пасть)};
   body(a, p), head(a, p), upper(a, length, front), lower(a, length, front), foot(a, front, name);
@@ -35,7 +36,8 @@ def rig(M, p):
     chains = D.legs(M.LEGS, p["legs"], mb, M.YAW)
     g = Matrix.Scale(M.K, 4) @ Matrix.Translation((0.0, 0.0, -D.ground(chains, M.SOLES)))
     yaw, nod, roll = p["head"]
-    mh = mb @ C.tilt(M.NECK, "Z", yaw) @ C.tilt(M.NECK, "X", nod) @ C.tilt(M.NECK, "Y", roll)
+    off = Matrix.Translation(getattr(M, "HEAD_OFF", (0.0, 0.0, 0.0)))  # голова вынесена на шее (в осях тела)
+    mh = mb @ off @ C.tilt(M.NECK, "Z", yaw) @ C.tilt(M.NECK, "X", nod) @ C.tilt(M.NECK, "Y", roll)
     hs = getattr(M, "HEAD_S", 1.0)
     if hs != 1.0:
         mh = mh @ Matrix.Translation(M.HEAD_P) @ Matrix.Scale(hs, 4) @ Matrix.Translation(-M.HEAD_P)
@@ -162,7 +164,8 @@ def prod_spec(extra=None):
     кость)}."""
     parts = {
         "Body": ("Root", "body", ("local", lambda m: m.BODY_C), "spine"),
-        "Head": ("Body", "head", ("local", lambda m: m.NECK), "neck"),
+        "Head": ("Body", "head", ("local", lambda m: m.NECK + Vector(getattr(m, "HEAD_OFF", (0.0, 0.0, 0.0)))),
+                 "neck"),
         "EyelidL": ("Head", "lid", ("bbox", 0.5, 1.0, 0.35), None),
         "EyelidR": ("Head", "lid", ("bbox", 0.5, 1.0, 0.35), None),
         "BrowL": ("Head", "brow", ("in", 0.15, ("bbox", 0.5, 0.5, 0.5)), None),

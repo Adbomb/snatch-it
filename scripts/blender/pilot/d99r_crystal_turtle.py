@@ -3,11 +3,11 @@
 Что делает: строит в текущей сцене Blender кристальную черепаху (D99rCrystalTurtle) по референсу владельца в стиле
 наших боссов (D39: ступени, кольца, блоки 2–3 близких оттенков) в позах idle, run_a, run_b, pov и gag. Из набора
 босса (boss_kit.py) — только глаза, веки и брови, подогнанные под круглую голову; сборка позы — kit_beast.py.
-По референсу: высокий ровный шестигранный купол ступенями — макушка-шестиугольник и два пояса по шесть крупных
-чистых щитков, фиолетовые и бирюзовые через один, в золотых рамках; на щитках кристаллы (голубые и фиолетовые) в
-золотых шестигранных гнёздах, большой кристалл на макушке; широкий золотой обод с насечками; бежевый пластрон.
+По референсу (v3 по замечаниям дизайнера): круглый купол из шестиугольных плит — макушка, пояс из шести и пояс из
+двенадцати, бирюзовые и фиолетовые через одну; на части плит кристаллы (голубые и фиолетовые) в золотых шестигранных
+оправах, большой кристалл на макушке; широкий золотой обод с насечками; бежевый пластрон.
 Круглая черепашья голова на шее из-под панциря: купол ступенями, бежевая нижняя челюсть, фиолетовые пятна. Лапы —
-толстые столбики по углам панциря с фиолетовыми камнями и четырьмя золотыми когтями; короткий хвостик с кристаллом.
+короткие толстые столбики по углам панциря, тело низко у земли, с фиолетовыми камнями и четырьмя золотыми когтями; короткий хвостик с кристаллом.
 Гэг «щёлк»: пасть открыта, голова вверх, передние ноги приподняты.
 Части (19): Body, Head, Jaw, Tail, EyelidL/R, BrowL/R + ноги 4 × 3. Правила — docs/CREATURE_QUALITY.md.
 Зависит от Blender, kit_beast.py, boss_kit.py, d39_limbs.py, d99_kit.py.
@@ -63,7 +63,8 @@ DROP = 0.0
 BODY_C = Vector((0.0, 0.15, 1.3))
 NECK = Vector((0.0, -1.55, 1.25))
 HEAD_P = NECK
-HEAD_S = 1.0
+HEAD_S = 1.22
+HEAD_OFF = (0.0, -0.22, -0.14)  # голова вперёд из-под обода
 JAW_HINGE = Vector((0.0, -2.0, 1.2))
 TAIL_ROOT = Vector((0.0, 2.4, 1.0))
 EYE_CAM = (0.0, -3.4, 1.85)
@@ -79,10 +80,10 @@ FACE_STYLE = {"eye_h": 0.62, "cut": 0.2, "round": False, "nose": None, "cheek": 
               "brow_len": 1.0, "brow_thick": 0.18, "mouth": False}
 
 LEGS = {
-    "FL": (1.42, -1.05, 0.95, 0.62, 0.58, True),
-    "FR": (-1.42, -1.05, 0.95, 0.62, 0.58, True),
-    "BL": (1.42, 1.35, 0.95, 0.62, 0.58, False),
-    "BR": (-1.42, 1.35, 0.95, 0.62, 0.58, False),
+    "FL": (1.12, -1.0, 0.82, 0.44, 0.4, True),  # короткие толстые лапы — тело низко у земли
+    "FR": (-1.12, -1.0, 0.82, 0.44, 0.4, True),
+    "BL": (1.12, 1.3, 0.82, 0.44, 0.4, False),
+    "BR": (-1.12, 1.3, 0.82, 0.44, 0.4, False),
 }
 YAW = 14.0
 ANK = 0.3
@@ -92,90 +93,95 @@ TOE = (0.0, -0.6, -0.2)
 
 _STAND = {"FL": (-0.04, ANK, 0.0), "FR": (0.0, ANK, 0.0), "BL": (0.04, ANK, 0.0), "BR": (0.02, ANK, 0.0)}
 POSES = {
-    "idle": {"lift": 0.48, "pitch": 0.0, "head": (24.0, 0.0, 3.0), "look": (0.06, 0.0), "cover": 0.12,
+    "idle": {"lift": 0.2, "pitch": 0.0, "head": (24.0, 0.0, 3.0), "look": (0.06, 0.0), "cover": 0.12,
              "brow": "calm", "mouth": "smile", "jaw": 0.0, "tail": 0.0, "legs": _STAND},
-    "run_a": {"lift": 0.44, "pitch": 3.0, "head": (0.0, 6.0, 0.0), "look": (0.0, -0.04), "cover": 0.16,
+    "run_a": {"lift": 0.16, "pitch": 3.0, "head": (0.0, 6.0, 0.0), "look": (0.0, -0.04), "cover": 0.16,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "tail": -10.0,
               "legs": {"FR": (-0.3, ANK, 10.0), "BL": (-0.26, ANK, 8.0), "FL": (0.26, ANK + 0.1, -22.0),
                        "BR": (0.3, ANK + 0.1, -24.0)}},
-    "run_b": {"lift": 0.54, "pitch": -2.0, "head": (0.0, 2.0, 0.0), "look": (0.0, -0.04), "cover": 0.16,
+    "run_b": {"lift": 0.26, "pitch": -2.0, "head": (0.0, 2.0, 0.0), "look": (0.0, -0.04), "cover": 0.16,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "tail": 10.0,
               "legs": {"FR": (0.0, ANK, 0.0), "BL": (0.04, ANK, 0.0), "FL": (-0.16, 0.5, 20.0),
                        "BR": (0.16, 0.46, -20.0)}},
-    "gag": {"lift": 0.6, "pitch": -12.0, "head": (0.0, -26.0, 0.0), "look": (0.0, 0.14), "cover": 0.0,
+    "gag": {"lift": 0.32, "pitch": -12.0, "head": (0.0, -26.0, 0.0), "look": (0.0, 0.14), "cover": 0.0,
             "brow": "surprised", "mouth": "smile", "jaw": 32.0, "tail": 20.0,
             "legs": {"FL": (-0.3, 0.62, 18.0), "FR": (-0.26, 0.56, 14.0), "BL": (0.12, ANK, 0.0),
                      "BR": (0.08, ANK, 0.0)}},
 }
 POSES["pov"] = POSES["run_a"]
 
-# ── Панцирь: высокий ровный купол из крупных шестиугольников в золотых рамках, кристаллы в гнёздах, обод ────────
+# ── Панцирь: круглый купол из шестиугольных плит, кристаллы в золотых оправах, обод ──────────────────────────
 
-SHELL_C = Vector((0.0, 0.15, 0.0))
-SY = 1.3  # вытянуть купол по длине
-# купол — шестигранная ступенчатая «пирамида»: макушка-шестиугольник и два пояса по 6 щитков-трапеций,
-# все грани плоские и стыкуются без щелей; (радиус шестиугольника, высота) снизу вверх
-HEX = [(1.86, 1.2), (1.56, 2.12), (0.78, 2.62)]
-GEMS = {0: ("ice", "amethyst"), 1: (None, "ice", None, "amethyst", None, "ice")}
-
-
-def _hex_pt(r, z, k):
-    """Вершина k шестиугольника радиуса r на высоте z (ребро смотрит вперёд), купол вытянут по y."""
-    ang = math.radians(60.0 * k + 30.0)
-    return Vector((r * math.sin(ang), SHELL_C.y - SY * r * math.cos(ang), z))
+SHELL_C = Vector((0.0, 0.15, 1.0))  # центр купола (эллипсоид)
+SHELL_R = (1.78, 2.14, 1.42)  # полуоси купола: x, y (длиннее), z (верх на 2.42)
+# купол — мозаика шестиугольников (дизайнер v3): плоская сетка из 19 шестиугольников (центр, 6, 12) натянута на
+# эллипсоид, общие вершины соседних плит совпадают — плиты стыкуются без щелей, как грани круглого купола.
+HEX_C = 1.0  # радиус шестиугольника в плоской сетке
+HEX_RHO = 4.2  # радиус сетки, который ложится на экватор купола (90°)
+GEM_AT = {(0, 0): "amethyst", (1, 0): "ice", (-1, 0): "amethyst", (0, -1): "ice", (1, -1): "amethyst",
+          (2, 0): "ice", (-2, 0): "ice", (-2, 1): "amethyst", (2, -2): "amethyst"}  # спереди у головы — без кристаллов
 
 
-def _plate_frame(corners):
-    """Оси плоского щитка: начало — центр, z — наружная нормаль, x — вдоль нижнего ребра."""
-    c = sum(corners, Vector()) / len(corners)
-    xa = (corners[1] - corners[0]).normalized()
-    n = xa.cross(corners[-1] - corners[0]).normalized()
-    if n.dot(c - Vector((0.0, SHELL_C.y, 1.0))) < 0:
-        n = -n
-    ya = n.cross(xa)
-    m = Matrix((xa, ya, n)).transposed().to_4x4()
-    m.translation = c
-    return m
+def _dome(u, v):
+    """Точка плоской сетки (u — вбок, v — вперёд) на куполе и наружная нормаль."""
+    rho = math.hypot(u, v)
+    t = math.radians(min(rho / HEX_RHO * 90.0, 96.0))
+    su, cv = (u / rho, v / rho) if rho > 1e-6 else (0.0, 1.0)
+    rx, ry, rz = SHELL_R
+    p = Vector((rx * math.sin(t) * su, SHELL_C.y - ry * math.sin(t) * cv, SHELL_C.z + rz * math.cos(t)))
+    d = p - SHELL_C
+    return p, Vector((d.x / rx ** 2, d.y / ry ** 2, d.z / rz ** 2)).normalized()
 
 
-def _plate(a, corners, key, gem, big=False):
-    m = _plate_frame(corners)
+def _cells():
+    """Шестиугольники сетки до второго кольца: (q, r, центр (u, v), углы)."""
+    for q in range(-2, 3):
+        for r in range(-2, 3):
+            if max(abs(q), abs(r), abs(q + r)) > 2:
+                continue
+            cu, cv = HEX_C * math.sqrt(3.0) * (q + r / 2.0), HEX_C * 1.5 * r
+            corners = [(cu + HEX_C * math.cos(math.radians(30 + 60 * k)), cv + HEX_C * math.sin(math.radians(30 + 60 * k)))
+                       for k in range(6)]
+            yield q, r, (cu, cv), corners
+
+
+def _plate(a, centre, corners, key, gem):
+    """Плита: плоская грань по касательной в центре, углы — на куполе; светлая середина, оправа с кристаллом."""
+    p, n = _dome(*centre)
+    pts3 = [_dome(*c)[0] for c in corners]
+    xa = (pts3[0] - p)
+    xa = (xa - n * xa.dot(n)).normalized()
+    m = Matrix((xa, n.cross(xa), n)).transposed().to_4x4()
+    m.translation = p
     inv = m.inverted()
-    pts = [(q.x, q.y) for q in (inv @ v for v in corners)]
-    a.prism(key, pts, -0.22, 0.0, axis="z", matrix=m)  # щиток
-    a.prism(key + "L", BK.scaled(pts, 0.74), 0.0, 0.05, axis="z", bevel=0, matrix=m)  # светлая середина
-    a.frame("metal", BK.scaled(pts, 1.0), 0.07, -0.02, 0.06, axis="z", bevel=0, matrix=m)  # золотая рамка
+    pts = BK.scaled([(q.x, q.y) for q in (inv @ v for v in pts3)], 0.97)  # тонкий шов между плитами
+    a.prism(key, pts, -0.3, 0.02, axis="z", matrix=m)
+    a.prism(key + "L", BK.scaled(pts, 0.62), 0.02, 0.06, axis="z", bevel=0, matrix=m)  # светлая середина
     if gem:
-        r = 0.3 if big else 0.24
-        a.prism("metal", C.ngon(0.0, 0.0, r, n=6), 0.04, 0.16, axis="z", matrix=m)  # гнездо
-        a.frame("rim", C.ngon(0.0, 0.0, r + 0.01, n=6), 0.03, 0.15, 0.17, axis="z", bevel=0, matrix=m)
-        KB.crystal(a, gem, gem + "L", 0.46 if big else 0.36, 1.0 if big else 0.72, m=m @ BK.at(z=0.14))
+        big = centre == (0.0, 0.0)
+        g = 0.34 if big else 0.28
+        a.prism("metal", C.ngon(0.0, 0.0, g, n=6, phase=0.0), 0.04, 0.16, axis="z", matrix=m)  # золотая оправа
+        a.frame("rim", C.ngon(0.0, 0.0, g + 0.01, n=6, phase=0.0), 0.03, 0.15, 0.17, axis="z", bevel=0, matrix=m)
+        KB.crystal(a, gem, gem + "L", 0.42 if big else 0.32, 0.9 if big else 0.6, m=m @ BK.at(z=0.14))
 
 
 def body(a, p):
-    rings = [[_hex_pt(r, z, k) for k in range(6)] for r, z in HEX]
-    for band in range(2):  # два пояса щитков-трапеций, цвета через один (ровный порядок, как на референсе)
-        lo, hi = rings[band], rings[band + 1]
-        for k in range(6):
-            corners = [lo[k], lo[(k + 1) % 6], hi[(k + 1) % 6], hi[k]]
-            key = "shellP" if (k + band) % 2 == 0 else "shellT"
-            gem = GEMS[band][k % len(GEMS[band])]
-            _plate(a, corners, key, gem)
-    _plate(a, rings[2], "shellT", "amethyst", big=True)  # макушка
-    # внутренность купола: сплошной ступенчатый объём под щитками
-    C.blob(a, "shellPD", (0.0, SHELL_C.y, 1.2), 1.36, 1.36 * SY, 1.2, n=4, z0=1.2)
-    # обод: широкий золотой пояс по краю, насечки-сегменты и светлая кромка
-    r0, z0 = HEX[0]
-    ring = [(q.x * 1.12, SHELL_C.y + (q.y - SHELL_C.y) * 1.12) for q in (_hex_pt(r0, z0, k / 2) for k in range(12))]
-    a.frame("metal", ring, 0.56, 0.8, 1.3, axis="z")
-    a.frame("metalL", [(x * 1.004, SHELL_C.y + (y - SHELL_C.y) * 1.004) for x, y in ring], 0.08, 1.22, 1.26,
+    rx, ry, rz = SHELL_R
+    C.blob(a, "mainD", tuple(SHELL_C), rx - 0.14, ry - 0.14, rz - 0.14, n=4, cut=0.35, z0=SHELL_C.z)  # швы
+    for q, r, centre, corners in _cells():
+        ring = max(abs(q), abs(r), abs(q + r))
+        key = "shellT" if ring == 0 else ("shellP" if (q - r) % 3 else "shellT")  # бирюзовая / фиолетовая
+        _plate(a, centre, corners, key, GEM_AT.get((q, r)))
+    # обод: широкий золотой пояс по нижнему краю купола, насечки и светлая кромка
+    ring = [(rx * 1.1 * math.sin(math.radians(f)), SHELL_C.y - ry * 1.1 * math.cos(math.radians(f)))
+            for f in range(0, 360, 24)]
+    a.frame("metal", ring, 0.5, 0.68, 1.18, axis="z")
+    a.frame("metalL", [(x * 1.004, SHELL_C.y + (y - SHELL_C.y) * 1.004) for x, y in ring], 0.06, 1.12, 1.16,
             axis="z", bevel=0)
-    for x0, y0 in ring:  # насечки между сегментами
-        a.box("rim", x0 * 1.004 - 0.03, x0 * 1.004 + 0.03, y0 - 0.03, y0 + 0.03, 0.82, 1.21, bevel=0)
-    C.blob(a, "light", (0.0, SHELL_C.y, 1.0), 1.35, 1.35 * SY, 0.28, n=2, z1=1.05)  # пластрон
-    for y in (-0.6, 0.15, 0.9):  # швы пластрона
-        a.box("lightD", -1.0, 1.0, y - 0.03, y + 0.03, 0.71, 0.74, bevel=0)
-    C.blob(a, "main", (0.0, -1.5, 1.26), 0.5, 0.56, 0.38, n=3)  # шея из-под панциря
+    for x0, y0 in ring:  # насечки между сегментами обода
+        a.box("rim", x0 * 1.004 - 0.03, x0 * 1.004 + 0.03, y0 - 0.03, y0 + 0.03, 0.7, 1.11, bevel=0)
+    C.blob(a, "light", (0.0, SHELL_C.y, 0.78), rx - 0.3, ry - 0.3, 0.2, n=2, z1=0.86)  # пластрон
+    C.blob(a, "main", (0.0, -1.62, 1.02), 0.48, 0.5, 0.34, n=3)  # шея из-под панциря
 
 
 # ── Голова: круглый купол ступенями, бежевая нижняя челюсть, пятна ─────────────────────────────────────────────
@@ -213,24 +219,24 @@ def extra(add, g, mb, mh, p):
 
 
 def upper(a, length, front):
-    L.limb(a, "main", length, 0.5, 0.48, tiers=2, sx=1.0, cut=0.3)
+    L.limb(a, "main", length, 0.54, 0.54, tiers=2, sx=1.0, cut=0.3)
 
 
 def lower(a, length, front):
-    L.limb(a, "main", length, 0.48, 0.48, tiers=2, cap=0.7, tail=0.0, sx=1.0, cut=0.3)
+    L.limb(a, "main", length, 0.54, 0.54, tiers=2, cap=0.7, tail=0.0, sx=1.0, cut=0.3)
     for s in (1, -1):  # фиолетовые камни по бокам и спереди
-        m = BK.at(s * 0.48, 0.0, -length * 0.55, yaw=s * 90.0)
+        m = BK.at(s * 0.54, 0.0, -length * 0.55, yaw=s * 90.0)
         a.box("stone", -0.13, 0.13, -0.05, 0.03, -0.13, 0.13, bevel=0.01, matrix=m)
         a.box("stoneL", -0.09, -0.01, -0.06, -0.045, 0.01, 0.09, bevel=0, matrix=m)
-    a.box("stone", -0.1, 0.1, -0.52, -0.44, -length * 0.4 - 0.1, -length * 0.4 + 0.1, bevel=0.01)
+    a.box("stone", -0.1, 0.1, -0.58, -0.5, -length * 0.4 - 0.1, -length * 0.4 + 0.1, bevel=0.01)
 
 
 def foot(a, front, name):
-    C.disc(a, "main", 0.0, -0.05, 0.5, -0.3, 0.06, n=8)
-    C.disc(a, "mainD", 0.0, -0.05, 0.47, -0.31, -0.26, n=8, bevel=0)
+    C.disc(a, "main", 0.0, -0.05, 0.56, -0.3, 0.06, n=8)
+    C.disc(a, "mainD", 0.0, -0.05, 0.53, -0.31, -0.26, n=8, bevel=0)
     for i in range(4):  # четыре золотых когтя веером
         yaw = (i - 1.5) * 26.0
-        a.prism("claw", [(-0.3, -0.42), (-0.1, -0.44), (-0.16, -0.62), (-0.3, -0.66)], -0.09, 0.09, axis="x",
+        a.prism("claw", [(-0.3, -0.48), (-0.1, -0.5), (-0.16, -0.68), (-0.3, -0.72)], -0.09, 0.09, axis="x",
                 bevel=0, matrix=Matrix.Rotation(math.radians(yaw), 4, "Z"))
 
 

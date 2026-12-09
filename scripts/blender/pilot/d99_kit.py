@@ -48,16 +48,18 @@ def lean(build_fn, pose):
 def part_factory(ident, palette, rings, blocks=None):
     """Фабрика частей: part(name, transform) → Art, который красит ключ палитры при первой детали этого цвета.
     blocks — блоки оттенков (референс 2026-12-09): {"cell": клетка, "contrast": контраст, "keys": ключи без колец};
-    ключи rings получают кольца D39 + блоки, ключи blocks["keys"] — только блоки."""
+    ключи rings получают кольца D39 + блоки, ключи blocks["keys"] — только блоки; blocks["ring"] — свои числа колец
+    (шаг, размер, радиус, ширина, тень, рельеф bump) поверх RING_V2."""
 
     def ring_of(key):
         if blocks is None:
             return key in rings
         spec = (blocks["cell"], blocks.get("contrasts", {}).get(key, blocks["contrast"]))
+        base = dict(C.RING_V2, **blocks.get("ring", {}))  # свои числа колец: крупнее и бледнее (дизайнер, v3)
         if key in rings:
-            return dict(C.RING_V2, blocks=spec)
+            return dict(base, blocks=spec)
         if key in blocks["keys"]:
-            return dict(C.RING_V2, blocks=spec, no_ring=True)
+            return dict(base, blocks=spec, no_ring=True)
         return False
 
     class _Part(S.Art):
