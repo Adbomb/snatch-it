@@ -216,6 +216,16 @@ def panel(sheet, dr, x, y, w, h, cid, view, caption, cap=40):
     dr.text((x + 12, y + h - cap + 4), caption, font=font(24, True), fill=INK)
 
 
+def tick(dr, x, y, ok):
+    """Квадрат 26 × 26 с зелёной галочкой (ok) или красным крестом."""
+    dr.rectangle((x, y, x + 26, y + 26), outline=INK, width=2)
+    if ok:
+        dr.line((x + 5, y + 13, x + 11, y + 20, x + 22, y + 5), fill=(64, 200, 96), width=4)
+    else:
+        dr.line((x + 6, y + 6, x + 20, y + 20), fill=(230, 70, 70), width=4)
+        dr.line((x + 20, y + 6, x + 6, y + 20), fill=(230, 70, 70), width=4)
+
+
 def badge(dr, right, y, rarity):
     color = hexrgb(RARITY.get(rarity, "8A90A6"))
     label = RARITY_RU.get(rarity, str(rarity))
@@ -279,7 +289,8 @@ def concept_sheet(cid, meta):
     h_notes = 64 + sum(text_height(pdr, "• " + n, font(22), w_notes - 48, gap=5) + 6 for n in notes)
     pal = palette_items(meta.get("PALETTE"))
     h_pal = 64 + 44 * max(1, len(pal))
-    h_chk = 64 + 2 * 150
+    quality = meta.get("QUALITY") or []
+    h_chk = 64 + 44 * len(quality) + (16 if quality else 0) + 2 * 150
     h4 = max(h_notes, h_pal, h_chk) + 16
 
     y1 = 110 + 16
@@ -375,6 +386,13 @@ def concept_sheet(cid, meta):
     dr.text((cx + 20, y4 + 12), "Проверка", font=font(28, True), fill=INK)
     checks = meta.get("checks") or {}
     yy = y4 + 64
+    for item in quality:  # чек-лист качества D99 (docs/CREATURE_QUALITY.md) с галочками
+        label, ok = str(item[0]), bool(item[1])
+        tick(dr, cx + 20, yy + 2, ok)
+        dr.text((cx + 60, yy), label, font=font(22, True), fill=INK)
+        yy += 44
+    if quality:
+        yy += 16
     for key, label in (("likeness", "сходство с известными персонажами — …"),
                        ("moderation", "модерация (люди, черепа, оружие, логотипы) — …")):
         dr.rectangle((cx + 20, yy + 4, cx + 46, yy + 30), outline=INK, width=2)

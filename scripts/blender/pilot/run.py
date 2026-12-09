@@ -122,6 +122,7 @@ META = {
     "RARITY": getattr(MOD, "RARITY", "Common"),
     "ZONE": getattr(MOD, "ZONE", 0),
     "NOTES": list(getattr(MOD, "NOTES", [])),
+    "QUALITY": [list(q) for q in getattr(MOD, "QUALITY", [])],  # чек-лист качества D99
     "PALETTE": dict(getattr(MOD, "PALETTE", {})),
     "blender": bpy.app.version_string,
     "samples": SAMPLES,
