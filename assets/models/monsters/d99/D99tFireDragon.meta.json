@@ -2,13 +2,13 @@
  "id": "D99tFireDragon",
  "creature": "dragon_fire",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 4924,
- "tris_before": 5060,
- "reduce": "слияние плоскостей 1° + COLLAPSE 0.980",
- "budget": 5000,
+ "tris": 5544,
+ "tris_before": 5544,
+ "reduce": "без упрощения",
+ "budget": 8000,
  "size_blender": [
   27.077,
-  26.902,
+  27.881,
   13.8
  ],
  "min_blender": [

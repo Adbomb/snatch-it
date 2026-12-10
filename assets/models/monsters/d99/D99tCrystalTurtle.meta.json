@@ -2,17 +2,17 @@
  "id": "D99tCrystalTurtle",
  "creature": "turtle",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 4924,
- "tris_before": 5592,
- "reduce": "слияние плоскостей 1° + COLLAPSE 0.886",
- "budget": 5000,
+ "tris": 5428,
+ "tris_before": 5428,
+ "reduce": "без упрощения",
+ "budget": 6500,
  "size_blender": [
-  11.123,
+  11.0,
   16.255,
   9.802
  ],
  "min_blender": [
-  -5.562,
+  -5.5,
   -8.398,
   -0.296
  ],

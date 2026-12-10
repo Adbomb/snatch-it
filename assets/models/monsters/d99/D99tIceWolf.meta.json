@@ -2,8 +2,8 @@
  "id": "D99tIceWolf",
  "creature": "wolf",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 3586,
- "tris_before": 3586,
+ "tris": 3850,
+ "tris_before": 3850,
  "reduce": "без упрощения",
  "budget": 5000,
  "size_blender": [

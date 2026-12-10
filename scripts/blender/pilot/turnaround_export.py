@@ -1,13 +1,14 @@
-"""D99 в игре (владелец 2026-12-10): существо разворота → один меш ≤ 5 000 треугольников + карты PBR → FBX.
+"""D99 в игре (владелец 2026-12-10): существо разворота → один меш в бюджете редкости + карты PBR → FBX.
 
 Что делает: строит существо из turnaround_blockout.py (цвет листа, D39, глаза, морды), при перерасходе упрощает до
 бюджета, развёртывает и запекает (Cycles, сам на себя) карты для SurfaceAppearance:
-- color — цвет листа, кольца и блоки D39 (блоки оттенков контрастнее: BLOCK_CONTRAST 0.26) + светотень
-  (полировка 2026-12-10): окклюзия в углублениях (до −40 %, дальность AO_DIST), градиент сверху вниз (низ −18 %),
-  светлая кромка на рёбрах и скосах (+14 %, узел Bevel), «свет сверху» (грани вверх +8 %, вниз −14 %);
+- color — цвет листа, кольца и блоки D39 (блоки оттенков контрастнее: BLOCK_CONTRAST) + светотень методом Сфинкса
+  (полировка, круг 3, владелец 2026-12-10): тёмные узкие швы между блоками и деталями (−55 %, ближняя окклюзия
+  SEAM_DIST), углубления −35 % (окклюзия AO_DIST), грани вверх +25 %, вниз −35 %, градиент сверху вниз, светлая
+  кромка на рёбрах (у золота — ярче, блик);
 - normal — кольца D39 (рельеф материала) и скруглённые рёбра (Bevel), касательные, как у боссов;
-- roughness / metalness — по ключам деталей: кристаллы, самоцветы, глаза — глянец 0.25; золото оправ и обода —
-  металл; тело — матовое 0.65;
+- roughness / metalness — по ключам деталей: кристаллы, самоцветы, глаза — глянец 0.25; золото — нарисованное,
+  без металла (владелец: металл тускнит), с бликом 0.3; тело — матовое 0.65;
 - emissive — маска свечения (глаза, пасть, кристаллы, пламя: ключи со свечением в палитре) для EmissiveMaskContent.
 Без частей, скелета и клипов — модель для показа в Studio Play.
 
@@ -35,21 +36,33 @@ import turnaround_blockout as TB  # noqa: E402
 
 IDS = {"dragon_fire": "D99tFireDragon", "dragon_shadow": "D99tShadowDragon", "griffin": "D99tGriffin",
        "turtle": "D99tCrystalTurtle", "golem": "D99tForestGolem", "wolf": "D99tIceWolf"}
-BUDGET = 5000  # треугольников на существо (D99)
+# треугольники по редкости (CREATURE_QUALITY, владелец 2026-12-10): Legendary 8 000, Epic 6 500, Rare 5 000
+BUDGETS = {"dragon_fire": 8000, "dragon_shadow": 8000, "griffin": 6500, "turtle": 6500, "golem": 6500,
+           "wolf": 5000}
 TEX = S.TEX  # 1024
 SS = 2  # запас запекания цвета, кромки и нормалей
 BLOCK_CONTRAST = 0.34  # блоки оттенков на крупных поверхностях (на листах было 0.16; круг 1 — 0.26, мало)
-AO_DIST, AO_DARK, AO_GAIN = 1.6, 0.40, 1.8  # дальность окклюзии (стад), затемнение в глубине, усиление неглубоких
-GRAD_DARK = 0.18  # низ темнее верха
-EDGE_LIGHT, EDGE_R, EDGE_GAIN = 0.14, 0.07, 10.0  # светлая кромка, её ширина (радиус Bevel), резкость
-TOP_LIGHT, BOTTOM_DARK = 0.08, 0.14  # «свет сверху»: грани вверх светлее, вниз темнее (круг 2)
+AO_DIST, AO_DARK, AO_GAIN = 1.6, 0.35, 1.8  # дальность окклюзии (стад), затемнение углублений, усиление неглубоких
+SEAM_DIST, SEAM_DARK, SEAM_GAIN = 0.3, 0.55, 3.0  # швы: ближняя окклюзия (стад), затемнение, резкость
+GRAD_DARK = 0.15  # низ темнее верха
+EDGE_LIGHT, EDGE_R, EDGE_GAIN = 0.18, 0.07, 10.0  # светлая кромка, её ширина (радиус Bevel), резкость
+GOLD_EDGE, GOLD_LIFT = 0.25, 0.06  # золото: блик на кромке и чуть светлее
+TOP_LIGHT, BOTTOM_DARK = 0.25, 0.35  # грани вверх светлее, вниз темнее (владелец: +25 % / −35 %)
 NORMAL_R = 0.045  # скругление рёбер в карте нормалей
 GLOSS = {"crystal", "crystalL", "gem", "ice", "iceL", "iceD", "eye", "eyeC", "iris", "pupil", "white", "shine",
          "tooth", "flame", "flameC", "mouth"}
-METAL = {"frame", "rim", "toe", "horn"}
-ROUGH = {"gloss": 0.25, "metal": 0.35, "body": 0.65}
-METALNESS = 0.85
+ROUGH = {"gloss": 0.25, "gold": 0.3, "body": 0.65}
+METALNESS = 0.0  # золото без металла (круг 3); карта остаётся для единого набора
 GLOW_MIN = 0.6  # ключ светится в игре, если свечение в палитре не меньше
+
+
+def is_gold(hexc):
+    """Золото по цвету палитры: жёлто-оранжевый тон, насыщенный и светлый."""
+    import colorsys
+
+    r, g, b = (int(hexc[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    h, sat, v = colorsys.rgb_to_hsv(r, g, b)
+    return 0.09 <= h <= 0.16 and sat >= 0.45 and v >= 0.7
 
 
 def key_of(mat, name):
@@ -65,10 +78,10 @@ def triangulate(ob):
     return len(ob.data.polygons)
 
 
-def fit_budget(ob):
+def fit_budget(ob, budget):
     """Упрощение до бюджета: сначала слияние плоских стыков (1°), затем COLLAPSE ровно на нехватку."""
     tris = triangulate(ob)
-    if tris <= BUDGET:
+    if tris <= budget:
         return tris, "без упрощения"
     mod = ob.modifiers.new("Plane", "DECIMATE")
     mod.decimate_type, mod.angle_limit = "DISSOLVE", math.radians(1.0)
@@ -76,8 +89,8 @@ def fit_budget(ob):
     bpy.ops.object.modifier_apply(modifier=mod.name)
     tris = triangulate(ob)
     how = "слияние плоскостей 1°"
-    if tris > BUDGET:
-        ratio = (BUDGET * 0.985) / tris
+    if tris > budget:
+        ratio = (budget * 0.985) / tris
         mod = ob.modifiers.new("Fit", "DECIMATE")
         mod.ratio, mod.use_collapse_triangulate = ratio, True
         bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -140,10 +153,11 @@ class Passes:
                 nt.links.new(bev_n.outputs["Normal"], bump.inputs["Normal"])
             else:
                 nt.links.new(bev_n.outputs["Normal"], bsdf.inputs["Normal"])
-            kind = "gloss" if key in GLOSS else "metal" if key in METAL else "body"
+            gold = is_gold(pal[key][0]) and key not in GLOSS
+            kind = "gloss" if key in GLOSS else "gold" if gold else "body"
             self.items.append({"mat": m, "nt": nt, "bsdf": bsdf, "src": src, "col": col, "height": mr.outputs[0],
-                               "edge": edge, "up": upn, "rough": ROUGH[kind], "metal": METALNESS if kind == "metal" else 0.0,
-                               "emis": min(glow / 2.0, 1.0) if glow >= GLOW_MIN else 0.0})
+                               "edge": edge, "up": upn, "rough": ROUGH[kind], "metal": METALNESS if gold else 0.0,
+                               "gold": 1.0 if gold else 0.0, "emis": min(glow / 2.0, 1.0) if glow >= GLOW_MIN else 0.0})
 
     def use(self, what):
         for it in self.items:
@@ -175,7 +189,7 @@ def bake_all(ob, passes):
         targets.append((it["nt"], t))
 
     def run(kind, emit=None):
-        k = SS if kind in ("color", "edge", "normal") else 1
+        k = SS if kind in ("color", "edge", "normal", "seam") else 1
         size = TEX * k
         scene.render.bake.margin = 8 * k
         img = bpy.data.images.new(f"{ob.name}_{kind}", size, size, alpha=False, float_buffer=True)
@@ -184,11 +198,12 @@ def bake_all(ob, passes):
             nt.nodes.active = t
         if emit:
             passes.use(emit)
-        scene.cycles.samples = {"ao": 96, "edge": 16, "normal": 8}.get(kind, 4)
+        scene.cycles.samples = {"ao": 96, "seam": 48, "edge": 16, "normal": 8}.get(kind, 4)
         S._select_only(ob)
         if kind == "normal":
             bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT")
-        elif kind == "ao":
+        elif kind in ("ao", "seam"):
+            scene.world.light_settings.distance = SEAM_DIST if kind == "seam" else AO_DIST
             bpy.ops.object.bake(type="AO")
         else:
             bpy.ops.object.bake(type="EMIT")
@@ -198,23 +213,28 @@ def bake_all(ob, passes):
         return S._downsample(arr.reshape(size, size, 4)[::-1, :, :3].copy(), k, unit=kind == "normal")
 
     out = {"color": run("color", "color"), "height": run("height", "height"), "edge": run("edge", "edge"),
-           "up": run("up", "up"), "rough": run("rough", "rough"), "metal": run("metal", "metal"), "emis": run("emis", "emis")}
+           "up": run("up", "up"), "rough": run("rough", "rough"), "metal": run("metal", "metal"), "emis": run("emis", "emis"),
+           "gold": run("gold", "gold")}
     passes.use("color")
     out["ao"] = run("ao")
+    out["seam"] = run("seam")
     out["normal"] = run("normal")
     return out
 
 
 def compose(m):
-    """Цвет листа (sRGB) × окклюзия × градиент × кромка × свет сверху — проценты светлоты, как просил владелец."""
+    """Цвет листа (sRGB) × швы × углубления × градиент × кромка × свет сверху — проценты владельца (метод Сфинкса)."""
     base = S.to_srgb(m["color"])
     ao = 1 - np.clip((1 - np.clip(m["ao"][..., :1], 0, 1)) * AO_GAIN, 0, 1)
+    seam = np.clip((1 - np.clip(m["seam"][..., :1], 0, 1)) * SEAM_GAIN, 0, 1)
     h = np.clip(m["height"][..., :1], 0, 1)
     edge = np.clip(m["edge"][..., :1], 0, 1)
+    gold = np.clip(m["gold"][..., :1], 0, 1)
     up = np.clip(m["up"][..., :1], 0, 1) * 2 - 1  # −1 вниз … 1 вверх
     light = 1 + np.where(up > 0, TOP_LIGHT * up, BOTTOM_DARK * up)
-    shade = (1 - AO_DARK + AO_DARK * ao) * (1 - GRAD_DARK + GRAD_DARK * h) * (1 + EDGE_LIGHT * edge) * light
-    return np.clip(base * shade, 0, 1)
+    shade = ((1 - AO_DARK * (1 - ao)) * (1 - SEAM_DARK * seam) * (1 - GRAD_DARK * (1 - h))
+             * (1 + (EDGE_LIGHT + GOLD_EDGE * gold) * edge) * (1 + GOLD_LIFT * gold) * light)
+    return np.clip(base * np.maximum(shade, 0.18), 0, 1)
 
 
 def main():
@@ -231,7 +251,8 @@ def main():
     ob, faces, keys = TB.build(name, "color")
     ob.name = ob.data.name = uid
     tris0 = triangulate(ob)
-    tris, how = fit_budget(ob)
+    budget = BUDGETS[name]
+    tris, how = fit_budget(ob, budget)
     zs = [v.co.z for v in ob.data.vertices]
     unwrap(ob)
     maps = bake_all(ob, Passes(ob, name, min(zs), max(zs)))
@@ -248,7 +269,7 @@ def main():
     hi = [max(v.co[i] for v in ob.data.vertices) for i in range(3)]
     S.export_fbx([ob], os.path.join(models, f"{uid}.fbx"))
     meta = {"id": uid, "creature": name, "made_by": "scripts/blender/pilot/turnaround_export.py",
-            "tris": tris, "tris_before": tris0, "reduce": how, "budget": BUDGET,
+            "tris": tris, "tris_before": tris0, "reduce": how, "budget": budget,
             "size_blender": [round(h_ - l_, 3) for l_, h_ in zip(lo, hi)], "min_blender": [round(c, 3) for c in lo],
             "glow": bool(np.max(maps["emis"]) > 0), "maps": sorted(paths),
             "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"}

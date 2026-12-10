@@ -2,10 +2,10 @@
  "id": "D99tGriffin",
  "creature": "griffin",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 4886,
- "tris_before": 4886,
+ "tris": 4842,
+ "tris_before": 4842,
  "reduce": "без упрощения",
- "budget": 5000,
+ "budget": 6500,
  "size_blender": [
   22.934,
   17.755,

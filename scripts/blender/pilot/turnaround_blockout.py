@@ -43,6 +43,7 @@ PALETTES = {
         "crystal": ("B872EA", "block", 0.9), "crystalL": ("D4A8FF", "block", 0.6), "eye": ("F43CE4", "flat", 2.0),
         "mouth": ("D24EF2", "flat", 4), "tooth": ("F4D2FF", "flat", 1.0), "dark": ("140F1C", "flat", 0),
         "claw": ("C8A2F2", "block", 0.3), "frame": ("6E5C8C", "block", 0), "gem": ("B872EA", "flat", 1.4),
+        "band": ("9A5CE6", "block", 0),
     },
     "dragon_fire": {
         "body": ("C8381E", "ring", 0), "bodyD": ("9C2614", "block", 0), "bodyL": ("E0582E", "block", 0),
@@ -52,7 +53,7 @@ PALETTES = {
         "horn": ("F2C458", "block", 0), "spine": ("F2C458", "block", 0), "eye": ("FFF4C8", "flat", 0.6),
         "pupil": ("1E1010", "flat", 0), "tooth": ("FFF2D6", "flat", 0), "dark": ("3A100A", "flat", 0),
         "claw": ("F6D686", "block", 0), "frame": ("ECB24A", "block", 0), "gem": ("F29028", "block", 0.2),
-        "flame": ("FF6A10", "flat", 1.6), "flameC": ("FFC23A", "flat", 1.8),
+        "flame": ("FF7A14", "flat", 2.4), "flameC": ("FFE066", "flat", 2.4), "band": ("F2BE3E", "block", 0),
     },
     "griffin": {
         "body": ("E8B238", "ring", 0), "bodyD": ("C08A22", "block", 0), "cream": ("F2E2C0", "ring", 0),
@@ -60,14 +61,14 @@ PALETTES = {
         "beak": ("F2C23E", "block", 0), "beakD": ("D09A28", "block", 0), "eye": ("3E9AC8", "flat", 0.2),
         "pupil": ("16202A", "flat", 0), "gem": ("36D2C8", "flat", 1.5), "frame": ("F6D070", "block", 0),
         "white": ("FFFFFF", "flat", 0.1), "shine": ("FFFFFF", "flat", 1.0), "socket": ("B07E1A", "flat", 0),
-        "claw": ("4A3A22", "flat", 0),
+        "claw": ("4A3A22", "flat", 0), "band": ("2E8AD8", "block", 0),
     },
     "turtle": {
         "skin": ("3EC4B0", "ring", 0), "skinL": ("DCD4A6", "block", 0), "skinD": ("2A9C8C", "block", 0),
         "shell": ("9A5CC8", "ring", 0), "shellB": ("3EB8B0", "block", 0), "rim": ("E2B450", "ring", 0),
         "plast": ("8C5E3A", "block", 0), "frame": ("E09A3C", "block", 0), "gem": ("58D2F2", "flat", 1.0),
         "crystal": ("B68AF2", "block", 0.7), "toe": ("E8B848", "block", 0), "dark": ("16202C", "flat", 0),
-        "white": ("FFFFFF", "flat", 1.0),
+        "white": ("FFFFFF", "flat", 1.0), "band": ("9A5CC8", "block", 0),
     },
     "golem": {
         "stone": ("C8C0A0", "ring", 0), "stoneD": ("9A9278", "block", 0), "stoneL": ("DCD6BC", "block", 0),
@@ -75,7 +76,7 @@ PALETTES = {
         "woodD": ("5E3A1C", "block", 0), "leaf": ("5CB830", "block", 0), "leafL": ("8ED450", "block", 0),
         "eye": ("2CCB62", "flat", 1.2), "dark": ("20241A", "flat", 0), "eyeC": ("8CF5AE", "flat", 1.0),
         "socket": ("2C3124", "flat", 0), "flower": ("F49AC8", "flat", 0.3),
-        "flowerC": ("FFE060", "flat", 0.5),
+        "flowerC": ("FFE060", "flat", 0.5), "band": ("5EB436", "block", 0),
     },
     "wolf": {
         "fur": ("EAF2FA", "ring", 0), "furD": ("B8D4EC", "block", 0), "ice": ("62C2F0", "block", 0.4),
@@ -84,6 +85,7 @@ PALETTES = {
         "white": ("FFFFFF", "flat", 0.1), "pupil": ("14223A", "flat", 0), "shine": ("FFFFFF", "flat", 1.0),
         "socket": ("2E5A8E", "flat", 0), "mouth": ("243250", "flat", 0),
         "claw": ("9ADCF8", "block", 0.3), "frame": ("B8D4EC", "block", 0), "gem": ("86D4F4", "flat", 1.2),
+        "band": ("3A94D6", "block", 0),
     },
 }
 DARK_KEYS = {"dark", "eye", "pupil", "claw", "mouth"}  # серый режим: тёмно-серым
@@ -422,6 +424,40 @@ class T:
         for i in range(len(pts) - 1):
             self.bar(pts[i], pts[i + 1], sizes[i], sizes[i], mat=mat, ext=0.18)
 
+    def cuff(self, p0, p1, at, w, d=None, t=0.42, mat="band", k=1.14, uref=None):
+        """Полоса второго цвета вокруг кости p0→p1 в доле at (полировка 2026-12-10, «как у Сфинкса»)."""
+        p0, p1 = Vector(p0), Vector(p1)
+        d = w if d is None else d
+        ax = (p1 - p0).normalized()
+        c = p0.lerp(p1, at)
+        self.bar(c - ax * t / 2, c + ax * t / 2, w * k, d * k, mat=mat, ext=0.0, bev=0.07, uref=uref)
+
+    def tail_bands(self, pts, sizes, mat="band", t=0.42):
+        """Полосы на стыках сегментов хвоста."""
+        for i in range(1, len(pts) - 1):
+            ax = (pts[i + 1] - pts[i - 1]).normalized()
+            w = max(sizes[i - 1], sizes[i])
+            self.bar(pts[i] - ax * t / 2, pts[i] + ax * t / 2, w * 1.12, w * 1.12, mat=mat, ext=0.0, bev=0.07)
+
+    def band_loop(self, a, bb, cy, z, w, h, n=32, mat="rim", ch=0.12):
+        """Сплошной пояс по эллипсу (a, bb) вокруг (0, cy): сечение w × h со скосом ch; скосы — светлая кромка."""
+        prof = [(-w / 2 + ch, -h / 2), (w / 2 - ch, -h / 2), (w / 2, -h / 2 + ch), (w / 2, h / 2 - ch),
+                (w / 2 - ch, h / 2), (-w / 2 + ch, h / 2), (-w / 2, h / 2 - ch), (-w / 2, -h / 2 + ch)]
+        tmp = bmesh.new()
+        rings = []
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            o = V(a * math.cos(t), cy + bb * math.sin(t), z)
+            nr = Vector((math.cos(t) / a, math.sin(t) / bb, 0)).normalized()
+            rings.append([tmp.verts.new(o + nr * r + V(0, 0, dz)) for r, dz in prof])
+        m = len(prof)
+        for k in range(n):
+            r0, r1 = rings[k], rings[(k + 1) % n]
+            for i in range(m):
+                f = tmp.faces.new([r0[i], r0[(i + 1) % m], r1[(i + 1) % m], r1[i]])
+                f.tag = i % 2 == 1
+        self._merge(tmp, mat)
+
     def bat_wing(self, s, R, E, W, tips, trail, sw=12, rec=36, claw="crystal", spots=False):
         """Крыло летучей мыши: плечо→локоть→запястье, пальцы веером, перепонка с фестонами, коготь."""
         R0 = V(s * R[0], R[1], R[2])
@@ -600,6 +636,9 @@ def dragon(b, kind):
         b.bar(A, Tt, 1.3, 1.3)
         b.box((x, 2.6, 0.4), (2.0, 2.6, 0.8), mat="bodyD")
         b.claws((x, 1.25, 0.4), s)
+        b.cuff(E, W, 0.72, 1.6, 1.7)  # полоса над запястьем
+        b.cuff(K, A, 0.78, 1.5, 1.5)  # полоса над пяткой
+        b.cuff(S_, E, 0.25, 1.9, 2.2)  # полоса у плеча
         # квадратные камни-вставки на плече и бедре
         b.inset((s * 3.5, -2.3, 3.75), (s, 0, 0), 1.3, frame="frame" if fire else "bodyL", gem="gem")
         b.inset((s * 3.62, 2.65, 3.7), (s, 0, 0), 1.5, frame="frame" if fire else "bodyL", gem="gem")
@@ -612,19 +651,21 @@ def dragon(b, kind):
                 V(0, 11.8, 4.6)]
     sizes = [2.4, 2.0, 1.7, 1.4, 1.2, 1.0]
     b.chain(tail, sizes)
+    b.tail_bands(tail, sizes)
     for i in range(len(tail) - 1):
         off = V(0, 0, sizes[i] / 2 - 0.02)
         b.bar(tail[i] - off, tail[i + 1] - off, sizes[i] * 0.72, 0.22, ext=0.0, mat="belly")
     if fire:
         # пламя на кончике: жёлтая сердцевина и оранжевые языки вверх
-        f0 = V(0, 14.85, 4.6)
-        b.box(f0, (1.1, 1.1, 0.8), mat="bodyD")
-        b.gem(f0 + V(0, 0.15, 1.1), (0, 0.15, 1), 2.6, 2.0, mat="flame")
-        b.gem(f0 + V(0, 0.2, 2.0), (0, 0.15, 1), 2.6, 1.2, mat="flameC")
+        # владелец 2026-12-10: пламя крупнее и ярче (×1.6, светится сильнее)
+        f0, k = V(0, 14.85, 4.6), 1.6
+        b.box(f0, (1.3, 1.3, 0.9), mat="bodyD")
+        b.gem(f0 + V(0, 0.15, 1.1 * k), (0, 0.15, 1), 2.6 * k, 2.0 * k, mat="flame")
+        b.gem(f0 + V(0, 0.2, 2.0 * k), (0, 0.15, 1), 2.6 * k, 1.2 * k, mat="flameC")
         for ax, h, w in (((0.75, 0.1, 1), 2.4, 1.0), ((-0.75, 0.1, 1), 2.4, 1.0), ((0, 0.8, 1), 2.6, 1.1),
                          ((0, -0.6, 1), 2.0, 0.9), ((0.5, 0.6, 0.6), 1.6, 0.8), ((-0.5, 0.6, 0.6), 1.6, 0.8)):
             d = Vector(ax).normalized()
-            b.gem(f0 + d * 1.0 + V(0, 0, 0.3), d, h, w, mat="flame")
+            b.gem(f0 + d * 1.0 * k + V(0, 0, 0.3), d, h * k, w * k, mat="flame")
     else:
         b.box((0, 11.85, 4.85), (1.3, 1.3, 0.6), mat="bodyD")  # гнездо кристалла
         b.gem((0, 12.15, 6.3), (0, 0.35, 1), 3.5, 1.8, mat="crystal")  # крупный кристалл на кончике
@@ -680,9 +721,6 @@ def griffin(b):
     for s in (-1, 1):
         b.meye((s * 1.28, -5.24, 9.12), (s * 0.4, -1, 0), s, 1.08, 0.68, slant=0.45, kind="dot", iris="eye",
                brow="bodyD", brow_t=0.45)  # злой глаз под золотой бровью, смотрит вперёд
-        for k in range(3):  # кремовые перья-щёки
-            b.bar((s * 1.5, -4.75 + 0.4 * k, 8.3 - 0.2 * k), (s * 2.15, -4.35 + 0.4 * k, 7.35 - 0.2 * k), 0.6, 0.25,
-                  ext=0.05, mat="cream")
         # перья-уши: плоские золотые перья назад-вверх
         b.spike((s * 1.35, -3.4, 10.3), (s * 2.6, -1.6, 12.6), 1.0, 0.32, mat="body", uref=(0, 1, 0))
         b.spike((s * 1.5, -2.8, 10.0), (s * 2.9, -1.0, 11.4), 0.8, 0.28, mat="blue", uref=(0, 1, 0))
@@ -716,12 +754,14 @@ def griffin(b):
         b.inset((s * 2.66, 2.6, 3.6), (s, 0, 0), 1.4, frame="bodyD", gem="gem")  # вставка на бедре
         b.bar(K, A, 1.3, 1.3)
         b.bar(A, Tt, 1.2, 1.2)
+        b.cuff(K, A, 0.8, 1.3, 1.3)  # синяя полоса над пяткой
         b.box((x, 2.55, 0.35), (1.6, 1.9, 0.7))
         b.claws((x, 1.55, 0.35), s, n=4, spread=0.38, length=0.35, w=0.3)
         b.bird_wing(s, (1.5, -0.8, 6.2), (3.4, 0.2, 9.0), (5.0, 0.5, 11.6), (8.2, 0.9, 14.0), (0.25, 0.0, -1.0))
     # львиный хвост с крупной синей кистью
     tail = [V(0, 4.0, 5.0), V(0, 5.4, 4.3), V(0, 6.9, 4.1), V(0, 7.9, 4.9), V(0, 8.3, 6.3)]
     b.chain(tail, [0.75, 0.65, 0.6, 0.55])
+    b.tail_bands(tail, [0.75, 0.65, 0.6, 0.55], t=0.3)
     c = V(0, 8.35, 6.9)
     b.box(c, (1.1, 1.1, 1.1), mat="blue")
     for ax, h, w, key in (((0, 0.1, 1), 2.4, 0.95, "blueL"), ((0.6, 0.15, 1), 1.9, 0.8, "blue"),
@@ -780,6 +820,7 @@ def wolf(b):
         S_, E, W = V(x, -2.2, 4.0), V(x, -1.5, 2.2), V(x, -2.2, 0.85)
         b.bar(S_, E, 1.4, 1.6, mat="fur")
         b.bar(E, W, 1.15, 1.2, mat="fur")
+        b.cuff(E, W, 0.75, 1.15, 1.2, t=0.34)  # ледяная полоса над запястьем
         b.box((x, -2.45, 0.35), (1.35, 1.7, 0.7), mat="fur")
         b.claws((x, -3.3, 0.35), s, n=4, spread=0.3, length=0.35, w=0.28)
         b.gem((x, -0.75, 2.45), (0, 1, -0.2), 1.2, 0.55, mat="iceL")  # кристаллы на локте
@@ -788,6 +829,7 @@ def wolf(b):
         b.box((x, 2.8, 3.7), (1.55, 2.4, 2.6), rx=-15, mat="fur")
         b.bar(K, A, 1.15, 1.2, mat="fur")
         b.bar(A, Tt, 1.05, 1.05, mat="fur")
+        b.cuff(K, A, 0.8, 1.15, 1.2, t=0.34)
         b.box((x, 3.0, 0.35), (1.35, 1.7, 0.7), mat="fur")
         b.claws((x, 2.15, 0.35), s, n=4, spread=0.3, length=0.35, w=0.28)
         # квадратные ледяные вставки на плече и бедре
@@ -799,6 +841,7 @@ def wolf(b):
     # пушистый хвост назад, кончик — кристальный султан
     tail = [V(0, 4.0, 5.3), V(0, 5.8, 4.9), V(0, 7.6, 4.7), V(0, 9.0, 5.3)]
     b.chain(tail, [1.3, 1.6, 1.3], mat="fur")
+    b.tail_bands(tail, [1.3, 1.6, 1.3], t=0.4)
     for c, ax, h, w, key in (((0, 10.0, 6.3), (0, 0.7, 1), 3.2, 1.35, "ice"),
                              ((0.7, 9.6, 5.9), (0.55, 0.7, 0.9), 2.3, 0.95, "iceL"),
                              ((-0.7, 9.6, 5.9), (-0.55, 0.7, 0.9), 2.3, 0.95, "iceL"),
@@ -838,15 +881,9 @@ def turtle(b):
     # панцирь: пластрон снизу, граненый купол, толстый сегментный пояс-обод
     b.box((0, 0.2, 1.85), (8.6, 10.0, 0.8), mat="plast")  # пластрон
     facets, rings, top = dome(b, (0, 0.2, 3.05), 4.25, 4.95, 3.5)
-    a, bb, n = 4.85, 5.55, 16
-    per = math.pi * (3 * (a + bb) - math.sqrt((3 * a + bb) * (a + 3 * bb)))
-    for k in range(n):
-        t = 2 * math.pi * (k + 0.5) / n
-        p = V(a * math.cos(t), 0.2 + bb * math.sin(t), 2.6)
-        tang = Vector((-a * math.sin(t), bb * math.cos(t), 0)).normalized()
-        rz = math.degrees(math.atan2(tang.y, tang.x))
-        b.box(p, (per / n * 0.94, 1.15, 1.4), rz=rz, mat="rim")
-        b.box(p + V(0, 0, -0.62), (per / n * 0.98, 1.3, 0.3), rz=rz, mat="plast")  # нижняя кромка
+    # владелец 2026-12-10: обод — сплошной пояс без щелей между кирпичами
+    b.band_loop(4.85, 5.55, 0.2, 2.6, 1.15, 1.4, mat="rim")
+    b.band_loop(4.85, 5.55, 0.2, 1.98, 1.3, 0.3, mat="plast", ch=0.06)  # нижняя кромка
     # щитки: фиолетовые шестиугольники с бирюзовой каймой (купол), в каждом — самоцвет в оправе
     b.hexp(top, (0, 0, 1), 1.6, 0.28, mat="shell")
     for r, cc, nn in facets:
@@ -861,6 +898,7 @@ def turtle(b):
         b.gem(p + d * 0.55, d, 1.8, 0.8, mat="crystal")
     # шея из-под панциря, крупная голова; глаза только спереди — два (владелец: боковых нет)
     b.bar((0, -3.8, 2.1), (0, -5.0, 2.8), 2.0, 2.0, mat="skin")
+    b.cuff((0, -3.8, 2.1), (0, -5.0, 2.8), 0.45, 2.0, 2.0, t=0.4, mat="rim", k=1.1)  # золотая полоса на шее
     b.box((0, -6.3, 3.4), (3.2, 3.0, 2.8), mat="skin")
     b.box((0, -7.05, 4.85), (3.1, 1.4, 0.5), mat="skin")  # надбровье
     # морда по листу: без клюва — плоский перед головы; светлая нижняя челюсть, рот-улыбка ступенькой назад-вверх
@@ -881,10 +919,12 @@ def turtle(b):
         x = s * 3.5
         b.bar((s * 2.8, -2.6, 2.3), (x, -3.0, 1.35), 2.2, 2.2, mat="skin")  # плечо → локоть
         b.bar((x, -3.0, 1.35), (x, -3.2, 0.45), 2.3, 2.3, mat="skin")  # предплечье
+        b.cuff((x, -3.0, 1.35), (x, -3.2, 0.45), 0.35, 2.3, 2.3, t=0.38, k=1.1)  # фиолетовая полоса
         b.box((x, -3.45, 0.3), (2.6, 2.8, 0.6), mat="skin")
         b.claws((x, -4.85, 0.3), s, spread=0.7, length=0.45, w=0.45, mat="toe")
         b.bar((s * 2.8, 3.0, 2.3), (x, 3.3, 1.3), 2.3, 2.3, mat="skin")  # бедро → колено
         b.bar((x, 3.3, 1.3), (x, 3.4, 0.45), 2.3, 2.3, mat="skin")
+        b.cuff((x, 3.3, 1.3), (x, 3.4, 0.45), 0.35, 2.3, 2.3, t=0.38, k=1.1)
         b.box((x, 3.2, 0.3), (2.6, 3.2, 0.6), mat="skin")  # стопа целиком на земле
         b.claws((x, 1.55, 0.3), s, spread=0.7, length=0.4, w=0.45, mat="toe")
         b.inset((s * 4.68, -3.05, 1.25), (s, 0, 0), 1.0, frame="skinD", gem="crystal")
@@ -901,6 +941,7 @@ def golem(b):
         b.box((x, 0.2, 3.2), (2.1, 2.3, 1.8), mat="wood")  # бедро — деревянная сердцевина
         b.box((x, -0.3, 2.3), (2.2, 2.3, 0.8), mat="stone")  # колено вперёд
         b.box((x, 0.0, 1.35), (2.0, 2.2, 1.8), mat="stone")  # голень
+        b.box((x, 0.0, 1.0), (2.16, 2.36, 0.4), mat="band")  # полоса мха над стопой
         b.box((x, -0.4, 0.4), (2.4, 3.0, 0.8), mat="stone")  # стопа целиком
         b.box((x, -0.3, 2.82), (2.3, 2.4, 0.26), mat="moss")  # мох на колене
         for o in (-0.75, 0.0, 0.75):  # пальцы стопы
@@ -930,8 +971,8 @@ def golem(b):
         b.meye((s * 0.85, -3.22, 9.42), (0, -1, 0), s, 0.95, 0.62, slant=0.25, kind="glow", sclera="eye",
                core="eyeC", brow=None)  # светится в глубокой глазнице под каменным карнизом
         b.box((s * 0.38, -3.66, 8.08), (0.26, 0.12, 0.22), mat="stoneL")  # зубы-камушки в щели рта
-    b.box((0.45, -3.77, 10.3), (0.1, 0.06, 0.42), ry=20, mat="dark")  # трещина на лбу
-    b.box((0.6, -3.77, 9.97), (0.1, 0.06, 0.3), ry=-25, mat="dark")
+    for s in (-1, 1):  # владелец 2026-12-10: бровь — каменная плита (без чёрных черт), внутренний край ниже
+        b.box((s * 0.88, -3.42, 9.8), (1.4, 0.6, 0.34), ry=-s * 14, mat="stoneD")
     # мох шапкой на голове, с подтёками; на макушке деревце и цветы
     b.box((0, -1.6, 11.05), (3.95, 3.35, 0.42), mat="moss")
     b.drips([(-1.2, -3.3, 10.65), (0.5, -3.3, 10.6), (1.97, -1.0, 10.55), (-1.97, -0.4, 10.6)], (0.6, 0.3, 0.7))
@@ -945,16 +986,18 @@ def golem(b):
         b.box((x, 0.0, 9.95), (2.9, 3.5, 0.36), mat="moss")  # мох шапкой на плече
         b.drips([(s * 5.02, -0.9, 9.4), (s * 5.02, 0.8, 9.35), (s * 3.2, -1.72, 9.45)], (0.3, 0.7, 0.9))
         b.inset((s * 5.02, 0.0, 8.35), (s, 0, 0), 1.2, frame="stoneL", gem="mossL")  # камень-вставка на плече
-        S_, E, W = V(s * 4.1, 0.0, 7.8), V(s * 4.5, 0.4, 5.1), V(s * 4.5, -1.0, 3.2)
+        # владелец 2026-12-10: сбоку руки висят прямо (локоть и кулак под плечом)
+        S_, E, W = V(s * 4.1, 0.0, 7.8), V(s * 4.5, 0.0, 5.1), V(s * 4.5, -0.2, 3.2)
         b.bar(S_, E, 2.0, 2.1, mat="wood")  # плечо → локоть назад — дерево
         b.bar(E, W, 2.4, 2.5, mat="stone")  # массивное предплечье — каменный наруч
-        b.obox((s * 5.72, -0.2, 4.4), (s, 0, 0), 1.6, 1.4, 0.3, mat="moss")  # мох на наруче
+        b.obox((s * 5.72, 0.1, 4.4), (s, 0, 0), 1.6, 1.4, 0.3, mat="moss")  # мох на наруче
+        b.cuff(E, W, 0.82, 2.4, 2.5, t=0.4, k=1.08)  # полоса мха у кулака
         # кулак-валун из сегментов: ладонь, костяшки, четыре пальца, большой палец
-        b.box((s * 4.5, -1.2, 2.2), (2.6, 2.6, 2.0), mat="stone")
-        b.box((s * 4.5, -2.55, 2.4), (2.2, 0.3, 1.3), mat="stoneD")
+        b.box((s * 4.5, -0.4, 2.2), (2.6, 2.6, 2.0), mat="stone")
+        b.box((s * 4.5, -1.75, 2.4), (2.2, 0.3, 1.3), mat="stoneD")
         for o in (-0.9, -0.3, 0.3, 0.9):
-            b.box((s * 4.5 + o, -2.35, 1.35), (0.54, 0.95, 0.8), mat="stone")
-        b.box((s * 3.15, -1.75, 2.35), (0.45, 1.0, 0.9), mat="stone")
+            b.box((s * 4.5 + o, -1.55, 1.35), (0.54, 0.95, 0.8), mat="stone")
+        b.box((s * 3.15, -0.95, 2.35), (0.45, 1.0, 0.9), mat="stone")
         if s > 0:
             b.flower((s * 5.88, 0.4, 4.9), (s, 0, 0), k=0.8)
         # дерево растёт из плеча: корни по камню, короткий толстый ствол, пышная крона из кустов

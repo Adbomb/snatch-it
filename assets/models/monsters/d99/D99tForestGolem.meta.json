@@ -2,18 +2,18 @@
  "id": "D99tForestGolem",
  "creature": "golem",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 4924,
- "tris_before": 5908,
- "reduce": "слияние плоскостей 1° + COLLAPSE 0.838",
- "budget": 5000,
+ "tris": 6084,
+ "tris_before": 6084,
+ "reduce": "без упрощения",
+ "budget": 6500,
  "size_blender": [
   12.4,
-  6.584,
+  6.538,
   13.115
  ],
  "min_blender": [
   -6.2,
-  -3.796,
+  -3.75,
   0.0
  ],
  "glow": true,
