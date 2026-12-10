@@ -1,0 +1,100 @@
+{
+ "camera": [
+  -42,
+  5.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 480,
+ "init": "P = M.POSES['idle']\nST = P['legs']\nT0 = [q.copy() for q in M.TAIL]\nTK = [1.0, 1.0]\ndef setl(names, i, v):\n    for n in names:\n        t = list(M.LEGS[n]); t[i] = (v if t[0] > 0 else -v) if i == 0 else v; M.LEGS[n] = tuple(t)\ndef tailf():\n    M.TAIL[:] = [Vector((0.0, q.y * TK[0], q.z * TK[1])) for q in T0]\n",
+ "knobs": [
+  {
+   "name": "head_s",
+   "values": [
+    1.06,
+    1.16,
+    1.26
+   ],
+   "start": 1.26,
+   "code": "M.HEAD_S = v"
+  },
+  {
+   "name": "wing_k",
+   "values": [
+    0.8,
+    0.9,
+    1.0,
+    1.1
+   ],
+   "start": 0.9,
+   "code": "P['wing_k'] = v"
+  },
+  {
+   "name": "wing_out",
+   "values": [
+    10.0,
+    20.0,
+    30.0,
+    40.0
+   ],
+   "start": 20.0,
+   "code": "P['wing'] = (v, P['wing'][1])"
+  },
+  {
+   "name": "wing_up",
+   "values": [
+    -20.0,
+    -10.0,
+    0.0,
+    10.0,
+    20.0
+   ],
+   "start": 0.0,
+   "code": "P['wing'] = (P['wing'][0], v)"
+  },
+  {
+   "name": "tail_pitch",
+   "values": [
+    -20.0,
+    -10.0,
+    0.0,
+    10.0,
+    20.0
+   ],
+   "start": 0.0,
+   "code": "P['tail'] = v"
+  },
+  {
+   "name": "tail_ky",
+   "values": [
+    0.9,
+    1.1,
+    1.3,
+    1.5
+   ],
+   "start": 1.1,
+   "code": "TK[0] = v; tailf()"
+  },
+  {
+   "name": "tail_kz",
+   "values": [
+    0.6,
+    1.0,
+    1.4,
+    1.8
+   ],
+   "start": 1.0,
+   "code": "TK[1] = v; tailf()"
+  },
+  {
+   "name": "b_y",
+   "values": [
+    1.25,
+    1.45,
+    1.65
+   ],
+   "start": 1.25,
+   "code": "setl(('BL', 'BR'), 1, v)"
+  }
+ ]
+}

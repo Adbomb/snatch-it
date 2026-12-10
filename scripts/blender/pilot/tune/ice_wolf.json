@@ -1,0 +1,130 @@
+{
+ "camera": [
+  -50,
+  5.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 480,
+ "init": "P = M.POSES['idle']\nST = P['legs']\nT0 = [q.copy() for q in M.TAIL]\nTK = [1.0, 1.0]\ndef setl(names, i, v):\n    for n in names:\n        t = list(M.LEGS[n]); t[i] = (v if t[0] > 0 else -v) if i == 0 else v; M.LEGS[n] = tuple(t)\ndef tailf():\n    M.TAIL[:] = [Vector((0.0, q.y * TK[0], q.z * TK[1])) for q in T0]\n",
+ "knobs": [
+  {
+   "name": "f_x",
+   "values": [
+    0.42,
+    0.54,
+    0.66
+   ],
+   "start": 0.54,
+   "code": "setl(('FL', 'FR'), 0, v)"
+  },
+  {
+   "name": "f_y",
+   "values": [
+    -0.96,
+    -0.81,
+    -0.66,
+    -0.51
+   ],
+   "start": -0.66,
+   "code": "setl(('FL', 'FR'), 1, v)"
+  },
+  {
+   "name": "f_foot",
+   "values": [
+    -0.3,
+    -0.18,
+    -0.06,
+    0.06
+   ],
+   "start": -0.06,
+   "code": "for n in ('FL', 'FR'):\n    ST[n] = (v,) + tuple(ST[n][1:])"
+  },
+  {
+   "name": "b_y",
+   "values": [
+    0.66,
+    0.86,
+    1.06,
+    1.26
+   ],
+   "start": 0.86,
+   "code": "setl(('BL', 'BR'), 1, v)"
+  },
+  {
+   "name": "head_yaw",
+   "values": [
+    10.0,
+    20.0,
+    30.0,
+    40.0
+   ],
+   "start": 30.0,
+   "code": "P['head'] = (v, P['head'][1], P['head'][2])"
+  },
+  {
+   "name": "head_y",
+   "values": [
+    -0.52,
+    -0.32,
+    -0.12
+   ],
+   "start": -0.32,
+   "code": "M.HEAD_OFF = (0.0, v, M.HEAD_OFF[2])"
+  },
+  {
+   "name": "head_z",
+   "values": [
+    -0.12,
+    0.08,
+    0.28
+   ],
+   "start": 0.08,
+   "code": "M.HEAD_OFF = (0.0, M.HEAD_OFF[1], v)"
+  },
+  {
+   "name": "head_s",
+   "values": [
+    1.1,
+    1.2,
+    1.3
+   ],
+   "start": 1.2,
+   "code": "M.HEAD_S = v"
+  },
+  {
+   "name": "tail_pitch",
+   "values": [
+    -30.0,
+    -15.0,
+    0.0,
+    15.0
+   ],
+   "start": 0.0,
+   "code": "P['tail'] = v"
+  },
+  {
+   "name": "tail_ky",
+   "values": [
+    0.8,
+    1.0,
+    1.2,
+    1.4
+   ],
+   "start": 1.0,
+   "code": "TK[0] = v; tailf()"
+  },
+  {
+   "name": "tail_kz",
+   "values": [
+    -0.6,
+    0.0,
+    0.6,
+    1.0,
+    1.4
+   ],
+   "start": 1.0,
+   "code": "TK[1] = v; tailf()"
+  }
+ ]
+}

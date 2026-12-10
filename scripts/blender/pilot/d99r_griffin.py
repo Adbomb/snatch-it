@@ -59,9 +59,10 @@ DROP = 0.0
 BODY_C = Vector((0.0, 0.2, 1.55))
 NECK = Vector((0.0, -1.0, 2.3))
 HEAD_P = Vector((0.0, -1.0, 2.0))
-HEAD_S = 1.36
+HEAD_S = 1.0  # v5: голова меньше — у референса треть высоты, не половина
+HEAD_OFF = (0.0, 0.1, -0.1)
 JAW_HINGE = Vector((0.0, -1.95, 2.48))
-TAIL_ROOT = Vector((0.0, 1.65, 1.75))
+TAIL_ROOT = Vector((0.0, 2.05, 1.72))
 WING_ROOT = (0.55, -0.5, 2.05)
 EYE_CAM = (0.0, -2.0, 2.85)
 POV_PITCH = 10.0
@@ -73,10 +74,10 @@ FACE_STYLE = {"eye_h": 0.68, "cut": 0.16, "round": True, "nose": None, "cheek": 
               "brow_len": 1.1, "brow_thick": 0.2, "mouth": False}
 
 LEGS = {
-    "FL": (0.56, -0.62, 1.38, 0.64, 0.62, True),
-    "FR": (-0.56, -0.62, 1.38, 0.64, 0.62, True),
-    "BL": (0.62, 1.25, 1.25, 0.64, 0.64, False),
-    "BR": (-0.62, 1.25, 1.25, 0.64, 0.64, False),
+    "FL": (0.56, -0.9, 1.38, 0.64, 0.62, True),
+    "FR": (-0.56, -0.9, 1.38, 0.64, 0.62, True),
+    "BL": (0.62, 1.58, 1.25, 0.64, 0.64, False),
+    "BR": (-0.62, 1.58, 1.25, 0.64, 0.64, False),
 }
 YAW = 8.0
 BIRD_K, PAW_K = 1.2, 0.8
@@ -87,8 +88,8 @@ TOE = (0.0, -0.7, -0.22)
 
 _STAND = {"FL": (-0.06, ANK_F, 0.0), "FR": (-0.02, ANK_F, 0.0), "BL": (0.08, ANK_B, 0.0), "BR": (0.04, ANK_B, 0.0)}
 POSES = {
-    "idle": {"lift": 0.26, "pitch": 0.0, "head": (-8.0, 0.0, 4.0), "look": (0.06, 0.0), "cover": 0.1,
-             "brow": "angry", "mouth": "smile", "jaw": 0.0, "wing": (22.0, 0.0), "tail": 0.0, "legs": _STAND},
+    "idle": {"lift": 0.26, "pitch": 0.0, "head": (10.0, 0.0, 4.0), "look": (0.06, 0.0), "cover": 0.1,
+             "brow": "angry", "mouth": "smile", "jaw": 0.0, "wing": (20.0, 0.0), "wing_k": 0.9, "tail": 0.0, "legs": _STAND},
     "run_a": {"lift": 0.21, "pitch": 4.0, "head": (0.0, 8.0, 0.0), "look": (0.0, -0.04), "cover": 0.12,
               "brow": "angry", "mouth": "smile", "jaw": 6.0, "wing": (30.0, -10.0), "tail": -14.0,
               "legs": {"FR": (-0.5, ANK_F, 14.0), "BL": (-0.4, ANK_B, 8.0), "FL": (0.4, ANK_F + 0.1, -30.0),
@@ -115,9 +116,9 @@ SH_W, HA_W = 0.86, 0.92
 
 def body(a, p):
     # v4: крупные чистые массы
-    KB.chunk(a, "main", (0.0, 0.45, 1.62), 0.7, 1.3, 0.56, step=0.16)  # львиное тело
+    KB.chunk(a, "main", (0.0, 0.65, 1.55), 0.66, 1.5, 0.48, step=0.16)  # львиное тело (v5: ниже груди, длиннее)
     for sx in (1, -1):
-        KB.chunk(a, "main", (sx * 0.56, 1.22, 1.58), 0.4, 0.56, 0.62, step=0.16)  # бедро
+        KB.chunk(a, "main", (sx * 0.54, 1.55, 1.5), 0.38, 0.52, 0.46, step=0.16)  # бедро (v5: ниже, не «ящик»)
         KB.chunk(a, "main", (sx * 0.56, -0.6, 1.64), 0.4, 0.48, 0.6, step=0.16)  # плечо
     KB.chunk(a, "cream", (0.0, -1.02, 2.0), 0.74, 0.6, 0.72, step=0.14)  # большая пушистая грудь
     # кремовые перья слоями: 5 рядов «чешуек» с зубчатым нижним краем от шеи до пояса, каждый ряд выступает
@@ -149,7 +150,7 @@ def body(a, p):
         for k in range(4):
             y = -1.0 + k * 0.24
             a.box("feather", sx * 0.92 - 0.07, sx * 0.92 + 0.07, y, y + 0.22, 1.0, 1.24, bevel=0.02)
-        BK.rows(a, "mainS", w=0.6, h=0.4, nx=2, ny=2, r=0.06, m=BK.at(sx * 0.97, 0.95, 1.55, yaw=sx * 90.0))
+        BK.rows(a, "mainS", w=0.6, h=0.4, nx=2, ny=2, r=0.06, m=BK.at(sx * 0.93, 1.25, 1.5, yaw=sx * 90.0))
 
 
 # ── Голова орла: кремовые перья, крючковатый клюв, шлем-обруч с ромбом, перья-рога, голубой затылок ─────────────
@@ -200,7 +201,7 @@ def jaw(a, p):
 
 # ── Крылья: золотая кость по переднему краю, перья рядами — голубые у основания, золотые на концах ──────────────
 
-ARM = [(0.0, 0.0), (0.1, 0.9), (0.55, 1.75), (1.1, 2.15)]  # (y назад, z вверх)
+ARM = [(0.0, 0.0), (0.35, 0.75), (1.05, 1.5), (1.9, 2.05)]  # (y назад, z вверх) — v5: передний край вверх-назад к высокому кончику
 
 
 def _arm_at(t):
@@ -224,15 +225,15 @@ def _feather(a, key, b0, d, ln, w, h):
 def wing(a, p, s):
     for (y0, z0), (y1, z1) in zip(ARM, ARM[1:]):  # кость — толстый золотой брус по переднему краю
         BK.bar(a, "metal", Vector((0.0, y0, z0)), Vector((0.0, y1, z1)), 0.3, 0.24)
-    n = 9
+    n = 15  # v5: перья внахлёст — сплошное крыло без щелей
     for i in range(n):  # три слоя перьев рядами: длинные золотые, голубые кроющие, светлые у кости
         t = 0.12 + 0.88 * i / (n - 1)
         b0 = _arm_at(t) - Vector((0.0, 0.0, 0.08))
-        d = Vector((0.0, 1.0, -0.1 + 0.08 * t)).normalized()
-        ln = 0.7 + 1.1 * t
-        _feather(a, "mainL" if i % 2 else "metal", b0, d, ln, 0.08, 0.24)
-        _feather(a, "feather" if i % 2 else "featherD", b0 + Vector((0.0, 0.02, 0.0)), d, ln * 0.58, 0.14, 0.24)
-        _feather(a, "featherL", b0 + Vector((0.0, 0.04, 0.0)), d, ln * 0.28, 0.2, 0.22)
+        d = Vector((0.0, 0.62, -0.78 + 0.3 * t)).normalized()  # v5: перья свисают от края вниз-назад веером
+        ln = 0.75 + 0.85 * t
+        _feather(a, "mainL" if i % 2 else "metal", b0, d, ln, 0.08, 0.3)
+        _feather(a, "feather" if i % 2 else "featherD", b0 + Vector((0.0, 0.02, 0.0)), d, ln * 0.58, 0.14, 0.3)
+        _feather(a, "featherL", b0 + Vector((0.0, 0.04, 0.0)), d, ln * 0.28, 0.2, 0.28)
     a.box("mainS", -0.14, 0.14, -0.1, 0.25, -0.15, 0.25)  # плечо крыла
 
 
@@ -241,17 +242,17 @@ def wing_matrix(g, mb, p, s):
     x, y, z = WING_ROOT
     return (g @ mb @ Matrix.Translation((s * x, y, z)) @ Matrix.Rotation(math.radians(-s * out), 4, "Z")
             @ Matrix.Rotation(math.radians(s * (6.0 + up * 0.3)), 4, "Y") @ Matrix.Rotation(math.radians(-up), 4, "X")
-            @ Matrix.Scale(1.25, 4))
+            @ Matrix.Scale(1.25 * p.get("wing_k", 1.0), 4))
 
 
 # ── Хвост: львиный, тонкий дугой вверх, голубая кисточка ступенями ──────────────────────────────────────────────
 
-TAIL = [Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.55, -0.3)), Vector((0.0, 1.0, -0.1)), Vector((0.0, 1.22, 0.45))]
+TAIL = [Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.6, -0.4)), Vector((0.0, 1.15, -0.3)), Vector((0.0, 1.45, 0.3))]  # v5: дугой вниз, кисточка на середине высоты
 
 
 def tail(a, p):
     for i, (p0, p1) in enumerate(zip(TAIL, TAIL[1:])):
-        BK.bar(a, "main", p0, p1, 0.2 - i * 0.02)
+        BK.bar(a, "main", p0, p1, 0.26 - i * 0.03)
     end = TAIL[-1]
     C.blob(a, "feather", (end.x, end.y, end.z + 0.25), 0.26, 0.24, 0.36, n=4)
     C.blob(a, "featherL", (end.x, end.y - 0.04, end.z + 0.5), 0.16, 0.15, 0.2, n=3)

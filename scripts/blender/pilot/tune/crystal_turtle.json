@@ -1,0 +1,108 @@
+{
+ "camera": [
+  -37,
+  5.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 480,
+ "init": "P = M.POSES['idle']\ndef setl(names, i, v):\n    for n in names:\n        t = list(M.LEGS[n]); t[i] = v if t[0] > 0 or i != 0 else -v; M.LEGS[n] = tuple(t)\n",
+ "knobs": [
+  {
+   "name": "b_x",
+   "values": [
+    1.2,
+    1.3,
+    1.45,
+    1.6
+   ],
+   "start": 1.3,
+   "code": "setl(('BL', 'BR'), 0, v)"
+  },
+  {
+   "name": "b_y",
+   "values": [
+    1.6,
+    1.85,
+    2.05,
+    2.25
+   ],
+   "start": 1.85,
+   "code": "setl(('BL', 'BR'), 1, v)"
+  },
+  {
+   "name": "f_x",
+   "values": [
+    1.15,
+    1.3,
+    1.45
+   ],
+   "start": 1.3,
+   "code": "setl(('FL', 'FR'), 0, v)"
+  },
+  {
+   "name": "f_y",
+   "values": [
+    -1.6,
+    -1.45,
+    -1.35,
+    -1.2
+   ],
+   "start": -1.35,
+   "code": "setl(('FL', 'FR'), 1, v)"
+  },
+  {
+   "name": "lift",
+   "values": [
+    0.2,
+    0.28,
+    0.35,
+    0.45
+   ],
+   "start": 0.35,
+   "code": "P['lift'] = v\nfor n in M.LEGS:\n    t = list(M.LEGS[n]); k = (t[2] + v - M.ANK) / (0.87); t[3] = 0.45 * k; t[4] = 0.42 * k; M.LEGS[n] = tuple(t)"
+  },
+  {
+   "name": "head_y",
+   "values": [
+    -0.5,
+    -0.4,
+    -0.3,
+    -0.2
+   ],
+   "start": -0.3,
+   "code": "M.HEAD_OFF = (0.0, v, M.HEAD_OFF[2])"
+  },
+  {
+   "name": "head_z",
+   "values": [
+    -0.45,
+    -0.3,
+    -0.15
+   ],
+   "start": -0.3,
+   "code": "M.HEAD_OFF = (0.0, M.HEAD_OFF[1], v)"
+  },
+  {
+   "name": "head_s",
+   "values": [
+    1.1,
+    1.16,
+    1.22,
+    1.3
+   ],
+   "start": 1.22,
+   "code": "M.HEAD_S = v"
+  },
+  {
+   "name": "yaw",
+   "values": [
+    10,
+    24,
+    36
+   ],
+   "start": 24,
+   "code": "P['head'] = (v, P['head'][1], P['head'][2])"
+  }
+ ]
+}
