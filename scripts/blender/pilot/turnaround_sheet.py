@@ -1,7 +1,9 @@
-"""Лист сравнения: разворот владельца (сверху) против нашей серой болванки (снизу), 4 вида.
+"""Лист сравнения: разворот владельца (сверху) против нашей модели (снизу), 4 вида, и таблица деталей.
 
 Что делает: вырезает виды существа из разворотов владельца (ref_d99/turn_*.jpg), ставит под ними наши рендеры
-front/side/back/q34 из turnaround_blockout.py, подписывает. Зависит от: Pillow.
+front/side/back/q34 из turnaround_blockout.py (цветные — на тёмно-синей подложке, как на листе), под ними —
+таблица деталей из turnaround_details.py (деталь, где и сколько на листе, было на шаге 2, стало).
+Зависит от: Pillow, turnaround_details.py.
 Запуск: python turnaround_sheet.py <папка рендеров> <папка ref_d99> <папка вывода>
 """
 
@@ -9,6 +11,9 @@ import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import turnaround_details as TD  # noqa: E402
 
 # Окна видов на разворотах владельца (x0, y0, x1, y1), порядок: спереди, сбоку, сзади, 3/4
 COLS_ALL = [(235, 430), (465, 665), (695, 885), (965, 1115)]
@@ -21,6 +26,9 @@ VIEWS = ["front", "side", "back", "q34"]
 CAPS = ["спереди", "сбоку", "сзади", "3/4"]
 CW, CH = 560, 420
 BG = (16, 18, 24)
+NAVY = (28, 36, 50, 255)  # подложка цветных рендеров (как фон разворота)
+ROW_H = 30
+STATUS = {"есть": (110, 210, 120), "нет": (235, 95, 85), "не та": (240, 180, 70)}
 
 
 def font(sz):
@@ -40,7 +48,11 @@ def fit(im, w, h):
 
 
 def trim(im, margin=0.06):
-    """Обрезать рендер по содержимому (отличие от цвета фона в углу)."""
+    """Обрезать рендер по содержимому (отличие от цвета фона в углу); прозрачный фон — на тёмно-синюю подложку."""
+    if im.mode == "RGBA":
+        bg = Image.new("RGBA", im.size, NAVY)
+        bg.alpha_composite(im)
+        im = bg
     im = im.convert("RGB")
     bg = im.getpixel((2, 2))
     px = im.load()
@@ -68,18 +80,32 @@ def ref_views(name, ref_dir):
 
 def sheet(name, blk_dir, ref_dir, out_dir):
     top, lab = 64, 34
-    W, H = CW * 4, top + 2 * (lab + CH)
+    rows = TD.ROWS.get(name, [])
+    W, H = CW * 4, top + 2 * (lab + CH) + 60 + ROW_H * (len(rows) + 1)
     sh = Image.new("RGB", (W, H), (10, 11, 15))
     d = ImageDraw.Draw(sh)
-    d.text((16, 14), f"{NAMES[name]} — серая болванка по развороту владельца", font=font(32), fill=(235, 235, 240))
+    d.text((16, 14), f"{NAMES[name]} — детали, цвет и D39 по развороту владельца", font=font(32), fill=(235, 235, 240))
     refs = ref_views(name, ref_dir)
-    for row, label in ((0, "разворот владельца"), (1, "наша болванка (серая, без цвета и деталей)")):
+    for row, label in ((0, "разворот владельца"), (1, "наша модель (детали, цвет, D39)")):
         y = top + row * (lab + CH)
         for i in range(4):
             d.text((i * CW + 12, y + 6), f"{label} — {CAPS[i]}" if i == 0 else CAPS[i], font=font(20),
                    fill=(250, 210, 90) if row else (190, 200, 215))
             im = refs[i] if row == 0 else trim(Image.open(os.path.join(blk_dir, name, VIEWS[i] + ".png")))
             sh.paste(fit(im, CW - 8, CH - 8), (i * CW + 4, y + lab + 4))
+    # таблица деталей
+    y = top + 2 * (lab + CH) + 24
+    cols = [(16, "деталь"), (820, "на листе: где и сколько"), (1640, "было (шаг 2)"), (1940, "стало")]
+    for x, h in cols:
+        d.text((x, y), h, font=font(21), fill=(190, 200, 215))
+    d.line((12, y + ROW_H - 2, W - 12, y + ROW_H - 2), fill=(60, 66, 80), width=1)
+    f = font(19)
+    for i, (det, where, was, now) in enumerate(rows):
+        yy = y + ROW_H * (i + 1) + 2
+        d.text((16, yy), det, font=f, fill=(235, 235, 240))
+        d.text((820, yy), where, font=f, fill=(200, 205, 215))
+        d.text((1640, yy), was, font=f, fill=STATUS.get(was, (220, 220, 220)))
+        d.text((1940, yy), now, font=f, fill=STATUS.get(now, (220, 220, 220)))
     os.makedirs(out_dir, exist_ok=True)
     p = os.path.join(out_dir, f"{name}_turnaround.jpg")
     sh.save(p, quality=90)
