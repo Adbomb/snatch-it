@@ -47,7 +47,7 @@ PALETTE = BK.palette("junk_magnet", main="6C675A", pattern="6E8B4E", light="8CAA
                      flowerC="F0D04A", crack="4E4A3E", neonEye="4CF07A", neonIris="D2FFDC", neonIrisD="9BF7B2",
                      pupil="FFFFFF", brow="747062", lash="3E3C34")
 RINGS = BK.RINGS
-BLOCKS = {"cell": 0.3, "contrast": 0.14, "contrasts": {"leaf": 0.24, "leafL": 0.24, "moss": 0.2, "mossL": 0.2},
+BLOCKS = {"cell": 0.6, "contrast": 0.18, "contrasts": {"leaf": 0.24, "leafL": 0.24, "moss": 0.2, "mossL": 0.2},
           "keys": {"moss", "mossL", "mossD", "leaf", "leafL", "wood", "woodD",
                                                   "mainL", "mainS"}}
 QUALITY = [

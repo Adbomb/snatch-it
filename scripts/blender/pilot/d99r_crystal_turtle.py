@@ -48,7 +48,7 @@ PALETTE = BK.palette("junk_magnet", main="62A6A4", mainL="74B8B4", mainD="4A8684
                      iceL="E8F6FF", brow="4A8684", lash="4A8684", beak="C8A878", beakD="A88A5E", spot="8A62B4",
                      stone="9A6AC8", stoneL="D2B6F0", claw="D8AA5C")
 RINGS = BK.RINGS
-BLOCKS = {"cell": 0.3, "contrast": 0.1, "keys": {"shellP", "shellT", "shellPL", "shellTL", "metal", "metalL", "light",
+BLOCKS = {"cell": 0.6, "contrast": 0.16, "keys": {"shellP", "shellT", "shellPL", "shellTL", "metal", "metalL", "light",
                                                   "beak", "claw", "mainL", "mainS"}}
 QUALITY = [
     ("силуэт как на референсе", True, "высокий купол из шестиугольников, обод, круглая голова, ноги-столбики"),
@@ -66,7 +66,7 @@ HEAD_P = NECK
 HEAD_S = 1.1
 HEAD_OFF = (0.0, -0.5, -0.3)  # v5: подобрано по наложению (tune/crystal_turtle.json)  # голова вперёд из-под обода
 JAW_HINGE = Vector((0.0, -2.2, 1.16))
-TAIL_ROOT = Vector((0.0, 2.4, 1.0))
+TAIL_ROOT = Vector((0.0, 2.5, 1.0))
 EYE_CAM = (0.0, -3.1, 1.85)
 POV_PITCH = 10.0
 POV_LENS = 16.0
@@ -112,7 +112,7 @@ POSES["pov"] = POSES["run_a"]
 # ── Панцирь: круглый купол из шестиугольных плит, кристаллы в золотых оправах, обод ──────────────────────────
 
 SHELL_C = Vector((0.0, 0.15, 1.0))  # центр купола (эллипсоид)
-SHELL_R = (1.78, 2.14, 1.62)  # полуоси купола: x, y (длиннее), z — v5: купол выше
+SHELL_R = (1.78, 2.04, 1.62)  # полуоси купола: x, y (длиннее), z — v5: купол выше
 # купол — мозаика шестиугольников (дизайнер v3): плоская сетка из 19 шестиугольников (центр, 6, 12) натянута на
 # эллипсоид, общие вершины соседних плит совпадают — плиты стыкуются без щелей, как грани круглого купола.
 HEX_C = 1.0  # радиус шестиугольника в плоской сетке
@@ -208,9 +208,9 @@ def jaw(a, p):
 
 
 def _tail(a):
-    a.prism("main", [(-0.28, 0.0), (0.28, 0.0), (0.0, 0.78)], -0.18, 0.18, axis="z")  # v5: длиннее
+    a.prism("main", [(-0.34, 0.0), (0.34, 0.0), (0.0, 1.1)], -0.26, 0.24, axis="z")  # v5: длиннее, как у референса
     a.box("spot", -0.08, 0.08, 0.12, 0.3, 0.18, 0.21, bevel=0)
-    KB.crystal(a, "amethyst", "amethystL", 0.18, 0.36, m=BK.at(0.0, 0.42, 0.16, pitch=-30.0))
+    KB.crystal(a, "amethyst", "amethystL", 0.18, 0.36, m=BK.at(0.0, 0.56, 0.22, pitch=-30.0))
 
 
 def extra(add, g, mb, mh, p):

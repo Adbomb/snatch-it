@@ -40,7 +40,7 @@ POV_PITCH = 10.0
 POV_LENS = 16.0
 # блоки оттенков (замечание дизайнера 1): клетка = половина шага колец, контраст низкий
 # v3: кольца крупнее и бледнее, блоки крупнее — тело не «куча кирпичей»
-BLOCKS = {"cell": 0.6, "contrast": 0.18, "keys": {"spike", "horn", "frill", "membrane", "membraneD", "lightD",
+BLOCKS = {"cell": 0.6, "contrast": 0.22, "keys": {"spike", "horn", "frill", "membrane", "membraneD", "lightD",
                                                    "mainL", "mainD", "claw"},
           "ring": {"step": 0.6, "size": 0.42, "rad": 0.1, "width": 0.035, "dark": 0.2, "bump": 0.5}}
 BROW_Y = -2.14  # передняя грань надбровной пластины

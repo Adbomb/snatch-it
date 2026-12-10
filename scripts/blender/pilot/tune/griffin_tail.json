@@ -1,0 +1,70 @@
+{
+ "camera": [
+  -42,
+  5.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 360,
+ "init": "P = M.POSES['idle']\nT0 = [q.copy() for q in M.TAIL]\nTK = [1.0, 1.0, 0.0]\ndef setl(names, i, v):\n    for n in names:\n        t = list(M.LEGS[n]); t[i] = v; M.LEGS[n] = tuple(t)\ndef tailf():\n    n = len(T0) - 1\n    M.TAIL[:] = [Vector((TK[2] * i / n, q.y * TK[0], q.z * TK[1])) for i, q in enumerate(T0)]\n",
+ "knobs": [
+  {
+   "name": "tuft_y",
+   "values": [
+    -0.2,
+    0.05,
+    0.3,
+    0.55,
+    0.8
+   ],
+   "start": 0.05,
+   "code": "M.TUFT.y = v"
+  },
+  {
+   "name": "tuft_z",
+   "values": [
+    0.0,
+    0.15,
+    0.3,
+    0.45,
+    0.6
+   ],
+   "start": 0.3,
+   "code": "M.TUFT.z = v"
+  },
+  {
+   "name": "tuft_x",
+   "values": [
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4
+   ],
+   "start": 0.0,
+   "code": "M.TUFT.x = v"
+  },
+  {
+   "name": "tuft_s",
+   "values": [
+    0.8,
+    0.9,
+    1.0,
+    1.15
+   ],
+   "start": 1.0,
+   "code": "M.TUFT_S = v"
+  },
+  {
+   "name": "tail_kz",
+   "values": [
+    0.85,
+    1.0,
+    1.15,
+    1.3
+   ],
+   "start": 1.0,
+   "code": "TK[1] = v; tailf()"
+  }
+ ]
+}

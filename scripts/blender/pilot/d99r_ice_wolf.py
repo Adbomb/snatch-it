@@ -43,7 +43,7 @@ PALETTE = BK.palette("junk_magnet", main="B6C8D4", pattern="7FB8D0", light="CCDC
                      nose="2A3650", noseL="4A5878", claw="7FBCD8", tooth="F4FAFF", brow="7E93A6", lash="22304A",
                      mainL="C6D6E0", mainS="9EB2C2", mainD="8499AA", ear="7FB8D0")
 RINGS = BK.RINGS
-BLOCKS = {"cell": 0.3, "contrast": 0.1, "keys": {"ice", "iceD", "mainL", "mainS", "ear", "nose"}}
+BLOCKS = {"cell": 0.6, "contrast": 0.14, "keys": {"ice", "iceD", "mainL", "mainS", "ear", "nose"}}
 QUALITY = [
     ("силуэт как на референсе", True, "длинные лапы, вытянутая морда, уши назад, грива, пушистый хвост"),
     ("морда из набора", True, "глаза, веки, брови — по форме волчьей головы"),
