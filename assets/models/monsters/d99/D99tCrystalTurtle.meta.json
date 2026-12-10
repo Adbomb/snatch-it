@@ -2,7 +2,10 @@
  "id": "D99tCrystalTurtle",
  "creature": "turtle",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 5592,
+ "tris": 4924,
+ "tris_before": 5592,
+ "reduce": "слияние плоскостей 1° + COLLAPSE 0.886",
+ "budget": 5000,
  "size_blender": [
   11.123,
   16.255,
@@ -13,9 +16,13 @@
   -8.398,
   -0.296
  ],
- "uv": {
-  "uv_fill": 0.442,
-  "texels_per_stud": 17.542
- },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
  "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
 }

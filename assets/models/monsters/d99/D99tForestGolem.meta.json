@@ -2,20 +2,27 @@
  "id": "D99tForestGolem",
  "creature": "golem",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 5908,
+ "tris": 4924,
+ "tris_before": 5908,
+ "reduce": "слияние плоскостей 1° + COLLAPSE 0.838",
+ "budget": 5000,
  "size_blender": [
   12.4,
-  6.588,
+  6.584,
   13.115
  ],
  "min_blender": [
   -6.2,
-  -3.8,
+  -3.796,
   0.0
  ],
- "uv": {
-  "uv_fill": 0.5,
-  "texels_per_stud": 19.714
- },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
  "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
 }

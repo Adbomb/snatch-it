@@ -3,6 +3,9 @@
  "creature": "griffin",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
  "tris": 4886,
+ "tris_before": 4886,
+ "reduce": "без упрощения",
+ "budget": 5000,
  "size_blender": [
   22.934,
   17.755,
@@ -13,9 +16,13 @@
   -7.678,
   0.0
  ],
- "uv": {
-  "uv_fill": 0.408,
-  "texels_per_stud": 19.29
- },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
  "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
 }
