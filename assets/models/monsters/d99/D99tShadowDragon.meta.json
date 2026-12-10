@@ -1,0 +1,21 @@
+{
+ "id": "D99tShadowDragon",
+ "creature": "dragon_shadow",
+ "made_by": "scripts/blender/pilot/turnaround_export.py",
+ "tris": 5480,
+ "size_blender": [
+  27.077,
+  22.746,
+  13.8
+ ],
+ "min_blender": [
+  -13.538,
+  -9.4,
+  0.0
+ ],
+ "uv": {
+  "uv_fill": 0.329,
+  "texels_per_stud": 14.582
+ },
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

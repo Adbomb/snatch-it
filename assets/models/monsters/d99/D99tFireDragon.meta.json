@@ -1,0 +1,21 @@
+{
+ "id": "D99tFireDragon",
+ "creature": "dragon_fire",
+ "made_by": "scripts/blender/pilot/turnaround_export.py",
+ "tris": 5060,
+ "size_blender": [
+  27.077,
+  26.902,
+  13.8
+ ],
+ "min_blender": [
+  -13.538,
+  -10.42,
+  0.0
+ ],
+ "uv": {
+  "uv_fill": 0.303,
+  "texels_per_stud": 13.751
+ },
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

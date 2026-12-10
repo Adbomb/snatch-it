@@ -1,0 +1,21 @@
+{
+ "id": "D99tGriffin",
+ "creature": "griffin",
+ "made_by": "scripts/blender/pilot/turnaround_export.py",
+ "tris": 4886,
+ "size_blender": [
+  22.934,
+  17.755,
+  12.9
+ ],
+ "min_blender": [
+  -11.467,
+  -7.678,
+  0.0
+ ],
+ "uv": {
+  "uv_fill": 0.408,
+  "texels_per_stud": 19.29
+ },
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

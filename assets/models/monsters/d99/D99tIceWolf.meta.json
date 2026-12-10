@@ -1,0 +1,21 @@
+{
+ "id": "D99tIceWolf",
+ "creature": "wolf",
+ "made_by": "scripts/blender/pilot/turnaround_export.py",
+ "tris": 3586,
+ "size_blender": [
+  6.589,
+  19.76,
+  10.1
+ ],
+ "min_blender": [
+  -3.295,
+  -8.45,
+  0.0
+ ],
+ "uv": {
+  "uv_fill": 0.458,
+  "texels_per_stud": 25.459
+ },
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}
