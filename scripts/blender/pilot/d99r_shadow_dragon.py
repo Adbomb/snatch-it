@@ -36,10 +36,10 @@ NOTES = [
     "Гэг (поза gag): рык — светящаяся пасть открыта, крылья распахнуты, голова вверх.",
     "Сходство: проверить — не Ender Dragon (не чёрный и длинный, а пухлый на четырёх с кристаллами).",
 ]
-PALETTE = BK.palette("junk_mazut", main="2E2638", mainL="3C3249", mainD="1C1726", mainS="282131", pattern="3C3249",
+PALETTE = BK.palette("junk_mazut", main="241D2E", mainL="30283C", mainD="16111F", mainS="1E1828", pattern="30283C",
                      light="6E5A86", lightD="584870", dark="16121E", metal="A866D0", gem="B070D8", gemL="EAD2FF",
-                     spike="9A58C4", horn="A866D0", hornL="E2C2FF", hornD="7A44A0", frill="7E4AA8", membrane="6A3A8E",
-                     membraneD="3A2A50", claw="B07CD8", patch="4A3E5C", neonEye="E070FF", neonIris="FAD8FF",
+                     spike="9A58C4", horn="A866D0", hornL="E2C2FF", hornD="7A44A0", frill="7E4AA8", membrane="5A2F7E",
+                     membraneD="2E2242", claw="B07CD8", patch="4A3E5C", neonEye="E070FF", neonIris="FAD8FF",
                      neonIrisD="EBA8FF", pupil="FFFFFF", tooth="D4B4F2", neonMouth="C056F0", brow="1E1828",
                      lash="16121E", crystal="A866D0", crystalL="E2C2FF", rim="5A3478")
 RINGS = BK.RINGS
@@ -72,5 +72,11 @@ POSES = copy.deepcopy(RD.POSES)  # пасть приоткрыта — видн�
 for _name, _jaw in (("idle", 14.0), ("run_a", 16.0), ("run_b", 16.0)):
     POSES[_name]["jaw"] = _jaw
 POSES["pov"] = POSES["run_a"]
+# v5: подобрано по наложению на свой референс (overlay_tune, tune/shadow_dragon.json)
+POSES["idle"].update(head=(30.0, 6.0, 3.0), wing=(18.0, 4.0), wing_k=1.08, tail_k=(1.1, 0.85))
+POSES["idle"]["legs"] = dict(POSES["idle"]["legs"], FR=(-0.55, RD.ANK, 0.0))
+LEGS = dict(RD.LEGS, FR=(-0.55,) + RD.LEGS["FR"][1:])
+HEAD_OFF = (0.0, 0.2, 0.95)
+HEAD_S = 1.17
 K = 0.78  # кристаллы рогов выше — чуть меньше масштаб
 RD.install(sys.modules[__name__], V)

@@ -1,0 +1,142 @@
+{
+ "camera": [
+  -50,
+  3.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 480,
+ "init": "T0 = list(RD.TAIL)\nTK = 1.0\nTU = 1.0\nWO, WU = M.POSES['idle']['wing']\nE0, W0_, P0 = RD.ELBOW, RD.WRIST, list(RD.TIPS)\nWS = 1.0\nWH = 1.0\ndef wingf():\n    RD.ELBOW = (E0[0] * WS, E0[1] * WH)\n    RD.WRIST = (W0_[0] * WS, W0_[1] * WH)\n    RD.TIPS[:] = [(y * WS, z * WH) for y, z in P0]\ndef tailf():\n    RD.TAIL[:] = [Vector((0.0, p.y * TK, p.z * TU)) for p in T0]\nST = M.POSES['idle']['legs']\n",
+ "knobs": [
+  {
+   "name": "head_y",
+   "values": [
+    0.0,
+    0.1,
+    0.2,
+    0.3
+   ],
+   "start": 0.1,
+   "code": "M.HEAD_OFF = (0.0, v, M.HEAD_OFF[2])"
+  },
+  {
+   "name": "head_z",
+   "values": [
+    0.75,
+    0.85,
+    0.95
+   ],
+   "start": 0.75,
+   "code": "M.HEAD_OFF = (0.0, M.HEAD_OFF[1], v)"
+  },
+  {
+   "name": "head_s",
+   "values": [
+    1.0,
+    1.05,
+    1.1,
+    1.17
+   ],
+   "start": 1.05,
+   "code": "M.HEAD_S = v"
+  },
+  {
+   "name": "head_yaw",
+   "values": [
+    4,
+    10,
+    16,
+    22
+   ],
+   "start": 16,
+   "code": "h = M.POSES['idle']['head']; M.POSES['idle']['head'] = (v, h[1], h[2])"
+  },
+  {
+   "name": "wing_len",
+   "values": [
+    0.92,
+    1.0,
+    1.08,
+    1.16
+   ],
+   "start": 1.0,
+   "code": "WS = v; wingf()"
+  },
+  {
+   "name": "wing_h",
+   "values": [
+    0.92,
+    1.0,
+    1.08,
+    1.16
+   ],
+   "start": 1.0,
+   "code": "WH = v; wingf()"
+  },
+  {
+   "name": "wing_out",
+   "values": [
+    12,
+    18,
+    24,
+    30
+   ],
+   "start": 24,
+   "code": "WO = v; M.POSES['idle']['wing'] = (WO, WU)"
+  },
+  {
+   "name": "wing_up",
+   "values": [
+    -8,
+    -4,
+    0,
+    4
+   ],
+   "start": 0,
+   "code": "WU = v; M.POSES['idle']['wing'] = (WO, WU)"
+  },
+  {
+   "name": "tail_k",
+   "values": [
+    0.8,
+    0.9,
+    1.0,
+    1.1
+   ],
+   "start": 1.0,
+   "code": "TK = v; tailf()"
+  },
+  {
+   "name": "tail_up",
+   "values": [
+    0.7,
+    0.85,
+    1.0,
+    1.15
+   ],
+   "start": 1.0,
+   "code": "TU = v; tailf()"
+  },
+  {
+   "name": "fr_foot",
+   "values": [
+    -0.55,
+    -0.45,
+    -0.35,
+    -0.25
+   ],
+   "start": -0.35,
+   "code": "ST['FR'] = (v, RD.ANK, 0.0)"
+  },
+  {
+   "name": "fr_x",
+   "values": [
+    -0.75,
+    -0.65,
+    -0.55
+   ],
+   "start": -0.65,
+   "code": "t = list(M.LEGS['FR']); t[0] = v; M.LEGS['FR'] = tuple(t)"
+  }
+ ]
+}

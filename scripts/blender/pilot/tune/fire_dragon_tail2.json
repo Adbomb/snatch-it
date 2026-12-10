@@ -1,0 +1,90 @@
+{
+ "camera": [
+  -50,
+  3.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 540,
+ "init": "T0 = [p.copy() for p in RD.TAIL]\nP0 = list(RD.TIPS)\ndef setp(i, dy=None, dz=None):\n    p = RD.TAIL[i]\n    RD.TAIL[i] = Vector((0.0, T0[i].y + (dy if dy is not None else p.y - T0[i].y), T0[i].z + (dz if dz is not None else p.z - T0[i].z)))\n",
+ "knobs": [
+  {
+   "name": "t2y",
+   "values": [
+    -0.2,
+    0.0,
+    0.2,
+    0.4
+   ],
+   "start": 0.0,
+   "code": "setp(2, dy=v)"
+  },
+  {
+   "name": "t3y",
+   "values": [
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6
+   ],
+   "start": 0.0,
+   "code": "setp(3, dy=v)"
+  },
+  {
+   "name": "t4y",
+   "values": [
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6
+   ],
+   "start": 0.0,
+   "code": "setp(4, dy=v)"
+  },
+  {
+   "name": "t4z",
+   "values": [
+    -0.3,
+    -0.15,
+    0.0,
+    0.15
+   ],
+   "start": 0.0,
+   "code": "setp(4, dz=v)"
+  },
+  {
+   "name": "t5y",
+   "values": [
+    -0.3,
+    0.0,
+    0.3,
+    0.6
+   ],
+   "start": 0.0,
+   "code": "setp(5, dy=v)"
+  },
+  {
+   "name": "t5z",
+   "values": [
+    -0.4,
+    -0.2,
+    0.0,
+    0.2
+   ],
+   "start": 0.0,
+   "code": "setp(5, dz=v)"
+  },
+  {
+   "name": "tip_last",
+   "values": [
+    -0.4,
+    -0.2,
+    0.0
+   ],
+   "start": 0.0,
+   "code": "RD.TIPS[-1] = (P0[-1][0], P0[-1][1] + v); RD.TIPS[-2] = (P0[-2][0], P0[-2][1] + v * 0.6)"
+  }
+ ]
+}

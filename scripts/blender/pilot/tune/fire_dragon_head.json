@@ -1,0 +1,86 @@
+{
+ "camera": [
+  -50,
+  3.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 540,
+ "init": "WO, WU = M.POSES['idle']['wing']\nWR0 = RD.WING_ROOT\nE0, W0_, T0 = RD.ELBOW, RD.WRIST, list(RD.TIPS)\nWS = 1.0\nWH = 1.0\ndef wingf():\n    RD.ELBOW = (E0[0] * WS, E0[1] * WH)\n    RD.WRIST = (W0_[0] * WS, W0_[1] * WH)\n    RD.TIPS[:] = [(y * WS, z * WH) for y, z in T0]\n",
+ "knobs": [
+  {
+   "name": "head_y",
+   "values": [
+    0.0,
+    0.15,
+    0.3
+   ],
+   "start": 0.15,
+   "code": "M.HEAD_OFF = (0.0, v, M.HEAD_OFF[2])"
+  },
+  {
+   "name": "head_z",
+   "values": [
+    0.26,
+    0.38,
+    0.5,
+    0.62
+   ],
+   "start": 0.5,
+   "code": "M.HEAD_OFF = (0.0, M.HEAD_OFF[1], v)"
+  },
+  {
+   "name": "head_s",
+   "values": [
+    1.24,
+    1.31,
+    1.38,
+    1.45
+   ],
+   "start": 1.31,
+   "code": "M.HEAD_S = v"
+  },
+  {
+   "name": "head_yaw",
+   "values": [
+    24,
+    32,
+    40
+   ],
+   "start": 32,
+   "code": "h = M.POSES['idle']['head']; M.POSES['idle']['head'] = (v, h[1], h[2])"
+  },
+  {
+   "name": "head_nod",
+   "values": [
+    0,
+    6,
+    12,
+    18
+   ],
+   "start": 6,
+   "code": "h = M.POSES['idle']['head']; M.POSES['idle']['head'] = (h[0], v, h[2])"
+  },
+  {
+   "name": "foot_f",
+   "values": [
+    -0.3,
+    -0.15,
+    -0.05,
+    0.05
+   ],
+   "start": -0.05,
+   "code": "ST = M.POSES['idle']['legs']; ST['FR'] = (v, RD.ANK, 0.0); ST['FL'] = (v, RD.ANK, 0.0)"
+  },
+  {
+   "name": "shoulder_x",
+   "values": [
+    0.7,
+    0.8,
+    0.9
+   ],
+   "start": 0.8,
+   "code": "M.LEGS['FL'] = (v,) + M.LEGS['FL'][1:]; M.LEGS['FR'] = (-v,) + M.LEGS['FR'][1:]"
+  }
+ ]
+}

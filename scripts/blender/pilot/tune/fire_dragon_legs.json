@@ -1,0 +1,115 @@
+{
+ "camera": [
+  -50,
+  3.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 540,
+ "init": "ST = M.POSES['idle']['legs']\nL0 = dict(M.LEGS)\nWR0 = RD.WING_ROOT\nWO, WU = M.POSES['idle']['wing']\nE0, W0_, T0 = RD.ELBOW, RD.WRIST, list(RD.TIPS)\nWS = 1.0\nWH = 1.0\ndef wingf():\n    RD.ELBOW = (E0[0] * WS, E0[1] * WH)\n    RD.WRIST = (W0_[0] * WS, W0_[1] * WH)\n    RD.TIPS[:] = [(y * WS, z * WH) for y, z in T0]\n",
+ "knobs": [
+  {
+   "name": "fr_x",
+   "values": [
+    -0.75,
+    -0.65,
+    -0.55,
+    -0.45
+   ],
+   "start": -0.65,
+   "code": "t = list(M.LEGS['FR']); t[0] = v; M.LEGS['FR'] = tuple(t)"
+  },
+  {
+   "name": "fr_foot",
+   "values": [
+    -0.55,
+    -0.45,
+    -0.35,
+    -0.25
+   ],
+   "start": -0.35,
+   "code": "ST['FR'] = (v, RD.ANK, 0.0)"
+  },
+  {
+   "name": "fl_foot",
+   "values": [
+    -0.15,
+    -0.05,
+    0.05
+   ],
+   "start": -0.05,
+   "code": "ST['FL'] = (v, RD.ANK, 0.0)"
+  },
+  {
+   "name": "fr_y",
+   "values": [
+    -0.7,
+    -0.6,
+    -0.5,
+    -0.4
+   ],
+   "start": -0.6,
+   "code": "t = list(M.LEGS['FR']); t[1] = v; M.LEGS['FR'] = tuple(t)"
+  },
+  {
+   "name": "wing_len",
+   "values": [
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1
+   ],
+   "start": 1.0,
+   "code": "WS = v; wingf()"
+  },
+  {
+   "name": "wing_h",
+   "values": [
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.15
+   ],
+   "start": 1.0,
+   "code": "WH = v; wingf()"
+  },
+  {
+   "name": "wing_out",
+   "values": [
+    24,
+    28,
+    32,
+    36,
+    40
+   ],
+   "start": 32,
+   "code": "WO = v; M.POSES['idle']['wing'] = (WO, WU)"
+  },
+  {
+   "name": "wing_up",
+   "values": [
+    0,
+    4,
+    8,
+    12
+   ],
+   "start": 8,
+   "code": "WU = v; M.POSES['idle']['wing'] = (WO, WU)"
+  },
+  {
+   "name": "wing_k",
+   "values": [
+    1.05,
+    1.1,
+    1.15,
+    1.2,
+    1.25
+   ],
+   "start": 1.15,
+   "code": "RD.WING_K = v"
+  }
+ ]
+}

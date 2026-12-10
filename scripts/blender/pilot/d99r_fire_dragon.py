@@ -37,11 +37,11 @@ NOTES = [
     "Гэг (поза gag): рык — пасть открыта, крылья распахнуты, голова вверх.",
     "Сходство: проверить — не Charizard (стоит на четырёх, золотые щитки и рога), не Спайро (не фиолетовый).",
 ]
-PALETTE = BK.palette("junk_magnet", main="A63C2A", mainL="B84C34", mainD="7E2C20", mainS="983626", pattern="B84C34",
+PALETTE = BK.palette("junk_magnet", main="923224", mainL="A6402E", mainD="6C251A", mainS="842D20", pattern="A6402E",
                      light="DA9440", lightD="BE7A36", dark="4A1A16", metal="E8A84E", gem="A24AD8", gemL="E2BCFF",
                      iris="8E3FC8", spike="DA9440", horn="D8903C", hornD="B06E30", frill="DA9440",
-                     membrane="E59A42", membraneD="C8542E", flame="D8703A", flameL="EEC26A", tooth="FFF2DC",
-                     claw="D89E54", brow="7E2C20", patch="B84C34", rim="9A6424")
+                     membrane="D8743A", membraneD="B04A2E", flame="D8703A", flameL="EEC26A", tooth="FFF2DC",
+                     claw="D89E54", brow="7E2C20", patch="A64430", rim="9A6424")
 RINGS = BK.RINGS
 QUALITY = [
     ("силуэт как на референсе", True, "грудь, шея вверх, рога назад, крылья, хвост дугой с пламенем"),

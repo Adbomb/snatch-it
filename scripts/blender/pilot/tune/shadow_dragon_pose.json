@@ -1,0 +1,81 @@
+{
+ "camera": [
+  -50,
+  3.5,
+  85
+ ],
+ "passes": 2,
+ "budget_s": 420,
+ "init": "P = M.POSES['idle']\n",
+ "knobs": [
+  {
+   "name": "wing_out",
+   "values": [
+    6,
+    12,
+    18,
+    24,
+    30
+   ],
+   "start": 18,
+   "code": "P['wing'] = (v, P['wing'][1])"
+  },
+  {
+   "name": "wing_up",
+   "values": [
+    -8,
+    -4,
+    0,
+    4,
+    8
+   ],
+   "start": 0,
+   "code": "P['wing'] = (P['wing'][0], v)"
+  },
+  {
+   "name": "wing_k",
+   "values": [
+    0.95,
+    1.02,
+    1.08,
+    1.15,
+    1.22
+   ],
+   "start": 1.08,
+   "code": "P['wing_k'] = v"
+  },
+  {
+   "name": "tail_ky",
+   "values": [
+    0.95,
+    1.05,
+    1.1,
+    1.15,
+    1.25
+   ],
+   "start": 1.1,
+   "code": "P['tail_k'] = (v, P['tail_k'][1])"
+  },
+  {
+   "name": "tail_kz",
+   "values": [
+    0.7,
+    0.85,
+    1.0,
+    1.15
+   ],
+   "start": 0.85,
+   "code": "P['tail_k'] = (P['tail_k'][0], v)"
+  },
+  {
+   "name": "head_yaw",
+   "values": [
+    14,
+    22,
+    30
+   ],
+   "start": 22,
+   "code": "P['head'] = (v, P['head'][1], P['head'][2])"
+  }
+ ]
+}
