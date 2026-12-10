@@ -39,8 +39,8 @@ PALETTES = {
     "dragon_shadow": {
         "body": ("3A3150", "ring", 0), "bodyD": ("2A2340", "block", 0), "bodyL": ("6A5A86", "block", 0),
         "belly": ("5E4F78", "block", 0), "bone": ("2E2642", "block", 0), "memb": ("8040BC", "flat", 0.15),
-        "membL": ("B27AEA", "flat", 0.5), "socket": ("16101F", "flat", 0), "eyeC": ("FF9CF4", "flat", 1.1),
-        "crystal": ("B872EA", "block", 0.9), "crystalL": ("D4A8FF", "block", 0.6), "eye": ("F040E0", "flat", 1.3),
+        "membL": ("B27AEA", "flat", 0.5), "socket": ("16101F", "flat", 0), "eyeC": ("FFC6FA", "flat", 1.8),
+        "crystal": ("B872EA", "block", 0.9), "crystalL": ("D4A8FF", "block", 0.6), "eye": ("F43CE4", "flat", 2.0),
         "mouth": ("D24EF2", "flat", 4), "tooth": ("F4D2FF", "flat", 1.0), "dark": ("140F1C", "flat", 0),
         "claw": ("C8A2F2", "block", 0.3), "frame": ("6E5C8C", "block", 0), "gem": ("B872EA", "flat", 1.4),
     },
@@ -48,7 +48,7 @@ PALETTES = {
         "body": ("C8381E", "ring", 0), "bodyD": ("9C2614", "block", 0), "bodyL": ("E0582E", "block", 0),
         "belly": ("ECB24A", "block", 0), "bone": ("B42E1A", "block", 0), "memb": ("EE8E2C", "flat", 0.1),
         "membL": ("F8C64E", "flat", 0.15), "socket": ("5A140C", "flat", 0), "white": ("FFFFFF", "flat", 0.15),
-        "iris": ("A2386E", "flat", 0), "shine": ("FFFFFF", "flat", 1.0),
+        "iris": ("F2A01C", "flat", 0.2), "shine": ("FFFFFF", "flat", 1.0), "pupil": ("1A0A06", "flat", 0),
         "horn": ("F2C458", "block", 0), "spine": ("F2C458", "block", 0), "eye": ("FFF4C8", "flat", 0.6),
         "pupil": ("1E1010", "flat", 0), "tooth": ("FFF2D6", "flat", 0), "dark": ("3A100A", "flat", 0),
         "claw": ("F6D686", "block", 0), "frame": ("ECB24A", "block", 0), "gem": ("F29028", "block", 0.2),
@@ -57,7 +57,7 @@ PALETTES = {
     "griffin": {
         "body": ("E8B238", "ring", 0), "bodyD": ("C08A22", "block", 0), "cream": ("F2E2C0", "ring", 0),
         "feather": ("EDBA42", "block", 0), "blue": ("3A9AE2", "block", 0), "blueL": ("7CCDF6", "block", 0.4),
-        "beak": ("F2C23E", "block", 0), "beakD": ("D09A28", "block", 0), "eye": ("44D8D2", "flat", 2.5),
+        "beak": ("F2C23E", "block", 0), "beakD": ("D09A28", "block", 0), "eye": ("3E9AC8", "flat", 0.2),
         "pupil": ("16202A", "flat", 0), "gem": ("36D2C8", "flat", 1.5), "frame": ("F6D070", "block", 0),
         "white": ("FFFFFF", "flat", 0.1), "shine": ("FFFFFF", "flat", 1.0), "socket": ("B07E1A", "flat", 0),
         "claw": ("4A3A22", "flat", 0),
@@ -80,7 +80,7 @@ PALETTES = {
     "wolf": {
         "fur": ("EAF2FA", "ring", 0), "furD": ("B8D4EC", "block", 0), "ice": ("62C2F0", "block", 0.4),
         "iceL": ("A2E0FA", "block", 0.3), "iceD": ("3A94D6", "block", 0.4), "earIn": ("6CC0EC", "block", 0),
-        "eye": ("3AAEF6", "flat", 1.6), "dark": ("2A3040", "flat", 0), "tooth": ("FFFFFF", "flat", 0),
+        "eye": ("38A8EE", "flat", 0.6), "dark": ("2A3040", "flat", 0), "tooth": ("FFFFFF", "flat", 0),
         "white": ("FFFFFF", "flat", 0.1), "pupil": ("14223A", "flat", 0), "shine": ("FFFFFF", "flat", 1.0),
         "socket": ("2E5A8E", "flat", 0),
         "claw": ("9ADCF8", "block", 0.3), "frame": ("B8D4EC", "block", 0), "gem": ("86D4F4", "flat", 1.2),
@@ -306,6 +306,60 @@ class T:
         if shine:
             self.obox(c + n * 0.17 + u * (look + w * 0.1) + v * h * 0.2, n, w * 0.16, h * 0.2, 0.04, mat=shine)
 
+    def meye(self, c, n, side, w, h, slant=0.35, kind="slit", sclera="white", iris="iris", pupil="pupil",
+             core=None, socket="socket", brow="bodyD", brow_t=0.55, shine="shine"):
+        """Глаз монстра как на разворотах: миндаль/трапеция, внутренний угол верха ниже (злой), тёмная обводка,
+        крупная радужка сдвинута к носу (оба глаза смотрят вперёд), зрачок — щель (slit) или точка (dot);
+        светящийся (kind="glow"): цветной глаз с раскалённой серединой core; бровь-козырёк срезает верх глаза.
+        side: +1 / −1 — сторона тела (наружу = +x·side)."""
+        c = Vector(c)
+        u, v, n = basis(n)
+        if u.x * side < 0:
+            u = -u  # u — наружу от носа
+        def top(x):  # x ∈ [−w/2 (у носа), +w/2 (наружу)]
+            return h / 2 - slant * h * (w / 2 - x) / w
+        def bot(x):
+            return -h / 2 + 0.14 * h * (x + w / 2) / w
+        def poly(x0, x1, shrink=0.0, lift=0.0):
+            pts = []
+            for x in (x0, x0 + (x1 - x0) / 3, x0 + 2 * (x1 - x0) / 3, x1):
+                pts.append((x, top(x) - shrink))
+            for x in (x1, x0):
+                pts.append((x, bot(x) + shrink + lift))
+            return pts
+        def put(pts2, off, t, mat, m=0.0):
+            cen = sum((Vector((a, b_)) for a, b_ in pts2), Vector((0, 0))) / len(pts2)
+            ps = []
+            for a, b_ in pts2:
+                d = Vector((a, b_)) - cen
+                if d.length > 1e-6:
+                    d = d + d.normalized() * m
+                q = cen + d
+                ps.append(c + u * q.x + v * q.y + n * off)
+            self.plate(ps, t=t, mat=mat)
+        put(poly(-w / 2, w / 2), 0.02, 0.12, socket, m=0.09)  # тёмная обводка
+        put(poly(-w / 2, w / 2), 0.08, 0.1, sclera)
+        if kind == "glow":
+            if core:
+                put(poly(-w * 0.28, w * 0.22, shrink=h * 0.22), 0.13, 0.08, core)
+        else:
+            ix0, ix1 = -w * 0.42, w * 0.12  # радужка у носа — взгляд вперёд
+            put(poly(ix0, ix1, shrink=0.0), 0.12, 0.08, iris)
+            px = (ix0 + ix1) / 2
+            if kind == "slit":
+                pw, ph = w * 0.1, h * 0.62
+            else:
+                pw, ph = w * 0.2, h * 0.42
+            py = (top(px) + bot(px)) / 2 - h * 0.04
+            self.obox(c + u * px + v * py + n * 0.17, n, pw, ph, 0.06, mat=pupil, up=v)
+            if shine:
+                sx = px + w * 0.1
+                self.obox(c + u * sx + v * (top(sx) - h * 0.3) + n * 0.2, n, w * 0.08, w * 0.08, 0.04, mat=shine, up=v)
+        if brow:
+            a = c + u * (-w / 2 - 0.25) + v * (top(-w / 2) + brow_t * 0.25) + n * 0.28
+            b_ = c + u * (w / 2 + 0.2) + v * (top(w / 2) + brow_t * 0.35) + n * 0.22
+            self.bar(a, b_, brow_t, 0.6, ext=0.0, mat=brow, uref=v)
+
     def brow(self, c, n, w, h, t, tilt, mat="bodyD"):
         """Бровь-блок над глазом, наклон tilt градусов в плоскости лица (злая «галочка» — внутренний конец ниже)."""
         u, v, n = basis(n)
@@ -440,8 +494,6 @@ def dragon(b, kind):
     # голова: череп, надбровная дуга, длинная морда, нижняя челюсть, скулы; глаз сбоку
     H = lambda x, y, z: (x, y + hy, z + hz)  # noqa: E731
     b.box(H(0, -4.9, 9.4), (4.4, 3.2, 3.0))  # череп
-    for s in (-1, 1):  # злые брови «галочкой»: внутренний конец ниже
-        b.box(H(s * 1.25, -6.55, 10.05), (2.7, 1.3, 0.7), ry=-s * 18, mat="bodyD")
     b.box(H(0, -7.7, 8.7), (3.5, 3.4, 1.7))  # верхняя челюсть — длинная широкая морда
     b.box(H(0, -8.6, 9.6), (2.0, 1.2, 0.5), mat="bodyD")  # спинка носа
     if fire:
@@ -469,12 +521,13 @@ def dragon(b, kind):
         for x in (-0.75, 0.0, 0.75):
             b.spike(H(x, -8.6, 6.95), H(x, -8.6, 7.45), 0.36, 0.28, mat="tooth")
     for s in (-1, 1):
-        # глаз на углу черепа под бровью: читается и спереди, и сбоку
+        # глаз в углу черепа над мордой, под бровью-козырьком: злой, смотрит вперёд
         if fire:
-            b.eye(H(s * 2.02, -6.37, 9.45), (s, -1, 0), 1.1, 0.8, look=-s * 0.08)
+            b.meye(H(s * 1.68, -6.52, 9.9), (s * 0.45, -1, 0.1), s, 1.3, 0.82, slant=0.45, kind="slit",
+                   iris="iris", brow="bodyD", brow_t=0.6)
         else:
-            b.eye(H(s * 2.02, -6.37, 9.45), (s, -1, 0), 1.15, 0.78, white="eye", iris="eyeC", pupil=None,
-                  shine=None)
+            b.meye(H(s * 1.66, -6.52, 9.9), (s * 0.45, -1, 0.1), s, 1.45, 0.88, slant=0.42, kind="glow",
+                   sclera="eye", core="eyeC", brow="bodyD", brow_t=0.6)
         b.spike(H(s * 1.5, -9.0, 7.95), H(s * 1.52, -9.05, 6.95 if not fire else 7.15), 0.55, 0.42,
                 mat="tooth")  # клык на углу пасти
         b.box(H(s * 0.7, -8.95, 9.86), (0.55, 0.5, 0.12), mat="dark")  # ноздри сверху
@@ -599,8 +652,8 @@ def griffin(b):
     b.box((0, -5.6, 7.55), (1.5, 1.5, 0.55), mat="beakD")  # подклювье
     b.inset((0, -5.31, 10.0), (0, -1, 0), 0.72, frame="frame", gem="gem", diamond=True)  # камень на лбу
     for s in (-1, 1):
-        b.eye((s * 1.55, -5.05, 9.1), (s, -1, 0), 1.05, 0.82, iris="eye", look=-s * 0.08)  # глаз на углу
-        b.box((s * 1.15, -5.3, 9.72), (1.8, 0.6, 0.4), ry=-s * 16)  # злая золотая бровь-козырёк
+        b.meye((s * 1.28, -5.24, 9.12), (s * 0.4, -1, 0), s, 1.08, 0.68, slant=0.45, kind="dot", iris="eye",
+               brow="bodyD", brow_t=0.45)  # злой глаз под золотой бровью, смотрит вперёд
         for k in range(3):  # кремовые перья-щёки
             b.bar((s * 1.5, -4.75 + 0.4 * k, 8.3 - 0.2 * k), (s * 2.15, -4.35 + 0.4 * k, 7.35 - 0.2 * k), 0.6, 0.25,
                   ext=0.05, mat="cream")
@@ -665,10 +718,9 @@ def wolf(b):
     for s in (-1, 1):
         b.spike((s * 0.5, -7.95, 5.35), (s * 0.5, -8.0, 4.85), 0.32, 0.26, mat="tooth")  # клыки
     b.box((0, -8.35, 6.4), (1.0, 0.45, 0.75), mat="dark")  # нос
-    for s in (-1, 1):  # злые брови «галочкой»
-        b.box((s * 0.95, -6.15, 7.62), (1.95, 0.9, 0.45), ry=-s * 14, mat="fur")
     for s in (-1, 1):
-        b.eye((s * 1.38, -6.24, 7.0), (s * 0.45, -1, 0), 1.0, 0.62, iris="eye", look=-s * 0.06)
+        b.meye((s * 1.15, -6.24, 7.15), (s * 0.35, -1, 0), s, 1.0, 0.55, slant=0.5, kind="dot", iris="eye",
+               brow="fur", brow_t=0.5)  # узкий злой глаз под тяжёлой бровью
         b.spike((s * 1.3, -4.0, 8.05), (s * 1.7, -3.8, 10.1), 1.5, 0.7, mat="fur")  # ухо
         b.spike((s * 1.3, -4.4, 8.15), (s * 1.62, -4.2, 9.6), 0.95, 0.12, mat="earIn")  # ухо внутри
         for k, z in enumerate((7.4, 6.4, 5.5)):  # щёчные кристаллы
@@ -782,9 +834,9 @@ def turtle(b):
     b.box((0, -8.05, 3.2), (2.2, 0.9, 1.4), mat="skinL")  # клюв
     b.box((0, -8.4, 2.55), (1.4, 0.55, 0.6), mat="skinL")  # крючок клюва
     for s in (-1, 1):
-        b.eye((s * 1.0, -7.82, 4.05), (0, -1, 0), 0.9, 0.9, white="dark", iris=None, pupil=None, shine="white",
-              socket=None)  # крупный тёмный глаз с бликом спереди
-        b.eye((s * 1.62, -7.25, 4.05), (s, 0, 0), 0.8, 0.85, white="dark", iris=None, pupil=None, shine="white",
+        b.meye((s * 1.0, -7.82, 4.0), (0, -1, 0), s, 0.85, 0.78, slant=0.08, kind="dot", sclera="white",
+               iris="dark", pupil="dark", socket="skinD", brow="skin", brow_t=0.35, shine="white")  # тёмный глаз с бликом
+        b.eye((s * 1.62, -7.25, 4.0), (s, 0, 0), 0.6, 0.65, white="dark", iris=None, pupil=None, shine="white",
               socket=None)  # и сбоку
         b.box((s * 0.36, -8.47, 3.75), (0.22, 0.1, 0.16), mat="dark")  # ноздри
     b.box((0, -8.06, 2.85), (2.26, 0.94, 0.1), mat="dark")  # линия рта
@@ -839,7 +891,8 @@ def golem(b):
     b.box((0, -2.9, 8.05), (3.2, 1.4, 0.9), mat="stone")
     b.box((0, -3.62, 8.15), (1.6, 0.1, 0.24), mat="dark")  # рот-щель
     for s in (-1, 1):
-        b.eye((s * 0.85, -3.22, 9.45), (0, -1, 0), 0.9, 0.66, white="eye", iris="eyeC", pupil=None, shine=None)
+        b.meye((s * 0.85, -3.22, 9.42), (0, -1, 0), s, 0.95, 0.62, slant=0.25, kind="glow", sclera="eye",
+               core="eyeC", brow=None)  # светится в глубокой глазнице под каменным карнизом
         b.box((s * 0.38, -3.66, 8.08), (0.26, 0.12, 0.22), mat="stoneL")  # зубы-камушки в щели рта
     b.box((0.45, -3.77, 10.3), (0.1, 0.06, 0.42), ry=20, mat="dark")  # трещина на лбу
     b.box((0.6, -3.77, 9.97), (0.1, 0.06, 0.3), ry=-25, mat="dark")
