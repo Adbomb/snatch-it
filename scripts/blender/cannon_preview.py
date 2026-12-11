@@ -25,12 +25,16 @@ from mathutils import Matrix, Vector
 
 # --- размеры (стады) ---
 A15 = 5.18  # рост аватара R15
-ELEV = math.radians(16)  # наклон ствола в покое (заряд поднимает его — шаг 9)
-T = Vector((0.0, 6.6, 0.4))  # ось цапф (центр качания ствола)
-W_BREECH, W_MUZZLE, MUZZLE = -4.6, 6.7, 3.0  # казна и срез дула по оси ствола, апофема кольца дула
-KEY_W = -6.4  # ключ за задними колёсами
+ELEV = math.radians(27)  # наклон ствола в покое — «стреляет в небо» (заряд поднимает его — шаг 9)
+T = Vector((0.0, 6.0, 0.4))  # ось цапф (центр качания ствола)
+# ствол по оси w от цапф: ступени (w0, w1, апофема) — уже у казны, шире к дулу; канал — с BORE_W
+SEGS = [(-5.2, -1.0, 1.9), (-1.0, 3.2, 2.25), (3.2, 7.0, 2.6)]
+W_BREECH, BORE_W, W_LIP, W_MUZZLE, MUZZLE = -5.2, 5.0, 8.8, 9.5, 3.1  # казна, дно канала, губа, срез, кольцо дула
+# кольца (w0, w1, наружная, внутренняя апофема): у казны, на стыках ступеней, посреди передней
+RINGS = [(-5.45, -4.75, 2.2, 1.85), (-1.35, -0.65, 2.55, 1.85), (2.85, 3.55, 2.9, 2.2), (5.4, 5.9, 2.9, 2.55)]
+GAUGE_W, FUSE_W, KEY_LEN = -3.0, -4.2, 1.5  # манометр и фитиль на задней ступени, стержень ключа
 # щёки лафета: (z0, z1, верх) от зада к переду
-STEPS = [(4.4, 6.0, 4.0), (3.0, 4.4, 4.8), (1.8, 3.0, 5.7), (-1.0, 1.8, 7.0), (-3.6, -1.0, 5.8), (-6.5, -3.6, 4.6)]
+STEPS = [(4.4, 6.0, 3.9), (3.0, 4.4, 4.6), (1.8, 3.0, 5.4), (-1.0, 1.8, 6.6), (-3.6, -1.0, 5.6), (-6.5, -3.6, 4.6)]
 BASE_LO, BASE_HI = (6.5, 0.5, 8.5), (6.0, 0.9, 8.0)  # полуширина x, верх y, полудлина z — нижняя и верхняя ступень
 WHEEL_R, WHEEL_X, WHEEL_Z, WHEEL_T = 1.9, 4.9, 4.4, 0.9
 WHEEL_Y = 0.9 + WHEEL_R
@@ -40,7 +44,7 @@ C = {
     "gold": "ECB23A", "navy": "2A3966", "navy2": "223058", "wood": "9C6436", "wood2": "84522B", "woodD": "5E3A1E",
     "iron": "70737B", "ironD": "4E5159", "stone": "A9A9AD", "stone2": "93939A", "teal": "25B3A4", "mag": "E2348E",
     "turq": "3FE3D2", "white": "F4EFE2", "red": "D8382C", "green": "45C05C", "rope": "DCC08E", "dark": "151826",
-    "spark": "FFB23A", "dummy": "C9CDD6", "dummy2": "A9AEB9", "grass": "5FA334", "dirt": "8A5A34", "sand": "C9A66B",
+    "spark": "FFB23A", "spoke": "D29A5E", "gap": "2A1A10", "dummy": "C9CDD6", "dummy2": "A9AEB9", "grass": "5FA334", "dirt": "8A5A34", "sand": "C9A66B",
 }
 
 
@@ -247,10 +251,13 @@ def wheel(pl, gd, cx, cz):
         pl.box((r - 0.14, -0.14, side * t), (r + 0.14, 0.14, side * (t + 0.12)), C["ironD"], Mi, frame="болт")
     for i in range(8):
         Mi = spin(M, i * math.pi / 4)
-        pl.box((0.35, -0.16, -0.18), (WHEEL_R - 0.75, 0.16, 0.18), C["wood"], Mi, frame="спица%d" % i)
-    pl.prism(8, 0.55, 0.55, -0.5, 0.5, C["woodD"], M)
+        pl.box((0.35, -0.19, -0.18), (WHEEL_R - 0.75, 0.19, 0.18), C["spoke"], Mi, frame="спица%d" % i)
+    # тёмный диск за спицами (с внутренней стороны): между спицами — тёмные просветы, как на картинке
+    d0, d1 = sorted((-side * 0.3, -side * 0.24))
+    pl.prism(12, WHEEL_R - 0.78, WHEEL_R - 0.78, d0, d1, C["gap"], M)
+    gd.prism(8, 0.58, 0.58, -0.5, 0.5, C["gold"], M)  # ступица — золото
     w0, w1 = sorted((side * 0.5, side * 0.72))
-    gd.prism(6, 0.36, 0.36, w0, w1, C["gold"], M)
+    pl.prism(6, 0.3, 0.3, w0, w1, C["ironD"], M)  # болт ступицы
 
 
 def chain(pl, a, b, n):
@@ -294,8 +301,7 @@ def build_cannon():
             lg.box((sx * 2.9, BASE_HI[1], sz * 7.1), (sx * 3.9, BASE_HI[1] + 0.45, sz * 7.9), C["gold"])
     # ложе — только под передом ствола; сзади низкая поперечина (казна ствола опускается между щёк)
     bed_y0, bed_y1 = 2.4, 3.4
-    parts.box((-4.0, bed_y0, -6.4), (4.0, bed_y1, 1.5), C["wood"])
-    parts.box((-2.9, 2.0, 4.0), (2.9, 2.6, 5.6), C["wood"])
+    parts.box((-4.0, bed_y0, -6.4), (4.0, bed_y1, -0.6), C["wood"])
     # щёки — ступени от зада к оси и вниз к переду: (z0, z1, верх); выступают за ложе на 0.1
     for sx in (-1, 1):
         prev = None
@@ -326,39 +332,44 @@ def build_cannon():
     G = rot((1, 0, 0), (0, 0, -1), (0, 1, 0), Vector((0, (bed_y1 + 4.15) / 2, -6.72)))
     lp.box((-0.3, 0, -0.3), (0.3, 0.2, 0.3), C["mag"], G @ Matrix.Rotation(math.pi / 4, 4, "Y"), frame="камень")
 
-    # ствол: рамка u = x, v — вверх под наклоном, w — к дулу
+    # ствол: рамка u = x, v — вверх под наклоном, w — к дулу; три ступени от узкой казны к широкому дулу
     B = barrel_frame()
-    w_br = W_BREECH
-
-    sp.prism(8, apo(w_br), apo(3.0), w_br, 3.0, C["navy"], B)
-    sp.prism(8, apo(3.0), apo(5.2), 3.0, 5.2, C["navy"], B, in0=BORE, in1=BORE)
-    sp.prism(8, BORE, BORE, 3.0, 3.05, C["dark"], B)  # дно канала — тёмное
-    for (w0, w1, extra) in ((-4.8, -3.9, 0.32), (-1.7, -0.9, 0.32), (2.1, 2.8, 0.32), (3.6, 4.2, 0.3)):
-        sg.prism(8, apo(w0) + extra, apo(w1) + extra, w0, w1, C["gold"], B, in0=apo(w0) - 0.05,
-                 in1=apo(w1) - 0.05)
-    sg.prism(8, MUZZLE, MUZZLE, 5.2, 6.4, C["gold"], B, in0=BORE, in1=BORE)  # дуло — большое золотое кольцо
-    sg.prism(8, MUZZLE - 0.22, MUZZLE - 0.22, 6.4, W_MUZZLE, C["gold"], B, in0=BORE, in1=BORE)  # губа дула
+    for (w0, w1, a) in SEGS[:-1]:
+        sp.prism(8, a, a, w0, w1, C["navy"], B)
+    w0, w1, a = SEGS[-1]
+    sp.prism(8, a, a, w0, BORE_W, C["navy"], B)
+    sp.prism(8, a, a, BORE_W, w1, C["navy"], B, in0=BORE, in1=BORE)
+    sp.prism(8, BORE, BORE, BORE_W, BORE_W + 0.05, C["dark"], B)  # дно канала — тёмное
+    # золотые кольца: у казны, на стыках ступеней (закрывают уступ), посреди передней ступени
+    for (r0, r1, outer, inner) in RINGS:
+        sg.prism(8, outer, outer, r0, r1, C["gold"], B, in0=inner, in1=inner)
+    sg.prism(8, MUZZLE, MUZZLE, SEGS[-1][1], W_LIP, C["gold"], B, in0=BORE, in1=BORE)  # дуло — большое кольцо
+    sg.prism(8, MUZZLE - 0.25, MUZZLE - 0.25, W_LIP, W_MUZZLE, C["gold"], B, in0=BORE, in1=BORE)  # губа дула
+    w_mid = (SEGS[-1][1] + W_LIP) / 2
     for i in range(4):  # малиновые камни на дуле
-        gem(sp, C["mag"], spin(B, i * math.pi / 2), 5.8, MUZZLE, 0.32)
-    for i in (1, 3):  # бирюза в золотых рамках по бокам и малина на косых гранях
+        gem(sp, C["mag"], spin(B, i * math.pi / 2), w_mid, MUZZLE, 0.34)
+    a2 = SEGS[1][2]
+    for i in (1, 3):  # бирюза в золотых рамках по бокам средней ступени
         F = spin(B, i * math.pi / 2)
-        sg.box((-0.62, apo(1.12) - 0.05, 0.5), (0.62, apo(1.12) + 0.12, 1.74), C["gold"], F, frame="рамка")
-        gem(sp, C["turq"], F, 1.12, apo(1.12) + 0.12, 0.36)
-    for i in (0.5, 1.5, 2.5, 3.5):
-        gem(sp, C["mag"], spin(B, i * math.pi / 2), 3.2, apo(3.2), 0.24)
-    # манометр сверху у казны, лицом назад (виден с площади и сбоку)
-    G0 = B @ Matrix.Translation((0, apo(-2.5) - 0.1, -2.5))
-    sp.box((-0.22, 0, -0.22), (0.22, 1.3, 0.22), C["ironD"], G0, frame="стойка")
-    Gm = G0 @ Matrix.Translation((0, 2.25, 0)) @ Matrix.Rotation(math.radians(195), 4, "X")
-    sg.prism(8, 1.15, 1.15, -0.22, 0.22, C["gold"], Gm)
-    sp.prism(8, 0.9, 0.9, 0.22, 0.3, C["white"], Gm)
-    sp.box((-0.72, 0.05, 0.3), (-0.12, 0.48, 0.36), C["red"], Gm, frame="шкала")
-    sp.box((0.12, 0.05, 0.3), (0.72, 0.48, 0.36), C["green"], Gm, frame="шкала")
-    sp.box((-0.07, -0.12, 0.36), (0.07, 0.72, 0.42), C["dark"], Gm @ Matrix.Rotation(math.radians(-35), 4, "Z"),
+        sg.box((-0.62, a2 - 0.05, 0.55), (0.62, a2 + 0.12, 1.79), C["gold"], F, frame="рамка")
+        gem(sp, C["turq"], F, 1.17, a2 + 0.12, 0.36)
+    a3 = SEGS[-1][2]
+    for i in (0.5, 1.5, 2.5, 3.5):  # малина на косых гранях передней ступени
+        gem(sp, C["mag"], spin(B, i * math.pi / 2), 4.4, a3, 0.26)
+    # манометр прямо на стволе сверху, на короткой шейке; лицом назад (на площадь), циферблат вертикально
+    a1 = SEGS[0][2]
+    top = B @ Vector((0, a1 - 0.1, GAUGE_W))
+    sp.box((top.x - 0.3, top.y, top.z - 0.3), (top.x + 0.3, top.y + 0.55, top.z + 0.3), C["ironD"], frame="шейка")
+    Gm = rot((1, 0, 0), (0, 1, 0), (0, 0, 1), top + Vector((0, 0.55 + 1.1, 0)))
+    sg.prism(8, 1.2, 1.2, -0.25, 0.25, C["gold"], Gm)
+    sp.prism(8, 0.95, 0.95, 0.25, 0.33, C["white"], Gm)
+    sp.box((-0.76, 0.05, 0.33), (-0.12, 0.5, 0.39), C["red"], Gm, frame="шкала")
+    sp.box((0.12, 0.05, 0.33), (0.76, 0.5, 0.39), C["green"], Gm, frame="шкала")
+    sp.box((-0.07, -0.12, 0.39), (0.07, 0.76, 0.45), C["dark"], Gm @ Matrix.Rotation(math.radians(-35), 4, "Z"),
            frame="стрелка")
-    # фитиль: красная коробочка у казны, верёвка лесенкой вверх, искра
-    G1 = B @ Matrix.Translation((-0.55, apo(-3.35) - 0.1, -3.35))
-    sp.box((-0.45, 0, -0.4), (0.45, 0.7, 0.4), C["red"], G1, frame="фитиль")
+    # фитиль: красная коробочка у казны слева, верёвка лесенкой вверх, искра
+    G1 = B @ Matrix.Translation((-0.45, a1 - 0.1, FUSE_W))
+    sp.box((-0.4, 0, -0.4), (0.4, 0.7, 0.4), C["red"], G1, frame="фитиль")
     rope = [(0.0, 0.7, 0.0), (-0.15, 1.05, -0.1), (-0.35, 1.4, -0.25), (-0.45, 1.75, -0.5)]
     for i, (x, y, z) in enumerate(rope):
         sp.box((x - 0.13, y, z - 0.13), (x + 0.13, y + 0.4, z + 0.13), C["rope"], G1, frame="верёвка")
@@ -367,12 +378,13 @@ def build_cannon():
         spark.box((-0.6, -0.07, -0.07), (0.6, 0.07, 0.07), C["spark"], S @ Matrix.Rotation(math.radians(ang), 4, "Z"),
                   frame="искра")
     spark.box((-0.2, -0.2, -0.2), (0.2, 0.2, 0.2), "FFE27A", S, frame="искра")
-    # заводной ключ сзади: железный стержень и золотая «восьмёрка» в вертикальной плоскости, за задними колёсами
-    sp.prism(8, 0.25, 0.25, KEY_W + 0.6, w_br, C["ironD"], B)
-    K = B @ Matrix.Translation((0, 0, KEY_W)) @ rot((0, 0, 1), (0, 1, 0), (1, 0, 0), Vector())
-    for sv in (-1, 1):
-        sg.prism(8, 0.9, 0.9, -0.2, 0.2, C["gold"], K @ Matrix.Translation((0, sv * 0.95, 0)), in0=0.4, in1=0.4)
-    sg.box((-0.14, -0.3, -0.22), (0.66, 0.3, 0.22), C["gold"], K, frame="ключ")
+    # заводной ключ: стержень 1.5 по оси из торца казны, две петли вбок в вертикальной плоскости (лицом к площади)
+    sp.prism(8, 0.28, 0.28, W_BREECH - KEY_LEN, W_BREECH, C["ironD"], B)
+    kc = B @ Vector((0, 0, W_BREECH - KEY_LEN))
+    K = rot((1, 0, 0), (0, 1, 0), (0, 0, 1), kc)
+    sg.box((-0.45, -0.32, -0.22), (0.45, 0.32, 0.22), C["gold"], K, frame="ключ")
+    for sx in (-1, 1):
+        sg.prism(8, 0.85, 0.85, -0.2, 0.2, C["gold"], K @ Matrix.Translation((sx * 1.2, 0, 0)), in0=0.38, in1=0.38)
     # ось цапф и шестерни на ней снаружи щёк: золотая шестерня, бирюзовое кольцо, железный болт
     Ax = B @ rot((0, 0, 1), (0, 1, 0), (1, 0, 0), Vector())
     sp.prism(8, 0.4, 0.4, -4.4, 4.4, C["ironD"], Ax)
@@ -395,8 +407,11 @@ def barrel_frame():
 
 
 def apo(w):
-    """Апофема тела ствола: от казны к дулу шире."""
-    return 2.2 + (2.6 - 2.2) * (w - W_BREECH) / (5.2 - W_BREECH)
+    """Апофема тела ствола в точке w (ступени; дальше — кольцо дула)."""
+    for (w0, w1, a) in SEGS:
+        if w0 <= w <= w1:
+            return a
+    return MUZZLE
 
 
 def barrel_clearance(parts):
@@ -405,14 +420,16 @@ def barrel_clearance(parts):
     hits = 0
     k = 1 / math.cos(math.pi / 8)
     w = W_BREECH
-    while w <= W_MUZZLE:
-        a = (MUZZLE if w >= 5.2 else apo(w)) * k
+    while w <= W_MUZZLE + 1e-6:
+        a = max([apo(w)] + [r[2] for r in RINGS if r[0] <= w <= r[1]]) * k  # с кольцами
         for i in range(32):
             ang = 2 * math.pi * i / 32
             p = B @ Vector((a * math.cos(ang), a * math.sin(ang), w))
             for (_, x0, y0, z0, x1, y1, z1) in parts.aabb:
                 if x0 < p.x < x1 and y0 < p.y < y1 and z0 < p.z < z1:
                     hits += 1
+                    print("  ствол в детали: w %.1f точка (%.2f, %.2f, %.2f) деталь y %.1f…%.1f z %.1f…%.1f" % (
+                        w, p.x, p.y, p.z, y0, y1, z0, z1))
         w += 0.2
     print("СТВОЛ В КОРПУСЕ: точек %d" % hits)
     return hits
@@ -576,17 +593,17 @@ def main():
         lo.x, hi.x, lo.y, hi.y, lo.z, hi.z, A15, 2 * A15))
     print("ПРОСВЕТ ДУЛА (между гранями): %.2f" % (2 * BORE))
     coll = bpy.context.scene.collection
-    target = Vector((0, 4.6, 0))
+    target = Vector((0, 6.0, -0.5))
 
     if "sheet" in want:
         place_cannon(coll, built)
         scene_setup((1280, 720), (0.55, 0.58, 0.66), 1.4, True)
         studio_lights()
         views = {
-            "v1_kak_na_kartinke": (62, 18, 30),
-            "v2_sboku": (90, 8, 30),
-            "v3_speredi": (180, 10, 30),
-            "v4_szadi_s_ploshchadi": (0, 14, 30),
+            "v1_kak_na_kartinke": (62, 18, 33),
+            "v2_sboku": (90, 8, 33),
+            "v3_speredi": (180, 10, 33),
+            "v4_szadi_s_ploshchadi": (0, 14, 33),
         }
         for name, (az, el, dist) in views.items():
             a, e = math.radians(az), math.radians(el)
@@ -616,11 +633,11 @@ def main():
         render(os.path.join(out, "r15_ryadom.png"))
         # в дуле: тот же манекен до пояса в канале, камера на оси ствола спереди — просвет вокруг плеч и рук
         bpy.data.objects.remove(ob2, do_unlink=True)
-        M = rot((1, 0, 0), axis, Vector((0, c, s)), T + axis * 3.4)
+        M = rot((1, 0, 0), axis, Vector((0, c, s)), T + axis * (BORE_W + 0.4))
         d3 = dummy("FlyerIn", M)
         dummy_arms(d3, M, True)
         d3.obj(coll)
-        camera(T + axis * 24, T + axis * 6.7, fov=26)
+        camera(T + axis * 28, T + axis * W_MUZZLE, fov=26)
         render(os.path.join(out, "r15_v_dule.png"))
         clear()
 
