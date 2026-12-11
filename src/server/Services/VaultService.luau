@@ -1,14 +1,15 @@
--- Подземное хранилище музея D48-C — только для владельца (решение 2 D48-C, 2026-11-06). Отдельной неуязвимости и
--- Safe Zone нет: доступ ограничивают архитектура и сервер.
--- • Барьер: невидимая стенка в портале павильона (группа столкновений VaultBarrier_<участок>). Персонажа владельца
+-- Подземное хранилище музея — только для владельца (решение 2 D48-C, 2026-11-06; D101: музей Б — хранилище под
+-- задним корпусом, спуск по лестнице под левым пандусом). Отдельной неуязвимости и Safe Zone нет: доступ ограничивают
+-- архитектура и сервер.
+-- • Барьер: невидимая стенка в двери под пандусом (группа столкновений VaultBarrier_<участок>). Персонажа владельца
 --   сервер переводит в группу VaultOwner_<участок>, которая с барьером своего участка не сталкивается; все
 --   остальные (и владельцы других музеев) упираются в барьер.
--- • Страховка: раз в CheckSeconds сервер проверяет объём хранилища и павильона; чужой персонаж внутри (телепорт,
---   застревание, смена владельца) переносится к порталу павильона.
+-- • Страховка: раз в CheckSeconds сервер проверяет объём хранилища и лестницы под пандусом; чужой персонаж внутри
+--   (телепорт, застревание, смена владельца) переносится к двери снаружи.
 -- • Терминал (окно «Инвентарь») и центр безопасности (окно «Защита») — подсказки; сервер проверяет владельца и
 --   расстояние и только тогда просит клиент открыть окно (Remotes.OpenWindow).
 -- Группы персонажей — Util/CharacterGroups (общие с боем: стены зон боссов, D49).
--- Зависит от MoveGuard (D52), GameConfig, Config/MuseumLayout, PlotService, Util/CharacterGroups, Util/Prompts, Util/Notify,
+-- Зависит от MoveGuard (D52), GameConfig, Config/MuseumLayoutB, PlotService, Util/CharacterGroups, Util/Prompts, Util/Notify,
 -- Util/Validate, Util/RateLimiter, Util/Log, Remotes.
 
 local PhysicsService = game:GetService("PhysicsService")
@@ -17,7 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local MuseumLayout = require(ReplicatedStorage.Shared.Config.MuseumLayout)
+local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
 local CharacterGroups = require(ServerScriptService.Server.Util.CharacterGroups)
@@ -29,7 +30,9 @@ local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 
 local cfg = GameConfig.Museum.Vault
-local L = MuseumLayout
+local L = MuseumLayoutB.Plot
+local RAMP = MuseumLayoutB.Ramp
+local RISE = MuseumLayoutB.Size.Floor2 - MuseumLayoutB.Size.Floor -- подъём пандуса (от пола до пола балкона)
 
 local openLimiter = RateLimiter.new(cfg.OpensPerSecond)
 local noticeAt: { [any]: number } = {}
@@ -39,30 +42,25 @@ local VaultService = {}
 local barrierGroup = CharacterGroups.VaultBarrier
 local ownerGroup = CharacterGroups.VaultOwner
 
--- Объёмы «только для владельца» в осях участка: хранилище под залом и павильон за порталом (x0, x1, y0, y1, z0, z1).
-local function volumes(): { { number } }
-	local hall, vault, pav = L.Hall, L.Vault, L.Pavilion
-	return {
-		{ -hall.HalfWidth, hall.HalfWidth, vault.Floor - hall.Slab, -0.5, hall.Front, hall.Back },
-		{ -pav.HalfX + 0.6, pav.HalfX - 0.6, -0.5, pav.Height, pav.Z0 + 0.6, pav.Z1 - 0.6 },
-	}
-end
-local VOLUMES = volumes()
-
--- Точка участка at — внутри хранилища или павильона.
+-- Точка участка at — внутри хранилища (под полом заднего корпуса) или на лестнице под левым пандусом (за дверью, ниже
+-- наклонной плиты с запасом: стоящий на пандусе — снаружи).
 function VaultService.IsInside(at: Vector3): boolean
-	for _, v in VOLUMES do
-		if at.X > v[1] and at.X < v[2] and at.Y > v[3] and at.Y < v[4] and at.Z > v[5] and at.Z < v[6] then
-			return true
-		end
+	local v = L.Vault
+	if at.X > v.X0 and at.X < v.X1 and at.Y > v.Floor - 1 and at.Y < v.Ceiling and at.Z > v.Z0 and at.Z < v.Z1 then
+		return true
 	end
-	return false
+	local under = RISE * (RAMP.Z1 - at.Z) / (RAMP.Z1 - RAMP.Z0) - 1.5 -- низ наклонной плиты с запасом
+	return at.X > L.Stair.X0
+		and at.X < -RAMP.X0
+		and at.Z > RAMP.Door.Z1
+		and at.Z < RAMP.Z1
+		and at.Y > v.Floor - 1
+		and at.Y < under
 end
 
--- Куда переносить чужого: перед порталом павильона, лицом ко входу в музей.
+-- Куда переносить чужого: перед дверью под пандусом, лицом из прохода.
 local function exitCFrame(plot: PlotService.Plot): CFrame
-	local at = Vector3.new(0, cfg.ExitHeight, L.Pavilion.Z0 - cfg.ExitDistance)
-	return plot.floorOrigin * CFrame.new(at) * CFrame.Angles(0, math.pi, 0)
+	return plot.floorOrigin * CFrame.new(L.VaultExit)
 end
 
 local groupOf = CharacterGroups.GroupOf
@@ -154,22 +152,20 @@ function VaultService.Init()
 		CharacterGroups.Register(owner)
 		PhysicsService:CollisionGroupSetCollidable(owner, barrier, false)
 
-		-- Барьер в портале павильона (решётку видно; проходит только владелец).
-		local pav, stair = L.Pavilion, L.Stair
+		-- Барьер в двери под пандусом (проём видно; проходит только владелец).
+		local door = RAMP.Door
 		local wall = anchorPart(
 			plot,
 			"VaultBarrier",
-			Vector3.new(0, cfg.BarrierHeight / 2, pav.Z0 + 0.3),
-			Vector3.new(stair.HalfWidth * 2, cfg.BarrierHeight, 0.4)
+			Vector3.new((door.X0 + door.X1) / 2, cfg.BarrierHeight / 2, (door.Z0 + door.Z1) / 2),
+			Vector3.new(door.X1 - door.X0, cfg.BarrierHeight, door.Z1 - door.Z0)
 		)
 		wall.CanCollide = true
 		wall.CollisionGroup = barrier
 
-		-- Терминал инвентаря у торца лестницы и центр безопасности у правой стены хранилища.
-		local floor = L.Vault.Floor
-		local terminal =
-			anchorPart(plot, "VaultTerminal", Vector3.new(0, floor + 2.5, stair.TopZ - 1.7), Vector3.new(4.4, 1, 1.4))
-		local security = anchorPart(plot, "VaultSecurity", Vector3.new(14.5, floor + 2.5, -4), Vector3.new(2.2, 1, 7.6))
+		-- Терминал инвентаря и центр безопасности у задней стены хранилища (пульты — World/Models/MuseumB).
+		local terminal = anchorPart(plot, "VaultTerminal", L.VaultTerminal, Vector3.new(4.4, 1, 1.4))
+		local security = anchorPart(plot, "VaultSecurity", L.VaultSecurity, Vector3.new(4.4, 1, 1.4))
 		Prompts.Create(terminal, "VaultInventory", "Терминал хранилища", cfg.PromptDistance).Triggered
 			:Connect(function(player)
 				tryOpen(player, plot, terminal, "Inventory")

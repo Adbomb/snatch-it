@@ -35,6 +35,7 @@ local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
+local PartBuilder = require(Server.Util.PartBuilder)
 local Prompts = require(Server.Util.Prompts)
 local RateLimiter = require(Server.Util.RateLimiter)
 local TheftLedger = require(Server.Util.TheftLedger)
@@ -150,7 +151,8 @@ local function reachable(thief: any, plot: PlotService.Plot, slot: number): stri
 		return "Кража сорвалась"
 	end
 	-- свой допуск (не общий DistanceTolerance +4): иначе подделанный клиент крал бы с 12 ст. через арку (D52)
-	if (root.Position - showcase.Position).Magnitude > cfg.Distance + cfg.ReachSlack then
+	-- широкий постамент (главный, Легендарный, D101) — дальше на его лишнюю полуширину (PartBuilder.Reach)
+	if (root.Position - showcase.Position).Magnitude > cfg.Distance + cfg.ReachSlack + PartBuilder.Reach(showcase) then
 		return "Слишком далеко — подойдите к экспонату"
 	end
 	if not MuseumSpace.Inside(plot, root.Position) then
@@ -529,7 +531,7 @@ local function sweep()
 		local overdue = now - theft.startedAt > cfg.HoldSeconds + cfg.HoldTolerance + cfg.LiftGrace
 		local away = thief ~= nil
 			and showcase ~= nil
-			and not Validate.IsNear(thief, showcase.Position, cfg.Distance + 2)
+			and not Validate.IsNear(thief, showcase.Position, cfg.Distance + 2 + PartBuilder.Reach(showcase))
 		if theft.stage == "Lifting" and (overdue or away) then
 			local failed = ledger:Fail(theft.thief, now)
 			if failed then

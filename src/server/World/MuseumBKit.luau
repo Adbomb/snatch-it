@@ -8,7 +8,7 @@ export type Mesh = { mesh: string, center: Vector3, size: Vector3, tris: number 
 
 local MuseumBKit = {}
 
-MuseumBKit.Asset = 106066984560401
+MuseumBKit.Asset = 88458665907734
 
 MuseumBKit.Meshes = {
 	Bench = {
@@ -60,9 +60,9 @@ MuseumBKit.Meshes = {
 		tris = 1856,
 	},
 	Gold = {
-		mesh = "rbxassetid://114401102119854",
-		center = Vector3.new(0, 20.75, 27.85),
-		size = Vector3.new(70.2, 38.7, 67.5),
+		mesh = "rbxassetid://93760260839127",
+		center = Vector3.new(0, 20.75, 24.45),
+		size = Vector3.new(70.2, 38.7, 74.3),
 		tris = 8388,
 	},
 	Lantern = {
@@ -78,10 +78,10 @@ MuseumBKit.Meshes = {
 		tris = 564,
 	},
 	Mosaic = {
-		mesh = "rbxassetid://78382470006571",
+		mesh = "rbxassetid://73805798747581",
 		center = Vector3.new(0, 1.44, 23),
-		size = Vector3.new(31.92, 0, 31.92),
-		tris = 832,
+		size = Vector3.new(33.94, 0, 33.94),
+		tris = 1048,
 	},
 	PedCommon = {
 		mesh = "rbxassetid://77043679981643",
@@ -132,9 +132,9 @@ MuseumBKit.Meshes = {
 		tris = 108,
 	},
 	Stone = {
-		mesh = "rbxassetid://130258806469140",
-		center = Vector3.new(0, 20.7, 27.75),
-		size = Vector3.new(70.1, 41.4, 67.6),
+		mesh = "rbxassetid://128973406113424",
+		center = Vector3.new(0, 20.7, 24.35),
+		size = Vector3.new(70.1, 41.4, 74.4),
 		tris = 9132,
 	},
 	StoneArches = {

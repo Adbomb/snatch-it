@@ -291,16 +291,15 @@ local function inRect(at: Vector3, r: { number }, strict: boolean): boolean
 	return at.X >= r[1] and at.X <= r[2] and at.Z >= r[3] and at.Z <= r[4]
 end
 
--- Свободное место на полу зала для ловушки, робота или капкана (D46, зоны D48-C): только в разрешённых прямоугольниках
--- (боковые проходы, за павильоном) и не в запрещённых; galleries — у музея есть галереи (запрет подходов к аркам).
--- showcases и others — точки (оси участка). nil — можно.
+-- Свободное место на полу двора для ловушки, робота или капкана (D46, зоны музея Б D101): только в разрешённых
+-- прямоугольниках (у главного пьедестала, за ним, у пандусов) и не в запрещённых (ковёр, ступень, скамейки, кадки,
+-- дверь хранилища). showcases и others — точки (оси участка). nil — можно.
 function DefenseRules.CheckFreeSpot(
 	cfg: any,
 	at: Vector3,
 	showcases: { Vector3 },
 	chest: Vector3,
-	others: { Vector3 },
-	galleries: boolean?
+	others: { Vector3 }
 ): string?
 	local hall = cfg.Hall
 	if at.X ~= at.X or at.Z ~= at.Z then
@@ -317,14 +316,7 @@ function DefenseRules.CheckFreeSpot(
 	local forbidden = hall.Forbidden or {}
 	for _, r in forbidden do
 		if inRect(at, r, true) then
-			return "Нельзя загораживать вход, дорожку и павильон хранилища"
-		end
-	end
-	if galleries then
-		for _, r in hall.GalleryForbidden or {} do
-			if inRect(at, r, true) then
-				return "Нельзя загораживать арки галерей"
-			end
+			return "Нельзя загораживать ковёр, пьедестал, скамейки и дверь хранилища"
 		end
 	end
 	local allowed = false
@@ -332,7 +324,7 @@ function DefenseRules.CheckFreeSpot(
 		allowed = allowed or inRect(at, r, false)
 	end
 	if hall.Allowed and not allowed then
-		return "Ставьте в боковые проходы вдоль павильона или за ним"
+		return "Ставьте во двор у главного пьедестала, за ним или у пандусов"
 	end
 	if math.abs(at.X - chest.X) < hall.ChestClear and math.abs(at.Z - chest.Z) < hall.ChestClear then
 		return "Нельзя загораживать сундук"

@@ -25,6 +25,7 @@ local Config = Shared:WaitForChild("Config")
 local DefenseRules = require(Shared:WaitForChild("DefenseRules"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
+local MuseumLayoutB = require(Config:WaitForChild("MuseumLayoutB"))
 local MuseumRules = require(Shared:WaitForChild("MuseumRules"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -422,9 +423,9 @@ render = function()
 	setIcon(current, "Museum")
 	set(current.lines[1], "Text", ("Мест: %d из %d"):format(slots, MAX_SLOTS))
 	set(current.lines[2], "Text", "Защита: " .. devices(level))
-	local galleries = GameConfig.Defense.Galleries.Level
-	local noGalleries = ("Галереи — с уровня %d"):format(galleries)
-	set(current.lines[3], "Text", if level >= galleries then "Галереи открыты" else noGalleries)
+	local galleries = MuseumLayoutB.BalconyLevel -- D101: второй этаж музея Б
+	local noGalleries = ("Балкон — с уровня %d"):format(galleries)
+	set(current.lines[3], "Text", if level >= galleries then "Балкон открыт" else noGalleries)
 
 	-- карточка «После улучшения» (или «Максимум»)
 	local after = cards.next
@@ -441,7 +442,7 @@ render = function()
 		set(after.level, "Text", ("Уровень %d"):format(MAX_LEVEL))
 		set(after.lines[1], "Text", ("Все %d мест открыты"):format(MAX_SLOTS))
 		set(after.lines[2], "Text", "Защита: " .. devices(MAX_LEVEL))
-		set(after.lines[3], "Text", "Галереи открыты")
+		set(after.lines[3], "Text", "Балкон открыт")
 	else
 		local moreSlots = nextSlots - slots
 		local moreDevices = DefenseRules.MaxDevices(GameConfig.Defense, nextLevel)
@@ -471,8 +472,8 @@ render = function()
 			after.lines[3],
 			"Text",
 			if nextLevel == galleries
-				then ('<font color="%s">Откроются две галереи</font>'):format(nextColor)
-				elseif nextLevel > galleries then "Галереи открыты"
+				then ('<font color="%s">Откроется балкон</font>'):format(nextColor)
+				elseif nextLevel > galleries then "Балкон открыт"
 				else noGalleries
 		)
 	end

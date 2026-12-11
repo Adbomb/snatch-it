@@ -1,9 +1,12 @@
 -- Музей Б «Двор» (D101): собирает здание по Config/MuseumLayoutB — корпус из деталей Part (столкновения, LegoSquaresSoft),
--- отделку мешами набора World/MuseumBKit (без столкновений), места (пустое — тёмная плита, занятое — постамент по
--- редкости, верх темы, полоса редкости и пюпитр с табличкой), главный пьедестал (верх по теме, пустой — бархат),
--- люстры, прожекторы, фонари, кадки, скамейки и табличку «Музей монстров» с именем владельца.
--- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров и статуи сюда не ставит: это вид экспонатов.
--- Зависит от AssetService, Config/MuseumLayoutB, World/MuseumBKit.
+-- отделку мешами набора World/MuseumBKit (без столкновений), пандусы (левый — полый, под ним лестница в хранилище),
+-- хранилище под задним корпусом (пол, стены, ступени, пульты, свет), люстры, прожекторы, фонари, кадки, скамейки,
+-- табличку «Музей монстров» с именем владельца и каменные статуи у крыльца (мини-дракон и мини-черепаха цвета стен с
+-- тёмной обводкой Highlight). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
+-- постамент по редкости особи, верх по теме монстра, полоса редкости; главный пьедестал — верх по теме, без темы и
+-- пустой — бархат. Золото — гладкий Metal (Foil вблизи рябит, владелец 2026-12-11), у люстр — Foil.
+-- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
+-- Зависит от AssetService, Config/MuseumLayoutB, Config/UITokens, World/MuseumBKit, Util/ItemFactory (статуя черепахи).
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +14,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local MuseumBKit = require(ServerScriptService.Server.World.MuseumBKit)
 local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
+
+local L = MuseumLayoutB
+local F, F2 = L.Size.Floor, L.Size.Floor2
 
 local function hex(code: string): Color3
 	return Color3.fromHex(code)
@@ -27,50 +34,67 @@ local ROLE = {
 	Parapet = hex("D8BC8C"),
 	Step = hex("EBDAB6"),
 	Ramp = hex("D8BC8C"),
-	Empty = hex("8A6A48"),
+	VaultFloor = hex("8D6D4D"),
+	VaultWall = hex("BB966B"),
+	Desk = hex("5D3A26"),
 }
 local GOLD = Color3.fromRGB(236, 178, 58)
+local STATUE = hex("CFAE7E") -- песчаник стен
+local OUTLINE = hex("5D3A26") -- тёмная обводка (как под золотыми кромками)
 local SIGN = hex("6B2A1A")
-local PLAQUE = hex("5D3A26")
+local SCREEN = { Terminal = hex("47C9E6"), Security = hex("F0A43A") }
 local SOFT = "LegoSquaresSoft"
 local CHAND_LIGHT = { color = Color3.fromRGB(255, 214, 150), range = 20, brightness = 1.3 }
 local LANTERN_LIGHT = { color = Color3.fromRGB(255, 200, 120), range = 12, brightness = 0.9, y = 3.9 }
 local SPOT = { color = Color3.fromRGB(255, 236, 200), range = 24, brightness = 2, angle = 50 }
+local VAULT_LIGHT = { color = Color3.fromRGB(255, 226, 168), range = 26, brightness = 1 }
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+-- Меш мини-дракона для статуи (модель D99tFireDragon, загружена нами — ассет 70541356034501): стоит на лапах по осям.
+local DRAGON_MESH = "rbxassetid://111177038606637"
+local TURTLE_ID = "D99tCrystalTurtle"
 
+export type PlaceState = { kind: "free" | "locked" | "taken", rarity: string?, theme: string? }
 export type Exhibit = { rarity: string, theme: string?, name: string?, color: Color3? }
-export type Options = { owner: string?, exhibits: { [number]: Exhibit }?, level: number? }
+export type Options = { owner: string?, exhibits: { [number]: Exhibit }? }
 
 local templates: { [string]: MeshPart } = {}
 local loaded = false
 
 local MuseumB = {}
 
--- Загружает меши набора (параллельно, один раз). Меш, который не загрузился, пропускается.
+local function loadMesh(name: string, id: string)
+	local ok, part = pcall(function()
+		return AssetService:CreateMeshPartAsync(id, {
+			CollisionFidelity = Enum.CollisionFidelity.Box,
+			RenderFidelity = Enum.RenderFidelity.Automatic,
+		})
+	end)
+	if ok and part then
+		part.Name = name
+		templates[name] = part
+	else
+		warn("[MuseumB] меш не загрузился:", name, part)
+	end
+end
+
+-- Загружает меши набора и статуи дракона (параллельно, один раз). Меш, который не загрузился, пропускается.
 function MuseumB.Preload()
 	if loaded then
 		return
 	end
 	loaded = true
 	local left = 0
-	for name, m in MuseumBKit.Meshes do
+	local function spawnLoad(name: string, id: string)
 		left += 1
 		task.spawn(function()
-			local ok, part = pcall(function()
-				return AssetService:CreateMeshPartAsync(m.mesh, {
-					CollisionFidelity = Enum.CollisionFidelity.Box,
-					RenderFidelity = Enum.RenderFidelity.Automatic,
-				})
-			end)
-			if ok and part then
-				part.Name = name
-				templates[name] = part
-			else
-				warn("[MuseumB] меш не загрузился:", name, part)
-			end
+			loadMesh(name, id)
 			left -= 1
 		end)
 	end
+	for name, m in MuseumBKit.Meshes do
+		spawnLoad(name, m.mesh)
+	end
+	spawnLoad("StatueDragon", DRAGON_MESH)
 	while left > 0 do
 		task.wait()
 	end
@@ -91,6 +115,18 @@ local function brick(parent: Instance, cf: CFrame, size: Vector3, color: Color3,
 	return p
 end
 
+-- Кирпич по углам (оси музея) в рамке origin.
+local function box(parent: Instance, origin: CFrame, lo: Vector3, hi: Vector3, color: Color3, name: string): Part
+	return brick(parent, origin * CFrame.new((lo + hi) / 2), hi - lo, color, name)
+end
+
+-- Деталь только для вида: без столкновений и запросов.
+local function ghost(p: BasePart)
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+end
+
 -- Меш набора: cf — рамка (для неподвижной отделки — начало музея), деталь встаёт в свой центр из набора.
 local function mesh(parent: Instance, name: string, cf: CFrame): MeshPart?
 	local t = templates[name]
@@ -100,12 +136,13 @@ local function mesh(parent: Instance, name: string, cf: CFrame): MeshPart?
 	end
 	local p = t:Clone()
 	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
+	ghost(p)
 	p.Color = Color3.new(1, 1, 1)
-	if string.find(name, "Gold") then
+	if name == "ChandGold" then
 		p.Material = Enum.Material.Foil
+		p.Color = GOLD
+	elseif string.find(name, "Gold") then
+		p.Material = Enum.Material.Metal
 		p.Color = GOLD
 	elseif name == "Glass" or name == "ChandGlass" then
 		p.Material = Enum.Material.Glass
@@ -149,6 +186,7 @@ local function label(gui: SurfaceGui, text: string, y: number, h: number, color:
 	s.Thickness = thick
 	s.Color = stroke
 	s.Parent = t
+	return t
 end
 
 local function surface(part: BasePart, ppu: number): SurfaceGui
@@ -160,81 +198,198 @@ local function surface(part: BasePart, ppu: number): SurfaceGui
 	return gui
 end
 
--- Место slot: пустое — плита 13 × 13; занятое — постамент, полоса редкости, верх темы, пюпитр с табличкой.
-local function place(model: Model, origin: CFrame, p: MuseumLayoutB.Place, ex: Exhibit?)
-	local base = origin * CFrame.new(p.center)
-	local cf = CFrame.lookAt(base.Position, base.Position + origin:VectorToWorldSpace(p.face))
-	if p.zone == "Center" then
-		mesh(model, "CentralStone", cf)
-		mesh(model, "CentralGold", cf)
-		local theme = ex and ex.theme or "Velvet"
-		local top = cf * CFrame.new(0, MuseumLayoutB.Central.Height, 0)
-		mesh(model, "TopCentral" .. theme, top)
-		if theme == "Velvet" then
-			mesh(model, "TopCentralVelvetGold", top)
-		end
-		return
+-- Размер постамента места (ширина, высота, ширина): главный — 14 × 3 × 14; остальные — по редкости особи, пустое и
+-- закрытое — как у Обычного.
+function MuseumB.PedestalSize(place: MuseumLayoutB.Place, rarity: string?): Vector3
+	if place.zone == "Center" then
+		local c = L.Central
+		return Vector3.new(c.Width, c.Height, c.Width)
 	end
-	if not ex then
-		local c = MuseumLayoutB.Cell
-		brick(model, cf * CFrame.new(0, 0.125, 0), Vector3.new(c, 0.25, c), ROLE.Empty, "Empty" .. p.slot)
-		return
-	end
-	local w, h = MuseumLayoutB.Pedestal[ex.rarity][1], MuseumLayoutB.Pedestal[ex.rarity][2]
-	mesh(model, "Ped" .. ex.rarity, cf)
-	if ex.rarity ~= "Common" then
-		mesh(model, "Ped" .. ex.rarity .. "Gold", cf)
-	end
-	mesh(model, "Top" .. (ex.theme or "Crystal") .. ex.rarity, cf * CFrame.new(0, h, 0))
-	local color = ex.color or Color3.new(1, 1, 1)
-	local stripe =
-		brick(model, cf * CFrame.new(0, h * 0.45, -w / 2 - 0.05), Vector3.new(w * 0.6, 0.4, 0.2), color, "Stripe")
-	stripe.CanCollide = false
-	local lec = MuseumLayoutB.Lectern
-	local plate = brick(
-		model,
-		cf * CFrame.new(0, lec.Top, -(w / 2 + lec.Offset)) * CFrame.Angles(math.rad(lec.Tilt), 0, 0),
-		lec.Size,
-		PLAQUE,
-		"Plaque"
-	)
-	plate.Material = Enum.Material.SmoothPlastic
-	plate.MaterialVariant = ""
-	plate.CanCollide = false
-	label(surface(plate, 60), ex.name or "", 0.1, 0.8, color, hex("1E0F06"), 3)
+	local spec = L.Pedestal[rarity or "Common"] or L.Pedestal.Common
+	return Vector3.new(spec[1], spec[2], spec[1])
 end
 
--- Собирает музей в parent: origin — начало музея (середина фасада на земле, вход в −z). Возвращает модель.
-function MuseumB.Build(origin: CFrame, parent: Instance, options: Options?): Model
+-- Где табличка места в осях основания постамента (центр на полу, лицо в −z): у главного — на лицевой грани поверх
+-- золотой рамки, у остальных — на пюпитре перед постаментом (наклон Lectern.Tilt). Второе — размер таблички.
+function MuseumB.PlaqueFrame(place: MuseumLayoutB.Place, width: number): (CFrame, Vector3)
+	if place.zone == "Center" then
+		return CFrame.new(0, 1.45, -(width / 2 + 0.26)), Vector3.new(3.6, 0.9, 0.1)
+	end
+	local lec = L.Lectern
+	return CFrame.new(0, lec.Top, -(width / 2 + lec.Offset)) * CFrame.Angles(math.rad(lec.Tilt), 0, 0), lec.Size
+end
+
+-- Тема верха постамента для монстра itemId (nil — без темы).
+function MuseumB.ThemeOf(itemId: string?): string?
+	return if itemId then L.Themes[itemId] else nil
+end
+
+-- Вид места: прежний вид (папка Dress в holder) заменяется. base — основание постамента (центр на полу места, лицо —
+-- куда смотрит постамент). Возвращает папку вида.
+function MuseumB.DressPlace(holder: Instance, base: CFrame, place: MuseumLayoutB.Place, state: PlaceState): Folder
+	MuseumB.Preload()
+	local old = holder:FindFirstChild("Dress")
+	if old then
+		old:Destroy()
+	end
+	local dress = Instance.new("Folder")
+	dress.Name = "Dress"
+	local taken = state.kind == "taken"
+	if place.zone == "Center" then
+		mesh(dress, "CentralStone", base)
+		mesh(dress, "CentralGold", base)
+		local theme = if taken and state.theme then state.theme else "Velvet"
+		local top = base * CFrame.new(0, L.Central.Height, 0)
+		mesh(dress, "TopCentral" .. theme, top)
+		if theme == "Velvet" then
+			mesh(dress, "TopCentralVelvetGold", top)
+		end
+	else
+		local rarity = if taken then state.rarity or "Common" else "Common"
+		local size = MuseumB.PedestalSize(place, rarity)
+		mesh(dress, "Ped" .. rarity, base)
+		if rarity ~= "Common" then
+			mesh(dress, "Ped" .. rarity .. "Gold", base)
+		end
+		if taken and state.theme then
+			mesh(dress, "Top" .. state.theme .. rarity, base * CFrame.new(0, size.Y, 0))
+		end
+		if taken then
+			local g = UITokens.Rarity[rarity] or UITokens.Rarity.Common
+			local stripe = brick(
+				dress,
+				base * CFrame.new(0, size.Y * 0.45, -size.X / 2 - 0.05),
+				Vector3.new(size.X * 0.6, 0.4, 0.2),
+				g.bottom,
+				"Stripe"
+			)
+			ghost(stripe)
+		end
+	end
+	dress.Parent = holder
+	return dress
+end
+
+-- Полый пандус в осях музея: наклонная плита (заходит в стену корпуса), боковая стенка-клин на 0.3 ниже верха
+-- плиты, торец с дверью в хранилище (проём L.Ramp.Door).
+local function hollowRamp(parent: Instance, origin: CFrame, r)
+	local R = L.Ramp
+	local sx = if r.center.X < 0 then -1 else 1
+	local run, rise = R.Z1 - R.Z0, F2 - F
+	local len = math.sqrt(run * run + rise * rise)
+	local up = Vector3.new(0, run, rise) / len -- нормаль плиты (вверх и к +z)
+	local xi, xo = sx * R.X0, sx * (R.X1 + 0.5)
+	local mid = Vector3.new((xi + xo) / 2 - sx * 0.05, (F + F2) / 2, (R.Z0 + R.Z1) / 2) - up * (R.Slab / 2)
+	local slab = CFrame.fromMatrix(mid, Vector3.new(1, 0, 0), up)
+	brick(parent, origin * slab, Vector3.new(math.abs(xo - xi) + 0.1, R.Slab, len), ROLE.Ramp, "Ramp")
+	local side = Instance.new("WedgePart")
+	side.Anchored = true
+	side.Material = Enum.Material.Plastic
+	side.MaterialVariant = SOFT
+	side.Color = ROLE.Wall
+	side.Size = Vector3.new(0.5, rise, run) -- x −28.25…−27.75: грани пола и косяка двери — внутри
+	side.CFrame = origin
+		* CFrame.new(sx * (R.X0 + 0.2), F + rise / 2 - 0.3, (R.Z0 + R.Z1) / 2)
+		* CFrame.Angles(0, math.pi, 0)
+	side.Name = "RampSide"
+	side.Parent = parent
+	local d = R.Door
+	local top = F2 - 1.2
+	local wall = -L.Size.InnerX
+	box(parent, origin, Vector3.new(wall, F, d.Z0), Vector3.new(d.X0, top, d.Z1), ROLE.Pillar, "VaultDoor")
+	box(parent, origin, Vector3.new(d.X1, F, d.Z0), Vector3.new(-R.X0, top, d.Z1), ROLE.Pillar, "VaultDoor")
+	box(parent, origin, Vector3.new(d.X0, F + d.Height, d.Z0), Vector3.new(d.X1, top, d.Z1), ROLE.Pillar, "VaultDoor")
+end
+
+-- Хранилище под задним корпусом (оси участка из L.Plot → оси музея: + F по y).
+local function vault(parent: Instance, origin: CFrame)
+	local v, st = L.Plot.Vault, L.Plot.Stair
+	local lift = Vector3.new(0, F, 0)
+	local function pbox(lo: Vector3, hi: Vector3, color: Color3, name: string): Part
+		return box(parent, origin, lo + lift, hi + lift, color, name)
+	end
+	local w = v.Wall
+	pbox(
+		Vector3.new(v.X0 - w, v.Floor - w, v.Z0 - w),
+		Vector3.new(v.X1 + w, v.Floor, v.Z1 + w),
+		ROLE.VaultFloor,
+		"VaultFloor"
+	)
+	pbox(Vector3.new(v.X0 - w, v.Floor, v.Z0 - w), Vector3.new(v.X0, v.Ceiling, v.Z1 + w), ROLE.VaultWall, "VaultWall")
+	pbox(Vector3.new(v.X1, v.Floor, v.Z0 - w), Vector3.new(v.X1 + w, v.Ceiling, v.Z1 + w), ROLE.VaultWall, "VaultWall")
+	pbox(Vector3.new(v.X0, v.Floor, v.Z0 - w), Vector3.new(v.X1, v.Ceiling, v.Z0), ROLE.VaultWall, "VaultWall")
+	pbox(Vector3.new(v.X0, v.Floor, v.Z1), Vector3.new(v.X1, v.Ceiling, v.Z1 + w), ROLE.VaultWall, "VaultWall")
+	for k = 1, st.Steps do
+		pbox(Vector3.new(st.X0, v.Floor, st.Z0 + k - 1), Vector3.new(st.X1, -k, st.Z0 + k), ROLE.Step, "VaultStep")
+	end
+	-- пульты: терминал инвентаря и центр безопасности (стол и светящийся экран)
+	for kind, at in { Terminal = L.Plot.VaultTerminal, Security = L.Plot.VaultSecurity } do
+		local p = at + lift
+		box(
+			parent,
+			origin,
+			Vector3.new(p.X - 2.2, F + v.Floor, p.Z - 0.7),
+			Vector3.new(p.X + 2.2, p.Y - 0.3, p.Z + 0.7),
+			ROLE.Desk,
+			kind
+		)
+		local screen = brick(
+			parent,
+			origin * CFrame.new(p.X, p.Y + 0.9, p.Z + 0.35) * CFrame.Angles(math.rad(-15), 0, 0),
+			Vector3.new(3.6, 1.8, 0.2),
+			SCREEN[kind],
+			kind .. "Screen"
+		)
+		screen.Material = Enum.Material.Neon
+		screen.MaterialVariant = ""
+		ghost(screen)
+	end
+	for i, at in L.Plot.VaultLights do
+		local holder = brick(parent, origin * CFrame.new(at + lift), Vector3.one * 0.4, ROLE.Desk, "VaultLight" .. i)
+		holder.Transparency = 1
+		ghost(holder)
+		light(holder, "PointLight", VAULT_LIGHT)
+	end
+end
+
+-- Имя владельца на табличке над воротами («» — музей свободен).
+function MuseumB.SetOwner(building: Instance, name: string)
+	local sign = building:FindFirstChild("Sign")
+	local owner = sign and sign:FindFirstChild("Owner", true)
+	if owner and owner:IsA("TextLabel") then
+		owner.Text = name
+	end
+end
+
+-- Здание музея без мест: модель Building в parent; origin — начало музея (середина фасада на земле, вход в −z).
+function MuseumB.BuildBuilding(origin: CFrame, parent: Instance, options: Options?): Model
 	MuseumB.Preload()
 	local opts = options or {}
 	local model = Instance.new("Model")
-	model.Name = "MuseumB"
-	for _, s in MuseumLayoutB.Shell do
-		local p = brick(model, origin * CFrame.new((s.lo + s.hi) / 2), s.hi - s.lo, ROLE[s.role], s.role)
-		if s.role == "Roof" then
-			p.Name = "Roof"
+	model.Name = "Building"
+	for _, s in L.Shell do
+		box(model, origin, s.lo, s.hi, ROLE[s.role], s.role)
+	end
+	for _, r in L.Ramps do
+		if r.hollow then
+			hollowRamp(model, origin, r)
+		else
+			local w = Instance.new("WedgePart")
+			w.Anchored = true
+			w.Material = Enum.Material.Plastic
+			w.MaterialVariant = SOFT
+			w.Color = ROLE.Ramp
+			w.Size = L.Ramp.Size
+			w.CFrame = origin * CFrame.new(r.center) * CFrame.Angles(0, math.pi, 0)
+			w.Name = "Ramp"
+			w.Parent = model
 		end
 	end
-	for _, r in MuseumLayoutB.Ramps do
-		local w = Instance.new("WedgePart")
-		w.Anchored = true
-		w.Material = Enum.Material.Plastic
-		w.MaterialVariant = SOFT
-		w.Color = ROLE.Ramp
-		w.Size = Vector3.new(5, 16, 14)
-		w.CFrame = origin * CFrame.new(r.center) * CFrame.Angles(0, math.pi, 0)
-		w.Name = "Ramp"
-		w.Parent = model
-	end
-	for _, n in MuseumLayoutB.StaticMeshes do
+	vault(model, origin)
+	for _, n in L.StaticMeshes do
 		mesh(model, n, origin)
 	end
-	local exhibits = opts.exhibits or {}
-	for _, p in MuseumLayoutB.Places do
-		place(model, origin, p, exhibits[p.slot])
-	end
-	for _, hp in MuseumLayoutB.Chandeliers do
+	for _, hp in L.Chandeliers do
 		local cf = origin * CFrame.new(hp)
 		mesh(model, "ChandGold", cf)
 		local glass = mesh(model, "ChandGlass", cf)
@@ -242,20 +397,19 @@ function MuseumB.Build(origin: CFrame, parent: Instance, options: Options?): Mod
 			light(glass, "PointLight", CHAND_LIGHT)
 		end
 	end
-	for _, sp in MuseumLayoutB.Spots do
+	for _, sp in L.Spots do
 		local holder = brick(
 			model,
-			CFrame.lookAt((origin * CFrame.new(sp)).Position, (origin * CFrame.new(MuseumLayoutB.SpotTarget)).Position),
+			CFrame.lookAt((origin * CFrame.new(sp)).Position, (origin * CFrame.new(L.SpotTarget)).Position),
 			Vector3.new(0.3, 0.3, 0.3),
-			ROLE.Empty,
+			ROLE.Desk,
 			"SpotHolder"
 		)
 		holder.Transparency = 1
-		holder.CanCollide = false
-		holder.CanQuery = false
+		ghost(holder)
 		light(holder, "SpotLight", SPOT)
 	end
-	for _, lp in MuseumLayoutB.Lanterns do
+	for _, lp in L.Lanterns do
 		local m = mesh(model, "Lantern", origin * CFrame.new(lp))
 		if m then
 			local a = Instance.new("Attachment")
@@ -264,25 +418,160 @@ function MuseumB.Build(origin: CFrame, parent: Instance, options: Options?): Mod
 			light(a, "PointLight", LANTERN_LIGHT)
 		end
 	end
-	for _, pp in MuseumLayoutB.Planters do
+	for _, pp in L.Planters do
 		mesh(model, "Planter", origin * CFrame.new(pp))
 	end
-	for _, bn in MuseumLayoutB.Benches do
+	for _, bn in L.Benches do
 		local at = origin * CFrame.new(bn.center)
 		mesh(model, "Bench", CFrame.lookAt(at.Position, at.Position + origin:VectorToWorldSpace(bn.face)))
 	end
-	local sign = brick(model, origin * CFrame.new(MuseumLayoutB.Sign.Center), MuseumLayoutB.Sign.Size, SIGN, "Sign")
+	local sign = brick(model, origin * CFrame.new(L.Sign.Center), L.Sign.Size, SIGN, "Sign")
 	sign.Material = Enum.Material.SmoothPlastic
 	sign.MaterialVariant = ""
 	local gui = surface(sign, 40)
 	label(gui, "МУЗЕЙ МОНСТРОВ", 0.08, 0.5, hex("FFD45A"), hex("3A1408"), 5)
-	label(gui, opts.owner or "", 0.6, 0.32, hex("FFF4D6"), hex("3A1408"), 5)
+	label(gui, opts.owner or "", 0.6, 0.32, hex("FFF4D6"), hex("3A1408"), 5).Name = "Owner"
+	model.Parent = parent
+	return model
+end
+
+-- Модель статуи в камне: все видимые детали — песчаник стен с плиткой D36, карты, подписи, свет и частицы сняты.
+local function petrify(model: Model)
+	for _, d in model:GetDescendants() do
+		if d:IsA("SurfaceAppearance") or d:IsA("BillboardGui") or d:IsA("Light") or d:IsA("ParticleEmitter") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = model.PrimaryPart == nil or d == model.PrimaryPart
+			ghost(d)
+			if d.Transparency < 1 then
+				d.Color = STATUE
+				d.Material = Enum.Material.Plastic
+				d.MaterialVariant = SOFT
+			end
+		end
+	end
+end
+
+-- Статуя kind ("Dragon" | "Turtle") лицом в −z у начала координат или nil, если модели нет.
+local function statueModel(kind: string): Model?
+	local model = Instance.new("Model")
+	if kind == "Dragon" then
+		local t = templates.StatueDragon
+		if not t then
+			return nil
+		end
+		local p = t:Clone()
+		p.CFrame = CFrame.identity
+		p.Parent = model
+		model.WorldPivot = CFrame.identity
+	else
+		local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory) :: any
+		local ok, root = pcall(ItemFactory.Create, TURTLE_ID)
+		if not ok or not root then
+			return nil
+		end
+		for name in root:GetAttributes() do
+			root:SetAttribute(name, nil)
+		end
+		root.CFrame = CFrame.identity
+		root.Parent = model
+		model.PrimaryPart = root
+	end
+	model.Name = "Statue" .. kind
+	petrify(model)
+	return model
+end
+
+-- Габарит видимых деталей модели в осях frame: наименьший и наибольший угол.
+local function extents(model: Model, frame: CFrame): (Vector3, Vector3)
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local h = d.Size / 2
+			for _, c in
+				{
+					Vector3.new(-1, -1, -1),
+					Vector3.new(-1, -1, 1),
+					Vector3.new(-1, 1, -1),
+					Vector3.new(-1, 1, 1),
+					Vector3.new(1, -1, -1),
+					Vector3.new(1, -1, 1),
+					Vector3.new(1, 1, -1),
+					Vector3.new(1, 1, 1),
+				}
+			do
+				local p = frame:PointToObjectSpace(d.CFrame * (h * c))
+				lo, hi = lo:Min(p), hi:Max(p)
+			end
+		end
+	end
+	return lo, hi
+end
+
+-- Каменные статуи у крыльца (после загрузки мешей предметов): прежние в building заменяются. Модель — лицом к оси
+-- ворот, длина вдоль взгляда, ширина и рост — не больше заданных в L.Statues, низ — на верху постамента.
+function MuseumB.BuildStatues(building: Instance, origin: CFrame)
+	MuseumB.Preload()
+	for _, spec in L.Statues do
+		local old = building:FindFirstChild("Statue" .. spec.kind)
+		if old then
+			old:Destroy()
+		end
+		local model = statueModel(spec.kind)
+		if model then
+			local top = origin * CFrame.new(spec.top)
+			local frame = CFrame.lookAt(top.Position, top.Position + origin:VectorToWorldSpace(spec.face))
+			model:PivotTo(frame)
+			local lo, hi = extents(model, frame)
+			local size = hi - lo
+			model:ScaleTo(model:GetScale() * math.min(spec.length / size.Z, spec.width / size.X, spec.height / size.Y))
+			lo, hi = extents(model, frame)
+			local mid = (lo + hi) / 2
+			model:PivotTo(frame * CFrame.new(-mid.X, -lo.Y, -mid.Z) * frame:ToObjectSpace(model:GetPivot()))
+			local outline = Instance.new("Highlight")
+			outline.Name = "Outline"
+			outline.FillTransparency = 1
+			outline.OutlineColor = OUTLINE
+			outline.OutlineTransparency = 0
+			outline.DepthMode = Enum.HighlightDepthMode.Occluded
+			outline.Adornee = model
+			outline.Parent = model
+			model.Parent = building
+		end
+	end
+end
+
+-- Собирает музей целиком в parent (предпросмотр и тесты): здание, места (exhibits — без моделей монстров), статуи.
+-- Возвращает модель MuseumB.
+function MuseumB.Build(origin: CFrame, parent: Instance, options: Options?): Model
+	local opts = options or {}
+	local model = Instance.new("Model")
+	model.Name = "MuseumB"
+	local building = MuseumB.BuildBuilding(origin, model, opts)
+	MuseumB.BuildStatues(building, origin)
+	local exhibits = opts.exhibits or {}
+	local places = Instance.new("Folder")
+	places.Name = "Places"
+	places.Parent = model
+	for _, p in L.Places do
+		local ex = exhibits[p.slot]
+		local at = origin * CFrame.new(p.center)
+		local base = CFrame.lookAt(at.Position, at.Position + origin:VectorToWorldSpace(p.face))
+		local holder = Instance.new("Folder")
+		holder.Name = "Place_" .. p.slot
+		holder.Parent = places
+		MuseumB.DressPlace(holder, base, p, {
+			kind = if ex then "taken" else "free",
+			rarity = ex and ex.rarity,
+			theme = ex and ex.theme,
+		})
+	end
 	model.Parent = parent
 	return model
 end
 
 -- Число деталей музея (Part и MeshPart) — для бюджета D101 (≤ 450).
-function MuseumB.CountParts(model: Model): number
+function MuseumB.CountParts(model: Instance): number
 	local n = 0
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then

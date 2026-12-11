@@ -4,7 +4,7 @@
 -- хранилища для клиента владельца. Огромной гантели во дворе нет (D51: гантель — в руке у тренирующегося,
 -- GymService); уровень гантели владельца — атрибут для таблички «Улучшение».
 -- Атрибуты модели участка для клиента: OwnerUserId, OwnerName, MuseumLevel, FloorOrigin, DumbbellLevel (0 — нет).
--- Зависит от Util/PartBuilder, World/MapLayout, World/MuseumVisual, GameConfig, Util/Log.
+-- Зависит от Util/PartBuilder, World/MapLayout, GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -13,7 +13,6 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Log = require(ServerScriptService.Server.Util.Log)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
-local MuseumVisual = require(ServerScriptService.Server.World.MuseumVisual)
 
 export type Plot = {
 	index: number,
@@ -40,7 +39,6 @@ function PlotService.Init(world: Folder)
 	local folder = Instance.new("Folder")
 	folder.Name = "Plots"
 	folder.Parent = world
-	MuseumVisual.PublishVaultDecor() -- обстановку хранилища видит только владелец (копия на его клиенте)
 	local count = GameConfig.World.PlotCount
 	for index = 1, count do
 		local parts = PartBuilder.BuildPlot(index, MapLayout.PlotCFrame(index), folder)
@@ -60,6 +58,13 @@ function PlotService.Init(world: Folder)
 		parts.model:SetAttribute("OwnerName", "")
 		parts.model:SetAttribute("FloorOrigin", parts.floorOrigin) -- оси участка для расстановки защиты (D46)
 		parts.model:SetAttribute("DumbbellLevel", 0)
+	end
+end
+
+-- Каменные статуи у крыльца всех музеев (D101) — после ItemFactory.Preload: черепаха — модель существа.
+function PlotService.BuildStatues()
+	for _, plot in plots do
+		PartBuilder.BuildStatues(plot.model, MapLayout.PlotCFrame(plot.index))
 	end
 end
 

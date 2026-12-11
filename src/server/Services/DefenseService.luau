@@ -106,10 +106,6 @@ local function showcasesLocal(plot: PlotService.Plot): { Vector3 }
 	return list
 end
 
-local function hasGalleries(plot: PlotService.Plot): boolean
-	return MuseumSpace.HasGalleries(plot)
-end
-
 -- Подсветка устройства (детали Glow): цвет состояния; seconds — вернуть дежурный цвет через столько секунд.
 local function glow(device: any, state: string, seconds: number?)
 	local color = DefenseModels.States[state]
@@ -265,9 +261,8 @@ local function removeDevice(m: Museum, kind: string)
 	end
 end
 
--- Точка в осях участка — внутри музея (за дверью): главный зал, а при galleries — и галереи (вход в них только из
--- зала, D48-C).
--- «В зале или открытой галерее» — общая проверка пространства музея (Shared/MuseumSpace, её же берут кражи, D52).
+-- Точка в осях участка — внутри музея (за дверью ворот, оба этажа) — общая проверка пространства музея
+-- (Shared/MuseumSpace, её же берут кражи, D52).
 local insideHall = MuseumSpace.InsideLocal
 
 -- Робот видит вора: между корпусом и вором нет стен и тумб здания своего участка.
@@ -409,8 +404,7 @@ local function install(player: any, kind: any, spot: any)
 					spot,
 					showcasesLocal(plot),
 					toLocal(plot, plot.chest.Position),
-					freeDevices(m, kind),
-					hasGalleries(plot)
+					freeDevices(m, kind)
 				)
 			end
 		else
@@ -549,7 +543,7 @@ local function tick()
 				else
 					local at = toLocal(plot, root.Position)
 					local id = tostring(thief.UserId)
-					local inside = insideHall(at, hasGalleries(plot))
+					local inside = insideHall(at)
 					-- путь за такт: бегущий вор проходит луч и ловушку между проверками; дальний скачок — перенос, только
 					-- если переносил сервер (D52: иначе это прыжок или телепорт через устройство — путь проверяется)
 					local last = m.last[thief]
@@ -717,7 +711,7 @@ function DefenseService.Init()
 	TheftService.SetAccessCheck(function(thief, owner, plot)
 		local m = museums[owner.UserId]
 		local root = Validate.GetLiveRoot(thief)
-		local inside = root and insideHall(toLocal(plot, root.Position), hasGalleries(plot))
+		local inside = root and insideHall(toLocal(plot, root.Position))
 		if m and m.installed.Door and not m.hacked and root and not inside then
 			return "Усиленная дверь: сначала взломайте её"
 		end

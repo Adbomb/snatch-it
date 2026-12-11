@@ -96,6 +96,7 @@ mark("меши музеев")
 PlotService.Init(world)
 VaultService.Init() -- хранилище только владельцу (D48-C)
 ItemFactory.Preload() -- меши предметов из Blender (ждёт загрузку один раз)
+PlotService.BuildStatues() -- статуи у музеев (D101): черепаха — модель существа, нужны её меши
 mark("меши предметов")
 MoveGuard.Init() -- невозможные перемещения (D52)
 CarryService.Init()

@@ -768,11 +768,15 @@
   (max(6, 2 × уровень)); атрибут участка MuseumLevel. `PlotService.ShowDumbbell` — огромная гантель уровня владельца.
 - Музей D48-C: раскладка — `Config/MuseumLayout` (генерирует `scripts/d48_to_luau.py` из `d48c_layout.py` и
   `mesh_placement.json`: места, зал, галереи, павильон, лестница, хранилище, лазеры, зоны защиты, модули по уровням).
-  **D101 музей Б (шаг 3.1, пока не подключён к участкам):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
+  **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
   в осях музея (начало — середина фасада на земле, вход в −z); `World/MuseumBKit` — меши набора отделки (генерирует
   `scripts/museum_b_to_luau.py`; неподвижная отделка — в осях музея, повторяемые — вокруг своего начала, без поворота
   FLIP); `World/Models/MuseumB.Build(origin, parent, {owner, exhibits})` — корпус Part с collide, меши без столкновений.
   Проверка граней отделки с корпусом — в `scripts/blender/museum_b_kit.py` (`museum_b_shell.json`).
+  На участке: тумба `Showcase_n` — невидимое столкновение размером постамента редкости особи (`FitShowcase`, атрибут
+  `Reach` — на столько дальше работают подсказки и проверки), вид — `MuseumB.DressPlace` (папка Dress), табличка —
+  `Plaque.Write` с местом на пюпитре; `MuseumLayoutB.Plot` — хранилище, лестница, дверь, лазеры, зоны защиты в осях
+  участка (пол 1-го этажа); статуи у крыльца — `PlotService.BuildStatues` после `ItemFactory.Preload`.
   `World/Models/MuseumD48` — временная Part-версия модулей с теми же именами и осями, что модули Blender; кирпич
   `collide = true` — оболочка (пол, стены, ступени, тумбы), она строится всегда. `World/MuseumVisual` ставит модули:
   `GameConfig.Museum.Visual` "Parts" — кирпичи; "Mesh" — меши (`MeshBuilder`) при наличии MeshId, оболочка тогда

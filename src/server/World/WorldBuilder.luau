@@ -10,14 +10,14 @@
 -- растения строит World/Models/Canyon по теме зоны (TrackThemes.Canyon); на z этих зон вместо переднего обрыва — плато
 -- их последнего яруса до края острова (§6.7), клетка paintCanyon на них не ставится.
 -- Зависит от MapLayout, ModelBuilder, Palette, Studs, Hologram, Signs, World/Models/*, GameConfig, ZonePatterns,
--- Config/MuseumLayout, TrackThemes.
+-- Config/MuseumLayoutB, TrackThemes.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local MuseumLayout = require(ReplicatedStorage.Shared.Config.MuseumLayout)
+local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
 local ZonePatterns = require(ReplicatedStorage.Shared.Config.ZonePatterns)
 local World = ServerScriptService.Server.World
 local Hologram = require(World.Hologram)
@@ -88,11 +88,11 @@ local function box(
 	return B(size, Vector3.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color, extra)
 end
 
--- Проём под хранилищем музея index (D48-C): контур зала по плану, мировые x0, x1, z0, z1.
+-- Проём под хранилищем музея index (D101: под задним корпусом музея Б, со стенами): мировые x0, x1, z0, z1.
 local function vaultHole(index: number): (number, number, number, number)
 	local c = MapLayout.PlotCFrame(index).Position
-	local hall = MuseumLayout.Hall
-	return c.X - hall.HalfWidth, c.X + hall.HalfWidth, c.Z + hall.Front, c.Z + hall.Back
+	local v = MuseumLayoutB.Plot.Vault
+	return c.X + v.X0 - v.Wall, c.X + v.X1 + v.Wall, c.Z + v.Z0 - v.Wall, c.Z + v.Z1 + v.Wall
 end
 
 local function buildGround(parent: Instance)
@@ -975,8 +975,9 @@ end
 function WorldBuilder.VaultVolume(index: number): { cframe: CFrame, size: Vector3 }
 	local x0, x1, z0, z1 = vaultHole(index)
 	local floor = H.Floor
-	local bottom = floor + MuseumLayout.Vault.Floor - MuseumLayout.Hall.Slab
-	local top = floor - MuseumLayout.Hall.Slab
+	local v = MuseumLayoutB.Plot.Vault
+	local bottom = floor + v.Floor - v.Wall
+	local top = floor + v.Ceiling
 	return {
 		cframe = CFrame.new((x0 + x1) / 2, (bottom + top) / 2, (z0 + z1) / 2),
 		size = Vector3.new(x1 - x0, top - bottom, z1 - z0),

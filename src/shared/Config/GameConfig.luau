@@ -1,7 +1,7 @@
 -- Общие настройки игры: числа баланса, размеры мира, лимиты запросов.
--- Читается и сервером, и клиентом. Зависит от Config/Progression (числа D29–D31), Config/MuseumLayout (D48-C).
+-- Читается и сервером, и клиентом. Зависит от Config/Progression (числа D29–D31), Config/MuseumLayoutB (D101).
 
-local MuseumLayout = require(script.Parent.MuseumLayout) -- раскладка музея D48-C (места, зоны защиты, лазеры)
+local MuseumLayout = require(script.Parent.MuseumLayoutB) -- раскладка музея Б (места, зоны защиты, лазеры, D101)
 
 local GameConfig = {}
 
@@ -73,11 +73,11 @@ GameConfig.MoveGuard = {
 -- устройства — доля цены взлома того же уровня; взлом — одноразовое устройство, купленное днём, 5 с, уроном не
 -- прерывается, дверь открыта до конца ночи; капкан — 10 с. D56: цены взлома уровней 7–10 — 1B / 10B / 30B / 80B
 -- (уровни 1–6 — D37); купленное устройство защиты привязано к уровню музея на момент покупки и ставится только на
--- музей этого уровня (Shared/DefenseRules). Расстановка D46 в музее D48-C (зоны утверждены с фазой 1):
--- ловушка, робот и капкан — в боковых проходах вдоль павильона и за ним (Hall.Allowed), не на дорожке, у павильона,
--- открытой двери сейфа, во входной группе, у постаментов, у арок и в галереях (Hall.Forbidden, GalleryForbidden);
--- дверь — на входе, лазер — «Вход» и «Галерея» поперёк дорожки. «В музее» (для двери и устройств) — главный зал и, с
--- уровня Galleries.Level, галереи. Координаты — в осях участка (центр, пол зала, вход −Z; Config/MuseumLayout).
+-- музей этого уровня (Shared/DefenseRules). Расстановка D46 в музее Б (D101, §8.2 «защита — на пандусах»): ловушка,
+-- робот и капкан — во дворе у главного пьедестала, за ним и у пандусов (Hall.Allowed), не на ковре и у ворот, не на
+-- ступени пьедестала, не у мест, скамеек, кадок и двери хранилища (Hall.Forbidden); дверь — в воротах, лазер —
+-- «Вход» у ворот и «Галерея» поперёк двора за пьедесталом (имя прежнее — оно в сохранениях). «В музее» — внутренний
+-- пол обоих этажей. Координаты — в осях участка (середина фасада на полу, вход −Z; MuseumLayoutB.Plot).
 -- ПРЕДВАРИТЕЛЬНО (D37 не утвердил): эффекты ловушки, HP и урон робота, урон лазера; цена капкана не утверждена —
 -- капкан не продаётся.
 GameConfig.Defense = {
@@ -87,38 +87,29 @@ GameConfig.Defense = {
 	Share = { Trap = 0.10, Laser = 0.15, Door = 0.20, Robot = 0.30 }, -- доля цены взлома (D37); Snare — нет цены
 	HackSeconds = 5,
 	Hall = {
-		MinX = -MuseumLayout.Hall.InnerX, -- внутренний пол главного зала (до стен)
-		MaxX = MuseumLayout.Hall.InnerX,
-		MinZ = MuseumLayout.Hall.InnerZ0,
-		MaxZ = MuseumLayout.Hall.InnerZ1,
-		Allowed = MuseumLayout.Defense.Allowed, -- куда можно (x0, x1, z0, z1)
-		Forbidden = MuseumLayout.Defense.Forbidden, -- куда нельзя
-		GalleryForbidden = MuseumLayout.Defense.GalleryForbidden, -- ещё нельзя, когда есть галереи
-		ShowcaseClear = 4.6, -- от центра постамента (5 × 5) до устройства по каждой оси
+		MinX = MuseumLayout.Plot.Inside.MinX, -- внутренний пол музея (оба этажа, до стен)
+		MaxX = MuseumLayout.Plot.Inside.MaxX,
+		MinZ = MuseumLayout.Plot.Inside.MinZ,
+		MaxZ = MuseumLayout.Plot.Inside.MaxZ,
+		Allowed = MuseumLayout.Plot.Allowed, -- куда можно (x0, x1, z0, z1)
+		Forbidden = MuseumLayout.Plot.Forbidden, -- куда нельзя
+		ShowcaseClear = MuseumLayout.Plot.ShowcaseClear, -- от центра места (13 × 13) до устройства по каждой оси
 		ChestClear = 3.6, -- от центра сундука
 		DeviceGap = 4, -- между устройствами
 	},
-	-- Галереи (с уровня Level) — тоже «в музее»: от стены зала до наружной стены галереи (|x|), по z — внутри.
-	Galleries = {
-		Level = MuseumLayout.Gallery.Level,
-		MinX = MuseumLayout.Hall.InnerX,
-		MaxX = MuseumLayout.Gallery.InnerX,
-		MinZ = MuseumLayout.Gallery.InnerZ0,
-		MaxZ = MuseumLayout.Gallery.InnerZ1,
-	},
-	Door = { Size = Vector3.new(12, 10, 0.6), At = Vector3.new(0, 5, -12.0) }, -- проём входа (Hall: DoorHalf 6, DoorHeight 10)
-	Lasers = { -- лучи поперёк дорожки на высоте y (MuseumLayout.Lasers)
+	Door = MuseumLayout.Plot.Door, -- дверь взлома в проёме ворот (размер, середина в осях участка)
+	Lasers = { -- лучи поперёк прохода на высоте y (MuseumLayoutB.Plot.Lasers)
 		Entrance = {
-			z = MuseumLayout.Lasers.Entrance.z,
-			x0 = -MuseumLayout.Lasers.Entrance.length / 2,
-			x1 = MuseumLayout.Lasers.Entrance.length / 2,
-			y = MuseumLayout.Lasers.Entrance.y,
+			z = MuseumLayout.Plot.Lasers.Entrance.z,
+			x0 = -MuseumLayout.Plot.Lasers.Entrance.length / 2,
+			x1 = MuseumLayout.Plot.Lasers.Entrance.length / 2,
+			y = MuseumLayout.Plot.Lasers.Entrance.y,
 		},
 		Gallery = {
-			z = MuseumLayout.Lasers.Gallery.z,
-			x0 = -MuseumLayout.Lasers.Gallery.length / 2,
-			x1 = MuseumLayout.Lasers.Gallery.length / 2,
-			y = MuseumLayout.Lasers.Gallery.y,
+			z = MuseumLayout.Plot.Lasers.Gallery.z,
+			x0 = -MuseumLayout.Plot.Lasers.Gallery.length / 2,
+			x1 = MuseumLayout.Plot.Lasers.Gallery.length / 2,
+			y = MuseumLayout.Plot.Lasers.Gallery.y,
 		},
 	},
 	Trap = {
@@ -140,8 +131,8 @@ GameConfig.Defense = {
 	HackDistance = 13, -- от середины двери до взломщика (стадов)
 	DoorEject = Vector3.new(0, 3, -5), -- куда выставить чужого из зала: от двери наружу (оси участка)
 	NoticeCooldown = 3, -- секунд между одинаковыми подсказками вору
-	HallMargin = 1.2, -- «в зале»: пол зала + запас к стенам (у галерей — тоже)
-	HallHeight = Vector2.new(-2, 14), -- «в зале»: высота от пола зала
+	HallMargin = 1.2, -- «в музее»: внутренний пол + запас к стенам
+	HallHeight = Vector2.new(MuseumLayout.Plot.Inside.MinY, MuseumLayout.Plot.Inside.MaxY), -- «в музее»: от пола 1-го этажа
 	TrapHeight = 4, -- ловушка срабатывает, если вор не выше этого над полом
 	LaserHeight = 3, -- лазер — если вор не выше луча на столько
 	RobotAim = 2.3, -- высота корпуса робота (цель для ударов)
@@ -186,7 +177,7 @@ GameConfig.World = {
 }
 
 -- Музей D48-C (утверждено владельцем 2026-11-06): до MaxSlots мест, на уровне L открыто
--- max(SlotsMin, SlotsPerLevel × L) — 6, 6, 6, 8, 10 … 20; раскладка мест — Config/MuseumLayout. Уровни 2…10 покупаются
+-- max(SlotsMin, SlotsPerLevel × L) — 6, 6, 6, 8, 10 … 20; раскладка мест — Config/MuseumLayoutB. Уровни 2…10 покупаются
 -- по одному (D56): цены — Progression.Museum.Prices, правила — Shared/MuseumRules.
 local MUSEUM_SLOTS = { Min = 6, PerLevel = 2, Max = 20, Levels = 10 }
 local slotsByLevel = {}
@@ -212,7 +203,7 @@ GameConfig.Museum = {
 		CheckSeconds = 0.25,
 		ExitDistance = 3,
 		ExitHeight = 3,
-		BarrierHeight = 9.6, -- весь проём портала (MuseumLayout.Pavilion.Opening 9.5) и чуть выше
+		BarrierHeight = 9.6, -- весь проём двери под пандусом (MuseumLayoutB.Ramp.Door.Height 9.6)
 		PromptDistance = 7,
 		OpensPerSecond = 2,
 		NoticeCooldown = 3,

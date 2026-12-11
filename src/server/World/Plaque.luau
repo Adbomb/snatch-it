@@ -31,6 +31,8 @@ local COLORS = {
 local CUBE = { size = 1.0, lift = 1.9, color = Color3.fromHex("7FE0F0"), transparency = 0.2, spin = 0.9, bob = 0.25 }
 
 export type State = { kind: "free" | "taken" | "locked", slot: number, itemId: string?, unlock: number? }
+-- Своё место таблички (музей Б, D101: пюпитр перед постаментом): CFrame в мире и размер; цвет плашки — по желанию.
+export type Layout = { cframe: CFrame, size: Vector3, color: Color3? }
 
 local Plaque = {}
 
@@ -90,8 +92,9 @@ local function lines(state: State): (string, Color3, string, Color3, Color3)
 		COLORS.locked
 end
 
--- Табличка и голограмма места: прежние убираются, новые — по состоянию.
-function Plaque.Write(showcase: BasePart, state: State)
+-- Табличка и голограмма места: прежние убираются, новые — по состоянию. layout — своё место таблички (иначе — на
+-- лицевой грани постамента).
+function Plaque.Write(showcase: BasePart, state: State, layout: Layout?)
 	for _, name in { "Plaque", "FreeCube" } do
 		local old = showcase:FindFirstChild(name)
 		if old then
@@ -107,9 +110,9 @@ function Plaque.Write(showcase: BasePart, state: State)
 	plate.CanTouch = false
 	plate.CastShadow = false
 	plate.Material = Enum.Material.SmoothPlastic -- табличка с текстом: без пупырышков (D36)
-	plate.Color = PLATE
-	plate.Size = parts.plate.size
-	plate.CFrame = showcase.CFrame * parts.plate.offset
+	plate.Color = if layout and layout.color then layout.color else PLATE
+	plate.Size = if layout then layout.size else parts.plate.size
+	plate.CFrame = if layout then layout.cframe else showcase.CFrame * parts.plate.offset
 	plate.TopSurface = Enum.SurfaceType.Smooth
 	plate.BottomSurface = Enum.SurfaceType.Smooth
 
@@ -117,7 +120,7 @@ function Plaque.Write(showcase: BasePart, state: State)
 	gui.Name = "Text"
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = PIXELS_PER_STUD
+	gui.PixelsPerStud = if layout then PIXELS_PER_STUD * 1.5 else PIXELS_PER_STUD
 	gui.LightInfluence = 0
 	gui.Parent = plate
 	local title, titleColor, sub, subColor, bar = lines(state)

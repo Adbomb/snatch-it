@@ -25,18 +25,22 @@
 -- Место (тумба и экспонат над ней) камера не пересекает изнутри: после камеры Roblox (Camera + 1) камеру внутри места
 -- подтягивает к персонажу до края места (сразу), обратно — плавно (ColumnRelease); место, на котором стоит сам
 -- персонаж, не считается. Выбранное игроком расстояние не меняется.
--- Зависит от Config/MuseumLayout, Config/UITokens.
+-- Музей Б (D101): «галереи» — боковые проходы под балконом (за колоннадой двора, |x| > CourtX); большие меши
+-- отделки без столкновений (фасад, арки, мозаика — на весь музей) не гаснут: их коробка закрывала бы всё.
+-- Зависит от Config/MuseumLayoutB, Config/UITokens.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
-local MuseumLayout = require(Config:WaitForChild("MuseumLayout"))
+local MuseumLayoutB = require(Config:WaitForChild("MuseumLayoutB"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 
 local T = UITokens.MuseumCamera
-local L = MuseumLayout
+local L = MuseumLayoutB
+local COURT_X = L.Size.CourtX -- граница двора и боковых проходов (оси участка)
+local FLOOR = L.Size.Floor
 local player = Players.LocalPlayer
 
 type Box = {
@@ -86,14 +90,12 @@ local function plotAt(at: Vector3): Model?
 		local origin = plot:GetAttribute("FloorOrigin")
 		if typeof(origin) == "CFrame" then
 			local p = origin:PointToObjectSpace(at)
-			local galleries = (plot:GetAttribute("MuseumLevel") or 1) >= L.Gallery.Level
-			local halfX = (if galleries then L.Gallery.Out else L.Hall.HalfWidth) + T.Margin
 			if
-				math.abs(p.X) <= halfX
-				and p.Z >= L.Gallery.Z0 - T.Margin
-				and p.Z <= L.Hall.Back + T.Margin
-				and p.Y >= L.Vault.Floor - T.Margin
-				and p.Y <= L.Hall.Ceiling + T.Margin
+				math.abs(p.X) <= L.Size.HalfWidth + T.Margin
+				and p.Z >= L.Size.Porch - T.Margin
+				and p.Z <= L.Size.Depth + T.Margin
+				and p.Y >= L.Plot.Vault.Floor - T.Margin
+				and p.Y <= L.Size.Roof - FLOOR + T.Margin
 			then
 				return plot :: Model
 			end
@@ -114,7 +116,11 @@ local function cacheOf(plot: Instance): Cache?
 	local fresh = not cache or cache.building ~= building
 	local boxes: { Box } = {}
 	local function collect(d: Instance, slot: number?)
-		if d:IsA("BasePart") and (d.Transparency < 0.95 or d.CanCollide) then
+		if
+			d:IsA("BasePart")
+			and (d.Transparency < 0.95 or d.CanCollide)
+			and (d.CanCollide or d.Size.Magnitude <= T.GhostMaxSize)
+		then
 			local half = d.Size / 2
 			local cf = d.CFrame
 			local extentY = math.abs(cf.RightVector.Y) * half.X
@@ -297,7 +303,7 @@ end
 -- В галерее (за стенами зала по оси x участка).
 local function inGallery(plot: Model, at: Vector3): boolean
 	local origin = plot:GetAttribute("FloorOrigin")
-	return typeof(origin) == "CFrame" and math.abs(origin:PointToObjectSpace(at).X) > L.Hall.HalfWidth
+	return typeof(origin) == "CFrame" and math.abs(origin:PointToObjectSpace(at).X) > COURT_X
 end
 
 -- Камера ближе в галерее с ношей: прежний предел и выбранное расстояние, чтобы вернуть их на выходе.
@@ -346,7 +352,7 @@ end
 -- Часть музея по оси x участка: −1 — левая галерея, 0 — зал (и хранилище под ним), 1 — правая галерея.
 local function sideOf(origin: CFrame, at: Vector3): number
 	local x = origin:PointToObjectSpace(at).X
-	return if x > L.Hall.HalfWidth then 1 elseif x < -L.Hall.HalfWidth then -1 else 0
+	return if x > COURT_X then 1 elseif x < -COURT_X then -1 else 0
 end
 
 -- Отрезки от камеры к ближайшим экспонатам в той же части музея, что и персонаж (в кадре, не дальше ExhibitRadius).

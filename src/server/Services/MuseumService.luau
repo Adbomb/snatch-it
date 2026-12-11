@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
@@ -20,6 +21,7 @@ local PlotService = require(ServerScriptService.Server.Services.PlotService)
 local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
 local Log = require(ServerScriptService.Server.Util.Log)
 local Notify = require(ServerScriptService.Server.Util.Notify)
+local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
 local Prompts = require(ServerScriptService.Server.Util.Prompts)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
@@ -63,6 +65,9 @@ end
 -- Ставит Part экспоната на витрину с поворотом rot (градусы) и помечает витрину занятой.
 function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot: number, rot: number)
 	local showcase = plot.showcases[slot]
+	-- постамент под редкость особи (D101): экспонат встаёт на его верх
+	local def = Items[part:GetAttribute("ItemId")]
+	PartBuilder.FitShowcase(showcase, Rarities.Normalize(part:GetAttribute("Rarity") or (def and def.rarity)))
 	part.Anchored = true
 	part.CFrame = showcase.CFrame
 		* CFrame.new(0, showcase.Size.Y / 2 + part.Size.Y / 2, 0)
@@ -142,7 +147,9 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		return
 	end
 	local showcase = plot.showcases[slot]
-	if not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance) then
+	if
+		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
+	then
 		return
 	end
 	local uid = ItemRegistry.GetCarriedBy(player)
@@ -229,7 +236,10 @@ local function ownExhibit(player: Player, plot: PlotService.Plot, slot: number):
 	if not data or not MuseumService.IsValidSlot(player, slot) then
 		return nil, nil
 	end
-	if not Validate.IsNear(player, plot.showcases[slot].Position, GameConfig.Museum.DisplayDistance) then
+	local showcase = plot.showcases[slot]
+	if
+		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
+	then
 		return nil, nil
 	end
 	local uid = ItemRegistry.GetSlotItem(player.UserId, slot)
@@ -296,7 +306,10 @@ local function tryPlaceHere(player: Player, plot: PlotService.Plot, slot: number
 	if not MuseumService.IsValidSlot(player, slot) then
 		return
 	end
-	if not Validate.IsNear(player, plot.showcases[slot].Position, GameConfig.Museum.DisplayDistance) then
+	local showcase = plot.showcases[slot]
+	if
+		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
+	then
 		return
 	end
 	local fromSlot = selection.slot

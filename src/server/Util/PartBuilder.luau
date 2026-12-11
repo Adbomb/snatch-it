@@ -1,64 +1,63 @@
--- Строит участки-музеи D48-C: постоянные части с механикой и здание по уровню (World/MuseumVisual, D48). Постоянные:
--- невидимая точка участка Floor (круглое фото владельца OwnerTag, D41, и свет зала и галерей), 20 мест Showcase_n
--- (тумба 5 × 3 × 5 — она же столкновение постамента; табличка World/Plaque — «СВОБОДНО» с голограммой, название и
--- доход экспоната или «откроется на ур. N», D50; верх-индикатор состояния, точка лампы Lamp с прожектором презентации
--- и подсветкой ниши), сундук Chest, поле качалки и табличка «Улучшение» (D34, D36).
--- SetLevel меняет здание и решает, какие места стоят (постамент есть на этом уровне) и какие открыты
--- (GameConfig.Museum.SlotsByLevel): места без постамента убраны из мира, закрытые — табличка уровня и серый верх.
+-- Строит участки-музеи D101 (музей Б «Двор», Config/MuseumLayoutB): здание целиком (World/Models/MuseumB — корпус,
+-- отделка, пандусы, хранилище под задним корпусом, свет, табличка с именем владельца) и постоянные части с механикой:
+-- невидимая точка участка Floor (круглое фото владельца OwnerTag, D41), 20 мест Showcase_n (невидимая тумба —
+-- столкновение и опора экспоната, размер — постамента по редкости особи, вид — меши места MuseumB.DressPlace; табличка
+-- World/Plaque на пюпитре — «СВОБОДНО» с голограммой, название и доход экспоната или «откроется на ур. N», D50; верх-
+-- индикатор свободного и закрытого места, точка лампы Lamp с прожектором презентации и подсветкой), сундук Chest,
+-- поле качалки и табличка «Улучшение» (D34, D36). Здание от уровня не зависит (все крылья стоят сразу): SetLevel
+-- решает, какие места открыты (GameConfig.Museum.SlotsByLevel); закрытые — табличка уровня и серый верх, как у D48.
 -- Только геометрия, без логики. Карту строит World/WorldBuilder.
--- Зависит от GameConfig, Config/MuseumLayout, Config/Textures, World/MapLayout, World/ModelBuilder, World/MuseumVisual,
--- World/Models/MuseumD48, World/Models/Museum, World/Models/Gym, World/Palette, World/Plaque.
+-- Зависит от GameConfig, Config/Items, Config/MuseumLayoutB, Config/Rarities, Config/Textures, World/MapLayout,
+-- World/ModelBuilder, World/Models/MuseumB, World/Models/Museum, World/Models/Gym, World/Palette, World/Plaque.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local MuseumLayout = require(ReplicatedStorage.Shared.Config.MuseumLayout)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Textures = require(ReplicatedStorage.Shared.Config.Textures)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 local ModelBuilder = require(ServerScriptService.Server.World.ModelBuilder)
-local MuseumVisual = require(ServerScriptService.Server.World.MuseumVisual)
 local Gym = require(ServerScriptService.Server.World.Models.Gym)
 local Museum = require(ServerScriptService.Server.World.Models.Museum)
-local MuseumD48 = require(ServerScriptService.Server.World.Models.MuseumD48)
+local MuseumB = require(ServerScriptService.Server.World.Models.MuseumB)
 local Palette = require(ServerScriptService.Server.World.Palette)
 local Plaque = require(ServerScriptService.Server.World.Plaque)
 
+local L = MuseumLayoutB
 local PartBuilder = {}
 
--- Верх пола участков (выше травы и дорог, см. MapLayout.Heights).
+-- Верх пола участков (выше травы и дорог, см. MapLayout.Heights): пол первого этажа музея.
 PartBuilder.FloorTop = MapLayout.Heights.Floor
+assert(
+	PartBuilder.FloorTop == L.Size.Floor,
+	"PartBuilder: пол музея Б не совпадает с MapLayout.Heights.Floor"
+)
 
--- Над входом, перед портиком: круглое фото владельца (D41).
-local OWNER_TAG = Vector3.new(0, 19.5, -25)
--- Высота ламп ниш над полом (там же прожектор презентации и подсветка занятого места).
+-- Над табличкой «Музей монстров»: круглое фото владельца (D41), в осях участка.
+local OWNER_TAG = Vector3.new(0, 29.1, -1.5)
+-- Высота лампы места над полом места (там же прожектор презентации и подсветка занятого места).
 local LAMP_Y = 9.3
--- Свободное место — бледная бирюза гладким пластиком (D50: стекло отражало зал и серело, прежний 39E1FF был
--- кислотным), занятое — золото.
-local TOP = {
-	size = Vector3.new(4.6, 0.06, 4.6),
-	open = Color3.fromHex("9FE6F2"),
-	taken = MuseumD48.Colors.gold,
-}
-local LOCKED = MuseumD48.Colors.steelDark
--- Свет музея слабый намеренно (D50): освещение Roblox «Realistic» накапливает отражённый свет в закрытом зале со
--- светлыми стенами — при прежних 1.1 / 1.0 / 2.2 за 10–30 с белое выбивалось в сплошной белый (пересвет); 0.2 / 0.15 /
--- 0.6 — темновато, 0.4 / 0.3 / 1.0 — проверено в Play после минуты накопления (D50).
+-- Верх-индикатор свободного (бледная бирюза, D50) и закрытого (серый) места на постаменте Обычного.
+local TOP = { size = Vector3.new(4.6, 0.06, 4.6), open = Color3.fromHex("9FE6F2") }
+local LOCKED = Color3.fromHex("5E7186")
+local PLAQUE = Color3.fromHex("3A2414") -- плашка на пюпитре: тёмное дерево под отделку
+local CHEST = Color3.fromHex("7A4A2A")
 local NICHE_LIGHT = { color = Color3.fromHex("FFE2B0"), range = 14, angle = 55, brightness = 1.0 }
--- Свет зала и галерей (на точке участка): позиция в осях участка, только для галерей — gallery.
-local HALL_LIGHTS = {
-	{ name = "HallLight_1", at = Vector3.new(0, 13.5, -3), range = 22, brightness = 0.4 },
-	{ name = "HallLight_2", at = Vector3.new(0, 13.5, 14), range = 22, brightness = 0.4 },
-	{ name = "GalleryLight_L", at = Vector3.new(-23.8, 8.5, 0), range = 18, brightness = 0.3, gallery = true },
-	{ name = "GalleryLight_R", at = Vector3.new(23.8, 8.5, 0), range = 18, brightness = 0.3, gallery = true },
-}
+
+local placeBySlot: { [number]: MuseumLayoutB.Place } = {}
+for _, place in L.Places do
+	placeBySlot[place.slot] = place
+end
 
 export type PlotParts = {
 	model: Model,
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
 	chest: BasePart,
-	floorOrigin: CFrame, -- центр участка на уровне пола, вход в -Z
+	floorOrigin: CFrame, -- середина фасада на полу первого этажа, вход в -Z (оси участка, MuseumLayoutB.Plot)
 	accent: Color3,
 	fieldCFrame: CFrame, -- центр поля качалки на уровне двора
 	signBoard: BasePart, -- табло таблички «Улучшение» (лицо — сторона -Z, к полю)
@@ -110,7 +109,7 @@ function PartBuilder.CreateWorldFolder(): Folder
 	return world
 end
 
--- Экспонат на месте (папка Exhibits участка, атрибут Slot) — для таблички с названием.
+-- Экспонат на месте (папка Exhibits участка, атрибут Slot).
 local function exhibitAt(showcase: BasePart): BasePart?
 	local folders = showcase.Parent and showcase.Parent.Parent
 	local exhibits = folders and folders:FindFirstChild("Exhibits")
@@ -123,28 +122,89 @@ local function exhibitAt(showcase: BasePart): BasePart?
 	return nil
 end
 
--- Состояние места: открыто и свободно — бирюзовый верх и голограмма, занято — золотой верх и подсветка ниши,
--- закрыто — серый верх.
-local function refreshPlace(showcase: BasePart)
-	local open = showcase:GetAttribute("Open") == true
-	local taken = open and showcase:GetAttribute("Occupied") == true
+-- Редкость особи экспоната (атрибут Rarity, D100; без него — редкость вида).
+local function rarityOf(exhibit: BasePart?): string?
+	if not exhibit then
+		return nil
+	end
+	local def = Items[exhibit:GetAttribute("ItemId")]
+	return Rarities.Normalize(exhibit:GetAttribute("Rarity") or (def and def.rarity))
+end
+
+-- Насколько постамент места шире Обычного (половина разницы ширин): на столько дальше от центра тумбы работают
+-- подсказки и проверки расстояния (выставить, украсть) — у главного пьедестала 14 × 14 и Легендарного 11 × 11 центр
+-- далеко от края.
+function PartBuilder.Reach(showcase: BasePart): number
+	return showcase:GetAttribute("Reach") or 0
+end
+
+-- Тумба места под редкость rarity (nil — пустое место): размер постамента, низ остаётся на полу места; лампа и
+-- верх-индикатор — на прежней высоте над полом и на верху постамента; Reach и дальность подсказок — по ширине.
+function PartBuilder.FitShowcase(showcase: BasePart, rarity: string?)
+	local place = placeBySlot[showcase:GetAttribute("Slot")]
+	if not place then
+		return
+	end
+	local size = MuseumB.PedestalSize(place, rarity)
+	local reach = math.max(0, (size.X - L.Pedestal.Common[1]) / 2)
+	showcase:SetAttribute("Reach", reach)
+	for _, prompt in showcase:GetChildren() do
+		local base = prompt:GetAttribute("BaseDistance")
+		if prompt:IsA("ProximityPrompt") and type(base) == "number" then
+			prompt.MaxActivationDistance = base + reach
+		end
+	end
+	local base = showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
+	if showcase.Size ~= size then
+		showcase.Size = size
+		showcase.CFrame = base * CFrame.new(0, size.Y / 2, 0)
+	end
+	local lamp = showcase:FindFirstChild("Lamp") :: Attachment?
+	if lamp then
+		lamp.Position = Vector3.new(0, LAMP_Y - size.Y / 2, 0)
+	end
 	local top = showcase:FindFirstChild("Top") :: BasePart?
 	if top then
-		top.Color = if not open then LOCKED elseif taken then TOP.taken else TOP.open
-		top.Material = Enum.Material.Plastic -- всё Plastic с квадратными пупырышками (D36), свободное — бирюзовым цветом
+		top.CFrame = base * CFrame.new(0, size.Y + TOP.size.Y / 2, 0)
+	end
+end
+
+-- Состояние места: открыто и свободно — постамент Обычного, бирюзовый верх и голограмма; занято — постамент по
+-- редкости особи, верх по теме монстра и подсветка; закрыто — серый верх и «откроется на ур. N».
+local function refreshPlace(showcase: BasePart)
+	local place = placeBySlot[showcase:GetAttribute("Slot")]
+	local open = showcase:GetAttribute("Open") == true
+	local taken = open and showcase:GetAttribute("Occupied") == true
+	local exhibit = if taken then exhibitAt(showcase) else nil
+	local rarity = if taken then rarityOf(exhibit) else nil
+	PartBuilder.FitShowcase(showcase, rarity)
+	local base = showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
+	local kind = if not open then "locked" elseif taken then "taken" else "free"
+	local itemId = exhibit and exhibit:GetAttribute("ItemId")
+	if place then
+		MuseumB.DressPlace(showcase, base, place, {
+			kind = kind,
+			rarity = rarity,
+			theme = MuseumB.ThemeOf(itemId),
+		})
+	end
+	local top = showcase:FindFirstChild("Top") :: BasePart?
+	if top then
+		top.Color = if open then TOP.open else LOCKED
+		top.Transparency = if taken then 1 else 0
 	end
 	local lamp = showcase:FindFirstChild("Lamp")
 	local light = lamp and lamp:FindFirstChild("NicheLight") :: SpotLight?
 	if light then
 		light.Enabled = taken
 	end
-	local exhibit = if taken then exhibitAt(showcase) else nil
+	local frame, size = MuseumB.PlaqueFrame(place, showcase.Size.X)
 	Plaque.Write(showcase, {
-		kind = if not open then "locked" elseif taken then "taken" else "free",
+		kind = kind,
 		slot = showcase:GetAttribute("Slot"),
-		itemId = exhibit and exhibit:GetAttribute("ItemId"),
+		itemId = itemId,
 		unlock = showcase:GetAttribute("UnlockLevel"),
-	})
+	}, { cframe = base * frame, size = size, color = PLAQUE })
 end
 
 local function spot(name: string, parent: Instance, props: { [string]: any }): SpotLight
@@ -160,32 +220,38 @@ local function spot(name: string, parent: Instance, props: { [string]: any }): S
 	return light
 end
 
--- Тумба места place: столкновение и опора экспоната (верх — на высоте ShowcaseSize.Y), лицом в проход.
-local function makeShowcase(place: MuseumLayout.Place, floorOrigin: CFrame): BasePart
-	local size = GameConfig.Museum.ShowcaseSize
-	local center = place.center + Vector3.new(0, size.Y / 2, 0)
-	local cframe = floorOrigin * CFrame.lookAt(center, center + place.face)
+-- Тумба места place (оси музея, origin — начало музея на земле): невидимое столкновение и опора экспоната, лицом в
+-- проход; вид — меши места (DressPlace), верх-индикатор — у мест галерей.
+local function makeShowcase(place: MuseumLayoutB.Place, origin: CFrame): BasePart
+	local size = MuseumB.PedestalSize(place, nil)
+	local at = origin * CFrame.new(place.center)
+	local base = CFrame.lookAt(at.Position, at.Position + origin:VectorToWorldSpace(place.face))
 	local showcase = PartBuilder.MakePart({
 		name = "Showcase_" .. place.slot,
 		size = size,
-		cframe = cframe,
-		color = MuseumD48.Colors.pil,
+		cframe = base * CFrame.new(0, size.Y / 2, 0),
+		color = LOCKED,
+		transparency = 1,
 	})
+	showcase.CastShadow = false
 	showcase.MaterialVariant = Textures.SquaresSoft.name
 	showcase:SetAttribute("Slot", place.slot)
 	showcase:SetAttribute("Occupied", false)
 	showcase:SetAttribute("Open", false)
 	showcase:SetAttribute("Zone", place.zone)
 	showcase:SetAttribute("UnlockLevel", place.unlock)
-	local top = PartBuilder.MakePart({
-		name = "Top",
-		size = TOP.size,
-		cframe = cframe * CFrame.new(0, size.Y / 2 + TOP.size.Y / 2, 0),
-		color = LOCKED,
-		canCollide = false,
-		parent = showcase,
-	})
-	top.CastShadow = false
+	showcase:SetAttribute("Reach", math.max(0, (size.X - L.Pedestal.Common[1]) / 2))
+	if place.zone ~= "Center" then
+		local top = PartBuilder.MakePart({
+			name = "Top",
+			size = TOP.size,
+			cframe = base * CFrame.new(0, size.Y + TOP.size.Y / 2, 0),
+			color = LOCKED,
+			canCollide = false,
+			parent = showcase,
+		})
+		top.CastShadow = false
+	end
 	local lamp = Instance.new("Attachment")
 	lamp.Name = "Lamp"
 	lamp.Position = Vector3.new(0, LAMP_Y - size.Y / 2, 0)
@@ -203,18 +269,18 @@ local function makeShowcase(place: MuseumLayout.Place, floorOrigin: CFrame): Bas
 	return showcase
 end
 
--- Участок index стоит по MapLayout и смотрит входом (сторона -Z) на поле. Здание уровня 1 — сразу (SetLevel).
+-- Участок index стоит по MapLayout (origin — начало музея: середина фасада на земле) и смотрит входом (сторона -Z)
+-- на поле. Места уровня 1 открыты сразу (SetLevel).
 function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance): PlotParts
-	local top = PartBuilder.FloorTop
 	local accent = Museum.Accents[(index - 1) % #Museum.Accents + 1]
-	local floorOrigin = origin * CFrame.new(0, top, 0)
+	local floorOrigin = origin * CFrame.new(0, PartBuilder.FloorTop, 0)
 
 	local model = Instance.new("Model")
 	model.Name = "Plot_" .. index
 	model:SetAttribute("PlotIndex", index)
 	model:SetAttribute("OwnerUserId", 0)
 
-	-- Точка участка: невидимая, без столкновений; на ней фото владельца и свет зала и галерей.
+	-- Точка участка: невидимая, без столкновений; на ней фото владельца.
 	local floor = PartBuilder.MakePart({
 		name = "Floor",
 		size = Vector3.new(1, 0.2, 1),
@@ -229,36 +295,32 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	tag.Name = "OwnerTag"
 	tag.Parent = floor
 	tag.WorldPosition = (floorOrigin * CFrame.new(OWNER_TAG)).Position
-	for _, spec in HALL_LIGHTS do
-		local attachment = Instance.new("Attachment")
-		attachment.Name = spec.name
-		attachment.Parent = floor
-		attachment.WorldPosition = (floorOrigin * CFrame.new(spec.at)).Position
-		attachment:SetAttribute("Gallery", spec.gallery == true)
-		local light = Instance.new("PointLight")
-		light.Range = spec.range
-		light.Brightness = spec.brightness
-		light.Color = Color3.fromHex("FFE8B0")
-		light.Shadows = false
-		light.Parent = attachment
-	end
 
-	-- 20 мест D48-C; в мире только те, у которых на этом уровне есть постамент (SetLevel).
+	-- Здание целиком (все крылья сразу); имя владельца на табличке — по атрибуту участка OwnerName.
+	local building = MuseumB.BuildBuilding(origin, model, { owner = "" })
+	model:GetAttributeChangedSignal("OwnerName"):Connect(function()
+		MuseumB.SetOwner(building, model:GetAttribute("OwnerName") or "")
+	end)
+
+	-- 20 мест музея Б: все стоят, открытые — по уровню (SetLevel).
 	local showcaseFolder = Instance.new("Folder")
 	showcaseFolder.Name = "Showcases"
 	showcaseFolder.Parent = model
 	local showcases = {}
-	for _, place in MuseumLayout.Places do
-		showcases[place.slot] = makeShowcase(place, floorOrigin)
+	for _, place in L.Places do
+		local showcase = makeShowcase(place, origin)
+		showcase.Parent = showcaseFolder
+		showcases[place.slot] = showcase
 	end
 
-	-- Сундук у входа слева (D48-C: x −9, освобождает подход к арке галереи), замок смотрит в зал.
+	-- Сундук «В инвентарь» во дворе у ворот слева, замок смотрит на ковёр.
 	local chestSize = GameConfig.Museum.ChestSize
+	local chestAt = L.Plot.Chest.Center + Vector3.new(0, chestSize.Y / 2, 0)
 	local chest = PartBuilder.MakePart({
 		name = "Chest",
 		size = chestSize,
-		cframe = floorOrigin * CFrame.new(MuseumLayout.Chest.Center + Vector3.new(0, chestSize.Y / 2, 0)),
-		color = MuseumD48.Colors.chest,
+		cframe = floorOrigin * CFrame.lookAt(chestAt, chestAt + L.Plot.Chest.Face),
+		color = CHEST,
 		parent = model,
 	})
 	chest.MaterialVariant = Textures.SquaresSoft.name
@@ -284,7 +346,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	local exhibits = Instance.new("Folder")
 	exhibits.Name = "Exhibits"
 	exhibits.Parent = model
-	-- замена экспоната на том же месте не меняет Occupied: табличку обновляет и сам экспонат (пришёл, ушёл)
+	-- замена экспоната на том же месте не меняет Occupied: место обновляет и сам экспонат (пришёл, ушёл)
 	local function refreshSlot(part: Instance)
 		local showcase = showcases[part:GetAttribute("Slot")]
 		if showcase then
@@ -311,53 +373,24 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	return parts
 end
 
--- Места, у которых на уровне level стоит постамент (по модулям раскладки).
-local function placesWithPlinth(level: number): { [number]: boolean }
-	local out = {}
-	for _, m in MuseumVisual.Modules(level) do
-		if m.model == "D48_Plinth" then
-			for _, place in MuseumLayout.Places do
-				if (place.center - m.position).Magnitude < 0.01 then
-					out[place.slot] = true
-				end
-			end
-		end
+-- Статуи у крыльца участка (после загрузки мешей предметов: черепаха — модель существа, World/Models/MuseumB).
+function PartBuilder.BuildStatues(model: Model, origin: CFrame)
+	local building = model:FindFirstChild("Building")
+	if building then
+		MuseumB.BuildStatues(building, origin)
 	end
-	return out
 end
 
--- Здание и места музея уровня level (1–10, D48-C): прежнее здание участка заменяется.
+-- Открытые места музея уровня level (1–10): первые SlotsByLevel[level] мест (порядок мест — по уровням открытия
+-- MuseumLayoutB.Places). Здание не меняется.
 function PartBuilder.SetLevel(plot: LevelTarget, level: number)
 	local model = plot.model
-	local old = model:FindFirstChild("Building")
-	if old then
-		old:Destroy()
-	end
-	MuseumVisual.Build(level, plot.floorOrigin, model)
 	model:SetAttribute("MuseumLevel", level)
-
 	local slots = GameConfig.Museum.SlotsByLevel
 	local open = slots[level] or slots[1]
-	local standing = placesWithPlinth(level)
-	local folder = model:FindFirstChild("Showcases")
-	local meshPlinth = MuseumVisual.UsesMesh("D48_Plinth")
 	for slot, showcase in plot.showcases do
-		local isOpen = standing[slot] == true and slot <= open
-		showcase:SetAttribute("Open", isOpen)
-		showcase.Transparency = if meshPlinth then 1 else 0
-		showcase.Parent = if standing[slot] then folder else nil
+		showcase:SetAttribute("Open", slot <= open)
 		refreshPlace(showcase)
-	end
-	plot.chest.Transparency = if MuseumVisual.UsesMesh("D48_Chest") then 1 else 0
-
-	local floor = model:FindFirstChild("Floor")
-	for _, attachment in if floor then floor:GetChildren() else {} do
-		if attachment:GetAttribute("Gallery") then
-			local light = attachment:FindFirstChildOfClass("PointLight")
-			if light then
-				light.Enabled = level >= MuseumLayout.Gallery.Level
-			end
-		end
 	end
 end
 

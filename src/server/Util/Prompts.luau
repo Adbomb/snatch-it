@@ -100,8 +100,11 @@ function Prompts.Create(parent: BasePart, action: string, objectText: string, di
 	prompt.GamepadKeyCode = spec.gamepadKey
 	prompt.UIOffset = spec.offset
 	prompt.HoldDuration = spec.hold or 0
-	prompt.MaxActivationDistance = distance
+	-- у постамента шире Обычного (атрибут Reach, D101) — дальше на лишнюю полуширину; PartBuilder.FitShowcase
+	-- пересчитывает по BaseDistance при смене размера
+	prompt.MaxActivationDistance = distance + (parent:GetAttribute("Reach") or 0)
 	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("BaseDistance", distance)
 	prompt:SetAttribute("Action", action)
 	prompt.Parent = parent
 	CollectionService:AddTag(prompt, Prompts.Tag)
