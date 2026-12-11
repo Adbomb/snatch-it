@@ -642,7 +642,7 @@ GameConfig.Sounds = {
 	-- Сцена поимки D79 (владелец 2026-12-01, ответы 7–8): звук — подсказки по меткам сцены (Shared/CaptureScene.Timeline),
 	-- а не по времени от удара: длина ступени не ломает синхрон. Дорожки ShowNormal/Gold/Mythic/Diamond в новой сцене
 	-- не играют; ShowBoss и звуки второго акта — как сейчас. Подсказка: { at = "<метка>", dt = с после неё, id, volume,
-	-- stop? = "<метка>" — обрыв на ней, byFloor? = { этаж = id } — вместо id на этих этажах }. Сохранены выбранные
+	-- stop? = "<метка>" — обрыв на ней }. Сохранены выбранные
 	-- владельцем: нарастание Light Cone Suck 9125626602, удар раскрытия Magic Poof Punchy 9116405618 и через 0.52 с
 	-- Magic Burst 1 9116384485 (громкости — как в TrackLibrary). Джинглы ступеней — временно рекомендации
 	-- scripts/audio/tier_music.json (APM): обычная «Funny Time», редкая «Fairytown Waltz — Tag3», эпичная «Heraldic
@@ -679,7 +679,6 @@ GameConfig.Sounds = {
 				dt = 0.15,
 				id = "rbxassetid://100239398047429",
 				volume = 0.6,
-				byFloor = { Mythic = "rbxassetid://86235933054293", Diamond = "rbxassetid://115571992531382" },
 			},
 			{ at = "Wobble1", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
 			{ at = "Wobble2", dt = 0, id = "rbxassetid://73178639492832", volume = 0.5 },
@@ -810,9 +809,6 @@ GameConfig.Tower = {
 -- Поимка «Ловибум», магазин, живые существа, обучение (D55) — Config/Catch (цены боссов 1–3 утверждены D55,
 -- 4–10 — D56; продаются только уровни готовых боссов).
 GameConfig.Catch = require(script.Parent.Catch)
-
--- Катсцена «босс съел существо и отрыгнул этаж» (D74, этап А) — Config/Devour.
-GameConfig.Devour = require(script.Parent.Devour)
 
 -- «Бросок вдаль» (D75, основной цикл) — Config/Throw.
 GameConfig.Throw = require(script.Parent.Throw)

@@ -8,26 +8,21 @@
 --               Hunt (охота вида: Бум — фарм, Турбо и Мега поднимают верхние редкости), SuggestLevel (подсказка
 --               магазина), BestBuy («Лучший для тебя» в магазине, D87);
 --   розыгрыш  — CreatureWeights / RollCreature (редкость существа биома, D37 + удача; Легендарные Свалки — только на
---               ступени IV, D82), FloorWeights / RollFloor (редкость этажа, D74 + удача), BossChance / IsBoss (шанс
---               босса по ступени), Chance и OneIn («1 из N» для экрана выпадения и окна шансов);
+--               ступени IV, D82), BossChance / IsBoss (шанс босса по ступени), Chance и OneIn («1 из N» для экрана
+--               выпадения и окна шансов); редкость этажа D74 снята (D101 шаг 4);
 --   награда   — RarityBase / RarityIncome (D100: доход особи — по её редкости и биому, с калибровкой и ступенью),
---               IncomeStep / StageIncome (доход ступени, D87), BossIncome, SellPrice, AutoSell (фильтр авто-продажи);
---               Income — прежний доход этажа (D74), только для башни DEV до шага 4 плана D101;
---   башня     — SameFloor / HasFloor (DEV: двух одинаковых этажей — то же существо и та же редкость этажа — нет).
+--               IncomeStep / StageIncome (доход ступени, D87), BossIncome, SellPrice, AutoSell (фильтр авто-продажи).
 -- Проверка — scripts/lune/check_throw_rules.luau.
 -- Зона — номер зоны трассы (D86: ступень биома, 1…40; на карте — GameConfig.Zones); биом — номер биома (1…10: босс,
 -- коллекция Config/Items.boss, шансы D37, калибровка дохода).
--- Зависит от Config/GameConfig, Config/Throw, Config/Progression, Config/FloorRarity, Config/Rarities, Config/Items,
--- Shared/FloorRules.
+-- Зависит от Config/GameConfig, Config/Throw, Config/Progression, Config/Rarities, Config/Items.
 
 local Config = script.Parent.Config
-local FloorRarity = require(Config.FloorRarity)
 local GameConfig = require(Config.GameConfig)
 local Items = require(Config.Items)
 local Progression = require(Config.Progression)
 local Rarities = require(Config.Rarities)
 local Throw = require(Config.Throw)
-local FloorRules = require(script.Parent.FloorRules)
 
 local ThrowRules = {}
 
@@ -204,9 +199,8 @@ function ThrowRules.Luck(depth: number, stage: number?): number
 end
 
 -- Охота вида Ловибума: множители весов верхних редкостей существ и этажей (Бум — 1 и 1).
-function ThrowRules.Hunt(kind: any): (number, number)
-	local hunt = Throw.KindHunt[kindOf(kind)]
-	return hunt.creature, hunt.floor
+function ThrowRules.Hunt(kind: any): number
+	return Throw.KindHunt[kindOf(kind)].creature
 end
 
 -- Уровень Ловибума, который стоит купить: самая дальняя зона, до которой игрок добивает при любом нажатии.
@@ -281,23 +275,6 @@ function ThrowRules.CreatureWeights(biome: number, luck: number?, kind: string?,
 	return weights
 end
 
--- Шансы редкости этажа (в порядке FloorRarity.Order, в сумме 1): D74 со сдвигом от редкости существа и от удачи,
--- веса верхних редкостей × охота вида kind (без kind — Бум).
-function ThrowRules.FloorWeights(creatureRarity: string?, luck: number?, kind: string?): { number }
-	local shift = (FloorRarity.Shift[creatureRarity or ""] or 1) * step(luck)
-	local _, hunt = ThrowRules.Hunt(kind)
-	local weights, total = {}, 0
-	for i, key in FloorRarity.Order do
-		local w = FloorRarity.Chance[key] * shift ^ (i - 1) * (if Throw.HuntFloors[key] then hunt else 1)
-		weights[i] = w
-		total += w
-	end
-	for i, w in weights do
-		weights[i] = w / total
-	end
-	return weights
-end
-
 local function pick(weights: { number }, order: { string }, roll: number): string
 	if not number(roll) then
 		return order[1]
@@ -322,11 +299,6 @@ function ThrowRules.RollCreature(biome: number, luck: number?, kind: string?, ro
 	return pick(ThrowRules.CreatureWeights(biome, luck, kind, stage), Rarities.Order, roll)
 end
 
--- Редкость этажа: roll — случайное число 0 ≤ roll < 1 (сервер).
-function ThrowRules.RollFloor(creatureRarity: string?, luck: number?, kind: string?, roll: number): string
-	return pick(ThrowRules.FloorWeights(creatureRarity, luck, kind), FloorRarity.Order, roll)
-end
-
 -- Шанс босса биома с броска на ступени stage (D76, план п. 4; без ступени — I).
 function ThrowRules.BossChance(stage: number?): number
 	local k = if number(stage) then Throw.StageBoss[math.floor(stage :: number)] else nil
@@ -338,8 +310,7 @@ function ThrowRules.IsBoss(roll: number, stage: number?): boolean
 	return number(roll) and roll >= 0 and roll < ThrowRules.BossChance(stage)
 end
 
--- Шанс сочетания «существо редкости creatureRarity на этаже floorRarity» в биоме при удаче и виде Ловибума, доля
--- 0…1. Без floorRarity — шанс редкости существа. rolled — выпавшие редкости, которые в биоме становятся
+-- Шанс редкости особи creatureRarity в биоме при удаче и виде Ловибума, доля 0…1. rolled — выпавшие редкости, которые в биоме становятся
 -- creatureRarity (в коллекции нет своей редкости — выпадает ближайшая ниже, ThrowService.pool): их веса складываются;
 -- без rolled — только своя. stage — ступень зоны (без неё — I), как у RollCreature.
 function ThrowRules.Chance(
@@ -347,7 +318,6 @@ function ThrowRules.Chance(
 	luck: number?,
 	kind: string?,
 	creatureRarity: string,
-	floorRarity: string?,
 	rolled: { string }?,
 	stage: number?
 ): number
@@ -360,11 +330,7 @@ function ThrowRules.Chance(
 		local i = table.find(Rarities.Order, rarity)
 		p += if i then weights[i] else 0
 	end
-	if floorRarity == nil then
-		return p
-	end
-	local k = table.find(FloorRarity.Order, floorRarity)
-	return if k then p * ThrowRules.FloorWeights(creatureRarity, luck, kind)[k] else 0
+	return p
 end
 
 -- «1 из N» по шансу (доля 0…1): целое N ≥ 1; нулевой шанс — math.huge.
@@ -436,20 +402,6 @@ end
 function ThrowRules.StageIncome(biome: number, stage: number?): number
 	local k = if number(stage) then math.clamp(math.floor(stage :: number), 1, GameConfig.StagesPerBiome) - 1 else 0
 	return ThrowRules.IncomeStep(biome) ^ (k / 5)
-end
-
--- Доход этажа в секунду (дробный): доход существа ÷ средний множитель этажа × множитель редкости этажа (D74) ×
--- калибровка биома существа (D75, D76) × доход ступени, где поймано (D87 п.1; без ступени — I).
-function ThrowRules.Income(
-	baseIncome: number,
-	creatureRarity: string?,
-	floorRarity: any,
-	biome: number,
-	stage: number?
-): number
-	return FloorRules.Income(baseIncome, creatureRarity, floorRarity)
-		* incomeK(biome)
-		* ThrowRules.StageIncome(biome, stage)
 end
 
 local legendary: { [number]: number } = {}
@@ -542,23 +494,6 @@ end
 function ThrowRules.SellPrice(incomePerSecond: number): number
 	local income = if number(incomePerSecond) then math.max(0, incomePerSecond) else 0
 	return math.max(1, math.floor(income * Throw.SellSeconds + 0.5))
-end
-
--- ---------- башня ----------
-
--- Одинаковые ли этажи: то же существо и та же редкость этажа (пустая редкость = Деревянный).
-function ThrowRules.SameFloor(itemA: string, floorA: any, itemB: string, floorB: any): boolean
-	return itemA == itemB and FloorRules.Normalize(floorA) == FloorRules.Normalize(floorB)
-end
-
--- Есть ли уже такой этаж среди floors — списка { itemId = …, floor = … }.
-function ThrowRules.HasFloor(floors: { { itemId: string, floor: any } }, itemId: string, floor: any): boolean
-	for _, f in floors do
-		if ThrowRules.SameFloor(f.itemId, f.floor, itemId, floor) then
-			return true
-		end
-	end
-	return false
 end
 
 export type SellFilter = { creature: string?, duplicates: boolean? }

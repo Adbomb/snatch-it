@@ -31,9 +31,7 @@ local BossService = require(Server.Services.BossService)
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local AnnounceService = require(Server.Services.AnnounceService)
-local DevourService = require(Server.Services.DevourService)
 local ThrowService = require(Server.Services.ThrowService)
-local FloorRules = require(ReplicatedStorage.Shared.FloorRules)
 local GymService = require(Server.Services.GymService)
 local HandDumbbell = require(Server.World.HandDumbbell)
 local IncomeService = require(Server.Services.IncomeService)
@@ -4272,7 +4270,7 @@ test(
 )
 
 test(
-	"D74 поимка → без боя: существо сразу в руках; D100: редкость особи (у предмета босса — вида) на постаменте, в доходе и после входа",
+	"D74 поимка → без боя: существо сразу в руках (без этажа и катсцены, D101 шаг 4); D100: редкость особи (у предмета босса — вида) на постаменте, в доходе и после входа",
 	function(A, _B, ctx)
 		ensureDay()
 		check(waitBossHome(1), "пёс не дома")
@@ -4281,20 +4279,13 @@ test(
 		local uid = BossLootService.SlotItem(1, 1) :: string
 		local itemId = ItemRegistry.Get(uid).itemId
 		local def = Items[itemId]
-		local roll = 0.9995 -- у любого существа это самая редкая ступень
-		local want = FloorRules.Roll(def.rarity, roll)
-		check(want == "Diamond", "бросок 0.9995 — не Алмазный: " .. tostring(want))
 		CatchService.Handlers.SetRoll(0)
-		DevourService.Roll = function()
-			return roll
-		end
 		check(beginCatch(A, 1, 1), "поимка не началась")
 		throw(A, "Turbo", true)
 		local part = (ItemRegistry.Get(uid) :: any).part
 		local carried = waitUntil(function()
 			return ItemRegistry.GetCarriedBy(A) == uid
 		end, CG.FlightTime + CG.CaptureTime + 3)
-		DevourService.Roll = nil
 		CatchService.Handlers.SetRoll(nil)
 		check(carried, "после поимки существо не в руках")
 		check(
@@ -4318,7 +4309,7 @@ test(
 			BossLootService.IsOpen(1) and not BattleService.Busy(1),
 			"после поимки босс остался занят"
 		)
-		-- доход: средний доход редкости особи в биоме (D100); этаж броска DevourService больше не пишется
+		-- доход: средний доход редкости особи в биоме (D100)
 		local rich = IncomeService.Of(itemId)
 		local expected = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, own) + 0.5))
 		check(rich == expected, ("доход особи %s, ждали %s"):format(tostring(rich), tostring(expected)))
@@ -4371,75 +4362,7 @@ test(
 	end
 )
 
-test(
-	"D74 катсцена: после поимки босс проснулся → встал → ест → засыпает → спит; пока ест — поимки нет; событие",
-	function(A, B)
-		ensureDay()
-		check(waitBossHome(1), "пёс не дома")
-		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Turbo", 2)
-		giveLovibums(B, 1, "Turbo", 1)
-		local boss = BossService.Get(1) :: BossService.Boss
-		local uid = BossLootService.SlotItem(1, 1) :: string
-		local seen: { string } = {}
-		local connection = boss.model:GetAttributeChangedSignal("State"):Connect(function()
-			table.insert(seen, boss.model:GetAttribute("State"))
-		end)
-		CatchService.Handlers.SetRoll(0)
-		DevourService.TimeScale = 0.25 -- вся катсцена ≈ 1.7 с
-		A:ClearSent()
-		check(beginCatch(A, 1, 1), "поимка не началась")
-		throw(A, "Turbo", true)
-		local carried = waitUntil(function()
-			return ItemRegistry.GetCarriedBy(A) == uid
-		end, CG.FlightTime + CG.CaptureTime + 3)
-		CatchService.Handlers.SetRoll(nil)
-		local busy = DevourService.Eating(1) and BattleService.Busy(1)
-		-- второй игрок, пока босс ест: поимка не начинается
-		B:ClearSent()
-		local refused = BossLootService.SlotItem(1, 2) == nil or not beginCatch(B, 1, 2)
-		local told = BossLootService.SlotItem(1, 2) == nil or B:WasNotified("Босс ест")
-		local slept = waitUntil(function()
-			return boss.state == "Sleep"
-		end, 8)
-		task.wait(0.1) -- сигнал атрибута может прийти кадром позже
-		connection:Disconnect()
-		check(carried, "после поимки существо не в руках")
-		check(busy, "после поимки босс не занят катсценой")
-		check(
-			refused and told,
-			"пока босс ест, второй начал поимку или не получил отказ «Босс ест»"
-		)
-		check(slept, "босс не уснул после катсцены: " .. boss.state)
-		local order = table.concat(seen, ">")
-		check(order == "Wake>StandUp>Eat>FallAsleep>Sleep", "порядок состояний: " .. order)
-		check(
-			not DevourService.Eating(1) and not BattleService.Busy(1) and BossLootService.IsOpen(1),
-			"после катсцены босс остался занят"
-		)
-		local event
-		for _, sent in A.Sent do
-			if sent.name == Remotes.Names.DevourCutscene then
-				event = sent.args[1]
-			end
-		end
-		check(event, "поймавший не получил событие катсцены")
-		check(
-			event.boss == 1 and event.user == A.UserId and type(event.floor) == "string",
-			"событие катсцены: не тот босс, игрок или этаж показа"
-		)
-		check(
-			event.eat > event.at and event.burp > event.eat and event.sleep > event.burp,
-			"событие катсцены: времена не по порядку"
-		)
-		check(
-			ItemRegistry.Get(uid).state == "Carried",
-			"катсцена изменила состояние предмета"
-		)
-	end
-)
-
--- D75, бросок вдаль: игрок на полосе у края обрыва, случайные числа по очереди (существо, предмет, этаж, босс), шкала с заданным
+-- D75, бросок вдаль: игрок на полосе у края обрыва, случайные числа по очереди (существо, предмет, босс), шкала с заданным
 -- началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
 local function onPad(player: any)
 	player:MoveTo(MapLayout.ThrowSpot + Vector3.new(0, 3, 0))
@@ -4484,7 +4407,7 @@ local function throwCleanup()
 end
 
 test(
-	"D74 объявления: Мифический — всем на сервере, Алмазный — ещё и на все серверы, не чаще положенного; свой сервер по метке (D100: бросок этаж не разыгрывает)",
+	"D101 объявления: босс — всем на сервере и одним сообщением на все серверы, не чаще положенного; свой сервер по метке; этажей нет",
 	function(A, B)
 		ensureDay()
 		local published: { any } = {}
@@ -4496,40 +4419,21 @@ test(
 			AnnounceService.Publish = function(payload)
 				table.insert(published, payload)
 			end
-			-- D100: этаж больше не выпадает с броска — объявление зовётся напрямую (как у DevourService до шага 4 D101)
-			local function throwFloor(key: string)
-				A:ClearSent()
-				B:ClearSent()
-				AnnounceService.FloorWon(A, key)
-			end
-			-- Деревянный: объявления нет
-			throwFloor("Wood")
 			check(
-				not B:WasNotified("выбил") and not A:WasNotified("выбил"),
-				"объявление о частом этаже"
+				(AnnounceService :: any).FloorWon == nil and (AnnounceService :: any).Text == nil,
+				"объявление этажа осталось"
 			)
-			-- Мифический: всем на сервере, на другие серверы не уходит
-			throwFloor("Mythic")
-			local text = AnnounceService.Text(A.Name, "Mythic")
-			check(
-				text == A.Name .. " выбил Мифический этаж!",
-				"текст объявления: " .. text
-			)
+			A:ClearSent()
+			B:ClearSent()
+			AnnounceService.BossWon(A, 2)
+			local text = AnnounceService.BossText(A.Name, 2)
 			check(
 				A:WasNotified(text) and B:WasNotified(text),
-				"Мифический не объявлен всем на сервере"
-			)
-			check(#published == 0, "Мифический ушёл на другие серверы")
-			-- Алмазный: всем на сервере и одно сообщение на другие серверы; второй подряд — без публикации
-			throwFloor("Diamond")
-			text = AnnounceService.Text(A.Name, "Diamond")
-			check(
-				A:WasNotified(text) and B:WasNotified(text),
-				"Алмазный не объявлен на сервере"
+				"босс не объявлен всем на сервере"
 			)
 			check(
-				#published == 1 and published[1].rarity == "Diamond" and published[1].name == A.Name,
-				"Алмазный не ушёл на другие серверы одним сообщением"
+				#published == 1 and published[1].boss == 2 and published[1].name == A.Name,
+				"босс не ушёл на другие серверы одним сообщением"
 			)
 			-- своё сообщение, вернувшееся с другого сервера, — не второй раз (метка сервера, не JobId: в Studio он пуст)
 			B:ClearSent()
@@ -4537,33 +4441,19 @@ test(
 				not AnnounceService.Receive(published[1]),
 				"своё объявление показано второй раз"
 			)
-			check(not B:WasNotified(text), "Алмазный пришёл дважды")
-			AnnounceService.FloorWon(A, "Diamond")
+			AnnounceService.BossWon(A, 2)
 			check(
 				#published == 1,
-				"второй Алмазный подряд опубликован (ограничение частоты)"
+				"второй босс подряд опубликован (ограничение частоты)"
 			)
-			-- приём с другого сервера: показ, мусор и частые сообщения отбрасываются
-			B:ClearSent()
-			check(
-				AnnounceService.Receive({ name = "Гость", rarity = "Diamond", job = "другой" }),
-				"чужое не показано"
-			)
-			check(
-				B:WasNotified("Гость выбил Алмазный этаж!"),
-				"текст чужого объявления"
-			)
-			check(
-				not AnnounceService.Receive({ name = "Гость2", rarity = "Diamond", job = "другой" }),
-				"чужие объявления чаще положенного"
-			)
+			-- этаж с другого сервера (старый формат) не принимается
 			AnnounceService.Reset()
 			check(
-				not AnnounceService.Receive({ name = "Гость", rarity = "Mythic", job = "x" }),
-				"принят Мифический"
+				not AnnounceService.Receive({ name = "Гость", rarity = "Diamond", job = "другой" }),
+				"принят этаж с другого сервера"
 			)
 			check(
-				not AnnounceService.Receive({ name = string.rep("я", 60), rarity = "Diamond" }),
+				not AnnounceService.Receive({ name = string.rep("я", 60), boss = 1, job = "x" }),
 				"принято длинное имя"
 			)
 			check(
@@ -4577,7 +4467,6 @@ test(
 		end
 	end
 )
-
 test(
 	"D75 бросок: шкала на времени сервера, Ловибум списан, капсула в руках с редкостью особи (D100), рекорд, продажа из рук",
 	function(A, _B)
@@ -4603,7 +4492,7 @@ test(
 			check(result.oneIn == ThrowRules.OneIn(result.chance) and result.chance > 0, "«1 из N»")
 			-- D100: «1 из N» — шанс редкости особи (вид — любой из коллекции биома)
 			check(
-				math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", "Common", nil, nil, 1)) < 1e-9,
+				math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", "Common", nil, 1)) < 1e-9,
 				"«1 из N» не по редкости особи"
 			)
 			check(
@@ -4740,7 +4629,7 @@ test(
 				)
 			)
 			check(
-				math.abs(deep.chance - ThrowRules.Chance(1, deep.luck, "Boom", deep.rarity, nil, nil, 4)) < 1e-9,
+				math.abs(deep.chance - ThrowRules.Chance(1, deep.luck, "Boom", deep.rarity, nil, 4)) < 1e-9,
 				"Свалка IV: «1 из N» не по редкости особи"
 			)
 			-- D87 п.1: доход ступени — ступень IV хранится в записи этажа и даёт ×r^0.6
@@ -6497,7 +6386,7 @@ test(
 )
 
 test(
-	"Сфинкс (D74): Ловибум ур. 4 → поимка при силе 0 → в руки без боя, редкость этажа, Сфинкс дома и свободен",
+	"Сфинкс (D74): Ловибум ур. 4 → поимка при силе 0 → в руки без боя, Сфинкс дома и свободен",
 	function(A)
 		local shifted = ensureDay()
 		check(waitBossHome(4), "Сфинкс не дома")
@@ -6513,15 +6402,11 @@ test(
 		check(stockOf(A, 3, "Mega") == 1, "Ловибум уровня 3 списан")
 		giveLovibums(A, 4, "Turbo", 1)
 		CatchService.Handlers.SetRoll(0)
-		DevourService.Roll = function()
-			return 0
-		end
 		check(beginCatch(A, 4, 2), "поимка не началась: " .. table.concat(A:Notices(), "; "))
 		throw(A, "Turbo", true)
 		local carried = waitUntil(function()
 			return ItemRegistry.GetCarriedBy(A) == uid
 		end, CG.FlightTime + CG.CaptureTime + 3)
-		DevourService.Roll = nil
 		CatchService.Handlers.SetRoll(nil)
 		check(carried, "после поимки существо не в руках")
 		check(
@@ -6551,7 +6436,7 @@ test(
 )
 
 test(
-	"Босс 3 (D74): Ловибум ур. 3 → поимка → в руки без боя → постамент → доход с редкостью этажа → вход",
+	"Босс 3 (D74): Ловибум ур. 3 → поимка → в руки без боя → постамент → доход редкости особи → вход",
 	function(A, _B, ctx)
 		local shifted = ensureDay()
 		check(waitBossHome(3), "король не дома")
@@ -6564,24 +6449,19 @@ test(
 		check(A:WasNotified("уровня 3"), "нет подсказки про Ловибум уровня 3")
 		check(stockOf(A, 1, "Mega") == 1, "Ловибум уровня 1 списан")
 		giveLovibums(A, 3, "Boom", 2)
-		local want = FloorRules.Roll(Items[itemId].rarity, 0.75)
 		CatchService.Handlers.SetRoll(0)
-		DevourService.Roll = function()
-			return 0.75
-		end
 		check(beginCatch(A, 3, 1), "поимка не началась: " .. table.concat(A:Notices(), "; "))
 		throw(A, "Boom", true)
 		local carried = waitUntil(function()
 			return ItemRegistry.GetCarriedBy(A) == uid
 		end, CG.FlightTime + CG.CaptureTime + 3)
-		DevourService.Roll = nil
 		CatchService.Handlers.SetRoll(nil)
 		check(carried, "после поимки существо не в руках")
 		check(not BattleService.InBattle(A), "после поимки начался бой с королём")
 		check(stockOf(A, 3, "Boom") == 1, "Ловибум ур. 3 не списан")
 		check(
-			want ~= "Wood" and (ItemRegistry.Get(uid) :: any).rarity == nil,
-			"этаж броска попал в редкость особи"
+			(ItemRegistry.Get(uid) :: any).rarity == nil,
+			"у предмета босса появилась своя редкость особи"
 		)
 		local pay = IncomeService.Of(itemId) -- D100: доход редкости особи (у предмета босса — вида)
 		check(ItemRegistry.GetCarriedBy(A) == uid, "после победы существо не в руках")
@@ -9289,8 +9169,6 @@ function ServerTests.Run(filter: string?): string
 				table.insert(notes, text)
 			end,
 		}
-		-- D74: катсцена «босс ест» в тестах выключена (иначе каждая поимка держит босса ~7 с); свой тест включает сам
-		DevourService.TimeScale = 0
 		local started = DateTime.now().UnixTimestampMillis
 		local ok, err = pcall(function()
 			check(join(A), "A не вошёл")
@@ -9324,7 +9202,6 @@ function ServerTests.Run(filter: string?): string
 			table.insert(lines, "       · " .. text)
 		end
 	end
-	DevourService.TimeScale = 1
 	table.insert(lines, 1, ("Серверные тесты: %d из %d пройдено"):format(passed, total))
 	return table.concat(lines, "\n")
 end

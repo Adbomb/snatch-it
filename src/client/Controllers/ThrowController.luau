@@ -19,8 +19,8 @@
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
 -- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight, GroundCrack,
--- FloorPlate, Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
--- FloorRarity, Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
+-- Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
+-- Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -34,7 +34,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Items = require(Config:WaitForChild("Items"))
-local FloorRarity = require(Config:WaitForChild("FloorRarity"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local BossModels = require(Config:WaitForChild("BossModels"))
 local UITokens = require(Config:WaitForChild("UITokens"))
@@ -50,7 +49,6 @@ local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
 local Client = script.Parent.Parent
 local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumModel"))
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
-local FloorPlate = require(Client:WaitForChild("World"):WaitForChild("FloorPlate"))
 local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
 local CaptureEpic = require(Client:WaitForChild("World"):WaitForChild("CaptureEpic"))
 local GroundCrack = require(Client:WaitForChild("World"):WaitForChild("GroundCrack"))
@@ -174,9 +172,9 @@ local ballKind = "Boom"
 local monster: Model? = nil
 local monsterInfo: any = nil
 local monsterBoss = false -- в сцене босс (копия из BossPreviews), а не существо
-local plate: Model? = nil -- плита этажа под существом (экран выпадения)
-local plateGlow: any = nil -- её мягкое свечение (набор «Поимка»)
-local plateRadius = 2
+local plate: Model? = nil -- плиты этажа нет (D101 шаг 4): всегда nil, проверки ниже — для прежнего показа
+local plateRadius = 2 -- круг под существом (борозды, жест): по ширине существа
+local PLATE_HEIGHT = 0 -- существо стоит на земле
 local fxFolder: Folder? = nil
 local fx: { (number) -> boolean } = {} -- эффекты: шаг(dt) → false, когда закончился
 -- Сцены показа: имя → шаг(dt, сцена). Функции сцен — сразу поля таблицы (в файле почти 200 имён верхнего уровня —
@@ -535,7 +533,6 @@ local function playTrack(name: string, offset: number?)
 end
 
 -- Фанфара экрана выпадения — только Золотой этаж и выше (как в образце: у обычного — тишина после удара раскрытия).
-local FANFARE = { Gold = "StingGold", Mythic = "StingMythic", Diamond = "StingDiamond" }
 local SHOW_SOUND = GameConfig.Sounds.CaptureShow
 local riser: Sound? = nil -- нарастание под открытие имени: обрывается на раскрытии
 local COUNTER = GameConfig.Sounds.CounterClick
@@ -645,22 +642,17 @@ local function isFull(r: any): boolean
 	if Show.Scene.Pov then
 		return D79.CaptureScene.Tier(r) ~= "Common"
 	end
-	return Show.FullFloors[r.floor] == true or Show.FullCreatures[r.rarity] == true
+	return Show.FullCreatures[r.rarity] == true
 end
 
--- Цвет того, что вызвало полное шоу (лучи, вспышка): редкий этаж → цвет этажа, редкое существо → его редкости,
--- иначе (только босс) — цвет этажа.
+-- Цвет полного шоу (лучи, вспышка): цвет редкости особи (этажей нет, D101 шаг 4).
 local function showColor(r: any): Color3
-	local T = UITokens.Throw
 	if Show.Scene.Pov then
-		-- D79: цвет по источнику ступени — старший из существа и этажа (CaptureScene.Signal)
+		-- D79: цвет по ступени (CaptureScene.Signal)
 		local signal = D79.CaptureScene.Signal(r)
 		if signal.tier ~= "Common" then
 			return signal.color
 		end
-	end
-	if Show.FullFloors[r.floor] or not Show.FullCreatures[r.rarity] then
-		return T.FloorColors[r.floor] or Color3.new(1, 1, 1)
 	end
 	return UITokens.RarityColor(r.rarity)
 end
@@ -1053,7 +1045,6 @@ local function restore()
 	monsterInfo = nil
 	monsterBoss = false
 	plate = nil
-	plateGlow = nil
 	stopLoop()
 	stopTrack()
 	D79.Cues.Clear() -- подсказки: отложенные — прочь, звучащие затухают
@@ -1219,28 +1210,15 @@ function STEPS.Aim(dt: number, s: any)
 	end
 end
 
--- Плита этажа под существом (владелец 2026-11-28: главный приз — этаж): радиус — по ширине существа.
-local function makePlate(floor: string)
-	if plate then
-		plate:Destroy()
-	end
+-- Плиты этажа под существом больше нет (D101 шаг 4: редкость этажа снята); круг под существом — по его ширине (борозды
+-- и жест считают от него).
+local function makePlate()
 	local width = if monsterInfo then monsterInfo.width * monsterInfo.base else 4
 	local reach = if monsterInfo then (monsterInfo.reach or 0) * monsterInfo.base else 0
-	plateRadius = FloorPlate.Radius(width, reach)
-	local model = FloorPlate.Build(floor, plateRadius)
-	model.Parent = effects()
-	plate = model
-	plateGlow = CaptureVfx.Glow(effects(), UITokens.Throw.FloorColors[floor] or Color3.new(1, 1, 1))
+	plateRadius = math.clamp(math.max(width / 2 + 0.6, reach + 0.8), 2, 9)
 end
 
-local function placePlate(at: Vector3, k: number)
-	if plate then
-		FloorPlate.Place(plate, at, math.max(0.02, k))
-	end
-	if plateGlow then -- мягкое свечение плиты
-		plateGlow:Set(at + Vector3.new(0, FloorPlate.Height * 0.5, 0), plateRadius * VfxConfig.Glow.Plate * k, 0.7)
-	end
-end
+local function placePlate(_at: Vector3, _k: number) end
 
 -- Кадр по габаритам (владелец 2026-11-28): всё из boxes (существо, плита, Ловибум) — в средней части кадра высотой
 -- share (0.5 — средняя половина: верхняя четверть — под заголовок и «1 из N», нижняя — под карточку). toEye —
@@ -1369,7 +1347,7 @@ function D79.decideSight(rest: Vector3, stop: Vector3, full: boolean)
 	local _, size = (monster :: Model):GetBoundingBox()
 	local rigBall = LovibumRigs.Types[ballKind]
 	local ballHalf = (if rigBall then rigBall.Size.Y else 1.3) * Show.LovibumScale / 2
-	local body = stop + Vector3.new(0, FloorPlate.Height + size.Y / 2, 0)
+	local body = stop + Vector3.new(0, PLATE_HEIGHT + size.Y / 2, 0)
 	local ballAt = rest + Vector3.new(0, ballHalf, 0)
 	local boxes = { { CFrame.new(body), size }, { CFrame.new(ballAt), Vector3.one * ballHalf * 2 } }
 	local axis = Vector3.new(rest.X - stop.X, 0, rest.Z - stop.Z)
@@ -1411,18 +1389,13 @@ local function rarityTone(rarity: string): any
 	return { top = g.top, bottom = g.bottom, stroke = UITokens.Throw.RarityStroke[rarity] or Color3.new(0, 0, 0) }
 end
 
--- Экран выпадения существа: заголовок (Золотой и выше), плашка (Мраморный), две плашки редкостей, имя, доход.
+-- Экран выпадения существа: плашка редкости особи, имя, доход (заголовок и плашка этажа D74 сняты, D101 шаг 4).
 local function cardSpec(r: any): any
-	local T = UITokens.Throw
-	local H = T.Header
-	local K = T.Card
+	local K = UITokens.Throw.Card
 	local def = Items[r.itemId]
-	local floorName = FloorRarity.Names[r.floor] or ""
-	local floorTone = T.FloorText[r.floor] or T.FloorText.Wood
 	local spec: any = {
 		pills = {
 			{ text = TextCase.Upper(Rarities.Names[r.rarity] or r.rarity), tone = rarityTone(r.rarity) },
-			{ text = TextCase.Upper(floorName) .. " ЭТАЖ", tone = floorTone },
 		},
 		name = if def then def.displayName else "???",
 		income = ("+%s/с"):format(NumberFormat.Short(r.income)),
@@ -1430,13 +1403,6 @@ local function cardSpec(r: any): any
 		badgeColor = if r.sold then K.BadgeSold elseif r.duplicate then K.BadgeHave else K.BadgeNew,
 		rays = showColor(r),
 	}
-	if H.Size[r.floor] then
-		spec.header = H.Words[r.floor] or (TextCase.Upper(floorName) .. H.Suffix)
-		spec.headerTone = floorTone
-		spec.headerSize = H.Size[r.floor]
-	elseif H.Pill[r.floor] then
-		spec.headerPill = { text = TextCase.Upper(floorName) .. " ЭТАЖ", tone = floorTone }
-	end
 	return spec
 end
 
@@ -1468,7 +1434,7 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	D79.Grade.Flash("Reveal", 0.75, 0.15)
 	D79.Grade.Trauma()
 	if stop and not plate then
-		makePlate(r.floor)
+		makePlate()
 	end
 	if stop and not short then
 		-- полное шоу (владелец 2026-11-29): объёмные лучи-прожекторы за существом, большой взрыв частиц цвета
@@ -1644,11 +1610,7 @@ function STEPS.Flight(dt: number, s: any)
 		-- дорожка показа (прежний показ): обычный — короткая; полное шоу — по этажу (Мифический, Алмазный, остальные —
 		-- Золотой). D79 (шаг 6): в новой сцене дорожек v5 нет — звук подсказками по меткам (World/CaptureCues)
 		if result and not Show.Scene.Pov then
-			local floorTrack = if result.floor == "Diamond"
-				then "ShowDiamond"
-				elseif result.floor == "Mythic" then "ShowMythic"
-				else "ShowGold"
-			playTrack(if isFull(result) then floorTrack else "ShowNormal")
+			playTrack(if isFull(result) then "ShowGold" else "ShowNormal")
 		end
 		sound("LandChime")
 		MusicController.Stop(0)
@@ -1672,7 +1634,7 @@ function STEPS.Flight(dt: number, s: any)
 		if scene.name == "Pov" then
 			-- экран сцены по ступени: тон — с ToneFrom бега, цвет — старший из существа и этажа
 			D79.Grade.Begin(scene.tier, D79.CaptureScene.Signal(result).color)
-			D79.Cues.Begin(scene.tier, result.floor) -- звук ступени по меткам
+			D79.Cues.Begin(scene.tier) -- звук ступени по меткам
 			D79.Cues.Mark("Land")
 		end
 	end
@@ -2056,7 +2018,7 @@ function D79.beginBeat(s: any, full: boolean, since: number)
 			effects(),
 			fx,
 			tier.Beat,
-			{ y = stop.Y + FloorPlate.Height, ground = stop.Y, center = stop, radius = plateRadius }
+			{ y = stop.Y + PLATE_HEIGHT, ground = stop.Y, center = stop, radius = plateRadius }
 		)
 	end
 	D79.duckTrack(true)
@@ -2108,7 +2070,7 @@ function STEPS.Beat(dt: number, s: any)
 		monsterInfo = makeCreature(result)
 	end
 	if monsterInfo and not plate then
-		makePlate(result.floor)
+		makePlate()
 	end
 	local rise = math.max(0.02, backOut((s.since + s.t) / Show.Scene.PlateRise))
 	placePlate(stop, rise)
@@ -2118,7 +2080,7 @@ function STEPS.Beat(dt: number, s: any)
 	end
 	local near = not s.full
 	placeMonster(
-		stop + Vector3.new(0, FloorPlate.Height * math.min(rise, 1.2) + lift, 0),
+		stop + Vector3.new(0, PLATE_HEIGHT * math.min(rise, 1.2) + lift, 0),
 		faceBetween(s.faceFrom, D79.cardFace(s, near), body),
 		1
 	)
@@ -2425,15 +2387,15 @@ function STEPS.Approach(dt: number, s: any)
 	local at = from:Lerp(s.stop, walk)
 	local hop = if s.arrived then 0 else math.abs(math.sin(walk * math.pi * C.Hops)) * 0.8 * (1 - walk * 0.5)
 	if monsterInfo and not plate then
-		makePlate(result.floor)
+		makePlate()
 	end
 	if s.arrived then -- D79: монстр затормозил — плита выскакивает под ним и поднимает его
 		local rise = backOut(s.t / Show.Scene.PlateRise)
 		placePlate(s.stop, rise)
-		hop += FloorPlate.Height * math.clamp(rise, 0, 1.2)
+		hop += PLATE_HEIGHT * math.clamp(rise, 0, 1.2)
 	else
 		placePlate(s.stop, backOut((k - 0.12) / 0.16))
-		hop += FloorPlate.Height * smooth((walk - 0.8) / 0.2) -- последним прыжком — на плиту
+		hop += PLATE_HEIGHT * smooth((walk - 0.8) / 0.2) -- последним прыжком — на плиту
 	end
 	local idle = if walk >= 1 then math.sin(s.t * 3) * 0.06 else 0
 	local scale0 = 1
@@ -2566,7 +2528,7 @@ function STEPS.Card(dt: number, s: any)
 			monsterInfo = makeCreature(result)
 		end
 		if monsterInfo and not plate then
-			makePlate(result.floor)
+			makePlate()
 		end
 		local near = s.short and not s.far -- обычный результат: существо выскакивает рядом и смотрит в камеру
 		local grow = if near then math.max(0.05, backOut(s.t / 0.35)) else 1
@@ -2587,7 +2549,7 @@ function STEPS.Card(dt: number, s: any)
 		end
 		placePlate(s.stop, grow)
 		local idle = math.max(0, math.sin(s.t * 3) * 0.06)
-		placeMonster(s.stop + Vector3.new(0, FloorPlate.Height * math.min(grow, 1.2) + idle + lift, 0), face, size)
+		placeMonster(s.stop + Vector3.new(0, PLATE_HEIGHT * math.min(grow, 1.2) + idle + lift, 0), face, size)
 		if monster and not s.joints then
 			s.joints = CaptureFx.Joints(monster, result.itemId)
 		end
@@ -2733,7 +2695,7 @@ local function popIn(s: any, big: boolean, epic: boolean?)
 			table.insert(fx, CaptureEpic.ImpactFrame(color))
 		end
 		burst(s.core, color, 70, SPARKLES, 20, 1)
-		soundLater(FANFARE[result.floor] or "StingGold", SHOW_SOUND.Stagger)
+		soundLater("StingGold", SHOW_SOUND.Stagger)
 	end
 end
 
@@ -2751,7 +2713,7 @@ function beginCapture(s: any)
 		rest = s.rest,
 		ground = stop,
 		gesture = s.gesture, -- голова у камеры после такта: втягивание возвращает её за Gesture.Release
-		from = stop + Vector3.new(0, if plate then FloorPlate.Height else 0, 0),
+		from = stop + Vector3.new(0, if plate then PLATE_HEIGHT else 0, 0),
 		core = coreOf(s.rest),
 		beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture()),
 		glow = CaptureVfx.Glow(effects(), glowOf(ballKind)),
@@ -2982,7 +2944,7 @@ function STEPS.Capture(dt: number, s: any)
 					}, false)
 				end
 				if s.furrows and pz.furrows then
-					s.furrows:Grow(s.from - Vector3.new(0, FloorPlate.Height - 0.05, 0), at)
+					s.furrows:Grow(s.from - Vector3.new(0, PLATE_HEIGHT - 0.05, 0), at)
 				end
 				s.dust -= dt
 				if v >= a and v < c and s.dust <= 0 then -- из-под лап: искры (упёрлось) или пыль
@@ -3101,7 +3063,7 @@ function beginBoss(s: any)
 		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.Boss.bottom)
 	end
 	if D79.Cues.Active() then -- D79: подсказки ступени «Босс» (джингл после «ПОЙМАН!»); джингл первого акта затухает
-		D79.Cues.Begin(D79.CaptureScene.BossTier, result.floor)
+		D79.Cues.Begin(D79.CaptureScene.BossTier)
 		D79.Cues.Mark("Start")
 	end
 	if s.beam then
@@ -3121,7 +3083,6 @@ function beginBoss(s: any)
 			d:Destroy()
 		end
 	end
-	plateGlow = nil
 	ThrowHud.Card(nil)
 	ThrowHud.SetReveal(1, "", false)
 	ThrowHud.CardDetails(true)

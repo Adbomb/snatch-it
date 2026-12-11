@@ -20,6 +20,9 @@ Rarities.Names = {
 Rarities.Announce = {
 	Legendary = "%s поймал Легендарного монстра: %s!", -- имя вида не склоняется: через двоеточие
 }
+-- Объявление о боссе на все серверы (MessagingService): тема, не чаще раза в PublishGap с публикации, чужие — не чаще
+-- раза в ShowGap с показа (было FloorRarity.Announce, D74; этажи сняты D101 шаг 4).
+Rarities.BossAnnounce = { Topic = "BossJackpot", PublishGap = 20, ShowGap = 4 }
 
 -- Редкость лестницы D101: своя, Secret → Legendary, неизвестная или пустая — Common.
 function Rarities.Normalize(rarity: any): string

@@ -1,5 +1,5 @@
 --!nocheck
--- Проверка сцены поимки D79 без Roblox Studio: ступени на всех парах «редкость существа × этаж» (5 × 6) и с боссом,
+-- Проверка сцены поимки D79 без Roblox Studio: ступени по редкости особи (4; этажи D74 сняты, D101 шаг 4) и с боссом,
 -- источник цвета, метки сцены по порядку, бег глазами по ступеням, остановка кадра, план вспышек (≤ 3 в любую
 -- секунду, полноэкранная — не чаще раза в секунду), подсказки звука Sounds.Scene ссылаются на метки, длина обычной
 -- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск, такт перед раскрытием
@@ -16,7 +16,6 @@ local Env = require("./env")
 
 local CaptureVfx = Env.Require("ReplicatedStorage.Shared.Config.CaptureVfx")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
-local FloorRarity = Env.Require("ReplicatedStorage.Shared.Config.FloorRarity")
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
@@ -44,81 +43,53 @@ local TIERS = { "Common", "Rare", "Epic" }
 local ALL = { "Common", "Rare", "Epic", "Boss" }
 local RANK = { Common = 1, Rare = 2, Epic = 3 }
 
-print("· ступени (вариант Б, ответ 1 владельца)")
-local function expected(rarity: string, floor: string): string
-	local c = if rarity == "Legendary" or rarity == "Secret"
-		then "Epic"
-		elseif rarity == "Epic" then "Rare"
-		else "Common"
-	local f = if floor == "Mythic" or floor == "Diamond" then "Epic" elseif floor == "Gold" then "Rare" else "Common"
-	return if RANK[c] >= RANK[f] then c else f
-end
-check(
-	#Rarities.Order == 4 and #FloorRarity.Order == 6,
-	"лестницы: 4 редкости существ (D101) и 6 этажей"
+print(
+	"· ступени (вариант Б, ответ 1 владельца; этажи D74 сняты — D101 шаг 4)"
 )
+local function expected(rarity: string): string
+	return if rarity == "Legendary" or rarity == "Secret" then "Epic" elseif rarity == "Epic" then "Rare" else "Common"
+end
+check(#Rarities.Order == 4, "лестница: 4 редкости особи (D101)")
 local counts = { Common = 0, Rare = 0, Epic = 0 }
 for _, rarity in Rarities.Order do
-	for _, floor in FloorRarity.Order do
-		local r = { itemId = "X", rarity = rarity, floor = floor, oneIn = 10 }
-		local tier = CaptureScene.Tier(r)
-		counts[tier] += 1
+	local r = { itemId = "X", rarity = rarity, oneIn = 10 }
+	local tier = CaptureScene.Tier(r)
+	counts[tier] += 1
+	check(tier == expected(rarity), ("%s → %s (ждали %s)"):format(rarity, tier, expected(rarity)))
+	-- босс выпал: первый акт — ступень существа (ответ 2), второй — "Boss"
+	local b = table.clone(r)
+	b.boss = 3
+	check(
+		CaptureScene.Tier(b) == tier,
+		("%s с боссом — та же ступень первого акта"):format(rarity)
+	)
+	-- этаж в результате (старые данные) ступень не меняет
+	local old = table.clone(r)
+	old.floor = "Diamond"
+	check(CaptureScene.Tier(old) == tier, ("%s: этаж старых данных не влияет"):format(rarity))
+	local s = CaptureScene.Signal(r)
+	check(s.tier == tier, ("Signal %s: ступень %s"):format(rarity, s.tier))
+	if tier == "Common" then
 		check(
-			tier == expected(rarity, floor),
-			("%s × %s → %s (ждали %s)"):format(rarity, floor, tier, expected(rarity, floor))
+			s.source == "none" and s.color == UITokens.Rarity.Common.top,
+			("%s: почти без цвета"):format(rarity)
 		)
-		-- босс выпал: первый акт — ступень существа (ответ 2), второй — "Boss"
-		local b = table.clone(r)
-		b.boss = 3
+	else
 		check(
-			CaptureScene.Tier(b) == tier,
-			("%s × %s с боссом — та же ступень первого акта"):format(rarity, floor)
-		)
-		-- цвет: не ниже старшего из двух
-		local s = CaptureScene.Signal(r)
-		local ct, ft = expected(rarity, "Wood"), expected("Common", floor)
-		check(s.tier == tier, ("Signal %s × %s: ступень %s"):format(rarity, floor, s.tier))
-		if tier == "Common" then
-			check(
-				s.source == "none" and s.color == UITokens.Rarity.Common.top,
-				("%s × %s: почти без цвета"):format(rarity, floor)
-			)
-		elseif RANK[ct] > RANK[ft] then
-			check(
-				s.source == "creature" and s.key == rarity and s.color == UITokens.RarityColor(rarity),
-				("%s × %s: цвет существа"):format(rarity, floor)
-			)
-		else
-			check(
-				s.source == "floor" and s.key == floor and s.color == UITokens.Throw.FloorColors[floor],
-				("%s × %s: цвет этажа"):format(rarity, floor)
-			)
-		end
-		local src = if s.source == "floor"
-			then expected("Common", s.key)
-			elseif s.source == "creature" then expected(s.key, "Wood")
-			else "Common"
-		check(
-			RANK[src] >= math.max(RANK[ct], RANK[ft]),
-			("%s × %s: цвет не ниже старшего"):format(rarity, floor)
+			s.source == "creature" and s.key == rarity and s.color == UITokens.RarityColor(rarity),
+			("%s: цвет редкости особи"):format(rarity)
 		)
 	end
 end
-print(("  пар: Common %d, Rare %d, Epic %d"):format(counts.Common, counts.Rare, counts.Epic))
-check(CaptureScene.Tier({ rarity = "Common", floor = "Wood" }) == "Common", "Common × Wood — обычная")
-check(CaptureScene.Tier({ rarity = "Common", floor = "Gold" }) == "Rare", "Золотой этаж — редкая")
-check(CaptureScene.Tier({ rarity = "Epic", floor = "Wood" }) == "Rare", "Epic-существо — редкая")
+print(("  редкостей: Common %d, Rare %d, Epic %d"):format(counts.Common, counts.Rare, counts.Epic))
 check(
-	CaptureScene.Tier({ rarity = "Rare", floor = "Marble" }) == "Common",
-	"Rare × Marble — обычная (вариант Б)"
+	CaptureScene.Tier({ rarity = "Secret" }) == "Epic",
+	"Secret старых данных — как Легендарный, эпичная"
 )
-check(CaptureScene.Tier({ rarity = "Secret", floor = "Wood" }) == "Epic", "Secret старых данных — как Легендарный, эпичная")
-check(CaptureScene.Tier({ rarity = "Common", floor = "Diamond" }) == "Epic", "Алмазный — эпичная")
 check(
 	CaptureScene.Tier(nil) == "Common" and CaptureScene.Tier({ rarity = 5, floor = {} }) == "Common",
 	"мусор — Common"
 )
-check(CaptureScene.Tier({ rarity = "Legendary" }) == "Epic", "без этажа — Деревянный")
 check(CaptureScene.BossTier == "Boss", "BossTier = Boss")
 
 print("· ключи ступеней")
@@ -760,14 +731,7 @@ for _, name in ALL do
 				tag .. ": обрыв на метке позже начала"
 			)
 		end
-		if cue.byFloor ~= nil then
-			for floor, id in cue.byFloor do
-				check(
-					table.find(FloorRarity.Order, floor) ~= nil and validId(id),
-					tag .. ": byFloor." .. tostring(floor)
-				)
-			end
-		end
+		check(cue.byFloor == nil, tag .. ": звуков по этажу (byFloor) нет — этажи сняты")
 	end
 end
 local function has(name: string, at: string, id: string, dt: number?): boolean
@@ -797,7 +761,7 @@ do
 	local Cues = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureCues")
 	-- план: каждая подсказка разрешена; якорь — метка, которую показ отмечает сам, и не позже метки подсказки
 	for _, name in ALL do
-		local plan = Cues.Plan(name, "Wood")
+		local plan = Cues.Plan(name)
 		local marks = CaptureScene.Timeline(name)
 		check(#plan == #cues[name], ("%s: все %d подсказок в плане"):format(name, #cues[name]))
 		for i, cue in plan do
@@ -820,19 +784,16 @@ do
 			)
 		end
 	end
-	-- фанфара этажа на хлопке эпичной: по этажу (byFloor), иначе Золотой
-	local function snapId(floor: string): string?
-		for _, cue in Cues.Plan("Epic", floor) do
+	-- фанфара на хлопке эпичной — Золотая (по этажу byFloor — сняты с этажами, D101 шаг 4)
+	local function snapId(): string?
+		for _, cue in Cues.Plan("Epic") do
 			if cue.at == "Snap" and cue.dt > 0 then
 				return cue.id
 			end
 		end
 		return nil
 	end
-	check(snapId("Wood") == "rbxassetid://100239398047429", "эпичная на Деревянном — StingGold")
-	check(snapId("Gold") == "rbxassetid://100239398047429", "эпичная на Золотом — StingGold")
-	check(snapId("Mythic") == "rbxassetid://86235933054293", "эпичная на Мифическом — StingMythic")
-	check(snapId("Diamond") == "rbxassetid://115571992531382", "эпичная на Алмазном — StingDiamond")
+	check(snapId() == "rbxassetid://100239398047429", "эпичная — StingGold")
 	-- отдельные звуки, которые молчат в новой сцене, — ключи Sounds.Capture
 	for key in GameConfig.Sounds.SceneMutes do
 		check(GameConfig.Sounds.Capture[key] ~= nil, "SceneMutes." .. key .. " — звук Sounds.Capture")
@@ -899,7 +860,7 @@ do
 
 	-- редкая: нарастание с бега, обрыв на такте, удар раскрытия сразу, Magic Burst через 0.52 с, джингл через 0.1 с
 	reset()
-	Cues.Begin("Rare", "Wood")
+	Cues.Begin("Rare")
 	check(Cues.Active() and Cues.Tier() == "Rare", "Begin: сцена с подсказками")
 	check(
 		Cues.Mutes("Pop") and Cues.Mutes("RevealHit") and Cues.Mutes("Riser"),
@@ -973,7 +934,7 @@ do
 
 	-- пропуск касанием посреди бега: такт перескочен — нарастание обрывается на раскрытии, отложенное раньше — нет
 	reset()
-	Cues.Begin("Epic", "Mythic")
+	Cues.Begin("Epic")
 	Cues.Mark("Land")
 	Cues.Mark("RunStart")
 	Cues.Mark("ToneStart")
@@ -994,23 +955,23 @@ do
 	check(#played == 2, "пропуск к концу: Magic Burst и джингл отменены")
 	Cues.Clear()
 
-	-- эпичная целиком: фанфара этажа через 0.15 с после хлопка, 3 качания
+	-- эпичная целиком: фанфара через 0.15 с после хлопка, 3 качания
 	reset()
-	Cues.Begin("Epic", "Diamond")
+	Cues.Begin("Epic")
 	for _, m in CaptureScene.Order("Epic") do
 		Cues.Mark(m)
 		advance(now + 1)
 	end
 	local epicIds = ids()
 	check(
-		string.find(epicIds, "111004450447331,115571992531382", 1, true) ~= nil,
-		"эпичная: хлопок, затем StingDiamond (" .. epicIds .. ")"
+		string.find(epicIds, "111004450447331,100239398047429", 1, true) ~= nil,
+		"эпичная: хлопок, затем StingGold (" .. epicIds .. ")"
 	)
 	local wobbles = select(2, epicIds:gsub("73178639492832", ""))
 	check(wobbles == 3, "эпичная: 3 качания")
 	-- второй акт: прежние звуки затухают за SceneFade.Switch; джингл босса — через 0.5 с после «ПОЙМАН!»
 	reset()
-	Cues.Begin("Boss", "Diamond")
+	Cues.Begin("Boss")
 	check(
 		Cues.Tier() == "Boss" and not Cues.Mutes("Pop"),
 		"второй акт: отдельные звуки — как прежде (дорожка ShowBoss)"
@@ -1036,7 +997,7 @@ do
 		hooks.length = function()
 			return length
 		end
-		Cues.Begin("Boss", "Wood")
+		Cues.Begin("Boss")
 		Cues.Mark("Start")
 		now = 1
 		Cues.Mark("Caught")
@@ -1114,9 +1075,9 @@ do
 		hooks.stop = function(_, f)
 			table.insert(swaps, f)
 		end
-		Cues.Begin("Common", "Wood")
+		Cues.Begin("Common")
 		Cues.Mark("Reveal")
-		Cues.Begin("Boss", "Wood")
+		Cues.Begin("Boss")
 		check(
 			#swaps == 1 and swaps[1] == GameConfig.Sounds.SceneFade.Switch,
 			"второй акт: звук первого затухает за Switch"
@@ -1137,8 +1098,8 @@ do
 		{
 			"if D79.Cues.Mutes(key) then",
 			"or D79.Cues.Mutes(key) then",
-			"D79.Cues.Begin(scene.tier, result.floor)",
-			"D79.Cues.Begin(D79.CaptureScene.BossTier, result.floor)",
+			"D79.Cues.Begin(scene.tier)",
+			"D79.Cues.Begin(D79.CaptureScene.BossTier)",
 			"D79.Cues.Clear()",
 			"D79.Cues.Holding()", -- D80: карточка босса ждёт джингл
 			"D79.Cues.Clear(BossAct.Jingle.Skip)", -- D80: пропуск гасит джингл коротко
@@ -1601,12 +1562,10 @@ do
 		{ "«Удача!»", RR.LuckyAt, RR.Lucky, 1.8 },
 		{ "«1 из N»", RR.OneInAt, RR.OneIn * (1 + RR.Grow), 1.5 },
 		{ "«БОСС ЗОНЫ»", HH.KickerAt, HH.Kicker, 1 },
-		{ "плашка этажа", HH.At, HH.PillText + KK.PillPad.Y * 2, 1.5 },
+		{ "плашка заголовка", HH.At, HH.PillText + KK.PillPad.Y * 2, 1.5 },
 		{ "имя босса", HH.At, HH.Boss, 1.6 },
+		{ "заголовок", HH.At, HH.Size, 1.6 },
 	}
-	for floor, size in HH.Size do
-		table.insert(labels, { "заголовок " .. floor, HH.At, size, 1.6 })
-	end
 	for _, height in { 1080, 644, 540, 511, 390, 375, 360, 320 } do
 		local unit = math.max(0.4, height / 540)
 		local shift = math.max(0, math.round(bar + (TT.TopMargin - TT.TopEdge) * unit))
@@ -1623,118 +1582,13 @@ do
 			)
 		end
 		-- «1 из N» под заголовком, имя внизу — не наезжает
-		local headerBottom = math.round(HH.At * unit) + shift + HH.Size.Diamond * unit / 2
+		local headerBottom = math.round(HH.At * unit) + shift + math.max(HH.Size, HH.Boss) * unit / 2
 		local oneInTop = math.round(RR.OneInAt * unit) + shift - RR.OneIn * unit / 2
 		check(oneInTop >= headerBottom - 2, ("%d px: «1 из N» под заголовком"):format(height))
 		check(
 			math.round(RR.OneInAt * unit) + shift + RR.OneIn * (1 + RR.Grow) * unit / 2 < math.round(KK.SubAt * unit),
 			("%d px: «1 из N» выше плашек карточки"):format(height)
 		)
-	end
-end
-
-print(
-	"· плита этажа: украшения по краю, не выше ступней, вне следа ног (дизайнер 2026-12-02)"
-)
-do
-	local Vector3 = Env.roblox.Vector3
-	local FloorPlate = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.FloorPlate")
-	local PH = FloorPlate.Height
-	-- след пилота в покое: масштаб показа как в adopt (рост MonsterHeight, ширина ≤ MonsterWidth), вылет частей,
-	-- чей низ — в нижней полосе FootBand (стадов показа)
-	local function footprint(rig)
-		local size, centre = rig.Size, rig.Center
-		local fit = math.clamp(
-			math.min(
-				Show.MonsterHeight / math.max(0.5, size.Y),
-				Show.MonsterWidth / math.max(0.5, math.max(size.X, size.Z))
-			),
-			0.05,
-			9
-		)
-		local reach = 0
-		for _, part in rig.Parts do
-			local at, half = part.pivot + part.center, part.size / 2
-			if (at.Y - half.Y) * fit <= Show.FootBand then
-				local dx, dz = math.abs(at.X - centre.X) + half.X, math.abs(at.Z - centre.Z) + half.Z
-				reach = math.max(reach, math.sqrt(dx * dx + dz * dz) * fit)
-			end
-		end
-		return math.max(size.X, size.Z) * fit, reach
-	end
-	-- верх и ближняя к оси точка детали (решётка 5³ по объёму; клин — с запасом как блок)
-	local function extent(part)
-		local cf, half = part:GetAttribute("Local"), part.Size / 2
-		local topY, inner, outer = -math.huge, math.huge, 0
-		for i = -2, 2 do
-			for j = -2, 2 do
-				for k = -2, 2 do
-					local q = cf * Vector3.new(half.X * i / 2, half.Y * j / 2, half.Z * k / 2)
-					topY = math.max(topY, q.Y)
-					local dist = math.sqrt(q.X * q.X + q.Z * q.Z)
-					inner, outer = math.min(inner, dist), math.max(outer, dist)
-				end
-			end
-		end
-		return topY, inner, outer
-	end
-	-- швы и прожилки (Inlay) — целиком над верхним диском на любом радиусе плиты (проверка кода 2026-12-02)
-	for _, floor in { "Wood", "Marble" } do
-		for r = FloorPlate.Min, FloorPlate.Max + 1e-6, 0.2 do
-			local model = FloorPlate.Build(floor, r)
-			for _, part in model:GetChildren() do
-				if part:IsA("BasePart") and part.Name == "Inlay" then
-					local _, _, outer = extent(part)
-					check(
-						outer <= r - FloorPlate.Inset + 1e-3,
-						("%s r=%.1f: шов до %.2f за краем верха %.2f"):format(
-							floor,
-							r,
-							outer,
-							r - FloorPlate.Inset
-						)
-					)
-				end
-			end
-			model:Destroy()
-		end
-	end
-	for _, id in { "CanteenCamel", "CanScorpion", "DevourerVending" } do
-		local width, reach = footprint(CreatureRigs[id])
-		local r = FloorPlate.Radius(width, reach)
-		check(
-			reach <= r - FloorPlate.Inset - FloorPlate.Margin + 1e-3,
-			("%s: след ног %.2f на площадке %.2f"):format(id, reach, r - FloorPlate.Inset)
-		)
-		for _, floor in { "Wood", "Stone", "Marble", "Gold", "Mythic", "Diamond" } do
-			local model = FloorPlate.Build(floor, r)
-			for _, part in model:GetChildren() do
-				if part:IsA("BasePart") and part.Name ~= "Body" then
-					local topY, inner = extent(part)
-					local tag = ("%s × %s: %s"):format(id, floor, part.Name)
-					check(
-						topY <= PH + 1e-3,
-						("%s — верх %.2f не выше ступней %.2f"):format(tag, topY, PH)
-					)
-					if part.Name == "Rim" then
-						check(
-							topY <= PH - FloorPlate.Below + 1e-3,
-							tag .. " — верх украшения ниже ступней"
-						)
-						check(
-							inner >= reach + FloorPlate.Margin - 1e-3,
-							("%s — ближний край %.2f вне следа %.2f"):format(tag, inner, reach)
-						)
-					else
-						check(
-							part.Name == "Ring" or part.Name == "Inlay",
-							tag .. " — деталь с меткой Body/Ring/Rim/Inlay"
-						)
-					end
-				end
-			end
-			model:Destroy()
-		end
 	end
 end
 

@@ -36,7 +36,6 @@ local BattleService = require(Server.Services.BattleService)
 local BossLootService = require(Server.Services.BossLootService)
 local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
-local DevourService = require(Server.Services.DevourService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local ShopService = require(Server.Services.ShopService)
 local TimeService = require(Server.Services.TimeService)
@@ -220,15 +219,9 @@ local function finish(a: Active, reason: string)
 			return
 		end
 		setAttrs(part, "Hidden", now())
-		-- D74: боя нет — босс «съедает» существо и «отрыгивает» этаж: сервер сразу бросает редкость этажа и отдаёт
-		-- существо в руки (слот уже закреплён за ловящим — BossLootService.Reserve в начале поимки)
-		if BossService.Get(target.boss) then
-			if not DevourService.Begin(player, target.boss, target.slot) then
-				BossLootService.Release(target.boss, target.slot)
-			end
-			BossLootService.SetOpen(target.boss, true)
-		elseif BossLootService.FreeTakeAllowed() then
-			-- тестовый режим Studio: у босса нет боя — поймал, значит забрал
+		-- D74 / D101: боя нет — существо сразу в руки (слот уже закреплён за ловящим — BossLootService.Reserve в начале
+		-- поимки); редкости этажа и катсцены «съел — отрыгнул» больше нет (D101 шаг 4). Без босса — тестовый режим Studio.
+		if BossService.Get(target.boss) or BossLootService.FreeTakeAllowed() then
 			if not BossLootService.Award(target.boss, target.slot, player) then
 				BossLootService.Release(target.boss, target.slot)
 			end
@@ -286,9 +279,6 @@ local function refusal(player: any, boss: number): string?
 	end
 	if byBoss[boss] then
 		return ("Босс занят: ловит %s"):format(byBoss[boss].player.Name)
-	end
-	if DevourService.Eating(boss) then
-		return "Босс ест — подождите, пока уснёт"
 	end
 	if BattleService.Busy(boss) or not BossLootService.IsOpen(boss) then
 		return "Босс занят: дождитесь конца боя"

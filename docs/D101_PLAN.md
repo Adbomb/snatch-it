@@ -150,6 +150,12 @@
    - Удалить `FloorRarity`, `FloorRules`, `FloorPlate`, `FloorSignal*`, `DevourService`.
    - Убрать параметр `floorRarity` из реестра, профиля, дохода, авто-продажи, объявлений, сцены поимки.
    - Lune-проверки `check_throw_rules` и `check_capture_scene` — под новые правила.
+   - **Сделано 2026-12-11:** удалены `DevourService`, `Config/Devour` (катсцена «съел — отрыгнул», поза Eat, событие
+     DevourCutscene), `Shared/FloorRules`, `World/FloorPlate`, `FloorSignalController`, `check_floor_rules`; поимка у босса
+     (старый цикл) — сразу `BossLootService.Award`. `ThrowRules` без FloorWeights/RollFloor/Income/SameFloor/HasFloor,
+     `Chance(biome, luck, kind, rarity, rolled?, stage?)`, охота — только существ. Объявления — Легендарный и босс
+     (`Rarities.BossAnnounce`). Сцена поимки: ступень и цвет — по редкости особи, без плиты и плашки «… ЭТАЖ», звуки
+     без byFloor. `Config/FloorRarity` и `World/FloorSignal` остаются только башне DEV — снимаются на шаге 5.
 5. **Снять башню.** `Tower*`, `Elevator*`, `Floors/`, `FloorDna`, `ShowcasePreview`, `MonsterFloor`, `ShowcaseFloor`,
    команды DevTools, `TowerTests`, `check_tower`, `check_floor_dna`, `GameConfig.Tower`, поля башни в профиле.
    Файлы — по одному, потом папки (Rojo).

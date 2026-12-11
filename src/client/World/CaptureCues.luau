@@ -1,11 +1,11 @@
 -- Звук сцены поимки D79 по меткам (шаг 6, план docs/CAPTURE_SCENE_PLAN.md §3.4): подсказки GameConfig.Sounds.Scene
--- [ступень] — { at = метка, dt = с после неё, id, volume, stop? = метка обрыва, byFloor? = { этаж = id } } — звучат,
+-- [ступень] — { at = метка, dt = с после неё, id, volume, stop? = метка обрыва } — звучат,
 -- когда показ доходит до метки сцены (Shared/CaptureScene.Timeline / Order), а не по времени от удара: длина ступени,
 -- замедление и остановка кадра синхрон не ломают. Дорожки v5 первого акта в новой сцене не играют (ThrowController),
 -- второй акт — дорожка ShowBoss и подсказки ступени Boss.
---   Plan(tier, floor)  — подсказки ступени по порядку (чистая функция): метка, dt, якорь, задержка от якоря, id (этаж —
---                        byFloor), громкость, обрыв;
---   Begin(tier, floor) — новая сцена или второй акт (Boss): звучащее от прежней ступени затухает за SceneFade.Switch;
+--   Plan(tier)         — подсказки ступени по порядку (чистая функция): метка, dt, якорь, задержка от якоря, id,
+--                        громкость, обрыв (звуки по этажу byFloor сняты с этажами, D101 шаг 4);
+--   Begin(tier)        — новая сцена или второй акт (Boss): звучащее от прежней ступени затухает за SceneFade.Switch;
 --   Mark(mark)         — показ дошёл до метки: её подсказки (dt — в настоящем времени), обрыв звуков, чья метка обрыва
 --                        не позже неё; метки, через которые показ перескочил (пропуск касанием), отмечаются молча, а
 --                        отложенные подсказки раньше этой метки отменяются; повтор метки и чужая метка — ничего;
@@ -74,8 +74,8 @@ export type Cue = {
 	hold: boolean, -- сцена ждёт конца звука (Holding), длиннее Jingle.Max — обрезается
 }
 
--- Подсказки ступени tier (этаж floor — для byFloor) по порядку конфига; без метки, якоря или id — пропуск.
-function CaptureCues.Plan(tier: string, floor: string?): { Cue }
+-- Подсказки ступени tier по порядку конфига; без метки, якоря или id — пропуск.
+function CaptureCues.Plan(tier: string): { Cue }
 	local list = Sounds.Scene[tier]
 	local out: { Cue } = {}
 	if type(list) ~= "table" then
@@ -93,11 +93,7 @@ function CaptureCues.Plan(tier: string, floor: string?): { Cue }
 					break
 				end
 			end
-			local id = if floor
-					and type(cue.byFloor) == "table"
-					and cue.byFloor[floor]
-				then cue.byFloor[floor]
-				else cue.id
+			local id = cue.id
 			local dt = if type(cue.dt) == "number" then cue.dt else 0
 			if anchor and type(id) == "string" and id ~= "" then
 				table.insert(out, {
@@ -296,7 +292,7 @@ local function fire(s: State, cue: Cue, due: number, hold: Hold?)
 	end
 end
 
-function CaptureCues.Begin(tier: string, floor: string?)
+function CaptureCues.Begin(tier: string)
 	local was = current
 	if was then
 		release(was, Sounds.SceneFade.Switch)
@@ -308,7 +304,7 @@ function CaptureCues.Begin(tier: string, floor: string?)
 	end
 	current = {
 		tier = tier,
-		plan = CaptureCues.Plan(tier, floor),
+		plan = CaptureCues.Plan(tier),
 		marks = CaptureScene.Timeline(tier),
 		position = position,
 		order = order,
@@ -436,11 +432,6 @@ function CaptureCues.Preload(): { Sound }
 	for _, cues in Sounds.Scene do
 		for _, cue in cues do
 			add(cue.id)
-			if type(cue.byFloor) == "table" then
-				for _, id in cue.byFloor do
-					add(id)
-				end
-			end
 		end
 	end
 	return list

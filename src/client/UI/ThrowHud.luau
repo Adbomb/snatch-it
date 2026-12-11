@@ -363,7 +363,7 @@ function ThrowHud.Init(parent: Instance)
 	local H = T.Header
 	card =
 		new("Frame", { Name = "Card", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, gui)
-	header = text(card, "Header", H.Size.Gold)
+	header = text(card, "Header", H.Size)
 	kicker = text(card, "Kicker", H.Kicker)
 	headerPill = makePill(card, H.PillText)
 	pillRow = new("Frame", {
@@ -743,7 +743,7 @@ export type CardSpec = {
 	header: string?, -- крупно сверху: «ЗОЛОТОЙ ЭТАЖ!» / «НЕВОЗМОЖНО!» / имя босса; nil — без заголовка
 	headerTone: Tone?,
 	headerSize: number?, -- в пикселях кадра 540
-	headerPill: PillSpec?, -- плашка вместо заголовка (Мраморный)
+	headerPill: PillSpec?, -- плашка вместо заголовка
 	kicker: string?, -- строка над заголовком («БОСС ЗОНЫ»)
 	pills: { PillSpec }, -- внизу: редкость существа и этажа
 	name: string,
@@ -778,7 +778,7 @@ function ThrowHud.Card(spec: CardSpec?)
 	end
 	header.Visible = spec.header ~= nil
 	header.Text = spec.header or ""
-	header.TextSize = px(spec.headerSize or T.Header.Size.Gold)
+	header.TextSize = px(spec.headerSize or T.Header.Size)
 	tone(header, spec.headerTone)
 	kicker.Visible = spec.kicker ~= nil
 	kicker.Text = spec.kicker or ""

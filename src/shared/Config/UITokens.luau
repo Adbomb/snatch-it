@@ -891,48 +891,15 @@ UITokens.Throw = {
 	-- Экран выпадения (владелец 2026-11-28): сверху крупно «<РЕДКОСТЬ> ЭТАЖ!» в цвете этажа (у Мифического и
 	-- Алмазного — свои слова), под ним «1 из N»; внизу — редкость существа и этажа, имя, доход с монетой; «Новое!» —
 	-- значок у имени, а не кнопка.
-	-- Заголовок — только у Золотого и выше (Деревянный и Каменный — 85 % бросков — без него), у Мраморного — плашка
-	-- (владелец 2026-11-28). Кикер — строка над заголовком («БОСС ЗОНЫ»).
+	-- Заголовок карточки — только у босса (заголовки и плашки этажей D74 сняты, D101 шаг 4). Кикер — строка над
+	-- заголовком («БОСС ЗОНЫ»).
 	Header = {
 		At = 56,
-		Size = { Gold = 46, Mythic = 52, Diamond = 56 },
-		Words = { Mythic = "НЕВЕРОЯТНО!", Diamond = "НЕВОЗМОЖНО!" },
-		Suffix = " ЭТАЖ!",
-		Pill = { Marble = true }, -- вместо заголовка — плашка «МРАМОРНЫЙ ЭТАЖ»
+		Size = 46, -- заголовок по умолчанию
 		PillText = 22,
 		Kicker = 20,
 		KickerAt = 20,
 		Boss = 48, -- имя босса во втором акте
-	},
-	-- Цвета этажей (вспышка, лучи, свет плиты) — насыщенные; надписи — градиентом FloorText.
-	FloorColors = {
-		Wood = Color3.fromHex("D08A45"),
-		Stone = Color3.fromHex("A9B3C2"),
-		Marble = Color3.fromHex("F2EEE6"),
-		Gold = Color3.fromHex("FFB52A"),
-		Mythic = Color3.fromHex("B94CFF"),
-		Diamond = Color3.fromHex("3FD0FF"),
-	},
-	-- Надписи и плашки редкостей (ярко, с обводкой тёмным тоном того же цвета — как лестница Stud-UI): этажи и существа.
-	FloorText = {
-		Wood = { top = Color3.fromHex("F2C48C"), bottom = Color3.fromHex("B8712E"), stroke = Color3.fromHex("3A1E06") },
-		Stone = { top = Color3.fromHex("EEF1F6"), bottom = Color3.fromHex("8E98A8"), stroke = Color3.fromHex("1E2229") },
-		Marble = {
-			top = Color3.fromHex("FFFFFF"),
-			bottom = Color3.fromHex("D6CFC0"),
-			stroke = Color3.fromHex("3A342A"),
-		},
-		Gold = { top = Color3.fromHex("FFE27A"), bottom = Color3.fromHex("F5A215"), stroke = Color3.fromHex("462200") },
-		Mythic = {
-			top = Color3.fromHex("E79BFF"),
-			bottom = Color3.fromHex("9B1FE0"),
-			stroke = Color3.fromHex("2C0446"),
-		},
-		Diamond = {
-			top = Color3.fromHex("C2F8FF"),
-			bottom = Color3.fromHex("22C3FF"),
-			stroke = Color3.fromHex("032C46"),
-		},
 	},
 	RarityStroke = { -- обводка плашки редкости существа (край вкладки Stud-UI)
 		Common = Color3.fromHex("282A30"),

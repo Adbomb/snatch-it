@@ -1,10 +1,9 @@
 -- Сцена поимки D79: чистые правила показа (без Instance) для клиента и проверок; исход уже решён сервером (ThrowResult),
 -- здесь только «как показать».
---   Tier(result)        — ступень первого акта: "Common" | "Rare" | "Epic" (старшая из «существо» и «этаж»; босс в
---                         первом акте — ступень существа);
+--   Tier(result)        — ступень первого акта: "Common" | "Rare" | "Epic" по редкости особи (этаж D74 снят,
+--                         D101 шаг 4; босс в первом акте — ступень существа);
 --   BossTier            — ступень второго акта ("Boss");
---   Signal(result)      — чем красить экран: этаж или существо (цвет не ниже старшего из двух), { tier, source, key,
---                         color };
+--   Signal(result)      — чем красить экран: цвет редкости особи, { tier, source, key, color };
 --   Timeline(tier)      — метки сцены, секунды по часам сцены от удара Ловибума (у босса — от начала второго акта);
 --   Order(tier)         — те же метки по порядку;
 --   Duration(tier)      — длина сцены в настоящем времени (с остановкой кадра и замедлением);
@@ -16,13 +15,12 @@
 --                         подскок (D82 п. 8).
 -- Проверка — scripts/lune/check_capture_scene.luau.
 -- Зависит от Config/Throw (Show.Scene, Show.Capture, Show.BossAct), Config/CaptureVfx (Grade), Config/Rarities,
--- Config/FloorRarity, Config/UITokens (цвета ступеней, слои раскрытия), Config/GameConfig (Sounds.Scene — джингл
+-- Config/UITokens (цвета ступеней, слои раскрытия), Config/GameConfig (Sounds.Scene — джингл
 -- босса, D80), Config/CreatureRigs (скелет существа для жеста).
 
 local Config = script.Parent.Config
 local CaptureVfx = require(Config.CaptureVfx)
 local CreatureRigs = require(Config.CreatureRigs) :: any
-local FloorRarity = require(Config.FloorRarity)
 local GameConfig = require(Config.GameConfig)
 local Rarities = require(Config.Rarities)
 local Throw = require(Config.Throw)
@@ -37,11 +35,7 @@ CaptureScene.BossTier = "Boss"
 -- Ступени первого акта от тихой к эпичной.
 CaptureScene.Tiers = { "Common", "Rare", "Epic" }
 
-local function rank(tier: string): number
-	return table.find(CaptureScene.Tiers, tier) or 1
-end
-
--- Ступень одного признака: существо (kind = "Creatures") или этаж (kind = "Floors").
+-- Ступень по редкости особи (состав ступеней — Scene.Tiers.*.Creatures).
 local function tierOf(kind: string, key: string): string
 	for i = #CaptureScene.Tiers, 2, -1 do
 		local name = CaptureScene.Tiers[i]
@@ -53,34 +47,22 @@ local function tierOf(kind: string, key: string): string
 	return "Common"
 end
 
-local function keysOf(result: any): (string, string)
+local function rarityOf(result: any): string
 	local rarity = if type(result) == "table" and type(result.rarity) == "string" then result.rarity else nil
-	local floor = if type(result) == "table" and type(result.floor) == "string" then result.floor else nil
-	rarity = Rarities.Normalize(rarity) -- D101: 4 редкости; Secret старых данных — Легендарный, мусор — Common
-	if floor == nil or table.find(FloorRarity.Order, floor) == nil then
-		floor = FloorRarity.Default
-	end
-	return rarity :: string, floor :: string
+	return Rarities.Normalize(rarity) -- D101: 4 редкости; Secret старых данных — Легендарный, мусор — Common
 end
 
--- Ступень первого акта по результату броска (поля ThrowResult: rarity, floor). Мусор на входе — Common.
+-- Ступень первого акта по результату броска (поле ThrowResult.rarity — редкость особи). Мусор на входе — Common.
 function CaptureScene.Tier(result: any): string
-	local rarity, floor = keysOf(result)
-	local a, b = tierOf("Creatures", rarity), tierOf("Floors", floor)
-	return if rank(a) >= rank(b) then a else b
+	return tierOf("Creatures", rarityOf(result))
 end
 
--- Источник цвета: старший из «существо» и «этаж»; при равных — этаж (как прежний показ). Ступень Common почти
--- бесцветна — светло-серый Common лестницы Stud-UI.
+-- Цвет сцены — цвет редкости особи. Ступень Common почти бесцветна — светло-серый Common лестницы Stud-UI.
 function CaptureScene.Signal(result: any): { tier: string, source: string, key: string, color: Color3 }
-	local rarity, floor = keysOf(result)
-	local a, b = tierOf("Creatures", rarity), tierOf("Floors", floor)
-	local tier = if rank(a) >= rank(b) then a else b
+	local rarity = rarityOf(result)
+	local tier = tierOf("Creatures", rarity)
 	if tier == "Common" then
 		return { tier = tier, source = "none", key = "Common", color = UITokens.Rarity.Common.top }
-	end
-	if rank(b) >= rank(a) then
-		return { tier = tier, source = "floor", key = floor, color = UITokens.Throw.FloorColors[floor] }
 	end
 	return { tier = tier, source = "creature", key = rarity, color = UITokens.RarityColor(rarity) }
 end

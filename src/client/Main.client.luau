@@ -48,5 +48,4 @@ require(Controllers:WaitForChild("MuseumCameraController")).Init()
 -- музей-небоскрёб (этап B, режим башни DEV): убранство башен по уровням детализации и окно лифта; без башен в мире
 -- (обычная игра) ничего не строят
 require(Controllers:WaitForChild("TowerController")).Init()
-require(Controllers:WaitForChild("FloorSignalController")).Init() -- D74: сигналы редкости этажей
 require(Controllers:WaitForChild("ElevatorController")).Init()
