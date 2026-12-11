@@ -2717,7 +2717,7 @@ test(
 		local corridor = Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(1) - 40)
 		A:MoveTo(corridor)
 		local uidA = carry(ctx, A)
-		local safe = MapLayout.Spawn.position + Vector3.new(20, 3, 20)
+		local safe = MapLayout.Spawn.position + Vector3.new(20, 3, -20)
 		B:MoveTo(safe)
 		local uidB = carry(ctx, B)
 		local bPosition = B.Character.PrimaryPart.Position
@@ -5835,7 +5835,7 @@ test(
 		local corridor = Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(4) - 40)
 		A:MoveTo(corridor)
 		local uidA = carry(ctx, A, pick.Heavy)
-		B:MoveTo(MapLayout.Spawn.position + Vector3.new(20, 3, 20))
+		B:MoveTo(MapLayout.Spawn.position + Vector3.new(20, 3, -20))
 		local uidB = carry(ctx, B, pick.Light)
 		local day = GameTime.At(GameConfig.Time.Epoch)
 		local nightState = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength)

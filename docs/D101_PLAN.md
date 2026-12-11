@@ -141,6 +141,11 @@
      зоны защиты D52 (двор, галереи, пандусы), путь вора (`TheftService`), камера музея (`MuseumCameraController`).
    - **3.4** — площадь 466 × 145, шаг 90 (`MapLayout`), лавки, появление; снять D48 (`MuseumD48`, `Models/MuseumD48`,
      модули Pack3_d48) — файлы по одному.
+   - **3.4 сделано 2026-12-11:** `MapLayout` — фасады на z 80, x 180/90/0/−90/−180 (`MapLayout.PlotXs`), Safe Zone
+     ±233 × 145, лавки ±124, появление (0, 52), качалка двора на 4 дальше от оси; деревья — в просветах между музеями.
+     Сняты `World/MuseumVisual`, `World/Models/MuseumD48`, `Config/MuseumLayout`, `scripts/d48_to_luau.py`, пачка
+     Pack3_d48 из `models_to_luau.py`; клиент хранилища — только окна терминала; Lune `check_museum_layout` и
+     `check_defense` — по `MuseumLayoutB`. Карта 5046 частей.
 4. **Снять редкость этажа.**
    - Удалить `FloorRarity`, `FloorRules`, `FloorPlate`, `FloorSignal*`, `DevourService`.
    - Убрать параметр `floorRarity` из реестра, профиля, дохода, авто-продажи, объявлений, сцены поимки.

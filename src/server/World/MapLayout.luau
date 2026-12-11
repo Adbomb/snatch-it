@@ -25,7 +25,8 @@ MapLayout.Heights = {
 }
 
 -- Безопасная зона: от входа в коридор (z = 0) до дальней стены; коридор уровней — полоса ±CorridorHalf.
-MapLayout.SafeZone = { halfX = 183, back = 131 }
+-- D101 §8.4: 466 × 145 — пять музеев Б (69 × 67 с крыльцом) с шагом 90, фасады на z = 80.
+MapLayout.SafeZone = { halfX = 233, back = 145 }
 MapLayout.CorridorHalf = 92
 
 -- Обрывы (D36): земля 30 с травой поверху; у безопасной зоны сзади и по бокам — уступом: нижняя терраса
@@ -40,9 +41,11 @@ MapLayout.Cliff = {
 	lip = 1, -- трава нависает над гранью обрыва
 }
 
--- Участки: центр музея (44 × 44, вход в -Z) — PlotCFrame. Участок 1 — по +X (левая рука игрока).
-local PLOT_XS = { 150, 75, 0, -75, -150 }
-local PLOT_Z = 100
+-- Участки: начало музея Б (середина фасада на земле, вход в -Z; Config/MuseumLayoutB) — PlotCFrame. Шаг 90 (D101
+-- §8.4); участок 1 — по +X (левая рука игрока).
+local PLOT_XS = { 180, 90, 0, -90, -180 }
+local PLOT_Z = 80
+MapLayout.PlotXs = PLOT_XS
 assert(
 	#PLOT_XS == GameConfig.World.PlotCount,
 	"MapLayout: число участков не совпадает с GameConfig.World.PlotCount"
@@ -52,21 +55,22 @@ function MapLayout.PlotCFrame(index: number): CFrame
 	return CFrame.new(PLOT_XS[index], 0, PLOT_Z)
 end
 
--- Поле качалки и табличка «Улучшение» — в координатах участка (x — от центра музея, z < -22 — перед фасадом).
+-- Поле качалки и табличка «Улучшение» — в координатах участка (x — от оси музея, z < -13 — перед статуями у крыльца).
 MapLayout.PlotYard = {
-	field = Vector2.new(20, -32),
-	sign = Vector2.new(7, -30),
+	field = Vector2.new(24, -32), -- D101: на 4 дальше от оси — табличка центрального участка не у точки появления (0, 52)
+	sign = Vector2.new(11, -30),
 }
 
--- Лавки у переднего края по бокам от входа в коридор, лицом к полю (D41: павильоны World/Models/Shops).
+-- Лавки у переднего края по бокам от входа в коридор, лицом к полю (D41: павильоны World/Models/Shops; D101 §8.4 —
+-- на ±124).
 MapLayout.Shops = {
-	{ title = "Аура", position = Vector3.new(MapLayout.CorridorHalf + 4, 0, 24) },
-	{ title = "Продажа", position = Vector3.new(-MapLayout.CorridorHalf - 4, 0, 24) },
+	{ title = "Аура", position = Vector3.new(124, 0, 24) },
+	{ title = "Продажа", position = Vector3.new(-124, 0, 24) },
 }
 MapLayout.ShopScale = 1.45 -- павильоны World/Models/Shops крупнее в 1.45 раза: видны от точки появления (D41)
 
 -- Точка появления посередине поля, лицом к музеям.
-MapLayout.Spawn = { position = Vector3.new(0, MapLayout.Heights.Ground, 40), size = Vector3.new(8, 0.4, 8) }
+MapLayout.Spawn = { position = Vector3.new(0, MapLayout.Heights.Ground, 52), size = Vector3.new(8, 0.4, 8) } -- D101 §8.4
 
 -- Полоса броска вдаль (D75): вдоль края обрыва у входа в коридор, между спусками; площадки нет. Игрок на полосе
 -- (|x| ≤ halfX, z от края обрыва до z1) видит шкалу и бросает; сервер проверяет то же место (InThrowEdge).

@@ -1,5 +1,5 @@
--- Цвета участков-музеев: акцент у каждого участка свой (поле качалки, D36). Здание музея — D48-C
--- (World/MuseumVisual, World/Models/MuseumD48). Ни от чего не зависит.
+-- Цвета участков-музеев: акцент у каждого участка свой (поле качалки, D36). Здание музея — музей Б D101
+-- (World/Models/MuseumB). Ни от чего не зависит.
 
 local function hex(code: string): Color3
 	return Color3.fromHex(code)

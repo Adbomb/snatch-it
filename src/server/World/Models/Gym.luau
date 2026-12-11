@@ -54,7 +54,8 @@ end
 function Gym.SignPost(): { ModelBuilder.Brick }
 	local bottom = Gym.SignHeight - Gym.SignBoard.Y / 2
 	return {
-		B(Vector3.new(1, bottom, 1), Vector3.new(0, bottom / 2, 0.6), Palette.Black),
+		-- столб утоплен в основание на 0.25: низ не в одной плоскости с низом основания (FaceCheck)
+		B(Vector3.new(1, bottom - 0.25, 1), Vector3.new(0, (bottom + 0.25) / 2, 0.6), Palette.Black),
 		B(Vector3.new(2.4, 0.5, 2.4), Vector3.new(0, 0.25, 0.6), Palette.Black),
 	}
 end

@@ -188,21 +188,15 @@ end
 GameConfig.Museum = {
 	SlotsByLevel = slotsByLevel,
 	MaxSlots = MUSEUM_SLOTS.Max,
-	ShowcaseSize = Vector3.new(5, 3, 5),
 	DisplayDistance = 6.5, -- радиус подсказок у постамента: соседний в нише — 7.0 от прохода (не перехватит)
 	ChestSize = Vector3.new(4, 3, 3),
 	ChestDistance = 10, -- радиус подсказки «В инвентарь» на сундуке
 	RotateStep = 45, -- градусов за одно «Повернуть»
 	MoveSelectTimeout = 15, -- секунд, через которые выбор «Переставить» отменяется
-	-- Графика здания (World/MuseumVisual): "Parts" — временная Part-версия; "Mesh" — модули Blender пачки Pack3_d48
-	-- по MeshId из World/MeshModels. У модуля без MeshId — Part-версия, стены и столкновения одинаковы.
-	Visual = "Parts",
-	-- Хранилище только владельцу (D48-C, Services/VaultService): проверка объёма, куда выставлять чужого (от портала
-	-- павильона наружу и над полом), высота барьера в портале, подсказки терминала и центра безопасности.
+	-- Хранилище только владельцу (D48-C, Services/VaultService; D101 — под задним корпусом музея Б): проверка объёма,
+	-- высота барьера в двери под пандусом, подсказки терминала и центра безопасности (выход — MuseumLayoutB.Plot).
 	Vault = {
 		CheckSeconds = 0.25,
-		ExitDistance = 3,
-		ExitHeight = 3,
 		BarrierHeight = 9.6, -- весь проём двери под пандусом (MuseumLayoutB.Ramp.Door.Height 9.6)
 		PromptDistance = 7,
 		OpensPerSecond = 2,
@@ -210,7 +204,7 @@ GameConfig.Museum = {
 	},
 }
 
--- Модели из Blender (World/MeshBuilder): гантели (D34) и, после импорта, модули музея D48 (World/MuseumVisual).
+-- Модели из Blender (World/MeshBuilder): гантели (D34).
 GameConfig.Models = {
 	GlassTransparency = 0.35, -- стекло и кристаллы (то же число в scripts/blender/lego.py для превью)
 	AccentDarken = 0.45, -- тёмный оттенок цвета участка (роль AccentDark: крыша, купол)

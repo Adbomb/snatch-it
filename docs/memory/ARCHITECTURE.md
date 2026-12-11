@@ -416,9 +416,8 @@
   Клиент `DefenseController`: окно «Защита» (вкладки «Защита» / «Взлом»), расстановка по образцу (зелёный/красный,
   те же правила; над панелью образец замирает, на телефоне идёт за касанием, начатым по миру), атрибут игрока
   PlacingDefense; участок отдаёт оси атрибутом `FloorOrigin`. Числа — `UITokens.Defense`.
-  D48-C: зоны расстановки — `GameConfig.Defense.Hall` Allowed / Forbidden / GalleryForbidden (из `Config/MuseumLayout`,
-  боковые проходы вдоль павильона и за ним), лазеры «Вход» и «Галерея» поперёк дорожки; «в музее» — зал и (с уровня
-  `Defense.Galleries.Level`) галереи; робот бьёт, только если видит вора (луч до него не задевает Building и
+  Музей Б (D101): зоны расстановки — `GameConfig.Defense.Hall` Allowed / Forbidden (из `MuseumLayoutB.Plot`: двор у
+  главного пьедестала, за ним, у пандусов), лазеры «Вход» и «Галерея» поперёк двора; «в музее» — `Plot.Inside`; робот бьёт, только если видит вора (луч до него не задевает Building и
   Showcases участка). Модели устройств — Part-версия в палитре D48, детали Glow — цвет состояния (`Defense.States`).
 - Табличка места (D50): `World/Plaque` — плашка на лицевой грани постамента (`Plaque.Parts` — размеры и смещения,
   их же считает `check_museum_layout`) и у свободного места голограмма-куб (теги Spin и Bob, анимирует
@@ -759,16 +758,12 @@
   (`TimeService.SkipTo` разрешён и тут), `/exit`, `/help`. `Main`: на тестовом сервере чужих кикает, владельцу —
   `PlayerSession.Join(player, { mock = true, veteran = true })`: профиль `ProfileStore.Mock`, журнал Transfers в
   памяти — в DataStore ничего не пишется. `BossService.ClosedAllowed` = Studio+DevMode или тестовый сервер.
-- Участок (D35, музей D48-C): `PartBuilder.BuildPlot` — постоянные части: невидимая точка `Floor` (OwnerTag, свет
-  зала и галерей), 20 мест `Showcase_n` (тумба 5 × 3 × 5 — она же столкновение постамента и опора экспоната, лицом в
-  проход; дочерние `Top` — верх-индикатор: стекло — свободно, золото — занято, серый — закрыто; `Lamp` — SpotLight
-  презентации и подсветки ниши; атрибуты Slot, Occupied, Open, Zone, UnlockLevel), `Chest` (x −9), двор: GymField,
-  SignPost, UpgradeBoard. `PartBuilder.SetLevel` (из `PlotService.ShowLevel`) — здание уровня (`World/MuseumVisual`),
-  места: без постамента на уровне — вне мира (Parent nil), открыты — `GameConfig.Museum.SlotsByLevel`
-  (max(6, 2 × уровень)); атрибут участка MuseumLevel. `PlotService.ShowDumbbell` — огромная гантель уровня владельца.
-- Музей D48-C: раскладка — `Config/MuseumLayout` (генерирует `scripts/d48_to_luau.py` из `d48c_layout.py` и
-  `mesh_placement.json`: места, зал, галереи, павильон, лестница, хранилище, лазеры, зоны защиты, модули по уровням).
-  **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
+- Участок (D35, музей Б D101): `PartBuilder.BuildPlot` — постоянные части: невидимая точка `Floor` (OwnerTag),
+  здание `MuseumB.BuildBuilding`, 20 мест `Showcase_n` (невидимое столкновение размером постамента; дочерние `Top` —
+  верх-индикатор, `Lamp` — SpotLight; атрибуты Slot, Occupied, Open, Zone, UnlockLevel, Reach), `Chest`, двор: GymField,
+  SignPost. `PartBuilder.SetLevel` (из `PlotService.ShowLevel`) — открыты места с `slot ≤ GameConfig.Museum.SlotsByLevel`;
+  атрибут участка MuseumLevel. Участки — `MapLayout.PlotXs` (шаг 90), фасады на z 80. `PlotService.ShowDumbbell` — огромная гантель уровня владельца.
+- **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
   в осях музея (начало — середина фасада на земле, вход в −z); `World/MuseumBKit` — меши набора отделки (генерирует
   `scripts/museum_b_to_luau.py`; неподвижная отделка — в осях музея, повторяемые — вокруг своего начала, без поворота
   FLIP); `World/Models/MuseumB.Build(origin, parent, {owner, exhibits})` — корпус Part с collide, меши без столкновений.
@@ -777,12 +772,8 @@
   `Reach` — на столько дальше работают подсказки и проверки), вид — `MuseumB.DressPlace` (папка Dress), табличка —
   `Plaque.Write` с местом на пюпитре; `MuseumLayoutB.Plot` — хранилище, лестница, дверь, лазеры, зоны защиты в осях
   участка (пол 1-го этажа); статуи у крыльца — `PlotService.BuildStatues` после `ItemFactory.Preload`.
-  `World/Models/MuseumD48` — временная Part-версия модулей с теми же именами и осями, что модули Blender; кирпич
-  `collide = true` — оболочка (пол, стены, ступени, тумбы), она строится всегда. `World/MuseumVisual` ставит модули:
-  `GameConfig.Museum.Visual` "Parts" — кирпичи; "Mesh" — меши (`MeshBuilder`) при наличии MeshId, оболочка тогда
-  невидима (столкновения те же), без MeshId — Part-версия с предупреждением. Детали вида модулей хранилища — шаблон
-  `ReplicatedStorage.MuseumVisual.VaultDecor` (оси участка), его копирует к себе только клиент владельца.
-- Хранилище (D48-C): `Services/VaultService` — барьер в портале павильона (группа VaultBarrier_<участок>), персонаж
+  Музей D48-C снят на шаге 3.4 (`MuseumVisual`, `Models/MuseumD48`, `Config/MuseumLayout` удалены).
+- Хранилище (D48-C; D101 — под задним корпусом, дверь в торце левого пандуса): `Services/VaultService` — барьер в двери (группа VaultBarrier_<участок>), персонаж
   владельца — VaultOwner_<участок> (с барьером своего участка не сталкивается); раз в 0.25 с чужого в объёме хранилища
   или павильона переносит к порталу; подсказки терминала и центра безопасности → `Remotes.OpenWindow` после проверки
   владельца и расстояния. В плите травы — проёмы под хранилищами, Terrain-вода вырезана по объёму хранилища на сетке

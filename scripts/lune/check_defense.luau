@@ -11,7 +11,7 @@ local Env = require("./env")
 
 local Vector3 = Env.roblox.Vector3
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
-local MuseumLayout = Env.Require("ReplicatedStorage.Shared.Config.MuseumLayout")
+local MuseumLayoutB = Env.Require("ReplicatedStorage.Shared.Config.MuseumLayoutB")
 local DefenseRules = Env.Require("ReplicatedStorage.Shared.DefenseRules")
 
 local failed, passed = 0, 0
@@ -112,41 +112,43 @@ do
 end
 
 print(
-	"Где ставить (оси участка, постаменты и сундук — Config/MuseumLayout, D48-C):"
+	"Где ставить (оси участка, постаменты и сундук — Config/MuseumLayoutB, музей Б D101):"
 )
 do
 	local showcases = {}
-	for _, place in MuseumLayout.Places do
-		if place.slot <= GameConfig.Museum.SlotsByLevel[1] then
+	for _, place in MuseumLayoutB.Places do
+		if place.unlock <= 1 then
 			table.insert(showcases, place.center)
 		end
 	end
-	local chest = MuseumLayout.Chest.Center
-	local function spot(x, z, others, galleries)
-		return DefenseRules.CheckFreeSpot(cfg, Vector3.new(x, 0, z), showcases, chest, others or {}, galleries)
+	local chest = MuseumLayoutB.Plot.Chest.Center
+	local function spot(x, z, others)
+		return DefenseRules.CheckFreeSpot(cfg, Vector3.new(x, 0, z), showcases, chest, others or {})
 	end
-	check(spot(7, 5) == nil, "боковой проход у павильона — можно")
-	check(spot(0, 17) == nil, "за павильоном — можно") -- C.2: павильон до z 14.6, задний проход 15.2…18.8
-	check(spot(0, 0) ~= nil and spot(0, 7) ~= nil, "на дорожке и в павильоне — нельзя")
-	check(spot(5, -1) ~= nil, "у открытой двери сейфа — нельзя")
-	check(spot(-14, 18) ~= nil, "угол у ниши — нельзя (постамент или урна)")
-	check(spot(13, -8, nil, true) ~= nil and spot(22, 0, nil, true) ~= nil, "у арки и в галерее — нельзя")
-	check(spot(13.4, -2) ~= nil and spot(-13.4, 10.2) ~= nil, "на постаменте — нельзя")
-	check(spot(0, -9) ~= nil, "во входном коридоре — нельзя")
-	check(spot(-12, -9) ~= nil, "у сундука — нельзя")
 	check(
-		spot(17, 5) ~= nil and spot(0, 25) ~= nil and spot(0, -14) ~= nil,
+		spot(-14, 16) == nil and spot(14, 30) == nil,
+		"двор у главного пьедестала — можно"
+	)
+	check(spot(0, 40) == nil, "за пьедесталом — можно")
+	check(spot(-22, 43) == nil, "у левого пандуса — можно")
+	check(
+		spot(0, 5) ~= nil and spot(0, 20) ~= nil,
+		"на ковре и на ступени пьедестала — нельзя"
+	)
+	check(spot(14, 23) ~= nil and spot(15.5, 40) ~= nil, "у скамейки и кадки — нельзя")
+	check(spot(-30, 43) ~= nil, "у двери хранилища — нельзя")
+	check(spot(-25, 10) ~= nil, "в боковом проходе у мест — нельзя")
+	check(spot(-26.1, 35.4) ~= nil, "на постаменте — нельзя")
+	check(spot(-10.5, 8) ~= nil, "у сундука — нельзя")
+	check(
+		spot(40, 20) ~= nil and spot(0, -5) ~= nil and spot(0, 70) ~= nil,
 		"за стенами и снаружи — нельзя"
 	)
 	check(
-		spot(7, 5, { Vector3.new(9, 0, 5) }) ~= nil,
+		spot(-14, 16, { Vector3.new(-14, 0, 18) }) ~= nil,
 		"вплотную к другому устройству — нельзя"
 	)
 	check(spot(0 / 0, 5) ~= nil, "NaN — нельзя")
-	check(
-		spot(-7, 5) == nil and spot(3, 16) == nil,
-		"свободные места есть и в проходах, и за павильоном"
-	)
 end
 
 print("Фиксированные места, взлом, списание:")
@@ -211,8 +213,14 @@ do
 	local zone = function(from: Vector3?, to: Vector3): boolean
 		return DefenseRules.ZoneHit(center, 2, 4, from, to)
 	end
-	check(zone(Vector3.new(7, 3, -6), Vector3.new(7, 3, 2)), "пробежал по полу через ловушку — касание")
-	check(zone(nil, Vector3.new(7, 3, -1)) and not zone(nil, Vector3.new(7, 7, -1)), "точка: внутри низко — да, высоко — нет")
+	check(
+		zone(Vector3.new(7, 3, -6), Vector3.new(7, 3, 2)),
+		"пробежал по полу через ловушку — касание"
+	)
+	check(
+		zone(nil, Vector3.new(7, 3, -1)) and not zone(nil, Vector3.new(7, 7, -1)),
+		"точка: внутри низко — да, высоко — нет"
+	)
 	check(
 		not zone(Vector3.new(7, 3, -6), Vector3.new(7, 9, -2)) and not zone(Vector3.new(7, 9, -2), Vector3.new(7, 3, 2)),
 		"прыжок: проверка в воздухе над ловушкой — перелёт, не касание (ни на подъёме, ни на спуске)"
@@ -221,9 +229,15 @@ do
 		not zone(Vector3.new(7, 3, -9), Vector3.new(7, 9, -5)) and zone(Vector3.new(7, 9, -5), Vector3.new(7, 3, -1)),
 		"приземлился прямо в ловушку — касание"
 	)
-	check(not zone(Vector3.new(10, 3, -6), Vector3.new(10, 3, 2)), "прошёл в 3 ст. сбоку — не касание")
+	check(
+		not zone(Vector3.new(10, 3, -6), Vector3.new(10, 3, 2)),
+		"прошёл в 3 ст. сбоку — не касание"
+	)
 	check(zone(Vector3.new(7, 3, -2), Vector3.new(7, 3, -2)), "стоит в ловушке — касание")
-	check(not zone(Vector3.new(7, 6, -12), Vector3.new(7, 6, 12)), "телепорт высоко над ловушкой — не касание")
+	check(
+		not zone(Vector3.new(7, 6, -12), Vector3.new(7, 6, 12)),
+		"телепорт высоко над ловушкой — не касание"
+	)
 	-- лазер: прыжок над лучом (на отрезке пересечения выше y + LaserHeight) — не касание
 	local top = laser.y + cfg.LaserHeight
 	check(
@@ -324,7 +338,8 @@ do
 		"на музей уровня 2 устройства уровней 1 и 3 не ставятся (причина — другой уровень)"
 	)
 	check(
-		DefenseRules.CanInstall(cfg, "Door", "Preparation", 2, {}, 0, 0) == "Сначала купите это устройство",
+		DefenseRules.CanInstall(cfg, "Door", "Preparation", 2, {}, 0, 0)
+			== "Сначала купите это устройство",
 		"нет устройства никакого уровня — «сначала купите»"
 	)
 	check(
@@ -335,7 +350,10 @@ do
 		not DefenseRules.Take(owned, "Trap", 2) and owned.Trap.L1 == 1 and owned.Trap.L3 == 1,
 		"списать устройство другого уровня нельзя"
 	)
-	check(DefenseRules.Take(owned, "Trap", 1) and owned.Trap.L1 == nil, "последнее списано — ключ уровня убран")
+	check(
+		DefenseRules.Take(owned, "Trap", 1) and owned.Trap.L1 == nil,
+		"последнее списано — ключ уровня убран"
+	)
 	local stale = DefenseRules.Stale({ Trap = { L1 = 2, L5 = 1, L4 = 3 }, Door = { L4 = 1 }, Laser = {} }, 4)
 	check(
 		#stale.Trap == 2
@@ -347,7 +365,10 @@ do
 		"список прежних уровней: без своего уровня, по возрастанию"
 	)
 	local at = DefenseRules.StockAt({ Trap = { L1 = 2, L4 = 3 }, Door = { L4 = 1 }, Robot = { L2 = 1 } }, 4)
-	check(at.Trap == 3 and at.Door == 1 and at.Robot == nil, "запас музея этого уровня: вид → количество")
+	check(
+		at.Trap == 3 and at.Door == 1 and at.Robot == nil,
+		"запас музея этого уровня: вид → количество"
+	)
 
 	-- миграция прежнего формата: сохранённый уровень музея игрока (не обязательно 1), ничего не теряется
 	for _, level in { 1, 3, 7, 10 } do
@@ -368,12 +389,16 @@ do
 				and old.hacks.L2 == 1
 				and old.installed.Door.cycle == 12
 				and old.installed.Door.level == level,
-			("прежний формат → музей уровня %d: количества сохранены, взлом не тронут"):format(level)
+			("прежний формат → музей уровня %d: количества сохранены, взлом не тронут"):format(
+				level
+			)
 		)
 		local again = DefenseRules.Normalize(old, if level < 10 then level + 1 else 1)
 		check(
 			again == 0 and old.owned.Trap[key] == 2 and old.installed.Door.level == level,
-			("повторная проверка (уровень музея уже другой) ничего не переносит: уровень %d"):format(level)
+			("повторная проверка (уровень музея уже другой) ничего не переносит: уровень %d"):format(
+				level
+			)
 		)
 	end
 	local mixed = { owned = { Trap = { L2 = 1, L11 = 5, junk = 2, L3 = 0 }, Bomb = 4, Robot = "x" } }

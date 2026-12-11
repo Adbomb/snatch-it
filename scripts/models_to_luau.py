@@ -11,10 +11,10 @@ import json
 import os
 import re
 
-# Музей D48-C (Pack3_d48) и защита (Pack4_d48_defense) — только когда владелец импортировал FBX и есть meshids
-# (docs/D48_INTEGRATION.md §10); до этого игра показывает Part-версию (World/MuseumVisual).
+# Защита (Pack4_d48_defense) — только когда владелец импортировал FBX и есть meshids (docs/D48_INTEGRATION.md §10).
+# Пачка музея D48 (Pack3_d48) снята с музеем D48 (D101: здание — музей Б, World/Models/MuseumB + MuseumBKit).
 PACKS = ["Pack1_dumbbells"]
-OPTIONAL_PACKS = ["Pack3_d48", "Pack4_d48_defense"]
+OPTIONAL_PACKS = ["Pack4_d48_defense"]
 OUT = os.path.join("src", "server", "World", "MeshModels.luau")
 
 

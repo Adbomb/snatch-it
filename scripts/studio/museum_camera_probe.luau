@@ -9,7 +9,7 @@
 
 local P = game:GetService("Players").LocalPlayer
 local RS = game:GetService("RunService")
-local L = require(game:GetService("ReplicatedStorage").Shared.Config.MuseumLayout)
+local L = require(game:GetService("ReplicatedStorage").Shared.Config.MuseumLayoutB)
 local plot
 for _, p in workspace.World.Plots:GetChildren() do
 	if p:GetAttribute("OwnerUserId") == P.UserId then
@@ -108,7 +108,7 @@ local function blockers(a, c, skip, withExhibits)
 end
 local function sideOf(pos)
 	local x = o:PointToObjectSpace(pos).X
-	return if x > L.Hall.HalfWidth then 1 elseif x < -L.Hall.HalfWidth then -1 else 0
+	return if x > L.Size.CourtX then 1 elseif x < -L.Size.CourtX then -1 else 0
 end
 -- места: тумба + экспонат над ней
 local columns = {}

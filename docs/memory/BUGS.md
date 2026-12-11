@@ -563,9 +563,6 @@ ojo-serve.ps1`).
   перед мордой) — прямо перед драконом залпа нет; бойца ставить по диагонали (FightTest 10 - - -30 34).
 - ProximityPrompt:InputHoldBegin из MCP-клиента срабатывает только у клиента (Triggered), до сервера не доходит.
 - Studio без фокуса рисует 15 к/с: FPS и разницу «с аурой / без» так не измерить (кадр 66.7 мс в обоих случаях).
-- `Config/MuseumLayout` — генерируемый (`scripts/d48_to_luau.py` из `scripts/blender/d48c_layout.py`): правка руками
-  теряется при пересборке и расходится с зонами защиты (они считаются от тех же чисел). Менять источник, затем
-  `python scripts/d48_to_luau.py` и `--check`.
 
 ## Загрузка ассетов и доработка C.2 (2026-11-15)
 - `ContentProvider:PreloadAsync` из LocalScript игры даёт верные статусы (Success у рабочих карт); Failure у рабочих
@@ -590,9 +587,8 @@ ojo-serve.ps1`).
 - `UserGameSettings.SavedQualityLevel` в этой Studio — QualityLevel1 (ручная, самая низкая графика): при ней мир
   «плоский» независимо от загрузки. Не менять — настройка игрока. `settings().Rendering.QualityLevel` в Studio на
   объём памяти текстур не влияет (89 MB при Level01 и Automatic) — слабое устройство так не проверить.
-- Модули музея (D48) идут цепочкой: `scripts/blender/d48_final.py` placements → `assets/concepts/d48/c2/
-  mesh_placement.json` → `scripts/d48_to_luau.py` → `Config/MuseumLayout.Modules` → `World/Models/MuseumD48`.
-  Убирать модуль — во всех звеньях (как стойку D48_Stand на этапе C.2).
+- `World/MuseumBKit` — генерируемый (`scripts/museum_b_to_luau.py` из `museum_b_kit.json` + meshids): правку делать в
+  `scripts/blender/museum_b_kit.py`, затем пересобрать. (Цепочка D48 `d48_to_luau.py` снята на шаге D101 3.4.)
 - Задержка репликации Studio (`settings().Network.IncomingReplicationLag`) — после проверки вернуть 0.
 - Studio Play: DataStore не пишется («StudioAccessToApisNotAllowed»), профиль игрока в Studio живёт только в памяти —
   проверочные команды DevTools (сила, обучение, монеты, улучшение гантели) ничего не сохраняют.

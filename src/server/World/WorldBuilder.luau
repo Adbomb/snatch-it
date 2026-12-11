@@ -292,7 +292,12 @@ local function buildCliffs(parent: Instance)
 	-- Деревья: на задней террасе — в просветах между музеями и по углам, на боковых террасах, на плато у края.
 	local trees: { { pos: Vector3, size: string } } = {}
 	local terrace = LO + c.lowGrass
-	for _, x in { -165, -112, -37, 37, 112, 165 } do
+	local xs = MapLayout.PlotXs
+	local gaps = { -(SX - 9), SX - 9 } -- по углам и в просветах между музеями
+	for i = 1, #xs - 1 do
+		table.insert(gaps, (xs[i] + xs[i + 1]) / 2)
+	end
+	for _, x in gaps do
 		table.insert(trees, { pos = Vector3.new(x, terrace, SZ + D / 2), size = "M" })
 	end
 	for _, s in { -1, 1 } do
@@ -303,7 +308,7 @@ local function buildCliffs(parent: Instance)
 			table.insert(trees, { pos = Vector3.new(s * (SX + D + 9), HI + c.grass, z), size = "L" })
 		end
 	end
-	for _, x in { -150, -75, 0, 75, 150 } do
+	for _, x in xs do
 		table.insert(trees, { pos = Vector3.new(x + 20, HI + c.grass, SZ + D + 10), size = "L" })
 	end
 	for i, tree in trees do

@@ -775,11 +775,6 @@ UITokens.Tutorial = {
 	Marker = 56,
 }
 
-UITokens.Museum = {
-	ScannerOwner = Color3.fromHex("4CE07A"), -- свой музей: проход открыт
-	ScannerIdle = Color3.fromHex("39E1FF"), -- чужой: решётка закрыта
-}
-
 UITokens.Pvp = {
 	Button = Vector2.new(150, 72), -- кнопка «Удар» (px опорного экрана, масштаб — StudMotion)
 	MinTouch = 52, -- px: на телефоне кнопка не ниже (D32) — масштаб не меньше MinTouch / Button.Y
