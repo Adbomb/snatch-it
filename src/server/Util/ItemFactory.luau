@@ -257,6 +257,35 @@ local function glowPart(part: BasePart, color: string)
 	light.Parent = part
 end
 
+-- Золото Легендарного (D100): у особи с атрибутом Rarity = Legendary карты Looks/<id> заменяются на Looks/<id>_Gold
+-- (та же светотень, ColorMap золотая — scripts/d100_gold_map.py), у прочих — обычные. Нет золотого шаблона — вид
+-- остаётся своим. Пустой Rarity — редкость вида (как в подписи). Меняются только карты этого предмета (у светящихся частей карт нет — их не трогает).
+local function dressRarity(part: BasePart, itemId: string, speciesRarity: string?)
+	local gold = Looks:FindFirstChild(itemId .. "_Gold")
+	if not gold then
+		return
+	end
+	local plain = Looks:FindFirstChild(itemId)
+	local function apply()
+		local legendary = Rarities.Normalize(part:GetAttribute("Rarity") or speciesRarity) == "Legendary"
+		local want = if legendary then gold else plain
+		if not want then
+			return
+		end
+		for _, look in part:GetDescendants() do
+			local ours = look.Name == itemId or look.Name == gold.Name
+			if look:IsA("SurfaceAppearance") and ours and look.Name ~= want.Name then
+				local fresh = want:Clone()
+				fresh.Parent = look.Parent
+				look:Destroy()
+			end
+		end
+		part:SetAttribute("Gold", legendary)
+	end
+	apply()
+	part:GetAttributeChangedSignal("Rarity"):Connect(apply)
+end
+
 local function block(size: Vector3, color: string): Part
 	local b = Instance.new("Part")
 	b.Name = BLOCK_NAME
@@ -464,6 +493,7 @@ function ItemFactory.Create(itemId: string): Part
 		part.Material = def.material or Enum.Material.Plastic
 	end
 	addLabel(part, def)
+	dressRarity(part, itemId, def.rarity)
 	return part
 end
 

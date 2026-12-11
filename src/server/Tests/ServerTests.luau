@@ -4838,6 +4838,66 @@ test(
 )
 
 test(
+	"D100 золото: Легендарный — золотые карты Looks/<вид>_Gold, остальные — свои; смена редкости переодевает",
+	function()
+		local Looks = Server.Looks
+		local id = "D99tCrystalTurtle"
+		check(Looks:FindFirstChild(id .. "_Gold"), "нет Looks/" .. id .. "_Gold (scripts/make_looks.py)")
+		local function maps(part: Instance): (number, number)
+			local gold, plain = 0, 0
+			for _, look in part:GetDescendants() do
+				if look:IsA("SurfaceAppearance") then
+					if look.Name == id .. "_Gold" then
+						gold += 1
+					elseif look.Name == id then
+						plain += 1
+					end
+				end
+			end
+			return gold, plain
+		end
+		local part = ItemFactory.Create(id)
+		local ok, err = pcall(function()
+			part:SetAttribute("Rarity", "Legendary")
+			task.wait()
+			local gold, plain = maps(part)
+			check(
+				gold > 0 and plain == 0,
+				("Легендарный: золотых %d, обычных %d"):format(gold, plain)
+			)
+			check(part:GetAttribute("Gold") == true, "нет атрибута Gold")
+			for _, rarity in { "Common", "Rare", "Epic" } do
+				part:SetAttribute("Rarity", rarity)
+				task.wait()
+				gold, plain = maps(part)
+				check(gold == 0 and plain > 0, ("%s: золотых %d, обычных %d"):format(rarity, gold, plain))
+			end
+			part:SetAttribute("Rarity", "Secret") -- прежняя Secret = Легендарный
+			task.wait()
+			gold = maps(part)
+			check(gold > 0, "Secret не золотой")
+		end)
+		part:Destroy()
+		check(ok, tostring(err))
+		-- вид без золотой карты — остаётся своим и не падает
+		local other = ItemFactory.Create("JunkFridgeBear")
+		other:SetAttribute("Rarity", "Legendary")
+		task.wait()
+		local plain = 0
+		for _, look in other:GetDescendants() do
+			if look:IsA("SurfaceAppearance") and look.Name == "JunkFridgeBear" then
+				plain += 1
+			end
+		end
+		other:Destroy()
+		check(
+			Server.Looks:FindFirstChild("JunkFridgeBear_Gold") or plain > 0,
+			"вид без золота потерял свои карты"
+		)
+	end
+)
+
+test(
 	"D100 объявление: Легендарный — строкой вверху у всех на сервере после показа, Эпический — нет, босс — только своё",
 	function(A, B)
 		ensureDay()

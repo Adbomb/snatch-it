@@ -5,7 +5,8 @@
 (предметы) и Config/BossModels (карты частей каждого босса: Boss<N>_<группа>). У карты босса могут быть ещё metal
 (MetalnessMap), rough (своя RoughnessMap вместо общей) и glow (маска свечения EmissiveMaskContent с силой
 GLOW_STRENGTH) — у Короля-дракона, версия 3.1 (этап C.2). Монстры D78/D99: rough и glow карты предмета — из
-assets/models/monsters/<набор>/<набор>_ids.json (maps.<id>.rough / .glow), если они там есть. Запуск после изменения карт:
+assets/models/monsters/<набор>/<набор>_ids.json (maps.<id>.rough / .glow), если они там есть. Золото Легендарного (D100) —
+шаблон <предмет>_Gold из assets/textures/gold_maps.json. Запуск после изменения карт:
 python scripts/make_looks.py
 """
 
@@ -18,6 +19,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "src", "shared", "Config")
 OUT = os.path.join(ROOT, "src", "server", "Looks")
 GLOW_STRENGTH = 3  # сила свечения по маске glow (кристаллы дракона; подобрано на снимках Studio, этап C.1)
+# Золотые карты цвета Легендарного (D100): { предмет: id карты } — делает scripts/d100_gold_map.py, загружаем мы.
+# Для каждого предмета отсюда пишется ещё шаблон <предмет>_Gold — те же карты, только ColorMap золотая.
+GOLD = os.path.join(ROOT, "assets", "textures", "gold_maps.json")
 
 
 def main():
@@ -49,6 +53,10 @@ def main():
                 for k in ("rough", "glow"):
                     if m.get(k):
                         looks[item_id][k] = f"rbxassetid://{m[k]}"
+    gold = json.load(open(GOLD, encoding="utf-8")) if os.path.exists(GOLD) else {}
+    for item_id, color in gold.items():
+        if item_id in looks:
+            looks[f"{item_id}_Gold"] = dict(looks[item_id], color=f"rbxassetid://{color}")
     os.makedirs(OUT, exist_ok=True)
     for name, f in looks.items():
         props = {"ColorMap": f["color"]}
