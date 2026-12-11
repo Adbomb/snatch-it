@@ -162,9 +162,6 @@ local function countUid(uid: string): number
 	return count
 end
 
--- Музей-небоскрёб (этап B, режим башни DEV): свои сценарии — Tests/TowerTests, те же test/check/вход/выход.
-require(Server.Tests.TowerTests).Register(test, { check = check, join = join, leave = leave, countUid = countUid })
-
 -- Предмет на карте в точке position (брошенный: Part, uid в реестре, подсказка «Поднять»).
 local function mapItem(ctx: Context, position: Vector3, itemId: string?): (string, BasePart)
 	local folder = workspace:FindFirstChild(ITEMS_FOLDER)

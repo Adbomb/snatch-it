@@ -21,5 +21,3 @@ assets/concepts/
 
 # Локальные пробы и резервные копии моделей (игра их не использует; копия там же, models-local\)
 assets/models/backup_anim5/
-assets/models/floors_lod_proto/
-assets/models/floors_lod_proto2/

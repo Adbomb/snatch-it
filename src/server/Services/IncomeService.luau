@@ -37,7 +37,7 @@ function IncomeService.Of(itemId: string, rarity: string?, stage: number?): numb
 	return math.max(1, math.floor(value + 0.5))
 end
 
--- Доход босса на крыше башни игрока (D75): как у Легендарного существа на Золотом этаже своего биома, от лучшей
+-- Доход босса на крыше музея игрока (D75, D101): Легендарное своего биома × Throw.Boss.IncomeMult, от лучшей
 -- ступени, где этот босс пойман (D76 §4); 0 — босса нет.
 function IncomeService.RoofOf(player: any): number
 	local throw = DataService.Throw(player)
@@ -49,13 +49,12 @@ function IncomeService.RoofOf(player: any): number
 	return math.max(1, math.floor(ThrowRules.BossIncome(biome, stage) + 0.5))
 end
 
--- Общий доход владельца в секунду: сумма по экспонатам на витринах и построенным этажам (Floor — этап B, режим
--- башни DEV; этаж приносит фиксированный доход своего предмета, без множителей).
+-- Общий доход владельца в секунду: сумма по экспонатам на витринах (доход особи, D100).
 function IncomeService.TotalFor(userId: number): number
 	local total = 0
 	for _, uid in ItemRegistry.GetOwnedBy(userId) do
 		local entry = ItemRegistry.Get(uid)
-		if entry and (entry.state == "Displayed" or entry.state == "Floor") then
+		if entry and entry.state == "Displayed" then
 			total += IncomeService.Of(entry.itemId, entry.rarity, entry.stage)
 		end
 	end
@@ -160,7 +159,7 @@ IncomeService.OnPaid = nil :: ((player: any, amount: number) -> ())?
 
 function IncomeService.Init()
 	ItemRegistry.OnChanged(function(_uid, fromState, toState, entry)
-		local counted = fromState == "Displayed" or toState == "Displayed" or fromState == "Floor" or toState == "Floor"
+		local counted = fromState == "Displayed" or toState == "Displayed"
 		if counted and entry.owner then
 			local player = Players:GetPlayerByUserId(entry.owner)
 			if player then

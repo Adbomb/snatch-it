@@ -982,30 +982,28 @@ local function kick(back: number, punch: number)
 	fovPunch += punch
 end
 
--- Своя башня (модель Tower с OwnerUserId игрока), а без режима башни — свой участок (Plot_N) — куда смотреть
--- после показа.
-local function myTower(): PVInstance?
-	local plot: PVInstance? = nil
+-- Свой участок (Plot_N с OwnerUserId игрока) — куда смотреть после показа.
+local function myPlot(): PVInstance?
 	for _, d in workspace:GetDescendants() do
-		if d:GetAttribute("OwnerUserId") == player.UserId and d:IsA("PVInstance") then
-			if d.Name == "Tower" then
-				return d
-			elseif string.sub(d.Name, 1, 5) == "Plot_" then
-				plot = d
-			end
+		if
+			d:GetAttribute("OwnerUserId") == player.UserId
+			and d:IsA("PVInstance")
+			and string.sub(d.Name, 1, 5) == "Plot_"
+		then
+			return d
 		end
 	end
-	return plot
+	return nil
 end
 
--- После показа: персонаж лицом к своей башне, камера за спиной (всегда одинаково, а не куда смотрела сцена).
-local function faceTower()
+-- После показа: персонаж лицом к своему музею, камера за спиной (всегда одинаково, а не куда смотрела сцена).
+local function facePlot()
 	local root = rootOf()
 	if not root then
 		return
 	end
-	local tower = myTower()
-	local to = if tower then tower:GetPivot().Position - root.Position else Vector3.new(0, 0, 1)
+	local plot = myPlot()
+	local to = if plot then plot:GetPivot().Position - root.Position else Vector3.new(0, 0, 1)
 	local flat = Vector3.new(to.X, 0, to.Z)
 	local dir = if flat.Magnitude > 1 then flat.Unit else Vector3.new(0, 0, 1)
 	local p = root.Position
@@ -1067,7 +1065,7 @@ local function restore()
 	end
 	releaseCamera()
 	if shown then
-		faceTower()
+		facePlot()
 	end
 	local _, humanoid = rootOf()
 	if humanoid then

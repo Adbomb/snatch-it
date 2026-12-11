@@ -41,8 +41,6 @@ local HudIcons = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("H
 local T = UITokens.Inventory
 local player = Players.LocalPlayer
 
--- tower, floor, duplicate — режим башни DEV (этап B): номер этажа построенного экземпляра и «повтор» (вид уже стоит
--- этажом — только продажа, этап D). В обычной игре этих полей нет.
 type Owned = {
 	uid: string,
 	itemId: string,
@@ -50,9 +48,6 @@ type Owned = {
 	income: number?, -- доход особи в секунду (сервер, IncomeService.Of)
 	slot: number?,
 	pending: boolean?,
-	tower: boolean?,
-	floor: number?,
-	duplicate: boolean?,
 }
 type Card = {
 	itemId: string,
@@ -62,9 +57,6 @@ type Card = {
 	slot: number?,
 	count: number,
 	pending: boolean?,
-	tower: boolean?,
-	floor: number?,
-	duplicate: boolean?,
 }
 -- Раскладка под экран: размер окна (px опорного экрана), множитель масштаба окна, высота кнопок и карточки.
 type Profile = {
@@ -197,16 +189,7 @@ local function buildCards(): { Card }
 	local cards: { Card } = {}
 	local stacks: { [string]: Card } = {}
 	for _, item in owned do
-		if item.floor then
-			-- построенный этаж (режим башни, этап B): своя карточка без действий
-			table.insert(cards, {
-				itemId = item.itemId,
-				uids = { item.uid },
-				floor = item.floor,
-				count = total[item.itemId],
-				tower = true,
-			})
-		elseif item.slot then
+		if item.slot then
 			table.insert(cards, {
 				itemId = item.itemId,
 				rarity = item.rarity,
@@ -235,15 +218,11 @@ local function buildCards(): { Card }
 					income = item.income,
 					uids = {},
 					count = total[item.itemId],
-					tower = item.tower,
 				}
 				stacks[key] = stack
 				table.insert(cards, stack)
 			end
 			table.insert(stack.uids, item.uid)
-			if item.duplicate then
-				stack.duplicate = true -- вид уже стоит этажом: все сохранённые экземпляры — повторы
-			end
 		end
 	end
 	local q = TextCase.Lower(query, true) -- кириллица: string.lower её не меняет
@@ -346,8 +325,7 @@ local function actionButton(
 	cellWidth: number,
 	text: string,
 	theme: string,
-	onClick: () -> (),
-	ignoreLock: boolean? -- «Построить этаж» (этап B): запрета по фазе для постройки нет (правило не утверждено)
+	onClick: () -> ()
 ): GuiButton
 	local width = if profile.compact then T.Row.Button else cellWidth - 2 * T.CardPad
 	local button = UI.Button(parent, {
@@ -362,15 +340,13 @@ local function actionButton(
 		ZIndex = 5,
 	})
 	Motion.BindButton(button, 1.04, nil, function()
-		if not ignoreLock and lockReason() then
+		if lockReason() then
 			Motion.Shake(button)
 			return
 		end
 		onClick()
 	end)
-	if not ignoreLock then
-		table.insert(actionButtons, button)
-	end
+	table.insert(actionButtons, button)
 	return button
 end
 
@@ -424,20 +400,7 @@ local function stageFor(frame: Frame, itemId: string, rarityColor: Color3, posit
 end
 
 -- Статус предмета и его цвет.
--- Предмет даёт этаж (режим башни, этап B): известен, с доходом, не прежний.
-local function buildable(itemId: string): boolean
-	local d = Items[itemId]
-	return d ~= nil and (d.income or 0) > 0 and not d.legacy
-end
-
 local function statusOf(card: Card): (string, Color3)
-	if card.floor then
-		return ("Этаж %d"):format(card.floor), UI.Colors.Positive
-	elseif card.tower and card.duplicate then
-		return "Повтор · только продажа", T.Muted
-	elseif card.tower and not buildable(card.itemId) then
-		return "Пока без этажа", T.Muted
-	end
 	local status = if card.slot
 		then ("В музее · место %d"):format(card.slot)
 		elseif card.pending then "Передаётся…"
@@ -445,18 +408,10 @@ local function statusOf(card: Card): (string, Color3)
 	return status, if card.slot then UI.Colors.Positive elseif card.pending then T.Muted else UI.Colors.TagGold
 end
 
--- Кнопка действия предмета: «Снять» (выставлен), «На место N» (окно открыто с постамента), «Выставить»; в режиме
--- башни (этап B) — «Построить этаж» у сохранённого уникального с доходом, у этажа и повтора кнопки нет (продажа — этап D).
+-- Кнопка действия предмета: «Снять» (выставлен), «На место N» (окно открыто с постамента), «Выставить».
 local function cardAction(frame: Frame, card: Card, cellWidth: number)
-	if card.pending or card.floor then
+	if card.pending then
 		return
-	elseif card.tower then
-		if card.duplicate or not buildable(card.itemId) then
-			return
-		end
-		actionButton(frame, cellWidth, "Построить этаж", "green", function()
-			Remotes.Get(Remotes.Names.InventoryAction):FireServer("Build", card.uids[1])
-		end, true)
 	elseif card.slot then
 		-- «Снять» — спокойная серая (красный в Stud-UI — уничтожить), «Выставить» — главная зелёная
 		actionButton(frame, cellWidth, "Снять", "gray", function()
@@ -656,16 +611,10 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 	end
 end
 
--- Режим башни (этап B–C, атрибут TowerMode от TowerService): постаментов нет, запрета подготовки нет — плашку не
--- показывать, вместо «Постаменты» — число этажей.
-local function towerMode(): boolean
-	return player:GetAttribute("TowerMode") == true
-end
-
 local function updateLock()
 	local reason = lockReason()
 	lastLock = reason
-	lockPill.Visible = reason ~= nil and not towerMode()
+	lockPill.Visible = reason ~= nil
 	lockText.Text = reason or ""
 	for _, button in actionButtons do
 		if button.Parent then
@@ -675,26 +624,6 @@ local function updateLock()
 end
 
 local function updateStats()
-	if towerMode() then
-		local floors = 0
-		for _, item in owned do
-			if item.floor then
-				floors += 1
-			end
-		end
-		statsText.Text = (if profile.compact
-			then 'Предметов: <font color="%s">%d</font>  Этажей: <font color="%s">%d</font>  '
-				.. '<font color="#60E87A">+%s/сек</font>'
-			else 'Предметов: <font color="%s">%d</font>   Этажей: <font color="%s">%d</font>   '
-				.. 'Доход: <font color="#60E87A">+%s/сек</font>'):format(
-			UI.Colors.HighlightHex,
-			#owned,
-			UI.Colors.HighlightHex,
-			floors,
-			NumberFormat.Short(player:GetAttribute("Income") or 0)
-		)
-		return
-	end
 	local slots = player:GetAttribute("MuseumSlots") or GameConfig.Museum.SlotsByLevel[1]
 	local displayed = 0
 	for _, item in owned do
@@ -1148,12 +1077,6 @@ function InventoryController.Init()
 	player:GetAttributeChangedSignal("Income"):Connect(function()
 		if isOpen() then
 			updateStats()
-		end
-	end)
-	player:GetAttributeChangedSignal("TowerMode"):Connect(function()
-		if isOpen() then
-			updateStats()
-			updateLock()
 		end
 	end)
 	ContextActionService:BindAction("InventaireToggle", function(_, inputState)

@@ -13,9 +13,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Log = require(ServerScriptService.Server.Util.Log)
 
--- Floor — построенный этаж музея-небоскрёба (этап B, только режим башни DEV): у владельца не больше одного Floor
--- каждого itemId (индекс floorIndex); номер этажа реестр не хранит — это позиция в профиле (TowerRules).
-export type State = "AtBoss" | "OnMap" | "Carried" | "Displayed" | "Stored" | "Lifting" | "Stolen" | "Dropped" | "Floor"
+export type State = "AtBoss" | "OnMap" | "Carried" | "Displayed" | "Stored" | "Lifting" | "Stolen" | "Dropped"
 
 export type Entry = {
 	uid: string,
@@ -63,17 +61,15 @@ local ALLOWED: { [State]: { [State]: boolean } } = {
 	OnMap = { Carried = true },
 	Carried = { OnMap = true, Displayed = true, Stored = true },
 	Displayed = { Stored = true, Lifting = true },
-	Stored = { Displayed = true, Floor = true }, -- Floor: постройка этажа (этап B)
+	Stored = { Displayed = true },
 	Lifting = { Stolen = true, Displayed = true },
 	Stolen = { Displayed = true, Stored = true, Dropped = true },
 	Dropped = { Displayed = true },
-	Floor = { Stored = true }, -- снять этаж: только DEV-команда RemoveFloor (этап B); кража этажа — этап E
 }
 
 local entries: { [string]: Entry } = {}
 local carrierIndex: { [Player]: string } = {} -- кто что несёт
 local slotIndex: { [number]: { [number]: string } } = {} -- [владелец][витрина] = uid
-local floorIndex: { [number]: { [string]: string } } = {} -- [владелец][itemId] = uid построенного этажа
 local listeners: { Listener } = {}
 
 local ItemRegistry = {}
@@ -113,12 +109,6 @@ local function detach(entry: Entry)
 		local slots = slotIndex[entry.owner]
 		if slots and slots[entry.slot] == entry.uid then
 			slots[entry.slot] = nil
-		end
-	end
-	if entry.owner then
-		local floors = floorIndex[entry.owner]
-		if floors and floors[entry.itemId] == entry.uid then
-			floors[entry.itemId] = nil
 		end
 	end
 	entry.owner = nil
@@ -185,15 +175,14 @@ function ItemRegistry.CreateReward(
 end
 
 -- Такой же монстр в музее владельца — повтор «Уже есть» для авто-продажи (D100, план D101 §7 п. 3): тот же вид той
--- же редкости особи (пустая редкость — редкость вида); uid выставленного экспоната или построенного этажа (DEV),
--- кроме exceptUid; nil — такого нет.
+-- же редкости особи (пустая редкость — редкость вида); uid выставленного экспоната, кроме exceptUid; nil — такого нет.
 function ItemRegistry.FindTwin(owner: number, itemId: string, rarity: string?, exceptUid: string?): string?
 	local want = Rarities.Normalize(validRarity(rarity) or (Items[itemId] and Items[itemId].rarity))
 	for uid, entry in entries do
 		if
 			uid ~= exceptUid
 			and entry.owner == owner
-			and (entry.state == "Displayed" or entry.state == "Floor" or entry.state == "Lifting")
+			and (entry.state == "Displayed" or entry.state == "Lifting")
 			and entry.itemId == itemId
 			and ItemRegistry.RarityOf(entry) == want
 		then
@@ -325,33 +314,6 @@ function ItemRegistry.Transition(uid: string, toState: State, args: { [string]: 
 		if params.part then
 			entry.part = params.part
 		end
-	elseif toState == "Floor" then
-		-- Постройка этажа (этап B): только свой предмет из инвентаря; второй этаж того же вида у владельца — отказ.
-		local owner = params.owner
-		if type(owner) ~= "number" or entry.owner ~= owner then
-			return refuse(
-				uid,
-				fromState,
-				toState,
-				"этаж строится только из своего инвентаря"
-			)
-		end
-		local floors = floorIndex[owner]
-		if floors and floors[entry.itemId] ~= nil and floors[entry.itemId] ~= uid then
-			return refuse(uid, fromState, toState, "у владельца уже есть этаж " .. entry.itemId)
-		end
-		floorIndex[owner] = floors or {}
-		floorIndex[owner][entry.itemId] = uid
-		entry.part = nil
-	elseif toState == "Stored" and fromState == "Floor" then
-		-- Снять этаж (этап B, только DEV RemoveFloor): предмет остаётся у владельца в инвентаре.
-		if params.owner ~= entry.owner then
-			return refuse(uid, fromState, toState, "чужой этаж")
-		end
-		local owner = entry.owner :: number
-		detach(entry)
-		entry.owner = owner
-		entry.part = nil
 	elseif toState == "Stored" and fromState == "Stolen" then
 		-- Доставлено (журнал §6): экспонат прежнего владельца — в инвентарь вора.
 		local owner = params.owner
@@ -565,7 +527,6 @@ function ItemRegistry.Unload(uid: string): boolean
 		and entry.state ~= "Stored"
 		and entry.state ~= "Lifting"
 		and entry.state ~= "Stolen"
-		and entry.state ~= "Floor"
 	then
 		refuse(uid, entry.state, "Unload", "выгружать можно только экспонаты")
 		return false
@@ -603,31 +564,13 @@ function ItemRegistry.GetSlotItem(owner: number, slot: number): string?
 	return if slots then slots[slot] else nil
 end
 
--- Экземпляры владельца: на постаментах, в инвентаре и построенные этажи (Floor — только режим башни DEV).
+-- Экземпляры владельца: на постаментах и в инвентаре.
 function ItemRegistry.GetOwnedBy(owner: number): { string }
 	local result = {}
 	for uid, entry in entries do
-		if
-			entry.owner == owner
-			and (entry.state == "Displayed" or entry.state == "Stored" or entry.state == "Floor")
-		then
+		if entry.owner == owner and (entry.state == "Displayed" or entry.state == "Stored") then
 			table.insert(result, uid)
 		end
-	end
-	return result
-end
-
--- Построенный этаж вида itemId у владельца (uid) или nil (этап B).
-function ItemRegistry.GetFloor(owner: number, itemId: string): string?
-	local floors = floorIndex[owner]
-	return if floors then floors[itemId] else nil
-end
-
--- Все построенные этажи владельца: uid (без порядка — порядок в профиле, TowerRules.Order).
-function ItemRegistry.GetFloors(owner: number): { string }
-	local result = {}
-	for _, uid in floorIndex[owner] or {} do
-		table.insert(result, uid)
 	end
 	return result
 end

@@ -159,6 +159,13 @@
 5. **Снять башню.** `Tower*`, `Elevator*`, `Floors/`, `FloorDna`, `ShowcasePreview`, `MonsterFloor`, `ShowcaseFloor`,
    команды DevTools, `TowerTests`, `check_tower`, `check_floor_dna`, `GameConfig.Tower`, поля башни в профиле.
    Файлы — по одному, потом папки (Rojo).
+   - **Сделано 2026-12-11:** удалены службы башни и лифта, `TowerBuilder`, `FloorMeshLoader`, `ShowcasePreview`,
+     `FloorSignal`, `MonsterParts`, `Models/MonsterFloor`, `ShowcaseFloor`, `ShowcaseOcean`, `ShowcaseSaloon`,
+     `ZoneRooms`, `ShowcaseKit`, `Util/TowerMode`, `TowerTests`, `TowerController`, `ElevatorController`, `TowerRules`,
+     `FloorDna`, `Config/FloorRarity`, `Shared/Floors` (94), `GameConfig.Tower`, лимиты `TowerBuild`/`Elevator`, события
+     лифта, `UITokens.TowerBadge`, команды DevTools, `check_tower`, `check_floor_dna`, `assets/models/floors*`.
+     Состояния `Floor` в реестре нет; окно «Инвентарь» без режима башни; при загрузке профиля `data.tower` и `builtAt`
+     стираются (записи остаются предметами).
 6. **Босс на крыше музея.** Место на крыше, живая модель, доход прежний.
 7. **Пушка — мир.** Модель пушки по референсу владельца (§9; код, Plastic, LegoSquares, D36), 5 пушек у края,
    проверка граней `FaceCheck`.

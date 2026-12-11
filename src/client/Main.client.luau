@@ -45,7 +45,3 @@ require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обуч�
 require(Controllers:WaitForChild("OwnerTestController")).Init() -- кнопка «Тест» владельца (только DEV-место)
 require(Controllers:WaitForChild("MuseumVisualController")).Init()
 require(Controllers:WaitForChild("MuseumCameraController")).Init()
--- музей-небоскрёб (этап B, режим башни DEV): убранство башен по уровням детализации и окно лифта; без башен в мире
--- (обычная игра) ничего не строят
-require(Controllers:WaitForChild("TowerController")).Init()
-require(Controllers:WaitForChild("ElevatorController")).Init()
