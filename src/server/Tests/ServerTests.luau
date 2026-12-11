@@ -48,6 +48,9 @@ local InventoryService = require(Server.Services.InventoryService)
 local TimeService = require(Server.Services.TimeService)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MapLayout = require(Server.World.MapLayout)
+local MuseumB = require(Server.World.Models.MuseumB)
+local FaceCheck = require(Server.World.FaceCheck)
+local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Prompts = require(Server.Util.Prompts)
 local TestPlayer = require(Server.Tests.TestPlayer)
@@ -4887,6 +4890,39 @@ test(
 		end)
 		ThrowService.ForceRarity = nil
 		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D101 музей Б: 20 мест (главный + 19), меши набора загружены, частей ≤ 450, совпадающих граней 0",
+	function()
+		check(#MuseumLayoutB.Places == 20, "мест " .. #MuseumLayoutB.Places)
+		local folder = Instance.new("Folder")
+		folder.Name = "__TestMuseumB"
+		folder.Parent = workspace
+		local ok, err = pcall(function()
+			local full = {}
+			for _, p in MuseumLayoutB.Places do
+				full[p.slot] = { rarity = "Legendary", theme = "Crystal", name = "Тест" }
+			end
+			local m = MuseumB.Build(CFrame.new(0, 600, 0), folder, { owner = "Тест", exhibits = full })
+			local meshes = 0
+			for _, d in m:GetDescendants() do
+				if d:IsA("MeshPart") then
+					meshes += 1
+				end
+			end
+			-- 9 неподвижных + 19 × 3 (постамент, золото, верх) + главный 3 + люстры 12 + фонари 6 + кадки 10 + скамейки 2
+			check(meshes == 9 + 19 * 3 + 3 + 12 + 6 + 10 + 2, "мешей " .. meshes)
+			local n = MuseumB.CountParts(m)
+			check(n <= 450, "частей " .. n)
+			local pairs_ = FaceCheck.Scan(m)
+			check(pairs_ == 0, "совпадающих граней " .. pairs_)
+		end)
+		folder:Destroy()
 		if not ok then
 			error(err, 0)
 		end
