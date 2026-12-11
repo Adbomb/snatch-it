@@ -28,17 +28,19 @@ F, F2, TOP = 1.4, 18.8, 34.8
 CX = 18.5  # колоннада двора
 BZ = 44.0  # колоннада заднего корпуса низа
 LZ = 40.5  # лоджия заднего корпуса верха
-UX = 19.0  # лоджия боковых галерей верха
+UX = 19.1  # лоджия боковых галерей верха
 ZS = (8.4, 21.9, 35.4)
 BAL = 14.5  # край балкона над двором
 
 C = {
-    "wall": "E3D2AE", "stone": "D3C09A", "light": "F0E6D2", "plinth": "9E9B95", "merlon": "D9C59C",
+    "wall": "CFAE7E", "stone": "E6D2A8", "light": "EBDAB6", "plinth": "93704C", "merlon": "D8BC8C", "edge": "5D3A26",
     "gold": "FFFFFF", "wood": "7A4A2A", "woodD": "5A3420", "red": "B3262B", "redD": "861B22", "lead": "2B2A33",
     "iron": "3A3A40", "rope": "A3202A",
     "g1": "7E4BD6", "g2": "3F7FE0", "g3": "F0A43A", "g4": "3FB56B", "g5": "E0533F", "g6": "F5D451",
     "cry1": "8E5BE8", "cry2": "47C9E6", "cryD": "4A3A8C", "bas": "3B2E2E", "lava": "FF7A1A", "lava2": "FFC23A",
-    "sand": "CDBB93",
+    "sand": "CDBB93", "terra": "A2714B", "terraD": "7E4632", "ochre": "E3B04E", "cream": "EBDAB6", "darkt": "6C4A30",
+    "leaf": "4E9A3A", "leaf2": "6DBE45", "leafD": "3A7A2E", "pot": "B4643E", "velvet": "9E1E2A", "velvetD": "6E1420",
+    "lamp": "FFD98A",
 }
 
 
@@ -57,6 +59,7 @@ class Mesh:
         self.name = name
         self.v, self.f, self.c = [], [], []
         self.n = 0
+        self.boxes = []  # для проверки совпадающих граней
 
     def quad(self, pts, col):
         base = len(self.v)
@@ -68,6 +71,7 @@ class Mesh:
         x0, x1 = min(x0, x1), max(x0, x1)
         y0, y1 = min(y0, y1), max(y0, y1)
         z0, z1 = min(z0, z1), max(z0, z1)
+        self.boxes.append((x0, y0, z0, x1, y1, z1))
         self.n += 1
         k = jit(self.n + len(self.name) * 31, var) if var else 1.0
         base = [min(1.0, t * k) for t in rgb(code)]
@@ -82,6 +86,10 @@ class Mesh:
         self.quad([(x1, y0, z1), (x1, y1, z1), (x0, y1, z1), (x0, y0, z1)], col(0.8))  # +z
         self.quad([(x0, y0, z1), (x0, y1, z1), (x0, y1, z0), (x0, y0, z0)], col(0.86))  # −x
         self.quad([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], col(0.86))  # +x
+
+    def flat(self, x0, z0, x1, z1, y, code):
+        """Плитка пола: одна грань вверх на высоте y (мозаика двора)."""
+        self.quad([(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)], rgb(code))
 
     def plate(self, axis, c, a0, a1, b0, b1, normal, code):
         """Тонкая пластина-квадрат (стекло витража): плоскость axis = c, видна с обеих сторон."""
@@ -147,9 +155,11 @@ def arch(stone, gold, axis, c, half, u0, u1, ytop, ybot, step=0.7):
         if axis == "x":
             stone.box(c - half, h, a, c + half, ytop, b, C["wall"], 0.03)
             gold.box(c - half - 0.1, h - 0.3, a, c + half + 0.1, h, b, C["gold"])
+            stone.box(c - half - 0.05, h - 0.45, a, c + half + 0.05, h - 0.3, b, C["edge"])
         else:
             stone.box(a, h, c - half, b, ytop, c + half, C["wall"], 0.03)
             gold.box(a, h - 0.3, c - half - 0.1, b, h, c + half + 0.1, C["gold"])
+            stone.box(a, h - 0.45, c - half - 0.05, b, h - 0.3, c + half + 0.05, C["edge"])
 
 
 def lancet(stone, glass, lead, gold, axis, c, normal, u, y0, w, h):
@@ -220,9 +230,10 @@ def balustrade(wood, gold, axis, c, u0, u1, y0, height=1.3, step=0.7):
         def B(a, b, ya, yb, t, code):
             wood_or = gold if code == C["gold"] else wood
             wood_or.box(a, ya, c - t, b, yb, c + t, code)
-    B(u0, u1, y0, y0 + 0.25, 0.25, C["woodD"])
-    B(u0, u1, y0 + height - 0.25, y0 + height, 0.3, C["wood"])
-    B(u0, u1, y0 + height, y0 + height + 0.1, 0.2, C["gold"])
+    # брусья заходят в концевые столбики (концы внутри — без общих граней)
+    B(u0 + 0.1, u1 - 0.1, y0, y0 + 0.25, 0.25, C["woodD"])
+    B(u0 + 0.1, u1 - 0.1, y0 + height - 0.25, y0 + height, 0.3, C["wood"])
+    B(u0 + 0.1, u1 - 0.1, y0 + height, y0 + height + 0.1, 0.2, C["gold"])
     n = max(2, int((u1 - u0) / step))
     for i in range(1, n):
         u = u0 + (u1 - u0) * i / n
@@ -236,11 +247,11 @@ def column_trim(stone, gold, x, z, y0, y1, r=0.5):
     """База и капитель колонны r (полу-ширина), золотое кольцо под капителью."""
     stone.box(x - r - 0.2, y0, z - r - 0.2, x + r + 0.2, y0 + 0.6, z + r + 0.2, C["light"])
     stone.box(x - r - 0.25, y1 - 0.6, z - r - 0.25, x + r + 0.25, y1, z + r + 0.25, C["light"])
-    gold.box(x - r - 0.1, y1 - 0.85, z - r - 0.1, x + r + 0.1, y1 - 0.6, z + r + 0.1, C["gold"])
+    gold.box(x - r - 0.15, y1 - 0.85, z - r - 0.15, x + r + 0.15, y1 - 0.6, z + r + 0.15, C["gold"])
 
 
 def build_static(meshes):
-    st, sa, gd, wd, cl, ld, gl = (meshes[k] for k in ("Stone", "StoneArches", "Gold", "Wood", "Cloth", "Lead", "Glass"))
+    st, sa, gd, wd, cl, ld, gl, go, mo = (meshes[k] for k in STATIC)
 
     # цоколь (серый камень) по бокам и сзади
     for sx in (-1, 1):
@@ -253,12 +264,15 @@ def build_static(meshes):
     for y0, y1 in ((16.4, 17.4), (33.0, 34.0)):
         for sx in (-1, 1):
             wall_box(st, "x", sx * W, sx, 0.0 - 0.5, D + 0.5, y0, y1, 0.0, 0.5, C["stone"], 0.03)
-            wall_box(gd, "x", sx * W, sx, -0.6, D + 0.6, y1, y1 + 0.3, 0.0, 0.6, C["gold"])
+            wall_box(st, "x", sx * W, sx, -0.55, D + 0.55, y1, y1 + 0.12, 0.0, 0.55, C["edge"])
+            wall_box(gd, "x", sx * W, sx, -0.6, D + 0.6, y1 + 0.12, y1 + 0.42, 0.0, 0.6, C["gold"])
         wall_box(st, "z", D, 1, -W, W, y0, y1, 0.0, 0.5, C["stone"], 0.03)
-        wall_box(gd, "z", D, 1, -W, W, y1, y1 + 0.3, 0.0, 0.6, C["gold"])
+        wall_box(st, "z", D, 1, -W, W, y1, y1 + 0.12, 0.0, 0.55, C["edge"])
+        wall_box(gd, "z", D, 1, -W, W, y1 + 0.12, y1 + 0.42, 0.0, 0.6, C["gold"])
         for sx in (-1, 1):  # фасад крыльев
             st.box(sx * (CX - 0.7), y0, -0.5, sx * W, y1, 0.0, C["stone"], 0.03)
-            gd.box(sx * (CX - 0.7), y1, -0.6, sx * W, y1 + 0.3, 0.0, C["gold"])
+            st.box(sx * (CX - 0.7), y1, -0.55, sx * W, y1 + 0.12, 0.0, C["edge"])
+            gd.box(sx * (CX - 0.7), y1 + 0.12, -0.6, sx * W, y1 + 0.42, 0.0, C["gold"])
 
     # угловые камни (рустовка) на четырёх углах
     for (xc, zc, nx, nz) in ((-W, 0, -1, -1), (W, 0, 1, -1), (-W, D, -1, 1), (W, D, 1, 1)):
@@ -352,10 +366,10 @@ def build_static(meshes):
 
     # перила балкона (вместо сплошных парапетов болванки) и балкона фасада
     for sx in (-1, 1):
-        balustrade(wd, gd, "x", sx * (BAL + 0.3), 1.4, 39.4, F2)
+        balustrade(wd, gd, "x", sx * (BAL + 0.4), 1.4, 40.75, F2)
         a, b = sorted((sx * (CX + 0.7), sx * WI))
         balustrade(wd, gd, "z", 0.25, a, b, F2)
-    balustrade(wd, gd, "z", 39.7, -BAL, BAL, F2)
+    balustrade(wd, gd, "z", 40.4, -BAL - 0.05, BAL + 0.05, F2)
 
     # витражи
     for sx in (-1, 1):
@@ -363,8 +377,8 @@ def build_static(meshes):
             lancet(st, gl, ld, gd, "x", sx * WI, -sx, z, 22.0, 3.2, 9.0)  # внутри, верх
             lancet(st, gl, ld, gd, "x", sx * WI, -sx, z, 11.2, 2.6, 5.2)  # внутри, низ
         for z in ZS + (52.6,):
-            lancet(st, gl, ld, gd, "x", sx * W, sx, z, 21.5, 3.2, 9.0)  # снаружи, верх
-            lancet(st, gl, ld, gd, "x", sx * W, sx, z, 5.4, 2.6, 6.0)  # снаружи, низ
+            lancet(st, go, ld, gd, "x", sx * W, sx, z, 21.5, 3.2, 9.0)  # снаружи, верх
+            lancet(st, go, ld, gd, "x", sx * W, sx, z, 5.4, 2.6, 6.0)  # снаружи, низ
     for x in (-27.0, -13.5, 0.0, 13.5, 27.0):
         lancet(st, gl, ld, gd, "z", D - 1.4, -1, x, 22.0, 3.2, 9.0)
     for x in (-20.25, -6.75, 6.75, 20.25):
@@ -394,6 +408,52 @@ def build_static(meshes):
         gl.box(-hw, 25.0 + k * 0.6 + 0.1, -1.05, hw, 25.5 + k * 0.6, -0.9, C["g1"])
 
     # фонари у главного пьедестала (прожекторы смотрят на монстра)
+    # золотая рамка по краю крыш (на плоскости крыши, вдоль парапетов; под башенками не идёт)
+    RT = TOP + 0.15
+    for sx in (-1, 1):
+        a, b = sorted((sx * (W - 1.5), sx * (W - 1)))
+        gd.box(a, TOP, 4.2, b, RT, D - 4.2, C["gold"])
+        a, b = sorted((sx * (CX + 1), sx * (CX + 1.5)))
+        gd.box(a, TOP, 1.0, b, RT, 41.5, C["gold"])
+        a, b = sorted((sx * (CX + 1.5), sx * (W - 4.2)))
+        gd.box(a, TOP, 1.0, b, RT, 1.5, C["gold"])
+    gd.box(-CX - 1, TOP, 41.0, CX + 1, RT, 41.5, C["gold"])
+    gd.box(-W + 4.2, TOP, D - 1.5, W - 4.2, RT, D - 1.0, C["gold"])
+
+    # мозаика двора: «роза» вокруг главного пьедестала (плитки 1 × 1, тёплые тона)
+    cz = 23.0
+    for i in range(-17, 17):
+        for j in range(-17, 17):
+            x0, z0 = i + 0.0, cz + j
+            xm, zm = x0 + 0.5, z0 + 0.5
+            if abs(xm) < 10.3 and abs(zm - cz) < 10.3:
+                continue  # ступень пьедестала
+            if abs(xm) < 2.5 and zm < 13.3:
+                continue  # ковёр
+            r = math.hypot(xm, zm - cz)
+            if r > 16.4:
+                continue
+            ang = math.atan2(zm - cz, xm)
+            sec = (ang / (2 * math.pi) * 16) % 16
+            tri = abs((sec % 2) - 1)  # 0 на луче, 1 между лучами
+            if r > 15.6 or 10.6 < r < 11.4:
+                code = "edge"
+            elif r < 10.6:
+                code = "terraD"
+            elif r < 11.4 + 4.2 * (1 - tri) * (1 if int(sec) % 4 in (0, 3) else 0.6):
+                code = "ochre"
+            else:
+                code = "terra" if int(sec // 2) % 2 == 0 else "terraD"
+            mo.flat(x0 + 0.04, z0 + 0.04, x0 + 0.96, z0 + 0.96, F + 0.04, C[code])
+
+    # подставки статуй по бокам крыльца (статуи — модели монстров цвета камня, ставит игра)
+    for sx in (-1, 1):
+        a, b = sorted((sx * 11.6, sx * 14.4))
+        st.box(a, 0.7, -5.8, b, 2.4, -3.4, C["light"], 0.03)
+        st.box(a - 0.2, 2.4, -6.0, b + 0.2, 2.8, -3.2, C["stone"])
+        gd.box(a - 0.1, 2.15, -5.9, b + 0.1, 2.4, -3.3, C["gold"])
+        st.box(a - 0.25, 0.7, -6.05, b + 0.25, 1.0, -3.15, C["plinth"])
+
     for sx in (-1, 1):
         ld.box(sx * 8.3, F + 0.8, 13.6, sx * 9.3, F + 1.4, 14.6, C["iron"])
         ld.box(sx * 8.5, F + 1.4, 13.8, sx * 9.1, F + 2.6, 14.4, C["iron"])
@@ -420,18 +480,18 @@ def build_chandelier(gold, glass):
         for i in range(8):
             a0 = 2 * math.pi * i / 8
             x, z = ring_r * math.cos(a0), ring_r * math.sin(a0)
-            gold.box(x - 0.45, y - 0.15, z - 0.45, x + 0.45, y + 0.15, z + 0.45, C["gold"])
+            e = 0.03 * (i % 2)  # соседние звенья кольца разной высоты — без общих граней
+            gold.box(x - 0.45, y - 0.15 - e, z - 0.45, x + 0.45, y + 0.15 + e, z + 0.45, C["gold"])
             if ring_r > 1.5:
                 gold.box(x - 0.12, y + 0.15, z - 0.12, x + 0.12, y + 0.7, z + 0.12, C["light"])  # свеча
                 glass.box(x - 0.08, y + 0.7, z - 0.08, x + 0.08, y + 0.95, z + 0.08, C["g6"])
                 glass.box(x - 0.1, y - 0.75, z - 0.1, x + 0.1, y - 0.2, z + 0.1, C["cry2"])
-    for i in range(4):
-        a0 = 2 * math.pi * (i + 0.5) / 4
-        gold.box(min(0, 1.3 * math.cos(a0)), -2.75, min(0, 1.3 * math.sin(a0)) - 0.1,
-                 max(0, 1.3 * math.cos(a0)) + 0.01, -2.6, max(0, 1.3 * math.sin(a0)) + 0.1, C["gold"])
+    gold.box(-1.3, -2.75, -0.1, 1.3, -2.6, 0.1, C["gold"])  # крестовина
+    gold.box(-0.12, -2.78, -1.3, 0.12, -2.57, 1.3, C["gold"])
     glass.box(-0.35, -4.2, -0.35, 0.35, -3.2, 0.35, C["cry2"])
 
 
+LECT = 0.75  # отступ пюпитра от лица постамента
 PED = {"Common": (5.0, 1.2), "Rare": (6.5, 1.8), "Epic": (8.5, 2.4), "Legendary": (11.0, 3.0)}
 
 
@@ -442,6 +502,11 @@ def build_pedestal(stone, gold, rarity):
     stone.box(-hw - 0.3, 0, -hw - 0.3, hw + 0.3, 0.35, hw + 0.3, C["plinth"], 0.03)
     stone.box(-hw, 0.35, -hw, hw, h - 0.3, hw, C["light"], 0.02)
     stone.box(-hw - 0.2, h - 0.3, -hw - 0.2, hw + 0.2, h, hw + 0.2, C["stone"], 0.02)
+    # пюпитр под табличку (сама табличка с именем — деталь в игре, наклон 35° на верхе пюпитра)
+    zc = -(hw + LECT)
+    stone.box(-0.6, 0, zc - 0.35, 0.6, 0.2, zc + 0.35, C["plinth"])
+    stone.box(-0.22, 0.2, zc - 0.18, 0.22, 1.25, zc + 0.18, C["light"])
+    stone.box(-0.7, 1.25, zc - 0.28, 0.7, 1.4, zc + 0.28, C["stone"])
     if rarity == "Common":
         stone.box(-hw - 0.1, h - 0.5, -hw - 0.1, hw + 0.1, h - 0.3, hw + 0.1, C["plinth"])
         return
@@ -454,11 +519,23 @@ def build_pedestal(stone, gold, rarity):
         gold.box(-hw - 0.4, 0.35, -hw - 0.4, hw + 0.4, 0.55, hw + 0.4, C["gold"])
 
 
-def build_top(m, theme, rarity):
-    """Верх темы (слой 0.2 на крышке пьедестала, y от 0) с кристаллами или лавовыми камнями по углам."""
-    w, _ = PED[rarity]
-    hw = w / 2 + 0.2
-    s = {"Common": 0.55, "Rare": 0.7, "Epic": 0.85, "Legendary": 1.0}[rarity]
+def build_top(m, theme, rarity, hw=None, s=None, gold=None):
+    """Верх темы (слой 0.2 на крышке пьедестала, y от 0): кристаллы, лавовые камни или (пустой главный) бархат."""
+    if hw is None:
+        hw = PED[rarity][0] / 2 + 0.2
+        s = {"Common": 0.55, "Rare": 0.7, "Epic": 0.85, "Legendary": 1.0}[rarity]
+    if theme == "Velvet":
+        m.box(-hw, 0, -hw, hw, 0.2, hw, C["velvetD"])
+        m.box(-hw + 0.7, 0.2, -hw + 0.7, hw - 0.7, 0.6, hw - 0.7, C["velvet"], 0.02)
+        m.box(-hw + 1.5, 0.6, -hw + 1.5, hw - 1.5, 0.75, hw - 1.5, C["velvet"], 0.02)
+        for sx in (-1, 1):  # золотой шнур по краю подушки и кисти по углам
+            a, b = sorted((sx * (hw - 0.7), sx * (hw - 0.45)))
+            gold.box(a, 0.2, -hw + 0.45, b, 0.45, hw - 0.45, C["gold"])
+            a, b = sorted((sx * (hw - 0.7), sx * (hw - 0.45)))
+            gold.box(-hw + 0.7, 0.2, a, hw - 0.7, 0.45, b, C["gold"])
+            for sz in (-1, 1):
+                gold.box(sx * (hw - 0.3) - 0.3, 0.2, sz * (hw - 0.3) - 0.3, sx * (hw - 0.3) + 0.3, 1.0, sz * (hw - 0.3) + 0.3, C["gold"])
+        return
     if theme == "Crystal":
         m.box(-hw, 0, -hw, hw, 0.2, hw, C["cryD"], 0.05)
         for sx in (-1, 1):
@@ -495,6 +572,104 @@ def build_central(stone, gold):
     gold.box(-2.0, 0.9, -hw - 0.2, 2.0, 2.0, -hw, C["gold"])  # табличка
 
 
+def coplanar(boxes, tag, shell=()):
+    """Видимые пары совпадающих граней (как World/FaceCheck): грани в одной плоскости, смотрят в одну сторону,
+    перекрываются по площади, а точка перед общим куском не закрыта третьим бруском. boxes — [(имя, x0..z1)]."""
+    allb = list(boxes) + [("Корпус", b) for b in shell]
+    faces = {}
+    for i, (nm, b) in enumerate(allb):
+        for ax in range(3):
+            for d, c in ((-1, b[ax]), (1, b[ax + 3])):
+                faces.setdefault((ax, d, round(c, 3)), []).append(i)
+    cell = 4.0
+    grid = {}
+    for i, (nm, b) in enumerate(allb):
+        for gx in range(int(math.floor(b[0] / cell)), int(math.floor(b[3] / cell)) + 1):
+            for gy in range(int(math.floor(b[1] / cell)), int(math.floor(b[4] / cell)) + 1):
+                for gz in range(int(math.floor(b[2] / cell)), int(math.floor(b[5] / cell)) + 1):
+                    grid.setdefault((gx, gy, gz), []).append(i)
+
+    def inside(p, skip):
+        for i in grid.get(tuple(int(math.floor(p[k] / cell)) for k in range(3)), ()):
+            if i in skip:
+                continue
+            b = allb[i][1]
+            if all(b[k] - 1e-4 < p[k] < b[k + 3] + 1e-4 for k in range(3)):
+                return True
+        return False
+
+    bad = []
+    for (ax, d, c), ids in faces.items():
+        if len(ids) < 2:
+            continue
+        u, v = [k for k in range(3) if k != ax]
+        for a in range(len(ids)):
+            for b_ in range(a + 1, len(ids)):
+                A, B = allb[ids[a]][1], allb[ids[b_]][1]
+                if allb[ids[a]][0] == "Корпус" and allb[ids[b_]][0] == "Корпус":
+                    continue
+                u0, u1 = max(A[u], B[u]), min(A[u + 3], B[u + 3])
+                v0, v1 = max(A[v], B[v]), min(A[v + 3], B[v + 3])
+                if u1 - u0 < 0.02 or v1 - v0 < 0.02:
+                    continue
+                vis = False
+                for fu in (0.2, 0.5, 0.8):
+                    for fv in (0.2, 0.5, 0.8):
+                        p = [0.0, 0.0, 0.0]
+                        p[ax] = c + d * 0.03
+                        p[u] = u0 + (u1 - u0) * fu
+                        p[v] = v0 + (v1 - v0) * fv
+                        if not inside(p, (ids[a], ids[b_])):
+                            vis = True
+                bad.append((vis, allb[ids[a]][0], allb[ids[b_]][0], ax, d, round(c, 2), (round(u0, 2), round(v0, 2))))
+    vis = [x for x in bad if x[0]]
+    print("FACES", tag, "видимых пар:", len(vis), "скрытых:", len(bad) - len(vis))
+    groups = {}
+    for x in vis:
+        k = (x[1], x[2], x[3], x[4], x[5])
+        groups.setdefault(k, []).append(x[6])
+    for k, v in list(groups.items())[:40]:
+        print("  ", k, len(v), v[:2])
+    return len(vis)
+
+
+STATIC = ("Stone", "StoneArches", "Gold", "Wood", "Cloth", "Lead", "Glass", "GlassOut", "Mosaic")
+
+
+def build_planter(m):
+    """Кадка с кустом (низ y = 0, центр 0): терракота, кремовый обод, куст из зелёных блоков."""
+    m.box(-1.2, 0, -1.2, 1.2, 1.3, 1.2, C["pot"], 0.03)
+    m.box(-1.4, 1.3, -1.4, 1.4, 1.6, 1.4, C["cream"])
+    m.box(-1.35, 0, -1.35, 1.35, 0.25, 1.35, C["darkt"])
+    m.box(-1.15, 1.6, -1.15, 1.15, 3.0, 1.15, C["leaf"], 0.06)
+    m.box(-0.85, 3.0, -0.85, 0.75, 3.9, 0.8, C["leaf2"], 0.06)
+    for (x, z, y1, code) in ((-1.3, 0.25, 2.6, "leafD"), (1.32, -0.3, 2.4, "leaf2"), (0.2, -1.28, 2.7, "leafD"), (-0.25, 1.3, 2.5, "leaf2")):
+        m.box(x - 0.45, 1.75, z - 0.45, x + 0.45, y1, z + 0.45, C[code], 0.05)
+
+
+def build_bench(m):
+    """Скамейка вдоль x (длина 4.2), сиденье на 1.05, спинка у +z; низ y = 0, центр 0."""
+    for x in (-1.7, 1.7):
+        m.box(x - 0.18, 0, -0.55, x + 0.18, 0.85, 0.55, C["iron"])
+        m.box(x - 0.15, 1.1, 0.45, x + 0.15, 2.25, 0.7, C["iron"])
+    m.box(-2.1, 0.85, -0.6, 2.1, 1.1, 0.6, C["wood"], 0.03)
+    m.box(-2.1, 1.45, 0.5, 2.1, 1.75, 0.65, C["wood"], 0.03)
+    m.box(-2.1, 1.9, 0.5, 2.1, 2.2, 0.65, C["woodD"])
+
+
+def build_lantern(m):
+    """Фонарь (низ y = 0): чугунный столб, жёлтый фонарь (свет — PointLight в игре на 3.9), золотая шапка."""
+    m.box(-0.45, 0, -0.45, 0.45, 0.35, 0.45, C["iron"])
+    m.box(-0.15, 0.35, -0.15, 0.15, 3.35, 0.15, C["iron"])
+    m.box(-0.35, 3.25, -0.35, 0.35, 3.4, 0.35, C["iron"])
+    m.box(-0.32, 3.4, -0.32, 0.32, 4.3, 0.32, C["lamp"])
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.box(sx * 0.36 - 0.06, 3.4, sz * 0.36 - 0.06, sx * 0.36 + 0.06, 4.3, sz * 0.36 + 0.06, C["iron"])
+    m.box(-0.45, 4.3, -0.45, 0.45, 4.45, 0.45, C["iron"])
+    m.box(-0.28, 4.45, -0.28, 0.28, 4.7, 0.28, C["iron"])
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     repo = argv[0] if argv else os.getcwd()
@@ -504,7 +679,7 @@ def main():
         bpy.data.objects.remove(o, do_unlink=True)
     coll = bpy.context.scene.collection
 
-    static = {k: Mesh(k) for k in ("Stone", "StoneArches", "Gold", "Wood", "Cloth", "Lead", "Glass")}
+    static = {k: Mesh(k) for k in STATIC}
     build_static(static)
     items = dict(static)
     cg, cgl = Mesh("ChandGold"), Mesh("ChandGlass")
@@ -523,6 +698,32 @@ def main():
     cs, cgd = Mesh("CentralStone"), Mesh("CentralGold")
     build_central(cs, cgd)
     items.update({"CentralStone": cs, "CentralGold": cgd})
+    for theme in ("Crystal", "Fire", "Velvet"):  # верх главного пьедестала: по монстру, пустой — бархат
+        t = Mesh("TopCentral" + theme)
+        tg = Mesh("TopCentral" + theme + "Gold")
+        build_top(t, theme, "Legendary", hw=7.3, s=1.25, gold=tg)
+        items[t.name] = t
+        if tg.v:
+            items[tg.name] = tg
+    for name, fn in (("Planter", build_planter), ("Bench", build_bench), ("Lantern", build_lantern)):
+        m = Mesh(name)
+        fn(m)
+        items[name] = m
+
+    shell = []
+    sp = os.path.join(out_dir, "museum_b_shell.json")
+    if os.path.exists(sp):
+        with open(sp, encoding="utf-8") as f:
+            shell = [tuple(b) for b in json.load(f)] + [(-300, -1, -300, 300, 0, 300)]  # и земля
+    coplanar([(k, b) for k in STATIC for b in static[k].boxes], "отделка+корпус", shell)
+    for name, m in items.items():
+        if name not in STATIC and m.boxes:
+            # окружение: пол под деталью и парный меш (камень под золотом, бархат под шнуром)
+            ctx = [("Пол", (-20, -1, -20, 20, 0, 20))]
+            for other in (name[:-4] if name.endswith("Gold") else None,):
+                if other in items:
+                    ctx += [(other, b) for b in items[other].boxes]
+            coplanar([(name, b) for b in m.boxes] + ctx, name)
 
     manifest, objs = {}, []
     for name, m in items.items():
