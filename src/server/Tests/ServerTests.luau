@@ -48,6 +48,8 @@ local InventoryService = require(Server.Services.InventoryService)
 local TimeService = require(Server.Services.TimeService)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MapLayout = require(Server.World.MapLayout)
+local Cannon = require(Server.World.Models.Cannon)
+local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
 local MuseumB = require(Server.World.Models.MuseumB)
 local FaceCheck = require(Server.World.FaceCheck)
 local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
@@ -4361,10 +4363,16 @@ test(
 	end
 )
 
--- D75, бросок вдаль: игрок на полосе у края обрыва, случайные числа по очереди (существо, предмет, босс), шкала с заданным
--- началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
+-- D75, бросок вдаль: игрок в своей пушке (D101 — пушка участка), случайные числа по очереди (существо, предмет, босс),
+-- шкала с заданным началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
 local function onPad(player: any)
-	player:MoveTo(MapLayout.ThrowSpot + Vector3.new(0, 3, 0))
+	if ThrowService.InCannon(player) then
+		return
+	end
+	local plot = PlotService.GetPlotOf(player)
+	check(plot, "у игрока нет участка — нет и пушки")
+	player:MoveTo(Cannon.ExitPoint(MapLayout.CannonCFrame(plot.index)) + Vector3.new(0, 3, 0))
+	ThrowService.Board(player, plot.index) -- отказ (руки заняты, ночь) — проверяют сами тесты по Start
 end
 
 local function throwRolls(...: number)
@@ -4389,17 +4397,20 @@ end
 local function throwOnce(player: any, level: number, kind: string, perfect: boolean): any
 	ThrowService.Scale = { period = 2, phase = if perfect then 0.5 else 0 }
 	player:ClearSent()
+	onPad(player)
 	check(
 		ThrowService.Start(player, level, kind),
 		"бросок не начался: " .. table.concat(player:Notices(), "; ")
 	)
 	check(ThrowService.Press(player, workspace:GetServerTimeNow()), "нажатие не принято")
+	ThrowService.Handlers.Land(player) -- полёт не ждём: сразу в месте покоя
 	local result = lastSent(player, Remotes.Names.ThrowResult)
 	check(result, "нет события результата: " .. table.concat(player:Notices(), "; "))
 	return result
 end
 
 local function throwCleanup()
+	ThrowService.Handlers.Reset() -- никто не остаётся в пушке и в полёте
 	ThrowService.Random, ThrowService.Scale = nil, nil
 	AnnounceService.Audience, AnnounceService.Publish = nil, nil
 	AnnounceService.Reset()
@@ -4540,6 +4551,7 @@ test(
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.Scale = { period = 2, phase = 0 }
 			A:ClearSent()
+			onPad(A)
 			check(ThrowService.Start(A, 1, "Boom"), "второй бросок не начался")
 			local session = ThrowService.Handlers.Session(A)
 			local state = lastSent(A, Remotes.Names.ThrowState)
@@ -4551,6 +4563,7 @@ test(
 				ThrowService.Press(A, workspace:GetServerTimeNow() + 100),
 				"нажатие «из будущего» не принято"
 			)
+			ThrowService.Handlers.Land(A)
 			local second = lastSent(A, Remotes.Names.ThrowResult)
 			check(
 				second and second.quality < 0.2,
@@ -4566,8 +4579,8 @@ test(
 			A:MoveTo(MapLayout.ThrowSpot + Vector3.new(200, 3, 0))
 			A:ClearSent()
 			check(
-				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("с края обрыва"),
-				"бросок не с края обрыва"
+				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("свою пушку"),
+				"бросок не из своей пушки"
 			)
 			onPad(A)
 			check(not ThrowService.Start(A, 1, "Mega"), "бросок без Ловибума этого вида")
@@ -4831,6 +4844,160 @@ test(
 			check(tilted == 0, "совпадающих граней под углом " .. tilted)
 		end)
 		folder:Destroy()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D101 пушка-сервер: своя по участку (чужая — отказ), табличка, заряд в стволе, отмена, подделка нажатия, полёт ведёт сервер, приземление, выход посреди полёта",
+	function(A, B)
+		ensureDay()
+		local ok, err = pcall(function()
+			local plotA, plotB = PlotService.GetPlotOf(A), PlotService.GetPlotOf(B)
+			check(
+				plotA and plotB and plotA.index ~= plotB.index,
+				"у игроков нет разных участков"
+			)
+			local cfA = MapLayout.CannonCFrame(plotA.index)
+			local cannonA = nil
+			for _, model in CollectionService:GetTagged(Cannon.Tag) do
+				if model:GetAttribute("Index") == plotA.index then
+					cannonA = model
+				end
+			end
+			check(cannonA, "нет пушки участка A")
+			local label = cannonA.Sign.Gui.Owner
+			check(
+				cannonA:GetAttribute("OwnerUserId") == A.UserId and label.Text == A.DisplayName,
+				"табличка пушки: " .. tostring(label.Text)
+			)
+			local prompt = cannonA.Sign:FindFirstChild("CannonPrompt")
+			check(
+				prompt and prompt.ActionText == "В пушку" and prompt.KeyboardKeyCode == Enum.KeyCode.E,
+				"подсказка"
+			)
+			giveLovibums(A, 1, "Boom", 3)
+			DataService.GetData(A).strength = 0
+			local root = A.Character.PrimaryPart
+			-- чужая пушка — отказ без сообщения; своя издалека — отказ
+			A:MoveTo(Cannon.ExitPoint(MapLayout.CannonCFrame(plotB.index)) + Vector3.new(0, 3, 0))
+			A:ClearSent()
+			check(
+				not ThrowService.Board(A, plotB.index) and not ThrowService.InCannon(A),
+				"сел в чужую пушку"
+			)
+			check(
+				not ThrowService.Board(A, "1") and #A:Notices() == 0,
+				"мусор вместо номера пушки"
+			)
+			A:MoveTo(cfA.Position + Vector3.new(0, 3, 70))
+			check(
+				not ThrowService.Board(A, plotA.index) and A:WasNotified("Подойдите"),
+				"сел издалека"
+			)
+			-- своя: в стволе у казны, корень закреплён
+			onPad(A)
+			check(ThrowService.InCannon(A) and A:GetAttribute("InCannon") == true, "не сел в свою пушку")
+			check(
+				(root.Position - Cannon.SeatFrame(cfA).Position).Magnitude < 0.05 and root.Anchored,
+				"не в стволе у казны"
+			)
+			-- отмена заряда прыжком (ThrowAction «Cancel»): шкала закрыта, выход рядом с пушкой, Ловибум цел
+			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			ThrowService.Handlers.Action(A, "Cancel")
+			check(
+				not ThrowService.InCannon(A)
+					and ThrowService.Handlers.Session(A) == nil
+					and A:GetAttribute("InCannon") == nil,
+				"отмена не сняла с пушки"
+			)
+			local exit = Cannon.ExitPoint(cfA)
+			check(
+				Vector3.new(root.Position.X - exit.X, 0, root.Position.Z - exit.Z).Magnitude < 0.05,
+				"после отмены не рядом с пушкой"
+			)
+			check(
+				stockOf(A, 1, "Boom") == 3 and not MoveGuard.IsPinned(A),
+				"отмена списала Ловибум или держит капкан"
+			)
+			-- E ещё раз — тоже выход
+			onPad(A)
+			check(
+				not ThrowService.Board(A, plotA.index) and not ThrowService.InCannon(A),
+				"E ещё раз не вывела"
+			)
+			-- подделка нажатия: без заряда не принимается; момент «из будущего» — не лучше идеала
+			check(not ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие без заряда")
+			onPad(A)
+			throwRolls(0.1, 0, 0.9)
+			ThrowService.Scale = { period = 2, phase = 0 }
+			A:ClearSent()
+			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			check(ThrowService.Press(A, workspace:GetServerTimeNow() + 100), "нажатие не принято")
+			local result = lastSent(A, Remotes.Names.ThrowResult)
+			check(result and result.quality < 0.2, "подделанный момент дал точность")
+			-- полёт ведёт сервер: корень закреплён, клиент его не сдвинет — сервер возвращает на путь
+			local flight = ThrowService.Handlers.Flight(A)
+			local sent = lastSent(A, Remotes.Names.ThrowFlight)
+			check(
+				flight and ThrowService.Flying(A) and A:GetAttribute("InFlight") == true and MoveGuard.IsGuided(A),
+				"нет полёта игрока"
+			)
+			check(
+				sent and type(sent.cannon) == "table" and sent.cannon.cannon == plotA.index,
+				"полёт без данных пушки"
+			)
+			check(
+				(sent.cannon.from - Cannon.MuzzlePoint(cfA)).Magnitude < 1e-3 and root.Anchored,
+				"вылет не из дула"
+			)
+			task.wait(0.25)
+			root.CFrame = root.CFrame + Vector3.new(40, 25, 0) -- «клиент» дёрнул корень
+			ThrowService.Handlers.Step()
+			local want = FlightPath.PlanAt(flight.plan, workspace:GetServerTimeNow() - flight.at)
+			check((root.Position - want).Magnitude < 2, "сервер не вернул корень на путь")
+			check(MoveGuard.Step(A), "полёт засчитан нарушением")
+			-- приземление: ждём конец полёта по серверу — корень в месте покоя расчёта, в зоне результата
+			local deadline = os.clock() + flight.plan.total + 2
+			while ThrowService.Flying(A) and os.clock() < deadline do
+				task.wait(0.1)
+			end
+			check(not ThrowService.Flying(A) and not MoveGuard.IsGuided(A), "полёт не кончился")
+			local rest = FlightPath.Landing(result.zone, result.depth, sent.cannon.from.X, result.landing)
+			check(rest, "нет места покоя по карте")
+			local landed = rest + Vector3.new(0, sent.cannon.stand, 0)
+			check(
+				(root.Position - landed).Magnitude < 0.05,
+				("приземлился не там: %s"):format(tostring(root.Position))
+			)
+			check(
+				FlightPath.ZoneAt(root.Position.Z) == result.zone,
+				"приземлился не в зоне результата"
+			)
+			check(stockOf(A, 1, "Boom") == 2, "выстрел не списал Ловибум")
+			-- выход посреди полёта: всё снято, выстрел записан (Ловибум списан один раз)
+			ThrowService.SellCarried(A)
+			onPad(A)
+			check(ThrowService.Start(A, 1, "Boom"), "третий заряд не начался")
+			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "третье нажатие")
+			check(ThrowService.Flying(A), "третий полёт не начался")
+			ThrowService.OnPlayerRemoving(A)
+			check(
+				not ThrowService.Flying(A)
+					and not ThrowService.InCannon(A)
+					and not MoveGuard.IsGuided(A)
+					and A:GetAttribute("InFlight") == nil,
+				"выход посреди полёта оставил полёт"
+			)
+			check(
+				stockOf(A, 1, "Boom") == 1,
+				"выход посреди полёта: Ловибум списан не один раз"
+			)
+			ThrowService.SellCarried(A)
+		end)
+		throwCleanup()
 		if not ok then
 			error(err, 0)
 		end

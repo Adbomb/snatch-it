@@ -4,6 +4,7 @@
 -- «Украсть» — только когда игрок внутри этого музея (зал или открытая галерея, Shared/MuseumSpace — то же правило, что
 -- на сервере, D52): снаружи сквозь стену подсказки нет; в Судную ночь проверяется 4 раза в секунду, во время удержания
 -- подсказка не прячется (иначе удержание сорвалось бы). Видимость экспоната проверяет сервер.
+-- Пушка (D101): «В пушку» / «Выйти» — только у своей.
 -- Зависит от тега MuseumPrompt, атрибутов, InventoryController, UITokens, Shared/MuseumSpace.
 
 local CollectionService = game:GetService("CollectionService")
@@ -74,7 +75,12 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 			and (holding[prompt] or insideOf(plot :: Model))
 	end
 	if not holder or not plot or plot:GetAttribute("OwnerUserId") ~= player.UserId then
-		return false
+		return false -- чужая и свободная пушка (D101 шаг 8) — тоже без подсказки: у модели пушки OwnerUserId участка
+	end
+	if action == "Cannon" then
+		-- своя пушка: сесть; сидящему в стволе — выйти той же клавишей (сервер решает сам)
+		prompt.ActionText = if player:GetAttribute("InCannon") then "Выйти" else "В пушку"
+		return true
 	end
 	local carrying = player:GetAttribute("CarryingItemId") ~= nil
 	local stored = player:GetAttribute("StorageCount") or 0
@@ -204,6 +210,7 @@ function MuseumPromptController.Init()
 	player:GetAttributeChangedSignal("CarryingItemId"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("StorageCount"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("MoveSlot"):Connect(refreshAll)
+	player:GetAttributeChangedSignal("InCannon"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("DumbbellLevel"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("Knocked"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("HackDevices"):Connect(refreshAll)

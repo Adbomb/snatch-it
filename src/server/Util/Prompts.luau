@@ -47,6 +47,13 @@ Prompts.Actions = {
 		gamepadKey = Enum.KeyCode.ButtonB,
 		offset = Vector2.new(0, 160),
 	},
+	-- Своя пушка (D101 шаг 8): сесть в ствол; сидящему та же клавиша — «Выйти» (текст меняет клиент).
+	Cannon = {
+		text = "В пушку",
+		key = Enum.KeyCode.E,
+		gamepadKey = Enum.KeyCode.ButtonX,
+		offset = Vector2.zero,
+	},
 	Upgrade = {
 		text = "Улучшить гантель",
 		key = Enum.KeyCode.E,

@@ -10,7 +10,8 @@
 -- пакеты клиента могут вернуть точку до переноса (её не засчитывают; любую третью — засчитывают). TransferredWithin —
 -- защите: дальний скачок — перенос сервером, а не прыжок. Новый персонаж (возрождение) — новая отметка. Pin: игрок стоит
 -- на месте (капкан) — точка капкана переносом не меняется. Никаких банов: нарушения — в лог и в атрибут игрока
--- MoveViolations; при GameConfig.MoveGuard.Enforce = false (режим логирования, решение владельца 2026-11-07) капкан не
+-- MoveViolations. Guide: игрока ведёт сервер (полёт из пушки, D101): корень закреплён и движется по пути сервера —
+-- Step его не проверяет и отметки не держит; после — перенос Teleport в точку приземления. При GameConfig.MoveGuard.Enforce = false (режим логирования, решение владельца 2026-11-07) капкан не
 -- возвращает, а кражу не срывает и TheftService (Enforced()).
 -- Зависит от GameConfig, Util/Validate, Util/Log.
 
@@ -44,6 +45,7 @@ local marks: { [any]: Mark } = {}
 local pins: { [any]: Pin } = {}
 local transfers: { [any]: number } = {} -- игрок → когда его последний раз перенёс сервер
 local transferred: { [any]: number } = {} -- игрок → сколько стадов по горизонтали его перенёс сервер (D53, доставка)
+local guided: { [any]: true } = {} -- игрока ведёт сервер (полёт из пушки)
 
 local function flat(v: Vector3): number
 	return Vector3.new(v.X, 0, v.Z).Magnitude
@@ -196,8 +198,8 @@ end
 -- персонажем — отметка заново и «возможно».
 function MoveGuard.Step(player: any): (boolean, number, number)
 	local root, humanoid = Validate.GetLiveRoot(player)
-	if not root or not humanoid then
-		marks[player] = nil
+	if not root or not humanoid or guided[player] then
+		marks[player] = nil -- ведёт сервер: путь его, отметка — заново после приземления
 		return true, 0, 0
 	end
 	local mark = marks[player]
@@ -263,6 +265,19 @@ function MoveGuard.IsPinned(player: any): boolean
 	return pins[player] ~= nil
 end
 
+-- Сервер ведёт игрока сам (on = true: полёт из пушки) или отпускает (false). Капкан при этом снимается.
+function MoveGuard.Guide(player: any, on: boolean)
+	guided[player] = if on then true else nil
+	if on then
+		pins[player] = nil
+		marks[player] = nil
+	end
+end
+
+function MoveGuard.IsGuided(player: any): boolean
+	return guided[player] ~= nil
+end
+
 -- Проверка закреплённых (раз в Tick; тестам — напрямую): вернуть в точку капкана, без подъёма.
 function MoveGuard.CheckPins()
 	for player, pin in pins do
@@ -288,6 +303,7 @@ function MoveGuard.Forget(player: any)
 	pins[player] = nil
 	transfers[player] = nil
 	transferred[player] = nil
+	guided[player] = nil
 end
 
 function MoveGuard.Init()

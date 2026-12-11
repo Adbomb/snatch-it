@@ -85,8 +85,9 @@ end
 
 -- Цирковые пушки D101 (шаг 7; места — владелец 2026-12-11): 5 пушек дулами к обрыву (−z), центры плит на x из xs —
 -- все дула на полосе броска ±halfX, между плитами 13 × 17 — по 7 стад. Плита стоит на клетках полосы (верх клеток —
--- Ground + 0.12, buildThrowEdge), свешивается дулом над краем; z — центр плиты.
-MapLayout.Cannons = { xs = { -40, -20, 0, 20, 40 }, z = 8.6, y = MapLayout.Heights.Ground + 0.12 }
+-- Ground + 0.12, buildThrowEdge), свешивается дулом над краем; z — центр плиты. Пушка N — участка N (владелец
+-- 2026-12-11, шаг 8): слева направо в том же порядке, что музеи (PLOT_XS от +X), поэтому xs — тоже от +X.
+MapLayout.Cannons = { xs = { 40, 20, 0, -20, -40 }, z = 8.6, y = MapLayout.Heights.Ground + 0.12 }
 
 function MapLayout.CannonCFrame(index: number): CFrame
 	local c = MapLayout.Cannons

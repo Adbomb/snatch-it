@@ -4,16 +4,24 @@
 -- Plastic с LegoSquares (цвет — в цветах вершин), золото — гладкий Metal (как у музея Б), искра — Neon. Ствол —
 -- отдельная модель «Barrel»: её WorldPivot — на оси цапф, повёрнута на наклон ствола (LookVector — вдоль ствола к
 -- дулу), шаг 8 поднимает ствол поворотом вокруг этой оси. Начало пушки — середина плиты на земле, дуло — в −z.
--- Зависит от World/CannonKit.
+-- Табличка «Sign» (D101 шаг 8) — тёмная плашка на плите за лафетом, лицом к площади: имя владельца участка или
+-- «Свободно» (SetOwner); на ней же подсказка «В пушку» (ThrowService). Места игрока: Seat — в стволе у казны
+-- (лёжа головой к дулу), Muzzle — срез дула, Exit — рядом с пушкой со стороны площади.
+-- Зависит от World/CannonKit, Config/Throw (Cannon).
 
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local CannonKit = require(ServerScriptService.Server.World.CannonKit)
+local Throw = require(game:GetService("ReplicatedStorage").Shared.Config.Throw)
 
 local VARIANT = "LegoSquares"
 local TAG = "Cannon"
+-- Табличка: плашка на верхе плиты (0.9) встык, за лафетом (задние щёки — до z 6), шрифт и цвета — как у табличек мест
+local SIGN = { lo = Vector3.new(-3, 0.9, 7.1), hi = Vector3.new(3, 2.7, 7.4), plate = "1A2440", stroke = "0B1020" }
+local SIGN_TEXT = { free = "6FE3F2", taken = "FFFFFF" }
+local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 
 local templates: { [string]: MeshPart } = {}
 local loaded = false
@@ -84,6 +92,67 @@ local function mesh(name: string, info: CannonKit.Mesh, cf: CFrame, parent: Inst
 	p.Parent = parent
 end
 
+-- Места игрока в мире для пушки в рамке cf (начало пушки): в стволе у казны (корень лёжа, голова к дулу), срез дула
+-- (откуда вылет) и выход рядом с пушкой (точка на земле).
+function Cannon.SeatFrame(cf: CFrame): CFrame
+	return cf * Cannon.BarrelFrame() * CFrame.new(0, 0, Throw.Cannon.Seat) * CFrame.Angles(-math.pi / 2, 0, 0)
+end
+
+function Cannon.MuzzlePoint(cf: CFrame): Vector3
+	return (cf * Cannon.BarrelFrame() * CFrame.new(0, 0, -CannonKit.Muzzle)).Position
+end
+
+function Cannon.ExitPoint(cf: CFrame): Vector3
+	return (cf * CFrame.new(Throw.Cannon.Exit)).Position
+end
+
+-- Табличка пушки: имя владельца участка или «Свободно» (name nil или пустое).
+function Cannon.SetOwner(model: Model, name: string?)
+	local sign = model:FindFirstChild("Sign")
+	local label = sign and sign:FindFirstChild("Gui") and sign.Gui:FindFirstChild("Owner")
+	if not label then
+		return
+	end
+	local taken = type(name) == "string" and name ~= ""
+	label.Text = if taken then name :: string else "Свободно"
+	label.TextColor3 = Color3.fromHex(if taken then SIGN_TEXT.taken else SIGN_TEXT.free)
+end
+
+local function buildSign(cf: CFrame, parent: Instance)
+	local sign = Instance.new("Part")
+	sign.Name = "Sign"
+	sign.Anchored = true
+	sign.Size = SIGN.hi - SIGN.lo
+	sign.CFrame = cf * CFrame.new((SIGN.lo + SIGN.hi) / 2)
+	sign.Color = Color3.fromHex(SIGN.plate)
+	sign.Material = Enum.Material.SmoothPlastic -- табличка с текстом (исключение из Plastic + LegoSquares)
+	sign.TopSurface = Enum.SurfaceType.Smooth
+	sign.BottomSurface = Enum.SurfaceType.Smooth
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Gui"
+	gui.Face = Enum.NormalId.Back -- +z: к площади
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 60
+	gui.LightInfluence = 0
+	gui.MaxDistance = 160
+	gui.Parent = sign
+	local label = Instance.new("TextLabel")
+	label.Name = "Owner"
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromScale(0.06, 0.12)
+	label.Size = UDim2.fromScale(0.88, 0.76)
+	label.FontFace = HEAVY
+	label.TextScaled = true
+	label.Parent = gui
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromHex(SIGN.stroke)
+	stroke.Thickness = 3
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	stroke.Parent = label
+	sign.Parent = parent
+	return sign
+end
+
 -- Пушка index в рамке cf (начало — середина плиты на земле, −z — к обрыву).
 function Cannon.Build(cf: CFrame, parent: Instance, index: number): Model
 	Cannon.Preload()
@@ -109,6 +178,8 @@ function Cannon.Build(cf: CFrame, parent: Instance, index: number): Model
 	end
 	barrel.WorldPivot = cf * Cannon.BarrelFrame()
 	barrel.Parent = model
+	buildSign(cf, model)
+	Cannon.SetOwner(model, nil)
 	model.WorldPivot = cf
 	model:SetAttribute("Index", index)
 	model:SetAttribute("Bore", CannonKit.Bore * 2) -- просвет дула между гранями

@@ -757,7 +757,15 @@
   `assets/models/cannon/cannon_kit.json` + meshids; набор и FBX — `scripts/blender/cannon_preview.py … export`,
   ассет 134152594484326); золото — Metal ECB23A, искра — Neon. Ствол — модель `Barrel` (3 меша), `WorldPivot` на оси
   цапф (`CannonKit.Pivot`), LookVector — к дулу (27°). Метка `Cannon`, атрибуты Index, Bore. Места —
-  `MapLayout.Cannons` (x 0, ±20, ±40; z 8.6; на клетках полосы), строит `WorldBuilder` в `Map.Cannons`.
+  `MapLayout.Cannons` (xs 40, 20, 0, −20, −40 — пушка N = участок N, порядок как у музеев; z 8.6; на клетках
+  полосы), строит `WorldBuilder` в `Map.Cannons`. Табличка `Sign` (имя владельца / «Свободно», `Cannon.SetOwner`),
+  на ней подсказка `Prompts` «Cannon» (клиент показывает только у своей, «Выйти» при атрибуте InCannon).
+- **D101 пушка-сервер (шаг 8):** `ThrowService.Board(player, index)` — только своя пушка, корень закреплён в стволе
+  у казны (`Cannon.SeatFrame`, `MoveGuard.Pin`); шкала `Start` только из своей пушки; выстрел `launch` — корень ведёт
+  сервер каждый Heartbeat по `Shared/FlightPath.Plan/PlanAt` (числа — `Throw.Show` полёта Ловибума), `MoveGuard.Guide`
+  снимает проверку; приземление — `MoveGuard.Teleport` в место покоя. Отмена (Cancel, E ещё раз, время, ночь), выход
+  из игры и гибель — один `release`. Полёт клиентам — поле `cannon` события ThrowFlight (from, impact, rest, stand,
+  flight, total). `client/World/ThrowPath` = `Shared/FlightPath`. Тестам — `Handlers.Land/Flight/Step/Reset`.
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
