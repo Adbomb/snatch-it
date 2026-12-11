@@ -3,7 +3,9 @@
 
 local Rarities = {}
 
-Rarities.Order = { "Common", "Rare", "Epic", "Legendary", "Secret" } -- D37
+-- D101: редкостей 4 (Мифический — возможно позже, как событие). Secret остаётся только в старом каталоге и
+-- сохранениях: такая особь считается Легендарной (Normalize).
+Rarities.Order = { "Common", "Rare", "Epic", "Legendary" }
 
 Rarities.Names = {
 	Common = "Обычный",
@@ -13,9 +15,17 @@ Rarities.Names = {
 	Secret = "Секретный",
 }
 
--- Позиция редкости в Order (1 — Common). Неизвестная редкость считается Common.
+-- Редкость лестницы D101: своя, Secret → Legendary, неизвестная или пустая — Common.
+function Rarities.Normalize(rarity: any): string
+	if rarity == "Secret" then
+		return "Legendary"
+	end
+	return if type(rarity) == "string" and table.find(Rarities.Order, rarity) then rarity else Rarities.Order[1]
+end
+
+-- Позиция редкости в Order (1 — Common): по Normalize (Secret — как Legendary, неизвестная — Common).
 function Rarities.Rank(rarity: string): number
-	return table.find(Rarities.Order, rarity) or 1
+	return table.find(Rarities.Order, Rarities.Normalize(rarity)) or 1
 end
 
 return Rarities

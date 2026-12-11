@@ -46,6 +46,8 @@ local player = Players.LocalPlayer
 type Owned = {
 	uid: string,
 	itemId: string,
+	rarity: string?, -- редкость особи (D100, сервер); пусто — редкость вида
+	income: number?, -- доход особи в секунду (сервер, IncomeService.Of)
 	slot: number?,
 	pending: boolean?,
 	tower: boolean?,
@@ -54,6 +56,8 @@ type Owned = {
 }
 type Card = {
 	itemId: string,
+	rarity: string?,
+	income: number?,
 	uids: { string },
 	slot: number?,
 	count: number,
@@ -102,6 +106,15 @@ local lastLock: string? = nil
 
 local function def(itemId: string): any
 	return Items[itemId] or { displayName = itemId, rarity = "Common", income = 0 }
+end
+
+-- Описание особи (D100): вид из каталога, редкость и доход — свои, от сервера (у старых данных — вида).
+local function cardDef(x: { itemId: string, rarity: string?, income: number? }): any
+	local d = def(x.itemId)
+	local out = table.clone(d)
+	out.rarity = x.rarity or d.rarity
+	out.income = x.income or d.income
+	return out
 end
 
 local function originName(itemId: string): string
@@ -194,21 +207,37 @@ local function buildCards(): { Card }
 				tower = true,
 			})
 		elseif item.slot then
-			table.insert(
-				cards,
-				{ itemId = item.itemId, uids = { item.uid }, slot = item.slot, count = total[item.itemId] }
-			)
+			table.insert(cards, {
+				itemId = item.itemId,
+				rarity = item.rarity,
+				income = item.income,
+				uids = { item.uid },
+				slot = item.slot,
+				count = total[item.itemId],
+			})
 		elseif item.pending then
 			-- украденное ещё передаётся по журналу (D46): отдельная карточка без кнопки
-			table.insert(
-				cards,
-				{ itemId = item.itemId, uids = { item.uid }, count = total[item.itemId], pending = true }
-			)
+			table.insert(cards, {
+				itemId = item.itemId,
+				rarity = item.rarity,
+				uids = { item.uid },
+				count = total[item.itemId],
+				pending = true,
+			})
 		else
-			local stack = stacks[item.itemId]
+			-- D100: стопка — тот же вид той же редкости особи
+			local key = item.itemId .. "|" .. (item.rarity or "")
+			local stack = stacks[key]
 			if not stack then
-				stack = { itemId = item.itemId, uids = {}, count = total[item.itemId], tower = item.tower }
-				stacks[item.itemId] = stack
+				stack = {
+					itemId = item.itemId,
+					rarity = item.rarity,
+					income = item.income,
+					uids = {},
+					count = total[item.itemId],
+					tower = item.tower,
+				}
+				stacks[key] = stack
 				table.insert(cards, stack)
 			end
 			table.insert(stack.uids, item.uid)
@@ -220,7 +249,7 @@ local function buildCards(): { Card }
 	local q = TextCase.Lower(query, true) -- кириллица: string.lower её не меняет
 	local out = {}
 	for _, card in cards do
-		local d = def(card.itemId)
+		local d = cardDef(card)
 		local fits = (origin == nil or d.boss == origin)
 			and (q == "" or string.find(TextCase.Lower(d.displayName, true), q, 1, true) ~= nil)
 			and (forSlot == nil or card.slot == nil)
@@ -229,7 +258,7 @@ local function buildCards(): { Card }
 		end
 	end
 	table.sort(out, function(a, b)
-		local da, db = def(a.itemId), def(b.itemId)
+		local da, db = cardDef(a), cardDef(b)
 		local ia, ib = da.income or 0, db.income or 0
 		local ra, rb = Rarities.Rank(da.rarity), Rarities.Rank(db.rarity)
 		if sortMode == "Rarity" and ra ~= rb then
@@ -449,7 +478,7 @@ end
 
 -- Карточка-строка (телефон): превью слева; редкость и «×N», название, доход и локация, статус; кнопка справа.
 local function itemRow(card: Card, order: number, cellWidth: number)
-	local d = def(card.itemId)
+	local d = cardDef(card)
 	local rarityColor = UITokens.RarityColor(d.rarity)
 	local frame = cardFrame(grid, order, rarityColor)
 	local pad = T.CardPad
@@ -512,7 +541,7 @@ local function itemCard(card: Card, order: number, cellWidth: number)
 		itemRow(card, order, cellWidth)
 		return
 	end
-	local d = def(card.itemId)
+	local d = cardDef(card)
 	local rarityColor = UITokens.RarityColor(d.rarity)
 	local frame = cardFrame(grid, order, rarityColor)
 	local pad = T.CardPad
@@ -585,7 +614,7 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 	line(frame, "Numero", ("Место %d"):format(slot), pad, 28, col({ TextSize = T.NameText, Thickness = 2 }))
 	local card = picking :: Card
 	if occupant then
-		local d = def(occupant.itemId)
+		local d = cardDef(occupant)
 		local text = ("%s · +%s/сек"):format(d.displayName, NumberFormat.Short(d.income or 0))
 		line(
 			frame,

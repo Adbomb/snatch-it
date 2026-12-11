@@ -1,7 +1,7 @@
 -- Презентация экспоната после размещения (UI_KIT.md): Common/Uncommon — только уведомление сервера;
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
 -- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
--- Всё создаётся только на этом клиенте. Зависит от Remotes, Items, GameConfig, UIKit, UITokens.
+-- Всё создаётся только на этом клиенте. Зависит от Remotes, Items, Rarities, GameConfig, UIKit, UITokens.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,11 +11,12 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
+local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 
-type Payload = { itemId: string, slot: number, plot: number }
+type Payload = { itemId: string, rarity: string?, slot: number, plot: number } -- rarity — особи (D100)
 
 local EXHIBIT_WAIT = 1 -- секунд ждём, пока Part экспоната дойдёт до клиента
 local SOUND_LIFETIME = 10 -- секунд до удаления объекта Sound после запуска
@@ -205,9 +206,14 @@ local function present(payload: Payload)
 	if type(payload) ~= "table" or type(payload.itemId) ~= "string" then
 		return
 	end
-	local def = Items[payload.itemId]
-	if not def then
+	local species = Items[payload.itemId]
+	if not species then
 		return
+	end
+	-- D100: редкость — особи (сервер), без неё — вида
+	local def = table.clone(species)
+	if type(payload.rarity) == "string" and table.find(Rarities.Order, payload.rarity) then
+		def.rarity = payload.rarity
 	end
 	local isOwnerEvent = false
 	local plot = findPlot(payload.plot)

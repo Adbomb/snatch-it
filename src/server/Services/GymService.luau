@@ -7,7 +7,7 @@
 -- игрока X». Улучшение гантели за монеты — подсказка «Улучшить гантель» и кнопка на табличке своего двора; сервер
 -- сам проверяет владельца, расстояние, уровень и монеты. Сила, монеты и уровень гантели — в профиле; для
 -- интерфейса — атрибуты игрока Strength, Coins, DumbbellLevel, Training.
--- Зависит от DataService, PlotService, CarryService, Config/Items, GameConfig, Remotes, NumberFormat,
+-- Зависит от DataService, PlotService, CarryService, Config/Items, Config/Rarities, GameConfig, Remotes, NumberFormat,
 -- World/HandDumbbell, Util/Prompts, Util/Notify, Util/RateLimiter, Util/Validate.
 
 local Players = game:GetService("Players")
@@ -16,6 +16,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
@@ -62,7 +63,9 @@ function GymService.MuseumPower(player: Player): number
 			for _, mod in record.mods or {} do
 				variant = math.max(variant, cfg.Variant[mod] or 1)
 			end
-			total += (cfg.Rarity[def.rarity] or 0) * variant
+			-- D100: редкость особи из записи (пусто — вида; Secret старых записей — Легендарный)
+			local rarity = Rarities.Normalize(if type(record.rarity) == "string" then record.rarity else def.rarity)
+			total += (cfg.Rarity[rarity] or 0) * variant
 		end
 	end
 	return math.min(total, cfg.cap)

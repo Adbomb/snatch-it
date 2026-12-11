@@ -131,7 +131,14 @@ function InventoryService.Sync(player: Player)
 		if entry and (entry.state == "Stored" or entry.state == "Displayed" or entry.state == "Floor") then
 			local record = data and data.items[uid]
 			local pending = record ~= nil and record.pending ~= nil
-			local row = { uid = uid, itemId = entry.itemId, slot = entry.slot, pending = pending or nil }
+			local row = {
+				uid = uid,
+				itemId = entry.itemId,
+				rarity = ItemRegistry.RarityOf(entry), -- D100: редкость и доход особи — для окна
+				income = IncomeService.Of(entry.itemId, entry.rarity, entry.stage),
+				slot = entry.slot,
+				pending = pending or nil,
+			}
 			if hooks then
 				-- режим башни: номер этажа, «повтор» и признак режима для окна (этап B)
 				for key, value in hooks.describe(player, uid) or {} do
@@ -149,7 +156,8 @@ function InventoryService.Sync(player: Player)
 	if data then
 		for uid, record in data.items do
 			if type(record) == "table" and record.pending ~= nil and not ItemRegistry.Get(uid) then
-				table.insert(list, { uid = uid, itemId = record.id, pending = true })
+				local rarity = if type(record.rarity) == "string" then record.rarity else nil
+				table.insert(list, { uid = uid, itemId = record.id, rarity = rarity, pending = true })
 			end
 		end
 	end
@@ -230,7 +238,7 @@ local function tryStoreCarried(player: Player, plot: PlotService.Plot)
 		acquiredAt = os.time(),
 		source = if entry.boss then "boss" else "map",
 		boss = entry.boss, -- уровень босса-источника: локация происхождения (D37, D46)
-		floor = entry.floorRarity, -- редкость этажа (D74); пусто — Деревянный
+		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
 		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
 	})
 	if not recorded then
@@ -364,11 +372,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 		Notify.Send(player, "Этот постамент уже занят", "Stop")
 		return
 	end
-	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry
-	if ItemRegistry.FindTwin(player.UserId, entry.itemId, entry.floorRarity, uid) then
-		Notify.Send(player, "Уже есть такой этаж — этот можно продать", "Stop") -- D75
-		return
-	end
+	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
 	-- Шаблоны мешей загружены при старте (ItemFactory.Preload), Create не ждёт; но если когда-нибудь начнёт ждать —
 	-- после него всё, включая фазу, проверяется заново.
 	local part = ItemFactory.Create(entry.itemId)
@@ -403,7 +407,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
 	Notify.Send(player, ("Выставлено: %s (постамент %d)"):format(nameOf(entry.itemId), slot), "Go")
-	MuseumService.Present(player, plot, slot, entry.itemId)
+	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 end
 
 -- Окно «Инвентарь»: заменить экспонат на постаменте slot предметом uid из инвентаря (атомарно).
@@ -416,12 +420,7 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		display(player, plot, data, uid, slot) -- постамент освободился — просто выставить
 		return
 	end
-	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry
-	local twin = ItemRegistry.FindTwin(player.UserId, entry.itemId, entry.floorRarity, uid)
-	if twin and twin ~= oldUid then -- D75: такой же этаж стоит на другом постаменте
-		Notify.Send(player, "Уже есть такой этаж — этот можно продать", "Stop")
-		return
-	end
+	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
 	local part = ItemFactory.Create(entry.itemId)
 	if not MuseumService.ExhibitsUnlocked(player) then
 		part:Destroy()
@@ -467,7 +466,7 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		("Постамент %d: %s вместо %s"):format(slot, nameOf(entry.itemId), nameOf(old.itemId)),
 		"Go"
 	)
-	MuseumService.Present(player, plot, slot, entry.itemId)
+	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 end
 
 -- RemoteEvent InventoryAction: (действие, uid, постамент). Всё проверяет сервер; лишние вызовы режет limiter.
@@ -479,7 +478,7 @@ local function sell(player: Player, data: any, uid: any)
 		return
 	end
 	local record = data.items[uid]
-	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity, entry.stage))
+	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.stage))
 	DataService.RemoveItem(player, uid)
 	if data.items[uid] ~= nil or not DataService.AddCoins(player, price) then
 		data.items[uid] = record

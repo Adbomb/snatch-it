@@ -10,10 +10,10 @@
 --   розыгрыш  — CreatureWeights / RollCreature (редкость существа биома, D37 + удача; Легендарные Свалки — только на
 --               ступени IV, D82), FloorWeights / RollFloor (редкость этажа, D74 + удача), BossChance / IsBoss (шанс
 --               босса по ступени), Chance и OneIn («1 из N» для экрана выпадения и окна шансов);
---   награда   — Income (доход этажа с калибровкой биома и ступени), IncomeStep / StageIncome (доход ступени, D87),
---               BossIncome, SellPrice;
---   башня     — SameFloor / HasFloor (двух одинаковых этажей — то же существо и та же редкость этажа — быть не может),
---               AutoSell (фильтр авто-продажи).
+--   награда   — RarityBase / RarityIncome (D100: доход особи — по её редкости и биому, с калибровкой и ступенью),
+--               IncomeStep / StageIncome (доход ступени, D87), BossIncome, SellPrice, AutoSell (фильтр авто-продажи);
+--               Income — прежний доход этажа (D74), только для башни DEV до шага 4 плана D101;
+--   башня     — SameFloor / HasFloor (DEV: двух одинаковых этажей — то же существо и та же редкость этажа — нет).
 -- Проверка — scripts/lune/check_throw_rules.luau.
 -- Зона — номер зоны трассы (D86: ступень биома, 1…40; на карте — GameConfig.Zones); биом — номер биома (1…10: босс,
 -- коллекция Config/Items.boss, шансы D37, калибровка дохода).
@@ -483,10 +483,59 @@ function ThrowRules.LegendaryBase(biome: number): number
 	return value
 end
 
--- Доход босса биома на крыше башни, в секунду (дробный): как у Легендарного существа на Золотом этаже своего биома,
--- от ступени, где босс пойман (D76 §4; без ступени — I).
+local means: { [number]: { [string]: number } } = {}
+
+-- Средний доход особи редкости rarity в биоме по каталогу (D100: доход — от редкости особи и зоны, не от вида):
+-- Progression.CreatureIncome (биомы 4–10) или коллекция биома в Config/Items (без старых и невыпадающих); Легендарный
+-- без своих — LegendaryBase; другой редкости нет в каталоге — ближайшая ниже × CreatureIncome.Growth за ступень.
+-- Неизвестная редкость — по Rarities.Normalize (Secret — Легендарный). 0 — в биоме нет существ.
+function ThrowRules.RarityBase(biome: number, rarity: any): number
+	local key = Rarities.Normalize(rarity)
+	means[biome] = means[biome] or {}
+	local cached = means[biome][key]
+	if cached then
+		return cached
+	end
+	local value: number
+	if key == "Legendary" then
+		value = ThrowRules.LegendaryBase(biome)
+	else
+		value = (Progression.CreatureIncome.ByBoss[biome] or {})[key]
+		if not value then
+			local sum, n = 0, 0
+			for _, def in Items do
+				if def.boss == biome and def.rarity == key and not def.legacy and not def.noDrop and def.income > 0 then
+					sum += def.income
+					n += 1
+				end
+			end
+			if n > 0 then
+				value = sum / n
+			else
+				local rank = table.find(Rarities.Order, key) or 1
+				value = if rank > 1
+					then ThrowRules.RarityBase(biome, Rarities.Order[rank - 1]) * Progression.CreatureIncome.Growth
+					else 0
+			end
+		end
+	end
+	means[biome][key] = value
+	return value
+end
+
+-- Доход особи в секунду (дробный, D100): средний доход её редкости в биоме × калибровка биома (D75, D76) × доход
+-- ступени, где поймано (D87 п.1; без ступени — I). Матожидание по броску — как у D56: вид больше не важен.
+function ThrowRules.RarityIncome(biome: number, rarity: any, stage: number?): number
+	return ThrowRules.RarityBase(biome, rarity) * incomeK(biome) * ThrowRules.StageIncome(biome, stage)
+end
+
+-- Доход босса биома на крыше, в секунду (дробный): прежнее значение «Легендарный на Золотом этаже» — средний
+-- Легендарный биома × Throw.Boss.IncomeMult × калибровка × ступень, где босс пойман (D76 §4; без ступени — I).
 function ThrowRules.BossIncome(biome: number, stage: number?): number
-	return ThrowRules.Income(ThrowRules.LegendaryBase(biome), Throw.Boss.Rarity, Throw.Boss.Floor, biome, stage)
+	return ThrowRules.LegendaryBase(biome)
+		* Throw.Boss.IncomeMult
+		* incomeK(biome)
+		* ThrowRules.StageIncome(biome, stage)
 end
 
 -- Цена продажи капсулы, монет: доход этажа за SellSeconds секунд, не меньше 1.
@@ -512,26 +561,23 @@ function ThrowRules.HasFloor(floors: { { itemId: string, floor: any } }, itemId:
 	return false
 end
 
-export type SellFilter = { creature: string?, floor: string?, duplicates: boolean? }
+export type SellFilter = { creature: string?, duplicates: boolean? }
 
--- Авто-продажа по фильтру игрока: продаётся повтор (duplicate), если включено duplicates, и награда, у которой и
--- редкость существа не выше filter.creature, и редкость этажа не выше filter.floor (оба поля заданы). Босс не
--- продаётся никогда (вызывающий его сюда не передаёт).
-function ThrowRules.AutoSell(filter: SellFilter?, creatureRarity: string, floorRarity: any, duplicate: boolean): boolean
+-- Авто-продажа по фильтру игрока (D100): продаётся повтор (duplicate — тот же вид той же редкости уже в музее), если
+-- включено duplicates, и награда, у которой редкость особи не выше filter.creature. Босс не продаётся никогда
+-- (вызывающий его сюда не передаёт).
+function ThrowRules.AutoSell(filter: SellFilter?, rarity: string, duplicate: boolean): boolean
 	if type(filter) ~= "table" then
 		return false
 	end
 	if duplicate and filter.duplicates == true then
 		return true
 	end
-	local creatureMax = table.find(Rarities.Order, filter.creature :: any)
-	local floorMax = table.find(FloorRarity.Order, filter.floor :: any)
-	if not creatureMax or not floorMax then
+	local max = table.find(Rarities.Order, filter.creature :: any)
+	if not max then
 		return false
 	end
-	local c = table.find(Rarities.Order, creatureRarity) or 1
-	local f = table.find(FloorRarity.Order, FloorRules.Normalize(floorRarity)) or 1
-	return c <= creatureMax and f <= floorMax
+	return Rarities.Rank(rarity) <= max
 end
 
 return ThrowRules

@@ -225,7 +225,8 @@ function CarryController.Init()
 		key.Visible = UserInputService.KeyboardEnabled
 		ContextActionService:BindAction(ACTION_NAME, onAction, false, Enum.KeyCode.G)
 		name.Text = def.displayName
-		local colors = UITokens.Rarity[def.rarity] or UITokens.Rarity.Common
+		local own = player:GetAttribute("CarryingRarity") -- D100: редкость особи (сервер), без неё — вида
+		local colors = UITokens.Rarity[own or def.rarity] or UITokens.Rarity.Common
 		rarityColor.Color = ColorSequence.new(colors.top, colors.bottom)
 		if shown ~= itemId then -- вид предмета собирается один раз на ношу, а не при каждом обновлении
 			shown = itemId

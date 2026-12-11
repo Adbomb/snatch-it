@@ -9,7 +9,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local FloorRarity = require(ReplicatedStorage.Shared.Config.FloorRarity)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -25,7 +24,6 @@ local Prompts = require(ServerScriptService.Server.Util.Prompts)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
-local FloorSignal = require(ServerScriptService.Server.World.FloorSignal)
 
 local displayLimiter = RateLimiter.new(GameConfig.RateLimits.Display)
 local moveLimiter = RateLimiter.new(GameConfig.RateLimits.Move)
@@ -82,9 +80,9 @@ end
 
 -- Презентация после успешного размещения: событие владельцу и игрокам в радиусе ViewerRadius.
 -- Редкость и длительность клиент берёт из конфига; plot нужен, чтобы зрители нашли витрину.
-function MuseumService.Present(player: Player, plot: PlotService.Plot, slot: number, itemId: string)
+function MuseumService.Present(player: Player, plot: PlotService.Plot, slot: number, itemId: string, rarity: string?)
 	local remote = Remotes.Get(Remotes.Names.ExhibitPlaced)
-	local payload = { itemId = itemId, slot = slot, plot = plot.index }
+	local payload = { itemId = itemId, rarity = rarity, slot = slot, plot = plot.index } -- rarity — особи (D100)
 	local position = plot.showcases[slot].Position
 	for _, other in Players:GetPlayers() do
 		if other == player then
@@ -164,15 +162,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	if not entry or not entry.part or not entry.part.Parent then
 		return
 	end
-	-- D75: двух одинаковых этажей (то же существо и та же редкость этажа) в башне быть не может
-	if ItemRegistry.FindTwin(player.UserId, entry.itemId, entry.floorRarity, uid) then
-		Notify.Send(
-			player,
-			"Уже есть такой этаж — продайте капсулу или оставьте в инвентаре",
-			"Stop"
-		)
-		return
-	end
+	-- D101 §7 п.3: музей допускает повторы (тот же вид той же редкости — только признак авто-продажи)
 
 	-- Сначала запись в профиль, потом переход. Между ними нет yield, поэтому откат записи
 	-- не успевает попасть в DataStore, а обратного перехода Displayed → Carried в графе нет.
@@ -185,7 +175,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		acquiredAt = os.time(),
 		source = if entry.boss then "boss" else "map",
 		boss = entry.boss, -- уровень босса-источника (D37, доход — этап 6)
-		floor = entry.floorRarity, -- редкость этажа (D74); пусто — Деревянный
+		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
 		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
 	})
 	if not recorded then
@@ -218,13 +208,8 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		("Выставлено: %s (витрина %d)"):format(Items[entry.itemId].displayName, slot),
 		"Go"
 	)
-	MuseumService.Present(player, plot, slot, entry.itemId)
-	-- D74, момент получения: редкий этаж встал на место (до этапа В место — постамент) — вспышка, столб света и
-	-- звук у всех рядом (World/FloorSignal; у частых редкостей момента нет)
-	local tier = table.find(FloorRarity.Order, entry.floorRarity or FloorRarity.Default)
-	if tier then
-		FloorSignal.Arrive(plot.exhibits, plot.showcases[slot].CFrame * CFrame.new(0, 4, 0), tier)
-	end
+	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
+	-- D100: момента «редкий этаж встал на место» (D74) больше нет — этажей нет
 end
 
 -- Сброс выбора «Переставить». Атрибут MoveSlot видит клиент (подсветка и «Сюда»), сервер на него не смотрит.
@@ -454,7 +439,7 @@ function MuseumService.LoadMuseum(player: Player)
 			else
 				local part = ItemFactory.Create(record.id)
 				if
-					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.floor, record.stage)
+					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.stage)
 				then
 					MuseumService.PlaceExhibit(part, plot, slot, record.rot or 0)
 				else
@@ -462,7 +447,7 @@ function MuseumService.LoadMuseum(player: Player)
 				end
 			end
 		else
-			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.floor, record.stage)
+			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.rarity, record.stage)
 		end
 	end
 	Log.Debug(

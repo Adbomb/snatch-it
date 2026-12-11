@@ -127,7 +127,7 @@ function DevourService.Begin(player: Player, boss: number, slot: number): string
 	local hook = DevourService.Roll
 	local roll = if hook then hook() else rng:NextNumber()
 	local key = FloorRules.Roll(if def then def.rarity else nil, roll)
-	if not BossLootService.Award(boss, slot, player, key) then
+	if not BossLootService.Award(boss, slot, player) then -- D100: этаж больше не пишется в запись (показ — до шага 4 D101)
 		return nil
 	end
 	Log.Debug(

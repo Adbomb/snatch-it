@@ -56,9 +56,7 @@ end
 local function keysOf(result: any): (string, string)
 	local rarity = if type(result) == "table" and type(result.rarity) == "string" then result.rarity else nil
 	local floor = if type(result) == "table" and type(result.floor) == "string" then result.floor else nil
-	if rarity == nil or table.find(Rarities.Order, rarity) == nil then
-		rarity = Rarities.Order[1]
-	end
+	rarity = Rarities.Normalize(rarity) -- D101: 4 редкости; Secret старых данных — Легендарный, мусор — Common
 	if floor == nil or table.find(FloorRarity.Order, floor) == nil then
 		floor = FloorRarity.Default
 	end

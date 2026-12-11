@@ -42,6 +42,7 @@ local function releaseHold(player: Player)
 		hold.weld:Destroy()
 	end
 	player:SetAttribute("CarryingItemId", nil)
+	player:SetAttribute("CarryingRarity", nil)
 	CarryService.RefreshSpeed(player)
 end
 
@@ -123,6 +124,7 @@ function CarryService.AttachCarried(player: Player, uid: string): boolean
 	part.Anchored = false
 	holds[player] = { uid = uid, weld = weld, weight = Items[entry.itemId].weight }
 	CarryService.RefreshSpeed(player)
+	player:SetAttribute("CarryingRarity", ItemRegistry.RarityOf(entry)) -- D100: редкость особи (до CarryingItemId)
 	player:SetAttribute("CarryingItemId", entry.itemId)
 	return true
 end

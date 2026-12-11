@@ -1,5 +1,6 @@
 -- Создаёт видимый предмет с подписью над ним (BillboardGui, D45): название цветом редкости и строка «Редкость ·
--- +доход/сек», ширина — по длине названия (UITokens.ItemLabel); раскладку на экране делает клиент
+-- +доход/сек» (D100: редкость и доход особи — по атрибутам Rarity и Stage предмета, их ставит ItemRegistry; подпись
+-- обновляется при их смене; без атрибута — редкость вида), ширина — по длине названия (UITokens.ItemLabel); раскладку на экране делает клиент
 -- (ItemLabelController).
 -- Корень предмета — всегда один Part: с ним работают реестр, перенос, витрины и сохранение.
 -- Если для предмета загружен меш (Config/ItemModels), корень — невидимый хитбокс по габаритам модели, а модель из
@@ -19,7 +20,7 @@
 -- Neon цветом glow и мягкий PointLight (GameConfig.CreatureGlow).
 -- Монстры D78 (rig.EyeCam): Attachment «EyeCam» в части глаз — точка и направление взгляда для камеры «глазами».
 -- Зависит от AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
--- Config/UITokens, Shared/NumberFormat, Server/Looks.
+-- Config/UITokens, Shared/NumberFormat, Shared/ThrowRules, Server/Looks.
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +33,7 @@ local ItemGlass = require(ReplicatedStorage.Shared.Config.ItemGlass)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local Looks = ServerScriptService.Server.Looks
 
@@ -201,32 +203,37 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 	billboard:SetAttribute("BaseLift", lift)
 	billboard.Parent = part
 
-	local color = UITokens.RarityColor(def.rarity)
 	local name = labelText("Name", UDim2.fromScale(1, cfg.NameShare), UDim2.new(), cfg.NameTextSize, billboard)
-	name.TextColor3 = color
 	name.Text = def.displayName
-	if def.rarity == "Secret" then
-		-- У Secret цвет — градиент: текст белый, цвет даёт UIGradient.
-		name.TextColor3 = UITokens.Colors.TextOnColor
-		local gradient = Instance.new("UIGradient")
-		gradient.Color = UITokens.ToColorSequence(UITokens.Rarity.Secret)
-		gradient.Parent = name
-	end
-
 	local share = cfg.NameShare
 	local infoSize, infoPosition = UDim2.fromScale(1, 1 - share), UDim2.fromScale(0, share)
 	local info = labelText("Info", infoSize, infoPosition, cfg.InfoTextSize, billboard)
 	info.TextColor3 = UITokens.Colors.TextOnColor
 	info.RichText = true
-	local rarity = ('<font color="#%s">%s</font>'):format(color:ToHex(), Rarities.Names[def.rarity] or def.rarity)
-	local income = def.income or 0
-	info.Text = if income > 0
-		then ('%s · <font color="#%s">+%s/сек</font>'):format(
-			rarity,
-			cfg.Income:ToHex(),
-			NumberFormat.Short(income)
-		)
-		else rarity
+
+	-- Цвет и строка «Редкость · +доход/сек» особи: редкость — атрибут Rarity (пусто — вида), доход — средний её
+	-- редкости в биоме вида со ступенью Stage (как IncomeService.Of).
+	local function refresh()
+		local key = Rarities.Normalize(part:GetAttribute("Rarity") or def.rarity)
+		local color = UITokens.RarityColor(key)
+		name.TextColor3 = color
+		local rarity = ('<font color="#%s">%s</font>'):format(color:ToHex(), Rarities.Names[key] or key)
+		local income = 0
+		if (def.income or 0) > 0 and def.boss then
+			local stage = part:GetAttribute("Stage")
+			income = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, key, stage) + 0.5))
+		end
+		info.Text = if income > 0
+			then ('%s · <font color="#%s">+%s/сек</font>'):format(
+				rarity,
+				cfg.Income:ToHex(),
+				NumberFormat.Short(income)
+			)
+			else rarity
+	end
+	refresh()
+	part:GetAttributeChangedSignal("Rarity"):Connect(refresh)
+	part:GetAttributeChangedSignal("Stage"):Connect(refresh)
 end
 
 -- Светящаяся часть существа: Neon цветом color (карты SurfaceAppearance снимаются — иначе цвет не виден) и свет.

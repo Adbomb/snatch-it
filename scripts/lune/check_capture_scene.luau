@@ -54,8 +54,8 @@ local function expected(rarity: string, floor: string): string
 	return if RANK[c] >= RANK[f] then c else f
 end
 check(
-	#Rarities.Order == 5 and #FloorRarity.Order == 6,
-	"лестницы: 5 редкостей существ и 6 этажей"
+	#Rarities.Order == 4 and #FloorRarity.Order == 6,
+	"лестницы: 4 редкости существ (D101) и 6 этажей"
 )
 local counts = { Common = 0, Rare = 0, Epic = 0 }
 for _, rarity in Rarities.Order do
@@ -112,7 +112,7 @@ check(
 	CaptureScene.Tier({ rarity = "Rare", floor = "Marble" }) == "Common",
 	"Rare × Marble — обычная (вариант Б)"
 )
-check(CaptureScene.Tier({ rarity = "Secret", floor = "Wood" }) == "Epic", "Secret — эпичная")
+check(CaptureScene.Tier({ rarity = "Secret", floor = "Wood" }) == "Epic", "Secret старых данных — как Легендарный, эпичная")
 check(CaptureScene.Tier({ rarity = "Common", floor = "Diamond" }) == "Epic", "Алмазный — эпичная")
 check(
 	CaptureScene.Tier(nil) == "Common" and CaptureScene.Tier({ rarity = 5, floor = {} }) == "Common",

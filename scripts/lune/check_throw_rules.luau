@@ -261,12 +261,17 @@ for zone = 1, 10 do
 		end
 	end
 	local w = ThrowRules.CreatureWeights(zone, 1)
-	local sum, same = 0, true
+	-- D101: редкостей 4 — доли D37 без Secret, нормированные заново
+	local base = 0
+	for _, rarity in Rarities.Order do
+		base += tier[rarity]
+	end
+	local sum, same = 0, #w == #Rarities.Order
 	for i, rarity in Rarities.Order do
 		sum += w[i]
-		same = same and near(w[i] * 100, tier[rarity], 1e-6)
+		same = same and near(w[i] * 100, tier[rarity] / base * 100, 1e-6)
 	end
-	check(near(sum, 1, 1e-9) and same, ("зона %d без удачи — шансы D37"):format(zone))
+	check(near(sum, 1, 1e-9) and same, ("зона %d без удачи — шансы D37 (4 редкости)"):format(zone))
 	local lucky = ThrowRules.CreatureWeights(zone, 2, "Mega")
 	check(lucky[1] < w[1], ("зона %d: с удачей и Мегой Common реже"):format(zone))
 	for i, rarity in Rarities.Order do
@@ -383,7 +388,7 @@ check(
 	ThrowRules.RollCreature(1, 2, nil, 1) == "Epic" and ThrowRules.RollCreature(1, 1, nil, NAN) == "Common",
 	"roll = 1 и мусор"
 )
-check(ThrowRules.RollCreature(9, 1, nil, 0.999) == "Secret", "зона 9: Secret на краю")
+check(ThrowRules.RollCreature(9, 1, nil, 0.999) == "Legendary", "зона 9: на краю — Легендарный (Secret нет, D101)")
 check(ThrowRules.RollFloor("Common", 1, nil, 0.9995) == "Diamond", "этаж: Алмазный на краю")
 check(ThrowRules.RollFloor("Common", 1, nil, 0) == "Wood", "этаж: с нуля — Деревянный")
 check(
@@ -533,7 +538,7 @@ do
 				sum += x
 			end
 			check(
-				near(w4[L], expected(luck, kind), 1e-12) and near(sum, 1, 1e-12) and w4[5] == 0,
+				near(w4[L], expected(luck, kind), 1e-12) and near(sum, 1, 1e-12) and w4[5] == nil,
 				("Свалка IV, %s, удача ×%.2f: Легендарные %.3f %%"):format(
 					kind,
 					luck,
@@ -832,39 +837,75 @@ do -- одного существа — до 6 этажей, по одному �
 	end
 	check(placed == 6, "одного существа — не больше 6 этажей")
 end
-local filter = { creature = "Rare", floor = "Stone", duplicates = true }
+local filter = { creature = "Rare", duplicates = true }
 check(
-	ThrowRules.AutoSell(filter, "Common", "Wood", false) and ThrowRules.AutoSell(filter, "Rare", "Stone", false),
-	"фильтр: не выше порога — продать"
+	ThrowRules.AutoSell(filter, "Common", false) and ThrowRules.AutoSell(filter, "Rare", false),
+	"фильтр: редкость особи не выше порога — продать"
 )
+check(not ThrowRules.AutoSell(filter, "Epic", false), "фильтр: редкость особи выше порога — оставить")
+check(ThrowRules.AutoSell(filter, "Legendary", true), "повтор «Уже есть» продаётся, если включено")
+check(not ThrowRules.AutoSell({ duplicates = false }, "Legendary", true), "повтор не продаётся, если выключено")
 check(
-	not ThrowRules.AutoSell(filter, "Epic", "Wood", false),
-	"фильтр: существо выше порога — оставить"
-)
-check(
-	not ThrowRules.AutoSell(filter, "Common", "Marble", false),
-	"фильтр: этаж выше порога — оставить"
-)
-check(
-	ThrowRules.AutoSell(filter, "Secret", "Diamond", true),
-	"повтор «Уже есть» продаётся, если включено"
-)
-check(
-	not ThrowRules.AutoSell({ duplicates = false }, "Secret", "Diamond", true),
-	"повтор не продаётся, если выключено"
-)
-check(
-	not ThrowRules.AutoSell(nil, "Common", "Wood", true) and not ThrowRules.AutoSell({}, "Common", "Wood", false),
+	not ThrowRules.AutoSell(nil, "Common", true) and not ThrowRules.AutoSell({}, "Common", false),
 	"без фильтра — ничего"
 )
+check(not ThrowRules.AutoSell({ creature = "Нет" }, "Common", false), "чужой ключ в фильтре — ничего")
 check(
-	not ThrowRules.AutoSell({ creature = "Нет", floor = "Wood" }, "Common", "Wood", false),
-	"чужой ключ в фильтре — ничего"
+	ThrowRules.AutoSell({ creature = "Legendary" }, "Secret", false),
+	"Secret старых записей — как Легендарный"
 )
-check(
-	ThrowRules.AutoSell({ creature = "Common", floor = "Wood" }, "Common", nil, false),
-	"пустая редкость этажа = Деревянный"
-)
+
+print("· доход особи (D100): по редкости и биому, вид не важен")
+do
+	local P = Progression.CreatureIncome
+	check(near(ThrowRules.RarityBase(4, "Rare"), 1130, 1e-9), "биом 4, Редкий — 1130 (D56)")
+	check(near(ThrowRules.RarityBase(4, "Legendary"), ThrowRules.LegendaryBase(4), 1e-9), "Легендарный = LegendaryBase")
+	check(near(ThrowRules.RarityBase(4, "Secret"), ThrowRules.RarityBase(4, "Legendary"), 1e-9), "Secret = Легендарный")
+	check(near(ThrowRules.RarityBase(4, "Нет"), ThrowRules.RarityBase(4, "Common"), 1e-9), "мусор = Обычный")
+	-- биом 1: Обычные — среднее каталога (без старых и невыпадающих)
+	local sum, n = 0, 0
+	for _, def in Items do
+		if def.boss == 1 and def.rarity == "Common" and not def.legacy and not def.noDrop and def.income > 0 then
+			sum += def.income
+			n += 1
+		end
+	end
+	check(n > 0 and near(ThrowRules.RarityBase(1, "Common"), sum / n, 1e-9), "биом 1, Обычный — среднее каталога")
+	for b = 1, 10 do
+		local prev = 0
+		local up = true
+		for _, rarity in Rarities.Order do
+			local v = ThrowRules.RarityBase(b, rarity)
+			up = up and v > prev
+			prev = v
+		end
+		check(up, ("биом %d: доход растёт с редкостью"):format(b))
+		check(
+			near(
+				ThrowRules.RarityIncome(b, "Epic", 3),
+				ThrowRules.RarityBase(b, "Epic") * (Throw.IncomeK[b] or 1) * ThrowRules.StageIncome(b, 3),
+				1e-6
+			),
+			("биом %d: доход = среднее редкости × K × ступень"):format(b)
+		)
+	end
+	check(
+		ThrowRules.RarityIncome(10, "Common") > ThrowRules.RarityIncome(5, "Legendary"),
+		"Обычный последней зоны дороже Легендарного средней (владелец)"
+	)
+	-- доход босса — прежнее значение «Легендарный на Золотом этаже»
+	for _, b in { 1, 4, 7 } do
+		check(
+			near(
+				ThrowRules.BossIncome(b, 2),
+				ThrowRules.Income(ThrowRules.LegendaryBase(b), "Legendary", "Gold", b, 2),
+				1e-6 * ThrowRules.BossIncome(b, 2)
+			),
+			("биом %d: доход босса прежний"):format(b)
+		)
+	end
+	check(P.Growth > 1, "Growth для пропусков каталога")
+end
 
 print("· разброс точки падения (владелец 2026-12-02)")
 do

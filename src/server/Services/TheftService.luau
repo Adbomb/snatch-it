@@ -645,7 +645,7 @@ local function resolveWaitingOnce(player: any, ids: { string }): { string }
 						"storage",
 						nil,
 						nil,
-						record.floor,
+						record.rarity,
 						record.stage
 					)
 				then

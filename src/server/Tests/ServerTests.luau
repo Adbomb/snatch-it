@@ -58,7 +58,6 @@ local DefenseService = require(Server.Services.DefenseService)
 local VaultService = require(Server.Services.VaultService)
 local CharacterGroups = require(Server.Util.CharacterGroups)
 local MuseumLayout = require(ReplicatedStorage.Shared.Config.MuseumLayout)
-local FloorRarity = require(ReplicatedStorage.Shared.Config.FloorRarity)
 local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
@@ -4266,7 +4265,7 @@ test(
 )
 
 test(
-	"D74 поимка → без боя: существо сразу в руках с редкостью этажа; постамент, доход с множителем, вход",
+	"D74 поимка → без боя: существо сразу в руках; D100: редкость особи (у предмета босса — вида) на постаменте, в доходе и после входа",
 	function(A, _B, ctx)
 		ensureDay()
 		check(waitBossHome(1), "пёс не дома")
@@ -4296,11 +4295,12 @@ test(
 			"после поимки начался бой"
 		)
 		local entry = ItemRegistry.Get(uid)
+		local own = Rarities.Normalize(def.rarity) -- D100: у предмета босса редкость особи — редкость вида
 		check(
-			entry.floorRarity == want,
-			"редкость этажа не записана в реестр: " .. tostring(entry.floorRarity)
+			ItemRegistry.RarityOf(entry) == own and entry.rarity == nil,
+			"редкость особи предмета босса не та: " .. tostring(entry.rarity)
 		)
-		check(part:GetAttribute("FloorRarity") == want, "редкости этажа нет на предмете")
+		check(part:GetAttribute("Rarity") == own, "редкости особи нет на предмете")
 		check(
 			part:GetAttribute("Home") == nil and part:GetAttribute("CatchMode") == nil,
 			"в руках — атрибуты босса"
@@ -4311,20 +4311,13 @@ test(
 			BossLootService.IsOpen(1) and not BattleService.Busy(1),
 			"после поимки босс остался занят"
 		)
-		-- доход: существо ÷ средний множитель × множитель редкости этажа; у Деревянного — меньше каталога
-		local rich = IncomeService.Of(itemId, want)
-		local expected = math.max(1, math.floor(FloorRules.Income(def.income, def.rarity, want) + 0.5))
+		-- доход: средний доход редкости особи в биоме (D100); этаж броска DevourService больше не пишется
+		local rich = IncomeService.Of(itemId)
+		local expected = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, own) + 0.5))
+		check(rich == expected, ("доход особи %s, ждали %s"):format(tostring(rich), tostring(expected)))
 		check(
-			rich == expected,
-			("доход Алмазного %s, ждали %s"):format(tostring(rich), tostring(expected))
-		)
-		check(
-			IncomeService.Of(itemId) < def.income and rich > def.income,
-			"нормировка: Деревянный не ниже каталога или Алмазный не выше"
-		)
-		check(
-			IncomeService.Of(itemId, "Golden") == IncomeService.Of(itemId),
-			"чужой ключ редкости — не Деревянный"
+			IncomeService.Of(itemId, "Golden") == IncomeService.Of(itemId, "Common"),
+			"чужой ключ редкости — не Обычный"
 		)
 		-- постамент: редкость уходит в профиль, доход идёт с множителем
 		local plotA = plotOf(A)
@@ -4332,11 +4325,11 @@ test(
 		MuseumService.Handlers.Display(A, plotA, 1)
 		entry = ItemRegistry.Get(uid)
 		check(
-			entry.state == "Displayed" and entry.floorRarity == want,
-			"на постаменте редкость этажа потерялась"
+			entry.state == "Displayed" and ItemRegistry.RarityOf(entry) == own,
+			"на постаменте редкость особи потерялась"
 		)
 		local record = DataService.GetData(A).items[uid]
-		check(record and record.floor == want, "редкости этажа нет в профиле")
+		check(record and record.floor == nil, "в профиле осталась редкость этажа")
 		local coins = DataService.GetData(A).coins
 		IncomeService.Handlers.Tick({ A })
 		check(
@@ -4347,8 +4340,8 @@ test(
 		-- хранилище и обратно: редкость та же
 		InventoryService.Handlers.StoreDisplayed(A, plotA, 1)
 		check(
-			ItemRegistry.Get(uid).floorRarity == want,
-			"в хранилище редкость этажа потерялась"
+			ItemRegistry.RarityOf(ItemRegistry.Get(uid)) == own,
+			"в хранилище редкость особи потерялась"
 		)
 		-- повторный вход: редкость восстановлена из профиля
 		local userId = A.UserId
@@ -4359,8 +4352,8 @@ test(
 		check(join(again), "A не вошёл повторно")
 		entry = ItemRegistry.Get(uid)
 		check(
-			entry and entry.itemId == itemId and entry.floorRarity == want,
-			"после входа редкость этажа не восстановлена"
+			entry and entry.itemId == itemId and ItemRegistry.RarityOf(entry) == own,
+			"после входа редкость особи не восстановлена"
 		)
 		check(
 			entry.state == "Stored" and countUid(uid) == 0,
@@ -4425,8 +4418,8 @@ test(
 		end
 		check(event, "поймавший не получил событие катсцены")
 		check(
-			event.boss == 1 and event.user == A.UserId and event.floor == ItemRegistry.Get(uid).floorRarity,
-			"событие катсцены: не тот босс, игрок или редкость этажа"
+			event.boss == 1 and event.user == A.UserId and type(event.floor) == "string",
+			"событие катсцены: не тот босс, игрок или этаж показа"
 		)
 		check(
 			event.eat > event.at and event.burp > event.eat and event.sleep > event.burp,
@@ -4483,24 +4476,8 @@ local function throwCleanup()
 	AnnounceService.Reset()
 end
 
--- Случайное число броска, дающее этаж key существу редкости creature при любой удаче броска (1…2: глубина в зоне).
-local function rollForFloor(creature: string, kind: string, key: string): number
-	local lo, hi = 0, 1
-	for _, luck in { 1, 1.25, 1.5, 1.75, 2 } do
-		local acc = 0
-		for i, w in ThrowRules.FloorWeights(creature, luck, kind) do
-			if FloorRarity.Order[i] == key then
-				lo, hi = math.max(lo, acc), math.min(hi, acc + w)
-			end
-			acc += w
-		end
-	end
-	check(lo < hi, "нет броска на этаж " .. key)
-	return (lo + hi) / 2
-end
-
 test(
-	"D74 объявления (мир D75): Мифический — всем на сервере, Алмазный — ещё и на все серверы, не чаще положенного; свой сервер по метке; момент получения",
+	"D74 объявления: Мифический — всем на сервере, Алмазный — ещё и на все серверы, не чаще положенного; свой сервер по метке (D100: бросок этаж не разыгрывает)",
 	function(A, B)
 		ensureDay()
 		local published: { any } = {}
@@ -4512,22 +4489,11 @@ test(
 			AnnounceService.Publish = function(payload)
 				table.insert(published, payload)
 			end
-			giveLovibums(A, 1, "Boom", 4)
-			DataService.GetData(A).strength = 0
-			-- бросок на этаж key: существо Common (0.1), первый предмет зоны, не босс; показ закончен — объявления
-			local function throwFloor(key: string): any
-				onPad(A)
+			-- D100: этаж больше не выпадает с броска — объявление зовётся напрямую (как у DevourService до шага 4 D101)
+			local function throwFloor(key: string)
 				A:ClearSent()
 				B:ClearSent()
-				local creature = ThrowRules.RollCreature(1, 1, "Boom", 0.1)
-				throwRolls(0.1, 0, rollForFloor(creature, "Boom", key), 0.9)
-				local result = throwOnce(A, 1, "Boom", true)
-				check(
-					result.floor == key and result.boss == nil,
-					"выпал не тот этаж: " .. tostring(result.floor)
-				)
-				ThrowService.Shown(A)
-				return result
+				AnnounceService.FloorWon(A, key)
 			end
 			-- Деревянный: объявления нет
 			throwFloor("Wood")
@@ -4535,7 +4501,6 @@ test(
 				not B:WasNotified("выбил") and not A:WasNotified("выбил"),
 				"объявление о частом этаже"
 			)
-			ThrowService.SellCarried(A)
 			-- Мифический: всем на сервере, на другие серверы не уходит
 			throwFloor("Mythic")
 			local text = AnnounceService.Text(A.Name, "Mythic")
@@ -4548,15 +4513,6 @@ test(
 				"Мифический не объявлен всем на сервере"
 			)
 			check(#published == 0, "Мифический ушёл на другие серверы")
-			-- момент получения: редкий этаж поставлен — точка эффекта у постамента
-			local plotA = plotOf(A)
-			near(A, plotA.showcases[1])
-			MuseumService.Handlers.Display(A, plotA, 1)
-			local arrival = plotA.exhibits:FindFirstChild("FloorArrival")
-			check(
-				arrival and arrival:GetAttribute("Rarity") == "Mythic",
-				"нет момента получения Мифического"
-			)
 			-- Алмазный: всем на сервере и одно сообщение на другие серверы; второй подряд — без публикации
 			throwFloor("Diamond")
 			text = AnnounceService.Text(A.Name, "Diamond")
@@ -4575,7 +4531,6 @@ test(
 				"своё объявление показано второй раз"
 			)
 			check(not B:WasNotified(text), "Алмазный пришёл дважды")
-			ThrowService.SellCarried(A)
 			AnnounceService.FloorWon(A, "Diamond")
 			check(
 				#published == 1,
@@ -4617,7 +4572,7 @@ test(
 )
 
 test(
-	"D75 бросок: шкала на времени сервера, Ловибум списан, капсула в руках с редкостью этажа, рекорд, продажа из рук",
+	"D75 бросок: шкала на времени сервера, Ловибум списан, капсула в руках с редкостью особи (D100), рекорд, продажа из рук",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
@@ -4625,7 +4580,7 @@ test(
 			giveLovibums(A, 1, "Boom", 3)
 			DataService.GetData(A).strength = 0
 			local coins = DataService.GetData(A).coins
-			throwRolls(0.1, 0, 0, 0.9) -- Common, первый предмет зоны, Деревянный, не босс
+			throwRolls(0.1, 0, 0.9) -- Common, первый предмет зоны, не босс
 			local result = throwOnce(A, 1, "Boom", true)
 			check(stockOf(A, 1, "Boom") == 2, "Ловибум не списан")
 			check(result.quality == 1 and result.zone == 1, "идеальное нажатие, зона 1")
@@ -4633,34 +4588,17 @@ test(
 				math.abs(result.distance - ThrowRules.Distance(0, 1, "Boom", 1)) < 1e-6,
 				"дальность не по правилам: " .. tostring(result.distance)
 			)
-			check(result.rarity == "Common" and result.floor == "Wood" and not result.sold, "награда не та")
+			check(result.rarity == "Common" and result.floor == nil and not result.sold, "награда не та")
 			check(
 				math.abs(result.luck - ThrowRules.Luck(result.depth)) < 1e-9 and result.luck > 1,
 				"удача по глубине"
 			)
 			check(result.oneIn == ThrowRules.OneIn(result.chance) and result.chance > 0, "«1 из N»")
-			-- D81: в зоне 1 выпадают только Common — любая выпавшая редкость становится Common, шанс существа = 1, «1 из N»
-			-- считается по этажу (откат редкости, ThrowService.rolledInto)
-			local onlyCommon = true
-			for _, def in Items do
-				if
-					def.boss == 1
-					and not def.legacy
-					and not def.noDrop
-					and def.income > 0
-					and def.rarity ~= "Common"
-				then
-					onlyCommon = false
-				end
-			end
-			if onlyCommon then
-				local wood =
-					ThrowRules.FloorWeights("Common", result.luck, "Boom")[table.find(FloorRarity.Order, "Wood")]
-				check(
-					math.abs(result.chance - wood) < 1e-9,
-					("откат редкости не учтён: %s ≠ %s"):format(result.chance, wood)
-				)
-			end
+			-- D100: «1 из N» — шанс редкости особи (вид — любой из коллекции биома)
+			check(
+				math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", "Common", nil, nil, 1)) < 1e-9,
+				"«1 из N» не по редкости особи"
+			)
 			check(
 				result.record == true and A:GetAttribute("ThrowRecord") == math.floor(result.distance + 0.5),
 				"рекорд"
@@ -4674,12 +4612,12 @@ test(
 				"существо не из набора зоны 1"
 			)
 			check(
-				entry.floorRarity == "Wood" and entry.boss == 1,
-				"редкость этажа или зона не записаны"
+				entry.rarity == "Common" and entry.boss == 1,
+				"редкость особи или зона не записаны"
 			)
 			check(
-				entry.part:GetAttribute("FloorRarity") == "Wood",
-				"редкости этажа нет на предмете"
+				entry.part:GetAttribute("Rarity") == "Common",
+				"редкости особи нет на предмете"
 			)
 			local flight = lastSent(A, Remotes.Names.ThrowFlight)
 			check(
@@ -4694,7 +4632,7 @@ test(
 			)
 			check(stockOf(A, 1, "Boom") == 2, "отказ списал Ловибум")
 			-- продажа капсулы из рук: доход этажа за SellSeconds секунд
-			local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, "Wood"))
+			local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, "Common"))
 			check(result.price == price, "цена продажи в событии")
 			check(ThrowService.SellCarried(A), "капсула не продалась")
 			check(
@@ -4704,7 +4642,7 @@ test(
 			check(DataService.GetData(A).coins == coins + price, "монеты за продажу")
 			check(not ThrowService.SellCarried(A), "продажа пустых рук")
 			-- край шкалы и подделанный момент нажатия: точность 0, не больше идеала
-			throwRolls(0.1, 0, 0, 0.9)
+			throwRolls(0.1, 0, 0.9)
 			ThrowService.Scale = { period = 2, phase = 0 }
 			A:ClearSent()
 			check(ThrowService.Start(A, 1, "Boom"), "второй бросок не начался")
@@ -4751,7 +4689,7 @@ test(
 			-- удача — по месту покоя после отката (разброс, владелец 2026-12-02): у конца зоны, не дальше отката
 			-- Throw.Scatter.Roll
 			DataService.GetData(A).strength = 1e12
-			throwRolls(0.1, 0, 0, 0.9)
+			throwRolls(0.1, 0, 0.9)
 			local capped = throwOnce(A, 1, "Boom", true)
 			local rollBack = Throw.Scatter.Roll[2] / MapLayout.ZoneLength(1)
 			check(capped.zone == 1, "уровень 1 улетел дальше зоны 1")
@@ -4780,7 +4718,7 @@ test(
 			ThrowService.SellCarried(A)
 			giveLovibums(A, 4, "Boom", 1)
 			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — Свалка IV (порог 105)
-			throwRolls(0.1, 0, 0, 0.9)
+			throwRolls(0.1, 0, 0.9)
 			local deep = throwOnce(A, 4, "Boom", false)
 			check(
 				deep.zone == 4
@@ -4794,16 +4732,10 @@ test(
 					tostring(deep.luck)
 				)
 			)
-			if onlyCommon then
-				local wood = ThrowRules.FloorWeights("Common", deep.luck, "Boom")[table.find(FloorRarity.Order, "Wood")]
-				check(
-					deep.rarity == "Common" and math.abs(deep.chance - wood) < 1e-9,
-					("Свалка IV: откат Легендарной не учтён: %s ≠ %s"):format(
-						deep.chance,
-						wood
-					)
-				)
-			end
+			check(
+				math.abs(deep.chance - ThrowRules.Chance(1, deep.luck, "Boom", deep.rarity, nil, nil, 4)) < 1e-9,
+				"Свалка IV: «1 из N» не по редкости особи"
+			)
 			-- D87 п.1: доход ступени — ступень IV хранится в записи этажа и даёт ×r^0.6
 			local entry = deep.uid and ItemRegistry.Get(deep.uid)
 			check(
@@ -4811,19 +4743,19 @@ test(
 				"ступень IV не записана в награду"
 			)
 			check(
-				deep.income == IncomeService.Of(deep.itemId, deep.floor, 4)
-					and deep.income >= IncomeService.Of(deep.itemId, deep.floor),
+				deep.income == IncomeService.Of(deep.itemId, deep.rarity, 4)
+					and deep.income >= IncomeService.Of(deep.itemId, deep.rarity),
 				("доход ступени IV: %s"):format(tostring(deep.income))
 			)
 			check(
 				entry ~= nil
-					and ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.floorRarity, entry.stage))
+					and ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.stage))
 						== deep.price,
 				"цена продажи — от ступени"
 			)
 			ThrowService.SellCarried(A)
 			-- восстановление из профиля сохраняет ступень; нечитаемая — I
-			local ok3 = ItemRegistry.Restore("d87-stage-3", deep.itemId, A.UserId, "storage", nil, nil, "Gold", 3)
+			local ok3 = ItemRegistry.Restore("d87-stage-3", deep.itemId, A.UserId, "storage", nil, nil, "Epic", 3)
 			local ok9 = ItemRegistry.Restore("d87-stage-9", deep.itemId, A.UserId, "storage", nil, nil, "Gold", 9)
 			check(
 				ok3
@@ -4831,6 +4763,11 @@ test(
 					and ItemRegistry.Get("d87-stage-3").stage == 3
 					and ItemRegistry.Get("d87-stage-9").stage == nil,
 				"ступень из профиля"
+			)
+			-- D100: редкость особи из профиля; чужой ключ (прежний этаж) — редкость вида
+			check(
+				ItemRegistry.Get("d87-stage-3").rarity == "Epic" and ItemRegistry.Get("d87-stage-9").rarity == nil,
+				"редкость особи из профиля"
 			)
 			ItemRegistry.Unload("d87-stage-3")
 			ItemRegistry.Unload("d87-stage-9")
@@ -4844,53 +4781,50 @@ test(
 )
 
 test(
-	"D75 повтор «Уже есть», авто-продажа, запрет одинаковых этажей при установке, продажа из инвентаря",
+	"D100 повтор «Уже есть» (тот же вид той же редкости), музей допускает повторы, авто-продажа по редкости особи, продажа из инвентаря",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
 			giveLovibums(A, 1, "Boom", 8)
 			DataService.GetData(A).strength = 0
 			local plotA = plotOf(A)
-			local function throwSame(floorRoll: number): any
+			-- бросок: первый вид зоны (itemRoll), не босс; rarity — редкость особи (ForceRarity, только Studio)
+			local function throwSame(rarity: string, itemRoll: number?): any
 				onPad(A)
-				throwRolls(0.1, 0, floorRoll, 0.9)
-				return throwOnce(A, 1, "Boom", false)
+				throwRolls(0.1, itemRoll or 0, 0.9)
+				ThrowService.ForceRarity = rarity
+				local result = throwOnce(A, 1, "Boom", false)
+				ThrowService.ForceRarity = nil
+				return result
 			end
 			-- первый — на постамент
-			local first = throwSame(0)
-			check(first.duplicate == false, "первый экземпляр помечен повтором")
+			local first = throwSame("Common")
+			check(
+				first.duplicate == false and first.rarity == "Common",
+				"первый экземпляр помечен повтором"
+			)
 			near(A, plotA.showcases[1])
 			MuseumService.Handlers.Display(A, plotA, 1)
-			check(ItemRegistry.Get(first.uid).state == "Displayed", "первый этаж не встал")
-			-- второй такой же: «Уже есть», на постамент не ставится
-			local second = throwSame(0)
+			check(ItemRegistry.Get(first.uid).state == "Displayed", "первый не встал")
+			-- второй такой же: «Уже есть», но музей повторы принимает (D101 §7 п.3)
+			local second = throwSame("Common")
 			check(second.duplicate == true and second.itemId == first.itemId, "повтор не помечен")
 			near(A, plotA.showcases[2])
-			A:ClearSent()
 			MuseumService.Handlers.Display(A, plotA, 2)
 			check(
-				ItemRegistry.Get(second.uid).state == "Carried" and A:WasNotified("Уже есть"),
-				"повтор встал на постамент"
+				ItemRegistry.Get(second.uid).state == "Displayed",
+				"повтор не встал на постамент"
 			)
-			check(
-				DataService.GetData(A).items[second.uid] == nil,
-				"повтор попал в профиль как экспонат"
-			)
-			-- в инвентарь, оттуда — не выставить и не заменить другой постамент, но можно продать
+			-- третий — в инвентарь и продажа оттуда по доходу редкости особи
+			local third = throwSame("Common")
 			near(A, plotA.chest)
 			InventoryService.Handlers.StoreCarried(A, plotA)
-			check(ItemRegistry.Get(second.uid).state == "Stored", "повтор не лёг в инвентарь")
-			A:ClearSent()
-			InventoryService.Handlers.Action(A, "Display", second.uid, 2)
-			check(
-				ItemRegistry.Get(second.uid).state == "Stored" and A:WasNotified("Уже есть"),
-				"повтор выставлен из инвентаря"
-			)
+			check(ItemRegistry.Get(third.uid).state == "Stored", "третий не лёг в инвентарь")
 			local coins = DataService.GetData(A).coins
-			local price = ThrowRules.SellPrice(IncomeService.Of(second.itemId, "Wood"))
-			InventoryService.Handlers.Action(A, "Sell", second.uid)
+			local price = ThrowRules.SellPrice(IncomeService.Of(third.itemId, "Common"))
+			InventoryService.Handlers.Action(A, "Sell", third.uid)
 			check(
-				ItemRegistry.Get(second.uid) == nil and DataService.GetData(A).items[second.uid] == nil,
+				ItemRegistry.Get(third.uid) == nil and DataService.GetData(A).items[third.uid] == nil,
 				"продажа не убрала предмет"
 			)
 			check(
@@ -4898,34 +4832,33 @@ test(
 				"монеты за продажу из инвентаря"
 			)
 			InventoryService.Handlers.Action(A, "Sell", first.uid)
-			check(ItemRegistry.Get(first.uid).state == "Displayed", "продан выставленный этаж")
-			InventoryService.Handlers.Action(A, "Sell", "нет такого")
-			-- то же существо на другом этаже — не повтор, ставится рядом
-			local stone = throwSame(0.999999)
 			check(
-				stone.itemId == first.itemId and stone.floor ~= "Wood" and stone.duplicate == false,
+				ItemRegistry.Get(first.uid).state == "Displayed",
+				"продан выставленный экспонат"
+			)
+			InventoryService.Handlers.Action(A, "Sell", "нет такого")
+			-- тот же вид другой редкости — не повтор
+			local rare = throwSame("Rare")
+			check(
+				rare.itemId == first.itemId and rare.rarity == "Rare" and rare.duplicate == false,
 				"другая редкость — не повтор"
 			)
-			near(A, plotA.showcases[2])
-			MuseumService.Handlers.Display(A, plotA, 2)
-			check(
-				ItemRegistry.Get(stone.uid).state == "Displayed",
-				"то же существо на другом этаже не встало"
-			)
+			ThrowService.SellCarried(A)
 			-- авто-продажа повторов
 			check(
-				ThrowService.SetAutoSell(A, { duplicates = true, creature = "Нет" }),
+				ThrowService.SetAutoSell(A, { duplicates = true, creature = "Нет", floor = "Wood" }),
 				"фильтр не принят"
 			)
+			local filter = DataService.Throw(A).autoSell
 			check(
-				DataService.Throw(A).autoSell.duplicates == true and DataService.Throw(A).autoSell.creature == nil,
+				filter.duplicates == true and filter.creature == nil and filter.floor == nil,
 				"фильтр не очищен"
 			)
 			coins = DataService.GetData(A).coins
 			local stock = stockOf(A, 1, "Boom")
-			local third = throwSame(0)
+			local fourth = throwSame("Common")
 			check(
-				third.duplicate and third.sold and third.uid == nil,
+				fourth.duplicate and fourth.sold and fourth.uid == nil,
 				"повтор не ушёл в авто-продажу"
 			)
 			check(
@@ -4933,22 +4866,18 @@ test(
 				"после авто-продажи в руках капсула"
 			)
 			check(
-				DataService.GetData(A).coins == coins + third.price and stockOf(A, 1, "Boom") == stock - 1,
+				DataService.GetData(A).coins == coins + fourth.price and stockOf(A, 1, "Boom") == stock - 1,
 				"монеты и Ловибум"
 			)
-			-- авто-продажа по редкости: обычное существо на Деревянном этаже — продаётся, даже не повтор
-			ThrowService.SetAutoSell(A, { creature = "Common", floor = "Wood" })
-			onPad(A)
-			throwRolls(0.1, 0.6, 0, 0.9)
-			local other = throwOnce(A, 1, "Boom", false)
+			-- авто-продажа по редкости особи: Обычный другого вида — продаётся, даже не повтор
+			ThrowService.SetAutoSell(A, { creature = "Common" })
+			local other = throwSame("Common", 0.6)
 			check(
 				other.itemId ~= first.itemId and other.sold and not other.duplicate,
 				"фильтр редкости не сработал"
 			)
 			-- выше фильтра — остаётся в руках
-			onPad(A)
-			throwRolls(0.1, 0.6, 0.999999, 0.9)
-			local kept = throwOnce(A, 1, "Boom", false)
+			local kept = throwSame("Epic", 0.6)
 			check(
 				not kept.sold and ItemRegistry.GetCarriedBy(A) == kept.uid,
 				"награда выше фильтра продана"
@@ -4956,6 +4885,7 @@ test(
 			ThrowService.SetAutoSell(A, nil)
 			check(DataService.Throw(A).autoSell == nil, "фильтр не выключился")
 		end)
+		ThrowService.ForceRarity = nil
 		throwCleanup()
 		if not ok then
 			error(err, 0)
@@ -4964,7 +4894,7 @@ test(
 )
 
 test(
-	"D75 босс и редкий этаж: босс 1 из 2 500 — в профиль и на крышу, доход, объявления; доход наград с калибровкой зоны",
+	"D75 босс: босс 1 из 2 500 — в профиль и на крышу, доход, объявления; D100: доход особи — по редкости и биому, с калибровкой зоны",
 	function(A, B)
 		ensureDay()
 		local published: { any } = {}
@@ -4982,7 +4912,7 @@ test(
 			IncomeService.Handlers.Refresh(A)
 			local before = A:GetAttribute("Income") or 0
 			B:ClearSent()
-			throwRolls(0.1, 0, 0, 0) -- босс
+			throwRolls(0.1, 0, 0) -- босс
 			local result = throwOnce(A, 1, "Mega", true)
 			check(result.boss == 1, "босс не выпал")
 			local record = DataService.Throw(A)
@@ -5040,31 +4970,44 @@ test(
 				not AnnounceService.Receive({ name = "Гость", boss = 99 }),
 				"принят босс несуществующей зоны"
 			)
-			-- Алмазный этаж с броска — объявление всем
-			AnnounceService.Reset()
-			B:ClearSent()
-			onPad(A)
-			throwRolls(0.1, 0, 0.9999999, 0.9)
-			local diamond = throwOnce(A, 1, "Mega", true)
-			check(diamond.floor == "Diamond" and diamond.boss == nil, "Алмазный не выпал")
-			check(
-				not B:WasNotified(AnnounceService.Text(A.Name, "Diamond")),
-				"Алмазный объявлен до конца показа"
-			)
-			ThrowService.Shown(A)
-			check(B:WasNotified(AnnounceService.Text(A.Name, "Diamond")), "Алмазный не объявлен")
-			ThrowService.SellCarried(A)
-			-- калибровка дохода по зонам (Config/Throw.IncomeK)
+			-- D100: доход особи — средний её редкости в биоме × калибровка (Config/Throw.IncomeK), вид не важен
 			for itemId, def in Items do
 				if def.income > 0 and not def.legacy and (def.boss == 1 or def.boss == 3 or def.boss == 4) then
-					local expected =
-						math.max(1, math.floor(ThrowRules.Income(def.income, def.rarity, "Gold", def.boss) + 0.5))
+					for _, rarity in Rarities.Order do
+						local expected = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, rarity) + 0.5))
+						check(
+							IncomeService.Of(itemId, rarity) == expected,
+							("доход особи: %s, %s"):format(itemId, rarity)
+						)
+					end
 					check(
-						IncomeService.Of(itemId, "Gold") == expected,
-						"доход с калибровкой: " .. itemId
+						IncomeService.Of(itemId) == IncomeService.Of(itemId, def.rarity),
+						"без редкости особи — редкость вида: " .. itemId
 					)
 				end
 			end
+			-- редкость особи не зависит от вида: Легендарный любой вид зоны 1, доход — Легендарного зоны 1
+			giveLovibums(A, 1, "Boom", 1)
+			onPad(A)
+			throwRolls(0.1, 0, 0.9)
+			ThrowService.ForceRarity = "Legendary"
+			local legend = throwOnce(A, 1, "Boom", true)
+			ThrowService.ForceRarity = nil
+			local entry = legend.uid and ItemRegistry.Get(legend.uid)
+			check(
+				legend.rarity == "Legendary"
+					and entry
+					and entry.rarity == "Legendary"
+					and Items[entry.itemId].rarity ~= "Legendary"
+					and entry.part:GetAttribute("Rarity") == "Legendary",
+				"Легендарная особь Обычного вида не записана"
+			)
+			check(
+				legend.income == math.max(1, math.floor(ThrowRules.RarityIncome(1, "Legendary", legend.stage) + 0.5)),
+				"доход Легендарной особи"
+			)
+			check(A:GetAttribute("CarryingRarity") == "Legendary", "редкость ноши не у игрока")
+			ThrowService.SellCarried(A)
 		end)
 		throwCleanup()
 		if not ok then
@@ -6187,7 +6130,7 @@ test(
 		local ok, err = pcall(function()
 			onPad(A)
 			giveLovibums(A, 1, "Boom", 2)
-			throwRolls(0.99, 0, 0, 0.9)
+			throwRolls(0.99, 0, 0.9)
 			ThrowService.ForceItem = turtle -- только Studio: существо броска (зона приземления — по дальности)
 			local result = throwOnce(A, 1, "Boom", true)
 			check(
@@ -6455,8 +6398,9 @@ test(
 			"после поимки начался бой"
 		)
 		check(
-			(ItemRegistry.Get(uid) :: any).floorRarity == "Wood",
-			"бросок 0 — не Деревянный этаж"
+			ItemRegistry.RarityOf(ItemRegistry.Get(uid) :: any)
+				== Rarities.Normalize(Items[(ItemRegistry.Get(uid) :: any).itemId].rarity),
+			"редкость особи предмета босса — не вида (D100)"
 		)
 		check(
 			part:GetAttribute("Home") == nil and part:GetAttribute("CatchMode") == nil,
@@ -6505,10 +6449,10 @@ test(
 		check(not BattleService.InBattle(A), "после поимки начался бой с королём")
 		check(stockOf(A, 3, "Boom") == 1, "Ловибум ур. 3 не списан")
 		check(
-			want ~= "Wood" and (ItemRegistry.Get(uid) :: any).floorRarity == want,
-			"редкость этажа не из броска"
+			want ~= "Wood" and (ItemRegistry.Get(uid) :: any).rarity == nil,
+			"этаж броска попал в редкость особи"
 		)
-		local pay = IncomeService.Of(itemId, want)
+		local pay = IncomeService.Of(itemId) -- D100: доход редкости особи (у предмета босса — вида)
 		check(ItemRegistry.GetCarriedBy(A) == uid, "после победы существо не в руках")
 		local part = (ItemRegistry.Get(uid) :: any).part
 		check(
@@ -6528,7 +6472,7 @@ test(
 		)
 		local record = DataService.GetData(A).items[uid]
 		check(
-			record and record.id == itemId and record.boss == 3 and record.source == "boss" and record.floor == want,
+			record and record.id == itemId and record.boss == 3 and record.source == "boss" and record.floor == nil,
 			"запись в профиле неполная"
 		)
 		local coins = DataService.GetData(A).coins
@@ -6546,7 +6490,7 @@ test(
 				and entry.state == "Displayed"
 				and entry.slot == 1
 				and entry.itemId == itemId
-				and entry.floorRarity == want,
+				and ItemRegistry.RarityOf(entry) == Rarities.Normalize(Items[itemId].rarity),
 			"не восстановлено"
 		)
 		check(countUid(uid) == 1, "дубли существа после входа")
