@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MONSTERS_DIR = os.path.join(ROOT, "assets", "models", "monsters")
 OUT = os.path.join(ROOT, "src", "shared", "Config", "MonsterClips")
 ITEMS = os.path.join(ROOT, "src", "shared", "Config", "Items.luau")  # есть строка "<ID>" — существо в игре
-SETS = ("pilot", "junk", "flea")  # наборы монстров: пилот П0, Свалка, Барахолка (Э3) — папки assets/models/monsters/<набор>/
+SETS = ("pilot", "junk", "flea", "d99")  # наборы монстров: пилот П0, Свалка, Барахолка (Э3), шесть D99 — папки assets/models/monsters/<набор>/
 MODULE = {"idle": "Idle", "run": "Run", "walk": "Walk", "struggle": "Struggle"}
 MOVED_EPS = 5e-4  # сдвиг меньше — часть только поворачивается
 

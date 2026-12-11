@@ -1,20 +1,21 @@
 {
  "id": "D99tCrystalTurtle",
  "creature": "turtle",
+ "mode": "parts",
  "made_by": "scripts/blender/pilot/turnaround_export.py",
- "tris": 5428,
- "tris_before": 5428,
+ "tris": 5208,
+ "tris_before": 5208,
  "reduce": "без упрощения",
  "budget": 6500,
  "size_blender": [
   11.0,
   16.255,
-  9.802
+  9.506
  ],
  "min_blender": [
   -5.5,
   -8.398,
-  -0.296
+  0.0
  ],
  "glow": true,
  "maps": [
@@ -24,5 +25,26 @@
   "normal",
   "rough"
  ],
- "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)",
+ "scale": 0.52598,
+ "height": 5.0,
+ "parts": [
+  "Body",
+  "Head",
+  "UpperFR",
+  "ThighBR",
+  "UpperFL",
+  "ThighBL",
+  "Tail",
+  "Jaw",
+  "LowerFR",
+  "ShinBR",
+  "LowerFL",
+  "ShinBL",
+  "PawFR",
+  "FootBR",
+  "PawFL",
+  "FootBL"
+ ],
+ "warnings": []
 }

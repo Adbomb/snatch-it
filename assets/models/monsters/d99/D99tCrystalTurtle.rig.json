@@ -1,0 +1,542 @@
+{
+ "id": "D99tCrystalTurtle",
+ "name_ru": "Кристальная черепаха",
+ "rarity": "Epic",
+ "set": "d99",
+ "module": "scripts/blender/pilot/turnaround_blockout.py",
+ "made_by": "scripts/blender/pilot/turnaround_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFR",
+  "ThighBR",
+  "UpperFL",
+  "ThighBL",
+  "Tail",
+  "Jaw",
+  "LowerFR",
+  "ShinBR",
+  "LowerFL",
+  "ShinBL",
+  "PawFR",
+  "FootBR",
+  "PawFL",
+  "FootBL"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.3676,
+    -0.1052
+   ],
+   "center": [
+    0.0,
+    1.5137,
+    0.0
+   ],
+   "size": [
+    5.7858,
+    4.2373,
+    6.5222
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_D99tCrystalTurtle_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.2624,
+    2.0513
+   ],
+   "center": [
+    0.0,
+    0.3748,
+    0.9475
+   ],
+   "size": [
+    1.6832,
+    2.0906,
+    2.8362
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_D99tCrystalTurtle_Head"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.4727,
+    1.2098,
+    1.3676
+   ],
+   "center": [
+    -0.1842,
+    -0.2499,
+    0.1052
+   ],
+   "size": [
+    1.4733,
+    1.7032,
+    1.5447
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_D99tCrystalTurtle_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.4727,
+    1.2098,
+    -1.5779
+   ],
+   "center": [
+    -0.1842,
+    -0.2631,
+    -0.0789
+   ],
+   "size": [
+    1.5341,
+    1.7411,
+    1.5287
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_D99tCrystalTurtle_ThighBR"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.4727,
+    1.2098,
+    1.3676
+   ],
+   "center": [
+    0.1842,
+    -0.2499,
+    0.1052
+   ],
+   "size": [
+    1.4733,
+    1.7032,
+    1.5447
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_D99tCrystalTurtle_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    1.4727,
+    1.2098,
+    -1.5779
+   ],
+   "center": [
+    0.1842,
+    -0.2631,
+    -0.0789
+   ],
+   "size": [
+    1.5341,
+    1.7411,
+    1.5287
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_D99tCrystalTurtle_ThighBL"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.052,
+    -2.6299
+   ],
+   "center": [
+    0.0,
+    -0.3141,
+    -0.7135
+   ],
+   "size": [
+    0.9994,
+    1.1647,
+    1.5794
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_D99tCrystalTurtle_Tail"
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    1.4464,
+    2.6299
+   ],
+   "center": [
+    0.0,
+    -0.1261,
+    0.7732
+   ],
+   "size": [
+    1.7988,
+    0.5365,
+    1.5674
+   ],
+   "role": "jaw",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_D99tCrystalTurtle_Jaw"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -2.0513,
+    0.7101,
+    1.5779
+   ],
+   "center": [
+    0.0421,
+    -0.2095,
+    0.2129
+   ],
+   "size": [
+    1.5463,
+    0.8398,
+    1.5645
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_D99tCrystalTurtle_LowerFR",
+   "bend": "forward"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -2.0513,
+    0.6838,
+    -1.7357
+   ],
+   "center": [
+    0.0421,
+    -0.1745,
+    -0.0263
+   ],
+   "size": [
+    1.5463,
+    0.7698,
+    1.2313
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_D99tCrystalTurtle_ShinBR",
+   "bend": "back"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    2.0513,
+    0.7101,
+    1.5779
+   ],
+   "center": [
+    -0.0421,
+    -0.2095,
+    0.2129
+   ],
+   "size": [
+    1.5463,
+    0.8398,
+    1.5645
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_D99tCrystalTurtle_LowerFL",
+   "bend": "forward"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    2.0513,
+    0.6838,
+    -1.7357
+   ],
+   "center": [
+    -0.0421,
+    -0.1745,
+    -0.0263
+   ],
+   "size": [
+    1.5463,
+    0.7698,
+    1.2313
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_D99tCrystalTurtle_ShinBL",
+   "bend": "back"
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.8409,
+    0.2367,
+    1.6831
+   ],
+   "center": [
+    -0.0001,
+    -0.0789,
+    0.2499
+   ],
+   "size": [
+    1.3675,
+    0.3156,
+    1.7094
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_D99tCrystalTurtle_PawFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -1.8409,
+    0.2367,
+    -1.7883
+   ],
+   "center": [
+    -0.0001,
+    -0.0789,
+    0.2235
+   ],
+   "size": [
+    1.3675,
+    0.3156,
+    1.9198
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_D99tCrystalTurtle_FootBR"
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.8409,
+    0.2367,
+    1.6831
+   ],
+   "center": [
+    0.0001,
+    -0.0789,
+    0.2499
+   ],
+   "size": [
+    1.3675,
+    0.3156,
+    1.7094
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_D99tCrystalTurtle_PawFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    1.8409,
+    0.2367,
+    -1.7883
+   ],
+   "center": [
+    0.0001,
+    -0.0789,
+    0.2235
+   ],
+   "size": [
+    1.3675,
+    0.3156,
+    1.9198
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_D99tCrystalTurtle_FootBL"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5208,
+  "by_part": {
+   "Body": 2900,
+   "Head": 604,
+   "UpperFR": 44,
+   "ThighBR": 44,
+   "UpperFL": 44,
+   "ThighBL": 44,
+   "Tail": 56,
+   "Jaw": 484,
+   "LowerFR": 232,
+   "ShinBR": 138,
+   "LowerFL": 232,
+   "ShinBL": 138,
+   "PawFR": 62,
+   "FootBR": 62,
+   "PawFL": 62,
+   "FootBL": 62
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d99/D99tCrystalTurtle_color.png",
+  "normal": "textures/monsters/d99/D99tCrystalTurtle_normal.png",
+  "rough": "textures/monsters/d99/D99tCrystalTurtle_rough.png",
+  "metal": "textures/monsters/d99/D99tCrystalTurtle_metal.png",
+  "emis": "textures/monsters/d99/D99tCrystalTurtle_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.1039,
+   4.1132
+  ],
+  "offset": [
+   0.0,
+   0.8416,
+   2.0618
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": []
+}

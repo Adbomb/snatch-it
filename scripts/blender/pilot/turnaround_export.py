@@ -368,10 +368,14 @@ def split_parts(ob, rig, names, uid, k, name):
         bpy.context.scene.collection.objects.link(o)
         o.location = piv
         objs[n] = o
-        area = {}  # главный цвет части — ключ палитры с наибольшей площадью
+        area = {}  # главный цвет части — ключ палитры с наибольшей видимой площадью (низ — пластрон, подошвы — нет)
         for poly in me.polygons:
+            if poly.normal.z < -0.3:
+                continue
             key = key_of(ob.data.materials[poly.material_index], name)
             area[key] = area.get(key, 0.0) + poly.area
+        if not area:
+            area = {key_of(ob.data.materials[me.polygons[0].material_index], name): 1.0}
         colors[n] = pal[max(area, key=area.get)][0]
         co = [rbx(o.location + v.co) for v in me.vertices]
         lo = [min(c[i] for c in co) for i in range(3)]

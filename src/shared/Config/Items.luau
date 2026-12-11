@@ -295,7 +295,9 @@ creature("MonsterTrain", "Epic", "Рельсовая сороконожка", "M
 creature("CheeseDragon", "Epic", "Сырный дракон", "Heavy", 1450, "EFA222", V(3.505, 3.283, 3.171))
 creature("GoldenRatMech", "Epic", "Золотой крысомех", "Heavy", 1300, "E1B42F", V(2.981, 3.795, 1.324))
 creature("SubwayOctopus", "Epic", "Подземный осьминог", "Heavy", 1400, "CA981F", V(3.5, 4.05, 3.5))
+creature("D99tCrystalTurtle", "Epic", "Кристальная черепаха", "Heavy", 1250, "9A5CC8", V(5.786, 5, 8.55))
 creature("ClockGolem", "Epic", "Часовой голем", "Heavy", 1250, "212C57", V(3.08, 4.122, 0.961))
+Items.ClockGolem.legacy = true -- заменён: D99tCrystalTurtle (D99)
 creature("CheeseVaultHeart", "Epic", "Сердце сырного хранилища", "Heavy", 1350, "E4B62D", V(3.321, 2.101, 2.414))
 creature("ThreeTailEmperor", "Epic", "Император трёх хвостов", "Heavy", 1700, "DEB22E", V(3.5, 4.55, 3.5))
 -- D55: конец коллекции босса 3

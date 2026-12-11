@@ -6159,6 +6159,54 @@ test(
 	end
 )
 
+-- ── D99: Кристальная черепаха вместо Часового голема (владелец 2026-12-10) ─────────────────────────────────────────
+
+test(
+	"D99: Кристальная черепаха — Epic Подземки (зона 12), Часовой голем — legacy, поимка броском",
+	function(A, _B)
+		ensureDay()
+		local turtle = "D99tCrystalTurtle"
+		check(ThrowRules.Biome(12) == 3 and ThrowRules.StageOf(12) == 4, "зона 12 — не Подземка IV")
+		local def = Items[turtle]
+		check(
+			def and def.boss == 3 and def.rarity == "Epic" and not def.legacy and not def.noDrop and def.income > 0,
+			"черепаха не выпадает как Epic Подземки"
+		)
+		check(Items.ClockGolem and Items.ClockGolem.legacy == true, "Часовой голем не legacy")
+		local inPool, golemInPool = false, false
+		for id, d in Items do
+			if d.boss == 3 and d.rarity == "Epic" and not d.legacy and not d.noDrop and d.income > 0 then
+				inPool = inPool or id == turtle
+				golemInPool = golemInPool or id == "ClockGolem"
+			end
+		end
+		check(
+			inPool and not golemInPool,
+			"пул Epic Подземки: черепаха есть, голема нет"
+		)
+		local ok, err = pcall(function()
+			onPad(A)
+			giveLovibums(A, 1, "Boom", 2)
+			throwRolls(0.99, 0, 0, 0.9)
+			ThrowService.ForceItem = turtle -- только Studio: существо броска (зона приземления — по дальности)
+			local result = throwOnce(A, 1, "Boom", true)
+			check(
+				result.itemId == turtle and result.rarity == "Epic",
+				"поймана не черепаха: " .. tostring(result.itemId)
+			)
+			local uid = ItemRegistry.GetCarriedBy(A)
+			local entry = uid and ItemRegistry.Get(uid)
+			check(entry and entry.itemId == turtle, "черепаха не в руках")
+			check(entry.part ~= nil, "нет капсулы с черепахой")
+		end)
+		ThrowService.ForceItem = nil
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
 -- ── Монстры D78 (пилот П0: Автомат-пожиратель, Верблюжонок-фляга, Скорпион-лейка; Свалка, пачка 1 — 6 Common, D81) —
 -- новые модели со своими клипами ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -6212,6 +6260,8 @@ test(
 			"ChaosCrown",
 			"GoldenThrone",
 			"CrystalDino",
+			-- D99: шесть с разворотов владельца — в игре пока только черепаха (Подземка, вместо Часового голема)
+			"D99tCrystalTurtle",
 		}
 		for _, id in ids do
 			local rig = (CreatureRigs :: any)[id]

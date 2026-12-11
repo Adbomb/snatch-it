@@ -132,11 +132,15 @@ def parents_first(order, parts):
 BEGIN1 = "-- D78: коллекция Свалки (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
 END1 = "-- D78: конец коллекции Свалки"
 MONSTERS = os.path.join(REPO, "assets", "models", "monsters")
-MONSTER_SETS = ("pilot", "junk", "flea")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1), Барахолка
+MONSTER_SETS = ("pilot", "junk", "flea", "d99")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1), Барахолка
 # Скорпион-лейка: в модели (rig.json, меши) левая сторона — −X, в клипах — +X. Имена скелета — как в клипах, а деталь
 # берётся у части модели с другой буквой стороны (ArmUpperL клипа ← ArmUpperR модели). Только здесь и в привязке мешей.
 SIDE_SWAP = {"CanScorpion"}
 PIVOT_GAP = 0.35  # стада: точка вращения клипа дальше от точки модели — ошибка данных
+# Замены D99 (владелец 2026-12-10): новый монстр встаёт на место прежнего в коллекции босса (строка каталога — уже
+# нового), прежний остаётся в CreatureRigs и Items как legacy (старые сохранения), у босса не выпадает.
+REPLACED = {"ClockGolem": {"by": "D99tCrystalTurtle", "rarity": "Epic", "name": "Часовой голем", "income": 1250,
+                           "weight": None}}
 
 
 def model_name(item_id, name):
@@ -289,7 +293,15 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
     item_lines = [begin]
     for item in index["items"]:
         item_id = item["id"]
-        c = cat[item_id]
+        if item_id in REPLACED:  # новый монстр D99 на месте прежнего: строка каталога — его
+            new_id = REPLACED[item_id]["by"]
+            size, main_color = pilot_entry(new_id, lines, required=True)
+            c = cat[new_id]
+            weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
+            item_lines.append(
+                f"{fn}(\"{new_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
+                f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
+        c = REPLACED[item_id] if item_id in REPLACED else cat[item_id]
         pilot = pilot_entry(item_id, lines)
         if pilot:
             size, main_color = pilot
@@ -359,11 +371,12 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
             lines.append(f"\t\t\t{name} = {{ {', '.join(fields)} }},")
         lines.append("\t\t},")
         lines.append("\t},")
-        c = cat[item_id]
         weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
         item_lines.append(
             f"{fn}(\"{item_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
             f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
+        if item_id in REPLACED:
+            item_lines.append(f"Items.{item_id}.legacy = true -- заменён: {REPLACED[item_id]['by']} (D99)")
     item_lines.append(end)
     if begin not in items_text or end not in items_text:
         raise SystemExit(f"В Items.luau нет меток коллекции босса {boss}")

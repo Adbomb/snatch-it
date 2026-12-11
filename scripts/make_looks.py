@@ -4,7 +4,8 @@
 плагина), поэтому шаблоны создаёт Rojo, а игра только клонирует их на MeshPart. Источник ID — Config/ItemModels
 (предметы) и Config/BossModels (карты частей каждого босса: Boss<N>_<группа>). У карты босса могут быть ещё metal
 (MetalnessMap), rough (своя RoughnessMap вместо общей) и glow (маска свечения EmissiveMaskContent с силой
-GLOW_STRENGTH) — у Короля-дракона, версия 3.1 (этап C.2). Запуск после изменения карт:
+GLOW_STRENGTH) — у Короля-дракона, версия 3.1 (этап C.2). Монстры D78/D99: rough и glow карты предмета — из
+assets/models/monsters/<набор>/<набор>_ids.json (maps.<id>.rough / .glow), если они там есть. Запуск после изменения карт:
 python scripts/make_looks.py
 """
 
@@ -37,6 +38,17 @@ def main():
             fields = dict(re.findall(r'(\w+) = "(rbxassetid://\d+)"', body))
             if "color" in fields and "normal" in fields:
                 looks[f"Boss{boss.group(1)}_{group}"] = fields
+    # монстры D78/D99: своя карта шероховатости и маска свечения предмета (набор d99 — 2026-12-10)
+    monsters = os.path.join(ROOT, "assets", "models", "monsters")
+    for kit in sorted(os.listdir(monsters)):
+        ids = os.path.join(monsters, kit, f"{kit}_ids.json")
+        if not os.path.exists(ids):
+            continue
+        for item_id, m in (json.load(open(ids, encoding="utf-8")).get("maps") or {}).items():
+            if item_id in looks:
+                for k in ("rough", "glow"):
+                    if m.get(k):
+                        looks[item_id][k] = f"rbxassetid://{m[k]}"
     os.makedirs(OUT, exist_ok=True)
     for name, f in looks.items():
         props = {"ColorMap": f["color"]}
