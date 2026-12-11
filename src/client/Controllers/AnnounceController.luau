@@ -1,0 +1,101 @@
+-- Строка объявления вверху по центру (D100, владелец 2026-12-11): «<Игрок> поймал Легендарного монстра: <имя>!» — у всех на
+-- своём сервере. Сервер шлёт Remotes.Announce (текст, редкость); цвет панели — по редкости (UITokens.Rarity).
+-- Показывает по одному, остальные ждут в очереди (не больше UITokens.Announce.Queue). Стоит под плашкой зоны.
+-- Зависит от Remotes, UITokens, StudUI, UI/HudLayout.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
+local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
+local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
+
+local CFG = UITokens.Announce
+
+local AnnounceController = {}
+
+local group: CanvasGroup
+local label: TextLabel
+local panel: GuiObject
+local queue: { { text: string, rarity: string } } = {}
+local busy = false
+
+local function build(gui: ScreenGui)
+	group = Instance.new("CanvasGroup")
+	group.Name = "Announce"
+	group.BackgroundTransparency = 1
+	group.AnchorPoint = Vector2.new(0.5, 0)
+	group.Size = UDim2.fromOffset(CFG.Size.X + 12, CFG.Size.Y + 12)
+	group.Position = UDim2.new(0.5, 0, 0, CFG.Top)
+	group.GroupTransparency = 1
+	group.Visible = false
+	group.Parent = gui
+	local scale = Instance.new("UIScale")
+	scale.Parent = group
+	HudLayout.Track(function()
+		scale.Scale = HudLayout.Scale()
+	end)
+	panel = UI.StudPanel(group, {
+		Name = "Panneau",
+		Size = UDim2.fromOffset(CFG.Size.X, CFG.Size.Y),
+		Position = UDim2.fromOffset(6, 6),
+		Gradient = UITokens.ToColorSequence(UITokens.Rarity.Legendary),
+		Corner = 10,
+	})
+	label = UI.Text(panel, "", { Name = "Texte", Size = UDim2.new(1, -20, 1, -8), Max = CFG.TextMax, ZIndex = 10 })
+end
+
+local function paint(rarity: string)
+	local g = UITokens.Rarity[rarity] or UITokens.Rarity.Legendary
+	local grad = panel:FindFirstChild("Degrade") :: UIGradient?
+	if grad then
+		grad.Color = UITokens.ToColorSequence(g)
+	end
+end
+
+local function pump()
+	if busy then
+		return
+	end
+	local item = table.remove(queue, 1)
+	if not item then
+		return
+	end
+	busy = true
+	label.Text = item.text
+	paint(item.rarity)
+	group.Visible = true
+	TweenService:Create(group, TweenInfo.new(CFG.In), { GroupTransparency = 0 }):Play()
+	task.delay(CFG.In + CFG.Hold, function()
+		local out = TweenService:Create(group, TweenInfo.new(CFG.Out), { GroupTransparency = 1 })
+		out:Play()
+		out.Completed:Wait()
+		group.Visible = false
+		busy = false
+		pump()
+	end)
+end
+
+function AnnounceController.Show(text: string, rarity: string?)
+	if #queue >= CFG.Queue then
+		return
+	end
+	table.insert(queue, { text = text, rarity = rarity or "Legendary" })
+	pump()
+end
+
+function AnnounceController.Init()
+	local gui = UI.ScreenGui("Announce", 31, { Menu = false, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets })
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	build(gui)
+	Remotes.Get(Remotes.Names.Announce).OnClientEvent:Connect(function(text: string, rarity: string?)
+		if type(text) == "string" then
+			AnnounceController.Show(text, rarity)
+		end
+	end)
+end
+
+return AnnounceController

@@ -4894,6 +4894,81 @@ test(
 )
 
 test(
+	"D100 объявление: Легендарный — строкой вверху у всех на сервере после показа, Эпический — нет, босс — только своё",
+	function(A, B)
+		ensureDay()
+		local published: { any } = {}
+		local ok, err = pcall(function()
+			AnnounceService.Reset()
+			AnnounceService.Audience = function()
+				return { A, B }
+			end
+			AnnounceService.Publish = function(payload)
+				table.insert(published, payload)
+			end
+			giveLovibums(A, 1, "Boom", 4)
+			DataService.GetData(A).strength = 0
+			local function throwAs(rarity: string, bossRoll: number): any
+				onPad(A)
+				B:ClearSent()
+				throwRolls(0.1, 0, bossRoll)
+				ThrowService.ForceRarity = rarity
+				local result = throwOnce(A, 1, "Boom", false)
+				ThrowService.ForceRarity = nil
+				return result
+			end
+			-- Легендарный: до конца показа — тишина, после — строка у обоих, на другие серверы не уходит
+			local legend = throwAs("Legendary", 0.9)
+			check(legend.rarity == "Legendary" and not legend.boss, "не Легендарный или босс")
+			check(
+				lastSent(B, Remotes.Names.Announce) == nil,
+				"Легендарный объявлен до конца показа"
+			)
+			ThrowService.Shown(A)
+			local name = (A :: any).DisplayName or A.Name
+			local text = AnnounceService.RarityText(name, "Legendary", legend.itemId)
+			check(
+				text
+					== name
+						.. " поймал Легендарного монстра: "
+						.. Items[legend.itemId].displayName
+						.. "!",
+				"текст: " .. tostring(text)
+			)
+			check(
+				lastSent(B, Remotes.Names.Announce) == text and lastSent(A, Remotes.Names.Announce) == text,
+				"Легендарный не объявлен всем на сервере"
+			)
+			check(#published == 0, "Легендарный ушёл на другие серверы")
+			ThrowService.SellCarried(A)
+			-- Эпический и ниже — без объявления
+			throwAs("Epic", 0.9)
+			ThrowService.Shown(A)
+			check(lastSent(B, Remotes.Names.Announce) == nil, "Эпический объявлен")
+			check(
+				AnnounceService.RarityText(name, "Epic", legend.itemId) == nil,
+				"у Эпического есть текст"
+			)
+			ThrowService.SellCarried(A)
+			-- босс: своё объявление (на все серверы), строки «Легендарного» нет
+			local boss = throwAs("Legendary", 0)
+			check(boss.boss == 1, "босс не выпал")
+			ThrowService.Shown(A)
+			check(B:WasNotified(AnnounceService.BossText(A.Name, 1)), "босс не объявлен")
+			check(
+				lastSent(B, Remotes.Names.Announce) == nil,
+				"босс объявлен ещё и как Легендарный"
+			)
+		end)
+		ThrowService.ForceRarity = nil
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"D75 босс: босс 1 из 2 500 — в профиль и на крышу, доход, объявления; D100: доход особи — по редкости и биому, с калибровкой зоны",
 	function(A, B)
 		ensureDay()

@@ -7,7 +7,9 @@
 -- AnnounceService.Audience — подмена списка получателей, AnnounceService.Publish — подмена публикации (тесты).
 -- Своё объявление, вернувшееся с MessagingService, узнаётся по метке сервера SERVER_ID (GUID при запуске), а не по
 -- JobId: в Studio JobId пустой — объявление показывалось дважды (владелец 2026-11-29, «выбил Алмазный этаж!» ×2).
--- Зависит от Config/FloorRarity, Util/Notify, Util/Log.
+-- Пойманная особь (D100): Легендарный — строкой вверху у всех на своём сервере (Remotes.Announce, шаблон
+-- Config/Rarities.Announce), Эпический и ниже — без объявления; пойманный босс — BossWon, на все серверы.
+-- Зависит от Config/FloorRarity, Config/Rarities, Config/Items, Remotes, Util/Notify, Util/Log.
 
 local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
@@ -17,6 +19,9 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local FloorRarity = require(ReplicatedStorage.Shared.Config.FloorRarity)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
@@ -84,6 +89,29 @@ function AnnounceService.BossWon(player: any, zone: number)
 			)
 		end
 	end)
+end
+
+-- Текст объявления о пойманной особи редкости rarity (D100) или nil — такую редкость не объявляют.
+function AnnounceService.RarityText(name: string, rarity: string, itemId: string): string?
+	local template = Rarities.Announce[rarity]
+	local def = Items[itemId]
+	if not template or not def then
+		return nil
+	end
+	return template:format(name, def.displayName)
+end
+
+-- Игрок player поймал особь редкости rarity (D100): Легендарный — строкой вверху у всех на своём сервере
+-- (Remotes.Announce, клиент — AnnounceController); Эпический и ниже — без объявления. На другие серверы не уходит.
+function AnnounceService.RarityWon(player: any, rarity: string, itemId: string): boolean
+	local text = AnnounceService.RarityText(player.DisplayName or player.Name, rarity, itemId)
+	if not text then
+		return false
+	end
+	for _, other in everyone() do
+		Remotes.FireClient(Remotes.Names.Announce, other, text, rarity)
+	end
+	return true
 end
 
 -- Игрок player выбил этаж редкости key: объявление по правилу его редкости (у частых редкостей объявления нет).

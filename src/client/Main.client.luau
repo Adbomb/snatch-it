@@ -23,6 +23,7 @@ require(Controllers:WaitForChild("BossVolleyController")).Init() -- босс 10:
 require(Controllers:WaitForChild("BossAuraController")).Init() -- босс 10: прототип ауры C.1 (только по атрибуту)
 require(Controllers:WaitForChild("PlayerSwingController")).Init() -- анимация автоудара (пока без анимации)
 require(Controllers:WaitForChild("ZoneController")).Init()
+require(Controllers:WaitForChild("AnnounceController")).Init() -- D100: «поймал Легендарного» вверху
 require(Controllers:WaitForChild("ZoneAtmosphereController")).Init() -- свет по зонам и сияние «Ледника»
 require(Controllers:WaitForChild("DevCanyonController")).Init() -- кадры сравнения каньонов 1–4 (только Studio)
 require(Controllers:WaitForChild("SlotGlowController")).Init() -- D71: пульсация подсветки постаментов

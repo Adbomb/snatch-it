@@ -378,9 +378,11 @@ local function resolve(session: Session, quality: number)
 		saved = saved,
 		token = token,
 		announce = function()
-			-- D100: этажа больше нет — объявления о редкости этажа не будет; о редкости особи — после решения владельца
+			-- D100: Легендарная особь — строкой вверху у всех на сервере; босс — на все серверы
 			if boss then
 				AnnounceService.BossWon(player, biome)
+			else
+				AnnounceService.RarityWon(player, rarity, itemId)
 			end
 		end,
 	}

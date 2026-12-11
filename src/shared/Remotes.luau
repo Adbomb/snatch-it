@@ -11,6 +11,7 @@ local Remotes = {}
 Remotes.Names = {
 	DropItem = "DropItem", -- клиент → сервер: «брось то, что я несу» (без аргументов)
 	Notify = "Notify", -- сервер → клиент: короткое сообщение (текст, вид)
+	Announce = "Announce", -- сервер → всем на сервере: строка объявления вверху (текст, редкость; D100)
 	InventoryChanged = "InventoryChanged", -- сервер → владельцу: весь инвентарь { {uid, itemId, slot?} } (D46)
 	InventoryAction = "InventoryAction", -- клиент → сервер: ("Display" | "Remove" | "Replace", uid, постамент?)
 	ExhibitPlaced = "ExhibitPlaced", -- сервер → владельцу и игрокам рядом: { itemId, slot, plot }
