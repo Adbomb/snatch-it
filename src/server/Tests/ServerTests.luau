@@ -11,6 +11,7 @@
 -- Запуск через MCP в Play: game.ServerStorage.DevTools.RunServerTests:Invoke() → отчёт строкой.
 -- Зависит от Services/*, Util/ItemFactory, Tests/TestPlayer, GameConfig.
 
+local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -39,6 +40,7 @@ local ItemRegistry = require(Server.Services.ItemRegistry)
 local MuseumService = require(Server.Services.MuseumService)
 local PlayerSession = require(Server.Services.PlayerSession)
 local PlotService = require(Server.Services.PlotService)
+local RoofBossService = require(Server.Services.RoofBossService)
 local ProfileStore = require(Server.Vendor.ProfileStore)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
 local NightService = require(Server.Services.NightService)
@@ -6632,6 +6634,77 @@ test(
 			opened = opened or (sent.name == Remotes.Names.OpenWindow and sent.args[1] == "Inventory")
 		end
 		check(opened, "владельцу не открылось окно «Инвентарь»")
+	end
+)
+
+test(
+	"D101 крыша: босс на крыше музея — рост ≤ 11, ширина ≤ 24, глубина ≤ 19, лицом к площади, лапы над зубцами",
+	function(A, _B, _ctx)
+		local plot = plotOf(A)
+		local record = DataService.Throw(A)
+		local B = MuseumLayoutB.Boss
+		record.bosses.Z1 = 1
+		record.roof = 1
+		RoofBossService.Show(A)
+		local holder
+		for _ = 1, 100 do -- копия босса может собираться (меши)
+			holder = plot.model:FindFirstChild(RoofBossService.Name)
+			if holder then
+				break
+			end
+			task.wait(0.1)
+		end
+		local boss = holder and holder:FindFirstChild("Boss")
+		check(boss ~= nil and boss:IsA("Model"), "босс 1 не встал на крышу")
+		if boss then
+			check(
+				CollectionService:HasTag(boss, RoofBossService.Tag) and boss:GetAttribute("Zone") == 1,
+				"у копии нет тега RoofBoss или зоны (клиент не оживит)"
+			)
+			check(not CollectionService:HasTag(boss, "Boss"), "копия на крыше с тегом боя Boss")
+			local cf, size = boss:GetBoundingBox()
+			local lim = 1e-2
+			check(
+				size.Y <= B.Height + lim and size.X <= B.MaxWidth + lim and size.Z <= B.MaxDepth + lim,
+				("габарит %.2f × %.2f × %.2f больше 24 × 11 × 19"):format(size.X, size.Y, size.Z)
+			)
+			check(
+				math.abs(size.Y - B.Height) < 0.05
+					or math.abs(size.X - B.MaxWidth) < 0.05
+					or math.abs(size.Z - B.MaxDepth) < 0.05,
+				"босс меньше нужного: ни один предел не достигнут"
+			)
+			local facing = plot.floorOrigin:VectorToObjectSpace(boss:GetPivot().ZVector)
+			check(facing.Z < -0.99, "босс смотрит не на площадь (−z)")
+			local center = plot.floorOrigin:PointToObjectSpace(cf.Position)
+			local bottom = center.Y - size.Y / 2 + MuseumLayoutB.Size.Floor -- от земли
+			check(
+				math.abs(bottom - (MuseumLayoutB.Size.Roof + B.Podium)) < 0.05,
+				("низ босса на высоте %.2f, не на подиуме"):format(bottom)
+			)
+			check(
+				center.Z - size.Z / 2 > 41.1 and center.Z + size.Z / 2 < MuseumLayoutB.Size.Depth,
+				"босс свешивается с заднего корпуса"
+			)
+			local solid = 0
+			for _, d in boss:GetDescendants() do
+				if d:IsA("BasePart") and d.CanCollide then
+					solid += 1
+				end
+			end
+			check(solid == 0, ("у босса на крыше %d твёрдых частей"):format(solid))
+			check(holder:FindFirstChild("BossPodium") ~= nil, "нет подиума")
+		end
+		-- тот же босс — показ не пересобирается; выход — убран; крыша пуста — никого
+		RoofBossService.Show(A)
+		check(plot.model:FindFirstChild(RoofBossService.Name) == holder, "тот же босс пересобран")
+		RoofBossService.Hide(A)
+		check(plot.model:FindFirstChild(RoofBossService.Name) == nil, "босс не убран при выходе")
+		record.roof = nil
+		record.bosses.Z1 = nil
+		RoofBossService.Show(A)
+		task.wait(0.2)
+		check(plot.model:FindFirstChild(RoofBossService.Name) == nil, "босс на пустой крыше")
 	end
 )
 

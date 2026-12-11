@@ -361,6 +361,12 @@ function MuseumB.SetOwner(building: Instance, name: string)
 	end
 end
 
+-- Подиум босса на крыше заднего корпуса (D101 шаг 6): каменный блок цвета парапета, углы lo, hi — в осях музея
+-- (Shared/RoofBossRules.Podium); стоит на крыше встык.
+function MuseumB.BuildRoofPodium(parent: Instance, origin: CFrame, lo: Vector3, hi: Vector3): Part
+	return box(parent, origin, lo, hi, ROLE.Parapet, "BossPodium")
+end
+
 -- Здание музея без мест: модель Building в parent; origin — начало музея (середина фасада на земле, вход в −z).
 function MuseumB.BuildBuilding(origin: CFrame, parent: Instance, options: Options?): Model
 	MuseumB.Preload()

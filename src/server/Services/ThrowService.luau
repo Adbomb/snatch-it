@@ -19,7 +19,7 @@
 -- ThrowService.ForceRarity — только Studio: редкость особи следующего броска (D100, записи и проверки).
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
--- Зависит от DataService, BossService (копия босса для показа), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
+-- Зависит от DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
 
@@ -46,6 +46,7 @@ local IncomeService = require(Server.Services.IncomeService)
 local InventoryService = require(Server.Services.InventoryService)
 local ShopService = require(Server.Services.ShopService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
+local RoofBossService = require(Server.Services.RoofBossService)
 local TimeService = require(Server.Services.TimeService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
@@ -202,6 +203,7 @@ local function reveal(player: any)
 		return
 	end
 	pending[player] = nil
+	RoofBossService.Show(player) -- новый босс встаёт на крышу только после показа (без спойлера)
 	for d, v in p.saved do
 		local o = d :: any
 		if d.Parent or d == p.part then
@@ -563,6 +565,7 @@ function ThrowService.SetRoof(player: any, zone: any): boolean
 	end
 	throw.roof = zone
 	IncomeService.Handlers.Refresh(player)
+	RoofBossService.Show(player)
 	DataService.RequestSave(player)
 	return true
 end

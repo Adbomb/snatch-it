@@ -1,7 +1,7 @@
 -- Вход и выход игрока: участок, профиль, гантель, музей, хранилище — в одном порядке для игры и серверных тестов
 -- (Main вызывает Join/Leave на PlayerAdded/PlayerRemoving, Server/Tests — для тестовых игроков с профилем в памяти).
 -- Зависит от CarryService, DataService, GymService, MuseumService, PlotService, InventoryService, TheftService, DefenseService,
--- VaultService, ShopService и TutorialService (D55), SettingsService (D80), Util/Notify, Util/Log.
+-- VaultService, ShopService и TutorialService (D55), SettingsService (D80), RoofBossService (D101), Util/Notify, Util/Log.
 
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -11,6 +11,7 @@ local DataService = require(Server.Services.DataService)
 local GymService = require(Server.Services.GymService)
 local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
+local RoofBossService = require(Server.Services.RoofBossService)
 local InventoryService = require(Server.Services.InventoryService)
 local TheftService = require(Server.Services.TheftService)
 local DefenseService = require(Server.Services.DefenseService)
@@ -54,6 +55,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	PlotService.ShowLevel(plot, data.museumLevel)
 	GymService.OnPlayerLoaded(player, plot)
 	MuseumService.LoadMuseum(player)
+	RoofBossService.Show(player) -- босс на крыше музея (D101 шаг 6)
 	InventoryService.Sync(player)
 	TheftService.WatchTransfers(player) -- украденное, которое при входе ждало жертву, — перепроверять (D53)
 	DefenseService.OnPlayerLoaded(player) -- поставленное к ещё не прошедшей ночи — снова в запасе
@@ -80,6 +82,7 @@ function PlayerSession.Leave(player: Player)
 		{ "обучение", TutorialService.OnPlayerLeaving }, -- учебные поимка, существо и пёс убираются (D55)
 		{ "руки", CarryService.OnPlayerRemoving },
 		{ "музей", MuseumService.UnloadMuseum },
+		{ "крыша", RoofBossService.Hide },
 		{ "участок", PlotService.Release },
 	}
 	for _, step in steps do

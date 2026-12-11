@@ -762,6 +762,10 @@
   `Plaque.Write` с местом на пюпитре; `MuseumLayoutB.Plot` — хранилище, лестница, дверь, лазеры, зоны защиты в осях
   участка (пол 1-го этажа); статуи у крыльца — `PlotService.BuildStatues` после `ItemFactory.Preload`.
   Музей D48-C снят на шаге 3.4 (`MuseumVisual`, `Models/MuseumD48`, `Config/MuseumLayout` удалены).
+  Босс на крыше (шаг 6): `Services/RoofBossService.Show/Hide` — `Plot_N.RoofBoss` (подиум `BossPodium` +
+  копия `BossService.Preview`, уменьшенная целиком по `Shared/RoofBossRules`, тег `RoofBoss`, State Sleep, без
+  столкновений); показ — после `LoadMuseum`, `SetRoof` и конца показа броска (`reveal`); оживляет
+  `BossAnimController` (сдвиги суставов × `RoofScale`). Размеры — `MuseumLayoutB.Boss`, проверка — `check_roof_boss`.
 - Хранилище (D48-C; D101 — под задним корпусом, дверь в торце левого пандуса): `Services/VaultService` — барьер в двери (группа VaultBarrier_<участок>), персонаж
   владельца — VaultOwner_<участок> (с барьером своего участка не сталкивается); раз в 0.25 с чужого в объёме хранилища
   или павильона переносит к порталу; подсказки терминала и центра безопасности → `Remotes.OpenWindow` после проверки

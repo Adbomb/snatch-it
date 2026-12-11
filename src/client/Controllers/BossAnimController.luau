@@ -10,6 +10,8 @@
 -- Зависит от Shared/BossAnim, Shared/BossClips, Config/Boss1DogRig, Config/Boss2TraderRig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
 -- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
+-- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
+-- (атрибут RoofScale), поэтому сдвиги суставов умножаются на масштаб — иначе дыхание ходит в полный рост.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +37,7 @@ local RIGS = {
 	[10] = Boss10DragonRig,
 }
 local TAG = "Boss"
+local ROOF_TAG = "RoofBoss"
 local MAX_DISTANCE = 220 -- дальше анимации не считаются (экономия на телефонах)
 -- Босс с клипами вне кадра и дальше NEAR не считается; рамка кадра расширена на MARGIN (босс большой).
 local NEAR, MARGIN = 40, 0.25
@@ -51,6 +54,7 @@ type Tracked = {
 	zzz: BillboardGui?,
 	eyeValue: number?, -- последнее значение глаз (rig.Eyes), уже показанное
 	fade: any, -- Shared/PoseFade: разрыв позы при смене источника (только rig.Fade — дракон)
+	scale: number, -- масштаб сдвигов суставов (босс на крыше уменьшен целиком; у боссов зон — 1)
 }
 
 local tracked: { [Model]: Tracked } = {}
@@ -151,6 +155,7 @@ local function track(model: Model)
 		turn = if rig.Turn then { yaw = nil, acc = 0, dir = 1, weight = 0 } else nil,
 		zzz = zzzLabel(model),
 		fade = PoseFade.new(rig),
+		scale = model:GetAttribute("RoofScale") or 1,
 	}
 	if rig.Clips then
 		-- клипы разбираются заранее, по одному за кадр (≈ 40 мс на все), а не посреди боя
@@ -243,7 +248,9 @@ local function update(_time: number, dt: number)
 		for name, joint in entry.joints do
 			local transform = pose[name]
 			if transform then
-				joint.Transform = transform
+				joint.Transform = if entry.scale == 1
+					then transform
+					else CFrame.new(transform.Position * entry.scale) * transform.Rotation
 			end
 		end
 		local zzz = entry.zzz
@@ -260,14 +267,16 @@ local function update(_time: number, dt: number)
 end
 
 function BossAnimController.Init()
-	CollectionService:GetInstanceAddedSignal(TAG):Connect(function(model)
-		if model:IsA("Model") then
-			task.spawn(track, model)
-		end
-	end)
-	for _, model in CollectionService:GetTagged(TAG) do
-		if model:IsA("Model") then
-			task.spawn(track, model)
+	for _, tag in { TAG, ROOF_TAG } do
+		CollectionService:GetInstanceAddedSignal(tag):Connect(function(model)
+			if model:IsA("Model") then
+				task.spawn(track, model)
+			end
+		end)
+		for _, model in CollectionService:GetTagged(tag) do
+			if model:IsA("Model") then
+				task.spawn(track, model)
+			end
 		end
 	end
 	-- Stepped: после анимаций движка и до физики, Transform попадает в кадр.

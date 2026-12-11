@@ -1,0 +1,121 @@
+-- Босс на крыше музея (D101 шаг 6): у игрока, чей пойманный босс выбран на крышу (DataService.Throw(player).roof —
+-- биом босса), на крыше заднего корпуса музея Б стоит живая копия босса — BossService.Preview, уменьшенная целиком
+-- и поставленная по Shared/RoofBossRules (рост 11, ширина ≤ 24, глубина ≤ 19, лицом к площади), лапами на подиуме
+-- (World/Models/MuseumB.BuildRoofPodium). Модель — Plot_N.RoofBoss (подиум и Boss); у Boss тег RoofBoss и атрибуты
+-- Zone, State, StateAt — позы считает каждый клиент (Controllers/BossAnimController), сервер его не двигает.
+-- Без столкновений. У биома без модели босса крыша пустая (доход идёт — IncomeService.RoofOf).
+-- Показ — после загрузки музея (PlayerSession) и после смены босса на крыше (ThrowService), снятие — при выходе.
+-- Копия собирается по сети (меши), поэтому у каждого показа номер: устаревшая сборка не ставится.
+-- Зависит от BossService, DataService, PlotService, World/Models/MuseumB, Shared/RoofBossRules, Config/MuseumLayoutB.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
+local Server = ServerScriptService.Server
+local BossService = require(Server.Services.BossService)
+local DataService = require(Server.Services.DataService)
+local PlotService = require(Server.Services.PlotService)
+local MuseumB = require(Server.World.Models.MuseumB)
+
+local NAME = "RoofBoss"
+local TAG = "RoofBoss"
+-- Босс на крыше дремлет: дыхание сна и «Z z z» — живой, но спокойный (бой и шаг на крыше не нужны).
+local STATE = "Sleep"
+
+local RoofBossService = {}
+
+local versions: { [any]: number } = {}
+
+local function clear(plot: PlotService.Plot)
+	local old = plot.model:FindFirstChild(NAME)
+	if old then
+		old:Destroy()
+	end
+end
+
+-- Собрать подиум и уменьшенную копию босса zone на крыше музея участка plot. Копия-источник не меняется.
+local function build(plot: PlotService.Plot, zone: number, source: Model): Model?
+	local boss = source:Clone()
+	local _, size = boss:GetBoundingBox() -- копия собрана в масштабе 1, оси габарита — оси модели (лицо +Z)
+	local scale = RoofBossRules.Scale(size)
+	if scale <= 0 then
+		boss:Destroy()
+		return nil
+	end
+	boss:ScaleTo(scale)
+	local boxCf, scaled = boss:GetBoundingBox()
+	local offset = boss:GetPivot():ToObjectSpace(boxCf)
+	local origin = plot.floorOrigin * CFrame.new(0, -MuseumLayoutB.Size.Floor, 0) -- начало музея: фасад на земле
+	boss:PivotTo(origin * RoofBossRules.BoxFrame(scaled) * offset:Inverse())
+	boss.Name = "Boss"
+	boss:SetAttribute("Zone", zone)
+	boss:SetAttribute("State", STATE)
+	boss:SetAttribute("StateAt", workspace:GetServerTimeNow())
+	boss:SetAttribute("Moving", false)
+	boss:SetAttribute("RoofScale", scale)
+
+	local holder = Instance.new("Model")
+	holder.Name = NAME
+	holder:SetAttribute("Zone", zone)
+	local lo, hi = RoofBossRules.Podium(scaled)
+	MuseumB.BuildRoofPodium(holder, origin, lo, hi)
+	boss.Parent = holder
+	holder.Parent = plot.model
+	CollectionService:AddTag(boss, TAG)
+	return holder
+end
+
+-- Показать босса крыши владельца (или убрать, если на крыше никого). Повторный вызов заменяет прежний показ.
+function RoofBossService.Show(player: any)
+	local version = (versions[player] or 0) + 1
+	versions[player] = version
+	local plot = PlotService.GetPlotOf(player)
+	if not plot then
+		return
+	end
+	local throw = DataService.Throw(player)
+	local zone = throw and throw.roof
+	local shown = plot.model:FindFirstChild(NAME)
+	if type(zone) ~= "number" then
+		clear(plot)
+		return
+	end
+	if shown and shown:GetAttribute("Zone") == zone then
+		return -- тот же босс уже стоит
+	end
+	task.spawn(function()
+		local source = BossService.Preview(zone) -- ждёт меши при первой сборке
+		if versions[player] ~= version or PlotService.GetPlotOf(player) ~= plot then
+			return -- игрок вышел или босса сменили, пока копия собиралась
+		end
+		clear(plot)
+		if source then
+			build(plot, zone, source)
+		end
+	end)
+end
+
+-- Убрать босса с крыши участка игрока (выход).
+function RoofBossService.Hide(player: any)
+	versions[player] = (versions[player] or 0) + 1
+	local plot = PlotService.GetPlotOf(player)
+	if plot then
+		clear(plot)
+	end
+end
+
+function RoofBossService.Init()
+	Players.PlayerRemoving:Connect(function(player)
+		versions[player] = nil
+	end)
+end
+
+-- Для серверных тестов: имя модели на участке и тег копии.
+RoofBossService.Name = NAME
+RoofBossService.Tag = TAG
+
+return RoofBossService
