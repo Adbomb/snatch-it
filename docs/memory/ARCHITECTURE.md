@@ -752,6 +752,14 @@
   верх-индикатор, `Lamp` — SpotLight; атрибуты Slot, Occupied, Open, Zone, UnlockLevel, Reach), `Chest`, двор: GymField,
   SignPost. `PartBuilder.SetLevel` (из `PlotService.ShowLevel`) — открыты места с `slot ≤ GameConfig.Museum.SlotsByLevel`;
   атрибут участка MuseumLevel. Участки — `MapLayout.PlotXs` (шаг 90), фасады на z 80. `PlotService.ShowDumbbell` — огромная гантель уровня владельца.
+- **D101 пушки (шаг 7):** `World/Models/Cannon.Build(cf, parent, index)` — корпус 16 Part (LegoSquares, со столкновением)
+  + 5 мешей набора без столкновений (`World/CannonKit`, генерирует `scripts/cannon_to_luau.py` из
+  `assets/models/cannon/cannon_kit.json` + meshids; набор и FBX — `scripts/blender/cannon_preview.py … export`,
+  ассет 134152594484326); золото — Metal ECB23A, искра — Neon. Ствол — модель `Barrel` (3 меша), `WorldPivot` на оси
+  цапф (`CannonKit.Pivot`), LookVector — к дулу (27°). Метка `Cannon`, атрибуты Index, Bore. Места —
+  `MapLayout.Cannons` (x 0, ±20, ±40; z 8.6; на клетках полосы), строит `WorldBuilder` в `Map.Cannons`.
+- **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
+  (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
   в осях музея (начало — середина фасада на земле, вход в −z); `World/MuseumBKit` — меши набора отделки (генерирует
   `scripts/museum_b_to_luau.py`; неподвижная отделка — в осях музея, повторяемые — вокруг своего начала, без поворота

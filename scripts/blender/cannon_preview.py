@@ -9,13 +9,17 @@
 Plastic с LegoSquares (D36). Масштаб от аватара R15 (5.18): просвет дула ≥ 4.5, высота ≈ два роста.
 
 Рендеры (EEVEE): 4 вида для листа (как на картинке, сбоку, спереди в дуло, сзади — с площади), кадр рядом с
-манекеном R15 (стоит и вылетает из дула), вид «как с площади» — 5 пушек у края обрыва (x 0, ±22, ±44).
+манекеном R15 (стоит и вылетает из дула), вид «как с площади» — 5 пушек у края обрыва (x 0, ±20, ±40 — дула на полосе броска ±40).
 Печатает число частей и треугольников и проверку совпадающих граней (правило CLAUDE.md, как World/FaceCheck).
+
+Вид export пишет набор для игры: assets/models/cannon/Cannon_Kit.fbx и cannon_kit.json (scripts/cannon_to_luau.py
+делает из них World/CannonKit.luau).
 
 Запуск: blender --background --factory-startup --python scripts/blender/cannon_preview.py -- <репо> <папка> [виды]
 Зависит только от Blender (bpy) и текстур assets/textures/lego_squares_*.png.
 """
 
+import json
 import math
 import os
 import sys
@@ -60,6 +64,7 @@ class Mesh:
         self.v, self.f, self.c = [], [], []
         self.aabb = []  # (рамка, x0, y0, z0, x1, y1, z1) — для проверки совпадающих граней в своей рамке
         self.pieces = 0
+        self.boxes = []  # бруски в осях пушки (lo, hi, цвет) — для выгрузки деталей Part корпуса
 
     def face(self, pts, code, centre):
         pts = [Vector(p) for p in pts]
@@ -87,6 +92,8 @@ class Mesh:
         if frame != "мир":  # своя рамка у каждой повёрнутой детали: сравниваются только бруски в осях пушки
             frame = "%s#%d" % (frame, self.pieces)
         self.aabb.append((frame, x0, y0, z0, x1, y1, z1))
+        if M is None:
+            self.boxes.append(((x0, y0, z0), (x1, y1, z1), code))
         M = M or Matrix.Identity(4)
         P = {(i, j, k): M @ Vector((x1 if i else x0, y1 if j else y0, z1 if k else z0)) for i in (0, 1)
              for j in (0, 1) for k in (0, 1)}
@@ -568,6 +575,69 @@ def studio_lights():
     light("Rim", "SUN", (0, 0, 0), (110, 0, 20), 1.2)
 
 
+# подвижная часть: ствол качается на оси цапф T (шаг 8 поднимает его зарядом)
+BARREL = ("StvolPlastic", "StvolGold", "Iskra")
+
+
+def export_kit(repo, parts, meshes):
+    """Набор для игры: FBX с 5 мешами (одна загрузка Open Cloud, тип Model) и cannon_kit.json — детали Part корпуса
+    (lo, hi, цвет), меши (центр, размер, материал, ствол ли), ось цапф и наклон. Оси — как в игре; обход граней —
+    наружу в осях игры (как набор музея Б: тот же перевод осей и те же настройки FBX). У золота и искры цвет вершин
+    белый со светотенью — цвет даёт MeshPart.Color (золото ECB23A, как GOLD музея Б)."""
+    out = os.path.join(repo, "assets", "models", "cannon")
+    os.makedirs(out, exist_ok=True)
+    coll = bpy.data.collections.new("Kit")
+    bpy.context.scene.collection.children.link(coll)
+    objs, info = [], {}
+    for m in meshes:
+        me = bpy.data.meshes.new(m.name)
+        me.from_pydata([Vector((-p.x, p.z, p.y)) for p in m.v], [], m.f)
+        me.update()
+        col = me.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
+        white = m.mat in ("Gold", "Neon")
+        base = rgb(C["gold"]) if m.mat == "Gold" else None
+        for poly, c in zip(me.polygons, m.c):
+            if white:  # светотень без цвета: c / цвет детали (у искры — 1)
+                c = tuple(min(1.0, c[i] / base[i]) for i in range(3)) if base else (1.0, 1.0, 1.0)
+            for li in poly.loop_indices:
+                col.data[li].color_srgb = (c[0], c[1], c[2], 1.0)
+        me.color_attributes.active_color = col
+        ob = bpy.data.objects.new(m.name, me)
+        coll.objects.link(ob)
+        objs.append(ob)
+        xs, ys, zs = [p.x for p in m.v], [p.y for p in m.v], [p.z for p in m.v]
+        lo, hi = (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
+        info[m.name] = {
+            "center": [round((lo[i] + hi[i]) / 2, 4) for i in range(3)],
+            "size": [round(hi[i] - lo[i], 4) for i in range(3)],
+            "tris": m.tris(),
+            "material": m.mat,
+            "barrel": m.name in BARREL,
+        }
+    manifest = {
+        "parts": [{"lo": [round(v, 4) for v in lo], "hi": [round(v, 4) for v in hi], "color": code}
+                  for (lo, hi, code) in parts.boxes],
+        "meshes": info,
+        "pivot": [round(T.x, 4), round(T.y, 4), round(T.z, 4)],
+        "elev": round(math.degrees(ELEV), 3),
+        "bore": BORE,
+        "muzzle": W_MUZZLE,
+        "gold": C["gold"],
+        "spark": C["spark"],
+    }
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    fbx = os.path.join(out, "Cannon_Kit.fbx")
+    bpy.ops.export_scene.fbx(filepath=fbx, use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+                             axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", path_mode="STRIP", colors_type="SRGB")
+    with open(os.path.join(out, "cannon_kit.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=1)
+    bpy.data.collections.remove(coll)
+    print("CANNON_KIT %s: Part %d, мешей %d" % (fbx, len(manifest["parts"]), len(info)))
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     repo, out = argv[0], argv[1]
@@ -592,6 +662,8 @@ def main():
     print("ГАБАРИТ x %.2f…%.2f  y %.2f…%.2f  z %.2f…%.2f (рост аватара %.2f, два роста %.2f)" % (
         lo.x, hi.x, lo.y, hi.y, lo.z, hi.z, A15, 2 * A15))
     print("ПРОСВЕТ ДУЛА (между гранями): %.2f" % (2 * BORE))
+    if "export" in want:
+        export_kit(repo, parts, meshes)
     coll = bpy.context.scene.collection
     target = Vector((0, 6.0, -0.5))
 
@@ -643,7 +715,7 @@ def main():
 
     if "plaza" in want:
         make_materials(repo)
-        for x in (0, 22, -22, 44, -44):
+        for x in (0, 20, -20, 40, -40):
             place_cannon(coll, built, (x, 0.1, 8.6))
         g = Mesh("Ground", "Plastic", shade=False)
         g.box((-240, -16, 0), (240, 0.1, 150), C["grass"])

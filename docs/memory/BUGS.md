@@ -596,6 +596,9 @@ ojo-serve.ps1`).
 - `UserGameSettings.SavedQualityLevel` в этой Studio — QualityLevel1 (ручная, самая низкая графика): при ней мир
   «плоский» независимо от загрузки. Не менять — настройка игрока. `settings().Rendering.QualityLevel` в Studio на
   объём памяти текстур не влияет (89 MB при Level01 и Automatic) — слабое устройство так не проверить.
+- `World/CannonKit` — генерируемый (`scripts/cannon_to_luau.py`): правка — в `cannon_preview.py`, затем `export`,
+  загрузка FBX (Open Cloud), ID мешей — LoadAsset в `cannon_kit.meshids.json`, пересборка.
+- FaceCheck площади: пара `Ground/Brick × Cliffs/CanyonWall` — была до пушек (2026-12-11, не пушки); не трогал.
 - `World/MuseumBKit` — генерируемый (`scripts/museum_b_to_luau.py` из `museum_b_kit.json` + meshids): правку делать в
   `scripts/blender/museum_b_kit.py`, затем пересобрать. (Цепочка D48 `d48_to_luau.py` снята на шаге D101 3.4.)
 - Задержка репликации Studio (`settings().Network.IncomingReplicationLag`) — после проверки вернуть 0.

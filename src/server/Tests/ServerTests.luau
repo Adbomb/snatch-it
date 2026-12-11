@@ -4838,6 +4838,63 @@ test(
 )
 
 test(
+	"D101 пушки: 5 у края по MapLayout.Cannons, по 21 части (≤ 150), ствол на оси цапф 27°, грани с полосой 0",
+	function()
+		local cannons = CollectionService:GetTagged("Cannon")
+		check(#cannons == 5, "пушек " .. #cannons)
+		local folder = nil
+		for _, model in cannons do
+			local index = model:GetAttribute("Index")
+			check(MapLayout.Cannons.xs[index], "нет места у пушки " .. model.Name)
+			local at = MapLayout.CannonCFrame(index)
+			check(
+				(model.WorldPivot.Position - at.Position).Magnitude < 1e-3,
+				model.Name .. " не на своём месте"
+			)
+			local parts, meshes = 0, 0
+			for _, d in model:GetDescendants() do
+				if d:IsA("BasePart") then
+					parts += 1
+					if d:IsA("MeshPart") then
+						meshes += 1
+						check(not d.CanCollide, d.Name .. ": меш со столкновением")
+					end
+				end
+			end
+			check(
+				parts <= 150 and meshes == 5,
+				("%s: частей %d, мешей %d"):format(model.Name, parts, meshes)
+			)
+			local barrel = model:FindFirstChild("Barrel")
+			check(barrel and #barrel:GetChildren() == 3, model.Name .. ": у ствола не 3 меша")
+			local look = barrel.WorldPivot.LookVector
+			local elev = math.deg(math.asin(look.Y))
+			check(
+				elev > 26.9 and elev < 27.1 and look.Z < 0,
+				("%s: ствол %.1f° к −z"):format(model.Name, elev)
+			)
+			check((model:GetAttribute("Bore") or 0) >= 4.5, model.Name .. ": просвет дула < 4.5")
+			folder = folder or model.Parent
+		end
+		local map = folder and folder.Parent
+		check(map and map:FindFirstChild("ThrowEdge"), "нет Map.ThrowEdge рядом с пушками")
+		local tmp = Instance.new("Folder")
+		folder:Clone().Parent = tmp
+		map.ThrowEdge:Clone().Parent = tmp
+		local ground = map:FindFirstChild("Ground")
+		if ground then
+			ground:Clone().Parent = tmp
+		end
+		local flat, tilted = FaceCheck.Scan(tmp), FaceCheck.ScanAny(tmp)
+		tmp:Destroy()
+		check(
+			flat == 0 and tilted == 0,
+			("совпадающих граней %d, под углом %d"):format(flat, tilted)
+		)
+	end
+)
+
+test(
 	"D100 золото: Легендарный — золотые карты Looks/<вид>_Gold, остальные — свои; смена редкости переодевает",
 	function()
 		local Looks = Server.Looks

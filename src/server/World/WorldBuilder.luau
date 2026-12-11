@@ -27,6 +27,7 @@ local Palette = require(World.Palette)
 local Signs = require(World.Signs)
 local Studs = require(World.Studs)
 local Canyon = require(World.Models.Canyon)
+local Cannon = require(World.Models.Cannon)
 local FleaMarket = require(World.Models.FleaMarket)
 local SubwayStation = require(World.Models.SubwayStation)
 local Junkyard = require(World.Models.Junkyard)
@@ -919,6 +920,14 @@ local function buildZone(index: number, parent: Instance)
 	end
 end
 
+-- Цирковые пушки D101 (шаг 7): 5 штук у края обрыва по MapLayout.Cannons, в папке Map.Cannons.
+local function buildCannons(parent: Instance)
+	local holder = folder("Cannons", parent)
+	for index in MapLayout.Cannons.xs do
+		Cannon.Build(MapLayout.CannonCFrame(index), holder, index)
+	end
+end
+
 function WorldBuilder.Build(parent: Instance)
 	local map = folder("Map", parent)
 	buildGround(map)
@@ -929,6 +938,7 @@ function WorldBuilder.Build(parent: Instance)
 		buildSafeLine(map) -- на трассе D75 красной линии и надписи нет: на снимках референса их нет
 	end
 	buildThrowEdge(map)
+	buildCannons(map)
 	local zones = folder("Zones", map)
 	for index in GameConfig.Zones do
 		buildZone(index, zones)
