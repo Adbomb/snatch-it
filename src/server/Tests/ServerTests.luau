@@ -5097,6 +5097,78 @@ test(
 	end
 )
 test(
+	"D104 п.10: Бум уровня 1 — только Свалка I: новичок (сила 0) с бесплатным Бумом при полном заряде, большая сила и Бум 1, сила 0 при любом заряде — место покоя в зоне 1, не на полосе и не в обрыве",
+	function(A, _B, ctx)
+		ensureDay()
+		local S = TestPlayer.new("Тест_дальность")
+		S.UserId = A.UserId + 7500
+		ctx.track(S)
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local ok, err = pcall(function()
+			local data = DataService.GetData(S)
+			check(data.strength == 0 and next(DataService.Lovibums(S)) == nil, "новичок не с нуля")
+			local root = S.Character.PrimaryPart :: BasePart
+			local zone1 = FlightPath.Zone(1)
+			check(zone1 ~= nil, "нет пола зоны 1 на карте")
+			-- бросок бесплатным Бумом с фазой шкалы phase (0.5 — полный заряд): зона результата и зона места покоя
+			local function shoot(phase: number, label: string)
+				ThrowService.SellCarried(S) -- руки свободны для следующего броска
+				ThrowService.Scale = { period = 2, phase = phase }
+				S:ClearSent()
+				onPad(S)
+				check(
+					ThrowService.Start(S, 1, "Boom"),
+					label .. ": бросок не начался " .. table.concat(S:Notices(), "; ")
+				)
+				check(
+					ThrowService.Press(S, workspace:GetServerTimeNow()),
+					label .. ": нажатие не принято"
+				)
+				ThrowService.Handlers.Land(S)
+				local result = lastSent(S, Remotes.Names.ThrowResult)
+				check(result ~= nil, label .. ": нет результата")
+				local z = root.Position.Z
+				check(
+					result.zone == 1 and FlightPath.ZoneAt(z) == 1,
+					("%s: зона %s, место покоя z=%.1f (зона 1: %.1f…%.1f)"):format(
+						label,
+						tostring(result.zone),
+						z,
+						zone1.near,
+						zone1.far
+					)
+				)
+				return result
+			end
+			-- 1) новичок, сила 0, бесплатный Бум, полный заряд
+			throwRolls(0.1, 0, 0.9)
+			local full = shoot(0.5, "сила 0, полный заряд")
+			check(
+				full.quality > 0.95 and full.depth < 1,
+				"полный заряд с силой 0 упёрся в конец зоны"
+			)
+			-- 2) большая сила (как DevTools «Strength») и Бум уровня 1 — всё равно не дальше конца Свалки I
+			for _, strength in { GameConfig.Progression.ZoneStrength[2], GameConfig.Gym.MaxStrength } do
+				data.strength = strength
+				throwRolls(0.1, 0, 0.9)
+				local far = shoot(0.5, ("сила %g"):format(strength))
+				check(far.distance <= ThrowRules.Mark(2) + 1e-6, "дальность за отметкой зоны 2")
+			end
+			-- 3) сила 0 и любой заряд — в Свалке I, не «недолёт» на полосу или в обрыв
+			data.strength = 0
+			for _, phase in { 0, 0.15, 0.3, 0.45, 0.6, 0.85 } do
+				throwRolls(0.1, 0, 0.9)
+				local any = shoot(phase, ("сила 0, фаза %.2f"):format(phase))
+				check(any.distance > 0, "нулевая дальность")
+			end
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
 	"D103 старт новичка: обучение D55 выключено — новый профиль засчитан при загрузке; бесплатный Бум → монстр → доход → магазин открыт, Бум зоны 2 куплен; улучшение музея доступно",
 	function(A, _B, ctx)
 		ensureDay()

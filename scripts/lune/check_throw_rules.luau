@@ -10,6 +10,7 @@ local process = require("@lune/process")
 
 local Env = require("./env")
 
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local Progression = Env.Require("ReplicatedStorage.Shared.Config.Progression")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
@@ -880,6 +881,46 @@ do
 		end
 	end
 	check(distinct == 10, "10 бросков — 10 разных мест, а не " .. distinct)
+end
+
+print(
+	"D104 п.10: Ловибум уровня 1 — только Свалка I (DESIGN стр. 103, бесплатный Бум D103)"
+)
+do
+	local z2 = Progression.ZoneStrength[2]
+	local strengths = { 0, 1, 5, z2 - 1, z2, z2 * 10, 1e6, GameConfig.Gym.MaxStrength, -5, 0 / 0 }
+	local bad = {}
+	for _, s in strengths do
+		for _, q in { 0, 0.25, 0.5, 0.75, 1 } do
+			for _, kind in { "Boom", "Turbo", "Mega" } do
+				local d = ThrowRules.Distance(s, q, kind, 1)
+				local zone, depth = ThrowRules.Landing(d, 1)
+				if zone ~= 1 or depth < 0 or depth > 1 or d > ThrowRules.Mark(2) then
+					table.insert(bad, ("%s/%s/%s → зона %d"):format(tostring(s), q, kind, zone))
+				end
+			end
+		end
+	end
+	check(
+		#bad == 0,
+		"уровень 1 при любой силе, заряде и виде — зона 1: "
+			.. table.concat(bad, "; ")
+	)
+	-- сила 0: не «недолёт» — дальность больше нуля, зона 1, глубина внутри зоны при любом заряде
+	local zeroOk = true
+	for _, q in { 0, 0.1, 0.5, 0.9, 1 } do
+		local d = ThrowRules.Distance(0, q, "Boom", 1)
+		local zone, depth = ThrowRules.Landing(d, 1)
+		zeroOk = zeroOk and d > 0 and zone == 1 and depth > 0 and depth < 1
+	end
+	check(
+		zeroOk,
+		"сила 0, любой заряд — внутри Свалки I (не у начала и не за концом)"
+	)
+	check(
+		ThrowRules.Mark(2) > ThrowRules.Metres(0) * ThrowRules.AccuracyMult(1),
+		"полный заряд с силой 0 — не до конца зоны 1"
+	)
 end
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
