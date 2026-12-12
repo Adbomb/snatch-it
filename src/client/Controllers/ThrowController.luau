@@ -3167,7 +3167,7 @@ local function bossSpec(final: boolean): any
 		headerSize = T.Header.Boss,
 		pills = {},
 		name = if final then name else "",
-		income = if final then "→ на крышу башни" else nil,
+		income = if final then "→ на крышу музея" else nil,
 		coin = false,
 		rays = T.Boss.bottom,
 	}
@@ -3588,7 +3588,7 @@ function STEPS.Boss(dt: number, s: any)
 				shake:Kick(Vector3.new(math.sin(t * 61), math.cos(t * 43), 0) * 2 * dt * 60)
 			end
 		end
-	else -- пойман: 3 качания и щелчок, затем карточка «→ на крышу башни»
+	else -- пойман: 3 качания и щелчок, затем карточка «→ на крышу музея»
 		local after = t - s.poppedAt
 		-- 3 качания укладываются в CaughtHold с (дизайнер 2026-11-29: «ПОЙМАН!» и карточка — 2 с)
 		tilt = wobble(s, after * 3 * (Capture.Pause + Capture.Rock) / BossAct.CaughtHold)
