@@ -5,7 +5,7 @@
 -- откат ствола и возврат, цветные кольца у дула (восьмигранные, из кубиков — как ствол), дым кубиками, искры.
 -- Ствол и стрелка двигаются только у клиента (PivotTo модели «Barrel», стрелка «Needle» — от вложения «Dial»
 -- циферблата; World/Models/Cannon на сервере). Числа — Config/Throw (Cannon.Show), звук выстрела у чужих пушек —
--- Sounds.Capture.Launch (свой играет ThrowController в миксе показа). Только Studio: атрибут игрока DevShotSound
+-- Sounds.Capture.Launch (пусто — выстрел беззвучный; свой играет ThrowController в миксе показа). Только Studio: атрибут игрока DevShotSound
 -- («rbxassetid://…») — звук выстрела на пробу (звуковой отчёт кандидатов, правка владельца 2026-12-12), громкость своего.
 -- Зависит от Shared/ThrowRules, Config/GameConfig.
 
