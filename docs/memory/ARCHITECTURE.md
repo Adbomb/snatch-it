@@ -772,6 +772,15 @@
   `ThrowController` (`D79.flyer`: корень по `FlightPath.PoseAt` каждый кадр, время — `FlightPath.CatchUp` к часам
   сервера), чужой — `ThrowFlightController`. ThrowResult тоже несёт `cannon`. Studio: DevTools `CannonBoard`,
   `CannonCancel`, `CannonGhost` (копия персонажа летит из пушки — чужой полёт в одном клиенте).
+- **D101 шаги 10–11 (поимка у игрока, перенос):** после удара — режим рук `D79.hands` (`FlightPose.Start(ch, "Hold")`):
+  сцена по-прежнему считает `s.rest` точкой на земле, `placeBall` поднимает шар в ладони (`D79.ballLift`) и растит до
+  `LovibumScale` за `HoldGrow`; в Pov игрок поворачивается к монстру (`hands.face`), монстр бежит к шару
+  (`HoldReach`). Камера: старт — `D79.chaseStart` (`Show.StartEye` от пушки, над стволом ≥ `StartClear`), погоня —
+  `Show.ChaseEye` в осях тела летящего (`D79.course`/`alongCourse`: вправо, от спины, назад с наклоном дуги)
+  × `D79.bodyScale` (голова–стопа ÷ `BodyNorm`) + упреждение 2v/k пружины. Перенос: `ThrowService.sendHome` в
+  `reveal(player, true)` (Shown, таймер; не при новом броске и выходе) → `MoveGuard.Teleport` к `Cannon.Home` в осях
+  пола музея Б, атрибут игрока `HomeAt`; клиент `STEPS.Out` держит затемнение до `HomeAt` (≤ `Show.HomeWait`).
+  Studio: атрибут игрока `DevShotSound` — пробный звук выстрела (свой — `D79.launchSound`, чужой — `CannonShot`).
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель

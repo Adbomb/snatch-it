@@ -3768,9 +3768,23 @@ function ThrowController.Skip()
 	end
 end
 
+-- После показа (D101 шаг 11): затемнение держится, пока сервер не перенёс игрока к воротам его музея (атрибут HomeAt,
+-- не дольше CannonShow.HomeWait с), затем камера — к музею и затемнение гаснет.
 function STEPS.Out(dt: number, s: any)
 	s.t += dt
-	ThrowHud.Fade((1 - smooth(s.t / 0.35)) * 0.85, s.color or UITokens.Throw.Flash)
+	local color = s.color or UITokens.Throw.Flash
+	if not s.home then
+		local root = rootOf()
+		local at = player:GetAttribute("HomeAt")
+		local arrived = root ~= nil and typeof(at) == "Vector3" and (root.Position - at).Magnitude < 8
+		ThrowHud.Fade(0.85 + 0.15 * smooth(s.t / 0.2), color)
+		if arrived or s.t >= CannonShow.HomeWait then
+			s.home, s.t = true, 0
+			facePlot()
+		end
+		return
+	end
+	ThrowHud.Fade((1 - smooth(s.t / 0.35)) * 0.85, color)
 	if s.t >= 0.35 then
 		ThrowHud.SetEnabled(false)
 		scene = nil

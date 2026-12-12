@@ -8,7 +8,8 @@
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
 -- её берёт фильтр авто-продажи игрока (в том числе повтор «Уже есть» — тот же вид той же редкости в музее).
 -- Выстрел: игрок летит сам — сервер ведёт его корень по Shared/FlightPath (те же время, дуга, откат и отскок, что у
--- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Отмена заряда
+-- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Конец показа
+-- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Отмена заряда
 -- (прыжок — ThrowAction «Cancel», E ещё раз, истекло время, ночь) — выход рядом с пушкой без потерь; выход из игры и
 -- гибель в пушке или в полёте снимают всё тем же release. Атрибуты игрока: InCannon (в стволе), InFlight (летит).
 -- Заряд виден всем (D101 шаг 9): у модели пушки — атрибуты ChargeAt, ChargePeriod, ChargePhase (шкала, пока игрок
@@ -420,12 +421,45 @@ local function veil(part: BasePart): { [Instance]: any }
 end
 
 -- Показ у бросавшего кончился (или вышло время): капсула видна всем, объявления уходят.
-local function reveal(player: any)
+-- После показа (D101 шаг 11): игрока переносит к воротам своего музея — монстр в руках (Carried) едет с ним, дальше
+-- «Выставить». Точка — Throw.Cannon.Home в осях музея (начало — середина фасада на земле, вход в −z), высота — по земле
+-- под ней; лицом к воротам. Не в пушке и не в полёте (новая посадка уже началась — не трогать).
+local function sendHome(player: any)
+	local plot = PlotService.GetPlotOf(player)
+	local root = Validate.GetLiveRoot(player)
+	if not (plot and root) or seats[player] or flights[player] then
+		return
+	end
+	local humanoid = (root.Parent :: Instance):FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	local origin = plot.floorOrigin
+	local home = Throw.Cannon.Home
+	local above = origin * Vector3.new(home.X, home.Y + 12, home.Z)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { root.Parent :: Instance }
+	local hit = workspace:Raycast(above, Vector3.new(0, -40, 0), params)
+	local ground = if hit then hit.Position else origin * Vector3.new(home.X, home.Y - Throw.Cannon.HomeFloor, home.Z)
+	local spot = ground + Vector3.new(0, standHeight(root, humanoid), 0)
+	local inward = origin:VectorToWorldSpace(Vector3.new(0, 0, 1))
+	local face = Vector3.new(inward.X, 0, inward.Z)
+	MoveGuard.Teleport(player, CFrame.lookAt(spot, spot + (if face.Magnitude > 1e-3 then face.Unit else Vector3.zAxis)))
+	player:SetAttribute("HomeAt", spot) -- клиент держит затемнение, пока не окажется здесь
+end
+
+-- Показ кончился: капсула видна всем, объявления уходят; home — и перенос к музею (конец показа у бросавшего или
+-- запасной таймер; не при новом выстреле и не при выходе из игры).
+local function reveal(player: any, home: boolean?)
 	local p = pending[player]
 	if not p then
 		return
 	end
 	pending[player] = nil
+	if home then
+		sendHome(player)
+	end
 	RoofBossService.Show(player) -- новый босс встаёт на крышу только после показа (без спойлера)
 	for d, v in p.saved do
 		local o = d :: any
@@ -614,7 +648,7 @@ local function resolve(session: Session, quality: number)
 	task.delay(Throw.Show.RevealAfter, function()
 		local p = pending[player]
 		if p and p.token == token then
-			reveal(player)
+			reveal(player, true)
 		end
 	end)
 	DataService.RequestSave(player)
@@ -827,7 +861,7 @@ local function onAction(player: any, action: any, a: any, b: any)
 	elseif action == "Roof" then
 		ThrowService.SetRoof(player, a)
 	elseif action == "Shown" then
-		reveal(player) -- показ кончился: капсула видна, объявления уходят
+		reveal(player, true) -- показ кончился: капсула видна, объявления уходят, игрок — к своему музею
 	else
 		Log.Warn(
 			"ThrowService",
@@ -849,7 +883,7 @@ end
 
 -- Показ кончился (тесты; клиент шлёт ThrowAction «Shown»).
 function ThrowService.Shown(player: any)
-	reveal(player)
+	reveal(player, true)
 end
 
 -- Ждёт ли бросок конца показа (капсула скрыта, объявления не ушли).
