@@ -5020,6 +5020,64 @@ test(
 )
 
 test(
+	"D101 перенос к музею: показ кончился в полёте — после приземления; не от места приземления, в капкане и в нокауте — нет",
+	function(A, _B)
+		ensureDay()
+		local ok, err = pcall(function()
+			giveLovibums(A, 1, "Boom", 4)
+			DataService.GetData(A).strength = 0
+			local root = A.Character.PrimaryPart
+			local function shoot(): any
+				ThrowService.SellCarried(A)
+				onPad(A)
+				throwRolls(0.1, 0, 0.9)
+				check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+				check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
+				check(ThrowService.Flying(A), "полёт не начался")
+				A:SetAttribute("HomeAt", nil)
+				return ThrowService.Handlers.Flight(A)
+			end
+			-- пропуск показа касанием: «Shown» пришёл, пока игрок летит, — перенос сразу после приземления
+			shoot()
+			ThrowService.Shown(A)
+			check(
+				ThrowService.Flying(A) and A:GetAttribute("HomeAt") == nil,
+				"перенос посреди полёта"
+			)
+			ThrowService.Handlers.Land(A)
+			local home = A:GetAttribute("HomeAt")
+			check(typeof(home) == "Vector3", "после приземления не перенесло к музею")
+			check((root.Position - home).Magnitude < 0.5, "стоит не в точке переноса")
+			-- ушёл от места приземления (сброс персонажа и т. п.) — «Shown» не переносит
+			shoot()
+			ThrowService.Handlers.Land(A)
+			root.CFrame = root.CFrame + Vector3.new(0, 0, Throw.Cannon.HomeReach + 20)
+			ThrowService.Shown(A)
+			check(A:GetAttribute("HomeAt") == nil, "перенесло не от места приземления")
+			-- в капкане — не переносит
+			shoot()
+			ThrowService.Handlers.Land(A)
+			A:SetAttribute("Snared", true)
+			ThrowService.Shown(A)
+			A:SetAttribute("Snared", nil)
+			check(A:GetAttribute("HomeAt") == nil, "перенесло из капкана")
+			-- в нокауте в пушку не сесть
+			ThrowService.SellCarried(A)
+			A:SetAttribute("Knocked", true)
+			onPad(A)
+			A:SetAttribute("Knocked", nil)
+			check(not ThrowService.InCannon(A), "в нокауте сел в пушку")
+		end)
+		A:SetAttribute("Snared", nil)
+		A:SetAttribute("Knocked", nil)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"D101 пушки: 5 у края по MapLayout.Cannons, по 25 частей (≤ 150), ствол на оси цапф 27°, манометр, грани с полосой 0",
 	function()
 		local cannons = CollectionService:GetTagged("Cannon")

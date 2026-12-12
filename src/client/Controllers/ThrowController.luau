@@ -1540,6 +1540,8 @@ function STEPS.Shot(dt: number, s: any)
 		D79.launchSound() -- вылет — в миг выстрела
 		ThrowHud.HideAim()
 		D79.startShot(result.cannon)
+	elseif result then
+		restore() -- сервер не смог выпустить из ствола (нет пушки, сменился корень): не застрять в кадре выстрела
 	end
 end
 
@@ -4009,10 +4011,12 @@ function ThrowController.Init()
 			or key == Enum.KeyCode.Return
 			or key == Enum.KeyCode.E
 			or key == Enum.KeyCode.ButtonA
+			or key == Enum.KeyCode.ButtonR2
 		if not go then
 			return
 		end
-		if state == "Aim" then
+		-- на шкале ButtonA — прыжок, то есть выход из пушки (как пробел): выстрел с геймпада — R2
+		if state == "Aim" and key ~= Enum.KeyCode.ButtonA then
 			ThrowController.Press()
 		elseif state == "Show" then
 			ThrowController.Skip()

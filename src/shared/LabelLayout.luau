@@ -196,6 +196,7 @@ function LabelLayout.BelowZones(e: Entry, lift: number, zones: { Rect }, maxDrop
 			break
 		end
 	end
+	drop += 1e-3 -- запас на округление: подпись ровно на краю зоны не считается задевшей
 	if drop > maxDrop or LabelLayout.InZone(e, lift - drop, zones) then
 		return nil
 	end

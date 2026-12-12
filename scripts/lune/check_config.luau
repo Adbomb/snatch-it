@@ -267,7 +267,7 @@ do
 	local under = { x = 950, y = 118, w = 160, h = 40, depth = 30 }
 	local lower = LabelLayout.BelowZones(under, 0, { toast }, 40)
 	check(
-		lower == -30 and not LabelLayout.InZone(under, lower, { toast }),
+		lower ~= nil and math.abs(lower + 30) < 0.01 and not LabelLayout.InZone(under, lower, { toast }),
 		"под объявление: сдвиг вниз на 30 px"
 	)
 	check(

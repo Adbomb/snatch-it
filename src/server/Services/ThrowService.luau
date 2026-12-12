@@ -102,8 +102,11 @@ local flights: { [any]: Flight } = {}
 local tokens = 0
 local itemsFolder: Folder? = nil
 -- Ждут конца показа: скрытая капсула (что было видно до завесы) и объявления.
-type Pending = { part: BasePart?, saved: { [Instance]: any }, announce: () -> (), token: number }
+-- rest — где корень встал после полёта (перенос к музею — только оттуда, D101 шаг 13).
+type Pending = { part: BasePart?, saved: { [Instance]: any }, announce: () -> (), token: number, rest: Vector3? }
 local pending: { [any]: Pending } = {}
+-- Показ кончился, пока игрок ещё летел (пропуск касанием): перенос к музею — сразу после приземления, из точки rest.
+local homeLater: { [any]: Vector3 } = {}
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -195,6 +198,7 @@ end
 -- посадки, капкан и ведение сервером — прочь. exit — поставить рядом со своей пушкой (отмена заряда); без него —
 -- выход из игры и гибель. Один путь для отмены и для выхода посреди полёта (решение владельца 2026-12-11).
 local function release(player: any, exit: boolean)
+	homeLater[player] = nil
 	if sessions[player] then
 		sessions[player] = nil
 		sendState(player, nil)
@@ -239,6 +243,10 @@ local function boardRefusal(player: any, model: Model?): string?
 	end
 	if ItemRegistry.GetCarriedBy(player) then
 		return "Руки заняты — сначала отнесите или продайте капсулу"
+	end
+	-- капкан и нокаут (PvpService): пушка не должна снимать их и уносить от нападающих
+	if player:GetAttribute("Snared") or player:GetAttribute("Knocked") or MoveGuard.IsPinned(player) then
+		return "Сейчас не выйдет — вы обездвижены"
 	end
 	local root = Validate.GetLiveRoot(player)
 	if not model or not root then
@@ -320,6 +328,8 @@ local function launch(player: any, zone: number, depth: number, landing: { [stri
 	}
 end
 
+local sendHome: (player: any, rest: Vector3?) -> () -- ниже: перенос к музею после показа
+
 -- Приземлился: перенос в место покоя (отметка MoveGuard — там же), корень — как был до посадки.
 local function land(player: any)
 	local flight = flights[player]
@@ -336,6 +346,11 @@ local function land(player: any)
 		local dir = if face.Magnitude > 1e-3 then face.Unit else Vector3.new(0, 0, -1)
 		MoveGuard.Teleport(player, CFrame.lookAt(plan.rest, plan.rest + dir))
 		root.Anchored = flight.anchored
+	end
+	local rest = homeLater[player]
+	if rest then
+		homeLater[player] = nil
+		sendHome(player, rest)
 	end
 end
 
@@ -423,11 +438,24 @@ end
 -- Показ у бросавшего кончился (или вышло время): капсула видна всем, объявления уходят.
 -- После показа (D101 шаг 11): игрока переносит к воротам своего музея — монстр в руках (Carried) едет с ним, дальше
 -- «Выставить». Точка — Throw.Cannon.Home в осях музея (начало — середина фасада на земле, вход в −z), высота — по земле
--- под ней; лицом к воротам. Не в пушке и не в полёте (новая посадка уже началась — не трогать).
-local function sendHome(player: any)
+-- под ней; лицом к воротам. Не в пушке и не в полёте (новая посадка уже началась — не трогать); только от места
+-- приземления rest (не дальше Cannon.HomeReach), не с краденым и не обездвиженным.
+function sendHome(player: any, rest: Vector3?)
 	local plot = PlotService.GetPlotOf(player)
 	local root = Validate.GetLiveRoot(player)
-	if not (plot and root) or seats[player] or flights[player] then
+	if not (plot and root and rest) or seats[player] or flights[player] then
+		return
+	end
+	-- только с места приземления этого броска и с честной ношей: не бесплатный перенос (сброс, чужая кража, капкан)
+	local uid = ItemRegistry.GetCarriedBy(player)
+	local entry = uid and ItemRegistry.Get(uid)
+	if
+		(root.Position - rest).Magnitude > Throw.Cannon.HomeReach
+		or (entry and entry.state ~= "Carried")
+		or player:GetAttribute("Snared")
+		or player:GetAttribute("Knocked")
+		or MoveGuard.IsPinned(player)
+	then
 		return
 	end
 	local humanoid = (root.Parent :: Instance):FindFirstChildOfClass("Humanoid")
@@ -457,8 +485,12 @@ local function reveal(player: any, home: boolean?)
 		return
 	end
 	pending[player] = nil
-	if home then
-		sendHome(player)
+	if home and p.rest then
+		if flights[player] then
+			homeLater[player] = p.rest -- ещё летит: перенос — сразу после приземления (land)
+		else
+			sendHome(player, p.rest)
+		end
 	end
 	RoofBossService.Show(player) -- новый босс встаёт на крышу только после показа (без спойлера)
 	for d, v in p.saved do
@@ -672,6 +704,10 @@ local function resolve(session: Session, quality: number)
 		)
 	)
 	local shot = launch(player, zone, depth, landing) -- игрок из ствола — в полёт (D101)
+	local flight = flights[player]
+	if shot and flight and pending[player] then
+		pending[player].rest = flight.plan.rest
+	end
 	local at = now()
 	broadcastFlight(player, {
 		user = player.UserId,
@@ -682,7 +718,7 @@ local function resolve(session: Session, quality: number)
 		zone = zone,
 		depth = depth,
 		landing = landing, -- место покоя поперёк, откат, дуга и отскок — решены сервером
-		quality = quality, -- сила треска земли у ног (D77)
+		quality = quality, -- сила нажатия (D77)
 		at = at,
 		cannon = shot, -- D101: пушка, дуло, удар, покой, рост корня, время полёта и с откатом (сервер ведёт корень)
 	})
@@ -920,8 +956,15 @@ function ThrowService.Init()
 	Remotes.Get(Remotes.Names.ThrowAction).OnServerEvent:Connect(onAction)
 	Players.PlayerRemoving:Connect(ThrowService.OnPlayerRemoving)
 	TimeService.OnPhaseChanged(function(state)
-		if GameTime.IsNight(state.phase) then -- ночь: трасса закрыта, начатые шкалы снимаются
+		if GameTime.IsNight(state.phase) then -- ночь: трасса закрыта, начатые шкалы и сидящие в стволе снимаются
+			local out = {}
 			for player in sessions do
+				out[player] = true
+			end
+			for player in seats do
+				out[player] = true
+			end
+			for player in out do
 				ThrowService.Cancel(player)
 				Notify.Send(player, "Ночью трасса закрыта", "Stop")
 			end

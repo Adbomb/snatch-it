@@ -785,6 +785,9 @@
   Подписи над предметами (`ItemLabelController.hudZones`): запретные зоны — таймер, плашка зоны, строка объявления
   (`Announce`) и каждое уведомление (`Toasts/Column`); задевшая подпись — `LabelLayout.BelowZones` (вниз под зону не
   дальше `ItemLabel.ZoneDrop` высот), иначе гаснет.
+  Шаг 13: «Shown» во время полёта — `homeLater[player] = rest`, перенос из `land()`; `sendHome(player, rest)` — только
+  в `Cannon.HomeReach` от места приземления (`pending.rest` = `plan.rest`), не с Stolen, не в капкане/нокауте/пине;
+  `boardRefusal` — отказ при `Snared`/`Knocked`/`MoveGuard.IsPinned`; ночь снимает и сидящих в стволе.
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
