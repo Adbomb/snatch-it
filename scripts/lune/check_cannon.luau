@@ -1,7 +1,8 @@
 --!nocheck
 -- Проверка цирковых пушек D101 (шаг 7) без Roblox Studio (Lune): набор World/CannonKit — частей ≤ 150 (корпус Part +
 -- меши), просвет дула ≥ 4.5 (аватар R15 проходит плечами), высота ≤ 13, ствол наклонён 25–30°, у мешей есть ID;
--- места MapLayout.Cannons — 5 штук, x 0, ±20, ±40, дула на полосе броска (|x| ≤ ThrowEdge.halfX), между плитами 7,
+-- места MapLayout.Cannons — 5 штук, x 0, ±16, ±32, дула на полосе броска (|x| ≤ ThrowEdge.halfX), между плитами 3,
+-- крайние плиты внутри стен каньона (±halfX с запасом ≥ 1),
 -- плиты не перекрываются, плита стоит на клетках полосы и не уходит за край обрыва назад от дула.
 -- Запуск из корня репозитория: lune run scripts/lune/check_cannon.luau. Ошибка — код 1.
 
@@ -65,17 +66,24 @@ local plate = Kit.Parts[1] -- нижняя плита — самая больш�
 local halfX = (plate.hi.X - plate.lo.X) / 2
 table.sort(C.xs)
 check(#C.xs == 5, "пушек 5")
-local want = { -40, -20, 0, 20, 40 }
+local want = { -32, -16, 0, 16, 32 }
 local same = true
 for i, x in want do
 	same = same and C.xs[i] == x
 end
-check(same, "места x 0, ±20, ±40 (владелец 2026-12-11)")
+check(
+	same,
+	"места x 0, ±16, ±32 (владелец 2026-12-12: при ±40 крайние в стенах каньона)"
+)
 local gaps = true
 for i = 2, #C.xs do
-	gaps = gaps and math.abs((C.xs[i] - C.xs[i - 1]) - 2 * halfX - 7) < EPS
+	gaps = gaps and math.abs((C.xs[i] - C.xs[i - 1]) - 2 * halfX - 3) < EPS
 end
-check(gaps, "между плитами 7 стад, плиты не перекрываются")
+check(gaps, "между плитами 3 стада, плиты не перекрываются")
+check(
+	C.xs[#C.xs] + halfX <= edge.halfX - 1 and C.xs[1] - halfX >= -edge.halfX + 1,
+	"крайние плиты внутри стен каньона (±" .. edge.halfX .. ", запас ≥ 1)"
+)
 local muzzleZ = C.z + lo.z
 local onStrip = true
 for _, x in C.xs do
