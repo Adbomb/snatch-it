@@ -61,6 +61,9 @@ local Catch = {
 		30700000000, -- Замок
 	},
 	KindPrice = { Boom = 1, Turbo = 2, Mega = 3 },
+	-- D103 (владелец 2026-12-12): Бум зоны 1 — бесплатный и бесконечный у всех: выстрел им не тратит запас, в магазине
+	-- его нет (Boom[1] — только основа цен Турбо и Меги зоны 1). Правила — CatchRules.IsFree / Has.
+	Free = { Level = 1, Kind = "Boom" },
 	-- Цены: уровень → вид → монеты за одну покупку (заполняются ниже из Boom для уровней 1..Levels; уровня нет в
 	-- таблице — магазин его не продаёт, «Скоро»). PreliminaryPrices — цены «только Studio + DevMode»: на трассе 40 зон
 	-- (D86) пусто, имя таблицы прежнее — её читают CatchRules и магазин.
@@ -155,6 +158,9 @@ for level = 1, Catch.Levels do
 		Turbo = boom * Catch.KindPrice.Turbo,
 		Mega = boom * Catch.KindPrice.Mega,
 	}
+	if level == Catch.Free.Level then
+		Catch.Prices[level][Catch.Free.Kind] = nil -- D103: бесплатный — не продаётся
+	end
 end
 
 return Catch

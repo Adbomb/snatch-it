@@ -453,7 +453,7 @@ local function refusal(player: any, level: any, kind: any): string?
 	if not ThrowService.ZoneReady(level) then
 		return "Эта зона ещё не открыта"
 	end
-	if CatchRules.Stock(DataService.Lovibums(player), level, kind) < 1 then
+	if not CatchRules.Has(DataService.Lovibums(player), level, kind) then -- Бум зоны 1 — всегда (D103)
 		return "Нет такого Ловибума — купите в магазине"
 	end
 	if count() >= Throw.Pad.Places then

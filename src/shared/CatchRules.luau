@@ -1,5 +1,6 @@
 --!strict
--- Правила поимки «Ловибум» и магазина Ловибумов (D55): шанс захвата, цена и проверка покупки, запас в профиле, круг
+-- Правила поимки «Ловибум» и магазина Ловибумов (D55): шанс захвата, цена и проверка покупки, запас в профиле
+-- (Бум зоны 1 — бесплатный и бесконечный, D103: IsFree / Has), круг
 -- прицеливания и попадание, автомат мини-игры (броски, поимка, конец), личная пауза у босса. Чистые функции без
 -- Instance: их вызывают ShopService, CatchService, TutorialService, клиент (подсказки, круг) и
 -- scripts/lune/check_catch.luau. Числа — Config/Catch.
@@ -77,6 +78,16 @@ function CatchRules.Stock(lovibums: any, level: number, kind: string): number
 	return if CatchRules.IsWhole(n) and n > 0 then n else 0
 end
 
+-- D103: Бум зоны 1 (Catch.Free) — бесплатный и бесконечный: не тратится, не продаётся.
+function CatchRules.IsFree(level: any, kind: any): boolean
+	return level == Catch.Free.Level and kind == Catch.Free.Kind
+end
+
+-- Можно ли бросить Ловибум уровня level вида kind: бесплатный — всегда, остальные — если есть в запасе.
+function CatchRules.Has(lovibums: any, level: number, kind: string): boolean
+	return CatchRules.IsFree(level, kind) or CatchRules.Stock(lovibums, level, kind) >= 1
+end
+
 -- Всего Ловибумов уровня level (любых видов).
 function CatchRules.StockOfLevel(lovibums: any, level: number): number
 	local total = 0
@@ -100,6 +111,9 @@ function CatchRules.CheckBuy(
 	end
 	if not CatchRules.IsKind(kind) then
 		return nil, "Нет такого Ловибума"
+	end
+	if CatchRules.IsFree(level, kind) then
+		return nil, "Бум зоны 1 бесплатный — покупать не нужно"
 	end
 	local price = CatchRules.Price(prices, level, kind)
 	if not price then

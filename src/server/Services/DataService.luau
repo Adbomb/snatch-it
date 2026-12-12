@@ -802,6 +802,9 @@ function DataService.BuyLovibums(player: Player, level: number, kind: string, pr
 	if not data or not lovibums or not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
 		return false
 	end
+	if CatchRules.IsFree(level, kind) then
+		return false -- D103: бесплатный не продаётся
+	end
 	if not CatchRules.IsWhole(price) or price <= 0 or data.coins < price then
 		return false
 	end
@@ -817,11 +820,14 @@ function DataService.BuyLovibums(player: Player, level: number, kind: string, pr
 	return true
 end
 
--- Списать один Ловибум (бросок, D55: до результата). false — нет такого.
+-- Списать один Ловибум (бросок, D55: до результата). false — нет такого. Бум зоны 1 (D103) не тратится — всегда true.
 function DataService.SpendLovibum(player: Player, level: number, kind: string): boolean
 	local lovibums = DataService.Lovibums(player)
 	if not lovibums or not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
 		return false
+	end
+	if CatchRules.IsFree(level, kind) then
+		return true
 	end
 	local have = CatchRules.Stock(lovibums, level, kind)
 	if have < 1 then
@@ -835,11 +841,15 @@ function DataService.SpendLovibum(player: Player, level: number, kind: string): 
 	return true
 end
 
--- Вернуть один Ловибум (D75: бросок не состоялся после списания — откат записи). false — нечего возвращать.
+-- Вернуть один Ловибум (D75: бросок не состоялся после списания — откат записи). false — нечего возвращать. Бум
+-- зоны 1 (D103) не списывался — возвращать нечего, запас не растёт.
 function DataService.RefundLovibum(player: Player, level: number, kind: string): boolean
 	local lovibums = DataService.Lovibums(player)
 	if not lovibums or not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
 		return false
+	end
+	if CatchRules.IsFree(level, kind) then
+		return true
 	end
 	local key = CatchRules.LevelKey(level)
 	lovibums[key] = lovibums[key] or {}

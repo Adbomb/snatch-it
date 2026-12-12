@@ -74,8 +74,10 @@ check(Catch.Levels == LEVELS and #GameConfig.Zones == LEVELS, "уровней 12
 check(#Catch.Boom == 40, "цены Бума всех 40 зон (D76)")
 for level, boom in BOOM do
 	local p = Catch.Prices[level]
+	-- D103: Бум зоны 1 бесплатный — в ценах его нет, Boom[1] — основа цен Турбо и Меги зоны 1
+	local boomPrice = if level == 1 then nil else boom
 	check(
-		p ~= nil and p.Boom == boom and p.Turbo == 2 * boom and p.Mega == 3 * boom,
+		p ~= nil and p.Boom == boomPrice and p.Turbo == 2 * boom and p.Mega == 3 * boom,
 		("утверждённая цена зоны %d"):format(level)
 	)
 end
@@ -109,13 +111,34 @@ local function buy(level, kind, coins, lov)
 end
 check(Catch.PerBuy == 3, "в наборе 3 Ловибума (D61)")
 check(Catch.MaxBuy == nil, "выбора количества больше нет (MaxBuy убран)")
-check(buy(1, "Boom") == 1000, "набор Бум ур. 1 = 1K (цена прежняя)")
+check(buy(2, "Boom") == 1780, "набор Бум ур. 2 = 1.78K (D76)")
+check(
+	buy(1, "Turbo") == 2000,
+	"набор Турбо ур. 1 = 2K (основа — прежняя цена Бума 1K)"
+)
+-- D103: Бум зоны 1 бесплатный и бесконечный — не продаётся, бросать можно без запаса; остальные — по запасу
+local free, freeReason = buy(1, "Boom")
+check(
+	free == nil and freeReason ~= nil and freeReason:find("бесплатный") ~= nil,
+	"Бум ур. 1 не продаётся (D103)"
+)
+check(CatchRules.IsFree(1, "Boom") and not CatchRules.IsFree(1, "Turbo") and not CatchRules.IsFree(2, "Boom"), "IsFree")
+check(
+	CatchRules.Has({}, 1, "Boom") and CatchRules.Has(nil, 1, "Boom"),
+	"Бум ур. 1 есть без запаса (D103)"
+)
+check(
+	not CatchRules.Has({}, 1, "Turbo")
+		and not CatchRules.Has({}, 2, "Boom")
+		and CatchRules.Has({ L2 = { Boom = 1 } }, 2, "Boom"),
+	"платные — только из запаса"
+)
 check(buy(5, "Turbo") == 20000, "набор Турбо ур. 5 (Барахолка I) = 20K")
 check(buy(9, "Mega") == 90000, "набор Мега ур. 9 (Подземка I) = 90K")
 for level = 1, LEVELS do
 	for _, kind in Catch.Kinds do
 		check(
-			buy(level, kind) == CatchRules.Price(prices, level, kind),
+			buy(level, kind) == CatchRules.Price(prices, level, kind), -- Бум ур. 1: nil = nil (не продаётся)
 			("набор ур. %d %s стоит ровно цену из таблицы"):format(level, kind)
 		)
 	end
@@ -128,18 +151,18 @@ for _, bad in { "Ultra", "", 1, nil } do
 end
 local total, reason = buy(12, "Mega", 1e5)
 check(total == nil and reason == "Не хватает монет", "мало монет")
-check(buy(1, "Boom", 0 / 0) == nil, "монеты NaN")
+check(buy(2, "Boom", 0 / 0) == nil, "монеты NaN")
 check(
-	buy(1, "Boom", 999) == nil and buy(1, "Boom", 1000) == 1000,
+	buy(2, "Boom", 1779) == nil and buy(2, "Boom", 1780) == 1780,
 	"ровно на цену — можно, на 1 меньше — нет"
 )
-check(buy(1, "Boom", 1e12, { L1 = { Boom = 9997 } }) == nil, "набор сверх 9999 не влезает")
-check(buy(1, "Boom", 1e12, { L1 = { Boom = 9996 } }) == 1000, "до 9999 ровно — можно")
+check(buy(2, "Boom", 1e12, { L2 = { Boom = 9997 } }) == nil, "набор сверх 9999 не влезает")
+check(buy(2, "Boom", 1e12, { L2 = { Boom = 9996 } }) == 1780, "до 9999 ровно — можно")
 check(
 	CatchRules.CheckBuy(live, 12, "Boom", 1e12, {}) == 169000,
 	"в игре набор Бум ур. 12 (Подземка IV) = 169K (D76)"
 )
-check(CatchRules.CheckBuy(nil, 1, "Boom", 1e12, {}) == nil, "без цен не продаётся")
+check(CatchRules.CheckBuy(nil, 2, "Boom", 1e12, {}) == nil, "без цен не продаётся")
 
 section("запас в профиле")
 local lov = CatchRules.Normalize({

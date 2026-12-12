@@ -74,7 +74,8 @@
 - Поимка D55, данные и правила (этап B): `Config/Catch` (через `GameConfig.Catch`: виды и бонусы, шансы, цены — `Prices`
   утверждены для боссов 1–3, `PreliminaryPrices` 4–10 — только Studio + DevMode; `CatchRules.Prices(testMode)` собирает
   действующую таблицу 1…10, `IsPreliminary(level)`; мини-игра, блуждание, обучение), `Shared/CatchRules`
-  (шанс, проверка покупки, запас `lovibums` = { L<уровень> → { вид → n } }, круг и попадание, автомат сессии, личная
+  (шанс, проверка покупки, запас `lovibums` = { L<уровень> → { вид → n } }; D103: `Catch.Free` — Бум зоны 1 не
+  тратится и не продаётся, `IsFree` / `Has` вместо `Stock ≥ 1`; круг и попадание, автомат сессии, личная
   пауза), `Shared/CreatureMotion` (поза существа = функция общего времени и зерна uid: Wander / Catch / Flee / Calm;
   дискретные решения — хэш bit32, одинаков везде; FNV-1a зерна сверен с Python), `Shared/TutorialRules` (шаги
   Intro → Catch → Battle → Carry → Income → Done, миграция v3 → v4, защита стартового uid). Профиль schema 4:

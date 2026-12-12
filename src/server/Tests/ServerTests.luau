@@ -4064,25 +4064,36 @@ local function waitCatchEnd(player: any, timeout: number): boolean
 end
 
 test(
-	"D55/D61 магазин: покупка — набор ×3 за цену один раз; отказы (уровень, вид, монеты, запас, обучение, поимка)",
+	"D55/D61 магазин: покупка — набор ×3 за цену один раз; отказы (уровень, вид, монеты, запас, обучение, поимка); D103: Бум зоны 1 не продаётся",
 	function(A)
 		local data = DataService.GetData(A)
 		data.coins = 1e6
+		-- D103: Бум зоны 1 бесплатный — покупка отклоняется без списания; образец покупки — Бум зоны 2
 		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
-		local price = CatchRules.Price(ShopService.Prices(), 1, "Boom")
-		check(price == 1000, "цена Бума ур. 1 изменилась: " .. tostring(price))
+		check(
+			data.coins == 1e6 and stockOf(A, 1, "Boom") == 0 and A:WasNotified("бесплатный"),
+			"Бум зоны 1 продан (D103)"
+		)
+		check(
+			CatchRules.Price(ShopService.Prices(), 1, "Boom") == nil,
+			"у Бума зоны 1 есть цена (D103)"
+		)
+		task.wait(GameConfig.Catch.BuyGap + 0.1)
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
+		local price = CatchRules.Price(ShopService.Prices(), 2, "Boom")
+		check(price == 1780, "цена Бума ур. 2 изменилась: " .. tostring(price))
 		check(GameConfig.Catch.PerBuy == 3, "в наборе не 3 Ловибума")
 		check(
-			stockOf(A, 1, "Boom") == 3 and data.coins == 1e6 - 1000,
+			stockOf(A, 2, "Boom") == 3 and data.coins == 1e6 - 1780,
 			"покупка не выдала 3 за цену один раз"
 		)
 		-- прежний клиент присылал количество: оно не читается — снова ровно 3 за одну цену
 		task.wait(GameConfig.Catch.BuyGap + 0.1)
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom", 100)
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom", 100)
 		check(
-			stockOf(A, 1, "Boom") == 6 and data.coins == 1e6 - 2000,
+			stockOf(A, 2, "Boom") == 6 and data.coins == 1e6 - 3560,
 			("количество от клиента учтено: запас %d, монет %d"):format(
-				stockOf(A, 1, "Boom"),
+				stockOf(A, 2, "Boom"),
 				data.coins
 			)
 		)
@@ -4102,38 +4113,38 @@ test(
 			ShopService.Handlers.Action(A, "Buy", bad[1], bad[2])
 		end
 		check(
-			data.coins == before and stockOf(A, 1, "Boom") == 6,
+			data.coins == before and stockOf(A, 2, "Boom") == 6,
 			"поддельная покупка что-то изменила"
 		)
 		-- монет меньше цены набора на 1 — отказ; ровно цена — можно
 		task.wait(0.3)
-		data.coins = 999
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
+		data.coins = 1779
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		check(
-			data.coins == 999 and stockOf(A, 1, "Boom") == 6 and A:WasNotified("Не хватает"),
+			data.coins == 1779 and stockOf(A, 2, "Boom") == 6 and A:WasNotified("Не хватает"),
 			"купил без денег"
 		)
 		task.wait(GameConfig.Catch.BuyGap + 0.1)
-		data.coins = 1000
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
-		check(data.coins == 0 and stockOf(A, 1, "Boom") == 9, "ровно на цену набора не купил")
+		data.coins = 1780
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
+		check(data.coins == 0 and stockOf(A, 2, "Boom") == 9, "ровно на цену набора не купил")
 		-- запас сверх MaxStock: набор не влезает — отказ без списания
 		task.wait(GameConfig.Catch.BuyGap + 0.1)
 		data.coins = 1e6
-		DataService.Lovibums(A).L1.Boom = GameConfig.Catch.MaxStock - 2
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
+		DataService.Lovibums(A).L2.Boom = GameConfig.Catch.MaxStock - 2
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		check(
-			data.coins == 1e6 and stockOf(A, 1, "Boom") == GameConfig.Catch.MaxStock - 2,
+			data.coins == 1e6 and stockOf(A, 2, "Boom") == GameConfig.Catch.MaxStock - 2,
 			"набор сверх запаса продан"
 		)
-		DataService.Lovibums(A).L1.Boom = 9
+		DataService.Lovibums(A).L2.Boom = 9
 		task.wait(0.3)
 		local saved = data.tutorial
 		data.tutorial = { step = "Catch" }
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		data.tutorial = saved
 		check(
-			stockOf(A, 1, "Boom") == 9 and A:WasNotified("после обучения"),
+			stockOf(A, 2, "Boom") == 9 and A:WasNotified("после обучения"),
 			"во время обучения магазин продал"
 		)
 		task.wait(0.3)
@@ -4141,16 +4152,23 @@ test(
 		ShopService.IsCatching = function()
 			return true
 		end
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		ShopService.IsCatching = saveIsCatching
 		check(
-			stockOf(A, 1, "Boom") == 9 and A:WasNotified("поимки"),
+			stockOf(A, 2, "Boom") == 9 and A:WasNotified("поимки"),
 			"во время поимки магазин продал"
 		)
 		-- расход: один бросок — одна штука (списание поимки — DataService.SpendLovibum)
 		check(
-			DataService.SpendLovibum(A, 1, "Boom") and stockOf(A, 1, "Boom") == 8,
+			DataService.SpendLovibum(A, 2, "Boom") and stockOf(A, 2, "Boom") == 8,
 			"расход не по одной штуке"
+		)
+		-- D103: Бум зоны 1 — бросок разрешён без запаса, запас не меняется, возврат его не растит
+		check(
+			DataService.SpendLovibum(A, 1, "Boom")
+				and DataService.RefundLovibum(A, 1, "Boom")
+				and stockOf(A, 1, "Boom") == 0,
+			"Бум зоны 1 потратился или вырос (D103)"
 		)
 	end
 )
@@ -4161,8 +4179,12 @@ test(
 		-- цены (D86): уровень = зона трассы; ступени I — утверждённые цены биомов (1K / 10K / 30K), II–IV — D76
 		local live = CatchRules.Prices(false)
 		check(
-			live[1] and live[1].Boom == 1000 and live[5].Turbo == 20000 and live[9].Mega == 90000,
-			"ступени I зон 1 / 5 / 9 — цены биомов"
+			live[1]
+				and live[1].Boom == nil
+				and live[1].Turbo == 2000
+				and live[5].Turbo == 20000
+				and live[9].Mega == 90000,
+			"ступени I зон 1 / 5 / 9 — цены биомов (Бум зоны 1 бесплатный, D103)"
 		)
 		check(
 			live[4] and live[4].Boom == 5620 and live[12] and live[12].Mega == 507000,
@@ -4186,11 +4208,11 @@ test(
 		-- повторные запросы подряд (двойное нажатие, подделка в цикле): принимается одна покупка (Catch.BuyGap)
 		task.wait(1.1)
 		data.coins = 1e6
-		local before = stockOf(A, 1, "Boom")
+		local before = stockOf(A, 2, "Boom")
 		for _ = 1, 20 do
-			ShopService.Handlers.Action(A, "Buy", 1, "Boom")
+			ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		end
-		local bought = stockOf(A, 1, "Boom") - before
+		local bought = stockOf(A, 2, "Boom") - before
 		check(
 			bought == 3,
 			("из 20 запросов подряд выдано %d шт. (ждали один набор — 3)"):format(
@@ -4198,18 +4220,18 @@ test(
 			)
 		)
 		check(
-			data.coins == 1e6 - 1000,
+			data.coins == 1e6 - 1780,
 			("монеты не сходятся: %d за %d шт."):format(data.coins, bought)
 		)
 		-- после паузы — снова можно: второй набор
 		task.wait(GameConfig.Catch.BuyGap + 0.3)
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
+		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		check(
-			stockOf(A, 1, "Boom") - before == 6 and data.coins == 1e6 - 2000,
+			stockOf(A, 2, "Boom") - before == 6 and data.coins == 1e6 - 3560,
 			"после паузы второй набор не куплен"
 		)
 		-- выход и вход: запас и монеты — из профиля
-		local coins, turbo, boom = data.coins, stockOf(A, 2, "Turbo"), stockOf(A, 1, "Boom")
+		local coins, turbo, boom = data.coins, stockOf(A, 2, "Turbo"), stockOf(A, 2, "Boom")
 		local userId = A.UserId
 		leave(A)
 		local again = TestPlayer.new("Тест_A_снова")
@@ -4217,7 +4239,7 @@ test(
 		ctx.track(again)
 		check(join(again), "A не вошёл снова")
 		check(
-			stockOf(again, 2, "Turbo") == turbo and stockOf(again, 1, "Boom") == boom,
+			stockOf(again, 2, "Turbo") == turbo and stockOf(again, 2, "Boom") == boom,
 			"купленные Ловибумы не сохранились"
 		)
 		check(
@@ -4488,7 +4510,7 @@ test(
 	end
 )
 test(
-	"D75 бросок: шкала на времени сервера, Ловибум списан, капсула в руках с редкостью особи (D100), рекорд, продажа из рук",
+	"D75 бросок: шкала на времени сервера, Бум зоны 1 не тратится (D103), капсула в руках с редкостью особи (D100), рекорд, продажа из рук",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
@@ -4498,7 +4520,7 @@ test(
 			local coins = DataService.GetData(A).coins
 			throwRolls(0.1, 0, 0.9) -- Common, первый предмет зоны, не босс
 			local result = throwOnce(A, 1, "Boom", true)
-			check(stockOf(A, 1, "Boom") == 2, "Ловибум не списан")
+			check(stockOf(A, 1, "Boom") == 3, "Бум зоны 1 списан (D103: бесплатный)")
 			check(result.quality == 1 and result.zone == 1, "идеальное нажатие, зона 1")
 			check(
 				math.abs(result.distance - ThrowRules.Distance(0, 1, "Boom", 1)) < 1e-6,
@@ -4546,7 +4568,7 @@ test(
 				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("Руки заняты"),
 				"бросок с занятыми руками"
 			)
-			check(stockOf(A, 1, "Boom") == 2, "отказ списал Ловибум")
+			check(stockOf(A, 1, "Boom") == 3, "отказ тронул запас")
 			-- продажа капсулы из рук: доход этажа за SellSeconds секунд
 			local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, "Common"))
 			check(result.price == price, "цена продажи в событии")
@@ -4602,7 +4624,7 @@ test(
 				not ThrowService.Start(A, 0 / 0, "Boom") and not ThrowService.Start(A, "1", "Boom"),
 				"мусор вместо уровня"
 			)
-			check(stockOf(A, 1, "Boom") == 1, "отказы списали Ловибум")
+			check(stockOf(A, 1, "Boom") == 3, "отказы тронули запас")
 			-- уровень Ловибума — потолок (D75, D86): сила на конец карты, Ловибум уровня 1 — не дальше зоны 1 «Свалка I»;
 			-- удача — по месту покоя после отката (разброс, владелец 2026-12-02): у конца зоны, не дальше отката
 			-- Throw.Scatter.Roll
@@ -4784,7 +4806,7 @@ test(
 				"после авто-продажи в руках капсула"
 			)
 			check(
-				DataService.GetData(A).coins == coins + fourth.price and stockOf(A, 1, "Boom") == stock - 1,
+				DataService.GetData(A).coins == coins + fourth.price and stockOf(A, 1, "Boom") == stock, -- D103: Бум зоны 1 не тратится
 				"монеты и Ловибум"
 			)
 			-- авто-продажа по редкости особи: Обычный другого вида — продаётся, даже не повтор
@@ -4861,11 +4883,77 @@ test(
 )
 
 test(
+	"D103 новичок: 0 монет и 0 Ловибумов — на полосе выстрел Бумом зоны 1 ловит монстра, постамент, доход; Бум зоны 1 не тратится, платный — по одному",
+	function(A, _B)
+		ensureDay()
+		local ok, err = pcall(function()
+			-- новичок: ни монет, ни Ловибумов
+			local data = DataService.GetData(A)
+			data.coins = 0
+			data.strength = 0
+			local lovibums = DataService.Lovibums(A) :: any
+			for key in lovibums do
+				lovibums[key] = nil
+			end
+			-- платного нет — отказ без списания
+			A:ClearSent()
+			onPad(A)
+			check(
+				not ThrowService.Start(A, 1, "Turbo") and A:WasNotified("Нет такого Ловибума"),
+				"Турбо без запаса не отклонён"
+			)
+			-- Бум зоны 1 — бесплатно: поймал Обычного первого вида зоны 1, запас пуст как был
+			throwRolls(0.1, 0, 0.9) -- Common, первый вид зоны, не босс
+			local result = throwOnce(A, 1, "Boom", true)
+			check(
+				result.zone == 1 and result.rarity == "Common" and not result.sold,
+				"выстрел Бумом зоны 1 не поймал"
+			)
+			check(next(DataService.Lovibums(A)) == nil, "бесплатный Бум изменил запас")
+			local uid = ItemRegistry.GetCarriedBy(A)
+			check(uid ~= nil and uid == result.uid, "монстр не в руках")
+			-- в музей: постамент и первый доход
+			local plotA = plotOf(A)
+			near(A, plotA.showcases[1])
+			MuseumService.Handlers.Display(A, plotA, 1)
+			local entry = ItemRegistry.Get(uid :: string)
+			check(entry ~= nil and entry.state == "Displayed", "монстр не на постаменте")
+			IncomeService.Handlers.Tick({ A })
+			local income = A:GetAttribute("Income")
+			check(
+				type(income) == "number" and income > 0 and data.coins == income,
+				("нет первого дохода: монет %s, доход %s"):format(
+					tostring(data.coins),
+					tostring(income)
+				)
+			)
+			-- снова и снова — бесплатно
+			throwRolls(0.1, 0, 0.9)
+			local again = throwOnce(A, 1, "Boom", true)
+			check(
+				again.zone == 1 and next(DataService.Lovibums(A)) == nil,
+				"второй бесплатный выстрел"
+			)
+			ThrowService.SellCarried(A)
+			-- платный вид тратится по одному, как раньше
+			giveLovibums(A, 1, "Turbo", 2)
+			throwRolls(0.1, 0, 0.9)
+			throwOnce(A, 1, "Turbo", true)
+			check(stockOf(A, 1, "Turbo") == 1, "Турбо зоны 1 не списан")
+			ThrowService.SellCarried(A)
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
 	"D102 пушка-сервер: на полосе — пушка у игрока (в Workspace, без таблички), вне полосы — отказ, второй игрок — не ближе 14, отказ раз за заход, заряд в стволе, отмена — пушка исчезает, подделка нажатия, полёт ведёт сервер, после выстрела пушка исчезает, приземление, выход посреди полёта",
 	function(A, B)
 		ensureDay()
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 3)
+			giveLovibums(A, 1, "Turbo", 3) -- платный вид: списание проверяется (Бум зоны 1 бесплатный, D103)
 			DataService.GetData(A).strength = 0
 			local root = A.Character.PrimaryPart
 			local edge = MapLayout.ThrowEdge
@@ -4934,7 +5022,7 @@ test(
 			ThrowService.Handlers.Action(B, "Cancel")
 			-- отмена заряда прыжком (ThrowAction «Cancel»): шкала закрыта, выход рядом с пушкой, Ловибум цел; заряд на
 			-- пушке (виден всем — атрибуты модели) появляется со шкалой и снимается с отменой, пушка исчезает
-			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			check(ThrowService.Start(A, 1, "Turbo"), "заряд не начался")
 			local session = ThrowService.Handlers.Session(A)
 			check(
 				session
@@ -4961,7 +5049,7 @@ test(
 				"выход — на полосе (снова сел бы сам)"
 			)
 			check(
-				stockOf(A, 1, "Boom") == 3 and not MoveGuard.IsPinned(A),
+				stockOf(A, 1, "Turbo") == 3 and not MoveGuard.IsPinned(A),
 				"отмена списала Ловибум или держит капкан"
 			)
 			-- подделка нажатия: без заряда не принимается; момент «из будущего» — не лучше идеала
@@ -4973,7 +5061,7 @@ test(
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.Scale = { period = 2, phase = 0 }
 			A:ClearSent()
-			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			check(ThrowService.Start(A, 1, "Turbo"), "заряд не начался")
 			check(ThrowService.Press(A, workspace:GetServerTimeNow() + 100), "нажатие не принято")
 			local result = lastSent(A, Remotes.Names.ThrowResult)
 			check(result and result.quality < 0.2, "подделанный момент дал точность")
@@ -5028,11 +5116,11 @@ test(
 				FlightPath.ZoneAt(root.Position.Z) == result.zone,
 				"приземлился не в зоне результата"
 			)
-			check(stockOf(A, 1, "Boom") == 2, "выстрел не списал Ловибум")
+			check(stockOf(A, 1, "Turbo") == 2, "выстрел не списал Ловибум")
 			-- выход посреди полёта: всё снято, выстрел записан (Ловибум списан один раз)
 			ThrowService.SellCarried(A)
 			onPad(A)
-			check(ThrowService.Start(A, 1, "Boom"), "третий заряд не начался")
+			check(ThrowService.Start(A, 1, "Turbo"), "третий заряд не начался")
 			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "третье нажатие")
 			check(ThrowService.Flying(A), "третий полёт не начался")
 			ThrowService.OnPlayerRemoving(A)
@@ -5044,7 +5132,7 @@ test(
 				"выход посреди полёта оставил полёт"
 			)
 			check(
-				stockOf(A, 1, "Boom") == 1,
+				stockOf(A, 1, "Turbo") == 1,
 				"выход посреди полёта: Ловибум списан не один раз"
 			)
 			ThrowService.SellCarried(A)

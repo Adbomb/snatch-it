@@ -3,7 +3,8 @@
 -- дальше биомы и справа ступени I–IV выбранного биома (D86: уровень = зона трассы = ступень биома, Ловибум уровня N
 -- летит не дальше зоны N и ловит существ её биома). Ниже три карточки: Бум, Турбо, Мега — вращающаяся 3D-модель
 -- (World/LovibumModel), бонус к шансу, запас, цена, наклейка «×3» и «Купить»; у лучшего вида — наклейка «Лучший для тебя»: одна покупка — всегда набор из
--- Catch.PerBuy штук за цену из Prices (D61), количество не выбирается.
+-- Catch.PerBuy штук за цену из Prices (D61), количество не выбирается. Бум зоны 1 (D103) не продаётся: на его карточке
+-- «Есть: ∞» и «Бесплатно» вместо цены и «Купить».
 -- Покупку проверяет и проводит сервер (ShopAction → ShopService); окно только показывает его ответ (LovibumsChanged).
 -- Кнопки «Магазин» нет, пока не пройдено обучение; во время поимки (атрибут Catching) окно не открывается и
 -- закрывается. Цены зон утверждены (Config/Catch.Prices, D76); уровень без утверждённой цены — «Скоро», в Studio
@@ -86,6 +87,11 @@ end
 local function stockOf(lvl: number, kind: string): number
 	local byKind = state.lovibums and state.lovibums["L" .. lvl]
 	return byKind and byKind[kind] or 0
+end
+
+-- D103: Бум зоны 1 бесплатный и бесконечный — не продаётся, запас «∞».
+local function isFree(lvl: number, kind: string): boolean
+	return lvl == Catch.Free.Level and kind == Catch.Free.Kind
 end
 
 local function priceOf(lvl: number, kind: string): number?
@@ -471,6 +477,11 @@ end
 
 -- «Купить» и цена набора для вида kind (общее у карточки ПК и строки телефона); head — начало строки цены.
 local function priceLine(kind: string, buy: GuiButton, head: string?): string
+	if isFree(level, kind) then
+		UI.SetButtonText(buy, "Бесплатно")
+		UI.SetDisabled(buy, true)
+		return (head or "") .. '<font color="#60E87A">Бесплатно</font> — у всех, без счёта'
+	end
 	local price = priceOf(level, kind)
 	if not price then
 		UI.SetButtonText(buy, "Скоро")
@@ -519,14 +530,15 @@ render = function()
 		local c = cards[kind]
 		c.stock.Text = ('Есть: <font color="%s">%s</font>'):format(
 			UI.Colors.HighlightHex,
-			NumberFormat.Short(stockOf(level, kind))
+			if isFree(level, kind) then "∞" else NumberFormat.Short(stockOf(level, kind))
 		)
 		if c.buy then
 			c.price.Text = priceLine(kind, c.buy)
 		else
 			local price = priceOf(level, kind)
-			c.price.Text = if price
-				then ("Цена: %s за ×%d"):format(money(price), Catch.PerBuy)
+			c.price.Text = if isFree(level, kind)
+				then "Бесплатно"
+				elseif price then ("Цена: %s за ×%d"):format(money(price), Catch.PerBuy)
 				else "Цена: скоро"
 		end
 		if c.select then

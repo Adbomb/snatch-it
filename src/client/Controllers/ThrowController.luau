@@ -594,12 +594,13 @@ end
 -- ── какой Ловибум бросать ───────────────────────────────────────────────────────────────────────────────────────────
 -- Ловибум вида kind: старший уровень, до зоны которого игрок добивает (ThrowRules.SuggestLevel); нет такого —
 -- младший из запаса этого вида. Вид выбирает игрок на панели у края (по умолчанию Бум) — сам дорогой не тратится.
+-- Бум зоны 1 (D103) есть всегда, без счёта: count = math.huge (на панели — «∞»).
 local function pickFor(kind: string): Stack?
 	local reach = ThrowRules.SuggestLevel(player:GetAttribute("Strength") or 0)
 	local best: Stack? = nil
 	local lowest: Stack? = nil
 	for level = 1, #GameConfig.Zones do
-		local n = CatchRules.Stock(lovibums, level, kind)
+		local n = if CatchRules.IsFree(level, kind) then math.huge else CatchRules.Stock(lovibums, level, kind)
 		if n > 0 then
 			local stack = { level = level, kind = kind, count = n }
 			lowest = lowest or stack
@@ -3863,7 +3864,10 @@ local function step(dt: number)
 				local count = if stack then stack.count else 0
 				table.insert(rows, {
 					kind = kind,
-					text = ("%s ×%d"):format(Catch.Names[kind] or kind, count),
+					text = ("%s ×%s"):format(
+						Catch.Names[kind] or kind,
+						if count == math.huge then "∞" else tostring(count) -- D103: Бум зоны 1 без счёта
+					),
 					count = count,
 					selected = kind == selectedKind,
 				})
