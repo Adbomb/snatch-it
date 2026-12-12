@@ -262,7 +262,7 @@ local function refusal(player: any, boss: number): string?
 	if not data then
 		return "Профиль ещё не загружен"
 	end
-	if TutorialRules.IsActive(data) then
+	if GameConfig.Throw.OldLoop and TutorialRules.IsActive(data) then -- D103: обучение выключено — не замок
 		return "Сначала пройдите обучение"
 	end
 	if not GameConfig.Throw.OldLoop then -- D75: существ добывают броском с площадки

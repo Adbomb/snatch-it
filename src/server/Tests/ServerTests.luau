@@ -4064,7 +4064,7 @@ local function waitCatchEnd(player: any, timeout: number): boolean
 end
 
 test(
-	"D55/D61 магазин: покупка — набор ×3 за цену один раз; отказы (уровень, вид, монеты, запас, обучение, поимка); D103: Бум зоны 1 не продаётся",
+	"D55/D61 магазин: покупка — набор ×3 за цену один раз; отказы (уровень, вид, монеты, запас, обучение — только при старом цикле, поимка); D103: Бум зоны 1 не продаётся",
 	function(A)
 		local data = DataService.GetData(A)
 		data.coins = 1e6
@@ -4139,14 +4139,24 @@ test(
 		)
 		DataService.Lovibums(A).L2.Boom = 9
 		task.wait(0.3)
+		-- шаг обучения закрывает магазин только при старом цикле; пока обучение D55 выключено — не замок (D103)
 		local saved = data.tutorial
 		data.tutorial = { step = "Catch" }
 		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		data.tutorial = saved
-		check(
-			stockOf(A, 2, "Boom") == 9 and A:WasNotified("после обучения"),
-			"во время обучения магазин продал"
-		)
+		if GameConfig.Throw.OldLoop then
+			check(
+				stockOf(A, 2, "Boom") == 9 and A:WasNotified("после обучения"),
+				"во время обучения магазин продал"
+			)
+		else
+			check(
+				stockOf(A, 2, "Boom") == 12 and not A:WasNotified("после обучения"),
+				"шаг выключенного обучения закрыл магазин (D103)"
+			)
+			DataService.Lovibums(A).L2.Boom = 9
+			data.coins = 1e6
+		end
 		task.wait(0.3)
 		local saveIsCatching = ShopService.IsCatching
 		ShopService.IsCatching = function()
@@ -4948,6 +4958,60 @@ test(
 		end
 	end
 )
+test(
+	"D103 старт новичка: обучение D55 выключено — новый профиль засчитан при загрузке; бесплатный Бум → монстр → доход → магазин открыт, Бум зоны 2 куплен; улучшение музея доступно",
+	function(A, _B, ctx)
+		ensureDay()
+		local MuseumUpgradeService = require(Server.Services.MuseumUpgradeService)
+		-- новый профиль (не «опытный»): в шаблоне обучение — Intro
+		local S = TestPlayer.new("Тест_новичок")
+		S.UserId = A.UserId + 7300
+		ctx.track(S)
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local ok, err = pcall(function()
+			local data = DataService.GetData(S)
+			check(
+				data.tutorial.step == "Done" and S:GetAttribute("Tutorial") == nil,
+				"обучение не засчитано при загрузке: " .. tostring(data.tutorial.step)
+			)
+			check(data.coins == 0 and next(DataService.Lovibums(S)) == nil, "новичок не с нуля")
+			local sync = lastSent(S, Remotes.Names.LovibumsChanged)
+			check(sync and sync.open == true, "клиенту магазин закрыт")
+			-- бесплатный Бум зоны 1 → монстр в руках → постамент → доход
+			throwRolls(0.1, 0, 0.9) -- Common, первый вид зоны, не босс
+			local result = throwOnce(S, 1, "Boom", true)
+			check(result.zone == 1 and not result.sold, "Бум зоны 1 не поймал")
+			local uid = ItemRegistry.GetCarriedBy(S)
+			check(uid ~= nil and uid == result.uid, "монстр не в руках")
+			local plot = plotOf(S)
+			near(S, plot.showcases[1])
+			MuseumService.Handlers.Display(S, plot, 1)
+			local entry = ItemRegistry.Get(uid :: string)
+			check(entry ~= nil and entry.state == "Displayed", "монстр не на постаменте")
+			IncomeService.Handlers.Tick({ S })
+			check(data.coins > 0, "нет первого дохода")
+			-- магазин открыт: Бум зоны 2 покупается
+			S:ClearSent()
+			data.coins += 1780
+			local coins = data.coins
+			ShopService.Handlers.Action(S, "Buy", 2, "Boom")
+			check(
+				stockOf(S, 2, "Boom") == 3 and data.coins == coins - 1780,
+				"Бум зоны 2 не куплен: " .. table.concat(S:Notices(), "; ")
+			)
+			-- улучшение музея: проверка обучения не закрывает
+			data.coins = 1e12
+			local level = data.museumLevel
+			MuseumUpgradeService.Handlers.Upgrade(S, level + 1)
+			check(data.museumLevel == level + 1, "музей не улучшен: " .. table.concat(S:Notices(), "; "))
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
 test(
 	"D102 пушка-сервер: на полосе — пушка у игрока (в Workspace, без таблички), вне полосы — отказ, второй игрок — не ближе 14, отказ раз за заход, заряд в стволе, отмена — пушка исчезает, подделка нажатия, полёт ведёт сервер, после выстрела пушка исчезает, приземление, выход посреди полёта",
 	function(A, B)

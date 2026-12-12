@@ -1,6 +1,6 @@
 --!strict
 -- Обязательное обучение новичка (D55): шаги, продолжение после входа, миграция старых профилей (v3 → v4), защита
--- стартового существа от кражи. Чистые функции без Instance: их вызывают DataService (миграция при загрузке),
+-- стартового существа от кражи; Skip — засчитать без прохождения (D103: пока обучение выключено, Throw.OldLoop). Чистые функции без Instance: их вызывают DataService (миграция при загрузке),
 -- TutorialService (шаги), TheftService / Util/TheftLedger (защита), ShopService и DefenseService (во время обучения —
 -- отказ), клиент (подсказки); проверяет scripts/lune/check_tutorial.luau.
 -- Запись профиля tutorial = { step, itemId?, uid?, placed?, migrated? }:
@@ -173,6 +173,21 @@ end
 function TutorialRules.IsProtected(data: any, uid: string): boolean
 	local t = type(data) == "table" and data.tutorial
 	return type(t) == "table" and t.migrated ~= true and t.placed == true and type(t.uid) == "string" and t.uid == uid
+end
+
+-- Обучение засчитано без прохождения (D103: старое обучение D55 выключено — Throw.OldLoop; решает DataService при
+-- загрузке): шаг Done. Существо, уже поставленное в обучении (placed), сохраняет защиту; остальным — как старым
+-- профилям (migrated: без существа и защиты). false — обучение и так пройдено, ничего не меняется.
+function TutorialRules.Skip(data: any): boolean
+	if not TutorialRules.IsActive(data) then
+		return false
+	end
+	local t = TutorialRules.Normalize(data)
+	t.step = "Done"
+	if t.placed ~= true then
+		t.migrated = true
+	end
+	return true
 end
 
 -- Во время обучения «Магазин» и «Защита» недоступны (кнопок нет, сервер отказывает).

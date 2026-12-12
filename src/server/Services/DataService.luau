@@ -214,6 +214,14 @@ finishLoad = function(player: Player, profile: any): boolean
 	end
 	profile.Data.lovibums = CatchRules.Normalize(profile.Data.lovibums)
 	TutorialRules.Normalize(profile.Data)
+	-- D103: обучение D55 выключено (D75, Throw.OldLoop) — пока так, оно засчитано у всех (новые и застрявшие на любом
+	-- шаге): выключенная система не оставляет проверок-замков (магазин и прочее), владелец 2026-12-12
+	if not GameConfig.Throw.OldLoop and TutorialRules.Skip(profile.Data) then
+		Log.Debug(
+			"DataService",
+			("%s: обучение D55 выключено — засчитано"):format(player.Name)
+		)
+	end
 	-- schema 4 → 5 (D56): запас защиты — по уровням музея. Устройствам прежнего формата (без уровня) и стоявшим на
 	-- момент выхода назначается сохранённый уровень музея игрока; ничего не удаляется. Проверка — при каждой загрузке
 	-- (до любых действий игрока: позже уровень музея мог бы измениться).

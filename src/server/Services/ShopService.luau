@@ -51,6 +51,11 @@ local function copy(lovibums: { [string]: { [string]: number } }): { [string]: {
 	return out
 end
 
+-- Магазин открыт: обучение D55 пройдено, а пока оно выключено (D75, Throw.OldLoop) — всегда (D103).
+local function shopOpen(data: any): boolean
+	return not GameConfig.Throw.OldLoop or TutorialRules.ShopAllowed(data)
+end
+
 -- Запас, монеты, цены и доступность магазина — владельцу (и атрибут Lovibums — всего штук, для HUD).
 function ShopService.Sync(player: any)
 	local data = DataService.GetData(player)
@@ -72,7 +77,7 @@ function ShopService.Sync(player: any)
 		lovibums = copy(lovibums),
 		coins = data.coins,
 		prices = ShopService.Prices(),
-		open = TutorialRules.ShopAllowed(data),
+		open = shopOpen(data),
 	})
 end
 
@@ -92,7 +97,7 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 	if action ~= "Buy" then
 		return
 	end
-	if not TutorialRules.ShopAllowed(data) then
+	if not shopOpen(data) then
 		Notify.Send(player, "Магазин откроется после обучения", "Stop")
 		return
 	end

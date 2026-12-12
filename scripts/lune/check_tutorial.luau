@@ -270,5 +270,34 @@ check(
 	"без записи — обучение идёт (сервер подставит)"
 )
 
+print("· D103: обучение выключено — засчитано (Skip)")
+local fresh = { tutorial = TutorialRules.Default(), items = {} }
+check(TutorialRules.Skip(fresh) and fresh.tutorial.step == "Done", "новый профиль: Intro → Done")
+check(
+	fresh.tutorial.migrated == true and TutorialRules.ShopAllowed(fresh),
+	"  без существа, магазин открыт"
+)
+check(not TutorialRules.Skip(fresh), "  второй раз ничего не меняет")
+local placedOne = { tutorial = { step = "Income", itemId = "x", uid = "start", placed = true }, items = { start = {} } }
+check(TutorialRules.Skip(placedOne) and placedOne.tutorial.step == "Done", "застрявший на Income: Done")
+check(
+	TutorialRules.IsProtected(placedOne, "start"),
+	"  поставленное существо осталось под защитой"
+)
+local carrying = { tutorial = { step = "Carry", itemId = "x", uid = "lost" }, items = {} }
+check(
+	TutorialRules.Skip(carrying) and carrying.tutorial.migrated == true,
+	"застрявший на Carry: Done без защиты"
+)
+check(
+	not TutorialRules.IsProtected(carrying, "lost"),
+	"  несохранённое существо не защищено"
+)
+local noRecord = {}
+check(
+	TutorialRules.Skip(noRecord) and noRecord.tutorial.step == "Done",
+	"без записи — тоже засчитано"
+)
+
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 process.exit(if failed == 0 then 0 else 1)

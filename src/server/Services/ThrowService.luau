@@ -873,7 +873,7 @@ function ThrowService.SellCarried(player: any): boolean
 		Notify.Send(player, "В руках нет капсулы на продажу", "Stop")
 		return false
 	end
-	local tutorial = DataService.Tutorial(player)
+	local tutorial = GameConfig.Throw.OldLoop and DataService.Tutorial(player) -- D103: обучение выключено — не замок
 	if tutorial and tutorial.uid == uid then
 		Notify.Send(player, "Учебное существо не продаётся", "Stop")
 		return false
