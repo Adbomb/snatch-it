@@ -1,6 +1,7 @@
 -- Музей игрока: подсказка «Выставить» на витринах, запись экспоната в профиль, восстановление при входе.
--- Свои экспонаты с витрины в руки не берутся (D2). Подсказки в чужом музее прячет клиент,
--- но каждый обработчик на сервере сам проверяет владельца, состояние и расстояние.
+-- «Повернуть» и «Переставить» (D104) — из окна «Инвентарь» откуда угодно: InventoryService вызывает Rotate / Move по
+-- uid. Свои экспонаты с витрины в руки не берутся (D2). Подсказки в чужом музее прячет клиент,
+-- но каждый обработчик на сервере сам проверяет владельца, состояние и (у подсказок) расстояние.
 -- Над экспонатом — его доход «+X/сек» (IncomeService.Label). Правило фаз D46 (ExhibitsUnlocked): в подготовку, Судную
 -- ночь и 10 с доставки выставлять и переставлять нельзя, поворот — можно.
 -- Зависит от ItemRegistry, CarryService, DataService, IncomeService, PlotService, Shared/GameTime, Util/*, Config.
@@ -30,10 +31,6 @@ local Validate = require(ServerScriptService.Server.Util.Validate)
 local displayLimiter = RateLimiter.new(GameConfig.RateLimits.Display)
 local moveLimiter = RateLimiter.new(GameConfig.RateLimits.Move)
 local rotateLimiter = RateLimiter.new(GameConfig.RateLimits.Rotate)
-
--- Выбор «Переставить»: витрина-источник и номер выбора (для таймера отмены).
-local selections: { [Player]: { slot: number, token: number } } = {}
-local selectionCounter = 0
 
 local MuseumService = {}
 
@@ -219,174 +216,117 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	-- D100: момента «редкий этаж встал на место» (D74) больше нет — этажей нет
 end
 
--- Сброс выбора «Переставить». Атрибут MoveSlot видит клиент (подсветка и «Сюда»), сервер на него не смотрит.
-function MuseumService.CancelMove(player: Player)
-	selections[player] = nil
-	player:SetAttribute("MoveSlot", nil)
-end
-
--- Общие проверки действий над своим экспонатом: свой участок, профиль, витрина, игрок рядом,
--- на витрине экспонат и он совпадает с профилем. Возвращает uid и запись профиля или nil.
-local function ownExhibit(player: Player, plot: PlotService.Plot, slot: number): (string?, any)
-	if plot.owner ~= player then
-		Notify.Send(player, "Это чужой музей", "Stop")
-		return nil, nil
+-- Свой выставленный экспонат uid (D104: действия из окна «Инвентарь», откуда угодно — расстояние не проверяется):
+-- свой участок, в реестре Displayed у этого игрока, запись профиля на том же постаменте. Возвращает участок,
+-- постамент и запись профиля или nil.
+local function ownExhibit(player: Player, uid: any): (PlotService.Plot?, number?, any)
+	if type(uid) ~= "string" then
+		return nil, nil, nil
 	end
+	local plot = PlotService.GetPlotOf(player)
 	local data = DataService.GetData(player)
-	if not data or not MuseumService.IsValidSlot(player, slot) then
-		return nil, nil
-	end
-	local showcase = plot.showcases[slot]
-	if
-		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
-	then
-		return nil, nil
-	end
-	local uid = ItemRegistry.GetSlotItem(player.UserId, slot)
-	local record = uid and data.items[uid]
-	if not uid or not record or record.place ~= "slot" or record.slot ~= slot then
-		return nil, nil
-	end
 	local entry = ItemRegistry.Get(uid)
-	if not entry or entry.state ~= "Displayed" then
-		return nil, nil -- экспонат сейчас крадут (Lifting, Stolen): его деталь у вора
+	if not plot or plot.owner ~= player or not data or not entry or entry.owner ~= player.UserId then
+		Notify.Send(player, "Этот предмет не выставлен в вашем музее", "Stop")
+		return nil, nil, nil
 	end
-	return uid, record
-end
-
--- E на своём экспонате: выбрать его для перестановки; повторно на нём же — отменить.
-local function tryMove(player: Player, plot: PlotService.Plot, slot: number)
-	if not moveLimiter:Allow(player) then
-		return
+	if entry.state ~= "Displayed" then
+		return nil, nil, nil -- экспонат сейчас крадут (Lifting, Stolen): его деталь у вора
 	end
-	if not MuseumService.ExhibitsUnlocked(player) then
-		return
-	end
-	local uid = ownExhibit(player, plot, slot)
-	if not uid then
-		return
-	end
-	local current = selections[player]
-	if current and current.slot == slot then
-		MuseumService.CancelMove(player)
-		Notify.Send(player, "Перестановка отменена")
-		return
-	end
-	selectionCounter += 1
-	local token = selectionCounter
-	selections[player] = { slot = slot, token = token }
-	player:SetAttribute("MoveSlot", slot)
-	Notify.Send(player, "Выберите витрину — подсказка «Сюда»")
-	task.delay(GameConfig.Museum.MoveSelectTimeout, function()
-		local selection = selections[player]
-		if selection and selection.token == token then
-			MuseumService.CancelMove(player)
-			Notify.Send(player, "Перестановка отменена: время вышло")
-		end
-	end)
-end
-
--- «Сюда» на другой своей витрине: пустая — перенос (MoveSlot), занятая — обмен (SwapSlots).
-local function tryPlaceHere(player: Player, plot: PlotService.Plot, slot: number)
-	if not moveLimiter:Allow(player) then
-		return
-	end
-	local selection = selections[player]
-	if not selection or selection.slot == slot then
-		return
-	end
-	if not MuseumService.ExhibitsUnlocked(player) then
-		MuseumService.CancelMove(player)
-		return
-	end
-	if plot.owner ~= player then
-		Notify.Send(player, "Это чужой музей", "Stop")
-		return
-	end
-	if not MuseumService.IsValidSlot(player, slot) then
-		return
-	end
-	local showcase = plot.showcases[slot]
+	local slot = entry.slot
+	local record = data.items[uid]
 	if
-		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
+		type(slot) ~= "number"
+		or not record
+		or record.place ~= "slot"
+		or record.slot ~= slot
+		or ItemRegistry.GetSlotItem(player.UserId, slot) ~= uid
 	then
+		return nil, nil, nil
+	end
+	return plot, slot, record
+end
+
+-- «Переставить» (окно «Инвентарь», D104): экспонат uid — на постамент toSlot своего музея. Свободный — перенос
+-- (MoveSlot), занятый — обмен (SwapSlots). В подготовку, Судную ночь и 10 с доставки нельзя (ExhibitsUnlocked).
+local function tryMove(player: Player, uid: any, toSlot: any)
+	if not moveLimiter:Allow(player) then
 		return
 	end
-	local fromSlot = selection.slot
+	if not MuseumService.ExhibitsUnlocked(player) then
+		return
+	end
+	local plot, fromSlot, recordA = ownExhibit(player, uid)
+	if not plot or not fromSlot or not MuseumService.IsValidSlot(player, toSlot) or toSlot == fromSlot then
+		return
+	end
 	local data = DataService.GetData(player)
-	local uidA = ItemRegistry.GetSlotItem(player.UserId, fromSlot)
-	local recordA = uidA and data and data.items[uidA]
-	local entryA = uidA and ItemRegistry.Get(uidA)
-	if not uidA or not recordA or not entryA or recordA.place ~= "slot" or recordA.slot ~= fromSlot then
-		MuseumService.CancelMove(player)
-		Notify.Send(
-			player,
-			"Экспонат уже не на витрине — перестановка отменена",
-			"Stop"
-		)
-		return
-	end
-	local uidB = ItemRegistry.GetSlotItem(player.UserId, slot)
+	local entryA = ItemRegistry.Get(uid) :: ItemRegistry.Entry
+	local uidB = ItemRegistry.GetSlotItem(player.UserId, toSlot)
 
 	if not uidB then
-		if not DataService.IsSlotFree(player, slot) then
-			Notify.Send(player, "Эта витрина уже занята", "Stop")
+		if not DataService.IsSlotFree(player, toSlot) then
+			Notify.Send(player, "Этот постамент уже занят", "Stop")
 			return
 		end
-		if not DataService.SetItemPlace(player, uidA, "slot", slot) then
+		if not DataService.SetItemPlace(player, uid, "slot", toSlot) then
 			Notify.Send(player, "Не удалось переставить экспонат", "Stop")
 			return
 		end
-		if not ItemRegistry.MoveSlot(player.UserId, fromSlot, slot) then
-			DataService.SetItemPlace(player, uidA, "slot", fromSlot)
+		if not ItemRegistry.MoveSlot(player.UserId, fromSlot, toSlot) then
+			DataService.SetItemPlace(player, uid, "slot", fromSlot)
 			Notify.Send(player, "Не удалось переставить экспонат", "Stop")
 			return
 		end
 		MuseumService.ClearShowcase(plot, fromSlot, nil)
 		if entryA.part then
-			MuseumService.PlaceExhibit(entryA.part, plot, slot, recordA.rot or 0)
+			MuseumService.PlaceExhibit(entryA.part, plot, toSlot, recordA.rot or 0)
 		end
-		Notify.Send(player, ("Переставлено на витрину %d"):format(slot), "Go")
+		Notify.Send(player, ("Переставлено на постамент %d"):format(toSlot), "Go")
 	else
 		local recordB = data.items[uidB]
 		local entryB = ItemRegistry.Get(uidB)
-		if not recordB or not entryB or recordB.place ~= "slot" or recordB.slot ~= slot then
+		if not recordB or not entryB or recordB.place ~= "slot" or recordB.slot ~= toSlot then
 			Notify.Send(player, "Не удалось поменять экспонаты местами", "Stop")
 			return
 		end
-		if not DataService.SwapItemSlots(player, uidA, uidB) then
+		if entryB.state ~= "Displayed" then
+			Notify.Send(player, "Этот экспонат сейчас не на месте", "Stop")
+			return
+		end
+		if not DataService.SwapItemSlots(player, uid, uidB) then
 			Notify.Send(player, "Не удалось поменять экспонаты местами", "Stop")
 			return
 		end
-		if not ItemRegistry.SwapSlots(player.UserId, fromSlot, slot) then
-			DataService.SwapItemSlots(player, uidA, uidB)
+		if not ItemRegistry.SwapSlots(player.UserId, fromSlot, toSlot) then
+			DataService.SwapItemSlots(player, uid, uidB)
 			Notify.Send(player, "Не удалось поменять экспонаты местами", "Stop")
 			return
 		end
 		if entryA.part then
-			MuseumService.PlaceExhibit(entryA.part, plot, slot, recordA.rot or 0)
+			MuseumService.PlaceExhibit(entryA.part, plot, toSlot, recordA.rot or 0)
 		end
 		if entryB.part then
 			MuseumService.PlaceExhibit(entryB.part, plot, fromSlot, recordB.rot or 0)
 		end
 		Notify.Send(
 			player,
-			("Витрины %d и %d поменялись экспонатами"):format(fromSlot, slot),
+			("Постаменты %d и %d поменялись экспонатами"):format(fromSlot, toSlot),
 			"Go"
 		)
 	end
-	MuseumService.CancelMove(player)
 	DataService.RequestSave(player)
 end
 
--- R на своём экспонате: +RotateStep градусов, сохраняется в профиле (rot).
-local function tryRotate(player: Player, plot: PlotService.Plot, slot: number)
+-- «Повернуть» (окно «Инвентарь», D104): +RotateStep градусов, сохраняется в профиле (rot). Поворот разрешён в любую
+-- фазу (D46), но не во время кражи (экспонат не Displayed).
+local function tryRotate(player: Player, uid: any)
 	if not rotateLimiter:Allow(player) then
 		return
 	end
-	local uid, record = ownExhibit(player, plot, slot)
-	local entry = uid and ItemRegistry.Get(uid)
-	if not uid or not entry or not entry.part then
+	local plot, slot, record = ownExhibit(player, uid)
+	local entry = plot and ItemRegistry.Get(uid)
+	if not plot or not slot or not entry or not entry.part then
 		return
 	end
 	local rot = ((record.rot or 0) + GameConfig.Museum.RotateStep) % 360
@@ -398,21 +338,13 @@ local function tryRotate(player: Player, plot: PlotService.Plot, slot: number)
 end
 
 function MuseumService.Init()
+	-- D104: на постаменте — только «Выставить» (из рук) и «Выставить из инвентаря» (InventoryService) на пустом и
+	-- «Украсть» вору (TheftService); поворот, перестановка и «Снять» — в окне «Инвентарь».
 	local distance = GameConfig.Museum.DisplayDistance
 	for _, plot in PlotService.GetPlots() do
 		for slot, showcase in plot.showcases do
-			local objectText = "Витрина " .. slot
-			Prompts.Create(showcase, "Display", objectText, distance).Triggered:Connect(function(player)
+			Prompts.Create(showcase, "Display", "Витрина " .. slot, distance).Triggered:Connect(function(player)
 				tryDisplay(player, plot, slot)
-			end)
-			Prompts.Create(showcase, "Move", objectText, distance).Triggered:Connect(function(player)
-				tryMove(player, plot, slot)
-			end)
-			Prompts.Create(showcase, "Here", objectText, distance).Triggered:Connect(function(player)
-				tryPlaceHere(player, plot, slot)
-			end)
-			Prompts.Create(showcase, "Rotate", objectText, distance).Triggered:Connect(function(player)
-				tryRotate(player, plot, slot)
 			end)
 		end
 	end
@@ -471,7 +403,6 @@ end
 
 -- Игрок вышел: убрать его экспонаты из мира и из реестра (в профиле они остаются).
 function MuseumService.UnloadMuseum(player: Player)
-	selections[player] = nil
 	for _, uid in ItemRegistry.GetOwnedBy(player.UserId) do
 		local entry = ItemRegistry.Get(uid)
 		ItemRegistry.Unload(uid)
@@ -488,6 +419,8 @@ function MuseumService.UnloadMuseum(player: Player)
 end
 
 -- Обработчики для серверных тестов (Server/Tests): те же функции, что вызывают подсказки витрин.
-MuseumService.Handlers = { Display = tryDisplay, Move = tryMove, Here = tryPlaceHere, Rotate = tryRotate }
+MuseumService.Rotate = tryRotate
+MuseumService.Move = tryMove
+MuseumService.Handlers = { Display = tryDisplay, Move = tryMove, Rotate = tryRotate }
 
 return MuseumService

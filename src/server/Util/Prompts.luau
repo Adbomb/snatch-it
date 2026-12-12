@@ -1,6 +1,7 @@
 -- Подсказки музея (ProximityPrompt) с атрибутом Action и тегом MuseumPrompt.
 -- Клиент по тегу и Action решает, какие показать; сервер в каждом Triggered сам проверяет всё заново.
--- Клавиши: E — основное действие, R — «Повернуть», F — «В инвентарь». BindHold — удержание (кража, взлом).
+-- Клавиша E — действие; BindHold — удержание (кража, взлом). Поворот, перестановка и «Снять» — в окне «Инвентарь»
+-- (D104), подсказок хозяину на занятом постаменте нет.
 -- Зависит от CollectionService, Config/GameConfig.
 
 local CollectionService = game:GetService("CollectionService")
@@ -27,25 +28,6 @@ Prompts.Actions = {
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
-	},
-	Move = {
-		text = "Переставить",
-		key = Enum.KeyCode.E,
-		gamepadKey = Enum.KeyCode.ButtonX,
-		offset = Vector2.zero,
-	},
-	Here = { text = "Сюда", key = Enum.KeyCode.E, gamepadKey = Enum.KeyCode.ButtonX, offset = Vector2.zero },
-	Rotate = {
-		text = "Повернуть",
-		key = Enum.KeyCode.R,
-		gamepadKey = Enum.KeyCode.ButtonY,
-		offset = Vector2.new(0, 80),
-	},
-	Store = {
-		text = "В инвентарь",
-		key = Enum.KeyCode.F,
-		gamepadKey = Enum.KeyCode.ButtonB,
-		offset = Vector2.new(0, 160),
 	},
 	Upgrade = {
 		text = "Улучшить гантель",

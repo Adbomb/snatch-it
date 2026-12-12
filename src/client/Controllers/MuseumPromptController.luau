@@ -1,18 +1,17 @@
--- Показывает подсказки музея только там, где действие имеет смысл: в своём музее, по состоянию витрины,
--- рукам, хранилищу и выбору «Переставить». Только внешний вид: каждое действие всё равно проверяет сервер.
--- «Выставить из инвентаря» открывает окно выбора предмета; выбранный для перестановки экспонат подсвечивается.
+-- Показывает подсказки музея только там, где действие имеет смысл: в своём музее, по состоянию витрины, рукам и
+-- инвентарю. Только внешний вид: каждое действие всё равно проверяет сервер. «Выставить из инвентаря» открывает окно
+-- выбора предмета. Подсказок хозяину на занятом постаменте нет (D104): поворот, перестановка и «Снять» — в окне.
 -- «Украсть» — только когда игрок внутри этого музея (зал или открытая галерея, Shared/MuseumSpace — то же правило, что
 -- на сервере, D52): снаружи сквозь стену подсказки нет; в Судную ночь проверяется 4 раза в секунду, во время удержания
 -- подсказка не прячется (иначе удержание сорвалось бы). Видимость экспоната проверяет сервер.
 -- Пушка (D101): «В пушку» / «Выйти» — только у своей.
--- Зависит от тега MuseumPrompt, атрибутов, InventoryController, UITokens, Shared/MuseumSpace.
+-- Зависит от тега MuseumPrompt, атрибутов, InventoryController, Shared/MuseumSpace.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("GameConfig"))
-local UITokens = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("UITokens"))
 local MuseumSpace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MuseumSpace"))
 local InventoryController = require(script.Parent:WaitForChild("InventoryController"))
 
@@ -22,7 +21,6 @@ local player = Players.LocalPlayer
 local prompts: { [ProximityPrompt]: true } = {}
 -- слабые ключи: витрины и двери защиты уничтожаются (конец ночи, выход владельца) — таблица их не держит
 local watched: { [Instance]: true } = setmetatable({}, { __mode = "k" }) :: any
-local highlight: Highlight?
 local holding: { [ProximityPrompt]: boolean } = {} -- «Украсть», которую сейчас держат
 
 local MuseumPromptController = {}
@@ -80,27 +78,13 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 	local carrying = player:GetAttribute("CarryingItemId") ~= nil
 	local stored = player:GetAttribute("StorageCount") or 0
 	local occupied = holder:GetAttribute("Occupied") == true
-	local moveSlot = player:GetAttribute("MoveSlot")
-	local slot = holder:GetAttribute("Slot")
 
 	if action == "VaultInventory" or action == "VaultDefense" then
 		return true -- своё хранилище (D48-C); окно откроет сервер после проверки
-	elseif action == "Move" then
-		-- На выбранном экспонате та же клавиша отменяет выбор.
-		prompt.ActionText = if moveSlot == slot then "Отменить" else "Переставить"
-		return occupied and (moveSlot == nil or moveSlot == slot)
-	elseif action == "Here" then
-		return moveSlot ~= nil and moveSlot ~= slot
-	elseif moveSlot ~= nil then
-		return false -- пока идёт перестановка, остальные подсказки витрин прячутся
 	elseif action == "Display" then
 		return not occupied and carrying
 	elseif action == "FromStorage" then
 		return not occupied and not carrying and stored > 0
-	elseif action == "Rotate" then
-		return occupied
-	elseif action == "Store" then
-		return occupied
 	elseif action == "ChestStore" then
 		return carrying -- D46: несомое — в инвентарь в любой момент
 	elseif action == "Upgrade" then
@@ -110,53 +94,10 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 	return false
 end
 
--- Экспонат на витрине moveSlot своего музея (у Part экспоната атрибут Slot).
-local function findSelectedExhibit(moveSlot: number): BasePart?
-	for prompt in prompts do
-		local plot = prompt.Parent and prompt.Parent:FindFirstAncestorWhichIsA("Model")
-		if plot and plot:GetAttribute("OwnerUserId") == player.UserId then
-			local exhibits = plot:FindFirstChild("Exhibits")
-			for _, part in if exhibits then exhibits:GetChildren() else {} do
-				if part:IsA("BasePart") and part:GetAttribute("Slot") == moveSlot then
-					return part
-				end
-			end
-			return nil
-		end
-	end
-	return nil
-end
-
-local function refreshHighlight()
-	local moveSlot = player:GetAttribute("MoveSlot")
-	local target = if type(moveSlot) == "number" then findSelectedExhibit(moveSlot) else nil
-	if highlight and target and highlight.Parent == target then
-		return
-	end
-	-- Подсветка живёт внутри Part экспоната и может исчезнуть вместе с ним — пересоздаём.
-	if highlight then
-		highlight:Destroy()
-		highlight = nil
-	end
-	if target then
-		local h = Instance.new("Highlight")
-		h.FillColor = UITokens.Highlight.Fill
-		h.FillTransparency = UITokens.Highlight.FillTransparency
-		h.OutlineColor = UITokens.Highlight.Outline
-		h.DepthMode = Enum.HighlightDepthMode.Occluded
-		-- У предмета-модели корень невидимый: подсвечиваем саму модель («Visual»).
-		local visual = target:FindFirstChild("Visual")
-		h.Adornee = if visual and visual:IsA("BasePart") then visual else target
-		h.Parent = target
-		highlight = h
-	end
-end
-
 local function refreshAll()
 	for prompt in prompts do
 		prompt.Enabled = shouldShow(prompt)
 	end
-	refreshHighlight()
 end
 
 local function watch(instance: Instance?, attribute: string)
@@ -204,7 +145,6 @@ function MuseumPromptController.Init()
 	end
 	player:GetAttributeChangedSignal("CarryingItemId"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("StorageCount"):Connect(refreshAll)
-	player:GetAttributeChangedSignal("MoveSlot"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("InCannon"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("DumbbellLevel"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("Knocked"):Connect(refreshAll)

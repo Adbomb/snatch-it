@@ -1,10 +1,13 @@
 -- Единый инвентарь игрока (D46, бывшее хранилище): все его коллекционные предметы — записи профиля items[uid],
 -- Stored (в инвентаре) или Displayed (на постаменте). Количество не ограничено. Входы:
 --   сундук у входа — «В инвентарь»: несомый предмет становится собственностью (Carried → Stored), в любую фазу;
---   постамент — «В инвентарь» (Displayed → Stored) и «Выставить из инвентаря» (открывает окно на клиенте);
+--   пустой постамент — «Выставить из инвентаря» (открывает окно на клиенте); tryStoreDisplayed (Displayed → Stored у
+--   постамента) — только для серверных тестов: подсказки «В инвентарь» на постаменте нет (D104);
 --   окно «Инвентарь» (RemoteEvent InventoryAction) откуда угодно: Display (uid, постамент), Remove (uid),
---   Replace (uid, постамент) — замена атомарна.
--- Выставлять, снимать и заменять нельзя в подготовку, Судную ночь и 10 с доставки (MuseumService.ExhibitsUnlocked).
+--   Replace (uid, постамент) — замена атомарна, Sell (uid), Rotate (uid) и Move (uid, постамент) — D104: подсказок
+--   хозяину на занятом постаменте больше нет.
+-- Выставлять, снимать, заменять и переставлять нельзя в подготовку, Судную ночь и 10 с доставки
+-- (MuseumService.ExhibitsUnlocked); поворот можно (D46).
 -- Порядок как в правке 1.1: все проверки → в одном блоке без yield запись профиля и переход в ItemRegistry; реестр
 -- отказал — запись профиля откатывается. Владельцу шлётся весь инвентарь (InventoryChanged), а для превью в окне
 -- сервер держит в ReplicatedStorage.ItemPreviews по одной копии каждого предмета из инвентарей (без подписей и логики).
@@ -282,16 +285,13 @@ local function removeFromSlot(player: Player, plot: PlotService.Plot, slot: numb
 		return false
 	end
 	MuseumService.ClearShowcase(plot, slot, entry.part)
-	if player:GetAttribute("MoveSlot") == slot then
-		MuseumService.CancelMove(player)
-	end
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
 	Notify.Send(player, ("В инвентаре: %s"):format(nameOf(entry.itemId)), "Go")
 	return true
 end
 
--- Подсказка «В инвентарь» на постаменте (игрок рядом).
+-- Снять экспонат у постамента (игрок рядом) — только для серверных тестов: подсказки нет (D104), в игре — Remove.
 local function tryStoreDisplayed(player: Player, plot: PlotService.Plot, slot: number)
 	if not limiter:Allow(player) then
 		return
@@ -433,9 +433,6 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		oldPart:Destroy()
 	end
 	MuseumService.PlaceExhibit(part, plot, slot, data.items[uid].rot or 0)
-	if player:GetAttribute("MoveSlot") == slot then
-		MuseumService.CancelMove(player)
-	end
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
 	Notify.Send(
@@ -478,7 +475,14 @@ local function tryAction(player: Player, action: any, uid: any, slot: any)
 	if not limiter:Allow(player) then
 		return
 	end
-	if action ~= "Display" and action ~= "Remove" and action ~= "Replace" and action ~= "Sell" then
+	if
+		action ~= "Display"
+		and action ~= "Remove"
+		and action ~= "Replace"
+		and action ~= "Sell"
+		and action ~= "Rotate"
+		and action ~= "Move"
+	then
 		Log.Warn(
 			"InventoryService",
 			("%s: неизвестное действие %s — отклонено"):format(
@@ -493,7 +497,18 @@ local function tryAction(player: Player, action: any, uid: any, slot: any)
 	if not plot or not data then
 		return
 	end
+	if type(uid) ~= "string" or #uid > MAX_UID_LENGTH then
+		return
+	end
+	if action == "Rotate" then
+		MuseumService.Rotate(player, uid) -- поворот разрешён в любую фазу (D46)
+		return
+	end
 	if not MuseumService.ExhibitsUnlocked(player) then
+		return
+	end
+	if action == "Move" then
+		MuseumService.Move(player, uid, slot)
 		return
 	end
 	if action == "Sell" then
@@ -501,9 +516,6 @@ local function tryAction(player: Player, action: any, uid: any, slot: any)
 		return
 	end
 	if action == "Remove" then
-		if type(uid) ~= "string" or #uid > MAX_UID_LENGTH then
-			return
-		end
 		local entry = ItemRegistry.Get(uid)
 		if not entry or entry.state ~= "Displayed" or entry.owner ~= player.UserId or not entry.slot then
 			Notify.Send(player, "Этот предмет не выставлен в вашем музее", "Stop")
@@ -539,13 +551,9 @@ function InventoryService.Init()
 				tryStoreCarried(player, plot)
 			end)
 		for slot, showcase in plot.showcases do
-			local objectText = "Постамент " .. slot
-			local distance = GameConfig.Museum.DisplayDistance
-			Prompts.Create(showcase, "Store", objectText, distance).Triggered:Connect(function(player)
-				tryStoreDisplayed(player, plot, slot)
-			end)
-			-- «Выставить из инвентаря» открывает окно на клиенте; на сервер приходит InventoryAction.
-			Prompts.Create(showcase, "FromStorage", objectText, distance)
+			-- «Выставить из инвентаря» открывает окно на клиенте; на сервер приходит InventoryAction. Подсказки
+			-- «В инвентарь» на занятом постаменте нет (D104): «Снять» — в окне.
+			Prompts.Create(showcase, "FromStorage", "Постамент " .. slot, GameConfig.Museum.DisplayDistance)
 		end
 	end
 	Remotes.Get(Remotes.Names.InventoryAction).OnServerEvent:Connect(tryAction)

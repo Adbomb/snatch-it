@@ -252,11 +252,13 @@ test(
 	"Нельзя переставить, повернуть, убрать или подменить чужой экспонат",
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)
-		local plotA, plotB = plotOf(A), plotOf(B)
+		local plotA = plotOf(A)
 		near(B, plotA.showcases[1])
-		MuseumService.Handlers.Move(B, plotA, 1)
-		check(B:GetAttribute("MoveSlot") == nil, "B выбрал чужой экспонат")
-		MuseumService.Handlers.Rotate(B, plotA, 1)
+		-- D104: поворот и перестановка — из окна «Инвентарь» по uid; чужой uid сервер отклоняет
+		InventoryService.Handlers.Action(B, "Move", uid, 2)
+		task.wait(0.3) -- ограничитель частоты (settle объявлена ниже)
+		InventoryService.Handlers.Action(B, "Rotate", uid)
+		task.wait(0.3) -- ограничитель частоты (settle объявлена ниже)
 		InventoryService.Handlers.StoreDisplayed(B, plotA, 1)
 		local record = DataService.GetData(A).items[uid]
 		check(
@@ -267,17 +269,16 @@ test(
 			ItemRegistry.Get(uid).state == "Displayed" and ItemRegistry.CountStored(B.UserId) == 0,
 			"реестр изменился"
 		)
-		-- «Сюда» в чужой музей: B выбирает свой экспонат и пытается поставить его на витрину A.
+		check(
+			not plotA.showcases[2]:GetAttribute("Occupied"),
+			"чужой экспонат переставлен на витрину 2"
+		)
+		-- свой экспонат B — на несуществующий постамент: отказ
 		local own = displayOwn(ctx, B, 1)
-		near(B, plotB.showcases[1])
-		MuseumService.Handlers.Move(B, plotB, 1)
-		check(B:GetAttribute("MoveSlot") == 1, "B не выбрал свой экспонат")
-		near(B, plotA.showcases[2])
-		MuseumService.Handlers.Here(B, plotA, 2)
+		InventoryService.Handlers.Action(B, "Move", own, 999)
+		task.wait(0.3) -- ограничитель частоты (settle объявлена ниже)
 		check(ItemRegistry.GetSlotItem(B.UserId, 1) == own, "экспонат B ушёл с витрины 1")
 		check(DataService.GetData(B).items[own].slot == 1, "запись экспоната B изменилась")
-		check(not plotA.showcases[2]:GetAttribute("Occupied"), "витрина A занята экспонатом B")
-		MuseumService.CancelMove(B)
 	end
 )
 
@@ -408,13 +409,13 @@ test(
 			settle()
 			InventoryService.Handlers.Action(A, "Replace", kept, 1)
 			settle()
-			MuseumService.Handlers.Move(A, plotA, 1)
+			InventoryService.Handlers.Action(A, "Move", shown, 2)
+			settle()
 			check(
 				ItemRegistry.Get(shown).state == "Displayed" and ItemRegistry.Get(shown).slot == 1,
 				label .. ": экспонат снят"
 			)
 			check(ItemRegistry.Get(kept).state == "Stored", label .. ": предмет выставлен")
-			check(A:GetAttribute("MoveSlot") == nil, label .. ": перестановка началась")
 			local record = DataService.GetData(A).items[shown]
 			check(record.place == "slot" and record.slot == 1, label .. ": профиль изменился")
 		end
@@ -438,6 +439,83 @@ test(
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
 		InventoryService.Handlers.Action(A, "Remove", shown)
 		check(ItemRegistry.Get(shown).state == "Stored", "днём снять нельзя")
+	end
+)
+
+test(
+	"D104: на занятом постаменте подсказок хозяину нет; «Повернуть» и «Переставить» — из инвентаря откуда угодно",
+	function(A, _B, ctx)
+		local plotA = plotOf(A)
+		local first = displayOwn(ctx, A, 1)
+		local second = displayOwn(ctx, A, 2)
+		-- подсказки постамента: «Выставить», «Выставить из инвентаря» и «Украсть» вору; хозяину на занятом — ничего
+		local actions: { [string]: boolean } = {}
+		for _, d in plotA.showcases[1]:GetDescendants() do
+			if d:IsA("ProximityPrompt") then
+				actions[d:GetAttribute("Action")] = true
+			end
+		end
+		for _, name in { "Move", "Here", "Rotate", "Store" } do
+			check(not actions[name], "на постаменте осталась подсказка " .. name)
+		end
+		check(
+			actions.Display and actions.FromStorage and actions.Steal,
+			"нет «Выставить» или «Украсть»"
+		)
+		farAway(A)
+		task.wait(0.2)
+		-- поворот из окна: +RotateStep, и в профиле, и у детали
+		InventoryService.Handlers.Action(A, "Rotate", first)
+		settle()
+		check(
+			DataService.GetData(A).items[first].rot == GameConfig.Museum.RotateStep,
+			"поворот издалека не сработал"
+		)
+		-- перестановка на свободный постамент
+		InventoryService.Handlers.Action(A, "Move", first, 3)
+		settle()
+		check(
+			ItemRegistry.GetSlotItem(A.UserId, 3) == first,
+			"не переставлен на свободный постамент 3"
+		)
+		check(ItemRegistry.GetSlotItem(A.UserId, 1) == nil, "постамент 1 не освободился")
+		check(DataService.GetData(A).items[first].slot == 3, "профиль: не постамент 3")
+		check(not plotA.showcases[1]:GetAttribute("Occupied"), "витрина 1 осталась занятой")
+		-- обмен с занятым
+		InventoryService.Handlers.Action(A, "Move", first, 2)
+		settle()
+		check(
+			ItemRegistry.GetSlotItem(A.UserId, 2) == first and ItemRegistry.GetSlotItem(A.UserId, 3) == second,
+			"обмен постаментов 2 и 3 не прошёл"
+		)
+		check(
+			DataService.GetData(A).items[first].slot == 2 and DataService.GetData(A).items[second].slot == 3,
+			"профиль после обмена"
+		)
+		check(
+			DataService.GetData(A).items[first].rot == GameConfig.Museum.RotateStep,
+			"поворот потерялся"
+		)
+		-- поддельный uid и не-строка: ничего не меняется
+		InventoryService.Handlers.Action(A, "Move", "nope", 1)
+		settle()
+		InventoryService.Handlers.Action(A, "Rotate", 42)
+		settle()
+		check(
+			ItemRegistry.GetSlotItem(A.UserId, 1) == nil,
+			"поддельный uid встал на постамент"
+		)
+		-- в подготовку перестановка запрещена, поворот можно (D46)
+		TimeService.SkipTo("Preparation", -5)
+		InventoryService.Handlers.Action(A, "Move", first, 1)
+		settle()
+		check(ItemRegistry.GetSlotItem(A.UserId, 2) == first, "в подготовку переставили")
+		InventoryService.Handlers.Action(A, "Rotate", first)
+		settle()
+		check(
+			DataService.GetData(A).items[first].rot == 2 * GameConfig.Museum.RotateStep,
+			"в подготовку не повернули"
+		)
 	end
 )
 
@@ -2061,8 +2139,7 @@ test(
 		near(B, plotA.showcases[1])
 		TheftService.Handlers.Begin(B, plotA, 1)
 		check(ItemRegistry.Get(shown).state == "Lifting", "кража не началась")
-		near(A, plotA.showcases[1])
-		MuseumService.Handlers.Rotate(A, plotA, 1)
+		InventoryService.Handlers.Action(A, "Rotate", shown)
 		check(
 			DataService.GetData(A).items[shown].rot == 0,
 			"повернули экспонат, который снимает вор"

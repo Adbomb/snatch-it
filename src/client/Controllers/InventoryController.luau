@@ -3,13 +3,15 @@
 -- локация происхождения, статус («В музее · место N» или «В инвентаре»), повторы одного предмета — «×N». Карточка —
 -- тёмная подложка со скруглением и тонкой рамкой цвета редкости (D50: вместо толстой чёрной рамки Stud-UI).
 -- Кнопка «Выставить» открывает выбор постамента (свободный — «Поставить», занятый — «Заменить»), «Снять» возвращает
--- экспонат в инвентарь. Сортировка по доходу и редкости, фильтр по локации (строка «чипов»), поиск по названию,
+-- экспонат в инвентарь. У выставленного (D104, подсказок хозяину на постаменте больше нет) ещё «Переставить» — выбор
+-- постамента (свободный — «Сюда», занятый — «Поменять») — и «Повернуть» (можно в любую фазу, D46). Сортировка по доходу и редкости, фильтр по локации (строка «чипов»), поиск по названию,
 -- счётчики предметов, постаментов и дохода. Подсказка постамента «Выставить из инвентаря» открывает окно сразу для
 -- этого постамента (OpenForSlot).
 -- Адаптивно: размер окна — по экрану (ниже кнопок Roblox), на телефоне масштаб не меньше PhoneScale, кнопки на
 -- касание не меньше MinTouch px (D32); число колонок сетки — по ширине окна, карточки растягиваются на всю строку.
 -- В низком окне (телефон: высота меньше CompactBelow) карточки — строки: превью слева, текст, кнопка справа.
 -- Окно собирается при первом открытии и пересобирается, если поменялся размер экрана.
+-- Только Studio: атрибут игрока DevOpenInventory открывает окно (кадры).
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
 -- Раздел «Ловибумы» (D55, «чип» в строке сортировки): запас Ловибумов по уровням и видам (LovibumsChanged).
@@ -78,6 +80,7 @@ local sortMode = "Income" -- "Income" | "Rarity"
 local origin: number? = nil -- фильтр: номер босса (локация), nil — все
 local query = ""
 local picking: Card? = nil -- выбран предмет — показан выбор постамента
+local pickMode = "Display" -- выбор постамента для: "Display" (из инвентаря) | "Move" (D104: перестановка выставленного)
 local forSlot: number? = nil -- окно открыто с постамента: выбрать предмет для него
 local section = "Items" -- "Items" | "Lovibums" (D55: запас Ловибумов)
 local lovibums: { [string]: { [string]: number } } = {}
@@ -320,33 +323,47 @@ end
 
 -- Кнопка карточки (cellWidth — ширина ячейки сетки, px опорного экрана): в карточке — внизу во всю ширину,
 -- в строке (телефон) — справа посередине.
+-- Место кнопки в карточке (D104): ряд row из rows (0 — нижний) и доля ширины области кнопок [from, to].
+type Place = { row: number, rows: number, from: number, to: number }
+local FULL: Place = { row = 0, rows = 1, from = 0, to = 1 }
+
+-- always — кнопка работает и в подготовку, Судную ночь и доставку («Повернуть», D46): блокировка окна её не гасит.
 local function actionButton(
 	parent: Instance,
 	cellWidth: number,
 	text: string,
 	theme: string,
-	onClick: () -> ()
+	onClick: () -> (),
+	place: Place?,
+	always: boolean?
 ): GuiButton
-	local width = if profile.compact then T.Row.Button else cellWidth - 2 * T.CardPad
+	local at = place or FULL
+	local span = if profile.compact then T.Row.Button else cellWidth - 2 * T.CardPad
+	local left = span * at.from + (if at.from > 0 then T.ActionGap / 2 else 0)
+	local right = span * at.to - (if at.to < 1 then T.ActionGap / 2 else 0)
+	local x0 = if profile.compact then cellWidth - T.CardPad - span else T.CardPad
+	local step = profile.button + T.ActionGap
 	local button = UI.Button(parent, {
 		Name = "Action",
 		Theme = theme,
-		Size = Vector2.new(width, profile.button),
+		Size = Vector2.new(right - left, profile.button),
 		Position = if profile.compact
-			then UDim2.new(1, -(T.CardPad + width / 2), 0.5, 0)
-			else UDim2.new(0.5, 0, 1, -(profile.button / 2 + T.CardPad)),
+			then UDim2.new(0, x0 + (left + right) / 2, 0.5, ((at.rows - 1) / 2 - at.row) * step)
+			else UDim2.new(0, x0 + (left + right) / 2, 1, -(profile.button / 2 + T.CardPad + at.row * step)),
 		Text = text,
 		TextSize = T.ButtonText,
 		ZIndex = 5,
 	})
 	Motion.BindButton(button, 1.04, nil, function()
-		if lockReason() then
+		if not always and lockReason() then
 			Motion.Shake(button)
 			return
 		end
 		onClick()
 	end)
-	table.insert(actionButtons, button)
+	if not always then
+		table.insert(actionButtons, button)
+	end
 	return button
 end
 
@@ -408,15 +425,25 @@ local function statusOf(card: Card): (string, Color3)
 	return status, if card.slot then UI.Colors.Positive elseif card.pending then T.Muted else UI.Colors.TagGold
 end
 
--- Кнопка действия предмета: «Снять» (выставлен), «На место N» (окно открыто с постамента), «Выставить».
+-- Кнопки предмета: выставленный — «Переставить», «Повернуть», «Снять» (D104); «На место N» (окно открыто с
+-- постамента); «Выставить».
 local function cardAction(frame: Frame, card: Card, cellWidth: number)
 	if card.pending then
 		return
 	elseif card.slot then
+		local uid = card.uids[1]
+		actionButton(frame, cellWidth, "Переставить", "blue", function()
+			picking = card
+			pickMode = "Move"
+			render()
+		end, { row = 1, rows = 2, from = 0, to = 1 })
+		actionButton(frame, cellWidth, "Повернуть", "blue", function()
+			send("Rotate", uid)
+		end, { row = 0, rows = 2, from = 0, to = T.RotateShare }, true)
 		-- «Снять» — спокойная серая (красный в Stud-UI — уничтожить), «Выставить» — главная зелёная
 		actionButton(frame, cellWidth, "Снять", "gray", function()
-			send("Remove", card.uids[1])
-		end)
+			send("Remove", uid)
+		end, { row = 0, rows = 2, from = T.RotateShare, to = 1 })
 	elseif forSlot then
 		actionButton(frame, cellWidth, ("На место %d"):format(forSlot), "green", function()
 			local slot = forSlot :: number
@@ -426,23 +453,26 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 	else
 		actionButton(frame, cellWidth, "Выставить", "green", function()
 			picking = card
+			pickMode = "Display"
 			render()
 		end)
 	end
 end
 
--- Карточка-строка (телефон): превью слева; редкость и «×N», название, доход и локация, статус; кнопка справа.
-local function itemRow(card: Card, order: number, cellWidth: number)
+-- Карточка-строка (телефон): превью слева; редкость и «×N», название, доход и локация, статус; кнопки справа.
+-- extra — добавка к высоте строки (D104: у выставленных два ряда кнопок): содержимое слева — по центру.
+local function itemRow(card: Card, order: number, cellWidth: number, extra: number)
 	local d = cardDef(card)
 	local rarityColor = UITokens.RarityColor(d.rarity)
 	local frame = cardFrame(grid, order, rarityColor)
 	local pad = T.CardPad
 	local side = profile.card - 2 * pad
-	stageFor(frame, card.itemId, rarityColor, UDim2.fromOffset(pad, pad), UDim2.fromOffset(side, side))
+	local top = pad + extra / 2
+	stageFor(frame, card.itemId, rarityColor, UDim2.fromOffset(pad, top), UDim2.fromOffset(side, side))
 	local x = pad + side + 10
 	local w = cellWidth - x - T.Row.Button - 2 * pad
 	local gap = math.max(0, (side - 16 - 24 - 18 - 16) / 3)
-	local y = pad
+	local y = top
 	line(frame, "Rarete", Rarities.Names[d.rarity] or d.rarity, y, 16, {
 		X = x,
 		W = w,
@@ -491,11 +521,13 @@ local function itemRow(card: Card, order: number, cellWidth: number)
 	cardAction(frame, card, cellWidth)
 end
 
-local function itemCard(card: Card, order: number, cellWidth: number)
+-- extra — добавка к высоте карточки (D104: у выставленных два ряда кнопок); у остальных на неё больше превью.
+local function itemCard(card: Card, order: number, cellWidth: number, extra: number)
 	if profile.compact then
-		itemRow(card, order, cellWidth)
+		itemRow(card, order, cellWidth, extra)
 		return
 	end
+	local grow = if card.slot then 0 else extra
 	local d = cardDef(card)
 	local rarityColor = UITokens.RarityColor(d.rarity)
 	local frame = cardFrame(grid, order, rarityColor)
@@ -511,8 +543,14 @@ local function itemCard(card: Card, order: number, cellWidth: number)
 			Color = UI.Colors.TagGold,
 		})
 	end
-	stageFor(frame, card.itemId, rarityColor, UDim2.fromOffset(pad, pad + 22), UDim2.new(1, -2 * pad, 0, T.Preview))
-	local y = pad + 22 + T.Preview + 6
+	stageFor(
+		frame,
+		card.itemId,
+		rarityColor,
+		UDim2.fromOffset(pad, pad + 22),
+		UDim2.new(1, -2 * pad, 0, T.Preview + grow)
+	)
+	local y = pad + 22 + T.Preview + grow + 6
 	local name = line(frame, "Nom", d.displayName, y, 42, {
 		AlignX = Enum.TextXAlignment.Center,
 		Max = T.NameText,
@@ -546,7 +584,8 @@ local function itemCard(card: Card, order: number, cellWidth: number)
 	cardAction(frame, card, cellWidth)
 end
 
--- Выбор постамента для picking: свободный — «Поставить», занятый — «Заменить» (атомарно на сервере).
+-- Выбор постамента для picking: свободный — «Поставить», занятый — «Заменить» (атомарно на сервере). Перестановка
+-- (D104, pickMode "Move"): свободный — «Сюда», занятый — «Поменять», свой — «Сейчас здесь» без кнопки.
 local function pedestalCard(slot: number, order: number, cellWidth: number)
 	local occupant: Owned? = nil
 	for _, item in owned do
@@ -568,7 +607,21 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 	end
 	line(frame, "Numero", ("Место %d"):format(slot), pad, 28, col({ TextSize = T.NameText, Thickness = 2 }))
 	local card = picking :: Card
-	if occupant then
+	local moving = pickMode == "Move"
+	if moving and card.slot == slot then
+		line(
+			frame,
+			"Ici",
+			"Сейчас здесь",
+			pad + 36,
+			22,
+			col({
+				Font = "Bold",
+				TextSize = T.InfoText + 2,
+				Color = T.Muted,
+			})
+		)
+	elseif occupant then
 		local d = cardDef(occupant)
 		local text = ("%s · +%s/сек"):format(d.displayName, NumberFormat.Short(d.income or 0))
 		line(
@@ -585,8 +638,8 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 			})
 		).TextWrapped =
 			true
-		actionButton(frame, cellWidth, "Заменить", "orange", function()
-			send("Replace", card.uids[1], slot)
+		actionButton(frame, cellWidth, if moving then "Поменять" else "Заменить", "orange", function()
+			send(if moving then "Move" else "Replace", card.uids[1], slot)
 			picking = nil
 			render()
 		end)
@@ -603,8 +656,8 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 				Color = UI.Colors.Positive,
 			})
 		)
-		actionButton(frame, cellWidth, "Поставить", "green", function()
-			send("Display", card.uids[1], slot)
+		actionButton(frame, cellWidth, if moving then "Сюда" else "Поставить", "green", function()
+			send(if moving then "Move" else "Display", card.uids[1], slot)
 			picking = nil
 			render()
 		end)
@@ -691,7 +744,9 @@ local function buildBar()
 		end)
 		local question = UI.Text(
 			sortBar,
-			("Куда поставить «%s»?"):format(def((picking :: Card).itemId).displayName),
+			(if pickMode == "Move"
+				then "Куда переставить «%s»?"
+				else "Куда поставить «%s»?"):format(def((picking :: Card).itemId).displayName),
 			{
 				Name = "Question",
 				Size = UDim2.fromOffset(700, profile.chip),
@@ -843,10 +898,23 @@ render = function()
 			pedestalCard(slot, slot, width)
 		end
 	else
-		local width = fitGrid(profile.card, if profile.compact then T.Row.MinWidth else T.Card.X)
 		local cards = buildCards()
+		-- D104: есть выставленный — у всех карточек место под второй ряд кнопок (сетка одной высоты)
+		local extra = 0
+		for _, card in cards do
+			if card.slot then
+				extra = profile.button + T.ActionGap
+			end
+		end
+		local height = profile.card
+		if extra > 0 then
+			height = if profile.compact
+				then math.max(profile.card, 2 * profile.button + T.ActionGap + 2 * T.CardPad)
+				else profile.card + extra
+		end
+		local width = fitGrid(height, if profile.compact then T.Row.MinWidth else T.Card.X)
 		for order, card in cards do
-			itemCard(card, order, width)
+			itemCard(card, order, width, height - profile.card)
 		end
 		if #cards == 0 then
 			local layout = grid:FindFirstChildOfClass("UIGridLayout") :: UIGridLayout
@@ -1052,10 +1120,10 @@ function InventoryController.Init()
 		owned = list
 		if isOpen() then
 			if picking then
-				-- выбранного предмета уже нет в инвентаре (выставлен или заменён) — назад к списку
+				-- выбранного предмета уже нет там, откуда его выбрали (выставлен, заменён, снят или украден) — к списку
 				local still = false
 				for _, item in owned do
-					if item.uid == (picking :: Card).uids[1] and item.slot == nil then
+					if item.uid == (picking :: Card).uids[1] and (item.slot ~= nil) == (pickMode == "Move") then
 						still = true
 					end
 				end
@@ -1066,6 +1134,14 @@ function InventoryController.Init()
 			render()
 		end
 	end)
+	if GameConfig.DevMode then
+		-- только Studio: атрибут игрока DevOpenInventory (сервер, MCP) открывает окно — для кадров без нажатий
+		player:GetAttributeChangedSignal("DevOpenInventory"):Connect(function()
+			if player:GetAttribute("DevOpenInventory") and not isOpen() then
+				open()
+			end
+		end)
+	end
 	Remotes.Get(Remotes.Names.LovibumsChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" and type(payload.lovibums) == "table" then
 			lovibums = payload.lovibums
