@@ -4,6 +4,7 @@
 # Использование (обычные права):
 #   . .\AudioRoute.ps1; Get-RenderDevices            — устройства вывода, * — системное по умолчанию
 #   Set-StudioToCable                                 — RobloxStudioBeta.exe (все запущенные процессы) → CABLE Input
+#   Set-StudioToDefault                               — Studio снова в системное устройство (владелец тестирует сам)
 #   Set-SystemDefault "Razer"                         — системный вывод по умолчанию (VB-Cable при установке
 #                                                       сам становится по умолчанию — вернуть наушники владельца)
 # Назначение запоминается Windows для приложения; после обновления Studio (новый путь exe) — запустить снова.
@@ -98,6 +99,15 @@ public static class AudioRoute {
 		string got; f.GetPersistedDefaultAudioEndpoint(pid, 0, 1, out got);
 		return "hr " + a + "/" + b + " now " + got;
 	}
+
+	// Процесс pid → снова системное устройство вывода (пустой id = «По умолчанию» в «Громкость приложений»).
+	public static string ResetApp(uint pid) {
+		var f = Factory();
+		int a = f.SetPersistedDefaultAudioEndpoint(pid, 0, 0, IntPtr.Zero);
+		int b = f.SetPersistedDefaultAudioEndpoint(pid, 0, 1, IntPtr.Zero);
+		string got; f.GetPersistedDefaultAudioEndpoint(pid, 0, 1, out got);
+		return "hr " + a + "/" + b + " now " + (string.IsNullOrEmpty(got) ? "по умолчанию" : got);
+	}
 }
 '@
 
@@ -110,6 +120,12 @@ function Set-SystemDefault([string]$match, [switch]$Capture) {
 	$d = $all | Where-Object { $_.Name -match $match } | Select-Object -First 1
 	if (-not $d) { throw "нет устройства: $match" }
 	"{0}: hr {1}" -f $d.Name, [AudioRoute]::SetDefault($d.Id)
+}
+
+function Set-StudioToDefault {
+	Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | ForEach-Object {
+		"{0} → по умолчанию: {1}" -f $_.Id, [AudioRoute]::ResetApp([uint32]$_.Id)
+	}
 }
 
 function Set-StudioToCable {
