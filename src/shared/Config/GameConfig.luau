@@ -731,6 +731,7 @@ GameConfig.RateLimits = {
 	Storage = 4,
 	Move = 4,
 	Rotate = 6,
+	Guide = 2, -- «Пропустить» мини-обучения (D104)
 	Steal = 4,
 	PvpAttack = 4, -- запросов удара в секунду (сама частота ударов — Battle.Player.AttackInterval)
 	Shop = 4, -- покупки Ловибумов (D55)

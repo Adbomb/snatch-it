@@ -35,6 +35,7 @@ local AnnounceService = require(Server.Services.AnnounceService)
 local CatchService = require(Server.Services.CatchService)
 local ThrowService = require(Server.Services.ThrowService)
 local TutorialService = require(Server.Services.TutorialService)
+local GuideService = require(Server.Services.GuideService)
 local VaultService = require(Server.Services.VaultService)
 local TimeService = require(Server.Services.TimeService)
 local DevTools = require(Server.Util.DevTools)
@@ -116,6 +117,7 @@ AnnounceService.Init() -- D74: объявления о редких этажах
 CatchService.Init() -- поимка «Ловибум» (D55): «Поймать» у существа → мини-игра → бой
 ThrowService.Init() -- D75: бросок вдаль
 TutorialService.Init(world) -- обязательное обучение новичка (D55)
+GuideService.Init(world) -- мини-обучение нового цикла (D104)
 IncomeService.Init()
 GymService.Init()
 TimeService.Init()

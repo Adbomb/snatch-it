@@ -103,6 +103,13 @@
   броска), поймано — закрытый Ловибум лежит, пока CatchMode = Hidden; свои броски — `pending` по времени
   отпускания, исход подставляется из CatchEffect; звуки — `GameConfig.Sounds.Lovibum`, пусто).
   `World/LovibumModel` — Part-версия из `Config/LovibumRigs` (Place одним BulkMoveTo, раскрытие когтей, SetLight).
+- Мини-обучение нового цикла D104 п.9: `Services/GuideService` + `Shared/GuideRules` (5 шагов: полоса → выстрел →
+  постамент → доход → магазин; шаг в `data.guide.step`, 0 — пройдено; назначается при загрузке только новым профилям
+  без монстров и без бросков). События: `ThrowService.OnGuide` (Board/Shot), `ItemRegistry.OnChanged` → Displayed,
+  `IncomeService.OnPaid(fn)` (теперь список подписчиков, им пользуется и TutorialService), `ShopService.OnOpened`.
+  Клиенту — `GuideChanged`, «Пропустить» — `GuideAction`. Панель — та же `TutorialController` (слой «Tutoriel»);
+  ScreenGui с атрибутом KeepOnAim не прячется на шкале прицела, спрятанные сценой броска слои помечены HiddenByThrow.
+  DevTools: «Guide <userId> <0…5>»; «Exhibit» выставляет монстра из рук, если он есть.
 - Обучение D55 (этап G): `Services/TutorialService` (шаги `TutorialRules`; личные существо и пёс в
   `World.Tutorial` с атрибутом TutorialOwner на `MapLayout.TutorialPoints()`; учебная поимка — `CatchService.BeginTutorial`;
   бой по сценарию на `BossService.BuildPersonal`; выдача — `ItemRegistry.CreateTutorial` (uid из профиля) → Carried;

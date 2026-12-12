@@ -129,6 +129,7 @@ local function refreshIncome(player: any)
 end
 
 -- Один такт начисления для списка игроков. Возвращает начисленное по игрокам (для тестов).
+local paidListeners: { (player: any, amount: number) -> () } = {}
 local ticks = 0
 local function tick(players: { any }): { [any]: number }
 	ticks += 1
@@ -141,9 +142,8 @@ local function tick(players: { any }): { [any]: number }
 			if coins then
 				player:SetAttribute("Coins", coins)
 				paid[player] = total
-				local onPaid = IncomeService.OnPaid
-				if onPaid then
-					onPaid(player, total) -- D55: первое начисление завершает обучение
+				for _, listener in paidListeners do
+					listener(player, total) -- D55 и D104: первое начисление двигает обучение
 				end
 				if ticks % SAVE_EVERY == 0 then
 					DataService.RequestSave(player)
@@ -154,8 +154,10 @@ local function tick(players: { any }): { [any]: number }
 	return paid
 end
 
--- После начисления игроку (задаёт TutorialService, D55).
-IncomeService.OnPaid = nil :: ((player: any, amount: number) -> ())?
+-- Подписка на начисление игроку (TutorialService D55, GuideService D104).
+function IncomeService.OnPaid(listener: (player: any, amount: number) -> ())
+	table.insert(paidListeners, listener)
+end
 
 function IncomeService.Init()
 	ItemRegistry.OnChanged(function(_uid, fromState, toState, entry)

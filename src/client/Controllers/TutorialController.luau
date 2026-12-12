@@ -1,3 +1,5 @@
+-- Мини-обучение нового цикла (D104 п.9): шаги присылает GuideService (GuideChanged: шаг, номер, текст, цель) — та же
+-- панель, линия и метка, плюс кнопка «Пропустить» (GuideAction "Skip"); пока оно идёт, старое обучение не показывается.
 -- Обучение новичка на клиенте (D55, Stud-UI): панель задачи слева сверху («Обучение · шаг N из 5» и что сделать;
 -- во время поимки её нет — там своя подсказка), жёлтая линия от игрока к цели (Beam) и метка над целью; шаг и цель
 -- присылает сервер (TutorialChanged) — клиент только показывает; после возрождения линия строится от нового
@@ -39,6 +41,7 @@ local gui: ScreenGui
 local panel: Frame
 local title: TextLabel
 local body: TextLabel
+local skipButton: GuiButton
 local beam: Beam? = nil
 local from: Attachment? = nil
 local to: Attachment? = nil
@@ -104,26 +107,44 @@ local function guide(target: Instance?)
 end
 
 local last: any = nil
+local lastGuide: any = nil -- D104: шаг мини-обучения (GuideChanged) или nil
 local fitPanel: () -> () -- размер панели по экрану и тексту (ниже)
 local reserve: () -> () -- место, занятое панелью слева сверху (ниже)
 
-local function render(payload: any)
-	last = payload
-	local step = payload and payload.step
-	local active = type(step) == "string" and step ~= "Done" and TEXTS[step] ~= nil
-	local catching = player:GetAttribute("Catching") ~= nil
+-- Что показать: мини-обучение D104 (если идёт) или старое D55.
+local function refresh()
+	local g = lastGuide
+	local useGuide = type(g) == "table" and type(g.text) == "string" and type(g.index) == "number"
+	local step = last and last.step
+	local active = useGuide or (type(step) == "string" and step ~= "Done" and TEXTS[step] ~= nil)
+	-- на экране поимки и в полёте (сцена броска спрятала слой) панели, линии и метки нет
+	local catching = player:GetAttribute("Catching") ~= nil or gui:GetAttribute("HiddenByThrow") == true
 	gui.Enabled = active and not catching
 	if not active or catching then
-		clearGuide() -- на экране поимки линии и метки нет (там свой прицел)
+		clearGuide()
 		reserve()
 		return
 	end
-	title.Text = ("Обучение · шаг %d из 5"):format(ORDER[step])
-	if body.Text ~= TEXTS[step] then
-		body.Text = TEXTS[step]
+	local text = if useGuide then g.text else TEXTS[step]
+	local target = if useGuide then g.target else last.target
+	title.Text = if useGuide
+		then ("Обучение · шаг %d из %d"):format(g.index, g.total or 5)
+		else ("Обучение · шаг %d из 5"):format(ORDER[step])
+	-- справа в строке заголовка — «Пропустить» (только мини-обучение)
+	skipButton.Visible = useGuide
+	local room = if useGuide then T.Skip.X + T.SkipGap else 0
+	title.Size = UDim2.new(1, -(24 + room), 0, T.TitleText + 6)
+	title.Position = UDim2.new(0.5, -room / 2, 0, 8 + T.TitleText / 2)
+	if body.Text ~= text then
+		body.Text = text
 		task.spawn(fitPanel)
 	end
-	guide(if typeof(payload.target) == "Instance" then payload.target else nil)
+	guide(if typeof(target) == "Instance" then target else nil)
+end
+
+local function render(payload: any)
+	last = payload
+	refresh()
 end
 
 -- Чужие учебные модели — невидимы и неактивны у меня: не твёрдые (существо по своему месту двигает CreatureController,
@@ -215,6 +236,8 @@ end
 function TutorialController.Init()
 	gui = UI.ScreenGui("Tutoriel", 9, { Menu = false, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets })
 	gui.Enabled = false
+	gui:SetAttribute("KeepOnAim", true) -- D104: шаг «Выстрели» виден и в пушке (ThrowController)
+	gui:GetAttributeChangedSignal("HiddenByThrow"):Connect(refresh)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	panel = Instance.new("Frame")
 	panel.Name = "Panneau"
@@ -236,6 +259,19 @@ function TutorialController.Init()
 		Color = T.Guide,
 		ZIndex = 6,
 	})
+	skipButton = UI.Button(box, {
+		Name = "Passer",
+		Theme = "gray",
+		Size = T.Skip,
+		Position = UDim2.new(1, -(T.Skip.X / 2 + 8), 0, 8 + T.TitleText / 2),
+		Text = "Пропустить",
+		TextSize = T.SkipText,
+		ZIndex = 7,
+	})
+	skipButton.Visible = false
+	Motion.BindButton(skipButton, 1.04, nil, function()
+		Remotes.Get(Remotes.Names.GuideAction):FireServer("Skip")
+	end)
 	body = UI.Text(box, "", {
 		Name = "Tache",
 		Font = "Bold",
@@ -249,20 +285,22 @@ function TutorialController.Init()
 	})
 	body.TextWrapped = true
 	Remotes.Get(Remotes.Names.TutorialChanged).OnClientEvent:Connect(render)
+	Remotes.Get(Remotes.Names.GuideChanged).OnClientEvent:Connect(function(payload)
+		lastGuide = payload
+		refresh()
+	end)
 	player:GetAttributeChangedSignal("Tutorial"):Connect(updateMenu)
 	HudLayout.Track(function()
 		task.defer(fitPanel) -- после пересчёта масштаба (BindResponsive); fitPanel сообщает и место для меню
 	end)
 	player:GetAttributeChangedSignal("DevViewport"):Connect(fitPanel)
-	player:GetAttributeChangedSignal("Catching"):Connect(function()
-		render(last)
-	end)
+	player:GetAttributeChangedSignal("Catching"):Connect(refresh)
 	task.defer(updateMenu)
 	-- новый персонаж (возрождение; первый вход, если шаг пришёл раньше персонажа) — линия от него заново
 	player.CharacterAdded:Connect(function(character)
 		from = nil
 		if character:WaitForChild("HumanoidRootPart", 10) and player.Character == character then
-			render(last)
+			refresh()
 		end
 	end)
 	for _, d in workspace:GetDescendants() do

@@ -1,7 +1,8 @@
 -- Вход и выход игрока: участок, профиль, гантель, музей, хранилище — в одном порядке для игры и серверных тестов
 -- (Main вызывает Join/Leave на PlayerAdded/PlayerRemoving, Server/Tests — для тестовых игроков с профилем в памяти).
 -- Зависит от CarryService, DataService, GymService, MuseumService, PlotService, InventoryService, TheftService, DefenseService,
--- VaultService, ShopService и TutorialService (D55), SettingsService (D80), RoofBossService (D101), Util/Notify, Util/Log.
+-- VaultService, ShopService и TutorialService (D55), SettingsService (D80), RoofBossService (D101), GuideService (D104),
+-- Util/Notify, Util/Log.
 
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -19,6 +20,7 @@ local VaultService = require(Server.Services.VaultService)
 local ShopService = require(Server.Services.ShopService)
 local SettingsService = require(Server.Services.SettingsService)
 local TutorialService = require(Server.Services.TutorialService)
+local GuideService = require(Server.Services.GuideService)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 
@@ -63,6 +65,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	ShopService.Sync(player) -- запас Ловибумов и доступность магазина (D55)
 	SettingsService.Sync(player) -- «Меньше вспышек» и «Меньше тряски» — атрибутами игрока (D80)
 	TutorialService.OnPlayerLoaded(player) -- обязательное обучение новичка (D55)
+	GuideService.OnPlayerLoaded(player, options and options.veteran) -- мини-обучение нового цикла (D104)
 	Notify.Send(
 		player,
 		("Ваш музей — участок %d (ищите табличку со своим именем)"):format(
@@ -80,6 +83,7 @@ function PlayerSession.Leave(player: Player)
 		{ "кража", TheftService.OnPlayerLeaving }, -- вор провалил, у ушедшего владельца — отменена (D46)
 		{ "защита", DefenseService.OnPlayerLeaving }, -- установленная защита убирается (не сохраняется, D37)
 		{ "обучение", TutorialService.OnPlayerLeaving }, -- учебные поимка, существо и пёс убираются (D55)
+		{ "мини-обучение", GuideService.OnPlayerLeaving }, -- D104
 		{ "руки", CarryService.OnPlayerRemoving },
 		{ "музей", MuseumService.UnloadMuseum },
 		{ "крыша", RoofBossService.Hide },

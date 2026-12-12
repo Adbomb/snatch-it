@@ -5036,6 +5036,67 @@ test(
 	end
 )
 test(
+	"D104 мини-обучение: новичок проходит 5 шагов по событиям игры (полоса, выстрел, постамент, доход, магазин); «Пропустить»; у опытных обучения нет",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideService = require(Server.Services.GuideService)
+		check(
+			DataService.GetData(A).guide.step == 0,
+			"у опытного профиля обучение не пройдено"
+		)
+		local S = TestPlayer.new("Тест_ученик")
+		S.UserId = A.UserId + 7400
+		ctx.track(S)
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local ok, err = pcall(function()
+			local data = DataService.GetData(S)
+			local function step(): any
+				return lastSent(S, Remotes.Names.GuideChanged)
+			end
+			check(data.guide.step == 1, "новичку не назначен шаг 1: " .. tostring(data.guide.step))
+			local s1 = step()
+			check(
+				s1 and s1.step == "Strip" and s1.index == 1 and s1.total == 5,
+				"клиенту не пришёл шаг 1"
+			)
+			check(
+				typeof(s1.target) == "Instance" and s1.target.Name == "GuideStrip",
+				"нет цели «полоса»"
+			)
+			-- бесплатный Бум: посадка на полосе (шаг 2) и выстрел (шаг 3) — тем же путём, что в игре
+			throwRolls(0.1, 0, 0.9)
+			local result = throwOnce(S, 1, "Boom", true)
+			check(result.zone == 1 and not result.sold, "Бум зоны 1 не поймал")
+			check(data.guide.step == 3, "после выстрела не шаг 3: " .. tostring(data.guide.step))
+			local s3 = step()
+			local plot = plotOf(S)
+			check(
+				s3 and s3.step == "Display" and s3.target == plot.showcases[1],
+				"цель шага 3 — не свободный постамент"
+			)
+			near(S, plot.showcases[1])
+			MuseumService.Handlers.Display(S, plot, 1)
+			check(data.guide.step == 4, "после постамента не шаг 4")
+			check(step().target == plot.showcases[1], "цель шага 4 — не свой экспонат")
+			ShopService.Handlers.Action(S, "Open") -- раньше шага 5 магазин обучение не завершает
+			check(data.guide.step == 4, "магазин на шаге 4 завершил обучение")
+			task.wait(0.6) -- ограничитель магазина
+			IncomeService.Handlers.Tick({ S })
+			check(data.guide.step == 5 and step().step == "Shop", "после дохода не шаг 5")
+			ShopService.Handlers.Action(S, "Open")
+			check(data.guide.step == 0 and step() == nil, "магазин не завершил обучение")
+			-- «Пропустить» с любого шага
+			GuideService.Set(S, 2)
+			GuideService.Handlers.Skip(S)
+			check(data.guide.step == 0 and step() == nil, "«Пропустить» не сработало")
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
 	"D103 старт новичка: обучение D55 выключено — новый профиль засчитан при загрузке; бесплатный Бум → монстр → доход → магазин открыт, Бум зоны 2 куплен; улучшение музея доступно",
 	function(A, _B, ctx)
 		ensureDay()

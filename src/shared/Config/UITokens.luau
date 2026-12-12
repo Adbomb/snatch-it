@@ -756,6 +756,10 @@ UITokens.Tutorial = {
 	GuideWidth = 0.35,
 	GuideTransparency = 0.25,
 	Marker = 56,
+	-- D104: «Пропустить» мини-обучения — справа в строке заголовка панели
+	Skip = Vector2.new(124, 30),
+	SkipGap = 8,
+	SkipText = 16,
 }
 
 UITokens.Pvp = {

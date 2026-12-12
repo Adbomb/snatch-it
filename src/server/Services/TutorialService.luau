@@ -483,7 +483,7 @@ function TutorialService.Init(world: Instance)
 		end
 	end
 	-- первое начисление дохода за стартовое существо — обучение пройдено
-	IncomeService.OnPaid = function(player: any, amount: number)
+	IncomeService.OnPaid(function(player: any, amount: number)
 		if amount <= 0 or not active(player) then
 			return
 		end
@@ -499,7 +499,7 @@ function TutorialService.Init(world: Instance)
 				)
 			end
 		end
-	end
+	end)
 	NightService.IsExempt = function(player: any): boolean
 		return player:GetAttribute("Tutorial") ~= nil
 	end

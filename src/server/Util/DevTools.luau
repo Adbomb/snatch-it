@@ -181,6 +181,7 @@ function DevTools.Init()
 	-- "GiveDefense <userId> <вид> <сколько> [уровень музея]" | "Exhibit <userId> <место> [предмет]" |
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
+	-- D104: "Guide <userId> <0…5>" (шаг мини-обучения) |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет>" |
@@ -312,7 +313,8 @@ function DevTools.Init()
 			elseif command == "Exhibit" then
 				-- подготовка проверки краж (D48-C, ТЗ «D49 — финальное тестирование»): экспонат на место slot тем же
 				-- путём, что в игре — предмет на карте у игрока → «Поднять» → «Выставить» (обработчики подсказок, все
-				-- проверки сервера: владелец, открытое место, фаза дня, расстояние). Игрока переносит к постаменту.
+				-- проверки сервера: владелец, открытое место, фаза дня, расстояние). Игрока переносит к постаменту. Если в
+				-- руках уже монстр (после броска, D104) — выставляется он, нового предмета нет.
 				local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 				local slot = tonumber(words[3])
 				local Server = ServerScriptService.Server
@@ -329,6 +331,14 @@ function DevTools.Init()
 				local ItemFactory = require(Server.Util.ItemFactory)
 				local stand = showcase.CFrame * CFrame.new(0, 0, -5)
 				root.CFrame = CFrame.lookAt(stand.Position, showcase.Position)
+				local carried = ItemRegistry.GetCarriedBy(player)
+				if carried then
+					MuseumService.Handlers.Display(player, plot, slot)
+					local shown = ItemRegistry.Get(carried)
+					return if shown and shown.state == "Displayed"
+						then ("из рук на месте %d"):format(slot)
+						else "не выставлено: " .. tostring(shown and shown.state)
+				end
 				local items = workspace:FindFirstChild("__DevItems") or Instance.new("Folder")
 				items.Name = "__DevItems"
 				items.Archivable = false
@@ -635,6 +645,18 @@ function DevTools.Init()
 					("%s %s %s %d"):format(itemId, mode, words[5] or "0", os.clock() * 1000)
 				)
 				return "сцена: " .. itemId .. " " .. mode
+			elseif command == "Guide" then
+				-- D104 (только Studio): «Guide <userId> <0…5>» — шаг мини-обучения (0 — пройдено), для проверки и кадров
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local step = tonumber(words[3])
+				local GuideService = require(ServerScriptService.Server.Services.GuideService)
+				if not player or not step or not GuideService.Set(player, step) then
+					return "нет игрока или шаг не 0…5"
+				end
+				return "шаг " .. step
 			elseif command == "Strength" then
 				-- проверка капкана и нокаута на трёх клиентах (D53): сила игрока — урон в PvP. Только в локальном
 				-- Studio: в опубликованной игре DevTools не создаётся, и команда сама проверяет Studio ещё раз.

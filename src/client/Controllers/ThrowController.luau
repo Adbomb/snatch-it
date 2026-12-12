@@ -661,6 +661,9 @@ local function getControls(): any
 	return controls or nil
 end
 
+-- Прячет интерфейс на сцену броска и возвращает его. keepTouch — шкала прицела: остаются джойстик и слои с атрибутом
+-- KeepOnAim (панель мини-обучения D104: «Выстрели — Бум бесплатный»). Спрятанный слой помечен атрибутом
+-- HiddenByThrow — его владелец не включает слой сам, пока метка стоит.
 local function hideInterface(hide: boolean, keepTouch: boolean?)
 	local gui = player:FindFirstChildOfClass("PlayerGui")
 	if not gui then
@@ -668,16 +671,19 @@ local function hideInterface(hide: boolean, keepTouch: boolean?)
 	end
 	if hide then
 		for _, layer in gui:GetChildren() do
-			local touch = keepTouch and layer.Name == "TouchGui" -- на шкале джойстик нужен: движение — отмена
-			if layer:IsA("LayerCollector") and layer ~= ThrowHud.Gui() and layer.Enabled and not touch then
+			-- на шкале джойстик нужен: движение — отмена
+			local keep = keepTouch and (layer.Name == "TouchGui" or layer:GetAttribute("KeepOnAim") == true)
+			if layer:IsA("LayerCollector") and layer ~= ThrowHud.Gui() and layer.Enabled and not keep then
 				hidden[layer] = true
 				layer.Enabled = false
+				layer:SetAttribute("HiddenByThrow", true)
 			end
 		end
 	else
 		for layer in hidden do
 			if layer.Parent then
 				layer.Enabled = true
+				layer:SetAttribute("HiddenByThrow", nil)
 			end
 		end
 		table.clear(hidden)

@@ -77,6 +77,8 @@ local ThrowService = {}
 ThrowService.Random = nil :: (() -> number)?
 ThrowService.Scale = nil :: { period: number, phase: number }?
 ThrowService.ForceItem = nil :: string?
+-- Посадка в пушку («Board») и выстрел («Shot») — для мини-обучения (задаёт GuideService, D104).
+ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
 ThrowService.ForceRarity = nil :: string?
 ThrowService.ForceLand = nil :: number?
 
@@ -315,6 +317,10 @@ function ThrowService.Board(player: any): boolean
 	root.Anchored = true
 	MoveGuard.Pin(player)
 	player:SetAttribute("InCannon", true)
+	local onGuide = ThrowService.OnGuide
+	if onGuide then
+		onGuide(player, "Board")
+	end
 	return true
 end
 
@@ -361,6 +367,10 @@ local function launch(player: any, zone: number, depth: number, landing: { [stri
 	flights[player] = { plan = plan, at = now(), root = root, anchored = seat.anchored }
 	player:SetAttribute("InCannon", nil)
 	player:SetAttribute("InFlight", true)
+	local onGuide = ThrowService.OnGuide
+	if onGuide then
+		onGuide(player, "Shot")
+	end
 	root.CFrame = FlightPath.PoseAt(plan, 0)
 	return {
 		cannon = model, -- пушка (у всех — откат, кольца, дым у дула)
