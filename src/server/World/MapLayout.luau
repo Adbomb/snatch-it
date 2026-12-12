@@ -203,8 +203,11 @@ MapLayout.PylonX = 86 -- светящиеся столбики на границ
 MapLayout.Lane = { 48, 66 }
 MapLayout.LaneHeight = { 1.1, 7 }
 MapLayout.SafeLabel = Vector2.new(54, 6) -- надпись «БЕЗОПАСНАЯ ЗОНА» на траве у входа в коридор
--- Ночной барьер (D41): сплошная стена во всю ширину коридора на входе в опасную зону, только ночью.
-MapLayout.Barrier = { height = 28, thickness = 1 }
+-- Ночной барьер (D41): сплошная стена во всю ширину коридора на входе в опасную зону, только ночью. height — высота
+-- стены, которая не пускает (её края уходят в стены каньона, невидима). Видимое полотно (D104: не уходит краями в
+-- стены) — по проёму: шириной 2 × (ZoneHalfWidth − inset), высотой curtainHeight. Замер 2026-12-12: внутренние грани
+-- стен каньона зоны 1 у входа — x = ±40, их верх — 24.3 (полотно до 24.1).
+MapLayout.Barrier = { height = 28, thickness = 1, inset = 0.1, curtainHeight = 24 }
 local ZONES_START = 0
 local ZONE_COUNT = #GameConfig.Zones
 local STARTS: { number } = {} -- мировая z входа в зону; [ZONE_COUNT + 1] — конец трассы

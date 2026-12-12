@@ -143,8 +143,9 @@ function NightService.BuildBarrier(): Model
 	local model = Instance.new("Model")
 	model.Name = "NightBarrier"
 
-	-- Стена: невидимая деталь, которая не пускает, с «занавесом» — градиент цвета поля на обеих сторонах (плотнее у
-	-- земли, тает кверху) — и мерцающие соты ForceField поверх: цельное силовое поле, а не рамка.
+	-- Стена: невидимая деталь, которая не пускает (краями в стенах каньона — щели нет). Видимое — отдельно, по
+	-- проёму (D104): «занавес» — градиент цвета поля на обеих сторонах (плотнее у земли, тает кверху) — и мерцающие
+	-- соты ForceField поверх: цельное силовое поле, а не рамка.
 	local wall = Instance.new("Part")
 	wall.Name = "Wall"
 	wall.Anchored = true
@@ -156,6 +157,18 @@ function NightService.BuildBarrier(): Model
 	wall.CollisionGroup = CharacterGroups.NightBarrier -- ученик (группа Student_<участок>) проходит, D55
 	wall.CFrame = CFrame.new(0, MapLayout.Heights.Ground + cfg.height / 2 - 0.5, z)
 	wall.Parent = model
+	local visibleWidth = (MapLayout.ZoneHalfWidth - cfg.inset) * 2
+	local screen = Instance.new("Part")
+	screen.Name = "Screen"
+	screen.Anchored = true
+	screen.CanCollide = false
+	screen.CanQuery = false
+	screen.CanTouch = false
+	screen.CastShadow = false
+	screen.Transparency = 1
+	screen.Size = Vector3.new(visibleWidth, cfg.curtainHeight, cfg.thickness)
+	screen.CFrame = CFrame.new(0, MapLayout.Heights.Ground + cfg.curtainHeight / 2, z)
+	screen.Parent = model
 	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
 		local curtain = Instance.new("SurfaceGui")
 		curtain.Name = "Curtain"
@@ -164,7 +177,7 @@ function NightService.BuildBarrier(): Model
 		curtain.PixelsPerStud = 4
 		curtain.LightInfluence = 0
 		curtain.Brightness = 1.6
-		curtain.Parent = wall
+		curtain.Parent = screen
 		local fill = Instance.new("Frame")
 		fill.BorderSizePixel = 0
 		fill.Size = UDim2.fromScale(1, 1)
@@ -189,8 +202,8 @@ function NightService.BuildBarrier(): Model
 	shimmer.CastShadow = false
 	shimmer.Material = Enum.Material.ForceField -- мерцающие соты, анимирует движок
 	shimmer.Color = Color3.fromHex("9C80FF")
-	shimmer.Size = wall.Size + Vector3.new(0, 0, 0.4)
-	shimmer.CFrame = wall.CFrame
+	shimmer.Size = screen.Size + Vector3.new(0, 0, 0.4)
+	shimmer.CFrame = screen.CFrame
 	shimmer.Parent = model
 
 	local glow = Instance.new("Part")
@@ -201,7 +214,7 @@ function NightService.BuildBarrier(): Model
 	glow.CastShadow = false
 	glow.Material = Enum.Material.Neon
 	glow.Color = Color3.fromHex("B49BFF")
-	glow.Size = Vector3.new(width - 2.4, 0.3, cfg.thickness + 0.6)
+	glow.Size = Vector3.new(visibleWidth - 0.4, 0.3, cfg.thickness + 0.6)
 	glow.CFrame = CFrame.new(0, MapLayout.Heights.Ground + 0.15, z) -- на свесе травы над обрывом (D75)
 	glow.Parent = model
 
