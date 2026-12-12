@@ -410,7 +410,8 @@ local function buildShops(parent: Instance)
 end
 
 local function buildSpawn(parent: Instance)
-	-- Точка появления игроков лицом к музеям. Своя SpawnLocation; чужие выключает Main (только в Play).
+	-- Точка появления игроков лицом к уровням (D104: к обрыву и полосе броска, -Z; было — к музеям). Своя
+	-- SpawnLocation; чужие выключает Main (только в Play).
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "FieldSpawn"
 	spawn.Anchored = true
@@ -418,7 +419,7 @@ local function buildSpawn(parent: Instance)
 	spawn.Duration = 0
 	spawn.Size = MapLayout.Spawn.size
 	local center = MapLayout.Spawn.position + Vector3.new(0, MapLayout.Spawn.size.Y / 2, 0)
-	spawn.CFrame = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
+	spawn.CFrame = CFrame.lookAt(center, center + Vector3.new(0, 0, -1))
 	spawn.Transparency = 1 -- видна площадка вокруг
 	local decal = spawn:FindFirstChildOfClass("Decal")
 	if decal then
