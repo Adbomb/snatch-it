@@ -4,10 +4,13 @@
 -- откат ствола и возврат, цветные кольца у дула (восьмигранные, из кубиков — как ствол), дым кубиками, искры.
 -- Ствол и стрелка двигаются только у клиента (PivotTo модели «Barrel», стрелка «Needle» — от вложения «Dial»
 -- циферблата; World/Models/Cannon на сервере). Числа — Config/Throw (Cannon.Show), звук выстрела у чужих пушек —
--- Sounds.Capture.Launch (свой играет ThrowController в миксе показа).
+-- Sounds.Capture.Launch (свой играет ThrowController в миксе показа). Только Studio: атрибут игрока DevShotSound
+-- («rbxassetid://…») — звук выстрела на пробу (звуковой отчёт кандидатов, правка владельца 2026-12-12), громкость своего.
 -- Зависит от Shared/ThrowRules, Config/GameConfig.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
@@ -235,10 +238,15 @@ function CannonShot.Fire(
 	end
 	if soundParent then
 		local id = GameConfig.Sounds.Capture.Launch
+		local volume = (GameConfig.Sounds.CaptureVolume :: any).Launch * S.OtherVolume
+		local trial = if RunService:IsStudio() then Players.LocalPlayer:GetAttribute("DevShotSound") else nil
+		if type(trial) == "string" and trial ~= "" then
+			id, volume = trial, (GameConfig.Sounds.CaptureVolume :: any).Launch
+		end
 		if type(id) == "string" and id ~= "" then
 			local snd = Instance.new("Sound")
 			snd.SoundId = id
-			snd.Volume = (GameConfig.Sounds.CaptureVolume :: any).Launch * S.OtherVolume
+			snd.Volume = volume
 			snd.RollOffMaxDistance = 220
 			snd.Parent = soundParent
 			snd:Play()

@@ -2,7 +2,8 @@
 -- прямые — «как супергерой». Корень ставит сервер (лёжа головой к дулу, в полёте — головой по ходу, лицом вниз);
 -- здесь только суставы (Transform у Motor6D или AnimationConstraint) каждый шаг физики поверх обычной анимации, с
 -- плавным входом. Работает и у своего персонажа, и у чужих (поза не передаётся по сети — каждый клиент ставит сам).
--- R15 — полная поза, R6 — руки и голова. Ни от чего не зависит.
+-- R15 — полная поза, R6 — руки и голова. Вторая поза — «Hold» (D101 шаг 10): после приземления игрок стоит и держит
+-- Ловибум перед грудью двумя руками — к нему бежит монстр, в нём раскрытие и втягивание. Ни от чего не зависит.
 
 local RunService = game:GetService("RunService")
 
@@ -31,6 +32,19 @@ local R6: Pose = {
 	Neck = Vector3.new(30, 0, 0),
 }
 
+-- Стоя с Ловибумом перед грудью (Hold): руки вперёд и вниз, чуть согнуты, кисти по бокам шара — шар на уровне груди
+-- и живота, лицо открыто (на руках выше плеч Ловибум размера показа закрывал голову).
+local HOLD_R15: Pose = {
+	RightShoulder = Vector3.new(48, 0, 12),
+	LeftShoulder = Vector3.new(48, 0, -12),
+	RightElbow = Vector3.new(24, 0, 0),
+	LeftElbow = Vector3.new(24, 0, 0),
+}
+local HOLD_R6: Pose = {
+	["Right Shoulder"] = Vector3.new(0, 0, 55),
+	["Left Shoulder"] = Vector3.new(0, 0, -55),
+}
+
 local FADE = 0.18 -- секунды входа позы
 
 export type Handle = {
@@ -38,15 +52,17 @@ export type Handle = {
 	Stop: (self: Handle) -> (),
 }
 
--- Начать позу полёта. nil — у персонажа нет суставов.
-function FlightPose.Start(character: Model): Handle?
+-- Начать позу: kind «Fly» (по умолчанию — ствол и полёт) или «Hold» (стоя с Ловибумом). nil — у персонажа нет
+-- суставов.
+function FlightPose.Start(character: Model, kind: string?): Handle?
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root or not root:IsA("BasePart") then
 		return nil
 	end
 	local r15 = humanoid.RigType == Enum.HumanoidRigType.R15
-	local pose = if r15 then R15 else R6
+	local hold = kind == "Hold"
+	local pose = if hold then (if r15 then HOLD_R15 else HOLD_R6) elseif r15 then R15 else R6
 	local motors: { [string]: any } = {}
 	for _, d in character:GetDescendants() do
 		if (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) and pose[d.Name] then
@@ -66,10 +82,16 @@ function FlightPose.Start(character: Model): Handle?
 	end)
 
 	local handle = {} :: any
-	-- Где Ловибум: между ладонями, чуть дальше их по рукам (к макушке), «вверх» — от спины.
+	-- Где Ловибум: в полёте — между ладонями, чуть дальше их по рукам (к макушке), «вверх» — от спины; стоя (Hold) —
+	-- между ладонями чуть впереди них, «вверх» — к небу.
 	function handle:Hold(): CFrame?
 		if not (right and left and right:IsA("BasePart") and left:IsA("BasePart")) then
 			return nil
+		end
+		if hold then
+			local cf = (root :: BasePart).CFrame
+			local at = (right.Position + left.Position) / 2 + cf.LookVector * (if r15 then 0.45 else 0.9)
+			return CFrame.lookAt(at, at + cf.LookVector)
 		end
 		local up = (root :: BasePart).CFrame.UpVector -- вдоль корпуса к голове (по ходу полёта)
 		local mid = (right.Position + left.Position) / 2

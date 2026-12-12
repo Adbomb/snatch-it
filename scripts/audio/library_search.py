@@ -73,6 +73,11 @@ TARGETS = {
                                  "crumble"], "len": (0.3, 4.0), "type": "SoundEffect"},
     "P_crack_thud": {"words": ["ground impact", "thud", "heavy impact", "slam ground", "boom impact", "body slam"],
                      "len": (0.2, 3.0), "type": "SoundEffect"},
+    # звук выстрела пушки (D101, правка владельца 2026-12-12): цирковой «хлопок» / конфетти-пушка, не военный взрыв
+    "C_cannon_pop": {"words": ["cork pop", "champagne cork", "party popper", "confetti", "confetti cannon",
+                               "pop gun", "toy gun", "cartoon pop", "cartoon cannon", "air cannon", "popgun",
+                               "circus", "cannon", "air burst", "pneumatic"], "len": (0.1, 3.0),
+                     "type": "SoundEffect"},
 }
 
 

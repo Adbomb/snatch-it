@@ -792,6 +792,13 @@ end
 
 local function placeBall(cf: CFrame, open: number, scale: number, squash: Vector3?)
 	if ball then
+		-- D101 шаг 10: после удара Ловибум в руках игрока — сцена ставит его на землю в D79.hands.rest, здесь он
+		-- переносится в ладони (сдвиг сохраняет качания и рывки сцены) и вырастает до размера показа
+		local h = D79.hands
+		if h then
+			scale = 1 + (scale - 1) * math.clamp((clock - h.since) / CannonShow.HoldGrow, 0, 1)
+			cf += D79.ballLift(h.rest, scale)
+		end
 		LovibumModel.Place(ball, cf, open, scale, nil, squash)
 	end
 end
@@ -1023,6 +1030,7 @@ local function restore()
 	stateAt = clock
 	armed = false -- новая шкала — только после выхода из пушки и новой посадки
 	D79.flyer = nil
+	D79.hands, D79.landAt, D79.landDir = nil, nil, nil
 	if pose then
 		pose:Stop()
 		pose = nil
@@ -1170,7 +1178,7 @@ end
 -- ── сцены ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 -- Ловибум в ладонях (поза полёта): обычного размера, «верх» — к небу.
 function D79.holdBall()
-	local hold = pose and pose:Hold()
+	local hold = not D79.hands and pose and pose:Hold() -- после удара Ловибум ставит сцена (D79.hands)
 	if hold then
 		local rig = LovibumRigs.Types[ballKind]
 		placeBall(hold * CFrame.new(0, -(if rig then rig.Size.Y else 1.3) / 2, 0), 0, 1)
@@ -1486,9 +1494,13 @@ function D79.startShot(c: any)
 	local landing = if type(r.landing) == "table" then r.landing else {}
 	local plan = ThrowPath.Plan(c.from, c.impact, c.rest, c.stand, landing.arc, landing.bounce)
 	local way = Vector3.new(c.rest.X - c.from.X, 0, c.rest.Z - c.from.Z)
-	local ahead = (if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)) * CannonShow.Ahead
+	local dir = if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
+	-- D101 шаг 10: Ловибум остаётся в руках — место сцены на земле перед игроком (к монстру его повернёт бег глазами)
+	local ahead = dir * CannonShow.HoldReach
 	local rig = LovibumRigs.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2
+	D79.landAt = c.rest -- земля под игроком в месте покоя
+	D79.landDir = dir
 	local at = if type(r.at) == "number" then r.at else workspace:GetServerTimeNow()
 	scene = {
 		name = "Flight",
@@ -1514,14 +1526,19 @@ function D79.startShot(c: any)
 	ghost(carrier)
 	carrier.Parent = effects()
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	a0.Position, a1.Position = Vector3.new(0, 0.9, 0), Vector3.new(0, -0.9, 0)
+	-- след тоньше и прозрачнее у тела (правка 2026-12-12): камера в три четверти не теряет силуэт с Ловибумом
+	a0.Position, a1.Position = Vector3.new(0, 0.55, 0), Vector3.new(0, -0.55, 0)
 	a0.Parent, a1.Parent = carrier, carrier
 	local trail = Instance.new("Trail")
 	trail.Attachment0, trail.Attachment1 = a0, a1
 	trail.Lifetime = 0.45
-	trail.LightEmission = 1
+	trail.LightEmission = 0.6
 	trail.Color = ColorSequence.new(Color3.new(1, 1, 1))
-	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.7),
+		NumberSequenceKeypoint.new(0.25, 0.45),
+		NumberSequenceKeypoint.new(1, 1),
+	})
 	trail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
 	trail.Parent = carrier
 	scene.trail = carrier
@@ -1540,10 +1557,77 @@ function STEPS.Shot(dt: number, s: any)
 		ThrowHud.HideAim()
 	end
 	if result and type(result.cannon) == "table" then
-		sound("Launch") -- вылет — в миг выстрела
+		D79.launchSound() -- вылет — в миг выстрела
 		ThrowHud.HideAim()
 		D79.startShot(result.cannon)
 	end
+end
+
+-- Старт погони (правка владельца 2026-12-12): первые StartTime с камера идёт от точки над и за стволом к погоне chase
+-- и, пока она ближе StartReach к дулу по горизонтали, держится не ниже верха пушки + StartClear — сквозь ствол и
+-- кольца не проходит. Пушка — своя (от неё начат полёт), её верх запоминается в s.cannonTop.
+-- Звук вылета своего выстрела. Только Studio: атрибут игрока DevShotSound («rbxassetid://…») — звук на пробу той же
+-- громкости (звуковой отчёт кандидатов, правка владельца 2026-12-12; чужим — World/CannonShot).
+function D79.launchSound()
+	local trial = if RunService:IsStudio() then player:GetAttribute("DevShotSound") else nil
+	if type(trial) ~= "string" or trial == "" then
+		sound("Launch")
+		return
+	end
+	local copy = makeSound("Launch", trial)
+	copy:Play()
+	Debris:AddItem(copy, 10)
+end
+
+-- Курс полёта (единичный, с наклоном дуги): из скорости пути; если стоит — прежний, по умолчанию — вдоль трассы (−z).
+function D79.course(vel: Vector3, was: Vector3?): Vector3
+	if vel.Magnitude > 1 and Vector3.new(vel.X, 0, vel.Z).Magnitude > 0.1 then
+		return vel.Unit
+	end
+	return was or Vector3.new(0, 0, -1)
+end
+
+-- Смещение камеры погони в осях тела летящего (правка 2026-12-12): x — вправо от курса, y — от спины (перпендикуляр
+-- к курсу, к небу), z — назад по курсу с наклоном дуги. В осях мира «вбок» и «вверх» на косом и падающем полёте
+-- уходили «за спину» и даже под живот — корпус закрывал руки с Ловибумом.
+function D79.alongCourse(offset: Vector3, course: Vector3): Vector3
+	local right = course:Cross(Vector3.yAxis).Unit
+	local up = right:Cross(course)
+	return right * offset.X + up * offset.Y - course * offset.Z
+end
+
+-- Размер своего аватара для камеры погони (правка 2026-12-12): от головы до стопы ÷ CannonShow.BodyNorm (обычный R15),
+-- в пределах BodyMin…BodyMax — большой аватар не заслоняет кадр ногами, маленький не теряется вдали.
+function D79.bodyScale(): number
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	local foot = character and (character:FindFirstChild("LeftFoot") or character:FindFirstChild("Left Leg"))
+	if not (head and head:IsA("BasePart") and foot and foot:IsA("BasePart")) then
+		return 1
+	end
+	local d = (head.Position - foot.Position).Magnitude
+	return math.clamp(d / CannonShow.BodyNorm, CannonShow.BodyMin, CannonShow.BodyMax)
+end
+
+function D79.chaseStart(s: any, chase: Vector3): Vector3
+	local model = D79.ownCannon()
+	if not model then
+		return chase
+	end
+	if not s.cannonTop then
+		local cf, size = model:GetBoundingBox()
+		s.cannonTop = cf.Position.Y + size.Y / 2
+		s.startEye = model.WorldPivot * CannonShow.StartEye
+	end
+	local w = smooth(s.t / CannonShow.StartTime)
+	local target = s.startEye:Lerp(chase, w)
+	-- пружина отстаёт: проверка — по её нынешнему месту и по цели
+	local near = Vector3.new(target.X - s.from.X, 0, target.Z - s.from.Z).Magnitude < CannonShow.StartReach
+		or Vector3.new(eye.value.X - s.from.X, 0, eye.value.Z - s.from.Z).Magnitude < CannonShow.StartReach
+	if near then
+		target = Vector3.new(target.X, math.max(target.Y, s.cannonTop + CannonShow.StartClear), target.Z)
+	end
+	return target
 end
 
 -- Полёт: погоня на пружинах, удача, смена зон.
@@ -1557,18 +1641,26 @@ function STEPS.Flight(dt: number, s: any)
 	if s.trail then
 		s.trail.CFrame = CFrame.new(at)
 	end
-	-- камера: чем ближе к концу — тем ниже и ближе
+	-- камера: три четверти за игроком (CannonShow.ChaseEye); чем ближе к концу — тем ниже и ближе
 	local late = smooth((u - 0.8) / 0.2)
-	local back = CannonShow.ChaseEye:Lerp(C.SideEye, late)
+	s.body = s.body or D79.bodyScale()
+	-- упреждение (правка 2026-12-12): пружина отстаёт от цели на 2v/k — без него камера на быстром полёте висит в 10+
+	-- стадах прямо позади, и три четверти ChaseEye не видны
+	local vel = (ThrowPath.PoseAt(s.plan, s.t + 0.05).Position - at) / 0.05
+	s.course = D79.course(vel, s.course)
+	local back = D79.alongCourse(CannonShow.ChaseEye * s.body, s.course):Lerp(C.SideEye, late)
 	eye.speed = mix(6, 13, smooth(s.t / 0.6))
 	roll = math.sin(s.t * 1.4) * C.Bank * (1 - late)
+	local chase = D79.chaseStart(s, at + back + vel * (2 / eye.speed))
 	-- над безопасной зоной камера не ниже верха полосы броска (иначе низкая короткая дуга уводит её в край обрыва)
-	local chase = at + back
 	local edge = ThrowPath.Edge()
 	if edge and chase.Z > edge.z0 - C.EdgeGap then
 		chase = Vector3.new(chase.X, math.max(chase.Y, edge.top + C.EdgeClear), chase.Z)
 	end
-	aimCamera(dt, chase, at + CannonShow.ChaseLook:Lerp(C.SideLook, late), C.ChaseFov)
+	local lookAt = at
+		+ D79.alongCourse(CannonShow.ChaseLook * s.body, s.course):Lerp(C.SideLook, late)
+		+ vel * (2 / look.speed)
+	aimCamera(dt, chase, lookAt, mix(CannonShow.ChaseFov, C.ChaseFov, late))
 	local index = ThrowPath.ZoneAt(at.Z) or 1
 	local zone = GameConfig.Zones[index]
 	local changed = index ~= lastZone
@@ -1617,9 +1709,59 @@ function STEPS.Flight(dt: number, s: any)
 	end
 end
 
+-- Сдвиг Ловибума с земли rest (низ шара) в ладони игрока (поза Hold) при размере scale; без рук — ноль.
+function D79.ballLift(rest: Vector3, scale: number): Vector3
+	local hold = D79.hands and pose and pose:Hold()
+	if not hold then
+		return Vector3.zero
+	end
+	local rig = LovibumRigs.Types[ballKind]
+	local half = (if rig then rig.Size.Y else 1.3) * scale / 2
+	return hold.Position - Vector3.new(0, half, 0) - rest
+end
+
+-- Конец полёта (D101 шаг 10): поза полёта сменяется стойкой с Ловибумом в руках; сцена ставит Ловибум в D79.hands.rest
+-- (земля перед игроком), placeBall переносит его в ладони.
+function D79.holdAfterFlight()
+	if pose then
+		pose:Stop()
+		pose = nil
+	end
+	local character = player.Character
+	pose = if character then FlightPose.Start(character, "Hold") else nil
+	if not (pose and D79.landAt) then
+		return
+	end
+	D79.hands = {
+		rest = D79.landAt + (D79.landDir or Vector3.new(0, 0, -1)) * CannonShow.HoldReach,
+		since = clock,
+		face = nil,
+		faced = true,
+	}
+end
+
+-- Поворот игрока к монстру (один раз, когда сервер уже не ведёт корень): лицом к D79.hands.face.
+function D79.faceHands(root: BasePart?)
+	local h = D79.hands
+	if not (h and h.face and not h.faced and root and not D79.flyer) then
+		return
+	end
+	h.faced = true
+	local p = root.Position
+	root.CFrame = CFrame.lookAt(p, p + h.face)
+	root.AssemblyLinearVelocity = Vector3.zero
+end
+
 -- Ловибум после удара в момент t сцены: докатывается от точки удара до места покоя и замирает. Возвращает точку на
 -- земле под ним.
 function D79.slideBall(s: any, t: number): Vector3
+	if D79.hands then -- D101 шаг 10: Ловибум в руках игрока, не катится
+		placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
+		if s.trail then
+			s.trail.CFrame = CFrame.new(s.rest + Vector3.new(0, 1, 0))
+		end
+		return s.rest
+	end
 	local k = easeOut(t / Show.Slide)
 	local ground = s.floor:Lerp(s.rest, k)
 	-- отскок — сила от сервера (landing.bounce); катится в сторону отката
@@ -2285,6 +2427,13 @@ function STEPS.Pov(dt: number, s: any)
 		if edge and math.abs(s.rest.X + away.X * length) > edge.halfX - D79.Eyes.WallGap then
 			away = Vector3.new(-away.X, 0, away.Z) -- у стены каньона — с другой стороны
 		end
+		-- D101 шаг 10: в чёрном кадре игрок поворачивается к монстру, Ловибум в руках — между ними
+		if D79.hands and D79.landAt then
+			s.rest = D79.landAt + away * CannonShow.HoldReach
+			D79.hands.rest = s.rest
+			D79.hands.face = away
+			D79.hands.faced = false
+		end
 		s.runFrom = s.rest + away * length
 		s.runDir = -away
 		s.runLength = speed * tier.Run
@@ -2306,7 +2455,8 @@ function STEPS.Pov(dt: number, s: any)
 	if s.gait then
 		D79.CreatureAnim.StepGait(s.gait, s.rig, "Flee", true, s.speed, dt, s.rate)
 	end
-	local target = ground + Vector3.new(0, s.ballHeight * 0.5, 0) -- Ловибум — в середине кадра
+	-- Ловибум — в середине кадра (у игрока в руках — выше земли)
+	local target = ground + Vector3.new(0, s.ballHeight * 0.5, 0) + D79.ballLift(ground, Show.LovibumScale)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = view:Camera(rootCf, s.gait, s.t, target) * D79.Grade.ShakeCFrame()
@@ -2581,7 +2731,9 @@ end
 -- Точка «внутри» Ловибума: туда влетает существо и оттуда бьёт луч.
 local function coreOf(rest: Vector3): Vector3
 	local rig = LovibumRigs.Types[ballKind]
-	return rest + Vector3.new(0, (if rig then rig.Size.Y else 1.3) * Show.LovibumScale * 0.55, 0)
+	return rest
+		+ Vector3.new(0, (if rig then rig.Size.Y else 1.3) * Show.LovibumScale * 0.55, 0)
+		+ D79.ballLift(rest, Show.LovibumScale)
 end
 
 -- Финальный рывок (общий для всех уровней): u 0…1. Сплющивание перед прыжком → отрыв и вытягивание вверх →
@@ -3667,11 +3819,11 @@ local function step(dt: number)
 		else
 			D79.flyer = nil
 		end
-		if flyer.t >= flyer.plan.flight and pose then
-			pose:Stop()
-			pose = nil
+		if flyer.t >= flyer.plan.flight and pose and not D79.hands then
+			D79.holdAfterFlight()
 		end
 	end
+	D79.faceHands(own)
 	if scene then
 		STEPS[scene.name](sdt, scene)
 		ThrowHud.Update(dt)
