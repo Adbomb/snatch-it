@@ -1,7 +1,8 @@
 -- Окно «Инвентарь» (D46, Stud-UI D20, вид — D50): все предметы игрока компактными карточками — 3D-превью (копия
 -- модели из ReplicatedStorage.ItemPreviews) на мягком фоне цвета редкости, редкость, название, доход в секунду,
--- локация происхождения, статус («В музее · место N» или «В инвентаре»), повторы одного предмета — «×N». Карточка —
--- тёмная подложка со скруглением и тонкой рамкой цвета редкости (D50: вместо толстой чёрной рамки Stud-UI).
+-- локация происхождения, статус («В музее · место N» или «В инвентаре»), повторы одного вида той же редкости в
+-- инвентаре — стопка «×N» (у выставленных — без бейджа, D104 п.12). Карточка — тёмная подложка со скруглением и
+-- тонкой рамкой цвета редкости (D50: вместо толстой чёрной рамки Stud-UI).
 -- Кнопка «Выставить» открывает выбор постамента (свободный — «Поставить», занятый — «Заменить»), «Снять» возвращает
 -- экспонат в инвентарь. У выставленного (D104, подсказок хозяину на постаменте больше нет) ещё «Переставить» — выбор
 -- постамента (свободный — «Сюда», занятый — «Поменять») — и «Повернуть» (можно в любую фазу, D46). Сортировка по доходу и редкости, фильтр по локации (строка «чипов»), поиск по названию,
@@ -183,12 +184,9 @@ local function measure(): Profile
 	}
 end
 
--- Карточки: выставленные — по одной (у каждого своя кнопка «Снять»), в инвентаре — стопкой по предмету «×N».
+-- Карточки: выставленные — по одной (у каждого своя кнопка «Снять»), в инвентаре — стопкой по виду и редкости.
+-- «×N» — сколько особей в самой карточке (D104 п.12): у выставленной и передаваемой — одна, бейджа нет.
 local function buildCards(): { Card }
-	local total: { [string]: number } = {}
-	for _, item in owned do
-		total[item.itemId] = (total[item.itemId] or 0) + 1
-	end
 	local cards: { Card } = {}
 	local stacks: { [string]: Card } = {}
 	for _, item in owned do
@@ -199,7 +197,7 @@ local function buildCards(): { Card }
 				income = item.income,
 				uids = { item.uid },
 				slot = item.slot,
-				count = total[item.itemId],
+				count = 1,
 			})
 		elseif item.pending then
 			-- украденное ещё передаётся по журналу (D46): отдельная карточка без кнопки
@@ -207,7 +205,7 @@ local function buildCards(): { Card }
 				itemId = item.itemId,
 				rarity = item.rarity,
 				uids = { item.uid },
-				count = total[item.itemId],
+				count = 1,
 				pending = true,
 			})
 		else
@@ -220,12 +218,13 @@ local function buildCards(): { Card }
 					rarity = item.rarity,
 					income = item.income,
 					uids = {},
-					count = total[item.itemId],
+					count = 0,
 				}
 				stacks[key] = stack
 				table.insert(cards, stack)
 			end
 			table.insert(stack.uids, item.uid)
+			stack.count += 1
 		end
 	end
 	local q = TextCase.Lower(query, true) -- кириллица: string.lower её не меняет
