@@ -2821,12 +2821,13 @@ test(
 )
 
 test(
-	"Шансы: Legendary только у боссов 4–10, Secret — 8–10; частоты как в таблице",
+	"Шансы: редкостей 4 (D100), Legendary только у боссов 4–10; частоты как в таблице",
 	function()
 		for boss = 1, #GameConfig.Biomes do
 			local chances = BossLootService.Chances(boss)
 			check(((chances.Legendary or 0) > 0) == (boss >= 4), ("босс %d: Legendary"):format(boss))
-			check(((chances.Secret or 0) > 0) == (boss >= 8), ("босс %d: Secret"):format(boss))
+			-- D100: Secret у боссов больше нет (его доля перешла в Legendary, 8e4b5e4)
+			check((chances.Secret or 0) == 0, ("босс %d: Secret %s"):format(boss, tostring(chances.Secret)))
 		end
 		local rng = Random.new(37)
 		local n = 200000
