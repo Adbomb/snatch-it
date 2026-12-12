@@ -26,12 +26,22 @@ export type Plot = {
 	level: number,
 	fieldCFrame: CFrame,
 	signBoard: BasePart,
+	signParts: { BasePart }, -- табло и стойка таблички «Улучшение» (D104: у свободного участка спрятаны)
 }
 
 local plots: { Plot } = {}
 local plotByPlayer: { [Player]: Plot } = {}
 
 local PlotService = {}
+
+-- Табличка «Улучшение» у свободного участка не стоит (D104): табло и стойка невидимы, не твёрдые и не ловят лучи.
+local function showSign(plot: Plot, visible: boolean)
+	for _, part in plot.signParts do
+		part.Transparency = if visible then 0 else 1
+		part.CanCollide = visible
+		part.CanQuery = visible
+	end
+end
 
 function PlotService.Init(world: Folder)
 	local folder = Instance.new("Folder")
@@ -52,7 +62,15 @@ function PlotService.Init(world: Folder)
 			level = 1,
 			fieldCFrame = parts.fieldCFrame,
 			signBoard = parts.signBoard,
+			signParts = {},
 		}
+		local post = parts.model:FindFirstChild("SignPost")
+		for _, part in { parts.signBoard, table.unpack(if post then post:GetDescendants() else {}) } do
+			if part:IsA("BasePart") then
+				table.insert(plots[index].signParts, part)
+			end
+		end
+		showSign(plots[index], false)
 		parts.model:SetAttribute("OwnerName", "")
 		parts.model:SetAttribute("FloorOrigin", parts.floorOrigin) -- оси участка для расстановки защиты (D46)
 		parts.model:SetAttribute("DumbbellLevel", 0)
@@ -85,6 +103,7 @@ function PlotService.Assign(player: Player): Plot?
 			plotByPlayer[player] = plot
 			plot.model:SetAttribute("OwnerUserId", player.UserId)
 			plot.model:SetAttribute("OwnerName", player.DisplayName)
+			showSign(plot, true)
 			Log.Debug("PlotService", ("%s получил участок %d"):format(player.Name, plot.index))
 			return plot
 		end
@@ -119,6 +138,7 @@ function PlotService.Release(player: Player)
 	plot.model:SetAttribute("OwnerName", "")
 	PlotService.ShowDumbbell(plot, nil)
 	PlotService.ShowLevel(plot, 1)
+	showSign(plot, false)
 	Log.Debug("PlotService", ("Участок %d освобождён"):format(plot.index))
 end
 

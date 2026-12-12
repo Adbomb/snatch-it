@@ -1,6 +1,6 @@
 -- Качалка на клиенте (D34, D35): табличка «Улучшение» во дворе каждого музея — SurfaceGui в PlayerGui на обеих сторонах табло
 -- участка, текст каждому свой: владельцу — «Уровень N > Уровень N+1», цена и кнопки (Robux — заглушка «Скоро»),
--- гостю — «Гантель игрока <имя>: уровень N», у свободного участка — «Свободный участок». При качании над головой
+-- гостю — «Гантель игрока <имя>: уровень N»; у свободного участка таблички нет (D104: доску прячет PlotService, надпись — здесь). При качании над головой
 -- всплывает «+N». Слева внизу — статистика (вид — по референсу владельца 2026-11-17): цветная 2D-наклейка и число
 -- жирным курсивом с чёрной обводкой, без рамок — сила (белая) и монеты (зелёные); иконки — UI/HudIcons; доход в
 -- секунду — в списке игроков Roblox (IncomeService). Только показывает и
@@ -32,6 +32,7 @@ local GAIN = UITokens.GymGain
 
 type Sign = {
 	plot: Model,
+	gui: SurfaceGui,
 	title: TextLabel,
 	line: TextLabel,
 	buy: UIKit.ButtonHandle,
@@ -50,8 +51,9 @@ local function refresh(sign: Sign)
 	sign.buy.Instance.Visible = false
 	sign.robux.Instance.Visible = false
 	sign.line.TextColor3 = UITokens.Colors.TextOnColor
+	sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
 	if not owner or owner == 0 or level == 0 then
-		sign.title.Text = "Свободный участок"
+		sign.title.Text = ""
 		sign.line.Text = ""
 	elseif not mine then
 		sign.title.Text = ("Гантель игрока %s"):format(tostring(plot:GetAttribute("OwnerName") or ""))
@@ -87,6 +89,7 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 
 	local sign: Sign = {
 		plot = plot,
+		gui = gui,
 		title = UIKit.Text({
 			text = "",
 			textSize = SIGN.TitleSize,
