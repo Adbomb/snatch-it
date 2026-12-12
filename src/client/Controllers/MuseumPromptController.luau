@@ -75,12 +75,7 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 			and (holding[prompt] or insideOf(plot :: Model))
 	end
 	if not holder or not plot or plot:GetAttribute("OwnerUserId") ~= player.UserId then
-		return false -- чужая и свободная пушка (D101 шаг 8) — тоже без подсказки: у модели пушки OwnerUserId участка
-	end
-	if action == "Cannon" then
-		-- своя пушка: сесть; сидящему в стволе — выйти той же клавишей (сервер решает сам)
-		prompt.ActionText = if player:GetAttribute("InCannon") then "Выйти" else "В пушку"
-		return true
+		return false
 	end
 	local carrying = player:GetAttribute("CarryingItemId") ~= nil
 	local stored = player:GetAttribute("StorageCount") or 0

@@ -76,6 +76,7 @@ local D79 = {
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
+	edge = nil :: Instance?, -- полоса броска (D102: панель выбора Ловибума у полосы)
 }
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
 local ThrowHud = require(Client:WaitForChild("UI"):WaitForChild("ThrowHud"))
@@ -1165,7 +1166,25 @@ function D79.holdBall()
 	end
 end
 
--- Своя пушка (по табличке владельца) и камера заряда за ней: глаз, точка взгляда (мир).
+-- Рядом с полосой броска (D102: там появляется пушка): границы — атрибуты модели ThrowEdge (World/WorldBuilder).
+function D79.nearStrip(position: Vector3): boolean
+	local edge = D79.edge
+	if not edge or not edge.Parent then
+		edge = workspace:FindFirstChild("ThrowEdge", true)
+		D79.edge = edge
+	end
+	if not edge then
+		return false
+	end
+	local half, z0, z1 = edge:GetAttribute("HalfX"), edge:GetAttribute("Z0"), edge:GetAttribute("Z1")
+	if type(half) ~= "number" or type(z0) ~= "number" or type(z1) ~= "number" then
+		return false
+	end
+	local reach = Throw.Cannon.PanelReach
+	return math.abs(position.X) <= half + reach and position.Z >= z0 - 2 and position.Z <= z1 + reach
+end
+
+-- Своя пушка (D102: сервер ставит её игроку на полосе, OwnerUserId) и камера заряда за ней: глаз, точка взгляда (мир).
 function D79.ownCannon(): Model?
 	local c = D79.cannon
 	if c and c.Parent and c:GetAttribute("OwnerUserId") == player.UserId then
@@ -3835,10 +3854,8 @@ local function step(dt: number)
 	-- панель выбора вида: пока игрок подходит к краю (и шкалы нет)
 	if clock - kindsAt > 0.25 then
 		kindsAt = clock
-		local cannon = D79.ownCannon()
-		local near = cannon ~= nil
-			and root ~= nil
-			and (root.Position - cannon.WorldPivot.Position).Magnitude < Throw.Cannon.ServerReach
+		-- D102: пушки нет, пока игрок не встал на полосу — панель у полосы (за PanelReach стадов) и в стволе
+		local near = root ~= nil and (player:GetAttribute("InCannon") == true or D79.nearStrip(root.Position))
 		if state == "Idle" and scene == nil and near then
 			local rows = {}
 			for _, kind in Catch.Kinds do
@@ -3863,7 +3880,7 @@ local function step(dt: number)
 		end
 	end
 	if state == "Idle" then
-		-- в своей пушке — шкала заряда (сервер посадил по E «В пушку»)
+		-- в своей пушке — шкала заряда (сервер посадил, когда игрок встал на полосу, D102)
 		local seated = root ~= nil and player:GetAttribute("InCannon") == true
 		if not seated then
 			armed = true

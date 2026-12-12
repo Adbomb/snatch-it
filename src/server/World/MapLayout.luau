@@ -83,16 +83,87 @@ function MapLayout.InThrowEdge(position: Vector3): boolean
 	return math.abs(position.X) <= edge.halfX + 3 and position.Z >= -1.5 and position.Z <= edge.z1 + 6
 end
 
--- Цирковые пушки D101 (шаг 7; места — владелец 2026-12-11): 5 пушек дулами к обрыву (−z), центры плит на x из xs —
--- все дула на полосе броска ±halfX, между плитами 13 × 17 — по 3 стада: крайние плиты целиком внутри стен каньона
--- (x ±40, у края обрыва; при шаге 20 крайние пушки заходили в стены — владелец 2026-12-12). Плита стоит на клетках полосы (верх клеток —
--- Ground + 0.12, buildThrowEdge), свешивается дулом над краем; z — центр плиты. Пушка N — участка N (владелец
--- 2026-12-11, шаг 8): слева направо в том же порядке, что музеи (PLOT_XS от +X), поэтому xs — тоже от +X.
-MapLayout.Cannons = { xs = { 32, 16, 0, -16, -32 }, z = 8.6, y = MapLayout.Heights.Ground + 0.12 }
+-- Цирковые пушки D102 (владелец 2026-12-12; заменяет пять мест D101 п. 12): пушка появляется у игрока, вставшего на
+-- полосу броска, видна всем; дулом к обрыву (−z), центр плиты 13 × 17 — на x игрока, зажатом в ±max (крайние плиты
+-- целиком внутри стен каньона x ±halfX, запас 1.5). Между центрами пушек — не меньше gap (свободное место ≥ 14 стад):
+-- занято — ближайшее свободное место. Место выбирается так, чтобы для остальных игроков (до count пушек — участков 5)
+-- место оставалось всегда: иначе три пушки через 19 стад закрыли бы всю полосу. Плита стоит на клетках полосы (верх
+-- клеток — Ground + 0.12, buildThrowEdge), свешивается дулом над краем; z — центр плиты.
+MapLayout.Cannons =
+	{ max = 32, gap = 14, count = GameConfig.World.PlotCount, z = 8.6, y = MapLayout.Heights.Ground + 0.12 }
 
-function MapLayout.CannonCFrame(index: number): CFrame
+function MapLayout.CannonFrame(x: number): CFrame
 	local c = MapLayout.Cannons
-	return CFrame.new(c.xs[index], c.y, c.z)
+	return CFrame.new(x, c.y, c.z)
+end
+
+-- Сколько ещё пушек встанет на полосу рядом с занятыми местами taken (жадно слева направо — для отрезка это наибольшее
+-- число).
+local function room(taken: { number }): number
+	local c = MapLayout.Cannons
+	local n, x = 0, -c.max
+	while x <= c.max + 1e-6 do
+		local block = nil
+		for _, t in taken do
+			if math.abs(t - x) < c.gap - 1e-6 then
+				block = math.max(block or -math.huge, t + c.gap)
+			end
+		end
+		if block then
+			x = block
+		else
+			n += 1
+			x += c.gap
+		end
+	end
+	return n
+end
+
+-- Место новой пушки для игрока на x (D102): ближайшее к x свободное (до занятых taken — не меньше gap, внутри ±max), после
+-- которого остальным ещё хватит места; nil — места нет (пушек уже count).
+function MapLayout.CannonPlace(x: number, taken: { number }): number?
+	local c = MapLayout.Cannons
+	local need = c.count - #taken - 1 -- сколько пушек должно встать после этой
+	if need < 0 then
+		return nil
+	end
+	-- кандидаты: сам x и границы, где меняется свобода и запас (шаг gap от занятых и от краёв)
+	local candidates = { math.clamp(x, -c.max, c.max) }
+	local anchors = { -c.max, c.max }
+	for _, t in taken do
+		table.insert(anchors, t)
+	end
+	for _, a in anchors do
+		for k = -c.count, c.count do
+			table.insert(candidates, a + k * c.gap)
+		end
+	end
+	local best: number? = nil
+	for _, p in candidates do
+		if p >= -c.max - 1e-6 and p <= c.max + 1e-6 and (best == nil or math.abs(p - x) < math.abs(best - x)) then
+			local free = true
+			for _, t in taken do
+				free = free and math.abs(t - p) >= c.gap - 1e-6
+			end
+			if free then
+				local after = table.clone(taken)
+				table.insert(after, p)
+				if room(after) >= need then
+					best = p
+				end
+			end
+		end
+	end
+	return best
+end
+
+-- Стоит ли игрок на полосе броска (D102: пушка появляется сама) — сама шашечка, без запаса InThrowEdge, на земле.
+function MapLayout.OnThrowStrip(position: Vector3): boolean
+	local edge = MapLayout.ThrowEdge
+	return math.abs(position.X) <= edge.halfX
+		and position.Z >= edge.z0
+		and position.Z <= edge.z1
+		and position.Y <= MapLayout.Heights.Ground + 8
 end
 
 -- Середина полосы броска: куда ставят игрока тесты и где появляется награда, если игрока уже нет.

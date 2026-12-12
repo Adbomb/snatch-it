@@ -1,4 +1,5 @@
--- Вид цирковой пушки у клиента (D101 шаг 9; только показ — точку приземления считает сервер), у своей и у чужих пушек.
+-- Вид цирковой пушки у клиента (D101 шаг 9; только показ — точку приземления считает сервер), у своей и у чужих пушек;
+-- облачко дыма, когда пушка появляется у игрока на полосе и исчезает (D102, Puff).
 -- Заряд (атрибуты модели ChargeAt, ChargePeriod, ChargePhase от ThrowService): ствол поднимается и дрожит — сильнее к
 -- верху шкалы, стрелка манометра идёт вместе со шкалой (низ — красное, верх — зелёное), фитиль искрит. Выстрел:
 -- откат ствола и возврат, цветные кольца у дула (восьмигранные, из кубиков — как ствол), дым кубиками, искры.
@@ -303,6 +304,62 @@ function CannonShot.Fire(
 				c.part:Destroy()
 			end
 			for _, c in sparks do
+				c.part:Destroy()
+			end
+			return false
+		end
+		return true
+	end
+end
+
+-- Облачко дыма кубиками (D102): пушка model появилась или исчезает — светлые кубики по плите и лафету, растут, поднимаются
+-- и тают за PuffTime с. folder — куда класть детали. Возвращает шаг эффекта (dt → false, когда кончился).
+function CannonShot.Puff(model: Model, folder: Instance): (number) -> boolean
+	local cf, size = model:GetBoundingBox()
+	local rng = Random.new()
+	local cubes = {}
+	for i = 1, S.Puff do
+		local p = Instance.new("Part")
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.Plastic
+		p.MaterialVariant = "LegoSquares"
+		local grey = 0.84 + rng:NextNumber() * 0.14
+		p.Color = Color3.new(grey, grey, grey)
+		p.Transparency = 1
+		p.Parent = folder
+		local at = cf
+			* Vector3.new(
+				rng:NextNumber(-0.5, 0.5) * size.X,
+				rng:NextNumber(-0.5, 0.1) * size.Y,
+				rng:NextNumber(-0.5, 0.5) * size.Z
+			)
+		local out = Vector3.new(at.X - cf.Position.X, 0, at.Z - cf.Position.Z)
+		cubes[i] = {
+			part = p,
+			at = at,
+			vel = (if out.Magnitude > 1e-3 then out.Unit else Vector3.xAxis) * rng:NextNumber(2, 5)
+				+ Vector3.new(0, rng:NextNumber(2, 5), 0),
+			spin = Vector3.new(rng:NextNumber(-3, 3), rng:NextNumber(-3, 3), rng:NextNumber(-3, 3)),
+			size = rng:NextNumber(1.6, 3.2),
+			delay = rng:NextNumber(0, 0.12),
+		}
+	end
+	local t = 0
+	return function(dt: number): boolean
+		t += dt
+		for _, c in cubes do
+			local u = math.clamp((t - c.delay) / S.PuffTime, 0, 1)
+			local e = 1 - (1 - u) ^ 3
+			c.part.Size = Vector3.one * c.size * (0.5 + 1.1 * e)
+			c.part.CFrame = CFrame.new(c.at + c.vel * e) * CFrame.Angles(c.spin.X * e, c.spin.Y * e, c.spin.Z * e)
+			c.part.Transparency = if u <= 0 then 1 else 0.1 + 0.9 * u ^ 1.6
+		end
+		if t >= S.PuffTime + 0.15 then
+			for _, c in cubes do
 				c.part:Destroy()
 			end
 			return false

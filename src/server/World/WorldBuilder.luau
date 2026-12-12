@@ -920,12 +920,11 @@ local function buildZone(index: number, parent: Instance)
 	end
 end
 
--- Цирковые пушки D101 (шаг 7): 5 штук у края обрыва по MapLayout.Cannons, в папке Map.Cannons.
+-- Цирковые пушки D102: в мире их нет — ThrowService ставит пушку игроку на полосе в папку Map.Cannons; меши набора
+-- загружаются заранее, чтобы пушка появлялась сразу.
 local function buildCannons(parent: Instance)
-	local holder = folder("Cannons", parent)
-	for index in MapLayout.Cannons.xs do
-		Cannon.Build(MapLayout.CannonCFrame(index), holder, index)
-	end
+	folder("Cannons", parent)
+	task.spawn(Cannon.Preload)
 end
 
 function WorldBuilder.Build(parent: Instance)

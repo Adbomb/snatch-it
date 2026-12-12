@@ -1,6 +1,8 @@
--- «Бросок вдаль» на сервере (D75, основной цикл; D101 — игрок из пушки): игрок садится в свою пушку (пушка N — участка
--- N, подсказка E «В пушку» на табличке; у чужой и свободной подсказки нет, сервер отказывает) и лежит в стволе у казны,
--- корень закреплён. Заряд — шкала точности, сервер ведёт её фазу по
+-- «Бросок вдаль» на сервере (D75, основной цикл; D101 — игрок из пушки; D102 — пушка появляется у игрока): встал на
+-- полосу броска (MapLayout.OnThrowStrip) и все проверки прошли — сервер ставит пушку у него (MapLayout.CannonPlace:
+-- до 5 пушек, между центрами ≥ 14, не в стенах; видна всем, у клиентов — облачко дыма) и сажает в ствол у казны, корень
+-- закреплён; отказ (несёт монстра, ночь…) — сообщение раз за заход. Пушка исчезает с облачком через Cannon.VanishAfter с
+-- после выстрела, при выходе прыжком, уходе из игры и с ночью. Заряд — шкала точности, сервер ведёт её фазу по
 -- своему времени и принимает от клиента только момент нажатия (Shared/ThrowRules.PressTime: не раньше «сейчас − потолок
 -- задержки» и не позже «сейчас» — подделка даёт не больше идеального попадания). По нажатию (или по истечении времени —
 -- с точностью 0) списывается один Ловибум и сервер решает всё сразу: дальность (сила × точность × вид, не дальше зоны
@@ -10,7 +12,8 @@
 -- Выстрел: игрок летит сам — сервер ведёт его корень по Shared/FlightPath (те же время, дуга, откат и отскок, что у
 -- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Конец показа
 -- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Отмена заряда
--- (прыжок — ThrowAction «Cancel», E ещё раз, истекло время, ночь) — выход рядом с пушкой без потерь; выход из игры и
+-- (прыжок — ThrowAction «Cancel», истекло время, ночь) — выход рядом с пушкой без потерь; сесть снова — сойти с
+-- полосы и зайти; выход из игры и
 -- гибель в пушке или в полёте снимают всё тем же release. Атрибуты игрока: InCannon (в стволе), InFlight (летит).
 -- Заряд виден всем (D101 шаг 9): у модели пушки — атрибуты ChargeAt, ChargePeriod, ChargePhase (шкала, пока игрок
 -- заряжает); клиенты по ним поднимают и трясут ствол, ведут стрелку манометра и искрят фитилём.
@@ -28,12 +31,11 @@
 -- ThrowService.ForceRarity — только Studio: редкость особи следующего броска (D100, записи и проверки).
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
--- Зависит от MoveGuard, PlotService (пушка участка), World/Models/Cannon, Shared/FlightPath, Util/Prompts,
+-- Зависит от MoveGuard, PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
 -- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -65,7 +67,6 @@ local TimeService = require(Server.Services.TimeService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
-local Prompts = require(Server.Util.Prompts)
 local RateLimiter = require(Server.Util.RateLimiter)
 local Validate = require(Server.Util.Validate)
 local MapLayout = require(Server.World.MapLayout)
@@ -89,8 +90,8 @@ type Session = {
 	token: number,
 }
 
--- В пушке (D101): номер пушки, корень и как он был закреплён до посадки.
-type Seat = { cannon: number, root: BasePart, anchored: boolean }
+-- В пушке (D101, D102): модель пушки игрока, корень и как он был закреплён до посадки.
+type Seat = { model: Model, root: BasePart, anchored: boolean }
 -- В полёте: путь, время вылета (сервера), корень, его закрепление до посадки.
 type Flight = { plan: FlightPath.Plan, at: number, root: BasePart, anchored: boolean }
 
@@ -99,6 +100,9 @@ local limiter = RateLimiter.new(GameConfig.RateLimits.Throw)
 local sessions: { [any]: Session } = {}
 local seats: { [any]: Seat } = {}
 local flights: { [any]: Flight } = {}
+-- D102: пушки на полосе (и после выстрела, пока не исчезли — их место занято); кто сейчас стоит на полосе.
+local standing: { [Model]: true } = {}
+local onStrip: { [any]: true } = {}
 local tokens = 0
 local itemsFolder: Folder? = nil
 -- Ждут конца показа: скрытая капсула (что было видно до завесы) и объявления.
@@ -162,26 +166,40 @@ local function sendState(player: any, session: Session?)
 	})
 end
 
--- ── пушка (D101 шаг 8) ────────────────────────────────────────────────────────────────────────────────────────────
--- Своя пушка — номер участка игрока (пушки слева направо — в порядке музеев, MapLayout.Cannons).
-local function ownCannon(player: any): number?
-	local plot = PlotService.GetPlotOf(player)
-	return if plot then plot.index else nil
+-- ── пушка (D102) ──────────────────────────────────────────────────────────────────────────────────────────────────
+local cannonsFolder: Instance? = nil
+local function holder(): Instance
+	local f = cannonsFolder
+	if f and f.Parent then
+		return f
+	end
+	local found = workspace:FindFirstChild("Map", true)
+	found = found and found:FindFirstChild("Cannons")
+	if not found then
+		found = Instance.new("Folder")
+		found.Name = "Cannons"
+		found.Parent = workspace
+	end
+	cannonsFolder = found
+	return found :: Instance
 end
 
-local function cannonModel(index: number): Model?
-	for _, model in CollectionService:GetTagged(Cannon.Tag) do
-		if model:GetAttribute("Index") == index and model:IsA("Model") then
-			return model
-		end
+-- Убрать пушку: у клиентов — облачко дыма (атрибут Vanish), через Cannon.VanishTime с сервер её удаляет; до того её
+-- место занято (новая пушка не встанет поверх облачка).
+local function vanish(model: Model?)
+	if not model or not standing[model] or model:GetAttribute("Vanish") ~= nil then
+		return
 	end
-	return nil
+	model:SetAttribute("Vanish", workspace:GetServerTimeNow())
+	task.delay(Throw.Cannon.VanishTime, function()
+		standing[model] = nil
+		model:Destroy()
+	end)
 end
 
 -- Заряд на пушке — всем (только вид): шкала игрока на атрибутах модели; session nil — снять.
-local function showCharge(index: number?, session: Session?)
-	local model = index and cannonModel(index)
-	if not model then
+local function showCharge(model: Model?, session: Session?)
+	if not model or not model.Parent then
 		return
 	end
 	model:SetAttribute("ChargeAt", if session then session.startedAt else nil)
@@ -210,25 +228,29 @@ local function release(player: any, exit: boolean)
 		return
 	end
 	if seat then
-		showCharge(seat.cannon, nil)
+		showCharge(seat.model, nil)
 	end
 	MoveGuard.Unpin(player)
 	MoveGuard.Guide(player, false)
 	player:SetAttribute("InCannon", nil)
 	player:SetAttribute("InFlight", nil)
-	local model = seat and cannonModel(seat.cannon)
+	local model = seat and seat.model
 	local root, humanoid = Validate.GetLiveRoot(player)
 	if exit and model and root and humanoid and root == held.root then
 		local spot = Cannon.ExitPoint(model.WorldPivot) + Vector3.new(0, standHeight(root, humanoid), 0)
-		MoveGuard.Teleport(player, CFrame.new(spot)) -- лицом к пушке (−z)
+		MoveGuard.Teleport(player, CFrame.new(spot)) -- лицом к пушке (−z), за полосой
 	end
 	if held.root.Parent then
 		held.root.Anchored = held.anchored
 	end
+	vanish(model) -- выход без выстрела, уход, гибель, ночь — пушка исчезает сразу
+	if seat then
+		onStrip[player] = nil -- вышел за полосу (или ушёл): следующий заход снова сажает
+	end
 end
 
--- Отказ посадки в свою пушку (сообщение) или nil.
-local function boardRefusal(player: any, model: Model?): string?
+-- Отказ посадки (сообщение) или nil.
+local function boardRefusal(player: any): string?
 	if not DataService.GetData(player) then
 		return "Профиль ещё не загружен"
 	end
@@ -249,51 +271,73 @@ local function boardRefusal(player: any, model: Model?): string?
 		return "Сейчас не выйдет — вы обездвижены"
 	end
 	local root = Validate.GetLiveRoot(player)
-	if not model or not root then
-		return "Пушка недоступна"
-	end
-	if (root.Position - model.WorldPivot.Position).Magnitude > Throw.Cannon.ServerReach then
-		return "Подойдите к своей пушке"
+	if not root or not MapLayout.OnThrowStrip(root.Position) then
+		return "Встаньте на полосу у края — пушка появится"
 	end
 	return nil
 end
 
--- E «В пушку» (index — пушка, у которой нажали): только своя; сидящему та же клавиша — выйти рядом с пушкой. Чужая и
--- свободная — отказ без сообщения (подсказки там нет). true — игрок сел.
-function ThrowService.Board(player: any, index: any): boolean
-	if seats[player] then
-		release(player, true)
+-- Посадка (D102): игрок на полосе — пушка у него (ближайшее свободное место), он в стволе у казны. true — сел. Отказ —
+-- сообщение (сидящему и летящему — молча false).
+function ThrowService.Board(player: any): boolean
+	if seats[player] or flights[player] then
 		return false
 	end
-	if type(index) ~= "number" or index ~= ownCannon(player) then
-		Log.Warn(
-			"ThrowService",
-			("%s: чужая или свободная пушка %s — отказ"):format(
-				player.Name,
-				tostring(index)
-			)
-		)
+	Cannon.Preload() -- меши набора (обычно уже загружены при постройке мира); дальше до посадки yield нет
+	if seats[player] or flights[player] then
 		return false
 	end
-	local model = cannonModel(index)
-	local reason = boardRefusal(player, model)
+	local reason = boardRefusal(player)
 	if reason then
 		Notify.Send(player, reason, "Stop")
 		return false
 	end
 	local root = Validate.GetLiveRoot(player) :: BasePart
-	seats[player] = { cannon = index, root = root, anchored = root.Anchored }
-	MoveGuard.Teleport(player, Cannon.SeatFrame((model :: Model).WorldPivot)) -- в стволе у казны, головой к дулу
+	local taken = {}
+	for model in standing do
+		if model:GetAttribute("OwnerUserId") == player.UserId then
+			-- своя прежняя (после выстрела ещё не исчезла): уходит сейчас, её место — новой; у игрока одна пушка
+			vanish(model)
+			standing[model] = nil
+		else
+			table.insert(taken, model.WorldPivot.X)
+		end
+	end
+	local x = MapLayout.CannonPlace(root.Position.X, taken)
+	if not x then
+		Notify.Send(player, "У края тесно — подождите немного", "Stop")
+		return false
+	end
+	local model = Cannon.Build(MapLayout.CannonFrame(x), holder(), player.UserId, now())
+	standing[model] = true
+	seats[player] = { model = model, root = root, anchored = root.Anchored }
+	MoveGuard.Teleport(player, Cannon.SeatFrame(model.WorldPivot)) -- в стволе у казны, головой к дулу
 	root.Anchored = true
 	MoveGuard.Pin(player)
 	player:SetAttribute("InCannon", true)
 	return true
 end
 
+-- Полоса (D102): зашёл на полосу — посадка (отказ — раз за заход); сошёл — следующий заход снова сажает.
+local function watchStrip(player: any)
+	local root = Validate.GetLiveRoot(player)
+	if not root or not MapLayout.OnThrowStrip(root.Position) then
+		if not seats[player] then
+			onStrip[player] = nil
+		end
+		return
+	end
+	if onStrip[player] then
+		return
+	end
+	onStrip[player] = true
+	ThrowService.Board(player)
+end
+
 -- Выстрел: игрок из ствола — в полёт к месту покоя (решено сервером). Возвращает данные полёта для клиентов или nil.
 local function launch(player: any, zone: number, depth: number, landing: { [string]: number }): { [string]: any }?
 	local seat = seats[player]
-	local model = seat and cannonModel(seat.cannon)
+	local model = seat and seat.model
 	local root, humanoid = Validate.GetLiveRoot(player)
 	if not seat or not model or not root or not humanoid or root ~= seat.root then
 		return nil
@@ -311,14 +355,15 @@ local function launch(player: any, zone: number, depth: number, landing: { [stri
 	local stand = standHeight(root, humanoid)
 	local plan = FlightPath.Plan(from, impact, rest :: Vector3, stand, landing.arc, landing.bounce)
 	seats[player] = nil
-	showCharge(seat.cannon, nil)
+	showCharge(model, nil)
+	task.delay(Throw.Cannon.VanishAfter, vanish, model) -- игрок уже вылетел: пушка исчезает с облачком
 	MoveGuard.Guide(player, true) -- снимает и капкан
 	flights[player] = { plan = plan, at = now(), root = root, anchored = seat.anchored }
 	player:SetAttribute("InCannon", nil)
 	player:SetAttribute("InFlight", true)
 	root.CFrame = FlightPath.PoseAt(plan, 0)
 	return {
-		cannon = seat.cannon,
+		cannon = model, -- пушка (у всех — откат, кольца, дым у дула)
 		from = from,
 		impact = impact,
 		rest = rest,
@@ -354,9 +399,12 @@ local function land(player: any)
 	end
 end
 
--- Шаг кадра: летящих ведёт сервер; погибшие и ушедшие (в стволе и в полёте) снимаются.
+-- Шаг кадра: летящих ведёт сервер; погибшие и ушедшие (в стволе и в полёте) снимаются; вставшие на полосу садятся.
 local function stepCannons()
 	local t = now()
+	for _, player in Players:GetPlayers() do
+		watchStrip(player)
+	end
 	for player, flight in flights do
 		local root = Validate.GetLiveRoot(player)
 		if not root or root ~= flight.root or player.Parent == nil then
@@ -399,9 +447,8 @@ local function refusal(player: any, level: any, kind: any): string?
 	if ItemRegistry.GetCarriedBy(player) then
 		return "Руки заняты — сначала отнесите или продайте капсулу"
 	end
-	local seat = seats[player]
-	if not seat or seat.cannon ~= ownCannon(player) then
-		return "Сначала сядьте в свою пушку"
+	if not seats[player] then
+		return "Встаньте на полосу у края — пушка появится"
 	end
 	if not ThrowService.ZoneReady(level) then
 		return "Эта зона ещё не открыта"
@@ -771,7 +818,7 @@ function ThrowService.Start(player: any, level: any, kind: any): boolean
 	sessions[player] = session
 	sendState(player, session)
 	local seat = seats[player]
-	showCharge(if seat then seat.cannon else nil, session)
+	showCharge(if seat then seat.model else nil, session)
 	task.delay(Throw.Scale.Timeout, function()
 		if sessions[player] == session then
 			ThrowService.Cancel(player) -- не нажал: шкала закрывается, Ловибум цел
@@ -795,7 +842,7 @@ function ThrowService.Press(player: any, claimed: any): boolean
 	return true
 end
 
--- Отменить заряд до выстрела (прыжок, E ещё раз, истекло время, ночь): шкала закрывается, Ловибум не тратится,
+-- Отменить заряд до выстрела (прыжок, истекло время, ночь): шкала закрывается, Ловибум не тратится,
 -- игрок выходит рядом с пушкой. В полёте не действует.
 function ThrowService.Cancel(player: any)
 	if not flights[player] then
@@ -912,6 +959,7 @@ end
 -- Игрок вышел (в том числе из пушки или посреди полёта): шкала снимается, Ловибум не тратится, если выстрела не было;
 -- выстрел уже записан в профиль.
 function ThrowService.OnPlayerRemoving(player: any)
+	onStrip[player] = nil
 	release(player, false)
 	sessions[player] = nil
 	reveal(player) -- вышел во время показа: объявления всё равно уходят
@@ -932,26 +980,6 @@ function ThrowService.Init()
 	folder.Name = "ThrowItems"
 	folder.Parent = workspace
 	itemsFolder = folder
-	-- пушки (D101): подсказка «В пушку» на табличке, табличка — имя владельца участка или «Свободно»
-	for _, model in CollectionService:GetTagged(Cannon.Tag) do
-		local index = model:GetAttribute("Index")
-		local sign = model:FindFirstChild("Sign")
-		local plot = if type(index) == "number" then PlotService.GetPlots()[index] else nil
-		if model:IsA("Model") and plot and sign and sign:IsA("BasePart") then
-			local prompt = Prompts.Create(sign, "Cannon", "Пушка", Throw.Cannon.Reach)
-			prompt.Triggered:Connect(function(player)
-				if limiter:Allow(player) then
-					ThrowService.Board(player, index)
-				end
-			end)
-			local function show()
-				model:SetAttribute("OwnerUserId", plot.model:GetAttribute("OwnerUserId") or 0)
-				Cannon.SetOwner(model, plot.model:GetAttribute("OwnerName"))
-			end
-			plot.model:GetAttributeChangedSignal("OwnerName"):Connect(show)
-			show()
-		end
-	end
 	game:GetService("RunService").Heartbeat:Connect(stepCannons)
 	Remotes.Get(Remotes.Names.ThrowAction).OnServerEvent:Connect(onAction)
 	Players.PlayerRemoving:Connect(ThrowService.OnPlayerRemoving)
@@ -984,6 +1012,7 @@ ThrowService.Handlers = {
 	end,
 	Land = land,
 	Step = stepCannons,
+	Watch = watchStrip, -- D102: заход на полосу (тесты — подставные игроки не в Players)
 	Reset = function()
 		for player in seats do
 			release(player, false)
@@ -991,6 +1020,10 @@ ThrowService.Handlers = {
 		for player in flights do
 			release(player, false)
 		end
+		for model in standing do
+			vanish(model)
+		end
+		table.clear(onStrip)
 	end,
 }
 

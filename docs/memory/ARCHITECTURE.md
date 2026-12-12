@@ -750,26 +750,34 @@
   верх-индикатор, `Lamp` — SpotLight; атрибуты Slot, Occupied, Open, Zone, UnlockLevel, Reach), `Chest`, двор: GymField,
   SignPost. `PartBuilder.SetLevel` (из `PlotService.ShowLevel`) — открыты места с `slot ≤ GameConfig.Museum.SlotsByLevel`;
   атрибут участка MuseumLevel. Участки — `MapLayout.PlotXs` (шаг 90), фасады на z 80. `PlotService.ShowDumbbell` — огромная гантель уровня владельца.
-- **D101 пушки (шаг 7):** `World/Models/Cannon.Build(cf, parent, index)` — корпус 16 Part (LegoSquares, со столкновением)
+- **D101 пушки (шаг 7; D102 — появляется у игрока):** `World/Models/Cannon.Build(cf, parent, ownerUserId, bornAt)` — корпус 16 Part (LegoSquares, со столкновением)
   + 5 мешей набора без столкновений (`World/CannonKit`, генерирует `scripts/cannon_to_luau.py` из
   `assets/models/cannon/cannon_kit.json` + meshids; набор и FBX — `scripts/blender/cannon_preview.py … export`,
   ассет 134152594484326); золото — Metal ECB23A, искра — Neon. Ствол — модель `Barrel` (3 меша), `WorldPivot` на оси
-  цапф (`CannonKit.Pivot`), LookVector — к дулу (27°). Метка `Cannon`, атрибуты Index, Bore. Места —
-  `MapLayout.Cannons` (xs 40, 20, 0, −20, −40 — пушка N = участок N, порядок как у музеев; z 8.6; на клетках
-  полосы), строит `WorldBuilder` в `Map.Cannons`. Табличка `Sign` (имя владельца / «Свободно», `Cannon.SetOwner`),
-  на ней подсказка `Prompts` «Cannon» (клиент показывает только у своей, «Выйти» при атрибуте InCannon).
-- **D101 пушка-сервер (шаг 8):** `ThrowService.Board(player, index)` — только своя пушка, корень закреплён в стволе
-  у казны (`Cannon.SeatFrame`, `MoveGuard.Pin`); шкала `Start` только из своей пушки; выстрел `launch` — корень ведёт
+  цапф (`CannonKit.Pivot`), LookVector — к дулу (27°). Метка `Cannon`, атрибуты OwnerUserId, BornAt, Vanish, Bore,
+  ModelStreamingMode Atomic. **D102:** в мире пушек нет (`WorldBuilder` — пустая `Map.Cannons` и `Cannon.Preload`);
+  место — `MapLayout.CannonPlace(x, taken)` (ближайшее к игроку, между центрами ≥ `Cannons.gap` 14, |x| ≤ `max` 32 —
+  не в стенах; выбирает так, чтобы до `count` 5 пушек место было всегда — иначе 3 пушки через 19 стад закрыли бы
+  полосу), `CannonFrame(x)` (z 8.6, на клетках полосы); полоса — `MapLayout.OnThrowStrip`. Таблички и подсказки нет.
+- **D101 пушка-сервер (шаг 8; D102):** `ThrowService.Board(player)` — Heartbeat (`watchStrip`) замечает заход на
+  полосу и сажает (отказ — сообщение раз за заход, флаг `onStrip` сбрасывается вне полосы и при выходе); пушка — в
+  `standing` (занятые места, пока не удалена; своя прежняя уходит сразу), корень закреплён в стволе у казны
+  (`Cannon.SeatFrame`, `MoveGuard.Pin`); исчезает (`vanish`: атрибут Vanish → через `Cannon.VanishTime` удаление) через
+  `Cannon.VanishAfter` после выстрела и сразу при `release`; шкала `Start` только из пушки; выстрел `launch` — корень ведёт
   сервер каждый Heartbeat по `Shared/FlightPath.Plan/PlanAt` (числа — `Throw.Show` полёта Ловибума), `MoveGuard.Guide`
-  снимает проверку; приземление — `MoveGuard.Teleport` в место покоя. Отмена (Cancel, E ещё раз, время, ночь), выход
+  снимает проверку; приземление — `MoveGuard.Teleport` в место покоя. Отмена (Cancel, время, ночь), выход
   из игры и гибель — один `release`. Полёт клиентам — поле `cannon` события ThrowFlight (from, impact, rest, stand,
-  flight, total). Клиент берёт путь прямо из `Shared/FlightPath`. Тестам — `Handlers.Land/Flight/Step/Reset`.
+  flight, total). Клиент берёт путь прямо из `Shared/FlightPath`. Тестам — `Handlers.Land/Flight/Step/Watch/Reset`; в `cannon` —
+  модель пушки.
 - **D101 пушка-клиент (шаг 9):** заряд у всех — атрибуты модели пушки `ChargeAt/ChargePeriod/ChargePhase` (ставит
   ThrowService), их читает `World/CannonShot.Step` (ствол `Barrel` PivotTo, стрелка `Needle` от вложения `Dial` на
   `DialFace`); выстрел — `CannonShot.Fire` по событию ThrowFlight (у всех; звук — у чужих). Свой полёт —
   `ThrowController` (`D79.flyer`: корень по `FlightPath.PoseAt` каждый кадр, время — `FlightPath.CatchUp` к часам
   сервера), чужой — `ThrowFlightController`. ThrowResult тоже несёт `cannon`. Studio: DevTools `CannonBoard`,
-  `CannonCancel`, `CannonGhost` (копия персонажа летит из пушки — чужой полёт в одном клиенте).
+  `CannonCancel`, `CannonGhost <uid> <x> [с]` (D102: пушка у копии персонажа рядом, заряд и полёт — чужой полёт в
+  одном клиенте). D102: облачко `CannonShot.Puff` (новая пушка — по BornAt, исчезающая — по Vanish) в
+  `ThrowFlightController`; панель выбора Ловибума — у полосы (`D79.nearStrip`: атрибуты модели ThrowEdge,
+  `Cannon.PanelReach`); `CannonBoard <uid> [x]` — на полосу.
 - **D101 шаги 10–11 (поимка у игрока, перенос):** после удара — режим рук `D79.hands` (`FlightPose.Start(ch, "Hold")`):
   сцена по-прежнему считает `s.rest` точкой на земле, `placeBall` поднимает шар в ладони (`D79.ballLift`) и растит до
   `LovibumScale` за `HoldGrow`; в Pov игрок поворачивается к монстру (`hands.face`), монстр бежит к шару

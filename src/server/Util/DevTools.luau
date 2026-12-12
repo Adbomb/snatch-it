@@ -184,8 +184,8 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет>" |
-	-- "CannonBoard <userId>" | "CannonCancel <userId>" (D101: в свою пушку и выход прыжком, без клавиш) |
-	-- "CannonGhost <userId> <пушка> [с]" (D101: чужой заряд и полёт — копия персонажа) |
+	-- "CannonBoard <userId> [x]" | "CannonCancel <userId>" (D102: на полосу — пушка и посадка; выход прыжком) |
+	-- "CannonGhost <userId> <x> [с]" (D102: чужая пушка рядом, заряд и полёт — копия персонажа) |
 	-- "ThrowLand <x> | off" (Ловибум следующего броска — у стены каньона, D80) |
 	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с]" (записи монстров D78).
 	-- Выполняются в потоке этого скрипта (как RunTests),
@@ -436,8 +436,8 @@ function DevTools.Init()
 					then ("следующий бросок: x = %g"):format(x :: number)
 					else "выкл"
 			elseif command == "CannonBoard" or command == "CannonCancel" then
-				-- D101 шаг 9 (только Studio; Studio в фоне, без клавиш): «CannonBoard <userId>» — к своей пушке и в ствол
-				-- (тот же серверный путь, что E «В пушку»; шкала откроется у клиента сама); «CannonCancel <userId>» — то
+				-- D101 шаг 9, D102 (только Studio; Studio в фоне, без клавиш): «CannonBoard <userId> [x]» — на полосу броска
+				-- (пушка появляется и сажает тем же серверным путём; шкала откроется у клиента сама); «CannonCancel <userId>» — то
 				-- же, что прыжок на заряде (атрибут игрока DevThrowCancel ловит ThrowController)
 				if not RunService:IsStudio() then
 					return "только в Studio"
@@ -451,43 +451,49 @@ function DevTools.Init()
 					target:SetAttribute("DevThrowCancel", os.clock())
 					return "ок"
 				end
-				local Cannon = require(ServerScriptService.Server.World.Models.Cannon)
-				local plot = require(ServerScriptService.Server.Services.PlotService).GetPlotOf(target)
-				local model
-				for _, m in game:GetService("CollectionService"):GetTagged(Cannon.Tag) do
-					if plot and m:GetAttribute("Index") == plot.index then
-						model = m
-					end
+				-- D102: на полосу (x — третье слово, иначе x игрока); пушку ставит и сажает ThrowService сам (заход на полосу)
+				local edge = MapLayout.ThrowEdge
+				local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local x = tonumber(words[3])
+					or (if root then math.clamp(root.Position.X, -edge.halfX, edge.halfX) else 0)
+				character:PivotTo(CFrame.new(x, MapLayout.Heights.Ground + 3, (edge.z0 + edge.z1) / 2))
+				local started = os.clock()
+				while target:GetAttribute("InCannon") ~= true and os.clock() - started < 1.5 do
+					task.wait(0.05)
 				end
-				if not model then
-					return "нет своей пушки"
-				end
-				character:PivotTo(CFrame.new(Cannon.ExitPoint(model.WorldPivot) + Vector3.new(0, 3, 0)))
-				task.wait(0.3)
-				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
-				return if ThrowService.Board(target, plot.index) then "в пушке" else "отказ"
+				return if target:GetAttribute("InCannon") == true then "в пушке" else "отказ"
 			elseif command == "CannonGhost" then
-				-- D101 шаг 9 (только Studio, проверка чужого полёта в одном клиенте): «CannonGhost <userId> <пушка> [с
-				-- заряда]» — копия персонажа игрока заряжает пушку (атрибуты заряда, как у ThrowService) и вылетает в
-				-- зону 1; сервер ведёт её корень тем же планом (Shared/FlightPath), всем — ThrowFlight с user −1 и
-				-- ссылкой на копию (её ищет ThrowFlightController только в Studio)
+				-- D101 шаг 9, D102 (только Studio, проверка чужого полёта в одном клиенте): «CannonGhost <userId> <x> [с
+				-- заряда]» — у копии персонажа игрока появляется своя пушка на полосе (место — как у игрока: ближайшее
+				-- свободное к x, MapLayout.CannonPlace), копия заряжает (атрибуты заряда, как у ThrowService) и вылетает в
+				-- зону 1; сервер ведёт её корень тем же планом (Shared/FlightPath), всем — ThrowFlight с user −1 и ссылкой
+				-- на копию (её ищет ThrowFlightController только в Studio); пушка исчезает, как у игрока
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end
 				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 				local character = target and target.Character
-				local index = tonumber(words[3]) or 2
 				local Cannon = require(ServerScriptService.Server.World.Models.Cannon)
 				local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
-				local model
+				local Throw = GameConfig.Throw
+				local taken = {}
 				for _, m in game:GetService("CollectionService"):GetTagged(Cannon.Tag) do
-					if m:GetAttribute("Index") == index then
-						model = m
+					if m:IsA("Model") and m:GetAttribute("Vanish") == nil then
+						table.insert(taken, m.WorldPivot.X)
 					end
 				end
-				if not character or not model then
-					return "нет игрока или пушки"
+				local x = MapLayout.CannonPlace(tonumber(words[3]) or 0, taken)
+				if not character or not x then
+					return "нет игрока или места"
 				end
+				local map = workspace:FindFirstChild("Map", true)
+				local model = Cannon.Build(
+					MapLayout.CannonFrame(x),
+					map and map:FindFirstChild("Cannons") or workspace,
+					-1,
+					workspace:GetServerTimeNow()
+				)
+				task.wait(0.5)
 				character.Archivable = true
 				local ghost = character:Clone()
 				for _, d in ghost:GetDescendants() do
@@ -531,7 +537,7 @@ function DevTools.Init()
 						at = at,
 						dev = ghost,
 						cannon = {
-							cannon = index,
+							cannon = model,
 							from = from,
 							impact = impact,
 							rest = rest,
@@ -541,6 +547,12 @@ function DevTools.Init()
 						},
 					})
 				end
+				task.delay(Throw.Cannon.VanishAfter, function()
+					model:SetAttribute("Vanish", workspace:GetServerTimeNow())
+					task.delay(Throw.Cannon.VanishTime, function()
+						model:Destroy()
+					end)
+				end)
 				task.spawn(function()
 					while workspace:GetServerTimeNow() - at < plan.total and ghost.Parent do
 						root.CFrame = FlightPath.PoseAt(plan, workspace:GetServerTimeNow() - at)

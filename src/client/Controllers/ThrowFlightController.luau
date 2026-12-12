@@ -1,5 +1,6 @@
--- Пушки и чужие полёты (D75, D101 шаг 9) — у каждого клиента. Каждый кадр: вид всех цирковых пушек (заряд по
--- атрибутам модели — World/CannonShot). Событие ThrowFlight приходит от сервера всем: у пушки бросавшего — выстрел
+-- Пушки и чужие полёты (D75, D101 шаг 9, D102) — у каждого клиента. Каждый кадр: вид всех цирковых пушек (заряд по
+-- атрибутам модели — World/CannonShot); пушка появилась у игрока на полосе или исчезает — облачко дыма (D102).
+-- Событие ThrowFlight приходит от сервера всем: у пушки бросавшего — выстрел
 -- (откат, кольца, дым, искры; звук — только у чужой, свой играет ThrowController). Чужой полёт: игрок летит сам —
 -- корень ставится у себя каждый кадр по тому же плану, что ведёт сервер (Shared/FlightPath: дуга, откат, отскок;
 -- время — от вылета по часам сервера), поэтому плавно, без рывков сети; поза руками вперёд с Ловибумом в ладонях
@@ -64,20 +65,11 @@ local function holder(): Folder
 	return folder :: Folder
 end
 
-local function cannonModel(index: any): Model?
-	for _, model in CollectionService:GetTagged(TAG) do
-		if model:IsA("Model") and model:GetAttribute("Index") == index then
-			return model
-		end
-	end
-	return nil
-end
-
 -- Выстрел у пушки бросавшего (у всех; звук — только у чужой).
 local function fire(payload: any)
 	local c = payload.cannon
-	local model = cannonModel(c.cannon)
-	if not model or typeof(c.from) ~= "Vector3" then
+	local model = c.cannon -- D102: сама модель пушки (сервер ставит её игроку)
+	if typeof(model) ~= "Instance" or not model:IsA("Model") or typeof(c.from) ~= "Vector3" then
 		return
 	end
 	local spot: Instance? = nil
@@ -252,6 +244,25 @@ function ThrowFlightController.Init()
 		end
 	end)
 	RunService:BindToRenderStep("ThrowFlights", Enum.RenderPriority.Camera.Value - 1, step)
+	-- D102: пушка появилась у игрока на полосе (свежая — BornAt недавно) и исчезает (Vanish) — облачко дыма
+	local function puff(model: Instance)
+		if model:IsA("Model") and model.Parent then
+			table.insert(shots, CannonShot.Puff(model, holder()))
+		end
+	end
+	local function track(model: Instance)
+		local born = model:GetAttribute("BornAt")
+		if type(born) == "number" and workspace:GetServerTimeNow() - born < 1.5 then
+			puff(model)
+		end
+		model:GetAttributeChangedSignal("Vanish"):Connect(function()
+			puff(model)
+		end)
+	end
+	CollectionService:GetInstanceAddedSignal(TAG):Connect(track)
+	for _, model in CollectionService:GetTagged(TAG) do
+		track(model)
+	end
 end
 
 return ThrowFlightController

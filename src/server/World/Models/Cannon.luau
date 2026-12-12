@@ -4,8 +4,9 @@
 -- Plastic с LegoSquares (цвет — в цветах вершин), золото — гладкий Metal (как у музея Б), искра — Neon. Ствол —
 -- отдельная модель «Barrel»: её WorldPivot — на оси цапф, повёрнута на наклон ствола (LookVector — вдоль ствола к
 -- дулу), шаг 8 поднимает ствол поворотом вокруг этой оси. Начало пушки — середина плиты на земле, дуло — в −z.
--- Табличка «Sign» (D101 шаг 8) — тёмная плашка на плите за лафетом, лицом к площади: имя владельца участка или
--- «Свободно» (SetOwner); на ней же подсказка «В пушку» (ThrowService). Места игрока: Seat — в стволе у казны
+-- D102: пушку ставит ThrowService у игрока на полосе броска (видна всем; таблички и имени нет), убирает после выстрела
+-- и выхода. Атрибуты модели: OwnerUserId — чья, BornAt — когда появилась (время сервера; у клиентов — облачко дыма),
+-- Vanish — исчезает (облачко, затем сервер удаляет). Места игрока: Seat — в стволе у казны
 -- (лёжа головой к дулу), Muzzle — срез дула, Exit — рядом с пушкой со стороны площади. Манометр (шаг 9) — свои
 -- детали ствола поверх запечённого: циферблат, шкала и стрелка «Needle», которую клиент ведёт со шкалой заряда.
 -- Зависит от World/CannonKit, Config/Throw (Cannon).
@@ -19,9 +20,6 @@ local Throw = require(game:GetService("ReplicatedStorage").Shared.Config.Throw)
 
 local VARIANT = "LegoSquares"
 local TAG = "Cannon"
--- Табличка: плашка на верхе плиты (0.9) встык, за лафетом (задние щёки — до z 6), шрифт и цвета — как у табличек мест
-local SIGN = { lo = Vector3.new(-3, 0.9, 7.1), hi = Vector3.new(3, 2.7, 7.4), plate = "1A2440", stroke = "0B1020" }
-local SIGN_TEXT = { free = "6FE3F2", taken = "FFFFFF" }
 -- Манометр (D101 шаг 9): в наборе стрелка запечена в меш — поверх лицевой стороны циферблата ставится своя (детали
 -- ствола, двигаются с ним): белый диск (закрывает запечённые шкалу и стрелку), красная и зелёная шкала, стрелка
 -- «Needle» и вложение «Dial» — ось стрелки (клиент вращает её со шкалой заряда). Центр циферблата — по превью:
@@ -37,7 +35,6 @@ local DIAL = {
 	needle = { size = Vector3.new(0.14, 0.88, 0.06), at = Vector3.new(0, 0.32, 0.61), color = "1E2233" },
 	rest = 70, -- в покое стрелка у низа шкалы (влево), градусы; клиент ведёт её от +Needle к −Needle
 }
-local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 
 local templates: { [string]: MeshPart } = {}
 local loaded = false
@@ -165,58 +162,12 @@ function Cannon.ExitPoint(cf: CFrame): Vector3
 	return (cf * CFrame.new(Throw.Cannon.Exit)).Position
 end
 
--- Табличка пушки: имя владельца участка или «Свободно» (name nil или пустое).
-function Cannon.SetOwner(model: Model, name: string?)
-	local sign = model:FindFirstChild("Sign")
-	local label = sign and sign:FindFirstChild("Gui") and sign.Gui:FindFirstChild("Owner")
-	if not label then
-		return
-	end
-	local taken = type(name) == "string" and name ~= ""
-	label.Text = if taken then name :: string else "Свободно"
-	label.TextColor3 = Color3.fromHex(if taken then SIGN_TEXT.taken else SIGN_TEXT.free)
-end
-
-local function buildSign(cf: CFrame, parent: Instance)
-	local sign = Instance.new("Part")
-	sign.Name = "Sign"
-	sign.Anchored = true
-	sign.Size = SIGN.hi - SIGN.lo
-	sign.CFrame = cf * CFrame.new((SIGN.lo + SIGN.hi) / 2)
-	sign.Color = Color3.fromHex(SIGN.plate)
-	sign.Material = Enum.Material.SmoothPlastic -- табличка с текстом (исключение из Plastic + LegoSquares)
-	sign.TopSurface = Enum.SurfaceType.Smooth
-	sign.BottomSurface = Enum.SurfaceType.Smooth
-	local gui = Instance.new("SurfaceGui")
-	gui.Name = "Gui"
-	gui.Face = Enum.NormalId.Back -- +z: к площади
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 60
-	gui.LightInfluence = 0
-	gui.MaxDistance = 160
-	gui.Parent = sign
-	local label = Instance.new("TextLabel")
-	label.Name = "Owner"
-	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromScale(0.06, 0.12)
-	label.Size = UDim2.fromScale(0.88, 0.76)
-	label.FontFace = HEAVY
-	label.TextScaled = true
-	label.Parent = gui
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromHex(SIGN.stroke)
-	stroke.Thickness = 3
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-	stroke.Parent = label
-	sign.Parent = parent
-	return sign
-end
-
--- Пушка index в рамке cf (начало — середина плиты на земле, −z — к обрыву).
-function Cannon.Build(cf: CFrame, parent: Instance, index: number): Model
+-- Пушка игрока ownerUserId в рамке cf (начало — середина плиты на земле, −z — к обрыву); bornAt — время сервера.
+function Cannon.Build(cf: CFrame, parent: Instance, ownerUserId: number, bornAt: number?): Model
 	Cannon.Preload()
 	local model = Instance.new("Model")
-	model.Name = "Cannon_" .. index
+	model.Name = "Cannon_" .. ownerUserId
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- приходит к клиентам целиком (ствол, манометр)
 	for i, box in CannonKit.Parts do
 		local p = Instance.new("Part")
 		p.Name = "Body" .. i
@@ -238,10 +189,9 @@ function Cannon.Build(cf: CFrame, parent: Instance, index: number): Model
 	buildDial(cf, barrel)
 	barrel.WorldPivot = cf * Cannon.BarrelFrame()
 	barrel.Parent = model
-	buildSign(cf, model)
-	Cannon.SetOwner(model, nil)
 	model.WorldPivot = cf
-	model:SetAttribute("Index", index)
+	model:SetAttribute("OwnerUserId", ownerUserId)
+	model:SetAttribute("BornAt", bornAt)
 	model:SetAttribute("Bore", CannonKit.Bore * 2) -- просвет дула между гранями
 	CollectionService:AddTag(model, TAG)
 	model.Parent = parent

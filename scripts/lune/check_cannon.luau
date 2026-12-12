@@ -1,8 +1,8 @@
 --!nocheck
 -- Проверка цирковых пушек D101 (шаг 7) без Roblox Studio (Lune): набор World/CannonKit — частей ≤ 150 (корпус Part +
 -- меши), просвет дула ≥ 4.5 (аватар R15 проходит плечами), высота ≤ 13, ствол наклонён 25–30°, у мешей есть ID;
--- места MapLayout.Cannons — 5 штук, x 0, ±16, ±32, дула на полосе броска (|x| ≤ ThrowEdge.halfX), между плитами 3,
--- крайние плиты внутри стен каньона (±halfX с запасом ≥ 1),
+-- места пушек D102 (MapLayout.CannonPlace): до 5 пушек по игрокам — встают всегда, между центрами ≥ 14, не в стенах
+-- каньона (±halfX с запасом ≥ 1), дула на полосе броска,
 -- плиты не перекрываются, плита стоит на клетках полосы и не уходит за край обрыва назад от дула.
 -- Запуск из корня репозитория: lune run scripts/lune/check_cannon.luau. Ошибка — код 1.
 
@@ -64,32 +64,82 @@ check(Kit.Elev >= 25 and Kit.Elev <= 30, ("наклон ствола %g° в 25�
 local C, edge = MapLayout.Cannons, MapLayout.ThrowEdge
 local plate = Kit.Parts[1] -- нижняя плита — самая большая
 local halfX = (plate.hi.X - plate.lo.X) / 2
-table.sort(C.xs)
-check(#C.xs == 5, "пушек 5")
-local want = { -32, -16, 0, 16, 32 }
-local same = true
-for i, x in want do
-	same = same and C.xs[i] == x
-end
+check(C.count == 5, "пушек на полосе — не больше 5 (участков 5)")
 check(
-	same,
-	"места x 0, ±16, ±32 (владелец 2026-12-12: при ±40 крайние в стенах каньона)"
+	C.gap >= 2 * halfX + 1 and C.gap >= 14,
+	("между центрами ≥ %g (плита %g + зазор, правило ≥ 14)"):format(C.gap, 2 * halfX)
 )
-local gaps = true
-for i = 2, #C.xs do
-	gaps = gaps and math.abs((C.xs[i] - C.xs[i - 1]) - 2 * halfX - 3) < EPS
-end
-check(gaps, "между плитами 3 стада, плиты не перекрываются")
 check(
-	C.xs[#C.xs] + halfX <= edge.halfX - 1 and C.xs[1] - halfX >= -edge.halfX + 1,
+	C.max + halfX <= edge.halfX - 1,
 	"крайние плиты внутри стен каньона (±" .. edge.halfX .. ", запас ≥ 1)"
 )
-local muzzleZ = C.z + lo.z
-local onStrip = true
-for _, x in C.xs do
-	onStrip = onStrip and math.abs(x) <= edge.halfX + EPS
+-- D102: места по игрокам — 20 000 случайных заходов и уходов (до 5 пушек), а также худшие расстановки; каждая пушка
+-- встаёт, плиты не пересекаются (центры ≥ gap) и не заходят в стены, на пустой полосе — почти у игрока
+-- свой генератор (в Lune нет Random): линейный конгруэнтный, повторяемый
+local seed = 102
+local function nextNumber(lo: number, hi: number): number
+	seed = (seed * 1103515245 + 12345) % 2147483648
+	return lo + (hi - lo) * seed / 2147483648
 end
-check(onStrip, "дула всех пяти — на полосе броска ±" .. edge.halfX)
+local placedOk, overlapOk, wallOk, nearShift = true, true, true, 0
+local taken = {}
+for _ = 1, 20000 do
+	if #taken > 0 and (#taken == C.count or nextNumber(0, 1) < 0.45) then
+		table.remove(taken, math.floor(nextNumber(1, #taken + 1 - 1e-9)))
+	else
+		local x = nextNumber(-edge.halfX, edge.halfX)
+		local p = MapLayout.CannonPlace(x, taken)
+		if not p then
+			placedOk = false
+		else
+			local cx = math.clamp(x, -C.max, C.max)
+			local free = true
+			for _, t in taken do
+				overlapOk = overlapOk and math.abs(t - p) >= C.gap - EPS
+				free = free and math.abs(t - cx) >= C.gap - EPS
+			end
+			wallOk = wallOk and math.abs(p) + halfX <= edge.halfX - 1 + EPS
+			if free and #taken == 0 then
+				nearShift = math.max(nearShift, math.abs(p - cx))
+			end
+			table.insert(taken, p)
+		end
+	end
+end
+-- худшее: три пушки через 19 стад (без запаса закрыли бы полосу) и плотные ряды — всё равно встают все пять
+for _, start in { { 0 }, { -19, 0, 19 }, { -20, -6, 8, 22 }, { 32, -32 }, { 5 } } do
+	local t = {}
+	for _, x in start do
+		local p = MapLayout.CannonPlace(x, t)
+		placedOk = placedOk and p ~= nil
+		table.insert(t, p)
+	end
+	while #t < C.count do
+		local p = MapLayout.CannonPlace(nextNumber(-40, 40), t)
+		placedOk = placedOk and p ~= nil
+		if not p then
+			break
+		end
+		for _, q in t do
+			overlapOk = overlapOk and math.abs(q - p) >= C.gap - EPS
+		end
+		table.insert(t, p)
+	end
+	placedOk = placedOk and MapLayout.CannonPlace(0, t) == nil -- шестой — места нет
+end
+check(placedOk, "каждому из 5 игроков место есть, шестому — нет")
+check(overlapOk, "пушки не пересекаются: между центрами ≥ " .. C.gap)
+check(wallOk, "пушки не заходят в стены каньона")
+-- запас на остальных (5 × 13 в 80) двигает первую пушку от игрока не больше чем на несколько стад
+check(
+	nearShift <= 4,
+	("на пустой полосе пушка — у игрока (сдвиг до %.1f ≤ 4 стад)"):format(
+		nearShift
+	)
+)
+local onStrip = math.abs(MapLayout.CannonFrame(C.max).X) <= edge.halfX + EPS
+local muzzleZ = C.z + lo.z
+check(onStrip, "дула — на полосе броска ±" .. edge.halfX)
 check(
 	muzzleZ >= edge.z0 - 1,
 	("дуло свешивается над краем не дальше 1 стада (z %.2f, край %g)"):format(

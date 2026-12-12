@@ -4363,16 +4363,25 @@ test(
 	end
 )
 
--- D75, бросок вдаль: игрок в своей пушке (D101 — пушка участка), случайные числа по очереди (существо, предмет, босс),
--- шкала с заданным началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
-local function onPad(player: any)
+-- D75, бросок вдаль: игрок в пушке (D102 — встал на полосу броска, пушка появилась у него), случайные числа по очереди
+-- (существо, предмет, босс), шкала с заданным началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
+local function onPad(player: any, x: number?)
 	if ThrowService.InCannon(player) then
 		return
 	end
-	local plot = PlotService.GetPlotOf(player)
-	check(plot, "у игрока нет участка — нет и пушки")
-	player:MoveTo(Cannon.ExitPoint(MapLayout.CannonCFrame(plot.index)) + Vector3.new(0, 3, 0))
-	ThrowService.Board(player, plot.index) -- отказ (руки заняты, ночь) — проверяют сами тесты по Start
+	local edge = MapLayout.ThrowEdge
+	player:MoveTo(Vector3.new(x or 0, MapLayout.Heights.Ground + 3, (edge.z0 + edge.z1) / 2))
+	ThrowService.Board(player) -- отказ (руки заняты, ночь) — проверяют сами тесты по Start
+end
+
+-- Пушка игрока на полосе (D102; исчезающие — не в счёт).
+local function cannonOf(player: any): Model?
+	for _, model in CollectionService:GetTagged(Cannon.Tag) do
+		if model:GetAttribute("OwnerUserId") == player.UserId and model:GetAttribute("Vanish") == nil then
+			return model :: Model
+		end
+	end
+	return nil
 end
 
 local function throwRolls(...: number)
@@ -4579,8 +4588,8 @@ test(
 			A:MoveTo(MapLayout.ThrowSpot + Vector3.new(200, 3, 0))
 			A:ClearSent()
 			check(
-				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("свою пушку"),
-				"бросок не из своей пушки"
+				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("полосу"),
+				"бросок не из пушки (D102: пушка — у полосы)"
 			)
 			onPad(A)
 			check(not ThrowService.Start(A, 1, "Mega"), "бросок без Ловибума этого вида")
@@ -4851,61 +4860,79 @@ test(
 )
 
 test(
-	"D101 пушка-сервер: своя по участку (чужая — отказ), табличка, заряд в стволе, отмена, подделка нажатия, полёт ведёт сервер, приземление, выход посреди полёта",
+	"D102 пушка-сервер: на полосе — пушка у игрока (в Workspace, без таблички), вне полосы — отказ, второй игрок — не ближе 14, отказ раз за заход, заряд в стволе, отмена — пушка исчезает, подделка нажатия, полёт ведёт сервер, после выстрела пушка исчезает, приземление, выход посреди полёта",
 	function(A, B)
 		ensureDay()
 		local ok, err = pcall(function()
-			local plotA, plotB = PlotService.GetPlotOf(A), PlotService.GetPlotOf(B)
-			check(
-				plotA and plotB and plotA.index ~= plotB.index,
-				"у игроков нет разных участков"
-			)
-			local cfA = MapLayout.CannonCFrame(plotA.index)
-			local cannonA = nil
-			for _, model in CollectionService:GetTagged(Cannon.Tag) do
-				if model:GetAttribute("Index") == plotA.index then
-					cannonA = model
-				end
-			end
-			check(cannonA, "нет пушки участка A")
-			local label = cannonA.Sign.Gui.Owner
-			check(
-				cannonA:GetAttribute("OwnerUserId") == A.UserId and label.Text == A.DisplayName,
-				"табличка пушки: " .. tostring(label.Text)
-			)
-			local prompt = cannonA.Sign:FindFirstChild("CannonPrompt")
-			check(
-				prompt and prompt.ActionText == "В пушку" and prompt.KeyboardKeyCode == Enum.KeyCode.E,
-				"подсказка"
-			)
 			giveLovibums(A, 1, "Boom", 3)
 			DataService.GetData(A).strength = 0
 			local root = A.Character.PrimaryPart
-			-- чужая пушка — отказ без сообщения; своя издалека — отказ
-			A:MoveTo(Cannon.ExitPoint(MapLayout.CannonCFrame(plotB.index)) + Vector3.new(0, 3, 0))
+			local edge = MapLayout.ThrowEdge
+			local ground = MapLayout.Heights.Ground + 3
+			local zMid = (edge.z0 + edge.z1) / 2
+			-- вне полосы — сесть нельзя, пушки нет
+			A:MoveTo(Vector3.new(0, ground, edge.z1 + 12))
 			A:ClearSent()
+			check(not ThrowService.Board(A) and A:WasNotified("полосу"), "сел вне полосы")
+			check(cannonOf(A) == nil, "пушка вне полосы")
+			-- заход на полосу: пушка у игрока (видна всем — в Workspace), он в стволе у казны, корень закреплён
+			A:MoveTo(Vector3.new(5, ground, zMid))
+			ThrowService.Handlers.Watch(A)
 			check(
-				not ThrowService.Board(A, plotB.index) and not ThrowService.InCannon(A),
-				"сел в чужую пушку"
+				ThrowService.InCannon(A) and A:GetAttribute("InCannon") == true,
+				"заход на полосу не посадил"
 			)
+			local cannonA = cannonOf(A) :: Model
+			check(cannonA and cannonA:IsDescendantOf(workspace), "пушка не в Workspace")
 			check(
-				not ThrowService.Board(A, "1") and #A:Notices() == 0,
-				"мусор вместо номера пушки"
+				cannonA:FindFirstChild("Sign") == nil and type(cannonA:GetAttribute("BornAt")) == "number",
+				"у пушки табличка или нет BornAt (облачко)"
 			)
-			A:MoveTo(cfA.Position + Vector3.new(0, 3, 70))
+			local cfA = cannonA.WorldPivot
 			check(
-				not ThrowService.Board(A, plotA.index) and A:WasNotified("Подойдите"),
-				"сел издалека"
+				math.abs(cfA.X - 5) <= 4 and math.abs(cfA.Z - MapLayout.Cannons.z) < 1e-3,
+				("пушка не у игрока: x %.1f"):format(cfA.X)
 			)
-			-- своя: в стволе у казны, корень закреплён
-			onPad(A)
-			check(ThrowService.InCannon(A) and A:GetAttribute("InCannon") == true, "не сел в свою пушку")
 			check(
 				(root.Position - Cannon.SeatFrame(cfA).Position).Magnitude < 0.05 and root.Anchored,
 				"не в стволе у казны"
 			)
+			-- второй игрок рядом: его пушка — не ближе 14 стад по x; выход прыжком — пушка исчезает
+			B:MoveTo(Vector3.new(8, ground, zMid))
+			ThrowService.Handlers.Watch(B)
+			local cannonB = cannonOf(B) :: Model
+			check(
+				ThrowService.InCannon(B) and cannonB and math.abs(cannonB.WorldPivot.X - cfA.X) >= 14 - 1e-3,
+				"вторая пушка ближе 14 стад"
+			)
+			ThrowService.Handlers.Action(B, "Cancel")
+			check(
+				cannonB:GetAttribute("Vanish") ~= nil and not ThrowService.InCannon(B) and cannonOf(B) == nil,
+				"выход не убрал пушку B"
+			)
+			-- отказ — раз за заход; сесть снова — только сойдя с полосы
+			B:SetAttribute("Knocked", true)
+			B:MoveTo(Vector3.new(-20, ground, zMid))
+			B:ClearSent()
+			ThrowService.Handlers.Watch(B)
+			check(
+				not ThrowService.InCannon(B) and B:WasNotified("обездвижены"),
+				"в нокауте сел или без отказа"
+			)
+			B:ClearSent()
+			ThrowService.Handlers.Watch(B)
+			check(#B:Notices() == 0, "отказ повторился без нового захода")
+			B:SetAttribute("Knocked", nil)
+			ThrowService.Handlers.Watch(B)
+			check(not ThrowService.InCannon(B), "сел без нового захода")
+			B:MoveTo(Vector3.new(-20, ground, edge.z1 + 12))
+			ThrowService.Handlers.Watch(B)
+			B:MoveTo(Vector3.new(-20, ground, zMid))
+			ThrowService.Handlers.Watch(B)
+			check(ThrowService.InCannon(B), "новый заход не посадил")
+			ThrowService.Handlers.Action(B, "Cancel")
 			-- отмена заряда прыжком (ThrowAction «Cancel»): шкала закрыта, выход рядом с пушкой, Ловибум цел; заряд на
-			-- пушке (шаг 9: виден всем — атрибуты модели) появляется со шкалой и снимается с отменой
+			-- пушке (виден всем — атрибуты модели) появляется со шкалой и снимается с отменой, пушка исчезает
 			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
 			local session = ThrowService.Handlers.Session(A)
 			check(
@@ -4916,6 +4943,7 @@ test(
 			)
 			ThrowService.Handlers.Action(A, "Cancel")
 			check(cannonA:GetAttribute("ChargeAt") == nil, "отмена не сняла заряд с пушки")
+			check(cannonA:GetAttribute("Vanish") ~= nil, "отмена не убрала пушку")
 			check(
 				not ThrowService.InCannon(A)
 					and ThrowService.Handlers.Session(A) == nil
@@ -4928,18 +4956,19 @@ test(
 				"после отмены не рядом с пушкой"
 			)
 			check(
+				not MapLayout.OnThrowStrip(root.Position),
+				"выход — на полосе (снова сел бы сам)"
+			)
+			check(
 				stockOf(A, 1, "Boom") == 3 and not MoveGuard.IsPinned(A),
 				"отмена списала Ловибум или держит капкан"
-			)
-			-- E ещё раз — тоже выход
-			onPad(A)
-			check(
-				not ThrowService.Board(A, plotA.index) and not ThrowService.InCannon(A),
-				"E ещё раз не вывела"
 			)
 			-- подделка нажатия: без заряда не принимается; момент «из будущего» — не лучше идеала
 			check(not ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие без заряда")
 			onPad(A)
+			cannonA = cannonOf(A) :: Model
+			check(cannonA, "нет новой пушки")
+			cfA = cannonA.WorldPivot
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.Scale = { period = 2, phase = 0 }
 			A:ClearSent()
@@ -4947,11 +4976,13 @@ test(
 			check(ThrowService.Press(A, workspace:GetServerTimeNow() + 100), "нажатие не принято")
 			local result = lastSent(A, Remotes.Names.ThrowResult)
 			check(result and result.quality < 0.2, "подделанный момент дал точность")
+			local shotAt = os.clock()
 			check(
 				cannonA:GetAttribute("ChargeAt") == nil
 					and type(result.cannon) == "table"
-					and result.cannon.cannon == plotA.index,
-				"после выстрела заряд на пушке или нет полёта в результате"
+					and result.cannon.cannon == cannonA
+					and cannonA:GetAttribute("Vanish") == nil,
+				"после выстрела заряд на пушке, нет полёта в результате или пушка исчезла сразу"
 			)
 			-- полёт ведёт сервер: корень закреплён, клиент его не сдвинет — сервер возвращает на путь
 			local flight = ThrowService.Handlers.Flight(A)
@@ -4961,7 +4992,7 @@ test(
 				"нет полёта игрока"
 			)
 			check(
-				sent and type(sent.cannon) == "table" and sent.cannon.cannon == plotA.index,
+				sent and type(sent.cannon) == "table" and sent.cannon.cannon == cannonA,
 				"полёт без данных пушки"
 			)
 			check(
@@ -4980,6 +5011,11 @@ test(
 				task.wait(0.1)
 			end
 			check(not ThrowService.Flying(A) and not MoveGuard.IsGuided(A), "полёт не кончился")
+			-- пушка исчезает через VanishAfter после выстрела (облачко VanishTime, затем удалена)
+			while os.clock() - shotAt < Throw.Cannon.VanishAfter + Throw.Cannon.VanishTime + 0.3 do
+				task.wait(0.1)
+			end
+			check(cannonA.Parent == nil, "пушка не исчезла после выстрела")
 			local rest = FlightPath.Landing(result.zone, result.depth, sent.cannon.from.X, result.landing)
 			check(rest, "нет места покоя по карте")
 			local landed = rest + Vector3.new(0, sent.cannon.stand, 0)
@@ -5078,72 +5114,82 @@ test(
 )
 
 test(
-	"D101 пушки: 5 у края по MapLayout.Cannons, по 25 частей (≤ 150), ствол на оси цапф 27°, манометр, грани с полосой 0",
-	function()
-		local cannons = CollectionService:GetTagged("Cannon")
-		check(#cannons == 5, "пушек " .. #cannons)
-		local folder = nil
-		for _, model in cannons do
-			local index = model:GetAttribute("Index")
-			check(MapLayout.Cannons.xs[index], "нет места у пушки " .. model.Name)
-			local at = MapLayout.CannonCFrame(index)
-			check(
-				(model.WorldPivot.Position - at.Position).Magnitude < 1e-3,
-				model.Name .. " не на своём месте"
-			)
-			local parts, meshes = 0, 0
-			for _, d in model:GetDescendants() do
-				if d:IsA("BasePart") then
-					parts += 1
-					if d:IsA("MeshPart") then
-						meshes += 1
-						check(not d.CanCollide, d.Name .. ": меш со столкновением")
+	"D102 пушки: в мире нет, у игроков на полосе — ≤ 150 частей, ствол на оси цапф 27°, манометр, грани с полосой 0",
+	function(A, B)
+		ensureDay()
+		local ok, err = pcall(function()
+			for _, model in CollectionService:GetTagged("Cannon") do
+				check(model:GetAttribute("Vanish") ~= nil, "пушка в мире без игрока: " .. model.Name)
+			end
+			onPad(A, -30)
+			onPad(B, 30)
+			local cannons = { cannonOf(A), cannonOf(B) }
+			check(cannons[1] and cannons[2], "пушки не появились у игроков на полосе")
+			local folder = nil
+			for _, model in cannons :: { Model } do
+				check(
+					math.abs(model.WorldPivot.X) <= MapLayout.Cannons.max + 1e-3
+						and math.abs(model.WorldPivot.Z - MapLayout.Cannons.z) < 1e-3,
+					model.Name .. " не на полосе"
+				)
+				local parts, meshes = 0, 0
+				for _, d in model:GetDescendants() do
+					if d:IsA("BasePart") then
+						parts += 1
+						if d:IsA("MeshPart") then
+							meshes += 1
+							check(not d.CanCollide, d.Name .. ": меш со столкновением")
+						end
 					end
 				end
-			end
-			check(
-				parts <= 150 and meshes == 5,
-				("%s: частей %d, мешей %d"):format(model.Name, parts, meshes)
-			)
-			local barrel = model:FindFirstChild("Barrel")
-			-- у ствола — 3 меша набора и манометр шага 9 (циферблат, 2 шкалы, стрелка с осью «Dial»)
-			local barrelMeshes = 0
-			for _, d in if barrel then barrel:GetChildren() else {} do
-				if d:IsA("MeshPart") then
-					barrelMeshes += 1
+				check(
+					parts <= 150 and meshes == 5,
+					("%s: частей %d, мешей %d"):format(model.Name, parts, meshes)
+				)
+				local barrel = model:FindFirstChild("Barrel")
+				-- у ствола — 3 меша набора и манометр шага 9 (циферблат, 2 шкалы, стрелка с осью «Dial»)
+				local barrelMeshes = 0
+				for _, d in if barrel then barrel:GetChildren() else {} do
+					if d:IsA("MeshPart") then
+						barrelMeshes += 1
+					end
 				end
+				check(barrelMeshes == 3, model.Name .. ": у ствола не 3 меша")
+				local needle = barrel and barrel:FindFirstChild("Needle")
+				local face = barrel and barrel:FindFirstChild("DialFace")
+				check(
+					needle and face and face:FindFirstChild("Dial") and not needle.CanCollide,
+					model.Name .. ": нет стрелки манометра или её оси"
+				)
+				local look = barrel.WorldPivot.LookVector
+				local elev = math.deg(math.asin(look.Y))
+				check(
+					elev > 26.9 and elev < 27.1 and look.Z < 0,
+					("%s: ствол %.1f° к −z"):format(model.Name, elev)
+				)
+				check((model:GetAttribute("Bore") or 0) >= 4.5, model.Name .. ": просвет дула < 4.5")
+				folder = folder or model.Parent
 			end
-			check(barrelMeshes == 3, model.Name .. ": у ствола не 3 меша")
-			local needle = barrel and barrel:FindFirstChild("Needle")
-			local face = barrel and barrel:FindFirstChild("DialFace")
+			local map = folder and folder.Parent
+			check(map and map:FindFirstChild("ThrowEdge"), "нет Map.ThrowEdge рядом с пушками")
+			local tmp = Instance.new("Folder")
+			folder:Clone().Parent = tmp
+			map.ThrowEdge:Clone().Parent = tmp
+			local ground = map:FindFirstChild("Ground")
+			if ground then
+				ground:Clone().Parent = tmp
+			end
+			local flat, tilted = FaceCheck.Scan(tmp), FaceCheck.ScanAny(tmp)
+			tmp:Destroy()
 			check(
-				needle and face and face:FindFirstChild("Dial") and not needle.CanCollide,
-				model.Name .. ": нет стрелки манометра или её оси"
+				flat == 0 and tilted == 0,
+				("совпадающих граней %d, под углом %d"):format(flat, tilted)
 			)
-			local look = barrel.WorldPivot.LookVector
-			local elev = math.deg(math.asin(look.Y))
-			check(
-				elev > 26.9 and elev < 27.1 and look.Z < 0,
-				("%s: ствол %.1f° к −z"):format(model.Name, elev)
-			)
-			check((model:GetAttribute("Bore") or 0) >= 4.5, model.Name .. ": просвет дула < 4.5")
-			folder = folder or model.Parent
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
 		end
-		local map = folder and folder.Parent
-		check(map and map:FindFirstChild("ThrowEdge"), "нет Map.ThrowEdge рядом с пушками")
-		local tmp = Instance.new("Folder")
-		folder:Clone().Parent = tmp
-		map.ThrowEdge:Clone().Parent = tmp
-		local ground = map:FindFirstChild("Ground")
-		if ground then
-			ground:Clone().Parent = tmp
-		end
-		local flat, tilted = FaceCheck.Scan(tmp), FaceCheck.ScanAny(tmp)
-		tmp:Destroy()
-		check(
-			flat == 0 and tilted == 0,
-			("совпадающих граней %d, под углом %d"):format(flat, tilted)
-		)
 	end
 )
 
