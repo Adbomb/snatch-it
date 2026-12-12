@@ -6531,6 +6531,46 @@ local function creatureJoints(part: BasePart): ({ [string]: Vector3 }, { [string
 end
 
 test(
+	"D104 ночь: в Судную ночь скорость — прежняя шкала 14 → 20, днём — 28 → 40; груз — те же множители, переход по фазе",
+	function(A)
+		local Speed = require(ReplicatedStorage.Shared.Speed)
+		local ok, err = pcall(function()
+			local night, day = GameConfig.NightSpeed, GameConfig.Progression.Speed
+			check(night.min == 14 and night.max == 20, "ночная шкала не 14 → 20")
+			check(day.min == 28 and day.max == 40, "дневная шкала не 28 → 40")
+			check(
+				Speed.Walk(0, nil, true) == 14 and Speed.Walk(day.cap, nil, true) == 20,
+				"ночь: края шкалы"
+			)
+			check(Speed.Walk(0) == 28 and Speed.Walk(day.cap) == 40, "день: края шкалы")
+			check(
+				math.abs(Speed.Walk(0, "Heavy", true) - 14 * GameConfig.Carry.WeightSpeed.Heavy) < 1e-9,
+				"ночь: груз не тот же множитель"
+			)
+			local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
+			local strength = A:GetAttribute("Strength") or 0
+			doomNight()
+			CarryService.RefreshSpeed(A) -- макет игрока не в Players:GetPlayers(): пересчёт фазы его не видит
+			check(
+				math.abs(humanoid.WalkSpeed - Speed.Walk(strength, nil, true)) < 0.05,
+				("Судная ночь: скорость %.2f"):format(humanoid.WalkSpeed)
+			)
+			ensureDay()
+			CarryService.RefreshSpeed(A)
+			check(
+				math.abs(humanoid.WalkSpeed - Speed.Walk(strength)) < 0.05,
+				("день: скорость %.2f"):format(humanoid.WalkSpeed)
+			)
+		end)
+		ensureDay()
+		CarryService.RefreshSpeed(A)
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"Босс 3: меши D54 вместо Part-версии — те же суставы, место у короля, поимка, руки, постамент, доход",
 	function(A)
 		-- До импорта мешей нет: подставляем MeshPart-заглушки с именами и габаритами частей D54 (как после импорта) —

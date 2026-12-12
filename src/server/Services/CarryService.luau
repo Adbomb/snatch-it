@@ -2,7 +2,8 @@
 -- Смерть с предметом → предмет падает рядом; выход с предметом → исчезает (D3). Краденый экспонат (Stolen, D46)
 -- несётся так же, но не падает и не исчезает: бросок, смерть, выход и ночной вынос вызывают обработчик краж
 -- (SetStolenHandler — TheftService), и экспонат возвращается владельцу.
--- Зависит от ItemRegistry, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed, Config.
+-- Скорость в Судную ночь — прежняя шкала (D104 п.11): пересчёт всем в начале и в конце ночи (TimeService).
+-- Зависит от ItemRegistry, TimeService, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +14,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Speed = require(ReplicatedStorage.Shared.Speed)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
+local TimeService = require(ServerScriptService.Server.Services.TimeService)
 local Notify = require(ServerScriptService.Server.Util.Notify)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
@@ -178,7 +180,8 @@ function CarryService.RefreshSpeed(player: Player)
 			return
 		end
 		local hold = holds[player]
-		local speed = Speed.Walk(player:GetAttribute("Strength") or 0, hold and hold.weight)
+		local doom = TimeService.Current().phase == "DoomNight"
+		local speed = Speed.Walk(player:GetAttribute("Strength") or 0, hold and hold.weight, doom)
 		local slowUntil = player:GetAttribute("SlowUntil")
 		if type(slowUntil) == "number" and workspace:GetServerTimeNow() < slowUntil then
 			speed *= player:GetAttribute("SlowFactor") or 1 -- ловушка (D37)
@@ -188,6 +191,14 @@ function CarryService.RefreshSpeed(player: Player)
 end
 
 function CarryService.Init()
+	-- D104 п.11: в начале и в конце Судной ночи — скорость всем по своей шкале
+	TimeService.OnPhaseChanged(function(state, previous)
+		if (state.phase == "DoomNight") ~= (previous ~= nil and previous.phase == "DoomNight") then
+			for _, player in Players:GetPlayers() do
+				CarryService.RefreshSpeed(player)
+			end
+		end
+	end)
 	Remotes.Get(Remotes.Names.DropItem).OnServerEvent:Connect(function(player)
 		if dropLimiter:Allow(player) then
 			CarryService.Drop(player)

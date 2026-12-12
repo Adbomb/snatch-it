@@ -252,6 +252,11 @@ GameConfig.Time = {
 	SafeSpread = 6, -- разброс точки переноса в Safe Zone вокруг места появления, стадов
 }
 
+-- Скорость в Судную ночь (D104 п.11, владелец 2026-12-12): прежняя шкала D24 — 14 при нулевой силе → 20 на потолке
+-- (днём — Progression.Speed, вдвое); груз — те же множители Carry.WeightSpeed. Переход — в начале и в конце Судной
+-- ночи (CarryService). Баланс ночи — как до D104: робот, число краж, PvP.
+GameConfig.NightSpeed = { min = 14, max = 20 }
+
 GameConfig.Carry = {
 	-- Скорость — от силы (D24, Progression.Speed); груз умножает её (D24).
 	WeightSpeed = { Light = 1, Medium = 0.9, Heavy = 0.8 },
