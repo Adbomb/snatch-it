@@ -11,7 +11,7 @@ local FlightPose = {}
 
 type Pose = { [string]: Vector3 } -- сустав → углы (градусы) вокруг X, Y, Z
 
--- R15 (как в World/ThrowPose): X+ — рука и нога вперёд; плечо 180 — рука над головой (вдоль корпуса к макушке).
+-- R15: X+ — рука и нога вперёд; плечо 180 — рука над головой (вдоль корпуса к макушке).
 local R15: Pose = {
 	RightShoulder = Vector3.new(172, 0, 8),
 	LeftShoulder = Vector3.new(172, 0, -8),

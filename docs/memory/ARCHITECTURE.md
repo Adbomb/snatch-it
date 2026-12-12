@@ -162,12 +162,11 @@
   `MapLayout.ZoneLength`. Старый цикл выключен флагом `Throw.OldLoop = false`: `BossService` и `BossLootService`
   ничего не создают, `TutorialService` считает обучение неактивным, тесты старого цикла пропускаются
   (`ServerTests`, список `OLD_LOOP`). Карта — около 2 000 частей.
-  Бросок у клиента (D75, по записи владельца): `Controllers/ThrowController` — режиссёр сцен Aim → Windup → Flight
-  → Slide → Approach → Card → Capture → Fade → Out (шаг каждого кадра `BindToRenderStep`, камера — пружины
-  `Util/Spring`); шкала появляется сама на полосе у края (`World/ThrowPath.OnEdge`), нажатие шлёт `ThrowAction`
-  «Press» с временем сервера; `UI/ThrowHud` — весь интерфейс (числа — `UITokens.Throw`, в пикселях кадра 540);
-  `World/ThrowPose` — замах кодом через `Transform` суставов (Motor6D и AnimationConstraint, шаг `Stepped`);
-  `World/ThrowPath` — точка приземления, время и дуга (общие с чужими полётами); монстр — копия из
+  Бросок у клиента (D75, по записи владельца; с D101 — из пушки): `Controllers/ThrowController` — режиссёр сцен
+  Aim → Shot → Flight → Pov/Slide → Approach → Card → Capture → Fade → Out (шаг каждого кадра `BindToRenderStep`,
+  камера — пружины `Util/Spring`); шкала — в пушке, нажатие шлёт `ThrowAction` «Press» с временем сервера;
+  `UI/ThrowHud` — весь интерфейс (числа — `UITokens.Throw`, в пикселях кадра 540); поза полёта — `World/FlightPose`;
+  `Shared/FlightPath` — точка приземления, время и дуга (общие с сервером и чужими полётами); монстр — копия из
   `ReplicatedStorage.ItemPreviews` (сервер готовит её в `ThrowService` через `InventoryService.EnsurePreview`);
   `Controllers/ThrowFlightController` — чужие полёты (Ловибум, след, ник). Времена сцен — `Throw.Show`.
   Обычный результат — короткий показ (Flight → Slide → Card на `Show.Quick` → Fade), полное шоу — у редкого
@@ -202,9 +201,8 @@
   Lightning, FloorCracks, Pebbles), числа — `Throw.Show.Epic`, `Throw.BossAct` (Flicker, RoarZoom, Plans, FinalSlow,
   MinFace); позы редкого — `POSES` в `ThrowController`, жест ног — `CaptureFx.Gesture.legs`; тон вспышек —
   `ThrowHud.FlashTone` (≤ `UITokens.Throw.FlashMax`). Объявления узнают свой сервер по `AnnounceService.ServerId()`.
-  Треск земли при броске (D77) — `World/GroundCrack.Play(папка, ноги, сила, облегчённый, исключения, away)` → шаг fx;
-  у бросающего — из `ThrowController.Press` (через `Throw.Crack.Delay`), у остальных — из `ThrowFlightController`
-  (`ThrowFlight.quality`); звук `Capture.GroundCrack`. Звуки библиотеки в дорожке — `TrackLibrary` {t, id, volume, stop}.
+  Треск земли D77 убран на D101 шаге 12 — выстрел пушки (`World/CannonShot`: дым, кольца, откат). Звуки библиотеки
+  в дорожке — `TrackLibrary` {t, id, volume, stop}.
   Отчёты для дизайнера — `scripts/review/review_image.py`, `review_video.py` → snatch-it-review.
   Камера второго акта — планы (`hitShot` на ударах звука, `shotFrame`): wide / face / medium / close / pull, числа —
   `Throw.BossAct` (MinHold, FaceTurn, FaceShare, FaceLow, FaceUp, MidLow, MaxRoot, CaughtHold, Card); голова — деталь
@@ -765,7 +763,7 @@
   сервер каждый Heartbeat по `Shared/FlightPath.Plan/PlanAt` (числа — `Throw.Show` полёта Ловибума), `MoveGuard.Guide`
   снимает проверку; приземление — `MoveGuard.Teleport` в место покоя. Отмена (Cancel, E ещё раз, время, ночь), выход
   из игры и гибель — один `release`. Полёт клиентам — поле `cannon` события ThrowFlight (from, impact, rest, stand,
-  flight, total). `client/World/ThrowPath` = `Shared/FlightPath`. Тестам — `Handlers.Land/Flight/Step/Reset`.
+  flight, total). Клиент берёт путь прямо из `Shared/FlightPath`. Тестам — `Handlers.Land/Flight/Step/Reset`.
 - **D101 пушка-клиент (шаг 9):** заряд у всех — атрибуты модели пушки `ChargeAt/ChargePeriod/ChargePhase` (ставит
   ThrowService), их читает `World/CannonShot.Step` (ствол `Barrel` PivotTo, стрелка `Needle` от вложения `Dial` на
   `DialFace`); выстрел — `CannonShot.Fire` по событию ThrowFlight (у всех; звук — у чужих). Свой полёт —
@@ -781,6 +779,12 @@
   `reveal(player, true)` (Shown, таймер; не при новом броске и выходе) → `MoveGuard.Teleport` к `Cannon.Home` в осях
   пола музея Б, атрибут игрока `HomeAt`; клиент `STEPS.Out` держит затемнение до `HomeAt` (≤ `Show.HomeWait`).
   Studio: атрибут игрока `DevShotSound` — пробный звук выстрела (свой — `D79.launchSound`, чужой — `CannonShot`).
+- **D101 шаг 12 (уборка):** удалены `World/ThrowPose`, `World/GroundCrack`, обёртка `World/ThrowPath` (путь — прямо
+  `Shared/FlightPath`, без `OnEdge`/`NearEdge`), `Throw.Show.Windup`, `Throw.Crack`, `Sounds.GroundCrack`,
+  `Capture.Throw`, `LaunchDelay`, числа камеры замаха. `DevShotSound` — слои через «+» (выстрел + свист через 0.05 с).
+  Подписи над предметами (`ItemLabelController.hudZones`): запретные зоны — таймер, плашка зоны, строка объявления
+  (`Announce`) и каждое уведомление (`Toasts/Column`); задевшая подпись — `LabelLayout.BelowZones` (вниз под зону не
+  дальше `ItemLabel.ZoneDrop` высот), иначе гаснет.
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель

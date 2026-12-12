@@ -4,7 +4,8 @@
 -- UITokens.ItemLabel.Scale). У экспоната с надписью дохода вторая строка подписи скрыта: доход уже написан над ним.
 -- Визуальный QA босса 3: «Z z z» спящего босса — неподвижное препятствие (подписи поднимаются над ним); фигура босса
 -- перед подписью — препятствие: подпись поднимается над её верхом, а если слишком высоко — плавно гаснет (сквозь
--- босса подписи не видны); таймер вверху и плашка зоны — запретные зоны: подпись под ними гаснет; подпись экспоната,
+-- босса подписи не видны); таймер вверху, плашка зоны, строка объявления и уведомления — запретные зоны: подпись,
+-- которая их задевает, сдвигается вниз под зону (не дальше ZoneDrop высот подписи), иначе гаснет; подпись экспоната,
 -- которую закрывает стена или колонна музея (MuseumCameraController.Blocked), гаснет целиком, а не обрывком.
 -- Только вид, без логики: свойства меняются у себя на клиенте. Включение подписей (Enabled) не трогает — им управляет
 -- PresentationController. Зависит от Shared/LabelLayout, Config/UITokens, Controllers/MuseumCameraController.
@@ -192,7 +193,9 @@ local function zzzEntries(camera: Camera): { LabelLayout.Entry }
 	return out
 end
 
--- Запретные зоны вверху экрана: таймер с подписью и видимая плашка зоны (в координатах камеры).
+-- Запретные зоны вверху экрана (в координатах камеры): таймер с подписью, видимая плашка зоны, строка объявления
+-- (AnnounceController) и уведомления (NotifyController, по одному прямоугольнику на каждое) — D101 шаг 12: объявление
+-- «выбил БОССА» наезжало на подпись монстра в руках.
 local function hudZones(): { LabelLayout.Rect }
 	local zones = {}
 	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
@@ -201,9 +204,7 @@ local function hudZones(): { LabelLayout.Rect }
 	end
 	local inset = GuiService:GetGuiInset()
 	local m = cfg.ZoneMargin
-	for _, pair in { { "TimeHud", "Holder" }, { "LevelBanner", "LevelBanner" } } do
-		local screen = playerGui:FindFirstChild(pair[1])
-		local frame = screen and screen:FindFirstChild(pair[2])
+	local function add(screen: Instance?, frame: Instance?)
 		if
 			screen
 			and screen:IsA("ScreenGui")
@@ -220,6 +221,18 @@ local function hudZones(): { LabelLayout.Rect }
 					{ x0 = p.X - m, x1 = p.X + s.X + m, y0 = p.Y + dy - m, y1 = p.Y + s.Y + dy + m, depth = 0 }
 				)
 			end
+		end
+	end
+	for _, pair in { { "TimeHud", "Holder" }, { "LevelBanner", "LevelBanner" }, { "Announce", "Announce" } } do
+		local screen = playerGui:FindFirstChild(pair[1])
+		add(screen, screen and screen:FindFirstChild(pair[2]))
+	end
+	local toasts = playerGui:FindFirstChild("Toasts")
+	local column = toasts and toasts:FindFirstChild("Column")
+	if column and column:IsA("GuiObject") and column.Visible then
+		for _, slot in column:GetChildren() do
+			-- само уведомление внутри места: оно выезжает справа, место стоит сразу
+			add(toasts, slot:FindFirstChildWhichIsA("GuiObject"))
 		end
 	end
 	return zones
@@ -299,7 +312,14 @@ local function layout()
 		local lift, hidden = lifts[i], hiddenByBoss[i]
 		local state = tracked[gui]
 		if not hidden and LabelLayout.InZone(e, lift, zones) then
-			hidden = true
+			-- под объявлением, уведомлением, таймером: сдвинуть вниз, под зону (не дальше ZoneDrop высот подписи),
+			-- иначе погасить
+			local lower = LabelLayout.BelowZones(e, lift, zones, cfg.ZoneDrop * cfg.Height * scale)
+			if lower then
+				lift = lower
+			else
+				hidden = true
+			end
 		end
 		local adornee = (gui.Adornee or gui.Parent) :: BasePart
 		if not hidden and adornee:GetAttribute("Slot") ~= nil then

@@ -262,6 +262,22 @@ do
 		not LabelLayout.InZone({ x = 950, y = 260, w = 160, h = 40, depth = 30 }, 0, { timer }),
 		"ниже таймера — свободно"
 	)
+	-- D101 шаг 12: подпись, задевшая объявление, встаёт сразу под ним (сдвиг 30 px ≤ 40), дальше — гаснет (nil)
+	local toast = { x0 = 800, x1 = 1100, y0 = 60, y1 = 128, depth = 0 }
+	local under = { x = 950, y = 118, w = 160, h = 40, depth = 30 }
+	local lower = LabelLayout.BelowZones(under, 0, { toast }, 40)
+	check(
+		lower == -30 and not LabelLayout.InZone(under, lower, { toast }),
+		"под объявление: сдвиг вниз на 30 px"
+	)
+	check(
+		LabelLayout.BelowZones(under, 0, { toast }, 20) == nil,
+		"под объявление: дальше предела — гаснет"
+	)
+	check(
+		LabelLayout.BelowZones(under, 0, { toast, { x0 = 800, x1 = 1100, y0 = 130, y1 = 300, depth = 0 } }, 40) == nil,
+		"под объявлением другая зона — гаснет"
+	)
 	-- Arrange: без препятствий — как Place; две подписи за королём поднимаются над ним и не налезают друг на друга
 	-- (кадр со входа в «Подземку»); слишком высоко — прячется и места не занимает
 	local plain =

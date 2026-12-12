@@ -1287,7 +1287,7 @@ end
 -- обычная сцена — не дольше ~4.0 с (владелец 2026-12-02, вопрос 12: короче только обычная ступень)
 check(d.Common <= 4.0, ("обычная сцена ≤ 4.0 с (%.2f)"):format(d.Common))
 check(d.Common < d.Rare and d.Rare < d.Epic, "длина растёт со ступенью")
-local longest = Show.Windup + Show.FlightMax + d.Epic + d.Boss + 4 * Show.Dip
+local longest = Show.FlightMax + d.Epic + d.Boss + 4 * Show.Dip + Throw.Cannon.Show.HomeWait -- выстрел — сразу
 check(
 	Show.RevealAfter > longest,
 	("RevealAfter %d > самый долгий показ %.1f с"):format(Show.RevealAfter, longest)

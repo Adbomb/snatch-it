@@ -177,6 +177,31 @@ function LabelLayout.InZone(e: Entry, lift: number, zones: { Rect }): boolean
 	return false
 end
 
+-- Подъём, при котором подпись e (сейчас — с подъёмом lift) встаёт сразу под запретными зонами, которые задевает
+-- (D101 шаг 12: подпись монстра в руках уходит под объявление, а не под него), или nil: вниз дальше maxDrop px или
+-- под одной зоной — другая. Подъём вверх положителен, поэтому сдвиг вниз его уменьшает.
+function LabelLayout.BelowZones(e: Entry, lift: number, zones: { Rect }, maxDrop: number): number?
+	local top = e.y - e.h / 2 - lift
+	local drop = 0
+	for _ = 1, #zones do
+		local moved = false
+		for _, z in zones do
+			local t = top + drop
+			if e.x + e.w / 2 > z.x0 and e.x - e.w / 2 < z.x1 and t + e.h > z.y0 and t < z.y1 then
+				drop = z.y1 - top
+				moved = true
+			end
+		end
+		if not moved then
+			break
+		end
+	end
+	if drop > maxDrop or LabelLayout.InZone(e, lift - drop, zones) then
+		return nil
+	end
+	return lift - drop
+end
+
 -- Сколько пар подписей перекрывается при подъёмах lifts (для проверок и отчётов).
 function LabelLayout.Overlaps(entries: { Entry }, lifts: { number }?): number
 	local count = 0

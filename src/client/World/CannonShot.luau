@@ -244,15 +244,20 @@ function CannonShot.Fire(
 			id, volume = trial, (GameConfig.Sounds.CaptureVolume :: any).Launch
 		end
 		if type(id) == "string" and id ~= "" then
-			local snd = Instance.new("Sound")
-			snd.SoundId = id
-			snd.Volume = volume
-			snd.RollOffMaxDistance = 220
-			snd.Parent = soundParent
-			snd:Play()
-			snd.Ended:Once(function()
-				snd:Destroy()
-			end)
+			-- «id1+id2» (только проба DevShotSound) — второй слой через 0.05 с, громкость × 0.7
+			for i, one in string.split(id, "+") do
+				task.delay((i - 1) * 0.05, function()
+					local snd = Instance.new("Sound")
+					snd.SoundId = one
+					snd.Volume = volume * (if i > 1 then 0.7 else 1)
+					snd.RollOffMaxDistance = 220
+					snd.Parent = soundParent
+					snd:Play()
+					snd.Ended:Once(function()
+						snd:Destroy()
+					end)
+				end)
+			end
 		end
 	end
 	local t = 0

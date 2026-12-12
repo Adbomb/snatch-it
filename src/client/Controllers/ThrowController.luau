@@ -19,7 +19,7 @@
 -- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
--- Зависит от ThrowHud, ThrowPath (Shared/FlightPath), FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
+-- Зависит от ThrowHud, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
 -- Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
 -- Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
@@ -55,7 +55,7 @@ local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx
 local CaptureEpic = require(Client:WaitForChild("World"):WaitForChild("CaptureEpic"))
 local FlightPose = require(Client:WaitForChild("World"):WaitForChild("FlightPose"))
 local VfxConfig = require(Config:WaitForChild("CaptureVfx"))
-local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
+local FlightPath = require(Shared:WaitForChild("FlightPath"))
 local CannonShow = GameConfig.Throw.Cannon.Show
 -- Сцена поимки D79 — одной таблицей (предел Luau — 200 имён верхнего уровня): зависимости, вид глазами и его шаги.
 local D79 = {
@@ -93,26 +93,7 @@ local ThrowController = {}
 
 -- Числа камеры и сцен (стады, градусы). Вид интерфейса — UITokens.Throw, времена — Throw.Show.
 local C = {
-	AimEye = Vector3.new(1.3, 2.2, 4.6), -- близко за правым плечом (от корня персонажа; трасса — в −Z)
-	AimLook = Vector3.new(1.3, -5, -40), -- вниз, в каньон трассы
-	AimFov = 70,
-	-- замах и бросок (владелец 2026-11-28): камера всё время за спиной, вдоль каньона — на замахе подаётся ближе,
-	-- на броске отъезжает выше и шире
-	WindEye = Vector3.new(1.0, 1.9, 3.7),
-	WindFov = 62,
-	ReleaseEye = Vector3.new(1.7, 2.9, 6.6),
-	-- бросок с вращением (владелец 2026-12-01): камера отходит и смотрит на пол у ног — разлом в кадре. По образцу:
-	-- стоит → рывок на 180° к лицу игрока (SpinWhip, с от нажатия) → стоит → возврат за спину (SpinBack) к выпуску
-	SpinEye = Vector3.new(0.6, 3.4, 9.2),
-	SpinLook = Vector3.new(0, -2.3, 0),
-	SpinFov = 64,
-	SpinIn = { 0.5, 0.67 },
-	SpinWhip = { 0.67, 0.8 },
-	SpinBack = { 1.17, 1.45 },
-	HideAimAt = 0.77, -- шкала гаснет во время рывка камеры
-	ReleaseFov = 84,
-	ChaseEye = Vector3.new(0, 4.6, 12), -- от Ловибума: над и позади
-	ChaseLook = Vector3.new(0, -1, -18),
+	HideAimAt = 0.77, -- шкала гаснет и без ответа сервера о выстреле (с от нажатия)
 	ChaseFov = 80,
 	EdgeGap = 1.5, -- камера погони над полосой броска (z > края − EdgeGap) — не ниже её верха + EdgeClear
 	EdgeClear = 1.6,
@@ -139,9 +120,8 @@ local C = {
 	Hidden = Vector3.new(0, -300, 0), -- где монстр ждёт выхода (не виден)
 	MonsterGap = 2.6, -- от края существа до центра Ловибума (плита этажа шире существа)
 	Hops = 6,
-	SlideLength = 3,
 	Bank = 2, -- крен камеры в полёте, градусов
-	HomeEye = Vector3.new(0, 4.5, 11), -- после показа: за спиной игрока (в осях «лицом к башне»)
+	HomeEye = Vector3.new(0, 4.5, 11), -- после показа: за спиной игрока (в осях «лицом к музею»)
 	HomeLook = Vector3.new(0, 2, -8),
 }
 
@@ -1492,7 +1472,7 @@ end
 function D79.startShot(c: any)
 	local r = result
 	local landing = if type(r.landing) == "table" then r.landing else {}
-	local plan = ThrowPath.Plan(c.from, c.impact, c.rest, c.stand, landing.arc, landing.bounce)
+	local plan = FlightPath.Plan(c.from, c.impact, c.rest, c.stand, landing.arc, landing.bounce)
 	local way = Vector3.new(c.rest.X - c.from.X, 0, c.rest.Z - c.from.Z)
 	local dir = if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
 	-- D101 шаг 10: Ловибум остаётся в руках — место сцены на земле перед игроком (к монстру его повернёт бег глазами)
@@ -1566,17 +1546,23 @@ end
 -- Старт погони (правка владельца 2026-12-12): первые StartTime с камера идёт от точки над и за стволом к погоне chase
 -- и, пока она ближе StartReach к дулу по горизонтали, держится не ниже верха пушки + StartClear — сквозь ствол и
 -- кольца не проходит. Пушка — своя (от неё начат полёт), её верх запоминается в s.cannonTop.
--- Звук вылета своего выстрела. Только Studio: атрибут игрока DevShotSound («rbxassetid://…») — звук на пробу той же
--- громкости (звуковой отчёт кандидатов, правка владельца 2026-12-12; чужим — World/CannonShot).
+-- Звук вылета своего выстрела. Только Studio: атрибут игрока DevShotSound («rbxassetid://…», слои через «+») — звук
+-- на пробу той же громкости (звуковой отчёт кандидатов, правка владельца 2026-12-12; чужим — World/CannonShot).
 function D79.launchSound()
 	local trial = if RunService:IsStudio() then player:GetAttribute("DevShotSound") else nil
 	if type(trial) ~= "string" or trial == "" then
 		sound("Launch")
 		return
 	end
-	local copy = makeSound("Launch", trial)
-	copy:Play()
-	Debris:AddItem(copy, 10)
+	-- «id1+id2» — два слоя, как выстрел и свист вылета: второй через 0.05 с, громкость × 0.7
+	for i, id in string.split(trial, "+") do
+		task.delay((i - 1) * 0.05, function()
+			local copy = makeSound("Launch", id)
+			copy.Volume *= if i > 1 then 0.7 else 1
+			copy:Play()
+			Debris:AddItem(copy, 10)
+		end)
+	end
 end
 
 -- Курс полёта (единичный, с наклоном дуги): из скорости пути; если стоит — прежний, по умолчанию — вдоль трассы (−z).
@@ -1635,8 +1621,8 @@ function STEPS.Flight(dt: number, s: any)
 	-- время полёта — по часам сервера с мягким догоном (как корень, его ставит шаг кадра)
 	s.t = if D79.flyer then D79.flyer.t else math.max(s.t, workspace:GetServerTimeNow() - s.at)
 	local u = math.clamp(s.t / s.duration, 0, 1)
-	local p = ThrowPath.Progress(u)
-	local at = ThrowPath.PoseAt(s.plan, s.t).Position -- корень игрока (его ставит шаг кадра)
+	local p = FlightPath.Progress(u)
+	local at = FlightPath.PoseAt(s.plan, s.t).Position -- корень игрока (его ставит шаг кадра)
 	D79.holdBall()
 	if s.trail then
 		s.trail.CFrame = CFrame.new(at)
@@ -1646,14 +1632,14 @@ function STEPS.Flight(dt: number, s: any)
 	s.body = s.body or D79.bodyScale()
 	-- упреждение (правка 2026-12-12): пружина отстаёт от цели на 2v/k — без него камера на быстром полёте висит в 10+
 	-- стадах прямо позади, и три четверти ChaseEye не видны
-	local vel = (ThrowPath.PoseAt(s.plan, s.t + 0.05).Position - at) / 0.05
+	local vel = (FlightPath.PoseAt(s.plan, s.t + 0.05).Position - at) / 0.05
 	s.course = D79.course(vel, s.course)
 	local back = D79.alongCourse(CannonShow.ChaseEye * s.body, s.course):Lerp(C.SideEye, late)
 	eye.speed = mix(6, 13, smooth(s.t / 0.6))
 	roll = math.sin(s.t * 1.4) * C.Bank * (1 - late)
 	local chase = D79.chaseStart(s, at + back + vel * (2 / eye.speed))
 	-- над безопасной зоной камера не ниже верха полосы броска (иначе низкая короткая дуга уводит её в край обрыва)
-	local edge = ThrowPath.Edge()
+	local edge = FlightPath.Edge()
 	if edge and chase.Z > edge.z0 - C.EdgeGap then
 		chase = Vector3.new(chase.X, math.max(chase.Y, edge.top + C.EdgeClear), chase.Z)
 	end
@@ -1661,7 +1647,7 @@ function STEPS.Flight(dt: number, s: any)
 		+ D79.alongCourse(CannonShow.ChaseLook * s.body, s.course):Lerp(C.SideLook, late)
 		+ vel * (2 / look.speed)
 	aimCamera(dt, chase, lookAt, mix(CannonShow.ChaseFov, C.ChaseFov, late))
-	local index = ThrowPath.ZoneAt(at.Z) or 1
+	local index = FlightPath.ZoneAt(at.Z) or 1
 	local zone = GameConfig.Zones[index]
 	local changed = index ~= lastZone
 	-- надпись — «биом ступень» (D86); подпрыгивает только при смене биома (план 40 зон, п. 5: без мигания)
@@ -2423,7 +2409,7 @@ function STEPS.Pov(dt: number, s: any)
 		local stopAt = ballHeight / D79.Eyes.EndShare / (2 * math.tan(math.rad(D79.Eyes.FovTo) / 2))
 		local away = Vector3.new(C.MonsterFrom.X, 0, C.MonsterFrom.Z).Unit -- откуда монстр выходит на виде сбоку
 		local length = speed * tier.Run + stopAt
-		local edge = ThrowPath.Edge()
+		local edge = FlightPath.Edge()
 		if edge and math.abs(s.rest.X + away.X * length) > edge.halfX - D79.Eyes.WallGap then
 			away = Vector3.new(-away.X, 0, away.Z) -- у стены каньона — с другой стороны
 		end
@@ -3827,9 +3813,9 @@ local function step(dt: number)
 	local flyer = D79.flyer
 	local own = rootOf()
 	if flyer and own then
-		flyer.t = ThrowPath.CatchUp(flyer.t, workspace:GetServerTimeNow() - flyer.at, dt)
+		flyer.t = FlightPath.CatchUp(flyer.t, workspace:GetServerTimeNow() - flyer.at, dt)
 		if flyer.t < flyer.plan.total then
-			own.CFrame = ThrowPath.PoseAt(flyer.plan, flyer.t)
+			own.CFrame = FlightPath.PoseAt(flyer.plan, flyer.t)
 		else
 			D79.flyer = nil
 		end

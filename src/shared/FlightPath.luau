@@ -67,18 +67,6 @@ function FlightPath.Edge(): { halfX: number, z0: number, z1: number, top: number
 	return edge
 end
 
--- Стоит ли точка на полосе броска (как проверяет сервер, чуть строже: без запаса).
-function FlightPath.OnEdge(position: Vector3): boolean
-	local e = FlightPath.Edge()
-	return e ~= nil and math.abs(position.X) <= e.halfX and position.Z >= -1 and position.Z <= e.z1
-end
-
--- Подходит ли точка к полосе броска (до неё не дальше reach стадов): здесь видна панель выбора вида.
-function FlightPath.NearEdge(position: Vector3, reach: number): boolean
-	local e = FlightPath.Edge()
-	return e ~= nil and math.abs(position.X) <= e.halfX + 8 and position.Z >= -1 and position.Z <= e.z1 + reach
-end
-
 -- Зона под точкой (по z) или nil.
 function FlightPath.ZoneAt(z: number): number?
 	collect()
