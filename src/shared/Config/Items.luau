@@ -431,7 +431,7 @@ art("HopliteHelmet", 8, "Rare", "Шлем гоплита", "Artifact", "Medium",
 art("GreekLyre", 8, "Rare", "Лира", "Instrument", "Light", "Block", "C69C52", V(1.8, 2.6, 0.5))
 art("WingedVictory", 8, "Legendary", "Ника Самофракийская", "Sculpture", "Heavy", "Block", "F2EEE6", V(2.6, 3.4, 1.8),
 	"Греция, ок. 190 до н. э.")
-art("AgamemnonMask", 8, "Secret", "Маска Агамемнона", "Mask", "Medium", "Block", "E6B83A", V(2, 2.4, 0.8),
+art("AgamemnonMask", 8, "Legendary", "Маска Агамемнона", "Mask", "Medium", "Block", "E6B83A", V(2, 2.4, 0.8),
 	"Микены, ок. 1550 до н. э.")
 
 -- 9. Космопорт — «Пришелец-генерал»: небо и звёзды.

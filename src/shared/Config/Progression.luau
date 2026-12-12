@@ -129,14 +129,16 @@ return {
 		cap = 3,
 	},
 
-	-- Шансы редкости каждого из 4 слотов у босса, % (D37, утверждено): Legendary — с босса 4, Secret — с босса 8,
+	-- Шансы редкости каждого из 4 слотов у босса, % (D37, утверждено): Legendary — с босса 4 (Secret с D100 — нет),
 	-- глобальных лимитов нет. Затем предмет этой редкости из коллекции босса (Config/Items), шансы равные.
 	BossLoot = {
 		Slots = 4,
 		Tiers = {
 			{ from = 1, to = 3, chances = { Common = 70, Rare = 25, Epic = 5, Legendary = 0, Secret = 0 } },
 			{ from = 4, to = 7, chances = { Common = 52, Rare = 30, Epic = 13, Legendary = 5, Secret = 0 } },
-			{ from = 8, to = 10, chances = { Common = 32.5, Rare = 35, Epic = 20, Legendary = 11.25, Secret = 1.25 } },
+			-- D100: Secret → Легендарный — его 1.25 % целиком у Legendary (11.25 + 1.25); в Rarities.Order Secret нет, и
+			-- оставленный шанс уходил в Common (32.5 → 33.88 %, владелец 2026-12-12)
+			{ from = 8, to = 10, chances = { Common = 32.5, Rare = 35, Epic = 20, Legendary = 12.5, Secret = 0 } },
 		},
 	},
 
