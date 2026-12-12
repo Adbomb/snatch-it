@@ -65,7 +65,23 @@ local function show(since: number)
 	local scale = Instance.new("UIScale")
 	scale.Name = "WindowScale"
 	scale.Parent = box
-	Motion.BindResponsive(scale)
+	-- Масштаб — каждый кадр, по виду камеры. Первые секунды входа размер ещё не известен: вид камеры 1 × 1, слой —
+	-- заглушка 800 × 600 (замер в Studio 2026-12-12; Motion.BindResponsive дал бы мелкие надписи). Тогда фон уже
+	-- закрывает мир, а надписи и полоса ждут настоящего размера.
+	local function fitScale()
+		local camera = workspace.CurrentCamera
+		local view = if camera then camera.ViewportSize else Vector2.zero
+		local known = view.X > T.UnknownView and view.Y > T.UnknownView
+		box.Visible = known
+		if known then
+			scale.Scale = math.clamp(
+				math.min(view.X / Motion.REFERENCE.X, view.Y / Motion.REFERENCE.Y),
+				Motion.MIN_SCALE,
+				Motion.MAX_SCALE
+			)
+		end
+	end
+	fitScale()
 
 	UI.ShadowText(box, T.Title, {
 		Name = "Titre",
@@ -130,6 +146,7 @@ local function show(since: number)
 			return
 		end
 		local elapsed = os.clock() - since
+		fitScale()
 		local base, nextStage = stage()
 		-- внутри этапа полоса ползёт к следующей доле, но проходит только CreepShare пути, пока этап не кончился
 		local target = base + (nextStage - base) * (if nextStage > base then T.CreepShare else 1)
