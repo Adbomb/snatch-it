@@ -766,6 +766,12 @@
   снимает проверку; приземление — `MoveGuard.Teleport` в место покоя. Отмена (Cancel, E ещё раз, время, ночь), выход
   из игры и гибель — один `release`. Полёт клиентам — поле `cannon` события ThrowFlight (from, impact, rest, stand,
   flight, total). `client/World/ThrowPath` = `Shared/FlightPath`. Тестам — `Handlers.Land/Flight/Step/Reset`.
+- **D101 пушка-клиент (шаг 9):** заряд у всех — атрибуты модели пушки `ChargeAt/ChargePeriod/ChargePhase` (ставит
+  ThrowService), их читает `World/CannonShot.Step` (ствол `Barrel` PivotTo, стрелка `Needle` от вложения `Dial` на
+  `DialFace`); выстрел — `CannonShot.Fire` по событию ThrowFlight (у всех; звук — у чужих). Свой полёт —
+  `ThrowController` (`D79.flyer`: корень по `FlightPath.PoseAt` каждый кадр, время — `FlightPath.CatchUp` к часам
+  сервера), чужой — `ThrowFlightController`. ThrowResult тоже несёт `cannon`. Studio: DevTools `CannonBoard`,
+  `CannonCancel`, `CannonGhost` (копия персонажа летит из пушки — чужой полёт в одном клиенте).
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель

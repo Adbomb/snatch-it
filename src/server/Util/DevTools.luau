@@ -142,7 +142,7 @@ function DevTools.Init()
 	runTests.Parent = folder
 	-- Запуск тестов атрибутом (MCP): folder.RunTests = "" (все) или часть имени. Тесты идут в потоке этого скрипта —
 	-- Studio не даёт потоку MCP вызывать BindableFunction с правами игры (Capabilities: Network, 2026-11-05).
-	-- Отчёт — атрибут TestReport («идёт» → текст отчёта).
+	-- Отчёт — атрибут TestReport («идёт» → текст отчёта) и строка «[ServerTests] …» в Output.
 	folder:GetAttributeChangedSignal("RunTests"):Connect(function()
 		local filter = folder:GetAttribute("RunTests")
 		if type(filter) ~= "string" then
@@ -154,7 +154,10 @@ function DevTools.Init()
 			local ok, report = pcall(function()
 				return require(ServerScriptService.Server.Tests.ServerTests).Run(if filter == "" then nil else filter)
 			end)
-			folder:SetAttribute("TestReport", if ok then report else "ошибка: " .. tostring(report))
+			local text = if ok then report else "ошибка: " .. tostring(report)
+			folder:SetAttribute("TestReport", text)
+			-- и в Output: журнал MCP читает и тогда, когда вызовы на сервере Play не отвечают (BUGS.md, 2026-12-12)
+			print("[ServerTests] " .. text)
 		end)
 	end)
 	local TimeService = require(ServerScriptService.Server.Services.TimeService)
@@ -181,6 +184,8 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет>" |
+	-- "CannonBoard <userId>" | "CannonCancel <userId>" (D101: в свою пушку и выход прыжком, без клавиш) |
+	-- "CannonGhost <userId> <пушка> [с]" (D101: чужой заряд и полёт — копия персонажа) |
 	-- "ThrowLand <x> | off" (Ловибум следующего броска — у стены каньона, D80) |
 	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с]" (записи монстров D78).
 	-- Выполняются в потоке этого скрипта (как RunTests),
@@ -430,6 +435,121 @@ function DevTools.Init()
 				return if ThrowService.ForceLand
 					then ("следующий бросок: x = %g"):format(x :: number)
 					else "выкл"
+			elseif command == "CannonBoard" or command == "CannonCancel" then
+				-- D101 шаг 9 (только Studio; Studio в фоне, без клавиш): «CannonBoard <userId>» — к своей пушке и в ствол
+				-- (тот же серверный путь, что E «В пушку»; шкала откроется у клиента сама); «CannonCancel <userId>» — то
+				-- же, что прыжок на заряде (атрибут игрока DevThrowCancel ловит ThrowController)
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local character = target and target.Character
+				if not target or not character then
+					return "нет игрока"
+				end
+				if command == "CannonCancel" then
+					target:SetAttribute("DevThrowCancel", os.clock())
+					return "ок"
+				end
+				local Cannon = require(ServerScriptService.Server.World.Models.Cannon)
+				local plot = require(ServerScriptService.Server.Services.PlotService).GetPlotOf(target)
+				local model
+				for _, m in game:GetService("CollectionService"):GetTagged(Cannon.Tag) do
+					if plot and m:GetAttribute("Index") == plot.index then
+						model = m
+					end
+				end
+				if not model then
+					return "нет своей пушки"
+				end
+				character:PivotTo(CFrame.new(Cannon.ExitPoint(model.WorldPivot) + Vector3.new(0, 3, 0)))
+				task.wait(0.3)
+				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
+				return if ThrowService.Board(target, plot.index) then "в пушке" else "отказ"
+			elseif command == "CannonGhost" then
+				-- D101 шаг 9 (только Studio, проверка чужого полёта в одном клиенте): «CannonGhost <userId> <пушка> [с
+				-- заряда]» — копия персонажа игрока заряжает пушку (атрибуты заряда, как у ThrowService) и вылетает в
+				-- зону 1; сервер ведёт её корень тем же планом (Shared/FlightPath), всем — ThrowFlight с user −1 и
+				-- ссылкой на копию (её ищет ThrowFlightController только в Studio)
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local character = target and target.Character
+				local index = tonumber(words[3]) or 2
+				local Cannon = require(ServerScriptService.Server.World.Models.Cannon)
+				local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
+				local model
+				for _, m in game:GetService("CollectionService"):GetTagged(Cannon.Tag) do
+					if m:GetAttribute("Index") == index then
+						model = m
+					end
+				end
+				if not character or not model then
+					return "нет игрока или пушки"
+				end
+				character.Archivable = true
+				local ghost = character:Clone()
+				for _, d in ghost:GetDescendants() do
+					if d:IsA("BaseScript") then
+						d:Destroy()
+					end
+				end
+				ghost.Name = "DevGhost"
+				local root = ghost:FindFirstChild("HumanoidRootPart") :: BasePart
+				local humanoid = ghost:FindFirstChildOfClass("Humanoid") :: Humanoid
+				root.Anchored = true
+				ghost.Parent = workspace
+				ghost:PivotTo(Cannon.SeatFrame(model.WorldPivot))
+				model:SetAttribute("ChargeAt", workspace:GetServerTimeNow())
+				model:SetAttribute("ChargePeriod", GameConfig.Throw.Scale.Period)
+				model:SetAttribute("ChargePhase", 0)
+				task.wait(tonumber(words[4]) or 2.5)
+				model:SetAttribute("ChargeAt", nil)
+				model:SetAttribute("ChargePeriod", nil)
+				model:SetAttribute("ChargePhase", nil)
+				local from = Cannon.MuzzlePoint(model.WorldPivot)
+				local landing = { x = from.X * 0.2, rollX = 0, rollZ = -3, arc = 1, bounce = 1 }
+				local rest = FlightPath.Landing(1, 0.6, from.X, landing :: any)
+				if not rest then
+					ghost:Destroy()
+					return "нет зоны 1"
+				end
+				local impact = FlightPath.Impact(rest, landing :: any, 0)
+				local stand = humanoid.HipHeight + root.Size.Y / 2
+				local plan = FlightPath.Plan(from, impact, rest, stand, 1, 1)
+				local at = workspace:GetServerTimeNow()
+				local Remotes = require(ReplicatedStorage.Shared.Remotes)
+				for _, other in Players:GetPlayers() do
+					Remotes.FireClient(Remotes.Names.ThrowFlight, other, {
+						user = -1,
+						name = "Гость",
+						kind = "Boom",
+						zone = 1,
+						depth = 0.6,
+						landing = landing,
+						at = at,
+						dev = ghost,
+						cannon = {
+							cannon = index,
+							from = from,
+							impact = impact,
+							rest = rest,
+							stand = stand,
+							flight = plan.flight,
+							total = plan.total,
+						},
+					})
+				end
+				task.spawn(function()
+					while workspace:GetServerTimeNow() - at < plan.total and ghost.Parent do
+						root.CFrame = FlightPath.PoseAt(plan, workspace:GetServerTimeNow() - at)
+						RunService.Heartbeat:Wait()
+					end
+					task.wait(4)
+					ghost:Destroy()
+				end)
+				return "ок"
 			elseif command == "ThrowWalk" or command == "ThrowPress" then
 				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
 				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала

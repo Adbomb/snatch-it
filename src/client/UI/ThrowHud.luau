@@ -277,7 +277,7 @@ function ThrowHud.Init(parent: Instance)
 	value = text(marker, "Value", S.Value)
 	value.AnchorPoint = Vector2.new(0, 0.5)
 	caption = text(aim, "Caption", S.Caption)
-	caption.Text = "Нажми, чтобы бросить!"
+	caption.Text = "Жми — выстрел! Прыжок — выйти"
 	perfect = text(aim, "Perfect", S.Perfect)
 	perfect.Visible = false
 	table.insert(layouts, function()

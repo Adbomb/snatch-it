@@ -1,8 +1,10 @@
--- Бросок вдаль у бросающего (D75) — по записи референса владельца (2026-11-28), порядок сцен тот же: игрок выходит
--- на полосу у края обрыва → короткое затемнение, камера близко за плечом, интерфейс скрыт, шкала (бегунок ведётся по
--- времени сервера) → нажатие в любом месте экрана → «+N Мощность», «Идеально!», чёрные поля, замах и бросок (камера
--- облетает спереди и возвращается за спину) → полёт Ловибума над трассой (камера-погоня, сверху «1.35X / Удача» и
--- название зоны) → удар → затемнение → низкая дальняя камера медленно наезжает на Ловибум, сверху «1 из N», слева
+-- Бросок вдаль у бросающего (D75; D101 шаг 9 — игрок из пушки): игрок садится в свою пушку (E «В пушку», сервер
+-- кладёт его в ствол) → камера за пушкой, интерфейс скрыт, шкала заряда (бегунок ведётся по времени сервера; ствол,
+-- стрелка манометра и фитиль — World/CannonShot у всех) → нажатие в любом месте экрана → «+N %», «Идеально!» →
+-- выстрел → игрок летит сам руками вперёд с Ловибумом в ладонях (World/FlightPose; корень ведёт сервер по
+-- Shared/FlightPath, здесь — тот же план каждый кадр; камера-погоня, сверху «1.35X / Удача» и название зоны) → удар,
+-- Ловибум выпадает вперёд → прежняя сцена поимки. Прыжок (или E ещё раз) на заряде — выход рядом с пушкой без потерь.
+-- Прежний показ: удар → затемнение → низкая дальняя камера медленно наезжает на Ловибум, сверху «1 из N», слева
 -- выходит монстр, имя открывается по буквам → «Удача!», вспышка, лучи, столб света, карточка (редкость этажа, имя,
 -- доход, «Новинка!») → монстра втягивает в Ловибум (решение владельца: монстр попадает в Ловибум), тот
 -- захлопывается → белая вспышка, игрок снова у края с капсулой в руках. Втягивание — по редкости (решение
@@ -14,14 +16,14 @@
 -- Звук — схема владельца по видео-образцу (2026-11-29, GameConfig.Sounds.CaptureShow): на шкале и в полёте — трек
 -- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
--- Треск земли при броске (D77) — World/GroundCrack у ног через Throw.Crack.Delay после нажатия, сила — его качество.
 -- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
--- Зависит от ThrowHud, ThrowPath, ThrowPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight, GroundCrack,
+-- Зависит от ThrowHud, ThrowPath (Shared/FlightPath), FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
 -- Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
 -- Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,10 +53,10 @@ local LovibumModel = require(Client:WaitForChild("World"):WaitForChild("LovibumM
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
 local CaptureEpic = require(Client:WaitForChild("World"):WaitForChild("CaptureEpic"))
-local GroundCrack = require(Client:WaitForChild("World"):WaitForChild("GroundCrack"))
+local FlightPose = require(Client:WaitForChild("World"):WaitForChild("FlightPose"))
 local VfxConfig = require(Config:WaitForChild("CaptureVfx"))
 local ThrowPath = require(Client:WaitForChild("World"):WaitForChild("ThrowPath"))
-local ThrowPose = require(Client:WaitForChild("World"):WaitForChild("ThrowPose"))
+local CannonShow = GameConfig.Throw.Cannon.Show
 -- Сцена поимки D79 — одной таблицей (предел Luau — 200 имён верхнего уровня): зависимости, вид глазами и его шаги.
 local D79 = {
 	CaptureScene = require(Shared:WaitForChild("CaptureScene")),
@@ -166,7 +168,7 @@ local kickVec = Vector3.zero -- отскок камеры (раскрытие): 
 local fovPunch = 0 -- толчок камеры (позы сопротивления): градусы FOV, гаснет сам
 
 local pose: any = nil
-local origin = Vector3.zero -- корень персонажа на полосе
+local origin = Vector3.zero -- корень персонажа в стволе (на шкале)
 local ball: Model? = nil -- Ловибум показа
 local ballKind = "Boom"
 local monster: Model? = nil
@@ -184,8 +186,6 @@ local scene: any = nil -- текущая сцена показа: { name, t, ...
 local lastZone = 0
 local selectedKind: string = Catch.Kinds[1] -- вид с панели у края; по умолчанию Бум: дорогие виды сами не тратятся
 local walkWas: number? = nil -- скорость персонажа до шкалы (на шкале он стоит)
-local released = false -- игрок отпустил движение после выхода на полосу: новое движение — отмена шкалы
-local movedFor = 0
 local kindsAt = 0
 
 -- Звук сцены поимки: ID — GameConfig.Sounds.Capture (пусто — тишина). Микс (владелец 2026-11-29, «звук с помехами»):
@@ -1021,6 +1021,8 @@ local function restore()
 	result = nil
 	state = "Idle"
 	stateAt = clock
+	armed = false -- новая шкала — только после выхода из пушки и новой посадки
+	D79.flyer = nil
 	if pose then
 		pose:Stop()
 		pose = nil
@@ -1109,15 +1111,12 @@ local function beginAim(payload: any)
 	state = "Aim"
 	stateAt = clock
 	origin = root.Position
-	-- персонаж стоит лицом к трассе; управление не отключается: отпустил и снова повёл — уход со шкалы
+	-- корень держит сервер (лёжа в стволе у казны, головой к дулу); поза — руками вперёд, Ловибум в ладонях
 	walkWas = walkWas or humanoid.WalkSpeed
 	humanoid.WalkSpeed = 0
 	humanoid.AutoRotate = false
-	root.CFrame = CFrame.new(root.Position)
-	released = false
-	movedFor = 0
 	if not pose and player.Character then
-		pose = ThrowPose.Start(player.Character)
+		pose = FlightPose.Start(player.Character)
 	end
 	makeBall(payload.kind)
 	ThrowHud.SetKinds(nil)
@@ -1142,24 +1141,6 @@ function ThrowController.Press()
 	if quality >= 1 then
 		perfectChime()
 	end
-	-- треск земли у ног — притоп на замахе (камера ещё за спиной, пол виден): сила — качество нажатия
-	task.delay(Throw.Crack.Delay, function()
-		local character = player.Character
-		if not character or state == "Idle" then
-			return
-		end
-		-- камера ходит вдоль полосы (спереди на приседе, сзади на выпуске): разлом — по бокам
-		local step =
-			GroundCrack.Play(effects(), origin, quality, false, { character, effects() }, Vector3.new(0, 0, -1))
-		if step then
-			table.insert(fx, step)
-			GroundCrack.Sound(quality, SoundService, 1, showGroup("Показ: акценты"))
-			if quality >= 1 then
-				D79.Grade.Slow(VfxConfig.Post.Slow.Scale, Throw.Crack.Slow) -- короткое замедление на ударе «Идеально!»
-			end
-			shake:Kick(Vector3.new(0, -mix(Throw.Crack.Shake[1], Throw.Crack.Shake[2], quality), 0))
-		end
-	end)
 	state = "Pressed"
 	stateAt = clock
 	-- на время показа управление и джойстик убраны
@@ -1170,21 +1151,52 @@ function ThrowController.Press()
 	UserInputService.ModalEnabled = true
 	hideInterface(true)
 	takeCamera()
-	scene = { name = "Windup", t = 0, released = false }
+	scene = { name = "Shot", t = 0 }
 end
 
--- Уход со шкалы без броска (игрок повёл персонажа): Ловибум цел; новая шкала — с нового захода на полосу.
+-- Выход из пушки без выстрела (прыжок): Ловибум цел, игрок — рядом с пушкой (решает сервер); новая шкала — с новой
+-- посадки. Работает и пока шкала не открылась (сидит в стволе).
 function ThrowController.Cancel()
-	if state == "Aim" then
+	local seated = player:GetAttribute("InCannon") == true
+	if state == "Aim" or state == "Starting" or (state == "Idle" and seated and scene == nil) then
 		Remotes.Get(Remotes.Names.ThrowAction):FireServer("Cancel")
-		restore()
+		if state ~= "Idle" then
+			restore()
+		end
+		armed = false
 	end
 end
 
 -- ── сцены ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-local function handCFrame(): CFrame
-	local hand = pose and pose:Hand()
-	return hand or CFrame.new(origin + Vector3.new(0.9, 0.6, -0.4))
+-- Ловибум в ладонях (поза полёта): обычного размера, «верх» — к небу.
+function D79.holdBall()
+	local hold = pose and pose:Hold()
+	if hold then
+		local rig = LovibumRigs.Types[ballKind]
+		placeBall(hold * CFrame.new(0, -(if rig then rig.Size.Y else 1.3) / 2, 0), 0, 1)
+	end
+end
+
+-- Своя пушка (по табличке владельца) и камера заряда за ней: глаз, точка взгляда (мир).
+function D79.ownCannon(): Model?
+	local c = D79.cannon
+	if c and c.Parent and c:GetAttribute("OwnerUserId") == player.UserId then
+		return c
+	end
+	D79.cannon = nil
+	for _, model in CollectionService:GetTagged("Cannon") do
+		if model:IsA("Model") and model:GetAttribute("OwnerUserId") == player.UserId then
+			D79.cannon = model
+			return model
+		end
+	end
+	return nil
+end
+
+function D79.cannonCamera(): (Vector3, Vector3)
+	local model = D79.ownCannon()
+	local base = if model then model.WorldPivot else CFrame.new(origin)
+	return base * CannonShow.AimEye, base * CannonShow.AimLook
 end
 
 -- Шкала у края: затемнение, камера за плечом, стойка, бегунок по времени сервера.
@@ -1195,11 +1207,9 @@ function STEPS.Aim(dt: number, s: any)
 		s.taken = true
 		takeCamera()
 	end
-	aimCamera(dt, origin + C.AimEye, origin + C.AimLook, C.AimFov)
-	if pose then
-		pose:Aim(smooth(s.t / 0.35))
-	end
-	placeBall(handCFrame(), 0, 1)
+	local eyeAt, lookAt = D79.cannonCamera()
+	aimCamera(dt, eyeAt, lookAt, CannonShow.AimFov)
+	D79.holdBall()
 	if session and state == "Aim" then
 		local position =
 			ThrowRules.ScalePosition(workspace:GetServerTimeNow() - session.at, session.period, session.phase)
@@ -1469,27 +1479,34 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
-local function startFlight(from: Vector3)
+-- Выстрел: полёт игрока по плану сервера (c — данные пушки из ThrowResult): время — от вылета по часам сервера.
+-- Ловибум в ладонях до удара, на ударе выпадает вперёд по ходу (Cannon.Show.Ahead) и катится к месту покоя.
+function D79.startShot(c: any)
 	local r = result
-	-- место покоя, удар, дуга и отскок — разброс сервера (r.landing); удар — место покоя минус откат
-	local rest = ThrowPath.Landing(r.zone, r.depth, origin.X, r.landing) or (origin + Vector3.new(0, -10, -60))
-	local to = ThrowPath.Impact(rest, r.landing, C.SlideLength)
+	local landing = if type(r.landing) == "table" then r.landing else {}
+	local plan = ThrowPath.Plan(c.from, c.impact, c.rest, c.stand, landing.arc, landing.bounce)
+	local way = Vector3.new(c.rest.X - c.from.X, 0, c.rest.Z - c.from.Z)
+	local ahead = (if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)) * CannonShow.Ahead
 	local rig = LovibumRigs.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2
+	local at = if type(r.at) == "number" then r.at else workspace:GetServerTimeNow()
 	scene = {
 		name = "Flight",
 		t = 0,
-		from = from,
-		to = to + Vector3.new(0, half, 0),
-		floor = to,
-		rest = rest,
-		lift = if r.landing then r.landing.arc else 1,
-		bounce = if r.landing then r.landing.bounce else 1,
-		duration = ThrowPath.Duration(from, to),
+		at = at,
+		plan = plan,
+		from = c.from,
+		to = c.impact + ahead + Vector3.new(0, half, 0),
+		floor = c.impact + ahead,
+		rest = c.rest + ahead,
+		lift = plan.lift,
+		bounce = plan.bounce,
+		duration = plan.flight,
 		trail = nil,
 	}
+	D79.flyer = { plan = plan, at = at, t = 0 }
 	lastZone = 0
-	-- белый след: невидимая деталь с двумя точками, ведётся за Ловибумом
+	-- белый след: невидимая деталь с двумя точками, ведётся за игроком
 	local carrier = Instance.new("Part")
 	carrier.Name = "Trail"
 	carrier.Transparency = 1
@@ -1497,7 +1514,7 @@ local function startFlight(from: Vector3)
 	ghost(carrier)
 	carrier.Parent = effects()
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	a0.Position, a1.Position = Vector3.new(0, 0.6, 0), Vector3.new(0, -0.6, 0)
+	a0.Position, a1.Position = Vector3.new(0, 0.9, 0), Vector3.new(0, -0.9, 0)
 	a0.Parent, a1.Parent = carrier, carrier
 	local trail = Instance.new("Trail")
 	trail.Attachment0, trail.Attachment1 = a0, a1
@@ -1512,75 +1529,37 @@ local function startFlight(from: Vector3)
 	startLoop("Flight")
 end
 
--- Замах и бросок: поля кино, облёт спереди, хлёст, возврат за спину; на Release Ловибум уходит в полёт.
-function STEPS.Windup(dt: number, s: any)
-	-- без ответа сервера замах дожидается в верхней точке
-	if not (result or s.t / Show.Windup < 0.6) then
-		dt = 0
-	end
+-- Выстрел: камера за пушкой, ждём ответа сервера (ThrowResult с полётом); звук вылета — в миг выстрела.
+function STEPS.Shot(dt: number, s: any)
 	s.t += dt
-	local u = math.clamp(s.t / Show.Windup, 0, 1)
-	ThrowHud.Bars(smooth(s.t / 0.2))
-	if pose then
-		pose:Windup(u)
-	end
-	-- поворот всего персонажа (2 оборота влево к выпуску); у других игроков виден тоже (корень у клиента)
-	local root = rootOf()
-	if root then
-		root.CFrame = CFrame.new(origin.X, root.Position.Y, origin.Z) * CFrame.Angles(0, math.rad(ThrowPose.Yaw(u)), 0)
-	end
-	-- камера: облёт вокруг игрока по образцу, отодвинута и смотрит на пол у ног (разлом в кадре)
-	local t = s.t
-	local into = smooth((t - C.SpinIn[1]) / (C.SpinIn[2] - C.SpinIn[1]))
-	local phi = -math.pi * smooth((t - C.SpinWhip[1]) / (C.SpinWhip[2] - C.SpinWhip[1]))
-		+ math.pi * smooth((t - C.SpinBack[1]) / (C.SpinBack[2] - C.SpinBack[1]))
-	local spin = CFrame.Angles(0, phi, 0)
-	local eyeTo = C.AimEye:Lerp(spin * C.SpinEye, into)
-	local lookTo = C.AimLook:Lerp(C.SpinLook, into)
-	aimCamera(dt, origin + eyeTo, origin + lookTo, mix(C.AimFov, C.SpinFov, into), into > 0)
-	if not s.hid and t >= C.HideAimAt then
+	local eyeAt, lookAt = D79.cannonCamera()
+	aimCamera(dt, eyeAt, lookAt, CannonShow.AimFov)
+	D79.holdBall()
+	if not s.hid and s.t >= C.HideAimAt then
 		s.hid = true
 		ThrowHud.HideAim()
 	end
-	if not s.swung and t >= C.SpinWhip[1] then
-		s.swung = true
-		sound("Throw") -- вжух замаха — на рывке камеры (как в образце)
-	end
-	if not s.released then
-		placeBall(handCFrame(), 0, 1 + 0.25 * easeIn(u / ThrowPose.Release))
-		if u >= ThrowPose.Release and result then
-			s.released = true
-			sound("Launch") -- вылет — в миг выпуска
-			ThrowHud.HideAim()
-			local from = handCFrame().Position
-			local windup = s
-			startFlight(from)
-			scene.windup = windup -- доводка позы идёт под полётом
-		end
+	if result and type(result.cannon) == "table" then
+		sound("Launch") -- вылет — в миг выстрела
+		ThrowHud.HideAim()
+		D79.startShot(result.cannon)
 	end
 end
 
 -- Полёт: погоня на пружинах, удача, смена зон.
 function STEPS.Flight(dt: number, s: any)
-	s.t += dt
-	if s.windup then -- доводка позы и уход полей
-		local w = s.windup
-		w.t += dt
-		if pose then
-			pose:Windup(math.clamp(w.t / Show.Windup, 0, 1))
-		end
-		ThrowHud.Bars(1 - smooth(s.t / 0.35))
-	end
+	-- время полёта — по часам сервера с мягким догоном (как корень, его ставит шаг кадра)
+	s.t = if D79.flyer then D79.flyer.t else math.max(s.t, workspace:GetServerTimeNow() - s.at)
 	local u = math.clamp(s.t / s.duration, 0, 1)
-	local at, p = ThrowPath.At(s.from, s.to, u, s.lift)
-	local grow = mix(1.25, Show.LovibumScale, smooth(s.t / 0.3))
-	tumbleBall(at, CFrame.Angles(s.t * 8.5, s.t * 2.1, 0), grow)
+	local p = ThrowPath.Progress(u)
+	local at = ThrowPath.PoseAt(s.plan, s.t).Position -- корень игрока (его ставит шаг кадра)
+	D79.holdBall()
 	if s.trail then
 		s.trail.CFrame = CFrame.new(at)
 	end
 	-- камера: чем ближе к концу — тем ниже и ближе
 	local late = smooth((u - 0.8) / 0.2)
-	local back = C.ChaseEye:Lerp(C.SideEye, late)
+	local back = CannonShow.ChaseEye:Lerp(C.SideEye, late)
 	eye.speed = mix(6, 13, smooth(s.t / 0.6))
 	roll = math.sin(s.t * 1.4) * C.Bank * (1 - late)
 	-- над безопасной зоной камера не ниже верха полосы броска (иначе низкая короткая дуга уводит её в край обрыва)
@@ -1589,7 +1568,7 @@ function STEPS.Flight(dt: number, s: any)
 	if edge and chase.Z > edge.z0 - C.EdgeGap then
 		chase = Vector3.new(chase.X, math.max(chase.Y, edge.top + C.EdgeClear), chase.Z)
 	end
-	aimCamera(dt, chase, at + C.ChaseLook:Lerp(C.SideLook, late), C.ChaseFov)
+	aimCamera(dt, chase, at + CannonShow.ChaseLook:Lerp(C.SideLook, late), C.ChaseFov)
 	local index = ThrowPath.ZoneAt(at.Z) or 1
 	local zone = GameConfig.Zones[index]
 	local changed = index ~= lastZone
@@ -3677,6 +3656,22 @@ local function step(dt: number)
 		end
 	end
 	CaptureVfx.Update()
+	-- свой полёт: корень — по плану сервера каждый кадр (сервер ведёт так же; у себя — плавно, время догоняет часы
+	-- сервера); на ударе поза снята
+	local flyer = D79.flyer
+	local own = rootOf()
+	if flyer and own then
+		flyer.t = ThrowPath.CatchUp(flyer.t, workspace:GetServerTimeNow() - flyer.at, dt)
+		if flyer.t < flyer.plan.total then
+			own.CFrame = ThrowPath.PoseAt(flyer.plan, flyer.t)
+		else
+			D79.flyer = nil
+		end
+		if flyer.t >= flyer.plan.flight and pose then
+			pose:Stop()
+			pose = nil
+		end
+	end
 	if scene then
 		STEPS[scene.name](sdt, scene)
 		ThrowHud.Update(dt)
@@ -3686,7 +3681,11 @@ local function step(dt: number)
 	-- панель выбора вида: пока игрок подходит к краю (и шкалы нет)
 	if clock - kindsAt > 0.25 then
 		kindsAt = clock
-		if state == "Idle" and scene == nil and root and ThrowPath.NearEdge(root.Position, 22) then
+		local cannon = D79.ownCannon()
+		local near = cannon ~= nil
+			and root ~= nil
+			and (root.Position - cannon.WorldPivot.Position).Magnitude < Throw.Cannon.ServerReach
+		if state == "Idle" and scene == nil and near then
 			local rows = {}
 			for _, kind in Catch.Kinds do
 				local stack = pickFor(kind)
@@ -3701,20 +3700,24 @@ local function step(dt: number)
 			ThrowHud.SetKinds(rows, function(kind: string)
 				selectedKind = kind -- запоминается до конца сеанса
 				kindsAt = 0
+				if state == "Idle" and player:GetAttribute("InCannon") == true then
+					armed = true -- сидит в стволе без шкалы (не было выбранного вида): заряд — с новым видом
+				end
 			end)
 		else
 			ThrowHud.SetKinds(nil)
 		end
 	end
 	if state == "Idle" then
-		local on = root ~= nil and ThrowPath.OnEdge(root.Position)
-		if not on then
+		-- в своей пушке — шкала заряда (сервер посадил по E «В пушку»)
+		local seated = root ~= nil and player:GetAttribute("InCannon") == true
+		if not seated then
 			armed = true
 			retries = 0
 		elseif
 			armed
 			and scene == nil
-			and clock - stateAt > 0.6
+			and clock - stateAt > 0.3
 			and player:GetAttribute("CarryingItemId") == nil
 			and not GameTime.IsNight(ReplicatedStorage:GetAttribute("Phase"))
 		then
@@ -3732,18 +3735,6 @@ local function step(dt: number)
 	elseif state == "Aim" then
 		if not root or not humanoid then
 			ThrowController.Cancel()
-		else
-			-- отпустил движение и повёл снова (клавиши или джойстик) — уход со шкалы
-			local moving = humanoid.MoveDirection.Magnitude > 0.3
-			if not moving then
-				released = true
-				movedFor = 0
-			elseif released then
-				movedFor += dt
-				if movedFor > 0.12 then
-					ThrowController.Cancel()
-				end
-			end
 		end
 	elseif state == "Pressed" then
 		if result then
@@ -3784,7 +3775,7 @@ function ThrowController.Init()
 		for _, s in D79.Cues.Preload() do
 			table.insert(list, s)
 		end
-		-- «Идеально!» и слои треска земли: в момент разлома звук уже загружен (в кадр с картинкой)
+		-- «Идеально!»: звук уже загружен (в кадр с картинкой)
 		-- (Sound, а не строка ID: строку загрузчик принимает за картинку — «Asset type does not match»)
 		local seen: { [string]: boolean } = {}
 		local function preloadSound(id: string)
@@ -3796,11 +3787,6 @@ function ThrowController.Init()
 			end
 		end
 		preloadSound(CHIME.Id)
-		for _, tier in { "Weak", "Medium", "Perfect" } do
-			for _, layer in (GameConfig.Sounds.GroundCrack :: any)[tier] do
-				preloadSound(layer.id)
-			end
-		end
 		game:GetService("ContentProvider"):PreloadAsync(list)
 	end)
 	local gui = player:WaitForChild("PlayerGui")
@@ -3844,6 +3830,7 @@ function ThrowController.Init()
 	-- — пропуск. Касания джойстика и кнопок игра забирает сама (processed) — они не бросают.
 	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
 	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок, во время показа — пропуск.
+	-- «DevThrowCancel» — то же, что прыжок на заряде (выход из пушки).
 	if RunService:IsStudio() then
 		player:GetAttributeChangedSignal("DevThrowPress"):Connect(function()
 			if state == "Aim" then
@@ -3852,7 +3839,14 @@ function ThrowController.Init()
 				ThrowController.Skip()
 			end
 		end)
+		player:GetAttributeChangedSignal("DevThrowCancel"):Connect(function()
+			ThrowController.Cancel()
+		end)
 	end
+	-- прыжок на заряде (пробел, кнопка прыжка на экране) — выход из пушки рядом с ней, Ловибум цел
+	UserInputService.JumpRequest:Connect(function()
+		ThrowController.Cancel()
+	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then
 			return

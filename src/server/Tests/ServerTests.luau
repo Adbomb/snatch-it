@@ -4904,9 +4904,18 @@ test(
 				(root.Position - Cannon.SeatFrame(cfA).Position).Magnitude < 0.05 and root.Anchored,
 				"не в стволе у казны"
 			)
-			-- отмена заряда прыжком (ThrowAction «Cancel»): шкала закрыта, выход рядом с пушкой, Ловибум цел
+			-- отмена заряда прыжком (ThrowAction «Cancel»): шкала закрыта, выход рядом с пушкой, Ловибум цел; заряд на
+			-- пушке (шаг 9: виден всем — атрибуты модели) появляется со шкалой и снимается с отменой
 			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			local session = ThrowService.Handlers.Session(A)
+			check(
+				session
+					and cannonA:GetAttribute("ChargeAt") == session.startedAt
+					and cannonA:GetAttribute("ChargePeriod") == session.period,
+				"заряд не виден на пушке"
+			)
 			ThrowService.Handlers.Action(A, "Cancel")
+			check(cannonA:GetAttribute("ChargeAt") == nil, "отмена не сняла заряд с пушки")
 			check(
 				not ThrowService.InCannon(A)
 					and ThrowService.Handlers.Session(A) == nil
@@ -4938,6 +4947,12 @@ test(
 			check(ThrowService.Press(A, workspace:GetServerTimeNow() + 100), "нажатие не принято")
 			local result = lastSent(A, Remotes.Names.ThrowResult)
 			check(result and result.quality < 0.2, "подделанный момент дал точность")
+			check(
+				cannonA:GetAttribute("ChargeAt") == nil
+					and type(result.cannon) == "table"
+					and result.cannon.cannon == plotA.index,
+				"после выстрела заряд на пушке или нет полёта в результате"
+			)
 			-- полёт ведёт сервер: корень закреплён, клиент его не сдвинет — сервер возвращает на путь
 			local flight = ThrowService.Handlers.Flight(A)
 			local sent = lastSent(A, Remotes.Names.ThrowFlight)
@@ -5005,7 +5020,7 @@ test(
 )
 
 test(
-	"D101 пушки: 5 у края по MapLayout.Cannons, по 21 части (≤ 150), ствол на оси цапф 27°, грани с полосой 0",
+	"D101 пушки: 5 у края по MapLayout.Cannons, по 25 частей (≤ 150), ствол на оси цапф 27°, манометр, грани с полосой 0",
 	function()
 		local cannons = CollectionService:GetTagged("Cannon")
 		check(#cannons == 5, "пушек " .. #cannons)
@@ -5033,7 +5048,20 @@ test(
 				("%s: частей %d, мешей %d"):format(model.Name, parts, meshes)
 			)
 			local barrel = model:FindFirstChild("Barrel")
-			check(barrel and #barrel:GetChildren() == 3, model.Name .. ": у ствола не 3 меша")
+			-- у ствола — 3 меша набора и манометр шага 9 (циферблат, 2 шкалы, стрелка с осью «Dial»)
+			local barrelMeshes = 0
+			for _, d in if barrel then barrel:GetChildren() else {} do
+				if d:IsA("MeshPart") then
+					barrelMeshes += 1
+				end
+			end
+			check(barrelMeshes == 3, model.Name .. ": у ствола не 3 меша")
+			local needle = barrel and barrel:FindFirstChild("Needle")
+			local face = barrel and barrel:FindFirstChild("DialFace")
+			check(
+				needle and face and face:FindFirstChild("Dial") and not needle.CanCollide,
+				model.Name .. ": нет стрелки манометра или её оси"
+			)
 			local look = barrel.WorldPivot.LookVector
 			local elev = math.deg(math.asin(look.Y))
 			check(

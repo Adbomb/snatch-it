@@ -11,6 +11,8 @@
 -- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Отмена заряда
 -- (прыжок — ThrowAction «Cancel», E ещё раз, истекло время, ночь) — выход рядом с пушкой без потерь; выход из игры и
 -- гибель в пушке или в полёте снимают всё тем же release. Атрибуты игрока: InCannon (в стволе), InFlight (летит).
+-- Заряд виден всем (D101 шаг 9): у модели пушки — атрибуты ChargeAt, ChargePeriod, ChargePhase (шкала, пока игрок
+-- заряжает); клиенты по ним поднимают и трясут ствол, ведут стрелку манометра и искрят фитилём.
 -- Клиент только показывает: шкалу (ThrowState), полёт (ThrowFlight — всем, с ником) и экран выпадения (ThrowResult).
 -- Без спойлера (владелец 2026-11-28): капсула в руках скрыта (у всех), объявления (босс, Легендарный) ждут —
 -- до конца показа у бросавшего (ThrowAction «Shown») или до Show.RevealAfter секунд; запись профиля — сразу.
@@ -172,6 +174,17 @@ local function cannonModel(index: number): Model?
 	return nil
 end
 
+-- Заряд на пушке — всем (только вид): шкала игрока на атрибутах модели; session nil — снять.
+local function showCharge(index: number?, session: Session?)
+	local model = index and cannonModel(index)
+	if not model then
+		return
+	end
+	model:SetAttribute("ChargeAt", if session then session.startedAt else nil)
+	model:SetAttribute("ChargePeriod", if session then session.period else nil)
+	model:SetAttribute("ChargePhase", if session then session.phase else nil)
+end
+
 -- Высота корня стоящего персонажа над полом.
 local function standHeight(root: BasePart, humanoid: Humanoid): number
 	return humanoid.HipHeight + root.Size.Y / 2
@@ -190,6 +203,9 @@ local function release(player: any, exit: boolean)
 	local held: any = seat or flight
 	if not held then
 		return
+	end
+	if seat then
+		showCharge(seat.cannon, nil)
 	end
 	MoveGuard.Unpin(player)
 	MoveGuard.Guide(player, false)
@@ -265,16 +281,6 @@ function ThrowService.Board(player: any, index: any): boolean
 	return true
 end
 
--- Корень в момент t полёта: до удара — руками вперёд (голова по ходу, лицом вниз), на откате — стоя по ходу.
-local function pose(plan: FlightPath.Plan, t: number): CFrame
-	local at, way = FlightPath.PlanAt(plan, t)
-	if t < plan.flight then
-		return CFrame.lookAt(at, at + way) * CFrame.Angles(-math.pi / 2, 0, 0)
-	end
-	local flat = Vector3.new(way.X, 0, way.Z)
-	return CFrame.lookAt(at, at + (if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)))
-end
-
 -- Выстрел: игрок из ствола — в полёт к месту покоя (решено сервером). Возвращает данные полёта для клиентов или nil.
 local function launch(player: any, zone: number, depth: number, landing: { [string]: number }): { [string]: any }?
 	local seat = seats[player]
@@ -296,11 +302,12 @@ local function launch(player: any, zone: number, depth: number, landing: { [stri
 	local stand = standHeight(root, humanoid)
 	local plan = FlightPath.Plan(from, impact, rest :: Vector3, stand, landing.arc, landing.bounce)
 	seats[player] = nil
+	showCharge(seat.cannon, nil)
 	MoveGuard.Guide(player, true) -- снимает и капкан
 	flights[player] = { plan = plan, at = now(), root = root, anchored = seat.anchored }
 	player:SetAttribute("InCannon", nil)
 	player:SetAttribute("InFlight", true)
-	root.CFrame = pose(plan, 0)
+	root.CFrame = FlightPath.PoseAt(plan, 0)
 	return {
 		cannon = seat.cannon,
 		from = from,
@@ -341,7 +348,7 @@ local function stepCannons()
 		elseif t - flight.at >= flight.plan.total then
 			land(player)
 		else
-			root.CFrame = pose(flight.plan, t - flight.at)
+			root.CFrame = FlightPath.PoseAt(flight.plan, t - flight.at)
 		end
 	end
 	for player, seat in seats do
@@ -668,6 +675,7 @@ local function resolve(session: Session, quality: number)
 		uid = uid,
 		boss = if boss then biome else nil, -- номер биома босса
 		record = isRecord,
+		cannon = shot, -- D101: полёт игрока (то же, что в ThrowFlight)
 	})
 end
 
@@ -692,6 +700,8 @@ function ThrowService.Start(player: any, level: any, kind: any): boolean
 	}
 	sessions[player] = session
 	sendState(player, session)
+	local seat = seats[player]
+	showCharge(if seat then seat.cannon else nil, session)
 	task.delay(Throw.Scale.Timeout, function()
 		if sessions[player] == session then
 			ThrowService.Cancel(player) -- не нажал: шкала закрывается, Ловибум цел

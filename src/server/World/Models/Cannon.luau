@@ -6,7 +6,8 @@
 -- дулу), шаг 8 поднимает ствол поворотом вокруг этой оси. Начало пушки — середина плиты на земле, дуло — в −z.
 -- Табличка «Sign» (D101 шаг 8) — тёмная плашка на плите за лафетом, лицом к площади: имя владельца участка или
 -- «Свободно» (SetOwner); на ней же подсказка «В пушку» (ThrowService). Места игрока: Seat — в стволе у казны
--- (лёжа головой к дулу), Muzzle — срез дула, Exit — рядом с пушкой со стороны площади.
+-- (лёжа головой к дулу), Muzzle — срез дула, Exit — рядом с пушкой со стороны площади. Манометр (шаг 9) — свои
+-- детали ствола поверх запечённого: циферблат, шкала и стрелка «Needle», которую клиент ведёт со шкалой заряда.
 -- Зависит от World/CannonKit, Config/Throw (Cannon).
 
 local AssetService = game:GetService("AssetService")
@@ -21,6 +22,21 @@ local TAG = "Cannon"
 -- Табличка: плашка на верхе плиты (0.9) встык, за лафетом (задние щёки — до z 6), шрифт и цвета — как у табличек мест
 local SIGN = { lo = Vector3.new(-3, 0.9, 7.1), hi = Vector3.new(3, 2.7, 7.4), plate = "1A2440", stroke = "0B1020" }
 local SIGN_TEXT = { free = "6FE3F2", taken = "FFFFFF" }
+-- Манометр (D101 шаг 9): в наборе стрелка запечена в меш — поверх лицевой стороны циферблата ставится своя (детали
+-- ствола, двигаются с ним): белый диск (закрывает запечённые шкалу и стрелку), красная и зелёная шкала, стрелка
+-- «Needle» и вложение «Dial» — ось стрелки (клиент вращает её со шкалой заряда). Центр циферблата — по превью:
+-- на стволе (v 1.8, w −3 в рамке ствола) и на шейке 1.65 вверх; лицом к площади (+z). Слои по z от центра — встык.
+local DIAL = {
+	on = Vector3.new(0, 1.8, 3), -- в осях ствола (BarrelFrame): сверху задней ступени
+	neck = 1.65,
+	face = { z0 = 0.34, z1 = 0.52, radius = 1.03, color = "F4F1E6" },
+	scales = {
+		{ lo = Vector3.new(-0.76, 0.05, 0.52), hi = Vector3.new(-0.12, 0.5, 0.58), color = "E8413C" },
+		{ lo = Vector3.new(0.12, 0.05, 0.52), hi = Vector3.new(0.76, 0.5, 0.58), color = "36C35A" },
+	},
+	needle = { size = Vector3.new(0.14, 0.88, 0.06), at = Vector3.new(0, 0.32, 0.61), color = "1E2233" },
+	rest = 70, -- в покое стрелка у низа шкалы (влево), градусы; клиент ведёт её от +Needle к −Needle
+}
 local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 
 local templates: { [string]: MeshPart } = {}
@@ -90,6 +106,49 @@ local function mesh(name: string, info: CannonKit.Mesh, cf: CFrame, parent: Inst
 		p.Color = Color3.new(1, 1, 1)
 	end
 	p.Parent = parent
+end
+
+local function dialPart(name: string, size: Vector3, cf: CFrame, color: string, parent: Instance): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Size = size
+	p.CFrame = cf
+	p.Color = Color3.fromHex(color)
+	p.Material = Enum.Material.Plastic
+	p.MaterialVariant = VARIANT
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+-- Циферблат манометра поверх запечённого: рамка dial — центр, x вправо, y вверх, z к площади (+z пушки).
+local function buildDial(cf: CFrame, barrel: Model)
+	local center = (Cannon.BarrelFrame() * DIAL.on) + Vector3.new(0, DIAL.neck, 0)
+	local dial = cf * CFrame.new(center)
+	local f = DIAL.face
+	local face = dialPart(
+		"DialFace",
+		Vector3.new(f.z1 - f.z0, f.radius * 2, f.radius * 2),
+		dial * CFrame.new(0, 0, (f.z0 + f.z1) / 2) * CFrame.Angles(0, math.pi / 2, 0), -- ось цилиндра (x) — вдоль z
+		f.color,
+		barrel
+	)
+	face.Shape = Enum.PartType.Cylinder
+	for i, sc in DIAL.scales do
+		dialPart("DialScale" .. i, sc.hi - sc.lo, dial * CFrame.new((sc.lo + sc.hi) / 2), sc.color, barrel)
+	end
+	local n = DIAL.needle
+	dialPart("Needle", n.size, dial * CFrame.Angles(0, 0, math.rad(DIAL.rest)) * CFrame.new(n.at), n.color, barrel)
+	local axis = Instance.new("Attachment")
+	axis.Name = "Dial"
+	axis.CFrame = face.CFrame:ToObjectSpace(dial)
+	axis.Parent = face
+	barrel:SetAttribute("NeedleAt", n.at) -- центр стрелки от оси (клиент ставит её по углу)
 end
 
 -- Места игрока в мире для пушки в рамке cf (начало пушки): в стволе у казны (корень лёжа, голова к дулу), срез дула
@@ -176,6 +235,7 @@ function Cannon.Build(cf: CFrame, parent: Instance, index: number): Model
 	for name, info in CannonKit.Meshes do
 		mesh(name, info, cf, if info.barrel then barrel else model)
 	end
+	buildDial(cf, barrel)
 	barrel.WorldPivot = cf * Cannon.BarrelFrame()
 	barrel.Parent = model
 	buildSign(cf, model)

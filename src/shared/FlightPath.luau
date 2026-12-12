@@ -201,4 +201,25 @@ function FlightPath.PlanAt(plan: Plan, t: number): (Vector3, Vector3)
 	return ground + Vector3.new(0, hop, 0), if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
 end
 
+-- Время показа полёта у клиента: начинается с 0, когда весть о выстреле пришла (она опаздывает на задержку сети), и
+-- догоняет время сервера target (до вдвое быстрее), а не прыгает к нему — без рывка у дула.
+function FlightPath.CatchUp(t: number, target: number, dt: number): number
+	local gap = target - t
+	if gap <= 0 then
+		return t + dt
+	end
+	return math.min(target, t + dt * (1 + math.min(gap * 3, 1)))
+end
+
+-- Корень в момент t с вылета (рамка): до удара — руками вперёд (голова по ходу, лицом вниз), на откате — стоя по
+-- ходу. Сервер ставит её корню летящего, клиенты — у себя каждый кадр (плавно, без рывков сети).
+function FlightPath.PoseAt(plan: Plan, t: number): CFrame
+	local at, way = FlightPath.PlanAt(plan, t)
+	if t < plan.flight then
+		return CFrame.lookAt(at, at + way) * CFrame.Angles(-math.pi / 2, 0, 0)
+	end
+	local flat = Vector3.new(way.X, 0, way.Z)
+	return CFrame.lookAt(at, at + (if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)))
+end
+
 return FlightPath
