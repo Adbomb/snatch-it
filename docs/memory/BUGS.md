@@ -1170,7 +1170,7 @@ ojo-serve.ps1`).
   (flea_ids.json, clips_rig.py).
 - **`check_config` устарел — исправлено 2026-12-12:** ждал босса 1 «12/0/0/0», босса 2 «12/10/8», считал `noDrop` и
   MonaLisa не-legacy; теперь 12/9/6/3 у 1, 2, 4 без legacy и noDrop (как тест «Коллекции»), MonaLisa — legacy босса 2.
-  Данные были верны. Осталось: `check_creatures` (см. ниже).
+  Данные были верны.
 
 ## Барахолка, пачка 3 (2026-12-08)
 - **Старые меши находок в `ItemModels` (таблица id мешей `Имя = 7415…,`) генератор не убирает:** у находки, которая
@@ -1184,9 +1184,12 @@ ojo-serve.ps1`).
   (Цветок-монстр: x ±0.1, y −0.06…0.16, z −0.1…0.08).
 - **`check_project` и `legacy`:** убранные картины (`Items.X.legacy = true`) — как `noDrop`, не «лишние предметы».
 - **Устаревшие проверки:** `check_project` «нет зоны 3 / 5» — исправлено 2026-12-12 (биомы ищутся в блоке
-  `GameConfig.Biomes` через любые пробелы; Zones с D86 строится из Biomes функцией). Осталось `check_creatures`:
-  «Свалка: 30 Common пачки 1» (после D94 Свалка 12/9/6/3) и «ClockGolem: в коллекции босса 3» (с D99 голем — legacy,
-  вместо него Кристальная черепаха; в индексе существ он остался).
+  `GameConfig.Biomes` через любые пробелы; Zones с D86 строится из Biomes функцией). `check_creatures` — исправлено
+  2026-12-12: Свалка 12/9/6/3 (D94), ClockGolem — legacy с заменой (`REPLACED`), монстры D99 (`monsters/d99`) в проверке.
+- **Lune и сигналы (2026-12-12):** у экземпляров `@lune/roblox` нет `GetAttributeChangedSignal` — с D100 (подпись над
+  предметом в `ItemFactory`) `check_creatures` падал на «сборке ItemFactory» и вторая половина проверки молча не шла.
+  Заглушка — `roblox.implementMethod("Instance", …)` в `scripts/lune/env.luau`; новый метод движка в собираемом коде →
+  добавить туда же.
 - **MCP `execute_luau` и модули игры (2026-12-12):** `require` в нём — отдельный экземпляр модуля (своё состояние):
   `DataService.GetData` там nil, хотя профиль загружен. Профиль живого игрока в Studio Play грузится (ProfileStore сам
   переходит на память, «API services unavailable»). Проверять через команды DevTools (атрибут Command) и remote с клиента.

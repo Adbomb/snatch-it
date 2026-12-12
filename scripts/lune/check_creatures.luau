@@ -6,7 +6,9 @@
 -- скрытой подставки нет; анимации по ролям в любой момент — конечные повороты без смещений больше пробных.
 -- Свалка (босс 1, D78, D81): монстры assets/models/monsters/junk/<id> из Config/Items — те же проверки скелета и сборки
 -- (роли, блоков 8–40, родители раньше детей, клипы), в коллекции босса 1 (kind Creature, доход > 0, вес по правилу
--- D58, размер = габариты), у босса 1 появляются только они (20 чудес света убраны, D81).
+-- D58, размер = габариты), у босса 1 появляются только они, 12/9/6/3 (D94; 20 чудес света убраны, D81).
+-- D99 (assets/models/monsters/d99): монстры в Items — те же проверки, в коллекции своего босса вместо существа
+-- индекса (ClockGolem → D99tCrystalTurtle, голем — legacy).
 -- Запуск из корня репозитория: lune run scripts/lune/check_creatures.luau.
 
 local fs = require("@lune/fs")
@@ -46,35 +48,46 @@ for boss, src in { [3] = index3, [4] = index4, [5] = index5 } do
 		table.insert(index.items, item)
 	end
 end
--- Свалка (босс 1): индекса D54 нет — запись из rig.json монстра (без подставки, yaw 0); модель без строки Items — следующая
--- пачка, ещё не в игре
-local JUNK = "assets/models/monsters/junk"
-local junkIds = {}
-for _, name in fs.readDir(JUNK) do
-	local id = name:match("^(.+)%.rig%.json$")
-	if id then
-		table.insert(junkIds, id)
+-- Монстры D78 (Свалка — босс 1) и D99 (встают на место существа своего биома): индекса D54 нет — запись из rig.json
+-- монстра (без подставки, yaw 0), босс — из строки Items; модель без строки Items — ещё не в игре
+local function addMonsters(set: string, wantBoss: number?): number
+	local folder = "assets/models/monsters/" .. set
+	local ids = {}
+	for _, name in fs.readDir(folder) do
+		local id = name:match("^(.+)%.rig%.json$")
+		if id then
+			table.insert(ids, id)
+		end
 	end
-end
-table.sort(junkIds)
-local junkCount = 0
-for _, id in junkIds do
-	if Items[id] == nil then
-		print("  —    " .. id .. ": модель Свалки ещё без строки Items (не в игре)")
-		continue
+	table.sort(ids)
+	local count = 0
+	for _, id in ids do
+		if Items[id] == nil then
+			print(
+				("  —    %s: модель «%s» ещё без строки Items (не в игре)"):format(id, set)
+			)
+			continue
+		end
+		local model = serde.decode("json", fs.readFile(("%s/%s.rig.json"):format(folder, id)))
+		count += 1
+		table.insert(index.items, {
+			id = id,
+			boss = wantBoss or Items[id].boss,
+			set = set,
+			rarity = model.rarity,
+			rig = ("%s/%s.rig.json"):format(folder, id),
+			stand_policy = "none",
+			parts = {},
+		})
 	end
-	local model = serde.decode("json", fs.readFile(("%s/%s.rig.json"):format(JUNK, id)))
-	junkCount += 1
-	table.insert(index.items, {
-		id = id,
-		boss = 1,
-		rarity = model.rarity,
-		rig = ("%s/%s.rig.json"):format(JUNK, id),
-		stand_policy = "none",
-		parts = {},
-	})
+	return count
 end
+local junkCount = addMonsters("junk", 1)
 check(junkCount > 0, ("Свалка: монстров в игре %d"):format(junkCount))
+local d99Count = addMonsters("d99")
+check(d99Count > 0, ("D99: монстров в игре %d"):format(d99Count))
+-- Существа индекса, заменённые монстрами D99: в Items — legacy (старые сохранения), в коллекции — замена той же редкости
+local REPLACED = { ClockGolem = "D99tCrystalTurtle" }
 
 print("· скелеты и коллекция")
 local byRarity = {}
@@ -87,7 +100,7 @@ for _, item in index.items do
 	end
 	local file = serde.decode("json", fs.readFile(item.rig or ("assets/models/art/%s.rig.json"):format(id)))
 	-- монстр D78 (пилот П0, Свалка): скелет из его клипов (assets/models/monsters/<набор>/<id>.anim.json), без подставки
-	local pilotPath = ("assets/models/monsters/%s/%s.anim.json"):format(if item.boss == 1 then "junk" else "pilot", id)
+	local pilotPath = ("assets/models/monsters/%s/%s.anim.json"):format(item.set or "pilot", id)
 	local pilot = rig.Clips ~= nil and fs.isFile(pilotPath)
 	if pilot then
 		local anim = serde.decode("json", fs.readFile(pilotPath))
@@ -112,9 +125,11 @@ for _, item in index.items do
 		)
 		check(CreatureAnim.Roles[spec.role] ~= nil, id .. "." .. name .. ": роль " .. tostring(spec.role))
 		-- у боссов 1, 4, 5 части упорядочены «родитель раньше детей» (у босса 3 ноги раньше туловища — крепятся к корню,
-		-- как утверждено; не менялось)
+		-- как утверждено; не менялось; монстры D99 босса 3 — по общему правилу)
 		check(
-			item.boss == 3 or spec.parent == nil or table.find(rig.Order, spec.parent) < table.find(rig.Order, name),
+			(item.boss == 3 and not item.set)
+				or spec.parent == nil
+				or table.find(rig.Order, spec.parent) < table.find(rig.Order, name),
 			id .. "." .. name .. ": родитель раньше в Order (ItemFactory.buildCreature)"
 		)
 		blocks += #spec.blocks
@@ -140,10 +155,28 @@ for _, item in index.items do
 	end
 	check(rig.Yaw == (item.yaw_deg or 0), id .. ": yaw")
 	local def = Items[id]
-	check(
-		def ~= nil and def.boss == item.boss and not def.legacy and def.kind == "Creature",
-		id .. ": в коллекции босса " .. item.boss
-	)
+	local replacement = REPLACED[id]
+	if replacement then
+		local new = Items[replacement]
+		check(
+			def ~= nil
+				and def.legacy == true
+				and new ~= nil
+				and not new.legacy
+				and new.boss == item.boss
+				and new.rarity == item.rarity,
+			("%s: legacy, в коллекции босса %d заменён на %s (D99)"):format(
+				id,
+				item.boss,
+				replacement
+			)
+		)
+	else
+		check(
+			def ~= nil and def.boss == item.boss and not def.legacy and def.kind == "Creature",
+			id .. ": в коллекции босса " .. item.boss
+		)
+	end
 	if def then
 		check(def.rarity == item.rarity, id .. ": редкость")
 		check(def.income > 0, id .. ": доход")
@@ -167,12 +200,17 @@ for _, item in index.items do
 			(def.size - rig.Size).Magnitude < 1e-3,
 			id .. ": размер = габариты живого существа"
 		)
-		byRarity[item.boss] = byRarity[item.boss] or {}
-		byRarity[item.boss][def.rarity] = (byRarity[item.boss][def.rarity] or 0) + 1
+		if not replacement then
+			byRarity[item.boss] = byRarity[item.boss] or {}
+			byRarity[item.boss][def.rarity] = (byRarity[item.boss][def.rarity] or 0) + 1
+		end
 	end
 end
 local b1, b3, b4, b5 = byRarity[1] or {}, byRarity[3] or {}, byRarity[4] or {}, byRarity[5] or {}
-check(b1.Common == junkCount and junkCount > 0, ("Свалка: %d Common пачки 1 (D81)"):format(junkCount))
+check(
+	junkCount == 30 and b1.Common == 12 and b1.Rare == 9 and b1.Epic == 6 and b1.Legendary == 3,
+	("Свалка: %d монстров — 12 Common, 9 Rare, 6 Epic, 3 Legendary (D94)"):format(junkCount)
+)
 local active1 = 0
 for _, def in Items do
 	if def.boss == 1 and not def.legacy then

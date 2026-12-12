@@ -11,6 +11,16 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local task = require("@lune/task")
 
+-- Сигналов у экземпляров @lune/roblox нет: подпись над предметом (Util/ItemFactory, D100) подписывается на смену
+-- атрибутов Rarity и Stage — здесь сигнал-заглушка (подписка ничего не делает), сборка модели та же.
+roblox.implementMethod("Instance", "GetAttributeChangedSignal", function(_self, _name)
+	return {
+		Connect = function()
+			return { Disconnect = function() end }
+		end,
+	}
+end)
+
 local MOUNTS = {
 	{ path = { "ReplicatedStorage", "Shared" }, dir = "src/shared" },
 	{ path = { "ServerScriptService", "Server" }, dir = "src/server" },
