@@ -165,6 +165,13 @@ GameConfig.AssetLoad = {
 	QueueWatch = 90,
 }
 
+-- Экран загрузки при входе (D104 п.8, ReplicatedFirst/LoadingScreen): не дольше MaxSeconds от старта клиента,
+-- «Пропустить» — через SkipAfter секунд.
+GameConfig.Loading = {
+	MaxSeconds = 15,
+	SkipAfter = 5,
+}
+
 -- Раскладка карты — в ServerScriptService.Server.World.MapLayout (D35: 5 музеев в линию, впереди уровни).
 GameConfig.World = {
 	PlotCount = 5, -- D35: до 5 игроков на сервере (Max Players места = 5)

@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORBIDDEN_IDS = {"115188607358965": "«Сотворение Адама»", "91016959329136": "«Рождение Венеры»"}
 FORBIDDEN_FILES = ("CreationOfAdam", "BirthOfVenus", "Sistine", "Uffizi")
 MOUNTS = {("ReplicatedStorage", "Shared"): "src/shared", ("ServerScriptService", "Server"): "src/server",
-          ("StarterPlayer", "StarterPlayerScripts", "Client"): "src/client"}
+          ("StarterPlayer", "StarterPlayerScripts", "Client"): "src/client", ("ReplicatedFirst",): "src/first"}
 errors, notes = [], []
 
 

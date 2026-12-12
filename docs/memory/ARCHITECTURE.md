@@ -4,7 +4,9 @@
 
 ## Сборка
 - Rojo (`default.project.json`): `src/shared` → `ReplicatedStorage.Shared`, `src/server` → `ServerScriptService.Server`,
-  `src/client` → `StarterPlayer.StarterPlayerScripts.Client`.
+  `src/client` → `StarterPlayer.StarterPlayerScripts.Client`, `src/first` → `ReplicatedFirst` (D104: экран загрузки
+  `LoadingScreen.client.luau`). Новый раздел в `default.project.json` Rojo подхватывает только после перезапуска
+  `rojo serve` (правка файлов внутри — на лету).
 - Там же свойства мест: `Workspace.StreamingEnabled = false` (D14), свет (LightingStyle Realistic,
   PrioritizeLightingQuality, Atmosphere, ColorCorrection, Bloom, SunRays, DepthOfField, Sky — последние четыре до 2026-11-03 были только в облачном месте), `MaterialService` с вариантами LegoSquares / LegoSquaresDeep / LegoSquaresSoft (D36) и `PlasticName`.
 - Предметы-меши (V3): `scripts/blender/*.py` строит модель из LEGO-кирпичей в Blender без интерфейса →
