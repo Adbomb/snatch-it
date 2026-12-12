@@ -150,7 +150,7 @@ local function reachable(thief: any, plot: PlotService.Plot, slot: number): stri
 	if not showcase or not root then
 		return "Кража сорвалась"
 	end
-	-- свой допуск (не общий DistanceTolerance +4): иначе подделанный клиент крал бы с 12 ст. через арку (D52)
+	-- свой допуск (не общий DistanceTolerance: вор при краже стоит, сети хватает ReachSlack): иначе подделанный клиент крал бы с 12 ст. через арку (D52)
 	-- широкий постамент (главный, Легендарный, D101) — дальше на его лишнюю полуширину (PartBuilder.Reach)
 	if (root.Position - showcase.Position).Magnitude > cfg.Distance + cfg.ReachSlack + PartBuilder.Reach(showcase) then
 		return "Слишком далеко — подойдите к экспонату"

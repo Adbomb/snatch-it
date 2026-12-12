@@ -18,6 +18,7 @@ local Vector3 = Env.roblox.Vector3
 local BossVolley = Env.Require("ReplicatedStorage.Shared.BossVolley")
 local Battle = Env.Require("ReplicatedStorage.Shared.Config.Battle")
 local rig = Env.Require("ReplicatedStorage.Shared.Config.Boss10DragonRig")
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local cfg = Battle.Bosses[10].Volley
 
 local failed, passed = 0, 0
@@ -31,7 +32,7 @@ local function check(ok: boolean, message: string)
 end
 
 local ORIGIN = rig.VolleyOrigin -- дракон в (0, 0, 0) лицом к +Z, земля y = 0
-local SPEED_PLAYER = 14 -- ст/с: Progression.Speed.min
+local SPEED_PLAYER = GameConfig.Progression.Speed.min -- ст/с (D104: 28)
 local REACTION = 0.35 -- с после фиксации: реакция с запасом на сеть
 
 -- Залп против цели path(t) (t — секунды от начала клипа, ступни). obstacle(dir) → расстояние до препятствия или nil.
@@ -105,14 +106,33 @@ local D = 20
 local p0 = feetAt(D)
 local pocket = D * math.tan(math.rad(cfg.Spread)) / 2
 local hits, dmg, best = volley(standing(p0))
-check(dmg == 1 and hits[1].side == 0, ("стоит — центральный попадает (вошёл на %.2f ст.), урон 1"):format(best))
+check(
+	dmg == 1 and hits[1].side == 0,
+	("стоит — центральный попадает (вошёл на %.2f ст.), урон 1"):format(best)
+)
 hits, dmg, best = volley(dodge(p0, LEFT, cfg.Lock + REACTION, pocket))
-check(dmg == 0, ("влево через %.2f с после фиксации на %.1f ст. — промах (наибольший заход %.2f ст.)"):format(REACTION, pocket, best))
+check(
+	dmg == 0,
+	("влево через %.2f с после фиксации на %.1f ст. — промах (наибольший заход %.2f ст.)"):format(
+		REACTION,
+		pocket,
+		best
+	)
+)
 hits, dmg, best = volley(dodge(p0, RIGHT, cfg.Lock + REACTION, pocket))
 check(dmg == 0, ("вправо так же — промах (наибольший заход %.2f ст.)"):format(best))
 hits, dmg, best = volley(dodge(p0, LEFT, arrival(D) - 0.12, pocket))
-print(("     поздно (за 0.12 с до прилёта): урон %d, наибольший заход %.2f ст. при допуске %.1f"):format(dmg, best, cfg.Grace))
-check(best > 0, "поздний уход — снаряд задевает (попадание засчитывается, если заход ≥ допуска)")
+print(
+	("     поздно (за 0.12 с до прилёта): урон %d, наибольший заход %.2f ст. при допуске %.1f"):format(
+		dmg,
+		best,
+		cfg.Grace
+	)
+)
+check(
+	best > 0,
+	"поздний уход — снаряд задевает (попадание засчитывается, если заход ≥ допуска)"
+)
 hits, dmg, best = volley(standing(p0), function(dir)
 	-- колонна r 1.6 на 12 ст. от круга по центральной полосе: снаряд гаснет у её края (как Spherecast на сервере)
 	local c = Vector3.new(ORIGIN.X, 0, ORIGIN.Z + 12)
@@ -124,10 +144,17 @@ hits, dmg, best = volley(standing(p0), function(dir)
 	end
 	return (along - math.sqrt(math.max((1.6 + cfg.Radius) ^ 2 - off * off, 0))) / flat.Magnitude
 end)
-check(dmg == 0, "цель за колонной — центральный гаснет о колонну, урона нет")
+check(
+	dmg == 0,
+	"цель за колонной — центральный гаснет о колонну, урона нет"
+)
 
 -- ── 2. Минимальная дистанция ───────────────────────────────────────────────────────────────────────────────
-print(("2. Минимальная дистанция %d ст.: успевает ли увернуться"):format(cfg.MinDistance))
+print(
+	("2. Минимальная дистанция %d ст.: успевает ли увернуться"):format(
+		cfg.MinDistance
+	)
+)
 for _, d in { cfg.MinDistance + 0.01, 20, 30 } do
 	local p = feetAt(d)
 	local need = d * math.tan(math.rad(cfg.Spread)) / 2
@@ -150,10 +177,20 @@ for _, d in { cfg.MinDistance + 0.01, 20, 30 } do
 		end
 	end
 	local window = arrival(d) - cfg.Lock
-	print(("     %.0f ст.: от фиксации до прилёта %.2f с, уход на %.2f ст.; начать не позже чем через %.2f с (влево) и %.2f с (вправо)"):format(d, window, need, latest["влево"], latest["вправо"]))
+	print(
+		("     %.0f ст.: от фиксации до прилёта %.2f с, уход на %.2f ст.; начать не позже чем через %.2f с (влево) и %.2f с (вправо)"):format(
+			d,
+			window,
+			need,
+			latest["влево"],
+			latest["вправо"]
+		)
+	)
 	check(
 		latest["влево"] >= 0.45 and latest["вправо"] >= 0.45,
-		("%.0f ст.: после фиксации есть ≥ 0.45 с на реакцию (человек ~0.25 с + сеть ~0.2 с)"):format(d)
+		("%.0f ст.: после фиксации есть ≥ 0.45 с на реакцию (человек ~0.25 с + сеть ~0.2 с)"):format(
+			d
+		)
 	)
 end
 
@@ -165,7 +202,10 @@ local same = true
 for _, side in BossVolley.Sides do
 	same = same and (dirsStand[side] - dirsRun[side]).Magnitude < 1e-6
 end
-check(same, "направления фиксируются на 1.45 с и дальше не зависят от движения цели")
+check(
+	same,
+	"направления фиксируются на 1.45 с и дальше не зависят от движения цели"
+)
 
 -- ── 4. Один урон за залп ───────────────────────────────────────────────────────────────────────────────────
 print("4. Не больше одного урона за залп")
@@ -176,7 +216,13 @@ local cross = function(t)
 	return Vector3.new(ORIGIN.X + x, 0, ORIGIN.Z + 12)
 end
 hits, dmg = volley(cross)
-check(dmg <= cfg.MaxHits, ("цель на пути нескольких снарядов: урон %d (не больше %d)"):format(dmg, cfg.MaxHits))
+check(
+	dmg <= cfg.MaxHits,
+	("цель на пути нескольких снарядов: урон %d (не больше %d)"):format(
+		dmg,
+		cfg.MaxHits
+	)
+)
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 if failed > 0 then

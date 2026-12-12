@@ -706,7 +706,9 @@ GameConfig.Sounds = {
 -- Светящиеся части существ (роль glow — стёкла фонарей сороконожки, владелец 2026-11-29): мягкий свет вокруг.
 GameConfig.CreatureGlow = { Brightness = 1.5, Range = 7 }
 
--- Запас к дистанции на сервере: позиция игрока на сервере слегка отстаёт от клиента.
+-- Запас к дистанции на сервере: позиция игрока на сервере слегка отстаёт от клиента — на путь за NetLag секунд на
+-- наибольшей скорости (D104: скорость ×2 → было 4 при 20 ст/с, стало 8 при 40). Задаётся ниже, после Progression.
+GameConfig.NetLag = 0.2
 GameConfig.DistanceTolerance = 4
 
 -- Подсказка с удержанием («Украсть», «Взломать»): Roblox на сервере шлёт конец удержания раньше Triggered, поэтому
@@ -742,5 +744,6 @@ GameConfig.Throw = require(script.Parent.Throw)
 -- Долгая прогрессия (D29–D31): боссы, гантель, музей, сила музея, доход, редкость, каталог, скорость.
 -- Отдельный файл, чтобы его читал симулятор scripts/sim/progression.py.
 GameConfig.Progression = require(script.Parent.Progression)
+GameConfig.DistanceTolerance = GameConfig.Progression.Speed.max * GameConfig.NetLag -- D104: 40 × 0.2 = 8
 
 return GameConfig
