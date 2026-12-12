@@ -1,6 +1,6 @@
 --!nocheck
--- Проверка данных игры без Roblox Studio (Lune): коллекции боссов 1 и 2 (12/10/8 у «Музея безумных находок», доход,
--- id MonaLisa — только у босса 2), скелеты боссов (у каждой позы — все части, позы для Shared/BossAnim, карты частей
+-- Проверка данных игры без Roblox Studio (Lune): коллекции боссов 1, 2 и 4 (12/9/6/3 без legacy и noDrop, доход;
+-- id MonaLisa — legacy босса 2), скелеты боссов (у каждой позы — все части, позы для Shared/BossAnim, карты частей
 -- есть в BossModels, Shared/BossAnim считает все состояния боя без ошибок), бой босса 2 (сила из Progression), имена
 -- боссов совпадают. Запуск из корня репозитория: lune run scripts/lune/check_config.luau. Ошибка — код возврата 1.
 
@@ -36,9 +36,11 @@ local POSES = {
 	"bark2",
 	"dizzy",
 }
+-- Редкость вида (Items.rarity). По D100 у особи своя редкость, но коллекция вида — по-прежнему 12/9/6/3; ожидания —
+-- те же, что у теста «Коллекции» в Studio (ServerTests).
 local COLLECTIONS = {
-	[1] = { Common = 12 }, -- Свалка: пачки 1–2 из 5 (D81, D84 п.1)
-	[2] = { Common = 12, Rare = 10, Epic = 8 },
+	[1] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- Свалка: пачки 1–5 (D81, D84, D89, D91, D93)
+	[2] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- Барахолка: пачки 1–5 (D95, D96)
 	[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- D57
 }
 
@@ -54,7 +56,8 @@ print("Коллекции:")
 for boss, want in COLLECTIONS do
 	local got, noIncome = {}, {}
 	for id, def in Items do
-		if type(def) == "table" and def.boss == boss and not def.legacy then
+		-- legacy (убранные картины) и noDrop (D96: НЛО в банке, Кот в шлеме и др.) — не в коллекции, у игроков остаются
+		if type(def) == "table" and def.boss == boss and not def.legacy and not def.noDrop then
 			got[def.rarity] = (got[def.rarity] or 0) + 1
 			if not (type(def.income) == "number" and def.income > 0) then
 				table.insert(noIncome, id)
@@ -90,10 +93,12 @@ for boss, want in COLLECTIONS do
 		)
 	)
 end
+-- id MonaLisa остаётся за боссом 2 для старых профилей: с D95 он legacy (картину убрали, не выпадает) и не отдан
+-- заготовке босса 10
 local mona = Items.MonaLisa
 check(
-	mona ~= nil and mona.boss == 2 and not mona.legacy,
-	"MonaLisa — предмет босса 2 (заготовки босса 10 нет)"
+	mona ~= nil and mona.boss == 2 and mona.legacy == true,
+	"MonaLisa — legacy-предмет босса 2 (не выпадает, заготовки босса 10 нет)"
 )
 
 print("Боссы:")

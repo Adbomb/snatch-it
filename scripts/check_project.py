@@ -277,8 +277,19 @@ if not re.search(r"Arenas = \{\s*\[2\] = \{", src("src/server/World/MapLayout.lu
     errors.append("нет площадки босса 2 (MapLayout.Arenas[2])")
 if "FleaMarket.Zone()" not in src("src/server/World/WorldBuilder.luau"):
     errors.append("декор «Барахолки» (FleaMarket) не подключён в WorldBuilder")
-if not re.search(r'id = "Subway", name = "Подземка", boss = "Крысиный король"', src("src/shared/Config/GameConfig.luau")):
-    errors.append("нет зоны 3 «Подземка» с боссом «Крысиный король» (GameConfig.Zones)")
+
+
+def biome_has(biome_id, name, boss):
+    """Есть ли биом с этими id, именем и боссом в GameConfig.Biomes. С D86 GameConfig.Zones собирается из Biomes
+    функцией, а записи биомов после stylua многострочные — ищем поля подряд через любые пробелы и переводы строк."""
+    cfg = src("src/shared/Config/GameConfig.luau")
+    block = cfg.split("GameConfig.Biomes = {", 1)[1].split("\n}", 1)[0] if "GameConfig.Biomes = {" in cfg else ""
+    pattern = rf'id = "{biome_id}",\s*name = "{name}",\s*boss = "{boss}"'
+    return re.search(pattern, block) is not None
+
+
+if not biome_has("Subway", "Подземка", "Крысиный король"):
+    errors.append("нет биома 3 «Подземка» с боссом «Крысиный король» (GameConfig.Biomes → Zones)")
 if not re.search(r"\[3\] = \{\s*top = ", src("src/server/World/MapLayout.luau")):
     errors.append("нет площадки босса 3 (MapLayout.Arenas[3])")
 if "SubwayStation.Zone()" not in src("src/server/World/WorldBuilder.luau"):
@@ -362,8 +373,8 @@ if not re.search(r"\[5\] = \{\s*floor = ", src("src/server/World/MapLayout.luau"
     errors.append("нет площадки босса 5 (MapLayout.Arenas[5])")
 if "GlacierHall.Zone()" not in src("src/server/World/WorldBuilder.luau"):
     errors.append("арена «Ледник» (GlacierHall) не подключена в WorldBuilder")
-if not re.search(r'id = "Glacier", name = "Ледник", boss = "Йети-коллекционер"', src("src/shared/Config/GameConfig.luau")):
-    errors.append("нет зоны 5 «Ледник» с боссом «Йети-коллекционер» (GameConfig.Zones)")
+if not biome_has("Glacier", "Ледник", "Йети-коллекционер"):
+    errors.append("нет биома 5 «Ледник» с боссом «Йети-коллекционер» (GameConfig.Biomes → Zones)")
 # Босс 10 «Король-дракон» (этап B интеграции, 2026-11-15): закрыт до коллекции и импорта модели; сила D56; свои
 # правила боя только у него (дальность до тела, без погони, залп); скелет и 15 клипов из Blender
 battle10 = re.search(r"\[10\] = \{(.*?)\n\t\t\},\n\t\},", battle, re.S)
