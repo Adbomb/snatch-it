@@ -188,6 +188,11 @@
 				}
 			}
 		},
+		"LocalizationService": {
+			"Game": {
+				"$path": "src/localization/Game.csv"
+			}
+		},
 		"ReplicatedFirst": {
 			"$path": "src/first"
 		},

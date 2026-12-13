@@ -98,7 +98,11 @@
 3. «Секретный» → internal: игрок эту редкость не видит.
 4. China Puppy → **Porcelain Puppy**.
 5. Ski-Ear Hare → **Ski Hare**.
-6. Описание игры: «When Raid Night falls…», ru без изменений.
+6. Описание игры (Dashboard, вносит владелец), ru без изменений:
+   - en: Blast off from a cannon, catch wild monsters and show them off in your museum to earn coins! When Raid Night
+     falls, sneak into other players' museums and snatch their best treasures — and defend your own!
+   - ru: Взлетай из пушки, лови диких монстров и выставляй их в своём музее, чтобы зарабатывать монеты! А в Судную ночь
+     пробирайся в чужие музеи, утаскивай лучшие сокровища — и защищай свои!
 7. Словарь терминов — DESIGN.md, строка D105.
 
 Изменённые строки en:

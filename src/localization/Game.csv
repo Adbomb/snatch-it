@@ -1,0 +1,664 @@
+Key,Source,Context,Example,ru
+,Junkyard Dog,,,Сторожевой пёс
+,Bargain Brute,,,Торговец-громила
+,King Squeak,,,Крысиный король
+,Snoozy Sphinx,,,Сфинкс-лежебока
+,Collector Yeti,,,Йети-коллекционер
+,Dragon King,,,Король-дракон
+,Boom,,,Бум
+,Turbo,,,Турбо
+,Mega,,,Мега
+,Junkyard,,,Свалка
+,Flea Market,,,Барахолка
+,Subway,,,Подземка
+,Desert,,,Пустыня
+,Glacier,,,Ледник
+,Jungle,,,Джунгли
+,Grumpy Gorilla,,,Горилла
+,Bank,,,Банк
+,Armored Guard,,,Бронированный охранник
+,Volcano,,,Вулкан
+,Lava Golem,,,Лавовый голем
+,Spaceport,,,Космопорт
+,Alien General,,,Пришелец-генерал
+,Castle,,,Замок
+,Junkyard creature,,,существо Свалки
+,Tire Tortoise,,,Шина-черепаха
+,Can Crab,,,Банка-краб
+,Bucket Hedgehog,,,Ведро-ёж
+,Kettle Platypus,,,Чайник-утконос
+,Boot Sausage Dog,,,Сапог-такса
+,Pot Toad,,,Кастрюля-жаба
+,Box Cat,,,Коробка-кот
+,Bulb Chick,,,Лампочка-цыплёнок
+,Fork Heron,,,Вилка-цапля
+,Spring Hopper,,,Пружина-кузнечик
+,Toaster Bulldog,,,Тостер-бульдог
+,Vacuum Anteater,,,Пылесос-муравьед
+,Fridge Bear,,,Холодильник-медведь
+,Washer Owl,,,Стиралка-сова
+,Armchair Hippo,,,Кресло-бегемот
+,Bathtub Croc,,,Ванна-крокодил
+,Iron Rhino,,,Утюг-носорог
+,Umbrella Bat,,,Зонт-летучая мышь
+,Lamp Flamingo,,,Торшер-фламинго
+,Barrel Beetle,,,Бочка-жук
+,Mower Ram,,,Газонокосилка-баран
+,Scoop Rex,,,Ковш-тираннозавр
+,Crane Giraffe,,,Кран-жираф
+,Piano Sausage Dog,,,Пианино-такса
+,Mixer Armadillo,,,Бетономешалка-броненосец
+,Radiator Centipede,,,Батарея-сороконожка
+,Boat Duck,,,Лодка-утка
+,Raccoon King,,,Король-енот
+,Dumpster Whale,,,Мусорный кит-контейнер
+,Race Car Bulldog,,,Машинка-бульдог
+,Clay Whistle,,,Глиняная свистулька
+,Painted Tray,,,Расписной поднос
+,Giant Nesting Doll,,,Матрёшка-великан
+,Rocking Horse,,,Лошадка-качалка
+,Golden Banana,,,Золотой банан
+,Cursed TV,,,Проклятый телевизор
+,UFO in a Jar,,,НЛО в банке
+,Astro Cat,,,Кот в шлеме
+,Sewing Machine,,,Швейная машинка
+,Bellows Camera,,,Фотоаппарат-гармошка
+,Fairy Mushroom,,,Сказочный гриб
+,Living Cassette,,,Живая кассета
+,Trophy Burger,,,Трофейный бургер
+,Crystal Hot Dog,,,Кристальный хот-дог
+,Robo Duckling,,,Робо-утёнок
+,Magic Soda,,,Магическая газировка
+,Monster Radio,,,Монстр-радио
+,Pocket Safe,,,Карманный сейф
+,Mimic Chest,,,Живой сундук-мимик
+,Portal Mirror,,,Зеркало-портал
+,All-Seeing Eye,,,Всевидящее око
+,Royal Duck,,,Королевская утка
+,Monster Flower,,,Цветок-монстр
+,World in a Bottle,,,Мир в бутылке
+,Mona Lisa,,,Мона Лиза
+,"Leonardo da Vinci, 1503–1506",,,"Леонардо да Винчи, 1503–1506"
+,Golden Mic,,,Золотой микрофон
+,Van Gogh Portrait,,,Автопортрет ван Гога
+,"Vincent van Gogh, 1887",,,"Винсент ван Гог, 1887"
+,Golden Gamepad,,,Золотой геймпад
+,Golden Throne,,,Золотой трон
+,Black Cat Idol,,,Чёрная кошка-идол
+,Crystal Dino,,,Кристальный динозавр
+,Prize Machine,,,Автомат с призами
+,Pocket Dragon,,,Портативный дракон
+,Neon Heart,,,Сердце из неона
+,Giant Space Helmet,,,Гигантский космический шлем
+,Dark Chaos Crown,,,Тёмная корона хаоса
+,Samovar,,,Самовар
+,Singing Gramophone,,,Поющий граммофон
+,Snow Globe,,,Снежный шар
+,Frame Crab,,,Рама-краб
+,Porcelain Puppy,,,Фарфоровая собачка
+,Mantel Clock,,,Каминные часы
+,Gramophone,,,Граммофон
+,Music Box,,,Музыкальная шкатулка
+,Subway creature,,,существо Подземки
+,Desert creature,,,существо Пустыни
+,Glacier creature,,,существо Ледника
+,Cheese Wedge,,,Сырный клин
+,Pizza Rat,,,Пицца-крыса
+,Runaway Ticket,,,Билетик-беглец
+,Rat Knight,,,Крыса-рыцарь
+,Mutant Soda,,,Газировка-мутант
+,Subway Snail,,,Улитка-метро
+,Walking Suitcase,,,Чемодан на ножках
+,Angry Alarm Clock,,,Злой будильник
+,Sneaky Sneaker,,,Кроссовок с жильцом
+,Duck Inspector,,,Утка-контролёр
+,Panic Cone,,,Конус-паникёр
+,Cheese Skater,,,Сырный скейтер
+,Munch Machine,,,Автомат-пожиратель
+,Royal Rat Train,,,Королевский крысовоз
+,Buff Rat,,,Крыса-качок
+,Trash Gobbler,,,Мусорный обжора
+,Rat Wizard,,,Крысиный маг
+,Rat Mimic,,,Сундук-мимик
+,Three-Headed Rat,,,Трёхголовая крыса
+,Grabby Turnstile,,,Турникет-хваталка
+,Pizza UFO,,,Пицца-НЛО
+,Ruby Thief,,,Рубиновый воришка
+,Rat Throne,,,Крысиный трон
+,Rail Centipede,,,Рельсовая сороконожка
+,Cheese Dragon,,,Сырный дракон
+,Golden Rat Mech,,,Золотой крысомех
+,Tunnel Octopus,,,Подземный осьминог
+,Crystal Turtle,,,Кристальная черепаха
+,Clock Golem,,,Часовой голем
+,Cheese Vault Heart,,,Сердце сырного хранилища
+,Three-Tail Emperor,,,Император трёх хвостов
+,Crated Vase,,,Ваза в ящике
+,Plaster Bust,,,Гипсовый бюст
+,Knight Armor,,,Рыцарские доспехи
+,Bronze Horse,,,Бронзовый конь
+,Cactus Boxer,,,Кактус-боксёр
+,Floppy Fennec,,,Фенек-лопоух
+,Tumbleweed Runner,,,Перекати-поле-бегун
+,Canteen Camel,,,Верблюжонок-фляга
+,Dune Turtle,,,Черепаха-бархан
+,Umbrella Lizard,,,Ящерка-зонтик
+,Melon Armadillo,,,Арбуз-броненосец
+,Straw Snake,,,Змейка-соломинка
+,Droplet Beetle,,,Жук-капелька
+,Meerkat Lookout,,,Сурикат-часовой
+,Sprinkler Scorpion,,,Скорпион-лейка
+,Sand Chick,,,Страусёнок-песочник
+,Aquarium Camel,,,Верблюд-аквариум
+,Cactus Acrobats,,,Кактусы-акробаты
+,Drill Worm,,,Песчаный червь-бурильщик
+,Fan Vulture,,,Гриф-вентилятор
+,Fountain Cobra,,,Кобра-фонтан
+,Dust Devil,,,Смерч-озорник
+,Kaleido Chameleon,,,Хамелеон-калейдоскоп
+,Riddle Fennec,,,Фенек-загадочник
+,Mirage Fish,,,Рыба-мираж
+,Dune Whale,,,Кит-бархан
+,Island Turtle,,,Черепаха-остров
+,Blaze Ostrich,,,Жар-страус
+,Cloud Camel,,,Верблюд-туча
+,Crystal Scorpion,,,Кристальный скорпион
+,Giant Cactus,,,Кактус-великан
+,Spring Antelope,,,Антилопа-родник
+,Puzzle Phoenix,,,Феникс-головоломка
+,Tornado King,,,Царь-смерч
+,Canopic Jar,,,Канопа
+,Scarab Amulet,,,Амулет-скарабей
+,Bastet Cat Statue,,,Статуэтка кошки Бастет
+,Golden Ankh,,,Золотой анх
+,Nefertiti Bust,,,Бюст Нефертити
+,"Thutmose, c. 1345 BC",,,"Тутмос, ок. 1345 до н. э."
+,Penguin Giraffe,,,Пингвин-жираф
+,Snow Slime,,,Снежный слизень
+,Two-Headed Fox,,,Двухголовый песец
+,Fluffy Cyclops,,,Пушистик-циклоп
+,Mustache Walrus,,,Морж-усач
+,Seal Caterpillar,,,Тюлень-гусеница
+,Hedgehowl,,,Сова-ёж
+,Ice Floe Crab,,,Краб-льдина
+,Ski Hare,,,Заяц-лыжник
+,Snow Worm,,,Снежный червь
+,Walking Fish,,,Рыба на лапках
+,Antler Fawn,,,Оленёнок-рога
+,Bouncy Mammoth,,,Мамонтёнок-пружина
+,Accordion Bear,,,Медведь-гармошка
+,Ice Spider,,,Ледяной паук
+,Narwhal on Legs,,,Нарвал на ножках
+,Penguin Stack,,,Пингвинья пирамида
+,Spinny Owl,,,Филин-вертушка
+,Walking Jelly,,,Медуза-ходок
+,Balloon Seal,,,Морской слон-надувала
+,Toothy Beaver,,,Бобр-зубастик
+,Winged Walrus,,,Морж с крылышками
+,Owl Totem,,,Сова-тотем
+,Nest Deer,,,Олень-гнездо
+,Giant Penguin,,,Пингвин-гигант
+,Ball Bear,,,Медведь-шар
+,Stilt Whale,,,Кит на ходулях
+,Collector Cub,,,Йетёнок-коллекционер
+,Iceberg Narwhal,,,Нарвал-айсберг
+,Ice Serpent,,,Ледяной змей
+,Viking Figure,,,Фигурка викинга
+,Rune Stone,,,Рунический камень
+,Viking Longship,,,Ладья викингов
+,Ice Swan,,,Ледяной лебедь
+,The Ninth Wave,,,Девятый вал
+,"Ivan Aivazovsky, 1850",,,"Иван Айвазовский, 1850"
+,Maya Vessel,,,Сосуд майя
+,Jade Mask,,,Нефритовая маска
+,Jaguar Totem,,,Тотем-ягуар
+,Feathered Serpent,,,Пернатый змей
+,Olmec Head,,,Голова ольмеков
+,"Olmec, c. 1200 BC",,,"Ольмеки, ок. 1200 до н. э."
+,Sun Stone,,,Камень Солнца
+,"Aztec, 1502–1521",,,"Ацтеки, 1502–1521"
+,Silver Medal,,,Серебряная медаль
+,Candelabra,,,Канделябр
+,Jewel Box,,,Шкатулка с самоцветами
+,Golden Cup,,,Золотой кубок
+,Coronation Egg,,,Коронационное яйцо
+,"Carl Fabergé, 1897",,,"Карл Фаберже, 1897"
+,Greek Key Amphora,,,Амфора с меандром
+,Ionic Column,,,Ионическая колонна
+,Hoplite Helmet,,,Шлем гоплита
+,Lyre,,,Лира
+,Winged Victory,,,Ника Самофракийская
+,"Greece, c. 190 BC",,,"Греция, ок. 190 до н. э."
+,Mask of Agamemnon,,,Маска Агамемнона
+,"Mycenae, c. 1550 BC",,,"Микены, ок. 1550 до н. э."
+,Saturn Model,,,Модель Сатурна
+,Meteorite on Stand,,,Метеорит на подставке
+,Astrolabe,,,Астролябия
+,Brass Telescope,,,Латунный телескоп
+,Prague Clock,,,Пражские куранты
+,"Mikuláš of Kadaň, 1410",,,"Микулаш из Кадани, 1410"
+,Crest Goblet,,,Кубок с гербом
+,Dragon Shield,,,Щит с драконом
+,Sword in the Stone,,,Меч в камне
+,Small Throne,,,Малый трон
+,Cap of Monomakh,,,Шапка Мономаха
+,"Rus, 13th–14th c.",,,"Русь, XIII–XIV века"
+,Flea Market find,,,находка Барахолки
+,Common,,,Обычный
+,Rare,,,Редкий
+,Epic,,,Эпический
+,Legendary,,,Легендарный
+Rarity.LegendaryCatch,{1} caught a Legendary monster: {2}!,,,{1} поймал Легендарного монстра: {2}!
+,To Test Server,,,На тестовый сервер
+,To the Dragon,,,К дракону
+,Fight,,,Бой
+,Win,,,Победа
+,Exit,,,Выход
+,entrance,,,вход
+,gallery,,,галерея
+,Entrance,,,Вход
+,Gallery,,,Галерея
+,SNATCH IT!,,,УТАЩИ ЭТО!
+,SOMETHING ELSE…,,,ЧТО-ТО ЕЩЁ…
+,CAUGHT!,,,ПОЙМАН!
+,Subway II,,,Подземка II
+,Subway III,,,Подземка III
+,Subway IV,,,Подземка IV
+,Flea Market I,,,Барахолка I
+,Flea Market II,,,Барахолка II
+,Flea Market III,,,Барахолка III
+,Flea Market IV,,,Барахолка IV
+,Subway I,,,Подземка I
+,Golden,,,Золотая
+,Emerald,,,Изумрудная
+,Diamond,,,Алмазная
+,Neon,,,Неоновая
+,Cosmic,,,Космическая
+,Wooden,,,Деревянная
+,Stone,,,Каменная
+,Iron,,,Железная
+,Bronze,,,Бронзовая
+,Silver,,,Серебряная
+,SPHINX'S LAIR,,,ЛОГОВО СФИНКСА
+,TO THE SUBWAY,,,К ПОДЗЕМКЕ
+,FINDS,,,НАХОДКИ
+,PAWN SHOP,,,ЛОМБАРД
+,SURPRISES,,,СЮРПРИЗЫ
+,WE BUY,,,СКУПКА
+,RARITIES,,,РЕДКОСТИ
+,PRIZES,,,ПРИЗЫ
+,PICKUP,,,ВЫДАЧА
+,CHEAP!,,,ДЁШЕВО!
+,TO THE JUNGLE,,,В ДЖУНГЛИ
+,MONSTER MUSEUM,,,МУЗЕЙ МОНСТРОВ
+,KING OF THE SUBWAY,,,КОРОЛЬ ПОДЗЕМКИ
+,TICKETS,,,БИЛЕТЫ
+,TO THE DESERT,,,В ПУСТЫНЮ
+,SUBWAY,,,ПОДЗЕМКА
+,WANTED,,,РАЗЫСКИВАЕТСЯ
+,DON'T FEED THE RATS,,,НЕ КОРМИТЬ КРЫС
+,NO EXIT,,,ВЫХОД ЗАКРЫТ
+,EMPTY,,,СВОБОДНО
+Plaque.SpotForExhibit,spot {1} · for an exhibit,,,место {1} · для экспоната
+Plaque.SpotCaps,SPOT {1},,,МЕСТО {1}
+Plaque.Spot,spot {1},,,место {1}
+Plaque.UnlocksAt,unlocks at Lv. {1},,,откроется на ур. {1}
+,🛡 SAFE ZONE 🛡,,,🛡 БЕЗОПАСНАЯ ЗОНА 🛡
+,Drop,,,Бросить
+,Leave,,,Уйти
+,Creature,,,Существо
+Catch.ThrowsLeft,{1} of {2} throws left,,,броски {1} из {2}
+,practice catch,,,учебная поимка
+,Swipe the Catchaboom up,,,Смахните Ловибум вверх
+,Pull the Catchaboom up and let go,,,Потяните Ловибум вверх и отпустите
+,None left — pick another on the right,,,Вид кончился — выберите справа
+,practice,,,учебный
+,Too short — swipe farther,,,Жест короткий — смахните дальше
+,Swipe faster,,,Смахните быстрее
+,Swipe up toward the creature,,,"Смахните вверх, к существу"
+,price not set,,,цена не утверждена
+Defense.OwnedMore,{1} · owned: {2}{3}{4},,,{1} · куплено: {2}{3}{4}
+,Buy,,,Купить
+,Remove,,,Снять
+,At Entrance,,,На вход
+,Place,,,Поставить
+Defense.LevelCount,Lv. {1} ×{2},,,ур. {1} ×{2}
+Defense.OldLevels,From older museum levels — they don't fit level {1},,,Прежние уровни музея — на уровень {1} не ставятся
+Defense.KeptInStock,{1} · kept in stock,,,{1} · остаются в запасе
+Defense.LockpickName,Museum Lv. {1} Lockpick,,,Взлом музея ур. {1}
+Defense.Owned,{1} · owned: {2},,,{1} · есть: {2}
+,"Lockpicks are bought ahead of time, during the day",,,"Устройства взлома покупают заранее, днём"
+,It's not daytime — you can't buy lockpicks now,,,Сейчас не день: купить взлом нельзя
+,Prep Time: buy and place your defenses,,,Подготовка: покупайте и ставьте защиту
+,You can buy and place defenses only during Prep Time,,,Защиту покупают и ставят только в подготовку к Судной ночи
+Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно поставить здесь
+,Cancel,,,Отмена
+,Point at the floor of your hall,,,Наведите на пол своего зала
+,Museum Defense,,,Защита музея
+,Defense,,,Защита
+,Break-in,,,Взлом
+,Soon,,,Скоро
+Gym.DumbbellOf,{1}'s Dumbbell,,,Гантель игрока {1}
+Gym.LevelName,Level {1}: {2},,,Уровень {1}: {2}
+,Upgrade,,,Улучшить
+,MAX,,,МАКСИМУМ
+Gym.LevelUp,Level {1} > Level {2},,,Уровень {1} > Уровень {2}
+,Search by name,,,Поиск по названию
+Inventory.InMuseumSpot,In museum · spot {1},,,В музее · место {1}
+,Transferring…,,,Передаётся…
+,In inventory,,,В инвентаре
+,Move,,,Переставить
+,Rotate,,,Повернуть
+Inventory.ToSpot,To spot {1},,,На место {1}
+,Display,,,Выставить
+Income.PerSec,+{1}/sec,,,+{1}/сек
+Inventory.Spot,Spot {1},,,Место {1}
+,Here now,,,Сейчас здесь
+Inventory.NameIncome,{1} · +{2}/sec,,,{1} · +{2}/сек
+,Swap,,,Поменять
+,Replace,,,Заменить
+,Empty,,,Свободно
+,Here,,,Сюда
+,← Back,,,← Назад
+Inventory.MoveWhere,Move “{1}” where?,,,Куда переставить «{1}»?
+Inventory.PlaceWhere,Place “{1}” where?,,,Куда поставить «{1}»?
+,Catchabooms,,,Ловибумы
+,By income,,,По доходу
+,By rarity,,,По редкости
+,All,,,Все
+Inventory.LevelDash,Level {1} — {2},,,Уровень {1} — {2}
+,Catchabooms are sold in the Shop — it opens after the tutorial,,,Ловибумы продаются в «Магазине» — он откроется после обучения
+,No Catchabooms yet — buy some in the Shop (button on the right),,,Ловибумов нет: купите их в «Магазине» (кнопка справа)
+Inventory.WhatGoesHere,{1}: what goes here?,,,{1}: что поставить?
+,Inventory,,,Инвентарь
+,Empty for now — beat a boss and bring the loot to your museum chest,,,Пока пусто: победите босса и донесите добычу до сундука музея
+,Nothing found,,,Ничего не найдено
+,Museum Upgrade,,,Улучшение музея
+,NOW,,,СЕЙЧАС
+Upgrade.Level,Level {1},,,Уровень {1}
+Upgrade.SpotsOf,Spots: {1} of {2},,,Мест: {1} из {2}
+Upgrade.Defense,Defense: {1},,,Защита: {1}
+Upgrade.BalconyFrom,Balcony from level {1},,,Балкон — с уровня {1}
+,Balcony open,,,Балкон открыт
+Upgrade.AllOpen,All {1} spots open,,,Все {1} мест открыты
+,AFTER UPGRADE,,,ПОСЛЕ УЛУЧШЕНИЯ
+Upgrade.SpotsSame,Spots: {1} (same),,,Мест: {1} (столько же)
+Upgrade.AllOpenMax,All {1} spots open — nothing left to upgrade,,,Все {1} мест открыты — улучшать больше нечего
+,Max,,,Максимум
+,Raid Night Prep,,,Подготовка к Судной ночи
+,Raid Night is on!,,,Идёт Судная ночь
+,Raid Night is over,,,Судная ночь закончилась
+,Closed,,,Закрыто
+,Not enough,,,Не хватает
+,Museum,,,Музей
+Upgrade.LevelUp,Level {1}!,,,Уровень {1}!
+,up to 1 device,,,до 1 устройства
+Upgrade.UpToDevices,up to {1} devices,,,до {1} устройств
+,Music,,,Музыка
+,KO!,,,НОКАУТ!
+,Hit,,,Удар
+,ON,,,ВКЛ
+,OFF,,,ВЫКЛ
+,Settings,,,Настройки
+,Music in the lobby and during launch,,,Музыка в лобби и при броске
+,Fewer flashes,,,Меньше вспышек
+,Soft glow instead of flashes when you catch,,,Вспышки при поимке — мягкой подсветкой
+,Less shaking,,,Меньше тряски
+,The camera barely shakes when you catch,,,Камера при поимке почти не трясётся
+Shop.LegendaryX,Legendary ×{1},,,Легендарные ×{1}
+,normal odds,,,обычные шансы
+,Best,,,Лучший
+,Best for you,,,Лучший для тебя
+,Catchaboom Shop,,,Магазин Ловибумов
+,Free,,,Бесплатно
+,Price: soon,,,Цена: скоро
+Shop.PriceFor,Price: {1} for ×{2},,,Цена: {1} за ×{2}
+,draft prices,,,предв. цены
+,draft prices (Studio),,,предварительные цены (Studio)
+,soon,,,скоро
+,Catchabooms of this level — soon,,,Ловибумы этого уровня — скоро
+,Shop,,,Магазин
+Throw.RangeBonus,+{1}% range,,,+{1} % к дальности
+Throw.PerSecShort,+{1}/s,,,+{1}/с
+,Sold,,,Продано
+,Got it,,,Уже есть
+,New!,,,Новое!
+,Boss,,,Босс
+,ZONE BOSS,,,БОСС ЗОНЫ
+,→ to the museum roof,,,→ на крышу музея
+,Heist time!,,,Кражи разрешены
+,Set up your defenses,,,Расставьте защиту
+,Raid Night — today,,,Судная ночь — сегодня
+,Raid Night — tomorrow,,,Судная ночь — завтра
+Tutorial.StepOf,Tutorial · step {1} of {2},,,Обучение · шаг {1} из {2}
+,Skip,,,Пропустить
+,"Follow the yellow line to level 1, Junkyard — a practice creature is waiting there",,,Идите на уровень 1 «Свалка» по жёлтой линии — там ждёт учебное существо
+,Tap “Catch” by the creature and swipe the Catchaboom up — one hit and it's yours!,,,Нажмите «Поймать» у существа и бросьте Ловибум жестом вверх. Первое попадание — поймано!
+,Practice fight with the dog: stay close — you hit automatically,,,Учебный бой с псом: стойте рядом — удары идут сами
+,Carry the creature to your museum and put it on an empty pedestal,,,Несите существо в свой музей и поставьте на свободный постамент
+,Great! Your exhibit is in place — now wait for your first coins…,,,Отлично! Экспонат на месте — ждём первый доход…
+,Tap to fire! Jump to exit,,,Жми — выстрел! Прыжок — выйти
+,Luck,,,Удача
+,Lucky!,,,Удача!
+,Perfect!,,,Идеально!
+Throw.OneOf,1 of {1},,,1 из {1}
+,Loading everything around…,,,Загружаем всё вокруг…
+,Loading the world…,,,Загружаем мир…
+Announce.BossCaught,{1} scored a BOSS: {2}!,,,{1} выбил БОССА: {2}!
+Announce.ZoneBoss,Zone {1} boss,,,босс биома {1}
+,Victory! Bring the loot to your museum,,,Победа! Несите добычу в свой музей
+,"You won, but couldn't take the item",,,"Победа, но предмет забрать не вышло"
+Battle.BossWon,{1} won! Get stronger and try again,,,{1} победил! Набери силы и попробуй снова
+,Night fell — the fight is off,,,Ночь: бой прерван
+,This boss has no fight yet,,,У этого босса пока нет боя
+Battle.BossBusy,The boss is busy fighting {1},,,Босс занят боем с {1}
+,The boss is busy: someone is catching its creature,,,Босс занят: у него ловят существо
+,The boss is heading back,,,Босс возвращается на место
+,You're already in a fight,,,Вы уже в бою
+,The corridor is closed at night,,,Ночью коридор закрыт
+,Your hands are full — drop the item first (G),,,Руки заняты — сначала бросьте предмет (G)
+,Nothing left here,,,Здесь уже пусто
+,Come closer,,,Подойдите ближе
+,Someone is already fighting for this item,,,Этот предмет уже разыгрывается
+Battle.BossWoke,{1} woke up! Fight!,,,{1} проснулся! Бой начался
+,The boss is busy — wait for the fight to end,,,Босс занят: дождитесь конца боя
+,Beat the boss to take the item,,,"Чтобы забрать предмет, победите босса"
+,Catch,,,Поймать
+,Pick up,,,Поднять
+,Your save is still loading,,,Профиль ещё не загружен
+,Finish the tutorial first,,,Сначала пройдите обучение
+,Creatures are now caught by launching from the platform,,,Существ теперь добывают броском с площадки
+,You're already catching,,,Вы уже ловите
+Catch.BossBusy,The boss is busy: {1} is catching,,,Босс занят: ловит {1}
+Catch.OnAlert,This boss's creatures are on alert: {1} s left,,,Существа этого босса насторожены: ещё {1} с
+,You're in a fight,,,Вы в бою
+,You're knocked out,,,Вы в нокауте
+Catch.NeedLevel,You need a level {1} Catchaboom — buy one in the Shop,,,Нужен Ловибум уровня {1} — купите в «Магазине»
+,Someone is already catching this creature,,,Это существо уже ловят
+,Wait,,,Подождите
+,You're out of Catchabooms of this kind,,,Ловибумы этого вида кончились
+,Couldn't load your save — please rejoin,,,Не удалось загрузить сохранение. Попробуйте зайти ещё раз.
+,Your save is open on another server — please rejoin,,,Сохранение открыто на другом сервере. Перезайдите.
+Defense.NeedLockpick,You need a lockpick for a level {1} museum,,,Нужно устройство взлома для музея уровня {1}
+,Door broken — it stays open until morning,,,Дверь взломана — она открыта до конца ночи
+,Someone broke your door!,,,Вашу дверь взломали!
+,Steel Door,,,Усиленная дверь
+,Pick a spot on the floor,,,Выберите место на полу
+,This device goes only on a marked spot,,,Это устройство ставится только на размеченное место
+Defense.Placed,Placed: {1},,,Установлено: {1}
+,Defense opens after the tutorial,,,«Защита» откроется после обучения
+Defense.Bought,Bought: {1},,,Куплено: {1}
+Defense.BoughtLockpick,Bought a lockpick for a level {1} museum,,,Куплено устройство взлома для музея уровня {1}
+,You can remove defenses only during Prep Time,,,Снимать защиту можно только в подготовку
+,Steel Door: you need a lockpick,,,Усиленная дверь: нужен взлом
+Defense.TrapCaught,Snap Trap caught {1}!,,,Капкан поймал {1}!
+Defense.LaserAlarm,Alarm! Laser: {1} is in your museum,,,Тревога! Лазер: {1} в вашем музее
+,Steel Door: break it open first,,,Усиленная дверь: сначала взломайте её
+,Your Robo-Guard got broken,,,Вашего робота-охранника сломали
+,Robo-Guard broken,,,Робот-охранник сломан
+Gym.NotYoursTrain,This is {1}'s dumbbell — train on your own,,,Это гантель игрока {1} — качаться можно только на своей
+Gym.NotYours,This is {1}'s dumbbell,,,Это гантель игрока {1}
+,This plot is free,,,Это свободный участок
+,Go to the “Upgrade” sign by your museum,,,Подойдите к табличке «Улучшение» у своего музея
+,Your dumbbell is already max level,,,Гантель уже максимального уровня
+Gym.NeedCoins,Not enough coins: you need ${1},,,Не хватает монет: нужно ${1}
+Gym.Upgraded,Dumbbell upgraded: {1} (level {2}),,,Гантель улучшена: {1} (уровень {2})
+,Dumbbell,,,Гантель
+,Income/sec,,,Доход/сек
+,Bring an item first,,,Сначала принесите предмет
+,Couldn't save the item — it stays in your hands,,,Не удалось сохранить предмет — он остаётся у вас в руках
+,Couldn't put the item away — it stays in your hands,,,Не удалось убрать предмет — он остаётся у вас в руках
+Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
+,The pedestal is empty,,,Постамент пуст
+,Couldn't take down the exhibit,,,Не удалось снять экспонат
+,Your loot is still on its way — you can display it in a moment,,,Украденное ещё передаётся — выставить можно чуть позже
+,This item isn't in your inventory,,,Этого предмета нет в вашем инвентаре
+,This pedestal is taken,,,Этот постамент уже занят
+,Couldn't display the item — it stays in your inventory,,,Не удалось выставить предмет — он остаётся в инвентаре
+Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (постамент {2})
+,Couldn't replace the exhibit,,,Не удалось заменить экспонат
+Museum.Replaced,Pedestal {1}: {2} instead of {3},,,Постамент {1}: {2} вместо {3}
+,Couldn't sell the item,,,Не удалось продать предмет
+Inventory.Sold,Sold: {1} — +{2},,,Продано: {1} — +{2}
+,This item isn't on display in your museum,,,Этот предмет не выставлен в вашем музее
+,Chest,,,Сундук
+Museum.Pedestal,Pedestal {1},,,Постамент {1}
+,This isn't your museum,,,Это чужой музей
+,Your save is still loading — please wait,,,"Сохранение ещё загружается, подождите"
+,Couldn't save the exhibit — the item stays in your hands,,,Не удалось сохранить экспонат — предмет остаётся у вас в руках
+,Couldn't display the item — it stays in your hands,,,Не удалось выставить предмет — он остаётся у вас в руках
+,Couldn't move the exhibit,,,Не удалось переставить экспонат
+Museum.Moved,Moved to pedestal {1},,,Переставлено на постамент {1}
+,Couldn't swap the exhibits,,,Не удалось поменять экспонаты местами
+,This exhibit isn't in place right now,,,Этот экспонат сейчас не на месте
+Museum.Swapped,Pedestals {1} and {2} swapped exhibits,,,Постаменты {1} и {2} поменялись экспонатами
+Upgrade.NeedCoins,Not enough coins: level {1} costs ${2},,,Не хватает монет: уровень {1} стоит ${2}
+Upgrade.Done,"Museum upgraded: level {1}, {2} spots",,,"Музей улучшен: уровень {1}, мест {2}"
+,🌙 NIGHT,,,🌙 НОЧЬ
+,Zones are closed until dawn,,,Уровни закрыты до рассвета
+,Night: the zones are closed — you're in the Safe Zone,,,Ночь: коридор уровней закрыт — вы в безопасной зоне
+,Night caught you outside the Safe Zone — item lost,,,Ночь застала вас вне безопасной зоны — предмет потерян
+,No free museum on this server — try another one,,,На сервере нет свободного музея. Зайдите на другой сервер.
+Session.YourPlot,Your museum is plot {1} — look for the sign with your name,,,Ваш музей — участок {1} (ищите табличку со своим именем)
+,The Shop opens after the tutorial,,,Магазин откроется после обучения
+,The Shop is closed while you're catching,,,Во время поимки магазин закрыт
+,Purchase failed,,,Покупка не прошла
+Shop.Bought,Bought: {1} ×{2} — level {3},,,Куплено: {1} ×{2} — уровень {3}
+Theft.BackOnPedestal,“{1}” is back on pedestal {2},,,«{1}» вернулся на постамент {2}
+,Snatch failed,,,Кража сорвалась
+,Too far — get closer to the exhibit,,,Слишком далеко — подойдите к экспонату
+,You can snatch only from inside the museum,,,Красть можно только изнутри музея
+,Can't see the exhibit — get closer,,,Экспонат не видно — подойдите к нему
+,Can't snatch this,,,Украсть нельзя
+Theft.GotIt,Got it! Carry “{1}” to your museum chest!,,,Добыча у вас: несите «{1}» к сундуку своего музея!
+Theft.ThiefTook,A thief took “{1}” from pedestal {2} — catch them!,,,Вор унёс «{1}» с постамента {2} — догоните его!
+,Can't deliver this,,,Сдать нельзя
+,Couldn't deliver the loot — it went back to its owner,,,Не удалось сдать добычу — она вернулась владельцу
+,The exhibit's owner left — snatch failed,,,Хозяина экспоната уже нет — кража сорвалась
+Theft.Snatched,Snatched: “{1}” — now in your inventory,,,Украдено: «{1}» — теперь в вашем инвентаре
+Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
+,Raid Night is over — snatch failed,,,Судная ночь закончилась — кража сорвалась
+,Moving too fast — the loot went back to its owner,,,Слишком быстрое перемещение — добыча вернулась владельцу
+,Time's up — the loot went back to its owner,,,Время доставки вышло — добыча вернулась владельцу
+,You lost — the loot went back to its owner,,,Вы проиграли — добыча вернулась владельцу
+,The museum owner left — the loot vanished,,,Хозяин музея ушёл — добыча исчезла
+,exhibit,,,экспонат
+Theft.LootBack,The loot went back to its owner ({1}),,,Добыча вернулась владельцу ({1})
+,You're still in flight,,,Вы ещё в полёте
+,The launch track is closed at night,,,Ночью трасса закрыта
+,Finish catching first,,,Сначала закончите поимку
+,Your hands are full — carry away or sell the capsule first,,,Руки заняты — сначала отнесите или продайте капсулу
+,Not now — you can't move,,,Сейчас не выйдет — вы обездвижены
+,Step on the strip at the edge — the cannon will appear,,,Встаньте на полосу у края — пушка появится
+,It's crowded at the edge — wait a moment,,,У края тесно — подождите немного
+,You're already launching,,,Вы уже бросаете
+,No such Catchaboom,,,Нет такого Ловибума
+,This zone isn't open yet,,,Эта зона ещё не открыта
+,No such Catchaboom — buy one in the Shop,,,Нет такого Ловибума — купите в магазине
+,Hands full — launch canceled,,,Руки заняты — бросок отменён
+,Couldn't give you the capsule — your Catchaboom is back,,,Не удалось выдать капсулу — Ловибум возвращён
+,You have no capsule to sell,,,В руках нет капсулы на продажу
+,The practice creature can't be sold,,,Учебное существо не продаётся
+,You don't have this boss,,,Такого босса у вас нет
+,Practice fight: stay close — you hit automatically,,,Учебный бой: стойте рядом — удары идут сами
+,Victory! Carry the creature to your museum and put it on a pedestal,,,Победа! Несите существо в свой музей и поставьте на постамент
+,Wait for the first coins from your exhibit,,,Сначала дождитесь первого дохода с экспоната
+,The practice creature comes back to you after you respawn,,,Учебное существо вернётся к вам в руки после возрождения
+,Put the practice creature on a pedestal in your museum,,,Учебное существо нужно поставить на постамент в музее
+,Exhibit placed! Waiting for your first coins,,,Экспонат на месте! Ждём первый доход
+,Tutorial complete! The Catchaboom Shop is open,,,Обучение пройдено! Открыт «Магазин» Ловибумов
+,Only the museum owner can use the Vault,,,Хранилище — только для владельца музея
+,This isn't your Vault,,,Это чужое хранилище
+,Vault Terminal,,,Терминал хранилища
+,Security Center,,,Центр безопасности
+,Display from inventory,,,Выставить из инвентаря
+,Upgrade dumbbell,,,Улучшить гантель
+,To inventory,,,В инвентарь
+,Break in,,,Взломать
+,Snatch,,,Украсть
+,PvP only during Raid Night,,,PvP — только в Судную ночь
+,You're stunned,,,Вы оглушены
+,No fighting near the spawn,,,У места появления драться нельзя
+,Cooldown,,,Перезарядка
+,You already snatched an item tonight,,,Вы уже украли предмет этой ночью
+,This museum already lost an item tonight,,,Этот музей уже потерял предмет этой ночью
+,Someone is already snatching this exhibit,,,Этот экспонат уже крадут
+,Someone is already snatching from this museum,,,Из этого музея уже крадут
+,No heist in progress,,,Кража не начата
+,Too fast,,,Слишком быстро
+,Nothing to deliver,,,Нечего сдавать
+,Time's up,,,Время доставки вышло
+,You can snatch only during Raid Night,,,Красть можно только в Судную ночь
+Theft.RetryIn,Snatch failed — try again in {1} s,,,Кража сорвалась — новая попытка через {1} с
+,This is your own exhibit,,,Это ваш экспонат
+,Starter creatures can't be snatched,,,Стартовое существо защищено от кражи
+,This exhibit isn't on its pedestal,,,Этого экспоната нет на постаменте
+,Hands full — a thief carries only one item,,,Руки заняты: вор несёт только один предмет
+,No such level,,,Нет такого уровня
+,The Zone 1 Boom is free — no need to buy it,,,Бум зоны 1 бесплатный — покупать не нужно
+,Catchabooms aren't for sale yet,,,Ловибумы пока не продаются
+Catch.MaxOfKind,You can't hold more than {1} of one kind,,,Больше {1} штук одного вида не поместится
+,Not enough coins,,,Не хватает монет
+,The catch is already over,,,Поимка уже закончилась
+,Out of throws,,,Броски кончились
+,That throw didn't count,,,Бросок не засчитан
+,Trap,,,Ловушка
+,Laser,,,Лазер
+,Robo-Guard,,,Робот-охранник
+,Snap Trap,,,Капкан
+,You can place defenses only during Prep Time,,,Ставить защиту можно только в подготовку к Судной ночи
+,You already have this device — one of each kind,,,Такое устройство уже стоит — каждого вида только одно
+Defense.NoRoom,No room for more devices: {1} of {2},,,Больше устройств не поставить: {1} из {2}
+Defense.WrongLevel,This device is for another museum level — buy a new one for level {1},,,Это устройство куплено для музея другого уровня — на музей уровня {1} купите новое
+,Buy this device first,,,Сначала купите это устройство
+,Wrong spot,,,Неверное место
+,Only on your own museum's floor,,,Только на полу своего музея
+,Don't block the pedestals,,,Нельзя загораживать постаменты
+,"Don't block the carpet, main pedestal, benches or vault door",,,"Нельзя загораживать ковёр, пьедестал, скамейки и дверь хранилища"
+,"Put it in the yard by the main pedestal, behind it or by the ramps",,,"Ставьте во двор у главного пьедестала, за ним или у пандусов"
+,Don't block the chest,,,Нельзя загораживать сундук
+,Too close to another device,,,Слишком близко к другому устройству
+,No such device,,,Нет такого устройства
+,Price not set yet,,,Цена ещё не утверждена
+,Raid Night: exhibits are locked,,,Судная ночь: экспонаты менять нельзя
+,Thieves are delivering loot — exhibits are locked for a few seconds,,,Воры доносят добычу: экспонаты менять нельзя ещё несколько секунд
+,Prep Time: museum upgrades are closed,,,Подготовка к Судной ночи: музей улучшать нельзя
+,Raid Night: museum upgrades are closed,,,Судная ночь: музей улучшать нельзя
+,Raid Night just ended — upgrades open in a few seconds,,,Судная ночь только что закончилась: улучшение откроется через несколько секунд
+,Day,,,День
+,Prep Time,,,Подготовка
+,Night,,,Ночь
+,Raid Night,,,Судная ночь
+,Prep Time: exhibits are locked,,,Подготовка к Судной ночи: экспонаты менять нельзя
+,Stand on the yellow strip by the cliff,,,Встань на жёлтую полосу у обрыва
+,Fire — the Boom is free,,,Выстрели — Бум бесплатный
+,Put the monster on a pedestal — you're already at the museum,,,Поставь монстра на постамент — ты уже у музея
+,Your monster makes coins — waiting for the first ones…,,,Монстр приносит монеты — ждём первый доход…
+,Open the Shop: a stronger Catchaboom flies farther — to new zones with pricier monsters,,,"Открой магазин: Ловибум сильнее летит дальше — в новые зоны, где монстры дороже"
+,Your museum is already max level,,,Музей уже максимального уровня
+,The museum level already changed,,,Уровень музея уже изменился
+,Museum upgrades open after the tutorial,,,Улучшение музея откроется после обучения
+,The museum is still loading,,,Музей ещё загружается
+Time.DoomIn.One,Raid Night in {1} days,,,до Судной ночи: {1} день
+Time.DoomIn.Few,Raid Night in {1} days,,,до Судной ночи: {1} дня
+Time.DoomIn.Many,Raid Night in {1} days,,,до Судной ночи: {1} дней

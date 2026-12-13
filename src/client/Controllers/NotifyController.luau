@@ -5,7 +5,8 @@
 -- спрятаны; при открытом окне меню — справа от окна поверх всего, а где места нет (телефон) — ждут закрытия окна
 -- (D50). Новое сообщение выезжает справа и уезжает обратно, пробыв на экране lifetime секунд (время, пока колонка
 -- спрятана, не считается).
--- Зависит от Remotes, UIKit, UITokens, UI/HudLayout, CarryHud (кнопка «Бросить» — CarryController), LevelBanner
+-- Текст — строка (переводит AutoLocalize) или сообщение Loc.Msg (собирает Loc на языке игрока, D105).
+-- Зависит от Remotes, Loc, UIKit, UITokens, UI/HudLayout, CarryHud (кнопка «Бросить» — CarryController), LevelBanner
 -- (плашка зоны — ZoneController).
 
 local Players = game:GetService("Players")
@@ -13,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
@@ -45,8 +47,8 @@ local function hide(slot: Frame, toast: Frame)
 	tween:Play()
 end
 
--- Показать сообщение. kind: Info (по умолчанию), Stop (отказ), Go (успех).
-function NotifyController.Show(text: string, kind: UIKit.ButtonKind?)
+-- Показать сообщение (строка или Loc.Msg). kind: Info (по умолчанию), Stop (отказ), Go (успех).
+function NotifyController.Show(text: Loc.Text, kind: UIKit.ButtonKind?)
 	local cfg = UITokens.Layout.Toasts
 	order += 1
 
@@ -57,7 +59,11 @@ function NotifyController.Show(text: string, kind: UIKit.ButtonKind?)
 	slot.LayoutOrder = order
 	slot.Parent = column
 
-	local toast = UIKit.Toast({ text = text, kind = kind, parent = slot, position = HIDDEN })
+	local toast = UIKit.Toast({ text = Loc.Text(text), kind = kind, parent = slot, position = HIDDEN })
+	local label = toast:FindFirstChildWhichIsA("TextLabel")
+	if label then
+		label.AutoLocalize = not Loc.IsMsg(text) -- сообщение уже переведено
+	end
 	TweenService:Create(toast, SLIDE_INFO, { Position = UDim2.fromScale(0, 0) }):Play()
 	-- срок жизни идёт, только пока колонка видна: спрятанное на время окна или плашки зоны уведомление дождётся (D50)
 	task.spawn(function()
@@ -140,7 +146,7 @@ function NotifyController.Init()
 	layout.Padding = UDim.new(0, UITokens.Spacing.Medium)
 	layout.Parent = column
 
-	Remotes.Get(Remotes.Names.Notify).OnClientEvent:Connect(function(text: string, kind: string?)
+	Remotes.Get(Remotes.Names.Notify).OnClientEvent:Connect(function(text: Loc.Text, kind: string?)
 		NotifyController.Show(text, kind :: any)
 	end)
 	-- окна меню открываются и закрываются в своих контроллерах: проверять несколько раз в секунду (дёшево)

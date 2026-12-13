@@ -83,7 +83,8 @@
    ребёнку 8–12 лет, без брендов и чужих персонажей.
 2. **Имена 264 предметов и монстров:** схема «предмет-зверь» (Шина-черепаха → Tire Tortoise), до 18 знаков,
    созвучия приветствуются, без брендов и известных персонажей. Описания — короткие, по-детски смешные, не дословно.
-3. **Описание игры (Dashboard)** — вариант дизайнера (поправить, если по механике неверно; «Doom Night» → выбор п.1):
+3. **Описание игры (Dashboard)** — вариант дизайнера (поправить, если по механике неверно; «Doom Night» → выбор п.1).
+   Итог с правками владельца («Raid Night», «and defend your own») — `docs/localization/P2_REPORT.md`, п.6 правок:
    en: Blast off from a cannon, catch wild monsters and show them off in your museum to earn coins! When Doom Night
    falls, sneak into other players' museums and snatch their best treasures — then defend your own!
    ru: Взлетай из пушки, лови диких монстров и выставляй их в своём музее, чтобы зарабатывать монеты! А в Судную ночь

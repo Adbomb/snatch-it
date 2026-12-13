@@ -11,6 +11,7 @@ task.spawn(require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LegoMa
 require(Controllers:WaitForChild("AssetLoaderController")).Start()
 
 require(Controllers:WaitForChild("NotifyController")).Init()
+require(Controllers:WaitForChild("LocLabelController")).Init() -- D105: надписи в мире со вставками
 require(Controllers:WaitForChild("CarryController")).Init()
 require(Controllers:WaitForChild("InventoryController")).Init()
 require(Controllers:WaitForChild("MuseumPromptController")).Init()

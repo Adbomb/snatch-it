@@ -1,0 +1,61 @@
+-- Надписи в мире со вставками (D105): сервер ставит на надпись английский текст, ключ таблицы перевода и вставки
+-- (атрибуты LocKey / LocArgs, метка Loc.TAG); здесь текст пересобирается на языке игрока. Сервер меняет текст или
+-- вставки — надпись собирается заново. Надписи без ключа переводит сам Roblox (AutoLocalize).
+-- Зависит от Shared/Loc.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Loc = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Loc"))
+
+local LocLabelController = {}
+
+local rendered: { [Instance]: string } = setmetatable({}, { __mode = "k" }) :: any
+
+local function render(label: Instance)
+	local msg = Loc.FromAttributes(label)
+	if not msg then
+		return
+	end
+	local text = Loc.Text(msg)
+	local gui = label :: any
+	rendered[label] = text
+	gui.AutoLocalize = false
+	if gui.Text ~= text then
+		gui.Text = text
+	end
+end
+
+local function watch(label: Instance)
+	if not (label:IsA("TextLabel") or label:IsA("TextButton")) then
+		return
+	end
+	render(label)
+	label:GetAttributeChangedSignal("LocArgs"):Connect(function()
+		render(label)
+	end)
+	label:GetAttributeChangedSignal("LocKey"):Connect(function()
+		render(label)
+	end)
+	-- сервер прислал новый английский текст — собрать заново на своём языке
+	label:GetPropertyChangedSignal("Text"):Connect(function()
+		if (label :: any).Text ~= rendered[label] then
+			render(label)
+		end
+	end)
+end
+
+function LocLabelController.Init()
+	CollectionService:GetInstanceAddedSignal(Loc.TAG):Connect(watch)
+	for _, label in CollectionService:GetTagged(Loc.TAG) do
+		watch(label)
+	end
+	-- переводчик игрока грузится в фоне: когда загрузится, пересобрать уже показанные надписи
+	Loc.OnReady(function()
+		for _, label in CollectionService:GetTagged(Loc.TAG) do
+			render(label)
+		end
+	end)
+end
+
+return LocLabelController

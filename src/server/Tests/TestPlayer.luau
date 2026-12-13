@@ -2,9 +2,12 @@
 -- сервисам (UserId < 0, Name, DisplayName, Parent, Character, атрибуты, Kick), и настоящий персонаж-манекен
 -- в workspace (HumanoidRootPart + Humanoid), чтобы работали проверки расстояния. События клиенту
 -- (Remotes.FireClient) складываются в журнал Sent. Это не замена настоящему клиенту: подсказки, интерфейс, сеть
--- и физику персонажа он не проверяет. Ни от чего не зависит.
+-- и физику персонажа он не проверяет. Зависит от Shared/Loc (текст уведомлений).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Loc = require(ReplicatedStorage.Shared.Loc)
 
 local FOLDER_NAME = "__TestCharacters"
 
@@ -91,25 +94,37 @@ function TestPlayer.MoveTo(self: TestPlayer, position: Vector3)
 	(self.Character.PrimaryPart :: BasePart).CFrame = CFrame.new(position)
 end
 
--- Тексты уведомлений Notify, полученные с начала теста (или после ClearSent).
+-- Тексты уведомлений Notify, полученные с начала теста (или после ClearSent): английский текст (сообщение Loc.Msg —
+-- собранным по шаблону таблицы Game).
 function TestPlayer.Notices(self: TestPlayer): { string }
 	local texts = {}
 	for _, event in self.Sent do
 		if event.name == "Notify" then
-			table.insert(texts, event.args[1])
+			table.insert(texts, Loc.English(event.args[1]))
 		end
 	end
 	return texts
 end
 
--- Было ли уведомление, содержащее text.
+-- Ключи сообщений Loc.Msg среди уведомлений.
+function TestPlayer.NoticeKeys(self: TestPlayer): { string }
+	local keys = {}
+	for _, event in self.Sent do
+		if event.name == "Notify" and Loc.IsMsg(event.args[1]) then
+			table.insert(keys, event.args[1].key)
+		end
+	end
+	return keys
+end
+
+-- Было ли уведомление, содержащее text (английский текст), или сообщение с ключом text.
 function TestPlayer.WasNotified(self: TestPlayer, text: string): boolean
 	for _, notice in self:Notices() do
 		if string.find(notice, text, 1, true) then
 			return true
 		end
 	end
-	return false
+	return table.find(self:NoticeKeys(), text) ~= nil
 end
 
 function TestPlayer.ClearSent(self: TestPlayer)
