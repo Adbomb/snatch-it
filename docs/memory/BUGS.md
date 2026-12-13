@@ -875,7 +875,7 @@ ojo-serve.ps1`).
 - 2026-11-24, снимки в Play: камера клиента — `BindToRenderStep` (приоритет Last + 10) из атрибутов workspace
   (`SnapEye`, `SnapAt`, `SnapFov`), интерфейс — `ScreenGui.Enabled = false`; Studio вперёд — `AppActivate` (PowerShell
   `WScript.Shell`). Поражение босса длится < 3 с: камеру ставить заранее (следовать за `GetPivot` босса), бой кончать
-  `FightTest <босс> - 1` и снимать сразу. Полный прогон ServerTests — 98 тестов + 56 пропусков старого цикла,
+  `FightTest <босс> - 1` и снимать сразу. Полный прогон ServerTests — 98 тестов + 54 пропуска старого цикла,
   ~4 мин (П5, 2026-12-13); опрашивать короткими вызовами.
 - 2026-11-24: Studio вперёд из PowerShell — `SetForegroundWindow` (user32) после `ShowWindow(5)` надёжнее
   `WScript.Shell.AppActivate` (тот вернул False, кадр Edit был серым). Проверка «можно ли пробежать между уровнями» —
