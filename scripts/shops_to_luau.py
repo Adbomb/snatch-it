@@ -36,14 +36,17 @@ def main():
         "-- Собирает World/Models/Shops. Ни от чего не зависит.",
         "",
         "export type Mesh = { mesh: string, center: Vector3, size: Vector3, tris: number }",
-        "export type Label = { center: Vector3, size: Vector2, text: string }",
+        "export type Label = { center: Vector3, size: Vector2, text: string, yaw: number }",
         "export type Light = { at: Vector3, color: string, range: number, brightness: number }",
         "export type Spin = { name: string, at: Vector3, tilt: Vector3, spin: number, bob: number }",
+        "-- Фигурки (D106 п.7): body — покачивается, head — покачивается и иногда поворачивается вокруг pivot.",
+        "export type Idle = { name: string, kind: string, pivot: Vector3? }",
         "export type Shop = {",
         "\tlabels: { [string]: Label },",
         "\tlights: { Light },",
         "\tcollide: { { lo: Vector3, hi: Vector3 } },",
         "\tspin: { Spin },",
+        "\tidle: { Idle },",
         "}",
         "",
         "local ShopKit = {}",
@@ -68,8 +71,9 @@ def main():
         L += ["", "ShopKit.%s = {" % shop, "\tlabels = {"]
         for name in sorted(s["labels"]):
             lab = s["labels"][name]
-            L.append("\t\t%s = { center = %s, size = Vector2.new(%s, %s), text = %s }," % (
-                name, v3(lab["center"]), num(lab["size"][0]), num(lab["size"][1]), lua_str(lab["text"])))
+            L.append("\t\t%s = { center = %s, size = Vector2.new(%s, %s), text = %s, yaw = %s }," % (
+                name, v3(lab["center"]), num(lab["size"][0]), num(lab["size"][1]), lua_str(lab["text"]),
+                num(lab.get("yaw", 0))))
         L += ["\t},", "\tlights = {"]
         for li in s["lights"]:
             L.append('\t\t{ at = %s, color = "%s", range = %s, brightness = %s },' % (
@@ -81,6 +85,10 @@ def main():
         for sp in s["spin"]:
             L.append('\t\t{ name = "%s", at = %s, tilt = %s, spin = %s, bob = %s },' % (
                 sp["name"], v3(sp["at"]), v3(sp["tilt"]), num(sp["spin"]), num(sp["bob"])))
+        L += ["\t},", "\tidle = {"]
+        for it in s["idle"]:
+            pv = (", pivot = %s" % v3(it["pivot"])) if "pivot" in it else ""
+            L.append('\t\t{ name = "%s", kind = "%s"%s },' % (it["name"], it["kind"], pv))
         L += ["\t},", "} :: Shop"]
     L += ["", "return ShopKit", ""]
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:

@@ -41,7 +41,7 @@ C = {
     "top": "3D2A1E", "scroll": "F0E1BE", "bottle1": "8E5BE8", "bottle2": "3FB5B0", "bottle3": "E05BA8", "cork": "B98B5A",
     "bk1": "8C2F2F", "bk2": "2F5A8C", "bk3": "3F7A3A", "bk4": "C9A13A", "bk5": "6A3A8C", "navy": "1E2A4A", "navyL": "2B3966",
     "bowl": "3E2A5C",
-    "white": "FFFFFF",
+    "white": "FFFFFF", "board1": "9C6A3E", "board2": "8C5D35", "goldV": "ECB23A",
 }
 
 
@@ -254,8 +254,9 @@ def coplanar(boxes, tag):
 
 
 # ---------------------------------------------------------------- общие детали ---------------------------------
-def figure(m, u, z, y0, s, body, legs, arms, head_extra, pose):
-    """Кубическая фигурка (продавец, волшебник): ноги, торс, голова с лицом, руки. s — масштаб."""
+def figure(m, hm, u, z, y0, s, body, legs, arms, head_extra, pose):
+    """Кубическая фигурка (продавец, волшебник): ноги, торс, руки — в меше m, голова с лицом и шапкой — в меше hm.
+    s — масштаб. Возвращает центр головы в осях игры (ось поворота головы)."""
     w, d = 2 * s, 1 * s
     for side in (-1, 1):  # ноги
         m.box(u + side * 0.5 * s - 0.48 * s, y0, z - d / 2 + 0.02, u + side * 0.5 * s + 0.48 * s, y0 + 2 * s, z + d / 2 - 0.02,
@@ -264,16 +265,16 @@ def figure(m, u, z, y0, s, body, legs, arms, head_extra, pose):
     m.box(u - w / 2, ty0, z - d / 2, u + w / 2, ty1, z + d / 2, body, check=False)  # торс
     hs = 1.2 * s
     hy0 = ty1
-    m.box(u - hs / 2, hy0, z - hs / 2, u + hs / 2, hy0 + hs, z + hs / 2, C["skin"], check=False)  # голова
+    hm.box(u - hs / 2, hy0, z - hs / 2, u + hs / 2, hy0 + hs, z + hs / 2, C["skin"], check=False)  # голова
     fz = z - hs / 2 - 0.1  # лицо на фасаде головы (выступ 0.1)
     e = 0.17 * s
     for side in (-1, 1):
-        m.box(u + side * 0.24 * s - e / 2, hy0 + 0.62 * s, fz, u + side * 0.24 * s + e / 2, hy0 + 0.88 * s, fz + 0.12,
-              C["eye"], shade=False, check=False)
+        hm.box(u + side * 0.24 * s - e / 2, hy0 + 0.62 * s, fz, u + side * 0.24 * s + e / 2, hy0 + 0.88 * s, fz + 0.12,
+               C["eye"], shade=False, check=False)
     for i, (du, dy) in enumerate(((-0.3, 0.38), (-0.15, 0.3), (0.0, 0.28), (0.15, 0.3), (0.3, 0.38))):
-        m.box(u + du * s - 0.08 * s, hy0 + dy * s - 0.04 * s, fz, u + du * s + 0.08 * s, hy0 + dy * s + 0.05 * s, fz + 0.12,
-              C["eye"], shade=False, check=False)
-    head_extra(m, u, hy0, hy0 + hs, z, hs, s)
+        hm.box(u + du * s - 0.08 * s, hy0 + dy * s - 0.04 * s, fz, u + du * s + 0.08 * s, hy0 + dy * s + 0.05 * s,
+               fz + 0.12, C["eye"], shade=False, check=False)
+    head_extra(hm, u, hy0, hy0 + hs, z, hs, s)
     # руки: pose — {сторона: (поворот X, поворот Z)} в градусах; рука висит от плеча
     for side in (-1, 1):
         rx, rz = pose.get(side, (0, 0))
@@ -293,6 +294,7 @@ def figure(m, u, z, y0, s, body, legs, arms, head_extra, pose):
                            (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
             pts.append(tuple(hand + m_ @ Vector((lx * 0.42 * s, ly * 0.3 * s, lz * 0.42 * s))))
         m.solid(pts, CUBE_FACES, C["skin"])
+    return [-u, hy0 + hs / 2, z]
 
 
 KS = 1.6  # масштаб продавца и волшебника: из-за прилавка видны торс и голова, как на картинках
@@ -374,6 +376,15 @@ def build_sell(meshes, info):
             ang = math.degrees(math.atan2(5.3, z_b - z_a))
             cu = (o0 + o1) / 2 * (1 if side > 0 else 1)
             body.obox(cu + 0.04 * side, 9.15, (z_a + z_b) / 2, 0.25, 0.6, math.hypot(5.3, z_b - z_a), (ang, 0, 0), C["timber"])
+    # внутренние стены обшиты тёплыми досками (D106 п.2): задняя — z 10.5…10.6, боковые — |u| 10.5…10.6
+    for i in range(21):
+        u0 = -10.5 + i * 1.0
+        B(u0, 0.55, 10.5, min(u0 + 1.0, 10.5), 12.45, 10.6, C["board1" if i % 2 else "board2"], var=0.05)
+    for side in (-1, 1):
+        a, b = (10.5, 10.6) if side > 0 else (-10.6, -10.5)
+        for i in range(16):
+            z0 = -5.0 + i * 0.97
+            B(a, 0.55, z0, b, 12.45, min(z0 + 0.97, 10.5), C["board1" if i % 2 else "board2"], var=0.05)
     # внутренняя сторона задней стены: балки
     for uc in (-8.5, 0, 8.5):
         B(uc - 0.4, 0.55, 10.4, uc + 0.4, 12.6, 10.6, C["timber"])
@@ -447,9 +458,9 @@ def build_sell(meshes, info):
     info["labels"]["SellTitle"] = {"center": [0, 23.6, 1.5], "size": [15.0, 6.0], "text": "SELL"}
     # полки на задней стене: банки, монеты, тарелка
     for y in (6.3, 9.3):
-        B(-9.6, y, 9.0, 9.6, y + 0.35, 10.4, C["plank"])
+        B(-9.6, y, 9.0, 9.6, y + 0.35, 10.5, C["plank"])
         for uu in (-8.4, 8.4):
-            B(uu - 0.2, y - 0.9, 9.8, uu + 0.2, y, 10.4, C["woodD"], check=False)
+            B(uu - 0.2, y - 0.9, 9.8, uu + 0.2, y, 10.5, C["woodD"], check=False)
     for i, uu in enumerate((-7.2, -6.0, -4.6, 5.0, 6.3)):
         body.prism(uu, 9.7, 6.65, 6.65 + 1.0 + rnd(i) * 0.5, 0.45, C[("jar1", "jar2", "jar3")[i % 3]], n=8)
         body.prism(uu, 9.7, 6.65 + 1.0 + rnd(i) * 0.5, 6.65 + 1.25 + rnd(i) * 0.5, 0.3, C["cork"], n=8)
@@ -487,20 +498,23 @@ def build_sell(meshes, info):
     for side in (-1, 1):
         body.obox(side * 0.66, 5.17, -3.6, 1.3, 0.16, 1.45, (0, 0, -side * 6), C["book"])
     # стопки монет на прилавке и мешок
-    for i, uu in enumerate((2.6, 3.4, 4.3, 3.0, 5.3)):
+    for i, uu in enumerate((5.0, 5.8, 6.6, 5.4, 6.5)):
         coin_stack(gold, uu, -3.2 - (i % 2) * 0.9, 4.9, 3 + (i * 2) % 6)
     for i in range(6):
-        coin(gold, 1.9 + rnd(i) * 4.5, 4.9, -4.6 + rnd(i * 5) * 0.6)
-    # продавец за прилавком (зелёная кепка, фартук), правая рука машет
+        coin(gold, 4.6 + rnd(i) * 2.6, 4.9, -4.6 + rnd(i * 5) * 0.6)
+    # продавец за прилавком (зелёная кепка, фартук), руки лежат на прилавке (D106 п.1: поднятая рука читалась сломанной)
     def cap(m, u, y0, y1, z, hs, s):
         m.box(u - hs / 2 - 0.06, y1 - 0.05, z - hs / 2 - 0.06, u + hs / 2 + 0.06, y1 + 0.45 * s, z + hs / 2 + 0.06, C["cap"])
         m.box(u - hs / 2 + 0.05, y1 - 0.05, z - hs / 2 - 0.75 * s, u + hs / 2 - 0.05, y1 + 0.1 * s, z - hs / 2 - 0.06,
               C["capD"], check=False)
-    figure(body, 1.2, -0.2, 0.55, KS, C["shirt"], C["pants"], C["shirt"], cap, {1: (0, 150), -1: (60, 0)})
+    keeper, keeper_head = meshes["SellKeeper"], meshes["SellKeeperHead"]
+    pivot = figure(keeper, keeper_head, 1.2, -0.2, 0.55, KS, C["shirt"], C["pants"], C["shirt"], cap,
+                   {1: (75, 0), -1: (75, 0)})
+    info["idle"] += [{"name": "SellKeeper", "kind": "body"}, {"name": "SellKeeperHead", "kind": "head", "pivot": pivot}]
     ty0, ty1, fz = 0.55 + 2 * KS, 0.55 + 4 * KS, -0.2 - KS / 2
-    body.box(1.2 - 0.85 * KS, ty0 - 0.6 * KS, fz - 0.15, 1.2 + 0.85 * KS, ty1 - 0.55 * KS, fz, C["apron"], check=False)
+    keeper.box(1.2 - 0.85 * KS, ty0 - 0.6 * KS, fz - 0.15, 1.2 + 0.85 * KS, ty1 - 0.55 * KS, fz, C["apron"], check=False)
     for side in (-1, 1):
-        body.box(1.2 + side * 0.62 * KS - 0.14 * KS, ty1 - 0.6 * KS, fz - 0.15, 1.2 + side * 0.62 * KS + 0.14 * KS, ty1, fz,
+        keeper.box(1.2 + side * 0.62 * KS - 0.14 * KS, ty1 - 0.6 * KS, fz - 0.15, 1.2 + side * 0.62 * KS + 0.14 * KS, ty1, fz,
                  C["apron"], check=False)
     # фонарь на левом столбе
     body.box(-13.4, 10.4, -6.0, -11.8, 10.75, -5.5, C["ironD"])
@@ -513,14 +527,14 @@ def build_sell(meshes, info):
     glow.box(-13.15, 7.6, -6.25, -12.15, 9.3, -5.25, C["white"], check=False)
     info["lights"].append({"name": "SellLantern", "at": [12.65, 8.4, -5.75], "color": "FFC46B", "range": 14, "brightness": 1.6})
     # табличка «SELL MONSTERS HERE» на столбике слева
-    B(-15.35, 0.5, -9.7, -14.75, 8.4, -9.1, C["woodD"])
-    B(-17.0, 4.4, -10.05, -12.6, 9.0, -9.7, C["parch"])
-    for (u0, y0, u1, y1) in ((-17.2, 8.9, -12.4, 9.3), (-17.2, 4.1, -12.4, 4.5)):
+    B(-14.5, 0.5, -9.7, -13.9, 10.2, -9.1, C["woodD"])
+    B(-16.9, 3.9, -10.05, -11.5, 10.1, -9.7, C["parch"])
+    for (u0, y0, u1, y1) in ((-17.1, 10.0, -11.3, 10.4), (-17.1, 3.6, -11.3, 4.0)):
         B(u0, y0, -10.2, u1, y1, -9.6, C["wood"])
-    for uu in (-17.2, -12.8):
-        B(uu, 4.5, -10.2, uu + 0.4, 8.9, -9.6, C["wood"])
-    info["labels"]["SellBoard"] = {"center": [-14.8, 7.55, -10.1], "size": [4.0, 2.6], "text": "SELL MONSTERS HERE →"}
-    info["labels"]["SellBoardSmall"] = {"center": [-14.8, 5.3, -10.1], "size": [4.0, 1.3], "text": "MONSTER = COINS"}
+    for uu in (-17.1, -11.7):
+        B(uu, 4.0, -10.2, uu + 0.4, 10.0, -9.6, C["wood"])
+    info["labels"]["SellBoard"] = {"center": [-14.2, 8.15, -10.1], "size": [4.9, 3.3], "text": "SELL MONSTERS HERE →"}
+    info["labels"]["SellBoardSmall"] = {"center": [-14.2, 5.25, -10.1], "size": [4.9, 2.1], "text": "MONSTER = COINS"}
     # ящики слева спереди
     for (u0, y0, z0, s) in ((-10.4, 0.55, -9.6, 3.2), (-10.0, 3.75, -9.2, 2.6), (-14.6, 0.55, -8.4, 2.8)):
         B(u0, y0, z0, u0 + s, y0 + s, z0 + s, C["wood"], var=0.05)
@@ -582,7 +596,7 @@ def build_sell(meshes, info):
         [-14.6, 0, -9.6, -7.2, 3.75, -5.6, "crates"],
         [3.0, 0, -11.7, 8.0, 3.75, -8.3, "stand"],
         [8.5, 0, -13.7, 11.9, 3.0, -11.1, "ironchest"],
-        [-15.35, 0, -10.2, -12.4, 9.3, -9.1, "board"],
+        [-17.1, 0, -10.2, -11.3, 10.4, -9.1, "board"],
         [-17.2, 0, -16.2, 17.2, 0.6, 16.2, "base"],
     ]
 
@@ -710,13 +724,16 @@ def build_aura(meshes, info):
         body.prism(uu, zz, 5.1, 5.9, 0.38, C[code], n=8)
         body.prism(uu, zz, 5.9, 6.4, 0.16, C[code], n=6)
         body.prism(uu, zz, 6.4, 6.6, 0.2, C["cork"], n=6)
+    tag_n = Euler((math.radians(-20), 0, 0), "XYZ").to_matrix() @ Vector((0, 0, -1))  # лицо ценника
     for (uu, zz) in ((-6.6, -5.0), (-3.6, -5.0)):
         body.obox(uu, 5.55, zz, 1.2, 0.8, 0.12, (-20, 0, 0), C["navyL"])
         gold.obox(uu, 5.55, zz + 0.05, 1.4, 1.0, 0.08, (-20, 0, 0), C["white"])
+        # искра ауры на ценнике (D106 п.6): ромб, наполовину утоплен в лицо ценника
+        rune.octa(uu, 5.55 + tag_n.y * 0.06, zz + tag_n.z * 0.06, 0.2, 0.3, 0.06, C["white"])
     # волшебник: фиолетовая мантия, шляпа звездочёта, в руке сфера
     def hat(m, u, y0, y1, z, hs, s):
         m.box(u - 1.35 * s, y1 - 0.1, z - 1.35 * s, u + 1.35 * s, y1 + 0.2 * s, z + 1.35 * s, C["hat"])
-        gold.box(u - 0.78 * s, y1 + 0.2 * s, z - 0.78 * s, u + 0.78 * s, y1 + 0.45 * s, z + 0.78 * s, C["white"], check=False)
+        m.box(u - 0.78 * s, y1 + 0.2 * s, z - 0.78 * s, u + 0.78 * s, y1 + 0.45 * s, z + 0.78 * s, C["goldV"], check=False)
         prev_ = (u, z)
         for i, (w_, h_, du, dz) in enumerate(((1.4, 0.8, 0, 0), (1.05, 0.75, 0.05, 0.08), (0.75, 0.7, 0.15, 0.2),
                                               (0.45, 0.55, 0.32, 0.38))):
@@ -724,12 +741,15 @@ def build_aura(meshes, info):
             m.box(u + du * s - w_ * s / 2, yb, z + dz * s - w_ * s / 2, u + du * s + w_ * s / 2, yb + h_ * s,
                   z + dz * s + w_ * s / 2, C["hat"], check=False)
         for (du, dy) in ((-0.35, 1.0), (0.3, 1.7), (-0.05, 2.35)):
-            gold.box(u + du * s - 0.14, y1 + dy * s, z - 0.75 * s, u + du * s + 0.14, y1 + dy * s + 0.28,
-                     z - 0.62 * s, C["white"], check=False)
-    figure(body, 0.6, -0.3, 1.3, KS, C["robe"], C["robeD"], C["robe"], hat, {1: (75, 10), -1: (40, 0)})
+            m.box(u + du * s - 0.14, y1 + dy * s, z - 0.75 * s, u + du * s + 0.14, y1 + dy * s + 0.28,
+                  z - 0.62 * s, C["goldV"], check=False)
+    wizard, wizard_head = meshes["AuraWizard"], meshes["AuraWizardHead"]
+    pivot = figure(wizard, wizard_head, 0.6, -0.3, 1.3, KS, C["robe"], C["robeD"], C["robe"], hat,
+                   {1: (75, 10), -1: (40, 0)})
+    info["idle"] += [{"name": "AuraWizard", "kind": "body"}, {"name": "AuraWizardHead", "kind": "head", "pivot": pivot}]
     ty0, ty1, fz = 1.3 + 2 * KS, 1.3 + 4 * KS, -0.3 - KS / 2
-    gold.box(0.6 - KS, ty0 + 0.2, fz - 0.15, 0.6 + KS, ty0 + 0.5, fz, C["white"], check=False)
-    gold.box(0.6 - 0.15, ty0 + 0.5, fz - 0.15, 0.6 + 0.15, ty1, fz, C["white"], check=False)
+    wizard.box(0.6 - KS, ty0 + 0.2, fz - 0.15, 0.6 + KS, ty0 + 0.5, fz, C["goldV"], check=False)
+    wizard.box(0.6 - 0.15, ty0 + 0.5, fz - 0.15, 0.6 + 0.15, ty1, fz, C["goldV"], check=False)
     glow.octa(0.6 + 1.5 * KS, ty0 + 0.2, fz - 2.3 * KS, 0.8, 0.8, 0.8, C["white"])
     # вывеска «AURA SHOP» и золотая фигурка над ней
     B(2.2, 13.8, -8.7, 11.4, 18.8, -7.9, C["navy"])
@@ -746,8 +766,8 @@ def build_aura(meshes, info):
     info["spin"].append({"name": "AuraGem", "at": [1.1, 23.4, 1.9], "tilt": [0, 0, 0], "spin": 0.7, "bob": 0.5})
     info["spin"].append({"name": "AuraRingA", "at": [1.1, 23.4, 1.9], "tilt": [70, 0, 0], "spin": 0.9, "bob": 0.5})
     info["spin"].append({"name": "AuraRingB", "at": [1.1, 23.4, 1.9], "tilt": [0, 0, -60], "spin": -0.7, "bob": 0.5})
-    info["spin"].append({"name": "AuraOrbitA", "at": [0, 7.0, -0.5], "tilt": [8, 0, 4], "spin": 0.25, "bob": 0.3})
-    info["spin"].append({"name": "AuraOrbitB", "at": [0, 15.5, 2.0], "tilt": [-6, 0, -5], "spin": -0.2, "bob": 0.3})
+    info["spin"].append({"name": "AuraOrbitA", "at": [0, 9.0, -0.5], "tilt": [3, 0, 2], "spin": 0.25, "bob": 0.3})
+    info["spin"].append({"name": "AuraOrbitB", "at": [0, 20.8, 2.0], "tilt": [-3, 0, -3], "spin": -0.2, "bob": 0.3})
     # кристаллы
     clusters = [(-12.6, 13.6, -6.6, 1.0), (12.0, 13.6, 11.8, 0.8), (-15.0, 0.6, -12.6, 1.4), (15.2, 0.6, -8.2, 1.1),
                 (-15.2, 0.6, 9.2, 1.1), (13.0, 1.3, 11.6, 0.9), (-6.4, 0.6, -14.2, 0.7)]
@@ -763,14 +783,19 @@ def build_aura(meshes, info):
         gold.box(u - 1.0, y0 + 2.5, z - 1.0, u + 1.0, y0 + 2.8, z + 1.0, C["white"])
         m_.octa(u, y0 + 3.75, z, 0.75, 0.85, 0.75, C["white"])
         gold.prism(u, z, y0 + 2.8, y0 + 3.0, 0.55, C["white"], n=10)
-    # подвесная вывеска «BUY AURAS» на кронштейне правого переднего столба
-    B(11.8, 11.0, -5.2, 16.4, 11.4, -4.8, C["pillarD"])
-    for uu in (13.7, 15.9):
-        B(uu - 0.05, 10.4, -5.05, uu + 0.05, 11.0, -4.95, C["ironD"], check=False)
-    B(13.3, 7.4, -5.3, 16.3, 10.4, -4.7, C["panel"])
-    for (u0, y0, u1, y1) in ((13.15, 10.25, 16.45, 10.55), (13.15, 7.25, 16.45, 7.55)):
-        gold.box(u0, y0, -5.45, u1, y1, -4.6, C["white"], check=False)
-    info["labels"]["AuraBuy"] = {"center": [14.8, 8.9, -5.5], "size": [2.8, 2.6], "text": "BUY AURAS ←"}
+    # вывеска «BUY AURAS →» на столбике у левого переднего угла, повёрнута к полосе на 30° (D106 п.5)
+    yaw = -30
+    ax = (-math.cos(math.radians(30)), math.sin(math.radians(30)))  # ось вывески вдоль (u, z)
+    nrm = (-math.sin(math.radians(30)), -math.cos(math.radians(30)))  # лицо вывески (u, z)
+    bu, by, bz = -14.0, 6.6, -9.4
+    body.obox(bu - nrm[0] * 0.45, 3.9, bz - nrm[1] * 0.45, 0.5, 6.5, 0.5, (0, yaw, 0), C["pillarD"])
+    body.obox(bu, by, bz, 4.6, 3.8, 0.4, (0, yaw, 0), C["panel"])
+    gold.obox(bu, by + 2.05, bz, 5.0, 0.3, 0.55, (0, yaw, 0), C["white"])
+    gold.obox(bu, by - 2.05, bz, 5.0, 0.3, 0.55, (0, yaw, 0), C["white"])
+    for k in (-1, 1):
+        gold.obox(bu + ax[0] * 2.35 * k, by, bz + ax[1] * 2.35 * k, 0.3, 3.8, 0.55, (0, yaw, 0), C["white"])
+    info["labels"]["AuraBuy"] = {"center": [bu + nrm[0] * 0.26, by, bz + nrm[1] * 0.26], "size": [4.2, 3.4],
+                                 "text": "BUY AURAS →", "yaw": yaw}
     # чаши с огнём
     for (u, z) in ((14.6, -12.6), (-15.0, 6.6)):
         B(u - 0.7, 0.68, z - 0.7, u + 0.7, 1.7, z + 0.7, C["bowl"])
@@ -792,6 +817,7 @@ def build_aura(meshes, info):
         [-12.0, 0, 9.0, 12.0, 12.6, 12.6, "back"],
         [-7.9, 0, -5.6, 7.9, 5.1, -2.0, "counter"],
         [-13.6, 12.4, -7.6, 13.6, 18.9, 13.2, "roof"],
+        [-16.2, 0, -10.6, -11.8, 8.8, -8.2, "buysign"],
     ]
 
 
@@ -804,7 +830,7 @@ def build_spinners(items):
         m = Mesh(name)
         m.ring(r, t, C["white"], n=36)
         items[name] = m
-    for name, r, n in (("AuraOrbitA", 17.0, 64), ("AuraOrbitB", 14.5, 56)):
+    for name, r, n in (("AuraOrbitA", 19.0, 72), ("AuraOrbitB", 14.5, 54)):
         m = Mesh(name)
         for i in range(n):
             if (i // 6) % 3 == 2:
@@ -825,17 +851,19 @@ def main():
     coll = bpy.context.scene.collection
 
     names = ["SellBody", "SellRoof", "SellGold", "SellGlow", "AuraBody", "AuraGold", "AuraRune", "AuraCrystalV",
-             "AuraCrystalC", "AuraFireV", "AuraFireO", "AuraGlow"]
+             "AuraCrystalC", "AuraFireV", "AuraFireO", "AuraGlow", "SellKeeper", "SellKeeperHead", "AuraWizard",
+             "AuraWizardHead"]
     items = {k: Mesh(k) for k in names}
-    sell = {"labels": {}, "lights": [], "collide": [], "spin": []}
-    aura = {"labels": {}, "lights": [], "collide": [], "spin": []}
+    sell = {"labels": {}, "lights": [], "collide": [], "spin": [], "idle": []}
+    aura = {"labels": {}, "lights": [], "collide": [], "spin": [], "idle": []}
     build_sell(items, sell)
     build_aura(items, aura)
     build_spinners(items)
 
     total_bad = 0
-    for shop, keys in (("Sell", ("SellBody", "SellRoof", "SellGold", "SellGlow")),
-                       ("Aura", ("AuraBody", "AuraGold", "AuraRune", "AuraCrystalV", "AuraCrystalC"))):
+    for shop, keys in (("Sell", ("SellBody", "SellRoof", "SellGold", "SellGlow", "SellKeeper", "SellKeeperHead")),
+                       ("Aura", ("AuraBody", "AuraGold", "AuraRune", "AuraCrystalV", "AuraCrystalC", "AuraWizard",
+                                 "AuraWizardHead"))):
         boxes = [("Земля", (-60, -1, -60, 60, 0, 60))]
         for k in keys:
             boxes += [(k, b) for b in items[k].boxes]
@@ -844,6 +872,7 @@ def main():
     for shop in (sell, aura):  # таблички и столкновения писались в осях зрителя (u) — в оси игры (x = −u)
         for lab in shop["labels"].values():
             lab["center"][0] = -lab["center"][0]
+            lab["center"] = [round(v, 4) for v in lab["center"]]
         shop["collide"] = [[-c[3], c[1], c[2], -c[0], c[4], c[5], c[6]] for c in shop["collide"]]
     manifest = {"meshes": {}, "Sell": sell, "Aura": aura}
     objs = []

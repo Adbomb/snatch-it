@@ -6,8 +6,9 @@
 -- ступенчатая крыша с рунами, вывеска «AURA SHOP», парящий кристалл с кольцами над крышей, вихрь вокруг лавки,
 -- кристаллы, постаменты со сферами, чаши с огнём, прилавок с зельями.
 -- Надписи — английский текст на SurfaceGui (D105: их переводит Roblox), не в мешах. Столкновение — невидимые бруски
--- набора. Детали набора: Plastic + LegoSquares (цвет в цветах вершин), золото — Metal, свечение — Neon. Вращающиеся
--- детали получают теги Spin и Bob (анимирует ZoneController). Начало — середина основания на земле, лицо — сторона −Z.
+-- набора. Детали набора: Plastic + LegoSquares (цвет в цветах вершин), золото — Metal, свечение — Neon, кристаллы —
+-- цветное стекло. Вращающиеся детали получают теги Spin и Bob (анимирует ZoneController), фигурки продавцов — метку
+-- ShopIdle (дыхание и поворот головы — ShopIdleController). Начало — середина основания на земле, лицо — сторона −Z.
 -- Зависит от World/ShopKit.
 
 local AssetService = game:GetService("AssetService")
@@ -24,8 +25,6 @@ local GOLD = Color3.fromRGB(236, 178, 58)
 local NEON: { [string]: Color3 } = {
 	SellGlow = Color3.fromHex("FFC46B"),
 	AuraRune = Color3.fromHex("5FE6FF"),
-	AuraCrystalV = Color3.fromHex("B57BFF"),
-	AuraCrystalC = Color3.fromHex("6FE8FF"),
 	AuraFireV = Color3.fromHex("A45CFF"),
 	AuraFireO = Color3.fromHex("FF9A3D"),
 	AuraGlow = Color3.fromHex("8FF0FF"),
@@ -35,10 +34,18 @@ local NEON: { [string]: Color3 } = {
 	AuraOrbitA = Color3.fromHex("E77BFF"),
 	AuraOrbitB = Color3.fromHex("7FD8FF"),
 }
+-- Кристаллы «Ауры» — цветное стекло (D106 п.4: неон засвечивался в белое, огранки не было видно).
+local GLASS: { [string]: Color3 } = {
+	AuraCrystalV = Color3.fromHex("D25CF0"),
+	AuraCrystalC = Color3.fromHex("3FC8F0"),
+}
+local GLASS_TRANSPARENCY = 0.2
 local ORBIT_TRANSPARENCY = 0.35 -- вихрь вокруг «Ауры» — полупрозрачный
 local SPARKLES = "rbxasset://textures/particles/sparkles_main.dds" -- встроенная текстура Roblox
-local TITLE_FONT = Font.fromEnum(Enum.Font.LuckiestGuy)
-local SIGN_FONT = Font.fromEnum(Enum.Font.FredokaOne)
+-- Шрифты с кириллицей и расширенной латиницей (D105, автоперевод): у LuckiestGuy и FredokaOne кириллицы нет — Roblox
+-- подставлял тонкий запасной шрифт. Montserrat — шрифт Stud-UI.
+local TITLE_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+local SIGN_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
 
 -- Вид табличек: шрифт, цвет текста и обводки (толщина обводки — доля высоты таблички в пикселях).
 type LabelStyle = { font: Font, color: Color3, stroke: Color3?, ppu: number }
@@ -109,6 +116,10 @@ local function mesh(model: Model, name: string, cf: CFrame): MeshPart?
 		if string.find(name, "Orbit") then
 			p.Transparency = ORBIT_TRANSPARENCY
 		end
+	elseif GLASS[name] then
+		p.Material = Enum.Material.Glass
+		p.Color = GLASS[name]
+		p.Transparency = GLASS_TRANSPARENCY
 	elseif string.find(name, "Gold") then
 		p.Material = Enum.Material.Metal
 		p.Color = GOLD
@@ -140,7 +151,8 @@ end
 -- Табличка: английский текст на лицевой стороне (−Z) невидимой пластины; переводит Roblox (AutoLocalize, D105).
 local function label(model: Model, origin: CFrame, name: string, info: ShopKit.Label)
 	local style = LABEL[name]
-	local part = plain(model, name, origin * CFrame.new(info.center), Vector3.new(info.size.X, info.size.Y, 0.1), false)
+	local cf = origin * CFrame.new(info.center) * CFrame.Angles(0, math.rad(info.yaw), 0)
+	local part = plain(model, name, cf, Vector3.new(info.size.X, info.size.Y, 0.1), false)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -204,6 +216,18 @@ function Shops.Build(kind: Kind, at: CFrame, parent: Instance): Model
 				sparks.Size =
 					NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
 				sparks.Parent = p
+			end
+		end
+	end
+	-- фигурки: метка ShopIdle — дыхание и поворот головы делает клиент (ShopIdleController, D106 п.7)
+	for _, it in shop.idle do
+		local p = model:FindFirstChild(it.name)
+		if p then
+			CollectionService:AddTag(p, "ShopIdle")
+			p:SetAttribute("IdleKind", it.kind)
+			p:SetAttribute("IdlePhase", if kind == "Sell" then 0 else 1.7) -- тело и голова — в одной фазе
+			if it.pivot then
+				p:SetAttribute("IdlePivot", (at * CFrame.new(it.pivot)).Position)
 			end
 		end
 	end

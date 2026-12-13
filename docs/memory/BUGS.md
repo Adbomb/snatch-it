@@ -1214,3 +1214,11 @@ ojo-serve.ps1`).
   Дополнение 2026-12-12: `get_console_output` во время пачки тестов тоже вешает MCP (и сервер, и клиент). Надёжно:
   цикл фильтров в `task.spawn` пишет итог каждого в атрибут `ReplicatedStorage.DevTestLog`, читать его с Client после
   фонового `sleep`; Output не трогать, пока не написано «ВСЁ» (11 фильтров — ~15 с).
+
+## Локализация (D105, 2026-12-13)
+- Автоперевод (AutoLocalize) работает и на SurfaceGui в мире — проверено на лавках D106.
+- Эмулятор локали в Studio через MCP недоступен: `LocalizationService.RobloxForcePlayModeRobloxLocaleId` требует
+  RobloxScript. Проверка перевода — временная LocalizationTable в Edit: SourceLocaleId = "ru-ru", колонки en-us и en —
+  русский текст (игрок en-us видит «перевод»); таблицу не сохранять и удалить после Play.
+- У шрифтов LuckiestGuy и FredokaOne нет кириллицы — Roblox подставляет тонкий запасной шрифт. Для текстов
+  с переводом — Montserrat (Stud-UI).

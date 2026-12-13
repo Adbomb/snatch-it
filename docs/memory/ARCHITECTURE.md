@@ -945,7 +945,8 @@
   голограмма уровня в выгрузке — невидимая деталь с надписью (как в игре), без контура. Лавки (D106) — `Models/Shops.Build(kind, at, parent)` из мешей `World/ShopKit`
   (генерирует `scripts/shops_to_luau.py` из `scripts/blender/shops_kit.py`), `MapLayout.Shops` (`kind` = Sell/Aura); таблички —
   SurfaceGui с английским текстом (AutoLocalize), столкновение — невидимые Part; кристалл и кольца «Ауры» — теги Spin/Bob
-  (вращает и покачивает ZoneController).
+  (вращает и покачивает ZoneController); фигурки продавцов — метка ShopIdle (дыхание и поворот головы на клиенте,
+  `ShopIdleController`); кристаллы «Ауры» — цветное стекло; шрифт надписей — Montserrat (есть кириллица).
   У входа в коридор — `Map/SafeLine` (красная линия и «БЕЗОПАСНАЯ ЗОНА» на грани Top, холст идёт вдоль оси Z детали).
   Ночной барьер — `NightService.BuildBarrier` (невидимая стена + занавес-градиент SurfaceGui с обеих сторон + соты
   ForceField + неоновая полоса + надпись), `MapLayout.Barrier`. Постаменты — `MapLayout.ArtSlots`, место босса
