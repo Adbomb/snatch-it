@@ -3,15 +3,16 @@
 -- зелёный верх → красный низ, пять делений, белый бегунок, число справа, «Нажмите, чтобы бросить!» под ней; после
 -- нажатия — «+N Мощность» и «Идеально!»), чёрные поля кино, затемнение и вспышка; в полёте — светлая плашка «1.35X /
 -- Удача» и тёмная полоса с названием зоны; на раскрытии — «1 из N» сверху, имя по буквам снизу; на карточке — «Удача!»
--- с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — LuckiestGuy (кириллица — запасным
--- шрифтом Roblox, как в референсе). Нажатие в любом месте экрана — бросок. Ничего сверх записи здесь нет.
+-- с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
+-- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Ничего сверх записи здесь нет.
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
--- Зависит от StudUI (лучи), Config/UITokens.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, StudUI (лучи), Config/UITokens.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local HudIcons = require(script.Parent:WaitForChild("HudIcons"))
@@ -277,7 +278,7 @@ function ThrowHud.Init(parent: Instance)
 	value = text(marker, "Value", S.Value)
 	value.AnchorPoint = Vector2.new(0, 0.5)
 	caption = text(aim, "Caption", S.Caption)
-	caption.Text = "Жми — выстрел! Прыжок — выйти"
+	caption.Text = "Tap to fire! Jump to exit"
 	perfect = text(aim, "Perfect", S.Perfect)
 	perfect.Visible = false
 	table.insert(layouts, function()
@@ -307,7 +308,7 @@ function ThrowHud.Init(parent: Instance)
 	local plateCorner = new("UICorner", {}, plate)
 	luck = text(plate, "Luck", F.Luck)
 	local luckWord = text(plate, "Word", F.Word)
-	luckWord.Text = "Удача"
+	luckWord.Text = "Luck"
 	local band = new("Frame", {
 		Name = "Band",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -346,7 +347,7 @@ function ThrowHud.Init(parent: Instance)
 	rays.Visible = false
 	oneIn = text(reveal, "OneIn", R.OneIn)
 	lucky = text(reveal, "Lucky", R.Lucky)
-	lucky.Text = "Удача!"
+	lucky.Text = "Lucky!"
 	lucky.Visible = false
 	nameLabel = text(reveal, "Name", R.Name)
 	table.insert(layouts, function()
@@ -629,7 +630,7 @@ function ThrowHud.AimResult(label: string, isPerfect: boolean)
 	caption.Visible = false
 	value.Text = label
 	pop(value, 1.6, 0.3)
-	perfect.Text = "Идеально!"
+	perfect.Text = "Perfect!"
 	perfect.Visible = isPerfect
 	if isPerfect then
 		pop(perfect, 1.6, 0.34)
@@ -711,7 +712,7 @@ function ThrowHud.SetReveal(n: number, name: string, bump: boolean)
 	end
 	local rare = math.clamp(math.log10(n / R.From) / 3, 0, 1)
 	oneIn.Visible = true
-	oneIn.Text = ("1 из %d"):format(n)
+	Loc.Set(oneIn, Loc.Msg("Throw.OneOf", n))
 	oneIn.TextSize = px(R.OneIn * (1 + R.Grow * rare))
 	tone(oneIn, { top = R.Gold, bottom = R.Hot, stroke = R.GoldStroke })
 	if bump then

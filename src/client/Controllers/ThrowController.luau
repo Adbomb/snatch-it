@@ -19,7 +19,7 @@
 -- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
--- Зависит от ThrowHud, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, ThrowHud, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
 -- Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
 -- Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
 
@@ -41,6 +41,7 @@ local BossModels = require(Config:WaitForChild("BossModels"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local Catch = require(Config:WaitForChild("Catch"))
 local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
+local Loc = require(Shared:WaitForChild("Loc"))
 local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
@@ -1133,7 +1134,7 @@ function ThrowController.Press()
 	local quality = ThrowRules.Quality(position)
 	local bonus = math.floor(Throw.Accuracy.Max * 100 * quality + 0.5)
 	ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
-	ThrowHud.AimResult(("+%d %% к дальности"):format(bonus), quality >= 1)
+	ThrowHud.AimResult(Loc.Text(Loc.Msg("Throw.RangeBonus", bonus)), quality >= 1)
 	if quality >= 1 then
 		perfectChime()
 	end
@@ -1417,11 +1418,11 @@ local function cardSpec(r: any): any
 	local def = Items[r.itemId]
 	local spec: any = {
 		pills = {
-			{ text = TextCase.Upper(Rarities.Names[r.rarity] or r.rarity), tone = rarityTone(r.rarity) },
+			{ text = TextCase.Upper(Loc.Tr(Rarities.Names[r.rarity] or r.rarity)), tone = rarityTone(r.rarity) },
 		},
-		name = if def then def.displayName else "???",
-		income = ("+%s/с"):format(NumberFormat.Short(r.income)),
-		badge = if r.sold then "Продано" elseif r.duplicate then "Уже есть" else "Новое!",
+		name = if def then Loc.Tr(def.displayName) else "???",
+		income = Loc.Text(Loc.Msg("Throw.PerSecShort", NumberFormat.Short(r.income))),
+		badge = if r.sold then "Sold" elseif r.duplicate then "Got it" else "New!",
 		badgeColor = if r.sold then K.BadgeSold elseif r.duplicate then K.BadgeHave else K.BadgeNew,
 		rays = showColor(r),
 	}
@@ -1837,7 +1838,7 @@ function D79.beginApproach(rest: Vector3, stop: Vector3?, joints: any?, tier: st
 	if not (monster and monsterInfo) then
 		monsterInfo = makeCreature(result)
 	end
-	local name = if def then def.displayName else "???"
+	local name = if def then Loc.Tr(def.displayName) else "???" -- D105: по буквам — уже переведённое имя
 	local letters: { string } = {}
 	for _, code in utf8.codes(name) do
 		table.insert(letters, utf8.char(code))
@@ -3185,15 +3186,15 @@ end
 local function bossSpec(final: boolean): any
 	local T = UITokens.Throw
 	local def = BossModels[result.boss]
-	local name = if def then def.name else "Босс"
+	local name = Loc.Tr(if def then def.name else "Boss")
 	return {
-		kicker = "БОСС ЗОНЫ",
+		kicker = "ZONE BOSS",
 		header = TextCase.Upper(name),
 		headerTone = T.Boss,
 		headerSize = T.Header.Boss,
 		pills = {},
 		name = if final then name else "",
-		income = if final then "→ на крышу музея" else nil,
+		income = if final then "→ to the museum roof" else nil,
 		coin = false,
 		rays = T.Boss.bottom,
 	}

@@ -662,6 +662,28 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 Caps,{1},,,{1}
 Item.RarityTag,"<font color=""#{1}"">{2}</font>",,,"<font color=""#{1}"">{2}</font>"
 Item.RarityIncome,"{1} · <font color=""#{2}"">+{3}/sec</font>",,,"{1} · <font color=""#{2}"">+{3}/сек</font>"
+Catch.InfoLine,"{1}   ·   chance <font color=""{2}"">{3} %</font>   ·   {4}",,,"{1}   ·   шанс <font color=""{2}"">{3} %</font>   ·   {4}"
+Defense.PlacedInHall," · <font color=""#60E87A"">placed in the hall</font>",,," · <font color=""#60E87A"">стоит в зале</font>"
+Defense.PlacedAt," · <font color=""#60E87A"">placed: {1}</font>",,," · <font color=""#60E87A"">стоит: {1}</font>"
+Defense.OldCount," · <font color=""#{1}"">older levels: {2}</font>",,," · <font color=""#{1}"">прежних уровней: {2}</font>"
+Defense.Counter,"Museum Lv. {1} · devices: <font color=""{2}"">{3}/{4}</font>",,,"Музей ур. {1} · устройств: <font color=""{2}"">{3}/{4}</font>"
+Inventory.StatsCompact,"Items: <font color=""{1}"">{2}</font>  Spots: <font color=""{3}"">{4}/{5}</font>  <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>  Мест: <font color=""{3}"">{4}/{5}</font>  <font color=""#60E87A"">+{6}/сек</font>"
+Inventory.Stats,"Items: <font color=""{1}"">{2}</font>   Pedestals: <font color=""{3}"">{4}/{5}</font>   Income: <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>   Постаменты: <font color=""{3}"">{4}/{5}</font>   Доход: <font color=""#60E87A"">+{6}/сек</font>"
+Shop.FreeForAll,"<font color=""#60E87A"">Free</font> — for everyone, unlimited",,,"<font color=""#60E87A"">Бесплатно</font> — у всех, без счёта"
+Shop.PriceForColored,"Price: <font color=""{1}"">{2}</font> for ×{3}",,,"Цена: <font color=""{1}"">{2}</font> за {3} шт."
+Shop.LevelBossShort,"Level <font color=""{1}"">{2} — {3}</font>: boss “{4}” only",,,"Уровень <font color=""{1}"">{2} — {3}</font>: только босс «{4}»"
+Shop.LevelBossLong,"Level <font color=""{1}"">{2} — {3}</font>: Catchabooms catch only boss “{4}” creatures",,,"Уровень <font color=""{1}"">{2} — {3}</font>: Ловибумы ловят только существ босса «{4}»"
+Shop.Have,"Have: <font color=""{1}"">{2}</font>",,,"Есть: <font color=""{1}"">{2}</font>"
+Shop.YouHave,"You have: <font color=""#60E87A"">{1}</font>",,,"У вас: <font color=""#60E87A"">{1}</font>"
+Upgrade.SpotsMore,"Spots: {1} <font color=""{2}"">(+{3})</font>",,,"Мест: {1} <font color=""{2}"">(+{3})</font>"
+Upgrade.DefenseMore,"Defense: {1} <font color=""{2}"">(+{3})</font>",,,"Защита: {1} <font color=""{2}"">(+{3})</font>"
+Upgrade.BalconyOpens,"<font color=""{1}"">Balcony opens</font>",,,"<font color=""{1}"">Откроется балкон</font>"
+Upgrade.SpotsTo,"Spots: {1} <font color=""{2}"">→ {3}</font>",,,"Места: {1} <font color=""{2}"">→ {3}</font>"
+Upgrade.MaxLevel,"<font color=""{1}"">Museum at max level</font>",,,"<font color=""{1}"">Музей максимального уровня</font>"
+Upgrade.PriceLine,"Level {1} — <font color=""{2}"">{3}</font>",,,"Уровень {1} — <font color=""{2}"">{3}</font>"
+Upgrade.OpensIn,"<font color=""{1}"">{2}</font> · opens in {3}",,,"<font color=""{1}"">{2}</font> · откроется через {3}"
+Upgrade.Short,"Need <font color=""{1}"">{2}</font> more · you have {3}",,,"Не хватает <font color=""{1}"">{2}</font> · у вас {3}"
+Upgrade.Enough,"You have: <font color=""{1}"">{2}</font> — enough",,,"У вас: <font color=""{1}"">{2}</font> — хватает"
 Time.DoomIn.One,Raid Night in {1} days,,,до Судной ночи: {1} день
 Time.DoomIn.Few,Raid Night in {1} days,,,до Судной ночи: {1} дня
 Time.DoomIn.Many,Raid Night in {1} days,,,до Судной ночи: {1} дней

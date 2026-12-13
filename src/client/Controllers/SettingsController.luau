@@ -37,18 +37,18 @@ local player = Players.LocalPlayer
 local ROWS = {
 	{
 		key = "Music",
-		title = "Музыка",
-		hint = "Музыка в лобби и при броске",
+		title = "Music",
+		hint = "Music in the lobby and during launch",
 	},
 	{
 		key = "LessFlashes",
-		title = "Меньше вспышек",
-		hint = "Вспышки при поимке — мягкой подсветкой",
+		title = "Fewer flashes",
+		hint = "Soft glow instead of flashes when you catch",
 	},
 	{
 		key = "LessShake",
-		title = "Меньше тряски",
-		hint = "Камера при поимке почти не трясётся",
+		title = "Less shaking",
+		hint = "The camera barely shakes when you catch",
 	},
 }
 
@@ -116,7 +116,7 @@ local function render()
 		if shown[key] ~= state then
 			shown[key] = state
 			UI.Recolor(button, if on then "green" else "gray")
-			UI.SetButtonText(button, if on then "ВКЛ" else "ВЫКЛ")
+			UI.SetButtonText(button, if on then "ON" else "OFF")
 			UI.SetDisabled(button, waiting)
 			button:SetAttribute("On", on)
 		end
@@ -158,7 +158,7 @@ local function build()
 	local inset = GuiService:GetGuiInset().Y
 	local win = UI.Window(screen, {
 		Size = profile.window,
-		Title = "Настройки",
+		Title = "Settings",
 		Header = T.Header,
 		Icon = HudIcons.Get("Settings"),
 		TitleWidth = profile.window.X - 180,
@@ -205,7 +205,7 @@ local function build()
 			Theme = "gray",
 			Size = b,
 			Position = UDim2.new(1, -T.RowPad - b.X / 2, 0.5, 0),
-			Text = "ВЫКЛ",
+			Text = "OFF",
 			TextSize = T.ButtonText,
 			ZIndex = 7,
 		})
@@ -251,7 +251,7 @@ local function toggle()
 end
 
 function SettingsController.Init()
-	MenuHud.Add("Settings", "Настройки", "gray", 5, toggle, { icon = "Settings" })
+	MenuHud.Add("Settings", "Settings", "gray", 5, toggle, { icon = "Settings" })
 	apply()
 	for _, row in ROWS do
 		player:GetAttributeChangedSignal(row.key):Connect(function()

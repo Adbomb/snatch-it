@@ -11,7 +11,7 @@
 -- учебный), слева вверху — «Уйти», вверху — компактная плашка (имя; редкость, шанс, броски), слева от Ловибума —
 -- короткая подсказка. Фон спокойнее: дальний план размыт (DepthOfField), края экрана притемнены; локация та же. CatchState =
 -- nil — конец: камера, персонаж, HUD, подписи, свет и управление вернулись.
--- Зависит от Shared/StudUI, Shared/CatchRules, Shared/CatchThrow, Shared/CreatureMotion, Remotes, Config/GameConfig,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/CatchRules, Shared/CatchThrow, Shared/CreatureMotion, Remotes, Config/GameConfig,
 -- Config/Items, Config/Rarities, Config/UITokens, World/LovibumModel, Controllers/LovibumFxController.
 
 local Players = game:GetService("Players")
@@ -22,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local Loc = require(Shared:WaitForChild("Loc"))
 local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local CatchThrow = require(Shared:WaitForChild("CatchThrow"))
 local CreatureMotion = require(Shared:WaitForChild("CreatureMotion"))
@@ -456,7 +457,7 @@ local function build()
 		Theme = "gray",
 		Size = T.Leave,
 		Position = UDim2.fromOffset(T.Leave.X / 2, T.Leave.Y / 2),
-		Text = "Уйти",
+		Text = "Leave",
 		TextSize = 24,
 		ZIndex = 5,
 	})
@@ -531,7 +532,7 @@ function CatchController.Render()
 		return
 	end
 	local def = Items[state.itemId]
-	title.Text = if def then def.displayName else "Существо"
+	title.Text = if def then def.displayName else "Creature"
 	-- длинное имя (до ~30 букв) — чуть мельче, чтобы влезло в плашку
 	title.TextSize = if (utf8.len(title.Text) or 0) > T.LongName then T.TitleLong else T.TitleText
 	if titleGradient then
@@ -539,32 +540,34 @@ function CatchController.Render()
 	end
 	local chance = chanceOf(kind)
 	local throws = if state.max and state.max > 0
-		then ("броски %d из %d"):format(math.max(state.max - state.throws, 0), state.max)
-		else "учебная поимка"
-	info.Text = ('%s   ·   шанс <font color="%s">%d %%</font>   ·   %s'):format(
-		Rarities.Names[state.rarity] or "",
-		UI.Colors.HighlightHex,
-		math.floor(chance * 100 + 0.5),
-		throws
+		then Loc.Msg("Catch.ThrowsLeft", math.max(state.max - state.throws, 0), state.max)
+		else Loc.Name("practice catch")
+	Loc.Set(
+		info,
+		Loc.Msg(
+			"Catch.InfoLine",
+			Loc.Name(Rarities.Names[state.rarity] or ""),
+			UI.Colors.HighlightHex,
+			math.floor(chance * 100 + 0.5),
+			throws
+		)
 	)
 	-- подсказка над Ловибумом: коротко; после неудачного жеста — что исправить
 	local text = if note and os.clock() < note.till
 		then note.text
-		elseif canThrow() then if isTouch()
-			then "Смахните Ловибум вверх"
-			else "Потяните Ловибум вверх и отпустите"
+		elseif canThrow() then if isTouch() then "Swipe the Catchaboom up" else "Pull the Catchaboom up and let go"
 		elseif
 			state.state == "Aim"
 			and not state.tutorial
 			and stock(kind) < 1
-		then "Вид кончился — выберите справа"
+		then "None left — pick another on the right"
 		else ""
 	hintText.Text = text
 	hintPill.Visible = text ~= ""
 	for k, view in kindPreviews do
 		view.Visible = k == kind
 	end
-	kindLabel.Text = if state.tutorial then "учебный" else ("%s ×%d"):format(Catch.Names[kind], stock(kind))
+	kindLabel.Text = if state.tutorial then "practice" else ("%s ×%d"):format(Catch.Names[kind], stock(kind))
 	-- кончился выбранный вид — кнопка красная, но открывается (выбрать другой)
 	UI.Recolor(kindButton, if state.tutorial or stock(kind) > 0 then "green" else "close")
 	for k, card in choiceCards do
@@ -636,9 +639,9 @@ local function release(finish: Vector2)
 		-- не бросок: Ловибум возвращается на место, ничего не тратится
 		say(
 			if why == "short"
-				then "Жест короткий — смахните дальше"
-				elseif why == "slow" then "Смахните быстрее"
-				else "Смахните вверх, к существу"
+				then "Too short — swipe farther"
+				elseif why == "slow" then "Swipe faster"
+				else "Swipe up toward the creature"
 		)
 		return
 	end

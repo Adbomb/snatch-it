@@ -90,7 +90,7 @@ local function show(since: number)
 		TextSize = T.TitleText,
 		Gradient = UI.TextGradients.Money,
 	})
-	local status = UI.Text(box, "Загружаем мир…", {
+	local status = UI.Text(box, "Loading the world…", {
 		Name = "Etat",
 		Size = UDim2.new(1, 0, 0, T.StatusText + 6),
 		Position = UDim2.new(0.5, 0, 0, T.StatusTop),
@@ -114,7 +114,7 @@ local function show(since: number)
 		Theme = "gray",
 		Size = Vector2.new(T.Skip.X, T.Skip.Y),
 		Position = UDim2.new(0.5, 0, 0, T.SkipTop),
-		Text = "Пропустить",
+		Text = "Skip",
 		TextSize = T.SkipText,
 	})
 	skip.Visible = false
@@ -154,9 +154,7 @@ local function show(since: number)
 		shown += (math.max(target, shown) - shown) * math.min(1, dt * T.Creep)
 		fill.Size = UDim2.fromScale(math.clamp(shown, 0, 1), 1)
 		value.Text = ("%d%%"):format(math.floor(math.clamp(shown, 0, 1) * 100))
-		status.Text = if base >= T.Stages.World
-			then "Загружаем всё вокруг…"
-			else "Загружаем мир…"
+		status.Text = if base >= T.Stages.World then "Loading everything around…" else "Loading the world…"
 		skip.Visible = elapsed >= cfg.SkipAfter
 		if base >= 1 or elapsed >= cfg.MaxSeconds then
 			fill.Size = UDim2.fromScale(1, 1)

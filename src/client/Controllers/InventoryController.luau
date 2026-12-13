@@ -16,7 +16,7 @@
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
 -- Раздел «Ловибумы» (D55, «чип» в строке сортировки): запас Ловибумов по уровням и видам (LovibumsChanged).
--- Зависит от Shared/StudUI, Shared/GameTime, Shared/NumberFormat, Shared/TextCase, Remotes, Config/Items,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/NumberFormat, Shared/TextCase, Remotes, Config/Items,
 -- Config/Rarities, Config/GameConfig, Config/UITokens, UI/MenuHud.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -29,6 +29,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
+local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local Items = require(Config:WaitForChild("Items"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
@@ -418,9 +419,9 @@ end
 -- Статус предмета и его цвет.
 local function statusOf(card: Card): (string, Color3)
 	local status = if card.slot
-		then ("В музее · место %d"):format(card.slot)
-		elseif card.pending then "Передаётся…"
-		else "В инвентаре"
+		then Loc.Text(Loc.Msg("Inventory.InMuseumSpot", card.slot))
+		elseif card.pending then Loc.Tr("Transferring…")
+		else Loc.Tr("In inventory")
 	return status, if card.slot then UI.Colors.Positive elseif card.pending then T.Muted else UI.Colors.TagGold
 end
 
@@ -431,26 +432,26 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 		return
 	elseif card.slot then
 		local uid = card.uids[1]
-		actionButton(frame, cellWidth, "Переставить", "blue", function()
+		actionButton(frame, cellWidth, "Move", "blue", function()
 			picking = card
 			pickMode = "Move"
 			render()
 		end, { row = 1, rows = 2, from = 0, to = 1 })
-		actionButton(frame, cellWidth, "Повернуть", "blue", function()
+		actionButton(frame, cellWidth, "Rotate", "blue", function()
 			send("Rotate", uid)
 		end, { row = 0, rows = 2, from = 0, to = T.RotateShare }, true)
 		-- «Снять» — спокойная серая (красный в Stud-UI — уничтожить), «Выставить» — главная зелёная
-		actionButton(frame, cellWidth, "Снять", "gray", function()
+		actionButton(frame, cellWidth, "Remove", "gray", function()
 			send("Remove", uid)
 		end, { row = 0, rows = 2, from = T.RotateShare, to = 1 })
 	elseif forSlot then
-		actionButton(frame, cellWidth, ("На место %d"):format(forSlot), "green", function()
+		actionButton(frame, cellWidth, Loc.Text(Loc.Msg("Inventory.ToSpot", forSlot)), "green", function()
 			local slot = forSlot :: number
 			send("Display", card.uids[1], slot)
 			menu.Close()
 		end)
 	else
-		actionButton(frame, cellWidth, "Выставить", "green", function()
+		actionButton(frame, cellWidth, "Display", "green", function()
 			picking = card
 			pickMode = "Display"
 			render()
@@ -490,7 +491,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 	y += 16 + gap
 	line(frame, "Nom", d.displayName, y, 24, { X = x, W = w, Max = T.NameText, Min = T.MinText, Thickness = 2 })
 	y += 24 + gap
-	line(frame, "Revenu", ("+%s/сек"):format(NumberFormat.Short(d.income or 0)), y, 18, {
+	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 18, {
 		X = x,
 		W = w,
 		Font = "Gotham",
@@ -558,7 +559,7 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 	})
 	name.TextWrapped = true
 	y += 44
-	line(frame, "Revenu", ("+%s/сек"):format(NumberFormat.Short(d.income or 0)), y, 20, {
+	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 20, {
 		Font = "Gotham",
 		TextSize = T.IncomeText,
 		Gradient = UI.TextGradients.Money,
@@ -604,14 +605,21 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 		end
 		return opts
 	end
-	line(frame, "Numero", ("Место %d"):format(slot), pad, 28, col({ TextSize = T.NameText, Thickness = 2 }))
+	line(
+		frame,
+		"Numero",
+		Loc.Text(Loc.Msg("Inventory.Spot", slot)),
+		pad,
+		28,
+		col({ TextSize = T.NameText, Thickness = 2 })
+	)
 	local card = picking :: Card
 	local moving = pickMode == "Move"
 	if moving and card.slot == slot then
 		line(
 			frame,
 			"Ici",
-			"Сейчас здесь",
+			"Here now",
 			pad + 36,
 			22,
 			col({
@@ -622,7 +630,8 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 		)
 	elseif occupant then
 		local d = cardDef(occupant)
-		local text = ("%s · +%s/сек"):format(d.displayName, NumberFormat.Short(d.income or 0))
+		local text =
+			Loc.Text(Loc.Msg("Inventory.NameIncome", Loc.Name(d.displayName), NumberFormat.Short(d.income or 0)))
 		line(
 			frame,
 			"Occupant",
@@ -637,7 +646,7 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 			})
 		).TextWrapped =
 			true
-		actionButton(frame, cellWidth, if moving then "Поменять" else "Заменить", "orange", function()
+		actionButton(frame, cellWidth, if moving then "Swap" else "Replace", "orange", function()
 			send(if moving then "Move" else "Replace", card.uids[1], slot)
 			picking = nil
 			render()
@@ -646,7 +655,7 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 		line(
 			frame,
 			"Libre",
-			"Свободно",
+			"Empty",
 			pad + 36,
 			22,
 			col({
@@ -655,7 +664,7 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 				Color = UI.Colors.Positive,
 			})
 		)
-		actionButton(frame, cellWidth, if moving then "Сюда" else "Поставить", "green", function()
+		actionButton(frame, cellWidth, if moving then "Here" else "Place", "green", function()
 			send(if moving then "Move" else "Display", card.uids[1], slot)
 			picking = nil
 			render()
@@ -684,17 +693,17 @@ local function updateStats()
 		end
 	end
 	-- в компактной шапке места мало: короткие подписи
-	statsText.Text = (if profile.compact
-		then 'Предметов: <font color="%s">%d</font>  Мест: <font color="%s">%d/%d</font>  '
-			.. '<font color="#60E87A">+%s/сек</font>'
-		else 'Предметов: <font color="%s">%d</font>   Постаменты: <font color="%s">%d/%d</font>   '
-			.. 'Доход: <font color="#60E87A">+%s/сек</font>'):format(
-		UI.Colors.HighlightHex,
-		#owned,
-		UI.Colors.HighlightHex,
-		displayed,
-		slots,
-		NumberFormat.Short(player:GetAttribute("Income") or 0)
+	Loc.Set(
+		statsText,
+		Loc.Msg(
+			if profile.compact then "Inventory.StatsCompact" else "Inventory.Stats",
+			UI.Colors.HighlightHex,
+			#owned,
+			UI.Colors.HighlightHex,
+			displayed,
+			slots,
+			NumberFormat.Short(player:GetAttribute("Income") or 0)
+		)
 	)
 end
 
@@ -737,15 +746,18 @@ local function buildBar()
 		end
 	end
 	if picking then
-		chip("← Назад", false, 1, function()
+		chip("← Back", false, 1, function()
 			picking = nil
 			render()
 		end)
 		local question = UI.Text(
 			sortBar,
-			(if pickMode == "Move"
-				then "Куда переставить «%s»?"
-				else "Куда поставить «%s»?"):format(def((picking :: Card).itemId).displayName),
+			Loc.Text(
+				Loc.Msg(
+					if pickMode == "Move" then "Inventory.MoveWhere" else "Inventory.PlaceWhere",
+					Loc.Name(def((picking :: Card).itemId).displayName)
+				)
+			),
 			{
 				Name = "Question",
 				Size = UDim2.fromOffset(700, profile.chip),
@@ -758,18 +770,18 @@ local function buildBar()
 		return
 	end
 	-- D55: раздел «Ловибумы» — первый «чип»; в нём сортировки и фильтры не нужны
-	chip("Ловибумы", section == "Lovibums", 0, function()
+	chip("Catchabooms", section == "Lovibums", 0, function()
 		section = if section == "Lovibums" then "Items" else "Lovibums"
 		render()
 	end)
 	if section == "Lovibums" then
 		return
 	end
-	chip("По доходу", sortMode == "Income", 1, function()
+	chip("By income", sortMode == "Income", 1, function()
 		sortMode = "Income"
 		render()
 	end)
-	chip("По редкости", sortMode == "Rarity", 2, function()
+	chip("By rarity", sortMode == "Rarity", 2, function()
 		sortMode = "Rarity"
 		render()
 	end)
@@ -787,7 +799,7 @@ local function buildBar()
 	divider.Size = UDim2.fromOffset(2, profile.chip - 10)
 	divider.LayoutOrder = 3
 	divider.Parent = sortBar
-	chip("Все", origin == nil, 4, function()
+	chip("All", origin == nil, 4, function()
 		origin = nil
 		render()
 	end)
@@ -827,7 +839,7 @@ local function lovibumGrid()
 		rows += 1
 		local frame = cardFrame(grid, lvl, nil)
 		local place = GameConfig.Zones[lvl]
-		line(frame, "Niveau", ("Уровень %d — %s"):format(lvl, place.name), T.CardPad, 28, {
+		line(frame, "Niveau", Loc.Text(Loc.Msg("Inventory.LevelDash", lvl, Loc.Name(place.name))), T.CardPad, 28, {
 			Max = T.NameText,
 			Min = T.MinText,
 			W = width - 2 * T.CardPad,
@@ -858,8 +870,8 @@ local function lovibumGrid()
 		UI.Text(
 			grid,
 			if player:GetAttribute("Tutorial")
-				then "Ловибумы продаются в «Магазине» — он откроется после обучения"
-				else "Ловибумов нет: купите их в «Магазине» (кнопка справа)",
+				then "Catchabooms are sold in the Shop — it opens after the tutorial"
+				else "No Catchabooms yet — buy some in the Shop (button on the right)",
 			{
 				Name = "Vide",
 				Font = "Bold",
@@ -879,11 +891,10 @@ render = function()
 	end
 	if forSlot then
 		-- в компактной шапке справа счётчики: коротко (кнопки карточек и так «На место N»)
-		win.Titre.Text = ("Место %d" .. (if profile.compact then "" else ": что поставить?")):format(
-			forSlot
-		)
+		local spot = Loc.Msg("Inventory.Spot", forSlot)
+		Loc.Set(win.Titre, if profile.compact then spot else Loc.Msg("Inventory.WhatGoesHere", spot))
 	else
-		win.Titre.Text = "Инвентарь"
+		Loc.Set(win.Titre, "Inventory")
 	end
 	buildBar()
 	clearGrid()
@@ -921,8 +932,8 @@ render = function()
 			UI.Text(
 				grid,
 				if #owned == 0
-					then "Пока пусто: победите босса и донесите добычу до сундука музея"
-					else "Ничего не найдено",
+					then "Empty for now — beat a boss and bring the loot to your museum chest"
+					else "Nothing found",
 				{
 					Name = "Vide",
 					Font = "Bold",
@@ -955,7 +966,7 @@ local function build()
 	local inset = GuiService:GetGuiInset().Y
 	win = UI.Window(screen, {
 		Size = profile.window,
-		Title = "Инвентарь",
+		Title = "Inventory",
 		Header = T.Header,
 		Icon = HudIcons.Get("Inventory"), -- HUD v3: та же иконка, что у кнопки меню (как у магазина и музея)
 		TitleWidth = math.min(640, profile.window.X - 200),
@@ -1003,7 +1014,7 @@ local function build()
 	searchBox.FontFace = UI.Fonts.Bold
 	searchBox.TextSize = T.SearchText
 	searchBox.TextColor3 = Color3.new(1, 1, 1)
-	searchBox.PlaceholderText = "Поиск по названию"
+	searchBox.PlaceholderText = "Search by name"
 	searchBox.PlaceholderColor3 = T.Muted
 	searchBox.TextXAlignment = Enum.TextXAlignment.Left
 	searchBox.ClearTextOnFocus = false
@@ -1114,7 +1125,7 @@ end
 
 function InventoryController.Init()
 	-- Кнопка «Инвентарь» в колонке меню HUD v2 (UI/MenuHud: справа, портфель, клавиша B на ПК).
-	MenuHud.Add("Inventaire", "Инвентарь", "blue", 1, toggle, { icon = "Inventory", key = Enum.KeyCode.B })
+	MenuHud.Add("Inventaire", "Inventory", "blue", 1, toggle, { icon = "Inventory", key = Enum.KeyCode.B })
 	Remotes.Get(Remotes.Names.InventoryChanged).OnClientEvent:Connect(function(list: { Owned })
 		owned = list
 		if isOpen() then

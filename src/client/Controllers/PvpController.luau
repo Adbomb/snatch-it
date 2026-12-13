@@ -167,7 +167,7 @@ local function onEffect(payload: any)
 			shake()
 		end
 	elseif payload.kind == "Knock" and target then
-		floatText(target, "НОКАУТ!", T.KnockColor)
+		floatText(target, "KO!", T.KnockColor)
 	end
 end
 
@@ -278,7 +278,7 @@ local function buildButton()
 		Theme = "red",
 		Size = T.Button,
 		Position = UDim2.fromScale(0.5, 0.5),
-		Text = "Удар",
+		Text = "Hit",
 		TextSize = 30,
 	})
 	Motion.BindButton(button, 1.06, nil, attack)

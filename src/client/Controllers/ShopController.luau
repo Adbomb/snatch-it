@@ -13,7 +13,7 @@
 -- кнопки на касание не ниже MinTouch px; в Studio экран подменяют атрибуты игрока DevViewport и DevTouch. Низкое или
 -- узкое окно (телефон) — компактная раскладка «уровень → вид»: три карточки-выбора вида (превью, запас, цена;
 -- выбранная — салатовая рамка) и одна строка внизу: вид и цена, «×3», «Купить» для выбранного вида.
--- Зависит от Shared/StudUI, Shared/NumberFormat, Shared/ThrowRules, Remotes, Config/GameConfig, Config/UITokens,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/NumberFormat, Shared/ThrowRules, Remotes, Config/GameConfig, Config/UITokens,
 -- UI/MenuHud, UI/HudIcons,
 -- World/LovibumModel.
 
@@ -26,6 +26,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
+local Loc = require(Shared:WaitForChild("Loc"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
@@ -190,7 +191,7 @@ local function buyRow(parent: Instance, kindOf: () -> string, x: number, rowY: n
 		Theme = "green",
 		Size = Vector2.new(buyWidth, b),
 		Position = UDim2.fromOffset(x + width - buyWidth / 2, rowY),
-		Text = "Купить",
+		Text = "Buy",
 		TextSize = 24,
 		ZIndex = 7,
 	})
@@ -241,8 +242,8 @@ local function card(parent: Instance, kind: string, x: number, width: number, he
 	-- D101 шаг 4); у Бума множителей нет — он для фарма
 	local hunt = GameConfig.Throw.KindHunt[kind]
 	local chance = if hunt and hunt.creature > 1
-		then ("Легендарные ×%s"):format(tostring(hunt.creature))
-		else "обычные шансы"
+		then Loc.Text(Loc.Msg("Shop.LegendaryX", tostring(hunt.creature)))
+		else "normal odds"
 	local title = UI.Text(
 		box,
 		if compact
@@ -278,7 +279,7 @@ local function card(parent: Instance, kind: string, x: number, width: number, he
 		})
 	end
 	-- наклейка «Лучший для тебя»: ПК — над превью слева; телефон — коротко, внизу превью (текст справа не закрывает)
-	local sticker = UI.Text(box, if compact then "Лучший" else "Лучший для тебя", {
+	local sticker = UI.Text(box, if compact then "Best" else "Best for you", {
 		Name = "Meilleur",
 		Size = if compact
 			then UDim2.fromOffset(stageSize + 8, T.BestStickerCompact + 4)
@@ -351,7 +352,7 @@ local function build()
 	local inset = GuiService:GetGuiInset().Y
 	win = UI.Window(screen, {
 		Size = profile.window,
-		Title = "Магазин Ловибумов",
+		Title = "Catchaboom Shop",
 		Header = T.Header,
 		Icon = HudIcons.Get("Shop"),
 		TitleWidth = math.min(620, profile.window.X - 180),
@@ -382,13 +383,7 @@ local function build()
 			ZIndex = 5,
 		})
 	end
-	local bestButton = tabButton(
-		"Meilleur",
-		if profile.compact then "Лучший" else "Лучший для тебя",
-		"yellow",
-		pad,
-		bestW
-	)
+	local bestButton = tabButton("Meilleur", if profile.compact then "Best" else "Best for you", "yellow", pad, bestW)
 	Motion.BindButton(bestButton, 1.05, nil, function()
 		level, selected = bestBuy()
 		render()
@@ -478,25 +473,23 @@ end
 -- «Купить» и цена набора для вида kind (общее у карточки ПК и строки телефона); head — начало строки цены.
 local function priceLine(kind: string, buy: GuiButton, head: string?): string
 	if isFree(level, kind) then
-		UI.SetButtonText(buy, "Бесплатно")
+		UI.SetButtonText(buy, "Free")
 		UI.SetDisabled(buy, true)
-		return (head or "") .. '<font color="#60E87A">Бесплатно</font> — у всех, без счёта'
+		return (head or "") .. Loc.Text(Loc.Msg("Shop.FreeForAll"))
 	end
 	local price = priceOf(level, kind)
 	if not price then
-		UI.SetButtonText(buy, "Скоро")
+		UI.SetButtonText(buy, "Soon")
 		UI.SetDisabled(buy, true)
-		return (head or "") .. "Цена: скоро"
+		return (head or "") .. Loc.Tr("Price: soon")
 	end
 	local afford = state.coins >= price
-	UI.SetButtonText(buy, "Купить")
+	UI.SetButtonText(buy, "Buy")
 	UI.SetDisabled(buy, not afford or not state.open)
-	return ('%sЦена: <font color="%s">%s</font> за %d шт.'):format(
-		head or "",
-		if afford then "#60E87A" else "#FF6A6A",
-		money(price),
-		Catch.PerBuy
-	)
+	return (head or "")
+		.. Loc.Text(
+			Loc.Msg("Shop.PriceForColored", if afford then "#60E87A" else "#FF6A6A", money(price), Catch.PerBuy)
+		)
 end
 
 render = function()
@@ -515,31 +508,35 @@ render = function()
 	local bestLevel, bestKind = bestBuy()
 	local zone = GameConfig.Zones[level]
 	-- в подвале телефона — коротко (длинная строка сжалась бы до нечитаемой)
-	local levelText = (if bar
-		then 'Уровень <font color="%s">%d — %s</font>: только босс «%s»'
-		else 'Уровень <font color="%s">%d — %s</font>: Ловибумы ловят только существ босса «%s»'):format(
-		UI.Colors.HighlightHex,
-		level,
-		zone.name,
-		zone.boss
+	local levelText = Loc.Text(
+		Loc.Msg(
+			if bar then "Shop.LevelBossShort" else "Shop.LevelBossLong",
+			UI.Colors.HighlightHex,
+			level,
+			Loc.Name(zone.name),
+			Loc.Name(zone.boss)
+		)
 	)
 	if subtitle then
 		subtitle.Text = levelText
 	end
 	for _, kind in Catch.Kinds do
 		local c = cards[kind]
-		c.stock.Text = ('Есть: <font color="%s">%s</font>'):format(
-			UI.Colors.HighlightHex,
-			if isFree(level, kind) then "∞" else NumberFormat.Short(stockOf(level, kind))
+		c.stock.Text = Loc.Text(
+			Loc.Msg(
+				"Shop.Have",
+				UI.Colors.HighlightHex,
+				if isFree(level, kind) then "∞" else NumberFormat.Short(stockOf(level, kind))
+			)
 		)
 		if c.buy then
 			c.price.Text = priceLine(kind, c.buy)
 		else
 			local price = priceOf(level, kind)
 			c.price.Text = if isFree(level, kind)
-				then "Бесплатно"
-				elseif price then ("Цена: %s за ×%d"):format(money(price), Catch.PerBuy)
-				else "Цена: скоро"
+				then "Free"
+				elseif price then Loc.Text(Loc.Msg("Shop.PriceFor", money(price), Catch.PerBuy))
+				else "Price: soon"
 		end
 		if c.select then
 			c.select.Visible = kind == selected
@@ -550,21 +547,19 @@ render = function()
 		bar.total.Text = priceLine(
 			selected,
 			bar.buy,
-			('<font color="#%s">%s</font> · '):format(T.KindColor[selected]:ToHex(), Catch.Names[selected])
+			('<font color="#%s">%s</font> · '):format(T.KindColor[selected]:ToHex(), Loc.Tr(Catch.Names[selected]))
 		)
 	end
-	local coins = ('У вас: <font color="#60E87A">%s</font>'):format(money(state.coins or 0))
+	local coins = Loc.Text(Loc.Msg("Shop.YouHave", money(state.coins or 0)))
 	-- уровень без утверждённой цены: в игре — «скоро», в Studio — предварительная цена с пометкой
 	local approved = Catch.Prices and Catch.Prices[level] ~= nil
 	local sold = priceOf(level, "Boom") ~= nil
 	local note = if approved
 		then ""
-		elseif sold then '   ·   <font color="#FFD23F">' .. (if bar
-			then "предв. цены"
-			else "предварительные цены (Studio)") .. "</font>"
-		else (if bar
-			then "   ·   скоро"
-			else "   ·   Ловибумы этого уровня — скоро")
+		elseif sold then '   ·   <font color="#FFD23F">' .. Loc.Tr(
+			if bar then "draft prices" else "draft prices (Studio)"
+		) .. "</font>"
+		else "   ·   " .. Loc.Tr(if bar then "soon" else "Catchabooms of this level — soon")
 	footer.Text = if bar then coins .. "   ·   " .. levelText .. note else coins .. note
 end
 
@@ -605,7 +600,7 @@ end
 
 function ShopController.Init()
 	-- Кнопка «Магазин» в колонке меню HUD v2 (третья, под «Защитой»); у ученика её нет до конца обучения.
-	hudButton = MenuHud.Add("Shop", "Магазин", "green", 3, toggle, { icon = "Shop" })
+	hudButton = MenuHud.Add("Shop", "Shop", "green", 3, toggle, { icon = "Shop" })
 	updateHud()
 	Remotes.Get(Remotes.Names.LovibumsChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) ~= "table" then

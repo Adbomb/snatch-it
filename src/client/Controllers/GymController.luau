@@ -14,6 +14,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
@@ -53,19 +54,19 @@ local function refresh(sign: Sign)
 	sign.line.TextColor3 = UITokens.Colors.TextOnColor
 	sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
 	if not owner or owner == 0 or level == 0 then
-		sign.title.Text = ""
-		sign.line.Text = ""
+		Loc.Set(sign.title, "")
+		Loc.Set(sign.line, "")
 	elseif not mine then
-		sign.title.Text = ("Гантель игрока %s"):format(tostring(plot:GetAttribute("OwnerName") or ""))
-		sign.line.Text = ("Уровень %d: %s"):format(level, Dumbbell.Names[level] or "")
+		Loc.Set(sign.title, Loc.Msg("Gym.DumbbellOf", tostring(plot:GetAttribute("OwnerName") or "")))
+		Loc.Set(sign.line, Loc.Msg("Gym.LevelName", level, Loc.Name(Dumbbell.Names[level] or "")))
 	elseif level >= MAX_LEVEL then
-		sign.title.Text = "Улучшение"
-		sign.line.Text = "МАКСИМУМ"
+		Loc.Set(sign.title, "Upgrade")
+		Loc.Set(sign.line, "MAX")
 		sign.line.TextColor3 = SIGN.Level
 	else
 		local price = Dumbbell.Prices[level]
-		sign.title.Text = "Улучшение"
-		sign.line.Text = ("Уровень %d > Уровень %d"):format(level, level + 1)
+		Loc.Set(sign.title, "Upgrade")
+		Loc.Set(sign.line, Loc.Msg("Gym.LevelUp", level, level + 1))
 		sign.line.TextColor3 = SIGN.Level
 		sign.buy:SetText("$" .. NumberFormat.Short(price))
 		sign.buy:SetKind(if (player:GetAttribute("Coins") or 0) >= price then "Go" else "Disabled")
@@ -114,7 +115,7 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 		}),
 		robux = UIKit.Button({
 			kind = "Info",
-			text = "Скоро",
+			text = "Soon",
 			textSize = SIGN.ButtonSize,
 			size = UDim2.fromScale(0.36, 0.3),
 			position = UDim2.fromScale(0.6, 0.64),

@@ -6,7 +6,7 @@
 -- время — от вылета по часам сервера), поэтому плавно, без рывков сети; поза руками вперёд с Ловибумом в ладонях
 -- (World/FlightPose), белый след и ник над игроком; на ударе Ловибум выпадает вперёд и недолго лежит. Свой полёт
 -- показывает Controllers/ThrowController.
--- Зависит от LovibumModel, FlightPose, CannonShot, Shared/FlightPath, Config/GameConfig, Config/LovibumRigs, Remotes.
+-- Зависит от LovibumModel, FlightPose, CannonShot, Shared/FlightPath, Config/GameConfig, Config/LovibumRigs, Config/UITokens, Remotes.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
+local UITokens = require(Config:WaitForChild("UITokens"))
 local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local FlightPath = require(Shared:WaitForChild("FlightPath"))
@@ -119,7 +120,7 @@ local function carrierFor(name: string, parent: Instance): BasePart
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.FontFace = Font.fromEnum(Enum.Font.LuckiestGuy)
+	label.FontFace = UITokens.Fonts.Translated -- ник: в нём бывает кириллица (D105)
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.Text = name

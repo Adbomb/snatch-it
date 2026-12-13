@@ -30,7 +30,7 @@ local duckToken = 0
 local function musicGroup(): SoundGroup
 	if not group then
 		local g = Instance.new("SoundGroup")
-		g.Name = "Музыка"
+		g.Name = "Music"
 		g.Volume = 1
 		g.Parent = SoundService
 		group = g

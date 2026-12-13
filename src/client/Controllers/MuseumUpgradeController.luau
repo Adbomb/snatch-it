@@ -11,7 +11,7 @@
 -- Адаптивно, как «Магазин»: размер окна — по экрану (ниже кнопок Roblox), на телефоне масштаб не меньше PhoneScale,
 -- кнопка на касание не ниже MinTouch px; низкое окно — тесная раскладка. В Studio экран подменяют атрибуты игрока
 -- DevViewport и DevTouch.
--- Зависит от Shared/StudUI, Shared/MuseumRules, Shared/DefenseRules, Shared/GameTime, Shared/NumberFormat, Remotes,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/MuseumRules, Shared/DefenseRules, Shared/GameTime, Shared/NumberFormat, Remotes,
 -- Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudIcons.
 
 local GuiService = game:GetService("GuiService")
@@ -22,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local Loc = require(Shared:WaitForChild("Loc"))
 local DefenseRules = require(Shared:WaitForChild("DefenseRules"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
@@ -74,7 +75,7 @@ local status: TextLabel
 local buy: GuiButton
 local hudButton: GuiButton? = nil
 local waitingUntil = 0 -- после «Улучшить» ждём ответа сервера: повторное нажатие не шлём
-local refusal: { text: string, untilTime: number }? = nil -- ответ сервера об отказе (показывается MessageTime секунд)
+local refusal: { text: Loc.Text, untilTime: number }? = nil -- ответ сервера об отказе (показывается MessageTime секунд)
 local shown: { [any]: any } = {} -- что уже показано (тексты и состояния меняются только при изменении)
 
 local function money(n: number): string
@@ -85,10 +86,15 @@ local function hex(color: Color3): string
 	return "#" .. color:ToHex()
 end
 
--- «до N устройств» (родительный падеж: до 1 устройства, до 2…5 устройств).
-local function devices(level: number): string
+-- «up to N devices» (по-русски — родительный падеж: до 1 устройства, до 2…5 устройств); вставка для Loc.Msg.
+local function devices(level: number): any
 	local n = DefenseRules.MaxDevices(GameConfig.Defense, level)
-	return if n == 1 then "до 1 устройства" else ("до %d устройств"):format(n)
+	return if n == 1 then Loc.Name("up to 1 device") else Loc.Msg("Upgrade.UpToDevices", n)
+end
+
+-- Строка по ключу на языке игрока (D105).
+local function tx(key: string, ...: any): string
+	return Loc.Text(Loc.Msg(key, ...))
 end
 
 -- Раскладка под текущий экран (как у «Магазина»).
@@ -284,7 +290,7 @@ local function build()
 	local inset = GuiService:GetGuiInset().Y
 	win = UI.Window(screen, {
 		Size = profile.window,
-		Title = "Улучшение музея",
+		Title = "Museum Upgrade",
 		Header = T.Header,
 		Icon = HudIcons.Get("Museum"),
 		TitleWidth = math.min(620, profile.window.X - 180),
@@ -332,7 +338,7 @@ local function build()
 		Theme = "green",
 		Size = b,
 		Position = UDim2.fromOffset(W - pad - b.X / 2, bottomY + b.Y / 2),
-		Text = "Улучшить",
+		Text = "Upgrade",
 		TextSize = if compact then 26 else 30,
 		ZIndex = 7,
 	})
@@ -417,15 +423,15 @@ render = function()
 
 	-- карточка «Сейчас»
 	local current = cards.current
-	set(current.caption, "Text", "СЕЙЧАС")
-	set(current.level, "Text", ("Уровень %d"):format(level))
-	set(current.levelShadow, "Text", ("Уровень %d"):format(level))
+	set(current.caption, "Text", "NOW")
+	set(current.level, "Text", tx("Upgrade.Level", level))
+	set(current.levelShadow, "Text", tx("Upgrade.Level", level))
 	setIcon(current, "Museum")
-	set(current.lines[1], "Text", ("Мест: %d из %d"):format(slots, MAX_SLOTS))
-	set(current.lines[2], "Text", "Защита: " .. devices(level))
+	set(current.lines[1], "Text", tx("Upgrade.SpotsOf", slots, MAX_SLOTS))
+	set(current.lines[2], "Text", tx("Upgrade.Defense", devices(level)))
 	local galleries = MuseumLayoutB.BalconyLevel -- D101: второй этаж музея Б
-	local noGalleries = ("Балкон — с уровня %d"):format(galleries)
-	set(current.lines[3], "Text", if level >= galleries then "Балкон открыт" else noGalleries)
+	local noGalleries = tx("Upgrade.BalconyFrom", galleries)
+	set(current.lines[3], "Text", if level >= galleries then "Balcony open" else noGalleries)
 
 	-- карточка «После улучшения» (или «Максимум»)
 	local after = cards.next
@@ -435,45 +441,41 @@ render = function()
 	set(arrow, "Image", (HudIcons.Get(if locked then "Lock" else "Upgrade")))
 	set(arrow, "Rotation", if locked then T.Tilt else 90)
 	setIcon(after, if isMax then "Trophy" else "MuseumNext")
-	set(after.levelShadow, "Text", ("Уровень %d"):format(nextLevel))
+	set(after.levelShadow, "Text", tx("Upgrade.Level", nextLevel))
 	if isMax then
-		set(after.caption, "Text", "МАКСИМУМ")
+		set(after.caption, "Text", "MAX")
 		set(after.caption, "TextColor3", T.Max)
-		set(after.level, "Text", ("Уровень %d"):format(MAX_LEVEL))
-		set(after.lines[1], "Text", ("Все %d мест открыты"):format(MAX_SLOTS))
-		set(after.lines[2], "Text", "Защита: " .. devices(MAX_LEVEL))
-		set(after.lines[3], "Text", "Балкон открыт")
+		set(after.level, "Text", tx("Upgrade.Level", MAX_LEVEL))
+		set(after.lines[1], "Text", tx("Upgrade.AllOpen", MAX_SLOTS))
+		set(after.lines[2], "Text", tx("Upgrade.Defense", devices(MAX_LEVEL)))
+		set(after.lines[3], "Text", "Balcony open")
 	else
 		local moreSlots = nextSlots - slots
 		local moreDevices = DefenseRules.MaxDevices(GameConfig.Defense, nextLevel)
 			- DefenseRules.MaxDevices(GameConfig.Defense, level)
-		set(after.caption, "Text", "ПОСЛЕ УЛУЧШЕНИЯ")
+		set(after.caption, "Text", "AFTER UPGRADE")
 		set(after.caption, "TextColor3", T.Next)
-		set(after.level, "Text", ("Уровень %d"):format(nextLevel))
+		set(after.level, "Text", tx("Upgrade.Level", nextLevel))
 		set(
 			after.lines[1],
 			"Text",
 			if moreSlots > 0
-				then ('Мест: %d <font color="%s">(+%d)</font>'):format(nextSlots, nextColor, moreSlots)
-				else ("Мест: %d (столько же)"):format(nextSlots)
+				then tx("Upgrade.SpotsMore", nextSlots, nextColor, moreSlots)
+				else tx("Upgrade.SpotsSame", nextSlots)
 		)
 		set(
 			after.lines[2],
 			"Text",
 			if moreDevices > 0
-				then ('Защита: %s <font color="%s">(+%d)</font>'):format(
-					devices(nextLevel),
-					nextColor,
-					moreDevices
-				)
-				else "Защита: " .. devices(nextLevel)
+				then tx("Upgrade.DefenseMore", devices(nextLevel), nextColor, moreDevices)
+				else tx("Upgrade.Defense", devices(nextLevel))
 		)
 		set(
 			after.lines[3],
 			"Text",
 			if nextLevel == galleries
-				then ('<font color="%s">Откроется балкон</font>'):format(nextColor)
-				elseif nextLevel > galleries then "Балкон открыт"
+				then tx("Upgrade.BalconyOpens", nextColor)
+				elseif nextLevel > galleries then "Balcony open"
 				else noGalleries
 		)
 	end
@@ -490,8 +492,8 @@ render = function()
 		pipsLabel,
 		"Text",
 		if isMax or nextSlots == slots
-			then ("Места: %d из %d"):format(slots, MAX_SLOTS)
-			else ('Места: %d <font color="%s">→ %d</font>'):format(slots, nextColor, nextSlots)
+			then tx("Upgrade.SpotsOf", slots, MAX_SLOTS)
+			else tx("Upgrade.SpotsTo", slots, nextColor, nextSlots)
 	)
 
 	-- цена, состояние и кнопка
@@ -505,51 +507,38 @@ render = function()
 	local good, bad, warn = hex(UI.Colors.Positive), hex(UI.Colors.Danger), hex(T.Warn)
 	local priceLine, statusLine, buttonText, enabled
 	if isMax or not priceValue then
-		priceLine = ('<font color="%s">Музей максимального уровня</font>'):format(hex(T.Max))
-		statusLine = ("Все %d мест открыты — улучшать больше нечего"):format(
-			MAX_SLOTS
-		)
-		buttonText, enabled = "Максимум", false
+		priceLine = tx("Upgrade.MaxLevel", hex(T.Max))
+		statusLine = tx("Upgrade.AllOpenMax", MAX_SLOTS)
+		buttonText, enabled = "Max", false
 	else
-		priceLine = ('Уровень %d — <font color="%s">%s</font>'):format(
-			nextLevel,
-			if code == Codes.Coins then bad else good,
-			money(priceValue)
-		)
+		priceLine = tx("Upgrade.PriceLine", nextLevel, if code == Codes.Coins then bad else good, money(priceValue))
 		if code == Codes.Locked then
 			-- коротко, в одну строку: что идёт и когда откроется (полную причину сервер пишет в уведомлении)
 			local left = if unlockAt then math.max(unlockAt - now, 0) else 0
 			local phase = GameTime.At(now).phase
 			local why = if phase == "Preparation"
-				then "Подготовка к Судной ночи"
-				elseif phase == "DoomNight" then "Идёт Судная ночь"
-				else "Судная ночь закончилась"
-			statusLine = ('<font color="%s">%s</font> · откроется через %s'):format(
-				warn,
-				why,
-				Motion.Duration(math.ceil(left))
-			)
-			buttonText, enabled = "Закрыто", false
+				then "Raid Night Prep"
+				elseif phase == "DoomNight" then "Raid Night is on!"
+				else "Raid Night is over"
+			statusLine = tx("Upgrade.OpensIn", warn, Loc.Name(why), Motion.Duration(math.ceil(left)))
+			buttonText, enabled = "Closed", false
 		elseif code == Codes.Coins then
-			statusLine = ('Не хватает <font color="%s">%s</font> · у вас %s'):format(
-				bad,
-				money(priceValue - coins),
-				money(coins)
-			)
-			buttonText, enabled = "Не хватает", false
+			statusLine = tx("Upgrade.Short", bad, money(priceValue - coins), money(coins))
+			buttonText, enabled = "Not enough", false
 		elseif code ~= nil then
-			statusLine = MuseumRules.Texts[code] or ""
-			buttonText, enabled = "Улучшить", false
+			statusLine = Loc.Tr(MuseumRules.Texts[code] or "")
+			buttonText, enabled = "Upgrade", false
 		else
-			statusLine = ('У вас: <font color="%s">%s</font> — хватает'):format(good, money(coins))
-			buttonText, enabled = "Улучшить", true
+			statusLine = tx("Upgrade.Enough", good, money(coins))
+			buttonText, enabled = "Upgrade", true
 		end
 	end
 	if waiting then
 		buttonText, enabled = "…", false
 	end
 	if note then
-		statusLine = ('<font color="%s">%s</font>'):format(bad, note.text) -- ответ сервера важнее расчёта окна
+		-- ответ сервера важнее расчёта окна (D105: сервер шлёт текст или Loc.Msg — собираем на языке игрока)
+		statusLine = ('<font color="%s">%s</font>'):format(bad, Loc.Text(note.text))
 	end
 	set(price, "Text", priceLine)
 	set(status, "Text", statusLine)
@@ -606,7 +595,7 @@ end
 
 function MuseumUpgradeController.Init()
 	-- Кнопка «Музей» в колонке меню HUD v2 (четвёртая, под «Магазином»); у ученика её нет до конца обучения.
-	hudButton = MenuHud.Add("Museum", "Музей", "orange", 4, toggle, { icon = "Museum" })
+	hudButton = MenuHud.Add("Museum", "Museum", "orange", 4, toggle, { icon = "Museum" })
 	updateHud()
 	player:GetAttributeChangedSignal("Tutorial"):Connect(updateHud)
 	Remotes.Get(Remotes.Names.MuseumUpgradeResult).OnClientEvent:Connect(function(payload)
@@ -617,9 +606,9 @@ function MuseumUpgradeController.Init()
 		if payload.ok then
 			refusal = nil
 			if isOpen() then
-				Motion.Float(buy, ("Уровень %s!"):format(tostring(payload.level)), UI.Colors.FloatSuccess)
+				Motion.Float(buy, tx("Upgrade.LevelUp", tostring(payload.level)), UI.Colors.FloatSuccess)
 			end
-		elseif payload.code ~= Codes.Stale and type(payload.message) == "string" then
+		elseif payload.code ~= Codes.Stale and (type(payload.message) == "string" or Loc.IsMsg(payload.message)) then
 			refusal = { text = payload.message, untilTime = os.clock() + T.MessageTime }
 			if isOpen() then
 				Motion.Shake(buy)

@@ -158,7 +158,7 @@ function CarryController.Init()
 		Size = T.Button,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Text = "Бросить",
+		Text = "Drop",
 		FixedTextSize = T.ButtonText,
 	})
 	Motion.BindButton(dropButton, 1.05, nil, function()

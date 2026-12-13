@@ -9,13 +9,14 @@
 -- телефоне панель кончается до таймера дня и становится выше (текст не мельче MinText); на низком экране столбик монет
 -- и силы (GymHud, середина высоты) налез бы на панель — пока идёт обучение, он опускается под неё (на ПК и планшете
 -- места хватает — всё на своих местах).
--- Зависит от Shared/StudUI, Remotes, Config/UITokens, UI/HudLayout.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Remotes, Config/UITokens, UI/HudLayout.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
@@ -29,13 +30,17 @@ local player = Players.LocalPlayer
 local TutorialController = {}
 
 local TEXTS = {
-	Intro = "Идите на уровень 1 «Свалка» по жёлтой линии — там ждёт учебное существо",
-	Catch = "Нажмите «Поймать» у существа и бросьте Ловибум жестом вверх. Первое попадание — поймано!",
-	Battle = "Учебный бой с псом: стойте рядом — удары идут сами",
-	Carry = "Несите существо в свой музей и поставьте на свободный постамент",
-	Income = "Отлично! Экспонат на месте — ждём первый доход…",
+	Intro = "Follow the yellow line to level 1, Junkyard — a practice creature is waiting there",
+	Catch = "Tap “Catch” by the creature and swipe the Catchaboom up — one hit and it's yours!",
+	Battle = "Practice fight with the dog: stay close — you hit automatically",
+	Carry = "Carry the creature to your museum and put it on an empty pedestal",
+	Income = "Great! Your exhibit is in place — now wait for your first coins…",
 }
 local ORDER = { Intro = 1, Catch = 2, Battle = 3, Carry = 4, Income = 5 }
+local STEPS = 0 -- шагов в ORDER («шаг N из 5»)
+for _ in ORDER do
+	STEPS += 1
+end
 
 local gui: ScreenGui
 local panel: Frame
@@ -127,9 +132,12 @@ local function refresh()
 	end
 	local text = if useGuide then g.text else TEXTS[step]
 	local target = if useGuide then g.target else last.target
-	title.Text = if useGuide
-		then ("Обучение · шаг %d из %d"):format(g.index, g.total or 5)
-		else ("Обучение · шаг %d из 5"):format(ORDER[step])
+	Loc.Set(
+		title,
+		if useGuide
+			then Loc.Msg("Tutorial.StepOf", g.index, g.total or STEPS)
+			else Loc.Msg("Tutorial.StepOf", ORDER[step], STEPS)
+	)
 	-- справа в строке заголовка — «Пропустить» (только мини-обучение)
 	skipButton.Visible = useGuide
 	local room = if useGuide then T.Skip.X + T.SkipGap else 0
@@ -264,7 +272,7 @@ function TutorialController.Init()
 		Theme = "gray",
 		Size = T.Skip,
 		Position = UDim2.new(1, -(T.Skip.X / 2 + 8), 0, 8 + T.TitleText / 2),
-		Text = "Пропустить",
+		Text = "Skip",
 		TextSize = T.SkipText,
 		ZIndex = 7,
 	})

@@ -6,7 +6,7 @@
 -- атрибут Zone у папки зоны). Голограммы (тег Hologram) слегка покачиваются и мерцают — только у этого клиента;
 -- ночью (на карте NightBarrier) надписи уровней гаснут. Теги Spin и Bob — вращение и покачивание украшений магазинов.
 -- Смена зоны — событие ZoneController.Changed, границы пола — ZoneController.Bounds.
--- Зависит от Config/GameConfig, Config/UITokens, Shared/StudUI, Shared/TextCase.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Config/GameConfig, Config/UITokens, Shared/StudUI, Shared/TextCase.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local TextCase = require(Shared:WaitForChild("TextCase"))
@@ -125,7 +126,7 @@ function ZoneController.Show(index: number)
 		degrade.Color = gradient(zone.biome or index) -- цвета плашки — по биому (D86: зона — ступень биома)
 	end
 	parts.emoji.Text = zone.mood or "🙂"
-	local name = TextCase.Upper(zone.name)
+	local name = TextCase.Upper(Loc.Tr(zone.name)) -- D105: перевод, потом заглавные
 	parts.title.Text = name
 	parts.shadow.Text = name
 

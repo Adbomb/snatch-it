@@ -6,13 +6,14 @@
 -- (планшет), на ПК — в правом нижнем углу (UI/HudLayout). Касания не перехватывает.
 -- Фазу клиент считает сам той же функцией, что и сервер (Shared/GameTime от общего времени), поэтому таймер верен с
 -- первой секунды, даже при входе посреди цикла.
--- Зависит от Shared/GameTime, Shared/StudUI, Config/UITokens, UI/HudIcons, UI/HudLayout.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/GameTime, Shared/StudUI, Config/UITokens, UI/HudIcons, UI/HudLayout.
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
@@ -32,31 +33,31 @@ local function clock(seconds: number): string
 	return ("%d:%02d"):format(s // 60, s % 60)
 end
 
--- «1 день», «2 дня», «5 дней».
-local function days(n: number): string
+-- «Raid Night in N days»: по-русски три формы (1 день, 2 дня, 5 дней) — ключ по числу (D105).
+local function doomIn(n: number): Loc.Msg
 	local tail, tens = n % 10, n % 100
-	local word = if tail == 1 and tens ~= 11
-		then "день"
-		elseif tail >= 2 and tail <= 4 and (tens < 12 or tens > 14) then "дня"
-		else "дней"
-	return ("%d %s"):format(n, word)
+	local key = if tail == 1 and tens ~= 11
+		then "Time.DoomIn.One"
+		elseif tail >= 2 and tail <= 4 and (tens < 12 or tens > 14) then "Time.DoomIn.Few"
+		else "Time.DoomIn.Many"
+	return Loc.Msg(key, n)
 end
 
 -- Подпись и её цвет: в последний день — предупреждение (D50: было «до Судной ночи: 0 дн.»).
-local function info(state: GameTime.State): (string, Color3)
+local function info(state: GameTime.State): (Loc.Text, Color3)
 	local cfg = UITokens.TimeHud
 	if state.phase == "DoomNight" then
-		return "Кражи разрешены", cfg.Danger
+		return "Heist time!", cfg.Danger
 	elseif state.phase == "Preparation" then
-		return "Расставьте защиту", UI.Colors.White
+		return "Set up your defenses", UI.Colors.White
 	end
 	local left = GameTime.DaysToDoom(state)
 	if left <= 0 then
-		return "Судная ночь — сегодня", cfg.Danger
+		return "Raid Night — today", cfg.Danger
 	elseif left == 1 then
-		return "Судная ночь — завтра", UI.Colors.White
+		return "Raid Night — tomorrow", UI.Colors.White
 	end
-	return "до Судной ночи: " .. days(left), UI.Colors.White
+	return doomIn(left), UI.Colors.White
 end
 
 -- Место блока: правый нижний угол; на касании с маленьким экраном — левее кнопки прыжка (она у самого низа), на
@@ -187,7 +188,9 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 		if state.phase ~= shownPhase or state.startsAt ~= shownStart then
 			shownPhase, shownStart = state.phase, state.startsAt
 			UI.SetGlyph(icon, (HudIcons.Get(state.phase)))
-			infoText.Text, infoText.TextColor3 = info(state)
+			local text, color = info(state)
+			Loc.Set(infoText, text)
+			infoText.TextColor3 = color
 			shownText = ""
 			Motion.PopIn(iconHolder)
 		end

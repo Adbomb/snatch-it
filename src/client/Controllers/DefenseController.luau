@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local Loc = require(Shared:WaitForChild("Loc"))
 local DefenseRules = require(Shared:WaitForChild("DefenseRules"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
@@ -48,7 +49,7 @@ local tabButtons: { [string]: GuiButton } = {}
 local placing: string? = nil
 local ghost: BasePart? = nil
 local ghostSpot: Vector3? = nil
-local ghostReason: string? = "Наведите на пол своего зала"
+local ghostReason: string? = "Point at the floor of your hall"
 local bar: Frame
 local barText: TextLabel
 local placeButton: GuiButton
@@ -145,36 +146,32 @@ local function renderDefense()
 		local price = DefenseRules.Price(cfg, kind, state.level)
 		local owned = state.owned[kind] or 0
 		local installed = state.installed[kind]
-		local where = ""
+		local where: Loc.Text = ""
 		if installed then
 			local spot = installed.spot
 			where = if typeof(spot) == "Vector3"
-				then ' · <font color="#60E87A">стоит в зале</font>'
-				else (' · <font color="#60E87A">стоит: %s</font>'):format(
-					T.SpotNames[spot] or tostring(spot)
-				)
+				then Loc.Msg("Defense.PlacedInHall")
+				else Loc.Msg("Defense.PlacedAt", Loc.Name(T.SpotNames[spot] or tostring(spot)))
 		end
-		local priceText = if price then money(price) else "цена не утверждена"
+		local priceText = if price then money(price) else Loc.Name("price not set")
 		-- D56: устройства этого вида, купленные для музея другого уровня (подробно — строка внизу списка)
 		local old = 0
 		for _, entry in (type(state.stale) == "table" and state.stale[kind]) or {} do
 			old += entry.count
 		end
-		local oldText = if old > 0
-			then (' · <font color="#%s">прежних уровней: %d</font>'):format(T.StaleColor:ToHex(), old)
-			else ""
+		local oldText = if old > 0 then Loc.Msg("Defense.OldCount", T.StaleColor:ToHex(), old) else ""
 		local frame = row(
 			order,
 			DefenseRules.Names[kind],
-			("%s · куплено: %d%s%s"):format(priceText, owned, oldText, where)
+			Loc.Text(Loc.Msg("Defense.OwnedMore", priceText, owned, oldText, where))
 		)
 		-- «Купить» левее мест расстановки: у лазера их два, у остальных — одна кнопка
 		local buyX = if kind == "Laser" then -415 else -255
-		button(frame, "Купить", "cash", buyX, prep and price ~= nil, function()
+		button(frame, "Buy", "cash", buyX, prep and price ~= nil, function()
 			send("BuyDefense", kind)
 		end)
 		if installed then
-			button(frame, "Снять", "red", -95, prep, function()
+			button(frame, "Remove", "red", -95, prep, function()
 				send("Remove", kind)
 			end)
 		elseif kind == "Laser" then
@@ -185,11 +182,11 @@ local function renderDefense()
 				end)
 			end
 		elseif kind == "Door" then
-			button(frame, "На вход", "green", -95, prep and owned > 0, function()
+			button(frame, "At Entrance", "green", -95, prep and owned > 0, function()
 				send("Install", kind, "Entrance")
 			end)
 		else
-			button(frame, "Поставить", "green", -95, prep and owned > 0, function()
+			button(frame, "Place", "green", -95, prep and owned > 0, function()
 				startPlacing(kind)
 			end)
 		end
@@ -201,9 +198,9 @@ local function renderDefense()
 		if type(levels) == "table" and #levels > 0 then
 			local texts = {}
 			for _, entry in levels do
-				table.insert(texts, ("ур. %d ×%d"):format(entry.level, entry.count))
+				table.insert(texts, Loc.Text(Loc.Msg("Defense.LevelCount", entry.level, entry.count)))
 			end
-			table.insert(kept, ("%s — %s"):format(DefenseRules.Names[kind], table.concat(texts, ", ")))
+			table.insert(kept, ("%s — %s"):format(Loc.Tr(DefenseRules.Names[kind]), table.concat(texts, ", ")))
 		end
 	end
 	if #kept > 0 then
@@ -212,24 +209,18 @@ local function renderDefense()
 			Size = UDim2.fromOffset(T.Row.X, T.Row.Y),
 			LayoutOrder = #DefenseRules.Types + 1,
 		})
-		UI.Text(
-			frame,
-			("Прежние уровни музея — на уровень %d не ставятся"):format(
-				state.level
-			),
-			{
-				Name = "Nom",
-				Size = UDim2.fromOffset(T.Row.X - 36, 34),
-				Position = UDim2.fromOffset(18, 28),
-				AnchorPoint = Vector2.new(0, 0.5),
-				AlignX = Enum.TextXAlignment.Left,
-				Max = T.NameText,
-				Min = T.StaleMinText,
-				Color = T.StaleColor,
-				ZIndex = 5,
-			}
-		)
-		UI.Text(frame, table.concat(kept, " · ") .. " · остаются в запасе", {
+		UI.Text(frame, Loc.Text(Loc.Msg("Defense.OldLevels", state.level)), {
+			Name = "Nom",
+			Size = UDim2.fromOffset(T.Row.X - 36, 34),
+			Position = UDim2.fromOffset(18, 28),
+			AnchorPoint = Vector2.new(0, 0.5),
+			AlignX = Enum.TextXAlignment.Left,
+			Max = T.NameText,
+			Min = T.StaleMinText,
+			Color = T.StaleColor,
+			ZIndex = 5,
+		})
+		UI.Text(frame, Loc.Text(Loc.Msg("Defense.KeptInStock", table.concat(kept, " · "))), {
 			Name = "Infos",
 			Font = "Bold",
 			Size = UDim2.fromOffset(T.Row.X - 36, 28),
@@ -250,10 +241,10 @@ local function renderHack()
 		local have = state.hacks["L" .. level] or 0
 		local frame = row(
 			level,
-			("Взлом музея ур. %d"):format(level),
-			("%s · есть: %d"):format(money(DefenseRules.HackPrice(cfg, level)), have)
+			Loc.Text(Loc.Msg("Defense.LockpickName", level)),
+			Loc.Text(Loc.Msg("Defense.Owned", money(DefenseRules.HackPrice(cfg, level)), have))
 		)
-		button(frame, "Купить", "cash", -95, day, function()
+		button(frame, "Buy", "cash", -95, day, function()
 			send("BuyHack", level)
 		end)
 	end
@@ -271,17 +262,12 @@ local function render()
 	local phase = currentPhase()
 	local hint = if tab == "Hack"
 		then (if phase == "Day"
-			then "Устройства взлома покупают заранее, днём"
-			else "Сейчас не день: купить взлом нельзя")
-		elseif phase == "Preparation" then "Подготовка: покупайте и ставьте защиту"
-		else "Защиту покупают и ставят только в подготовку к Судной ночи"
+			then "Lockpicks are bought ahead of time, during the day"
+			else "It's not daytime — you can't buy lockpicks now")
+		elseif phase == "Preparation" then "Prep Time: buy and place your defenses"
+		else "You can buy and place defenses only during Prep Time"
 	info.Text = hint
-	counter.Text = ('Музей ур. %d · устройств: <font color="%s">%d/%d</font>'):format(
-		state.level or 1,
-		UI.Colors.HighlightHex,
-		count,
-		state.max
-	)
+	Loc.Set(counter, Loc.Msg("Defense.Counter", state.level or 1, UI.Colors.HighlightHex, count, state.max))
 	for name, b in tabButtons do
 		UI.Recolor(b, if name == tab then "red" else "gray")
 	end
@@ -311,7 +297,7 @@ local function stopPlacing()
 		ghost:Destroy()
 		ghost = nil
 	end
-	resetBar("Наведите на пол своего зала")
+	resetBar("Point at the floor of your hall")
 	bar.Visible = false
 	player:SetAttribute("PlacingDefense", nil)
 end
@@ -384,7 +370,7 @@ local function updateGhost()
 	params.FilterDescendantsInstances = { ghost, player.Character :: Instance }
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * 300, params)
 	if not hit then
-		resetBar("Наведите на пол своего зала")
+		resetBar("Point at the floor of your hall")
 		return
 	end
 	local spot = origin:PointToObjectSpace(hit.Position)
@@ -395,7 +381,7 @@ local function updateGhost()
 	local size = ghost.Size
 	ghost.CFrame = origin * CFrame.new(spot + Vector3.new(0, size.Y / 2, 0))
 	ghost.Color = if ghostReason then T.GhostBad else T.GhostOk
-	barText.Text = ghostReason or ("%s: можно поставить здесь"):format(DefenseRules.Names[kind])
+	Loc.Set(barText, ghostReason or Loc.Msg("Defense.CanPlaceHere", Loc.Name(DefenseRules.Names[kind])))
 	barText.TextColor3 = if ghostReason then UI.Colors.Danger else UI.Colors.Positive
 	UI.SetDisabled(placeButton, ghostReason ~= nil)
 end
@@ -423,7 +409,7 @@ startPlacing = function(kind: string)
 	part.Size = T.Ghost[kind]
 	part.Parent = workspace
 	ghost = part
-	resetBar("Наведите на пол своего зала")
+	resetBar("Point at the floor of your hall")
 	bar.Visible = true
 	player:SetAttribute("PlacingDefense", true)
 	updateGhost()
@@ -459,7 +445,7 @@ local function buildBar()
 		Theme = "green",
 		Size = T.Button,
 		Position = UDim2.new(0.5, -90, 1, -40),
-		Text = "Поставить",
+		Text = "Place",
 		TextSize = 22,
 		ZIndex = 6,
 	})
@@ -469,7 +455,7 @@ local function buildBar()
 		Theme = "gray",
 		Size = T.Button,
 		Position = UDim2.new(0.5, 90, 1, -40),
-		Text = "Отмена",
+		Text = "Cancel",
 		TextSize = 22,
 		ZIndex = 6,
 	})
@@ -507,7 +493,7 @@ local function build()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	win = UI.Window(gui, {
 		Size = size,
-		Title = "Защита музея",
+		Title = "Museum Defense",
 		Header = T.Header,
 		Icon = HudIcons.Get("Defense"), -- та же иконка, что у кнопки меню
 		TitleWidth = 560,
@@ -542,7 +528,7 @@ local function build()
 		Rich = true,
 		ZIndex = 4,
 	})
-	for i, entry in { { "Defense", "Защита" }, { "Hack", "Взлом" } } do
+	for i, entry in { { "Defense", "Defense" }, { "Hack", "Break-in" } } do
 		local b = UI.Button(corps, {
 			Name = "Onglet",
 			Style = "Chunky",
@@ -586,7 +572,7 @@ end
 
 -- Кнопка «Защита» в колонке меню HUD v2 (UI/MenuHud: справа, щит), под «Инвентарём».
 local function buildHud()
-	MenuHud.Add("Defense", "Защита", "red", 2, function()
+	MenuHud.Add("Defense", "Defense", "red", 2, function()
 		if menu.IsOpen then
 			menu.Close()
 		else
