@@ -99,7 +99,6 @@ KEYS = {
     585: "Theft.ThiefTook",
     589: "Theft.Snatched",
     590: "Theft.Robbed",
-    597: "Theft.LootBack",
     644: "Theft.RetryIn",
     652: "Catch.MaxOfKind",
     663: "Defense.NoRoom",
@@ -123,6 +122,8 @@ EXTRA = [
 FIX = {
     421: ("soon", "скоро"),
     422: ("Catchabooms of this level — soon", "Ловибумы этого уровня — скоро"),
+    # причина возврата — служебная (журнал, русская): игроку без неё
+    597: ("The loot went back to its owner", "Добыча вернулась владельцу"),
 }
 
 # Одинаковый en у разных русских строк: какой русский взять.

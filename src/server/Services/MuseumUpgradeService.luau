@@ -7,7 +7,7 @@
 -- (здание и открытые места — PlotService.ShowLevel; атрибуты, инвентарь, защита) → сохранение. Между проверками и
 -- записью нет yield. Предметы, их места и доход не меняются: 20 постаментов стоят на участке с самого начала, у
 -- нового уровня открываются следующие места.
--- Зависит от DataService, PlotService, InventoryService, DefenseService, Shared/MuseumRules, Shared/GameTime,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PlotService, InventoryService, DefenseService, Shared/MuseumRules, Shared/GameTime,
 -- Shared/NumberFormat, Util/RateLimiter, Util/Notify, Util/Log, Remotes, GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +18,7 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local DefenseService = require(Server.Services.DefenseService)
@@ -33,7 +34,7 @@ local limiter = RateLimiter.new(GameConfig.RateLimits.MuseumUpgrade)
 local MuseumUpgradeService = {}
 
 -- Ответ окну: получилось ли, почему нет и что в профиле сейчас (уровень, места, монеты).
-local function answer(player: any, ok: boolean, code: string?, message: string?)
+local function answer(player: any, ok: boolean, code: string?, message: Loc.Text?)
 	local data = DataService.GetData(player)
 	local level = MuseumRules.Level(GameConfig, data and data.museumLevel)
 	Remotes.FireClient(Remotes.Names.MuseumUpgradeResult, player, {
@@ -47,7 +48,7 @@ local function answer(player: any, ok: boolean, code: string?, message: string?)
 end
 
 -- Отказ: уведомление игроку (если есть что сказать) и ответ окну.
-local function refuse(player: any, code: string, message: string?)
+local function refuse(player: any, code: string, message: Loc.Text?)
 	if message then
 		Notify.Send(player, message, "Stop")
 	end
@@ -106,15 +107,12 @@ local function upgrade(player: any, requested: any)
 	local lock = GameTime.UpgradeLock(GameTime.Now())
 	local code = MuseumRules.Check(GameConfig, level, data.coins, lock)
 	if code then
-		local message = MuseumRules.Texts[code]
+		local message: Loc.Text? = MuseumRules.Texts[code]
 		if code == Codes.Locked then
 			message = lock
 		elseif code == Codes.Coins then
 			local price = MuseumRules.Price(GameConfig, level) :: number
-			message = ("Не хватает монет: уровень %d стоит $%s"):format(
-				level + 1,
-				NumberFormat.Short(price)
-			)
+			message = Loc.Msg("Upgrade.NeedCoins", level + 1, NumberFormat.Short(price))
 		end
 		refuse(player, code, message)
 		return
@@ -137,7 +135,7 @@ local function upgrade(player: any, requested: any)
 			slots
 		)
 	)
-	Notify.Send(player, ("Музей улучшен: уровень %d, мест %d"):format(level + 1, slots), "Go")
+	Notify.Send(player, Loc.Msg("Upgrade.Done", level + 1, slots), "Go")
 	answer(player, true, nil, nil)
 end
 

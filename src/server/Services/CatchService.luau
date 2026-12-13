@@ -15,7 +15,7 @@
 -- нокаут, бездействие, сторож) — существо убегает и возвращается, босс сразу свободен, у игрока — личная пауза
 -- FailPause у этого босса. Учебная поимка (TutorialService) — личное существо: броски бесплатные, первое попадание —
 -- захват, без паузы и лимита, ночь не прерывает.
--- Зависит от BattleService, BossService, BossLootService, DataService, ItemRegistry, ShopService, TimeService,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, BattleService, BossService, BossLootService, DataService, ItemRegistry, ShopService, TimeService,
 -- Shared/CatchRules, Shared/CatchThrow, Shared/CreatureMotion, Shared/GameTime, Shared/TutorialRules, Remotes, Config,
 -- Util/RateLimiter, Util/Notify, Util/Validate, Util/Log.
 
@@ -31,6 +31,7 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local BattleService = require(Server.Services.BattleService)
 local BossLootService = require(Server.Services.BossLootService)
@@ -257,47 +258,47 @@ local function finish(a: Active, reason: string)
 end
 
 -- Отказ начала (сообщение) или nil. Для обычной поимки у босса.
-local function refusal(player: any, boss: number): string?
+local function refusal(player: any, boss: number): Loc.Text?
 	local data = DataService.GetData(player)
 	if not data then
-		return "Профиль ещё не загружен"
+		return "Your save is still loading"
 	end
 	if GameConfig.Throw.OldLoop and TutorialRules.IsActive(data) then -- D103: обучение выключено — не замок
-		return "Сначала пройдите обучение"
+		return "Finish the tutorial first"
 	end
 	if not GameConfig.Throw.OldLoop then -- D75: существ добывают броском с площадки
-		return "Существ теперь добывают броском с площадки"
+		return "Creatures are now caught by launching from the platform"
 	end
 	if active[player] then
-		return "Вы уже ловите"
+		return "You're already catching"
 	end
 	if GameTime.IsNight(TimeService.Current().phase) then
-		return "Ночью коридор закрыт"
+		return "The corridor is closed at night"
 	end
 	if not BossService.Get(boss) and not BossLootService.FreeTakeAllowed() then
-		return "У этого босса пока нет боя"
+		return "This boss has no fight yet"
 	end
 	if byBoss[boss] then
-		return ("Босс занят: ловит %s"):format(byBoss[boss].player.Name)
+		return Loc.Msg("Catch.BossBusy", byBoss[boss].player.Name)
 	end
 	if BattleService.Busy(boss) or not BossLootService.IsOpen(boss) then
-		return "Босс занят: дождитесь конца боя"
+		return "The boss is busy — wait for the fight to end"
 	end
 	local left = CatchRules.PauseLeft(pauses, player.UserId, boss, now())
 	if left > 0 then
-		return ("Существа этого босса насторожены: ещё %d с"):format(math.ceil(left))
+		return Loc.Msg("Catch.OnAlert", math.ceil(left))
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Руки заняты — сначала бросьте предмет (G)"
+		return "Your hands are full — drop the item first (G)"
 	end
 	if BattleService.InBattle(player) then
-		return "Вы в бою"
+		return "You're in a fight"
 	end
 	if player:GetAttribute("Knocked") then
-		return "Вы в нокауте"
+		return "You're knocked out"
 	end
 	if CatchRules.StockOfLevel(DataService.Lovibums(player), boss) < 1 then
-		return ("Нужен Ловибум уровня %d — купите в «Магазине»"):format(boss)
+		return Loc.Msg("Catch.NeedLevel", boss)
 	end
 	return nil
 end
@@ -343,7 +344,7 @@ local function start(player: any, target: Target): Active?
 	local t = now()
 	local here = centerAt(target, t)
 	if (root.Position - here).Magnitude > G.PromptDistance + GameConfig.DistanceTolerance + target.params.radius then
-		Notify.Send(player, "Подойдите ближе", "Stop")
+		Notify.Send(player, "Come closer", "Stop")
 		return nil
 	end
 	-- лицом к ловящему (в осях места): поворот вокруг вертикали
@@ -406,11 +407,11 @@ function CatchService.Begin(player: any, boss: number, slot: number): boolean
 	end
 	local target = slotTarget(boss, slot)
 	if not target then
-		Notify.Send(player, "Здесь уже пусто", "Stop")
+		Notify.Send(player, "Nothing left here", "Stop")
 		return false
 	end
 	if not BossLootService.Reserve(boss, slot, player) then
-		Notify.Send(player, "Это существо уже ловят", "Stop")
+		Notify.Send(player, "Someone is already catching this creature", "Stop")
 		return false
 	end
 	BossLootService.SetOpen(boss, false)
@@ -447,7 +448,7 @@ local function onThrow(player: any, kind: any, gesture: any, release: any)
 	local stock = if s.tutorial then 0 else CatchRules.Stock(DataService.Lovibums(player), target.boss, kind)
 	local reason = CatchRules.CheckThrow(s, t, kind, stock, release)
 	if reason then
-		if reason ~= "Подождите" then
+		if reason ~= "Wait" then
 			Notify.Send(player, reason, "Stop")
 		end
 		sendState(a, player)
@@ -456,7 +457,7 @@ local function onThrow(player: any, kind: any, gesture: any, release: any)
 	-- сначала Ловибум списан (D55: до результата), потом попадание и шанс
 	if not s.tutorial then
 		if not DataService.SpendLovibum(player, target.boss, kind) then
-			Notify.Send(player, "Ловибумы этого вида кончились", "Stop")
+			Notify.Send(player, "You're out of Catchabooms of this kind", "Stop")
 			sendState(a, player)
 			return
 		end

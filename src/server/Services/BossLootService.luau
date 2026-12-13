@@ -93,7 +93,7 @@ local tryTake: (Player, Slot) -> ()
 local function addPrompt(part: BasePart, entry: Slot)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TakePrompt"
-	prompt.ActionText = "Поймать" -- D55: мини-игра «Ловибум», после поимки — бой
+	prompt.ActionText = "Catch" -- D55: мини-игра «Ловибум», после поимки — бой
 	prompt.ObjectText = Items[part:GetAttribute("ItemId") :: string].displayName
 	prompt.HoldDuration = GameConfig.Catch.Game.PromptHold
 	prompt.MaxActivationDistance = GameConfig.Catch.Game.PromptDistance
@@ -197,7 +197,7 @@ tryTake = function(player: Player, entry: Slot)
 		return
 	end
 	if closed[entry.boss] then
-		Notify.Send(player, "Босс занят: дождитесь конца боя", "Stop")
+		Notify.Send(player, "The boss is busy — wait for the fight to end", "Stop")
 		return
 	end
 	local hook = BossLootService.OnTakeRequest
@@ -205,14 +205,14 @@ tryTake = function(player: Player, entry: Slot)
 		return
 	end
 	if not BossLootService.FreeTakeAllowed() then
-		Notify.Send(player, "Чтобы забрать предмет, победите босса", "Stop")
+		Notify.Send(player, "Beat the boss to take the item", "Stop")
 		return
 	end
 	if GameTime.IsNight(TimeService.Current().phase) then
 		return
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		Notify.Send(player, "Руки заняты — сначала бросьте предмет (G)", "Stop")
+		Notify.Send(player, "Your hands are full — drop the item first (G)", "Stop")
 		return
 	end
 	if not Validate.IsNear(player, item.part.Position, GameConfig.Bosses.TakeDistance) then

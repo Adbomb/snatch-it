@@ -563,7 +563,7 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,You lost — the loot went back to its owner,,,Вы проиграли — добыча вернулась владельцу
 ,The museum owner left — the loot vanished,,,Хозяин музея ушёл — добыча исчезла
 ,exhibit,,,экспонат
-Theft.LootBack,The loot went back to its owner ({1}),,,Добыча вернулась владельцу ({1})
+,The loot went back to its owner,,,Добыча вернулась владельцу
 ,You're still in flight,,,Вы ещё в полёте
 ,The launch track is closed at night,,,Ночью трасса закрыта
 ,Finish catching first,,,Сначала закончите поимку

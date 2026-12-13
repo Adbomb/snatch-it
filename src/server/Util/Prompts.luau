@@ -2,12 +2,13 @@
 -- Клиент по тегу и Action решает, какие показать; сервер в каждом Triggered сам проверяет всё заново.
 -- Клавиша E — действие; BindHold — удержание (кража, взлом). Поворот, перестановка и «Снять» — в окне «Инвентарь»
 -- (D104), подсказок хозяину на занятом постаменте нет.
--- Зависит от CollectionService, Config/GameConfig.
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, CollectionService, Config/GameConfig.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 
 local Prompts = {}
 
@@ -71,13 +72,13 @@ Prompts.Actions = {
 	},
 } :: { [string]: ActionSpec }
 
-function Prompts.Create(parent: BasePart, action: string, objectText: string, distance: number): ProximityPrompt
+function Prompts.Create(parent: BasePart, action: string, objectText: Loc.Text, distance: number): ProximityPrompt
 	local spec = Prompts.Actions[action]
 	assert(spec, "Неизвестное действие подсказки: " .. tostring(action))
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = action .. "Prompt"
 	prompt.ActionText = spec.text
-	prompt.ObjectText = objectText
+	Loc.Set(prompt, objectText) -- D105: со вставкой — клиент соберёт на своём языке (LocLabelController)
 	prompt.KeyboardKeyCode = spec.key
 	prompt.GamepadKeyCode = spec.gamepadKey
 	prompt.UIOffset = spec.offset

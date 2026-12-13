@@ -4,9 +4,11 @@
 -- VaultService, ShopService и TutorialService (D55), SettingsService (D80), RoofBossService (D101), GuideService (D104),
 -- Util/Notify, Util/Log.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Server = ServerScriptService.Server
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local GymService = require(Server.Services.GymService)
@@ -36,9 +38,7 @@ local PlayerSession = {}
 function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	local plot = PlotService.Assign(player)
 	if not plot then
-		player:Kick(
-			"На сервере нет свободного музея. Зайдите на другой сервер."
-		)
+		player:Kick("No free museum on this server — try another one")
 		return false
 	end
 	VaultService.OnPlotAssigned(player) -- свой барьер хранилища пропускает (D48-C)
@@ -48,7 +48,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	local data = DataService.GetData(player)
 	if not data then
 		-- сессию перехватили сразу после загрузки: без профиля играть нельзя (участок освободит выход)
-		player:Kick("Сохранение открыто на другом сервере. Перезайдите.")
+		player:Kick("Your save is open on another server — please rejoin")
 		return false
 	end
 	if options and options.mock and options.veteran and data.tutorial and data.tutorial.step == "Intro" then
@@ -66,12 +66,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	SettingsService.Sync(player) -- «Меньше вспышек» и «Меньше тряски» — атрибутами игрока (D80)
 	TutorialService.OnPlayerLoaded(player) -- обязательное обучение новичка (D55)
 	GuideService.OnPlayerLoaded(player, options and options.veteran) -- мини-обучение нового цикла (D104)
-	Notify.Send(
-		player,
-		("Ваш музей — участок %d (ищите табличку со своим именем)"):format(
-			plot.index
-		)
-	)
+	Notify.Send(player, Loc.Msg("Session.YourPlot", plot.index))
 	return true
 end
 

@@ -11,7 +11,7 @@
 -- Порядок как в правке 1.1: все проверки → в одном блоке без yield запись профиля и переход в ItemRegistry; реестр
 -- отказал — запись профиля откатывается. Владельцу шлётся весь инвентарь (InventoryChanged), а для превью в окне
 -- сервер держит в ReplicatedStorage.ItemPreviews по одной копии каждого предмета из инвентарей (без подписей и логики).
--- Зависит от ItemRegistry, CarryService, DataService, MuseumService, PlotService, Util/*, Remotes, Config.
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, MuseumService, PlotService, Util/*, Remotes, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +22,7 @@ local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local IncomeService = require(ServerScriptService.Server.Services.IncomeService)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
@@ -88,12 +89,12 @@ end
 -- Общие проверки: свой участок, профиль загружен. Возвращает данные профиля или nil.
 local function ownPlotData(player: Player, plot: PlotService.Plot): any
 	if plot.owner ~= player then
-		Notify.Send(player, "Это чужой музей", "Stop")
+		Notify.Send(player, "This isn't your museum", "Stop")
 		return nil
 	end
 	local data = DataService.GetData(player)
 	if not data then
-		Notify.Send(player, "Сохранение ещё загружается, подождите")
+		Notify.Send(player, "Your save is still loading — please wait")
 	end
 	return data
 end
@@ -183,7 +184,7 @@ local function tryStoreCarried(player: Player, plot: PlotService.Plot)
 	end
 	local uid = ItemRegistry.GetCarriedBy(player)
 	if not uid then
-		Notify.Send(player, "Сначала принесите предмет", "Stop")
+		Notify.Send(player, "Bring an item first", "Stop")
 		return
 	end
 	local canStore = InventoryService.CanStore -- D55: учебное существо — только на постамент
@@ -222,20 +223,12 @@ local function tryStoreCarried(player: Player, plot: PlotService.Plot)
 		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
 	})
 	if not recorded then
-		Notify.Send(
-			player,
-			"Не удалось сохранить предмет — он остаётся у вас в руках",
-			"Stop"
-		)
+		Notify.Send(player, "Couldn't save the item — it stays in your hands", "Stop")
 		return
 	end
 	if not ItemRegistry.Transition(uid, "Stored", { owner = player.UserId }) then
 		DataService.RemoveItem(player, uid)
-		Notify.Send(
-			player,
-			"Не удалось убрать предмет — он остаётся у вас в руках",
-			"Stop"
-		)
+		Notify.Send(player, "Couldn't put the item away — it stays in your hands", "Stop")
 		return
 	end
 	local part = CarryService.ReleaseToMuseum(player, uid)
@@ -245,7 +238,7 @@ local function tryStoreCarried(player: Player, plot: PlotService.Plot)
 	DataService.IncrementStat(player, "delivered")
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	Notify.Send(player, ("В инвентаре: %s"):format(nameOf(entry.itemId)), "Go")
+	Notify.Send(player, Loc.Msg("Inventory.Sent", Loc.Name(nameOf(entry.itemId))), "Go")
 end
 
 -- Экспонат с постамента в инвентарь (Displayed → Stored): общая часть подсказки и окна.
@@ -254,7 +247,7 @@ local function removeFromSlot(player: Player, plot: PlotService.Plot, slot: numb
 	local uid = ItemRegistry.GetSlotItem(player.UserId, slot)
 	local entry = uid and ItemRegistry.Get(uid)
 	if not data or not uid or not entry or entry.state ~= "Displayed" then
-		Notify.Send(player, "Постамент пуст", "Stop")
+		Notify.Send(player, "The pedestal is empty", "Stop")
 		return false
 	end
 	local canStore = InventoryService.CanStore -- D55: стартовое до первого дохода остаётся на постаменте
@@ -276,18 +269,18 @@ local function removeFromSlot(player: Player, plot: PlotService.Plot, slot: numb
 		return false
 	end
 	if not DataService.SetItemPlace(player, uid, "storage") then
-		Notify.Send(player, "Не удалось снять экспонат", "Stop")
+		Notify.Send(player, "Couldn't take down the exhibit", "Stop")
 		return false
 	end
 	if not ItemRegistry.Transition(uid, "Stored", { owner = player.UserId }) then
 		DataService.SetItemPlace(player, uid, "slot", slot)
-		Notify.Send(player, "Не удалось снять экспонат", "Stop")
+		Notify.Send(player, "Couldn't take down the exhibit", "Stop")
 		return false
 	end
 	MuseumService.ClearShowcase(plot, slot, entry.part)
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	Notify.Send(player, ("В инвентаре: %s"):format(nameOf(entry.itemId)), "Go")
+	Notify.Send(player, Loc.Msg("Inventory.Sent", Loc.Name(nameOf(entry.itemId))), "Go")
 	return true
 end
 
@@ -316,11 +309,7 @@ local function storedItem(player: Player, data: any, uid: any): any
 	local entry = ItemRegistry.Get(uid)
 	local record = data.items[uid]
 	if record and record.pending ~= nil then
-		Notify.Send(
-			player,
-			"Украденное ещё передаётся — выставить можно чуть позже",
-			"Stop"
-		)
+		Notify.Send(player, "Your loot is still on its way — you can display it in a moment", "Stop")
 		return nil
 	end
 	if
@@ -334,7 +323,7 @@ local function storedItem(player: Player, data: any, uid: any): any
 			"InventoryService",
 			("%s: uid %s не в его инвентаре — отклонено"):format(player.Name, tostring(uid))
 		)
-		Notify.Send(player, "Этого предмета нет в вашем инвентаре", "Stop")
+		Notify.Send(player, "This item isn't in your inventory", "Stop")
 		return nil
 	end
 	return entry
@@ -346,7 +335,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 		return
 	end
 	if ItemRegistry.GetSlotItem(player.UserId, slot) or not DataService.IsSlotFree(player, slot) then
-		Notify.Send(player, "Этот постамент уже занят", "Stop")
+		Notify.Send(player, "This pedestal is taken", "Stop")
 		return
 	end
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
@@ -363,27 +352,19 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	end
 	if not DataService.SetItemPlace(player, uid, "slot", slot) then
 		part:Destroy()
-		Notify.Send(
-			player,
-			"Не удалось выставить предмет — он остаётся в инвентаре",
-			"Stop"
-		)
+		Notify.Send(player, "Couldn't display the item — it stays in your inventory", "Stop")
 		return
 	end
 	if not ItemRegistry.Transition(uid, "Displayed", { owner = player.UserId, slot = slot, part = part }) then
 		DataService.SetItemPlace(player, uid, "storage")
 		part:Destroy()
-		Notify.Send(
-			player,
-			"Не удалось выставить предмет — он остаётся в инвентаре",
-			"Stop"
-		)
+		Notify.Send(player, "Couldn't display the item — it stays in your inventory", "Stop")
 		return
 	end
 	MuseumService.PlaceExhibit(part, plot, slot, data.items[uid].rot or 0)
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	Notify.Send(player, ("Выставлено: %s (постамент %d)"):format(nameOf(entry.itemId), slot), "Go")
+	Notify.Send(player, Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot), "Go")
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 end
 
@@ -414,19 +395,19 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		or oldRecord.slot ~= slot
 	then
 		part:Destroy()
-		Notify.Send(player, "Не удалось заменить экспонат", "Stop")
+		Notify.Send(player, "Couldn't replace the exhibit", "Stop")
 		return
 	end
 	if not DataService.ReplaceInSlot(player, oldUid, uid) then
 		part:Destroy()
-		Notify.Send(player, "Не удалось заменить экспонат", "Stop")
+		Notify.Send(player, "Couldn't replace the exhibit", "Stop")
 		return
 	end
 	local ok, _, oldPart = ItemRegistry.ReplaceSlot(player.UserId, slot, uid, part)
 	if not ok then
 		DataService.ReplaceInSlot(player, uid, oldUid)
 		part:Destroy()
-		Notify.Send(player, "Не удалось заменить экспонат", "Stop")
+		Notify.Send(player, "Couldn't replace the exhibit", "Stop")
 		return
 	end
 	if oldPart then
@@ -437,7 +418,7 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 	InventoryService.Sync(player)
 	Notify.Send(
 		player,
-		("Постамент %d: %s вместо %s"):format(slot, nameOf(entry.itemId), nameOf(old.itemId)),
+		Loc.Msg("Museum.Replaced", slot, Loc.Name(nameOf(entry.itemId)), Loc.Name(nameOf(old.itemId))),
 		"Go"
 	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
@@ -456,19 +437,19 @@ local function sell(player: Player, data: any, uid: any)
 	DataService.RemoveItem(player, uid)
 	if data.items[uid] ~= nil or not DataService.AddCoins(player, price) then
 		data.items[uid] = record
-		Notify.Send(player, "Не удалось продать предмет", "Stop")
+		Notify.Send(player, "Couldn't sell the item", "Stop")
 		return
 	end
 	if not ItemRegistry.Unload(uid) then
 		data.items[uid] = record
 		DataService.AddCoins(player, -price)
-		Notify.Send(player, "Не удалось продать предмет", "Stop")
+		Notify.Send(player, "Couldn't sell the item", "Stop")
 		return
 	end
 	player:SetAttribute("Coins", data.coins)
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	Notify.Send(player, ("Продано: %s — +%d"):format(nameOf(entry.itemId), price), "Go")
+	Notify.Send(player, Loc.Msg("Inventory.Sold", Loc.Name(nameOf(entry.itemId)), price), "Go")
 end
 
 local function tryAction(player: Player, action: any, uid: any, slot: any)
@@ -518,7 +499,7 @@ local function tryAction(player: Player, action: any, uid: any, slot: any)
 	if action == "Remove" then
 		local entry = ItemRegistry.Get(uid)
 		if not entry or entry.state ~= "Displayed" or entry.owner ~= player.UserId or not entry.slot then
-			Notify.Send(player, "Этот предмет не выставлен в вашем музее", "Stop")
+			Notify.Send(player, "This item isn't on display in your museum", "Stop")
 			return
 		end
 		removeFromSlot(player, plot, entry.slot)
@@ -546,14 +527,14 @@ function InventoryService.Init()
 		folder.Parent = ReplicatedStorage
 	end
 	for _, plot in PlotService.GetPlots() do
-		Prompts.Create(plot.chest, "ChestStore", "Сундук", GameConfig.Museum.ChestDistance).Triggered
+		Prompts.Create(plot.chest, "ChestStore", "Chest", GameConfig.Museum.ChestDistance).Triggered
 			:Connect(function(player)
 				tryStoreCarried(player, plot)
 			end)
 		for slot, showcase in plot.showcases do
 			-- «Выставить из инвентаря» открывает окно на клиенте; на сервер приходит InventoryAction. Подсказки
 			-- «В инвентарь» на занятом постаменте нет (D104): «Снять» — в окне.
-			Prompts.Create(showcase, "FromStorage", "Постамент " .. slot, GameConfig.Museum.DisplayDistance)
+			Prompts.Create(showcase, "FromStorage", Loc.Msg("Museum.Pedestal", slot), GameConfig.Museum.DisplayDistance)
 		end
 	end
 	Remotes.Get(Remotes.Names.InventoryAction).OnServerEvent:Connect(tryAction)

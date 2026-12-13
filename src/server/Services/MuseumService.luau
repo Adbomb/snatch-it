@@ -4,7 +4,7 @@
 -- но каждый обработчик на сервере сам проверяет владельца, состояние и (у подсказок) расстояние.
 -- Над экспонатом — его доход «+X/сек» (IncomeService.Label). Правило фаз D46 (ExhibitsUnlocked): в подготовку, Судную
 -- ночь и 10 с доставки выставлять и переставлять нельзя, поворот — можно.
--- Зависит от ItemRegistry, CarryService, DataService, IncomeService, PlotService, Shared/GameTime, Util/*, Config.
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService, Shared/GameTime, Util/*, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +25,7 @@ local Notify = require(ServerScriptService.Server.Util.Notify)
 local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
 local Prompts = require(ServerScriptService.Server.Util.Prompts)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 
@@ -132,12 +133,12 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		return
 	end
 	if plot.owner ~= player then
-		Notify.Send(player, "Это чужой музей", "Stop")
+		Notify.Send(player, "This isn't your museum", "Stop")
 		return
 	end
 	local data = DataService.GetData(player)
 	if not data then
-		Notify.Send(player, "Сохранение ещё загружается, подождите")
+		Notify.Send(player, "Your save is still loading — please wait")
 		return
 	end
 	if slot > slotCount(data.museumLevel) then
@@ -151,11 +152,11 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	end
 	local uid = ItemRegistry.GetCarriedBy(player)
 	if not uid then
-		Notify.Send(player, "Сначала принесите предмет", "Stop")
+		Notify.Send(player, "Bring an item first", "Stop")
 		return
 	end
 	if ItemRegistry.GetSlotItem(player.UserId, slot) or not DataService.IsSlotFree(player, slot) then
-		Notify.Send(player, "Эта витрина уже занята", "Stop")
+		Notify.Send(player, "This pedestal is taken", "Stop")
 		return
 	end
 	if DataService.HasItem(player, uid) then
@@ -183,20 +184,12 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
 	})
 	if not recorded then
-		Notify.Send(
-			player,
-			"Не удалось сохранить экспонат — предмет остаётся у вас в руках",
-			"Stop"
-		)
+		Notify.Send(player, "Couldn't save the exhibit — the item stays in your hands", "Stop")
 		return
 	end
 	if not ItemRegistry.Transition(uid, "Displayed", { owner = player.UserId, slot = slot }) then
 		DataService.RemoveItem(player, uid)
-		Notify.Send(
-			player,
-			"Не удалось выставить предмет — он остаётся у вас в руках",
-			"Stop"
-		)
+		Notify.Send(player, "Couldn't display the item — it stays in your hands", "Stop")
 		return
 	end
 	local onDisplayed = MuseumService.OnDisplayed
@@ -207,11 +200,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	MuseumService.PlaceExhibit(part, plot, slot, 0)
 	DataService.IncrementStat(player, "delivered")
 	DataService.RequestSave(player)
-	Notify.Send(
-		player,
-		("Выставлено: %s (витрина %d)"):format(Items[entry.itemId].displayName, slot),
-		"Go"
-	)
+	Notify.Send(player, Loc.Msg("Museum.Displayed", Loc.Name(Items[entry.itemId].displayName), slot), "Go")
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 	-- D100: момента «редкий этаж встал на место» (D74) больше нет — этажей нет
 end
@@ -227,7 +216,7 @@ local function ownExhibit(player: Player, uid: any): (PlotService.Plot?, number?
 	local data = DataService.GetData(player)
 	local entry = ItemRegistry.Get(uid)
 	if not plot or plot.owner ~= player or not data or not entry or entry.owner ~= player.UserId then
-		Notify.Send(player, "Этот предмет не выставлен в вашем музее", "Stop")
+		Notify.Send(player, "This item isn't on display in your museum", "Stop")
 		return nil, nil, nil
 	end
 	if entry.state ~= "Displayed" then
@@ -266,41 +255,41 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 
 	if not uidB then
 		if not DataService.IsSlotFree(player, toSlot) then
-			Notify.Send(player, "Этот постамент уже занят", "Stop")
+			Notify.Send(player, "This pedestal is taken", "Stop")
 			return
 		end
 		if not DataService.SetItemPlace(player, uid, "slot", toSlot) then
-			Notify.Send(player, "Не удалось переставить экспонат", "Stop")
+			Notify.Send(player, "Couldn't move the exhibit", "Stop")
 			return
 		end
 		if not ItemRegistry.MoveSlot(player.UserId, fromSlot, toSlot) then
 			DataService.SetItemPlace(player, uid, "slot", fromSlot)
-			Notify.Send(player, "Не удалось переставить экспонат", "Stop")
+			Notify.Send(player, "Couldn't move the exhibit", "Stop")
 			return
 		end
 		MuseumService.ClearShowcase(plot, fromSlot, nil)
 		if entryA.part then
 			MuseumService.PlaceExhibit(entryA.part, plot, toSlot, recordA.rot or 0)
 		end
-		Notify.Send(player, ("Переставлено на постамент %d"):format(toSlot), "Go")
+		Notify.Send(player, Loc.Msg("Museum.Moved", toSlot), "Go")
 	else
 		local recordB = data.items[uidB]
 		local entryB = ItemRegistry.Get(uidB)
 		if not recordB or not entryB or recordB.place ~= "slot" or recordB.slot ~= toSlot then
-			Notify.Send(player, "Не удалось поменять экспонаты местами", "Stop")
+			Notify.Send(player, "Couldn't swap the exhibits", "Stop")
 			return
 		end
 		if entryB.state ~= "Displayed" then
-			Notify.Send(player, "Этот экспонат сейчас не на месте", "Stop")
+			Notify.Send(player, "This exhibit isn't in place right now", "Stop")
 			return
 		end
 		if not DataService.SwapItemSlots(player, uid, uidB) then
-			Notify.Send(player, "Не удалось поменять экспонаты местами", "Stop")
+			Notify.Send(player, "Couldn't swap the exhibits", "Stop")
 			return
 		end
 		if not ItemRegistry.SwapSlots(player.UserId, fromSlot, toSlot) then
 			DataService.SwapItemSlots(player, uid, uidB)
-			Notify.Send(player, "Не удалось поменять экспонаты местами", "Stop")
+			Notify.Send(player, "Couldn't swap the exhibits", "Stop")
 			return
 		end
 		if entryA.part then
@@ -309,11 +298,7 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 		if entryB.part then
 			MuseumService.PlaceExhibit(entryB.part, plot, fromSlot, recordB.rot or 0)
 		end
-		Notify.Send(
-			player,
-			("Постаменты %d и %d поменялись экспонатами"):format(fromSlot, toSlot),
-			"Go"
-		)
+		Notify.Send(player, Loc.Msg("Museum.Swapped", fromSlot, toSlot), "Go")
 	end
 	DataService.RequestSave(player)
 end
@@ -343,9 +328,10 @@ function MuseumService.Init()
 	local distance = GameConfig.Museum.DisplayDistance
 	for _, plot in PlotService.GetPlots() do
 		for slot, showcase in plot.showcases do
-			Prompts.Create(showcase, "Display", "Витрина " .. slot, distance).Triggered:Connect(function(player)
-				tryDisplay(player, plot, slot)
-			end)
+			Prompts.Create(showcase, "Display", Loc.Msg("Museum.Pedestal", slot), distance).Triggered
+				:Connect(function(player)
+					tryDisplay(player, plot, slot)
+				end)
 		end
 	end
 end

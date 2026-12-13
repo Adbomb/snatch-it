@@ -183,11 +183,12 @@ function Loc.Raw(label: Instance, text: string)
 	gui.Text = text
 end
 
--- Поставить текст надписи. Клиент: сообщение — уже переведённым текстом (AutoLocalize выключен), строка — как есть
+-- Поставить текст надписи (или подсказки ProximityPrompt — ObjectText). Клиент: сообщение — уже переведённым текстом (AutoLocalize выключен), строка — как есть
 -- с AutoLocalize. Сервер (надпись в мире): сообщение — английский текст + ключ и вставки в атрибутах для клиента.
 function Loc.Set(label: Instance, value: Text)
 	local isMsg = Loc.IsMsg(value)
 	local gui = label :: any
+	local prop = Loc.TextProperty(label)
 	if RunService:IsServer() then
 		if isMsg then
 			local msg = value :: Msg
@@ -200,11 +201,16 @@ function Loc.Set(label: Instance, value: Text)
 			CollectionService:RemoveTag(label, Loc.TAG)
 		end
 		gui.AutoLocalize = not isMsg
-		gui.Text = Loc.English(value)
+		gui[prop] = Loc.English(value)
 		return
 	end
 	gui.AutoLocalize = not isMsg
-	gui.Text = Loc.Text(value)
+	gui[prop] = Loc.Text(value)
+end
+
+-- Свойство с текстом: у подсказки ProximityPrompt — ObjectText, у надписей — Text.
+function Loc.TextProperty(label: Instance): string
+	return if label:IsA("ProximityPrompt") then "ObjectText" else "Text"
 end
 
 -- Сообщение из атрибутов надписи в мире (клиент) или nil.

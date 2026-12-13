@@ -11,7 +11,7 @@
 -- возвращается на свой постамент (не падает и не подбирается). Владелец вышел — кража отменяется, экспонат у него.
 -- Слишком быстрая доставка (быстрее прямой на скорости вора, Util/DeliveryRules) — только запись в лог (D53).
 -- Передачи, которые при входе вора ждали жертву, перепроверяются во время сессии (WatchTransfers, D53).
--- Зависит от ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
 -- Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
 
 local HttpService = game:GetService("HttpService")
@@ -23,6 +23,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
@@ -52,8 +53,7 @@ local carries: { [number]: Carry } = {}
 
 local TheftService = {}
 
-local IMPOSSIBLE =
-	"Слишком быстрое перемещение — добыча вернулась владельцу"
+local IMPOSSIBLE = "Moving too fast — the loot went back to its owner"
 
 -- Проверка доступа к экспонату (DefenseService.Init): закрытая усиленная дверь не даёт красть снаружи зала.
 -- access(вор, владелец, участок) → nil — можно, иначе причина.
@@ -70,7 +70,7 @@ end
 local function nameOf(uid: string): string
 	local entry = ItemRegistry.Get(uid)
 	local def = entry and Items[entry.itemId]
-	return if def then def.displayName else "экспонат"
+	return if def then def.displayName else "exhibit"
 end
 
 -- Игрок с участком (настоящий или тестовый) по UserId и его участок.
@@ -84,7 +84,7 @@ local function ownerOf(userId: number): (any, PlotService.Plot?)
 end
 
 -- Экспонат обратно на свой постамент; владельца нет на сервере — выгрузить (в его профиле он на месте).
-local function returnToOwner(theft: TheftLedger.Theft, message: string?)
+local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
 	local uid = theft.uid
 	local entry = ItemRegistry.Get(uid)
 	if not entry or (entry.state ~= "Lifting" and entry.state ~= "Stolen") then
@@ -126,13 +126,13 @@ local function returnToOwner(theft: TheftLedger.Theft, message: string?)
 		if thiefPlayer then
 			Notify.Send(thiefPlayer, message, "Stop")
 		end
-		Notify.Send(owner, ("«%s» вернулся на постамент %d"):format(nameOf(uid), theft.slot), "Go")
+		Notify.Send(owner, Loc.Msg("Theft.BackOnPedestal", Loc.Name(nameOf(uid)), theft.slot), "Go")
 	end
 end
 
 -- Кража сорвалась (кроме передачи владения): резерв снят, лимиты не тратятся, экспонат — владельцу; вору — пауза
 -- до новой попытки (D52).
-local function fail(thief: any, message: string?): boolean
+local function fail(thief: any, message: Loc.Text?): boolean
 	local theft = ledger:Fail(thief.UserId, os.clock())
 	if theft then
 		returnToOwner(theft, message)
@@ -148,20 +148,20 @@ local function reachable(thief: any, plot: PlotService.Plot, slot: number): stri
 	local showcase = plot.showcases[slot]
 	local root = Validate.GetLiveRoot(thief)
 	if not showcase or not root then
-		return "Кража сорвалась"
+		return "Snatch failed"
 	end
 	-- свой допуск (не общий DistanceTolerance: вор при краже стоит, сети хватает ReachSlack): иначе подделанный клиент крал бы с 12 ст. через арку (D52)
 	-- широкий постамент (главный, Легендарный, D101) — дальше на его лишнюю полуширину (PartBuilder.Reach)
 	if (root.Position - showcase.Position).Magnitude > cfg.Distance + cfg.ReachSlack + PartBuilder.Reach(showcase) then
-		return "Слишком далеко — подойдите к экспонату"
+		return "Too far — get closer to the exhibit"
 	end
 	if not MuseumSpace.Inside(plot, root.Position) then
-		return "Красть можно только изнутри музея"
+		return "You can snatch only from inside the museum"
 	end
 	local eye = root.Position + Vector3.new(0, cfg.EyeHeight, 0)
 	local top = showcase.Position + Vector3.new(0, showcase.Size.Y / 2 + cfg.ExhibitLift, 0)
 	if not MuseumSpace.Sees(plot, eye, top, showcase) then
-		return "Экспонат не видно — подойдите к нему"
+		return "Can't see the exhibit — get closer"
 	end
 	return nil
 end
@@ -204,7 +204,7 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 	}
 	local ok, reason = ledger:Begin(args, os.clock())
 	if not ok then
-		Notify.Send(thief, reason or "Украсть нельзя", "Stop")
+		Notify.Send(thief, reason or "Can't snatch this", "Stop")
 		return
 	end
 	if not ItemRegistry.Transition(uid :: string, "Lifting", { thief = thief }) then
@@ -238,12 +238,12 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 		return
 	end
 	if not ItemRegistry.Transition(theft.uid, "Stolen", { carrier = thief }) then
-		fail(thief, "Кража сорвалась")
+		fail(thief, "Snatch failed")
 		return
 	end
 	plot.showcases[slot]:SetAttribute("Occupied", false)
 	if not CarryService.AttachCarried(thief, theft.uid) then
-		fail(thief, "Кража сорвалась")
+		fail(thief, "Snatch failed")
 		return
 	end
 	MoveGuard.Mark(thief) -- отсюда сервер следит, чтобы вор не двигался быстрее бега (D52)
@@ -257,21 +257,8 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 			moved = MoveGuard.TransferDistance(thief),
 		}
 		else nil
-	Notify.Send(
-		thief,
-		("Добыча у вас: несите «%s» к сундуку своего музея!"):format(
-			nameOf(theft.uid)
-		),
-		"Go"
-	)
-	Notify.Send(
-		owner,
-		("Вор унёс «%s» с постамента %d — догоните его!"):format(
-			nameOf(theft.uid),
-			slot
-		),
-		"Stop"
-	)
+	Notify.Send(thief, Loc.Msg("Theft.GotIt", Loc.Name(nameOf(theft.uid))), "Go")
+	Notify.Send(owner, Loc.Msg("Theft.ThiefTook", Loc.Name(nameOf(theft.uid)), slot), "Stop")
 end
 
 -- Шаги 3–4 журнала после передачи: дождаться сохранения жертвы с меткой transfersOut[id], снять pending у вора,
@@ -410,7 +397,7 @@ local function deliver(thief: any, plot: PlotService.Plot)
 	end
 	local ok, reason = ledger:StartDelivery(thief.UserId, uid, phase())
 	if not ok then
-		Notify.Send(thief, reason or "Сдать нельзя", "Stop")
+		Notify.Send(thief, reason or "Can't deliver this", "Stop")
 		return
 	end
 	local checked, why = pcall(checkDeliveryTime, thief, uid)
@@ -421,11 +408,7 @@ local function deliver(thief: any, plot: PlotService.Plot)
 	if not done then
 		Log.Warn("TheftService", ("сдача %s сорвалась: %s"):format(uid, tostring(err)))
 		if ledger:ByThief(thief.UserId) == theft then
-			abortDelivery(
-				thief,
-				nil,
-				"Не удалось сдать добычу — она вернулась владельцу"
-			)
+			abortDelivery(thief, nil, "Couldn't deliver the loot — it went back to its owner")
 		end
 	end
 end
@@ -435,7 +418,7 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 	local victimData = victim and DataService.GetData(victim)
 	local original = victimData and victimData.items[uid]
 	if not victim or not original then
-		abortDelivery(thief, nil, "Хозяина экспоната уже нет — кража сорвалась")
+		abortDelivery(thief, nil, "The exhibit's owner left — snatch failed")
 		return
 	end
 	local part = CarryService.ReleaseStolen(thief, uid)
@@ -468,29 +451,17 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		or now.state ~= "Stolen"
 		or now.carrier ~= thief
 	then
-		abortDelivery(
-			thief,
-			if journaled then id else nil,
-			"Не удалось сдать добычу — она вернулась владельцу"
-		)
+		abortDelivery(thief, if journaled then id else nil, "Couldn't deliver the loot — it went back to its owner")
 		return
 	end
 	-- Шаг 2: в одном кадре без yield — профили и реестр.
 	if not DataService.TransferItem(victim, thief, uid, record, id) then
-		abortDelivery(
-			thief,
-			id,
-			"Не удалось сдать добычу — она вернулась владельцу"
-		)
+		abortDelivery(thief, id, "Couldn't deliver the loot — it went back to its owner")
 		return
 	end
 	if not ItemRegistry.Transition(uid, "Stored", { owner = thief.UserId }) then
 		DataService.UndoTransfer(victim, thief, uid, original, id)
-		abortDelivery(
-			thief,
-			id,
-			"Не удалось сдать добычу — она вернулась владельцу"
-		)
+		abortDelivery(thief, id, "Couldn't deliver the loot — it went back to its owner")
 		return
 	end
 	DataService.SetStat(thief, "theftEvent", theft.event)
@@ -507,12 +478,8 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 	InventoryService.Sync(victim)
 	local def = Items[record.id]
 	local name = if def then def.displayName else tostring(record.id)
-	Notify.Send(
-		thief,
-		("Украдено: «%s» — теперь в вашем инвентаре"):format(name),
-		"Go"
-	)
-	Notify.Send(victim, ("У вас украли «%s»"):format(name), "Stop")
+	Notify.Send(thief, Loc.Msg("Theft.Snatched", Loc.Name(name)), "Go")
+	Notify.Send(victim, Loc.Msg("Theft.Robbed", Loc.Name(name)), "Stop")
 	Log.Debug("TheftService", ("%s украл %s у %s"):format(thief.Name, uid, victim.Name))
 	task.spawn(confirm, victim, thief, uid, id)
 end
@@ -535,17 +502,12 @@ local function sweep()
 		if theft.stage == "Lifting" and (overdue or away) then
 			local failed = ledger:Fail(theft.thief, now)
 			if failed then
-				returnToOwner(failed, if thief then "Кража сорвалась" else nil)
+				returnToOwner(failed, if thief then "Snatch failed" else nil)
 			end
 		elseif theft.stage == "Lifting" and current ~= "Open" then
 			local failed = ledger:Fail(theft.thief, now)
 			if failed then
-				returnToOwner(
-					failed,
-					if thief
-						then "Судная ночь закончилась — кража сорвалась"
-						else nil
-				)
+				returnToOwner(failed, if thief then "Raid Night is over — snatch failed" else nil)
 			end
 		elseif theft.stage == "Carrying" and thief and impossible(thief, theft.uid) then
 			local failed = ledger:Fail(theft.thief, now)
@@ -555,10 +517,7 @@ local function sweep()
 		elseif theft.stage == "Carrying" and current == nil then
 			local failed = ledger:Fail(theft.thief, now)
 			if failed then
-				returnToOwner(
-					failed,
-					"Время доставки вышло — добыча вернулась владельцу"
-				)
+				returnToOwner(failed, "Time's up — the loot went back to its owner")
 			end
 		end
 	end
@@ -566,7 +525,7 @@ end
 
 -- Вор проиграл в PvP (D37): добыча сразу возвращается владельцу.
 function TheftService.OnDefeated(player: any)
-	fail(player, "Вы проиграли — добыча вернулась владельцу")
+	fail(player, "You lost — the loot went back to its owner")
 end
 
 -- Игрок вышел (PlayerSession.Leave, до выгрузки музея): как вор — провал; как владелец — кража его экспоната
@@ -606,7 +565,7 @@ function TheftService.OnPlayerLeaving(player: any)
 				pcall(part.Destroy, part)
 			end
 			if carrier then
-				Notify.Send(carrier, "Хозяин музея ушёл — добыча исчезла", "Stop")
+				Notify.Send(carrier, "The museum owner left — the loot vanished", "Stop")
 			end
 		end
 	end
@@ -719,7 +678,7 @@ end
 function TheftService.Init()
 	for _, plot in PlotService.GetPlots() do
 		for slot, showcase in plot.showcases do
-			local prompt = Prompts.Create(showcase, "Steal", "Постамент " .. slot, cfg.Distance)
+			local prompt = Prompts.Create(showcase, "Steal", Loc.Msg("Museum.Pedestal", slot), cfg.Distance)
 			prompt.HoldDuration = cfg.HoldSeconds
 			Prompts.BindHold(
 				prompt,
@@ -737,7 +696,9 @@ function TheftService.Init()
 	CarryService.SetStolenHandler(function(player, uid, reason)
 		local theft = ledger:ByThief(player.UserId)
 		if theft and theft.uid == uid then
-			fail(player, ("Добыча вернулась владельцу (%s)"):format(reason))
+			-- причина — служебная (журнал); игроку — без неё (D105)
+			Log.Debug("TheftService", ("добыча %s вернулась владельцу: %s"):format(uid, reason))
+			fail(player, "The loot went back to its owner")
 		end
 	end)
 	task.spawn(function()

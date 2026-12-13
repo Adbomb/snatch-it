@@ -13,7 +13,7 @@
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
 -- Stock) и ставится только на музей этого уровня; устройства других уровней остаются в запасе и не удаляются; снятое
 -- и не отработавшее возвращается в запас своего уровня покупки.
--- Зависит от MoveGuard (D52), DataService, PlotService, PvpService, TimeService, Shared/DefenseRules, Shared/GameTime, World/Models/Defense,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, PlotService, PvpService, TimeService, Shared/DefenseRules, Shared/GameTime, World/Models/Defense,
 -- World/ModelBuilder, Util/*, Remotes, GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +25,7 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local MoveGuard = require(Server.Services.MoveGuard)
@@ -339,11 +340,7 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 		end
 	end
 	if not used then
-		Notify.Send(
-			thief,
-			("Нужно устройство взлома для музея уровня %d"):format(need),
-			"Stop"
-		)
+		Notify.Send(thief, Loc.Msg("Defense.NeedLockpick", need), "Stop")
 		return
 	end
 	m.hacked = true
@@ -357,8 +354,8 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	DataService.RequestSave(thief)
 	DefenseService.Sync(thief)
 	DefenseService.Sync(owner)
-	Notify.Send(thief, "Дверь взломана — она открыта до конца ночи", "Go")
-	Notify.Send(owner, "Вашу дверь взломали!", "Stop")
+	Notify.Send(thief, "Door broken — it stays open until morning", "Go")
+	Notify.Send(owner, "Someone broke your door!", "Stop")
 end
 
 local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)
@@ -366,7 +363,7 @@ local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)
 	if not panel or not panel:IsA("BasePart") then
 		return
 	end
-	local prompt = Prompts.Create(panel, "Hack", "Усиленная дверь", cfg.HackDistance - 2)
+	local prompt = Prompts.Create(panel, "Hack", "Steel Door", cfg.HackDistance - 2)
 	prompt.HoldDuration = cfg.HackSeconds
 	Prompts.BindHold(prompt, function(player)
 		hackBegin(player, owner, plot)
@@ -397,7 +394,7 @@ local function install(player: any, kind: any, spot: any)
 	if not reason then
 		if DefenseRules.Placement[kind] == "Free" then
 			if typeof(spot) ~= "Vector3" then
-				reason = "Выберите место на полу"
+				reason = "Pick a spot on the floor"
 			else
 				reason = DefenseRules.CheckFreeSpot(
 					cfg,
@@ -410,8 +407,7 @@ local function install(player: any, kind: any, spot: any)
 		else
 			local spots = DefenseRules.FixedSpots(cfg, kind) or {}
 			if type(spot) ~= "string" or not table.find(spots, spot) then
-				reason =
-					"Это устройство ставится только на размеченное место"
+				reason = "This device goes only on a marked spot"
 			end
 		end
 	end
@@ -437,7 +433,7 @@ local function install(player: any, kind: any, spot: any)
 	defense.installed[kind] = { cycle = GameTime.At(GameTime.Now()).cycle, level = level }
 	DataService.RequestSave(player)
 	DefenseService.Sync(player)
-	Notify.Send(player, ("Установлено: %s"):format(DefenseRules.Names[kind]), "Go")
+	Notify.Send(player, Loc.Msg("Defense.Placed", Loc.Name(DefenseRules.Names[kind])), "Go")
 end
 
 local function tryAction(player: any, action: any, a: any, b: any)
@@ -445,7 +441,7 @@ local function tryAction(player: any, action: any, a: any, b: any)
 		return
 	end
 	if player:GetAttribute("Tutorial") ~= nil then
-		Notify.Send(player, "«Защита» откроется после обучения", "Stop") -- D55
+		Notify.Send(player, "Defense opens after the tutorial", "Stop") -- D55
 		return
 	end
 	local data = DataService.GetData(player)
@@ -468,7 +464,7 @@ local function tryAction(player: any, action: any, a: any, b: any)
 		coinsChanged(player)
 		DataService.RequestSave(player)
 		DefenseService.Sync(player)
-		Notify.Send(player, ("Куплено: %s"):format(DefenseRules.Names[a]), "Go")
+		Notify.Send(player, Loc.Msg("Defense.Bought", Loc.Name(DefenseRules.Names[a])), "Go")
 	elseif action == "BuyHack" then
 		local reason = DefenseRules.CanBuyHack(cfg, a, phase(), data.coins)
 		if reason then
@@ -483,16 +479,12 @@ local function tryAction(player: any, action: any, a: any, b: any)
 		coinsChanged(player)
 		DataService.RequestSave(player)
 		DefenseService.Sync(player)
-		Notify.Send(
-			player,
-			("Куплено устройство взлома для музея уровня %d"):format(a),
-			"Go"
-		)
+		Notify.Send(player, Loc.Msg("Defense.BoughtLockpick", a), "Go")
 	elseif action == "Install" then
 		install(player, a, b)
 	elseif action == "Remove" then
 		if phase() ~= "Preparation" or not DefenseRules.IsType(a) then
-			Notify.Send(player, "Снимать защиту можно только в подготовку", "Stop")
+			Notify.Send(player, "You can remove defenses only during Prep Time", "Stop")
 			return
 		end
 		local m = museumOf(player.UserId)
@@ -570,7 +562,7 @@ local function tick()
 								* CFrame.Angles(0, math.pi, 0)
 						)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
-							Notify.Send(thief, "Усиленная дверь: нужен взлом", "Stop")
+							Notify.Send(thief, "Steel Door: you need a lockpick", "Stop")
 						end
 						m.last[thief] = nil -- перенос: путь от зала до улицы — не бег через лазер
 						continue -- выставлен наружу: остальные устройства его уже не видят
@@ -602,7 +594,7 @@ local function tick()
 								part.Transparency = 0.6
 							end
 						end
-						Notify.Send(owner, ("Капкан поймал %s!"):format(thief.Name), "Go")
+						Notify.Send(owner, Loc.Msg("Defense.TrapCaught", thief.Name), "Go")
 					end
 					local laser = m.installed.Laser
 					if laser then
@@ -614,11 +606,7 @@ local function tick()
 						then
 							glow(laser, "active", 1)
 							PvpService.DamagePlayer(thief, PvpService.MaxHP(thief) * cfg.Laser.Damage, push)
-							Notify.Send(
-								owner,
-								("Тревога! Лазер: %s в вашем музее"):format(thief.Name),
-								"Stop"
-							)
+							Notify.Send(owner, Loc.Msg("Defense.LaserAlarm", thief.Name), "Stop")
 						end
 					end
 					local robot = m.installed.Robot
@@ -713,7 +701,7 @@ function DefenseService.Init()
 		local root = Validate.GetLiveRoot(thief)
 		local inside = root and insideHall(toLocal(plot, root.Position))
 		if m and m.installed.Door and not m.hacked and root and not inside then
-			return "Усиленная дверь: сначала взломайте её"
+			return "Steel Door: break it open first"
 		end
 		return nil
 	end)
@@ -738,8 +726,8 @@ function DefenseService.Init()
 						if robot.hp <= 0 then
 							robot.broken = true
 							robot.model:Destroy()
-							Notify.Send(owner, "Вашего робота-охранника сломали", "Stop")
-							Notify.Send(attacker, "Робот-охранник сломан", "Go")
+							Notify.Send(owner, "Your Robo-Guard got broken", "Stop")
+							Notify.Send(attacker, "Robo-Guard broken", "Go")
 						end
 					end,
 				})

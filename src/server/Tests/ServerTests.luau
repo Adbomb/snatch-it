@@ -246,7 +246,7 @@ test("Нельзя выставить в чужой музей", function(A, B, 
 		next(DataService.GetData(A).items) == nil and next(DataService.GetData(B).items) == nil,
 		"профили изменились"
 	)
-	check(B:WasNotified("Это чужой музей"), "нет сообщения «Это чужой музей»")
+	check(B:WasNotified("This isn't your museum"), "нет сообщения «Это чужой музей»")
 end)
 
 test(
@@ -293,7 +293,7 @@ test("Нельзя убрать предмет в чужой сундук", func
 		ItemRegistry.CountStored(A.UserId) == 0 and ItemRegistry.CountStored(B.UserId) == 0,
 		"предмет в хранилище"
 	)
-	check(B:WasNotified("Это чужой музей"), "нет сообщения «Это чужой музей»")
+	check(B:WasNotified("This isn't your museum"), "нет сообщения «Это чужой музей»")
 end)
 
 test(
@@ -649,7 +649,7 @@ test(
 			DataService.GetData(A).items[uid] ~= nil,
 			"до доставки экспонат уже ушёл из профиля A"
 		)
-		check(A:WasNotified("Вор унёс"), "владельцу нет уведомления")
+		check(A:WasNotified("Theft.ThiefTook"), "владельцу нет уведомления")
 		deliverHome(B)
 		local after = ItemRegistry.Get(uid)
 		check(
@@ -814,7 +814,7 @@ test(
 			ItemRegistry.Get(uid).state == "Displayed",
 			"кража снаружи через стену началась"
 		)
-		check(B:WasNotified("изнутри музея"), "нет причины «изнутри музея»")
+		check(B:WasNotified("only from inside the museum"), "нет причины «изнутри музея»")
 		-- внутри, но между вором и экспонатом стена со столкновениями — не видно
 		near(B, showcase)
 		local root = B.Character.PrimaryPart :: BasePart
@@ -829,7 +829,7 @@ test(
 		local blockedState = ItemRegistry.Get(uid).state
 		wall:Destroy()
 		check(blockedState == "Displayed", "кража сквозь стену внутри зала началась")
-		check(B:WasNotified("не видно"), "нет причины «не видно»")
+		check(B:WasNotified("Can't see the exhibit"), "нет причины «не видно»")
 		-- видно и внутри — начинается; ушёл наружу до конца удержания — сорвалась
 		TheftService.Handlers.Begin(B, plotA, SLOT)
 		check(
@@ -856,7 +856,7 @@ test(
 		B:MoveTo(showcase.Position + (root.Position - showcase.Position).Unit * far)
 		TheftService.Handlers.Begin(B, plotA, SLOT)
 		check(ItemRegistry.Get(uid).state == "Displayed", "кража с " .. far .. " ст. началась")
-		check(B:WasNotified("Слишком далеко"), "нет причины «далеко»")
+		check(B:WasNotified("Too far"), "нет причины «далеко»")
 	end
 )
 
@@ -945,10 +945,7 @@ test(
 				ItemRegistry.Get(uid).state == "Displayed",
 				"телепорт с добычей не замечен при переноске"
 			)
-			check(
-				B:WasNotified("Слишком быстрое перемещение"),
-				"нет причины вору"
-			)
+			check(B:WasNotified("Moving too fast"), "нет причины вору")
 			-- телепорт прямо к сундуку и сдача сразу — сдача отклонена
 			rested(B)
 			steal(B, A, 1)
@@ -1042,10 +1039,7 @@ test(
 			"в режиме логирования кража сорвалась"
 		)
 		check((B:GetAttribute("MoveViolations") or 0) > before, "нарушение не записано")
-		check(
-			not B:WasNotified("Слишком быстрое перемещение"),
-			"вору сообщили о срыве"
-		)
+		check(not B:WasNotified("Moving too fast"), "вору сообщили о срыве")
 		CarryService.Drop(B)
 		check(ItemRegistry.Get(uid).state == "Displayed", "брошенная добыча не вернулась")
 		B:MoveTo(plotA.floorOrigin.Position + Vector3.new(0, 3, 0))
@@ -1276,7 +1270,7 @@ test(
 			"добыча осталась у вора"
 		)
 		check(countUid(uid) == 0, "деталь экспоната осталась в мире")
-		check(B:WasNotified("Хозяин музея ушёл"), "вору не сообщили")
+		check(B:WasNotified("The museum owner left"), "вору не сообщили")
 		local again = TestPlayer.new("Тест_A_снова")
 		again.UserId = userId
 		ctx.track(again)
@@ -2030,7 +2024,7 @@ test("Защита: лазер ловит вора, пробежавшего л�
 	stand(beam.z - 1.5) -- пробежал луч за такт: ни одна из двух точек не в луче
 	DefenseService.Handlers.Tick()
 	check(fb.hp < fb.maxHp, "лазер не поймал пробежавшего вора")
-	check(A:WasNotified("Тревога! Лазер"), "владельцу не пришла тревога")
+	check(A:WasNotified("Defense.LaserAlarm"), "владельцу не пришла тревога")
 end)
 
 -- D47: робот на трёх клиентах бил вора и терял HP, но за ночь его не успели доломать (300 HP) — поломка здесь.
@@ -2075,10 +2069,7 @@ test(
 		robot.lastAttack = nil
 		DefenseService.Handlers.Tick()
 		check(fb.hp == hp, "сломанный робот бьёт")
-		check(
-			A:WasNotified("Вашего робота-охранника сломали"),
-			"владельцу не сообщили о поломке"
-		)
+		check(A:WasNotified("Your Robo-Guard got broken"), "владельцу не сообщили о поломке")
 	end
 )
 
@@ -2352,7 +2343,7 @@ test("В чужом поле качалки сила не растёт, в св�
 	B:MoveTo(inField)
 	GymService.Handlers.TickPlayer(B)
 	check(DataService.GetData(B).strength == 0, "B качается в чужом поле")
-	check(B:WasNotified("Это гантель игрока " .. A.DisplayName), "нет подсказки гостю")
+	check(B:WasNotified(Loc.Msg("Gym.NotYoursTrain", A.DisplayName)), "нет подсказки гостю")
 	A:MoveTo(inField + Vector3.new(2, 0, 0))
 	GymService.Handlers.TickPlayer(A)
 	check(DataService.GetData(A).strength > 0, "A не качается в своём поле")
@@ -2807,7 +2798,7 @@ test(
 			ItemRegistry.Get(uidA) == nil and ItemRegistry.GetCarriedBy(A) == nil,
 			"предмет A (вне Safe Zone) не потерян"
 		)
-		check(A:WasNotified("предмет потерян"), "нет сообщения о потере")
+		check(A:WasNotified("item lost"), "нет сообщения о потере")
 		check(ItemRegistry.GetCarriedBy(B) == uidB, "предмет B (в Safe Zone) потерян")
 		check((B.Character.PrimaryPart.Position - bPosition).Magnitude < 0.01, "B в Safe Zone перенесли")
 		-- B выставляет сохранённый предмет уже ночью.
@@ -3206,7 +3197,7 @@ test(
 		B:ClearSent()
 		BossLootService.Handlers.Take(B, 1, 3)
 		local second = BattleService.Handlers.Begin(B, 1, 3)
-		local busyNoticed = B:WasNotified("занят")
+		local busyNoticed = B:WasNotified("Battle.BossBusy")
 		local untouched = BossLootService.SlotItem(1, 3) == uidB and ItemRegistry.GetCarriedBy(B) == nil
 		BattleService.Handlers.Finish(fight, "abort")
 		check(second == nil, "второй бой с тем же боссом начался")
@@ -3393,7 +3384,7 @@ test(
 		local fight = BattleService.Handlers.Begin(A, 2, 1)
 		check(fight, "бой не начался: " .. table.concat(A:Notices(), "; "))
 		check(
-			A:WasNotified(name .. " проснулся"),
+			A:WasNotified(Loc.Msg("Battle.BossWoke", Loc.Name(name))),
 			"нет сообщения с именем торговца"
 		)
 		local bar = boss.root:FindFirstChild("BattleBar") :: BillboardGui?
@@ -3406,7 +3397,10 @@ test(
 			fight.result == "lose",
 			"при силе 0 торговец должен победить: " .. tostring(fight.result)
 		)
-		check(A:WasNotified(name .. " победил"), "нет сообщения о победе торговца")
+		check(
+			A:WasNotified(Loc.Msg("Battle.BossWon", Loc.Name(name))),
+			"нет сообщения о победе торговца"
+		)
 		check(
 			BossLootService.SlotItem(2, 1) == uid and ItemRegistry.GetCarriedBy(A) == nil,
 			"предмет ушёл с площадки"
@@ -3919,7 +3913,9 @@ test(
 		check(A:GetAttribute("Income") == m + s, "атрибут Income " .. tostring(A:GetAttribute("Income")))
 		local label = (ItemRegistry.Get(crab) :: any).part:FindFirstChild("IncomeLabel")
 		check(
-			label and label.Text.Text == ("+%d/сек"):format(m),
+			label
+				and label.Text.Text == Loc.English(Loc.Msg("Income.PerSec", tostring(m)))
+				and label.Text:GetAttribute("LocKey") == "Income.PerSec",
 			"нет надписи дохода над экспонатом"
 		)
 		carry(ctx, A, "CrystalDino")
@@ -4121,7 +4117,7 @@ test("Без боя поймать нельзя вне тестового реж
 	check(ItemRegistry.Get(uid).state == "AtBoss" and ItemRegistry.GetCarriedBy(A) == nil, "забрал без боя")
 	check(not CatchService.IsCatching(A), "поимка у босса без боя началась")
 	check(
-		A:WasNotified("нет боя"),
+		A:WasNotified("has no fight yet"),
 		"нет сообщения «у этого босса пока нет боя»"
 	)
 	check(stockOf(A, 6, "Boom") == 1, "Ловибум списан без броска")
@@ -4240,7 +4236,7 @@ test(
 		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		ShopService.IsCatching = saveIsCatching
 		check(
-			stockOf(A, 2, "Boom") == 9 and A:WasNotified("поимки"),
+			stockOf(A, 2, "Boom") == 9 and A:WasNotified("while you're catching"),
 			"во время поимки магазин продал"
 		)
 		-- расход: один бросок — одна штука (списание поимки — DataService.SpendLovibum)
@@ -4286,10 +4282,7 @@ test(
 			("набор Турбо ур. 5: монет %d, запас %d"):format(data.coins, stockOf(A, 5, "Turbo"))
 		)
 		check(A:GetAttribute("Coins") == 80000, "атрибут Coins не обновился")
-		check(
-			A:WasNotified("Куплено: Турбо ×3"),
-			"нет уведомления «Куплено: Турбо ×3»"
-		)
+		check(A:WasNotified("Shop.Bought"), "нет уведомления «Куплено: Турбо ×3»")
 		-- повторные запросы подряд (двойное нажатие, подделка в цикле): принимается одна покупка (Catch.BuyGap)
 		task.wait(1.1)
 		data.coins = 1e6
@@ -4371,7 +4364,7 @@ test(
 		CatchService.Handlers.Action(B, "Leave")
 		giveLovibums(A, 1, "Boom", 1)
 		check(not beginCatch(A, 1, 3), "A начал поимку в паузе")
-		check(A:WasNotified("насторожены"), "A не сказали про паузу")
+		check(A:WasNotified("Catch.OnAlert"), "A не сказали про паузу")
 		if shifted then
 			TimeService.ResetClock()
 		end
@@ -4650,7 +4643,7 @@ test(
 			-- руки заняты — второй бросок не начинается, Ловибум цел
 			A:ClearSent()
 			check(
-				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("Руки заняты"),
+				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("hands are full"),
 				"бросок с занятыми руками"
 			)
 			check(stockOf(A, 1, "Boom") == 3, "отказ тронул запас")
@@ -5277,7 +5270,7 @@ test(
 			B:ClearSent()
 			ThrowService.Handlers.Watch(B)
 			check(
-				not ThrowService.InCannon(B) and B:WasNotified("обездвижены"),
+				not ThrowService.InCannon(B) and B:WasNotified("you can't move"),
 				"в нокауте сел или без отказа"
 			)
 			B:ClearSent()
@@ -5826,7 +5819,7 @@ test(
 		check(beginCatch(A, 1, 1), "поимка A не началась")
 		B:ClearSent()
 		check(not beginCatch(B, 1, 3), "B поймал у занятого босса")
-		check(B:WasNotified("ловит"), "B не сказали, что босс занят")
+		check(B:WasNotified("Catch.BossBusy"), "B не сказали, что босс занят")
 		check(BattleService.Handlers.Begin(B, 1, 3) == nil, "B начал бой с занятым боссом")
 		local a = CatchService.Handlers.Active(A)
 		local t = workspace:GetServerTimeNow()
@@ -6089,7 +6082,7 @@ test(
 			check(typeof(home) == "CFrame", ("слот %d: нет места Home"):format(slot))
 			local prompt = p:FindFirstChild("TakePrompt") :: ProximityPrompt?
 			check(
-				prompt and prompt.ActionText == "Поймать",
+				prompt and prompt.ActionText == "Catch",
 				("слот %d: нет подсказки «Поймать»"):format(slot)
 			)
 			-- та же функция движения, что у клиентов и у броска: центр не уходит с подушки 3.7 × 3.7 (половина — 1.85)
@@ -6159,7 +6152,7 @@ test(
 			then
 				table.insert(problems, id .. ": у короля без места живого существа")
 			end
-			if not prompt or prompt.ActionText ~= "Поймать" or prompt.ObjectText ~= def.displayName then
+			if not prompt or prompt.ActionText ~= "Catch" or prompt.ObjectText ~= def.displayName then
 				table.insert(problems, id .. ": нет подсказки «Поймать» с именем")
 			end
 			local motors = 0
@@ -6341,7 +6334,7 @@ test(
 			)
 			local prompt = p:FindFirstChild("TakePrompt") :: ProximityPrompt?
 			check(
-				prompt and prompt.ActionText == "Поймать",
+				prompt and prompt.ActionText == "Catch",
 				("слот %d: нет подсказки «Поймать»"):format(slot)
 			)
 			local params = {
@@ -6414,7 +6407,7 @@ test(
 			then
 				table.insert(problems, id .. ": у Сфинкса без места живого существа")
 			end
-			if not prompt or prompt.ActionText ~= "Поймать" or prompt.ObjectText ~= def.displayName then
+			if not prompt or prompt.ActionText ~= "Catch" or prompt.ObjectText ~= def.displayName then
 				table.insert(problems, id .. ": нет подсказки «Поймать» с именем")
 			end
 			if not (BossLootService.Reserve(4, 1, A) and BossLootService.Award(4, 1, A)) then
@@ -6642,7 +6635,7 @@ test(
 				if
 					not uid
 					or not prompt
-					or prompt.ActionText ~= "Поймать"
+					or prompt.ActionText ~= "Catch"
 					or not p:FindFirstChildWhichIsA("MeshPart")
 				then
 					table.insert(problems, id .. ": у короля без мешей или без «Поймать»")
@@ -6787,7 +6780,7 @@ test(
 				if
 					not uid
 					or not prompt
-					or prompt.ActionText ~= "Поймать"
+					or prompt.ActionText ~= "Catch"
 					or not p:FindFirstChildWhichIsA("MeshPart")
 				then
 					table.insert(
@@ -7168,7 +7161,7 @@ test(
 		-- 1) A ловит существо в слоте 1
 		CatchService.Handlers.SetRoll(0)
 		check(beginCatch(A, 4, 1), "поимка A не началась: " .. table.concat(A:Notices(), "; "))
-		blocked("поимка A", "ловит")
+		blocked("поимка A", "Catch.BossBusy")
 		-- 2) A поймал — боя нет (D74): существо сразу в руках, Сфинкс свободен
 		throw(A, "Boom", true)
 		local caught = waitUntil(function()
@@ -7217,7 +7210,10 @@ test(
 		-- Ловибум другого уровня у Сфинкса не работает
 		giveLovibums(A, 3, "Mega", 1)
 		check(not beginCatch(A, 4, 2), "поимка у Сфинкса с Ловибумом уровня 3")
-		check(A:WasNotified("уровня 4"), "нет подсказки про Ловибум уровня 4")
+		check(
+			A:WasNotified(Loc.Msg("Catch.NeedLevel", 4)),
+			"нет подсказки про Ловибум уровня 4"
+		)
 		check(stockOf(A, 3, "Mega") == 1, "Ловибум уровня 3 списан")
 		giveLovibums(A, 4, "Turbo", 1)
 		CatchService.Handlers.SetRoll(0)
@@ -7265,7 +7261,10 @@ test(
 		-- Ловибум другого уровня у короля не работает
 		giveLovibums(A, 1, "Mega", 1)
 		check(not beginCatch(A, 3, 1), "поимка у короля с Ловибумом уровня 1")
-		check(A:WasNotified("уровня 3"), "нет подсказки про Ловибум уровня 3")
+		check(
+			A:WasNotified(Loc.Msg("Catch.NeedLevel", 3)),
+			"нет подсказки про Ловибум уровня 3"
+		)
 		check(stockOf(A, 1, "Mega") == 1, "Ловибум уровня 1 списан")
 		giveLovibums(A, 3, "Boom", 2)
 		CatchService.Handlers.SetRoll(0)
@@ -7427,7 +7426,7 @@ test(
 		local bAt = plotA.floorOrigin:PointToObjectSpace(B.Character.HumanoidRootPart.Position)
 		local doorZ = MuseumLayoutB.Ramp.Door.Z0
 		check(bAt.Y > 0 and bAt.Z < doorZ, "B не у двери хранилища")
-		check(B:WasNotified("только для владельца"), "B не получил подсказку")
+		check(B:WasNotified("Only the museum owner"), "B не получил подсказку")
 		local aAt = plotA.floorOrigin:PointToObjectSpace(A.Character.HumanoidRootPart.Position)
 		check(aAt.Y < 0, "владельца A выставили из своего хранилища")
 		-- на лестнице под пандусом за дверью — тоже
@@ -7719,7 +7718,7 @@ test(
 		-- бросить и в сундук нельзя
 		CarryService.Drop(S)
 		check(
-			ItemRegistry.GetCarriedBy(S) == uid and S:WasNotified("постамент"),
+			ItemRegistry.GetCarriedBy(S) == uid and S:WasNotified("pedestal"),
 			"учебное существо бросили"
 		)
 		-- выход с существом в руках — при входе снова в руках, тот же uid
@@ -7901,7 +7900,7 @@ test(
 		local other = carry(ctx, S)
 		TutorialService.Handlers.StartCatch(S)
 		check(
-			not CatchService.IsCatching(S) and S:WasNotified("Руки заняты"),
+			not CatchService.IsCatching(S) and S:WasNotified("hands are full"),
 			"учебная поимка с занятыми руками"
 		)
 		CarryService.Drop(S)
@@ -7949,10 +7948,7 @@ test(
 		local humanoid = S.Character:FindFirstChildOfClass("Humanoid") :: Humanoid
 		humanoid.Health = 0
 		CarryService.Drop(S) -- как при Died (CarryService.watchCharacter)
-		check(
-			S:WasNotified("после возрождения"),
-			"нет сообщения о возврате существа"
-		)
+		check(S:WasNotified("after you respawn"), "нет сообщения о возврате существа")
 		task.wait() -- отложенная потеря
 		check(
 			ItemRegistry.GetCarriedBy(S) == nil and ItemRegistry.Get(uid) == nil,
@@ -7997,7 +7993,7 @@ test(
 		settle()
 		InventoryService.Handlers.StoreDisplayed(S, plot, 1)
 		check(
-			ItemRegistry.Get(uid).state == "Displayed" and S:WasNotified("первого дохода"),
+			ItemRegistry.Get(uid).state == "Displayed" and S:WasNotified("first coins"),
 			"стартовое сняли до дохода"
 		)
 		TimeService.ResetClock()
@@ -8404,10 +8400,7 @@ do
 						and sent.coins == data.coins,
 					("ур. %d: ответ окну не совпал с профилем"):format(level + 1)
 				)
-				check(
-					A:WasNotified("Музей улучшен"),
-					("ур. %d: нет уведомления"):format(level + 1)
-				)
+				check(A:WasNotified("Upgrade.Done"), ("ур. %d: нет уведомления"):format(level + 1))
 				ctx.note(
 					("ур. %d → %d: −%s, мест %d → %d, постаментов стоит %d"):format(
 						level,
@@ -8619,22 +8612,22 @@ do
 			check(GameTime.Current().phase == "Day", "за секунду до подготовки — не день")
 			open("за 1 с до подготовки")
 			TimeService.SkipTo("Preparation", -1)
-			locked("1-я секунда подготовки", "Подготовка")
+			locked("1-я секунда подготовки", "Prep Time")
 			TimeService.SkipTo("Preparation", -(time.PreparationLength - 1))
-			locked("последняя секунда подготовки", "Подготовка")
+			locked("последняя секунда подготовки", "Prep Time")
 			TimeService.SkipTo("DoomNight", -1)
-			locked("1-я секунда Судной ночи", "Судная ночь")
+			locked("1-я секунда Судной ночи", "Raid Night")
 			TimeService.SkipTo("DoomNight", -(time.DoomNightLength - 1))
-			locked("последняя секунда Судной ночи", "Судная ночь")
+			locked("последняя секунда Судной ночи", "Raid Night")
 			TimeService.SkipTo("Day", -1)
 			check(
 				GameTime.Current().phase == "Day" and GameTime.DeliveryWindowEnd(GameTime.Now()),
 				"не окно 10 с после ночи"
 			)
-			locked("1-я секунда после Судной ночи", "закончилась")
+			locked("1-я секунда после Судной ночи", "just ended")
 			TimeService.SkipTo("DoomNight", -1)
 			TimeService.SkipTo("Day", -(time.DeliveryGrace - 1))
-			locked("9-я секунда после Судной ночи", "закончилась")
+			locked("9-я секунда после Судной ночи", "just ended")
 			TimeService.SkipTo("DoomNight", -1)
 			TimeService.SkipTo("Day", -(time.DeliveryGrace + 1))
 			open("11-я секунда после Судной ночи")
@@ -9688,7 +9681,7 @@ test(
 			)
 			local prompt = part:FindFirstChild("TakePrompt") :: ProximityPrompt?
 			check(
-				prompt and prompt.ActionText == "Поймать",
+				prompt and prompt.ActionText == "Catch",
 				("слот %d: нет подсказки «Поймать»"):format(slot)
 			)
 			local params = {

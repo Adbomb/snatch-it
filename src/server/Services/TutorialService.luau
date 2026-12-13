@@ -45,7 +45,7 @@ local Notify = require(Server.Util.Notify)
 local MapLayout = require(Server.World.MapLayout)
 
 local Tutorial = GameConfig.Catch.Tutorial
-local BUSY_HANDS = "Руки заняты — сначала бросьте предмет (G)"
+local BUSY_HANDS = "Your hands are full — drop the item first (G)"
 
 type Personal = {
 	creature: BasePart?,
@@ -171,7 +171,7 @@ local function spawnCreature(player: any)
 	part.Parent = folder
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TutorialPrompt"
-	prompt.ActionText = "Поймать"
+	prompt.ActionText = "Catch"
 	prompt.ObjectText = Items[t.itemId].displayName
 	prompt.HoldDuration = GameConfig.Catch.Game.PromptHold
 	prompt.MaxActivationDistance = GameConfig.Catch.Game.PromptDistance
@@ -223,7 +223,7 @@ local function startBattle(player: any)
 			end
 		end
 		BossService.SetState(dog, "Combat")
-		Notify.Send(player, "Учебный бой: стойте рядом — удары идут сами", "Go")
+		Notify.Send(player, "Practice fight: stay close — you hit automatically", "Go")
 		for i = 1, Tutorial.FightHits do
 			task.wait(Tutorial.FightStep)
 			if gone() then
@@ -246,11 +246,7 @@ local function startBattle(player: any)
 		end
 		giveCreature(player) -- погиб к концу боя — существо в руки при возрождении (цикл ниже)
 		push(player)
-		Notify.Send(
-			player,
-			"Победа! Несите существо в свой музей и поставьте на постамент",
-			"Go"
-		)
+		Notify.Send(player, "Victory! Carry the creature to your museum and put it on a pedestal", "Go")
 		BossService.SetState(dog, "FallAsleep")
 		task.wait(tl.FallAsleep)
 		removeDog(p)
@@ -415,7 +411,7 @@ end
 local function locked(player: any, uid: string): string?
 	local t = active(player) and DataService.Tutorial(player)
 	if t and t.uid == uid and t.step == "Income" then
-		return "Сначала дождитесь первого дохода с экспоната"
+		return "Wait for the first coins from your exhibit"
 	end
 	if t and t.uid == uid and t.step == "Carry" then
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -426,9 +422,9 @@ local function locked(player: any, uid: string): string?
 				player,
 				"обучение: ученик погиб — существо вернётся в руки"
 			)
-			return "Учебное существо вернётся к вам в руки после возрождения"
+			return "The practice creature comes back to you after you respawn"
 		end
-		return "Учебное существо нужно поставить на постамент в музее"
+		return "Put the practice creature on a pedestal in your museum"
 	end
 	return nil
 end
@@ -479,7 +475,7 @@ function TutorialService.Init(world: Instance)
 			end
 			DataService.RequestSave(player)
 			push(player)
-			Notify.Send(player, "Экспонат на месте! Ждём первый доход", "Go")
+			Notify.Send(player, "Exhibit placed! Waiting for your first coins", "Go")
 		end
 	end
 	-- первое начисление дохода за стартовое существо — обучение пройдено
@@ -492,11 +488,7 @@ function TutorialService.Init(world: Instance)
 		if t and t.step == "Income" and entry and entry.state == "Displayed" then
 			if advance(player, "Done") then
 				personal[player] = nil
-				Notify.Send(
-					player,
-					"Обучение пройдено! Открыт «Магазин» Ловибумов",
-					"Go"
-				)
+				Notify.Send(player, "Tutorial complete! The Catchaboom Shop is open", "Go")
 			end
 		end
 	end)

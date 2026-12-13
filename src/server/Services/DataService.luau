@@ -123,9 +123,7 @@ function DataService.LoadAsync(player: Player, mock: boolean?): boolean
 	})
 	if profile == nil then
 		if player.Parent == Players then
-			player:Kick(
-				"Не удалось загрузить сохранение. Попробуйте зайти ещё раз."
-			)
+			player:Kick("Couldn't load your save — please rejoin")
 		end
 		return false
 	end
@@ -144,13 +142,13 @@ finishLoad = function(player: Player, profile: any): boolean
 			saveState[player] = nil
 		end
 		if player.Parent == Players then
-			player:Kick("Сохранение открыто на другом сервере. Перезайдите.")
+			player:Kick("Your save is open on another server — please rejoin")
 		end
 	end)
 	if ended or not profile:IsActive() then
 		-- сессию перехватили ещё до загрузки: обработчик выше уже не сработает — кикнуть здесь
 		if player.Parent == Players then
-			player:Kick("Сохранение открыто на другом сервере. Перезайдите.")
+			player:Kick("Your save is open on another server — please rejoin")
 		end
 		return false
 	end
@@ -267,7 +265,7 @@ finishLoad = function(player: Player, profile: any): boolean
 			player.Name .. ": сессия профиля закончилась во время загрузки"
 		)
 		if player.Parent == Players then
-			player:Kick("Сохранение открыто на другом сервере. Перезайдите.")
+			player:Kick("Your save is open on another server — please rejoin")
 		end
 		return false
 	end

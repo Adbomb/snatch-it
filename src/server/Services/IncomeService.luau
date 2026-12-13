@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
@@ -92,7 +93,7 @@ function IncomeService.Label(part: BasePart, itemId: string)
 		billboard = gui
 	end
 	local label = (billboard :: BillboardGui):FindFirstChild("Text") :: TextLabel
-	label.Text = ("+%s/сек"):format(NumberFormat.Short(income))
+	Loc.Set(label, Loc.Msg("Income.PerSec", NumberFormat.Short(income))) -- D105: клиент соберёт на своём языке
 end
 
 -- Общий доход игрока наружу: атрибут Income (окна интерфейса) и столбец LEADERSTAT в стандартном списке игроков

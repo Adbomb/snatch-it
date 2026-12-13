@@ -48,6 +48,7 @@ local Items = require(Shared.Config.Items)
 local Rarities = require(Shared.Config.Rarities)
 local Throw = require(Shared.Config.Throw)
 local GameTime = require(Shared.GameTime)
+local Loc = require(Shared.Loc)
 local Remotes = require(Shared.Remotes)
 local ThrowRules = require(Shared.ThrowRules)
 local TutorialRules = require(Shared.TutorialRules)
@@ -254,27 +255,27 @@ end
 -- Отказ посадки (сообщение) или nil.
 local function boardRefusal(player: any): string?
 	if not DataService.GetData(player) then
-		return "Профиль ещё не загружен"
+		return "Your save is still loading"
 	end
 	if flights[player] then
-		return "Вы ещё в полёте"
+		return "You're still in flight"
 	end
 	if GameTime.IsNight(TimeService.Current().phase) then
-		return "Ночью трасса закрыта"
+		return "The launch track is closed at night"
 	end
 	if player:GetAttribute("Catching") then
-		return "Сначала закончите поимку"
+		return "Finish catching first"
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Руки заняты — сначала отнесите или продайте капсулу"
+		return "Your hands are full — carry away or sell the capsule first"
 	end
 	-- капкан и нокаут (PvpService): пушка не должна снимать их и уносить от нападающих
 	if player:GetAttribute("Snared") or player:GetAttribute("Knocked") or MoveGuard.IsPinned(player) then
-		return "Сейчас не выйдет — вы обездвижены"
+		return "Not now — you can't move"
 	end
 	local root = Validate.GetLiveRoot(player)
 	if not root or not MapLayout.OnThrowStrip(root.Position) then
-		return "Встаньте на полосу у края — пушка появится"
+		return "Step on the strip at the edge — the cannon will appear"
 	end
 	return nil
 end
@@ -307,7 +308,7 @@ function ThrowService.Board(player: any): boolean
 	end
 	local x = MapLayout.CannonPlace(root.Position.X, taken)
 	if not x then
-		Notify.Send(player, "У края тесно — подождите немного", "Stop")
+		Notify.Send(player, "It's crowded at the edge — wait a moment", "Stop")
 		return false
 	end
 	local model = Cannon.Build(MapLayout.CannonFrame(x), holder(), player.UserId, now())
@@ -437,37 +438,37 @@ end
 local function refusal(player: any, level: any, kind: any): string?
 	local data = DataService.GetData(player)
 	if not data then
-		return "Профиль ещё не загружен"
+		return "Your save is still loading"
 	end
 	if GameConfig.Throw.OldLoop and TutorialRules.IsActive(data) then
-		return "Сначала пройдите обучение"
+		return "Finish the tutorial first"
 	end
 	if sessions[player] then
-		return "Вы уже бросаете"
+		return "You're already launching"
 	end
 	if not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
-		return "Нет такого Ловибума"
+		return "No such Catchaboom"
 	end
 	if GameTime.IsNight(TimeService.Current().phase) then
-		return "Ночью трасса закрыта"
+		return "The launch track is closed at night"
 	end
 	if player:GetAttribute("Catching") then
-		return "Сначала закончите поимку"
+		return "Finish catching first"
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Руки заняты — сначала отнесите или продайте капсулу"
+		return "Your hands are full — carry away or sell the capsule first"
 	end
 	if not seats[player] then
-		return "Встаньте на полосу у края — пушка появится"
+		return "Step on the strip at the edge — the cannon will appear"
 	end
 	if not ThrowService.ZoneReady(level) then
-		return "Эта зона ещё не открыта"
+		return "This zone isn't open yet"
 	end
 	if not CatchRules.Has(DataService.Lovibums(player), level, kind) then -- Бум зоны 1 — всегда (D103)
-		return "Нет такого Ловибума — купите в магазине"
+		return "No such Catchaboom — buy one in the Shop"
 	end
 	if count() >= Throw.Pad.Places then
-		return "У края тесно — подождите немного"
+		return "It's crowded at the edge — wait a moment"
 	end
 	return nil
 end
@@ -593,11 +594,11 @@ local function resolve(session: Session, quality: number)
 		return
 	end
 	if GameTime.IsNight(TimeService.Current().phase) then
-		Notify.Send(player, "Ночью трасса закрыта", "Stop")
+		Notify.Send(player, "The launch track is closed at night", "Stop")
 		return
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		Notify.Send(player, "Руки заняты — бросок отменён", "Stop")
+		Notify.Send(player, "Hands full — launch canceled", "Stop")
 		return
 	end
 	local level, kind = session.level, session.kind
@@ -631,7 +632,7 @@ local function resolve(session: Session, quality: number)
 	local rarity = ThrowRules.RollCreature(biome, luck, kind, random(), stage)
 	local list = pool(biome)
 	if #list == 0 then
-		Notify.Send(player, "Эта зона ещё не открыта", "Stop")
+		Notify.Send(player, "This zone isn't open yet", "Stop")
 		return
 	end
 	local itemId = list[math.clamp(math.floor(random() * #list) + 1, 1, #list)]
@@ -655,7 +656,7 @@ local function resolve(session: Session, quality: number)
 
 	-- профиль: Ловибум, рекорд, монеты за авто-продажу, босс
 	if not DataService.SpendLovibum(player, level, kind) then
-		Notify.Send(player, "Нет такого Ловибума — купите в магазине", "Stop")
+		Notify.Send(player, "No such Catchaboom — buy one in the Shop", "Stop")
 		return
 	end
 	local oldRecord, oldRoof = throw.record, throw.roof
@@ -699,11 +700,7 @@ local function resolve(session: Session, quality: number)
 				throw.bosses[key] = if throw.bosses[key] > 1 then throw.bosses[key] - 1 else nil
 				throw.bossStage[key] = oldStage
 			end
-			Notify.Send(
-				player,
-				"Не удалось выдать капсулу — Ловибум возвращён",
-				"Stop"
-			)
+			Notify.Send(player, "Couldn't give you the capsule — your Catchaboom is back", "Stop")
 			return
 		end
 		CarryService.RegisterMapItem(created, part)
@@ -880,12 +877,12 @@ function ThrowService.SellCarried(player: any): boolean
 	local uid = ItemRegistry.GetCarriedBy(player)
 	local entry = uid and ItemRegistry.Get(uid)
 	if not data or not uid or not entry or entry.state ~= "Carried" or entry.carrier ~= player then
-		Notify.Send(player, "В руках нет капсулы на продажу", "Stop")
+		Notify.Send(player, "You have no capsule to sell", "Stop")
 		return false
 	end
 	local tutorial = GameConfig.Throw.OldLoop and DataService.Tutorial(player) -- D103: обучение выключено — не замок
 	if tutorial and tutorial.uid == uid then
-		Notify.Send(player, "Учебное существо не продаётся", "Stop")
+		Notify.Send(player, "The practice creature can't be sold", "Stop")
 		return false
 	end
 	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.stage))
@@ -898,7 +895,7 @@ function ThrowService.SellCarried(player: any): boolean
 	end
 	player:SetAttribute("Coins", data.coins)
 	DataService.RequestSave(player)
-	Notify.Send(player, ("Продано: %s — +%d"):format(Items[entry.itemId].displayName, price), "Go")
+	Notify.Send(player, Loc.Msg("Inventory.Sold", Loc.Name(Items[entry.itemId].displayName), price), "Go")
 	return true
 end
 
@@ -927,7 +924,7 @@ end
 function ThrowService.SetRoof(player: any, zone: any): boolean
 	local throw = DataService.Throw(player)
 	if not throw or type(zone) ~= "number" or zone ~= math.floor(zone) or (throw.bosses[bossKey(zone)] or 0) < 1 then
-		Notify.Send(player, "Такого босса у вас нет", "Stop")
+		Notify.Send(player, "You don't have this boss", "Stop")
 		return false
 	end
 	throw.roof = zone
@@ -1004,7 +1001,7 @@ function ThrowService.Init()
 			end
 			for player in out do
 				ThrowService.Cancel(player)
-				Notify.Send(player, "Ночью трасса закрыта", "Stop")
+				Notify.Send(player, "The launch track is closed at night", "Stop")
 			end
 		end
 	end)

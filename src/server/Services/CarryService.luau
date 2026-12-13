@@ -86,7 +86,7 @@ local function tryPickup(player: Player, uid: string)
 		return
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		Notify.Send(player, "Руки заняты — сначала бросьте предмет (G)", "Stop")
+		Notify.Send(player, "Your hands are full — drop the item first (G)", "Stop")
 		return
 	end
 	local part = entry.part
@@ -213,7 +213,7 @@ end
 -- Делает предмет на карте поднимаемым: подсказка «Поднять» и защита от потери Part.
 function CarryService.RegisterMapItem(uid: string, part: BasePart)
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Поднять"
+	prompt.ActionText = "Pick up"
 	prompt.ObjectText = Items[part:GetAttribute("ItemId") :: string].displayName
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = GameConfig.Carry.PickupDistance

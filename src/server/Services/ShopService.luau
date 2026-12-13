@@ -7,7 +7,7 @@
 -- Catch.BuyGap после принятой не принимается (двойное нажатие — одна покупка), поток запросов режет RateLimits.Shop;
 -- каждая принятая покупка списывает ровно свой итог. Владельцу — LovibumsChanged: запас, монеты, действующие цены,
 -- открыт ли магазин.
--- Зависит от DataService, Shared/CatchRules, Shared/TutorialRules, Remotes, Config/GameConfig, Util/RateLimiter,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, Shared/CatchRules, Shared/TutorialRules, Remotes, Config/GameConfig, Util/RateLimiter,
 -- Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local Log = require(Server.Util.Log)
@@ -104,12 +105,12 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 		return
 	end
 	if not shopOpen(data) then
-		Notify.Send(player, "Магазин откроется после обучения", "Stop")
+		Notify.Send(player, "The Shop opens after the tutorial", "Stop")
 		return
 	end
 	local catching = ShopService.IsCatching
 	if catching and catching(player) then
-		Notify.Send(player, "Во время поимки магазин закрыт", "Stop")
+		Notify.Send(player, "The Shop is closed while you're catching", "Stop")
 		return
 	end
 	if os.clock() - (lastBuy[player] or -math.huge) < Catch.BuyGap then
@@ -118,12 +119,12 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 	end
 	local price, reason = CatchRules.CheckBuy(ShopService.Prices(), level, kind, data.coins, data.lovibums)
 	if not price then
-		Notify.Send(player, reason or "Покупка не прошла", "Stop")
+		Notify.Send(player, reason or "Purchase failed", "Stop")
 		ShopService.Sync(player)
 		return
 	end
 	if not DataService.BuyLovibums(player, level, kind, price) then
-		Notify.Send(player, "Покупка не прошла", "Stop")
+		Notify.Send(player, "Purchase failed", "Stop")
 		ShopService.Sync(player)
 		return
 	end
@@ -135,11 +136,7 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 		("%s купил %s ×%d (уровень %d) за %d"):format(player.Name, kind, Catch.PerBuy, level, price)
 	)
 	ShopService.Sync(player)
-	Notify.Send(
-		player,
-		("Куплено: %s ×%d — уровень %d"):format(Catch.Names[kind], Catch.PerBuy, level),
-		"Go"
-	)
+	Notify.Send(player, Loc.Msg("Shop.Bought", Loc.Name(Catch.Names[kind]), Catch.PerBuy, level), "Go")
 end
 
 function ShopService.Init()

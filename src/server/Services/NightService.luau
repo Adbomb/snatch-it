@@ -53,11 +53,7 @@ local function sweep(players: { Player }): number
 		if root and root:IsA("BasePart") and MapLayout.InDangerZone(root.Position) and not exempt(player) then
 			MoveGuard.Teleport(player, safePoint()) -- перенос сервером (D52)
 			moved += 1
-			Notify.Send(
-				player,
-				"Ночь: коридор уровней закрыт — вы в безопасной зоне",
-				"Stop"
-			)
+			Notify.Send(player, "Night: the zones are closed — you're in the Safe Zone", "Stop")
 		end
 	end
 	return moved
@@ -80,11 +76,7 @@ local function startNight(players: { Player })
 			and not exempt(player)
 			and CarryService.LoseCarried(player, "ночь застала вне Safe Zone (D37)")
 		then
-			Notify.Send(
-				player,
-				"Ночь застала вас вне безопасной зоны — предмет потерян",
-				"Stop"
-			)
+			Notify.Send(player, "Night caught you outside the Safe Zone — item lost", "Stop")
 		end
 	end
 	local moved = sweep(players)
@@ -239,9 +231,9 @@ function NightService.BuildBarrier(): Model
 	gui.Parent = sign
 	for _, line in
 		{
-			{ text = "🌙 НОЧЬ", size = 0.6, y = 0, weight = Enum.FontWeight.Heavy, stroke = 3 },
+			{ text = "🌙 NIGHT", size = 0.6, y = 0, weight = Enum.FontWeight.Heavy, stroke = 3 },
 			{
-				text = "Уровни закрыты до рассвета",
+				text = "Zones are closed until dawn",
 				size = 0.3,
 				y = 0.64,
 				weight = Enum.FontWeight.Bold,

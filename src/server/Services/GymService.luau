@@ -7,7 +7,7 @@
 -- игрока X». Улучшение гантели за монеты — подсказка «Улучшить гантель» и кнопка на табличке своего двора; сервер
 -- сам проверяет владельца, расстояние, уровень и монеты. Сила, монеты и уровень гантели — в профиле; для
 -- интерфейса — атрибуты игрока Strength, Coins, DumbbellLevel, Training.
--- Зависит от DataService, PlotService, CarryService, Config/Items, Config/Rarities, GameConfig, Remotes, NumberFormat,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PlotService, CarryService, Config/Items, Config/Rarities, GameConfig, Remotes, NumberFormat,
 -- World/HandDumbbell, Util/Prompts, Util/Notify, Util/RateLimiter, Util/Validate.
 
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
@@ -104,12 +105,7 @@ local function hintGuest(player: Player, owner: Player)
 		return
 	end
 	lastHint[player] = now
-	Notify.Send(
-		player,
-		("Это гантель игрока %s — качаться можно только на своей"):format(
-			owner.DisplayName
-		)
-	)
+	Notify.Send(player, Loc.Msg("Gym.NotYoursTrain", owner.DisplayName))
 end
 
 -- Состояние у качалки: gain — сила идёт (владелец в поле своего двора, живой, руки пустые — правило силы как до
@@ -207,18 +203,12 @@ local function upgrade(player: Player, plot: PlotService.Plot?)
 	end
 	if plot.owner ~= player then
 		local owner = plot.owner
-		local text = if owner
-			then ("Это гантель игрока %s"):format(owner.DisplayName)
-			else "Это свободный участок"
+		local text = if owner then Loc.Msg("Gym.NotYours", owner.DisplayName) else "This plot is free"
 		Notify.Send(player, text, "Stop")
 		return
 	end
 	if not Validate.IsNear(player, plot.signBoard.Position, GameConfig.Gym.SignDistance) then
-		Notify.Send(
-			player,
-			"Подойдите к табличке «Улучшение» у своего музея",
-			"Stop"
-		)
+		Notify.Send(player, "Go to the “Upgrade” sign by your museum", "Stop")
 		return
 	end
 	local data = DataService.GetData(player)
@@ -227,16 +217,12 @@ local function upgrade(player: Player, plot: PlotService.Plot?)
 	end
 	local level = data.dumbbellLevel
 	if level >= MAX_LEVEL then
-		Notify.Send(player, "Гантель уже максимального уровня", "Info")
+		Notify.Send(player, "Your dumbbell is already max level", "Info")
 		return
 	end
 	local price = Dumbbell.Prices[level]
 	if data.coins < price then
-		Notify.Send(
-			player,
-			("Не хватает монет: нужно $%s"):format(NumberFormat.Short(price)),
-			"Stop"
-		)
+		Notify.Send(player, Loc.Msg("Gym.NeedCoins", NumberFormat.Short(price)), "Stop")
 		return
 	end
 	if not DataService.UpgradeDumbbell(player, price, MAX_LEVEL) then
@@ -248,11 +234,7 @@ local function upgrade(player: Player, plot: PlotService.Plot?)
 		HandDumbbell.Attach(player.Character, level + 1) -- в руке — гантель нового уровня
 	end
 	DataService.RequestSave(player)
-	Notify.Send(
-		player,
-		("Гантель улучшена: %s (уровень %d)"):format(Dumbbell.Names[level + 1], level + 1),
-		"Go"
-	)
+	Notify.Send(player, Loc.Msg("Gym.Upgraded", Loc.Name(Dumbbell.Names[level + 1]), level + 1), "Go")
 end
 
 -- Игрок загружен и получил участок: атрибуты, уровень гантели участка (для таблички), скорость от силы.
@@ -264,7 +246,7 @@ end
 
 function GymService.Init()
 	for _, plot in PlotService.GetPlots() do
-		local prompt = Prompts.Create(plot.signBoard, "Upgrade", "Гантель", GameConfig.Gym.SignDistance)
+		local prompt = Prompts.Create(plot.signBoard, "Upgrade", "Dumbbell", GameConfig.Gym.SignDistance)
 		prompt.Triggered:Connect(function(player)
 			if upgradeLimiter:Allow(player) then
 				upgrade(player, plot)

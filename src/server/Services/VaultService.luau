@@ -103,11 +103,7 @@ local function tick(): number
 					local now = os.clock()
 					if now - (noticeAt[player] or 0) >= cfg.NoticeCooldown then
 						noticeAt[player] = now
-						Notify.Send(
-							player,
-							"Хранилище — только для владельца музея",
-							"Stop"
-						)
+						Notify.Send(player, "Only the museum owner can use the Vault", "Stop")
 					end
 				end
 			end
@@ -122,7 +118,7 @@ local function tryOpen(player: any, plot: PlotService.Plot, anchor: BasePart, wi
 		return
 	end
 	if plot.owner ~= player then
-		Notify.Send(player, "Это чужое хранилище", "Stop")
+		Notify.Send(player, "This isn't your Vault", "Stop")
 		return
 	end
 	if not Validate.IsNear(player, anchor.Position, cfg.PromptDistance) then
@@ -166,11 +162,11 @@ function VaultService.Init()
 		-- Терминал инвентаря и центр безопасности у задней стены хранилища (пульты — World/Models/MuseumB).
 		local terminal = anchorPart(plot, "VaultTerminal", L.VaultTerminal, Vector3.new(4.4, 1, 1.4))
 		local security = anchorPart(plot, "VaultSecurity", L.VaultSecurity, Vector3.new(4.4, 1, 1.4))
-		Prompts.Create(terminal, "VaultInventory", "Терминал хранилища", cfg.PromptDistance).Triggered
+		Prompts.Create(terminal, "VaultInventory", "Vault Terminal", cfg.PromptDistance).Triggered
 			:Connect(function(player)
 				tryOpen(player, plot, terminal, "Inventory")
 			end)
-		Prompts.Create(security, "VaultDefense", "Центр безопасности", cfg.PromptDistance).Triggered
+		Prompts.Create(security, "VaultDefense", "Security Center", cfg.PromptDistance).Triggered
 			:Connect(function(player)
 				tryOpen(player, plot, security, "Defense")
 			end)

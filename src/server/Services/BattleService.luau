@@ -19,7 +19,7 @@
 -- направление, ведёт снаряды по прямым (Shared/BossVolley, шаг Heartbeat), гасит их о препятствия (Spherecast) и землю,
 -- засчитывает не больше одного попадания за залп и убирает залп, когда бой кончился. Удары бойца отмечаются для
 -- анимации автоудара (атрибуты BattleSwingSeq/BattleSwingAt; анимации пока нет).
--- Зависит от MoveGuard (D52), BossService, BossLootService, CarryService, DataService, TimeService, Config/Battle, Shared/GameTime,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), BossService, BossLootService, CarryService, DataService, TimeService, Config/Battle, Shared/GameTime,
 -- Shared/BossVolley, World/MapLayout, Util/CharacterGroups, Util/Notify, Util/Validate, Util/Log.
 
 local PhysicsService = game:GetService("PhysicsService")
@@ -33,6 +33,7 @@ local BossVolley = require(ReplicatedStorage.Shared.BossVolley)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local BossLootService = require(Server.Services.BossLootService)
 local BossService = require(Server.Services.BossService)
@@ -190,7 +191,7 @@ end
 
 local function refreshBars(fight: Fight)
 	local bossBar = fight.boss.root:FindFirstChild("BattleBar") :: BillboardGui?
-	setBar(bossBar, fight.boss.model:GetAttribute("BossName") or "Босс", fight.bossHp, fight.bossMax)
+	setBar(bossBar, fight.boss.model:GetAttribute("BossName") or "Boss", fight.bossHp, fight.bossMax)
 	fight.boss.model:SetAttribute("HP", math.max(fight.bossHp, 0))
 	fight.player:SetAttribute("BattleHP", math.max(fight.hp, 0))
 	mirrorHealth(fight)
@@ -320,25 +321,21 @@ local function finish(fight: Fight, result: string)
 	Log.Debug("BattleService", ("Бой %s с боссом %d: %s"):format(fight.player.Name, fight.zone, result))
 	if result == "win" then
 		if BossLootService.Award(fight.zone, fight.slot, fight.player) then
-			Notify.Send(fight.player, "Победа! Несите добычу в свой музей", "Go")
+			Notify.Send(fight.player, "Victory! Bring the loot to your museum", "Go")
 		else
 			BossLootService.Release(fight.zone, fight.slot)
-			Notify.Send(fight.player, "Победа, но предмет забрать не вышло", "Stop")
+			Notify.Send(fight.player, "You won, but couldn't take the item", "Stop")
 		end
 		task.spawn(goHome, boss, "Defeat", tl.Defeat)
 	elseif result == "lose" then
 		knockback(fight.player, BossService.Position(boss))
 		BossLootService.Release(fight.zone, fight.slot)
-		Notify.Send(
-			fight.player,
-			("%s победил! Набери силы и попробуй снова"):format(bossName(fight.zone)),
-			"Stop"
-		)
+		Notify.Send(fight.player, Loc.Msg("Battle.BossWon", Loc.Name(bossName(fight.zone))), "Stop")
 		task.spawn(goHome, boss, "Victory", tl.Victory)
 	else
 		BossLootService.Release(fight.zone, fight.slot)
 		if result == "night" then
-			Notify.Send(fight.player, "Ночь: бой прерван", "Stop")
+			Notify.Send(fight.player, "Night fell — the fight is off", "Stop")
 		end
 		task.spawn(goHome, boss, nil, nil)
 	end
@@ -358,36 +355,36 @@ function BattleService.InBattle(player: any): boolean
 end
 
 -- Можно ли начать бой: сообщение отказа или nil. caught — после поимки (D55: поимка рядом, слот её).
-function BattleService.CanStart(player: any, zone: number, slot: number, caught: boolean?): string?
+function BattleService.CanStart(player: any, zone: number, slot: number, caught: boolean?): Loc.Text?
 	local boss = BossService.Get(zone)
 	if not boss then
-		return "У этого босса пока нет боя"
+		return "This boss has no fight yet"
 	end
 	if fights[zone] then
-		return ("Босс занят боем с %s"):format(fights[zone].player.Name)
+		return Loc.Msg("Battle.BossBusy", fights[zone].player.Name)
 	end
 	local catchBusy = BattleService.IsCatchBusy
 	if not caught and catchBusy and catchBusy(zone) then
-		return "Босс занят: у него ловят существо"
+		return "The boss is busy: someone is catching its creature"
 	end
 	if returning[zone] or (boss.state ~= "Sleep" and boss.state ~= "FallAsleep") then
-		return "Босс возвращается на место"
+		return "The boss is heading back"
 	end
 	if byPlayer[player] then
-		return "Вы уже в бою"
+		return "You're already in a fight"
 	end
 	if GameTime.IsNight(TimeService.Current().phase) then
-		return "Ночью коридор закрыт"
+		return "The corridor is closed at night"
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Руки заняты — сначала бросьте предмет (G)"
+		return "Your hands are full — drop the item first (G)"
 	end
 	local uid, part = BossLootService.SlotItem(zone, slot)
 	if not uid or not part then
-		return "Здесь уже пусто"
+		return "Nothing left here"
 	end
 	if not caught and not Validate.IsNear(player, part.Position, GameConfig.Bosses.TakeDistance) then
-		return "Подойдите ближе"
+		return "Come closer"
 	end
 	return nil
 end
@@ -785,7 +782,7 @@ function BattleService.Begin(player: any, zone: number, slot: number, opts: Begi
 	end
 	local boss = BossService.Get(zone) :: BossService.Boss
 	if not caught and not BossLootService.Reserve(zone, slot, player) then
-		Notify.Send(player, "Этот предмет уже разыгрывается", "Stop")
+		Notify.Send(player, "Someone is already fighting for this item", "Stop")
 		return nil
 	end
 	BossLootService.SetOpen(zone, false)
@@ -823,7 +820,7 @@ function BattleService.Begin(player: any, zone: number, slot: number, opts: Begi
 		fight.health = { max = humanoid.MaxHealth, value = humanoid.Health }
 	end
 	refreshBars(fight)
-	Notify.Send(player, ("%s проснулся! Бой начался"):format(bossName(zone)), "Go")
+	Notify.Send(player, Loc.Msg("Battle.BossWoke", Loc.Name(bossName(zone))), "Go")
 	Log.Debug(
 		"BattleService",
 		("%s будит босса %d (слот %d): HP %.0f, урон %.1f против HP %.0f, урон %.1f"):format(

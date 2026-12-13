@@ -1,4 +1,4 @@
--- Надписи в мире со вставками (D105): сервер ставит на надпись английский текст, ключ таблицы перевода и вставки
+-- Надписи в мире и подсказки ProximityPrompt со вставками (D105): сервер ставит на надпись английский текст, ключ таблицы перевода и вставки
 -- (атрибуты LocKey / LocArgs, метка Loc.TAG); здесь текст пересобирается на языке игрока. Сервер меняет текст или
 -- вставки — надпись собирается заново. Надписи без ключа переводит сам Roblox (AutoLocalize).
 -- Зависит от Shared/Loc.
@@ -19,15 +19,16 @@ local function render(label: Instance)
 	end
 	local text = Loc.Text(msg)
 	local gui = label :: any
+	local prop = Loc.TextProperty(label)
 	rendered[label] = text
 	gui.AutoLocalize = false
-	if gui.Text ~= text then
-		gui.Text = text
+	if gui[prop] ~= text then
+		gui[prop] = text
 	end
 end
 
 local function watch(label: Instance)
-	if not (label:IsA("TextLabel") or label:IsA("TextButton")) then
+	if not (label:IsA("TextLabel") or label:IsA("TextButton") or label:IsA("ProximityPrompt")) then
 		return
 	end
 	render(label)
@@ -38,8 +39,9 @@ local function watch(label: Instance)
 		render(label)
 	end)
 	-- сервер прислал новый английский текст — собрать заново на своём языке
-	label:GetPropertyChangedSignal("Text"):Connect(function()
-		if (label :: any).Text ~= rendered[label] then
+	local prop = Loc.TextProperty(label)
+	label:GetPropertyChangedSignal(prop):Connect(function()
+		if (label :: any)[prop] ~= rendered[label] then
 			render(label)
 		end
 	end)
