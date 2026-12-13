@@ -7,7 +7,7 @@
 local Catch = {
 	-- Виды Ловибумов по старшинству и бонус к шансу (D55): Бум ×1, Турбо ×1.5, Мега ×2.
 	Kinds = { "Boom", "Turbo", "Mega" },
-	Names = { Boom = "Бум", Turbo = "Турбо", Mega = "Мега" },
+	Names = { Boom = "Boom", Turbo = "Turbo", Mega = "Mega" },
 	Bonus = { Boom = 1, Turbo = 1.5, Mega = 2 },
 	-- Шанс захвата после попадания = база редкости × бонус вида, не больше 100 % (D55, утверждено).
 	BaseChance = { Common = 0.6, Rare = 0.35, Epic = 0.3, Legendary = 0.14, Secret = 0.06 },

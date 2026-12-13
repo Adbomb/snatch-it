@@ -24,7 +24,7 @@ export type Text = string | Msg
 Loc.TAG = "LocText" -- надпись в мире с ключом и вставками в атрибутах
 Loc.TABLE = "Game" -- имя таблицы в LocalizationService
 
--- Сообщение по ключу таблицы со вставками {1}, {2}… (числа, строки, Loc.Name).
+-- Сообщение по ключу таблицы со вставками {1}, {2}… (числа, строки, Loc.Name, вложенное Loc.Msg).
 function Loc.Msg(key: string, ...: any): Msg
 	return { key = key, args = { ... } }
 end
@@ -70,6 +70,8 @@ end
 local function argText(arg: any, translate: ((string) -> string)?): string
 	if type(arg) == "table" and type(arg.name) == "string" then
 		return if translate then translate(arg.name) else arg.name
+	elseif Loc.IsMsg(arg) then -- вложенное сообщение («босс зоны 3» внутри объявления)
+		return if translate then Loc.Text(arg) else Loc.English(arg)
 	end
 	return tostring(arg)
 end

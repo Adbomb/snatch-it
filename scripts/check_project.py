@@ -268,8 +268,8 @@ bosses = re.search(r"Bosses = \{([^}]*)\}", progression)
 want = bosses.group(1).split(",")[1].strip() if bosses else None
 if not strength or strength.group(1) != want:
     errors.append(f"Battle.Bosses[2].Strength ({strength and strength.group(1)}) ≠ Progression.Bosses[2] ({want})")
-if "[2] = {" not in bm or "Торговец-громила" not in bm:
-    errors.append("нет BossModels[2] «Торговец-громила»")
+if "[2] = {" not in bm or "Bargain Brute" not in bm:
+    errors.append("нет BossModels[2] «Bargain Brute»")
 for path in ("src/server/Services/BossService.luau", "src/client/Controllers/BossAnimController.luau"):
     if not re.search(r"\[2\] = Boss2TraderRig", src(path)):
         errors.append(f"{path}: скелет босса 2 не подключён")
@@ -288,7 +288,7 @@ def biome_has(biome_id, name, boss):
     return re.search(pattern, block) is not None
 
 
-if not biome_has("Subway", "Подземка", "Крысиный король"):
+if not biome_has("Subway", "Subway", "King Squeak"):
     errors.append("нет биома 3 «Подземка» с боссом «Крысиный король» (GameConfig.Biomes → Zones)")
 if not re.search(r"\[3\] = \{\s*top = ", src("src/server/World/MapLayout.luau")):
     errors.append("нет площадки босса 3 (MapLayout.Arenas[3])")
@@ -364,7 +364,7 @@ for clip in ("SleepIdle", "Wake", "CombatIdle", "Walk", "Smash", "IceClap", "Hit
         errors.append(f"нет клипа {path}")
     elif os.path.getsize(os.path.join(ROOT, path)) > 200_000:
         errors.append(f"{path}: больше 200 000 знаков")
-if "[5] = {" not in bm or "Йети-коллекционер" not in bm or "ids(YETI_MESHES)" not in bm:
+if "[5] = {" not in bm or "Collector Yeti" not in bm or "ids(YETI_MESHES)" not in bm:
     errors.append("нет BossModels[5] «Йети-коллекционер» с мешами частей")
 _yeti = bm.split("local YETI_MESHES")[1].split("\n}")[0] if "local YETI_MESHES" in bm else ""
 if len(re.findall(r"= \d{9,},", _yeti)) != 31:
@@ -373,7 +373,7 @@ if not re.search(r"\[5\] = \{\s*floor = ", src("src/server/World/MapLayout.luau"
     errors.append("нет площадки босса 5 (MapLayout.Arenas[5])")
 if "GlacierHall.Zone()" not in src("src/server/World/WorldBuilder.luau"):
     errors.append("арена «Ледник» (GlacierHall) не подключена в WorldBuilder")
-if not biome_has("Glacier", "Ледник", "Йети-коллекционер"):
+if not biome_has("Glacier", "Glacier", "Collector Yeti"):
     errors.append("нет биома 5 «Ледник» с боссом «Йети-коллекционер» (GameConfig.Biomes → Zones)")
 # Босс 10 «Король-дракон» (этап B интеграции, 2026-11-15): закрыт до коллекции и импорта модели; сила D56; свои
 # правила боя только у него (дальность до тела, без погони, залп); скелет и 15 клипов из Blender

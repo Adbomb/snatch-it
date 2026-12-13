@@ -117,8 +117,9 @@ function TestPlayer.NoticeKeys(self: TestPlayer): { string }
 	return keys
 end
 
--- Было ли уведомление, содержащее text (английский текст), или сообщение с ключом text.
-function TestPlayer.WasNotified(self: TestPlayer, text: string): boolean
+-- Было ли уведомление, содержащее text (английский текст или Loc.Msg), или сообщение с ключом text.
+function TestPlayer.WasNotified(self: TestPlayer, value: string | { [string]: any }): boolean
+	local text = Loc.English(value :: any)
 	for _, notice in self:Notices() do
 		if string.find(notice, text, 1, true) then
 			return true

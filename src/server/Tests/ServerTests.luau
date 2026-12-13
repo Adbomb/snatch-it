@@ -25,6 +25,7 @@ local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local ItemModels = require(ReplicatedStorage.Shared.Config.ItemModels)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local BattleService = require(Server.Services.BattleService)
 local BossLootService = require(Server.Services.BossLootService)
@@ -4555,7 +4556,7 @@ test(
 			A:ClearSent()
 			B:ClearSent()
 			AnnounceService.BossWon(A, 2)
-			local text = AnnounceService.BossText(A.Name, 2)
+			local text = Loc.English(AnnounceService.BossText(A.Name, 2))
 			check(
 				A:WasNotified(text) and B:WasNotified(text),
 				"босс не объявлен всем на сервере"
@@ -5651,15 +5652,18 @@ test(
 			local name = (A :: any).DisplayName or A.Name
 			local text = AnnounceService.RarityText(name, "Legendary", legend.itemId)
 			check(
-				text
-					== name
-						.. " поймал Легендарного монстра: "
-						.. Items[legend.itemId].displayName
-						.. "!",
-				"текст: " .. tostring(text)
+				text ~= nil
+					and text.key == "Rarity.LegendaryCatch"
+					and text.args[1] == name
+					and text.args[2].name == Items[legend.itemId].displayName,
+				"текст: " .. (if text then Loc.English(text) else "нет")
 			)
+			local sentB, sentA = lastSent(B, Remotes.Names.Announce), lastSent(A, Remotes.Names.Announce)
 			check(
-				lastSent(B, Remotes.Names.Announce) == text and lastSent(A, Remotes.Names.Announce) == text,
+				sentB ~= nil
+					and sentA ~= nil
+					and Loc.English(sentB) == Loc.English(text :: any)
+					and Loc.English(sentA) == Loc.English(text :: any),
 				"Легендарный не объявлен всем на сервере"
 			)
 			check(#published == 0, "Легендарный ушёл на другие серверы")

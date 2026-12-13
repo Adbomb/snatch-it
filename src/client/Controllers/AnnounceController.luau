@@ -1,13 +1,15 @@
 -- Строка объявления вверху по центру (D100, владелец 2026-12-11): «<Игрок> поймал Легендарного монстра: <имя>!» — у всех на
 -- своём сервере. Сервер шлёт Remotes.Announce (текст, редкость); цвет панели — по редкости (UITokens.Rarity).
 -- Показывает по одному, остальные ждут в очереди (не больше UITokens.Announce.Queue). Стоит под плашкой зоны.
--- Зависит от Remotes, UITokens, StudUI, UI/HudLayout.
+-- Текст — строка или Loc.Msg (D105).
+-- Зависит от Loc, Remotes, UITokens, StudUI, UI/HudLayout.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
@@ -65,7 +67,7 @@ local function pump()
 		return
 	end
 	busy = true
-	label.Text = item.text
+	Loc.Set(label, item.text)
 	paint(item.rarity)
 	group.Visible = true
 	TweenService:Create(group, TweenInfo.new(CFG.In), { GroupTransparency = 0 }):Play()
@@ -79,7 +81,7 @@ local function pump()
 	end)
 end
 
-function AnnounceController.Show(text: string, rarity: string?)
+function AnnounceController.Show(text: Loc.Text, rarity: string?)
 	if #queue >= CFG.Queue then
 		return
 	end
@@ -91,8 +93,8 @@ function AnnounceController.Init()
 	local gui = UI.ScreenGui("Announce", 31, { Menu = false, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets })
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	build(gui)
-	Remotes.Get(Remotes.Names.Announce).OnClientEvent:Connect(function(text: string, rarity: string?)
-		if type(text) == "string" then
+	Remotes.Get(Remotes.Names.Announce).OnClientEvent:Connect(function(text: Loc.Text, rarity: string?)
+		if type(text) == "string" or Loc.IsMsg(text) then
 			AnnounceController.Show(text, rarity)
 		end
 	end)

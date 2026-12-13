@@ -283,8 +283,8 @@ end
 GameConfig.Biomes = {
 	{
 		id = "Junk",
-		name = "Свалка",
-		boss = "Сторожевой пёс",
+		name = "Junkyard",
+		boss = "Junkyard Dog",
 		floor = "8C7A60",
 		accent = "8D6E63",
 		mood = "😊",
@@ -294,8 +294,8 @@ GameConfig.Biomes = {
 	-- (World/Models/FleaMarket), узора нет.
 	{
 		id = "Flea",
-		name = "Барахолка",
-		boss = "Торговец-громила",
+		name = "Flea Market",
+		boss = "Bargain Brute",
 		floor = "565D6D",
 		accent = "2CB5A8",
 		mood = "🙂",
@@ -304,16 +304,16 @@ GameConfig.Biomes = {
 	-- (World/Models/SubwayStation), узора нет.
 	{
 		id = "Subway",
-		name = "Подземка",
-		boss = "Крысиный король",
+		name = "Subway",
+		boss = "King Squeak",
 		floor = "8B8478",
 		accent = "3D8EE0",
 		mood = "😐",
 	},
 	{
 		id = "Desert",
-		name = "Пустыня",
-		boss = "Сфинкс",
+		name = "Desert",
+		boss = "Snoozy Sphinx",
 		floor = "DBAF5C",
 		accent = "E08A1E",
 		mood = "😬",
@@ -321,8 +321,8 @@ GameConfig.Biomes = {
 	}, -- пол темнее на 8 %: был пересвет
 	{
 		id = "Glacier",
-		name = "Ледник",
-		boss = "Йети-коллекционер",
+		name = "Glacier",
+		boss = "Collector Yeti",
 		floor = "DDF3FF",
 		accent = "4FC3F7",
 		mood = "😨",
@@ -330,8 +330,8 @@ GameConfig.Biomes = {
 	},
 	{
 		id = "Jungle",
-		name = "Джунгли",
-		boss = "Горилла",
+		name = "Jungle",
+		boss = "Grumpy Gorilla",
 		floor = "2E8B3A",
 		accent = "1B7A2B",
 		mood = "😠",
@@ -339,8 +339,8 @@ GameConfig.Biomes = {
 	},
 	{
 		id = "Bank",
-		name = "Банк",
-		boss = "Бронированный охранник",
+		name = "Bank",
+		boss = "Armored Guard",
 		floor = "ECEFF1",
 		accent = "F5A215",
 		mood = "😡",
@@ -348,8 +348,8 @@ GameConfig.Biomes = {
 	},
 	{
 		id = "Volcano",
-		name = "Вулкан",
-		boss = "Лавовый голем",
+		name = "Volcano",
+		boss = "Lava Golem",
 		floor = "4E342E",
 		accent = "FF5722",
 		mood = "👹",
@@ -357,8 +357,8 @@ GameConfig.Biomes = {
 	},
 	{
 		id = "Spaceport",
-		name = "Космопорт",
-		boss = "Пришелец-генерал",
+		name = "Spaceport",
+		boss = "Alien General",
 		floor = "3B3561",
 		accent = "6A45F5",
 		mood = "😈",
@@ -366,8 +366,8 @@ GameConfig.Biomes = {
 	},
 	{
 		id = "Castle",
-		name = "Замок",
-		boss = "Король-дракон",
+		name = "Castle",
+		boss = "Dragon King",
 		floor = "9E9E9E",
 		accent = "C62828",
 		mood = "☠️",

@@ -187,7 +187,7 @@ for _, item in index.items do
 			local big = math.max(rig.Size.X, rig.Size.Y, rig.Size.Z)
 			local want = if big > 3.2 then "Heavy" elseif big > 2.2 then "Medium" else "Light"
 			check(def.weight == want, ("%s: вес %s по правилу D58 (%s)"):format(id, def.weight, want))
-			check(def.source == "существо Свалки", id .. ": существо Свалки")
+			check(def.source == "Junkyard creature", id .. ": существо Свалки")
 		end
 		-- прозрачные части (желе, купол — босс 5): прозрачность из индекса дошла до скелета
 		for _, part in if pilot then {} else item.parts do -- у D78 части свои, прозрачных нет

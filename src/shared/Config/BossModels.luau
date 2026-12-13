@@ -220,7 +220,7 @@ end
 return table.freeze({
 	Roughness = ROUGHNESS,
 	[1] = {
-		name = "Сторожевой пёс",
+		name = "Junkyard Dog",
 		maps = {
 			Head = { color = "rbxassetid://114075578064919", normal = "rbxassetid://72281207474806" },
 			Body = { color = "rbxassetid://94835517459826", normal = "rbxassetid://94675390063511" },
@@ -230,7 +230,7 @@ return table.freeze({
 	} :: BossModel,
 	-- Карты торговца загружены до бана аккаунта (2026-11-02, assets/textures/art/IDS.md).
 	[2] = {
-		name = "Торговец-громила",
+		name = "Bargain Brute",
 		maps = {
 			Head = { color = "rbxassetid://111835541987471", normal = "rbxassetid://95234991557771" },
 			Body = { color = "rbxassetid://88982407819751", normal = "rbxassetid://111891368383392" },
@@ -242,7 +242,7 @@ return table.freeze({
 	-- D55: бой Крысиного короля на материалах D54. Меши и карты загружены 2026-11-14 по просьбе владельца
 	-- (assets/models/Boss3_RatKing.fbx — модель 113666622053915; карты — assets/textures/art/Boss3_maps.json).
 	[3] = {
-		name = "Крысиный король",
+		name = "King Squeak",
 		maps = {
 			Head = { color = "rbxassetid://108766978169224", normal = "rbxassetid://75118020083926" },
 			Body = { color = "rbxassetid://90018895426012", normal = "rbxassetid://84063571761459" },
@@ -255,7 +255,7 @@ return table.freeze({
 	-- assets/models/Boss4_Sphinx_game.fbx (scripts/bind_meshes.py); turn 180 — как у FBX пса с теми же настройками
 	-- экспорта, проверить после импорта.
 	[4] = {
-		name = "Сфинкс-лежебока",
+		name = "Snoozy Sphinx",
 		maps = {
 			Head = { color = "rbxassetid://70978354612891", normal = "rbxassetid://100113950885464" },
 			Body = { color = "rbxassetid://137503317136619", normal = "rbxassetid://130409217850998" },
@@ -267,7 +267,7 @@ return table.freeze({
 	-- Йети-коллекционер (D64, шаг 2): меши — модель Open Cloud 81588590365439, карты 1024² (Body — 2026-11-25)
 	-- (assets/textures/art/Boss5Yeti_maps.json). turn 180 — сверено в Studio по центрам 31 части (отклонение 0.004 ст.).
 	[5] = {
-		name = "Йети-коллекционер",
+		name = "Collector Yeti",
 		maps = {
 			Head = { color = "rbxassetid://102344471750384", normal = "rbxassetid://126413183189503" },
 			Body = { color = "rbxassetid://130027774518374", normal = "rbxassetid://91157337003771" },
@@ -282,7 +282,7 @@ return table.freeze({
 	-- 2026-11-16, этап C.2): цвет — assets/textures/art/boss10_v31 (Boss10v31_maps.json), нормали — v1 (Boss10_maps.json),
 	-- металл, шероховатость и маска свечения кристаллов — v2 (Boss10v2_maps.json). Прежние v1 — Boss10_maps.json.
 	[10] = {
-		name = "Король-дракон",
+		name = "Dragon King",
 		maps = {
 			BodyA = {
 				color = "rbxassetid://97824864734119",

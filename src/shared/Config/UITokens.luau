@@ -160,10 +160,10 @@ UITokens.TimeHud = {
 	Danger = Color3.fromHex("FF6A6A"), -- отсчёт в последние секунды фазы и подпись «Судная ночь — сегодня»
 	-- Названия фаз (номер дня не пишется, D51).
 	Titles = {
-		Day = "День",
-		Preparation = "Подготовка",
-		Night = "Ночь",
-		DoomNight = "Судная ночь",
+		Day = "Day",
+		Preparation = "Prep Time",
+		Night = "Night",
+		DoomNight = "Raid Night",
 	},
 	Warning = 15, -- последние секунды фазы: отсчёт мигает цветом Danger
 }
@@ -388,14 +388,14 @@ UITokens.OwnerTest = {
 	Left = 10, -- px от столбика меню
 	Columns = 2,
 	Actions = {
-		Normal = { { id = "Test", text = "На тестовый сервер", theme = "teal" } },
+		Normal = { { id = "Test", text = "To Test Server", theme = "teal" } },
 		Test = {
-			{ id = "Goto", text = "К дракону", theme = "blue" },
-			{ id = "Fight", text = "Бой", theme = "red" },
-			{ id = "Win", text = "Победа", theme = "green" },
-			{ id = "Day", text = "День", theme = "orange" },
-			{ id = "Night", text = "Ночь", theme = "purple" },
-			{ id = "Exit", text = "Выход", theme = "gray" },
+			{ id = "Goto", text = "To the Dragon", theme = "blue" },
+			{ id = "Fight", text = "Fight", theme = "red" },
+			{ id = "Win", text = "Win", theme = "green" },
+			{ id = "Day", text = "Day", theme = "orange" },
+			{ id = "Night", text = "Night", theme = "purple" },
+			{ id = "Exit", text = "Exit", theme = "gray" },
 		},
 	},
 }
@@ -497,7 +497,7 @@ UITokens.Settings = {
 
 -- Статистика (вид — по референсу владельца 2026-11-17): слева внизу — сила и монеты, цветная 2D-наклейка и число
 -- жирным курсивом с чёрной обводкой; сила белая, монеты ярко-зелёные (цвет с референса). Без рамок. Дохода в секунду
--- здесь нет: он в стандартном списке игроков Roblox (leaderstats «Доход/сек», IncomeService).
+-- здесь нет: он в стандартном списке игроков Roblox (leaderstats «Income/sec», IncomeService).
 UITokens.StatsHud = {
 	Margin = Vector2.new(12, 6), -- от левого и нижнего края
 	Rows = {
@@ -602,8 +602,8 @@ UITokens.Defense = {
 	GhostOk = Color3.fromHex("5BEA72"),
 	GhostBad = Color3.fromHex("FF5A5A"),
 	GhostTransparency = 0.45,
-	SpotNames = { Entrance = "вход", Gallery = "галерея" }, -- в строке «стоит: …»
-	SpotButtons = { Entrance = "Вход", Gallery = "Галерея" }, -- на кнопках мест лазера
+	SpotNames = { Entrance = "entrance", Gallery = "gallery" }, -- в строке «стоит: …»
+	SpotButtons = { Entrance = "Entrance", Gallery = "Gallery" }, -- на кнопках мест лазера
 	RobotBar = { -- полоска HP робота-охранника (BillboardGui, стады)
 		Size = Vector2.new(3, 0.4),
 		Lift = 2.4,
@@ -719,7 +719,7 @@ UITokens.Catch = {
 -- Экран загрузки (D104 п.8): тёмный фон-градиент на весь экран, по центру название, строка этапа, полоса с
 -- процентами и «Пропустить» (появляется через GameConfig.Loading.SkipAfter). Размеры — px опорного экрана 1050×620.
 UITokens.Loading = {
-	Title = "УТАЩИ ЭТО!",
+	Title = "SNATCH IT!",
 	DisplayOrder = 100, -- поверх всего интерфейса игры
 	Background = ColorSequence.new(Color3.fromHex("1B2A4A"), Color3.fromHex("0B1020")),
 	Muted = Color3.fromHex("B8C3D6"),
@@ -897,7 +897,7 @@ UITokens.Throw = {
 	},
 	Boss = { top = Color3.fromHex("FF9AB0"), bottom = Color3.fromHex("EE2F57"), stroke = Color3.fromHex("3C000E") },
 	-- Второй акт (босс-сюрприз): надпись по центру перед появлением босса.
-	Banner = { Text = "ЧТО-ТО ЕЩЁ…", Size = 44, At = 250 },
+	Banner = { Text = "SOMETHING ELSE…", Size = 44, At = 250 },
 	Card = {
 		-- Две плашки редкостей: [ЭПИЧЕСКИЙ] [АЛМАЗНЫЙ ЭТАЖ]; текст не мельче PillMin пикселей экрана (телефон, Stud-UI).
 		Pill = 20,
@@ -921,7 +921,7 @@ UITokens.Throw = {
 		BadgeSold = Color3.fromHex("F59E3A"),
 		BadgeText = Color3.fromHex("3A2A00"),
 	},
-	Caught = { Text = "ПОЙМАН!", Size = 64, At = 250, Color = Color3.fromHex("FFE15A") },
+	Caught = { Text = "CAUGHT!", Size = 64, At = 250, Color = Color3.fromHex("FFE15A") },
 	-- Панель выбора вида Ловибума у края обрыва (решение владельца 2026-11-28; в записи референса её нет):
 	-- три плашки внизу по центру, выбранная — зелёная.
 	Kinds = {

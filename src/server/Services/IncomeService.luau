@@ -1,7 +1,7 @@
 -- Доход экспонатов (D37, D40, D100): доход особи в секунду — по её редкости и биому (ThrowRules.RarityIncome). Раз в секунду сервер начисляет каждому игроку сумму дохода его экспонатов на витринах (Displayed): в
 -- руках, в хранилище и у босса предмет дохода не приносит. Атрибуты игрока для интерфейса: Coins и Income (общий
 -- доход в секунду, пересчитывается при каждом изменении витрин); тот же доход — в стандартном списке игроков Roblox
--- (leaderstats «Доход/сек», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
+-- (leaderstats «Income/sec», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
 -- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Config/Items, Shared/ThrowRules,
 -- Shared/NumberFormat.
 
@@ -19,7 +19,7 @@ local ItemRegistry = require(Server.Services.ItemRegistry)
 local TICK = 1 -- секунд между начислениями
 local SAVE_EVERY = 60 -- раз в столько секунд начисленное просится в DataStore (на выходе сохраняется всегда)
 local LABEL_NAME = "IncomeLabel"
-local LEADERSTAT = "Доход/сек" -- столбец в стандартном списке игроков Roblox
+local LEADERSTAT = "Income/sec" -- столбец в стандартном списке игроков Roblox
 local LABEL_GAP = 2.6 -- над названием предмета, стадов
 local LABEL_COLOR = Color3.fromHex("5BEA72")
 

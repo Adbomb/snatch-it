@@ -7,7 +7,8 @@
 -- JobId: в Studio JobId пустой — объявление показывалось дважды (владелец 2026-11-29).
 -- Пойманная особь (D100): Легендарный — строкой вверху у всех на своём сервере (Remotes.Announce, шаблон
 -- Config/Rarities.Announce), Эпический и ниже — без объявления; пойманный босс — BossWon, на все серверы.
--- Зависит от Config/Rarities, Config/GameConfig, Config/Items, Remotes, Util/Notify, Util/Log.
+-- Тексты — сообщения Loc.Msg (D105): клиент собирает их на языке игрока.
+-- Зависит от Config/Rarities, Config/GameConfig, Config/Items, Loc, Remotes, Util/Notify, Util/Log.
 
 local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
@@ -17,6 +18,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
@@ -33,12 +35,13 @@ local NAME_MAX = 40 -- длиннее имён Roblox не бывает: защ�
 local lastPublish, lastShow = -math.huge, -math.huge
 local SERVER_ID = HttpService:GenerateGUID(false)
 
--- Текст объявления о боссе.
-function AnnounceService.BossText(name: string, biome: number): string
+-- Текст объявления о боссе (Loc.Msg).
+function AnnounceService.BossText(name: string, biome: number): Loc.Msg
 	local def = GameConfig.Biomes[biome]
-	return ("%s выбил БОССА: %s!"):format(
+	return Loc.Msg(
+		"Announce.BossCaught",
 		name,
-		if def and def.boss then def.boss else "босс биома " .. biome
+		if def and def.boss then Loc.Name(def.boss) else Loc.Msg("Announce.ZoneBoss", biome)
 	)
 end
 
@@ -77,13 +80,13 @@ function AnnounceService.BossWon(player: any, zone: number)
 end
 
 -- Текст объявления о пойманной особи редкости rarity (D100) или nil — такую редкость не объявляют.
-function AnnounceService.RarityText(name: string, rarity: string, itemId: string): string?
-	local template = Rarities.Announce[rarity]
+function AnnounceService.RarityText(name: string, rarity: string, itemId: string): Loc.Msg?
+	local key = Rarities.Announce[rarity]
 	local def = Items[itemId]
-	if not template or not def then
+	if not key or not def then
 		return nil
 	end
-	return template:format(name, def.displayName)
+	return Loc.Msg(key, name, Loc.Name(def.displayName))
 end
 
 -- Игрок player поймал особь редкости rarity (D100): Легендарный — строкой вверху у всех на своём сервере
