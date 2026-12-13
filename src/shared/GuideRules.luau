@@ -16,11 +16,11 @@ GuideRules.Events = { Board = 1, Shot = 2, Displayed = 3, Paid = 4, ShopOpened =
 
 -- Тексты шагов (D104: слово в слово по решению владельца).
 GuideRules.Texts = {
-	Strip = "Встань на жёлтую полосу у обрыва",
-	Shoot = "Выстрели — Бум бесплатный",
-	Display = "Поставь монстра на постамент — ты уже у музея",
-	Earn = "Монстр приносит монеты — ждём первый доход…",
-	Shop = "Открой магазин: Ловибум сильнее летит дальше — в новые зоны, где монстры дороже",
+	Strip = "Stand on the yellow strip by the cliff",
+	Shoot = "Fire — the Boom is free",
+	Display = "Put the monster on a pedestal — you're already at the museum",
+	Earn = "Your monster makes coins — waiting for the first ones…",
+	Shop = "Open the Shop: a stronger Catchaboom flies farther — to new zones with pricier monsters",
 }
 
 local function isStep(step: any): boolean

@@ -171,7 +171,7 @@ do
 	check(L:Begin(args(), 100), "первая попытка")
 	check(L:Fail(THIEF, 102.5) ~= nil, "отпустил на 2.5 с — провал")
 	local ok, reason = L:Begin(args(), 102.6)
-	check(not ok and reason ~= nil and reason:find("через") ~= nil, "сразу снова нельзя: " .. tostring(reason))
+	check(not ok and type(reason) == "table" and reason.key == "Theft.RetryIn", "сразу снова нельзя")
 	check(not L:Begin(args(), 107.4), "через 4.9 с ещё нельзя")
 	check(L:Begin(args({ thief = THIEF2 }), 102.7), "другой вор может красть из этого музея сразу")
 	check(L:Fail(THIEF2, 103) ~= nil, "другой вор сорвался")

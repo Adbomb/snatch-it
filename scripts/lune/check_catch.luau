@@ -119,7 +119,7 @@ check(
 -- D103: Бум зоны 1 бесплатный и бесконечный — не продаётся, бросать можно без запаса; остальные — по запасу
 local free, freeReason = buy(1, "Boom")
 check(
-	free == nil and freeReason ~= nil and freeReason:find("бесплатный") ~= nil,
+	free == nil and freeReason ~= nil and freeReason:find("is free") ~= nil,
 	"Бум ур. 1 не продаётся (D103)"
 )
 check(CatchRules.IsFree(1, "Boom") and not CatchRules.IsFree(1, "Turbo") and not CatchRules.IsFree(2, "Boom"), "IsFree")
@@ -150,7 +150,7 @@ for _, bad in { "Ultra", "", 1, nil } do
 	check(buy(1, bad) == nil, "вид " .. tostring(bad))
 end
 local total, reason = buy(12, "Mega", 1e5)
-check(total == nil and reason == "Не хватает монет", "мало монет")
+check(total == nil and reason == "Not enough coins", "мало монет")
 check(buy(2, "Boom", 0 / 0) == nil, "монеты NaN")
 check(
 	buy(2, "Boom", 1779) == nil and buy(2, "Boom", 1780) == 1780,
@@ -219,7 +219,7 @@ check(CatchRules.CheckThrow(s, T0 + 1, "Boom", 5, "x") ~= nil, "время ст�
 CatchRules.AfterThrow(s, "Miss", T0 + 1)
 check(s.state == "Aim" and s.throws == 1, "промах — дальше")
 check(
-	CatchRules.CheckThrow(s, T0 + 1.5, "Boom", 5, T0 + 1.5) == "Подождите",
+	CatchRules.CheckThrow(s, T0 + 1.5, "Boom", 5, T0 + 1.5) == "Wait",
 	"броски чаще паузы"
 )
 CatchRules.AfterThrow(s, "Escape", T0 + 4)
@@ -431,7 +431,7 @@ check(
 CatchRules.AfterThrow(ts, "Escape", T0 + 1)
 local ready = T0 + 1 + g.FlightTime + g.CaptureTime + g.EscapeRest
 check(
-	CatchRules.CheckThrow(ts, ready - 0.05, "Boom", 3, ready - 0.05) == "Подождите",
+	CatchRules.CheckThrow(ts, ready - 0.05, "Boom", 3, ready - 0.05) == "Wait",
 	"до конца сети — нельзя"
 )
 check(CatchRules.CheckThrow(ts, ready + 0.01, "Boom", 3, ready + 0.01) == nil, "после сети — можно")
@@ -442,7 +442,7 @@ check(
 CatchRules.AfterThrow(ts, "Miss", ready + 0.01)
 local again = ready + 0.01 + g.FlightTime + g.MissRest
 check(
-	CatchRules.CheckThrow(ts, ready + 0.5, "Boom", 3, ready + 0.5) == "Подождите",
+	CatchRules.CheckThrow(ts, ready + 0.5, "Boom", 3, ready + 0.5) == "Wait",
 	"после промаха — короткая пауза"
 )
 check(CatchRules.CheckThrow(ts, again + 0.01, "Boom", 3, again + 0.01) == nil, "потом можно")

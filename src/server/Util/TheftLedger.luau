@@ -5,7 +5,12 @@
 -- у вора одна кража за раз и одна успешная за событие (по UserId), у музея — один украденный предмет за событие;
 -- резерв атомарный (пока экспонат крадут, его и этот музей другой вор не трогает); провал резерв снимает и лимит
 -- не тратит, но вор ждёт retry секунд до новой попытки (D52: повторным удержанием нельзя держать музей занятым всю
--- ночь). Донести можно в Судную ночь и в окно доставки (фаза Delivery). Ни от чего не зависит.
+-- ночь). Донести можно в Судную ночь и в окно доставки (фаза Delivery). Причины отказа — английский текст или
+-- Loc.Msg (D105). Зависит от Shared/Loc.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Loc = require(ReplicatedStorage.Shared.Loc)
 
 local TheftLedger = {}
 TheftLedger.__index = TheftLedger
@@ -68,52 +73,49 @@ function TheftLedger.new(holdSeconds: number, tolerance: number?, retrySeconds: 
 end
 
 -- Можно ли начать кражу (now — для паузы после сорванной попытки). Возвращает причину отказа для игрока.
-function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolean, string?)
+function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolean, Loc.Text?)
 	if a.phase ~= "Open" then
-		return false, "Красть можно только в Судную ночь"
+		return false, "You can snatch only during Raid Night"
 	end
 	local waitUntil = self.retryAt[a.thief]
 	if now and waitUntil and now < waitUntil then
-		return false,
-			("Кража сорвалась — новая попытка через %d с"):format(
-				math.ceil(waitUntil - now)
-			)
+		return false, Loc.Msg("Theft.RetryIn", math.ceil(waitUntil - now))
 	end
 	if a.thief == a.owner then
-		return false, "Это ваш экспонат"
+		return false, "This is your own exhibit"
 	end
 	if a.student then
-		return false, "Сначала пройдите обучение"
+		return false, "Finish the tutorial first"
 	end
 	if a.protected then
-		return false, "Стартовое существо защищено от кражи"
+		return false, "Starter creatures can't be snatched"
 	end
 	if a.displayedBy ~= a.owner then
-		return false, "Этого экспоната нет на постаменте"
+		return false, "This exhibit isn't on its pedestal"
 	end
 	if a.knocked then
-		return false, "Вы оглушены"
+		return false, "You're stunned"
 	end
 	if a.carrying or self.byThief[a.thief] then
-		return false, "Руки заняты: вор несёт только один предмет"
+		return false, "Hands full — a thief carries only one item"
 	end
 	if a.thiefDone or self.done[a.thief] == a.event then
-		return false, "Вы уже украли предмет этой ночью"
+		return false, "You already snatched an item tonight"
 	end
 	if a.ownerLost or self.lost[a.owner] == a.event then
-		return false, "Этот музей уже потерял предмет этой ночью"
+		return false, "This museum already lost an item tonight"
 	end
 	if self.byUid[a.uid] then
-		return false, "Этот экспонат уже крадут"
+		return false, "Someone is already snatching this exhibit"
 	end
 	if self.byOwner[a.owner] then
-		return false, "Из этого музея уже крадут"
+		return false, "Someone is already snatching from this museum"
 	end
 	return true, nil
 end
 
 -- Начало удержания: резервирует экспонат, музей и вора. Проверки — те же, что CanBegin.
-function TheftLedger.Begin(self: Ledger, a: BeginArgs, now: number): (boolean, string?)
+function TheftLedger.Begin(self: Ledger, a: BeginArgs, now: number): (boolean, Loc.Text?)
 	local ok, reason = self:CanBegin(a, now)
 	if not ok then
 		return false, reason
@@ -138,13 +140,13 @@ end
 function TheftLedger.Complete(self: Ledger, thief: number, uid: string, now: number, phase: string?): (boolean, string?)
 	local theft = self.byThief[thief]
 	if not theft or theft.uid ~= uid or theft.stage ~= "Lifting" then
-		return false, "Кража не начата"
+		return false, "No heist in progress"
 	end
 	if phase ~= "Open" then
-		return false, "Судная ночь закончилась"
+		return false, "Raid Night is over"
 	end
 	if now - theft.startedAt < self.hold - self.tolerance then
-		return false, "Слишком быстро"
+		return false, "Too fast"
 	end
 	theft.stage = "Carrying"
 	return true, nil
@@ -154,10 +156,10 @@ end
 function TheftLedger.StartDelivery(self: Ledger, thief: number, uid: string, phase: string?): (boolean, string?)
 	local theft = self.byThief[thief]
 	if not theft or theft.uid ~= uid or theft.stage ~= "Carrying" then
-		return false, "Нечего сдавать"
+		return false, "Nothing to deliver"
 	end
 	if phase ~= "Open" and phase ~= "Delivery" then
-		return false, "Время доставки вышло"
+		return false, "Time's up"
 	end
 	theft.stage = "Delivering"
 	return true, nil

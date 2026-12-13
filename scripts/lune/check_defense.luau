@@ -334,12 +334,12 @@ do
 		DefenseRules.OtherStock(owned, "Trap", 2)
 	)
 	check(
-		refusal ~= nil and string.find(refusal, "другого уровня", 1, true) ~= nil,
+		type(refusal) == "table" and refusal.key == "Defense.WrongLevel",
 		"на музей уровня 2 устройства уровней 1 и 3 не ставятся (причина — другой уровень)"
 	)
 	check(
 		DefenseRules.CanInstall(cfg, "Door", "Preparation", 2, {}, 0, 0)
-			== "Сначала купите это устройство",
+			== "Buy this device first",
 		"нет устройства никакого уровня — «сначала купите»"
 	)
 	check(

@@ -25,10 +25,10 @@ local NORMAL = cfg.DayLength + cfg.NightLength -- обычный день с н�
 local GameTime = {}
 
 GameTime.Names = {
-	Day = "День",
-	Preparation = "Подготовка",
-	Night = "Ночь",
-	DoomNight = "Судная ночь",
+	Day = "Day",
+	Preparation = "Prep Time",
+	Night = "Night",
+	DoomNight = "Raid Night",
 }
 
 -- Длина круга из DoomEvery дней и ночей.
@@ -95,11 +95,11 @@ end
 function GameTime.ExhibitLock(t: number): string?
 	local phase = GameTime.At(t).phase
 	if phase == "Preparation" then
-		return "Подготовка к Судной ночи: экспонаты менять нельзя"
+		return "Prep Time: exhibits are locked"
 	elseif phase == "DoomNight" then
-		return "Судная ночь: экспонаты менять нельзя"
+		return "Raid Night: exhibits are locked"
 	elseif GameTime.DeliveryWindowEnd(t) then
-		return "Воры доносят добычу: экспонаты менять нельзя ещё несколько секунд"
+		return "Thieves are delivering loot — exhibits are locked for a few seconds"
 	end
 	return nil
 end
@@ -110,15 +110,13 @@ end
 function GameTime.UpgradeLock(t: number): (string?, number?)
 	local state = GameTime.At(t)
 	if state.phase == "Preparation" then
-		return "Подготовка к Судной ночи: музей улучшать нельзя",
-			state.endsAt + cfg.DoomNightLength + cfg.DeliveryGrace
+		return "Prep Time: museum upgrades are closed", state.endsAt + cfg.DoomNightLength + cfg.DeliveryGrace
 	elseif state.phase == "DoomNight" then
-		return "Судная ночь: музей улучшать нельзя", state.endsAt + cfg.DeliveryGrace
+		return "Raid Night: museum upgrades are closed", state.endsAt + cfg.DeliveryGrace
 	end
 	local windowEnd = GameTime.DeliveryWindowEnd(t)
 	if windowEnd then
-		return "Судная ночь только что закончилась: улучшение откроется через несколько секунд",
-			windowEnd
+		return "Raid Night just ended — upgrades open in a few seconds", windowEnd
 	end
 	return nil, nil
 end

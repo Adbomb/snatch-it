@@ -6,18 +6,20 @@
 -- Запас в профиле — owned = { вид → { "L<уровень покупки>" → количество } }, установленное — installed = { вид →
 -- { cycle, level } }; прежний формат (вид → количество, вид → круг) переводит Normalize: устройствам назначается
 -- сохранённый уровень музея игрока, ничего не удаляется.
--- Зависит только от переданного конфига (GameConfig.Defense).
+-- Причины отказа — английский текст или Loc.Msg (D105). Зависит от переданного конфига (GameConfig.Defense) и Loc.
+
+local Loc = require(script.Parent.Loc)
 
 local DefenseRules = {}
 
 DefenseRules.Types = { "Trap", "Laser", "Door", "Robot", "Snare" }
 
 DefenseRules.Names = {
-	Trap = "Ловушка",
-	Laser = "Лазер",
-	Door = "Усиленная дверь",
-	Robot = "Робот-охранник",
-	Snare = "Капкан",
+	Trap = "Trap",
+	Laser = "Laser",
+	Door = "Steel Door",
+	Robot = "Robo-Guard",
+	Snare = "Snap Trap",
 }
 
 -- Как ставится (D46): свободно на полу или на фиксированное место.
@@ -54,17 +56,17 @@ end
 -- Можно ли купить устройство защиты. nil — можно.
 function DefenseRules.CanBuyDefense(cfg: any, kind: string, phase: string, coins: number, level: number): string?
 	if not DefenseRules.IsType(kind) then
-		return "Нет такого устройства"
+		return "No such device"
 	end
 	local price = DefenseRules.Price(cfg, kind, level)
 	if not price then
-		return "Цена ещё не утверждена"
+		return "Price not set yet"
 	end
 	if phase ~= "Preparation" then
-		return "Защиту покупают и ставят только в подготовку к Судной ночи"
+		return "You can buy and place defenses only during Prep Time"
 	end
 	if coins < price then
-		return "Не хватает монет"
+		return "Not enough coins"
 	end
 	return nil
 end
@@ -72,13 +74,13 @@ end
 -- Можно ли купить устройство взлома для музея уровня level. nil — можно. Покупают заранее, днём (D37).
 function DefenseRules.CanBuyHack(cfg: any, level: any, phase: string, coins: number): string?
 	if type(level) ~= "number" or level ~= math.floor(level) or level < 1 or level > #cfg.HackPrices then
-		return "Нет такого уровня"
+		return "No such level"
 	end
 	if phase ~= "Day" then
-		return "Устройство взлома покупают заранее, днём"
+		return "Lockpicks are bought ahead of time, during the day"
 	end
 	if coins < DefenseRules.HackPrice(cfg, level) then
-		return "Не хватает монет"
+		return "Not enough coins"
 	end
 	return nil
 end
@@ -253,33 +255,28 @@ function DefenseRules.CanInstall(
 	installed: { [string]: any },
 	owned: number,
 	other: number?
-): string?
+): Loc.Text?
 	if not DefenseRules.IsType(kind) then
-		return "Нет такого устройства"
+		return "No such device"
 	end
 	if phase ~= "Preparation" then
-		return "Ставить защиту можно только в подготовку к Судной ночи"
+		return "You can place defenses only during Prep Time"
 	end
 	if installed[kind] then
-		return "Такое устройство уже стоит — каждого вида только одно"
+		return "You already have this device — one of each kind"
 	end
 	local count = 0
 	for _ in installed do
 		count += 1
 	end
 	if count >= DefenseRules.MaxDevices(cfg, level) then
-		return ("Больше устройств не поставить: %d из %d"):format(
-			count,
-			DefenseRules.MaxDevices(cfg, level)
-		)
+		return Loc.Msg("Defense.NoRoom", count, DefenseRules.MaxDevices(cfg, level))
 	end
 	if owned < 1 then
 		if (other or 0) > 0 then
-			return ("Это устройство куплено для музея другого уровня — на музей уровня %d купите новое"):format(
-				levelOf(level)
-			)
+			return Loc.Msg("Defense.WrongLevel", levelOf(level))
 		end
-		return "Сначала купите это устройство"
+		return "Buy this device first"
 	end
 	return nil
 end
@@ -303,20 +300,20 @@ function DefenseRules.CheckFreeSpot(
 ): string?
 	local hall = cfg.Hall
 	if at.X ~= at.X or at.Z ~= at.Z then
-		return "Неверное место"
+		return "Wrong spot"
 	end
 	if at.X < hall.MinX or at.X > hall.MaxX or at.Z < hall.MinZ or at.Z > hall.MaxZ then
-		return "Только на полу своего музея"
+		return "Only on your own museum's floor"
 	end
 	for _, showcase in showcases do
 		if math.abs(at.X - showcase.X) < hall.ShowcaseClear and math.abs(at.Z - showcase.Z) < hall.ShowcaseClear then
-			return "Нельзя загораживать постаменты"
+			return "Don't block the pedestals"
 		end
 	end
 	local forbidden = hall.Forbidden or {}
 	for _, r in forbidden do
 		if inRect(at, r, true) then
-			return "Нельзя загораживать ковёр, пьедестал, скамейки и дверь хранилища"
+			return "Don't block the carpet, main pedestal, benches or vault door"
 		end
 	end
 	local allowed = false
@@ -324,14 +321,14 @@ function DefenseRules.CheckFreeSpot(
 		allowed = allowed or inRect(at, r, false)
 	end
 	if hall.Allowed and not allowed then
-		return "Ставьте во двор у главного пьедестала, за ним или у пандусов"
+		return "Put it in the yard by the main pedestal, behind it or by the ramps"
 	end
 	if math.abs(at.X - chest.X) < hall.ChestClear and math.abs(at.Z - chest.Z) < hall.ChestClear then
-		return "Нельзя загораживать сундук"
+		return "Don't block the chest"
 	end
 	for _, other in others do
 		if Vector3.new(at.X - other.X, 0, at.Z - other.Z).Magnitude < hall.DeviceGap then
-			return "Слишком близко к другому устройству"
+			return "Too close to another device"
 		end
 	end
 	return nil

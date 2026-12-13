@@ -423,10 +423,7 @@ test(
 		TimeService.SkipTo("Preparation", -5)
 		check(GameTime.Current().phase == "Preparation", "не подготовка")
 		locked("подготовка")
-		check(
-			A:WasNotified("Подготовка к Судной ночи"),
-			"нет причины в сообщении"
-		)
+		check(A:WasNotified("Prep Time:"), "нет причины в сообщении")
 		local delivered = toInventory(ctx, A) -- сундук принимает добычу в любую фазу
 		check(
 			ItemRegistry.Get(delivered).state == "Stored",
@@ -681,13 +678,16 @@ test(
 		-- лимиты: второй кражи у B нет, музей A больше не теряет
 		steal(B, A, 2, 0.1)
 		check(ItemRegistry.Get(other).state == "Displayed", "вторая кража B прошла")
-		check(B:WasNotified("уже украли"), "нет причины отказа второй кражи")
+		check(
+			B:WasNotified("You already snatched an item tonight"),
+			"нет причины отказа второй кражи"
+		)
 		local C = TestPlayer.new("Тест_C")
 		ctx.track(C)
 		check(join(C), "C не вошёл")
 		steal(C, A, 2, 0.1)
 		check(ItemRegistry.Get(other).state == "Displayed", "музей A потерял второй предмет")
-		check(C:WasNotified("уже потерял"), "нет причины отказа C")
+		check(C:WasNotified("This museum already lost an item tonight"), "нет причины отказа C")
 	end
 )
 
@@ -773,7 +773,7 @@ test(
 		TheftService.Handlers.Begin(B, plotA, 1)
 		TheftService.Handlers.Begin(C, plotA, 1)
 		check(ItemRegistry.Get(uid).thief == B, "экспонат снимают двое")
-		check(C:WasNotified("уже крадут"), "C не получил причину")
+		check(C:WasNotified("Someone is already snatching"), "C не получил причину")
 		TheftService.Handlers.Cancel(B)
 		-- свой экспонат и предмет из инвентаря
 		rested(B)
@@ -849,10 +849,7 @@ test(
 			ItemRegistry.Get(uid).state == "Displayed",
 			"после срыва в конце удержания паузы нет"
 		)
-		check(
-			B:WasNotified("новая попытка через"),
-			"нет причины паузы после срыва"
-		)
+		check(B:WasNotified("Theft.RetryIn"), "нет причины паузы после срыва")
 		-- внутри и видно, но дальше Distance + ReachSlack (свой допуск, не общий +4) — далеко
 		rested(B)
 		local far = GameConfig.Theft.Distance + GameConfig.Theft.ReachSlack + PartBuilder.Reach(showcase) + 1
@@ -879,7 +876,7 @@ test(
 			ItemRegistry.Get(uid).state == "Displayed",
 			"повтор сразу после отмены начался"
 		)
-		check(B:WasNotified("новая попытка через"), "нет причины паузы")
+		check(B:WasNotified("Theft.RetryIn"), "нет причины паузы")
 		-- музей свободен: другой вор начинает сразу
 		local C = TestPlayer.new("Тест_C")
 		ctx.track(C)
@@ -1947,7 +1944,7 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Laser", "Gallery")
 		check(
-			museum.installed.Laser == nil and A:WasNotified("Больше устройств"),
+			museum.installed.Laser == nil and A:WasNotified("Defense.NoRoom"),
 			"музей ур. 1 принял второе устройство"
 		)
 		TimeService.SkipTo("DoomNight", -2)
@@ -4149,7 +4146,7 @@ test(
 		-- D103: Бум зоны 1 бесплатный — покупка отклоняется без списания; образец покупки — Бум зоны 2
 		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
 		check(
-			data.coins == 1e6 and stockOf(A, 1, "Boom") == 0 and A:WasNotified("бесплатный"),
+			data.coins == 1e6 and stockOf(A, 1, "Boom") == 0 and A:WasNotified("Zone 1 Boom is free"),
 			"Бум зоны 1 продан (D103)"
 		)
 		check(
@@ -4199,7 +4196,7 @@ test(
 		data.coins = 1779
 		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
 		check(
-			data.coins == 1779 and stockOf(A, 2, "Boom") == 6 and A:WasNotified("Не хватает"),
+			data.coins == 1779 and stockOf(A, 2, "Boom") == 6 and A:WasNotified("Not enough coins"),
 			"купил без денег"
 		)
 		task.wait(GameConfig.Catch.BuyGap + 0.1)
@@ -4224,12 +4221,12 @@ test(
 		data.tutorial = saved
 		if GameConfig.Throw.OldLoop then
 			check(
-				stockOf(A, 2, "Boom") == 9 and A:WasNotified("после обучения"),
+				stockOf(A, 2, "Boom") == 9 and A:WasNotified("after the tutorial"),
 				"во время обучения магазин продал"
 			)
 		else
 			check(
-				stockOf(A, 2, "Boom") == 12 and not A:WasNotified("после обучения"),
+				stockOf(A, 2, "Boom") == 12 and not A:WasNotified("after the tutorial"),
 				"шаг выключенного обучения закрыл магазин (D103)"
 			)
 			DataService.Lovibums(A).L2.Boom = 9
@@ -4699,7 +4696,7 @@ test(
 			A:MoveTo(MapLayout.ThrowSpot + Vector3.new(200, 3, 0))
 			A:ClearSent()
 			check(
-				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("полосу"),
+				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("strip"),
 				"бросок не из пушки (D102: пушка — у полосы)"
 			)
 			onPad(A)
@@ -4987,7 +4984,7 @@ test(
 			A:ClearSent()
 			onPad(A)
 			check(
-				not ThrowService.Start(A, 1, "Turbo") and A:WasNotified("Нет такого Ловибума"),
+				not ThrowService.Start(A, 1, "Turbo") and A:WasNotified("No such Catchaboom"),
 				"Турбо без запаса не отклонён"
 			)
 			-- Бум зоны 1 — бесплатно: поймал Обычного первого вида зоны 1, запас пуст как был
@@ -5237,7 +5234,7 @@ test(
 			-- вне полосы — сесть нельзя, пушки нет
 			A:MoveTo(Vector3.new(0, ground, edge.z1 + 12))
 			A:ClearSent()
-			check(not ThrowService.Board(A) and A:WasNotified("полосу"), "сел вне полосы")
+			check(not ThrowService.Board(A) and A:WasNotified("strip"), "сел вне полосы")
 			check(cannonOf(A) == nil, "пушка вне полосы")
 			-- заход на полосу: пушка у игрока (видна всем — в Workspace), он в стволе у казны, корень закреплён
 			A:MoveTo(Vector3.new(5, ground, zMid))
@@ -8101,7 +8098,7 @@ test(
 		DefenseService.Handlers.Action(A, "Install", "Trap", spot)
 		check(museum.installed.Trap == nil, "ловушка уровня 1 встала на музей уровня 2")
 		check(
-			A:WasNotified("другого уровня"),
+			A:WasNotified("Defense.WrongLevel"),
 			"нет причины отказа про другой уровень"
 		)
 		defense = DataService.Defense(A)
@@ -8148,7 +8145,7 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(14, 0, 16))
 		check(
-			A:WasNotified("уже стоит") and defense.owned.Trap.L2 == 1,
+			A:WasNotified("You already have this device") and defense.owned.Trap.L2 == 1,
 			"вторая ловушка встала"
 		)
 		settle()
@@ -8158,7 +8155,7 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
 		check(
-			museum.installed.Door == nil and A:WasNotified("Больше устройств"),
+			museum.installed.Door == nil and A:WasNotified("Defense.NoRoom"),
 			"третье устройство на уровне 2 встало"
 		)
 		-- вышел до ночи: каждое возвращается в запас своего уровня покупки, даже если уровень музея уже другой
@@ -8443,7 +8440,7 @@ do
 				)
 			end
 			check(
-				A:WasNotified("максимального уровня"),
+				A:WasNotified("already max level"),
 				"нет сообщения о максимальном уровне"
 			)
 			ctx.note(
@@ -8473,10 +8470,7 @@ do
 					"нет отказа «Coins»"
 				)
 				check(sent.level == 1 and sent.coins == coins, "ответ окну — не из профиля")
-				check(
-					A:WasNotified("Не хватает монет"),
-					"нет сообщения о нехватке монет"
-				)
+				check(A:WasNotified("Upgrade.NeedCoins"), "нет сообщения о нехватке монет")
 				check(
 					plot.model:FindFirstChild("Building") == building,
 					"здание перестроилось без покупки"
@@ -8496,7 +8490,7 @@ do
 			local sent = lastUpgrade(A)
 			check(data.museumLevel == 2 and data.coins == prices[2], "в обучении уровень куплен")
 			check(
-				sent and sent.code == MuseumRules.Codes.Tutorial and A:WasNotified("после обучения"),
+				sent and sent.code == MuseumRules.Codes.Tutorial and A:WasNotified("after the tutorial"),
 				"нет отказа обучения"
 			)
 			A:SetAttribute("Tutorial", nil)
@@ -8862,7 +8856,7 @@ do
 			settle()
 			DefenseService.Handlers.Action(A, "Install", "Trap", spot)
 			check(
-				museum.installed.Trap == nil and A:WasNotified("другого уровня"),
+				museum.installed.Trap == nil and A:WasNotified("Defense.WrongLevel"),
 				"ловушка уровня 1 встала на музей уровня 2"
 			)
 			local before = data.coins

@@ -18,11 +18,11 @@ MuseumRules.Codes = {
 }
 
 MuseumRules.Texts = {
-	Max = "Музей уже максимального уровня",
-	Coins = "Не хватает монет",
-	Stale = "Уровень музея уже изменился",
-	Tutorial = "Улучшение музея откроется после обучения",
-	Busy = "Музей ещё загружается",
+	Max = "Your museum is already max level",
+	Coins = "Not enough coins",
+	Stale = "The museum level already changed",
+	Tutorial = "Museum upgrades open after the tutorial",
+	Busy = "The museum is still loading",
 }
 
 -- Последний уровень музея.

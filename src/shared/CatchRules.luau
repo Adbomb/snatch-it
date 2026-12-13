@@ -4,9 +4,10 @@
 -- прицеливания и попадание, автомат мини-игры (броски, поимка, конец), личная пауза у босса. Чистые функции без
 -- Instance: их вызывают ShopService, CatchService, TutorialService, клиент (подсказки, круг) и
 -- scripts/lune/check_catch.luau. Числа — Config/Catch.
--- Зависит от Config/Catch.
+-- Причины отказа — английский текст или Loc.Msg (D105). Зависит от Config/Catch, Loc.
 
 local Catch = require(script.Parent.Config.Catch)
+local Loc = require(script.Parent.Loc)
 
 local CatchRules = {}
 
@@ -105,25 +106,25 @@ function CatchRules.CheckBuy(
 	kind: any,
 	coins: number,
 	lovibums: any
-): (number?, string?)
+): (number?, Loc.Text?)
 	if not CatchRules.IsLevel(level) then
-		return nil, "Нет такого уровня"
+		return nil, "No such level"
 	end
 	if not CatchRules.IsKind(kind) then
-		return nil, "Нет такого Ловибума"
+		return nil, "No such Catchaboom"
 	end
 	if CatchRules.IsFree(level, kind) then
-		return nil, "Бум зоны 1 бесплатный — покупать не нужно"
+		return nil, "The Zone 1 Boom is free — no need to buy it"
 	end
 	local price = CatchRules.Price(prices, level, kind)
 	if not price then
-		return nil, "Ловибумы пока не продаются"
+		return nil, "Catchabooms aren't for sale yet"
 	end
 	if CatchRules.Stock(lovibums, level, kind) + Catch.PerBuy > Catch.MaxStock then
-		return nil, ("Больше %d штук одного вида не поместится"):format(Catch.MaxStock)
+		return nil, Loc.Msg("Catch.MaxOfKind", Catch.MaxStock)
 	end
 	if type(coins) ~= "number" or coins ~= coins or coins < price then
-		return nil, "Не хватает монет"
+		return nil, "Not enough coins"
 	end
 	return price, nil
 end
@@ -243,26 +244,26 @@ end
 function CatchRules.CheckThrow(session: Session, now: number, kind: any, stock: number, releaseTime: any): string?
 	local g = Catch.Game
 	if session.state ~= "Aim" then
-		return "Поимка уже закончилась"
+		return "The catch is already over"
 	end
 	if not session.tutorial and session.throws >= g.MaxThrows then
-		return "Броски кончились"
+		return "Out of throws"
 	end
 	if type(releaseTime) ~= "number" or releaseTime ~= releaseTime then
-		return "Бросок не засчитан"
+		return "That throw didn't count"
 	end
 	if releaseTime > now + g.ClockAhead or releaseTime < now - g.ClockSlack then
-		return "Бросок не засчитан"
+		return "That throw didn't count"
 	end
 	if releaseTime < session.readyAt or now < session.readyAt then
-		return "Подождите"
+		return "Wait"
 	end
 	if not session.tutorial then
 		if not CatchRules.IsKind(kind) then
-			return "Нет такого Ловибума"
+			return "No such Catchaboom"
 		end
 		if stock < 1 then
-			return "Ловибумы этого вида кончились"
+			return "You're out of Catchabooms of this kind"
 		end
 	end
 	return nil

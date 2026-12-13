@@ -18,25 +18,25 @@ type ActionSpec = { text: string, key: Enum.KeyCode, gamepadKey: Enum.KeyCode, o
 -- Подсказки на одной витрине разнесены по вертикали (UIOffset, px), чтобы не перекрывать друг друга.
 Prompts.Actions = {
 	Display = {
-		text = "Выставить",
+		text = "Display",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
 	},
 	FromStorage = {
-		text = "Выставить из инвентаря",
+		text = "Display from inventory",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
 	},
 	Upgrade = {
-		text = "Улучшить гантель",
+		text = "Upgrade dumbbell",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
 	},
 	ChestStore = {
-		text = "В инвентарь",
+		text = "To inventory",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
@@ -46,25 +46,25 @@ Prompts.Actions = {
 	-- Взлом усиленной двери (D37): удержание GameConfig.Defense.HackSeconds ставит DefenseService.
 	-- Хранилище D48-C: терминал — окно «Инвентарь», центр безопасности — окно «Защита» (только владельцу).
 	VaultInventory = {
-		text = "Инвентарь",
+		text = "Inventory",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
 	},
 	VaultDefense = {
-		text = "Защита",
+		text = "Defense",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
 	},
 	Hack = {
-		text = "Взломать",
+		text = "Break in",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
 	},
 	Steal = {
-		text = "Украсть",
+		text = "Snatch",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,

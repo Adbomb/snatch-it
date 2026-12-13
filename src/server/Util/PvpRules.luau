@@ -42,16 +42,16 @@ end
 -- Можно ли ударить сейчас (без цели): фаза, оглушение, Safe Zone, перезарядка. nil — можно.
 function PvpRules.CanSwing(f: Fighter, now: number, phaseOpen: boolean, safe: boolean, interval: number): string?
 	if not phaseOpen then
-		return "PvP — только в Судную ночь"
+		return "PvP only during Raid Night"
 	end
 	if PvpRules.IsKnocked(f, now) then
-		return "Вы оглушены"
+		return "You're stunned"
 	end
 	if safe then
-		return "У места появления драться нельзя"
+		return "No fighting near the spawn"
 	end
 	if now - f.lastAttack < interval - 1e-6 then
-		return "Перезарядка"
+		return "Cooldown"
 	end
 	return nil
 end

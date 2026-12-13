@@ -88,11 +88,11 @@ for i, name in GuideRules.Steps do
 	)
 end
 check(
-	GuideRules.Texts.Shop:find("дальше") ~= nil and GuideRules.Texts.Shop:find("промах") == nil,
+	GuideRules.Texts.Shop:find("farther") ~= nil and GuideRules.Texts.Shop:lower():find("miss") == nil,
 	"шаг 5: «сильнее летит дальше», без «промахов»"
 )
 check(
-	GuideRules.Texts.Shoot == "Выстрели — Бум бесплатный",
+	GuideRules.Texts.Shoot == "Fire — the Boom is free",
 	"шаг 2 — слово в слово"
 )
 
