@@ -14,6 +14,7 @@
 """
 
 import math
+import os
 
 from mathutils import Euler, Vector
 from turnaround_blockout import basis
@@ -91,16 +92,156 @@ def octo(b, c, n, r, t, mat, up=None, sx=1.0, sy=1.0, off=(0.0, 0.0), tilt=0.0):
     b.plate(octo_pts(c, n, r, up, sx, sy, off, tilt), t=t, mat=mat)
 
 
-def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,
-         keys=None):
-    """Круглый ступенчатый глаз с бликом — семейство глаз D107.
+# Стиль глаз пачки: v1 — первый (остановка 2; владелец: «упоротые» — белок кольцом, тяжёлые веки); A, B, C —
+# варианты на выбор владельцу (2026-12-13). Переменная окружения D107_EYE переключает стиль (лист вариантов).
+EYE_STYLE = os.environ.get("D107_EYE", "v1")
+# веко: линия века — доля полувысоты глаза от центра; чуть ниже верха радужки (прикрывает верх, не наполовину)
+EYE_LID = {"A": 0.72, "B": 0.84, "C": 0.8}
+FOCUS_LEN = 20.0  # длина тела пачки (19–21 блок): взгляды сходятся на точке в 1 длину тела перед мордой
 
-    c — центр, n — куда смотрит глаз (наружу от головы), r — радиус, side — сторона морды (+1 — левый бок, +x;
-    −1 — правый): look[0] > 0 сдвигает радужку к носу (оба глаза смотрят вперёд — азартно), look[1] > 0 — вверх.
-    sy — овал (по высоте), tilt — наклон в плоскости глаза (наружный угол вверх при tilt > 0 на левом глазу),
-    lid — веко сверху: доля высоты, закрытая пластиной цвета lid_mat по контуру обводки (0 — нет, 0.2 — прищур;
-    веко ровное — не злое). Нижнего века нет: щёки и нижние веки — в модуле вида.
-    iris, pupil — доли радиуса. keys — замена ключей цвета {"socket", "white", "iris", "irisD", "pupil", "shine"}."""
+
+def ngon_pts(c, u, v, r, k=16, sx=1.0, sy=1.0, off=(0.0, 0.0), cut=None):
+    """Точки скруглённой формы: k граней (16 — почти круг, не «стоп-знак»), растяжение sx, sy, сдвиг off (u, v);
+    cut — прямоугольник со срезанными углами (доля радиуса) — глаз Сфинкса."""
+    return [Vector(c) + u * x + v * y for x, y in _shape2(r, k, sx, sy, off, cut)]
+
+
+def _shape2(r, k=16, sx=1.0, sy=1.0, off=(0.0, 0.0), cut=None):
+    ox, oy = off
+    if cut is not None:
+        w, h, d = r * sx, r * sy, r * cut
+        return [(ox + x, oy + y) for x, y in ((-w + d, -h), (w - d, -h), (w, -h + d), (w, h - d), (w - d, h),
+                                               (-w + d, h), (-w, h - d), (-w, -h + d))]
+    return [(ox + math.cos(math.radians(180.0 / k + 360.0 * j / k)) * r * sx,
+             oy + math.sin(math.radians(180.0 / k + 360.0 * j / k)) * r * sy) for j in range(k)]
+
+
+def _above(poly, cut):
+    """Часть многоугольника (2D) выше линии y = cut — веко по контуру глаза."""
+    out = []
+    for j in range(len(poly)):
+        p, q = poly[j], poly[(j + 1) % len(poly)]
+        if p[1] >= cut:
+            out.append(p)
+        if (p[1] - cut) * (q[1] - cut) < 0:
+            t = (cut - p[1]) / (q[1] - p[1])
+            out.append((p[0] + (q[0] - p[0]) * t, cut))
+    return out
+
+
+def _focus_dir(b, c):
+    """Куда смотрят оба глаза: точка посередине (x = 0) на 1 длину тела перед мордой, на высоте глаза — взгляды
+    сходятся, а не параллельны и не в разные стороны (длина — b.body_len, если вид её задал, иначе FOCUS_LEN)."""
+    front = min([vv.co.y for vv in b.bm.verts] + [c.y])
+    f = Vector((0.0, front - getattr(b, "body_len", FOCUS_LEN), c.z))
+    return (f - c).normalized()
+
+
+def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,
+         keys=None, style=None):
+    """Глаз пачки D107. style (по умолчанию EYE_STYLE):
+    - A — скруглённый (16 граней), радужка 82 % высоты (белок только по краям), крупный тёмный зрачок, 2 блика
+      (большой и малый) в одном верхнем углу, веко чуть прикрывает верх радужки, взгляд сведён на точку;
+    - B — то же, но радужка и зрачок одним тёмным цветом (белка почти нет), блики крупнее — «блестящий» взгляд;
+    - C — устройство глаз боссов (Сфинкс): широкий глаз со срезанными углами, радужка почти во всю высоту с тёмным
+      низом, прямоугольный зрачок, квадратные блики, веко с тёмной стрелкой наружу, черта снизу; выражение доброе;
+    - v1 — первый вариант (восьмиугольник, белок кольцом) — только для сравнения «было».
+    c — центр, n — наружу, r — радиус, side — сторона (+1 — левый бок, +x), sy — овал (в A/B/C 0.95…1.15),
+    lid_mat — цвет века (морда), keys — замена ключей цвета. В A/B/C look, iris, pupil, lid, tilt вида не действуют:
+    доли, веко и взгляд задаёт стиль."""
+    style = style or EYE_STYLE
+    if style == "v1":
+        return _reye_v1(b, c, n, r, side, sy, look, lid, lid_mat, tilt, iris, pupil, keys)
+    k = {"socket": "socket", "white": "white", "iris": "iris", "irisD": "irisD", "pupil": "pupil", "shine": "shine",
+         "lash": "socket"}
+    k.update(keys or {})
+    c = Vector(c)
+    u, v, n = basis(n)
+    scr = -u  # «влево» на кадре: блики у всех глаз в одном верхнем углу
+    b.eyes.append((c.copy(), b.part))
+    d = _focus_dir(b, c)
+    sy = min(max(sy, 0.95), 1.15)
+    cut_c = 0.3 if style == "C" else None
+    sx, ir = {"A": (1.0, 0.82), "B": (1.0, 0.9), "C": (1.22, 0.84)}[style]
+    if style == "C":
+        sy *= 0.86
+    h = r * sy  # полувысота глаза
+    hi = h * ir  # полувысота радужки
+    span = max(r * sx - hi * (0.95 if style == "C" else 1.0), 0.0) * 0.85  # ход радужки в стороны
+    # радужка чуть вверх, под край века: белок виден только полоской снизу и по краям, не кольцом (азартный взгляд)
+    off = (d.dot(u) * span, d.dot(v) * max(h - hi, 0.0) * 0.3 + max(h - hi, 0.0) * (0.0 if style == "C" else 0.6))
+
+    def P(dz, pts2):  # точки 2D (u, v) в плоскости глаза на высоте dz над центром
+        return [c + n * dz + u * x + v * y for x, y in pts2]
+
+    b.plate(P(0.0, _shape2(r * 1.1, sx=sx, sy=sy * 1.0, cut=cut_c)), t=0.12, mat=k["socket"])  # обводка
+    b.plate(P(0.06, _shape2(r, sx=sx, sy=sy, cut=cut_c)), t=0.1, mat=k["white"])  # белок
+    if style == "A":
+        b.plate(P(0.11, _shape2(hi, off=off)), t=0.08, mat=k["irisD"])  # радужка: тёмный край
+        b.plate(P(0.14, _shape2(hi * 0.8, off=(off[0], off[1] - hi * 0.12))), t=0.07, mat=k["iris"])
+        b.plate(P(0.17, _shape2(hi * 0.56, off=off)), t=0.06, mat=k["pupil"])  # крупный тёмный зрачок
+    elif style == "B":
+        b.plate(P(0.11, _shape2(hi, off=off)), t=0.08, mat=k["pupil"])  # радужка и зрачок — один тёмный
+        b.plate(P(0.14, _shape2(hi * 0.6, sy=0.42, off=(off[0], off[1] - hi * 0.5))), t=0.07, mat=k["iris"])  # отсвет снизу
+    else:  # C — радужка со срезанными углами, тёмный низ, прямоугольный зрачок (как Сфинкс)
+        b.plate(P(0.11, _shape2(hi, sx=0.95, cut=0.32, off=off)), t=0.08, mat=k["iris"])
+        ox, oy = off
+        b.plate(P(0.14, [(ox - hi * 0.88, oy - hi * 0.9), (ox + hi * 0.88, oy - hi * 0.9),
+                         (ox + hi * 0.88, oy - hi * 0.32), (ox - hi * 0.88, oy - hi * 0.32)]), t=0.07, mat=k["irisD"])
+        b.plate(P(0.17, [(ox - hi * 0.4, oy - hi * 0.72), (ox + hi * 0.4, oy - hi * 0.72),
+                         (ox + hi * 0.4, oy + hi * 0.6), (ox - hi * 0.4, oy + hi * 0.6)]), t=0.06, mat=k["pupil"])
+    # блики: большой и малый — оба в верхнем левом углу радужки на кадре (у всех глаз одинаково)
+    sx_ = -1.0 if scr.dot(u) < 0 else 1.0  # знак «влево на кадре» по оси u
+    bx, by = off[0] + sx_ * hi * 0.36, off[1] + hi * 0.34
+    tx, ty = off[0] + sx_ * hi * 0.04, off[1] + hi * 0.62
+    big, small = (0.36, 0.15) if style == "B" else (0.3, 0.13)
+    if style == "C":
+        for x, y, w in ((bx, by, hi * 0.24), (tx, ty, hi * 0.11)):
+            b.plate(P(0.21, [(x - w, y - w), (x + w, y - w), (x + w, y + w), (x - w, y + w)]), t=0.05, mat=k["shine"])
+    else:
+        b.plate(P(0.21, _shape2(hi * big, k=12, off=(bx, by))), t=0.05, mat=k["shine"])
+        b.plate(P(0.21, _shape2(hi * small, k=10, off=(tx, ty))), t=0.05, mat=k["shine"])
+    # верхнее веко: в A и B — серп по контуру глаза (толще всего сверху, сходит на нет к бокам; прямая линия века
+    # дала бы сонный взгляд), край — тонкая тёмная дуга; в C — прямое веко Сфинкса со стрелкой наружу
+    if style == "C":
+        cut = h * EYE_LID[style]
+        lidp = _above(_shape2(r * 1.12, sx=sx, sy=sy * 1.03, cut=cut_c), cut)
+        if len(lidp) >= 3:
+            b.plate(P(0.2, lidp), t=0.12, mat=lid_mat)
+        W = r * sx * 1.02
+        b.plate(P(0.285, [(-W, cut - 0.05), (W, cut - 0.05), (W, cut + 0.04), (-W, cut + 0.04)]), t=0.04,
+                mat=k["lash"])
+    else:
+        rx, ry = r * 1.12, r * sy * 1.12
+        dl = ry - h * EYE_LID[style]  # сдвиг нижней дуги: середина края века — на EYE_LID от центра
+        t0 = math.asin(max(-0.9, -dl / (2 * ry)))
+        f0 = math.asin(min(0.9, dl / (2 * ry)))
+        m = 14
+        top = [(rx * math.cos(t0 + (math.pi - 2 * t0) * j / m), ry * math.sin(t0 + (math.pi - 2 * t0) * j / m))
+               for j in range(m + 1)]
+        low = [(rx * math.cos(math.pi - f0 - (math.pi - 2 * f0) * j / m),
+                ry * math.sin(math.pi - f0 - (math.pi - 2 * f0) * j / m) - dl) for j in range(1, m)]
+        b.plate(P(0.2, top + low), t=0.12, mat=lid_mat)
+        fa, fb = math.radians(32), math.radians(148)  # тёмная дуга края века
+        e = 0.06
+        arc_in = [(rx * math.cos(fa + (fb - fa) * j / 10), ry * math.sin(fa + (fb - fa) * j / 10) - dl)
+                  for j in range(11)]
+        arc_out = [((rx - e) * math.cos(fb - (fb - fa) * j / 10), (ry - e) * math.sin(fb - (fb - fa) * j / 10) - dl)
+                   for j in range(11)]
+        b.plate(P(0.285, arc_in + arc_out), t=0.04, mat=k["lash"])
+    if style == "C":
+        W = r * sx * 1.02
+        out = 1.0 if (u.x * side) > 0 else -1.0  # наружу от носа по оси u
+        bx0 = out * W * 0.92
+        b.plate(P(0.28, [(bx0, cut - 0.05), (bx0 + out * r * 0.34, cut + r * 0.2), (bx0, cut + 0.06)]), t=0.04,
+                mat=k["lash"])
+        lw = r * sx * 0.9  # нижняя черта, как у Сфинкса
+        b.plate(P(0.2, [(-lw, -h * 1.16), (lw, -h * 1.16), (lw, -h * 1.04), (-lw, -h * 1.04)]), t=0.05,
+                mat=k["lash"])
+
+
+def _reye_v1(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,
+             keys=None):
     k = {"socket": "socket", "white": "white", "iris": "iris", "irisD": "irisD", "pupil": "pupil", "shine": "shine"}
     k.update(keys or {})
     c = Vector(c)

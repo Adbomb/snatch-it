@@ -49,7 +49,7 @@ def main():
         sys.exit(2)
     slug = sys.argv[1]
     mode = sys.argv[2] if len(sys.argv) > 2 else "grey"
-    out = os.path.join(ROOT, "assets", "concepts", "monsters", "d107", slug, mode)
+    out = os.path.join(ROOT, "assets", "concepts", "monsters", "d107", slug, os.environ.get("D107_OUTSUB", mode))
     waited = acquire()
     try:
         t0 = time.time()

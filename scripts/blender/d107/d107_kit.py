@@ -198,6 +198,9 @@ def render(slug, out, mode="grey"):
     cams["face_front"] = AB.camera(sc, hc + V(0, -80, 0), rot=(r90, 0, 0), ortho=hs)
     cams["face_q34"] = AB.camera(sc, hc + d34 * 80, target=hc, ortho=hs)
     joints = {}
+    only = [x for x in os.environ.get("D107_VIEWS", "").split(",") if x]  # лист вариантов: только эти виды
+    if only:
+        cams = {k_: v_ for k_, v_ in cams.items() if k_ in only}
     for vname, cam in cams.items():
         shoot(sc, cam, os.path.join(out, vname + ".png"), key, fill)
         if vname == "side":
@@ -206,6 +209,9 @@ def render(slug, out, mode="grey"):
                 if lab and spec.get("pivot") is not None:
                     q = world_to_camera_view(sc, cam, Vector(spec["pivot"]))
                     joints[lab] = [round(q.x * RES[0]), round((1 - q.y) * RES[1])]
+    if only:
+        print("D107_OK", slug, mode, "tris", tris, "views", ",".join(cams))
+        return
     # пара: наш + кристальная черепаха D99, одна высота (как в игре при одной редкости), один свет и масштаб
     tb = T()
     TB.CREATURES["turtle"](tb)
