@@ -41,7 +41,7 @@ def find(filters=()):
                 code = ex.blank_comments(ex.strip_block_comments(fh.read()))
             spans = ex.log_spans(code)
             for m in ex.LIT.finditer(code):
-                t = m.group(1) if m.group(1) is not None else m.group(2)
+                t = next((g for g in m.groups() if g is not None), None)
                 if not t or not ex.CYR.search(t) or t in ok:
                     continue
                 a, b = m.start(), m.end()

@@ -120,7 +120,7 @@ local FLOWER_HEADS = {
 return {
 	Theme = {
 		zone = 7,
-		name = "Барахолка III",
+		name = "Flea Market III",
 		video = "C02",
 		k = 80 / 56,
 		seed = 707,

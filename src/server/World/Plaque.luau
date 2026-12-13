@@ -3,14 +3,14 @@
 -- «место N · для экспоната», над стеклом медленно вращается и плавает голограмма-куб (теги Spin и Bob — анимирует
 -- клиент, Controllers/ZoneController). Занятое — название экспоната и доход «+X/сек» зелёным. Закрытое — «МЕСТО N» и
 -- «откроется на ур. N» серым. Полоса сверху — цвет состояния. Плашка — часть постамента: сквозь стены не видна.
--- Только вид, без логики. Зависит от Config/Items, Shared/NumberFormat, Shared/TextCase.
+-- Только вид, без логики. Тексты — Loc (D105). Зависит от Config/Items, Shared/Loc, Shared/NumberFormat.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
-local TextCase = require(ReplicatedStorage.Shared.TextCase)
 
 local SIZE = Vector3.new(4.2, 1.7, 0.14) -- плашка, стадов
 local THICK = 0.07 -- половина толщины: на столько центр вынесен за грань постамента
@@ -49,7 +49,7 @@ function Plaque.Parts(
 	}
 end
 
-local function text(parent: Instance, name: string, value: string, font: Font, color: Color3, y: number, h: number)
+local function text(parent: Instance, name: string, value: Loc.Text, font: Font, color: Color3, y: number, h: number)
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
@@ -58,7 +58,7 @@ local function text(parent: Instance, name: string, value: string, font: Font, c
 	label.FontFace = font
 	label.TextScaled = true
 	label.TextColor3 = color
-	label.Text = value
+	Loc.Set(label, value) -- D105: со вставками клиент соберёт на своём языке
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = COLORS.stroke
 	stroke.Thickness = 3
@@ -69,25 +69,21 @@ local function text(parent: Instance, name: string, value: string, font: Font, c
 end
 
 -- Тексты таблички по состоянию: заголовок, его цвет, вторая строка, её цвет, цвет полосы.
-local function lines(state: State): (string, Color3, string, Color3, Color3)
+local function lines(state: State): (Loc.Text, Color3, Loc.Text, Color3, Color3)
 	if state.kind == "free" then
-		return "СВОБОДНО",
-			COLORS.free,
-			("место %d · для экспоната"):format(state.slot),
-			COLORS.sub,
-			COLORS.free
+		return "EMPTY", COLORS.free, Loc.Msg("Plaque.SpotForExhibit", state.slot), COLORS.sub, COLORS.free
 	elseif state.kind == "taken" then
 		local def = state.itemId and Items[state.itemId]
-		local name = if def then TextCase.Upper(def.displayName) else ("МЕСТО %d"):format(state.slot)
+		local name = if def then Loc.Caps(Loc.Name(def.displayName)) else Loc.Msg("Plaque.SpotCaps", state.slot)
 		local income = if def then def.income or 0 else 0
 		local sub = if income > 0
-			then ("+%s/сек"):format(NumberFormat.Short(income))
-			else ("место %d"):format(state.slot)
+			then Loc.Msg("Income.PerSec", NumberFormat.Short(income))
+			else Loc.Msg("Plaque.Spot", state.slot)
 		return name, COLORS.text, sub, if income > 0 then COLORS.income else COLORS.sub, COLORS.taken
 	end
-	return ("МЕСТО %d"):format(state.slot),
+	return Loc.Msg("Plaque.SpotCaps", state.slot),
 		COLORS.locked,
-		("откроется на ур. %d"):format(state.unlock or 1),
+		Loc.Msg("Plaque.UnlocksAt", state.unlock or 1),
 		COLORS.sub,
 		COLORS.locked
 end

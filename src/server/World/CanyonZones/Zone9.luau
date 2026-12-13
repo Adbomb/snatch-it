@@ -99,7 +99,7 @@ local W3 = { 1, 0.8, 0.6 }
 
 local Theme = {
 	zone = 9,
-	name = "Подземка I",
+	name = "Subway I",
 	video = "C08",
 	k = 80 / 56,
 	seed = 909,

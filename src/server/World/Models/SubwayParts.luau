@@ -200,12 +200,7 @@ function SubwayParts.ThroneWagon(): { Brick }
 	table.insert(out, Box(-9.4, 9.4, BODY.y1 + 0.5, BODY.y1 + 3.3, -W / 2 + 0.05, -W / 2 + 0.55, C.goldDark, DECOR))
 	table.insert(
 		out,
-		Board(
-			V(18.4, 2.4, 0.3),
-			V(0, BODY.y1 + 1.9, -W / 2 - 0.05),
-			C.purpleDark,
-			Label("КОРОЛЬ ПОДЗЕМКИ")
-		)
+		Board(V(18.4, 2.4, 0.3), V(0, BODY.y1 + 1.9, -W / 2 - 0.05), C.purpleDark, Label("KING OF THE SUBWAY"))
 	)
 	return out
 end
@@ -364,7 +359,7 @@ function SubwayParts.TicketBooth(): { Brick }
 		Box(-3.2, 3.2, 8.3, 8.8, -2.7, 2.7, C.tileDark, DECOR),
 		Box(-1.8, 1.8, 3.2, 5.8, -2.6, -2.45, C.tileLight, DECOR),
 		Box(-2.2, 2.2, 3.0, 3.3, -3.3, -2.45, C.wood, DECOR),
-		Board(V(5.6, 1.4, 0.3), V(0, 6.7, -2.65), C.tileDark, Label("БИЛЕТЫ")),
+		Board(V(5.6, 1.4, 0.3), V(0, 6.7, -2.65), C.tileDark, Label("TICKETS")),
 		Neon(V(0.8, 0.5, 0.8), V(0, 7.25, -3.1), C.lampLight, 14),
 	}
 end

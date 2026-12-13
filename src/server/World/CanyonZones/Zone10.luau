@@ -97,7 +97,7 @@ end
 
 local Theme = {
 	zone = 10,
-	name = "Подземка II",
+	name = "Subway II",
 	video = "C16",
 	k = 1.51,
 	seed = 1010,

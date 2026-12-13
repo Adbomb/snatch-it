@@ -15,6 +15,8 @@ local LocalizationService = game:GetService("LocalizationService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local TextCase = require(script.Parent.TextCase)
+
 local Loc = {}
 
 export type Name = { name: string }
@@ -23,10 +25,16 @@ export type Text = string | Msg
 
 Loc.TAG = "LocText" -- надпись в мире с ключом и вставками в атрибутах
 Loc.TABLE = "Game" -- имя таблицы в LocalizationService
+Loc.CAPS = "Caps" -- ключ «{1}» заглавными: имя переводится, потом TextCase.Upper (кириллица тоже)
 
 -- Сообщение по ключу таблицы со вставками {1}, {2}… (числа, строки, Loc.Name, вложенное Loc.Msg).
 function Loc.Msg(key: string, ...: any): Msg
 	return { key = key, args = { ... } }
+end
+
+-- Текст заглавными буквами: сначала перевод, потом TextCase.Upper (у string.upper кириллицы нет).
+function Loc.Caps(value: any): Msg
+	return { key = Loc.CAPS, args = { value } }
 end
 
 -- Переводимое имя во вставке (из конфигов: предмет, босс, зона, редкость).
@@ -91,6 +99,9 @@ function Loc.English(value: Text): string
 		return value
 	end
 	local msg = value :: Msg
+	if msg.key == Loc.CAPS then
+		return TextCase.Upper(if msg.args[1] == nil then "" else argText(msg.args[1]))
+	end
 	local template = sourceOf(msg.key)
 	if template then
 		return fill(template, msg.args)
@@ -147,6 +158,8 @@ function Loc.Text(value: Text): string
 	local t = clientTranslator()
 	if not t then
 		return Loc.English(msg)
+	elseif msg.key == Loc.CAPS then
+		return TextCase.Upper(if msg.args[1] == nil then "" else argText(msg.args[1], Loc.Tr))
 	end
 	local args = {}
 	for i, arg in msg.args do

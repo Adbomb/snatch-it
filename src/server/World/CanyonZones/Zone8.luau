@@ -176,7 +176,7 @@ local CRYSTAL = "C0B0FF"
 
 local Theme = {
 	zone = 8,
-	name = "Барахолка IV",
+	name = "Flea Market IV",
 	video = "C14",
 	k = 1.48,
 	seed = 808,

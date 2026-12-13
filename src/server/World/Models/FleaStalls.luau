@@ -704,11 +704,11 @@ end
 -- подвешенная на двух тягах табличка «ВЫДАЧА» в бирюзовой рамке. Начало — середина низа, лицо смотрит в −Z.
 function FleaStalls.PrizeSign(): { Brick }
 	local y = 14.4
-	local out = FleaStalls.StreetSign("ПРИЗЫ", 12, 2.6, C.orange, y)
+	local out = FleaStalls.StreetSign("PRIZES", 12, 2.6, C.orange, y)
 	local x, plate = 3, 11.6
 	local hang = y - 2.6 / 2 - 0.15 -- низ рамки щита
 	-- табличка выступает вперёд щита на 0.05: лицевые грани не в одной плоскости (D36)
-	table.insert(out, Board(V(5.8, 1.2, 0.3), V(x, plate, -0.1), C.graphiteDark, Label("ВЫДАЧА")))
+	table.insert(out, Board(V(5.8, 1.2, 0.3), V(x, plate, -0.1), C.graphiteDark, Label("PICKUP")))
 	table.insert(out, Box(x - 3.05, x + 3.05, plate - 0.75, plate + 0.75, -0.1, 0.25, C.teal, DECOR))
 	for _, dx in { -2.2, 2.2 } do
 		table.insert(out, Box(x + dx - 0.06, x + dx + 0.06, plate + 0.75, hang, 0.02, 0.14, C.metal, DECOR))
@@ -730,7 +730,7 @@ function FleaStalls.CheapSign(): { Brick }
 	for _, z in { -8.8, -4 } do
 		table.insert(out, Box(-0.06, 0.06, 11.4, 12.3, z - 0.06, z + 0.06, C.metal, DECOR))
 	end
-	table.insert(out, Board(V(0.4, 4.4, 6), V(0, 9.2, -6.4), C.orange, Label("ДЁШЕВО!", SIDES)))
+	table.insert(out, Board(V(0.4, 4.4, 6), V(0, 9.2, -6.4), C.orange, Label("CHEAP!", SIDES)))
 	out[#out].collide = false
 	table.insert(out, Box(-0.15, 0.15, 6.8, 11.6, -9.6, -3.2, C.gold, DECOR))
 	return out

@@ -294,7 +294,7 @@ function SubwayStation.Ground(): { Brick }
 		table.insert(out, Box(sx - 0.2, sx + 0.2, 0, 3.7, sz - 0.2, sz + 0.2, C.metal))
 		table.insert(
 			out,
-			SubwayKit.Board(V(4.2, 1.2, 0.3), V(sx, 3.3, sz - 0.35), C.signal, SubwayKit.Label("В ПУСТЫНЮ"))
+			SubwayKit.Board(V(4.2, 1.2, 0.3), V(sx, 3.3, sz - 0.35), C.signal, SubwayKit.Label("TO THE DESERT"))
 		)
 		for k, z in { -HALF + 6, -HALF + 12, ringZ(WAY.inner, 1) + 6, HALF - 12, HALF - 6 } do
 			local at = CFrame.new(s * (WAY.inner + WAY.outer) / 2, TOP.rim / 2, z) * CFrame.Angles(0, math.rad(45), 0)
@@ -499,18 +499,10 @@ function SubwayStation.Zone(): ({ Brick }, { Sign })
 
 	-- Табло «ПОДЗЕМКА», плакаты (выше крыши кассы — их видно из коридора). Отодвинуты от стены: грани не совпадают
 	-- с кафелем (D36).
-	Put(out, SubwayParts.StationBoard("ПОДЗЕМКА", 13), left(-9.5, WALL) * CFrame.new(0, 12.4, -0.3))
-	Put(out, SubwayParts.StationBoard("ПОДЗЕМКА", 13), right(28.5, WALL) * CFrame.new(0, 12.4, -0.3))
-	Put(
-		out,
-		SubwayParts.Poster("РАЗЫСКИВАЕТСЯ", C.signal, 8.4),
-		left(-28.5, WALL) * CFrame.new(0, 13.4, -0.25)
-	)
-	Put(
-		out,
-		SubwayParts.Poster("НЕ КОРМИТЬ КРЫС", C.purple, 9.4),
-		right(-9.5, WALL) * CFrame.new(0, 13.4, -0.25)
-	)
+	Put(out, SubwayParts.StationBoard("SUBWAY", 13), left(-9.5, WALL) * CFrame.new(0, 12.4, -0.3))
+	Put(out, SubwayParts.StationBoard("SUBWAY", 13), right(28.5, WALL) * CFrame.new(0, 12.4, -0.3))
+	Put(out, SubwayParts.Poster("WANTED", C.signal, 8.4), left(-28.5, WALL) * CFrame.new(0, 13.4, -0.25))
+	Put(out, SubwayParts.Poster("DON'T FEED THE RATS", C.purple, 9.4), right(-9.5, WALL) * CFrame.new(0, 13.4, -0.25))
 
 	-- Эскалатор вверх в обрыв (справа), наверху решётка «ВЫХОД ЗАКРЫТ».
 	local foot = WALL - e.landing - e.run
@@ -524,7 +516,7 @@ function SubwayStation.Zone(): ({ Brick }, { Sign })
 	local g0, g1 = X(R, WALL + 2.5, 92)
 	table.insert(out, Box(g0, g1, e.rise, e.rise + 4.6, e.z - e.half - 0.6, e.z + e.half + 0.6, C.tunnelDeep, DECOR))
 	local face = if R < 0 then Enum.NormalId.Right else Enum.NormalId.Left -- табличка смотрит в коридор
-	local exitSign = SubwayKit.Label("ВЫХОД ЗАКРЫТ", { face })
+	local exitSign = SubwayKit.Label("NO EXIT", { face })
 	table.insert(out, SubwayKit.Board(V(0.3, 1.3, 8.6), V(R * (WALL - 0.4), e.rise + 6.3, e.z), C.signal, exitSign))
 
 	-- Вагон на левом пути: открытая дверь с золотом, на крыше ящики и крысёнок.

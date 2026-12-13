@@ -19,7 +19,8 @@
 -- Светящиеся части существ (роль glow в Config/CreatureRigs — стёкла фонарей сороконожки, владелец 2026-11-29):
 -- Neon цветом glow и мягкий PointLight (GameConfig.CreatureGlow).
 -- Монстры D78 (rig.EyeCam): Attachment «EyeCam» в части глаз — точка и направление взгляда для камеры «глазами».
--- Зависит от AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
+-- Тексты со вставками — Loc.Msg (D105).
+-- Зависит от Loc, AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
 -- Config/UITokens, Shared/NumberFormat, Shared/ThrowRules, Server/Looks.
 
 local AssetService = game:GetService("AssetService")
@@ -35,6 +36,7 @@ local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 local Looks = ServerScriptService.Server.Looks
 
 local VISUAL_NAME = "Visual"
@@ -217,19 +219,19 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 		local key = Rarities.Normalize(part:GetAttribute("Rarity") or def.rarity)
 		local color = UITokens.RarityColor(key)
 		name.TextColor3 = color
-		local rarity = ('<font color="#%s">%s</font>'):format(color:ToHex(), Rarities.Names[key] or key)
+		local rarity = Loc.Msg("Item.RarityTag", color:ToHex(), Loc.Name(Rarities.Names[key] or key))
 		local income = 0
 		if (def.income or 0) > 0 and def.boss then
 			local stage = part:GetAttribute("Stage")
 			income = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, key, stage) + 0.5))
 		end
-		info.Text = if income > 0
-			then ('%s · <font color="#%s">+%s/сек</font>'):format(
-				rarity,
-				cfg.Income:ToHex(),
-				NumberFormat.Short(income)
-			)
-			else rarity
+		-- D105: редкость и доход собирает клиент на своём языке (LocLabelController)
+		Loc.Set(
+			info,
+			if income > 0
+				then Loc.Msg("Item.RarityIncome", rarity, cfg.Income:ToHex(), NumberFormat.Short(income))
+				else rarity
+		)
 	end
 	refresh()
 	part:GetAttributeChangedSignal("Rarity"):Connect(refresh)

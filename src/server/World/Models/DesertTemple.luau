@@ -293,10 +293,7 @@ function DesertTemple.Temple(out: { Brick })
 		table.insert(out, FleaKit.Neon(V(0.45, 0.45, 0.15), at * CFrame.new(-0.35, 0.45, -0.55), C.foam))
 	end
 	-- надпись над дверью (на архитраве)
-	table.insert(
-		out,
-		FleaKit.Board(V(14, 1.6, 0.2), V(0, top + 1.2, 36.9), C.board, FleaKit.Label("ЛОГОВО СФИНКСА"))
-	)
+	table.insert(out, FleaKit.Board(V(14, 1.6, 0.2), V(0, top + 1.2, 36.9), C.board, FleaKit.Label("SPHINX'S LAIR")))
 	-- фиолетовые знамёна между столпами
 	for _, s in { -1, 1 } do
 		banner(out, s * 9, top - 0.4, 8.5, 37.6)

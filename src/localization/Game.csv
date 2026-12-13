@@ -659,6 +659,9 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 ,The museum level already changed,,,Уровень музея уже изменился
 ,Museum upgrades open after the tutorial,,,Улучшение музея откроется после обучения
 ,The museum is still loading,,,Музей ещё загружается
+Caps,{1},,,{1}
+Item.RarityTag,"<font color=""#{1}"">{2}</font>",,,"<font color=""#{1}"">{2}</font>"
+Item.RarityIncome,"{1} · <font color=""#{2}"">+{3}/sec</font>",,,"{1} · <font color=""#{2}"">+{3}/сек</font>"
 Time.DoomIn.One,Raid Night in {1} days,,,до Судной ночи: {1} день
 Time.DoomIn.Few,Raid Night in {1} days,,,до Судной ночи: {1} дня
 Time.DoomIn.Many,Raid Night in {1} days,,,до Судной ночи: {1} дней

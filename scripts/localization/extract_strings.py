@@ -24,7 +24,9 @@ OUT = os.path.join(ROOT, "docs", "localization", "strings_P1.csv")
 SKIP_PATH = ("/Tests/", "Clips", "DevTools", "OwnerTest", "DevCanyon", "DevStage", "/Vendor/")
 LOG_CALL = re.compile(r"\b(print|warn|error|assert)\s*\(|\bLog\.(Warn|Debug|Info|Error)\b")
 CYR = re.compile("[А-Яа-яЁё]")
-LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n]|\\.)*)`')
+# строки в двойных кавычках, `интерполяции` и в одинарных кавычках (П3: в П1 одинарные не искались — 17 строк
+# с <font> пропущены; найдены и переведены в П3)
+LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\\n]|\\.)*)`|\'((?:[^\'\\\n]|\\.)*)\'')
 PARAM = re.compile(r"%[sdif0-9.]|\{[^}]*\}")
 # Файлы, чьи строки игрок не видит: варианты для владельца, заметки замеров, имена событий клипов, проверки мира.
 INTERNAL_FILES = ("Config/BossAura.luau", "World/CanyonThemes.luau", "World/CapturePov.luau", "World/FaceCheck.luau",
@@ -145,7 +147,7 @@ def main():
                 code = blank_comments(strip_block_comments(fh.read()))
             spans = log_spans(code)
             for m in LIT.finditer(code):
-                t = m.group(1) if m.group(1) is not None else m.group(2)
+                t = next((g for g in m.groups() if g is not None), None)
                 if not t or not CYR.search(t):
                     continue
                 a, b = m.start(), m.end()

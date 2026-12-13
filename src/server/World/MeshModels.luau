@@ -32,7 +32,7 @@ export type MeshModel = {
 
 return {
 	Dumbbell01 = {
-		title = "Деревянная",
+		title = "Wooden",
 		triangles = 1724,
 		parts = {
 			{ role = "darkwood", mesh = "rbxassetid://86116990831574",
@@ -50,7 +50,7 @@ return {
 		},
 	},
 	Dumbbell02 = {
-		title = "Каменная",
+		title = "Stone",
 		triangles = 2500,
 		parts = {
 			{ role = "darkrock", mesh = "rbxassetid://87222851500823",
@@ -65,7 +65,7 @@ return {
 		},
 	},
 	Dumbbell03 = {
-		title = "Железная",
+		title = "Iron",
 		triangles = 2632,
 		parts = {
 			{ role = "steel", mesh = "rbxassetid://140707591943415",
@@ -80,7 +80,7 @@ return {
 		},
 	},
 	Dumbbell04 = {
-		title = "Бронзовая",
+		title = "Bronze",
 		triangles = 2816,
 		parts = {
 			{ role = "darkbronze", mesh = "rbxassetid://86117027317090",
@@ -92,7 +92,7 @@ return {
 		},
 	},
 	Dumbbell05 = {
-		title = "Серебряная",
+		title = "Silver",
 		triangles = 2640,
 		parts = {
 			{ role = "steel", mesh = "rbxassetid://82241528551640",
@@ -107,7 +107,7 @@ return {
 		},
 	},
 	Dumbbell06 = {
-		title = "Золотая",
+		title = "Golden",
 		triangles = 1800,
 		parts = {
 			{ role = "gold", mesh = "rbxassetid://127174517090157",
@@ -122,7 +122,7 @@ return {
 		},
 	},
 	Dumbbell07 = {
-		title = "Изумрудная",
+		title = "Emerald",
 		triangles = 2076,
 		parts = {
 			{ role = "deepemerald", mesh = "rbxassetid://122111642541819",
@@ -149,7 +149,7 @@ return {
 		},
 	},
 	Dumbbell08 = {
-		title = "Алмазная",
+		title = "Diamond",
 		triangles = 1872,
 		parts = {
 			{ role = "steel", mesh = "rbxassetid://133067266591743",
@@ -173,7 +173,7 @@ return {
 		},
 	},
 	Dumbbell09 = {
-		title = "Неоновая",
+		title = "Neon",
 		triangles = 2988,
 		parts = {
 			{ role = "black", mesh = "rbxassetid://118986881789624",
@@ -200,7 +200,7 @@ return {
 		},
 	},
 	Dumbbell10 = {
-		title = "Космическая",
+		title = "Cosmic",
 		triangles = 2900,
 		parts = {
 			{ role = "cosmicblack", mesh = "rbxassetid://102259586089630",

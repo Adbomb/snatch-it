@@ -362,7 +362,7 @@ end
 return {
 	Theme = {
 		zone = 11,
-		name = "Подземка III",
+		name = "Subway III",
 		video = "C13",
 		k = 1.5,
 		seed = 1111,

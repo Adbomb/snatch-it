@@ -2,13 +2,14 @@
 -- табличек: невидимая деталь с SurfaceGui (свечение Brightness, без влияния света), градиент цвета по буквам. Висят
 -- высоко, над головой игрока и над боссом, не закрывают обзор. Лицо надписи — сторона Front детали (LookVector);
 -- клиент слегка покачивает и мерцает надписью, ночью гасит надписи уровней (Controllers/ZoneController, тег Hologram;
--- атрибут Night = false — не гасить). Зависит от Palette, Shared/TextCase.
+-- атрибут Night = false — не гасить). Тексты — Loc (D105: название
+-- переводится на клиенте, потом заглавными). Зависит от Palette, Shared/Loc.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local TextCase = require(ReplicatedStorage.Shared.TextCase)
+local Loc = require(ReplicatedStorage.Shared.Loc)
 
 local Palette = require(ServerScriptService.Server.World.Palette)
 
@@ -28,12 +29,12 @@ export type Spec = {
 
 local Hologram = {}
 
-local function text(parent: Instance, value: string, props: { [string]: any }): TextLabel
+local function text(parent: Instance, value: Loc.Text, props: { [string]: any }): TextLabel
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
-	label.Text = value
+	Loc.Set(label, value)
 	for key, v in props do
 		(label :: any)[key] = v
 	end
@@ -80,7 +81,7 @@ function Hologram.Build(spec: Spec, at: CFrame, parent: Instance): BasePart
 	local subShare = if spec.subtitle then 0.24 else 0
 	local titleShare = 1 - topShare - subShare
 	if spec.top then
-		local top = text(gui, TextCase.Upper(spec.top), {
+		local top = text(gui, Loc.Caps(Loc.Name(spec.top)), {
 			Name = "Top",
 			FontFace = BOLD,
 			Size = UDim2.fromScale(1, topShare * 0.9),
@@ -88,7 +89,7 @@ function Hologram.Build(spec: Spec, at: CFrame, parent: Instance): BasePart
 		})
 		stroke(top, dark, 1.5)
 	end
-	local title = text(gui, TextCase.Upper(spec.title), {
+	local title = text(gui, Loc.Caps(Loc.Name(spec.title)), {
 		Name = "Title",
 		FontFace = FONT,
 		Size = UDim2.fromScale(1, titleShare),

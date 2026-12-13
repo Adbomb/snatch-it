@@ -408,7 +408,7 @@ local function buildSafeLine(parent: Instance)
 	text.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 	text.TextColor3 = Color3.new(1, 1, 1)
 	text.TextTransparency = 0.1
-	text.Text = "🛡 БЕЗОПАСНАЯ ЗОНА 🛡"
+	text.Text = "🛡 SAFE ZONE 🛡"
 	text.Parent = gui
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = Color3.fromHex("1E3A5A")

@@ -229,7 +229,7 @@ function FleaMarket.Ground(): { Brick }
 		table.insert(out, Box(sx - 0.2, sx + 0.2, 0, 3.7, cross.z0 - 0.2, cross.z0 + 0.2, C.graphiteDark))
 		table.insert(
 			out,
-			FleaKit.Board(V(4.2, 1.2, 0.3), V(sx, 3.3, cross.z0 - 0.35), C.orange, FleaKit.Label("К ПОДЗЕМКЕ"))
+			FleaKit.Board(V(4.2, 1.2, 0.3), V(sx, 3.3, cross.z0 - 0.35), C.orange, FleaKit.Label("TO THE SUBWAY"))
 		)
 		-- ромбы по дорожке — к выходу
 		for k, z in { cross.z1 + 5, cross.z1 + 11, cross.z1 + 17 } do
@@ -323,12 +323,12 @@ function FleaMarket.Zone(): ({ Brick }, { Sign })
 	-- «ЛОМБАРД», «СЮРПРИЗЫ» и ящик «?» из шатра; справа «СКУПКА» в неоновой раме, «РЕДКОСТИ», «ПРИЗЫ» с табличкой
 	-- «ВЫДАЧА».
 	Put(out, FleaStalls.CheapSign(), left(-43, STREET + 1.5))
-	Put(out, FleaStalls.StreetSign("НАХОДКИ", 11, 2.4, C.orange, 12.2), left(-29, STREET))
-	Put(out, FleaStalls.StreetSign("ЛОМБАРД", 12, 2.4, C.graphiteDark, 10.6), left(2, STREET))
-	Put(out, FleaStalls.StreetSign("СЮРПРИЗЫ", 11, 2.8, C.purple, 11.2), left(30, STREET))
+	Put(out, FleaStalls.StreetSign("FINDS", 11, 2.4, C.orange, 12.2), left(-29, STREET))
+	Put(out, FleaStalls.StreetSign("PAWN SHOP", 12, 2.4, C.graphiteDark, 10.6), left(2, STREET))
+	Put(out, FleaStalls.StreetSign("SURPRISES", 11, 2.8, C.purple, 11.2), left(30, STREET))
 	Put(out, FleaStalls.MysteryCrate(), left(40.7, STREET))
-	Put(out, FleaStalls.StreetSign("СКУПКА", 12, 3, C.graphiteDark, 13, C.orange), right(-32, STREET))
-	Put(out, FleaStalls.StreetSign("РЕДКОСТИ", 12, 2.4, C.orange, 11.4), right(-6, STREET))
+	Put(out, FleaStalls.StreetSign("WE BUY", 12, 3, C.graphiteDark, 13, C.orange), right(-32, STREET))
+	Put(out, FleaStalls.StreetSign("RARITIES", 12, 2.4, C.orange, 11.4), right(-6, STREET))
 	Put(out, FleaStalls.PrizeSign(), right(29, STREET)) -- при z 31–34 щит закрывает правая башня-прожектор
 
 	-- Просвет слева (между пагодой и ломбардом): мачта с ценником «−50%» у дорожки (ценник над бордюром), за полосой

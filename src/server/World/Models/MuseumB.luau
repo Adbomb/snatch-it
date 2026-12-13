@@ -435,7 +435,7 @@ function MuseumB.BuildBuilding(origin: CFrame, parent: Instance, options: Option
 	sign.Material = Enum.Material.SmoothPlastic
 	sign.MaterialVariant = ""
 	local gui = surface(sign, 40)
-	label(gui, "МУЗЕЙ МОНСТРОВ", 0.08, 0.5, hex("FFD45A"), hex("3A1408"), 5)
+	label(gui, "MONSTER MUSEUM", 0.08, 0.5, hex("FFD45A"), hex("3A1408"), 5)
 	label(gui, opts.owner or "", 0.6, 0.32, hex("FFF4D6"), hex("3A1408"), 5).Name = "Owner"
 	model.Parent = parent
 	return model

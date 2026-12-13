@@ -830,15 +830,12 @@ function GlacierHall.Zone(): ({ Brick }, { Sign })
 		table.insert(out, Box(x - 0.2, x + 0.2, 0, 3.7, z - 0.2, z + 0.2, C.trunk))
 		table.insert(
 			out,
-			FleaKit.Board(V(4.6, 1.3, 0.3), V(x, 3.3, z - 0.35), C.platEdge, FleaKit.Label("В ДЖУНГЛИ"))
+			FleaKit.Board(V(4.6, 1.3, 0.3), V(x, 3.3, z - 0.35), C.platEdge, FleaKit.Label("TO THE JUNGLE"))
 		)
 	end
 	-- у центрального перевала — столбик слева от прохода (|x| ≤ 7 свободен, круг боя не задет)
 	table.insert(out, Box(-10.8, -10.4, 0, 4.6, 36.2, 36.6, C.trunk))
-	table.insert(
-		out,
-		FleaKit.Board(V(5.6, 1.4, 0.3), V(-10.6, 4.1, 36.05), C.platEdge, FleaKit.Label("В ДЖУНГЛИ"))
-	)
+	table.insert(out, FleaKit.Board(V(5.6, 1.4, 0.3), V(-10.6, 4.1, 36.05), C.platEdge, FleaKit.Label("TO THE JUNGLE")))
 	return out, FleaKit.Signs()
 end
 

@@ -279,7 +279,7 @@ end
 
 local Theme = {
 	zone = 5,
-	name = "Барахолка I",
+	name = "Flea Market I",
 	video = "C06",
 	k = 80 / 52, -- 1.538
 	seed = 505,

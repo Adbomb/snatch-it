@@ -113,6 +113,10 @@ SKIP = {434, 435, 436, 441}
 
 # Свои записи: (ключ, Source, ru).
 EXTRA = [
+    ("Caps", "{1}", "{1}"),  # Loc.Caps: перевод вставки, потом заглавные (TextCase.Upper)
+    # П3: строки в одинарных кавычках, которых не было в выгрузке П1 (английский — мой, по словарю D105)
+    ("Item.RarityTag", '<font color="#{1}">{2}</font>', '<font color="#{1}">{2}</font>'),
+    ("Item.RarityIncome", '{1} · <font color="#{2}">+{3}/sec</font>', '{1} · <font color="#{2}">+{3}/сек</font>'),
     ("Time.DoomIn.One", "Raid Night in {1} days", "до Судной ночи: {1} день"),
     ("Time.DoomIn.Few", "Raid Night in {1} days", "до Судной ночи: {1} дня"),
     ("Time.DoomIn.Many", "Raid Night in {1} days", "до Судной ночи: {1} дней"),

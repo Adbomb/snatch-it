@@ -268,7 +268,7 @@ local PALM_RINGS = { pitch = 1.7, n = { 7, 8 } }
 
 local Theme = {
 	zone = 6,
-	name = "Барахолка II",
+	name = "Flea Market II",
 	video = "C04",
 	k = 1.43,
 	seed = 606,
