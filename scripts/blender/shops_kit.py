@@ -254,9 +254,9 @@ def coplanar(boxes, tag):
 
 
 # ---------------------------------------------------------------- общие детали ---------------------------------
-def figure(m, hm, u, z, y0, s, body, legs, arms, head_extra, pose):
+def figure(m, hm, u, z, y0, s, body, legs, arms, head_extra, pose, arm=0.48):
     """Кубическая фигурка (продавец, волшебник): ноги, торс, руки — в меше m, голова с лицом и шапкой — в меше hm.
-    s — масштаб. Возвращает центр головы в осях игры (ось поворота головы)."""
+    s — масштаб, arm — полуширина рукава (доля s); кисть чуть шире рукава, чтобы её было видно. Возвращает центр головы в осях игры (ось поворота головы)."""
     w, d = 2 * s, 1 * s
     for side in (-1, 1):  # ноги
         m.box(u + side * 0.5 * s - 0.48 * s, y0, z - d / 2 + 0.02, u + side * 0.5 * s + 0.48 * s, y0 + 2 * s, z + d / 2 - 0.02,
@@ -278,7 +278,7 @@ def figure(m, hm, u, z, y0, s, body, legs, arms, head_extra, pose):
     # руки: pose — {сторона: (поворот X, поворот Z)} в градусах; рука висит от плеча
     for side in (-1, 1):
         rx, rz = pose.get(side, (0, 0))
-        su = u + side * (w / 2 + 0.5 * s)
+        su = u + side * (w / 2 + (arm + 0.02) * s)
         sy = ty1 - 0.25 * s
         m_ = Euler((math.radians(rx), 0, math.radians(-rz * side)), "XYZ").to_matrix()
         off = m_ @ Vector((0, -1.0 * s, 0))
@@ -286,13 +286,14 @@ def figure(m, hm, u, z, y0, s, body, legs, arms, head_extra, pose):
         pts = []
         for lx, ly, lz in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
                            (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
-            pts.append(tuple(cen + m_ @ Vector((lx * 0.48 * s, ly * 1.0 * s, lz * 0.48 * s))))
+            pts.append(tuple(cen + m_ @ Vector((lx * arm * s, ly * 1.0 * s, lz * arm * s))))
         m.solid(pts, CUBE_FACES, arms)
+        hw = min(0.42, arm + 0.05)  # кисть: у узкого рукава — чуть шире его
         hand = cen + m_ @ Vector((0, -1.0 * s - 0.25 * s, 0))
         pts = []
         for lx, ly, lz in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
                            (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
-            pts.append(tuple(hand + m_ @ Vector((lx * 0.42 * s, ly * 0.3 * s, lz * 0.42 * s))))
+            pts.append(tuple(hand + m_ @ Vector((lx * hw * s, ly * 0.3 * s, lz * hw * s))))
         m.solid(pts, CUBE_FACES, C["skin"])
     return [-u, hy0 + hs / 2, z]
 
@@ -410,6 +411,10 @@ def build_sell(meshes, info):
             z0, z1 = max(-5.0, 3.0 - half), min(11.6, 3.0 + half)
             if z1 - z0 > 0.4:
                 B(a, y, z0, b, y + 0.7, z1, C["plaster"], check=False)
+                # изнутри — те же доски, что на стенах (D106: белые треугольники под крышей)
+                i0, i1 = (10.5, 10.6) if side > 0 else (-10.6, -10.5)
+                B(i0, 12.45 if y < 12.7 else y, z0, i1, y + 0.7, min(z1, 10.5), C["board1" if round(y / 0.7) % 2 else "board2"],
+                  var=0.05)
             y += 0.7
     # крыша: два ската, конёк вдоль x на y 20, z 3; карниз спереди z −8.5 на y 12.4
     rise, run = 7.6, 11.5
@@ -509,7 +514,7 @@ def build_sell(meshes, info):
               C["capD"], check=False)
     keeper, keeper_head = meshes["SellKeeper"], meshes["SellKeeperHead"]
     pivot = figure(keeper, keeper_head, 1.2, -0.2, 0.55, KS, C["shirt"], C["pants"], C["shirt"], cap,
-                   {1: (75, 0), -1: (75, 0)})
+                   {1: (75, 0), -1: (75, 0)}, arm=0.3)  # рукав уже (D106: широкие читались мешками)
     info["idle"] += [{"name": "SellKeeper", "kind": "body"}, {"name": "SellKeeperHead", "kind": "head", "pivot": pivot}]
     ty0, ty1, fz = 0.55 + 2 * KS, 0.55 + 4 * KS, -0.2 - KS / 2
     keeper.box(1.2 - 0.85 * KS, ty0 - 0.6 * KS, fz - 0.15, 1.2 + 0.85 * KS, ty1 - 0.55 * KS, fz, C["apron"], check=False)

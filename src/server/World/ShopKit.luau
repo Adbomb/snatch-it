@@ -21,7 +21,7 @@ export type Shop = {
 
 local ShopKit = {}
 
-ShopKit.Asset = 92787850400612
+ShopKit.Asset = 84408114347405
 
 ShopKit.Meshes = {
 	AuraBody = {
@@ -115,10 +115,10 @@ ShopKit.Meshes = {
 		tris = 204,
 	},
 	SellBody = {
-		mesh = "rbxassetid://107557443440439",
+		mesh = "rbxassetid://138716614953463",
 		center = Vector3.new(0, 11.1847, 0),
 		size = Vector3.new(34.4, 22.3694, 32.4),
-		tris = 5596,
+		tris = 5860,
 	},
 	SellGlow = {
 		mesh = "rbxassetid://112384783253708",
@@ -133,9 +133,9 @@ ShopKit.Meshes = {
 		tris = 3664,
 	},
 	SellKeeper = {
-		mesh = "rbxassetid://87220522920263",
-		center = Vector3.new(-1.2, 3.9209, -1.8575),
-		size = Vector3.new(6.336, 6.7418, 4.9149),
+		mesh = "rbxassetid://108853270449439",
+		center = Vector3.new(-1.2, 3.7818, -1.843),
+		size = Vector3.new(5.344, 6.4636, 4.8859),
 		tris = 120,
 	},
 	SellKeeperHead = {
