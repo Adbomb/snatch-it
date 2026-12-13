@@ -942,8 +942,10 @@
   на |z| `WALL_END` = HALF − 1.6: у границ зон на x ±`MapLayout.PylonX` (86) стоят столбики. Большие поверхности —
   `SubwayKit.SOFT` (LegoSquaresSoft): `FLOOR` у плит, `{ variant = SOFT }` у тела стены и навеса.
   `export_zone.luau` пишет у детали `var` (MaterialVariant), `preview_zone.py` берёт для Soft/Deep свои карты пупырышков;
-  голограмма уровня в выгрузке — невидимая деталь с надписью (как в игре), без контура. Лавки — `Models/Shops` (`Sell`, `Aura`), `MapLayout.Shops`,
-  `ShopScale`; детали с именами Spin/Bob получают теги, клиент (ZoneController) вращает и покачивает их.
+  голограмма уровня в выгрузке — невидимая деталь с надписью (как в игре), без контура. Лавки (D106) — `Models/Shops.Build(kind, at, parent)` из мешей `World/ShopKit`
+  (генерирует `scripts/shops_to_luau.py` из `scripts/blender/shops_kit.py`), `MapLayout.Shops` (`kind` = Sell/Aura); таблички —
+  SurfaceGui с английским текстом (AutoLocalize), столкновение — невидимые Part; кристалл и кольца «Ауры» — теги Spin/Bob
+  (вращает и покачивает ZoneController).
   У входа в коридор — `Map/SafeLine` (красная линия и «БЕЗОПАСНАЯ ЗОНА» на грани Top, холст идёт вдоль оси Z детали).
   Ночной барьер — `NightService.BuildBarrier` (невидимая стена + занавес-градиент SurfaceGui с обеих сторон + соты
   ForceField + неоновая полоса + надпись), `MapLayout.Barrier`. Постаменты — `MapLayout.ArtSlots`, место босса

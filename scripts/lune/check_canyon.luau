@@ -19,7 +19,7 @@
 --      модель CanyonTail; стык «последняя копия — копии хвоста (Part-версия вместо мешей) — силуэт» без совпадающих граней.
 -- Запуск из корня репозитория: lune run scripts/lune/check_canyon.luau. Ошибка — код возврата 1.
 -- Зависит от env, World/Models/Canyon, World/CanyonThemes, World/WorldBuilder, World/FaceCheck, World/MapLayout,
--- World/ModelBuilder, World/Models/Shops, World/TrackThemes, World/CanyonMeshes, Config/Throw, Config/GameConfig.
+-- World/ModelBuilder, World/ShopKit, World/TrackThemes, World/CanyonMeshes, Config/Throw, Config/GameConfig.
 
 local process = require("@lune/process")
 
@@ -30,7 +30,7 @@ local Vector3 = roblox.Vector3
 
 local ModelBuilder = Env.Require("ServerScriptService.Server.World.ModelBuilder")
 local MapLayout = Env.Require("ServerScriptService.Server.World.MapLayout")
-local Shops = Env.Require("ServerScriptService.Server.World.Models.Shops")
+local ShopKit = Env.Require("ServerScriptService.Server.World.ShopKit")
 local FaceCheck = Env.Require("ServerScriptService.Server.World.FaceCheck")
 local CanyonThemes = Env.Require("ServerScriptService.Server.World.CanyonThemes")
 local Canyon = Env.Require("ServerScriptService.Server.World.Models.Canyon")
@@ -327,7 +327,18 @@ ModelBuilder.Place = function(model, at, parent)
 	model.Parent = parent
 	return model
 end
-local shopParts = #Shops.Sell() + #Shops.Aura()
+-- Детали лавок D106 (World/Models/Shops): меши набора, невидимые бруски столкновений, таблички и источники света.
+local shopParts = 0
+for _ in ShopKit.Meshes do
+	shopParts += 1
+end
+for _, kind in { "Sell", "Aura" } do
+	local shop = ShopKit[kind]
+	shopParts += #shop.collide + #shop.lights
+	for _ in shop.labels do
+		shopParts += 1
+	end
+end
 MapLayout.Shops = {}
 
 local function zoneOf(part): string

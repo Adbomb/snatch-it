@@ -12,7 +12,6 @@
 -- Зависит от MapLayout, ModelBuilder, Palette, Studs, Hologram, Signs, World/Models/*, GameConfig, ZonePatterns,
 -- Config/MuseumLayoutB, TrackThemes.
 
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -320,92 +319,12 @@ local function buildCliffs(parent: Instance)
 	end
 end
 
--- Лавки «Аура» и «Продажа» (D41, World/Models/Shops): павильоны лицом к полю (+Z), название — голограмма над крышей.
--- Детали с именами Spin и Bob получают теги (вращение и покачивание делает клиент), у кристалла ауры — искры.
-local SHOP_BUILD = { ["Продажа"] = Shops.Sell, ["Аура"] = Shops.Aura }
-local SHOP_STYLE = {
-	["Продажа"] = {
-		title = "💰 Продажа",
-		accent = Color3.fromHex("2EBD4E"),
-		size = Vector2.new(22, 5.5),
-		height = Shops.SellTitleHeight,
-		z = 2,
-	},
-	["Аура"] = {
-		title = "✨ Аура",
-		accent = Color3.fromHex("B04BFF"),
-		size = Vector2.new(18, 5.5),
-		height = Shops.AuraTitleHeight,
-		z = 0,
-	},
-}
-local SPARKLES = "rbxasset://textures/particles/sparkles_main.dds" -- встроенная текстура Roblox
-
+-- Лавки «Аура» и «Продажа» (D41; вид D106 — меши World/Models/Shops): лицом к полю (+Z), надписи — на самих лавках.
 local function buildShops(parent: Instance)
 	local f = folder("Shops", parent)
 	for _, shop in MapLayout.Shops do
-		local model = ModelBuilder.Build(shop.title, SHOP_BUILD[shop.title]())
-		model:ScaleTo(MapLayout.ShopScale)
 		local base = shop.position + Vector3.new(0, H.Ground, 0)
-		local at = CFrame.lookAt(base, base + Vector3.new(0, 0, 1))
-		ModelBuilder.Place(model, at, f)
-		for _, part in model:GetChildren() do
-			if part.Name == "Spin" or part.Name == "Bob" then
-				CollectionService:AddTag(part, part.Name)
-				if part.Name == "Bob" then
-					part:SetAttribute("BobHeight", 0.4)
-				end
-			end
-		end
-		local style = SHOP_STYLE[shop.title]
-		if shop.title == "Продажа" then
-			-- «$» на обеих сторонах монеты (круглые грани цилиндра — Left и Right)
-			for _, part in model:GetChildren() do
-				if part.Name == "Spin" and part.Size.X > 1.1 then
-					for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
-						local gui = Instance.new("SurfaceGui")
-						gui.Face = face
-						gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-						gui.PixelsPerStud = 14
-						gui.LightInfluence = 0.3
-						gui.Parent = part
-						local label = Instance.new("TextLabel")
-						label.BackgroundTransparency = 1
-						label.Size = UDim2.fromScale(1, 1)
-						label.TextScaled = true
-						label.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
-						label.TextColor3 = Color3.fromHex("FFF4C2")
-						label.Text = "$"
-						label.Parent = gui
-						local stroke = Instance.new("UIStroke")
-						stroke.Color = Color3.fromHex("8A5A12")
-						stroke.Thickness = 4
-						stroke.Parent = label
-					end
-				end
-			end
-		else
-			for _, part in model:GetChildren() do
-				if part.Name == "Spin" then
-					local sparks = Instance.new("ParticleEmitter")
-					sparks.Texture = SPARKLES
-					sparks.Color = ColorSequence.new(Color3.fromHex("FFB8F0"), Color3.fromHex("9FE8FF"))
-					sparks.LightEmission = 1
-					sparks.Rate = 14
-					sparks.Lifetime = NumberRange.new(1.2, 2)
-					sparks.Speed = NumberRange.new(1, 2.5)
-					sparks.SpreadAngle = Vector2.new(180, 180)
-					sparks.Size =
-						NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
-					sparks.Parent = part
-				end
-			end
-		end
-		Hologram.Build({
-			title = style.title,
-			accent = style.accent,
-			size = style.size * MapLayout.ShopScale,
-		}, at * CFrame.new(0, style.height * MapLayout.ShopScale, -style.z * MapLayout.ShopScale), model)
+		Shops.Build(shop.kind, CFrame.lookAt(base, base + Vector3.new(0, 0, 1)), f)
 	end
 end
 
