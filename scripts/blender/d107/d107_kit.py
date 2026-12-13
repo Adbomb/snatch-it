@@ -193,7 +193,12 @@ def render(slug, out, mode="grey"):
     else:
         sc, key, fill = TB.setup_color()
     sc.render.resolution_x, sc.render.resolution_y = RES
+    pre = T107()  # предварительная сборка: перед морды и длина тела — точка, на которой сходятся взгляды (reye)
+    mod.build(pre)
+    ys = [v.co.y for v in pre.bm.verts]
+    pre.bm.free()
     b = T107()
+    b.front_y, b.body_len = min(ys), max(ys) - min(ys)
     mod.build(b)
     rig = {k: dict(v) for k, v in b.rig.items()}
     keys = sorted(b.keys)

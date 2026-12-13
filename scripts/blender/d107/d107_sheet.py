@@ -12,6 +12,8 @@
 
 Запуск: python d107_sheet.py <slug> [grey|color]
         python d107_sheet.py --batch slug1,slug2,... [grey|color] <выход.png>
+        python d107_sheet.py --gold slug1,... <выход.png>   (золотой Легендарный: сначала рендер
+            D107_GOLD=1 D107_OUTSUB=gold python d107_render.py <slug> color)
 Зависит от Pillow. Выход вида: assets/concepts/monsters/d107/<slug>/<режим>_sheet.png
 """
 
@@ -171,7 +173,7 @@ def sheet_one(slug, mode):
     y += 556
     # поправки к развороту и чек-лист
     col_w = (W - 90) // 3
-    d.text((30, y), "Поправки к референсу (D107_REFS §3, §9, §11)", fill=INK, font=font(24, True))
+    d.text((30, y), "Поправки к референсу (D107_REFS §3, §9, §11, §12)", fill=INK, font=font(24, True))
     yy = y + 36
     f = font(19)
     for ch in meta.get("changes", []):
@@ -224,10 +226,36 @@ def sheet_batch(slugs, mode, out):
     print("BATCH", out, img.size)
 
 
+def sheet_gold(slugs, out):
+    """Проверка золотого Легендарного (D100, правило «Цвет вида — не золото»): по строке на вид — обычный и золотой
+    (рендер D107_GOLD=1 в папку gold) в 3/4 и в паре с черепахой."""
+    cw, ch = 560, 420
+    img = Image.new("RGB", (4 * cw + 5 * 20, len(slugs) * (ch + 70) + 150), BG)
+    d = ImageDraw.Draw(img)
+    d.text((20, 20), "D107 — золотой Легендарный выделяется? Обычный окрас и золотой (D100), один свет", fill=INK,
+           font=font(34, True))
+    d.text((20, 66), "Правило CREATURE_QUALITY «Цвет вида»: основной цвет — не золото; золото обычного вида — только канты"
+           " и мелочь. Лицо и светящиеся детали у золотого — своего цвета.", fill=DIM, font=font(22))
+    for r, s in enumerate(slugs):
+        meta, _ = literals(s)
+        y = 120 + r * (ch + 70)
+        for c, (folder, view, lab) in enumerate((("color", "q34.png", "обычный, 3/4"), ("gold", "q34.png", "Легендарный, 3/4"),
+                                                ("color", "pair_q34.png", "обычный рядом с черепахой"),
+                                                ("gold", "pair_q34.png", "Легендарный рядом с черепахой"))):
+            p = os.path.join(OUT, s, folder, view)
+            cell(img, d, flat(p) if os.path.exists(p) else None, 20 + c * (cw + 20), y, cw, ch, lab)
+        d.text((20, y + ch + 16), f"#{meta.get('num', 0):02d} {meta.get('en', s)} / {meta.get('ru', '')}", fill=INK,
+               font=font(26, True))
+    img.save(out)
+    print("GOLD", out, img.size)
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     a = sys.argv[1:]
-    if a and a[0] == "--batch":
+    if a and a[0] == "--gold":
+        sheet_gold(a[1].split(","), a[2] if len(a) > 2 else os.path.join(OUT, "gold_check.png"))
+    elif a and a[0] == "--batch":
         sheet_batch(a[1].split(","), a[2] if len(a) > 2 else "grey", a[3] if len(a) > 3 else
                     os.path.join(OUT, "batch.png"))
     else:
