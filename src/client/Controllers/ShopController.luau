@@ -243,12 +243,16 @@ local function card(parent: Instance, kind: string, x: number, width: number, he
 	local hunt = GameConfig.Throw.KindHunt[kind]
 	local chance = if hunt and hunt.creature > 1
 		then Loc.Text(Loc.Msg("Shop.LegendaryX", tostring(hunt.creature)))
-		else "normal odds"
+		else Loc.Tr("normal odds")
 	local title = UI.Text(
 		box,
 		if compact
-			then ('%s  <font color="#FFFFFF">%s</font>'):format(Catch.Names[kind], chance)
-			else ('%s  <font size="%d" color="#FFFFFF">%s</font>'):format(Catch.Names[kind], T.InfoText, chance),
+			then ('%s  <font color="#FFFFFF">%s</font>'):format(Loc.Tr(Catch.Names[kind]), chance)
+			else ('%s  <font size="%d" color="#FFFFFF">%s</font>'):format(
+				Loc.Tr(Catch.Names[kind]),
+				T.InfoText,
+				chance
+			),
 		{
 			Name = "Nom",
 			Size = UDim2.fromOffset(textW, T.NameText + 6),

@@ -357,6 +357,7 @@ function MuseumB.SetOwner(building: Instance, name: string)
 	local sign = building:FindFirstChild("Sign")
 	local owner = sign and sign:FindFirstChild("Owner", true)
 	if owner and owner:IsA("TextLabel") then
+		owner.AutoLocalize = false -- ник не переводится (D105)
 		owner.Text = name
 	end
 end

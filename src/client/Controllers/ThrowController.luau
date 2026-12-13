@@ -3872,7 +3872,7 @@ local function step(dt: number)
 				table.insert(rows, {
 					kind = kind,
 					text = ("%s ×%s"):format(
-						Catch.Names[kind] or kind,
+						Loc.Tr(Catch.Names[kind] or kind), -- D105: имя вида — на языке игрока
 						if count == math.huge then "∞" else tostring(count) -- D103: Бум зоны 1 без счёта
 					),
 					count = count,

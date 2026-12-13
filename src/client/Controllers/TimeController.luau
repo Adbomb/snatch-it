@@ -25,7 +25,7 @@ local TimeController = {}
 
 -- Название фазы без номера дня (D51: сколько осталось до Судной ночи — в подписи).
 local function title(state: GameTime.State): string
-	return UITokens.TimeHud.Titles[state.phase] or GameTime.Names[state.phase]
+	return Loc.Tr(UITokens.TimeHud.Titles[state.phase] or GameTime.Names[state.phase]) -- D105: склейка с часами
 end
 
 local function clock(seconds: number): string
@@ -200,7 +200,7 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 			else title(state) .. " " .. clock(remaining)
 		if text ~= shownText then -- строка меняется раз в секунду (и при мигании), не каждый такт
 			shownText = text
-			phaseText.Text = text
+			Loc.Raw(phaseText, text)
 		end
 	end
 end

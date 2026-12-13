@@ -567,12 +567,17 @@ function CatchController.Render()
 	for k, view in kindPreviews do
 		view.Visible = k == kind
 	end
-	kindLabel.Text = if state.tutorial then "practice" else ("%s ×%d"):format(Catch.Names[kind], stock(kind))
+	if state.tutorial then
+		kindLabel.AutoLocalize = true
+		kindLabel.Text = "practice"
+	else
+		Loc.Raw(kindLabel, ("%s ×%d"):format(Loc.Tr(Catch.Names[kind]), stock(kind))) -- склейка: без автоперевода
+	end
 	-- кончился выбранный вид — кнопка красная, но открывается (выбрать другой)
 	UI.Recolor(kindButton, if state.tutorial or stock(kind) > 0 then "green" else "close")
 	for k, card in choiceCards do
 		local n = stock(k)
-		card.count.Text = ("%s ×%d"):format(Catch.Names[k], n)
+		Loc.Raw(card.count, ("%s ×%d"):format(Loc.Tr(Catch.Names[k]), n))
 		UI.Recolor(card.button, if k == kind then "green" elseif n > 0 then "gray" else "close")
 		UI.SetDisabled(card.button, n < 1)
 	end

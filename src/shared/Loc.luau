@@ -196,6 +196,31 @@ function Loc.Raw(label: Instance, text: string)
 	gui.Text = text
 end
 
+-- Клиент: надписи с сообщением, поставленные до загрузки переводчика (тогда — английским), пересобираются, когда он
+-- загрузится (П5: «Raid Night in 4 days» у русского игрока оставалось английским до смены дня). Ключи слабые.
+local early: { [Instance]: Text } = setmetatable({}, { __mode = "k" }) :: any
+local earlyHooked = false
+
+local function rememberEarly(label: Instance, value: Text?)
+	early[label] = value
+	if value == nil or earlyHooked then
+		return
+	end
+	earlyHooked = true
+	Loc.OnReady(function()
+		local list = {}
+		for l, v in early do
+			table.insert(list, { l, v })
+		end
+		table.clear(early)
+		for _, pair in list do
+			if pair[1].Parent then
+				Loc.Set(pair[1], pair[2])
+			end
+		end
+	end)
+end
+
 -- Поставить текст надписи (или подсказки ProximityPrompt — ObjectText). Клиент: сообщение — уже переведённым текстом (AutoLocalize выключен), строка — как есть
 -- с AutoLocalize. Сервер (надпись в мире): сообщение — английский текст + ключ и вставки в атрибутах для клиента.
 function Loc.Set(label: Instance, value: Text)
@@ -219,6 +244,7 @@ function Loc.Set(label: Instance, value: Text)
 	end
 	gui.AutoLocalize = not isMsg
 	gui[prop] = Loc.Text(value)
+	rememberEarly(label, if isMsg and not translator then value else nil)
 end
 
 -- Свойство с текстом: у подсказки ProximityPrompt — ObjectText, у надписей — Text.

@@ -123,6 +123,7 @@ local function carrierFor(name: string, parent: Instance): BasePart
 	label.FontFace = UITokens.Fonts.Translated -- ник: в нём бывает кириллица (D105)
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
+	label.AutoLocalize = false -- ник не переводится (D105)
 	label.Text = name
 	label.Parent = board
 	local stroke = Instance.new("UIStroke")

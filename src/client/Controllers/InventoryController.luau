@@ -232,8 +232,9 @@ local function buildCards(): { Card }
 	local out = {}
 	for _, card in cards do
 		local d = cardDef(card)
+		-- поиск — по имени на языке игрока (D105)
 		local fits = (origin == nil or d.boss == origin)
-			and (q == "" or string.find(TextCase.Lower(d.displayName, true), q, 1, true) ~= nil)
+			and (q == "" or string.find(TextCase.Lower(Loc.Tr(d.displayName), true), q, 1, true) ~= nil)
 			and (forSlot == nil or card.slot == nil)
 		if fits then
 			table.insert(out, card)
@@ -489,7 +490,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 		})
 	end
 	y += 16 + gap
-	line(frame, "Nom", d.displayName, y, 24, { X = x, W = w, Max = T.NameText, Min = T.MinText, Thickness = 2 })
+	line(frame, "Nom", d.displayName, y, 24, { X = x, W = w, Max = T.NameText, Min = T.NameMinText, Thickness = 2 })
 	y += 24 + gap
 	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 18, {
 		X = x,
@@ -554,7 +555,7 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 	local name = line(frame, "Nom", d.displayName, y, 42, {
 		AlignX = Enum.TextXAlignment.Center,
 		Max = T.NameText,
-		Min = T.MinText,
+		Min = T.NameMinText, -- длинное слово сжимается в строку, а не рвётся посередине
 		Thickness = 2,
 	})
 	name.TextWrapped = true
@@ -850,7 +851,7 @@ local function lovibumGrid()
 			table.insert(
 				parts,
 				('%s <font color="%s">×%s</font>'):format(
-					catch.Names[kind],
+					Loc.Tr(catch.Names[kind]), -- D105: имя вида — на языке игрока
 					if n > 0 then UI.Colors.HighlightHex else "#8C93A3",
 					NumberFormat.Short(n)
 				)

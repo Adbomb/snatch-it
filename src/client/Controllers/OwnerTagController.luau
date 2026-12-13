@@ -85,6 +85,7 @@ local function build(plot: Model, anchor: Attachment)
 		gui.Enabled = owned
 		if owned then
 			image.Image = ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(math.abs(userId))
+			name.AutoLocalize = false -- ник не переводится (D105)
 			name.Text = tostring(plot:GetAttribute("OwnerName") or "")
 		end
 	end
