@@ -96,10 +96,9 @@
   лавки ±62, обучение 5 шагов (`GuideService`), экран загрузки (`src/first`); п.11 ночь 14 → 20 (`GameConfig.NightSpeed`); п.12 «×N» у стопки.
 - **D106 (2026-12-13): лавки** — приняты дизайнером (меши `scripts/blender/shops_kit.py` → `World/ShopKit` →
   `Models/Shops`, фигурки — `ShopIdleController`, шрифт Montserrat: у LuckiestGuy/FredokaOne нет кириллицы).
-- **D105 перевод — план одобрен, «ок» владельца 2026-12-13** (`docs/D105_PLAN.md`). П1 сделан: выгрузка
-  `scripts/localization/extract_strings.py` → `docs/localization/strings_P1.csv` (694 строки игрока / 68 файлов),
-  отчёт `docs/localization/P1_REPORT.md`. Следующий — П2 (новая сессия): требования —
-  раздел «П2» в конце плана; П3 до «ок» на имена и термины не начинать. Шаг = сессия.
+- **D105 перевод** (`docs/D105_PLAN.md`): П1 и П2 сделаны 2026-12-13 — `docs/localization/P1_REPORT.md`, `P2_REPORT.md`,
+  `strings_P2.csv` (en 673 строк, `{1}` под FormatByKey; сборка `scripts/localization/build_p2.py`, термины — `TERMS`).
+  **Ждём выбор владельца по терминам** (review `d105_p2_terminy`, в CSV ★) и «ок» на имена; потом П3 — новой сессией.
 
 ## Старый план 2026-11-29 (CMU-анимации, уровни-прототипы, существа) — в `HISTORY.md` (перенесено 2026-12-06)
 
