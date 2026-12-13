@@ -1240,3 +1240,9 @@ ojo-serve.ps1`).
   с `GetTextBoundsAsync`, 2026-12-13), `Enum.Font.MontserratBlack` — устаревшее имя того же (selene ругается).
 - У шрифтов LuckiestGuy и FredokaOne нет кириллицы — Roblox подставляет тонкий запасной шрифт. Для текстов
   с переводом — Montserrat (Stud-UI).
+
+## Blender: построитель D99 (2026-12-13)
+- `T.loft` в `scripts/blender/pilot/turnaround_blockout.py` вызывает `recalc_face_normals`, и bmesh оставляет метки
+  граней — `T._merge` относит все грани клина к ключу `<ключ>~E` (светлая кромка). У боссов D99 и монстров D99 клинья
+  (клюв грифона и др.) в цвете могут быть светлее задуманного; в D107 исправлено (`T107` в `d107_kit.py` снимает
+  метки). Пилот не трогали — модели уже загружены.
