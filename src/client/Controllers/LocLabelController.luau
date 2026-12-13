@@ -1,12 +1,14 @@
 -- Надписи в мире и подсказки ProximityPrompt со вставками (D105): сервер ставит на надпись английский текст, ключ таблицы перевода и вставки
 -- (атрибуты LocKey / LocArgs, метка Loc.TAG); здесь текст пересобирается на языке игрока. Сервер меняет текст или
--- вставки — надпись собирается заново. Надписи без ключа переводит сам Roblox (AutoLocalize).
--- Зависит от Shared/Loc.
+-- вставки — надпись собирается заново. Надписи без ключа переводит сам Roblox (AutoLocalize). У надписи с атрибутом
+-- BreakBox (рамка текста в px, Vector2: имя на табличке постамента) длинный текст делится на 2 строки (Shared/TextBreak).
+-- Зависит от Shared/Loc, Shared/TextBreak.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Loc = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Loc"))
+local TextBreak = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TextBreak"))
 
 local LocLabelController = {}
 
@@ -18,6 +20,10 @@ local function render(label: Instance)
 		return
 	end
 	local text = Loc.Text(msg)
+	local box = label:GetAttribute("BreakBox")
+	if typeof(box) == "Vector2" then
+		text = TextBreak.Name(text, { width = box.X, height = box.Y })
+	end
 	local gui = label :: any
 	local prop = Loc.TextProperty(label)
 	rendered[label] = text

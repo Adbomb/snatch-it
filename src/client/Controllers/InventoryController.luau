@@ -16,8 +16,9 @@
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
 -- Раздел «Ловибумы» (D55, «чип» в строке сортировки): запас Ловибумов по уровням и видам (LovibumsChanged).
--- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/NumberFormat, Shared/TextCase, Remotes, Config/Items,
--- Config/Rarities, Config/GameConfig, Config/UITokens, UI/MenuHud.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/NumberFormat,
+-- Shared/TextBreak, Shared/TextCase, Remotes, Config/Items, Config/Rarities, Config/GameConfig, Config/UITokens,
+-- UI/MenuHud.
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -35,6 +36,7 @@ local Items = require(Config:WaitForChild("Items"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local TextBreak = require(Shared:WaitForChild("TextBreak"))
 local TextCase = require(Shared:WaitForChild("TextCase"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
@@ -472,7 +474,11 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 	stageFor(frame, card.itemId, rarityColor, UDim2.fromOffset(pad, top), UDim2.fromOffset(side, side))
 	local x = pad + side + 10
 	local w = cellWidth - x - T.Row.Button - 2 * pad
-	local gap = math.max(0, (side - 16 - 24 - 18 - 16) / 3)
+	-- имя на языке игрока; длинное — на 2 строки (по пробелу или после дефиса) не мельче строки дохода (D105 П5)
+	local twoLines = 2 * T.IncomeText + 2
+	local shown = TextBreak.Name(Loc.Tr(d.displayName), { width = w, height = twoLines, max = T.NameText })
+	local nameH = if string.find(shown, "\n", 1, true) then twoLines else 24
+	local gap = math.max(0, (side - 16 - nameH - 18 - 16) / 3)
 	local y = top
 	line(frame, "Rarete", Rarities.Names[d.rarity] or d.rarity, y, 16, {
 		X = x,
@@ -490,8 +496,16 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 		})
 	end
 	y += 16 + gap
-	line(frame, "Nom", d.displayName, y, 24, { X = x, W = w, Max = T.NameText, Min = T.NameMinText, Thickness = 2 })
-	y += 24 + gap
+	local name = line(frame, "Nom", shown, y, nameH, {
+		X = x,
+		W = w,
+		Max = T.NameText,
+		Min = T.IncomeText,
+		Thickness = 2,
+	})
+	name.TextWrapped = true -- без него TextScaled показывает только первую строку
+	name.AutoLocalize = false -- уже на языке игрока
+	y += nameH + gap
 	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 18, {
 		X = x,
 		W = w,
@@ -552,13 +566,17 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 		UDim2.new(1, -2 * pad, 0, T.Preview + grow)
 	)
 	local y = pad + 22 + T.Preview + grow + 6
-	local name = line(frame, "Nom", d.displayName, y, 42, {
+	-- имя на языке игрока: длинное — на 2 строки по пробелу или после дефиса, шрифт как у коротких и не мельче строки
+	-- дохода (D105 П5, дизайнер)
+	local nameBox = { width = cellWidth - 2 * pad, height = 42, max = T.NameText }
+	local name = line(frame, "Nom", TextBreak.Name(Loc.Tr(d.displayName), nameBox), y, 42, {
 		AlignX = Enum.TextXAlignment.Center,
 		Max = T.NameText,
-		Min = T.NameMinText, -- длинное слово сжимается в строку, а не рвётся посередине
+		Min = T.IncomeText,
 		Thickness = 2,
 	})
 	name.TextWrapped = true
+	name.AutoLocalize = false -- уже на языке игрока
 	y += 44
 	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 20, {
 		Font = "Gotham",

@@ -213,7 +213,8 @@ end
 -- золотой рамки, у остальных — на пюпитре перед постаментом (наклон Lectern.Tilt). Второе — размер таблички.
 function MuseumB.PlaqueFrame(place: MuseumLayoutB.Place, width: number): (CFrame, Vector3)
 	if place.zone == "Center" then
-		return CFrame.new(0, 1.45, -(width / 2 + 0.26)), Vector3.new(3.6, 0.9, 0.1)
+		local cp = L.CentralPlaque
+		return CFrame.new(0, cp.Y, -(width / 2 + cp.Out)), cp.Size
 	end
 	local lec = L.Lectern
 	return CFrame.new(0, lec.Top, -(width / 2 + lec.Offset)) * CFrame.Angles(math.rad(lec.Tilt), 0, 0), lec.Size

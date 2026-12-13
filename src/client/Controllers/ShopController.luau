@@ -141,6 +141,7 @@ local function send(...)
 end
 
 local render: () -> ()
+local packOf: { [GuiButton]: GuiObject } = setmetatable({}, { __mode = "k" }) :: any -- «Купить» → её наклейка «×3»
 
 -- 3D-превью Ловибума: модель во ViewportFrame, камера обходит её по кругу (модель не двигается).
 local function preview(parent: GuiObject, kind: string, z: number): (ViewportFrame, Camera, Vector3, number)
@@ -184,6 +185,7 @@ local function buyRow(parent: Instance, kindOf: () -> string, x: number, rowY: n
 		ZIndex = 8,
 	})
 	pack.Rotation = T.PackTilt
+	pack.AutoLocalize = false
 	local buyX = x + T.Pack + 8
 	local buyWidth = math.max(width - (buyX - x), T.BuyMin)
 	local buy = UI.Button(parent, {
@@ -195,6 +197,7 @@ local function buyRow(parent: Instance, kindOf: () -> string, x: number, rowY: n
 		TextSize = 24,
 		ZIndex = 7,
 	})
+	packOf[buy] = pack
 	Motion.BindButton(buy, 1.05, nil, function()
 		local kind = kindOf()
 		local price = priceOf(level, kind)
@@ -476,6 +479,10 @@ end
 
 -- «Купить» и цена набора для вида kind (общее у карточки ПК и строки телефона); head — начало строки цены.
 local function priceLine(kind: string, buy: GuiButton, head: string?): string
+	local pack = packOf[buy]
+	if pack then
+		pack.Visible = not isFree(level, kind) -- Бум зоны 1 бесконечный (D103): набора «×3» у него нет
+	end
 	if isFree(level, kind) then
 		UI.SetButtonText(buy, "Free")
 		UI.SetDisabled(buy, true)

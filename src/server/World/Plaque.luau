@@ -3,7 +3,9 @@
 -- «место N · для экспоната», над стеклом медленно вращается и плавает голограмма-куб (теги Spin и Bob — анимирует
 -- клиент, Controllers/ZoneController). Занятое — название экспоната и доход «+X/сек» зелёным. Закрытое — «МЕСТО N» и
 -- «откроется на ур. N» серым. Полоса сверху — цвет состояния. Плашка — часть постамента: сквозь стены не видна.
--- Только вид, без логики. Тексты — Loc (D105). Зависит от Config/Items, Shared/Loc, Shared/NumberFormat.
+-- Только вид, без логики. Тексты — Loc (D105). Заголовок крупный: имя экспоната читается с обычной камеры; длинное
+-- клиент переносит на 2 строки по пробелу или после дефиса (атрибут BreakBox — рамка заголовка в px SurfaceGui,
+-- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/Items, Shared/Loc, Shared/NumberFormat.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,12 +51,17 @@ function Plaque.Parts(
 	}
 end
 
+local SIDE = 0.04 -- поле слева и справа, доля ширины
+local BAR = 0.07 -- полоса цвета состояния сверху, доля высоты
+local TITLE = { y = 0.1, h = 0.66 } -- заголовок (имя) — главное на табличке
+local SUB = { y = 0.77, h = 0.2 } -- доход или место (доход крупно — ещё и над экспонатом)
+
 local function text(parent: Instance, name: string, value: Loc.Text, font: Font, color: Color3, y: number, h: number)
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromScale(0.05, y)
-	label.Size = UDim2.fromScale(0.9, h)
+	label.Position = UDim2.fromScale(SIDE, y)
+	label.Size = UDim2.fromScale(1 - 2 * SIDE, h)
 	label.FontFace = font
 	label.TextScaled = true
 	label.TextColor3 = color
@@ -124,10 +131,14 @@ function Plaque.Write(showcase: BasePart, state: State, layout: Layout?)
 	stripe.Name = "Bar"
 	stripe.BorderSizePixel = 0
 	stripe.BackgroundColor3 = bar
-	stripe.Size = UDim2.fromScale(1, 0.1)
+	stripe.Size = UDim2.fromScale(1, BAR)
 	stripe.Parent = gui
-	text(gui, "Title", title, HEAVY, titleColor, 0.2, 0.42)
-	text(gui, "Sub", sub, BOLD, subColor, 0.64, 0.26)
+	local head = text(gui, "Title", title, HEAVY, titleColor, TITLE.y, TITLE.h)
+	head:SetAttribute(
+		"BreakBox",
+		Vector2.new((1 - 2 * SIDE) * plate.Size.X, TITLE.h * plate.Size.Y) * gui.PixelsPerStud
+	)
+	text(gui, "Sub", sub, BOLD, subColor, SUB.y, SUB.h)
 	plate.Parent = showcase
 
 	if state.kind == "free" then

@@ -138,7 +138,7 @@ EXTRA = [
     ("Shop.PriceForColored", 'Price: <font color="{1}">{2}</font> for ×{3}', 'Цена: <font color="{1}">{2}</font> за {3} шт.'),
     ("Shop.LevelBossShort", 'Level <font color="{1}">{2} — {3}</font>: boss “{4}” only',
      'Уровень <font color="{1}">{2} — {3}</font>: только босс «{4}»'),
-    ("Shop.LevelBossLong", 'Level <font color="{1}">{2} — {3}</font>: Catchabooms catch only boss “{4}” creatures',
+    ("Shop.LevelBossLong", 'Level <font color="{1}">{2} — {3}</font>: catches only {4}\'s creatures',
      'Уровень <font color="{1}">{2} — {3}</font>: Ловибумы ловят только существ босса «{4}»'),
     ("Shop.Have", 'Have: <font color="{1}">{2}</font>', 'Есть: <font color="{1}">{2}</font>'),
     ("Shop.YouHave", 'You have: <font color="#60E87A">{1}</font>', 'У вас: <font color="#60E87A">{1}</font>'),
@@ -156,6 +156,11 @@ EXTRA = [
     ("Time.DoomIn.Few", "Raid Night in {1} days", "до Судной ночи: {1} дня"),
     ("Time.DoomIn.Many", "Raid Night in {1} days", "до Судной ночи: {1} дней"),
 ]
+
+# Поправки ключей из П2 после проверки кадров (ключ → (en, ru)); П5, дизайнер 2026-12-13.
+KEY_FIX = {
+    "Shop.LegendaryX": ("Legendary odds ×{1}", "шанс легендарного ×{1}"),
+}
 
 # Поправки текста (номер → (en, ru)): куски, что склеиваются в коде, — без пробелов и разделителей по краям.
 FIX = {
@@ -211,7 +216,7 @@ def main():
                 print(f"нет ключа у строки со вставками n={n}: {r['en']}")
                 continue
             if key not in keyed:
-                keyed[key] = (en, r["ru_fmt"])
+                keyed[key] = KEY_FIX.get(key, (en, r["ru_fmt"]))
                 order.append(("k", key))
             continue
         if en not in plain:

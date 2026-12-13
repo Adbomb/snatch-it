@@ -405,7 +405,7 @@ Upgrade.UpToDevices,up to {1} devices,,,до {1} устройств
 ,Soft glow instead of flashes when you catch,,,Вспышки при поимке — мягкой подсветкой
 ,Less shaking,,,Меньше тряски
 ,The camera barely shakes when you catch,,,Камера при поимке почти не трясётся
-Shop.LegendaryX,Legendary ×{1},,,Легендарные ×{1}
+Shop.LegendaryX,Legendary odds ×{1},,,шанс легендарного ×{1}
 ,normal odds,,,обычные шансы
 ,Best,,,Лучший
 ,Best for you,,,Лучший для тебя
@@ -672,7 +672,7 @@ Inventory.Stats,"Items: <font color=""{1}"">{2}</font>   Pedestals: <font color=
 Shop.FreeForAll,"<font color=""#60E87A"">Free</font> — for everyone, unlimited",,,"<font color=""#60E87A"">Бесплатно</font> — у всех, без счёта"
 Shop.PriceForColored,"Price: <font color=""{1}"">{2}</font> for ×{3}",,,"Цена: <font color=""{1}"">{2}</font> за {3} шт."
 Shop.LevelBossShort,"Level <font color=""{1}"">{2} — {3}</font>: boss “{4}” only",,,"Уровень <font color=""{1}"">{2} — {3}</font>: только босс «{4}»"
-Shop.LevelBossLong,"Level <font color=""{1}"">{2} — {3}</font>: Catchabooms catch only boss “{4}” creatures",,,"Уровень <font color=""{1}"">{2} — {3}</font>: Ловибумы ловят только существ босса «{4}»"
+Shop.LevelBossLong,"Level <font color=""{1}"">{2} — {3}</font>: catches only {4}'s creatures",,,"Уровень <font color=""{1}"">{2} — {3}</font>: Ловибумы ловят только существ босса «{4}»"
 Shop.Have,"Have: <font color=""{1}"">{2}</font>",,,"Есть: <font color=""{1}"">{2}</font>"
 Shop.YouHave,"You have: <font color=""#60E87A"">{1}</font>",,,"У вас: <font color=""#60E87A"">{1}</font>"
 Upgrade.SpotsMore,"Spots: {1} <font color=""{2}"">(+{3})</font>",,,"Мест: {1} <font color=""{2}"">(+{3})</font>"

@@ -1234,6 +1234,9 @@ ojo-serve.ps1`).
   Экран загрузки на кадр: на клиенте снять `AssetLoadWorld`/`AssetLoadCritical`, поднять `DevShowLoading`, после — вернуть.
 - TextScaled + UITextSizeConstraint + TextWrapped: слово, которое не влезает в строку даже на MinTextSize, Roblox рвёт
   посередине («Бетономешалка-броненосе / ц»); короче — сжимает в одну строку. Дефис местом переноса не служит,
-  U+200B не помогает. Лечится меньшим MinTextSize у таких надписей (инвентарь — `NameMinText`).
+  U+200B не помогает. Лечится своим переносом «\n» (`Shared/TextBreak`, D105 П5). С «\n» и TextScaled нужен
+  TextWrapped = true — без него видна только первая строка.
+- `TextService:GetTextSize` не знает FontFace; `Enum.Font.GothamBlack` меряет ровно как Montserrat Heavy Stud-UI (сверено
+  с `GetTextBoundsAsync`, 2026-12-13), `Enum.Font.MontserratBlack` — устаревшее имя того же (selene ругается).
 - У шрифтов LuckiestGuy и FredokaOne нет кириллицы — Roblox подставляет тонкий запасной шрифт. Для текстов
   с переводом — Montserrat (Stud-UI).
