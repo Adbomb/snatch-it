@@ -30,6 +30,7 @@ import importlib
 import json
 import math
 import os
+import re
 import sys
 
 import bmesh
@@ -53,8 +54,33 @@ JOINT_NAMES = {
     "Neck": "шея", "Head": "голова", "Jaw": "челюсть", "UpperFL": "плечо", "LowerFL": "локоть",
     "PawFL": "запястье", "ThighBL": "бедро", "ShinBL": "колено", "FootBL": "пятка", "ThighL": "бедро",
     "ShinL": "колено", "FootL": "стопа", "ArmUpperL": "плечо", "ArmLowerL": "локоть", "FistL": "кисть",
-    "Tail": "хвост", "Tail2": "хвост 2", "WingL": "крыло",
+    "Tail": "хвост", "Tail2": "хвост 2", "WingL": "крыло", "FinL": "ласт",
 }
+LEG_N = {"Leg": "бедро", "Shin": "колено", "Foot": "лапка"}  # ноги насекомых и пауков: Leg1L, Shin1L, Foot1L…
+
+
+def joint_name(part):
+    m = re.match(r"^(Leg|Shin|Foot)(\d)L$", part)
+    return f"{LEG_N[m.group(1)]} {m.group(2)}" if m else JOINT_NAMES.get(part)
+
+
+class T107(T):
+    """Построитель D99 с поправкой: T.loft пересчитывает нормали, и bmesh оставляет метки граней — все грани клина
+    уходили в ключ «~E» (светлая кромка). Здесь метки снимаются (у D99 ошибка осталась, BUGS.md)."""
+
+    def loft(self, path, mat="body", ridge=0.5, mid=0.2):
+        merge = T._merge
+
+        def clean(tmp, key):
+            for f in tmp.faces:
+                f.tag = False
+            merge(self, tmp, key)
+
+        self._merge = clean
+        try:
+            T.loft(self, path, mat, ridge, mid)
+        finally:
+            del self._merge
 
 
 def load(slug):
@@ -124,7 +150,7 @@ def render(slug, out, mode="grey"):
     else:
         sc, key, fill = TB.setup_color()
     sc.render.resolution_x, sc.render.resolution_y = RES
-    b = T()
+    b = T107()
     mod.build(b)
     rig = {k: dict(v) for k, v in b.rig.items()}
     keys = sorted(b.keys)
@@ -143,7 +169,8 @@ def render(slug, out, mode="grey"):
         "front": AB.camera(sc, (c.x, c.y - 80, c.z), rot=(r90, 0, 0), ortho=scale),
         "side": AB.camera(sc, (c.x + 80, c.y, c.z), rot=(r90, 0, r90), ortho=scale),
         "back": AB.camera(sc, (c.x, c.y + 80, c.z), rot=(r90, 0, math.radians(180)), ortho=scale),
-        "top": AB.camera(sc, (c.x, c.y, c.z + 80), rot=(0, 0, 0), ortho=max(ext.x * 4 / 3, ext.y) * 1.08),
+        # сверху: длина существа — по горизонтали кадра (морда слева, как на виде сбоку)
+        "top": AB.camera(sc, (c.x, c.y, c.z + 80), rot=(0, 0, r90), ortho=max(ext.y, ext.x * 4 / 3) * 1.08),
         "q34": AB.camera(sc, c + d34 * 100, target=c, ortho=scale * 1.06),
     }
     hc, hs = getattr(mod, "HEAD", (tuple(c), scale / 2))
@@ -155,7 +182,7 @@ def render(slug, out, mode="grey"):
         shoot(sc, cam, os.path.join(out, vname + ".png"), key, fill)
         if vname == "side":
             for part, spec in rig.items():
-                lab = JOINT_NAMES.get(part)
+                lab = joint_name(part)
                 if lab and spec.get("pivot") is not None:
                     q = world_to_camera_view(sc, cam, Vector(spec["pivot"]))
                     joints[lab] = [round(q.x * RES[0]), round((1 - q.y) * RES[1])]

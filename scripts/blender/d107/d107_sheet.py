@@ -53,6 +53,11 @@ def font(sz, bold=False):
     return ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf", sz)
 
 
+def symbols(sz):
+    """Галочка и крестик: в Arial их нет (пустой квадрат) — Segoe UI Symbol."""
+    return ImageFont.truetype("C:/Windows/Fonts/seguisym.ttf", sz)
+
+
 def literals(slug):
     """META и CHECKS модуля вида — разбором файла, без импорта."""
     src = open(os.path.join(HERE, slug + ".py"), encoding="utf-8").read()
@@ -133,10 +138,17 @@ def sheet_one(slug, mode):
         im = flat(p) if os.path.exists(p) else None
         k, ox, oy = cell(img, d, im, 30 + i * (cw + 10), y, cw, 430, ("спереди", "сбоку", "сзади", "3/4")[i])
         if v == "side" and im is not None:
-            for lab, (px, py) in info.get("joints_side", {}).items():
+            placed = []
+            for lab, (px, py) in sorted(info.get("joints_side", {}).items(), key=lambda kv: kv[1][1]):
                 jx, jy = ox + px * k, oy + py * k
                 d.ellipse((jx - 6, jy - 6, jx + 6, jy + 6), outline=(255, 210, 63), width=3)
-                d.text((jx + 9, jy - 11), lab, fill=(255, 210, 63), font=font(17, True))
+                ty = jy - 11
+                while any(abs(ty - qy) < 20 and abs(jx - qx) < 95 for qx, qy in placed):
+                    ty += 20  # подписи не налезают друг на друга
+                placed.append((jx, ty))
+                if abs(ty - (jy - 11)) > 1:
+                    d.line((jx + 6, jy, jx + 10, ty + 10), fill=(255, 210, 63), width=1)
+                d.text((jx + 9, ty), lab, fill=(255, 210, 63), font=font(17, True))
     y += 446
     d.text((30, y), "Рядом с кристальной черепахой D99 — одна высота (как в игре при одной редкости, D100), один свет",
            fill=INK, font=font(26, True))
@@ -175,7 +187,7 @@ def sheet_one(slug, mode):
         cx = 30 + col_w + 30 + (n // half) * col_w
         cy = y + 36 + (n % half) * 38
         mark, colr = {"есть": ("✓", OK), "нет": ("✗", BAD)}.get(status, ("—", LATER))
-        d.text((cx, cy), mark, fill=colr, font=font(24, True))
+        d.text((cx, cy - 2), mark, fill=colr, font=symbols(24))
         d.text((cx + 28, cy + 2), f"{k}. {t}", fill=INK if status != "позже" else DIM, font=font(17))
         if note:
             d.text((cx + 28, cy + 21), note[:95], fill=DIM, font=font(14))
