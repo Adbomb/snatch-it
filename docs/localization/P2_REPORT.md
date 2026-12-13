@@ -1,41 +1,44 @@
 # D105 П2 — английский текст игры (2026-12-13)
 
 Итог П2 по требованиям дизайнера (`docs/D105_PLAN.md`, «П2 — требования дизайнера»). Код в `src/` не менялся: замена — П3,
-после «ок» владельца на термины и имена.
+после «ок» владельца на термины и имена. **«Ок» получен 2026-12-13** с правками (раздел «Правки владельца» ниже).
 
 - **Таблица:** `docs/localization/strings_P2.csv` (UTF-8 с BOM, открывается в Excel) — колонки П1 + `ru_fmt` и `en`.
 - **Сборка:** `python scripts/localization/build_p2.py` — переводы, термины, проверки (вставки ru = en, имена ≤ 18 знаков).
-- **Термины** — в начале скрипта (`TERMS`). Если владелец выберет не ★, меняется одна строка, CSV пересобирается.
+- **Термины** — в начале скрипта (`TERMS`): поменять там — CSV пересобирается.
 
 ## Итог
 | Вид | Строк | Что сделано |
 |---|---|---|
-| player | **673** | английский текст; вставки — `{1}`, `{2}`… под `Translator:FormatByKey`; русский с теми же `{1}` — колонка `ru_fmt` |
+| player | **672** | английский текст; вставки — `{1}`, `{2}`… под `Translator:FormatByKey`; русский с теми же `{1}` — колонка `ru_fmt` |
 | check | 32 | решение п.4: только журнал (ниже) |
-| internal | 198 | не переводим: 177 из П1 + 21 строка, которую игрок не видит |
+| internal | 199 | не переводим: 177 из П1 + 22 строки, которые игрок не видит |
 
-21 строку П1 отнёс к служебным:
+22 строки П1 отнёс к служебным:
 - журнал боя `fight.log` (снаряд, залп, «вернули в зону») — 7;
 - журнал `DataService` — 3;
 - имена шагов выхода игрока (`PlayerSession`) — 8;
 - имена групп звука «Показ» — 2;
-- причина `LoseCarried` в обучении — 1.
+- причина `LoseCarried` в обучении — 1;
+- редкость «Секретный» — 1 (снята D101: реестр её не принимает, показ — через `Rarities.Normalize`).
 
 ## 1. Термины
-Варианты — в отчёте `reports/2026-12-13_1338_d105_p2_terminy` (по 3 на термин). В CSV стоят ★:
+Варианты — в отчёте `reports/2026-12-13_1338_d105_p2_terminy` (по 3 на термин). Выбор владельца — все ★, кроме
+Судной ночи (Raid Night); босс 7 — Armored Guard. Словарь — DESIGN.md, D105.
 
-| ru | en (★) |
+
+| ru | en |
 |---|---|
 | Ловибум / Ловибумы | Catchaboom / Catchabooms |
-| Судная ночь | Snatch Night |
+| Судная ночь | Raid Night |
 | Бум / Турбо / Мега | Boom / Turbo / Mega |
-| Утащить / кража / вор | snatch / snatch / thief |
+| Утащить / кража / вор | snatch (только глагол и причастие) / heist, theft / thief |
 | Музей | Museum |
 | Хранилище | Vault |
 | Свалка, Барахолка, Подземка, Пустыня, Ледник | Junkyard, Flea Market, Subway, Desert, Glacier |
 | Джунгли, Банк, Вулкан, Космопорт, Замок | Jungle, Bank, Volcano, Spaceport, Castle |
 | Боссы 1–5 | Junkyard Dog, Bargain Brute, King Squeak, Snoozy Sphinx, Collector Yeti |
-| Боссы 6–10 | Grumpy Gorilla, Iron Guard, Lava Golem, Alien General, Dragon King |
+| Боссы 6–10 | Grumpy Gorilla, Armored Guard, Lava Golem, Alien General, Dragon King |
 | Подготовка / Безопасная зона | Prep Time / Safe Zone |
 | Постамент, витрина / место / экспонат | pedestal / spot / exhibit |
 | Устройство взлома / Взлом | lockpick / Break-in |
@@ -44,6 +47,7 @@
 ## 2. Имена (п.2)
 - **Предметы и монстры.** Схема «предмет-зверь» по образцу дизайнера (Шина-черепаха → Tire Tortoise), до 18 знаков.
   Созвучия: Hedgehowl, Sneaky Sneaker, Munch Machine, Bargain Brute, Snoozy Sphinx.
+- **Без запрещённых названий:** «Iron Guard» — название реальной фашистской организации, босс 7 — Armored Guard.
 - **Без чужих имён:**
   - не берём «Rat King» (злодей «Черепашек»), «Riddler» (Бэтмен), «Sandworm» («Дюна»), «Kong».
   - Mimic — общее слово из сказок, не имя.
@@ -88,7 +92,40 @@
   - `leaderstats` «Доход/сек» → «Income/sec» — имя столбца, меняется вместе с кодом, который его читает;
   - короткие имена боссов в `GameConfig` («Сфинкс», «Горилла») → полные (Snoozy Sphinx, Grumpy Gorilla).
 
-## Таблица имён ru → en (264 строки группы item)
+## Правки владельца (2026-12-13)
+1. Босс 7: Iron Guard → **Armored Guard**. Iron Guard — название реальной фашистской организации; в репозитории его больше нет.
+2. **Snatch** — только глагол или причастие («Snatch», «Snatched», «Snatch failed»). Вместо существительного — heist / theft.
+3. «Секретный» → internal: игрок эту редкость не видит.
+4. China Puppy → **Porcelain Puppy**.
+5. Ski-Ear Hare → **Ski Hare**.
+6. Описание игры: «When Raid Night falls…», ru без изменений.
+7. Словарь терминов — DESIGN.md, строка D105.
+
+Изменённые строки en:
+
+| n | ru | было | стало |
+|---|---|---|---|
+| 19 | Бронированный охранник | Iron Guard | Armored Guard |
+| 98 | Фарфоровая собачка | China Puppy | Porcelain Puppy |
+| 184 | Заяц-лыжник | Ski-Ear Hare | Ski Hare |
+| 251 | Секретный | Secret | — (internal: редкость Secret снята D101: реестр её не принимает (validRarity), показ — через Normalize) |
+| 391 | Подготовка к Судной ночи | Snatch Night Prep | Raid Night Prep |
+| 392 | Идёт Судная ночь | Snatch Night is on! | Raid Night is on! |
+| 393 | Судная ночь закончилась | Snatch Night is over | Raid Night is over |
+| 437 | Кражи разрешены | Snatching is on! | Heist time! |
+| 439 | Судная ночь — сегодня | Snatch Night — today | Raid Night — today |
+| 440 | Судная ночь — завтра | Snatch Night — tomorrow | Raid Night — tomorrow |
+| 441 | до Судной ночи:  | Snatch Night in {1} | Raid Night in {1} |
+| 591 | Судная ночь закончилась — кража сорвалась | Snatch Night is over — snatch failed | Raid Night is over — snatch failed |
+| 631 | PvP — только в Судную ночь | PvP only during Snatch Night | PvP only during Raid Night |
+| 639 | Кража не начата | No snatch in progress | No heist in progress |
+| 643 | Красть можно только в Судную ночь | You can snatch only during Snatch Night | You can snatch only during Raid Night |
+| 676 | Судная ночь: экспонаты менять нельзя | Snatch Night: exhibits are locked | Raid Night: exhibits are locked |
+| 679 | Судная ночь: музей улучшать нельзя | Snatch Night: museum upgrades are closed | Raid Night: museum upgrades are closed |
+| 680 | Судная ночь только что закончилась: улучшение откроется через несколько секунд | Snatch Night just ended — upgrades open in a few seconds | Raid Night just ended — upgrades open in a few seconds |
+| 684 | Судная ночь | Snatch Night | Raid Night |
+
+## Таблица имён ru → en (263 строк группы item)
 Сюда входят боссы, зоны, виды Ловибума, редкости и подписи, а не только предметы.
 
 | n | ru | en | заметка |
@@ -111,7 +148,7 @@
 | 16 | Джунгли | Jungle |  |
 | 17 | Горилла | Grumpy Gorilla | в GameConfig короткое «Горилла» → полное имя босса |
 | 18 | Банк | Bank |  |
-| 19 | Бронированный охранник | Iron Guard |  |
+| 19 | Бронированный охранник | Armored Guard |  |
 | 20 | Вулкан | Volcano |  |
 | 21 | Лавовый голем | Lava Golem |  |
 | 22 | Космопорт | Spaceport |  |
@@ -190,7 +227,7 @@
 | 95 | Поющий граммофон | Singing Gramophone |  |
 | 96 | Снежный шар | Snow Globe |  |
 | 97 | Рама-краб | Frame Crab |  |
-| 98 | Фарфоровая собачка | China Puppy |  |
+| 98 | Фарфоровая собачка | Porcelain Puppy |  |
 | 99 | Каминные часы | Mantel Clock |  |
 | 100 | Граммофон | Gramophone |  |
 | 101 | Музыкальная шкатулка | Music Box |  |
@@ -276,7 +313,7 @@
 | 181 | Тюлень-гусеница | Seal Caterpillar |  |
 | 182 | Сова-ёж | Hedgehowl |  |
 | 183 | Краб-льдина | Ice Floe Crab |  |
-| 184 | Заяц-лыжник | Ski-Ear Hare |  |
+| 184 | Заяц-лыжник | Ski Hare |  |
 | 185 | Снежный червь | Snow Worm |  |
 | 186 | Рыба на лапках | Walking Fish |  |
 | 187 | Оленёнок-рога | Antler Fawn |  |
@@ -343,7 +380,6 @@
 | 248 | Редкий | Rare |  |
 | 249 | Эпический | Epic |  |
 | 250 | Легендарный | Legendary |  |
-| 251 | Секретный | Secret |  |
 | 252 | %s поймал Легендарного монстра: %s! | {1} caught a Legendary monster: {2}! |  |
 | 253 | На тестовый сервер | To Test Server |  |
 | 254 | К дракону | To the Dragon |  |

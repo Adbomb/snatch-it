@@ -98,7 +98,7 @@
   `Models/Shops`, фигурки — `ShopIdleController`, шрифт Montserrat: у LuckiestGuy/FredokaOne нет кириллицы).
 - **D105 перевод** (`docs/D105_PLAN.md`): П1 и П2 сделаны 2026-12-13 — `docs/localization/P1_REPORT.md`, `P2_REPORT.md`,
   `strings_P2.csv` (en 673 строк, `{1}` под FormatByKey; сборка `scripts/localization/build_p2.py`, термины — `TERMS`).
-  **Ждём выбор владельца по терминам** (review `d105_p2_terminy`, в CSV ★) и «ок» на имена; потом П3 — новой сессией.
+  «Ок» владельца 2026-12-13 с правками (review `d105_p2_pravki`): Raid Night, Armored Guard, snatch — только глагол; словарь — DESIGN D105. Следующий — П3 (новая сессия).
 
 ## Старый план 2026-11-29 (CMU-анимации, уровни-прототипы, существа) — в `HISTORY.md` (перенесено 2026-12-06)
 

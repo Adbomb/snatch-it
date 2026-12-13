@@ -17,7 +17,7 @@
 16,player,item,,1,Джунгли,Джунгли,Jungle,,src/shared/Config/GameConfig.luau:333
 17,player,item,,1,Горилла,Горилла,Grumpy Gorilla,в GameConfig короткое «Горилла» → полное имя босса,src/shared/Config/GameConfig.luau:334
 18,player,item,,1,Банк,Банк,Bank,,src/shared/Config/GameConfig.luau:342
-19,player,item,,1,Бронированный охранник,Бронированный охранник,Iron Guard,,src/shared/Config/GameConfig.luau:343
+19,player,item,,1,Бронированный охранник,Бронированный охранник,Armored Guard,,src/shared/Config/GameConfig.luau:343
 20,player,item,,1,Вулкан,Вулкан,Volcano,,src/shared/Config/GameConfig.luau:351
 21,player,item,,1,Лавовый голем,Лавовый голем,Lava Golem,,src/shared/Config/GameConfig.luau:352
 22,player,item,,1,Космопорт,Космопорт,Spaceport,,src/shared/Config/GameConfig.luau:360
@@ -96,7 +96,7 @@
 95,player,item,,1,Поющий граммофон,Поющий граммофон,Singing Gramophone,,src/shared/Config/Items.luau:209
 96,player,item,,1,Снежный шар,Снежный шар,Snow Globe,,src/shared/Config/Items.luau:213
 97,player,item,,1,Рама-краб,Рама-краб,Frame Crab,,src/shared/Config/Items.luau:219
-98,player,item,,1,Фарфоровая собачка,Фарфоровая собачка,China Puppy,,src/shared/Config/Items.luau:222
+98,player,item,,1,Фарфоровая собачка,Фарфоровая собачка,Porcelain Puppy,,src/shared/Config/Items.luau:222
 99,player,item,,1,Каминные часы,Каминные часы,Mantel Clock,,src/shared/Config/Items.luau:223
 100,player,item,,1,Граммофон,Граммофон,Gramophone,,src/shared/Config/Items.luau:224
 101,player,item,,1,Музыкальная шкатулка,Музыкальная шкатулка,Music Box,,src/shared/Config/Items.luau:225
@@ -182,7 +182,7 @@
 181,player,item,,1,Тюлень-гусеница,Тюлень-гусеница,Seal Caterpillar,,src/shared/Config/Items.luau:369
 182,player,item,,1,Сова-ёж,Сова-ёж,Hedgehowl,,src/shared/Config/Items.luau:370
 183,player,item,,1,Краб-льдина,Краб-льдина,Ice Floe Crab,,src/shared/Config/Items.luau:371
-184,player,item,,1,Заяц-лыжник,Заяц-лыжник,Ski-Ear Hare,,src/shared/Config/Items.luau:372
+184,player,item,,1,Заяц-лыжник,Заяц-лыжник,Ski Hare,,src/shared/Config/Items.luau:372
 185,player,item,,1,Снежный червь,Снежный червь,Snow Worm,,src/shared/Config/Items.luau:373
 186,player,item,,1,Рыба на лапках,Рыба на лапках,Walking Fish,,src/shared/Config/Items.luau:374
 187,player,item,,1,Оленёнок-рога,Оленёнок-рога,Antler Fawn,,src/shared/Config/Items.luau:375
@@ -249,7 +249,7 @@
 248,player,item,,1,Редкий,Редкий,Rare,,src/shared/Config/Rarities.luau:12
 249,player,item,,1,Эпический,Эпический,Epic,,src/shared/Config/Rarities.luau:13
 250,player,item,,1,Легендарный,Легендарный,Legendary,,src/shared/Config/Rarities.luau:14
-251,player,item,,1,Секретный,Секретный,Secret,,src/shared/Config/Rarities.luau:15
+251,internal,item,,1,Секретный,,,"редкость Secret снята D101: реестр её не принимает (validRarity), показ — через Normalize",src/shared/Config/Rarities.luau:15
 252,player,item,yes,1,%s поймал Легендарного монстра: %s!,{1} поймал Легендарного монстра: {2}!,{1} caught a Legendary monster: {2}!,,src/shared/Config/Rarities.luau:21
 253,player,item,,1,На тестовый сервер,На тестовый сервер,To Test Server,,src/shared/Config/UITokens.luau:391
 254,player,item,,1,К дракону,К дракону,To the Dragon,,src/shared/Config/UITokens.luau:393
@@ -389,9 +389,9 @@
 388,player,ui,yes,1,Места: %d из %d,Места: {1} из {2},Spots: {1} of {2},,src/client/Controllers/MuseumUpgradeController.luau:493
 389,player,ui,yes,1,Все %d мест открыты — улучшать больше нечего,Все {1} мест открыты — улучшать больше нечего,All {1} spots open — nothing left to upgrade,,src/client/Controllers/MuseumUpgradeController.luau:509
 390,player,ui,,1,Максимум,Максимум,Max,,src/client/Controllers/MuseumUpgradeController.luau:512
-391,player,ui,,1,Подготовка к Судной ночи,Подготовка к Судной ночи,Snatch Night Prep,,src/client/Controllers/MuseumUpgradeController.luau:524
-392,player,ui,,1,Идёт Судная ночь,Идёт Судная ночь,Snatch Night is on!,,src/client/Controllers/MuseumUpgradeController.luau:525
-393,player,ui,,2,Судная ночь закончилась,Судная ночь закончилась,Snatch Night is over,,src/client/Controllers/MuseumUpgradeController.luau:526; src/server/Util/TheftLedger.luau:144
+391,player,ui,,1,Подготовка к Судной ночи,Подготовка к Судной ночи,Raid Night Prep,,src/client/Controllers/MuseumUpgradeController.luau:524
+392,player,ui,,1,Идёт Судная ночь,Идёт Судная ночь,Raid Night is on!,,src/client/Controllers/MuseumUpgradeController.luau:525
+393,player,ui,,2,Судная ночь закончилась,Судная ночь закончилась,Raid Night is over,,src/client/Controllers/MuseumUpgradeController.luau:526; src/server/Util/TheftLedger.luau:144
 394,player,ui,,1,Закрыто,Закрыто,Closed,,src/client/Controllers/MuseumUpgradeController.luau:532
 395,player,ui,,1,Не хватает,Не хватает,Not enough,,src/client/Controllers/MuseumUpgradeController.luau:539
 396,player,ui,,1,Музей,Музей,Museum,,src/client/Controllers/MuseumUpgradeController.luau:609
@@ -435,11 +435,11 @@
 434,player,ui,,1,день,день,day,en: в П3 «{1} day(s)» по числу; ru — три формы (день/дня/дней) — три ключа,src/client/Controllers/TimeController.luau:39
 435,player,ui,,1,дня,дня,days,см. 434,src/client/Controllers/TimeController.luau:40
 436,player,ui,,1,дней,дней,days,см. 434,src/client/Controllers/TimeController.luau:41
-437,player,ui,,1,Кражи разрешены,Кражи разрешены,Snatching is on!,,src/client/Controllers/TimeController.luau:49
+437,player,ui,,1,Кражи разрешены,Кражи разрешены,Heist time!,,src/client/Controllers/TimeController.luau:49
 438,player,ui,,1,Расставьте защиту,Расставьте защиту,Set up your defenses,,src/client/Controllers/TimeController.luau:51
-439,player,ui,,1,Судная ночь — сегодня,Судная ночь — сегодня,Snatch Night — today,,src/client/Controllers/TimeController.luau:55
-440,player,ui,,1,Судная ночь — завтра,Судная ночь — завтра,Snatch Night — tomorrow,,src/client/Controllers/TimeController.luau:57
-441,player,ui,yes,1,до Судной ночи: ,до Судной ночи: {1},Snatch Night in {1},{1} — «3 days» из строк 434–436,src/client/Controllers/TimeController.luau:59
+439,player,ui,,1,Судная ночь — сегодня,Судная ночь — сегодня,Raid Night — today,,src/client/Controllers/TimeController.luau:55
+440,player,ui,,1,Судная ночь — завтра,Судная ночь — завтра,Raid Night — tomorrow,,src/client/Controllers/TimeController.luau:57
+441,player,ui,yes,1,до Судной ночи: ,до Судной ночи: {1},Raid Night in {1},{1} — «3 days» из строк 434–436,src/client/Controllers/TimeController.luau:59
 442,player,ui,yes,1,Обучение · шаг %d из %d,Обучение · шаг {1} из {2},Tutorial · step {1} of {2},,src/client/Controllers/TutorialController.luau:131
 443,player,ui,yes,1,Обучение · шаг %d из 5,Обучение · шаг {1} из 5,Tutorial · step {1} of 5,,src/client/Controllers/TutorialController.luau:132
 444,player,ui,,2,Пропустить,Пропустить,Skip,,src/client/Controllers/TutorialController.luau:267; src/first/LoadingScreen.client.luau:117
@@ -589,7 +589,7 @@
 588,player,message,,1,Хозяина экспоната уже нет — кража сорвалась,Хозяина экспоната уже нет — кража сорвалась,The exhibit's owner left — snatch failed,,src/server/Services/TheftService.luau:438
 589,player,message,yes,1,Украдено: «%s» — теперь в вашем инвентаре,Украдено: «{1}» — теперь в вашем инвентаре,Snatched: “{1}” — now in your inventory,,src/server/Services/TheftService.luau:512
 590,player,message,yes,1,У вас украли «%s»,У вас украли «{1}»,Someone snatched your “{1}”,,src/server/Services/TheftService.luau:515
-591,player,message,,1,Судная ночь закончилась — кража сорвалась,Судная ночь закончилась — кража сорвалась,Snatch Night is over — snatch failed,,src/server/Services/TheftService.luau:546
+591,player,message,,1,Судная ночь закончилась — кража сорвалась,Судная ночь закончилась — кража сорвалась,Raid Night is over — snatch failed,,src/server/Services/TheftService.luau:546
 592,player,message,,1,Слишком быстрое перемещение — добыча вернулась владельцу,Слишком быстрое перемещение — добыча вернулась владельцу,Moving too fast — the loot went back to its owner,,src/server/Services/TheftService.luau:56
 593,player,message,,1,Время доставки вышло — добыча вернулась владельцу,Время доставки вышло — добыча вернулась владельцу,Time's up — the loot went back to its owner,,src/server/Services/TheftService.luau:560
 594,player,message,,1,Вы проиграли — добыча вернулась владельцу,Вы проиграли — добыча вернулась владельцу,You lost — the loot went back to its owner,,src/server/Services/TheftService.luau:569
@@ -629,7 +629,7 @@
 628,player,message,,1,В инвентарь,В инвентарь,To inventory,,src/server/Util/Prompts.luau:39
 629,player,message,,1,Взломать,Взломать,Break in,,src/server/Util/Prompts.luau:61
 630,player,message,,1,Украсть,Украсть,Snatch,,src/server/Util/Prompts.luau:67
-631,player,message,,1,PvP — только в Судную ночь,PvP — только в Судную ночь,PvP only during Snatch Night,,src/server/Util/PvpRules.luau:45
+631,player,message,,1,PvP — только в Судную ночь,PvP — только в Судную ночь,PvP only during Raid Night,,src/server/Util/PvpRules.luau:45
 632,player,message,,2,Вы оглушены,Вы оглушены,You're stunned,,src/server/Util/PvpRules.luau:48; src/server/Util/TheftLedger.luau:95
 633,player,message,,1,У места появления драться нельзя,У места появления драться нельзя,No fighting near the spawn,,src/server/Util/PvpRules.luau:51
 634,player,message,,1,Перезарядка,Перезарядка,Cooldown,,src/server/Util/PvpRules.luau:54
@@ -637,11 +637,11 @@
 636,player,message,,1,Этот музей уже потерял предмет этой ночью,Этот музей уже потерял предмет этой ночью,This museum already lost an item tonight,,src/server/Util/TheftLedger.luau:104
 637,player,message,,1,Этот экспонат уже крадут,Этот экспонат уже крадут,Someone is already snatching this exhibit,,src/server/Util/TheftLedger.luau:107
 638,player,message,,1,Из этого музея уже крадут,Из этого музея уже крадут,Someone is already snatching from this museum,,src/server/Util/TheftLedger.luau:110
-639,player,message,,1,Кража не начата,Кража не начата,No snatch in progress,,src/server/Util/TheftLedger.luau:141
+639,player,message,,1,Кража не начата,Кража не начата,No heist in progress,,src/server/Util/TheftLedger.luau:141
 640,player,message,,1,Слишком быстро,Слишком быстро,Too fast,,src/server/Util/TheftLedger.luau:147
 641,player,message,,1,Нечего сдавать,Нечего сдавать,Nothing to deliver,,src/server/Util/TheftLedger.luau:157
 642,player,message,,1,Время доставки вышло,Время доставки вышло,Time's up,,src/server/Util/TheftLedger.luau:160
-643,player,message,,1,Красть можно только в Судную ночь,Красть можно только в Судную ночь,You can snatch only during Snatch Night,,src/server/Util/TheftLedger.luau:73
+643,player,message,,1,Красть можно только в Судную ночь,Красть можно только в Судную ночь,You can snatch only during Raid Night,,src/server/Util/TheftLedger.luau:73
 644,player,message,yes,1,Кража сорвалась — новая попытка через %d с,Кража сорвалась — новая попытка через {1} с,Snatch failed — try again in {1} s,,src/server/Util/TheftLedger.luau:78
 645,player,message,,1,Это ваш экспонат,Это ваш экспонат,This is your own exhibit,,src/server/Util/TheftLedger.luau:83
 646,player,message,,1,Стартовое существо защищено от кражи,Стартовое существо защищено от кражи,Starter creatures can't be snatched,,src/server/Util/TheftLedger.luau:89
@@ -674,15 +674,15 @@
 673,player,message,,2,Нет такого устройства,Нет такого устройства,No such device,,src/shared/DefenseRules.luau:57; src/shared/DefenseRules.luau:258
 674,player,message,,1,Цена ещё не утверждена,Цена ещё не утверждена,Price not set yet,,src/shared/DefenseRules.luau:61
 675,player,message,,1,"Устройство взлома покупают заранее, днём","Устройство взлома покупают заранее, днём","Lockpicks are bought ahead of time, during the day",,src/shared/DefenseRules.luau:78
-676,player,message,,1,Судная ночь: экспонаты менять нельзя,Судная ночь: экспонаты менять нельзя,Snatch Night: exhibits are locked,,src/shared/GameTime.luau:100
+676,player,message,,1,Судная ночь: экспонаты менять нельзя,Судная ночь: экспонаты менять нельзя,Raid Night: exhibits are locked,,src/shared/GameTime.luau:100
 677,player,message,,1,Воры доносят добычу: экспонаты менять нельзя ещё несколько секунд,Воры доносят добычу: экспонаты менять нельзя ещё несколько секунд,Thieves are delivering loot — exhibits are locked for a few seconds,,src/shared/GameTime.luau:102
 678,player,message,,1,Подготовка к Судной ночи: музей улучшать нельзя,Подготовка к Судной ночи: музей улучшать нельзя,Prep Time: museum upgrades are closed,,src/shared/GameTime.luau:113
-679,player,message,,1,Судная ночь: музей улучшать нельзя,Судная ночь: музей улучшать нельзя,Snatch Night: museum upgrades are closed,,src/shared/GameTime.luau:116
-680,player,message,,1,Судная ночь только что закончилась: улучшение откроется через несколько секунд,Судная ночь только что закончилась: улучшение откроется через несколько секунд,Snatch Night just ended — upgrades open in a few seconds,,src/shared/GameTime.luau:120
+679,player,message,,1,Судная ночь: музей улучшать нельзя,Судная ночь: музей улучшать нельзя,Raid Night: museum upgrades are closed,,src/shared/GameTime.luau:116
+680,player,message,,1,Судная ночь только что закончилась: улучшение откроется через несколько секунд,Судная ночь только что закончилась: улучшение откроется через несколько секунд,Raid Night just ended — upgrades open in a few seconds,,src/shared/GameTime.luau:120
 681,player,message,,3,День,День,Day,,src/shared/GameTime.luau:28; src/shared/Config/UITokens.luau:163; src/shared/Config/UITokens.luau:396
 682,player,message,,2,Подготовка,Подготовка,Prep Time,,src/shared/GameTime.luau:29; src/shared/Config/UITokens.luau:164
 683,player,message,,3,Ночь,Ночь,Night,,src/shared/GameTime.luau:30; src/shared/Config/UITokens.luau:165; src/shared/Config/UITokens.luau:397
-684,player,message,,2,Судная ночь,Судная ночь,Snatch Night,,src/shared/GameTime.luau:31; src/shared/Config/UITokens.luau:166
+684,player,message,,2,Судная ночь,Судная ночь,Raid Night,,src/shared/GameTime.luau:31; src/shared/Config/UITokens.luau:166
 685,player,message,,1,Подготовка к Судной ночи: экспонаты менять нельзя,Подготовка к Судной ночи: экспонаты менять нельзя,Prep Time: exhibits are locked,,src/shared/GameTime.luau:98
 686,player,message,,1,Встань на жёлтую полосу у обрыва,Встань на жёлтую полосу у обрыва,Stand on the yellow strip by the cliff,,src/shared/GuideRules.luau:19
 687,player,message,,1,Выстрели — Бум бесплатный,Выстрели — Бум бесплатный,Fire — the Boom is free,,src/shared/GuideRules.luau:20

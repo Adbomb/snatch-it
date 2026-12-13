@@ -16,11 +16,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs/localization/strings_P1.csv"
 OUT = ROOT / "docs/localization/strings_P2.csv"
 
-# Термины (★ из отчёта П2, часть 1). Поменять здесь — поменяется во всех строках.
+# Термины (★ из отчёта П2, часть 1; выбор владельца 2026-12-13 — все ★, кроме Raid Night). Поменять здесь — поменяется
+# во всех строках. Snatch в en — только глагол или причастие; существительное — heist / theft (владелец 2026-12-13).
 TERMS = {
     "CB": "Catchaboom",  # Ловибум
     "CBS": "Catchabooms",
-    "NIGHT": "Snatch Night",  # Судная ночь
+    "NIGHT": "Raid Night",  # Судная ночь (владелец 2026-12-13)
 }
 
 NAME_LIMIT = 18  # имена предметов и монстров (требование дизайнера п.2)
@@ -46,7 +47,7 @@ EN = {
     16: "Jungle",
     17: "Grumpy Gorilla",
     18: "Bank",
-    19: "Iron Guard",
+    19: "Armored Guard",
     20: "Volcano",
     21: "Lava Golem",
     22: "Spaceport",
@@ -127,7 +128,7 @@ EN = {
     95: "Singing Gramophone",
     96: "Snow Globe",
     97: "Frame Crab",
-    98: "China Puppy",
+    98: "Porcelain Puppy",
     99: "Mantel Clock",
     100: "Gramophone",
     101: "Music Box",
@@ -216,7 +217,7 @@ EN = {
     181: "Seal Caterpillar",
     182: "Hedgehowl",
     183: "Ice Floe Crab",
-    184: "Ski-Ear Hare",
+    184: "Ski Hare",
     185: "Snow Worm",
     186: "Walking Fish",
     187: "Antler Fawn",
@@ -285,7 +286,6 @@ EN = {
     248: "Rare",
     249: "Epic",
     250: "Legendary",
-    251: "Secret",
     252: "{1} caught a Legendary monster: {2}!",
     253: "To Test Server",
     254: "To the Dragon",
@@ -472,7 +472,7 @@ EN = {
     434: "day",
     435: "days",
     436: "days",
-    437: "Snatching is on!",
+    437: "Heist time!",
     438: "Set up your defenses",
     439: "§NIGHT§ — today",
     440: "§NIGHT§ — tomorrow",
@@ -660,7 +660,7 @@ EN = {
     636: "This museum already lost an item tonight",
     637: "Someone is already snatching this exhibit",
     638: "Someone is already snatching from this museum",
-    639: "No snatch in progress",
+    639: "No heist in progress",
     640: "Too fast",
     641: "Nothing to deliver",
     642: "Time's up",
@@ -742,6 +742,7 @@ INTERNAL = {
     572: "имя шага выхода игрока (журнал PlayerSession)",
     573: "имя шага выхода игрока (журнал PlayerSession)",
     617: "причина LoseCarried (журнал); игрок видит строку 618",
+    251: "редкость Secret снята D101: реестр её не принимает (validRarity), показ — через Normalize",
 }
 
 # Причины отказа ItemRegistry (п.4): ни один вызов не показывает их игроку (`if not ItemRegistry.Transition(...)`),
