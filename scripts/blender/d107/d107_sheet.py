@@ -171,7 +171,7 @@ def sheet_one(slug, mode):
     y += 556
     # поправки к развороту и чек-лист
     col_w = (W - 90) // 3
-    d.text((30, y), "Поправки к референсу (D107_REFS §3, §9)", fill=INK, font=font(24, True))
+    d.text((30, y), "Поправки к референсу (D107_REFS §3, §9, §11)", fill=INK, font=font(24, True))
     yy = y + 36
     f = font(19)
     for ch in meta.get("changes", []):
@@ -181,17 +181,21 @@ def sheet_one(slug, mode):
         yy += 4
     items = [(k, t) for k, t in BLOCKOUT] + [(i + 1, t) for i, t in enumerate(D99)]
     half = (len(items) + 1) // 2
-    d.text((30 + col_w + 30, y), "Чек-лист: болванка B1–B6 и CREATURE_QUALITY 1–20", fill=INK, font=font(24, True))
+    title = "Чек-лист: болванка B1–B6 и CREATURE_QUALITY 1–20" if mode == "grey" else \
+        "Чек-лист: анатомия B1–B6 и CREATURE_QUALITY 1–20 (цвет)"
+    d.text((30 + col_w + 30, y), title, fill=INK, font=font(24, True))
+    row = 54  # строка пункта: название + «где видно» до двух строк
     for n, (k, t) in enumerate(items):
         status, note = checks.get(k, checks.get(str(k), ("позже", "")))
         cx = 30 + col_w + 30 + (n // half) * col_w
-        cy = y + 36 + (n % half) * 38
+        cy = y + 36 + (n % half) * row
         mark, colr = {"есть": ("✓", OK), "нет": ("✗", BAD)}.get(status, ("—", LATER))
         d.text((cx, cy - 2), mark, fill=colr, font=symbols(24))
         d.text((cx + 28, cy + 2), f"{k}. {t}", fill=INK if status != "позже" else DIM, font=font(17))
         if note:
-            d.text((cx + 28, cy + 21), note[:95], fill=DIM, font=font(14))
-    y = max(yy, y + 36 + half * 38) + 20
+            for j, ln in enumerate(wrap(d, note, font(14), col_w - 50)[:2]):
+                d.text((cx + 28, cy + 21 + j * 15), ln, fill=DIM, font=font(14))
+    y = max(yy, y + 36 + half * row) + 20
     img = img.crop((0, 0, W, min(img.height, y)))
     out = os.path.join(OUT, slug, f"{mode}_sheet.png")
     img.save(out)
@@ -206,8 +210,8 @@ def sheet_batch(slugs, mode, out):
     rows = (n + cols - 1) // cols
     img = Image.new("RGB", (cols * cw + (cols + 1) * 20, rows * (ch + 70) + 110), BG)
     d = ImageDraw.Draw(img)
-    d.text((20, 20), f"D107 — пачка: {n} видов, 3/4 ({'болванки' if mode == 'grey' else 'цвет'}); "
-           "рядом с черепахой — на листах видов", fill=INK, font=font(34, True))
+    d.text((20, 20), f"D107 — пачка: {n} видов, 3/4 ({'болванки' if mode == 'grey' else 'цвет'}); каждый рядом с "
+           "кристальной черепахой D99 — одна высота, один свет", fill=INK, font=font(34, True))
     for i, s in enumerate(slugs):
         meta, _ = literals(s)
         info = json.load(open(os.path.join(OUT, s, mode, "info.json"), encoding="utf-8"))

@@ -98,7 +98,8 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
     c — центр, n — куда смотрит глаз (наружу от головы), r — радиус, side — сторона морды (+1 — левый бок, +x;
     −1 — правый): look[0] > 0 сдвигает радужку к носу (оба глаза смотрят вперёд — азартно), look[1] > 0 — вверх.
     sy — овал (по высоте), tilt — наклон в плоскости глаза (наружный угол вверх при tilt > 0 на левом глазу),
-    lid — веко сверху: доля высоты, закрытая пластиной цвета lid_mat (0 — нет, 0.25 — прищур, не злой — веко ровное).
+    lid — веко сверху: доля высоты, закрытая пластиной цвета lid_mat по контуру обводки (0 — нет, 0.2 — прищур;
+    веко ровное — не злое). Нижнего века нет: щёки и нижние веки — в модуле вида.
     iris, pupil — доли радиуса. keys — замена ключей цвета {"socket", "white", "iris", "irisD", "pupil", "shine"}."""
     k = {"socket": "socket", "white": "white", "iris": "iris", "irisD": "irisD", "pupil": "pupil", "shine": "shine"}
     k.update(keys or {})
@@ -119,10 +120,20 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
     sh = ci + n * 0.11
     octo(b, sh + scr * (r * iris * 0.38) + v * (r * iris * 0.42), n, r * 0.2, 0.05, k["shine"])  # большой блик
     octo(b, sh - scr * (r * iris * 0.34) + v * (-r * iris * 0.34), n, r * 0.09, 0.05, k["shine"])  # малый блик
-    if lid > 0:  # веко: ровная пластина по верху глаза (прищур, не злая «галочка»)
-        h = r * sy * 2.28
-        top = c + n * 0.2 + v * (r * sy * 1.14)
-        w = r * 1.2
-        pts = [top + u * w - v * 0.02, top - u * w - v * 0.02, top - u * w * 0.92 - v * h * lid,
-               top + u * w * 0.92 - v * h * lid]
-        b.plate(pts, t=0.16, mat=lid_mat)
+    if lid > 0:  # веко: верх восьмиугольника обводки, срезанный ровной линией (прищур, не злая «галочка»)
+        R = r * 1.16
+        cut = R * sy * (1 - 2 * lid)  # линия века: lid — доля высоты глаза сверху
+        ring = []
+        for j in range(8):
+            a = math.radians(22.5 + 45 * j)
+            ring.append((math.cos(a) * R, math.sin(a) * R * sy))
+        poly = []
+        for j in range(8):
+            p, q = ring[j], ring[(j + 1) % 8]
+            if p[1] >= cut:
+                poly.append(p)
+            if (p[1] - cut) * (q[1] - cut) < 0:
+                t = (cut - p[1]) / (q[1] - p[1])
+                poly.append((p[0] + (q[0] - p[0]) * t, cut))
+        if len(poly) >= 3:
+            b.plate([c + n * 0.24 + scr * x + v * y for x, y in poly], t=0.18, mat=lid_mat)

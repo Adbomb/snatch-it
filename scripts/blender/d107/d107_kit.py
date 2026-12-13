@@ -133,6 +133,25 @@ def bounds(*obs):
     return lo, hi
 
 
+def fit(cam, obs, k=1.06):
+    """Кадр по проекции: центр и масштаб орто-камеры — по вершинам на экране камеры (вид 3/4 без обрезанных лап и
+    пустого верха); направление камеры не меняется."""
+    bpy.context.view_layer.update()
+    inv = cam.matrix_world.inverted()
+    xs, ys = [], []
+    for ob in obs:
+        mw = ob.matrix_world
+        for v in ob.data.vertices:
+            p = inv @ (mw @ v.co)
+            xs.append(p.x)
+            ys.append(p.y)
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    cam.location = cam.location + cam.matrix_world.to_3x3() @ Vector((cx, cy, 0))
+    cam.data.ortho_scale = max(max(xs) - min(xs), (max(ys) - min(ys)) * RES[0] / RES[1]) * k
+    bpy.context.view_layer.update()
+    return cam
+
+
 def shoot(sc, cam, path, key, fill):
     sc.camera = cam
     if key is not None:
@@ -173,6 +192,7 @@ def render(slug, out, mode="grey"):
         "top": AB.camera(sc, (c.x, c.y, c.z + 80), rot=(0, 0, r90), ortho=max(ext.y, ext.x * 4 / 3) * 1.08),
         "q34": AB.camera(sc, c + d34 * 100, target=c, ortho=scale * 1.06),
     }
+    fit(cams["q34"], [ob])
     hc, hs = getattr(mod, "HEAD", (tuple(c), scale / 2))
     hc = Vector(hc)
     cams["face_front"] = AB.camera(sc, hc + V(0, -80, 0), rot=(r90, 0, 0), ortho=hs)
@@ -202,8 +222,8 @@ def render(slug, out, mode="grey"):
     pscale = max(pe.y, pe.z * 4 / 3) * 1.08
     shoot(sc, AB.camera(sc, (pc.x + 120, pc.y, pc.z), rot=(r90, 0, r90), ortho=pscale),
           os.path.join(out, "pair_side.png"), key, fill)
-    shoot(sc, AB.camera(sc, pc + Vector((0.78, -0.45, 0.42)).normalized() * 140, target=pc,
-                        ortho=max(pe.x, pe.y, pe.z * 4 / 3) * 1.12),
+    shoot(sc, fit(AB.camera(sc, pc + Vector((0.78, -0.45, 0.42)).normalized() * 140, target=pc,
+                            ortho=max(pe.x, pe.y, pe.z * 4 / 3) * 1.12), [ob, tur], k=1.08),
           os.path.join(out, "pair_q34.png"), key, fill)
     info = {"slug": slug, "mode": mode, "tris": tris, "faces": len(ob.data.polygons),
             "height": round(ext.z, 2), "length": round(ext.y, 2), "width": round(ext.x, 2), "keys": keys,
