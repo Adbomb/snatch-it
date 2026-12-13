@@ -637,6 +637,7 @@ test(
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)
 		local other = displayOwn(ctx, A, 2)
+		local name = Items[ItemRegistry.Get(uid).itemId].displayName -- D105: в сообщениях — имя экспоната
 		doomNight()
 		steal(B, A, 1)
 		local entry = ItemRegistry.Get(uid)
@@ -649,8 +650,23 @@ test(
 			DataService.GetData(A).items[uid] ~= nil,
 			"до доставки экспонат уже ушёл из профиля A"
 		)
-		check(A:WasNotified("Theft.ThiefTook"), "владельцу нет уведомления")
+		local took = Loc.Msg("Theft.ThiefTook", Loc.Name(name), 1)
+		check(
+			A:WasNotified(took),
+			"владельцу нет уведомления с именем «"
+				.. name
+				.. "» и постаментом 1"
+		)
+		ctx.note("владельцу: " .. Loc.English(took))
 		deliverHome(B)
+		check(
+			B:WasNotified(Loc.Msg("Theft.Snatched", Loc.Name(name))),
+			"вору нет уведомления с именем экспоната"
+		)
+		check(
+			A:WasNotified(Loc.Msg("Theft.Robbed", Loc.Name(name))),
+			"владельцу нет «украли» с именем экспоната"
+		)
 		local after = ItemRegistry.Get(uid)
 		check(
 			after and after.state == "Stored" and after.owner == B.UserId,

@@ -875,7 +875,8 @@ ojo-serve.ps1`).
 - 2026-11-24, снимки в Play: камера клиента — `BindToRenderStep` (приоритет Last + 10) из атрибутов workspace
   (`SnapEye`, `SnapAt`, `SnapFov`), интерфейс — `ScreenGui.Enabled = false`; Studio вперёд — `AppActivate` (PowerShell
   `WScript.Shell`). Поражение босса длится < 3 с: камеру ставить заранее (следовать за `GetPivot` босса), бой кончать
-  `FightTest <босс> - 1` и снимать сразу. Полный прогон ServerTests (146) — ~25 мин, опрашивать короткими вызовами.
+  `FightTest <босс> - 1` и снимать сразу. Полный прогон ServerTests — 98 тестов + 56 пропусков старого цикла,
+  ~4 мин (П5, 2026-12-13); опрашивать короткими вызовами.
 - 2026-11-24: Studio вперёд из PowerShell — `SetForegroundWindow` (user32) после `ShowWindow(5)` надёжнее
   `WScript.Shell.AppActivate` (тот вернул False, кадр Edit был серым). Проверка «можно ли пробежать между уровнями» —
   в Edit после `Preview.Build`: по линиям x вдоль коридора луч вниз (земля) и `GetPartBoundsInBox` 2.5×4.6×1 над
@@ -1227,5 +1228,12 @@ ojo-serve.ps1`).
 - Эмулятор локали в Studio через MCP недоступен: `LocalizationService.RobloxForcePlayModeRobloxLocaleId` требует
   RobloxScript. Проверка перевода — временная LocalizationTable в Edit: SourceLocaleId = "ru-ru", колонки en-us и en —
   русский текст (игрок en-us видит «перевод»); таблицу не сохранять и удалить после Play.
+  С таблицей `Game` в месте (П5, 2026-12-13): простой текст (по Source) — всегда русский, а ключи (`Loc.Msg`) — как
+  повезёт: в одном запуске Play `FormatByKey` берёт временную таблицу, в другом — `Game` (английский). Кадры с ключами
+  сверять по `Translator:FormatByKey` в начале запуска; английская шапка в таком запуске — не ошибка игры.
+  Экран загрузки на кадр: на клиенте снять `AssetLoadWorld`/`AssetLoadCritical`, поднять `DevShowLoading`, после — вернуть.
+- TextScaled + UITextSizeConstraint + TextWrapped: слово, которое не влезает в строку даже на MinTextSize, Roblox рвёт
+  посередине («Бетономешалка-броненосе / ц»); короче — сжимает в одну строку. Дефис местом переноса не служит,
+  U+200B не помогает. Лечится меньшим MinTextSize у таких надписей (инвентарь — `NameMinText`).
 - У шрифтов LuckiestGuy и FredokaOne нет кириллицы — Roblox подставляет тонкий запасной шрифт. Для текстов
   с переводом — Montserrat (Stud-UI).

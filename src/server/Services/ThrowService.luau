@@ -1027,8 +1027,11 @@ ThrowService.Handlers = {
 		for player in flights do
 			release(player, false)
 		end
-		for model in standing do
-			vanish(model)
+		-- пушки — сразу и все, вместе с исчезающими (облачко VanishTime): иначе пушка следующего теста встала бы в
+		-- 14 стадах от игрока, а проверка граней видела бы прежние пушки на том же месте (полный прогон П5, 2026-12-13)
+		table.clear(standing)
+		for _, model in holder():GetChildren() do
+			model:Destroy()
 		end
 		table.clear(onStrip)
 	end,
