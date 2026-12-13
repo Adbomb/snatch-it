@@ -1218,3 +1218,19 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   остальные языки — автоперевод Roblox (заполняет только пустые клетки).
 - Буквы в меши и картинки не запекаются. Переводимые надписи — шрифт Montserrat (у LuckiestGuy/FredokaOne нет кириллицы).
 - План этапа — `docs/D105_PLAN.md`.
+- **Как устроено (П3, 2026-12-13), `src/shared/Loc.luau`:**
+  - простой текст — английская строка в коде; клиентская надпись с AutoLocalize находит ru по Source в `Game.csv`;
+  - текст со вставками — `Loc.Msg(key, ...)`: сервер шлёт таблицу `{key, args}` (Notify, ответы окон, объявления),
+    клиент собирает `Loc.Text` → `Translator:FormatByKey` на языке игрока; имена из конфигов во вставке —
+    `Loc.Name(text)` (переводится `Translator:Translate`), вложенные `Loc.Msg` можно; `Loc.Caps` — перевод, потом
+    заглавные (`TextCase.Upper`, кириллица тоже);
+  - надписи в мире и `ProximityPrompt.ObjectText` со вставками: сервер `Loc.Set` пишет английский + атрибуты
+    `LocKey`/`LocArgs` + тег `LocText`, клиент `LocLabelController` пересобирает на своём языке;
+  - на клиенте `Loc.Tr(text)` — перевод простой строки (для склеек, заглавных, раскрытия имени по буквам);
+  - `Loc.English` — английский текст (журнал, тесты); без таблицы в Studio (Lune, Rojo без проекта) — `key(args)`;
+  - тесты: `TestPlayer:WasNotified(строка | Loc.Msg)` — ищет и в английском тексте, и по ключу; Lune — по `msg.key`.
+- **Таблица:** `scripts/localization/build_game_csv.py` собирает `src/localization/Game.csv` из `strings_P2.csv`
+  (`KEYS` — строка → ключ, `EXTRA` — ключи, которых не было в П2: строки в одинарных кавычках, `Time.DoomIn.*`,
+  `Caps`); `default.project.json` → `LocalizationService.Game`.
+- **Проверка:** `scripts/localization/check_ru.py` (и правило в `check_project.py`) — русская строка игрока в `src`
+  допустима, только если в `strings_P2.csv` она служебная (internal / check).

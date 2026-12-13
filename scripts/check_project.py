@@ -453,6 +453,13 @@ else:
     on = re.search(r"Enabled = (true|false)", owner_cfg.group(1))
     notes.append(f"тестовый режим владельца: {'включён' if on and on.group(1) == 'true' else 'выключен'} (DEV-место)")
 
+# D105: текст игрока в коде — английский; русские строки — только служебные (scripts/localization/check_ru.py)
+sys.path.insert(0, os.path.join(ROOT, "scripts", "localization"))
+import check_ru  # noqa: E402
+
+for path, line, text in check_ru.find():
+    errors.append(f"D105: русская строка игрока {path}:{line}: «{text[:60]}»")
+
 print(f"require проверено: {checked}; предметов с моделями (ItemModels): {len(models)}; коллекция босса 2: "
       f"{len(boss2_ids)} в игре, исключено из каталога {len(excluded)}")
 for n in notes:

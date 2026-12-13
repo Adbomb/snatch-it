@@ -98,7 +98,9 @@
   `Models/Shops`, фигурки — `ShopIdleController`, шрифт Montserrat: у LuckiestGuy/FredokaOne нет кириллицы).
 - **D105 перевод** (`docs/D105_PLAN.md`): П1 и П2 сделаны 2026-12-13 — `docs/localization/P1_REPORT.md`, `P2_REPORT.md`,
   `strings_P2.csv` (en 673 строк, `{1}` под FormatByKey; сборка `scripts/localization/build_p2.py`, термины — `TERMS`).
-  «Ок» владельца 2026-12-13 с правками (review `d105_p2_pravki`): Raid Night, Armored Guard, snatch — только глагол; словарь — DESIGN D105. Следующий — П3 (новая сессия).
+  «Ок» владельца 2026-12-13 с правками (review `d105_p2_pravki`): Raid Night, Armored Guard, snatch — только глагол; словарь — DESIGN D105.
+  **П3 сделан 2026-12-13** (2c8261a…687ded9, устройство — ARCHITECTURE «Локализация»): код на английском, вставки — `Loc.Msg`.
+  **Дальше П4:** перезапуск `rojo serve` (таблица `Game` в Studio, BUGS) → проверка en/ru в Play → загрузка в облако; П5 — кадры, полный прогон (с разрешения).
 
 ## Старый план 2026-11-29 (CMU-анимации, уровни-прототипы, существа) — в `HISTORY.md` (перенесено 2026-12-06)
 

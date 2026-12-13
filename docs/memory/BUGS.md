@@ -279,6 +279,10 @@
 - Rojo: изменения `$properties` служб из проекта на лету не применяются; после перезапуска `rojo serve`
   плагин надо переподключить (кнопка Connect в Studio). Вместо этого значения Lighting из проекта можно
   выставить через MCP в Edit (те же числа, что в `default.project.json`) — так сделано 2026-10-29. Rojo 7.7.0 — `~/.aftman/tool-storage/rojo-rbx/rojo/7.7.0/rojo.exe`.
+- Rojo (2026-12-13): новый узел в `default.project.json` (`LocalizationService.Game`) работающий `rojo serve` не
+  подхватывает — проект читается при старте. Нужен перезапуск `rojo serve` (обёртка `scripts/rojo-serve.ps1`) и
+  переподключение плагина (`rojo plugin install`, память `rojo-connect-from-edit`). Без таблицы клиент и сервер
+  показывают ключи `Plaque.Spot(3)` вместо текста.
 - `WeldConstraint`, созданный до попадания деталей в мир, не тянет приваренную деталь, когда закреплённый
   корень переставляют через CFrame. Для меша предмета используется `Weld` с C0/C1.
 - Blender MCP в сессии Claude Code не подключён; Blender 5.2 запускается из командной строки
