@@ -1,0 +1,904 @@
+﻿n,kind,group,params,count,ru,en,note,places
+1,player,item,,2,Сторожевой пёс,,,src/shared/Config/BossModels.luau:223; src/shared/Config/GameConfig.luau:287
+2,player,item,,2,Торговец-громила,,,src/shared/Config/BossModels.luau:233; src/shared/Config/GameConfig.luau:298
+3,player,item,,2,Крысиный король,,,src/shared/Config/BossModels.luau:245; src/shared/Config/GameConfig.luau:308
+4,player,item,,1,Сфинкс-лежебока,,,src/shared/Config/BossModels.luau:258
+5,player,item,,2,Йети-коллекционер,,,src/shared/Config/BossModels.luau:270; src/shared/Config/GameConfig.luau:325
+6,player,item,,2,Король-дракон,,,src/shared/Config/BossModels.luau:285; src/shared/Config/GameConfig.luau:370
+7,player,item,,1,Бум,,,src/shared/Config/Catch.luau:10
+8,player,item,,1,Турбо,,,src/shared/Config/Catch.luau:10
+9,player,item,,1,Мега,,,src/shared/Config/Catch.luau:10
+10,player,item,,1,Свалка,,,src/shared/Config/GameConfig.luau:286
+11,player,item,,1,Барахолка,,,src/shared/Config/GameConfig.luau:297
+12,player,item,,1,Подземка,,,src/shared/Config/GameConfig.luau:307
+13,player,item,,1,Пустыня,,,src/shared/Config/GameConfig.luau:315
+14,player,item,,1,Сфинкс,,,src/shared/Config/GameConfig.luau:316
+15,player,item,,1,Ледник,,,src/shared/Config/GameConfig.luau:324
+16,player,item,,1,Джунгли,,,src/shared/Config/GameConfig.luau:333
+17,player,item,,1,Горилла,,,src/shared/Config/GameConfig.luau:334
+18,player,item,,1,Банк,,,src/shared/Config/GameConfig.luau:342
+19,player,item,,1,Бронированный охранник,,,src/shared/Config/GameConfig.luau:343
+20,player,item,,1,Вулкан,,,src/shared/Config/GameConfig.luau:351
+21,player,item,,1,Лавовый голем,,,src/shared/Config/GameConfig.luau:352
+22,player,item,,1,Космопорт,,,src/shared/Config/GameConfig.luau:360
+23,player,item,,1,Пришелец-генерал,,,src/shared/Config/GameConfig.luau:361
+24,player,item,,1,Замок,,,src/shared/Config/GameConfig.luau:369
+25,player,item,,1,существо Свалки,,,src/shared/Config/Items.luau:109
+26,player,item,,1,Шина-черепаха,,,src/shared/Config/Items.luau:113
+27,player,item,,1,Банка-краб,,,src/shared/Config/Items.luau:114
+28,player,item,,1,Ведро-ёж,,,src/shared/Config/Items.luau:115
+29,player,item,,1,Чайник-утконос,,,src/shared/Config/Items.luau:116
+30,player,item,,1,Сапог-такса,,,src/shared/Config/Items.luau:117
+31,player,item,,1,Кастрюля-жаба,,,src/shared/Config/Items.luau:118
+32,player,item,,1,Коробка-кот,,,src/shared/Config/Items.luau:119
+33,player,item,,1,Лампочка-цыплёнок,,,src/shared/Config/Items.luau:120
+34,player,item,,1,Вилка-цапля,,,src/shared/Config/Items.luau:121
+35,player,item,,1,Пружина-кузнечик,,,src/shared/Config/Items.luau:122
+36,player,item,,1,Тостер-бульдог,,,src/shared/Config/Items.luau:123
+37,player,item,,1,Пылесос-муравьед,,,src/shared/Config/Items.luau:124
+38,player,item,,1,Холодильник-медведь,,,src/shared/Config/Items.luau:125
+39,player,item,,1,Стиралка-сова,,,src/shared/Config/Items.luau:126
+40,player,item,,1,Кресло-бегемот,,,src/shared/Config/Items.luau:127
+41,player,item,,1,Ванна-крокодил,,,src/shared/Config/Items.luau:128
+42,player,item,,1,Утюг-носорог,,,src/shared/Config/Items.luau:129
+43,player,item,,1,Зонт-летучая мышь,,,src/shared/Config/Items.luau:130
+44,player,item,,1,Торшер-фламинго,,,src/shared/Config/Items.luau:131
+45,player,item,,1,Бочка-жук,,,src/shared/Config/Items.luau:132
+46,player,item,,1,Газонокосилка-баран,,,src/shared/Config/Items.luau:133
+47,player,item,,1,Ковш-тираннозавр,,,src/shared/Config/Items.luau:134
+48,player,item,,1,Кран-жираф,,,src/shared/Config/Items.luau:135
+49,player,item,,1,Пианино-такса,,,src/shared/Config/Items.luau:136
+50,player,item,,1,Бетономешалка-броненосец,,,src/shared/Config/Items.luau:137
+51,player,item,,1,Батарея-сороконожка,,,src/shared/Config/Items.luau:138
+52,player,item,,1,Лодка-утка,,,src/shared/Config/Items.luau:139
+53,player,item,,1,Король-енот,,,src/shared/Config/Items.luau:140
+54,player,item,,1,Мусорный кит-контейнер,,,src/shared/Config/Items.luau:141
+55,player,item,,1,Машинка-бульдог,,,src/shared/Config/Items.luau:142
+56,player,item,,1,Глиняная свистулька,,,src/shared/Config/Items.luau:147
+57,player,item,,1,Расписной поднос,,,src/shared/Config/Items.luau:148
+58,player,item,,1,Матрёшка-великан,,,src/shared/Config/Items.luau:149
+59,player,item,,1,Лошадка-качалка,,,src/shared/Config/Items.luau:150
+60,player,item,,1,Золотой банан,,,src/shared/Config/Items.luau:159
+61,player,item,,1,Проклятый телевизор,,,src/shared/Config/Items.luau:160
+62,player,item,,1,НЛО в банке,,,src/shared/Config/Items.luau:161
+63,player,item,,1,Кот в шлеме,,,src/shared/Config/Items.luau:162
+64,player,item,,1,Швейная машинка,,,src/shared/Config/Items.luau:167
+65,player,item,,1,Фотоаппарат-гармошка,,,src/shared/Config/Items.luau:168
+66,player,item,,1,Сказочный гриб,,,src/shared/Config/Items.luau:171
+67,player,item,,1,Живая кассета,,,src/shared/Config/Items.luau:172
+68,player,item,,1,Трофейный бургер,,,src/shared/Config/Items.luau:173
+69,player,item,,1,Кристальный хот-дог,,,src/shared/Config/Items.luau:174
+70,player,item,,1,Робо-утёнок,,,src/shared/Config/Items.luau:175
+71,player,item,,1,Магическая газировка,,,src/shared/Config/Items.luau:176
+72,player,item,,1,Монстр-радио,,,src/shared/Config/Items.luau:177
+73,player,item,,1,Карманный сейф,,,src/shared/Config/Items.luau:178
+74,player,item,,1,Живой сундук-мимик,,,src/shared/Config/Items.luau:180
+75,player,item,,1,Зеркало-портал,,,src/shared/Config/Items.luau:181
+76,player,item,,1,Всевидящее око,,,src/shared/Config/Items.luau:182
+77,player,item,,1,Королевская утка,,,src/shared/Config/Items.luau:183
+78,player,item,,1,Цветок-монстр,,,src/shared/Config/Items.luau:184
+79,player,item,,1,Мир в бутылке,,,src/shared/Config/Items.luau:185
+80,player,item,,1,Мона Лиза,,,src/shared/Config/Items.luau:186
+81,player,item,,1,"Леонардо да Винчи, 1503–1506",,,src/shared/Config/Items.luau:187
+82,player,item,,1,Золотой микрофон,,,src/shared/Config/Items.luau:188
+83,player,item,,1,Автопортрет ван Гога,,,src/shared/Config/Items.luau:189
+84,player,item,,1,"Винсент ван Гог, 1887",,,src/shared/Config/Items.luau:190
+85,player,item,,1,Золотой геймпад,,,src/shared/Config/Items.luau:191
+86,player,item,,1,Золотой трон,,,src/shared/Config/Items.luau:193
+87,player,item,,1,Чёрная кошка-идол,,,src/shared/Config/Items.luau:194
+88,player,item,,1,Кристальный динозавр,,,src/shared/Config/Items.luau:195
+89,player,item,,1,Автомат с призами,,,src/shared/Config/Items.luau:196
+90,player,item,,1,Портативный дракон,,,src/shared/Config/Items.luau:197
+91,player,item,,1,Сердце из неона,,,src/shared/Config/Items.luau:199
+92,player,item,,1,Гигантский космический шлем,,,src/shared/Config/Items.luau:200
+93,player,item,,1,Тёмная корона хаоса,,,src/shared/Config/Items.luau:202
+94,player,item,,1,Самовар,,,src/shared/Config/Items.luau:208
+95,player,item,,1,Поющий граммофон,,,src/shared/Config/Items.luau:209
+96,player,item,,1,Снежный шар,,,src/shared/Config/Items.luau:213
+97,player,item,,1,Рама-краб,,,src/shared/Config/Items.luau:219
+98,player,item,,1,Фарфоровая собачка,,,src/shared/Config/Items.luau:222
+99,player,item,,1,Каминные часы,,,src/shared/Config/Items.luau:223
+100,player,item,,1,Граммофон,,,src/shared/Config/Items.luau:224
+101,player,item,,1,Музыкальная шкатулка,,,src/shared/Config/Items.luau:225
+102,player,item,,1,существо Подземки,,,src/shared/Config/Items.luau:243
+103,player,item,,1,существо Пустыни,,,src/shared/Config/Items.luau:255
+104,player,item,,1,существо Ледника,,,src/shared/Config/Items.luau:267
+105,player,item,,1,Сырный клин,,,src/shared/Config/Items.luau:271
+106,player,item,,1,Пицца-крыса,,,src/shared/Config/Items.luau:272
+107,player,item,,1,Билетик-беглец,,,src/shared/Config/Items.luau:273
+108,player,item,,1,Крыса-рыцарь,,,src/shared/Config/Items.luau:274
+109,player,item,,1,Газировка-мутант,,,src/shared/Config/Items.luau:275
+110,player,item,,1,Улитка-метро,,,src/shared/Config/Items.luau:276
+111,player,item,,1,Чемодан на ножках,,,src/shared/Config/Items.luau:277
+112,player,item,,1,Злой будильник,,,src/shared/Config/Items.luau:278
+113,player,item,,1,Кроссовок с жильцом,,,src/shared/Config/Items.luau:279
+114,player,item,,1,Утка-контролёр,,,src/shared/Config/Items.luau:280
+115,player,item,,1,Конус-паникёр,,,src/shared/Config/Items.luau:281
+116,player,item,,1,Сырный скейтер,,,src/shared/Config/Items.luau:282
+117,player,item,,1,Автомат-пожиратель,,,src/shared/Config/Items.luau:283
+118,player,item,,1,Королевский крысовоз,,,src/shared/Config/Items.luau:284
+119,player,item,,1,Крыса-качок,,,src/shared/Config/Items.luau:285
+120,player,item,,1,Мусорный обжора,,,src/shared/Config/Items.luau:286
+121,player,item,,1,Крысиный маг,,,src/shared/Config/Items.luau:287
+122,player,item,,1,Сундук-мимик,,,src/shared/Config/Items.luau:288
+123,player,item,,1,Трёхголовая крыса,,,src/shared/Config/Items.luau:289
+124,player,item,,1,Турникет-хваталка,,,src/shared/Config/Items.luau:290
+125,player,item,,1,Пицца-НЛО,,,src/shared/Config/Items.luau:291
+126,player,item,,1,Рубиновый воришка,,,src/shared/Config/Items.luau:292
+127,player,item,,1,Крысиный трон,,,src/shared/Config/Items.luau:293
+128,player,item,,1,Рельсовая сороконожка,,,src/shared/Config/Items.luau:294
+129,player,item,,1,Сырный дракон,,,src/shared/Config/Items.luau:295
+130,player,item,,1,Золотой крысомех,,,src/shared/Config/Items.luau:296
+131,player,item,,1,Подземный осьминог,,,src/shared/Config/Items.luau:297
+132,player,item,,1,Кристальная черепаха,,,src/shared/Config/Items.luau:298
+133,player,item,,1,Часовой голем,,,src/shared/Config/Items.luau:299
+134,player,item,,1,Сердце сырного хранилища,,,src/shared/Config/Items.luau:301
+135,player,item,,1,Император трёх хвостов,,,src/shared/Config/Items.luau:302
+136,player,item,,1,Ваза в ящике,,,src/shared/Config/Items.luau:309
+137,player,item,,1,Гипсовый бюст,,,src/shared/Config/Items.luau:310
+138,player,item,,1,Рыцарские доспехи,,,src/shared/Config/Items.luau:311
+139,player,item,,1,Бронзовый конь,,,src/shared/Config/Items.luau:312
+140,player,item,,1,Кактус-боксёр,,,src/shared/Config/Items.luau:319
+141,player,item,,1,Фенек-лопоух,,,src/shared/Config/Items.luau:320
+142,player,item,,1,Перекати-поле-бегун,,,src/shared/Config/Items.luau:321
+143,player,item,,1,Верблюжонок-фляга,,,src/shared/Config/Items.luau:322
+144,player,item,,1,Черепаха-бархан,,,src/shared/Config/Items.luau:323
+145,player,item,,1,Ящерка-зонтик,,,src/shared/Config/Items.luau:324
+146,player,item,,1,Арбуз-броненосец,,,src/shared/Config/Items.luau:325
+147,player,item,,1,Змейка-соломинка,,,src/shared/Config/Items.luau:326
+148,player,item,,1,Жук-капелька,,,src/shared/Config/Items.luau:327
+149,player,item,,1,Сурикат-часовой,,,src/shared/Config/Items.luau:328
+150,player,item,,1,Скорпион-лейка,,,src/shared/Config/Items.luau:329
+151,player,item,,1,Страусёнок-песочник,,,src/shared/Config/Items.luau:330
+152,player,item,,1,Верблюд-аквариум,,,src/shared/Config/Items.luau:331
+153,player,item,,1,Кактусы-акробаты,,,src/shared/Config/Items.luau:332
+154,player,item,,1,Песчаный червь-бурильщик,,,src/shared/Config/Items.luau:333
+155,player,item,,1,Гриф-вентилятор,,,src/shared/Config/Items.luau:334
+156,player,item,,1,Кобра-фонтан,,,src/shared/Config/Items.luau:335
+157,player,item,,1,Смерч-озорник,,,src/shared/Config/Items.luau:336
+158,player,item,,1,Хамелеон-калейдоскоп,,,src/shared/Config/Items.luau:337
+159,player,item,,1,Фенек-загадочник,,,src/shared/Config/Items.luau:338
+160,player,item,,1,Рыба-мираж,,,src/shared/Config/Items.luau:339
+161,player,item,,1,Кит-бархан,,,src/shared/Config/Items.luau:340
+162,player,item,,1,Черепаха-остров,,,src/shared/Config/Items.luau:341
+163,player,item,,1,Жар-страус,,,src/shared/Config/Items.luau:342
+164,player,item,,1,Верблюд-туча,,,src/shared/Config/Items.luau:343
+165,player,item,,1,Кристальный скорпион,,,src/shared/Config/Items.luau:344
+166,player,item,,1,Кактус-великан,,,src/shared/Config/Items.luau:345
+167,player,item,,1,Антилопа-родник,,,src/shared/Config/Items.luau:346
+168,player,item,,1,Феникс-головоломка,,,src/shared/Config/Items.luau:347
+169,player,item,,1,Царь-смерч,,,src/shared/Config/Items.luau:348
+170,player,item,,1,Канопа,,,src/shared/Config/Items.luau:352
+171,player,item,,1,Амулет-скарабей,,,src/shared/Config/Items.luau:353
+172,player,item,,1,Статуэтка кошки Бастет,,,src/shared/Config/Items.luau:354
+173,player,item,,1,Золотой анх,,,src/shared/Config/Items.luau:355
+174,player,item,,1,Бюст Нефертити,,,src/shared/Config/Items.luau:356
+175,player,item,,1,"Тутмос, ок. 1345 до н. э.",,,src/shared/Config/Items.luau:357
+176,player,item,,1,Пингвин-жираф,,,src/shared/Config/Items.luau:364
+177,player,item,,1,Снежный слизень,,,src/shared/Config/Items.luau:365
+178,player,item,,1,Двухголовый песец,,,src/shared/Config/Items.luau:366
+179,player,item,,1,Пушистик-циклоп,,,src/shared/Config/Items.luau:367
+180,player,item,,1,Морж-усач,,,src/shared/Config/Items.luau:368
+181,player,item,,1,Тюлень-гусеница,,,src/shared/Config/Items.luau:369
+182,player,item,,1,Сова-ёж,,,src/shared/Config/Items.luau:370
+183,player,item,,1,Краб-льдина,,,src/shared/Config/Items.luau:371
+184,player,item,,1,Заяц-лыжник,,,src/shared/Config/Items.luau:372
+185,player,item,,1,Снежный червь,,,src/shared/Config/Items.luau:373
+186,player,item,,1,Рыба на лапках,,,src/shared/Config/Items.luau:374
+187,player,item,,1,Оленёнок-рога,,,src/shared/Config/Items.luau:375
+188,player,item,,1,Мамонтёнок-пружина,,,src/shared/Config/Items.luau:376
+189,player,item,,1,Медведь-гармошка,,,src/shared/Config/Items.luau:377
+190,player,item,,1,Ледяной паук,,,src/shared/Config/Items.luau:378
+191,player,item,,1,Нарвал на ножках,,,src/shared/Config/Items.luau:379
+192,player,item,,1,Пингвинья пирамида,,,src/shared/Config/Items.luau:380
+193,player,item,,1,Филин-вертушка,,,src/shared/Config/Items.luau:381
+194,player,item,,1,Медуза-ходок,,,src/shared/Config/Items.luau:382
+195,player,item,,1,Морской слон-надувала,,,src/shared/Config/Items.luau:383
+196,player,item,,1,Бобр-зубастик,,,src/shared/Config/Items.luau:384
+197,player,item,,1,Морж с крылышками,,,src/shared/Config/Items.luau:385
+198,player,item,,1,Сова-тотем,,,src/shared/Config/Items.luau:386
+199,player,item,,1,Олень-гнездо,,,src/shared/Config/Items.luau:387
+200,player,item,,1,Пингвин-гигант,,,src/shared/Config/Items.luau:388
+201,player,item,,1,Медведь-шар,,,src/shared/Config/Items.luau:389
+202,player,item,,1,Кит на ходулях,,,src/shared/Config/Items.luau:390
+203,player,item,,1,Йетёнок-коллекционер,,,src/shared/Config/Items.luau:391
+204,player,item,,1,Нарвал-айсберг,,,src/shared/Config/Items.luau:392
+205,player,item,,1,Ледяной змей,,,src/shared/Config/Items.luau:393
+206,player,item,,1,Фигурка викинга,,,src/shared/Config/Items.luau:397
+207,player,item,,1,Рунический камень,,,src/shared/Config/Items.luau:398
+208,player,item,,1,Ладья викингов,,,src/shared/Config/Items.luau:399
+209,player,item,,1,Ледяной лебедь,,,src/shared/Config/Items.luau:400
+210,player,item,,1,Девятый вал,,,src/shared/Config/Items.luau:401
+211,player,item,,1,"Иван Айвазовский, 1850",,,src/shared/Config/Items.luau:402
+212,player,item,,1,Сосуд майя,,,src/shared/Config/Items.luau:410
+213,player,item,,1,Нефритовая маска,,,src/shared/Config/Items.luau:411
+214,player,item,,1,Тотем-ягуар,,,src/shared/Config/Items.luau:412
+215,player,item,,1,Пернатый змей,,,src/shared/Config/Items.luau:413
+216,player,item,,1,Голова ольмеков,,,src/shared/Config/Items.luau:414
+217,player,item,,1,"Ольмеки, ок. 1200 до н. э.",,,src/shared/Config/Items.luau:415
+218,player,item,,1,Камень Солнца,,,src/shared/Config/Items.luau:416
+219,player,item,,1,"Ацтеки, 1502–1521",,,src/shared/Config/Items.luau:417
+220,player,item,,1,Серебряная медаль,,,src/shared/Config/Items.luau:420
+221,player,item,,1,Канделябр,,,src/shared/Config/Items.luau:421
+222,player,item,,1,Шкатулка с самоцветами,,,src/shared/Config/Items.luau:422
+223,player,item,,1,Золотой кубок,,,src/shared/Config/Items.luau:423
+224,player,item,,1,Коронационное яйцо,,,src/shared/Config/Items.luau:424
+225,player,item,,1,"Карл Фаберже, 1897",,,src/shared/Config/Items.luau:425
+226,player,item,,1,Амфора с меандром,,,src/shared/Config/Items.luau:428
+227,player,item,,1,Ионическая колонна,,,src/shared/Config/Items.luau:429
+228,player,item,,1,Шлем гоплита,,,src/shared/Config/Items.luau:430
+229,player,item,,1,Лира,,,src/shared/Config/Items.luau:431
+230,player,item,,1,Ника Самофракийская,,,src/shared/Config/Items.luau:432
+231,player,item,,1,"Греция, ок. 190 до н. э.",,,src/shared/Config/Items.luau:433
+232,player,item,,1,Маска Агамемнона,,,src/shared/Config/Items.luau:434
+233,player,item,,1,"Микены, ок. 1550 до н. э.",,,src/shared/Config/Items.luau:435
+234,player,item,,1,Модель Сатурна,,,src/shared/Config/Items.luau:438
+235,player,item,,1,Метеорит на подставке,,,src/shared/Config/Items.luau:439
+236,player,item,,1,Астролябия,,,src/shared/Config/Items.luau:440
+237,player,item,,1,Латунный телескоп,,,src/shared/Config/Items.luau:441
+238,player,item,,1,Пражские куранты,,,src/shared/Config/Items.luau:442
+239,player,item,,1,"Микулаш из Кадани, 1410",,,src/shared/Config/Items.luau:443
+240,player,item,,1,Кубок с гербом,,,src/shared/Config/Items.luau:446
+241,player,item,,1,Щит с драконом,,,src/shared/Config/Items.luau:447
+242,player,item,,1,Меч в камне,,,src/shared/Config/Items.luau:448
+243,player,item,,1,Малый трон,,,src/shared/Config/Items.luau:449
+244,player,item,,1,Шапка Мономаха,,,src/shared/Config/Items.luau:450
+245,player,item,,1,"Русь, XIII–XIV века",,,src/shared/Config/Items.luau:451
+246,player,item,,5,находка Барахолки,,,src/shared/Config/Items.luau:91; src/shared/Config/Items.luau:161; src/shared/Config/Items.luau:162; src/shared/Config/Items.luau:198; src/shared/Config/Items.luau:201
+247,player,item,,1,Обычный,,,src/shared/Config/Rarities.luau:11
+248,player,item,,1,Редкий,,,src/shared/Config/Rarities.luau:12
+249,player,item,,1,Эпический,,,src/shared/Config/Rarities.luau:13
+250,player,item,,1,Легендарный,,,src/shared/Config/Rarities.luau:14
+251,player,item,,1,Секретный,,,src/shared/Config/Rarities.luau:15
+252,player,item,yes,1,%s поймал Легендарного монстра: %s!,,,src/shared/Config/Rarities.luau:21
+253,player,item,,1,На тестовый сервер,,,src/shared/Config/UITokens.luau:391
+254,player,item,,1,К дракону,,,src/shared/Config/UITokens.luau:393
+255,player,item,,1,Бой,,,src/shared/Config/UITokens.luau:394
+256,player,item,,1,Победа,,,src/shared/Config/UITokens.luau:395
+257,player,item,,1,Выход,,,src/shared/Config/UITokens.luau:398
+258,player,item,,1,вход,,,src/shared/Config/UITokens.luau:605
+259,player,item,,1,галерея,,,src/shared/Config/UITokens.luau:605
+260,player,item,,1,Вход,,,src/shared/Config/UITokens.luau:606
+261,player,item,,1,Галерея,,,src/shared/Config/UITokens.luau:606
+262,player,item,,1,УТАЩИ ЭТО!,,,src/shared/Config/UITokens.luau:722
+263,player,item,,1,ЧТО-ТО ЕЩЁ…,,,src/shared/Config/UITokens.luau:900
+264,player,item,,1,ПОЙМАН!,,,src/shared/Config/UITokens.luau:924
+265,player,sign,,1,Подземка II,,,src/server/World/CanyonZones/Zone10.luau:100
+266,player,sign,,1,Подземка III,,,src/server/World/CanyonZones/Zone11.luau:365
+267,player,sign,,1,Подземка IV,,,src/server/World/CanyonZones/Zone12.luau:153
+268,player,sign,,1,Барахолка I,,,src/server/World/CanyonZones/Zone5.luau:282
+269,player,sign,,1,Барахолка II,,,src/server/World/CanyonZones/Zone6.luau:271
+270,player,sign,,1,Барахолка III,,,src/server/World/CanyonZones/Zone7.luau:123
+271,player,sign,,1,Барахолка IV,,,src/server/World/CanyonZones/Zone8.luau:179
+272,player,sign,,1,Подземка I,,,src/server/World/CanyonZones/Zone9.luau:102
+273,player,sign,,2,Золотая,,,src/server/World/MeshModels.luau:110; src/shared/Config/Progression.luau:71
+274,player,sign,,2,Изумрудная,,,src/server/World/MeshModels.luau:125; src/shared/Config/Progression.luau:72
+275,player,sign,,2,Алмазная,,,src/server/World/MeshModels.luau:152; src/shared/Config/Progression.luau:73
+276,player,sign,,2,Неоновая,,,src/server/World/MeshModels.luau:176; src/shared/Config/Progression.luau:74
+277,player,sign,,2,Космическая,,,src/server/World/MeshModels.luau:203; src/shared/Config/Progression.luau:75
+278,player,sign,,2,Деревянная,,,src/server/World/MeshModels.luau:35; src/shared/Config/Progression.luau:66
+279,player,sign,,2,Каменная,,,src/server/World/MeshModels.luau:53; src/shared/Config/Progression.luau:67
+280,player,sign,,2,Железная,,,src/server/World/MeshModels.luau:68; src/shared/Config/Progression.luau:68
+281,player,sign,,2,Бронзовая,,,src/server/World/MeshModels.luau:83; src/shared/Config/Progression.luau:69
+282,player,sign,,2,Серебряная,,,src/server/World/MeshModels.luau:95; src/shared/Config/Progression.luau:70
+283,player,sign,,1,ЛОГОВО СФИНКСА,,,src/server/World/Models/DesertTemple.luau:298
+284,player,sign,,1,К ПОДЗЕМКЕ,,,src/server/World/Models/FleaMarket.luau:232
+285,player,sign,,1,НАХОДКИ,,,src/server/World/Models/FleaMarket.luau:326
+286,player,sign,,1,ЛОМБАРД,,,src/server/World/Models/FleaMarket.luau:327
+287,player,sign,,1,СЮРПРИЗЫ,,,src/server/World/Models/FleaMarket.luau:328
+288,player,sign,,1,СКУПКА,,,src/server/World/Models/FleaMarket.luau:330
+289,player,sign,,1,РЕДКОСТИ,,,src/server/World/Models/FleaMarket.luau:331
+290,player,sign,,1,ПРИЗЫ,,,src/server/World/Models/FleaStalls.luau:707
+291,player,sign,,1,ВЫДАЧА,,,src/server/World/Models/FleaStalls.luau:711
+292,player,sign,,1,ДЁШЕВО!,,,src/server/World/Models/FleaStalls.luau:733
+293,player,sign,,2,В ДЖУНГЛИ,,,src/server/World/Models/GlacierHall.luau:833; src/server/World/Models/GlacierHall.luau:840
+294,player,sign,,1,МУЗЕЙ МОНСТРОВ,,,src/server/World/Models/MuseumB.luau:438
+295,player,sign,,1,КОРОЛЬ ПОДЗЕМКИ,,,src/server/World/Models/SubwayParts.luau:207
+296,player,sign,,1,БИЛЕТЫ,,,src/server/World/Models/SubwayParts.luau:367
+297,player,sign,,1,В ПУСТЫНЮ,,,src/server/World/Models/SubwayStation.luau:297
+298,player,sign,,2,ПОДЗЕМКА,,,src/server/World/Models/SubwayStation.luau:502; src/server/World/Models/SubwayStation.luau:503
+299,player,sign,,1,РАЗЫСКИВАЕТСЯ,,,src/server/World/Models/SubwayStation.luau:506
+300,player,sign,,1,НЕ КОРМИТЬ КРЫС,,,src/server/World/Models/SubwayStation.luau:511
+301,player,sign,,1,ВЫХОД ЗАКРЫТ,,,src/server/World/Models/SubwayStation.luau:527
+302,player,sign,,1,СВОБОДНО,,,src/server/World/Plaque.luau:74
+303,player,sign,yes,1,место %d · для экспоната,,,src/server/World/Plaque.luau:76
+304,player,sign,yes,2,МЕСТО %d,,,src/server/World/Plaque.luau:81; src/server/World/Plaque.luau:88
+305,player,sign,yes,1,место %d,,,src/server/World/Plaque.luau:85
+306,player,sign,yes,1,откроется на ур. %d,,,src/server/World/Plaque.luau:90
+307,player,sign,,1,🛡 БЕЗОПАСНАЯ ЗОНА 🛡,,,src/server/World/WorldBuilder.luau:411
+308,player,ui,,1,Бросить,,,src/client/Controllers/CarryController.luau:161
+309,player,ui,,1,Уйти,,,src/client/Controllers/CatchController.luau:459
+310,player,ui,,1,Существо,,,src/client/Controllers/CatchController.luau:534
+311,player,ui,yes,1,броски %d из %d,,,src/client/Controllers/CatchController.luau:542
+312,player,ui,,1,учебная поимка,,,src/client/Controllers/CatchController.luau:543
+313,player,ui,,1,Смахните Ловибум вверх,,,src/client/Controllers/CatchController.luau:554
+314,player,ui,,1,Потяните Ловибум вверх и отпустите,,,src/client/Controllers/CatchController.luau:555
+315,player,ui,,1,Вид кончился — выберите справа,,,src/client/Controllers/CatchController.luau:560
+316,player,ui,,1,учебный,,,src/client/Controllers/CatchController.luau:567
+317,player,ui,,1,Жест короткий — смахните дальше,,,src/client/Controllers/CatchController.luau:639
+318,player,ui,,1,Смахните быстрее,,,src/client/Controllers/CatchController.luau:640
+319,player,ui,,1,"Смахните вверх, к существу",,,src/client/Controllers/CatchController.luau:641
+320,player,ui,,1,цена не утверждена,,,src/client/Controllers/DefenseController.luau:157
+321,player,ui,yes,1,%s · куплено: %d%s%s,,,src/client/Controllers/DefenseController.luau:169
+322,player,ui,,4,Купить,,,src/client/Controllers/DefenseController.luau:173; src/client/Controllers/DefenseController.luau:256; src/client/Controllers/ShopController.luau:193; src/client/Controllers/ShopController.luau:492
+323,player,ui,,2,Снять,,,src/client/Controllers/DefenseController.luau:177; src/client/Controllers/InventoryController.luau:443
+324,player,ui,,1,На вход,,,src/client/Controllers/DefenseController.luau:188
+325,player,ui,,3,Поставить,,,src/client/Controllers/DefenseController.luau:192; src/client/Controllers/DefenseController.luau:462; src/client/Controllers/InventoryController.luau:658
+326,player,ui,yes,1,ур. %d ×%d,,,src/client/Controllers/DefenseController.luau:204
+327,player,ui,yes,1,Прежние уровни музея — на уровень %d не ставятся,,,src/client/Controllers/DefenseController.luau:217
+328,player,ui,yes,1, · остаются в запасе,,,src/client/Controllers/DefenseController.luau:232
+329,player,ui,yes,1,Взлом музея ур. %d,,,src/client/Controllers/DefenseController.luau:253
+330,player,ui,yes,1,%s · есть: %d,,,src/client/Controllers/DefenseController.luau:254
+331,player,ui,,1,"Устройства взлома покупают заранее, днём",,,src/client/Controllers/DefenseController.luau:274
+332,player,ui,,1,Сейчас не день: купить взлом нельзя,,,src/client/Controllers/DefenseController.luau:275
+333,player,ui,,1,Подготовка: покупайте и ставьте защиту,,,src/client/Controllers/DefenseController.luau:276
+334,player,ui,,2,Защиту покупают и ставят только в подготовку к Судной ночи,,,src/client/Controllers/DefenseController.luau:277; src/shared/DefenseRules.luau:64
+335,player,ui,yes,1,%s: можно поставить здесь,,,src/client/Controllers/DefenseController.luau:398
+336,player,ui,,1,Отмена,,,src/client/Controllers/DefenseController.luau:472
+337,player,ui,,4,Наведите на пол своего зала,,,src/client/Controllers/DefenseController.luau:51; src/client/Controllers/DefenseController.luau:314; src/client/Controllers/DefenseController.luau:387; src/client/Controllers/DefenseController.luau:426
+338,player,ui,,1,Защита музея,,,src/client/Controllers/DefenseController.luau:510
+339,player,ui,,3,Защита,,,src/client/Controllers/DefenseController.luau:545; src/client/Controllers/DefenseController.luau:589; src/server/Util/Prompts.luau:55
+340,player,ui,,1,Взлом,,,src/client/Controllers/DefenseController.luau:545
+341,player,ui,,2,Скоро,,,src/client/Controllers/GymController.luau:117; src/client/Controllers/ShopController.luau:487
+342,player,ui,yes,1,Гантель игрока %s,,,src/client/Controllers/GymController.luau:59
+343,player,ui,yes,1,Уровень %d: %s,,,src/client/Controllers/GymController.luau:60
+344,player,ui,,2,Улучшение,,,src/client/Controllers/GymController.luau:62; src/client/Controllers/GymController.luau:67
+345,player,ui,,2,МАКСИМУМ,,,src/client/Controllers/GymController.luau:63; src/client/Controllers/MuseumUpgradeController.luau:440
+346,player,ui,yes,1,Уровень %d > Уровень %d,,,src/client/Controllers/GymController.luau:68
+347,player,ui,,1,Поиск по названию,,,src/client/Controllers/InventoryController.luau:1006
+348,player,ui,yes,1,В музее · место %d,,,src/client/Controllers/InventoryController.luau:421
+349,player,ui,,1,Передаётся…,,,src/client/Controllers/InventoryController.luau:422
+350,player,ui,,1,В инвентаре,,,src/client/Controllers/InventoryController.luau:423
+351,player,ui,,1,Переставить,,,src/client/Controllers/InventoryController.luau:434
+352,player,ui,,1,Повернуть,,,src/client/Controllers/InventoryController.luau:439
+353,player,ui,yes,1,На место %d,,,src/client/Controllers/InventoryController.luau:447
+354,player,ui,,2,Выставить,,,src/client/Controllers/InventoryController.luau:453; src/server/Util/Prompts.luau:21
+355,player,ui,yes,4,+%s/сек,,,src/client/Controllers/InventoryController.luau:493; src/client/Controllers/InventoryController.luau:561; src/server/Services/IncomeService.luau:95; src/server/World/Plaque.luau:84
+356,player,ui,yes,2,Место %d,,,src/client/Controllers/InventoryController.luau:607; src/client/Controllers/InventoryController.luau:882
+357,player,ui,,1,Сейчас здесь,,,src/client/Controllers/InventoryController.luau:614
+358,player,ui,yes,1,%s · +%s/сек,,,src/client/Controllers/InventoryController.luau:625
+359,player,ui,,1,Поменять,,,src/client/Controllers/InventoryController.luau:640
+360,player,ui,,1,Заменить,,,src/client/Controllers/InventoryController.luau:640
+361,player,ui,,1,Свободно,,,src/client/Controllers/InventoryController.luau:649
+362,player,ui,,1,Сюда,,,src/client/Controllers/InventoryController.luau:658
+363,player,ui,,1,← Назад,,,src/client/Controllers/InventoryController.luau:740
+364,player,ui,yes,1,Куда переставить «%s»?,,,src/client/Controllers/InventoryController.luau:747
+365,player,ui,yes,1,Куда поставить «%s»?,,,src/client/Controllers/InventoryController.luau:748
+366,player,ui,,1,Ловибумы,,,src/client/Controllers/InventoryController.luau:761
+367,player,ui,,1,По доходу,,,src/client/Controllers/InventoryController.luau:768
+368,player,ui,,1,По редкости,,,src/client/Controllers/InventoryController.luau:772
+369,player,ui,,1,Все,,,src/client/Controllers/InventoryController.luau:790
+370,player,ui,yes,1,Уровень %d — %s,,,src/client/Controllers/InventoryController.luau:830
+371,player,ui,,1,Ловибумы продаются в «Магазине» — он откроется после обучения,,,src/client/Controllers/InventoryController.luau:861
+372,player,ui,,1,Ловибумов нет: купите их в «Магазине» (кнопка справа),,,src/client/Controllers/InventoryController.luau:862
+373,player,ui,yes,1,: что поставить?,,,src/client/Controllers/InventoryController.luau:882
+374,player,ui,,4,Инвентарь,,,src/client/Controllers/InventoryController.luau:886; src/client/Controllers/InventoryController.luau:958; src/client/Controllers/InventoryController.luau:1117; src/server/Util/Prompts.luau:49
+375,player,ui,,1,Пока пусто: победите босса и донесите добычу до сундука музея,,,src/client/Controllers/InventoryController.luau:924
+376,player,ui,,1,Ничего не найдено,,,src/client/Controllers/InventoryController.luau:925
+377,player,ui,,1,Улучшение музея,,,src/client/Controllers/MuseumUpgradeController.luau:287
+378,player,ui,,3,Улучшить,,,src/client/Controllers/MuseumUpgradeController.luau:335; src/client/Controllers/MuseumUpgradeController.luau:542; src/client/Controllers/MuseumUpgradeController.luau:545
+379,player,ui,,1,СЕЙЧАС,,,src/client/Controllers/MuseumUpgradeController.luau:420
+380,player,ui,yes,5,Уровень %d,,,src/client/Controllers/MuseumUpgradeController.luau:421; src/client/Controllers/MuseumUpgradeController.luau:422; src/client/Controllers/MuseumUpgradeController.luau:438; src/client/Controllers/MuseumUpgradeController.luau:442; src/client/Controllers/MuseumUpgradeController.luau:452
+381,player,ui,yes,1,Мест: %d из %d,,,src/client/Controllers/MuseumUpgradeController.luau:424
+382,player,ui,yes,3,Защита: ,,,src/client/Controllers/MuseumUpgradeController.luau:425; src/client/Controllers/MuseumUpgradeController.luau:444; src/client/Controllers/MuseumUpgradeController.luau:469
+383,player,ui,yes,1,Балкон — с уровня %d,,,src/client/Controllers/MuseumUpgradeController.luau:427
+384,player,ui,,3,Балкон открыт,,,src/client/Controllers/MuseumUpgradeController.luau:428; src/client/Controllers/MuseumUpgradeController.luau:445; src/client/Controllers/MuseumUpgradeController.luau:476
+385,player,ui,yes,1,Все %d мест открыты,,,src/client/Controllers/MuseumUpgradeController.luau:443
+386,player,ui,,1,ПОСЛЕ УЛУЧШЕНИЯ,,,src/client/Controllers/MuseumUpgradeController.luau:450
+387,player,ui,yes,1,Мест: %d (столько же),,,src/client/Controllers/MuseumUpgradeController.luau:458
+388,player,ui,yes,1,Места: %d из %d,,,src/client/Controllers/MuseumUpgradeController.luau:493
+389,player,ui,yes,1,Все %d мест открыты — улучшать больше нечего,,,src/client/Controllers/MuseumUpgradeController.luau:509
+390,player,ui,,1,Максимум,,,src/client/Controllers/MuseumUpgradeController.luau:512
+391,player,ui,,1,Подготовка к Судной ночи,,,src/client/Controllers/MuseumUpgradeController.luau:524
+392,player,ui,,1,Идёт Судная ночь,,,src/client/Controllers/MuseumUpgradeController.luau:525
+393,player,ui,,2,Судная ночь закончилась,,,src/client/Controllers/MuseumUpgradeController.luau:526; src/server/Util/TheftLedger.luau:144
+394,player,ui,,1,Закрыто,,,src/client/Controllers/MuseumUpgradeController.luau:532
+395,player,ui,,1,Не хватает,,,src/client/Controllers/MuseumUpgradeController.luau:539
+396,player,ui,,1,Музей,,,src/client/Controllers/MuseumUpgradeController.luau:609
+397,player,ui,yes,1,Уровень %s!,,,src/client/Controllers/MuseumUpgradeController.luau:620
+398,player,ui,,1,до 1 устройства,,,src/client/Controllers/MuseumUpgradeController.luau:91
+399,player,ui,yes,1,до %d устройств,,,src/client/Controllers/MuseumUpgradeController.luau:91
+400,player,ui,,2,Музыка,,,src/client/Controllers/MusicController.luau:33; src/client/Controllers/SettingsController.luau:40
+401,player,ui,,1,НОКАУТ!,,,src/client/Controllers/PvpController.luau:170
+402,player,ui,,1,Удар,,,src/client/Controllers/PvpController.luau:281
+403,player,ui,,1,ВКЛ,,,src/client/Controllers/SettingsController.luau:119
+404,player,ui,,2,ВЫКЛ,,,src/client/Controllers/SettingsController.luau:119; src/client/Controllers/SettingsController.luau:208
+405,player,ui,,2,Настройки,,,src/client/Controllers/SettingsController.luau:161; src/client/Controllers/SettingsController.luau:254
+406,player,ui,,1,Музыка в лобби и при броске,,,src/client/Controllers/SettingsController.luau:41
+407,player,ui,,1,Меньше вспышек,,,src/client/Controllers/SettingsController.luau:45
+408,player,ui,,1,Вспышки при поимке — мягкой подсветкой,,,src/client/Controllers/SettingsController.luau:46
+409,player,ui,,1,Меньше тряски,,,src/client/Controllers/SettingsController.luau:50
+410,player,ui,,1,Камера при поимке почти не трясётся,,,src/client/Controllers/SettingsController.luau:51
+411,player,ui,yes,1,Легендарные ×%s,,,src/client/Controllers/ShopController.luau:244
+412,player,ui,,1,обычные шансы,,,src/client/Controllers/ShopController.luau:245
+413,player,ui,,2,Лучший,,,src/client/Controllers/ShopController.luau:281; src/client/Controllers/ShopController.luau:387
+414,player,ui,,2,Лучший для тебя,,,src/client/Controllers/ShopController.luau:281; src/client/Controllers/ShopController.luau:387
+415,player,ui,,1,Магазин Ловибумов,,,src/client/Controllers/ShopController.luau:354
+416,player,ui,,2,Бесплатно,,,src/client/Controllers/ShopController.luau:481; src/client/Controllers/ShopController.luau:540
+417,player,ui,yes,2,Цена: скоро,,,src/client/Controllers/ShopController.luau:489; src/client/Controllers/ShopController.luau:542
+418,player,ui,yes,1,Цена: %s за ×%d,,,src/client/Controllers/ShopController.luau:541
+419,player,ui,,1,предв. цены,,,src/client/Controllers/ShopController.luau:563
+420,player,ui,yes,1,предварительные цены (Studio),,,src/client/Controllers/ShopController.luau:564
+421,player,ui,,1,   ·   скоро,,,src/client/Controllers/ShopController.luau:566
+422,player,ui,,1,   ·   Ловибумы этого уровня — скоро,,,src/client/Controllers/ShopController.luau:567
+423,player,ui,,1,Магазин,,,src/client/Controllers/ShopController.luau:608
+424,player,ui,yes,1,+%d %% к дальности,,,src/client/Controllers/ThrowController.luau:1136
+425,player,ui,yes,1,+%s/с,,,src/client/Controllers/ThrowController.luau:1423
+426,player,ui,,1,Продано,,,src/client/Controllers/ThrowController.luau:1424
+427,player,ui,,1,Уже есть,,,src/client/Controllers/ThrowController.luau:1424
+428,player,ui,,1,Новое!,,,src/client/Controllers/ThrowController.luau:1424
+429,player,ui,,1,Показ: акценты,,,src/client/Controllers/ThrowController.luau:222
+430,player,ui,,6,Показ,,,src/client/Controllers/ThrowController.luau:222; src/client/Controllers/ThrowController.luau:236; src/client/Controllers/ThrowController.luau:254; src/client/Controllers/ThrowController.luau:428; src/client/Controllers/ThrowController.luau:443; src/client/Controllers/ThrowController.luau:3954
+431,player,ui,,2,Босс,,,src/client/Controllers/ThrowController.luau:3188; src/server/Services/BattleService.luau:193
+432,player,ui,,1,БОСС ЗОНЫ,,,src/client/Controllers/ThrowController.luau:3190
+433,player,ui,,1,→ на крышу музея,,,src/client/Controllers/ThrowController.luau:3196
+434,player,ui,,1,день,,,src/client/Controllers/TimeController.luau:39
+435,player,ui,,1,дня,,,src/client/Controllers/TimeController.luau:40
+436,player,ui,,1,дней,,,src/client/Controllers/TimeController.luau:41
+437,player,ui,,1,Кражи разрешены,,,src/client/Controllers/TimeController.luau:49
+438,player,ui,,1,Расставьте защиту,,,src/client/Controllers/TimeController.luau:51
+439,player,ui,,1,Судная ночь — сегодня,,,src/client/Controllers/TimeController.luau:55
+440,player,ui,,1,Судная ночь — завтра,,,src/client/Controllers/TimeController.luau:57
+441,player,ui,yes,1,до Судной ночи: ,,,src/client/Controllers/TimeController.luau:59
+442,player,ui,yes,1,Обучение · шаг %d из %d,,,src/client/Controllers/TutorialController.luau:131
+443,player,ui,yes,1,Обучение · шаг %d из 5,,,src/client/Controllers/TutorialController.luau:132
+444,player,ui,,2,Пропустить,,,src/client/Controllers/TutorialController.luau:267; src/first/LoadingScreen.client.luau:117
+445,player,ui,,1,Идите на уровень 1 «Свалка» по жёлтой линии — там ждёт учебное существо,,,src/client/Controllers/TutorialController.luau:32
+446,player,ui,,1,Нажмите «Поймать» у существа и бросьте Ловибум жестом вверх. Первое попадание — поймано!,,,src/client/Controllers/TutorialController.luau:33
+447,player,ui,,1,Учебный бой с псом: стойте рядом — удары идут сами,,,src/client/Controllers/TutorialController.luau:34
+448,player,ui,,1,Несите существо в свой музей и поставьте на свободный постамент,,,src/client/Controllers/TutorialController.luau:35
+449,player,ui,,1,Отлично! Экспонат на месте — ждём первый доход…,,,src/client/Controllers/TutorialController.luau:36
+450,player,ui,,1,Жми — выстрел! Прыжок — выйти,,,src/client/UI/ThrowHud.luau:280
+451,player,ui,,1,Удача,,,src/client/UI/ThrowHud.luau:310
+452,player,ui,,1,Удача!,,,src/client/UI/ThrowHud.luau:349
+453,player,ui,,1,Идеально!,,,src/client/UI/ThrowHud.luau:632
+454,player,ui,yes,1,1 из %d,,,src/client/UI/ThrowHud.luau:714
+455,player,loading,,1,Загружаем всё вокруг…,,,src/first/LoadingScreen.client.luau:158
+456,player,loading,,2,Загружаем мир…,,,src/first/LoadingScreen.client.luau:93; src/first/LoadingScreen.client.luau:159
+457,player,message,yes,1,%s выбил БОССА: %s!,,,src/server/Services/AnnounceService.luau:39
+458,player,message,yes,1,босс биома ,,,src/server/Services/AnnounceService.luau:41
+459,player,message,,1,вернули в зону,,,src/server/Services/BattleService.luau:231
+460,player,message,,1,Победа! Несите добычу в свой музей,,,src/server/Services/BattleService.luau:323
+461,player,message,,1,"Победа, но предмет забрать не вышло",,,src/server/Services/BattleService.luau:326
+462,player,message,yes,1,%s победил! Набери силы и попробуй снова,,,src/server/Services/BattleService.luau:334
+463,player,message,,1,Ночь: бой прерван,,,src/server/Services/BattleService.luau:341
+464,player,message,,2,У этого босса пока нет боя,,,src/server/Services/BattleService.luau:364; src/server/Services/CatchService.luau:278
+465,player,message,yes,1,Босс занят боем с %s,,,src/server/Services/BattleService.luau:367
+466,player,message,,1,Босс занят: у него ловят существо,,,src/server/Services/BattleService.luau:371
+467,player,message,,1,Босс возвращается на место,,,src/server/Services/BattleService.luau:374
+468,player,message,,1,Вы уже в бою,,,src/server/Services/BattleService.luau:377
+469,player,message,,2,Ночью коридор закрыт,,,src/server/Services/BattleService.luau:380; src/server/Services/CatchService.luau:275
+470,player,message,,5,Руки заняты — сначала бросьте предмет (G),,,src/server/Services/BattleService.luau:383; src/server/Services/BossLootService.luau:215; src/server/Services/CarryService.luau:89; src/server/Services/CatchService.luau:291; src/server/Services/TutorialService.luau:48
+471,player,message,,2,Здесь уже пусто,,,src/server/Services/BattleService.luau:387; src/server/Services/CatchService.luau:409
+472,player,message,,2,Подойдите ближе,,,src/server/Services/BattleService.luau:390; src/server/Services/CatchService.luau:346
+473,player,message,yes,1,снаряд %d: путь %.1f ст. (%s%s),,,src/server/Services/BattleService.luau:529
+474,player,message,yes,1,"залп −%.1f (снаряд %d, вошёл на %.2f)",,,src/server/Services/BattleService.luau:561
+475,player,message,,1,залп,,,src/server/Services/BattleService.luau:615
+476,player,message,yes,1,игрок −%.1f,,,src/server/Services/BattleService.luau:714
+477,player,message,,1,босс промахнулся,,,src/server/Services/BattleService.luau:738
+478,player,message,yes,1,босс −%.1f,,,src/server/Services/BattleService.luau:743
+479,player,message,,1,Этот предмет уже разыгрывается,,,src/server/Services/BattleService.luau:788
+480,player,message,yes,1,%s проснулся! Бой начался,,,src/server/Services/BattleService.luau:826
+481,player,message,,2,Босс занят: дождитесь конца боя,,,src/server/Services/BossLootService.luau:200; src/server/Services/CatchService.luau:284
+482,player,message,,1,"Чтобы забрать предмет, победите босса",,,src/server/Services/BossLootService.luau:208
+483,player,message,,2,Поймать,,,src/server/Services/BossLootService.luau:96; src/server/Services/TutorialService.luau:174
+484,player,message,,1,Поднять,,,src/server/Services/CarryService.luau:216
+485,player,message,,3,Профиль ещё не загружен,,,src/server/Services/CatchService.luau:263; src/server/Services/ThrowService.luau:257; src/server/Services/ThrowService.luau:440
+486,player,message,,3,Сначала пройдите обучение,,,src/server/Services/CatchService.luau:266; src/server/Services/ThrowService.luau:443; src/server/Util/TheftLedger.luau:86
+487,player,message,,1,Существ теперь добывают броском с площадки,,,src/server/Services/CatchService.luau:269
+488,player,message,,1,Вы уже ловите,,,src/server/Services/CatchService.luau:272
+489,player,message,yes,1,Босс занят: ловит %s,,,src/server/Services/CatchService.luau:281
+490,player,message,yes,1,Существа этого босса насторожены: ещё %d с,,,src/server/Services/CatchService.luau:288
+491,player,message,,1,Вы в бою,,,src/server/Services/CatchService.luau:294
+492,player,message,,1,Вы в нокауте,,,src/server/Services/CatchService.luau:297
+493,player,message,yes,1,Нужен Ловибум уровня %d — купите в «Магазине»,,,src/server/Services/CatchService.luau:300
+494,player,message,,1,Это существо уже ловят,,,src/server/Services/CatchService.luau:413
+495,player,message,,2,Подождите,,,src/server/Services/CatchService.luau:450; src/shared/CatchRules.luau:258
+496,player,message,,2,Ловибумы этого вида кончились,,,src/server/Services/CatchService.luau:459; src/shared/CatchRules.luau:265
+497,player,message,,1,Не удалось загрузить сохранение. Попробуйте зайти ещё раз.,,,src/server/Services/DataService.luau:127
+498,player,message,,4,Сохранение открыто на другом сервере. Перезайдите.,,,src/server/Services/DataService.luau:147; src/server/Services/DataService.luau:153; src/server/Services/DataService.luau:270; src/server/Services/PlayerSession.luau:51
+499,player,message,yes,2,журнал ,,,src/server/Services/DataService.luau:440; src/server/Services/DataService.luau:455
+500,player,message,yes,1, не записан,,,src/server/Services/DataService.luau:440
+501,player,message,yes,1, не прочитан,,,src/server/Services/DataService.luau:455
+502,player,message,yes,1,Нужно устройство взлома для музея уровня %d,,,src/server/Services/DefenseService.luau:344
+503,player,message,,1,Дверь взломана — она открыта до конца ночи,,,src/server/Services/DefenseService.luau:360
+504,player,message,,1,Вашу дверь взломали!,,,src/server/Services/DefenseService.luau:361
+505,player,message,,2,Усиленная дверь,,,src/server/Services/DefenseService.luau:369; src/shared/DefenseRules.luau:18
+506,player,message,,1,Выберите место на полу,,,src/server/Services/DefenseService.luau:400
+507,player,message,,1,Это устройство ставится только на размеченное место,,,src/server/Services/DefenseService.luau:414
+508,player,message,yes,1,Установлено: %s,,,src/server/Services/DefenseService.luau:440
+509,player,message,,1,«Защита» откроется после обучения,,,src/server/Services/DefenseService.luau:448
+510,player,message,yes,1,Куплено: %s,,,src/server/Services/DefenseService.luau:471
+511,player,message,yes,1,Куплено устройство взлома для музея уровня %d,,,src/server/Services/DefenseService.luau:488
+512,player,message,,1,Снимать защиту можно только в подготовку,,,src/server/Services/DefenseService.luau:495
+513,player,message,,1,Усиленная дверь: нужен взлом,,,src/server/Services/DefenseService.luau:573
+514,player,message,yes,1,Капкан поймал %s!,,,src/server/Services/DefenseService.luau:605
+515,player,message,yes,1,Тревога! Лазер: %s в вашем музее,,,src/server/Services/DefenseService.luau:619
+516,player,message,,1,Усиленная дверь: сначала взломайте её,,,src/server/Services/DefenseService.luau:716
+517,player,message,,1,Вашего робота-охранника сломали,,,src/server/Services/DefenseService.luau:741
+518,player,message,,1,Робот-охранник сломан,,,src/server/Services/DefenseService.luau:742
+519,player,message,yes,1,Это гантель игрока %s — качаться можно только на своей,,,src/server/Services/GymService.luau:109
+520,player,message,yes,1,Это гантель игрока %s,,,src/server/Services/GymService.luau:211
+521,player,message,,1,Это свободный участок,,,src/server/Services/GymService.luau:212
+522,player,message,,1,Подойдите к табличке «Улучшение» у своего музея,,,src/server/Services/GymService.luau:219
+523,player,message,,1,Гантель уже максимального уровня,,,src/server/Services/GymService.luau:230
+524,player,message,yes,1,Не хватает монет: нужно $%s,,,src/server/Services/GymService.luau:237
+525,player,message,yes,1,Гантель улучшена: %s (уровень %d),,,src/server/Services/GymService.luau:253
+526,player,message,,1,Гантель,,,src/server/Services/GymService.luau:267
+527,player,message,,1,Доход/сек,,,src/server/Services/IncomeService.luau:22
+528,player,message,,2,Сначала принесите предмет,,,src/server/Services/InventoryService.luau:186; src/server/Services/MuseumService.luau:154
+529,player,message,,1,Не удалось сохранить предмет — он остаётся у вас в руках,,,src/server/Services/InventoryService.luau:227
+530,player,message,,1,Не удалось убрать предмет — он остаётся у вас в руках,,,src/server/Services/InventoryService.luau:236
+531,player,message,yes,2,В инвентаре: %s,,,src/server/Services/InventoryService.luau:248; src/server/Services/InventoryService.luau:290
+532,player,message,,1,Постамент пуст,,,src/server/Services/InventoryService.luau:257
+533,player,message,,2,Не удалось снять экспонат,,,src/server/Services/InventoryService.luau:279; src/server/Services/InventoryService.luau:284
+534,player,message,,1,Украденное ещё передаётся — выставить можно чуть позже,,,src/server/Services/InventoryService.luau:321
+535,player,message,,1,Этого предмета нет в вашем инвентаре,,,src/server/Services/InventoryService.luau:337
+536,player,message,,2,Этот постамент уже занят,,,src/server/Services/InventoryService.luau:349; src/server/Services/MuseumService.luau:269
+537,player,message,,2,Не удалось выставить предмет — он остаётся в инвентаре,,,src/server/Services/InventoryService.luau:368; src/server/Services/InventoryService.luau:378
+538,player,message,yes,1,Выставлено: %s (постамент %d),,,src/server/Services/InventoryService.luau:386
+539,player,message,,3,Не удалось заменить экспонат,,,src/server/Services/InventoryService.luau:417; src/server/Services/InventoryService.luau:422; src/server/Services/InventoryService.luau:429
+540,player,message,yes,1,Постамент %d: %s вместо %s,,,src/server/Services/InventoryService.luau:440
+541,player,message,,2,Не удалось продать предмет,,,src/server/Services/InventoryService.luau:459; src/server/Services/InventoryService.luau:465
+542,player,message,yes,2,Продано: %s — +%d,,,src/server/Services/InventoryService.luau:471; src/server/Services/ThrowService.luau:901
+543,player,message,,2,Этот предмет не выставлен в вашем музее,,,src/server/Services/InventoryService.luau:521; src/server/Services/MuseumService.luau:230
+544,player,message,,1,Сундук,,,src/server/Services/InventoryService.luau:549
+545,player,message,yes,2,Постамент ,,,src/server/Services/InventoryService.luau:556; src/server/Services/TheftService.luau:722
+546,player,message,,2,Это чужой музей,,,src/server/Services/InventoryService.luau:91; src/server/Services/MuseumService.luau:135
+547,player,message,,2,"Сохранение ещё загружается, подождите",,,src/server/Services/InventoryService.luau:96; src/server/Services/MuseumService.luau:140
+548,player,message,,1,Эта витрина уже занята,,,src/server/Services/MuseumService.luau:158
+549,player,message,,1,Не удалось сохранить экспонат — предмет остаётся у вас в руках,,,src/server/Services/MuseumService.luau:188
+550,player,message,,1,Не удалось выставить предмет — он остаётся у вас в руках,,,src/server/Services/MuseumService.luau:197
+551,player,message,yes,1,Выставлено: %s (витрина %d),,,src/server/Services/MuseumService.luau:212
+552,player,message,,2,Не удалось переставить экспонат,,,src/server/Services/MuseumService.luau:273; src/server/Services/MuseumService.luau:278
+553,player,message,yes,1,Переставлено на постамент %d,,,src/server/Services/MuseumService.luau:285
+554,player,message,,3,Не удалось поменять экспонаты местами,,,src/server/Services/MuseumService.luau:290; src/server/Services/MuseumService.luau:298; src/server/Services/MuseumService.luau:303
+555,player,message,,1,Этот экспонат сейчас не на месте,,,src/server/Services/MuseumService.luau:294
+556,player,message,yes,1,Постаменты %d и %d поменялись экспонатами,,,src/server/Services/MuseumService.luau:314
+557,player,message,yes,1,Витрина ,,,src/server/Services/MuseumService.luau:346
+558,player,message,yes,1,Не хватает монет: уровень %d стоит $%s,,,src/server/Services/MuseumUpgradeService.luau:114
+559,player,message,yes,1,"Музей улучшен: уровень %d, мест %d",,,src/server/Services/MuseumUpgradeService.luau:140
+560,player,message,,1,🌙 НОЧЬ,,,src/server/Services/NightService.luau:242
+561,player,message,,1,Уровни закрыты до рассвета,,,src/server/Services/NightService.luau:244
+562,player,message,,1,Ночь: коридор уровней закрыт — вы в безопасной зоне,,,src/server/Services/NightService.luau:58
+563,player,message,,1,Ночь застала вас вне безопасной зоны — предмет потерян,,,src/server/Services/NightService.luau:85
+564,player,message,,1,На сервере нет свободного музея. Зайдите на другой сервер.,,,src/server/Services/PlayerSession.luau:40
+565,player,message,yes,1,Ваш музей — участок %d (ищите табличку со своим именем),,,src/server/Services/PlayerSession.luau:71
+566,player,message,,1,кража,,,src/server/Services/PlayerSession.luau:83
+567,player,message,,2,защита,,,src/server/Services/PlayerSession.luau:84; src/server/Services/PvpService.luau:232
+568,player,message,,1,обучение,,,src/server/Services/PlayerSession.luau:85
+569,player,message,,1,мини-обучение,,,src/server/Services/PlayerSession.luau:86
+570,player,message,,1,руки,,,src/server/Services/PlayerSession.luau:87
+571,player,message,,1,музей,,,src/server/Services/PlayerSession.luau:88
+572,player,message,,1,крыша,,,src/server/Services/PlayerSession.luau:89
+573,player,message,,1,участок,,,src/server/Services/PlayerSession.luau:90
+574,player,message,,1,Магазин откроется после обучения,,,src/server/Services/ShopService.luau:107
+575,player,message,,1,Во время поимки магазин закрыт,,,src/server/Services/ShopService.luau:112
+576,player,message,,2,Покупка не прошла,,,src/server/Services/ShopService.luau:121; src/server/Services/ShopService.luau:126
+577,player,message,yes,1,Куплено: %s ×%d — уровень %d,,,src/server/Services/ShopService.luau:140
+578,player,message,yes,1,«%s» вернулся на постамент %d,,,src/server/Services/TheftService.luau:129
+579,player,message,,4,Кража сорвалась,,,src/server/Services/TheftService.luau:151; src/server/Services/TheftService.luau:241; src/server/Services/TheftService.luau:246; src/server/Services/TheftService.luau:538
+580,player,message,,1,Слишком далеко — подойдите к экспонату,,,src/server/Services/TheftService.luau:156
+581,player,message,,1,Красть можно только изнутри музея,,,src/server/Services/TheftService.luau:159
+582,player,message,,1,Экспонат не видно — подойдите к нему,,,src/server/Services/TheftService.luau:164
+583,player,message,,1,Украсть нельзя,,,src/server/Services/TheftService.luau:207
+584,player,message,yes,1,Добыча у вас: несите «%s» к сундуку своего музея!,,,src/server/Services/TheftService.luau:262
+585,player,message,yes,1,Вор унёс «%s» с постамента %d — догоните его!,,,src/server/Services/TheftService.luau:269
+586,player,message,,1,Сдать нельзя,,,src/server/Services/TheftService.luau:413
+587,player,message,,4,Не удалось сдать добычу — она вернулась владельцу,,,src/server/Services/TheftService.luau:427; src/server/Services/TheftService.luau:474; src/server/Services/TheftService.luau:483; src/server/Services/TheftService.luau:492
+588,player,message,,1,Хозяина экспоната уже нет — кража сорвалась,,,src/server/Services/TheftService.luau:438
+589,player,message,yes,1,Украдено: «%s» — теперь в вашем инвентаре,,,src/server/Services/TheftService.luau:512
+590,player,message,yes,1,У вас украли «%s»,,,src/server/Services/TheftService.luau:515
+591,player,message,,1,Судная ночь закончилась — кража сорвалась,,,src/server/Services/TheftService.luau:546
+592,player,message,,1,Слишком быстрое перемещение — добыча вернулась владельцу,,,src/server/Services/TheftService.luau:56
+593,player,message,,1,Время доставки вышло — добыча вернулась владельцу,,,src/server/Services/TheftService.luau:560
+594,player,message,,1,Вы проиграли — добыча вернулась владельцу,,,src/server/Services/TheftService.luau:569
+595,player,message,,1,Хозяин музея ушёл — добыча исчезла,,,src/server/Services/TheftService.luau:609
+596,player,message,,1,экспонат,,,src/server/Services/TheftService.luau:73
+597,player,message,yes,1,Добыча вернулась владельцу (%s),,,src/server/Services/TheftService.luau:740
+598,player,message,,1,Вы ещё в полёте,,,src/server/Services/ThrowService.luau:260
+599,player,message,,4,Ночью трасса закрыта,,,src/server/Services/ThrowService.luau:263; src/server/Services/ThrowService.luau:452; src/server/Services/ThrowService.luau:596; src/server/Services/ThrowService.luau:1007
+600,player,message,,2,Сначала закончите поимку,,,src/server/Services/ThrowService.luau:266; src/server/Services/ThrowService.luau:455
+601,player,message,,2,Руки заняты — сначала отнесите или продайте капсулу,,,src/server/Services/ThrowService.luau:269; src/server/Services/ThrowService.luau:458
+602,player,message,,1,Сейчас не выйдет — вы обездвижены,,,src/server/Services/ThrowService.luau:273
+603,player,message,,2,Встаньте на полосу у края — пушка появится,,,src/server/Services/ThrowService.luau:277; src/server/Services/ThrowService.luau:461
+604,player,message,,2,У края тесно — подождите немного,,,src/server/Services/ThrowService.luau:310; src/server/Services/ThrowService.luau:470
+605,player,message,,1,Вы уже бросаете,,,src/server/Services/ThrowService.luau:446
+606,player,message,,3,Нет такого Ловибума,,,src/server/Services/ThrowService.luau:449; src/shared/CatchRules.luau:113; src/shared/CatchRules.luau:262
+607,player,message,,2,Эта зона ещё не открыта,,,src/server/Services/ThrowService.luau:464; src/server/Services/ThrowService.luau:634
+608,player,message,,2,Нет такого Ловибума — купите в магазине,,,src/server/Services/ThrowService.luau:467; src/server/Services/ThrowService.luau:658
+609,player,message,,1,Руки заняты — бросок отменён,,,src/server/Services/ThrowService.luau:600
+610,player,message,,1,Не удалось выдать капсулу — Ловибум возвращён,,,src/server/Services/ThrowService.luau:704
+611,player,message,,1,В руках нет капсулы на продажу,,,src/server/Services/ThrowService.luau:883
+612,player,message,,1,Учебное существо не продаётся,,,src/server/Services/ThrowService.luau:888
+613,player,message,,1,Такого босса у вас нет,,,src/server/Services/ThrowService.luau:930
+614,player,message,,1,Учебный бой: стойте рядом — удары идут сами,,,src/server/Services/TutorialService.luau:226
+615,player,message,,1,Победа! Несите существо в свой музей и поставьте на постамент,,,src/server/Services/TutorialService.luau:251
+616,player,message,,1,Сначала дождитесь первого дохода с экспоната,,,src/server/Services/TutorialService.luau:418
+617,player,message,,1,обучение: ученик погиб — существо вернётся в руки,,,src/server/Services/TutorialService.luau:427
+618,player,message,,1,Учебное существо вернётся к вам в руки после возрождения,,,src/server/Services/TutorialService.luau:429
+619,player,message,,1,Учебное существо нужно поставить на постамент в музее,,,src/server/Services/TutorialService.luau:431
+620,player,message,,1,Экспонат на месте! Ждём первый доход,,,src/server/Services/TutorialService.luau:482
+621,player,message,,1,Обучение пройдено! Открыт «Магазин» Ловибумов,,,src/server/Services/TutorialService.luau:497
+622,player,message,,1,Хранилище — только для владельца музея,,,src/server/Services/VaultService.luau:108
+623,player,message,,1,Это чужое хранилище,,,src/server/Services/VaultService.luau:125
+624,player,message,,1,Терминал хранилища,,,src/server/Services/VaultService.luau:169
+625,player,message,,1,Центр безопасности,,,src/server/Services/VaultService.luau:173
+626,player,message,,1,Выставить из инвентаря,,,src/server/Util/Prompts.luau:27
+627,player,message,,1,Улучшить гантель,,,src/server/Util/Prompts.luau:33
+628,player,message,,1,В инвентарь,,,src/server/Util/Prompts.luau:39
+629,player,message,,1,Взломать,,,src/server/Util/Prompts.luau:61
+630,player,message,,1,Украсть,,,src/server/Util/Prompts.luau:67
+631,player,message,,1,PvP — только в Судную ночь,,,src/server/Util/PvpRules.luau:45
+632,player,message,,2,Вы оглушены,,,src/server/Util/PvpRules.luau:48; src/server/Util/TheftLedger.luau:95
+633,player,message,,1,У места появления драться нельзя,,,src/server/Util/PvpRules.luau:51
+634,player,message,,1,Перезарядка,,,src/server/Util/PvpRules.luau:54
+635,player,message,,1,Вы уже украли предмет этой ночью,,,src/server/Util/TheftLedger.luau:101
+636,player,message,,1,Этот музей уже потерял предмет этой ночью,,,src/server/Util/TheftLedger.luau:104
+637,player,message,,1,Этот экспонат уже крадут,,,src/server/Util/TheftLedger.luau:107
+638,player,message,,1,Из этого музея уже крадут,,,src/server/Util/TheftLedger.luau:110
+639,player,message,,1,Кража не начата,,,src/server/Util/TheftLedger.luau:141
+640,player,message,,1,Слишком быстро,,,src/server/Util/TheftLedger.luau:147
+641,player,message,,1,Нечего сдавать,,,src/server/Util/TheftLedger.luau:157
+642,player,message,,1,Время доставки вышло,,,src/server/Util/TheftLedger.luau:160
+643,player,message,,1,Красть можно только в Судную ночь,,,src/server/Util/TheftLedger.luau:73
+644,player,message,yes,1,Кража сорвалась — новая попытка через %d с,,,src/server/Util/TheftLedger.luau:78
+645,player,message,,1,Это ваш экспонат,,,src/server/Util/TheftLedger.luau:83
+646,player,message,,1,Стартовое существо защищено от кражи,,,src/server/Util/TheftLedger.luau:89
+647,player,message,,1,Этого экспоната нет на постаменте,,,src/server/Util/TheftLedger.luau:92
+648,player,message,,1,Руки заняты: вор несёт только один предмет,,,src/server/Util/TheftLedger.luau:98
+649,player,message,,2,Нет такого уровня,,,src/shared/CatchRules.luau:110; src/shared/DefenseRules.luau:75
+650,player,message,,1,Бум зоны 1 бесплатный — покупать не нужно,,,src/shared/CatchRules.luau:116
+651,player,message,,1,Ловибумы пока не продаются,,,src/shared/CatchRules.luau:120
+652,player,message,yes,1,Больше %d штук одного вида не поместится,,,src/shared/CatchRules.luau:123
+653,player,message,,4,Не хватает монет,,,src/shared/CatchRules.luau:126; src/shared/DefenseRules.luau:67; src/shared/DefenseRules.luau:81; src/shared/MuseumRules.luau:22
+654,player,message,,1,Поимка уже закончилась,,,src/shared/CatchRules.luau:246
+655,player,message,,1,Броски кончились,,,src/shared/CatchRules.luau:249
+656,player,message,,2,Бросок не засчитан,,,src/shared/CatchRules.luau:252; src/shared/CatchRules.luau:255
+657,player,message,,1,Ловушка,,,src/shared/DefenseRules.luau:16
+658,player,message,,1,Лазер,,,src/shared/DefenseRules.luau:17
+659,player,message,,1,Робот-охранник,,,src/shared/DefenseRules.luau:19
+660,player,message,,1,Капкан,,,src/shared/DefenseRules.luau:20
+661,player,message,,1,Ставить защиту можно только в подготовку к Судной ночи,,,src/shared/DefenseRules.luau:261
+662,player,message,,1,Такое устройство уже стоит — каждого вида только одно,,,src/shared/DefenseRules.luau:264
+663,player,message,yes,1,Больше устройств не поставить: %d из %d,,,src/shared/DefenseRules.luau:271
+664,player,message,yes,1,Это устройство куплено для музея другого уровня — на музей уровня %d купите новое,,,src/shared/DefenseRules.luau:278
+665,player,message,,1,Сначала купите это устройство,,,src/shared/DefenseRules.luau:282
+666,player,message,,1,Неверное место,,,src/shared/DefenseRules.luau:306
+667,player,message,,1,Только на полу своего музея,,,src/shared/DefenseRules.luau:309
+668,player,message,,1,Нельзя загораживать постаменты,,,src/shared/DefenseRules.luau:313
+669,player,message,,1,"Нельзя загораживать ковёр, пьедестал, скамейки и дверь хранилища",,,src/shared/DefenseRules.luau:319
+670,player,message,,1,"Ставьте во двор у главного пьедестала, за ним или у пандусов",,,src/shared/DefenseRules.luau:327
+671,player,message,,1,Нельзя загораживать сундук,,,src/shared/DefenseRules.luau:330
+672,player,message,,1,Слишком близко к другому устройству,,,src/shared/DefenseRules.luau:334
+673,player,message,,2,Нет такого устройства,,,src/shared/DefenseRules.luau:57; src/shared/DefenseRules.luau:258
+674,player,message,,1,Цена ещё не утверждена,,,src/shared/DefenseRules.luau:61
+675,player,message,,1,"Устройство взлома покупают заранее, днём",,,src/shared/DefenseRules.luau:78
+676,player,message,,1,Судная ночь: экспонаты менять нельзя,,,src/shared/GameTime.luau:100
+677,player,message,,1,Воры доносят добычу: экспонаты менять нельзя ещё несколько секунд,,,src/shared/GameTime.luau:102
+678,player,message,,1,Подготовка к Судной ночи: музей улучшать нельзя,,,src/shared/GameTime.luau:113
+679,player,message,,1,Судная ночь: музей улучшать нельзя,,,src/shared/GameTime.luau:116
+680,player,message,,1,Судная ночь только что закончилась: улучшение откроется через несколько секунд,,,src/shared/GameTime.luau:120
+681,player,message,,3,День,,,src/shared/GameTime.luau:28; src/shared/Config/UITokens.luau:163; src/shared/Config/UITokens.luau:396
+682,player,message,,2,Подготовка,,,src/shared/GameTime.luau:29; src/shared/Config/UITokens.luau:164
+683,player,message,,3,Ночь,,,src/shared/GameTime.luau:30; src/shared/Config/UITokens.luau:165; src/shared/Config/UITokens.luau:397
+684,player,message,,2,Судная ночь,,,src/shared/GameTime.luau:31; src/shared/Config/UITokens.luau:166
+685,player,message,,1,Подготовка к Судной ночи: экспонаты менять нельзя,,,src/shared/GameTime.luau:98
+686,player,message,,1,Встань на жёлтую полосу у обрыва,,,src/shared/GuideRules.luau:19
+687,player,message,,1,Выстрели — Бум бесплатный,,,src/shared/GuideRules.luau:20
+688,player,message,,1,Поставь монстра на постамент — ты уже у музея,,,src/shared/GuideRules.luau:21
+689,player,message,,1,Монстр приносит монеты — ждём первый доход…,,,src/shared/GuideRules.luau:22
+690,player,message,,1,"Открой магазин: Ловибум сильнее летит дальше — в новые зоны, где монстры дороже",,,src/shared/GuideRules.luau:23
+691,player,message,,1,Музей уже максимального уровня,,,src/shared/MuseumRules.luau:21
+692,player,message,,1,Уровень музея уже изменился,,,src/shared/MuseumRules.luau:23
+693,player,message,,1,Улучшение музея откроется после обучения,,,src/shared/MuseumRules.luau:24
+694,player,message,,1,Музей ещё загружается,,,src/shared/MuseumRules.luau:25
+695,check,message,,1,uid уже есть на сервере,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:229
+696,check,message,yes,1,нет предмета в Config/Items: ,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:232
+697,check,message,,1,для витрины нужны номер и Part,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:237
+698,check,message,yes,2,витрина %d уже занята,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:240; src/server/Services/ItemRegistry.luau:367
+699,check,message,yes,1,неизвестное place: ,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:247
+700,check,message,,1,нет такого uid,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:269
+701,check,message,,1,переход запрещён,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:274
+702,check,message,,1,не указан вор,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:280
+703,check,message,,1,свой экспонат не крадут,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:283
+704,check,message,yes,3, уже несёт предмет,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:286; src/server/Services/ItemRegistry.luau:295; src/server/Services/ItemRegistry.luau:337
+705,check,message,,1,"несёт не тот, кто снимал",,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:292
+706,check,message,,1,вернуть можно только на свой постамент,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:306
+707,check,message,,1,"сдать добычу может только вор, который её несёт",,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:325
+708,check,message,,1,не указан игрок,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:334
+709,check,message,,1,не указан владелец или витрина,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:352
+710,check,message,,1,выставить можно только в свой музей,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:355
+711,check,message,,1,предмет из чужого хранилища,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:360
+712,check,message,,1,для витрины нужен Part,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:363
+713,check,message,,1,не указан владелец,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:378
+714,check,message,,1,убрать можно только в своё хранилище,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:385
+715,check,message,,1,чужой экспонат,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:388
+716,check,message,,1,переход ещё не реализован (этап 5),,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:390
+717,check,message,,1,переход ещё не реализован,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:396
+718,check,message,,1,на витрине нет экспоната,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:418
+719,check,message,,2,экспонат не на витрине,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:421; src/server/Services/ItemRegistry.luau:446
+720,check,message,,1,целевая витрина занята,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:424
+721,check,message,,1,на одной из витрин нет экспоната,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:443
+722,check,message,,1,на постаменте нет своего экспоната,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:471
+723,check,message,,1,предмета нет в инвентаре владельца,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:478
+724,check,message,,1,для постамента нужен Part,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:482
+725,check,message,,1,сохраняемый предмет нельзя уничтожить,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:507
+726,check,message,,1,выгружать можно только экспонаты,,причина отказа реестра — игроку или в журнал,src/server/Services/ItemRegistry.luau:531
+727,internal,item,,1,A — умеренная,,служебный файл,src/shared/Config/BossAura.luau:230
+728,internal,item,,1,B — мощная (ближе к референсу),,служебный файл,src/shared/Config/BossAura.luau:236
+729,internal,item,,1,C2 — мощная по всему телу (этап C.2),,служебный файл,src/shared/Config/BossAura.luau:242
+730,internal,item,,1,"C3 — мощная и днём, и во сне (этап C.2, замечания владельца)",,служебный файл,src/shared/Config/BossAura.luau:307
+731,internal,item,,1,"Потоки энергии — ленты обвивают тело, лапы, крылья и хвост; разряды между частями",,служебный файл,src/shared/Config/BossAura.luau:514
+732,internal,item,,1,"Магический вихрь — плетёные вихри на теле и кольца бегущей энергии вокруг груди, шеи и хвоста",,служебный файл,src/shared/Config/BossAura.luau:601
+733,internal,item,,1,Энергетический покров — полупрозрачная пелена с прожилками по всему телу и треск разрядов,,служебный файл,src/shared/Config/BossAura.luau:741
+734,internal,item,,1,"RoyalAura — вихри и кольца энергии вокруг всего тела, энергия по орбитам, лёгкий покров, разряды",,служебный файл,src/shared/Config/BossAura.luau:908
+735,internal,item,yes,1,Повтор предмета ,,журнал,src/shared/Config/Items.luau:42
+736,internal,sign,,1,касается земли,,служебный файл,src/client/World/CapturePov.luau:102
+737,internal,sign,,1,кулак,,служебный файл,src/client/World/CapturePov.luau:102
+738,internal,sign,yes,1,Нет Ловибума ,,журнал,src/client/World/LovibumModel.luau:50
+739,internal,sign,,1,CanyonMeshes: меш не загрузился,,журнал,src/server/World/CanyonMeshes.luau:3427
+740,internal,sign,,1,"f0185: 61.3 от левой стены, взгляд 43° к ней, вверх 10°",,служебный файл,src/server/World/CanyonThemes.luau:1009
+741,internal,sign,,1,Свалка I,,служебный файл,src/server/World/CanyonThemes.luau:182
+742,internal,sign,,1,"f0124: ближняя пара столбиков 51.4, следующая 82.9 (у нас 85: зона 48)",,служебный файл,src/server/World/CanyonThemes.luau:376
+743,internal,sign,,1,Свалка II,,служебный файл,src/server/World/CanyonThemes.luau:383
+744,internal,sign,,1,"f0296: FOV 61 (70, если глубина клетки окажется короче, §2.9-1)",,служебный файл,src/server/World/CanyonThemes.luau:611
+745,internal,sign,,1,Свалка III,,служебный файл,src/server/World/CanyonThemes.luau:618
+746,internal,sign,,1,"f0450: 16 от левой стены, взгляд 45° вправо, вверх 10°",,служебный файл,src/server/World/CanyonThemes.luau:747
+747,internal,sign,,1,Свалка IV,,служебный файл,src/server/World/CanyonThemes.luau:754
+748,internal,sign,,1,"f0520: на оси, h 10.6 в, горизонт y 291.5, FOV 65.2",,служебная метка,src/server/World/CanyonZones/Zone10.luau:243
+749,internal,sign,,1,"f0472: по оси, вдоль трассы; сверка линий ev_overview_annotated_f0472.png (подножие r 0.40, кромки A −0.60, B −1.066, C −1.28)",,служебная метка,src/server/World/CanyonZones/Zone11.luau:591
+750,internal,sign,,1,"r0503: 57.3 от правой стены, взгляд 39° к ней, вверх 7.6°, крен −0.7°",,служебная метка,src/server/World/CanyonZones/Zone12.luau:328
+751,internal,sign,,1,"f0328: по оси, горизонт y 286/576, ближняя пара тростей на 45 впереди, следующая на 81; FOV 61 (70, если клетка короче, SPEC §8-1)",,служебная метка,src/server/World/CanyonZones/Zone5.luau:513
+752,internal,sign,,1,"r0205: зонт 11 в, мяч 31, пальма уступа A 31.9",,служебная метка,src/server/World/CanyonZones/Zone6.luau:502
+753,internal,sign,,1,"p0149: дерево T2 в 46.6 н впереди, подсолнух S2 — в 75 н",,служебная метка,src/server/World/CanyonZones/Zone7.luau:285
+754,internal,sign,,1,"f0487: 66.9 от левой стены, взгляд 41.6° к ней, вверх 9.6°",,служебная метка,src/server/World/CanyonZones/Zone8.luau:297
+755,internal,sign,,1,"p0363: 13.7 от левой стены, взгляд 45.7° вправо, вверх 10.6°",,служебная метка,src/server/World/CanyonZones/Zone9.luau:328
+756,internal,sign,yes,1,%s = %.2f у %s,,служебный файл,src/server/World/FaceCheck.luau:129
+757,internal,sign,yes,1,"у (%.1f, %.1f, %.1f), площадь %.2f",,служебный файл,src/server/World/FaceCheck.luau:448
+758,internal,sign,yes,1,Видимых пар совпадающих граней: %d,,служебный файл,src/server/World/FaceCheck.luau:486
+759,internal,sign,yes,1,[HandDumbbell] меши %s не загружены — тренировка без гантели в руке,,журнал,src/server/World/HandDumbbell.luau:63
+760,internal,sign,,1,MapLayout: число участков не совпадает с GameConfig.World.PlotCount,,журнал,src/server/World/MapLayout.luau:51
+761,internal,sign,yes,1,[MeshBuilder] Меш %s не загрузился: %s,,журнал,src/server/World/MeshBuilder.luau:47
+762,internal,sign,yes,1,[MeshBuilder] Нет модели ,,журнал,src/server/World/MeshBuilder.luau:96
+763,internal,sign,,1,[Cannon] меш не загрузился:,,журнал,src/server/World/Models/Cannon.luau:66
+764,internal,sign,yes,1,Canyon: нет растения ,,журнал,src/server/World/Models/Canyon.luau:1197
+765,internal,sign,yes,1,Canyon: в хвосте зоны ,,журнал,src/server/World/Models/Canyon.luau:1576
+766,internal,sign,yes,1, нет яруса ,,журнал,src/server/World/Models/Canyon.luau:1576
+767,internal,sign,yes,4,Canyon: нет темы зоны ,,журнал,src/server/World/Models/Canyon.luau:162; src/server/World/Models/Canyon.luau:450; src/server/World/Models/Canyon.luau:1404; src/server/World/Models/Canyon.luau:1465
+768,internal,sign,,1,DesertCanyon: скала оазиса выше SolidTop,,журнал,src/server/World/Models/DesertCanyon.luau:237
+769,internal,sign,,1,DesertCanyon: твёрдый уступ выше SolidTop,,журнал,src/server/World/Models/DesertCanyon.luau:96
+770,internal,sign,,1,[MuseumB] меш не загрузился:,,журнал,src/server/World/Models/MuseumB.luau:76
+771,internal,sign,,1,[Shops] меш не загрузился:,,журнал,src/server/World/Models/Shops.luau:87
+772,internal,sign,yes,1,Предпросмотр собран: %d частей (бюджет %d),,служебный файл,src/server/World/Preview.luau:64
+773,internal,sign,,1,WorldBuilder: проёмы хранилищ не в одном ряду,,журнал,src/server/World/WorldBuilder.luau:116
+774,internal,ui,yes,1,[AssetLoader] не загрузилось после повторов: %d — %s,,журнал,src/client/Controllers/AssetLoaderController.luau:119
+775,internal,ui,yes,1,"[AssetLoader] материалы %.2f с, важное (%d) %.2f с, остальное (%d) %.2f с",,журнал,src/client/Controllers/AssetLoaderController.luau:243
+776,internal,ui,yes,1,"[CatchController] жест: dx %.2f, dy %.2f, скорость %.2f, длина %.2f, точек %d → %s",,журнал,src/client/Controllers/CatchController.luau:625
+777,internal,ui,,1,бросок,,журнал,src/client/Controllers/CatchController.luau:631
+778,internal,message,,1,меши предметов,,служебный файл,src/server/Main.server.luau:100
+779,internal,message,,1,боссы,,служебный файл,src/server/Main.server.luau:114
+780,internal,message,,1,всё,,служебный файл,src/server/Main.server.luau:128
+781,internal,message,yes,1,"Старт, с от начала: ",,журнал,src/server/Main.server.luau:129
+782,internal,message,yes,1,Карта: %d частей (бюджет %d),,журнал,src/server/Main.server.luau:132
+783,internal,message,yes,1,Карта превышает бюджет: %d > %d частей,,журнал,src/server/Main.server.luau:136
+784,internal,message,,1,Это закрытый тестовый сервер владельца.,,служебный файл,src/server/Main.server.luau:148
+785,internal,message,,1,карта,,служебный файл,src/server/Main.server.luau:93
+786,internal,message,,1,меши музеев,,служебный файл,src/server/Main.server.luau:95
+787,internal,message,yes,1,подписка на объявления не удалась: ,,журнал,src/server/Services/AnnounceService.luau:145
+788,internal,message,yes,1,объявление о боссе на другие серверы не ушло: ,,журнал,src/server/Services/AnnounceService.luau:73
+789,internal,message,yes,1,Бой %s с боссом %d: %s,,журнал,src/server/Services/BattleService.luau:320
+790,internal,message,yes,1,"%s будит босса %d (слот %d): HP %.0f, урон %.1f против HP %.0f, урон %.1f",,журнал,src/server/Services/BattleService.luau:829
+791,internal,message,,1,обновление слотов босса (D37),,причина для журнала,src/server/Services/BossLootService.luau:115
+792,internal,message,yes,1,Босс %d: нет предмета нужной редкости,,журнал,src/server/Services/BossLootService.luau:137
+793,internal,message,,1,Слоты всех боссов обновлены,,журнал,src/server/Services/BossLootService.luau:164
+794,internal,message,,1,лежал без дела (D10),,причина для журнала,src/server/Services/BossLootService.luau:314
+795,internal,message,yes,1,Нет шансов для босса ,,журнал,src/server/Services/BossLootService.luau:60
+796,internal,message,yes,2,Нет шаблона карт Looks/Boss%d_%s,,журнал,src/server/Services/BossService.luau:114; src/server/Services/BossService.luau:208
+797,internal,message,yes,1,Меш части %s не загрузился: %s,,журнал,src/server/Services/BossService.luau:126
+798,internal,message,yes,1,Меш %s не загрузился: %s,,журнал,src/server/Services/BossService.luau:186
+799,internal,message,,1,[BossService] копия босса для показа не собрана:,,журнал,src/server/Services/BossService.luau:402
+800,internal,message,yes,1,Боссов на карте: %d,,журнал,src/server/Services/BossService.luau:478
+801,internal,message,,2,Part уничтожен,,причина для журнала,src/server/Services/CarryService.luau:142; src/server/Services/CarryService.luau:147
+802,internal,message,,1,вор бросил добычу,,причина для журнала,src/server/Services/CarryService.luau:277
+803,internal,message,,1,Part потерян,,причина для журнала,src/server/Services/CarryService.luau:283
+804,internal,message,,1,под игроком пустота,,причина для журнала,src/server/Services/CarryService.luau:289
+805,internal,message,,1,игрок вышел (D3),,причина для журнала,src/server/Services/CarryService.luau:348
+806,internal,message,yes,1,%s: поимка у босса %d закончилась (%s),,журнал,src/server/Services/CatchService.luau:238
+807,internal,message,yes,1,%s ловит %s у босса %d (слот %d)%s,,журнал,src/server/Services/CatchService.luau:389
+808,internal,message,,1, — обучение,,журнал,src/server/Services/CatchService.luau:394
+809,internal,message,yes,1,%s: жест не принят (%s),,журнал,src/server/Services/CatchService.luau:444
+810,internal,message,yes,1,"%s: бросок %s — %s (круг %.2f, промах %.2f, шанс %.0f%%)",,журнал,src/server/Services/CatchService.luau:490
+811,internal,message,yes,1,сторож: ,,журнал,src/server/Services/CatchService.luau:594
+812,internal,message,yes,1,%s: уровень музея %s исправлен на %d,,журнал,src/server/Services/DataService.luau:173
+813,internal,message,yes,1,"%s: в инвентарь с постаментов %d, неизвестных предметов %d",,журнал,src/server/Services/DataService.luau:193
+814,internal,message,yes,1,"%s: миграция v3 → v4, обучение — %s",,журнал,src/server/Services/DataService.luau:207
+815,internal,message,yes,1,%s: обучение D55 выключено — засчитано,,журнал,src/server/Services/DataService.luau:222
+816,internal,message,yes,1,"%s: миграция v4 → v5, устройств защиты привязано к музею уровня %s: %d",,журнал,src/server/Services/DataService.luau:235
+817,internal,message,yes,1,"%s: schema %s, ожидалась %d",,журнал,src/server/Services/DataService.luau:251
+818,internal,message,yes,1,: сессия профиля закончилась во время загрузки,,журнал,src/server/Services/DataService.luau:267
+819,internal,message,yes,1,"Профиль %s загружен, экспонатов: %d",,журнал,src/server/Services/DataService.luau:281
+820,internal,message,yes,1,": профиль не загружен, запись отклонена",,журнал,src/server/Services/DataService.luau:341
+821,internal,message,yes,1,%s: uid %s уже есть в профиле,,журнал,src/server/Services/DataService.luau:346
+822,internal,message,yes,1,%s: витрина %s уже занята в профиле,,журнал,src/server/Services/DataService.luau:352
+823,internal,message,yes,1,%s: uid %s нет в профиле,,журнал,src/server/Services/DataService.luau:366
+824,internal,message,yes,1,%s: витрина %s занята или не указана,,журнал,src/server/Services/DataService.luau:373
+825,internal,message,yes,1,%s: обмен %s ↔ %s невозможен,,журнал,src/server/Services/DataService.luau:391
+826,internal,message,yes,1,%s: замена %s → %s невозможна,,журнал,src/server/Services/DataService.luau:405
+827,internal,message,yes,1,: журнал передач не прочитан — передачи решатся при следующем входе,,журнал,src/server/Services/DataService.luau:522
+828,internal,message,yes,1,"%s: передач по журналу — решено %d, ждут сохранения %d, ждут жертву %d",,журнал,src/server/Services/DataService.luau:542
+829,internal,message,yes,1,%s: передача %s уже закрыта,,журнал,src/server/Services/DataService.luau:641
+830,internal,message,yes,1,передача %s: %s → %s невозможна,,журнал,src/server/Services/DataService.luau:683
+831,internal,message,yes,1,"%s, попытка %d: %s",,журнал,src/server/Services/DataService.luau:77
+832,internal,message,yes,1,такт защиты: ,,журнал,src/server/Services/DefenseService.luau:755
+833,internal,message,yes,1,%s: обучение %s → %s (%s),,журнал,src/server/Services/GuideService.luau:86
+834,internal,message,yes,1,%s: uid %s уже в профиле — отклонено,,журнал,src/server/Services/InventoryService.luau:198
+835,internal,message,yes,1,%s: экспонат %s на постаменте %d не совпадает с профилем,,журнал,src/server/Services/InventoryService.luau:270
+836,internal,message,yes,1,%s: uid %s не в его инвентаре — отклонено,,журнал,src/server/Services/InventoryService.luau:335
+837,internal,message,yes,2,%s: неизвестное действие %s — отклонено,,журнал,src/server/Services/InventoryService.luau:488; src/server/Services/ThrowService.luau:961
+838,internal,message,yes,1,%s: неверный постамент %s — отклонено,,журнал,src/server/Services/InventoryService.luau:530
+839,internal,message,yes,3,Нет предмета в Config/Items: ,,журнал,src/server/Services/ItemRegistry.luau:145; src/server/Util/ItemFactory.luau:449; src/server/Util/ItemFactory.luau:455
+840,internal,message,yes,1,Появился %s (%s),,журнал,src/server/Services/ItemRegistry.luau:153
+841,internal,message,yes,1,Учебное существо %s (%s),,журнал,src/server/Services/ItemRegistry.luau:213
+842,internal,message,yes,1,%s: витрина %d → %d,,журнал,src/server/Services/ItemRegistry.luau:430
+843,internal,message,yes,1,%s ↔ %s: витрины %d ↔ %d,,журнал,src/server/Services/ItemRegistry.luau:451
+844,internal,message,yes,1,постамент %d: %s → %s,,журнал,src/server/Services/ItemRegistry.luau:493
+845,internal,message,yes,1,%s удалён (%s),,журнал,src/server/Services/ItemRegistry.luau:513
+846,internal,message,yes,1,Отказ %s → %s (uid %s): %s,,журнал,src/server/Services/ItemRegistry.luau:78
+847,internal,message,,1,полёт,,служебный файл,src/server/Services/MoveGuard.luau:189
+848,internal,message,yes,1,рывок %.1f ст.,,служебный файл,src/server/Services/MoveGuard.luau:189
+849,internal,message,,1,до переноса,,служебный файл,src/server/Services/MoveGuard.luau:228
+850,internal,message,,1,ушёл из капкана,,служебный файл,src/server/Services/MoveGuard.luau:292
+851,internal,message,yes,1,%s: невозможное перемещение — %s%s,,журнал,src/server/Services/MoveGuard.luau:86
+852,internal,message,,1, (режим логирования),,журнал,src/server/Services/MoveGuard.luau:89
+853,internal,message,yes,1,%s: uid %s уже в профиле — отказ,,журнал,src/server/Services/MuseumService.luau:162
+854,internal,message,yes,1,%s: неизвестный или нечитаемый предмет (uid %s) пропущен,,журнал,src/server/Services/MuseumService.luau:365
+855,internal,message,yes,1,%s: uid %s на несуществующей витрине %s,,журнал,src/server/Services/MuseumService.luau:378
+856,internal,message,yes,1,Музей %s восстановлен на участке %d,,журнал,src/server/Services/MuseumService.luau:400
+857,internal,message,yes,1,"%s: музей %d → %d за %s, мест %d",,журнал,src/server/Services/MuseumUpgradeService.luau:132
+858,internal,message,yes,1,%s: музей уровня %d не перестроен: %s,,журнал,src/server/Services/MuseumUpgradeService.luau:71
+859,internal,message,,1,ночь застала вне Safe Zone (D37),,причина для журнала,src/server/Services/NightService.luau:81
+860,internal,message,yes,1,"Ночь: коридор закрыт, перенесено в Safe Zone: %d",,журнал,src/server/Services/NightService.luau:93
+861,internal,message,yes,1,"выход %s, сохранение: %s",,журнал,src/server/Services/PlayerSession.luau:105
+862,internal,message,yes,1,"выход %s, шаг «%s»: %s",,журнал,src/server/Services/PlayerSession.luau:97
+863,internal,message,yes,1,%s получил участок %d,,журнал,src/server/Services/PlotService.luau:107
+864,internal,message,yes,1,Нет свободного участка для ,,журнал,src/server/Services/PlotService.luau:111
+865,internal,message,yes,1,Участок %d освобождён,,журнал,src/server/Services/PlotService.luau:142
+866,internal,message,yes,1,возврат добычи после нокаута: ,,журнал,src/server/Services/PvpService.luau:224
+867,internal,message,yes,1,%s нокаутирован (%s),,журнал,src/server/Services/PvpService.luau:232
+868,internal,message,yes,1,%s: настройка %s = %s отклонена,,журнал,src/server/Services/SettingsService.luau:43
+869,internal,message,yes,1,%s купил %s ×%d (уровень %d) за %d,,журнал,src/server/Services/ShopService.luau:135
+870,internal,message,yes,1,%s не вернулся на постамент %d,,журнал,src/server/Services/TheftService.luau:116
+871,internal,message,yes,1,передача %s: сохранение жертвы не подтверждено — решит журнал,,журнал,src/server/Services/TheftService.luau:304
+872,internal,message,yes,1,"%s несёт %s: нарушение перемещения записано, кража идёт (режим логирования)",,журнал,src/server/Services/TheftService.luau:346
+873,internal,message,yes,1,"подозрительная доставка %s: %s — %.1f ст. за %.1f с, честно не меньше %.1f с (скорость %.1f, переносы сервером %.1f ст.) — сдача не заблокирована",,журнал,src/server/Services/TheftService.luau:383
+874,internal,message,yes,1,проверка времени доставки: ,,журнал,src/server/Services/TheftService.luau:418
+875,internal,message,yes,1,сдача %s сорвалась: %s,,журнал,src/server/Services/TheftService.luau:422
+876,internal,message,yes,1,%s украл %s у %s,,журнал,src/server/Services/TheftService.luau:516
+877,internal,message,yes,1,"уход владельца, %s: %s — запасная очистка",,журнал,src/server/Services/TheftService.luau:595
+878,internal,message,yes,1,%s: %s уже на сервере (%s) — в инвентарь не поставлен,,журнал,src/server/Services/TheftService.luau:636
+879,internal,message,yes,1,%s: %s не поставлен в инвентарь (реестр отказал),,журнал,src/server/Services/TheftService.luau:656
+880,internal,message,yes,1,%s: передача %s решена во время сессии — %s,,журнал,src/server/Services/TheftService.luau:665
+881,internal,message,yes,1,перепроверка передач: ,,журнал,src/server/Services/TheftService.luau:699
+882,internal,message,yes,1,%s: передач ждут жертву %d — решатся при следующем входе,,журнал,src/server/Services/TheftService.luau:705
+883,internal,message,,1,бросок: капсулу не удалось выдать,,причина для журнала,src/server/Services/ThrowService.luau:693
+884,internal,message,yes,1,"%s: %s ур. %d — %.0f м, зона %d, ступень %d (глубина %.2f, x %.1f, удача ×%.2f), %s «%s»%s%s",,журнал,src/server/Services/ThrowService.luau:747
+885,internal,message,yes,1, — продано за %d,,журнал,src/server/Services/ThrowService.luau:759
+886,internal,message,,1, + БОСС,,журнал,src/server/Services/ThrowService.luau:760
+887,internal,message,,1,продано,,причина для журнала,src/server/Services/ThrowService.luau:895
+888,internal,message,yes,1,"%s, день %d (круг %d), %.0f с",,журнал,src/server/Services/TimeService.luau:50
+889,internal,message,yes,1,%s: обучение → %s,,журнал,src/server/Services/TutorialService.luau:118
+890,internal,message,,1,обучение: в руки — учебное существо,,причина для журнала,src/server/Services/TutorialService.luau:284
+891,internal,message,,2,обучение: не вышло дать в руки,,причина для журнала,src/server/Services/TutorialService.luau:296; src/server/Services/TutorialService.luau:302
+892,internal,message,yes,1,выход: поимка не прервалась: ,,журнал,src/server/Services/TutorialService.luau:403
+893,internal,message,yes,1,"цикл обучения, %s: %s",,журнал,src/server/Services/TutorialService.luau:516
+894,internal,message,yes,1,проверка хранилищ: ,,журнал,src/server/Services/VaultService.luau:200
+895,internal,message,yes,1,[ItemFactory] Меш %s/%s не загрузился: %s,,журнал,src/server/Util/ItemFactory.luau:101
+896,internal,message,yes,1,[ItemFactory] Меш %s не загрузился: %s,,журнал,src/server/Util/ItemFactory.luau:69
+897,internal,message,yes,2,[ItemFactory] Нет шаблона карт Looks/%s (scripts/make_looks.py),,журнал,src/server/Util/ItemFactory.luau:85; src/server/Util/ItemFactory.luau:110
+898,internal,message,,1,PartBuilder: пол музея Б не совпадает с MapLayout.Heights.Floor,,журнал,src/server/Util/PartBuilder.luau:36
+899,internal,message,yes,1,Неизвестное действие подсказки: ,,журнал,src/server/Util/Prompts.luau:76
+900,internal,message,yes,1,Нет позы ,,журнал,src/shared/BossAnim.luau:74
+901,internal,message,yes,1,[LegoMaterial] Нет варианта %s в MaterialService (default.project.json): %s,,журнал,src/shared/LegoMaterial.luau:31
+902,internal,message,,1,Remotes.CreateAll вызывается только на сервере,,журнал,src/shared/Remotes.luau:60
+903,internal,message,yes,1,Неизвестный RemoteEvent: ,,журнал,src/shared/Remotes.luau:72
