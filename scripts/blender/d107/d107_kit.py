@@ -93,6 +93,30 @@ def tris_of(me):
     return sum(len(p.vertices) - 2 for p in me.polygons)
 
 
+# Золотой Легендарный (D100): как scripts/d100_gold_map.py — яркость цвета ключа ложится на лестницу золота; лицо и
+# светящиеся ключи (кристаллы, огонь) остаются своего цвета
+GOLD_RAMP = [(0.0, (58, 34, 8)), (0.3, (138, 88, 18)), (0.55, (214, 156, 36)), (0.78, (250, 208, 88)),
+             (1.0, (255, 246, 206))]
+FACE_KEYS = {"white", "iris", "irisD", "pupil", "shine", "socket", "lash", "mouth", "tongue", "nose", "nostril",
+             "blush"}
+
+
+def goldify(palette):
+    out = {}
+    for key, (hexc, surf, glow) in palette.items():
+        if key in FACE_KEYS or glow > 0:
+            out[key] = (hexc, surf, glow)
+            continue
+        r, g, b_ = (int(hexc[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        lum = 0.2126 * r + 0.7152 * g + 0.0722 * b_
+        for (x0, c0), (x1, c1) in zip(GOLD_RAMP, GOLD_RAMP[1:]):
+            if lum <= x1:
+                t = (lum - x0) / (x1 - x0)
+                out[key] = ("".join(f"{round(c0[i] + (c1[i] - c0[i]) * t):02X}" for i in range(3)), surf, glow)
+                break
+    return out
+
+
 def mesh_object(name, b, mode, palette=None, dark=None):
     """Меш из построителя: материалы по ключам цвета (серый режим — серый, тёмный, перепонка)."""
     bmesh.ops.recalc_face_normals(b.bm, faces=b.bm.faces)
@@ -173,7 +197,10 @@ def render(slug, out, mode="grey"):
     mod.build(b)
     rig = {k: dict(v) for k, v in b.rig.items()}
     keys = sorted(b.keys)
-    ob = mesh_object(slug, b, mode, getattr(mod, "PALETTE", None), getattr(mod, "DARK", None))
+    palette = getattr(mod, "PALETTE", None)
+    if os.environ.get("D107_GOLD") and palette:  # золотой Легендарный (D100) — проверка, что выделяется
+        palette = goldify(palette)
+    ob = mesh_object(slug, b, mode, palette, getattr(mod, "DARK", None))
     tris = tris_of(ob.data)
     if mode == "grey":
         ground()
