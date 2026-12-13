@@ -1231,6 +1231,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   - тесты: `TestPlayer:WasNotified(строка | Loc.Msg)` — ищет и в английском тексте, и по ключу; Lune — по `msg.key`.
 - **Таблица:** `scripts/localization/build_game_csv.py` собирает `src/localization/Game.csv` из `strings_P2.csv`
   (`KEYS` — строка → ключ, `EXTRA` — ключи, которых не было в П2: строки в одинарных кавычках, `Time.DoomIn.*`,
-  `Caps`); `default.project.json` → `LocalizationService.Game`.
+  `Caps`; названия зон «биом + ступень» — сами по `GameConfig.Biomes` и `StageNames`, новый биом попадёт в таблицу
+  сам); `default.project.json` → `LocalizationService.Game` (720 записей: 106 с ключом, 614 без).
 - **Проверка:** `scripts/localization/check_ru.py` (и правило в `check_project.py`) — русская строка игрока в `src`
   допустима, только если в `strings_P2.csv` она служебная (internal / check).

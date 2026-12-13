@@ -687,3 +687,35 @@ Upgrade.Enough,"You have: <font color=""{1}"">{2}</font> — enough",,,"У ва�
 Time.DoomIn.One,Raid Night in {1} days,,,до Судной ночи: {1} день
 Time.DoomIn.Few,Raid Night in {1} days,,,до Судной ночи: {1} дня
 Time.DoomIn.Many,Raid Night in {1} days,,,до Судной ночи: {1} дней
+,Junkyard I,,,Свалка I
+,Junkyard II,,,Свалка II
+,Junkyard III,,,Свалка III
+,Junkyard IV,,,Свалка IV
+,Desert I,,,Пустыня I
+,Desert II,,,Пустыня II
+,Desert III,,,Пустыня III
+,Desert IV,,,Пустыня IV
+,Glacier I,,,Ледник I
+,Glacier II,,,Ледник II
+,Glacier III,,,Ледник III
+,Glacier IV,,,Ледник IV
+,Jungle I,,,Джунгли I
+,Jungle II,,,Джунгли II
+,Jungle III,,,Джунгли III
+,Jungle IV,,,Джунгли IV
+,Bank I,,,Банк I
+,Bank II,,,Банк II
+,Bank III,,,Банк III
+,Bank IV,,,Банк IV
+,Volcano I,,,Вулкан I
+,Volcano II,,,Вулкан II
+,Volcano III,,,Вулкан III
+,Volcano IV,,,Вулкан IV
+,Spaceport I,,,Космопорт I
+,Spaceport II,,,Космопорт II
+,Spaceport III,,,Космопорт III
+,Spaceport IV,,,Космопорт IV
+,Castle I,,,Замок I
+,Castle II,,,Замок II
+,Castle III,,,Замок III
+,Castle IV,,,Замок IV

@@ -13,6 +13,7 @@ ru (наш русский текст — ручной перевод, D105). С�
 
 import csv
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -172,6 +173,28 @@ RU_PICK = {
 }
 
 
+# Названия зон собирает код: биом + ступень («Junkyard II», GameConfig.Zones). В выгрузке П1 их нет или они служебные
+# («Свалка I» — только в CanyonThemes), поэтому строки «биом + ступень» добавляются по переводу биома для всех биомов
+# и ступеней из GameConfig (новый биом — сам попадёт в таблицу).
+GAME_CONFIG = os.path.join(ROOT, "src", "shared", "Config", "GameConfig.luau")
+
+
+def zone_names(plain):
+    code = open(GAME_CONFIG, encoding="utf-8").read()
+    block = re.search(r"^GameConfig\.Biomes = \{(.*?)^\}", code, re.S | re.M)
+    stages = re.search(r"^GameConfig\.StageNames = \{([^}]*)\}", code, re.M)
+    if not block or not stages:
+        raise SystemExit("GameConfig: не найдены Biomes или StageNames")
+    biomes = re.findall(r'^\t\tname = "([^"]+)",', block.group(1), re.M)
+    out = []
+    for biome in biomes:
+        if biome not in plain:
+            raise SystemExit(f"нет перевода биома «{biome}»")
+        for stage in re.findall(r'"([^"]+)"', stages.group(1)):
+            out.append((f"{biome} {stage}", f"{plain[biome]} {stage}"))
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     rows = [r for r in csv.DictReader(open(SRC, encoding="utf-8-sig")) if r["kind"] == "player"]
@@ -197,6 +220,12 @@ def main():
     for key, source, ru in EXTRA:
         keyed[key] = (source, ru)
         order.append(("k", key))
+    for en, ru in zone_names(plain):
+        if en not in plain:
+            plain[en] = ru
+            order.append(("p", en))
+        elif plain[en] != ru:
+            raise SystemExit(f"зона «{en}»: в П2 «{plain[en]}», по биому «{ru}»")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
