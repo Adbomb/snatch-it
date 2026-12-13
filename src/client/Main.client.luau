@@ -27,6 +27,7 @@ require(Controllers:WaitForChild("AnnounceController")).Init() -- D100: «пой
 require(Controllers:WaitForChild("ZoneAtmosphereController")).Init() -- свет по зонам и сияние «Ледника»
 require(Controllers:WaitForChild("DevCanyonController")).Init() -- кадры сравнения каньонов 1–4 (только Studio)
 require(Controllers:WaitForChild("SlotGlowController")).Init() -- D71: пульсация подсветки постаментов
+require(Controllers:WaitForChild("ShopIdleController")).Init() -- D106: дыхание фигурок лавок
 require(Controllers:WaitForChild("OwnerTagController")).Init()
 require(Controllers:WaitForChild("ItemLabelController")).Init()
 require(Controllers:WaitForChild("PvpController")).Init()
