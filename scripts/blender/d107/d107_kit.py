@@ -99,7 +99,7 @@ def tris_of(me):
 # GOLD_KEEP вида — ключи, которые остаются своего цвета (облака кита и т. п.; в игре — в маске, как свечение).
 GOLD_RAMP = [(0.0, (58, 34, 8)), (0.3, (138, 88, 18)), (0.55, (214, 156, 36)), (0.78, (250, 208, 88)),
              (1.0, (255, 246, 206))]
-FACE_KEYS = {"white", "iris", "irisD", "pupil", "shine", "socket", "lash", "mouth", "tongue", "nose", "nostril",
+FACE_KEYS = {"white", "iris", "irisD", "eyeC", "pupil", "shine", "socket", "lash", "mouth", "tongue", "nose", "nostril",
              "blush"}
 
 
