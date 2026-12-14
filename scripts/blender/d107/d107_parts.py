@@ -98,6 +98,9 @@ EYE_STYLE = os.environ.get("D107_EYE", "C")  # выбор владельца 202
 # веко: линия века — доля полувысоты глаза от центра; чуть ниже верха радужки (прикрывает верх, не наполовину)
 EYE_LID = {"A": 0.72, "B": 0.84, "C": 0.93}
 FOCUS_LEN = 20.0  # длина тела пачки (19–21 блок): взгляды сходятся на точке в 1 длину тела перед мордой
+# Выражение лица по редкости особи (владелец 2026-12-14): kind — Обычный и Редкий (глаз C, доброе-азартное);
+# stern — Эпический и Легендарный (глаз охотника H, суровое лицо). Вид читает MOOD для бровей и рта.
+MOOD = os.environ.get("D107_MOOD", "kind")
 
 
 def ngon_pts(c, u, v, r, k=16, sx=1.0, sy=1.0, off=(0.0, 0.0), cut=None):
@@ -141,7 +144,7 @@ def _focus_dir(b, c):
 
 
 def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,
-         keys=None, style=None):
+         keys=None, style=None, brow_mat="socket"):
     """Глаз пачки D107. style (по умолчанию EYE_STYLE):
     - A — скруглённый (16 граней), радужка 82 % высоты (белок только по краям), крупный тёмный зрачок, 2 блика
       (большой и малый) в одном верхнем углу, веко чуть прикрывает верх радужки, взгляд сведён на точку;
@@ -153,12 +156,14 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
     c — центр, n — наружу, r — радиус, side — сторона (+1 — левый бок, +x), sy — овал (в A/B/C 0.95…1.15),
     lid_mat — цвет века (морда), keys — замена ключей цвета. В A/B/C look, iris, pupil, lid, tilt вида не действуют:
     доли, веко и взгляд задаёт стиль."""
-    style = style or EYE_STYLE
+    style = style or ("H" if MOOD == "stern" else EYE_STYLE)
     if style == "v1":
         return _reye_v1(b, c, n, r, side, sy, look, lid, lid_mat, tilt, iris, pupil, keys)
     k = {"socket": "socket", "white": "white", "iris": "iris", "irisD": "irisD", "pupil": "pupil", "shine": "shine",
          "lash": "socket"}
     k.update(keys or {})
+    if style == "H":
+        return _reye_hunter(b, c, n, r, side, sy, lid_mat, k, brow_mat)
     c = Vector(c)
     u, v, n = basis(n)
     scr = -u  # «влево» на кадре: блики у всех глаз в одном верхнем углу
@@ -242,6 +247,87 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
         b.plate(P(0.285, [(bx0, cut - 0.03), (bx0 + out * r * 0.2, cut - r * 0.01), (bx0, cut + 0.03)]), t=0.04,
                 mat=k["lash"])
         # нижней черты Сфинкса нет: её даёт тёмная обводка глаза, а отдельная планка в 3/4 торчала за морду
+
+
+def _above_line(poly, a, s, o):
+    """Часть многоугольника (2D) выше косой линии y = a + s·(x·o): o — знак «наружу от носа» по оси x."""
+    def f(p):
+        return p[1] - (a + s * p[0] * o)
+
+    out = []
+    for j in range(len(poly)):
+        p, q = poly[j], poly[(j + 1) % len(poly)]
+        if f(p) >= 0:
+            out.append(p)
+        if f(p) * f(q) < 0:
+            t = f(p) / (f(p) - f(q))
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def _reye_hunter(b, c, n, r, side, sy, lid_mat, k, brow_mat="socket"):
+    """Глаз охотника — Эпический и Легендарный (владелец 2026-12-14: «другое лицо, более суровое, hunter глаза»).
+    Миндаль с приподнятым наружным углом; прямое веко срезом вниз к носу прикрывает верх радужки — сосредоточенный
+    взгляд хищника (веко прямое и косое, не тяжёлое круглое — не сонный); крупная радужка с тёмным низом,
+    зрачок — вертикальная щель, острый квадратный блик и малый под краем века; взгляд сведён на ту же точку, что у C.
+    Нижнее веко чуть поднято (прищур сосредоточенности), бровь — клин «галочкой» к носу (brow_mat; None — без брови:
+    вид рисует свою суровую бровь сам). Добрые брови вида в настроении stern не рисуются."""
+    c = Vector(c)
+    u, v, n = basis(n)
+    b.eyes.append((c.copy(), b.part))
+    d = _focus_dir(b, c)
+    o = 1.0 if (u.x * side) > 0 else -1.0  # наружу от носа по оси u
+    sy = min(max(sy, 0.95), 1.15)
+    W, H = r * 1.22, r * sy * 0.8
+
+    def alm(s):  # миндаль: внутренний угол ниже, наружный выше и острее
+        pts = ((-1.0, -0.08), (-0.66, 0.56), (0.1, 0.88), (0.74, 0.8), (1.0, 0.36), (0.74, -0.46), (0.06, -0.84),
+               (-0.6, -0.64))
+        return [(o * x * W * s, y * H * s) for x, y in pts]
+
+    def P(dz, pts2):
+        return [c + n * dz + u * x + v * y for x, y in pts2]
+
+    b.plate(P(0.0, alm(1.13)), t=0.12, mat=k["socket"])  # обводка
+    b.plate(P(0.06, alm(1.0)), t=0.1, mat=k["white"])  # белок
+    hi = H * 0.86
+    span = max(W - hi, 0.0) * 0.3  # сведение слабее, чем у C: радужка у носа уходила под косое веко
+    off = (d.dot(u) * span, H * 0.08)
+    ox, oy = off
+    b.plate(P(0.11, _shape2(hi, off=off)), t=0.08, mat=k["irisD"])  # радужка: тёмный низ толще
+    b.plate(P(0.14, _shape2(hi * 0.8, off=(ox, oy + hi * 0.14))), t=0.07, mat=k["iris"])
+    w = hi * 0.2  # зрачок — вертикальная щель
+    b.plate(P(0.17, [(ox, oy - hi * 0.8), (ox + w, oy - hi * 0.3), (ox + w, oy + hi * 0.34), (ox, oy + hi * 0.86),
+                     (ox - w, oy + hi * 0.34), (ox - w, oy - hi * 0.3)]), t=0.06, mat=k["pupil"])
+    # веко: прямой косой срез, у носа ниже (0.24 H), снаружи выше (0.8 H) — веки и брови сходятся к носу
+    # «галочкой»; почти горизонтальное веко (наклон 6°) читалось сонным, а не суровым
+    a, s = H * 0.52, (H * 0.28) / W
+    lidp = _above_line(alm(1.15), a, s, o)
+    if len(lidp) >= 3:
+        b.plate(P(0.2, lidp), t=0.12, mat=lid_mat)
+    # нижнее веко — чуть поднято, поднимается к наружному углу (прищур охотника, а не испуг)
+    low = [(px, py) for px, py in _above_line([(x, -y) for x, y in alm(1.15)], H * 0.6, H * 0.12 / W, o)]
+    low = [(px, -py) for px, py in low]
+    if len(low) >= 3:
+        b.plate(P(0.2, low), t=0.1, mat=lid_mat)
+    # блики — под краем века, в одном верхнем углу кадра у обоих глаз
+    sx_ = -1.0  # «влево на кадре» по оси u (как в C)
+    for x, y, ww in ((ox + sx_ * hi * 0.36, oy + hi * 0.02, hi * 0.17), (ox + sx_ * hi * 0.04, oy - hi * 0.28, hi * 0.08)):
+        if y + ww < a + s * x * o - 0.02:
+            b.plate(P(0.21, [(x - ww, y - ww), (x + ww, y - ww), (x + ww, y + ww), (x - ww, y + ww)]), t=0.05,
+                    mat=k["shine"])
+    # край века — чёткая тёмная линия с коротким хвостом наружу-вверх
+    x0, x1 = -W * 1.02, W * 1.08
+    y0, y1 = a + s * x0, a + s * x1
+    e = 0.045
+    b.plate(P(0.285, [(o * x0, y0 - e), (o * x1, y1 - e), (o * (x1 + r * 0.22), y1 + r * 0.1), (o * x1, y1 + e),
+                      (o * x0, y0 + e)]), t=0.05, mat=k["lash"])
+    if brow_mat:
+        # суровая бровь: клин над веком, толстый и низкий у носа, тоньше и выше снаружи — «галочка» к носу
+        xi, xo_ = -W * 1.18, W * 1.16
+        yi, yo = a + s * xi + H * 0.04, a + s * xo_ + H * 0.3  # низ брови: у носа прижат к веку
+        b.plate(P(0.32, [(o * xi, yi), (o * xo_, yo), (o * (xo_ + W * 0.06), yo + H * 0.22),
+                         (o * (xi + W * 0.1), yi + H * 0.46)]), t=0.24, mat=brow_mat)
 
 
 def _reye_v1(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,

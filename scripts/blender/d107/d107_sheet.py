@@ -115,7 +115,7 @@ def sheet_one(slug, mode):
     meta, checks = literals(slug)
     rdir = os.path.join(OUT, slug, mode)
     info = json.load(open(os.path.join(rdir, "info.json"), encoding="utf-8"))
-    img = Image.new("RGB", (W, 2300), BG)
+    img = Image.new("RGB", (W, 2800), BG)
     d = ImageDraw.Draw(img)
     stage = "болванка (серая)" if mode == "grey" else "цвет и D39"
     d.text((30, 22), f"#{meta.get('num', 0):02d}  {meta.get('en', slug)} / {meta.get('ru', '')}", fill=INK,
@@ -161,19 +161,40 @@ def sheet_one(slug, mode):
         cell(img, d, flat(p) if os.path.exists(p) else None, 30 + i * (pw + 10), y, pw, 540, lab)
     sx = 30 + 2 * (pw + 10)
     sw = (W - 30 - sx - 10) // 2
-    for i, (v, lab) in enumerate((("face_front", "лицо спереди"), ("face_q34", "лицо 3/4"), ("top", "сверху"))):
-        p = os.path.join(rdir, v + ".png")
+    sdir = os.path.join(OUT, slug, "stern")  # суровое лицо Эпического и Легендарного (D108), если отрендерено
+    stern = mode == "color" and os.path.exists(os.path.join(sdir, "face_front.png"))
+    faces = ((rdir, "face_front", "лицо спереди"), (rdir, "face_q34", "лицо 3/4"), (rdir, "top", "сверху"))
+    if stern:
+        faces = ((rdir, "face_front", "Обычный и Редкий"), (sdir, "face_front", "Эпический и Легендарный"),
+                 (rdir, "face_q34", "доброе, 3/4"), (sdir, "face_q34", "суровое, 3/4"))
+    for i, (fd, v, lab) in enumerate(faces):
+        p = os.path.join(fd, v + ".png")
         xx = sx + (i % 2) * (sw + 10)
         yy = y + (i // 2) * 275
         cell(img, d, flat(p) if os.path.exists(p) else None, xx, yy, sw, 265, lab)
-    d.text((sx + sw + 20, y + 290), f"Части скелета: {len(info.get('parts', []))}", fill=DIM, font=font(20))
-    pl = wrap(d, ", ".join(info.get("parts", [])), font(18), sw - 20)
-    for j, ln in enumerate(pl[:9]):
-        d.text((sx + sw + 20, y + 320 + j * 24), ln, fill=DIM, font=font(18))
+    if not stern:
+        d.text((sx + sw + 20, y + 290), f"Части скелета: {len(info.get('parts', []))}", fill=DIM, font=font(20))
+        pl = wrap(d, ", ".join(info.get("parts", [])), font(18), sw - 20)
+        for j, ln in enumerate(pl[:9]):
+            d.text((sx + sw + 20, y + 320 + j * 24), ln, fill=DIM, font=font(18))
     y += 556
+    if stern:
+        gdir = os.path.join(OUT, slug, "gold")
+        d.text((30, y), "Эпический и Легендарный — суровое лицо, глаз охотника (D108); Легендарный — золото (D100)",
+               fill=INK, font=font(26, True))
+        y += 38
+        row = ((sdir, "q34", "Эпический, 3/4"), (gdir, "q34", "Легендарный (золото), 3/4"), (rdir, "top", "сверху"))
+        for i, (fd, v, lab) in enumerate(row):
+            p = os.path.join(fd, v + ".png")
+            cell(img, d, flat(p) if os.path.exists(p) else None, 30 + i * (cw + 10), y, cw, 430, lab)
+        px = 30 + 3 * (cw + 10)
+        d.text((px + 10, y + 10), f"Части скелета: {len(info.get('parts', []))}", fill=DIM, font=font(20))
+        for j, ln in enumerate(wrap(d, ", ".join(info.get("parts", [])), font(18), cw - 20)[:14]):
+            d.text((px + 10, y + 40 + j * 24), ln, fill=DIM, font=font(18))
+        y += 446
     # поправки к развороту и чек-лист
     col_w = (W - 90) // 3
-    d.text((30, y), "Поправки к референсу (D107_REFS §3, §9, §11, §12)", fill=INK, font=font(24, True))
+    d.text((30, y), "Поправки к референсу (D107_REFS §3, §9, §11–§13)", fill=INK, font=font(24, True))
     yy = y + 36
     f = font(19)
     for ch in meta.get("changes", []):
