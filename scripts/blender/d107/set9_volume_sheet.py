@@ -39,7 +39,8 @@ def label(im, text):
     return im
 
 
-def sheet(cr):
+def sheet(cr, sub="vol"):
+    """sub — папка рендеров вида: vol (серые объёмы, set9_volume_blend) или sculpt (лепка в Blender, set9_sculpt)."""
     slug = cr["slug"]
     ref = Image.open(REF).convert("RGB")
     top, mid, ious = [], [], []
@@ -48,7 +49,7 @@ def sheet(cr):
         size = ((x1 - x0) * UP, (y1 - y0) * UP)
         rc = ref.crop((x0, y0, x1, y1)).resize(size, Image.LANCZOS)
         rm = M.ref_mask(slug, v).resize(size, Image.NEAREST)
-        our = Image.open(os.path.join(OUT, slug, "vol", v + ".png")).convert("RGBA")
+        our = Image.open(os.path.join(OUT, slug, sub, v + ".png")).convert("RGBA")
         om = our.split()[3].point(lambda a: 255 if a > 128 else 0)
         a, bm = np.asarray(rm) > 0, np.asarray(om) > 0
         ious.append((v, (a & bm).sum() / max((a | bm).sum(), 1)))
@@ -61,15 +62,16 @@ def sheet(cr):
         mid.append(label(bg, NAMES[v] + ": наш объём + контур листа"))
     x0, y0, x1, y1 = cr["views"]["q34"]["box"]
     q = ref.crop((x0, y0, x1, y1)).resize(((x1 - x0) * 3, (y1 - y0) * 3), Image.LANCZOS)
-    oq = Image.open(os.path.join(OUT, slug, "vol", "q34.png")).convert("RGB")
+    oq = Image.open(os.path.join(OUT, slug, sub, "q34.png")).convert("RGB")
     oq = oq.resize((round(oq.width * q.height / oq.height), q.height), Image.LANCZOS)
-    bot = [label(q, "3/4: лист"), label(oq, "3/4: наш серый объём")]
+    bot = [label(q, "3/4: лист"), label(oq, "3/4: наш " + ("серый объём" if sub == "vol" else "лепка в Blender"))]
     rows = [top, mid, bot]
     W = max(sum(p.width for p in r) + 20 * (len(r) - 1) for r in rows) + 40
     H = 70 + sum(max(p.height for p in r) for r in rows) + 20 * len(rows)
     out = Image.new("RGB", (W, H), (18, 22, 30))
     d = ImageDraw.Draw(out)
-    d.text((20, 18), cr["title"] + " — серые объёмы на скелете", fill=(255, 255, 255),
+    what = " — серые объёмы на скелете" if sub == "vol" else " — лепка в Blender на скелете"
+    d.text((20, 18), cr["title"] + what, fill=(255, 255, 255),
            font=ImageFont.truetype(FONT, 32))
     y = 70
     for r in rows:
@@ -78,13 +80,19 @@ def sheet(cr):
             out.paste(p, (x, y))
             x += p.width + 20
         y += max(p.height for p in r) + 20
-    path = os.path.join(OUT, slug, "volumes.png")
+    path = os.path.join(OUT, slug, "volumes.png" if sub == "vol" else sub + ".png")
     out.save(path)
     print("VOL_SHEET", path, out.size, " ".join(f"{v} {i:.2f}" for v, i in ious))
 
 
 if __name__ == "__main__":
-    want = set(sys.argv[1:])
+    args = sys.argv[1:]
+    sub = "vol"
+    if "--sub" in args:
+        i = args.index("--sub")
+        sub = args[i + 1]
+        del args[i:i + 2]
+    want = set(args)
     for cr in S.CREATURES:
         if not want or cr["slug"] in want:
-            sheet(cr)
+            sheet(cr, sub)
