@@ -43,11 +43,12 @@ EYE = "5CD2F4"
 PALETTE = {
     "body": pal("F2F6FA", "ring"),  # тело под шерстью — белое, кольца D39
     "fur": pal("FFFFFF", "block"),  # верхний ярус и шапка
-    "fur2": pal("D9E4EF", "block"),  # средний ярус, шерсть лап
-    "fur3": pal("B3C4D7", "block"),  # подол — голубоватая тень листа
+    "fur2": pal("C8D5E3", "block"),  # средний ярус, шерсть лап — светлый серо-голубой
+    "fur3": pal("9EB0C6", "block"),  # подол — серо-голубой, как нижняя шерсть листа
     "skin": pal(SKIN, "ring"),  # морда, хобот, уши, хвост — серо-голубая кожа
     "skinD": pal("8E9FB4", "flat"),  # складки хобота
     "earIn": pal("7F90A8", "flat"),  # середина уха
+    "earRim": pal("D3DDE8", "flat"),  # светлый ободок уха (лист)
     "leg": pal("6A7788", "ring"),  # лапы ниже шерсти — серо-синий сланец (на 3/4 листа светлее свотча 434A54)
     "nail": pal("E6EDF3", "block"),
     "tusk": pal("C4F1FB", "flat", 0.12),  # бивни — светлый лёд
@@ -123,14 +124,17 @@ def top_at(y, x):
 
 
 def hem_z(y):
-    """Низ подола по замеру листа сбоку: над передними лапами ≈ 5.3, середина живота ≈ 3.9, к крупу ≈ 4.8."""
+    """Низ подола по замеру листа сбоку: над передними лапами ≈ 5.3, середина живота ≈ 3.9; к груди и к крупу
+    подол поднимается (лист: силуэт круглый, без углов коробки)."""
     if y < -5.0:
-        return 5.3
+        return 5.3 + (-5.0 - y) * 0.6
     if y < -1.0:
         return 5.3 - (y + 5.0) / 4.0 * 1.4
     if y < 4.0:
         return 3.9
-    return 3.9 + (y - 4.0) / 5.5 * 0.9
+    if y < 6.5:
+        return 3.9 + (y - 4.0) / 2.5 * 0.5
+    return 4.4 + (y - 6.5) ** 1.6 * 0.5
 
 
 def jit(i, k=0):
@@ -256,11 +260,11 @@ def prism(b, base, axis, r, h, tip, key, turn=0.0, skew=0.0):
 
 
 def tufts(b, pts, key, w=0.9, d=0.5):
-    """Пряди-шипы (как у Йети): pts — (основание, острие)."""
-    for base, tip in pts:
+    """Пряди-шипы (как у Йети): pts — (основание, острие); key — ключ цвета или список ключей на прядь."""
+    for i, (base, tip) in enumerate(pts):
         ax = (Vector(tip) - Vector(base)).normalized()
         ref = V(0, 0, 1) if abs(ax.z) < 0.8 else V(0, 1, 0)
-        b.spike(base, tip, w, d, mat=key, uref=ref.cross(ax))
+        b.spike(base, tip, w, d, mat=key if isinstance(key, str) else key[i], uref=ref.cross(ax))
 
 
 def chain(b, pts, radii, key, n=8, k=3, fold=None, ext=0.06):
@@ -288,9 +292,19 @@ def build_body(b):
          n=12, p=2.2, axis=(0, 1, 0))
     for sd, _ in SIDES:
         # верхний ярус — накидка с хребта на бок; средний; подол висит до замера листа
-        coat(b, sd, -6.1, 8.8, 16, 72, "fur", 2.7, g=(-0.5, 0.15, 0.75), step=1.75, seed=1)
-        coat(b, sd, -6.4, 9.3, 62, 108, "fur2", 2.9, g=(-0.45, 0.35, 0.95), step=1.6, seed=2)
-        coat(b, sd, -6.6, 9.6, 98, 146, "fur3", 2.6, g=(-0.4, 0.45, 1.05), step=1.45, seed=3, hang=hem_z)
+        # ярусы ступенями: верхний дальше вперёд и назад, нижний короче — углы силуэта круглые, не коробка
+        coat(b, sd, -5.6, 9.7, 16, 72, "fur", 2.7, g=(-0.5, 0.1, 0.55), step=1.75, seed=1)
+        coat(b, sd, -5.3, 9.2, 62, 108, "fur2", 2.9, g=(-0.45, 0.2, 0.7), step=1.6, seed=2)
+        coat(b, sd, -4.9, 8.6, 98, 146, "fur3", 2.6, g=(-0.4, 0.3, 0.8), step=1.45, seed=3, hang=hem_z)
+        # шерсть плеч перед ярусами, за ухом: пряди вниз-назад (иначе перед ярусов — голая стенка)
+        sh_keys = ("fur", "fur", "fur2", "fur3")
+        tufts(b, [(sec_pt(y, th, sd, -0.35),
+                   sec_pt(y, th, sd, 0.3) + V(0, 0.9, -2.1 - 0.5 * jit(k, 13)))
+                  for k, (y, th) in enumerate((y, th) for y in (-7.3, -6.3) for th in (28, 55, 82, 108))],
+              [sh_keys[k % 4] for k in range(8)], w=1.4, d=0.6)
+        # шерсть груди сбоку — перед передней лапой, под ухом: пряди вниз
+        tufts(b, [(sec_pt(y, 118, sd, -0.2), sec_pt(y, 118, sd, 0.35) + V(0, -0.15, -2.3 - 0.6 * jit(k, 12)))
+                  for k, y in enumerate((-7.5, -6.8, -6.1))], "fur3", w=1.2, d=0.6)
     # грудь: два ряда прядей под шеей, круп — пряди вниз-назад
     tufts(b, [(V(x, -8.0, 9.4), V(x * 1.2, -8.9, 6.7 - 0.5 * jit(i, 4))) for i, x in
               enumerate((-2.6, -1.3, 0.0, 1.3, 2.6))], "fur3", w=1.25, d=0.7)
@@ -302,12 +316,10 @@ def build_body(b):
 
 def build_crystals(b):
     """Друза по хребту (выше всего посередине), ряды по бокам ниже и с наклоном наружу."""
-    D = [(-5.8, 0, 0, -18, 1.0, 2.6), (-3.7, 0.3, 0, -9, 1.25, 3.3), (-1.5, -0.3, 0, -4, 1.15, 3.0),
-         (0.6, 0, 0, 0, 1.45, 2.9), (2.8, 0.3, 0, 8, 1.3, 3.3), (4.8, 0, 0, 15, 1.0, 2.4), (6.4, 0, 0, 22, 0.75, 1.6)]
+    D = [(-4.4, 0, 0, -16, 1.25, 2.5), (-1.5, 0.2, 0, -5, 1.45, 2.85), (1.2, -0.2, 0, 3, 1.65, 3.0),
+         (3.9, 0.1, 0, 13, 1.35, 2.5), (6.3, 0, 0, 24, 0.95, 1.6)]
     for sd, _ in SIDES:
-        D += [(-4.7, sd * 1.6, 30, -12, 0.85, 2.0), (-2.5, sd * 1.9, 26, -5, 1.0, 2.5),
-              (-0.3, sd * 1.8, 22, 0, 1.05, 2.8), (1.9, sd * 1.9, 24, 5, 1.0, 2.6), (3.9, sd * 1.6, 28, 11, 0.8, 2.0),
-              (5.6, sd * 1.3, 34, 16, 0.6, 1.4)]
+        D += [(-3.0, sd * 2.0, 30, -9, 1.05, 2.0), (-0.1, sd * 2.3, 27, 0, 1.2, 2.3), (2.7, sd * 2.1, 31, 9, 1.0, 1.9)]
     for i, (y, x, ox, oy, r, h) in enumerate(D):
         base = V(x, y, top_at(y, x) - 0.9)
         a, c = math.radians(ox), math.radians(oy)
@@ -332,7 +344,7 @@ def build_head(b):
              (V(0, -9.35, 14.9), 2.95, 2.35), (V(0, -9.4, 15.55), 2.0, 1.7), (V(0, -9.45, 15.95), 0.9, 0.85)],
          "fur", n=n, p=P_H)
     spikes = []
-    for i, a in enumerate((-150, -115, -80, -45, 45, 80, 115, 150)):
+    for i, a in enumerate((-160, -125, -90, 90, 125, 160)):
         r = math.radians(a)
         d = V(math.sin(r), math.cos(r) * 0.8, 0)  # вокруг макушки, спереди (a = ±180) — венец
         base = V(0, -9.35, 15.1) + d * 1.7
@@ -351,25 +363,27 @@ def build_head(b):
             e2 = -e2
         bx, by = (B - A).dot(e1), (B - A).dot(e2)
         cx, cy = (C - A).dot(e1), (C - A).dot(e2)
-        key2 = [(-0.4, 0.2), (bx * 0.42, 1.0), (bx * 0.9, by + 0.55), (bx + 0.35, (by + cy) * 0.45),
-                (cx + 0.25, cy * 0.92), (cx * 0.55, cy - 0.35), (-0.2, cy * 0.62), (-0.55, cy * 0.25)]
+        key2 = [(-0.4, 0.35), (bx * 0.42, 1.25), (bx * 0.95, by + 0.8), (bx + 0.75, (by + cy) * 0.42),
+                (cx + 0.6, cy * 0.95), (cx * 0.5, cy - 0.55), (-0.25, cy * 0.62), (-0.55, cy * 0.25)]
         pts = catmull(key2 + [key2[0]], 3)[:-1]
         P = [A + e1 * x + e2 * y for x, y in (p[:2] for p in pts)]
-        b.plate(P, t=0.36, mat="skin")
         ctr = sum(P, Vector()) / len(P)
-        b.plate([ctr + (p - ctr) * 0.7 + nrm * 0.2 for p in P], t=0.12, mat="earIn")
+        b.plate([ctr + (p - ctr) * 1.08 - nrm * 0.12 for p in P], t=0.3, mat="earRim")  # светлый ободок
+        b.plate(P, t=0.36, mat="skin")
+        b.plate([ctr + (p - ctr) * 0.68 + nrm * 0.2 for p in P], t=0.12, mat="earIn")
     # глаза — фэнтези-глаз пачки под белой бровью
     for sd, _ in SIDES:
         n_ = V(sd * 0.58, -1, 0.06).normalized()
         c = head_pt(12.05, sd * 2.1)
         reye(b, c + n_ * 0.02, n_, 0.55, side=sd, sy=1.0, lid_mat="skin", brow_mat="fur")
-    # ледяной венец на макушке
-    prism(b, V(0, -9.8, 15.0), (J["crown"] + V(0, -0.4, 0.8)) - V(0, -9.8, 15.0), 0.6, 1.5, 0.75, "ice", turn=10)
-    for sd, t in SIDES:
-        base = V(sd * 1.05, -9.65, 14.85)
-        prism(b, base, J["crownS_" + t] + V(sd * 0.35, -0.3, 0.6) - base, 0.46, 0.95, 0.6, "ice", turn=25)
-        base = V(sd * 1.9, -9.4, 14.4)
-        prism(b, base, V(sd * 2.9, -9.6, 15.4) - base, 0.34, 0.6, 0.45, "iceD", turn=40)
+    # ледяной венец — диадема над лбом (лист): в середине самый высокий, к бокам ниже и веером наружу
+    for k, (r, h, tip) in ((0, (0.62, 1.35, 0.75)), (1, (0.48, 1.05, 0.55)), (2, (0.38, 0.8, 0.48)),
+                           (3, (0.3, 0.5, 0.36))):
+        for sd in ((1,) if k == 0 else (1, -1)):
+            phi = math.radians(sd * k * 27)
+            base = V(2.45 * math.sin(phi), -9.4 - 1.95 * math.cos(phi), 15.2 - 0.32 * k)
+            ax = V(math.sin(math.radians(sd * k * 19)), -0.28, math.cos(math.radians(k * 19)))
+            prism(b, base, ax, r, h, tip, "ice" if k % 2 == 0 else "iceD", turn=10 + 15 * k)
 
 
 def build_trunk_tusks(b):
@@ -431,12 +445,15 @@ def foot(b, w, f):
 def build_tail(b):
     b.seg("Tail", "Body", tuple(J["tail0"]), "tail", "tail")
     pts = [J["pel"] + V(0, 1.6, 0.2), J["tail0"], J["tail1"], J["tail2"], J["tail3"]]
-    path = chain(b, pts, [0.8, 0.62, 0.5, 0.42, 0.34], "skin", n=8, k=2)
+    path = chain(b, pts, [1.0, 0.78, 0.58, 0.45, 0.36], "skin", n=8, k=2)
     t3 = path[-1]
-    for k in range(5):
-        a = 2 * math.pi * k / 5
-        d = V(math.cos(a) * 0.5, 0.35 + math.sin(a) * 0.5, -1)
-        prism(b, t3 + V(0, 0, 0.15), d, 0.24, 0.55, 0.45, "ice" if k % 2 else "iceD", turn=12 * k)
+    ax = (path[-1] - path[-3]).normalized()
+    tufts(b, [(t3 - ax * 0.4, t3 + (ax + V(math.cos(a) * 0.6, math.sin(a) * 0.6, 0)).normalized() * 1.6)
+              for a in (2 * math.pi * k / 6 for k in range(6))], "fur2", w=0.75, d=0.45)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.5
+        d = ax + V(math.cos(a) * 0.35, math.sin(a) * 0.35, 0)
+        prism(b, t3 + ax * 0.2, d, 0.3, 0.85, 0.5, "ice" if k % 2 else "iceD", turn=12 * k)
 
 
 def build(b):
