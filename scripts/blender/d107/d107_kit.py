@@ -94,21 +94,31 @@ def tris_of(me):
 
 
 # Золотой Легендарный (D100): как scripts/d100_gold_map.py — яркость цвета ключа ложится на лестницу золота; лицо и
-# светящиеся ключи (кристаллы, огонь) остаются своего цвета
+# светящиеся ключи (кристаллы, огонь) остаются своего цвета. Яркость растягивается по ключам вида (в игре — по
+# пикселям карты, 2–98 %): без растяжки тёмные виды (сланец, сова) выходили коричневой бронзой, а не золотом.
+# GOLD_KEEP вида — ключи, которые остаются своего цвета (облака кита и т. п.; в игре — в маске, как свечение).
 GOLD_RAMP = [(0.0, (58, 34, 8)), (0.3, (138, 88, 18)), (0.55, (214, 156, 36)), (0.78, (250, 208, 88)),
              (1.0, (255, 246, 206))]
 FACE_KEYS = {"white", "iris", "irisD", "pupil", "shine", "socket", "lash", "mouth", "tongue", "nose", "nostril",
              "blush"}
 
 
-def goldify(palette):
+def goldify(palette, keep=()):
+    def lum_of(hexc):
+        r, g, b_ = (int(hexc[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b_
+
+    keep = set(keep)
+    gold_keys = [k for k, (h, s, gl) in palette.items() if k not in FACE_KEYS and k not in keep and gl <= 0]
+    lums = [lum_of(palette[k][0]) for k in gold_keys] or [0.0, 1.0]
+    lo, hi = min(lums), max(lums)
     out = {}
     for key, (hexc, surf, glow) in palette.items():
-        if key in FACE_KEYS or glow > 0:
+        if key not in gold_keys:
             out[key] = (hexc, surf, glow)
             continue
-        r, g, b_ = (int(hexc[i:i + 2], 16) / 255 for i in (0, 2, 4))
-        lum = 0.2126 * r + 0.7152 * g + 0.0722 * b_
+        s = (lum_of(hexc) - lo) / max(1e-3, hi - lo)
+        lum = 0.3 + 0.66 * s ** 0.9  # тёмная бронза — только у самых тёмных деталей, тело — золото
         for (x0, c0), (x1, c1) in zip(GOLD_RAMP, GOLD_RAMP[1:]):
             if lum <= x1:
                 t = (lum - x0) / (x1 - x0)
@@ -204,7 +214,7 @@ def render(slug, out, mode="grey"):
     keys = sorted(b.keys)
     palette = getattr(mod, "PALETTE", None)
     if os.environ.get("D107_GOLD") and palette:  # золотой Легендарный (D100) — проверка, что выделяется
-        palette = goldify(palette)
+        palette = goldify(palette, getattr(mod, "GOLD_KEEP", ()))
     ob = mesh_object(slug, b, mode, palette, getattr(mod, "DARK", None))
     tris = tris_of(ob.data)
     if mode == "grey":
