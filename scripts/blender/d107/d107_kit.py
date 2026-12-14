@@ -97,6 +97,7 @@ def tris_of(me):
 # светящиеся ключи (кристаллы, огонь) остаются своего цвета. Яркость растягивается по ключам вида (в игре — по
 # пикселям карты, 2–98 %): без растяжки тёмные виды (сланец, сова) выходили коричневой бронзой, а не золотом.
 # GOLD_KEEP вида — ключи, которые остаются своего цвета (облака кита и т. п.; в игре — в маске, как свечение).
+# GOLD_SWAP вида — {ключ: цвет} для золотой версии (звёзды оленя тёплым светом, а не белыми пятнами «лани»).
 GOLD_RAMP = [(0.0, (58, 34, 8)), (0.3, (138, 88, 18)), (0.55, (214, 156, 36)), (0.78, (250, 208, 88)),
              (1.0, (255, 246, 206))]
 FACE_KEYS = {"white", "iris", "irisD", "eyeC", "pupil", "shine", "socket", "lash", "mouth", "tongue", "nose", "nostril",
@@ -215,6 +216,9 @@ def render(slug, out, mode="grey"):
     palette = getattr(mod, "PALETTE", None)
     if os.environ.get("D107_GOLD") and palette:  # золотой Легендарный (D100) — проверка, что выделяется
         palette = goldify(palette, getattr(mod, "GOLD_KEEP", ()))
+        for key, hexc in getattr(mod, "GOLD_SWAP", {}).items():
+            if key in palette:
+                palette[key] = (hexc.lstrip("#").upper(), palette[key][1], palette[key][2])
     ob = mesh_object(slug, b, mode, palette, getattr(mod, "DARK", None))
     tris = tris_of(ob.data)
     if mode == "grey":
