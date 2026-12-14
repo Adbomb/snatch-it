@@ -216,9 +216,9 @@ def render(slug, out, mode="grey"):
     palette = getattr(mod, "PALETTE", None)
     if os.environ.get("D107_GOLD") and palette:  # золотой Легендарный (D100) — проверка, что выделяется
         palette = goldify(palette, getattr(mod, "GOLD_KEEP", ()))
-        for key, hexc in getattr(mod, "GOLD_SWAP", {}).items():
-            if key in palette:
-                palette[key] = (hexc.lstrip("#").upper(), palette[key][1], palette[key][2])
+        for gk, hexc in getattr(mod, "GOLD_SWAP", {}).items():  # не key: это имя ключевого света сцены
+            if gk in palette:
+                palette[gk] = (hexc.lstrip("#").upper(), palette[gk][1], palette[gk][2])
     ob = mesh_object(slug, b, mode, palette, getattr(mod, "DARK", None))
     tris = tris_of(ob.data)
     if mode == "grey":
