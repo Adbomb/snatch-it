@@ -2,7 +2,8 @@
 
 Метод — D107_REFS §16, рецепт модели — CREATURE_QUALITY «Кубический лист — рецепт мамонта». Здесь шаблон промпта
 генератора картинок, по которому получился лист мамонта (`assets/concepts/refs_d107/set9_mammoth_voxel.jpg`), и
-6 промптов пачки 1, 6 промптов зоны 1 и 2 промпта зверей с листа владельца. **Когда генерировать — решает владелец.** Готовый лист кладётся в
+6 промптов пачки 1, 6 промптов зоны 1 и 2 промпта зверей с листа владельца (у зоны 1 и этих двух — готовые
+промпты целиком). **Когда генерировать — решает владелец.** Готовый лист кладётся в
 `assets/concepts/refs_d107/<вид>_voxel.jpg` (не в git) и идёт по §16: скелет замером, потом модель.
 
 Правила шаблона:
@@ -23,8 +24,8 @@
 STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout,
 the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
 
-A 16:9 character turnaround reference sheet of ONE fantasy creature born of {ZONE — the zone landscape from the table}:
-{WHO — name and one line of what it is}.
+A 16:9 character turnaround reference sheet of ONE fantasy creature: {WHO — name and one line of what it is}.
+It is born of {ZONE — the zone landscape from the table}.
 Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line:
 front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
 Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the
@@ -37,8 +38,8 @@ occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
 Anatomy: {BODY — the base animal's real anatomy, legs, neck, tail}.
 Colours: {COLOURS — main body colour first, then pattern and accents}. The main body colour is NOT gold; gold or
 brass only on small trims.
-Born of the landscape: its colours, materials and signature grow out of {ZONE}, so it clearly lives there; draw the
-creature only, not the landscape.
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there;
+draw the creature only, not the landscape.
 Signature, big and readable from far away in every view: {SIGNATURE — the one fantasy feature, glowing if magical}.
 Face: small glowing almond-shaped eyes in {EYE COLOUR}, no eye whites, vertical slit pupil, set in a dark eye socket
 under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no
@@ -148,82 +149,288 @@ hunter's frown; stern but not scary. No mouth.
 
 ## Зона 1 «зелёный лес» — 6 промптов (образы D107_REFS §17, лицо D108)
 
-Шесть типов тела по docs/ANATOMY.md. У всех ZONE — строка «1 зелёный лес» таблицы «Пейзажи зон».
+Шесть типов тела по docs/ANATOMY.md. **Прикладывать к каждому — одну картинку: лист мамонта**
+`assets/concepts/refs_d107/set9_mammoth_voxel.jpg` (образец стиля). Ниже у каждого — поля и **готовый промпт
+целиком** (копировать блок `text` как есть). У всех ZONE — строка «1 зелёный лес» таблицы «Пейзажи зон», и в каждом
+после строки Colours — строка контраста (дизайнер 2026-12-15):
+
+```text
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+```
 
 ### Дискорог (Canopy Jackalope) — четвероногий
 - WHO: `Canopy Jackalope — the horned hare of fairy tales, whose antlers are two little forest trees`
 - BODY: `a sturdy hare: long powerful hind legs with the heel high, shorter front legs, a round body, long upright ears, a short fluffy tail`
-- COLOURS: `warm sandy-brown fur with a cream belly and lighter cheeks; the tree crowns are fresh leaf green (#2A9006, #248205) on dark brown trunks (#240300)`
+- COLOURS: `creamy white fur with warm peach-sand ears, cheeks and paw tips and a pure white belly; the tree crowns are fresh leaf green (#2A9006, #248205) on dark brown trunks (#240300)`
 - SIGNATURE: `two antlers that are small trees — dark branching trunks carrying 2–3 tiers of flat round disc-shaped leaf crowns, like stacked green plates; small glowing warm-white orbs hang in the crowns like fruit`
 - EYE COLOUR: `warm green`
 - FACE EXTRA: `(empty)`
 - POSE: `alert, sitting up on its hind legs with the front paws down, ears up, antlers high`
 
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Canopy Jackalope — the horned hare of fairy tales, whose antlers are two little forest trees. It is born of a sunny green forest canyon: blue sky, soft blue haze, round disc-shaped trees, flowering bushes, small glowing light orbs drifting in the air.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: a sturdy hare: long powerful hind legs with the heel high, shorter front legs, a round body, long upright ears, a short fluffy tail.
+Colours: creamy white fur with warm peach-sand ears, cheeks and paw tips and a pure white belly; the tree crowns are fresh leaf green (#2A9006, #248205) on dark brown trunks (#240300). The main body colour is NOT gold; gold or brass only on small trims.
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: two antlers that are small trees — dark branching trunks carrying 2–3 tiers of flat round disc-shaped leaf crowns, like stacked green plates; small glowing warm-white orbs hang in the crowns like fruit.
+Face: small glowing almond-shaped eyes in warm green, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes.
+Pose: alert, sitting up on its hind legs with the front paws down, ears up, antlers high. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
+
 ### Цветохвост (Bloomtail Peafowl) — птица
 - WHO: `Bloomtail Peafowl — a fairy-tale peacock, a cousin of the firebird`
 - BODY: `a plump ground bird like a peacock: strong legs with three forward toes and one back toe, a short neck, a small head with a crest, folded wings; a huge tail fan raised behind it`
-- COLOURS: `emerald-green body with a sky-blue chest; the tail fan is leafy green (#178100) with raspberry-pink flowers (#B73A69); the main colour is not gold`
+- COLOURS: `bright peacock-blue body with a turquoise neck and a white chest; the tail fan is leafy green (#178100) dotted with raspberry-pink flowers (#B73A69)`
 - SIGNATURE: `the raised tail fan is a flowering bush — leaf-shaped feathers dotted with big raspberry flowers that glow softly, like a blooming hedge; the crest is a raspberry flower bud`
 - EYE COLOUR: `golden-green`
 - FACE EXTRA: `a short closed beak is part of the bird; no other mouth`
 - POSE: `proud, chest out, tail fan fully open`
 
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Bloomtail Peafowl — a fairy-tale peacock, a cousin of the firebird. It is born of a sunny green forest canyon: blue sky, soft blue haze, round disc-shaped trees, flowering bushes, small glowing light orbs drifting in the air.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: a plump ground bird like a peacock: strong legs with three forward toes and one back toe, a short neck, a small head with a crest, folded wings; a huge tail fan raised behind it.
+Colours: bright peacock-blue body with a turquoise neck and a white chest; the tail fan is leafy green (#178100) dotted with raspberry-pink flowers (#B73A69). The main body colour is NOT gold; gold or brass only on small trims.
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: the raised tail fan is a flowering bush — leaf-shaped feathers dotted with big raspberry flowers that glow softly, like a blooming hedge; the crest is a raspberry flower bud.
+Face: small glowing almond-shaped eyes in golden-green, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes. a short closed beak is part of the bird; no other mouth
+Pose: proud, chest out, tail fan fully open. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
+
 ### Ромашковая стрекоза (Daisywing Dragonfly) — насекомое
 - WHO: `Daisywing Dragonfly — a giant fairy-forest dragonfly whose wings are daisy petals`
 - BODY: `a chunky dragonfly: a large head, a strong thorax that carries six jointed legs (thigh up, knee above the body, shin down) and four wings, and a long segmented abdomen`
-- COLOURS: `leaf-green body (#2A9006) with lighter segment rims; the wings are white daisy petals (#B7BDB5 shading) with a pale yellow glow at the base; the thorax core is warm yellow`
-- SIGNATURE: `four long white wings shaped exactly like daisy petals around a glowing yellow thorax — seen from above the dragonfly reads as a big daisy flower; the long abdomen is a green flower stem with segment joints`
+- COLOURS: `sky-blue body with white segment rims; the wings are white daisy petals with a pale yellow glow at the base; the thorax core glows warm yellow`
+- SIGNATURE: `four long white wings shaped exactly like daisy petals around a glowing yellow thorax — seen from above the dragonfly reads as a big daisy flower; the long abdomen is a slender sky-blue stem with white segment joints`
 - EYE COLOUR: `bright yellow`
 - FACE EXTRA: `small glowing almond eyes, not big compound eyes; small mandibles are part of the insect`
 - POSE: `perched standing on its six legs, wings spread flat and level`
 
-### Мшистый двуглав (Mossback Amphisbaena) — змей
-- WHO: `Mossback Amphisbaena — the two-headed serpent of old bestiaries, with a head at each end of its body`
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Daisywing Dragonfly — a giant fairy-forest dragonfly whose wings are daisy petals. It is born of a sunny green forest canyon: blue sky, soft blue haze, round disc-shaped trees, flowering bushes, small glowing light orbs drifting in the air.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: a chunky dragonfly: a large head, a strong thorax that carries six jointed legs (thigh up, knee above the body, shin down) and four wings, and a long segmented abdomen.
+Colours: sky-blue body with white segment rims; the wings are white daisy petals with a pale yellow glow at the base; the thorax core glows warm yellow. The main body colour is NOT gold; gold or brass only on small trims.
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: four long white wings shaped exactly like daisy petals around a glowing yellow thorax — seen from above the dragonfly reads as a big daisy flower; the long abdomen is a slender sky-blue stem with white segment joints.
+Face: small glowing almond-shaped eyes in bright yellow, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes. small glowing almond eyes, not big compound eyes; small mandibles are part of the insect
+Pose: perched standing on its six legs, wings spread flat and level. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
+
+### Кольчатый двуглав (Glowring Amphisbaena) — змей
+- WHO: `Glowring Amphisbaena — the two-headed serpent of old bestiaries, with a head at each end of its body`
 - BODY: `a thick legless serpent with a head at BOTH ends and no tail; the body waves in gentle S-curves in one plane; cross belly plates underneath; both heads are a little wider than the neck`
-- COLOURS: `dark chocolate-brown stone scales (#471C01, #2A0B00) with a bright moss-green cap along the back (#1F8A05, lit #34A709) and moss drips down the sides; cream belly plates`
-- SIGNATURE: `two heads, one at each end, looking in different directions; a thick moss cap with stepped drips covering the whole back, like the top of the canyon walls`
-- EYE COLOUR: `lime green`
+- COLOURS: `cool slate-blue stone scales with a pale cream belly; glowing turquoise ring patterns around the whole body; only a thin line of moss tufts along the spine as a small accent`
+- SIGNATURE: `two heads, one at each end, looking in different directions; bright glowing turquoise rings and ring patterns around the body from head to head, and a light, softly glowing belly`
+- EYE COLOUR: `turquoise`
 - FACE EXTRA: `both heads have the same face; the jaws are closed`
 - POSE: `coiled in a low S, both heads raised, one looking forward and one to the side`
 
-### Островоспин (Isleback Saur) — двуногий
-- WHO: `Isleback Saur — a fairy-tale dinosaur on two legs that carries tiny floating islands over its back`
-- BODY: `a bipedal dinosaur: two strong legs like big hind legs (heel high off the ground, three thick toes), the body held level, a long heavy tail as a counterweight, short strong arms with three claws, a big blocky head on a short thick neck`
-- COLOURS: `warm clay-tan body with dark brown stripes (#471C01) across the back, cream belly; the islands have bright green grass tops (#1F8A05) and dark brown earth undersides with hanging roots`
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Glowring Amphisbaena — the two-headed serpent of old bestiaries, with a head at each end of its body. It is born of a sunny green forest canyon: blue sky, soft blue haze, round disc-shaped trees, flowering bushes, small glowing light orbs drifting in the air.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: a thick legless serpent with a head at BOTH ends and no tail; the body waves in gentle S-curves in one plane; cross belly plates underneath; both heads are a little wider than the neck.
+Colours: cool slate-blue stone scales with a pale cream belly; glowing turquoise ring patterns around the whole body; only a thin line of moss tufts along the spine as a small accent. The main body colour is NOT gold; gold or brass only on small trims.
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: two heads, one at each end, looking in different directions; bright glowing turquoise rings and ring patterns around the body from head to head, and a light, softly glowing belly.
+Face: small glowing almond-shaped eyes in turquoise, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes. both heads have the same face; the jaws are closed
+Pose: coiled in a low S, both heads raised, one looking forward and one to the side. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
+
+### Островоспин (Isleback Saur) — двуногий, тероподный ящер
+- WHO: `Isleback Saur — a fairy-tale theropod dinosaur that carries tiny floating islands over its back`
+- BODY: `a theropod dinosaur: the body held horizontal and balanced over the hips like a seesaw; two strong legs like big hind legs (thigh forward, heel high off the ground, three thick toes); a long heavy tail held straight out behind as a counterweight, almost in line with the back; short front legs with three claws that never touch the ground; a big blocky head on a short thick neck. Not an upright lizard-man: the body is never vertical`
+- COLOURS: `warm terracotta-orange body with pale sand stripes across the back and a cream belly, not green; the islands have bright green grass tops (#1F8A05) and dark brown earth undersides with hanging roots`
 - SIGNATURE: `instead of back plates, a row of small grassy floating islands hovers above its spine with a clear gap, each with hanging roots and a few white daisies, biggest over the hips`
 - EYE COLOUR: `amber`
 - FACE EXTRA: `the jaw is closed with no teeth showing`
-- POSE: `a confident striding step, tail up behind`
+- POSE: `a confident striding step, body level, tail straight out behind`
+
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Isleback Saur — a fairy-tale theropod dinosaur that carries tiny floating islands over its back. It is born of a sunny green forest canyon: blue sky, soft blue haze, round disc-shaped trees, flowering bushes, small glowing light orbs drifting in the air.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: a theropod dinosaur: the body held horizontal and balanced over the hips like a seesaw; two strong legs like big hind legs (thigh forward, heel high off the ground, three thick toes); a long heavy tail held straight out behind as a counterweight, almost in line with the back; short front legs with three claws that never touch the ground; a big blocky head on a short thick neck. Not an upright lizard-man: the body is never vertical.
+Colours: warm terracotta-orange body with pale sand stripes across the back and a cream belly, not green; the islands have bright green grass tops (#1F8A05) and dark brown earth undersides with hanging roots. The main body colour is NOT gold; gold or brass only on small trims.
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: instead of back plates, a row of small grassy floating islands hovers above its spine with a clear gap, each with hanging roots and a few white daisies, biggest over the hips.
+Face: small glowing almond-shaped eyes in amber, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes. the jaw is closed with no teeth showing
+Pose: a confident striding step, body level, tail straight out behind. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
 
 ### Светошар (Glowpuff) — парящее
-- WHO: `Glowpuff — a puffer fish that floats through the forest air and glows like a lamp`
-- BODY: `a round inflated puffer fish: a ball-shaped body, small side fins right behind the head, a short tail with a vertical fin; it floats, so the ground line is under its belly with a small gap`
-- COLOURS: `warm white body glowing from inside, soft pale lime-green back, a few short block-shaped spines in leaf green (#2A9006)`
-- SIGNATURE: `the whole round body glows softly like the light orbs floating over the forest; three small glowing orbs (its babies) float next to it`
+- WHO: `Glowpuff — a fugu puffer fish that floats through the forest air and glows like a lamp`
+- BODY: `an inflated fugu puffer fish that still reads as a fish, not a ball: a plump rounded body covered with short thick cone spikes in neat rows, a clear head with the eyes on the sides, small pectoral fins behind the head, a dorsal fin and an anal fin near the back, and a short tail stalk with a vertical tail fin; it floats, so the ground line is under its belly with a small gap`
+- COLOURS: `warm white body glowing from inside, a pale sky-blue back, warm yellow spikes and fins`
+- SIGNATURE: `the spiky fugu body glows softly like the light orbs floating over the forest; spikes, fins and tail make a clear spiky fish silhouette; three small glowing orbs (its babies) float next to it`
 - EYE COLOUR: `green`
 - FACE EXTRA: `no mouth visible`
 - POSE: `floating calmly, body slightly tilted nose down, fins spread`
 
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Glowpuff — a fugu puffer fish that floats through the forest air and glows like a lamp. It is born of a sunny green forest canyon: blue sky, soft blue haze, round disc-shaped trees, flowering bushes, small glowing light orbs drifting in the air.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: an inflated fugu puffer fish that still reads as a fish, not a ball: a plump rounded body covered with short thick cone spikes in neat rows, a clear head with the eyes on the sides, small pectoral fins behind the head, a dorsal fin and an anal fin near the back, and a short tail stalk with a vertical tail fin; it floats, so the ground line is under its belly with a small gap.
+Colours: warm white body glowing from inside, a pale sky-blue back, warm yellow spikes and fins. The main body colour is NOT gold; gold or brass only on small trims.
+The main body color must stand out against green grass and chocolate-brown rock (no camouflage).
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: the spiky fugu body glows softly like the light orbs floating over the forest; spikes, fins and tail make a clear spiky fish silhouette; three small glowing orbs (its babies) float next to it.
+Face: small glowing almond-shaped eyes in green, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes. no mouth visible
+Pose: floating calmly, body slightly tilted nose down, fins spread. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
+
 ## Звери с листа владельца — 2 промпта (D107_REFS §17)
 
+**Прикладывать — две картинки по порядку:** первая — лист мамонта `assets/concepts/refs_d107/set9_mammoth_voxel.jpg`
+(образец стиля), вторая — лист владельца с пятью монстрами (дизайн зверя — с него; дизайнер 2026-12-15). Поля ниже —
+только то, что лист не задаёт, и запреты.
+
 ### Жаба с грибной шляпкой (Mushroom-Cap Toad) — зона 4
-Шляпка светится и не красная в белый горошек — иначе персонаж Mario (CREATURE_QUALITY п. 18).
+Шляпка светится и не красная в белый горошек — иначе персонаж Mario (CREATURE_QUALITY п. 18). Рот — линия пасти,
+закрыта (часть зверя, D108).
 - ZONE: строка «4 ночной грибной» таблицы «Пейзажи зон»
-- WHO: `Mushroom-Cap Toad — a fat night toad that wears a glowing mushroom cap like a hat`
-- BODY: `a squat, heavy toad: a wide flat body, short strong front legs, big folded hind legs (thigh, knee, long foot), wide flat feet, a broad head that sits straight on the body`
-- COLOURS: `mossy olive-brown skin (#754800 shading) with a pale cream belly; the cap is violet (#963D96, rings #A474B4); not red, no white polka dots, no spots`
-- SIGNATURE: `a broad flat mushroom cap on its head like a hat, in stepped rings, glowing softly from inside — brightest at the rim and the gills under it, pale lilac-turquoise glow, like the glowing mushrooms of a night canyon`
-- EYE COLOUR: `lilac-turquoise`
-- FACE EXTRA (заменяет строку «No mouth…» шаблона): `Exception for this creature: the wide toad mouth line is part of the animal — closed and calm, no lips, no tongue, no smile.`
+- WHO: `Mushroom-Cap Toad — a fat night toad that wears a glowing mushroom cap like a hat (design from the second image)`
+- BODY: `as in the second image: a squat, heavy toad with a wide flat body, short strong front legs, big folded hind legs and wide flat feet`
+- COLOURS: `as in the second image, but the cap must NOT be red with white polka dots — no red cap, no white dots, no spots`
+- SIGNATURE: `the mushroom cap on its head glows softly from inside, brightest at the rim and the gills under it, like the glowing mushrooms of a night canyon`
+- EYE COLOUR: `the eye colour from the second image`
+- FACE EXTRA: `Exception for this creature: the wide toad mouth line is part of the animal — closed and calm.`
 - POSE: `sitting low and proud, front legs straight, cap tilted a little back`
+
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the FIRST attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+DESIGN REFERENCE: the SECOND attached image is a sheet of five monsters. Take only the toad with the mushroom cap from it — its anatomy, shapes, colours and features — and rebuild it in the style of the first image. Ignore the other monsters.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Mushroom-Cap Toad — a fat night toad that wears a glowing mushroom cap like a hat (design from the second image). It is born of a mushroom canyon at night: blue-violet sky, thick violet fog, giant mushrooms, fireflies.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: as in the second image: a squat, heavy toad with a wide flat body, short strong front legs, big folded hind legs and wide flat feet.
+Colours: as in the second image, but the cap must NOT be red with white polka dots — no red cap, no white dots, no spots. The main body colour is NOT gold; gold or brass only on small trims.
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: the mushroom cap on its head glows softly from inside, brightest at the rim and the gills under it, like the glowing mushrooms of a night canyon.
+Face: small glowing almond-shaped eyes in the eye colour from the second image, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No lips, no tongue, no smile, no fangs, no big cartoon eyes. Exception for this creature: the wide toad mouth line is part of the animal — closed and calm.
+Pose: sitting low and proud, front legs straight, cap tilted a little back. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
 
 ### Коралловый дракон (Coral Dragon) — зона 11
 Пасть закрыта (D108).
 - ZONE: строка «11 коралловый риф» таблицы «Пейзажи зон»
-- WHO: `Coral Dragon — a reef dragon grown from living coral`
-- BODY: `a classic dragon: four strong legs, a deep chest, a long neck and a long tail, two wings from the shoulders; the wing membranes are sea-fan corals`
-- COLOURS: `dusty coral-pink body (#B0879C) with a pale belly; branching corals in teal (#62ABA6), warm orange (#955E03) and white (#ECF5F7)`
-- SIGNATURE: `horns and a crest of branching corals in teal, orange and white; the wings are lace-like sea-fan coral fans; small glowing turquoise polyps along the spine`
-- EYE COLOUR: `turquoise`
+- WHO: `Coral Dragon — a reef dragon grown from living coral (design from the second image)`
+- BODY: `as in the second image: a dragon with four strong legs, a deep chest, a long neck and tail and two wings`
+- COLOURS: `as in the second image`
+- SIGNATURE: `the coral horns, crest and wings from the second image, with softly glowing details`
+- EYE COLOUR: `the eye colour from the second image`
 - FACE EXTRA: `the mouth is closed, no teeth or fangs showing`
 - POSE: `standing proud on four legs, head high, wings half-open`
+
+Готовый промпт:
+
+```text
+STYLE REFERENCE: use the FIRST attached image (the ice mammoth turnaround sheet) for style only — the same sheet layout, the same cubic block language, the same rendering and lighting. Do not copy the mammoth itself.
+
+DESIGN REFERENCE: the SECOND attached image is a sheet of five monsters. Take only the coral dragon from it — its anatomy, shapes, colours and features — and rebuild it in the style of the first image. Ignore the other monsters.
+
+A 16:9 character turnaround reference sheet of ONE fantasy creature: Coral Dragon — a reef dragon grown from living coral (design from the second image). It is born of a coral reef canyon: clear blue sky, mint-topped walls, branching and finger corals, palm trees, seashells, pale blue floating orbs.
+
+Four views in one row, the same model in the same pose at the same scale, all standing on one shared ground line: front view, side view (facing left), back view, and a three-quarter view from the front-left and slightly above.
+
+Background: dark navy blueprint grid, thin dashed horizontal guide lines at the ground, mid-body and top of the creature, a small pale-blue scale cube next to the back view. No text, no labels, no numbers, no logo, no watermark.
+
+Style: chunky cubic stylized 3D, like a premium Roblox voxel-art model: built from large clean bevelled blocks, stepped edges only where they shape the silhouette, crisp light edges, soft studio light and gentle ambient occlusion. Not pixel noise, not a smooth sculpt, not realistic, not plush.
+
+Anatomy: as in the second image: a dragon with four strong legs, a deep chest, a long neck and tail and two wings.
+Colours: as in the second image. The main body colour is NOT gold; gold or brass only on small trims.
+Born of the landscape: its colours, materials and signature grow out of this landscape, so it clearly lives there; draw the creature only, not the landscape.
+Signature, big and readable from far away in every view: the coral horns, crest and wings from the second image, with softly glowing details.
+Face: small glowing almond-shaped eyes in the eye colour from the second image, no eye whites, vertical slit pupil, set in a dark eye socket under a heavy block-shaped brow ridge; calm, confident expression with the brow almost level. No mouth, no lips, no tongue, no smile, no fangs, no big cartoon eyes. the mouth is closed, no teeth or fangs showing
+Pose: standing proud on four legs, head high, wings half-open. The same pose in all four views.
+
+No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
+```
