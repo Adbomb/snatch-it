@@ -144,8 +144,21 @@ def trio(out):
     outim.save(os.path.join(out, "list_novyj_ruchnoj.png"))
 
 
+def pair(out, slug="set9_mammoth_kubik"):
+    """Лист | наш — сбоку и 3/4 одной камерой набора D107, одной высоты (отчёт круга 3)."""
+    sh = sheet()
+    H = 720
+    rows = [row([sh.crop(box), on_bg(crop_alpha(render(slug, view), 6))], H)
+            for view, box in (("side", (287, 228, 721, 575)), ("q34", (972, 226, 1312, 592)))]
+    w = max(r.width for r in rows)
+    outim = Image.new("RGB", (w, H * 2 + 16), (16, 18, 24))
+    outim.paste(rows[0], (0, 0))
+    outim.paste(rows[1], (0, H + 16))
+    outim.save(os.path.join(out, "list_i_nash.png"))
+
+
 if __name__ == "__main__":
     mode, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    {"skel": skel, "model": model, "trio": trio}[mode](out)
+    {"skel": skel, "model": model, "trio": trio, "pair": pair}[mode](out)
     print("SHEET_OK", mode, out)

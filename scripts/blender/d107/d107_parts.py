@@ -8,6 +8,10 @@
   обводка → белок → радужка двумя ступенями (тёмный край, светлая середина) → зрачок → большой блик сверху и малый
   снизу. У вида своя форма в семействе: овал (sy), веко сверху (lid), наклон (tilt), взгляд (look).
 - `FLEA` — темы палитр Барахолки (как `pilot/boss_kit.PALETTES`) и `pal()` — ключ цвета в формате d107_kit.
+- рецепт кубического листа (образец — мамонт set9, дизайнер 2026-12-15; CREATURE_QUALITY «Кубический лист»):
+  `sweep` — сплошная сужающаяся дуга (бивни, рога, хвосты) без отдельного кончика; `fur_edge` — рваный нижний край
+  яруса шерсти ступенчатыми каплями; `nail_plates` — ногти плоскими светлыми пластинами на передней стороне стопы;
+  `reye(..., brow="block")` — тяжёлая надбровная дуга-блок и тёмная глазница под ней.
 
 Импорт в модуле вида: `from d107_parts import mass, octo, reye, pal, FLEA` (d107_kit кладёт свою папку в sys.path).
 Зависит от: pilot/turnaround_blockout.py (T, basis), Blender (mathutils).
@@ -16,7 +20,8 @@
 import math
 import os
 
-from mathutils import Euler, Vector
+import bmesh
+from mathutils import Euler, Matrix, Vector
 from turnaround_blockout import basis
 
 # ── Палитры Барахолки (тема старых вещей) ──────────────────────────────────────────────────────────────────────
@@ -144,7 +149,7 @@ def _focus_dir(b, c):
 
 
 def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,
-         keys=None, style=None, brow_mat="socket"):
+         keys=None, style=None, brow_mat="socket", brow="arc"):
     """Глаз пачки D107. style (по умолчанию EYE_STYLE):
     - A — скруглённый (16 граней), радужка 82 % высоты (белок только по краям), крупный тёмный зрачок, 2 блика
       (большой и малый) в одном верхнем углу, веко чуть прикрывает верх радужки, взгляд сведён на точку;
@@ -158,10 +163,12 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
     - v1 — первый вариант (восьмиугольник, белок кольцом) — только для сравнения «было»).
     c — центр, n — наружу, r — радиус, side — сторона (+1 — левый бок, +x), sy — овал (в A/B/C 0.95…1.15),
     lid_mat — цвет века (морда), keys — замена ключей цвета. В A/B/C look, iris, pupil, lid, tilt вида не действуют:
-    доли, веко и взгляд задаёт стиль."""
+    доли, веко и взгляд задаёт стиль. brow (только F): "arc" — тонкая дуга-планка (пачка 1), "block" — тяжёлая
+    надбровная дуга-блок над глазом и тёмная глазница под ней (дизайнер 2026-12-15, образец — мамонт set9; новым видам
+    по кубическому листу — "block")."""
     style = style or EYE_STYLE
     if style == "F":
-        return _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat if brow_mat != "socket" else lid_mat)
+        return _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat if brow_mat != "socket" else lid_mat, brow)
     if MOOD == "stern":
         style = "H"
     if style == "v1":
@@ -256,7 +263,7 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
         # нижней черты Сфинкса нет: её даёт тёмная обводка глаза, а отдельная планка в 3/4 торчала за морду
 
 
-def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat):
+def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat, brow="arc"):
     """Фэнтези-глаз (владелец 2026-12-14 «фэнтези-глаза»: у фэнтези-существ глаза маленькие и светятся, без белка,
     рта и языка — большие мультяшные глаза делали из видов игрушки). Тёмная глазница (socket) — миндаль; в ней светится
     радужка цвета вида (ключ iris — виду дать свечение 0.5–0.8), светлое ядро (ключ eyeC — тот же цвет светлее
@@ -285,7 +292,10 @@ def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat):
     def P(dz, pts2):
         return [c + n * dz + u * x + v * y for x, y in pts2]
 
-    b.plate(P(0.0, alm(1.22)), t=0.1, mat=k["socket"])  # глазница — тёмная, шире глаза
+    if brow == "block":  # глазница — тёмный карман под блоком брови: шире глаза и выше его
+        b.plate(P(0.0, alm(1.75, H * 0.4)), t=0.1, mat=k["socket"])
+    else:
+        b.plate(P(0.0, alm(1.22)), t=0.1, mat=k["socket"])  # глазница — тёмная, шире глаза
     b.plate(P(0.05, alm(1.0)), t=0.08, mat=k["iris"])  # светящийся глаз без белка
     ox = d.dot(u) * W * 0.18  # ядро и зрачок чуть к точке взгляда
     core = [(x * 0.46 + ox, y * 0.58 - H * 0.04) for x, y in alm(1.0)]
@@ -297,6 +307,9 @@ def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat):
     # в 3/4 закрывала треть глаза — сонный взгляд, проверка пачки 2026-12-14), суровый — клином вниз к носу
     # суровый: у носа дуга низко, снаружи выше; при 0.2 H у носа в 3/4 оставалась щёлка (сова, кит, свечелап)
     a, s = (H * 0.42, H * 0.4 / W) if stern else (H * 0.8, H * 0.06 / W)
+    if brow == "block":
+        _brow_block(b, c, u, v, n, o, W, H, stern, brow_mat)
+        return
     lid = _above_line(alm(1.24), a, s, o)
     if len(lid) >= 3:
         b.plate(P(0.15, lid), t=0.24, mat=brow_mat)
@@ -305,6 +318,120 @@ def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat):
     hr = H * (0.6 if stern else 0.4)
     b.plate(P(0.16, [(o * xi, yi), (o * xo_, yo), (o * xo_, yo + hr * 0.55), (o * (xi + W * 0.12), yi + hr)]),
             t=0.3, mat=brow_mat)
+
+
+def _brow_block(b, c, u, v, n, o, W, H, stern, mat):
+    """Тяжёлая надбровная дуга-блок (дизайнер 2026-12-15, лист мамонта set9): брус цвета морды над глазом, выступает
+    вперёд на 1.2 W, высота 1.25 W (верх уходит в лоб — дуга читается частью черепа, а не планкой), тянется от носа
+    за наружный угол. Добрый — почти ровный, низ у верха глаза (взгляд открыт);
+    суровый — клином к носу: у носа низ брови опускается на верх глаза. Тёмный карман глазницы под брусом рисует
+    _reye_fantasy (socket шире и выше глаза); нижняя грань бруса темнее в запекании (низ −35 %) — тень на глаз."""
+    L, T, D = W * 3.0, W * 1.25, W * 1.2
+    ang = math.radians(17.0 if stern else 4.0)
+    a = (u * o * math.cos(ang) + v * math.sin(ang)).normalized()  # вдоль брови: наружу и чуть вверх
+    vb = n.cross(a).normalized()
+    if vb.dot(v) < 0:
+        vb = -vb
+    bot = H * (0.5 if stern else 0.8)  # низ брови над центром глаза (по оси брови в середине)
+    cc = c + u * o * (W * 0.15) + vb * (bot + T / 2) + n * (D / 2 - 0.06)
+    tmp = b._cube((L, T, D), min(T, D) * 0.22)
+    M = Matrix((a, vb, n)).transposed()
+    for vt in tmp.verts:
+        vt.co = M @ vt.co + cc
+    for f in tmp.faces:
+        f.tag = False
+    b._merge(tmp, mat)
+
+
+# ── Рецепт кубического листа (образец — мамонт set9, дизайнер 2026-12-15) ───────────────────────────────────────
+
+def sweep(b, pts, ws, mat, sides=8, tip=0.0, turn=0.0, smooth=3):
+    """Сплошная сужающаяся дуга по точкам pts (бивень, рог, хвост): одна труба из граней без стыков звеньев и без
+    отдельного кристалла на конце (дизайнер 2026-12-15: «бивни — сплошная сужающаяся дуга»). Ломаная сглаживается
+    (Катмулл — Ром, smooth точек на отрезок), ширина — по ws (по точкам pts, между ними — линейно), грани через одну
+    светлее (как у кристалла); tip > 0 — острый конец на tip дальше последней точки, иначе торец."""
+    P = [Vector(p) for p in pts]
+    W = list(ws)
+    path, wid = [], []
+    for i in range(len(P) - 1):
+        p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
+        for k in range(smooth):
+            t = k / smooth
+            t2, t3 = t * t, t * t * t
+            path.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                               + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+            wid.append(W[i] + (W[i + 1] - W[i]) * t)
+    path.append(P[-1])
+    wid.append(W[-1])
+    tmp = bmesh.new()
+    t0 = (path[1] - path[0]).normalized()
+    ref = Vector((1, 0, 0)) if abs(t0.x) < 0.9 else Vector((0, 1, 0))
+    uu = (ref - t0 * ref.dot(t0)).normalized()
+    ang = [math.radians(turn) + i * 2 * math.pi / sides for i in range(sides)]
+    rings = []
+    for i, p in enumerate(path):
+        if i == 0:
+            t = path[1] - path[0]
+        elif i == len(path) - 1:
+            t = path[-1] - path[-2]
+        else:
+            t = (path[i + 1] - path[i]).normalized() + (path[i] - path[i - 1]).normalized()
+        t = t.normalized()
+        uu = (uu - t * uu.dot(t)).normalized()  # перенос рамки вдоль кривой — без скрутки
+        vv = t.cross(uu)
+        rings.append([tmp.verts.new(p + (uu * math.cos(a) + vv * math.sin(a)) * wid[i] / 2) for a in ang])
+    for r0, r1 in zip(rings, rings[1:]):
+        for j in range(sides):
+            f = tmp.faces.new([r0[j], r0[(j + 1) % sides], r1[(j + 1) % sides], r1[j]])
+            f.tag = j % 2 == 0
+    tmp.faces.new(rings[0][::-1])
+    if tip > 0:
+        tv = tmp.verts.new(path[-1] + t * tip)
+        for j in range(sides):
+            f = tmp.faces.new([rings[-1][j], rings[-1][(j + 1) % sides], tv])
+            f.tag = j % 2 == 0
+    else:
+        tmp.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(tmp, faces=list(tmp.faces))
+    b._merge(tmp, mat)
+
+
+def _side_box(b, s, xi, xo, y0, y1, z0, z1, mat, bev=0.0):
+    """Блок без фаски на боку s (x от s·xi до s·xo) — ступени капель шерсти (дёшево по треугольникам)."""
+    x0, x1 = sorted((s * xi, s * xo))
+    b.box(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), mat=mat, bev=bev)
+
+
+def fur_edge(b, s, xi, xo, y0, y1, z, lens, k0, k1=None, ice=None, gap=0.0, ice_len=0.65):
+    """Рваный нижний край яруса шерсти на боку s (лист мамонта: шерсть стекает ступенчатыми каплями). Ряд капель
+    вдоль y от y0 до y1 под линией z; lens — длины капель по порядку (разные — край рваный; 0 — пропуск). Капля —
+    две ступени: широкая k0 на 55 % длины, под ней узкая k1 (по умолчанию k0) до конца; ice — ключ льдинки на конце.
+    Капли на 0.06 глубже наружной грани яруса xo (без совпадающих граней) и заходят в ярус на 0.25; gap 0 — край
+    сплошной, рваный за счёт разной длины. Край верхнего яруса поверх нижнего — xo больше грани нижнего яруса (капли
+    свисают поверх, как черепица); у яруса — нижняя фаска мала (≤ 0.25), иначе капли читаются отдельными кубиками."""
+    n = len(lens)
+    step = (y1 - y0) / n
+    xo = xo - 0.06
+    for i, ln in enumerate(lens):
+        if ln <= 0:
+            continue
+        ya, yb = y0 + i * step + gap / 2, y0 + (i + 1) * step - gap / 2
+        zm = z - ln * 0.55
+        _side_box(b, s, xi, xo, ya, yb, zm, z + 0.25, k0)
+        yc, hw = (ya + yb) / 2, (yb - ya) * 0.27
+        _side_box(b, s, xi + 0.1, xo - 0.1, yc - hw, yc + hw, z - ln, zm + 0.15, k1 or k0)
+        if ice:
+            x = s * (xo - 0.35)
+            b.spike(Vector((x, yc, z - ln + 0.15)), Vector((x, yc, z - ln - ice_len)), 0.36, 0.36, mat=ice)
+
+
+def nail_plates(b, x, y_front, w, n=3, h=0.78, mat="nail", gap=0.1):
+    """Ногти — плоские светлые пластины на передней стороне стопы у земли (лист мамонта), а не торчащие кубики:
+    n пластин по ширине стопы w, высота h, толщина 0.16 — выступают из стопы на 0.1."""
+    pw = (w - gap * (n + 1)) / n
+    for k in range(n):
+        xc = x - w / 2 + gap + pw / 2 + k * (pw + gap)
+        b.box((xc, y_front - 0.02, h / 2 + 0.02), (pw, 0.16, h), mat=mat, bev=0.04)
 
 
 def _above_line(poly, a, s, o):
