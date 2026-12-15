@@ -149,7 +149,7 @@ def _focus_dir(b, c):
 
 
 def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", tilt=0.0, iris=0.62, pupil=0.32,
-         keys=None, style=None, brow_mat="socket", brow="arc", slit=True):
+         keys=None, style=None, brow_mat="socket", brow="arc", slit=True, brow_fit=None):
     """Глаз пачки D107. style (по умолчанию EYE_STYLE):
     - A — скруглённый (16 граней), радужка 82 % высоты (белок только по краям), крупный тёмный зрачок, 2 блика
       (большой и малый) в одном верхнем углу, веко чуть прикрывает верх радужки, взгляд сведён на точку;
@@ -166,10 +166,15 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
     доли, веко и взгляд задаёт стиль. brow (только F): "arc" — тонкая дуга-планка (пачка 1), "block" — тяжёлая
     надбровная дуга-блок над глазом и тёмная глазница под ней (дизайнер 2026-12-15, образец — мамонт set9; новым видам
     по кубическому листу — "block"). slit (только F): False — без зрачка, светящийся миндаль с ярким ядром, как на
-    листе мамонта (владелец 2026-12-15 «без зрачка прям как на референсе»); зрачок — как на листе вида."""
+    листе мамонта (владелец 2026-12-15 «без зрачка прям как на референсе»); зрачок — как на листе вида.
+    brow_fit (только F + "block") — подгонка бруса брови к маленькому глазу вида (проверка зоны 1, 2026-12-15: на глазах
+    r 0.36–0.66 брус по умолчанию закрывал суровый глаз до сонной щёлки и торчал «рожками» у глаз сбоку головы):
+    {"kind": низ брови у доброго, доля H (по умолчанию 0.8), "stern": у сурового (0.5), "depth": выступ вперёд, доля W
+    (1.2), "len": длина, доля W (3.0), "tall": высота, доля W (1.25)}; без brow_fit — как у мамонта set9."""
     style = style or EYE_STYLE
     if style == "F":
-        return _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat if brow_mat != "socket" else lid_mat, brow, slit)
+        return _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat if brow_mat != "socket" else lid_mat, brow, slit,
+                             brow_fit)
     if MOOD == "stern":
         style = "H"
     if style == "v1":
@@ -264,7 +269,7 @@ def reye(b, c, n, r, side=1, sy=1.0, look=(0.25, 0.0), lid=0.0, lid_mat="body", 
         # нижней черты Сфинкса нет: её даёт тёмная обводка глаза, а отдельная планка в 3/4 торчала за морду
 
 
-def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat, brow="arc", slit=True):
+def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat, brow="arc", slit=True, brow_fit=None):
     """Фэнтези-глаз (владелец 2026-12-14 «фэнтези-глаза»: у фэнтези-существ глаза маленькие и светятся, без белка,
     рта и языка — большие мультяшные глаза делали из видов игрушки). Тёмная глазница (socket) — миндаль; в ней светится
     радужка цвета вида (ключ iris — виду дать свечение 0.5–0.8), светлое ядро (ключ eyeC — тот же цвет светлее
@@ -314,7 +319,7 @@ def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat, brow="arc", slit=True):
     # суровый: у носа дуга низко, снаружи выше; при 0.2 H у носа в 3/4 оставалась щёлка (сова, кит, свечелап)
     a, s = (H * 0.42, H * 0.4 / W) if stern else (H * 0.8, H * 0.06 / W)
     if brow == "block":
-        _brow_block(b, c, u, v, n, o, W, H, stern, brow_mat)
+        _brow_block(b, c, u, v, n, o, W, H, stern, brow_mat, brow_fit)
         return
     lid = _above_line(alm(1.24), a, s, o)
     if len(lid) >= 3:
@@ -326,19 +331,22 @@ def _reye_fantasy(b, c, n, r, side, sy, keys, brow_mat, brow="arc", slit=True):
             t=0.3, mat=brow_mat)
 
 
-def _brow_block(b, c, u, v, n, o, W, H, stern, mat):
+def _brow_block(b, c, u, v, n, o, W, H, stern, mat, fit=None):
     """Тяжёлая надбровная дуга-блок (дизайнер 2026-12-15, лист мамонта set9): брус цвета морды над глазом, выступает
     вперёд на 1.2 W, высота 1.25 W (верх уходит в лоб — дуга читается частью черепа, а не планкой), тянется от носа
     за наружный угол. Добрый — почти ровный, низ у верха глаза (взгляд открыт);
     суровый — клином к носу: у носа низ брови опускается на верх глаза. Тёмный карман глазницы под брусом рисует
-    _reye_fantasy (socket шире и выше глаза); нижняя грань бруса темнее в запекании (низ −35 %) — тень на глаз."""
-    L, T, D = W * 3.0, W * 1.25, W * 1.2
+    _reye_fantasy (socket шире и выше глаза); нижняя грань бруса темнее в запекании (низ −35 %) — тень на глаз.
+    fit — подгонка вида (см. reye, brow_fit); без неё — числа мамонта set9."""
+    f = {"kind": 0.8, "stern": 0.5, "depth": 1.2, "len": 3.0, "tall": 1.25}
+    f.update(fit or {})
+    L, T, D = W * f["len"], W * f["tall"], W * f["depth"]
     ang = math.radians(17.0 if stern else 4.0)
     a = (u * o * math.cos(ang) + v * math.sin(ang)).normalized()  # вдоль брови: наружу и чуть вверх
     vb = n.cross(a).normalized()
     if vb.dot(v) < 0:
         vb = -vb
-    bot = H * (0.5 if stern else 0.8)  # низ брови над центром глаза (по оси брови в середине)
+    bot = H * (f["stern"] if stern else f["kind"])  # низ брови над центром глаза (по оси брови в середине)
     cc = c + u * o * (W * 0.15) + vb * (bot + T / 2) + n * (D / 2 - 0.06)
     tmp = b._cube((L, T, D), min(T, D) * 0.22)
     M = Matrix((a, vb, n)).transposed()

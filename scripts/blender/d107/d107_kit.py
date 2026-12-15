@@ -279,7 +279,10 @@ def render(slug, out, mode="grey"):
           os.path.join(out, "pair_q34.png"), key, fill)
     info = {"slug": slug, "mode": mode, "tris": tris, "faces": len(ob.data.polygons),
             "height": round(ext.z, 2), "length": round(ext.y, 2), "width": round(ext.x, 2), "keys": keys,
-            "parts": sorted(rig), "joints_side": joints, "turtle_scale": round(k, 3)}
+            "parts": sorted(rig), "joints_side": joints, "turtle_scale": round(k, 3),
+            # габариты и орто-масштаб видов спереди, сбоку, сзади — для наложения на лист (d107_kubik_sheet.py)
+            "lo": [round(x, 4) for x in lo], "hi": [round(x, 4) for x in hi], "ortho": round(scale, 4),
+            "res": list(RES)}
     with open(os.path.join(out, "info.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
     print("D107_OK", slug, mode, "tris", tris, "h", info["height"], "l", info["length"], "w", info["width"])
