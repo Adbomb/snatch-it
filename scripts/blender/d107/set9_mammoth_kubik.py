@@ -123,20 +123,55 @@ TIER_B = 4.15  # ярус 2 — бок: наружная грань
 SLEEVE = 4.65  # ярус 3 — рукава над ногами
 
 
+def ear_y(x, d0=-0.12):
+    """Самый передний y шерсти на |x| в высоте уха: грань должна стоять за плоскостью уха (через ear0 по ear0 → ear1),
+    иначе шерсть торчит сквозь ухо (владелец 2026-12-15: «с ушей торчат текстуры»). d0 — запас за серединой пластины
+    уха (её толщина 0.45 прячет до +0.2)."""
+    e0, e1 = J["ear0_L"], J["ear1_L"]
+    tg = Vector((e1.x - e0.x, e1.y - e0.y, 0.0)).normalized()
+    nx, ny = abs(tg.y), -abs(tg.x)
+    return e0.y + ((abs(x) - e0.x) * nx - d0) / (-ny)
+
+
+def ear_safe(b, s, xi, xo, y0, y1, z0, z1, mat, ch, steps=2):
+    """Блок на боку s, у которого передний наружный угол отступает за ухо ступенями (кубический язык): часть до x, где
+    y0 ещё за ухом, — от y0; дальше steps полос, каждая — от ear_y своей наружной грани."""
+    lo, hi = xi, xo
+    for _ in range(40):  # x, где ear_y(x) = y0 (ear_y растёт с x)
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ear_y(mid) <= y0 else (lo, mid)
+    x_free = lo
+    if x_free >= xo - 0.02:
+        side_blk(b, s, xi, xo, y0, y1, z0, z1, mat, ch)
+        return
+    side_blk(b, s, xi, x_free, y0, y1, z0, z1, mat, ch)
+    w = (xo - x_free) / steps
+    for k in range(steps):
+        xa, xb = x_free + k * w, x_free + (k + 1) * w
+        side_blk(b, s, xa - 0.02, xb, ear_y(xb), y1, z0, z1, mat, min(ch, 0.2))
+
+
 def build_body(b):
     # бочка под шерстью (видна снизу и в щелях — тень шерсти)
     blk(b, -3.6, 3.6, -5.6, 5.0, 5.0, 12.0, "fur3", ch=1.2)
     # ярус 1 — спина террасами: каждая ступень ниже предыдущей (лист: спина спадает ступенями, а не стол)
     for i, (y0, y1, zt, zb) in enumerate(BACK):
         hw = TIER_A if i < 4 else 3.6 - 0.1 * (i - 4)
+        if i == 0:  # холка — рядом с ушами: середина целиком, наружные углы — ступенями за ухо
+            xf = 2.7
+            blk(b, -xf, xf, y0, y1, zb, zt, "fur", ch=0.32)
+            for s, _ in SIDES:
+                ear_safe(b, s, xf - 0.02, hw, y0, y1, zb, zt, "fur", 0.32)
+            continue
         blk(b, -hw, hw, y0, y1, zb, zt, "fur", ch=0.32)
     for s, _ in SIDES:
         # рваный край яруса 1 — капли ступенями поверх яруса 2 (разной длины, по террасам)
         for (y0, y1, _, zb), lens in zip(BACK[:4], ((0.75, 1.15, 0.6), (1.05, 0.55, 1.2), (0.7, 1.1, 0.5),
                                                     (1.0, 0.65, 1.15))):
-            fur_edge(b, s, 2.9, TIER_B + 0.18, y0 + 0.15, y1 - 0.05, zb, lens, "fur", "fur2")
+            ya = max(y0 + 0.15, ear_y(TIER_B + 0.18))  # капли холки — за ухом
+            fur_edge(b, s, 2.9, TIER_B + 0.18, ya, y1 - 0.05, zb, lens, "fur", "fur2")
         # ярус 2 — бок от груди до крупа, ниже и шире яруса 1
-        side_blk(b, s, 2.9, TIER_B, -6.0, 4.9, 9.25, 11.3, "fur", ch=0.22)
+        ear_safe(b, s, 2.9, TIER_B, -6.0, 4.9, 9.25, 11.3, "fur", 0.22)
         # над серо-голубым брюхом капли яруса 2 длинные (лист: белое стекает на брюхо до 7.3–7.8)
         fur_edge(b, s, 3.0, TIER_B, -1.75, 1.55, 9.25, (1.95, 1.35, 1.75, 1.15), "fur", "fur2", ice="icicle",
                  ice_len=0.55)
