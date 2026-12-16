@@ -479,10 +479,10 @@ def build_wings(b):
         nrm = (F1a - W).cross(F3 - W).normalized()
         for p0, p1, w in ((R, E, 1.0), (E, W, 0.9), (W, F1a, 0.72), (F1a, F1, 0.6), (W, F2a, 0.6), (F2a, F2, 0.5),
                           (W, F3, 0.55)):
-            obar(b, p0, p1, w, w, min(0.15, w * 0.25), "bone", ext=w * 0.3, uref=nrm)
-        b.box(tuple(W), (1.0, 1.0, 1.0), mat="bone", bev=0.16)
-        b.box(tuple(E), (0.95, 0.95, 0.95), mat="bone", bev=0.14)
-        b.box(tuple(F1a), (0.66, 0.66, 0.66), mat="bone", bev=0.1)
+            obar(b, p0, p1, w, w, 0.0, "bone", ext=w * 0.3, uref=nrm)
+        b.box(tuple(W), (1.0, 1.0, 1.0), mat="bone", bev=0.0)
+        b.box(tuple(E), (0.95, 0.95, 0.95), mat="bone", bev=0.0)
+        b.box(tuple(F1a), (0.66, 0.66, 0.66), mat="bone", bev=0.0)
         # шип сгиба — светлый рог вверх (лист: крупный кремовый коготь на запястье)
         d = (Sp - W).normalized()
         b.spike(W + d * 0.3, Sp + d * 0.15, 0.55, 0.5, mat="claw")
@@ -918,9 +918,9 @@ def build_legs1(b):
             root = V(ball.x, ball.y, 0.0) + dh * 0.55 + V(0, 0, h / 2 + 0.02)
             mid = root + dh * (L * 0.5) + V(0, 0, -0.03)
             end = root + dh * L + V(0, 0, -0.06)
-            obar(b, root, mid, w, h, 0.1, "leg", ext=0.12)  # фаланга 1
+            obar(b, root, mid, w, h, 0.0, "leg", ext=0.12)  # фаланга 1 (без фаски — бюджет)
             b.box(tuple(mid + V(0, 0, 0.06)), (w + 0.12, w + 0.12, h + 0.1), mat="leg", bev=0.0)  # сустав (низ на земле)
-            obar(b, mid, end, w * 0.88, h * 0.88, 0.09, "leg", ext=0.1)  # фаланга 2
+            obar(b, mid, end, w * 0.88, h * 0.88, 0.0, "leg", ext=0.1)  # фаланга 2
             # коготь-крюк: светлое основание в конце пальца (высота ≥ 0.5) и острие вниз к земле
             hb = max(h * 0.85, 0.5)
             obar(b, end - dh * 0.05, end + dh * 0.28 + V(0, 0, -0.05), w * 0.78, hb, 0.0, "claw")
@@ -969,6 +969,13 @@ def build_tail1(b):
         down = vv if vv.z < 0 else -vv
         if p.z - w / 2 > 0.45 and down.z < -0.5:
             obox(b, p + down * (w / 2 * 0.9 - 0.08), down, w * 0.62, sl * 0.78, 0.26, "belly", ch=0.06, up=tt)
+        # полная модель: светлая плитка хребта и колючка на каждом втором сегменте (лист сбоку — ряд колючек по
+        # хвосту); на загибе кончика — без них (там подушки опунции)
+        if STAGE != 1 and k % 2 == 1 and abs(tt.z) < 0.6 and k < n - 2:
+            top = -down
+            q = p + top * (w / 2 * 0.9 - 0.06)
+            obox(b, q, top, w * 0.4, sl * 0.62, 0.3, "ridge", up=tt)
+            b.spike(q + top * 0.1, q + top * (0.4 + w * 0.12), 0.2, 0.2, mat="spike")
     b.seg("Body")
 
 
@@ -984,20 +991,76 @@ def build_stage1(b):
     b.seg("Body")
 
 
+# ══ ПОЛНАЯ МОДЕЛЬ (дизайнер 2026-12-17: два этапа отменены) — корпус, грудь и хвост этапа 1 v2 без изменений и
+# обвес по листу: кожистые крылья с костями, подушки опунции с цветами на гребне, бородке и кончике хвоста, плитки
+# и колючки хребта на шее и спине, плитки боков. Старые build_body / build_neck / build_tail / build_head — прежний
+# корпус (до v2), в сборку не входят.
+# череп ниже на 0.25; цветы крупнее (×1.3 — на листе цветок гребня почти с подушку)
+COMB1 = tuple(((c[0], c[1] + 0.1, c[2] - 0.25), w, h, t, tl, fr * 1.3) for c, w, h, t, tl, fr in COMB)
+# подушки на кончике хвоста (лист сбоку 955–1045 px: стоячая с цветом, лежачая у земли, малая на хвосте) — на загибе
+# нового хвоста: (центр, ширина, высота, толщина, нормаль, наклон, колючки, край, цветок, радиус цветка)
+TAIL_PADS1 = (((3.62, 13.25, 3.55), 1.9, 2.7, 1.0, (0.88, 0.47, 0.0), -8.0, ((0.3, 0.3, 1), (-0.3, -0.1, 1)),
+               (70.0, -80.0), 0.0, 0.95),
+              ((4.35, 12.15, 0.62), 1.9, 2.4, 0.9, (0.35, -0.2, 0.92), 0.0, ((0.3, 0.3, 1), (-0.4, -0.2, 1)),
+               (100.0,), 170.0, 0.5),
+              ((2.5, 10.6, 1.65), 1.05, 1.5, 0.75, (0.94, 0.34, 0.0), 0.0, (), (0.0, 60.0), None, 0.5))
+
+
+def back_line1():
+    """Линия хребта нового корпуса: (точка на поверхности, нормаль наружу) — зад S-шеи, спина ядра."""
+    out = []
+    P = [V(0, y, z) for y, z, *_ in NECK1]
+    for i in (3, 2, 1):
+        y, z, hu, hd, ch = NECK1[i]
+        t = (P[i + 1] - P[i - 1]).normalized()
+        d = Vector((0.0, t.z, -t.y)).normalized()
+        out.append((P[i] + d * hd, d))
+    R = TORSO1_R
+    for y in (-1.3, 0.0, 1.3, 2.5):
+        _, cv, _, hv, _ = sec_at(R, y)
+        _, cva, _, hva, _ = sec_at(R, y + 0.4)
+        n = Vector((0.0, -((cva + hva) - (cv + hv)), 0.4)).normalized()
+        out.append((V(0, y, cv + hv), n))
+    return out
+
+
+def build_ridge1(b):
+    """Плитки хребта шеи и спины (лист сзади: столбец светлых плиток с колючками)."""
+    for i, (p, n) in enumerate(back_line1()):
+        b.seg("Neck" if i < 3 else "Body")
+        obox(b, p + n * ((TILE_OUT - TILE_IN) / 2 + 0.02), n, 1.1, 1.0, TILE_IN + TILE_OUT + 0.04, "ridge")
+        b.spike(p + n * 0.1, p + n * 0.6, 0.2, 0.2, mat="spike")
+    b.seg("Body")
+
+
+def flank_skip1(ya, yb, za, zb):
+    """Плитка бока не нужна: за окороком (y −2.5…2.6, ниже 8.4) или у щитка груди (перед y −4.3)."""
+    return (zb < 8.4 and yb > -2.5 and ya < 2.6) or ya < -4.3
+
+
+def build_full(b):
+    build_stage1(b)
+    # плитки боков кладкой (лист: крупные зелёные плитки со швами) — гладкая масса бока была слабым местом
+    tiles_side(b, TORSO1_R, (-4.3, 2.7), 5.6, 3, 1.45, 1.9, 0.18, flank_skip1)
+    build_ridge1(b)
+    build_wings(b)
+    b.seg("Tail2")
+    for c, w, h, t, nrm, tl, sp, rim, fa, fr in TAIL_PADS1:
+        pad(b, c, w, h, t, nrm=nrm, tilt=tl, spikes=sp, rim=rim, flower_at=fa, fr=fr)
+    b.seg("Head")
+    for s_, t in SIDES:  # бородка — подушки опунции под клювом (верх в маске)
+        pad(b, (s_ * 0.52, -6.5, 12.95), 1.75, 2.75, 0.9, nrm=(1, 0, 0), tilt=6.0,
+            spikes=((0.2, -0.3, s_), (-0.4, -0.6, s_)), rim=(180.0, -120.0))
+    for (cc, w, h, t, tilt, fr), sp, rim in zip(COMB1, COMB_SPIKES, COMB_RIM):  # гребень веером из темени
+        pad(b, cc, w, h, t, nrm=(1, 0, 0), tilt=tilt, spikes=sp, rim=rim, flower_at=0.0, fr=fr)
+    b.seg("Body")
+
+
 def build(b):
     if STAGE == 1:
         build_stage1(b)
         return
-    b.body_at(tuple(J["pelvis"]))
-    build_body(b)
-    build_neck(b)
-    build_tail(b)
-    build_ridge(b)
-    build_legs(b)
-    build_wings(b)
-    b.seg("Neck")
-    build_head(b)
-    b.seg("Body")
+    build_full(b)
 
 
 CHECKS = {

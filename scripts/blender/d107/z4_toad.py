@@ -70,10 +70,13 @@ PALETTE = {
     "mouth": pal("26323A", "flat"),  # шов сомкнутой пасти
     "toe": pal("B5C6BA", "block"),  # светлые кубики на концах пальцев
     "stem": pal("DCEFD3", "ring"),  # ножка гриба — светлая (лист E5F6D5)
-    "stemD": pal("B4D6C4", "block"),  # низ ножки и ножки малых грибков (лист BBDBC2)
-    "cap": pal("3AA3A8", "block", 0.3),  # бока ярусов шляпки — бирюза (лист 4BB0A6 / 42A5AD)
-    "capD": pal("2E8592", "block", 0.2),  # край шляпки (нижний ярус) — темнее (лист 5395A5)
-    "capT": pal("52D8C6", "block", 0.45),  # уступы ярусов — светлая бирюза (лист 3DE0C7)
+    "stemD": pal("B4D6C4", "block"),
+    "stemG": pal("93B5A8", "block"),  # желобки ножки — тёмные полосы (лист: зеленовато-серые линии)  # низ ножки и ножки малых грибков (лист BBDBC2)
+    # шляпка — мозаика блоков двух тонов (лист сбоку: тёмная бирюза 1F5F72…328C95, яркий циан 48CBBE…8CDED1)
+    "cap": pal("2F8A96", "block", 0.2),  # средняя бирюза
+    "capD": pal("1F5F72", "block", 0.08),  # тёмная бирюза
+    "capT": pal("48CBBE", "block", 0.45),  # яркий циан
+    "capB": pal("8CDED1", "block", 0.5),  # самые светлые блоки уступов
     "capL": pal("A6F7E8", "flat", 0.8),  # светлые пятнышки
     "gill": pal("3FCFBD", "flat", 0.6),  # светящийся низ шляпки (лист 52D9C2)
     "gillL": pal("94F6E4", "flat", 0.9),  # ламели — ярче
@@ -169,6 +172,23 @@ def prism(b, cx, cy, r, z0, z1, key, n=12, ch=0.15, top_key=None):
     rings = [ring(r, z0), ring(r, z1 - ch), ring(r - ch, z1)] if ch > 0 else [ring(r, z0), ring(r, z1)]
     tk = top_key or key
     loft(b, rings, lambda rr, i: key if rr == 0 else tk, key, tk)
+
+
+def revolve(b, cx, cy, prof, keys, n=12):
+    """Тело вращения по замкнутому профилю [(r, z)] (все r > 0 — кольцо с дыркой): keys[i] — ключ грани профиля
+    i → i + 1; плоская грань n-угольника — к морде, как у prism."""
+    rot = math.pi / n
+    tmp = bmesh.new()
+    vs = [[tmp.verts.new(V(cx + r * math.cos(rot + 2 * math.pi * k / n), cy + r * math.sin(rot + 2 * math.pi * k / n),
+                           z)) for k in range(n)] for r, z in prof]
+    fk = {}
+    m = len(prof)
+    for i in range(m):
+        j = (i + 1) % m
+        for k in range(n):
+            q = (k + 1) % n
+            fk[tmp.faces.new([vs[i][k], vs[i][q], vs[j][q], vs[j][k]])] = keys[i]
+    put(b, tmp, fk)
 
 
 def nv(b):
@@ -271,11 +291,13 @@ PLATES_SIDE = ((0.3, 8.2, 1.5, 1.3), (1.9, 7.6, 1.5, 1.3), (3.4, 6.7, 1.3, 1.2),
 
 
 def plate(b, loc, nrm, w, h, up, t=0.55, sink=0.2, key="wart"):
-    omass(b, loc + nrm * (t / 2 - sink), nrm, w, h, t, key, ch=0.14, up=up)
+    omass(b, loc + nrm * (t / 2 - sink), nrm, w, h, t, key, ch=0.0, up=up)  # без фаски: бюджет под полую шляпку
 
 
 def build_plates(b, bvh):
     for x, y, w, L in PLATES_TOP:
+        if STAGE >= 2 and abs(x) < 3.0 and abs(y - STEM_Y) < STEM_PROF[0][0] + 0.4:
+            continue  # под ножкой гриба
         for sx in ((1,) if x == 0 else (1, -1)):
             loc, nrm, _, _ = bvh.ray_cast(V(sx * x, y, 25.0), V(0, 0, -1))
             if loc is not None:
@@ -340,76 +362,138 @@ def build_head(b):
     b.seg("Body")
 
 
-# ── гриб: ножка барабанами, шляпка ярусами, ламели снизу, пятнышки ──────────────────────────────────────────────
-STEM = ((2.7, 8.6, 10.9, "stemD"), (2.2, 10.7, 12.4, "stem"), (1.85, 12.2, 13.9, "stem"))  # низ шире: ножка
-# расходится в спину (лист сбоку 720–810 px у спины)  # (r, низ, верх, ключ)
+# ── гриб: ножка с расширенным основанием и желобками, шляпка — ступенчатый мозаичный купол, ПОЛЫЙ снизу (два нижних
+# яруса — кольца, низ края приподнят наружу — свод раскрыт), радиальные светящиеся пластинки ниже края на 0.3 ─────
 STEM_Y = 0.2
+# профиль ножки (r, z): основание расширено ступенями там, где входит в спину (лист сбоку и 3/4)
+STEM_PROF = ((3.3, 8.4), (3.3, 10.9), (2.95, 10.9), (2.95, 12.2), (2.55, 12.2), (2.55, 13.6), (2.25, 13.6),
+             (2.25, 15.75))
 CAP_C = (0.0, 0.5)  # центр шляпки (x, y) — чуть за ножкой (лист сбоку 780 px)
 # ярусы (r, низ, верх) — лист спереди: ±6.0 (13.6–14.7), ±5.2, ±4.4, ±3.6, ±2.6, ±1.45 (верх 18.3)
 CAP = ((6.0, 13.5, 14.75), (5.2, 14.65, 15.75), (4.4, 15.65, 16.6), (3.6, 16.5, 17.2), (2.6, 17.1, 17.8),
        (1.45, 17.7, 18.3))
-GILL = (5.6, 13.15, 13.65)  # светящийся диск низа шляпки
-LAMELLA = (1.7, 5.4, 13.35, 12.35, 12.9, 16)  # ламели: r от, r до, верх, низ у ножки, низ у края, сколько
-CAP_TILT = -8.0  # шляпка назад: перед выше (лист сбоку и 3/4)
+HOLLOW = (4.85, 3.85)  # внутренние радиусы двух нижних ярусов-колец: свод внутри шляпки двумя ступенями
+FLARE = 0.45  # низ края шляпки приподнят наружу: свод раскрыт, пластинки видны сбоку на уровне глаз
+GILLS = 14  # радиальные пластинки в своде: от ножки до края
+CAP_TILT = 9.0  # шляпка наклонена вперёд к морде (координатор: 8–10°) — сзади-сбоку виден светящийся свод
+CAP_DZ = -0.3
 CAP_PIVOT = (0.0, STEM_Y, 11.0)
-# пятнышки: (ярус, угол°) на уступе яруса и (ярус, угол°, высота доли) на боку яруса
-SPOTS_TOP = ((0, 20), (0, 85), (0, 150), (0, 215), (0, 285), (1, 50), (1, 120), (1, 190), (1, 250), (1, 320),
-             (2, 10), (2, 100), (2, 200), (2, 280), (3, 60), (3, 170), (3, 300), (4, 120))
-SPOTS_SIDE = ((0, 240, 0.55), (0, 300, 0.45), (0, 30, 0.5), (0, 150, 0.5), (1, 270, 0.5), (1, 200, 0.5),
-              (1, 340, 0.55), (2, 255, 0.5), (2, 90, 0.5))
+CAP_N = 16  # мельче грани — мельче блоки мозаики
+JAG = (0.0, 0.25, 0.5, 0.0, -0.2, 0.25)  # неровный край ярусов: ступени по 0.25–0.5
+SPOTS = ((0, 20), (0, 140), (0, 255), (1, 80), (1, 200), (1, 320), (2, 30), (2, 170), (3, 100), (3, 280))
+BUMPS = ((0, 2, 0.5), (0, 7, 0.4), (0, 10, 0.55), (1, 4, 0.5), (1, 9, 0.45))  # (ярус, грань, доля высоты)
+
+
+def mosaic(tier, k, top):
+    """Ключ блока мозаики: детерминированно по ярусу и грани (лист: тёмные и яркие блоки вперемешку)."""
+    h = (tier * 7 + k * 13 + (5 if top else 0) + (k * k * 3) % 11) % 10
+    if top:
+        return ("capB", "capT", "capT", "cap", "capT", "capB", "cap", "capT", "capD", "capT")[h]
+    return ("capD", "cap", "capT", "capD", "capT", "cap", "capT", "capD", "cap", "capB")[h]
+
+
+def jag(tier, k):
+    return JAG[(tier * 5 + k * 7 + (k // 3)) % len(JAG)]
+
+
+def cap_ring(cx, cy, pts, n=CAP_N):
+    """Кольца точек по профилю [(r, z, ярус или None — без зазубрин)] с неровным краем."""
+    rot = math.pi / n
+    out = []
+    for r, z, t in pts:
+        out.append([V(cx + (r + (jag(t, k) if t is not None else 0.0)) * math.cos(rot + 2 * math.pi * k / n),
+                      cy + (r + (jag(t, k) if t is not None else 0.0)) * math.sin(rot + 2 * math.pi * k / n), z)
+                    for k in range(n)])
+    return out
+
+
+def loop_shell(b, rings, keyf):
+    """Замкнутое кольцо (тор с дыркой) по кольцам точек: последнее соединяется с первым; keyf(полоса, грань)."""
+    tmp = bmesh.new()
+    vs = [[tmp.verts.new(p) for p in ring] for ring in rings]
+    m, n = len(rings), len(rings[0])
+    fk = {}
+    for i in range(m):
+        j = (i + 1) % m
+        for k in range(n):
+            q = (k + 1) % n
+            fk[tmp.faces.new([vs[i][k], vs[i][q], vs[j][q], vs[j][k]])] = keyf(i, k)
+    put(b, tmp, fk)
+
+
+def seg_r(tier, r, k, n=CAP_N):
+    """Радиус середины грани k яруса с зазубринами."""
+    return (r + (jag(tier, k) + jag(tier, (k + 1) % n)) / 2) * math.cos(math.pi / n)
 
 
 def build_mushroom(b):
     b.seg("Cap", "Body", CAP_PIVOT, "sway")
-    r0, z0, z1, key = STEM[0]
-    prism(b, 0.0, STEM_Y, r0, z0, z1, key, n=8, ch=0.2)
     n0 = nv(b)
-    for r, z0, z1, key in STEM[1:]:
-        prism(b, 0.0, STEM_Y, r, z0, z1, key, n=8, ch=0.2)
+    # ножка: одна оболочка ступенями, желобки — тёмные полосы через грань (5 штук)
+    sr = [[V(r * math.cos(math.pi / 10 + 2 * math.pi * k / 10), STEM_Y + r * math.sin(math.pi / 10 + 2 * math.pi * k / 10),
+             z) for k in range(10)] for r, z in STEM_PROF]
+    loft(b, sr, lambda r, i: ("stemG" if i % 2 else "stem") if r % 2 == 0 else "stem", "stemD", "stem")
     cx, cy = CAP_C
-    r, z0, z1 = GILL
-    prism(b, cx, cy, r, z0, z1, "gill", n=12, ch=0.0)
-    ri, ro, zt, zbi, zbo, cnt = LAMELLA
-    for k in range(cnt):
-        a = 2 * math.pi * (k + 0.5) / cnt
+    # два нижних яруса — кольца: бок мозаикой, уступ мозаикой, стенка свода и низ светятся; низ края приподнят
+    for t in (0, 1):
+        r, z0, z1 = CAP[t]
+        ri = HOLLOW[t]
+        zb = z0 + (FLARE if t == 0 else 0.0)
+        # бок — два ряда блоков мозаики (середина бока — лишнее кольцо точек)
+        rings = cap_ring(cx, cy, ((r, zb, t), (r, (zb + z1) / 2, t), (r, z1, t), (ri, z1, None), (ri, z0, None)))
+        loop_shell(b, rings, lambda i, k, t=t: mosaic(t, k + 5 * i, False) if i < 2 else mosaic(t, k, True)
+                   if i == 2 else "gill")
+    # верхние ярусы 2–5 — одна ступенчатая оболочка; её низ — светящийся потолок свода
+    pts = []
+    for t in range(2, len(CAP)):
+        r, z0, z1 = CAP[t]
+        zlo = z0 if t == 2 else CAP[t - 1][2]
+        pts += [(r, zlo, t), (r, z1, t)]
+    rings = cap_ring(cx, cy, pts)
+    loft(b, rings, lambda i, k: mosaic(2 + i // 2, k, i % 2 == 1), "gill", "capT")
+    rs = STEM_PROF[-1][0] - 0.35  # пластинки входят в ножку
+    for k in range(GILLS):
+        a = 2 * math.pi * (k + 0.5) / GILLS
         d = V(math.cos(a), math.sin(a), 0)
         c = V(cx, cy, 0)
-        pts = [c + d * ri + V(0, 0, zt), c + d * ro + V(0, 0, zt), c + d * ro + V(0, 0, zbo), c + d * ri + V(0, 0, zbi)]
-        b.plate(pts, t=0.14, mat="gillL")
-    for i, (r, z0, z1) in enumerate(CAP):
-        prism(b, cx, cy, r, z0, z1, "capD" if i == 0 else "cap", n=12, ch=0.18, top_key="capT")
-    for i, deg in SPOTS_TOP:  # на уступе: между краем яруса и следующим ярусом
-        r_out, _, z1 = CAP[i]
-        r_in = CAP[i + 1][0]
-        rr = (r_out - 0.18 + r_in) / 2
+        r1 = HOLLOW[1] + 0.15
+        # внутренняя — под потолком свода; внешняя — до края, ниже приподнятого края на 0.3
+        b.plate([c + d * rs + V(0, 0, 15.75), c + d * r1 + V(0, 0, 15.75), c + d * r1 + V(0, 0, 13.75),
+                 c + d * rs + V(0, 0, 14.6)], t=0.16, mat="gillL")
+        b.plate([c + d * (r1 - 0.2) + V(0, 0, 14.7), c + d * 5.5 + V(0, 0, 14.7), c + d * 5.5 + V(0, 0, 13.45),
+                 c + d * (r1 - 0.2) + V(0, 0, 13.2)], t=0.16, mat="gillL")
+    for t, deg in SPOTS:  # светлые пятнышки на уступах — у основания следующего яруса
+        rr = CAP[t + 1][0] + 0.4
         a = math.radians(deg)
-        w = min(0.62, (r_out - 0.18 - r_in) * 0.8)
-        b.box((cx + rr * math.cos(a), cy + rr * math.sin(a), z1 + 0.03), (w, w, 0.3), rz=deg, mat="capL", bev=0.0)
-    for i, deg, f in SPOTS_SIDE:  # на боку яруса: к центру грани двенадцатигранника
-        r, z0, z1 = CAP[i]
-        a = math.radians(round(deg / 30) * 30)
-        rf = r * math.cos(math.pi / 12) + 0.06
-        z = z0 + (z1 - z0 - 0.18) * f
-        b.box((cx + rf * math.cos(a), cy + rf * math.sin(a), z), (0.36, 0.7, 0.42), rz=math.degrees(a), mat="capL",
+        b.box((cx + rr * math.cos(a), cy + rr * math.sin(a), CAP[t][2] + 0.03), (0.5, 0.5, 0.3), rz=deg, mat="capL",
               bev=0.0)
+    for t, k, f in BUMPS:  # выступающие блоки на боках нижних ярусов — край мозаикой, не ровное кольцо
+        r, z0, z1 = CAP[t]
+        zb = z0 + (FLARE if t == 0 else 0.0)
+        a = math.pi / CAP_N + 2 * math.pi * (k + 0.5) / CAP_N
+        rf = seg_r(t, r, k) + 0.15
+        b.box((cx + rf * math.cos(a), cy + rf * math.sin(a), zb + (z1 - zb) * f), (0.6, 1.1, 0.55),
+              rz=math.degrees(a), mat=mosaic(t, k + 3, False) if t else "capT", bev=0.0)
     xform(b, n0, Matrix.Rotation(math.radians(CAP_TILT), 3, "X"), CAP_PIVOT)
+    for i in range(n0, len(b.bm.verts)):
+        b.bm.verts[i].co.z += CAP_DZ
     b.seg("Body")
-    # малые грибки на плечах: ножка дугой из спины вверх-наружу, шляпка двумя ярусами, светящийся низ
+    # малые грибки по бокам за наплечниками: ножка дугой из спины вверх-наружу, шляпка двумя ярусами, полая снизу
     for s, _ in SIDES:
-        top = V(s * 5.05, 1.0, 9.95)
-        sweep(b, [V(s * 2.6, 0.9, 7.8), V(s * 4.1, 1.0, 8.75), top], [0.95, 0.8, 0.68], "stemD", sides=8)
-        prism(b, top.x, top.y, 1.25, 9.6, 9.95, "gill", n=10, ch=0.0)
-        prism(b, top.x, top.y, 1.6, 9.85, 10.4, "cap", n=10, ch=0.14, top_key="capT")
-        prism(b, top.x, top.y, 1.0, 10.3, 10.8, "cap", n=10, ch=0.12, top_key="capT")
-        b.box((top.x, top.y, 10.82), (0.5, 0.5, 0.22), mat="capL", bev=0.0)
+        top = V(s * 5.0, 1.3, 10.7)
+        sweep(b, [V(s * 2.6, 1.1, 8.0), V(s * 4.1, 1.25, 9.1), top], [0.95, 0.8, 0.68], "stemD", sides=8)
+        revolve(b, top.x, top.y, ((1.6, 10.2), (1.6, 10.65), (1.46, 10.8), (0.95, 10.8), (0.95, 10.2)),
+                ("cap", "capT", "capT", "gill", "gill"), n=10)
+        prism(b, top.x, top.y, 1.05, 10.6, 11.2, "cap", n=10, ch=0.12, top_key="capT")
+        prism(b, top.x, top.y, 0.55, 11.1, 11.4, "cap", n=8, ch=0.1, top_key="capT")
         for deg in (30, 150, 270):
             a = math.radians(deg)
-            b.box((top.x + 1.3 * math.cos(a), top.y + 1.3 * math.sin(a), 10.42), (0.42, 0.42, 0.2), rz=deg,
+            b.box((top.x + 1.3 * math.cos(a), top.y + 1.3 * math.sin(a), 10.82), (0.42, 0.42, 0.2), rz=deg,
                   mat="capL", bev=0.0)
 
 
 # ── лапы ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-def fingers(b, s, root_y, x0, z, specs, w, h, back, ch=0.13):
+def fingers(b, s, root_y, x0, z, specs, w, h, back, ch=0.0):
     """Пальцы-ласты веером вперёд: specs — [(сдвиг по x от x0, длина, угол°)]; на концах светлые кубики; ch = 0 —
     пальцы без фаски (задние: бюджет треугольников)."""
     for dx, L, a in specs:
@@ -520,6 +604,7 @@ CHECKS = {
                    "бровей; пасть — сомкнутый тёмный шов вдоль морды, без губ, зубов и языка"),
     "B5": ("есть", "крыльев нет — по листу; пальцы-ласты со светлыми кубиками"),
     "B6": ("позже", "этап 2 (после «ок» на пропорции): гриб, малые грибки, бородавки, наплечники") if STAGE == 1 else
-          ("есть", "огромный светящийся гриб из спины: светлая ножка, шляпка шестью ярусами с пятнышками, веер "
-                   "светящихся ламелей снизу; два малых грибка на плечах; бородавки-блоки по спине и бокам"),
+          ("есть", "огромный гриб из спины: толстая светлая ножка, шляпка шестью ярусами с пятнышками, ПОЛАЯ снизу — "
+                   "свод двумя ступенями со светящимся потолком и 14 радиальными светящимися пластинками; два малых "
+                   "грибка по бокам за наплечниками, тоже полые снизу; тёмные щитки по спине, бокам, плечам, бёдрам"),
 }
