@@ -1,0 +1,36 @@
+{
+ "id": "Z1Glowpuff",
+ "slug": "z1_glowpuff",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 5156,
+ "tris_before": 5156,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.31466,
+ "height": 5.0,
+ "size_blender": [
+  16.832,
+  19.47,
+  15.89
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "FinL",
+  "FinR",
+  "Tail",
+  "Fry1",
+  "Fry2",
+  "Fry3"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

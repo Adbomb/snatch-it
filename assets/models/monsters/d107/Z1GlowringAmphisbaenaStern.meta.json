@@ -1,0 +1,34 @@
+{
+ "id": "Z1GlowringAmphisbaenaStern",
+ "slug": "z1_amphisbaena",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 6144,
+ "tris_before": 6144,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.25497,
+ "height": 5.0,
+ "size_blender": [
+  16.202,
+  20.286,
+  19.61
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Neck",
+  "Neck2",
+  "Head",
+  "Head2"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

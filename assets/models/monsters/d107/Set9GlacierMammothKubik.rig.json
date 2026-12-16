@@ -1,0 +1,547 @@
+{
+ "id": "Set9GlacierMammothKubik",
+ "name_ru": "Ледяной мамонт",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/set9_mammoth_kubik.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Tail",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Head",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "Trunk",
+  "PawFL",
+  "FootBL",
+  "PawFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.6549,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.3982,
+    0.0885
+   ],
+   "size": [
+    2.7434,
+    3.8938,
+    3.5988
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_Body"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.9499,
+    -1.5192
+   ],
+   "center": [
+    0.0,
+    -0.9983,
+    -0.2948
+   ],
+   "size": [
+    0.6902,
+    2.1714,
+    0.9021
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_Tail"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.7227,
+    2.5074,
+    1.0619
+   ],
+   "center": [
+    0.0,
+    -0.6195,
+    0.0
+   ],
+   "size": [
+    0.7522,
+    1.239,
+    0.7523
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.6785,
+    2.4484,
+    -0.944
+   ],
+   "center": [
+    -0.0,
+    -0.59,
+    0.0
+   ],
+   "size": [
+    0.8259,
+    1.18,
+    0.8259
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7227,
+    2.5074,
+    0.9735
+   ],
+   "center": [
+    0.0,
+    -0.6195,
+    -0.0001
+   ],
+   "size": [
+    0.7522,
+    1.239,
+    0.7523
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.6785,
+    2.4484,
+    -0.767
+   ],
+   "center": [
+    0.0,
+    -0.59,
+    0.0
+   ],
+   "size": [
+    0.8259,
+    1.18,
+    0.8259
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_ThighBR"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.1268,
+    1.8289
+   ],
+   "center": [
+    0.0,
+    -0.1601,
+    0.9179
+   ],
+   "size": [
+    3.1664,
+    3.4766,
+    2.8595
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_Head"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.7227,
+    1.3569,
+    1.0324
+   ],
+   "center": [
+    0.0,
+    -0.5014,
+    0.0
+   ],
+   "size": [
+    0.7699,
+    1.1799,
+    0.7699
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.6785,
+    1.3569,
+    -1.0029
+   ],
+   "center": [
+    -0.0,
+    -0.5014,
+    -0.055
+   ],
+   "size": [
+    0.8437,
+    1.2567,
+    0.9535
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.7227,
+    1.3569,
+    0.885
+   ],
+   "center": [
+    -0.0,
+    -0.5015,
+    -0.0019
+   ],
+   "size": [
+    0.7699,
+    1.1935,
+    0.7735
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.6785,
+    1.3569,
+    -0.6785
+   ],
+   "center": [
+    0.0,
+    -0.5014,
+    0.0152
+   ],
+   "size": [
+    0.8437,
+    1.2109,
+    0.8741
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_ShinBR",
+   "bend": "forward"
+  },
+  "Trunk": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.5369,
+    2.5811
+   ],
+   "center": [
+    0.0,
+    -0.7738,
+    0.2973
+   ],
+   "size": [
+    0.7228,
+    2.5015,
+    0.9413
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_Trunk"
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.7227,
+    0.3835,
+    1.0324
+   ],
+   "center": [
+    0.0,
+    -0.1918,
+    0.0221
+   ],
+   "size": [
+    0.8554,
+    0.3835,
+    0.8997
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_PawFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.6785,
+    0.3835,
+    -1.1504
+   ],
+   "center": [
+    0.0,
+    -0.1918,
+    0.0221
+   ],
+   "size": [
+    0.9292,
+    0.3835,
+    0.9734
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_FootBL"
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.7227,
+    0.3835,
+    0.8555
+   ],
+   "center": [
+    0.0,
+    -0.1918,
+    0.022
+   ],
+   "size": [
+    0.8554,
+    0.3835,
+    0.8997
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_PawFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.6785,
+    0.3835,
+    -0.6195
+   ],
+   "center": [
+    0.0,
+    -0.1918,
+    0.0222
+   ],
+   "size": [
+    0.9292,
+    0.3835,
+    0.9735
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Set9GlacierMammothKubik_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6226,
+  "by_part": {
+   "Body": 3086,
+   "Tail": 184,
+   "UpperFL": 44,
+   "ThighBL": 44,
+   "UpperFR": 44,
+   "ThighBR": 44,
+   "Head": 1188,
+   "LowerFL": 112,
+   "ShinBL": 112,
+   "LowerFR": 112,
+   "ShinBR": 112,
+   "Trunk": 440,
+   "PawFL": 176,
+   "FootBL": 176,
+   "PawFR": 176,
+   "FootBR": 176
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Set9GlacierMammothKubik_color.png",
+  "normal": "textures/monsters/d107/Set9GlacierMammothKubik_normal.png",
+  "rough": "textures/monsters/d107/Set9GlacierMammothKubik_rough.png",
+  "metal": "textures/monsters/d107/Set9GlacierMammothKubik_metal.png",
+  "emis": "textures/monsters/d107/Set9GlacierMammothKubik_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.083,
+   2.6559
+  ],
+  "offset": [
+   0.0,
+   -0.0439,
+   0.827
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}

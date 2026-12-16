@@ -1,0 +1,45 @@
+{
+ "id": "Set9GlacierMammothKubik",
+ "slug": "set9_mammoth_kubik",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 6226,
+ "tris_before": 6226,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.29499,
+ "height": 5.0,
+ "size_blender": [
+  10.734,
+  21.837,
+  16.95
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Tail",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Head",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "Trunk",
+  "PawFL",
+  "FootBL",
+  "PawFR",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

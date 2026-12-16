@@ -1,0 +1,276 @@
+{
+ "id": "Z1GlowpuffStern",
+ "name_ru": "Светошар (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z1_glowpuff.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "FinL",
+  "FinR",
+  "Tail",
+  "Fry1",
+  "Fry2",
+  "Fry3"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    3.5746,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.1683,
+    -0.1979
+   ],
+   "size": [
+    4.082,
+    5.0,
+    4.6766
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z1GlowpuffStern_Body"
+  },
+  "FinL": {
+   "parent": "Body",
+   "pivot": [
+    1.9824,
+    3.5085,
+    0.3461
+   ],
+   "center": [
+    0.2463,
+    0.0236,
+    -0.3277
+   ],
+   "size": [
+    0.8389,
+    1.2114,
+    1.0016
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1GlowpuffStern_FinL"
+  },
+  "FinR": {
+   "parent": "Body",
+   "pivot": [
+    -1.9824,
+    3.5085,
+    0.3461
+   ],
+   "center": [
+    -0.2463,
+    0.0236,
+    -0.3277
+   ],
+   "size": [
+    0.8389,
+    1.2114,
+    1.0016
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1GlowpuffStern_FinR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.7602,
+    -1.888
+   ],
+   "center": [
+    0.0,
+    -0.0786,
+    -0.9314
+   ],
+   "size": [
+    0.6608,
+    2.0642,
+    2.1146
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1GlowpuffStern_Tail"
+  },
+  "Fry1": {
+   "parent": "Body",
+   "pivot": [
+    -1.7621,
+    4.9717,
+    2.0768
+   ],
+   "center": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "size": [
+    0.3462,
+    0.3461,
+    0.3461
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1GlowpuffStern_Fry1"
+  },
+  "Fry2": {
+   "parent": "Body",
+   "pivot": [
+    0.6923,
+    5.9157,
+    0.944
+   ],
+   "center": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.1888,
+    0.1888,
+    0.1888
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1GlowpuffStern_Fry2"
+  },
+  "Fry3": {
+   "parent": "Body",
+   "pivot": [
+    0.7237,
+    2.2026,
+    -3.0837
+   ],
+   "center": [
+    0.0,
+    0.0001,
+    -0.0
+   ],
+   "size": [
+    0.2391,
+    0.2391,
+    0.2392
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1GlowpuffStern_Fry3"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5156,
+  "by_part": {
+   "Body": 4164,
+   "FinL": 148,
+   "FinR": 148,
+   "Tail": 228,
+   "Fry1": 156,
+   "Fry2": 156,
+   "Fry3": 156
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z1GlowpuffStern_color.png",
+  "normal": "textures/monsters/d107/Z1GlowpuffStern_normal.png",
+  "rough": "textures/monsters/d107/Z1GlowpuffStern_rough.png",
+  "metal": "textures/monsters/d107/Z1GlowpuffStern_metal.png",
+  "emis": "textures/monsters/d107/Z1GlowpuffStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Body",
+  "position": [
+   0.0,
+   4.012,
+   1.7446
+  ],
+  "offset": [
+   0.0,
+   0.4374,
+   1.7446
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

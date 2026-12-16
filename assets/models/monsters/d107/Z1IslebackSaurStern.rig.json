@@ -1,0 +1,680 @@
+{
+ "id": "Z1IslebackSaurStern",
+ "name_ru": "Островоспин (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z1_saur.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "ArmUpperL",
+  "ArmUpperR",
+  "Neck",
+  "Isle1",
+  "Isle2",
+  "Isle3",
+  "Isle4",
+  "Isle5",
+  "Tail2",
+  "ShinL",
+  "ShinR",
+  "ArmLowerL",
+  "ArmLowerR",
+  "Head",
+  "FootL",
+  "FootR",
+  "FistL",
+  "FistR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.4934,
+    -0.1918
+   ],
+   "center": [
+    0.0,
+    -0.0863,
+    0.4364
+   ],
+   "size": [
+    1.3106,
+    1.6303,
+    2.6947
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_Body"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.3975,
+    -0.9846
+   ],
+   "center": [
+    0.0,
+    0.0,
+    -0.4539
+   ],
+   "size": [
+    0.894,
+    0.927,
+    0.991
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_Tail"
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.6873,
+    2.4614,
+    -0.3996
+   ],
+   "center": [
+    0.008,
+    -0.3954,
+    0.1419
+   ],
+   "size": [
+    0.7512,
+    1.4768,
+    1.1733
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_ThighL"
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.6873,
+    2.3649,
+    -0.3996
+   ],
+   "center": [
+    -0.008,
+    -0.437,
+    0.0556
+   ],
+   "size": [
+    0.7512,
+    1.3614,
+    0.9586
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_ThighR"
+  },
+  "ArmUpperL": {
+   "parent": "Body",
+   "pivot": [
+    0.6553,
+    2.3655,
+    1.0549
+   ],
+   "center": [
+    0.0014,
+    -0.2576,
+    -0.0765
+   ],
+   "size": [
+    0.3195,
+    0.8124,
+    0.5247
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_ArmUpperL"
+  },
+  "ArmUpperR": {
+   "parent": "Body",
+   "pivot": [
+    -0.6553,
+    2.3655,
+    1.0549
+   ],
+   "center": [
+    -0.0014,
+    -0.2576,
+    -0.0765
+   ],
+   "size": [
+    0.3195,
+    0.8124,
+    0.5247
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_ArmUpperR"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.845,
+    1.2307
+   ],
+   "center": [
+    0.0,
+    -0.056,
+    0.2398
+   ],
+   "size": [
+    1.1828,
+    1.7101,
+    1.0229
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_Neck"
+  },
+  "Isle1": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    4.0181,
+    1.0229
+   ],
+   "center": [
+    0.0,
+    0.1058,
+    0.0
+   ],
+   "size": [
+    0.5594,
+    0.9403,
+    0.5594
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_Isle1"
+  },
+  "Isle2": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    4.2131,
+    -0.3197
+   ],
+   "center": [
+    0.0,
+    0.1138,
+    0.0
+   ],
+   "size": [
+    0.927,
+    1.3463,
+    1.0229
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_Isle2"
+  },
+  "Isle3": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.6697,
+    -1.4065
+   ],
+   "center": [
+    0.0,
+    0.1058,
+    -0.0
+   ],
+   "size": [
+    0.6234,
+    0.9467,
+    0.6393
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_Isle3"
+  },
+  "Isle4": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.4763,
+    -2.1737
+   ],
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.3836,
+    0.6361,
+    0.3836
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_Isle4"
+  },
+  "Isle5": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.382,
+    -2.7491
+   ],
+   "center": [
+    0.0,
+    -0.0559,
+    0.0
+   ],
+   "size": [
+    0.2558,
+    0.4252,
+    0.2558
+   ],
+   "role": "float",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_Isle5"
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.0,
+    2.4486,
+    -1.934
+   ],
+   "center": [
+    0.0,
+    0.0032,
+    -0.6824
+   ],
+   "size": [
+    0.5704,
+    0.5819,
+    1.4928
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_Tail2"
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.7033,
+    1.3586,
+    -0.032
+   ],
+   "center": [
+    -0.0001,
+    -0.2021,
+    -0.2512
+   ],
+   "size": [
+    0.4955,
+    0.8847,
+    0.9416
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_ShinL",
+   "bend": "forward"
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.7033,
+    1.2024,
+    -0.3908
+   ],
+   "center": [
+    0.0001,
+    -0.0954,
+    -0.324
+   ],
+   "size": [
+    0.4955,
+    0.7476,
+    1.0123
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_ShinR",
+   "bend": "forward"
+  },
+  "ArmLowerL": {
+   "parent": "ArmUpperL",
+   "pivot": [
+    0.6713,
+    1.7901,
+    0.8791
+   ],
+   "center": [
+    -0.0108,
+    -0.146,
+    0.2107
+   ],
+   "size": [
+    0.2984,
+    0.6165,
+    0.7359
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_ArmLowerL"
+  },
+  "ArmLowerR": {
+   "parent": "ArmUpperR",
+   "pivot": [
+    -0.6713,
+    1.7901,
+    0.8791
+   ],
+   "center": [
+    0.0108,
+    -0.146,
+    0.2107
+   ],
+   "size": [
+    0.2984,
+    0.6165,
+    0.7359
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_ArmLowerR"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.0688,
+    1.8381
+   ],
+   "center": [
+    0.0,
+    0.0638,
+    0.7144
+   ],
+   "size": [
+    1.181,
+    1.2467,
+    1.576
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_Head"
+  },
+  "FootL": {
+   "parent": "ShinL",
+   "pivot": [
+    0.7033,
+    0.8503,
+    -0.6329
+   ],
+   "center": [
+    0.0519,
+    -0.346,
+    0.4203
+   ],
+   "size": [
+    0.971,
+    1.0085,
+    1.333
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_FootL"
+  },
+  "FootR": {
+   "parent": "ShinR",
+   "pivot": [
+    -0.7033,
+    0.9048,
+    -1.1194
+   ],
+   "center": [
+    -0.0519,
+    -0.3733,
+    0.3269
+   ],
+   "size": [
+    0.971,
+    1.063,
+    1.1461
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1IslebackSaurStern_FootR"
+  },
+  "FistL": {
+   "parent": "ArmLowerL",
+   "pivot": [
+    0.6393,
+    1.4545,
+    1.3586
+   ],
+   "center": [
+    -0.0047,
+    -0.1462,
+    0.0065
+   ],
+   "size": [
+    0.2985,
+    0.4939,
+    0.297
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_FistL"
+  },
+  "FistR": {
+   "parent": "ArmLowerR",
+   "pivot": [
+    -0.6393,
+    1.4545,
+    1.3586
+   ],
+   "center": [
+    0.0047,
+    -0.1462,
+    0.0065
+   ],
+   "size": [
+    0.2985,
+    0.4939,
+    0.297
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1IslebackSaurStern_FistR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6348,
+  "by_part": {
+   "Body": 744,
+   "Tail": 264,
+   "ThighL": 132,
+   "ThighR": 132,
+   "ArmUpperL": 60,
+   "ArmUpperR": 60,
+   "Neck": 152,
+   "Isle1": 536,
+   "Isle2": 676,
+   "Isle3": 536,
+   "Isle4": 268,
+   "Isle5": 224,
+   "Tail2": 416,
+   "ShinL": 60,
+   "ShinR": 60,
+   "ArmLowerL": 60,
+   "ArmLowerR": 60,
+   "Head": 928,
+   "FootL": 412,
+   "FootR": 412,
+   "FistL": 78,
+   "FistR": 78
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z1IslebackSaurStern_color.png",
+  "normal": "textures/monsters/d107/Z1IslebackSaurStern_normal.png",
+  "rough": "textures/monsters/d107/Z1IslebackSaurStern_rough.png",
+  "metal": "textures/monsters/d107/Z1IslebackSaurStern_metal.png",
+  "emis": "textures/monsters/d107/Z1IslebackSaurStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.3405,
+   2.4141
+  ],
+  "offset": [
+   0.0,
+   0.2717,
+   0.5761
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}
