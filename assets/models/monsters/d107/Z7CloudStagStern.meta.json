@@ -1,0 +1,46 @@
+{
+ "id": "Z7CloudStagStern",
+ "slug": "z7_stag",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 5864,
+ "tris_before": 5864,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.23697,
+ "height": 5.0,
+ "size_blender": [
+  12.475,
+  16.541,
+  21.1
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Neck",
+  "Tail",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Head",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "Antlers",
+  "PawFL",
+  "FootBL",
+  "PawFR",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

@@ -1,0 +1,686 @@
+{
+ "id": "Z2SolarScarabStern",
+ "name_ru": "Солнечный скарабей (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z2_scarab.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Leg1L",
+  "Leg2L",
+  "Leg3L",
+  "Leg1R",
+  "Leg2R",
+  "Leg3R",
+  "Head",
+  "Shin1L",
+  "Shin2L",
+  "Shin3L",
+  "Shin1R",
+  "Shin2R",
+  "Shin3R",
+  "Sun",
+  "Foot1L",
+  "Foot2L",
+  "Foot3L",
+  "Foot1R",
+  "Foot2R",
+  "Foot3R"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.2832,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.7433,
+    -0.448
+   ],
+   "size": [
+    2.6106,
+    2.1947,
+    3.7278
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Body"
+  },
+  "Leg1L": {
+   "parent": "Body",
+   "pivot": [
+    0.5752,
+    1.0177,
+    0.885
+   ],
+   "center": [
+    0.2806,
+    0.0,
+    0.0847
+   ],
+   "size": [
+    1.0479,
+    0.4424,
+    0.6563
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Leg1L"
+  },
+  "Leg2L": {
+   "parent": "Body",
+   "pivot": [
+    0.708,
+    1.0177,
+    -0.0885
+   ],
+   "center": [
+    0.3096,
+    0.0,
+    -0.0252
+   ],
+   "size": [
+    1.1061,
+    0.4424,
+    0.5372
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Leg2L"
+  },
+  "Leg3L": {
+   "parent": "Body",
+   "pivot": [
+    0.6637,
+    1.0177,
+    -0.9292
+   ],
+   "center": [
+    0.3148,
+    0.0,
+    -0.1537
+   ],
+   "size": [
+    1.1161,
+    0.4424,
+    0.7943
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Leg3L"
+  },
+  "Leg1R": {
+   "parent": "Body",
+   "pivot": [
+    -0.5752,
+    1.0177,
+    0.885
+   ],
+   "center": [
+    -0.2806,
+    0.0,
+    0.0847
+   ],
+   "size": [
+    1.0479,
+    0.4424,
+    0.6563
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Leg1R"
+  },
+  "Leg2R": {
+   "parent": "Body",
+   "pivot": [
+    -0.708,
+    1.0177,
+    -0.0885
+   ],
+   "center": [
+    -0.3096,
+    0.0,
+    -0.0252
+   ],
+   "size": [
+    1.1061,
+    0.4424,
+    0.5372
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Leg2R"
+  },
+  "Leg3R": {
+   "parent": "Body",
+   "pivot": [
+    -0.6637,
+    1.0177,
+    -0.9292
+   ],
+   "center": [
+    -0.3148,
+    0.0,
+    -0.1537
+   ],
+   "size": [
+    1.1161,
+    0.4424,
+    0.7943
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Leg3R"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.8142,
+    0.3097
+   ],
+   "center": [
+    0.0,
+    0.2409,
+    1.261
+   ],
+   "size": [
+    3.2412,
+    2.0305,
+    2.6104
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Head"
+  },
+  "Shin1L": {
+   "parent": "Leg1L",
+   "pivot": [
+    1.3274,
+    0.9956,
+    1.1062
+   ],
+   "center": [
+    0.1541,
+    -0.2678,
+    0.1828
+   ],
+   "size": [
+    0.817,
+    1.0444,
+    0.8745
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Shin1L",
+   "bend": "back"
+  },
+  "Shin2L": {
+   "parent": "Leg2L",
+   "pivot": [
+    1.5487,
+    1.0398,
+    -0.177
+   ],
+   "center": [
+    0.1076,
+    -0.2785,
+    -0.0232
+   ],
+   "size": [
+    0.7241,
+    1.0657,
+    0.5551
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Shin2L",
+   "bend": "forward"
+  },
+  "Shin3L": {
+   "parent": "Leg3L",
+   "pivot": [
+    1.4602,
+    1.0398,
+    -1.3053
+   ],
+   "center": [
+    0.04,
+    -0.2874,
+    -0.2127
+   ],
+   "size": [
+    0.5888,
+    1.0836,
+    0.9341
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Shin3L",
+   "bend": "forward"
+  },
+  "Shin1R": {
+   "parent": "Leg1R",
+   "pivot": [
+    -1.3274,
+    0.9956,
+    1.1062
+   ],
+   "center": [
+    -0.1541,
+    -0.2678,
+    0.1828
+   ],
+   "size": [
+    0.817,
+    1.0444,
+    0.8745
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Shin1R",
+   "bend": "back"
+  },
+  "Shin2R": {
+   "parent": "Leg2R",
+   "pivot": [
+    -1.5487,
+    1.0398,
+    -0.177
+   ],
+   "center": [
+    -0.1076,
+    -0.2785,
+    -0.0232
+   ],
+   "size": [
+    0.7241,
+    1.0657,
+    0.5551
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Shin2R",
+   "bend": "forward"
+  },
+  "Shin3R": {
+   "parent": "Leg3R",
+   "pivot": [
+    -1.4602,
+    1.0398,
+    -1.3053
+   ],
+   "center": [
+    -0.04,
+    -0.2874,
+    -0.2127
+   ],
+   "size": [
+    0.5888,
+    1.0836,
+    0.9341
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Shin3R",
+   "bend": "forward"
+  },
+  "Sun": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.5664,
+    0.9292
+   ],
+   "center": [
+    0.0,
+    1.1329,
+    0.5828
+   ],
+   "size": [
+    1.9912,
+    2.6014,
+    1.5778
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z2SolarScarabStern_Sun"
+  },
+  "Foot1L": {
+   "parent": "Shin1L",
+   "pivot": [
+    1.4823,
+    0.3097,
+    1.6372
+   ],
+   "center": [
+    0.0254,
+    -0.1018,
+    0.2066
+   ],
+   "size": [
+    0.2888,
+    0.4157,
+    0.6707
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Foot1L"
+  },
+  "Foot2L": {
+   "parent": "Shin2L",
+   "pivot": [
+    1.8584,
+    0.3097,
+    -0.3097
+   ],
+   "center": [
+    0.1004,
+    -0.0935,
+    -0.1017
+   ],
+   "size": [
+    0.4787,
+    0.4324,
+    0.4763
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Foot2L"
+  },
+  "Foot3L": {
+   "parent": "Shin3L",
+   "pivot": [
+    1.615,
+    0.3097,
+    -1.8584
+   ],
+   "center": [
+    0.0275,
+    -0.0967,
+    -0.1989
+   ],
+   "size": [
+    0.3248,
+    0.426,
+    0.6849
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Foot3L"
+  },
+  "Foot1R": {
+   "parent": "Shin1R",
+   "pivot": [
+    -1.4823,
+    0.3097,
+    1.6372
+   ],
+   "center": [
+    -0.0254,
+    -0.1018,
+    0.2066
+   ],
+   "size": [
+    0.2888,
+    0.4157,
+    0.6707
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Foot1R"
+  },
+  "Foot2R": {
+   "parent": "Shin2R",
+   "pivot": [
+    -1.8584,
+    0.3097,
+    -0.3097
+   ],
+   "center": [
+    -0.1004,
+    -0.0935,
+    -0.1017
+   ],
+   "size": [
+    0.4787,
+    0.4324,
+    0.4763
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Foot2R"
+  },
+  "Foot3R": {
+   "parent": "Shin3R",
+   "pivot": [
+    -1.615,
+    0.3097,
+    -1.8584
+   ],
+   "center": [
+    -0.0275,
+    -0.0967,
+    -0.1989
+   ],
+   "size": [
+    0.3248,
+    0.426,
+    0.6849
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z2SolarScarabStern_Foot3R"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 4832,
+  "by_part": {
+   "Body": 424,
+   "Leg1L": 88,
+   "Leg2L": 88,
+   "Leg3L": 88,
+   "Leg1R": 88,
+   "Leg2R": 88,
+   "Leg3R": 88,
+   "Head": 1188,
+   "Shin1L": 220,
+   "Shin2L": 88,
+   "Shin3L": 88,
+   "Shin1R": 220,
+   "Shin2R": 88,
+   "Shin3R": 88,
+   "Sun": 1336,
+   "Foot1L": 94,
+   "Foot2L": 94,
+   "Foot3L": 94,
+   "Foot1R": 94,
+   "Foot2R": 94,
+   "Foot3R": 94
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z2SolarScarabStern_color.png",
+  "normal": "textures/monsters/d107/Z2SolarScarabStern_normal.png",
+  "rough": "textures/monsters/d107/Z2SolarScarabStern_rough.png",
+  "metal": "textures/monsters/d107/Z2SolarScarabStern_metal.png",
+  "emis": "textures/monsters/d107/Z2SolarScarabStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   1.5929,
+   1.888
+  ],
+  "offset": [
+   0.0,
+   -0.2212,
+   1.5783
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

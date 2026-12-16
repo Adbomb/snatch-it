@@ -1,0 +1,767 @@
+{
+ "id": "Z1DaisywingDragonflyStern",
+ "name_ru": "Ромашковая стрекоза (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z1_dragonfly.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "WingL",
+  "WingR",
+  "Tail",
+  "Leg1L",
+  "Leg2L",
+  "Leg3L",
+  "Leg1R",
+  "Leg2R",
+  "Leg3R",
+  "Head",
+  "Tail2",
+  "Shin1L",
+  "Shin2L",
+  "Shin3L",
+  "Shin1R",
+  "Shin2R",
+  "Shin3R",
+  "Foot1L",
+  "Foot2L",
+  "Foot3L",
+  "Foot1R",
+  "Foot2R",
+  "Foot3R"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.8143,
+    0.2345
+   ],
+   "center": [
+    0.0,
+    0.2932,
+    -0.1906
+   ],
+   "size": [
+    2.1694,
+    2.8143,
+    3.4299
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Body"
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.3225,
+    4.1041,
+    0.2638
+   ],
+   "center": [
+    2.9039,
+    0.1802,
+    -3.2418
+   ],
+   "size": [
+    6.2822,
+    1.4315,
+    6.9397
+   ],
+   "role": "wing",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1DaisywingDragonflyStern_WingL"
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3225,
+    4.1041,
+    0.2638
+   ],
+   "center": [
+    -2.9039,
+    0.1802,
+    -3.2418
+   ],
+   "size": [
+    6.2822,
+    1.4315,
+    6.9397
+   ],
+   "role": "wing",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1DaisywingDragonflyStern_WingR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.125,
+    -0.7915
+   ],
+   "center": [
+    0.0,
+    -0.0009,
+    -2.7996
+   ],
+   "size": [
+    0.8794,
+    0.8812,
+    3.9576
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Tail"
+  },
+  "Leg1L": {
+   "parent": "Body",
+   "pivot": [
+    0.5863,
+    1.8762,
+    1.114
+   ],
+   "center": [
+    0.6497,
+    0.4104,
+    0.3968
+   ],
+   "size": [
+    1.7216,
+    1.177,
+    1.2159
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Leg1L"
+  },
+  "Leg2L": {
+   "parent": "Body",
+   "pivot": [
+    0.8795,
+    1.7296,
+    0.1759
+   ],
+   "center": [
+    0.7893,
+    0.513,
+    0.0353
+   ],
+   "size": [
+    2.0009,
+    1.392,
+    0.4929
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Leg2L"
+  },
+  "Leg3L": {
+   "parent": "Body",
+   "pivot": [
+    0.7036,
+    1.7882,
+    -0.5863
+   ],
+   "center": [
+    0.6297,
+    0.469,
+    -0.434
+   ],
+   "size": [
+    1.6816,
+    1.3075,
+    1.2902
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Leg3L"
+  },
+  "Leg1R": {
+   "parent": "Body",
+   "pivot": [
+    -0.5863,
+    1.8762,
+    1.114
+   ],
+   "center": [
+    -0.6497,
+    0.4104,
+    0.3968
+   ],
+   "size": [
+    1.7216,
+    1.177,
+    1.2159
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Leg1R"
+  },
+  "Leg2R": {
+   "parent": "Body",
+   "pivot": [
+    -0.8795,
+    1.7296,
+    0.1759
+   ],
+   "center": [
+    -0.7893,
+    0.513,
+    0.0353
+   ],
+   "size": [
+    2.0009,
+    1.392,
+    0.4929
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Leg2R"
+  },
+  "Leg3R": {
+   "parent": "Body",
+   "pivot": [
+    -0.7036,
+    1.7882,
+    -0.5863
+   ],
+   "center": [
+    -0.6297,
+    0.469,
+    -0.434
+   ],
+   "size": [
+    1.6816,
+    1.3075,
+    1.2902
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Leg3R"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.5797,
+    1.5244
+   ],
+   "center": [
+    0.0,
+    0.0534,
+    1.234
+   ],
+   "size": [
+    2.8108,
+    2.5316,
+    2.4095
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Head"
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.0,
+    3.0607,
+    -5.5699
+   ],
+   "center": [
+    0.0,
+    -0.0723,
+    -1.696
+   ],
+   "size": [
+    0.8794,
+    1.0062,
+    3.392
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Tail2"
+  },
+  "Shin1L": {
+   "parent": "Leg1L",
+   "pivot": [
+    1.9348,
+    2.697,
+    1.9348
+   ],
+   "center": [
+    0.1173,
+    -1.2459,
+    0.2932
+   ],
+   "size": [
+    0.538,
+    2.5514,
+    0.869
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Shin1L",
+   "bend": "forward"
+  },
+  "Shin2L": {
+   "parent": "Leg2L",
+   "pivot": [
+    2.5211,
+    2.7556,
+    0.2638
+   ],
+   "center": [
+    0.3225,
+    -1.2752,
+    -0.0146
+   ],
+   "size": [
+    0.9316,
+    2.6016,
+    0.3568
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Shin2L",
+   "bend": "forward"
+  },
+  "Shin3L": {
+   "parent": "Leg3L",
+   "pivot": [
+    1.9934,
+    2.7263,
+    -1.4658
+   ],
+   "center": [
+    0.3812,
+    -1.2606,
+    -0.557
+   ],
+   "size": [
+    1.0443,
+    2.6503,
+    1.3855
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Shin3L",
+   "bend": "back"
+  },
+  "Shin1R": {
+   "parent": "Leg1R",
+   "pivot": [
+    -1.9348,
+    2.697,
+    1.9348
+   ],
+   "center": [
+    -0.1173,
+    -1.2459,
+    0.2932
+   ],
+   "size": [
+    0.538,
+    2.5514,
+    0.869
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Shin1R",
+   "bend": "forward"
+  },
+  "Shin2R": {
+   "parent": "Leg2R",
+   "pivot": [
+    -2.5211,
+    2.7556,
+    0.2638
+   ],
+   "center": [
+    -0.3225,
+    -1.2752,
+    -0.0146
+   ],
+   "size": [
+    0.9316,
+    2.6016,
+    0.3568
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Shin2R",
+   "bend": "forward"
+  },
+  "Shin3R": {
+   "parent": "Leg3R",
+   "pivot": [
+    -1.9934,
+    2.7263,
+    -1.4658
+   ],
+   "center": [
+    -0.3812,
+    -1.2606,
+    -0.557
+   ],
+   "size": [
+    1.0443,
+    2.6503,
+    1.3855
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Shin3R",
+   "bend": "back"
+  },
+  "Foot1L": {
+   "parent": "Shin1L",
+   "pivot": [
+    2.1693,
+    0.2638,
+    2.5211
+   ],
+   "center": [
+    0.0577,
+    -0.1319,
+    0.28
+   ],
+   "size": [
+    0.4651,
+    0.2638,
+    0.8629
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Foot1L"
+  },
+  "Foot2L": {
+   "parent": "Shin2L",
+   "pivot": [
+    3.1661,
+    0.2638,
+    0.2345
+   ],
+   "center": [
+    0.2213,
+    -0.1319,
+    -0.043
+   ],
+   "size": [
+    0.7456,
+    0.2638,
+    0.4358
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Foot2L"
+  },
+  "Foot3L": {
+   "parent": "Shin3L",
+   "pivot": [
+    2.7556,
+    0.2638,
+    -2.5797
+   ],
+   "center": [
+    0.0695,
+    -0.1319,
+    -0.2776
+   ],
+   "size": [
+    0.4915,
+    0.2638,
+    0.8646
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Foot3L"
+  },
+  "Foot1R": {
+   "parent": "Shin1R",
+   "pivot": [
+    -2.1693,
+    0.2638,
+    2.5211
+   ],
+   "center": [
+    -0.0577,
+    -0.1319,
+    0.28
+   ],
+   "size": [
+    0.4651,
+    0.2638,
+    0.8629
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Foot1R"
+  },
+  "Foot2R": {
+   "parent": "Shin2R",
+   "pivot": [
+    -3.1661,
+    0.2638,
+    0.2345
+   ],
+   "center": [
+    -0.2213,
+    -0.1319,
+    -0.043
+   ],
+   "size": [
+    0.7456,
+    0.2638,
+    0.4358
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Foot2R"
+  },
+  "Foot3R": {
+   "parent": "Shin3R",
+   "pivot": [
+    -2.7556,
+    0.2638,
+    -2.5797
+   ],
+   "center": [
+    -0.0695,
+    -0.1319,
+    -0.2776
+   ],
+   "size": [
+    0.4915,
+    0.2638,
+    0.8646
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z1DaisywingDragonflyStern_Foot3R"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 4184,
+  "by_part": {
+   "Body": 572,
+   "WingL": 584,
+   "WingR": 584,
+   "Tail": 264,
+   "Leg1L": 88,
+   "Leg2L": 88,
+   "Leg3L": 88,
+   "Leg1R": 88,
+   "Leg2R": 88,
+   "Leg3R": 88,
+   "Head": 780,
+   "Tail2": 308,
+   "Shin1L": 44,
+   "Shin2L": 44,
+   "Shin3L": 44,
+   "Shin1R": 44,
+   "Shin2R": 44,
+   "Shin3R": 44,
+   "Foot1L": 50,
+   "Foot2L": 50,
+   "Foot3L": 50,
+   "Foot1R": 50,
+   "Foot2R": 50,
+   "Foot3R": 50
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z1DaisywingDragonflyStern_color.png",
+  "normal": "textures/monsters/d107/Z1DaisywingDragonflyStern_normal.png",
+  "rough": "textures/monsters/d107/Z1DaisywingDragonflyStern_rough.png",
+  "metal": "textures/monsters/d107/Z1DaisywingDragonflyStern_metal.png",
+  "emis": "textures/monsters/d107/Z1DaisywingDragonflyStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.5328,
+   3.3404
+  ],
+  "offset": [
+   0.0,
+   -0.0469,
+   1.816
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

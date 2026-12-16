@@ -1,0 +1,50 @@
+{
+ "id": "Z2SolarScarabStern",
+ "slug": "z2_scarab",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 4832,
+ "tris_before": 4832,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.22124,
+ "height": 5.0,
+ "size_blender": [
+  19.872,
+  23.846,
+  22.6
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Leg1L",
+  "Leg2L",
+  "Leg3L",
+  "Leg1R",
+  "Leg2R",
+  "Leg3R",
+  "Head",
+  "Shin1L",
+  "Shin2L",
+  "Shin3L",
+  "Shin1R",
+  "Shin2R",
+  "Shin3R",
+  "Sun",
+  "Foot1L",
+  "Foot2L",
+  "Foot3L",
+  "Foot1R",
+  "Foot2R",
+  "Foot3R"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

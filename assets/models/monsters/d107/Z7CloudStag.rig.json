@@ -1,0 +1,572 @@
+{
+ "id": "Z7CloudStag",
+ "name_ru": "Небесный облачный олень",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z7_stag.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Neck",
+  "Tail",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Head",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "Antlers",
+  "PawFL",
+  "FootBL",
+  "PawFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.1327,
+    -0.237
+   ],
+   "center": [
+    0.0,
+    -0.1485,
+    0.1412
+   ],
+   "size": [
+    0.9004,
+    1.0648,
+    3.0548
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z7CloudStag_Body"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.3223,
+    0.7299
+   ],
+   "center": [
+    0.0,
+    0.4654,
+    -0.1406
+   ],
+   "size": [
+    0.6162,
+    1.5101,
+    1.5577
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z7CloudStag_Neck"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.3555,
+    -1.4514
+   ],
+   "center": [
+    0.0,
+    0.1779,
+    -0.2163
+   ],
+   "size": [
+    0.308,
+    0.5585,
+    0.634
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z7CloudStag_Tail"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.3069,
+    2.0901,
+    0.4728
+   ],
+   "center": [
+    0.0835,
+    -0.3377,
+    -0.006
+   ],
+   "size": [
+    0.4324,
+    0.8878,
+    0.6303
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z7CloudStag_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.3069,
+    2.0486,
+    -1.1611
+   ],
+   "center": [
+    0.0858,
+    -0.2862,
+    0.0118
+   ],
+   "size": [
+    0.4467,
+    1.0724,
+    0.853
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z7CloudStag_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3649,
+    2.0901,
+    0.4728
+   ],
+   "center": [
+    -0.0545,
+    -0.3003,
+    0.0525
+   ],
+   "size": [
+    0.3744,
+    0.8641,
+    0.7472
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z7CloudStag_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3483,
+    2.0486,
+    -1.1031
+   ],
+   "center": [
+    -0.0652,
+    -0.2713,
+    -0.0164
+   ],
+   "size": [
+    0.4052,
+    1.0427,
+    0.9126
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z7CloudStag_ThighBR"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.019,
+    0.8957
+   ],
+   "center": [
+    0.0,
+    0.2452,
+    0.3336
+   ],
+   "size": [
+    1.6106,
+    0.8413,
+    1.3091
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z7CloudStag_Head"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.3069,
+    1.3436,
+    0.3981
+   ],
+   "center": [
+    -0.0,
+    -0.0917,
+    0.0144
+   ],
+   "size": [
+    0.2559,
+    0.4518,
+    0.3357
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z7CloudStag_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.3069,
+    1.2607,
+    -1.1031
+   ],
+   "center": [
+    0.0,
+    -0.1421,
+    -0.2451
+   ],
+   "size": [
+    0.2464,
+    0.6122,
+    0.8239
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z7CloudStag_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.3649,
+    1.4266,
+    0.7713
+   ],
+   "center": [
+    -0.0,
+    -0.1107,
+    0.1764
+   ],
+   "size": [
+    0.2559,
+    0.5398,
+    0.6566
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z7CloudStag_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.3483,
+    1.4266,
+    -0.7962
+   ],
+   "center": [
+    -0.0,
+    -0.1862,
+    -0.0981
+   ],
+   "size": [
+    0.2465,
+    0.7056,
+    0.5231
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z7CloudStag_ShinBR",
+   "bend": "forward"
+  },
+  "Antlers": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    3.6256,
+    1.1375
+   ],
+   "center": [
+    0.0,
+    0.5581,
+    0.0441
+   ],
+   "size": [
+    2.956,
+    1.6327,
+    0.5827
+   ],
+   "role": "sway",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z7CloudStag_Antlers"
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.3069,
+    1.0782,
+    0.4396
+   ],
+   "center": [
+    -0.0,
+    -0.5213,
+    -0.0439
+   ],
+   "size": [
+    0.6185,
+    1.1138,
+    0.7951
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z7CloudStag_PawFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.3069,
+    0.9289,
+    -1.6754
+   ],
+   "center": [
+    -0.0,
+    -0.417,
+    0.0371
+   ],
+   "size": [
+    0.6185,
+    1.0237,
+    0.7951
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z7CloudStag_FootBL"
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.3649,
+    1.1611,
+    1.1943
+   ],
+   "center": [
+    -0.0,
+    -0.452,
+    -0.2692
+   ],
+   "size": [
+    0.6185,
+    1.0188,
+    0.7361
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z7CloudStag_PawFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.3483,
+    0.9704,
+    -1.0367
+   ],
+   "center": [
+    -0.0,
+    -0.4378,
+    0.1431
+   ],
+   "size": [
+    0.6185,
+    1.0652,
+    0.7951
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z7CloudStag_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5864,
+  "by_part": {
+   "Body": 724,
+   "Neck": 444,
+   "Tail": 132,
+   "UpperFL": 132,
+   "ThighBL": 180,
+   "UpperFR": 132,
+   "ThighBR": 180,
+   "Head": 884,
+   "LowerFL": 44,
+   "ShinBL": 44,
+   "LowerFR": 44,
+   "ShinBR": 44,
+   "Antlers": 1496,
+   "PawFL": 324,
+   "FootBL": 368,
+   "PawFR": 324,
+   "FootBR": 368
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z7CloudStag_color.png",
+  "normal": "textures/monsters/d107/Z7CloudStag_normal.png",
+  "rough": "textures/monsters/d107/Z7CloudStag_rough.png",
+  "metal": "textures/monsters/d107/Z7CloudStag_metal.png",
+  "emis": "textures/monsters/d107/Z7CloudStag_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.2824,
+   1.2841
+  ],
+  "offset": [
+   0.0,
+   0.2634,
+   0.3883
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}
