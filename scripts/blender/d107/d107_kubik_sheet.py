@@ -66,11 +66,16 @@ class Sheet:
         return self.img.crop((x0, y0, x1, y1)).resize(((x1 - x0) * up, (y1 - y0) * up), Image.LANCZOS)
 
 
-def render(slug, view, sub="color"):
+SUB = os.environ.get("D107_SHEET_SUB", "color")  # папка рендеров: color, а для этапа 1 — stage1 (урок 11)
+
+
+def render(slug, view, sub=None):
+    sub = sub or SUB
     return Image.open(os.path.join(D107, slug, sub, view + ".png")).convert("RGBA")
 
 
-def info(slug, sub="color"):
+def info(slug, sub=None):
+    sub = sub or SUB
     with open(os.path.join(D107, slug, sub, "info.json"), encoding="utf-8") as f:
         return json.load(f)
 
