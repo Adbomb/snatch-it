@@ -26,6 +26,7 @@ import os
 
 import bmesh
 import z3_crab_skel as SK
+import d107_parts as DP
 from d107_parts import mass, pal, reye, sweep
 from mathutils import Matrix, Vector
 
@@ -81,7 +82,7 @@ PALETTE = {
 DARK = {"seam", "under", "socket", "pupil", "rockD"}
 GOLD_KEEP = ("lamp", "iris", "eyeC", "pinkD", "pink", "pinkL")  # золото — камень и дерево; кроны и свет — свои
 HEAD = ((0.0, -7.6, 7.6), 8.5)
-EYE_R = 0.62
+EYE_R = 0.7
 BROW_FIT = {"kind": 0.95, "stern": 0.65, "depth": 0.7, "len": 3.3, "tall": 1.4}  # len 3.3: края глазницы не торчат из-под бруса
 
 # этап сборки (правила дизайнера 2026-12-16): 1 — только база (купол панциря без плит и мха, брюхо, каменная морда с
@@ -252,9 +253,18 @@ def sp(sec, j, s=1):
     return V(s * x, y, z)
 
 
+CORNICE = (0.7, 0.45, 0.2, 0.6)  # карниз по самому широкому месту: вылет, вниз, вверх, верх внутрь (дизайнер 2026-12-16)
+
+
 def build_shell(b):
+    """Панцирь: купол-основа (тёмные швы), крупные каменные плиты на боках и макушке, торцы, нависающий карниз из
+    плит по краю (дизайнер, этап 1 v2: «гранёный панцирь из крупных плит с карнизом», не гладкий купол). Мох,
+    травяная шапка и травинки — только этап 2."""
+    deco = STAGE >= 2
     loft(b, SEC, "seam")
     for j, spans in SPANS.items():
+        if j == 0:
+            continue  # нижний пояс — под карнизом
         for i, (a, c) in enumerate(spans):
             for s in (1, -1):
                 lo = [sp(SEC[k], j, s) for k in range(a, c + 1)]
@@ -262,23 +272,40 @@ def build_shell(b):
                 poly = [lo[0]] + up[::-1] + lo[:0:-1]  # начало-низ, верх вперёд, низ назад
                 cen = sum(poly, Vector()) / len(poly)
                 hi, n = slab(b, poly, cen - V(0, cen.y, 8.0), BAND_KEY[j])
-                pat = MOSS_AT.get((j, i, s))
+                pat = MOSS_AT.get((j, i, s)) if deco else None
                 if pat:
                     m = len(up)  # верх плиты: hi[0] — начало-низ, hi[1…m] — верх, дальше — низ назад
                     moss(b, (hi[0], hi[1], hi[m], hi[m + 1] if m + 1 < len(hi) else hi[0]), n, pat)
-    # макушка: передний и задний пояса (середина — под шапкой); v — к шапке
-    for far, near, pat in ((0, 1, "A"), (8, 7, "C")):
-        f, nr = SEC[far][3], SEC[near][3]
-        quad = [V(f[0], f[1], f[2]), V(nr[0], nr[1], nr[2]), V(-nr[0], nr[1], nr[2]), V(-f[0], f[1], f[2])]
-        hi, n = slab(b, quad, V(0, 0, 1), "stoneL")
-        moss(b, hi, n, pat)
+    # макушка: на этапе 2 — передний и задний пояса (середина под шапкой, v — к шапке); на этапе 1 — плиты по всей
+    # площадке, поясами верхнего ската
+    if deco:
+        for far, near, pat in ((0, 1, "A"), (8, 7, "C")):
+            f, nr = SEC[far][3], SEC[near][3]
+            quad = [V(f[0], f[1], f[2]), V(nr[0], nr[1], nr[2]), V(-nr[0], nr[1], nr[2]), V(-f[0], f[1], f[2])]
+            hi, n = slab(b, quad, V(0, 0, 1), "stoneL")
+            moss(b, hi, n, pat)
+    else:
+        for a, c in SPANS[2]:
+            poly = [sp(SEC[k], 3) for k in range(a, c + 1)] + [sp(SEC[k], 3, -1) for k in range(c, a - 1, -1)]
+            slab(b, poly, V(0, 0, 1), "stoneL")
+    # карниз: плиты вдоль самого широкого места панциря, по поясам нижнего ряда, между плитами — шов 0.18
+    cw, cd, cu, ci = CORNICE
+    for a, c in SPANS[0]:
+        secs = []
+        for k in range(a, c + 1):
+            x1, y1, z1 = SEC[k][1]
+            y1 += 0.09 if k == a else -0.09 if k == c else 0.0
+            secs.append([(x1 + cw, y1, z1 - cd), (x1 + cw, y1, z1 + cu), (x1 + ci * 0.33, y1, z1 + ci)])
+        loft(b, secs, "stoneD")
     # торцы: перед — плита над мордой, зад — большая плита с мхом сверху
     for k, out in ((0, V(0, -1, 0.2)), (len(SEC) - 1, V(0, 1, 0.2))):
         h = SEC[k]
         ring = [sp(h, j) for j in range(4)] + [sp(h, j, -1) for j in range(3, -1, -1)]
         hi, n = slab(b, ring, out, "stone", gap=0.25)
-        if k:
+        if k and deco:
             moss(b, (hi[1], hi[3], hi[4], hi[6]), n, "A")
+    if not deco:
+        return
     # травяная шапка на площадке: по краю площадки сечений 1–7, концы уже (скруглены), верх светлее
     cap = []
     for i, shrink in ((1, 0.9), (2, 0.0), (4, 0.0), (6, 0.0), (7, 0.9)):
@@ -309,42 +336,121 @@ def cap_top(y):
     return pts[-1][1]
 
 
+# этап 1 v3 (координатор, по листу сбоку — купол, не стол): панцирь — три ступенчатых яруса к середине. Контур в плане —
+# самое широкое место сечений листа (p1); ярус — (низ z, отступ низа, верх z, отступ верха, ключ), отступ < 0 — наружу.
+# Нижний ярус — нависающий карниз (расширяется кверху), средний — на 1.0 внутрь, верхний — ещё на 1.0
+TIERS = ((6.4, 0.3, 7.7, -0.5, "stoneD"), (7.7, 1.0, 9.5, 1.4, "stone"), (9.5, 2.0, 11.0, 2.45, "stoneL"))
+# плиты вразбежку по ярусам: (сечение от, до) вдоль боков; верх — три плиты поперёк
+TIER_SPANS = (((0, 1), (1, 3), (3, 5), (5, 7), (7, 8)), ((0, 2), (2, 4), (4, 6), (6, 8)),
+              ((0, 1), (1, 3), (3, 5), (5, 7), (7, 8)))
+TOP_SPANS = ((0, 3), (3, 5), (5, 8))
+
+
+def outline(d, z):
+    """Контур панциря в плане на высоте z, отступ d внутрь (d < 0 — наружу): правый бок k = 0…8, левый 8…0."""
+    ring = [V(h[1][0], h[1][1], 0.0) for h in SEC] + [V(-h[1][0], h[1][1], 0.0) for h in reversed(SEC)]
+    return [p + V(0, 0, z) for p in inset(ring, d)]
+
+
+def prism(b, lo, hi, mat):
+    """Сплошное тело между двумя контурами (одинаковое число точек) с крышками."""
+    tmp = bmesh.new()
+    L = [tmp.verts.new(p) for p in lo]
+    H = [tmp.verts.new(p) for p in hi]
+    tmp.faces.new(L[::-1])
+    tmp.faces.new(H)
+    n = len(L)
+    for i in range(n):
+        j = (i + 1) % n
+        tmp.faces.new([L[i], L[j], H[j], H[i]])
+    bmesh.ops.recalc_face_normals(tmp, faces=list(tmp.faces))
+    for f in tmp.faces:
+        f.tag = False
+    b._merge(tmp, mat)
+
+
+def runs(spans):
+    """Отрезки контура (индексы точек по порядку): бока справа и слева по пролётам, перед и зад — по плите."""
+    n = len(SEC)
+    out = [list(range(a, c + 1)) for a, c in spans]
+    out += [[2 * n - 1 - k for k in range(c, a - 1, -1)] for a, c in spans]
+    return out + [[n - 1, n], [2 * n - 1, 0]]
+
+
+def build_tiers(b):
+    rings = []
+    for z0, d0, z1, d1, key in TIERS:
+        lo, hi = outline(d0, z0), outline(d1, z1)
+        prism(b, lo, hi, "seam")  # тёмное тело яруса — швы между плитами
+        rings.append((lo, hi))
+    cy = (SEC[0][1][1] + SEC[-1][1][1]) / 2
+    for t, ((lo, hi), sp_) in enumerate(zip(rings, TIER_SPANS)):
+        key = TIERS[t][4]
+        for run in runs(sp_):
+            if run[0] == 2 * len(SEC) - 1:
+                run = [run[0], 0]
+            poly = [lo[i] for i in run] + [hi[i] for i in reversed(run)]
+            cen = sum(poly, Vector()) / len(poly)
+            slab(b, poly, V(cen.x, cen.y - cy, 0.3), key)
+            if t + 1 < len(rings):  # уступ — плоская полка между верхом яруса и низом следующего
+                nxt = rings[t + 1][0]
+                ledge = [hi[i] for i in run] + [nxt[i] + V(0, 0, 0.0) for i in reversed(run)]
+                slab(b, ledge, V(0, 0, 1), key, t=0.3)
+    top = rings[-1][1]
+    n = len(SEC)
+    for a, c in TOP_SPANS:
+        poly = [top[k] for k in range(a, c + 1)] + [top[2 * n - 1 - k] for k in range(c, a - 1, -1)]
+        slab(b, poly, V(0, 0, 1), "stoneL", t=0.45)
+
+
 def build_body(b):
     # брюхо под панцирем (лист сбоку: тёмное 690–900 × 700–785, сзади ±5.75 на 720–770) — к нему ноги и клешни
     mass(b, (0.0, 0.4, 5.0), (10.6, 10.8, 4.0), ch=0.9, mat="under")
     if STAGE >= 2:
-        build_shell(b)
-        return
-    # этап 1: купол панциря одной гранёной массой — сечения листа и макушка чуть выше края площадки (купол, не
-    # короб); плит, швов, мха и шапки нет
-    loft(b, [list(h) + [(h[3][0] * 0.5, h[3][1], h[3][2] + 0.4)] for h in SEC], "stone",
-         keys=lambda j: "stoneL" if j in ("top", 3) else "stone")
-
+        build_shell(b)  # TODO этап 2: перенести мох и шапку на ступенчатые ярусы
+    else:
+        build_tiers(b)
 
 # ── морда: каменный блок под краем панциря, глаза, сомкнутые ротовые пластины ──────────────────────────────────────
-FY = -7.6  # перед морды (лист сбоку 615)
-# две большие пластины-жвала сомкнуты по середине: контур половины (x, z), наружный низ срезан; закрывают подбородок
-# (круги 1–3: четыре узкие и две короткие пластины под валиком читались зубами)
-MOUTH = ((0.07, 6.85), (2.4, 6.85), (2.4, 5.3), (1.75, 4.45), (0.07, 4.45))
+FY = -7.6  # перед морды (лист сбоку 615) — передняя грань надбровья; глаза утоплены за ней
+# дизайнер, этап 1 v2: брови — часть массы черепа (надбровье-уступ над глазами, «злой» клин к носу), глаза утоплены в
+# глазницы между надбровьем, переносицей, скулами и щеками; вместо плоских «дверей» — острые жвала
+EYE_Z = 7.9
+# надбровье спереди — контур (x, z) половины от середины наружу: низ — линия брови (добрый / суровый клин к носу)
+BROW_KIND = ((0.0, 8.62), (0.4, 8.42), (1.5, 8.58), (3.05, 8.86), (3.05, 10.0), (0.0, 10.0))
+BROW_STERN = ((0.0, 8.45), (0.4, 8.0), (1.5, 8.34), (3.05, 8.95), (3.05, 10.0), (0.0, 10.0))
+# жвала: (корень, сгиб, кончик) — x половины, y от FY, z; ширины
+MAND = (((2.05, 0.45, 5.9), (1.75, -0.75, 5.05), (0.7, -1.3, 4.3)), (1.05, 0.75, 0.35))
+
+
+TEETH = (-1.25, -0.42, 0.42, 1.25)
 
 
 def build_head(b):
     b.seg("Head", "Body", tuple(J["neck"]), "head", "neck")
-    blk(b, -3.1, 3.1, FY, -3.6, 6.0, 9.8, "rock", ch=0.55)  # верх морды: глаза и брови (лист ±68 px, 632–700)
-    blk(b, -2.75, 2.75, FY + 0.35, -3.8, 3.45, 6.3, "rock", ch=0.5)  # низ морды — подбородок (до 770)
-    blk(b, -2.6, 2.6, FY - 0.3, FY + 0.3, 6.65, 7.1, "plate", ch=0.15)  # валик над пластинами
+    blk(b, -3.1, 3.1, FY + 0.55, -3.6, 3.6, 9.9, "rock", ch=0.5)  # череп: перед — плоскость глаз (FY + 0.55)
+    blk(b, -2.65, 2.65, FY + 0.3, -3.8, 3.45, 6.25, "rock", ch=0.45)  # подбородок под щеками
+    brow = BROW_STERN if DP.MOOD == "stern" else BROW_KIND
+    pts = [(x, z) for x, z in brow] + [(-x, z) for x, z in reversed(brow) if x > 0]
+    b.plate([V(x, FY + 0.35, z) for x, z in pts], t=1.3, mat="rock")  # надбровье: перед FY − 0.3, в череп
+    blk(b, -0.62, 0.62, FY - 0.05, FY + 1.0, 6.9, 8.7, "rock", ch=0.15)  # переносица между глазницами
+    blk(b, -2.95, 2.95, FY - 0.15, FY + 1.0, 5.85, 7.35, "rock", ch=0.22)  # щёки под глазами
     for s, _ in SIDES:
-        b.plate([V(s * x, FY + 0.12, z) for x, z in MOUTH], t=0.66, mat="plate")
-    for s, t in SIDES:
-        E = J["eye_" + t]
-        n = Vector((s * 0.18, -1.0, 0.04)).normalized()
-        reye(b, V(E.x, FY, E.z), n, EYE_R, side=s, sy=1.0, lid_mat="rock", brow_mat="rock", brow="block",
-             slit=False, brow_fit=BROW_FIT)
+        blk(b, s * 2.55 if s > 0 else -3.15, 3.15 if s > 0 else -2.55, FY - 0.1, FY + 1.0, 7.2, 9.0, "rock", ch=0.15)
+        E = J["eye_" + _]
+        n = Vector((s * 0.12, -1.0, 0.03)).normalized()
+        reye(b, V(E.x, FY + 0.55, EYE_Z), n, EYE_R, side=s, sy=1.0, lid_mat="rock", brow_mat="rock", brow="arc",
+             slit=False)
+        (r0, r1, r2), ws = MAND
+        plain(sweep, b, [V(s * r0[0], FY + r0[1], r0[2]), V(s * r1[0], FY + r1[1], r1[2]),
+                         V(s * r2[0], FY + r2[1], r2[2])], ws, "plate", sides=6, tip=0.45, turn=30)
+    for x in TEETH:  # ряд рубленых зубов между жвалами под щеками (лист спереди)
+        blk(b, x - 0.33, x + 0.33, FY + 0.05, FY + 0.6, 5.0, 5.95, "plate", ch=0.1)
     b.seg("Body")
 
 
 # ── клешни: плечо → локоть → ладонь с неподвижным (верхним) и подвижным (нижним) пальцами ──────────────────────────
-PALM = (3.8, 4.6, 4.2)
+PALM = (3.6, 4.4, 3.8)
 PALM_RZ = 12.0  # перед ладони повёрнут внутрь (лист 3/4: пальцы смотрят к середине)
 # мох на верхней плите клешни (x — наружу, y — вперёд, в долях половины плиты) и капли на наружном боку ладони (y, z)
 CLAW_MOSS = ((-0.55, -0.85), (0.85, -0.85), (0.85, 0.2), (0.45, 0.2), (0.45, 0.6), (0.05, 0.6), (0.05, 0.1),
@@ -363,13 +469,21 @@ def build_claw(b, s, t):
     b.seg("Fist" + t, "ArmLower" + t, tuple(wr), "sway")
     rz = -s * PALM_RZ
     R = Matrix.Rotation(math.radians(rz), 3, "Z")
-    mass(b, pc, PALM, ch=0.8, rz=rz, mat="rock")
+    # клешня из рубленых блоков по осям (координатор, этап 1 v3: без sweep и гладких капель): запястье, большая
+    # ладонь со ступенькой фаски снаружи, два пальца — ступенчатые дуги из убывающих блоков
+    mass(b, wr, (2.2, 2.2, 2.2), ch=0.3, mat="rockD")
+    mass(b, pc, PALM, ch=0.45, rz=rz, mat="rock")
+    mass(b, pc + R @ Vector((s * 0.25, 0.25, 0.0)), (PALM[0] - 0.1, PALM[1] - 1.1, PALM[2] + 0.25), ch=0.3, rz=rz,
+         mat="rockD")  # ступенька: пояс ладони чуть шире и выше по середине
     if STAGE >= 2:
         claw_moss(b, s, pc, R)
-    # пальцы — сплошные сужающиеся дуги (урок 5), корень в ладони; круги 1–2: брус и шип читались колючкой
-    for a, m, tip, ws in (("fu0", "fu1", "fu", (2.2, 1.9, 0.8)), ("fl0", "fl1", "fl", (1.9, 1.6, 0.7))):
+    for a, m, tip, big in (("fu0", "fu1", "fu", 2.0), ("fl0", "fl1", "fl", 1.7)):
         A, M, T = J[a + "_" + t], J[m + "_" + t], J[tip + "_" + t]
-        plain(sweep, b, [A, M, T], ws, "rock", sides=6, turn=30)
+        # палец — два рубленых бруса с плоскими гранями и блок-сустав между ними (круг 1 v3: цепочка мелких кубиков
+        # читалась бусами)
+        b.bar(A, M, big, big * 0.9, mat="rock", ext=0.2, bev=0.2, uref=(0, 0, 1))
+        mass(b, M, (big * 0.95, big * 0.95, big * 0.85), ch=0.2, rz=rz, mat="rock")
+        b.bar(M, T, big * 0.72, big * 0.66, mat="rock", ext=0.0, bev=0.16, uref=(0, 0, 1))
 
 
 def claw_moss(b, s, pc, R):
@@ -382,10 +496,11 @@ def claw_moss(b, s, pc, R):
     b.plate([pc + R @ V(s * hx, u * hy, v * hz) for u, v in CLAW_SIDE], t=0.18, mat="moss")
 
 
-# ── ноги: 4 пары «Λ» — бедро вверх-наружу из-под панциря, колено-блок выше края панциря, голень вниз-наружу,
-# лапка-клин с острым кончиком; веером, средние длиннее и выше (координатор 2026-12-16: круг 1 — гребёнка палок) ──
-# сечение бедра (лист сбоку: столбик ноги 30–35 px = 1.4–1.6); голень на 0.15 тоньше, лапка ещё тоньше
-LEG = {1: (1.5, 1.4), 2: (1.6, 1.5), 3: (1.6, 1.5), 4: (1.45, 1.35)}
+# ── ноги: 4 пары, двухсуставчатые (дизайнер, этап 1 v2) — бедро из-под карниза вбок и чуть вверх, колено-блок
+# сбоку от панциря, голень вниз-наружу, голеностоп-блок, короткая лапка вниз и объёмная стопа-коготь на земле
+# (высота 0.6, не острый «карандаш»); веером, средние длиннее ───────────────────────────────────────────────────────
+LEG = {1: (2.2, 1.9), 2: (2.4, 2.0), 3: (2.4, 2.0), 4: (2.2, 1.9)}  # ×1.5 (координатор, этап 1 v3)  # сечение бедра; голень −0.15, лапка −0.4
+FOOT_H = 0.6  # стопа-коготь: высота над землёй (правило дизайнера ≥ 0.4–0.5)
 
 
 def leg(b, s, t, i):
@@ -394,14 +509,16 @@ def leg(b, s, t, i):
     b.seg(f"Leg{i}{t}", "Body", tuple(C), "leg", "hip")
     b.bar(C, Kn, w, d, mat="leg", ext=0.0, bev=0.16, uref=(0, 0, 1))  # бедро из брюха (тазик — внутри брюха)
     b.seg(f"Shin{i}{t}", f"Leg{i}{t}", tuple(Kn), "leg", "knee")
-    mass(b, Kn, (w + 0.45, d + 0.45, w + 0.3), ch=0.3, mat="rockD")  # колено выступает — сустав читается
+    mass(b, Kn, (w + 0.3, d + 0.3, w + 0.2), ch=0.3, mat="rockD")  # колено выступает — сустав читается
     b.bar(Kn, A, w - 0.15, d - 0.15, mat="leg", ext=0.0, bev=0.14)
     b.seg(f"Foot{i}{t}", f"Shin{i}{t}", tuple(A), "paw", "ankle")
-    mass(b, A, (w - 0.05, d - 0.05, 0.95), ch=0.25, mat="rockD")  # голеностоп
-    ax = (Tt - A).normalized()
-    m = A + (Tt - A) * 0.55
-    b.bar(A, m, w - 0.45, d - 0.45, mat="leg", ext=0.0, bev=0.12)  # лапка: брусок и острый клин к земле
-    b.spike(m - ax * 0.2, Tt, w - 0.5, d - 0.5, mat="rockD")
+    mass(b, A, (w + 0.05, d + 0.05, 1.0), ch=0.25, mat="rockD")  # голеностоп
+    F = V(Tt.x, Tt.y, FOOT_H)
+    b.bar(A, F + V(0, 0, 0.15), w - 0.4, d - 0.4, mat="leg", ext=0.0, bev=0.12)  # лапка вниз
+    out = Vector((Tt.x - C.x, Tt.y - C.y, 0.0)).normalized()
+    # стопа: каменный башмак на земле и короткий тупой коготь наружу — оба высотой ≥ 0.45
+    mass(b, V(Tt.x, Tt.y, FOOT_H / 2 + 0.02), (w - 0.2, d - 0.2, FOOT_H), ch=0.14, mat="rockD")
+    b.spike(V(Tt.x, Tt.y, 0.3) + out * 0.3, V(Tt.x, Tt.y, 0.12) + out * 0.7, 0.7, 0.5, mat="rockD", uref=(0, 0, 1))
 
 
 def build_limbs(b):
