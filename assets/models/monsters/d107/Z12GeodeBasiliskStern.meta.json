@@ -1,0 +1,45 @@
+{
+ "id": "Z12GeodeBasiliskStern",
+ "slug": "z12_basilisk",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 5316,
+ "tris_before": 5316,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.3251,
+ "height": 5.0,
+ "size_blender": [
+  13.607,
+  22.283,
+  15.38
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Tail",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "Neck",
+  "LowerFL",
+  "LowerFR",
+  "ShinBL",
+  "ShinBR",
+  "Head",
+  "PawFL",
+  "PawFR",
+  "FootBL",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

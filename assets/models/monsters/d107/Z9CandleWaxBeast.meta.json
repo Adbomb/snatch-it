@@ -1,0 +1,51 @@
+{
+ "id": "Z9CandleWaxBeast",
+ "slug": "z9_waxbeast",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 6412,
+ "tris_before": 6412,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.23474,
+ "height": 5.0,
+ "size_blender": [
+  14.9,
+  21.35,
+  21.3
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Flame1",
+  "Flame2",
+  "Flame3",
+  "Flame4",
+  "Flame5",
+  "Flame6",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "Head",
+  "LowerFL",
+  "LowerFR",
+  "ShinBL",
+  "ShinBR",
+  "Flame7",
+  "Jaw",
+  "PawFL",
+  "PawFR",
+  "FootBL",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

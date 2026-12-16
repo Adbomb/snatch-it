@@ -407,7 +407,8 @@ def write_parts(ob, b, name, uid, models, maps_paths, tris):
     if rig["Body"]["pivot"] is None:
         raise RuntimeError(f"{name}: нет точки вращения Body (T.body_at)")
     objs, colors, parts, warn = split_parts(ob, rig, names, uid, k, name)
-    order, queue = [], ["Body"]
+    # от Body и от частей, висящих прямо на Root (подставка горгульи Perch — не качается с телом)
+    order, queue = [], ["Body"] + [c for c in names if c in parts and c != "Body" and parts[c]["parent"] == "Root"]
     while queue:
         n = queue.pop(0)
         if n in parts:

@@ -1,0 +1,547 @@
+{
+ "id": "Z12GeodeBasilisk",
+ "name_ru": "Геодовый василиск",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z12_basilisk.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Tail",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "Neck",
+  "LowerFL",
+  "LowerFR",
+  "ShinBL",
+  "ShinBR",
+  "Head",
+  "PawFL",
+  "PawFR",
+  "FootBL",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.1456,
+    -0.1625
+   ],
+   "center": [
+    0.0,
+    0.5527,
+    -0.0618
+   ],
+   "size": [
+    1.9506,
+    2.6008,
+    3.6476
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_Body"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.0156,
+    -1.6255
+   ],
+   "center": [
+    0.8921,
+    -0.8025,
+    -0.7245
+   ],
+   "size": [
+    2.7579,
+    2.3945,
+    2.0511
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_Tail"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.1053,
+    2.0481,
+    0.9753
+   ],
+   "center": [
+    0.3937,
+    -0.2387,
+    -0.1554
+   ],
+   "size": [
+    1.3073,
+    1.4529,
+    1.2537
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_UpperFL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.1053,
+    2.0481,
+    0.9753
+   ],
+   "center": [
+    -0.3937,
+    -0.2374,
+    -0.2344
+   ],
+   "size": [
+    1.3073,
+    1.4503,
+    1.4116
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_UpperFR"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    1.0403,
+    1.9506,
+    -1.1704
+   ],
+   "center": [
+    0.2977,
+    -0.2275,
+    0.3414
+   ],
+   "size": [
+    1.0802,
+    1.3223,
+    1.3134
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_ThighBL"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0403,
+    1.9506,
+    -1.1704
+   ],
+   "center": [
+    -0.2926,
+    -0.2275,
+    0.5202
+   ],
+   "size": [
+    1.142,
+    1.4049,
+    1.5692
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_ThighBR"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.4707,
+    0.9753
+   ],
+   "center": [
+    0.0,
+    0.4226,
+    0.6014
+   ],
+   "size": [
+    1.4954,
+    1.6591,
+    1.8585
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_Neck"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.788,
+    1.4629,
+    0.5202
+   ],
+   "center": [
+    -0.195,
+    -0.4876,
+    0.4388
+   ],
+   "size": [
+    1.0209,
+    1.5676,
+    1.4388
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_LowerFL",
+   "bend": "back"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.788,
+    1.4629,
+    0.3576
+   ],
+   "center": [
+    0.195,
+    -0.4876,
+    0.3089
+   ],
+   "size": [
+    1.0119,
+    1.5466,
+    1.2495
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_LowerFR",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    1.6255,
+    1.4304,
+    -0.4876
+   ],
+   "center": [
+    -0.1463,
+    -0.4957,
+    -0.4551
+   ],
+   "size": [
+    0.9072,
+    1.4517,
+    1.4001
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_ShinBL",
+   "bend": "forward"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -1.6255,
+    1.4304,
+    -0.13
+   ],
+   "center": [
+    0.1463,
+    -0.4957,
+    -0.4226
+   ],
+   "size": [
+    0.9056,
+    1.4491,
+    1.3539
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_ShinBR",
+   "bend": "forward"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.3322,
+    2.1456
+   ],
+   "center": [
+    0.0,
+    0.6909,
+    0.7153
+   ],
+   "size": [
+    1.8206,
+    1.9668,
+    2.0156
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_Head"
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.3979,
+    0.4389,
+    1.3979
+   ],
+   "center": [
+    -0.0975,
+    -0.2244,
+    0.3964
+   ],
+   "size": [
+    1.0262,
+    0.4161,
+    0.9878
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_PawFL"
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.3979,
+    0.4389,
+    0.9753
+   ],
+   "center": [
+    0.0975,
+    -0.2244,
+    0.3964
+   ],
+   "size": [
+    1.0262,
+    0.4161,
+    0.9878
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_PawFR"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    1.3329,
+    0.4389,
+    -1.3979
+   ],
+   "center": [
+    -0.0325,
+    -0.2406,
+    0.3636
+   ],
+   "size": [
+    1.0484,
+    0.3836,
+    1.0849
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_FootBL"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -1.3329,
+    0.4389,
+    -0.9753
+   ],
+   "center": [
+    0.0325,
+    -0.2406,
+    0.3637
+   ],
+   "size": [
+    1.0484,
+    0.3836,
+    1.085
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5316,
+  "by_part": {
+   "Body": 1204,
+   "Tail": 756,
+   "UpperFL": 112,
+   "UpperFR": 112,
+   "ThighBL": 156,
+   "ThighBR": 156,
+   "Neck": 444,
+   "LowerFL": 162,
+   "LowerFR": 162,
+   "ShinBL": 128,
+   "ShinBR": 128,
+   "Head": 820,
+   "PawFL": 244,
+   "PawFR": 244,
+   "FootBL": 244,
+   "FootBR": 244
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z12GeodeBasilisk_color.png",
+  "normal": "textures/monsters/d107/Z12GeodeBasilisk_normal.png",
+  "rough": "textures/monsters/d107/Z12GeodeBasilisk_rough.png",
+  "metal": "textures/monsters/d107/Z12GeodeBasilisk_metal.png",
+  "emis": "textures/monsters/d107/Z12GeodeBasilisk_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.7228,
+   2.9978
+  ],
+  "offset": [
+   0.0,
+   0.3905,
+   0.8521
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}

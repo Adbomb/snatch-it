@@ -1,0 +1,650 @@
+{
+ "id": "Z10OwlGargoyle",
+ "name_ru": "Горгулья сова-пантера",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z10_gargoyle.py",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Perch",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "Neck",
+  "WingL",
+  "WingR",
+  "Tail",
+  "LowerFL",
+  "LowerFR",
+  "ShinBL",
+  "ShinBR",
+  "Head",
+  "Tail2",
+  "PawFL",
+  "PawFR",
+  "FootBL",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.2092,
+    -0.2569
+   ],
+   "center": [
+    0.0,
+    0.035,
+    0.0851
+   ],
+   "size": [
+    1.4128,
+    2.2162,
+    2.5214
+   ],
+   "role": "body",
+   "pivot_from": "turnaround_blockout",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z10OwlGargoyle_Body"
+  },
+  "Perch": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "center": [
+    0.0,
+    0.4521,
+    -0.0103
+   ],
+   "size": [
+    2.7948,
+    0.9042,
+    2.651
+   ],
+   "role": "base",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z10OwlGargoyle_Perch"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.7963,
+    2.6715,
+    0.6679
+   ],
+   "center": [
+    -0.0949,
+    -0.2485,
+    -0.0309
+   ],
+   "size": [
+    0.6883,
+    1.3192,
+    0.8838
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z10OwlGargoyle_UpperFL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7963,
+    2.6715,
+    0.6679
+   ],
+   "center": [
+    0.0949,
+    -0.2485,
+    -0.0309
+   ],
+   "size": [
+    0.6883,
+    1.3192,
+    0.8838
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z10OwlGargoyle_UpperFR"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.7706,
+    2.0037,
+    -0.8477
+   ],
+   "center": [
+    0.0925,
+    -0.3854,
+    0.167
+   ],
+   "size": [
+    0.6474,
+    1.21,
+    1.37
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z10OwlGargoyle_ThighBL"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7706,
+    2.0037,
+    -0.8477
+   ],
+   "center": [
+    -0.0925,
+    -0.3854,
+    0.167
+   ],
+   "size": [
+    0.6474,
+    1.21,
+    1.37
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z10OwlGargoyle_ThighBR"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.8771,
+    0.9248
+   ],
+   "center": [
+    0.0,
+    -0.2377,
+    0.2376
+   ],
+   "size": [
+    1.3358,
+    1.4,
+    0.9119
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z10OwlGargoyle_Neck"
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.5651,
+    3.2367,
+    0.1541
+   ],
+   "center": [
+    0.7409,
+    0.1141,
+    -1.1628
+   ],
+   "size": [
+    1.9758,
+    3.2384,
+    2.5814
+   ],
+   "role": "wing",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z10OwlGargoyle_WingL"
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5651,
+    3.2367,
+    0.1541
+   ],
+   "center": [
+    -0.7409,
+    0.1141,
+    -1.1628
+   ],
+   "size": [
+    1.9758,
+    3.2384,
+    2.5814
+   ],
+   "role": "wing",
+   "pivot_from": "turnaround_blockout",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z10OwlGargoyle_WingR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.8752,
+    -1.1816
+   ],
+   "center": [
+    0.2171,
+    -0.6724,
+    -0.3975
+   ],
+   "size": [
+    0.7699,
+    1.4847,
+    0.9179
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z10OwlGargoyle_Tail"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.5908,
+    1.7725,
+    0.3853
+   ],
+   "center": [
+    -0.0189,
+    -0.215,
+    0.2101
+   ],
+   "size": [
+    0.5259,
+    1.1399,
+    0.9942
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z10OwlGargoyle_LowerFL",
+   "bend": "back"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.5908,
+    1.7725,
+    0.3853
+   ],
+   "center": [
+    0.0189,
+    -0.215,
+    0.2101
+   ],
+   "size": [
+    0.5259,
+    1.1399,
+    0.9942
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z10OwlGargoyle_LowerFR",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.8734,
+    1.6183,
+    -0.1028
+   ],
+   "center": [
+    0.0064,
+    -0.3403,
+    -0.5587
+   ],
+   "size": [
+    0.4218,
+    0.5965,
+    0.9808
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z10OwlGargoyle_ShinBL",
+   "bend": "forward"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.8734,
+    1.6183,
+    -0.1028
+   ],
+   "center": [
+    -0.0064,
+    -0.3403,
+    -0.5587
+   ],
+   "size": [
+    0.4218,
+    0.5965,
+    0.9808
+   ],
+   "role": "leg",
+   "pivot_from": "turnaround_blockout",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z10OwlGargoyle_ShinBR",
+   "bend": "forward"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.2881,
+    1.1816
+   ],
+   "center": [
+    0.0,
+    0.5357,
+    0.3274
+   ],
+   "size": [
+    1.567,
+    1.523,
+    1.5794
+   ],
+   "role": "head",
+   "pivot_from": "turnaround_blockout",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z10OwlGargoyle_Head"
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.5001,
+    0.5283,
+    -1.8841
+   ],
+   "center": [
+    0.6179,
+    -0.2307,
+    0.9068
+   ],
+   "size": [
+    1.4629,
+    0.6553,
+    2.0575
+   ],
+   "role": "tail",
+   "pivot_from": "turnaround_blockout",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z10OwlGargoyle_Tail2"
+  },
+  "PawFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.5651,
+    1.1303,
+    0.9248
+   ],
+   "center": [
+    0.0,
+    -0.2223,
+    0.1374
+   ],
+   "size": [
+    0.6165,
+    0.4701,
+    0.6602
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z10OwlGargoyle_PawFL"
+  },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.5651,
+    1.1303,
+    0.9248
+   ],
+   "center": [
+    -0.0,
+    -0.2223,
+    0.1374
+   ],
+   "size": [
+    0.6165,
+    0.4701,
+    0.6602
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z10OwlGargoyle_PawFR"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.8991,
+    1.0532,
+    -1.2073
+   ],
+   "center": [
+    0.077,
+    -0.0295,
+    0.7321
+   ],
+   "size": [
+    0.411,
+    0.2646,
+    1.6183
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z10OwlGargoyle_FootBL"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.8991,
+    1.0532,
+    -1.2073
+   ],
+   "center": [
+    -0.077,
+    -0.0295,
+    0.7321
+   ],
+   "size": [
+    0.411,
+    0.2646,
+    1.6183
+   ],
+   "role": "paw",
+   "pivot_from": "turnaround_blockout",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z10OwlGargoyle_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6438,
+  "by_part": {
+   "Body": 700,
+   "Perch": 748,
+   "UpperFL": 132,
+   "UpperFR": 132,
+   "ThighBL": 144,
+   "ThighBR": 144,
+   "Neck": 528,
+   "WingL": 672,
+   "WingR": 672,
+   "Tail": 212,
+   "LowerFL": 88,
+   "LowerFR": 88,
+   "ShinBL": 44,
+   "ShinBR": 44,
+   "Head": 1202,
+   "Tail2": 336,
+   "PawFL": 164,
+   "PawFR": 164,
+   "FootBL": 112,
+   "FootBR": 112
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z10OwlGargoyle_color.png",
+  "normal": "textures/monsters/d107/Z10OwlGargoyle_normal.png",
+  "rough": "textures/monsters/d107/Z10OwlGargoyle_rough.png",
+  "metal": "textures/monsters/d107/Z10OwlGargoyle_metal.png",
+  "emis": "textures/monsters/d107/Z10OwlGargoyle_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.6734,
+   1.7336
+  ],
+  "offset": [
+   0.0,
+   0.3853,
+   0.5519
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}

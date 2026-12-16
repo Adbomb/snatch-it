@@ -1,0 +1,49 @@
+{
+ "id": "Z10OwlGargoyleStern",
+ "slug": "z10_gargoyle",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_export.py",
+ "tris": 6438,
+ "tris_before": 6438,
+ "reduce": "без упрощения",
+ "budget": 6500,
+ "scale": 0.25688,
+ "height": 5.0,
+ "size_blender": [
+  17.86,
+  17.9,
+  19.464
+ ],
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Perch",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "Neck",
+  "WingL",
+  "WingR",
+  "Tail",
+  "LowerFL",
+  "LowerFR",
+  "ShinBL",
+  "ShinBR",
+  "Head",
+  "Tail2",
+  "PawFL",
+  "PawFR",
+  "FootBL",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}
