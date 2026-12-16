@@ -21,6 +21,7 @@ pilot/turnaround_blockout.py (basis), Blender (bmesh, mathutils).
 """
 
 import math
+import os
 
 import bmesh
 import z2_cockatrice_skel as SK
@@ -559,8 +560,8 @@ class _Flat:
         self.b._merge(tmp, key)
 
 
-def sweep_flat(b, pts, ws, mat):
-    sweep(_Flat(b), pts, ws, mat, sides=8, turn=22.5, smooth=3)
+def sweep_flat(b, pts, ws, mat, tip=0.0):
+    sweep(_Flat(b), pts, ws, mat, sides=8, turn=22.5, smooth=3, tip=tip)
 
 
 def cr_frames(pts, ws, smooth=3):
@@ -676,7 +677,123 @@ def build_ridge(b):
     b.seg("Body")
 
 
+# ══ ЭТАП 1 (правила дизайнера 2026-12-16): только база — корпус, S-шея, голова с клювом и глазом под бровью,
+# суставчатые ноги, хвост; без гребня, бородки, крыльев, колючек, плиток чешуи и щитка груди. D107_STAGE=1.
+STAGE = int(os.environ.get("D107_STAGE", "2"))
+
+# S-шея (лист сбоку: грудь выпячена до 582 px, горло уходит назад к 605–620, под головой шея снова вперёд, голова над
+# грудью): гранёная лента по изогнутой оси (y, z центра, полуширина, полуглубина, фаска) — у корпуса отклонена назад,
+# к голове — вперёд; низ в корпусе, верх в черепе
+NECK1 = ((-3.8, 9.8, 1.9, 2.2, 0.65), (-3.3, 11.4, 1.55, 1.75, 0.55), (-3.55, 13.0, 1.45, 1.6, 0.5),
+         (-4.25, 14.4, 1.45, 1.6, 0.5), (-4.6, 16.0, 1.4, 1.5, 0.45))
+
+
+def path_band(b, pts, mat, xs=0.0):
+    """Гранёная лента по оси в плоскости yz (x = xs): pts — (y, z, полуширина по x, полуглубина, фаска); сечение
+    поперёк оси (глубина — перпендикуляр к оси в плоскости yz)."""
+    P = [V(xs, y, z) for y, z, *_ in pts]
+    rings = []
+    for i, (y, z, hu, hd, ch) in enumerate(pts):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        rings.append((P[i], Vector((0.0, t.z, -t.y)).normalized(), hu, hd, ch))
+    band(b, rings, mat)
+
+
+def build_neck1(b):
+    b.seg("Neck", "Body", tuple(J["neck0"]), "head", "neck")
+    path_band(b, NECK1, "body")
+    b.seg("Body")
+
+
+def build_head1(b):
+    b.seg("Head", "Neck", (0.0, -4.0, 15.0), "head", "neck")
+    # череп без гребня — ниже и круглее (крупная фаска): на этапе 1 темя не стоит «капюшоном»
+    mass(b, (0.0, -4.5, 15.85), (3.3, 3.4, 2.75), ch=0.95, mat="body")
+    (c, s, ch) = MASK
+    mass(b, c, s, ch=ch, mat="mask")
+    b.loft([(V(0, -6.55, 15.2), V(0, -1, -0.1), 1.75, 1.7), (V(0, -7.6, 15.05), V(0, -1, -0.35), 1.3, 1.3),
+            (V(0, -8.3, 14.6), V(0, -0.6, -0.8), 0.72, 0.72), (V(0, -8.6, 14.0), V(0, -0.1, -1), 0.12, 0.12)],
+           mat="beak", ridge=0.62)
+    b.spike(V(0, -6.6, 14.55), V(0, -7.85, 14.42), 1.05, 0.42, mat="beakD")
+    mass(b, (0, -6.75, 16.62), (1.5, 0.7, 0.62), ch=0.18, mat="brow")
+    for s_, t in SIDES:
+        n = Vector((s_ * 0.74, -0.67, 0.0)).normalized()
+        c = Vector((s_ * 1.47, -6.47, 15.72))
+        reye(b, c + n * 0.02, n, EYE_R, side=s_, sy=1.0, lid_mat="mask", brow_mat="brow", brow="block", slit=False,
+             brow_fit=BROW_FIT)
+    b.seg("Body")
+
+
+# Нога птицы — 4 сегмента по углам листа сбоку: окорок (голень-«голяшка», 692–800 × 637–755 px) клином вниз-назад
+# ~17°, выступающая пятка (775, 752), плюсна вниз-вперёд ~34° к подушке стопы (735, 812), пальцы из двух фаланг
+# мелким шагом (0.4–0.5) и коготь вниз. (y, z, полуширина, полуглубина, фаска) — x центра THIGH1_X
+THIGH1_X = 2.85
+THIGH1 = ((-0.55, 8.1, 1.15, 1.95, 0.6), (-0.15, 6.2, 1.3, 2.2, 0.75), (0.55, 4.35, 0.9, 1.1, 0.35))
+
+
+def build_legs1(b):
+    for s_, t in SIDES:
+        hip, heel, ball = (J[n + "_" + t] for n in ("hip", "heel", "ball"))
+        b.seg("Thigh" + t, "Body", tuple(hip), "leg", "hip")
+        path_band(b, [(y, z, hu, hd, ch) for y, z, hu, hd, ch in THIGH1], "body", xs=s_ * THIGH1_X)
+        b.seg("Shin" + t, "Thigh" + t, tuple(heel), "leg", "knee")
+        # пятка — сустав выступает назад и вбок из-под окорока (читается коленом-«пяткой» птицы)
+        mass(b, (heel.x, heel.y + 0.15, 3.85), (1.35, 1.5, 1.35), ch=0.3, mat="leg")
+        ax = (ball - heel).normalized()
+        d = Vector((0.0, ax.z, -ax.y)).normalized()
+        st, en = heel - ax * 0.2, ball + ax * 0.25
+        band(b, [(st, d, 0.6, 0.62, 0.16), (en, d, 0.5, 0.52, 0.14)], "leg")
+        # светлые щитки спереди плюсны — мелкие ступени (0.26)
+        fwd = (V(0, -1, 0) - ax * V(0, -1, 0).dot(ax)).normalized()
+        for k, a in enumerate((0.25, 0.55, 0.82)):
+            p = heel.lerp(ball, a) + fwd * (0.5 + 0.02 * k)
+            obox(b, p, fwd, 0.78, 0.55, 0.26, "scute", up=-ax)
+        b.seg("Foot" + t, "Shin" + t, tuple(ball), "paw", "ankle")
+        # стопа шире плюсны: подушка 1.6 × 1.5
+        mass(b, (ball.x, ball.y - 0.1, 0.44), (1.6, 1.5, 0.88), ch=0.24, mat="leg")
+        for name, w, h in TOES:
+            tip = J[name + "_" + t]
+            dh = V(tip.x - ball.x, tip.y - ball.y, 0.0)
+            L = dh.length - 0.5
+            dh.normalize()
+            root = V(ball.x, ball.y, 0.0) + dh * 0.45 + V(0, 0, h / 2 + 0.04)
+            mid = root + dh * (L * 0.55) + V(0, 0, -0.02)
+            end = root + dh * L + V(0, 0, -0.06)
+            obar(b, root, mid, w, h, 0.08, "leg", ext=0.12)  # фаланга 1
+            b.box(tuple(mid), (w + 0.1, w + 0.1, h + 0.08), mat="leg", bev=0.06)  # сустав пальца
+            obar(b, mid, end, w * 0.85, h * 0.85, 0.07, "leg", ext=0.1)  # фаланга 2
+            # коготь — изогнут вниз: основание в конце пальца, кончик у земли
+            b.spike(end - dh * 0.12 + V(0, 0, 0.04), end + dh * 0.5 + V(0, 0, -(end.z - 0.03)), w * 0.7, h * 0.75,
+                    mat="claw")
+    b.seg("Body")
+
+
+def build_tail1(b):
+    b.seg("Tail", "Body", tuple(J["t0"]), "tail", "tail")
+    sweep_flat(b, TAIL_A, TAIL_A_W, "body")
+    sweep_flat(b, under(TAIL_A[1:], TAIL_A_W[1:]), [w * 0.72 for w in TAIL_A_W[1:]], "belly")
+    b.seg("Tail2", "Tail", tuple(J["t2"]), "tail", "tail")
+    pts, ws = TAIL_B[:-1], TAIL_B_W[:-1]
+    sweep_flat(b, pts, ws, "body", tip=1.0)  # без подушек кактуса — хвост кончается острым концом у земли
+    sweep_flat(b, under(pts[:-1], ws[:-1]), [w * 0.72 for w in ws[:-1]], "belly")
+    b.seg("Body")
+
+
+def build_stage1(b):
+    b.body_at(tuple(J["pelvis"]))
+    loft8m(b, V(0, 0, 0), V(0, 1, 0), V(1, 0, 0), V(0, 0, 1), TORSO_R, "body", cap=TORSO_CAP)
+    build_neck1(b)
+    build_tail1(b)
+    build_legs1(b)
+    b.seg("Neck")
+    build_head1(b)
+    b.seg("Body")
+
+
 def build(b):
+    if STAGE == 1:
+        build_stage1(b)
+        return
     b.body_at(tuple(J["pelvis"]))
     build_body(b)
     build_neck(b)
@@ -700,3 +817,10 @@ CHECKS = {
                    "на кончиках пальцев"),
     "B5": ("есть", "face_front, face_q34: глаз D108 — жёлтый светящийся миндаль под бровью-брусом, рта нет"),
 }
+if STAGE == 1:  # этап 1 — только база: проверки декора (гребень, крылья, чешуя) — на этапе 2
+    CHECKS = {
+        "B1": ("есть", "side, q34: птичьи ноги из 4 сегментов — окорок клином вниз-назад, пятка выступает, плюсна "
+                       "вниз-вперёд, стопа шире плюсны, пальцы из двух фаланг и коготь"),
+        "B2": ("есть", "side: S-шея — у груди отклонена назад, под головой вперёд; грудь выпячена; голова над грудью"),
+        "B5": ("есть", "face_front, face_q34: глаз D108 под бровью-брусом, клюв сомкнут, рта нет"),
+    }
