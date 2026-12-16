@@ -60,6 +60,9 @@ def main():
         ok = [ln for ln in lines if ln.startswith("D107_OK")]
         if ok and r.returncode == 0:
             print(ok[-1], f"| {time.time() - t0:.0f} с, ждал очередь {waited} с | {out}")
+            gaps = [ln for ln in lines if ln.startswith(("D107_GAPS", "  ОТОРВАНО", "  ЧАСТЬ", "  ВИСИТ"))]
+            if gaps:  # «тело целое» (d107_gaps.py): D107_GAPS_FAIL — есть оторванные куски, чинить до отчёта
+                print("\n".join(gaps))
         else:
             print("D107_FAIL", slug, mode, "код", r.returncode)
             print("\n".join(lines[-40:]))

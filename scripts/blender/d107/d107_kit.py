@@ -291,3 +291,9 @@ def render(slug, out, mode="grey"):
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     render(argv[1], argv[0], argv[2] if len(argv) > 2 else "grey")
+    try:  # «тело целое» (владелец 2026-12-16): каждый рендер сообщает об оторванных кусках — d107_gaps.py
+        import d107_gaps
+
+        d107_gaps.analyse(argv[1])
+    except Exception as e:  # проверка не должна ломать рендер
+        print("D107_GAPS_ERR", argv[1], type(e).__name__, e)
