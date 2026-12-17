@@ -434,3 +434,44 @@ Pose: standing proud on four legs, head high, wings half-open. The same pose in 
 
 No base, no plinth, no ice or rock plate, no terrain, no props, no second creature. Family-friendly: no blood, no gore, no nudity, no weapons.
 ```
+
+## Образ уровня босса — Цветущий кирин (первый образец восстановленного метода, 2026-12-17)
+
+Аудит `2026-12-17_1800_audit_bossy_vs_d107`: боссы строились по законченной иллюстрации персонажа (референс Сфинкса
+`assets/concepts/boss4/reference.png`), а не по кубическому листу. Этот промпт даёт такую иллюстрацию для кирина.
+- **Стиль** — только от референса Сфинкса (приложить картинкой).
+- **Лицо** — боссов: владелец 2026-12-17 «да, с лицом боссов» вместо D108.
+- **Голова — драконья.** Владелец: морда фу-дога читается собакой, v5 — лошадкой.
+- **Генерирует владелец.** Готовую картинку положить в `assets/concepts/refs_d107/z3_kirin_boss_ref.png` (не в git).
+
+```text
+STYLE REFERENCE: use the attached image (a blocky sphinx-lion boss character) for style only — the same chunky
+stylized blocky 3D look, the same crisp bevelled block edges, painted texture with subtle square block pattern, warm
+soft studio lighting, saturated clean colours, gold-and-turquoise ornament language. Do not copy the sphinx itself.
+
+A single character illustration, full body, three-quarter view from the front-left and slightly above, the creature
+centred and filling most of the frame, on a plain soft light-violet background (no scenery, no ground slab, no text,
+no logo, no watermark).
+
+Character: the Blossom Kirin — a proud, smug guardian spirit of a sakura temple, a mythical dragon-horse (Chinese
+qilin), clearly NOT a dog, NOT a lion and NOT a pony. Personality: self-important and a little cheeky, like a vain
+temple guardian who knows he is beautiful.
+
+Anatomy: a DRAGON head — a long flat dragon snout with flared nostrils at the tip, a slightly open mouth showing two
+small fangs, a short pointed goatee under the chin, swept-back pointed ears; one thick glowing turquoise horn that
+curves backwards from the forehead; big expressive cartoon eyes with white sclera, bright golden iris, dark pupil, one
+white glint, heavy half-lidded upper lids and thick dark eyebrows — a smug, confident look. The head is big
+(about one third of the body height). Body of a strong deer-horse: deep chest, tucked waist, compact rump; jade-green
+dragon scales in large stepped rows on the back and shoulders, a cream belly. Four slender but strong deer legs with
+clear joints (elbow, wrist, knee, hock bent backwards) ending in split cloven hooves; small flame-like sakura tufts at
+the elbows and fetlocks. A long dragon tail ending in a big sakura-pink flame-shaped tuft. The mane is made of large
+sakura-pink and coral flame-shaped locks flowing back from the head down the neck.
+
+Pose: standing proudly, head raised, one front hoof lifted, tail curving up.
+Costume (2–3 pieces, like the sphinx's regalia): a gold collar with turquoise inlays and an octagonal medallion with a
+glowing turquoise gem on the chest; a gold crown ring at the base of the horn; gold cuffs with turquoise stones above
+the hooves.
+Colours: jade green body with darker emerald scales, cream belly and snout underside, sakura pink and coral mane and
+tail flame, gold ornaments, glowing turquoise horn and gems. Main body colour is NOT gold.
+Must not resemble any existing franchise character (Monster Hunter, My Little Pony, Pokémon, Digimon).
+```
