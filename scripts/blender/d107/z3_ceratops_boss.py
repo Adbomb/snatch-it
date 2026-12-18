@@ -43,24 +43,19 @@ def V(x, y, z):
     return Vector((x * K, (y - CY) * K, (GROUND - z) * K))
 
 
-def shade(code, gain=1.5):
-    """Тон листа → цвет материала: свет кадров (тот же, что у боссов) усиливает цвет примерно в 1,5 раза."""
-    return "".join(f"{round(255 * float(S.to_srgb(c / gain))):02X}" for c in S.lin(code))
-
-
 def colors(a):
-    # камень, панцирь и клюв теплее листа на ~0,04 насыщенности: свет зоны 3 холодный (замер в Studio 2026-12-18)
+    # цвета листа (d107_palette.py), без поправки на свет рендера или зоны; серо-коричневый, как на листе
     for key, code, rings in (
-            ("stone", "846A58", 1), ("stoneL", "957C67", 0), ("skin", "8C6F5B", 0), ("skinL", "A88B74", 0), ("skinD", "685142", 0), ("stoneD", "665847", 1), ("dark", "4B423B", 0),
-            ("belly", "CDBB92", 1), ("bellyD", "AB9871", 0), ("horn", "CDBD90", 0),
-            ("plate", "695B4D", 0), ("plateL", "7D6E5E", 0), ("jaw", "CDBB92", 0), ("jawL", "CBB98F", 0),
-            ("beak", "7A6D5B", 0), ("beakL", "887A66", 0), ("beakD", "685B4B", 0),
-            ("tile", "95363D", 0), ("tileL", "A34143", 0), ("tileD", "5E1D27", 0), ("flap", "78201F", 0),
-            ("flapD", "4A161D", 0), ("flapL", "8A2A2B", 0), ("flapB", "87282B", 0), ("gold", "C88F3A", 0), ("goldL", "E3B155", 0), ("goldD", "955F26", 0),
-            ("cloth", "785535", 1), ("clothG", "62574A", 0),
-            ("lampD", "DE9A3C", 0), ("lamp", "FBCB62", 0), ("lampL", "FFF1A5", 0), ("socket", "2A1D18", 0),
+            ("stone", "8F7564", 1), ("stoneL", "A1856F", 0), ("skin", "977C69", 0), ("skinL", "B79C84", 0), ("skinD", "745B4D", 0), ("stoneD", "7D6F61", 1), ("dark", "55493F", 0),
+            ("belly", "B9A482", 1), ("bellyD", "9C8869", 0), ("horn", "E7D6AF", 0),
+            ("plate", "7C6E61", 0), ("plateL", "8C7D6C", 0), ("jaw", "CFB991", 0), ("jawL", "D6C29C", 0),
+            ("beak", "736454", 0), ("beakL", "82735F", 0), ("beakD", "625546", 0),
+            ("tile", "A04644", 0), ("tileL", "B0524C", 0), ("tileD", "6E2A30", 0), ("flap", "9E4442", 0),
+            ("flapD", "5E272D", 0), ("flapL", "B0504B", 0), ("flapB", "74303A", 0), ("gold", "E2B264", 0), ("goldL", "F0CB82", 0), ("goldD", "A97636", 0),
+            ("cloth", "90684E", 1), ("clothG", "7A6A5A", 0),
+            ("lampD", "E8A84A", 0), ("lamp", "FCD272", 0), ("lampL", "FFF1A5", 0), ("socket", "2A1D18", 0),
             ("eye", "F8B83C", 0), ("eyeL", "FFE79A", 0)):
-        a.paint(key, shade(code), rings=bool(rings))
+        a.paint(key, code, rings=bool(rings))
 
 
 # ── инструменты (координаты — пиксели листа) ──────────────────────────────────────────────────────────────────
@@ -595,6 +590,7 @@ def main():
             nt = a.materials[i].node_tree
             next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = 0.6
     prev = S.Preview(col)
+    prev.scene.view_settings.exposure = -0.58  # карта — в цветах листа; темнее только кадр (÷1,5), не палитра
     if os.environ.get("D107_SIL"):
         black = bpy.data.materials.new("Sil")
         black.use_nodes = True

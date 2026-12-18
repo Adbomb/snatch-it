@@ -49,23 +49,22 @@ BUDGET = 6500
 
 
 def colors(a):
-    """Палитра снята с образа: средний тон каждого материала (не блик и не тень),
-    подобран так, чтобы под обычным светом кадров (тем же, что у боссов) тон совпадал с образом — свет не менялся."""
-    a.paint("jade", "286E57", rings=True)  # нефрит — тело, шея, голова, ноги
-    a.paint("jadeL", "3B866A", rings=True)  # светлее: верх морды, чешуя
-    a.paint("jadeS", "225D4C", rings=True)  # тень: горло, внутренние стороны
-    a.paint("emer", "1F494B", rings=True)  # тёмный сине-зелёный: плиты хребта, щитки
-    a.paint("cream", "B1A27F", rings=True)  # пластины горла и брюха, нижняя челюсть
-    a.paint("pink", "A4475F", rings=True)  # грива, гребень, кисть хвоста
-    a.paint("gold", "B88935", rings=True)  # корона, воротник, браслеты
-    for key, code in (("mint", "678C74"), ("mintL", "829D82"), ("creamS", "988A69"), ("emerL", "28595A"),
-                      ("pinkL", "B2636F"), ("pinkD", "86314B"), ("peach", "BF876B"), ("goldL", "D2AC54"),
-                      ("rim", "7C5722"), ("teal", "265F63"), ("magenta", "B0407A"), ("ruby", "B23A75"),
-                      ("rubyL", "DC84AC"), ("glow", "3DC2B6"), ("scale", "377F65"), ("scaleD", "2B6C57"), ("scaleE", "1B473D"), ("glowD", "2C958C"), ("glowL", "93E6DB"), ("flame", "C6627C"),
-                      ("flameL", "D38898"), ("hoof", "35323A"), ("hoofL", "4A4752"), ("line", "16332F"),
-                      ("brow", "1B4C45"), ("eye", "F2EEE8"), ("iris", "DA9E34"), ("irisD", "A8661F"),
-                      ("pupil", "2E1C14"), ("glint", "FFFFFF"), ("lid", "267174"), ("tooth", "EDE8E4"),
-                      ("mouth", "14332E"), ("earin", "BE7E8C"), ("petal", "D68F9E"), ("petalC", "BE6A84")):
+    """Палитра снята с образа: освещённый тон каждого материала, без поправки на свет рендера."""
+    a.paint("jade", "4F9C80", rings=True)  # нефрит — тело, шея, голова, ноги
+    a.paint("jadeL", "68B695", rings=True)  # светлее: верх морды, чешуя
+    a.paint("jadeS", "2D7260", rings=True)  # тень: горло, внутренние стороны
+    a.paint("emer", "2E5F62", rings=True)  # тёмный сине-зелёный: плиты хребта, щитки
+    a.paint("cream", "BEAE8D", rings=True)  # пластины горла и брюха, нижняя челюсть
+    a.paint("pink", "D06682", rings=True)  # грива, гребень, кисть хвоста
+    a.paint("gold", "D4A853", rings=True)  # корона, воротник, браслеты
+    for key, code in (("mint", "92B294"), ("mintL", "A9C9AD"), ("creamS", "A89878"), ("emerL", "3C7678"),
+                      ("pinkL", "E68A98"), ("pinkD", "9C3C58"), ("peach", "EFC2A8"), ("goldL", "EFCB74"),
+                      ("rim", "8F6428"), ("teal", "2B7176"), ("magenta", "C4528F"), ("ruby", "CF5391"),
+                      ("rubyL", "F0A3C6"), ("glow", "7BF6EA"), ("scale", "48957E"), ("scaleD", "357F6C"), ("scaleE", "1E5246"), ("glowD", "47C1B5"), ("glowL", "96FAF0"), ("flame", "E87C95"),
+                      ("flameL", "F7A6B8"), ("hoof", "3E3A40"), ("hoofL", "524E55"), ("line", "1C4A42"),
+                      ("brow", "2A6259"), ("eye", "F7F3EE"), ("iris", "E8AF42"), ("irisD", "B87428"),
+                      ("pupil", "2E1C14"), ("glint", "FFFFFF"), ("lid", "2B7879"), ("tooth", "F3EFEB"),
+                      ("mouth", "18423B"), ("earin", "CF929B"), ("petal", "F0BAC0"), ("petalC", "DA8298")):
         a.paint(key, code)
 
 
@@ -881,6 +880,7 @@ def main():
     if os.environ.get("KIRIN_CHECK"):  # только проверки, без кадров (секунды)
         return
     prev = S.Preview(col)
+    prev.scene.view_settings.exposure = -0.58  # карта — в цветах листа; темнее только кадр (÷1,5), не палитра
     if os.environ.get("KIRIN_SIL"):  # чек-лист D99: силуэты чёрной заливкой на белом
         black = bpy.data.materials.new("Sil")
         black.use_nodes = True

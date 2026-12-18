@@ -52,11 +52,6 @@ def V(x, y, z):
     return Vector((x, y - CFG["CY"], CFG["GROUND"] - z)) * CFG["K"]
 
 
-def shade(code, gain=1.5):
-    """Тон листа → цвет материала: свет кадров (тот же, что у боссов) усиливает цвет примерно в 1,5 раза."""
-    return "".join(f"{round(255 * float(S.to_srgb(c / gain))):02X}" for c in S.lin(code))
-
-
 def H(a, key, pts, s=1, bevel=0.0):
     """Гранёный блок по точкам; s = −1 — правая сторона."""
     hull(a, key, [V(s * x, y, z) for x, y, z in pts], bevel)
@@ -235,6 +230,7 @@ def run(mod, name):
             nt = a.materials[i].node_tree
             next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = emit.get(key, 0.6)
     prev = S.Preview(col)
+    prev.scene.view_settings.exposure = -0.58  # карта — в цветах листа; темнее только кадр (÷1,5), не палитра
     if os.environ.get("D107_SIL"):
         black = bpy.data.materials.new("Sil")
         black.use_nodes = True

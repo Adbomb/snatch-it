@@ -247,7 +247,9 @@ def blender_preview(slug, what):
     for c in list(obj.users_collection):
         c.objects.unlink(obj)
     col.objects.link(obj)
-    mod.views(S.Preview(col), obj, out)
+    prev = S.Preview(col)
+    prev.scene.view_settings.exposure = -0.58  # карта — в цветах листа; темнее только кадр (÷1,5), не палитра
+    mod.views(prev, obj, out)
     print("D107_PREVIEW_OK", slug, what, "тр.", sum(len(p.vertices) - 2 for p in obj.data.polygons))
 
 
@@ -279,6 +281,7 @@ def run(jobs, timeout=600):
 def make_gold(uid):
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import make_gold_maps as M
+    M.BALANCE = True  # рецепт v5: у светлых тел масса — в середине золотой лестницы, а не в сливках
 
     path, mean = M.make(uid, {"src": os.path.join(TEXDIR, f"{uid}_color.png"),
                               "emis": os.path.join(GOLD, f"{uid}_keep.png"), "size": None})

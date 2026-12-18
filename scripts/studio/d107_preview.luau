@@ -2,8 +2,7 @@
 -- Берёт модули ServerScriptService…MeshFixture.D107_* (scripts/blender/d107/d107_studio_fixture.py), собирает меш
 -- EditableMesh и карты EditableImage (цвет, рельеф, шероховатость, свечение) и ставит в ряд в workspace.__D107Preview.
 -- Над каждым — подпись; модель не сохраняется вместе с местом (Archivable = false) и не переживает перезапуск Studio.
--- После проверки: workspace.__D107Preview:Destroy() и fixture --clean. GAIN = 1.5 — вернуть яркость,
--- которую палитра монстров теряет в shade(). Чего показ не умеет: тени от таких мешей и свечение не рисуются; в окне Edit
+-- После проверки: workspace.__D107Preview:Destroy() и fixture --clean. GAIN — множитель яркости (1 — карта как есть). Чего показ не умеет: тени от таких мешей и свечение не рисуются; в окне Edit
 -- графика 1 (settings().Rendering.EditQualityLevel) — сравнивать на 21, потом вернуть 1.
 
 local AssetService = game:GetService("AssetService")
@@ -12,8 +11,7 @@ local NAMES = {
 	Z3BlossomKirin = "Кирин",
 	Z3PagodaCeratops = "Цератопс",
 	Z4MushroomToad = "Жаба",
-	z2_hippo_boss_kind = "Бегемот (не запечён)",
-	z2_hippo_boss_stern = "Бегемот (не запечён), суровое",
+	Z2CactusHippo = "Бегемот",
 }
 local GAIN = 1 -- множитель яркости карты цвета (линейный)
 local ROUGH = 166 -- шероховатость тела 0.65 (без карты SmoothPlastic даёт белые пятна бликов)
@@ -111,12 +109,14 @@ local function build(folder)
 	return part
 end
 
-local old = workspace:FindFirstChild("__D107Preview")
-if old then
-	old:Destroy()
-end
-local model = Instance.new("Model")
+-- Сфинкса из прошлого показа не трогаем: он собран из деталей босса и стоит рядом для сравнения
+local model = workspace:FindFirstChild("__D107Preview") or Instance.new("Model")
 model.Name = "__D107Preview"
+for _, c in model:GetChildren() do
+	if string.sub(c.Name, 1, 5) == "D107_" or c.Name == "Floor" then
+		c:Destroy()
+	end
+end
 local fixture = game:FindFirstChild("MeshFixture", true)
 local list = {}
 for _, f in fixture:GetChildren() do

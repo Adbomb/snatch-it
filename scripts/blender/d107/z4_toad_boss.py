@@ -20,7 +20,7 @@ for _p in (HERE, os.path.dirname(HERE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import d107_boss_kit as KIT  # noqa: E402
-from d107_boss_kit import H, M, S, SIDES, STERN, V, box2, cull, decal, lap, loose_parts, px, sec, shade, tube  # noqa: E402,F401
+from d107_boss_kit import H, M, S, SIDES, STERN, V, box2, cull, decal, lap, loose_parts, px, sec, tube  # noqa: E402,F401
 
 KIT.setup(0.0132, 755, 848)
 TILT = 10.7  # наклон шляпки назад, градусы
@@ -28,18 +28,19 @@ CAP = (775, 474)  # центр обода (столбец, строка) на в
 
 
 def colors(a):
+    # цвета листа (d107_palette.py), без поправки на свет рендера
     for key, code, rings in (
-            ("skin", "3E505F", 1), ("skinL", "516A77", 0), ("skinF", "445766", 0), ("skinD", "364355", 0), ("skinP", "4A4A5D", 0),
-            ("moss", "456865", 0), ("plate", "3F6265", 1), ("paul", "47626B", 0), ("paulL", "64857F", 0), ("dark", "222C39", 0),
-            ("tile", "3A4A50", 0), ("brow", "3B4247", 0), ("cheek", "5C8684", 0), ("cheekL", "A5BFA2", 0),
-            ("lip", "CFDBBC", 0), ("throat", "7FADA5", 0), ("throatL", "BDD2B5", 0), ("throatM", "9FBFAC", 0),
-            ("belly", "9DB49F", 1), ("bellyL", "D2DFBE", 0), ("bellyD", "86A79D", 0), ("toe", "97AA9A", 0), ("toeL", "B4C3AC", 0),
-            ("stemT", "86C2B4", 0), ("stem", "C2DFC8", 0), ("stemL", "DDEBC9", 0),
-            ("rim", "2E778C", 0), ("rimL", "4FB5B6", 0), ("rimD", "215762", 0), ("capS", "1C7F80", 0), ("capD", "269F98", 0),
-            ("cap", "2FBDA9", 0), ("capT", "48D6C0", 0),
-            ("capL", "58DCC8", 0), ("patch", "B0F8E6", 0), ("gill", "24918F", 0), ("gillL", "86F6D9", 0),
-            ("socket", "18222D", 0), ("eyeD", "2AA9A2", 0), ("eye", "45E0CE", 0), ("eyeL", "C4FFFA", 0)):
-        a.paint(key, shade(code), rings=bool(rings))
+            ("skin", "536A77", 1), ("skinL", "64848F", 0), ("skinF", "5B727F", 0), ("skinD", "445566", 0), ("skinP", "555569", 0),
+            ("moss", "587D76", 0), ("plate", "56747A", 1), ("paul", "5C787D", 0), ("paulL", "7A9C95", 0), ("dark", "2A3542", 0),
+            ("tile", "485C63", 0), ("brow", "474F54", 0), ("cheek", "6B9896", 0), ("cheekL", "A5BFA2", 0),
+            ("lip", "CDDDBC", 0), ("throat", "8BB9B0", 0), ("throatL", "CDDBB9", 0), ("throatM", "AECBB8", 0),
+            ("belly", "AAC0AC", 1), ("bellyL", "D2DFBE", 0), ("bellyD", "82A79F", 0), ("toe", "9FB0A0", 0), ("toeL", "BCCBB4", 0),
+            ("stemT", "8CCFC0", 0), ("stem", "B4DEC9", 0), ("stemL", "DFEFCF", 0),
+            ("rim", "3F96A8", 0), ("rimL", "5ACBC8", 0), ("rimD", "2D7084", 0), ("capS", "36ADA8", 0), ("capD", "4ACFC0", 0),
+            ("cap", "5AE7D3", 0), ("capT", "6CF3DF", 0),
+            ("capL", "72F0DE", 0), ("patch", "B8FBEB", 0), ("gill", "34ACA4", 0), ("gillL", "86F6D9", 0),
+            ("socket", "1B2631", 0), ("eyeD", "35B2AB", 0), ("eye", "5AE6D5", 0), ("eyeL", "C4FFFA", 0)):
+        a.paint(key, code, rings=bool(rings))
 
 
 def wart(a, view, u, v, r, s, key="tile", d=4.0, turn=0.0, kv=1.0, on=None):
