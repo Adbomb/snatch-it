@@ -22,7 +22,7 @@ review 2026-12-17_1800_audit_bossy_vs_d107): своя модель на art_styl
 z вверх, левый бок +x, земля z = 0.
 
 Запуск: blender --background --factory-startup --python z3_kirin_boss.py -- <папка кадров>
-Переменные: KIRIN_MOOD = kind | stern (лицо); KIRIN_POSE = stand | ref (ref — левая передняя поднята, как на образе).
+Переменные: KIRIN_CHECK = 1 — только проверки; KIRIN_MOOD = kind | stern (лицо); KIRIN_POSE = stand | ref (ref — левая передняя поднята, как на образе).
 Зависит от: art_style.py (Blender 5.x: bpy, bmesh, numpy).
 """
 
@@ -53,16 +53,16 @@ def colors(a):
     a.paint("jadeS", "237058", rings=True)  # тень: горло, внутренние стороны
     a.paint("emer", "1A5148", rings=True)  # тёмный изумруд: плиты хребта, щитки
     a.paint("cream", "EAD7A4", rings=True)  # пластины горла и брюха, нижняя челюсть
-    a.paint("pink", "E8628C", rings=True)  # грива, гребень, кисть хвоста
+    a.paint("pink", "DD5C80", rings=True)  # грива, гребень, кисть хвоста
     a.paint("gold", "F0B52C", rings=True)  # корона, воротник, браслеты
-    for key, code in (("mint", "A9DDBF"), ("creamS", "CBB57F"), ("emerL", "24675A"), ("pinkL", "F590AE"),
-                      ("pinkD", "B53D66"), ("peach", "FBC3A2"), ("goldL", "FFD866"), ("rim", "A06A10"),
+    for key, code in (("mint", "8CC5A2"), ("creamS", "CBB57F"), ("emerL", "24675A"), ("pinkL", "F0808F"),
+                      ("pinkD", "B23A62"), ("peach", "F6B08E"), ("goldL", "FFD866"), ("rim", "A06A10"),
                       ("teal", "1D6E6C"), ("magenta", "C9306F"), ("ruby", "D23A86"), ("rubyL", "F58ABD"),
                       ("glow", "6FF5E6"), ("glowL", "C6FFF7"), ("flame", "FF8DB0"), ("flameL", "FFD0DE"),
                       ("hoof", "2E2C33"), ("hoofL", "4A4752"), ("line", "163F37"), ("brow", "17463D"),
                       ("eye", "FFF8EC"), ("iris", "E09A2C"), ("irisD", "A9641A"), ("pupil", "2A1A12"),
                       ("glint", "FFFFFF"), ("lid", "2A7464"), ("tooth", "FFF8EA"), ("mouth", "123A31"),
-                      ("earin", "F2A2B6"), ("petal", "FFE1EA"), ("petalC", "F0B52C")):
+                      ("earin", "F2A2B6"), ("petal", "FBC4CE"), ("petalC", "F0B52C")):
         a.paint(key, code)
 
 
@@ -185,8 +185,8 @@ def body(a):
                       (1.1, 1.5, 2.56)):
         a.box("emer", -0.5, 0.5, y0 + 0.02, y1 - 0.02, z - 0.04, z + 0.12, bevel=0.0)
     for i, (y, h) in enumerate(((-0.95, 0.3), (-0.5, 0.4), (-0.05, 0.44), (0.4, 0.4), (0.85, 0.34), (1.25, 0.26))):
-        z, t = 2.7, (0.07 if i % 2 == 0 else 0.06)  # соседние зубцы разной толщины: нет совпадающих граней
-        side(a, "pink", [(y - 0.22, z), (y + 0.2, z), (y + 0.24, z + h)], -t, t, bevel=0.0)
+        z, t = 2.64, (0.07 if i % 2 == 0 else 0.06)  # соседние зубцы разной толщины: нет совпадающих граней
+        side(a, "pink", [(y - 0.22, z), (y + 0.2, z), (y + 0.24, z + h + 0.06)], -t, t, bevel=0.0)
         side(a, "pinkL", [(y + 0.04, z + h * 0.5), (y + 0.21, z + h * 0.5), (y + 0.24, z + h)], -0.085, 0.085,
              bevel=0.0)
     for s in (1, -1):  # чешуя на талии между плечом и бедром
@@ -274,29 +274,29 @@ def head(a):
     oct_y(a, "jadeS", -0.56, 0.56, 3.12, 3.5, 0.12, -2.1, -1.4)  # низ черепа к шее
     # верхняя челюсть — длинная морда профилем сбоку: тупой конец, бугор ноздрей
     # морда сужается к носу ступенью: у глаз широкая, к ноздрям уже (как на образе)
-    side(a, "jade", [(-2.3, 3.28), (-2.8, 3.28), (-2.8, 3.92), (-2.3, 3.98)], -0.5, 0.5)
-    side(a, "jade", [(-2.72, 3.3), (-3.2, 3.3), (-3.2, 3.82), (-2.72, 3.9)], -0.38, 0.38)  # перехват морды
-    # раструб носа: шире перехвата, тупой срез, губа нависает над нижней челюстью — драконий нос
-    side(a, "jade", [(-3.12, 3.27), (-3.52, 3.27), (-3.6, 3.4), (-3.56, 3.78), (-3.36, 3.9), (-3.12, 3.86)],
+    side(a, "jade", [(-2.3, 3.28), (-2.8, 3.28), (-2.8, 3.8), (-2.3, 3.9)], -0.5, 0.5)
+    side(a, "jade", [(-2.72, 3.3), (-3.2, 3.3), (-3.2, 3.66), (-2.72, 3.78)], -0.38, 0.38)  # перехват морды
+    # раструб носа: шире перехвата, тупой срез; вся морда ниже глаз, как на образе
+    side(a, "jade", [(-3.12, 3.27), (-3.52, 3.27), (-3.6, 3.38), (-3.56, 3.62), (-3.36, 3.74), (-3.12, 3.7)],
          -0.46, 0.46)
-    side(a, "jadeL", [(-2.35, 3.97), (-3.05, 3.86), (-3.1, 3.96), (-2.38, 4.3)], -0.17, 0.17)  # спинка носа
+    side(a, "jadeL", [(-2.35, 3.86), (-3.1, 3.64), (-3.12, 3.74), (-2.38, 4.2)], -0.18, 0.18)  # спинка носа
     for s in (1, -1):
-        a.box("jadeL", *sx(s, 0.1, 0.42), -3.58, -3.18, 3.76, 3.98)  # бугры ноздрей на раструбе
-        a.box("line", *sx(s, 0.16, 0.34), -3.595, -3.57, 3.84, 3.92, bevel=0.0,
-              matrix=tilt((s * 0.25, -3.58, 3.88), "Y", -s * 16))  # ноздря — косая щель
-        a.box("jadeL", *sx(s, 0.17, 0.36), -3.0, -2.4, 3.9, 3.96, bevel=0.0)  # светлый верх морды
-        a.box("jadeS", *sx(s, 0.38, 0.47), -3.15, -2.8, 3.42, 3.7, bevel=0.0)  # щёчная ступень в перехвате
+        a.box("jadeL", *sx(s, 0.1, 0.42), -3.58, -3.2, 3.58, 3.8)  # бугры ноздрей на раструбе
+        a.box("line", *sx(s, 0.16, 0.34), -3.595, -3.57, 3.66, 3.74, bevel=0.0,
+              matrix=tilt((s * 0.25, -3.58, 3.7), "Y", -s * 16))  # ноздря — косая щель
     # нижняя челюсть — уже и короче, верхняя нависает; кремовая
     side(a, "cream", [(-2.0, 3.0), (-2.78, 3.01), (-2.78, 3.3), (-2.0, 3.3)], -0.44, 0.44)
     side(a, "cream", [(-2.7, 3.02), (-3.3, 3.04), (-3.42, 3.16), (-3.38, 3.285), (-2.7, 3.295)], -0.34, 0.34)
+    # кремовая щека: челюсть поднимается к скуле и охватывает низ черепа (граница — линия ухмылки)
+    side(a, "cream", [(-2.47, 3.05), (-2.47, 3.44), (-1.72, 3.6), (-1.55, 3.34), (-1.8, 3.05)], -0.735, 0.735)
     # рот: тёмная линия по краю, уголок к щеке (у доброго левый задран — ухмылка); клыки вниз
     for s in (1, -1):
         up = 0.0 if STERN else (0.26 if s > 0 else 0.16)  # ухмылка: уголок к щеке вверх, слева выше
         bar(a, "mouth", (s * 0.465, -3.5, 3.29), (s * 0.465, -3.1, 3.29), 0.03, 0.04, bevel=0.0)
         bar(a, "mouth", (s * 0.39, -3.16, 3.3), (s * 0.39, -2.76, 3.3), 0.03, 0.04, bevel=0.0)
-        # ухмылка: от перехвата морды линия круто вверх к скуле перед плавниками (видна в 3/4, как на образе)
-        bar(a, "mouth", (s * 0.51, -2.84, 3.3), (s * 0.51, -2.3, 3.34 + up * 1.4), 0.035, 0.05, bevel=0.0)
-        bar(a, "mouth", (s * 0.445, -2.79, 3.3), (s * 0.45, -2.02, 3.3), 0.03, 0.04, bevel=0.0)
+        bar(a, "mouth", (s * 0.51, -2.84, 3.3), (s * 0.51, -2.46, 3.36), 0.035, 0.05, bevel=0.0)
+        # уголок ухмылки по передней плоскости щеки: наружу и вверх — виден и в анфас, и в 3/4
+        bar(a, "mouth", (s * 0.48, HY - 0.06, 3.36), (s * 0.7, HY - 0.06, 3.44 + up * 0.8), 0.05, 0.04, bevel=0.0)
         # клык с края верхней губы вниз поверх нижней челюсти, как на образе
         a.frustum("tooth", (s * 0.38 - 0.08, s * 0.38 + 0.08, -3.3, -3.14), (s * 0.38, s * 0.38, -3.22, -3.22),
                   3.31, 3.0, bevel=0.0)
@@ -307,17 +307,19 @@ def head(a):
         a.box(key, x - 0.05, x + 0.05, -2.7, -2.52, z1, z1 + 0.18, bevel=0.0)
     # плавники-бакенбарды: плоские зубчатые лезвия назад-наружу, сверху вниз короче
     for s in (1, -1):
-        for i, (z, ln, key, dz) in enumerate(((4.02, 0.72, "mint", 26), (3.8, 0.9, "cream", 10),
-                                             (3.58, 0.86, "mint", -8), (3.38, 0.66, "cream", -26))):
+        for i, (z, ln, key, dz) in enumerate(((4.0, 0.58, "mint", 26), (3.8, 0.74, "cream", 10),
+                                             (3.6, 0.7, "mint", -8), (3.42, 0.52, "cream", -26))):
             m = tilt((s * 0.7, -2.15, z), "Z", -s * 32) @ tilt((s * 0.7, -2.15, z), "X", dz)
             side(a, key, [(-2.15, z - 0.15), (-2.15 + ln, z + 0.02), (-2.15 + ln * 0.62, z + 0.19), (-2.15, z + 0.16)],
                  *sx(s, 0.64 + 0.012 * i, 0.73 + 0.012 * i), bevel=0.0, matrix=m)
     eyes(a)
-    # уши: большие острые, наружу-вверх-назад, розовая чаша
+    # уши: чаша смотрит вперёд-наружу, остриё в сторону-вверх; розовая внутренность видна спереди (как на образе)
     for s in (1, -1):
-        m = tilt((s * 0.7, -1.75, 4.45), "Y", s * 64) @ tilt((s * 0.7, -1.75, 4.45), "X", 6)
-        side(a, "jade", [(-2.14, 4.26), (-1.32, 4.26), (-1.68, 5.3)], *sx(s, 0.64, 0.78), matrix=m)
-        side(a, "earin", [(-2.02, 4.36), (-1.44, 4.36), (-1.69, 5.08)], *sx(s, 0.61, 0.64), bevel=0.0, matrix=m)
+        m = tilt((s * 0.66, -1.95, 4.3), "Z", s * 24)
+        ear = [(0.6, 4.1), (1.0, 4.18), (1.52, 4.86), (1.0, 4.74), (0.6, 4.5)]
+        cup = [(0.74, 4.2), (0.97, 4.26), (1.34, 4.73), (1.0, 4.63), (0.74, 4.45)]
+        for key, pts, y0, y1, b in (("jade", ear, -2.03, -1.87, S.BEVEL), ("earin", cup, -2.05, -2.0, 0.0)):
+            a.prism(key, [(s * x, z) for x, z in (pts if s > 0 else pts[::-1])], y0, y1, axis="y", bevel=b, matrix=m)
     crown(a)
     horn(a)
 
@@ -334,20 +336,20 @@ def eye_shape(s, x0, x1, z0, z1, d=0.0):
 def eyes(a):
     """Глаз боссов: тёмная обводка-миндаль, белок, круглая янтарная радужка с тёмным низом, зрачок, крупный блик,
     тяжёлое веко с прищуром, толстая бровь клином к переносице на выступе надбровья."""
-    lid = 0.4 if STERN else 0.3
+    lid = 0.36 if STERN else 0.29
     for s in (1, -1):
         c = (s * 0.42, HY, 4.15)
         m = tilt(c, "Y", s * 10)
-        x0, x1 = sx(s, 0.18, 0.68)
-        z0, z1 = 3.94, 4.4
+        x0, x1 = sx(s, 0.17, 0.7)
+        z0, z1 = 3.88, 4.42
         a.prism("line", eye_shape(s, x0, x1, z0, z1, 0.035), HY - 0.02, HY + 0.02, axis="y", bevel=0.0, matrix=m)
         a.prism("eye", eye_shape(s, x0, x1, z0, z1), HY - 0.035, HY - 0.01, axis="y", bevel=0.0, matrix=m)
-        ic, zc = s * 0.41, (z0 + z1) / 2 - 0.01
-        a.prism("iris", S.octagon(ic - 0.15, ic + 0.15, zc - 0.19, zc + 0.19, 0.06), HY - 0.05, HY - 0.03, axis="y",
+        ic, zc = s * 0.41, (z0 + z1) / 2 - 0.03
+        a.prism("iris", S.octagon(ic - 0.17, ic + 0.17, zc - 0.2, zc + 0.2, 0.075), HY - 0.05, HY - 0.03, axis="y",
                 bevel=0.0, matrix=m)
         a.prism("irisD", S.octagon(ic - 0.12, ic + 0.12, zc - 0.17, zc - 0.05, 0.04), HY - 0.056, HY - 0.045,
                 axis="y", bevel=0.0, matrix=m)
-        a.prism("pupil", S.octagon(ic - 0.07, ic + 0.07, zc - 0.11, zc + 0.11, 0.03), HY - 0.066, HY - 0.05,
+        a.prism("pupil", S.octagon(ic - 0.085, ic + 0.085, zc - 0.11, zc + 0.11, 0.04), HY - 0.066, HY - 0.05,
                 axis="y", bevel=0.0, matrix=m)
         a.box("glint", ic + s * 0.02, ic + s * 0.11, HY - 0.076, HY - 0.06, zc + 0.03, zc + 0.12, bevel=0.0, matrix=m)
         a.box("glint", ic - s * 0.1, ic - s * 0.06, HY - 0.076, HY - 0.06, zc - 0.12, zc - 0.08, bevel=0.0, matrix=m)
@@ -355,11 +357,11 @@ def eyes(a):
         ml = m @ tilt((s * 0.42, HY, zl), "Y", -s * 12)  # веко вниз к переносице — самодовольный прищур
         a.box("lid", x0 - 0.06, x1 + 0.06, HY - 0.09, HY - 0.01, zl, z1 + 0.12, bevel=0.0, matrix=ml)
         a.box("line", x0 - 0.06, x1 + 0.06, HY - 0.1, HY - 0.085, zl - 0.035, zl + 0.01, bevel=0.0, matrix=ml)
-        a.box("jadeL", *sx(s, 0.42, 0.74), HY - 0.07, HY + 0.3, 3.76, 3.92, bevel=0.0)  # скула под глазом
+        a.box("jadeL", *sx(s, 0.42, 0.74), HY - 0.07, HY + 0.3, 3.68, 3.84, bevel=0.0)  # скула под глазом
         tb = 20 if STERN else 13
         lift = 0.0 if STERN else (0.05 if s > 0 else 0.0)
         mb = tilt((s * 0.42, HY, 4.5 + lift), "Y", -s * tb)
-        a.box("brow", *sx(s, 0.1, 0.76), HY - 0.17, HY + 0.05, 4.43 + lift, 4.6 + lift, matrix=mb)
+        a.box("brow", *sx(s, 0.1, 0.76), HY - 0.17, HY + 0.05, 4.46 + lift, 4.61 + lift, matrix=mb)
     a.box("jade", -0.72, 0.72, HY - 0.07, HY + 0.2, 4.38, 4.56)  # надбровье: брови лежат на выступе черепа
 
 
@@ -369,28 +371,27 @@ def crown(a):
     for x in (-0.5, -0.2, 0.2, 0.5):  # меандр — ступенчатые крючки спереди
         a.box("rim", x - 0.08, x + 0.08, HY - 0.075, HY - 0.055, 4.61, 4.65, bevel=0.0)
         a.box("rim", x + 0.04, x + 0.08, HY - 0.075, HY - 0.055, 4.65, 4.73, bevel=0.0)
-    a.prism("gold", [(-0.26, 4.7), (0.26, 4.7), (0.2, 4.98), (0.0, 5.1), (-0.2, 4.98)], HY - 0.04, HY + 0.12,
-            axis="y", bevel=0.0)  # центральная пластина — гнездо рога
     for s in (1, -1):  # завиток: стойка вверх-наружу и крюк внутрь
         m = tilt((s * 0.6, HY + 0.05, 4.74), "Y", s * 22)
         a.box("gold", *sx(s, 0.52, 0.68), HY - 0.02, HY + 0.12, 4.72, 5.08, bevel=0.0, matrix=m)
         a.box("gold", *sx(s, 0.4, 0.66), HY - 0.025, HY + 0.115, 5.0, 5.12, bevel=0.0, matrix=m)
         a.box("rim", *sx(s, 0.4, 0.46), HY - 0.03, HY + 0.11, 4.9, 5.02, bevel=0.0, matrix=m)
-    a.prism("gold", hexa(0.0, 4.66, 0.15), HY - 0.1, HY + 0.02, axis="y")
-    a.prism("ruby", hexa(0.0, 4.66, 0.1), HY - 0.13, HY - 0.09, axis="y", bevel=0.0)
-    a.prism("rubyL", hexa(-0.03, 4.69, 0.035), HY - 0.14, HY - 0.125, axis="y", bevel=0.0)
+    a.prism("gold", [(-0.22, 4.84), (-0.2, 4.6), (0.0, 4.4), (0.2, 4.6), (0.22, 4.84)], HY - 0.12, HY + 0.035,
+            axis="y")  # мыс короны к переносице, в нём рубин
+    a.prism("ruby", hexa(0.0, 4.65, 0.11), HY - 0.15, HY - 0.11, axis="y", bevel=0.0)
+    a.prism("rubyL", hexa(-0.03, 4.68, 0.035), HY - 0.16, HY - 0.145, axis="y", bevel=0.0)
 
 
 def horn(a):
-    """Толстый рог-кристалл: три сужающихся яруса ромбом, наклон вперёд; бирюзовое свечение."""
-    m = tilt((0, -2.05, 4.7), "X", -12) @ tilt((0, -2.05, 0), "Z", 45)
-    for z0, z1, r0, r1 in ((4.6, 5.1, 0.24, 0.2), (5.1, 5.55, 0.2, 0.13), (5.55, 5.9, 0.13, 0.0)):
-        a.frustum("glow", (-r0, r0, -2.05 - r0, -2.05 + r0), (-r1, r1, -2.05 - r1, -2.05 + r1), z0, z1, matrix=m)
+    """Рог-кристалл с изломом: толстое основание вперёд-вверх, затем ствол вверх, тупой скошенный конец."""
+    p0, p1, p2 = (0, -2.08, 4.66), (0, -2.34, 5.22), (0, -2.36, 5.95)
+    taper(a, "glow", p0, p1, 0.5, 0.36, bevel=0.0)
+    taper(a, "glow", (0, -2.33, 5.14), p2, 0.35, 0.17, bevel=0.0)
 
 
 # ── грива: крупная масса языков пламени сакуры веером за головой и по шее ──────────────────────────────────────
 def flat(a, key, p0, p1, t0, t1, h0, h1):
-    """Плоское сужение от p0 к p1: толщина t поперёк (по x), ширина h в плоскости изгиба."""
+    """Плоское сужение от p0 к p1: толщина t поперёк (по x), ширина h в плоскости изгиба. Возвращает матрицу."""
     p0, p1 = Vector(p0), Vector(p1)
     zax = (p1 - p0).normalized()
     xax = Vector((1, 0, 0)) - zax * zax.x
@@ -400,59 +401,51 @@ def flat(a, key, p0, p1, t0, t1, h0, h1):
     m.translation = p0
     a.frustum(key, (-t0 / 2, t0 / 2, -h0 / 2, h0 / 2), (-t1 / 2, t1 / 2, -h1 / 2, h1 / 2), 0, (p1 - p0).length,
               bevel=0.0, matrix=m)
+    return m
 
 
-def lock(a, p0, d, ln, w, curl=35, base="pink", flower=False):
-    """Язык пламени сакуры (как на образе): толстый брус уходит назад, светлый кончик-рожок загибается вверх."""
-    d = Vector(d).normalized()
-    p1 = Vector(p0) + d * ln
-    flat(a, base, Vector(p0) - d * 0.15, p1, w, w * 0.9, w * 1.2, w * 1.05)
-    up = Vector((0, 0, 1))
-    d2 = (d * math.cos(math.radians(curl)) + up * math.sin(math.radians(curl))).normalized()
+def lock(a, p0, d, ln, w, base="pink", flower=False):
+    """Язык пламени сакуры (как на образе): толстый брус по лучу, светлее к концу, персиковый рожок загнут вверх."""
+    d, up = Vector(d).normalized(), Vector((0, 0, 1))
+    p0 = Vector(p0)
+    p1 = p0 + d * ln
+    m = flat(a, base, p0, p1, w, w * 0.9, w * 1.12, w)
+    d2 = (d + up * 0.3).normalized()
     p2 = p1 + d2 * ln * 0.42
-    flat(a, "pinkL", p1 - d * 0.14, p2, w * 0.86, w * 0.7, w * 1.0, w * 0.8)
-    d3 = (d2 + up * 0.8).normalized()
-    flat(a, "peach", p2 - d2 * 0.12, p2 + d3 * ln * 0.46, w * 0.68, w * 0.26, w * 0.76, w * 0.3)
-    if flower:  # цветок сакуры на боку бруса
-        c = (Vector(p0) + p1) / 2
-        sgn = 1 if c.x >= 0 else -1
-        fx = c.x + sgn * (w * 0.47 + 0.02)
-        for t, deg in ((0.02, 30), (0.026, -30)):  # лепестки разной толщины — без совпадающих граней
-            a.box("petal", fx - t, fx + t, c.y - 0.13, c.y + 0.13, c.z - 0.045, c.z + 0.045, bevel=0.0,
-                  matrix=tilt((fx, c.y, c.z), "X", deg))
-        a.box("petal", fx - 0.032, fx + 0.032, c.y - 0.045, c.y + 0.045, c.z - 0.13, c.z + 0.13, bevel=0.0)
-        a.box("petalC", fx - 0.04, fx + 0.04, c.y - 0.055, c.y + 0.055, c.z - 0.055, c.z + 0.055, bevel=0.0)
+    flat(a, "pinkL", p1 - d * 0.1, p2, w * 0.84, w * 0.7, w * 0.94, w * 0.72)
+    d3 = (d + up * 1.15).normalized()
+    flat(a, "peach", p2 - d2 * 0.13, p2 + d3 * ln * 0.48, w * 0.66, w * 0.3, w * 0.7, w * 0.3)
+    if flower:  # цветок сакуры лежит на наружной грани бруса (поворот вместе с ним)
+        sgn = 1 if p0.x >= 0 else -1
+        for k, deg in enumerate((0, 60, -60)):  # лепестки разной толщины — без совпадающих граней
+            c = Vector((sgn * w * 0.475, 0, ln * 0.55))
+            a.box("petal", c.x - 0.04 - 0.006 * k, c.x + 0.04 + 0.006 * k, -0.17, 0.17, c.z - 0.055, c.z + 0.055,
+                  bevel=0.0, matrix=m @ tilt(c, "X", deg))
+        a.box("petalC", c.x - 0.07, c.x + 0.07, -0.045, 0.045, c.z - 0.045, c.z + 0.045, bevel=0.0, matrix=m)
 
 
 def mane(a):
+    """Грива веером: лучи из центра за черепом от макушки до загривка — сбоку полукруг, языки раздельные."""
     a.group = "Head"
     a.transform = G @ HEAD_OFF
-    oct_y(a, "pinkD", -0.62, 0.62, 3.55, 4.75, 0.2, -1.62, -0.85)  # основа гривы за черепом
-    # ряды толстых языков назад, кончики вверх: верхний у короны, средний, нижний у челюсти (как на образе)
-    for x, y, z0, deg, ln, w, xd, key, fl in ((0.0, -1.7, 4.72, 60, 0.72, 0.46, 0.0, "pink", False),
-                                              (0.36, -1.64, 4.66, 56, 0.72, 0.44, 0.55, "pink", False),
-                                              (-0.36, -1.64, 4.66, 56, 0.72, 0.44, -0.55, "pink", False),
-                                              (0.66, -1.55, 4.5, 64, 0.7, 0.42, 1.1, "pinkD", False),
-                                              (-0.66, -1.55, 4.5, 64, 0.7, 0.42, -1.1, "pinkD", False),
-                                              (0.0, -1.35, 4.32, 78, 0.86, 0.45, 0.0, "pinkD", False),
-                                              (0.62, -1.4, 4.2, 84, 0.8, 0.44, 0.9, "pink", True),
-                                              (-0.62, -1.4, 4.2, 84, 0.8, 0.44, -0.9, "pink", True),
-                                              (0.52, -1.3, 3.82, 98, 0.78, 0.42, 0.8, "pinkD", False),
-                                              (-0.52, -1.3, 3.82, 98, 0.78, 0.42, -0.8, "pinkD", False)):
+    cy, cz = -1.45, 4.12
+    side(a, "pinkD", [(-1.7, 3.5), (-1.7, 4.82), (-1.3, 4.86), (-0.95, 4.6), (-0.78, 4.15), (-0.95, 3.6)], -0.6, 0.6)
+    rows = [(0.0, 38, 0.8, 0.46, 0.0, "pink", False), (0.0, 72, 0.86, 0.45, 0.0, "pinkD", False),
+            (0.0, 104, 0.8, 0.44, 0.0, "pink", False)]
+    for s in (1, -1):
+        rows += [(s * 0.4, 26, 0.74, 0.44, s * 0.42, "pink", False), (s * 0.5, 54, 0.84, 0.47, s * 0.72, "pinkD", False),
+                 (s * 0.52, 82, 0.88, 0.5, s * 0.85, "pink", True), (s * 0.48, 112, 0.82, 0.46, s * 0.8, "pinkD", True)]
+    for x, deg, ln, w, xd, key, fl in rows:
         r = math.radians(deg)
-        lock(a, (x, y, z0), (xd * 1.25, math.sin(r), math.cos(r)), ln, w * 1.06, curl=58, base=key, flower=fl)
-    a.group = "Neck"  # по задней линии шеи до холки: языки текут назад, кончики загибаются вверх
+        dy, dz = math.sin(r), math.cos(r)
+        lock(a, (x, cy + 0.36 * dy, cz + 0.42 * dz), (xd, dy, dz), ln, w, base=key, flower=fl)
+    a.group = "Neck"  # по задней линии шеи до холки: короче, продолжают веер вниз
     a.transform = G
     side(a, "pinkD", [(-2.0, 3.8), (-1.55, 3.68), (-0.78, 2.78), (-0.98, 2.62), (-1.7, 3.36)], -0.36, 0.36)
-    for x, y, z, deg, ln, w, key, fl in ((0.0, -1.8, 3.78, 92, 0.76, 0.43, "pink", False),
-                                         (0.36, -1.58, 3.52, 96, 0.68, 0.4, "pinkD", True),
-                                         (-0.36, -1.58, 3.52, 96, 0.68, 0.4, "pinkD", True),
-                                         (0.0, -1.3, 3.36, 100, 0.72, 0.42, "pink", False),
-                                         (0.3, -1.08, 3.0, 104, 0.6, 0.36, "pinkD", False),
-                                         (-0.3, -1.08, 3.0, 104, 0.6, 0.36, "pinkD", False),
-                                         (0.0, -0.86, 2.86, 108, 0.56, 0.36, "pink", False)):
+    for x, y, z, deg, ln, w, key in ((0.26, -1.5, 3.34, 100, 0.66, 0.4, "pink"), (-0.26, -1.5, 3.34, 100, 0.66, 0.4, "pink"),
+                                     (0.0, -1.28, 3.08, 98, 0.62, 0.42, "pinkD"), (0.0, -1.0, 2.84, 96, 0.5, 0.36, "pink")):
         r = math.radians(deg)
-        lock(a, (x, y, z), (x * 0.5, math.sin(r), math.cos(r)), ln, w, curl=68, base=key, flower=fl)
+        lock(a, (x, y, z), (x * 0.6, math.sin(r), math.cos(r)), ln, w, base=key)
 
 
 # ── ноги: толстые столбы, браслет, бахрома, раздвоенное копыто, пламя сзади ───────────────────────────────────
@@ -471,10 +464,11 @@ def foot(a, s, x, y, z_cuff):
     for k in (-1, 1):  # раздвоенное копыто
         a.box("hoof", *sx(s, x + k * 0.015, x + k * 0.26), y - 0.31, y + 0.22, 0.0, 0.24, bevel=0.0)
     a.box("hoofL", *sx(s, x - 0.25, x + 0.25), y - 0.315, y - 0.29, 0.17, 0.23, bevel=0.0)
-    side(a, "flame", [(y + 0.18, 0.24), (y + 0.4, 0.34), (y + 0.52, 0.6), (y + 0.22, 0.58)],
-         *sx(s, x - 0.07, x + 0.07), bevel=0.0)
-    side(a, "flameL", [(y + 0.38, 0.5), (y + 0.52, 0.6), (y + 0.56, 0.76), (y + 0.42, 0.68)],
-         *sx(s, x - 0.05, x + 0.05), bevel=0.0)
+    # пламя над копытом: два языка, крупнее и толще — читается в 3/4, как на образе
+    side(a, "flame", [(y + 0.18, 0.22), (y + 0.5, 0.32), (y + 0.68, 0.66), (y + 0.22, 0.62)],
+         *sx(s, x - 0.14, x + 0.14), bevel=0.0)
+    side(a, "flameL", [(y + 0.44, 0.5), (y + 0.64, 0.58), (y + 0.74, 0.96), (y + 0.5, 0.78)],
+         *sx(s, x - 0.09, x + 0.09), bevel=0.0)
 
 
 def legs(a):
@@ -515,18 +509,18 @@ def legs(a):
 
 
 # ── хвост: толстая дуга вверх, кремовый низ, розовый гребень, кисть-пламя ──────────────────────────────────────
-TAIL = ((0.0, 1.35, 2.3), (0.0, 1.95, 2.15), (0.0, 2.4, 2.4), (0.0, 2.62, 2.9), (0.0, 2.58, 3.45))
+TAIL = ((0.0, 1.3, 2.25), (0.0, 2.05, 1.95), (0.0, 2.72, 2.2), (0.0, 2.98, 2.85), (0.0, 2.72, 3.5))
 
 
 def tail(a):
     a.group = "Tail"
-    ws = (0.5, 0.42, 0.36, 0.3)
+    ws = (0.66, 0.56, 0.47, 0.38)
     for i in range(4):
         p0, p1 = Vector(TAIL[i]), Vector(TAIL[i + 1])
         n = (p1 - p0).normalized()
         taper(a, "jade", p0 - n * 0.1, p1 + n * 0.08, ws[i], ws[i] * 0.88)
         down = Vector((0, n.z, -n.y))
-        taper(a, "cream", p0 + down * ws[i] * 0.42, p1 + down * ws[i] * 0.38, ws[i] * 0.62, ws[i] * 0.55, 0.06,
+        taper(a, "cream", p0 + down * ws[i] * 0.5, p1 + down * ws[i] * 0.44, ws[i] * 0.62, ws[i] * 0.55, 0.06,
               0.06, bevel=0.0)
         up = -down
         mid = (p0 + p1) / 2 + up * (ws[i] * 0.44)
@@ -535,9 +529,9 @@ def tail(a):
                          (mid.y + 0.22 * n.y + up.y * 0.26, mid.z + 0.22 * n.z + up.z * 0.26)], -t, t, bevel=0.0)
     # кисть-пламя: крупные лепестки веером вверх, тёмные внутри, светлые кончики
     base = Vector(TAIL[-1])
-    for d, ln, w in (((0, 0.1, 1), 0.66, 0.48), ((0, -0.8, 0.6), 0.56, 0.42), ((0, 0.85, 0.55), 0.56, 0.44),
-                     ((0.75, 0.1, 0.6), 0.46, 0.38), ((-0.75, 0.1, 0.6), 0.46, 0.38)):
-        lock(a, base, d, ln, w, curl=30)
+    for d, ln, w in (((0, 0.25, 1), 0.78, 0.54), ((0, -0.75, 0.6), 0.56, 0.46), ((0, 1.0, 0.45), 0.66, 0.48),
+                     ((0.8, 0.25, 0.6), 0.52, 0.42), ((-0.8, 0.25, 0.6), 0.52, 0.42)):
+        lock(a, base, d, ln, w)
 
 
 # ── сборка, проверка, кадры ───────────────────────────────────────────────────────────────────────────────────
@@ -579,6 +573,48 @@ def views(prev, obj, out):
     obj.rotation_euler = (0, 0, 0)
 
 
+GAP = 0.012  # касание деталей: щель больше этого уже видна на силуэте
+
+
+def loose_parts(a):
+    """Правило «тело целое» (как d107_gaps.py, но по деталям Art): детали, не связанные касаниями с телом."""
+    from mathutils.bvhtree import BVHTree
+    info = []
+    for bm, key, solid, grp in a.parts:
+        bm.normal_update()
+        vs = [v.co.copy() for v in bm.verts]
+        planes = [(f.normal.copy(), f.calc_center_median()) for f in bm.faces] if solid is not None else None
+        info.append((BVHTree.FromBMesh(bm), vs, [min(v[i] for v in vs) - GAP for i in range(3)],
+                     [max(v[i] for v in vs) + GAP for i in range(3)], planes, key, grp))
+
+    def near(p, q):
+        for v in p[1]:
+            if q[4] and all(n.dot(v - c) <= GAP for n, c in q[4]):
+                return True
+            hit = q[0].find_nearest(v, GAP)
+            if hit[0] is not None:
+                return True
+        return False
+
+    par = list(range(len(info)))
+
+    def root(i):
+        while par[i] != i:
+            i = par[i]
+        return i
+
+    for i, p in enumerate(info):
+        for j in range(i):
+            q = info[j]
+            if root(i) == root(j) or any(p[2][k] > q[3][k] or q[2][k] > p[3][k] for k in range(3)):
+                continue
+            if p[0].overlap(q[0]) or near(p, q) or near(q, p):
+                par[root(i)] = root(j)
+    body = root(0)
+    return [(i, p[5], p[6], tuple(round(sum(v[k] for v in p[1]) / len(p[1]), 2) for k in range(3)))
+            for i, p in enumerate(info) if root(i) != body]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -593,6 +629,10 @@ def main():
             if max(f.normal.dot(v.co - c) for v in bm.verts) > 1e-4:
                 print("KIRIN_FLIPPED", i, key, grp, tuple(round(v, 2) for v in c))
                 break
+    loose = loose_parts(a)
+    print("KIRIN_GAPS_OK" if not loose else f"KIRIN_GAPS_BAD {len(loose)}")
+    for row in loose[:20]:
+        print("KIRIN_LOOSE", *row)
     obj = a.build(col)
     st = a.stats
     cop = st["coplanar"] if isinstance(st["coplanar"], int) else len(st["coplanar"])
@@ -615,6 +655,8 @@ def main():
         print("KIRIN_TRIS_GROUPS", sorted(by_grp.items(), key=lambda kv: -kv[1]))
     lo, hi = S.bounds(obj)
     print(f"KIRIN_BOSS size {tuple(round(v, 2) for v in (hi - lo))}")
+    if os.environ.get("KIRIN_CHECK"):  # только проверки, без кадров (секунды)
+        return
     prev = S.Preview(col)
     if os.environ.get("KIRIN_SIL"):  # чек-лист D99: силуэты чёрной заливкой на белом
         black = bpy.data.materials.new("Sil")
