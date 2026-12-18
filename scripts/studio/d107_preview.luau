@@ -1,40 +1,28 @@
 -- D107: показать запечённых существ в Studio без загрузки в Roblox (Edit, через MCP execute_luau; вставить текст целиком).
 -- Берёт модули ServerScriptService…MeshFixture.D107_* (scripts/blender/d107/d107_studio_fixture.py), собирает меш
 -- EditableMesh и карту EditableImage (свечение: карта светлее там, где emis) и ставит в ряд в workspace.__D107Preview.
+-- Над каждым — подпись; модель не сохраняется вместе с местом (Archivable = false) и не переживает перезапуск Studio.
 -- После проверки: workspace.__D107Preview:Destroy() и fixture --clean. Роли карт roughness/normal здесь нет — только цвет.
 
 local AssetService = game:GetService("AssetService")
 local HEIGHT, GAP = 5, 9 -- студы: рост вида в игре и шаг ряда
+local NAMES = {
+	Z3BlossomKirin = "Кирин",
+	Z3PagodaCeratops = "Цератопс",
+	Z4MushroomToad = "Жаба",
+	z2_hippo_boss_kind = "Бегемот (не запечён)",
+	z2_hippo_boss_stern = "Бегемот (не запечён), суровое",
+}
 local ORIGIN = CFrame.new(0, 400, 0) -- вдали от карты: освещают только солнце и небо зоны
 
-local LOOKUP = {}
-for i = 1, 64 do
-	LOOKUP[string.byte("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", i)] = i - 1
-end
+local EncodingService = game:GetService("EncodingService")
 
 local function load(folder, name, count)
 	local s = {}
 	for i = 1, count do
 		s[i] = require(folder[name .. i]:Clone())
 	end
-	local text = table.concat(s)
-	local pad = if string.sub(text, -2) == "==" then 2 elseif string.sub(text, -1) == "=" then 1 else 0
-	local size = #text // 4 * 3 - pad
-	local out, o = buffer.create(size), 0
-	for i = 1, #text, 4 do
-		local a, b, c, d = string.byte(text, i, i + 3)
-		local v = LOOKUP[a] * 262144 + LOOKUP[b] * 4096 + (LOOKUP[c] or 0) * 64 + (LOOKUP[d] or 0)
-		for k = 2, 0, -1 do
-			if o < size then
-				buffer.writeu8(out, o, (v // 256 ^ k) % 256)
-			end
-			o += 1
-		end
-		if i % 400000 == 1 then
-			task.wait()
-		end
-	end
-	return out
+	return EncodingService:Base64Decode(buffer.fromstring(table.concat(s)))
 end
 
 local function build(folder)
@@ -75,7 +63,8 @@ local function build(folder)
 		mesh:SetFaceNormals(face, { nn[a], nn[b], nn[c] })
 		mesh:SetFaceUVs(face, { uv[a], uv[b], uv[c] })
 	end
-	local part = AssetService:CreateMeshPartAsync(Content.fromObject(mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
+	local part =
+		AssetService:CreateMeshPartAsync(Content.fromObject(mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
 	part.Name, part.Material, part.Anchored = folder.Name, Enum.Material.SmoothPlastic, true
 	part.TextureContent = Content.fromObject(image)
 	return part
@@ -90,7 +79,7 @@ model.Name = "__D107Preview"
 local fixture = game:FindFirstChild("MeshFixture", true)
 local list = {}
 for _, f in fixture:GetChildren() do
-	if string.sub(f.Name, 1, 5) == "D107_" then
+	if string.sub(f.Name, 1, 5) == "D107_" and f:FindFirstChild("Info") then
 		table.insert(list, f)
 	end
 end
@@ -102,12 +91,24 @@ for i, f in list do
 	local part = build(f)
 	part.CFrame = ORIGIN * CFrame.new((i - (#list + 1) / 2) * GAP, 0, 0)
 	part.Parent = model
+	local id = string.sub(f.Name, 6)
+	local base = string.gsub(id, "Stern$", "")
+	local gui = Instance.new("BillboardGui")
+	gui.Size, gui.StudsOffsetWorldSpace = UDim2.fromScale(7, 0.7), Vector3.new(0, HEIGHT + 1.2, 0)
+	local text = Instance.new("TextLabel")
+	text.Size, text.BackgroundTransparency, text.TextScaled = UDim2.fromScale(1, 1), 1, true
+	text.TextColor3, text.TextStrokeTransparency, text.Font = Color3.new(1, 1, 1), 0, Enum.Font.GothamBold
+	text.Text = NAMES[id] or ((NAMES[base] or base) .. if base ~= id then ", суровое" else "")
+	text.Parent = gui
+	gui.Parent = part
 	table.insert(out, `{f.Name} {part.Size}`)
 	task.wait()
 end
 local floor = Instance.new("Part")
 floor.Name, floor.Anchored, floor.Size = "Floor", true, Vector3.new(GAP * #list + 20, 1, 40)
-floor.CFrame, floor.Color, floor.Material = ORIGIN * CFrame.new(0, -0.5, 0), Color3.fromHex("C9A0A8"), Enum.Material.SmoothPlastic
+floor.CFrame, floor.Color, floor.Material =
+	ORIGIN * CFrame.new(0, -0.5, 0), Color3.fromHex("C9A0A8"), Enum.Material.SmoothPlastic
 floor.Parent = model
+model.Archivable = false
 model.Parent = workspace
 return table.concat(out, "; ")

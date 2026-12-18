@@ -4,8 +4,10 @@
 .gitignore): Mesh.luau — вершины и треугольники всей модели в осях Roblox (студы, ноги на 0), ColorN.luau и EmisN.luau —
 карта TEX × TEX кусками (у модуля предел длины исходника). Собирает модель в Studio
 scripts/studio/d107_preview.luau (EditableMesh + EditableImage, только в Edit через MCP). После проверки модули удалить:
-python scripts/blender/d107/d107_studio_fixture.py --clean (сначала файлы, потом папки — BUGS.md про Rojo).
-Запуск: python scripts/blender/d107/d107_studio_fixture.py <ID> [<ID> …]
+python scripts/blender/d107/d107_studio_fixture.py --clean. Удаляются только файлы: пустые папки остаются, потому что
+Rojo 7.7.1 падает на удалении папки в src, и плагин Studio отключается (2026-12-18, дважды; BUGS.md).
+Запуск: python scripts/blender/d107/d107_studio_fixture.py [--size 1024] <ID> [<ID> …]
+  <ID>:gold — золотая карта; draft:<slug>:<kind|stern> — модель до запекания (цвета без колец и теней).
 Зависит от: Blender (d107_render.BLENDER), Pillow.
 """
 
@@ -16,6 +18,8 @@ import os
 import struct
 import subprocess
 import sys
+import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -57,6 +61,36 @@ def blender_dump(uid, path):
         json.dump({"v": verts, "t": tris}, f)
 
 
+def draft_dump(slug, path):
+    """Модель из скрипта вида без запекания: цвет каждой краски — клетка палитры 8 × 8."""
+    import importlib
+
+    import bpy
+
+    sys.path[:0] = [HERE, os.path.dirname(HERE)]
+    mod = importlib.import_module(slug)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    col = bpy.data.collections.new("Draft")
+    bpy.context.scene.collection.children.link(col)
+    a = mod.build()
+    obj = a.build(col)
+    mod.cull(obj, a)
+    me, keys = obj.data, list(a.colors)
+    me.calc_loop_triangles()
+    low = min(v.co.z for v in me.vertices)
+    verts, tris = [], []
+    for t in me.loop_triangles:
+        n, m = t.normal, t.material_index
+        row = []
+        for vi in t.vertices:
+            c = me.vertices[vi].co
+            row.append(len(verts))
+            verts.append((c.x, c.z - low, -c.y, n.x, n.z, -n.y, (m % 8 + 0.5) / 8, (m // 8 + 0.5) / 8))
+        tris.append(row)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"v": verts, "t": tris, "colors": [a.colors[k][0] for k in keys]}, f)
+
+
 def put(folder, name, text):
     with open(os.path.join(folder, f"{name}.luau"), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
@@ -72,38 +106,52 @@ def chunks(folder, name, data):
 
 
 def main():
+    global SIZE
     if "--" in sys.argv:
-        blender_dump(*sys.argv[sys.argv.index("--") + 1:][:2])
+        mode, uid, path = sys.argv[sys.argv.index("--") + 1:][:3]
+        (draft_dump if mode == "draft" else blender_dump)(uid, path)
         return
-    if sys.argv[1:] == ["--clean"]:
-        for d in glob.glob(os.path.join(OUT, "D107_*")):
-            for f in glob.glob(os.path.join(d, "*.luau")):
-                os.remove(f)
-            os.rmdir(d)
+    args = sys.argv[1:]
+    if args == ["--clean"]:
+        for f in glob.glob(os.path.join(OUT, "D107_*", "*.luau")):
+            os.remove(f)
+            time.sleep(0.02)
         return
+    if args[:1] == ["--size"]:
+        SIZE, args = int(args[1]), args[2:]
     import d107_render as R
     from PIL import Image
 
-    for name in sys.argv[1:]:  # <ID> или <ID>:gold — золотая карта
+    for name in args:
+        draft = name.startswith("draft:")
+        slug, mood = (name.split(":")[1:] + ["kind"])[:2] if draft else ("", "")
         uid, _, gold = name.partition(":")
-        folder = os.path.join(OUT, "D107_" + name.replace(":", "_"))
+        folder = os.path.join(OUT, "D107_" + (f"{slug}_{mood}" if draft else name.replace(":", "_")))
         os.makedirs(folder, exist_ok=True)
-        tmp = os.path.join(folder, "mesh.tmp")
-        subprocess.run([R.BLENDER, "--background", "--factory-startup", "--python", os.path.abspath(__file__), "--", uid, tmp],
-                       check=True, stdout=subprocess.DEVNULL, timeout=120)
-        with open(tmp, encoding="utf-8") as f:
-            m = json.load(f)
-        os.remove(tmp)
+        with tempfile.TemporaryDirectory() as tmpdir:  # не в src: Rojo следит за каждым файлом
+            tmp = os.path.join(tmpdir, "mesh.json")
+            subprocess.run([R.BLENDER, "--background", "--factory-startup", "--python", os.path.abspath(__file__), "--",
+                            "draft" if draft else "baked", slug or uid, tmp],
+                           check=True, stdout=subprocess.DEVNULL, timeout=120, env=dict(os.environ, D107_MOOD=mood or "kind"))
+            with open(tmp, encoding="utf-8") as f:
+                m = json.load(f)
         vb = b"".join(struct.pack("<ffffffff", *v) for v in m["v"])
         tb = b"".join(struct.pack("<HHH", *t) for t in m["t"])
-        color = os.path.join(GOLD, f"{uid}_gold.png") if gold else os.path.join(TEX, f"{uid}_color.png")
-        info = {"nv": len(m["v"]), "nt": len(m["t"]), "size": SIZE}
+        if draft:
+            size, color = 128, Image.new("RGB", (128, 128))
+            for i, code in enumerate(m["colors"]):
+                color.paste("#" + code, (i % 8 * 16, i // 8 * 16, i % 8 * 16 + 16, i // 8 * 16 + 16))
+            emis = Image.new("L", (128, 128))
+        else:
+            size = SIZE
+            color = Image.open(os.path.join(GOLD, f"{uid}_gold.png") if gold else os.path.join(TEX, f"{uid}_color.png")).convert("RGB")
+            emis = Image.open(os.path.join(TEX, f"{uid}_emis.png")).convert("L")
+        info = {"nv": len(m["v"]), "nt": len(m["t"]), "size": size}
         info["Verts"], info["Tris"] = chunks(folder, "Verts", vb), chunks(folder, "Tris", tb)
-        info["Color"] = chunks(folder, "Color", Image.open(color).convert("RGB").resize((SIZE, SIZE), Image.BOX).tobytes())
-        info["Emis"] = chunks(folder, "Emis", Image.open(os.path.join(TEX, f"{uid}_emis.png")).convert("L").resize(
-            (SIZE, SIZE), Image.BOX).tobytes())
+        info["Color"] = chunks(folder, "Color", color.resize((size, size), Image.BOX).tobytes())
+        info["Emis"] = chunks(folder, "Emis", emis.resize((size, size), Image.BOX).tobytes())
         put(folder, "Info", "return { " + ", ".join(f"{k} = {v}" for k, v in info.items()) + " }\n")
-        print("D107_FIXTURE", name, info)
+        print("D107_FIXTURE", name, info, flush=True)
 
 
 if __name__ == "__main__":
