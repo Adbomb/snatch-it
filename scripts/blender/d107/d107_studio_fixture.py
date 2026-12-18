@@ -141,15 +141,17 @@ def main():
             size, color = 128, Image.new("RGB", (128, 128))
             for i, code in enumerate(m["colors"]):
                 color.paste("#" + code, (i % 8 * 16, i // 8 * 16, i % 8 * 16 + 16, i // 8 * 16 + 16))
-            emis = Image.new("L", (128, 128))
+            emis, normal = Image.new("L", (128, 128)), None
         else:
             size = SIZE
             color = Image.open(os.path.join(GOLD, f"{uid}_gold.png") if gold else os.path.join(TEX, f"{uid}_color.png")).convert("RGB")
             emis = Image.open(os.path.join(TEX, f"{uid}_emis.png")).convert("L")
+            normal = Image.open(os.path.join(TEX, f"{uid}_normal.png")).convert("RGB")
         info = {"nv": len(m["v"]), "nt": len(m["t"]), "size": size}
         info["Verts"], info["Tris"] = chunks(folder, "Verts", vb), chunks(folder, "Tris", tb)
         info["Color"] = chunks(folder, "Color", color.resize((size, size), Image.BOX).tobytes())
         info["Emis"] = chunks(folder, "Emis", emis.resize((size, size), Image.BOX).tobytes())
+        info["Normal"] = chunks(folder, "Normal", normal.resize((size, size), Image.BOX).tobytes()) if normal else 0
         put(folder, "Info", "return { " + ", ".join(f"{k} = {v}" for k, v in info.items()) + " }\n")
         print("D107_FIXTURE", name, info, flush=True)
 

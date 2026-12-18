@@ -1,8 +1,10 @@
 -- D107: показать запечённых существ в Studio без загрузки в Roblox (Edit, через MCP execute_luau; вставить текст целиком).
 -- Берёт модули ServerScriptService…MeshFixture.D107_* (scripts/blender/d107/d107_studio_fixture.py), собирает меш
--- EditableMesh и карту EditableImage (свечение: карта светлее там, где emis) и ставит в ряд в workspace.__D107Preview.
+-- EditableMesh и карты EditableImage (цвет, рельеф, шероховатость, свечение) и ставит в ряд в workspace.__D107Preview.
 -- Над каждым — подпись; модель не сохраняется вместе с местом (Archivable = false) и не переживает перезапуск Studio.
--- После проверки: workspace.__D107Preview:Destroy() и fixture --clean. Роли карт roughness/normal здесь нет — только цвет.
+-- После проверки: workspace.__D107Preview:Destroy() и fixture --clean. GAIN = 1.5 — вернуть яркость,
+-- которую палитра монстров теряет в shade(). Чего показ не умеет: тени от таких мешей и свечение не рисуются; в окне Edit
+-- графика 1 (settings().Rendering.EditQualityLevel) — сравнивать на 21, потом вернуть 1.
 
 local AssetService = game:GetService("AssetService")
 local HEIGHT, GAP = 5, 9 -- студы: рост вида в игре и шаг ряда
@@ -13,6 +15,8 @@ local NAMES = {
 	z2_hippo_boss_kind = "Бегемот (не запечён)",
 	z2_hippo_boss_stern = "Бегемот (не запечён), суровое",
 }
+local GAIN = 1 -- множитель яркости карты цвета (линейный)
+local ROUGH = 166 -- шероховатость тела 0.65 (без карты SmoothPlastic даёт белые пятна бликов)
 local ORIGIN = CFrame.new(0, 400, 0) -- вдали от карты: освещают только солнце и небо зоны
 
 local EncodingService = game:GetService("EncodingService")
@@ -25,19 +29,37 @@ local function load(folder, name, count)
 	return EncodingService:Base64Decode(buffer.fromstring(table.concat(s)))
 end
 
-local function build(folder)
-	local info = require(folder.Info:Clone())
-	local n = info.size
-	local rgb = load(folder, "Color", info.Color)
+local lut = {}
+for i = 0, 255 do
+	local c = i / 255
+	c = if c <= 0.04045 then c / 12.92 else ((c + 0.055) / 1.055) ^ 2.4
+	c = math.min(1, c * GAIN)
+	c = if c <= 0.0031308 then c * 12.92 else 1.055 * c ^ (1 / 2.4) - 0.055
+	lut[i] = math.clamp(math.round(c * 255), 0, 255)
+end
+
+-- Картинка n×n: value(i, k) — байт канала k (0–2) пикселя i
+local function picture(n, value)
 	local rgba = buffer.create(n * n * 4)
 	for i = 0, n * n - 1 do
 		for k = 0, 2 do
-			buffer.writeu8(rgba, i * 4 + k, buffer.readu8(rgb, i * 3 + k))
+			buffer.writeu8(rgba, i * 4 + k, value(i, k))
 		end
 		buffer.writeu8(rgba, i * 4 + 3, 255)
 	end
 	local image = AssetService:CreateEditableImage({ Size = Vector2.new(n, n) })
 	image:WritePixelsBuffer(Vector2.zero, Vector2.new(n, n), rgba)
+	task.wait()
+	return Content.fromObject(image)
+end
+
+local function build(folder)
+	local info = require(folder.Info:Clone())
+	local n = info.size
+	local rgb = load(folder, "Color", info.Color)
+	local color = picture(n, function(i, k)
+		return lut[buffer.readu8(rgb, i * 3 + k)]
+	end)
 	local vb, tb = load(folder, "Verts", info.Verts), load(folder, "Tris", info.Tris)
 	local mesh = AssetService:CreateEditableMesh()
 	local v, nn, uv = {}, {}, {}
@@ -66,7 +88,26 @@ local function build(folder)
 	local part =
 		AssetService:CreateMeshPartAsync(Content.fromObject(mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
 	part.Name, part.Material, part.Anchored = folder.Name, Enum.Material.SmoothPlastic, true
-	part.TextureContent = Content.fromObject(image)
+	part.Color = Color3.new(1, 1, 1) -- карта SurfaceAppearance умножается на цвет детали: серый по умолчанию её темнит
+	part.TextureContent = color
+	if info.Normal > 0 then
+		local normal, emis = load(folder, "Normal", info.Normal), load(folder, "Emis", info.Emis)
+		local look = Instance.new("SurfaceAppearance")
+		look.ColorMapContent = color
+		look.NormalMapContent = picture(n, function(i, k)
+			return buffer.readu8(normal, i * 3 + k)
+		end)
+		look.RoughnessMapContent = picture(16, function()
+			return ROUGH
+		end)
+		look.MetalnessMapContent = picture(16, function()
+			return 0
+		end)
+		look.EmissiveMaskContent = picture(n, function(i)
+			return buffer.readu8(emis, i)
+		end)
+		look.Parent = part
+	end
 	return part
 end
 
