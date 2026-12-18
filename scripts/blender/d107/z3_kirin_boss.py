@@ -56,12 +56,12 @@ def colors(a):
     a.paint("jadeS", "225D4C", rings=True)  # тень: горло, внутренние стороны
     a.paint("emer", "1F494B", rings=True)  # тёмный сине-зелёный: плиты хребта, щитки
     a.paint("cream", "B1A27F", rings=True)  # пластины горла и брюха, нижняя челюсть
-    a.paint("pink", "AE4C66", rings=True)  # грива, гребень, кисть хвоста
+    a.paint("pink", "A4475F", rings=True)  # грива, гребень, кисть хвоста
     a.paint("gold", "B88935", rings=True)  # корона, воротник, браслеты
-    for key, code in (("mint", "739A80"), ("mintL", "90AC8E"), ("creamS", "988A69"), ("emerL", "28595A"),
-                      ("pinkL", "BF6B79"), ("pinkD", "8E3450"), ("peach", "C88F73"), ("goldL", "D2AC54"),
+    for key, code in (("mint", "678C74"), ("mintL", "829D82"), ("creamS", "988A69"), ("emerL", "28595A"),
+                      ("pinkL", "B2636F"), ("pinkD", "86314B"), ("peach", "BF876B"), ("goldL", "D2AC54"),
                       ("rim", "7C5722"), ("teal", "265F63"), ("magenta", "B0407A"), ("ruby", "B23A75"),
-                      ("rubyL", "DC84AC"), ("glow", "3DC2B6"), ("glowL", "93E6DB"), ("flame", "C6627C"),
+                      ("rubyL", "DC84AC"), ("glow", "3DC2B6"), ("glowD", "2C958C"), ("glowL", "93E6DB"), ("flame", "C6627C"),
                       ("flameL", "D38898"), ("hoof", "35323A"), ("hoofL", "4A4752"), ("line", "16332F"),
                       ("brow", "1B4C45"), ("eye", "F2EEE8"), ("iris", "DA9E34"), ("irisD", "A8661F"),
                       ("pupil", "2E1C14"), ("glint", "FFFFFF"), ("lid", "267174"), ("tooth", "EDE8E4"),
@@ -109,6 +109,20 @@ def hull(a, key, pts, bevel=0.0, matrix=None):
     planes = S._convex_planes(bm)
     S._bevel(bm, bevel)
     a._add(bm, key, planes, matrix)
+
+
+def tongue(a, keys, x, pts, ws, ts):
+    """Загнутый язычок пламени в плоскости сбоку: звенья по точкам (y, z) шириной ws и толщиной ts, цвет на звено."""
+    n = len(pts)
+    for i, key in enumerate(keys):
+        ring = []
+        for j, k in ((i, 0.94 if i else 1.0), (i + 1, 1.0)):
+            p0, p1 = Vector(pts[max(j - 1, 0)]), Vector(pts[min(j + 1, n - 1)])
+            d = (p1 - p0).normalized()
+            for u in (0.5, -0.5):
+                for v in (0.5, -0.5):
+                    ring.append((x + v * ts[j] * k, pts[j][0] - d.y * u * ws[j] * k, pts[j][1] + d.x * u * ws[j] * k))
+        hull(a, key, ring)
 
 
 def mir(*pts):
@@ -420,14 +434,20 @@ def eyes(a):
 def crown(a):
     """Золотая корона: обруч с меандром, пять зубцов, малиновый шестигранный камень спереди."""
     a.frame("gold", S.octagon(-0.78, 0.78, HY - 0.06, -1.2, 0.24), 0.14, 4.56, 4.78, axis="z")
-    for x in (-0.5, -0.2, 0.2, 0.5):  # меандр — ступенчатые крючки спереди
-        a.box("rim", x - 0.08, x + 0.08, HY - 0.075, HY - 0.055, 4.61, 4.65, bevel=0.0)
-        a.box("rim", x + 0.04, x + 0.08, HY - 0.075, HY - 0.055, 4.65, 4.73, bevel=0.0)
-    for s in (1, -1):  # завиток: стойка вверх-наружу и крюк внутрь
-        m = tilt((s * 0.6, HY + 0.05, 4.74), "Y", s * 22)
-        a.box("gold", *sx(s, 0.52, 0.68), HY - 0.02, HY + 0.12, 4.72, 5.08, bevel=0.0, matrix=m)
-        a.box("gold", *sx(s, 0.4, 0.66), HY - 0.025, HY + 0.115, 5.0, 5.12, bevel=0.0, matrix=m)
-        a.box("rim", *sx(s, 0.4, 0.46), HY - 0.03, HY + 0.11, 4.9, 5.02, bevel=0.0, matrix=m)
+    for s in (1, -1):
+        # спираль на обруче: четыре планки закручиваются внутрь
+        for u0, u1, z0, z1 in ((0.3, 0.6, 4.72, 4.75), (0.57, 0.6, 4.6, 4.72), (0.39, 0.57, 4.605, 4.63), (0.39, 0.42, 4.63, 4.68)):
+            a.box("rim", *sx(s, u0, u1), HY - 0.075, HY - 0.055, z0, z1, bevel=0.0)
+        a.box("goldL", *sx(s, 0.75, 0.8), -2.0, -1.84, 4.6, 4.74, bevel=0.0)  # квадратная заклёпка сбоку
+        # зубцы с изломом: наружу, затем вверх; передний выше, боковой шире отведён
+        for (xa, ya, za), (xb, yb, zb), (xc, yc, zc), w in (
+                ((0.31, HY + 0.02, 4.7), (0.45, HY - 0.02, 4.98), (0.43, HY + 0.02, 5.3), 0.2),
+                ((0.66, HY + 0.2, 4.7), (0.86, HY + 0.16, 4.92), (0.87, HY + 0.2, 5.2), 0.2)):
+            lo = [(s * (xa + u * w), ya + v, za) for u in (0.5, -0.5) for v in (0.07, -0.07)]
+            mid = [(s * (xb + u * w * 0.8), yb + v, zb - u * 0.09) for u in (0.5, -0.5) for v in (0.065, -0.065)]
+            hi = [(s * (xc + u * w * 0.42), yc + v, zc - u * 0.05) for u in (0.5, -0.5) for v in (0.045, -0.045)]
+            hull(a, "gold", lo + mid)
+            hull(a, "gold", mid + hi)
     a.prism("gold", [(-0.22, 4.84), (-0.2, 4.6), (0.0, 4.4), (0.2, 4.6), (0.22, 4.84)], HY - 0.12, HY + 0.035,
             axis="y")  # мыс короны к переносице, в нём рубин
     a.prism("ruby", hexa(0.0, 4.65, 0.11), HY - 0.15, HY - 0.11, axis="y", bevel=0.0)
@@ -435,10 +455,14 @@ def crown(a):
 
 
 def horn(a):
-    """Рог-кристалл с изломом: толстое основание вперёд-вверх, затем ствол вверх, тупой скошенный конец."""
-    p0, p1, p2 = (0, -2.08, 4.66), (0, -2.34, 5.22), (0, -2.36, 5.95)
-    taper(a, "glow", p0, p1, 0.5, 0.36, bevel=0.0)
-    taper(a, "glow", (0, -2.33, 5.14), p2, 0.35, 0.17, bevel=0.0)
+    """Рог-кристалл: тёмное шестигранное основание наклонено вперёд, выше излом и ствол почти вверх, конец тупой."""
+    def ring(y, z, rx, ry, lean):
+        return [(rx * math.cos(math.pi * k / 3 + math.pi / 6) , y + ry * math.sin(math.pi * k / 3 + math.pi / 6),
+                 z + lean * math.sin(math.pi * k / 3 + math.pi / 6)) for k in range(6)]
+
+    hull(a, "glowD", ring(-2.1, 4.62, 0.27, 0.27, 0.0) + ring(-2.42, 5.14, 0.245, 0.23, 0.12))
+    hull(a, "glow", ring(-2.4, 5.1, 0.215, 0.2, 0.12) + ring(-2.6, 5.5, 0.165, 0.155, 0.05))
+    hull(a, "glow", ring(-2.6, 5.5, 0.165, 0.155, 0.05) + ring(-2.62, 5.95, 0.085, 0.085, 0.03))
 
 
 # ── грива: крупная масса языков пламени сакуры веером за головой и по шее ──────────────────────────────────────
@@ -553,14 +577,12 @@ def foot(a, s, x, y, z_cuff):
     for k in (-1, 1):  # раздвоенное копыто: книзу шире, как на образе
         b, t = sx(s, x + k * 0.015, x + k * 0.31), sx(s, x + k * 0.015, x + k * 0.22)
         a.frustum("hoof", (*b, y - 0.38, y + 0.25), (*t, y - 0.23, y + 0.22), 0.0, 0.27, bevel=0.0)
-    # пламя у копыта: два языка с внешней стороны назад — видны в 3/4, как на образе
-    z = z_cuff
-    side(a, "flame", [(y + 0.08, z - 0.2), (y + 0.4, z - 0.24), (y + 0.64, z + 0.08), (y + 0.4, z + 0.34), (y + 0.1, z + 0.18)],
-         *sx(s, x + 0.15, x + 0.39), bevel=0.0)
-    side(a, "flameL", [(y + 0.3, z), (y + 0.6, z + 0.02), (y + 0.86, z + 0.56), (y + 0.36, z + 0.3)],
-         *sx(s, x + 0.19, x + 0.35), bevel=0.0)
-    side(a, "flameL", [(y + 0.4, z - 0.16), (y + 0.62, z - 0.14), (y + 0.92, z + 0.2), (y + 0.56, z + 0.1)],
-         *sx(s, x + 0.2, x + 0.33), bevel=0.0)  # нижний язычок
+    # пламя у копыта: большой язычок загнут вверх, второй ниже и назад — с внешней стороны, как на образе
+    z, xf = z_cuff, s * (x + 0.27)
+    tongue(a, ("flame", "flame", "flameL"), xf, [(y + 0.08, z - 0.02), (y + 0.4, z + 0.0), (y + 0.62, z + 0.26), (y + 0.56, z + 0.62)],
+           (0.3, 0.38, 0.25, 0.06), (0.24, 0.26, 0.18, 0.06))
+    tongue(a, ("flame", "flameL"), xf + s * 0.015, [(y + 0.36, z - 0.1), (y + 0.68, z - 0.04), (y + 0.92, z + 0.24)],
+           (0.22, 0.2, 0.05), (0.19, 0.16, 0.05))
 
 
 def legs(a):
@@ -592,7 +614,7 @@ def legs(a):
         a.transform = G
         a.group = "ThighB" + t
         mass(a, s, HAUNCH, 0.42, X_HAUNCH)
-        pad(a, s, X_HAUNCH + MASS_CAP, *PAD_HA, n=2)
+        pad(a, s, X_HAUNCH + MASS_CAP, *PAD_HA)
         flank(a, s, HAUNCH, X_HAUNCH + MASS_CAP, PAD_HA, m=0.13)
         a.group = "ShinB" + t  # голень назад к скакательному суставу, плюсна вниз
         taper(a, "jade", (s * x, 1.32, 1.6), (s * x, 1.68, 0.98), 0.64, 0.46, 0.68, 0.46)
