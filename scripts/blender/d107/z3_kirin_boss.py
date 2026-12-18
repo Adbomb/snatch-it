@@ -680,6 +680,23 @@ def tail(a):
 G = Matrix.Diagonal((1.0, 0.86, 1.0, 1.0))  # всё короче по длине: коренастый мультяшный корпус, как на образе
 
 
+# ── для запекания (d107_boss_export.py): точки вращения частей в координатах модели до G, родитель, роль, предел ───
+META = {"id": "Z3BlossomKirin", "en": "Blossom Kirin", "ru": "Цветущий кирин"}
+RIG = {"Body": ((0.0, 0.2, 2.1), "Root", "body", "spine"), "Neck": ((0.0, -1.3, 2.55), "Body", "head", "neck"),
+       "Head": ((0.0, -1.7, 3.6), "Neck", "head", "neck"), "Tail": ((0.0, 1.65, 2.25), "Body", "tail", "tail")}
+BEND = {}  # куда смотрит сустав ноги: локоть — назад, колено — вперёд
+for _t, _s in SIDES:
+    RIG["UpperF" + _t] = ((_s * 0.7, -0.85, 2.0), "Body", "leg", "hip")
+    RIG["LowerF" + _t] = ((_s * 0.7, -0.95, 1.36), "UpperF" + _t, "leg", "knee")
+    RIG["ThighB" + _t] = ((_s * 0.7, 1.25, 2.1), "Body", "leg", "hip")
+    RIG["ShinB" + _t] = ((_s * 0.7, 1.32, 1.6), "ThighB" + _t, "leg", "knee")
+    BEND["LowerF" + _t], BEND["ShinB" + _t] = "back", "forward"
+EYES = [(_s * 0.41, -2.45, 4.06) for _, _s in SIDES]  # до HEAD_OFF и G
+GLOW = ("glow", "glowD", "glowL")  # рог и камень воротника
+SHARP = ("scale", "scaleD", "scaleE")  # без контуров, но в развёртке — в полном масштабе
+FACE = ("eye", "iris", "irisD", "pupil", "glint", "tooth")  # у золотого Легендарного — своего цвета (D100)
+
+
 def build():
     a = S.Art("Z3BlossomKirin", ring_z0=1.5)
     colors(a)
@@ -888,4 +905,5 @@ def main():
         json.dump({"tris": st["tris"], "parts": st["parts"], "mood": MOOD, "pose": POSE}, f)
 
 
-main()
+if __name__ == "__main__":  # d107_boss_export.py берёт build() и cull() без кадров
+    main()
