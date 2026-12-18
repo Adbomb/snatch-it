@@ -1,0 +1,457 @@
+{
+ "id": "Z3PagodaCeratopsStern",
+ "name_ru": "Пагодный цератопс (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z3_ceratops_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LampL",
+  "LampR",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.2024,
+    0.0
+   ],
+   "center": [
+    0.0,
+    -0.0124,
+    0.1197
+   ],
+   "size": [
+    1.7064,
+    2.3363,
+    3.2752
+   ],
+   "role": "body",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.5,
+    1.4683
+   ],
+   "center": [
+    0.0,
+    0.8085,
+    0.1848
+   ],
+   "size": [
+    3.363,
+    3.3829,
+    3.1308
+   ],
+   "role": "head",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.744,
+    2.004,
+    0.7937
+   ],
+   "center": [
+    0.0496,
+    -0.4167,
+    0.0793
+   ],
+   "size": [
+    0.7143,
+    1.4484,
+    0.9722
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.744,
+    2.0536,
+    -0.9127
+   ],
+   "center": [
+    0.0422,
+    -0.2728,
+    0.005
+   ],
+   "size": [
+    0.5804,
+    1.5973,
+    1.1012
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.744,
+    2.004,
+    0.7937
+   ],
+   "center": [
+    -0.0496,
+    -0.4167,
+    0.0793
+   ],
+   "size": [
+    0.7143,
+    1.4484,
+    0.9722
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.744,
+    2.0536,
+    -0.9127
+   ],
+   "center": [
+    -0.0422,
+    -0.2728,
+    0.005
+   ],
+   "size": [
+    0.5804,
+    1.5973,
+    1.1012
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.1528,
+    -1.4087
+   ],
+   "center": [
+    0.0,
+    -0.3472,
+    -0.8284
+   ],
+   "size": [
+    1.1112,
+    1.6269,
+    1.994
+   ],
+   "role": "tail",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_Tail"
+  },
+  "LampL": {
+   "parent": "Head",
+   "pivot": [
+    1.4484,
+    3.6905,
+    0.4266
+   ],
+   "center": [
+    0.0,
+    -0.6399,
+    0.0
+   ],
+   "size": [
+    0.373,
+    1.3592,
+    0.373
+   ],
+   "role": "sway",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z3PagodaCeratopsStern_LampL"
+  },
+  "LampR": {
+   "parent": "Head",
+   "pivot": [
+    -1.4484,
+    3.6905,
+    0.4266
+   ],
+   "center": [
+    0.0,
+    -0.6399,
+    0.0
+   ],
+   "size": [
+    0.373,
+    1.3592,
+    0.373
+   ],
+   "role": "sway",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z3PagodaCeratopsStern_LampR"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.744,
+    1.0317,
+    0.744
+   ],
+   "center": [
+    0.0001,
+    -0.4464,
+    0.2133
+   ],
+   "size": [
+    0.6151,
+    1.1706,
+    1.0615
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.744,
+    1.1905,
+    -0.9127
+   ],
+   "center": [
+    0.0001,
+    -0.5258,
+    -0.1687
+   ],
+   "size": [
+    0.6151,
+    1.3294,
+    0.8929
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.744,
+    1.0317,
+    0.744
+   ],
+   "center": [
+    -0.0001,
+    -0.4464,
+    0.2133
+   ],
+   "size": [
+    0.6151,
+    1.1706,
+    1.0615
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.744,
+    1.1905,
+    -0.9127
+   ],
+   "center": [
+    -0.0001,
+    -0.5258,
+    -0.1687
+   ],
+   "size": [
+    0.6151,
+    1.3294,
+    0.8929
+   ],
+   "role": "leg",
+   "pivot_from": "z3_ceratops_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z3PagodaCeratopsStern_ShinBR",
+   "bend": "forward"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5708,
+  "by_part": {
+   "Body": 517,
+   "Head": 3270,
+   "UpperFL": 185,
+   "ThighBL": 120,
+   "UpperFR": 184,
+   "ThighBR": 120,
+   "Tail": 236,
+   "LampL": 264,
+   "LampR": 264,
+   "LowerFL": 148,
+   "ShinBL": 126,
+   "LowerFR": 148,
+   "ShinBR": 126
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z3PagodaCeratopsStern_color.png",
+  "normal": "textures/monsters/d107/Z3PagodaCeratopsStern_normal.png",
+  "rough": "textures/monsters/d107/Z3PagodaCeratopsStern_rough.png",
+  "metal": "textures/monsters/d107/Z3PagodaCeratopsStern_metal.png",
+  "emis": "textures/monsters/d107/Z3PagodaCeratopsStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.619,
+   2.2222
+  ],
+  "offset": [
+   0.0,
+   0.119,
+   0.754
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

@@ -1,0 +1,44 @@
+{
+ "id": "Z3PagodaCeratopsStern",
+ "slug": "z3_ceratops_boss",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 5708,
+ "budget": 6500,
+ "scale": 0.82672,
+ "height": 5.0,
+ "size_blender": [
+  4.068,
+  7.805,
+  6.048
+ ],
+ "uv": {
+  "uv_fill": 0.554,
+  "texels_per_stud": 45.09
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LampL",
+  "LampR",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

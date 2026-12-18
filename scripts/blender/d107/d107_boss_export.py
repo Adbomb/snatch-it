@@ -294,9 +294,9 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     slug, what = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "all"
-    env = {"KIRIN_POSE": "stand", "KIRIN_MOOD": "kind"}
+    env = {"KIRIN_POSE": "stand", "KIRIN_MOOD": "kind", "D107_POSE": "stand", "D107_MOOD": "kind"}  # у кирина свои имена
     if what in ("all", "bake"):
-        run([(["bake", slug, m], {**env, "KIRIN_MOOD": m}) for m in ("kind", "stern")])
+        run([(["bake", slug, m], {**env, "KIRIN_MOOD": m, "D107_MOOD": m}) for m in ("kind", "stern")])
     if what in ("all", "gold"):
         with open(os.path.join(HERE, f"{slug}.py"), encoding="utf-8") as f:  # ID без загрузки модуля (ему нужен bpy)
             uid = f.read().split('META = {"id": "')[1].split('"')[0]

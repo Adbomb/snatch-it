@@ -49,14 +49,15 @@ def shade(code, gain=1.5):
 
 
 def colors(a):
+    # камень, панцирь и клюв теплее листа на ~0,04 насыщенности: свет зоны 3 холодный (замер в Studio 2026-12-18)
     for key, code, rings in (
-            ("stone", "826D5C", 1), ("stoneL", "92806C", 0), ("skin", "8A7360", 0), ("skinL", "A58E78", 0), ("skinD", "665346", 0), ("stoneD", "645B51", 1), ("dark", "4B423B", 0),
+            ("stone", "846A58", 1), ("stoneL", "957C67", 0), ("skin", "8C6F5B", 0), ("skinL", "A88B74", 0), ("skinD", "685142", 0), ("stoneD", "665847", 1), ("dark", "4B423B", 0),
             ("belly", "CDBB92", 1), ("bellyD", "AB9871", 0), ("horn", "CDBD90", 0),
-            ("plate", "665C52", 0), ("plateL", "7A6F63", 0), ("jaw", "CDBB92", 0), ("jawL", "CBB98F", 0),
-            ("beak", "776E5F", 0), ("beakL", "857C6B", 0), ("beakD", "655D50", 0),
+            ("plate", "695B4D", 0), ("plateL", "7D6E5E", 0), ("jaw", "CDBB92", 0), ("jawL", "CBB98F", 0),
+            ("beak", "7A6D5B", 0), ("beakL", "887A66", 0), ("beakD", "685B4B", 0),
             ("tile", "95363D", 0), ("tileL", "A34143", 0), ("tileD", "5E1D27", 0), ("flap", "78201F", 0),
-            ("flapD", "4A161D", 0), ("flapL", "8A2A2B", 0), ("gold", "C88F3A", 0), ("goldL", "E3B155", 0), ("goldD", "955F26", 0),
-            ("cloth", "785535", 1), ("clothG", "5F584E", 0),
+            ("flapD", "4A161D", 0), ("flapL", "8A2A2B", 0), ("flapB", "87282B", 0), ("gold", "C88F3A", 0), ("goldL", "E3B155", 0), ("goldD", "955F26", 0),
+            ("cloth", "785535", 1), ("clothG", "62574A", 0),
             ("lampD", "DE9A3C", 0), ("lamp", "FBCB62", 0), ("lampL", "FFF1A5", 0), ("socket", "2A1D18", 0),
             ("eye", "F8B83C", 0), ("eyeL", "FFE79A", 0)):
         a.paint(key, shade(code), rings=bool(rings))
@@ -288,19 +289,28 @@ def head(a):
         def plate(key, pts, d0, d1):
             H(a, key, [eye_pt(y, z, d) for y, z in pts for d in (d0, d1)], s)
 
-        k = 7 if STERN else 0
-        plate("socket", [(530, 672), (548, 658), (566, 660), (569, 678), (560, 690), (541, 691)], -4, 1.0)
-        plate("eye", [(537, 674.5 + k), (552, 666.5 + k * 0.8), (554, 681), (541, 685)], 0, 2.4)
-        plate("eyeL", [(542, 675 + k * 0.7), (549, 671 + k * 0.7), (550, 679), (543, 682)], 0, 3.2)
+        if STERN:  # как на листе: бровь навесом, глаз — узкая щель
+            plate("socket", [(530, 672), (548, 658), (566, 660), (569, 678), (560, 690), (541, 691)], -4, 1.0)
+            plate("eye", [(537, 681.5), (552, 672), (554, 681), (541, 685)], 0, 2.4)
+            plate("eyeL", [(542, 680), (549, 676), (550, 679), (543, 682)], 0, 3.2)
+        else:  # добрее листа: глазница выше, глаз крупный и круглый, над ним тёмная щель до брови
+            plate("socket", [(529, 675), (533, 655), (566, 655), (569, 678), (560, 690), (538, 691)], -4, 1.0)
+            for key, r, d in (("eye", 10.5, 2.4), ("eyeL", 6.0, 3.2)):
+                plate(key, [(549 + r * math.cos(math.radians(22.5 + 45 * n)), 677 + r * math.sin(math.radians(22.5 + 45 * n)))
+                            for n in range(8)], 0, d)
         # светлый край глазницы: снизу и к виску
         plate("skinL", [(536, 690), (560, 689), (562, 698), (538, 697)], -4, 4)
         plate("skinL", [(560, 689), (568, 677), (577, 683), (562, 698)], -4, 4)
         plate("skinD", [(567.5, 660), (577, 664), (577, 683), (568.5, 677)], -4, 3)
         # бровь: тяжёлый брус от переносицы к виску, верх светлый; угол — над самым глазом
-        H(a, "skinL", [(15, 507, 657), (37, 518, 661), (64, 563, 642), (46, 560, 634), (22, 540, 638)] +
-          [(15, 509, 662), (36, 520, 666), (62, 565, 649)], s)
-        H(a, "skinD", [(15, 509, 660), (37.5, 520, 664), (63.5, 566, 646), (15, 512, 675 + k), (36.5, 522, 683 + k),
-                       (62, 572, 663), (22, 545, 660), (44, 576, 652)], s)
+        if STERN:
+            top, low = ((657, 661, 642, 634, 638), (662, 666, 649)), (660, 664, 646, 682, 690, 663, 660, 652)
+        else:  # бровь выше, ровнее и тоньше
+            top, low = ((645, 645, 636, 630, 633), (650, 650, 643)), (648, 648, 641, 661, 662, 656, 650, 645)
+        H(a, "skinL", [(x, y, z) for (x, y), z in zip(((15, 507), (37, 518), (64, 563), (46, 560), (22, 540)), top[0])] +
+          [(x, y, z) for (x, y), z in zip(((15, 509), (36, 520), (62, 565)), top[1])], s)
+        H(a, "skinD", [(x, y, z) for (x, y), z in zip(((15, 509), (37.5, 520), (63.5, 566), (15, 512), (36.5, 522), (62, 572),
+                                                         (22, 545), (44, 576)), low)], s)
         # ноздря — тёмная косая щель на грани носа
         nose = [(459, 704), (473, 699), (497, 692), (505, 711), (499, 729), (480, 728), (460, 715)]
         H(a, "skin", [(19.5 + (y - 459) * 0.42 - d, y + d * 0.4, z) for y, z in nose for d in (0, 10)], s)
@@ -403,7 +413,7 @@ def tiles(a):
 
 def flap(a, s):
     """Красное полотнище воротника: плита с кладкой, по наружному краю золотые кубики."""
-    q = [Vector(p) for p in ((60, 622, 618), (96, 712, 588), (106, 650, 692), (62, 597, 681))]
+    q = [Vector(p) for p in ((58, 620, 612), (118, 712, 588), (112, 654, 691), (62, 596, 681))]
     nrm = (q[1] - q[0]).cross(q[3] - q[0]).normalized()
     nrm = nrm if nrm.x > 0 else -nrm
     q[2] -= nrm * (q[2] - q[0]).dot(nrm)
@@ -418,6 +428,12 @@ def flap(a, s):
             c = at((u0 + u1) / 2, (v0 + v1) / 2)
             quad = [at(u, v) for u, v in ((u0 + 0.012, v0), (u1 - 0.012, v0), (u1 - 0.012, v1), (u0 + 0.012, v1))]
             H(a, "flapL" if (row + i) % 3 == 1 else "flap", [g - nrm for g in quad] + [c + (g - c) * 0.9 + nrm * 3 for g in quad], s)
+    # задняя стенка полотнища (вид сзади: от свеса почти до плеча, между телом и фонарём), складки — уступами
+    back = [(54, 716, 592), (117, 713, 588), (111, 655, 690), (70, 659, 690)]
+    for i, (u0, u1) in enumerate(((0.0, 0.42), (0.42, 0.7), (0.7, 1.0))):
+        row = [Vector(back[0]).lerp(Vector(back[1]), u) for u in (u0, u1)] + \
+              [Vector(back[3]).lerp(Vector(back[2]), u) for u in (u0, u1)]
+        H(a, ("flapB", "tile", "flapB")[i], [g + Vector((0, d + (0, 2.5, 0)[i], 0)) for g in row for d in (-9, 2)], s)
     ex, ey = (q[1] - q[0]).normalized(), (q[2] - q[1]).normalized()
     ex = (ex - ey * ex.dot(ey)).normalized()
     for v in (0.1, 0.38, 0.67, 0.95):
@@ -512,7 +528,7 @@ def turntable(prev):
     return e
 
 
-def views(prev, out):
+def views(prev, obj, out):
     obj = turntable(prev)  # дальше «угол модели» = минус угол камеры
     size, d = 7.8, 17.16
     c = V(0, 770, 690)
@@ -522,6 +538,8 @@ def views(prev, out):
         prev.shot(os.path.join(out, f"{name}.png"), (0, -d, c.z + elev * size), (0, 0, c.z), 60, (1000, 1000))
     obj.rotation_euler = (0, 0, math.radians(90))
     prev.shot(os.path.join(out, "top.png"), (0, -0.01, c.z + d), (0, 0, c.z), 60, (1000, 1000))
+    obj.rotation_euler = (0, 0, math.radians(40))
+    prev.shot(os.path.join(out, "game.png"), (0, -26, c.z + 11), (0, 0, c.z), 35, (960, 540))
     for name, ang in (("face_front", 0), ("face_q34", -40), ("face_side", -90)):
         hc = Matrix.Rotation(math.radians(ang), 4, "Z") @ V(0, 540, 660)
         obj.rotation_euler = (0, 0, -math.radians(ang))
@@ -593,7 +611,7 @@ def main():
             obj.rotation_euler = (0, 0, math.radians(ang))
             prev.shot(os.path.join(OUT, f"{name}.png"), (0, -2.2 * size, c.z), (0, 0, c.z), 60, (700, 700))
         return
-    views(prev, OUT)
+    views(prev, obj, OUT)
     with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8") as f:
         json.dump({"tris": st["tris"], "parts": st["parts"], "stern": STERN, "pose": POSE}, f)
 

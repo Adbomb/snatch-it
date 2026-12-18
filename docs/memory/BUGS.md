@@ -350,6 +350,9 @@
 - Предпросмотр модели из Blender в Studio без импорта FBX: данные меша → временный модуль в src (Rojo) →
   `AssetService:CreateEditableMesh` + `CreateMeshPartAsync(Content.fromObject(em))` в Edit. Меш НЕ центрируется:
   все детали ставить в одну точку (CFrame начала модели), не в центр габаритов. Модуль и детали — удалить.
+- Цвет запечённого существа в игре без загрузки (2026-12-18): `d107_studio_fixture.py <ID>` → модули в Tests/MeshFixture →
+  текст `scripts/studio/d107_preview.luau` в execute_luau (Edit) → `screen_capture` с камерой; свет зоны — временно в Lighting,
+  прежние значения запомнить и вернуть. Если модулей нет в Studio — `rojo plugin install` (плагин переподключается сам).
 - Тело вращения в bmesh: quad `[кольцо k: i, i+1; кольцо k+1: i+1, i]` даёт нормаль к оси — для наружной
   поверхности обход обратный. Eevee рисует обе стороны и прячет ошибку, а Roblox — нет (ножка «полумесяцем»),
   и окклюзия при запекании выходит чёрной. В превью материалов `use_backface_culling = True`.
