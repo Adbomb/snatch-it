@@ -1,0 +1,42 @@
+{
+ "id": "Z2CactusHippo",
+ "slug": "z2_hippo_boss",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6283,
+ "budget": 6500,
+ "scale": 0.79968,
+ "height": 5.0,
+ "size_blender": [
+  3.393,
+  8.05,
+  6.253
+ ],
+ "uv": {
+  "uv_fill": 0.592,
+  "texels_per_stud": 36.991
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

@@ -1,0 +1,407 @@
+{
+ "id": "Z2CactusHippo",
+ "name_ru": "Кактусовый бегемот",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z2_hippo_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.0992,
+    -0.1999
+   ],
+   "center": [
+    0.0,
+    0.9106,
+    -0.2549
+   ],
+   "size": [
+    2.171,
+    3.9804,
+    4.1084
+   ],
+   "role": "body",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z2CactusHippo_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.599,
+    1.2395
+   ],
+   "center": [
+    0.0,
+    0.3726,
+    0.9546
+   ],
+   "size": [
+    2.0112,
+    3.1444,
+    2.2091
+   ],
+   "role": "head",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z2CactusHippo_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.7997,
+    2.2991,
+    0.2999
+   ],
+   "center": [
+    0.0886,
+    -0.3899,
+    0.0075
+   ],
+   "size": [
+    0.9369,
+    2.3191,
+    1.0746
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2CactusHippo_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.7997,
+    2.1991,
+    -1.8493
+   ],
+   "center": [
+    0.0485,
+    -0.4126,
+    -0.0374
+   ],
+   "size": [
+    0.8569,
+    2.1369,
+    1.1645
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2CactusHippo_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7997,
+    2.2991,
+    0.2999
+   ],
+   "center": [
+    -0.0886,
+    -0.3899,
+    0.0075
+   ],
+   "size": [
+    0.9369,
+    2.3191,
+    1.0746
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2CactusHippo_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7997,
+    2.1991,
+    -1.8493
+   ],
+   "center": [
+    -0.0485,
+    -0.4126,
+    -0.0374
+   ],
+   "size": [
+    0.8569,
+    2.1369,
+    1.1645
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2CactusHippo_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.7489,
+    -2.459
+   ],
+   "center": [
+    0.0,
+    -0.7147,
+    -0.1999
+   ],
+   "size": [
+    0.4998,
+    1.5094,
+    0.9596
+   ],
+   "role": "tail",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z2CactusHippo_Tail"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.7397,
+    0.7997,
+    0.2999
+   ],
+   "center": [
+    0.021,
+    -0.3099,
+    0.1249
+   ],
+   "size": [
+    0.8016,
+    0.9796,
+    0.9096
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2CactusHippo_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.7397,
+    0.7797,
+    -2.1192
+   ],
+   "center": [
+    0.016,
+    -0.3698,
+    0.11
+   ],
+   "size": [
+    0.8116,
+    0.8197,
+    0.9196
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2CactusHippo_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.7397,
+    0.7997,
+    0.2999
+   ],
+   "center": [
+    -0.021,
+    -0.3099,
+    0.1249
+   ],
+   "size": [
+    0.8016,
+    0.9796,
+    0.9096
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2CactusHippo_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.7397,
+    0.7797,
+    -2.1192
+   ],
+   "center": [
+    -0.016,
+    -0.3698,
+    0.11
+   ],
+   "size": [
+    0.8116,
+    0.8197,
+    0.9196
+   ],
+   "role": "leg",
+   "pivot_from": "z2_hippo_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2CactusHippo_ShinBR",
+   "bend": "forward"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6283,
+  "by_part": {
+   "Body": 3890,
+   "Head": 1126,
+   "UpperFL": 195,
+   "ThighBL": 181,
+   "UpperFR": 197,
+   "ThighBR": 182,
+   "Tail": 80,
+   "LowerFL": 132,
+   "ShinBL": 84,
+   "LowerFR": 132,
+   "ShinBR": 84
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z2CactusHippo_color.png",
+  "normal": "textures/monsters/d107/Z2CactusHippo_normal.png",
+  "rough": "textures/monsters/d107/Z2CactusHippo_rough.png",
+  "metal": "textures/monsters/d107/Z2CactusHippo_metal.png",
+  "emis": "textures/monsters/d107/Z2CactusHippo_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.0188,
+   1.9992
+  ],
+  "offset": [
+   0.0,
+   0.4198,
+   0.7597
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}
