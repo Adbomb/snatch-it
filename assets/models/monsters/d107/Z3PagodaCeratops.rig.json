@@ -412,10 +412,10 @@
  },
  "height": 5.0,
  "tris": {
-  "total": 5775,
+  "total": 5788,
   "by_part": {
    "Body": 517,
-   "Head": 3337,
+   "Head": 3350,
    "UpperFL": 185,
    "ThighBL": 120,
    "UpperFR": 184,

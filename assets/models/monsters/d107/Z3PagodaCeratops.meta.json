@@ -3,7 +3,7 @@
  "slug": "z3_ceratops_boss",
  "face": "kind",
  "made_by": "scripts/blender/d107/d107_boss_export.py",
- "tris": 5775,
+ "tris": 5788,
  "budget": 6500,
  "scale": 0.82672,
  "height": 5.0,
@@ -13,8 +13,8 @@
   6.048
  ],
  "uv": {
-  "uv_fill": 0.531,
-  "texels_per_stud": 44.126
+  "uv_fill": 0.527,
+  "texels_per_stud": 43.949
  },
  "glow": true,
  "maps": [

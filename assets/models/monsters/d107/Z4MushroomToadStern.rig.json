@@ -1,0 +1,482 @@
+{
+ "id": "Z4MushroomToadStern",
+ "name_ru": "Грибная жаба (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z4_toad_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "Tail",
+  "Cap",
+  "ShroomL",
+  "ShroomR",
+  "LowerFL",
+  "LowerFR",
+  "ShinBL",
+  "ShinBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.507,
+    -0.1527
+   ],
+   "center": [
+    0.0,
+    0.1364,
+    0.0342
+   ],
+   "size": [
+    2.4482,
+    2.3908,
+    2.838
+   ],
+   "role": "body",
+   "pivot_from": "z4_toad_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z4MushroomToadStern_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.0161,
+    0.9469
+   ],
+   "center": [
+    0.0,
+    0.0218,
+    0.5931
+   ],
+   "size": [
+    2.0224,
+    1.571,
+    1.3899
+   ],
+   "role": "head",
+   "pivot_from": "z4_toad_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z4MushroomToadStern_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.0691,
+    1.6088,
+    0.4582
+   ],
+   "center": [
+    0.2023,
+    -0.1273,
+    0.0101
+   ],
+   "size": [
+    0.8729,
+    1.3338,
+    0.8757
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4MushroomToadStern_UpperFL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0691,
+    1.6088,
+    0.4582
+   ],
+   "center": [
+    -0.2023,
+    -0.1273,
+    0.0101
+   ],
+   "size": [
+    0.8729,
+    1.3338,
+    0.8757
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4MushroomToadStern_UpperFR"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.9368,
+    1.2524,
+    -1.1506
+   ],
+   "center": [
+    0.3564,
+    -0.2545,
+    0.2635
+   ],
+   "size": [
+    1.2015,
+    1.2626,
+    1.1785
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4MushroomToadStern_ThighBL"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.9368,
+    1.2524,
+    -1.1506
+   ],
+   "center": [
+    -0.3564,
+    -0.2545,
+    0.2635
+   ],
+   "size": [
+    1.2015,
+    1.2626,
+    1.1785
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4MushroomToadStern_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.283,
+    -1.395
+   ],
+   "center": [
+    0.0,
+    -0.0662,
+    -0.4225
+   ],
+   "size": [
+    1.1404,
+    0.8655,
+    1.008
+   ],
+   "role": "tail",
+   "pivot_from": "z4_toad_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z4MushroomToadStern_Tail"
+  },
+  "Cap": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.5659,
+    -0.1527
+   ],
+   "center": [
+    0.0,
+    1.1646,
+    -0.0653
+   ],
+   "size": [
+    3.1248,
+    2.539,
+    3.1203
+   ],
+   "role": "sway",
+   "pivot_from": "z4_toad_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z4MushroomToadStern_Cap"
+  },
+  "ShroomL": {
+   "parent": "Body",
+   "pivot": [
+    1.0182,
+    2.1179,
+    -0.2546
+   ],
+   "center": [
+    0.2381,
+    0.2332,
+    -0.0979
+   ],
+   "size": [
+    1.012,
+    0.9614,
+    0.8377
+   ],
+   "role": "sway",
+   "pivot_from": "z4_toad_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z4MushroomToadStern_ShroomL"
+  },
+  "ShroomR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0182,
+    2.1179,
+    -0.2546
+   ],
+   "center": [
+    -0.2381,
+    0.2332,
+    -0.0979
+   ],
+   "size": [
+    1.012,
+    0.9614,
+    0.8377
+   ],
+   "role": "sway",
+   "pivot_from": "z4_toad_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z4MushroomToadStern_ShroomR"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.3033,
+    0.896,
+    0.3971
+   ],
+   "center": [
+    -0.1785,
+    -0.3564,
+    0.6354
+   ],
+   "size": [
+    1.5679,
+    1.0793,
+    1.7188
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4MushroomToadStern_LowerFL",
+   "bend": "back"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.3033,
+    0.896,
+    0.3971
+   ],
+   "center": [
+    0.1785,
+    -0.3564,
+    0.6354
+   ],
+   "size": [
+    1.5679,
+    1.0793,
+    1.7188
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4MushroomToadStern_LowerFR",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    1.1404,
+    0.5702,
+    -1.1302
+   ],
+   "center": [
+    0.2834,
+    -0.1324,
+    0.2308
+   ],
+   "size": [
+    1.5851,
+    0.8757,
+    1.4778
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4MushroomToadStern_ShinBL",
+   "bend": "forward"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -1.1404,
+    0.5702,
+    -1.1302
+   ],
+   "center": [
+    -0.2834,
+    -0.1324,
+    0.2308
+   ],
+   "size": [
+    1.5851,
+    0.8757,
+    1.4778
+   ],
+   "role": "leg",
+   "pivot_from": "z4_toad_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4MushroomToadStern_ShinBR",
+   "bend": "forward"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5154,
+  "by_part": {
+   "Body": 576,
+   "Head": 702,
+   "UpperFL": 147,
+   "UpperFR": 146,
+   "ThighBL": 92,
+   "ThighBR": 92,
+   "Tail": 100,
+   "Cap": 2185,
+   "ShroomL": 174,
+   "ShroomR": 174,
+   "LowerFL": 226,
+   "LowerFR": 226,
+   "ShinBL": 157,
+   "ShinBR": 157
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z4MushroomToadStern_color.png",
+  "normal": "textures/monsters/d107/Z4MushroomToadStern_normal.png",
+  "rough": "textures/monsters/d107/Z4MushroomToadStern_rough.png",
+  "metal": "textures/monsters/d107/Z4MushroomToadStern_metal.png",
+  "emis": "textures/monsters/d107/Z4MushroomToadStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.4743,
+   1.5477
+  ],
+  "offset": [
+   0.0,
+   0.4582,
+   0.6008
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}
