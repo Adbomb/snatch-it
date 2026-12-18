@@ -777,7 +777,7 @@ def loose_parts(a):
             for i, p in enumerate(info) if root(i) != body]
 
 
-def cull(obj, a):
+def cull(obj, a, step=0.035, kmax=60):
     """Убирает грани, которых не видно ни с одной стороны: закрыты деталями своей же подвижной части (в любой позе
     скелета они закрыты тоже). Вид модели не меняется, треугольники идут на чешую."""
     from mathutils.bvhtree import BVHTree
@@ -812,14 +812,14 @@ def cull(obj, a):
     tris = {}
     for t in me.loop_triangles:
         tris.setdefault(t.polygon_index, []).append([vs[i] for i in t.vertices])
-    grid = {k: [(i / k, j / k, (k - i - j) / k) for i in range(k + 1) for j in range(k + 1 - i)] for k in range(6, 61)}
+    grid = {k: [(i / k, j / k, (k - i - j) / k) for i in range(k + 1) for j in range(k + 1 - i)] for k in range(6, kmax + 1)}
     dead = set()
     for p in me.polygons:
         g, nrm = tree[a.face_groups[p.index]], p.normal
         q = tris[p.index][0]
         c = (q[0] + q[1] + q[2]) / 3
-        # точки не реже 0.035: у больших граней бывает виден только уголок
-        k = min(60, max(6, math.ceil(max((q[0] - q[1]).length, (q[1] - q[2]).length, (q[2] - q[0]).length) / 0.035)))
+        # точки не реже step: у больших граней бывает виден только уголок
+        k = min(kmax, max(6, math.ceil(max((q[0] - q[1]).length, (q[1] - q[2]).length, (q[2] - q[0]).length) / step)))
         pts = [(q[0] * u + q[1] * v + q[2] * w).lerp(c, 0.02) + nrm * 0.0015 for u, v, w in grid[k]]
         if not any(g.ray_cast(o, d, 40)[0] is None for dirs in (few, many) for d in dirs if nrm.dot(d) > 0.01
                    for o in pts):
