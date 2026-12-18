@@ -61,7 +61,7 @@ def colors(a):
     for key, code in (("mint", "678C74"), ("mintL", "829D82"), ("creamS", "988A69"), ("emerL", "28595A"),
                       ("pinkL", "B2636F"), ("pinkD", "86314B"), ("peach", "BF876B"), ("goldL", "D2AC54"),
                       ("rim", "7C5722"), ("teal", "265F63"), ("magenta", "B0407A"), ("ruby", "B23A75"),
-                      ("rubyL", "DC84AC"), ("glow", "3DC2B6"), ("glowD", "2C958C"), ("glowL", "93E6DB"), ("flame", "C6627C"),
+                      ("rubyL", "DC84AC"), ("glow", "3DC2B6"), ("scale", "377F65"), ("scaleD", "2B6C57"), ("scaleE", "1B473D"), ("glowD", "2C958C"), ("glowL", "93E6DB"), ("flame", "C6627C"),
                       ("flameL", "D38898"), ("hoof", "35323A"), ("hoofL", "4A4752"), ("line", "16332F"),
                       ("brow", "1B4C45"), ("eye", "F2EEE8"), ("iris", "DA9E34"), ("irisD", "A8661F"),
                       ("pupil", "2E1C14"), ("glint", "FFFFFF"), ("lid", "267174"), ("tooth", "EDE8E4"),
@@ -197,36 +197,51 @@ def inside(pts, y, z, m=0.0):
     return True
 
 
-SCALE_R = 0.17  # полудиагональ чешуйки: крупная, как на образе
+SCALE_W, SCALE_H = 0.165, 0.122  # полуширина (остриё к острию) и полувысота шестигранной пластины
+SCALE_RIM = 0.02  # ширина тёмной кромки
+SCALE_OVER = 1.12  # пластина больше своей ячейки сот: края заходят на соседей
 
 
-def scale(a, s, x, y, z, r=SCALE_R, key="jadeL"):
-    """Чешуйка: плоская ромбовая пирамидка с ребром по центру на боковой плоскости x (4 треугольника) — грани
-    по-разному ловят свет, ромбы встык рядами со сдвигом дают ритм чешуи."""
-    x0, x1 = s * (x - (0.01 if key == "jadeL" else 0.016)), s * (x + 0.085)
-    q = r / math.sqrt(2)  # полусторона ромба
-    a.frustum(key, (z - q, z + q, y - q, y + q), (z, z, y, y), x0, x1, axis="x", bevel=0.0,
-              matrix=tilt((0, y, z), "X", 45))
+def scale(a, s, x, y, z, rot=0.0, key="scale", top=False):
+    """Чешуйка образа: плоская шестигранная пластина (острия вперёд и назад) со слабым изломом по середине. Передний
+    верхний край утоплен в тело, задний и нижний приподняты и лежат на следующих пластинах — внахлёст, как черепица.
+    Закрытые соседями и телом стенки не строятся (top — верхний ряд: верхняя стенка видна)."""
+    w, h = SCALE_W * SCALE_OVER, SCALE_H * SCALE_OVER
+    # (вдоль, вверх, высота над телом): остриё назад и нижний край — самые высокие
+    rim = ((-w, 0.0, 0.016), (-w * 0.5, h, -0.004), (w * 0.5, h, 0.045), (w, 0.0, 0.112), (w * 0.5, -h, 0.082),
+           (-w * 0.5, -h, 0.034))
+    c, d = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    pos = lambda u, v, e: (s * (x + e), y + u * c - v * d, z + u * d + v * c)  # noqa: E731
+    t = (a.transform if a.transform is not None else Matrix()).to_3x3()
+    up, fwd = (t @ Vector((0, -d, c))).normalized(), (t @ Vector((0, -c, -d))).normalized()
+    # тёмная пластина чуть шире — чёткая кромка по краю, на ней светлая лицевая грань
+    for name, k, lift in (("scaleE", 1.0 + SCALE_RIM / h, 0.0), (key, 1.0, 0.012)):
+        hull(a, name, [pos(u * k, v * k, e + lift) for u, v, e in rim] + [pos(u * k, v * k, -0.03) for u, v, _ in rim])
+        bm, dead = a.parts[-1][0], []
+        for f in bm.faces:
+            n = f.normal
+            wall = abs(n.x) < 0.5
+            if n.x * s < -0.5 or wall and (name == key or n.dot(fwd) > 0.3 or (n.dot(up) > 0.8 and not top)):
+                dead.append(f)
+        bmesh.ops.delete(bm, geom=dead, context="FACES")
 
 
-def flank(a, s, prof, x, pad=None, y_rng=(-9, 9), m=0.08):
-    """Чешуя встык рядами со сдвигом по боковой плоскости x внутри профиля prof (кроме щитка)."""
-    for row in range(-1, 9):
-        z = 2.5 - SCALE_R * row
-        for k in range(-6, 8):
-            y = k * 2 * SCALE_R + (SCALE_R if row % 2 else 0.0)
-            if not (y_rng[0] <= y <= y_rng[1]) or not inside(prof, y, z, m):
-                continue
-            if pad and pad[0] - 0.08 < y < pad[1] + 0.08 and pad[2] - 0.08 < z < pad[3] + 0.08:
-                continue
-            scale(a, s, x, y, z, key="jade" if row % 3 == 2 else "jadeL")
+def scales(a, s, x, cells):
+    """Ряды чешуи: cells — (y, z, поворот, верхний ряд, тёмная)."""
+    for y, z, rot, top, dark in cells:
+        scale(a, s, x, y, z, rot, "scaleD" if dark else "scale", top)
+
+
+# бок: пять столбцов сот от плеча к бедру, чётные ниже на полряда
+FLANK = [(-0.36 + 0.2475 * k, 2.42 - 0.244 * r - (0.122 if k % 2 else 0.0), 0.0, r == 0, r >= 2 or (k + r) % 4 == 3)
+         for k in range(5) for r in range(4 if k in (0, 2) else 3)]  # книзу темнее, как на образе
 
 
 def body(a):
     a.group = "Body"
     # ядро: грудь, талия, круп профилями сбоку; плечо и бедро — отдельные выпуклые массы (ноги), как у Сфинкса
-    side(a, "jade", CHEST, -0.92, 0.92)
-    side(a, "jade", WAIST, -X_WAIST, X_WAIST)
+    side(a, "jade", CHEST, -0.92, 0.92, bevel=0.0)  # рёбра закрыты плечами, воротником и пластинами
+    side(a, "jade", WAIST, -X_WAIST, X_WAIST, bevel=0.0)  # закрыта чешуёй и плитами
     side(a, "jade", RUMP, -0.9, 0.9)
     # кремовые пластины груди (ступенями сверху вниз) и брюха — накладки без фаски
     for i, (z0, z1, w, y) in enumerate(((2.15, 2.45, 0.475, -1.6), (1.85, 2.15, 0.54, -1.74),
@@ -244,7 +259,7 @@ def body(a):
         side(a, "pinkL", [(y + 0.06, z + 0.06 + h * 0.5), (y + 0.26, z + 0.06 + h * 0.5), (y + 0.3, z + h + 0.12)],
              -t - 0.015, t + 0.015, bevel=0.0)
     for s in (1, -1):  # чешуя на талии между плечом и бедром
-        flank(a, s, WAIST, X_WAIST, y_rng=(-0.5, 0.95), m=0.1)
+        scales(a, s, X_WAIST, FLANK)
 
 
 MASS_CAP = 0.09  # выпуклая середина массы плеча/бедра над ступенью-фаской
@@ -276,6 +291,16 @@ NECK_HI = [(-1.82, 2.7), (-2.0, 3.1), (-2.1, 3.6), (-1.7, 3.95), (-1.2, 3.7), (-
 THROAT = ((-1.5, 2.05), (-1.78, 2.32), (-1.93, 2.62), (-2.0, 2.93), (-2.06, 3.22), (-2.14, 3.5))
 HEAD_OFF = Matrix.Translation((0.0, -0.28, 0.15))  # шея поднимается почти вертикально, голова над грудью — по образу
 
+NECK_ROT = -58
+NECK_CELLS = []
+for _k in range(-3, 6):  # те же соты, повёрнутые вдоль шеи
+    for _r in range(-4, 5):
+        _u, _v = 0.2475 * _k, 0.244 * _r - (0.122 if _k % 2 else 0.0)
+        _c, _d = math.cos(math.radians(NECK_ROT)), math.sin(math.radians(NECK_ROT))
+        _y, _z = -1.62 + _u * _c - _v * _d, 3.3 + _u * _d + _v * _c
+        if inside(NECK_HI if _z > 3.12 else NECK_LO, _y, _z, 0.07) and _z < 3.62 and _z > 2.7 + 0.53 * (_y + 1.25):
+            NECK_CELLS.append((_y, _z, NECK_ROT, True, (_k + 2 * _r) % 3 == 0))
+
 
 def neck(a):
     a.group = "Neck"
@@ -290,13 +315,9 @@ def neck(a):
         w = 0.49 - 0.03 * i
         a.box("cream" if i % 2 == 0 else "creamS", -w, w, c[0] - 0.15, c[0] + 0.05, c[1] - ln, c[1] + ln,
               matrix=tilt((0, c[0], c[1]), "X", phi))
-    for s in (1, -1):  # чешуя по бокам шеи
-        for y, z in ((-1.3, 2.75), (-1.47, 2.92), (-1.13, 2.92), (-1.64, 2.75), (-1.3, 3.09)):
-            if inside(NECK_LO, y, z, 0.06):
-                scale(a, s, 0.67, y, z)
-        for y, z in ((-1.8, 3.2), (-1.63, 3.37), (-1.46, 3.2), (-1.8, 3.54), (-1.46, 3.54)):
-            if inside(NECK_HI, y, z, 0.06):
-                scale(a, s, 0.57, y, z)
+    for s in (1, -1):  # чешуя по бокам шеи: остриями вниз-назад, ряды спускаются к воротнику
+        scales(a, s, 0.57, [c for c in NECK_CELLS if c[1] > 3.12])
+        scales(a, s, 0.67, [c for c in NECK_CELLS if c[1] <= 3.12])
     # воротник: золото с квадратными заклёпками, под ним бирюзовая лента с малиновым зигзагом
     # воротник лежит на основании шеи: перед опущен на грудь, зад на холке
     m = tilt((0, -1.25, 2.5), "X", 28)
@@ -491,7 +512,7 @@ def turn(d, to, deg):
     return d * math.cos(r) + n.normalized() * math.sin(r)
 
 
-def lock(a, p0, d, ln, w, base="pink", flower=False, to=(0, 0, 1), bend=(-9, 50), spur=False):
+def lock(a, p0, d, ln, w, base="pink", flower=False, to=(0, 0, 1), bend=(-9, 50), spur=False, horn=(0.41, 0.2)):
     """Язык пламени: единая изогнутая лента из трёх сужающихся звеньев — тело, шея, загнутый к to острый рожок.
     Низ звеньев идёт плавной дугой, верх ломается у рожка: есть направление, а не симметричный лепесток."""
     p0, d = Vector(p0), Vector(d).normalized()
@@ -503,7 +524,8 @@ def lock(a, p0, d, ln, w, base="pink", flower=False, to=(0, 0, 1), bend=(-9, 50)
     side_x = d.cross(flow)
     side_x = side_x.normalized() if side_x.length > 1e-3 else Vector((1, 0, 0))
     dirs = [d, (d + d2).normalized(), (d2 + d3).normalized(), d3]
-    hs, ts = (w * 0.5, w * 0.57, w * 0.37, w * 0.1), (w * 0.44, w * 0.46, w * 0.34, w * 0.09)
+    e, q = horn  # полуширина у излома и на конце: рожок гривы толстый и тупой, как на образе
+    hs, ts = (w * 0.5, w * 0.57, w * e, w * q), (w * 0.44, w * 0.46, w * (e - 0.03), w * (q - 0.01))
 
     def ring(i, k=1.0, back=0.0):
         up = side_x.cross(dirs[i]).normalized()
@@ -569,7 +591,7 @@ def foot(a, s, x, y, z_cuff):
         m = tilt((s * (x + dx), y - 0.31, z_cuff + 0.1), "Y", 45)
         a.box("teal", s * (x + dx) - 0.05, s * (x + dx) + 0.05, y - 0.32, y - 0.3, z_cuff + 0.05, z_cuff + 0.15,
               bevel=0.0, matrix=m)
-    a.box("jade", *sx(s, x - 0.2, x + 0.2), y - 0.2, y + 0.2, 0.2, z_cuff + 0.02)  # бабка
+    a.box("jade", *sx(s, x - 0.2, x + 0.2), y - 0.2, y + 0.2, 0.2, z_cuff + 0.02, bevel=0.0)  # бабка
     for dx, dy in ((-0.18, -0.23), (0.0, -0.24), (0.18, -0.23), (-0.23, 0.0), (0.23, 0.0)):  # бахрома
         cx, cy = s * (x + dx), y + dy
         a.frustum("jadeL", (cx - 0.07, cx + 0.07, cy - 0.05, cy + 0.05), (cx, cx, cy, cy), z_cuff + 0.01,
@@ -594,7 +616,6 @@ def legs(a):
         a.transform = G @ upper
         mass(a, s, SHOULDER, 0.45, X_SHOULDER)
         pad(a, s, X_SHOULDER + MASS_CAP, *PAD_SH)
-        flank(a, s, SHOULDER, X_SHOULDER + MASS_CAP, PAD_SH, m=0.13)
         a.group = "LowerF" + t
         # жест образа: предплечье вперёд-вверх (колено выносится вперёд), бабка с копытом свисает назад
         elbow, knee = Vector((s * x, -0.95, 1.36)), Vector((s * x, -0.95, 0.74))
@@ -609,16 +630,15 @@ def legs(a):
              bevel=0.0)
         if raised:
             a.transform = G @ Matrix.Translation(fore @ knee - knee) @ tilt(knee, "X", 10)
-            a.box("jade", *sx(s, x - 0.215, x + 0.215), -1.16, -0.74, 0.6, 0.95)  # согнутое запястье
+            a.box("jade", *sx(s, x - 0.215, x + 0.215), -1.16, -0.74, 0.6, 0.95, bevel=0.0)  # согнутое запястье
         foot(a, s, x, -0.95, 0.5)
         a.transform = G
         a.group = "ThighB" + t
         mass(a, s, HAUNCH, 0.42, X_HAUNCH)
         pad(a, s, X_HAUNCH + MASS_CAP, *PAD_HA)
-        flank(a, s, HAUNCH, X_HAUNCH + MASS_CAP, PAD_HA, m=0.13)
         a.group = "ShinB" + t  # голень назад к скакательному суставу, плюсна вниз
         taper(a, "jade", (s * x, 1.32, 1.6), (s * x, 1.68, 0.98), 0.64, 0.46, 0.68, 0.46)
-        a.box("jadeS", *sx(s, x - 0.22, x + 0.22), 1.5, 1.88, 0.82, 1.14, matrix=tilt((0, 1.69, 0.98), "X", 12))  # сустав
+        a.box("jadeS", *sx(s, x - 0.22, x + 0.22), 1.5, 1.88, 0.82, 1.14, bevel=0.0, matrix=tilt((0, 1.69, 0.98), "X", 12))  # сустав
         side(a, "flame", [(1.8, 0.86), (2.06, 0.94), (2.24, 1.26), (1.9, 1.14)], *sx(s, x - 0.08, x + 0.08),
              bevel=0.0)  # пламя за скакательным суставом
         taper(a, "jade", (s * x, 1.69, 1.02), (s * x, 1.48, 0.5), 0.45, 0.42, 0.44, 0.42)
@@ -653,7 +673,7 @@ def tail(a):
                                        ((0, 0.08, -0.1), (0, 1.0, -0.12), 0.8, 0.45, "pinkD", (0, 0.2, 1), (-4, 50)),
                                        ((-0.18, 0.0, -0.02), (-0.4, 0.5, 0.75), 0.58, 0.38, "pinkD", back, (-6, 36)),
                                        ((0.18, 0.05, -0.04), (0.42, 0.85, 0.35), 0.66, 0.38, "pink", back, (-6, 46))):
-        lock(a, base + Vector(p), d, ln, w, base=key, to=to, bend=bend)
+        lock(a, base + Vector(p), d, ln, w, base=key, to=to, bend=bend, horn=(0.37, 0.1))
 
 
 # ── сборка, проверка, кадры ───────────────────────────────────────────────────────────────────────────────────
@@ -740,6 +760,65 @@ def loose_parts(a):
             for i, p in enumerate(info) if root(i) != body]
 
 
+def cull(obj, a):
+    """Убирает грани, которых не видно ни с одной стороны: закрыты деталями своей же подвижной части (в любой позе
+    скелета они закрыты тоже). Вид модели не меняется, треугольники идут на чешую."""
+    from mathutils.bvhtree import BVHTree
+    me = obj.data
+    bm = bmesh.new()  # по треугольникам: у большой грани часто закрыта только часть
+    bm.from_mesh(me)
+    tag = bm.faces.layers.int.new("group")
+    names = sorted(set(a.face_groups))
+    bm.faces.ensure_lookup_table()
+    for i, f in enumerate(bm.faces):
+        f[tag] = names.index(a.face_groups[i])
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    a.face_groups = [names[f[tag]] for f in bm.faces]
+    bm.faces.layers.int.remove(tag)
+    bm.to_mesh(me)
+    bm.free()
+    me.calc_loop_triangles()
+    vs = [v.co.copy() for v in me.vertices]
+    tree = {}
+    for g in set(a.face_groups):
+        tree[g] = BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in me.polygons if a.face_groups[p.index] == g])
+    def sphere(n):
+        res = [Vector((math.cos(k * math.pi / 8), math.sin(k * math.pi / 8), e)).normalized() for k in range(16)
+               for e in (0.0, 0.12, 0.35)]
+        for i in range(n):
+            z = 1 - 2 * (i + 0.5) / n
+            r = math.sqrt(1 - z * z)
+            res.append(Vector((r * math.cos(i * 2.399963), r * math.sin(i * 2.399963), z)))
+        return res
+
+    few, many = sphere(60), sphere(700)  # сначала грубо, спорные — густо: узкие щели тоже считаются видимыми
+    tris = {}
+    for t in me.loop_triangles:
+        tris.setdefault(t.polygon_index, []).append([vs[i] for i in t.vertices])
+    grid = {k: [(i / k, j / k, (k - i - j) / k) for i in range(k + 1) for j in range(k + 1 - i)] for k in range(6, 61)}
+    dead = set()
+    for p in me.polygons:
+        g, nrm = tree[a.face_groups[p.index]], p.normal
+        q = tris[p.index][0]
+        c = (q[0] + q[1] + q[2]) / 3
+        # точки не реже 0.035: у больших граней бывает виден только уголок
+        k = min(60, max(6, math.ceil(max((q[0] - q[1]).length, (q[1] - q[2]).length, (q[2] - q[0]).length) / 0.035)))
+        pts = [(q[0] * u + q[1] * v + q[2] * w).lerp(c, 0.02) + nrm * 0.0015 for u, v, w in grid[k]]
+        if not any(g.ray_cast(o, d, 40)[0] is None for dirs in (few, many) for d in dirs if nrm.dot(d) > 0.01
+                   for o in pts):
+            dead.add(p.index)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    a.face_groups = [g for i, g in enumerate(a.face_groups) if i not in dead]
+    me.calc_loop_triangles()
+    a.stats["tris"] = len(me.loop_triangles)
+    print(f"KIRIN_CULL граней {len(dead)}, осталось {a.stats['tris']} тр.")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -759,6 +838,8 @@ def main():
     for row in loose[:20]:
         print("KIRIN_LOOSE", *row)
     obj = a.build(col)
+    if not os.environ.get("KIRIN_NOCULL"):
+        cull(obj, a)
     st = a.stats
     cop = st["coplanar"] if isinstance(st["coplanar"], int) else len(st["coplanar"])
     print(f"KIRIN_BOSS tris {st['tris']} parts {st['parts']} hidden {st['hidden_faces']} flipped {st['flipped']} "
