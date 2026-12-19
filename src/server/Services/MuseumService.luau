@@ -67,9 +67,10 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 	-- постамент под редкость особи (D101): экспонат встаёт на его верх
 	local def = Items[part:GetAttribute("ItemId")]
 	PartBuilder.FitShowcase(showcase, Rarities.Normalize(part:GetAttribute("Rarity") or (def and def.rarity)))
+	local lift = PartBuilder.TopLift(showcase, part:GetAttribute("ItemId")) -- бархат главного пьедестала
 	part.Anchored = true
 	part.CFrame = showcase.CFrame
-		* CFrame.new(0, showcase.Size.Y / 2 + part.Size.Y / 2, 0)
+		* CFrame.new(0, showcase.Size.Y / 2 + lift + part.Size.Y / 2, 0)
 		* CFrame.Angles(0, math.rad(rot), 0)
 	part:SetAttribute("Slot", slot)
 	-- название — на табличке постамента (D50, World/Plaque): плавающая подпись над экспонатом в музее не нужна

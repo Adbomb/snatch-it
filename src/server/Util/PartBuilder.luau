@@ -138,6 +138,12 @@ function PartBuilder.Reach(showcase: BasePart): number
 	return showcase:GetAttribute("Reach") or 0
 end
 
+-- Насколько опора экспоната itemId выше верха тумбы: на главном пьедестале без темы верха лежит бархат.
+function PartBuilder.TopLift(showcase: BasePart, itemId: string?): number
+	local place = placeBySlot[showcase:GetAttribute("Slot")]
+	return if place and place.zone == "Center" and not MuseumB.ThemeOf(itemId) then L.Central.Velvet else 0
+end
+
 -- Тумба места под редкость rarity (nil — пустое место): размер постамента, низ остаётся на полу места; лампа и
 -- верх-индикатор — на прежней высоте над полом и на верху постамента; Reach и дальность подсказок — по ширине.
 function PartBuilder.FitShowcase(showcase: BasePart, rarity: string?)
