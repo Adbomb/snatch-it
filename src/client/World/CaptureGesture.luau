@@ -522,7 +522,7 @@ function CaptureGesture.New(
 			motors[d.Name] = d
 		end
 	end
-	local headNames = heads(rig)
+	local headNames = if gag and gag.Look then gag.Look else heads(rig) -- Look — кто смотрит в камеру (не все головы)
 	local clock, fired = 0, false
 	local len = math.max(beat, 1e-3)
 	local self = { kind = kind }

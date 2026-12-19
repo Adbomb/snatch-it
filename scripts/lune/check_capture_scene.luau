@@ -1563,6 +1563,10 @@ end
 for itemId, g in gags do
 	if g.View then
 		check(
+			g.View.Sign == nil or math.abs(g.View.Sign) == 1,
+			itemId .. ": сторона камеры жеста — ±1"
+		)
+		check(
 			g.View.Yaw > 0 and g.View.Yaw <= 45,
 			itemId .. ": камера такта сбоку — не больше 45°"
 		)

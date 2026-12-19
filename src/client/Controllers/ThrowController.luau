@@ -2042,7 +2042,9 @@ function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Ve
 				break
 			end
 		end
-		if flower then
+		if view.Sign then
+			s.viewSign = view.Sign -- сторона задана в данных (у Двуглава: с неё видны обе головы)
+		elseif flower then
 			local centre = (monster :: Model):GetBoundingBox().Position
 			local side = Vector3.new(flower.Position.X - centre.X, 0, flower.Position.Z - centre.Z)
 			local plus = CFrame.Angles(0, yaw, 0):VectorToWorldSpace(arm)
