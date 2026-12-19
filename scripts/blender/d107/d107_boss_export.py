@@ -334,10 +334,15 @@ def main():
         run([(["bake", slug, m], {**env, "KIRIN_MOOD": m, "D107_MOOD": m}) for m in ("kind", "stern")])
         if slug == "z3_crab_boss":  # мох неровными пятнами дописывается в готовую карту цвета
             run([([m], {**env, "D107_MOOD": m}) for m in ("kind", "stern")], script="d107_crab_moss.py")
+        if slug == "z1_dragonfly_boss":  # квадраты на крыльях: без них белая пластина выгорает в зоне 1
+            subprocess.run([sys.executable, os.path.join(HERE, "d107_wing_map.py"), "color"], check=True, timeout=200)
     if what in ("all", "gold"):
         with open(os.path.join(HERE, f"{slug}.py"), encoding="utf-8") as f:  # ID без загрузки модуля (ему нужен bpy)
             uid = f.read().split('META = {"id": "')[1].split('"')[0]
-        make_gold(uid + "Stern")
+        if slug != "z1_dragonfly_boss":
+            make_gold(uid + "Stern")
+        else:  # золото тела — с чистой карты, квадраты крыльев — своими цветами
+            subprocess.run([sys.executable, os.path.join(HERE, "d107_wing_map.py"), "gold"], check=True, timeout=200)
         make_fill(uid)
         make_fill(uid + "Stern")
     if what in ("all", "preview"):

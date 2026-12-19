@@ -44,5 +44,6 @@
   "TibiaBR"
  ],
  "warnings": [],
- "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)",
+ "wing_map": "d107_wing_map.py"
 }
