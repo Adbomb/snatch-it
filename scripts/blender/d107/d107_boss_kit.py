@@ -17,7 +17,9 @@ import re
 import sys
 from collections import Counter
 
+import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -34,8 +36,53 @@ BUDGET = 6500
 CFG = {"K": 0.012, "CY": 0.0, "GROUND": 0.0}
 
 
+def drop_inner(obj, a, step=0.08, kmax=24):
+    """Треугольники, закрытые деталями той же подвижной части вплотную: каждая точка пробной сетки (та же, что у лучей
+    cull) лежит внутри какой-нибудь выпуклой детали, значит луч из неё не выйдет. Быстрый отбор перед лучами: без него
+    у змеи с кольцами поиск невидимых граней идёт минутами."""
+    me = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    tag = bm.faces.layers.int.new("group")
+    names = sorted(set(a.face_groups))
+    for f, g in zip(bm.faces, a.face_groups):
+        f[tag] = names.index(g)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update()
+    faces, pts, own = list(bm.faces), [], []
+    for i, f in enumerate(faces):
+        q = np.array([v.co[:] for v in f.verts])
+        k = min(kmax, max(6, math.ceil(max(np.linalg.norm(q - np.roll(q, 1, axis=0), axis=1)) / step)))
+        w = np.array([(u / k, v / k, (k - u - v) / k) for u in range(k + 1) for v in range(k + 1 - u)])
+        pts.append((w @ q) * 0.98 + q.mean(axis=0) * 0.02 + np.array(f.normal[:]) * 0.0015)
+        own.append(np.full(len(w), i))
+    pts, own = np.concatenate(pts), np.concatenate(own)
+    grp = np.array([f[tag] for f in faces])[own]
+    hidden = np.zeros(len(pts), bool)
+    for _, _, solid, g in a.parts:
+        if solid is None or g not in names:
+            continue
+        m = np.array(solid.inv)
+        idx = np.nonzero(~hidden & (grp == names.index(g)))[0]
+        loc = pts[idx] @ m[:3, :3].T + m[:3, 3]
+        for n, d in solid.planes:
+            keep = loc @ np.array(n[:]) < d - 1e-5
+            idx, loc = idx[keep], loc[keep]
+            if not len(idx):
+                break
+        hidden[idx] = True
+    seen = np.zeros(len(faces), bool)
+    seen[own[~hidden]] = True
+    bmesh.ops.delete(bm, geom=[f for f, k in zip(faces, seen) if not k], context="FACES")
+    a.face_groups = [names[f[tag]] for f in bm.faces]
+    bm.faces.layers.int.remove(tag)
+    bm.to_mesh(me)
+    bm.free()
+
+
 def cull(obj, a):
     """Удаление невидимых граней, сетка проб реже, чем у кирина: у шляпки и брюха грани большие (иначе минуты счёта)."""
+    drop_inner(obj, a)
     _K.cull(obj, a, step=0.08, kmax=24)
 
 
@@ -214,7 +261,8 @@ def run(mod, name):
             if max(f.normal.dot(v.co - c) for v in bm.verts) > 1e-4:
                 print("D107_FLIPPED", i, key, grp, tuple(round(v, 2) for v in c))
                 break
-    loose = loose_parts(a)
+    floats = getattr(mod, "FLOAT", ())  # части, парящие намеренно (островки, светлячки): отдельно от тела — не разрыв
+    loose = [row for row in loose_parts(a) if not any(g in row for g in floats)]
     print("D107_GAPS_OK" if not loose else f"D107_GAPS_BAD {len(loose)}")
     for row in loose[:20]:
         print("D107_LOOSE", *row)
