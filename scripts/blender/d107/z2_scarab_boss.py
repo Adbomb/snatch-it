@@ -31,7 +31,7 @@ def colors(a):
     for key, code, rings in (
             ("cop", "A34C26", 1), ("copL", "C66A36", 1), ("copT", "EBA062", 0), ("copD", "75331C", 1), ("copS", "4E2016", 0),
             ("dark", "2E1614", 0), ("belly", "4A211A", 0), ("bellyL", "6A3022", 0),
-            ("lap", "2F5CC4", 1), ("lapL", "4A8CE6", 1), ("lapD", "2A3F9E", 1), ("lapN", "2A2E7C", 1), ("edge", "86C2F8", 0),
+            ("lap", "2F5CC4", 1), ("lapL", "4A8CE6", 1), ("lapD", "2A3F9E", 1), ("lapN", "2A2E7C", 1), ("edge", "1B2156", 0), ("gold", "F2A22C", 0), ("goldL", "FFC044", 0),
             ("socket", "2A100C", 0), ("eyeD", "F27410", 0), ("eye", "FFB71C", 0), ("eyeL", "FFE874", 0),
             ("sunD", "FF9A1E", 0), ("sun", "FFBE38", 0), ("sunL", "FFE27A", 0)):
         a.paint(key, code, rings=bool(rings))
@@ -100,25 +100,52 @@ def dome(a):
     for _, s in SIDES:
         for n, (y1, z0) in enumerate(((763, 655), (771, 661.5), (779, 668.5))):
             H(a, "cop", [(x, y, z) for x in (112 - n, 125.4 - 0.7 * n) for y in (748 + n, y1) for z in (z0, 680 + n)], s)
-    # солнце у шва: полукруг, синее кольцо — грань купола, дуга и лучи
-    cy = 757
+    emblem(a)
 
-    def polar(r, t):
-        return (r * math.sin(t), cy + r * math.cos(t) * 0.98)
 
-    disc = [polar(27, math.radians(t)) for t in (-90, -60, -30, 0, 30, 60, 90)]
-    H(a, "copT", [(x, y, 541.6 - 0.4) for x, y in disc] + [(x, y, 550) for x, y in disc])
-    for i in range(6):
-        t0, t1 = math.radians(-90 + 30 * i), math.radians(-60 + 30 * i)
-        pts = [polar(33, t0), polar(33, t1), polar(39.5, t1), polar(39.5, t0)]
-        H(a, "copL", [(x, y, z) for x, y in pts for z in (541.9 - 0.35 * (i % 2), 550)])
-    for t in (18, 45, 72):
-        for s in (1, -1):
-            r = math.radians(t)
-            u, v = Vector((math.sin(r), math.cos(r))), Vector((math.cos(r), -math.sin(r)))
-            end = 60 if t < 60 else 57
-            pts = [u * d + v * w for d in (37, end) for w in (-2.9, 2.9)]
-            H(a, "copL", [(p.x, cy + p.y, z) for p in pts for z in (542.5, 550)], s)
+def emblem(a):
+    """Золотое солнце-гравировка у переднего края: полудиск, дуга и лучи по развёртке купола (u — путь от середины вбок),
+    лучи загибаются на скат — солнце видно сбоку и в 3/4, как на листе."""
+    cy = 761
+    prof = [Vector(p) for p in ((0, 545.5), (62, 546), (101, 576), (122, 616))]  # сечение купола: спина и два ската
+    folds = [0.0]
+    for p, q in zip(prof, prof[1:]):
+        folds.append(folds[-1] + (q - p).length)
+
+    def on(n, u, y, d):  # точка развёртки на грани n → купол, поднятая на d
+        t = (prof[n + 1] - prof[n]).normalized()
+        c = prof[n] + t * (u - folds[n]) + Vector((t.y, -t.x)) * d
+        return (c.x, y, c.y)
+
+    def cut(pts, at, keep):  # часть многоугольника по одну сторону сгиба
+        out = []
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            a0, a1 = (p[0] - at) * keep, (q[0] - at) * keep
+            if a0 >= 0:
+                out.append(p)
+            if a0 * a1 < 0:
+                out.append((at, p[1] + (q[1] - p[1]) * a0 / (a0 - a1)))
+        return out
+
+    def plate(key, pts, d):
+        for n in range(3):
+            q = [(u, max(y, cy + 0.9 * n + d * 0.3)) for u, y in cut(cut(pts, folds[n], 1), folds[n + 1], -1)]
+            if len(q) > 2 and max(p[0] for p in q) - min(p[0] for p in q) > 0.5:
+                for _, s in SIDES:
+                    H(a, key, [on(n, u, y, h) for u, y in q for h in (d, -6)], s)
+
+    def pol(r, deg):
+        return (1.34 * r * math.sin(math.radians(deg)), cy + r * math.cos(math.radians(deg)))  # вбок шире: диск виден сбоку
+
+    quarter = [18 * i for i in range(6)]
+    plate("goldL", [(0, cy)] + [pol(50, t) for t in quarter], 5.8)
+    for n, (t0, t1) in enumerate(zip(quarter, quarter[1:])):
+        plate("gold", [pol(57, t0), pol(57, t1), pol(64.5, t1), pol(64.5, t0)], 5.0 + 0.7 * (n % 2))
+    for t, r1 in ((13, 102), (34, 105), (56, 98), (79, 94)):
+        p, q = Vector(pol(71, t)), Vector(pol(r1, t))
+        v = (q - p).normalized()
+        v = Vector((v.y, -v.x))
+        plate("gold", [tuple(e + v * w) for e, w in ((p, -5), (q, -3.2), (q, 3.2), (p, 5))], 3.8)
 
 
 # ── щит (переднеспинка) ───────────────────────────────────────────────────────────────────────────────────────

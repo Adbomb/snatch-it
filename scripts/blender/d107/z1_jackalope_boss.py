@@ -28,9 +28,9 @@ BEV = 0.022  # фаска мелких блоков, студы
 
 def colors(a):
     for key, code, rings in (
-            ("fur", "EBBE7F", 1), ("furL", "F5D39A", 1), ("furT", "FBE4B8", 0), ("furS", "DCAA68", 0), ("furD", "A8713B", 0),
-            ("pad", "FFF0D2", 0), ("white", "FFF9EE", 0), ("whiteM", "F3ECE4", 0), ("whiteS", "DCD8E2", 0), ("whiteD", "C3C0CF", 0),
-            ("peach", "F0AC7E", 0), ("ear", "EC8A62", 0), ("earL", "F7AE85", 0), ("paw", "F2BC8B", 0), ("toe", "EB9A6C", 0), ("toeD", "A85A38", 0),
+            ("fur", "E2D4B6", 1), ("furL", "ECE1C8", 1), ("furT", "F5ECD8", 0), ("furS", "CFBE9D", 0), ("furD", "9E8A70", 0),
+            ("pad", "F2E9D4", 0), ("white", "FFF9EE", 0), ("whiteM", "F3ECE4", 0), ("whiteS", "DCD8E2", 0), ("whiteD", "C3C0CF", 0),
+            ("peach", "F0AC7E", 0), ("ear", "EC8A62", 0), ("earL", "F7AE85", 0), ("paw", "DBC0A0", 0), ("toe", "DFB596", 0), ("toeD", "A85A38", 0),
             ("nose", "E58A66", 0), ("dark", "4A2416", 0),
             ("wood", "84492A", 0), ("woodL", "A8673B", 0), ("woodD", "5E301C", 0),
             ("leaf", "4DB32F", 1), ("leafL", "74CF3C", 0), ("leafT", "98E24E", 0), ("leafD", "2E8A2C", 0),
