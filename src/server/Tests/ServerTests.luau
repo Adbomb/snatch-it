@@ -10034,6 +10034,11 @@ test(
 
 local ZONE_MONSTER = "Z1CanopyJackalope"
 
+-- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
+local function now(uid: string): any
+	return ItemRegistry.Get(uid) or {}
+end
+
 test(
 	"D110 рост и лицо: 2.5 / 3.5 / 5 / 12 по редкости, суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
 	function()
@@ -10118,7 +10123,7 @@ test(
 				entry and entry.itemId == ZONE_MONSTER and entry.rarity == "Epic",
 				"в руках не та особь"
 			)
-			check(math.abs(entry.part.Size.Y - 5) < 0.01, "в руках рост " .. entry.part.Size.Y)
+			check(math.abs(now(uid).part.Size.Y - 5) < 0.01, "в руках рост " .. now(uid).part.Size.Y)
 			check(
 				ReplicatedStorage.ItemPreviews:FindFirstChild(ZONE_MONSTER .. "Stern"),
 				"нет копии сурового лица для показа"
@@ -10127,17 +10132,23 @@ test(
 			near(A, plot.showcases[2])
 			MuseumService.Handlers.Display(A, plot, 2)
 			check(
-				entry.state == "Displayed" and entry.slot == 2,
+				now(uid).state == "Displayed" and now(uid).slot == 2,
 				"Эпический не встал на постамент"
 			)
-			check(math.abs(entry.part.Size.Y - 5) < 0.01, "на постаменте рост " .. entry.part.Size.Y)
+			check(
+				math.abs(now(uid).part.Size.Y - 5) < 0.01,
+				"на постаменте рост " .. now(uid).part.Size.Y
+			)
 			settle()
 			InventoryService.Handlers.Action(A, "Remove", uid)
-			check(entry.state == "Stored", "не убран в инвентарь")
+			check(now(uid).state == "Stored", "не убран в инвентарь")
 			settle()
 			InventoryService.Handlers.Action(A, "Display", uid, 2)
-			check(entry.state == "Displayed", "не выставлен из инвентаря")
-			check(math.abs(entry.part.Size.Y - 5) < 0.01, "из инвентаря рост " .. entry.part.Size.Y)
+			check(now(uid).state == "Displayed", "не выставлен из инвентаря")
+			check(
+				math.abs(now(uid).part.Size.Y - 5) < 0.01,
+				"из инвентаря рост " .. now(uid).part.Size.Y
+			)
 			local record = DataService.GetData(A).items[uid]
 			check(record.rarity == "Epic" and record.place == "slot", "запись профиля")
 			-- снова вход: та же запись профиля, музей расставляется заново
@@ -10180,12 +10191,12 @@ test(
 			ThrowService.Shown(A)
 			local uid = ItemRegistry.GetCarriedBy(A) :: string
 			local entry = uid and ItemRegistry.Get(uid)
-			check(entry and math.abs(entry.part.Size.Y - 12) < 0.01, "в руках не рост 12")
+			check(entry and math.abs(now(uid).part.Size.Y - 12) < 0.01, "в руках не рост 12")
 			-- из рук
 			near(A, plot.showcases[2])
 			A:ClearSent()
 			MuseumService.Handlers.Display(A, plot, 2)
-			check(entry.state == "Carried" and ItemRegistry.GetCarriedBy(A) == uid, "ушёл из рук")
+			check(now(uid).state == "Carried" and ItemRegistry.GetCarriedBy(A) == uid, "ушёл из рук")
 			check(not plot.showcases[2]:GetAttribute("Occupied"), "постамент занят")
 			check(
 				DataService.GetData(A).items[uid] == nil,
@@ -10195,13 +10206,13 @@ test(
 			-- в инвентарь — можно
 			near(A, plot.chest)
 			InventoryService.Handlers.StoreCarried(A, plot)
-			check(entry.state == "Stored", "не убран в инвентарь")
+			check(now(uid).state == "Stored", "не убран в инвентарь")
 			settle()
 			-- из инвентаря на свободный постамент и заменой
 			for _, try in { { "Display", 2 }, { "Replace", 1 } } do
 				A:ClearSent()
 				InventoryService.Handlers.Action(A, try[1], uid, try[2])
-				check(entry.state == "Stored", try[1] .. ": особь ушла из инвентаря")
+				check(now(uid).state == "Stored", try[1] .. ": особь ушла из инвентаря")
 				check(
 					DataService.GetData(A).items[uid].place == "storage",
 					try[1] .. ": запись профиля изменилась"
