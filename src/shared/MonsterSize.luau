@@ -5,7 +5,8 @@
 -- монстры стоят в своём размере и с одним лицом. Сервер и клиент считают одинаково.
 --   Has(itemId)               — новый ли это вид;
 --   Face(itemId, rarity)      — имя модели лица: части — ItemModels.Creatures, карты — Server/Looks;
---   Scale / Size              — множитель к размеру модели в Config/Items и готовый размер;
+--   Scale / Size              — множитель к размеру модели в Config/Items и готовый размер; onRoof — рост на крыше
+--                               (GameConfig.MonsterSize.Roof: Легендарный в руках 6.5, на крыше 12, D110);
 --   Preview(itemId, rarity)   — имя копии в ReplicatedStorage.ItemPreviews (своя на каждое лицо и на золото);
 --   Pedestal(itemId, rarity)  — можно ли поставить особь на постамент двора (Легендарный — только на крыше, D108 п. 4).
 -- Зависит от Config/GameConfig, Config/Items, Config/Rarities.
@@ -39,16 +40,17 @@ function MonsterSize.Face(itemId: string, rarity: any): string
 	return if S.Stern[keyOf(itemId, rarity)] then itemId .. STERN else itemId
 end
 
-function MonsterSize.Scale(itemId: string, rarity: any): number
+function MonsterSize.Scale(itemId: string, rarity: any, onRoof: boolean?): number
 	if not MonsterSize.Has(itemId) then
 		return 1
 	end
-	local size = Items[itemId].size
-	return math.min(S.Height[keyOf(itemId, rarity)] / size.Y, S.MaxWidth / math.max(size.X, size.Z))
+	local size, key = Items[itemId].size, keyOf(itemId, rarity)
+	local height = (onRoof and S.Roof[key]) or S.Height[key]
+	return math.min(height / size.Y, S.MaxWidth / math.max(size.X, size.Z))
 end
 
-function MonsterSize.Size(itemId: string, rarity: any): Vector3
-	return Items[itemId].size * MonsterSize.Scale(itemId, rarity)
+function MonsterSize.Size(itemId: string, rarity: any, onRoof: boolean?): Vector3
+	return Items[itemId].size * MonsterSize.Scale(itemId, rarity, onRoof)
 end
 
 function MonsterSize.Preview(itemId: string, rarity: any): string

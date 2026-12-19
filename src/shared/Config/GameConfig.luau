@@ -760,12 +760,18 @@ GameConfig.CreatureGlow = { Brightness = 1.5, Range = 7 }
 -- не больше Max источников сразу, ближе Distance стадов от камеры, список ловцов — раз в Every с.
 GameConfig.MonsterLight = {
 	Zones = { [4] = true, [8] = true, [10] = true, [12] = true } :: { [number]: boolean },
-	-- холодный белый: тёплый красит белую шерсть в персик; сцена поимки — сильнее и холоднее (её кадр окрашен ступенью)
-	Carry = { Color = Color3.fromHex("DCE8FF"), Brightness = 0.6 },
-	Scene = { Color = Color3.fromHex("C4DAFF"), Brightness = 1.2 },
-	Ahead = 1.1,
-	Above = 1.1,
-	Range = 3,
+	-- холодный белый: тёплый красит белую шерсть в персик; сцена поимки — сильнее и холоднее (её кадр окрашен ступенью).
+	-- Ahead, Above, Aim, Range — в наибольших размерах монстра; Angle — прожектор (World/MonsterLight)
+	Carry = { Color = Color3.fromHex("DCE8FF"), Brightness = 0.6, Ahead = 1.1, Above = 1.1, Range = 3 },
+	Scene = {
+		Color = Color3.fromHex("C4DAFF"),
+		Brightness = 1,
+		Ahead = 1.5,
+		Above = -0.1,
+		Aim = 0,
+		Angle = 75,
+		Range = 3,
+	},
 	Max = 4,
 	Distance = 120,
 	Every = 0.25,
@@ -779,11 +785,12 @@ GameConfig.OwnMonsters = {
 	Biomes = {} :: { [number]: boolean },
 }
 
--- Рост новых монстров зон по редкости особи, стадов (D100; Легендарный — D108 п. 4), по всей высоте модели; шире MaxWidth
+-- Рост новых монстров зон по редкости особи, стадов (D100), по всей высоте модели; Roof — на крыше (D108 п. 4, D110); шире MaxWidth
 -- по x или z — уменьшается целиком. Stern — редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на
 -- постамент двора не ставятся (D110). Считает Shared/MonsterSize; прежних монстров (без stage в Config/Items) не касается.
 GameConfig.MonsterSize = {
-	Height = { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 12 } :: { [string]: number },
+	Height = { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 6.5 } :: { [string]: number },
+	Roof = { Legendary = 12 } :: { [string]: number }, -- рост на крыше: в руках 12 закрывает обзор и упирается в проём двери
 	MaxWidth = 12.5,
 	Stern = { Epic = true, Legendary = true } :: { [string]: boolean },
 	RoofOnly = { Legendary = true } :: { [string]: boolean },

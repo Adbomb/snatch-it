@@ -84,7 +84,7 @@ end
 
 local function place(id: string, rarity: string, home: CFrame, walk: boolean, phase: number): (Model, number)
 	local rig = Monsters.Rigs[id]
-	local k = MonsterSize.Scale((string.gsub(id, "Stern$", "")), rarity) -- вид уже в Items — рост игры (D110), иначе 1
+	local k = MonsterSize.Scale((string.gsub(id, "Stern$", "")), rarity, true) -- вид уже в Items — рост игры (D110; Легендарный — как на крыше), иначе 1
 	local model = Instance.new("Model")
 	model.Name = id .. "_" .. rarity
 	local root = Instance.new("Part")

@@ -1,7 +1,9 @@
 -- Мягкий свет у монстра в тёмной зоне (D110 п. 4): по месту, а не по виду — в сцене поимки (ThrowController) и у монстра
 -- в руках (Controllers/MonsterLightController). Светлые зоны и музей его не включают. Источник — невидимая деталь этого
--- клиента с PointLight без теней; стоит между монстром и камерой, чуть выше (свет изнутри тела его не освещает), сила и
--- дальность — от размера монстра. Числа и тёмные зоны — GameConfig.MonsterLight. Зависит от Config/GameConfig.
+-- клиента без теней; стоит между монстром и камерой (свет изнутри тела его не освещает), место и дальность — от размера
+-- монстра. В руках — PointLight чуть выше; в сцене поимки — узкий SpotLight на уровне груди (у вида есть Angle): смотрит
+-- на тело, а на пол ложится вскользь — точечный выжигал светлый пол зоны 4 до белого.
+-- Числа и тёмные зоны — GameConfig.MonsterLight. Зависит от Config/GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -10,6 +12,18 @@ local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 local L = GameConfig.MonsterLight
 
 local MonsterLight = {}
+
+-- Вид света (GameConfig.MonsterLight.Carry и .Scene): Ahead — вперёд к камере, Above — выше центра, Aim — куда смотрит
+-- относительно центра (только прожектор), Range — дальность; всё в наибольших размерах монстра. Angle — угол прожектора.
+export type Look = {
+	Color: Color3,
+	Brightness: number,
+	Ahead: number,
+	Above: number,
+	Range: number,
+	Angle: number?,
+	Aim: number?,
+}
 
 export type Light = {
 	Place: (self: Light, centre: Vector3, size: Vector3, eye: Vector3) -> (),
@@ -22,7 +36,7 @@ function MonsterLight.Dark(zone: number?): boolean
 end
 
 -- look — вид света: GameConfig.MonsterLight.Carry (в руках) или .Scene (сцена поимки).
-function MonsterLight.New(parent: Instance, look: { Color: Color3, Brightness: number }): Light
+function MonsterLight.New(parent: Instance, look: Look): Light
 	local part = Instance.new("Part")
 	part.Name = "MonsterLight"
 	part.Size = Vector3.one * 0.1
@@ -32,7 +46,11 @@ function MonsterLight.New(parent: Instance, look: { Color: Color3, Brightness: n
 	part.CanQuery = false
 	part.CanTouch = false
 	part.CastShadow = false
-	local light = Instance.new("PointLight")
+	local light: any = Instance.new(if look.Angle then "SpotLight" else "PointLight")
+	if look.Angle then
+		light.Angle = look.Angle
+		light.Face = Enum.NormalId.Front
+	end
 	light.Color = look.Color
 	light.Brightness = look.Brightness
 	light.Shadows = false
@@ -44,8 +62,9 @@ function MonsterLight.New(parent: Instance, look: { Color: Color3, Brightness: n
 		local flat = Vector3.new(eye.X - centre.X, 0, eye.Z - centre.Z)
 		local toward = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
 		local tall = math.max(size.X, size.Y, size.Z)
-		part.CFrame = CFrame.new(centre + toward * (tall * L.Ahead) + Vector3.new(0, tall * L.Above, 0))
-		light.Range = math.min(tall * L.Range, 60)
+		local at = centre + toward * (tall * look.Ahead) + Vector3.new(0, tall * look.Above, 0)
+		part.CFrame = CFrame.lookAt(at, centre + Vector3.new(0, tall * (look.Aim or 0), 0))
+		light.Range = math.min(tall * look.Range, 60)
 	end
 	function self.Destroy(_self: Light)
 		part:Destroy()

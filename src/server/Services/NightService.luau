@@ -31,9 +31,14 @@ local NightService = {}
 -- Игрок, на которого ночь не действует (задаёт TutorialService, D55: ученик — вынос из коридора и потеря несомого).
 NightService.IsExempt = nil :: ((player: any) -> boolean)?
 
+-- Летит из пушки или смотрит показ поимки (задаёт ThrowService): ночь ждёт конца показа — иначе посреди сцены пропадал бы
+-- пойманный монстр, а камера, привязанная к персонажу, уходила под пол. После показа игрока переносит к его музею сам
+-- ThrowService; если не перенёс, игрока выведет ближайшая проверка sweep (несомое при этом не теряется).
+NightService.IsThrowing = nil :: ((player: any) -> boolean)?
+
 local function exempt(player: any): boolean
-	local fn = NightService.IsExempt
-	return fn ~= nil and fn(player)
+	local student, throwing = NightService.IsExempt, NightService.IsThrowing
+	return (student ~= nil and student(player)) or (throwing ~= nil and throwing(player))
 end
 
 -- Точка в Safe Zone: место появления с небольшим разбросом, чтобы игроки не вставали друг в друга.

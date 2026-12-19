@@ -66,6 +66,7 @@ local CharacterGroups = require(Server.Util.CharacterGroups)
 local PartBuilder = require(Server.Util.PartBuilder)
 local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
@@ -10040,10 +10041,15 @@ local function now(uid: string): any
 end
 
 test(
-	"D110 рост и лицо: 2.5 / 3.5 / 5 / 12 по редкости, суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
+	"D110 рост и лицо: 2.5 / 3.5 / 5 / 6.5 по редкости, Легендарный на крыше — 12; суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
 	function()
 		local def = Items[ZONE_MONSTER]
-		for rarity, height in { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 12 } do
+		for rarity, height in { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 6.5 } do
+			local roof = MonsterSize.Size(ZONE_MONSTER, rarity, true).Y
+			check(
+				math.abs(roof - (if rarity == "Legendary" then 12 else height)) < 0.01,
+				("%s: рост на крыше %.2f"):format(rarity, roof)
+			)
 			local part = ItemFactory.Create(ZONE_MONSTER, rarity)
 			local ok, err = pcall(function()
 				check(
@@ -10191,7 +10197,7 @@ test(
 			ThrowService.Shown(A)
 			local uid = ItemRegistry.GetCarriedBy(A) :: string
 			local entry = uid and ItemRegistry.Get(uid)
-			check(entry and math.abs(now(uid).part.Size.Y - 12) < 0.01, "в руках не рост 12")
+			check(entry and math.abs(now(uid).part.Size.Y - 6.5) < 0.01, "в руках не рост 6.5")
 			-- из рук
 			near(A, plot.showcases[2])
 			A:ClearSent()
@@ -10235,6 +10241,65 @@ test(
 				"вход: Легендарный не в инвентаре"
 			)
 		end)
+		ThrowService.ForceItem, ThrowService.ForceRarity = nil, nil
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D110 ночь во время полёта и показа: пойманный монстр цел, игрока не переносят; после показа — к своему музею с монстром",
+	function(A)
+		ensureDay()
+		local ok, err = pcall(function()
+			giveLovibums(A, 1, "Boom", 1)
+			throwRolls(0.1, 0, 0.9)
+			ThrowService.ForceItem, ThrowService.ForceRarity = ZONE_MONSTER, "Legendary"
+			ThrowService.Scale = { period = 2, phase = 0.5 }
+			onPad(A)
+			check(
+				ThrowService.Start(A, 1, "Boom"),
+				"бросок не начался: " .. table.concat(A:Notices(), "; ")
+			)
+			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
+			local uid = ItemRegistry.GetCarriedBy(A)
+			check(uid and ThrowService.Flying(A), "игрок не в полёте")
+			local day = GameTime.At(GameConfig.Time.Epoch)
+			local nightState = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength)
+			A:ClearSent()
+			NightService.Handlers.Apply(nightState, day, { A })
+			check(
+				ItemRegistry.GetCarriedBy(A) == uid and ThrowService.Flying(A),
+				"ночь прервала полёт"
+			)
+			ThrowService.Handlers.Land(A)
+			local root = A.Character.PrimaryPart
+			local at = root.Position
+			check(MapLayout.InDangerZone(at), "место приземления не в зоне")
+			check(NightService.Handlers.Sweep({ A }) == 0, "вывели посреди показа")
+			NightService.Handlers.Apply(nightState, day, { A })
+			check((root.Position - at).Magnitude < 0.01, "перенесли посреди показа")
+			check(
+				ItemRegistry.GetCarriedBy(A) == uid,
+				"ночь отняла пойманного посреди показа"
+			)
+			check(not A:WasNotified("item lost"), "сообщение о потере")
+			-- показ кончился: игрок у своего музея, монстр в руках, дальше — обычные правила ночи
+			ThrowService.Shown(A)
+			check(
+				not MapLayout.InDangerZone(root.Position),
+				"после показа игрок остался в зоне"
+			)
+			check(ItemRegistry.GetCarriedBy(A) == uid, "монстр пропал после показа")
+			A:MoveTo(at)
+			check(
+				NightService.Handlers.Sweep({ A }) == 1,
+				"без показа ночь не выводит из зоны"
+			)
+		end)
+		NightService.Handlers.Apply(TimeService.Current(), nil, {})
 		ThrowService.ForceItem, ThrowService.ForceRarity = nil, nil
 		throwCleanup()
 		if not ok then

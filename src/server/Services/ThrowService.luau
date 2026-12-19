@@ -31,7 +31,7 @@
 -- ThrowService.ForceRarity — только Studio: редкость особи следующего броска (D100, записи и проверки).
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
--- Зависит от MoveGuard, PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
+-- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
 -- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
@@ -59,6 +59,7 @@ local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local IncomeService = require(Server.Services.IncomeService)
 local MoveGuard = require(Server.Services.MoveGuard)
+local NightService = require(Server.Services.NightService)
 local PlotService = require(Server.Services.PlotService)
 local InventoryService = require(Server.Services.InventoryService)
 local ShopService = require(Server.Services.ShopService)
@@ -990,6 +991,9 @@ function ThrowService.Init()
 	game:GetService("RunService").Heartbeat:Connect(stepCannons)
 	Remotes.Get(Remotes.Names.ThrowAction).OnServerEvent:Connect(onAction)
 	Players.PlayerRemoving:Connect(ThrowService.OnPlayerRemoving)
+	NightService.IsThrowing = function(player: any): boolean
+		return flights[player] ~= nil or pending[player] ~= nil
+	end
 	TimeService.OnPhaseChanged(function(state)
 		if GameTime.IsNight(state.phase) then -- ночь: трасса закрыта, начатые шкалы и сидящие в стволе снимаются
 			local out = {}

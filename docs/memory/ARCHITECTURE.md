@@ -1105,9 +1105,10 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 - **D107 в поимке (D110, пробный вид — Дискорог):** `shared/MonsterSize` — рост, ширина и лицо по редкости (числа —
   `GameConfig.MonsterSize`; только виды с полем `stage`), сервер и клиент считают одинаково; `ItemFactory.Create(вид,
   редкость)` строит нужное лицо и размер, редкость передают все места, где строится модель. Легендарный такого вида —
-  `roof only`: `MuseumService.PedestalAllowed` отказывает двору, запись двора при входе уходит в инвентарь. `noDrop` в
+  в руках 6.5 (`Height`), на крыше 12 (`MonsterSize.Size(вид, редкость, true)`, `Roof` — вызовет шаг музея), `roof only`: `MuseumService.PedestalAllowed` отказывает двору, запись двора при входе уходит в инвентарь. `noDrop` в
   `Items` — вид есть, но не выпадает и не меняет средний доход. Свет в тёмных зонах — `World/MonsterLight` (числа —
-  `GameConfig.MonsterLight`: `Scene` ярче, `Carry` слабее): в сцене ставит `ThrowController`, в руках —
+  `GameConfig.MonsterLight`: `Scene` — SpotLight с `Angle` со стороны камеры на уровне груди, `Carry` — PointLight слабее; у
+  каждого свои `Ahead`/`Above`/`Range`): в сцене ставит `ThrowController`, в руках —
   `MonsterLightController` (не больше `Max` ближайших). Жест `Moves` умеет `Near` (лапа, что ближе к камере), `Lights`
   (вспышки по тактам), `View` (камера такта сбоку, знак — по детали `Flower`).
   DevTools: «ThrowItem <предмет> [редкость]», «Exhibit … [предмет] [редкость]», «Monster <вид> Rare …».
