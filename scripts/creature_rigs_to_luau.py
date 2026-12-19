@@ -145,6 +145,7 @@ BEGIN1 = "-- D78: коллекция Свалки (сгенерировано sc
 END1 = "-- D78: конец коллекции Свалки"
 BEGIN107 = "-- D107: новые монстры зон (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
 END107 = "-- D107: конец списка"
+STERN_GAP = 0.1  # стада: на столько габарит части сурового лица D107 может отличаться от спокойного (поле stern)
 MONSTERS = os.path.join(REPO, "assets", "models", "monsters")
 MONSTER_SETS = ("pilot", "junk", "flea", "d99", "d107")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1), Барахолка
 # Скорпион-лейка: в модели (rig.json, меши) левая сторона — −X, в клипах — +X. Имена скелета — как в клипах, а деталь
@@ -278,6 +279,7 @@ def main():
         "-- Верблюжонок-фляга, Скорпион-лейка; Свалка — в конце списка) — без подставки, со своими клипами: Clips",
         "-- (Config/MonsterClips), ClipSpeed —",
         "-- скорость опоры шага и бега (стад/с), EyeCam — точка глаз (часть, смещение от её точки вращения, наклон взгляда).",
+        "-- stern — габарит меша той же части у сурового лица (D107, Shared/MonsterSize.Face), если он другой.",
         "-- Зависит от Config/MonsterClips.",
         "",
         "local V = Vector3.new",
@@ -455,7 +457,7 @@ def flea_collection(lines, items_text):
 def d107_collection(lines, items_text):
     """Новые монстры зон (D107, D110): строки таблицы «## Монстры D107» каталога — скелет и клипы из
     assets/models/monsters/d107 (pilot_entry), строка creature107 в Items. Суровое лицо (<ID>Stern) — другие меши
-    частей на том же скелете: размеры и точки вращения частей двух лиц обязаны совпасть."""
+    частей на том же скелете: точки вращения частей двух лиц обязаны совпасть, габарит — до STERN_GAP."""
     text = open(CATALOG, encoding="utf-8").read()
     start = text.index("## Монстры D107")
     end = text.find("\n## ", start + 5)
@@ -470,10 +472,19 @@ def d107_collection(lines, items_text):
         face, stern = (json.load(open(os.path.join(MONSTERS, "d107", f"{i}.rig.json"), encoding="utf-8"))["parts"]
                        for i in (item_id, item_id + "Stern"))
         for n in face:
+            far = {}
             for key in ("parent", "pivot", "center", "size"):
                 a, b = face[n].get(key), stern.get(n, {}).get(key)
-                if a != b and (isinstance(a, str) or b is None or max(abs(x - y) for x, y in zip(a, b)) > 0.01):
+                if a == b:
+                    continue
+                gap = 9.0 if isinstance(a, str) or b is None else max(abs(x - y) for x, y in zip(a, b))
+                far[key] = gap
+                if gap > (STERN_GAP if key in ("center", "size") else 0.01):
                     raise SystemExit(f"{item_id}.{n}: у сурового лица другой {key}: {a} и {b}")
+            if max(far.values(), default=0.0) > 0.001:  # брови сурового лица шире: у части свой габарит меша
+                k = max(i for i, line in enumerate(lines) if line.startswith(f"\t\t\t{n} = {{ "))
+                more = ", ".join(f"{key} = V({', '.join(num(c) for c in stern[n][key])})" for key in ("center", "size"))
+                lines[k] = lines[k].removesuffix(" },") + f", stern = {{ {more} }} }},"
         item_lines.append(f"creature107(\"{item_id}\", {biome}, {stage}, \"{name}\", {num(float(income))}, "
                           f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
         if switched != "да":  # биом ещё не переключён (D110 п. 3): не выпадает, шансов и среднего дохода не меняет

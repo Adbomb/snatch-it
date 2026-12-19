@@ -470,6 +470,16 @@ end
 -- D107: новые монстры зон (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)
 creature107("Z1CanopyJackalope", 1, 1, "Canopy Jackalope", 13.7, "E2D4B6", V(4.028, 5, 3.905))
 Items.Z1CanopyJackalope.noDrop = true
+creature107("Z1BloomtailPeafowl", 1, 1, "Bloomtail Peafowl", 13.7, "3A9A2E", V(5.16, 5, 3.607))
+Items.Z1BloomtailPeafowl.noDrop = true
+creature107("Z1DaisywingDragonfly", 1, 1, "Daisywing Dragonfly", 13.7, "E0E4E9", V(7.741, 5, 9.523))
+Items.Z1DaisywingDragonfly.noDrop = true
+creature107("Z1GlowringAmphisbaena", 1, 1, "Glowring Amphisbaena", 13.7, "3C78A8", V(4.025, 5, 5.141))
+Items.Z1GlowringAmphisbaena.noDrop = true
+creature107("Z1IslebackSaur", 1, 1, "Isleback Saur", 13.7, "E8743A", V(2.377, 5, 6.886))
+Items.Z1IslebackSaur.noDrop = true
+creature107("Z1Glowpuff", 1, 1, "Glowpuff", 13.7, "3AA3E0", V(5.43, 5, 6.248))
+Items.Z1Glowpuff.noDrop = true
 -- D107: конец списка
 
 return Items

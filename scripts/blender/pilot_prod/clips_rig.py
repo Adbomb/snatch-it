@@ -23,6 +23,7 @@
   idle 3.2 с — дыхание, голова, моргание, хвост, гэг-деталь; run 0.5 с — рысь (четвероногие: FR+BL, затем FL+BR;
   двуногие — L, затем R; многоногие — две четвёрки (тройки) через одну); walk 1.0 с — то же медленнее и ниже;
   struggle 0.8 с — упирается, рывки.
+  без ходьбы (MOVE) — летает, висит в воздухе, скользит: свои клипы (air_clips, slither_clips).
 Пределы D78 (бедро −50…+60°, колено 0…130°, стопа ±40°, шея ±30°, хвост ±35°, спина ±15°) — ключами и проверкой
 (отчёт в check и stdout, «!» — нарушение).
 
@@ -79,7 +80,7 @@ PHI = {"run": (10.0, -24.0, -32.0), "walk": (5.0, -12.0, -16.0)}  # стопа: 
 # Лодка-утка (D93): двуногая (группа ног «leg») — рывок голени 37.6° на бегу; подъём ниже.
 # Барахолка, пачка 5: Кристальный динозавр и Сердце из неона (двуногие) — рывок голени 36.5° и 41.2° → ниже подъём.
 HIND_LIFT = {"JunkBoxCat": 0.6, "JunkCraneGiraffe": 0.45, "JunkBoatDuck": 0.7, "MonsterFlower": 0.8, "SingingGramophone": 0.8,
-             "CrystalDino": 0.75, "NeonHeart": 0.6}
+             "CrystalDino": 0.75, "NeonHeart": 0.6, "Z1IslebackSaur": 0.75}
 # D107: нога из двух частей, стопа слита с голенью (Upper → Lower, Thigh → Shin без Paw / Foot). Подошва — плоский низ
 # рамки голени. В опоре она лежит плашмя; тело ушло дальше длины бедра — перекат на носок или на пятку (точка опоры
 # стоит, стопа не скользит); тело чуть ниже (дыхание, рывок) — сустав колена расходится не больше SOLE_GAP (части внахлёст).
@@ -96,6 +97,19 @@ HOP = {"Z1CanopyJackalope": {
     "walk": {"T": 0.8, "duty": 0.5, "reach": (0.04, 0.16), "h": 0.09,
              "hind": ((0.0, 0.0), (0.2, -0.02), (0.5, 0.09), (0.75, 0.08)),
              "front": ((0.0, 0.06), (0.25, 0.10), (0.5, 0.01), (0.75, -0.01))}}}
+
+# D107 без обычной ходьбы (таблица жестов D110): fly — летит на бегу, в покое стоит на лапах (Ромашковая стрекоза);
+# float — всегда висит в воздухе (Светошар); slither — скользит цельным телом, шеи по очереди тянутся вперёд (Двуглав).
+# run / walk — скорость по земле, стад/с (ног нет — скользить нечему, темп клипа считается от неё).
+MOVE = {"Z1DaisywingDragonfly": {"kind": "fly", "run": 4.6, "walk": 1.5},
+        "Z1Glowpuff": {"kind": "float", "run": 4.0, "walk": 1.2},
+        "Z1GlowringAmphisbaena": {"kind": "slither", "run": 3.4, "walk": 1.0}}
+BIRD = {"Z1BloomtailPeafowl"}  # птица: шея кивает вперёд в каждый шаг, голова при этом смотрит ровно
+# короткие прямые ноги-палочки со слитой длинной стопой (павлин): IK шага не даёт (бедро — 0.34 стада). Нога идёт целиком:
+# стопа стоит на месте, верх бедра скользит внутри брюха (не дальше SLIDE["hip"], снаружи не видно), остальное — наклон
+# с перекатом; в переносе колено сгибается до SLIDE["bend"]°. step — полу-шаг, h — подъём, доли длины ноги.
+SLIDE = {"Z1BloomtailPeafowl": {"hip": 0.24, "bend": 58.0, "step": 0.34, "h": 0.2}}
+FREE = ("Isle", "Fry")  # части в воздухе рядом с телом: острова Островоспина, мальки Светошара — свой сдвиг (канал free)
 
 
 def cycle(keys, u):
@@ -170,6 +184,8 @@ class RigCreature(CL.Creature):
             for top, (mid, foot) in LEG_TOP.items():
                 if n.startswith(top) and len(n) > len(top):
                     tag = n[len(top):]
+                    if top == "Upper" and "ThighL" in parts:  # двуногий ящер: UpperFL → LowerFL — короткие ручки
+                        continue
                     if mid + tag in parts and foot + tag not in parts:
                         self.legs[tag] = {"top": n, "mid": mid + tag, "foot": None, "kind": "sole"}
                     if mid + tag in parts and foot + tag in parts:  # ThighL / ThighR — двуногие (птицы)
@@ -184,7 +200,8 @@ class RigCreature(CL.Creature):
                 spring = "Foot" + tag if parts.get("Foot" + tag, {}).get("parent") == "Tibia" + tag else None
                 self.legs[tag] = {"top": n, "mid": "Tibia" + tag, "foot": None, "kind": "spring" if spring else "multi",
                                   "tip": tip, "spring": spring}
-        if not self.legs:
+        self.move, self.slide = MOVE.get(self.ID, {}), SLIDE.get(self.ID)
+        if not self.legs and self.move.get("kind") not in ("float", "slither"):
             raise RuntimeError(f"{self.ID}: в rig.json нет ног по именам MONSTER_PIPELINE §4")
         self.arms = {}
         for n in order:
@@ -192,6 +209,9 @@ class RigCreature(CL.Creature):
                 s = n[len("ArmUpper"):]
                 hand = next((h + s for h in HANDS if h + s in parts), None)
                 self.arms[s] = ("ArmUpper" + s, "ArmLower" + s if "ArmLower" + s in parts else None, hand)
+            if n.startswith("UpperF") and "ThighL" in parts:
+                self.arms[n[-1]] = (n, "LowerF" + n[-1], None)
+        self.free = [n for n in order if n.startswith(FREE)]
 
         self.limbs, self.idle_xy, self.pole = {}, {}, {}
         multi = [t for t, lg in self.legs.items() if lg["kind"] in ("multi", "spring")]
@@ -235,7 +255,7 @@ class RigCreature(CL.Creature):
                 self.ROLE[lg["foot"]] = "foot"
         # длина шага — по обычным ногам (длинная нога-пружина кузнечика в неё не входит)
         plain = [sum(lg["len"]) for lg in self.legs.values() if lg["kind"] != "spring"]
-        self.leg_len = float(np.mean(plain or [sum(lg["len"]) for lg in self.legs.values()]))
+        self.leg_len = float(np.mean(plain or [sum(lg["len"]) for lg in self.legs.values()] or [1.0]))
         # почти прямые ноги (передние кузнечика): дальше покоя не дотянутся — шагают от него назад, не упираются вперёд
         self.straight = {t for t, lg in self.legs.items() if lg["kind"] != "spring"
                          and np.linalg.norm(lg["ankle"] - self.P[lg["top"]]) > STRAIGHT * sum(lg["len"])}
@@ -246,7 +266,7 @@ class RigCreature(CL.Creature):
         self.pops = {n for n in order if parts[n].get("pop")}  # rig.json "pop": выскакивает вверх (тосты из щелей)
         # наклон и крен корпуса — не больше, чем выдержат ноги: бедро у края корпуса опускается не больше чем на
         # TILT_DROP длины ноги (длинная такса на коротких лапах кивает меньше, чем черепаха)
-        hips = [self.P[lg["top"]] - self.P["Body"] for lg in self.legs.values()]
+        hips = [self.P[lg["top"]] - self.P["Body"] for lg in self.legs.values()] or [V(1e-3, 1e-3, 0.0)]
         drop = TILT_DROP * self.leg_len
         self.k_pitch = min(1.0, drop / max(1e-6, max(abs(h[1]) for h in hips) * math.sin(math.radians(TILT_REF))))
         self.k_roll = min(1.0, drop / max(1e-6, max(abs(h[0]) for h in hips) * math.sin(math.radians(TILT_REF))))
@@ -261,7 +281,9 @@ class RigCreature(CL.Creature):
         ch = {"lift": 0.0, "pitch": 0.0, "roll": 0.0, "yaw": 0.0, "hyaw": 0.0, "hnod": 0.0, "hroll": 0.0,
               "jaw": 0.0, "lid": 0.0, "blink": 0.0, "brow": 0.0, "ear": 0.0, "earL": 0.0, "earR": 0.0, "tail": 0.0,
               "tside": 0.0, "tongue": 0.0, "sway": 0.0, "swayx": 0.0, "spin": 0.0, "pop": 0.0, "arm": 0.0,
-              "armL": 0.0, "armR": 0.0, "pinch": 0.0, "wing": 0.0, "ant": 0.0, "hop": 0.0}
+              "armL": 0.0, "armR": 0.0, "pinch": 0.0, "wing": 0.0, "ant": 0.0, "hop": 0.0,
+              "bx": 0.0, "by": 0.0, "twist": 0.0, "peck": 0.0, "neck1": 0.0, "neck2": 0.0}
+        ch.update({f"{a}:{n}": 0.0 for n in self.free for a in "xyz"})
         ch.update(kw)
         return ch
 
@@ -285,7 +307,7 @@ class RigCreature(CL.Creature):
 
     def body(self, ch):
         c = self.P["Body"]
-        return (T((0.0, 0.0, ch["lift"])) @ tilt(c, "X", self.k_pitch * ch["pitch"] + ch["hop"])
+        return (T((ch["bx"], ch["by"], ch["lift"])) @ tilt(c, "X", self.k_pitch * ch["pitch"] + ch["hop"])
                 @ tilt(c, "Y", self.k_roll * ch["roll"])
                 @ tilt(c, "Z", ch["yaw"]))
 
@@ -302,6 +324,14 @@ class RigCreature(CL.Creature):
         def nod(deg):  # поворот «перед вниз»: вокруг оси hinge части, иначе вокруг x
             return rot_axis(p, hinge, deg) if hinge is not None else tilt(p, "X", deg)
 
+        if n in self.free:
+            return T((ch["x:" + n], ch["y:" + n], ch["z:" + n]))
+        if self.move.get("kind") == "slither":  # две шеи и две головы: у каждой своя волна, голова держится ровнее шеи
+            c, head = ch["neck2" if n.endswith("2") else "neck1"], n.startswith("Head")
+            back = -1.0 if n.endswith("2") else 1.0  # вторая голова смотрит назад: её «вперёд» — в другую сторону
+            return (tilt(p, "Z", (0.6 if head else 0.4) * back * ch["hyaw"])
+                    @ tilt(p, "X", (-0.75 if head else 1.0) * c + (back * ch["hnod"] if head else 0.0))
+                    @ tilt(p, "Y", (0.6 if head else 0.4) * ch["hroll"]))
         if n in RIDE or n in LEVEL:  # LEVEL — в solve
             return np.eye(4)
         if n in self.pops:  # тост выскакивает из щели вдвое выше крышки-шапочки, чуть качаясь в своей плоскости
@@ -310,13 +340,14 @@ class RigCreature(CL.Creature):
             k = 0.4 if n == "Neck" and "Head" in self.P else 1.0
             if n == "Head" and self.parent.get("Head") == "Neck":
                 k = 0.6
-            return tilt(p, "Z", k * ch["hyaw"]) @ nod(k * ch["hnod"]) @ tilt(p, "Y", k * ch["hroll"])
+            peck = ch["peck"] * (1.0 if n == "Neck" else -1.0)
+            return tilt(p, "Z", k * ch["hyaw"]) @ nod(k * ch["hnod"] + peck) @ tilt(p, "Y", k * ch["hroll"])
         if role == "head":
             return tilt(p, "Z", ch["hyaw"]) @ nod(ch["hnod"]) @ tilt(p, "Y", ch["hroll"])
         if role == "jaw":
             return nod(ch["jaw"])  # +X: перед опускается — рот открывается
         if role == "wing":  # взмах: вокруг hinge (по умолчанию — ось вперёд-назад: крыло поднимается вбок)
-            return rot_axis(p, hinge if hinge is not None else V(0.0, 1.0, 0.0), -side * ch["wing"])
+            return rot_axis(p, hinge if hinge is not None else V(0.0, 1.0, 0.0), -side * ch["wing"]) @ tilt(p, "X", ch["twist"])
         if n.startswith("Antenna"):  # усик: вперёд-назад с запаздыванием и вбок
             return tilt(p, "X", ch["ant"]) @ tilt(p, "Y", side * 0.5 * ch["sway"])
         if role == "lid":
@@ -423,6 +454,11 @@ class RigCreature(CL.Creature):
                 J[lg["spring"]] = app(F[lg["mid"]], self.P[lg["spring"]])
                 lowest = min(lowest, (knee + d * (l2 + ext))[2] + self.limbs[tag].heel[1])
                 continue
+            if self.slide:
+                F[lg["top"]], F[lg["mid"]] = self.stick(lg, target, self.idle_xy[tag][1])
+                J[lg["top"]], J[lg["mid"]] = hip, app(F[lg["top"]], self.P[lg["mid"]])
+                lowest = min(lowest, *(app(F[lg["mid"]], lg[k])[2] for k in ("ankle", "heel")))
+                continue
             pole = rb @ self.pole[tag]
             l1, l2 = lg["len"]
             if lg["kind"] == "sole":
@@ -465,6 +501,23 @@ class RigCreature(CL.Creature):
             F[n] = F[parent] @ self.local(n, ch)
             J[n] = app(F[parent], self.P[n])
         return F, J, {"miss": miss, "lowest": lowest, "signed": signed}
+
+    def stick(self, lg, target, y0):
+        """Нога-палочка (SLIDE): target — место носка, y0 — носок в покое. → системы бедра и голени."""
+        hip0, toe0 = self.P[lg["top"]], lg["ankle"]
+        d, tall = float(target[1] - y0), float(hip0[2] - toe0[2])
+        top = max(-self.slide["hip"], min(self.slide["hip"], 0.5 * d))  # сдвиг верха бедра в брюхе
+        lean = math.degrees(math.asin(max(-0.6, min(0.6, (d - top) / tall))))
+        turn = tilt(toe0, "X", lean)
+        low = min(app(turn, toe0)[2], app(turn, lg["heel"])[2])  # перекат: на земле носок или пятка
+        up = float(target[2] - toe0[2])
+        thigh = T((0.0, d, up - low)) @ turn
+        bend = self.slide["bend"] * min(1.0, up / (self.slide["h"] * self.leg_len))
+        shin = thigh @ tilt(self.P[lg["mid"]], "X", bend)
+        sink = min(app(shin, toe0)[2], app(shin, lg["heel"])[2])
+        if sink < 0.0:
+            thigh, shin = T((0.0, 0.0, -sink)) @ thigh, T((0.0, 0.0, -sink)) @ shin
+        return thigh, shin
 
     def sole(self, lg, hip, target, pole, rb, stand):
         """Нога со слитой стопой: target — место носка, stand — стоит на земле. → системы бедра и голени, колено,
@@ -532,6 +585,155 @@ class RigCreature(CL.Creature):
 
         return CL.Clip(name, title, T_, [self.rest], self.stepper(g), extra, gait=g, events=self.contacts(g))
 
+    # ── летают, плавают, ползают (MOVE) ──
+    def tucked(self, ch, up, back, paddle=None):
+        """Лапы в воздухе: едут с корпусом, кончики подтянуты на up вверх, на back назад и чуть к телу; paddle(нога) —
+        добавка вверх (перебирает лапами)."""
+        mb, out = self.body(self.limit(ch)), {}
+        for n, lg in self.legs.items():
+            a = lg["ankle"]
+            more = paddle(n) if paddle else 0.0
+            out[n] = (app(mb, (a[0] * 0.88, a[1] + back, a[2] + up + more)), 0.0, False)
+        return out
+
+    def ride(self, speed, dur):
+        """Поле gait клипа без опоры: только скорость по земле (темп клипа в игре)."""
+        return {"T": dur, "duty": {"air": 0.5}, "a": {"air": speed * 0.5 * dur / 2}}
+
+    def drift(self, t, dur, ch, amp, back, k=1):
+        """Части рядом с телом (острова, мальки): плавают со сдвигом по фазе одна за другой, back — отстают на бегу."""
+        for i, n in enumerate(self.free):
+            u = 2 * math.pi * (k * t / dur) - 0.9 * i
+            ch["z:" + n] += amp * (0.35 + math.sin(u))
+            ch["y:" + n] += back * (1.0 + 0.35 * math.sin(u + 1.1))
+            if n.startswith("Fry"):
+                ch["x:" + n] += amp * 1.2 * math.cos(u)
+
+    def air_clips(self):
+        kind, rest = self.move["kind"], self.rest
+        fly, tau = kind == "fly", 2 * math.pi
+
+        def air(name, title, dur, extra, legs, speed=None):
+            def sample(t, ch):
+                extra(t, ch)
+            def targets(t):
+                if not self.legs:
+                    return {}
+                ch = dict(rest)
+                extra(t, ch)
+                return legs(t, ch)
+            return CL.Clip(name, title, dur, [rest], targets, sample, gait=self.ride(speed, dur) if speed else None)
+
+        def idle(t, ch):
+            u = tau * t / IDLE
+            ch["hyaw"] += 6.0 * math.sin(u)
+            ch["hnod"] += 2.5 * math.sin(2 * u)
+            if fly:  # стоит на шести лапах, складывает и раскрывает лепестки, хвост ведёт
+                ch["lift"] -= 0.02 * (1 - math.cos(2 * u)) / 2
+                ch["wing"] += 5.0 * math.sin(2 * u) + 16.0 * bump(t, 1.9, 2.3) + 16.0 * bump(t, 2.3, 2.7)
+                ch["tside"] += 5.0 * math.sin(u + 0.6)
+                ch["tail"] += 3.0 * math.sin(2 * u)
+            else:  # висит и покачивается, подгребает плавниками; мальки кружат
+                ch["lift"] += 0.42 + 0.16 * math.sin(2 * u)
+                ch["pitch"] += 2.5 * math.sin(2 * u + 1.2)
+                ch["roll"] += 2.0 * math.sin(u)
+                ch["tside"] += 14.0 * math.sin(2 * u)
+                ch["wing"] += 14.0 * math.sin(4 * u)
+                ch["twist"] += 12.0 * math.cos(4 * u)
+                self.drift(t, IDLE, ch, 0.22, 0.0, 2)
+
+        def move(dur, amp, beats, hover):
+            def extra(t, ch):
+                u = tau * t / dur
+                ch["lift"] += hover + amp * 0.12 * math.sin(2 * u)
+                ch["hyaw"] += -amp * 3.0 * math.sin(u)
+                if fly:
+                    b = beats * u
+                    ch["pitch"] += amp * (7.0 + 1.5 * math.sin(2 * u))
+                    ch["roll"] += amp * 4.0 * math.sin(u)
+                    ch["hnod"] += amp * -5.0
+                    ch["wing"] += 4.0 + 23.0 * math.sin(b)
+                    ch["twist"] += 8.0 * math.cos(b)
+                    ch["tside"] += amp * 10.0 * math.sin(u + 2.2)
+                    ch["tail"] += amp * (-4.0 + 5.0 * math.sin(2 * u + 2.4))
+                    ch["lift"] -= 0.05 * math.sin(b + 0.5)
+                else:  # плывёт: хвост бьёт вбок, корпус виляет навстречу, плавники гребут
+                    ch["pitch"] += amp * (4.0 + 3.0 * math.sin(2 * u + 1.0))
+                    ch["yaw"] += -amp * 7.0 * math.sin(u - 0.7)
+                    ch["roll"] += amp * 4.0 * math.sin(u)
+                    ch["tside"] += 29.0 * (0.4 + 0.6 * amp) * math.sin(u)
+                    ch["wing"] += amp * (14.0 + 20.0 * math.sin(2 * u))
+                    ch["twist"] += amp * 20.0 * math.cos(2 * u)
+                    self.drift(t, dur, ch, 0.16, 0.4 * amp)
+            return extra
+
+        def struggle(t, ch):
+            u = tau * t / STRUGGLE
+            ch["hyaw"] += 16.0 * math.sin(u + 0.6)
+            ch["pitch"] += -7.0 + 3.0 * math.sin(2 * u)
+            ch["roll"] += 8.0 * math.sin(u)
+            ch["yaw"] += 8.0 * math.sin(u + 0.4)
+            ch["lift"] += 0.45 + 0.1 * math.sin(2 * u)
+            ch["tside"] += 26.0 * math.sin(u)
+            if fly:
+                ch["wing"] += 4.0 + 25.0 * math.sin(4 * u)
+                ch["twist"] += 8.0 * math.cos(4 * u)
+                ch["tail"] += 10.0 + 6.0 * math.sin(2 * u)
+            else:
+                ch["wing"] += 12.0 + 24.0 * math.sin(3 * u)
+                self.drift(t, STRUGGLE, ch, 0.3, 0.0)
+
+        paddle = lambda t: lambda n: 0.2 * math.sin(tau * 2 * t / STRUGGLE + 2.1 * (sum(map(ord, n)) % 3))  # noqa: E731
+        return [air("idle", "Покой", IDLE, idle, lambda t, ch: self.planted({})),
+                air("run", "Полёт" if fly else "Плывёт", RUN, move(RUN, 1.0, 3, 0.95 if fly else 0.5),
+                    lambda t, ch: self.tucked(ch, 1.0, 0.85), self.move["run"]),
+                air("walk", "Медленный полёт" if fly else "Плывёт медленно", WALK, move(WALK, 0.45, 5, 0.6 if fly else 0.45),
+                    lambda t, ch: self.tucked(ch, 0.7, 0.5), self.move["walk"]),
+                air("struggle", "Сопротивление (втягивание в Ловибум)", STRUGGLE, struggle,
+                    lambda t, ch: self.tucked(ch, 0.3, 0.1, paddle(t)))]
+
+    def slither_clips(self):
+        """Двуглав: тело — одна деталь, поэтому ход читается по виляющему пути (корпус идёт S-дугой и доворачивается
+        вдоль неё), рывкам вперёд и шеям, которые по очереди тянутся вперёд."""
+        rest, tau = self.rest, 2 * math.pi
+
+        def idle(t, ch):
+            u = tau * t / IDLE
+            ch["neck1"] += 4.0 * math.sin(u)
+            ch["neck2"] += 5.0 * math.sin(u + 2.2)
+            ch["hyaw"] += 9.0 * math.sin(u + 0.5)
+            ch["hnod"] += 3.0 * math.sin(2 * u)
+            ch["hroll"] += 3.0 * math.sin(u + 1.0)
+
+        def move(dur, amp):
+            def extra(t, ch):
+                u = tau * t / dur
+                ch["yaw"] += amp * 9.0 * math.cos(u)
+                ch["bx"] += amp * 0.3 * math.sin(u)
+                ch["by"] -= amp * 0.16 * math.sin(2 * u)
+                ch["neck1"] += amp * (5.0 + 11.0 * math.sin(u))  # + : вперёд по ходу
+                ch["neck2"] += amp * (5.0 - 11.0 * math.sin(u))
+                ch["hyaw"] += -amp * 8.0 * math.cos(u - 0.5)
+                ch["hroll"] += amp * 7.0 * math.sin(u)
+            return extra
+
+        def struggle(t, ch):
+            u = tau * t / STRUGGLE
+            ch["yaw"] += 10.0 * math.sin(u)
+            ch["bx"] += 0.12 * math.sin(2 * u)
+            ch["neck1"] += -6.0 + 14.0 * math.sin(u)
+            ch["neck2"] += 6.0 + 14.0 * math.sin(u + 2.4)
+            ch["hyaw"] += 20.0 * math.sin(u + 0.8)
+            ch["hroll"] += 12.0 * math.sin(2 * u)
+
+        def clip(name, title, dur, extra, speed=None):
+            return CL.Clip(name, title, dur, [rest], lambda t: {}, extra, gait=self.ride(speed, dur) if speed else None)
+
+        return [clip("idle", "Покой", IDLE, idle),
+                clip("run", "Скользит", RUN * 1.2, move(RUN * 1.2, 1.0), self.move["run"]),
+                clip("walk", "Скользит медленно", WALK * 1.2, move(WALK * 1.2, 0.6), self.move["walk"]),
+                clip("struggle", "Сопротивление (втягивание в Ловибум)", STRUGGLE, struggle)]
+
     # ── клипы ──
     def gait(self, period, duty, v, h, phi):
         groups = {lb.group for lb in self.limbs.values()}
@@ -565,6 +767,8 @@ class RigCreature(CL.Creature):
         return lambda t, g=g: {n: CL.gait_target(lb, t, g) for n, lb in self.limbs.items()}
 
     def clips(self):
+        if self.move:
+            return self.slither_clips() if self.move["kind"] == "slither" else self.air_clips()
         rest = self.rest
         L = self.leg_len
         out = []
@@ -591,6 +795,7 @@ class RigCreature(CL.Creature):
             ch["pinch"] += 10.0 * bump(t, 1.6, 2.0)
             ch["wing"] += 4.0 * wave(t, IDLE, 2)
             ch["ant"] += 6.0 * wave(t, IDLE, 2, 0.6)
+            self.drift(t, IDLE, ch, 0.09, 0.0)
 
         hop = HOP.get(self.ID)
         out.append(CL.Clip("idle", "Покой", IDLE, [rest], lambda t: self.planted({}), idle_extra))
@@ -623,12 +828,17 @@ class RigCreature(CL.Creature):
             # крылья отведены и машут в такт шагам; rig.json "wing_run" — доля (створки жука лишь дребезжат)
             ch["wing"] += amp * float(self.rig.get("wing_run", 1.0)) * (12.0 + 8.0 * math.sin(2 * u))
             ch["ant"] += amp * (-14.0 + 6.0 * math.sin(2 * u + 1.5))  # усики отклонены назад, дрожат с запаздыванием
+            if self.ID in BIRD:
+                ch["peck"] += amp * 11.0 * math.sin(2 * u + 0.3)
+            self.drift(t, dur, ch, amp * 0.11, amp * 0.12, 2)
 
         if hop:
             out.append(self.hop("run", "Бег (заячий скачок)", hop["run"]))
             out.append(self.hop("walk", "Шаг (короткие прыжки)", hop["walk"]))
         else:
             a_run, h_run, k_phi = 0.26 * L, 0.28 * L, 1.0
+            if self.slide:
+                a_run, h_run = self.slide["step"] * L, self.slide["h"] * L
             for _ in range(16):  # шаг короче и ниже, пока каждая стопа достаёт до цели (сложенные лапы жабы: колено ≤ 130°)
                 v_run = 2 * a_run / (0.42 * RUN)
                 g = self.gait(RUN, 0.42, v_run, h_run, tuple(k_phi * a for a in PHI["run"]))
@@ -684,6 +894,7 @@ class RigCreature(CL.Creature):
             ch["pinch"] += 20.0 * (0.5 + 0.5 * math.sin(4 * u))
             ch["wing"] += 26.0 + 14.0 * math.sin(4 * u)  # хлопает крыльями
             ch["ant"] += 18.0 * math.sin(2 * u)
+            self.drift(t, STRUGGLE, ch, 0.14, 0.0, 2)
 
         def scrabble(t):  # заяц упирается передними и скребёт задними по очереди
             tg = self.planted({})

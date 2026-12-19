@@ -1363,7 +1363,7 @@ end
 -- жест — по частям скелета: суставы и детали есть у существа
 local gags = CaptureVfx.Gag
 local KINDS = { Cap = true, Water = true, Candy = true, Moves = true }
-local SHAPES = { Hold = true, Wave = true, Hops = true, Spin = true }
+local SHAPES = { Hold = true, Wave = true, Hops = true, Spin = true, Turn = true }
 -- жест частями (Moves) доигрывает на карточке и кончается до втягивания самой короткой ступени (Common): такт и
 -- карточка обычной ступени не растут (D82 п. 8: такт 0.15–0.3 с, обычная сцена ≤ 4.0 с)
 local window = math.huge
@@ -1405,7 +1405,16 @@ for itemId, g in gags do
 			local tag = ("%s: движение %d (%s)"):format(itemId, n, tostring(m.Motor))
 			check(rig ~= nil and rig.Parts[m.Motor] ~= nil, tag .. " — сустав есть")
 			check(SHAPES[m.Shape] == true, tag .. " — вид движения известен")
-			check(m.Axis ~= nil or m.Shift ~= nil, tag .. " — есть поворот или сдвиг")
+			check(
+				m.Axis ~= nil or m.Shift ~= nil or m.Grow ~= nil,
+				tag .. " — есть поворот, сдвиг или рост"
+			)
+			if m.Grow then
+				check(
+					m.Grow > 1 and m.Grow <= 1.5,
+					tag .. " — раздувается не больше чем в 1.5 раза"
+				)
+			end
 			check(
 				m.At >= 0 and m.Len > 0 and m.At + m.Len <= g.Time + 1e-6,
 				tag .. " — внутри времени жеста"
@@ -1417,6 +1426,10 @@ for itemId, g in gags do
 			if m.Shape == "Spin" then
 				-- ровное вращение, а не рывок: за кадр 1/30 с — не больше 60° (как ключ и диск в клипах)
 				check(m.Angle > 0 and m.Angle / 30 <= 60, tag .. " — раскрутка ≤ 60° за кадр")
+			elseif m.Shape == "Turn" then
+				-- целый оборот; самый быстрый шаг плавного хода — 1.5 среднего, за кадр 1/30 с — не больше 60°
+				check(math.abs(m.Angle) == 360, tag .. " — ровно один оборот")
+				check(360 / m.Len * 1.5 / 30 <= 60, tag .. " — оборот ≤ 60° за кадр")
 			elseif m.Axis then
 				check(
 					math.abs(m.Angle) <= (if m.Shape == "Hops" then 60 else 150),
@@ -1458,6 +1471,24 @@ for itemId, g in gags do
 						m.Like,
 						want:Dot(got)
 					)
+				)
+			end
+		end
+		for n, b in g.Lights or {} do
+			check(
+				rig ~= nil and rig.Parts[b.From] ~= nil and b.At >= 0 and b.At < g.Time and g.LightColor ~= nil,
+				("%s: вспышка %d из части %s — в жесте"):format(itemId, n, tostring(b.From))
+			)
+		end
+		if g.Glow then
+			check(
+				g.Glow.At >= 0 and g.Glow.At + g.Glow.Len <= g.Time + 1e-6 and g.Glow.To <= 4,
+				itemId .. ": разгорание свечения — внутри жеста, не ярче 4"
+			)
+			for _, name in g.Glow.Parts do
+				check(
+					rig ~= nil and rig.Parts[name] ~= nil,
+					("%s: светится часть %s"):format(itemId, name)
 				)
 			end
 		end

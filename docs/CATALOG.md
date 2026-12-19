@@ -266,3 +266,8 @@ Rare 1 130 (1 010–1 250), Epic 4 620 (4 100–5 200), Legendary 13 860 (12 700
 | Название | ID | Биом | Ступень | Доход | В игре |
 |---|---|---|---|---|---|
 | Canopy Jackalope | Z1CanopyJackalope | 1 | 1 | 13.7 | нет |
+| Bloomtail Peafowl | Z1BloomtailPeafowl | 1 | 1 | 13.7 | нет |
+| Daisywing Dragonfly | Z1DaisywingDragonfly | 1 | 1 | 13.7 | нет |
+| Glowring Amphisbaena | Z1GlowringAmphisbaena | 1 | 1 | 13.7 | нет |
+| Isleback Saur | Z1IslebackSaur | 1 | 1 | 13.7 | нет |
+| Glowpuff | Z1Glowpuff | 1 | 1 | 13.7 | нет |

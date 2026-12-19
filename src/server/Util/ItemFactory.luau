@@ -309,8 +309,15 @@ local function block(size: Vector3, color: string): Part
 end
 
 -- Существо из частей (D55) внутри корня root: у части — её меш (meshes[часть]) или блоки Part-версии; scale — масштаб
--- скелета (рост по редкости, D110; корень уже нужного размера). Возвращает число деталей.
-local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart }?, scale: number?): number
+-- скелета (рост по редкости, D110; корень уже нужного размера); stern — суровое лицо: у части может быть свой габарит
+-- меша (поле stern, брови шире). Возвращает число деталей.
+local function buildCreature(
+	root: Part,
+	rig: any,
+	meshes: { [string]: MeshPart }?,
+	scale: number?,
+	stern: boolean?
+): number
 	local k = scale or 1
 	-- низ живого существа — на низ корня, середина — по центру, лицо вперёд
 	local origin = FACE * CFrame.new(-rig.Center.X * k, -root.Size.Y / 2 - rig.Lift * k, -rig.Center.Z * k)
@@ -336,8 +343,9 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 		local joint: BasePart, offset: CFrame
 		if template then
 			-- меш D54: импорт ставит MeshPart в центр габарита меша части, повёрнутым на CreatureTurn
+			local box = if stern and spec.stern then spec.stern else spec
 			joint = template:Clone()
-			joint.Size = spec.size * k
+			joint.Size = box.size * k
 			joint.Anchored = false
 			joint.Massless = true
 			joint.CanCollide = false
@@ -348,7 +356,7 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 				joint.Transparency = spec.transparency
 				joint:SetAttribute("GlassTransparency", spec.transparency)
 			end
-			offset = CFrame.new(spec.center * k) * meshTurn
+			offset = CFrame.new(box.center * k) * meshTurn
 		else
 			local first = spec.blocks[1]
 			joint = block(first[2] * k, first[3])
@@ -505,7 +513,7 @@ local function create(itemId: string, rarity: string?, preview: boolean): Part
 		part.Size = def.size * scale
 		part.Transparency = 1
 		part.CastShadow = false
-		buildCreature(part, rig, creatureMeshes(face), scale)
+		buildCreature(part, rig, creatureMeshes(face), scale, face ~= itemId)
 	else
 		part.Shape = (Enum.PartType :: any)[def.shape] or Enum.PartType.Block
 		part.Size = def.size

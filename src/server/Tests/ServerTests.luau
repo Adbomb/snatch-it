@@ -10034,6 +10034,14 @@ test(
 -- Новые монстры зон D107 в игре (D110; проба — Дискорог) ─────────────────────────────────────────────────────────────────
 
 local ZONE_MONSTER = "Z1CanopyJackalope"
+local ZONE_MONSTERS = {
+	ZONE_MONSTER,
+	"Z1BloomtailPeafowl",
+	"Z1DaisywingDragonfly",
+	"Z1GlowringAmphisbaena",
+	"Z1IslebackSaur",
+	"Z1Glowpuff",
+}
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -10043,57 +10051,70 @@ end
 test(
 	"D110 рост и лицо: 2.5 / 3.5 / 5 / 6.5 по редкости, Легендарный на крыше — 12; суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
 	function()
-		local def = Items[ZONE_MONSTER]
-		for rarity, height in { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 6.5 } do
-			local roof = MonsterSize.Size(ZONE_MONSTER, rarity, true).Y
-			check(
-				math.abs(roof - (if rarity == "Legendary" then 12 else height)) < 0.01,
-				("%s: рост на крыше %.2f"):format(rarity, roof)
-			)
-			local part = ItemFactory.Create(ZONE_MONSTER, rarity)
-			local ok, err = pcall(function()
+		for _, kind in ZONE_MONSTERS do
+			local def = Items[kind]
+			-- широкий вид упирается в предел ширины и ниже положенного роста
+			local widest = GameConfig.MonsterSize.MaxWidth / math.max(def.size.X, def.size.Z) * def.size.Y
+			local function fit(height: number): number
+				return math.min(height, widest)
+			end
+			local visible = 0
+			for _, spec in (CreatureRigs :: any)[kind].Parts do
+				visible += if spec.hidden then 0 else 1
+			end
+			for rarity, height in { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 6.5 } do
+				local tag = kind .. " " .. rarity
+				local tall = fit(height)
+				local roof = MonsterSize.Size(kind, rarity, true).Y
 				check(
-					math.abs(part.Size.Y - height) < 0.01,
-					("%s: рост %.2f, нужен %g"):format(rarity, part.Size.Y, height)
+					math.abs(roof - fit(if rarity == "Legendary" then 12 else height)) < 0.01,
+					("%s: рост на крыше %.2f"):format(tag, roof)
 				)
-				check(
-					(part.Size - def.size * (height / def.size.Y)).Magnitude < 0.01,
-					rarity .. ": пропорции изменились"
-				)
-				check(
-					math.max(part.Size.X, part.Size.Z) <= GameConfig.MonsterSize.MaxWidth + 0.01,
-					rarity .. ": шире предела"
-				)
-				local look = ZONE_MONSTER
-					.. (if rarity == "Epic" or rarity == "Legendary" then "Stern" else "")
-					.. (if rarity == "Legendary" then "_Gold" else "")
-				local meshes, bottom = 0, math.huge
-				for _, d in part:GetDescendants() do
-					if d:IsA("MeshPart") then
-						meshes += 1
-						local face = d:FindFirstChildOfClass("SurfaceAppearance")
-						check(
-							face and face.Name == look,
-							("%s: карты %s, нужны %s"):format(
-								rarity,
-								if face then face.Name else "нет",
-								look
-							)
-						)
-						bottom = math.min(bottom, d.Position.Y - d.Size.Y / 2)
-					end
-				end
-				check(meshes == 11, ("%s: мешей %d из 11"):format(rarity, meshes))
-				check(
-					math.abs(bottom - (part.Position.Y - part.Size.Y / 2)) < 0.05 * height,
-					("%s: низ не на земле (%.2f)"):format(
-						rarity,
-						bottom - (part.Position.Y - part.Size.Y / 2)
+				local part = ItemFactory.Create(kind, rarity)
+				local ok, err = pcall(function()
+					check(
+						math.abs(part.Size.Y - tall) < 0.01,
+						("%s: рост %.2f, нужен %g"):format(tag, part.Size.Y, tall)
 					)
-				)
-			end)
-			part:Destroy()
-			check(ok, tostring(err))
+					check(
+						(part.Size - def.size * (tall / def.size.Y)).Magnitude < 0.01,
+						tag .. ": пропорции изменились"
+					)
+					check(
+						math.max(part.Size.X, part.Size.Z) <= GameConfig.MonsterSize.MaxWidth + 0.01,
+						tag .. ": шире предела"
+					)
+					local look = kind
+						.. (if rarity == "Epic" or rarity == "Legendary" then "Stern" else "")
+						.. (if rarity == "Legendary" then "_Gold" else "")
+					local meshes, bottom = 0, math.huge
+					for _, d in part:GetDescendants() do
+						if d:IsA("MeshPart") then
+							meshes += 1
+							local face = d:FindFirstChildOfClass("SurfaceAppearance")
+							check(
+								face and face.Name == look,
+								("%s: карты %s, нужны %s"):format(
+									tag,
+									if face then face.Name else "нет",
+									look
+								)
+							)
+							bottom = math.min(bottom, d.Position.Y - d.Size.Y / 2)
+						end
+					end
+					check(meshes == visible, ("%s: мешей %d из %d"):format(tag, meshes, visible))
+					check(
+						math.abs(bottom - (part.Position.Y - part.Size.Y / 2)) < 0.05 * tall,
+						("%s: низ не на земле (%.2f)"):format(
+							tag,
+							bottom - (part.Position.Y - part.Size.Y / 2)
+						)
+					)
+				end)
+				part:Destroy()
+				check(ok, tostring(err))
+			end
 		end
 		-- прежние монстры: один размер и одно лицо на все редкости
 		for _, rarity in { "Common", "Legendary" } do
@@ -10312,8 +10333,10 @@ test(
 	"D110 проба не в игре: новый вид не выпадает (перебор всей коллекции зоны 1), доход особи — по редкости, а не по виду",
 	function(A)
 		ensureDay()
-		local def = Items[ZONE_MONSTER]
-		check(def.noDrop == true and def.stage == 1 and def.boss == 1, "запись вида")
+		for _, kind in ZONE_MONSTERS do
+			local def = Items[kind]
+			check(def.noDrop == true and def.stage == 1 and def.boss == 1, "запись вида " .. kind)
+		end
 		local ok, err = pcall(function()
 			local tries = 36 -- в коллекции Свалки 30 видов: каждый — хотя бы раз
 			giveLovibums(A, 1, "Boom", tries + 1)
@@ -10322,7 +10345,7 @@ test(
 				onPad(A)
 				throwRolls(0.1, (i - 0.5) / tries, 0.9)
 				local id = throwOnce(A, 1, "Boom", false).itemId
-				check(id ~= ZONE_MONSTER, "новый вид выпал")
+				check(not table.find(ZONE_MONSTERS, id), "новый вид выпал: " .. id)
 				if not seen[id] then
 					seen[id] = true
 					kinds += 1

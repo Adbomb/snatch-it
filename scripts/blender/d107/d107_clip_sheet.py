@@ -106,7 +106,7 @@ for shot in SHOTS:
             D[n] = (D[p] if p in D else np.eye(4)) @ tr(piv[n]) @ matrix(frames[fi][i]) @ tr(-piv[n])
             if n in meshes:
                 meshes[n].matrix_world = Matrix(D[n].tolist())
-        path = os.path.join(OUT, "_one.png")
+        path = os.path.join(OUT, f"_one_{ID}.png")
         scene.render.filepath = path
         bpy.ops.render.render(write_still=True)
         img = bpy.data.images.load(path)
@@ -126,5 +126,5 @@ for shot in SHOTS:
     out.file_format = "PNG"
     out.save()
     print("лист", out.filepath_raw)
-os.remove(os.path.join(OUT, "_one.png"))
+os.remove(os.path.join(OUT, f"_one_{ID}.png"))
 print("DONE")

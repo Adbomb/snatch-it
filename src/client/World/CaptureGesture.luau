@@ -8,6 +8,8 @@
 -- дольше такта и карточки обычной ступени) — шаги в списке fx режиссёра живут при смене сцены; детали — в папке
 -- показа, её убирает конец показа.
 -- Near у движения — играет парная нога ближе к камере (L или R); Lights — вспышки на детали (D110, плоды Дискорога).
+-- Turn — ровный оборот (Ромашковая стрекоза), Grow — деталь раздувается вокруг своей середины (Светошар), Glow — разгорается
+-- свечение карты детали (EmissiveStrength).
 -- Добавка к позе поверх CaptureFx.Joints:Pose (Motor6D.Transform): голова — поворот вокруг вертикали мира, жест —
 -- вокруг оси «вправо» модели (оси переводятся в оси сустава). Брызги и батончик — Plastic (гэг-эффекты в модель не
 -- идут, MONSTER_PIPELINE §4). Числа: Config/Throw Show.Scene.Gesture (доли такта), Config/CaptureVfx.Gag (вид).
@@ -37,11 +39,13 @@ export type Gesture = {
 -- Рамка видимых деталей модели в осях её корня (D92 п. 2: кадр такта и карточки) — по суставам: деталь =
 -- деталь-родитель · C0 · Transform · добавка · C1⁻¹; сами детали не двигаются (позу читаем из Transform, их CFrame
 -- может отставать на кадр). add(сустав, рамка сустава до добавки) — добавка жеста к Transform; nil — поза как есть.
+-- grow(имя детали) — во сколько раз она раздута (Grow);
 -- points — сюда же складываются углы деталей (оси корня): по ним кадр проверяет, что жест не вылез.
 function CaptureGesture.Bounds(
 	model: Model,
 	add: ((Motor6D, CFrame) -> CFrame)?,
-	points: { Vector3 }?
+	points: { Vector3 }?,
+	grow: ((string) -> number)?
 ): (Vector3, Vector3)
 	local root = model.PrimaryPart
 	local base = if root then root.CFrame else model:GetPivot()
@@ -70,7 +74,7 @@ function CaptureGesture.Bounds(
 	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") and d ~= root and d.Transparency < 0.99 then
-			local cf, half = at(d, 0), d.Size / 2
+			local cf, half = at(d, 0), d.Size / 2 * (if grow then grow(d.Name) else 1)
 			for _, sx in { -1, 1 } do
 				for _, sy in { -1, 1 } do
 					for _, sz in { -1, 1 } do
@@ -468,6 +472,9 @@ local function moveAt(m: any, clock: number, spun: number): (number, number)
 	elseif m.Shape == "Wave" then
 		local e = envelope(m, clock)
 		return a * e * math.sin(2 * math.pi * m.Rate * (clock - m.At)), e
+	elseif m.Shape == "Turn" then -- полный оборот: после него деталь там же, где была
+		local u = (clock - m.At) / m.Len
+		return if u <= 0 or u >= 1 then 0 else a * smooth(u), 0
 	elseif m.Shape == "Hops" then
 		local u = clock - m.At
 		if u <= 0 or u >= m.Len then
@@ -481,6 +488,17 @@ local function moveAt(m: any, clock: number, spun: number): (number, number)
 	end
 	local e = envelope(m, clock) -- Hold
 	return a * e, e
+end
+
+-- Во сколько раз деталь name раздута сейчас (движения с Grow).
+local function growth(moves: { any }, name: string, clock: number, weight: number): number
+	local k = 1
+	for _, m in moves do
+		if m.Grow and m.Motor == name then
+			k *= 1 + (m.Grow - 1) * envelope(m, clock) * weight
+		end
+	end
+	return k
 end
 
 -- ── жест ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -514,6 +532,8 @@ function CaptureGesture.New(
 	local spilled: { [number]: boolean } = {} -- россыпи Bits, что уже вылетели
 	local flashed: { [number]: boolean } = {} -- вспышки Lights, что уже загорелись
 	local nearNames: { [string]: string } = {}
+	local grown: { [BasePart]: { size: Vector3, scale: number } } = {} -- раздутые детали: их размер до жеста
+	local lit: { { look: SurfaceAppearance, base: number } }? = nil -- карты, чьё свечение разгорается (Glow)
 
 	-- Сустав движения: у Near — парный (L или R) ближе к камере; сторона выбирается один раз.
 	local function motorName(m: any): string
@@ -655,6 +675,42 @@ function CaptureGesture.New(
 					motor.Transform = motor.Transform * move * rot
 				end
 			end
+			for _, m in moves do
+				local p = if m.Grow then part(m.Motor) else nil
+				if p then
+					local k = growth(moves :: any, m.Motor, clock, w)
+					local base = grown[p]
+					if not base and k ~= 1 then
+						base = { size = p.Size, scale = scale }
+						grown[p] = base
+					end
+					if base then
+						p.Size = base.size * (scale / base.scale) * k
+						if k == 1 then
+							grown[p] = nil
+						end
+					end
+				end
+			end
+			local glow = gag.Glow
+			if glow then
+				local looks = lit
+				if not looks then
+					looks = {}
+					lit = looks
+					for _, name in glow.Parts do
+						local from = part(name)
+						local look_ = from and from:FindFirstChildOfClass("SurfaceAppearance")
+						if look_ then
+							table.insert(looks :: any, { look = look_, base = (look_ :: any).EmissiveStrength })
+						end
+					end
+				end
+				local e = envelope(glow, clock) * w
+				for _, l in looks :: any do
+					l.look.EmissiveStrength = l.base + (math.max(glow.To, l.base) - l.base) * e
+				end
+			end
 			for i, p in gag.Puffs or {} do
 				if not puffed[i] and clock >= p.At then
 					puffed[i] = true
@@ -706,8 +762,8 @@ function CaptureGesture.New(
 	function self.Reach(_self: Gesture): { Vector3 }
 		local points: { Vector3 } = {}
 		CaptureGesture.Bounds(model, nil, points)
-		local function grow(add: (Motor6D, CFrame) -> CFrame)
-			CaptureGesture.Bounds(model, add, points)
+		local function grow(add: (Motor6D, CFrame) -> CFrame, swell: ((string) -> number)?)
+			CaptureGesture.Bounds(model, add, points, swell)
 		end
 		local scale = model:GetScale()
 		if moves then
@@ -730,6 +786,8 @@ function CaptureGesture.New(
 						end
 					end
 					return extra
+				end, function(name: string): number
+					return growth(moves :: any, name, c, 1)
 				end)
 			end
 		elseif gag and gag.Motor then
