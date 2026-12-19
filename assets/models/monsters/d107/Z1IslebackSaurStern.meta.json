@@ -1,19 +1,21 @@
 {
  "id": "Z1IslebackSaurStern",
- "slug": "z1_saur",
+ "slug": "z1_saur_boss",
  "face": "stern",
- "made_by": "scripts/blender/d107/d107_export.py",
- "tris": 6348,
- "tris_before": 6348,
- "reduce": "без упрощения",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 4784,
  "budget": 6500,
- "scale": 0.31966,
+ "scale": 0.79867,
  "height": 5.0,
  "size_blender": [
-  7.763,
-  20.97,
-  15.642
+  2.975,
+  8.622,
+  6.26
  ],
+ "uv": {
+  "uv_fill": 0.587,
+  "texels_per_stud": 53.793
+ },
  "glow": true,
  "maps": [
   "color",
@@ -24,27 +26,23 @@
  ],
  "parts": [
   "Body",
-  "Tail",
-  "ThighL",
-  "ThighR",
-  "ArmUpperL",
-  "ArmUpperR",
   "Neck",
+  "Tail1",
+  "ThighL",
+  "UpperFL",
+  "ThighR",
+  "UpperFR",
   "Isle1",
   "Isle2",
   "Isle3",
   "Isle4",
   "Isle5",
+  "Head",
   "Tail2",
   "ShinL",
+  "LowerFL",
   "ShinR",
-  "ArmLowerL",
-  "ArmLowerR",
-  "Head",
-  "FootL",
-  "FootR",
-  "FistL",
-  "FistR"
+  "LowerFR"
  ],
  "warnings": [],
  "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"

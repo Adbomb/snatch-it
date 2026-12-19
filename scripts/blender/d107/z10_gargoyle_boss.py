@@ -28,10 +28,10 @@ SIDES = (("L", 1), ("R", -1))
 
 def colors(a):
     for key, code, rings in (
-            ("stone", "6A687E", 1), ("stoneL", "77748B", 1), ("stoneT", "8C899F", 0), ("stoneD", "4F4D61", 1), ("stoneS", "3C3A4A", 0), ("seam", "262431", 0),
-            ("plume", "98949F", 0), ("plumeL", "ACA9B1", 0), ("plumeD", "7F7A87", 0), ("disc", "E0DAD2", 0), ("discD", "B8B2AE", 0), ("beak", "A9A5A6", 0), ("beakL", "CFCAC6", 0),
-            ("claw", "C2BEC8", 0), ("memb", "CF3F62", 0), ("membD", "A42D50", 0), ("membL", "E8607C", 0), ("spear", "9A9CA8", 0), ("spearL", "C0C2CC", 0),
-            ("perch", "5C5F69", 0), ("perchL", "696C77", 0), ("perchD", "494C57", 0), ("pseam", "26272D", 0),
+            ("stone", "6D6B7C", 1), ("stoneL", "7A7889", 1), ("stoneT", "8F8C9D", 0), ("stoneD", "51505F", 1), ("stoneS", "3C3A47", 0), ("seam", "262431", 0),
+            ("plume", "98949F", 0), ("plumeL", "ACA9B1", 0), ("plumeD", "7F7B87", 0), ("disc", "E6E0D7", 0), ("discD", "BDB7B2", 0), ("beak", "A9A5A6", 0), ("beakL", "CFCAC6", 0),
+            ("claw", "C6C2CB", 0), ("memb", "CF3F62", 0), ("membD", "A42D50", 0), ("membL", "E8607C", 0), ("spear", "9C9EA9", 0), ("spearL", "C4C6CF", 0),
+            ("perch", "62646C", 0), ("perchL", "70727A", 0), ("perchD", "4E5058", 0), ("pseam", "26272D", 0),
             ("socket", "2A2036", 0), ("iris", "FFBE1A", 0), ("irisL", "FFF05E", 0), ("pupil", "1E1626", 0), ("glint", "FFFFFF", 0)):
         a.paint(key, code, rings=bool(rings))
 

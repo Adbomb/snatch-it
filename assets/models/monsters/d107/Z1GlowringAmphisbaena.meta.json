@@ -1,19 +1,21 @@
 {
  "id": "Z1GlowringAmphisbaena",
- "slug": "z1_amphisbaena",
+ "slug": "z1_amphisbaena_boss",
  "face": "kind",
- "made_by": "scripts/blender/d107/d107_export.py",
- "tris": 6144,
- "tris_before": 6144,
- "reduce": "без упрощения",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6472,
  "budget": 6500,
- "scale": 0.25497,
+ "scale": 0.82649,
  "height": 5.0,
  "size_blender": [
-  16.283,
-  20.286,
-  19.61
+  4.87,
+  6.221,
+  6.05
  ],
+ "uv": {
+  "uv_fill": 0.488,
+  "texels_per_stud": 39.81
+ },
  "glow": true,
  "maps": [
   "color",

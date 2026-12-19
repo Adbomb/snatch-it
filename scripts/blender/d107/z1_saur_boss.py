@@ -328,10 +328,10 @@ FLOAT = {"Isle1", "Isle2", "Isle3", "Isle4", "Isle5"}  # парят над сп�
 RIG = {"Body": (V(0, 1030, 840), "Root", "body", "spine"), "Neck": (V(0, 868, 785), "Body", "head", "neck"), "Head": (V(0, 762, 705), "Neck", "head", "neck"),
        "Tail1": (V(0, 1178, 820), "Body", "tail", "tail"), "Tail2": (V(0, 1310, 815), "Tail1", "tail", "tail")}
 for _s, _n in ((1, "L"), (-1, "R")):
-    RIG["Thigh" + _n] = (V(_s * 105, 1080, 830), "Body", "leg", "leg")
-    RIG["Shin" + _n] = (V(_s * 100, 1075, 980), "Thigh" + _n, "leg", "leg")
-    RIG["UpperF" + _n] = (V(_s * 95, 880, 845), "Body", "leg", "leg")
-    RIG["LowerF" + _n] = (V(_s * 95, 895, 912), "UpperF" + _n, "leg", "leg")
+    RIG["Thigh" + _n] = (V(_s * 105, 1080, 830), "Body", "leg", "hip")
+    RIG["Shin" + _n] = (V(_s * 100, 1075, 980), "Thigh" + _n, "leg", "knee")
+    RIG["UpperF" + _n] = (V(_s * 95, 880, 845), "Body", "leg", "hip")
+    RIG["LowerF" + _n] = (V(_s * 95, 895, 912), "UpperF" + _n, "leg", "knee")
 for _n, _y, _z in (("Isle1", 902, 610), ("Isle2", 1031, 590), ("Isle3", 1165, 640), ("Isle4", 1261, 690), ("Isle5", 1338, 725)):
     RIG[_n] = (V(0, _y, _z - LIFT), "Body", "body", "spine")
 BEND = {}

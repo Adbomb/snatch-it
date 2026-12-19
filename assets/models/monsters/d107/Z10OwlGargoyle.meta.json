@@ -1,19 +1,21 @@
 {
  "id": "Z10OwlGargoyle",
- "slug": "z10_gargoyle",
+ "slug": "z10_gargoyle_boss",
  "face": "kind",
- "made_by": "scripts/blender/d107/d107_export.py",
- "tris": 6438,
- "tris_before": 6438,
- "reduce": "без упрощения",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 3236,
  "budget": 6500,
- "scale": 0.25688,
+ "scale": 0.94501,
  "height": 5.0,
  "size_blender": [
-  17.86,
-  17.9,
-  19.464
+  4.777,
+  4.709,
+  5.291
  ],
+ "uv": {
+  "uv_fill": 0.571,
+  "texels_per_stud": 50.655
+ },
  "glow": true,
  "maps": [
   "color",
@@ -25,24 +27,21 @@
  "parts": [
   "Body",
   "Perch",
+  "Head",
+  "Tail",
   "UpperFL",
-  "UpperFR",
   "ThighBL",
+  "UpperFR",
   "ThighBR",
-  "Neck",
   "WingL",
   "WingR",
-  "Tail",
-  "LowerFL",
-  "LowerFR",
-  "ShinBL",
-  "ShinBR",
-  "Head",
   "Tail2",
-  "PawFL",
-  "PawFR",
+  "LowerFL",
   "FootBL",
-  "FootBR"
+  "LowerFR",
+  "FootBR",
+  "PawFL",
+  "PawFR"
  ],
  "warnings": [],
  "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"

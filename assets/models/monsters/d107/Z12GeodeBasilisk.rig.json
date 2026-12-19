@@ -3,27 +3,31 @@
  "name_ru": "Геодовый василиск",
  "rarity": "Common/Rare",
  "set": "d107",
- "module": "scripts/blender/d107/z12_basilisk.py",
- "made_by": "scripts/blender/d107/d107_export.py",
+ "module": "scripts/blender/d107/z12_basilisk_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
  "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
  "root": "Root",
  "order": [
   "Root",
   "Body",
+  "Neck",
+  "Ridge",
   "Tail",
   "UpperFL",
-  "UpperFR",
   "ThighBL",
+  "UpperFR",
   "ThighBR",
-  "Neck",
-  "LowerFL",
-  "LowerFR",
-  "ShinBL",
-  "ShinBR",
   "Head",
+  "Tail2",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "Crown",
+  "Tail3",
   "PawFL",
-  "PawFR",
   "FootBL",
+  "PawFR",
   "FootBR"
  ],
  "parts": {
@@ -42,21 +46,21 @@
    "parent": "Root",
    "pivot": [
     0.0,
-    2.1456,
-    -0.1625
+    2.2004,
+    -0.305
    ],
    "center": [
     0.0,
-    0.5527,
-    -0.0618
+    0.1199,
+    0.2941
    ],
    "size": [
-    1.9506,
-    2.6008,
-    3.6476
+    1.9586,
+    2.2222,
+    3.3116
    ],
    "role": "body",
-   "pivot_from": "turnaround_blockout",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "spine",
    "limit_deg": [
     -15,
@@ -64,155 +68,25 @@
    ],
    "mesh": "Art_Z12GeodeBasilisk_Body"
   },
-  "Tail": {
-   "parent": "Body",
-   "pivot": [
-    0.0,
-    2.0156,
-    -1.6255
-   ],
-   "center": [
-    0.8921,
-    -0.8025,
-    -0.7245
-   ],
-   "size": [
-    2.7579,
-    2.3945,
-    2.0511
-   ],
-   "role": "tail",
-   "pivot_from": "turnaround_blockout",
-   "limit": "tail",
-   "limit_deg": [
-    -35,
-    35
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_Tail"
-  },
-  "UpperFL": {
-   "parent": "Body",
-   "pivot": [
-    1.1053,
-    2.0481,
-    0.9753
-   ],
-   "center": [
-    0.3937,
-    -0.2387,
-    -0.1554
-   ],
-   "size": [
-    1.3073,
-    1.4529,
-    1.2537
-   ],
-   "role": "leg",
-   "pivot_from": "turnaround_blockout",
-   "limit": "hip",
-   "limit_deg": [
-    -50,
-    60
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_UpperFL"
-  },
-  "UpperFR": {
-   "parent": "Body",
-   "pivot": [
-    -1.1053,
-    2.0481,
-    0.9753
-   ],
-   "center": [
-    -0.3937,
-    -0.2374,
-    -0.2344
-   ],
-   "size": [
-    1.3073,
-    1.4503,
-    1.4116
-   ],
-   "role": "leg",
-   "pivot_from": "turnaround_blockout",
-   "limit": "hip",
-   "limit_deg": [
-    -50,
-    60
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_UpperFR"
-  },
-  "ThighBL": {
-   "parent": "Body",
-   "pivot": [
-    1.0403,
-    1.9506,
-    -1.1704
-   ],
-   "center": [
-    0.2977,
-    -0.2275,
-    0.3414
-   ],
-   "size": [
-    1.0802,
-    1.3223,
-    1.3134
-   ],
-   "role": "leg",
-   "pivot_from": "turnaround_blockout",
-   "limit": "hip",
-   "limit_deg": [
-    -50,
-    60
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_ThighBL"
-  },
-  "ThighBR": {
-   "parent": "Body",
-   "pivot": [
-    -1.0403,
-    1.9506,
-    -1.1704
-   ],
-   "center": [
-    -0.2926,
-    -0.2275,
-    0.5202
-   ],
-   "size": [
-    1.142,
-    1.4049,
-    1.5692
-   ],
-   "role": "leg",
-   "pivot_from": "turnaround_blockout",
-   "limit": "hip",
-   "limit_deg": [
-    -50,
-    60
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_ThighBR"
-  },
   "Neck": {
    "parent": "Body",
    "pivot": [
     0.0,
-    2.4707,
-    0.9753
+    2.963,
+    0.8279
    ],
    "center": [
     0.0,
-    0.4226,
-    0.6014
+    0.1416,
+    0.817
    ],
    "size": [
-    1.4954,
-    1.6591,
-    1.8585
+    1.2876,
+    1.9173,
+    1.939
    ],
    "role": "head",
-   "pivot_from": "turnaround_blockout",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "neck",
    "limit_deg": [
     -30,
@@ -220,25 +94,224 @@
    ],
    "mesh": "Art_Z12GeodeBasilisk_Neck"
   },
+  "Ridge": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.854,
+    -0.4139
+   ],
+   "center": [
+    0.0,
+    0.4339,
+    -0.0422
+   ],
+   "size": [
+    1.1892,
+    1.3327,
+    2.1416
+   ],
+   "role": "sway",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z12GeodeBasilisk_Ridge"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.0261,
+    -1.4815
+   ],
+   "center": [
+    0.0,
+    -0.233,
+    -0.555
+   ],
+   "size": [
+    1.0676,
+    1.8387,
+    1.9866
+   ],
+   "role": "sway",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z12GeodeBasilisk_Tail"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.9586,
+    2.3094,
+    0.6754
+   ],
+   "center": [
+    0.1974,
+    -0.3432,
+    0.0272
+   ],
+   "size": [
+    0.787,
+    1.2745,
+    1.0131
+   ],
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.7625,
+    1.9826,
+    -1.2418
+   ],
+   "center": [
+    0.0654,
+    -0.2833,
+    0.109
+   ],
+   "size": [
+    0.7843,
+    1.2201,
+    1.1329
+   ],
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.9586,
+    2.3094,
+    0.6754
+   ],
+   "center": [
+    -0.1974,
+    -0.3432,
+    0.0272
+   ],
+   "size": [
+    0.787,
+    1.2745,
+    1.0131
+   ],
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7625,
+    1.9826,
+    -1.2418
+   ],
+   "center": [
+    -0.0654,
+    -0.2833,
+    0.109
+   ],
+   "size": [
+    0.7843,
+    1.2201,
+    1.1329
+   ],
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_ThighBR"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.6166,
+    1.7429
+   ],
+   "center": [
+    0.0,
+    0.0054,
+    0.8072
+   ],
+   "size": [
+    1.6424,
+    1.1438,
+    1.658
+   ],
+   "role": "head",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_Head"
+  },
+  "Tail2": {
+   "parent": "Tail",
+   "pivot": [
+    0.0218,
+    1.1111,
+    -2.7887
+   ],
+   "center": [
+    0.1151,
+    -0.3904,
+    -0.0549
+   ],
+   "size": [
+    1.0877,
+    1.1098,
+    0.9576
+   ],
+   "role": "sway",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z12GeodeBasilisk_Tail2"
+  },
   "LowerFL": {
    "parent": "UpperFL",
    "pivot": [
-    1.788,
-    1.4629,
-    0.5202
+    1.22,
+    1.3943,
+    0.5447
    ],
    "center": [
-    -0.195,
-    -0.4876,
-    0.4388
+    0.1024,
+    -0.4357,
+    0.145
    ],
    "size": [
-    1.0209,
-    1.5676,
-    1.4388
+    0.8845,
+    1.2636,
+    1.2262
    ],
    "role": "leg",
-   "pivot_from": "turnaround_blockout",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "knee",
    "limit_deg": [
     0,
@@ -247,52 +320,25 @@
    "mesh": "Art_Z12GeodeBasilisk_LowerFL",
    "bend": "back"
   },
-  "LowerFR": {
-   "parent": "UpperFR",
-   "pivot": [
-    -1.788,
-    1.4629,
-    0.3576
-   ],
-   "center": [
-    0.195,
-    -0.4876,
-    0.3089
-   ],
-   "size": [
-    1.0119,
-    1.5466,
-    1.2495
-   ],
-   "role": "leg",
-   "pivot_from": "turnaround_blockout",
-   "limit": "knee",
-   "limit_deg": [
-    0,
-    130
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_LowerFR",
-   "bend": "back"
-  },
   "ShinBL": {
    "parent": "ThighBL",
    "pivot": [
-    1.6255,
-    1.4304,
-    -0.4876
+    0.915,
+    1.1547,
+    -1.1765
    ],
    "center": [
-    -0.1463,
-    -0.4957,
-    -0.4551
+    -0.0218,
+    -0.2724,
+    0.0382
    ],
    "size": [
-    0.9072,
-    1.4517,
-    1.4001
+    0.6101,
+    0.7625,
+    1.1003
    ],
    "role": "leg",
-   "pivot_from": "turnaround_blockout",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "knee",
    "limit_deg": [
     0,
@@ -301,25 +347,52 @@
    "mesh": "Art_Z12GeodeBasilisk_ShinBL",
    "bend": "forward"
   },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.22,
+    1.3943,
+    0.5447
+   ],
+   "center": [
+    -0.1024,
+    -0.4357,
+    0.145
+   ],
+   "size": [
+    0.8845,
+    1.2636,
+    1.2262
+   ],
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_LowerFR",
+   "bend": "back"
+  },
   "ShinBR": {
    "parent": "ThighBR",
    "pivot": [
-    -1.6255,
-    1.4304,
-    -0.13
+    -0.915,
+    1.1547,
+    -1.1765
    ],
    "center": [
-    0.1463,
-    -0.4957,
-    -0.4226
+    0.0218,
+    -0.2724,
+    0.0382
    ],
    "size": [
-    0.9056,
-    1.4491,
-    1.3539
+    0.6101,
+    0.7625,
+    1.1003
    ],
    "role": "leg",
-   "pivot_from": "turnaround_blockout",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "knee",
    "limit_deg": [
     0,
@@ -328,51 +401,71 @@
    "mesh": "Art_Z12GeodeBasilisk_ShinBR",
    "bend": "forward"
   },
-  "Head": {
-   "parent": "Neck",
+  "Crown": {
+   "parent": "Head",
    "pivot": [
     0.0,
-    3.3322,
-    2.1456
+    4.0741,
+    1.9826
    ],
    "center": [
     0.0,
-    0.6909,
-    0.7153
+    0.1739,
+    0.0089
    ],
    "size": [
-    1.8206,
-    1.9668,
-    2.0156
+    1.7986,
+    1.5259,
+    1.4728
    ],
-   "role": "head",
-   "pivot_from": "turnaround_blockout",
-   "limit": "neck",
-   "limit_deg": [
-    -30,
-    30
+   "role": "sway",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z12GeodeBasilisk_Crown"
+  },
+  "Tail3": {
+   "parent": "Tail2",
+   "pivot": [
+    0.4357,
+    0.3268,
+    -2.7451
    ],
-   "mesh": "Art_Z12GeodeBasilisk_Head"
+   "center": [
+    0.6586,
+    -0.0461,
+    0.5437
+   ],
+   "size": [
+    1.6597,
+    0.528,
+    1.4628
+   ],
+   "role": "sway",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z12GeodeBasilisk_Tail3"
   },
   "PawFL": {
    "parent": "LowerFL",
    "pivot": [
-    1.3979,
-    0.4389,
-    1.3979
+    1.22,
+    0.4793,
+    0.9586
    ],
    "center": [
-    -0.0975,
-    -0.2244,
-    0.3964
+    -0.0435,
+    -0.1906,
+    0.2397
    ],
    "size": [
-    1.0262,
-    0.4161,
-    0.9878
+    1.1547,
+    0.5555,
+    1.0457
    ],
-   "role": "paw",
-   "pivot_from": "turnaround_blockout",
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "ankle",
    "limit_deg": [
     -40,
@@ -380,51 +473,25 @@
    ],
    "mesh": "Art_Z12GeodeBasilisk_PawFL"
   },
-  "PawFR": {
-   "parent": "LowerFR",
-   "pivot": [
-    -1.3979,
-    0.4389,
-    0.9753
-   ],
-   "center": [
-    0.0975,
-    -0.2244,
-    0.3964
-   ],
-   "size": [
-    1.0262,
-    0.4161,
-    0.9878
-   ],
-   "role": "paw",
-   "pivot_from": "turnaround_blockout",
-   "limit": "ankle",
-   "limit_deg": [
-    -40,
-    40
-   ],
-   "mesh": "Art_Z12GeodeBasilisk_PawFR"
-  },
   "FootBL": {
    "parent": "ShinBL",
    "pivot": [
-    1.3329,
-    0.4389,
-    -1.3979
+    0.8715,
+    0.5229,
+    -1.4161
    ],
    "center": [
-    -0.0325,
-    -0.2406,
-    0.3636
+    -0.0001,
+    -0.2343,
+    0.2832
    ],
    "size": [
-    1.0484,
-    0.3836,
-    1.0849
+    0.8061,
+    0.5555,
+    1.1112
    ],
-   "role": "paw",
-   "pivot_from": "turnaround_blockout",
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "ankle",
    "limit_deg": [
     -40,
@@ -432,25 +499,51 @@
    ],
    "mesh": "Art_Z12GeodeBasilisk_FootBL"
   },
+  "PawFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.22,
+    0.4793,
+    0.9586
+   ],
+   "center": [
+    0.0435,
+    -0.1906,
+    0.2397
+   ],
+   "size": [
+    1.1547,
+    0.5555,
+    1.0457
+   ],
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12GeodeBasilisk_PawFR"
+  },
   "FootBR": {
    "parent": "ShinBR",
    "pivot": [
-    -1.3329,
-    0.4389,
-    -0.9753
+    -0.8715,
+    0.5229,
+    -1.4161
    ],
    "center": [
-    0.0325,
-    -0.2406,
-    0.3637
+    0.0001,
+    -0.2343,
+    0.2832
    ],
    "size": [
-    1.0484,
-    0.3836,
-    1.085
+    0.8061,
+    0.5555,
+    1.1112
    ],
-   "role": "paw",
-   "pivot_from": "turnaround_blockout",
+   "role": "leg",
+   "pivot_from": "z12_basilisk_boss",
    "limit": "ankle",
    "limit_deg": [
     -40,
@@ -499,24 +592,28 @@
  },
  "height": 5.0,
  "tris": {
-  "total": 5316,
+  "total": 4667,
   "by_part": {
-   "Body": 1204,
-   "Tail": 756,
-   "UpperFL": 112,
-   "UpperFR": 112,
-   "ThighBL": 156,
-   "ThighBR": 156,
-   "Neck": 444,
+   "Body": 666,
+   "Neck": 300,
+   "Ridge": 702,
+   "Tail": 275,
+   "UpperFL": 104,
+   "ThighBL": 127,
+   "UpperFR": 104,
+   "ThighBR": 124,
+   "Head": 406,
+   "Tail2": 63,
    "LowerFL": 162,
-   "LowerFR": 162,
-   "ShinBL": 128,
-   "ShinBR": 128,
-   "Head": 820,
-   "PawFL": 244,
-   "PawFR": 244,
-   "FootBL": 244,
-   "FootBR": 244
+   "ShinBL": 28,
+   "LowerFR": 161,
+   "ShinBR": 28,
+   "Crown": 836,
+   "Tail3": 69,
+   "PawFL": 144,
+   "FootBL": 112,
+   "PawFR": 144,
+   "FootBR": 112
   }
  },
  "maps": {
@@ -530,13 +627,13 @@
   "part": "Head",
   "position": [
    0.0,
-   3.7228,
-   2.9978
+   3.8126,
+   2.4837
   ],
   "offset": [
    0.0,
-   0.3905,
-   0.8521
+   0.1961,
+   0.7407
   ],
   "pitch_deg": -15.0,
   "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"

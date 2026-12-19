@@ -31,7 +31,7 @@ def colors(a):
     for key, code, rings in (
             ("blue", "1B74C4", 1), ("blueL", "35A0EA", 0), ("blueM", "1F86D6", 0), ("blueD", "12529A", 0), ("navy", "0C3470", 0),
             ("teal", "1FB8B4", 1), ("tealL", "45E0D0", 0), ("tealD", "148A9C", 0), ("headB", "1E9AC2", 0), ("headL", "3CC8E0", 0), ("headD", "17659C", 0),
-            ("white", "FBFCFF", 0), ("whiteM", "E0E8F3", 0), ("whiteS", "C2CFE2", 0), ("whiteD", "98AAC8", 0), ("ice", "D6F4FF", 0),
+            ("white", "E4E8EF", 0), ("whiteM", "D2DCEA", 0), ("whiteS", "C2CFE2", 0), ("whiteD", "98AAC8", 0), ("ice", "D6F4FF", 0),
             ("leaf", "3A9A2E", 0), ("leafL", "66C034", 0), ("leafD", "2A7F30", 0), ("stem", "64C23A", 0), ("cov", "5CB434", 1), ("covL", "86D242", 0), ("covD", "3C9A30", 0),
             ("pink", "F23E8A", 0), ("pinkD", "B31C60", 0), ("pinkL", "FF86AC", 0), ("cream", "FFF1B8", 0),
             ("beak", "D9E1EC", 0), ("beakS", "AAB8CA", 0), ("beakD", "66768E", 0), ("leg", "A9B9CA", 0), ("legL", "CBD8E4", 0), ("legD", "75869C", 0), ("claw", "525C74", 0),

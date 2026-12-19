@@ -31,7 +31,7 @@ def colors(a):
             ("body", "41A9E2", 1), ("bodyL", "8ED8F8", 1), ("bodyT", "B8EBFF", 0), ("bodyD", "2A7BBB", 0), ("navy", "1E5490", 0),
             ("tail", "3A9BD8", 1), ("tailT", "74CBF2", 0), ("band", "F2FBFF", 0), ("bandS", "BCD8EA", 0),
             ("face", "A4E2FA", 0), ("faceD", "5FB4DE", 0), ("leg", "4AAFE4", 0), ("legT", "86D4F6", 0), ("legD", "2C7CBA", 0), ("foot", "D4F0FC", 0),
-            ("wing", "FFFFFF", 0), ("wingE", "D2E4F2", 0), ("wingS", "BFD6EA", 0), ("vein", "FFC83C", 0), ("veinL", "FFE27A", 0),
+            ("wing", "E0E4E9", 0), ("wingE", "B9D0E4", 0), ("wingS", "9DBDDA", 0), ("vein", "FFC83C", 0), ("veinL", "FFE27A", 0),
             ("core", "FFC22E", 0), ("coreL", "FFE26A", 0), ("coreT", "FFF7C4", 0),
             ("socket", "161C30", 0), ("eyeD", "F08C14", 0), ("eye", "FFC61E", 0), ("eyeL", "FFEC80", 0), ("pupil", "0C0E18", 0), ("glint", "FFFFFF", 0)):
         a.paint(key, code, rings=bool(rings))

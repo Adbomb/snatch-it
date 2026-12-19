@@ -1,19 +1,21 @@
 {
  "id": "Z8CloudWhaleStern",
- "slug": "z8_whale",
+ "slug": "z8_whale_boss",
  "face": "stern",
- "made_by": "scripts/blender/d107/d107_export.py",
- "tris": 5704,
- "tris_before": 5704,
- "reduce": "без упрощения",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 4095,
  "budget": 6500,
- "scale": 0.37007,
+ "scale": 1.075,
  "height": 5.0,
  "size_blender": [
-  19.136,
-  24.01,
-  13.511
+  4.307,
+  6.439,
+  4.651
  ],
+ "uv": {
+  "uv_fill": 0.578,
+  "texels_per_stud": 52.98
+ },
  "glow": true,
  "maps": [
   "color",
@@ -30,7 +32,7 @@
   "FinR",
   "Cloud",
   "Rod",
-  "Tail2",
+  "Fluke",
   "Lantern"
  ],
  "warnings": [],

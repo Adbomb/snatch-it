@@ -29,8 +29,8 @@ SIDES = (("L", 1), ("R", -1))
 
 def colors(a):
     for key, code, rings in (
-            ("stone", "968573", 1), ("stoneL", "A69685", 1), ("stoneT", "BEAE9A", 0), ("stoneD", "6B6058", 1), ("stoneS", "4A423D", 0), ("seam", "2C2724", 0),
-            ("belly", "A38D78", 0), ("bellyL", "B7A38D", 0), ("bellyD", "857263", 0), ("claw", "D8CCBA", 0),
+            ("stone", "948779", 1), ("stoneL", "A4988B", 1), ("stoneT", "BCB0A0", 0), ("stoneD", "6B6159", 1), ("stoneS", "4A433E", 0), ("seam", "2C2724", 0),
+            ("belly", "A3907E", 0), ("bellyL", "B7A693", 0), ("bellyD", "857566", 0), ("claw", "DCD2C4", 0),
             ("amber", "FA7714", 0), ("amberL", "FFAF2A", 0), ("amberT", "FFCE62", 0), ("amberD", "EE4F14", 0), ("vein", "FFC936", 0), ("veinR", "E8590F", 0),
             ("socket", "33201A", 0), ("iris", "FF9A1C", 0), ("irisL", "FFE566", 0), ("pupil", "2A1410", 0), ("glint", "FFFFFF", 0)):
         a.paint(key, code, rings=bool(rings))

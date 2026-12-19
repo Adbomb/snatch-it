@@ -33,7 +33,7 @@ GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, 
 GOLD_TINT = [1, 0.93, 0.8]
 # Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
 # Белый пишется явно: убранное из файла свойство Rojo в открытом месте не сбрасывает.
-GOLD_SHINE = {"Z2CactusHippo"}
+GOLD_SHINE = {"Z2CactusHippo", "Z2SolarScarab"}
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
 

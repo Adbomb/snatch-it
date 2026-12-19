@@ -1,0 +1,407 @@
+{
+ "id": "Z1CanopyJackalopeStern",
+ "name_ru": "Дискорог (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z1_jackalope_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Tail",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.2606,
+    -0.2833
+   ],
+   "center": [
+    0.0005,
+    0.0461,
+    0.1833
+   ],
+   "size": [
+    1.5568,
+    2.1317,
+    2.8169
+   ],
+   "role": "body",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_Body"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    0.7224,
+    -1.4731
+   ],
+   "center": [
+    0.0,
+    0.0318,
+    -0.216
+   ],
+   "size": [
+    0.6912,
+    0.8145,
+    0.602
+   ],
+   "role": "tail",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_Tail"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.1813,
+    0.4958
+   ],
+   "center": [
+    0.0,
+    1.2791,
+    0.3272
+   ],
+   "size": [
+    4.0284,
+    3.0793,
+    2.1841
+   ],
+   "role": "head",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.5666,
+    1.5156,
+    0.4533
+   ],
+   "center": [
+    -0.0283,
+    -0.2451,
+    -0.0185
+   ],
+   "size": [
+    0.5949,
+    0.983,
+    0.6431
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.8215,
+    0.9773,
+    -0.7649
+   ],
+   "center": [
+    0.0142,
+    -0.0778,
+    0.0227
+   ],
+   "size": [
+    0.5382,
+    1.0453,
+    1.1728
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.5666,
+    1.5156,
+    0.4533
+   ],
+   "center": [
+    0.0283,
+    -0.2451,
+    -0.0185
+   ],
+   "size": [
+    0.5949,
+    0.983,
+    0.6431
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.8215,
+    0.9773,
+    -0.7649
+   ],
+   "center": [
+    -0.0142,
+    -0.0778,
+    0.0227
+   ],
+   "size": [
+    0.5382,
+    1.0453,
+    1.1728
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_ThighBR"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.4391,
+    0.864,
+    0.4533
+   ],
+   "center": [
+    0.0,
+    -0.4037,
+    0.2591
+   ],
+   "size": [
+    0.442,
+    0.9207,
+    0.9433
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.8499,
+    0.4816,
+    -0.8499
+   ],
+   "center": [
+    0.0325,
+    -0.2054,
+    0.3272
+   ],
+   "size": [
+    0.4617,
+    0.5524,
+    1.3456
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.4391,
+    0.864,
+    0.4533
+   ],
+   "center": [
+    0.0,
+    -0.4037,
+    0.2591
+   ],
+   "size": [
+    0.442,
+    0.9207,
+    0.9433
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.8499,
+    0.4816,
+    -0.8499
+   ],
+   "center": [
+    -0.0325,
+    -0.2054,
+    0.3272
+   ],
+   "size": [
+    0.4617,
+    0.5524,
+    1.3456
+   ],
+   "role": "leg",
+   "pivot_from": "z1_jackalope_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1CanopyJackalopeStern_ShinBR",
+   "bend": "forward"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6120,
+  "by_part": {
+   "Body": 910,
+   "Tail": 124,
+   "Head": 3982,
+   "UpperFL": 80,
+   "ThighBL": 276,
+   "UpperFR": 80,
+   "ThighBR": 276,
+   "LowerFL": 118,
+   "ShinBL": 78,
+   "LowerFR": 118,
+   "ShinBR": 78
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z1CanopyJackalopeStern_color.png",
+  "normal": "textures/monsters/d107/Z1CanopyJackalopeStern_normal.png",
+  "rough": "textures/monsters/d107/Z1CanopyJackalopeStern_rough.png",
+  "metal": "textures/monsters/d107/Z1CanopyJackalopeStern_metal.png",
+  "emis": "textures/monsters/d107/Z1CanopyJackalopeStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   2.5921,
+   1.3456
+  ],
+  "offset": [
+   0.0,
+   0.4108,
+   0.8499
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

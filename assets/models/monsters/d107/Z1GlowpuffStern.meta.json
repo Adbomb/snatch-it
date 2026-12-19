@@ -1,19 +1,21 @@
 {
  "id": "Z1GlowpuffStern",
- "slug": "z1_glowpuff",
+ "slug": "z1_glowpuff_boss",
  "face": "stern",
- "made_by": "scripts/blender/d107/d107_export.py",
- "tris": 5156,
- "tris_before": 5156,
- "reduce": "без упрощения",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 3915,
  "budget": 6500,
- "scale": 0.31466,
+ "scale": 0.9579,
  "height": 5.0,
  "size_blender": [
-  16.832,
-  19.47,
-  15.89
+  5.668,
+  6.523,
+  5.22
  ],
+ "uv": {
+  "uv_fill": 0.606,
+  "texels_per_stud": 35.951
+ },
  "glow": true,
  "maps": [
   "color",
@@ -24,9 +26,9 @@
  ],
  "parts": [
   "Body",
+  "Tail",
   "FinL",
   "FinR",
-  "Tail",
   "Fry1",
   "Fry2",
   "Fry3"

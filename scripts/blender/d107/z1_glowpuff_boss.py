@@ -248,7 +248,7 @@ G = HEAD_OFF = Matrix()
 META = {"id": "Z1Glowpuff", "en": "Glowpuff", "ru": "Светошар"}
 FLOAT = {"Fry1", "Fry2", "Fry3"}
 RIG = {"Body": (V(0, 970, 801), "Root", "body", "spine"), "Tail": (V(0, 1170, 790), "Body", "tail", "tail"),
-       "FinL": (V(183, 925, 812), "Body", "wing", "wing"), "FinR": (V(-183, 925, 812), "Body", "wing", "wing"),
+       "FinL": (V(183, 925, 812), "Body", "wing", None), "FinR": (V(-183, 925, 812), "Body", "wing", None),
        "Fry1": (V(-168, 752, 600), "Body", "body", "spine"), "Fry2": (V(214, 800, 640), "Body", "body", "spine"), "Fry3": (V(205, 1180, 968), "Body", "body", "spine")}
 BEND = {}
 EYES = [V(*eye_pt(99, 762, 0)), V(-eye_pt(99, 762, 0)[0], *eye_pt(99, 762, 0)[1:])]

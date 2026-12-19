@@ -1,0 +1,42 @@
+{
+ "id": "Z1CanopyJackalopeStern",
+ "slug": "z1_jackalope_boss",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6120,
+ "budget": 6500,
+ "scale": 0.84311,
+ "height": 5.0,
+ "size_blender": [
+  4.778,
+  4.632,
+  5.93
+ ],
+ "uv": {
+  "uv_fill": 0.579,
+  "texels_per_stud": 48.397
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Tail",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

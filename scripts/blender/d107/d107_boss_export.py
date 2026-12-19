@@ -103,7 +103,8 @@ def blender_bake(slug, mood):
     a.uv_boost = {k: FLAT_UV for k, (_, rings) in a.colors.items() if not rings and k not in mod.SHARP}
     if hasattr(mod, "uv_plan"):  # вид сам делит карту: каким деталям больше места (цвет и сетка не меняются)
         a.uv_boost.update(mod.uv_plan(a))
-    loose = mod.loose_parts(a)
+    floats = getattr(mod, "FLOAT", ())  # парят намеренно (островки, мальки) — не разрыв, как в KIT.run
+    loose = [row for row in mod.loose_parts(a) if not any(g in row for g in floats)]
     obj = a.build(col)
     mod.cull(obj, a)
     st = a.stats
@@ -147,7 +148,8 @@ def blender_bake(slug, mood):
     b = B()
     b.parts = parts
     b.rig = {n: {"pivot": mod.G @ Vector(q), "parent": up, "role": role, "limit": lim} for n, (q, up, role, lim) in mod.RIG.items()}
-    b.eyes = [(mod.G @ mod.HEAD_OFF @ Vector(e), "Head") for e in mod.EYES]
+    face_part = "Head" if "Head" in mod.RIG else "Body"  # у шара (светошар) лицо прямо на теле
+    b.eyes = [(mod.G @ mod.HEAD_OFF @ Vector(e), face_part) for e in mod.EYES]
     TE.TB.PALETTES[slug] = {k: (c, 0) for k, (c, _) in a.colors.items()}
     TE.HEIGHT[slug], TE.NAME_RU[slug] = HEIGHT, mod.META["ru"] + (" (суровый)" if mood == "stern" else "")
     TE.RARITY[slug] = "Epic/Legendary" if mood == "stern" else "Common/Rare"
@@ -178,7 +180,9 @@ def blender_bake(slug, mood):
 
 POSE = {"UpperFL": ("X", -35), "LowerFL": ("X", -55), "ThighBR": ("X", -30), "ShinBR": ("X", 35), "Neck": ("X", 12),
         "Head": ("Z", 25), "Tail": ("Z", 25), "UpperFR": ("X", 25), "ThighBL": ("X", 25),
-        "ThighL": ("X", -25), "ShinL": ("X", 35), "ThighR": ("X", 20), "WingL": ("Y", 20), "WingR": ("Y", -20), "Tail1": ("Z", 12), "Tail2": ("Z", 12), "Tail3": ("Z", 15)}
+        "ThighL": ("X", -25), "ShinL": ("X", 35), "ThighR": ("X", 20), "WingL": ("Y", 20), "WingR": ("Y", -20), "Tail1": ("Z", 12), "Tail2": ("Z", 12), "Tail3": ("Z", 15),
+        "FemurFL": ("Z", 14), "TibiaFL": ("X", 14), "FemurMR": ("Z", 14), "FemurBL": ("Z", -14), "FinL": ("Y", 18), "FinR": ("Y", -18),
+        "Fluke": ("X", 14), "Jaw": ("X", 10)}
 
 
 def blender_preview(slug, what):
@@ -267,7 +271,8 @@ def run(jobs, timeout=600, script="d107_boss_export.py"):
         ps.append((args, subprocess.Popen(
             [R.BLENDER, "--background", "--factory-startup", "--python", os.path.join(HERE, script), "--", *args],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
-            env={**os.environ, **env})))
+            env={**os.environ, **env},
+            creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))))  # не мешать владельцу за компьютером
     bad = 0
     for args, p in ps:
         try:
@@ -298,7 +303,7 @@ def make_fill(uid):
     print("FILL", uid)
 
 
-SHINE = {"Z2CactusHippo"}  # песочный, жёлтый или оранжевый вид: золото светлее и с бликами (CREATURE_QUALITY)
+SHINE = {"Z2CactusHippo", "Z2SolarScarab", "Z9CandleWaxBeast", "Z1CanopyJackalope"}  # песочный, жёлтый или оранжевый вид: золото светлее и с бликами (CREATURE_QUALITY)
 
 
 def make_gold(uid):

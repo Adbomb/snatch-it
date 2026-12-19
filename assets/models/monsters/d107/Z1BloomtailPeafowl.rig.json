@@ -1,0 +1,369 @@
+{
+ "id": "Z1BloomtailPeafowl",
+ "name_ru": "Цветохвост",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z1_peafowl_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Neck",
+  "WingL",
+  "WingR",
+  "Tail",
+  "ThighL",
+  "ThighR",
+  "Head",
+  "ShinL",
+  "ShinR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.6031,
+    0.2312
+   ],
+   "center": [
+    0.0,
+    0.0076,
+    0.0955
+   ],
+   "size": [
+    1.3812,
+    1.5075,
+    2.5649
+   ],
+   "role": "body",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_Body"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.1426,
+    1.0173
+   ],
+   "center": [
+    0.0005,
+    0.3237,
+    0.0432
+   ],
+   "size": [
+    0.8475,
+    1.2023,
+    0.7954
+   ],
+   "role": "head",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_Neck"
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.6782,
+    1.9268,
+    0.7399
+   ],
+   "center": [
+    0.1133,
+    -0.4332,
+    -0.7937
+   ],
+   "size": [
+    0.4116,
+    1.4024,
+    1.9882
+   ],
+   "role": "wing",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1BloomtailPeafowl_WingL"
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.6782,
+    1.9268,
+    0.7399
+   ],
+   "center": [
+    -0.1129,
+    -0.4332,
+    -0.7937
+   ],
+   "size": [
+    0.4108,
+    1.4024,
+    1.9882
+   ],
+   "role": "wing",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z1BloomtailPeafowl_WingR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.8959,
+    -0.5857
+   ],
+   "center": [
+    0.0,
+    1.1013,
+    -0.4607
+   ],
+   "size": [
+    5.1596,
+    4.011,
+    1.6058
+   ],
+   "role": "tail",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_Tail"
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.4162,
+    1.0019,
+    0.0308
+   ],
+   "center": [
+    0.0077,
+    -0.1264,
+    0.0231
+   ],
+   "size": [
+    0.4162,
+    0.4994,
+    0.6937
+   ],
+   "role": "leg",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_ThighL"
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.4162,
+    1.0019,
+    0.0308
+   ],
+   "center": [
+    -0.0077,
+    -0.1264,
+    0.0231
+   ],
+   "size": [
+    0.4162,
+    0.4994,
+    0.6937
+   ],
+   "role": "leg",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_ThighR"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.0058,
+    0.9248
+   ],
+   "center": [
+    0.0,
+    0.5724,
+    0.1258
+   ],
+   "size": [
+    0.8852,
+    1.2375,
+    1.4133
+   ],
+   "role": "head",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_Head"
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.3946,
+    0.6628,
+    -0.0308
+   ],
+   "center": [
+    0.0857,
+    -0.3037,
+    0.1701
+   ],
+   "size": [
+    0.7805,
+    0.7127,
+    0.9471
+   ],
+   "role": "leg",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_ShinL"
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.3946,
+    0.6628,
+    -0.0308
+   ],
+   "center": [
+    -0.0857,
+    -0.3037,
+    0.1701
+   ],
+   "size": [
+    0.7805,
+    0.7127,
+    0.9471
+   ],
+   "role": "leg",
+   "pivot_from": "z1_peafowl_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z1BloomtailPeafowl_ShinR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6368,
+  "by_part": {
+   "Body": 648,
+   "Neck": 194,
+   "WingL": 359,
+   "WingR": 352,
+   "Tail": 3687,
+   "ThighL": 24,
+   "ThighR": 24,
+   "Head": 750,
+   "ShinL": 165,
+   "ShinR": 165
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z1BloomtailPeafowl_color.png",
+  "normal": "textures/monsters/d107/Z1BloomtailPeafowl_normal.png",
+  "rough": "textures/monsters/d107/Z1BloomtailPeafowl_rough.png",
+  "metal": "textures/monsters/d107/Z1BloomtailPeafowl_metal.png",
+  "emis": "textures/monsters/d107/Z1BloomtailPeafowl_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.2986,
+   1.1406
+  ],
+  "offset": [
+   0.0,
+   0.2929,
+   0.2158
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}
