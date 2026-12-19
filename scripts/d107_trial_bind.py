@@ -31,6 +31,9 @@ GLOW_SMALL, GLOW_LARGE, LARGE_SHARE = 3, 1.6, 0.02
 # рог кирина и фонарь цератопса выгорают до белого, на 1.6 у бегемота и кокатрикса пропадают грани и ореол глаз.
 GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, "Z2CactusCockatrice": 1.2}
 GOLD_TINT = [1, 0.93, 0.8]
+# Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
+# Белый пишется явно: убранное из файла свойство Rojo в открытом месте не сбрасывает.
+GOLD_SHINE = {"Z2CactusHippo"}
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
 
@@ -118,7 +121,7 @@ def main():
         look(os.path.join(LOOKS, f"{uid}.model.json"), maps, maps["color"], strength(uid, maps))
         if maps.get("gold"):
             look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), maps, maps["gold"], strength(uid, maps),
-                 None if maps.get("fill") else GOLD_TINT)
+                 None if maps.get("fill") else [1, 1, 1] if uid.removesuffix("Stern") in GOLD_SHINE else GOLD_TINT)
     text = """-- Монстры D107 на пробу (владелец 2026-12-19): шесть видов пачки 2, только для проверки в Studio командой
 -- DevTools «Monster» (Server/Util/DevMonsters, Controllers/DevMonsterController). В Items, таблицы поимки и шансы не входят.
 -- Rigs — скелеты и меши частей (формат Config/CreatureRigs, карты — Server/Looks/<имя>); Species — какой скелет у редкости:

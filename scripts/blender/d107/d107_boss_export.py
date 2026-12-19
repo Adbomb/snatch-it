@@ -298,7 +298,14 @@ def make_fill(uid):
     print("FILL", uid)
 
 
+SHINE = {"Z2CactusHippo"}  # песочный, жёлтый или оранжевый вид: золото светлее и с бликами (CREATURE_QUALITY)
+
+
 def make_gold(uid):
+    if uid.removesuffix("Stern") in SHINE:
+        import d107_gold_shine
+        print("GOLD_SHINE", uid, os.path.relpath(d107_gold_shine.make(uid)[0], ROOT))
+        return
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import make_gold_maps as M
     M.BALANCE = True  # рецепт v5: у светлых тел масса — в середине золотой лестницы, а не в сливках
