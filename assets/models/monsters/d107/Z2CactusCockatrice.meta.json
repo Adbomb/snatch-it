@@ -1,0 +1,43 @@
+{
+ "id": "Z2CactusCockatrice",
+ "slug": "z2_cockatrice_boss",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6487,
+ "budget": 6500,
+ "scale": 0.78107,
+ "height": 5.0,
+ "size_blender": [
+  5.637,
+  6.134,
+  6.401
+ ],
+ "uv": {
+  "uv_fill": 0.466,
+  "texels_per_stud": 51.847
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Neck",
+  "Tail1",
+  "WingL",
+  "WingR",
+  "ThighL",
+  "ThighR",
+  "Head",
+  "Tail2",
+  "ShinL",
+  "ShinR",
+  "Tail3"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

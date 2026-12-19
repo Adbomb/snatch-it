@@ -1,0 +1,425 @@
+{
+ "id": "Z2CactusCockatrice",
+ "name_ru": "Кактусовый кокатрикс",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z2_cockatrice_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Neck",
+  "Tail1",
+  "WingL",
+  "WingR",
+  "ThighL",
+  "ThighR",
+  "Head",
+  "Tail2",
+  "ShinL",
+  "ShinR",
+  "Tail3"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.7246,
+    0.4042
+   ],
+   "center": [
+    0.0003,
+    0.4214,
+    0.0429
+   ],
+   "size": [
+    1.0912,
+    2.0721,
+    2.5116
+   ],
+   "role": "body",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z2CactusCockatrice_Body"
+  },
+  "Neck": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.4881,
+    1.0779
+   ],
+   "center": [
+    0.0,
+    0.4752,
+    -0.0425
+   ],
+   "size": [
+    1.1256,
+    1.1073,
+    1.1198
+   ],
+   "role": "head",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z2CactusCockatrice_Neck"
+  },
+  "Tail1": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.2935,
+    -0.4222
+   ],
+   "center": [
+    0.0008,
+    -0.3211,
+    -0.2172
+   ],
+   "size": [
+    0.8041,
+    0.8411,
+    1.0687
+   ],
+   "role": "tail",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z2CactusCockatrice_Tail1"
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    0.3952,
+    2.2815,
+    0.6737
+   ],
+   "center": [
+    0.81,
+    0.5509,
+    -1.0966
+   ],
+   "size": [
+    1.9928,
+    1.7525,
+    2.6006
+   ],
+   "role": "wing",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z2CactusCockatrice_WingL"
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -0.3952,
+    2.2815,
+    0.6737
+   ],
+   "center": [
+    -0.81,
+    0.5509,
+    -1.0966
+   ],
+   "size": [
+    1.9928,
+    1.7525,
+    2.6006
+   ],
+   "role": "wing",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z2CactusCockatrice_WingR"
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.503,
+    1.4551,
+    0.2066
+   ],
+   "center": [
+    0.0848,
+    -0.1482,
+    0.0943
+   ],
+   "size": [
+    0.5289,
+    1.2126,
+    0.997
+   ],
+   "role": "leg",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2CactusCockatrice_ThighL"
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.503,
+    1.4551,
+    0.2066
+   ],
+   "center": [
+    -0.0848,
+    -0.1482,
+    0.0943
+   ],
+   "size": [
+    0.5289,
+    1.2126,
+    0.997
+   ],
+   "role": "leg",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z2CactusCockatrice_ThighR"
+  },
+  "Head": {
+   "parent": "Neck",
+   "pivot": [
+    0.0,
+    3.3414,
+    1.0779
+   ],
+   "center": [
+    0.0,
+    0.4732,
+    0.1533
+   ],
+   "size": [
+    0.8898,
+    2.32,
+    1.9477
+   ],
+   "role": "head",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z2CactusCockatrice_Head"
+  },
+  "Tail2": {
+   "parent": "Tail1",
+   "pivot": [
+    0.0449,
+    0.7186,
+    -0.8713
+   ],
+   "center": [
+    0.0902,
+    -0.2113,
+    -0.2535
+   ],
+   "size": [
+    0.7677,
+    0.7128,
+    0.8783
+   ],
+   "role": "tail",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z2CactusCockatrice_Tail2"
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.5569,
+    0.7904,
+    0.1527
+   ],
+   "center": [
+    0.1604,
+    -0.3237,
+    0.2785
+   ],
+   "size": [
+    0.8521,
+    0.9149,
+    1.3102
+   ],
+   "role": "leg",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2CactusCockatrice_ShinL"
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.5569,
+    0.7904,
+    0.1527
+   ],
+   "center": [
+    -0.1604,
+    -0.3237,
+    0.2785
+   ],
+   "size": [
+    0.8521,
+    0.9149,
+    1.3102
+   ],
+   "role": "leg",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z2CactusCockatrice_ShinR"
+  },
+  "Tail3": {
+   "parent": "Tail2",
+   "pivot": [
+    0.2964,
+    0.3413,
+    -1.3384
+   ],
+   "center": [
+    0.4347,
+    0.1898,
+    -0.5275
+   ],
+   "size": [
+    1.2685,
+    1.113,
+    1.4396
+   ],
+   "role": "tail",
+   "pivot_from": "z2_cockatrice_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z2CactusCockatrice_Tail3"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6487,
+  "by_part": {
+   "Body": 1477,
+   "Neck": 329,
+   "Tail1": 233,
+   "WingL": 299,
+   "WingR": 301,
+   "ThighL": 176,
+   "ThighR": 175,
+   "Head": 1814,
+   "Tail2": 231,
+   "ShinL": 277,
+   "ShinR": 277,
+   "Tail3": 898
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z2CactusCockatrice_color.png",
+  "normal": "textures/monsters/d107/Z2CactusCockatrice_normal.png",
+  "rough": "textures/monsters/d107/Z2CactusCockatrice_rough.png",
+  "metal": "textures/monsters/d107/Z2CactusCockatrice_metal.png",
+  "emis": "textures/monsters/d107/Z2CactusCockatrice_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.6019,
+   1.5899
+  ],
+  "offset": [
+   0.0,
+   0.2605,
+   0.512
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}

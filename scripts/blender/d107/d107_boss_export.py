@@ -174,7 +174,8 @@ def blender_bake(slug, mood):
 
 
 POSE = {"UpperFL": ("X", -35), "LowerFL": ("X", -55), "ThighBR": ("X", -30), "ShinBR": ("X", 35), "Neck": ("X", 12),
-        "Head": ("Z", 25), "Tail": ("Z", 25), "UpperFR": ("X", 25), "ThighBL": ("X", 25)}
+        "Head": ("Z", 25), "Tail": ("Z", 25), "UpperFR": ("X", 25), "ThighBL": ("X", 25),
+        "ThighL": ("X", -25), "ShinL": ("X", 35), "ThighR": ("X", 20), "WingL": ("Y", 20), "WingR": ("Y", -20), "Tail1": ("Z", 12), "Tail2": ("Z", 12), "Tail3": ("Z", 15)}
 
 
 def blender_preview(slug, what):
@@ -254,14 +255,14 @@ def blender_preview(slug, what):
 
 
 # ── обычный Python ────────────────────────────────────────────────────────────────────────────────────────────
-def run(jobs, timeout=600):
+def run(jobs, timeout=600, script="d107_boss_export.py"):
     """jobs — [(аргументы, переменные)]: Blender на каждый, все сразу."""
     import d107_render as R
 
     ps = []
     for args, env in jobs:
         ps.append((args, subprocess.Popen(
-            [R.BLENDER, "--background", "--factory-startup", "--python", os.path.abspath(__file__), "--", *args],
+            [R.BLENDER, "--background", "--factory-startup", "--python", os.path.join(HERE, script), "--", *args],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
             env={**os.environ, **env})))
     bad = 0
@@ -271,7 +272,7 @@ def run(jobs, timeout=600):
         except subprocess.TimeoutExpired:
             p.kill()
             text = "таймаут"
-        ok = [ln for ln in text.splitlines() if ln.startswith(("D107_EXPORT_OK", "D107_PREVIEW_OK"))]
+        ok = [ln for ln in text.splitlines() if ln.startswith(("D107_EXPORT_OK", "D107_PREVIEW_OK", "D107_MOSS_OK"))]
         print(ok[-1] if ok else "\n".join(text.splitlines()[-25:]) + f"\nFAIL {' '.join(args)}")
         bad += not ok
     if bad:
@@ -300,6 +301,8 @@ def main():
     env = {"KIRIN_POSE": "stand", "KIRIN_MOOD": "kind", "D107_POSE": "stand", "D107_MOOD": "kind"}  # у кирина свои имена
     if what in ("all", "bake"):
         run([(["bake", slug, m], {**env, "KIRIN_MOOD": m, "D107_MOOD": m}) for m in ("kind", "stern")])
+        if slug == "z3_crab_boss":  # мох неровными пятнами дописывается в готовую карту цвета
+            run([([m], {**env, "D107_MOOD": m}) for m in ("kind", "stern")], script="d107_crab_moss.py")
     if what in ("all", "gold"):
         with open(os.path.join(HERE, f"{slug}.py"), encoding="utf-8") as f:  # ID без загрузки модуля (ему нужен bpy)
             uid = f.read().split('META = {"id": "')[1].split('"')[0]
