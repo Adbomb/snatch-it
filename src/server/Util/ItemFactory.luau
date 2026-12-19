@@ -474,14 +474,15 @@ function ItemFactory.SizeOf(itemId: string): Vector3
 end
 
 -- rarity — редкость особи: у нового монстра зоны от неё лицо, рост и золото (пусто — редкость вида), у прочих — как
--- раньше (золото D100 — по атрибуту Rarity, его ставит ItemRegistry). preview — копия для интерфейса и сцены поимки:
--- размер модели, без роста по редкости (сцена сама приводит всех к одному росту).
-local function create(itemId: string, rarity: string?, preview: boolean): Part
+-- раньше (золото D100 — по атрибуту Rarity, его ставит ItemRegistry). place — куда особь: от места зависит рост (D111),
+-- «Preview» — копия для интерфейса и сцены поимки: размер модели, без роста по редкости (сцена сама приводит всех к
+-- одному росту).
+local function create(itemId: string, rarity: string?, place: MonsterSize.Place | "Preview"): Part
 	local def = Items[itemId]
 	assert(def, "Нет предмета в Config/Items: " .. tostring(itemId))
 	local template = templates[itemId]
 	local face = MonsterSize.Face(itemId, rarity)
-	local scale = if preview then 1 else MonsterSize.Scale(itemId, rarity)
+	local scale = if place == "Preview" then 1 else MonsterSize.Scale(itemId, rarity, place)
 
 	local part = Instance.new("Part")
 	part.Name = itemId
@@ -528,12 +529,58 @@ local function create(itemId: string, rarity: string?, preview: boolean): Part
 	return part
 end
 
-function ItemFactory.Create(itemId: string, rarity: string?): Part
-	return create(itemId, rarity, false)
+-- place — рост для рук (по умолчанию) или для постамента двора (D111).
+function ItemFactory.Create(itemId: string, rarity: string?, place: MonsterSize.Place?): Part
+	return create(itemId, rarity, place or "Hand")
 end
 
 function ItemFactory.CreatePreview(itemId: string, rarity: string?): Part
-	return create(itemId, rarity, true)
+	return create(itemId, rarity, "Preview")
+end
+
+local function scaled(cf: CFrame, f: number): CFrame
+	return cf.Rotation + cf.Position * f
+end
+
+-- Рост готовой особи для нового места (D111: Эпический в руках 6.5, на постаменте 10.5): меняет размеры деталей, суставы
+-- и подпись той же модели — подсказки, uid и атрибуты остаются. Прежних монстров не трогает. Звать до сварки с
+-- персонажем: корень меняет размер. Ставит корень на место вызывающий — по новому part.Size.
+function ItemFactory.Resize(part: BasePart, place: MonsterSize.Place)
+	local itemId = part:GetAttribute("ItemId")
+	if not MonsterSize.Has(itemId) then
+		return
+	end
+	local want = MonsterSize.Scale(itemId, part:GetAttribute("Rarity"), place)
+	local f = want / (part:GetAttribute("RigScale") or 1)
+	if math.abs(f - 1) < 1e-4 then
+		return
+	end
+	local inWorld = part:IsDescendantOf(workspace)
+	for _, d in part:GetDescendants() do
+		if d:IsA("JointInstance") then
+			d.C0, d.C1 = scaled(d.C0, f), scaled(d.C1, f)
+		elseif d:IsA("Attachment") then
+			d.Position *= f
+		elseif d:IsA("BasePart") then
+			d.Size *= f
+			if not inWorld then -- вне мира суставы деталей не двигают
+				d.CFrame = part.CFrame * scaled(part.CFrame:ToObjectSpace(d.CFrame), f)
+			end
+		end
+	end
+	local height = part.Size.Y
+	part.Size = Items[itemId].size * want
+	part:SetAttribute("RigScale", want)
+	local up = (part.Size.Y - height) / 2
+	for _, gui in part:GetChildren() do
+		if gui:IsA("BillboardGui") then -- подпись и доход остаются над верхом модели
+			gui.StudsOffset += Vector3.new(0, up, 0)
+			local lift = gui:GetAttribute("BaseLift")
+			if lift then
+				gui:SetAttribute("BaseLift", lift + up)
+			end
+		end
+	end
 end
 
 -- Прозрачность видимого предмета (мигание D10): у модели — меш, у существа — его детали (блоки или меши), у Part — он.

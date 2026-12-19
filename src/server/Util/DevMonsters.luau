@@ -6,7 +6,7 @@
 --   «Monster <вид> <Common|Rare|Epic|Legendary> <зона> [x z] [walk|stand] [копий]» — x поперёк зоны, z вглубь от её центра;
 --   «Monster near <редкость> [walk|stand] [виды…]» — ряды перед игроком, лицом к нему (без видов — все 18);
 --   «Monster Sphinx - <зона> [x z]»; «Monster off» — убрать всё.
--- Вид, который уже есть в Config/Items (D110), — в росте игры (Shared/MonsterSize), остальные — в размере модели.
+-- Рост всех 18 видов — как в игре (Shared/MonsterSize, D111): на постаменте двора, Легендарный — как на крыше.
 -- Зависит от Config/DevMonsters, Config/GameConfig, Server/Util/ItemFactory, Services/BossService, World/MapLayout.
 
 local CollectionService = game:GetService("CollectionService")
@@ -84,7 +84,11 @@ end
 
 local function place(id: string, rarity: string, home: CFrame, walk: boolean, phase: number): (Model, number)
 	local rig = Monsters.Rigs[id]
-	local k = MonsterSize.Scale((string.gsub(id, "Stern$", "")), rarity, true) -- вид уже в Items — рост игры (D110; Легендарный — как на крыше), иначе 1
+	-- рост игры (D111): как на постаменте двора, у Легендарного — как на крыше; Сфинкс — своего размера
+	local onRoof = GameConfig.MonsterSize.RoofOnly[rarity]
+	local k = if GameConfig.MonsterSize.Height[rarity]
+		then MonsterSize.Fit(rig.Size, rarity, if onRoof then "Roof" else "Pedestal")
+		else 1
 	local model = Instance.new("Model")
 	model.Name = id .. "_" .. rarity
 	local root = Instance.new("Part")
@@ -127,6 +131,7 @@ local function near(rarity: string, walk: boolean, species: { string }): string
 	local look = (body :: BasePart).CFrame.LookVector
 	local front = CFrame.lookAt(Vector3.zero, Vector3.new(look.X, 0, look.Z)) + (body :: BasePart).Position
 	local n, N = 0, S.Near
+	local wide = math.max(1, (GameConfig.MonsterSize.Height[rarity] or 0) / N.Height) -- крупные — реже и дальше
 	for i, name in species do
 		local id = Monsters.Species[name] and Monsters.Species[name][rarity]
 		if not id then
@@ -138,7 +143,7 @@ local function near(rarity: string, walk: boolean, species: { string }): string
 		end
 		local col, row = (i - 1) % N.Row, (i - 1) // N.Row
 		local at = front
-			* CFrame.new((col - (N.Row - 1) / 2) * N.Step, 0, -(N.Ahead + row * N.Depth))
+			* CFrame.new((col - (N.Row - 1) / 2) * N.Step * wide, 0, -(N.Ahead + row * N.Depth) * wide)
 			* CFrame.Angles(0, math.pi, 0)
 		place(id, rarity, ground(at), walk, i / #species)
 		n += 1

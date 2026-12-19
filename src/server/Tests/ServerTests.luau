@@ -10049,7 +10049,7 @@ local function now(uid: string): any
 end
 
 test(
-	"D110 рост и лицо: 2.5 / 3.5 / 5 / 6.5 по редкости, Легендарный на крыше — 12; суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
+	"D110 рост и лицо (D111): 1.5 / 4.5 / 10.5 / 22.5 по редкости, в руках не выше 6.5, на постаменте и в руках не шире 12.5; суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
 	function()
 		for _, kind in ZONE_MONSTERS do
 			local def = Items[kind]
@@ -10062,14 +10062,16 @@ test(
 			for _, spec in (CreatureRigs :: any)[kind].Parts do
 				visible += if spec.hidden then 0 else 1
 			end
-			for rarity, height in { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 6.5 } do
+			for rarity, height in { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } do
 				local tag = kind .. " " .. rarity
-				local tall = fit(height)
-				local roof = MonsterSize.Size(kind, rarity, true).Y
+				local tall = fit(math.min(height, 6.5)) -- в руках
+				local pedestal, roof =
+					MonsterSize.Size(kind, rarity, "Pedestal").Y, MonsterSize.Size(kind, rarity, "Roof").Y
 				check(
-					math.abs(roof - fit(if rarity == "Legendary" then 12 else height)) < 0.01,
-					("%s: рост на крыше %.2f"):format(tag, roof)
+					math.abs(pedestal - fit(height)) < 0.01,
+					("%s: рост на постаменте %.2f"):format(tag, pedestal)
 				)
+				check(math.abs(roof - height) < 0.01, ("%s: рост на крыше %.2f"):format(tag, roof))
 				local part = ItemFactory.Create(kind, rarity)
 				local ok, err = pcall(function()
 					check(
@@ -10111,6 +10113,31 @@ test(
 							bottom - (part.Position.Y - part.Size.Y / 2)
 						)
 					)
+					-- из рук на постамент и обратно: та же модель, все детали в одном масштабе
+					local before = {}
+					for _, d in part:GetDescendants() do
+						if d:IsA("BasePart") then
+							before[d] = { size = d.Size, at = part.CFrame:PointToObjectSpace(d.Position) }
+						end
+					end
+					ItemFactory.Resize(part, "Pedestal")
+					local f = pedestal / tall
+					check(
+						math.abs(part.Size.Y - pedestal) < 0.01,
+						tag .. ": после Resize рост " .. part.Size.Y
+					)
+					for d, was in before do
+						check(
+							(d.Size - was.size * f).Magnitude < 0.01
+								and (part.CFrame:PointToObjectSpace(d.Position) - was.at * f).Magnitude < 0.01,
+							tag .. ": деталь не в масштабе: " .. d.Name
+						)
+					end
+					ItemFactory.Resize(part, "Hand")
+					check(
+						math.abs(part.Size.Y - tall) < 0.01,
+						tag .. ": обратно в руки рост " .. part.Size.Y
+					)
 				end)
 				part:Destroy()
 				check(ok, tostring(err))
@@ -10150,7 +10177,8 @@ test(
 				entry and entry.itemId == ZONE_MONSTER and entry.rarity == "Epic",
 				"в руках не та особь"
 			)
-			check(math.abs(now(uid).part.Size.Y - 5) < 0.01, "в руках рост " .. now(uid).part.Size.Y)
+			local pedestal = MonsterSize.Size(ZONE_MONSTER, "Epic", "Pedestal").Y
+			check(math.abs(now(uid).part.Size.Y - 6.5) < 0.01, "в руках рост " .. now(uid).part.Size.Y)
 			check(
 				ReplicatedStorage.ItemPreviews:FindFirstChild(ZONE_MONSTER .. "Stern"),
 				"нет копии сурового лица для показа"
@@ -10163,7 +10191,7 @@ test(
 				"Эпический не встал на постамент"
 			)
 			check(
-				math.abs(now(uid).part.Size.Y - 5) < 0.01,
+				math.abs(now(uid).part.Size.Y - pedestal) < 0.01,
 				"на постаменте рост " .. now(uid).part.Size.Y
 			)
 			settle()
@@ -10173,7 +10201,7 @@ test(
 			InventoryService.Handlers.Action(A, "Display", uid, 2)
 			check(now(uid).state == "Displayed", "не выставлен из инвентаря")
 			check(
-				math.abs(now(uid).part.Size.Y - 5) < 0.01,
+				math.abs(now(uid).part.Size.Y - pedestal) < 0.01,
 				"из инвентаря рост " .. now(uid).part.Size.Y
 			)
 			local record = DataService.GetData(A).items[uid]
@@ -10186,9 +10214,11 @@ test(
 				again and again.state == "Displayed" and again.rarity == "Epic",
 				"после входа особи на постаменте нет"
 			)
-			check(math.abs(again.part.Size.Y - 5) < 0.01, "после входа рост " .. again.part.Size.Y)
+			check(math.abs(again.part.Size.Y - pedestal) < 0.01, "после входа рост " .. again.part.Size.Y)
 			ctx.note(
-				"Эпический Дискорог: руки, постамент, инвентарь, вход — рост 5"
+				("Эпический Дискорог: в руках 6.5, постамент, инвентарь, вход — %.1f"):format(
+					pedestal
+				)
 			)
 		end)
 		ThrowService.ForceItem, ThrowService.ForceRarity = nil, nil
@@ -10196,6 +10226,43 @@ test(
 		if not ok then
 			error(err, 0)
 		end
+	end
+)
+
+test(
+	"D111 кража Эпического: у вора в руках рост 6.5, вернулся на постамент — снова свой, стоит на верху тумбы",
+	function(A, B)
+		ensureDay()
+		local part = ItemFactory.Create(ZONE_MONSTER, "Epic")
+		part.Anchored = true
+		part.Parent = workspace
+		local uid = ItemRegistry.CreateReward(ZONE_MONSTER, part, 1, "Epic", 1)
+		local plot = plotOf(A)
+		local pedestal = MonsterSize.Size(ZONE_MONSTER, "Epic", "Pedestal").Y
+		local function onTop(): boolean
+			local item, showcase = now(uid).part, plot.showcases[2]
+			local gap = item.Position.Y - item.Size.Y / 2 - (showcase.Position.Y + showcase.Size.Y / 2)
+			return math.abs(item.Size.Y - pedestal) < 0.01 and math.abs(gap) < 0.01
+		end
+		CarryService.RegisterMapItem(uid, part)
+		check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), "не в руках")
+		CarryService.AttachCarried(A, uid)
+		near(A, plot.showcases[2])
+		MuseumService.Handlers.Display(A, plot, 2)
+		check(
+			now(uid).state == "Displayed" and onTop(),
+			"на постаменте не свой рост или не на тумбе"
+		)
+		doomNight()
+		rested(B)
+		steal(B, A, 2)
+		check(now(uid).state == "Stolen", "кража не удалась")
+		check(math.abs(now(uid).part.Size.Y - 6.5) < 0.01, "у вора рост " .. now(uid).part.Size.Y)
+		TheftService.OnDefeated(B)
+		check(
+			now(uid).state == "Displayed" and onTop(),
+			"после возврата не свой рост или не на тумбе"
+		)
 	end
 )
 

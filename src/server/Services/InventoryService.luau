@@ -352,7 +352,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
 	-- Шаблоны мешей загружены при старте (ItemFactory.Preload), Create не ждёт; но если когда-нибудь начнёт ждать —
 	-- после него всё, включая фазу, проверяется заново.
-	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry))
+	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry), "Pedestal")
 	if
 		not storedItem(player, data, uid)
 		or ItemRegistry.GetSlotItem(player.UserId, slot)
@@ -390,7 +390,7 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		return
 	end
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
-	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry))
+	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry), "Pedestal")
 	if not MuseumService.ExhibitsUnlocked(player) then
 		part:Destroy()
 		return

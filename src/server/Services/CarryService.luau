@@ -3,7 +3,7 @@
 -- несётся так же, но не падает и не исчезает: бросок, смерть, выход и ночной вынос вызывают обработчик краж
 -- (SetStolenHandler — TheftService), и экспонат возвращается владельцу.
 -- Скорость в Судную ночь — прежняя шкала (D104 п.11): пересчёт всем в начале и в конце ночи (TimeService).
--- Зависит от ItemRegistry, TimeService, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed, Config.
+-- Зависит от ItemRegistry, TimeService, Util/ItemFactory, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +15,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Speed = require(ReplicatedStorage.Shared.Speed)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
 local TimeService = require(ServerScriptService.Server.Services.TimeService)
+local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
 local Notify = require(ServerScriptService.Server.Util.Notify)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
@@ -117,6 +118,7 @@ function CarryService.AttachCarried(player: Player, uid: string): boolean
 	if prompt then
 		prompt.Enabled = false
 	end
+	ItemFactory.Resize(part, "Hand") -- с постамента (кража): в руках рост не выше 6.5 (D111)
 	part.CFrame = root.CFrame * CFrame.new(0, CARRY_HEIGHT + part.Size.Y / 2, 0)
 	setCarryPhysics(part, true)
 	local weld = Instance.new("WeldConstraint")

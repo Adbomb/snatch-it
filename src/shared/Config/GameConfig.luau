@@ -424,7 +424,7 @@ GameConfig.DevMonster = {
 	Row = 5,
 	Gap = 2,
 	MaxCopies = 20,
-	Near = { Row = 6, Step = 9, Ahead = 14, Depth = 12 },
+	Near = { Row = 6, Step = 9, Ahead = 14, Depth = 12, Height = 5 }, -- расстояния — для роста Height
 	Gait = {
 		Hip = 18,
 		Knee = 26,
@@ -785,12 +785,14 @@ GameConfig.OwnMonsters = {
 	Biomes = {} :: { [number]: boolean },
 }
 
--- Рост новых монстров зон по редкости особи, стадов (D100), по всей высоте модели; Roof — на крыше (D108 п. 4, D110); шире MaxWidth
--- по x или z — уменьшается целиком. Stern — редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на
--- постамент двора не ставятся (D110). Считает Shared/MonsterSize; прежних монстров (без stage в Config/Items) не касается.
+-- Рост новых монстров зон по редкости особи, стадов (D111: ×1 / ×3 / ×7 / ×15), по всей высоте модели. HandMax — предел
+-- роста в руках: выше закрывает обзор и упирается в проёмы (D110). MaxWidth — предел по x и z в руках и на постаменте
+-- двора: шире — уменьшается целиком (D100); на крыше его нет, правило ширины там — на шаге музея (D108 п. 4). Stern —
+-- редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на постамент двора не ставятся (D110). Считает
+-- Shared/MonsterSize; прежних монстров (без stage в Config/Items) не касается.
 GameConfig.MonsterSize = {
-	Height = { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 6.5 } :: { [string]: number },
-	Roof = { Legendary = 12 } :: { [string]: number }, -- рост на крыше: в руках 12 закрывает обзор и упирается в проём двери
+	Height = { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } :: { [string]: number },
+	HandMax = 6.5,
 	MaxWidth = 12.5,
 	Stern = { Epic = true, Legendary = true } :: { [string]: boolean },
 	RoofOnly = { Legendary = true } :: { [string]: boolean },

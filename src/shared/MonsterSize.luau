@@ -1,12 +1,13 @@
 --!strict
--- Рост и лицо нового монстра зоны по редкости особи (D100, D108, D110): спокойное лицо — Обычный и Редкий, суровое —
--- Эпический и Легендарный (у Легендарного — золото); рост — GameConfig.MonsterSize.Height по всей высоте модели, а если
--- при нём монстр шире MaxWidth — уменьшается целиком. Действует только на виды с полем stage (Config/Items): прежние
--- монстры стоят в своём размере и с одним лицом. Сервер и клиент считают одинаково.
+-- Рост и лицо нового монстра зоны по редкости особи (D100, D108, D110, D111): спокойное лицо — Обычный и Редкий,
+-- суровое — Эпический и Легендарный (у Легендарного — золото); рост — GameConfig.MonsterSize.Height по всей высоте
+-- модели и зависит от места: в руках (Hand) — не выше HandMax, на постаменте двора (Pedestal) — свой, на крыше (Roof) —
+-- свой. В руках и на постаменте монстр шире MaxWidth уменьшается целиком. Действует только на виды с полем stage
+-- (Config/Items): прежние монстры стоят в своём размере и с одним лицом. Сервер и клиент считают одинаково.
 --   Has(itemId)               — новый ли это вид;
 --   Face(itemId, rarity)      — имя модели лица: части — ItemModels.Creatures, карты — Server/Looks;
---   Scale / Size              — множитель к размеру модели в Config/Items и готовый размер; onRoof — рост на крыше
---                               (GameConfig.MonsterSize.Roof: Легендарный в руках 6.5, на крыше 12, D110);
+--   Scale / Size              — множитель к размеру модели в Config/Items и готовый размер для места (пусто — Hand);
+--   Fit(size, rarity, place)  — тот же множитель по размеру модели (виды, которых ещё нет в Config/Items);
 --   Preview(itemId, rarity)   — имя копии в ReplicatedStorage.ItemPreviews (своя на каждое лицо и на золото);
 --   Pedestal(itemId, rarity)  — можно ли поставить особь на постамент двора (Легендарный — только на крыше, D108 п. 4).
 -- Зависит от Config/GameConfig, Config/Items, Config/Rarities.
@@ -21,6 +22,8 @@ local STERN = "Stern" -- суффикс сурового лица (assets/models
 local GOLD = "_Gold" -- золотые карты (Looks)
 
 local MonsterSize = {}
+
+export type Place = "Hand" | "Pedestal" | "Roof"
 
 -- Редкость особи: своя, пусто — вида (как в подписи предмета).
 local function keyOf(itemId: string, rarity: any): string
@@ -40,17 +43,26 @@ function MonsterSize.Face(itemId: string, rarity: any): string
 	return if S.Stern[keyOf(itemId, rarity)] then itemId .. STERN else itemId
 end
 
-function MonsterSize.Scale(itemId: string, rarity: any, onRoof: boolean?): number
-	if not MonsterSize.Has(itemId) then
-		return 1
+function MonsterSize.Fit(size: Vector3, rarity: string, place: Place?): number
+	local height = S.Height[rarity]
+	if place == "Roof" then
+		return height / size.Y
 	end
-	local size, key = Items[itemId].size, keyOf(itemId, rarity)
-	local height = (onRoof and S.Roof[key]) or S.Height[key]
+	if place ~= "Pedestal" then
+		height = math.min(height, S.HandMax)
+	end
 	return math.min(height / size.Y, S.MaxWidth / math.max(size.X, size.Z))
 end
 
-function MonsterSize.Size(itemId: string, rarity: any, onRoof: boolean?): Vector3
-	return Items[itemId].size * MonsterSize.Scale(itemId, rarity, onRoof)
+function MonsterSize.Scale(itemId: string, rarity: any, place: Place?): number
+	if not MonsterSize.Has(itemId) then
+		return 1
+	end
+	return MonsterSize.Fit(Items[itemId].size, keyOf(itemId, rarity), place)
+end
+
+function MonsterSize.Size(itemId: string, rarity: any, place: Place?): Vector3
+	return Items[itemId].size * MonsterSize.Scale(itemId, rarity, place)
 end
 
 function MonsterSize.Preview(itemId: string, rarity: any): string

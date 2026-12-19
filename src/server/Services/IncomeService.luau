@@ -79,7 +79,6 @@ function IncomeService.Label(part: BasePart, itemId: string)
 		gui.Name = LABEL_NAME
 		gui.Size = UDim2.fromOffset(170, 34)
 		gui.MaxDistance = 30 -- D50: дальние надписи не видны сквозь арки и проёмы соседних залов
-		gui.StudsOffset = Vector3.new(0, part.Size.Y / 2 + LABEL_GAP, 0)
 		local text = Instance.new("TextLabel")
 		text.Name = "Text"
 		text.Size = UDim2.fromScale(1, 1)
@@ -92,7 +91,9 @@ function IncomeService.Label(part: BasePart, itemId: string)
 		gui.Parent = part
 		billboard = gui
 	end
-	local label = (billboard :: BillboardGui):FindFirstChild("Text") :: TextLabel
+	local gui = billboard :: BillboardGui
+	gui.StudsOffset = Vector3.new(0, part.Size.Y / 2 + LABEL_GAP, 0) -- рост особи на постаменте и в руках разный (D111)
+	local label = gui:FindFirstChild("Text") :: TextLabel
 	Loc.Set(label, Loc.Msg("Income.PerSec", NumberFormat.Short(income))) -- D105: клиент соберёт на своём языке
 end
 

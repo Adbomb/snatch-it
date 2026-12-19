@@ -69,6 +69,7 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 	PartBuilder.FitShowcase(showcase, Rarities.Normalize(part:GetAttribute("Rarity") or (def and def.rarity)))
 	local lift = PartBuilder.TopLift(showcase, part:GetAttribute("ItemId")) -- бархат главного пьедестала
 	part.Anchored = true
+	ItemFactory.Resize(part, "Pedestal") -- из рук: там рост не выше 6.5 (D111)
 	part.CFrame = showcase.CFrame
 		* CFrame.new(0, showcase.Size.Y / 2 + lift + part.Size.Y / 2, 0)
 		* CFrame.Angles(0, math.rad(rot), 0)
@@ -393,7 +394,7 @@ function MuseumService.LoadMuseum(player: Player)
 					)
 				)
 			else
-				local part = ItemFactory.Create(record.id, record.rarity)
+				local part = ItemFactory.Create(record.id, record.rarity, "Pedestal")
 				if
 					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.stage)
 				then
