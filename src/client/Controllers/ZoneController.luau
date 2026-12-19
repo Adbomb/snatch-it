@@ -155,21 +155,41 @@ function ZoneController.Show(index: number)
 end
 
 -- Границы зон по их полу (папки зон с атрибутом Zone, модель Floor).
-local function collectZones()
-	local map = workspace:WaitForChild("World"):WaitForChild("Map")
-	local folder = map:WaitForChild("Zones")
+local function readZones(folder: Instance): { ZoneBox }
+	local found: { ZoneBox } = {}
 	for _, zone in folder:GetChildren() do
 		local index = zone:GetAttribute("Zone")
 		local floor = zone:FindFirstChild("Floor")
 		if type(index) == "number" and floor and floor:IsA("Model") then
 			local cf, size = floor:GetBoundingBox()
 			local half = size / 2
-			table.insert(zones, {
+			table.insert(found, {
 				index = index,
 				min = cf.Position - Vector3.new(half.X, 0, half.Z),
 				max = cf.Position + Vector3.new(half.X, 0, half.Z),
 			})
 		end
+	end
+	return found
+end
+
+-- Папка Zones приходит с сервера раньше самих зон: читаем, пока не придут все зоны карты и их пол не перестанет расти
+-- (иначе зон нет — ни плашки, ни света зоны).
+local function collectZones()
+	local folder = workspace:WaitForChild("World"):WaitForChild("Map"):WaitForChild("Zones")
+	local before = ""
+	while true do
+		zones = readZones(folder)
+		local sizes = {}
+		for _, zone in zones do
+			table.insert(sizes, `{zone.index} {zone.min} {zone.max}`)
+		end
+		local now = table.concat(sizes, ";")
+		if #zones >= GameConfig.MapZones and now == before then
+			return
+		end
+		before = now
+		task.wait(CFG.Check)
 	end
 end
 
