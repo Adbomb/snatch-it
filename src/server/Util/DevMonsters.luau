@@ -3,9 +3,10 @@
 -- карты Looks, Motor6D, золото Legendary), но без реестра, профиля, подписи и таблиц поимки: корень — свой Part без ItemUid,
 -- папка workspace.__DevMonsters (в место не сохраняется). Ходьбу показывает клиент (Controllers/DevMonsterController) по
 -- атрибутам модели Home и Walk. «Sphinx» — копия босса 4 рядом, для сравнения размера и цвета.
---   «Monster <вид> <Common|Epic|Legendary> <зона> [x z] [walk|stand] [копий]» — x поперёк зоны, z вглубь от её центра;
+--   «Monster <вид> <Common|Rare|Epic|Legendary> <зона> [x z] [walk|stand] [копий]» — x поперёк зоны, z вглубь от её центра;
 --   «Monster near <редкость> [walk|stand] [виды…]» — ряды перед игроком, лицом к нему (без видов — все 18);
 --   «Monster Sphinx - <зона> [x z]»; «Monster off» — убрать всё.
+-- Вид, который уже есть в Config/Items (D110), — в росте игры (Shared/MonsterSize), остальные — в размере модели.
 -- Зависит от Config/DevMonsters, Config/GameConfig, Server/Util/ItemFactory, Services/BossService, World/MapLayout.
 
 local CollectionService = game:GetService("CollectionService")
@@ -16,6 +17,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Monsters = require(ReplicatedStorage.Shared.Config.DevMonsters) :: any
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local BossService = require(ServerScriptService.Server.Services.BossService)
 local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
@@ -82,20 +84,21 @@ end
 
 local function place(id: string, rarity: string, home: CFrame, walk: boolean, phase: number): (Model, number)
 	local rig = Monsters.Rigs[id]
+	local k = MonsterSize.Scale((string.gsub(id, "Stern$", "")), rarity) -- вид уже в Items — рост игры (D110), иначе 1
 	local model = Instance.new("Model")
 	model.Name = id .. "_" .. rarity
 	local root = Instance.new("Part")
 	root.Name = "Root"
-	root.Size = rig.Size
+	root.Size = rig.Size * k
 	root.Transparency = 1
 	root.CanCollide = false
 	root.CanQuery = false
 	root.CanTouch = false
 	root.CastShadow = false
 	root.Anchored = true
-	root.CFrame = home * CFrame.new(0, rig.Size.Y / 2, 0)
+	root.CFrame = home * CFrame.new(0, rig.Size.Y * k / 2, 0)
 	root:SetAttribute("Rarity", rarity)
-	local count = ItemFactory.BuildCreature(root, rig, meshesOf(id) :: any)
+	local count = ItemFactory.BuildCreature(root, rig, meshesOf(id) :: any, k)
 	ItemFactory.DressRarity(root, id, rarity)
 	root.Parent = model
 	model.PrimaryPart = root
@@ -174,7 +177,7 @@ function DevMonsters.Run(words: { string }): string
 		return ("Сфинкс: рост %.1f"):format(size.Y)
 	end
 	local looks = Monsters.Species[species]
-	local id = looks and looks[rarity]
+	local id = looks and (looks[rarity] or (rarity == "Rare" and looks.Common)) -- у Редкого лицо и карты Обычного
 	if not id then
 		return "нет вида или редкости: " .. species .. " " .. rarity
 	end

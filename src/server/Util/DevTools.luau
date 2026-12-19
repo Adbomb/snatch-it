@@ -184,7 +184,7 @@ function DevTools.Init()
 	-- D104: "Guide <userId> <0…5>" (шаг мини-обучения) |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
-	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет>" |
+	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
 	-- "CannonBoard <userId> [x]" | "CannonCancel <userId>" (D102: на полосу — пушка и посадка; выход прыжком) |
 	-- "CannonGhost <userId> <x> [с]" (D102: чужая пушка рядом, заряд и полёт — копия персонажа) |
 	-- "ThrowLand <x> | off" (Ловибум следующего броска — у стены каньона, D80) |
@@ -397,7 +397,7 @@ function DevTools.Init()
 				local uid = BossLootService.SlotItem(boss :: number, slot)
 				return if uid then ("%s в слоте %d"):format(itemId, slot) else "не положено"
 			elseif command == "ThrowItem" then
-				-- записи D79 (только Studio): «ThrowItem <предмет>» — существо следующего броска
+				-- записи D79 (только Studio): «ThrowItem <предмет> [редкость]» — существо следующего броска
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end
@@ -407,7 +407,9 @@ function DevTools.Init()
 				end
 				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
 				ThrowService.ForceItem = words[2]
-				return "следующий бросок: " .. words[2]
+				-- [редкость] — редкость особи (D110: лицо, рост и ступень сцены нового монстра)
+				ThrowService.ForceRarity = words[3]
+				return "следующий бросок: " .. words[2] .. " " .. (words[3] or "")
 			elseif command == "ThrowRolls" then
 				-- D75 (только Studio): «ThrowRolls <существо> <предмет> <босс>» — случайные числа 0…1 следующего
 				-- броска по очереди (ThrowService.Random): 0.999 — самая редкая ступень; после броска — снова случайно

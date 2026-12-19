@@ -760,14 +760,23 @@ GameConfig.CreatureGlow = { Brightness = 1.5, Range = 7 }
 -- не больше Max источников сразу, ближе Distance стадов от камеры, список ловцов — раз в Every с.
 GameConfig.MonsterLight = {
 	Zones = { [4] = true, [8] = true, [10] = true, [12] = true } :: { [number]: boolean },
-	Color = Color3.fromHex("FFF1DC"),
-	Brightness = 1.6,
-	Ahead = 0.9,
-	Above = 0.35,
-	Range = 2.4,
+	-- холодный белый: тёплый красит белую шерсть в персик; сцена поимки — сильнее и холоднее (её кадр окрашен ступенью)
+	Carry = { Color = Color3.fromHex("DCE8FF"), Brightness = 0.6 },
+	Scene = { Color = Color3.fromHex("C4DAFF"), Brightness = 1.2 },
+	Ahead = 1.1,
+	Above = 1.1,
+	Range = 3,
 	Max = 4,
 	Distance = 120,
 	Every = 0.25,
+}
+
+-- Свои виды зоны среди поимок (D110 п. 2): Share — доля видов самой зоны, остальное — виды прошлых зон той же четвёрки,
+-- внутри доли поровну; в первой зоне четвёрки все виды свои. Biomes — биомы, уже переключённые на новых монстров
+-- (D110 п. 3: целиком, когда готовы все 15 видов). Пока пусто, набор прежний; читать будет ThrowService.pool.
+GameConfig.OwnMonsters = {
+	Share = 0.5,
+	Biomes = {} :: { [number]: boolean },
 }
 
 -- Рост новых монстров зон по редкости особи, стадов (D100; Легендарный — D108 п. 4), по всей высоте модели; шире MaxWidth

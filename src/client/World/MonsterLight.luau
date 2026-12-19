@@ -21,7 +21,8 @@ function MonsterLight.Dark(zone: number?): boolean
 	return zone ~= nil and L.Zones[zone] == true
 end
 
-function MonsterLight.New(parent: Instance): Light
+-- look — вид света: GameConfig.MonsterLight.Carry (в руках) или .Scene (сцена поимки).
+function MonsterLight.New(parent: Instance, look: { Color: Color3, Brightness: number }): Light
 	local part = Instance.new("Part")
 	part.Name = "MonsterLight"
 	part.Size = Vector3.one * 0.1
@@ -32,8 +33,8 @@ function MonsterLight.New(parent: Instance): Light
 	part.CanTouch = false
 	part.CastShadow = false
 	local light = Instance.new("PointLight")
-	light.Color = L.Color
-	light.Brightness = L.Brightness
+	light.Color = look.Color
+	light.Brightness = look.Brightness
 	light.Shadows = false
 	light.Parent = part
 	part.Parent = parent

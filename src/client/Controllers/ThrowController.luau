@@ -914,7 +914,7 @@ function D79.lightMonster(model: Model, centre: Vector3, size: Vector3)
 		return
 	end
 	if not light then
-		light = { model = model, handle = D79.MonsterLight.New(effects()) }
+		light = { model = model, handle = D79.MonsterLight.New(effects(), GameConfig.MonsterLight.Scene) }
 		D79.light = light
 		model.Destroying:Once(function()
 			light.handle:Destroy()
@@ -2050,10 +2050,10 @@ function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Ve
 			s.viewSign = if plus:Dot(side) >= minus:Dot(side) then 1 else -1
 		end
 	end
-	local hold = Show.Scene.Gesture.Fire * (s.beat or 0)
-		+ (gag.Drops - 1) * (gag.Spacing or 0)
-		+ 0.03
-		+ (gag.Flight or 0)
+	-- жест частями (Moves) — до его конца, выброс — пока он летит
+	local hold = if gag.Time
+		then gag.Time
+		else Show.Scene.Gesture.Fire * (s.beat or 0) + (gag.Drops - 1) * (gag.Spacing or 0) + 0.03 + (gag.Flight or 0)
 	local w = 1 - smooth((elapsed - hold) / view.Back)
 	if s.viewSign == 0 or w <= 0 then
 		return from

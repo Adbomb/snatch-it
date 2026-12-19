@@ -60,7 +60,7 @@ local function refresh(eye: Vector3)
 		end
 	end
 	for part in want do
-		lit[part] = lit[part] or MonsterLight.New(workspace)
+		lit[part] = lit[part] or MonsterLight.New(workspace, L.Carry)
 	end
 end
 
