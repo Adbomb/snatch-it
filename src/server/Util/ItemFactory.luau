@@ -405,6 +405,11 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 	return count
 end
 
+-- Для пробных монстров D107 (только Studio, Util/DevMonsters): та же загрузка частей, сборка и золото, что у предметов.
+ItemFactory.LoadCreaturePart = loadCreaturePart
+ItemFactory.BuildCreature = buildCreature
+ItemFactory.DressRarity = dressRarity
+
 -- Стеклянные стенки (этап C.2) у модели visual: тонкие прозрачные детали на сварке к мешу, концы уходят в его рёбра и
 -- кольца. Базовая прозрачность — в атрибуте GlassTransparency (мигание D10 считает от неё).
 local function addGlass(visual: BasePart, itemId: string)

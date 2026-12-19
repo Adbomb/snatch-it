@@ -41,6 +41,7 @@ require(Controllers:WaitForChild("LovibumFxController")).Init() -- D55: эффе
 require(Controllers:WaitForChild("MusicController")).Init() -- музыка лобби и броска (по образцу владельца)
 require(Controllers:WaitForChild("ThrowController")).Init() -- D75: бросок вдаль с края обрыва
 require(Controllers:WaitForChild("SettingsController")).Init() -- D80: «Настройки» — меньше вспышек и тряски
+require(Controllers:WaitForChild("DevMonsterController")).Init() -- пробные монстры D107 (только Studio, DevTools «Monster»)
 require(Controllers:WaitForChild("DevStageController")).Init() -- записи монстров D78 (только Studio, DevTools)
 require(Controllers:WaitForChild("ThrowFlightController")).Init() -- D75: чужие полёты (Ловибум, след, ник)
 require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обучение новичка

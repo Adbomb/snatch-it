@@ -595,6 +595,9 @@ function DevTools.Init()
 				task.wait(1.5)
 				character:PivotTo(CFrame.lookAt(Vector3.new(0, 4.5, mid), Vector3.new(0, 4.5, mid - 10)))
 				return "ок"
+			elseif command == "Monster" then
+				-- пробные монстры D107 (только Studio): «Monster <вид> <редкость> <зона> [x z] [walk|stand] [копий]»
+				return require(ServerScriptService.Server.Util.DevMonsters).Run(words)
 			elseif command == "MonsterStage" then
 				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд]» — существо
 				-- на пустом поле у полосы броска, игрок — в стороне; режимы и камера — Controllers/DevStageController

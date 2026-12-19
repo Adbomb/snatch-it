@@ -412,6 +412,39 @@ GameConfig.Bosses = {
 GameConfig.DevStage =
 	{ Ahead = 25, Aside = 18, Fov = 40, Fill = 0.62, FaceFill = 0.8, Turn = 8, Track = 24, Smooth = 0.12 }
 
+-- Пробные монстры D107 (только Studio, DevTools «Monster», Controllers/DevMonsterController): дорожка — прямые Line и
+-- развороты радиуса Radius, скорость Speed (ст/с), шаг Stride (стадов на цикл ног); Gait — размах проверочной походки в
+-- градусах (пределы суставов D78 не превышает); Bob — стадов; копии — по Row в ряд, зазор Gap.
+GameConfig.DevMonster = {
+	Tag = "DevMonster",
+	Line = 10,
+	Radius = 4,
+	Speed = 4,
+	Stride = 3,
+	Row = 5,
+	Gap = 2,
+	MaxCopies = 20,
+	Gait = {
+		Hip = 18,
+		Knee = 26,
+		CrabSwing = 14,
+		CrabLift = 12,
+		CrabKnee = 16,
+		Arm = 5,
+		Claw = 8,
+		ClawIn = 0.25,
+		ClawRate = 1.6,
+		Body = 2.5,
+		Bob = 0.06,
+		Head = 12,
+		HeadRate = 0.9,
+		Tail = 12,
+		Lamp = 12,
+		LampRate = 2.2,
+		Sway = 2.5,
+	},
+}
+
 -- Тестовый режим владельца (решение владельца 2026-11-16: Король-дракон в опубликованной игре, обычный клиент Roblox).
 -- Только подтверждённое DEV-место (вселенная UniverseId, место PlaceId) и только отдельный резервный сервер, куда
 -- владельца переносит кнопка «Тест» в HUD (видна только владельцу) или команда чата /test. Там играет только

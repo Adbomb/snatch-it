@@ -33,6 +33,7 @@ HEIGHT, BUDGET, SET = 5.0, 6500, "d107"
 MODELS = os.path.join(ROOT, "assets", "models", "monsters", SET)
 TEXDIR = os.path.join(ROOT, "assets", "textures", "monsters", SET)
 GOLD = os.path.join(ROOT, "assets", "textures", "gold")
+FILL = 36  # подсветка тела в карте свечения, 0…255 (подобрано в игре 2026-12-19, зона 4, EmissiveStrength 1.6)
 BAKE = {"ss": 4, "pack_margin": 0.002, "align": True, "project_angle": 66}  # как у Йети, зазор 2 пикселя
 FLAT_UV = 0.5  # одноцветным деталям без контуров D39 — половинный масштаб развёртки: контурам и чешуе больше карты
 
@@ -100,6 +101,8 @@ def blender_bake(slug, mood):
     bpy.context.scene.collection.children.link(col)
     a = mod.build()
     a.uv_boost = {k: FLAT_UV for k, (_, rings) in a.colors.items() if not rings and k not in mod.SHARP}
+    if hasattr(mod, "uv_plan"):  # вид сам делит карту: каким деталям больше места (цвет и сетка не меняются)
+        a.uv_boost.update(mod.uv_plan(a))
     loose = mod.loose_parts(a)
     obj = a.build(col)
     mod.cull(obj, a)
@@ -279,6 +282,22 @@ def run(jobs, timeout=600, script="d107_boss_export.py"):
         raise SystemExit(1)
 
 
+def make_fill(uid):
+    """Свечение с ровной слабой подсветкой всего тела — <ID>_fill.png рядом с золотом, для видов тёмных зон: без неё
+    цветной свет зоны красит тени (жаба в зоне 4 — тёмно-красный живот). В светлых зонах не нужна: цвет выцветает."""
+    import numpy as np
+    from PIL import Image
+
+    emis = np.asarray(Image.open(os.path.join(TEXDIR, f"{uid}_emis.png")).convert("L"))
+    own = emis > 8
+    keep = os.path.join(GOLD, f"{uid}_keep.png")
+    if os.path.exists(keep):
+        own |= np.asarray(Image.open(keep).convert("L").resize(emis.shape[::-1], 0)) > 128
+    fill = np.where(own, emis, np.maximum(emis, FILL)).astype(np.uint8)
+    Image.fromarray(fill).convert("RGB").save(os.path.join(GOLD, f"{uid}_fill.png"))
+    print("FILL", uid)
+
+
 def make_gold(uid):
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
     import make_gold_maps as M
@@ -307,6 +326,8 @@ def main():
         with open(os.path.join(HERE, f"{slug}.py"), encoding="utf-8") as f:  # ID без загрузки модуля (ему нужен bpy)
             uid = f.read().split('META = {"id": "')[1].split('"')[0]
         make_gold(uid + "Stern")
+        make_fill(uid)
+        make_fill(uid + "Stern")
     if what in ("all", "preview"):
         run([(["preview", slug, v], env) for v in ("kind", "glow", "stern", "gold", "pose")])
 

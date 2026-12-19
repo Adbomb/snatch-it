@@ -1,0 +1,134 @@
+"""Пробная привязка монстров D107 (владелец 2026-12-19: только бонсай-краб и грибная жаба, только для проверки) →
+src/shared/Config/DevMonsters.luau и шаблоны Server/Looks.
+
+Вход: assets/models/monsters/d107/d107_ids.json (ID Open Cloud: models — файлы, meshes — части с размерами, maps — карты,
+gold — золотая карта цвета сурового лица, fill — свечение с ровной подсветкой тела, только видам тёмных зон) и
+<ID>.rig.json. Проверки: все видимые части скелета есть среди мешей, размер меша = размер части, ID не повторяются и не
+из запрещённых (check_project.FORBIDDEN_IDS). В Items, ItemModels, CreatureRigs и таблицы поимки ничего не пишет: виды
+ставит только команда DevTools «Monster» (Server/Util/DevMonsters).
+Запуск: python scripts/d107_trial_bind.py
+Зависит от Pillow и numpy.
+"""
+
+import json
+import os
+import re
+import sys
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "assets", "models", "monsters", "d107")
+DST = os.path.join(ROOT, "src", "shared", "Config", "DevMonsters.luau")
+LOOKS = os.path.join(ROOT, "src", "server", "Looks")
+# Сила свечения по его площади на карте (подобрано в игре 2026-12-19, зоны 3 и 4): мелкие огни (фонарь, глаза) — 3, иначе
+# издалека их не видно; большие массы (шляпка гриба) и подсветка тела — 1.6, иначе Bloom топит ступени и зрачок, и
+# спокойное лицо читается злым. GOLD_TINT — в светлых зонах золото выцветает до лимонного, тон делает его гуще; в тёмной
+# зоне вместо тона — подсветка.
+GLOW_SMALL, GLOW_LARGE, LARGE_SHARE = 3, 1.6, 0.02
+GOLD_TINT = [1, 0.93, 0.8]
+TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
+SIZE_EPS = 0.01
+
+
+def num(x):
+    s = f"{x:.4f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def vec(v):
+    return "V(" + ", ".join(num(c) for c in v) + ")"
+
+
+def strength(uid, maps):
+    if maps.get("fill"):
+        return GLOW_LARGE
+    share = (np.asarray(Image.open(os.path.join(TEX, f"{uid}_emis.png")).convert("L")) > 8).mean()
+    return GLOW_LARGE if share > LARGE_SHARE else GLOW_SMALL
+
+
+def look(path, maps, color, power, tint=None):
+    props = {"ColorMap": color, "NormalMap": maps["normal"], "RoughnessMap": maps["rough"]}
+    if maps.get("metal"):
+        props["MetalnessMap"] = maps["metal"]
+    props = {k: f"rbxassetid://{v}" for k, v in props.items()}
+    if tint:
+        props["Color"] = tint
+    glow = maps.get("fill") or maps.get("glow")
+    if glow:
+        props["EmissiveMaskContent"] = f"rbxassetid://{glow}"
+        props["EmissiveStrength"] = power
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps({"ClassName": "SurfaceAppearance", "Properties": props}, indent="\t") + "\n")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    with open(os.path.join(SRC, "d107_ids.json"), encoding="utf-8") as f:
+        ids = json.load(f)
+    banned = set(re.findall(r"\d{9,}", re.search(r"FORBIDDEN_IDS = \{(.*?)\}", open(
+        os.path.join(ROOT, "scripts", "check_project.py"), encoding="utf-8").read(), re.S).group(1)))
+    out, seen = [], {}
+    for uid in sorted(ids["meshes"]):
+        rig = json.load(open(os.path.join(SRC, f"{uid}.rig.json"), encoding="utf-8"))
+        meshes, parts = ids["meshes"][uid], rig["parts"]
+        order = [n for n in rig["order"] if not parts[n].get("hidden")]
+        if set(order) != set(meshes):
+            raise SystemExit(f"{uid}: части скелета и меши разные: {set(order) ^ set(meshes)}")
+        lo, hi = [1e9] * 3, [-1e9] * 3
+        rows = []
+        for n in order:
+            p, m = parts[n], meshes[n]
+            if max(abs(a - b) for a, b in zip(p["size"], m["size"])) > SIZE_EPS:
+                raise SystemExit(f"{uid}/{n}: размер меша {m['size']} ≠ части {p['size']}")
+            if seen.setdefault(m["mesh"], (uid, n)) != (uid, n):
+                raise SystemExit(f"{uid}/{n}: меш {m['mesh']} уже у {seen[m['mesh']]}")
+            for i in range(3):
+                mid = p["pivot"][i] + p["center"][i]
+                lo[i], hi[i] = min(lo[i], mid - p["size"][i] / 2), max(hi[i], mid + p["size"][i] / 2)
+            parent = p["parent"] if p["parent"] in order else None
+            bend = f', bend = "{p["bend"]}"' if p.get("bend") else ""
+            limit = f', limit = "{p["limit"]}"' if p.get("limit") else ""
+            rows.append(f'\t\t\t{n} = {{ parent = {json.dumps(parent) if parent else "nil"}, pivot = {vec(p["pivot"])}, '
+                        f'role = "{p["role"]}"{limit}{bend}, center = {vec(p["center"])}, size = {vec(p["size"])}, '
+                        f'blocks = {{}}, mesh = "rbxassetid://{m["mesh"]}" }},')
+        maps = ids["maps"][uid]
+        bad = [v for v in [m["mesh"] for m in meshes.values()] + list(maps.values()) if str(v) in banned]
+        if bad:
+            raise SystemExit(f"{uid}: запрещённые ID {bad}")
+        size, mid = [h - l for l, h in zip(lo, hi)], [(h + l) / 2 for l, h in zip(lo, hi)]
+        eye = rig["eye_cam"]
+        out.append(f"""\t{uid} = {{
+\t\tSize = {vec(size)},
+\t\tCenter = {vec([mid[0], 0, mid[2]])},
+\t\tLift = {num(lo[1])},
+\t\tOrder = {{ {", ".join(json.dumps(n) for n in order)} }},
+\t\tParts = {{
+""" + "\n".join(rows) + f"""
+\t\t}},
+\t\tEyeCam = {{ part = "{eye["part"]}", at = {vec(eye["offset"])}, pitch = {num(eye["pitch_deg"])} }},
+\t}},""")
+        look(os.path.join(LOOKS, f"{uid}.model.json"), maps, maps["color"], strength(uid, maps))
+        if maps.get("gold"):
+            look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), maps, maps["gold"], strength(uid, maps),
+                 None if maps.get("fill") else GOLD_TINT)
+    text = """-- Монстры D107 на пробу (владелец 2026-12-19): только бонсай-краб и грибная жаба, только для проверки в Studio командой
+-- DevTools «Monster» (Server/Util/DevMonsters, Controllers/DevMonsterController). В Items, таблицы поимки и шансы не входят.
+-- Rigs — скелеты и меши частей (формат Config/CreatureRigs, карты — Server/Looks/<имя>); Species — какой скелет у редкости:
+-- обычное лицо, суровое, у Legendary — суровое с золотыми картами (<имя>_Gold).
+-- Сгенерировано scripts/d107_trial_bind.py из assets/models/monsters/d107 — руками не править. Ни от чего не зависит.
+
+local V = Vector3.new
+
+local Rigs = {
+""" + "\n".join(out) + "\n}\n\nlocal Species = {\n" + "\n".join(
+        f'\t{u} = {{ Common = "{u}", Epic = "{u}Stern", Legendary = "{u}Stern" }},'
+        for u in sorted(ids["meshes"]) if not u.endswith("Stern")) + "\n}\n\nreturn table.freeze({ Rigs = Rigs, Species = Species })\n"
+    with open(DST, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print("привязано:", ", ".join(sorted(ids["meshes"])), "| частей", {u: len(ids["meshes"][u]) for u in sorted(ids["meshes"])})
+
+
+if __name__ == "__main__":
+    main()

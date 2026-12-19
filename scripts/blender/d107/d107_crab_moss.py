@@ -3,9 +3,10 @@
 Что делает: читает готовый FBX и карту <ID>_color.png, раскладывает панцирь в сетку квадратов CELL по плитам (пояса
 сверху вниз: верхний, главный, карниз, низ карниза; столбцы идут по кругу через швы) и дописывает вокруг выпуклых
 накладок мха квадраты так, чтобы край сходился ступенями: у каждого столбца своя длина, соседние отличаются на 1–2
-квадрата, часть пятен переходит на соседнюю плиту. Два тона: moss и mossD. Цвет текселя умножается на отношение
-новый/старый — окклюзия и контуры запечённой карты сохраняются.
-Запуск — сам, из d107_boss_export.py после bake краба (повторно по готовой карте не идёт: отметка moss_map в meta.json):
+квадрата, часть пятен переходит на соседнюю плиту. Два тона: moss и mossD, тёмный — только целыми квадратами. Квадрат
+рисуется чистым цветом с лёгкой тенью (SHADE), рельеф камня под ним сглаживается в карте нормалей. Чёткость даёт место на
+карте: z3_crab_boss.uv_plan увеличивает острова плит (≥ 8 текселей на сторону квадрата).
+Запуск — сам, из d107_boss_export.py после bake краба (повторно — с чистых карт bake из assets/concepts/…/clean, отметка moss_map в meta.json):
   blender --background --factory-startup --python scripts/blender/d107/d107_crab_moss.py -- <kind|stern>
 Зависит от: z3_crab_boss.py (пояса T, U, L, N, R, sector), art_style.py, запечённые файлы краба.
 """
@@ -13,6 +14,7 @@
 import json
 import os
 import random
+import shutil
 import sys
 
 import bpy
@@ -32,6 +34,8 @@ from d107_boss_kit import V  # noqa: E402
 sys.argv = _argv
 CELL = 7.6  # сторона квадрата мха, пиксели листа
 SS = 4
+RAISED = (0.22, 0.55, 0.4, 0.22)  # какая доля площади квадрата под выпуклым мхом делает его мхом целиком, по поясам
+SHADE = 0.2  # сколько тени запечённой карты остаётся на нарисованном мхе
 BELTS = ((C.T, C.U), (C.U, C.L), (C.L, C.N), (C.N, C.R))
 ORDER = [(0, 1, 1)] + [(i, 1, 1) for i in range(1, 7)] + [(7, 1, -1)] + [(i, -1, -1) for i in range(6, 0, -1)]  # по кругу: сектор, сторона, ход
 STONE = ("stone", "stoneC", "stoneW", "stoneT", "rim", "rimD", "spot")
@@ -81,7 +85,8 @@ class Belt:
         self.rows = np.zeros(n, int)
         for start, cols, rows, _ in self.at.values():
             self.rows[start:start + cols] = rows
-        self.hit, self.all = np.zeros((n, 16)), np.zeros((n, 16))
+        self.hit, self.all = np.zeros((n, 16)), np.zeros((n, 16))  # площадь: выпуклый мох и всё вместе
+        self.tex = np.zeros((n, 16))  # тексели камня в квадрате
         self.tone = np.zeros((n, 16), int)  # 0 — камень, 1 — мох, 2 — тёмный мох
 
     def cell(self, i, s, u, v):
@@ -116,7 +121,7 @@ def grow(depth, limit, rnd, steps, reach=0.45):
 def pattern(belts):
     rnd = random.Random(5)
     for bt in belts:
-        raised = bt.hit / np.maximum(bt.all, 1) > 0.22
+        raised = bt.hit / np.maximum(bt.all, 1e-9) > RAISED[bt.b]
         top, low = [0] * bt.n, [0] * bt.n
         for c in range(bt.n):
             m = bt.rows[c]
@@ -145,10 +150,13 @@ def pattern(belts):
         for c in range(bt.n):
             m = bt.rows[c]
             for r in range(m):
-                on = r < top[c] or r >= m - low[c] or raised[c, r]
-                if not on:
-                    continue
-                bt.tone[c, r] = 2 if (c, r) in dark else 1
+                if r < top[c] or r >= m - low[c] or raised[c, r]:
+                    bt.tone[c, r] = 1
+        for c, r in dark:  # тёмный — только самый край пятна: под ним (у нижних — над ним) камень
+            m = bt.rows[c]
+            tip = r + 1 < m and not bt.tone[c, r + 1] or r and not bt.tone[c, r - 1] and r >= m - low[c]
+            if bt.tone[c, r] and tip and not raised[c, r]:
+                bt.tone[c, r] = 2
         bt.low = low
     # подушки главного пояса продолжаются на карниз той же длиной столбцов, край неровный
     main, rim = belts[1], belts[2]
@@ -187,8 +195,11 @@ def main():
     meta_path, png = os.path.join(X.MODELS, f"{uid}.meta.json"), os.path.join(X.TEXDIR, f"{uid}_color.png")
     with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
-    if meta.get("moss_map"):
-        raise SystemExit(f"{uid}: мох уже дописан — сначала bake")
+    clean = os.path.join(os.path.dirname(HERE), "..", "..", "assets", "concepts", "monsters", "d107", "z3_crab_boss", "clean")
+    os.makedirs(clean, exist_ok=True)
+    for q in ("color", "normal"):  # чистые карты bake — рядом (не в git): мох можно перерисовать без перепекания
+        now, kept = os.path.join(X.TEXDIR, f"{uid}_{q}.png"), os.path.join(clean, f"{uid}_{q}.png")
+        shutil.copyfile(*((kept, now) if meta.get("moss_map") else (now, kept)))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     col = bpy.data.collections.new("C")
     bpy.context.scene.collection.children.link(col)
@@ -256,18 +267,27 @@ def main():
         key, belt, i, s = keep[best[0]]
         u, v, _ = inverse(QUADS[belt, i, s], pos)
         c, r = belts[belt].cell(i, s, u, v)
-        np.add.at(belts[belt].all, (c, r), 1)
-        if key in MOSS:
-            np.add.at(belts[belt].hit, (c, r), 1)
+        area = (w[1] - w[0]).cross(w[2] - w[0]).length / 2 / len(c)  # по площади: густота текселей у плит и мха разная
+        np.add.at(belts[belt].all, (c, r), area)
+        np.add.at(belts[belt].hit if key in MOSS else belts[belt].tex, (c, r), area if key in MOSS else 1)
         work.append((gx.ravel()[ok], gy.ravel()[ok], key, belt, c, r))
     pattern(belts)
     lin = {q: np.array(S.lin(code)[:3], np.float64) for q, (code, _) in art.colors.items()}
     tone = np.array([lin["stone"], lin["moss"], lin["mossD"]])
-    ratio = np.ones((n, n, 3), np.float32)
+    # flat — чистый цвет квадрата, part — доля текселя под нарисованным мхом; ratio — смена тона выпуклых кусков целиком
+    ratio, flat, part = np.ones((n, n, 3), np.float32), np.zeros((n, n, 3), np.float32), np.zeros((n, n, 1), np.float32)
+    base = np.ones((n, n, 3), np.float32)  # цвет детали без затенения: сколько в карте своей тени
     for gx, gy, key, belt, c, r in work:
+        if key in MOSS:
+            ratio[gy, gx] = lin["mossD" if key == "mossD" else "moss"] / lin[key]
+            continue
+        if key == "spot":
+            continue  # ржавое пятно — накладка с редкими текселями: мох под ней, сверху не рисуется
         t = belts[belt].tone[c, r]
-        new = np.where((t > 0)[:, None], tone[t], lin[key] if key in STONE else lin["moss"])
-        ratio[gy, gx] = new / lin[key]
+        on = t > 0
+        flat[gy[on], gx[on]] = tone[t[on]]
+        part[gy[on], gx[on]] = 1
+        base[gy, gx] = lin[key]
     # покрытие всей развёртки — поля островов берут значение ближайшего острова
     full = np.zeros((n, n), bool)
     for o in bpy.data.objects:
@@ -281,29 +301,42 @@ def main():
                 gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
                 cr = [(t[(i + 1) % 3][0] - t[i][0]) * (gy - t[i][1]) - (t[(i + 1) % 3][1] - t[i][1]) * (gx - t[i][0]) for i in range(3)]
                 full[y0:y1, x0:x1] |= (np.minimum.reduce(cr) >= 0) | (np.maximum.reduce(cr) <= 0)
-    for _ in range(6 * SS):
-        add, cnt = np.zeros_like(ratio), np.zeros((n, n, 1), np.float32)
-        for ax in (0, 1):
-            for q in (1, -1):
-                f = np.roll(full, q, ax)[..., None]
-                add += np.roll(ratio, q, ax) * f
-                cnt += f
-        new = ~full & (cnt[..., 0] > 0)
-        ratio[new] = add[new] / cnt[new]
-        full |= new
-    ratio = ratio.reshape(size_px, SS, size_px, SS, 3).mean((1, 3))
-    img = bpy.data.images.load(png)
-    img.colorspace_settings.name = "Non-Color"
-    arr = np.empty(size_px * size_px * 4, np.float32)
-    img.pixels.foreach_get(arr)
-    c = arr.reshape(size_px, size_px, 4)[..., :3].astype(np.float64)
+    layers = [ratio, flat, part, base]
+    for _ in range(4 * SS):  # поле острова — копия крайнего текселя, не среднее
+        for ax, q in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            new = ~full & np.roll(full, q, ax)
+            for arr in layers:
+                arr[new] = np.roll(arr, q, ax)[new]
+            full |= new
+
+    def down(arr):
+        return arr.reshape(size_px, SS, size_px, SS, -1).mean((1, 3))
+
+    def read(path):
+        img = bpy.data.images.load(path)
+        img.colorspace_settings.name = "Non-Color"
+        arr = np.empty(size_px * size_px * 4, np.float32)
+        img.pixels.foreach_get(arr)
+        bpy.data.images.remove(img)
+        return arr.reshape(size_px, size_px, 4)[..., :3].astype(np.float64)
+
+    k1 = down(part)
+    c = read(png)
     c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-    bpy.data.images.remove(img)
-    S._save_png(png, np.asarray(S.to_srgb(np.clip(c * ratio, 0, 1)), np.float32)[::-1])
+    shade = np.clip((c / down(base)).mean(-1, keepdims=True), 0, 1)
+    shade = 1 - (1 - shade) * SHADE  # под мхом контуры камня не видны, от тени накладок остаётся лёгкий след
+    paint = down(flat) / np.maximum(k1, 1e-6) * shade
+    c = c * down(ratio) * (1 - k1) + paint * k1
+    S._save_png(png, np.asarray(S.to_srgb(np.clip(c, 0, 1)), np.float32)[::-1])
+    npath = os.path.join(X.TEXDIR, f"{uid}_normal.png")
+    nm = read(npath) * (1 - k1) + np.array([0.5, 0.5, 1.0]) * k1  # на мхе нет выдавленных контуров камня
+    S._save_png(npath, np.asarray(nm, np.float32)[::-1])
+    side = np.sqrt(np.concatenate([b.tex[(b.tone > 0) & (b.hit == 0) & (b.tex > 0)] for b in belts])) / SS
     meta["moss_map"] = "d107_crab_moss.py"
     with open(meta_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    print("D107_MOSS_OK", uid, "квадратов мха", [int((b.tone > 0).sum()) for b in belts], "изменено текселей", int((abs(ratio - 1).max(-1) > 0.02).sum()))
+    print("D107_MOSS_OK", uid, "квадратов мха", [int((b.tone > 0).sum()) for b in belts], "тёмных", [int((b.tone == 2).sum()) for b in belts],
+          "сторона квадрата, текселей: медиана %.1f, нижняя четверть %.1f" % (np.median(side), np.quantile(side, 0.25)))
 
 
 main()

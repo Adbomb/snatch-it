@@ -208,6 +208,23 @@ def shell(a):
                                                  (x + dx * 5.5, y + dy * 5.5, z + 1), (x + dx * 8 + 0.6, y + dy * 8, z - k), (x + dx * 8 - 0.6, y + dy * 8, z - k)])
 
 
+SHELL_UV = {"stone": 1.75, "stoneC": 1.75, "stoneW": 1.75, "stoneT": 1.75, "rim": 1.75, "rimD": 1.1}
+
+
+def uv_plan(a):
+    """Плитам панциря — больше карты: на них d107_crab_moss.py рисует мох, квадрату нужно ≥ 8 текселей. Те же цвет и
+    контуры под своим ключом «sh_…», камень клешней и мох остаются в прежнем масштабе."""
+    for n, (bm, key, hull, grp) in enumerate(a.parts):
+        if grp == "Body" and key in SHELL_UV:
+            new = "sh_" + key
+            if new not in a.colors:
+                a.colors[new] = a.colors[key]
+                if key in a.key_rings:
+                    a.key_rings[new] = a.key_rings[key]
+            a.parts[n] = (bm, new, hull, grp)
+    return {"sh_" + k: v for k, v in SHELL_UV.items()}
+
+
 def body(a):
     a.group = "Body"
     M(a, "belly", [(112, 735, 700), (112, 870, 700), (92, 910, 704), (60, 684, 700), (104, 735, 728), (104, 866, 728), (84, 896, 730),
