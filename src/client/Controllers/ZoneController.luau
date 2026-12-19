@@ -217,6 +217,9 @@ local function zoneAt(position: Vector3): number?
 	return nil
 end
 
+-- Зона трассы в точке position (nil — вне зон или зоны ещё не собраны).
+ZoneController.At = zoneAt
+
 local function watchZones()
 	local current: number? = nil
 	while true do

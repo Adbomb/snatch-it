@@ -293,7 +293,8 @@ local function step(dt: number)
 			local gait = entry.gait
 			if gait then
 				local model = root.Parent
-				gait.scale = if model and model:IsA("Model") then model:GetScale() else 1
+				gait.scale = (if model and model:IsA("Model") then model:GetScale() else 1)
+					* (attrNumber(root, "RigScale") or 1)
 				-- мини-игра: бег только на рывке уклонения (|dodge| ≈ 1 — рывок и пауза; замах и присед — до 0.5)
 				local gaitMoving = if mode == "Catch" then math.abs(dodge) > 0.9 else moving
 				CreatureAnim.StepGait(

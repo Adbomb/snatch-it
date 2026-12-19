@@ -178,7 +178,7 @@ function DevTools.Init()
 	end
 	-- Команды атрибутом (MCP, проверка несколькими клиентами): folder.Command = "TimeSkip DoomNight 5" |
 	-- "TimeScale 10" | "TimeReset" | "GiveCoins <userId> <сумма>" | "MuseumLevel <userId> <1..10>" |
-	-- "GiveDefense <userId> <вид> <сколько> [уровень музея]" | "Exhibit <userId> <место> [предмет]" |
+	-- "GiveDefense <userId> <вид> <сколько> [уровень музея]" | "Exhibit <userId> <место> [предмет] [редкость]" |
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
 	-- D104: "Guide <userId> <0…5>" (шаг мини-обучения) |
@@ -344,13 +344,21 @@ function DevTools.Init()
 				items.Archivable = false
 				items.Parent = workspace
 				local itemId = words[4] or "JunkCanCrab"
-				local part = ItemFactory.Create(itemId)
+				local rarity = words[5] -- редкость особи (D100; у нового монстра зоны — лицо и рост, D110)
+				local part = ItemFactory.Create(itemId, rarity)
 				part.Anchored = true
 				part.CFrame = root.CFrame * CFrame.new(0, 0, -2)
 				part.Parent = items
-				local uid = ItemRegistry.CreateOnMap(itemId, part)
+				local uid = if rarity
+					then ItemRegistry.CreateReward(itemId, part, 1, rarity, 1)
+					else ItemRegistry.CreateOnMap(itemId, part)
 				CarryService.RegisterMapItem(uid, part)
-				CarryService.Handlers.Pickup(player, uid)
+				if rarity then
+					ItemRegistry.Transition(uid, "Carried", { carrier = player })
+					CarryService.AttachCarried(player, uid)
+				else
+					CarryService.Handlers.Pickup(player, uid)
+				end
 				MuseumService.Handlers.Display(player, plot, slot)
 				local entry = ItemRegistry.Get(uid)
 				return if entry and entry.state == "Displayed"

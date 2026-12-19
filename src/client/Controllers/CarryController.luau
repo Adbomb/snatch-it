@@ -14,6 +14,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
+local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
@@ -30,8 +31,9 @@ local CarryController = {}
 -- детали предмета, приваренной к корню персонажа (CarryService). Возвращает модель и её «лицо» (CFrame), nil — пока
 -- ни того, ни другого нет (сварка ещё не пришла).
 local function source(player: Player, itemId: string): (Model?, CFrame?)
+	local name = MonsterSize.Preview(itemId, player:GetAttribute("CarryingRarity")) -- лицо и золото особи (D110)
 	local folder = ReplicatedStorage:FindFirstChild("ItemPreviews")
-	local ready = folder and folder:FindFirstChild(itemId)
+	local ready = folder and folder:FindFirstChild(name)
 	if ready and ready:IsA("Model") then
 		local model = ready:Clone()
 		return model, (model:GetBoundingBox())

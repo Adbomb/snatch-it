@@ -33,6 +33,7 @@ local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local Items = require(Config:WaitForChild("Items"))
+local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -267,9 +268,9 @@ local function buildCards(): { Card }
 end
 
 -- 3D-превью: копия модели из ItemPreviews во ViewportFrame; пока её нет — круг цвета редкости с буквой.
-local function preview(parent: GuiObject, itemId: string, z: number)
+local function preview(parent: GuiObject, itemId: string, rarity: string?, z: number)
 	local folder = ReplicatedStorage:FindFirstChild("ItemPreviews")
-	local source = folder and folder:FindFirstChild(itemId)
+	local source = folder and folder:FindFirstChild(MonsterSize.Preview(itemId, rarity))
 	if source and source:IsA("Model") then
 		local view = Instance.new("ViewportFrame")
 		view.Name = "Apercu"
@@ -402,7 +403,14 @@ end
 local render: () -> ()
 
 -- Превью на мягком фоне цвета редкости (положение и размер — px опорного экрана внутри карточки).
-local function stageFor(frame: Frame, itemId: string, rarityColor: Color3, position: UDim2, size: UDim2)
+local function stageFor(
+	frame: Frame,
+	itemId: string,
+	rarity: string?,
+	rarityColor: Color3,
+	position: UDim2,
+	size: UDim2
+)
 	local stage = Instance.new("Frame")
 	stage.Name = "Vitrine"
 	stage.BackgroundColor3 = rarityColor
@@ -416,7 +424,7 @@ local function stageFor(frame: Frame, itemId: string, rarityColor: Color3, posit
 	glow.Transparency = NumberSequence.new(T.PreviewGlow, 0.97)
 	glow.Parent = stage
 	stage.Parent = frame
-	preview(stage, itemId, 4)
+	preview(stage, itemId, rarity, 4)
 end
 
 -- Статус предмета и его цвет.
@@ -471,7 +479,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 	local pad = T.CardPad
 	local side = profile.card - 2 * pad
 	local top = pad + extra / 2
-	stageFor(frame, card.itemId, rarityColor, UDim2.fromOffset(pad, top), UDim2.fromOffset(side, side))
+	stageFor(frame, card.itemId, card.rarity, rarityColor, UDim2.fromOffset(pad, top), UDim2.fromOffset(side, side))
 	local x = pad + side + 10
 	local w = cellWidth - x - T.Row.Button - 2 * pad
 	-- имя на языке игрока; длинное — на 2 строки (по пробелу или после дефиса) не мельче строки дохода (D105 П5)
@@ -561,6 +569,7 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 	stageFor(
 		frame,
 		card.itemId,
+		card.rarity,
 		rarityColor,
 		UDim2.fromOffset(pad, pad + 22),
 		UDim2.new(1, -2 * pad, 0, T.Preview + grow)
@@ -1213,7 +1222,7 @@ function InventoryController.Init()
 				return
 			end
 			for _, item in owned do
-				if item.itemId == child.Name then
+				if MonsterSize.Preview(item.itemId, item.rarity) == child.Name then
 					render() -- пришло превью своего предмета (чужие не перерисовывают окно)
 					return
 				end

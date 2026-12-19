@@ -110,7 +110,7 @@ local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
 			(part :: BasePart).Parent = (part :: BasePart).Parent -- уничтоженной детали родителя не задать
 		end)
 	if not alive then
-		part = ItemFactory.Create(entry.itemId)
+		part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry))
 	end
 	if not ItemRegistry.Transition(uid, "Displayed", { owner = theft.owner, slot = theft.slot, part = part }) then
 		Log.Warn("TheftService", ("%s не вернулся на постамент %d"):format(uid, theft.slot))

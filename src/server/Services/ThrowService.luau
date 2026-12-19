@@ -641,12 +641,12 @@ local function resolve(session: Session, quality: number)
 		itemId = forced -- только Studio: существо для записи сцены поимки, один бросок
 		ThrowService.ForceItem = nil
 	end
-	InventoryService.EnsurePreview(itemId) -- модель монстра для показа поимки у клиента (ItemPreviews)
 	local forcedRarity = ThrowService.ForceRarity
 	if forcedRarity and game:GetService("RunService"):IsStudio() and table.find(Rarities.Order, forcedRarity) then
 		rarity = forcedRarity -- только Studio: редкость особи для записи и проверок, один бросок
 		ThrowService.ForceRarity = nil
 	end
+	InventoryService.EnsurePreview(itemId, rarity) -- модель монстра для показа поимки у клиента (ItemPreviews)
 	local boss = ThrowRules.IsBoss(random(), stage)
 	local chance = ThrowRules.Chance(biome, luck, kind, rarity, nil, stage) -- «1 из N» — шанс редкости особи
 	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, rarity) ~= nil
@@ -681,7 +681,7 @@ local function resolve(session: Session, quality: number)
 	local hidden: BasePart? = nil
 	local saved: { [Instance]: any } = {}
 	if not sold then
-		local part = ItemFactory.Create(itemId)
+		local part = ItemFactory.Create(itemId, rarity)
 		saved = veil(part) -- до конца показа капсулу не видит никто (иначе приз виден до полёта)
 		hidden = part
 		local root = Validate.GetLiveRoot(player)

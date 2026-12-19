@@ -103,6 +103,18 @@ def v3(v):
     return f"Vector3.new({', '.join(num(c) for c in v)})"
 
 
+_names = None
+
+
+def game_name(item_id, name):
+    """Название для строки Items: английское, которое там уже есть (D105), иначе — из каталога (русское)."""
+    global _names
+    if _names is None:
+        text = open(ITEMS, encoding="utf-8").read()
+        _names = dict(re.findall(r'^\w+\(\s*"(\w+)",(?:\s*\d+,)*\s*"(?:Common|Rare|Epic|Legendary|Secret)",\s*"([^"]*)"', text, re.M))
+    return _names.get(item_id, name)
+
+
 def catalog(start="## Босс 3", end="## Босс 4"):
     text = open(CATALOG, encoding="utf-8").read()
     part = text[text.index(start):text.index(end)]
@@ -131,8 +143,10 @@ def parents_first(order, parts):
 
 BEGIN1 = "-- D78: коллекция Свалки (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
 END1 = "-- D78: конец коллекции Свалки"
+BEGIN107 = "-- D107: новые монстры зон (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
+END107 = "-- D107: конец списка"
 MONSTERS = os.path.join(REPO, "assets", "models", "monsters")
-MONSTER_SETS = ("pilot", "junk", "flea", "d99")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1), Барахолка
+MONSTER_SETS = ("pilot", "junk", "flea", "d99", "d107")  # наборы монстров D78: пилот П0 (ID боссов 3–4), Свалка (босс 1), Барахолка
 # Скорпион-лейка: в модели (rig.json, меши) левая сторона — −X, в клипах — +X. Имена скелета — как в клипах, а деталь
 # берётся у части модели с другой буквой стороны (ArmUpperL клипа ← ArmUpperR модели). Только здесь и в привязке мешей.
 SIDE_SWAP = {"CanScorpion"}
@@ -278,6 +292,7 @@ def main():
         total += 1
     items_text = junk_collection(lines, items_text)
     items_text = flea_collection(lines, items_text)
+    items_text = d107_collection(lines, items_text)
     lines += ["}", ""]
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
@@ -299,7 +314,7 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
             c = cat[new_id]
             weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
             item_lines.append(
-                f"{fn}(\"{new_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
+                f"{fn}(\"{new_id}\", \"{c['rarity']}\", \"{game_name(new_id, c['name'])}\", \"{weight}\", {num(c['income'])}, "
                 f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
         c = REPLACED[item_id] if item_id in REPLACED else cat[item_id]
         pilot = pilot_entry(item_id, lines)
@@ -307,7 +322,7 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
             size, main_color = pilot
             weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
             item_lines.append(
-                f"{fn}(\"{item_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
+                f"{fn}(\"{item_id}\", \"{c['rarity']}\", \"{game_name(item_id, c['name'])}\", \"{weight}\", {num(c['income'])}, "
                 f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
             continue
         rig = json.load(open(os.path.join(REPO, item.get("rig") or os.path.join(art, f"{item_id}.rig.json")),
@@ -373,7 +388,7 @@ def collection(boss, art, cat, begin, end, fn, lines, items_text):
         lines.append("\t},")
         weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
         item_lines.append(
-            f"{fn}(\"{item_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
+            f"{fn}(\"{item_id}\", \"{c['rarity']}\", \"{game_name(item_id, c['name'])}\", \"{weight}\", {num(c['income'])}, "
             f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
         if item_id in REPLACED:
             item_lines.append(f"Items.{item_id}.legacy = true -- заменён: {REPLACED[item_id]['by']} (D99)")
@@ -394,7 +409,7 @@ def junk_collection(lines, items_text):
         size, main_color = pilot_entry(item_id, lines, required=True)
         weight = c["weight"] or ("Heavy" if max(size) > 3.2 else "Medium" if max(size) > 2.2 else "Light")
         item_lines.append(
-            f"creature1(\"{item_id}\", \"{c['rarity']}\", \"{c['name']}\", \"{weight}\", {num(c['income'])}, "
+            f"creature1(\"{item_id}\", \"{c['rarity']}\", \"{game_name(item_id, c['name'])}\", \"{weight}\", {num(c['income'])}, "
             f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
     item_lines.append(END1)
     folder = os.path.join(MONSTERS, "junk")
@@ -435,6 +450,39 @@ def flea_collection(lines, items_text):
         done.append(item_id)
     print(f"CreatureRigs: Барахолка (босс 2) — живых {len(done)}: {', '.join(done)}")
     return items_text
+
+
+def d107_collection(lines, items_text):
+    """Новые монстры зон (D107, D110): строки таблицы «## Монстры D107» каталога — скелет и клипы из
+    assets/models/monsters/d107 (pilot_entry), строка creature107 в Items. Суровое лицо (<ID>Stern) — другие меши
+    частей на том же скелете: размеры и точки вращения частей двух лиц обязаны совпасть."""
+    text = open(CATALOG, encoding="utf-8").read()
+    start = text.index("## Монстры D107")
+    end = text.find("\n## ", start + 5)
+    rows = []
+    for line in text[start:end if end > 0 else None].splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 6 and cells[2].isdigit():
+            rows.append(cells)
+    item_lines = [BEGIN107]
+    for name, item_id, biome, stage, income, switched in rows:
+        size, main_color = pilot_entry(item_id, lines, required=True)
+        face, stern = (json.load(open(os.path.join(MONSTERS, "d107", f"{i}.rig.json"), encoding="utf-8"))["parts"]
+                       for i in (item_id, item_id + "Stern"))
+        for n in face:
+            for key in ("parent", "pivot", "center", "size"):
+                a, b = face[n].get(key), stern.get(n, {}).get(key)
+                if a != b and (isinstance(a, str) or b is None or max(abs(x - y) for x, y in zip(a, b)) > 0.01):
+                    raise SystemExit(f"{item_id}.{n}: у сурового лица другой {key}: {a} и {b}")
+        item_lines.append(f"creature107(\"{item_id}\", {biome}, {stage}, \"{name}\", {num(float(income))}, "
+                          f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
+        if switched != "да":  # биом ещё не переключён (D110 п. 3): не выпадает, шансов и среднего дохода не меняет
+            item_lines.append(f"Items.{item_id}.noDrop = true")
+    item_lines.append(END107)
+    if BEGIN107 not in items_text or END107 not in items_text:
+        raise SystemExit("В Items.luau нет меток монстров D107")
+    print(f"CreatureRigs: D107 — {len(rows)}")
+    return items_text[:items_text.index(BEGIN107)] + "\n".join(item_lines) + items_text[items_text.index(END107) + len(END107):]
 
 
 if __name__ == "__main__":

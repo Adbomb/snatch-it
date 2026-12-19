@@ -65,6 +65,10 @@ local D79 = {
 	CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any,
 	CapturePov = require(Client:WaitForChild("World"):WaitForChild("CapturePov")),
 	Gesture = require(Client:WaitForChild("World"):WaitForChild("CaptureGesture")),
+	MonsterSize = require(Shared:WaitForChild("MonsterSize")),
+	-- мягкий свет у монстра, если зона броска тёмная (D110 п. 4)
+	MonsterLight = require(Client:WaitForChild("World"):WaitForChild("MonsterLight")),
+	light = nil :: any,
 	-- экран сцены по ступени: тон, края, лучи, вспышки с бюджетом, тряска, замедление и остановка кадра (шаг 4)
 	Grade = require(Client:WaitForChild("World"):WaitForChild("CaptureGrade")),
 	-- звук по меткам сцены (Sounds.Scene) вместо дорожек v5 первого акта (шаг 6)
@@ -852,9 +856,9 @@ local function adopt(source: Model, height: number, width: number): any
 	return { base = base, width = w, reach = reach }
 end
 
-local function makeMonster(itemId: string): any
+local function makeMonster(itemId: string, rarity: string?): any
 	local previews = ReplicatedStorage:FindFirstChild("ItemPreviews")
-	local source = previews and previews:FindFirstChild(itemId)
+	local source = previews and previews:FindFirstChild(D79.MonsterSize.Preview(itemId, rarity))
 	if not (source and source:IsA("Model")) then
 		return nil
 	end
@@ -864,7 +868,7 @@ end
 
 -- Существо этого броска (первый акт).
 local function makeCreature(r: any): any
-	return makeMonster(r.itemId)
+	return makeMonster(r.itemId, r.rarity)
 end
 
 -- Босс зоны (второй акт): его копия, которую сервер кладёт в BossPreviews; нет модели — nil.
@@ -897,6 +901,28 @@ local function fullStop(rest: Vector3): Vector3
 	return rest + Vector3.new(C.MonsterSide * (C.MonsterGap + halfWidth), 0, -0.4)
 end
 
+-- Мягкий свет у монстра показа в тёмной зоне броска (D110 п. 4): идёт за монстром, уходит вместе с ним; у босса его нет.
+function D79.lightMonster(model: Model, centre: Vector3, size: Vector3)
+	local dark = not monsterBoss and result ~= nil and D79.MonsterLight.Dark(result.zone)
+	local light = D79.light
+	if light and (not dark or light.model ~= model) then
+		light.handle:Destroy()
+		light, D79.light = nil, nil
+	end
+	local camera = workspace.CurrentCamera
+	if not dark or not camera then
+		return
+	end
+	if not light then
+		light = { model = model, handle = D79.MonsterLight.New(effects()) }
+		D79.light = light
+		model.Destroying:Once(function()
+			light.handle:Destroy()
+		end)
+	end
+	light.handle:Place(centre, size, camera.CFrame.Position)
+end
+
 -- Поставить монстра: низ в точке at, лицом по dir, масштаб k (от размера показа).
 local function placeMonster(at: Vector3, dir: Vector3, k: number, tilt: CFrame?, lean: CFrame?)
 	local model, info = monster, monsterInfo
@@ -917,6 +943,7 @@ local function placeMonster(at: Vector3, dir: Vector3, k: number, tilt: CFrame?,
 		want = CFrame.new(at) * lean * CFrame.new(-at) * want
 	end
 	model:PivotTo(want * offset:Inverse())
+	D79.lightMonster(model, centre, size)
 end
 
 -- ── камера ──────────────────────────────────────────────────────────────────────────────────────────────────────────

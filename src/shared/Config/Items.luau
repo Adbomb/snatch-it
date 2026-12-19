@@ -23,6 +23,7 @@ export type ItemDef = {
 	income: number, -- доход в секунду на витрине музея (D37, D40); 0 — не приносит
 	legacy: boolean?, -- прежний предмет: только для старых сохранений, у босса не появляется
 	noDrop: boolean?, -- временно не выпадает при броске (модель на переделке); у кого есть — остаётся
+	stage: number?, -- новый монстр зоны (D107): своя ступень биома 1–4; рост и лицо — по редкости особи (Shared/MonsterSize)
 }
 
 local Items: { [string]: ItemDef } = {}
@@ -450,5 +451,25 @@ art("MiniThrone", 10, "Rare", "Small Throne", "Artifact", "Heavy", "Block", "8E1
 art("MonomakhCap", 10, "Legendary", "Cap of Monomakh", "Jewel", "Medium", "Cylinder", "D4A23A", V(2.2, 2, 2),
 	"Rus, 13th–14th c.")
 -- «Мона Лиза» черновика босса 10 убрана (D42): это произведение — в коллекции босса 2, id MonaLisa теперь его.
+
+-- Новый монстр зоны D107 (D110): биом и ступень, где он свой. Любая особь — любой редкости (D100), доход — от редкости
+-- и зоны, а income — только признак «приносит доход» (средний Обычный биома). Рост и лицо — Shared/MonsterSize.
+local function creature107(
+	id: string,
+	boss: number,
+	stage: number,
+	displayName: string,
+	income: number,
+	color: string,
+	size: Vector3
+)
+	collectible(boss, id, "Common", displayName, "Creature", "Heavy", income, color, size, "Zone monster")
+	Items[id].stage = stage
+end
+
+-- D107: новые монстры зон (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)
+creature107("Z1CanopyJackalope", 1, 1, "Canopy Jackalope", 13.7, "E2D4B6", V(4.028, 5, 3.905))
+Items.Z1CanopyJackalope.noDrop = true
+-- D107: конец списка
 
 return Items

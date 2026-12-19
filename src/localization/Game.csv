@@ -514,6 +514,9 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Your loot is still on its way — you can display it in a moment,,,Украденное ещё передаётся — выставить можно чуть позже
 ,This item isn't in your inventory,,,Этого предмета нет в вашем инвентаре
 ,This pedestal is taken,,,Этот постамент уже занят
+,Legendary monsters stand only on the roof — it stays in your hands,,,Легендарные монстры стоят только на крыше — он остаётся у тебя в руках
+,Legendary monsters stand only on the roof — it stays in your inventory,,,Легендарные монстры стоят только на крыше — он остаётся в инвентаре
+,Canopy Jackalope,,,Дискорог
 ,Couldn't display the item — it stays in your inventory,,,Не удалось выставить предмет — он остаётся в инвентаре
 Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (постамент {2})
 ,Couldn't replace the exhibit,,,Не удалось заменить экспонат

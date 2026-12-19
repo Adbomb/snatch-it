@@ -7,6 +7,7 @@
 -- ступени, жест её не удлиняет: выброс летит и после такта, жест частями доигрывает на карточке (своё время Time, не
 -- дольше такта и карточки обычной ступени) — шаги в списке fx режиссёра живут при смене сцены; детали — в папке
 -- показа, её убирает конец показа.
+-- Near у движения — играет парная нога ближе к камере (L или R); Lights — вспышки на детали (D110, плоды Дискорога).
 -- Добавка к позе поверх CaptureFx.Joints:Pose (Motor6D.Transform): голова — поворот вокруг вертикали мира, жест —
 -- вокруг оси «вправо» модели (оси переводятся в оси сустава). Брызги и батончик — Plastic (гэг-эффекты в модель не
 -- идут, MONSTER_PIPELINE §4). Числа: Config/Throw Show.Scene.Gesture (доли такта), Config/CaptureVfx.Gag (вид).
@@ -417,6 +418,37 @@ local function puffs(folder: Instance, at: Vector3, scale: number, p: any, color
 	end
 end
 
+-- Вспышка на детали from в точке offset (доли половин её размера): кубик Neon и свет — загорается за Rise, вспыхивает
+-- до Pop своего размера и остаётся гореть в размер Rest, пока монстр в кадре. Размер — вместе с деталью.
+local function bulb(folder: Instance, from: BasePart, offset: Vector3, scale: number, b: any, color: Color3)
+	local p = Instance.new("Part")
+	p.Name = "Bulb"
+	local full = b.Size * scale
+	ghost(p, color, Vector3.one * full, nil)
+	p.Material = Enum.Material.Neon
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Shadows = false
+	light.Parent = p
+	p.Parent = folder
+	local start = math.max(from.Size.Y, 1e-3)
+	local t = 0
+	return function(dt: number): boolean
+		if not from:IsDescendantOf(workspace) or not p.Parent then
+			p:Destroy()
+			return false
+		end
+		t += dt
+		local k = from.Size.Y / start
+		local flash = smooth(t / b.Rise) * (1 - smooth((t - b.Rise) / b.Fade))
+		p.Size = Vector3.one * full * k * (b.Rest + (b.Pop - b.Rest) * flash)
+		p.CFrame = from.CFrame * CFrame.new(offset * from.Size / 2)
+		light.Brightness = b.Bright * (b.Glow + (1 - b.Glow) * flash)
+		light.Range = b.Range * scale * k
+		return true
+	end
+end
+
 -- Огибающая движения жеста частями: 0 до At, нарастание In, держится, спад Out к концу Len, 0 после.
 local function envelope(m: any, clock: number): number
 	local u = clock - m.At
@@ -480,6 +512,32 @@ function CaptureGesture.New(
 	local spun: { number } = {} -- накопленный угол раскрутки (Spin) по номеру движения
 	local puffed: { [number]: boolean } = {}
 	local spilled: { [number]: boolean } = {} -- россыпи Bits, что уже вылетели
+	local flashed: { [number]: boolean } = {} -- вспышки Lights, что уже загорелись
+	local nearNames: { [string]: string } = {}
+
+	-- Сустав движения: у Near — парный (L или R) ближе к камере; сторона выбирается один раз.
+	local function motorName(m: any): string
+		if not m.Near then
+			return m.Motor
+		end
+		local known = nearNames[m.Motor]
+		if known then
+			return known
+		end
+		local side = string.sub(m.Motor, -1)
+		local other = string.sub(m.Motor, 1, -2) .. (if side == "L" then "R" else "L")
+		local a, b = motors[m.Motor], motors[other]
+		local camera = workspace.CurrentCamera
+		local name = m.Motor
+		if a and b and a.Part1 and b.Part1 and camera then
+			local eye = camera.CFrame.Position
+			if (b.Part1.Position - eye).Magnitude < (a.Part1.Position - eye).Magnitude then
+				name = other
+			end
+		end
+		nearNames[m.Motor] = name
+		return name
+	end
 
 	local function facing(): (CFrame, Vector3)
 		local box = model:GetBoundingBox()
@@ -584,7 +642,7 @@ function CaptureGesture.New(
 			local scale = model:GetScale()
 			local w = weight or 1
 			for i, m in moves do
-				local motor = motors[m.Motor]
+				local motor = motors[motorName(m)]
 				if motor then
 					local angle, share = moveAt(m, clock, spun[i] or 0)
 					if m.Shape ~= "Spin" then
@@ -606,6 +664,15 @@ function CaptureGesture.New(
 							then from.Position + look * from.Size.Z * 0.5
 							else from.Position + Vector3.new(0, from.Size.Y * 0.3, 0)
 						table.insert(fx, puffs(folder, at, model:GetScale(), p, gag.Steam or Color3.new(1, 1, 1)))
+					end
+				end
+			end
+			for i, b in gag.Lights or {} do
+				if not flashed[i] and clock >= b.At then
+					flashed[i] = true
+					local from = part(b.From)
+					if from then
+						table.insert(fx, bulb(folder, from, b.Offset, model:GetScale(), b, gag.LightColor))
 					end
 				end
 			end
@@ -653,7 +720,7 @@ function CaptureGesture.New(
 				grow(function(motor: Motor6D, _frame: CFrame): CFrame
 					local extra = CFrame.identity
 					for _, m in moves do
-						if m.Motor == motor.Name and m.Shape ~= "Spin" then
+						if motorName(m) == motor.Name and m.Shape ~= "Spin" then
 							local angle, share = moveAt(m, c, 0)
 							local move = if m.Shift then CFrame.new(m.Shift * scale * share) else CFrame.identity
 							local rot = if m.Axis and angle ~= 0

@@ -213,7 +213,7 @@ check(
 )
 local active1 = 0
 for _, def in Items do
-	if def.boss == 1 and not def.legacy then
+	if def.boss == 1 and not def.legacy and not def.noDrop then -- noDrop: проба D107 ещё не в игре (D110)
 		active1 += 1
 	end
 end

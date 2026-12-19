@@ -19,9 +19,12 @@
 -- Светящиеся части существ (роль glow в Config/CreatureRigs — стёкла фонарей сороконожки, владелец 2026-11-29):
 -- Neon цветом glow и мягкий PointLight (GameConfig.CreatureGlow).
 -- Монстры D78 (rig.EyeCam): Attachment «EyeCam» в части глаз — точка и направление взгляда для камеры «глазами».
+-- Новый монстр зоны (stage в Config/Items, D107, D110): Create(вид, редкость особи) сразу строит её лицо (меши и карты
+-- лица — Shared/MonsterSize.Face) и рост; масштаб — в атрибуте RigScale корня (клиент умножает на него сдвиги клипов).
+-- Копия для превью и сцены поимки — CreatePreview: то же лицо и золото в размере модели.
 -- Тексты со вставками — Loc.Msg (D105).
 -- Зависит от Loc, AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/ItemGlass, Config/CreatureRigs, Config/Rarities,
--- Config/UITokens, Shared/NumberFormat, Shared/ThrowRules, Server/Looks.
+-- Config/UITokens, Shared/MonsterSize, Shared/NumberFormat, Shared/ThrowRules, Server/Looks.
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +35,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ItemModels = require(ReplicatedStorage.Shared.Config.ItemModels)
 local ItemGlass = require(ReplicatedStorage.Shared.Config.ItemGlass)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
@@ -304,11 +308,12 @@ local function block(size: Vector3, color: string): Part
 	return b
 end
 
--- Существо из частей (D55) внутри корня root: у части — её меш (meshes[часть]) или блоки Part-версии. Возвращает
--- число деталей.
-local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart }?): number
+-- Существо из частей (D55) внутри корня root: у части — её меш (meshes[часть]) или блоки Part-версии; scale — масштаб
+-- скелета (рост по редкости, D110; корень уже нужного размера). Возвращает число деталей.
+local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart }?, scale: number?): number
+	local k = scale or 1
 	-- низ живого существа — на низ корня, середина — по центру, лицо вперёд
-	local origin = FACE * CFrame.new(-rig.Center.X, -root.Size.Y / 2 - rig.Lift, -rig.Center.Z)
+	local origin = FACE * CFrame.new(-rig.Center.X * k, -root.Size.Y / 2 - rig.Lift * k, -rig.Center.Z * k)
 	local meshTurn = CFrame.Angles(0, math.rad(ItemModels.CreatureTurn), 0)
 	local frames: { [string]: CFrame } = {} -- точка вращения части в осях корня (покой)
 	-- сустав части: деталь (меш или первый блок) и её положение от точки вращения части
@@ -323,7 +328,7 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 	end
 	for _, name in rig.Order do
 		local spec = rig.Parts[name]
-		frames[name] = origin * CFrame.new(spec.pivot)
+		frames[name] = origin * CFrame.new(spec.pivot * k)
 		local template = if spec.hidden then nil else meshes and meshes[name]
 		if not template and #spec.blocks == 0 then
 			continue
@@ -332,7 +337,7 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 		if template then
 			-- меш D54: импорт ставит MeshPart в центр габарита меша части, повёрнутым на CreatureTurn
 			joint = template:Clone()
-			joint.Size = spec.size
+			joint.Size = spec.size * k
 			joint.Anchored = false
 			joint.Massless = true
 			joint.CanCollide = false
@@ -343,11 +348,11 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 				joint.Transparency = spec.transparency
 				joint:SetAttribute("GlassTransparency", spec.transparency)
 			end
-			offset = CFrame.new(spec.center) * meshTurn
+			offset = CFrame.new(spec.center * k) * meshTurn
 		else
 			local first = spec.blocks[1]
-			joint = block(first[2], first[3])
-			offset = CFrame.new(first[1])
+			joint = block(first[2] * k, first[3])
+			offset = CFrame.new(first[1] * k)
 		end
 		joint.Name = name
 		if spec.glow then
@@ -379,7 +384,7 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 			local cam = Instance.new("Attachment")
 			cam.Name = "EyeCam"
 			cam.CFrame = offset:Inverse()
-				* CFrame.new(eye.at)
+				* CFrame.new(eye.at * k)
 				* CFrame.Angles(0, math.pi, 0)
 				* CFrame.Angles(math.rad(eye.pitch), 0, 0)
 			cam.Parent = joint
@@ -390,18 +395,21 @@ local function buildCreature(root: Part, rig: any, meshes: { [string]: MeshPart 
 		local first = spec.blocks[1][1]
 		for i = 2, #spec.blocks do
 			local entry = spec.blocks[i]
-			local b = block(entry[2], entry[3])
-			b.CFrame = joint.CFrame * CFrame.new(entry[1] - first)
+			local b = block(entry[2] * k, entry[3])
+			b.CFrame = joint.CFrame * CFrame.new((entry[1] - first) * k)
 			local weld = Instance.new("Weld")
 			weld.Part0 = joint
 			weld.Part1 = b
-			weld.C0 = CFrame.new(entry[1] - first)
+			weld.C0 = CFrame.new((entry[1] - first) * k)
 			weld.Parent = b
 			b.Parent = root
 			count += 1
 		end
 	end
 	root:SetAttribute("Creature", true)
+	if k ~= 1 then
+		root:SetAttribute("RigScale", k)
+	end
 	return count
 end
 
@@ -457,10 +465,15 @@ function ItemFactory.SizeOf(itemId: string): Vector3
 	return def.size
 end
 
-function ItemFactory.Create(itemId: string): Part
+-- rarity — редкость особи: у нового монстра зоны от неё лицо, рост и золото (пусто — редкость вида), у прочих — как
+-- раньше (золото D100 — по атрибуту Rarity, его ставит ItemRegistry). preview — копия для интерфейса и сцены поимки:
+-- размер модели, без роста по редкости (сцена сама приводит всех к одному росту).
+local function create(itemId: string, rarity: string?, preview: boolean): Part
 	local def = Items[itemId]
 	assert(def, "Нет предмета в Config/Items: " .. tostring(itemId))
 	local template = templates[itemId]
+	local face = MonsterSize.Face(itemId, rarity)
+	local scale = if preview then 1 else MonsterSize.Scale(itemId, rarity)
 
 	local part = Instance.new("Part")
 	part.Name = itemId
@@ -489,10 +502,10 @@ function ItemFactory.Create(itemId: string): Part
 		addGlass(visual, itemId)
 	elseif rig then
 		-- Живое существо из частей (D55): невидимый хитбокс по габаритам существа, блоки частей на суставах.
-		part.Size = def.size
+		part.Size = def.size * scale
 		part.Transparency = 1
 		part.CastShadow = false
-		buildCreature(part, rig, creatureMeshes(itemId))
+		buildCreature(part, rig, creatureMeshes(face), scale)
 	else
 		part.Shape = (Enum.PartType :: any)[def.shape] or Enum.PartType.Block
 		part.Size = def.size
@@ -500,8 +513,19 @@ function ItemFactory.Create(itemId: string): Part
 		part.Material = def.material or Enum.Material.Plastic
 	end
 	addLabel(part, def)
-	dressRarity(part, itemId, def.rarity)
+	if rarity and MonsterSize.Has(itemId) then
+		part:SetAttribute("Rarity", rarity) -- до записи в реестр: золото и подпись — сразу по особи
+	end
+	dressRarity(part, face, def.rarity)
 	return part
+end
+
+function ItemFactory.Create(itemId: string, rarity: string?): Part
+	return create(itemId, rarity, false)
+end
+
+function ItemFactory.CreatePreview(itemId: string, rarity: string?): Part
+	return create(itemId, rarity, true)
 end
 
 -- Прозрачность видимого предмета (мигание D10): у модели — меш, у существа — его детали (блоки или меши), у Part — он.

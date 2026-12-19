@@ -21,6 +21,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local IncomeService = require(ServerScriptService.Server.Services.IncomeService)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
@@ -49,14 +50,18 @@ InventoryService.CanStore = nil :: ((player: any, uid: string) -> string?)?
 local PREVIEW_FOLDER = "ItemPreviews"
 local previewRequested: { [string]: boolean } = {}
 
--- Копия предмета для превью в окне «Инвентарь» (та же модель, что на постаменте, D39): одна на itemId, создаётся по
--- первому запросу. Подписи убираются. Сварка и суставы остаются: в ViewportFrame они ничего не делают, а копия
+-- Копия предмета для превью в окне «Инвентарь» (та же модель, что на постаменте, D39): одна на itemId (у нового монстра
+-- зоны — на каждое лицо и золото, имя — Shared/MonsterSize.Preview), создаётся по первому запросу. Подписи убираются. Сварка и суставы остаются: в ViewportFrame они ничего не делают, а копия
 -- монстра в сцене поимки (клиент) в мире держится на них и оживляется, как на постаменте.
-local function ensurePreview(itemId: string)
-	if previewRequested[itemId] or not Items[itemId] then
+local function ensurePreview(itemId: string, rarity: string?)
+	if not Items[itemId] then
 		return
 	end
-	previewRequested[itemId] = true
+	local name = MonsterSize.Preview(itemId, rarity)
+	if previewRequested[name] then
+		return
+	end
+	previewRequested[name] = true
 	task.spawn(function()
 		local folder = ReplicatedStorage:FindFirstChild(PREVIEW_FOLDER)
 		if not folder then
@@ -64,14 +69,14 @@ local function ensurePreview(itemId: string)
 			folder.Name = PREVIEW_FOLDER
 			folder.Parent = ReplicatedStorage
 		end
-		local part = ItemFactory.Create(itemId)
+		local part = ItemFactory.CreatePreview(itemId, rarity)
 		for _, d in part:GetDescendants() do
 			if d:IsA("BillboardGui") then
 				d:Destroy()
 			end
 		end
 		local model = Instance.new("Model")
-		model.Name = itemId
+		model.Name = name
 		part.Parent = model
 		model.PrimaryPart = part
 		model.Parent = folder
@@ -127,7 +132,7 @@ function InventoryService.Sync(player: Player)
 				pending = pending or nil,
 			}
 			table.insert(list, row)
-			ensurePreview(entry.itemId)
+			ensurePreview(entry.itemId, row.rarity)
 			if entry.state == "Stored" then
 				stored += 1
 			end
@@ -329,9 +334,15 @@ local function storedItem(player: Player, data: any, uid: any): any
 	return entry
 end
 
+-- Можно ли особи на постамент двора (Легендарный новый монстр — только на крыше, D110); отказ — игроку.
+local function pedestalAllowed(player: Player, uid: string): boolean
+	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry
+	return MuseumService.PedestalAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), false)
+end
+
 -- Окно «Инвентарь»: выставить (Stored → Displayed) на свободный постамент slot.
 local function display(player: Player, plot: PlotService.Plot, data: any, uid: any, slot: number)
-	if not storedItem(player, data, uid) then
+	if not storedItem(player, data, uid) or not pedestalAllowed(player, uid) then
 		return
 	end
 	if ItemRegistry.GetSlotItem(player.UserId, slot) or not DataService.IsSlotFree(player, slot) then
@@ -341,7 +352,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
 	-- Шаблоны мешей загружены при старте (ItemFactory.Preload), Create не ждёт; но если когда-нибудь начнёт ждать —
 	-- после него всё, включая фазу, проверяется заново.
-	local part = ItemFactory.Create(entry.itemId)
+	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry))
 	if
 		not storedItem(player, data, uid)
 		or ItemRegistry.GetSlotItem(player.UserId, slot)
@@ -370,7 +381,7 @@ end
 
 -- Окно «Инвентарь»: заменить экспонат на постаменте slot предметом uid из инвентаря (атомарно).
 local function replace(player: Player, plot: PlotService.Plot, data: any, uid: any, slot: number)
-	if not storedItem(player, data, uid) then
+	if not storedItem(player, data, uid) or not pedestalAllowed(player, uid) then
 		return
 	end
 	local oldUid = ItemRegistry.GetSlotItem(player.UserId, slot)
@@ -379,7 +390,7 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		return
 	end
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
-	local part = ItemFactory.Create(entry.itemId)
+	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry))
 	if not MuseumService.ExhibitsUnlocked(player) then
 		part:Destroy()
 		return

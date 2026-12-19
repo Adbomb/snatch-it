@@ -4,8 +4,9 @@ src/shared/Config/DevMonsters.luau и шаблоны Server/Looks.
 Вход: assets/models/monsters/d107/d107_ids.json (ID Open Cloud: models — файлы, meshes — части с размерами, maps — карты,
 gold — золотая карта цвета сурового лица, fill — свечение с ровной подсветкой тела, только видам тёмных зон) и
 <ID>.rig.json. Проверки: все видимые части скелета есть среди мешей, размер меша = размер части, ID не повторяются и не
-из запрещённых (check_project.FORBIDDEN_IDS). В Items, ItemModels, CreatureRigs и таблицы поимки ничего не пишет: виды
-ставит только команда DevTools «Monster» (Server/Util/DevMonsters).
+из запрещённых (check_project.FORBIDDEN_IDS). Виды ставит команда DevTools «Monster» (Server/Util/DevMonsters); у вида со
+строкой в Config/Items (D110: подключён к игре, сначала Дискорог) меши обоих лиц ещё и в Config/ItemModels
+(CREATURE_MESHES: <ID>_<Часть> и <ID>Stern_<Часть>) — из них его собирает ItemFactory.
 Запуск: python scripts/d107_trial_bind.py
 Зависит от Pillow и numpy.
 """
@@ -21,6 +22,8 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "models", "monsters", "d107")
 DST = os.path.join(ROOT, "src", "shared", "Config", "DevMonsters.luau")
+ITEMS = os.path.join(ROOT, "src", "shared", "Config", "Items.luau")
+MODELS = os.path.join(ROOT, "src", "shared", "Config", "ItemModels.luau")
 LOOKS = os.path.join(ROOT, "src", "server", "Looks")
 # Сила свечения по его площади на карте (подобрано в игре 2026-12-19, зоны 3 и 4): мелкие огни (фонарь, глаза) — 3, иначе
 # издалека их не видно; большие массы (шляпка гриба) и подсветка тела — 1.6, иначе Bloom топит ступени и зрачок, и
@@ -73,6 +76,21 @@ def look(path, maps, color, power, tint=None):
         props["EmissiveStrength"] = power
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({"ClassName": "SurfaceAppearance", "Properties": props}, indent="\t") + "\n")
+
+
+def bind_items(ids):
+    """Меши видов со строкой в Config/Items → CREATURE_MESHES (прежние строки этих видов заменяются, порядок — по имени)."""
+    items = open(ITEMS, encoding="utf-8").read()
+    live = [u for u in sorted(ids["meshes"]) if re.search(r'"%s"' % re.escape(u.removesuffix("Stern")), items)]
+    text = open(MODELS, encoding="utf-8").read()
+    head, rest = text.split("local CREATURE_MESHES: { [string]: number } = {\n")
+    body, tail = rest.split("\n}\n", 1)
+    rows = [r for r in body.split("\n") if not re.match(r"^\t(%s)_\w+ = " % "|".join(live or ["-"]), r)]
+    rows += [f"\t{u}_{n} = {m['mesh']}," for u in live for n, m in sorted(ids["meshes"][u].items())]
+    rows.sort(key=lambda r: r.split(" = ")[0])
+    with open(MODELS, "w", encoding="utf-8", newline="\n") as f:
+        f.write(head + "local CREATURE_MESHES: { [string]: number } = {\n" + "\n".join(rows) + "\n}\n" + tail)
+    print("в игре (ItemModels):", ", ".join(live) or "нет")
 
 
 def main():
@@ -139,6 +157,7 @@ local Rigs = {
         for u in sorted(ids["meshes"]) if not u.endswith("Stern")) + "\n}\n\nreturn table.freeze({ Rigs = Rigs, Species = Species })\n"
     with open(DST, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+    bind_items(ids)
     print("привязано:", ", ".join(sorted(ids["meshes"])), "| частей", {u: len(ids["meshes"][u]) for u in sorted(ids["meshes"])})
 
 

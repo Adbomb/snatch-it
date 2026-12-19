@@ -14,6 +14,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
@@ -123,6 +124,22 @@ end
 MuseumService.CanBypassLock = nil :: ((player: any, uid: string) -> boolean)?
 MuseumService.OnDisplayed = nil :: ((player: any, uid: string) -> ())?
 
+-- Можно ли особи на постамент двора: Легендарный новый монстр зоны стоит только на крыше (D108 п. 4, D110) — отказ и
+-- сообщение игроку. Проверяют все пути на постамент: из рук, из инвентаря, замена, вход в игру.
+function MuseumService.PedestalAllowed(player: Player, itemId: string, rarity: string?, inHands: boolean): boolean
+	if MonsterSize.Pedestal(itemId, rarity) then
+		return true
+	end
+	Notify.Send(
+		player,
+		if inHands
+			then "Legendary monsters stand only on the roof — it stays in your hands"
+			else "Legendary monsters stand only on the roof — it stays in your inventory",
+		"Stop"
+	)
+	return false
+end
+
 local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	if not displayLimiter:Allow(player) then
 		return
@@ -165,6 +182,9 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	end
 	local entry = ItemRegistry.Get(uid)
 	if not entry or not entry.part or not entry.part.Parent then
+		return
+	end
+	if not MuseumService.PedestalAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), true) then
 		return
 	end
 	-- D101 §7 п.3: музей допускает повторы (тот же вид той же редкости — только признак авто-продажи)
@@ -356,6 +376,10 @@ function MuseumService.LoadMuseum(player: Player)
 		elseif record.pending ~= nil then
 			-- украденное ещё передаётся по журналу (D46): в реестр не ставится, в окне — «Передаётся…»
 			continue
+		elseif record.place == "slot" and not MonsterSize.Pedestal(record.id, record.rarity) then
+			-- только на крыше (D110): на постаменте двора такой особи не бывает — в инвентарь, запись не теряется
+			DataService.SetItemPlace(player, uid, "storage")
+			ItemRegistry.Restore(uid, record.id, player.UserId, "storage", nil, nil, record.rarity, record.stage)
 		elseif record.place == "slot" then
 			local slot = record.slot
 			if type(slot) ~= "number" or slot < 1 or slot > maxSlot then
@@ -368,7 +392,7 @@ function MuseumService.LoadMuseum(player: Player)
 					)
 				)
 			else
-				local part = ItemFactory.Create(record.id)
+				local part = ItemFactory.Create(record.id, record.rarity)
 				if
 					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.stage)
 				then

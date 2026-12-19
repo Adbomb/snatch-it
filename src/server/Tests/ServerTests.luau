@@ -3051,7 +3051,7 @@ test(
 			local built = if CreatureRigs[id]
 				then ItemFactory.CreatureMeshCount(id) == visible and visible > 0
 				else ItemFactory.HasModel(id)
-			if def.boss == 1 and not def.legacy and not built then
+			if def.boss == 1 and not def.legacy and not def.noDrop and not built then
 				table.insert(missing, id)
 			end
 		end
@@ -10027,6 +10027,245 @@ test(
 		)
 		settingsPause()
 		check(act(A, "LessFlashes", true), "после паузы запрос не принят")
+	end
+)
+
+-- Новые монстры зон D107 в игре (D110; проба — Дискорог) ─────────────────────────────────────────────────────────────────
+
+local ZONE_MONSTER = "Z1CanopyJackalope"
+
+test(
+	"D110 рост и лицо: 2.5 / 3.5 / 5 / 12 по редкости, суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
+	function()
+		local def = Items[ZONE_MONSTER]
+		for rarity, height in { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 12 } do
+			local part = ItemFactory.Create(ZONE_MONSTER, rarity)
+			local ok, err = pcall(function()
+				check(
+					math.abs(part.Size.Y - height) < 0.01,
+					("%s: рост %.2f, нужен %g"):format(rarity, part.Size.Y, height)
+				)
+				check(
+					(part.Size - def.size * (height / def.size.Y)).Magnitude < 0.01,
+					rarity .. ": пропорции изменились"
+				)
+				check(
+					math.max(part.Size.X, part.Size.Z) <= GameConfig.MonsterSize.MaxWidth + 0.01,
+					rarity .. ": шире предела"
+				)
+				local look = ZONE_MONSTER
+					.. (if rarity == "Epic" or rarity == "Legendary" then "Stern" else "")
+					.. (if rarity == "Legendary" then "_Gold" else "")
+				local meshes, bottom = 0, math.huge
+				for _, d in part:GetDescendants() do
+					if d:IsA("MeshPart") then
+						meshes += 1
+						local face = d:FindFirstChildOfClass("SurfaceAppearance")
+						check(
+							face and face.Name == look,
+							("%s: карты %s, нужны %s"):format(
+								rarity,
+								if face then face.Name else "нет",
+								look
+							)
+						)
+						bottom = math.min(bottom, d.Position.Y - d.Size.Y / 2)
+					end
+				end
+				check(meshes == 11, ("%s: мешей %d из 11"):format(rarity, meshes))
+				check(
+					math.abs(bottom - (part.Position.Y - part.Size.Y / 2)) < 0.05 * height,
+					("%s: низ не на земле (%.2f)"):format(
+						rarity,
+						bottom - (part.Position.Y - part.Size.Y / 2)
+					)
+				)
+			end)
+			part:Destroy()
+			check(ok, tostring(err))
+		end
+		-- прежние монстры: один размер и одно лицо на все редкости
+		for _, rarity in { "Common", "Legendary" } do
+			local old = ItemFactory.Create(TEST_ITEM, rarity)
+			local size = old.Size
+			old:Destroy()
+			check(
+				(size - Items[TEST_ITEM].size).Magnitude < 0.01,
+				"прежний вид сменил размер: " .. rarity
+			)
+		end
+	end
+)
+
+test(
+	"D110 путь особи: поимка → руки → постамент → инвентарь → снова вход: вид, редкость, рост и лицо сохраняются",
+	function(A, _B, ctx)
+		ensureDay()
+		local ok, err = pcall(function()
+			giveLovibums(A, 1, "Boom", 2)
+			onPad(A)
+			throwRolls(0.1, 0, 0.9)
+			ThrowService.ForceItem, ThrowService.ForceRarity = ZONE_MONSTER, "Epic"
+			local result = throwOnce(A, 1, "Boom", false)
+			check(
+				result.itemId == ZONE_MONSTER and result.rarity == "Epic",
+				("поймано не то: %s, %s"):format(tostring(result.itemId), tostring(result.rarity))
+			)
+			ThrowService.Shown(A)
+			local uid = ItemRegistry.GetCarriedBy(A) :: string
+			local entry = uid and ItemRegistry.Get(uid)
+			check(
+				entry and entry.itemId == ZONE_MONSTER and entry.rarity == "Epic",
+				"в руках не та особь"
+			)
+			check(math.abs(entry.part.Size.Y - 5) < 0.01, "в руках рост " .. entry.part.Size.Y)
+			check(
+				ReplicatedStorage.ItemPreviews:FindFirstChild(ZONE_MONSTER .. "Stern"),
+				"нет копии сурового лица для показа"
+			)
+			local plot = plotOf(A)
+			near(A, plot.showcases[2])
+			MuseumService.Handlers.Display(A, plot, 2)
+			check(
+				entry.state == "Displayed" and entry.slot == 2,
+				"Эпический не встал на постамент"
+			)
+			check(math.abs(entry.part.Size.Y - 5) < 0.01, "на постаменте рост " .. entry.part.Size.Y)
+			settle()
+			InventoryService.Handlers.Action(A, "Remove", uid)
+			check(entry.state == "Stored", "не убран в инвентарь")
+			settle()
+			InventoryService.Handlers.Action(A, "Display", uid, 2)
+			check(entry.state == "Displayed", "не выставлен из инвентаря")
+			check(math.abs(entry.part.Size.Y - 5) < 0.01, "из инвентаря рост " .. entry.part.Size.Y)
+			local record = DataService.GetData(A).items[uid]
+			check(record.rarity == "Epic" and record.place == "slot", "запись профиля")
+			-- снова вход: та же запись профиля, музей расставляется заново
+			MuseumService.UnloadMuseum(A, plot)
+			MuseumService.LoadMuseum(A, plot)
+			local again = ItemRegistry.Get(uid)
+			check(
+				again and again.state == "Displayed" and again.rarity == "Epic",
+				"после входа особи на постаменте нет"
+			)
+			check(math.abs(again.part.Size.Y - 5) < 0.01, "после входа рост " .. again.part.Size.Y)
+			ctx.note(
+				"Эпический Дискорог: руки, постамент, инвентарь, вход — рост 5"
+			)
+		end)
+		ThrowService.ForceItem, ThrowService.ForceRarity = nil, nil
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D110 Легендарный новый монстр не встаёт на постамент двора: из рук, из инвентаря и заменой — отказ с причиной, особь цела",
+	function(A, _B, ctx)
+		ensureDay()
+		local ok, err = pcall(function()
+			local plot = plotOf(A)
+			local crab = displayOwn(ctx, A, 1) -- для проверки замены
+			giveLovibums(A, 1, "Boom", 2)
+			onPad(A)
+			throwRolls(0.1, 0, 0.9)
+			ThrowService.ForceItem, ThrowService.ForceRarity = ZONE_MONSTER, "Legendary"
+			local result = throwOnce(A, 1, "Boom", false)
+			check(
+				result.itemId == ZONE_MONSTER and result.rarity == "Legendary",
+				"пойман не Легендарный"
+			)
+			ThrowService.Shown(A)
+			local uid = ItemRegistry.GetCarriedBy(A) :: string
+			local entry = uid and ItemRegistry.Get(uid)
+			check(entry and math.abs(entry.part.Size.Y - 12) < 0.01, "в руках не рост 12")
+			-- из рук
+			near(A, plot.showcases[2])
+			A:ClearSent()
+			MuseumService.Handlers.Display(A, plot, 2)
+			check(entry.state == "Carried" and ItemRegistry.GetCarriedBy(A) == uid, "ушёл из рук")
+			check(not plot.showcases[2]:GetAttribute("Occupied"), "постамент занят")
+			check(
+				DataService.GetData(A).items[uid] == nil,
+				"в профиле появилась запись постамента"
+			)
+			check(A:WasNotified("stand only on the roof"), "нет причины (из рук)")
+			-- в инвентарь — можно
+			near(A, plot.chest)
+			InventoryService.Handlers.StoreCarried(A, plot)
+			check(entry.state == "Stored", "не убран в инвентарь")
+			settle()
+			-- из инвентаря на свободный постамент и заменой
+			for _, try in { { "Display", 2 }, { "Replace", 1 } } do
+				A:ClearSent()
+				InventoryService.Handlers.Action(A, try[1], uid, try[2])
+				check(entry.state == "Stored", try[1] .. ": особь ушла из инвентаря")
+				check(
+					DataService.GetData(A).items[uid].place == "storage",
+					try[1] .. ": запись профиля изменилась"
+				)
+				check(A:WasNotified("stand only on the roof"), try[1] .. ": нет причины")
+				settle()
+			end
+			check(
+				ItemRegistry.Get(crab).state == "Displayed",
+				"замена сняла прежний экспонат"
+			)
+			-- запись «на постаменте» из старого профиля при входе: в инвентарь, не теряется
+			local record = DataService.GetData(A).items[uid]
+			MuseumService.UnloadMuseum(A, plot)
+			record.place, record.slot = "slot", 2
+			MuseumService.LoadMuseum(A, plot)
+			local again = ItemRegistry.Get(uid)
+			check(
+				again and again.state == "Stored" and record.place == "storage",
+				"вход: Легендарный не в инвентаре"
+			)
+		end)
+		ThrowService.ForceItem, ThrowService.ForceRarity = nil, nil
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D110 проба не в игре: новый вид не выпадает (перебор всей коллекции зоны 1), доход особи — по редкости, а не по виду",
+	function(A)
+		ensureDay()
+		local def = Items[ZONE_MONSTER]
+		check(def.noDrop == true and def.stage == 1 and def.boss == 1, "запись вида")
+		local ok, err = pcall(function()
+			local tries = 36 -- в коллекции Свалки 30 видов: каждый — хотя бы раз
+			giveLovibums(A, 1, "Boom", tries + 1)
+			local seen, kinds = {}, 0
+			for i = 1, tries do
+				onPad(A)
+				throwRolls(0.1, (i - 0.5) / tries, 0.9)
+				local id = throwOnce(A, 1, "Boom", false).itemId
+				check(id ~= ZONE_MONSTER, "новый вид выпал")
+				if not seen[id] then
+					seen[id] = true
+					kinds += 1
+				end
+				ThrowService.Shown(A)
+				ThrowService.SellCarried(A)
+			end
+			check(kinds == 30, ("выпало видов %d из 30"):format(kinds))
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+		for _, rarity in Rarities.Order do
+			check(
+				IncomeService.Of(ZONE_MONSTER, rarity) == IncomeService.Of(TEST_ITEM, rarity),
+				"доход особи зависит от вида: " .. rarity
+			)
+		end
 	end
 )
 

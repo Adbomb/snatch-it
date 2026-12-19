@@ -755,6 +755,31 @@ GameConfig.Sounds = {
 -- Светящиеся части существ (роль glow — стёкла фонарей сороконожки, владелец 2026-11-29): мягкий свет вокруг.
 GameConfig.CreatureGlow = { Brightness = 1.5, Range = 7 }
 
+-- Мягкий свет у монстра в тёмной зоне (D110 п. 4; World/MonsterLight): Zones — тёмные зоны трассы; место источника — от
+-- середины монстра на Ahead его наибольшего размера к камере и на Above вверх, дальность — Range размеров. В руках —
+-- не больше Max источников сразу, ближе Distance стадов от камеры, список ловцов — раз в Every с.
+GameConfig.MonsterLight = {
+	Zones = { [4] = true, [8] = true, [10] = true, [12] = true } :: { [number]: boolean },
+	Color = Color3.fromHex("FFF1DC"),
+	Brightness = 1.6,
+	Ahead = 0.9,
+	Above = 0.35,
+	Range = 2.4,
+	Max = 4,
+	Distance = 120,
+	Every = 0.25,
+}
+
+-- Рост новых монстров зон по редкости особи, стадов (D100; Легендарный — D108 п. 4), по всей высоте модели; шире MaxWidth
+-- по x или z — уменьшается целиком. Stern — редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на
+-- постамент двора не ставятся (D110). Считает Shared/MonsterSize; прежних монстров (без stage в Config/Items) не касается.
+GameConfig.MonsterSize = {
+	Height = { Common = 2.5, Rare = 3.5, Epic = 5, Legendary = 12 } :: { [string]: number },
+	MaxWidth = 12.5,
+	Stern = { Epic = true, Legendary = true } :: { [string]: boolean },
+	RoofOnly = { Legendary = true } :: { [string]: boolean },
+}
+
 -- Запас к дистанции на сервере: позиция игрока на сервере слегка отстаёт от клиента — на путь за NetLag секунд на
 -- наибольшей скорости (D104: скорость ×2 → было 4 при 20 ст/с, стало 8 при 40). Задаётся ниже, после Progression.
 GameConfig.NetLag = 0.2
