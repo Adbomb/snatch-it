@@ -1,4 +1,4 @@
-"""Пробная привязка монстров D107 (владелец 2026-12-19: только бонсай-краб и грибная жаба, только для проверки) →
+"""Пробная привязка монстров D107 (владелец 2026-12-19: шесть видов пачки 2, только для проверки) →
 src/shared/Config/DevMonsters.luau и шаблоны Server/Looks.
 
 Вход: assets/models/monsters/d107/d107_ids.json (ID Open Cloud: models — файлы, meshes — части с размерами, maps — карты,
@@ -27,6 +27,9 @@ LOOKS = os.path.join(ROOT, "src", "server", "Looks")
 # спокойное лицо читается злым. GOLD_TINT — в светлых зонах золото выцветает до лимонного, тон делает его гуще; в тёмной
 # зоне вместо тона — подсветка.
 GLOW_SMALL, GLOW_LARGE, LARGE_SHARE = 3, 1.6, 0.02
+# Поправки вида (Play 2026-12-19): площадь не отличает мелкие фонарики краба от одного крупного рога или кристалла — на 3
+# рог кирина и фонарь цератопса выгорают до белого, на 1.6 у бегемота и кокатрикса пропадают грани и ореол глаз.
+GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, "Z2CactusCockatrice": 1.2}
 GOLD_TINT = [1, 0.93, 0.8]
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
@@ -44,6 +47,9 @@ def vec(v):
 def strength(uid, maps):
     if maps.get("fill"):
         return GLOW_LARGE
+    fix = GLOW_FIX.get(uid.removesuffix("Stern"))
+    if fix:
+        return fix
     share = (np.asarray(Image.open(os.path.join(TEX, f"{uid}_emis.png")).convert("L")) > 8).mean()
     return GLOW_LARGE if share > LARGE_SHARE else GLOW_SMALL
 
@@ -113,7 +119,7 @@ def main():
         if maps.get("gold"):
             look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), maps, maps["gold"], strength(uid, maps),
                  None if maps.get("fill") else GOLD_TINT)
-    text = """-- Монстры D107 на пробу (владелец 2026-12-19): только бонсай-краб и грибная жаба, только для проверки в Studio командой
+    text = """-- Монстры D107 на пробу (владелец 2026-12-19): шесть видов пачки 2, только для проверки в Studio командой
 -- DevTools «Monster» (Server/Util/DevMonsters, Controllers/DevMonsterController). В Items, таблицы поимки и шансы не входят.
 -- Rigs — скелеты и меши частей (формат Config/CreatureRigs, карты — Server/Looks/<имя>); Species — какой скелет у редкости:
 -- обычное лицо, суровое, у Legendary — суровое с золотыми картами (<имя>_Gold).

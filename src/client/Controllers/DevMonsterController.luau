@@ -22,13 +22,18 @@ local DevMonsterController = {}
 type Entry = { root: BasePart, rig: any, motors: { [string]: Motor6D }, lap: number, home: CFrame, phase: number }
 local tracked: { [Model]: Entry } = {}
 
--- Ноги, которые шагают первыми (остальные — в противофазе): диагональ у четвероногих, тройка через одну у краба.
+-- Ноги, которые шагают первыми (остальные — в противофазе): диагональ у четвероногих, тройка через одну у краба;
+-- у двуногих (ThighL, ShinL) — левая.
 local FIRST = { Quad = { FL = true, BR = true }, Crab = { FL = true, MR = true, BL = true } }
 
 local function legPhase(name: string): number
 	local crab = string.find(name, "^Femur") or string.find(name, "^Tibia")
 	local first = if crab then FIRST.Crab else FIRST.Quad
-	return if first[string.sub(name, -2)] then 0 else math.pi
+	local leg = string.sub(name, -2)
+	if not string.find(leg, "^[FMB][LR]$") then
+		return if string.sub(leg, -1) == "L" then 0 else math.pi
+	end
+	return if first[leg] then 0 else math.pi
 end
 
 -- Поворот части name в шаге p (радианы цикла), t — время, walk — 0 (стоит) … 1 (идёт).
@@ -60,7 +65,9 @@ local function pose(name: string, spec: any, p: number, t: number, walk: number)
 		return CFrame.Angles(rad(G.Head) * 0.4 * math.sin(2 * p), rad(G.Head) * math.sin(t * G.HeadRate), 0)
 	elseif spec.role == "tail" then
 		return CFrame.Angles(0, rad(G.Tail) * math.sin(p), 0)
-	elseif name == "Lamp" then
+	elseif spec.role == "wing" then
+		return CFrame.Angles(0, 0, side * rad(G.Wing) * math.sin(t * G.WingRate))
+	elseif string.find(name, "^Lamp") then
 		return CFrame.Angles(rad(G.Lamp) * math.sin(t * G.LampRate), 0, rad(G.Lamp) * math.sin(t * G.LampRate * 0.7))
 	end
 	return CFrame.Angles(rad(G.Sway) * math.sin(p * 0.5), 0, rad(G.Sway) * math.sin(p))

@@ -441,6 +441,8 @@ GameConfig.DevMonster = {
 		Tail = 12,
 		Lamp = 12,
 		LampRate = 2.2,
+		Wing = 14,
+		WingRate = 2.5,
 		Sway = 2.5,
 	},
 }
