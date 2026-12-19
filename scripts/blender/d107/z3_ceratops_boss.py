@@ -44,17 +44,17 @@ def V(x, y, z):
 
 
 def colors(a):
-    # цвета листа (d107_palette.py), без поправки на свет рендера или зоны; серо-коричневый, как на листе
+    # по листу, но сочнее (владелец 2026-12-19): при сомнении насыщеннее листа, а не бледнее
     for key, code, rings in (
-            ("stone", "8F7564", 1), ("stoneL", "A1856F", 0), ("skin", "977C69", 0), ("skinL", "B79C84", 0), ("skinD", "745B4D", 0), ("stoneD", "7D6F61", 1), ("dark", "55493F", 0),
-            ("belly", "B9A482", 1), ("bellyD", "9C8869", 0), ("horn", "E7D6AF", 0),
-            ("plate", "7C6E61", 0), ("plateL", "8C7D6C", 0), ("jaw", "CFB991", 0), ("jawL", "D6C29C", 0),
-            ("beak", "736454", 0), ("beakL", "82735F", 0), ("beakD", "625546", 0),
-            ("tile", "A04644", 0), ("tileL", "B0524C", 0), ("tileD", "6E2A30", 0), ("flap", "9E4442", 0),
-            ("flapD", "5E272D", 0), ("flapL", "B0504B", 0), ("flapB", "74303A", 0), ("gold", "E2B264", 0), ("goldL", "F0CB82", 0), ("goldD", "A97636", 0),
-            ("cloth", "90684E", 1), ("clothG", "7A6A5A", 0),
-            ("lampD", "E8A84A", 0), ("lamp", "FCD272", 0), ("lampL", "FFF1A5", 0), ("socket", "2A1D18", 0),
-            ("eye", "F8B83C", 0), ("eyeL", "FFE79A", 0)):
+            ("stone", "935E3D", 1), ("stoneL", "B57A4A", 0), ("skin", "9E6843", 0), ("skinL", "CE9860", 0), ("skinD", "6C4028", 0), ("stoneD", "77523A", 1), ("dark", "422A1F", 0),
+            ("belly", "D3AA69", 1), ("bellyD", "A87C46", 0), ("horn", "F5DC9C", 0),
+            ("plate", "69534B", 0), ("plateL", "896955", 0), ("jaw", "DFBA78", 0), ("jawL", "EBCA8A", 0),
+            ("beak", "5D4537", 0), ("beakL", "795A43", 0), ("beakD", "49342A", 0),
+            ("tile", "BF2E2C", 0), ("tileL", "D94436", 0), ("tileD", "781A24", 0), ("flap", "BB2E2E", 0),
+            ("flapD", "681620", 0), ("flapL", "D44638", 0), ("flapB", "841F2C", 0), ("gold", "F0AB2C", 0), ("goldL", "FFD055", 0), ("goldD", "B56E16", 0),
+            ("cloth", "A65930", 1), ("clothG", "7A583D", 0),
+            ("lampD", "F6981F", 0), ("lamp", "FFC438", 0), ("lampL", "FFEA7C", 0), ("socket", "2A1D18", 0),
+            ("eye", "FFB21C", 0), ("eyeL", "FFE272", 0)):
         a.paint(key, code, rings=bool(rings))
 
 

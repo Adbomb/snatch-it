@@ -28,18 +28,18 @@ CAP = (775, 474)  # центр обода (столбец, строка) на в
 
 
 def colors(a):
-    # цвета листа (d107_palette.py), без поправки на свет рендера
+    # по листу, но сочнее (владелец 2026-12-19): при сомнении насыщеннее листа, а не бледнее
     for key, code, rings in (
-            ("skin", "536A77", 1), ("skinL", "64848F", 0), ("skinF", "5B727F", 0), ("skinD", "445566", 0), ("skinP", "555569", 0),
-            ("moss", "587D76", 0), ("plate", "56747A", 1), ("paul", "5C787D", 0), ("paulL", "7A9C95", 0), ("dark", "2A3542", 0),
-            ("tile", "485C63", 0), ("brow", "474F54", 0), ("cheek", "6B9896", 0), ("cheekL", "A5BFA2", 0),
-            ("lip", "CDDDBC", 0), ("throat", "8BB9B0", 0), ("throatL", "CDDBB9", 0), ("throatM", "AECBB8", 0),
-            ("belly", "AAC0AC", 1), ("bellyL", "D2DFBE", 0), ("bellyD", "82A79F", 0), ("toe", "9FB0A0", 0), ("toeL", "BCCBB4", 0),
-            ("stemT", "8CCFC0", 0), ("stem", "B4DEC9", 0), ("stemL", "DFEFCF", 0),
-            ("rim", "3F96A8", 0), ("rimL", "5ACBC8", 0), ("rimD", "2D7084", 0), ("capS", "36ADA8", 0), ("capD", "4ACFC0", 0),
-            ("cap", "5AE7D3", 0), ("capT", "6CF3DF", 0),
-            ("capL", "72F0DE", 0), ("patch", "B8FBEB", 0), ("gill", "34ACA4", 0), ("gillL", "86F6D9", 0),
-            ("socket", "1B2631", 0), ("eyeD", "35B2AB", 0), ("eye", "5AE6D5", 0), ("eyeL", "C4FFFA", 0)):
+            ("skin", "2F6488", 1), ("skinL", "4484A4", 0), ("skinF", "3A7494", 0), ("skinD", "26486F", 0), ("skinP", "51498A", 0),
+            ("moss", "3E8A78", 0), ("plate", "2F7282", 1), ("paul", "367A8E", 0), ("paulL", "5FB0A4", 0), ("dark", "1A2740", 0),
+            ("tile", "28566B", 0), ("brow", "2A3F54", 0), ("cheek", "45A8A0", 0), ("cheekL", "95D29C", 0),
+            ("lip", "DBE9A4", 0), ("throat", "62C0AC", 0), ("throatL", "D3E69C", 0), ("throatM", "95D4A3", 0),
+            ("belly", "94CC9D", 1), ("bellyL", "DAECA8", 0), ("bellyD", "5EA691", 0), ("toe", "9BC599", 0), ("toeL", "C2E1A6", 0),
+            ("stemT", "6CDAC0", 0), ("stem", "A0E9C4", 0), ("stemL", "DBF5BC", 0),
+            ("rim", "1B86B0", 0), ("rimL", "36CCD8", 0), ("rimD", "155F8C", 0), ("capS", "12A6AC", 0), ("capD", "22CDC0", 0),
+            ("cap", "2FE9D0", 0), ("capT", "4BF6DC", 0),
+            ("capL", "5DF6DE", 0), ("patch", "AEFDE4", 0), ("gill", "12A69E", 0), ("gillL", "60F4CE", 0),
+            ("socket", "1B2631", 0), ("eyeD", "17B3AE", 0), ("eye", "3AEEDA", 0), ("eyeL", "C4FFFA", 0)):
         a.paint(key, code, rings=bool(rings))
 
 

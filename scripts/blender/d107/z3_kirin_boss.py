@@ -49,22 +49,22 @@ BUDGET = 6500
 
 
 def colors(a):
-    """Палитра снята с образа: освещённый тон каждого материала, без поправки на свет рендера."""
-    a.paint("jade", "4F9C80", rings=True)  # нефрит — тело, шея, голова, ноги
-    a.paint("jadeL", "68B695", rings=True)  # светлее: верх морды, чешуя
-    a.paint("jadeS", "2D7260", rings=True)  # тень: горло, внутренние стороны
-    a.paint("emer", "2E5F62", rings=True)  # тёмный сине-зелёный: плиты хребта, щитки
-    a.paint("cream", "BEAE8D", rings=True)  # пластины горла и брюха, нижняя челюсть
-    a.paint("pink", "D06682", rings=True)  # грива, гребень, кисть хвоста
-    a.paint("gold", "D4A853", rings=True)  # корона, воротник, браслеты
-    for key, code in (("mint", "92B294"), ("mintL", "A9C9AD"), ("creamS", "A89878"), ("emerL", "3C7678"),
-                      ("pinkL", "E68A98"), ("pinkD", "9C3C58"), ("peach", "EFC2A8"), ("goldL", "EFCB74"),
-                      ("rim", "8F6428"), ("teal", "2B7176"), ("magenta", "C4528F"), ("ruby", "CF5391"),
-                      ("rubyL", "F0A3C6"), ("glow", "7BF6EA"), ("scale", "48957E"), ("scaleD", "357F6C"), ("scaleE", "1E5246"), ("glowD", "47C1B5"), ("glowL", "96FAF0"), ("flame", "E87C95"),
-                      ("flameL", "F7A6B8"), ("hoof", "3E3A40"), ("hoofL", "524E55"), ("line", "1C4A42"),
-                      ("brow", "2A6259"), ("eye", "F7F3EE"), ("iris", "E8AF42"), ("irisD", "B87428"),
-                      ("pupil", "2E1C14"), ("glint", "FFFFFF"), ("lid", "2B7879"), ("tooth", "F3EFEB"),
-                      ("mouth", "18423B"), ("earin", "CF929B"), ("petal", "F0BAC0"), ("petalC", "DA8298")):
+    """По образу, но сочнее (владелец 2026-12-19): при сомнении насыщеннее образа, а не бледнее."""
+    a.paint("jade", "1F9C74", rings=True)  # нефрит — тело, шея, голова, ноги
+    a.paint("jadeL", "43C092", rings=True)  # светлее: верх морды, чешуя
+    a.paint("jadeS", "14694F", rings=True)  # тень: горло, внутренние стороны
+    a.paint("emer", "12586B", rings=True)  # тёмный сине-зелёный: плиты хребта, щитки
+    a.paint("cream", "D9B676", rings=True)  # пластины горла и брюха, нижняя челюсть
+    a.paint("pink", "DE3F72", rings=True)  # грива, гребень, кисть хвоста
+    a.paint("gold", "E6A522", rings=True)  # корона, воротник, браслеты
+    for key, code in (("mint", "7CC79A"), ("mintL", "9BDBAE"), ("creamS", "AD8B54"), ("emerL", "1A7A8C"),
+                      ("pinkL", "F46C94"), ("pinkD", "9C1F4A"), ("peach", "FFBC94"), ("goldL", "FFCE4C"),
+                      ("rim", "93581A"), ("teal", "0F7A86"), ("magenta", "CC3A96"), ("ruby", "DB3580"),
+                      ("rubyL", "F98CBC"), ("glow", "4FF3E4"), ("scale", "1E9470"), ("scaleD", "15785F"), ("scaleE", "0C4B41"), ("glowD", "22C2B4"), ("glowL", "7EFBEE"), ("flame", "F25684"),
+                      ("flameL", "FF8CAA"), ("hoof", "342A38"), ("hoofL", "4C3F52"), ("line", "0E443A"),
+                      ("brow", "125854"), ("eye", "F7F3EE"), ("iris", "FFAC18"), ("irisD", "C4660F"),
+                      ("pupil", "2E1C14"), ("glint", "FFFFFF"), ("lid", "14707C"), ("tooth", "F3EFEB"),
+                      ("mouth", "18423B"), ("earin", "E07A92"), ("petal", "FFC0CC"), ("petalC", "E5628A")):
         a.paint(key, code)
 
 

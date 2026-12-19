@@ -12,6 +12,7 @@ local NAMES = {
 	Z3PagodaCeratops = "Цератопс",
 	Z4MushroomToad = "Жаба",
 	Z2CactusHippo = "Бегемот",
+	Z3BonsaiCrab = "Бонсай-краб",
 }
 local GAIN = 1 -- множитель яркости карты цвета (линейный)
 local ROUGH = 166 -- шероховатость тела 0.65 (без карты SmoothPlastic даёт белые пятна бликов)

@@ -26,15 +26,15 @@ KIT.setup(0.0125, 760, 850)
 
 
 def colors(a):
-    # цвета листа (d107_palette.py), без поправки на свет рендера
+    # по листу, но сочнее (владелец 2026-12-19): при сомнении насыщеннее листа, а не бледнее
     for key, code, rings in (
-            ("sand", "E6C07D", 1), ("sandL", "EECE90", 0), ("sandT", "EAC88A", 1), ("sandF", "DBB076", 0), ("sandD", "AA7B53", 1),
-            ("brick", "CB9A64", 0), ("leg", "CA9C63", 1), ("legD", "BE8A56", 0), ("belly", "8A6751", 0), ("line", "8A5F3E", 0),
-            ("toe", "DCBD93", 0), ("muzzle", "DFB67D", 0), ("spot", "B5824F", 0), ("dark", "4A2E22", 0), ("ear", "B98256", 0),
-            ("crack", "79EADF", 0), ("horn", "8AE3DF", 0), ("hornL", "B6F3F0", 0), ("hornD", "5FC4C6", 0),
-            ("socket", "3A251D", 0), ("eye", "72F0E8", 0), ("eyeL", "D8FFFA", 0),
-            ("cact", "4F7A3E", 0), ("cactL", "86AE55", 0), ("cactD", "3E6236", 0), ("spine", "E6D9A0", 0),
-            ("pink", "D9668A", 0), ("pinkL", "F08DAB", 0), ("pinkD", "A2456A", 0), ("gold", "F5BE62", 0)):
+            ("sand", "ECB358", 1), ("sandL", "F6C972", 0), ("sandT", "F1BD64", 1), ("sandF", "DE9D46", 0), ("sandD", "A6602E", 1),
+            ("brick", "CA8137", 0), ("leg", "CF8D41", 1), ("legD", "B76E2E", 0), ("belly", "884E30", 0), ("line", "884920", 0),
+            ("toe", "EFCC8C", 0), ("muzzle", "E9B462", 0), ("spot", "B76B2A", 0), ("dark", "44221A", 0), ("ear", "BE6E3B", 0),
+            ("crack", "4AEEE0", 0), ("horn", "50E0DE", 0), ("hornL", "9AF6EE", 0), ("hornD", "25B2C0", 0),
+            ("socket", "3A251D", 0), ("eye", "46F0E8", 0), ("eyeL", "D8FFFA", 0),
+            ("cact", "3C882C", 0), ("cactL", "80C033", 0), ("cactD", "2A6228", 0), ("spine", "F0DE88", 0),
+            ("pink", "E63F79", 0), ("pinkL", "FF73A3", 0), ("pinkD", "A6265B", 0), ("gold", "FFBA36", 0)):
         a.paint(key, code, rings=bool(rings))
 
 
