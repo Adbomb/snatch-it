@@ -4,10 +4,12 @@
 -- папка workspace.__DevMonsters (в место не сохраняется). Ходьбу показывает клиент (Controllers/DevMonsterController) по
 -- атрибутам модели Home и Walk. «Sphinx» — копия босса 4 рядом, для сравнения размера и цвета.
 --   «Monster <вид> <Common|Epic|Legendary> <зона> [x z] [walk|stand] [копий]» — x поперёк зоны, z вглубь от её центра;
+--   «Monster near <редкость> [walk|stand] [виды…]» — ряды перед игроком, лицом к нему (без видов — все 18);
 --   «Monster Sphinx - <зона> [x z]»; «Monster off» — убрать всё.
 -- Зависит от Config/DevMonsters, Config/GameConfig, Server/Util/ItemFactory, Services/BossService, World/MapLayout.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -64,14 +66,18 @@ local function folder(): Folder
 	return f :: Folder
 end
 
--- Место на полу зоны: x поперёк, z вглубь от центра; лицом ко входу в зону.
-local function spot(zone: number, x: number, z: number): CFrame
-	local at = MapLayout.ZoneCFrame(zone) * CFrame.new(x, 0, z)
+-- Точка at на полу под ней (поворот сохраняется).
+local function ground(at: CFrame): CFrame
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { folder() }
 	local hit = workspace:Raycast(at.Position + Vector3.new(0, 40, 0), Vector3.new(0, -80, 0), params)
 	return at.Rotation + Vector3.new(at.X, if hit then hit.Position.Y else at.Y, at.Z)
+end
+
+-- Место на полу зоны: x поперёк, z вглубь от центра; лицом ко входу в зону.
+local function spot(zone: number, x: number, z: number): CFrame
+	return ground(MapLayout.ZoneCFrame(zone) * CFrame.new(x, 0, z))
 end
 
 local function place(id: string, rarity: string, home: CFrame, walk: boolean, phase: number): (Model, number)
@@ -102,6 +108,41 @@ local function place(id: string, rarity: string, home: CFrame, walk: boolean, ph
 	return model, count
 end
 
+-- Виды species рядами перед первым игроком, лицом к нему.
+local function near(rarity: string, walk: boolean, species: { string }): string
+	local player = Players:GetPlayers()[1]
+	local body = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not body then
+		return "нет игрока"
+	end
+	if #species == 0 then
+		for name in Monsters.Species do
+			table.insert(species, name)
+		end
+		table.sort(species)
+	end
+	local look = (body :: BasePart).CFrame.LookVector
+	local front = CFrame.lookAt(Vector3.zero, Vector3.new(look.X, 0, look.Z)) + (body :: BasePart).Position
+	local n, N = 0, S.Near
+	for i, name in species do
+		local id = Monsters.Species[name] and Monsters.Species[name][rarity]
+		if not id then
+			return "нет вида или редкости: " .. name .. " " .. rarity
+		end
+		local _, failed = meshesOf(id)
+		if failed ~= "" then
+			return "меши не загрузились: " .. failed
+		end
+		local col, row = (i - 1) % N.Row, (i - 1) // N.Row
+		local at = front
+			* CFrame.new((col - (N.Row - 1) / 2) * N.Step, 0, -(N.Ahead + row * N.Depth))
+			* CFrame.Angles(0, math.pi, 0)
+		place(id, rarity, ground(at), walk, i / #species)
+		n += 1
+	end
+	return ("%s возле игрока: %d"):format(rarity, n)
+end
+
 function DevMonsters.Run(words: { string }): string
 	if not RunService:IsStudio() then
 		return "только в Studio"
@@ -110,6 +151,9 @@ function DevMonsters.Run(words: { string }): string
 	if species == "off" then
 		folder():Destroy()
 		return "монстры убраны"
+	end
+	if species == "near" then
+		return near(rarity, words[4] == "walk", table.move(words, 5, #words, 1, {}))
 	end
 	if zone < 1 or zone > GameConfig.MapZones then
 		return "нет зоны " .. tostring(words[4])

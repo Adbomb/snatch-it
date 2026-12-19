@@ -424,6 +424,7 @@ GameConfig.DevMonster = {
 	Row = 5,
 	Gap = 2,
 	MaxCopies = 20,
+	Near = { Row = 6, Step = 9, Ahead = 14, Depth = 12 },
 	Gait = {
 		Hip = 18,
 		Knee = 26,
@@ -444,6 +445,8 @@ GameConfig.DevMonster = {
 		Wing = 14,
 		WingRate = 2.5,
 		Sway = 2.5,
+		Jaw = 8,
+		JawRate = 1.4,
 	},
 }
 

@@ -40,7 +40,11 @@ end
 local function pose(name: string, spec: any, p: number, t: number, walk: number): CFrame
 	local side = if spec.pivot.X < 0 then -1 else 1
 	local rad = math.rad
-	if string.find(name, "^Femur") then
+	if name == "Perch" or spec.limit == "ankle" then
+		return CFrame.identity -- постамент горгульи стоит, стопа идёт за голенью
+	elseif name == "Jaw" then
+		return CFrame.Angles(rad(G.Jaw) * math.max(0, math.sin(t * G.JawRate)), 0, 0)
+	elseif string.find(name, "^Femur") then
 		local q = p + legPhase(name)
 		local lift = math.max(0, math.cos(q)) * walk
 		return CFrame.Angles(0, -side * rad(G.CrabSwing) * math.sin(q) * walk, 0)
