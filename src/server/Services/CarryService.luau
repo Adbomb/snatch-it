@@ -11,6 +11,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Speed = require(ReplicatedStorage.Shared.Speed)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
@@ -25,7 +26,9 @@ local CARRY_HEIGHT = 2.8 -- насколько выше центра персо�
 local pickupLimiter = RateLimiter.new(GameConfig.RateLimits.Pickup)
 local dropLimiter = RateLimiter.new(GameConfig.RateLimits.Drop)
 
-local holds: { [Player]: { uid: string, weld: WeldConstraint, weight: string } } = {}
+-- place — для какого места сейчас размер ноши (D112 п. 3), turn — номер последней смены размера.
+type Hold = { uid: string, weld: Weld, weight: string, place: MonsterSize.Place, turn: number }
+local holds: { [Player]: Hold } = {}
 local prompts: { [string]: ProximityPrompt } = {}
 local stolenHandler: ((player: Player, uid: string, reason: string) -> ())? = nil
 
@@ -37,11 +40,28 @@ local function setCarryPhysics(part: BasePart, carrying: boolean)
 	part.Massless = carrying
 end
 
+-- Положение ноши над корнем персонажа: низ — на CARRY_HEIGHT выше его центра.
+local function carryFrame(part: BasePart): CFrame
+	return CFrame.new(0, CARRY_HEIGHT + part.Size.Y / 2, 0)
+end
+
+-- Ноша сразу получает размер для рук (перед тем как лечь на землю или уйти из рук).
+local function handSize(hold: Hold)
+	local part = hold.weld.Part1
+	if hold.place ~= "Hand" and part and part.Parent then
+		hold.place = "Hand"
+		hold.turn += 1
+		ItemFactory.Resize(part, "Hand")
+		hold.weld.C0 = carryFrame(part)
+	end
+end
+
 -- Снимает предмет с персонажа (сварка, скорость, атрибут). Состояние меняет только ItemRegistry.
 local function releaseHold(player: Player)
 	local hold = holds[player]
 	holds[player] = nil
 	if hold then
+		handSize(hold)
 		hold.weld:Destroy()
 	end
 	player:SetAttribute("CarryingItemId", nil)
@@ -119,18 +139,58 @@ function CarryService.AttachCarried(player: Player, uid: string): boolean
 		prompt.Enabled = false
 	end
 	ItemFactory.Resize(part, "Hand") -- с постамента (кража): в руках рост не выше 6.5 (D111)
-	part.CFrame = root.CFrame * CFrame.new(0, CARRY_HEIGHT + part.Size.Y / 2, 0)
+	part.CFrame = root.CFrame * carryFrame(part)
 	setCarryPhysics(part, true)
-	local weld = Instance.new("WeldConstraint")
+	-- Weld, а не WeldConstraint: ноша меняет размер в руках (SetPlace), сдвиг сварки меняется вместе с ней
+	local weld = Instance.new("Weld")
+	weld.Name = "CarryWeld"
 	weld.Part0 = root
 	weld.Part1 = part
+	weld.C0 = carryFrame(part)
 	weld.Parent = part
 	part.Anchored = false
-	holds[player] = { uid = uid, weld = weld, weight = Items[entry.itemId].weight }
+	holds[player] = { uid = uid, weld = weld, weight = Items[entry.itemId].weight, place = "Hand", turn = 0 }
 	CarryService.RefreshSpeed(player)
 	player:SetAttribute("CarryingRarity", ItemRegistry.RarityOf(entry)) -- D100: редкость особи (до CarryingItemId)
 	player:SetAttribute("CarryingItemId", entry.itemId)
 	return true
+end
+
+-- Размер ноши для места place (D112 п. 3: «Vault» — проход под пандусом и хранилище, «Hand» — везде): плавно за
+-- MonsterSize.ChangeSeconds, тем же предметом. Зовёт VaultService; новая смена отменяет начатую.
+function CarryService.SetPlace(player: Player, place: MonsterSize.Place)
+	local hold = holds[player]
+	local part = hold and hold.weld.Part1
+	if not hold or not part or hold.place == place then
+		return
+	end
+	hold.place = place
+	hold.turn += 1
+	local turn = hold.turn
+	local from = part:GetAttribute("RigScale") or 1
+	local want = MonsterSize.Scale(part:GetAttribute("ItemId"), part:GetAttribute("Rarity"), place)
+	if want == from then
+		return
+	end
+	local started = os.clock()
+	task.spawn(function()
+		local done = 0
+		while done < 1 do
+			task.wait(1 / 30)
+			if holds[player] ~= hold or hold.turn ~= turn or not part.Parent then
+				return
+			end
+			done = math.min(1, (os.clock() - started) / GameConfig.MonsterSize.ChangeSeconds)
+			ItemFactory.ScaleTo(part, from + (want - from) * done)
+			hold.weld.C0 = carryFrame(part)
+		end
+	end)
+end
+
+-- Для какого места сейчас размер ноши игрока (nil — руки пусты).
+function CarryService.PlaceOf(player: Player): MonsterSize.Place?
+	local hold = holds[player]
+	return hold and hold.place
 end
 
 local function onPartDestroyed(uid: string)
@@ -285,6 +345,10 @@ function CarryService.Drop(player: Player)
 		ItemRegistry.Discard(uid, "Part потерян")
 		releaseHold(player)
 		return
+	end
+	local held = holds[player]
+	if held then
+		handSize(held)
 	end
 	local target = findDropCFrame(player, part)
 	if not target then

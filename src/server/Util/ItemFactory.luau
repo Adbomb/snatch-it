@@ -539,14 +539,15 @@ local function scaled(cf: CFrame, f: number): CFrame
 end
 
 -- Рост готовой особи для нового места (D111: Эпический в руках 6.5, на постаменте 10.5): меняет размеры деталей, суставы
--- и подпись той же модели — подсказки, uid и атрибуты остаются. Прежних монстров не трогает. Звать до сварки с
--- персонажем: корень меняет размер. Ставит корень на место вызывающий — по новому part.Size.
+-- и подпись той же модели — подсказки, uid и атрибуты остаются. Прежние монстры меняют рост только в хранилище (D112).
+-- Корень меняет размер: на место его ставит вызывающий — по новому part.Size (в руках — поправив сварку).
 function ItemFactory.Resize(part: BasePart, place: MonsterSize.Place)
+	ItemFactory.ScaleTo(part, MonsterSize.Scale(part:GetAttribute("ItemId"), part:GetAttribute("Rarity"), place))
+end
+
+-- То же по готовому множителю want к размеру модели (плавная смена роста ноши — CarryService.SetPlace).
+function ItemFactory.ScaleTo(part: BasePart, want: number)
 	local itemId = part:GetAttribute("ItemId")
-	if not MonsterSize.Has(itemId) then
-		return
-	end
-	local want = MonsterSize.Scale(itemId, part:GetAttribute("Rarity"), place)
 	local f = want / (part:GetAttribute("RigScale") or 1)
 	if math.abs(f - 1) < 1e-4 then
 		return
@@ -565,7 +566,7 @@ function ItemFactory.Resize(part: BasePart, place: MonsterSize.Place)
 		end
 	end
 	local height = part.Size.Y
-	part.Size = Items[itemId].size * want
+	part.Size = if MonsterSize.Has(itemId) then Items[itemId].size * want else part.Size * f
 	part:SetAttribute("RigScale", want)
 	local up = (part.Size.Y - height) / 2
 	for _, gui in part:GetChildren() do

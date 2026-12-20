@@ -25,7 +25,7 @@ local function carriedBy(player: Player): (BasePart?, Vector3?)
 		return nil, nil
 	end
 	for _, joint in root:GetJoints() do
-		if joint:IsA("WeldConstraint") then
+		if joint:IsA("Weld") then
 			local other = if joint.Part0 == root then joint.Part1 else joint.Part0
 			if other and other:GetAttribute("ItemId") ~= nil then
 				return other, root.Position

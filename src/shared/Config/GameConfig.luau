@@ -206,7 +206,8 @@ GameConfig.Museum = {
 	-- высота барьера в двери под пандусом, подсказки терминала и центра безопасности (выход — MuseumLayoutB.Plot).
 	Vault = {
 		CheckSeconds = 0.25,
-		BarrierHeight = 9.6, -- весь проём двери под пандусом (MuseumLayoutB.Ramp.Door.Height 9.6)
+		BarrierHeight = 11.4, -- весь проём двери под пандусом (MuseumLayoutB.Ramp.Door.Height 11.4, D112)
+		CarrySeconds = 0.1, -- как часто проверять, не пора ли уменьшить ношу владельца у двери (D112 п. 3)
 		PromptDistance = 7,
 		OpensPerSecond = 2,
 		NoticeCooldown = 3,
@@ -793,14 +794,18 @@ GameConfig.OwnMonsters = {
 -- Рост новых монстров зон по редкости особи, стадов (D111: ×1 / ×3 / ×7 / ×15), по всей высоте модели. HandMax — предел
 -- роста в руках: выше закрывает обзор и упирается в проёмы (D110). MaxWidth — предел по x и z в руках и на постаменте
 -- двора: шире — уменьшается целиком (D100); на крыше его нет, правило ширины там — на шаге музея (D108 п. 4). Stern —
--- редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на постамент двора не ставятся (D110). Считает
--- Shared/MonsterSize; прежних монстров (без stage в Config/Items) не касается.
+-- редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на постамент двора не ставятся (D110). VaultHeight,
+-- VaultWidth — предел ноши в проходе под пандусом и в хранилище (D112 п. 3), ChangeSeconds — за сколько ноша меняет там
+-- размер. Считает Shared/MonsterSize; прежних монстров (без stage в Config/Items) касается только предел хранилища.
 GameConfig.MonsterSize = {
 	Height = { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } :: { [string]: number },
 	HandMax = 6.5,
 	MaxWidth = 12.5,
 	Stern = { Epic = true, Legendary = true } :: { [string]: boolean },
 	RoofOnly = { Legendary = true } :: { [string]: boolean },
+	VaultHeight = 3.5,
+	VaultWidth = 4,
+	ChangeSeconds = 0.25,
 }
 
 -- Запас к дистанции на сервере: позиция игрока на сервере слегка отстаёт от клиента — на путь за NetLag секунд на

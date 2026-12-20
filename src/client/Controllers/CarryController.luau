@@ -44,7 +44,7 @@ local function source(player: Player, itemId: string): (Model?, CFrame?)
 		return nil, nil
 	end
 	for _, joint in root:GetJoints() do
-		if joint:IsA("WeldConstraint") then
+		if joint:IsA("Weld") then
 			local other = if joint.Part0 == root then joint.Part1 else joint.Part0
 			local visual = other and other:GetAttribute("ItemId") == itemId and other:FindFirstChild("Visual")
 			if other and visual then

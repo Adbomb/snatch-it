@@ -3,7 +3,8 @@
 -- суровое — Эпический и Легендарный (у Легендарного — золото); рост — GameConfig.MonsterSize.Height по всей высоте
 -- модели и зависит от места: в руках (Hand) — не выше HandMax, на постаменте двора (Pedestal) — свой, на крыше (Roof) —
 -- свой. В руках и на постаменте монстр шире MaxWidth уменьшается целиком. Действует только на виды с полем stage
--- (Config/Items): прежние монстры стоят в своём размере и с одним лицом. Сервер и клиент считают одинаково.
+-- (Config/Items): прежние монстры стоят в своём размере и с одним лицом. В проходе под пандусом и в хранилище (Vault,
+-- D112) ноша любого вида — не выше VaultHeight и не шире VaultWidth, но не больше, чем в руках. Сервер и клиент считают одинаково.
 --   Has(itemId)               — новый ли это вид;
 --   Face(itemId, rarity)      — имя модели лица: части — ItemModels.Creatures, карты — Server/Looks;
 --   Scale / Size              — множитель к размеру модели в Config/Items и готовый размер для места (пусто — Hand);
@@ -23,7 +24,7 @@ local GOLD = "_Gold" -- золотые карты (Looks)
 
 local MonsterSize = {}
 
-export type Place = "Hand" | "Pedestal" | "Roof"
+export type Place = "Hand" | "Pedestal" | "Roof" | "Vault"
 
 -- Редкость особи: своя, пусто — вида (как в подписи предмета).
 local function keyOf(itemId: string, rarity: any): string
@@ -43,7 +44,16 @@ function MonsterSize.Face(itemId: string, rarity: any): string
 	return if S.Stern[keyOf(itemId, rarity)] then itemId .. STERN else itemId
 end
 
+-- Множитель, с которым ноша размером size помещается в проход и хранилище (не больше 1).
+local function vaultFit(size: Vector3): number
+	return math.min(1, S.VaultHeight / size.Y, S.VaultWidth / math.max(size.X, size.Z))
+end
+
 function MonsterSize.Fit(size: Vector3, rarity: string, place: Place?): number
+	if place == "Vault" then
+		local hand = MonsterSize.Fit(size, rarity, "Hand")
+		return hand * vaultFit(size * hand)
+	end
 	local height = S.Height[rarity]
 	if place == "Roof" then
 		return height / size.Y
@@ -56,7 +66,8 @@ end
 
 function MonsterSize.Scale(itemId: string, rarity: any, place: Place?): number
 	if not MonsterSize.Has(itemId) then
-		return 1
+		local def = Items[itemId]
+		return if place == "Vault" and def then vaultFit(def.size) else 1
 	end
 	return MonsterSize.Fit(Items[itemId].size, keyOf(itemId, rarity), place)
 end

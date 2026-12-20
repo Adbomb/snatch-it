@@ -4948,8 +4948,33 @@ test(
 					meshes += 1
 				end
 			end
-			-- 9 неподвижных + 19 × 3 (постамент, золото, верх) + главный 3 + люстры 12 + фонари 6 + кадки 10 + скамейки 2
-			check(meshes == 9 + 19 * 3 + 3 + 12 + 6 + 10 + 2, "мешей " .. meshes)
+			-- 11 неподвижных + 19 × 3 (постамент, золото, верх) + главный 3 + люстры 11 × 2 + фонари 6 + кадки 10 + скамейки 2
+			check(meshes == 11 + 19 * 3 + 3 + 22 + 6 + 10 + 2, "мешей " .. meshes)
+			-- D112: люстры не заходят в объём места — 13 × 13, до верха Эпического 10.5 на его постаменте
+			local tall = MuseumLayoutB.Pedestal.Epic[2] + GameConfig.MonsterSize.Height.Epic
+			local lamps = 0
+			for _, d in m:GetDescendants() do
+				if d:IsA("MeshPart") and (d.Name == "ChandGold" or d.Name == "ChandGlass") then
+					lamps += 1
+					local at, half = d.Position - Vector3.new(0, 600, 0), d.Size / 2
+					for _, p in MuseumLayoutB.Places do
+						local reach = (if p.zone == "Center" then MuseumLayoutB.Central.Step else MuseumLayoutB.Cell)
+							/ 2
+						local off = at - p.center
+						local over = math.abs(off.X) < reach + half.X and math.abs(off.Z) < reach + half.Z
+						check(
+							not (over and off.Y + half.Y > 0 and off.Y - half.Y < tall),
+							("люстра %s в объёме места %d: низ %.2f, верх монстра %.2f"):format(
+								tostring(at),
+								p.slot,
+								off.Y - half.Y,
+								tall
+							)
+						)
+					end
+				end
+			end
+			check(lamps == 22, "деталей люстр " .. lamps)
 			-- статуи у крыльца: камень цвета стен, обводка, с постаментом выше аватара R15 (≈ 5.2) — верх от 5.5
 			for _, name in { "StatueDragon", "StatueTurtle" } do
 				local statue = m:FindFirstChild(name, true) :: Model?
@@ -10331,6 +10356,119 @@ test(
 		check(
 			now(uid).state == "Displayed" and onTop(),
 			"после возврата не свой рост или не на тумбе"
+		)
+	end
+)
+
+test(
+	"D112 ноша в проходе и хранилище: плавно до 3.5 × 4 и обратно, входит в проём 11.4; из хранилища — в руки и на постамент в своём росте",
+	function(A)
+		ensureDay()
+		local S = GameConfig.MonsterSize
+		for _, kind in ZONE_MONSTERS do
+			for rarity in S.Height do
+				local size = MonsterSize.Size(kind, rarity, "Vault")
+				check(
+					size.Y <= S.VaultHeight + 0.01
+						and math.max(size.X, size.Z) <= S.VaultWidth + 0.01
+						and size.Y <= MonsterSize.Size(kind, rarity).Y + 0.01,
+					("%s %s: в хранилище %s"):format(kind, rarity, tostring(size))
+				)
+			end
+		end
+		local plot = plotOf(A)
+		local wall = plot.model:FindFirstChild("VaultBarrier") :: BasePart
+		check(math.abs(wall.Size.Y - 11.4) < 0.01, "барьер двери " .. wall.Size.Y)
+		local function stand(x: number, y: number, z: number)
+			A.Character.HumanoidRootPart.CFrame = plot.floorOrigin * CFrame.new(x, y, z)
+		end
+		local function hold(kind: string, rarity: string): (string, BasePart)
+			local part = ItemFactory.Create(kind, rarity)
+			part.Anchored = true
+			part.Parent = workspace
+			local uid = ItemRegistry.CreateReward(kind, part, 1, rarity, 1)
+			CarryService.RegisterMapItem(uid, part)
+			check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), "не в руках")
+			CarryService.AttachCarried(A, uid)
+			return uid, part
+		end
+		local function above(part: BasePart): number -- низ ноши над центром персонажа
+			return part.Position.Y - part.Size.Y / 2 - A.Character.HumanoidRootPart.Position.Y
+		end
+		-- новый Эпический, Легендарный и прежний монстр: двор → подход → хранилище → двор
+		for _, spec in { { ZONE_MONSTER, "Epic" }, { "Z8CloudWhale", "Legendary" }, { TEST_ITEM, "Common" } } do
+			local tag = spec[1]
+			stand(0, 3, 38)
+			local uid, part = hold(spec[1], spec[2])
+			local full = part.Size
+			local parts = {}
+			for _, d in part:GetDescendants() do
+				if d:IsA("BasePart") then
+					parts[d] = { size = d.Size, at = part.CFrame:PointToObjectSpace(d.Position) }
+				end
+			end
+			local small = MonsterSize.Scale(spec[1], spec[2], "Vault") / MonsterSize.Scale(spec[1], spec[2])
+			VaultService.Handlers.CarryTick()
+			check(CarryService.PlaceOf(A) == "Hand" and part.Size == full, tag .. ": уменьшен во дворе")
+			stand(-30.6, 3, 43)
+			VaultService.Handlers.CarryTick()
+			check(CarryService.PlaceOf(A) == "Vault", tag .. ": у двери не уменьшается")
+			if small < 0.9 then
+				task.wait(S.ChangeSeconds / 2)
+				local k = part.Size.Y / full.Y
+				check(k < 0.999 and k > small + 0.001, ("%s: размер скачком (%.2f)"):format(tag, k))
+			end
+			task.wait(S.ChangeSeconds + 0.15)
+			check(
+				(part.Size - full * small).Magnitude < 0.02,
+				("%s: у двери %s"):format(tag, tostring(part.Size))
+			)
+			check(math.abs(above(part) - 2.8) < 0.05, ("%s: низ ноши %.2f"):format(tag, above(part)))
+			local top = part.Position.Y + part.Size.Y / 2 - plot.floorOrigin.Position.Y
+			check(top < 11.4, ("%s: верх ноши %.2f выше проёма"):format(tag, top))
+			stand(-8, -10, 50)
+			VaultService.Handlers.CarryTick()
+			check(CarryService.PlaceOf(A) == "Vault", tag .. ": в хранилище вырос")
+			stand(0, 3, 38)
+			VaultService.Handlers.CarryTick()
+			task.wait(S.ChangeSeconds + 0.15)
+			check(
+				(part.Size - full).Magnitude < 0.02,
+				("%s: после выхода %s"):format(tag, tostring(part.Size))
+			)
+			for d, was in parts do
+				check(
+					(d.Size - was.size).Magnitude < 0.02
+						and (part.CFrame:PointToObjectSpace(d.Position) - was.at).Magnitude < 0.05,
+					tag .. ": деталь не вернулась: " .. d.Name
+				)
+			end
+			-- брошен у двери маленьким — на полу сразу в своём росте
+			stand(-30.6, 3, 43)
+			VaultService.Handlers.CarryTick()
+			task.wait(S.ChangeSeconds + 0.15)
+			CarryService.Drop(A)
+			check(now(uid).state == "OnMap", tag .. ": не брошен")
+			check((part.Size - full).Magnitude < 0.02, ("%s: на полу %s"):format(tag, tostring(part.Size)))
+			ItemRegistry.Discard(uid, "тест")
+			part:Destroy()
+		end
+		-- маленьким от двери — на постамент: там свой рост
+		local uid = hold(ZONE_MONSTER, "Epic")
+		stand(-30.6, 3, 43)
+		VaultService.Handlers.CarryTick()
+		task.wait(S.ChangeSeconds + 0.15)
+		near(A, plot.showcases[2])
+		MuseumService.Handlers.Display(A, plot, 2)
+		check(
+			now(uid).state == "Displayed"
+				and math.abs(now(uid).part.Size.Y - MonsterSize.Size(ZONE_MONSTER, "Epic", "Pedestal").Y) < 0.01,
+			"на постаменте не свой рост"
+		)
+		check(
+			VaultService.IsTight(Vector3.new(-30.6, 3, 43), false)
+				and not VaultService.IsTight(Vector3.new(0, 3, 43), false),
+			"границы подхода к двери"
 		)
 	end
 )

@@ -8,8 +8,10 @@
 --   (телепорт, застревание, смена владельца) переносится к двери снаружи.
 -- • Терминал (окно «Инвентарь») и центр безопасности (окно «Защита») — подсказки; сервер проверяет владельца и
 --   расстояние и только тогда просит клиент открыть окно (Remotes.OpenWindow).
+-- • Ноша владельца на подходе к двери, в проходе и в хранилище плавно уменьшается (D112 п. 3), на выходе возвращается:
+--   раз в CarrySeconds сервер сверяет место владельца и просит CarryService сменить размер.
 -- Группы персонажей — Util/CharacterGroups (общие с боем: стены зон боссов, D49).
--- Зависит от MoveGuard (D52), GameConfig, Config/MuseumLayoutB, PlotService, Util/CharacterGroups, Util/Prompts, Util/Notify,
+-- Зависит от CarryService, MoveGuard (D52), GameConfig, Config/MuseumLayoutB, PlotService, Util/CharacterGroups, Util/Prompts, Util/Notify,
 -- Util/Validate, Util/RateLimiter, Util/Log, Remotes.
 
 local PhysicsService = game:GetService("PhysicsService")
@@ -20,6 +22,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
 local CharacterGroups = require(ServerScriptService.Server.Util.CharacterGroups)
 local Log = require(ServerScriptService.Server.Util.Log)
@@ -56,6 +59,34 @@ function VaultService.IsInside(at: Vector3): boolean
 		and at.Z < RAMP.Z1
 		and at.Y > v.Floor - 1
 		and at.Y < under
+end
+
+-- Нужна ли в точке участка at маленькая ноша: хранилище, лестница или подход к двери (small — уже маленькая: граница
+-- подхода дальше на Out).
+function VaultService.IsTight(at: Vector3, small: boolean): boolean
+	if VaultService.IsInside(at) then
+		return true
+	end
+	local a = L.VaultApproach
+	local out = if small then a.Out else 0
+	return at.X > a.X0 - 1
+		and at.X < a.X1 + out
+		and at.Z > a.Z0 - out
+		and at.Z < a.Z1
+		and at.Y > -1
+		and at.Y < RAMP.Door.Height
+end
+
+-- Такт размера ноши у владельцев участков.
+local function carryTick()
+	for _, plot in PlotService.GetPlots() do
+		local place = plot.owner and CarryService.PlaceOf(plot.owner)
+		local root = place and Validate.GetLiveRoot(plot.owner)
+		if root then
+			local tight = VaultService.IsTight(plot.floorOrigin:PointToObjectSpace(root.Position), place == "Vault")
+			CarryService.SetPlace(plot.owner, if tight then "Vault" else "Hand")
+		end
+	end
 end
 
 -- Куда переносить чужого: перед дверью под пандусом, лицом из прохода.
@@ -188,20 +219,25 @@ function VaultService.Init()
 		noticeAt[player] = nil
 	end)
 
-	task.spawn(function()
-		while true do
-			task.wait(cfg.CheckSeconds)
-			local ok, err = pcall(tick)
-			if not ok then
-				Log.Warn("VaultService", "проверка хранилищ: " .. tostring(err))
+	local function every(seconds: number, step: () -> any)
+		task.spawn(function()
+			while true do
+				task.wait(seconds)
+				local ok, err = pcall(step)
+				if not ok then
+					Log.Warn("VaultService", "такт хранилищ: " .. tostring(err))
+				end
 			end
-		end
-	end)
+		end)
+	end
+	every(cfg.CheckSeconds, tick)
+	every(cfg.CarrySeconds, carryTick)
 end
 
 -- Для серверных тестов: такт проверки, группа персонажа, открытие окна.
 VaultService.Handlers = {
 	Tick = tick,
+	CarryTick = carryTick,
 	GroupOf = groupOf,
 	ApplyGroup = applyGroup,
 	Open = tryOpen,

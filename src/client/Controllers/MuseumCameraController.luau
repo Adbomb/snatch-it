@@ -289,7 +289,7 @@ local function carriedPart(root: BasePart): BasePart?
 	lastScan = os.clock()
 	carried, carriedId = nil, id
 	for _, joint in root:GetJoints() do
-		if joint:IsA("WeldConstraint") then
+		if joint:IsA("Weld") then
 			local other = if joint.Part0 == root then joint.Part1 else joint.Part0
 			if other and other:GetAttribute("ItemId") == id then
 				carried = other
