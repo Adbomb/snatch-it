@@ -24,17 +24,20 @@ for _p in (HERE, os.path.dirname(HERE)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import d107_boss_kit as KIT  # noqa: E402
-from d107_boss_kit import H, M, S, STERN, V, box2, sec, tube  # noqa: E402
+from d107_boss_kit import S, STERN, V, box2, sec, tube  # noqa: E402
 
-KIT.setup(0.0145, 860, 548)
+from d107_boss_kit import H, M  # noqa: E402  (гранёные блоки без фаски, как hull у кирина: блик на ребре — a.finish)
+
+KIT.setup(0.0169, 860, 548)  # масштаб предметов, как у кирина и боссов: рост ≈ 5 — квадраты D39 той же величины
 SIDES = (("L", 1), ("R", -1))
 
-WIDE = {}  # поправка ширины по группам после сверки с листом спереди (1.0 — как набрано)
+WIDE = {"Head": 1.22, "Jaw": 1.22, "Body": 1.04, "Tail": 1.0, "TailCap": 1.0}  # замер ширины по высоте, лист спереди / модель спереди (2026-12-20): ×1.2
+WIDE_LEG = 1.0  # ноги уже корпуса: спереди между ними просвет, как на листе
 HEAD_K, HEAD_P = 1.06, (0, 772, 372)  # голова и челюсть крупнее набранного вокруг шеи: на листе спереди голова закрывает грудь (чиби)
 
 
 def wide(grp):
-    return WIDE.get(grp, 1.0)
+    return WIDE.get(grp, WIDE_LEG)
 
 
 def widen(a):
@@ -50,7 +53,11 @@ def widen(a):
         old = a.transform
         if old is not None:
             full = old @ full
-        full = Matrix.Scale(k, 4, (1, 0, 0)) @ full
+        if key in ("gem", "gemL", "medal", "medalD"):  # самоцвет и медальон — сдвиг без растяжки, остаются ровными
+            mid = sum((full @ v.co).x for v in bm.verts) / len(bm.verts)
+            full = Matrix.Translation((mid * (k - 1), 0, 0)) @ full
+        else:
+            full = Matrix.Scale(k, 4, (1, 0, 0)) @ full
         if big:
             c = V(*HEAD_P)
             full = Matrix.Translation(c) @ Matrix.Scale(HEAD_K, 4) @ Matrix.Translation(-c) @ full
@@ -67,9 +74,9 @@ def widen(a):
 # Цвета: оттенок — с листа, насыщенность выше листа (правило «сочно», CREATURE_QUALITY п. 10); белое и серое — чистые.
 # Краска без волокна и плит: «доски» на шерсти читались деревом (владелец 2026-12-20, круг 1). Форму держат ступени
 # деталей, тень в стыках и светлая кромка (a.finish).
-FUR = {"fur": "2D4C7E", "furL": "4C74AE", "furD": "213A62", "furDD": "142441", "belly": "34507E"}
+FUR = {"fur": "29466F", "furL": "44699F", "furD": "1E355A", "furDD": "122039", "belly": "30496F"}
 FADE = {"fur": (455, 390, 0.72), "furD": (458, 395, 0.74)}
-SMOOTH = {"face": "41618F", "faceL": "6A8FC4", "faceD": "2C4674", "brow": "1B2A4E", "snout": "5A6684", "snoutD": "3E4862", "earIn": "8E8AA4"}
+SMOOTH = {"face": "3B5888", "faceL": "5F82B8", "faceD": "283F6A", "brow": "1B2A4E", "snout": "5A6684", "snoutD": "3E4862", "earIn": "8E8AA4"}
 PLAIN = {"red": "D8333F", "wht": "E8ECF0", "rim": "B8BEC8", "stud": "9AA3AE", "col": "4A5260", "colD": "343A46", "hoof": "262B36", "hoofL": "4E5666",
          "medal": "7A848E", "medalD": "4E5660", "nostril": "12131C", "mouth": "3A1B22", "tongue": "8E3B48", "fang": "EFE4CC", "lip": "1E2440",
          "eyeW": "EEF4F6", "iris": "2FD0DA", "irisD": "1A8496", "pupil": "10202C", "glint": "FFFFFF", "socket": "121830",
@@ -77,16 +84,13 @@ PLAIN = {"red": "D8333F", "wht": "E8ECF0", "rim": "B8BEC8", "stud": "9AA3AE", "c
 
 
 def colors(a):
-    gz, k = KIT.CFG["GROUND"], KIT.CFG["K"]
-    for key, code in FUR.items():
-        w = {"step": 0, "grain": 0.0}
-        if key in FADE:
-            lo, hi, low = FADE[key]
-            w["fade"] = ((gz - lo) * k, (gz - hi) * k, low)
-        a.paint(key, code, rings={"wood": w})
-    for key, code in {**SMOOTH, **PLAIN}.items():
-        a.paint(key, code)
+    """Как у кирина: основные цвета — с квадратами D39 (rings=True), мелочь — ровным цветом."""
+    for key, code in {**FUR, **SMOOTH, **PLAIN}.items():
+        a.paint(key, code, rings=key in RINGS)
     a.finish = {"edge": 0.04, "shadow": (0.13, 0.13, 0.22), "skip": GLOW + ("pupil", "glint", "mouth", "eyeW", "socket", "nostril", "snoutD")}
+
+
+RINGS = set(FUR) | {"face", "faceL", "faceD", "snout", "red", "wht", "col", "colD", "hoof", "rim", "medal"}
 
 
 # ── помощники ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -165,8 +169,8 @@ def plate(a, cy, cz, hy, hz, x0, s, ch=10, cell=11.0):
                 P(a, "red", box2(u0 + run * cell + 0.3, u0 + iu * cell - 0.3, v0 + iv * cell + 0.3, v0 + (iv + 1) * cell - 0.3), face - 1, face + 2.2, s)
                 run = None
         for iu in range(nu):
-            if inside(iu, iv) and (iu * 3 + iv * 5) % 7 == 1:
-                key = "red" if ((iu + iv) // 2) % 2 == 0 else "wht"
+            if inside(iu, iv) and (iu + iv) % 4 == 0 and iv % 2 == 0:  # кубики по середине красной полосы, через один — узор, а не шум
+                key = "red"
                 P(a, key, box2(u0 + iu * cell + 1, u0 + (iu + 1) * cell - 1, v0 + iv * cell + 1, v0 + (iv + 1) * cell - 1), face - 1, face + 4.6, s, 0.9)
 
 
@@ -176,7 +180,7 @@ def bars(a, key, pts, xs, s, w=1.7):
         e = w if i % 2 == 0 else w * 0.8  # через одну тоньше и ниже: на стыках нет совпадающих граней
         ya, yb, za, zb = min(y0, y1) - e, max(y0, y1) + e, min(z0, z1) - e, max(z0, z1) + e
         x = xs((za + zb) / 2)
-        P(a, key, box2(ya, yb, za, zb), x - 4 - 0.3 * (i % 2), x + 1.8 - 0.35 * (i % 2), s)
+        P(a, key, box2(ya, yb, za, zb), x - 4 - 0.7 * (i % 2), x + 1.8 - 0.9 * (i % 2), s)
 
 
 # ── корпус ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -194,7 +198,7 @@ def shift(sc, dy):
 def body(a):
     a.group = "Body"
     M(a, "furD", NECK + CHEST)
-    M(a, "fur", shift(CHEST, -3) + BARREL)
+    M(a, "fur", shift(CHEST, -3.5) + BARREL)
     M(a, "fur", shift(BARREL, -2) + HIP)
     M(a, "furD", shift(HIP, -2) + RUMP)
     M(a, "belly", [(26, 822, 446), (32, 900, 448), (22, 822, 461), (28, 900, 461)])
@@ -371,9 +375,20 @@ def head(a):
 def cheek(a, s):
     H(a, "face", [(36, 706, 374), (56, 712, 371), (62, 738, 366), (60, 744, 398), (50, 716, 406), (34, 708, 402)], s)
     H(a, "faceL", [(x, y, z) for x, z in ((32, 377), (48, 374.6), (50, 382), (36, 386)) for y in (704, 709)], s)
-    for key, o, t, h in (("face", (52, 728, 362), (70, 784, 356), 18), ("faceL", (55, 726, 378), (76, 790, 380), 18), ("face", (53, 726, 393), (70, 782, 402), 17),
-                         ("faceD", (47, 720, 405), (62, 768, 418), 14)):
-        leaf(a, key, o, t, h, 17, s, (0.8, -0.6, 0), tip=0.34)  # толстые клоки, как гранёная шерсть листа, а не пластинки
+    ruff(a, s)
+
+
+def ruff(a, s):
+    """Грива-воротник, как на листе: два слоя гранёных клоков веером вокруг затылка — от основания уха до горла,
+    острия назад и наружу; задний слой длиннее и темнее (как языки гривы кирина, рядами внахлёст)."""
+    for layer, (y, r, ln, back, step, off, keys, th) in enumerate(((762, 50, 40, 26, 22, 0, ("furD", "furDD"), 9.0),
+                                                                    (742, 54, 30, 20, 22, 11, ("fur", "furL"), 7.4))):
+        for i, ang in enumerate(range(78 - off, -100, -step)):
+            c, d = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            o = (r * c, y + 0.7 * i, 372 - r * d)
+            k = 1.0 - 0.18 * abs(ang - 10) / 90  # средние (на скуле) — самые длинные
+            t = (o[0] + ln * k * c, o[1] + back * k, o[2] - ln * k * d)
+            leaf(a, keys[i % 2], o, t, 17 - 2 * layer, th + 0.3 * (i % 3), s, (c, 0.2, -d), tip=0.16)
 
 
 def ear(a, s):
@@ -383,8 +398,8 @@ def ear(a, s):
     def at(u, z, d):
         p = Vector((44, 754)) + t * u + n * d
         return (p.x, p.y, z)
-    H(a, "faceD", [at(u, z, d) for u, z in ((38, 272), (-6, 302), (0, 328), (28, 346)) for d in (-10, 0)], s)
-    H(a, "earIn", [at(u, z, d) for u, z in ((33, 284), (0, 306), (4, 324), (24, 337)) for d in (-0.6, 3.4)], s)
+    H(a, "faceD", [at(u, z, d) for u, z in ((50, 292), (-6, 302), (0, 328), (28, 346)) for d in (-10, 0)], s)  # остриём в сторону, как на листе спереди
+    H(a, "earIn", [at(u, z, d) for u, z in ((44, 298), (0, 306), (4, 324), (24, 337)) for d in (-0.6, 3.4)], s)
 
 
 def face(a, s):
@@ -422,13 +437,13 @@ def face(a, s):
 
 def tusk(a, s):
     """Бивень-трость: изогнутая труба из колец красный — белый, от угла пасти вниз-наружу и вверх; кончик белый."""
-    pts = [(34, 708, 404), (46, 700, 418), (60, 693, 423), (72, 687, 412), (76, 682, 394), (72, 677, 375), (65, 673, 362), (60, 671, 355)]
-    ws = [22, 22, 21, 19.5, 18, 16, 14, 12]
+    pts = [(30, 708, 404), (42, 701, 418), (55, 695, 422), (64, 690, 411), (66, 686, 394), (62, 682, 378), (57, 679, 366), (53, 677, 358)]
+    ws = [15, 15, 14.5, 13.5, 12.5, 11.5, 10.5, 9]  # тоньше: на листе бивень ≈ 0,13 ширины морды
     tube(a, ["red" if i % 2 else "wht" for i in range(len(pts) - 1)], pts, ws, ws, s=s, up=(0, 1, 0), six=True)
     from d107_boss_kit import ring
-    p = V(s * 60, 671, 355)
-    q = V(s * 57, 670, 345)
-    KIT.hull(a, "wht", ring(p, p - V(s * 65, 673, 362), KIT.px(12), KIT.px(12), (0, 1, 0), True) + [q])
+    p = V(s * 53, 677, 358)
+    q = V(s * 51, 676, 349)
+    KIT.hull(a, "wht", ring(p, p - V(s * 57, 679, 366), KIT.px(9), KIT.px(9), (0, 1, 0), True) + [q])
 
 
 def mouth(a):
@@ -552,7 +567,7 @@ for _t, _s in SIDES:
     RIG["FootB" + _t] = (V(_s * 31, 952, 512), "ShinB" + _t, "leg", "ankle")
     BEND["LowerF" + _t], BEND["ShinB" + _t] = "back", "forward"
 RIG = {k: (Vector((c[0].x * wide(k), c[0].y, c[0].z)), *c[1:]) for k, c in RIG.items()}
-EYES = [hk(V(_s * 29, 704, 359)) for _, _s in SIDES]
+EYES = [hk(V(_s * 29 * WIDE["Head"], 704, 359)) for _, _s in SIDES]
 GLOW = ("iris", "cry", "cryL", "cryD", "glow", "gem", "gemL", "zig")
 EMIT = {"iris": 0.5, "cry": 0.3, "cryL": 0.45, "cryD": 0.25, "glow": 0.5, "gem": 0.4, "gemL": 0.5, "zig": 0.55}
 FACE = ("eyeW", "iris", "pupil", "glint", "socket", "fang", "mouth", "tongue", "lip", "nostril")
@@ -575,7 +590,9 @@ def views(prev, obj, out):
     only, shot = os.environ.get("D107_VIEWS"), prev.shot  # D107_VIEWS=front,face_q34 — только эти кадры
     if only:
         prev.shot = lambda path, *r: shot(path, *r) if os.path.basename(path)[:-4] in only.split(",") else path
-    KIT.views(prev, out, V(0, 872, 400), 6.4, hk(V(0, 706, 362)), 4.6 * HEAD_K)
+    ks = KIT.CFG["K"] / 0.0145
+    ob = tuple(float(v) for v in os.environ.get("D107_OBRAZ", "-58,0.42").split(","))  # ракурс 3/4 листа
+    KIT.views(prev, out, V(0, 872, 400), 6.4 * ks, hk(V(0, 706, 362)), 4.6 * HEAD_K * ks, obraz=ob)
 
 
 if __name__ == "__main__":
