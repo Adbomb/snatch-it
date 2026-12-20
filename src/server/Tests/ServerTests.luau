@@ -8587,8 +8587,6 @@ local ZONE_MONSTERS = {
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
 }
--- В каталоге, но пока не выпадают (noDrop): включаются в поимку отдельным шагом.
-local WAITING = { Z4StumpChomper = true, Z4SporeWolf = true }
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -9505,7 +9503,7 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 20 видов зон, пень и волк пока не выпадают, бросок в зоне 1 ловит каждый своей долей; доход особи — по редкости, а не по виду",
+	"D113 виды в игре: в каталоге только 20 видов зон, все выпадают; бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка; доход особи — по редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
 		check(#ZONE_MONSTERS == 20, "видов " .. #ZONE_MONSTERS)
@@ -9516,19 +9514,9 @@ test(
 			local def = Items[kind]
 			local zone = tonumber(kind:match("^Z(%d+)")) :: number -- зона трассы: по четыре ступени на биом
 			check(
-				(def.noDrop == true) == (WAITING[kind] == true)
-					and def.stage == (zone - 1) % 4 + 1
-					and def.boss == (zone - 1) // 4 + 1,
+				not def.noDrop and def.stage == (zone - 1) % 4 + 1 and def.boss == (zone - 1) // 4 + 1,
 				"запись вида " .. kind
 			)
-		end
-		for zone = 1, ThrowRules.Zones do
-			for _, item in ThrowRules.Pool(zone) do
-				check(
-					not WAITING[item.id],
-					("зона %d: выпадает ждущий вид %s"):format(zone, item.id)
-				)
-			end
 		end
 		-- бросок на сервере: вид — по тому же розыгрышу долей, что ThrowRules.Pool (доли по зонам — check_throw_rules)
 		local ok, err = pcall(function()
@@ -9542,6 +9530,50 @@ test(
 				check(id == item.id, ("зона 1: выпал %s, по доле — %s"):format(id, item.id))
 				ThrowService.Shown(A)
 				ThrowService.SellCarried(A)
+			end
+			-- зона 4: пень и волк — розыгрышем, без подстановки вида; доход ступени IV — тот же в руках и на постаменте
+			giveLovibums(A, 4, "Boom", 2)
+			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — зона 4
+			local plot = plotOf(A)
+			at = 0
+			for _, item in ThrowRules.Pool(4) do
+				local roll = at + item.weight / 2
+				at += item.weight
+				if item.id ~= "Z4StumpChomper" and item.id ~= "Z4SporeWolf" then
+					continue
+				end
+				throwRolls(0.1, roll, 0.9)
+				local result = throwOnce(A, 4, "Boom", false)
+				check(
+					result.zone == 4 and result.itemId == item.id,
+					("зона %s: выпал %s, по доле — %s"):format(
+						tostring(result.zone),
+						tostring(result.itemId),
+						item.id
+					)
+				)
+				ThrowService.Shown(A)
+				local uid = ItemRegistry.GetCarriedBy(A) :: string
+				check(now(uid).stage == 4, "в руках особь без ступени")
+				local income = require(ReplicatedStorage.Shared.NumberFormat).Short(result.income)
+				local function label(): string
+					return now(uid).part:FindFirstChild("IncomeLabel"):FindFirstChildWhichIsA("TextLabel").Text
+				end
+				check(
+					result.income == IncomeService.Of(item.id, result.rarity, 4)
+						and result.income > IncomeService.Of(item.id, result.rarity, 1),
+					"доход в сцене не по ступени IV: " .. tostring(result.income)
+				)
+				near(A, plot.showcases[2])
+				MuseumService.Handlers.Display(A, plot, 2)
+				check(now(uid).state == "Displayed" and now(uid).stage == 4, "не на постаменте")
+				check(
+					label():find("+" .. income, 1, true) ~= nil,
+					("на постаменте «%s», в сцене +%s"):format(label(), income)
+				)
+				settle()
+				InventoryService.Handlers.Action(A, "Remove", uid)
+				settle()
 			end
 		end)
 		throwCleanup()

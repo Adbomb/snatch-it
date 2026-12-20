@@ -36,9 +36,6 @@ for id in Items do
 end
 table.sort(ids)
 check(#ids == 20, ("в каталоге 20 видов D107 (%d)"):format(#ids))
--- В каталоге, но пока не выпадают (Config/Items noDrop): пень и волк зоны 4 ждут включения в поимку. Вид включён — убрать
--- отсюда: за этим следит проверка.
-local NO_DROP = { Z4StumpChomper = true, Z4SporeWolf = true }
 for id in CreatureRigs do
 	check(Items[id] ~= nil, id .. ": скелет без строки каталога")
 end
@@ -58,10 +55,7 @@ for _, id in ids do
 		def.kind == "Creature" and def.stage ~= nil and def.income > 0,
 		id .. ": вид зоны, приносит доход"
 	)
-	check(
-		(def.noDrop == true) == (NO_DROP[id] == true),
-		id .. ": выпадает или ждёт включения — как в списке NO_DROP"
-	)
+	check(not def.noDrop, id .. ": выпадает в своей зоне (noDrop снят)")
 	check(rig ~= nil and rig.Clips ~= nil, id .. ": есть скелет с клипами")
 	if not rig then
 		continue

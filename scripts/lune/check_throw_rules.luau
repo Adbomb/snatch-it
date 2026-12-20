@@ -32,6 +32,14 @@ local function near(a: number, b: number, eps: number): boolean
 	return math.abs(a - b) <= eps
 end
 local NAN = 0 / 0
+-- Случайные числа 0 ≤ x < 1 с зерном (в Lune нет Random): линейный конгруэнтный генератор, 2^31 − 1.
+local function uniform(seed: number): () -> number
+	local state = seed
+	return function()
+		state = state * 48271 % 2147483647
+		return state / 2147483647
+	end
+end
 
 print("· трасса 40 зон (D76, D86)")
 -- отметки, м — docs/ZONES40_PLAN.md §2 (пороги силы ступеней, формула D75)
@@ -673,7 +681,7 @@ do
 		{ 6, 1, 6 },
 		{ 3, 0.5, 9 },
 		{ 3, 0.5, 12 },
-		{ 1, 0.2, 13 },
+		{ 3, 3 / 7, 15 },
 		{ 0, 0, 2 },
 		{ 0, 0, 2 },
 		{ 1, 0.5, 2 },
@@ -732,66 +740,39 @@ do
 	end
 end
 
-print(
-	"· зона 4 после включения пня и волка (noDrop снят только в копии данных, в игре — нет)"
-)
+print("· зона 4: все 15 видов биома 1 (D113 п. 5)")
 do
-	local FOUR = 4
-	local NEW = { "Z4StumpChomper", "Z4SporeWolf" }
-	local items, rules = Env.Fresh("ReplicatedStorage.Shared.Config.Items", "ReplicatedStorage.Shared.ThrowRules")
-	for _, id in NEW do
-		items[id].noDrop = nil
-	end
+	local FOUR, ROLLS = 4, 10000
+	local OWN = { Z4MushroomToad = true, Z4StumpChomper = true, Z4SporeWolf = true }
+	local INCOME = 4761.41 -- средний доход особи, монет в минуту: от набора видов не зависит (D100), до пня и волка — тот же
 	local biome, stage = ThrowRules.Biome(FOUR), ThrowRules.StageOf(FOUR)
-	-- средний доход особи зоны, монет в секунду: доли видов × шансы редкостей (Бум, середина зоны) × доход особи
-	local weights = ThrowRules.CreatureWeights(biome, ThrowRules.Luck(0.5, stage), "Boom", stage)
-	local function mean(r: any): number
-		local sum = 0
-		for _, item in r.Pool(FOUR) do
-			for i, rarity in Rarities.Order do
-				sum += item.weight * weights[i] * r.ItemIncome(item.id, rarity, stage)
-			end
-		end
-		return sum
+	local weights = ThrowRules.CreatureWeights(biome, ThrowRules.Luck(0.5, stage), "Boom", stage) -- Бум, середина зоны
+	-- настоящие случайные числа (с зерном — итог повторяется): 10 000 розыгрышей вида
+	local rng, hits = uniform(20261220), {}
+	for _ = 1, ROLLS do
+		local id = ThrowRules.RollItem(FOUR, rng())
+		hits[id] = (hits[id] or 0) + 1
 	end
-	local own, sumOwn, others = 0, 0, 0
-	for _, item in rules.Pool(FOUR) do
-		if items[item.id].stage == stage then
-			own += 1
-			sumOwn += item.weight
-			check(near(item.weight, 1 / 7, 1e-9), ("свой %s — %.1f %%"):format(item.id, item.weight * 100))
-		else
-			others += 1
-			check(near(item.weight, 1 / 21, 1e-9), ("чужой %s — %.1f %%"):format(item.id, item.weight * 100))
-		end
-	end
-	check(
-		own == 3 and others == 12 and near(sumOwn, 3 / 7, 1e-9),
-		"три своих — 42.9 %, двенадцать чужих"
-	)
-	local was, will = mean(ThrowRules), mean(rules)
-	check(near(was, will, 1e-9), ("средний доход зоны 4: %.4f → %.4f"):format(was, will))
-	for zone = 1, ThrowRules.Zones do
-		if zone ~= FOUR then
-			local a, b = ThrowRules.Pool(zone), rules.Pool(zone)
-			local same = #a == #b
-			for i, item in a do
-				same = same and b[i] ~= nil and b[i].id == item.id and near(b[i].weight, item.weight, 1e-9)
-			end
-			check(same, ("зона %d от включения не меняется"):format(zone))
-		end
-	end
-	print(
-		("  свои %d по %.1f %% (вместе %.1f %%), чужие %d по %.1f %%; средний доход %.2f → %.2f монет/мин"):format(
-			own,
-			sumOwn / own * 100,
-			sumOwn * 100,
-			others,
-			(1 - sumOwn) / others * 100,
-			was * 60,
-			will * 60
+	local mean, kinds = 0, 0
+	for _, item in ThrowRules.Pool(FOUR) do
+		local want = if OWN[item.id] then 1 / 7 else 1 / 21
+		local got = (hits[item.id] or 0) / ROLLS
+		kinds += 1
+		check(
+			near(item.weight, want, 1e-9) and near(got, want, 0.015),
+			("%s: доля %.1f %%, выпало %.1f %%"):format(item.id, item.weight * 100, got * 100)
 		)
+		print(("  %-22s %5.2f %%, выпало %5.2f %%"):format(item.id, item.weight * 100, got * 100))
+		for i, rarity in Rarities.Order do
+			mean += item.weight * weights[i] * ThrowRules.ItemIncome(item.id, rarity, stage) * 60
+		end
+	end
+	check(kinds == 15, ("ловятся все 15 видов (%d)"):format(kinds))
+	check(
+		near(mean, INCOME, 0.01),
+		("средний доход зоны 4 — %.2f монет в минуту"):format(mean)
 	)
+	print(("  средний доход %.2f монет/мин"):format(mean))
 end
 
 print("· доход ступени (D76 §3, D87 п.1)")
