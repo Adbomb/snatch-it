@@ -793,7 +793,7 @@ GameConfig.OwnMonsters = {
 
 -- Рост новых монстров зон по редкости особи, стадов (D111: ×1 / ×3 / ×7 / ×15), по всей высоте модели. HandMax — предел
 -- роста в руках: выше закрывает обзор и упирается в проёмы (D110). MaxWidth — предел по x и z в руках и на постаменте
--- двора: шире — уменьшается целиком (D100); на крыше его нет, правило ширины там — на шаге музея (D108 п. 4). Stern —
+-- двора: шире — уменьшается целиком (D100); на крыше — своё место RoofWidth × RoofDepth (D112 п. 5). Stern —
 -- редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на постамент двора не ставятся (D110). VaultHeight,
 -- VaultWidth — предел ноши в проходе под пандусом и в хранилище (D112 п. 3), ChangeSeconds — за сколько ноша меняет там
 -- размер. Считает Shared/MonsterSize; прежних монстров (без stage в Config/Items) касается только предел хранилища.
@@ -801,6 +801,8 @@ GameConfig.MonsterSize = {
 	Height = { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } :: { [string]: number },
 	HandMax = 6.5,
 	MaxWidth = 12.5,
+	RoofWidth = MuseumLayout.Roof.Width,
+	RoofDepth = MuseumLayout.Roof.Depth,
 	Stern = { Epic = true, Legendary = true } :: { [string]: boolean },
 	RoofOnly = { Legendary = true } :: { [string]: boolean },
 	VaultHeight = 3.5,

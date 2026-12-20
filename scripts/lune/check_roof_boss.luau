@@ -1,8 +1,7 @@
 --!nocheck
--- Проверка босса на крыше музея Б (D101 шаг 6) без Roblox Studio (Lune): масштаб целиком — рост не выше Height, ширина
--- не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0; босс лицом к
--- площади (−z), низ — над зубцами парапета, габарит — внутри заднего корпуса (z 40…61) и между башенками; подиум — на
--- крыше, перед — за передним парапетом, зад — не дальше Back. Источники — Shared/RoofBossRules, Config/MuseumLayoutB.
+-- Проверка босса на крыше музея Б (D101 шаг 6, D112 п. 5–6) без Roblox Studio (Lune): масштаб целиком — рост не выше
+-- Height (25), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
+-- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Источники — Shared/RoofBossRules, Config/MuseumLayoutB.
 -- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -22,15 +21,12 @@ local function check(ok: boolean, message: string)
 	end
 end
 
-local B, S = L.Boss, L.Size
+local B, R = L.Boss, L.Roof
 local EPS = 1e-4 -- Vector3 — числа float32
+check(B.Height == 25, "рост 25 — самый большой на крыше (D111)")
 check(
-	B.Height == 11 and B.MaxWidth == 24 and B.MaxDepth == 19,
-	"рост 11, ширина ≤ 24, глубина ≤ 19 (D101)"
-)
-check(
-	B.Podium > B.Merlon,
-	"подиум выше зубцов парапета — зубцы не прячут ноги"
+	B.Front >= R.BossFront and B.Front + B.MaxDepth <= R.BossBack and B.MaxWidth <= 2 * R.Inner,
+	"пределы босса — внутри его площадки"
 )
 
 -- Габариты в масштабе 1: высокий, широкий (крылья), длинный (хвост), маленький, кубик.
@@ -49,7 +45,7 @@ for _, case in cases do
 	check(k > 0, name .. ": масштаб положительный")
 	check(
 		scaled.Y <= B.Height + EPS and scaled.X <= B.MaxWidth + EPS and scaled.Z <= B.MaxDepth + EPS,
-		("%s: %.2f × %.2f × %.2f в пределах 24 × 11 × 19"):format(name, scaled.X, scaled.Y, scaled.Z)
+		("%s: %.2f × %.2f × %.2f в пределах 32.4 × 25 × 34.4"):format(name, scaled.X, scaled.Y, scaled.Z)
 	)
 	check(
 		math.abs(scaled.Y - B.Height) < EPS
@@ -61,29 +57,15 @@ for _, case in cases do
 	local face = frame:VectorToWorldSpace(Vector3.new(0, 0, 1))
 	check(face.Z < -0.999, name .. ": лицо (+Z модели) смотрит на площадь (−z)")
 	local bottom = frame.Position.Y - scaled.Y / 2
-	check(math.abs(bottom - (S.Roof + B.Podium)) < EPS, name .. ": низ на подиуме")
-	check(bottom > S.Roof + B.Merlon, name .. ": низ выше зубцов парапета")
+	check(math.abs(bottom - (R.Top + R.Pad)) < EPS, name .. ": низ на плите места")
 	local front, back = frame.Position.Z - scaled.Z / 2, frame.Position.Z + scaled.Z / 2
 	check(
-		front >= 41.1 and back <= S.Depth,
-		("%s: z %.1f…%.1f внутри заднего корпуса"):format(name, front, back)
+		front >= R.BossFront and back <= R.BossBack,
+		("%s: z %.1f…%.1f внутри площадки"):format(name, front, back)
 	)
 	check(
-		math.abs(frame.Position.X) < EPS and scaled.X / 2 <= S.HalfWidth - 4.2,
-		name .. ": между башенками по x"
-	)
-	local lo, hi = Rules.Podium(scaled)
-	check(
-		math.abs(lo.Y - S.Roof) < EPS and math.abs(hi.Y - S.Roof - B.Podium) < EPS,
-		name .. ": подиум стоит на крыше"
-	)
-	check(
-		math.abs(lo.Z - B.Front) < EPS and hi.Z <= B.Back + EPS and hi.Z > lo.Z,
-		name .. ": подиум от Front до Back"
-	)
-	check(
-		hi.X - lo.X >= scaled.X and hi.X <= S.HalfWidth - 4.2,
-		name .. ": подиум шире следа, между башенками"
+		math.abs(frame.Position.X) < EPS and scaled.X / 2 <= R.Inner,
+		name .. ": между местами Легендарных"
 	)
 end
 

@@ -1,12 +1,12 @@
 -- Босс на крыше музея (D101 шаг 6): у игрока, чей пойманный босс выбран на крышу (DataService.Throw(player).roof —
--- биом босса), на крыше заднего корпуса музея Б стоит живая копия босса — BossService.Preview, уменьшенная целиком
--- и поставленная по Shared/RoofBossRules (рост 11, ширина ≤ 24, глубина ≤ 19, лицом к площади), лапами на подиуме
--- (World/Models/MuseumB.BuildRoofPodium). Модель — Plot_N.RoofBoss (подиум и Boss); у Boss тег RoofBoss и атрибуты
+-- биом босса), на крыше музея Б стоит живая копия босса — BossService.Preview, уменьшенная целиком и поставленная по
+-- Shared/RoofBossRules (рост 25 — самый большой на крыше, лицом к площади), лапами на плите места (отделка — меш
+-- RoofStone). Модель — Plot_N.RoofBoss с копией Boss; у Boss тег RoofBoss и атрибуты
 -- Zone, State, StateAt — позы считает каждый клиент (Controllers/BossAnimController), сервер его не двигает.
 -- Без столкновений. У биома без модели босса крыша пустая (доход идёт — IncomeService.RoofOf).
 -- Показ — после загрузки музея (PlayerSession) и после смены босса на крыше (ThrowService), снятие — при выходе.
 -- Копия собирается по сети (меши), поэтому у каждого показа номер: устаревшая сборка не ставится.
--- Зависит от BossService, DataService, PlotService, World/Models/MuseumB, Shared/RoofBossRules, Config/MuseumLayoutB.
+-- Зависит от BossService, DataService, PlotService, Shared/RoofBossRules, Config/MuseumLayoutB.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,7 +19,6 @@ local Server = ServerScriptService.Server
 local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
 local PlotService = require(Server.Services.PlotService)
-local MuseumB = require(Server.World.Models.MuseumB)
 
 local NAME = "RoofBoss"
 local TAG = "RoofBoss"
@@ -37,7 +36,7 @@ local function clear(plot: PlotService.Plot)
 	end
 end
 
--- Собрать подиум и уменьшенную копию босса zone на крыше музея участка plot. Копия-источник не меняется.
+-- Собрать уменьшенную копию босса zone на крыше музея участка plot. Копия-источник не меняется.
 local function build(plot: PlotService.Plot, zone: number, source: Model): Model?
 	local boss = source:Clone()
 	local _, size = boss:GetBoundingBox() -- копия собрана в масштабе 1, оси габарита — оси модели (лицо +Z)
@@ -61,8 +60,6 @@ local function build(plot: PlotService.Plot, zone: number, source: Model): Model
 	local holder = Instance.new("Model")
 	holder.Name = NAME
 	holder:SetAttribute("Zone", zone)
-	local lo, hi = RoofBossRules.Podium(scaled)
-	MuseumB.BuildRoofPodium(holder, origin, lo, hi)
 	boss.Parent = holder
 	holder.Parent = plot.model
 	CollectionService:AddTag(boss, TAG)

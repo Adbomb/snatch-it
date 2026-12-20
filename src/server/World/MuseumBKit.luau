@@ -8,7 +8,7 @@ export type Mesh = { mesh: string, center: Vector3, size: Vector3, tris: number 
 
 local MuseumBKit = {}
 
-MuseumBKit.Asset = 125428035524871
+MuseumBKit.Asset = 132439535112458
 
 MuseumBKit.Meshes = {
 	Bench = {
@@ -132,16 +132,16 @@ MuseumBKit.Meshes = {
 		tris = 108,
 	},
 	RoofGold = {
-		mesh = "rbxassetid://118344790840979",
-		center = Vector3.new(0, 37.45, 30.5),
-		size = Vector3.new(69.8, 5.3, 61.8),
-		tris = 144,
+		mesh = "rbxassetid://134069603220289",
+		center = Vector3.new(0, 32.505, 34.015),
+		size = Vector3.new(78.56, 8.31, 75.53),
+		tris = 2100,
 	},
 	RoofStone = {
-		mesh = "rbxassetid://137376709292192",
-		center = Vector3.new(0, 38.1, 30.5),
-		size = Vector3.new(69.6, 6.6, 61.6),
-		tris = 1500,
+		mesh = "rbxassetid://93882283174352",
+		center = Vector3.new(0, 32.1, 33.975),
+		size = Vector3.new(78.8, 9, 75.85),
+		tris = 3948,
 	},
 	Stone = {
 		mesh = "rbxassetid://136829082969023",

@@ -250,6 +250,99 @@ def column_trim(stone, gold, x, z, y0, y1, r=0.5):
     gold.box(x - r - 0.15, y1 - 0.85, z - r - 0.15, x + r + 0.15, y1 - 0.6, z + r + 0.15, C["gold"])
 
 
+# крыша D112 (числа — Config/MuseumLayoutB.Roof): верх плит, плита места, края площадок крыльев и босса, места
+RTOP, PAD, RX0, RX1, RZ0, RZ1, BZ0, BZ1 = 36.0, 0.6, 16.3, 39.0, -3.0, 64.0, 36.5, 71.5
+PLACE_X, PLACE_Z = 27.65, (13.75, 47.25)
+
+
+def rim(m, out, y0, y1, code, var=0.0):
+    """Пояс снаружи по всему краю площадок (плиты — детали корпуса): вылет out, углы без общих граней."""
+    for sx in (-1, 1):
+        m.box(sx * RX1, y0, RZ0 - out, sx * (RX1 + out), y1, RZ1 + out, code, var)  # над проходом
+        m.box(sx * RX0, y0, RZ0 - out, sx * (RX0 - out), y1, BZ0 - out, code, var)  # над двором
+        m.box(sx * RX0, y0, RZ0 - out, sx * RX1, y1, RZ0, code, var)  # фасад
+        m.box(sx * (RX0 + out), y0, RZ1, sx * RX1, y1, RZ1 + out, code, var)  # сзади
+        m.box(sx * RX0, y0, RZ1, sx * (RX0 + out), y1, BZ1 + out, code, var)  # бока площадки босса
+    m.box(-RX0, y0, BZ0 - out, RX0, y1, BZ0, code, var)
+    m.box(-RX0, y0, BZ1, RX0, y1, BZ1 + out, code, var)
+
+
+def bracket(rs, rg, axis, c, normal, u, reach, steps, half):
+    """Кронштейн от стены axis = c под плиту (низ плиты — TOP): steps ступеней, верхняя — вылет reach."""
+    for k in range(steps):
+        r = reach * (1 - k / (steps + 0.35))
+        y1, e = TOP - 1.8 * k, 0.06 * k  # нижние ступени чуть уже — без общих граней
+        wall_box(rs, axis, c, normal, u - half + e, u + half - e, y1 - 1.3, y1, -0.3, r, C["wall"], 0.04)
+        wall_box(rs, axis, c, normal, u - half + e + 0.15, u + half - e - 0.15, y1 - 1.8, y1 - 1.3, -0.3, r - 0.35, C["light"])
+        wall_box(rg, axis, c, normal, u - half + e + 0.4, u + half - e - 0.4, y1 - 1.05, y1 - 0.45, r, r + 0.12, C["gold"])
+
+
+def roof_pad(rs, rg, x, z, hx, hz, code):
+    """Плита места: цоколь, камень, золотая рамка, цветное поле и золотой ромб; верх поля — PAD над плитой крыши."""
+    y = RTOP
+    rs.box(x - hx, y, z - hz, x + hx, y + 0.3, z + hz, C["plinth"], 0.02)
+    a, b = hx - 0.4, hz - 0.4
+    rs.box(x - a, y + 0.3, z - b, x + a, y + 0.5, z + b, C["light"], 0.02)
+    f, w = 1.5, 0.45  # рамка: отступ от края камня и ширина
+    for s in (-1, 1):
+        rg.box(x + s * (a - f), y + 0.5, z - b + f, x + s * (a - f - w), y + 0.64, z + b - f, C["gold"])
+        rg.box(x - a + f + w, y + 0.5, z + s * (b - f), x + a - f - w, y + 0.64, z + s * (b - f - w), C["gold"])
+    g = f + w
+    rs.box(x - a + g, y + 0.5, z - b + g, x + a - g, y + PAD, z + b - g, code, 0.02)
+    n, r = 13, min(hx, hz) * 0.42  # ромб ступенями
+    for k in range(n):
+        t = (k + 0.5) / n * 2 - 1
+        rg.box(x - r * (1 - abs(t)), y + PAD, z - r + 2 * r * k / n, x + r * (1 - abs(t)), y + PAD + 0.06,
+               z - r + 2 * r * (k + 1) / n, C["gold"])
+
+
+def build_roof(rs, rg):
+    """Крыша (D112 п. 5–6): отделка площадок — пояса по краю, зубчики под плитой, кронштейны от стен, 4 места
+    Легендарных и место босса, щиты на фасаде. Меши RoofStone и RoofGold."""
+    rim(rs, 0.4, TOP + 0.1, TOP + 0.5, C["light"], 0.02)
+    rim(rg, 0.28, TOP + 0.5, TOP + 0.8, C["gold"])
+    rim(rs, 0.36, TOP + 0.8, RTOP + 0.12, C["merlon"], 0.02)
+    # зубчики карниза под краем плит
+    def teeth(axis, c, sign, u0, u1):
+        n = max(1, round(abs(u1 - u0) / 2.3))
+        for i in range(n):
+            u = min(u0, u1) + abs(u1 - u0) * (i + 0.5) / n
+            a, b = c - sign * 0.25, c - sign * 1.2
+            if axis == "x":
+                rs.box(a, TOP - 0.85, u - 0.55, b, TOP, u + 0.55, C["light"], 0.03)
+            else:
+                rs.box(u - 0.55, TOP - 0.85, a, u + 0.55, TOP, b, C["light"], 0.03)
+    for sx in (-1, 1):
+        teeth("x", sx * RX1, sx, RZ0, RZ1)
+        teeth("x", sx * RX0, -sx, RZ0 + 1.4, BZ0 - 1.4)
+        teeth("z", RZ0, -1, sx * (RX0 + 1.4), sx * (RX1 - 1.4))
+        teeth("z", RZ1, 1, sx * (RX0 + 1.4), sx * (RX1 - 1.4))
+        teeth("x", sx * RX0, sx, RZ1 + 1.4, BZ1)
+    teeth("z", BZ0, -1, -RX0 + 1.4, RX0 - 1.4)
+    teeth("z", BZ1, 1, -RX0 + 1.4, RX0 - 1.4)
+    # кронштейны: над проходом, на фасаде, сзади крыльев и большие — под площадкой босса
+    for sx in (-1, 1):
+        for z in (2.6, 11.9, 18.5, 25.2, 32.1, 38.8, 48.2, 58.2):
+            bracket(rs, rg, "x", sx * W, sx, z, 3.9, 2, 1.0)
+        for x in (20.4, 31.6):
+            bracket(rs, rg, "z", 0.0, -1, sx * x, 2.5, 2, 1.0)
+        bracket(rs, rg, "z", D, 1, sx * 27.0, 2.5, 2, 1.0)
+        for x in (4.6, 13.6):
+            bracket(rs, rg, "z", D, 1, sx * x, 9.8, 4, 1.3)
+    # места
+    for sx in (-1, 1):
+        for z in PLACE_Z:
+            roof_pad(rs, rg, sx * PLACE_X, z, 11.1, 16.5, C["pot"])
+    roof_pad(rs, rg, 0.0, (BZ0 + BZ1) / 2, 15.9, (BZ1 - BZ0) / 2 - 0.4, C["redD"])
+    # щиты на фасаде крыльев и над двором
+    for x, z in ((-PLACE_X, RZ0), (PLACE_X, RZ0), (0.0, BZ0)):
+        for k, hw in enumerate((0.5, 1.1, 1.6, 1.9, 1.9, 1.9)):
+            y0 = 33.0 + k * 0.6
+            rg.box(x - hw, y0, z - 0.75, x + hw, y0 + 0.6, z - 0.3, C["gold"])
+            if 1 <= k <= 4:
+                rs.box(x - hw + 0.45, y0 + 0.02, z - 0.95, x + hw - 0.45, y0 + 0.58, z - 0.75, C["g1"])
+
+
 def build_static(meshes):
     st, sa, gd, wd, cl, ld, gl, go, mo, rs, rg = (meshes[k] for k in STATIC)
 
@@ -288,36 +381,7 @@ def build_static(meshes):
             st.box(xc - nx * lb, y0, zc, xc, y0 + 2.2, zc + nz * 0.25, C["light"], 0.04)
             st.box(xc, y0, zc, xc + nx * 0.25, y0 + 2.2, zc + nz * 0.25, C["light"], 0.04)
 
-    # верх крыши — отдельные меши RoofStone и RoofGold (D112: под площадки крыши их убирают, не трогая стен).
-    # парапеты крыш крыльев (у задней крыши они — детали корпуса) и зубцы по всем краям
-    for sx in (-1, 1):
-        rs.box(sx * (W - 1), TOP, 0, sx * W, TOP + 1.2, 40, C["merlon"], 0.03)
-        rs.box(sx * CX, TOP, 0, sx * (CX + 1), TOP + 1.2, 40, C["merlon"], 0.03)
-        rs.box(sx * (CX + 1), TOP, 0, sx * (W - 1), TOP + 1.2, 1, C["merlon"], 0.03)
-    runs = []  # (axis, c, u0, u1) — линия зубцов (центр толщины)
-    for sx in (-1, 1):
-        runs += [("x", sx * (W - 0.5), 0.4, D - 0.4), ("x", sx * (CX + 0.5), 0.4, 40.6), ("z", 0.5, sx * (CX + 1), sx * (W - 1))]
-    runs += [("z", D - 0.5, -W + 1, W - 1), ("z", 40.5, -CX, CX)]
-    for axis, c, u0, u1 in runs:
-        a, b = min(u0, u1), max(u0, u1)
-        n = max(1, int((b - a) / 3.2))
-        for i in range(n):
-            um = a + (b - a) * (i + 0.5) / n
-            if axis == "x":
-                rs.box(c - 0.6, TOP + 1.2, um - 0.8, c + 0.6, TOP + 2.4, um + 0.8, C["merlon"], 0.04)
-            else:
-                rs.box(um - 0.8, TOP + 1.2, c - 0.6, um + 0.8, TOP + 2.4, c + 0.6, C["merlon"], 0.04)
-    # башенки на углах
-    for sx in (-1, 1):
-        for zc in (0.0, D):
-            x0, x1 = sx * (W - 4.2), sx * (W + 0.3)
-            z0, z1 = (zc - 0.3, zc + 4.2) if zc == 0 else (zc - 4.2, zc + 0.3)
-            rs.box(x0, TOP, z0, x1, TOP + 5.0, z1, C["wall"], 0.03)
-            rg.box(x0 - sx * 0.1, TOP + 5.0, z0 - 0.1, x1 + sx * 0.1, TOP + 5.3, z1 + 0.1, C["gold"])
-            xa, xb = min(x0, x1), max(x0, x1)
-            za, zb = min(z0, z1), max(z0, z1)
-            for (u, v) in ((xa, za), (xb - 1.2, za), (xa, zb - 1.2), (xb - 1.2, zb - 1.2)):
-                rs.box(u, TOP + 5.3, v, u + 1.2, TOP + 6.6, v + 1.2, C["merlon"], 0.04)
+    build_roof(rs, rg)
 
     # ворота: арка, ступенчатый фронтон, капители, открытые створки
     arch(sa, gd, "z", 0.7, 0.8, -6.0, 6.0, 17.4, F)
@@ -407,19 +471,6 @@ def build_static(meshes):
     for k, hw in enumerate((0.6, 1.2, 1.6, 1.2, 0.6)):
         gd.box(-hw - 0.3, 25.0 + k * 0.6, -0.9, hw + 0.3, 25.6 + k * 0.6, -0.3, C["gold"])
         gl.box(-hw, 25.0 + k * 0.6 + 0.1, -1.05, hw, 25.5 + k * 0.6, -0.9, C["g1"])
-
-    # фонари у главного пьедестала (прожекторы смотрят на монстра)
-    # золотая рамка по краю крыш (на плоскости крыши, вдоль парапетов; под башенками не идёт)
-    RT = TOP + 0.15
-    for sx in (-1, 1):
-        a, b = sorted((sx * (W - 1.5), sx * (W - 1)))
-        rg.box(a, TOP, 4.2, b, RT, D - 4.2, C["gold"])
-        a, b = sorted((sx * (CX + 1), sx * (CX + 1.5)))
-        rg.box(a, TOP, 1.0, b, RT, 41.5, C["gold"])
-        a, b = sorted((sx * (CX + 1.5), sx * (W - 4.2)))
-        rg.box(a, TOP, 1.0, b, RT, 1.5, C["gold"])
-    rg.box(-CX - 1, TOP, 41.0, CX + 1, RT, 41.5, C["gold"])
-    rg.box(-W + 4.2, TOP, D - 1.5, W - 4.2, RT, D - 1.0, C["gold"])
 
     # мозаика двора: «роза» из 8 лепестков вокруг главного пьедестала (владелец 2026-12-11: чёткий рисунок, 3 чистых
     # цвета — терракота, крем, золото; без коричневых пикселей). Лепестки — между осями (22.5° + 45° k): так все 8

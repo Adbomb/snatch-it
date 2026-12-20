@@ -31,7 +31,7 @@ local ROLE = {
 	Pillar = hex("EBDAB6"),
 	Slab = hex("D9C29C"),
 	Roof = hex("B4643E"),
-	Parapet = hex("D8BC8C"),
+	Platform = hex("D8BC8C"),
 	Step = hex("EBDAB6"),
 	Ramp = hex("D8BC8C"),
 	VaultFloor = hex("8D6D4D"),
@@ -364,12 +364,6 @@ function MuseumB.SetOwner(building: Instance, name: string)
 		owner.AutoLocalize = false -- ник не переводится (D105)
 		owner.Text = name
 	end
-end
-
--- Подиум босса на крыше заднего корпуса (D101 шаг 6): каменный блок цвета парапета, углы lo, hi — в осях музея
--- (Shared/RoofBossRules.Podium); стоит на крыше встык.
-function MuseumB.BuildRoofPodium(parent: Instance, origin: CFrame, lo: Vector3, hi: Vector3): Part
-	return box(parent, origin, lo, hi, ROLE.Parapet, "BossPodium")
 end
 
 -- Здание музея без мест: модель Building в parent; origin — начало музея (середина фасада на земле, вход в −z).
