@@ -490,6 +490,8 @@ function ItemRegistry.ReplaceSlot(
 	new.slot = slot
 	new.part = part
 	part:SetAttribute("ItemUid", newUid)
+	part:SetAttribute("Rarity", ItemRegistry.RarityOf(new)) -- как в Transition: по ним доход на табличке (D100, D87)
+	part:SetAttribute("Stage", new.stage)
 	Log.Debug("ItemRegistry", ("постамент %d: %s → %s"):format(slot, oldUid, newUid))
 	notify(oldUid, "Displayed", "Stored", old)
 	notify(newUid, "Stored", "Displayed", new)

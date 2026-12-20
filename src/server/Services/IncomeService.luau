@@ -2,14 +2,13 @@
 -- руках, в хранилище и у босса предмет дохода не приносит. Атрибуты игрока для интерфейса: Coins и Income (общий
 -- доход в секунду, пересчитывается при каждом изменении витрин); тот же доход — в стандартном списке игроков Roblox
 -- (leaderstats «Income/sec», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
--- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Config/Items, Shared/ThrowRules,
+-- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Shared/ThrowRules,
 -- Shared/NumberFormat.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local Items = require(ReplicatedStorage.Shared.Config.Items)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -30,12 +29,7 @@ local IncomeService = {}
 -- (ThrowRules.RarityIncome). rarity пусто — редкость вида (старые записи); stage — ступень биома, где поймано (D87
 -- п.1; пусто — I). Целое число монет, у доходного предмета — не меньше 1; у вида без дохода — 0.
 function IncomeService.Of(itemId: string, rarity: string?, stage: number?): number
-	local def = Items[itemId]
-	if not def or (def.income or 0) <= 0 then
-		return 0
-	end
-	local value = ThrowRules.RarityIncome(def.boss, rarity or def.rarity, stage)
-	return math.max(1, math.floor(value + 0.5))
+	return ThrowRules.ItemIncome(itemId, rarity, stage)
 end
 
 -- Доход босса на крыше музея игрока (D75, D101): Легендарное своего биома × Throw.Boss.IncomeMult, от лучшей

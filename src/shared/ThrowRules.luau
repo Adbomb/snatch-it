@@ -481,6 +481,17 @@ function ThrowRules.RarityIncome(biome: number, rarity: any, stage: number?): nu
 	return ThrowRules.RarityBase(biome, rarity) * incomeK(biome) * ThrowRules.StageIncome(biome, stage)
 end
 
+-- Доход особи вида itemId в секунду — целые монеты, как начисляется и как написано над экспонатом и на табличке
+-- постамента: rarity пусто — редкость вида (старые записи), stage — ступень, где поймано (пусто — I). У вида с доходом
+-- — не меньше 1, у вида без дохода — 0.
+function ThrowRules.ItemIncome(itemId: string, rarity: string?, stage: number?): number
+	local def = Items[itemId]
+	if not def or not def.boss or (def.income or 0) <= 0 then
+		return 0
+	end
+	return math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, rarity or def.rarity, stage) + 0.5))
+end
+
 -- Доход босса биома на крыше, в секунду (дробный): прежнее значение «Легендарный на Золотом этаже» — средний
 -- Легендарный биома × Throw.Boss.IncomeMult × калибровка × ступень, где босс пойман (D76 §4; без ступени — I).
 function ThrowRules.BossIncome(biome: number, stage: number?): number

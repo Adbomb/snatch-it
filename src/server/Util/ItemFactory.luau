@@ -224,11 +224,7 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 		local color = UITokens.RarityColor(key)
 		name.TextColor3 = color
 		local rarity = Loc.Msg("Item.RarityTag", color:ToHex(), Loc.Name(Rarities.Names[key] or key))
-		local income = 0
-		if (def.income or 0) > 0 and def.boss then
-			local stage = part:GetAttribute("Stage")
-			income = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, key, stage) + 0.5))
-		end
+		local income = ThrowRules.ItemIncome(part:GetAttribute("ItemId"), key, part:GetAttribute("Stage"))
 		-- D105: редкость и доход собирает клиент на своём языке (LocLabelController)
 		Loc.Set(
 			info,

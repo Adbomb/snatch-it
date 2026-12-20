@@ -1,11 +1,12 @@
 -- Табличка и голограмма места музея (D50, по концепту D48 v2 05_place_empty / 06_place_filled): тёмная плашка на
 -- лицевой грани постамента, выступает на Thick (совпадающих граней нет). Свободное место — «СВОБОДНО» бирюзовым и
 -- «место N · для экспоната», над стеклом медленно вращается и плавает голограмма-куб (теги Spin и Bob — анимирует
--- клиент, Controllers/ZoneController). Занятое — название экспоната и доход «+X/сек» зелёным. Закрытое — «МЕСТО N» и
+-- клиент, Controllers/ZoneController). Занятое — название экспоната и доход особи «+X/сек» зелёным. Закрытое — «МЕСТО N» и
 -- «откроется на ур. N» серым. Полоса сверху — цвет состояния. Плашка — часть постамента: сквозь стены не видна.
 -- Только вид, без логики. Тексты — Loc (D105). Заголовок крупный: имя экспоната читается с обычной камеры; длинное
 -- клиент переносит на 2 строки по пробелу или после дефиса (атрибут BreakBox — рамка заголовка в px SurfaceGui,
--- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/Items, Shared/Loc, Shared/NumberFormat.
+-- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/Items, Shared/Loc, Shared/NumberFormat,
+-- Shared/ThrowRules.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 
 local SIZE = Vector3.new(4.2, 1.7, 0.14) -- плашка, стадов
 local THICK = 0.07 -- половина толщины: на столько центр вынесен за грань постамента
@@ -32,7 +34,15 @@ local COLORS = {
 }
 local CUBE = { size = 1.0, lift = 1.9, color = Color3.fromHex("7FE0F0"), transparency = 0.2, spin = 0.9, bob = 0.25 }
 
-export type State = { kind: "free" | "taken" | "locked", slot: number, itemId: string?, unlock: number? }
+-- rarity и stage — особи на месте (D100, D87): по ним доход на табличке, как над экспонатом.
+export type State = {
+	kind: "free" | "taken" | "locked",
+	slot: number,
+	itemId: string?,
+	rarity: string?,
+	stage: number?,
+	unlock: number?,
+}
 -- Своё место таблички (музей Б, D101: пюпитр перед постаментом): CFrame в мире и размер; цвет плашки — по желанию.
 export type Layout = { cframe: CFrame, size: Vector3, color: Color3? }
 
@@ -82,7 +92,7 @@ local function lines(state: State): (Loc.Text, Color3, Loc.Text, Color3, Color3)
 	elseif state.kind == "taken" then
 		local def = state.itemId and Items[state.itemId]
 		local name = if def then Loc.Caps(Loc.Name(def.displayName)) else Loc.Msg("Plaque.SpotCaps", state.slot)
-		local income = if def then def.income or 0 else 0
+		local income = if state.itemId then ThrowRules.ItemIncome(state.itemId, state.rarity, state.stage) else 0
 		local sub = if income > 0
 			then Loc.Msg("Income.PerSec", NumberFormat.Short(income))
 			else Loc.Msg("Plaque.Spot", state.slot)

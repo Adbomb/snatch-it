@@ -188,7 +188,7 @@ function DevTools.Init()
 	-- "CannonBoard <userId> [x]" | "CannonCancel <userId>" (D102: на полосу — пушка и посадка; выход прыжком) |
 	-- "CannonGhost <userId> <x> [с]" (D102: чужая пушка рядом, заряд и полёт — копия персонажа) |
 	-- "ThrowLand <x> | off" (Ловибум следующего броска — у стены каньона, D80) |
-	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с]" (записи монстров D78).
+	-- "MonsterStage <userId> <предмет> <front|34|side|back|face|turn|run|eyes|off> [с] [редкость]" (записи монстров D78).
 	-- Выполняются в потоке этого скрипта (как RunTests),
 	-- ответ — атрибут CommandResult.
 	folder:GetAttributeChangedSignal("Command"):Connect(function()
@@ -609,7 +609,7 @@ function DevTools.Init()
 				-- пробные монстры D107 (только Studio): «Monster <вид> <редкость> <зона> [x z] [walk|stand] [копий]»
 				return require(ServerScriptService.Server.Util.DevMonsters).Run(words)
 			elseif command == "MonsterStage" then
-				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд]» — существо
+				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд] [редкость]» — существо
 				-- на пустом поле у полосы броска, игрок — в стороне; режимы и камера — Controllers/DevStageController
 				-- (атрибуты игрока DevStage и DevStageAt). «off» — убрать. Профиль и реестр не трогаются.
 				if not RunService:IsStudio() then
@@ -642,7 +642,7 @@ function DevTools.Init()
 						.. "/"
 						.. visible
 				end
-				InventoryService.EnsurePreview(itemId) -- модель у клиента (ReplicatedStorage.ItemPreviews)
+				InventoryService.EnsurePreview(itemId, words[6]) -- модель у клиента (ReplicatedStorage.ItemPreviews)
 				local edge = MapLayout.ThrowEdge
 				local spot = Vector3.new(0, 50, (edge.z0 + edge.z1) / 2 - GameConfig.DevStage.Ahead)
 				local params = RaycastParams.new()
@@ -655,7 +655,7 @@ function DevTools.Init()
 				character:PivotTo(CFrame.new(ground + Vector3.new(GameConfig.DevStage.Aside, 4.5, 0)))
 				target:SetAttribute(
 					"DevStage",
-					("%s %s %s %d"):format(itemId, mode, words[5] or "0", os.clock() * 1000)
+					("%s %s %s %d %s"):format(itemId, mode, words[5] or "0", os.clock() * 1000, words[6] or "")
 				)
 				return "сцена: " .. itemId .. " " .. mode
 			elseif command == "Guide" then

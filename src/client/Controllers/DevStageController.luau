@@ -1,5 +1,5 @@
 -- Сцена записей монстров D78 (только Studio с GameConfig.DevMode; записи 7–9 очереди docs/memory/RECORDING_QUEUE.md).
--- Сервер (DevTools «MonsterStage») пишет игроку атрибуты DevStage = «<предмет> <режим> <секунд> <метка>» и DevStageAt
+-- Сервер (DevTools «MonsterStage») пишет игроку атрибуты DevStage = «<предмет> <режим> <секунд> <метка> <редкость>» и DevStageAt
 -- (CFrame места на земле, взгляд места — куда смотрит существо). Здесь — копия модели из ReplicatedStorage.ItemPreviews
 -- в workspace.__DevStage (без столкновений, без uid — CreatureController её не трогает), клипы — CreatureAnim (покой,
 -- бег), камера — своя (Scriptable, после игровой), интерфейс (свой и системный Roblox) и свой персонаж на время сцены
@@ -8,7 +8,7 @@
 --   DevStage.Turn с; run — бег по прямой DevStage.Track стадов со скоростью опоры клипа, камера сбоку; eyes — бег, камера
 --   в глазах (Attachment EyeCam). Секунд > 0 — сцена сама уберётся. Ничего не шлёт серверу.
 -- Глазами — вид World/CapturePov (образец владельца: без тела в кадре, кольца по краям, шаги и крен, музыка тише).
--- Зависит от Config/GameConfig, Config/CreatureRigs, Config/Throw, Shared/CreatureAnim, World/CapturePov,
+-- Зависит от Config/GameConfig, Config/CreatureRigs, Config/Throw, Shared/CreatureAnim, Shared/MonsterSize, World/CapturePov,
 -- Controllers/MusicController.
 
 local Players = game:GetService("Players")
@@ -24,6 +24,7 @@ local MusicController = require(script.Parent:WaitForChild("MusicController"))
 local Throw = require(Config:WaitForChild("Throw"))
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any
 local GameConfig = require(Config:WaitForChild("GameConfig"))
+local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 
 local S = GameConfig.DevStage
 local EYES = Throw.Show.Scene.Eyes
@@ -199,13 +200,13 @@ local function step(dt: number)
 	camera.CFrame = stage.camera :: CFrame
 end
 
-local function start(itemId: string, mode: string, seconds: number)
+local function start(itemId: string, mode: string, seconds: number, rarity: string?)
 	stop()
 	local player = Players.LocalPlayer
 	local at = player:GetAttribute("DevStageAt")
 	local rig = CreatureRigs[itemId]
 	local previews = ReplicatedStorage:WaitForChild("ItemPreviews", 10)
-	local source = previews and previews:WaitForChild(itemId, 10)
+	local source = previews and previews:WaitForChild(MonsterSize.Preview(itemId, rarity), 10)
 	if typeof(at) ~= "CFrame" or not rig or not (source and source:IsA("Model")) then
 		warn(("[DevStage] нет места, скелета или модели %s"):format(itemId))
 		return
@@ -305,7 +306,13 @@ function DevStageController.Init()
 			return
 		end
 		local words = string.split(line, " ")
-		task.spawn(start, words[1], words[2] or "front", tonumber(words[3]) or 0)
+		task.spawn(
+			start,
+			words[1],
+			words[2] or "front",
+			tonumber(words[3]) or 0,
+			if words[5] ~= "" then words[5] else nil
+		)
 	end)
 end
 

@@ -10230,6 +10230,63 @@ test(
 )
 
 test(
+	"Табличка постамента: доход особи, как над экспонатом, — после выставления, замены и повторного входа",
+	function(A)
+		ensureDay()
+		local plot = plotOf(A)
+		local showcase = plot.showcases[2]
+		local function make(kind: string, rarity: string, stage: number): string
+			local part = ItemFactory.Create(kind, rarity)
+			part.Anchored = true
+			part.Parent = workspace
+			local uid = ItemRegistry.CreateReward(kind, part, 1, rarity, stage)
+			CarryService.RegisterMapItem(uid, part)
+			check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), "не в руках")
+			CarryService.AttachCarried(A, uid)
+			return uid
+		end
+		local function same(tag: string, uid: string)
+			task.wait(0.1) -- место обновляет сам экспонат (PartBuilder, ChildAdded)
+			local entry = now(uid)
+			local income = IncomeService.Of(entry.itemId, entry.rarity, entry.stage)
+			local over = entry.part:FindFirstChild("IncomeLabel"):FindFirstChildWhichIsA("TextLabel").Text
+			local plate = showcase.Plaque.Text.Sub.Text
+			check(
+				plate == over,
+				("%s: на табличке «%s», над экспонатом «%s»"):format(tag, plate, over)
+			)
+			check(
+				plate:find("+" .. require(ReplicatedStorage.Shared.NumberFormat).Short(income), 1, true) ~= nil,
+				("%s: на табличке «%s», доход особи %d"):format(tag, plate, income)
+			)
+		end
+		check(
+			IncomeService.Of(ZONE_MONSTER, "Epic", 2) ~= IncomeService.Of(ZONE_MONSTER, "Common", 1),
+			"доход не зависит от особи — проверять нечего"
+		)
+		local epic = make(ZONE_MONSTER, "Epic", 2)
+		near(A, showcase)
+		MuseumService.Handlers.Display(A, plot, 2)
+		check(now(epic).state == "Displayed", "Эпический не на постаменте")
+		same("Эпический", epic)
+		-- замена на том же месте
+		local common = make(ZONE_MONSTER, "Common", 1)
+		near(A, plot.chest)
+		InventoryService.Handlers.StoreCarried(A, plot)
+		settle()
+		InventoryService.Handlers.Action(A, "Replace", common, 2)
+		check(now(common).state == "Displayed" and now(epic).state == "Stored", "замена не прошла")
+		same("после замены", common)
+		settle()
+		InventoryService.Handlers.Action(A, "Replace", epic, 2)
+		same("обратно", epic)
+		MuseumService.UnloadMuseum(A)
+		MuseumService.LoadMuseum(A)
+		same("после входа", epic)
+	end
+)
+
+test(
 	"D111 кража Эпического: у вора в руках рост 6.5, вернулся на постамент — снова свой, стоит на верху тумбы",
 	function(A, B)
 		ensureDay()
