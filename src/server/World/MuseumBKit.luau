@@ -8,7 +8,7 @@ export type Mesh = { mesh: string, center: Vector3, size: Vector3, tris: number 
 
 local MuseumBKit = {}
 
-MuseumBKit.Asset = 88458665907734
+MuseumBKit.Asset = 125428035524871
 
 MuseumBKit.Meshes = {
 	Bench = {
@@ -60,10 +60,10 @@ MuseumBKit.Meshes = {
 		tris = 1856,
 	},
 	Gold = {
-		mesh = "rbxassetid://93760260839127",
-		center = Vector3.new(0, 20.75, 24.45),
-		size = Vector3.new(70.2, 38.7, 74.3),
-		tris = 8388,
+		mesh = "rbxassetid://110428911046706",
+		center = Vector3.new(0, 17.91, 24.45),
+		size = Vector3.new(70.2, 33.02, 74.3),
+		tris = 8244,
 	},
 	Lantern = {
 		mesh = "rbxassetid://88059509860630",
@@ -90,15 +90,15 @@ MuseumBKit.Meshes = {
 		tris = 84,
 	},
 	PedEpic = {
-		mesh = "rbxassetid://74870278528747",
+		mesh = "rbxassetid://125931577978319",
 		center = Vector3.new(0, 1.2, -0.4),
-		size = Vector3.new(9.1, 2.4, 9.9),
+		size = Vector3.new(11.6, 2.4, 12.4),
 		tris = 72,
 	},
 	PedEpicGold = {
-		mesh = "rbxassetid://74917697771259",
+		mesh = "rbxassetid://101284845352774",
 		center = Vector3.new(0, 1.225, 0),
-		size = Vector3.new(9.2, 1.75, 9.2),
+		size = Vector3.new(11.7, 1.75, 11.7),
 		tris = 60,
 	},
 	PedLegendary = {
@@ -131,11 +131,23 @@ MuseumBKit.Meshes = {
 		size = Vector3.new(3.52, 3.9, 3.48),
 		tris = 108,
 	},
+	RoofGold = {
+		mesh = "rbxassetid://118344790840979",
+		center = Vector3.new(0, 37.45, 30.5),
+		size = Vector3.new(69.8, 5.3, 61.8),
+		tris = 144,
+	},
+	RoofStone = {
+		mesh = "rbxassetid://137376709292192",
+		center = Vector3.new(0, 38.1, 30.5),
+		size = Vector3.new(69.6, 6.6, 61.6),
+		tris = 1500,
+	},
 	Stone = {
-		mesh = "rbxassetid://128973406113424",
-		center = Vector3.new(0, 20.7, 24.35),
-		size = Vector3.new(70.1, 41.4, 74.4),
-		tris = 9132,
+		mesh = "rbxassetid://136829082969023",
+		center = Vector3.new(0, 17.06, 24.35),
+		size = Vector3.new(70.1, 34.12, 74.4),
+		tris = 7632,
 	},
 	StoneArches = {
 		mesh = "rbxassetid://88138453013940",
@@ -174,9 +186,9 @@ MuseumBKit.Meshes = {
 		tris = 300,
 	},
 	TopCrystalEpic = {
-		mesh = "rbxassetid://135807848565927",
+		mesh = "rbxassetid://105268370580266",
 		center = Vector3.new(0.0298, 1.1838, 0.0085),
-		size = Vector3.new(8.9595, 2.3675, 8.917),
+		size = Vector3.new(11.4595, 2.3675, 11.417),
 		tris = 300,
 	},
 	TopCrystalLegendary = {
@@ -198,9 +210,9 @@ MuseumBKit.Meshes = {
 		tris = 168,
 	},
 	TopFireEpic = {
-		mesh = "rbxassetid://83423963286466",
+		mesh = "rbxassetid://137954143272655",
 		center = Vector3.new(0, 0.7375, 0),
-		size = Vector3.new(8.9, 1.475, 8.9),
+		size = Vector3.new(11.4, 1.475, 11.4),
 		tris = 168,
 	},
 	TopFireLegendary = {

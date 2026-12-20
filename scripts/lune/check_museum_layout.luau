@@ -71,6 +71,22 @@ for _, place in places do
 end
 check(insideOk, "каждый постамент внутри музея")
 
+-- D112 п. 4: мимо мест 4 и 5 до подножия пандуса проходит персонаж (ширина 2) — и мимо постамента 11, и мимо монстра
+-- наибольшей ширины (экспонат сталкивается). Вертикальный проём у двери хранилища — по росту ноши там.
+local corridor = math.huge
+for _, slot in { 4, 5 } do
+	local wide = math.max(L.Pedestal.Epic[1], L.Pedestal.Legendary[1], GameConfig.MonsterSize.MaxWidth) / 2
+	corridor = math.min(corridor, L.Ramp.X0 - 0.05 - math.abs(places[slot].center.X) - wide)
+end
+check(
+	corridor >= 2.7,
+	("проход к пандусу мимо мест 4 и 5 ≥ 2.7 (сейчас %.2f)"):format(corridor)
+)
+check(
+	GameConfig.Museum.Vault.BarrierHeight == L.Ramp.Door.Height,
+	"барьер хранилища — на весь проём двери"
+)
+
 print("Зоны защиты:")
 local P = L.Plot
 local function overlap(a, b): boolean

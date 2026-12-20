@@ -251,7 +251,7 @@ def column_trim(stone, gold, x, z, y0, y1, r=0.5):
 
 
 def build_static(meshes):
-    st, sa, gd, wd, cl, ld, gl, go, mo = (meshes[k] for k in STATIC)
+    st, sa, gd, wd, cl, ld, gl, go, mo, rs, rg = (meshes[k] for k in STATIC)
 
     # цоколь (серый камень) по бокам и сзади
     for sx in (-1, 1):
@@ -288,11 +288,12 @@ def build_static(meshes):
             st.box(xc - nx * lb, y0, zc, xc, y0 + 2.2, zc + nz * 0.25, C["light"], 0.04)
             st.box(xc, y0, zc, xc + nx * 0.25, y0 + 2.2, zc + nz * 0.25, C["light"], 0.04)
 
+    # верх крыши — отдельные меши RoofStone и RoofGold (D112: под площадки крыши их убирают, не трогая стен).
     # парапеты крыш крыльев (у задней крыши они — детали корпуса) и зубцы по всем краям
     for sx in (-1, 1):
-        st.box(sx * (W - 1), TOP, 0, sx * W, TOP + 1.2, 40, C["merlon"], 0.03)
-        st.box(sx * CX, TOP, 0, sx * (CX + 1), TOP + 1.2, 40, C["merlon"], 0.03)
-        st.box(sx * (CX + 1), TOP, 0, sx * (W - 1), TOP + 1.2, 1, C["merlon"], 0.03)
+        rs.box(sx * (W - 1), TOP, 0, sx * W, TOP + 1.2, 40, C["merlon"], 0.03)
+        rs.box(sx * CX, TOP, 0, sx * (CX + 1), TOP + 1.2, 40, C["merlon"], 0.03)
+        rs.box(sx * (CX + 1), TOP, 0, sx * (W - 1), TOP + 1.2, 1, C["merlon"], 0.03)
     runs = []  # (axis, c, u0, u1) — линия зубцов (центр толщины)
     for sx in (-1, 1):
         runs += [("x", sx * (W - 0.5), 0.4, D - 0.4), ("x", sx * (CX + 0.5), 0.4, 40.6), ("z", 0.5, sx * (CX + 1), sx * (W - 1))]
@@ -303,20 +304,20 @@ def build_static(meshes):
         for i in range(n):
             um = a + (b - a) * (i + 0.5) / n
             if axis == "x":
-                st.box(c - 0.6, TOP + 1.2, um - 0.8, c + 0.6, TOP + 2.4, um + 0.8, C["merlon"], 0.04)
+                rs.box(c - 0.6, TOP + 1.2, um - 0.8, c + 0.6, TOP + 2.4, um + 0.8, C["merlon"], 0.04)
             else:
-                st.box(um - 0.8, TOP + 1.2, c - 0.6, um + 0.8, TOP + 2.4, c + 0.6, C["merlon"], 0.04)
+                rs.box(um - 0.8, TOP + 1.2, c - 0.6, um + 0.8, TOP + 2.4, c + 0.6, C["merlon"], 0.04)
     # башенки на углах
     for sx in (-1, 1):
         for zc in (0.0, D):
             x0, x1 = sx * (W - 4.2), sx * (W + 0.3)
             z0, z1 = (zc - 0.3, zc + 4.2) if zc == 0 else (zc - 4.2, zc + 0.3)
-            st.box(x0, TOP, z0, x1, TOP + 5.0, z1, C["wall"], 0.03)
-            gd.box(x0 - sx * 0.1, TOP + 5.0, z0 - 0.1, x1 + sx * 0.1, TOP + 5.3, z1 + 0.1, C["gold"])
+            rs.box(x0, TOP, z0, x1, TOP + 5.0, z1, C["wall"], 0.03)
+            rg.box(x0 - sx * 0.1, TOP + 5.0, z0 - 0.1, x1 + sx * 0.1, TOP + 5.3, z1 + 0.1, C["gold"])
             xa, xb = min(x0, x1), max(x0, x1)
             za, zb = min(z0, z1), max(z0, z1)
             for (u, v) in ((xa, za), (xb - 1.2, za), (xa, zb - 1.2), (xb - 1.2, zb - 1.2)):
-                st.box(u, TOP + 5.3, v, u + 1.2, TOP + 6.6, v + 1.2, C["merlon"], 0.04)
+                rs.box(u, TOP + 5.3, v, u + 1.2, TOP + 6.6, v + 1.2, C["merlon"], 0.04)
 
     # ворота: арка, ступенчатый фронтон, капители, открытые створки
     arch(sa, gd, "z", 0.7, 0.8, -6.0, 6.0, 17.4, F)
@@ -412,13 +413,13 @@ def build_static(meshes):
     RT = TOP + 0.15
     for sx in (-1, 1):
         a, b = sorted((sx * (W - 1.5), sx * (W - 1)))
-        gd.box(a, TOP, 4.2, b, RT, D - 4.2, C["gold"])
+        rg.box(a, TOP, 4.2, b, RT, D - 4.2, C["gold"])
         a, b = sorted((sx * (CX + 1), sx * (CX + 1.5)))
-        gd.box(a, TOP, 1.0, b, RT, 41.5, C["gold"])
+        rg.box(a, TOP, 1.0, b, RT, 41.5, C["gold"])
         a, b = sorted((sx * (CX + 1.5), sx * (W - 4.2)))
-        gd.box(a, TOP, 1.0, b, RT, 1.5, C["gold"])
-    gd.box(-CX - 1, TOP, 41.0, CX + 1, RT, 41.5, C["gold"])
-    gd.box(-W + 4.2, TOP, D - 1.5, W - 4.2, RT, D - 1.0, C["gold"])
+        rg.box(a, TOP, 1.0, b, RT, 1.5, C["gold"])
+    rg.box(-CX - 1, TOP, 41.0, CX + 1, RT, 41.5, C["gold"])
+    rg.box(-W + 4.2, TOP, D - 1.5, W - 4.2, RT, D - 1.0, C["gold"])
 
     # мозаика двора: «роза» из 8 лепестков вокруг главного пьедестала (владелец 2026-12-11: чёткий рисунок, 3 чистых
     # цвета — терракота, крем, золото; без коричневых пикселей). Лепестки — между осями (22.5° + 45° k): так все 8
@@ -501,7 +502,7 @@ def build_chandelier(gold, glass):
 
 
 LECT = 0.75  # отступ пюпитра от лица постамента
-PED = {"Common": (5.0, 1.2), "Rare": (6.5, 1.8), "Epic": (8.5, 2.4), "Legendary": (11.0, 3.0)}
+PED = {"Common": (5.0, 1.2), "Rare": (6.5, 1.8), "Epic": (11.0, 2.4), "Legendary": (11.0, 3.0)}
 
 
 def build_pedestal(stone, gold, rarity):
@@ -642,7 +643,7 @@ def coplanar(boxes, tag, shell=()):
     return len(vis)
 
 
-STATIC = ("Stone", "StoneArches", "Gold", "Wood", "Cloth", "Lead", "Glass", "GlassOut", "Mosaic")
+STATIC = ("Stone", "StoneArches", "Gold", "Wood", "Cloth", "Lead", "Glass", "GlassOut", "Mosaic", "RoofStone", "RoofGold")
 
 
 def build_planter(m):

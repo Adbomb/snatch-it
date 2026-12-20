@@ -34,7 +34,7 @@ MuseumLayoutB.Cell = 13
 MuseumLayoutB.Pedestal = {
 	Common = { 5, 1.2 },
 	Rare = { 6.5, 1.8 },
-	Epic = { 8.5, 2.4 },
+	Epic = { 11, 2.4 }, -- D112 п. 4 (было 8.5): под рост 10.5; высота прежняя
 	Legendary = { 11, 3 },
 }
 -- Главный пьедестал двора: ступень 20 × 20 × 0.8, пьедестал 14 × 14 × 3, центр по z; Velvet — толщина бархата на нём
@@ -141,20 +141,22 @@ MuseumLayoutB.Ramp = {
 	Z0 = RAMP_Z0,
 	Z1 = RAMP_Z1,
 	Slab = 0.8, -- толщина наклонной плиты полого пандуса
-	Door = { X0 = -32.6, X1 = -28.6, Height = 9.6, Z0 = 44.6, Z1 = 45 }, -- проём в торце (от пола)
+	Door = { X0 = -32.6, X1 = -28.6, Height = 11.4, Z0 = 44.6, Z1 = 45 }, -- проём в торце (от пола; D112 п. 3, было 9.6)
 }
 
 -- Места: слот 1 — главный пьедестал двора, 2–11 — первый этаж, 12–20 — балкон. Центр — на полу места, face — куда
 -- смотрит лицо постамента. unlock — уровень музея (утверждено владельцем 2026-12-11: уровень 1 — главный пьедестал,
 -- 4 задних внизу и одно боковое; пары боковых внизу — уровни 4–6; балкон — 6–10; число мест уровня — SlotsByLevel).
+-- Задние места первого этажа (2–5) сдвинуты к оси (D112 п. 4; было ±6.75 и ±20.25), шаг 12.5 = MonsterSize.MaxWidth: с
+-- постаментом 11 и монстром шириной 12.5 на местах 4 и 5 до пандуса остаётся 2.8 — персонаж проходит на балкон.
 local SX, BKZ = WI - 0.5 - 6.5, D - 1.4 - 0.5 - 6.5
 local L, R, Bk = V(1, 0, 0), V(-1, 0, 0), V(0, 0, -1)
 MuseumLayoutB.Places = {
 	{ slot = 1, zone = "Center", center = V(0, F + 0.8, 23), face = Bk, unlock = 1 },
-	{ slot = 2, zone = "Back", center = V(-6.75, F, BKZ), face = Bk, unlock = 1 },
-	{ slot = 3, zone = "Back", center = V(6.75, F, BKZ), face = Bk, unlock = 1 },
-	{ slot = 4, zone = "Back", center = V(-20.25, F, BKZ), face = Bk, unlock = 1 },
-	{ slot = 5, zone = "Back", center = V(20.25, F, BKZ), face = Bk, unlock = 1 },
+	{ slot = 2, zone = "Back", center = V(-6.25, F, BKZ), face = Bk, unlock = 1 },
+	{ slot = 3, zone = "Back", center = V(6.25, F, BKZ), face = Bk, unlock = 1 },
+	{ slot = 4, zone = "Back", center = V(-18.75, F, BKZ), face = Bk, unlock = 1 },
+	{ slot = 5, zone = "Back", center = V(18.75, F, BKZ), face = Bk, unlock = 1 },
 	{ slot = 6, zone = "Side", center = V(-SX, F, 35.4), face = L, unlock = 1 },
 	{ slot = 7, zone = "Side", center = V(SX, F, 35.4), face = R, unlock = 4 },
 	{ slot = 8, zone = "Side", center = V(-SX, F, 21.9), face = L, unlock = 4 },
@@ -180,18 +182,23 @@ for _, p in MuseumLayoutB.Places do
 	end
 end
 
--- Свет и мебель (точки в осях музея): люстры (точка подвеса), прожекторы на главный пьедестал, фонари, кадки,
--- скамейки (центр и куда смотрят), постаменты статуй у крыльца (верх).
-MuseumLayoutB.Chandeliers = {
-	V(-SX, 17.4, 21.9),
-	V(SX, 17.4, 21.9),
-	V(0, 17.4, 52.6),
-	V(-SX, 33.4, 21.9),
-	V(SX, 33.4, 21.9),
-	V(0, 33.4, 49.5),
-}
+-- Люстры (точка подвеса; D112 п. 1): размер ChandelierScale от меша набора, на границах между местами, над местом 12 —
+-- две по бокам. Ни одна не заходит в объём места (13 × 13, до верха Эпического 10.5 на постаменте): на первом этаже низ
+-- люстры 14.88 против 14.3. На втором потолок ниже (низ был бы 30.88 против 31.7), а между местами всего 0.5, поэтому
+-- подвес утоплен в плиту крыши на Sunk — низ 31.75. Тест — scripts/lune/check_museum_layout.luau.
+MuseumLayoutB.ChandelierScale = 0.6
+local Sunk = 0.87
+MuseumLayoutB.Chandeliers = { V(0, 17.4, BKZ), V(-6.75, 33.4 + Sunk, BKZ), V(6.75, 33.4 + Sunk, BKZ) }
+for _, sx in { -SX, SX } do
+	for _, z in { 15.15, 28.65 } do
+		table.insert(MuseumLayoutB.Chandeliers, V(sx, 17.4, z))
+		table.insert(MuseumLayoutB.Chandeliers, V(sx, 33.4 + Sunk, z))
+	end
+end
+-- Свет и мебель (точки в осях музея): прожекторы на главный пьедестал, фонари, кадки, скамейки (центр и куда
+-- смотрят), постаменты статуй у крыльца (верх).
 MuseumLayoutB.Spots = { V(-8.8, F + 2.3, 14.1), V(8.8, F + 2.3, 14.1) }
-MuseumLayoutB.SpotTarget = V(0, F + 7, 23)
+MuseumLayoutB.SpotTarget = V(0, 8.2, 23)
 MuseumLayoutB.Lanterns = {
 	V(-4.3, 0.7, -4.6),
 	V(4.3, 0.7, -4.6),
@@ -227,7 +234,19 @@ MuseumLayoutB.Themes = { D99tCrystalTurtle = "Crystal", D99tFireDragon = "Fire" 
 MuseumLayoutB.Sign = { Center = V(0, 22.1, -0.3), Size = V(18, 5, 0.6) }
 
 -- Неподвижные меши отделки (в осях музея, World/MuseumBKit).
-MuseumLayoutB.StaticMeshes = { "Stone", "StoneArches", "Gold", "Wood", "Cloth", "Lead", "Glass", "GlassOut", "Mosaic" }
+MuseumLayoutB.StaticMeshes = {
+	"Stone",
+	"StoneArches",
+	"Gold",
+	"Wood",
+	"Cloth",
+	"Lead",
+	"Glass",
+	"GlassOut",
+	"Mosaic",
+	"RoofStone",
+	"RoofGold",
+}
 
 -- Механика в осях участка (y от пола первого этажа). P — перевод точки из осей музея.
 local function P(x: number, y: number, z: number): Vector3
@@ -249,6 +268,9 @@ MuseumLayoutB.Plot = {
 	Stair = { X0 = STAIR_X0, X1 = STAIR_X1, Z0 = STAIR_Z0, Steps = -VAULT_FLOOR - 1 },
 	-- куда выставить чужого (перед дверью под пандусом, лицом из прохода) и подсказки хранилища
 	VaultExit = P(-30.6, F + 3, 42.6),
+	-- подход к двери (x0, x1, z0, z1): ноша владельца уменьшается здесь, ещё до проёма (D112 п. 3); Out — запас на
+	-- обратный рост, чтобы на границе размер не дёргался
+	VaultApproach = { X0 = -WI, X1 = -22, Z0 = 41, Z1 = STAIR_Z0 + 0.5, Out = 1.5 },
 	VaultTerminal = P(-20, F - 10.5, 58.4),
 	VaultSecurity = P(-8, F - 10.5, 58.4),
 	VaultLights = { P(-14, F - 3.2, 50), P(10, F - 3.2, 50), P(-30.6, F + 6, 50) },

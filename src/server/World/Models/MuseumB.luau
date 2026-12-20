@@ -44,9 +44,10 @@ local OUTLINE = hex("5D3A26") -- тёмная обводка (как под зо
 local SIGN = hex("6B2A1A")
 local SCREEN = { Terminal = hex("47C9E6"), Security = hex("F0A43A") }
 local SOFT = "LegoSquaresSoft"
-local CHAND_LIGHT = { color = Color3.fromRGB(255, 214, 150), range = 20, brightness = 1.3 }
+local CHAND_LIGHT = { color = Color3.fromRGB(255, 214, 150), range = 20, brightness = 0.75 } -- D112: люстр 11 вместо 6
 local LANTERN_LIGHT = { color = Color3.fromRGB(255, 200, 120), range = 12, brightness = 0.9, y = 3.9 }
-local SPOT = { color = Color3.fromRGB(255, 236, 200), range = 24, brightness = 2, angle = 50 }
+-- Прожекторы главного пьедестала (D112 п. 2): было 2, (255, 236, 200), угол 50 — белое у монстров выгорало.
+local SPOT = { color = Color3.fromRGB(255, 244, 226), range = 24, brightness = 0.9, angle = 36 }
 local VAULT_LIGHT = { color = Color3.fromRGB(255, 226, 168), range = 26, brightness = 1 }
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 -- Меш мини-дракона для статуи (модель D99tFireDragon, загружена нами — ассет 70541356034501): стоит на лапах по осям.
@@ -127,8 +128,9 @@ local function ghost(p: BasePart)
 	p.CanTouch = false
 end
 
--- Меш набора: cf — рамка (для неподвижной отделки — начало музея), деталь встаёт в свой центр из набора.
-local function mesh(parent: Instance, name: string, cf: CFrame): MeshPart?
+-- Меш набора: cf — рамка (для неподвижной отделки — начало музея), деталь встаёт в свой центр из набора;
+-- scale — размер от начала меша (люстры).
+local function mesh(parent: Instance, name: string, cf: CFrame, scale: number?): MeshPart?
 	local t = templates[name]
 	local info = MuseumBKit.Meshes[name]
 	if not t or not info then
@@ -153,8 +155,9 @@ local function mesh(parent: Instance, name: string, cf: CFrame): MeshPart?
 		p.Material = Enum.Material.Plastic
 		p.MaterialVariant = SOFT
 	end
-	p.Size = info.size
-	p.CFrame = cf * CFrame.new(info.center)
+	local k = scale or 1
+	p.Size = info.size * k
+	p.CFrame = cf * CFrame.new(info.center * k)
 	p.Parent = parent
 	return p
 end
@@ -399,8 +402,8 @@ function MuseumB.BuildBuilding(origin: CFrame, parent: Instance, options: Option
 	end
 	for _, hp in L.Chandeliers do
 		local cf = origin * CFrame.new(hp)
-		mesh(model, "ChandGold", cf)
-		local glass = mesh(model, "ChandGlass", cf)
+		mesh(model, "ChandGold", cf, L.ChandelierScale)
+		local glass = mesh(model, "ChandGlass", cf, L.ChandelierScale)
 		if glass then
 			light(glass, "PointLight", CHAND_LIGHT)
 		end
