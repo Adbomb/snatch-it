@@ -432,6 +432,13 @@
   DevTools (`Util/DevRoof`): `RoofShow <участок 1…5> [биом босса] [4 вида | -]` / `off`; `Keep <userId> <вид> [редкость]` — в инвентарь;
   `Card <userId> <Display|Remove|Replace|Move|Rotate> <uid | вид> [место]`; атрибуты игрока `DevOpenInventory`, `DevPickInventory`.
   Таблица роста — `lune run scripts/lune/roof_heights.luau`. `Carry <userId> <предмет> [редкость]` — монстр в руки.
+- **Монстры (D113, 2026-12-20): в игре только 18 видов D107.** `Config/Items` — строки `creature107`; `CreatureRigs`, `MonsterClips`,
+  `ItemModels`, `Looks` — только они (генераторы `creature_rigs_to_luau.py`, `monster_clips_to_luau.py`). Описания старых
+  коллекций ниже и в `CATALOG.md` — история; номера их загрузок — `assets/models/retired_d113_ids.json`, исходники — в `assets`.
+  Вид по зоне — `ThrowRules.Pool(zone)` / `RollItem` (доли — `GameConfig.OwnMonsters`); доход редкостей зон 1–12 —
+  числа `Progression.CreatureIncome.ByBoss`, от каталога не зависит (сверка — `scripts/lune/zone_income.luau`).
+  `CreatureAnim` играет только клипы. Золото и суровое лицо выбираются при `ItemFactory.Create(id, rarity)`.
+  Неизвестный предмет профиля: запись остаётся, в реестр и мир не попадает.
 - Кража с крыши (D112, вариант «в»): `Services/RoofAccessService` — папка `Plot_N.RoofAccess`: лестница (корень `Ramp`
   закреплён, остальное приварено; опускается по началу `DoomNight`, поднимается по концу; твёрдая только внизу),
   невидимый бортик и пол мест; числа — `MuseumLayoutB.RoofAccess`. Подъём — обычная ходьба по наклонной плите.

@@ -7216,7 +7216,7 @@ do
 					("%s (%s) — куплен уровень %d"):format(label, GameTime.Current().phase, level + 1)
 				)
 			end
-			TimeService.SkipTo("Preparation", -5)
+			TimeService.SkipTo("Preparation", 1)
 			check(GameTime.Current().phase == "Day", "за секунду до подготовки — не день")
 			open("за 1 с до подготовки")
 			TimeService.SkipTo("Preparation", -1)
