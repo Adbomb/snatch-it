@@ -30,6 +30,7 @@ KIT.setup(0.0145, 860, 548)
 SIDES = (("L", 1), ("R", -1))
 
 WIDE = {}  # поправка ширины по группам после сверки с листом спереди (1.0 — как набрано)
+HEAD_K, HEAD_P = 1.06, (0, 772, 372)  # голова и челюсть крупнее набранного вокруг шеи: на листе спереди голова закрывает грудь (чиби)
 
 
 def wide(grp):
@@ -42,13 +43,17 @@ def widen(a):
 
     def wider(bm, key, planes, matrix):
         k = wide(a.group)
-        if k == 1.0:
+        big = a.group in ("Head", "Jaw")
+        if k == 1.0 and not big:
             return add(bm, key, planes, matrix)
         full = matrix if matrix is not None else Matrix.Identity(4)
         old = a.transform
         if old is not None:
             full = old @ full
         full = Matrix.Scale(k, 4, (1, 0, 0)) @ full
+        if big:
+            c = V(*HEAD_P)
+            full = Matrix.Translation(c) @ Matrix.Scale(HEAD_K, 4) @ Matrix.Translation(-c) @ full
         a.transform = None
         try:
             return add(bm, key, planes, full)
@@ -59,29 +64,29 @@ def widen(a):
 
 
 # ── краска ────────────────────────────────────────────────────────────────────────────────────────────────────
-# Цвета — с листа (медиана освещённых мест), красный и синий сочнее листа; белое — чистое, как на листе.
-FUR = {"fur": ("33496C", 0.09), "furL": ("50698F", 0.05), "furD": ("273652", 0.1), "furDD": ("172036", 0.12), "belly": ("39496A", 0.1)}
-FADE = {"fur": (455, 390, 0.7), "furD": (458, 395, 0.72)}
-SMOOTH = {"face": "52688C", "faceL": "7A90B2", "faceD": "3C4C6C", "brow": "2B3550", "snout": "4F5468", "snoutD": "3E4252", "earIn": "86828F"}
-PLAIN = {"red": "C8434A", "wht": "EEE8E6", "rim": "C2C6CE", "stud": "8A939B", "col": "3D4553", "colD": "2B313D", "hoof": "2C323E", "hoofL": "6B635B",
-         "medal": "6A747D", "medalD": "474F58", "nostril": "14151E", "mouth": "3A1B22", "tongue": "7E3B45", "fang": "EBDCBC", "lip": "262A3C",
-         "eyeW": "EEF4F6", "iris": "35C4CC", "irisD": "1E7C8C", "pupil": "10202C", "glint": "FFFFFF", "socket": "141A2C",
-         "cry": "6FD3D2", "cryL": "B2F0EE", "cryD": "3FA9B0", "glow": "7AE4E4", "gem": "4FD4DA", "gemL": "B4FBF6", "zig": "6FE0E2"}
+# Цвета: оттенок — с листа, насыщенность выше листа (правило «сочно», CREATURE_QUALITY п. 10); белое и серое — чистые.
+# Краска без волокна и плит: «доски» на шерсти читались деревом (владелец 2026-12-20, круг 1). Форму держат ступени
+# деталей, тень в стыках и светлая кромка (a.finish).
+FUR = {"fur": "2D4C7E", "furL": "4C74AE", "furD": "213A62", "furDD": "142441", "belly": "34507E"}
+FADE = {"fur": (455, 390, 0.72), "furD": (458, 395, 0.74)}
+SMOOTH = {"face": "41618F", "faceL": "6A8FC4", "faceD": "2C4674", "brow": "1B2A4E", "snout": "5A6684", "snoutD": "3E4862", "earIn": "8E8AA4"}
+PLAIN = {"red": "D8333F", "wht": "E8ECF0", "rim": "B8BEC8", "stud": "9AA3AE", "col": "4A5260", "colD": "343A46", "hoof": "262B36", "hoofL": "4E5666",
+         "medal": "7A848E", "medalD": "4E5660", "nostril": "12131C", "mouth": "3A1B22", "tongue": "8E3B48", "fang": "EFE4CC", "lip": "1E2440",
+         "eyeW": "EEF4F6", "iris": "2FD0DA", "irisD": "1A8496", "pupil": "10202C", "glint": "FFFFFF", "socket": "121830",
+         "cry": "4FE0E0", "cryL": "ABF7F5", "cryD": "25B0BC", "glow": "6FF0EE", "gem": "3FE0E8", "gemL": "B4FBF6", "zig": "66F2F0"}
 
 
 def colors(a):
     gz, k = KIT.CFG["GROUND"], KIT.CFG["K"]
-    for i, (key, (code, amp)) in enumerate(FUR.items()):
-        w = {"step": 0, "grain": 0.05, "brick": (0.4, 0.3, amp), "axis": (0, 0, 1), "seed": 0.31 * i, "seam": 0.22}
+    for key, code in FUR.items():
+        w = {"step": 0, "grain": 0.0}
         if key in FADE:
             lo, hi, low = FADE[key]
             w["fade"] = ((gz - lo) * k, (gz - hi) * k, low)
         a.paint(key, code, rings={"wood": w})
-    for key, code in SMOOTH.items():  # морда — гладкие грани: форму держат плоскости, тень и кромка
-        a.paint(key, code, rings={"wood": {"step": 0, "grain": 0.05}})
-    for key, code in PLAIN.items():
+    for key, code in {**SMOOTH, **PLAIN}.items():
         a.paint(key, code)
-    a.finish = {"edge": 0.034, "shadow": (0.13, 0.13, 0.22), "skip": GLOW + ("pupil", "glint", "mouth", "eyeW", "socket", "nostril")}
+    a.finish = {"edge": 0.04, "shadow": (0.13, 0.13, 0.22), "skip": GLOW + ("pupil", "glint", "mouth", "eyeW", "socket", "nostril", "snoutD")}
 
 
 # ── помощники ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -123,7 +128,7 @@ def tooth(a, x, y, z, w, h, s, key="fang"):
     H(a, key, [(x - w, y - w, z), (x + w, y - w * 0.6, z), (x - w, y + w, z), (x + w, y + w, z), (x - 0.5, y - 0.5, z + h), (x + 0.5, y + 0.5, z + h)], s)
 
 
-def cuff(a, y0, y1, z0, z1, x0, x1, s, studs=("front", "side")):
+def cuff(a, y0, y1, z0, z1, x0, x1, s, studs=("front", "side")):  # noqa — прямой браслет (не на ногах)
     """Браслет: красная полоса, серые ободки сверху и снизу, пирамидки-заклёпки спереди и снаружи."""
     P(a, "red", box2(y0, y1, z0 + 3, z1 - 3), x0, x1, s)
     for za, zb in ((z0, z0 + 3.6), (z1 - 3.6, z1)):
@@ -193,17 +198,44 @@ def body(a):
     M(a, "fur", shift(BARREL, -2) + HIP)
     M(a, "furD", shift(HIP, -2) + RUMP)
     M(a, "belly", [(26, 822, 446), (32, 900, 448), (22, 822, 461), (28, 900, 461)])
-    for _, s in SIDES:  # светлая полка спины над боком и гранёные плиты бока
-        P(a, "furL", [(904, 330), (946, 346), (948, 360), (906, 346)], 48, 58, s, 0.94)
-        P(a, "furL", [(880, 384), (930, 392), (928, 404), (880, 398)], 62, 67.5, s, 0.96)
-        xs = lambda z: 68 - max(0.0, z - 382) * 0.13 - 0.5  # noqa: E731
+    for _, s in SIDES:
+        tiers(a, s)
         bars(a, "zig", [(794, 377), (808, 377), (808, 364), (828, 364), (853, 366)], lambda z: 71.5 - max(0.0, z - 362) * 0.1, s)
-        bars(a, "zig", [(865, 403), (876, 403), (876, 393), (886, 393), (886, 381), (896, 381)], xs, s)
-        bars(a, "zig", [(910, 362), (912, 366), (912, 387), (900, 387), (900, 412), (893, 412), (893, 426), (884, 426), (884, 437), (862, 438)],
-             lambda z: 66 - max(0.0, z - 382) * 0.16 - 0.5, s)
+    rump(a)
     collar(a)
     saddle(a)
     crest(a)
+
+
+def rump(a):
+    """Круп сзади ступенями (лист, вид сзади): три гранёные плиты от хвоста вниз, каждая ниже — шире и дальше назад."""
+    for i, (z0, z1, w, y) in enumerate(((372, 398, 24, 1007), (396, 424, 30, 1009.5), (422, 450, 26, 1006))):
+        M(a, ("furL", "fur", "furD")[i], [(x, yy, z) for x, z in ((w, z0), (w - 3, z1), (w * 0.3, z1 + 1), (w * 0.3, z0 - 1)) for yy in (y - 16, y)])
+    for _, s in SIDES:
+        P(a, "fur", [(966, 360), (996, 372), (1002, 396), (972, 386)], 30, 44, s, 0.94)
+
+
+def tiers(a, s):
+    """Бок ярусами, как на листе: гранёные плиты ступенями от холки вниз-назад, верх каждой светлее (свет сверху),
+    нижний край лесенкой; светящиеся ломаные — по краю ступеней. Плиты — между наплечником и набедренником."""
+    def xs(y, z):  # бок корпуса в этом месте (между сечениями BARREL и HIP)
+        t = min(1.0, max(0.0, (y - 880) / 70))
+        hw = [(334, 62 - 14 * t), (382, 68 - 15 * t), (430, 62 - 14 * t), (456, 38 - 8 * t)]
+        for (z0, x0), (z1, x1) in zip(hw, hw[1:]):
+            if z <= z1:
+                return x0 + (x1 - x0) * max(0.0, (z - z0) / (z1 - z0))
+        return hw[-1][1]
+    # (столбец от, до; строка верх, низ; вылет; ключ) — ряды сверху вниз, каждый ниже выходит меньше
+    rows = (((858, 884, 352, 384, 6.5, "furL"), (886, 914, 356, 386, 6.0, "fur"), (916, 944, 360, 390, 5.5, "furL")),
+            ((862, 879, 386, 416, 5.0, "fur"), (882, 904, 388, 420, 4.6, "furD"), (906, 932, 392, 424, 4.2, "fur")),
+            ((866, 890, 418, 446, 3.6, "furD"), (892, 918, 422, 448, 3.2, "fur"), (920, 938, 426, 450, 2.8, "furD")))
+    for r, row in enumerate(rows):
+        for i, (y0, y1, z0, z1, d, key) in enumerate(row):
+            x = xs((y0 + y1) / 2, (z0 + z1) / 2) - 0.6 * i - 0.25 * r
+            P(a, key, [(y0, z0), (y1, z0), (y1, z1 - 4), (y1 - 6, z1), (y0, z1)], x - 8, x + d, s, 0.95)
+    bars(a, "zig", [(860, 386), (870, 386), (870, 380), (884, 380), (884, 386), (900, 386), (900, 380)], lambda z: xs(880, z) + 7.2, s)
+    bars(a, "zig", [(911, 354), (911, 368), (904, 368), (904, 400), (896, 400), (896, 418), (886, 418), (886, 436), (864, 436)],
+         lambda z: xs(900, z) + (6.2 if z < 388 else 4.8 if z < 420 else 3.4), s)
 
 
 def collar(a):
@@ -236,32 +268,50 @@ def collar(a):
 
 
 def saddle(a):
-    """Седло — сахарная корка, как на листе: ступенчатые полосы наискось (низ полосы впереди верха), красная через
-    белую. Дуга поперёк спины режется на отрезки; на каждом отрезке полосы сдвинуты по его средней строке — отсюда
-    ступени. Перед седла — ровная стенка (столбец 796), зад — 906; с боков свисает до плеча."""
-    Y0, Y1, W, SL, TH, NSEG = 796, 906, 14.0, 0.75, 9.0, 10
+    """Седло — сахарная корка, как на листе: пиксельные полосы наискось лесенкой (низ полосы впереди верха), красная
+    через белую, по 2 клетки (клетка ~11 px листа). Дуга поперёк спины режется на ряды по клетке; в каждом ряду
+    полосы сдвинуты на клетку — отсюда ступени. Красные клетки выше белых — лесенка видна объёмом, не только цветом."""
+    Y0, Y1, C, NSEG = 794, 910, 11.0, 12
+
+    def prof(y):
+        """Сечение как на листе: плоский верх, скруглённый угол, отвесный бок; точки через равную длину дуги."""
+        t = min(1.0, max(0.0, (y - 820) / 80))
+        top, bot = 298 + 16 * t, 362 + 8 * t
+        path = [Vector(p) for p in ((0, top), (42, top + 1), (57, top + 6), (66, top + 17), (69, bot))]
+        lens = [(q - p).length for p, q in zip(path, path[1:])]
+        out, total = [], sum(lens)
+        for i in range(NSEG + 1):
+            d, k = total * i / NSEG, 0
+            while k < len(lens) - 1 and d > lens[k]:
+                d -= lens[k]
+                k += 1
+            q = path[k].lerp(path[k + 1], min(1.0, d / lens[k]))
+            out.append((q.x, q.y))
+        return out
+    nk = int((Y1 - Y0) // C) + 1
     for side in (1, -1):
         for j in range(NSEG):
-            def prof(y):
-                t = min(1.0, max(0.0, (y - 820) / 80))
-                top, bot = 292 + 24 * t, 345 + 14 * t
-                return [(71 * math.sin(math.radians(90 * i / NSEG)), top + (bot - top) * (1 - math.cos(math.radians(90 * i / NSEG)))) for i in range(NSEG + 1)]
-            mid = (prof(850)[j][1] + prof(850)[j + 1][1]) / 2
-            top = prof(850)[0][1]
-            sh = -SL * (mid - top)
-            th = TH + 0.6 * (j % 2) - 2.0 * (j == 0)
             if j == 0 and side < 0:
-                continue  # верхний отрезок — один через хребет
-            for k in range(-6, 12):
-                f0, f1 = Y0 + 0.37 * j + 0.15 * (side < 0), Y1 - 0.37 * j - 0.15 * (side < 0)  # стенки отрезков не в одной плоскости
-                ya, yb = max(f0, Y0 + k * W + sh + 0.18), min(f1, Y0 + (k + 1) * W + sh - 0.18)
+                continue  # верхний ряд — один через хребет
+            f0, f1 = Y0 + 0.37 * j + 0.15 * (side < 0), Y1 - 0.37 * j - 0.15 * (side < 0)  # торцы рядов не в одной плоскости
+            runs, k = [], 0
+            while k < nk:
+                red = ((k + j) // 2) % 2 == 0
+                k1 = k + 1
+                while k1 < nk and (((k1 + j) // 2) % 2 == 0) == red:
+                    k1 += 1
+                runs.append((k, k1, red))
+                k = k1
+            for k0, k1, red in runs:
+                ya, yb = max(f0, Y0 + k0 * C + 0.2), min(f1, Y0 + k1 * C - 0.2)
                 if yb - ya < 2.5:
                     continue
+                th = (11.5 if red else 9.0) - 2.0 * (j == 0)
                 pts = []
                 for y in (ya, yb):
                     pr = prof(y)
                     (xa, za), (xb, zb) = pr[j], pr[j + 1]
-                    n = Vector((zb - za, -(xb - xa)))  # наружу от спины: строка растёт вниз
+                    n = Vector((zb - za, -(xb - xa)))
                     n = n.normalized() if n.length else Vector((0, -1))
                     if n.dot(Vector(((xa + xb) / 2, (za + zb) / 2 - 400))) < 0:
                         n = -n
@@ -270,7 +320,7 @@ def saddle(a):
                             pts.append((side * (x + n.x * d), y, z + n.y * d))
                             if j == 0:
                                 pts.append((-side * (x + n.x * d), y, z + n.y * d))
-                H(a, "red" if k % 2 == 0 else "wht", pts)
+                H(a, "red" if red else "wht", pts)
 
 
 CREST = (  # основание (столбец, строка), конец (столбец, строка), радиус — гребень по середине спины
@@ -306,14 +356,14 @@ def head(a):
     M(a, "faceL", sec(702, (14, 326), (40, 330), (44, 338), (14, 340)) + sec(720, (14, 318), (46, 322), (52, 340), (14, 342)))  # лоб над глазами
     M(a, "face", sec(656, (7, 364), (12, 368), (12, 373)) + sec(714, (8, 326), (13, 334), (13, 376)))  # переносица
     M(a, "face", sec(650, (22, 370), (29, 378), (30, 404), (24, 412)) + sec(712, (32, 368), (48, 374), (56, 396), (42, 414)))  # пятачок-рыло
-    M(a, "snout", [(x, y, z) for y in (644, 652) for x, z in ((0, 369), (23, 369), (31, 377.4), (31, 402.6), (23, 410.6), (0, 410.6))])
+    M(a, "snout", [(x, y, z) for y in (644, 662) for x, z in ((0, 368), (23, 368), (32, 377), (32, 403), (23, 412.6), (0, 412.6))])
     for _, s in SIDES:
-        H(a, "nostril", [(x, y, z) for x, z in ((10, 388), (16, 388), (18, 392), (17, 399), (10, 399), (8.4, 394)) for y in (642.8, 647)], s)
+        H(a, "nostril", [(x, y, z) for x, z in ((7, 383), (17, 383), (20, 389), (18, 399), (8, 399), (5.6, 391)) for y in (642.8, 647)], s)
         cheek(a, s)
         ear(a, s)
         face(a, s)
         tusk(a, s)
-    shard(a, "cry", (0, 724, 330), (0, 716, 252), 15)  # большой кристалл на лбу
+    shard(a, "cry", (0, 724, 330), (0, 716, 259), 15)  # большой кристалл на лбу: верх после HEAD_K — строка 252, как на листе
     shard(a, "cryD", (0, 746, 322), (0, 752, 268), 11, light=None)
     mouth(a)
 
@@ -323,7 +373,7 @@ def cheek(a, s):
     H(a, "faceL", [(x, y, z) for x, z in ((32, 377), (48, 374.6), (50, 382), (36, 386)) for y in (704, 709)], s)
     for key, o, t, h in (("face", (52, 728, 362), (70, 784, 356), 18), ("faceL", (55, 726, 378), (76, 790, 380), 18), ("face", (53, 726, 393), (70, 782, 402), 17),
                          ("faceD", (47, 720, 405), (62, 768, 418), 14)):
-        leaf(a, key, o, t, h, 10, s, (0.8, -0.6, 0))
+        leaf(a, key, o, t, h, 17, s, (0.8, -0.6, 0), tip=0.34)  # толстые клоки, как гранёная шерсть листа, а не пластинки
 
 
 def ear(a, s):
@@ -356,7 +406,7 @@ def face(a, s):
     if STERN:
         plate("socket", [(15, 364), (19, 353), (32, 347), (41, 347), (44, 356), (40, 366), (30, 370), (20, 370)], -4, 0.9)
         plate("eyeW", [(18, 363), (22, 355), (32, 350.4), (40, 350.6), (42, 356), (38, 364), (30, 367.6), (22, 367.6)], 0, 1.7)
-        look(28.6, 359.6, 6.4, 6.4, 0.4, 1.15)
+        look(28.6, 359.6, 6.4, 6.4, 0.4, 1.22)
         # бровь: толстая плита клином к переносице
         H(a, "brow", [eye_pt(x, z, d) for x, z in ((6, 350), (9, 360), (18, 361), (44, 348), (52, 341), (49, 331), (28, 337)) for d in (-9, 5.6)] +
           [eye_pt(x, z, 8.4) for x, z in ((9, 352), (14, 358), (44, 345), (48, 334), (28, 340))], s)
@@ -404,35 +454,68 @@ def mouth(a):
 
 
 # ── ноги ──────────────────────────────────────────────────────────────────────────────────────────────────────
-def hoof(a, prof, tip, xs, s):
-    """Копыто: два пальца с щелью, светлые концы спереди."""
+def seg(p0, p1, w0, w1, t0=0.0, t1=1.0):
+    """Четырёхугольник вида сбоку вдоль отрезка p0 → p1 (столбец, строка): ширина w0 у p0, w1 у p1; t0…t1 — часть отрезка."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = (p1 - p0).normalized()
+    n = Vector((-d.y, d.x))
+    q0, q1 = p0.lerp(p1, t0), p0.lerp(p1, t1)
+    wa, wb = w0 + (w1 - w0) * t0, w0 + (w1 - w0) * t1
+    return [tuple(q0 - n * wa / 2), tuple(q1 - n * wb / 2), tuple(q1 + n * wb / 2), tuple(q0 + n * wa / 2)]
+
+
+def band(a, p0, p1, w0, w1, t0, t1, x0, x1, s):
+    """Браслет поперёк ноги: красная полоса, серые канты, пирамидки спереди и снаружи."""
+    P(a, "red", seg(p0, p1, w0 + 5, w1 + 5, t0 + 0.035, t1 - 0.035), x0 - 2.6, x1 + 2.6, s)
+    for e, (ta, tb) in enumerate(((t0, t0 + 0.05), (t1 - 0.05, t1))):
+        P(a, "rim", seg(p0, p1, w0 + 7.6, w1 + 7.6, ta, tb), x0 - 3.9 + 0.5 * e, x1 + 3.9 - 0.5 * e, s)
+    c = Vector(p0).lerp(Vector(p1), (t0 + t1) / 2)
+    d = (Vector(p1) - Vector(p0)).normalized()
+    n = Vector((-d.y, d.x))
+    if n.x > 0:
+        n = -n  # вперёд (к морде: столбец меньше)
+    w = (w0 + w1) / 2 / 2 + 2.5
+    f = c + n * w
+    xc = (x0 + x1) / 2
+    H(a, "stud", [(xc + i * 5, f.x + d.x * j * 5 - n.x, f.y + d.y * j * 5 - n.y) for i in (-1, 1) for j in (-1, 1)] + [(xc, f.x + n.x * 6, f.y + n.y * 6)], s)
+    H(a, "stud", [(x1 + 2, c.x + d.x * j * 5 + n.x * i * 5, c.y + d.y * j * 5 + n.y * i * 5) for i in (-1, 1) for j in (-1, 1)] + [(x1 + 9, c.x, c.y)], s)
+
+
+def hoof(a, y_back, y_tip, xs, s):
+    """Копыто: два пальца с щелью, носок вперёд и вниз; светлый серый край подошвы спереди."""
     for x0, x1 in xs:
-        P(a, "hoof", prof, x0, x1, s, 0.97)
-        P(a, "hoofL", tip, x0 + 1, x1 - 1, s)
+        P(a, "hoof", [(y_back, 518), (y_back - 18, 518), (y_tip + 8, 530), (y_tip, 548), (y_back + 2, 548)], x0, x1, s, 0.97)
+        P(a, "hoofL", [(y_tip + 3, 538), (y_tip + 14, 535), (y_tip + 13, 547.6), (y_tip - 1, 547.6)], x0 + 1, x1 - 1, s)
+
+
+# Ноги по листу сбоку: передняя — плечо под наплечником, локоть назад (845, 462), предплечье вперёд-вниз, копыто
+# впереди (носок 760); задняя — бедро под набедренником, голень вперёд-вниз, копыто под брюхом (носок 912).
+FL = ((846, 456), (812, 512))  # локоть → запястье
+HL = ((984, 462), (952, 512))  # колено → скакательный
 
 
 def legs(a):
     for t, s in SIDES:
         a.group = "UpperF" + t
-        P(a, "fur", [(794, 382), (836, 370), (870, 386), (870, 440), (858, 464), (808, 464), (796, 440)], 44, 92, s, 0.9)
+        P(a, "fur", [(794, 382), (836, 370), (870, 386), (872, 440), (862, 470), (826, 470), (798, 440)], 44, 92, s, 0.9)
         plate(a, 830, 408, 33, 36, 88, s)
         a.group = "LowerF" + t
-        P(a, "furD", [(806, 456), (858, 456), (854, 516), (808, 516)], 48, 94, s, 0.96)
-        H(a, "glow", [(x, y, z) for x in (58, 84) for y in (802, 808) for z in (457, 471)], s)
-        cuff(a, 803, 859, 480, 512, 46, 96, s)
+        P(a, "furD", seg(*FL, 46, 40, -0.12, 1.06), 48, 91, s, 0.96)
+        H(a, "glow", [(x, y, z) for x in (58, 82) for y, z in seg(*FL, 46.6, 40.6, 0.02, 0.2)], s)
+        band(a, *FL, 46, 40, 0.5, 0.86, 46, 94, s)
         a.group = "FootF" + t
-        P(a, "furD", [(806, 511), (856, 511), (858, 530), (806, 530)], 49, 93, s, 0.96)
-        hoof(a, [(800, 522), (858, 522), (862, 548), (790, 548), (788, 538)], [(785, 537), (800, 532), (800, 547.6), (784, 547.6)], ((42, 68.5), (71.5, 98)), s)
+        P(a, "furD", seg(FL[1], (800, 528), 40, 38, -0.2, 1.0), 49, 90, s, 0.96)
+        hoof(a, 818, 762, ((44, 68.5), (71.5, 96)), s)
 
         a.group = "ThighB" + t
-        P(a, "fur", [(930, 376), (972, 366), (1000, 388), (1002, 436), (988, 468), (952, 470), (932, 440)], 8, 54, s, 0.92)
+        P(a, "fur", [(930, 376), (972, 366), (1000, 388), (1002, 436), (990, 470), (952, 470), (932, 440)], 8, 54, s, 0.92)
         plate(a, 966, 422, 28, 40, 52, s)
         a.group = "ShinB" + t
-        P(a, "furD", [(954, 462), (998, 462), (1014, 488), (1018, 516), (976, 516), (964, 490)], 12, 50, s, 0.96)
-        cuff(a, 973, 1023, 490, 517, 10, 52, s)
+        P(a, "furD", seg(*HL, 42, 38, -0.12, 1.06), 12, 50, s, 0.96)
+        band(a, *HL, 42, 38, 0.46, 0.84, 10, 52, s)
         a.group = "FootB" + t
-        P(a, "furD", [(974, 514), (1020, 514), (1022, 530), (972, 530)], 13, 49, s, 0.96)
-        hoof(a, [(970, 522), (1022, 522), (1024, 548), (956, 548), (954, 538)], [(951, 537), (966, 532), (966, 547.6), (950, 547.6)], ((8, 29.5), (32.5, 54)), s)
+        P(a, "furD", seg(HL[1], (944, 528), 38, 36, -0.2, 1.0), 13, 49, s, 0.96)
+        hoof(a, 966, 912, ((9, 29.5), (32.5, 53)), s)
 
 
 # ── хвост ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -448,25 +531,33 @@ def tail(a):
 
 # ── для запекания (d107_boss_export.py) ───────────────────────────────────────────────────────────────────────
 G = HEAD_OFF = Matrix()
+
+
+def hk(v):
+    """Точка головы после увеличения (HEAD_K вокруг шеи)."""
+    c = V(*HEAD_P)
+    return c + (v - c) * HEAD_K
+
+
 META = {"id": "Z5PeppermintBoar", "en": "Peppermint Boar", "ru": "Леденцовый вепрь"}
-RIG = {"Body": (V(0, 900, 400), "Root", "body", "spine"), "Head": (V(0, 772, 370), "Body", "head", "neck"), "Jaw": (V(0, 722, 414), "Head", "head", "jaw"),
+RIG = {"Body": (V(0, 900, 400), "Root", "body", "spine"), "Head": (V(0, 772, 370), "Body", "head", "neck"), "Jaw": (hk(V(0, 722, 414)), "Head", "head", "jaw"),
        "Tail": (V(0, 996, 396), "Body", "tail", "tail"), "TailCap": (V(0, 1056, 392), "Tail", "sway", None)}
 BEND = {}
 for _t, _s in SIDES:
     RIG["UpperF" + _t] = (V(_s * 70, 830, 400), "Body", "leg", "hip")
-    RIG["LowerF" + _t] = (V(_s * 72, 832, 458), "UpperF" + _t, "leg", "knee")
-    RIG["FootF" + _t] = (V(_s * 72, 830, 513), "LowerF" + _t, "leg", "ankle")
+    RIG["LowerF" + _t] = (V(_s * 70, 846, 456), "UpperF" + _t, "leg", "knee")
+    RIG["FootF" + _t] = (V(_s * 70, 812, 512), "LowerF" + _t, "leg", "ankle")
     RIG["ThighB" + _t] = (V(_s * 32, 966, 410), "Body", "leg", "hip")
-    RIG["ShinB" + _t] = (V(_s * 32, 984, 466), "ThighB" + _t, "leg", "knee")
-    RIG["FootB" + _t] = (V(_s * 32, 1000, 515), "ShinB" + _t, "leg", "ankle")
+    RIG["ShinB" + _t] = (V(_s * 31, 984, 462), "ThighB" + _t, "leg", "knee")
+    RIG["FootB" + _t] = (V(_s * 31, 952, 512), "ShinB" + _t, "leg", "ankle")
     BEND["LowerF" + _t], BEND["ShinB" + _t] = "back", "forward"
 RIG = {k: (Vector((c[0].x * wide(k), c[0].y, c[0].z)), *c[1:]) for k, c in RIG.items()}
-EYES = [V(_s * 29, 704, 359) for _, _s in SIDES]
+EYES = [hk(V(_s * 29, 704, 359)) for _, _s in SIDES]
 GLOW = ("iris", "cry", "cryL", "cryD", "glow", "gem", "gemL", "zig")
 EMIT = {"iris": 0.5, "cry": 0.3, "cryL": 0.45, "cryD": 0.25, "glow": 0.5, "gem": 0.4, "gemL": 0.5, "zig": 0.55}
 FACE = ("eyeW", "iris", "pupil", "glint", "socket", "fang", "mouth", "tongue", "lip", "nostril")
 SHARP = ()
-ROUGH = 0.8  # тело матовое
+ROUGH = 0.55  # леденец и гладкая шерсть: лёгкий блеск, как на листе
 
 
 def build():
@@ -484,7 +575,7 @@ def views(prev, obj, out):
     only, shot = os.environ.get("D107_VIEWS"), prev.shot  # D107_VIEWS=front,face_q34 — только эти кадры
     if only:
         prev.shot = lambda path, *r: shot(path, *r) if os.path.basename(path)[:-4] in only.split(",") else path
-    KIT.views(prev, out, V(0, 872, 400), 6.4, V(0, 706, 362), 4.6)
+    KIT.views(prev, out, V(0, 872, 400), 6.4, hk(V(0, 706, 362)), 4.6 * HEAD_K)
 
 
 if __name__ == "__main__":
