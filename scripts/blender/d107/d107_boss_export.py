@@ -280,7 +280,7 @@ def run(jobs, timeout=600, script="d107_boss_export.py"):
         except subprocess.TimeoutExpired:
             p.kill()
             text = "таймаут"
-        ok = [ln for ln in text.splitlines() if ln.startswith(("D107_EXPORT_OK", "D107_PREVIEW_OK", "D107_MOSS_OK"))]
+        ok = [ln for ln in text.splitlines() if ln.startswith(("D107_EXPORT_OK", "D107_PREVIEW_OK", "D107_MOSS_OK", "D107_SPLIT_OK"))]
         print(ok[-1] if ok else "\n".join(text.splitlines()[-25:]) + f"\nFAIL {' '.join(args)}")
         bad += not ok
     if bad:
@@ -334,6 +334,8 @@ def main():
         run([(["bake", slug, m], {**env, "KIRIN_MOOD": m, "D107_MOOD": m}) for m in ("kind", "stern")])
         if slug == "z3_crab_boss":  # мох неровными пятнами дописывается в готовую карту цвета
             run([([m], {**env, "D107_MOOD": m}) for m in ("kind", "stern")], script="d107_crab_moss.py")
+        if slug == "z1_amphisbaena_boss":  # тело — на 4 части для змеиной волны, карты те же
+            run([([m], {**env, "D107_MOOD": m}) for m in ("kind", "stern")], script="d107_amphis_split.py")
         if slug == "z1_dragonfly_boss":  # квадраты на крыльях: без них белая пластина выгорает в зоне 1
             subprocess.run([sys.executable, os.path.join(HERE, "d107_wing_map.py"), "color"], check=True, timeout=200)
     if what in ("all", "gold"):

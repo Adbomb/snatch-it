@@ -10,6 +10,9 @@
  "order": [
   "Root",
   "Body",
+  "Coil1",
+  "Coil2",
+  "Coil3",
   "Neck",
   "Neck2",
   "Head",
@@ -35,14 +38,14 @@
     -1.0674
    ],
    "center": [
-    0.2139,
-    0.1367,
-    0.3002
+    -1.0709,
+    0.0857,
+    1.0931
    ],
    "size": [
-    3.9418,
-    1.339,
-    3.5483
+    1.3723,
+    1.2359,
+    1.9625
    ],
    "role": "body",
    "pivot_from": "z1_amphisbaena_boss",
@@ -52,6 +55,84 @@
     15
    ],
    "mesh": "Art_Z1GlowringAmphisbaenaStern_Body"
+  },
+  "Coil1": {
+   "parent": "Body",
+   "role": "coil",
+   "pivot_from": "z1_amphisbaena_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1GlowringAmphisbaenaStern_Coil1",
+   "pivot": [
+    -0.9178,
+    0.4884,
+    -0.7843
+   ],
+   "center": [
+    0.4404,
+    0.0567,
+    -0.7685
+   ],
+   "size": [
+    1.9491,
+    1.1858,
+    1.9119
+   ]
+  },
+  "Coil2": {
+   "parent": "Coil1",
+   "role": "coil",
+   "pivot_from": "z1_amphisbaena_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1GlowringAmphisbaenaStern_Coil2",
+   "pivot": [
+    0.2567,
+    0.4773,
+    -1.9769
+   ],
+   "center": [
+    0.9099,
+    0.0603,
+    0.3201
+   ],
+   "size": [
+    2.0364,
+    1.1863,
+    1.7689
+   ]
+  },
+  "Coil3": {
+   "parent": "Coil2",
+   "role": "coil",
+   "pivot_from": "z1_amphisbaena_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z1GlowringAmphisbaenaStern_Coil3",
+   "pivot": [
+    1.6692,
+    0.4773,
+    -0.8974
+   ],
+   "center": [
+    -0.7037,
+    0.1428,
+    0.1416
+   ],
+   "size": [
+    2.3802,
+    1.3268,
+    1.8646
+   ]
   },
   "Neck": {
    "parent": "Body",
@@ -80,7 +161,7 @@
    "mesh": "Art_Z1GlowringAmphisbaenaStern_Neck"
   },
   "Neck2": {
-   "parent": "Body",
+   "parent": "Coil3",
    "pivot": [
     0.3905,
     0.8244,
@@ -198,9 +279,12 @@
  },
  "height": 5.0,
  "tris": {
-  "total": 6365,
+  "total": 6401,
   "by_part": {
-   "Body": 2483,
+   "Body": 555,
+   "Coil1": 603,
+   "Coil2": 596,
+   "Coil3": 765,
    "Neck": 1516,
    "Neck2": 764,
    "Head": 795,
@@ -231,5 +315,6 @@
  },
  "warnings": [],
  "face": "stern",
- "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)",
+ "split_by": "scripts/blender/d107/d107_amphis_split.py"
 }

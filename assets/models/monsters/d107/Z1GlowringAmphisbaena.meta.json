@@ -3,7 +3,7 @@
  "slug": "z1_amphisbaena_boss",
  "face": "kind",
  "made_by": "scripts/blender/d107/d107_boss_export.py",
- "tris": 6472,
+ "tris": 6500,
  "budget": 6500,
  "scale": 0.82649,
  "height": 5.0,
@@ -26,11 +26,15 @@
  ],
  "parts": [
   "Body",
+  "Coil1",
+  "Coil2",
+  "Coil3",
   "Neck",
   "Neck2",
   "Head",
   "Head2"
  ],
  "warnings": [],
- "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)",
+ "split_by": "scripts/blender/d107/d107_amphis_split.py"
 }

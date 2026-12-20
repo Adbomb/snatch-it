@@ -56,6 +56,7 @@ tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
 tex.image = color
 mat.node_tree.links.new(tex.outputs[0], bsdf.inputs["Base Color"])
 bsdf.inputs["Roughness"].default_value = 0.9
+mat.use_backface_culling = True  # как в игре: дыра видна насквозь
 for o in meshes.values():
     o.data.materials.clear()
     o.data.materials.append(mat)
@@ -94,7 +95,8 @@ for shot in SHOTS:
     clip, view, count = shot.split(":")
     frames = anim["clips"][clip]["frames"]
     target = Vector((0, 0, H * 0.55))
-    eye = Vector((20, 0, H * 0.55 + 1.2)) if view == "side" else Vector((11, -16, H * 0.55 + 5))
+    eye = {"side": Vector((20, 0, H * 0.55 + 1.2)), "left": Vector((-20, 0, H * 0.55 + 1.2)), "top": Vector((0.01, 0.02, 30)),
+           "low": Vector((-14, 12, 0.6)), "front": Vector((0, -20, H * 0.55 + 1.2))}.get(view, Vector((11, -16, H * 0.55 + 5)))
     cam.location = eye
     cam.rotation_euler = (target - eye).to_track_quat("-Z", "Y").to_euler()
     row_px = []
@@ -122,7 +124,7 @@ for shot in SHOTS:
     sheet = np.concatenate(rows[::-1], 0)
     out = bpy.data.images.new("out", sheet.shape[1], sheet.shape[0])
     out.pixels.foreach_set(sheet.astype(np.float32).ravel())
-    out.filepath_raw = os.path.join(OUT, f"{ID}_{clip}.png")
+    out.filepath_raw = os.path.join(OUT, f"{ID}_{clip}{'' if view in ('side', '34') else '_' + view}.png")
     out.file_format = "PNG"
     out.save()
     print("лист", out.filepath_raw)
