@@ -168,6 +168,95 @@ def _ring_material(name, code, z0, ring=None):
     return mat
 
 
+def _wood_material(name, code, w):
+    """Дерево (D107, листы с корой): доски вдоль оси w["axis"] — тёмные прерывистые швы со ступенчатым сдвигом, тон
+    каждой доски свой (± w["tone"]), поверх — мох пиксельными пятнами w["moss"] = [(центр, полуоси)] в координатах
+    модели цветом w["moss_color"]. Торцы (грань поперёк оси) светлее и без швов. Треугольников не тратит: всё в карте."""
+    mat = _flat_material(name, code)
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+
+    def vec(op, a, b=None, scale=None):
+        n = nt.nodes.new("ShaderNodeVectorMath")
+        n.operation = op
+        for i, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, tuple):
+                n.inputs[i].default_value = x
+            else:
+                nt.links.new(x, n.inputs[i])
+        if scale is not None:
+            nt.links.new(scale, n.inputs["Scale"])
+        return n.outputs["Value" if op in ("DOT_PRODUCT", "LENGTH", "DISTANCE") else "Vector"]
+
+    def noise(x, y, z):
+        c = nt.nodes.new("ShaderNodeCombineXYZ")
+        for i, v in enumerate((x, y, z)):
+            if isinstance(v, (int, float)):
+                c.inputs[i].default_value = v
+            else:
+                nt.links.new(v, c.inputs[i])
+        n = nt.nodes.new("ShaderNodeTexWhiteNoise")
+        n.noise_dimensions = "3D"
+        nt.links.new(c.outputs["Vector"], n.inputs["Vector"])
+        return n.outputs["Value"]
+
+    def mix(fac, a, b, kind="MIX"):
+        m = nt.nodes.new("ShaderNodeMixRGB")
+        m.blend_type = kind
+        for slot, v in (("Fac", fac), ("Color1", a), ("Color2", b)):
+            if isinstance(v, (int, float, tuple)):
+                m.inputs[slot].default_value = v
+            else:
+                nt.links.new(v, m.inputs[slot])
+        return m.outputs["Color"]
+
+    d = tuple(Vector(w.get("axis", (0, 0, 1))).normalized())
+    pos = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    nrm = nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"]
+    end = _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", nrm, d)), 0.8)
+    tu = vec("NORMALIZE", vec("CROSS_PRODUCT", d, nrm))
+    tv = vec("CROSS_PRODUCT", nrm, tu)
+    u, v = vec("DOT_PRODUCT", pos, tu), vec("DOT_PRODUCT", pos, tv)
+    side = _math(nt, "ROUND", _math(nt, "MULTIPLY", vec("DOT_PRODUCT", nrm, (0.83, 0.41, 0.0)), 3.0))
+    step, seg = w.get("step", 0.24), w.get("seg", 0.36)
+
+    def seams(st, sg, seed, width, keep):
+        """(номер доски, шов 0…1): сдвиг границы на каждом отрезке высоты, часть отрезков без шва."""
+        row = _math(nt, "FLOOR", _math(nt, "DIVIDE", _math(nt, "ADD", v, seed), sg))
+        q = _math(nt, "ADD", _math(nt, "DIVIDE", u, st), _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", noise(row, seed, side), 0.5), 0.34))
+        col = _math(nt, "FLOOR", q)
+        edge = _math(nt, "ROUND", q)
+        near = _math(nt, "LESS_THAN", _math(nt, "MULTIPLY", _math(nt, "ABSOLUTE", _math(nt, "SUBTRACT", q, edge)), st), width / 2)
+        on = _math(nt, "LESS_THAN", noise(edge, _math(nt, "FLOOR", _math(nt, "DIVIDE", row, 4.0)), _math(nt, "ADD", side, seed)), keep)
+        return col, _math(nt, "MULTIPLY", near, on)
+    col, big = seams(step, seg, 3.7, w.get("width", 0.022), 0.66)
+    _, fine = seams(step * 0.37, seg * 0.8, 9.1, 0.014, 0.25)
+    tone = _math(nt, "ADD", 1.0, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", noise(col, side, 1.0), 0.5), 2 * w.get("tone", 0.08)))
+    tone = _math(nt, "MULTIPLY", tone, _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", fine, 0.14)))
+    tone = _math(nt, "MULTIPLY", tone, _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", big, w.get("dark", 0.5))))
+    tone = _math(nt, "ADD", _math(nt, "MULTIPLY", tone, _math(nt, "SUBTRACT", 1.0, end)), _math(nt, "MULTIPLY", end, 1.14))
+    out = mix(1.0, (*lin(code), 1), tone, "MULTIPLY")
+    if w.get("moss"):
+        cell = w.get("cell", 0.085)
+        us, vs = (_math(nt, "ADD", _math(nt, "FLOOR", _math(nt, "DIVIDE", c, cell)), 0.5) for c in (u, v))
+        back = vec("ADD", vec("SCALE", tu, scale=_math(nt, "SUBTRACT", _math(nt, "MULTIPLY", us, cell), u)),
+                   vec("SCALE", tv, scale=_math(nt, "SUBTRACT", _math(nt, "MULTIPLY", vs, cell), v)))
+        snap = vec("ADD", pos, back)
+        reach = _math(nt, "ADD", 0.72, _math(nt, "MULTIPLY", noise(us, vs, side), 0.5))
+        mask = 0.0
+        for c, r in w["moss"]:
+            dist = vec("LENGTH", vec("DIVIDE", vec("SUBTRACT", snap, tuple(c)), tuple(r)))
+            hit = _math(nt, "LESS_THAN", dist, reach)
+            mask = hit if isinstance(mask, float) else _math(nt, "MAXIMUM", mask, hit)
+        shade = _math(nt, "ADD", 0.86, _math(nt, "MULTIPLY", _math(nt, "FLOOR", _math(nt, "MULTIPLY", noise(vs, us, side), 3.0)), 0.13))
+        out = mix(mask, out, mix(1.0, (*lin(w["moss_color"]), 1), shade, "MULTIPLY"))
+    nt.links.new(out, bsdf.inputs["Base Color"])
+    nt.links.new(out, bsdf.inputs["Emission Color"])
+    return mat
+
+
 def _image_material(name, path, window):
     """Изображение спереди (проекция по оси y) в окно (x0, x1, z0, z1): окно заполняется целиком, пропорции
     изображения сохраняются, лишнее обрезается поровну с двух сторон."""
@@ -464,7 +553,9 @@ class Art:
             if key in self.images:
                 mats.append(_image_material(f"{self.name}_{key}", *self.images[key]))
             else:
-                mats.append(_ring_material(f"{self.name}_{key}", code, self.ring_z0, self.key_rings.get(key, self.ring))
+                own = self.key_rings.get(key)
+                mats.append(_wood_material(f"{self.name}_{key}", code, own["wood"]) if own and "wood" in own
+                            else _ring_material(f"{self.name}_{key}", code, self.ring_z0, self.key_rings.get(key, self.ring))
                             if rings
                             else _flat_material(f"{self.name}_{key}", code))
         whole = bmesh.new()
