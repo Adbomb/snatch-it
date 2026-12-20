@@ -172,7 +172,10 @@ def _wood_material(name, code, w):
     """Кора (D107, листы с деревом): трещины — границы вытянутых вдоль оси w["axis"] ячеек Вороного на каждой
     грани, поэтому длинные и ломаные; у трещины светлая губа, тон каждой плахи свой (± w["tone"]), вдоль оси —
     тонкое волокно. w["step"] — ширина плахи в стадах, 0 — гладкое дерево без трещин. Поверх — мох пиксельными пятнами
-    w["moss"] = [(центр, полуоси)] в координатах модели цветом w["moss_color"]. Треугольников не тратит."""
+    w["moss"] = [(центр, полуоси)] в координатах модели цветом w["moss_color"]. Треугольников не тратит.
+    w["seams"] = [(нормаль, сдвиг, полуширина, [(нормаль, предел), …])] — щели, проведённые рукой (пальцы): плоскость
+    нормаль·p = сдвиг в координатах модели, тёмная линия, мягкая тень вокруг и светлая кромка со стороны нормали; рисуется
+    только там, где для всех пар нормаль·p < предел."""
     mat = _flat_material(name, code)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -249,6 +252,16 @@ def _wood_material(name, code, w):
         tone = add(1.0, mul(sub(here, 0.5), 2 * w.get("tone", 0.1)))
         tone = mul(tone, add(1.0, mul(lip, 0.22)))
         tone = mul(tone, sub(1.0, mul(crack, 1 - w.get("dark", 0.3))))
+    for n, c, half, where in w.get("seams", ()):
+        off = sub(vec("DOT_PRODUCT", pos, tuple(n)), c)
+        far = _math(nt, "ABSOLUTE", off)
+        flat = _math(nt, "LESS_THAN", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", nrm, tuple(n))), 0.8)  # не на грани вдоль щели
+        for m, top in where:
+            flat = mul(flat, _math(nt, "LESS_THAN", vec("DOT_PRODUCT", pos, tuple(m)), top))
+        line = mul(flat, _math(nt, "LESS_THAN", far, half))
+        soft = mul(flat, _math(nt, "MAXIMUM", sub(1.0, _math(nt, "DIVIDE", far, half * 5)), 0.0))
+        edge = mul(flat, mul(_math(nt, "GREATER_THAN", off, half), _math(nt, "LESS_THAN", off, half * 2.4)))
+        tone = mul(mul(tone, sub(1.0, mul(soft, 0.5))), mul(sub(1.0, mul(line, 0.72)), add(1.0, mul(edge, 0.75))))
     grain = nt.nodes.new("ShaderNodeTexNoise")
     grain.inputs["Scale"].default_value = 1.0
     grain.inputs["Detail"].default_value = 2.0

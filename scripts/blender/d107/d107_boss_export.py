@@ -2,7 +2,7 @@
 
 Что делает для модуля <slug> (ему нужны build(), cull(), META, RIG, BEND, EYES, GLOW, FACE, SHARP, G, HEAD_OFF):
 1. bake <kind|stern> (Blender, фон): стойка → карта цвета с окклюзией и нормали — art_style.bake, как у Сфинкса и Йети;
-   свечение — маска ключей GLOW; шероховатость 0.5 и металл 0 — как на утверждённых кадрах. Меш → части Art_<ID>_<Часть>
+   свечение — маска ключей GLOW; шероховатость 0.5 (у вида может быть своя — ROUGH) и металл 0 — как на утверждённых кадрах. Меш → части Art_<ID>_<Часть>
    с точками вращения, FBX + rig/colors/meta.json — тот же формат, что у d107_export.py (turnaround_export.write_parts).
 2. gold (Python): золотая карта Легендарного — рецепт scripts/make_gold_maps.py; лицо и свечение своего цвета (D100).
 3. preview <вид> (Blender): FBX + карты → кадры в том же свете и ракурсах, что у модели до запекания (views модуля);
@@ -125,7 +125,7 @@ def blender_bake(slug, mood):
     face = {i for i, m in enumerate(index) if keys[m] in mod.FACE}
     grey = lambda m: np.repeat(m[..., None], 3, 2).astype(np.float32)  # noqa: E731
     S._save_png(paths["emis"], grey(mask(obj, glow, S.TEX)))
-    S._save_png(paths["rough"], np.full((S.TEX, S.TEX, 3), 0.5, np.float32))
+    S._save_png(paths["rough"], np.full((S.TEX, S.TEX, 3), getattr(mod, "ROUGH", 0.5), np.float32))
     S._save_png(paths["metal"], np.zeros((S.TEX, S.TEX, 3), np.float32))
     if mood == "stern":  # что в золоте остаётся своего цвета
         os.makedirs(GOLD, exist_ok=True)
