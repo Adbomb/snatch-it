@@ -7,7 +7,8 @@ scripts/studio/d107_preview.luau (EditableMesh + EditableImage, только в 
 python scripts/blender/d107/d107_studio_fixture.py --clean. Удаляются только файлы: пустые папки остаются, потому что
 Rojo 7.7.1 падает на удалении папки в src, и плагин Studio отключается (2026-12-18, дважды; BUGS.md).
 Запуск: python scripts/blender/d107/d107_studio_fixture.py [--size 1024] <ID> [<ID> …]
-  <ID>:gold — золотая карта; draft:<slug>:<kind|stern> — модель до запекания (цвета без колец и теней).
+  <ID>:gold — золотая карта; draft:<slug>:<kind|stern> — модель до запекания (цвета без колец и теней);
+  paint:<slug>:<kind|stern> — то же с пробной краской: рисунок и тени запекаются во временную папку, assets не трогает.
 Зависит от: Blender (d107_render.BLENDER), Pillow.
 """
 
@@ -61,8 +62,9 @@ def blender_dump(uid, path):
         json.dump({"v": verts, "t": tris}, f)
 
 
-def draft_dump(slug, path):
-    """Модель из скрипта вида без запекания: цвет каждой краски — клетка палитры 8 × 8."""
+def draft_dump(slug, path, paint=False):
+    """Модель из скрипта вида без запекания: цвет каждой краски — клетка палитры 8 × 8; paint — развёртка и пробная карта
+    цвета рядом с path."""
     import importlib
 
     import bpy
@@ -76,16 +78,23 @@ def draft_dump(slug, path):
     obj = a.build(col)
     mod.cull(obj, a)
     me, keys = obj.data, list(a.colors)
+    index = [p.material_index for p in me.polygons]
+    if paint:
+        import art_style as S
+
+        S.bake(obj, a, os.path.dirname(path), "paint", ss=2, pack_margin=0.002, align=True, project_angle=66)
+        uvs = me.uv_layers.active.data
     me.calc_loop_triangles()
     low = min(v.co.z for v in me.vertices)
     verts, tris = [], []
     for t in me.loop_triangles:
-        n, m = t.normal, t.material_index
+        n, m = t.normal, index[t.polygon_index]
         row = []
-        for vi in t.vertices:
+        for vi, li in zip(t.vertices, t.loops):
             c = me.vertices[vi].co
+            u, v = (uvs[li].uv.x, 1 - uvs[li].uv.y) if paint else ((m % 8 + 0.5) / 8, (m // 8 + 0.5) / 8)
             row.append(len(verts))
-            verts.append((c.x, c.z - low, -c.y, n.x, n.z, -n.y, (m % 8 + 0.5) / 8, (m // 8 + 0.5) / 8))
+            verts.append((c.x, c.z - low, -c.y, n.x, n.z, -n.y, u, v))
         tris.append(row)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"v": verts, "t": tris, "colors": [a.colors[k][0] for k in keys]}, f)
@@ -109,7 +118,7 @@ def main():
     global SIZE
     if "--" in sys.argv:
         mode, uid, path = sys.argv[sys.argv.index("--") + 1:][:3]
-        (draft_dump if mode == "draft" else blender_dump)(uid, path)
+        blender_dump(uid, path) if mode == "baked" else draft_dump(uid, path, mode == "paint")
         return
     args = sys.argv[1:]
     if args == ["--clean"]:
@@ -123,7 +132,8 @@ def main():
     from PIL import Image
 
     for name in args:
-        draft = name.startswith("draft:")
+        paint = name.startswith("paint:")
+        draft = paint or name.startswith("draft:")
         slug, mood = (name.split(":")[1:] + ["kind"])[:2] if draft else ("", "")
         uid, _, gold = name.partition(":")
         folder = os.path.join(OUT, "D107_" + (f"{slug}_{mood}" if draft else name.replace(":", "_")))
@@ -131,13 +141,19 @@ def main():
         with tempfile.TemporaryDirectory() as tmpdir:  # не в src: Rojo следит за каждым файлом
             tmp = os.path.join(tmpdir, "mesh.json")
             subprocess.run([R.BLENDER, "--background", "--factory-startup", "--python", os.path.abspath(__file__), "--",
-                            "draft" if draft else "baked", slug or uid, tmp],
-                           check=True, stdout=subprocess.DEVNULL, timeout=120, env=dict(os.environ, D107_MOOD=mood or "kind"))
+                            "paint" if paint else "draft" if draft else "baked", slug or uid, tmp],
+                           check=True, stdout=subprocess.DEVNULL, timeout=600, env=dict(os.environ, D107_MOOD=mood or "kind"))
             with open(tmp, encoding="utf-8") as f:
                 m = json.load(f)
+            if paint:
+                size = SIZE
+                with Image.open(os.path.join(tmpdir, "paint_color.png")) as im:
+                    color = im.convert("RGB")
         vb = b"".join(struct.pack("<ffffffff", *v) for v in m["v"])
         tb = b"".join(struct.pack("<HHH", *t) for t in m["t"])
-        if draft:
+        if paint:
+            emis, normal = Image.new("L", (size, size)), None
+        elif draft:
             size, color = 128, Image.new("RGB", (128, 128))
             for i, code in enumerate(m["colors"]):
                 color.paste("#" + code, (i % 8 * 16, i // 8 * 16, i % 8 * 16 + 16, i // 8 * 16 + 16))

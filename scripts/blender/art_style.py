@@ -169,9 +169,10 @@ def _ring_material(name, code, z0, ring=None):
 
 
 def _wood_material(name, code, w):
-    """Дерево (D107, листы с корой): доски вдоль оси w["axis"] — тёмные прерывистые швы со ступенчатым сдвигом, тон
-    каждой доски свой (± w["tone"]), поверх — мох пиксельными пятнами w["moss"] = [(центр, полуоси)] в координатах
-    модели цветом w["moss_color"]. Торцы (грань поперёк оси) светлее и без швов. Треугольников не тратит: всё в карте."""
+    """Кора (D107, листы с деревом): трещины — границы вытянутых вдоль оси w["axis"] ячеек Вороного на каждой
+    грани, поэтому длинные и ломаные; у трещины светлая губа, тон каждой плахи свой (± w["tone"]), вдоль оси —
+    тонкое волокно. w["step"] — ширина плахи в стадах, 0 — гладкое дерево без трещин. Поверх — мох пиксельными пятнами
+    w["moss"] = [(центр, полуоси)] в координатах модели цветом w["moss_color"]. Треугольников не тратит."""
     mat = _flat_material(name, code)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -190,17 +191,70 @@ def _wood_material(name, code, w):
             nt.links.new(scale, n.inputs["Scale"])
         return n.outputs["Value" if op in ("DOT_PRODUCT", "LENGTH", "DISTANCE") else "Vector"]
 
-    def noise(x, y, z):
+    def comb(*xs):
         c = nt.nodes.new("ShaderNodeCombineXYZ")
-        for i, v in enumerate((x, y, z)):
+        for i, v in enumerate(xs):
             if isinstance(v, (int, float)):
                 c.inputs[i].default_value = v
             else:
                 nt.links.new(v, c.inputs[i])
+        return c.outputs["Vector"]
+
+    def white(x, y, z):
         n = nt.nodes.new("ShaderNodeTexWhiteNoise")
         n.noise_dimensions = "3D"
-        nt.links.new(c.outputs["Vector"], n.inputs["Vector"])
+        nt.links.new(comb(x, y, z), n.inputs["Vector"])
         return n.outputs["Value"]
+
+    def sub(a, b):
+        return _math(nt, "SUBTRACT", a, b)
+
+    def mul(a, b):
+        return _math(nt, "MULTIPLY", a, b)
+
+    def add(a, b):
+        return _math(nt, "ADD", a, b)
+
+    d = Vector(w.get("axis", (0, 0, 1))).normalized()
+    e1 = d.cross(Vector((0, 1, 0)) if abs(d.y) < 0.9 else Vector((1, 0, 0))).normalized()
+    e2 = d.cross(e1)
+    pos = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    nrm = nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"]
+    end = _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", nrm, tuple(d))), 0.82)
+    a1, a2, av = (vec("DOT_PRODUCT", pos, tuple(q)) for q in (e1, e2, d))
+    tu = vec("NORMALIZE", vec("CROSS_PRODUCT", tuple(d), nrm))  # поперёк волокна по грани
+    turn = mul(_math(nt, "ROUND", mul(vec("DOT_PRODUCT", nrm, (0.83, 0.41, 0.3)), 4.0)), 7.3)  # у граней разный узор
+    seed = add(w.get("seed", 0.0), turn)
+    tone = 1.0
+    step = w.get("step", 0.26)
+    if step:
+        across, along = _math(nt, "DIVIDE", vec("DOT_PRODUCT", pos, tu), step), add(_math(nt, "DIVIDE", av, step * w.get("long", 9.0)), seed)
+
+        def plank(off):
+            """Случайное число плахи в точке, сдвинутой поперёк волокна на off стадов."""
+            v = nt.nodes.new("ShaderNodeTexVoronoi")
+            v.voronoi_dimensions, v.feature = "2D", "F1"
+            v.inputs["Scale"].default_value, v.inputs["Randomness"].default_value = 1.0, 0.85
+            nt.links.new(comb(add(add(across, off / step), seed), along, 0.0), v.inputs["Vector"])
+            sep = nt.nodes.new("ShaderNodeSeparateColor")
+            nt.links.new(v.outputs["Color"], sep.inputs[0])
+            return sep.outputs[0]
+
+        def differ(a, b):
+            return _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", sub(a, b)), 0.001)
+        half = w.get("width", 0.022) / 2
+        here, right = plank(0.0), plank(half)
+        crack = differ(plank(-half), right)  # слева и справа разные плахи — трещина постоянной ширины
+        lip = mul(differ(right, plank(half * 3.4)), sub(1.0, crack))
+        tone = add(1.0, mul(sub(here, 0.5), 2 * w.get("tone", 0.1)))
+        tone = mul(tone, add(1.0, mul(lip, 0.22)))
+        tone = mul(tone, sub(1.0, mul(crack, 1 - w.get("dark", 0.3))))
+    grain = nt.nodes.new("ShaderNodeTexNoise")
+    grain.inputs["Scale"].default_value = 1.0
+    grain.inputs["Detail"].default_value = 2.0
+    nt.links.new(comb(mul(a1, 16.0), mul(a2, 16.0), mul(av, 1.3)), grain.inputs["Vector"])
+    tone = mul(tone, add(1.0, mul(sub(grain.outputs[0], 0.5), 2 * w.get("grain", 0.16))))
+    tone = add(mul(tone, sub(1.0, end)), mul(end, 1.18))
 
     def mix(fac, a, b, kind="MIX"):
         m = nt.nodes.new("ShaderNodeMixRGB")
@@ -211,50 +265,69 @@ def _wood_material(name, code, w):
             else:
                 nt.links.new(v, m.inputs[slot])
         return m.outputs["Color"]
-
-    d = tuple(Vector(w.get("axis", (0, 0, 1))).normalized())
-    pos = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
-    nrm = nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"]
-    end = _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", nrm, d)), 0.8)
-    tu = vec("NORMALIZE", vec("CROSS_PRODUCT", d, nrm))
-    tv = vec("CROSS_PRODUCT", nrm, tu)
-    u, v = vec("DOT_PRODUCT", pos, tu), vec("DOT_PRODUCT", pos, tv)
-    side = _math(nt, "ROUND", _math(nt, "MULTIPLY", vec("DOT_PRODUCT", nrm, (0.83, 0.41, 0.0)), 3.0))
-    step, seg = w.get("step", 0.24), w.get("seg", 0.36)
-
-    def seams(st, sg, seed, width, keep):
-        """(номер доски, шов 0…1): сдвиг границы на каждом отрезке высоты, часть отрезков без шва."""
-        row = _math(nt, "FLOOR", _math(nt, "DIVIDE", _math(nt, "ADD", v, seed), sg))
-        q = _math(nt, "ADD", _math(nt, "DIVIDE", u, st), _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", noise(row, seed, side), 0.5), 0.34))
-        col = _math(nt, "FLOOR", q)
-        edge = _math(nt, "ROUND", q)
-        near = _math(nt, "LESS_THAN", _math(nt, "MULTIPLY", _math(nt, "ABSOLUTE", _math(nt, "SUBTRACT", q, edge)), st), width / 2)
-        on = _math(nt, "LESS_THAN", noise(edge, _math(nt, "FLOOR", _math(nt, "DIVIDE", row, 4.0)), _math(nt, "ADD", side, seed)), keep)
-        return col, _math(nt, "MULTIPLY", near, on)
-    col, big = seams(step, seg, 3.7, w.get("width", 0.022), 0.66)
-    _, fine = seams(step * 0.37, seg * 0.8, 9.1, 0.014, 0.25)
-    tone = _math(nt, "ADD", 1.0, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", noise(col, side, 1.0), 0.5), 2 * w.get("tone", 0.08)))
-    tone = _math(nt, "MULTIPLY", tone, _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", fine, 0.14)))
-    tone = _math(nt, "MULTIPLY", tone, _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", big, w.get("dark", 0.5))))
-    tone = _math(nt, "ADD", _math(nt, "MULTIPLY", tone, _math(nt, "SUBTRACT", 1.0, end)), _math(nt, "MULTIPLY", end, 1.14))
     out = mix(1.0, (*lin(code), 1), tone, "MULTIPLY")
     if w.get("moss"):
+        tv = vec("CROSS_PRODUCT", nrm, tu)
+        u, v = vec("DOT_PRODUCT", pos, tu), vec("DOT_PRODUCT", pos, tv)
+        side = _math(nt, "ROUND", mul(vec("DOT_PRODUCT", nrm, (0.83, 0.41, 0.0)), 3.0))
         cell = w.get("cell", 0.085)
-        us, vs = (_math(nt, "ADD", _math(nt, "FLOOR", _math(nt, "DIVIDE", c, cell)), 0.5) for c in (u, v))
-        back = vec("ADD", vec("SCALE", tu, scale=_math(nt, "SUBTRACT", _math(nt, "MULTIPLY", us, cell), u)),
-                   vec("SCALE", tv, scale=_math(nt, "SUBTRACT", _math(nt, "MULTIPLY", vs, cell), v)))
+        us, vs = (add(_math(nt, "FLOOR", _math(nt, "DIVIDE", c, cell)), 0.5) for c in (u, v))
+        back = vec("ADD", vec("SCALE", tu, scale=sub(mul(us, cell), u)), vec("SCALE", tv, scale=sub(mul(vs, cell), v)))
         snap = vec("ADD", pos, back)
-        reach = _math(nt, "ADD", 0.72, _math(nt, "MULTIPLY", noise(us, vs, side), 0.5))
+        reach = add(0.72, mul(white(us, vs, side), 0.5))
         mask = 0.0
         for c, r in w["moss"]:
             dist = vec("LENGTH", vec("DIVIDE", vec("SUBTRACT", snap, tuple(c)), tuple(r)))
             hit = _math(nt, "LESS_THAN", dist, reach)
             mask = hit if isinstance(mask, float) else _math(nt, "MAXIMUM", mask, hit)
-        shade = _math(nt, "ADD", 0.86, _math(nt, "MULTIPLY", _math(nt, "FLOOR", _math(nt, "MULTIPLY", noise(vs, us, side), 3.0)), 0.13))
+        shade = add(0.84, mul(_math(nt, "FLOOR", mul(white(vs, us, side), 3.0)), 0.13))
         out = mix(mask, out, mix(1.0, (*lin(w["moss_color"]), 1), shade, "MULTIPLY"))
     nt.links.new(out, bsdf.inputs["Base Color"])
     nt.links.new(out, bsdf.inputs["Emission Color"])
     return mat
+
+
+def _paint_light(mat, f):
+    """Ручная подкраска поверх любого материала (Art.finish, по умолчанию выключена): густая тёплая тень в стыках и
+    углах (узел AO, f["reach"] — радиус в стадах) и светлая кромка на выпуклых рёбрах (узел Bevel, f["edge"] — ширина).
+    Работает в Cycles — и в кадре, и при запекании цвета; треугольников не тратит."""
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    base = bsdf.inputs["Base Color"]
+    src = base.links[0].from_socket if base.links else None
+    if src is None:
+        src = nt.nodes.new("ShaderNodeRGB").outputs[0]
+        src.default_value = base.default_value
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.only_local, ao.samples = True, 16
+    ao.inputs["Distance"].default_value = f.get("reach", 0.3)
+    open_ = _math(nt, "POWER", ao.outputs["AO"], f.get("power", 1.3))
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.samples = 8
+    bev.inputs["Radius"].default_value = f.get("edge", 0.028)
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(bev.outputs["Normal"], dot.inputs[0])
+    nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"], dot.inputs[1])
+    rim = _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, dot.outputs["Value"]), f.get("gain", 9.0))
+    rim = _math(nt, "MULTIPLY", _math(nt, "MINIMUM", _math(nt, "MAXIMUM", rim, 0.0), 1.0), _math(nt, "POWER", ao.outputs["AO"], 3.0))
+
+    def mix(fac, a, b, kind):
+        m = nt.nodes.new("ShaderNodeMixRGB")
+        m.blend_type = kind
+        for slot, v in (("Fac", fac), ("Color1", a), ("Color2", b)):
+            if isinstance(v, (int, float, tuple)):
+                m.inputs[slot].default_value = v
+            else:
+                nt.links.new(v, m.inputs[slot])
+        return m.outputs["Color"]
+    shade = mix(1.0, src, (*f.get("shadow", (0.2, 0.12, 0.1)), 1), "MULTIPLY")
+    out = mix(open_, shade, src, "MIX")
+    k = f.get("light", 1.5)
+    out = mix(_math(nt, "MULTIPLY", rim, f.get("rim", 0.75)), out, mix(1.0, src, (k, k, k, 1), "MULTIPLY"), "MIX")
+    bsdf.inputs["Roughness"].default_value, bsdf.inputs["Specular IOR Level"].default_value = 0.8, 0.12  # матовое, без белёсого блика
+    nt.links.new(out, base)
+    nt.links.new(out, bsdf.inputs["Emission Color"])
 
 
 def _image_material(name, path, window):
@@ -558,6 +631,10 @@ class Art:
                             else _ring_material(f"{self.name}_{key}", code, self.ring_z0, self.key_rings.get(key, self.ring))
                             if rings
                             else _flat_material(f"{self.name}_{key}", code))
+        finish = getattr(self, "finish", None)
+        for (key, _), mat in zip(self.colors.items(), mats) if finish else ():
+            if key not in finish.get("skip", ()):
+                _paint_light(mat, finish)
         whole = bmesh.new()
         owner = []  # номер детали у каждой грани итогового меша
         self.face_groups = []  # подвижная часть у каждой грани
@@ -776,8 +853,10 @@ def bake(obj, art, texdir, prefix, ss=1, pack_margin=0.004, margin_type=None, al
         bpy.data.images.remove(img)
         return _downsample(arr.reshape(size, size, 4)[::-1, :, :3], k, unit=kind == "normal")
 
-    color, ao, normal = run("color"), run("ao"), run("normal")
-    maps = {"color": to_srgb(color * (AO_MIX + (1 - AO_MIX) * ao[..., :1])), "normal": normal}
+    color, normal = run("color"), run("normal")
+    if not getattr(art, "finish", None):  # у красок с finish тени стыков уже в цвете — второй раз не темним
+        color = color * (AO_MIX + (1 - AO_MIX) * run("ao")[..., :1])
+    maps = {"color": to_srgb(color), "normal": normal}
     paths = {}
     for kind, arr in maps.items():
         paths[kind] = os.path.join(texdir, f"{prefix}_{kind}.png")
