@@ -186,6 +186,19 @@ function Env.Require(dotted: string)
 	return requireModule(proxy(string.split(dotted, ".")))
 end
 
+-- Свежие копии модулей (сколько путей — столько значений) — друг с другом общие, с прежними не связаны: проверить «что
+-- будет», поправив данные копии, и не испортить остальные проверки.
+function Env.Fresh(...: string)
+	local saved = cache
+	cache = {}
+	local out = {}
+	for _, dotted in { ... } do
+		table.insert(out, Env.Require(dotted))
+	end
+	cache = saved
+	return table.unpack(out)
+end
+
 -- Детали для World/FaceCheck из кирпичей ModelBuilder: у деталей Lune нет вычисляемого Position, поэтому — таблицы
 -- с теми полями, что читает проверка (IsA, Shape, Transparency, CFrame, Size, Position, Name, Parent).
 function Env.FakeRoot(groups: { { name: string, bricks: { any } } })

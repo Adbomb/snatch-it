@@ -732,6 +732,68 @@ do
 	end
 end
 
+print(
+	"· зона 4 после включения пня и волка (noDrop снят только в копии данных, в игре — нет)"
+)
+do
+	local FOUR = 4
+	local NEW = { "Z4StumpChomper", "Z4SporeWolf" }
+	local items, rules = Env.Fresh("ReplicatedStorage.Shared.Config.Items", "ReplicatedStorage.Shared.ThrowRules")
+	for _, id in NEW do
+		items[id].noDrop = nil
+	end
+	local biome, stage = ThrowRules.Biome(FOUR), ThrowRules.StageOf(FOUR)
+	-- средний доход особи зоны, монет в секунду: доли видов × шансы редкостей (Бум, середина зоны) × доход особи
+	local weights = ThrowRules.CreatureWeights(biome, ThrowRules.Luck(0.5, stage), "Boom", stage)
+	local function mean(r: any): number
+		local sum = 0
+		for _, item in r.Pool(FOUR) do
+			for i, rarity in Rarities.Order do
+				sum += item.weight * weights[i] * r.ItemIncome(item.id, rarity, stage)
+			end
+		end
+		return sum
+	end
+	local own, sumOwn, others = 0, 0, 0
+	for _, item in rules.Pool(FOUR) do
+		if items[item.id].stage == stage then
+			own += 1
+			sumOwn += item.weight
+			check(near(item.weight, 1 / 7, 1e-9), ("свой %s — %.1f %%"):format(item.id, item.weight * 100))
+		else
+			others += 1
+			check(near(item.weight, 1 / 21, 1e-9), ("чужой %s — %.1f %%"):format(item.id, item.weight * 100))
+		end
+	end
+	check(
+		own == 3 and others == 12 and near(sumOwn, 3 / 7, 1e-9),
+		"три своих — 42.9 %, двенадцать чужих"
+	)
+	local was, will = mean(ThrowRules), mean(rules)
+	check(near(was, will, 1e-9), ("средний доход зоны 4: %.4f → %.4f"):format(was, will))
+	for zone = 1, ThrowRules.Zones do
+		if zone ~= FOUR then
+			local a, b = ThrowRules.Pool(zone), rules.Pool(zone)
+			local same = #a == #b
+			for i, item in a do
+				same = same and b[i] ~= nil and b[i].id == item.id and near(b[i].weight, item.weight, 1e-9)
+			end
+			check(same, ("зона %d от включения не меняется"):format(zone))
+		end
+	end
+	print(
+		("  свои %d по %.1f %% (вместе %.1f %%), чужие %d по %.1f %%; средний доход %.2f → %.2f монет/мин"):format(
+			own,
+			sumOwn / own * 100,
+			sumOwn * 100,
+			others,
+			(1 - sumOwn) / others * 100,
+			was * 60,
+			will * 60
+		)
+	)
+end
+
 print("· доход ступени (D76 §3, D87 п.1)")
 do
 	local function common(b: number): number
