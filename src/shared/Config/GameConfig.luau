@@ -163,6 +163,9 @@ GameConfig.AssetLoad = {
 	CharacterWait = 10,
 	WatchInterval = 1,
 	QueueWatch = 90,
+	-- облик пойманной особи — до первого показа (World/MonsterWarm): копия размером Size стадов в Ahead стадах перед
+	-- камерой, в доле Low половины кадра ниже центра; Wait — сколько секунд ждать копию от сервера
+	Warm = { Size = 0.005, Ahead = 3, Low = 0.9, Wait = 3 },
 }
 
 -- Экран загрузки при входе (D104 п.8, ReplicatedFirst/LoadingScreen): не дольше MaxSeconds от старта клиента,

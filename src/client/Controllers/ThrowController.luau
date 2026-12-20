@@ -69,6 +69,8 @@ local D79 = {
 	-- мягкий свет у монстра, если зона броска тёмная (D110 п. 4)
 	MonsterLight = require(Client:WaitForChild("World"):WaitForChild("MonsterLight")),
 	light = nil :: any,
+	-- облик пойманной особи грузится, пока летит Ловибум: в первый показ монстр не серый
+	MonsterWarm = require(Client:WaitForChild("World"):WaitForChild("MonsterWarm")),
 	-- экран сцены по ступени: тон, края, лучи, вспышки с бюджетом, тряска, замедление и остановка кадра (шаг 4)
 	Grade = require(Client:WaitForChild("World"):WaitForChild("CaptureGrade")),
 	-- звук по меткам сцены (Sounds.Scene) вместо дорожек v5 первого акта (шаг 6)
@@ -1060,6 +1062,7 @@ local function restore()
 		D79.view = nil
 	end
 	D79.stopSteps()
+	D79.MonsterWarm.Stop()
 	D79.sight, D79.arriveSign = nil, 1
 	ThrowHud.Fade(0)
 	if monster then
@@ -1973,6 +1976,7 @@ end
 -- выскакивает под ним), joints — его суставы (походка гаснет из бега в покой); без stop — прежний выход.
 function D79.toReveal(s: any, stop: Vector3?, joints: any?)
 	D79.stopSteps()
+	D79.MonsterWarm.Stop() -- монстр уже в кадре — копия больше не нужна
 	-- D79 шаг 3: монстр добежал — раскрытие по ступени (обычная — такт и карточка слоями; редкая и эпичная — счёт
 	-- «1 из N» за Roll, такт, карточка слоями); без stop — прежний показ
 	local layered = stop ~= nil
@@ -4030,6 +4034,9 @@ function ThrowController.Init()
 	Remotes.Get(Remotes.Names.ThrowResult).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" and (state == "Pressed" or state == "Aim") then
 			result = payload
+			if type(payload.itemId) == "string" then
+				D79.MonsterWarm.Begin(D79.MonsterSize.Preview(payload.itemId, payload.rarity), effects())
+			end
 		end
 	end)
 	player.CharacterAdded:Connect(function()
