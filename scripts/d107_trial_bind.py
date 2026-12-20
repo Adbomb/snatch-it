@@ -40,6 +40,10 @@ GOLD_TINT = [1, 0.93, 0.8]
 # Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
 # Белый пишется явно: убранное из файла свойство Rojo в открытом месте не сбрасывает.
 GOLD_SHINE = {"Z2CactusHippo", "Z2SolarScarab"}
+# Золото видов тёмных зон — без подсветки тела, только свои огни (D112, 2026-12-20): с ней на крыше днём оно светлее
+# остальных (кит 187, василиск 170, сова 166 против 138) и выцветает; тёмное место подсвечивает World/MonsterLight.
+# Тон подобран в Play с поля: яркость в пределах ±10 % от среднего кирина, бегемота, павлина и кокатрикса.
+GOLD_DAY = {"Z8CloudWhale": [0.86, 0.78, 0.61], "Z12GeodeBasilisk": GOLD_TINT, "Z10OwlGargoyle": GOLD_TINT}
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
 
@@ -141,8 +145,10 @@ def main():
 \t}},""")
         look(os.path.join(LOOKS, f"{uid}.model.json"), maps, maps["color"], strength(uid, maps))
         if maps.get("gold"):
-            look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), maps, maps["gold"], strength(uid, maps),
-                 None if maps.get("fill") else [1, 1, 1] if uid.removesuffix("Stern") in GOLD_SHINE else GOLD_TINT)
+            day = GOLD_DAY.get(uid.removesuffix("Stern"))
+            own = {k: v for k, v in maps.items() if k != "fill"} if day else maps
+            look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), own, maps["gold"], strength(uid, own),
+                 day or (None if maps.get("fill") else [1, 1, 1] if uid.removesuffix("Stern") in GOLD_SHINE else GOLD_TINT))
     text = """-- Монстры D107 на пробу (владелец 2026-12-19): все 18 видов, только для проверки в Studio командой
 -- DevTools «Monster» (Server/Util/DevMonsters, Controllers/DevMonsterController). В Items, таблицы поимки и шансы не входят.
 -- Rigs — скелеты и меши частей (формат Config/CreatureRigs, карты — Server/Looks/<имя>); Species — какой скелет у редкости:

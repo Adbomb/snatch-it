@@ -4,7 +4,12 @@
 		"ColorMap": "rbxassetid://92496335910792",
 		"NormalMap": "rbxassetid://85797028902276",
 		"RoughnessMap": "rbxassetid://134471599218158",
-		"EmissiveMaskContent": "rbxassetid://133545578109939",
+		"Color": [
+			1,
+			0.93,
+			0.8
+		],
+		"EmissiveMaskContent": "rbxassetid://123242221698732",
 		"EmissiveStrength": 1.6
 	}
 }
