@@ -9,7 +9,7 @@
 -- показа, её убирает конец показа.
 -- Near у движения — играет парная нога ближе к камере (L или R); Lights — вспышки на детали (D110, плоды Дискорога).
 -- Turn — ровный оборот (Ромашковая стрекоза), Grow — деталь раздувается вокруг своей середины (Светошар), Glow — разгорается
--- свечение карты детали (EmissiveStrength).
+-- свечение карты детали (EmissiveStrength); список Glow — несколько, с Dim свет гаснет (Пагодный цератопс).
 -- Добавка к позе поверх CaptureFx.Joints:Pose (Motor6D.Transform): голова — поворот вокруг вертикали мира, жест —
 -- вокруг оси «вправо» модели (оси переводятся в оси сустава). Брызги и батончик — Plastic (гэг-эффекты в модель не
 -- идут, MONSTER_PIPELINE §4). Числа: Config/Throw Show.Scene.Gesture (доли такта), Config/CaptureVfx.Gag (вид).
@@ -533,7 +533,7 @@ function CaptureGesture.New(
 	local flashed: { [number]: boolean } = {} -- вспышки Lights, что уже загорелись
 	local nearNames: { [string]: string } = {}
 	local grown: { [BasePart]: { size: Vector3, scale: number } } = {} -- раздутые детали: их размер до жеста
-	local lit: { { look: SurfaceAppearance, base: number } }? = nil -- карты, чьё свечение разгорается (Glow)
+	local lit: { [string]: { look: SurfaceAppearance, base: number } }? = nil -- карты, чьё свечение разгорается (Glow)
 
 	-- Сустав движения: у Near — парный (L или R) ближе к камере; сторона выбирается один раз.
 	local function motorName(m: any): string
@@ -694,21 +694,31 @@ function CaptureGesture.New(
 			end
 			local glow = gag.Glow
 			if glow then
+				local glows = if glow.Parts then { glow } else glow
 				local looks = lit
 				if not looks then
 					looks = {}
 					lit = looks
-					for _, name in glow.Parts do
-						local from = part(name)
-						local look_ = from and from:FindFirstChildOfClass("SurfaceAppearance")
-						if look_ then
-							table.insert(looks :: any, { look = look_, base = (look_ :: any).EmissiveStrength })
+					for _, g in glows do
+						for _, name in g.Parts do
+							local from = if looks[name] then nil else part(name)
+							local look_ = from and from:FindFirstChildOfClass("SurfaceAppearance")
+							if look_ then
+								looks[name] = { look = look_, base = (look_ :: any).EmissiveStrength }
+							end
 						end
 					end
 				end
-				local e = envelope(glow, clock) * w
-				for _, l in looks :: any do
-					l.look.EmissiveStrength = l.base + (math.max(glow.To, l.base) - l.base) * e
+				for name, l in looks :: any do
+					local power = l.base
+					for _, g in glows do
+						if table.find(g.Parts, name) then
+							-- Dim — свет гаснет до To (фонарь цератопса), иначе только разгорается
+							local to = if g.Dim then g.To else math.max(g.To, l.base)
+							power += (to - l.base) * envelope(g, clock) * w
+						end
+					end
+					l.look.EmissiveStrength = math.max(0, power)
 				end
 			end
 			for i, p in gag.Puffs or {} do
@@ -728,7 +738,7 @@ function CaptureGesture.New(
 					flashed[i] = true
 					local from = part(b.From)
 					if from then
-						table.insert(fx, bulb(folder, from, b.Offset, model:GetScale(), b, gag.LightColor))
+						table.insert(fx, bulb(folder, from, b.Offset, model:GetScale(), b, b.Color or gag.LightColor))
 					end
 				end
 			end

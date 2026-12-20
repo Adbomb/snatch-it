@@ -271,3 +271,9 @@ Rare 1 130 (1 010–1 250), Epic 4 620 (4 100–5 200), Legendary 13 860 (12 700
 | Glowring Amphisbaena | Z1GlowringAmphisbaena | 1 | 1 | 13.7 | нет |
 | Isleback Saur | Z1IslebackSaur | 1 | 1 | 13.7 | нет |
 | Glowpuff | Z1Glowpuff | 1 | 1 | 13.7 | нет |
+| Cactus Hippo | Z2CactusHippo | 1 | 2 | 13.7 | нет |
+| Cactus Cockatrice | Z2CactusCockatrice | 1 | 2 | 13.7 | нет |
+| Blossom Kirin | Z3BlossomKirin | 1 | 3 | 13.7 | нет |
+| Pagoda Ceratops | Z3PagodaCeratops | 1 | 3 | 13.7 | нет |
+| Bonsai Crab | Z3BonsaiCrab | 1 | 3 | 13.7 | нет |
+| Mushroom Toad | Z4MushroomToad | 1 | 4 | 13.7 | нет |

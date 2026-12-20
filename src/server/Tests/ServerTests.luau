@@ -10041,6 +10041,12 @@ local ZONE_MONSTERS = {
 	"Z1GlowringAmphisbaena",
 	"Z1IslebackSaur",
 	"Z1Glowpuff",
+	"Z2CactusHippo",
+	"Z2CactusCockatrice",
+	"Z3BlossomKirin",
+	"Z3PagodaCeratops",
+	"Z3BonsaiCrab",
+	"Z4MushroomToad",
 }
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
@@ -10459,7 +10465,10 @@ test(
 		ensureDay()
 		for _, kind in ZONE_MONSTERS do
 			local def = Items[kind]
-			check(def.noDrop == true and def.stage == 1 and def.boss == 1, "запись вида " .. kind)
+			check(
+				def.noDrop == true and def.stage == tonumber(kind:match("^Z(%d)")) and def.boss == 1,
+				"запись вида " .. kind
+			)
 		end
 		local ok, err = pcall(function()
 			local tries = 36 -- в коллекции Свалки 30 видов: каждый — хотя бы раз

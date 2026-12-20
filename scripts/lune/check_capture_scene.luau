@@ -1480,12 +1480,13 @@ for itemId, g in gags do
 				("%s: вспышка %d из части %s — в жесте"):format(itemId, n, tostring(b.From))
 			)
 		end
-		if g.Glow then
+		for _, glow in if g.Glow and g.Glow.Parts then { g.Glow } else g.Glow or {} do
 			check(
-				g.Glow.At >= 0 and g.Glow.At + g.Glow.Len <= g.Time + 1e-6 and g.Glow.To <= 4,
-				itemId .. ": разгорание свечения — внутри жеста, не ярче 4"
+				glow.At >= 0 and glow.At + glow.Len <= g.Time + 1e-6 and glow.To >= 0 and glow.To <= 4,
+				itemId
+					.. ": свечение разгорается или гаснет (Dim) внутри жеста, не ярче 4"
 			)
-			for _, name in g.Glow.Parts do
+			for _, name in glow.Parts do
 				check(
 					rig ~= nil and rig.Parts[name] ~= nil,
 					("%s: светится часть %s"):format(itemId, name)

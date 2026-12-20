@@ -480,6 +480,18 @@ creature107("Z1IslebackSaur", 1, 1, "Isleback Saur", 13.7, "E8743A", V(2.377, 5,
 Items.Z1IslebackSaur.noDrop = true
 creature107("Z1Glowpuff", 1, 1, "Glowpuff", 13.7, "3AA3E0", V(5.43, 5, 6.248))
 Items.Z1Glowpuff.noDrop = true
+creature107("Z2CactusHippo", 1, 2, "Cactus Hippo", 13.7, "ECB358", V(2.713, 5, 6.437))
+Items.Z2CactusHippo.noDrop = true
+creature107("Z2CactusCockatrice", 1, 2, "Cactus Cockatrice", 13.7, "5C9A2B", V(4.403, 5, 4.791))
+Items.Z2CactusCockatrice.noDrop = true
+creature107("Z3BlossomKirin", 1, 3, "Blossom Kirin", 13.7, "1F9C74", V(2.629, 5, 6.066))
+Items.Z3BlossomKirin.noDrop = true
+creature107("Z3PagodaCeratops", 1, 3, "Pagoda Ceratops", 13.7, "9E6843", V(3.363, 5, 6.453))
+Items.Z3PagodaCeratops.noDrop = true
+creature107("Z3BonsaiCrab", 1, 3, "Bonsai Crab", 13.7, "FA6792", V(4.94, 5, 4.899))
+Items.Z3BonsaiCrab.noDrop = true
+creature107("Z4MushroomToad", 1, 4, "Mushroom Toad", 13.7, "2F6488", V(4.433, 5, 4.556))
+Items.Z4MushroomToad.noDrop = true
 -- D107: конец списка
 
 return Items
