@@ -26,6 +26,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
 local MuseumService = require(ServerScriptService.Server.Services.MuseumService)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
@@ -334,15 +335,15 @@ local function storedItem(player: Player, data: any, uid: any): any
 	return entry
 end
 
--- Можно ли особи на постамент двора (Легендарный новый монстр — только на крыше, D110); отказ — игроку.
-local function pedestalAllowed(player: Player, uid: string): boolean
+-- Можно ли особи на это место (Легендарный новый монстр — только на крыше, остальные — на постаментах); отказ — игроку.
+local function slotAllowed(player: Player, uid: string, slot: number): boolean
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry
-	return MuseumService.PedestalAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), false)
+	return MuseumService.SlotAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), slot, false)
 end
 
 -- Окно «Инвентарь»: выставить (Stored → Displayed) на свободный постамент slot.
 local function display(player: Player, plot: PlotService.Plot, data: any, uid: any, slot: number)
-	if not storedItem(player, data, uid) or not pedestalAllowed(player, uid) then
+	if not storedItem(player, data, uid) or not slotAllowed(player, uid, slot) then
 		return
 	end
 	if ItemRegistry.GetSlotItem(player.UserId, slot) or not DataService.IsSlotFree(player, slot) then
@@ -352,7 +353,11 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
 	-- Шаблоны мешей загружены при старте (ItemFactory.Preload), Create не ждёт; но если когда-нибудь начнёт ждать —
 	-- после него всё, включая фазу, проверяется заново.
-	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry), "Pedestal")
+	local part = ItemFactory.Create(
+		entry.itemId,
+		ItemRegistry.RarityOf(entry),
+		if RoofSlots.Is(slot) then "Roof" else "Pedestal"
+	)
 	if
 		not storedItem(player, data, uid)
 		or ItemRegistry.GetSlotItem(player.UserId, slot)
@@ -375,13 +380,19 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	MuseumService.PlaceExhibit(part, plot, slot, data.items[uid].rot or 0)
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	Notify.Send(player, Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot), "Go")
+	Notify.Send(
+		player,
+		if RoofSlots.Is(slot)
+			then Loc.Msg("Museum.RoofDisplayed", Loc.Name(nameOf(entry.itemId)), RoofSlots.Index(slot))
+			else Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot),
+		"Go"
+	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 end
 
 -- Окно «Инвентарь»: заменить экспонат на постаменте slot предметом uid из инвентаря (атомарно).
 local function replace(player: Player, plot: PlotService.Plot, data: any, uid: any, slot: number)
-	if not storedItem(player, data, uid) or not pedestalAllowed(player, uid) then
+	if not storedItem(player, data, uid) or not slotAllowed(player, uid, slot) then
 		return
 	end
 	local oldUid = ItemRegistry.GetSlotItem(player.UserId, slot)
@@ -390,7 +401,11 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		return
 	end
 	local entry = ItemRegistry.Get(uid) :: ItemRegistry.Entry -- D101 §7 п.3: музей допускает повторы
-	local part = ItemFactory.Create(entry.itemId, ItemRegistry.RarityOf(entry), "Pedestal")
+	local part = ItemFactory.Create(
+		entry.itemId,
+		ItemRegistry.RarityOf(entry),
+		if RoofSlots.Is(slot) then "Roof" else "Pedestal"
+	)
 	if not MuseumService.ExhibitsUnlocked(player) then
 		part:Destroy()
 		return
@@ -429,7 +444,12 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 	InventoryService.Sync(player)
 	Notify.Send(
 		player,
-		Loc.Msg("Museum.Replaced", slot, Loc.Name(nameOf(entry.itemId)), Loc.Name(nameOf(old.itemId))),
+		Loc.Msg(
+			if RoofSlots.Is(slot) then "Museum.RoofReplaced" else "Museum.Replaced",
+			if RoofSlots.Is(slot) then RoofSlots.Index(slot) else slot,
+			Loc.Name(nameOf(entry.itemId)),
+			Loc.Name(nameOf(old.itemId))
+		),
 		"Go"
 	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))

@@ -11,6 +11,7 @@ local Env = require("./env")
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
 local Inventory = Env.Require("ReplicatedStorage.Shared.Inventory")
+local RoofSlots = Env.Require("ReplicatedStorage.Shared.RoofSlots")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 
 local failed, passed = 0, 0
@@ -259,6 +260,28 @@ do
 	check(
 		total == 1000 and displayed == SLOTS and #report.moved == 0,
 		"1000 экземпляров: все на месте, выставлено " .. SLOTS
+	)
+end
+
+do
+	-- Места крыши (D112): 21–24 есть на любом уровне музея; двое на одном — второй в инвентарь, соседние номера — нет.
+	local items = {
+		r1 = rec(ids[1], "slot", 21),
+		r2 = rec(ids[2], "slot", 21),
+		r4 = rec(ids[3], "slot", 24),
+		r5 = rec(ids[4], "slot", 25),
+		r0 = rec(ids[5], "slot", 20),
+	}
+	local data = v2Profile(items)
+	Inventory.Normalize(data, SLOTS, Items, nil, nil, RoofSlots.Is)
+	local n = data.items
+	check(
+		n.r1.slot == 21
+			and n.r4.slot == 24
+			and n.r2.place == "storage"
+			and n.r5.place == "storage"
+			and n.r0.place == "storage",
+		"крыша: места 21–24 остаются, занятое, 25 и закрытое 20 — в инвентарь"
 	)
 end
 

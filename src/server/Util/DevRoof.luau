@@ -1,0 +1,85 @@
+-- Показ крыши музея (D112 п. 5–6) — только Studio, для кадров и приёмки: команда DevTools «RoofShow <участок 1…5> [биом
+-- босса] [id1 id2 id3 id4]» ставит на крышу участка босса и четырёх Легендарных теми же правилами, что игра
+-- (Shared/RoofSlots, Shared/RoofBossRules, MonsterSize «Roof»), но без владельца, профиля и реестра; «RoofShow
+-- <участок> off» убирает. Возвращает размеры поставленного. Таблица роста — scripts/lune/roof_heights.luau.
+-- Зависит от BossService, PlotService, Util/ItemFactory, Shared/RoofSlots, Shared/RoofBossRules, Config/MuseumLayoutB.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Server = ServerScriptService.Server
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
+local BossService = require(Server.Services.BossService)
+local PlotService = require(Server.Services.PlotService)
+local ItemFactory = require(Server.Util.ItemFactory)
+
+local NAME = "RoofShow"
+local DEFAULT = { "Z8CloudWhale", "Z12GeodeBasilisk", "Z1DaisywingDragonfly", "Z3PagodaCeratops" }
+
+local DevRoof = {}
+
+local function monster(folder: Instance, plot: PlotService.Plot, index: number, itemId: string): string
+	if not Items[itemId] then
+		return "нет вида " .. itemId
+	end
+	local part = ItemFactory.Create(itemId, "Legendary", "Roof")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CFrame = RoofSlots.Frame(RoofSlots.Slot(index), plot.floorOrigin, part.Size.Y)
+	part.Parent = folder
+	return ("%s %.1f × %.1f × %.1f"):format(itemId, part.Size.X, part.Size.Y, part.Size.Z)
+end
+
+local function boss(folder: Instance, plot: PlotService.Plot, zone: number): string
+	local source = BossService.Preview(zone)
+	if not source then
+		return "босса биома " .. zone .. " нет"
+	end
+	local model = source:Clone()
+	local _, full = model:GetBoundingBox()
+	model:ScaleTo(RoofBossRules.Scale(full))
+	local box, size = model:GetBoundingBox()
+	local offset = model:GetPivot():ToObjectSpace(box)
+	local origin = plot.floorOrigin * CFrame.new(0, -MuseumLayoutB.Size.Floor, 0)
+	model:PivotTo(origin * RoofBossRules.BoxFrame(size) * offset:Inverse())
+	model.Parent = folder
+	return ("%s %.1f × %.1f × %.1f (при росте 25 — %.1f × %.1f)"):format(
+		model.Name,
+		size.X,
+		size.Y,
+		size.Z,
+		full.X * 25 / full.Y,
+		full.Z * 25 / full.Y
+	)
+end
+
+function DevRoof.Run(words: { string }): string
+	local plot = PlotService.GetPlots()[tonumber(words[2]) or 0]
+	if not plot then
+		return "нет участка " .. tostring(words[2])
+	end
+	local old = plot.model:FindFirstChild(NAME)
+	if old then
+		old:Destroy()
+	end
+	if words[3] == "off" then
+		return "крыша убрана"
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = NAME
+	local out = {}
+	for index = 1, RoofSlots.Count do
+		local itemId = words[3 + index] or DEFAULT[index]
+		if itemId ~= "-" then
+			table.insert(out, monster(folder, plot, index, itemId))
+		end
+	end
+	table.insert(out, boss(folder, plot, tonumber(words[3]) or 5))
+	folder.Parent = plot.model
+	return table.concat(out, "; ")
+end
+
+return DevRoof

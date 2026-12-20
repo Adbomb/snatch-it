@@ -185,7 +185,9 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
-	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofDraft <участок> …" (болванка крыши D112) |
+	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
+	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
+	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
 	-- "CannonBoard <userId> [x]" | "CannonCancel <userId>" (D102: на полосу — пушка и посадка; выход прыжком) |
 	-- "CannonGhost <userId> <x> [с]" (D102: чужая пушка рядом, заряд и полёт — копия персонажа) |
@@ -281,10 +283,16 @@ function DevTools.Init()
 				end
 				local DefenseService = require(ServerScriptService.Server.Services.DefenseService)
 				if command == "MuseumLevel" then
+					local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 					local level = math.clamp(math.floor(tonumber(words[3]) or 1), 1, 10)
 					local open = GameConfig.Museum.SlotsByLevel[level]
 					for _, record in data.items do
-						if type(record) == "table" and record.place == "slot" and (record.slot or 0) > open then
+						if
+							type(record) == "table"
+							and record.place == "slot"
+							and (record.slot or 0) > open
+							and not RoofSlots.Is(record.slot)
+						then
 							return ("на месте %d экспонат — уровень ниже не ставится"):format(
 								record.slot
 							)
@@ -640,12 +648,19 @@ function DevTools.Init()
 			elseif command == "Monster" then
 				-- пробные монстры D107 (только Studio): «Monster <вид> <редкость> <зона> [x z] [walk|stand] [копий]»
 				return require(ServerScriptService.Server.Util.DevMonsters).Run(words)
-			elseif command == "RoofDraft" then
-				-- болванка крыши D112 (только Studio): «RoofDraft <участок> [биом босса] [4 вида]», «RoofDraft <участок> off»
+			elseif command == "Keep" or command == "Card" then
+				-- только Studio: «Keep» — особь в руки и в сундук; «Card» — то же, что кнопка карточки в окне «Инвентарь»
+				-- (обработчик RemoteEvent InventoryAction со всеми проверками); вид вместо uid — первая такая особь игрока
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end
-				return require(ServerScriptService.Server.Util.DevRoofDraft).Run(words)
+				return DevTools.Inventory(words)
+			elseif command == "RoofShow" then
+				-- крыша D112 (только Studio): «RoofShow <участок> [биом босса] [4 вида | -]», «RoofShow <участок> off»
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				return require(ServerScriptService.Server.Util.DevRoof).Run(words)
 			elseif command == "MonsterStage" then
 				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд] [редкость]» — существо
 				-- на пустом поле у полосы броска, игрок — в стороне; режимы и камера — Controllers/DevStageController
@@ -805,6 +820,52 @@ function DevTools.Init()
 		folder:SetAttribute("CommandResult", (if ok then "" else "ошибка: ") .. tostring(result))
 	end)
 	folder.Parent = ServerStorage
+end
+
+-- «Keep <userId> <предмет> [редкость]» и «Card <userId> <действие> <uid | предмет> [место]» (места крыши — 21–24).
+function DevTools.Inventory(words: { string }): string
+	local Services = ServerScriptService.Server.Services
+	local Items = require(ReplicatedStorage.Shared.Config.Items)
+	local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
+	local ItemRegistry = require(Services.ItemRegistry)
+	local CarryService = require(Services.CarryService)
+	local InventoryService = require(Services.InventoryService)
+	local PlotService = require(Services.PlotService)
+	local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+	local plot = player and PlotService.GetPlotOf(player)
+	if not player or not plot then
+		return "нет игрока или участка"
+	end
+	if words[1] == "Keep" then
+		local itemId, rarity = words[3] or "", words[4] or "Common"
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if not root or not Items[itemId] or ItemRegistry.GetCarriedBy(player) then
+			return "нет персонажа или предмета, либо руки заняты"
+		end
+		local part = ItemFactory.Create(itemId, rarity)
+		part.Parent = workspace
+		local uid = ItemRegistry.CreateReward(itemId, part, 1, rarity, 1)
+		CarryService.RegisterMapItem(uid, part)
+		ItemRegistry.Transition(uid, "Carried", { carrier = player })
+		CarryService.AttachCarried(player, uid)
+		root.CFrame = plot.chest.CFrame * CFrame.new(0, 2, -5)
+		InventoryService.Handlers.StoreCarried(player, plot)
+		local entry = ItemRegistry.Get(uid)
+		return ("%s %s"):format(uid, tostring(entry and entry.state))
+	end
+	local uid = words[4] or ""
+	if Items[uid] then
+		for _, own in ItemRegistry.GetOwnedBy(player.UserId) do
+			local entry = ItemRegistry.Get(own)
+			if entry and entry.itemId == uid then
+				uid = own
+				break
+			end
+		end
+	end
+	InventoryService.Handlers.Action(player, words[3], uid, tonumber(words[5]))
+	local entry = ItemRegistry.Get(uid)
+	return ("%s: %s, место %s"):format(uid, tostring(entry and entry.state), tostring(entry and entry.slot))
 end
 
 -- ── Каньоны зон 1–4 по видео: длинная зона и камера кадра сравнения (только Studio DevMode) ──────────────────────

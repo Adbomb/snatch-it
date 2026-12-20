@@ -20,6 +20,7 @@ export type Plot = {
 	model: Model,
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
+	roofExhibits: Folder, -- Легендарные на крыше (D112)
 	chest: BasePart,
 	floorOrigin: CFrame,
 	accent: Color3,
@@ -56,6 +57,7 @@ function PlotService.Init(world: Folder)
 			model = parts.model,
 			showcases = parts.showcases,
 			exhibits = parts.exhibits,
+			roofExhibits = parts.roofExhibits,
 			chest = parts.chest,
 			floorOrigin = parts.floorOrigin,
 			accent = parts.accent,

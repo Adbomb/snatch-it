@@ -7,12 +7,13 @@
 -- экспонат в инвентарь. У выставленного (D104, подсказок хозяину на постаменте больше нет) ещё «Переставить» — выбор
 -- постамента (свободный — «Сюда», занятый — «Поменять») — и «Повернуть» (можно в любую фазу, D46). Сортировка по доходу и редкости, фильтр по локации (строка «чипов»), поиск по названию,
 -- счётчики предметов, постаментов и дохода. Подсказка постамента «Выставить из инвентаря» открывает окно сразу для
--- этого постамента (OpenForSlot).
+-- этого постамента (OpenForSlot). Легендарный новый вид стоит только на крыше (D112, Shared/RoofSlots): выбор — из
+-- 4 мест крыши, «Повернуть» нет, в счётчик постаментов не входит, к постаменту его окно не предлагает.
 -- Адаптивно: размер окна — по экрану (ниже кнопок Roblox), на телефоне масштаб не меньше PhoneScale, кнопки на
 -- касание не меньше MinTouch px (D32); число колонок сетки — по ширине окна, карточки растягиваются на всю строку.
 -- В низком окне (телефон: высота меньше CompactBelow) карточки — строки: превью слева, текст, кнопка справа.
 -- Окно собирается при первом открытии и пересобирается, если поменялся размер экрана.
--- Только Studio: атрибут игрока DevOpenInventory открывает окно (кадры).
+-- Только Studio: атрибут игрока DevOpenInventory открывает окно, DevPickInventory — выбор места (кадры).
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
 -- Раздел «Ловибумы» (D55, «чип» в строке сортировки): запас Ловибумов по уровням и видам (LovibumsChanged).
@@ -37,6 +38,7 @@ local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local TextBreak = require(Shared:WaitForChild("TextBreak"))
 local TextCase = require(Shared:WaitForChild("TextCase"))
 local UITokens = require(Config:WaitForChild("UITokens"))
@@ -238,7 +240,8 @@ local function buildCards(): { Card }
 		-- поиск — по имени на языке игрока (D105)
 		local fits = (origin == nil or d.boss == origin)
 			and (q == "" or string.find(TextCase.Lower(Loc.Tr(d.displayName), true), q, 1, true) ~= nil)
-			and (forSlot == nil or card.slot == nil)
+			-- к постаменту — только то, что на него встаёт (Легендарный новый вид — на крышу, D112)
+			and (forSlot == nil or (card.slot == nil and RoofSlots.Allowed(card.itemId, card.rarity, forSlot)))
 		if fits then
 			table.insert(out, card)
 		end
@@ -429,14 +432,15 @@ end
 
 -- Статус предмета и его цвет.
 local function statusOf(card: Card): (string, Color3)
-	local status = if card.slot
-		then Loc.Text(Loc.Msg("Inventory.InMuseumSpot", card.slot))
+	local status = if card.slot and RoofSlots.Is(card.slot)
+		then Loc.Text(Loc.Msg("Inventory.OnRoofSpot", RoofSlots.Index(card.slot)))
+		elseif card.slot then Loc.Text(Loc.Msg("Inventory.InMuseumSpot", card.slot))
 		elseif card.pending then Loc.Tr("Transferring…")
 		else Loc.Tr("In inventory")
 	return status, if card.slot then UI.Colors.Positive elseif card.pending then T.Muted else UI.Colors.TagGold
 end
 
--- Кнопки предмета: выставленный — «Переставить», «Повернуть», «Снять» (D104); «На место N» (окно открыто с
+-- Кнопки предмета: выставленный — «Переставить», «Повернуть» (не на крыше, D112), «Снять» (D104); «На место N» (окно открыто с
 -- постамента); «Выставить».
 local function cardAction(frame: Frame, card: Card, cellWidth: number)
 	if card.pending then
@@ -448,13 +452,16 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 			pickMode = "Move"
 			render()
 		end, { row = 1, rows = 2, from = 0, to = 1 })
-		actionButton(frame, cellWidth, "Rotate", "blue", function()
-			send("Rotate", uid)
-		end, { row = 0, rows = 2, from = 0, to = T.RotateShare }, true)
+		local onRoof = RoofSlots.Is(card.slot)
+		if not onRoof then
+			actionButton(frame, cellWidth, "Rotate", "blue", function()
+				send("Rotate", uid)
+			end, { row = 0, rows = 2, from = 0, to = T.RotateShare }, true)
+		end
 		-- «Снять» — спокойная серая (красный в Stud-UI — уничтожить), «Выставить» — главная зелёная
 		actionButton(frame, cellWidth, "Remove", "gray", function()
 			send("Remove", uid)
-		end, { row = 0, rows = 2, from = T.RotateShare, to = 1 })
+		end, { row = 0, rows = 2, from = if onRoof then 0 else T.RotateShare, to = 1 })
 	elseif forSlot then
 		actionButton(frame, cellWidth, Loc.Text(Loc.Msg("Inventory.ToSpot", forSlot)), "green", function()
 			local slot = forSlot :: number
@@ -636,7 +643,9 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 	line(
 		frame,
 		"Numero",
-		Loc.Text(Loc.Msg("Inventory.Spot", slot)),
+		if RoofSlots.Is(slot)
+			then Loc.Text(Loc.Msg("Inventory.RoofSpot", RoofSlots.Index(slot)))
+			else Loc.Text(Loc.Msg("Inventory.Spot", slot)),
 		pad,
 		28,
 		col({ TextSize = T.NameText, Thickness = 2 })
@@ -716,7 +725,7 @@ local function updateStats()
 	local slots = player:GetAttribute("MuseumSlots") or GameConfig.Museum.SlotsByLevel[1]
 	local displayed = 0
 	for _, item in owned do
-		if item.slot then
+		if item.slot and not RoofSlots.Is(item.slot) then
 			displayed += 1
 		end
 	end
@@ -932,8 +941,15 @@ render = function()
 		local height = if profile.compact then profile.card else T.Pedestal.Y + profile.button
 		local width = fitGrid(height, if profile.compact then T.Row.MinWidth else T.Pedestal.X)
 		local slots = player:GetAttribute("MuseumSlots") or GameConfig.Museum.SlotsByLevel[1]
-		for slot = 1, slots do
-			pedestalCard(slot, slot, width)
+		local card = picking :: Card
+		if RoofSlots.Allowed(card.itemId, card.rarity, RoofSlots.Slot(1)) then
+			for index = 1, RoofSlots.Count do
+				pedestalCard(RoofSlots.Slot(index), index, width)
+			end
+		else
+			for slot = 1, slots do
+				pedestalCard(slot, slot, width)
+			end
 		end
 	else
 		local cards = buildCards()
@@ -1177,6 +1193,20 @@ function InventoryController.Init()
 		player:GetAttributeChangedSignal("DevOpenInventory"):Connect(function()
 			if player:GetAttribute("DevOpenInventory") and not isOpen() then
 				open()
+			end
+		end)
+		-- DevPickInventory — id вида: выбор места для его карточки («Выставить» или «Переставить»), пусто — к списку
+		player:GetAttributeChangedSignal("DevPickInventory"):Connect(function()
+			local want = player:GetAttribute("DevPickInventory")
+			picking = nil
+			for _, card in buildCards() do
+				if card.itemId == want then
+					picking = card
+					pickMode = if card.slot then "Move" else "Display"
+				end
+			end
+			if isOpen() then
+				render()
 			end
 		end)
 	end

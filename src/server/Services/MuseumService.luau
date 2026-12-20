@@ -4,6 +4,8 @@
 -- но каждый обработчик на сервере сам проверяет владельца, состояние и (у подсказок) расстояние.
 -- Над экспонатом — его доход «+X/сек» (IncomeService.Label). Правило фаз D46 (ExhibitsUnlocked): в подготовку, Судную
 -- ночь и 10 с доставки выставлять и переставлять нельзя, поворот — можно.
+-- Места крыши (D112, номера 21–24, Shared/RoofSlots) — только для Легендарных новых видов: ставятся и снимаются из
+-- окна «Инвентарь», смотрят на площадь (поворота нет), переставляются между собой; стоят в plot.roofExhibits.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService, Shared/GameTime, Util/*, Config.
 
 local Players = game:GetService("Players")
@@ -14,7 +16,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
-local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
@@ -46,8 +48,11 @@ function MuseumService.SlotCount(player: Player): number
 	return if data then slotCount(data.museumLevel) else 0
 end
 
--- Номер витрины пришёл от клиента: целое число в пределах музея игрока.
+-- Номер витрины пришёл от клиента: целое число в пределах музея игрока или место крыши (открыты всегда, D112).
 function MuseumService.IsValidSlot(player: Player, slot: any): boolean
+	if RoofSlots.Is(slot) then
+		return DataService.GetData(player) ~= nil
+	end
 	return type(slot) == "number" and slot == math.floor(slot) and slot >= 1 and slot <= MuseumService.SlotCount(player)
 end
 
@@ -61,8 +66,26 @@ function MuseumService.HasFreeSlot(player: Player): boolean
 	return false
 end
 
+-- Легендарный на крышу: рост крыши, низ на плите места, лицом к площади (поворота нет).
+local function placeOnRoof(part: BasePart, plot: PlotService.Plot, slot: number)
+	part.Anchored = true
+	ItemFactory.Resize(part, "Roof")
+	part.CFrame = RoofSlots.Frame(slot, plot.floorOrigin, part.Size.Y)
+	part:SetAttribute("Slot", slot)
+	local label = part:FindFirstChild("Label")
+	if label then
+		label:Destroy()
+	end
+	part.Parent = plot.roofExhibits
+	IncomeService.Label(part, part:GetAttribute("ItemId"))
+end
+
 -- Ставит Part экспоната на витрину с поворотом rot (градусы) и помечает витрину занятой.
 function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot: number, rot: number)
+	if RoofSlots.Is(slot) then
+		placeOnRoof(part, plot, slot)
+		return
+	end
 	local showcase = plot.showcases[slot]
 	-- постамент под редкость особи (D101): экспонат встаёт на его верх
 	local def = Items[part:GetAttribute("ItemId")]
@@ -89,7 +112,9 @@ end
 function MuseumService.Present(player: Player, plot: PlotService.Plot, slot: number, itemId: string, rarity: string?)
 	local remote = Remotes.Get(Remotes.Names.ExhibitPlaced)
 	local payload = { itemId = itemId, rarity = rarity, slot = slot, plot = plot.index } -- rarity — особи (D100)
-	local position = plot.showcases[slot].Position
+	local position = if RoofSlots.Is(slot)
+		then RoofSlots.Frame(slot, plot.floorOrigin, 0).Position
+		else plot.showcases[slot].Position
 	for _, other in Players:GetPlayers() do
 		if other == player then
 			remote:FireClient(other, payload)
@@ -107,7 +132,10 @@ function MuseumService.ClearShowcase(plot: PlotService.Plot, slot: number, part:
 	if part then
 		part:Destroy()
 	end
-	plot.showcases[slot]:SetAttribute("Occupied", false)
+	local showcase = plot.showcases[slot] -- у места крыши тумбы нет
+	if showcase then
+		showcase:SetAttribute("Occupied", false)
+	end
 end
 
 -- Правило фаз (D46): в подготовку, Судную ночь и 10 с доставки экспонаты не меняются. true — можно; иначе игрок
@@ -126,16 +154,27 @@ end
 MuseumService.CanBypassLock = nil :: ((player: any, uid: string) -> boolean)?
 MuseumService.OnDisplayed = nil :: ((player: any, uid: string) -> ())?
 
--- Можно ли особи на постамент двора: Легендарный новый монстр зоны стоит только на крыше (D108 п. 4, D110) — отказ и
--- сообщение игроку. Проверяют все пути на постамент: из рук, из инвентаря, замена, вход в игру.
-function MuseumService.PedestalAllowed(player: Player, itemId: string, rarity: string?, inHands: boolean): boolean
-	if MonsterSize.Pedestal(itemId, rarity) then
+-- Можно ли особи на место slot: Легендарный новый монстр зоны стоит только на крыше, остальные — только на постаментах
+-- (D108 п. 4, D110, D112) — отказ и сообщение игроку. Проверяют все пути на место: из рук, из инвентаря, замена,
+-- перестановка, вход в игру.
+function MuseumService.SlotAllowed(
+	player: Player,
+	itemId: string,
+	rarity: string?,
+	slot: number,
+	inHands: boolean
+): boolean
+	if RoofSlots.Allowed(itemId, rarity, slot) then
 		return true
+	end
+	if RoofSlots.Is(slot) then
+		Notify.Send(player, "Only Legendary monsters stand on the roof", "Stop")
+		return false
 	end
 	Notify.Send(
 		player,
 		if inHands
-			then "Legendary monsters stand only on the roof — it stays in your hands"
+			then "Legendary monsters stand on the roof — put it in the chest, then display it from the inventory"
 			else "Legendary monsters stand only on the roof — it stays in your inventory",
 		"Stop"
 	)
@@ -186,7 +225,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	if not entry or not entry.part or not entry.part.Parent then
 		return
 	end
-	if not MuseumService.PedestalAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), true) then
+	if not MuseumService.SlotAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), slot, true) then
 		return
 	end
 	-- D101 §7 п.3: музей допускает повторы (тот же вид той же редкости — только признак авто-продажи)
@@ -273,6 +312,10 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 	end
 	local data = DataService.GetData(player)
 	local entryA = ItemRegistry.Get(uid) :: ItemRegistry.Entry
+	-- крыша — своим, постаменты — своим (D112): с крыши переставляют только на крышу
+	if not MuseumService.SlotAllowed(player, entryA.itemId, ItemRegistry.RarityOf(entryA), toSlot, false) then
+		return
+	end
 	local uidB = ItemRegistry.GetSlotItem(player.UserId, toSlot)
 
 	if not uidB then
@@ -293,7 +336,13 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 		if entryA.part then
 			MuseumService.PlaceExhibit(entryA.part, plot, toSlot, recordA.rot or 0)
 		end
-		Notify.Send(player, Loc.Msg("Museum.Moved", toSlot), "Go")
+		Notify.Send(
+			player,
+			if RoofSlots.Is(toSlot)
+				then Loc.Msg("Museum.RoofMoved", RoofSlots.Index(toSlot))
+				else Loc.Msg("Museum.Moved", toSlot),
+			"Go"
+		)
 	else
 		local recordB = data.items[uidB]
 		local entryB = ItemRegistry.Get(uidB)
@@ -320,7 +369,13 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 		if entryB.part then
 			MuseumService.PlaceExhibit(entryB.part, plot, fromSlot, recordB.rot or 0)
 		end
-		Notify.Send(player, Loc.Msg("Museum.Swapped", fromSlot, toSlot), "Go")
+		Notify.Send(
+			player,
+			if RoofSlots.Is(toSlot)
+				then Loc.Msg("Museum.RoofSwapped", RoofSlots.Index(fromSlot), RoofSlots.Index(toSlot))
+				else Loc.Msg("Museum.Swapped", fromSlot, toSlot),
+			"Go"
+		)
 	end
 	DataService.RequestSave(player)
 end
@@ -334,6 +389,10 @@ local function tryRotate(player: Player, uid: any)
 	local plot, slot, record = ownExhibit(player, uid)
 	local entry = plot and ItemRegistry.Get(uid)
 	if not plot or not slot or not entry or not entry.part then
+		return
+	end
+	if RoofSlots.Is(slot) then
+		Notify.Send(player, "Roof monsters always face the square", "Stop")
 		return
 	end
 	local rot = ((record.rot or 0) + GameConfig.Museum.RotateStep) % 360
@@ -378,13 +437,17 @@ function MuseumService.LoadMuseum(player: Player)
 		elseif record.pending ~= nil then
 			-- украденное ещё передаётся по журналу (D46): в реестр не ставится, в окне — «Передаётся…»
 			continue
-		elseif record.place == "slot" and not MonsterSize.Pedestal(record.id, record.rarity) then
-			-- только на крыше (D110): на постаменте двора такой особи не бывает — в инвентарь, запись не теряется
+		elseif
+			record.place == "slot"
+			and type(record.slot) == "number"
+			and not RoofSlots.Allowed(record.id, record.rarity, record.slot)
+		then
+			-- Легендарный на постаменте или остальные на крыше (D110, D112) — в инвентарь, запись не теряется
 			DataService.SetItemPlace(player, uid, "storage")
 			ItemRegistry.Restore(uid, record.id, player.UserId, "storage", nil, nil, record.rarity, record.stage)
 		elseif record.place == "slot" then
 			local slot = record.slot
-			if type(slot) ~= "number" or slot < 1 or slot > maxSlot then
+			if type(slot) ~= "number" or slot < 1 or (slot > maxSlot and not RoofSlots.Is(slot)) then
 				Log.Warn(
 					"MuseumService",
 					("%s: uid %s на несуществующей витрине %s"):format(
@@ -394,7 +457,8 @@ function MuseumService.LoadMuseum(player: Player)
 					)
 				)
 			else
-				local part = ItemFactory.Create(record.id, record.rarity, "Pedestal")
+				local part =
+					ItemFactory.Create(record.id, record.rarity, if RoofSlots.Is(slot) then "Roof" else "Pedestal")
 				if
 					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.stage)
 				then

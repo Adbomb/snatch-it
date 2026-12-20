@@ -13,6 +13,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
 local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 
@@ -40,7 +41,7 @@ end
 local function findExhibit(plot: Model, slot: number): BasePart?
 	local deadline = os.clock() + EXHIBIT_WAIT
 	repeat
-		local exhibits = plot:FindFirstChild("Exhibits")
+		local exhibits = plot:FindFirstChild(if RoofSlots.Is(slot) then "RoofExhibits" else "Exhibits")
 		for _, part in if exhibits then exhibits:GetChildren() else {} do
 			if part:IsA("BasePart") and part:GetAttribute("Slot") == slot then
 				return part
@@ -230,12 +231,15 @@ local function present(payload: Payload)
 	local showcases = plot:FindFirstChild("Showcases")
 	local showcase = showcases and showcases:FindFirstChild("Showcase_" .. payload.slot)
 	local exhibit = findExhibit(plot, payload.slot)
-	if not showcase or not showcase:IsA("BasePart") or not exhibit then
+	local onRoof = RoofSlots.Is(payload.slot) -- на крыше тумбы нет: без прожектора и оборота, только имя и баннер (D112)
+	if not exhibit or (not onRoof and not (showcase and showcase:IsA("BasePart"))) then
 		return
 	end
 
 	local cleanup: { () -> () } = {}
-	table.insert(cleanup, addSpotlight(showcase, def.rarity))
+	if not onRoof then
+		table.insert(cleanup, addSpotlight(showcase :: BasePart, def.rarity))
+	end
 	local title = addTitle(exhibit, def)
 	table.insert(cleanup, function()
 		title:Destroy()
@@ -245,7 +249,9 @@ local function present(payload: Payload)
 		table.insert(cleanup, function()
 			banner:Destroy()
 		end)
-		table.insert(cleanup, liftAndSpin(exhibit, duration))
+		if not onRoof then
+			table.insert(cleanup, liftAndSpin(exhibit, duration))
+		end
 		playSound(GameConfig.Sounds.Presentation[def.rarity] or "")
 	end
 	task.delay(duration, function()

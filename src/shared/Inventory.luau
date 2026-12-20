@@ -49,7 +49,8 @@ local function isWhole(n: any): boolean
 end
 
 -- Миграция v2 → v3 и проверка при каждой загрузке (повторный вызов ничего не меняет). Ничего не удаляет:
--- экспонат на несуществующем постаменте (больше slotCount), на занятом или с неверным местом уходит в инвентарь;
+-- экспонат на несуществующем постаменте (больше slotCount и не место крыши isRoof, D112), на занятом или с неверным
+-- местом уходит в инвентарь;
 -- неизвестный предмет (нет в itemDefs) остаётся в профиле, но с постамента уходит в инвентарь; поворот, не кратный
 -- rotateStep (GameConfig.Museum.RotateStep), сбрасывается в 0. Переименованный предмет (renames: прежний id → новый,
 -- Config/ItemRenames, D97) получает новый id, если тот есть в itemDefs, — до всех проверок. Меняет data на месте.
@@ -58,7 +59,8 @@ function Inventory.Normalize(
 	slotCount: number,
 	itemDefs: { [string]: any },
 	rotateStep: number?,
-	renames: { [string]: string }?
+	renames: { [string]: string }?,
+	isRoof: ((slot: number) -> boolean)?
 ): Report
 	local step = rotateStep or 45 -- GameConfig.Museum.RotateStep
 	local report: Report = { moved = {}, fixed = {}, unknown = {}, total = 0, displayed = 0, changed = false }
@@ -103,7 +105,8 @@ function Inventory.Normalize(
 		end
 		if record.place == "slot" then
 			local slot = record.slot
-			if not isWhole(slot) or slot < 1 or slot > slotCount then
+			local onRoof = isWhole(slot) and isRoof ~= nil and isRoof(slot)
+			if not onRoof and (not isWhole(slot) or slot < 1 or slot > slotCount) then
 				record.place = "storage"
 				record.slot = nil
 				table.insert(report.moved, uid)

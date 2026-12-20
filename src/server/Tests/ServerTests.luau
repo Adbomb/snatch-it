@@ -42,6 +42,8 @@ local MuseumService = require(Server.Services.MuseumService)
 local PlayerSession = require(Server.Services.PlayerSession)
 local PlotService = require(Server.Services.PlotService)
 local RoofBossService = require(Server.Services.RoofBossService)
+local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local ProfileStore = require(Server.Vendor.ProfileStore)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
 local NightService = require(Server.Services.NightService)
@@ -7499,11 +7501,11 @@ test(
 )
 
 test(
-	"D101 крыша: босс на крыше музея — рост ≤ 11, ширина ≤ 24, глубина ≤ 19, лицом к площади, лапы над зубцами",
+	"D112 крыша: босс ростом 25 (выше любого Легендарного) на своей площадке, лицом к площади, лапы на плите; все боссы ≥ 23",
 	function(A, _B, _ctx)
 		local plot = plotOf(A)
 		local record = DataService.Throw(A)
-		local B = MuseumLayoutB.Boss
+		local B, R = MuseumLayoutB.Boss, MuseumLayoutB.Roof
 		record.bosses.Z1 = 1
 		record.roof = 1
 		RoofBossService.Show(A)
@@ -7526,26 +7528,24 @@ test(
 			local cf, size = boss:GetBoundingBox()
 			local lim = 1e-2
 			check(
-				size.Y <= B.Height + lim and size.X <= B.MaxWidth + lim and size.Z <= B.MaxDepth + lim,
-				("габарит %.2f × %.2f × %.2f больше 24 × 11 × 19"):format(size.X, size.Y, size.Z)
-			)
-			check(
-				math.abs(size.Y - B.Height) < 0.05
-					or math.abs(size.X - B.MaxWidth) < 0.05
-					or math.abs(size.Z - B.MaxDepth) < 0.05,
-				"босс меньше нужного: ни один предел не достигнут"
+				math.abs(size.Y - B.Height) < 0.05 and size.X <= B.MaxWidth + lim and size.Z <= B.MaxDepth + lim,
+				("габарит %.2f × %.2f × %.2f: не рост 25 или шире места"):format(
+					size.X,
+					size.Y,
+					size.Z
+				)
 			)
 			local facing = plot.floorOrigin:VectorToObjectSpace(boss:GetPivot().ZVector)
 			check(facing.Z < -0.99, "босс смотрит не на площадь (−z)")
 			local center = plot.floorOrigin:PointToObjectSpace(cf.Position)
 			local bottom = center.Y - size.Y / 2 + MuseumLayoutB.Size.Floor -- от земли
 			check(
-				math.abs(bottom - (MuseumLayoutB.Size.Roof + B.Podium)) < 0.05,
-				("низ босса на высоте %.2f, не на подиуме"):format(bottom)
+				math.abs(bottom - (R.Top + R.Pad)) < 0.05,
+				("низ босса на высоте %.2f, не на плите"):format(bottom)
 			)
 			check(
-				center.Z - size.Z / 2 > 41.1 and center.Z + size.Z / 2 < MuseumLayoutB.Size.Depth,
-				"босс свешивается с заднего корпуса"
+				center.Z - size.Z / 2 > R.BossFront and center.Z + size.Z / 2 < R.BossBack,
+				"босс свешивается со своей площадки"
 			)
 			local solid = 0
 			for _, d in boss:GetDescendants() do
@@ -7554,7 +7554,18 @@ test(
 				end
 			end
 			check(solid == 0, ("у босса на крыше %d твёрдых частей"):format(solid))
-			check(holder:FindFirstChild("BossPodium") ~= nil, "нет подиума")
+			-- D112: любой босс выше любого Легендарного (22.5)
+			for zone = 1, #GameConfig.Biomes do
+				local source = BossService.Preview(zone)
+				if source then
+					local _, full = source:GetBoundingBox()
+					local height = full.Y * RoofBossRules.Scale(full)
+					check(
+						height >= 23,
+						("босс биома %d на крыше %.1f — ниже 23"):format(zone, height)
+					)
+				end
+			end
 		end
 		-- тот же босс — показ не пересобирается; выход — убран; крыша пуста — никого
 		RoofBossService.Show(A)
@@ -8650,7 +8661,7 @@ do
 					("%s (%s) — куплен уровень %d"):format(label, GameTime.Current().phase, level + 1)
 				)
 			end
-			TimeService.SkipTo("Preparation", 1)
+			TimeService.SkipTo("Preparation", -5)
 			check(GameTime.Current().phase == "Day", "за секунду до подготовки — не день")
 			open("за 1 с до подготовки")
 			TimeService.SkipTo("Preparation", -1)
@@ -10102,13 +10113,19 @@ test(
 			for rarity, height in { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } do
 				local tag = kind .. " " .. rarity
 				local tall = fit(math.min(height, 6.5)) -- в руках
-				local pedestal, roof =
-					MonsterSize.Size(kind, rarity, "Pedestal").Y, MonsterSize.Size(kind, rarity, "Roof").Y
+				local pedestal, full =
+					MonsterSize.Size(kind, rarity, "Pedestal").Y, MonsterSize.Size(kind, rarity, "Roof")
+				-- на крыше — свой рост, но не шире и не глубже места (D112 п. 5): широкий павлин 21.8, стрекоза 14.5
+				local roof, place = full.Y, MuseumLayoutB.Roof
+				local want = math.min(height, roof * math.min(place.Width / full.X, place.Depth / full.Z))
 				check(
 					math.abs(pedestal - fit(height)) < 0.01,
 					("%s: рост на постаменте %.2f"):format(tag, pedestal)
 				)
-				check(math.abs(roof - height) < 0.01, ("%s: рост на крыше %.2f"):format(tag, roof))
+				check(
+					math.abs(roof - want) < 0.01,
+					("%s: рост на крыше %.2f, нужен %.2f"):format(tag, roof, want)
+				)
 				local part = ItemFactory.Create(kind, rarity)
 				local ok, err = pcall(function()
 					check(
@@ -10503,7 +10520,7 @@ test(
 				DataService.GetData(A).items[uid] == nil,
 				"в профиле появилась запись постамента"
 			)
-			check(A:WasNotified("stand only on the roof"), "нет причины (из рук)")
+			check(A:WasNotified("stand on the roof"), "нет причины (из рук)")
 			-- в инвентарь — можно
 			near(A, plot.chest)
 			InventoryService.Handlers.StoreCarried(A, plot)
@@ -10541,6 +10558,200 @@ test(
 		if not ok then
 			error(err, 0)
 		end
+	end
+)
+
+test(
+	"D112 крыша: Легендарного из инвентаря — выставить, переставить, поменять, снять, заменить; доход как на постаменте; вход возвращает на крышу",
+	function(A, _B, ctx)
+		ensureDay()
+		local plot = plotOf(A)
+		local data = DataService.GetData(A)
+		-- Легендарный нового вида сразу в инвентаре игрока
+		local function store(itemId: string): string
+			local uid = ("roof-%s-%d"):format(itemId, #ctx.items)
+			DataService.AddItem(A, uid, {
+				id = itemId,
+				mods = {},
+				place = "storage",
+				rot = 90, -- поворот с постамента на крыше не действует
+				acquiredAt = os.time(),
+				source = "map",
+				rarity = "Legendary",
+			})
+			check(
+				ItemRegistry.Restore(uid, itemId, A.UserId, "storage", nil, nil, "Legendary"),
+				"реестр не принял " .. itemId
+			)
+			table.insert(ctx.items, uid)
+			return uid
+		end
+		local function act(action: string, uid: any, slot: any)
+			A:ClearSent()
+			InventoryService.Handlers.Action(A, action, uid, slot)
+			settle()
+		end
+		local function at(uid: string, slot: number?): boolean
+			local entry, record = ItemRegistry.Get(uid), data.items[uid]
+			if not slot then
+				return entry.state == "Stored" and record.place == "storage" and record.slot == nil
+			end
+			return entry.state == "Displayed"
+				and entry.slot == slot
+				and record.place == "slot"
+				and record.slot == slot
+				and ItemRegistry.GetSlotItem(A.UserId, slot) == uid
+		end
+		local R = MuseumLayoutB.Roof
+		local one, two, four = RoofSlots.Slot(1), RoofSlots.Slot(2), RoofSlots.Slot(4)
+		local stag, crab = store("Z7CloudStag"), store("Z3BonsaiCrab")
+		A:MoveTo(plot.floorOrigin.Position + Vector3.new(0, 3, -60)) -- «откуда угодно» (D46)
+
+		-- выставить: рост крыши, низ на плите, лицом к площади, деталь — в своей папке; музей уровня 1
+		act("Display", stag, one)
+		check(at(stag, one), "олень не на крыше")
+		local part = ItemRegistry.Get(stag).part
+		local spot = plot.floorOrigin:ToObjectSpace(part.CFrame)
+		check(math.abs(part.Size.Y - 22.5) < 0.05, ("рост на крыше %.2f"):format(part.Size.Y))
+		check(
+			math.abs(spot.Y - part.Size.Y / 2 + MuseumLayoutB.Size.Floor - R.Top - R.Pad) < 0.05,
+			"низ не на плите крыши"
+		)
+		check(spot.LookVector.Z < -0.99, "смотрит не на площадь")
+		check(part.Parent == plot.roofExhibits, "деталь не в папке крыши")
+		local income = IncomeService.Of("Z7CloudStag", "Legendary")
+		check(
+			income > 0 and IncomeService.TotalFor(A.UserId) == income,
+			("доход с крыши %s, ждали %s"):format(
+				tostring(IncomeService.TotalFor(A.UserId)),
+				tostring(income)
+			)
+		)
+		check(MuseumService.SlotCount(A) == 6, "места крыши попали в число мест музея")
+
+		-- занятое место, поворот, перестановка и обмен
+		act("Display", crab, one)
+		check(at(crab, nil) and at(stag, one), "второй встал на занятое место")
+		act("Display", crab, two)
+		check(at(crab, two), "краб не на месте 2")
+		act("Rotate", stag)
+		check(
+			A:WasNotified("always face the square") and data.items[stag].rot == 90 and part.CFrame.LookVector.Z < -0.99,
+			"на крыше повернулся"
+		)
+		act("Move", stag, four)
+		check(at(stag, four) and ItemRegistry.GetSlotItem(A.UserId, one) == nil, "олень не на месте 4")
+		act("Move", stag, two)
+		check(at(stag, two) and at(crab, four), "обмен на крыше не прошёл")
+		act("Move", stag, 1)
+		check(
+			at(stag, two) and A:WasNotified("stand only on the roof"),
+			"с крыши ушёл на постамент"
+		)
+
+		-- замена и снятие
+		act("Remove", crab)
+		check(at(crab, nil) and ItemRegistry.GetSlotItem(A.UserId, four) == nil, "краб не снят")
+		act("Replace", crab, two)
+		check(at(crab, two) and at(stag, nil), "замена на крыше не прошла")
+		check(#plot.roofExhibits:GetChildren() == 1, "лишние детали на крыше")
+
+		-- вход в игру: крыша на месте; не Легендарный с записью «на крыше» — в инвентарь
+		local frog = displayOwn(ctx, A, 1, "Z4MushroomToad")
+		MuseumService.UnloadMuseum(A)
+		check(
+			#plot.roofExhibits:GetChildren() == 0,
+			"после выхода на крыше остался монстр"
+		)
+		data.items[frog].slot = one
+		MuseumService.LoadMuseum(A)
+		check(at(crab, two) and at(stag, nil), "вход: крыша не восстановлена")
+		check(at(frog, nil), "вход: не Легендарный остался на крыше")
+	end
+)
+
+test(
+	"D112 крыша: отказ — не Легендарный, прежний Легендарный, поддельный uid, чужой, неверное место, из рук, ночь",
+	function(A, B, ctx)
+		ensureDay()
+		local plot = plotOf(A)
+		local one = RoofSlots.Slot(1)
+		local function refused(player: any, message: string)
+			check(ItemRegistry.GetSlotItem(player.UserId, one) == nil, message .. ": место занято")
+			check(#plotOf(player).roofExhibits:GetChildren() == 0, message .. ": деталь на крыше")
+			settle()
+		end
+		-- не Легендарный: из инвентаря и с постамента
+		local frog = displayOwn(ctx, A, 1, "Z4MushroomToad")
+		A:ClearSent()
+		InventoryService.Handlers.Action(A, "Move", frog, one)
+		check(
+			A:WasNotified("Only Legendary monsters") and ItemRegistry.Get(frog).slot == 1,
+			"Обычный ушёл с постамента на крышу"
+		)
+		refused(A, "перестановка Обычного")
+		InventoryService.Handlers.Action(A, "Remove", frog)
+		settle()
+		for _, action in { "Display", "Replace" } do
+			A:ClearSent()
+			InventoryService.Handlers.Action(A, action, frog, one)
+			check(
+				A:WasNotified("Only Legendary monsters") and ItemRegistry.Get(frog).state == "Stored",
+				action .. ": Обычный не отклонён"
+			)
+			refused(A, action .. " Обычного")
+		end
+		-- Легендарный прежнего вида стоит на постаменте, не на крыше
+		local old = "roof-old"
+		DataService.AddItem(A, old, {
+			id = TEST_ITEM,
+			mods = {},
+			place = "storage",
+			rot = 0,
+			acquiredAt = os.time(),
+			source = "map",
+			rarity = "Legendary",
+		})
+		ItemRegistry.Restore(old, TEST_ITEM, A.UserId, "storage", nil, nil, "Legendary")
+		table.insert(ctx.items, old)
+		InventoryService.Handlers.Action(A, "Display", old, one)
+		refused(A, "прежний вид")
+		-- Легендарный A: поддельные uid, чужой игрок, неверные места
+		local stag = "roof-stag"
+		DataService.AddItem(A, stag, {
+			id = "Z7CloudStag",
+			mods = {},
+			place = "storage",
+			rot = 0,
+			acquiredAt = os.time(),
+			source = "map",
+			rarity = "Legendary",
+		})
+		ItemRegistry.Restore(stag, "Z7CloudStag", A.UserId, "storage", nil, nil, "Legendary")
+		table.insert(ctx.items, stag)
+		for _, forged in { "не-uid", 42 :: any, {} :: any, string.rep("x", 100) } do
+			InventoryService.Handlers.Action(A, "Display", forged, one)
+			refused(A, "поддельный uid")
+		end
+		InventoryService.Handlers.Action(B, "Display", stag, one)
+		check(ItemRegistry.Get(stag).owner == A.UserId, "особь A сменила владельца")
+		refused(B, "чужая особь")
+		for _, slot in { 0, 25, 21.5, 0 / 0, math.huge, "21" :: any } do
+			InventoryService.Handlers.Action(A, "Display", stag, slot)
+			check(ItemRegistry.Get(stag).state == "Stored", "неверное место " .. tostring(slot))
+			settle()
+		end
+		-- Судная ночь: крыша закрыта, как постаменты
+		local ok, err = pcall(function()
+			TimeService.SkipTo("Preparation", -5)
+			InventoryService.Handlers.Action(A, "Display", stag, one)
+			refused(A, "ночь")
+		end)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		check(ok, tostring(err))
+		InventoryService.Handlers.Action(A, "Display", stag, one)
+		check(ItemRegistry.GetSlotItem(A.UserId, one) == stag, "днём не выставлен")
+		check(#plot.roofExhibits:GetChildren() == 1, "нет детали на крыше")
 	end
 )
 

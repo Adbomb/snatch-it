@@ -56,6 +56,7 @@ export type PlotParts = {
 	model: Model,
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
+	roofExhibits: Folder, -- Легендарные на крыше (D112): отдельно — камера и подсказки музея их не касаются
 	chest: BasePart,
 	floorOrigin: CFrame, -- середина фасада на полу первого этажа, вход в -Z (оси участка, MuseumLayoutB.Plot)
 	accent: Color3,
@@ -354,6 +355,9 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	local exhibits = Instance.new("Folder")
 	exhibits.Name = "Exhibits"
 	exhibits.Parent = model
+	local roofExhibits = Instance.new("Folder")
+	roofExhibits.Name = "RoofExhibits"
+	roofExhibits.Parent = model
 	-- замена экспоната на том же месте не меняет Occupied: место обновляет и сам экспонат (пришёл, ушёл)
 	local function refreshSlot(part: Instance)
 		local showcase = showcases[part:GetAttribute("Slot")]
@@ -370,6 +374,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 		model = model,
 		showcases = showcases,
 		exhibits = exhibits,
+		roofExhibits = roofExhibits,
 		chest = chest,
 		floorOrigin = floorOrigin,
 		accent = accent,

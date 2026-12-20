@@ -29,6 +29,7 @@ local Inventory = require(ReplicatedStorage.Shared.Inventory)
 local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local ItemRenames = require(ReplicatedStorage.Shared.Config.ItemRenames)
 local ProfileStore = require(ServerScriptService.Server.Vendor.ProfileStore)
 local Log = require(ServerScriptService.Server.Util.Log)
@@ -183,7 +184,8 @@ finishLoad = function(player: Player, profile: any): boolean
 		DataService.SlotCountFor(profile.Data.museumLevel),
 		Items,
 		GameConfig.Museum.RotateStep,
-		ItemRenames
+		ItemRenames,
+		RoofSlots.Is -- места крыши (D112) есть на любом уровне музея
 	)
 	if #report.moved > 0 or #report.unknown > 0 then
 		Log.Warn(

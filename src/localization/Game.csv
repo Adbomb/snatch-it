@@ -344,6 +344,8 @@ Gym.LevelName,Level {1}: {2},,,Уровень {1}: {2}
 ,MAX,,,МАКСИМУМ
 Gym.LevelUp,Level {1} > Level {2},,,Уровень {1} > Уровень {2}
 ,Search by name,,,Поиск по названию
+Inventory.OnRoofSpot,On the roof · spot {1},,,На крыше · место {1}
+Inventory.RoofSpot,Roof spot {1},,,Место на крыше {1}
 Inventory.InMuseumSpot,In museum · spot {1},,,В музее · место {1}
 ,Transferring…,,,Передаётся…
 ,In inventory,,,В инвентаре
@@ -514,7 +516,9 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Your loot is still on its way — you can display it in a moment,,,Украденное ещё передаётся — выставить можно чуть позже
 ,This item isn't in your inventory,,,Этого предмета нет в вашем инвентаре
 ,This pedestal is taken,,,Этот постамент уже занят
-,Legendary monsters stand only on the roof — it stays in your hands,,,Легендарные монстры стоят только на крыше — он остаётся у тебя в руках
+,"Legendary monsters stand on the roof — put it in the chest, then display it from the inventory",,,"Легендарные монстры стоят на крыше — убери его в сундук, потом выставь из инвентаря"
+,Only Legendary monsters stand on the roof,,,На крыше стоят только Легендарные монстры
+,Roof monsters always face the square,,,Монстры на крыше всегда смотрят на площадь
 ,Legendary monsters stand only on the roof — it stays in your inventory,,,Легендарные монстры стоят только на крыше — он остаётся в инвентаре
 ,Canopy Jackalope,,,Дискорог
 ,Bloomtail Peafowl,,,Цветохвост
@@ -535,6 +539,10 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Owl Gargoyle,,,Горгулья-сова
 ,Geode Basilisk,,,Жеодовый василиск
 ,Couldn't display the item — it stays in your inventory,,,Не удалось выставить предмет — он остаётся в инвентаре
+Museum.RoofDisplayed,On the roof: {1} (spot {2}),,,На крыше: {1} (место {2})
+Museum.RoofReplaced,Roof spot {1}: {2} instead of {3},,,Место на крыше {1}: {2} вместо {3}
+Museum.RoofMoved,Moved to roof spot {1},,,Переставлено на место {1} на крыше
+Museum.RoofSwapped,Roof spots {1} and {2} swapped monsters,,,Места {1} и {2} на крыше поменялись монстрами
 Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (постамент {2})
 ,Couldn't replace the exhibit,,,Не удалось заменить экспонат
 Museum.Replaced,Pedestal {1}: {2} instead of {3},,,Постамент {1}: {2} вместо {3}
