@@ -2,7 +2,7 @@
 -- босса] [id1 id2 id3 id4]» ставит на крышу участка босса и четырёх Легендарных теми же правилами, что игра
 -- (Shared/RoofSlots, Shared/RoofBossRules, MonsterSize «Roof»), но без владельца, профиля и реестра; «RoofShow
 -- <участок> off» убирает. «RoofRaid host <вид…>» — тестовый хозяин на свободном участке с настоящими Легендарными на
--- крыше; «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же обработчиками, что подсказка «Украсть»;
+-- крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же обработчиками, что подсказка «Украсть»;
 -- «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного. Таблица роста — scripts/lune/roof_heights.luau.
 -- Зависит от BossService, PlotService, Util/ItemFactory, Shared/RoofSlots, Shared/RoofBossRules, Config/MuseumLayoutB.
 
@@ -60,6 +60,7 @@ local function boss(folder: Instance, plot: PlotService.Plot, zone: number): str
 end
 
 local host: any = nil
+local places: { [number]: number } = {} -- номер вида в команде host → место
 
 function DevRoof.Raid(words: { string }): string
 	local DataService = require(Server.Services.DataService)
@@ -83,7 +84,9 @@ function DevRoof.Raid(words: { string }): string
 			return "хозяин не вошёл"
 		end
 		for index = 1, RoofSlots.Count do
-			local itemId = words[2 + index]
+			-- «вид» — Легендарный на крышу, «вид:редкость» — экспонат на постамент с тем же номером
+			local itemId, rarity = table.unpack(string.split(words[2 + index] or "", ":"))
+			places[index] = if rarity then index else RoofSlots.Slot(index)
 			if itemId and Items[itemId] then
 				local uid = "raid-" .. index .. "-" .. math.floor(os.clock() * 1000)
 				DataService.AddItem(host, uid, {
@@ -93,10 +96,10 @@ function DevRoof.Raid(words: { string }): string
 					rot = 0,
 					acquiredAt = os.time(),
 					source = "map",
-					rarity = "Legendary",
+					rarity = rarity or "Legendary",
 				})
-				ItemRegistry.Restore(uid, itemId, host.UserId, "storage", nil, nil, "Legendary")
-				InventoryService.Handlers.Action(host, "Display", uid, RoofSlots.Slot(index))
+				ItemRegistry.Restore(uid, itemId, host.UserId, "storage", nil, nil, rarity or "Legendary")
+				InventoryService.Handlers.Action(host, "Display", uid, places[index])
 				task.wait(0.4)
 			end
 		end
@@ -104,7 +107,7 @@ function DevRoof.Raid(words: { string }): string
 		return "хозяин на участке " .. plot.model.Name
 	elseif action == "steal" and host then
 		local thief = game:GetService("Players"):GetPlayerByUserId(tonumber(words[3]) or 0)
-		local plot, slot = PlotService.GetPlotOf(host), RoofSlots.Slot(tonumber(words[4]) or 1)
+		local plot, slot = PlotService.GetPlotOf(host), places[tonumber(words[4]) or 1]
 		TheftService.Handlers.Begin(thief, plot, slot)
 		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
 		TheftService.Handlers.Complete(thief, plot, slot)

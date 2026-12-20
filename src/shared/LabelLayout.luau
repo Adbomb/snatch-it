@@ -220,4 +220,19 @@ function LabelLayout.Overlaps(entries: { Entry }, lifts: { number }?): number
 	return count
 end
 
+-- Надпись над подписями одной детали (метка «THIEF» над ношей, D112): подпись — подъём lift (стады от центра детали
+-- вверх по экрану) и высота h (px). studsPerPixel — стадов в пикселе на глубине детали. Возвращает подъём самой
+-- верхней на экране подписи и сколько px от него до низа надписи (половина подписи и зазор gap).
+export type Label = { lift: number, h: number }
+function LabelLayout.Over(labels: { Label }, studsPerPixel: number, gap: number): (number, number)
+	local top: Label, best = labels[1], -math.huge
+	for _, label in labels do
+		local y = label.lift / studsPerPixel + label.h / 2
+		if y > best then
+			top, best = label, y
+		end
+	end
+	return top.lift, top.h / 2 + gap
+end
+
 return LabelLayout

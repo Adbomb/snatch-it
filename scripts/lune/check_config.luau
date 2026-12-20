@@ -182,6 +182,38 @@ do
 		LabelLayout.Overlaps(stack, stacked) == 0,
 		"четыре подписи друг за другом встают ступеньками без наложений"
 	)
+	-- метка «THIEF» над ношей (D112): выше названия и «+X/сек» на любом расстоянии, при любом росте и экране
+	local touching, jump = 0, 0
+	for _, screen in { 1080, 720, 390 } do
+		local scale =
+			math.clamp(screen / UITokens.ItemLabel.ScreenHeight, UITokens.ItemLabel.Scale.X, UITokens.ItemLabel.Scale.Y)
+		for _, height in { 1.5, 6.5 } do
+			local labels = {
+				{ lift = height / 2 + UITokens.ItemLabel.Gap, h = UITokens.ItemLabel.Height * scale },
+				{ lift = height / 2 + 2.6, h = 34 * scale }, -- IncomeService: LABEL_GAP и высота надписи
+			}
+			local before: number? = nil
+			for depth = 5, 60, 0.5 do
+				local perPixel = 2 * math.tan(math.rad(70) / 2) / screen * depth
+				local lift, up = LabelLayout.Over(labels, perPixel, UITokens.ThiefMarker.Gap)
+				local bottom = lift / perPixel + up
+				for _, label in labels do
+					touching += if bottom
+							>= label.lift / perPixel + label.h / 2 + UITokens.ThiefMarker.Gap - 1e-6
+						then 0
+						else 1
+				end
+				if before and bottom > before + 1e-6 then
+					jump += 1 -- дальше от камеры метка только опускается к ноше, без скачков вверх
+				end
+				before = bottom
+			end
+		end
+	end
+	check(
+		touching == 0 and jump == 0,
+		"метка над вором выше подписей ноши с 5 до 60 стадов"
+	)
 	local capped = LabelLayout.Place(stack, 4, 60)
 	check(math.max(table.unpack(capped)) <= 60, "подъём не больше предела")
 	-- визуальный QA босса 3: фигура босса перед подписью — подпись над ней или прячется; позади подписи — не мешает;

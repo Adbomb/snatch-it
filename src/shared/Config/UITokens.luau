@@ -744,8 +744,9 @@ UITokens.Loading = {
 	UnknownView = 1, -- px: вид камеры не больше этого — размер экрана ещё не известен (первые секунды входа)
 }
 
--- Метка над вором у хозяина музея (ThiefMarkerController, D112): размер в px, высота над головой в стадах (выше ноши и её подписи).
-UITokens.ThiefMarker = { Size = Vector2.new(120, 60), Text = 26, Above = 12, Color = Color3.fromHex("FF4B3E") }
+-- Метка над вором у хозяина музея (ThiefMarkerController, D112): размер в px; Gap — px от верхней подписи ноши до низа
+-- метки; Above — стадов над головой, пока ноши в руках нет.
+UITokens.ThiefMarker = { Size = Vector2.new(120, 60), Text = 26, Gap = 6, Above = 12, Color = Color3.fromHex("FF4B3E") }
 
 UITokens.Tutorial = {
 	Panel = Vector2.new(460, 116),

@@ -1,31 +1,72 @@
 -- Метка над вором (D112): хозяин музея видит надпись «THIEF» со стрелкой над тем, кто несёт его экспонат или снимает
 -- Легендарного с крыши, — сквозь стены и с любого расстояния. Кого метить, решает сервер: атрибут игрока ThiefOf =
--- UserId хозяина (Services/TheftService); метка есть только у этого хозяина.
--- Зависит от Config/UITokens, StudUI.
+-- UserId хозяина (Services/TheftService); метка есть только у этого хозяина. Метка стоит над самой верхней подписью
+-- ноши (название и «+X/сек», их раскладывает ItemLabelController) с зазором в пикселях: на любом расстоянии и при любом
+-- росте ноши надписи не накрывают друг друга. Пока ноши нет — над головой вора.
+-- Зависит от Config/UITokens, Shared/LabelLayout, StudUI.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local LabelLayout = require(Shared:WaitForChild("LabelLayout"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 
 local T = UITokens.ThiefMarker
 local player = Players.LocalPlayer
 local markers: { [Player]: BillboardGui } = {}
+local shown: { [BillboardGui]: Model } = {} -- метка → чей персонаж
 
 local ThiefMarkerController = {}
 
--- Метка над головой head.
-function ThiefMarkerController.Show(head: BasePart): BillboardGui
+-- Ноша в руках персонажа: деталь на сварке CarryWeld (CarryService).
+local function loadOf(character: Model): BasePart?
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		for _, joint in root:GetJoints() do
+			if joint.Name == "CarryWeld" and joint:IsA("Weld") and joint.Part1 then
+				return joint.Part1
+			end
+		end
+	end
+	return nil
+end
+
+-- Место метки: низ — на T.Gap px выше верха самой верхней подписи ноши.
+local function place(gui: BillboardGui, character: Model)
+	local camera = Workspace.CurrentCamera
+	local load = loadOf(character)
+	if not load or not camera then
+		gui.Adornee = character:FindFirstChild("Head") :: BasePart?
+		gui.StudsOffset = Vector3.new(0, T.Above, 0)
+		gui.SizeOffset = Vector2.zero
+		return
+	end
+	local labels: { LabelLayout.Label } = { { lift = load.Size.Y / 2, h = 0 } } -- без подписей — над верхом ноши
+	for _, child in load:GetChildren() do
+		if child:IsA("BillboardGui") then
+			table.insert(labels, { lift = child.StudsOffset.Y, h = child.Size.Y.Offset })
+		end
+	end
+	local depth = math.max(camera:WorldToViewportPoint(load.Position).Z, 1)
+	local studsPerPixel = 2 * math.tan(math.rad(camera.FieldOfView) / 2) / camera.ViewportSize.Y * depth
+	local lift, up = LabelLayout.Over(labels, studsPerPixel, T.Gap)
+	gui.Adornee = load
+	gui.StudsOffset = Vector3.new(0, lift, 0)
+	gui.SizeOffset = Vector2.new(0, 0.5 + up / T.Size.Y) -- в долях высоты метки: зазор в px не зависит от расстояния
+end
+
+-- Метка над вором character.
+function ThiefMarkerController.Show(character: Model): BillboardGui
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "ThiefMarker"
 	gui.Size = UDim2.fromOffset(T.Size.X, T.Size.Y)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, T.Above, 0)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
-	gui.Adornee = head
 	for k, text in { "THIEF", "▼" } do
 		UI.Text(gui, text, {
 			Name = if k == 1 then "Texte" else "Fleche",
@@ -35,7 +76,24 @@ function ThiefMarkerController.Show(head: BasePart): BillboardGui
 			Color = T.Color,
 		})
 	end
+	place(gui, character)
 	gui.Parent = player:WaitForChild("PlayerGui")
+	if next(shown) == nil then
+		local connection: RBXScriptConnection
+		connection = RunService.RenderStepped:Connect(function()
+			for marker, owner in shown do
+				if marker.Parent then
+					place(marker, owner)
+				else
+					shown[marker] = nil
+				end
+			end
+			if next(shown) == nil then
+				connection:Disconnect()
+			end
+		end)
+	end
+	shown[gui] = character
 	return gui
 end
 
@@ -47,10 +105,10 @@ local function refresh(thief: Player)
 	end
 	local character = thief.Character
 	local head = character and character:FindFirstChild("Head")
-	if thief == player or thief:GetAttribute("ThiefOf") ~= player.UserId or not (head and head:IsA("BasePart")) then
+	if thief == player or thief:GetAttribute("ThiefOf") ~= player.UserId or not (character and head) then
 		return
 	end
-	markers[thief] = ThiefMarkerController.Show(head)
+	markers[thief] = ThiefMarkerController.Show(character)
 end
 
 local function watch(thief: Player)
