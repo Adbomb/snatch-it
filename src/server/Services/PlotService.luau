@@ -21,6 +21,7 @@ export type Plot = {
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
 	roofExhibits: Folder, -- Легендарные на крыше (D112)
+	roofSpots: { [number]: BasePart }, -- точки «Украсть» у мест крыши
 	chest: BasePart,
 	floorOrigin: CFrame,
 	accent: Color3,
@@ -58,6 +59,7 @@ function PlotService.Init(world: Folder)
 			showcases = parts.showcases,
 			exhibits = parts.exhibits,
 			roofExhibits = parts.roofExhibits,
+			roofSpots = parts.roofSpots,
 			chest = parts.chest,
 			floorOrigin = parts.floorOrigin,
 			accent = parts.accent,

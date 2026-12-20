@@ -580,6 +580,11 @@ Theft.BackOnPedestal,“{1}” is back on pedestal {2},,,«{1}» вернулс�
 ,Can't snatch this,,,Украсть нельзя
 Theft.GotIt,Got it! Carry “{1}” to your museum chest!,,,Добыча у вас: несите «{1}» к сундуку своего музея!
 Theft.ThiefTook,A thief took “{1}” from pedestal {2} — catch them!,,,Вор унёс «{1}» с постамента {2} — догоните его!
+Theft.TookFromRoof,A thief took “{1}” from your roof — catch them!,,,Вор унёс «{1}» с вашей крыши — догоните его!
+Theft.OnRoof,Thief on the roof! They are snatching “{1}”,,,Вор на крыше! Он крадёт «{1}»
+Theft.BackOnRoof,“{1}” is back on the roof,,,«{1}» вернулся на крышу
+,You can snatch this only from the roof,,,Этого монстра крадут только стоя на крыше
+,THIEF,,,ВОР
 ,Can't deliver this,,,Сдать нельзя
 ,Couldn't deliver the loot — it went back to its owner,,,Не удалось сдать добычу — она вернулась владельцу
 ,The exhibit's owner left — snatch failed,,,Хозяина экспоната уже нет — кража сорвалась

@@ -66,9 +66,15 @@ function MuseumService.HasFreeSlot(player: Player): boolean
 	return false
 end
 
+-- Деталь места slot: тумба музея или невидимая точка места крыши (D112) — у неё атрибут Occupied и подсказка «Украсть».
+function MuseumService.Holder(plot: PlotService.Plot, slot: number): BasePart
+	return plot.showcases[slot] or plot.roofSpots[slot]
+end
+
 -- Легендарный на крышу: рост крыши, низ на плите места, лицом к площади (поворота нет).
 local function placeOnRoof(part: BasePart, plot: PlotService.Plot, slot: number)
 	part.Anchored = true
+	part.CanCollide = false -- ночью по крыше ходят вор и хозяин: монстр занимает место почти целиком (D112)
 	ItemFactory.Resize(part, "Roof")
 	part.CFrame = RoofSlots.Frame(slot, plot.floorOrigin, part.Size.Y)
 	part:SetAttribute("Slot", slot)
@@ -77,6 +83,7 @@ local function placeOnRoof(part: BasePart, plot: PlotService.Plot, slot: number)
 		label:Destroy()
 	end
 	part.Parent = plot.roofExhibits
+	plot.roofSpots[slot]:SetAttribute("Occupied", true)
 	IncomeService.Label(part, part:GetAttribute("ItemId"))
 end
 
@@ -132,10 +139,7 @@ function MuseumService.ClearShowcase(plot: PlotService.Plot, slot: number, part:
 	if part then
 		part:Destroy()
 	end
-	local showcase = plot.showcases[slot] -- у места крыши тумбы нет
-	if showcase then
-		showcase:SetAttribute("Occupied", false)
-	end
+	MuseumService.Holder(plot, slot):SetAttribute("Occupied", false)
 end
 
 -- Правило фаз (D46): в подготовку, Судную ночь и 10 с доставки экспонаты не меняются. true — можно; иначе игрок
@@ -490,6 +494,9 @@ function MuseumService.UnloadMuseum(player: Player)
 	if plot then
 		for _, showcase in plot.showcases do
 			showcase:SetAttribute("Occupied", false)
+		end
+		for _, spot in plot.roofSpots do
+			spot:SetAttribute("Occupied", false)
 		end
 	end
 end

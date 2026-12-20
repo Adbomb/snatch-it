@@ -11,6 +11,9 @@
 -- возвращается на свой постамент (не падает и не подбирается). Владелец вышел — кража отменяется, экспонат у него.
 -- Слишком быстрая доставка (быстрее прямой на скорости вора, Util/DeliveryRules) — только запись в лог (D53).
 -- Передачи, которые при входе вора ждали жертву, перепроверяются во время сессии (WatchTransfers, D53).
+-- Крыша (D112, вариант «в»): Легендарного крадут с невидимой точки места (plot.roofSpots) по тем же правилам, только
+-- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница Судной ночи (RoofAccessService). Хозяин узнаёт сразу, как
+-- вор начал; у вора атрибут ThiefOf = UserId хозяина — по нему клиент хозяина рисует метку (ThiefMarkerController).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
 -- Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
 
@@ -38,6 +41,7 @@ local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local PartBuilder = require(Server.Util.PartBuilder)
 local Prompts = require(Server.Util.Prompts)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local RateLimiter = require(Server.Util.RateLimiter)
 local TheftLedger = require(Server.Util.TheftLedger)
 local Validate = require(Server.Util.Validate)
@@ -83,8 +87,17 @@ local function ownerOf(userId: number): (any, PlotService.Plot?)
 	return nil, nil
 end
 
+-- Метка над вором, которую видит хозяин ownerId (nil — снять).
+local function markThief(thiefId: number, ownerId: number?)
+	local thief = ownerOf(thiefId)
+	if thief then
+		thief:SetAttribute("ThiefOf", ownerId)
+	end
+end
+
 -- Экспонат обратно на свой постамент; владельца нет на сервере — выгрузить (в его профиле он на месте).
 local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
+	markThief(theft.thief, nil)
 	local uid = theft.uid
 	local entry = ItemRegistry.Get(uid)
 	if not entry or (entry.state ~= "Lifting" and entry.state ~= "Stolen") then
@@ -126,7 +139,14 @@ local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
 		if thiefPlayer then
 			Notify.Send(thiefPlayer, message, "Stop")
 		end
-		Notify.Send(owner, Loc.Msg("Theft.BackOnPedestal", Loc.Name(nameOf(uid)), theft.slot), "Go")
+		local name = Loc.Name(nameOf(uid))
+		Notify.Send(
+			owner,
+			if RoofSlots.Is(theft.slot)
+				then Loc.Msg("Theft.BackOnRoof", name)
+				else Loc.Msg("Theft.BackOnPedestal", name, theft.slot),
+			"Go"
+		)
 	end
 end
 
@@ -145,7 +165,7 @@ end
 -- открытая галерея, не снаружи и не в хранилище) и видит экспонат — между глазами и верхом тумбы нет стены (D52).
 -- nil — можно, иначе причина для вора.
 local function reachable(thief: any, plot: PlotService.Plot, slot: number): string?
-	local showcase = plot.showcases[slot]
+	local showcase = MuseumService.Holder(plot, slot)
 	local root = Validate.GetLiveRoot(thief)
 	if not showcase or not root then
 		return "Snatch failed"
@@ -155,8 +175,10 @@ local function reachable(thief: any, plot: PlotService.Plot, slot: number): stri
 	if (root.Position - showcase.Position).Magnitude > cfg.Distance + cfg.ReachSlack + PartBuilder.Reach(showcase) then
 		return "Too far — get closer to the exhibit"
 	end
-	if not MuseumSpace.Inside(plot, root.Position) then
-		return "You can snatch only from inside the museum"
+	if not MuseumSpace.CanStealFrom(plot, root.Position, slot) then
+		return if RoofSlots.Is(slot)
+			then "You can snatch this only from the roof"
+			else "You can snatch only from inside the museum"
 	end
 	local eye = root.Position + Vector3.new(0, cfg.EyeHeight, 0)
 	local top = showcase.Position + Vector3.new(0, showcase.Size.Y / 2 + cfg.ExhibitLift, 0)
@@ -209,6 +231,11 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 	end
 	if not ItemRegistry.Transition(uid :: string, "Lifting", { thief = thief }) then
 		ledger:Fail(thief.UserId)
+		return
+	end
+	if RoofSlots.Is(slot) then -- с земли крыши не видно: хозяин узнаёт сразу (D112)
+		markThief(thief.UserId, owner.UserId)
+		Notify.Send(owner, Loc.Msg("Theft.OnRoof", Loc.Name(nameOf(uid :: string))), "Stop")
 	end
 end
 
@@ -241,7 +268,7 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 		fail(thief, "Snatch failed")
 		return
 	end
-	plot.showcases[slot]:SetAttribute("Occupied", false)
+	MuseumService.Holder(plot, slot):SetAttribute("Occupied", false)
 	if not CarryService.AttachCarried(thief, theft.uid) then
 		fail(thief, "Snatch failed")
 		return
@@ -258,7 +285,13 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 		}
 		else nil
 	Notify.Send(thief, Loc.Msg("Theft.GotIt", Loc.Name(nameOf(theft.uid))), "Go")
-	Notify.Send(owner, Loc.Msg("Theft.ThiefTook", Loc.Name(nameOf(theft.uid)), slot), "Stop")
+	markThief(thief.UserId, owner.UserId)
+	local took = Loc.Name(nameOf(theft.uid))
+	Notify.Send(
+		owner,
+		if RoofSlots.Is(slot) then Loc.Msg("Theft.TookFromRoof", took) else Loc.Msg("Theft.ThiefTook", took, slot),
+		"Stop"
+	)
 end
 
 -- Шаги 3–4 журнала после передачи: дождаться сохранения жертвы с меткой transfersOut[id], снять pending у вора,
@@ -435,6 +468,8 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		acquiredAt = os.time(),
 		source = "raid",
 		boss = original.boss,
+		rarity = original.rarity, -- редкость и ступень особи едут с ней (D100, D87)
+		stage = original.stage,
 		from = theft.owner,
 	}
 	-- Шаг 1: журнал до любых изменений профилей (ждёт DataStore).
@@ -469,6 +504,7 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 	DataService.SetStat(victim, "lossEvent", theft.event)
 	DataService.IncrementStat(victim, "lost")
 	ledger:Finish(thief.UserId, uid)
+	markThief(thief.UserId, nil)
 	local kept = parts[uid]
 	parts[uid] = nil
 	if kept then
@@ -494,7 +530,7 @@ local function sweep()
 			noteSpeed(thief)
 		end
 		local _, ownerPlot = ownerOf(theft.owner)
-		local showcase = ownerPlot and ownerPlot.showcases[theft.slot]
+		local showcase = ownerPlot and MuseumService.Holder(ownerPlot, theft.slot)
 		local overdue = now - theft.startedAt > cfg.HoldSeconds + cfg.HoldTolerance + cfg.LiftGrace
 		local away = thief ~= nil
 			and showcase ~= nil
@@ -538,6 +574,7 @@ function TheftService.OnPlayerLeaving(player: any)
 		local theft = ledger:ByUid(uid)
 		if theft and theft.stage ~= "Delivering" then
 			ledger:Fail(theft.thief)
+			markThief(theft.thief, nil)
 			local entry = ItemRegistry.Get(uid)
 			local carrier = entry and (entry.carrier or entry.thief)
 			local part = entry and entry.part
@@ -676,20 +713,26 @@ function TheftService.Current(player: any): TheftLedger.Theft?
 end
 
 function TheftService.Init()
+	local function bind(plot: PlotService.Plot, slot: number, holder: BasePart, title: Loc.Text)
+		local prompt = Prompts.Create(holder, "Steal", title, cfg.Distance)
+		prompt.HoldDuration = cfg.HoldSeconds
+		Prompts.BindHold(
+			prompt,
+			function(player)
+				tryBegin(player, plot, slot)
+			end,
+			tryCancel,
+			function(player)
+				tryComplete(player, plot, slot)
+			end
+		)
+	end
 	for _, plot in PlotService.GetPlots() do
 		for slot, showcase in plot.showcases do
-			local prompt = Prompts.Create(showcase, "Steal", Loc.Msg("Museum.Pedestal", slot), cfg.Distance)
-			prompt.HoldDuration = cfg.HoldSeconds
-			Prompts.BindHold(
-				prompt,
-				function(player)
-					tryBegin(player, plot, slot)
-				end,
-				tryCancel,
-				function(player)
-					tryComplete(player, plot, slot)
-				end
-			)
+			bind(plot, slot, showcase, Loc.Msg("Museum.Pedestal", slot))
+		end
+		for slot, spot in plot.roofSpots do
+			bind(plot, slot, spot, Loc.Msg("Inventory.RoofSpot", RoofSlots.Index(slot)))
 		end
 	end
 	InventoryService.SetStolenDelivery(deliver)

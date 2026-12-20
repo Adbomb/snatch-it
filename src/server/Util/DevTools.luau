@@ -661,6 +661,12 @@ function DevTools.Init()
 					return "только в Studio"
 				end
 				return require(ServerScriptService.Server.Util.DevRoof).Run(words)
+			elseif command == "RoofRaid" then
+				-- кража с крыши D112 (только Studio): «RoofRaid host <вид…>» | «RoofRaid steal <userId> [номер]» | «RoofRaid off»
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				return require(ServerScriptService.Server.Util.DevRoof).Raid(words)
 			elseif command == "MonsterStage" then
 				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд] [редкость]» — существо
 				-- на пустом поле у полосы броска, игрок — в стороне; режимы и камера — Controllers/DevStageController

@@ -695,11 +695,13 @@ end
 
 function DefenseService.Init()
 	Remotes.Get(Remotes.Names.DefenseAction).OnServerEvent:Connect(tryAction)
-	-- Закрытая усиленная дверь: красть можно только изнутри зала (снаружи — через проём — нельзя).
+	-- Закрытая усиленная дверь: красть можно только изнутри зала (снаружи — через проём — нельзя). На крышу (D112) ведёт
+	-- лестница изнутри: кто на крыше — тот внутри.
 	TheftService.SetAccessCheck(function(thief, owner, plot)
 		local m = museums[owner.UserId]
 		local root = Validate.GetLiveRoot(thief)
-		local inside = root and insideHall(toLocal(plot, root.Position))
+		local at = root and toLocal(plot, root.Position)
+		local inside = at and (insideHall(at) or MuseumSpace.OnRoofLocal(at))
 		if m and m.installed.Door and not m.hacked and root and not inside then
 			return "Steel Door: break it open first"
 		end

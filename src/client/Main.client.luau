@@ -34,6 +34,7 @@ require(Controllers:WaitForChild("OwnerTagController")).Init()
 require(Controllers:WaitForChild("ItemLabelController")).Init()
 require(Controllers:WaitForChild("PvpController")).Init()
 require(Controllers:WaitForChild("DefenseController")).Init()
+require(Controllers:WaitForChild("ThiefMarkerController")).Init() -- D112: метка над вором у хозяина
 require(Controllers:WaitForChild("ShopController")).Init() -- D55: магазин Ловибумов
 require(Controllers:WaitForChild("MuseumUpgradeController")).Init() -- D56: улучшение музея
 require(Controllers:WaitForChild("CreatureController")).Init() -- D55: живые существа

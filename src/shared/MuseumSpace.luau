@@ -5,12 +5,17 @@
 -- них видно, сквозь стены нет. Используют защита (ловушка, капкан, робот, дверь), кражи (D52: красть только изнутри
 -- и с прямой видимостью экспоната) и клиент (подсказка «Украсть» — только внутри музея). plot — таблица участка
 -- сервера (PlotService.Plot) или на клиенте { model, floorOrigin, level } из атрибутов модели участка.
--- Зависит от Config/GameConfig.
+-- «На крыше» (D112, OnRoof) — отдельно, только для кражи. Зависит от Config/GameConfig, Config/MuseumLayoutB, RoofSlots.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("GameConfig"))
+local MuseumLayoutB =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("MuseumLayoutB"))
+local RoofSlots = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RoofSlots"))
 
+local R = MuseumLayoutB.Roof
+local ZONE = MuseumLayoutB.RoofAccess.Zone
 local cfg = GameConfig.Defense
 local STEP = 0.05 -- на сколько продвинуть луч за деталь без столкновений
 local MAX_HITS = 12 -- сколько деталей без столкновений луч может пройти
@@ -34,9 +39,33 @@ function MuseumSpace.InsideLocal(at: Vector3): boolean
 		and at.Z < hall.MaxZ + cfg.HallMargin
 end
 
+-- Точка (в осях участка) на крыше музея: над площадками крыльев и босса, не над открытым двором. Крыша — часть музея
+-- только для кражи в Судную ночь (D112): защита и остальное считают по InsideLocal.
+function MuseumSpace.OnRoofLocal(at: Vector3): boolean
+	local floor = R.Top - MuseumLayoutB.Size.Floor
+	if at.Y < floor or at.Y > floor + ZONE.Above then
+		return false
+	end
+	local x, m = math.abs(at.X), ZONE.Margin
+	local wing = x > R.Inner - m and x < R.Outer + m and at.Z > R.Front - m and at.Z < R.Back + m
+	return wing or (x <= R.Inner and at.Z > R.BossFront - m and at.Z < R.BossBack + m)
+end
+
 -- Мировая точка внутри музея участка.
 function MuseumSpace.Inside(plot: any, world: Vector3): boolean
 	return MuseumSpace.InsideLocal(MuseumSpace.Local(plot, world))
+end
+
+function MuseumSpace.OnRoof(plot: any, world: Vector3): boolean
+	return MuseumSpace.OnRoofLocal(MuseumSpace.Local(plot, world))
+end
+
+-- Откуда можно красть с места slot: с крыши — только стоя на крыше, с постамента — только внутри музея.
+function MuseumSpace.CanStealFrom(plot: any, world: Vector3, slot: any): boolean
+	if RoofSlots.Is(slot) then
+		return MuseumSpace.OnRoof(plot, world)
+	end
+	return MuseumSpace.Inside(plot, world)
 end
 
 -- Из from видно to: луч не упирается в деталь здания или постамент со столкновениями. target — цель (деталь, её

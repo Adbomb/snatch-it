@@ -432,6 +432,13 @@
   DevTools (`Util/DevRoof`): `RoofShow <участок 1…5> [биом босса] [4 вида | -]` / `off`; `Keep <userId> <вид> [редкость]` — в инвентарь;
   `Card <userId> <Display|Remove|Replace|Move|Rotate> <uid | вид> [место]`; атрибуты игрока `DevOpenInventory`, `DevPickInventory`.
   Таблица роста — `lune run scripts/lune/roof_heights.luau`. `Carry <userId> <предмет> [редкость]` — монстр в руки.
+- Кража с крыши (D112, вариант «в»): `Services/RoofAccessService` — папка `Plot_N.RoofAccess`: лестница (корень `Ramp`
+  закреплён, остальное приварено; опускается по началу `DoomNight`, поднимается по концу; твёрдая только внизу),
+  невидимый бортик и пол мест; числа — `MuseumLayoutB.RoofAccess`. Подъём — обычная ходьба по наклонной плите.
+  Точки «Украсть» — `plot.roofSpots` (PartBuilder, атрибуты Slot, Occupied, Reach), деталь места любого вида —
+  `MuseumService.Holder`. «На крыше» — `MuseumSpace.OnRoof`, откуда красть — `CanStealFrom` (сервер и клиент).
+  Метка хозяину — атрибут вора `ThiefOf` → `ThiefMarkerController`. Монстры крыши без столкновений всегда.
+  DevTools: «RoofRaid host <виды> | steal <userId> [номер] | off».
 - Камера в музее (D50): `Controllers/MuseumCameraController` — пока персонаж в музее (оси участка из атрибута
   `FloorOrigin`, галереи — с `MuseumLevel` ≥ `Gallery.Level`), отрезок от фокуса камеры до места на выбранном игроком
   расстоянии (`PlayerModule:GetCameras().activeCameraController:GetCameraToSubjectDistance()`) и 4 соседних луча

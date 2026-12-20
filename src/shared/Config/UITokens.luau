@@ -744,6 +744,9 @@ UITokens.Loading = {
 	UnknownView = 1, -- px: вид камеры не больше этого — размер экрана ещё не известен (первые секунды входа)
 }
 
+-- Метка над вором у хозяина музея (ThiefMarkerController, D112): размер в px, высота над головой в стадах (выше ноши и её подписи).
+UITokens.ThiefMarker = { Size = Vector2.new(120, 60), Text = 26, Above = 12, Color = Color3.fromHex("FF4B3E") }
+
 UITokens.Tutorial = {
 	Panel = Vector2.new(460, 116),
 	-- слева сверху под кнопками Roblox (CoreUISafeInsets): выше столбика монет и силы, левее таймера дня, не заслоняет

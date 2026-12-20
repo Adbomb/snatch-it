@@ -27,8 +27,8 @@ local MuseumPromptController = {}
 
 local STEAL_CHECK = 0.25 -- секунд между проверками «внутри музея» в Судную ночь
 
--- Игрок внутри музея участка plot (зал или открытая галерея) — по тому же правилу, что сервер (D52).
-local function insideOf(plot: Model): boolean
+-- Игрок там, откуда крадут с места slot: внутри музея участка plot или, у места крыши, на крыше (D52, D112).
+local function insideOf(plot: Model, slot: any): boolean
 	local origin = plot:GetAttribute("FloorOrigin")
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -36,7 +36,7 @@ local function insideOf(plot: Model): boolean
 		return false
 	end
 	local space = { model = plot, floorOrigin = origin, level = plot:GetAttribute("MuseumLevel") or 1 }
-	return MuseumSpace.Inside(space, root.Position)
+	return MuseumSpace.CanStealFrom(space, root.Position, slot)
 end
 
 local function shouldShow(prompt: ProximityPrompt): boolean
@@ -70,7 +70,7 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 			and ReplicatedStorage:GetAttribute("Phase") == "DoomNight"
 			and player:GetAttribute("CarryingItemId") == nil
 			and player:GetAttribute("Knocked") ~= true
-			and (holding[prompt] or insideOf(plot :: Model))
+			and (holding[prompt] or insideOf(plot :: Model, holder:GetAttribute("Slot")))
 	end
 	if not holder or not plot or plot:GetAttribute("OwnerUserId") ~= player.UserId then
 		return false

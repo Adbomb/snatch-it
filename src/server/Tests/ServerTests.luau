@@ -41,6 +41,7 @@ local ItemRegistry = require(Server.Services.ItemRegistry)
 local MuseumService = require(Server.Services.MuseumService)
 local PlayerSession = require(Server.Services.PlayerSession)
 local PlotService = require(Server.Services.PlotService)
+local RoofAccessService = require(Server.Services.RoofAccessService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
@@ -10752,6 +10753,222 @@ test(
 		InventoryService.Handlers.Action(A, "Display", stag, one)
 		check(ItemRegistry.GetSlotItem(A.UserId, one) == stag, "днём не выставлен")
 		check(#plot.roofExhibits:GetChildren() == 1, "нет детали на крыше")
+	end
+)
+
+-- Кража с крыши (D112, вариант «в»): у A на крыше Легендарный itemId, ночь открыта. Возвращает uid, место и точку.
+local function roofNight(A: any, ctx: any, itemId: string): (string, number, BasePart)
+	ensureDay()
+	local uid, slot = ("theft-%s"):format(itemId), RoofSlots.Slot(1)
+	DataService.AddItem(A, uid, {
+		id = itemId,
+		mods = {},
+		place = "storage",
+		rot = 0,
+		acquiredAt = os.time(),
+		source = "map",
+		rarity = "Legendary",
+	})
+	ItemRegistry.Restore(uid, itemId, A.UserId, "storage", nil, nil, "Legendary")
+	table.insert(ctx.items, uid)
+	InventoryService.Handlers.Action(A, "Display", uid, slot)
+	check(ItemRegistry.Get(uid).state == "Displayed", "не выставлен на крышу")
+	settle()
+	return uid, slot, plotOf(A).roofSpots[slot]
+end
+
+-- Вор на крыше у точки spot.
+local function onRoofAt(player: any, spot: BasePart)
+	player:MoveTo(spot.Position + Vector3.new(4, 0.5, 0))
+end
+
+test(
+	"D112 кража с крыши: 3 с у точки, доставка вору, метка и сообщения хозяину, лимит; монстр крыши не толкает; лестница ночью опущена",
+	function(A, B, ctx)
+		local uid, slot, spot = roofNight(A, ctx, "Z7CloudStag")
+		local plot = plotOf(A)
+		local name = Loc.Name(Items.Z7CloudStag.displayName)
+		check(spot:GetAttribute("Occupied") == true, "точка не занята")
+		check(not ItemRegistry.Get(uid).part.CanCollide, "монстр на крыше толкает игроков")
+		local prompt = spot:FindFirstChild("StealPrompt")
+		check(
+			prompt and prompt.HoldDuration == GameConfig.Theft.HoldSeconds,
+			"нет подсказки «Украсть» 3 с"
+		)
+		check(not RoofAccessService.IsDown(), "днём лестница опущена")
+		doomNight()
+		task.wait(MuseumLayoutB.RoofAccess.Ladder.Seconds + 0.8)
+		local ramp = plot.model.RoofAccess.Ramp
+		check(RoofAccessService.IsDown() and ramp.CanCollide, "ночью лестница не опустилась")
+		onRoofAt(B, spot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		check(
+			ItemRegistry.Get(uid).state == "Lifting",
+			"кража с крыши не началась: " .. table.concat(B:Notices(), "; ")
+		)
+		check(A:WasNotified(Loc.Msg("Theft.OnRoof", name)), "хозяин не узнал о воре на крыше")
+		check(B:GetAttribute("ThiefOf") == A.UserId, "нет метки над вором")
+		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+		TheftService.Handlers.Complete(B, plot, slot)
+		local entry = ItemRegistry.Get(uid)
+		check(entry.state == "Stolen" and entry.carrier == B, "Легендарный не у вора")
+		check(spot:GetAttribute("Occupied") == false, "место на крыше не опустело")
+		check(entry.part.Size.Y <= GameConfig.MonsterSize.HandMax + 0.05, "в руках рост крыши")
+		check(
+			A:WasNotified(Loc.Msg("Theft.TookFromRoof", name)),
+			"нет сообщения «унёс с крыши»"
+		)
+		deliverHome(B)
+		local after = ItemRegistry.Get(uid)
+		check(
+			after and after.state == "Stored" and after.owner == B.UserId,
+			"после доставки не у вора"
+		)
+		check(
+			DataService.GetData(A).items[uid] == nil,
+			"у хозяина осталась запись — дубль"
+		)
+		check(DataService.GetData(B).items[uid].rarity == "Legendary", "редкость потерялась")
+		check(B:GetAttribute("ThiefOf") == nil, "метка осталась после доставки")
+		check(countUid(uid) == 0 and #plot.roofExhibits:GetChildren() == 0, "в мире осталась деталь")
+		check(
+			DataService.GetStat(B, "theftEvent") ~= nil and DataService.GetStat(A, "lossEvent") ~= nil,
+			"лимит одной кражи за ночь не записан"
+		)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		task.wait(MuseumLayoutB.RoofAccess.Ladder.Seconds + 0.8)
+		check(
+			not RoofAccessService.IsDown() and not ramp.CanCollide,
+			"с утра лестница не поднялась"
+		)
+	end
+)
+
+test(
+	"D112 кража с крыши: срыв, проигрыш, бросок, выход вора — Легендарный на своём месте; выход хозяина — остаётся в его профиле",
+	function(A, B, ctx)
+		local uid, slot, spot = roofNight(A, ctx, "Z3BonsaiCrab")
+		local plot = plotOf(A)
+		doomNight()
+		local function home(when: string)
+			local entry = ItemRegistry.Get(uid)
+			check(
+				entry.state == "Displayed" and entry.slot == slot and entry.owner == A.UserId,
+				when .. ": не на месте"
+			)
+			local part = entry.part
+			check(
+				part.Parent == plot.roofExhibits and not part.CanCollide,
+				when .. ": деталь не на крыше"
+			)
+			check(
+				math.abs(part.Size.X - 22.5) < 0.1 or math.abs(part.Size.Y - 22.5) < 0.1,
+				when .. ": рост не крыши"
+			)
+			check(spot:GetAttribute("Occupied") == true, when .. ": точка не занята")
+			check(B:GetAttribute("ThiefOf") == nil, when .. ": метка осталась")
+			check(countUid(uid) == 1, when .. ": дубль")
+		end
+		local function take()
+			task.wait(0.3)
+			rested(B)
+			onRoofAt(B, spot)
+			TheftService.Handlers.Begin(B, plot, slot)
+			task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+			TheftService.Handlers.Complete(B, plot, slot)
+			check(ItemRegistry.Get(uid).state == "Stolen", "не украден: " .. table.concat(B:Notices(), "; "))
+		end
+		onRoofAt(B, spot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		TheftService.Handlers.Cancel(B)
+		home("отпустил кнопку")
+		take()
+		TheftService.OnDefeated(B)
+		home("проиграл")
+		check(
+			A:WasNotified(Loc.Msg("Theft.BackOnRoof", Loc.Name(Items.Z3BonsaiCrab.displayName))),
+			"нет «вернулся на крышу»"
+		)
+		take()
+		CarryService.Drop(B)
+		home("бросил")
+		take()
+		TheftService.OnPlayerLeaving(B)
+		home("вор вышел")
+		check(next(DataService.GetData(B).items) == nil, "у вора осталась запись")
+		take()
+		TheftService.OnPlayerLeaving(A)
+		check(
+			ItemRegistry.Get(uid) == nil and countUid(uid) == 0,
+			"хозяин вышел: добыча осталась в мире"
+		)
+		local record = DataService.GetData(A).items[uid]
+		check(
+			record and record.place == "slot" and record.slot == slot,
+			"хозяин вышел: запись не на крыше"
+		)
+		check(
+			B:GetAttribute("ThiefOf") == nil and ItemRegistry.GetCarriedBy(B) == nil,
+			"хозяин вышел: вор с добычей"
+		)
+	end
+)
+
+test(
+	"D112 кража с крыши: отказ — днём, снаружи, со двора, с балкона, далеко, без удержания, своё, пустое место",
+	function(A, B, ctx)
+		local uid, slot, spot = roofNight(A, ctx, "Z2CactusHippo")
+		local plot = plotOf(A)
+		local function refused(when: string)
+			check(ItemRegistry.Get(uid).state == "Displayed", when .. ": кража началась")
+			check(B:GetAttribute("ThiefOf") == nil, when .. ": метка без кражи")
+			rested(B)
+			settle()
+		end
+		local function at(x: number, y: number, z: number)
+			B:MoveTo(plot.floorOrigin * Vector3.new(x, y - MuseumLayoutB.Size.Floor, z))
+		end
+		onRoofAt(B, spot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		refused("днём")
+		doomNight()
+		local place = MuseumLayoutB.Roof.Places[1]
+		for _, case in
+			{
+				{ "снаружи у стены", MuseumLayoutB.Roof.Outer + 2, 38, place.Z },
+				{ "снаружи на земле", MuseumLayoutB.Roof.Outer + 2, 3, place.Z },
+				{ "над двором", 14, 39, place.Z },
+				{ "с балкона под крышей", place.X, 22, place.Z },
+				{ "с другого крыла", -place.X, 39, place.Z },
+			} :: { { any } }
+		do
+			at(case[2], case[3], case[4])
+			TheftService.Handlers.Begin(B, plot, slot)
+			refused(case[1])
+		end
+		-- Triggered без начала удержания и раньше трёх секунд
+		onRoofAt(B, spot)
+		TheftService.Handlers.Complete(B, plot, slot)
+		refused("без удержания")
+		TheftService.Handlers.Begin(B, plot, slot)
+		task.wait(1)
+		TheftService.Handlers.Complete(B, plot, slot)
+		refused("за 1 с")
+		-- начал на крыше, к концу удержания — снаружи
+		TheftService.Handlers.Begin(B, plot, slot)
+		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+		at(MuseumLayoutB.Roof.Outer + 2, 38, place.Z)
+		TheftService.Handlers.Complete(B, plot, slot)
+		refused("ушёл с крыши")
+		-- своё и пустое место
+		onRoofAt(A, spot)
+		TheftService.Handlers.Begin(A, plot, slot)
+		refused("хозяин у себя")
+		local empty = RoofSlots.Slot(2)
+		onRoofAt(B, plot.roofSpots[empty])
+		TheftService.Handlers.Begin(B, plot, empty)
+		check(TheftService.Current(B) == nil, "кража с пустого места")
+		refused("пустое место")
 	end
 )
 

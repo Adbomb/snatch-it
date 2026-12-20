@@ -18,6 +18,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Textures = require(ReplicatedStorage.Shared.Config.Textures)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 local ModelBuilder = require(ServerScriptService.Server.World.ModelBuilder)
 local Gym = require(ServerScriptService.Server.World.Models.Gym)
@@ -57,6 +58,7 @@ export type PlotParts = {
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
 	roofExhibits: Folder, -- Легендарные на крыше (D112): отдельно — камера и подсказки музея их не касаются
+	roofSpots: { [number]: BasePart }, -- невидимые точки «Украсть» у мест крыши: номер места → деталь
 	chest: BasePart,
 	floorOrigin: CFrame, -- середина фасада на полу первого этажа, вход в -Z (оси участка, MuseumLayoutB.Plot)
 	accent: Color3,
@@ -358,6 +360,27 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	local roofExhibits = Instance.new("Folder")
 	roofExhibits.Name = "RoofExhibits"
 	roofExhibits.Parent = model
+	local roofSpots = {}
+	local spotFolder = Instance.new("Folder")
+	spotFolder.Name = "RoofSpots"
+	for index = 1, RoofSlots.Count do
+		local slot = RoofSlots.Slot(index)
+		local point = PartBuilder.MakePart({
+			name = "RoofSpot_" .. index,
+			size = Vector3.new(1, 1, 1),
+			cframe = RoofSlots.Frame(slot, floorOrigin, 0) * CFrame.new(0, L.RoofAccess.Spot.Height, 0),
+			color = Palette.MuseumFloor,
+			transparency = 1,
+			canCollide = false,
+			parent = spotFolder,
+		})
+		point.CanQuery = false
+		point:SetAttribute("Slot", slot)
+		point:SetAttribute("Occupied", false)
+		point:SetAttribute("Reach", L.RoofAccess.Spot.Reach)
+		roofSpots[slot] = point
+	end
+	spotFolder.Parent = model
 	-- замена экспоната на том же месте не меняет Occupied: место обновляет и сам экспонат (пришёл, ушёл)
 	local function refreshSlot(part: Instance)
 		local showcase = showcases[part:GetAttribute("Slot")]
@@ -375,6 +398,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 		showcases = showcases,
 		exhibits = exhibits,
 		roofExhibits = roofExhibits,
+		roofSpots = roofSpots,
 		chest = chest,
 		floorOrigin = floorOrigin,
 		accent = accent,
