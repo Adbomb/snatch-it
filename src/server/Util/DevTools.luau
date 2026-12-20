@@ -185,6 +185,7 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
+	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofDraft <участок> …" (болванка крыши D112) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
 	-- "CannonBoard <userId> [x]" | "CannonCancel <userId>" (D102: на полосу — пушка и посадка; выход прыжком) |
 	-- "CannonGhost <userId> <x> [с]" (D102: чужая пушка рядом, заряд и полёт — копия персонажа) |
@@ -397,6 +398,28 @@ function DevTools.Init()
 				BossLootService.Handlers.FillWith(boss :: number, slot, itemId)
 				local uid = BossLootService.SlotItem(boss :: number, slot)
 				return if uid then ("%s в слоте %d"):format(itemId, slot) else "не положено"
+			elseif command == "Carry" then
+				-- «Carry <userId> <предмет> [редкость]» (только Studio): особь сразу в руки игрока, без броска и поимки
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local Items = require(ReplicatedStorage.Shared.Config.Items)
+				local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
+				local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
+				local CarryService = require(ServerScriptService.Server.Services.CarryService)
+				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local itemId, rarity = words[3] or "", words[4] or "Common"
+				if not target or not Items[itemId] or ItemRegistry.GetCarriedBy(target) then
+					return "нет игрока или предмета, либо руки заняты"
+				end
+				local part = ItemFactory.Create(itemId, rarity)
+				part.Parent = workspace
+				local uid = ItemRegistry.CreateReward(itemId, part, 1, rarity, 1)
+				CarryService.RegisterMapItem(uid, part)
+				if not ItemRegistry.Transition(uid, "Carried", { carrier = target }) then
+					return "реестр отказал"
+				end
+				return tostring(CarryService.AttachCarried(target, uid))
 			elseif command == "ThrowItem" then
 				-- записи D79 (только Studio): «ThrowItem <предмет> [редкость]» — существо следующего броска
 				if not RunService:IsStudio() then
@@ -617,6 +640,12 @@ function DevTools.Init()
 			elseif command == "Monster" then
 				-- пробные монстры D107 (только Studio): «Monster <вид> <редкость> <зона> [x z] [walk|stand] [копий]»
 				return require(ServerScriptService.Server.Util.DevMonsters).Run(words)
+			elseif command == "RoofDraft" then
+				-- болванка крыши D112 (только Studio): «RoofDraft <участок> [биом босса] [4 вида]», «RoofDraft <участок> off»
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				return require(ServerScriptService.Server.Util.DevRoofDraft).Run(words)
 			elseif command == "MonsterStage" then
 				-- записи 7–9 (пилот D78, только Studio): «MonsterStage <userId> <предмет> <режим> [секунд] [редкость]» — существо
 				-- на пустом поле у полосы броска, игрок — в стороне; режимы и камера — Controllers/DevStageController
