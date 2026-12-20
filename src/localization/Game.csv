@@ -528,6 +528,12 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Pagoda Ceratops,,,Пагодный цератопс
 ,Bonsai Crab,,,Бонсай-краб
 ,Mushroom Toad,,,Грибная жаба
+,Solar Scarab,,,Солнечный скарабей
+,Cloud Stag,,,Облачный олень
+,Cloud Whale,,,Небесный кит
+,Candlewax Beast,,,Восковой зверь
+,Owl Gargoyle,,,Горгулья-сова
+,Geode Basilisk,,,Жеодовый василиск
 ,Couldn't display the item — it stays in your inventory,,,Не удалось выставить предмет — он остаётся в инвентаре
 Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (постамент {2})
 ,Couldn't replace the exhibit,,,Не удалось заменить экспонат

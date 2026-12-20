@@ -263,7 +263,7 @@ for _, id in { "CratedVase", "PlasterBust", "KnightArmor", "BronzeHorse" } do
 end
 local active = 0
 for _, def in Items do
-	if def.boss == 3 and not def.legacy then
+	if def.boss == 3 and not def.legacy and not def.noDrop then -- noDrop: новые виды D107 ещё не в игре (D110)
 		active += 1
 	end
 end

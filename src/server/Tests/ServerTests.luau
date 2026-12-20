@@ -10047,6 +10047,12 @@ local ZONE_MONSTERS = {
 	"Z3PagodaCeratops",
 	"Z3BonsaiCrab",
 	"Z4MushroomToad",
+	"Z2SolarScarab",
+	"Z7CloudStag",
+	"Z8CloudWhale",
+	"Z9CandleWaxBeast",
+	"Z10OwlGargoyle",
+	"Z12GeodeBasilisk",
 }
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
@@ -10465,8 +10471,9 @@ test(
 		ensureDay()
 		for _, kind in ZONE_MONSTERS do
 			local def = Items[kind]
+			local zone = tonumber(kind:match("^Z(%d+)")) :: number -- зона трассы: по четыре ступени на биом
 			check(
-				def.noDrop == true and def.stage == tonumber(kind:match("^Z(%d)")) and def.boss == 1,
+				def.noDrop == true and def.stage == (zone - 1) % 4 + 1 and def.boss == (zone - 1) // 4 + 1,
 				"запись вида " .. kind
 			)
 		end

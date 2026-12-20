@@ -937,7 +937,17 @@ local function placeMonster(at: Vector3, dir: Vector3, k: number, tilt: CFrame?,
 	end
 	local boxCf, size = model:GetBoundingBox()
 	local offset = model:GetPivot():ToObjectSpace(boxCf)
-	local centre = at + Vector3.new(0, size.Y / 2, 0)
+	-- карниз горгульи (Perch) на бегу уходит под землю (клип сдвигает его вниз) — на земле стоят лапы, а не он
+	if info.stand == nil then
+		info.stand = false
+		for _, d in model:GetDescendants() do
+			if d:IsA("Motor6D") and d.Name == "Perch" then
+				info.stand = d
+			end
+		end
+	end
+	local sink = if info.stand then math.min(0, info.stand.Transform.Position.Y) else 0
+	local centre = at + Vector3.new(0, size.Y / 2 + sink, 0)
 	local flat = Vector3.new(dir.X, 0, dir.Z)
 	local facing = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(-1, 0, 0)
 	local want = CFrame.lookAt(centre, centre + facing) * (tilt or CFrame.identity)
