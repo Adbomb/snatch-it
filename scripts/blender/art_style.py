@@ -175,7 +175,12 @@ def _wood_material(name, code, w):
     w["moss"] = [(центр, полуоси)] в координатах модели цветом w["moss_color"]. Треугольников не тратит.
     w["seams"] = [(нормаль, сдвиг, полуширина, [(нормаль, предел), …])] — щели, проведённые рукой (пальцы): плоскость
     нормаль·p = сдвиг в координатах модели, тёмная линия, мягкая тень вокруг и светлая кромка со стороны нормали; рисуется
-    только там, где для всех пар нормаль·p < предел."""
+    только там, где для всех пар нормаль·p < предел.
+    w["holes"] = [(центр, ось, радиус, [(нормаль, предел), …])] — круглая тёмная дырка (просвет кулака): внутри темно, вокруг
+    мягкая тень и светлая кромка. w["brick"] = (ширина, высота, разброс тона) — шерсть гранёными плитами: ряды поперёк
+    оси, у каждой плиты свой тон, между ними тонкая щель. w["fade"] = (низ, верх, доля) — к низу темнее ступенями.
+    w["spots"] = [(центр, нормаль, вдоль, полуширина, полувысота)] — нарисованные пятна цветом w["spot"]; w["mirror"] —
+    пятна заданы для +x и повторяются на −x. w["end"] — с какого наклона грань считается торцом."""
     mat = _flat_material(name, code)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -223,7 +228,7 @@ def _wood_material(name, code, w):
     e2 = d.cross(e1)
     pos = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
     nrm = nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"]
-    end = _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", nrm, tuple(d))), 0.82)
+    end = _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", nrm, tuple(d))), w.get("end", 0.82))
     a1, a2, av = (vec("DOT_PRODUCT", pos, tuple(q)) for q in (e1, e2, d))
     tu = vec("NORMALIZE", vec("CROSS_PRODUCT", tuple(d), nrm))  # поперёк волокна по грани
     turn = mul(_math(nt, "ROUND", mul(vec("DOT_PRODUCT", nrm, (0.83, 0.41, 0.3)), 4.0)), 7.3)  # у граней разный узор
@@ -252,6 +257,22 @@ def _wood_material(name, code, w):
         tone = add(1.0, mul(sub(here, 0.5), 2 * w.get("tone", 0.1)))
         tone = mul(tone, add(1.0, mul(lip, 0.22)))
         tone = mul(tone, sub(1.0, mul(crack, 1 - w.get("dark", 0.3))))
+    if w.get("brick"):
+        bw, bh, amp = w["brick"]
+        up = add(_math(nt, "DIVIDE", av, bh), w.get("seed", 0.0))
+        row = _math(nt, "FLOOR", up)
+        side = add(_math(nt, "DIVIDE", vec("DOT_PRODUCT", pos, tu), bw), add(mul(row, 0.5), turn))
+        one = _math(nt, "FLOOR", side)
+        fu, fs = sub(up, row), sub(side, one)
+        tone = mul(tone, add(1.0, mul(sub(white(one, row, turn), 0.5), 2 * amp)))
+        gap = w.get("gap", 0.012)
+        near = _math(nt, "MINIMUM", mul(_math(nt, "MINIMUM", fs, sub(1.0, fs)), bw), mul(_math(nt, "MINIMUM", fu, sub(1.0, fu)), bh))
+        tone = mul(tone, sub(1.0, mul(_math(nt, "LESS_THAN", near, gap), w.get("seam", 0.3))))
+    if w.get("fade"):
+        lo, hi, low = w["fade"]
+        t = _math(nt, "DIVIDE", sub(vec("DOT_PRODUCT", pos, (0, 0, 1)), lo), hi - lo)
+        t = _math(nt, "MINIMUM", _math(nt, "MAXIMUM", _math(nt, "DIVIDE", _math(nt, "ROUND", mul(t, 5.0)), 5.0), 0.0), 1.0)
+        tone = mul(tone, add(low, mul(t, 1 - low)))
     for n, c, half, where in w.get("seams", ()):
         off = sub(vec("DOT_PRODUCT", pos, tuple(n)), c)
         far = _math(nt, "ABSOLUTE", off)
@@ -262,6 +283,15 @@ def _wood_material(name, code, w):
         soft = mul(flat, _math(nt, "MAXIMUM", sub(1.0, _math(nt, "DIVIDE", far, half * 5)), 0.0))
         edge = mul(flat, mul(_math(nt, "GREATER_THAN", off, half), _math(nt, "LESS_THAN", off, half * 2.4)))
         tone = mul(mul(tone, sub(1.0, mul(soft, 0.5))), mul(sub(1.0, mul(line, 0.72)), add(1.0, mul(edge, 0.75))))
+    for c, ax, r, where in w.get("holes", ()):
+        dist = vec("LENGTH", vec("CROSS_PRODUCT", vec("SUBTRACT", pos, tuple(c)), tuple(ax)))
+        flat = 1.0
+        for m, top in where:
+            flat = mul(flat, _math(nt, "LESS_THAN", vec("DOT_PRODUCT", pos, tuple(m)), top))
+        into = mul(flat, _math(nt, "LESS_THAN", dist, r))
+        soft = mul(flat, _math(nt, "MAXIMUM", sub(1.0, _math(nt, "DIVIDE", _math(nt, "MAXIMUM", sub(dist, r * 1.16), 0.0), r * 0.7)), 0.0))
+        edge = mul(flat, mul(_math(nt, "GREATER_THAN", dist, r), _math(nt, "LESS_THAN", dist, r * 1.16)))
+        tone = mul(mul(tone, sub(1.0, mul(sub(soft, edge), 0.3))), mul(sub(1.0, mul(into, 0.88)), add(1.0, mul(edge, 0.12))))
     grain = nt.nodes.new("ShaderNodeTexNoise")
     grain.inputs["Scale"].default_value = 1.0
     grain.inputs["Detail"].default_value = 2.0
@@ -279,6 +309,19 @@ def _wood_material(name, code, w):
                 nt.links.new(v, m.inputs[slot])
         return m.outputs["Color"]
     out = mix(1.0, (*lin(code), 1), tone, "MULTIPLY")
+    if w.get("spots"):
+        at = pos
+        if w.get("mirror"):
+            sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+            nt.links.new(pos, sep.inputs[0])
+            at = comb(_math(nt, "ABSOLUTE", sep.outputs[0]), sep.outputs[1], sep.outputs[2])
+        mask = 0.0
+        for c, n, u, hu, hv in w["spots"]:
+            n, u, rel = Vector(n), Vector(u), vec("SUBTRACT", at, tuple(c))
+            far = [_math(nt, "DIVIDE", _math(nt, "ABSOLUTE", vec("DOT_PRODUCT", rel, tuple(q))), h) for q, h in ((u, hu), (n.cross(u), hv), (n, 0.06))]
+            hit = _math(nt, "LESS_THAN", _math(nt, "MAXIMUM", _math(nt, "MAXIMUM", far[0], far[1]), far[2]), 1.0)
+            mask = hit if isinstance(mask, float) else _math(nt, "MAXIMUM", mask, hit)
+        out = mix(mask, out, (*lin(w["spot"]), 1))
     if w.get("moss"):
         tv = vec("CROSS_PRODUCT", nrm, tu)
         u, v = vec("DOT_PRODUCT", pos, tu), vec("DOT_PRODUCT", pos, tv)

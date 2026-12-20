@@ -3,7 +3,7 @@
  "slug": "z4_stump_boss",
  "face": "kind",
  "made_by": "scripts/blender/d107/d107_boss_export.py",
- "tris": 6362,
+ "tris": 6331,
  "budget": 6500,
  "scale": 1.08336,
  "height": 5.0,
@@ -13,8 +13,8 @@
   4.615
  ],
  "uv": {
-  "uv_fill": 0.531,
-  "texels_per_stud": 49.542
+  "uv_fill": 0.519,
+  "texels_per_stud": 49.054
  },
  "glow": true,
  "maps": [

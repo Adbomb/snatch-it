@@ -437,7 +437,7 @@
  },
  "height": 5.0,
  "tris": {
-  "total": 6411,
+  "total": 6380,
   "by_part": {
    "Body": 1895,
    "Head": 1185,
@@ -451,8 +451,8 @@
    "LowerFR": 238,
    "FootBL": 196,
    "FootBR": 196,
-   "HandL": 254,
-   "HandR": 255
+   "HandL": 238,
+   "HandR": 240
   }
  },
  "maps": {
