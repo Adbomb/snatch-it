@@ -113,7 +113,7 @@ function DevTools.Init()
 		hall.Archivable = false
 		local ids = {}
 		for id, def in Items do
-			if def.boss == (boss or 1) and not def.legacy then
+			if def.boss == (boss or 1) then
 				table.insert(ids, id)
 			end
 		end
@@ -353,7 +353,7 @@ function DevTools.Init()
 				items.Name = "__DevItems"
 				items.Archivable = false
 				items.Parent = workspace
-				local itemId = words[4] or "JunkCanCrab"
+				local itemId = words[4] or "Z3BonsaiCrab"
 				local rarity = words[5] -- редкость особи (D100; у нового монстра зоны — лицо и рост, D110)
 				local part = ItemFactory.Create(itemId, rarity)
 				part.Anchored = true

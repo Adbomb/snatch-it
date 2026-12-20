@@ -58,6 +58,11 @@ local folder: Folder
 
 local TutorialService = {}
 
+-- Учебный монстр игрока: записанный в профиле или, если его вида в игре больше нет (D113), нынешний.
+local function itemOf(t: any): string
+	return if Items[t.itemId] then t.itemId else Tutorial.Item
+end
+
 local function stateOf(player: any): Personal
 	local p = personal[player]
 	if not p then
@@ -156,7 +161,7 @@ local function spawnCreature(player: any)
 		return
 	end
 	local home = points()
-	local part = ItemFactory.Create(t.itemId)
+	local part = ItemFactory.Create(itemOf(t))
 	part.Anchored = true
 	-- место обучения одно на всех: невидимое чужим существо не держит ни персонажей, ни лучи сервера (брошенный рядом
 	-- предмет не ляжет на него и не повиснет в воздухе)
@@ -172,7 +177,7 @@ local function spawnCreature(player: any)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TutorialPrompt"
 	prompt.ActionText = "Catch"
-	prompt.ObjectText = Items[t.itemId].displayName
+	prompt.ObjectText = Items[itemOf(t)].displayName
 	prompt.HoldDuration = GameConfig.Catch.Game.PromptHold
 	prompt.MaxActivationDistance = GameConfig.Catch.Game.PromptDistance
 	prompt.RequiresLineOfSight = false
@@ -280,11 +285,11 @@ giveCreature = function(player: any): boolean
 			CarryService.LoseCarried(player, "обучение: в руки — учебное существо")
 		end
 	end
-	local part = ItemFactory.Create(t.itemId)
+	local part = ItemFactory.Create(itemOf(t))
 	part.Anchored = true
 	part.CFrame = (points()) * CFrame.new(0, part.Size.Y / 2, 0)
 	part.Parent = folder
-	if not ItemRegistry.CreateTutorial(t.uid, t.itemId, part) then
+	if not ItemRegistry.CreateTutorial(t.uid, itemOf(t), part) then
 		part:Destroy()
 		return false
 	end
@@ -321,13 +326,13 @@ startCatch = function(player: any)
 		return
 	end
 	local part = p.creature :: BasePart
-	local def = Items[t.itemId :: string]
+	local def = Items[itemOf(t)]
 	local home = part:GetAttribute("Home") :: CFrame
 	CatchService.BeginTutorial(player, {
 		boss = Tutorial.ItemBoss,
 		slot = 0,
 		uid = t.uid :: string,
-		itemId = t.itemId :: string,
+		itemId = itemOf(t),
 		rarity = def.rarity,
 		part = part,
 		home = home,
@@ -356,16 +361,9 @@ local function setup(player: any)
 	if not t or t.step == "Done" then
 		return
 	end
-	-- существо выбирается один раз (вместе с uid — к нему привязана защита)
+	-- существо записывается один раз (вместе с uid — к нему привязана защита)
 	if not t.itemId or not t.uid then
-		local pool = {}
-		for id, def in Items do
-			if def.boss == Tutorial.ItemBoss and def.rarity == Tutorial.ItemRarity and not def.legacy then
-				table.insert(pool, id)
-			end
-		end
-		table.sort(pool)
-		local pick = t.itemId or pool[Random.new():NextInteger(1, #pool)] -- выбранное раньше — не менять
+		local pick = t.itemId or Tutorial.Item
 		DataService.SetTutorial(player, { itemId = pick, uid = t.uid or HttpService:GenerateGUID(false) })
 		DataService.RequestSave(player)
 	end

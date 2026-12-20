@@ -4,7 +4,7 @@
 -- TutorialService (шаги), TheftService / Util/TheftLedger (защита), ShopService и DefenseService (во время обучения —
 -- отказ), клиент (подсказки); проверяет scripts/lune/check_tutorial.luau.
 -- Запись профиля tutorial = { step, itemId?, uid?, placed?, migrated? }:
---   step — текущий шаг (Steps); itemId — учебное существо (случайное Common босса 1, выбирается сервером один раз);
+--   step — текущий шаг (Steps); itemId — учебный монстр (Catch.Tutorial.Item, записывается сервером один раз);
 --   uid — его uid (выдаётся один раз вместе с itemId и больше не меняется: к нему навсегда привязана защита от кражи);
 --   placed — существо поставлено (предмет записан в items той же записью профиля); migrated — старый профиль, обучение
 --   засчитано без стартового существа и защиты.

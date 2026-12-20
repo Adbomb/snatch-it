@@ -257,12 +257,28 @@ MuseumLayoutB.Benches = { { center = V(-14, F, 23), face = L }, { center = V(14,
 -- монстр (D104: к уровням — от музея на поле, -Z; было — на ось ворот), наибольшие длина (вдоль взгляда), ширина и
 -- рост модели. Верх постамента — 10.4 по x × 6.55 по z (scripts/blender/museum_b_kit.py).
 MuseumLayoutB.Statues = {
-	{ kind = "Dragon", top = V(-19, 2.25, -9.525), face = V(0, 0, -1), length = 10, width = 10, height = 7 },
-	{ kind = "Turtle", top = V(19, 2.25, -9.525), face = V(0, 0, -1), length = 9.4, width = 5.8, height = 7 },
+	{
+		kind = "Ceratops",
+		item = "Z3PagodaCeratops",
+		top = V(-19, 2.25, -9.525),
+		face = V(0, 0, -1),
+		length = 10,
+		width = 5.8,
+		height = 7,
+	},
+	{
+		kind = "Kirin",
+		item = "Z3BlossomKirin",
+		top = V(19, 2.25, -9.525),
+		face = V(0, 0, -1),
+		length = 10,
+		width = 5.8,
+		height = 7,
+	},
 }
 -- Темы верха постамента по монстру (меши Top<тема><редкость> набора); у остальных — верх постамента без темы, у
 -- главного пьедестала — бархат (как пустой).
-MuseumLayoutB.Themes = { D99tCrystalTurtle = "Crystal", D99tFireDragon = "Fire" } :: { [string]: string }
+MuseumLayoutB.Themes = {} :: { [string]: string }
 -- Табличка «Музей монстров» над воротами: центр и размер доски.
 MuseumLayoutB.Sign = { Center = V(0, 22.1, -0.3), Size = V(18, 5, 0.6) }
 

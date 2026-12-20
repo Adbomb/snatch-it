@@ -42,10 +42,10 @@ check(
 	"повторная загрузка — запись не меняется"
 )
 local veteran = fresh()
-veteran.items = { u1 = { id = "JunkCanCrab", place = "slot", slot = 1 } }
+veteran.items = { u1 = { id = "Z3BonsaiCrab", place = "slot", slot = 1 } }
 check(GuideRules.Start(veteran) and veteran.guide.step == 0, "с монстром — сразу пройдено")
 local pending = fresh()
-pending.items = { u2 = { id = "JunkCanCrab", place = "storage", pending = "t1" } }
+pending.items = { u2 = { id = "Z3BonsaiCrab", place = "storage", pending = "t1" } }
 check(
 	GuideRules.Start(pending) and pending.guide.step == 0,
 	"с монстром «передаётся» — пройдено"

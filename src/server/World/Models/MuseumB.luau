@@ -1,12 +1,12 @@
 -- Музей Б «Двор» (D101): собирает здание по Config/MuseumLayoutB — корпус из деталей Part (столкновения, LegoSquaresSoft),
 -- отделку мешами набора World/MuseumBKit (без столкновений), пандусы (левый — полый, под ним лестница в хранилище),
 -- хранилище под задним корпусом (пол, стены, ступени, пульты, свет), люстры, прожекторы, фонари, кадки, скамейки,
--- табличку «Музей монстров» с именем владельца и каменные статуи у крыльца (мини-дракон и мини-черепаха цвета стен с
--- тёмной обводкой Highlight). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
+-- табличку «Музей монстров» с именем владельца и каменные статуи у крыльца (Цератопс-пагода и Цветущий кирин цвета стен с
+-- тёмной обводкой Highlight, D113). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
 -- постамент по редкости особи, верх по теме монстра, полоса редкости; главный пьедестал — верх по теме, без темы и
 -- пустой — бархат. Золото — гладкий Metal (Foil вблизи рябит, владелец 2026-12-11), у люстр — Foil.
 -- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
--- Зависит от AssetService, Config/MuseumLayoutB, Config/UITokens, World/MuseumBKit, Util/ItemFactory (статуя черепахи).
+-- Зависит от AssetService, Config/MuseumLayoutB, Config/UITokens, World/MuseumBKit, Util/ItemFactory (статуи).
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -50,10 +50,6 @@ local LANTERN_LIGHT = { color = Color3.fromRGB(255, 200, 120), range = 12, brigh
 local SPOT = { color = Color3.fromRGB(255, 244, 226), range = 24, brightness = 0.9, angle = 36 }
 local VAULT_LIGHT = { color = Color3.fromRGB(255, 226, 168), range = 26, brightness = 1 }
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
--- Меш мини-дракона для статуи (модель D99tFireDragon, загружена нами — ассет 70541356034501): стоит на лапах по осям.
-local DRAGON_MESH = "rbxassetid://111177038606637"
-local TURTLE_ID = "D99tCrystalTurtle"
-
 export type PlaceState = { kind: "free" | "locked" | "taken", rarity: string?, theme: string? }
 export type Exhibit = { rarity: string, theme: string?, name: string?, color: Color3? }
 export type Options = { owner: string?, exhibits: { [number]: Exhibit }? }
@@ -78,7 +74,7 @@ local function loadMesh(name: string, id: string)
 	end
 end
 
--- Загружает меши набора и статуи дракона (параллельно, один раз). Меш, который не загрузился, пропускается.
+-- Загружает меши набора (параллельно, один раз). Меш, который не загрузился, пропускается.
 function MuseumB.Preload()
 	if loaded then
 		return
@@ -95,7 +91,6 @@ function MuseumB.Preload()
 	for name, m in MuseumBKit.Meshes do
 		spawnLoad(name, m.mesh)
 	end
-	spawnLoad("StatueDragon", DRAGON_MESH)
 	while left > 0 do
 		task.wait()
 	end
@@ -457,31 +452,20 @@ local function petrify(model: Model)
 	end
 end
 
--- Статуя kind ("Dragon" | "Turtle") лицом в −z у начала координат или nil, если модели нет.
-local function statueModel(kind: string): Model?
-	local model = Instance.new("Model")
-	if kind == "Dragon" then
-		local t = templates.StatueDragon
-		if not t then
-			return nil
-		end
-		local p = t:Clone()
-		p.CFrame = CFrame.identity
-		p.Parent = model
-		model.WorldPivot = CFrame.identity
-	else
-		local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory) :: any
-		local ok, root = pcall(ItemFactory.Create, TURTLE_ID)
-		if not ok or not root then
-			return nil
-		end
-		for name in root:GetAttributes() do
-			root:SetAttribute(name, nil)
-		end
-		root.CFrame = CFrame.identity
-		root.Parent = model
-		model.PrimaryPart = root
+-- Статуя вида itemId (Config/Items) лицом в −z у начала координат или nil, если модели нет.
+local function statueModel(kind: string, itemId: string): Model?
+	local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory) :: any
+	local ok, root = pcall(ItemFactory.Create, itemId)
+	if not ok or not root then
+		return nil
 	end
+	for name in root:GetAttributes() do
+		root:SetAttribute(name, nil)
+	end
+	local model = Instance.new("Model")
+	root.CFrame = CFrame.identity
+	root.Parent = model
+	model.PrimaryPart = root
 	model.Name = "Statue" .. kind
 	petrify(model)
 	return model
@@ -522,7 +506,7 @@ function MuseumB.BuildStatues(building: Instance, origin: CFrame)
 		if old then
 			old:Destroy()
 		end
-		local model = statueModel(spec.kind)
+		local model = statueModel(spec.kind, spec.item)
 		if model then
 			local top = origin * CFrame.new(spec.top)
 			local frame = CFrame.lookAt(top.Position, top.Position + origin:VectorToWorldSpace(spec.face))
