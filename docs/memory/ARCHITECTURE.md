@@ -425,9 +425,13 @@
   (`MonsterSize.Place "Vault"`), на выходе — прежний. Решает сервер: `VaultService` 10 раз в секунду смотрит, где игрок
   (`MuseumLayoutB.Plot.VaultApproach`), `CarryService.SetPlace` меняет размер за 0.25 с (`ItemFactory.ScaleTo`). Ноша держится
   `Weld` «CarryWeld» с C0 (не WeldConstraint) — иначе при смене размера она съезжает.
-- Крыша D112, болванка (только Studio): `Util/RoofDraftRules` — числа, `Util/DevRoofDraft` — постройка; DevTools
-  `RoofDraft <участок 1…5> [биом босса] [4 вида]` / `off`; таблица роста — `lune run scripts/lune/roof_heights.luau`. Карниз и
-  зубцы крыши — отдельные меши `RoofStone`, `RoofGold` (их прячет болванка). `Carry <userId> <предмет> [редкость]` — монстр в руки.
+- Крыша D112: числа — `MuseumLayoutB.Roof` и `Boss`. 4 места Легендарных — слоты профиля 21–24 (`Shared/RoofSlots`),
+  открыты на любом уровне, в 20 мест не входят; детали — папка участка `RoofExhibits` (не `Exhibits`: камера, подсказки
+  и кража их не трогают). Выставить, снять, переставить — `InventoryService` / `MuseumService.SlotAllowed`; поворота нет.
+  Отделка — меши `RoofStone`, `RoofGold` (`museum_b_kit.build_roof`, оболочка — `scripts/lune/export_museum_shell.luau`).
+  DevTools (`Util/DevRoof`): `RoofShow <участок 1…5> [биом босса] [4 вида | -]` / `off`; `Keep <userId> <вид> [редкость]` — в инвентарь;
+  `Card <userId> <Display|Remove|Replace|Move|Rotate> <uid | вид> [место]`; атрибуты игрока `DevOpenInventory`, `DevPickInventory`.
+  Таблица роста — `lune run scripts/lune/roof_heights.luau`. `Carry <userId> <предмет> [редкость]` — монстр в руки.
 - Камера в музее (D50): `Controllers/MuseumCameraController` — пока персонаж в музее (оси участка из атрибута
   `FloorOrigin`, галереи — с `MuseumLevel` ≥ `Gallery.Level`), отрезок от фокуса камеры до места на выбранном игроком
   расстоянии (`PlayerModule:GetCameras().activeCameraController:GetCameraToSubjectDistance()`) и 4 соседних луча
@@ -826,7 +830,7 @@
   5.2 × 1.2 на лицевой грани; имя — 66 % высоты, читается с обычной камеры, D105 П5); `MuseumLayoutB.Plot` — хранилище, лестница, дверь, лазеры, зоны защиты в осях
   участка (пол 1-го этажа); статуи у крыльца — `PlotService.BuildStatues` после `ItemFactory.Preload`.
   Музей D48-C снят на шаге 3.4 (`MuseumVisual`, `Models/MuseumD48`, `Config/MuseumLayout` удалены).
-  Босс на крыше (шаг 6): `Services/RoofBossService.Show/Hide` — `Plot_N.RoofBoss` (подиум `BossPodium` +
+  Босс на крыше (шаг 6): `Services/RoofBossService.Show/Hide` — `Plot_N.RoofBoss` (без подиума, D112;
   копия `BossService.Preview`, уменьшенная целиком по `Shared/RoofBossRules`, тег `RoofBoss`, State Sleep, без
   столкновений); показ — после `LoadMuseum`, `SetRoof` и конца показа броска (`reveal`); оживляет
   `BossAnimController` (сдвиги суставов × `RoofScale`). Размеры — `MuseumLayoutB.Boss`, проверка — `check_roof_boss`.
