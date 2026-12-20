@@ -133,26 +133,9 @@ local function count(): number
 	return n
 end
 
--- Набор биома (D100): все выпадающие виды коллекции биома (у 4 ступеней биома — одна, D76), любой редкости вида —
--- редкость особи разыгрывается отдельно.
-local pools: { [number]: { string } } = {}
-local function pool(biome: number): { string }
-	if not pools[biome] then
-		local list = {}
-		for id, def in Items do
-			if def.boss == biome and not def.legacy and not def.noDrop and def.income > 0 then
-				table.insert(list, id)
-			end
-		end
-		table.sort(list)
-		pools[biome] = list
-	end
-	return pools[biome]
-end
-
--- Есть ли в биоме зоны трассы zone хоть одно существо (уровни без коллекции бросать нельзя).
+-- Есть ли в зоне трассы zone хоть один монстр (в пустую зону бросать нельзя).
 function ThrowService.ZoneReady(zone: number): boolean
-	return #pool(ThrowRules.Biome(zone)) > 0
+	return #ThrowRules.Pool(zone) > 0
 end
 
 local function sendState(player: any, session: Session?)
@@ -629,14 +612,14 @@ local function resolve(session: Session, quality: number)
 		ThrowService.ForceLand = nil
 	end
 	local luck = ThrowRules.Luck(depth, stage)
-	-- D100: редкость особи (D37 + удача; Легендарные Свалки — только IV, D82), вид — любой из коллекции биома
+	-- D100: редкость особи (D37 + удача; Легендарные Свалки — только IV, D82), вид — по долям зоны (D113, ThrowRules.Pool)
 	local rarity = ThrowRules.RollCreature(biome, luck, kind, random(), stage)
-	local list = pool(biome)
-	if #list == 0 then
+	local rolled = ThrowRules.RollItem(zone, random())
+	if not rolled then
 		Notify.Send(player, "This zone isn't open yet", "Stop")
 		return
 	end
-	local itemId = list[math.clamp(math.floor(random() * #list) + 1, 1, #list)]
+	local itemId: string = rolled
 	local forced = ThrowService.ForceItem
 	if forced and game:GetService("RunService"):IsStudio() and Items[forced] then
 		itemId = forced -- только Studio: существо для записи сцены поимки, один бросок

@@ -96,20 +96,18 @@ return {
 		Prices = { 10000, 100000, 610000, 94000000, 680000000, 3700000000, 46000000000, 630000000000, 3200000000000 },
 	},
 
-	-- Доход — у каждого произведения свой (Config/Items). Боссы 2–3 — как в Config/Items (здесь пусто). Босс 1 (D81):
-	-- пока в Свалке только Common, средний доход Легендарного закреплён числом 521.25 (3 × средний Epic прежней
-	-- коллекции чудес) — от него доход босса на крыше (ThrowRules.LegendaryBase / BossIncome). Боссы 4–10
-	-- (D56) — утверждённый средний доход существа в секунду по редкости: Common, Rare и Epic — среднее босса 3 ×
-	-- Growth за каждый уровень, Legendary = LegendaryOfEpic × Epic (с босса 4), Secret = SecretOfLegendary × Legendary
-	-- (с босса 8). Коллекций боссов 4–10 ещё нет: когда появятся, доходы предметов раздаются вокруг этих средних.
+	-- Средний доход особи в секунду по редкости и биому (D56, D100: вид не важен). Биомы 1–3 закреплены числами (D113
+	-- п. 7): это средние прежних коллекций, по ним баланс D56 и считался; у биома 1 Легендарный — 521.25 (D81). Биомы
+	-- 4–10: Common, Rare и Epic — среднее биома 3 × Growth за каждый уровень, Legendary = LegendaryOfEpic × Epic,
+	-- Secret = SecretOfLegendary × Legendary (с биома 8).
 	CreatureIncome = {
 		Growth = 3.2,
 		LegendaryOfEpic = 3,
 		SecretOfLegendary = 3,
 		ByBoss = {
-			{ Legendary = 521.25 }, -- D81
-			{},
-			{},
+			{ Common = 41 / 3, Rare = 397 / 9, Epic = 174, Legendary = 521.25 },
+			{ Common = 451 / 12, Rare = 1136 / 9, Epic = 455, Legendary = 1600 / 3 },
+			{ Common = 1307 / 12, Rare = 353, Epic = 1443.75, Legendary = 4331.25 },
 			{ Common = 349, Rare = 1130, Epic = 4620, Legendary = 13860 },
 			{ Common = 1115, Rare = 3615, Epic = 14784, Legendary = 44352 },
 			{ Common = 3569, Rare = 11567, Epic = 47309, Legendary = 141926 },

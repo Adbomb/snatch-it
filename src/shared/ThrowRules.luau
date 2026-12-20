@@ -299,6 +299,59 @@ function ThrowRules.RollCreature(biome: number, luck: number?, kind: string?, ro
 	return pick(ThrowRules.CreatureWeights(biome, luck, kind, stage), Rarities.Order, roll)
 end
 
+export type PoolItem = { id: string, weight: number }
+local pools: { [number]: { PoolItem } } = {}
+
+-- Кто ловится в зоне трассы zone и с какой долей (D110 п. 2, D113 п. 5): weight — доля вида, в сумме 1. Свои — виды
+-- самой зоны (boss и stage), чужие — виды прошлых зон той же четвёрки (в GameConfig.OwnMonsters.WholeFour — все
+-- остальные виды четвёрки). Свой вид — в OwnTimes раз чаще чужого, но все свои вместе — не больше OwnMax. Нет чужих —
+-- только свои, нет своих — только чужие, поровну. Пусто — в зоне некого ловить.
+function ThrowRules.Pool(zone: number): { PoolItem }
+	if pools[zone] then
+		return pools[zone]
+	end
+	local cfg = GameConfig.OwnMonsters
+	local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
+	local own, others = {}, {}
+	for id, def in Items do
+		if def.boss == biome and def.stage and not def.noDrop and def.income > 0 then
+			if def.stage == stage then
+				table.insert(own, id)
+			elseif def.stage < stage or cfg.WholeFour[biome] then
+				table.insert(others, id)
+			end
+		end
+	end
+	table.sort(own)
+	table.sort(others)
+	local share = 0
+	if #own > 0 then
+		share = if #others == 0 then 1 else math.min(cfg.OwnMax, #own * cfg.OwnTimes / (#own * cfg.OwnTimes + #others))
+	end
+	local list: { PoolItem } = {}
+	for _, id in own do
+		table.insert(list, { id = id, weight = share / #own })
+	end
+	for _, id in others do
+		table.insert(list, { id = id, weight = (1 - share) / #others })
+	end
+	pools[zone] = list
+	return list
+end
+
+-- Вид монстра в зоне: roll — случайное число 0 ≤ roll < 1 (сервер). nil — ловить некого.
+function ThrowRules.RollItem(zone: number, roll: number): string?
+	local list = ThrowRules.Pool(zone)
+	local acc = 0
+	for _, item in list do
+		acc += item.weight
+		if roll < acc then
+			return item.id
+		end
+	end
+	return if #list > 0 then list[#list].id else nil
+end
+
 -- Шанс босса биома с броска на ступени stage (D76, план п. 4; без ступени — I).
 function ThrowRules.BossChance(stage: number?): number
 	local k = if number(stage) then Throw.StageBoss[math.floor(stage :: number)] else nil
@@ -347,33 +400,9 @@ local function incomeK(biome: number): number
 	return Throw.IncomeK[biome] or 1
 end
 
-local commonMean: { [number]: number } = {}
-
--- Средний доход Обычного существа биома по каталогу: Progression.CreatureIncome (биомы 4–10) или коллекция биома в
--- Config/Items (без старых и невыпадающих). 0 — в биоме нет Обычных.
+-- Средний доход Обычного биома (0 — такого биома нет).
 local function commonBase(biome: number): number
-	if commonMean[biome] then
-		return commonMean[biome]
-	end
-	local value = (Progression.CreatureIncome.ByBoss[biome] or {}).Common
-	if not value then
-		local sum, n = 0, 0
-		for _, def in Items do
-			if
-				def.boss == biome
-				and def.rarity == "Common"
-				and not def.legacy
-				and not def.noDrop
-				and def.income > 0
-			then
-				sum += def.income
-				n += 1
-			end
-		end
-		value = if n > 0 then sum / n else 0
-	end
-	commonMean[biome] = value
-	return value
+	return (Progression.CreatureIncome.ByBoss[biome] or {}).Common or 0
 end
 
 local stepCache: { [number]: number } = {}
@@ -404,75 +433,16 @@ function ThrowRules.StageIncome(biome: number, stage: number?): number
 	return ThrowRules.IncomeStep(biome) ^ (k / 5)
 end
 
-local legendary: { [number]: number } = {}
-
--- Средний доход Легендарного существа биома по каталогу: Progression.CreatureIncome (биомы 4–10) или коллекция биома в
--- Config/Items; в биомах без Легендарных — LegendaryOfEpic × средний Эпический.
+-- Средний доход Легендарного биома (Progression.CreatureIncome).
 function ThrowRules.LegendaryBase(biome: number): number
-	if legendary[biome] then
-		return legendary[biome]
-	end
-	local income = Progression.CreatureIncome
-	local row = income.ByBoss[biome] or {}
-	local value = row.Legendary
-	if not value then
-		local sums: { [string]: { number } } = { Legendary = { 0, 0 }, Epic = { 0, 0 } }
-		for _, def in Items do
-			local s = sums[def.rarity]
-			if s and def.boss == biome and not def.legacy and def.income > 0 then
-				s[1] += def.income
-				s[2] += 1
-			end
-		end
-		if sums.Legendary[2] > 0 then
-			value = sums.Legendary[1] / sums.Legendary[2]
-		else
-			local epic = row.Epic or (if sums.Epic[2] > 0 then sums.Epic[1] / sums.Epic[2] else 0)
-			value = epic * income.LegendaryOfEpic
-		end
-	end
-	legendary[biome] = value
-	return value
+	return ThrowRules.RarityBase(biome, "Legendary")
 end
 
-local means: { [number]: { [string]: number } } = {}
-
--- Средний доход особи редкости rarity в биоме по каталогу (D100: доход — от редкости особи и зоны, не от вида):
--- Progression.CreatureIncome (биомы 4–10) или коллекция биома в Config/Items (без старых и невыпадающих); Легендарный
--- без своих — LegendaryBase; другой редкости нет в каталоге — ближайшая ниже × CreatureIncome.Growth за ступень.
--- Неизвестная редкость — по Rarities.Normalize (Secret — Легендарный). 0 — в биоме нет существ.
+-- Средний доход особи редкости rarity в биоме (D100: доход — от редкости и зоны, не от вида; D113 п. 7 — числа всех
+-- биомов в Progression.CreatureIncome). Неизвестная редкость — по Rarities.Normalize (Secret — Легендарный). 0 — нет
+-- такого биома.
 function ThrowRules.RarityBase(biome: number, rarity: any): number
-	local key = Rarities.Normalize(rarity)
-	means[biome] = means[biome] or {}
-	local cached = means[biome][key]
-	if cached then
-		return cached
-	end
-	local value: number
-	if key == "Legendary" then
-		value = ThrowRules.LegendaryBase(biome)
-	else
-		value = (Progression.CreatureIncome.ByBoss[biome] or {})[key]
-		if not value then
-			local sum, n = 0, 0
-			for _, def in Items do
-				if def.boss == biome and def.rarity == key and not def.legacy and not def.noDrop and def.income > 0 then
-					sum += def.income
-					n += 1
-				end
-			end
-			if n > 0 then
-				value = sum / n
-			else
-				local rank = table.find(Rarities.Order, key) or 1
-				value = if rank > 1
-					then ThrowRules.RarityBase(biome, Rarities.Order[rank - 1]) * Progression.CreatureIncome.Growth
-					else 0
-			end
-		end
-	end
-	means[biome][key] = value
-	return value
+	return (Progression.CreatureIncome.ByBoss[biome] or {})[Rarities.Normalize(rarity)] or 0
 end
 
 -- Доход особи в секунду (дробный, D100): средний доход её редкости в биоме × калибровка биома (D75, D76) × доход

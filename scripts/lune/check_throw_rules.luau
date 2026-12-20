@@ -520,30 +520,34 @@ do
 	)
 	do -- в других биомах ступень шансы не меняет
 		local same = true
-		for biome = 3, 10 do
+		for biome = 4, 10 do
 			local a, b =
 				ThrowRules.CreatureWeights(biome, 1.5, "Turbo", 4), ThrowRules.CreatureWeights(biome, 1.5, "Turbo")
 			for i in a do
 				same = same and a[i] == b[i]
 			end
 		end
-		check(same, "биомы 3–10: ступень шансы не меняет")
+		check(same, "биомы 4–10: ступень шансы не меняет")
 	end
-	do -- D97 п.4: Барахолка — как Свалка: Легендарные только на Барахолке IV, в среднем ≈ 1 % у Бума
-		local rule2 = Throw.StageLegendary[2]
+	for biome = 2, 3 do -- D97 п.4, D113 п.6: биомы 2 и 3 — как Свалка: Легендарные только на ступени IV, ≈ 1 % у Бума
+		local rule2 = Throw.StageLegendary[biome]
 		check(
 			rule2 ~= nil and rule2.stage == 4 and rule2.weight == Throw.StageLegendary[1].weight,
-			"Барахолка: Легендарные — ступень IV (зона 8), вес как у Свалки"
+			("биом %d: Легендарные — ступень IV (зона %d), вес как у Свалки"):format(
+				biome,
+				biome * 4
+			)
 		)
 		local avg = { Boom = 0, Turbo = 0, Mega = 0 }
 		for kind in avg do
 			for i = 0, 100 do
-				avg[kind] += ThrowRules.CreatureWeights(2, ThrowRules.Luck(i / 100, 4), kind, 4)[L] / 101
+				avg[kind] += ThrowRules.CreatureWeights(biome, ThrowRules.Luck(i / 100, 4), kind, 4)[L] / 101
 			end
 		end
 		check(
 			near(avg.Boom, 0.01, 0.0002) and near(avg.Turbo, 0.0139, 0.0003) and near(avg.Mega, 0.0174, 0.0003),
-			("Барахолка IV в среднем: Бум %.3f %%, Турбо %.3f %%, Мега %.3f %%"):format(
+			("биом %d, ступень IV в среднем: Бум %.3f %%, Турбо %.3f %%, Мега %.3f %%"):format(
+				biome,
 				avg.Boom * 100,
 				avg.Turbo * 100,
 				avg.Mega * 100
@@ -551,11 +555,11 @@ do
 		)
 		local none = true
 		for stage = 1, 3 do
-			none = none and ThrowRules.CreatureWeights(2, 2, "Mega", stage)[L] == 0
+			none = none and ThrowRules.CreatureWeights(biome, 2, "Mega", stage)[L] == 0
 		end
 		check(
-			none and ThrowRules.CreatureWeights(2, 2, "Mega")[L] == 0,
-			"Барахолка I–III: Легендарных нет даже у Меги"
+			none and ThrowRules.CreatureWeights(biome, 2, "Mega")[L] == 0,
+			("биом %d, ступени I–III: Легендарных нет даже у Меги"):format(biome)
 		)
 	end
 	check(
@@ -663,22 +667,75 @@ do
 	check(lt >= 1, "уровень в пределах")
 end
 
+print("· доли видов по зонам (D110 п. 2, D113 п. 5)")
+do
+	local want = { -- зона: свои виды, их общая доля, всего видов
+		{ 6, 1, 6 },
+		{ 3, 0.5, 9 },
+		{ 3, 0.5, 12 },
+		{ 1, 0.2, 13 },
+		{ 0, 0, 2 },
+		{ 0, 0, 2 },
+		{ 1, 0.5, 2 },
+		{ 1, 0.5, 2 },
+		{ 1, 0.5, 3 },
+		{ 1, 0.5, 3 },
+		{ 0, 0, 3 },
+		{ 1, 0.5, 3 },
+	}
+	for zone, row in want do
+		local own, share, sum, seen = 0, 0, 0, {}
+		for _, item in ThrowRules.Pool(zone) do
+			local def = Items[item.id]
+			sum += item.weight
+			seen[item.id] = true
+			if def.stage == ThrowRules.StageOf(zone) then
+				own += 1
+				share += item.weight
+			end
+			check(
+				def.boss == ThrowRules.Biome(zone),
+				("зона %d: %s — чужой четвёрки"):format(zone, item.id)
+			)
+		end
+		check(
+			own == row[1] and near(share, row[2], 1e-9) and near(sum, 1, 1e-9) and #ThrowRules.Pool(zone) == row[3],
+			("зона %d: своих %d (%.0f %%), всего %d"):format(
+				zone,
+				own,
+				share * 100,
+				#ThrowRules.Pool(zone)
+			)
+		)
+		-- розыгрыш: частоты по равномерной сетке — доли набора; края не выходят за список
+		local hits = {}
+		for i = 0, 9999 do
+			local id = ThrowRules.RollItem(zone, i / 10000)
+			hits[id] = (hits[id] or 0) + 1
+		end
+		for _, item in ThrowRules.Pool(zone) do
+			check(
+				near((hits[item.id] or 0) / 10000, item.weight, 2e-4),
+				("зона %d: доля %s"):format(zone, item.id)
+			)
+		end
+		check(
+			seen[ThrowRules.RollItem(zone, 1)] and seen[ThrowRules.RollItem(zone, 5)],
+			"край розыгрыша — из списка"
+		)
+	end
+	for zone = 13, 40 do
+		check(
+			#ThrowRules.Pool(zone) == 0 and ThrowRules.RollItem(zone, 0.5) == nil,
+			("зона %d пока пуста"):format(zone)
+		)
+	end
+end
+
 print("· доход ступени (D76 §3, D87 п.1)")
 do
-	-- средний Обычный биома — как в ThrowRules: D56 или коллекция биома
 	local function common(b: number): number
-		local row = Progression.CreatureIncome.ByBoss[b]
-		if row and row.Common then
-			return row.Common
-		end
-		local sum, n = 0, 0
-		for _, def in Items do
-			if def.boss == b and def.rarity == "Common" and not def.legacy and not def.noDrop and def.income > 0 then
-				sum += def.income
-				n += 1
-			end
-		end
-		return sum / n
+		return Progression.CreatureIncome.ByBoss[b].Common
 	end
 	local steps = {}
 	for b = 1, 10 do
@@ -787,18 +844,21 @@ do
 		near(ThrowRules.RarityBase(4, "Нет"), ThrowRules.RarityBase(4, "Common"), 1e-9),
 		"мусор = Обычный"
 	)
-	-- биом 1: Обычные — среднее каталога (без старых и невыпадающих)
-	local sum, n = 0, 0
-	for _, def in Items do
-		if def.boss == 1 and def.rarity == "Common" and not def.legacy and not def.noDrop and def.income > 0 then
-			sum += def.income
-			n += 1
+	-- D113 п. 7: средние биомов 1–3 закреплены числами (средние прежних коллекций) — доход от видов не зависит
+	for b, want in
+		{
+			{ 13.6667, 44.1111, 174, 521.25 },
+			{ 37.5833, 126.2222, 455, 533.3333 },
+			{ 108.9167, 353, 1443.75, 4331.25 },
+		}
+	do
+		for i, rarity in Rarities.Order do
+			check(
+				near(ThrowRules.RarityBase(b, rarity), want[i], 1e-3),
+				("биом %d, %s — %.4f закреплено"):format(b, rarity, want[i])
+			)
 		end
 	end
-	check(
-		n > 0 and near(ThrowRules.RarityBase(1, "Common"), sum / n, 1e-9),
-		"биом 1, Обычный — среднее каталога"
-	)
 	for b = 1, 10 do
 		local prev = 0
 		local up = true
