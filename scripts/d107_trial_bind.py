@@ -1,4 +1,4 @@
-"""Пробная привязка монстров D107 (владелец 2026-12-19: все 18 видов, только для проверки) →
+"""Пробная привязка монстров D107 (владелец 2026-12-19: все виды, только для проверки) →
 src/shared/Config/DevMonsters.luau и шаблоны Server/Looks.
 
 Вход: assets/models/monsters/d107/d107_ids.json (ID Open Cloud: models — файлы, meshes — части с размерами, maps — карты,
@@ -33,9 +33,11 @@ GLOW_SMALL, GLOW_LARGE, LARGE_SHARE = 3, 1.6, 0.02
 # Поправки вида (Play 2026-12-19): площадь не отличает мелкие фонарики краба от одного крупного рога или кристалла — на 3
 # рог кирина и фонарь цератопса выгорают до белого, на 1.6 у бегемота и кокатрикса пропадают грани и ореол глаз.
 # В солнечной зоне 1 крупные белые массы (крылья стрекозы, брюхо пыхи, грудь оленя в зоне 7) на 1.6 тонут в Bloom.
+# Пень и волк (Play, зона 4, 2026-12-20): на 1.6 камень, трещины и ножки грибов выгорают до белого, на 0.5 — гаснут.
 GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, "Z2CactusCockatrice": 1.2,
             "Z1CanopyJackalope": 1.2, "Z1BloomtailPeafowl": 1, "Z1Glowpuff": 0.35, "Z7CloudStag": 0.5,
-            "Z1DaisywingDragonfly": 0.6, "Z1GlowringAmphisbaena": 1, "Z2SolarScarab": 0.6}
+            "Z1DaisywingDragonfly": 0.6, "Z1GlowringAmphisbaena": 1, "Z2SolarScarab": 0.6,
+            "Z4StumpChomper": 0.8, "Z4SporeWolf": 0.8}
 GOLD_TINT = [1, 0.93, 0.8]
 # Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
 # Белый пишется явно: убранное из файла свойство Rojo в открытом месте не сбрасывает.
@@ -43,7 +45,8 @@ GOLD_SHINE = {"Z2CactusHippo", "Z2SolarScarab"}
 # Золото видов тёмных зон — без подсветки тела, только свои огни (D112, 2026-12-20): с ней на крыше днём оно светлее
 # остальных (кит 187, василиск 170, сова 166 против 138) и выцветает; тёмное место подсвечивает World/MonsterLight.
 # Тон подобран в Play с поля: яркость в пределах ±10 % от среднего кирина, бегемота, павлина и кокатрикса.
-GOLD_DAY = {"Z8CloudWhale": [0.86, 0.78, 0.61], "Z12GeodeBasilisk": GOLD_TINT, "Z10OwlGargoyle": GOLD_TINT}
+GOLD_DAY = {"Z8CloudWhale": [0.86, 0.78, 0.61], "Z12GeodeBasilisk": GOLD_TINT, "Z10OwlGargoyle": GOLD_TINT,
+            "Z4StumpChomper": GOLD_TINT, "Z4SporeWolf": GOLD_TINT}
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
 
@@ -58,11 +61,11 @@ def vec(v):
 
 
 def strength(uid, maps):
-    if maps.get("fill"):
-        return GLOW_LARGE
     fix = GLOW_FIX.get(uid.removesuffix("Stern"))
     if fix:
         return fix
+    if maps.get("fill"):
+        return GLOW_LARGE
     share = (np.asarray(Image.open(os.path.join(TEX, f"{uid}_emis.png")).convert("L")) > 8).mean()
     return GLOW_LARGE if share > LARGE_SHARE else GLOW_SMALL
 
@@ -149,7 +152,7 @@ def main():
             own = {k: v for k, v in maps.items() if k != "fill"} if day else maps
             look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), own, maps["gold"], strength(uid, own),
                  day or (None if maps.get("fill") else [1, 1, 1] if uid.removesuffix("Stern") in GOLD_SHINE else GOLD_TINT))
-    text = """-- Монстры D107 на пробу (владелец 2026-12-19): все 18 видов, только для проверки в Studio командой
+    text = """-- Монстры D107 на пробу (владелец 2026-12-19): все виды, только для проверки в Studio командой
 -- DevTools «Monster» (Server/Util/DevMonsters, Controllers/DevMonsterController). В Items, таблицы поимки и шансы не входят.
 -- Rigs — скелеты и меши частей (формат Config/CreatureRigs, карты — Server/Looks/<имя>); Species — какой скелет у редкости:
 -- обычное лицо, суровое, у Legendary — суровое с золотыми картами (<имя>_Gold).

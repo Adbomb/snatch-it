@@ -4,9 +4,9 @@
 -- папка workspace.__DevMonsters (в место не сохраняется). Ходьбу показывает клиент (Controllers/DevMonsterController) по
 -- атрибутам модели Home и Walk. «Sphinx» — копия босса 4 рядом, для сравнения размера и цвета.
 --   «Monster <вид> <Common|Rare|Epic|Legendary> <зона> [x z] [walk|stand] [копий]» — x поперёк зоны, z вглубь от её центра;
---   «Monster near <редкость> [walk|stand] [виды…]» — ряды перед игроком, лицом к нему (без видов — все 18);
+--   «Monster near <редкость> [walk|stand] [виды…]» — ряды перед игроком, лицом к нему (без видов — все 20);
 --   «Monster Sphinx - <зона> [x z]»; «Monster off» — убрать всё.
--- Рост всех 18 видов — как в игре (Shared/MonsterSize, D111): на постаменте двора, Легендарный — как на крыше.
+-- Рост всех 20 видов — как в игре (Shared/MonsterSize, D111): на постаменте двора, Легендарный — как на крыше.
 -- Зависит от Config/DevMonsters, Config/GameConfig, Server/Util/ItemFactory, Services/BossService, World/MapLayout.
 
 local CollectionService = game:GetService("CollectionService")
