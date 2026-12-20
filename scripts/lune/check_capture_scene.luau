@@ -1308,10 +1308,9 @@ print(
 		kinds.glide
 	)
 )
-check(CaptureScene.Locomotion(CreatureRigs.LiveCheeseMonster) == "legs", "LiveCheeseMonster — ноги")
-check(CaptureScene.Locomotion(CreatureRigs.CheeseSkater) == "wheels", "CheeseSkater — колёса")
-check(CaptureScene.Locomotion(CreatureRigs.CheeseVaultHeart) == "float", "CheeseVaultHeart — парит")
-check(CaptureScene.Locomotion(CreatureRigs.PizzaRat) == "glide", "PizzaRat — скользит")
+check(CaptureScene.Locomotion(CreatureRigs.Z2CactusHippo) == "legs", "Кактусовый бегемот — ноги")
+check(CaptureScene.Locomotion({ Parts = { A = { role = "wheel" } } }) == "wheels", "колёса")
+check(CaptureScene.Locomotion({ Parts = { A = { role = "float" } } }) == "float", "парит")
 check(CaptureScene.Locomotion(nil) == "glide", "без рига — плавно")
 check(
 	CaptureScene.Locomotion({ Parts = { A = { role = "leg", hidden = true } } }) == "glide",
@@ -1339,14 +1338,10 @@ check(
 print("· такт перед раскрытием: голова и жест (владелец 2026-12-02)")
 local G = Scene.Gesture
 check(G ~= nil, "Show.Scene.Gesture есть")
-for _, key in { "Turn", "Open", "Fire" } do
-	check(type(G[key]) == "number" and G[key] > 0 and G[key] <= 1, key .. " — доля такта, в нём (0…1]")
-end
-check(G.Fire <= G.Open, "выброс — не позже, чем жест раскрылся")
+check(G.Turn > 0 and G.Turn <= 1, "Turn — доля такта, в нём (0…1]")
 check(G.MaxYaw > 0 and G.MaxYaw <= 90, "голова — не дальше 90° от корпуса")
 check(G.Body >= 0 and G.Body <= 1, "доворот корпуса — доля")
 check(G.Hop > 0 and G.Hop <= 0.25, "подскок — не выше четверти роста")
-check(G.Close > 0 and G.Close <= 0.6, "жест закрывается быстро")
 check(
 	G.Release > 0 and G.Release <= 0.4,
 	"втягивание возвращает голову от камеры быстро, без рывка"
@@ -1508,47 +1503,23 @@ for itemId, g in gags do
 		check(g.Life <= 1.5, itemId .. ": выброс живёт ≤ 1.5 с")
 	end
 end
-check(gags.CanteenCamel and gags.CanScorpion and gags.DevourerVending, "жесты трёх пилотов D78")
+for itemId in Items do
+	check(gags[itemId] ~= nil, itemId .. ": свой жест")
+end
 
 print(
 	"· правило жеста (D82 п. 8): жест — у кого придуман, подскок — у кого нет; от редкости не зависит"
 )
 check(CaptureScene.GestureOf(nil) == "Hop", "босс (без существа) — подскок")
 check(
-	CaptureScene.GestureOf("LiveCheeseMonster") == "Hop",
+	CaptureScene.GestureOf("NoSuchMonster") == "Hop",
 	"существо без жеста в концепте — подскок"
 )
 check(CaptureScene.GestureOf(5 :: any) == "Hop", "мусор — подскок")
-local junk, junkRarity = 0, {}
-for itemId, rig in CreatureRigs do
-	if rig.Clips then -- монстры D78 со своими клипами
-		local kind, gag = CaptureScene.GestureOf(itemId)
-		if gags[itemId] then
-			check(
-				kind == gags[itemId].Kind and gag == gags[itemId],
-				itemId .. ": жест из концепта — " .. kind
-			)
-		end
-		if string.sub(itemId, 1, 4) == "Junk" then
-			junk += 1
-			local def = Items[itemId]
-			local rarity = if def then def.rarity else "?"
-			junkRarity[rarity] = true
-			check(
-				kind ~= "Hop",
-				("%s (%s): у Свалки жест у всех — не подскок"):format(
-					itemId,
-					tostring(rarity)
-				)
-			)
-		end
-	end
+for itemId in CreatureRigs do
+	local kind, gag = CaptureScene.GestureOf(itemId)
+	check(kind == "Moves" and gag == gags[itemId], itemId .. ": жест из концепта — " .. kind)
 end
-check(junk >= 6, ("монстры Свалки со скелетом: %d"):format(junk))
-check(
-	junkRarity.Common == true,
-	"жест есть и у обычных (Common) — не только у Rare и выше"
-)
 do
 	local fs = require("@lune/fs")
 	local source = fs.readFile("src/client/World/CaptureGesture.luau")
@@ -1576,16 +1547,11 @@ for itemId, g in gags do
 			itemId .. ": камера возвращается не дольше 1 с"
 		)
 		check(
-			g.Flower ~= nil or g.Can ~= nil,
+			g.Flower ~= nil or g.View.Sign ~= nil,
 			itemId .. ": есть деталь, к которой поворачивается камера"
 		)
 	end
 end
-check(
-	gags.CanScorpion.View ~= nil,
-	"Скорпион: камера такта сбоку (дизайнер 2026-12-02)"
-)
-
 print(
 	"· надписи показа — целиком ниже полосы кнопок Roblox (дизайнер 2026-12-02)"
 )

@@ -1,5 +1,5 @@
 --!nocheck
--- Проверка клипов монстров D78 (пилот П0, Свалка) без Studio: настоящие Config/MonsterClips и Shared/BossClips против
+-- Проверка клипов монстров зон D107 без Studio: настоящие Config/MonsterClips и Shared/BossClips против
 -- экспорта assets/models/monsters/<набор>/<ID>.anim.json (наборы SETS — все модели папки; пишет
 -- scripts/blender/pilot_prod/clips.py):
 --   1) четыре клипа (idle, run, walk, struggle), кадров = длительность × fps, у шага и бега есть groundSpeed;
@@ -8,10 +8,9 @@
 --      часть, которая крутится (роль wheel в rig.json: ступица Шины-черепахи, ключ Банки-краба), — до 60° за кадр
 --      (ровное вращение, а не рывок; меньше 90°, чтобы вращение не читалось обратным);
 --   4) когда скелет подключён (Config/CreatureRigs.<ID>.Clips): Order и родители = anim.json, точки вращения =
---      rest.pivots, ClipSpeed = groundSpeed, EyeCam на своей части (у Свалки скелет обязателен: новые id без
---      прежней модели; модель Свалки без строки Config/Items — следующая пачка, ещё не в игре: клипов в
---      Config/MonsterClips у неё нет, она пропускается с пометкой);
---   5) жест такта перед раскрытием (D82 п. 8): у пилота и Свалки — у всех свой (Config/CaptureVfx.Gag), не подскок.
+--      rest.pivots, ClipSpeed = groundSpeed, EyeCam на своей части (модель без строки Config/Items пропускается с
+--      пометкой — суровое лицо, ещё не в игре);
+--   5) жест такта перед раскрытием (D82 п. 8): у всех свой (Config/CaptureVfx.Gag), не подскок.
 -- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_clips.luau
 
 local fs = require("@lune/fs")
@@ -26,9 +25,9 @@ local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
 local CaptureScene = Env.Require("ReplicatedStorage.Shared.CaptureScene")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 
-local SETS = { "pilot", "junk", "flea", "d107" } -- наборы монстров D78: пилот П0, Свалка, Барахолка (Э3)
-local REQUIRED = { junk = true, flea = true, d107 = true } -- набор, у которого скелет игры с клипами обязателен
-local GESTURE = { pilot = true, junk = true, flea = true, d107 = true } -- наборы, у которых жест придуман у всех (D82 п. 8: у Свалки — у всех)
+local SETS = { "d107" } -- наборы монстров в игре (прежние убраны, D113)
+local REQUIRED = { d107 = true } -- набор, у которого скелет игры с клипами обязателен
+local GESTURE = { d107 = true } -- наборы, у которых жест придуман у всех (D82 п. 8)
 local NAMES = { "idle", "run", "walk", "struggle" }
 local JUMP = 35 -- градусов за кадр (1/30 с)
 local SPIN_JUMP = 60 -- то же у вращающейся части (роль wheel)
@@ -149,7 +148,7 @@ for _, entry in MONSTERS do
 			"ClipSpeed = скорость опоры бега и шага"
 		)
 		check(live.EyeCam ~= nil and live.Parts[live.EyeCam.part] ~= nil, "EyeCam на части скелета")
-		-- D82 п. 8: жест перед раскрытием — у всех, у кого он придуман в концепте (у Свалки — у всех); подскок — только
+		-- D82 п. 8: жест перед раскрытием — у всех, у кого он придуман в концепте; подскок — только
 		-- без жеста. Жест — запись Config/CaptureVfx.Gag (подробно — check_capture_scene)
 		local kind = CaptureScene.GestureOf(id)
 		if GESTURE[kit] then

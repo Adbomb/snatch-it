@@ -265,21 +265,21 @@ Rare 1 130 (1 010–1 250), Epic 4 620 (4 100–5 200), Legendary 13 860 (12 700
 
 | Название | ID | Биом | Ступень | Доход | В игре |
 |---|---|---|---|---|---|
-| Canopy Jackalope | Z1CanopyJackalope | 1 | 1 | 13.7 | нет |
-| Bloomtail Peafowl | Z1BloomtailPeafowl | 1 | 1 | 13.7 | нет |
-| Daisywing Dragonfly | Z1DaisywingDragonfly | 1 | 1 | 13.7 | нет |
-| Glowring Amphisbaena | Z1GlowringAmphisbaena | 1 | 1 | 13.7 | нет |
-| Isleback Saur | Z1IslebackSaur | 1 | 1 | 13.7 | нет |
-| Glowpuff | Z1Glowpuff | 1 | 1 | 13.7 | нет |
-| Cactus Hippo | Z2CactusHippo | 1 | 2 | 13.7 | нет |
-| Cactus Cockatrice | Z2CactusCockatrice | 1 | 2 | 13.7 | нет |
-| Blossom Kirin | Z3BlossomKirin | 1 | 3 | 13.7 | нет |
-| Pagoda Ceratops | Z3PagodaCeratops | 1 | 3 | 13.7 | нет |
-| Bonsai Crab | Z3BonsaiCrab | 1 | 3 | 13.7 | нет |
-| Mushroom Toad | Z4MushroomToad | 1 | 4 | 13.7 | нет |
-| Solar Scarab | Z2SolarScarab | 1 | 2 | 13.7 | нет |
-| Cloud Stag | Z7CloudStag | 2 | 3 | 37.6 | нет |
-| Cloud Whale | Z8CloudWhale | 2 | 4 | 37.6 | нет |
-| Candlewax Beast | Z9CandleWaxBeast | 3 | 1 | 108.9 | нет |
-| Owl Gargoyle | Z10OwlGargoyle | 3 | 2 | 108.9 | нет |
-| Geode Basilisk | Z12GeodeBasilisk | 3 | 4 | 108.9 | нет |
+| Canopy Jackalope | Z1CanopyJackalope | 1 | 1 | 13.7 | да |
+| Bloomtail Peafowl | Z1BloomtailPeafowl | 1 | 1 | 13.7 | да |
+| Daisywing Dragonfly | Z1DaisywingDragonfly | 1 | 1 | 13.7 | да |
+| Glowring Amphisbaena | Z1GlowringAmphisbaena | 1 | 1 | 13.7 | да |
+| Isleback Saur | Z1IslebackSaur | 1 | 1 | 13.7 | да |
+| Glowpuff | Z1Glowpuff | 1 | 1 | 13.7 | да |
+| Cactus Hippo | Z2CactusHippo | 1 | 2 | 13.7 | да |
+| Cactus Cockatrice | Z2CactusCockatrice | 1 | 2 | 13.7 | да |
+| Blossom Kirin | Z3BlossomKirin | 1 | 3 | 13.7 | да |
+| Pagoda Ceratops | Z3PagodaCeratops | 1 | 3 | 13.7 | да |
+| Bonsai Crab | Z3BonsaiCrab | 1 | 3 | 13.7 | да |
+| Mushroom Toad | Z4MushroomToad | 1 | 4 | 13.7 | да |
+| Solar Scarab | Z2SolarScarab | 1 | 2 | 13.7 | да |
+| Cloud Stag | Z7CloudStag | 2 | 3 | 37.6 | да |
+| Cloud Whale | Z8CloudWhale | 2 | 4 | 37.6 | да |
+| Candlewax Beast | Z9CandleWaxBeast | 3 | 1 | 108.9 | да |
+| Owl Gargoyle | Z10OwlGargoyle | 3 | 2 | 108.9 | да |
+| Geode Basilisk | Z12GeodeBasilisk | 3 | 4 | 108.9 | да |

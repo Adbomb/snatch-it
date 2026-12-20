@@ -4,11 +4,9 @@
    с обнажёнными фигурами (src, default.project.json, assets кроме *.md, scripts кроме этого файла).
 2. Каждый require в src указывает на существующий модуль (пути Rojo из default.project.json, алиасы
    local X = game:GetService(…) / X:WaitForChild(…); динамические require — в списке «не проверено»).
-3. Карты предметов: у каждого предмета Config/ItemModels есть шаблон Server/Looks с теми же ColorMap и NormalMap,
-   есть MeshId и исходник assets/models/art/<id>.fbx. У босса — шаблоны Looks/Boss<N>_<группа> для карт BossModels.
-4. Коллекция босса 2 (docs/CATALOG.md) подключена: каждый id — в Config/Items у босса 2 (find), id не повторяются,
-   у каждого есть FBX и карты в assets. Предметы без записи в ItemModels показываются заготовкой до импорта — это
-   перечисляется как «ожидает импорта», не ошибка.
+3. Карты боссов: шаблоны Looks/Boss<N>_<группа> совпадают с BossModels.
+4. Монстры зон D107 (D113 — в игре только они): строки Config/Items = таблица каталога (docs/CATALOG.md); у каждого вида —
+   исходники, меши и карты обоих лиц, золото и клипы; прежние виды (assets/models/retired_d113_ids.json) не вернулись.
 5. Босс 2 подключён (D42, D43): Battle.Bosses[2] с силой Progression.Bosses[2], BossModels[2], скелет
    Boss2TraderRig в BossService и BossAnimController, площадка MapLayout.Arenas[2], декор FleaMarket в WorldBuilder.
 6. Уровень 3 «Подземка» подключён (D54): зона Subway в GameConfig, площадка MapLayout.Arenas[3], декор
@@ -163,47 +161,11 @@ for p in walk("src"):
         if ok is False:
             errors.append(f"require на несуществующий модуль: {rel(p)} → {'.'.join(vp)}")
 
-# ── 3. Карты и меши предметов ────────────────────────────────────────────────────────────────────────────────
+# ── 3. Карты боссов ─────────────────────────────────────────────────────────────────────────────────────────
 
 im = open(os.path.join(ROOT, "src/shared/Config/ItemModels.luau"), encoding="utf-8").read()
-models = dict((k, (c, n)) for k, c, n in re.findall(r"^\s*(\w+) = model\((\d+), (\d+),", im, re.M))
-meshes = dict(re.findall(r"^\s*(\w+) = (\d{9,}),", im.split("local MESHES")[1], re.M)) if "local MESHES" in im else {}
-# живые существа (боссы 3–5, D55, D57, D64): FBX — по индексу коллекции, меши частей — CREATURE_MESHES (<id>_<Часть>)
-creature_fbx = {}
-for _idx in ("assets/models/art/Boss3Creatures.index.json", "assets/models/art/boss4/Boss4Creatures.index.json",
-             "assets/models/art/boss5/Boss5Creatures.index.json"):
-    if os.path.isfile(os.path.join(ROOT, _idx)):
-        for _it in json.load(open(os.path.join(ROOT, _idx), encoding="utf-8"))["items"]:
-            creature_fbx[_it["id"]] = _it["fbx"]
-# монстры D78 (пилот П0, Свалка): FBX частей — assets/models/monsters/<набор>/<id>.fbx (у пилота — прежний id в индексе
-# босса 3–4, путь оттуда; у Свалки индекса нет)
-_monsters = os.path.join(ROOT, "assets/models/monsters")
-for _kit in sorted(os.listdir(_monsters)) if os.path.isdir(_monsters) else []:
-    for _f in sorted(os.listdir(os.path.join(_monsters, _kit))):
-        if _f.endswith(".rig.json"):
-            _id = _f[: -len(".rig.json")]
-            creature_fbx.setdefault(_id, f"assets/models/monsters/{_kit}/{_id}.fbx")
 _cm = im.split("local CREATURE_MESHES")[1].split("\n}")[0] if "local CREATURE_MESHES" in im else ""
 creature_meshed = {k.split("_")[0] for k, _id in re.findall(r"^\s*(\w+?_\w+) = (\d{9,}),", _cm, re.M)}
-creatures_waiting = []
-for item, (color, normal) in models.items():
-    look = os.path.join(ROOT, "src/server/Looks", f"{item}.model.json")
-    if not os.path.isfile(look):
-        errors.append(f"нет шаблона Looks/{item}.model.json")
-    else:
-        t = open(look, encoding="utf-8").read()
-        if color not in t or normal not in t:
-            errors.append(f"Looks/{item}: карты не совпадают с ItemModels")
-    if item in creature_fbx:  # существо: свой FBX частей; меши — после импорта (до него — Part-версия)
-        if not os.path.isfile(os.path.join(ROOT, creature_fbx[item])):
-            errors.append(f"{item}: нет исходника {creature_fbx[item]}")
-        if item not in creature_meshed:
-            creatures_waiting.append(item)
-        continue
-    if item not in meshes:
-        errors.append(f"{item}: нет MeshId в ItemModels")
-    if not os.path.isfile(os.path.join(ROOT, "assets/models/art", f"{item}.fbx")):
-        errors.append(f"{item}: нет исходника assets/models/art/{item}.fbx")
 
 bm = open(os.path.join(ROOT, "src/shared/Config/BossModels.luau"), encoding="utf-8").read()
 for boss, body in re.findall(r"^\t\[(\d+)\] = \{(.*?)^\t\} :: BossModel", bm, re.M | re.S):
@@ -216,44 +178,37 @@ for boss, body in re.findall(r"^\t\[(\d+)\] = \{(.*?)^\t\} :: BossModel", bm, re
         elif any(v not in open(look, encoding="utf-8").read() for v in fields.values()):
             errors.append(f"Looks/Boss{boss}_{group}: карты не совпадают с BossModels")
 
-# ── 4. Коллекция босса 2 ─────────────────────────────────────────────────────────────────────────────────────
+# ── 4. Монстры зон D107 (D113: в игре только они) ────────────────────────────────────────────────────────────
 
 items_src = open(os.path.join(ROOT, "src/shared/Config/Items.luau"), encoding="utf-8").read()
-declared = re.findall(r'^\s*(\w+)\(\s*"([A-Z]\w+)",', items_src, re.M)  # (функция, id): art(…), find(…), creature1(…)…
-seen = {}
-for fn, i in declared:
-    if i in seen:
+declared = re.findall(r'^(\w+)\(\s*"(\w+)",', items_src, re.M)
+monsters = [i for _fn, i in declared]
+for i in sorted(set(monsters)):
+    if monsters.count(i) > 1:
         errors.append(f"id «{i}» объявлен в Config/Items дважды")
-    seen[i] = fn
 catalog = open(os.path.join(ROOT, "docs/CATALOG.md"), encoding="utf-8").read()
-boss2 = catalog.split("## Босс 2")[1].split("\n## ")[0] if "## Босс 2" in catalog else ""
-rows = re.findall(r"^\| (\d+) \| (\w+) \| ([^|]+) \| ([^|]+) \|", boss2, re.M)
-boss2_ids = [r[3].strip() for r in rows if r[3].strip() not in ("—", "id")]
-excluded = [r[2].strip() for r in rows if r[3].strip() == "—"]
-if len(boss2_ids) != 30:
-    errors.append(f"в каталоге босса 2 {len(boss2_ids)} предметов, нужно 30")
-waiting = []
-for i in boss2_ids:
-    if seen.get(i) not in ("find", "creature2"):  # creature2 — живая находка (D94, D95)
-        errors.append(f"босс 2: «{i}» не подключён в Config/Items (find / creature2)")
-    # живая находка (creature2) — модель D78 из набора flea, статичная (find) — из assets/models/art
-    src = (("assets/models/monsters/flea", "assets/textures/monsters/flea") if seen.get(i) == "creature2"
-           else ("assets/models/art", "assets/textures/art"))
-    for path in (f"{src[0]}/{i}.fbx", f"{src[1]}/{i}_color.png", f"{src[1]}/{i}_normal.png"):
-        if not os.path.isfile(os.path.join(ROOT, path)):
-            errors.append(f"босс 2: нет {path}")
-    if i not in models:
-        waiting.append(i)
-# noDrop — находка уходит из коллекции (D96: НЛО в банке и Кот в шлеме → Космопорт), у игроков остаётся;
-# legacy — убранная картина (D69, D95: «Мона Лиза» → «Рама-краб»), тоже не выпадает
-leaving = set(re.findall(r"^Items\.(\w+)\.(?:noDrop|legacy) = true", items_src, re.M))
-extra = sorted(i for i, fn in seen.items() if fn == "find" and i not in boss2_ids and i not in leaving)
-if extra:
-    errors.append("в Config/Items у босса 2 лишние предметы: " + ", ".join(extra))
-if waiting:
-    notes.append(f"ожидают импорта мешей и карт (показываются заготовкой): {len(waiting)} предметов босса 2")
-if creatures_waiting:
-    notes.append(f"карты есть, меши частей ждут импорта (показываются Part-версией): {len(creatures_waiting)} существ")
+_d107 = catalog.split("## Монстры D107")[1].split("\n## ")[0] if "## Монстры D107" in catalog else ""
+_rows = re.findall(r"^\| [^|]+ \| (Z\w+) \|", _d107, re.M)
+if not _rows or monsters != _rows:
+    errors.append(f"виды в Items {monsters} ≠ таблица «Монстры D107» каталога {_rows} (creature_rigs_to_luau.py)")
+for _id in _rows:
+    for _face in (_id, _id + "Stern"):
+        for _ext in ("fbx", "rig.json"):
+            if not os.path.isfile(os.path.join(ROOT, f"assets/models/monsters/d107/{_face}.{_ext}")):
+                errors.append(f"{_face}: нет assets/models/monsters/d107/{_face}.{_ext}")
+        if _face not in creature_meshed:
+            errors.append(f"{_face}: нет мешей частей в CREATURE_MESHES")
+    for _look in (_id, _id + "Stern", _id + "Stern_Gold"):
+        if not os.path.isfile(os.path.join(ROOT, f"src/server/Looks/{_look}.model.json")):
+            errors.append(f"нет шаблона Looks/{_look}.model.json")
+    if not os.path.isfile(os.path.join(ROOT, f"src/shared/Config/MonsterClips/{_id}/init.luau")):
+        errors.append(f"{_id}: нет клипов Config/MonsterClips (monster_clips_to_luau.py)")
+# прежние виды не возвращаются: их id — в assets/models/retired_d113_ids.json
+_old = set(json.load(open(os.path.join(ROOT, "assets/models/retired_d113_ids.json"), encoding="utf-8")))
+_back = sorted(_old & (set(monsters) | creature_meshed | set(os.listdir(os.path.join(ROOT, "src/shared/Config/MonsterClips")))
+                       | {f[: -len(".model.json")] for f in os.listdir(os.path.join(ROOT, "src/server/Looks"))}))
+if _back:
+    errors.append("прежние монстры снова в игре (D113): " + ", ".join(_back))
 
 # ── 5. Подключение босса 2 ───────────────────────────────────────────────────────────────────────────────────
 
@@ -294,17 +249,11 @@ if not re.search(r"\[3\] = \{\s*top = ", src("src/server/World/MapLayout.luau"))
     errors.append("нет площадки босса 3 (MapLayout.Arenas[3])")
 if "SubwayStation.Zone()" not in src("src/server/World/WorldBuilder.luau"):
     errors.append("декор «Подземки» (SubwayStation) не подключён в WorldBuilder")
-# Босс 4 «Сфинкс-лежебока» (интеграция 2026-11-12): скелет с клипами, сила D56; с коллекцией (D57–D59) открыт
+# Босс 4 «Сфинкс-лежебока» (интеграция 2026-11-12): скелет с клипами, сила D56
 strength4 = re.search(r"\[4\] = \{[^}]*?Strength = (\d+)", battle)
 want4 = bosses.group(1).split(",")[3].strip() if bosses else None
 if not strength4 or strength4.group(1) != want4:
     errors.append(f"Battle.Bosses[4].Strength ({strength4 and strength4.group(1)}) ≠ Progression.Bosses[4] ({want4})")
-_boss4_items = len(re.findall(r'^creature4\("', src("src/shared/Config/Items.luau"), re.M))
-_closed4 = re.search(r"\[4\] = \{[^}]*?Closed = true", battle) is not None
-if _boss4_items == 30 and _closed4:
-    errors.append("босс 4 закрыт, хотя коллекция из 30 существ есть (D59)")
-if _boss4_items != 30 and not _closed4:
-    errors.append(f"босс 4 открыт, а существ в коллекции {_boss4_items} (нужно 30, D57)")
 for path in ("src/server/Services/BossService.luau", "src/client/Controllers/BossAnimController.luau"):
     if not re.search(r"\[4\] = Boss4SphinxRig", src(path)):
         errors.append(f"{path}: скелет босса 4 не подключён")
@@ -316,31 +265,7 @@ for clip in ("SleepIdle", "Wake", "CombatIdle", "Walk", "HeavyPaw", "TailStrike"
         errors.append(f"нет клипа {path}")
     elif os.path.getsize(os.path.join(ROOT, path)) > 200_000:
         errors.append(f"{path}: больше 200 000 знаков")
-# Свалка (босс 1, D78, D81): коллекция = раздел «## Босс 1» каталога (пачка 1 — 6 Common), строки creature1 в Items,
-# у каждого монстра — FBX, rig.json, anim.json, colors.json набора junk, клипы Config/MonsterClips/<id> и меши частей;
-# 20 чудес света «Музея чудес» убраны совсем (D80 п.5, D81)
-_boss1 = catalog.split("## Босс 1")[1].split("\n## ")[0] if "## Босс 1" in catalog else ""
-_junk_cat = re.findall(r"^\| \d+ \| \w+ \| [^|]+ \| (Junk\w+) \|", _boss1, re.M)
-_junk_items = re.findall(r'^creature1\("(\w+)"', src("src/shared/Config/Items.luau"), re.M)
-if not _junk_cat or _junk_items != _junk_cat:
-    errors.append(f"Свалка: строки creature1 в Items {_junk_items} ≠ каталог {_junk_cat} (creature_rigs_to_luau.py)")
-for _id in _junk_cat:
-    for _ext in ("fbx", "rig.json", "anim.json", "colors.json"):
-        if not os.path.isfile(os.path.join(ROOT, f"assets/models/monsters/junk/{_id}.{_ext}")):
-            errors.append(f"Свалка: нет assets/models/monsters/junk/{_id}.{_ext}")
-    if not os.path.isfile(os.path.join(ROOT, f"src/shared/Config/MonsterClips/{_id}/init.luau")):
-        errors.append(f"Свалка: нет клипов Config/MonsterClips/{_id} (monster_clips_to_luau.py)")
-    if _id not in creature_meshed:
-        errors.append(f"Свалка: у {_id} нет мешей частей в CREATURE_MESHES (pilot_bind.py --set junk)")
-_wonders = ("Moai", "EgyptianCat", "AnubisStatue", "TerracottaWarrior", "MiniStonehenge", "TriceratopsSkull",
-            "EgyptianSarcophagus", "GladiatorHelmet", "Sunflowers", "GreatWave", "PearlEarring", "TheScream",
-            "GreatSphinx", "NefertitiBust", "GizaPyramids", "Colosseum", "StarryNight", "StatueOfLiberty",
-            "TRexSkeleton", "TutMask")
-_left = [w for w in _wonders if w in seen or w in models or w in meshes
-         or os.path.exists(os.path.join(ROOT, "src/server/Looks", f"{w}.model.json"))]
-if _left:
-    errors.append("чудеса света остались в игре (D81: Items, ItemModels, Looks): " + ", ".join(_left))
-# Босс 5 «Йети-коллекционер» (подключение 2026-11-24, D64): коллекция из 30 существ, но закрыт до общего выпуска
+# Босс 5 «Йети-коллекционер» (подключение 2026-11-24, D64): закрыт до общего выпуска
 # боссов 5–10 (D64 п. 7); сила D56; удар до контура тела; скелет и 10 клипов из Blender; арена «Ледник»
 strength5 = re.search(r"\[5\] = \{[^}]*?Strength = (\d+)", battle)
 want5 = bosses.group(1).split(",")[4].strip() if bosses else None
@@ -350,9 +275,6 @@ _b5 = re.search(r"\[5\] = \{([^}]*)\}", battle)
 for field in ("Closed = true", "BodyRange = true"):
     if not _b5 or field not in _b5.group(1):
         errors.append(f"Battle.Bosses[5]: нет {field} (D64)")
-_boss5_items = len(re.findall(r'^creature5\("', src("src/shared/Config/Items.luau"), re.M))
-if _boss5_items != 30:
-    errors.append(f"в коллекции босса 5 {_boss5_items} существ (нужно 30, D64)")
 for path in ("src/server/Services/BossService.luau", "src/client/Controllers/BossAnimController.luau"):
     if not re.search(r"\[5\] = Boss5YetiRig", src(path)):
         errors.append(f"{path}: скелет босса 5 не подключён")
@@ -460,8 +382,7 @@ import check_ru  # noqa: E402
 for path, line, text in check_ru.find():
     errors.append(f"D105: русская строка игрока {path}:{line}: «{text[:60]}»")
 
-print(f"require проверено: {checked}; предметов с моделями (ItemModels): {len(models)}; коллекция босса 2: "
-      f"{len(boss2_ids)} в игре, исключено из каталога {len(excluded)}")
+print(f"require проверено: {checked}; видов зон: {len(_rows)}")
 for n in notes:
     print("· " + n)
 for e in errors:

@@ -3,7 +3,4 @@
 -- при каждой загрузке — Shared/Inventory.Normalize (вызывает DataService); экспонат остаётся на своём месте, uid,
 -- доход и история не меняются. Старый id в Config/Items не держим. Ни от чего не зависит.
 
-return {
-	-- D97: «Магический гриб» → «Сказочный гриб» (у прежнего имени в английском значение наркотика)
-	MagicMushroom = "FairyMushroom",
-} :: { [string]: string }
+return {} :: { [string]: string }

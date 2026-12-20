@@ -2038,7 +2038,7 @@ function D79.cardFace(s: any, near: boolean): Vector3
 end
 
 -- Камера жеста сбоку (CaptureVfx.Gag[*].View, дизайнер 2026-12-02): глаз поворачивается вокруг точки взгляда на Yaw°
--- к стороне детали Flower, пока летит выброс, потом за Back с возвращается. elapsed — с начала такта. Сторона
+-- к стороне детали Flower, пока идёт жест, потом за Back с возвращается. elapsed — с начала такта. Сторона
 -- выбирается один раз (s.viewSign): из двух поворотов — тот, где глаз ближе к цветку. Возвращает новый глаз.
 function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Vector3
 	local gag = if monster and not monsterBoss then VfxConfig.Gag[result.itemId] else nil
@@ -2052,7 +2052,7 @@ function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Ve
 		s.viewSign = 0
 		local flower: BasePart? = nil
 		for _, d in (monster :: Model):GetDescendants() do
-			if d:IsA("BasePart") and d.Name == (gag.Flower or gag.Can) then
+			if d:IsA("BasePart") and d.Name == gag.Flower then
 				flower = d
 				break
 			end
@@ -2067,11 +2067,7 @@ function D79.gagEye(s: any, from: Vector3, lookAt: Vector3, elapsed: number): Ve
 			s.viewSign = if plus:Dot(side) >= minus:Dot(side) then 1 else -1
 		end
 	end
-	-- жест частями (Moves) — до его конца, выброс — пока он летит
-	local hold = if gag.Time
-		then gag.Time
-		else Show.Scene.Gesture.Fire * (s.beat or 0) + (gag.Drops - 1) * (gag.Spacing or 0) + 0.03 + (gag.Flight or 0)
-	local w = 1 - smooth((elapsed - hold) / view.Back)
+	local w = 1 - smooth((elapsed - gag.Time) / view.Back) -- до конца жеста
 	if s.viewSign == 0 or w <= 0 then
 		return from
 	end

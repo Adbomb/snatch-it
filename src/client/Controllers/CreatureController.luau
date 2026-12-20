@@ -47,7 +47,6 @@ type Entry = {
 	visualC0: CFrame?,
 	hidden: boolean,
 	odd: boolean,
-	looks: boolean, -- есть части, которые поворачиваются к зрителю (стражи сейфа)
 	outline: Highlight?,
 	group: Model?, -- модель «Outline» с блоками на время обводки
 	added: RBXScriptConnection?, -- дошедшие позже суставы и сварка меша (модель приходит на клиент по частям)
@@ -174,7 +173,6 @@ local function track(root: BasePart)
 		visualC0 = nil,
 		hidden = false,
 		odd = seed % 2 == 1,
-		looks = false,
 		gait = nil,
 		speed = 0,
 	}
@@ -191,14 +189,6 @@ local function track(root: BasePart)
 		elseif not entry.visualWeld and d:IsA("Weld") and d.Parent and d.Parent.Name == "Visual" then
 			entry.visualWeld = d
 			entry.visualC0 = d.C0
-		end
-	end
-	if entry.rig then
-		for _, spec in entry.rig.Parts do
-			local role = CreatureAnim.Roles[spec.role]
-			if role and role.kind == "look" and not spec.hidden then
-				entry.looks = true
-			end
 		end
 	end
 	for _, d in root:GetDescendants() do
@@ -284,12 +274,6 @@ local function step(dt: number)
 			entry.speed, entry.lastOffset, entry.lastAt = 0, nil, nil
 		end
 		if entry.rig then
-			-- к зрителю — в осях модели (скелет смотрит в +Z, корень — в −Z: поворот на 180°)
-			local view: Vector3? = nil
-			if entry.looks then
-				local l = root.CFrame:PointToObjectSpace(eye)
-				view = Vector3.new(-l.X, l.Y, -l.Z)
-			end
 			local gait = entry.gait
 			if gait then
 				local model = root.Parent
@@ -306,7 +290,7 @@ local function step(dt: number)
 					dt * (if dist > NEAR then 2 else 1)
 				)
 			end
-			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, dodge, entry.out, view, gait)
+			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, entry.out, gait)
 			for name, cf in entry.out do
 				local motor = entry.motors[name]
 				if motor then

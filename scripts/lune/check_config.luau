@@ -1,6 +1,5 @@
 --!nocheck
--- Проверка данных игры без Roblox Studio (Lune): коллекции боссов 1, 2 и 4 (12/9/6/3 без legacy и noDrop, доход;
--- id MonaLisa — legacy босса 2), скелеты боссов (у каждой позы — все части, позы для Shared/BossAnim, карты частей
+-- Проверка данных игры без Roblox Studio (Lune): виды зон (D113), скелеты боссов (у каждой позы — все части, позы для Shared/BossAnim, карты частей
 -- есть в BossModels, Shared/BossAnim считает все состояния боя без ошибок), бой босса 2 (сила из Progression), имена
 -- боссов совпадают. Запуск из корня репозитория: lune run scripts/lune/check_config.luau. Ошибка — код возврата 1.
 
@@ -36,14 +35,6 @@ local POSES = {
 	"bark2",
 	"dizzy",
 }
--- Редкость вида (Items.rarity). По D100 у особи своя редкость, но коллекция вида — по-прежнему 12/9/6/3; ожидания —
--- те же, что у теста «Коллекции» в Studio (ServerTests).
-local COLLECTIONS = {
-	[1] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- Свалка: пачки 1–5 (D81, D84, D89, D91, D93)
-	[2] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- Барахолка: пачки 1–5 (D95, D96)
-	[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3 }, -- D57
-}
-
 local failed = 0
 local function check(ok: boolean, message: string)
 	print((if ok then "  ок   " else "  ОШИБКА ") .. message)
@@ -52,54 +43,13 @@ local function check(ok: boolean, message: string)
 	end
 end
 
-print("Коллекции:")
-for boss, want in COLLECTIONS do
-	local got, noIncome = {}, {}
-	for id, def in Items do
-		-- legacy (убранные картины) и noDrop (D96: НЛО в банке, Кот в шлеме и др.) — не в коллекции, у игроков остаются
-		if type(def) == "table" and def.boss == boss and not def.legacy and not def.noDrop then
-			got[def.rarity] = (got[def.rarity] or 0) + 1
-			if not (type(def.income) == "number" and def.income > 0) then
-				table.insert(noIncome, id)
-			end
-		end
-	end
-	local same = true
-	for rarity, count in want do
-		same = same and got[rarity] == count
-	end
-	for rarity in got do
-		same = same and want[rarity] ~= nil
-	end
+print("Виды зон:")
+for id, def in Items do
 	check(
-		same,
-		("босс %d: Common %d, Rare %d, Epic %d, Legendary %d (нужно %d/%d/%d/%d)"):format(
-			boss,
-			got.Common or 0,
-			got.Rare or 0,
-			got.Epic or 0,
-			got.Legendary or 0,
-			want.Common or 0,
-			want.Rare or 0,
-			want.Epic or 0,
-			want.Legendary or 0
-		)
-	)
-	check(
-		#noIncome == 0,
-		("босс %d: доход есть у всех%s"):format(
-			boss,
-			if #noIncome > 0 then " (нет: " .. table.concat(noIncome, ", ") .. ")" else ""
-		)
+		def.id == id and def.boss >= 1 and def.boss <= 10 and def.stage >= 1 and def.stage <= 4,
+		("%s: биом %d, ступень %d"):format(id, def.boss, def.stage)
 	)
 end
--- id MonaLisa остаётся за боссом 2 для старых профилей: с D95 он legacy (картину убрали, не выпадает) и не отдан
--- заготовке босса 10
-local mona = Items.MonaLisa
-check(
-	mona ~= nil and mona.boss == 2 and mona.legacy == true,
-	"MonaLisa — legacy-предмет босса 2 (не выпадает, заготовки босса 10 нет)"
-)
 
 print("Боссы:")
 for zone, rig in RIGS do
@@ -578,34 +528,23 @@ do
 			toBoss4 / 3600
 		)
 	)
-	-- доходы существ боссов 4–10: правило (×Growth за уровень от среднего босса 3) и таблица совпадают
+	-- доходы биомов 4–10: правило (×Growth за уровень от биома 3) и таблица совпадают; биомы 1–3 — закреплены (D113)
 	local income = Progression.CreatureIncome
-	local base, count = {}, {}
-	for _, def in Items do
-		if type(def) == "table" and def.boss == 3 and not def.legacy then
-			base[def.rarity] = (base[def.rarity] or 0) + def.income
-			count[def.rarity] = (count[def.rarity] or 0) + 1
-		end
-	end
+	local base = income.ByBoss[3]
 	local incomeOk = income.Growth == 3.2 and income.LegendaryOfEpic == 3 and income.SecretOfLegendary == 3
-	-- D81: у босса 1 закреплён только средний доход Легендарного (доход босса на крыше), боссы 2–3 — по Items
-	local row1 = income.ByBoss[1]
-	local only1 = true
-	for key in row1 do
-		only1 = only1 and key == "Legendary"
-	end
-	incomeOk = incomeOk and only1 and row1.Legendary == 521.25
-	for boss = 2, 3 do
-		incomeOk = incomeOk and next(income.ByBoss[boss]) == nil
+	for boss = 1, 3 do
+		for _, rarity in { "Common", "Rare", "Epic", "Legendary" } do
+			incomeOk = incomeOk and (income.ByBoss[boss][rarity] or 0) > 0
+		end
 	end
 	local worst = 0
 	for boss = 4, 10 do
 		local row = income.ByBoss[boss]
 		local k = income.Growth ^ (boss - 3)
-		local epic = base.Epic / count.Epic * k
+		local epic = base.Epic * k
 		local want = {
-			Common = base.Common / count.Common * k,
-			Rare = base.Rare / count.Rare * k,
+			Common = base.Common * k,
+			Rare = base.Rare * k,
 			Epic = epic,
 			Legendary = epic * income.LegendaryOfEpic,
 			Secret = if boss >= 8 then epic * income.LegendaryOfEpic * income.SecretOfLegendary else nil,
@@ -619,25 +558,9 @@ do
 			end
 		end
 	end
-	-- D57: средние доходы 30 существ босса 4 по редкостям = утверждённые средние D56 (ByBoss[4])
-	local sum4, n4 = {}, {}
-	for _, def in Items do
-		if type(def) == "table" and def.boss == 4 and not def.legacy then
-			sum4[def.rarity] = (sum4[def.rarity] or 0) + def.income
-			n4[def.rarity] = (n4[def.rarity] or 0) + 1
-		end
-	end
-	local mean4Ok = true
-	for rarity, want4 in income.ByBoss[4] do
-		mean4Ok = mean4Ok and n4[rarity] ~= nil and math.abs(sum4[rarity] / n4[rarity] - want4) < 0.5
-	end
-	check(
-		mean4Ok,
-		"босс 4: средние доходы существ по редкостям = D56 (349 / 1 130 / 4 620 / 13 860, D57)"
-	)
 	check(
 		incomeOk and worst < 0.002,
-		("доходы существ боссов 4–10 — по правилу ×3.2 за уровень (расхождение с таблицей ≤ %.3f %%)"):format(
+		("доходы биомов 4–10 — по правилу ×3.2 за уровень (расхождение с таблицей ≤ %.3f %%)"):format(
 			worst * 100
 		)
 	)

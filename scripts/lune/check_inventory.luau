@@ -213,23 +213,23 @@ end
 
 do
 	-- D97: переименованный предмет (Config/ItemRenames) — новый id при загрузке; место, uid и поля прежние
-	local Renames = Env.Require("ReplicatedStorage.Shared.Config.ItemRenames")
+	local Renames = { OldCrab = "Z3BonsaiCrab" } -- таблица игры пуста: прежних предметов нет (D113)
+	local live = Env.Require("ReplicatedStorage.Shared.Config.ItemRenames")
+	for old, new in live do
+		check(Items[old] == nil and Items[new] ~= nil, "ItemRenames: " .. old .. " → " .. new)
+	end
 	local data = v2Profile({
-		m = rec("MagicMushroom", "slot", 1, { boss = 2 }),
+		m = rec("OldCrab", "slot", 1, { boss = 2 }),
 		x = rec("NoSuchItemAtAll", "slot", 2),
 	})
 	local report = Inventory.Normalize(data, SLOTS, Items, nil, Renames)
 	check(
-		Renames.MagicMushroom == "FairyMushroom" and Items.MagicMushroom == nil and Items.FairyMushroom ~= nil,
-		"ItemRenames: MagicMushroom → FairyMushroom, старого id в Items нет"
-	)
-	check(
-		data.items.m.id == "FairyMushroom"
+		data.items.m.id == "Z3BonsaiCrab"
 			and data.items.m.place == "slot"
 			and data.items.m.slot == 1
 			and table.find(report.fixed, "m") ~= nil
 			and table.find(report.unknown, "m") == nil,
-		"гриб со старым id: новый id, остался на постаменте 1"
+		"краб со старым id: новый id, остался на постаменте 1"
 	)
 	check(
 		data.items.x.id == "NoSuchItemAtAll"
@@ -238,13 +238,10 @@ do
 		"неизвестный предмет без переименования — как прежде: в инвентарь, запись цела"
 	)
 	local again = Inventory.Normalize(data, SLOTS, Items, nil, Renames)
-	check(table.find(again.fixed, "m") == nil, "повторная загрузка гриб не трогает")
-	local plain = v2Profile({ m = rec("MagicMushroom", "storage") })
+	check(table.find(again.fixed, "m") == nil, "повторная загрузка краб не трогает")
+	local plain = v2Profile({ m = rec("OldCrab", "storage") })
 	Inventory.Normalize(plain, SLOTS, Items)
-	check(
-		plain.items.m.id == "MagicMushroom",
-		"без таблицы переименований id не меняется"
-	)
+	check(plain.items.m.id == "OldCrab", "без таблицы переименований id не меняется")
 end
 
 do

@@ -170,7 +170,7 @@ local function step(dt: number)
 		math.min(dt, 0.25),
 		stage.rate
 	)
-	CreatureAnim.Transforms(stage.rig, 0, t, "Calm", moving, 0, stage.out, nil, stage.gait)
+	CreatureAnim.Transforms(stage.rig, 0, t, "Calm", moving, stage.out, stage.gait)
 	for name, cf in stage.out do
 		local motor = stage.motors[name]
 		if motor then
