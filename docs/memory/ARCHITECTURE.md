@@ -421,6 +421,13 @@
   `ZoneController`). Пишет `PartBuilder.refreshPlace` при смене Open / Occupied и при появлении или уходе экспоната
   в папке Exhibits (замена на том же месте). Название экспоната — на табличке, плавающую подпись `Label` снимает
   `MuseumService.PlaceExhibit`; «+X/сек» над экспонатом — `IncomeService.Label` (D37), видна до 30 ст.
+- Ноша в тесноте (D112 п. 3): в проходе под пандусом и хранилище монстр в руках — не больше 3.5 × 4
+  (`MonsterSize.Place "Vault"`), на выходе — прежний. Решает сервер: `VaultService` 10 раз в секунду смотрит, где игрок
+  (`MuseumLayoutB.Plot.VaultApproach`), `CarryService.SetPlace` меняет размер за 0.25 с (`ItemFactory.ScaleTo`). Ноша держится
+  `Weld` «CarryWeld» с C0 (не WeldConstraint) — иначе при смене размера она съезжает.
+- Крыша D112, болванка (только Studio): `Util/RoofDraftRules` — числа, `Util/DevRoofDraft` — постройка; DevTools
+  `RoofDraft <участок 1…5> [биом босса] [4 вида]` / `off`; таблица роста — `lune run scripts/lune/roof_heights.luau`. Карниз и
+  зубцы крыши — отдельные меши `RoofStone`, `RoofGold` (их прячет болванка). `Carry <userId> <предмет> [редкость]` — монстр в руки.
 - Камера в музее (D50): `Controllers/MuseumCameraController` — пока персонаж в музее (оси участка из атрибута
   `FloorOrigin`, галереи — с `MuseumLevel` ≥ `Gallery.Level`), отрезок от фокуса камеры до места на выбранном игроком
   расстоянии (`PlayerModule:GetCameras().activeCameraController:GetCameraToSubjectDistance()`) и 4 соседних луча
