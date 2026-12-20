@@ -48,8 +48,8 @@ def colors(a):
     a.paint("skin", "876245", rings={"wood": {"step": 0, "grain": 0.06}})
     a.paint("skinL", "987352", rings={"wood": {"step": 0, "grain": 0.06}})
     for t, s in SIDES:
-        for key, code, marks in (("fist", "78533A", FINGERS), ("fistL", "8C6647", FINGERS), ("fistD", "69462F", PALM), ("fistB", "805A3E", BACKHAND)):
-            a.paint(key + t, code, rings={"wood": {"step": 0, "grain": 0.1, "seams": seams(s, marks), "holes": [hole(s)]}})
+        for key, code, marks in (("fist", "78533A", []), ("fistL", "8C6647", []), ("fistD", "69462F", []), ("fistB", "805A3E", BACKHAND)):
+            a.paint(key + t, code, rings={"wood": {"step": 0, "grain": 0.1, "seams": seams(s, marks)}})
     a.paint("belly", "66502F", rings={"wood": {"moss": moss, "moss_color": "5F822B", "tone": 0.05}})
     a.paint("inner", "35211A", rings={"wood": {}})  # изнанка дупла
     a.finish = {"edge": 0.036, "skip": GLOW + ("pupil", "glint", "mouth", "hollow")}
@@ -61,37 +61,31 @@ def colors(a):
         a.paint(key, code)
 
 
-# Щели пальцев, нарисованные краской: (нормаль, сдвиг, полуширина, [(нормаль, предел), …]) в осях предплечья, пиксели листа.
+# Щели тыльной плиты кулака — краской: (нормаль, сдвиг, полуширина, [(нормаль, предел), …]) в осях кулака, пиксели листа.
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
-FINGERS = [(Y, -8.9, 1.6, []), (Y, 8.7, 1.6, []), (Z, -77.6, 0.9, [(X, -14)]), ((0.75, 0, 0.66), -81.5, 0.8, [(Z, -100), (Y, -8)])]
-PALM = [(X, 12, 0.6, []), (X, -3, 0.5, [((0, 0, -1), 74)]), (Z, -83, 0.6, [((-1, 0, 0), -2.6), (X, 12)])]
-BACKHAND = [(Y, -8.6, 0.6, [((0, 0, -1), 78)]), (Y, 8.6, 0.6, [((0, 0, -1), 78)]), (Z, -77.4, 0.5, [(Y, 8.6), ((0, -1, 0), 8.6)])]
-HOLE = (-6.5, -95.5, 8.6)  # просвет кулака: середина (x, z) и радиус в осях предплечья
+BACKHAND = [(Y, 17, 0.6, [((0, 0, -1), -19)]), (Y, 34, 0.6, [((0, 0, -1), -19)]), (Z, 19.5, 0.5, [(Y, 34), ((0, -1, 0), -17)])]
 ARM = (113, 872, 398, -21, -8, -15)  # начало и поворот осей предплечья (отступ, столбец, строка; градусы x, y, z) — левая сторона
+FIST = (-8, -27, -93, 8, -14, 1.07)  # оси кулака в осях предплечья: середина просвета на передней грани, повороты y и z, рост
 
 
-def arm_axes(s):
-    """Начало и поворот осей предплечья стороны s в координатах модели."""
-    x, y, z, rx, ry, rz = ARM
-    rx, ry, rz = math.radians(rx), math.radians(s * ry), math.radians(s * rz)
-    return V(s * x, y, z), Matrix.Rotation(rz, 3, "Z") @ Matrix.Rotation(ry, 3, "Y") @ Matrix.Rotation(rx, 3, "X")
+def fist_axes(s):
+    """Оси кулака стороны s в осях предплечья: x наружу, y назад от передней грани, z вверх; ноль — середина просвета."""
+    x, y, z, ry, rz, size = FIST
+    return (Matrix.Translation(Vector((s * x, y, z)) * KIT.CFG["K"]) @ Matrix.Rotation(math.radians(s * rz), 4, "Z") @
+            Matrix.Rotation(math.radians(s * ry), 4, "Y") @ Matrix.Scale(size, 4))
 
 
 def seams(s, marks):
-    """Щели из осей предплечья стороны s — в координаты модели."""
-    (o, r), k = arm_axes(s), KIT.CFG["K"]
+    """Щели из осей кулака стороны s — в координаты модели."""
+    x, y, z, rx, ry, rz = ARM
+    rx, ry, rz = math.radians(rx), math.radians(s * ry), math.radians(s * rz)
+    m = (Matrix.Translation(V(s * x, y, z)) @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Rotation(ry, 4, "Y") @ Matrix.Rotation(rx, 4, "X")) @ fist_axes(s)
+    o, r, k = m.to_translation(), m.to_3x3(), KIT.CFG["K"] * FIST[-1]
 
     def plane(n, c):
         v = r @ Vector((s * n[0], n[1], n[2])).normalized()
         return v, c * k + v.dot(o)
-    return [(*plane(n, c), w * k, [plane(m, e) for m, e in where]) for n, c, w, where in marks]
-
-
-def hole(s):
-    """Круглый просвет кулака спереди — краской поверх большого и указательного пальцев и ладони: тёмный круг с кромкой."""
-    (o, r), (x, z, rad) = arm_axes(s), HOLE
-    k, n = KIT.CFG["K"], r @ Vector((0, 1, 0))
-    return o + r @ Vector((s * x, 0, z)) * k, n, rad * k, [(n, -14 * k + n.dot(o))]
+    return [(*plane(n, c), w * k, [plane(q, e) for q, e in where]) for n, c, w, where in marks]
 
 
 # ── свои оси ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -501,21 +495,39 @@ def lower(a, t, s):
     for i in (-1, 0, 1):
         for j in (-1, 0, 1):
             stud(a, "ironL", (37, i * 18 - 1, -27 + j * 18.4), 5.4, 4.6, s)
-    a.group = "Hand" + t
-    L(a, "fistD" + t, [(x, y, -58) for x in (-15, 22) for y in (-21, 21)] + [(x, y, -70) for x in (-19, 27) for y in (-26, 26)] + [(x, y, -97) for x in (-19, 28) for y in (-25.4, 25)] + [(x, -24.4, -106) for x in (-17, 12)], s)
-    LB(a, "fistB" + t, 24, 31.5, -26, 26, -97, -72, s, 0.94, "x1")
-    for i in (-1, 0, 1):
-        stud(a, "ironL", (31.5, i * 16.4, -85), 6, 6, s)
-    L(a, "bark", [(x, y, z) for y in (-20, 22) for x, z in ((4, -74), (4, -110), (-18, -106), (-22, -86))], s)
-    for i, d in enumerate((0, 2.8, 4.6)):  # три толстых пальца кольцом: костяшка снаружи, кончик загнут к ладони
-        y0, y1 = -26 + i * 17.6, -9.4 + i * 17.6
-        e = 0 if i else 2.4  # указательный: костяшка выступает вперёд, средняя фаланга утоплена
-        L(a, ("fist" if i else "fistL") + t, [(x, y, z) for y in (y0 - e, y1) for x, z in ((29, -98), (30, -107 - d), (21, -117 - d), (4, -121 - d), (2, -104), (10, -98))], s)
-        L(a, ("fist" if i else "fistL") + t, [(x, y, z) for y in (y0 + 0.5 + e / 4, y1 - 0.5) for x, z in ((4.6, -105), (5, -120.4 - d), (-16, -117), (-27, -106), (-16, -99))], s)
-        L(a, "fistL" + t, [(x, y, z) for y in (y0 + 1, y1 - 1) for x, z in ((-14.6, -99), (-25.6, -106.4), (-33, -94), (-29, -82), (-19, -84))], s)
-    L(a, "fistL" + t, [(-4, -28, -57), (-2, -33, -73), (-25, -33, -68), (-21, -27, -56), (-4, -12, -60), (-23, -12, -60), (-16, -32, -82), (-30, -30, -78), (-24, -14, -78)], s)
-    L(a, "fist" + t, [(-15, -33.6, -77), (-30, -33, -74), (-19, -35, -100), (-32, -34, -97), (-15, -18, -78), (-30, -18, -75), (-19, -20, -100), (-32, -20, -97)], s)
+    fist(a, t, s)
     a.transform = None
+
+
+# Кулак спереди, по контурам листа (x наружу, z вверх от середины просвета): бруски вокруг настоящей дырки.
+THUMB1 = [(6.5, 22), (-1.8, 29), (-16.4, 18.4), (-7, 9.6), (-0.6, 6), (6.5, 12)]  # большой палец: от запястья вниз-внутрь
+THUMB2 = [(-6.2, 9.4), (-16.6, 17.4), (-24, 3), (-22.4, -12), (-13.4, -14.4), (-5.8, 5)]  # и дальше вниз, навстречу указательному
+KNUCK = [(16.8, -6), (4.4, -3), (0.5, -9), (0.5, -20.8), (8, -25), (21, -13)]  # первая фаланга под ладонью
+CURL = [(-0.2, -9), (-10.6, -6.4), (-14, -14.6), (-9, -21), (-0.2, -21.4)]  # вторая — загнута к большому
+TIP = [(0.4, -8), (0.8, -4.6), (-4.6, 2.4), (-12, -6.6)]  # кончик внутри кольца
+
+
+def fist(a, t, s):
+    """Кулак кольцом: тыльная плита с шипами, ладонь в глубине, три пальца отдельными брусками, большой сверху."""
+    a.group = "Hand" + t
+    a.transform = a.transform @ fist_axes(s)
+
+    def bar(key, pts, y0, y1, k=1.0):
+        cx, cz = (sum(p[i] for p in pts) / len(pts) for i in (0, 1))
+        L(a, key, [(cx + (x - cx) * k, y0, cz + (z - cz) * k) for x, z in pts] + [(x, y1, z) for x, z in pts], s)
+    LB(a, "fistB" + t, 15.6, 23, 0, 51, -3.4, 36, s, 0.94, "x1")
+    for i in (0, 1, 2):
+        stud(a, "ironL", (23, 9 + i * 16.5, 9), 6, 6, s)
+    LB(a, "fistD" + t, -15, 17, 5, 48, 8, 46, s)
+    LB(a, "fistD" + t, 6, 17, 4, 48, -9, 10, s)
+    LB(a, "bark", -14, 8, 22, 27, -11, 11, s)  # темнота в глубине просвета
+    bar("fistL" + t, THUMB1, -5, 12)
+    bar("fistL" + t, THUMB2, -4, 11)
+    for i in (0, 1, 2):
+        y0, y1 = i * 17.6, i * 17.6 + 15
+        bar(("fist" if i else "fistL") + t, KNUCK, y0, y1)
+        bar(("fist" if i else "fistL") + t, CURL, y0 + 1, y1 - 1)
+        bar("fist" + t, TIP, y0 + 3, y1 - 2)
 
 
 # ── ноги-корни ────────────────────────────────────────────────────────────────────────────────────────────────
