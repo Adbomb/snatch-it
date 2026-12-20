@@ -32,11 +32,16 @@ export type Light = {
 
 -- Тёмная ли зона трассы zone (nil — вне зон).
 function MonsterLight.Dark(zone: number?): boolean
-	return zone ~= nil and L.Zones[zone] == true
+	return zone ~= nil and L.Zones[zone] ~= nil
 end
 
--- look — вид света: GameConfig.MonsterLight.Carry (в руках) или .Scene (сцена поимки).
-function MonsterLight.New(parent: Instance, look: Look): Light
+-- Доля яркости прожектора сцены поимки в зоне zone (GameConfig.MonsterLight.Zones).
+function MonsterLight.Power(zone: number?): number
+	return zone and L.Zones[zone] or 1
+end
+
+-- look — вид света: GameConfig.MonsterLight.Carry (в руках) или .Scene (сцена поимки); power — доля его яркости (1).
+function MonsterLight.New(parent: Instance, look: Look, power: number?): Light
 	local part = Instance.new("Part")
 	part.Name = "MonsterLight"
 	part.Size = Vector3.one * 0.1
@@ -52,7 +57,7 @@ function MonsterLight.New(parent: Instance, look: Look): Light
 		light.Face = Enum.NormalId.Front
 	end
 	light.Color = look.Color
-	light.Brightness = look.Brightness
+	light.Brightness = look.Brightness * (power or 1)
 	light.Shadows = false
 	light.Parent = part
 	part.Parent = parent

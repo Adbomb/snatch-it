@@ -916,7 +916,8 @@ function D79.lightMonster(model: Model, centre: Vector3, size: Vector3)
 		return
 	end
 	if not light then
-		light = { model = model, handle = D79.MonsterLight.New(effects(), GameConfig.MonsterLight.Scene) }
+		local power = D79.MonsterLight.Power(result and result.zone)
+		light = { model = model, handle = D79.MonsterLight.New(effects(), GameConfig.MonsterLight.Scene, power) }
 		D79.light = light
 		model.Destroying:Once(function()
 			light.handle:Destroy()
