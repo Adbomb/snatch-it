@@ -22,7 +22,6 @@ local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
 local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
-local ItemModels = require(ReplicatedStorage.Shared.Config.ItemModels)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -82,7 +81,7 @@ local ShopService = require(Server.Services.ShopService)
 local SettingsService = require(Server.Services.SettingsService)
 local TutorialService = require(Server.Services.TutorialService)
 
-local TEST_ITEM = "JunkCanCrab" -- Common из коллекции босса 1 (Свалка, D81)
+local TEST_ITEM = "Z3BonsaiCrab" -- вид биома 1 (зона 3)
 local ITEMS_FOLDER = "__TestItems"
 
 -- note — строка с конкретным результатом теста: печатается в отчёте под строкой теста (D56)
@@ -97,8 +96,6 @@ end
 -- D75: старый цикл (существа и боссы в зонах, поимка, бой, обучение D55) выключен флагом Throw.OldLoop — его
 -- тесты (по началу имени) не идут; уйдут вместе со старым кодом на шаге 8 плана D75.
 local OLD_LOOP = {
-	"Слоты:",
-	"Рассвет:",
 	"Модели:",
 	"Сила:",
 	"Бой ",
@@ -119,7 +116,6 @@ local OLD_LOOP = {
 	"D55 обучение",
 	"D74 поимка",
 	"D74 катсцена",
-	"Сфинкс",
 	"Тестовый режим",
 }
 
@@ -172,7 +168,8 @@ local function countUid(uid: string): number
 end
 
 -- Предмет на карте в точке position (брошенный: Part, uid в реестре, подсказка «Поднять»).
-local function mapItem(ctx: Context, position: Vector3, itemId: string?): (string, BasePart)
+-- rarity — редкость особи (nil — редкость вида).
+local function mapItem(ctx: Context, position: Vector3, itemId: string?, rarity: string?): (string, BasePart)
 	local folder = workspace:FindFirstChild(ITEMS_FOLDER)
 	if not folder then
 		folder = Instance.new("Folder")
@@ -184,26 +181,28 @@ local function mapItem(ctx: Context, position: Vector3, itemId: string?): (strin
 	part.Anchored = true
 	part.CFrame = CFrame.new(position)
 	part.Parent = folder
-	local uid = ItemRegistry.CreateOnMap(itemId or TEST_ITEM, part)
+	local uid = if rarity
+		then ItemRegistry.CreateReward(itemId or TEST_ITEM, part, 1, rarity)
+		else ItemRegistry.CreateOnMap(itemId or TEST_ITEM, part)
 	CarryService.RegisterMapItem(uid, part)
 	table.insert(ctx.items, uid)
 	return uid, part
 end
 
 -- Игрок поднимает новый предмет с карты (через обработчик подсказки «Поднять»).
-local function carry(ctx: Context, player: any, itemId: string?): string
+local function carry(ctx: Context, player: any, itemId: string?, rarity: string?): string
 	local position = player.Character.PrimaryPart.Position + Vector3.new(0, 0, 3)
-	local uid = mapItem(ctx, position, itemId)
+	local uid = mapItem(ctx, position, itemId, rarity)
 	CarryService.Handlers.Pickup(player, uid)
 	check(ItemRegistry.GetCarriedBy(player) == uid, player.Name .. " не поднял предмет")
 	return uid
 end
 
 -- Игрок приносит предмет и выставляет его на свою витрину slot.
-local function displayOwn(ctx: Context, player: any, slot: number, itemId: string?): string
+local function displayOwn(ctx: Context, player: any, slot: number, itemId: string?, rarity: string?): string
 	local plot = plotOf(player)
 	near(player, plot.showcases[slot])
-	local uid = carry(ctx, player, itemId)
+	local uid = carry(ctx, player, itemId, rarity)
 	MuseumService.Handlers.Display(player, plot, slot)
 	local entry = ItemRegistry.Get(uid)
 	local shown = entry and entry.state == "Displayed" and entry.slot == slot
@@ -356,8 +355,8 @@ end
 test(
 	"Инвентарь: выставить, снять и заменить из окна откуда угодно, доход пересчитывается",
 	function(A, _B, ctx)
-		local first = toInventory(ctx, A, "JunkCanCrab")
-		local second = toInventory(ctx, A, "JunkPotToad") -- доход другой (15 и 17)
+		local first = toInventory(ctx, A, "Z3BonsaiCrab")
+		local second = toInventory(ctx, A, "Z9CandleWaxBeast") -- другой биом — доход другой
 		farAway(A)
 		InventoryService.Handlers.Action(A, "Display", first, 2)
 		local e1 = ItemRegistry.Get(first)
@@ -368,7 +367,7 @@ test(
 		check(DataService.GetData(A).items[first].place == "slot", "профиль: не на постаменте")
 		IncomeService.Handlers.Refresh(A)
 		check(
-			A:GetAttribute("Income") == IncomeService.Of("JunkCanCrab"),
+			A:GetAttribute("Income") == IncomeService.Of("Z3BonsaiCrab"),
 			"доход не равен доходу выставленного"
 		)
 		settle()
@@ -382,7 +381,7 @@ test(
 		)
 		check(countUid(first) == 0 and countUid(second) == 1, "дубли деталей после замены")
 		IncomeService.Handlers.Refresh(A)
-		check(A:GetAttribute("Income") == IncomeService.Of("JunkPotToad"), "доход после замены")
+		check(A:GetAttribute("Income") == IncomeService.Of("Z9CandleWaxBeast"), "доход после замены")
 		settle()
 		InventoryService.Handlers.Action(A, "Remove", second)
 		check(ItemRegistry.Get(second).state == "Stored", "снять не получилось")
@@ -579,7 +578,7 @@ test(
 	function(A, _B, ctx)
 		local uids = {}
 		for i = 1, 12 do
-			uids[i] = toInventory(ctx, A, if i % 2 == 0 then "JunkCanCrab" else "JunkPotToad")
+			uids[i] = toInventory(ctx, A, if i % 2 == 0 then "Z3BonsaiCrab" else "Z9CandleWaxBeast")
 		end
 		InventoryService.Handlers.Action(A, "Display", uids[1], 1)
 		check(A:GetAttribute("StorageCount") == 11, "StorageCount не 11")
@@ -812,9 +811,9 @@ test(
 test(
 	"D52: красть только изнутри музея и при прямой видимости экспоната",
 	function(A, B, ctx)
-		-- Легендарный постамент у боковой стены (место 6): шире Обычного — дотянуться можно и из-за стены
+		-- постамент Эпического у боковой стены (место 6): шире Обычного — дотянуться можно и из-за стены
 		local SLOT = 6
-		local uid = displayOwn(ctx, A, SLOT, "JunkRaccoonKing")
+		local uid = displayOwn(ctx, A, SLOT, nil, "Epic")
 		doomNight()
 		local plotA = plotOf(A)
 		local showcase = plotA.showcases[SLOT]
@@ -2861,52 +2860,6 @@ local function ensureDay(): boolean
 end
 
 test(
-	"Коллекции: босс 1 — 12/9/6/3 (Свалка, пачки 1–5, D93), босс 2 — 12/9/6/3 (Барахолка, пачки 1–5, D96), босс 3 — 12/10/8, босс 4 — 12/9/6/3 с доходом; у черновых нет лишних редкостей",
-	function()
-		for id, def in Items do
-			check(table.find(Rarities.Order, def.rarity), id .. ": редкость " .. tostring(def.rarity))
-			check(def.boss >= 1 and def.boss <= #GameConfig.Biomes, id .. ": босс " .. tostring(def.boss))
-		end
-		-- D81 и D42; у босса 2 модели появятся после импорта мешей (до него — заготовки цвета и размера модели).
-		local wants = {
-			[1] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 }, -- Свалка: пачки 1–5 (D81, D84, D89, D91, D93)
-			-- Барахолка: «Мона Лиза» и ван Гог — legacy (D95), «Рама-краб» — девятая Rare, «Снежный шар» — шестая Epic,
-			-- три Legendary (D96)
-			[2] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 },
-			[3] = { Common = 12, Rare = 10, Epic = 8, Legendary = 0, Secret = 0 }, -- D54 / D55: 30 существ
-			[4] = { Common = 12, Rare = 9, Epic = 6, Legendary = 3, Secret = 0 }, -- D57: 30 существ Пустыни
-		}
-		for boss = 1, #GameConfig.Biomes do
-			local want = wants[boss]
-			local chances = BossLootService.Chances(boss)
-			for _, rarity in Rarities.Order do
-				local count = 0
-				for id, def in Items do
-					-- noDrop — уходит из коллекции (D96: НЛО в банке и Кот в шлеме → Космопорт), у игроков остаётся
-					if def.boss == boss and def.rarity == rarity and not def.legacy and not def.noDrop then
-						count += 1
-						if want then
-							check((def.income or 0) > 0, id .. ": нет дохода")
-						end
-						if boss == 1 then
-							check(ItemModels.Models[id], id .. ": нет модели в ItemModels")
-						end
-					end
-				end
-				if want then
-					check(
-						count == want[rarity],
-						("босс %d: %s %d, нужно %d"):format(boss, rarity, count, want[rarity])
-					)
-				elseif (chances[rarity] or 0) == 0 then
-					check(count == 0, ("босс %d: %s ему недоступна"):format(boss, rarity))
-				end
-			end
-		end
-	end
-)
-
-test(
 	"Шансы: редкостей 4 (D100), Legendary только у боссов 4–10; частоты как в таблице",
 	function()
 		for boss = 1, #GameConfig.Biomes do
@@ -2940,56 +2893,6 @@ test(
 					("боссы %d–%d: %s %.2f%%, ждали %s%%"):format(tier.from, tier.to, rarity, got, want)
 				)
 			end
-		end
-	end
-)
-
-test("Слоты: у каждого из 10 боссов 4 предмета из его коллекции", function()
-	BossLootService.Handlers.Refresh()
-	local slots = bossSlots()
-	for boss = 1, #GameConfig.Biomes do
-		for slot = 1, GameConfig.Progression.BossLoot.Slots do
-			local uid = slots[boss][slot].uid
-			local entry = uid and ItemRegistry.Get(uid)
-			check(entry and entry.state == "AtBoss", ("босс %d слот %d пуст"):format(boss, slot))
-			check(
-				entry.boss == boss and entry.bossSlot == slot,
-				("босс %d слот %d: чужие данные"):format(boss, slot)
-			)
-			local own = Items[entry.itemId].boss == boss
-			check(
-				own,
-				("босс %d: предмет %s не из его коллекции"):format(boss, entry.itemId)
-			)
-		end
-	end
-end)
-
-test(
-	"Рассвет: все 40 предметов заменяются новыми uid, старые удалены, дублей нет",
-	function()
-		local seen = {}
-		local previous = {}
-		for round = 1, 25 do
-			BossLootService.Handlers.Refresh()
-			local current = {}
-			for boss, bySlot in bossSlots() do
-				for slot, entry in bySlot do
-					check(
-						entry.uid,
-						("обновление %d: босс %d слот %d пуст"):format(round, boss, slot)
-					)
-					check(not seen[entry.uid], "uid повторился: " .. entry.uid)
-					seen[entry.uid] = true
-					table.insert(current, entry.uid)
-				end
-			end
-			check(#current == 40, ("обновление %d: предметов %d"):format(round, #current))
-			for _, old in previous do
-				check(ItemRegistry.Get(old) == nil, "старый предмет остался в реестре")
-				check(countUid(old) == 0, "старый предмет остался в мире")
-			end
-			previous = current
 		end
 	end
 )
@@ -3043,22 +2946,8 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех существ Свалки и 16 частей пса загружены настоящие меши (импорт FBX)",
+	"Модели: у 16 частей пса загружены настоящие меши (импорт FBX)",
 	function()
-		local missing = {}
-		for id, def in Items do
-			-- существо (D78) строится мешами всех видимых частей (CreatureMeshCount), предмет — одним мешем (HasModel)
-			local visible = 0
-			for _, spec in (CreatureRigs[id] or { Parts = {} }).Parts do
-				visible += if spec.hidden then 0 else 1
-			end
-			local built = if CreatureRigs[id]
-				then ItemFactory.CreatureMeshCount(id) == visible and visible > 0
-				else ItemFactory.HasModel(id)
-			if def.boss == 1 and not def.legacy and not def.noDrop and not built then
-				table.insert(missing, id)
-			end
-		end
 		local dog = BossModels[1]
 		local parts = 0
 		for _, name in Boss1DogRig.Order do
@@ -3066,10 +2955,6 @@ test(
 				parts += 1
 			end
 		end
-		check(
-			#missing == 0,
-			("нет мешей у %d предметов: %s"):format(#missing, table.concat(missing, ", "))
-		)
 		check(parts == #Boss1DogRig.Order, ("у пса мешей %d из %d"):format(parts, #Boss1DogRig.Order))
 	end
 )
@@ -3923,10 +3808,10 @@ test(
 test(
 	"Доход: свой у каждого экспоната на витрине, сумма в Income, надпись «+X/сек»; в руках и хранилище — 0",
 	function(A, B, ctx)
-		-- Common Свалки и Epic другой зоны (у Свалки пока только Common, D81)
-		local crab = displayOwn(ctx, A, 1, "JunkCanCrab")
-		local dragon = displayOwn(ctx, A, 2, "PocketDragon")
-		local m, s = IncomeService.Of("JunkCanCrab"), IncomeService.Of("PocketDragon")
+		-- виды разных биомов: доход разный
+		local crab = displayOwn(ctx, A, 1, "Z3BonsaiCrab")
+		local dragon = displayOwn(ctx, A, 2, "Z7CloudStag")
+		local m, s = IncomeService.Of("Z3BonsaiCrab"), IncomeService.Of("Z7CloudStag")
 		local coins = DataService.GetData(A).coins
 		IncomeService.Handlers.Tick({ A })
 		check(DataService.GetData(A).coins == coins + m + s, "за секунду начислено не m + s")
@@ -3938,7 +3823,7 @@ test(
 				and label.Text:GetAttribute("LocKey") == "Income.PerSec",
 			"нет надписи дохода над экспонатом"
 		)
-		carry(ctx, A, "CrystalDino")
+		carry(ctx, A, "Z8CloudWhale")
 		local plotA = plotOf(A)
 		CarryService.LoseCarried(A, "тест")
 		near(A, plotA.showcases[2])
@@ -4946,7 +4831,7 @@ test(
 			local m = MuseumB.Build(CFrame.new(0, 600, 0), folder, { owner = "Тест", exhibits = full })
 			local meshes = 0
 			for _, d in m:GetDescendants() do
-				local statue = d:FindFirstAncestor("StatueDragon") or d:FindFirstAncestor("StatueTurtle")
+				local statue = d:FindFirstAncestor("StatueCeratops") or d:FindFirstAncestor("StatueKirin")
 				if d:IsA("MeshPart") and not statue then
 					meshes += 1
 				end
@@ -4979,7 +4864,7 @@ test(
 			end
 			check(lamps == 22, "деталей люстр " .. lamps)
 			-- статуи у крыльца: камень цвета стен, обводка, с постаментом выше аватара R15 (≈ 5.2) — верх от 5.5
-			for _, name in { "StatueDragon", "StatueTurtle" } do
+			for _, name in { "StatueCeratops", "StatueKirin" } do
 				local statue = m:FindFirstChild(name, true) :: Model?
 				check(
 					statue ~= nil and statue:FindFirstChild("Outline") ~= nil,
@@ -5593,62 +5478,31 @@ test(
 )
 
 test(
-	"D100 золото: Легендарный — золотые карты Looks/<вид>_Gold, остальные — свои; смена редкости переодевает",
+	"D100 золото: Легендарная особь (и прежняя Secret) — золотые карты, остальные редкости — свои",
 	function()
-		local Looks = Server.Looks
-		local id = "D99tCrystalTurtle"
-		check(Looks:FindFirstChild(id .. "_Gold"), "нет Looks/" .. id .. "_Gold (scripts/make_looks.py)")
-		local function maps(part: Instance): (number, number)
+		local id = "Z1BloomtailPeafowl"
+		check(
+			Server.Looks:FindFirstChild(id .. "Stern_Gold"),
+			"нет Looks/" .. id .. "Stern_Gold (scripts/make_looks.py)"
+		)
+		for _, rarity in { "Common", "Rare", "Epic", "Legendary", "Secret" } do
+			local want = rarity == "Legendary" or rarity == "Secret"
+			local part = ItemFactory.Create(id, rarity)
 			local gold, plain = 0, 0
 			for _, look in part:GetDescendants() do
 				if look:IsA("SurfaceAppearance") then
-					if look.Name == id .. "_Gold" then
-						gold += 1
-					elseif look.Name == id then
-						plain += 1
-					end
+					local golden = string.sub(look.Name, -5) == "_Gold"
+					gold += if golden then 1 else 0
+					plain += if golden then 0 else 1
 				end
 			end
-			return gold, plain
-		end
-		local part = ItemFactory.Create(id)
-		local ok, err = pcall(function()
-			part:SetAttribute("Rarity", "Legendary")
-			task.wait()
-			local gold, plain = maps(part)
+			local flag = part:GetAttribute("Gold") == true
+			part:Destroy()
 			check(
-				gold > 0 and plain == 0,
-				("Легендарный: золотых %d, обычных %d"):format(gold, plain)
+				flag == want and (if want then gold > 0 and plain == 0 else gold == 0 and plain > 0),
+				("%s: золотых %d, обычных %d, Gold %s"):format(rarity, gold, plain, tostring(flag))
 			)
-			check(part:GetAttribute("Gold") == true, "нет атрибута Gold")
-			for _, rarity in { "Common", "Rare", "Epic" } do
-				part:SetAttribute("Rarity", rarity)
-				task.wait()
-				gold, plain = maps(part)
-				check(gold == 0 and plain > 0, ("%s: золотых %d, обычных %d"):format(rarity, gold, plain))
-			end
-			part:SetAttribute("Rarity", "Secret") -- прежняя Secret = Легендарный
-			task.wait()
-			gold = maps(part)
-			check(gold > 0, "Secret не золотой")
-		end)
-		part:Destroy()
-		check(ok, tostring(err))
-		-- вид без золотой карты — остаётся своим и не падает
-		local other = ItemFactory.Create("JunkFridgeBear")
-		other:SetAttribute("Rarity", "Legendary")
-		task.wait()
-		local plain = 0
-		for _, look in other:GetDescendants() do
-			if look:IsA("SurfaceAppearance") and look.Name == "JunkFridgeBear" then
-				plain += 1
-			end
 		end
-		other:Destroy()
-		check(
-			Server.Looks:FindFirstChild("JunkFridgeBear_Gold") or plain > 0,
-			"вид без золота потерял свои карты"
-		)
 	end
 )
 
@@ -5809,7 +5663,7 @@ test(
 			)
 			-- D100: доход особи — средний её редкости в биоме × калибровка (Config/Throw.IncomeK), вид не важен
 			for itemId, def in Items do
-				if def.income > 0 and not def.legacy and (def.boss == 1 or def.boss == 3 or def.boss == 4) then
+				if def.income > 0 then
 					for _, rarity in Rarities.Order do
 						local expected = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, rarity) + 0.5))
 						check(
@@ -6029,546 +5883,6 @@ test(
 	end
 )
 
--- ── Босс 3 «Крысиный король» (D54 + D55): полный игровой цикл ────────────────────────────────────────────────
-
-local function boss3Ids(): { string }
-	local ids = {}
-	for id, def in Items do
-		if def.boss == 3 and not def.legacy then
-			table.insert(ids, id)
-		end
-	end
-	table.sort(ids)
-	return ids
-end
-
-test(
-	"Босс 3: 30 существ на суставах, по мешу на часть, Part-резерв 8–40; подставка только у трона, осьминога и императора",
-	function()
-		-- D54 (правила владельца): Stand — декоративная подставка, у живого скрыта; у трона, осьминога и императора — часть
-		-- композиции; у билетика с подставкой скрыт и турникет (Grabber). Меши загружены 2026-11-14 — бюджет 8–40 деталей
-		-- у Part-версии (резерв на случай, если меши не загрузятся), в игре — меш на каждую видимую часть.
-		local KEEP = { RatThrone = true, SubwayOctopus = true, ThreeTailEmperor = true }
-		local ids = boss3Ids()
-		check(#ids == 30, ("в коллекции босса 3 %d существ"):format(#ids))
-		local problems = {}
-		local function details(part: Instance): (number, number, number)
-			local blocks, meshes, motors = 0, 0, 0
-			for _, d in part:GetDescendants() do
-				if d:IsA("MeshPart") then
-					meshes += 1
-				elseif d:IsA("BasePart") then
-					blocks += 1
-				elseif d:IsA("Motor6D") then
-					motors += 1
-				end
-			end
-			return blocks, meshes, motors
-		end
-		for _, id in ids do
-			ItemFactory.SetCreatureMeshes(id, {})
-			local reserve = ItemFactory.Create(id)
-			ItemFactory.SetCreatureMeshes(id, nil)
-			local reserveBlocks = details(reserve)
-			reserve:Destroy()
-			if reserveBlocks < 8 or reserveBlocks > 40 then
-				table.insert(problems, ("%s: Part-версия — блоков %d"):format(id, reserveBlocks))
-			end
-			local part = ItemFactory.Create(id)
-			local blocks, meshes, motors = details(part)
-			local loaded = ItemFactory.CreatureMeshCount(id)
-			if loaded == 0 or meshes ~= loaded or blocks > 0 then
-				table.insert(
-					problems,
-					("%s: мешей %d из %d, лишних блоков %d"):format(id, meshes, loaded, blocks)
-				)
-			end
-			if part:GetAttribute("Creature") ~= true or motors < 2 then
-				table.insert(
-					problems,
-					("%s: не существо на суставах (моторов %d)"):format(id, motors)
-				)
-			end
-			if (part:FindFirstChild("Stand") ~= nil) ~= (KEEP[id] == true) then
-				table.insert(
-					problems,
-					id .. ": подставка " .. (if KEEP[id] then "скрыта" else "видна")
-				)
-			end
-			if id == "RunawayTicket" and part:FindFirstChild("Grabber") then
-				table.insert(problems, "RunawayTicket: турникет не скрыт с подставкой")
-			end
-			part:Destroy()
-		end
-		check(#problems == 0, table.concat(problems, "; "))
-	end
-)
-
-test(
-	"Босс 3: у короля 4 существа на подушках, «Поймать», редкости 70/25/5, бродят не дальше подушки",
-	function()
-		BossLootService.Handlers.Refresh()
-		local arena = MapLayout.Arenas[3]
-		local radius = CreatureMotion.WanderRadius(3)
-		local now = workspace:GetServerTimeNow()
-		for slot = 1, 4 do
-			local uid, part = BossLootService.SlotItem(3, slot)
-			check(uid and part, ("слот %d пуст"):format(slot))
-			local p = part :: BasePart
-			local def = Items[p:GetAttribute("ItemId") :: string]
-			check(
-				def and def.boss == 3 and not def.legacy,
-				("слот %d: не существо босса 3"):format(slot)
-			)
-			check(p:GetAttribute("Creature") == true, ("слот %d: не живое существо"):format(slot))
-			local drop = p:GetAttribute("Drop")
-			check(drop == arena.top, ("слот %d: высота места %s"):format(slot, tostring(drop)))
-			local home = p:GetAttribute("Home")
-			check(typeof(home) == "CFrame", ("слот %d: нет места Home"):format(slot))
-			local prompt = p:FindFirstChild("TakePrompt") :: ProximityPrompt?
-			check(
-				prompt and prompt.ActionText == "Catch",
-				("слот %d: нет подсказки «Поймать»"):format(slot)
-			)
-			-- та же функция движения, что у клиентов и у броска: центр не уходит с подушки 3.7 × 3.7 (половина — 1.85)
-			local params = {
-				seed = CreatureMotion.SeedOf(uid :: string),
-				radius = radius,
-				scale = CreatureMotion.ScaleOf(def.size),
-				mode = "Wander",
-				drop = arena.top,
-			}
-			local farthest = 0
-			for k = 0, 600 do
-				local pose = CreatureMotion.Pose(params, now + k * 0.37)
-				farthest = math.max(farthest, Vector3.new(pose.offset.X, 0, pose.offset.Z).Magnitude)
-			end
-			check(
-				farthest <= math.min(radius + 0.01, 1.85),
-				("слот %d: ушёл на %.2f ст. от места"):format(slot, farthest)
-			)
-		end
-		local rng = Random.new(3)
-		local counts: { [string]: number } = {}
-		local n = 6000
-		for _ = 1, n do
-			local rarity = BossLootService.RollRarity(3, rng)
-			counts[rarity] = (counts[rarity] or 0) + 1
-		end
-		for rarity, chance in BossLootService.Chances(3) do
-			local share = 100 * (counts[rarity] or 0) / n
-			check(
-				math.abs(share - chance) <= 2,
-				("%s: %.1f %% (ждали %s %%)"):format(rarity, share, tostring(chance))
-			)
-			local itemId = BossLootService.ChooseItem(3, rarity, rng)
-			if chance > 0 then
-				check(
-					itemId and Items[itemId].boss == 3 and Items[itemId].rarity == rarity,
-					rarity .. ": нет существа"
-				)
-			end
-		end
-	end
-)
-
-test(
-	"Босс 3: каждое из 30 существ — у короля, «Поймать», победа → в руках, постамент, доход, в инвентарь",
-	function(A)
-		-- то же, что после победы над королём (Reserve → Award), для каждого существа коллекции по очереди
-		local shifted = ensureDay()
-		local arena = MapLayout.Arenas[3]
-		local plot = plotOf(A)
-		local problems = {}
-		for _, id in boss3Ids() do
-			local def = Items[id]
-			BossLootService.Handlers.FillWith(3, 1, id)
-			local uid, part = BossLootService.SlotItem(3, 1)
-			if not uid or not part then
-				table.insert(problems, id .. ": не появился у короля")
-				continue
-			end
-			local p = part :: BasePart
-			local prompt = p:FindFirstChild("TakePrompt") :: ProximityPrompt?
-			if
-				p:GetAttribute("Creature") ~= true
-				or p:GetAttribute("Drop") ~= arena.top
-				or typeof(p:GetAttribute("Home")) ~= "CFrame"
-			then
-				table.insert(problems, id .. ": у короля без места живого существа")
-			end
-			if not prompt or prompt.ActionText ~= "Catch" or prompt.ObjectText ~= def.displayName then
-				table.insert(problems, id .. ": нет подсказки «Поймать» с именем")
-			end
-			local motors = 0
-			for _, d in p:GetDescendants() do
-				if d:IsA("Motor6D") then
-					motors += 1
-				end
-			end
-			if motors < 2 then
-				table.insert(problems, ("%s: суставов %d"):format(id, motors))
-			end
-			if not (BossLootService.Reserve(3, 1, A) and BossLootService.Award(3, 1, A)) then
-				table.insert(problems, id .. ": победа не отдала в руки")
-				continue
-			end
-			if ItemRegistry.GetCarriedBy(A) ~= uid or p:GetAttribute("Home") ~= nil then
-				table.insert(problems, id .. ": в руках не то или с атрибутами босса")
-			end
-			near(A, plot.showcases[1])
-			task.wait(0.3) -- лимиты запросов игрока
-			MuseumService.Handlers.Display(A, plot, 1)
-			local entry = ItemRegistry.Get(uid)
-			local shown = entry and entry.part -- музей ставит на постамент свою деталь экспоната
-			if
-				not entry
-				or entry.state ~= "Displayed"
-				or not shown
-				or shown:GetAttribute("Slot") ~= 1
-				or shown:GetAttribute("Creature") ~= true
-			then
-				table.insert(
-					problems,
-					("%s: не выставлено живым существом (%s)"):format(
-						id,
-						tostring(entry and entry.state)
-					)
-				)
-				if ItemRegistry.GetCarriedBy(A) == uid then
-					CarryService.LoseCarried(A, "уборка после проверки")
-				end
-				continue
-			end
-			local coins = DataService.GetData(A).coins
-			IncomeService.Handlers.Tick({ A })
-			local got = DataService.GetData(A).coins - coins
-			if got ~= IncomeService.Of(id) or def.income <= 0 then
-				table.insert(
-					problems,
-					("%s: доход %s, ждали %s"):format(id, tostring(got), tostring(IncomeService.Of(id)))
-				)
-			end
-			task.wait(0.3)
-			InventoryService.Handlers.StoreDisplayed(A, plot, 1)
-			entry = ItemRegistry.Get(uid)
-			if not entry or entry.state ~= "Stored" then
-				table.insert(problems, id .. ": с постамента не убрано в инвентарь")
-			end
-		end
-		BossLootService.Handlers.Refresh()
-		check(#problems == 0, table.concat(problems, "; "))
-		if shifted then
-			TimeService.ResetClock()
-		end
-	end
-)
-
--- ── Босс 4 «Сфинкс-лежебока»: 30 существ (D57 — каталог и доходы, D58 — веса и подставки, D59 — площадка) ───────
-
-local function boss4Ids(): { string }
-	local ids = {}
-	for id, def in Items do
-		if def.boss == 4 and not def.legacy then
-			table.insert(ids, id)
-		end
-	end
-	table.sort(ids)
-	return ids
-end
-
-test(
-	"Босс 4: 30 существ на суставах, по мешу на часть, Part-резерв 8–40; подставка скрыта, «?» и марево; вес 6/17/7 (D58)",
-	function()
-		local ids = boss4Ids()
-		check(#ids == 30, ("в коллекции босса 4 %d существ"):format(#ids))
-		local weights: { [string]: number } = {}
-		local problems = {}
-		local function details(part: Instance): (number, number, number)
-			local blocks, meshes, motors = 0, 0, 0
-			for _, d in part:GetDescendants() do
-				if d:IsA("MeshPart") then
-					meshes += 1
-				elseif d:IsA("BasePart") then
-					blocks += 1
-				elseif d:IsA("Motor6D") then
-					motors += 1
-				end
-			end
-			return blocks, meshes, motors
-		end
-		for _, id in ids do
-			local def = Items[id]
-			weights[def.weight] = (weights[def.weight] or 0) + 1
-			-- бюджет деталей предмета 8–40 — у Part-версии (резерв на случай, если меши не загрузятся)
-			ItemFactory.SetCreatureMeshes(id, {})
-			local reserve = ItemFactory.Create(id)
-			ItemFactory.SetCreatureMeshes(id, nil)
-			local reserveBlocks = details(reserve)
-			reserve:Destroy()
-			if reserveBlocks < 8 or reserveBlocks > 40 then
-				table.insert(problems, ("%s: Part-версия — блоков %d"):format(id, reserveBlocks))
-			end
-			-- как в игре: загруженные меши частей (их нет — та же Part-версия)
-			local part = ItemFactory.Create(id)
-			local blocks, meshes, motors = details(part)
-			local loaded = ItemFactory.CreatureMeshCount(id)
-			if loaded > 0 and (meshes ~= loaded or blocks > 0) then
-				table.insert(
-					problems,
-					("%s: мешей %d из %d, лишних блоков %d"):format(id, meshes, loaded, blocks)
-				)
-			end
-			if part:GetAttribute("Creature") ~= true or motors < 2 then
-				table.insert(
-					problems,
-					("%s: не существо на суставах (моторов %d)"):format(id, motors)
-				)
-			end
-			if part:FindFirstChild("Stand") then
-				table.insert(problems, id .. ": подставка видна")
-			end
-			if id == "FennecRiddler" and not part:FindFirstChild("Dot") then
-				table.insert(problems, "FennecRiddler: нет точки «?» (Dot)")
-			end
-			if id == "MirageFish" and not part:FindFirstChild("Haze") then
-				table.insert(problems, "MirageFish: нет марева (Haze)")
-			end
-			part:Destroy()
-		end
-		check(
-			weights.Light == 6 and weights.Medium == 17 and weights.Heavy == 7,
-			("вес: Light %d, Medium %d, Heavy %d (нужно 6/17/7)"):format(
-				weights.Light or 0,
-				weights.Medium or 0,
-				weights.Heavy or 0
-			)
-		)
-		check(#problems == 0, table.concat(problems, "; "))
-	end
-)
-
-test(
-	"Босс 4: у Сфинкса 4 существа на плитах площадки, «Поймать», редкости 52/30/13/5, бродят не дальше плиты",
-	function()
-		BossLootService.Handlers.Refresh()
-		local arena = MapLayout.Arenas[4]
-		local radius = CreatureMotion.WanderRadius(4)
-		local now = workspace:GetServerTimeNow()
-		local frame = MapLayout.ZoneCFrame(4)
-		for slot = 1, 4 do
-			local uid, part = BossLootService.SlotItem(4, slot)
-			check(uid and part, ("слот %d пуст"):format(slot))
-			local p = part :: BasePart
-			local def = Items[p:GetAttribute("ItemId") :: string]
-			check(
-				def and def.boss == 4 and not def.legacy,
-				("слот %d: не существо босса 4"):format(slot)
-			)
-			check(p:GetAttribute("Creature") == true, ("слот %d: не живое существо"):format(slot))
-			check(
-				p:GetAttribute("Drop") == arena.top,
-				("слот %d: высота места %s"):format(slot, tostring(p:GetAttribute("Drop")))
-			)
-			local home = p:GetAttribute("Home")
-			check(typeof(home) == "CFrame", ("слот %d: нет места Home"):format(slot))
-			local spot = frame:PointToObjectSpace((home :: CFrame).Position)
-			check(
-				(Vector2.new(spot.X, spot.Z) - arena.slots[slot]).Magnitude < 0.01,
-				("слот %d: не на своей плите (%.1f, %.1f)"):format(slot, spot.X, spot.Z)
-			)
-			local prompt = p:FindFirstChild("TakePrompt") :: ProximityPrompt?
-			check(
-				prompt and prompt.ActionText == "Catch",
-				("слот %d: нет подсказки «Поймать»"):format(slot)
-			)
-			local params = {
-				seed = CreatureMotion.SeedOf(uid :: string),
-				radius = radius,
-				scale = CreatureMotion.ScaleOf(def.size),
-				mode = "Wander",
-				drop = arena.top,
-			}
-			local farthest = 0
-			for k = 0, 600 do
-				local pose = CreatureMotion.Pose(params, now + k * 0.37)
-				farthest = math.max(farthest, Vector3.new(pose.offset.X, 0, pose.offset.Z).Magnitude)
-			end
-			check(
-				farthest <= math.min(radius + 0.01, 2.6),
-				("слот %d: ушёл на %.2f ст. от места"):format(slot, farthest)
-			)
-		end
-		local rng = Random.new(4)
-		local counts: { [string]: number } = {}
-		local n = 8000
-		for _ = 1, n do
-			local rarity = BossLootService.RollRarity(4, rng)
-			counts[rarity] = (counts[rarity] or 0) + 1
-		end
-		local chances = BossLootService.Chances(4)
-		check(
-			chances.Common == 52 and chances.Rare == 30 and chances.Epic == 13 and chances.Legendary == 5,
-			"шансы босса 4 — D37 (52/30/13/5)"
-		)
-		for rarity, chance in chances do
-			local share = 100 * (counts[rarity] or 0) / n
-			check(
-				math.abs(share - chance) <= 2,
-				("%s: %.1f %% (ждали %s %%)"):format(rarity, share, tostring(chance))
-			)
-			local itemId = BossLootService.ChooseItem(4, rarity, rng)
-			if chance > 0 then
-				check(
-					itemId and Items[itemId].boss == 4 and Items[itemId].rarity == rarity,
-					rarity .. ": нет существа"
-				)
-			end
-		end
-	end
-)
-
-test(
-	"Босс 4: каждое из 30 существ — у Сфинкса, «Поймать», победа → в руках, доход только на постаменте, в инвентарь",
-	function(A)
-		local shifted = ensureDay()
-		local arena = MapLayout.Arenas[4]
-		local plot = plotOf(A)
-		local problems = {}
-		for _, id in boss4Ids() do
-			local def = Items[id]
-			BossLootService.Handlers.FillWith(4, 1, id)
-			local uid, part = BossLootService.SlotItem(4, 1)
-			if not uid or not part then
-				table.insert(problems, id .. ": не появился у Сфинкса")
-				continue
-			end
-			local p = part :: BasePart
-			local prompt = p:FindFirstChild("TakePrompt") :: ProximityPrompt?
-			if
-				p:GetAttribute("Creature") ~= true
-				or p:GetAttribute("Drop") ~= arena.top
-				or typeof(p:GetAttribute("Home")) ~= "CFrame"
-			then
-				table.insert(problems, id .. ": у Сфинкса без места живого существа")
-			end
-			if not prompt or prompt.ActionText ~= "Catch" or prompt.ObjectText ~= def.displayName then
-				table.insert(problems, id .. ": нет подсказки «Поймать» с именем")
-			end
-			if not (BossLootService.Reserve(4, 1, A) and BossLootService.Award(4, 1, A)) then
-				table.insert(problems, id .. ": победа не отдала в руки")
-				continue
-			end
-			if ItemRegistry.GetCarriedBy(A) ~= uid then
-				table.insert(problems, id .. ": в руках не то")
-			end
-			-- в руках дохода нет (D37): сколько даёт музей без этого существа
-			local coins0 = DataService.GetData(A).coins
-			IncomeService.Handlers.Tick({ A })
-			local base = DataService.GetData(A).coins - coins0
-			near(A, plot.showcases[1])
-			task.wait(0.3) -- лимиты запросов игрока
-			MuseumService.Handlers.Display(A, plot, 1)
-			local entry = ItemRegistry.Get(uid)
-			local shown = entry and entry.part
-			if not entry or entry.state ~= "Displayed" or not shown or shown:GetAttribute("Creature") ~= true then
-				table.insert(
-					problems,
-					("%s: не выставлено живым существом (%s)"):format(
-						id,
-						tostring(entry and entry.state)
-					)
-				)
-				if ItemRegistry.GetCarriedBy(A) == uid then
-					CarryService.LoseCarried(A, "уборка после проверки")
-				end
-				continue
-			end
-			local coins = DataService.GetData(A).coins
-			IncomeService.Handlers.Tick({ A })
-			local got = DataService.GetData(A).coins - coins - base
-			if got ~= IncomeService.Of(id) then
-				table.insert(
-					problems,
-					("%s: доход %s, ждали %s"):format(id, tostring(got), tostring(IncomeService.Of(id)))
-				)
-			end
-			task.wait(0.3)
-			InventoryService.Handlers.StoreDisplayed(A, plot, 1)
-			entry = ItemRegistry.Get(uid)
-			if not entry or entry.state ~= "Stored" then
-				table.insert(problems, id .. ": с постамента не убрано в инвентарь")
-			end
-		end
-		BossLootService.Handlers.Refresh()
-		check(#problems == 0, table.concat(problems, "; "))
-		if shifted then
-			TimeService.ResetClock()
-		end
-	end
-)
-
-test(
-	"Босс 4: переноска Light / Medium / Heavy — скорость D24 ×1 / ×0.9 / ×0.8; ночью вне Safe Zone существо теряется",
-	function(A, B, ctx)
-		local Speed = require(ReplicatedStorage.Shared.Speed)
-		local pick: { [string]: string } = {}
-		for _, id in boss4Ids() do
-			pick[Items[id].weight] = pick[Items[id].weight] or id
-		end
-		for _, weight in { "Light", "Medium", "Heavy" } do
-			local id = pick[weight]
-			check(id ~= nil, "нет существа веса " .. weight)
-			if id then
-				carry(ctx, A, id)
-				task.wait(0.4)
-				local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
-				local want = Speed.Walk(A:GetAttribute("Strength") or 0, weight)
-				check(
-					humanoid and math.abs(humanoid.WalkSpeed - want) < 0.05,
-					("%s (%s): скорость %s, ждали %.2f"):format(
-						id,
-						weight,
-						tostring(humanoid and humanoid.WalkSpeed),
-						want
-					)
-				)
-				CarryService.LoseCarried(A, "уборка после проверки")
-				check(ItemRegistry.GetCarriedBy(A) == nil, id .. ": не снят с рук")
-			end
-		end
-		-- ночь: в коридоре уровней — потерян, в Safe Zone — остаётся (D37)
-		local corridor = Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(4) - 40)
-		A:MoveTo(corridor)
-		local uidA = carry(ctx, A, pick.Heavy)
-		B:MoveTo(MapLayout.Spawn.position + Vector3.new(20, 3, -20))
-		local uidB = carry(ctx, B, pick.Light)
-		local day = GameTime.At(GameConfig.Time.Epoch)
-		local nightState = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength)
-		NightService.Handlers.Apply(nightState, day, { A, B })
-		check(
-			ItemRegistry.Get(uidA) == nil and ItemRegistry.GetCarriedBy(A) == nil,
-			"существо в коридоре ночью не потеряно"
-		)
-		check(ItemRegistry.GetCarriedBy(B) == uidB, "существо в Safe Zone потеряно")
-		CarryService.LoseCarried(B, "уборка после проверки")
-		NightService.Handlers.Apply(TimeService.Current(), nil, {})
-	end
-)
-
--- Точки вращения суставов существа в осях корня (покой): имя мотора → позиция; и меши частей.
-local function creatureJoints(part: BasePart): ({ [string]: Vector3 }, { [string]: MeshPart })
-	local pivots, meshes = {}, {}
-	for _, d in part:GetDescendants() do
-		if d:IsA("Motor6D") and d.Part0 then
-			pivots[d.Name] = part.CFrame:PointToObjectSpace((d.Part0.CFrame * d.C0).Position)
-		elseif d:IsA("MeshPart") then
-			meshes[d.Name] = d
-		end
-	end
-	return pivots, meshes
-end
-
 test(
 	"D104 ночь: в Судную ночь скорость — прежняя шкала 14 → 20, днём — 28 → 40; груз — те же множители, переход по фазе",
 	function(A)
@@ -6610,364 +5924,10 @@ test(
 )
 
 test(
-	"Босс 3: меши D54 вместо Part-версии — те же суставы, место у короля, поимка, руки, постамент, доход",
-	function(A)
-		-- До импорта мешей нет: подставляем MeshPart-заглушки с именами и габаритами частей D54 (как после импорта) —
-		-- проверяется, что сборка и механики с мешами те же, что с Part-версией (резерв).
-		local shifted = ensureDay()
-		local plot = plotOf(A)
-		local problems = {}
-		local function stand(id: string, only: { [string]: boolean }?): ({ [string]: MeshPart }, number)
-			local parts, n = {}, 0
-			for name, spec in CreatureRigs[id].Parts do
-				if not spec.hidden and (not only or only[name]) then
-					local m = Instance.new("MeshPart")
-					m.Size = spec.size
-					parts[name] = m
-					n += 1
-				end
-			end
-			return parts, n
-		end
-		local ok, err = pcall(function()
-			for _, id in boss3Ids() do
-				local reference = ItemFactory.Create(id) -- Part-версия
-				local refPivots = creatureJoints(reference)
-				local parts, visible = stand(id)
-				ItemFactory.SetCreatureMeshes(id, parts)
-				check(ItemFactory.CreatureMeshCount(id) == visible, id .. ": меши не подставились")
-				local built = ItemFactory.Create(id)
-				local pivots, meshes = creatureJoints(built)
-				local blocks = 0
-				for _, d in built:GetChildren() do
-					if d:IsA("Part") then
-						blocks += 1
-					end
-				end
-				local joints, worst = 0, 0
-				for name, at in refPivots do
-					joints += 1
-					worst = math.max(worst, if pivots[name] then (pivots[name] - at).Magnitude else math.huge)
-				end
-				local meshCount = 0
-				for name, m in meshes do
-					meshCount += 1
-					local spec = CreatureRigs[id].Parts[name]
-					if not spec or (m.Size - spec.size).Magnitude > 1e-3 then
-						table.insert(problems, ("%s/%s: размер меша"):format(id, name))
-					end
-				end
-				if built.Size ~= reference.Size or meshCount ~= visible or blocks > 0 or worst > 1e-3 then
-					table.insert(
-						problems,
-						("%s: мешей %d из %d, блоков %d, суставов %d, сдвиг точки вращения %.4f"):format(
-							id,
-							meshCount,
-							visible,
-							blocks,
-							joints,
-							worst
-						)
-					)
-				end
-				reference:Destroy()
-				built:Destroy()
-				-- путь игрока: у короля → победа → в руках → постамент (музей строит экспонат заново) → доход → инвентарь
-				BossLootService.Handlers.FillWith(3, 1, id)
-				local uid, part = BossLootService.SlotItem(3, 1)
-				local p = part :: BasePart
-				local prompt = p and p:FindFirstChild("TakePrompt") :: ProximityPrompt?
-				if
-					not uid
-					or not prompt
-					or prompt.ActionText ~= "Catch"
-					or not p:FindFirstChildWhichIsA("MeshPart")
-				then
-					table.insert(problems, id .. ": у короля без мешей или без «Поймать»")
-					continue
-				end
-				if not (BossLootService.Reserve(3, 1, A) and BossLootService.Award(3, 1, A)) then
-					table.insert(problems, id .. ": победа не отдала в руки")
-					continue
-				end
-				near(A, plot.showcases[1])
-				task.wait(0.3) -- лимиты запросов игрока
-				MuseumService.Handlers.Display(A, plot, 1)
-				local entry = ItemRegistry.Get(uid :: string)
-				local shown = entry and entry.part
-				if
-					not entry
-					or entry.state ~= "Displayed"
-					or not shown
-					or not shown:FindFirstChildWhichIsA("MeshPart")
-				then
-					table.insert(problems, id .. ": на постаменте не меши")
-					if ItemRegistry.GetCarriedBy(A) == uid then
-						CarryService.LoseCarried(A, "уборка после проверки")
-					end
-					continue
-				end
-				local coins = DataService.GetData(A).coins
-				IncomeService.Handlers.Tick({ A })
-				if DataService.GetData(A).coins - coins ~= IncomeService.Of(id) then
-					table.insert(problems, id .. ": доход не как в каталоге")
-				end
-				task.wait(0.3)
-				InventoryService.Handlers.StoreDisplayed(A, plot, 1)
-				entry = ItemRegistry.Get(uid :: string)
-				if not entry or entry.state ~= "Stored" then
-					table.insert(problems, id .. ": с постамента не убрано в инвентарь")
-				end
-				ItemFactory.SetCreatureMeshes(id, nil)
-			end
-			-- часть мешей ещё не импортирована: эти части — меши, остальные — блоки Part-версии, суставы те же
-			local id = "CheeseDragon"
-			local reference = ItemFactory.Create(id)
-			local refPivots = creatureJoints(reference)
-			ItemFactory.SetCreatureMeshes(id, (stand(id, { Head = true, Body = true })))
-			local mixed = ItemFactory.Create(id)
-			local pivots, meshes = creatureJoints(mixed)
-			local worst = 0
-			for name, at in refPivots do
-				worst = math.max(worst, if pivots[name] then (pivots[name] - at).Magnitude else math.huge)
-			end
-			check(
-				meshes.Head and meshes.Body and meshes.Jaw == nil,
-				"смешанная сборка: не те части мешами"
-			)
-			check(
-				mixed:FindFirstChild("Jaw") ~= nil and worst <= 1e-3,
-				("смешанная сборка: сдвиг %.4f"):format(worst)
-			)
-			reference:Destroy()
-			mixed:Destroy()
-		end)
-		for _, id in boss3Ids() do
-			ItemFactory.SetCreatureMeshes(id, nil)
-		end
-		BossLootService.Handlers.Refresh()
-		if shifted then
-			TimeService.ResetClock()
-		end
-		check(ok, tostring(err))
-		check(#problems == 0, table.concat(problems, "; "))
-	end
-)
-
-test(
-	"Босс 4: меши частей вместо Part-версии — те же суставы, у Сфинкса, поимка, руки, постамент, доход (до импорта — заглушки)",
-	function(A)
-		-- До импорта мешей нет: подставляем MeshPart-заглушки с именами и габаритами частей D54 (как после импорта) —
-		-- проверяется, что сборка и механики с мешами те же, что с Part-версией (резерв).
-		local shifted = ensureDay()
-		local plot = plotOf(A)
-		local problems = {}
-		local function stand(id: string, only: { [string]: boolean }?): ({ [string]: MeshPart }, number)
-			local parts, n = {}, 0
-			for name, spec in CreatureRigs[id].Parts do
-				if not spec.hidden and (not only or only[name]) then
-					local m = Instance.new("MeshPart")
-					m.Size = spec.size
-					parts[name] = m
-					n += 1
-				end
-			end
-			return parts, n
-		end
-		local ok, err = pcall(function()
-			for _, id in boss4Ids() do
-				local reference = ItemFactory.Create(id) -- Part-версия
-				local refPivots = creatureJoints(reference)
-				local parts, visible = stand(id)
-				ItemFactory.SetCreatureMeshes(id, parts)
-				check(ItemFactory.CreatureMeshCount(id) == visible, id .. ": меши не подставились")
-				local built = ItemFactory.Create(id)
-				local pivots, meshes = creatureJoints(built)
-				local blocks = 0
-				for _, d in built:GetChildren() do
-					if d:IsA("Part") then
-						blocks += 1
-					end
-				end
-				local joints, worst = 0, 0
-				for name, at in refPivots do
-					joints += 1
-					worst = math.max(worst, if pivots[name] then (pivots[name] - at).Magnitude else math.huge)
-				end
-				local meshCount = 0
-				for name, m in meshes do
-					meshCount += 1
-					local spec = CreatureRigs[id].Parts[name]
-					if not spec or (m.Size - spec.size).Magnitude > 1e-3 then
-						table.insert(problems, ("%s/%s: размер меша"):format(id, name))
-					end
-				end
-				if built.Size ~= reference.Size or meshCount ~= visible or blocks > 0 or worst > 1e-3 then
-					table.insert(
-						problems,
-						("%s: мешей %d из %d, блоков %d, суставов %d, сдвиг точки вращения %.4f"):format(
-							id,
-							meshCount,
-							visible,
-							blocks,
-							joints,
-							worst
-						)
-					)
-				end
-				reference:Destroy()
-				built:Destroy()
-				-- путь игрока: у Сфинкса → победа → в руках → постамент (музей строит экспонат заново) → доход → инвентарь
-				BossLootService.Handlers.FillWith(4, 1, id)
-				local uid, part = BossLootService.SlotItem(4, 1)
-				local p = part :: BasePart
-				local prompt = p and p:FindFirstChild("TakePrompt") :: ProximityPrompt?
-				if
-					not uid
-					or not prompt
-					or prompt.ActionText ~= "Catch"
-					or not p:FindFirstChildWhichIsA("MeshPart")
-				then
-					table.insert(
-						problems,
-						id .. ": у Сфинкса без мешей или без «Поймать»"
-					)
-					continue
-				end
-				if not (BossLootService.Reserve(4, 1, A) and BossLootService.Award(4, 1, A)) then
-					table.insert(problems, id .. ": победа не отдала в руки")
-					continue
-				end
-				near(A, plot.showcases[1])
-				task.wait(0.3) -- лимиты запросов игрока
-				MuseumService.Handlers.Display(A, plot, 1)
-				local entry = ItemRegistry.Get(uid :: string)
-				local shown = entry and entry.part
-				if
-					not entry
-					or entry.state ~= "Displayed"
-					or not shown
-					or not shown:FindFirstChildWhichIsA("MeshPart")
-				then
-					table.insert(problems, id .. ": на постаменте не меши")
-					if ItemRegistry.GetCarriedBy(A) == uid then
-						CarryService.LoseCarried(A, "уборка после проверки")
-					end
-					continue
-				end
-				local coins = DataService.GetData(A).coins
-				IncomeService.Handlers.Tick({ A })
-				if DataService.GetData(A).coins - coins ~= IncomeService.Of(id) then
-					table.insert(problems, id .. ": доход не как в каталоге")
-				end
-				task.wait(0.3)
-				InventoryService.Handlers.StoreDisplayed(A, plot, 1)
-				entry = ItemRegistry.Get(uid :: string)
-				if not entry or entry.state ~= "Stored" then
-					table.insert(problems, id .. ": с постамента не убрано в инвентарь")
-				end
-				ItemFactory.SetCreatureMeshes(id, nil)
-			end
-			-- часть мешей ещё не импортирована: эти части — меши, остальные — блоки Part-версии, суставы те же
-			local id = "CanteenCamel" -- у верблюжонка есть Head, Body и Jaw
-			local reference = ItemFactory.Create(id)
-			local refPivots = creatureJoints(reference)
-			ItemFactory.SetCreatureMeshes(id, (stand(id, { Head = true, Body = true })))
-			local mixed = ItemFactory.Create(id)
-			local pivots, meshes = creatureJoints(mixed)
-			local worst = 0
-			for name, at in refPivots do
-				worst = math.max(worst, if pivots[name] then (pivots[name] - at).Magnitude else math.huge)
-			end
-			check(
-				meshes.Head and meshes.Body and meshes.Jaw == nil,
-				"смешанная сборка: не те части мешами"
-			)
-			check(
-				mixed:FindFirstChild("Jaw") ~= nil and worst <= 1e-3,
-				("смешанная сборка: сдвиг %.4f"):format(worst)
-			)
-			reference:Destroy()
-			mixed:Destroy()
-		end)
-		for _, id in boss4Ids() do
-			ItemFactory.SetCreatureMeshes(id, nil)
-		end
-		BossLootService.Handlers.Refresh()
-		if shifted then
-			TimeService.ResetClock()
-		end
-		check(ok, tostring(err))
-		check(#problems == 0, table.concat(problems, "; "))
-	end
-)
-
--- После ручного импорта двух FBX и scripts/boss4_bind_after_import.py: меши настоящие, загрузились, с картами D39.
--- До импорта (MeshId нет) — только сведения «ещё не импортированы», не ошибка: Part-версия — утверждённый резерв.
-test(
-	"Босс 4 после импорта: меши 30 существ и 27 частей Сфинкса загружены, с картами (до импорта — сведения)",
-	function(_A, _B, ctx)
+	"Босс 4 после импорта: меши 27 частей Сфинкса загружены, с картами",
+	function()
 		local sphinxOrder = (require(ReplicatedStorage.Shared.Config.Boss4SphinxRig) :: any).Order
-		local bound, expected, sphinxBound = 0, 0, 0
-		for _, id in boss4Ids() do
-			local parts = ItemModels.Creatures[id]
-			for name, spec in CreatureRigs[id].Parts do
-				if not spec.hidden then
-					expected += 1
-					bound += if parts and parts[name] then 1 else 0
-				end
-			end
-		end
-		for _, name in sphinxOrder do
-			sphinxBound += if BossModels[4].meshes[name] then 1 else 0
-		end
-		local counted = ("частей существ с MeshId %d из %d, частей Сфинкса %d из %d"):format(
-			bound,
-			expected,
-			sphinxBound,
-			#sphinxOrder
-		)
-		if bound == 0 and sphinxBound == 0 then
-			ctx.note("меши босса 4 ещё не импортированы: " .. counted)
-			return
-		end
-		check(
-			bound == expected and sphinxBound == #sphinxOrder,
-			"импорт привязан не полностью: " .. counted
-		)
 		local problems = {}
-		for _, id in boss4Ids() do
-			ItemFactory.SetCreatureMeshes(id, nil)
-			local visible = 0
-			for _, spec in CreatureRigs[id].Parts do
-				visible += if spec.hidden then 0 else 1
-			end
-			local built = ItemFactory.Create(id)
-			local _, meshes = creatureJoints(built)
-			local count, withMaps, blocks = 0, 0, 0
-			for _, m in meshes do
-				count += 1
-				withMaps += if m:FindFirstChildOfClass("SurfaceAppearance") then 1 else 0
-			end
-			for _, d in built:GetChildren() do
-				blocks += if d:IsA("Part") then 1 else 0
-			end
-			built:Destroy()
-			local loaded = ItemFactory.CreatureMeshCount(id)
-			if loaded ~= visible or count ~= visible or withMaps ~= visible or blocks > 0 then
-				table.insert(
-					problems,
-					("%s: загружено %d из %d, мешей %d, с картами %d, блоков %d"):format(
-						id,
-						loaded,
-						visible,
-						count,
-						withMaps,
-						blocks
-					)
-				)
-			end
-		end
 		local boss = BossService.Get(4) :: BossService.Boss
 		for _, name in sphinxOrder do
 			local part = boss.model:FindFirstChild(name)
@@ -6976,409 +5936,6 @@ test(
 			end
 		end
 		check(#problems == 0, table.concat(problems, "; "))
-	end
-)
-
--- ── D99: Кристальная черепаха вместо Часового голема (владелец 2026-12-10) ─────────────────────────────────────────
-
-test(
-	"D99: Кристальная черепаха — Epic Подземки (зона 12), Часовой голем — legacy, поимка броском",
-	function(A, _B)
-		ensureDay()
-		local turtle = "D99tCrystalTurtle"
-		check(ThrowRules.Biome(12) == 3 and ThrowRules.StageOf(12) == 4, "зона 12 — не Подземка IV")
-		local def = Items[turtle]
-		check(
-			def and def.boss == 3 and def.rarity == "Epic" and not def.legacy and not def.noDrop and def.income > 0,
-			"черепаха не выпадает как Epic Подземки"
-		)
-		check(Items.ClockGolem and Items.ClockGolem.legacy == true, "Часовой голем не legacy")
-		local inPool, golemInPool = false, false
-		for id, d in Items do
-			if d.boss == 3 and d.rarity == "Epic" and not d.legacy and not d.noDrop and d.income > 0 then
-				inPool = inPool or id == turtle
-				golemInPool = golemInPool or id == "ClockGolem"
-			end
-		end
-		check(
-			inPool and not golemInPool,
-			"пул Epic Подземки: черепаха есть, голема нет"
-		)
-		local ok, err = pcall(function()
-			onPad(A)
-			giveLovibums(A, 1, "Boom", 2)
-			throwRolls(0.99, 0, 0.9)
-			ThrowService.ForceItem = turtle -- только Studio: существо броска (зона приземления — по дальности)
-			local result = throwOnce(A, 1, "Boom", true)
-			check(
-				result.itemId == turtle and result.rarity == "Epic",
-				"поймана не черепаха: " .. tostring(result.itemId)
-			)
-			local uid = ItemRegistry.GetCarriedBy(A)
-			local entry = uid and ItemRegistry.Get(uid)
-			check(entry and entry.itemId == turtle, "черепаха не в руках")
-			check(entry.part ~= nil, "нет капсулы с черепахой")
-		end)
-		ThrowService.ForceItem = nil
-		throwCleanup()
-		if not ok then
-			error(err, 0)
-		end
-	end
-)
-
--- ── Монстры D78 (пилот П0: Автомат-пожиратель, Верблюжонок-фляга, Скорпион-лейка; Свалка, пачка 1 — 6 Common, D81) —
--- новые модели со своими клипами ──────────────────────────────────────────────────────────────────────────────────────
-
-test(
-	"Монстры D78 (пилот П0, Свалка, Барахолка): меши с картами без блоков, моторы = Order, размеры мешей = части, EyeCam вперёд, клипы и скорость опоры, низ на земле",
-	function(_A, _B, _ctx)
-		local problems = {}
-		local ids = {
-			"DevourerVending",
-			"CanteenCamel",
-			"CanScorpion",
-			-- Свалка, пачка 1 (D81)
-			"JunkTireTurtle",
-			"JunkCanCrab",
-			"JunkBucketHedgehog",
-			"JunkKettlePlatypus",
-			"JunkBootDachshund",
-			"JunkPotToad",
-			-- Барахолка, пачка 1 (D95): живые находки
-			"GoldenBanana",
-			"CursedTV",
-			"LivingCassette",
-			"CrystalHotDog",
-			"MonsterRadio",
-			"PocketSafe",
-			-- Барахолка, пачка 2 (D96)
-			"FairyMushroom",
-			"TrophyBurger",
-			"RoboDuck",
-			"MagicSoda",
-			"SewingMachine",
-			"BellowsCamera",
-			-- Барахолка, пачка 3 (D96): Rare
-			"MimicChest",
-			"PortalMirror",
-			"AllSeeingEye",
-			"RoyalDuck",
-			"MonsterFlower",
-			"FrameCrab",
-			-- Барахолка, пачка 4 (D96): 3 Rare + 3 Epic
-			"WorldInBottle",
-			"GoldenMic",
-			"GoldenGamepad",
-			"Samovar",
-			"SingingGramophone",
-			"PrizeMachine",
-			-- Барахолка, пачка 5 (D96): 3 Epic + 3 Legendary
-			"SnowGlobe",
-			"BlackCatIdol",
-			"NeonHeart",
-			"ChaosCrown",
-			"GoldenThrone",
-			"CrystalDino",
-			-- D99: шесть с разворотов владельца — в игре пока только черепаха (Подземка, вместо Часового голема)
-			"D99tCrystalTurtle",
-		}
-		for _, id in ids do
-			local rig = (CreatureRigs :: any)[id]
-			if not (rig and rig.Clips and rig.ClipSpeed and rig.EyeCam) then
-				table.insert(problems, id .. ": у скелета нет Clips, ClipSpeed или EyeCam")
-				continue
-			end
-			for _, clip in { "idle", "walk", "run", "struggle" } do
-				if not rig.Clips.Load(clip) then
-					table.insert(problems, id .. ": нет клипа " .. clip)
-				end
-			end
-			if not (rig.ClipSpeed.walk > 0 and rig.ClipSpeed.run > rig.ClipSpeed.walk) then
-				table.insert(problems, id .. ": скорость опоры шага и бега")
-			end
-			ItemFactory.SetCreatureMeshes(id, nil)
-			local built = ItemFactory.Create(id)
-			local motors, meshes, blocks, withMaps, eye = {}, 0, 0, 0, nil
-			local bottom = math.huge
-			for _, d in built:GetDescendants() do
-				if d:IsA("Motor6D") then
-					motors[d.Name] = true
-				elseif d:IsA("MeshPart") then
-					meshes += 1
-					withMaps += if d:FindFirstChildOfClass("SurfaceAppearance") then 1 else 0
-					-- размер самого ассета (MeshSize), а не Size: Size сборка ставит из скелета сама; оси те же (поворот
-					-- CreatureTurn — в CFrame)
-					local spec = rig.Parts[d.Name]
-					local ms = d.MeshSize
-					local gap = if spec
-						then math.max(
-							math.abs(ms.X - spec.size.X),
-							math.abs(ms.Y - spec.size.Y),
-							math.abs(ms.Z - spec.size.Z)
-						)
-						else math.huge
-					if gap > 0.01 * (if spec then spec.size.Magnitude else 1) then
-						table.insert(
-							problems,
-							("%s.%s: MeshSize %s ≠ часть %s"):format(
-								id,
-								d.Name,
-								tostring(ms),
-								tostring(spec and spec.size)
-							)
-						)
-					end
-					-- в покое меши повёрнуты только вокруг вертикали (CreatureTurn): низ — центр минус половина высоты
-					bottom = math.min(bottom, d.Position.Y - d.Size.Y / 2)
-				elseif d:IsA("Part") and d ~= built then
-					blocks += 1
-				elseif d:IsA("Attachment") and d.Name == "EyeCam" then
-					eye = d
-				end
-			end
-			local same = #rig.Order == meshes
-			for _, name in rig.Order do
-				same = same and motors[name] == true
-			end
-			if not same or withMaps ~= meshes or blocks > 0 then
-				table.insert(
-					problems,
-					("%s: частей %d, мешей %d, с картами %d, блоков %d, моторы = Order: %s"):format(
-						id,
-						#rig.Order,
-						meshes,
-						withMaps,
-						blocks,
-						tostring(same)
-					)
-				)
-			end
-			-- взгляд вперёд (лицо предмета — −Z корня) и вниз, глаза на части rig.EyeCam.part
-			local look = eye and built.CFrame:VectorToObjectSpace(eye.WorldCFrame.LookVector)
-			if not (eye and eye.Parent and eye.Parent.Name == rig.EyeCam.part and look.Z < -0.9 and look.Y < 0) then
-				table.insert(
-					problems,
-					id .. ": EyeCam не на месте или смотрит не вперёд-вниз"
-				)
-			end
-			local floor = built.Position.Y - built.Size.Y / 2
-			if math.abs(bottom - floor) > 0.05 then
-				table.insert(problems, ("%s: низ на %.3f от земли"):format(id, bottom - floor))
-			end
-			built:Destroy()
-		end
-		check(#problems == 0, table.concat(problems, "; "))
-	end
-)
-
--- ── Босс 4: отдельные тесты Сфинкса — занятость для второго игрока, бой, поражение, восстановление, повтор ──────────
--- A и B — серверные NPC-игроки (TestPlayer): проверяются правила сервера, а не игра двух настоящих клиентов.
-
-test(
-	"Сфинкс занят для второго (D74, после поимки боя нет): B не ловит, не дерётся и не забирает, пока A ловит, дерётся и Сфинкс идёт домой",
-	function(A, B)
-		local shifted = ensureDay()
-		check(waitBossHome(4), "Сфинкс не дома")
-		BossLootService.Handlers.Refresh()
-		local uidB = BossLootService.SlotItem(4, 3) :: string
-		check(uidB, "слот 3 Сфинкса пуст")
-		giveLovibums(A, 4, "Boom", 1)
-		giveLovibums(B, 4, "Boom", 1)
-		local function blocked(stage: string, word: string)
-			B:ClearSent()
-			check(not beginCatch(B, 4, 3), stage .. ": B начал поимку у занятого Сфинкса")
-			local said = table.concat(B:Notices(), "; ")
-			check(B:WasNotified(word), ("%s: B не сказали «%s» (%s)"):format(stage, word, said))
-			check(
-				BattleService.Handlers.Begin(B, 4, 3) == nil,
-				stage .. ": B начал бой с занятым Сфинксом"
-			)
-			BossLootService.Handlers.Take(B, 4, 3)
-			local untouched = BossLootService.SlotItem(4, 3) == uidB and ItemRegistry.GetCarriedBy(B) == nil
-			check(untouched, stage .. ": B забрал существо у занятого Сфинкса")
-			check(stockOf(B, 4, "Boom") == 1, stage .. ": у B списали Ловибум")
-			check(
-				not CatchService.IsCatching(B) and not BattleService.InBattle(B),
-				stage .. ": B в поимке или в бою"
-			)
-		end
-		-- 1) A ловит существо в слоте 1
-		CatchService.Handlers.SetRoll(0)
-		check(beginCatch(A, 4, 1), "поимка A не началась: " .. table.concat(A:Notices(), "; "))
-		blocked("поимка A", "Catch.BossBusy")
-		-- 2) A поймал — боя нет (D74): существо сразу в руках, Сфинкс свободен
-		throw(A, "Boom", true)
-		local caught = waitUntil(function()
-			return ItemRegistry.GetCarriedBy(A) ~= nil
-		end, CG.FlightTime + CG.CaptureTime + 3)
-		CatchService.Handlers.SetRoll(nil)
-		check(caught, "после поимки существо не в руках у A")
-		check(
-			not BattleService.InBattle(A) and not BattleService.Busy(4),
-			"после поимки начался бой"
-		)
-		check(BossLootService.IsOpen(4), "после поимки Сфинкс остался занят")
-		CarryService.LoseCarried(A, "уборка: дальше A проверяет занятость")
-		-- 4) Сфинкс дома — B ловит; теперь занят для A
-		check(waitBossHome(4), "Сфинкс не вернулся домой")
-		check(
-			beginCatch(B, 4, 3),
-			"Сфинкс дома, а B не может ловить: " .. table.concat(B:Notices(), "; ")
-		)
-		A:ClearSent()
-		check(BattleService.Handlers.Begin(A, 4, 1) == nil, "A начал бой, пока ловит B")
-		check(
-			not beginCatch(A, 4, 2),
-			"A начал вторую поимку у Сфинкса, пока ловит B"
-		)
-		CatchService.Handlers.Action(B, "Leave")
-		check(waitCatchEnd(B, 3), "«Уйти» не закончило поимку B")
-		check(stockOf(B, 4, "Boom") == 1, "«Уйти» без броска списало Ловибум B")
-		check(waitBossHome(4), "Сфинкс не дома после ухода B")
-		if shifted then
-			TimeService.ResetClock()
-		end
-	end
-)
-
-test(
-	"Сфинкс (D74): Ловибум ур. 4 → поимка при силе 0 → в руки без боя, Сфинкс дома и свободен",
-	function(A)
-		local shifted = ensureDay()
-		check(waitBossHome(4), "Сфинкс не дома")
-		BossLootService.Handlers.Refresh()
-		local boss = BossService.Get(4) :: BossService.Boss
-		local uid = BossLootService.SlotItem(4, 2) :: string
-		check(uid, "слот 2 Сфинкса пуст")
-		local part = (ItemRegistry.Get(uid) :: any).part :: BasePart
-		-- Ловибум другого уровня у Сфинкса не работает
-		giveLovibums(A, 3, "Mega", 1)
-		check(not beginCatch(A, 4, 2), "поимка у Сфинкса с Ловибумом уровня 3")
-		check(
-			A:WasNotified(Loc.Msg("Catch.NeedLevel", 4)),
-			"нет подсказки про Ловибум уровня 4"
-		)
-		check(stockOf(A, 3, "Mega") == 1, "Ловибум уровня 3 списан")
-		giveLovibums(A, 4, "Turbo", 1)
-		CatchService.Handlers.SetRoll(0)
-		check(beginCatch(A, 4, 2), "поимка не началась: " .. table.concat(A:Notices(), "; "))
-		throw(A, "Turbo", true)
-		local carried = waitUntil(function()
-			return ItemRegistry.GetCarriedBy(A) == uid
-		end, CG.FlightTime + CG.CaptureTime + 3)
-		CatchService.Handlers.SetRoll(nil)
-		check(carried, "после поимки существо не в руках")
-		check(
-			not BattleService.InBattle(A) and BattleService.Handlers.FightOf(A) == nil,
-			"после поимки начался бой"
-		)
-		check(
-			ItemRegistry.RarityOf(ItemRegistry.Get(uid) :: any)
-				== Rarities.Normalize(Items[(ItemRegistry.Get(uid) :: any).itemId].rarity),
-			"редкость особи предмета босса — не вида (D100)"
-		)
-		check(
-			part:GetAttribute("Home") == nil and part:GetAttribute("CatchMode") == nil,
-			"в руках — атрибуты Сфинкса"
-		)
-		check(BossLootService.SlotItem(4, 2) == nil, "слот не опустел до рассвета")
-		check(stockOf(A, 4, "Turbo") == 0, "Ловибум ур. 4 не списан")
-		check(waitBossHome(4), "Сфинкс не дома после поимки")
-		check(boss.model:GetAttribute("TargetUserId") == nil, "у Сфинкса осталась цель")
-		check(BossLootService.IsOpen(4) and not BattleService.Busy(4), "Сфинкс дома, но занят")
-		check(A:GetAttribute("InBattle") == nil and A:GetAttribute("BattleHP") == nil, "игрок в бою")
-		CarryService.LoseCarried(A, "уборка после теста")
-		if shifted then
-			TimeService.ResetClock()
-		end
-	end
-)
-
-test(
-	"Босс 3 (D74): Ловибум ур. 3 → поимка → в руки без боя → постамент → доход редкости особи → вход",
-	function(A, _B, ctx)
-		local shifted = ensureDay()
-		check(waitBossHome(3), "король не дома")
-		BossLootService.Handlers.Refresh()
-		local uid = BossLootService.SlotItem(3, 1) :: string
-		local itemId = ItemRegistry.Get(uid).itemId
-		-- Ловибум другого уровня у короля не работает
-		giveLovibums(A, 1, "Mega", 1)
-		check(not beginCatch(A, 3, 1), "поимка у короля с Ловибумом уровня 1")
-		check(
-			A:WasNotified(Loc.Msg("Catch.NeedLevel", 3)),
-			"нет подсказки про Ловибум уровня 3"
-		)
-		check(stockOf(A, 1, "Mega") == 1, "Ловибум уровня 1 списан")
-		giveLovibums(A, 3, "Boom", 2)
-		CatchService.Handlers.SetRoll(0)
-		check(beginCatch(A, 3, 1), "поимка не началась: " .. table.concat(A:Notices(), "; "))
-		throw(A, "Boom", true)
-		local carried = waitUntil(function()
-			return ItemRegistry.GetCarriedBy(A) == uid
-		end, CG.FlightTime + CG.CaptureTime + 3)
-		CatchService.Handlers.SetRoll(nil)
-		check(carried, "после поимки существо не в руках")
-		check(not BattleService.InBattle(A), "после поимки начался бой с королём")
-		check(stockOf(A, 3, "Boom") == 1, "Ловибум ур. 3 не списан")
-		check(
-			(ItemRegistry.Get(uid) :: any).rarity == nil,
-			"у предмета босса появилась своя редкость особи"
-		)
-		local pay = IncomeService.Of(itemId) -- D100: доход редкости особи (у предмета босса — вида)
-		check(ItemRegistry.GetCarriedBy(A) == uid, "после победы существо не в руках")
-		local part = (ItemRegistry.Get(uid) :: any).part
-		check(
-			part:GetAttribute("Home") == nil and part:GetAttribute("CatchMode") == nil,
-			"в руках — атрибуты босса"
-		)
-		check(BossLootService.SlotItem(3, 1) == nil, "слот не опустел до рассвета")
-		-- доставка: в серверной симуляции — переносом; путь ногами и время — проверка в Play
-		local plotA = plotOf(A)
-		near(A, plotA.showcases[1])
-		MuseumService.Handlers.Display(A, plotA, 1)
-		local entry = ItemRegistry.Get(uid)
-		check(entry.state == "Displayed" and entry.slot == 1, "существо не выставлено")
-		check(
-			entry.part:GetAttribute("Creature") == true and entry.part:GetAttribute("Slot") == 1,
-			"экспонат не существо"
-		)
-		local record = DataService.GetData(A).items[uid]
-		check(
-			record and record.id == itemId and record.boss == 3 and record.source == "boss" and record.floor == nil,
-			"запись в профиле неполная"
-		)
-		local coins = DataService.GetData(A).coins
-		IncomeService.Handlers.Tick({ A })
-		check(DataService.GetData(A).coins == coins + pay, "доход существа не начислен")
-		local userId = A.UserId
-		leave(A)
-		local again = TestPlayer.new("Тест_A_снова")
-		again.UserId = userId
-		ctx.track(again)
-		check(join(again), "A не вошёл снова")
-		entry = ItemRegistry.Get(uid)
-		check(
-			entry
-				and entry.state == "Displayed"
-				and entry.slot == 1
-				and entry.itemId == itemId
-				and ItemRegistry.RarityOf(entry) == Rarities.Normalize(Items[itemId].rarity),
-			"не восстановлено"
-		)
-		check(countUid(uid) == 1, "дубли существа после входа")
-		check(
-			entry.part:GetAttribute("Creature") == true,
-			"после входа экспонат собран не существом"
-		)
-		coins = DataService.GetData(again).coins
-		IncomeService.Handlers.Tick({ again })
-		check(DataService.GetData(again).coins == coins + pay, "после входа доход не идёт")
-		check(waitBossHome(3), "король не вернулся домой")
-		if shifted then
-			TimeService.ResetClock()
-		end
 	end
 )
 
@@ -7734,10 +6291,7 @@ test(
 			t and t.step == "Intro" and t.itemId and t.uid,
 			"нет записи обучения или существа"
 		)
-		check(
-			Items[t.itemId].boss == 1 and Items[t.itemId].rarity == "Common",
-			"учебное существо — не Common босса 1"
-		)
+		check(t.itemId == "Z1CanopyJackalope", "учебное существо — не Common босса 1")
 		check(S:GetAttribute("Tutorial") == "Intro", "нет атрибута Tutorial")
 		local uid, itemId = t.uid, t.itemId
 		local p = TutorialService.Handlers.Personal(S)
@@ -9699,66 +8253,6 @@ test(
 )
 
 test(
-	"Босс 5: 30 существ в коллекции, у Йети 4 на плитах площадки «Ледник», «Поймать», бродят не дальше плиты",
-	function()
-		local active = 0
-		for id, def in Items do
-			if def.boss == 5 and not def.legacy then
-				active += 1
-				check(def.kind == "Creature", id .. ": не существо")
-			end
-		end
-		check(active == 30, ("у босса 5 существ %d"):format(active))
-		BossLootService.Handlers.Refresh()
-		local arena = MapLayout.Arenas[5]
-		local frame = MapLayout.ZoneCFrame(5)
-		local radius = CreatureMotion.WanderRadius(5)
-		local now = workspace:GetServerTimeNow()
-		for slot = 1, 4 do
-			local uid, part = BossLootService.SlotItem(5, slot)
-			check(uid and part, ("слот %d пуст"):format(slot))
-			if not part then
-				continue
-			end
-			local def = Items[part:GetAttribute("ItemId") :: string]
-			check(
-				def and def.boss == 5 and not def.legacy,
-				("слот %d: не существо босса 5"):format(slot)
-			)
-			check(part:GetAttribute("Creature") == true, ("слот %d: не живое существо"):format(slot))
-			check(part:GetAttribute("Drop") == arena.top, ("слот %d: высота места"):format(slot))
-			local home = part:GetAttribute("Home")
-			local spot = typeof(home) == "CFrame" and frame:PointToObjectSpace(home.Position)
-			check(
-				spot and (Vector2.new(spot.X, spot.Z) - arena.slots[slot]).Magnitude < 0.01,
-				("слот %d: не на своей плите"):format(slot)
-			)
-			local prompt = part:FindFirstChild("TakePrompt") :: ProximityPrompt?
-			check(
-				prompt and prompt.ActionText == "Catch",
-				("слот %d: нет подсказки «Поймать»"):format(slot)
-			)
-			local params = {
-				seed = CreatureMotion.SeedOf(uid :: string),
-				radius = radius,
-				scale = CreatureMotion.ScaleOf(def.size),
-				mode = "Wander",
-				drop = arena.top,
-			}
-			local farthest = 0
-			for k = 0, 600 do
-				local pose = CreatureMotion.Pose(params, now + k * 0.37)
-				farthest = math.max(farthest, Vector3.new(pose.offset.X, 0, pose.offset.Z).Magnitude)
-			end
-			check(
-				farthest <= math.min(radius + 0.01, 2.6),
-				("слот %d: ушёл на %.2f ст. от места"):format(slot, farthest)
-			)
-		end
-	end
-)
-
-test(
 	"Босс 5: дальность удара до контура тела — 3.4 ст. от любой стороны в дальности, 3.6 — нет; в центре контура 0",
 	function()
 		local boss = BossService.Get(5) :: BossService.Boss
@@ -10068,7 +8562,7 @@ test(
 	end
 )
 
--- Новые монстры зон D107 в игре (D110; проба — Дискорог) ─────────────────────────────────────────────────────────────────
+-- Монстры зон D107 в игре (D110, D113) ─────────────────────────────────────────────────────────────────
 
 local ZONE_MONSTER = "Z1CanopyJackalope"
 local ZONE_MONSTERS = {
@@ -10197,16 +8691,6 @@ test(
 				part:Destroy()
 				check(ok, tostring(err))
 			end
-		end
-		-- прежние монстры: один размер и одно лицо на все редкости
-		for _, rarity in { "Common", "Legendary" } do
-			local old = ItemFactory.Create(TEST_ITEM, rarity)
-			local size = old.Size
-			old:Destroy()
-			check(
-				(size - Items[TEST_ITEM].size).Magnitude < 0.01,
-				"прежний вид сменил размер: " .. rarity
-			)
 		end
 	end
 )
@@ -10672,7 +9156,7 @@ test(
 )
 
 test(
-	"D112 крыша: отказ — не Легендарный, прежний Легендарный, поддельный uid, чужой, неверное место, из рук, ночь",
+	"D112 крыша: отказ — не Легендарный, поддельный uid, чужой, неверное место, из рук, ночь",
 	function(A, B, ctx)
 		ensureDay()
 		local plot = plotOf(A)
@@ -10702,21 +9186,6 @@ test(
 			)
 			refused(A, action .. " Обычного")
 		end
-		-- Легендарный прежнего вида стоит на постаменте, не на крыше
-		local old = "roof-old"
-		DataService.AddItem(A, old, {
-			id = TEST_ITEM,
-			mods = {},
-			place = "storage",
-			rot = 0,
-			acquiredAt = os.time(),
-			source = "map",
-			rarity = "Legendary",
-		})
-		ItemRegistry.Restore(old, TEST_ITEM, A.UserId, "storage", nil, nil, "Legendary")
-		table.insert(ctx.items, old)
-		InventoryService.Handlers.Action(A, "Display", old, one)
-		refused(A, "прежний вид")
 		-- Легендарный A: поддельные uid, чужой игрок, неверные места
 		local stag = "roof-stag"
 		DataService.AddItem(A, stag, {
@@ -11032,34 +9501,34 @@ test(
 )
 
 test(
-	"D110 проба не в игре: новый вид не выпадает (перебор всей коллекции зоны 1), доход особи — по редкости, а не по виду",
+	"D113 виды в игре: в каталоге только 18 видов зон, бросок в зоне 1 ловит каждый своей долей; доход особи — по редкости, а не по виду",
 	function(A)
 		ensureDay()
+		check(#ZONE_MONSTERS == 18, "видов " .. #ZONE_MONSTERS)
+		for id in Items do
+			check(table.find(ZONE_MONSTERS, id), "в каталоге лишний предмет: " .. id)
+		end
 		for _, kind in ZONE_MONSTERS do
 			local def = Items[kind]
 			local zone = tonumber(kind:match("^Z(%d+)")) :: number -- зона трассы: по четыре ступени на биом
 			check(
-				def.noDrop == true and def.stage == (zone - 1) % 4 + 1 and def.boss == (zone - 1) // 4 + 1,
+				not def.noDrop and def.stage == (zone - 1) % 4 + 1 and def.boss == (zone - 1) // 4 + 1,
 				"запись вида " .. kind
 			)
 		end
+		-- бросок на сервере: вид — по тому же розыгрышу долей, что ThrowRules.Pool (доли по зонам — check_throw_rules)
 		local ok, err = pcall(function()
-			local tries = 36 -- в коллекции Свалки 30 видов: каждый — хотя бы раз
-			giveLovibums(A, 1, "Boom", tries + 1)
-			local seen, kinds = {}, 0
-			for i = 1, tries do
+			giveLovibums(A, 1, "Boom", 12)
+			local at = 0
+			for _, item in ThrowRules.Pool(1) do
 				onPad(A)
-				throwRolls(0.1, (i - 0.5) / tries, 0.9)
+				throwRolls(0.1, at + item.weight / 2, 0.9)
+				at += item.weight
 				local id = throwOnce(A, 1, "Boom", false).itemId
-				check(not table.find(ZONE_MONSTERS, id), "новый вид выпал: " .. id)
-				if not seen[id] then
-					seen[id] = true
-					kinds += 1
-				end
+				check(id == item.id, ("зона 1: выпал %s, по доле — %s"):format(id, item.id))
 				ThrowService.Shown(A)
 				ThrowService.SellCarried(A)
 			end
-			check(kinds == 30, ("выпало видов %d из 30"):format(kinds))
 		end)
 		throwCleanup()
 		if not ok then
@@ -11071,6 +9540,78 @@ test(
 				"доход особи зависит от вида: " .. rarity
 			)
 		end
+	end
+)
+
+test(
+	"D113 профиль: предметы прежних видов пропускаются при входе — профиль грузится, новые экспонаты на месте, прежние записи не мешают",
+	function(_A, _B, ctx)
+		local OLD = { "JunkCanCrab", "PocketDragon", "D99tCrystalTurtle", "MagicMushroom", "Moai" }
+		local function record(id: string, place: string, slot: number?, rarity: string?): any
+			return {
+				id = id,
+				mods = {},
+				place = place,
+				slot = slot,
+				rot = 0,
+				acquiredAt = 1,
+				source = "map",
+				boss = 1,
+				rarity = rarity,
+			}
+		end
+		local C = TestPlayer.new("Тест_Прежний")
+		ctx.track(C)
+		check(join(C), "новый игрок не вошёл")
+		local data = DataService.GetData(C)
+		data.items["old-slot"] = record(OLD[1], "slot", 1)
+		data.items["old-roof"] = record(OLD[2], "slot", RoofSlots.Slot(1), "Legendary")
+		for i = 3, #OLD do
+			data.items["old-" .. i] = record(OLD[i], "storage")
+		end
+		data.items["new-slot"] = record("Z3BlossomKirin", "slot", 2, "Rare")
+		data.items["new-store"] = record("Z4MushroomToad", "storage", nil, "Common")
+		data.coins = 777
+		leave(C)
+		local userId = C.UserId
+		C = TestPlayer.new("Тест_Прежний_снова")
+		C.UserId = userId
+		ctx.track(C)
+		check(join(C), "профиль с прежними предметами не загрузился")
+		data = DataService.GetData(C)
+		check(data.coins == 777, "монеты " .. tostring(data.coins))
+		check(
+			ItemRegistry.Get("new-slot") and ItemRegistry.Get("new-slot").state == "Displayed",
+			"новый экспонат не на постаменте"
+		)
+		check(
+			ItemRegistry.Get("new-store") and ItemRegistry.Get("new-store").state == "Stored",
+			"новый предмет не в инвентаре"
+		)
+		for uid in data.items do
+			if string.sub(uid, 1, 4) == "old-" then
+				check(ItemRegistry.Get(uid) == nil, "прежний предмет в реестре: " .. uid)
+				check(countUid(uid) == 0, "прежний предмет в мире: " .. uid)
+			end
+		end
+		local plot = plotOf(C)
+		check(
+			not plot.showcases[1]:GetAttribute("Occupied"),
+			"место прежнего экспоната занято"
+		)
+		check(#plot.roofExhibits:GetChildren() == 0, "на крыше деталь прежнего вида")
+		IncomeService.Handlers.Refresh(C)
+		check(
+			C:GetAttribute("Income") == IncomeService.Of("Z3BlossomKirin", "Rare"),
+			"доход — только нового экспоната: " .. tostring(C:GetAttribute("Income"))
+		)
+		-- место свободно: новый монстр встаёт туда, где стоял прежний
+		settle()
+		InventoryService.Handlers.Action(C, "Display", "new-store", 1)
+		check(
+			ItemRegistry.Get("new-store").state == "Displayed",
+			"место прежнего экспоната не освободилось"
+		)
 	end
 )
 
