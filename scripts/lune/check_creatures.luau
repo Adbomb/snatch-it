@@ -55,7 +55,10 @@ for id in PENDING do
 end
 for _, name in fs.readDir("src/server/Looks") do
 	local id = name:gsub("%.model%.json$", ""):gsub("_gold$", ""):gsub("_Gold$", ""):gsub("Stern$", "")
-	check(id:match("^Boss%d") ~= nil or Items[id] ~= nil or PENDING[id] == true, name .. ": карты без строки каталога")
+	check(
+		id:match("^Boss%d") ~= nil or Items[id] ~= nil or PENDING[id] == true,
+		name .. ": карты без строки каталога"
+	)
 end
 for _, id in ids do
 	local def, rig = Items[id], CreatureRigs[id]
