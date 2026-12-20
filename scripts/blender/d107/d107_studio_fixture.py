@@ -8,7 +8,8 @@ python scripts/blender/d107/d107_studio_fixture.py --clean. Удаляются �
 Rojo 7.7.1 падает на удалении папки в src, и плагин Studio отключается (2026-12-18, дважды; BUGS.md).
 Запуск: python scripts/blender/d107/d107_studio_fixture.py [--size 1024] <ID> [<ID> …]
   <ID>:gold — золотая карта; draft:<slug>:<kind|stern> — модель до запекания (цвета без колец и теней);
-  paint:<slug>:<kind|stern> — то же с пробной краской: рисунок и тени запекаются во временную папку, assets не трогает.
+  paint:<slug>:<kind|stern>[:<вариант>] — то же с пробной краской: рисунок и тени запекаются во временную папку, assets
+  не трогает; вариант уходит скрипту вида в D107_VARIANT (у волка light — шерсть светлее).
 Зависит от: Blender (d107_render.BLENDER), Pillow.
 """
 
@@ -134,15 +135,16 @@ def main():
     for name in args:
         paint = name.startswith("paint:")
         draft = paint or name.startswith("draft:")
-        slug, mood = (name.split(":")[1:] + ["kind"])[:2] if draft else ("", "")
+        parts = name.split(":")[1:] if draft else ["", ""]
+        slug, mood, variant = parts[0], (parts + ["kind"])[1], "".join(parts[2:])
         uid, _, gold = name.partition(":")
-        folder = os.path.join(OUT, "D107_" + (f"{slug}_{mood}" if draft else name.replace(":", "_")))
+        folder = os.path.join(OUT, "D107_" + (f"{slug}_{mood}" + (f"_{variant}" if variant else "") if draft else name.replace(":", "_")))
         os.makedirs(folder, exist_ok=True)
         with tempfile.TemporaryDirectory() as tmpdir:  # не в src: Rojo следит за каждым файлом
             tmp = os.path.join(tmpdir, "mesh.json")
             subprocess.run([R.BLENDER, "--background", "--factory-startup", "--python", os.path.abspath(__file__), "--",
                             "paint" if paint else "draft" if draft else "baked", slug or uid, tmp],
-                           check=True, stdout=subprocess.DEVNULL, timeout=600, env=dict(os.environ, D107_MOOD=mood or "kind"))
+                           check=True, stdout=subprocess.DEVNULL, timeout=600, env=dict(os.environ, D107_MOOD=mood or "kind", D107_VARIANT=variant))
             with open(tmp, encoding="utf-8") as f:
                 m = json.load(f)
             if paint:

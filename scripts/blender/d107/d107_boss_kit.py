@@ -33,7 +33,7 @@ from z3_kirin_boss import SIDES, hull, loose_parts  # noqa: E402,F401
 
 STERN = os.environ.get("D107_MOOD", "kind") == "stern"
 BUDGET = 6500
-CFG = {"K": 0.012, "CY": 0.0, "GROUND": 0.0}
+CFG = {"K": 0.012, "CY": 0.0, "GROUND": 0.0, "YK": 1.0}  # YK — растяжка вдоль тела
 
 
 def drop_inner(obj, a, step=0.08, kmax=24):
@@ -96,7 +96,7 @@ def px(v):
 
 
 def V(x, y, z):
-    return Vector((x, y - CFG["CY"], CFG["GROUND"] - z)) * CFG["K"]
+    return Vector((x, (y - CFG["CY"]) * CFG["YK"], CFG["GROUND"] - z)) * CFG["K"]
 
 
 def H(a, key, pts, s=1, bevel=0.0):
