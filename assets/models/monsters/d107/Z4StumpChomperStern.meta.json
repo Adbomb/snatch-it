@@ -1,0 +1,45 @@
+{
+ "id": "Z4StumpChomperStern",
+ "slug": "z4_stump_boss",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6411,
+ "budget": 6500,
+ "scale": 1.08336,
+ "height": 5.0,
+ "size_blender": [
+  4.647,
+  3.413,
+  4.615
+ ],
+ "uv": {
+  "uv_fill": 0.529,
+  "texels_per_stud": 49.41
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "ShroomL",
+  "ShroomR",
+  "UpperFL",
+  "UpperFR",
+  "ThighBL",
+  "ThighBR",
+  "LowerFL",
+  "LowerFR",
+  "FootBL",
+  "FootBR",
+  "HandL",
+  "HandR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}
