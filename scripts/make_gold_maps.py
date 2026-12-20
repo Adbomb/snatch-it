@@ -81,6 +81,8 @@ def make(name, info):
         order = np.sort(flat)
         rank = np.searchsorted(order, lum) / max(1, order.size)
         stretch = 0.22 + 0.68 * (0.5 * stretch + 0.5 * rank)
+        # lift — поправка вида: сколько ступеней лестницы прибавить, если золото темнее остальных
+        stretch = np.clip(stretch + info.get("lift", 0), 0, 0.97)
     out = gold(stretch)
     if info["emis"]:
         emis = np.asarray(Image.open(info["emis"]).convert("L").resize(src.size), np.float32) / 255.0

@@ -1,0 +1,48 @@
+{
+ "id": "Z4SporeWolfStern",
+ "slug": "z4_wolf_boss",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6490,
+ "budget": 6500,
+ "scale": 1.07601,
+ "height": 5.0,
+ "size_blender": [
+  3.524,
+  7.301,
+  4.647
+ ],
+ "uv": {
+  "uv_fill": 0.53,
+  "texels_per_stud": 47.527
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Mane",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "TailCap",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

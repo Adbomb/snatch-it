@@ -1,0 +1,569 @@
+{
+ "id": "Z4SporeWolf",
+ "name_ru": "Волк-споровик",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z4_wolf_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Mane",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "TailCap",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.4339,
+    -0.5149
+   ],
+   "center": [
+    0.0,
+    -0.1038,
+    0.1665
+   ],
+   "size": [
+    2.394,
+    2.5292,
+    4.2803
+   ],
+   "role": "body",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z4SporeWolf_Body"
+  },
+  "Mane": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.0268,
+    0.0686
+   ],
+   "center": [
+    0.0,
+    0.7517,
+    0.025
+   ],
+   "size": [
+    3.2442,
+    2.4431,
+    2.9475
+   ],
+   "role": "sway",
+   "pivot_from": "z4_wolf_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z4SporeWolf_Mane"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.9644,
+    1.5103
+   ],
+   "center": [
+    0.0,
+    0.2044,
+    0.8196
+   ],
+   "size": [
+    2.7512,
+    2.4682,
+    2.363
+   ],
+   "role": "head",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z4SporeWolf_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.0659,
+    2.4339,
+    0.3432
+   ],
+   "center": [
+    0.0629,
+    -0.2418,
+    0.0344
+   ],
+   "size": [
+    0.9631,
+    1.6382,
+    1.3043
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4SporeWolf_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.7995,
+    2.3091,
+    -1.8192
+   ],
+   "center": [
+    0.1104,
+    -0.2184,
+    -0.0344
+   ],
+   "size": [
+    0.9061,
+    1.4978,
+    1.2013
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4SporeWolf_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0659,
+    2.4339,
+    0.3432
+   ],
+   "center": [
+    -0.0629,
+    -0.2418,
+    0.0344
+   ],
+   "size": [
+    0.9631,
+    1.6382,
+    1.3043
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4SporeWolf_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7995,
+    2.3091,
+    -1.8192
+   ],
+   "center": [
+    -0.1104,
+    -0.2184,
+    -0.0344
+   ],
+   "size": [
+    0.9061,
+    1.4978,
+    1.2013
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z4SporeWolf_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.6212,
+    -2.2311
+   ],
+   "center": [
+    0.0,
+    0.1495,
+    -0.8095
+   ],
+   "size": [
+    0.5664,
+    1.0638,
+    2.0347
+   ],
+   "role": "tail",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z4SporeWolf_Tail"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.2944,
+    1.4978,
+    0.2059
+   ],
+   "center": [
+    0.1071,
+    -0.5337,
+    0.1916
+   ],
+   "size": [
+    0.8844,
+    1.4419,
+    1.7729
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4SporeWolf_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.8375,
+    1.4666,
+    -2.1968
+   ],
+   "center": [
+    0.0615,
+    -0.3511,
+    -0.2216
+   ],
+   "size": [
+    0.793,
+    1.3262,
+    1.1983
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4SporeWolf_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.2944,
+    1.4978,
+    0.2059
+   ],
+   "center": [
+    -0.1071,
+    -0.5337,
+    0.1916
+   ],
+   "size": [
+    0.8844,
+    1.4419,
+    1.7729
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4SporeWolf_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.8375,
+    1.4666,
+    -2.1968
+   ],
+   "center": [
+    -0.0615,
+    -0.3511,
+    -0.2216
+   ],
+   "size": [
+    0.793,
+    1.3262,
+    1.1983
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z4SporeWolf_ShinBR",
+   "bend": "forward"
+  },
+  "TailCap": {
+   "parent": "Tail",
+   "pivot": [
+    0.0,
+    3.1516,
+    -3.8272
+   ],
+   "center": [
+    0.0,
+    0.3861,
+    0.0173
+   ],
+   "size": [
+    0.7496,
+    1.1232,
+    1.07
+   ],
+   "role": "sway",
+   "pivot_from": "z4_wolf_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z4SporeWolf_TailCap"
+  },
+  "FootFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.3705,
+    0.5929,
+    0.9268
+   ],
+   "center": [
+    0.079,
+    -0.2574,
+    0.2745
+   ],
+   "size": [
+    0.8928,
+    0.6709,
+    1.4417
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z4SporeWolf_FootFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.8566,
+    0.5929,
+    -2.643
+   ],
+   "center": [
+    0.0314,
+    -0.312,
+    0.3003
+   ],
+   "size": [
+    0.7214,
+    0.5617,
+    1.1842
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z4SporeWolf_FootBL"
+  },
+  "FootFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.3705,
+    0.5929,
+    0.9268
+   ],
+   "center": [
+    -0.079,
+    -0.2574,
+    0.2745
+   ],
+   "size": [
+    0.8928,
+    0.6709,
+    1.4417
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z4SporeWolf_FootFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.8566,
+    0.5929,
+    -2.643
+   ],
+   "center": [
+    -0.0314,
+    -0.312,
+    0.3003
+   ],
+   "size": [
+    0.7214,
+    0.5617,
+    1.1842
+   ],
+   "role": "leg",
+   "pivot_from": "z4_wolf_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z4SporeWolf_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6298,
+  "by_part": {
+   "Body": 855,
+   "Mane": 1809,
+   "Head": 1273,
+   "UpperFL": 166,
+   "ThighBL": 156,
+   "UpperFR": 169,
+   "ThighBR": 156,
+   "Tail": 126,
+   "LowerFL": 184,
+   "ShinBL": 124,
+   "LowerFR": 184,
+   "ShinBR": 124,
+   "TailCap": 268,
+   "FootFL": 177,
+   "FootBL": 175,
+   "FootFR": 177,
+   "FootBR": 175
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z4SporeWolf_color.png",
+  "normal": "textures/monsters/d107/Z4SporeWolf_normal.png",
+  "rough": "textures/monsters/d107/Z4SporeWolf_rough.png",
+  "metal": "textures/monsters/d107/Z4SporeWolf_metal.png",
+  "emis": "textures/monsters/d107/Z4SporeWolf_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.0112,
+   2.6258
+  ],
+  "offset": [
+   0.0,
+   0.0468,
+   1.1156
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}

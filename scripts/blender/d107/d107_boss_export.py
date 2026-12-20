@@ -304,6 +304,8 @@ def make_fill(uid):
 
 
 SHINE = {"Z2CactusHippo", "Z2SolarScarab", "Z9CandleWaxBeast", "Z1CanopyJackalope"}  # песочный, жёлтый или оранжевый вид: золото светлее и с бликами (CREATURE_QUALITY)
+# Золото темнее остальных больше чем на 10 %: сколько ступеней лестницы прибавить (замер — средняя яркость карты, 2026-12-20)
+LIFT = {"Z4StumpChomper": 0.04, "Z4SporeWolf": 0.04}
 
 
 def make_gold(uid):
@@ -316,7 +318,7 @@ def make_gold(uid):
     M.BALANCE = True  # рецепт v5: у светлых тел масса — в середине золотой лестницы, а не в сливках
 
     path, mean = M.make(uid, {"src": os.path.join(TEXDIR, f"{uid}_color.png"),
-                              "emis": os.path.join(GOLD, f"{uid}_keep.png"), "size": None})
+                              "emis": os.path.join(GOLD, f"{uid}_keep.png"), "size": None, "lift": LIFT.get(uid.removesuffix("Stern"), 0)})
     print("GOLD", uid, os.path.relpath(path, ROOT), "яркость %.2f" % mean)
 
 
