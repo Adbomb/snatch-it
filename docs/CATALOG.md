@@ -280,6 +280,8 @@ Rare 1 130 (1 010–1 250), Epic 4 620 (4 100–5 200), Legendary 13 860 (12 700
 | Pagoda Ceratops | Z3PagodaCeratops | 1 | 3 | 13.7 | да |
 | Bonsai Crab | Z3BonsaiCrab | 1 | 3 | 13.7 | да |
 | Mushroom Toad | Z4MushroomToad | 1 | 4 | 13.7 | да |
+| Stump Chomper | Z4StumpChomper | 1 | 4 | 13.7 | нет |
+| Spore Wolf | Z4SporeWolf | 1 | 4 | 13.7 | нет |
 | Solar Scarab | Z2SolarScarab | 1 | 2 | 13.7 | да |
 | Cloud Stag | Z7CloudStag | 2 | 3 | 37.6 | да |
 | Cloud Whale | Z8CloudWhale | 2 | 4 | 37.6 | да |

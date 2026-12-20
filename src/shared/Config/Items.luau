@@ -66,6 +66,10 @@ creature107("Z3BlossomKirin", 1, 3, "Blossom Kirin", 13.7, "1F9C74", V(2.629, 5,
 creature107("Z3PagodaCeratops", 1, 3, "Pagoda Ceratops", 13.7, "9E6843", V(3.363, 5, 6.453))
 creature107("Z3BonsaiCrab", 1, 3, "Bonsai Crab", 13.7, "FA6792", V(4.94, 5, 4.899))
 creature107("Z4MushroomToad", 1, 4, "Mushroom Toad", 13.7, "2F6488", V(4.433, 5, 4.556))
+creature107("Z4StumpChomper", 1, 4, "Stump Chomper", 13.7, "5E402D", V(5.035, 5, 3.696))
+Items.Z4StumpChomper.noDrop = true
+creature107("Z4SporeWolf", 1, 4, "Spore Wolf", 13.7, "3A4C6C", V(3.792, 5, 7.856))
+Items.Z4SporeWolf.noDrop = true
 creature107("Z2SolarScarab", 1, 2, "Solar Scarab", 13.7, "1B2156", V(4.963, 5, 5.484))
 creature107("Z7CloudStag", 2, 3, "Cloud Stag", 37.6, "C4AEFA", V(2.97, 5, 3.975))
 creature107("Z8CloudWhale", 2, 4, "Cloud Whale", 37.6, "5A97AE", V(4.63, 5, 6.922))

@@ -14,7 +14,6 @@ local Env = require("./env")
 
 local CreatureAnim = Env.Require("ReplicatedStorage.Shared.CreatureAnim")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
-local DevMonsters = Env.Require("ReplicatedStorage.Shared.Config.DevMonsters")
 local ItemFactory = Env.Require("ServerScriptService.Server.Util.ItemFactory")
 local ItemModels = Env.Require("ReplicatedStorage.Shared.Config.ItemModels")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
@@ -36,7 +35,10 @@ for id in Items do
 	table.insert(ids, id)
 end
 table.sort(ids)
-check(#ids == 18, ("в каталоге 18 видов D107 (%d)"):format(#ids))
+check(#ids == 20, ("в каталоге 20 видов D107 (%d)"):format(#ids))
+-- В каталоге, но пока не выпадают (Config/Items noDrop): пень и волк зоны 4 ждут включения в поимку. Вид включён — убрать
+-- отсюда: за этим следит проверка.
+local NO_DROP = { Z4StumpChomper = true, Z4SporeWolf = true }
 for id in CreatureRigs do
 	check(Items[id] ~= nil, id .. ": скелет без строки каталога")
 end
@@ -46,25 +48,19 @@ end
 for _, name in fs.readDir("src/shared/Config/MonsterClips") do
 	check(Items[name] ~= nil, name .. ": клипы без строки каталога")
 end
--- Загружены, но ещё не в каталоге: только проверочная площадка DevMonsters (зона 4, 2026-12-20, ждут «ок» на жесты).
--- Вид получил строку Items — убрать отсюда: за этим следит проверка.
-local PENDING = { Z4StumpChomper = true, Z4SporeWolf = true }
-for id in PENDING do
-	check(DevMonsters.Rigs[id] ~= nil, id .. ": ждёт каталога, но нет в DevMonsters")
-	check(Items[id] == nil, id .. ": уже в каталоге — убрать из PENDING")
-end
 for _, name in fs.readDir("src/server/Looks") do
 	local id = name:gsub("%.model%.json$", ""):gsub("_gold$", ""):gsub("_Gold$", ""):gsub("Stern$", "")
-	check(
-		id:match("^Boss%d") ~= nil or Items[id] ~= nil or PENDING[id] == true,
-		name .. ": карты без строки каталога"
-	)
+	check(id:match("^Boss%d") ~= nil or Items[id] ~= nil, name .. ": карты без строки каталога")
 end
 for _, id in ids do
 	local def, rig = Items[id], CreatureRigs[id]
 	check(
-		def.kind == "Creature" and def.stage ~= nil and def.income > 0 and not def.noDrop,
-		id .. ": вид зоны, выпадает, приносит доход"
+		def.kind == "Creature" and def.stage ~= nil and def.income > 0,
+		id .. ": вид зоны, приносит доход"
+	)
+	check(
+		(def.noDrop == true) == (NO_DROP[id] == true),
+		id .. ": выпадает или ждёт включения — как в списке NO_DROP"
 	)
 	check(rig ~= nil and rig.Clips ~= nil, id .. ": есть скелет с клипами")
 	if not rig then

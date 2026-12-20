@@ -8578,6 +8578,8 @@ local ZONE_MONSTERS = {
 	"Z3PagodaCeratops",
 	"Z3BonsaiCrab",
 	"Z4MushroomToad",
+	"Z4StumpChomper",
+	"Z4SporeWolf",
 	"Z2SolarScarab",
 	"Z7CloudStag",
 	"Z8CloudWhale",
@@ -8585,6 +8587,8 @@ local ZONE_MONSTERS = {
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
 }
+-- В каталоге, но пока не выпадают (noDrop): включаются в поимку отдельным шагом.
+local WAITING = { Z4StumpChomper = true, Z4SporeWolf = true }
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -9501,10 +9505,10 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 18 видов зон, бросок в зоне 1 ловит каждый своей долей; доход особи — по редкости, а не по виду",
+	"D113 виды в игре: в каталоге только 20 видов зон, пень и волк пока не выпадают, бросок в зоне 1 ловит каждый своей долей; доход особи — по редкости, а не по виду",
 	function(A)
 		ensureDay()
-		check(#ZONE_MONSTERS == 18, "видов " .. #ZONE_MONSTERS)
+		check(#ZONE_MONSTERS == 20, "видов " .. #ZONE_MONSTERS)
 		for id in Items do
 			check(table.find(ZONE_MONSTERS, id), "в каталоге лишний предмет: " .. id)
 		end
@@ -9512,9 +9516,19 @@ test(
 			local def = Items[kind]
 			local zone = tonumber(kind:match("^Z(%d+)")) :: number -- зона трассы: по четыре ступени на биом
 			check(
-				not def.noDrop and def.stage == (zone - 1) % 4 + 1 and def.boss == (zone - 1) // 4 + 1,
+				(def.noDrop == true) == (WAITING[kind] == true)
+					and def.stage == (zone - 1) % 4 + 1
+					and def.boss == (zone - 1) // 4 + 1,
 				"запись вида " .. kind
 			)
+		end
+		for zone = 1, ThrowRules.Zones do
+			for _, item in ThrowRules.Pool(zone) do
+				check(
+					not WAITING[item.id],
+					("зона %d: выпадает ждущий вид %s"):format(zone, item.id)
+				)
+			end
 		end
 		-- бросок на сервере: вид — по тому же розыгрышу долей, что ThrowRules.Pool (доли по зонам — check_throw_rules)
 		local ok, err = pcall(function()

@@ -32,6 +32,7 @@ def v3(v):
 BEGIN107 = "-- D107: новые монстры зон (сгенерировано scripts/creature_rigs_to_luau.py — руками не править)"
 END107 = "-- D107: конец списка"
 STERN_GAP = 0.1  # стада: на столько габарит части сурового лица D107 может отличаться от спокойного (поле stern)
+STERN_GAPS = {("Z4SporeWolf", "Head"): 0.36}  # у сурового волка пасть открыта: голова на 0.33 выше, челюсть — её часть
 MONSTERS = os.path.join(REPO, "assets", "models", "monsters")
 MONSTER_SETS = ("d107",)  # наборы монстров в игре (прежние — D113 — остались исходниками в assets)
 # Скорпион-лейка: в модели (rig.json, меши) левая сторона — −X, в клипах — +X. Имена скелета — как в клипах, а деталь
@@ -186,7 +187,7 @@ def d107_collection(lines, items_text):
                     continue
                 gap = 9.0 if isinstance(a, str) or b is None else max(abs(x - y) for x, y in zip(a, b))
                 far[key] = gap
-                if gap > (STERN_GAP if key in ("center", "size") else 0.01):
+                if gap > (STERN_GAPS.get((item_id, n), STERN_GAP) if key in ("center", "size") else 0.01):
                     raise SystemExit(f"{item_id}.{n}: у сурового лица другой {key}: {a} и {b}")
             if max(far.values(), default=0.0) > 0.001:  # брови сурового лица шире: у части свой габарит меша
                 k = max(i for i, line in enumerate(lines) if line.startswith(f"\t\t\t{n} = {{ "))
