@@ -4,6 +4,8 @@
 --      все; у разных особей — не в такт;
 --   2) живинки вида: 2–3, части есть в скелете, корпус и ноги не трогают, начинаются и кончаются в позе покоя, рывок за
 --      кадр 60 к/с не больше JUMP°;
+--      глаз закрыт полностью не дольше SHUT с (D114 п. 12): и в живинке, и вместе с морганием; в руках — сопротивление и
+--      дыхание поверх него;
 --   3) веки (rig.Lids): меши обоих лиц, размеры = <ID>_Lids.json, ≤ 50 треугольников на лицо (у всех век вместе); сборка
 --      ItemFactory: сустав сходится, у открытого глаза веко прозрачно, закрытое — на месте, slide своего лица;
 --   4) дыхание: у вида с живостью корпус в покое поднимается на 1–2 % роста, цикл 2.5–4 с; стопы не скользят (≤ SLIP) и
@@ -18,6 +20,7 @@ local Env = require("./env")
 local CFrame, Vector3, Instance = Env.roblox.CFrame, Env.roblox.Vector3, Env.roblox.Instance
 
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
+local CreatureAnim = Env.Require("ReplicatedStorage.Shared.CreatureAnim")
 local CreatureLife = Env.Require("ReplicatedStorage.Shared.CreatureLife")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
 local ItemFactory = Env.Require("ServerScriptService.Server.Util.ItemFactory")
@@ -26,6 +29,7 @@ local L = Env.Require("ReplicatedStorage.Shared.Config.GameConfig").MonsterLife
 local MonsterLife = Env.Require("ReplicatedStorage.Shared.Config.MonsterLife")
 
 local LID_TRIS = 50
+local SHUT = 0.3 -- с: дольше глаз полностью закрыт только во сне или в прописанном жесте
 local JUMP = 9 -- градусов за 1/60 с
 local SLIP, SINK = 0.03, 0.01 -- стада при росте 5
 
@@ -144,6 +148,60 @@ for id, moves in MonsterLife do
 		check(
 			ok and jump <= JUMP,
 			("%s: %.1f с, %s; за кадр до %.1f°"):format(m.Name, m.Time, table.concat(names, ", "), jump)
+		)
+	end
+
+	-- глаза: самое долгое полное закрытие, моргание и живинки вместе (как их складывает игра), 20 минут × 3 особи
+	local longest, squint = 0, false
+	for _, m in moves do
+		for u = 0, m.Time, 1 / 240 do
+			squint = squint or math.abs(CreatureLife.Pose(m, u, 1, {}) - 0.5) < 0.01
+		end
+	end
+	for _, seed in { 11, 4242, 987654 } do
+		local life = CreatureLife.New(id, rig, seed)
+		local lid = { Transparency = 1 }
+		local motor = { Transform = CFrame.identity }
+		life.lids.LidL = { motor = motor, part = lid, slide = Vector3.new(0, 1, 0) }
+		local run = 0
+		for f = 0, 1200 * 60 do
+			CreatureLife.Step(life, 1734790000 + f / 60, 1 / 60, true, true, {}, 1)
+			run = if lid.Transparency == 0 and motor.Transform.Position.Y < 0.05 then run + 1 / 60 else 0
+			longest = math.max(longest, run)
+		end
+	end
+	check(
+		longest > 0.05 and longest <= SHUT,
+		("глаз закрыт полностью не дольше %.2f с"):format(longest)
+	)
+	check(squint, "при отряхивании — прищур: веко до половины глаза")
+
+	-- в руках: сопротивление как у остальных видов, поверх — дыхание
+	do
+		local gait = CreatureAnim.NewGait(7)
+		local plain, out = {}, {}
+		local lo, hi, turn = math.huge, -math.huge, 0
+		for _ = 1, 240 do
+			CreatureAnim.StepGait(gait, rig, "Held", false, 0, 1 / 60)
+			CreatureAnim.Transforms(rig, 7, 0, "Held", false, out, gait)
+			for name, cf in out do
+				plain[name] = cf
+			end
+			CreatureAnim.Breathe(rig, gait, out)
+			if gait.weight.struggle >= 1 then
+				local add = (plain.Body:Inverse() * out.Body).Position.Y
+				lo, hi = math.min(lo, add), math.max(hi, add)
+				local _, ang = out.Head:ToAxisAngle()
+				turn = math.max(turn, math.deg(math.abs(ang)))
+			end
+		end
+		local rise = (hi - lo) / rig.Size.Y
+		check(
+			turn > 5 and rise >= 0.01 and rise <= 0.02,
+			("в руках: вырывается (голова до %.0f°), дыхание поверх %.2f %% роста"):format(
+				turn,
+				rise * 100
+			)
 		)
 	end
 

@@ -67,6 +67,19 @@ function CreatureLife.Move(itemId: string, seed: number, t: number): (Moves.Move
 	return move, u
 end
 
+-- Насколько закрыты глаза живинкой в момент u: по ключам Eyes { время, 0…1 }.
+local function eyesAt(keys: { Moves.Key }, u: number): number
+	local a = keys[1]
+	for i = 2, #keys do
+		local b = keys[i]
+		if u < b[1] then
+			return a[2] + (b[2] - a[2]) * smooth((u - a[1]) / (b[1] - a[1]))
+		end
+		a = b
+	end
+	return a[2]
+end
+
 -- Поворот части по ключам дорожки в момент u (радианы).
 local function track(keys: { Moves.Key }, u: number): (number, number, number)
 	local a = keys[1]
@@ -93,12 +106,7 @@ function CreatureLife.Pose(move: Moves.Move, u: number, weight: number, out: { [
 		local x, y, z = track(keys, u)
 		out[name] = (out[name] or CFrame.identity) * CFrame.Angles(x * weight, y * weight, z * weight)
 	end
-	local eyes = move.Eyes
-	if not eyes then
-		return 0
-	end
-	local side = L.BlinkTime * L.BlinkSide
-	return weight * smooth((u - eyes[1]) / side) * (1 - smooth((u - eyes[2]) / side))
+	return if move.Eyes then weight * eyesAt(move.Eyes, u) else 0
 end
 
 export type Life = {
@@ -163,6 +171,10 @@ function CreatureLife.Step(
 	if life.move > 0 then
 		local move, u = CreatureLife.Move(life.itemId, life.seed, t)
 		if move then
+			if move.Eyes then
+				-- живинка сама ведёт веки: моргание на это время гаснет, иначе глаз закрыт дольше, чем в ней задано
+				closed *= 1 - smooth(math.min(u, move.Time - u) / L.MoveBlinkFade) * smooth(life.move)
+			end
 			closed = math.max(closed, CreatureLife.Pose(move, u, smooth(life.move), out))
 		end
 	end
