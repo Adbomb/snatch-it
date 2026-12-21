@@ -1,0 +1,47 @@
+{
+ "id": "Z8FrosthornRhino",
+ "slug": "z8_rhino_boss",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6344,
+ "budget": 6500,
+ "scale": 1.0101,
+ "height": 5.0,
+ "size_blender": [
+  3.93,
+  7.582,
+  4.95
+ ],
+ "uv": {
+  "uv_fill": 0.53,
+  "texels_per_stud": 43.908
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "Jaw",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

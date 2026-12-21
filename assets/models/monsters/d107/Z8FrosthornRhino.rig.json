@@ -1,0 +1,544 @@
+{
+ "id": "Z8FrosthornRhino",
+ "name_ru": "Ледяной носорог",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z8_rhino_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "Jaw",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.5333,
+    -0.75
+   ],
+   "center": [
+    0.0,
+    0.162,
+    0.2342
+   ],
+   "size": [
+    2.555,
+    3.5706,
+    4.4017
+   ],
+   "role": "body",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z8FrosthornRhino_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.0167,
+    1.3667
+   ],
+   "center": [
+    0.0,
+    0.4083,
+    1.1708
+   ],
+   "size": [
+    2.7262,
+    3.15,
+    2.6084
+   ],
+   "role": "head",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z8FrosthornRhino_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.0667,
+    2.6167,
+    0.2333
+   ],
+   "center": [
+    0.1261,
+    -0.2043,
+    0.0479
+   ],
+   "size": [
+    1.0523,
+    1.8581,
+    1.5111
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrosthornRhino_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.7667,
+    2.55,
+    -1.9333
+   ],
+   "center": [
+    0.1175,
+    -0.3167,
+    -0.0751
+   ],
+   "size": [
+    0.9685,
+    1.9667,
+    1.3833
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrosthornRhino_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0667,
+    2.6167,
+    0.2333
+   ],
+   "center": [
+    -0.1261,
+    -0.2043,
+    0.0479
+   ],
+   "size": [
+    1.0523,
+    1.8581,
+    1.5111
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrosthornRhino_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7667,
+    2.55,
+    -1.9333
+   ],
+   "center": [
+    -0.1175,
+    -0.3167,
+    -0.0751
+   ],
+   "size": [
+    0.9685,
+    1.9667,
+    1.3833
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrosthornRhino_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.0167,
+    -2.4333
+   ],
+   "center": [
+    0.0,
+    -0.5101,
+    -0.6217
+   ],
+   "size": [
+    0.4266,
+    1.3133,
+    1.5234
+   ],
+   "role": "tail",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z8FrosthornRhino_Tail"
+  },
+  "Jaw": {
+   "parent": "Head",
+   "pivot": [
+    0.0,
+    2.35,
+    2.1333
+   ],
+   "center": [
+    0.0,
+    -0.2,
+    0.3283
+   ],
+   "size": [
+    1.4334,
+    0.7,
+    1.0567
+   ],
+   "role": "head",
+   "pivot_from": "z8_rhino_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z8FrosthornRhino_Jaw"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.3,
+    1.6167,
+    -0.0333
+   ],
+   "center": [
+    0.1,
+    -0.5474,
+    0.3432
+   ],
+   "size": [
+    0.9996,
+    1.7808,
+    1.5024
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrosthornRhino_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.8167,
+    1.45,
+    -2.2333
+   ],
+   "center": [
+    0.0541,
+    -0.4099,
+    -0.275
+   ],
+   "size": [
+    0.9417,
+    1.2197,
+    1.15
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrosthornRhino_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.3,
+    1.6167,
+    -0.0333
+   ],
+   "center": [
+    -0.1,
+    -0.5474,
+    0.3432
+   ],
+   "size": [
+    0.9996,
+    1.7808,
+    1.5024
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrosthornRhino_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.8167,
+    1.45,
+    -2.2333
+   ],
+   "center": [
+    -0.0541,
+    -0.4099,
+    -0.275
+   ],
+   "size": [
+    0.9417,
+    1.2197,
+    1.15
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrosthornRhino_ShinBR",
+   "bend": "forward"
+  },
+  "FootFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.3667,
+    0.55,
+    0.6167
+   ],
+   "center": [
+    0.1283,
+    -0.25,
+    0.3933
+   ],
+   "size": [
+    0.98,
+    0.6,
+    1.0866
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrosthornRhino_FootFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.8333,
+    0.55,
+    -2.6333
+   ],
+   "center": [
+    0.095,
+    -0.25,
+    0.16
+   ],
+   "size": [
+    0.8467,
+    0.6,
+    1.0867
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrosthornRhino_FootBL"
+  },
+  "FootFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.3667,
+    0.55,
+    0.6167
+   ],
+   "center": [
+    -0.1283,
+    -0.25,
+    0.3933
+   ],
+   "size": [
+    0.98,
+    0.6,
+    1.0866
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrosthornRhino_FootFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.8333,
+    0.55,
+    -2.6333
+   ],
+   "center": [
+    -0.095,
+    -0.25,
+    0.16
+   ],
+   "size": [
+    0.8467,
+    0.6,
+    1.0867
+   ],
+   "role": "leg",
+   "pivot_from": "z8_rhino_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrosthornRhino_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6344,
+  "by_part": {
+   "Body": 2518,
+   "Head": 1472,
+   "UpperFL": 295,
+   "ThighBL": 259,
+   "UpperFR": 295,
+   "ThighBR": 257,
+   "Tail": 119,
+   "Jaw": 101,
+   "LowerFL": 147,
+   "ShinBL": 134,
+   "LowerFR": 148,
+   "ShinBR": 134,
+   "FootFL": 116,
+   "FootBL": 116,
+   "FootFR": 117,
+   "FootBR": 116
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z8FrosthornRhino_color.png",
+  "normal": "textures/monsters/d107/Z8FrosthornRhino_normal.png",
+  "rough": "textures/monsters/d107/Z8FrosthornRhino_rough.png",
+  "metal": "textures/monsters/d107/Z8FrosthornRhino_metal.png",
+  "emis": "textures/monsters/d107/Z8FrosthornRhino_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.0833,
+   2.3433
+  ],
+  "offset": [
+   0.0,
+   0.0667,
+   0.9767
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}
