@@ -1183,6 +1183,13 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   `scripts/pilot_bind.py` — карты, меши (старые строки частей убираются), Looks; `--set junk` — пачки Свалки
   (`assets/models/monsters/junk/junk_ids.json`), `--remove <ID…>` — убрать предметы из привязки (D81: чудеса). Скорпион: в модели L = −X, в клипах
   L = +X — имена скелета по клипам, меш берётся у части с другой буквой (`model_name`).
+- **Живость (D114, пока только `Z4SporeWolf`).** `Shared/CreatureLife` — моргание и живинки поверх клипа: чистая
+  функция от номера особи и времени (сервер ничего не шлёт), числа — `GameConfig.MonsterLife`, движения видов —
+  `Config/MonsterLife`. Веки — 2 MeshPart на голове (`LidL`, `LidR`; `CreatureRigs[вид].Lids`, строит `ItemFactory`):
+  открыто — Transparency 1 и убрано под бровь, закрыто — съезжает по `Slide`. Двор, крыша и руки — `CreatureController`
+  (не больше Max ближайших в пределах Near), сцена — `CaptureFx.Joints` (`lively = false` до `Gesture:Over()`).
+  Веки строит `scripts/blender/d107/lids.py`, проверяет `scripts/lune/check_monster_life.luau`; замер к/с — атрибут
+  `workspace.DevLifeMax` (0 — живость выключена, только Studio).
 - **Анимация.** `CreatureAnim.Transforms` у рига с `Clips` — клипы, а не роли (`clipTransforms`): постамент и этаж —
   покой (темп 1), у босса — шаг или бег по скорости, мини-игра — покой и бег только на рывке (> `CLIP.Dash`), побег —
   бег, в руках — сопротивление. Состояние — `CreatureAnim.NewGait` (веса и свои часы клипов) у каждого существа в
