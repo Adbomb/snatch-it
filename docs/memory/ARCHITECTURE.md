@@ -1186,7 +1186,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 - **Живость (D114, пока только `Z4SporeWolf`).** `Shared/CreatureLife` — моргание и живинки поверх клипа: чистая
   функция от номера особи и времени (сервер ничего не шлёт), числа — `GameConfig.MonsterLife`, движения видов —
   `Config/MonsterLife`. Веки — 2 MeshPart на голове (`LidL`, `LidR`; `CreatureRigs[вид].Lids`, строит `ItemFactory`):
-  открыто — Transparency 1 и убрано под бровь, закрыто — съезжает по `Slide`. Двор, крыша и руки — `CreatureController`
+  открыто — Transparency 1 и убрано под бровь, закрыто — съезжает по `Slide`, наполовину — прищур; в живинке веки ведут ключи
+  `Eyes` {время, 0…1}, моргание на это время гаснет. В руках — сопротивление и `CreatureAnim.Breathe` поверх него. Двор, крыша и руки — `CreatureController`
   (не больше Max ближайших в пределах Near), сцена — `CaptureFx.Joints` (`lively = false` до `Gesture:Over()`).
   Веки строит `scripts/blender/d107/lids.py`, проверяет `scripts/lune/check_monster_life.luau`; замер к/с — атрибут
   `workspace.DevLifeMax` (0 — живость выключена, только Studio).
