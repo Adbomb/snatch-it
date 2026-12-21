@@ -156,7 +156,9 @@ def main():
             # веки этого лица (D114) — для «Monster», как в Config/CreatureRigs: часть, точка от неё, габарит, сдвиг
             face = json.load(open(os.path.join(SRC, f"{uid.removesuffix('Stern')}_Lids.json"), encoding="utf-8"))["faces"][uid]
             lid_block = "\t\tLids = {\n" + "".join(
-                f'\t\t\t{n} = {{ part = "{face[n].get("part", "Head")}", center = {vec(face[n]["center"])}, '
+                f'\t\t\t{n} = {{ part = "{face[n].get("part", "Head")}", '
+                + (f'clock = {face[n]["clock"]}, ' if face[n].get("clock") else "")
+                + f'center = {vec(face[n]["center"])}, '
                 f'size = {vec(face[n]["size"])}, slide = {vec(face[n]["slide"])}, mesh = "rbxassetid://{lid[n]["mesh"]}" }},\n'
                 for n in sorted(lid)) + "\t\t},\n"
         out.append(f"""\t{uid} = {{

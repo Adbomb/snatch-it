@@ -60,8 +60,9 @@ def monster_files(item_id):
 
 
 def lids_line(item_id):
-    """Веки (D114, scripts/blender/d107/lids.py): деталь на голове сверх Parts — моргание (Shared/CreatureLife). center —
-    от точки вращения головы, slide — сдвиг открытого века; stern — то же у сурового лица."""
+    """Веки (D114, scripts/blender/d107/lids.py): детали сверх Parts — моргание (Shared/CreatureLife). part — часть с глазом
+    (Head; у Светошара Body, у второй головы Head2), center — от точки вращения этой части, slide — сдвиг открытого века,
+    clock — своё расписание морганий у второй головы; stern — то же у сурового лица."""
     path = os.path.join(MONSTERS, "d107", f"{item_id}_Lids.json")
     if not os.path.exists(path):
         return None
@@ -70,7 +71,10 @@ def lids_line(item_id):
 
     def spec(r):
         return ", ".join(f"{key} = V({', '.join(num(c) for c in r[key])})" for key in ("center", "size", "slide"))
-    rows = [f'{n} = {{ part = "Head", {spec(r)}, stern = {{ {spec(faces[item_id + "Stern"][n])} }} }}'
+
+    def clock(r):
+        return f"clock = {r['clock']}, " if r.get("clock") else ""
+    rows = [f'{n} = {{ part = "{r.get("part", "Head")}", {clock(r)}{spec(r)}, stern = {{ {spec(faces[item_id + "Stern"][n])} }} }}'
             for n, r in sorted(faces[item_id].items())]
     return "\t\tLids = {\n" + "".join(f"\t\t\t{r},\n" for r in rows) + "\t\t},"
 

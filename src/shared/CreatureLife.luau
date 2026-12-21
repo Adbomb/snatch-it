@@ -3,13 +3,17 @@
 -- Расписание — чистая функция зерна особи и времени: время разбито на отрезки (BlinkEvery, MoveEvery), в каждом — одно
 -- моргание (иногда двойное) и одно движение со случайным сдвигом внутри отрезка; у особей свои сдвиги — не в такт.
 -- Моргание: веки — детали LidL и LidR на голове (rig.Lids, Util/ItemFactory; у открытого глаза прозрачны и лежат под
--- бровью), закрывая глаз, съезжают вниз по нему. Движения вида — Config/MonsterLife, дыхание — клип покоя вида.
+-- бровью), закрывая глаз, съезжают вниз по нему. У второй головы (rig.Lids[…].clock) своё расписание морганий. Вид без век
+-- (GameConfig.MonsterLife.EyeGlow: глаза-огоньки) вместо них гасит свечение карты этой части.
+-- Движения вида — Config/MonsterLife, дыхание — клип покоя вида.
 -- Кто решает, живой ли монстр сейчас: Controllers/CreatureController (двор, крыша, руки) и World/CaptureFx (сцена поимки).
 -- Зависит от Config/GameConfig (MonsterLife), Config/MonsterLife.
 
 local Config = script.Parent.Config
 local L = require(Config.GameConfig).MonsterLife
 local Moves = require(Config.MonsterLife)
+
+local HEAD_SEED = 4211 -- сдвиг зерна у каждой следующей головы: моргает не в такт первой
 
 local CreatureLife = {}
 
@@ -109,45 +113,78 @@ function CreatureLife.Pose(move: Moves.Move, u: number, weight: number, out: { [
 	return if move.Eyes then weight * eyesAt(move.Eyes, u) else 0
 end
 
+type Lid = { motor: Motor6D, part: BasePart, slide: Vector3 }
 export type Life = {
 	itemId: string,
 	seed: number,
-	lids: { [string]: { motor: Motor6D, part: BasePart, slide: Vector3 } },
+	eyes: { { lids: { [string]: Lid }, shut: boolean } }, -- по головам: веки и видны ли они сейчас
+	glow: BasePart?, -- часть с глазами-огоньками вместо век
+	look: SurfaceAppearance?, -- её карта, пока огоньки притушены, и своё свечение этой карты
+	power: number,
 	blink: number, -- сила моргания и живинок 0…1: включаются и гаснут за Fade
 	move: number,
-	shut: boolean, -- веки сейчас видны
 }
 
 -- Живость особи; nil — у вида нет ни век, ни живинок (прежний покой).
 function CreatureLife.New(itemId: string, rig: any, seed: number): Life?
-	if not rig or not (rig.Lids or Moves[itemId]) then
+	if not rig or not (rig.Lids or Moves[itemId] or L.EyeGlow[itemId]) then
 		return nil
 	end
-	return { itemId = itemId, seed = seed, lids = {}, blink = 0, move = 0, shut = false }
+	local eyes = { { lids = {}, shut = false } }
+	for _, spec in rig.Lids or {} do
+		for head = #eyes + 1, (spec.clock or 0) + 1 do
+			eyes[head] = { lids = {}, shut = false }
+		end
+	end
+	return { itemId = itemId, seed = seed, eyes = eyes, glow = nil, look = nil, power = 0, blink = 0, move = 0 }
 end
 
 -- Сустав века пришёл на клиент; true — это веко (в позу скелета его не кладём).
 function CreatureLife.Adopt(life: Life, rig: any, motor: Motor6D): boolean
 	local spec = rig.Lids and rig.Lids[motor.Name]
 	local part = motor.Part1
+	if motor.Name == L.EyeGlow[life.itemId] then
+		life.glow = part
+	end
 	if not spec or not part then
 		return spec ~= nil
 	end
 	-- slide — у лица этой особи (обычное или суровое): его пишет ItemFactory
-	life.lids[motor.Name] = { motor = motor, part = part, slide = part:GetAttribute("Slide") or spec.slide }
+	local lid = { motor = motor, part = part, slide = part:GetAttribute("Slide") or spec.slide }
+	life.eyes[(spec.clock or 0) + 1].lids[motor.Name] = lid
 	return true
 end
 
--- Поставить веки: closed 0 — открыты и не рисуются, 1 — закрыты; scale — масштаб модели.
-local function setLids(life: Life, closed: number, scale: number)
+-- Поставить веки головы head: closed 0 — открыты и не рисуются, 1 — закрыты; scale — масштаб модели.
+local function setLids(life: Life, head: number, closed: number, scale: number)
+	local eyes = life.eyes[head]
 	local shut = closed > L.LidShown
-	if not shut and not life.shut then
+	if not shut and not eyes.shut then
 		return
 	end
-	life.shut = shut
-	for _, lid in life.lids do
+	eyes.shut = shut
+	for _, lid in eyes.lids do
 		lid.part.Transparency = if shut then 0 else 1
 		lid.motor.Transform = CFrame.new(lid.slide * ((1 - closed) * scale))
+	end
+end
+
+-- Огоньки глаз: closed 0 — светятся, как у вида, 1 — погасли. Карту берём заново на каждое моргание: у Легендарного
+-- ItemFactory меняет её на золотую.
+local function setGlow(life: Life, closed: number)
+	local shut = closed > L.LidShown
+	local look = life.look
+	if shut and not look and life.glow then
+		look = life.glow:FindFirstChildOfClass("SurfaceAppearance")
+		if look then
+			life.look, life.power = look, look.EmissiveStrength
+		end
+	end
+	if look then
+		look.EmissiveStrength = if shut then life.power * (1 - closed) else life.power
+		if not shut then
+			life.look = nil
+		end
 	end
 end
 
@@ -164,27 +201,34 @@ function CreatureLife.Step(
 	local k = dt / L.Fade
 	life.blink = math.clamp(life.blink + (if blink then k else -k), 0, 1)
 	life.move = math.clamp(life.move + (if moves then k else -k), 0, 1)
-	local closed = 0
-	if life.blink > 0 then
-		closed = CreatureLife.Blink(life.seed, t) * life.blink
-	end
+	local own, squint = life.blink, 0 -- сила моргания и прищур живинки
 	if life.move > 0 then
 		local move, u = CreatureLife.Move(life.itemId, life.seed, t)
 		if move then
 			if move.Eyes then
 				-- живинка сама ведёт веки: моргание на это время гаснет, иначе глаз закрыт дольше, чем в ней задано
-				closed *= 1 - smooth(math.min(u, move.Time - u) / L.MoveBlinkFade) * smooth(life.move)
+				own *= 1 - smooth(math.min(u, move.Time - u) / L.MoveBlinkFade) * smooth(life.move)
 			end
-			closed = math.max(closed, CreatureLife.Pose(move, u, smooth(life.move), out))
+			squint = CreatureLife.Pose(move, u, smooth(life.move), out)
 		end
 	end
-	setLids(life, closed, scale)
+	for head in life.eyes do
+		local blinked = if own > 0 then CreatureLife.Blink(life.seed + (head - 1) * HEAD_SEED, t) * own else 0
+		local closed = math.max(blinked, squint)
+		setLids(life, head, closed, scale)
+		if head == 1 then
+			setGlow(life, closed)
+		end
+	end
 end
 
 -- Глаза открыть сразу (модель сейчас «запекут» или спрячут).
 function CreatureLife.Open(life: Life)
 	life.blink, life.move = 0, 0
-	setLids(life, 0, 1)
+	for head in life.eyes do
+		setLids(life, head, 0, 1)
+	end
+	setGlow(life, 0)
 end
 
 return CreatureLife

@@ -16,7 +16,8 @@ slide и не рисуется (прозрачность 1 — клиент, Cre
 не торчит выше брови. В игре после загрузки — замер на кадре: веко ±10 к брови над ним, край века не светлее его середины
 больше чем на 15.
 
-Запуск: blender --background --factory-startup --python scripts/blender/d107/lids.py -- <ID> [папка кадров]
+Запуск: blender --background --factory-startup --python scripts/blender/d107/lids.py -- <ID…> [--out папка кадров]
+[--batch имя] [--dry]; --batch — один общий файл век на пачку (D114_Lids_<имя>.fbx), --dry — ничего не пишет в модели.
 Зависит от <ID>.fbx, <ID>Stern.fbx, meta.json, карт цвета и золота вида.
 """
 
@@ -112,10 +113,26 @@ def luma(c):
     return 255 * (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
 
 
-def brow(head, tex, spec, f, k):
+def opt(spec, f, key, default=None):
+    """Число лица f, иначе вида spec, иначе default."""
+    return f.get(key, spec.get(key, default))
+
+
+def groups(spec, f):
+    """Веки лица по частям: [(часть, [(имя века, at)])]; at(x, z, d) — точка листа → модель (до масштаба k).
+    По умолчанию — пара LidL / LidR на части spec["part"] (Head), правое — зеркало левого по X модели. У вида с
+    groups — свои функции на каждое веко (две головы двуглава: голова сдвинута и повёрнута, зеркало по X не годится)."""
+    if opt(spec, f, "groups"):
+        return opt(spec, f, "groups")
+    base = opt(spec, f, "at")
+    pair = [(f"Lid{t}", (lambda s: lambda x, z, d: Vector((s, 1, 1)) * base(x, z, d))(s)) for t, s in (("L", 1), ("R", -1))]
+    return [(opt(spec, f, "part", "Head"), pair)]
+
+
+def brow(head, tex, at, f, k):
     """Кожа брови прямо над глазом: луч спереди в точку f["brow"] → место на развёртке и цвет."""
     bm = tree([head])
-    a, b = spec["at"](*f["brow"], 20) * k, spec["at"](*f["brow"], 0) * k
+    a, b = at(*f["brow"], 20) * k, at(*f["brow"], 0) * k
     i = bm.ray_cast(a, (b - a).normalized(), 5)[2]
     if i is None:
         raise SystemExit(f"{head.name}: над глазом нет брови — проверь точку brow")
@@ -127,10 +144,11 @@ def brow(head, tex, spec, f, k):
     return (c, c + (q - c) * 0.35), col
 
 
-def lid(name, spec, f, s, k, skin, under, dark):
+def lid(name, spec, f, fn, k, skin, under, dark):
     """Меш века: лицо веером, скошенные стороны; грани наружу. Точка детали — середина габарита."""
-    at = lambda x, z, d: Vector((s, 1, 1)) * spec["at"](x, z, d) * k  # noqa: E731
-    d0, d1 = spec["out"]
+    at = lambda x, z, d: fn(x, z, d) * k  # noqa: E731
+    d0, d1 = opt(spec, f, "out")
+    cx, cz = opt(spec, f, "center", (27, 355))
     rim, top = [at(*p, d0) for p in f["rim"]], [at(*(*p, d1)[:3]) for p in f["face"]]
     n = len(rim)
     verts, faces, keys = rim + top, [tuple(range(n, 2 * n))], [skin]
@@ -142,7 +160,7 @@ def lid(name, spec, f, s, k, skin, under, dark):
         faces.append((i, j, n + j, n + i))
         keys.append(dark if i in f["lash"] else skin)
     mid = sum(verts, Vector()) / len(verts)
-    out = at(27, 355, 20) - at(27, 355, 0)
+    out = at(cx, cz, 20) - at(cx, cz, 0)
     v = [verts[i] for i in faces[-n - 1]]
     if (v[1] - v[0]).cross(v[2] - v[1]).dot(out) < 0:
         faces = [q[::-1] for q in faces]
@@ -161,7 +179,7 @@ def lid(name, spec, f, s, k, skin, under, dark):
     bpy.context.scene.collection.objects.link(o)
     x, z = f["slide"]
     return o, {"center": rbx(mid), "size": [round(c, 4) for c in ((hi - lo).x, (hi - lo).z, (hi - lo).y)],
-               "slide": rbx(at(27 + x, 355 + z, 2) - at(27, 355, 2)), "tris": sum(len(p.vertices) - 2 for p in me.polygons)}
+               "slide": rbx(at(cx + x, cz + z, 2) - at(cx, cz, 2)), "tris": sum(len(p.vertices) - 2 for p in me.polygons)}
 
 
 VIEWS = {"front": (0, 4), "q34": (-38, 8), "q34r": (38, 8), "side": (-88, 4), "top": (0, 78), "low": (-20, -30)}
@@ -181,23 +199,25 @@ def direction(yaw, pitch):
     return Vector((math.sin(-a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b)))
 
 
-def check(uid, spec, f, k, body, lids):
-    """Лучи из точек на поверхности глаза к 6 камерам: закрытый глаз не виден ни одной."""
+def check(uid, spec, f, k, body, lids, ats):
+    """Лучи из точек на поверхности глаза к 6 камерам: закрытый глаз не виден ни одной. ats — функции точки всех век
+    лица; луч к глазу идёт с высоты ray (выше блика, по умолчанию 8)."""
     bpy.context.view_layer.update()
     bare, skin = tree(body), tree(lids)
     pts, top = f["eye"]
+    ray = opt(spec, f, "ray", 8)
     c = [sum(p[i] for p in pts) / len(pts) for i in (0, 1)]
     seen = {}
     for name, (yaw, pitch) in VIEWS.items():
         far = direction(yaw, pitch) * 30
         was = now = 0
-        for s in (1, -1):
+        for fn in ats:
             for p in pts:
                 for t in (0, 0.3, 0.6, 0.85, 1):
-                    q = Vector((s, 1, 1)) * spec["at"](c[0] + (p[0] - c[0]) * t, c[1] + (p[1] - c[1]) * t, 8) * k
-                    q0 = Vector((s, 1, 1)) * spec["at"](c[0] + (p[0] - c[0]) * t, c[1] + (p[1] - c[1]) * t, 0) * k
+                    q = fn(c[0] + (p[0] - c[0]) * t, c[1] + (p[1] - c[1]) * t, ray) * k
+                    q0 = fn(c[0] + (p[0] - c[0]) * t, c[1] + (p[1] - c[1]) * t, 0) * k
                     hit = bare.ray_cast(q, (q0 - q).normalized(), 1)[0]  # точка на поверхности глаза
-                    if hit is None or (hit - q0).length > (q - q0).length * (top + 0.1) / 8:
+                    if hit is None or (hit - q0).length > (q - q0).length * (top + 0.1) / ray:
                         continue  # над этой точкой глаза бровь
                     d = (hit + far - hit).normalized()
                     start = hit + d * 0.002
@@ -222,7 +242,9 @@ def material(path):
     return m
 
 
-def shots(out, face, spec, body, lids, rows, mat, eye):
+def shots(out, face, spec, body, lids, rows, mat, eye, turn=0):
+    """Кадры open / mid / shut с 6 ракурсов VIEWS вокруг точки eye; turn — поворот ракурсов, градусы (голова смотрит не
+    вперёд)."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.use_denoising = 12, False
@@ -251,7 +273,7 @@ def shots(out, face, spec, body, lids, rows, mat, eye):
         for name, (yaw, pitch) in VIEWS.items():
             if state == "mid" and name not in ("front", "q34"):
                 continue
-            d = direction(yaw, pitch)
+            d = direction(yaw + turn, pitch)
             sc.camera.location = eye + d * 7
             sc.camera.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
             sc.render.filepath = os.path.join(out, f"{face}_{name}_{state}.png")
@@ -260,66 +282,100 @@ def shots(out, face, spec, body, lids, rows, mat, eye):
         o.location = h
 
 
-def main():
-    argv = sys.argv[sys.argv.index("--") + 1:]
-    uid, out = argv[0], argv[1] if len(argv) > 1 else None
+def species(uid, out, dest):
+    """Веки обоих лиц вида uid: проверки, кадры (out), <uid>_Lids.json в dest. Возвращает объекты век."""
     spec = SPECS[uid]
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     made, data = [], {"id": uid, "made_by": "scripts/blender/d107/lids.py", "limit_tris_per_face": LIMIT, "faces": {}}
-    if out:
-        os.makedirs(out, exist_ok=True)
     for mood, f in spec["faces"].items():
         full = uid + mood
         k = json.load(open(os.path.join(MODELS, f"{full}.meta.json"), encoding="utf-8"))["scale"]
-        pivot = json.load(open(os.path.join(MODELS, f"{full}.rig.json"), encoding="utf-8"))["parts"]["Head"]["pivot"]
+        parts = json.load(open(os.path.join(MODELS, f"{full}.rig.json"), encoding="utf-8"))["parts"]
         body = load(full)
-        head = next(o for o in body if o.name.split(".")[0] == f"Art_{full}_Head")
-        eyes = [Vector((s, 1, 1)) * spec["at"](27, 340, 0) * k for s in (1, -1)]
         tex = pixels(os.path.join(TEX, f"{full}_color.png"))
-        under, col = brow(head, tex, spec, f, k)
-        skin = patch(head, tex, "".join(f"{round(min(1, v * LIFT) * 255):02X}" for v in col), eyes)
         n = tex.shape[0]
-        at_lid = luma(tex[int(skin[0][1] * n), int(skin[0][0] * n)])
-        print("LID_LUMA", full, "веко", round(at_lid), "бровь", round(luma(col)))
-        if abs(at_lid - luma(col)) > LUMA:
-            raise SystemExit(f"{full}: яркость века {at_lid:.0f}, брови {luma(col):.0f}")
-        dark = patch(head, tex, spec["dark"], eyes)
-        lids, rows = [], []
-        for t, s in (("L", 1), ("R", -1)):
-            o, r = lid(f"Art_{full}_Lid{t}", spec, f, s, k, skin, under, dark)
-            r["pivot"] = [round(a, 4) for a in pivot]
-            r["center"] = [round(a - b, 4) for a, b in zip(r["center"], pivot)]  # от точки головы, как у частей rig.json
-            lids.append(o)
-            rows.append(r)
-            data["faces"].setdefault(full, {})[f"Lid{t}"] = r
+        aim = opt(spec, f, "aim", (27, 340))
+        lids, rows, ats, shoot = [], [], [], []
+        for clock, (part, pair) in enumerate(groups(spec, f)):
+            head = next(o for o in body if o.name.split(".")[0] == f"Art_{full}_{part}")
+            pivot = parts[part]["pivot"]
+            eyes = [fn(*aim, 0) * k for _, fn in pair]
+            under, col = brow(head, tex, pair[0][1], f, k)
+            skin = patch(head, tex, "".join(f"{round(min(1, v * LIFT) * 255):02X}" for v in col), eyes)
+            at_lid = luma(tex[int(skin[0][1] * n), int(skin[0][0] * n)])
+            print("LID_LUMA", full, part, "веко", round(at_lid), "бровь", round(luma(col)))
+            if abs(at_lid - luma(col)) > LUMA:
+                raise SystemExit(f"{full}/{part}: яркость века {at_lid:.0f}, брови {luma(col):.0f}")
+            dark = patch(head, tex, opt(spec, f, "dark"), eyes)
+            group = []
+            for name, fn in pair:
+                o, r = lid(f"Art_{full}_{name}", spec, f, fn, k, skin, under, dark)
+                r["part"] = part
+                if clock:
+                    r["clock"] = clock  # своё расписание моргания (вторая голова двуглава)
+                r["pivot"] = [round(a, 4) for a in pivot]
+                r["center"] = [round(a - b, 4) for a, b in zip(r["center"], pivot)]  # от точки части, как в rig.json
+                lids.append(o)
+                rows.append(r)
+                ats.append(fn)
+                group.append((o, r))
+                data["faces"].setdefault(full, {})[name] = r
+            eye = sum(eyes, Vector()) / len(eyes) + Vector((0, 0.1, 0))
+            shoot.append((part, group, eye))
         tris = sum(r["tris"] for r in rows)
         if tris > LIMIT:
             raise SystemExit(f"{full}: веки — {tris} тр., предел {LIMIT}")
-        left = check(full, spec, f, k, body, lids)
+        left = check(full, spec, f, k, body, lids, ats)
         print("LID_OK" if not left else "LID_GAP", full, "тр.", tris, "точек глаза видно", left)
         if out:
-            eye = (eyes[0] + eyes[1]) / 2 + Vector((0, 0.1, 0))
-            shots(out, mood or "Kind", spec, body, lids, rows, material(os.path.join(TEX, f"{full}_color.png")), eye)
-            if mood:
-                shots(out, "Gold", spec, body, lids, rows, material(os.path.join(GOLD, f"{full}_gold.png")), eye)
+            turn = opt(spec, f, "turn", {})
+            for part, group, eye in shoot:
+                tag = (mood or "Kind") + (f"_{part}" if len(shoot) > 1 else "")
+                gl, gr = [o for o, _ in group], [r for _, r in group]
+                shots(out, f"{uid}_{tag}", spec, body, gl, gr, material(os.path.join(TEX, f"{full}_color.png")), eye,
+                      turn.get(part, 0))
+                if mood:
+                    gold = tag.replace(mood, "Gold", 1)
+                    shots(out, f"{uid}_{gold}", spec, body, gl, gr, material(os.path.join(GOLD, f"{full}_gold.png")),
+                          eye, turn.get(part, 0))
         for o in body:
             bpy.data.objects.remove(o)
         for o in lids:
             o.data.materials.clear()
             o.hide_render = True  # следующему лицу не мешает
         made += lids
-    mat = bpy.data.materials.new(uid)
-    for o in made:
-        o.data.materials.append(mat)
-        o.hide_render = False
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = made[0]
-    bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, f"{uid}_Lids.fbx"), use_selection=True, object_types={"MESH"},
-                             apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
-                             mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
-    with open(os.path.join(MODELS, f"{uid}_Lids.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
-    print("LIDS", uid, [o.name for o in made])
+    with open(os.path.join(dest, f"{uid}_Lids.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=1)
+    return made
+
+
+def main():
+    """-- <ID…> [--out папка кадров] [--batch имя] [--dry]: веки видов; --batch — один общий файл век на пачку
+    (D114_Lids_<имя>.fbx), иначе <ID>_Lids.fbx на вид; --dry — FBX и JSON в папку кадров, а не в модели (пробный прогон)."""
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    out = argv[argv.index("--out") + 1] if "--out" in argv else None
+    batch = argv[argv.index("--batch") + 1] if "--batch" in argv else None
+    skip = {out, batch}
+    uids = [a for a in argv if not a.startswith("--") and a not in skip]
+    dest = out if "--dry" in argv else MODELS
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if out:
+        os.makedirs(out, exist_ok=True)
+    files = {}
+    for uid in uids:
+        made = species(uid, out, dest)
+        files.setdefault(f"D114_Lids_{batch}" if batch else f"{uid}_Lids", []).extend(made)
+    for name, made in files.items():
+        mat = bpy.data.materials.new(name)
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in made:
+            o.data.materials.append(mat)
+            o.hide_render = False
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = made[0]
+        bpy.ops.export_scene.fbx(filepath=os.path.join(dest, f"{name}.fbx"), use_selection=True, object_types={"MESH"},
+                                 apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+                                 mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
+        print("LIDS", name, [o.name for o in made])
 
 
 if __name__ == "__main__":

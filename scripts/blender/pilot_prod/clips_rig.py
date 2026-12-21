@@ -149,8 +149,10 @@ CROUCH = {"Z7CloudStag": 0.26, "Z12GeodeBasilisk": 0.2, "Z4SporeWolf": 0.36, "Z4
           "Z5PeppermintBoar": 0.26, "Z8FrosthornRhino": 0.3}
 BRACE = {"Z5PeppermintBoar": 0.21}  # сопротивление: на столько стадов ниже корпус, если обычного мало (стопа не достаёт)
 # D114: дыхание заметнее — в покое корпус опускается и поднимается на столько стадов раз в IDLE (1–2 % роста 5 стадов),
-# стопы стоят (ноги сгибаются по IK). Нет вида в таблице — прежнее, почти незаметное (0.24 % роста).
-BREATH = {"Z4SporeWolf": 0.075}
+# стопы стоят (ноги сгибаются по IK). Нет вида в таблице — прежнее, почти незаметное (0.24 % роста). У парящих — поверх их
+# покачивания (у Кита покачивание само идёт раз в IDLE — отдельного нет); Двуглав оседает на землю и поднимается.
+BREATH = {"Z4SporeWolf": 0.075, "Z4StumpChomper": 0.075, "Z4MushroomToad": 0.075, "Z9CandleWaxBeast": 0.075,
+          "Z1Glowpuff": 0.075, "Z1DaisywingDragonfly": 0.06, "Z1GlowringAmphisbaena": 0.06}
 HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
 # громила на двух ногах с длинными руками (Пень-пожиратель): на бегу и шаге руки висят почти до земли — плечо опущено на
 # drop °, корпус ссутулен на lean °; мах плеча swing °, предплечье отстаёт на четверть шага, кулак — на полшага (fist °)
@@ -720,6 +722,10 @@ class RigCreature(CL.Creature):
 
         return CL.Clip(name, title, T_, [self.rest], self.stepper(g), extra, gait=g, events=self.contacts(g))
 
+    def breath(self, t, usual=0.0):
+        """Дыхание D114: на сколько стадов корпус опущен в покое в момент t; usual — если вида нет в BREATH."""
+        return BREATH[self.ID] * (1 - math.cos(2 * math.pi * t / IDLE)) / 2 if self.ID in BREATH else usual
+
     # ── кит (MOVE whale) ──
     def whale_part(self, n, p, side, ch):
         """Кит: голова кивает против волны, хвост и лопасти бьют вверх-вниз (волна от головы), плавники гребут, удочка и
@@ -831,12 +837,12 @@ class RigCreature(CL.Creature):
             ch["hyaw"] += 6.0 * math.sin(u)
             ch["hnod"] += 2.5 * math.sin(2 * u)
             if fly:  # стоит на шести лапах, складывает и раскрывает лепестки, хвост ведёт
-                ch["lift"] -= 0.02 * (1 - math.cos(2 * u)) / 2
+                ch["lift"] -= self.breath(t, 0.02 * (1 - math.cos(2 * u)) / 2)
                 ch["wing"] += 5.0 * math.sin(2 * u) + 16.0 * bump(t, 1.9, 2.3) + 16.0 * bump(t, 2.3, 2.7)
                 ch["tside"] += 5.0 * math.sin(u + 0.6)
                 ch["tail"] += 3.0 * math.sin(2 * u)
             else:  # висит и покачивается, подгребает плавниками; мальки кружат
-                ch["lift"] += 0.42 + 0.16 * math.sin(2 * u)
+                ch["lift"] += 0.42 + 0.16 * math.sin(2 * u) - self.breath(t)
                 ch["pitch"] += 2.5 * math.sin(2 * u + 1.2)
                 ch["roll"] += 2.0 * math.sin(u)
                 ch["tside"] += 14.0 * math.sin(2 * u)
@@ -928,6 +934,7 @@ class RigCreature(CL.Creature):
         def idle(t, ch):
             u = tau * t / IDLE
             self.wave(ch, u, 3.5, 0.05, 0.0)
+            ch["lift"] -= self.breath(t)
             ch["neck1"] += 4.0 * math.sin(u)
             ch["neck2"] += 5.0 * math.sin(u + 2.2)
             ch["hyaw"] += 9.0 * math.sin(u + 0.5)
@@ -1010,10 +1017,7 @@ class RigCreature(CL.Creature):
         out = []
 
         def idle_extra(t, ch):
-            if self.ID in BREATH:
-                ch["lift"] -= BREATH[self.ID] * (1 - math.cos(2 * math.pi * t / IDLE)) / 2  # дыхание D114
-            else:
-                ch["lift"] -= 0.012 * (1 - math.cos(2 * math.pi * 2 * t / IDLE)) / 2  # дыхание
+            ch["lift"] -= self.breath(t, 0.012 * (1 - math.cos(2 * math.pi * 2 * t / IDLE)) / 2)
             ch["pitch"] += self.soft * 0.5 * wave(t, IDLE, 1)
             ch["hyaw"] += 6.0 * wave(t, IDLE, 1)
             ch["hnod"] += 2.5 * wave(t, IDLE, 2, 1.0) - 2.5 * math.sin(1.0)

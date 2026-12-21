@@ -9,7 +9,7 @@
 --   3) веки (rig.Lids): меши обоих лиц, размеры = <ID>_Lids.json, ≤ 50 треугольников на лицо (у всех век вместе); сборка
 --      ItemFactory: сустав сходится, у открытого глаза веко прозрачно, закрытое — на месте, slide своего лица;
 --   4) дыхание: у вида с живостью корпус в покое поднимается на 1–2 % роста, цикл 2.5–4 с; стопы не скользят (≤ SLIP) и
---      не ниже, чем в покое модели (≤ SINK).
+--      не ниже, чем в покое модели (≤ SINK). Мера дыхания — волна раз в цикл: покачивание парящих в неё не входит.
 -- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_life.luau
 
 local fs = require("@lune/fs")
@@ -32,6 +32,7 @@ local LID_TRIS = 50
 local SQUINT = 0.5 -- доля глаза: ниже веко в живинке не опускается
 local JUMP = 9 -- градусов за 1/60 с
 local SLIP, SINK = 0.03, 0.01 -- стада при росте 5
+local FLOATS = { Z8CloudWhale = 0.03 } -- покачивание парящего само идёт раз в цикл дыхания: предел доли роста выше
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -162,25 +163,63 @@ for id, moves in MonsterLife do
 		)
 	end
 
-	-- глаза в игре: моргание и живинки вместе (как их складывает Step), 20 минут × 3 особи
-	local longest, alone = 0, 0
+	-- глаза в игре: моргание и живинки вместе (как их складывает Step), 20 минут × 3 особи; у каждой головы — своё веко, у
+	-- вида с огоньками (EyeGlow) — свечение карты
+	local longest, alone, heads, together, blinks = 0, 0, 1, 0, 0
+	local glow = L.EyeGlow[id]
 	for _, seed in { 11, 4242, 987654 } do
 		local life = CreatureLife.New(id, rig, seed)
-		local lid = { Transparency = 1 }
-		local motor = { Transform = CFrame.identity }
-		life.lids.LidL = { motor = motor, part = lid, slide = Vector3.new(0, 1, 0) }
-		local run = 0
+		local look = { EmissiveStrength = 1.6 }
+		local lids = {}
+		heads = #life.eyes
+		for head, eyes in life.eyes do
+			lids[head] = { part = { Transparency = 1 }, motor = { Transform = CFrame.identity }, run = 0, top = 0 }
+			eyes.lids.Lid = { motor = lids[head].motor, part = lids[head].part, slide = Vector3.new(0, 1, 0) }
+		end
+		life.glow = {
+			FindFirstChildOfClass = function()
+				return look
+			end,
+		}
+		if not glow then
+			life.glow = nil
+		end
 		for f = 0, 1200 * 60 do
 			local t = 1734790000 + f / 60
 			CreatureLife.Step(life, t, 1 / 60, true, true, {}, 1)
-			local closed = if lid.Transparency == 0 then 1 - motor.Transform.Position.Y else 0
-			run = if closed > 0.95 then run + 1 / 60 else 0
-			longest = math.max(longest, run)
-			-- ниже половины глаза веко опускает только моргание
-			if closed > SQUINT + 1e-3 and CreatureLife.Blink(seed, t) < closed - 1e-3 then
-				alone += 1
+			local full = 0
+			for head, lid in lids do
+				local closed = if lid.part.Transparency == 0 then 1 - lid.motor.Transform.Position.Y else 0
+				if glow then
+					closed = 1 - look.EmissiveStrength / 1.6
+				end
+				lid.run = if closed > 0.95 then lid.run + 1 / 60 else 0
+				longest = math.max(longest, lid.run)
+				full += if closed > 0.95 then 1 else 0
+				-- ниже половины глаза веко опускает только моргание
+				local own = CreatureLife.Blink(seed + (head - 1) * 4211, t)
+				if closed > SQUINT + 1e-3 and own < closed - 1e-3 then
+					alone += 1
+				end
 			end
+			blinks += if full > 0 then 1 else 0
+			together += if full > 1 then 1 else 0
 		end
+	end
+	if heads > 1 then
+		check(
+			together / blinks < 0.2,
+			("голов %d: закрыты сразу в %.0f %% морганий"):format(
+				heads,
+				together / blinks * 100
+			)
+		)
+	end
+	if glow then
+		check(
+			rig.Parts[glow] ~= nil and not rig.Lids,
+			"глаза-огоньки: свечение части " .. glow .. ", век нет"
+		)
 	end
 	check(
 		longest > 0 and longest <= L.BlinkTime,
@@ -199,6 +238,7 @@ for id, moves in MonsterLife do
 		local gait = CreatureAnim.NewGait(7)
 		local plain, out = {}, {}
 		local lo, hi, turn = math.huge, -math.huge, 0
+		local face = if rig.Parts.Head then "Head" else "Body" -- у Светошара головы нет
 		for _ = 1, 240 do
 			CreatureAnim.StepGait(gait, rig, "Held", false, 0, 1 / 60)
 			CreatureAnim.Transforms(rig, 7, 0, "Held", false, out, gait)
@@ -209,23 +249,25 @@ for id, moves in MonsterLife do
 			if gait.weight.struggle >= 1 then
 				local add = (plain.Body:Inverse() * out.Body).Position.Y
 				lo, hi = math.min(lo, add), math.max(hi, add)
-				local _, ang = out.Head:ToAxisAngle()
+				local _, ang = out[face]:ToAxisAngle()
 				turn = math.max(turn, math.deg(math.abs(ang)))
 			end
 		end
 		local rise = (hi - lo) / rig.Size.Y
 		check(
 			turn > 5 and rise >= 0.01 and rise <= 0.02,
-			("в руках: вырывается (голова до %.0f°), дыхание поверх %.2f %% роста"):format(
+			("в руках: вырывается (%s до %.0f°), дыхание поверх %.2f %% роста"):format(
+				face,
 				turn,
 				rise * 100
 			)
 		)
 	end
 
-	-- веки
-	local json = serde.decode("json", fs.readFile(("assets/models/monsters/d107/%s_Lids.json"):format(id)))
-	for _, face in { id, id .. "Stern" } do
+	-- веки (у вида с огоньками их нет)
+	check(rig.Lids ~= nil or glow ~= nil, "глаз закрывается: веки или огоньки")
+	local json = rig.Lids and serde.decode("json", fs.readFile(("assets/models/monsters/d107/%s_Lids.json"):format(id)))
+	for _, face in if rig.Lids then { id, id .. "Stern" } else {} do
 		local tris, ok, count = 0, true, 0
 		for name, spec in rig.Lids do
 			local r = json.faces[face][name]
@@ -258,11 +300,12 @@ for id, moves in MonsterLife do
 				n += 1
 				local want = motor.Part0.CFrame * motor.C0 * motor.C1:Inverse()
 				good = good and (want.Position - lid.CFrame.Position).Magnitude < 1e-3
-				-- от середины головы веко — вперёд (−Z корня) и на своей стороне
-				local head = root:FindFirstChild(spec.part)
+				-- веко — на своём месте: от точки вращения части с глазом, лицо модели — к −Z корня
+				local on = rig.Parts[spec.part]
+				local place = (on.pivot + box.center - rig.Center) * 2
 				local at = root.CFrame:PointToObjectSpace(lid.CFrame.Position)
-					- root.CFrame:PointToObjectSpace(head.CFrame.Position)
-				good = good and at.Z < 0 and math.abs(math.abs(at.X) - math.abs(box.center.X) * 2) < 0.05
+				place = Vector3.new(-place.X, at.Y, -place.Z)
+				good = good and (at - place).Magnitude < 0.05
 			end
 		end
 		check(
@@ -274,7 +317,8 @@ for id, moves in MonsterLife do
 
 	-- дыхание и стопы
 	local clip = BossClips.Get(rig, "idle")
-	local lo, hi, slip, sink = math.huge, -math.huge, 0, 0
+	local slip, sink = 0, 0
+	local height = {}
 	local first = {}
 	local rest = math.huge
 	for _, name in rig.Order do
@@ -291,7 +335,7 @@ for id, moves in MonsterLife do
 			local base = if up then world[s.parent] * CFrame.new(s.pivot - up.pivot) else CFrame.new(s.pivot)
 			world[name] = base * clip.frames[f][name]
 			if name == "Body" then
-				lo, hi = math.min(lo, world[name].Position.Y), math.max(hi, world[name].Position.Y)
+				table.insert(height, world[name].Position.Y)
 			elseif name:match("^Foot") then
 				for _, x in { -0.5, 0.5 } do
 					for _, z in { -0.5, 0.5 } do
@@ -308,8 +352,21 @@ for id, moves in MonsterLife do
 			end
 		end
 	end
-	local rise = (hi - lo) / rig.Size.Y
-	check(rise >= 0.01 and rise <= 0.02, ("дыхание: корпус %.2f %% роста"):format(rise * 100))
+	-- размах корпуса волной раз в цикл: у парящих поверх неё — своё покачивание, его в дыхание не считаем
+	local a, b = 0, 0
+	for f, y in height do
+		local w = 2 * math.pi * f / #height
+		a, b = a + y * math.cos(w), b + y * math.sin(w)
+	end
+	local rise = 4 * math.sqrt(a * a + b * b) / #height / rig.Size.Y
+	local floats = FLOATS[id]
+	check(
+		rise >= 0.01 and rise <= (floats or 0.02),
+		("дыхание: корпус %.2f %% роста%s"):format(
+			rise * 100,
+			if floats then " (вместе с покачиванием)" else ""
+		)
+	)
 	check(clip.duration >= 2.5 and clip.duration <= 4, ("цикл дыхания %.1f с"):format(clip.duration))
 	check(
 		slip <= SLIP and sink <= SINK,
