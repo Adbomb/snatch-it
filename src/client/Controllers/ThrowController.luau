@@ -2262,6 +2262,7 @@ function STEPS.Beat(dt: number, s: any)
 		s.joints = CaptureFx.Joints(monster, if monsterBoss then nil else result.itemId)
 	end
 	if s.joints then
+		s.joints.lively = not s.gesture or s.gesture:Over() -- D114: во время жеста не моргает и не отвлекается
 		s.joints:Pose(s.pose + s.t, 0.2)
 	end
 	D79.measure(s) -- D92 п. 2: рамки монстра и хода жеста — до жеста
@@ -2736,6 +2737,7 @@ function STEPS.Card(dt: number, s: any)
 			s.joints = CaptureFx.Joints(monster, result.itemId)
 		end
 		if s.joints then
+			s.joints.lively = not s.gesture or s.gesture:Over()
 			s.joints:Pose((s.pose or 3) + s.t, 0.2)
 		end
 		if size * grow > 0.6 then

@@ -1,0 +1,247 @@
+--!nocheck
+-- Проверка «Живых монстров» (D114) без Studio: Shared/CreatureLife, Config/MonsterLife, GameConfig.MonsterLife.
+--   1) расписание: между морганиями 2–6 с, двойные — около доли DoubleBlink; живинки раз в 4–10 с, длина 0.6–1.5 с, видны
+--      все; у разных особей — не в такт;
+--   2) живинки вида: 2–3, части есть в скелете, корпус и ноги не трогают, начинаются и кончаются в позе покоя, рывок за
+--      кадр 60 к/с не больше JUMP°;
+--   3) веки (rig.Lids): меши обоих лиц, размеры = <ID>_Lids.json, ≤ 50 треугольников на лицо (у всех век вместе); сборка
+--      ItemFactory: сустав сходится, у открытого глаза веко прозрачно, закрытое — на месте, slide своего лица;
+--   4) дыхание: у вида с живостью корпус в покое поднимается на 1–2 % роста, цикл 2.5–4 с; стопы не скользят (≤ SLIP) и
+--      не ниже, чем в покое модели (≤ SINK).
+-- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_life.luau
+
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+
+local Env = require("./env")
+local CFrame, Vector3, Instance = Env.roblox.CFrame, Env.roblox.Vector3, Env.roblox.Instance
+
+local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
+local CreatureLife = Env.Require("ReplicatedStorage.Shared.CreatureLife")
+local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
+local ItemFactory = Env.Require("ServerScriptService.Server.Util.ItemFactory")
+local ItemModels = Env.Require("ReplicatedStorage.Shared.Config.ItemModels")
+local L = Env.Require("ReplicatedStorage.Shared.Config.GameConfig").MonsterLife
+local MonsterLife = Env.Require("ReplicatedStorage.Shared.Config.MonsterLife")
+
+local LID_TRIS = 50
+local JUMP = 9 -- градусов за 1/60 с
+local SLIP, SINK = 0.03, 0.01 -- стада при росте 5
+
+local failed, passed = 0, 0
+local function check(ok: boolean, message: string)
+	print((if ok then "  ок   " else "  ОШИБКА ") .. message)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+	end
+end
+
+print("· расписание")
+do
+	local T0, SPAN, STEP = 1734790000, 1200, 1 / 60
+	local lo, hi, double, count = math.huge, 0, 0, 0
+	local mlo, mhi = math.huge, 0
+	local seen = {}
+	local starts = {}
+	for i, seed in { 11, 4242, 987654 } do
+		local lastBlink, lastMove, was, move = nil, nil, 0, nil
+		starts[i] = {}
+		for f = 0, SPAN / STEP do
+			local t = T0 + f * STEP
+			local b = CreatureLife.Blink(seed, t)
+			if b > 0 and was == 0 then
+				if lastBlink and t - lastBlink < 1 then
+					double += 1
+				else
+					if lastBlink then
+						lo, hi = math.min(lo, t - lastBlink), math.max(hi, t - lastBlink)
+					end
+					lastBlink = t
+					count += 1
+					table.insert(starts[i], t)
+				end
+			end
+			was = b
+			local m = CreatureLife.Move("Z4SporeWolf", seed, t)
+			if m and not move then
+				seen[m.Name] = (seen[m.Name] or 0) + 1
+				if lastMove then
+					mlo, mhi = math.min(mlo, t - lastMove), math.max(mhi, t - lastMove)
+				end
+				lastMove = t
+			end
+			move = m
+		end
+	end
+	check(lo >= 1.98 and hi <= 6.02, ("между морганиями %.2f–%.2f с"):format(lo, hi))
+	local share = double / count
+	check(math.abs(share - L.DoubleBlink) < 0.07, ("двойных морганий %.0f %%"):format(share * 100))
+	check(mlo >= 3.98 and mhi <= 10.02, ("между живинками %.2f–%.2f с"):format(mlo, mhi))
+	local all, text = true, {}
+	for _, m in MonsterLife.Z4SporeWolf do
+		all = all and (seen[m.Name] or 0) > 20
+		table.insert(text, ("%s %d"):format(m.Name, seen[m.Name] or 0))
+	end
+	check(all, "за 20 минут у трёх особей: " .. table.concat(text, ", "))
+	local together = 0
+	for _, a in starts[1] do
+		for _, b in starts[2] do
+			together += if math.abs(a - b) < 0.15 then 1 else 0
+		end
+	end
+	check(
+		together / #starts[1] < 0.2,
+		("две особи моргают вместе в %d случаях из %d"):format(together, #starts[1])
+	)
+	local top = 0
+	for f = 0, 6000 do
+		top = math.max(top, CreatureLife.Blink(11, T0 + f / 240))
+	end
+	check(top > 0.99, "глаз закрывается полностью")
+	check(
+		L.MoveSpread + 1.5 < L.MoveEvery and L.BlinkSpread + L.DoubleGap + L.BlinkTime < L.BlinkEvery,
+		"всё помещается в свой отрезок"
+	)
+end
+
+for id, moves in MonsterLife do
+	print("· " .. id)
+	local rig = CreatureRigs[id]
+	check(rig ~= nil and #moves >= 2 and #moves <= 3, ("живинок %d (2–3)"):format(#moves))
+	for _, m in moves do
+		local ok, names = m.Time >= 0.6 and m.Time <= 1.5, {}
+		for part, keys in m.Tracks do
+			local spec = rig.Parts[part]
+			ok = ok and spec ~= nil and spec.role ~= "leg" and spec.role ~= "body" and part ~= "Body"
+			local a, b = keys[1], keys[#keys]
+			ok = ok
+				and a[2] == 0
+				and a[3] == 0
+				and a[4] == 0
+				and b[2] == 0
+				and b[3] == 0
+				and b[4] == 0
+				and b[1] <= m.Time
+			for i = 2, #keys do
+				ok = ok and keys[i][1] > keys[i - 1][1]
+			end
+			table.insert(names, part)
+		end
+		table.sort(names)
+		local jump, was = 0, {}
+		for f = 0, math.ceil(m.Time * 60) + 1 do
+			local out = {}
+			CreatureLife.Pose(m, f / 60, 1, out)
+			for part, cf in out do
+				local _, ang = (cf:Inverse() * (was[part] or CFrame.identity)):ToAxisAngle()
+				jump = math.max(jump, math.deg(math.abs(ang)))
+				was[part] = cf
+			end
+		end
+		check(
+			ok and jump <= JUMP,
+			("%s: %.1f с, %s; за кадр до %.1f°"):format(m.Name, m.Time, table.concat(names, ", "), jump)
+		)
+	end
+
+	-- веки
+	local json = serde.decode("json", fs.readFile(("assets/models/monsters/d107/%s_Lids.json"):format(id)))
+	for _, face in { id, id .. "Stern" } do
+		local tris, ok, count = 0, true, 0
+		for name, spec in rig.Lids do
+			local r = json.faces[face][name]
+			local box = if face == id then spec else spec.stern
+			count += 1
+			tris += r.tris
+			ok = ok and ItemModels.Creatures[face][name] ~= nil and rig.Parts[spec.part] ~= nil
+			ok = ok and (box.size - Vector3.new(r.size[1], r.size[2], r.size[3])).Magnitude < 2e-3
+		end
+		check(
+			ok and count >= 2 and tris <= LID_TRIS,
+			("%s: век %d, треугольников %d (≤ %d)"):format(face, count, tris, LID_TRIS)
+		)
+		-- сборка с подставными мешами
+		local parts = {}
+		for name in ItemModels.Creatures[face] do
+			parts[name] = Instance.new("MeshPart")
+		end
+		local root = Instance.new("Part")
+		root.Size = rig.Size * 2
+		ItemFactory.BuildCreature(root, rig, parts, 2, face ~= id)
+		local good, n = true, 0
+		for name, spec in rig.Lids do
+			local lid = root:FindFirstChild(name)
+			local motor = lid and lid:FindFirstChild(name)
+			local box = if face == id then spec else spec.stern
+			good = good and motor ~= nil and lid.Transparency == 1 and lid:GetAttribute("GlassTransparency") == 1
+			good = good and (lid:GetAttribute("Slide") - box.slide).Magnitude < 1e-4
+			if motor then
+				n += 1
+				local want = motor.Part0.CFrame * motor.C0 * motor.C1:Inverse()
+				good = good and (want.Position - lid.CFrame.Position).Magnitude < 1e-3
+				-- от середины головы веко — вперёд (−Z корня) и на своей стороне
+				local head = root:FindFirstChild(spec.part)
+				local at = root.CFrame:PointToObjectSpace(lid.CFrame.Position)
+					- root.CFrame:PointToObjectSpace(head.CFrame.Position)
+				good = good and at.Z < 0 and math.abs(math.abs(at.X) - math.abs(box.center.X) * 2) < 0.05
+			end
+		end
+		check(
+			good and n == count,
+			face
+				.. ": сборка — суставы век сходятся, открытые не видны, сдвиг своего лица"
+		)
+	end
+
+	-- дыхание и стопы
+	local clip = BossClips.Get(rig, "idle")
+	local lo, hi, slip, sink = math.huge, -math.huge, 0, 0
+	local first = {}
+	local rest = math.huge
+	for _, name in rig.Order do
+		if name:match("^Foot") then
+			local s = rig.Parts[name]
+			rest = math.min(rest, s.pivot.Y + s.center.Y - s.size.Y / 2)
+		end
+	end
+	for f = 1, clip.count do
+		local world = {}
+		for _, name in rig.Order do
+			local s = rig.Parts[name]
+			local up = s.parent and rig.Parts[s.parent]
+			local base = if up then world[s.parent] * CFrame.new(s.pivot - up.pivot) else CFrame.new(s.pivot)
+			world[name] = base * clip.frames[f][name]
+			if name == "Body" then
+				lo, hi = math.min(lo, world[name].Position.Y), math.max(hi, world[name].Position.Y)
+			elseif name:match("^Foot") then
+				for _, x in { -0.5, 0.5 } do
+					for _, z in { -0.5, 0.5 } do
+						local p = world[name]:PointToWorldSpace(
+							s.center + Vector3.new(x * s.size.X, -s.size.Y / 2, z * s.size.Z)
+						)
+						local key = name .. x .. z
+						first[key] = first[key] or p
+						local d = p - first[key]
+						slip = math.max(slip, math.sqrt(d.X * d.X + d.Z * d.Z))
+						sink = math.max(sink, rest - p.Y)
+					end
+				end
+			end
+		end
+	end
+	local rise = (hi - lo) / rig.Size.Y
+	check(rise >= 0.01 and rise <= 0.02, ("дыхание: корпус %.2f %% роста"):format(rise * 100))
+	check(clip.duration >= 2.5 and clip.duration <= 4, ("цикл дыхания %.1f с"):format(clip.duration))
+	check(
+		slip <= SLIP and sink <= SINK,
+		("стопы: сдвиг %.3f, ниже покоя %.3f стада"):format(slip, sink)
+	)
+end
+
+print(("Живые монстры: проверок %d, ошибок %d"):format(passed, failed))
+if failed > 0 then
+	process.exit(1)
+end

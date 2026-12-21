@@ -4,12 +4,14 @@
 -- остальных и у боссов — общая «борьба» по всем Motor6D) и сплющивание-вытягивание (squash & stretch): модель
 -- «запекается» — части закрепляются, суставы снимаются, и каждый кадр части ставятся заново с неравным масштабом по
 -- осям. Исход решает сервер заранее — здесь только показ. Ни крови, ни жестокости.
--- Зависит от Shared/CreatureAnim, Config/CreatureRigs.
+-- Моргание и живинки (D114) — в спокойной позе и на ходу; во время жеста сцена их выключает (Joints.lively = false).
+-- Зависит от Shared/CreatureAnim, Shared/CreatureLife, Config/CreatureRigs.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CreatureAnim = require(Shared:WaitForChild("CreatureAnim"))
+local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
 local CreatureRigs = require(Shared:WaitForChild("Config"):WaitForChild("CreatureRigs"))
 
 local CaptureFx = {}
@@ -90,6 +92,7 @@ export type Joints = {
 	Pose: (self: Joints, t: number, effort: number) -> (),
 	Run: (self: Joints, t: number, dt: number, speed: number, rate: number?) -> (),
 	Rest: (self: Joints) -> (),
+	lively: boolean, -- моргание и живинки разрешены (на время жеста сцена ставит false)
 	gait: any?, -- походка монстров D78 (веса и часы клипов) — для шагов CapturePov; у прочих nil
 }
 
@@ -123,7 +126,14 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 	for i = 1, #(itemId or "") do
 		seed += string.byte(itemId :: string, i) * i
 	end
-	local handle = {}
+	local handle = { lively = true }
+	-- живость (D114): своё начало расписания в каждой сцене — моргает и двигается не в одно и то же время
+	local life = if itemId then CreatureLife.New(itemId, rig, seed + math.random(1, 9000)) else nil
+	if life then
+		for _, motor in all do
+			CreatureLife.Adopt(life, rig, motor)
+		end
+	end
 	-- монстры D78 со своими клипами: сопротивление (struggle) с темпом по силе борьбы, спокойно — покой; размах клипа
 	-- не раздувается (колени не выходят за пределы D78), сдвиги — в масштабе модели (сцена поимки её увеличивает)
 	local gait = if rig and rig.Clips then CreatureAnim.NewGait(seed) else nil
@@ -138,6 +148,10 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 			CreatureAnim.StepGait(gait, rig, mode, false, 0, dt, if mode == "Held" then 1 + e else nil)
 			gait.scale = model:GetScale()
 			CreatureAnim.Transforms(rig, seed, t, mode, false, out, gait)
+			if life then
+				local on = handle.lively and mode == "Calm"
+				CreatureLife.Step(life, t, dt, on, on, out, gait.scale)
+			end
 			for name, cf in out do
 				local motor = motors[name]
 				if motor then
@@ -174,6 +188,9 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 			)
 			gait.scale = model:GetScale()
 			CreatureAnim.Transforms(rig, seed, t, "Flee", moving, out, gait)
+			if life then -- на бегу только моргает
+				CreatureLife.Step(life, t, math.clamp(dt, 0, 0.25), handle.lively, false, out, gait.scale)
+			end
 			for name, cf in out do
 				local motor = motors[name]
 				if motor then
@@ -185,6 +202,9 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 		self:Pose(t, if moving then 0.6 else 0.15)
 	end
 	function handle.Rest(_self: Joints)
+		if life then
+			CreatureLife.Open(life)
+		end
 		for _, motor in all do
 			motor.Transform = CFrame.identity
 		end

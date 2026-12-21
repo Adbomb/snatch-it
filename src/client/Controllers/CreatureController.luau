@@ -13,7 +13,9 @@
 -- корня: на время обводки блоки у этого клиента лежат в модели «Outline» внутри корня (её и обводит Highlight), потом
 -- возвращаются в корень — копия экспоната (PresentationController) и сервер видят прежнее устройство.
 -- Монстры D78 с клипами (rig.Clips): у каждого своё состояние походки (CreatureAnim.Gait) — клип по режиму и скорости.
--- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Config/Items, Config/CreatureRigs, Config/GameConfig,
+-- «Живые монстры» (D114): у GameConfig.MonsterLife.Max ближайших в пределах Near — моргание и живинки (Shared/CreatureLife),
+-- дальше — только дыхание клипа покоя; в руках такой монстр спокоен (дышит и моргает), без живинок и «трепыхания».
+-- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Config/Items, Config/CreatureRigs, Config/GameConfig,
 -- Config/UITokens.
 
 local Players = game:GetService("Players")
@@ -23,6 +25,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local CreatureAnim = require(Shared:WaitForChild("CreatureAnim"))
+local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
 local CreatureMotion = require(Shared:WaitForChild("CreatureMotion"))
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
@@ -30,6 +33,7 @@ local Items = require(Config:WaitForChild("Items"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 
 local C = GameConfig.Catch.Creature
+local LIFE = GameConfig.MonsterLife
 local OUTLINE = UITokens.CreatureOutline
 local NEAR = 60 -- ближе — каждый кадр, дальше — через кадр
 
@@ -54,11 +58,14 @@ type Entry = {
 	lastAt: number?, -- время прошлого обновления позы (скорость существа для темпа шага и бега)
 	lastOffset: Vector3?,
 	speed: number,
+	life: CreatureLife.Life?, -- моргание и живинки (D114); nil — у вида их нет
+	alive: boolean, -- среди ближайших: моргает и двигается
 }
 
 local tracked: { [BasePart]: Entry } = {}
 local frame = 0
 local sinceOutline = math.huge
+local sinceLife = math.huge
 
 -- Включить или снять обводку существа: Highlight только контуром на меше «Visual» или на модели «Outline», куда на это
 -- время переложены блоки корня; снятие возвращает блоки в корень.
@@ -145,6 +152,33 @@ local function updateOutlines(eye: Vector3)
 	end
 end
 
+-- Кто сейчас живой (D114): не больше LIFE.Max ближайших к камере в пределах LIFE.Near. Для замера к/с в Studio —
+-- атрибут workspace.DevLifeMax вместо Max (0 — никто: как было до D114).
+local function chooseAlive(eye: Vector3)
+	local limit = LIFE.Max
+	if RunService:IsStudio() then
+		limit = workspace:GetAttribute("DevLifeMax") or limit
+	end
+	local near: { { entry: Entry, dist: number } } = {}
+	for root, entry in tracked do
+		entry.alive = false
+		if entry.life and root.Parent and not entry.hidden then
+			local dist = (root.Position - eye).Magnitude
+			if dist < LIFE.Near then
+				table.insert(near, { entry = entry, dist = dist })
+			end
+		end
+	end
+	if #near > limit then
+		table.sort(near, function(a, b)
+			return a.dist < b.dist
+		end)
+	end
+	for i = 1, math.min(#near, limit) do
+		near[i].entry.alive = true
+	end
+end
+
 local function track(root: BasePart)
 	if tracked[root] then
 		return
@@ -175,6 +209,8 @@ local function track(root: BasePart)
 		odd = seed % 2 == 1,
 		gait = nil,
 		speed = 0,
+		life = CreatureLife.New(itemId, CreatureRigs[itemId], seed),
+		alive = false,
 	}
 	if entry.rig and entry.rig.Clips then
 		entry.gait = CreatureAnim.NewGait(seed)
@@ -184,7 +220,10 @@ local function track(root: BasePart)
 	local function adopt(d: Instance)
 		if entry.rig then
 			if d:IsA("Motor6D") then
-				entry.motors[d.Name] = d
+				local lid = entry.life ~= nil and CreatureLife.Adopt(entry.life, entry.rig, d)
+				if not lid then
+					entry.motors[d.Name] = d
+				end
 			end
 		elseif not entry.visualWeld and d:IsA("Weld") and d.Parent and d.Parent.Name == "Visual" then
 			entry.visualWeld = d
@@ -230,6 +269,11 @@ local function step(dt: number)
 		sinceOutline = 0
 		updateOutlines(eye)
 	end
+	sinceLife += dt
+	if sinceLife >= LIFE.Select then
+		sinceLife = 0
+		chooseAlive(eye)
+	end
 	for root, entry in tracked do
 		if not root.Parent then
 			if entry.added then
@@ -270,7 +314,8 @@ local function step(dt: number)
 		else
 			setHidden(entry, false)
 			local placed = root:GetAttribute("Slot") ~= nil -- на постаменте
-			mode = if root.Anchored and placed then "Calm" else "Held"
+			-- живой монстр (D114) в руках спокоен: дышит и моргает; у остальных — прежнее «трепыхание»
+			mode = if (root.Anchored and placed) or entry.life then "Calm" else "Held"
 			entry.speed, entry.lastOffset, entry.lastAt = 0, nil, nil
 		end
 		if entry.rig then
@@ -291,6 +336,12 @@ local function step(dt: number)
 				)
 			end
 			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, entry.out, gait)
+			local life = entry.life
+			if life and (entry.alive or life.blink > 0 or life.move > 0) then
+				local still = entry.alive and root.Anchored and mode == "Calm" -- в руках живинок нет
+				local scale = if gait then gait.scale else 1
+				CreatureLife.Step(life, now, dt, entry.alive, still, entry.out, scale)
+			end
 			for name, cf in entry.out do
 				local motor = entry.motors[name]
 				if motor then

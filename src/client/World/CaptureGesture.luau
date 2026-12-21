@@ -31,6 +31,7 @@ export type Gesture = {
 	Step: (self: Gesture, dt: number) -> (number, number),
 	Apply: (self: Gesture, camera: Vector3, weight: number?) -> (),
 	Reach: (self: Gesture) -> { Vector3 },
+	Over: (self: Gesture) -> boolean,
 	kind: string,
 }
 
@@ -441,6 +442,11 @@ function CaptureGesture.New(
 		end
 		local body = if #headNames > 0 then G.Body * turn else turn
 		return lift, body
+	end
+
+	-- Жест доигран (D114: снова можно моргать и двигаться).
+	function self.Over(_self: Gesture): boolean
+		return clock >= math.max(len, if gag and gag.Time then gag.Time else 0)
 	end
 
 	-- Поверх позы (после Joints:Pose): голова к камере, жест; на своей доле такта — выброс. weight — доля поворота
