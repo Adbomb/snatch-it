@@ -99,7 +99,7 @@ def disc(x, z, r, n=12):
 # складка: вершины от первой до второй — отдельная полоса под бровью, наклонённая внутрь; lash — какие стороны нижние
 # (тёмный край), slide — сдвиг открытого века (x, строка), brow — точка брови над глазом, откуда цвет, и верх брови
 # (строка) над глазом, eye — глаз для проверки (контур белка и наибольшее d), dark — цвет линии ресниц, center и aim —
-# середина глаза; tris — свои треугольники лица, skip — стороны внутри брови (не строятся). Точки 0–7: низ слева, лево (0, 1), верх (2, 3), право (4, 5), низ (6, 7).
+# середина глаза; tris — свои треугольники лица, skip — стороны внутри брови (не строятся), lift — тон века к брови (вместо LIFT). Точки 0–7: низ слева, лево (0, 1), верх (2, 3), право (4, 5), низ (6, 7).
 SPECS = {
     "Z4SporeWolf": {"at": wolf, "yaw": -32, "dark": "141A2C", "faces": {
         "": {"rim": [(11.6, 363), (9.6, 352), (9.6, 340), (48, 340), (47.4, 353), (43.6, 361.4), (35.6, 369), (20, 369.2)],
@@ -113,7 +113,7 @@ SPECS = {
                   "eye": ([(16.4, 361.4), (19, 351), (36, 343), (40, 346), (40.6, 353.6), (37, 361), (30, 365.6), (21.6, 365.4)], 4.1)}},
         "out": (0.5, 5.4)},
     # глаз в чаше под брусом брови, у обычного лица сверху плита запечённого века (d 5) — веко перед ней
-    "Z4StumpChomper": {"at": stump, "dark": "24170E", "center": (19.6, 300), "aim": (19.6, 300), "out": (0.3, 6.4), "faces": {
+    "Z4StumpChomper": {"at": stump, "dark": "24170E", "lift": 1.07, "center": (19.6, 300), "aim": (19.6, 300), "out": (0.3, 6.4), "faces": {
         "": {"rim": [(9, 305.4), (7.6, 299), (7.6, 290), (31.8, 289), (31.8, 299), (30.2, 305.4), (25, 311.8), (14.2, 311.8)],
              "face": [(11.4, 304.2), (9.6, 298), (9.6, 290, 5.8), (30, 289, 5.8), (30, 298), (28, 304.2), (23.8, 309), (15.4, 309)],
              "fold": (1, 4), "slide": (0, -14.5), "lash": (4, 5, 6, 7), "brow": (20, 287), "eye": (disc(19.6, 300.4, 10.2), 3.9)},
@@ -132,6 +132,7 @@ SPECS = {
         "Stern": {"rim": [(740, 603.6), (729, 583), (752.6, 565.4), (782, 558), (771, 603)],
                   "face": [(742.6, 600.6), (732, 582.4), (753, 566), (778.6, 559.4, 5.4), (767.4, 600)],
                   "tris": ((0, 1, 2), (0, 2, 4), (2, 3, 4)), "skip": (1, 2), "slide": (-6, -32), "lash": (4,), "brow": (752, 558),
+                  "lift": 0.93,  # бровь сурового нависает и сама в тени
                   "eye": ([(737, 589), (741, 567), (748, 564), (768, 564), (774, 579), (769, 593), (760, 600), (745, 600)], 6.7)}}},
     # глаза на корпусе: головы нет
     "Z1Glowpuff": {"at": lambda x, z, d: sheet(0.0105, 1035, 1158, *GLOWPUFF(x, z, d)), "part": "Body", "dark": "2A2230",
@@ -199,9 +200,10 @@ def pixels(path):
     return a.reshape(im.size[1], im.size[0], -1)[..., :3]  # sRGB, как в файле; строка 0 — низ
 
 
-def patch(head, tex, code, eye, near=None):
-    """Треугольник развёртки головы с цветом, ближайшим к code (после запекания): у глаза и ровный; near — яркость брови,
-    дальше LUMA от неё не берём (None — если такого места нет)."""
+def patch(head, tex, bump, code, eye, near=None, fine=0.15):
+    """Треугольник развёртки головы с цветом, ближайшим к code (после запекания): у глаза, ровный по цвету и по карте
+    рельефа bump (наклон 0…1: на скосе кромки веко светилось бы не как плоская грань); near — яркость брови, дальше LUMA
+    от неё не берём (None — если такого места нет). fine — насколько близкий крупный участок лучше мелких."""
     want = np.array([int(code[i:i + 2], 16) / 255 for i in (0, 2, 4)])
     uv = head.data.uv_layers.active.data
     n = tex.shape[0]
@@ -212,22 +214,38 @@ def patch(head, tex, code, eye, near=None):
         tris.append((0.5 * abs(sum(q[i][0] * q[i - 1][1] - q[i - 1][0] * q[i][1] for i in range(len(q)))) * n * n, p, q))
     for area, p, q in sorted(tris, key=lambda t: -t[0]):
         # мелкие места (от 6 пикселей) — только если среди крупных близкого цвета нет
-        if area < 6 or area < 60 and best is not None and np.linalg.norm(best[3] - want) < 0.15:
+        if area < 6 or area < 60 and best is not None and np.linalg.norm(best[3] - want) < fine:
             break
         c = q.mean(0)
-        r = np.array([tex[min(n - 1, int(v * n)), min(n - 1, int(u * n))] for u, v in
-                      [c + (k - c) * t for k in q for t in (0, 0.3, 0.45)]])
+        at = [(min(n - 1, int(v * n)), min(n - 1, int(u * n))) for u, v in [c + (k - c) * t for k in q for t in (0, 0.3, 0.45)]]
+        r = np.array([tex[i] for i in at])
         if near is not None and abs(luma(np.median(r, 0)) - near) > LUMA:
             continue
         far = min((head.matrix_world @ p.center - e).length for e in eye)
-        score = np.linalg.norm(np.median(r, 0) - want) + 2 * r.std(0).mean() + 0.02 * far
+        score = np.linalg.norm(np.median(r, 0) - want) + 2 * r.std(0).mean() + 0.02 * far + max(bump[i] for i in at)
         if best is None or score < best[0]:
             best = (score, c, q, np.median(r, 0))
     if best is None:
         return None
     _, c, q, col = best
-    print("LID_COLOR", code, "→", "".join(f"{round(v * 255):02X}" for v in col))
+    print("LID_COLOR", code, "→", "".join(f"{round(v * 255):02X}" for v in col), "рельеф",
+          round(max(bump[min(n - 1, int(v * n)), min(n - 1, int(u * n))] for u, v in [c, *(c + (q - c) * 0.2)]), 2))
     return c, c + (q - c) * 0.35
+
+
+def spread(points, normal, key):
+    """Развёртка грани века: её плоскость, уменьшенная до ровного места key карты. Одно преобразование на всю грань —
+    касательные у всех треугольников одинаковы, и карта рельефа не рисует на веке треугольников (примерка в Studio)."""
+    c, q = key
+    n = normal.normalized()
+    right = Vector((0, 0, 1)).cross(n)
+    right = right.normalized() if right.length > 1e-4 else Vector((1, 0, 0))
+    up = n.cross(right)
+    mid = sum(points, Vector()) / len(points)
+    size = max((p - mid).length for p in points)
+    edges = [(a, b) for a, b in zip(q, np.roll(q, -1, 0))]
+    room = min(abs((b[0] - a[0]) * (a[1] - c[1]) - (a[0] - c[0]) * (b[1] - a[1])) / max(1e-9, np.linalg.norm(b - a)) for a, b in edges)
+    return [c + np.array([(p - mid).dot(right), (p - mid).dot(up)]) * (0.4 * room / size) for p in points]
 
 
 def luma(c):
@@ -297,9 +315,8 @@ def lid(name, spec, f, fn, k, skin, under, dark):
     me.from_pydata([p - mid for p in verts], [], faces)
     uv = me.uv_layers.new(name="UVMap").data
     for p, key in zip(me.polygons, keys):
-        c, q = key
-        for t, i in enumerate(p.loop_indices):
-            uv[i].uv = c + (q[t % len(q)] - c) * 0.15
+        for i, c in zip(p.loop_indices, spread([me.vertices[v].co for v in p.vertices], p.normal, key)):
+            uv[i].uv = c
     o = bpy.data.objects.new(name, me)
     o.location = mid
     bpy.context.scene.collection.objects.link(o)
@@ -422,6 +439,7 @@ def species(uid, out, dest):
         parts = json.load(open(os.path.join(MODELS, f"{full}.rig.json"), encoding="utf-8"))["parts"]
         body = load(full)
         tex = pixels(os.path.join(TEX, f"{full}_color.png"))
+        bump = np.linalg.norm(pixels(os.path.join(TEX, f"{full}_normal.png"))[..., :2] - 0.5, axis=2) * 2
         n = tex.shape[0]
         aim = opt(spec, f, "aim", (27, 340))
         lids, rows, ats, shoot = [], [], [], []
@@ -431,12 +449,14 @@ def species(uid, out, dest):
             pivot = parts[part]["pivot"]
             eyes = [fn(*aim, 0) * k for _, fn in pair]
             under, col = brow(head, tex, pair[0][1], f, k)
-            skin = patch(head, tex, "".join(f"{round(min(1, v * LIFT) * 255):02X}" for v in col), eyes, luma(col)) or under
+            lift = opt(spec, f, "lift")  # свой тон вида — по замеру в свете двора, ищем и среди мелких мест карты
+            want = "".join(f"{round(min(1, v * (lift or LIFT)) * 255):02X}" for v in col)
+            skin = patch(head, tex, bump, want, eyes, luma(col), 0.02 if lift else 0.15) or under
             at_lid = luma(tex[int(skin[0][1] * n), int(skin[0][0] * n)])
             print("LID_LUMA", full, part, "веко", round(at_lid), "бровь", round(luma(col)))
             if abs(at_lid - luma(col)) > LUMA:
                 raise SystemExit(f"{full}/{part}: яркость века {at_lid:.0f}, брови {luma(col):.0f}")
-            dark = patch(head, tex, opt(spec, f, "dark"), eyes)
+            dark = patch(head, tex, bump, opt(spec, f, "dark"), eyes)
             group = []
             for name, fn in pair:
                 o, r = lid(f"Art_{full}_{name}", spec, f, fn, k, skin, under, dark)
