@@ -89,6 +89,24 @@ function CreatureAnim.StepGait(
 	end
 end
 
+local REST = CFrame.identity
+local breath = {} -- поза дыхания (одна на всех, используется сразу)
+
+-- Дыхание поверх сопротивления (D114: монстр в руках вырывается и при этом дышит): поза покоя добавляется к позе out
+-- (после Transforms) с весом сопротивления — пока клипы смешиваются, дыхание не складывается само с собой.
+function CreatureAnim.Breathe(rig: any, gait: Gait, out: { [string]: CFrame })
+	local w = gait.weight.struggle
+	if w <= 1e-3 then
+		return
+	end
+	BossClips.AtInto(rig, BossClips.Get(rig, "idle"), gait.clock.idle, breath)
+	for _, name in rig.Order do
+		local cf = breath[name]
+		cf = cf.Rotation + cf.Position * gait.scale
+		out[name] *= if w < 1 then REST:Lerp(cf, w) else cf
+	end
+end
+
 -- Transform суставов монстра rig в момент t: out[имя части] = CFrame (таблица out используется повторно). Без gait —
 -- один клип по режиму по общему времени (moving — идёт).
 function CreatureAnim.Transforms(

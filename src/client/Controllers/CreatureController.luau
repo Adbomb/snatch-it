@@ -14,7 +14,7 @@
 -- возвращаются в корень — копия экспоната (PresentationController) и сервер видят прежнее устройство.
 -- Монстры D78 с клипами (rig.Clips): у каждого своё состояние походки (CreatureAnim.Gait) — клип по режиму и скорости.
 -- «Живые монстры» (D114): у GameConfig.MonsterLife.Max ближайших в пределах Near — моргание и живинки (Shared/CreatureLife),
--- дальше — только дыхание клипа покоя; в руках такой монстр спокоен (дышит и моргает), без живинок и «трепыхания».
+-- дальше — только дыхание клипа покоя; в руках — прежнее «трепыхание», поверх него моргание и дыхание, без живинок.
 -- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Config/Items, Config/CreatureRigs, Config/GameConfig,
 -- Config/UITokens.
 
@@ -314,8 +314,7 @@ local function step(dt: number)
 		else
 			setHidden(entry, false)
 			local placed = root:GetAttribute("Slot") ~= nil -- на постаменте
-			-- живой монстр (D114) в руках спокоен: дышит и моргает; у остальных — прежнее «трепыхание»
-			mode = if (root.Anchored and placed) or entry.life then "Calm" else "Held"
+			mode = if root.Anchored and placed then "Calm" else "Held"
 			entry.speed, entry.lastOffset, entry.lastAt = 0, nil, nil
 		end
 		if entry.rig then
@@ -337,8 +336,11 @@ local function step(dt: number)
 			end
 			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, entry.out, gait)
 			local life = entry.life
+			if life and gait and mode == "Held" then
+				CreatureAnim.Breathe(entry.rig, gait, entry.out) -- D114: в руках вырывается и дышит
+			end
 			if life and (entry.alive or life.blink > 0 or life.move > 0) then
-				local still = entry.alive and root.Anchored and mode == "Calm" -- в руках живинок нет
+				local still = entry.alive and mode == "Calm" -- в руках живинок нет
 				local scale = if gait then gait.scale else 1
 				CreatureLife.Step(life, now, dt, entry.alive, still, entry.out, scale)
 			end
