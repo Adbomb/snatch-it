@@ -14,6 +14,7 @@ local Env = require("./env")
 
 local CreatureAnim = Env.Require("ReplicatedStorage.Shared.CreatureAnim")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
+local DevMonsters = Env.Require("ReplicatedStorage.Shared.Config.DevMonsters")
 local ItemFactory = Env.Require("ServerScriptService.Server.Util.ItemFactory")
 local ItemModels = Env.Require("ReplicatedStorage.Shared.Config.ItemModels")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
@@ -45,9 +46,19 @@ end
 for _, name in fs.readDir("src/shared/Config/MonsterClips") do
 	check(Items[name] ~= nil, name .. ": клипы без строки каталога")
 end
+-- Загружены, но ещё не в каталоге: только проверочная площадка DevMonsters (зоны 5 и 8, 2026-12-21, ждут «ок» на жесты).
+-- Вид получил строку Items — убрать отсюда: за этим следит проверка.
+local PENDING = { Z5PeppermintBoar = true, Z8FrosthornRhino = true }
+for id in PENDING do
+	check(DevMonsters.Rigs[id] ~= nil, id .. ": ждёт каталога, но нет в DevMonsters")
+	check(Items[id] == nil, id .. ": уже в каталоге — убрать из PENDING")
+end
 for _, name in fs.readDir("src/server/Looks") do
 	local id = name:gsub("%.model%.json$", ""):gsub("_gold$", ""):gsub("_Gold$", ""):gsub("Stern$", "")
-	check(id:match("^Boss%d") ~= nil or Items[id] ~= nil, name .. ": карты без строки каталога")
+	check(
+		id:match("^Boss%d") ~= nil or Items[id] ~= nil or PENDING[id] == true,
+		name .. ": карты без строки каталога"
+	)
 end
 for _, id in ids do
 	local def, rig = Items[id], CreatureRigs[id]
