@@ -1432,9 +1432,11 @@ for itemId, g in gags do
 				)
 			end
 			if m.Shape == "Wave" then
+				-- мелкая дрожь (до 6°, носорог «Сам замёрз») — вдвое чаще: пять кадров на колебание при 60 к/с
+				local most = if math.abs(m.Angle) <= 6 then 12 else 6
 				check(
-					m.Rate and m.Rate > 0 and m.Rate <= 6,
-					tag .. " — качание 0…6 раз в секунду"
+					m.Rate and m.Rate > 0 and m.Rate <= most,
+					tag .. (" — качание 0…%d раз в секунду"):format(most)
 				)
 			elseif m.Shape == "Hops" then
 				check(m.Count and m.Count >= 1 and m.Count <= 4, tag .. " — 1–4 толчка")
