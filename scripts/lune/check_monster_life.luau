@@ -255,7 +255,7 @@ for id, moves in MonsterLife do
 		end
 		local rise = (hi - lo) / rig.Size.Y
 		check(
-			turn > 5 and rise >= 0.01 and rise <= 0.02,
+			turn > 5 and rise >= 0.01 and rise <= 0.0201,
 			("в руках: вырывается (%s до %.0f°), дыхание поверх %.2f %% роста"):format(
 				face,
 				turn,

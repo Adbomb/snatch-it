@@ -92,6 +92,26 @@ end
 local REST = CFrame.identity
 local breath = {} -- поза дыхания (одна на всех, используется сразу)
 
+-- Подъём корпуса в покое для дыхания в руках: откуда считать и во сколько раз уменьшить. Парящий висит над землёй и
+-- качается сильнее дыхания — в руках высота покоя не нужна, а размах — не больше BREATH_MAX роста.
+local BREATH_MAX = 0.02
+local lifts: { [any]: { base: Vector3, k: number } } = setmetatable({}, { __mode = "k" }) :: any
+local function liftOf(rig: any): { base: Vector3, k: number }
+	local lift = lifts[rig]
+	if not lift then
+		local clip = BossClips.Get(rig, "idle")
+		local lo, hi = math.huge, -math.huge
+		for f = 1, clip.count do
+			local y = clip.frames[f].Body.Position.Y
+			lo, hi = math.min(lo, y), math.max(hi, y)
+		end
+		local most = BREATH_MAX * rig.Size.Y
+		lift = { base = clip.frames[1].Body.Position, k = math.min(1, most / math.max(hi - lo, 1e-3)) }
+		lifts[rig] = lift
+	end
+	return lift
+end
+
 -- Дыхание поверх сопротивления (D114: монстр в руках вырывается и при этом дышит): поза покоя добавляется к позе out
 -- (после Transforms) с весом сопротивления — пока клипы смешиваются, дыхание не складывается само с собой.
 function CreatureAnim.Breathe(rig: any, gait: Gait, out: { [string]: CFrame })
@@ -99,10 +119,12 @@ function CreatureAnim.Breathe(rig: any, gait: Gait, out: { [string]: CFrame })
 	if w <= 1e-3 then
 		return
 	end
+	local lift = liftOf(rig)
 	BossClips.AtInto(rig, BossClips.Get(rig, "idle"), gait.clock.idle, breath)
 	for _, name in rig.Order do
 		local cf = breath[name]
-		cf = cf.Rotation + cf.Position * gait.scale
+		local at = if name == "Body" then (cf.Position - lift.base) * lift.k else cf.Position
+		cf = cf.Rotation + at * gait.scale
 		out[name] *= if w < 1 then REST:Lerp(cf, w) else cf
 	end
 end
