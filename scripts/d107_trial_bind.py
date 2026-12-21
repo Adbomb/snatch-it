@@ -87,6 +87,18 @@ def look(path, maps, color, power, tint=None):
         f.write(json.dumps({"ClassName": "SurfaceAppearance", "Properties": props}, indent="\t") + "\n")
 
 
+def lids(ids, uid):
+    """Веки вида (D114): меши лица uid из <ID>_Lids.fbx; размер — как в <ID>_Lids.json (scripts/blender/d107/lids.py)."""
+    meshes = ids.get("lids", {}).get("meshes", {}).get(uid, {})
+    if meshes:
+        with open(os.path.join(SRC, f"{uid.removesuffix('Stern')}_Lids.json"), encoding="utf-8") as f:
+            face = json.load(f)["faces"][uid]
+        for n in set(face) | set(meshes):
+            if n not in face or n not in meshes or max(abs(a - b) for a, b in zip(face[n]["size"], meshes[n]["size"])) > SIZE_EPS:
+                raise SystemExit(f"{uid}/{n}: веко в игре и в {uid}_Lids.json разные")
+    return meshes
+
+
 def bind_items(ids):
     """Меши видов со строкой в Config/Items → CREATURE_MESHES (прежние строки этих видов заменяются, порядок — по имени)."""
     items = open(ITEMS, encoding="utf-8").read()
@@ -95,7 +107,7 @@ def bind_items(ids):
     head, rest = text.split("local CREATURE_MESHES: { [string]: number } = {\n")
     body, tail = rest.split("\n}\n", 1)
     rows = [r for r in body.split("\n") if not re.match(r"^\t(%s)_\w+ = " % "|".join(live or ["-"]), r)]
-    rows += [f"\t{u}_{n} = {m['mesh']}," for u in live for n, m in sorted(ids["meshes"][u].items())]
+    rows += [f"\t{u}_{n} = {m['mesh']}," for u in live for n, m in sorted({**ids["meshes"][u], **lids(ids, u)}.items())]
     rows.sort(key=lambda r: r.split(" = ")[0])
     with open(MODELS, "w", encoding="utf-8", newline="\n") as f:
         f.write(head + "local CREATURE_MESHES: { [string]: number } = {\n" + "\n".join(rows) + "\n}\n" + tail)

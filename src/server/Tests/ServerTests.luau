@@ -8611,6 +8611,9 @@ test(
 			for _, spec in (CreatureRigs :: any)[kind].Parts do
 				visible += if spec.hidden then 0 else 1
 			end
+			for _ in (CreatureRigs :: any)[kind].Lids or {} do -- веки (D114): по мешу сверх скелета
+				visible += 1
+			end
 			for rarity, height in { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } do
 				local tag = kind .. " " .. rarity
 				local tall = fit(math.min(height, 6.5)) -- в руках

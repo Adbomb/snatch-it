@@ -59,6 +59,22 @@ def monster_files(item_id):
     return None
 
 
+def lids_line(item_id):
+    """Веки (D114, scripts/blender/d107/lids.py): деталь на голове сверх Parts — моргание (Shared/CreatureLife). center —
+    от точки вращения головы, slide — сдвиг открытого века; stern — то же у сурового лица."""
+    path = os.path.join(MONSTERS, "d107", f"{item_id}_Lids.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        faces = json.load(f)["faces"]
+
+    def spec(r):
+        return ", ".join(f"{key} = V({', '.join(num(c) for c in r[key])})" for key in ("center", "size", "slide"))
+    rows = [f'{n} = {{ part = "Head", {spec(r)}, stern = {{ {spec(faces[item_id + "Stern"][n])} }} }}'
+            for n, r in sorted(faces[item_id].items())]
+    return "\t\tLids = {\n" + "".join(f"\t\t\t{r},\n" for r in rows) + "\t\t},"
+
+
 def pilot_entry(item_id, lines, required=False):
     """Монстр D78 (пилот П0, Свалка): скелет из assets/models/monsters/<набор>/<id>.rig.json и .anim.json, клипы —
     Config/MonsterClips/<id> (scripts/monster_clips_to_luau.py). Order и родители — из клипов (без корня Root: Body
@@ -147,7 +163,8 @@ def main():
         "-- габарит меша части от pivot (импорт ставит MeshPart в его центр), blocks — блок Part-версии (если меша нет),",
         "-- stern — габарит меша той же части у сурового лица (Shared/MonsterSize.Face), если он другой. Size — габариты",
         "-- монстра, Lift — его низ над нулём, Clips — клипы, ClipSpeed — скорость опоры шага и бега (стад/с), EyeCam — точка",
-        "-- глаз (часть, смещение от её точки вращения, наклон взгляда).",
+        "-- глаз (часть, смещение от её точки вращения, наклон взгляда). Lids — веки (D114): детали на голове сверх Parts,",
+        "-- закрытое положение и сдвиг slide открытого; у открытого глаза не видны (Shared/CreatureLife).",
         "-- Зависит от Config/MonsterClips.",
         "",
         "local V = Vector3.new",
@@ -194,6 +211,9 @@ def d107_collection(lines, items_text):
                 k = max(i for i, line in enumerate(lines) if line.startswith(f"\t\t\t{n} = {{ "))
                 more = ", ".join(f"{key} = V({', '.join(num(c) for c in stern[n][key])})" for key in ("center", "size"))
                 lines[k] = lines[k].removesuffix(" },") + f", stern = {{ {more} }} }},"
+        lids = lids_line(item_id)
+        if lids:
+            lines.insert(max(i for i, line in enumerate(lines) if line.startswith("\t\tClips = ")), lids)
         item_lines.append(f"creature107(\"{item_id}\", {biome}, {stage}, \"{name}\", {num(float(income))}, "
                           f"\"{main_color}\", V({', '.join(num(v) for v in size)}))")
         if switched != "да":  # биом ещё не переключён (D110 п. 3): не выпадает, шансов и среднего дохода не меняет

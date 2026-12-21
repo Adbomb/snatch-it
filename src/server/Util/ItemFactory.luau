@@ -405,6 +405,39 @@ local function buildCreature(
 			count += 1
 		end
 	end
+	-- веки (D114): детали на части головы сверх скелета — моргает клиент (Shared/CreatureLife). У открытого глаза веко не
+	-- видно; GlassTransparency — чтобы мигание D10 его не показало, Slide — сдвиг открытого века у этого лица
+	for name, spec in rig.Lids or {} do
+		local template = meshes and meshes[name]
+		local on = joints[spec.part]
+		if not template or not on then
+			continue
+		end
+		local box = if stern and spec.stern then spec.stern else spec
+		local lid = template:Clone()
+		lid.Name = name
+		lid.Size = box.size * k
+		lid.Anchored = false
+		lid.Massless = true
+		lid.CanCollide = false
+		lid.CanQuery = false
+		lid.CanTouch = false
+		lid.CastShadow = false
+		lid.Transparency = 1
+		lid:SetAttribute("GlassTransparency", 1)
+		lid:SetAttribute("Slide", box.slide)
+		local offset = CFrame.new(box.center * k) * meshTurn
+		lid.CFrame = root.CFrame * frames[spec.part] * offset
+		local motor = Instance.new("Motor6D")
+		motor.Name = name
+		motor.Part0 = on.part
+		motor.Part1 = lid
+		motor.C0 = on.offset:Inverse()
+		motor.C1 = offset:Inverse()
+		motor.Parent = lid
+		lid.Parent = root
+		count += 1
+	end
 	root:SetAttribute("Creature", true)
 	if k ~= 1 then
 		root:SetAttribute("RigScale", k)
