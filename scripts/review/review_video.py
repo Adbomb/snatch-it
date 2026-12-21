@@ -27,6 +27,7 @@ def render(crf):
     scene.render.resolution_y = int(round(WIDTH * h / w / 2) * 2)
     scene.render.resolution_percentage = 100
     scene.render.fps = FPS
+    scene.view_settings.view_transform = "Standard"  # иначе Blender накладывает AgX — цвета бледнее, чем в игре
     scene.sequence_editor_create()
     se = scene.sequence_editor
     strips = se.strips if hasattr(se, "strips") else se.sequences
