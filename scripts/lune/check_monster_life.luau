@@ -4,8 +4,8 @@
 --      все; у разных особей — не в такт;
 --   2) живинки вида: 2–3, части есть в скелете, корпус и ноги не трогают, начинаются и кончаются в позе покоя, рывок за
 --      кадр 60 к/с не больше JUMP°;
---      глаз закрыт полностью не дольше SHUT с (D114 п. 12): и в живинке, и вместе с морганием; в руках — сопротивление и
---      дыхание поверх него;
+--      глаза в живинке — только прищур, веко не ниже половины глаза (D114 п. 12); полностью глаз закрывает одно моргание,
+--      не дольше BlinkTime; в руках — сопротивление и дыхание поверх него;
 --   3) веки (rig.Lids): меши обоих лиц, размеры = <ID>_Lids.json, ≤ 50 треугольников на лицо (у всех век вместе); сборка
 --      ItemFactory: сустав сходится, у открытого глаза веко прозрачно, закрытое — на месте, slide своего лица;
 --   4) дыхание: у вида с живостью корпус в покое поднимается на 1–2 % роста, цикл 2.5–4 с; стопы не скользят (≤ SLIP) и
@@ -29,7 +29,7 @@ local L = Env.Require("ReplicatedStorage.Shared.Config.GameConfig").MonsterLife
 local MonsterLife = Env.Require("ReplicatedStorage.Shared.Config.MonsterLife")
 
 local LID_TRIS = 50
-local SHUT = 0.3 -- с: дольше глаз полностью закрыт только во сне или в прописанном жесте
+local SQUINT = 0.5 -- доля глаза: ниже веко в живинке не опускается
 local JUMP = 9 -- градусов за 1/60 с
 local SLIP, SINK = 0.03, 0.01 -- стада при росте 5
 
@@ -149,15 +149,21 @@ for id, moves in MonsterLife do
 			ok and jump <= JUMP,
 			("%s: %.1f с, %s; за кадр до %.1f°"):format(m.Name, m.Time, table.concat(names, ", "), jump)
 		)
+		local eyes = 0
+		for u = 0, m.Time, 1 / 240 do
+			eyes = math.max(eyes, CreatureLife.Pose(m, u, 1, {}))
+		end
+		check(
+			eyes <= SQUINT + 1e-3,
+			("%s: глаза закрыты не больше чем на %.0f %% (только прищур)"):format(
+				m.Name,
+				eyes * 100
+			)
+		)
 	end
 
-	-- глаза: самое долгое полное закрытие, моргание и живинки вместе (как их складывает игра), 20 минут × 3 особи
-	local longest, squint = 0, false
-	for _, m in moves do
-		for u = 0, m.Time, 1 / 240 do
-			squint = squint or math.abs(CreatureLife.Pose(m, u, 1, {}) - 0.5) < 0.01
-		end
-	end
+	-- глаза в игре: моргание и живинки вместе (как их складывает Step), 20 минут × 3 особи
+	local longest, alone = 0, 0
 	for _, seed in { 11, 4242, 987654 } do
 		local life = CreatureLife.New(id, rig, seed)
 		local lid = { Transparency = 1 }
@@ -165,16 +171,28 @@ for id, moves in MonsterLife do
 		life.lids.LidL = { motor = motor, part = lid, slide = Vector3.new(0, 1, 0) }
 		local run = 0
 		for f = 0, 1200 * 60 do
-			CreatureLife.Step(life, 1734790000 + f / 60, 1 / 60, true, true, {}, 1)
-			run = if lid.Transparency == 0 and motor.Transform.Position.Y < 0.05 then run + 1 / 60 else 0
+			local t = 1734790000 + f / 60
+			CreatureLife.Step(life, t, 1 / 60, true, true, {}, 1)
+			local closed = if lid.Transparency == 0 then 1 - motor.Transform.Position.Y else 0
+			run = if closed > 0.95 then run + 1 / 60 else 0
 			longest = math.max(longest, run)
+			-- ниже половины глаза веко опускает только моргание
+			if closed > SQUINT + 1e-3 and CreatureLife.Blink(seed, t) < closed - 1e-3 then
+				alone += 1
+			end
 		end
 	end
 	check(
-		longest > 0.05 and longest <= SHUT,
-		("глаз закрыт полностью не дольше %.2f с"):format(longest)
+		longest > 0 and longest <= L.BlinkTime,
+		("глаз закрыт полностью не дольше %.2f с (моргание %.2f с)"):format(
+			longest,
+			L.BlinkTime
+		)
 	)
-	check(squint, "при отряхивании — прищур: веко до половины глаза")
+	check(
+		alone == 0,
+		("веко ниже половины глаза без моргания: кадров %d"):format(alone)
+	)
 
 	-- в руках: сопротивление как у остальных видов, поверх — дыхание
 	do
