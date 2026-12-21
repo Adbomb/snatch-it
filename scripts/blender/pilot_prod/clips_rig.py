@@ -148,6 +148,9 @@ RAISED = {"Z7CloudStag": {"FR": {"like": "FL", "foot": 38.0, "shin": 18.0}}}
 CROUCH = {"Z7CloudStag": 0.26, "Z12GeodeBasilisk": 0.2, "Z4SporeWolf": 0.36, "Z4StumpChomper": 0.05,
           "Z5PeppermintBoar": 0.26, "Z8FrosthornRhino": 0.3}
 BRACE = {"Z5PeppermintBoar": 0.21}  # сопротивление: на столько стадов ниже корпус, если обычного мало (стопа не достаёт)
+# D114: дыхание заметнее — в покое корпус опускается и поднимается на столько стадов раз в IDLE (1–2 % роста 5 стадов),
+# стопы стоят (ноги сгибаются по IK). Нет вида в таблице — прежнее, почти незаметное (0.24 % роста).
+BREATH = {"Z4SporeWolf": 0.075}
 HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
 # громила на двух ногах с длинными руками (Пень-пожиратель): на бегу и шаге руки висят почти до земли — плечо опущено на
 # drop °, корпус ссутулен на lean °; мах плеча swing °, предплечье отстаёт на четверть шага, кулак — на полшага (fist °)
@@ -1007,7 +1010,10 @@ class RigCreature(CL.Creature):
         out = []
 
         def idle_extra(t, ch):
-            ch["lift"] -= 0.012 * (1 - math.cos(2 * math.pi * 2 * t / IDLE)) / 2  # дыхание
+            if self.ID in BREATH:
+                ch["lift"] -= BREATH[self.ID] * (1 - math.cos(2 * math.pi * t / IDLE)) / 2  # дыхание D114
+            else:
+                ch["lift"] -= 0.012 * (1 - math.cos(2 * math.pi * 2 * t / IDLE)) / 2  # дыхание
             ch["pitch"] += self.soft * 0.5 * wave(t, IDLE, 1)
             ch["hyaw"] += 6.0 * wave(t, IDLE, 1)
             ch["hnod"] += 2.5 * wave(t, IDLE, 2, 1.0) - 2.5 * math.sin(1.0)
