@@ -305,7 +305,7 @@ def make_fill(uid):
 
 SHINE = {"Z2CactusHippo", "Z2SolarScarab", "Z9CandleWaxBeast", "Z1CanopyJackalope"}  # песочный, жёлтый или оранжевый вид: золото светлее и с бликами (CREATURE_QUALITY)
 # Золото темнее остальных больше чем на 10 %: сколько ступеней лестницы прибавить (замер — средняя яркость карты, 2026-12-20)
-LIFT = {"Z4StumpChomper": 0.04, "Z4SporeWolf": 0.04}
+LIFT = {"Z4StumpChomper": 0.04, "Z4SporeWolf": 0.04, "Z5PeppermintBoar": 0.05}
 
 
 def make_gold(uid):

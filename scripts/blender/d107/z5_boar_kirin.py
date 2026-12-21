@@ -10,7 +10,7 @@
 - бок — ярусы каменных плит, между ними светящиеся лесенки; гребень — кристаллы с вершиной назад;
 - ноги — восьмигранные звенья, широкие браслеты поперёк звена, лапа с двумя пальцами.
 Точки — (отступ от середины вида спереди, столбец вида сбоку, строка листа), V() переводит в студы. Морда в −y,
-левый бок +x, земля z = 0. Части: Body, Head, Jaw, Tail, UpperF/LowerF, ThighB/ShinB (L, R).
+левый бок +x, земля z = 0. Части: Body, Head, Jaw, Tail, UpperF/LowerF/FootF, ThighB/ShinB/FootB (L, R).
 
 Запуск: blender --background --factory-startup --python z5_boar_kirin.py -- <папка кадров>
 Окружение — как у d107_boss_kit: D107_MOOD = kind | stern, D107_CHECK = 1, D107_VIEWS = obraz,front…, D107_OBRAZ = угол,высота.
@@ -523,6 +523,7 @@ def legs(a):
             H(a, "violet", [(x, c + i, r + j) for x in (78, 97) for i, j in ((-5, -4), (5, 5), (-4, 6))] + [(87, ct, rt), (89, ct, rt + 1)], s)
         H(a, "glow", [(x, c, r) for x in (75, 95) for c, r in ((813.5, 459), (820, 463), (804, 472), (811, 476))], s)
         band(a, el, wr, 0.72, 1.12, 46, 47, s)
+        a.group = "FootF" + t
         paw(a, 88, 0, s)
         a.group = "ThighB" + t
         egg(a, HAUNCH, s)
@@ -535,6 +536,7 @@ def legs(a):
         H(a, "steelD", [(49 + i * w, c, r) for i in (-1, 1) for w, c, r in ((14, 984, 459), (19, 980, 466), (19, 1000, 470), (14, 1005, 475), (19, 1000, 494), (14, 1005, 490), (19, 976, 494))], s)
         limb(a, "steelD", hk + Vector((0, 0, 8)), an, 34, 35, 33, 34, s)
         band(a, hk, an, 0.3, 0.86, 44, 45, s)
+        a.group = "FootB" + t
         paw(a, 51, 180, s)
 
 
@@ -581,13 +583,15 @@ def tail(a):
 G = HEAD_OFF = Matrix()
 META = {"id": "Z5PeppermintBoar", "en": "Peppermint Boar", "ru": "Леденцовый вепрь"}
 RIG = {"Body": (V(0, 900, 400), "Root", "body", "spine"), "Head": (V(0, 772, 370), "Body", "head", "neck"),
-       "Jaw": (V(0, 716, 406), "Head", "head", "jaw"), "Tail": (V(0, 988, 380), "Body", "tail", "tail")}
+       "Jaw": (V(0, 716, 406), "Head", "head", None), "Tail": (V(0, 988, 380), "Body", "tail", "tail")}
 BEND = {}
 for _t, _s in SIDES:
     RIG["UpperF" + _t] = (V(_s * 62, 832, 396), "Body", "leg", "hip")
     RIG["LowerF" + _t] = (V(_s * 78, 842, 454), "UpperF" + _t, "leg", "knee")
     RIG["ThighB" + _t] = (V(_s * 44, 958, 400), "Body", "leg", "hip")
     RIG["ShinB" + _t] = (V(_s * 48, 968, 462), "ThighB" + _t, "leg", "knee")
+    RIG["FootF" + _t] = (V(_s * 87, 806, 514), "LowerF" + _t, "leg", "ankle")
+    RIG["FootB" + _t] = (V(_s * 50, 986, 516), "ShinB" + _t, "leg", "ankle")
     BEND["LowerF" + _t], BEND["ShinB" + _t] = "back", "forward"
 EYES = [V(_s * 27, fc(27), 359) for _, _s in SIDES]
 
