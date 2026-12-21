@@ -1,15 +1,21 @@
--- Ходьба пробных монстров D107 (только Studio с GameConfig.DevMode; их ставит DevTools «Monster», Server/Util/DevMonsters).
--- Клипов у видов D107 ещё нет, поэтому здесь — простая проверочная походка по скелету Config/DevMonsters: каждая часть
--- поворачивается вокруг своей точки в пределах сустава, корень идёт по дорожке (два прямых участка и два разворота) вокруг
--- Home. Цель — увидеть, что двигаются все части и что в ходьбе и повороте нет щелей; это не анимация игры. Оси скелета:
+-- Пробные монстры D107 (только Studio с GameConfig.DevMode; их ставит DevTools «Monster», Server/Util/DevMonsters).
+-- Стоит (Walk = false) — как на постаменте двора: клип «Покой» вида (Config/CreatureRigs, CreatureAnim) с дыханием,
+-- моргание и живинки D114 (Shared/CreatureLife; веки — Rigs[лицо].Lids). Атрибут workspace.DevLifeMax = 0 — без живости.
+-- Идёт (Walk = true) — простая проверочная походка по скелету Config/DevMonsters: каждая часть поворачивается вокруг своей
+-- точки в пределах сустава, корень идёт по дорожке (два прямых участка и два разворота) вокруг Home, глаза моргают. Цель
+-- походки — увидеть, что двигаются все части и что в ходьбе и повороте нет щелей; это не анимация игры. Оси скелета:
 -- лицо +Z, левый бок +X. Атрибуты модели: Rig, Home, Walk, Phase. Числа — GameConfig.DevMonster.
--- Зависит от Config/DevMonsters, Config/GameConfig.
+-- Зависит от Config/DevMonsters, Config/CreatureRigs, Config/GameConfig, Shared/CreatureAnim, Shared/CreatureLife.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local CreatureAnim = require(Shared:WaitForChild("CreatureAnim"))
+local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
+local CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Monsters = require(Config:WaitForChild("DevMonsters")) :: any
 
@@ -19,8 +25,21 @@ local TAU = 2 * math.pi
 
 local DevMonsterController = {}
 
-type Entry = { root: BasePart, rig: any, motors: { [string]: Motor6D }, lap: number, home: CFrame, phase: number }
+type Entry = {
+	root: BasePart,
+	rig: any,
+	motors: { [string]: Motor6D },
+	lap: number,
+	home: CFrame,
+	phase: number,
+	seed: number,
+	anim: any?, -- скелет вида в игре (с клипами) — покой, как на постаменте
+	gait: CreatureAnim.Gait?,
+	life: CreatureLife.Life?,
+	out: { [string]: CFrame },
+}
 local tracked: { [Model]: Entry } = {}
+local count = 0 -- зерно особи: у каждой своё, чтобы моргали не в такт
 
 -- Ноги, которые шагают первыми (остальные — в противофазе): диагональ у четвероногих, тройка через одну у краба;
 -- у двуногих (ThighL, ShinL) — левая.
@@ -96,8 +115,10 @@ local function track(home: CFrame, d: number): CFrame
 	return home * (if back then CFrame.Angles(0, math.pi, 0) else CFrame.identity) * cf
 end
 
-local function step()
-	local t = workspace:GetServerTimeNow() % 3600
+local function step(dt: number)
+	local now = workspace:GetServerTimeNow()
+	local t = now % 3600
+	local lively = workspace:GetAttribute("DevLifeMax") ~= 0
 	for model, e in tracked do
 		if not model.Parent then
 			tracked[model] = nil
@@ -107,18 +128,43 @@ local function step()
 		local d = t * S.Speed + e.phase * e.lap
 		local p = TAU * (if walking then d / S.Stride else 0)
 		e.root.CFrame = (if walking then track(e.home, d) else e.home) * CFrame.new(0, e.root.Size.Y / 2, 0)
+		local out = e.out
+		local gait = e.gait
+		local scale = e.root:GetAttribute("RigScale") or 1
+		if gait and not walking then
+			gait.scale = scale
+			CreatureAnim.StepGait(gait, e.anim, "Calm", false, 0, dt)
+			CreatureAnim.Transforms(e.anim, e.seed, now, "Calm", false, out, gait)
+		else
+			for name in e.motors do
+				out[name] = pose(name, e.rig.Parts[name], p, t + e.phase * 10, if walking then 1 else 0)
+			end
+		end
+		local life = e.life
+		if life then
+			CreatureLife.Step(life, now, dt, lively, lively and not walking, out, scale)
+		end
 		for name, motor in e.motors do
-			motor.Transform = pose(name, e.rig.Parts[name], p, t + e.phase * 10, if walking then 1 else 0)
+			local cf = out[name]
+			if cf then
+				motor.Transform = cf
+			end
 		end
 	end
 end
 
 local function add(model: Instance)
-	local rig = Monsters.Rigs[model:GetAttribute("Rig")]
+	local face = model:GetAttribute("Rig")
+	local rig = Monsters.Rigs[face]
 	local root = model:WaitForChild("Root", 10)
 	if not rig or not root or not model:IsA("Model") then
 		return
 	end
+	-- вид — имя лица без Stern: клипы и живинки у обоих лиц общие, веки — у каждого свои (rig.Lids)
+	local species = string.gsub(face, "Stern$", "")
+	local anim = CreatureRigs[species]
+	count += 1
+	local seed = 1009 + count * 7919
 	local e: Entry = {
 		root = root :: BasePart,
 		rig = rig,
@@ -126,9 +172,18 @@ local function add(model: Instance)
 		lap = 2 * (S.Line + math.pi * S.Radius),
 		home = model:GetAttribute("Home"),
 		phase = model:GetAttribute("Phase") or 0,
+		seed = seed,
+		anim = if anim and anim.Clips then anim else nil,
+		gait = if anim and anim.Clips then CreatureAnim.NewGait(seed) else nil,
+		life = CreatureLife.New(species, rig, seed),
+		out = {},
 	}
 	local function adopt(d: Instance)
-		if d:IsA("Motor6D") and rig.Parts[d.Name] then
+		if not d:IsA("Motor6D") then
+			return
+		end
+		local lid = e.life ~= nil and CreatureLife.Adopt(e.life, rig, d)
+		if not lid and rig.Parts[d.Name] then
 			e.motors[d.Name] = d
 		end
 	end

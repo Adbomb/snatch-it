@@ -150,6 +150,15 @@ def main():
             raise SystemExit(f"{uid}: запрещённые ID {bad}")
         size, mid = [h - l for l, h in zip(lo, hi)], [(h + l) / 2 for l, h in zip(lo, hi)]
         eye = rig["eye_cam"]
+        lid = lids(ids, uid)
+        lid_block = ""
+        if lid:
+            # веки этого лица (D114) — для «Monster», как в Config/CreatureRigs: часть, точка от неё, габарит, сдвиг
+            face = json.load(open(os.path.join(SRC, f"{uid.removesuffix('Stern')}_Lids.json"), encoding="utf-8"))["faces"][uid]
+            lid_block = "\t\tLids = {\n" + "".join(
+                f'\t\t\t{n} = {{ part = "{face[n].get("part", "Head")}", center = {vec(face[n]["center"])}, '
+                f'size = {vec(face[n]["size"])}, slide = {vec(face[n]["slide"])}, mesh = "rbxassetid://{lid[n]["mesh"]}" }},\n'
+                for n in sorted(lid)) + "\t\t},\n"
         out.append(f"""\t{uid} = {{
 \t\tSize = {vec(size)},
 \t\tCenter = {vec([mid[0], 0, mid[2]])},
@@ -158,7 +167,7 @@ def main():
 \t\tParts = {{
 """ + "\n".join(rows) + f"""
 \t\t}},
-\t\tEyeCam = {{ part = "{eye["part"]}", at = {vec(eye["offset"])}, pitch = {num(eye["pitch_deg"])} }},
+{lid_block}\t\tEyeCam = {{ part = "{eye["part"]}", at = {vec(eye["offset"])}, pitch = {num(eye["pitch_deg"])} }},
 \t}},""")
         look(os.path.join(LOOKS, f"{uid}.model.json"), maps, maps["color"], strength(uid, maps))
         if maps.get("gold"):

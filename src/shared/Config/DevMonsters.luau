@@ -4958,6 +4958,22 @@ local Rigs = {
 				mesh = "rbxassetid://132078666078550",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.4579, 0.0843, 1.1496),
+				size = V(0.6079, 0.4556, 0.4599),
+				slide = V(0, 0.2184, 0),
+				mesh = "rbxassetid://94697765413602",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.4579, 0.0843, 1.1496),
+				size = V(0.6079, 0.4556, 0.4599),
+				slide = V(0, 0.2184, 0),
+				mesh = "rbxassetid://121091112480911",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.0468, 1.1156), pitch = -15 },
 	},
 	Z4SporeWolfStern = {
@@ -5155,6 +5171,22 @@ local Rigs = {
 				size = V(0.7214, 0.5617, 1.1842),
 				blocks = {},
 				mesh = "rbxassetid://130471175893639",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.4192, 0.0999, 1.1618),
+				size = V(0.5554, 0.4868, 0.4077),
+				slide = V(-0.0749, 0.1404, 0.0511),
+				mesh = "rbxassetid://86804098574207",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.4192, 0.0999, 1.1618),
+				size = V(0.5554, 0.4868, 0.4077),
+				slide = V(0.0749, 0.1404, 0.0511),
+				mesh = "rbxassetid://127931136954448",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.0468, 1.1156), pitch = -15 },

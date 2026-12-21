@@ -1,8 +1,9 @@
 -- Пробные монстры D107 (владелец 2026-12-19) — только Studio с GameConfig.DevMode, команда DevTools «Monster»: ставит вид
 -- из Config/DevMonsters выбранной редкости в зону карты. Сборка — та же, что у предметов игры (ItemFactory: меши частей,
 -- карты Looks, Motor6D, золото Legendary), но без реестра, профиля, подписи и таблиц поимки: корень — свой Part без ItemUid,
--- папка workspace.__DevMonsters (в место не сохраняется). Ходьбу показывает клиент (Controllers/DevMonsterController) по
--- атрибутам модели Home и Walk. «Sphinx» — копия босса 4 рядом, для сравнения размера и цвета.
+-- папка workspace.__DevMonsters (в место не сохраняется). Ходьбу и покой показывает клиент (Controllers/DevMonsterController)
+-- по атрибутам модели Home и Walk: stand — покой вида, как на постаменте (клип, дыхание, моргание и живинки D114), walk —
+-- проверочная походка и моргание. Веки — из Rigs[лицо].Lids. «Sphinx» — копия босса 4 рядом, для сравнения размера и цвета.
 --   «Monster <вид> <Common|Rare|Epic|Legendary> <зона> [x z] [walk|stand] [копий]» — x поперёк зоны, z вглубь от её центра;
 --   «Monster near <редкость> [walk|stand] [виды…]» — ряды перед игроком, лицом к нему (без видов — все);
 --   «Monster Sphinx - <зона> [x z]»; «Monster off» — убрать всё.
@@ -37,15 +38,22 @@ local function meshesOf(id: string): ({ [string]: MeshPart }?, string)
 	end
 	local rig = Monsters.Rigs[id]
 	local out, pending, failed = {}, 0, {}
-	for name, spec in rig.Parts do
+	local function load(name: string, mesh: string)
 		pending += 1
 		task.spawn(function()
-			out[name] = ItemFactory.LoadCreaturePart(id, name, spec.mesh)
+			out[name] = ItemFactory.LoadCreaturePart(id, name, mesh)
 			if not out[name] then
 				table.insert(failed, name)
 			end
 			pending -= 1
 		end)
+	end
+	for name, spec in rig.Parts do
+		load(name, spec.mesh)
+	end
+	-- веки (D114): ItemFactory ставит их на голову сверх скелета, моргает клиент (DevMonsterController)
+	for name, spec in rig.Lids or {} do
+		load(name, spec.mesh)
 	end
 	while pending > 0 do
 		task.wait()
