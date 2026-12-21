@@ -72,7 +72,7 @@ def main():
 
     th = threading.Thread(target=audio_loop, daemon=True)
     th.start()
-    frames, changed, last, t0 = 0, 0, None, time.time()
+    frames, changed, last, t0, pts = 0, 0, None, time.time(), -1
     for frame in src.decode(video=0):
         if time.time() > stop:
             break
@@ -82,7 +82,8 @@ def main():
             changed += 1
         last = small.astype(np.int16)
         vf = av.VideoFrame.from_ndarray(img[: vs.height, : vs.width], format="bgr24").reformat(format="yuv420p")
-        vf.pts, vf.time_base = frames, Fraction(1, a.fps)
+        pts = max(pts + 1, round((time.time() - t0) * a.fps))  # по часам: пропущенный кадр не ускоряет запись
+        vf.pts, vf.time_base = pts, Fraction(1, a.fps)
         frames += 1
         with lock:
             for p in vs.encode(vf):
@@ -98,6 +99,7 @@ def main():
     src.close()
     mic.close()
     peak = max(audio_peaks) if audio_peaks else 0.0
+    print(f"начало записи (unix): {t0:.2f}")
     print(f"{a.grab}: {took:.1f} с, кадров {frames} ({frames / took:.1f}/с), новых кадров {changed / took:.1f}/с, "
           f"размер {w}x{h}; звук CABLE: пик {peak:.3f}, блоков {len(audio_peaks)}")
 
