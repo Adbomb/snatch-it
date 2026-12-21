@@ -1,14 +1,20 @@
 """D114 · Веки монстров D107: две маленькие детали на голове (LidL, LidR) — моргание. Тела и карт вида не меняет.
 
 Веко — плоская гранёная скорлупка перед глазом: в закрытом положении накрывает белок, радужку и блик целиком и уходит
-верхним краем под бровь; открытое — сдвинуто по плоскости глаза под бровь на slide и не рисуется (прозрачность 1 — клиент,
-CreatureLife). Цвет — с той же карты вида: лицо века — точка гладкой шерсти морды, нижний край — точка тёмной обводки
-глаза (линия закрытого глаза); поэтому новых карт нет и золото Легендарного работает само.
+верхним краем внутрь брови; сдвинутое на половину slide — прищур (закрыта половина глаза); открытое — сдвинуто на весь
+slide и не рисуется (прозрачность 1 — клиент, CreatureLife). Цвет — с той же карты вида, поэтому новых карт нет и золото
+Легендарного работает само. Правило века (дизайнер 2026-12-21, D114 п. 9): цвет — с кожи брови прямо над глазом (луч
+спереди в точку brow), чуть светлее в пределах допуска (LIFT); полоса под бровью (выше складки fold) — ровно цвет брови;
+нижний край — тёмная обводка глаза, линия ресниц дугой «◡» до внешнего угла. Веко — на всю ширину брови: отдельное пятно,
+светлое или тёмное, со светлыми полосами по бокам читается как очки (проверено в Studio на пяти формах).
 Предел D114: ≤ 50 треугольников на лицо (все веки вместе).
 
 Что пишет: assets/models/monsters/d107/<ID>_Lids.fbx — веки обоих лиц одним файлом (Art_<ID>_LidL/R, Art_<ID>Stern_LidL/R)
 и <ID>_Lids.json — точка, габарит и сдвиг каждого века (оси Roblox, как rig.json). Кадры — <папка>/<лицо>_<вид>_<open|mid|shut>.png.
-Проверки: предел треугольников; закрытый глаз не виден ни с одного из 6 ракурсов; веко не видно выше брови.
+Проверки: предел треугольников; закрытый глаз не виден ни с одного из 6 ракурсов;
+цвет века на карте отличается от брови не больше чем на LUMA. Глазами по кадрам mid — веко на полпути
+не торчит выше брови. В игре после загрузки — замер на кадре: веко ±10 к брови над ним, край века не светлее его середины
+больше чем на 15.
 
 Запуск: blender --background --factory-startup --python scripts/blender/d107/lids.py -- <ID> [папка кадров]
 Зависит от <ID>.fbx, <ID>Stern.fbx, meta.json, карт цвета и золота вида.
@@ -29,6 +35,8 @@ MODELS = os.path.join(ROOT, "assets", "models", "monsters", "d107")
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 GOLD = os.path.join(ROOT, "assets", "textures", "gold")
 LIMIT = 50
+LIFT = 1.11  # веко светлее брови во столько раз
+LUMA = 10  # но не больше чем на столько яркости (0…255)
 
 
 def wolf(x, z, d):
@@ -37,18 +45,22 @@ def wolf(x, z, d):
     return Vector((x, (y - 850) * 1.1, 556 - 6 - z)) * 0.0145
 
 
-# rim — край у морды (d = 0.5), face — плоскость перед бликом (номера идут по кругу так же), lash — какие стороны нижние
-# (тёмный край), slide — сдвиг открытого века (x, строка), eye — глаз для проверки (контур белка и наибольшее d).
-# skin, dark — где взять цвет: точки на морде вида (строка листа, отступ), луч спереди.
+# rim — край у морды (d = 0.5), face — плоскость перед бликом (номера идут по кругу так же; третье число — свой d), fold —
+# складка: вершины от первой до второй — отдельная полоса под бровью, наклонённая внутрь; lash — какие стороны нижние
+# (тёмный край), slide — сдвиг открытого века (x, строка), brow — точка брови над глазом, откуда цвет, и верх брови
+# (строка) над глазом, eye — глаз для проверки (контур белка и наибольшее d), dark — цвет линии ресниц.
 SPECS = {
-    "Z4SporeWolf": {"at": wolf, "yaw": -32, "skin": "4F668C", "dark": "141A2C", "faces": {
-        "": {"rim": [(11.6, 363), (13.4, 349), (24, 340), (39, 340), (45, 349), (43.6, 361), (35.6, 369), (20, 369.2)],
-             "face": [(15, 360), (16.4, 350), (25, 342), (37.6, 342), (42.4, 349.6), (40.6, 358.4), (33.6, 364.4), (22.4, 364.6)],
-             "slide": (0, -24), "eye": ([(15.8, 361.6), (18.6, 350), (26, 344), (36, 344), (41.4, 352), (39.6, 359.6), (33.4, 364.6), (22, 365)], 4.1)},
+    "Z4SporeWolf": {"at": wolf, "yaw": -32, "dark": "141A2C", "faces": {
+        "": {"rim": [(11.6, 363), (9.6, 352), (9.6, 340), (48, 340), (47.4, 353), (43.6, 361.4), (35.6, 369), (20, 369.2)],
+             "face": [(14.6, 357.6), (11.5, 350.5), (11, 340, 4.2), (46.6, 340, 4.2), (45.4, 350.5), (40.2, 357), (33, 361.6),
+                      (22, 361.8)], "fold": (1, 4),
+             "slide": (0, -14), "lash": (4, 5, 6, 7), "brow": (30, 336.5),
+             "eye": ([(15.8, 361.6), (18.6, 350), (26, 344), (36, 344), (41.4, 352), (39.6, 359.6), (33.4, 364.6), (22, 365)], 4.1)},
         "Stern": {"rim": [(8.8, 361), (11.6, 349), (34, 338), (43.6, 341), (44.4, 355), (39, 364.4), (30.6, 368.8), (18, 369.2)],
-                  "face": [(12.6, 359.6), (14, 351), (34.6, 340.6), (41, 343.4), (41.4, 353.4), (37, 360.4), (29.6, 364.2), (20, 364.6)],
-                  "slide": (-8.5, -17), "eye": ([(16.4, 361.4), (19, 351), (36, 343), (40, 346), (40.6, 353.6), (37, 361), (30, 365.6), (21.6, 365.4)], 4.1)}},
-        "lash": (5, 6, 7), "out": (0.5, 5.4)},
+                  "face": [(12.8, 358), (14, 351), (34.6, 340.6), (41, 343.4), (40.8, 351), (35.4, 357.6), (28.6, 361), (20.4, 361.4)],
+                  "slide": (-4.8, -9), "lash": (5, 6, 7), "brow": (30, 342),
+                  "eye": ([(16.4, 361.4), (19, 351), (36, 343), (40, 346), (40.6, 353.6), (37, 361), (30, 365.6), (21.6, 365.4)], 4.1)}},
+        "out": (0.5, 5.4)},
 }
 
 
@@ -96,20 +108,42 @@ def patch(head, tex, code, eye, light=1.0):
     return c, c + (q - c) * 0.35
 
 
-def lid(name, spec, f, s, k, skin, dark):
+def luma(c):
+    return 255 * (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+
+
+def brow(head, tex, spec, f, k):
+    """Кожа брови прямо над глазом: луч спереди в точку f["brow"] → место на развёртке и цвет."""
+    bm = tree([head])
+    a, b = spec["at"](*f["brow"], 20) * k, spec["at"](*f["brow"], 0) * k
+    i = bm.ray_cast(a, (b - a).normalized(), 5)[2]
+    if i is None:
+        raise SystemExit(f"{head.name}: над глазом нет брови — проверь точку brow")
+    uv, n = head.data.uv_layers.active.data, tex.shape[0]
+    q = np.array([uv[j].uv[:] for j in head.data.polygons[i].loop_indices])
+    c = q.mean(0)
+    col = np.median([tex[int(v * n), int(u * n)] for u, v in [c + (p - c) * t for p in q for t in (0, 0.2, 0.35)]], 0)
+    print("LID_BROW", "".join(f"{round(v * 255):02X}" for v in col), "яркость", round(luma(col)))
+    return (c, c + (q - c) * 0.35), col
+
+
+def lid(name, spec, f, s, k, skin, under, dark):
     """Меш века: лицо веером, скошенные стороны; грани наружу. Точка детали — середина габарита."""
     at = lambda x, z, d: Vector((s, 1, 1)) * spec["at"](x, z, d) * k  # noqa: E731
     d0, d1 = spec["out"]
-    rim, top = [at(*p, d0) for p in f["rim"]], [at(*p, d1) for p in f["face"]]
+    rim, top = [at(*p, d0) for p in f["rim"]], [at(*(*p, d1)[:3]) for p in f["face"]]
     n = len(rim)
-    verts, faces, keys = rim + top, [tuple(range(n, 2 * n))], [0]
+    verts, faces, keys = rim + top, [tuple(range(n, 2 * n))], [skin]
+    if "fold" in f:
+        a, b = f["fold"]
+        faces, keys = [tuple(range(n + a, n + b + 1)), (*range(n + b, 2 * n), *range(n, n + a + 1))], [under, skin]
     for i in range(n):
         j = (i + 1) % n
         faces.append((i, j, n + j, n + i))
-        keys.append(1 if i in spec["lash"] else 0)
+        keys.append(dark if i in f["lash"] else skin)
     mid = sum(verts, Vector()) / len(verts)
     out = at(27, 355, 20) - at(27, 355, 0)
-    v = [verts[i] for i in faces[0]]
+    v = [verts[i] for i in faces[-n - 1]]
     if (v[1] - v[0]).cross(v[2] - v[1]).dot(out) < 0:
         faces = [q[::-1] for q in faces]
     lo = Vector([min(p[i] for p in verts) for i in range(3)])
@@ -119,7 +153,7 @@ def lid(name, spec, f, s, k, skin, dark):
     me.from_pydata([p - mid for p in verts], [], faces)
     uv = me.uv_layers.new(name="UVMap").data
     for p, key in zip(me.polygons, keys):
-        c, q = dark if key else skin
+        c, q = key
         for t, i in enumerate(p.loop_indices):
             uv[i].uv = c + (q[t % len(q)] - c) * 0.15
     o = bpy.data.objects.new(name, me)
@@ -242,10 +276,17 @@ def main():
         head = next(o for o in body if o.name.split(".")[0] == f"Art_{full}_Head")
         eyes = [Vector((s, 1, 1)) * spec["at"](27, 340, 0) * k for s in (1, -1)]
         tex = pixels(os.path.join(TEX, f"{full}_color.png"))
-        skin, dark = patch(head, tex, spec["skin"], eyes), patch(head, tex, spec["dark"], eyes)
+        under, col = brow(head, tex, spec, f, k)
+        skin = patch(head, tex, "".join(f"{round(min(1, v * LIFT) * 255):02X}" for v in col), eyes)
+        n = tex.shape[0]
+        at_lid = luma(tex[int(skin[0][1] * n), int(skin[0][0] * n)])
+        print("LID_LUMA", full, "веко", round(at_lid), "бровь", round(luma(col)))
+        if abs(at_lid - luma(col)) > LUMA:
+            raise SystemExit(f"{full}: яркость века {at_lid:.0f}, брови {luma(col):.0f}")
+        dark = patch(head, tex, spec["dark"], eyes)
         lids, rows = [], []
         for t, s in (("L", 1), ("R", -1)):
-            o, r = lid(f"Art_{full}_Lid{t}", spec, f, s, k, skin, dark)
+            o, r = lid(f"Art_{full}_Lid{t}", spec, f, s, k, skin, under, dark)
             r["pivot"] = [round(a, 4) for a in pivot]
             r["center"] = [round(a - b, 4) for a, b in zip(r["center"], pivot)]  # от точки головы, как у частей rig.json
             lids.append(o)

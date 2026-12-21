@@ -388,8 +388,8 @@ return {
 			FootBR = { parent = "ShinBR", pivot = V(-0.857, 0.593, -2.643), role = "leg", center = V(-0.031, -0.312, 0.3), size = V(0.721, 0.562, 1.184), blocks = { { V(-0.031, -0.312, 0.3), V(0.721, 0.562, 1.184), "3C727C" } } },
 		},
 		Lids = {
-			LidL = { part = "Head", center = V(0.446, 0.084, 1.147), size = V(0.521, 0.456, 0.391), slide = V(0, 0.374, 0), stern = { center = V(0.419, 0.1, 1.163), size = V(0.555, 0.487, 0.41), slide = V(-0.133, 0.265, 0.09) } },
-			LidR = { part = "Head", center = V(-0.446, 0.084, 1.147), size = V(0.521, 0.456, 0.391), slide = V(0, 0.374, 0), stern = { center = V(-0.419, 0.1, 1.163), size = V(0.555, 0.487, 0.41), slide = V(0.133, 0.265, 0.09) } },
+			LidL = { part = "Head", center = V(0.458, 0.084, 1.15), size = V(0.608, 0.456, 0.46), slide = V(0, 0.218, 0), stern = { center = V(0.419, 0.1, 1.162), size = V(0.555, 0.487, 0.408), slide = V(-0.075, 0.14, 0.051) } },
+			LidR = { part = "Head", center = V(-0.458, 0.084, 1.15), size = V(0.608, 0.456, 0.46), slide = V(0, 0.218, 0), stern = { center = V(-0.419, 0.1, 1.162), size = V(0.555, 0.487, 0.408), slide = V(0.075, 0.14, 0.051) } },
 		},
 		Clips = require(script.Parent.MonsterClips.Z4SporeWolf),
 		ClipSpeed = { walk = 1.172, run = 4.324 },
