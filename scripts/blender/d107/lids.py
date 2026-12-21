@@ -17,7 +17,7 @@ slide и не рисуется (прозрачность 1 — клиент, Cre
 больше чем на 15.
 
 Запуск: blender --background --factory-startup --python scripts/blender/d107/lids.py -- <ID…> [--out папка кадров]
-[--batch имя] [--dry]; --batch — один общий файл век на пачку (D114_Lids_<имя>.fbx), --dry — ничего не пишет в модели.
+[--batch имя] [--dry] [--nosheet]; --batch — один общий файл век на пачку (D114_Lids_<имя>.fbx), --dry — ничего не пишет в модели.
 Зависит от <ID>.fbx, <ID>Stern.fbx, meta.json, карт цвета и золота вида.
 """
 
@@ -46,10 +46,60 @@ def wolf(x, z, d):
     return Vector((x, (y - 850) * 1.1, 556 - 6 - z)) * 0.0145
 
 
+def sheet(k, cy, ground, x, y, z):
+    """V из d107_boss_kit: точка листа (отступ от середины, столбец, строка) → модель до масштаба вида."""
+    return Vector((x, y - cy, ground - z)) * k
+
+
+def slant(e0, e1, by):
+    """Плоскость глаза «от e0 к e1» (отступ, столбец), как eye_pt у видов: by = 0 — первая координата отступ, 1 — столбец."""
+    a, b = Vector(e0), Vector(e1)
+    t = (b - a).normalized()
+
+    def pt(p, z, d):
+        c = a + t * ((p - a[by]) / t[by]) + Vector((t.y, -t.x)) * d
+        return c.x, c.y, z
+    return pt
+
+
+def stump(x, z, d):
+    """Глаз Пня-пожирателя: eye_pt + face.at + размер головы HEAD_OFF из z4_stump_boss."""
+    x -= 0.585 * d
+    v = sheet(0.0145, 855, 559, x + 0.585 * d, 731 + 0.72 * (x - 4) - 0.81 * d, z)
+    c = sheet(0.0145, 855, 559, 0, 772, 378)
+    return c + Vector(((v - c).x * 0.87, (v - c).y * 0.82, (v - c).z * 0.82))
+
+
+AMPHIS = slant((35, 724), (72, 786), 1)
+
+
+def amphis(o, f, k):
+    """Голова двуглава: place из z1_amphisbaena_boss — точка головы o, куда смотрит f, масштаб k; s — сторона головы."""
+    f = Vector((f[0], f[1], 0)).normalized()
+    la = Vector((-f.y, f.x, 0))
+
+    def side(s):
+        def at(y0, z, d):
+            x, y, z = AMPHIS(y0, z, d)
+            return sheet(0.0105, 957, 1095, *(Vector(o) + (f * (858 - y) + la * (s * x)) * k + Vector((0, 0, (z - 612) * k))))
+        return at
+    return side
+
+
+HEAD_A, HEAD_B = amphis((-131, 858, 612), (0, -1), 1.0), amphis((92, 1090, 713), (1, 1), 0.82)
+GLOWPUFF, DRAGONFLY = slant((66, 760), (142, 840), 0), slant((28, 693), (58, 715), 0)
+TOAD, WHALE = slant((45, 587), (73, 618), 1), slant((85.5, 606), (85.76, 607), 1)
+
+
+def disc(x, z, r, n=12):
+    return [(x + r * math.cos(2 * math.pi * i / n), z + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
 # rim — край у морды (d = 0.5), face — плоскость перед бликом (номера идут по кругу так же; третье число — свой d), fold —
 # складка: вершины от первой до второй — отдельная полоса под бровью, наклонённая внутрь; lash — какие стороны нижние
 # (тёмный край), slide — сдвиг открытого века (x, строка), brow — точка брови над глазом, откуда цвет, и верх брови
-# (строка) над глазом, eye — глаз для проверки (контур белка и наибольшее d), dark — цвет линии ресниц.
+# (строка) над глазом, eye — глаз для проверки (контур белка и наибольшее d), dark — цвет линии ресниц, center и aim —
+# середина глаза; tris — свои треугольники лица, skip — стороны внутри брови (не строятся). Точки 0–7: низ слева, лево (0, 1), верх (2, 3), право (4, 5), низ (6, 7).
 SPECS = {
     "Z4SporeWolf": {"at": wolf, "yaw": -32, "dark": "141A2C", "faces": {
         "": {"rim": [(11.6, 363), (9.6, 352), (9.6, 340), (48, 340), (47.4, 353), (43.6, 361.4), (35.6, 369), (20, 369.2)],
@@ -62,6 +112,69 @@ SPECS = {
                   "slide": (-4.8, -9), "lash": (5, 6, 7), "brow": (30, 342),
                   "eye": ([(16.4, 361.4), (19, 351), (36, 343), (40, 346), (40.6, 353.6), (37, 361), (30, 365.6), (21.6, 365.4)], 4.1)}},
         "out": (0.5, 5.4)},
+    # глаз в чаше под брусом брови, у обычного лица сверху плита запечённого века (d 5) — веко перед ней
+    "Z4StumpChomper": {"at": stump, "dark": "24170E", "center": (19.6, 300), "aim": (19.6, 300), "out": (0.3, 6.4), "faces": {
+        "": {"rim": [(9, 305.4), (7.6, 299), (7.6, 290), (31.8, 289), (31.8, 299), (30.2, 305.4), (25, 311.8), (14.2, 311.8)],
+             "face": [(11.4, 304.2), (9.6, 298), (9.6, 290, 5.8), (30, 289, 5.8), (30, 298), (28, 304.2), (23.8, 309), (15.4, 309)],
+             "fold": (1, 4), "slide": (0, -14.5), "lash": (4, 5, 6, 7), "brow": (20, 287), "eye": (disc(19.6, 300.4, 10.2), 3.9)},
+        "Stern": {"rim": [(9.4, 306.6), (7.8, 303), (7.8, 299), (31.8, 288.4), (31.8, 299), (30.2, 305.4), (25, 311.8), (14.2, 311.8)],
+                  "face": [(11.4, 305.4), (9.8, 302.4), (9.8, 299.4), (30, 289.6), (30, 298), (28, 304.2), (23.8, 309), (15.4, 309)],
+                  "slide": (-4, -11), "lash": (5, 6, 7), "brow": (20, 292), "eye": (disc(19.6, 300.4, 10.2), 3.0)}}},
+    # две головы по два века (4–5 точек, вместе ≤ 50 тр.), у каждой головы свои функции точки и своё время моргания
+    "Z1GlowringAmphisbaena": {"groups": [("Head", [("LidL", HEAD_A(1)), ("LidR", HEAD_A(-1))]),
+                                         ("Head2", [("Lid2L", HEAD_B(1)), ("Lid2R", HEAD_B(-1))])],
+                              "turn": {"Head2": -135}, "dark": "14203A", "center": (755, 586), "aim": (755, 586),
+                              "out": (0.5, 8.2), "ray": 12, "faces": {
+        "": {"rim": [(740, 603.6), (729, 571.5), (781, 566), (768.6, 603)], "face": [(742.6, 600.6), (731.6, 571.5), (778, 566.4, 5.4), (766, 600)],
+             "tris": ((0, 1, 3), (1, 2, 3)),
+             "slide": (0, -28), "lash": (3,), "brow": (752, 563),
+             "eye": ([(737, 589), (741, 575), (748, 572), (768, 572), (774, 579), (769, 593), (760, 600), (745, 600)], 6.7)},
+        "Stern": {"rim": [(740, 603.6), (729, 583), (752.6, 565.4), (782, 558), (771, 603)],
+                  "face": [(742.6, 600.6), (732, 582.4), (753, 566), (778.6, 559.4, 5.4), (767.4, 600)],
+                  "tris": ((0, 1, 2), (0, 2, 4), (2, 3, 4)), "skip": (1, 2), "slide": (-6, -32), "lash": (4,), "brow": (752, 558),
+                  "eye": ([(737, 589), (741, 567), (748, 564), (768, 564), (774, 579), (769, 593), (760, 600), (745, 600)], 6.7)}}},
+    # глаза на корпусе: головы нет
+    "Z1Glowpuff": {"at": lambda x, z, d: sheet(0.0105, 1035, 1158, *GLOWPUFF(x, z, d)), "part": "Body", "dark": "2A2230",
+                   "center": (99, 762), "aim": (99, 762), "out": (3.5, 10.8), "ray": 13, "faces": {
+        "": {"rim": [(73, 772), (72.4, 748), (72.4, 728), (126, 726), (126, 748), (125.4, 770.6), (113.8, 788.4), (86.4, 788.4)],
+             "face": [(77, 768.6), (76, 746), (76, 728, 9.4), (122.4, 726, 9.4), (122.4, 746), (121.4, 767.6), (111.6, 783.8), (88.6, 783.8)],
+             "fold": (1, 4), "slide": (0, -48), "lash": (4, 5, 6, 7), "brow": (85, 722),
+             "eye": ([(120, 738), (80, 738), (76, 752), (76, 770), (88, 785), (112, 785), (122, 769), (122, 750)], 9.5)},
+        "Stern": {"rim": [(73, 772), (72, 754), (72, 737), (126, 722), (126, 746), (125.4, 770.6), (113.8, 788.4), (86.4, 788.4)],
+                  "face": [(77, 768.6), (75.6, 752), (75.6, 738), (122.4, 724), (122.4, 746), (121.4, 767.6), (111.6, 783.8), (88.6, 783.8)],
+                  "slide": (-8, -44), "lash": (5, 6, 7), "brow": (85, 724),
+                  "eye": ([(120, 730), (80, 730), (76, 752), (76, 770), (88, 785), (112, 785), (122, 769), (122, 750)], 9.5)}}},
+    "Z1DaisywingDragonfly": {"at": lambda x, z, d: sheet(0.0150, 900, 945, *DRAGONFLY(x, z, d)), "dark": "161C30",
+                             "center": (43, 770), "aim": (43, 766), "out": (0.3, 6.4), "faces": {
+        "": {"rim": [(28.2, 783), (28, 768), (28, 750), (58.8, 750), (58.8, 768), (58.8, 781.6), (54.4, 787.8), (31.4, 787.8)],
+             "face": [(31, 780.6), (30, 766), (29, 751, 5.4), (57.6, 751, 5.4), (56.6, 766), (55.4, 779.4), (51.8, 784), (34.2, 784)],
+             "fold": (1, 4), "slide": (0, -26), "lash": (4, 5, 6, 7), "brow": (44, 748),
+             "eye": ([(29.6, 757), (29.6, 782), (32.6, 786), (53, 786), (57, 780), (57, 757)], 5.1)},
+        "Stern": {"rim": [(28.2, 783), (28, 776), (28, 768), (58.8, 745), (58.8, 764), (58.8, 781.6), (54.4, 787.8), (31.4, 787.8)],
+                  "face": [(31, 780.6), (30.4, 775), (30.4, 768.6), (56, 747.4), (56, 764), (55.4, 779.4), (51.8, 784), (34.2, 784)],
+                  "slide": (-4, -22), "lash": (5, 6, 7), "brow": (44, 752),
+                  "eye": ([(29.6, 751), (29.6, 782), (32.6, 786), (53, 786), (57, 780), (57, 751)], 5.1)}}},
+    # глаза по бокам: ракурсы — вокруг левого глаза
+    "Z8CloudWhale": {"at": lambda y, z, d: sheet(0.0108, 735, 852, *WHALE(y, z, d)), "dark": "152A3A", "sides": 75,
+                     "center": (632, 574), "aim": (632, 574), "out": (1.0, 6.8), "faces": {
+        "": {"rim": [(610.4, 580), (608.4, 572), (610, 559), (653.6, 558.5), (655, 571), (652.6, 578), (645.4, 585.8), (619, 586.8)],
+             "face": [(613.6, 577.6), (611.8, 570.4), (612.6, 559, 6.0), (651, 558.5, 6.0), (651.8, 570), (649.6, 575.8), (643.6, 582.2), (620.8, 583)],
+             "fold": (1, 4), "slide": (0, -18), "lash": (4, 5, 6, 7), "brow": (630, 562),
+             "eye": ([(611, 573), (615, 565), (648, 564.5), (652, 571), (644, 583), (620, 584)], 5.5)},
+        "Stern": {"rim": [(610.6, 580.6), (607.6, 576.6), (607.6, 570), (653.6, 554), (655, 570), (653, 577), (645, 585.8), (620, 586.8)],
+                  "face": [(613.6, 578.8), (611, 575.4), (611, 570.6), (651, 556), (651.8, 569), (650, 575), (643.2, 582.2), (621.8, 583)],
+                  "slide": (-5, -15), "lash": (5, 6, 7), "brow": (630, 562),
+                  "eye": ([(611, 575), (618, 567), (644, 562), (652, 571), (643, 583), (621, 584)], 5.5)}}},
+    # выпуклый глаз на макушке: веко поверх запечённого (d 5.2) и его тёмного края (d 6)
+    "Z4MushroomToad": {"at": lambda y, z, d: sheet(0.0132, 755, 848, *TOAD(y, z, d)), "dark": "1B2631",
+                       "center": (603, 605), "aim": (603, 605), "faces": {
+        "": {"rim": [(584.6, 612), (581, 601.4), (581.4, 583.6), (625.6, 584), (626, 602), (621.8, 613), (611.4, 625), (594.6, 625)],
+             "face": [(588, 610.6), (583.2, 601.4), (583.2, 584, 5.8), (623.8, 584.4, 5.8), (623.8, 602.4), (618.6, 611.6), (609.4, 620.6), (596.6, 620.6)],
+             "out": (0.8, 7.2), "fold": (1, 4), "slide": (0, -22), "lash": (4, 5, 6, 7), "brow": (602, 577), "eye": (disc(603, 605.5, 18), 4.1)},
+        "Stern": {"rim": [(587, 614), (584, 608), (584, 599), (622.6, 585), (623, 600), (619.6, 613), (607.4, 622), (593.4, 618.6)],
+                  "face": [(589.6, 611.6), (587, 607), (587, 600), (620, 587), (620, 600), (616.8, 611), (606.6, 618.4), (595, 615.6)],
+                  "out": (0.8, 5.6), "slide": (-5, -16), "lash": (5, 6, 7), "brow": (602, 592),
+                  "eye": ([(588, 604), (594, 615), (606, 619), (616, 612), (619, 600), (612, 589), (598, 590)], 4.1)}}},
 }
 
 
@@ -86,24 +199,32 @@ def pixels(path):
     return a.reshape(im.size[1], im.size[0], -1)[..., :3]  # sRGB, как в файле; строка 0 — низ
 
 
-def patch(head, tex, code, eye, light=1.0):
-    """Треугольник развёртки головы с цветом, ближайшим к code (после запекания): у глаза и ровный."""
+def patch(head, tex, code, eye, near=None):
+    """Треугольник развёртки головы с цветом, ближайшим к code (после запекания): у глаза и ровный; near — яркость брови,
+    дальше LUMA от неё не берём (None — если такого места нет)."""
     want = np.array([int(code[i:i + 2], 16) / 255 for i in (0, 2, 4)])
     uv = head.data.uv_layers.active.data
     n = tex.shape[0]
     best = None
+    tris = []
     for p in head.data.polygons:
         q = np.array([uv[i].uv[:] for i in p.loop_indices])
-        area = 0.5 * abs(sum(q[i][0] * q[i - 1][1] - q[i - 1][0] * q[i][1] for i in range(len(q)))) * n * n
-        if area < 60:
-            continue
+        tris.append((0.5 * abs(sum(q[i][0] * q[i - 1][1] - q[i - 1][0] * q[i][1] for i in range(len(q)))) * n * n, p, q))
+    for area, p, q in sorted(tris, key=lambda t: -t[0]):
+        # мелкие места (от 6 пикселей) — только если среди крупных близкого цвета нет
+        if area < 6 or area < 60 and best is not None and np.linalg.norm(best[3] - want) < 0.15:
+            break
         c = q.mean(0)
         r = np.array([tex[min(n - 1, int(v * n)), min(n - 1, int(u * n))] for u, v in
                       [c + (k - c) * t for k in q for t in (0, 0.3, 0.45)]])
+        if near is not None and abs(luma(np.median(r, 0)) - near) > LUMA:
+            continue
         far = min((head.matrix_world @ p.center - e).length for e in eye)
         score = np.linalg.norm(np.median(r, 0) - want) + 2 * r.std(0).mean() + 0.02 * far
         if best is None or score < best[0]:
             best = (score, c, q, np.median(r, 0))
+    if best is None:
+        return None
     _, c, q, col = best
     print("LID_COLOR", code, "→", "".join(f"{round(v * 255):02X}" for v in col))
     return c, c + (q - c) * 0.35
@@ -152,16 +273,21 @@ def lid(name, spec, f, fn, k, skin, under, dark):
     rim, top = [at(*p, d0) for p in f["rim"]], [at(*(*p, d1)[:3]) for p in f["face"]]
     n = len(rim)
     verts, faces, keys = rim + top, [tuple(range(n, 2 * n))], [skin]
+    if "tris" in f:  # веко не плоское (угол у виска утоплен в бровь) — режем сами: по другой диагонали торчит блик
+        faces, keys = [tuple(n + i for i in t) for t in f["tris"]], [skin] * len(f["tris"])
     if "fold" in f:
         a, b = f["fold"]
         faces, keys = [tuple(range(n + a, n + b + 1)), (*range(n + b, 2 * n), *range(n, n + a + 1))], [under, skin]
+    first = faces[-1]
     for i in range(n):
+        if i in f.get("skip", ()):  # сторона внутри брови
+            continue
         j = (i + 1) % n
         faces.append((i, j, n + j, n + i))
         keys.append(dark if i in f["lash"] else skin)
     mid = sum(verts, Vector()) / len(verts)
     out = at(cx, cz, 20) - at(cx, cz, 0)
-    v = [verts[i] for i in faces[-n - 1]]
+    v = [verts[i] for i in first]
     if (v[1] - v[0]).cross(v[2] - v[1]).dot(out) < 0:
         faces = [q[::-1] for q in faces]
     lo = Vector([min(p[i] for p in verts) for i in range(3)])
@@ -200,18 +326,18 @@ def direction(yaw, pitch):
 
 
 def check(uid, spec, f, k, body, lids, ats):
-    """Лучи из точек на поверхности глаза к 6 камерам: закрытый глаз не виден ни одной. ats — функции точки всех век
-    лица; луч к глазу идёт с высоты ray (выше блика, по умолчанию 8)."""
+    """Лучи из точек на поверхности глаза к 6 камерам: закрытый глаз не виден ни одной. ats — у каждого века лица функция
+    точки и поворот ракурсов; луч к глазу идёт с высоты ray (выше блика, по умолчанию 8)."""
     bpy.context.view_layer.update()
     bare, skin = tree(body), tree(lids)
     pts, top = f["eye"]
     ray = opt(spec, f, "ray", 8)
     c = [sum(p[i] for p in pts) / len(pts) for i in (0, 1)]
-    seen = {}
+    seen, holes = {}, set()
     for name, (yaw, pitch) in VIEWS.items():
-        far = direction(yaw, pitch) * 30
         was = now = 0
-        for fn in ats:
+        for fn, turn in ats:
+            far = direction(yaw + turn, pitch) * 30
             for p in pts:
                 for t in (0, 0.3, 0.6, 0.85, 1):
                     q = fn(c[0] + (p[0] - c[0]) * t, c[1] + (p[1] - c[1]) * t, ray) * k
@@ -223,9 +349,13 @@ def check(uid, spec, f, k, body, lids, ats):
                     start = hit + d * 0.002
                     if bare.ray_cast(start, d, 60)[0] is None:
                         was += 1
-                        now += skin.ray_cast(start, d, 60)[0] is None
+                        if skin.ray_cast(start, d, 60)[0] is None:
+                            now += 1
+                            holes.add((name, *(round(c[i] + (p[i] - c[i]) * t, 1) for i in (0, 1))))
         seen[name] = (was, now)
     print("LID_EYE", uid, "точек глаза видно без века → с закрытым:", seen)
+    if holes:
+        print("LID_HOLES", sorted(holes))
     return sum(n for _, n in seen.values())
 
 
@@ -295,12 +425,13 @@ def species(uid, out, dest):
         n = tex.shape[0]
         aim = opt(spec, f, "aim", (27, 340))
         lids, rows, ats, shoot = [], [], [], []
+        turn, sides = opt(spec, f, "turn", {}), opt(spec, f, "sides", 0)  # поворот ракурсов: головы и глаз по бокам
         for clock, (part, pair) in enumerate(groups(spec, f)):
             head = next(o for o in body if o.name.split(".")[0] == f"Art_{full}_{part}")
             pivot = parts[part]["pivot"]
             eyes = [fn(*aim, 0) * k for _, fn in pair]
             under, col = brow(head, tex, pair[0][1], f, k)
-            skin = patch(head, tex, "".join(f"{round(min(1, v * LIFT) * 255):02X}" for v in col), eyes)
+            skin = patch(head, tex, "".join(f"{round(min(1, v * LIFT) * 255):02X}" for v in col), eyes, luma(col)) or under
             at_lid = luma(tex[int(skin[0][1] * n), int(skin[0][0] * n)])
             print("LID_LUMA", full, part, "веко", round(at_lid), "бровь", round(luma(col)))
             if abs(at_lid - luma(col)) > LUMA:
@@ -316,10 +447,10 @@ def species(uid, out, dest):
                 r["center"] = [round(a - b, 4) for a, b in zip(r["center"], pivot)]  # от точки части, как в rig.json
                 lids.append(o)
                 rows.append(r)
-                ats.append(fn)
+                ats.append((fn, turn.get(part, 0) + (sides if name.endswith("R") else -sides)))
                 group.append((o, r))
                 data["faces"].setdefault(full, {})[name] = r
-            eye = sum(eyes, Vector()) / len(eyes) + Vector((0, 0.1, 0))
+            eye = eyes[0] if sides else sum(eyes, Vector()) / len(eyes) + Vector((0, 0.1, 0))
             shoot.append((part, group, eye))
         tris = sum(r["tris"] for r in rows)
         if tris > LIMIT:
@@ -327,16 +458,15 @@ def species(uid, out, dest):
         left = check(full, spec, f, k, body, lids, ats)
         print("LID_OK" if not left else "LID_GAP", full, "тр.", tris, "точек глаза видно", left)
         if out:
-            turn = opt(spec, f, "turn", {})
             for part, group, eye in shoot:
+                yaw = turn.get(part, 0) - sides
                 tag = (mood or "Kind") + (f"_{part}" if len(shoot) > 1 else "")
                 gl, gr = [o for o, _ in group], [r for _, r in group]
-                shots(out, f"{uid}_{tag}", spec, body, gl, gr, material(os.path.join(TEX, f"{full}_color.png")), eye,
-                      turn.get(part, 0))
+                shots(out, f"{uid}_{tag}", spec, body, gl, gr, material(os.path.join(TEX, f"{full}_color.png")), eye, yaw)
                 if mood:
                     gold = tag.replace(mood, "Gold", 1)
-                    shots(out, f"{uid}_{gold}", spec, body, gl, gr, material(os.path.join(GOLD, f"{full}_gold.png")),
-                          eye, turn.get(part, 0))
+                    shots(out, f"{uid}_{gold}", spec, body, gl, gr, material(os.path.join(GOLD, f"{full}_gold.png")), eye,
+                          yaw)
         for o in body:
             bpy.data.objects.remove(o)
         for o in lids:
@@ -357,12 +487,13 @@ def main():
     skip = {out, batch}
     uids = [a for a in argv if not a.startswith("--") and a not in skip]
     dest = out if "--dry" in argv else MODELS
+    sheets = out if "--nosheet" not in argv else None  # --nosheet — только проверки, без кадров
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if out:
         os.makedirs(out, exist_ok=True)
     files = {}
     for uid in uids:
-        made = species(uid, out, dest)
+        made = species(uid, sheets, dest)
         files.setdefault(f"D114_Lids_{batch}" if batch else f"{uid}_Lids", []).extend(made)
     for name, made in files.items():
         mat = bpy.data.materials.new(name)
