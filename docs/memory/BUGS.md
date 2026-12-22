@@ -1313,3 +1313,7 @@ ojo-serve.ps1`).
   в момент моргания, запоминает погашенные глаза или веко без карты — перед съёмкой сверить `EmissiveStrength` и `SurfaceAppearance`.
 - `Config/CreatureRigs.luau` и другие файлы из `.styluaignore` не передавать `stylua` прямо по имени (+3000 строк) — собрать заново
   `scripts/creature_rigs_to_luau.py`.
+- Замер «живых» (2026-12-22): папку с копиями из мира убрали — у предметов внутри `Parent` остаётся, проверять
+  `IsDescendantOf(workspace)` (исправлено в `CreatureController`); вместе с к/с считать, сколько монстров моргнуло.
+- `LogService:GetLogHistory()` через MCP на сервере после тестов завис (запрос не вернулся, Stop помог) — ошибки искать в файле
+  `%LOCALAPPDATA%\Roblox\logs\*_Studio_*_last.log`.

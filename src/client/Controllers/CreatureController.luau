@@ -162,7 +162,7 @@ local function chooseAlive(eye: Vector3)
 	local near: { { entry: Entry, dist: number } } = {}
 	for root, entry in tracked do
 		entry.alive = false
-		if entry.life and root.Parent and not entry.hidden then
+		if entry.life and root:IsDescendantOf(workspace) and not entry.hidden then
 			local dist = (root.Position - eye).Magnitude
 			if dist < LIFE.Near then
 				table.insert(near, { entry = entry, dist = dist })
@@ -275,7 +275,9 @@ local function step(dt: number)
 		chooseAlive(eye)
 	end
 	for root, entry in tracked do
-		if not root.Parent then
+		-- не root.Parent: у предмета из убранной целиком папки родитель остаётся, и он занимал бы место среди живых (D114);
+		-- вернётся в мир — его снова возьмёт DescendantAdded
+		if not root:IsDescendantOf(workspace) then
 			if entry.added then
 				entry.added:Disconnect()
 			end
