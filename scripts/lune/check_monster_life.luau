@@ -233,6 +233,38 @@ for id, moves in MonsterLife do
 		("веко ниже половины глаза без моргания: кадров %d"):format(alone)
 	)
 
+	-- жест поимки: живость выключили в любой миг — начатое моргание догорает за Fade, новое не начинается
+	local rose, late, cuts = 0, 0, 0
+	for cut = 1, 600 do
+		local life = CreatureLife.New(id, rig, 77)
+		local lid = { motor = { Transform = CFrame.identity }, part = { Transparency = 1 } }
+		life.eyes[1].lids.Lid = { motor = lid.motor, part = lid.part, slide = Vector3.new(0, 1, 0) }
+		local start = 1734790000 + cut * 1.37
+		local was = 0
+		for f = 1, 72 do
+			local on = f <= 24
+			CreatureLife.Step(life, start + f / 60, 1 / 60, on, on, {}, 1)
+			local closed = if lid.part.Transparency == 0 then 1 - lid.motor.Transform.Position.Y else 0
+			if not on and closed > was + 1e-3 then
+				rose += 1
+			end
+			if f > 24 + math.ceil(L.Fade * 60) + 1 and closed > 0 then
+				late += 1
+			end
+			was = closed
+		end
+		cuts += 1
+	end
+	check(
+		rose == 0 and late == 0,
+		("в жесте не моргает: из %d жестов глаз начал закрываться в %d кадрах, закрыт позже %.2f с в %d"):format(
+			cuts,
+			rose,
+			L.Fade,
+			late
+		)
+	)
+
 	-- в руках: сопротивление как у остальных видов, поверх — дыхание
 	do
 		local gait = CreatureAnim.NewGait(7)

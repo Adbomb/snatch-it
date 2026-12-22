@@ -117,7 +117,8 @@ type Lid = { motor: Motor6D, part: BasePart, slide: Vector3 }
 export type Life = {
 	itemId: string,
 	seed: number,
-	eyes: { { lids: { [string]: Lid }, shut: boolean } }, -- по головам: веки и видны ли они сейчас
+	-- по головам: веки, видны ли они сейчас и насколько закрыт глаз в прошлом кадре (0…1)
+	eyes: { { lids: { [string]: Lid }, shut: boolean, closed: number } },
 	glow: BasePart?, -- часть с глазами-огоньками вместо век
 	look: SurfaceAppearance?, -- её карта, пока огоньки притушены, и своё свечение этой карты
 	power: number,
@@ -130,10 +131,10 @@ function CreatureLife.New(itemId: string, rig: any, seed: number): Life?
 	if not rig or not (rig.Lids or Moves[itemId] or L.EyeGlow[itemId]) then
 		return nil
 	end
-	local eyes = { { lids = {}, shut = false } }
+	local eyes = { { lids = {}, shut = false, closed = 0 } }
 	for _, spec in rig.Lids or {} do
 		for head = #eyes + 1, (spec.clock or 0) + 1 do
-			eyes[head] = { lids = {}, shut = false }
+			eyes[head] = { lids = {}, shut = false, closed = 0 }
 		end
 	end
 	return { itemId = itemId, seed = seed, eyes = eyes, glow = nil, look = nil, power = 0, blink = 0, move = 0 }
@@ -215,6 +216,11 @@ function CreatureLife.Step(
 	for head in life.eyes do
 		local blinked = if own > 0 then CreatureLife.Blink(life.seed + (head - 1) * HEAD_SEED, t) * own else 0
 		local closed = math.max(blinked, squint)
+		if not blink then
+			-- моргать нельзя (жест поимки): начатое догорает за Fade, а новое не начинается — глаз только открывается
+			closed = math.min(closed, life.eyes[head].closed)
+		end
+		life.eyes[head].closed = closed
 		setLids(life, head, closed, scale)
 		if head == 1 then
 			setGlow(life, closed)
@@ -225,7 +231,8 @@ end
 -- Глаза открыть сразу (модель сейчас «запекут» или спрячут).
 function CreatureLife.Open(life: Life)
 	life.blink, life.move = 0, 0
-	for head in life.eyes do
+	for head, eyes in life.eyes do
+		eyes.closed = 0
 		setLids(life, head, 0, 1)
 	end
 	setGlow(life, 0)
