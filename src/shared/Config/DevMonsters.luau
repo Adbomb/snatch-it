@@ -1022,6 +1022,22 @@ local Rigs = {
 				mesh = "rbxassetid://118598657494047",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.3229, 0.2905, 0.2373),
+				size = V(0.2215, 0.2358, 0.4193),
+				slide = V(0, 0.1449, 0),
+				mesh = "rbxassetid://138249677859175",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.3229, 0.2905, 0.2373),
+				size = V(0.2215, 0.2358, 0.4193),
+				slide = V(0, 0.1449, 0),
+				mesh = "rbxassetid://125419691987127",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.2929, 0.2158), pitch = -15 },
 	},
 	Z1BloomtailPeafowlStern = {
@@ -1127,6 +1143,22 @@ local Rigs = {
 				size = V(0.7805, 0.7127, 0.9471),
 				blocks = {},
 				mesh = "rbxassetid://79119662035463",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.3212, 0.3005, 0.2419),
+				size = V(0.2026, 0.2559, 0.373),
+				slide = V(-0.0196, 0.1387, 0.0462),
+				mesh = "rbxassetid://94826917885053",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.3212, 0.3005, 0.2419),
+				size = V(0.2026, 0.2559, 0.373),
+				slide = V(0.0196, 0.1387, 0.0462),
+				mesh = "rbxassetid://120764817784672",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.2929, 0.2158), pitch = -15 },
@@ -1264,6 +1296,22 @@ local Rigs = {
 				mesh = "rbxassetid://98288160085376",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.4072, 0.3952, 0.8694),
+				size = V(0.3342, 0.3258, 0.369),
+				slide = V(0, 0.2691, 0),
+				mesh = "rbxassetid://114452599211325",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.4072, 0.3952, 0.8694),
+				size = V(0.3342, 0.3258, 0.369),
+				slide = V(0, 0.2691, 0),
+				mesh = "rbxassetid://72123363966653",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.4108, 0.8499), pitch = -15 },
 	},
 	Z1CanopyJackalopeStern = {
@@ -1397,6 +1445,22 @@ local Rigs = {
 				size = V(0.4617, 0.5524, 1.3456),
 				blocks = {},
 				mesh = "rbxassetid://128529165564143",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.4086, 0.4164, 0.8694),
+				size = V(0.3371, 0.3683, 0.369),
+				slide = V(-0.0567, 0.2408, 0.064),
+				mesh = "rbxassetid://132237359862181",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.4086, 0.4164, 0.8694),
+				size = V(0.3371, 0.3683, 0.369),
+				slide = V(0.0567, 0.2408, 0.064),
+				mesh = "rbxassetid://112309926629665",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.4108, 0.8499), pitch = -15 },
@@ -2457,6 +2521,22 @@ local Rigs = {
 				mesh = "rbxassetid://83867894645623",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.4668, 0.1222, 0.4728),
+				size = V(0.1977, 0.345, 0.4169),
+				slide = V(-0.0116, 0.2588, 0.0288),
+				mesh = "rbxassetid://131907093863209",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.4668, 0.1222, 0.4728),
+				size = V(0.1977, 0.345, 0.4169),
+				slide = V(0.0116, 0.2588, 0.0288),
+				mesh = "rbxassetid://129470304545444",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.115, 0.4744), pitch = -15 },
 	},
 	Z1IslebackSaurStern = {
@@ -2663,6 +2743,22 @@ local Rigs = {
 				size = V(0.3062, 0.7978, 0.7188),
 				blocks = {},
 				mesh = "rbxassetid://105233521295295",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.4668, 0.1581, 0.4728),
+				size = V(0.1977, 0.4169, 0.4169),
+				slide = V(-0.0348, 0.2156, 0.0863),
+				mesh = "rbxassetid://131221537294183",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.4668, 0.1581, 0.4728),
+				size = V(0.1977, 0.4169, 0.4169),
+				slide = V(0.0348, 0.2156, 0.0863),
+				mesh = "rbxassetid://75966881321533",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.115, 0.4744), pitch = -15 },
@@ -3112,6 +3208,22 @@ local Rigs = {
 				mesh = "rbxassetid://104042484582949",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.594, 0.4568, 0.7529),
+				size = V(0.3353, 0.3858, 0.4325),
+				slide = V(0, 0.2199, 0),
+				mesh = "rbxassetid://129100308203210",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.594, 0.4568, 0.7529),
+				size = V(0.3353, 0.3858, 0.4325),
+				slide = V(0, 0.2199, 0),
+				mesh = "rbxassetid://88465027124302",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.4198, 0.7597), pitch = -15 },
 	},
 	Z2CactusHippoStern = {
@@ -3245,6 +3357,22 @@ local Rigs = {
 				size = V(0.8116, 0.8197, 0.9196),
 				blocks = {},
 				mesh = "rbxassetid://128548584214055",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.5964, 0.4778, 0.7295),
+				size = V(0.2837, 0.3838, 0.37),
+				slide = V(-0.0368, 0.1599, 0.05),
+				mesh = "rbxassetid://97277810433905",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.5964, 0.4778, 0.7295),
+				size = V(0.2837, 0.3838, 0.37),
+				slide = V(0.0368, 0.1599, 0.05),
+				mesh = "rbxassetid://71071336525407",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.4198, 0.7597), pitch = -15 },
@@ -3421,6 +3549,22 @@ local Rigs = {
 				mesh = "rbxassetid://111743202834056",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.559, -0.0783, 0.4866),
+				size = V(0.3757, 0.3356, 0.3887),
+				slide = V(0, 0.2237, 0),
+				mesh = "rbxassetid://119685029791416",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.559, -0.0783, 0.4866),
+				size = V(0.3757, 0.3356, 0.3887),
+				slide = V(0, 0.2237, 0),
+				mesh = "rbxassetid://134196587453891",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, -0.0559, 0.481), pitch = -15 },
 	},
 	Z2SolarScarabStern = {
@@ -3595,6 +3739,22 @@ local Rigs = {
 				mesh = "rbxassetid://135577660861474",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.5679, -0.0257, 0.4794),
+				size = V(0.3622, 0.4318, 0.3792),
+				slide = V(-0.0783, 0.1678, 0.083),
+				mesh = "rbxassetid://88750550489554",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.5679, -0.0257, 0.4794),
+				size = V(0.3622, 0.4318, 0.3792),
+				slide = V(0.0783, 0.1678, 0.083),
+				mesh = "rbxassetid://79365574229258",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, -0.0559, 0.481), pitch = -15 },
 	},
 	Z3BlossomKirin = {
@@ -3741,6 +3901,22 @@ local Rigs = {
 				mesh = "rbxassetid://104614140523739",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.3798, 0.52, 0.6989),
+				size = V(0.6258, 0.4445, 0.221),
+				slide = V(-0.0235, 0.2284, 0.006),
+				mesh = "rbxassetid://116161271805795",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.3798, 0.52, 0.6989),
+				size = V(0.6258, 0.4445, 0.221),
+				slide = V(0.0235, 0.2284, 0.006),
+				mesh = "rbxassetid://71496742631054",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.4976, 0.7225), pitch = -15 },
 	},
 	Z3BlossomKirinStern = {
@@ -3885,6 +4061,22 @@ local Rigs = {
 				size = V(0.586, 1.4394, 0.9718),
 				blocks = {},
 				mesh = "rbxassetid://109960068787250",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.3798, 0.4955, 0.6989),
+				size = V(0.6258, 0.3956, 0.221),
+				slide = V(-0.0235, 0.1631, 0.006),
+				mesh = "rbxassetid://130211030758833",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.3798, 0.4955, 0.6989),
+				size = V(0.6258, 0.3956, 0.221),
+				slide = V(0.0235, 0.1631, 0.006),
+				mesh = "rbxassetid://104100821883783",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.4976, 0.7225), pitch = -15 },
@@ -6478,6 +6670,22 @@ local Rigs = {
 				mesh = "rbxassetid://126209354048685",
 			},
 		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.2774, 0.0388, 0.405),
+				size = V(0.2432, 0.1924, 0.3488),
+				slide = V(0, 0.1392, 0),
+				mesh = "rbxassetid://123939908035335",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.2774, 0.0388, 0.405),
+				size = V(0.2432, 0.1924, 0.3488),
+				slide = V(0, 0.1392, 0),
+				mesh = "rbxassetid://116059331848856",
+			},
+		},
 		EyeCam = { part = "Head", at = V(0, 0.0573, 0.3848), pitch = -15 },
 	},
 	Z7CloudStagStern = {
@@ -6675,6 +6883,22 @@ local Rigs = {
 				size = V(0.483, 0.5207, 0.6877),
 				blocks = {},
 				mesh = "rbxassetid://128451577585381",
+			},
+		},
+		Lids = {
+			LidL = {
+				part = "Head",
+				center = V(0.2741, 0.0794, 0.4087),
+				size = V(0.2464, 0.2571, 0.3562),
+				slide = V(-0.045, 0.1187, 0.068),
+				mesh = "rbxassetid://137794489326973",
+			},
+			LidR = {
+				part = "Head",
+				center = V(-0.2741, 0.0794, 0.4087),
+				size = V(0.2464, 0.2571, 0.3562),
+				slide = V(0.045, 0.1187, 0.068),
+				mesh = "rbxassetid://125498793793215",
 			},
 		},
 		EyeCam = { part = "Head", at = V(0, 0.0573, 0.3848), pitch = -15 },
