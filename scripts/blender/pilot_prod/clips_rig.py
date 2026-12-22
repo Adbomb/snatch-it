@@ -152,7 +152,9 @@ BRACE = {"Z5PeppermintBoar": 0.21}  # сопротивление: на стол�
 # стопы стоят (ноги сгибаются по IK). Нет вида в таблице — прежнее, почти незаметное (0.24 % роста). У парящих — поверх их
 # покачивания (у Кита покачивание само идёт раз в IDLE — отдельного нет); Двуглав оседает на землю и поднимается.
 BREATH = {"Z4SporeWolf": 0.075, "Z4StumpChomper": 0.075, "Z4MushroomToad": 0.075, "Z9CandleWaxBeast": 0.075,
-          "Z1Glowpuff": 0.075, "Z1DaisywingDragonfly": 0.06, "Z1GlowringAmphisbaena": 0.06}
+          "Z1Glowpuff": 0.075, "Z1DaisywingDragonfly": 0.06, "Z1GlowringAmphisbaena": 0.06,
+          "Z3PagodaCeratops": 0.075, "Z8FrosthornRhino": 0.075, "Z5PeppermintBoar": 0.075, "Z3BonsaiCrab": 0.075,
+          "Z10OwlGargoyle": 0.055, "Z12GeodeBasilisk": 0.075, "Z2CactusCockatrice": 0.075}
 HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
 # громила на двух ногах с длинными руками (Пень-пожиратель): на бегу и шаге руки висят почти до земли — плечо опущено на
 # drop °, корпус ссутулен на lean °; мах плеча swing °, предплечье отстаёт на четверть шага, кулак — на полшага (fist °)
@@ -726,6 +728,13 @@ class RigCreature(CL.Creature):
         """Дыхание D114: на сколько стадов корпус опущен в покое в момент t; usual — если вида нет в BREATH."""
         return BREATH[self.ID] * (1 - math.cos(2 * math.pi * t / IDLE)) / 2 if self.ID in BREATH else usual
 
+    def settle(self, down):
+        """Задняя нога без голени (сова на карнизе): корпус опустился на down — на столько он подаётся вперёд, чтобы стопа
+        осталась на месте (длина бедра постоянна)."""
+        d = np.asarray(self.P["ThighBL"]) - np.asarray(self.P["FootBL"])
+        flat = math.sqrt(float(d @ d) - d[0] ** 2 - (d[2] - down) ** 2)
+        return math.copysign(flat - abs(d[1]), d[1])
+
     # ── кит (MOVE whale) ──
     def whale_part(self, n, p, side, ch):
         """Кит: голова кивает против волны, хвост и лопасти бьют вверх-вниз (волна от головы), плавники гребут, удочка и
@@ -1017,7 +1026,10 @@ class RigCreature(CL.Creature):
         out = []
 
         def idle_extra(t, ch):
-            ch["lift"] -= self.breath(t, 0.012 * (1 - math.cos(2 * math.pi * 2 * t / IDLE)) / 2)
+            down = self.breath(t, 0.012 * (1 - math.cos(2 * math.pi * 2 * t / IDLE)) / 2)
+            ch["lift"] -= down
+            if self.perch and self.ID in BREATH:
+                ch["by"] += self.settle(down)
             ch["pitch"] += self.soft * 0.5 * wave(t, IDLE, 1)
             ch["hyaw"] += 6.0 * wave(t, IDLE, 1)
             ch["hnod"] += 2.5 * wave(t, IDLE, 2, 1.0) - 2.5 * math.sin(1.0)
