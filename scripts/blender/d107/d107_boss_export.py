@@ -159,6 +159,11 @@ def blender_bake(slug, mood):
     TE.HEIGHT[slug], TE.NAME_RU[slug] = HEIGHT, mod.META["ru"] + (" (суровый)" if mood == "stern" else "")
     TE.RARITY[slug] = "Epic/Legendary" if mood == "stern" else "Common/Rare"
     lo, hi = S.bounds(obj)
+    if mood == "stern":  # масштаб — как у обычного лица: поднятый хохолок пингвина сжимал всё тело на 1.5 % (2026-12-23)
+        with open(os.path.join(MODELS, f"{uid_of(mod, 'kind')}.meta.json"), encoding="utf-8") as f:
+            own = json.load(f)["scale"] * (hi - lo)[2]
+        if abs(own - HEIGHT) > 0.001:
+            TE.HEIGHT[slug] = own
     k, order, warn = TE.write_parts(obj, b, slug, uid, MODELS, paths, st["tris"])
     made = "scripts/blender/d107/d107_boss_export.py"
     path = os.path.join(MODELS, f"{uid}.rig.json")
@@ -344,7 +349,8 @@ def main():
     slug, what = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "all"
     env = {"KIRIN_POSE": "stand", "KIRIN_MOOD": "kind", "D107_POSE": "stand", "D107_MOOD": "kind"}  # у кирина свои имена
     if what in ("all", "bake"):
-        run([(["bake", slug, m], {**env, "KIRIN_MOOD": m, "D107_MOOD": m}) for m in ("kind", "stern")])
+        for m in ("kind", "stern"):  # по очереди: суровое берёт масштаб обычного из его meta.json
+            run([(["bake", slug, m], {**env, "KIRIN_MOOD": m, "D107_MOOD": m})])
         if slug == "z3_crab_boss":  # мох неровными пятнами дописывается в готовую карту цвета
             run([([m], {**env, "D107_MOOD": m}) for m in ("kind", "stern")], script="d107_crab_moss.py")
         if slug == "z1_amphisbaena_boss":  # тело — на 4 части для змеиной волны, карты те же

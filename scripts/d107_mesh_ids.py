@@ -61,7 +61,8 @@ def expected(face, is_lids):
     if is_lids:
         faces = load(f"{face.removesuffix('Stern')}_Lids.json")["faces"]
         return {n: p["size"] for n, p in faces.get(face, {}).items()}
-    return {n: p["size"] for n, p in load(f"{face}.rig.json")["parts"].items() if not p.get("hidden")}
+    k = load("d107_ids.json").get("mesh_scale", {}).get(face, 1)  # загруженный меш мельче скелета: игра растягивает его сама
+    return {n: [v / k for v in p["size"]] for n, p in load(f"{face}.rig.json")["parts"].items() if not p.get("hidden")}
 
 
 def same(old, new):

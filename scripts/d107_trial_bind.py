@@ -141,7 +141,8 @@ def main():
         rows = []
         for n in order:
             p, m = parts[n], meshes[n]
-            if max(abs(a - b) for a, b in zip(p["size"], m["size"])) > SIZE_EPS:
+            k = ids.get("mesh_scale", {}).get(uid, 1)  # загруженный меш мельче скелета: игра растягивает его сама
+            if max(abs(a - b * k) for a, b in zip(p["size"], m["size"])) > SIZE_EPS:
                 raise SystemExit(f"{uid}/{n}: размер меша {m['size']} ≠ части {p['size']}")
             if seen.setdefault(m["mesh"], (uid, n)) != (uid, n):
                 raise SystemExit(f"{uid}/{n}: меш {m['mesh']} уже у {seen[m['mesh']]}")

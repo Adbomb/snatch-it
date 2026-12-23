@@ -130,7 +130,8 @@ SLIDE = {"Z1BloomtailPeafowl": {"hip": 0.24, "bend": 58.0, "step": 0.34, "h": 0.
          "Z2CactusHippo": {"hip": 0.2, "bend": 34.0, "step": 0.16, "h": 0.09, "T": 0.4},
          "Z2CactusCockatrice": {"hip": 0.2, "bend": 52.0, "step": 0.34, "h": 0.19, "knee": 12.0},
          "Z4MushroomToad": {"hip": 0.25, "bend": 30.0, "step": 0.2, "h": 0.19},
-         "Z4StumpChomper": {"hip": 0.25, "bend": 36.0, "step": 0.24, "h": 0.15, "knee": 8.0}}
+         "Z4StumpChomper": {"hip": 0.25, "bend": 36.0, "step": 0.24, "h": 0.15, "knee": 8.0},
+         "Z8FrostplumePenguin": {"hip": 0.22, "bend": 34.0, "step": 0.24, "h": 0.15, "knee": 6.0, "T": 0.4}}
 RUN_T = {"Z3BonsaiCrab": 0.4, "Z9CandleWaxBeast": 0.6, "Z4StumpChomper": 0.6, "Z8FrosthornRhino": 0.6}  # краб семенит, тяжёлый восковой зверь бежит реже обычного
 TRIPOD = {"FL": 0.0, "MR": 0.0, "BL": 0.0, "FR": 0.5, "ML": 0.5, "BR": 0.5}  # шесть ног F, M, B: по три сразу
 CLAWS = {"Z3BonsaiCrab"}  # ArmL → ClawL — рука с клешнёй (роль leg в rig.json, но не нога): каналы arm и pinch
@@ -157,11 +158,15 @@ BREATH = {"Z4SporeWolf": 0.075, "Z4StumpChomper": 0.075, "Z4MushroomToad": 0.075
           "Z3PagodaCeratops": 0.075, "Z8FrosthornRhino": 0.075, "Z5PeppermintBoar": 0.075, "Z3BonsaiCrab": 0.075,
           "Z10OwlGargoyle": 0.055, "Z12GeodeBasilisk": 0.075, "Z2CactusCockatrice": 0.075,
           "Z3BlossomKirin": 0.075, "Z7CloudStag": 0.075, "Z1CanopyJackalope": -0.075, "Z1BloomtailPeafowl": 0.075,
-          "Z1IslebackSaur": -0.075, "Z2CactusHippo": 0.075, "Z2SolarScarab": 0.075, "Z5LollipopPanther": 0.075}
+          "Z1IslebackSaur": -0.075, "Z2CactusHippo": 0.075, "Z2SolarScarab": 0.075, "Z5LollipopPanther": 0.075,
+          "Z8FrostplumePenguin": 0.075}
 HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0, "Z5LollipopPanther": 9.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
 # громила на двух ногах с длинными руками (Пень-пожиратель): на бегу и шаге руки висят почти до земли — плечо опущено на
 # drop °, корпус ссутулен на lean °; мах плеча swing °, предплечье отстаёт на четверть шага, кулак — на полшага (fist °)
 BRUTE = {"Z4StumpChomper": {"drop": 27.0, "lean": 9.0, "swing": 15.0, "fore": 11.0, "fist": 13.0, "roll": 1.9, "yaw": 4.0}}
+# вперевалку на двух коротких ногах (Морозный пингвин): крен roll ° одинаков на бегу и шаге; на бегу корпус наклонён ещё на
+# lean °, крылья отведены назад на back °
+WADDLE = {"Z8FrostplumePenguin": {"roll": 7.0, "lean": 7.0, "back": 24.0}}
 # сидит на карнизе (Горгулья): высота, на которой стоят лапы в покое; на бегу и шаге тело ниже на неё, карниз (Perch) уходит
 # под землю, корпус из посадки ложится вперёд на lean ° и приподнимается на rise, задние лапы — на носках (toe — носок в
 # середине опоры впереди бедра), крылья складываются назад (fold: вокруг вертикали и наклон),
@@ -1098,6 +1103,14 @@ class RigCreature(CL.Creature):
                 ch["armR"] -= amp * 14.0 * math.sin(u)
                 ch["pinch"] += amp * 12.0 * (0.5 + 0.5 * math.sin(2 * u))
             ch["hnod"] += HEAD_LOW.get(self.ID, 0.0)
+            w = WADDLE.get(self.ID)
+            if w:  # вразвалку; голова держится ровнее корпуса
+                ch["roll"] += (w["roll"] - amp * 2.5 * self.roll_k) * math.sin(u)
+                ch["hroll"] -= 0.6 * w["roll"] * math.sin(u)
+                back = max(0.0, amp - 0.4) / 0.6  # только на бегу
+                ch["pitch"] += w["lean"] * back
+                ch["hnod"] -= 0.7 * w["lean"] * back
+                ch["twist"] += w["back"] * back
             # крылья отведены и машут в такт шагам; rig.json "wing_run" — доля (створки жука лишь дребезжат)
             ch["wing"] += amp * float(self.rig.get("wing_run", 1.0)) * (12.0 + 8.0 * math.sin(2 * u))
             ch["ant"] += amp * (-14.0 + 6.0 * math.sin(2 * u + 1.5))  # усики отклонены назад, дрожат с запаздыванием

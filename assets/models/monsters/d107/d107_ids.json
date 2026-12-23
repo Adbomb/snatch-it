@@ -52,6 +52,9 @@
   "Z8FrostplumePenguin": 137759191542206,
   "Z8FrostplumePenguinStern": 117338240901640
  },
+ "mesh_scale": {
+  "Z8FrostplumePenguinStern": 1.0151
+ },
  "maps": {
   "Z10OwlGargoyle": {
    "color": 103303379340585,
