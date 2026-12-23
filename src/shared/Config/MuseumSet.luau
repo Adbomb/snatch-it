@@ -29,10 +29,11 @@ end
 local MuseumSet = {}
 
 MuseumSet.Name = pick()
-assert(MuseumSet.Name == "Old", "MuseumSet: набора нет — " .. MuseumSet.Name) -- "X3" — следующим шагом плана
+assert(MuseumSet.Name == "Old" or MuseumSet.Name == "X3", "MuseumSet: набора нет — " .. MuseumSet.Name)
+local x3 = MuseumSet.Name == "X3"
 
-local numbers: Numbers = Old
-MuseumSet.Layout = MuseumLayoutB :: Layout
+local numbers: Numbers = if x3 then require(script.Parent.MuseumSets.X3) :: any else Old
+MuseumSet.Layout = (if x3 then require(script.Parent.MuseumLayoutX3) :: any else MuseumLayoutB) :: Layout
 MuseumSet.Map = numbers.Map
 MuseumSet.Reach = numbers.Reach
 MuseumSet.Defense = numbers.Defense

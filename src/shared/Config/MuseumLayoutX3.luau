@@ -1,0 +1,276 @@
+-- Раскладка музея ×3 (D115–D117, docs/MUSEUM_X3_PLAN.md): тот же музей Б «Двор» (Config/MuseumLayoutB), втрое больше. Поля —
+-- те же, что у MuseumLayoutB, оси те же; кто читает — Config/MuseumSet. Втрое — всё здание и места; прежнего, под
+-- рост игрока, размера — хранилище со спуском и дверью, скамейки, сундук, бортик крыши, высота лазеров; своё — высота
+-- постаментов, таблички, ступень главного пьедестала, лестница на крышу, свет и краски.
+-- Зависит от Config/MuseumLayoutB.
+
+local B = require(script.Parent.MuseumLayoutB)
+
+type Box = B.Box
+type Place = B.Place
+
+local V = Vector3.new
+local K = 3 -- во сколько раз здание больше
+
+local MuseumLayoutX3 = {}
+
+-- Копия значения, где числа и точки в K раз больше (таблицы — целиком).
+local function times(value: any): any
+	if type(value) == "number" or typeof(value) == "Vector3" then
+		return value * K
+	elseif type(value) == "table" then
+		local out = {}
+		for key, item in value do
+			out[key] = times(item)
+		end
+		return out
+	end
+	return value
+end
+
+local function points(list: { Vector3 }): { Vector3 }
+	return times(list)
+end
+
+local function b(x0, y0, z0, x1, y1, z1, role): Box
+	return {
+		lo = V(math.min(x0, x1), y0, math.min(z0, z1)),
+		hi = V(math.max(x0, x1), y1, math.max(z0, z1)),
+		role = role,
+	}
+end
+
+MuseumLayoutX3.Size = times(B.Size)
+local S = MuseumLayoutX3.Size
+local W, D, WI, F, F2 = S.HalfWidth, S.Depth, S.InnerX, S.Floor, S.Floor2
+
+-- Место 39 × 39. Постаменты: ширина ×3, высота — не ×3 (D116 п. 9): снизу монстра видно, и рост набирает монстр.
+MuseumLayoutX3.Cell = times(B.Cell)
+MuseumLayoutX3.Pedestal = {
+	Common = { 15, 2 },
+	Rare = { 19.5, 2.7 },
+	Epic = { 33, 3.6 },
+	Legendary = { 33, 4.5 },
+}
+-- Надбавка к дальности — от прежней ширины 5: «Украсть» 12 / 14.25 / 21 / 25.5 (Обычный … главный пьедестал).
+MuseumLayoutX3.ReachBase = B.ReachBase
+MuseumLayoutX3.FreeTop = times(B.FreeTop)
+MuseumLayoutX3.FreeCube = { Size = 3, Lift = 4 }
+MuseumLayoutX3.Stripe = { Width = 0.6, Height = 0.6, Thick = 0.6, At = 0.45 }
+-- Главный пьедестал: ступень высотой 2.4 — тремя по StepHeight / Steps, нижние шире на Run (раздел 5 плана).
+MuseumLayoutX3.Central = { Z = 69, Step = 60, StepHeight = 2.4, Width = 42, Height = 4.5, Velvet = 1.125 }
+local STEPS, RUN = 3, 1
+-- Таблички ниже и меньше (D117 п. 11): пюпитр запечён в постамент, верх — 2.33 у Обычного, 2.1 у остальных; верх
+-- таблички 3.5, над постаментом Обычного (2) видно две трети монстра 4.5 даже вровень, сверху — целиком.
+MuseumLayoutX3.Lectern = { Offset = 2.25, Top = 2.95, Tilt = 60, Size = V(10, 2.2, 0.2) }
+MuseumLayoutX3.PlaquePixels = 60
+MuseumLayoutX3.CentralPlaque = { Y = 2.25, Out = 0.78, Size = V(15.6, 1.8, 0.3) }
+
+-- Крыша: место 21 — первое, с той стороны (+x), где тумба; у участков со side −1 x мест отражается (D117 п. 3).
+MuseumLayoutX3.Roof = times(B.Roof)
+MuseumLayoutX3.Roof.First = B.Roof.First
+-- Тумба Легендарного у входа (D117 п. 2–4) в осях музея: Size — ширина, верх от земли, глубина; At — середина на земле,
+-- x — в сторону side; Stand — z середины монстра и статуи. Вывеска с именем хозяина — на передней грани (Sign). Statue —
+-- наибольшие длина, ширина и рост каменной статуи, когда живого монстра на тумбе нет.
+MuseumLayoutX3.Plinth = {
+	Size = V(67.5, 7.5, 88),
+	At = V(74, 0, -62.3),
+	Stand = -66.3,
+	Sign = { Center = V(0, 3.9, -44.15), Size = V(54, 5.4, 0.3), Pixels = 20 },
+	Statue = { length = 30, width = 17.4, height = 21 },
+}
+MuseumLayoutX3.RoofAccess = {
+	Ladder = {
+		Foot = B.RoofAccess.Ladder.Foot * K,
+		Head = B.RoofAccess.Ladder.Head * K,
+		RaisedX = B.RoofAccess.Ladder.RaisedX * K,
+		Width = 5,
+		Treads = 27,
+		Rail = V(0.5, 1.2, 0),
+		RailSink = 0.35,
+		Tread = V(0, 0.3, 1),
+		Guard = { Height = 4, Gap = 2.95, Short = 3 },
+		Seconds = 3,
+	},
+	Edge = { Height = 12, Thick = 0.5, Court = 60 },
+	Floor = times(B.RoofAccess.Floor),
+	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48: меньше 34 не хватит до края крыла
+	Zone = { Margin = 1, Above = 20 },
+}
+MuseumLayoutX3.Boss = times(B.Boss) -- рост 75
+
+-- Пандусы ×3 (угол прежний). Под левым — спуск в хранилище обычного размера (раздел 5 плана: дверь 4 × 11.4, пол на 3
+-- ниже — толще пол музея): всё хранилище — прежнее, сдвинутое на VAULT по x и z, и на три ступени длиннее.
+local ramp = times({ X0 = B.Ramp.X0, X1 = B.Ramp.X1, Z0 = B.Ramp.Z0, Z1 = B.Ramp.Z1, Side = B.Ramp.Side })
+local VAULT = V(-60.2, 0, 90)
+local DOOR = B.Ramp.Door
+local VAULT_FLOOR = -16 -- пол хранилища от пола первого этажа
+local MORE = 3 -- на столько ступеней (и стадов по z) спуск длиннее прежнего
+local stair = { X0 = B.Plot.Stair.X0 + VAULT.X, X1 = B.Plot.Stair.X1 + VAULT.X, Z0 = B.Plot.Stair.Z0 + VAULT.Z }
+local WELL = 151.5 -- конец колодца лестницы в полу музея: ниже шага 9 голова уже под потолком хранилища
+local HALLWAY = 0.8 -- толщина стен прохода от двери до конца колодца
+
+MuseumLayoutX3.Ramps = times(B.Ramps)
+MuseumLayoutX3.Ramp = {
+	Size = times(B.Ramp.Size),
+	X0 = ramp.X0,
+	X1 = ramp.X1,
+	Z0 = ramp.Z0,
+	Z1 = ramp.Z1,
+	Slab = times(B.Ramp.Slab),
+	Side = ramp.Side,
+	Door = {
+		X0 = DOOR.X0 + VAULT.X,
+		X1 = DOOR.X1 + VAULT.X,
+		Height = DOOR.Height,
+		Z0 = ramp.Z0 + 0.3,
+		Z1 = stair.Z0,
+	},
+}
+
+-- Корпус ×3; пол — вокруг нового колодца, ступень главного пьедестала — тремя, спуск в хранилище — в своём проходе.
+local shell: { Box } = {}
+for _, box in B.Shell do
+	if box.role ~= "Floor" and box.role ~= "Step" then
+		table.insert(shell, { lo = box.lo * K, hi = box.hi * K, role = box.role })
+	end
+end
+table.insert(shell, b(-W, 0, -3 * K, W, F, stair.Z0, "Floor"))
+table.insert(shell, b(stair.X1, 0, stair.Z0, W, F, D, "Floor"))
+table.insert(shell, b(-W, 0, stair.Z0, stair.X0, F, D, "Floor"))
+table.insert(shell, b(stair.X0, 0, WELL, stair.X1, F, D, "Floor"))
+local C = MuseumLayoutX3.Central
+for k = 1, STEPS do
+	local half = C.Step / 2 + (STEPS - k) * RUN
+	local y0, y1 = F + C.StepHeight * (k - 1) / STEPS, F + C.StepHeight * k / STEPS
+	table.insert(shell, b(-half, y0, C.Z - half, half, y1, C.Z + half, "Step"))
+end
+local roof = F + DOOR.Height -- верх прохода
+table.insert(shell, b(stair.X0 - HALLWAY, F, stair.Z0, stair.X0, roof, WELL + HALLWAY, "Wall"))
+table.insert(shell, b(stair.X1, F, stair.Z0, stair.X1 + HALLWAY, roof, WELL + HALLWAY, "Wall"))
+table.insert(shell, b(stair.X0, F, WELL, stair.X1, roof, WELL + HALLWAY, "Wall"))
+table.insert(shell, b(stair.X0 - HALLWAY, roof, stair.Z0, stair.X1 + HALLWAY, roof + HALLWAY, WELL + HALLWAY, "Wall"))
+MuseumLayoutX3.Shell = shell
+
+-- Места ×3. Зал новичка (D117 п. 10): первые места ближе к входу — 2 и 8, 3 и 9 меняются местами в зале, номера и
+-- уровни открытия прежние.
+local SWAP = { [2] = 8, [8] = 2, [3] = 9, [9] = 3 }
+local places: { Place } = {}
+for slot, own in B.Places do
+	local spot = B.Places[SWAP[slot] or slot]
+	local center = spot.center * K
+	if spot.zone == "Center" then
+		center = V(center.X, F + C.StepHeight, center.Z)
+	end
+	places[slot] = { slot = own.slot, zone = spot.zone, center = center, face = spot.face, unlock = own.unlock }
+end
+MuseumLayoutX3.Places = places
+MuseumLayoutX3.BalconyLevel = B.BalconyLevel
+
+-- Свет и мебель. Числа света — раздел 5а плана: на графике 1 не выгорает.
+MuseumLayoutX3.ChandelierScale = B.ChandelierScale * K
+MuseumLayoutX3.Chandeliers = points(B.Chandeliers)
+MuseumLayoutX3.Lights = {
+	Chandelier = { range = 60, brightness = 0.41 },
+	Lantern = { range = 36, brightness = 0.31, y = 7.8 },
+	Spot = { range = 72, brightness = 0.45, angle = 36 },
+	Vault = B.Lights.Vault, -- хранилище прежнего размера
+	Lamp = { y = 27.9, range = 42, angle = 55, brightness = 0.4 },
+}
+MuseumLayoutX3.Colors = {
+	Floor = Color3.fromRGB(181, 162, 131),
+	Porch = Color3.fromRGB(137, 113, 80),
+	Step = Color3.fromRGB(192, 178, 149),
+} :: { [string]: Color3 }
+MuseumLayoutX3.MeshColors = { Mosaic = Color3.fromRGB(209, 204, 191) } :: { [string]: Color3 }
+MuseumLayoutX3.MeshScale = { Default = K, Lantern = 2, Planter = 2, Bench = 1 } :: { [string]: number }
+local function pedestal(rarity: string): Vector3
+	return V(K, MuseumLayoutX3.Pedestal[rarity][2] / B.Pedestal[rarity][2], K)
+end
+MuseumLayoutX3.PedestalScale = {
+	Common = pedestal("Common"),
+	Rare = pedestal("Rare"),
+	Epic = pedestal("Epic"),
+	Legendary = pedestal("Legendary"),
+	Center = V(K, C.Height / B.Central.Height, K),
+} :: { [string]: Vector3 }
+MuseumLayoutX3.Spots = points(B.Spots)
+MuseumLayoutX3.SpotTarget = B.SpotTarget * K
+MuseumLayoutX3.Lanterns = points(B.Lanterns)
+MuseumLayoutX3.Planters = points(B.Planters)
+MuseumLayoutX3.Benches = {}
+for i, bench in B.Benches do
+	MuseumLayoutX3.Benches[i] = { center = bench.center * K, face = bench.face }
+end
+MuseumLayoutX3.Statues = {}
+for i, statue in B.Statues do
+	MuseumLayoutX3.Statues[i] = {
+		kind = statue.kind,
+		item = statue.item,
+		top = statue.top * K,
+		face = statue.face,
+		length = statue.length * K,
+		width = statue.width * K,
+		height = statue.height * K,
+	}
+end
+MuseumLayoutX3.Themes = B.Themes
+MuseumLayoutX3.Sign = { Center = B.Sign.Center * K, Size = B.Sign.Size * K, Pixels = B.Sign.Pixels / K }
+MuseumLayoutX3.OwnerTag = B.OwnerTag * K
+MuseumLayoutX3.StaticMeshes = B.StaticMeshes
+
+-- Механика в осях участка (y от пола первого этажа).
+local P = B.Plot
+local function moved(at: Vector3, y: number, z: number): Vector3
+	return V(at.X + VAULT.X, y, at.Z + z)
+end
+-- Защита: зоны ×3, но нижняя из трёх ступеней главного пьедестала шире прежней — устройство (полуширина 1.3) её не касается.
+local allowed, forbidden = times(P.Allowed), times(P.Forbidden)
+local clear = C.Step / 2 + (STEPS - 1) * RUN + 1.3
+allowed[1][2], allowed[1][4] = -clear, C.Z + clear
+allowed[2][1], allowed[2][4] = clear, C.Z + clear
+allowed[3][3] = C.Z + clear
+forbidden[2] = { -clear, clear, C.Z - clear, C.Z + clear }
+MuseumLayoutX3.Plot = {
+	-- хранилище обычного размера: комната 66.2 × 22.2 × 11.8 под левой половиной заднего корпуса
+	Vault = {
+		X0 = P.Vault.X0 + VAULT.X,
+		X1 = P.Vault.X1 + VAULT.X,
+		Z0 = P.Vault.Z0 + VAULT.Z,
+		Z1 = P.Vault.Z1 + VAULT.Z + MORE,
+		Floor = VAULT_FLOOR,
+		Ceiling = -F,
+		Wall = P.Vault.Wall,
+	},
+	Stair = { X0 = stair.X0, X1 = stair.X1, Z0 = stair.Z0, Steps = -VAULT_FLOOR - 1 },
+	VaultExit = V(P.VaultExit.X + VAULT.X, P.VaultExit.Y, ramp.Z0 - 2),
+	-- подход к двери: ноша до 18 × 13.5 уменьшается за 11 стадов до проёма (прежде 3.6 — под ношу 12.5 × 6.5)
+	VaultApproach = { X0 = -WI, X1 = -66, Z0 = 123, Z1 = stair.Z0 + 0.5, Out = 4.5 },
+	VaultTerminal = moved(P.VaultTerminal, P.VaultTerminal.Y - MORE, VAULT.Z + MORE),
+	VaultSecurity = moved(P.VaultSecurity, P.VaultSecurity.Y - MORE, VAULT.Z + MORE),
+	-- две лампы — на прежней высоте от потолка, третья — над лестницей
+	VaultLights = {
+		moved(P.VaultLights[1], -F - 1.8, VAULT.Z + MORE / 2),
+		moved(P.VaultLights[2], -F - 1.8, VAULT.Z + MORE / 2),
+		moved(P.VaultLights[3], P.VaultLights[3].Y, VAULT.Z),
+	},
+	Chest = { Center = P.Chest.Center * K, Face = P.Chest.Face },
+	Door = { Size = P.Door.Size * K, At = P.Door.At * K, Hack = V(0, 3, P.Door.At.Z * K) },
+	Lasers = { -- высота луча прежняя: перепрыгнуть можно так же
+		Entrance = { z = P.Lasers.Entrance.z * K, length = P.Lasers.Entrance.length * K, y = P.Lasers.Entrance.y },
+		Gallery = { z = P.Lasers.Gallery.z * K, length = P.Lasers.Gallery.length * K, y = P.Lasers.Gallery.y },
+	},
+	Inside = {
+		MinX = P.Inside.MinX * K,
+		MaxX = P.Inside.MaxX * K,
+		MinZ = P.Inside.MinZ * K,
+		MaxZ = P.Inside.MaxZ * K,
+		MinY = P.Inside.MinY,
+		MaxY = P.Inside.MaxY * K,
+	},
+	Allowed = allowed,
+	Forbidden = forbidden,
+	ShowcaseClear = times(P.ShowcaseClear),
+}
+
+return MuseumLayoutX3

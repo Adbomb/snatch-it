@@ -340,7 +340,7 @@ function DevTools.Init()
 				local ItemRegistry = require(Server.Services.ItemRegistry)
 				local MuseumService = require(Server.Services.MuseumService)
 				local ItemFactory = require(Server.Util.ItemFactory)
-				local stand = showcase.CFrame * CFrame.new(0, 0, -5)
+				local stand = showcase.CFrame * CFrame.new(0, 0, -showcase.Size.Z / 2 - 2.5) -- перед постаментом любой ширины
 				root.CFrame = CFrame.lookAt(stand.Position, showcase.Position)
 				local carried = ItemRegistry.GetCarriedBy(player)
 				if carried then

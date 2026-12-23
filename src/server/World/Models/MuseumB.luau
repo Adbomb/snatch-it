@@ -286,7 +286,7 @@ local function hollowRamp(parent: Instance, origin: CFrame, r)
 	local run, rise = R.Z1 - R.Z0, F2 - F
 	local len = math.sqrt(run * run + rise * rise)
 	local up = Vector3.new(0, run, rise) / len -- нормаль плиты (вверх и к +z)
-	local xi, xo = sx * R.X0, sx * (R.X1 + 0.5)
+	local xi, xo = sx * R.X0, sx * (R.X1 + R.Side.Into)
 	local mid = Vector3.new((xi + xo) / 2 - sx * 0.05, (F + F2) / 2, (R.Z0 + R.Z1) / 2) - up * (R.Slab / 2)
 	local slab = CFrame.fromMatrix(mid, Vector3.new(1, 0, 0), up)
 	brick(parent, origin * slab, Vector3.new(math.abs(xo - xi) + 0.1, R.Slab, len), ROLE.Ramp, "Ramp")

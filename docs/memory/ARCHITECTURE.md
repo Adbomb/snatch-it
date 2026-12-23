@@ -799,6 +799,8 @@
   (сцена `STEPS.ToCannon`: темнота, запрос, ответ; управление и интерфейс на это время убраны) → `ThrowAction` «ToCannon» без аргументов →
   `ThrowService.ToCannon` (решает сервер, `MoveGuard.Teleport`). Правила отказа и места общие — `Shared/ToCannonRules`, числа —
   `Config/Throw.ToCannon` и `UITokens.ToCannon`. Атрибуты игрока: `GuideStep`, `CannonAt`, `CannonReadyAt`, `CannonDenied`. Команда
+  D117: кнопки нет ещё `HandsPause` (1 с) после освобождения рук — только у клиента; занятое место (`ThrowService.spotFree`: другой игрок,
+  твёрдая деталь) — ближайшее свободное вбок (`ToCannonRules.FreeX`, x ±32). `ThrowService.People` — подмена списка игроков в тестах.
   DevTools «ToCannon <userId>» нажимает кнопку без мыши, мимо проверки видимости. Проверки — `check_to_cannon`, `check_hud`, серверный тест D116.
 - **D101 пушка-сервер (шаг 8; D102):** `ThrowService.Board(player)` — Heartbeat (`watchStrip`) замечает заход на
   полосу и сажает (отказ — сообщение раз за заход, флаг `onStrip` сбрасывается вне полосы и при выходе); пушка — в
@@ -839,6 +841,13 @@
   `boardRefusal` — отказ при `Snared`/`Knocked`/`MoveGuard.IsPinned`; ночь снимает и сидящих в стволе.
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
+- **Набор музея (D117, `Config/MuseumSet`):** все числа, зависящие от размера музея, — в одном наборе: `MuseumSets/Old` + `MuseumLayoutB` (в игре) или
+  `MuseumSets/X3` + `MuseumLayoutX3` (музей ×3, строится по `docs/MUSEUM_X3_PLAN.md`). Имя — `Config/MuseumSetName`; в Studio без правки файла —
+  атрибут `MuseumSet` у `Workspace` до запуска. Код берёт `MuseumSet.Layout` (раскладка здания), `Map` (границы, край каньона, участки с поворотом и
+  стороной тумбы, порядок, качалка, лавки, деревья), `Reach`, `Defense`, `NightSpeed`, `Size`, `Home`, `Camera`, `See`, `OwnerTag`,
+  `Presentation`; `MuseumLayoutB` напрямую не звать. `MuseumSet` не зовёт `GameConfig` (тот читает набор). Проверки Lune: `check_museum_layout`,
+  `check_roof_boss`, `check_defense`, `roof_heights` принимают имя набора словом `X3`; `check_museum_x3` — новый набор целиком (поля, хранилище,
+  тумба, пять участков); `dump_museum <файл> [Old|X3]` — слепок: сравнить `diff` до и после правки, старый набор не должен меняться.
 - **D101 музей Б (с шага 3.2 — на всех участках; `Util/PartBuilder`):** `Config/MuseumLayoutB` — корпус, 20 мест, свет и мебель
   в осях музея (начало — середина фасада на земле, вход в −z); `World/MuseumBKit` — меши набора отделки (генерирует
   `scripts/museum_b_to_luau.py`; неподвижная отделка — в осях музея, повторяемые — вокруг своего начала, без поворота

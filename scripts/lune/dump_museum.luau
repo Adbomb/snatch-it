@@ -208,7 +208,13 @@ local configs = #lines
 
 local world = roblox.Instance.new("Folder")
 world.Name = "World"
-WorldBuilder.Build(world)
+if set == "X3" then
+	print(
+		"Карта набора X3 — следующий шаг плана (docs/MUSEUM_X3_PLAN.md §9): собраны только пять музеев"
+	)
+else
+	WorldBuilder.Build(world)
+end
 local plots = roblox.Instance.new("Folder")
 plots.Name = "Plots"
 plots.Parent = world
@@ -237,6 +243,53 @@ Env.Require("ServerScriptService.Server.Services.TimeService").Current = functio
 end
 Env.Require("ServerScriptService.Server.Services.RoofAccessService").Init()
 dump(world)
+-- совпадающие грани и число деталей самих музеев
+local FaceCheck = Env.Require("ServerScriptService.Server.World.FaceCheck")
+-- части Lune не знают Position — проверке отдаются их снимки (как в check_canyon)
+local function fakeRoot(root)
+	local shots = {}
+	for _, part in root:GetDescendants() do
+		-- меш здесь — коробка своего размера, а не форма; его грани смотрит FaceCheck в Studio
+		if part:IsA("Part") and part.Name ~= "Exhibit" then -- монстры здесь — заглушки в одной точке
+			table.insert(shots, {
+				Name = part.Name,
+				Parent = part.Parent,
+				Shape = part.Shape,
+				Transparency = part.Transparency,
+				CFrame = part.CFrame,
+				Size = part.Size,
+				Position = part.CFrame.Position,
+				IsA = function(_, class)
+					return part:IsA(class)
+				end,
+			})
+		end
+	end
+	return {
+		GetDescendants = function()
+			return shots
+		end,
+	}
+end
+local function facePairs(): number
+	local pairsAll = 0
+	for name, scan in { ["по осям"] = FaceCheck.Scan, ["под углом"] = FaceCheck.ScanAny } do
+		local count, groups = scan(fakeRoot(plots))
+		pairsAll += count
+		for key, g in groups do
+			print(("  грани %s: %s — %d, %s"):format(name, key, g.n, tostring(g.example)))
+		end
+	end
+	return pairsAll
+end
+for i, parts in list do
+	local n = 0
+	for _, d in parts.model:GetDescendants() do
+		n += if d:IsA("BasePart") and d.Name ~= "Exhibit" then 1 else 0
+	end
+	print(("  музей %d, уровень %d: деталей %d"):format(i, i * 2, n))
+end
+print("Совпадающих граней в музеях: " .. facePairs())
 
 table.sort(lines)
 fs.writeFile(out, table.concat(lines, "\n") .. "\n")

@@ -266,7 +266,7 @@ GameConfig.Carry = {
 	-- Скорость — от силы (D24, Progression.Speed); груз умножает её (D24).
 	WeightSpeed = { Light = 1, Medium = 0.9, Heavy = 0.8 },
 	PickupDistance = MuseumSet.Reach.Pickup, -- радиус подсказки «Поднять»
-	DropForward = 4, -- на сколько стадов перед собой кладётся брошенный предмет
+	DropForward = MuseumSet.Reach.Drop, -- на сколько стадов перед собой кладётся брошенный предмет
 }
 
 GameConfig.Spawn = {
