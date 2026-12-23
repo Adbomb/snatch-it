@@ -146,7 +146,7 @@ FLAME = 1.7  # огоньки свечей (Flame*) качаются сильн�
 RAISED = {"Z7CloudStag": {"FR": {"like": "FL", "foot": 38.0, "shin": 18.0}}}
 # почти прямые в покое ноги: на бегу, шаге и рывке корпус ниже на столько стадов — иначе стопа не достаёт
 CROUCH = {"Z7CloudStag": 0.26, "Z12GeodeBasilisk": 0.2, "Z4SporeWolf": 0.36, "Z4StumpChomper": 0.05,
-          "Z5PeppermintBoar": 0.26, "Z8FrosthornRhino": 0.3}
+          "Z5PeppermintBoar": 0.26, "Z8FrosthornRhino": 0.3, "Z5LollipopPanther": 0.3}
 BRACE = {"Z5PeppermintBoar": 0.21}  # сопротивление: на столько стадов ниже корпус, если обычного мало (стопа не достаёт)
 # D114: дыхание заметнее — в покое корпус опускается и поднимается на столько стадов раз в IDLE (1–2 % роста 5 стадов),
 # стопы стоят (ноги сгибаются по IK). Нет вида в таблице — прежнее, почти незаметное (0.24 % роста). У парящих — поверх их
@@ -157,8 +157,8 @@ BREATH = {"Z4SporeWolf": 0.075, "Z4StumpChomper": 0.075, "Z4MushroomToad": 0.075
           "Z3PagodaCeratops": 0.075, "Z8FrosthornRhino": 0.075, "Z5PeppermintBoar": 0.075, "Z3BonsaiCrab": 0.075,
           "Z10OwlGargoyle": 0.055, "Z12GeodeBasilisk": 0.075, "Z2CactusCockatrice": 0.075,
           "Z3BlossomKirin": 0.075, "Z7CloudStag": 0.075, "Z1CanopyJackalope": -0.075, "Z1BloomtailPeafowl": 0.075,
-          "Z1IslebackSaur": -0.075, "Z2CactusHippo": 0.075, "Z2SolarScarab": 0.075}
-HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
+          "Z1IslebackSaur": -0.075, "Z2CactusHippo": 0.075, "Z2SolarScarab": 0.075, "Z5LollipopPanther": 0.075}
+HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0, "Z5LollipopPanther": 9.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
 # громила на двух ногах с длинными руками (Пень-пожиратель): на бегу и шаге руки висят почти до земли — плечо опущено на
 # drop °, корпус ссутулен на lean °; мах плеча swing °, предплечье отстаёт на четверть шага, кулак — на полшага (fist °)
 BRUTE = {"Z4StumpChomper": {"drop": 27.0, "lean": 9.0, "swing": 15.0, "fore": 11.0, "fist": 13.0, "roll": 1.9, "yaw": 4.0}}

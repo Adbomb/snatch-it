@@ -8581,6 +8581,7 @@ local ZONE_MONSTERS = {
 	"Z4StumpChomper",
 	"Z4SporeWolf",
 	"Z5PeppermintBoar",
+	"Z5LollipopPanther",
 	"Z8FrosthornRhino",
 	"Z2SolarScarab",
 	"Z7CloudStag",
@@ -8589,8 +8590,8 @@ local ZONE_MONSTERS = {
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
 }
--- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Сейчас выпадают все.
-local WAITING: { [string]: boolean } = {}
+-- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Ждёт пантера (2026-12-23).
+local WAITING: { [string]: boolean } = { Z5LollipopPanther = true }
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -9510,10 +9511,10 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 22 вида зон, выпадают все; бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
+	"D113 виды в игре: в каталоге только 23 вида зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
-		check(#ZONE_MONSTERS == 22, "видов " .. #ZONE_MONSTERS)
+		check(#ZONE_MONSTERS == 23, "видов " .. #ZONE_MONSTERS)
 		for id in Items do
 			check(table.find(ZONE_MONSTERS, id), "в каталоге лишний предмет: " .. id)
 		end

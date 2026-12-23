@@ -35,10 +35,10 @@ for id in Items do
 	table.insert(ids, id)
 end
 table.sort(ids)
-check(#ids == 22, ("в каталоге 22 вида D107 (%d)"):format(#ids))
+check(#ids == 23, ("в каталоге 23 вида D107 (%d)"):format(#ids))
 -- В каталоге, но пока не выпадают (Config/Items noDrop): новый вид ждёт здесь включения в поимку. Включён — убрать
--- отсюда: за этим следит проверка. Сейчас выпадают все.
-local NO_DROP: { [string]: boolean } = {}
+-- отсюда: за этим следит проверка. Ждёт пантера (2026-12-23).
+local NO_DROP: { [string]: boolean } = { Z5LollipopPanther = true }
 for id in CreatureRigs do
 	check(Items[id] ~= nil, id .. ": скелет без строки каталога")
 end

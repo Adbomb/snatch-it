@@ -70,6 +70,8 @@ creature107("Z4StumpChomper", 1, 4, "Stump Chomper", 13.7, "5E402D", V(5.035, 5,
 creature107("Z4SporeWolf", 1, 4, "Spore Wolf", 13.7, "3A4C6C", V(3.792, 5, 7.856))
 creature107("Z2SolarScarab", 1, 2, "Solar Scarab", 13.7, "1B2156", V(4.963, 5, 5.484))
 creature107("Z5PeppermintBoar", 2, 1, "Peppermint Boar", 37.6, "34476F", V(3.966, 5, 7.377))
+creature107("Z5LollipopPanther", 2, 1, "Lollipop Panther", 37.6, "8A35A6", V(4.166, 5, 8.675))
+Items.Z5LollipopPanther.noDrop = true
 creature107("Z8FrosthornRhino", 2, 4, "Frosthorn Rhino", 37.6, "7D9DB8", V(3.97, 5, 7.658))
 creature107("Z7CloudStag", 2, 3, "Cloud Stag", 37.6, "C4AEFA", V(2.97, 5, 3.975))
 creature107("Z8CloudWhale", 2, 4, "Cloud Whale", 37.6, "5A97AE", V(4.63, 5, 6.922))
