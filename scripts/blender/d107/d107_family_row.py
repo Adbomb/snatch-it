@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILY = "z4_wolf_boss,z5_boar_kirin,z3_kirin_boss"
 SHOTS = (("q34", -40, 0.3), ("front", 0, 0.12))  # имя, поворот, высота камеры в долях охвата
-CLOSE = (("shoulder", "UpperFL"), ("hip", "ThighBL"))  # имя, сустав: крупные кадры сбоку-спереди
+CLOSE = (("shoulder", "UpperFL", "WingL"), ("hip", "ThighBL", "ThighL"))  # имя, сустав (у двуногого — второй): крупные кадры сбоку-спереди
 RISE = 4.6  # рост, под который поставлен свет студии; у других свет и камера отодвигаются во столько же раз
 
 
@@ -73,8 +73,8 @@ def shoot(slug, out):
         turn.rotation_euler = (0, 0, -t)
         prev.scene.cycles.samples = 64
         floor.hide_render = prev.scene.render.film_transparent = False
-        for name, joint in CLOSE:
-            p = Vector(mod.RIG[joint][0])
+        for name, joint, other in CLOSE:
+            p = Vector((mod.RIG.get(joint) or mod.RIG[other])[0])
             x, y, z, size = p.x * math.cos(t) - p.y * math.sin(t), p.x * math.sin(t) + p.y * math.cos(t), p.z - 0.25 * k, 2.6 * k
             prev.shot(os.path.join(out, name + ".png"), (x, y - 3.4 * size, z + 0.45 * size), (x, y, z), 90, (900, 780))
 
@@ -143,7 +143,7 @@ def main():
         print(f"ROW {slug} {mood}: насыщенность {s:.2f}, сочных точек {rich:.0%}, цвета {big}")
     sheet([name for name, _, _ in SHOTS], o.out or os.path.join(store, f"{o.slug}_{o.mood}.png"))
     if o.close:
-        sheet([name for name, _ in CLOSE], o.close)
+        sheet([shot[0] for shot in CLOSE], o.close)
 
 
 if __name__ == "__main__":
