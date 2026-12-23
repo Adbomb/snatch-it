@@ -8,7 +8,7 @@
   наискось от спины к локтю, линия на боку открыта. Ниже — крупные клинья: грудь и локоть;
 - голова низко: шапка в три яруса, борода клиньями, снег на переносице; нос и губа — бруском, рога от сланца к льду;
 - глаз — светящаяся голубая миндалина без белка, светлее к центру, тёмно-синий зрачок; бровь снежная;
-- тело — рёбра, пах и круп отдельными блоками; на крупе снежная попона с зубцами; на боку светящаяся ломаная;
+- тело — рёбра, пах и круп отдельными блоками; на крупе снежная попона сплошным листом в два слоя, зубцы — его край; на боку светящаяся ломаная;
 - ноги прямые, тяжёлые: над копытом снежная манжета, копыто раздвоено.
 Точки — (отступ от середины вида спереди, столбец вида сбоку, строка листа), V() переводит в студы. Морда в −y,
 левый бок +x, земля z = 0. Части: Body, Head, Tail, UpperF/LowerF/FootF, ThighB/ShinB/FootB (L, R).
@@ -85,11 +85,11 @@ def repaint(a, key, way, s=1, limit=0.7, both=False):
     recolour(a, len(a.parts) - 1, key, lambda n: max(n.dot(q) for q in ways) > limit)
 
 
-def recolour(a, i, key, test):
-    """Грани детали i, чья нормаль проходит test, — отдельной деталью краски key на том же месте."""
+def recolour(a, i, key, test, cut=None):
+    """Грани детали i, чья нормаль проходит test (или сами грани cut), — отдельной деталью краски key на том же месте."""
     bm, _, solid, group = a.parts[i]
     bm.normal_update()
-    cut = [f for f in bm.faces if test(f.normal)]
+    cut = cut or [f for f in bm.faces if test(f.normal)]
     if len(cut) == len(bm.faces):  # вся деталь — просто другая краска
         a.parts[i] = (bm, key, solid, group)
     if len(cut) in (0, len(bm.faces)):
@@ -240,20 +240,77 @@ def body(a):
     rump(a)
 
 
-def rump(a):
-    """Снежная попона на крупе: два уступа по хребту, по краю — крупные зубцы разной длины, прижатые к телу."""
-    M(a, "mane0", [(16, 936, 323), (15, 984, 328), (33, 936, 331), (31, 984, 336.6), (47, 938, 344), (45, 984, 351), (43, 940, 354), (41, 984, 360)])
-    M(a, "mane1", [(14, 980, 331), (11, 1014, 344), (30, 980, 339), (26, 1015, 352), (43, 980, 353), (38, 1016, 363), (39, 980, 362), (33, 1014, 371)])
+# попона на крупе: контур от гребня к плечу и дальше вниз, по узлам — бок спереди назад, угол крупа, середина под хвостом
+CREST = ((15, 938, 323.5), (15, 965, 325.5), (14, 992, 331), (12, 1010, 340.5), (7, 1016, 343.5), (0, 1017, 344))
+SHOULDER = ((47, 938, 340), (48, 965, 343), (46, 992, 350), (40, 1013, 356), (25, 1027, 360), (0, 1031, 361))
+SKIRT = ((66, 938, 368), (67, 965, 367), (67, 992, 368), (62, 1019, 376), (40, 1038, 384), (0, 1041, 384))
 
-    def side(c, r):  # наружная грань тела под зубцом
-        return (44 + max(0.0, r - 344 - max(0.0, c - 960) * 0.26) * 0.55) * (1 - max(0.0, c - 960) * 0.0028)
-    for _, s in SIDES:
-        for key, c0, c1, low in (("mane1", 936, 955, 374), ("mane2", 954, 970, 361), ("mane1", 969, 986, 372), ("mane2", 985, 1001, 366), ("mane1", 1000, 1016, 379)):
-            H(a, key, [(side(c, r) + d, c, r) for c in (c0, c1) for r in (low - 22, low) for d in (-8, 6.4 if key == "mane1" else 4.6)], s)
-            repaint(a, "rimM", (0.2, 0, 1), s, 0.8)
-        for key, x0, x1, r1 in (("mane2", 10, 21, 392), ("mane1", 20, 31, 383), ("mane2", 30, 39, 375)):  # сзади — ступенями от хвоста
-            H(a, key, [(x, 1031.6 - x * 0.36 - d - (8 if r < 360 else 0), r) for x in (x0, x1) for r in (350 + x0 * 0.2, 370, r1) for d in (0, 14)], s)
-            repaint(a, "rimM", (0, 0, 1), s, 0.8)
+
+def drape(a, key, teeth, lift, u0=0.0, top=True, rim="rimM", deep=13):
+    """Одна сплошная попона на обе стороны крупа. teeth — (место конца зубца по узлам 0…5, строка его низа): зубцы — край того же
+    листа, между ними нет ни щелей, ни отдельных кусков. lift — высота над телом; top — с верхом (нижний слой — только подол)."""
+    def knot(line, u):
+        i = min(int(u), len(line) - 2)
+        return Vector(line[i]).lerp(Vector(line[i + 1]), u - i)
+    edge = [u0] + [u for u, _ in teeth]
+    cols = []  # по каждому месту: гребень, плечо, строка → точка подола
+    for u in edge:
+        k, w = min(u, 4.6), 0.4
+        along = knot(SHOULDER, min(k + w, 5)) - knot(SHOULDER, max(k - w, 0))
+        o, d = knot(SHOULDER, u), knot(SKIRT, u) - knot(SHOULDER, u)
+        n = d.cross(along).normalized()
+        n = n if n.dot(o - Vector((0, 960, 400))) > 0 else -n
+        if u == 5:
+            n.x = 0
+        cols.append((knot(CREST, u) + Vector((0, 0, -lift)), o + n * lift, d, n))
+    cols += [tuple(Vector((-q.x, q.y, q.z)) for q in c) for c in reversed(cols[:-1])]  # правая сторона — зеркало
+    lows = [r for _, r in teeth]
+    lows += lows[::-1]
+    bm = bmesh.new()
+    memo = {}
+
+    def vert(i, r, inner):  # r: None — плечо, "top" — гребень, число — строка подола
+        if (i, r, inner) not in memo:
+            c, o, d, n = cols[i]
+            p = c if r == "top" else o if r is None else o + d * ((r - o.z) / d.z)
+            p = p + (Vector((0, 0, deep)) if r == "top" else -n * deep) * inner
+            memo[i, r, inner] = bm.verts.new(V(*p))
+        return memo[i, r, inner]
+    faces, rims = [], []
+    for i, low in enumerate(lows):  # зубец: контур берёт и уровень соседа, поэтому лист остаётся сплошным
+        left = [lows[i - 1]] if i and lows[i - 1] < low else []
+        right = [lows[i + 1]] if i + 1 < len(lows) and lows[i + 1] < low else []
+        faces.append([(i, None)] + [(i, r) for r in left] + [(i, low), (i + 1, low)] + [(i + 1, r) for r in right] + [(i + 1, None)])
+        rims.append(((i, low), (i + 1, low)))
+        if i + 1 < len(lows) and lows[i + 1] != low:
+            rims.append(((i + 1, low), (i + 1, lows[i + 1])))
+        if top:
+            faces.append([(i, "top"), (i, None), (i + 1, None), (i + 1, "top")])
+        else:
+            rims.append(((i, None), (i + 1, None)))
+    if top:
+        half = len(lows) // 2
+        for i in range(half):  # гребень: полосы между сторонами
+            faces.append([(i, "top"), (i + 1, "top")] + ([(2 * half - i - 1, "top")] if i + 1 < half else []) + [(2 * half - i, "top")])
+        rims.append(((0, "top"), (2 * half, "top")))
+    for i in (0, len(lows)):  # передний край
+        low = lows[0]
+        rims.append(((i, None), (i, low)))
+        if top:
+            rims.append(((i, "top"), (i, None)))
+    for inner in (0, 1):
+        for f in faces:
+            bm.faces.new([vert(*q, inner) for q in f])
+    side = [bm.faces.new((vert(*p, 0), vert(*q, 0), vert(*q, 1), vert(*p, 1))) for p, q in rims]
+    a._add(bm, key, None, None)
+    recolour(a, len(a.parts) - 1, rim, None, side)
+
+
+def rump(a):
+    """Снежная попона на крупе — как на листе: сплошной лист с неровным краем, из-под него — второй ряд зубцов подлиннее. Верх
+    зубцов спрятан под листом (замечание дизайнера, 2026-12-23: отдельные квадраты висели, между ними были щели)."""
+    drape(a, "mane2", ((0.62, 366), (0.98, 374), (1.45, 363), (1.85, 370), (2.35, 361), (2.72, 372), (3.1, 366), (3.42, 374), (3.8, 371), (4.2, 386), (4.52, 394), (5, 388)), 1.2, 0.2, False)
+    drape(a, "mane1", ((0.42, 353), (0.8, 359), (1.0, 352), (1.28, 352), (1.65, 361), (2.0, 356), (2.18, 356), (2.55, 363), (3.0, 358), (3.3, 370), (3.62, 364), (4.0, 372), (4.35, 379), (5, 374)), 5.0)
 
 
 # ── голова ────────────────────────────────────────────────────────────────────────────────────────────────────
