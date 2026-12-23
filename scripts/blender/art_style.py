@@ -690,7 +690,7 @@ class Art:
         finish = getattr(self, "finish", None)
         for (key, _), mat in zip(self.colors.items(), mats) if finish else ():
             if key not in finish.get("skip", ()):
-                _paint_light(mat, finish)
+                _paint_light(mat, {**finish, **finish.get("own", {}).get(key, {})})  # own — свои числа отдельных красок
         whole = bmesh.new()
         owner = []  # номер детали у каждой грани итогового меша
         self.face_groups = []  # подвижная часть у каждой грани

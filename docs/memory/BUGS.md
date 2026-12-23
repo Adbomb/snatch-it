@@ -1345,3 +1345,6 @@ ojo-serve.ps1`).
   не дольше 40 с; итог лежит в атрибуте `TestReport` и в журнале Studio.
 - `LogService:GetLogHistory()` через MCP на сервере после тестов завис (запрос не вернулся, Stop помог) — ошибки искать в файле
   `%LOCALAPPDATA%\Roblox\logs\*_Studio_*_last.log`.
+- **Примерка без Rojo** (2026-12-23): плагин Studio отключился (висит «Connect», `rojo plugin install` не помог), модули `MeshFixture` не
+  приходят. Обход: `rojo build` временного проекта с нужными папками `MeshFixture/D107_*` → `.rbxm` в `content/textures` запущенной Studio →
+  `game:GetObjects("rbxasset://textures/<файл>.rbxm")[1]` в Edit, дальше обычная примерка. После — файл из `content` удалить.
