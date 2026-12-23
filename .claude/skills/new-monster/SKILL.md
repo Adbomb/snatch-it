@@ -43,7 +43,7 @@ description: Чек-лист нового монстра зоны SNATCH IT! —
 ## 4. Примерка в свете своей зоны
 - [ ] `PY scripts/blender/d107/d107_studio_fixture.py --size 1024 paint:<slug>:kind paint:<slug>:stern` → в Studio (Edit) текст `scripts/studio/d107_preview.luau`; ровный свет — `scripts/studio/d107_neutral.luau`. Рядом — тот же принятый вид, что в шаге 2.
 - [ ] После — `d107_studio_fixture.py --clean`, убрать `workspace.__D107Preview`, вернуть свет и графику.
-- **Замер:** тело против пола и стен — разница яркости от 20; белые грани не выгорают. Нужны обе проверки: здесь ловятся грубые ошибки, окончательно цвет решает Play своей зоны (шаг 5). Золотой — после запекания: `<ID>:gold`.
+- **Замер:** тело против пола и стен — сначала разница яркости, от 20 — годится; меньше 20 — разница цвета (Lab, CIE76; тело без белого, красного и свечения), от 40 — годится; меньше 40 — кадр и числа дизайнеру (CREATURE_QUALITY «Урок пня» п. 5). Только для новых видов. Белые грани не выгорают. Нужны обе проверки: здесь ловятся грубые ошибки, окончательно цвет решает Play своей зоны (шаг 5). Золотой — после запекания: `<ID>:gold`.
 
 ## 5. Запекание и загрузка
 - [ ] `PY scripts/blender/d107/d107_boss_export.py <slug> all` → `assets/models/monsters/d107/<ID>*`, карты в `assets/textures/monsters/d107/`, золото в `assets/textures/gold/`, кадры в `assets/concepts/monsters/d107/<slug>/export/`.
@@ -53,7 +53,7 @@ description: Чек-лист нового монстра зоны SNATCH IT! —
 - [ ] Номера и размеры мешей — скриптом: ID моделей из ответа загрузки вписать в `MODELS` текста `scripts/studio/d107_mesh_ids.luau`, выполнить в Studio (Edit), ответ целиком сохранить в файл → `PY scripts/d107_mesh_ids.py <файл>` (сверка с `rig.json`), сошлось — `--write`. Отказ — разобраться, руками не дописывать.
 - [ ] `PY scripts/d107_trial_bind.py` → `Config/DevMonsters`, `src/server/Looks/`; потом `stylua src/shared/Config/DevMonsters.luau`.
 - [ ] Play, своя зона: `ServerStorage.DevTools`, атрибут `Command` = `Monster <ID> Common <зона>`, потом `Epic` и `Legendary`.
-- **Замер в Play:** рост — D111: 1.5 / 4.5 / 10.5 / 22.5; яркость тела, пола и стен — порог 20 на полу, в руках и в сцене; свечение не топит грани → `GLOW_FIX`; золотой рядом с обычным отличается сразу → `GOLD_TINT`, `GOLD_DAY`; свет сцены зоны — `GameConfig.MonsterLight.Zones`.
+- **Замер в Play:** рост — D111: 1.5 / 4.5 / 10.5 / 22.5; тело против пола и стен на полу, в руках и в сцене — яркость от 20, а если меньше — цвет от 40 (Lab, CIE76), как в шаге 4; меньше 40 — кадр и числа дизайнеру; свечение не топит грани → `GLOW_FIX`; золотой рядом с обычным отличается сразу → `GOLD_TINT`, `GOLD_DAY`; свет сцены зоны — `GameConfig.MonsterLight.Zones`.
 
 ## 6. Каталог и жест
 - [ ] Жест — 2 варианта таблицей в [D107_GESTURES](../../../docs/D107_GESTURES.md). **«Ок»:** дизайнер выбирает один, до кода.
