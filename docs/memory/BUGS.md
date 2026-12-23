@@ -1348,3 +1348,6 @@ ojo-serve.ps1`).
 - **Примерка без Rojo** (2026-12-23): плагин Studio отключился (висит «Connect», `rojo plugin install` не помог), модули `MeshFixture` не
   приходят. Обход: `rojo build` временного проекта с нужными папками `MeshFixture/D107_*` → `.rbxm` в `content/textures` запущенной Studio →
   `game:GetObjects("rbxasset://textures/<файл>.rbxm")[1]` в Edit, дальше обычная примерка. После — файл из `content` удалить.
+- **Свечение видно и до Play** (2026-12-23): в примерке из `EditableImage` маска свечения не рисуется, а на загруженных картах — да. В Edit:
+  `InsertService:LoadAsset(<ID модели>)`, деталям — SurfaceAppearance с загруженными картами, `EmissiveMaskContent = Content.fromAssetId(…)`.
+  Так у пантеры нашли силу 0.25: на 0.8 розовые глаза выгорали до белого.

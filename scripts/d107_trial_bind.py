@@ -36,10 +36,13 @@ GLOW_SMALL, GLOW_LARGE, LARGE_SHARE = 3, 1.6, 0.02
 # Пень и волк (Play, зона 4, 2026-12-20): на 1.6 камень, трещины и ножки грибов выгорают до белого, на 0.5 — гаснут.
 # Вепрь и носорог (Play, зоны 5 и 8, 2026-12-21): 0.8 — грани гребня и рога целы; белый кончик рога — из карты цвета,
 # он тот же и на 0.5, и на 1.2
+# Пантера (примерка загруженных мешей в свете зоны 5, 2026-12-23; в Play ещё не смотрели): на 0.8 розовые глаза выгорают
+# до белого, на 0.35 светлая часть уходит в сиреневый (328°), на 0.25 остаются розовыми (330–340°)
 GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, "Z2CactusCockatrice": 1.2,
             "Z1CanopyJackalope": 1.2, "Z1BloomtailPeafowl": 1, "Z1Glowpuff": 0.35, "Z7CloudStag": 0.5,
             "Z1DaisywingDragonfly": 0.6, "Z1GlowringAmphisbaena": 1, "Z2SolarScarab": 0.6,
-            "Z4StumpChomper": 0.8, "Z4SporeWolf": 0.8, "Z5PeppermintBoar": 0.8, "Z8FrosthornRhino": 0.8}
+            "Z4StumpChomper": 0.8, "Z4SporeWolf": 0.8, "Z5PeppermintBoar": 0.8, "Z8FrosthornRhino": 0.8,
+            "Z5LollipopPanther": 0.25}
 GOLD_TINT = [1, 0.93, 0.8]
 # Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
 # Белый пишется явно: убранное из файла свойство Rojo в открытом месте не сбрасывает.

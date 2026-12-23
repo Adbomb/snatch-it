@@ -1,0 +1,519 @@
+{
+ "id": "Z5LollipopPantherStern",
+ "name_ru": "Пантера-карамелька (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z5_panther_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.8564,
+    -0.5935
+   ],
+   "center": [
+    0.0,
+    0.3948,
+    0.5
+   ],
+   "size": [
+    3.0862,
+    3.4976,
+    5.0807
+   ],
+   "role": "body",
+   "pivot_from": "z5_panther_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.487,
+    2.2628
+   ],
+   "center": [
+    0.0,
+    0.128,
+    0.754
+   ],
+   "size": [
+    2.747,
+    2.3185,
+    2.2905
+   ],
+   "role": "head",
+   "pivot_from": "z5_panther_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.1129,
+    2.9306,
+    0.7419
+   ],
+   "center": [
+    0.0731,
+    -0.3803,
+    -0.0927
+   ],
+   "size": [
+    1.2279,
+    2.4298,
+    1.6322
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.8161,
+    2.7822,
+    -1.7064
+   ],
+   "center": [
+    0.0565,
+    -0.3803,
+    -0.0742
+   ],
+   "size": [
+    1.1445,
+    2.2443,
+    1.6322
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.1129,
+    2.9306,
+    0.7419
+   ],
+   "center": [
+    -0.0731,
+    -0.3803,
+    -0.0927
+   ],
+   "size": [
+    1.2279,
+    2.4298,
+    1.6322
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.8161,
+    2.7822,
+    -1.7064
+   ],
+   "center": [
+    -0.0565,
+    -0.3803,
+    -0.0742
+   ],
+   "size": [
+    1.1445,
+    2.2443,
+    1.6322
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.1902,
+    -2.2628
+   ],
+   "center": [
+    0.0,
+    -0.957,
+    -0.9852
+   ],
+   "size": [
+    0.4452,
+    2.2764,
+    2.5304
+   ],
+   "role": "tail",
+   "pivot_from": "z5_panther_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_Tail"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.4467,
+    1.8919,
+    0.4822
+   ],
+   "center": [
+    0.0288,
+    -0.7975,
+    0.099
+   ],
+   "size": [
+    0.9055,
+    1.8177,
+    2.1021
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.9645,
+    1.7435,
+    -1.6693
+   ],
+   "center": [
+    0.0993,
+    -0.6399,
+    -0.4637
+   ],
+   "size": [
+    0.7657,
+    1.725,
+    1.4468
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.4467,
+    1.8919,
+    0.4822
+   ],
+   "center": [
+    -0.0288,
+    -0.7975,
+    0.099
+   ],
+   "size": [
+    0.9055,
+    1.8177,
+    2.1021
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.9645,
+    1.7435,
+    -1.6693
+   ],
+   "center": [
+    -0.0993,
+    -0.6399,
+    -0.4637
+   ],
+   "size": [
+    0.7657,
+    1.725,
+    1.4468
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_ShinBR",
+   "bend": "forward"
+  },
+  "FootFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.558,
+    0.5564,
+    1.2613
+   ],
+   "center": [
+    0.0556,
+    -0.2689,
+    0.3801
+   ],
+   "size": [
+    0.9385,
+    0.575,
+    1.4653
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_FootFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    1.0758,
+    0.4822,
+    -2.4854
+   ],
+   "center": [
+    0.037,
+    -0.1947,
+    0.306
+   ],
+   "size": [
+    0.9385,
+    0.575,
+    1.4653
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_FootBL"
+  },
+  "FootFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.558,
+    0.5564,
+    1.2613
+   ],
+   "center": [
+    -0.0556,
+    -0.2689,
+    0.3801
+   ],
+   "size": [
+    0.9385,
+    0.575,
+    1.4653
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_FootFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -1.0758,
+    0.4822,
+    -2.4854
+   ],
+   "center": [
+    -0.037,
+    -0.1947,
+    0.306
+   ],
+   "size": [
+    0.9385,
+    0.575,
+    1.4653
+   ],
+   "role": "leg",
+   "pivot_from": "z5_panther_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z5LollipopPantherStern_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 6373,
+  "by_part": {
+   "Body": 2842,
+   "Head": 1072,
+   "UpperFL": 309,
+   "ThighBL": 306,
+   "UpperFR": 308,
+   "ThighBR": 306,
+   "Tail": 390,
+   "LowerFL": 103,
+   "ShinBL": 49,
+   "LowerFR": 103,
+   "ShinBR": 49,
+   "FootFL": 134,
+   "FootBL": 134,
+   "FootFR": 134,
+   "FootBR": 134
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z5LollipopPantherStern_color.png",
+  "normal": "textures/monsters/d107/Z5LollipopPantherStern_normal.png",
+  "rough": "textures/monsters/d107/Z5LollipopPantherStern_rough.png",
+  "metal": "textures/monsters/d107/Z5LollipopPantherStern_metal.png",
+  "emis": "textures/monsters/d107/Z5LollipopPantherStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.6354,
+   3.3423
+  ],
+  "offset": [
+   0.0,
+   0.1484,
+   1.0795
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

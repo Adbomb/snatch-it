@@ -1,0 +1,46 @@
+{
+ "id": "Z5LollipopPantherStern",
+ "slug": "z5_panther_boss",
+ "face": "stern",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 6373,
+ "budget": 6500,
+ "scale": 1.0975,
+ "height": 5.0,
+ "size_blender": [
+  3.796,
+  7.905,
+  4.556
+ ],
+ "uv": {
+  "uv_fill": 0.497,
+  "texels_per_stud": 43.356
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

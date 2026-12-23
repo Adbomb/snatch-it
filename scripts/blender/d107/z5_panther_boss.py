@@ -27,6 +27,7 @@ import math
 import os
 import sys
 
+import bmesh
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -42,14 +43,14 @@ KIT.CFG["YK"] = 1.0  # волк при загрузке ставит свою р
 # ── цвета (владелец, 2026-12-23): у тела три живых тона — основной, верхние плиты светлее и теплее, нижние темнее и
 # холоднее. Краски тела (hide…, belly…, leg) — с контуром D39, краски головы, клоков, когтей и хвоста — без него ───────
 TONE = {"": "8A35A6", "L": "A24CC4", "D": "5A2C9C"}
-RINGS = {**SOFT, "dark": 0.15}  # контур вепря, тот же масштаб; темнее, чем 0.1: в ряду в 3/4 его не было видно
+RINGS = {**SOFT, "width": 0.04, "dark": 0.28}  # сетка вепря; в Studio линия темнее грани на 8 из 65 (0.22 → 6, 0.38 → 11)
 SKIN = {**{"hide" + k: c for k, c in TONE.items()}, "belly": "C77FE0", "bellyD": "B25CD6", "leg": "6A2A90", "legB": "6A2A90"}
 MID = {"leg": 1.37, "legB": 1.01}  # середина передней и задней ноги, студы: на грани стоит целый квадрат контура
 PLAIN = {**{"fur" + k: c for k, c in TONE.items()}, "toe": "742E9C", "dark": "4A1A68", "darkL": "5A247C",
          "light": "C77FE0", "lightL": "D698EA", "lightD": "B25CD6", "brow": "54207A", "browL": "6A2A90", "earIn": "C06A92", "claw": "D6C6AA",
          "red": "DD2F3E", "wht": "F6F1EE", "stick": "FFF1E4",
          "nose": "241A2B", "noseL": "382A42", "nostril": "120C17", "mouth": "1C1021",
-         "sock": "2A0D16", "rim": "7E1525", "eye": "D8434F", "iris": "FB8480", "core": "FFB0A4", "slit": "E98A82", "glow": "FF5FA0"}
+         "sock": "2A0D16", "rim": "7E153C", "eye": "E03F86", "iris": "FF7CB4", "core": "FFB0D0", "slit": "EC82B8", "glow": "FF5FA0"}
 GLOW = ("eye", "iris", "core", "glow")
 EMIT = {"eye": 0.25, "iris": 0.35, "core": 0.45, "glow": 0.9}
 CANDY = ("red", "wht", "stick")
@@ -104,6 +105,29 @@ def lolly(a, c, n, r, s=1, th=9.0, big=True, roll=0.0, sink=9.0, two=False):
                 for i in ((j, j + 1) if q else (j,)):
                     pts += [at(q, tw, i, top), at(q, tw, i, -top if two else -sink)]
             H(a, "red" if red else "wht", pts, s)
+
+
+def wedge(a, key, tri, s):
+    """Тёмное остриё вровень с гранью: последняя деталь режется по сторонам треугольника tri (столбец, строка вида
+    сбоку), грани внутри него переходят в краску key. Рельефа нет — ни палочки, ни ступеньки."""
+    bm, own, solid, group = a.parts[-1]
+    mid = V(s * 40, sum(p[0] for p in tri) / 3, sum(p[1] for p in tri) / 3)
+    sides = []
+    for (q0, r0), (q1, r1) in zip(tri, tri[1:] + tri[:1]):
+        p, q = V(0, q0, r0), V(0, q1, r1)
+        n = (q - p).cross(Vector((1, 0, 0))).normalized()
+        sides.append((p, n if n.dot(mid - p) < 0 else -n))
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=p, plane_no=n, dist=1e-6)
+    bm.normal_update()
+    cut = [f for f in bm.faces if f.normal.x * s > 0.05 and all(n.dot(f.calc_center_median() - p) < -1e-6 for p, n in sides)]
+    new = bmesh.new()
+    for f in cut:
+        new.faces.new([new.verts.new(v.co + f.normal * 0.001) for v in f.verts])
+    bmesh.ops.delete(bm, geom=cut, context="FACES")
+    bmesh.ops.dissolve_limit(bm, angle_limit=0.0004, verts=bm.verts, edges=bm.edges)
+    new.normal_update()
+    a.parts.append((new, key, None, group))
+    print("D107_WEDGE", own, len(cut))
 
 
 # ── корпус ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -191,6 +215,8 @@ def cheek(a, s):
                   (22, 692, 368), (44, 712, 360), (50, 720, 366)], s)
     H(a, "fur", [(21, 681, 374), (33, 687, 377), (49, 699, 371), (52, 712, 374), (50, 713, 390), (45, 701, 388), (27, 688, 390), (22, 706, 372), (22, 706, 390)], s)
     H(a, "lightD", [(27, 689, 389), (45, 701.6, 385.6), (54.6, 716, 386), (55.4, 738, 389), (47, 738, 404), (43, 706, 402), (30, 692, 402), (24, 712, 390), (24, 738, 406), (28, 704, 407)], s)
+    if STERN:
+        wedge(a, "mouth", [(688, 399.8), (703.8, 394.6), (688, 403.2)], s)
     for key, o, t, h in (("furL", (47, 732, 350), (67, 762, 338), 19), ("fur", (48, 734, 366), (74, 767, 362), 22), ("light", (46, 732, 386), (67, 759, 389), 21)):
         leaf(a, key, o, t, h, 10, s, (0.85, -0.5, 0), 0.1)
 
@@ -211,8 +237,8 @@ def muzzle(a):
         H(a, "light", [(1.7, 655.6, 395.4), (14.7, 650.6, 388), (25.2, 659.4, 392), (27.3, 663.6, 397.4), (24.4, 664.4, 405.4), (17.2, 662.6, 407.4), (1.7, 659.6, 403), (30, 690, 383), (32.1, 693, 390),
                        (28.8, 693, 399), (10.5, 690, 399), (10.5, 690, 384)], s)
         H(a, "lightL", [(15.1, 651.6, 385.4), (24.8, 659.6, 388.6), (26.7, 663, 393.4), (15.8, 652, 389.4), (24.2, 676, 384), (28.4, 680, 386), (29.4, 681, 389), (14.7, 676, 384), (14.7, 676, 392)], s)
-        if STERN:  # угол рта у сурового длиннее
-            decal(a, "mouth", "side", [(688.6, 400.2), (698, 396), (698.6, 397.4), (689, 402)], 0.7, s, 1.0, sink=4, on=("lightD", "light"))
+        if STERN:  # угол рта у сурового длиннее: тёмная губа под краем подушки, дальше — остриё на самой щеке (см. cheek)
+            H(a, "mouth", [(17, 664, 407.8), (24.6, 666, 406.2), (28.3, 678, 402.6), (30.2, 690.4, 399.8), (18, 668, 408.6), (21, 679, 405.4), (24, 691, 402.4), (20, 668, 403), (24, 690, 397)], s)
     M(a, "light", [(18.3, 662.6, 408.6), (19.7, 666, 408.6), (18.9, 664, 417), (15.8, 669, 421.6), (17.4, 686, 420), (26.2, 699, 407), (27.3, 701, 400), (16.8, 708, 408), (10.9, 663.4, 408)])
 
 
