@@ -2,6 +2,8 @@
 -- Берёт модули ServerScriptService…MeshFixture.D107_* (scripts/blender/d107/d107_studio_fixture.py), собирает меш
 -- EditableMesh и карты EditableImage (цвет, рельеф, шероховатость, свечение) и ставит в ряд в workspace.__D107Preview.
 -- Над каждым — подпись; модель не сохраняется вместе с местом (Archivable = false) и не переживает перезапуск Studio.
+-- Пол и место по умолчанию — только для замеров, владельцу не показывать (2026-12-23): на показ — ORIGIN на полу настоящей
+-- зоны, без Floor, со светом d107_zone_light.luau.
 -- После проверки: workspace.__D107Preview:Destroy() и fixture --clean. GAIN — множитель яркости (1 — карта как есть). Чего показ не умеет: тени от таких мешей и свечение не рисуются; в окне Edit
 -- графика 1 (settings().Rendering.EditQualityLevel) — сравнивать на 21, потом вернуть 1.
 
