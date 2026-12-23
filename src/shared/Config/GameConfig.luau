@@ -1,7 +1,8 @@
 -- Общие настройки игры: числа баланса, размеры мира, лимиты запросов.
--- Читается и сервером, и клиентом. Зависит от Config/Progression (числа D29–D31), Config/MuseumLayoutB (D101).
+-- Читается и сервером, и клиентом. Зависит от Config/Progression (числа D29–D31), Config/MuseumSet (D101).
 
-local MuseumLayout = require(script.Parent.MuseumLayoutB) -- раскладка музея Б (места, зоны защиты, лазеры, D101)
+local MuseumSet = require(script.Parent.MuseumSet) -- набор музея (D117): раскладка (места, зоны защиты, лазеры) и числа
+local MuseumLayout = MuseumSet.Layout
 
 local GameConfig = {}
 
@@ -22,7 +23,7 @@ GameConfig.Data = {
 GameConfig.Theft = {
 	HoldSeconds = 3, -- удержание «Украсть» (E на ПК, экранная кнопка на телефоне), D46
 	HoldTolerance = 0.25, -- запас на сеть при проверке удержания на сервере
-	Distance = 7, -- радиус «Украсть» у постамента (стадов; дальше — удержание прерывается)
+	Distance = MuseumSet.Reach.Steal, -- радиус «Украсть» у постамента (стадов; дальше — удержание прерывается)
 	SaveTimeout = 20, -- сколько ждать записи профиля при передаче владения
 	CheckSeconds = 0.5, -- как часто сервер проверяет, не вышло ли время кражи и доставки
 	LiftGrace = 1, -- снятие дольше HoldSeconds + HoldTolerance + LiftGrace (удержание «залипло») — провал
@@ -77,7 +78,7 @@ GameConfig.MoveGuard = {
 -- робот и капкан — во дворе у главного пьедестала, за ним и у пандусов (Hall.Allowed), не на ковре и у ворот, не на
 -- ступени пьедестала, не у мест, скамеек, кадок и двери хранилища (Hall.Forbidden); дверь — в воротах, лазер —
 -- «Вход» у ворот и «Галерея» поперёк двора за пьедесталом (имя прежнее — оно в сохранениях). «В музее» — внутренний
--- пол обоих этажей. Координаты — в осях участка (середина фасада на полу, вход −Z; MuseumLayoutB.Plot).
+-- пол обоих этажей. Координаты — в осях участка (середина фасада на полу, вход −Z; Layout.Plot).
 -- ПРЕДВАРИТЕЛЬНО (D37 не утвердил): эффекты ловушки, HP и урон робота, урон лазера; цена капкана не утверждена —
 -- капкан не продаётся.
 GameConfig.Defense = {
@@ -94,11 +95,11 @@ GameConfig.Defense = {
 		Allowed = MuseumLayout.Plot.Allowed, -- куда можно (x0, x1, z0, z1)
 		Forbidden = MuseumLayout.Plot.Forbidden, -- куда нельзя
 		ShowcaseClear = MuseumLayout.Plot.ShowcaseClear, -- от центра места (13 × 13) до устройства по каждой оси
-		ChestClear = 3.6, -- от центра сундука
-		DeviceGap = 4, -- между устройствами
+		ChestClear = MuseumSet.Defense.ChestClear, -- от центра сундука
+		DeviceGap = MuseumSet.Defense.DeviceGap, -- между устройствами
 	},
 	Door = MuseumLayout.Plot.Door, -- дверь взлома в проёме ворот (размер, середина в осях участка)
-	Lasers = { -- лучи поперёк прохода на высоте y (MuseumLayoutB.Plot.Lasers)
+	Lasers = { -- лучи поперёк прохода на высоте y (Layout.Plot.Lasers)
 		Entrance = {
 			z = MuseumLayout.Plot.Lasers.Entrance.z,
 			x0 = -MuseumLayout.Plot.Lasers.Entrance.length / 2,
@@ -113,7 +114,7 @@ GameConfig.Defense = {
 		},
 	},
 	Trap = {
-		Radius = 2,
+		Radius = MuseumSet.Defense.Trap,
 		Damage = 0.2, -- ПРЕДВАРИТЕЛЬНО: доля максимального HP вора
 		Effect = "Slow", -- ПРЕДВАРИТЕЛЬНО: "Slow" | "Stun" | "Damage" (D37: варианты в конфиге)
 		Slow = 0.5, -- множитель скорости
@@ -122,21 +123,21 @@ GameConfig.Defense = {
 		Cooldown = 4, -- секунд до повторного срабатывания на того же вора
 	},
 	Laser = { Width = 1.2, Damage = 0.1, Cooldown = 2 }, -- ПРЕДВАРИТЕЛЬНО: урон — доля HP
-	Robot = { HP = 300, Damage = 12, Interval = 1.2, Radius = 10 }, -- ПРЕДВАРИТЕЛЬНО (D37: не утверждено)
-	Snare = { Radius = 1.6, Seconds = 10 }, -- 10 с — D37
+	Robot = { HP = 300, Damage = 12, Interval = 1.2, Radius = MuseumSet.Defense.Robot }, -- ПРЕДВАРИТЕЛЬНО (D37: не утверждено)
+	Snare = { Radius = MuseumSet.Defense.Snare, Seconds = 10 }, -- 10 с — D37
 	Tick = 0.2, -- как часто сервер проверяет воров у устройств
 	-- путь вора за такт длиннее (стадов) и переносил сервер — это перенос: устройства смотрят только точку; без переноса
 	-- сервером (прыжок, телепорт) — проверяется путь (D52)
 	TrackStep = 10,
-	HackDistance = 13, -- от середины двери до взломщика (стадов)
-	DoorEject = Vector3.new(0, 3, -5), -- куда выставить чужого из зала: от двери наружу (оси участка)
+	HackDistance = MuseumSet.Defense.Hack, -- от середины двери до взломщика (стадов)
+	DoorEject = MuseumSet.Defense.DoorEject, -- куда выставить чужого из зала: от двери наружу (оси участка)
 	NoticeCooldown = 3, -- секунд между одинаковыми подсказками вору
-	HallMargin = 1.2, -- «в музее»: внутренний пол + запас к стенам
+	HallMargin = MuseumSet.Defense.HallMargin, -- «в музее»: внутренний пол + запас к стенам
 	HallHeight = Vector2.new(MuseumLayout.Plot.Inside.MinY, MuseumLayout.Plot.Inside.MaxY), -- «в музее»: от пола 1-го этажа
-	TrapHeight = 4, -- ловушка срабатывает, если вор не выше этого над полом
-	LaserHeight = 3, -- лазер — если вор не выше луча на столько
+	TrapHeight = MuseumSet.Defense.TrapHeight, -- ловушка срабатывает, если вор не выше этого над полом
+	LaserHeight = MuseumSet.Defense.LaserHeight, -- лазер — если вор не выше луча на столько
 	RobotAim = 2.3, -- высота корпуса робота (цель для ударов)
-	PushDepth = 2, -- отброс от устройства — к выходу: источник на столько глубже в зал
+	PushDepth = MuseumSet.Defense.PushDepth, -- отброс от устройства — к выходу: источник на столько глубже в зал
 }
 
 -- PvP в Судную ночь (D37, D46): ручные удары (ЛКМ на ПК, кнопка «Удар» на телефоне), урон и HP — формула игрока из
@@ -157,7 +158,7 @@ GameConfig.Pvp = {
 -- QueueWatch — сколько секунд от старта клиента следить за очередью ContentProvider (для замеров). Игру загрузка не
 -- задерживает.
 GameConfig.AssetLoad = {
-	CriticalRadius = 140, -- стадов: площадь появления, свой музей и соседи
+	CriticalRadius = MuseumSet.See.Load, -- стадов: площадь появления, свой музей и соседи
 	Batch = 60,
 	RetryDelays = { 2, 6, 15 },
 	CharacterWait = 10,
@@ -187,7 +188,7 @@ GameConfig.World = {
 }
 
 -- Музей D48-C (утверждено владельцем 2026-11-06): до MaxSlots мест, на уровне L открыто
--- max(SlotsMin, SlotsPerLevel × L) — 6, 6, 6, 8, 10 … 20; раскладка мест — Config/MuseumLayoutB. Уровни 2…10 покупаются
+-- max(SlotsMin, SlotsPerLevel × L) — 6, 6, 6, 8, 10 … 20; раскладка мест — Config/MuseumSet. Уровни 2…10 покупаются
 -- по одному (D56): цены — Progression.Museum.Prices, правила — Shared/MuseumRules.
 local MUSEUM_SLOTS = { Min = 6, PerLevel = 2, Max = 20, Levels = 10 }
 local slotsByLevel = {}
@@ -198,15 +199,15 @@ end
 GameConfig.Museum = {
 	SlotsByLevel = slotsByLevel,
 	MaxSlots = MUSEUM_SLOTS.Max,
-	DisplayDistance = 6.5, -- радиус подсказок у постамента: соседний в нише — 7.0 от прохода (не перехватит)
+	DisplayDistance = MuseumSet.Reach.Display, -- радиус подсказок у постамента
 	ChestSize = Vector3.new(4, 3, 3),
-	ChestDistance = 10, -- радиус подсказки «В инвентарь» на сундуке
+	ChestDistance = MuseumSet.Reach.Chest, -- радиус подсказки «В инвентарь» на сундуке
 	RotateStep = 45, -- градусов за одно «Повернуть»
 	-- Хранилище только владельцу (D48-C, Services/VaultService; D101 — под задним корпусом музея Б): проверка объёма,
-	-- высота барьера в двери под пандусом, подсказки терминала и центра безопасности (выход — MuseumLayoutB.Plot).
+	-- высота барьера в двери под пандусом, подсказки терминала и центра безопасности (выход — Layout.Plot).
 	Vault = {
 		CheckSeconds = 0.25,
-		BarrierHeight = 11.4, -- весь проём двери под пандусом (MuseumLayoutB.Ramp.Door.Height 11.4, D112)
+		BarrierHeight = MuseumLayout.Ramp.Door.Height, -- весь проём двери под пандусом (D112)
 		CarrySeconds = 0.1, -- как часто проверять, не пора ли уменьшить ношу владельца у двери (D112 п. 3)
 		PromptDistance = 7,
 		OpensPerSecond = 2,
@@ -259,12 +260,12 @@ GameConfig.Time = {
 -- Скорость в Судную ночь (D104 п.11, владелец 2026-12-12): прежняя шкала D24 — 14 при нулевой силе → 20 на потолке
 -- (днём — Progression.Speed, вдвое); груз — те же множители Carry.WeightSpeed. Переход — в начале и в конце Судной
 -- ночи (CarryService). Баланс ночи — как до D104: робот, число краж, PvP.
-GameConfig.NightSpeed = { min = 14, max = 20 }
+GameConfig.NightSpeed = MuseumSet.NightSpeed
 
 GameConfig.Carry = {
 	-- Скорость — от силы (D24, Progression.Speed); груз умножает её (D24).
 	WeightSpeed = { Light = 1, Medium = 0.9, Heavy = 0.8 },
-	PickupDistance = 10, -- радиус подсказки «Поднять»
+	PickupDistance = MuseumSet.Reach.Pickup, -- радиус подсказки «Поднять»
 	DropForward = 4, -- на сколько стадов перед собой кладётся брошенный предмет
 }
 
@@ -484,16 +485,16 @@ GameConfig.OwnerTest = {
 -- Презентация экспоната после размещения (UI_KIT.md). 0 — только уведомление.
 GameConfig.Presentation = {
 	Duration = { Common = 0, Rare = 0, Epic = 1.5, Legendary = 3, Secret = 4 }, -- секунды
-	ViewerRadius = 60, -- другие игроки в этом радиусе видят прожектор и название
-	LightHeight = 10, -- прожектор над верхом витрины, стадов
-	LightRange = 18,
+	ViewerRadius = MuseumSet.Presentation.ViewerRadius, -- другие игроки в этом радиусе видят прожектор и название
+	LightHeight = MuseumSet.Presentation.LightHeight, -- прожектор над верхом витрины, стадов
+	LightRange = MuseumSet.Presentation.LightRange,
 	LightAngle = 40,
 	LightBrightness = 6,
-	LiftHeight = 1.5, -- подъём экспоната у владельца, стадов
+	LiftHeight = MuseumSet.Presentation.LiftHeight, -- подъём экспоната у владельца, стадов
 	SpinTurns = 1, -- оборотов за презентацию
-	TitleHeight = 3, -- название над верхом экспоната, стадов
+	TitleHeight = MuseumSet.Presentation.TitleHeight, -- название над верхом экспоната, стадов
 	TitleSize = UDim2.fromOffset(320, 110),
-	TitleMaxDistance = 120,
+	TitleMaxDistance = MuseumSet.Presentation.TitleMaxDistance,
 }
 
 -- Звуки. Пустая строка — звук не играет. Asset id выбирает дизайнер, сюда вписывает его.
@@ -762,7 +763,7 @@ GameConfig.CreatureGlow = { Brightness = 1.5, Range = 7 }
 -- «Живые монстры» (D114, Shared/CreatureLife): моргание раз в 2–6 с, живинки раз в 4–10 с — только у Max ближайших в
 -- пределах Near от камеры; дальше — лишь дыхание (клип покоя). Меняется от замера к/с: сначала Max, потом Near.
 GameConfig.MonsterLife = {
-	Near = 60, -- стадов до камеры
+	Near = MuseumSet.See.Life, -- стадов до камеры
 	Max = 12, -- монстров сразу
 	Select = 0.25, -- с: как часто выбираются ближайшие
 	Fade = 0.15, -- с: включение и выключение (жест, руки, дальность)
@@ -814,16 +815,18 @@ GameConfig.OwnMonsters = {
 	WholeFour = { [2] = true, [3] = true } :: { [number]: boolean },
 }
 
--- Рост новых монстров зон по редкости особи, стадов (D111: ×1 / ×3 / ×7 / ×15), по всей высоте модели. HandMax — предел
--- роста в руках: выше закрывает обзор и упирается в проёмы (D110). MaxWidth — предел по x и z в руках и на постаменте
--- двора: шире — уменьшается целиком (D100); на крыше — своё место RoofWidth × RoofDepth (D112 п. 5). Stern —
+-- Рост новых монстров зон по редкости особи, стадов (D111: ×1 / ×3 / ×7 / ×15), по всей высоте модели; числа — в наборе
+-- музея (Config/MuseumSet, D117 п. 1). HandMax — предел роста в руках, по редкости: выше закрывает обзор и упирается в
+-- проёмы (D110). HandWidth и MaxWidth — предел по x и z в руках и на постаменте двора: шире — уменьшается целиком
+-- (D100); на крыше — своё место RoofWidth × RoofDepth (D112 п. 5). Stern —
 -- редкости с суровым лицом (D108), RoofOnly — стоят только на крыше, на постамент двора не ставятся (D110). VaultHeight,
 -- VaultWidth — предел ноши в проходе под пандусом и в хранилище (D112 п. 3), ChangeSeconds — за сколько ноша меняет там
 -- размер. Считает Shared/MonsterSize; прежних монстров (без stage в Config/Items) касается только предел хранилища.
 GameConfig.MonsterSize = {
-	Height = { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } :: { [string]: number },
-	HandMax = 6.5,
-	MaxWidth = 12.5,
+	Height = MuseumSet.Size.Height,
+	HandMax = MuseumSet.Size.HandMax,
+	HandWidth = MuseumSet.Size.HandWidth,
+	MaxWidth = MuseumSet.Size.MaxWidth,
 	RoofWidth = MuseumLayout.Roof.Width,
 	RoofDepth = MuseumLayout.Roof.Depth,
 	Stern = { Epic = true, Legendary = true } :: { [string]: boolean },

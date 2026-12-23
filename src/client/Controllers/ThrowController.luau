@@ -129,8 +129,7 @@ local C = {
 	MonsterGap = 2.6, -- от края существа до центра Ловибума (плита этажа шире существа)
 	Hops = 6,
 	Bank = 2, -- крен камеры в полёте, градусов
-	HomeEye = Vector3.new(0, 4.5, 11), -- после показа: за спиной игрока (в осях «лицом к музею»)
-	HomeLook = Vector3.new(0, 2, -8),
+	Home = require(Config:WaitForChild("MuseumSet")).Home, -- Eye, Look — после показа: за спиной игрока (в осях «лицом к музею»)
 }
 
 type Stack = { level: number, kind: string, count: number }
@@ -1038,7 +1037,7 @@ function D79.face(root: BasePart, dir: Vector3)
 	local axes = CFrame.lookAt(p, p + dir)
 	root.CFrame = axes
 	workspace.CurrentCamera.CFrame =
-		CFrame.lookAt(axes:PointToWorldSpace(C.HomeEye), axes:PointToWorldSpace(C.HomeLook))
+		CFrame.lookAt(axes:PointToWorldSpace(C.Home.Eye), axes:PointToWorldSpace(C.Home.Look))
 end
 
 -- После показа: персонаж лицом к своему музею, камера за спиной.

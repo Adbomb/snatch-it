@@ -11,7 +11,7 @@
 -- • Ноша владельца на подходе к двери, в проходе и в хранилище плавно уменьшается (D112 п. 3), на выходе возвращается:
 --   раз в CarrySeconds сервер сверяет место владельца и просит CarryService сменить размер.
 -- Группы персонажей — Util/CharacterGroups (общие с боем: стены зон боссов, D49).
--- Зависит от CarryService, MoveGuard (D52), GameConfig, Config/MuseumLayoutB, PlotService, Util/CharacterGroups, Util/Prompts, Util/Notify,
+-- Зависит от CarryService, MoveGuard (D52), GameConfig, Config/MuseumSet, PlotService, Util/CharacterGroups, Util/Prompts, Util/Notify,
 -- Util/Validate, Util/RateLimiter, Util/Log, Remotes.
 
 local PhysicsService = game:GetService("PhysicsService")
@@ -20,7 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
@@ -33,9 +33,9 @@ local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 
 local cfg = GameConfig.Museum.Vault
-local L = MuseumLayoutB.Plot
-local RAMP = MuseumLayoutB.Ramp
-local RISE = MuseumLayoutB.Size.Floor2 - MuseumLayoutB.Size.Floor -- подъём пандуса (от пола до пола балкона)
+local L = Layout.Plot
+local RAMP = Layout.Ramp
+local RISE = Layout.Size.Floor2 - Layout.Size.Floor -- подъём пандуса (от пола до пола балкона)
 
 local openLimiter = RateLimiter.new(cfg.OpensPerSecond)
 local noticeAt: { [any]: number } = {}

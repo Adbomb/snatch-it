@@ -55,7 +55,7 @@ local Cannon = require(Server.World.Models.Cannon)
 local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
 local MuseumB = require(Server.World.Models.MuseumB)
 local FaceCheck = require(Server.World.FaceCheck)
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Prompts = require(Server.Util.Prompts)
 local TestPlayer = require(Server.Tests.TestPlayer)
@@ -821,8 +821,7 @@ test(
 		local at = plotA.floorOrigin:PointToObjectSpace(showcase.Position)
 		local side = if at.X >= 0 then 1 else -1
 		-- снаружи, за наружной стеной музея: до постамента в радиусе кражи, но не внутри и стена закрывает
-		local outside =
-			plotA.floorOrigin:PointToWorldSpace(Vector3.new(side * (MuseumLayoutB.Size.HalfWidth + 0.8), 3, at.Z))
+		local outside = plotA.floorOrigin:PointToWorldSpace(Vector3.new(side * (Layout.Size.HalfWidth + 0.8), 3, at.Z))
 		check(
 			(outside - showcase.Position).Magnitude
 				< GameConfig.Theft.Distance + GameConfig.Theft.ReachSlack + PartBuilder.Reach(showcase),
@@ -4820,13 +4819,13 @@ test(
 test(
 	"D101 музей Б: 20 мест (главный + 19), меши набора загружены, частей ≤ 450, совпадающих граней 0",
 	function()
-		check(#MuseumLayoutB.Places == 20, "мест " .. #MuseumLayoutB.Places)
+		check(#Layout.Places == 20, "мест " .. #Layout.Places)
 		local folder = Instance.new("Folder")
 		folder.Name = "__TestMuseumB"
 		folder.Parent = workspace
 		local ok, err = pcall(function()
 			local full = {}
-			for _, p in MuseumLayoutB.Places do
+			for _, p in Layout.Places do
 				full[p.slot] = { rarity = "Legendary", theme = "Crystal", name = "Тест" }
 			end
 			local m = MuseumB.Build(CFrame.new(0, 600, 0), folder, { owner = "Тест", exhibits = full })
@@ -4840,15 +4839,14 @@ test(
 			-- 11 неподвижных + 19 × 3 (постамент, золото, верх) + главный 3 + люстры 11 × 2 + фонари 6 + кадки 10 + скамейки 2
 			check(meshes == 11 + 19 * 3 + 3 + 22 + 6 + 10 + 2, "мешей " .. meshes)
 			-- D112: люстры не заходят в объём места — 13 × 13, до верха Эпического 10.5 на его постаменте
-			local tall = MuseumLayoutB.Pedestal.Epic[2] + GameConfig.MonsterSize.Height.Epic
+			local tall = Layout.Pedestal.Epic[2] + GameConfig.MonsterSize.Height.Epic
 			local lamps = 0
 			for _, d in m:GetDescendants() do
 				if d:IsA("MeshPart") and (d.Name == "ChandGold" or d.Name == "ChandGlass") then
 					lamps += 1
 					local at, half = d.Position - Vector3.new(0, 600, 0), d.Size / 2
-					for _, p in MuseumLayoutB.Places do
-						local reach = (if p.zone == "Center" then MuseumLayoutB.Central.Step else MuseumLayoutB.Cell)
-							/ 2
+					for _, p in Layout.Places do
+						local reach = (if p.zone == "Center" then Layout.Central.Step else Layout.Cell) / 2
 						local off = at - p.center
 						local over = math.abs(off.X) < reach + half.X and math.abs(off.Z) < reach + half.Z
 						check(
@@ -6257,7 +6255,7 @@ test(
 				if isOpen then
 					open += 1
 				end
-				if isOpen ~= (MuseumLayoutB.Places[slot].unlock <= level) then
+				if isOpen ~= (Layout.Places[slot].unlock <= level) then
 					wrong += 1
 				end
 			end
@@ -6272,7 +6270,7 @@ test(
 				("ур. %d: сервер считает %d мест"):format(level, MuseumService.SlotCount(A))
 			)
 		end
-		check(MuseumLayoutB.BalconyLevel == 6, "балкон не с уровня 6")
+		check(Layout.BalconyLevel == 6, "балкон не с уровня 6")
 		-- на уровне 5 место 12 (балкон) закрыто: выставить нельзя; на уровне 6 — можно
 		setMuseumLevel(A, 5)
 		near(A, plot.showcases[12])
@@ -6319,12 +6317,12 @@ test(
 		VaultService.Handlers.ApplyGroup(A)
 		check(A.Character.HumanoidRootPart.CollisionGroup == ownA, "персонаж A не в своей группе")
 		-- чужой в хранилище A — к двери под пандусом; владелец остаётся
-		local inside = plotA.floorOrigin * CFrame.new(-8, MuseumLayoutB.Plot.Vault.Floor + 3, 50)
+		local inside = plotA.floorOrigin * CFrame.new(-8, Layout.Plot.Vault.Floor + 3, 50)
 		B.Character.HumanoidRootPart.CFrame = inside
 		A.Character.HumanoidRootPart.CFrame = inside * CFrame.new(4, 0, 0)
 		check(VaultService.Handlers.Tick() >= 1, "чужого не выставили")
 		local bAt = plotA.floorOrigin:PointToObjectSpace(B.Character.HumanoidRootPart.Position)
-		local doorZ = MuseumLayoutB.Ramp.Door.Z0
+		local doorZ = Layout.Ramp.Door.Z0
 		check(bAt.Y > 0 and bAt.Z < doorZ, "B не у двери хранилища")
 		check(B:WasNotified("Only the museum owner"), "B не получил подсказку")
 		local aAt = plotA.floorOrigin:PointToObjectSpace(A.Character.HumanoidRootPart.Position)
@@ -6361,7 +6359,7 @@ test(
 	function(A, _B, _ctx)
 		local plot = plotOf(A)
 		local record = DataService.Throw(A)
-		local B, R = MuseumLayoutB.Boss, MuseumLayoutB.Roof
+		local B, R = Layout.Boss, Layout.Roof
 		record.bosses.Z1 = 1
 		record.roof = 1
 		RoofBossService.Show(A)
@@ -6394,7 +6392,7 @@ test(
 			local facing = plot.floorOrigin:VectorToObjectSpace(boss:GetPivot().ZVector)
 			check(facing.Z < -0.99, "босс смотрит не на площадь (−z)")
 			local center = plot.floorOrigin:PointToObjectSpace(cf.Position)
-			local bottom = center.Y - size.Y / 2 + MuseumLayoutB.Size.Floor -- от земли
+			local bottom = center.Y - size.Y / 2 + Layout.Size.Floor -- от земли
 			check(
 				math.abs(bottom - (R.Top + R.Pad)) < 0.05,
 				("низ босса на высоте %.2f, не на плите"):format(bottom)
@@ -6443,7 +6441,7 @@ test(
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
 		params.FilterDescendantsInstances = { plot.model.Building }
-		local st, v = MuseumLayoutB.Plot.Stair, MuseumLayoutB.Plot.Vault
+		local st, v = Layout.Plot.Stair, Layout.Plot.Vault
 		local function probe(): string?
 			for k = 1, st.Steps do
 				-- луч сверху над ступенью (под наклонной плитой пандуса) вниз
@@ -6478,7 +6476,7 @@ test(
 
 test("D48: под хранилищем нет воды и песка (Terrain вырезан)", function(A, _B, _ctx)
 	local plot = plotOf(A)
-	local center = plot.floorOrigin * Vector3.new(0, MuseumLayoutB.Plot.Vault.Floor + 5, 50)
+	local center = plot.floorOrigin * Vector3.new(0, Layout.Plot.Vault.Floor + 5, 50)
 	local region = Region3.new(center - Vector3.new(24, 4, 6), center + Vector3.new(24, 4, 6)):ExpandToGrid(4)
 	local materials, occupancy = workspace.Terrain:ReadVoxels(region, 4)
 	local wet = 0
@@ -8903,7 +8901,9 @@ test(
 		for _, kind in ZONE_MONSTERS do
 			local def = Items[kind]
 			-- широкий вид упирается в предел ширины и ниже положенного роста
-			local widest = GameConfig.MonsterSize.MaxWidth / math.max(def.size.X, def.size.Z) * def.size.Y
+			local size = GameConfig.MonsterSize
+			local widest = size.MaxWidth / math.max(def.size.X, def.size.Z) * def.size.Y
+			local widestHand = size.HandWidth / math.max(def.size.X, def.size.Z) * def.size.Y
 			local function fit(height: number): number
 				return math.min(height, widest)
 			end
@@ -8916,11 +8916,11 @@ test(
 			end
 			for rarity, height in { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } do
 				local tag = kind .. " " .. rarity
-				local tall = fit(math.min(height, 6.5)) -- в руках
+				local tall = math.min(height, size.HandMax[rarity], widestHand) -- в руках
 				local pedestal, full =
 					MonsterSize.Size(kind, rarity, "Pedestal").Y, MonsterSize.Size(kind, rarity, "Roof")
 				-- на крыше — свой рост, но не шире и не глубже места (D112 п. 5): широкий павлин 21.8, стрекоза 14.5
-				local roof, place = full.Y, MuseumLayoutB.Roof
+				local roof, place = full.Y, Layout.Roof
 				local want = math.min(height, roof * math.min(place.Width / full.X, place.Depth / full.Z))
 				check(
 					math.abs(pedestal - fit(height)) < 0.01,
@@ -9396,7 +9396,7 @@ test(
 				and record.slot == slot
 				and ItemRegistry.GetSlotItem(A.UserId, slot) == uid
 		end
-		local R = MuseumLayoutB.Roof
+		local R = Layout.Roof
 		local one, two, four = RoofSlots.Slot(1), RoofSlots.Slot(2), RoofSlots.Slot(4)
 		local stag, crab = store("Z7CloudStag"), store("Z3BonsaiCrab")
 		A:MoveTo(plot.floorOrigin.Position + Vector3.new(0, 3, -60)) -- «откуда угодно» (D46)
@@ -9408,7 +9408,7 @@ test(
 		local spot = plot.floorOrigin:ToObjectSpace(part.CFrame)
 		check(math.abs(part.Size.Y - 22.5) < 0.05, ("рост на крыше %.2f"):format(part.Size.Y))
 		check(
-			math.abs(spot.Y - part.Size.Y / 2 + MuseumLayoutB.Size.Floor - R.Top - R.Pad) < 0.05,
+			math.abs(spot.Y - part.Size.Y / 2 + Layout.Size.Floor - R.Top - R.Pad) < 0.05,
 			"низ не на плите крыши"
 		)
 		check(spot.LookVector.Z < -0.99, "смотрит не на площадь")
@@ -9575,7 +9575,7 @@ test(
 		)
 		check(not RoofAccessService.IsDown(), "днём лестница опущена")
 		doomNight()
-		task.wait(MuseumLayoutB.RoofAccess.Ladder.Seconds + 0.8)
+		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
 		local ramp = plot.model.RoofAccess.Ramp
 		check(RoofAccessService.IsDown() and ramp.CanCollide, "ночью лестница не опустилась")
 		onRoofAt(B, spot)
@@ -9591,7 +9591,7 @@ test(
 		local entry = ItemRegistry.Get(uid)
 		check(entry.state == "Stolen" and entry.carrier == B, "Легендарный не у вора")
 		check(spot:GetAttribute("Occupied") == false, "место на крыше не опустело")
-		check(entry.part.Size.Y <= GameConfig.MonsterSize.HandMax + 0.05, "в руках рост крыши")
+		check(entry.part.Size.Y <= GameConfig.MonsterSize.HandMax.Legendary + 0.05, "в руках рост крыши")
 		check(
 			A:WasNotified(Loc.Msg("Theft.TookFromRoof", name)),
 			"нет сообщения «унёс с крыши»"
@@ -9614,7 +9614,7 @@ test(
 			"лимит одной кражи за ночь не записан"
 		)
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
-		task.wait(MuseumLayoutB.RoofAccess.Ladder.Seconds + 0.8)
+		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
 		check(
 			not RoofAccessService.IsDown() and not ramp.CanCollide,
 			"с утра лестница не поднялась"
@@ -9704,17 +9704,17 @@ test(
 			settle()
 		end
 		local function at(x: number, y: number, z: number)
-			B:MoveTo(plot.floorOrigin * Vector3.new(x, y - MuseumLayoutB.Size.Floor, z))
+			B:MoveTo(plot.floorOrigin * Vector3.new(x, y - Layout.Size.Floor, z))
 		end
 		onRoofAt(B, spot)
 		TheftService.Handlers.Begin(B, plot, slot)
 		refused("днём")
 		doomNight()
-		local place = MuseumLayoutB.Roof.Places[1]
+		local place = Layout.Roof.Places[1]
 		for _, case in
 			{
-				{ "снаружи у стены", MuseumLayoutB.Roof.Outer + 2, 38, place.Z },
-				{ "снаружи на земле", MuseumLayoutB.Roof.Outer + 2, 3, place.Z },
+				{ "снаружи у стены", Layout.Roof.Outer + 2, 38, place.Z },
+				{ "снаружи на земле", Layout.Roof.Outer + 2, 3, place.Z },
 				{ "над двором", 14, 39, place.Z },
 				{ "с балкона под крышей", place.X, 22, place.Z },
 				{ "с другого крыла", -place.X, 39, place.Z },
@@ -9735,7 +9735,7 @@ test(
 		-- начал на крыше, к концу удержания — снаружи
 		TheftService.Handlers.Begin(B, plot, slot)
 		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
-		at(MuseumLayoutB.Roof.Outer + 2, 38, place.Z)
+		at(Layout.Roof.Outer + 2, 38, place.Z)
 		TheftService.Handlers.Complete(B, plot, slot)
 		refused("ушёл с крыши")
 		-- своё и пустое место

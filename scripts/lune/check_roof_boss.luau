@@ -1,8 +1,8 @@
 --!nocheck
 -- Проверка босса на крыше музея Б (D101 шаг 6, D112 п. 5–6) без Roblox Studio (Lune): масштаб целиком — рост не выше
--- Height (25), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
--- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Источники — Shared/RoofBossRules, Config/MuseumLayoutB.
--- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau. Ошибка — код 1.
+-- Height (25, у музея ×3 — 75), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
+-- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Источники — Shared/RoofBossRules, Config/MuseumSet.
+-- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -10,7 +10,8 @@ local roblox = require("@lune/roblox")
 local Env = require("./env")
 
 local Vector3, CFrame = roblox.Vector3, roblox.CFrame
-local L = Env.Require("ReplicatedStorage.Shared.Config.MuseumLayoutB")
+local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
+local L = Env.Require("ReplicatedStorage.Shared.Config.MuseumSet").Layout
 local Rules = Env.Require("ReplicatedStorage.Shared.RoofBossRules")
 
 local failed = 0
@@ -22,8 +23,9 @@ local function check(ok: boolean, message: string)
 end
 
 local B, R = L.Boss, L.Roof
-local EPS = 1e-4 -- Vector3 — числа float32
-check(B.Height == 25, "рост 25 — самый большой на крыше (D111)")
+local EPS = 1e-3 -- Vector3 — числа float32
+local TALL = if SET == "X3" then 75 else 25
+check(B.Height == TALL, ("рост %d — самый большой на крыше (D111, D115)"):format(TALL))
 check(
 	B.Front >= R.BossFront and B.Front + B.MaxDepth <= R.BossBack and B.MaxWidth <= 2 * R.Inner,
 	"пределы босса — внутри его площадки"
@@ -45,7 +47,15 @@ for _, case in cases do
 	check(k > 0, name .. ": масштаб положительный")
 	check(
 		scaled.Y <= B.Height + EPS and scaled.X <= B.MaxWidth + EPS and scaled.Z <= B.MaxDepth + EPS,
-		("%s: %.2f × %.2f × %.2f в пределах 32.4 × 25 × 34.4"):format(name, scaled.X, scaled.Y, scaled.Z)
+		("%s: %.2f × %.2f × %.2f в пределах %g × %g × %g"):format(
+			name,
+			scaled.X,
+			scaled.Y,
+			scaled.Z,
+			B.MaxWidth,
+			B.Height,
+			B.MaxDepth
+		)
 	)
 	check(
 		math.abs(scaled.Y - B.Height) < EPS

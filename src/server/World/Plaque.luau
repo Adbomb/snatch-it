@@ -5,7 +5,7 @@
 -- «откроется на ур. N» серым. Полоса сверху — цвет состояния. Плашка — часть постамента: сквозь стены не видна.
 -- Только вид, без логики. Тексты — Loc (D105). Заголовок крупный: имя экспоната читается с обычной камеры; длинное
 -- клиент переносит на 2 строки по пробелу или после дефиса (атрибут BreakBox — рамка заголовка в px SurfaceGui,
--- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/Items, Shared/Loc, Shared/NumberFormat,
+-- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/Items, Config/MuseumSet, Shared/Loc, Shared/NumberFormat,
 -- Shared/ThrowRules.
 
 local CollectionService = game:GetService("CollectionService")
@@ -13,9 +13,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
+local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 
+local FREE_CUBE = MuseumSet.Layout.FreeCube
 local SIZE = Vector3.new(4.2, 1.7, 0.14) -- плашка, стадов
 local THICK = 0.07 -- половина толщины: на столько центр вынесен за грань постамента
 local DROP = 0.3 -- ниже середины лицевой грани
@@ -32,7 +34,7 @@ local COLORS = {
 	sub = Color3.fromHex("B8C3D6"),
 	stroke = Color3.fromHex("0B1020"),
 }
-local CUBE = { size = 1.0, lift = 1.9, color = Color3.fromHex("7FE0F0"), transparency = 0.2, spin = 0.9, bob = 0.25 }
+local CUBE = { color = Color3.fromHex("7FE0F0"), transparency = 0.2, spin = 0.9, bob = 0.25 }
 
 -- rarity и stage — особи на месте (D100, D87): по ним доход на табличке, как над экспонатом.
 export type State = {
@@ -44,7 +46,8 @@ export type State = {
 	unlock: number?,
 }
 -- Своё место таблички (музей Б, D101: пюпитр перед постаментом): CFrame в мире и размер; цвет плашки — по желанию.
-export type Layout = { cframe: CFrame, size: Vector3, color: Color3? }
+-- pixels — точек на стад у текста (пусто — PIXELS_PER_STUD). Голограмма — MuseumSet.Layout.FreeCube.
+export type Layout = { cframe: CFrame, size: Vector3, color: Color3?, pixels: number? }
 
 local Plaque = {}
 
@@ -55,8 +58,9 @@ function Plaque.Parts(
 	return {
 		plate = { size = SIZE, offset = CFrame.new(0, -DROP, -(showcaseSize.Z / 2 + THICK)) },
 		cube = {
-			size = Vector3.one * CUBE.size,
-			offset = CFrame.new(0, showcaseSize.Y / 2 + CUBE.lift, 0) * CFrame.Angles(math.rad(35), 0, math.rad(35)),
+			size = Vector3.one * FREE_CUBE.Size,
+			offset = CFrame.new(0, showcaseSize.Y / 2 + FREE_CUBE.Lift, 0)
+				* CFrame.Angles(math.rad(35), 0, math.rad(35)),
 		},
 	}
 end
@@ -133,7 +137,7 @@ function Plaque.Write(showcase: BasePart, state: State, layout: Layout?)
 	gui.Name = "Text"
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = if layout then PIXELS_PER_STUD * 1.5 else PIXELS_PER_STUD
+	gui.PixelsPerStud = layout and layout.pixels or PIXELS_PER_STUD
 	gui.LightInfluence = 0
 	gui.Parent = plate
 	local title, titleColor, sub, subColor, bar = lines(state)

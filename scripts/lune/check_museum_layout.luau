@@ -2,13 +2,14 @@
 -- Проверка раскладки музея Б (D101) без Roblox Studio (Lune): 20 мест, число открытых по уровням = SlotsByLevel,
 -- постаменты (Легендарный 11 × 11, главный — ступень 20 × 20) не налезают друг на друга и стоят внутри музея, зоны
 -- защиты — на внутреннем полу, не на постаментах и не на линиях лазеров, в каждой есть место вне запретных. Источник —
--- Config/MuseumLayoutB. Запуск из корня репозитория: lune run scripts/lune/check_museum_layout.luau. Ошибка — код 1.
+-- Config/MuseumSet. Запуск из корня репозитория: lune run scripts/lune/check_museum_layout.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
 
 local Env = require("./env")
 
-local L = Env.Require("ReplicatedStorage.Shared.Config.MuseumLayoutB")
+local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
+local L = Env.Require("ReplicatedStorage.Shared.Config.MuseumSet").Layout
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 
 local failed = 0
@@ -21,6 +22,8 @@ end
 
 local places = L.Places
 local S = L.Size
+local WALL = S.HalfWidth - S.InnerX -- толщина стены
+print("Набор " .. SET)
 print("Места:")
 check(#places == 20, ("мест: %d из 20"):format(#places))
 local slotsOk = true
@@ -43,7 +46,7 @@ check(levelsOk, "открытых мест на уровнях 1…10 = GameConf
 
 -- Полуширина занятого места: главный — ступень, остальные — постамент Легендарного.
 local function half(place): number
-	return if place.zone == "Center" then 10 else L.Pedestal.Legendary[1] / 2
+	return if place.zone == "Center" then L.Central.Step / 2 else L.Pedestal.Legendary[1] / 2
 end
 local closest = math.huge
 for i = 1, #places do
@@ -67,7 +70,10 @@ check(
 local insideOk = true
 for _, place in places do
 	local c, h = place.center, half(place)
-	insideOk = insideOk and math.abs(c.X) + h <= S.InnerX + 0.01 and c.Z - h >= 1.4 and c.Z + h <= S.Depth - 1.4 + 0.01
+	insideOk = insideOk
+		and math.abs(c.X) + h <= S.InnerX + 0.01
+		and c.Z - h >= WALL
+		and c.Z + h <= S.Depth - WALL + 0.01
 end
 check(insideOk, "каждый постамент внутри музея")
 

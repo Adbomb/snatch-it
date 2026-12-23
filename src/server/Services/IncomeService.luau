@@ -3,12 +3,13 @@
 -- доход в секунду, пересчитывается при каждом изменении витрин); тот же доход — в стандартном списке игроков Roblox
 -- (leaderstats «Income/sec», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
 -- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Shared/ThrowRules,
--- Shared/NumberFormat.
+-- Shared/NumberFormat, Config/MuseumSet (дальность надписи).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -72,7 +73,7 @@ function IncomeService.Label(part: BasePart, itemId: string)
 		local gui = Instance.new("BillboardGui")
 		gui.Name = LABEL_NAME
 		gui.Size = UDim2.fromOffset(170, 34)
-		gui.MaxDistance = 30 -- D50: дальние надписи не видны сквозь арки и проёмы соседних залов
+		gui.MaxDistance = MuseumSet.See.Income
 		local text = Instance.new("TextLabel")
 		text.Name = "Text"
 		text.Size = UDim2.fromScale(1, 1)

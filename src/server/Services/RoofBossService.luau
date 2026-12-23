@@ -6,14 +6,14 @@
 -- Без столкновений. У биома без модели босса крыша пустая (доход идёт — IncomeService.RoofOf).
 -- Показ — после загрузки музея (PlayerSession) и после смены босса на крыше (ThrowService), снятие — при выходе.
 -- Копия собирается по сети (меши), поэтому у каждого показа номер: устаревшая сборка не ставится.
--- Зависит от BossService, DataService, PlotService, Shared/RoofBossRules, Config/MuseumLayoutB.
+-- Зависит от BossService, DataService, PlotService, Shared/RoofBossRules, Config/MuseumSet.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
 local Server = ServerScriptService.Server
 local BossService = require(Server.Services.BossService)
@@ -48,7 +48,7 @@ local function build(plot: PlotService.Plot, zone: number, source: Model): Model
 	boss:ScaleTo(scale)
 	local boxCf, scaled = boss:GetBoundingBox()
 	local offset = boss:GetPivot():ToObjectSpace(boxCf)
-	local origin = plot.floorOrigin * CFrame.new(0, -MuseumLayoutB.Size.Floor, 0) -- начало музея: фасад на земле
+	local origin = plot.floorOrigin * CFrame.new(0, -Layout.Size.Floor, 0) -- начало музея: фасад на земле
 	boss:PivotTo(origin * RoofBossRules.BoxFrame(scaled) * offset:Inverse())
 	boss.Name = "Boss"
 	boss:SetAttribute("Zone", zone)

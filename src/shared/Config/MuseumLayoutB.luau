@@ -8,6 +8,13 @@
 -- Ни от чего не зависит.
 
 export type Box = { lo: Vector3, hi: Vector3, role: string }
+export type Plinth = {
+	Size: Vector3,
+	At: Vector3,
+	Stand: number,
+	Sign: { Center: Vector3, Size: Vector3, Pixels: number },
+	Statue: { length: number, width: number, height: number },
+}
 export type Place = { slot: number, zone: string, center: Vector3, face: Vector3, unlock: number }
 
 local V = Vector3.new
@@ -37,6 +44,13 @@ MuseumLayoutB.Pedestal = {
 	Epic = { 11, 2.4 }, -- D112 п. 4 (было 8.5): под рост 10.5; высота прежняя
 	Legendary = { 11, 3 },
 }
+-- Постамент шире ReachBase: на половину разницы дальше работают подсказки и проверки расстояния (PartBuilder.Reach).
+MuseumLayoutB.ReachBase = 5
+-- Верх-индикатор свободного и закрытого места (ширина), голограмма свободного места (размер, подъём над верхом тумбы),
+-- полоса редкости на лице постамента (доля ширины, высота, толщина, на какой доле высоты) — PartBuilder, Plaque, MuseumB.
+MuseumLayoutB.FreeTop = 4.6
+MuseumLayoutB.FreeCube = { Size = 1, Lift = 1.9 }
+MuseumLayoutB.Stripe = { Width = 0.6, Height = 0.4, Thick = 0.2, At = 0.45 }
 -- Главный пьедестал двора: ступень 20 × 20 × 0.8, пьедестал 14 × 14 × 3, центр по z; Velvet — толщина бархата на нём
 -- (меш TopCentralVelvet): экспонат без темы верха стоит на бархате, а не в нём.
 MuseumLayoutB.Central = { Z = 23, Step = 20, StepHeight = 0.8, Width = 14, Height = 3, Velvet = 0.75 }
@@ -44,6 +58,7 @@ MuseumLayoutB.Central = { Z = 23, Step = 20, StepHeight = 0.8, Width = 14, Heigh
 -- Табличка шире пюпитра: имя читается с обычной камеры игрока (D105 П5, дизайнер; было 2.4 × 0.9, наклон 55); нижний
 -- край над верхом пюпитра (1.4), верхний — перед крышкой постамента «Эпический» (зазор ≈ 0.04).
 MuseumLayoutB.Lectern = { Offset = 0.75, Top = 1.97, Tilt = 45, Size = V(4.4, 1.4, 0.12) }
+MuseumLayoutB.PlaquePixels = 120 -- точек на стад у текста табличек
 -- Табличка главного постамента — на его лицевой грани, поверх золотой рамки (y — центр над полом).
 MuseumLayoutB.CentralPlaque = { Y = 1.5, Out = 0.26, Size = V(5.2, 1.2, 0.1) }
 -- Крыша (D112 п. 5–6, владелец 2026-12-20): площадки с выступом наружу на кронштейнах. Top — верх плит, Pad — верх
@@ -65,6 +80,8 @@ MuseumLayoutB.Roof = {
 	Depth = 33.3,
 	Places = { V(27.65, 0, 13.75), V(-27.65, 0, 13.75), V(27.65, 0, 47.25), V(-27.65, 0, 47.25) },
 }
+-- Тумба Легендарного у входа (D117 п. 2–4) — только у музея ×3 (Config/MuseumLayoutX3); здесь её нет.
+MuseumLayoutB.Plinth = nil :: Plinth?
 -- Кража с крыши (D112, вариант «в», Services/RoofAccessService): спускная лестница над перилами балкона слева, если
 -- смотреть с площади. Опущена — от пола балкона (Foot) к переднему краю площадки босса (Head), наискосок, чтобы голова
 -- не задевала край крыла; поднята — лежит вдоль этого края над двором (RaisedX). Width — ширина, Guard — невидимые поручни.
@@ -79,11 +96,14 @@ MuseumLayoutB.RoofAccess = {
 		Width = 2.6,
 		Treads = 9,
 		Rail = V(0.3, 0.9, 0),
+		RailSink = 0.25, -- тетива ниже плоскости ступеней на столько
 		Tread = V(0, 0.3, 1),
 		Guard = { Height = 4, Gap = 1.75, Short = 3 },
 		Seconds = 1.6, -- опускается и поднимается
 	},
 	Edge = { Height = 12, Thick = 0.5, Court = 20 }, -- Court — от какой высоты перекрыт фасад над двором
+	-- невидимый пол поверх плит мест: площадка босса ±Boss по x, крыло от WingIn до WingOut; Gap — отступ от краёв по z
+	Floor = { Boss = 15.9, BossGap = 0.4, WingIn = 16.55, WingOut = 38.75, WingGap = 0.25 },
 	Spot = { Height = 2.5, Reach = 9 },
 	Zone = { Margin = 1, Above = 20 },
 }
@@ -174,6 +194,8 @@ MuseumLayoutB.Ramp = {
 	Z0 = RAMP_Z0,
 	Z1 = RAMP_Z1,
 	Slab = 0.8, -- толщина наклонной плиты полого пандуса
+	-- полый пандус: толщина боковой стенки, её отступ внутрь, на сколько ниже плиты, верх косяка двери от пола балкона
+	Side = { Thick = 0.5, Inset = 0.2, Drop = 0.3, Lintel = 1.2 },
 	Door = { X0 = -32.6, X1 = -28.6, Height = 11.4, Z0 = 44.6, Z1 = 45 }, -- проём в торце (от пола; D112 п. 3, было 9.6)
 }
 
@@ -230,6 +252,23 @@ for _, sx in { -SX, SX } do
 end
 -- Свет и мебель (точки в осях музея): прожекторы на главный пьедестал, фонари, кадки, скамейки (центр и куда
 -- смотрят), постаменты статуй у крыльца (верх).
+-- Свет: дальность и яркость ламп (цвет — World/Models/MuseumB): люстры, фонари (y — высота огня), прожекторы главного
+-- пьедестала (D112 п. 2: было 2, угол 50 — белое у монстров выгорало), хранилище. Lamp — лампа места над занятым
+-- постаментом: высота над полом места (там же прожектор презентации), дальность, угол, яркость (PartBuilder).
+MuseumLayoutB.Lights = {
+	Chandelier = { range = 20, brightness = 0.75 }, -- D112: люстр 11 вместо 6
+	Lantern = { range = 12, brightness = 0.9, y = 3.9 },
+	Spot = { range = 24, brightness = 0.9, angle = 36 },
+	Vault = { range = 26, brightness = 1 },
+	Lamp = { y = 9.3, range = 14, angle = 55, brightness = 1 },
+}
+-- Свои краски набора: роли корпуса (World/Models/MuseumB, ROLE) и меши отделки по имени; пусто — обычные.
+MuseumLayoutB.Colors = {} :: { [string]: Color3 }
+MuseumLayoutB.MeshColors = {} :: { [string]: Color3 }
+-- Размер мешей отделки: Default — у всех, остальные — по имени меша (люстры — ChandelierScale).
+MuseumLayoutB.MeshScale = { Default = 1 } :: { [string]: number }
+-- Размер мешей постамента по редкости и Center — у главного (пусто — Default): ширина и высота растут по-разному.
+MuseumLayoutB.PedestalScale = {} :: { [string]: Vector3 }
 MuseumLayoutB.Spots = { V(-8.8, F + 2.3, 14.1), V(8.8, F + 2.3, 14.1) }
 MuseumLayoutB.SpotTarget = V(0, 8.2, 23)
 MuseumLayoutB.Lanterns = {
@@ -280,7 +319,9 @@ MuseumLayoutB.Statues = {
 -- главного пьедестала — бархат (как пустой).
 MuseumLayoutB.Themes = {} :: { [string]: string }
 -- Табличка «Музей монстров» над воротами: центр и размер доски.
-MuseumLayoutB.Sign = { Center = V(0, 22.1, -0.3), Size = V(18, 5, 0.6) }
+MuseumLayoutB.Sign = { Center = V(0, 22.1, -0.3), Size = V(18, 5, 0.6), Pixels = 40 }
+-- Круглое фото и ник владельца над табличкой (D41), в осях участка (y — от пола первого этажа).
+MuseumLayoutB.OwnerTag = V(0, 29.1, -1.5)
 
 -- Неподвижные меши отделки (в осях музея, World/MuseumBKit).
 MuseumLayoutB.StaticMeshes = {
@@ -326,7 +367,8 @@ MuseumLayoutB.Plot = {
 	-- сундук «В инвентарь» во дворе у ворот слева, замок смотрит на ковёр
 	Chest = { Center = P(-10.5, F, 6), Face = V(1, 0, 0) },
 	-- дверь взлома в воротах (проём 12 × 16) и лазеры поперёк прохода: у ворот и за главным пьедесталом
-	Door = { Size = V(12, 16, 0.6), At = P(0, F + 8, 0.7) },
+	-- Hack — откуда мерить расстояние до взломщика
+	Door = { Size = V(12, 16, 0.6), At = P(0, F + 8, 0.7), Hack = P(0, F + 8, 0.7) },
 	Lasers = {
 		Entrance = { z = 3, length = 12, y = 2.4 },
 		Gallery = { z = 37, length = 36, y = 2.4 }, -- имя прежнее (сохранения): поперёк двора за пьедесталом

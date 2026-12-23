@@ -1,15 +1,18 @@
 --!nocheck
 -- Таблица «вид — рост на месте крыши» (D112 п. 5): правило роста игры (MonsterSize, место Roof) и размеры видов из
--- Config/Items; проверяет, что места не пересекаются и что любой Легендарный ниже 23. Запуск из корня репозитория:
--- lune run scripts/lune/roof_heights.luau. Ошибка — код 1.
+-- Config/Items; проверяет, что места не пересекаются и что любой Легендарный не выше своего роста. Запуск из корня репозитория:
+-- lune run scripts/lune/roof_heights.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
 
 local Env = require("./env")
 
+local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
+local STEP = if SET == "X3" then 246 else 90 -- шаг музеев в одном ряду
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
-local L = Env.Require("ReplicatedStorage.Shared.Config.MuseumLayoutB")
+local L = Env.Require("ReplicatedStorage.Shared.Config.MuseumSet").Layout
 local MonsterSize = Env.Require("ReplicatedStorage.Shared.MonsterSize")
+local TALL = Env.Require("ReplicatedStorage.Shared.Config.GameConfig").MonsterSize.Height.Legendary
 
 local R, B = L.Roof, L.Boss
 local ok = true
@@ -25,10 +28,10 @@ print(
 		R.Depth,
 		B.MaxWidth,
 		B.MaxDepth,
-		90 - 2 * R.Outer
+		STEP - 2 * R.Outer
 	)
 )
-check(90 - 2 * R.Outer >= 12, "до крыши соседа меньше 12")
+check(STEP - 2 * R.Outer >= 12, "до крыши соседа меньше 12")
 for i, p in R.Places do
 	local x, w, d = math.abs(p.X), R.Width / 2, R.Depth / 2
 	check(x - w >= R.Inner and x + w <= R.Outer, ("место %d шире площадки"):format(i))
@@ -48,7 +51,7 @@ for id, def in Items do
 		local size = MonsterSize.Size(id, "Legendary", "Roof")
 		table.insert(rows, { name = def.displayName, size = size })
 		check(
-			size.Y < 23 and size.X <= R.Width + 1e-3 and size.Z <= R.Depth + 1e-3,
+			size.Y <= TALL + 0.5 and size.X <= R.Width + 1e-3 and size.Z <= R.Depth + 1e-3,
 			def.displayName .. " не по месту"
 		)
 	end

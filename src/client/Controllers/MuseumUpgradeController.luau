@@ -26,7 +26,7 @@ local Loc = require(Shared:WaitForChild("Loc"))
 local DefenseRules = require(Shared:WaitForChild("DefenseRules"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
-local MuseumLayoutB = require(Config:WaitForChild("MuseumLayoutB"))
+local Layout = require(Config:WaitForChild("MuseumSet")).Layout -- раскладка музея по набору (D117)
 local MuseumRules = require(Shared:WaitForChild("MuseumRules"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -429,7 +429,7 @@ render = function()
 	setIcon(current, "Museum")
 	set(current.lines[1], "Text", tx("Upgrade.SpotsOf", slots, MAX_SLOTS))
 	set(current.lines[2], "Text", tx("Upgrade.Defense", devices(level)))
-	local galleries = MuseumLayoutB.BalconyLevel -- D101: второй этаж музея Б
+	local galleries = Layout.BalconyLevel -- D101: второй этаж музея Б
 	local noGalleries = tx("Upgrade.BalconyFrom", galleries)
 	set(current.lines[3], "Text", if level >= galleries then "Balcony open" else noGalleries)
 

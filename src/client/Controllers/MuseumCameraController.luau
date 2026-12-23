@@ -27,18 +27,18 @@
 -- персонаж, не считается. Выбранное игроком расстояние не меняется.
 -- Музей Б (D101): «галереи» — боковые проходы под балконом (за колоннадой двора, |x| > CourtX); большие меши
 -- отделки без столкновений (фасад, арки, мозаика — на весь музей) не гаснут: их коробка закрывала бы всё.
--- Зависит от Config/MuseumLayoutB, Config/UITokens.
+-- Зависит от Config/MuseumSet, Config/UITokens.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
-local MuseumLayoutB = require(Config:WaitForChild("MuseumLayoutB"))
+local MuseumSet = require(Config:WaitForChild("MuseumSet"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 
 local T = UITokens.MuseumCamera
-local L = MuseumLayoutB
+local L = MuseumSet.Layout -- раскладка музея по набору (D117)
 local COURT_X = L.Size.CourtX -- граница двора и боковых проходов (оси участка)
 local FLOOR = L.Size.Floor
 local player = Players.LocalPlayer

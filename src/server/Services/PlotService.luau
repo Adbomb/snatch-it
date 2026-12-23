@@ -96,13 +96,14 @@ function PlotService.GetPlotOf(player: Player): Plot?
 	return plotByPlayer[player]
 end
 
--- Выдаёт первый свободный участок. nil — свободных нет.
+-- Выдаёт первый свободный участок в порядке MapLayout.PlotOrder. nil — свободных нет.
 function PlotService.Assign(player: Player): Plot?
 	if plotByPlayer[player] then
 		return plotByPlayer[player]
 	end
-	for _, plot in plots do
-		if plot.owner == nil then
+	for _, index in MapLayout.PlotOrder do
+		local plot = plots[index]
+		if plot and plot.owner == nil then
 			plot.owner = player
 			plotByPlayer[player] = plot
 			plot.model:SetAttribute("OwnerUserId", player.UserId)

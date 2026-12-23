@@ -5,17 +5,16 @@
 -- них видно, сквозь стены нет. Используют защита (ловушка, капкан, робот, дверь), кражи (D52: красть только изнутри
 -- и с прямой видимостью экспоната) и клиент (подсказка «Украсть» — только внутри музея). plot — таблица участка
 -- сервера (PlotService.Plot) или на клиенте { model, floorOrigin, level } из атрибутов модели участка.
--- «На крыше» (D112, OnRoof) — отдельно, только для кражи. Зависит от Config/GameConfig, Config/MuseumLayoutB, RoofSlots.
+-- «На крыше» (D112, OnRoof) — отдельно, только для кражи. Зависит от Config/GameConfig, Config/MuseumSet, RoofSlots.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("GameConfig"))
-local MuseumLayoutB =
-	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("MuseumLayoutB"))
+local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("MuseumSet")).Layout
 local RoofSlots = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RoofSlots"))
 
-local R = MuseumLayoutB.Roof
-local ZONE = MuseumLayoutB.RoofAccess.Zone
+local R = Layout.Roof
+local ZONE = Layout.RoofAccess.Zone
 local cfg = GameConfig.Defense
 local STEP = 0.05 -- на сколько продвинуть луч за деталь без столкновений
 local MAX_HITS = 12 -- сколько деталей без столкновений луч может пройти
@@ -42,7 +41,7 @@ end
 -- Точка (в осях участка) на крыше музея: над площадками крыльев и босса, не над открытым двором. Крыша — часть музея
 -- только для кражи в Судную ночь (D112): защита и остальное считают по InsideLocal.
 function MuseumSpace.OnRoofLocal(at: Vector3): boolean
-	local floor = R.Top - MuseumLayoutB.Size.Floor
+	local floor = R.Top - Layout.Size.Floor
 	if at.Y < floor or at.Y > floor + ZONE.Above then
 		return false
 	end

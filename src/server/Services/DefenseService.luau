@@ -283,7 +283,7 @@ end
 
 local function nearDoor(thief: any, plot: PlotService.Plot): boolean
 	local root = Validate.GetLiveRoot(thief)
-	return root ~= nil and (root.Position - plot.floorOrigin * cfg.Door.At).Magnitude <= cfg.HackDistance
+	return root ~= nil and (root.Position - plot.floorOrigin * cfg.Door.Hack).Magnitude <= cfg.HackDistance
 end
 
 -- Взлом двери: удержание «Взломать». Начало засчитывается только по правилам: Судная ночь, чужая закрытая дверь,

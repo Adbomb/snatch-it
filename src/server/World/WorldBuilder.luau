@@ -10,13 +10,13 @@
 -- растения строит World/Models/Canyon по теме зоны (TrackThemes.Canyon); на z этих зон вместо переднего обрыва — плато
 -- их последнего яруса до края острова (§6.7), клетка paintCanyon на них не ставится.
 -- Зависит от MapLayout, ModelBuilder, Palette, Studs, Hologram, Signs, World/Models/*, GameConfig, ZonePatterns,
--- Config/MuseumLayoutB, TrackThemes.
+-- Config/MuseumSet, TrackThemes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local ZonePatterns = require(ReplicatedStorage.Shared.Config.ZonePatterns)
 local World = ServerScriptService.Server.World
 local Hologram = require(World.Hologram)
@@ -91,7 +91,7 @@ end
 -- Проём под хранилищем музея index (D101: под задним корпусом музея Б, со стенами): мировые x0, x1, z0, z1.
 local function vaultHole(index: number): (number, number, number, number)
 	local c = MapLayout.PlotCFrame(index).Position
-	local v = MuseumLayoutB.Plot.Vault
+	local v = Layout.Plot.Vault
 	return c.X + v.X0 - v.Wall, c.X + v.X1 + v.Wall, c.Z + v.Z0 - v.Wall, c.Z + v.Z1 + v.Wall
 end
 
@@ -301,10 +301,10 @@ local function buildCliffs(parent: Instance)
 		table.insert(trees, { pos = Vector3.new(x, terrace, SZ + D / 2), size = "M" })
 	end
 	for _, s in { -1, 1 } do
-		for _, z in { 25, 70, 112 } do
+		for _, z in MapLayout.Trees.Terrace do
 			table.insert(trees, { pos = Vector3.new(s * (SX + D / 2), terrace, z), size = "M" })
 		end
-		for _, z in { 10, 60, 120, 160 } do
+		for _, z in MapLayout.Trees.Cliff do
 			table.insert(trees, { pos = Vector3.new(s * (SX + D + 9), HI + c.grass, z), size = "L" })
 		end
 	end
@@ -492,14 +492,23 @@ local TRACK_TILE = 4
 local function neighborProfile(index: number): { Canyon.Segment }
 	local c = MapLayout.Cliff
 	local SX, D = MapLayout.SafeZone.halfX, c.terrace
-	local OX = SX + D + c.outer
+	local OX = MapLayout.CanyonOuter
 	local TH, CX = MapLayout.TrackHalf, MapLayout.CorridorHalf
 	if index < 1 then
-		return {
-			{ x0 = TH, x1 = SX, top = H.Ground - H.Path },
-			{ x0 = SX, x1 = SX + D, top = c.low + c.lowGrass - H.Path },
-			{ x0 = SX + D, x1 = OX, top = c.height + c.grass - H.Path },
-		}
+		-- площадь шире каньона (музей ×3) — рядом с ним только поле
+		local safe: { Canyon.Segment } = {}
+		for _, s in
+			{
+				{ x0 = TH, x1 = SX, top = H.Ground - H.Path },
+				{ x0 = SX, x1 = SX + D, top = c.low + c.lowGrass - H.Path },
+				{ x0 = SX + D, x1 = math.huge, top = c.height + c.grass - H.Path },
+			}
+		do
+			if s.x0 < OX then
+				table.insert(safe, { x0 = s.x0, x1 = math.min(s.x1, OX), top = s.top })
+			end
+		end
+		return safe
 	end
 	if index > #GameConfig.Zones and hasTrackEnd() then
 		return Canyon.Profile(#GameConfig.Zones, OX) -- за концом трассы — копия последней зоны (хвост)
@@ -516,9 +525,8 @@ end
 -- Опции Canyon для куска segment (0 … ZoneSegments − 1, по умолчанию 0) зоны index на карте (D88: зона — куски по
 -- ZoneSegment подряд; у входа первого куска — профиль соседа, у выхода последнего — тоже, между кусками — свой).
 function WorldBuilder.CanyonOptions(index: number, segment: number?): Canyon.Options
-	local c = MapLayout.Cliff
 	local k = segment or 0
-	local outer = MapLayout.SafeZone.halfX + c.terrace + c.outer
+	local outer = MapLayout.CanyonOuter
 	local own = Canyon.Profile(index, outer)
 	return {
 		start = MapLayout.ZoneStartZ(index) - k * MapLayout.ZoneSegment,
@@ -909,7 +917,7 @@ end
 function WorldBuilder.VaultVolume(index: number): { cframe: CFrame, size: Vector3 }
 	local x0, x1, z0, z1 = vaultHole(index)
 	local floor = H.Floor
-	local v = MuseumLayoutB.Plot.Vault
+	local v = Layout.Plot.Vault
 	local bottom = floor + v.Floor - v.Wall
 	local top = floor + v.Ceiling
 	return {

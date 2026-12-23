@@ -4,21 +4,21 @@
 -- наружному краю крыши и поперёк двора над фасадом: вор с Легендарным спрыгивает во двор, а не на улицу. Невидимый пол
 -- поверх плит мест (сами плиты — меш без столкновений).
 -- Всё — в папке Plot_N.RoofAccess: лестница — корень Ramp (закреплён), остальное приварено и двигается вместе с ним.
--- Точки «Украсть» — PartBuilder (RoofSpots), правила — TheftService. Числа — MuseumLayoutB.RoofAccess.
--- Зависит от PlotService, TimeService, Config/MuseumLayoutB, Config/Textures.
+-- Точки «Украсть» — PartBuilder (RoofSpots), правила — TheftService. Числа — Layout.RoofAccess.
+-- Зависит от PlotService, TimeService, Config/MuseumSet, Config/Textures.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local TweenService = game:GetService("TweenService")
 
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local Textures = require(ReplicatedStorage.Shared.Config.Textures)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
 local TimeService = require(ServerScriptService.Server.Services.TimeService)
 
 local V = Vector3.new
-local A = MuseumLayoutB.RoofAccess
-local R = MuseumLayoutB.Roof
+local A = Layout.RoofAccess
+local R = Layout.Roof
 local LADDER = A.Ladder
 local THICK = 0.3 -- толщина невидимых деталей лестницы
 local WOOD, TREAD = Color3.fromHex("5D3A26"), Color3.fromHex("9A6238") -- дерево перил балкона (museum_b_kit)
@@ -64,7 +64,13 @@ local function buildEdge(origin: CFrame, parent: Instance)
 	local pad = R.Top + R.Pad
 	box("EdgeCourt", origin, V(-R.Inner, A.Edge.Court, -t), V(R.Inner, y1, 0), parent)
 	box("EdgeBoss", origin, V(-R.Inner - t, y0, R.BossBack), V(R.Inner + t, y1, R.BossBack + t), parent)
-	box("FloorBoss", origin, V(-15.9, R.Top, R.BossFront + 0.4), V(15.9, pad, R.BossBack - 0.4), parent)
+	box(
+		"FloorBoss",
+		origin,
+		V(-A.Floor.Boss, R.Top, R.BossFront + A.Floor.BossGap),
+		V(A.Floor.Boss, pad, R.BossBack - A.Floor.BossGap),
+		parent
+	)
 	for _, sx in { -1, 1 } do
 		local function side(name: string, xa: number, za: number, xb: number, zb: number, low: number, high: number)
 			box(name, origin, V(math.min(sx * xa, sx * xb), low, za), V(math.max(sx * xa, sx * xb), high, zb), parent)
@@ -74,7 +80,15 @@ local function buildEdge(origin: CFrame, parent: Instance)
 		side("EdgeReturn", R.Inner - t, R.Front, R.Inner, -t, y0, y1)
 		side("EdgeBack", R.Inner + t, R.Back, R.Outer, R.Back + t, y0, y1)
 		side("EdgeBossSide", R.Inner, R.Back, R.Inner + t, R.BossBack, y0, y1)
-		side("FloorWing", 16.55, R.Front + 0.25, 38.75, R.Back - 0.25, R.Top, pad)
+		side(
+			"FloorWing",
+			A.Floor.WingIn,
+			R.Front + A.Floor.WingGap,
+			A.Floor.WingOut,
+			R.Back - A.Floor.WingGap,
+			R.Top,
+			pad
+		)
 	end
 end
 
@@ -102,7 +116,7 @@ local function buildLadder(origin: CFrame, parent: Instance): Ladder
 	end
 	for _, sx in { -1, 1 } do
 		local rail = LADDER.Rail
-		local at = down * CFrame.new(sx * (half - rail.X / 2), rail.Y / 2 - 0.25, 0)
+		local at = down * CFrame.new(sx * (half - rail.X / 2), rail.Y / 2 - LADDER.RailSink, 0)
 		weld(part("Rail", V(rail.X, rail.Y, length), at, parent, WOOD))
 		local g = LADDER.Guard
 		local guard = part(
@@ -167,7 +181,7 @@ function RoofAccessService.Init()
 	for _, plot in PlotService.GetPlots() do
 		local folder = Instance.new("Folder")
 		folder.Name = "RoofAccess"
-		local origin = plot.floorOrigin * CFrame.new(0, -MuseumLayoutB.Size.Floor, 0)
+		local origin = plot.floorOrigin * CFrame.new(0, -Layout.Size.Floor, 0)
 		buildEdge(origin, folder)
 		table.insert(ladders, buildLadder(origin, folder))
 		folder.Parent = plot.model

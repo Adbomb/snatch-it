@@ -8,6 +8,7 @@
 
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local task = require("@lune/task")
 
@@ -28,6 +29,7 @@ local MOUNTS = {
 }
 
 local Env = {}
+Env.Globals = {} -- чего нет в Lune и что проверка подставляет модулям сама (например, Content)
 
 local PathMT = {}
 
@@ -129,11 +131,15 @@ local services = {
 		Heartbeat = { Connect = function() end },
 		Stepped = { Connect = function() end },
 	},
-	CollectionService = { AddTag = function() end, HasTag = function()
-		return false
-	end, GetTagged = function()
-		return {}
-	end },
+	CollectionService = {
+		AddTag = function() end,
+		HasTag = function()
+			return false
+		end,
+		GetTagged = function()
+			return {}
+		end,
+	},
 }
 
 local game = {
@@ -149,11 +155,31 @@ local requireModule
 
 local function makeEnv(own: { string })
 	local env = {}
-	for _, name in {
-		"Vector3", "Vector2", "CFrame", "Color3", "ColorSequence", "ColorSequenceKeypoint", "NumberSequence",
-		"NumberSequenceKeypoint", "NumberRange", "UDim", "UDim2", "Rect", "Ray", "Region3", "BrickColor", "Font",
-		"Enum", "Instance", "PhysicalProperties", "Faces", "Axes",
-	} do
+	for _, name in
+		{
+			"Vector3",
+			"Vector2",
+			"CFrame",
+			"Color3",
+			"ColorSequence",
+			"ColorSequenceKeypoint",
+			"NumberSequence",
+			"NumberSequenceKeypoint",
+			"NumberRange",
+			"UDim",
+			"UDim2",
+			"Rect",
+			"Ray",
+			"Region3",
+			"BrickColor",
+			"Font",
+			"Enum",
+			"Instance",
+			"PhysicalProperties",
+			"Faces",
+			"Axes",
+		}
+	do
 		env[name] = roblox[name]
 	end
 	env.Random = Random
@@ -165,7 +191,12 @@ local function makeEnv(own: { string })
 	end
 	env.script = proxy(own)
 	env.require = requireModule
-	return setmetatable(env, { __index = _G })
+	return setmetatable(env, {
+		__index = function(_, key)
+			local own = Env.Globals[key]
+			return if own ~= nil then own else (_G :: any)[key]
+		end,
+	})
 end
 
 requireModule = function(target)
@@ -179,6 +210,22 @@ requireModule = function(target)
 		cache[file] = fn()
 	end
 	return cache[file]
+end
+
+-- Набор музея для проверки ("Old" или "X3", Config/MuseumSetName): звать до первого Env.Require.
+function Env.UseSet(name: string)
+	local file = "src/shared/Config/MuseumSetName.luau"
+	assert(next(cache) == nil, "Env.UseSet: модули уже загружены")
+	assert(fs.isFile(file), "Env.UseSet: нет " .. file)
+	cache[file] = name
+end
+
+-- Набор из первого слова командной строки («lune run scripts/lune/check_….luau X3»; пусто — "Old"). Возвращает имя.
+function Env.UseArgSet(): string
+	local name = process.args[1] or "Old"
+	assert(name == "Old" or name == "X3", "набор музея — Old или X3, а не " .. name)
+	Env.UseSet(name)
+	return name
 end
 
 -- Модуль по пути вида "ServerScriptService.Server.World.MapLayout".
@@ -197,7 +244,9 @@ function Env.FakeRoot(groups: { { name: string, bricks: { any } } })
 			table.insert(list, {
 				Name = b.name or "Brick",
 				Parent = model,
-				Shape = if b.shape and b.shape ~= "Block" and not isTruss
+				Shape = if b.shape
+						and b.shape ~= "Block"
+						and not isTruss
 					then (roblox.Enum.PartType :: any)[b.shape]
 					else roblox.Enum.PartType.Block,
 				Transparency = b.transparency or 0,

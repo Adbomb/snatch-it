@@ -3,15 +3,16 @@
 -- капкан без цены не продаётся, когда покупать и ставить, лимит min(уровень, 5) и по одному виду, места на полу зала
 -- (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих координатах постаментов и сундука
 -- (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до ночи (Settle).
--- Запуск из корня репозитория: lune run scripts/lune/check_defense.luau.
+-- Запуск из корня репозитория: lune run scripts/lune/check_defense.luau [Old | X3].
 
 local process = require("@lune/process")
 
 local Env = require("./env")
 
 local Vector3 = Env.roblox.Vector3
+local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
-local MuseumLayoutB = Env.Require("ReplicatedStorage.Shared.Config.MuseumLayoutB")
+local Layout = Env.Require("ReplicatedStorage.Shared.Config.MuseumSet").Layout
 local DefenseRules = Env.Require("ReplicatedStorage.Shared.DefenseRules")
 
 local failed, passed = 0, 0
@@ -111,19 +112,18 @@ do
 	)
 end
 
-print(
-	"Где ставить (оси участка, постаменты и сундук — Config/MuseumLayoutB, музей Б D101):"
-)
+print("Где ставить (оси участка, постаменты и сундук — Config/MuseumSet):")
 do
 	local showcases = {}
-	for _, place in MuseumLayoutB.Places do
+	for _, place in Layout.Places do
 		if place.unlock <= 1 then
 			table.insert(showcases, place.center)
 		end
 	end
-	local chest = MuseumLayoutB.Plot.Chest.Center
+	local chest = Layout.Plot.Chest.Center
+	local k = if SET == "X3" then 3 else 1 -- здание втрое больше — те же места втрое дальше от оси
 	local function spot(x, z, others)
-		return DefenseRules.CheckFreeSpot(cfg, Vector3.new(x, 0, z), showcases, chest, others or {})
+		return DefenseRules.CheckFreeSpot(cfg, Vector3.new(x * k, 0, z * k), showcases, chest, others or {})
 	end
 	check(
 		spot(-14, 16) == nil and spot(14, 30) == nil,
@@ -145,7 +145,7 @@ do
 		"за стенами и снаружи — нельзя"
 	)
 	check(
-		spot(-14, 16, { Vector3.new(-14, 0, 18) }) ~= nil,
+		spot(-14, 16, { Vector3.new(-14, 0, 18) * k }) ~= nil,
 		"вплотную к другому устройству — нельзя"
 	)
 	check(spot(0 / 0, 5) ~= nil, "NaN — нельзя")
@@ -338,8 +338,7 @@ do
 		"на музей уровня 2 устройства уровней 1 и 3 не ставятся (причина — другой уровень)"
 	)
 	check(
-		DefenseRules.CanInstall(cfg, "Door", "Preparation", 2, {}, 0, 0)
-			== "Buy this device first",
+		DefenseRules.CanInstall(cfg, "Door", "Preparation", 2, {}, 0, 0) == "Buy this device first",
 		"нет устройства никакого уровня — «сначала купите»"
 	)
 	check(

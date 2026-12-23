@@ -882,8 +882,7 @@ function DevTools.Canyon(words: { string }): any
 	local Canyon = require(World.Models.Canyon)
 	local CanyonThemes = require(World.CanyonThemes)
 	local H = MapLayout.Heights
-	local c = MapLayout.Cliff
-	local outer = MapLayout.SafeZone.halfX + c.terrace + c.outer
+	local outer = MapLayout.CanyonOuter
 	local origin = CanyonThemes.Long.Origin
 	if words[1] == "CanyonLong" then
 		local old = workspace:FindFirstChild("__CanyonLong")

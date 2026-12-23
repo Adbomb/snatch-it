@@ -22,6 +22,7 @@ local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossClips = require(Shared:WaitForChild("BossClips"))
 local PoseFade = require(Shared:WaitForChild("PoseFade"))
 local Boss1DogRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig"))
+local MuseumSet = require(Shared:WaitForChild("Config"):WaitForChild("MuseumSet"))
 local Boss2TraderRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss2TraderRig"))
 local Boss3RatKingRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss3RatKingRig"))
 local Boss4SphinxRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4SphinxRig"))
@@ -38,7 +39,7 @@ local RIGS = {
 }
 local TAG = "Boss"
 local ROOF_TAG = "RoofBoss"
-local MAX_DISTANCE = 220 -- дальше анимации не считаются (экономия на телефонах)
+local MAX_DISTANCE = MuseumSet.See.Boss -- дальше анимации не считаются (экономия на телефонах)
 -- Босс с клипами вне кадра и дальше NEAR не считается; рамка кадра расширена на MARGIN (босс большой).
 local NEAR, MARGIN = 40, 0.25
 local NEAR_BIG = 80 -- у босса с шагом на месте (rig.Turn — дракон, ~30 стадов от центра до кончика хвоста)

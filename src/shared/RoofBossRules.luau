@@ -1,14 +1,14 @@
--- Босс на крыше музея Б (D101 шаг 6, D112 п. 5–6): масштаб и место по Config/MuseumLayoutB.Boss — чистые правила без мира
+-- Босс на крыше музея Б (D101 шаг 6, D112 п. 5–6): масштаб и место по Config/MuseumSet.Boss — чистые правила без мира
 -- (сервер — Services/RoofBossService, проверка — scripts/lune/check_roof_boss.luau). Оси музея: начало — середина
 -- фасада на земле, x поперёк, y вверх, вход в −z. Модель босса смотрит в +Z своих осей (BossService), на крыше — в −z.
--- Зависит от Config/MuseumLayoutB.
+-- Зависит от Config/MuseumSet.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 
-local B = MuseumLayoutB.Boss
-local PAD = MuseumLayoutB.Roof.Top + MuseumLayoutB.Roof.Pad -- верх плиты места от земли
+local B = Layout.Boss
+local PAD = Layout.Roof.Top + Layout.Roof.Pad -- верх плиты места от земли
 
 local RoofBossRules = {}
 

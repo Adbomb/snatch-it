@@ -1,9 +1,9 @@
 --!strict
 -- Рост и лицо нового монстра зоны по редкости особи (D100, D108, D110, D111): спокойное лицо — Обычный и Редкий,
 -- суровое — Эпический и Легендарный (у Легендарного — золото); рост — GameConfig.MonsterSize.Height по всей высоте
--- модели и зависит от места: в руках (Hand) — не выше HandMax, на постаменте двора (Pedestal) — свой, на крыше (Roof) —
--- свой, но не шире и не глубже места (RoofWidth, RoofDepth). В руках и на постаменте монстр шире MaxWidth уменьшается
--- целиком. Действует только на виды с полем stage
+-- модели и зависит от места: в руках (Hand) — не выше HandMax своей редкости, на постаменте двора (Pedestal) — свой, на крыше (Roof) —
+-- свой, но не шире и не глубже места (RoofWidth, RoofDepth). В руках монстр шире HandWidth, на постаменте — шире MaxWidth
+-- уменьшается целиком. Действует только на виды с полем stage
 -- (Config/Items): прежние монстры стоят в своём размере и с одним лицом. В проходе под пандусом и в хранилище (Vault,
 -- D112) ноша любого вида — не выше VaultHeight и не шире VaultWidth, но не больше, чем в руках. Сервер и клиент считают одинаково.
 --   Has(itemId)               — новый ли это вид;
@@ -60,9 +60,10 @@ function MonsterSize.Fit(size: Vector3, rarity: string, place: Place?): number
 		return math.min(height / size.Y, S.RoofWidth / size.X, S.RoofDepth / size.Z)
 	end
 	if place ~= "Pedestal" then
-		height = math.min(height, S.HandMax)
+		height = math.min(height, S.HandMax[rarity])
 	end
-	return math.min(height / size.Y, S.MaxWidth / math.max(size.X, size.Z))
+	local width = if place == "Pedestal" then S.MaxWidth else S.HandWidth
+	return math.min(height / size.Y, width / math.max(size.X, size.Z))
 end
 
 function MonsterSize.Scale(itemId: string, rarity: any, place: Place?): number

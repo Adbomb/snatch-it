@@ -3,12 +3,15 @@
 -- левая рука игрока, смотрящего на музеи) поле качалки с огромной гантелью и табличкой «Улучшение»; у переднего
 -- края — лавки «Аура» и «Продажа» по бокам от коридора уровней. Коридор уходит в -Z: зоны трассы подряд (D86: зона —
 -- ступень биома, на карте GameConfig.MapZones), игрок проходит зону N, чтобы попасть в N+1.
--- Ни от чего не зависит, кроме GameConfig.
+-- Место музеев, размер площади, лавки и поля качалки — из набора музея (Config/MuseumSet, D117 п. 1): у старого и у
+-- музея ×3 они разные. Зависит от GameConfig и Config/MuseumSet.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 
+local MAP = MuseumSet.Map
 local MapLayout = {}
 
 -- Обрыв (D75, решение владельца 2026-11-28): безопасная зона кончается обрывом, трасса зон лежит ниже на Drop.
@@ -21,12 +24,14 @@ MapLayout.Heights = {
 	Water = -1.2, -- уровень воды вокруг острова
 	Track = 0.1 - MapLayout.Drop, -- земля коридора зон (под плитами полов)
 	Path = 0.3 - MapLayout.Drop, -- полы зон
-	Floor = 1.4, -- пол музеев (PartBuilder.FloorTop): на ступень выше травы
+	Floor = MuseumSet.Layout.Size.Floor, -- пол музеев (PartBuilder.FloorTop): на ступень выше травы
 }
 
 -- Безопасная зона: от входа в коридор (z = 0) до дальней стены; коридор уровней — полоса ±CorridorHalf.
--- D101 §8.4: 466 × 145 — пять музеев Б (69 × 67 с крыльцом) с шагом 90, фасады на z = 80.
-MapLayout.SafeZone = { halfX = 233, back = 145 }
+-- CanyonOuter — край плато каньона от оси: от ширины площади он не зависит (D117 п. 7).
+MapLayout.SafeZone = MAP.SafeZone
+MapLayout.CanyonOuter = MAP.CanyonOuter
+MapLayout.Trees = MAP.Trees -- деревья на боковых террасах и обрывах: места по z (World/WorldBuilder)
 MapLayout.CorridorHalf = 92
 
 -- Обрывы (D36): земля 30 с травой поверху; у безопасной зоны сзади и по бокам — уступом: нижняя терраса
@@ -41,32 +46,38 @@ MapLayout.Cliff = {
 	lip = 1, -- трава нависает над гранью обрыва
 }
 
--- Участки: начало музея Б (середина фасада на земле, вход в -Z; Config/MuseumLayoutB) — PlotCFrame. Шаг 90 (D101
--- §8.4); участок 1 — по +X (левая рука игрока).
-local PLOT_XS = { 180, 90, 0, -90, -180 }
-local PLOT_Z = 80
-MapLayout.PlotXs = PLOT_XS
+-- Участки: начало музея (середина фасада на земле, вход в -Z; MuseumSet.Layout) — PlotCFrame; место и поворот — в
+-- наборе. Участок 1 — по +X (левая рука игрока).
+local PLOTS = MAP.Plots
+MapLayout.PlotXs = {} :: { number }
+for index, plot in PLOTS do
+	MapLayout.PlotXs[index] = plot.x
+end
+MapLayout.PlotOrder = MAP.Order -- в каком порядке участки занимают игроки
 assert(
-	#PLOT_XS == GameConfig.World.PlotCount,
+	#PLOTS == GameConfig.World.PlotCount and #MAP.Order == #PLOTS,
 	"MapLayout: число участков не совпадает с GameConfig.World.PlotCount"
 )
 
 function MapLayout.PlotCFrame(index: number): CFrame
-	return CFrame.new(PLOT_XS[index], 0, PLOT_Z)
+	local plot = PLOTS[index]
+	return CFrame.new(plot.x, 0, plot.z) * CFrame.Angles(0, math.rad(plot.turn), 0)
 end
 
--- Поле качалки и табличка «Улучшение» — в координатах участка (x — от оси музея, z < -13 — перед статуями у крыльца).
-MapLayout.PlotYard = {
-	field = Vector2.new(24, -32), -- D101: на 4 дальше от оси — табличка центрального участка не у точки появления (0, 52)
-	sign = Vector2.new(11, -30),
-}
+-- Поле качалки и табличка «Улучшение» участка — в координатах участка (x — от оси музея). У музея с тумбой Легендарного
+-- (side) — с другой стороны от неё (D117 п. 5).
+function MapLayout.PlotYard(index: number): { field: Vector2, sign: Vector2 }
+	local k = if PLOTS[index].side > 0 then -1 else 1
+	local yard = MAP.Yard
+	return { field = yard.field * Vector2.new(k, 1), sign = yard.sign * Vector2.new(k, 1) }
+end
 
--- Лавки у переднего края по бокам от полосы броска, лицом к полю (D41: World/Models/Shops; D104 — ближе к уровням:
--- x ±62, было ±124; вид — D106). «Продажа» ~34 × 32 ст., «Аура» с вихрем — до 34 в поперечнике: от полосы
+-- Лавки у переднего края по бокам от полосы броска, лицом к полю (D41: World/Models/Shops; D104 — ближе к уровням; место —
+-- в наборе: у старого музея x ±62; вид — D106). «Продажа» ~34 × 32 ст., «Аура» с вихрем — до 34 в поперечнике: от полосы
 -- (|x| ≤ 40) — не меньше 4.8, от поля качалки участка 4 (x -72…-60, z 42…54) — 5.8.
 MapLayout.Shops = {
-	{ kind = "Aura", position = Vector3.new(62, 0, 20) },
-	{ kind = "Sell", position = Vector3.new(-62, 0, 20) },
+	{ kind = "Aura", position = MAP.Shops.Aura },
+	{ kind = "Sell", position = MAP.Shops.Sell },
 }
 
 -- Точка появления посередине поля, лицом к уровням (D104).

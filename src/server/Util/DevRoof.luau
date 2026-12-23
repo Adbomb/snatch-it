@@ -4,7 +4,7 @@
 -- <участок> off» убирает. «RoofRaid host <вид…>» — тестовый хозяин на свободном участке с настоящими Легендарными на
 -- крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же обработчиками, что подсказка «Украсть»;
 -- «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного. Таблица роста — scripts/lune/roof_heights.luau.
--- Зависит от BossService, PlotService, Util/ItemFactory, Shared/RoofSlots, Shared/RoofBossRules, Config/MuseumLayoutB.
+-- Зависит от BossService, PlotService, Util/ItemFactory, Shared/RoofSlots, Shared/RoofBossRules, Config/MuseumSet.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -12,7 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Server = ServerScriptService.Server
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
-local MuseumLayoutB = require(ReplicatedStorage.Shared.Config.MuseumLayoutB)
+local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local BossService = require(Server.Services.BossService)
@@ -46,16 +46,18 @@ local function boss(folder: Instance, plot: PlotService.Plot, zone: number): str
 	model:ScaleTo(RoofBossRules.Scale(full))
 	local box, size = model:GetBoundingBox()
 	local offset = model:GetPivot():ToObjectSpace(box)
-	local origin = plot.floorOrigin * CFrame.new(0, -MuseumLayoutB.Size.Floor, 0)
+	local origin = plot.floorOrigin * CFrame.new(0, -Layout.Size.Floor, 0)
 	model:PivotTo(origin * RoofBossRules.BoxFrame(size) * offset:Inverse())
 	model.Parent = folder
-	return ("%s %.1f × %.1f × %.1f (при росте 25 — %.1f × %.1f)"):format(
+	local tall = Layout.Boss.Height
+	return ("%s %.1f × %.1f × %.1f (при росте %g — %.1f × %.1f)"):format(
 		model.Name,
 		size.X,
 		size.Y,
 		size.Z,
-		full.X * 25 / full.Y,
-		full.Z * 25 / full.Y
+		tall,
+		full.X * tall / full.Y,
+		full.Z * tall / full.Y
 	)
 end
 
