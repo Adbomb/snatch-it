@@ -1,11 +1,12 @@
 """D107 · новый вид в одном ряду с принятыми: один свет, один ракурс (3/4 и спереди), один рост в кадре.
 
 Зачем: проверка до показа (навык new-monster, шаг 2) — лист и замеры могут сойтись, а стиля семьи нет (пантера, 2026-12-23).
-Что смотреть: уступы и острые рёбра; на теле 3–4 цвета; цвета такие же сочные. Печатает по каждому виду насыщенность
+Что смотреть: уступы и острые рёбра; на теле 3–4 цвета; цвета такие же сочные; на теле есть скруглённые контуры D39. Печатает по каждому виду насыщенность
 (HSV, медиана по модели) и цвета, которые занимают больше 4 % кадра 3/4.
 
 Запуск (PY — venv инструментов): PY scripts/blender/d107/d107_family_row.py <slug> [--mood kind|stern] [--out <файл.png>]
-  [--with z4_wolf_boss,z5_boar_kirin,z3_kirin_boss] [--fresh]
+  [--with z4_wolf_boss,z5_boar_kirin,z3_kirin_boss] [--fresh] [--close <файл.png>]
+--close — ещё лист «плечо и бедро крупно» тех же видов: виден ли контур D39 и чистые ли грани.
 Кадры принятых видов хранятся в assets/concepts/monsters/d107/_ryad/ (не в git), --fresh снимает их заново.
 Зависит от: Blender (путь — d107_render.py), модули видов D107, art_style.py, z4_stump_boss.py (cycles), Pillow.
 """
@@ -16,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILY = "z4_wolf_boss,z5_boar_kirin,z3_kirin_boss"
 SHOTS = (("q34", -40, 0.3), ("front", 0, 0.12))  # имя, поворот, высота камеры в долях охвата
+CLOSE = (("shoulder", "UpperFL"), ("hip", "ThighBL"))  # имя, сустав: крупные кадры сбоку-спереди
 RISE = 4.6  # рост, под который поставлен свет студии; у других свет и камера отодвигаются во столько же раз
 
 
@@ -66,6 +68,17 @@ def shoot(slug, out):
             prev.shot(os.path.join(out, f"{name}{'_mask' if mask else ''}.png"), (x, -3.2 * size, lo.z + 0.45 * size + up * size), (x, 0, lo.z + 0.38 * size), 90, (900, 780))
 
 
+    if hasattr(mod, "RIG"):
+        t = math.radians(-66)
+        turn.rotation_euler = (0, 0, -t)
+        prev.scene.cycles.samples = 64
+        floor.hide_render = prev.scene.render.film_transparent = False
+        for name, joint in CLOSE:
+            p = Vector(mod.RIG[joint][0])
+            x, y, z, size = p.x * math.cos(t) - p.y * math.sin(t), p.x * math.sin(t) + p.y * math.cos(t), p.z - 0.25 * k, 2.6 * k
+            prev.shot(os.path.join(out, name + ".png"), (x, y - 3.4 * size, z + 0.45 * size), (x, y, z), 90, (900, 780))
+
+
 def measure(folder):
     """Насыщенность и крупные цвета по кадру 3/4."""
     import numpy as np
@@ -95,6 +108,7 @@ def main():
     p.add_argument("--out")
     p.add_argument("--with", dest="family", default=FAMILY)
     p.add_argument("--fresh", action="store_true")
+    p.add_argument("--close")
     o = p.parse_args()
     root = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
     store = os.path.join(root, "assets", "concepts", "monsters", "d107", "_ryad")
@@ -102,7 +116,7 @@ def main():
     row, jobs = [(s, "kind") for s in o.family.split(",")] + [(o.slug, o.mood)], []
     for slug, mood in row:
         out = os.path.join(store, slug, mood)
-        if slug != o.slug and not o.fresh and os.path.exists(os.path.join(out, "front_mask.png")):
+        if slug != o.slug and not o.fresh and os.path.exists(os.path.join(out, CLOSE[-1][0] + ".png")):
             continue
         os.makedirs(out, exist_ok=True)
         jobs.append((slug, subprocess.Popen([blender, "--background", "--factory-startup", "--python", os.path.abspath(__file__), "--", slug, out],
@@ -112,20 +126,24 @@ def main():
         if job.returncode or "Traceback" in log:
             sys.exit(f"{slug}: {log[-1500:]}")
     w, h, top = 900, 780, 60
-    sheet = Image.new("RGB", (w * len(row), h * 2 + top), (24, 24, 30))
-    draw, font = ImageDraw.Draw(sheet), ImageFont.truetype("arialbd.ttf", 38)
-    for i, (slug, mood) in enumerate(row):
-        folder = os.path.join(store, slug, mood)
-        src = open(os.path.join(HERE, slug + ".py"), encoding="utf-8").read()
-        name = re.search(r'"ru": "([^"]+)"', src)
-        draw.text((w * i + 20, 8), (name.group(1) if name else slug) + ("" if slug == o.slug else " (принят)"), (240, 240, 244), font)
-        for j, view in enumerate(("q34", "front")):
-            sheet.paste(Image.open(os.path.join(folder, view + ".png")).convert("RGB"), (w * i, top + h * j))
-        s, rich, big = measure(folder)
+    font = ImageFont.truetype("arialbd.ttf", 38)
+
+    def sheet(shots, path):
+        page = Image.new("RGB", (w * len(row), h * len(shots) + top), (24, 24, 30))
+        draw = ImageDraw.Draw(page)
+        for i, (slug, mood) in enumerate(row):
+            name = re.search(r'"ru": "([^"]+)"', open(os.path.join(HERE, slug + ".py"), encoding="utf-8").read())
+            draw.text((w * i + 20, 8), (name.group(1) if name else slug) + ("" if slug == o.slug else " (принят)"), (240, 240, 244), font)
+            for j, view in enumerate(shots):
+                page.paste(Image.open(os.path.join(store, slug, mood, view + ".png")).convert("RGB"), (w * i, top + h * j))
+        page.save(path)
+        print("ROW_SHEET", path)
+    for slug, mood in row:
+        s, rich, big = measure(os.path.join(store, slug, mood))
         print(f"ROW {slug} {mood}: насыщенность {s:.2f}, сочных точек {rich:.0%}, цвета {big}")
-    out = o.out or os.path.join(store, f"{o.slug}_{o.mood}.png")
-    sheet.save(out)
-    print("ROW_SHEET", out)
+    sheet([name for name, _, _ in SHOTS], o.out or os.path.join(store, f"{o.slug}_{o.mood}.png"))
+    if o.close:
+        sheet([name for name, _ in CLOSE], o.close)
 
 
 if __name__ == "__main__":

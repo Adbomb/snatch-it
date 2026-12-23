@@ -78,13 +78,16 @@ def _flat_material(name, code):
     return mat
 
 
-def _face_coords(nt):
-    """(u, v, top) рисунка: на боковых гранях u — вдоль грани (по касательной), v — высота; сверху u, v = x, y."""
+def _face_coords(nt, mid=None):
+    """(u, v, top) рисунка: на боковых гранях u — вдоль грани (по касательной), v — высота; сверху u, v = x, y.
+    mid — отступ, вокруг которого стоит сетка по x у парных деталей (середина ноги), левая и правая зеркальны."""
     p = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(nt.nodes.new("ShaderNodeTexCoord").outputs["Object"], p.inputs["Vector"])
     n = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(nt.nodes.new("ShaderNodeNewGeometry").outputs["True Normal"], n.inputs["Vector"])
     px, py, pz = p.outputs["X"], p.outputs["Y"], p.outputs["Z"]
+    if mid is not None:
+        px = _math(nt, "SUBTRACT", _math(nt, "ABSOLUTE", px), mid)
     nx, ny, nz = n.outputs["X"], n.outputs["Y"], n.outputs["Z"]
     top = _math(nt, "GREATER_THAN", _math(nt, "ABSOLUTE", nz), 0.7)
     flat = _math(nt, "MAXIMUM", _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "MULTIPLY", nx, nx),
@@ -101,12 +104,13 @@ def _ring_material(name, code, z0, ring=None):
     (профиль «полка с коротким скатом»: край чётче при той же ширине). Без core — прежний плавный профиль.
     ring["blocks"] = (клетка, контраст) — поверх цвета крупные блоки 3 близких оттенков (×1 ± контраст), сетка
     выровнена по сетке контуров (клетка = шаг / 2 — блоки ровно по четвертям квадрата); ring["no_ring"] — только
-    блоки, без контуров (рога, шипы, щитки); ring["bump"] — сила рельефа контура (по умолчанию 0.8)."""
+    блоки, без контуров (рога, шипы, щитки); ring["bump"] — сила рельефа контура (по умолчанию 0.8);
+    ring["mid"] — середина сетки по x у парных деталей (см. _face_coords)."""
     ring = ring or RING
     mat = _flat_material(name, code)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    u, v, top = _face_coords(nt)
+    u, v, top = _face_coords(nt, ring.get("mid"))
     step, inner = ring["step"], ring["size"] / 2 - ring["rad"]
     off_v = _math(nt, "SUBTRACT", step / 2, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, top), z0))
     factor = 1.0

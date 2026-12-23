@@ -8,7 +8,7 @@ python scripts/blender/d107/d107_studio_fixture.py --clean. Удаляются �
 Rojo 7.7.1 падает на удалении папки в src, и плагин Studio отключается (2026-12-18, дважды; BUGS.md).
 Запуск: python scripts/blender/d107/d107_studio_fixture.py [--size 1024] <ID> [<ID> …]
   <ID>:gold — золотая карта; draft:<slug>:<kind|stern> — модель до запекания (цвета без колец и теней);
-  paint:<slug>:<kind|stern>[:<вариант>] — то же с пробной краской: рисунок и тени запекаются во временную папку, assets
+  paint:<slug>:<kind|stern>[:<вариант>] — то же с пробной краской: рисунок, рельеф и тени запекаются во временную папку, assets
   не трогает; вариант уходит скрипту вида в D107_VARIANT (у волка light — шерсть светлее).
 Зависит от: Blender (d107_render.BLENDER), Pillow.
 """
@@ -76,6 +76,11 @@ def draft_dump(slug, path, paint=False):
     col = bpy.data.collections.new("Draft")
     bpy.context.scene.collection.children.link(col)
     a = mod.build()
+    if paint:  # место на карте — как при запекании: деталям с контуром D39 вдвое больше, иначе контур на примерке теряется
+        from d107_boss_export import FLAT_UV
+        a.uv_boost = {k: FLAT_UV for k, (_, rings) in a.colors.items() if not rings and k not in mod.SHARP}
+        if hasattr(mod, "uv_plan"):
+            a.uv_boost.update(mod.uv_plan(a))
     obj = a.build(col)
     mod.cull(obj, a)
     me, keys = obj.data, list(a.colors)
@@ -151,10 +156,12 @@ def main():
                 size = SIZE
                 with Image.open(os.path.join(tmpdir, "paint_color.png")) as im:
                     color = im.convert("RGB")
+                with Image.open(os.path.join(tmpdir, "paint_normal.png")) as im:
+                    normal = im.convert("RGB")
         vb = b"".join(struct.pack("<ffffffff", *v) for v in m["v"])
         tb = b"".join(struct.pack("<HHH", *t) for t in m["t"])
         if paint:
-            emis, normal = Image.new("L", (size, size)), None
+            emis = Image.new("L", (size, size))
         elif draft:
             size, color = 128, Image.new("RGB", (128, 128))
             for i, code in enumerate(m["colors"]):
