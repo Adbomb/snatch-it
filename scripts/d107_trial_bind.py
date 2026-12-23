@@ -42,10 +42,10 @@ GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, 
             "Z1CanopyJackalope": 1.2, "Z1BloomtailPeafowl": 1, "Z1Glowpuff": 0.35, "Z7CloudStag": 0.5,
             "Z1DaisywingDragonfly": 0.6, "Z1GlowringAmphisbaena": 1, "Z2SolarScarab": 0.6,
             "Z4StumpChomper": 0.8, "Z4SporeWolf": 0.8, "Z5PeppermintBoar": 0.8, "Z8FrosthornRhino": 0.8,
-            "Z5LollipopPanther": 0.25, "Z8FrostplumePenguin": 1.5, "Z8FrostmaneBison": 1.5}
+            "Z5LollipopPanther": 0.25, "Z8FrostplumePenguin": 1.5, "Z8FrostmaneBison": 2}
 # Оттенок свечения (EmissiveTint) — виду, у которого середина глаза на карте цвета почти белая: без него она выгорает. Пингвин
 # (загруженные меши в свете зоны 8, 2026-12-23; в Play ещё не смотрели): 3D9BFF — глаз голубой (насыщенность 0.6 против 0.5),
-# теневые ноги ярче стены на 20
+# теневые ноги ярче стены на 20. Бизон (так же, без Play): на 1.5 дальние ноги ярче стены на 14–20, на 2 — на 23–33; снег в маску не входит
 GLOW_TINT = {"Z8FrostplumePenguin": "3D9BFF", "Z8FrostmaneBison": "3D9BFF"}
 GOLD_TINT = [1, 0.93, 0.8]
 # Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
