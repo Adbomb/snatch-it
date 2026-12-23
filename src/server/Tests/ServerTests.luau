@@ -8589,8 +8589,8 @@ local ZONE_MONSTERS = {
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
 }
--- В каталоге, но пока не выпадают (noDrop): включаются в поимку отдельным шагом.
-local WAITING = { Z5PeppermintBoar = true, Z8FrosthornRhino = true }
+-- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Сейчас выпадают все.
+local WAITING: { [string]: boolean } = {}
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -9510,7 +9510,7 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 22 вида зон, вепрь и носорог пока не выпадают; бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка; доход особи — по редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
+	"D113 виды в игре: в каталоге только 22 вида зон, выпадают все; бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
 		check(#ZONE_MONSTERS == 22, "видов " .. #ZONE_MONSTERS)
@@ -9548,49 +9548,72 @@ test(
 				ThrowService.Shown(A)
 				ThrowService.SellCarried(A)
 			end
-			-- зона 4: пень и волк — розыгрышем, без подстановки вида; доход ступени IV — тот же в руках и на постаменте
-			giveLovibums(A, 4, "Boom", 2)
-			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — зона 4
+			-- свои виды зон, включённые позже: розыгрышем, без подстановки вида; доход ступени — тот же в руках и на постаменте.
+			-- Сила — чуть выше порога зоны (зона 4 — чуть ниже Барахолки I): при слабом нажатии бросок ложится в неё
 			local plot = plotOf(A)
-			at = 0
-			for _, item in ThrowRules.Pool(4) do
-				local roll = at + item.weight / 2
-				at += item.weight
-				if item.id ~= "Z4StumpChomper" and item.id ~= "Z4SporeWolf" then
-					continue
-				end
-				throwRolls(0.1, roll, 0.9)
-				local result = throwOnce(A, 4, "Boom", false)
-				check(
-					result.zone == 4 and result.itemId == item.id,
-					("зона %s: выпал %s, по доле — %s"):format(
-						tostring(result.zone),
-						tostring(result.itemId),
-						item.id
+			for _, case in
+				{
+					{ zone = 4, strength = 139, kinds = { "Z4SporeWolf", "Z4StumpChomper" } },
+					{ zone = 5, strength = 154, kinds = { "Z5PeppermintBoar" } },
+					{ zone = 8, strength = 723, kinds = { "Z8FrosthornRhino" } },
+				}
+			do
+				local stage = ThrowRules.StageOf(case.zone)
+				local caught = 0
+				giveLovibums(A, case.zone, "Boom", #case.kinds)
+				DataService.GetData(A).strength = case.strength
+				at = 0
+				for _, item in ThrowRules.Pool(case.zone) do
+					local roll = at + item.weight / 2
+					at += item.weight
+					if not table.find(case.kinds, item.id) then
+						continue
+					end
+					caught += 1
+					throwRolls(0.1, roll, 0.9)
+					local result = throwOnce(A, case.zone, "Boom", false)
+					check(
+						result.zone == case.zone and result.itemId == item.id,
+						("зона %s: выпал %s, по доле — %s"):format(
+							tostring(result.zone),
+							tostring(result.itemId),
+							item.id
+						)
 					)
-				)
-				ThrowService.Shown(A)
-				local uid = ItemRegistry.GetCarriedBy(A) :: string
-				check(now(uid).stage == 4, "в руках особь без ступени")
-				local income = require(ReplicatedStorage.Shared.NumberFormat).Short(result.income)
-				local function label(): string
-					return now(uid).part:FindFirstChild("IncomeLabel"):FindFirstChildWhichIsA("TextLabel").Text
+					ThrowService.Shown(A)
+					local uid = ItemRegistry.GetCarriedBy(A) :: string
+					check(
+						now(uid).stage == stage,
+						"в руках особь не своей ступени: " .. item.id
+					)
+					local income = require(ReplicatedStorage.Shared.NumberFormat).Short(result.income)
+					local function label(): string
+						return now(uid).part:FindFirstChild("IncomeLabel"):FindFirstChildWhichIsA("TextLabel").Text
+					end
+					check(
+						result.income == IncomeService.Of(item.id, result.rarity, stage)
+							and (stage == 1 or result.income > IncomeService.Of(item.id, result.rarity, 1)),
+						("%s: доход в сцене не по ступени %d: %s"):format(
+							item.id,
+							stage,
+							tostring(result.income)
+						)
+					)
+					near(A, plot.showcases[2])
+					MuseumService.Handlers.Display(A, plot, 2)
+					check(
+						now(uid).state == "Displayed" and now(uid).stage == stage,
+						"не на постаменте: " .. item.id
+					)
+					check(
+						label():find("+" .. income, 1, true) ~= nil,
+						("на постаменте «%s», в сцене +%s"):format(label(), income)
+					)
+					settle()
+					InventoryService.Handlers.Action(A, "Remove", uid)
+					settle()
 				end
-				check(
-					result.income == IncomeService.Of(item.id, result.rarity, 4)
-						and result.income > IncomeService.Of(item.id, result.rarity, 1),
-					"доход в сцене не по ступени IV: " .. tostring(result.income)
-				)
-				near(A, plot.showcases[2])
-				MuseumService.Handlers.Display(A, plot, 2)
-				check(now(uid).state == "Displayed" and now(uid).stage == 4, "не на постаменте")
-				check(
-					label():find("+" .. income, 1, true) ~= nil,
-					("на постаменте «%s», в сцене +%s"):format(label(), income)
-				)
-				settle()
-				InventoryService.Handlers.Action(A, "Remove", uid)
-				settle()
+				check(caught == #case.kinds, ("зона %d: своих в наборе %d"):format(case.zone, caught))
 			end
 		end)
 		throwCleanup()

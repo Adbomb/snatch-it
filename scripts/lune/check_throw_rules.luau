@@ -682,10 +682,10 @@ do
 		{ 3, 0.5, 9 },
 		{ 3, 0.5, 12 },
 		{ 3, 3 / 7, 15 },
-		{ 0, 0, 2 },
-		{ 0, 0, 2 },
-		{ 1, 0.5, 2 },
-		{ 1, 0.5, 2 },
+		{ 1, 0.5, 4 },
+		{ 0, 0, 4 },
+		{ 1, 0.5, 4 },
+		{ 2, 0.5, 4 },
 		{ 1, 0.5, 3 },
 		{ 1, 0.5, 3 },
 		{ 0, 0, 3 },
@@ -773,6 +773,40 @@ do
 		("средний доход зоны 4 — %.2f монет в минуту"):format(mean)
 	)
 	print(("  средний доход %.2f монет/мин"):format(mean))
+end
+
+print("· зоны 5–8: вепрь и носорог в поимке (владелец 2026-12-22)")
+do
+	local BOAR, STAG, WHALE, RHINO = "Z5PeppermintBoar", "Z7CloudStag", "Z8CloudWhale", "Z8FrosthornRhino"
+	local HALF, SIXTH, FOURTH = 1 / 2, 1 / 6, 1 / 4
+	local want = {
+		[5] = { [BOAR] = HALF, [STAG] = SIXTH, [WHALE] = SIXTH, [RHINO] = SIXTH },
+		[6] = { [BOAR] = FOURTH, [STAG] = FOURTH, [WHALE] = FOURTH, [RHINO] = FOURTH },
+		[7] = { [STAG] = HALF, [BOAR] = SIXTH, [WHALE] = SIXTH, [RHINO] = SIXTH },
+		[8] = { [BOAR] = FOURTH, [STAG] = FOURTH, [WHALE] = FOURTH, [RHINO] = FOURTH },
+	}
+	for zone = 5, 8 do
+		local row, kinds = {}, 0
+		local stage = ThrowRules.StageOf(zone)
+		for _, item in ThrowRules.Pool(zone) do
+			kinds += 1
+			check(
+				near(item.weight, want[zone][item.id] or 0, 1e-9),
+				("зона %d: доля %s — %.1f %%"):format(zone, item.id, item.weight * 100)
+			)
+			-- доход особи — по редкости и ступени, а не по виду (целые монеты): средний доход зоны от набора не зависит
+			for _, rarity in Rarities.Order do
+				local base = ThrowRules.RarityIncome(ThrowRules.Biome(zone), rarity, stage)
+				check(
+					ThrowRules.ItemIncome(item.id, rarity, stage) == math.max(1, math.floor(base + 0.5)),
+					("зона %d: доход %s %s — как у зоны"):format(zone, item.id, rarity)
+				)
+			end
+			table.insert(row, ("%s %.1f %%"):format(item.id, item.weight * 100))
+		end
+		check(kinds == 4, ("зона %d: ловятся четверо (%d)"):format(zone, kinds))
+		print(("  зона %d: %s"):format(zone, table.concat(row, ", ")))
+	end
 end
 
 print("· доход ступени (D76 §3, D87 п.1)")
