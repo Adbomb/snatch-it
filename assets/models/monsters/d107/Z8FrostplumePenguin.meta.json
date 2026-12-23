@@ -1,0 +1,40 @@
+{
+ "id": "Z8FrostplumePenguin",
+ "slug": "z8_penguin_boss",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 3382,
+ "budget": 6500,
+ "scale": 1.00368,
+ "height": 5.0,
+ "size_blender": [
+  4.491,
+  4.283,
+  4.982
+ ],
+ "uv": {
+  "uv_fill": 0.539,
+  "texels_per_stud": 55.842
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "WingL",
+  "WingR",
+  "ThighL",
+  "ThighR",
+  "Tail",
+  "ShinL",
+  "ShinR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

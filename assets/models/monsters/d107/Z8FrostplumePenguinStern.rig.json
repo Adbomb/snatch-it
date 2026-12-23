@@ -1,0 +1,341 @@
+{
+ "id": "Z8FrostplumePenguinStern",
+ "name_ru": "Морозный пингвин (суровый)",
+ "rarity": "Epic/Legendary",
+ "set": "d107",
+ "module": "scripts/blender/d107/z8_penguin_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "WingL",
+  "WingR",
+  "ThighL",
+  "ThighR",
+  "Tail",
+  "ShinL",
+  "ShinR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    1.4051,
+    0.1434
+   ],
+   "center": [
+    0.0,
+    1.0277,
+    0.0149
+   ],
+   "size": [
+    2.8582,
+    3.862,
+    3.2561
+   ],
+   "role": "body",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.6703,
+    0.7455
+   ],
+   "center": [
+    0.0,
+    0.5286,
+    0.4545
+   ],
+   "size": [
+    1.987,
+    1.6021,
+    2.314
+   ],
+   "role": "head",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_Head"
+  },
+  "WingL": {
+   "parent": "Body",
+   "pivot": [
+    1.0896,
+    3.3549,
+    0.0287
+   ],
+   "center": [
+    0.4591,
+    -1.19,
+    -0.0072
+   ],
+   "size": [
+    1.3431,
+    3.0108,
+    1.19
+   ],
+   "role": "wing",
+   "pivot_from": "z8_penguin_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z8FrostplumePenguinStern_WingL"
+  },
+  "WingR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0896,
+    3.3549,
+    0.0287
+   ],
+   "center": [
+    -0.4591,
+    -1.19,
+    -0.0072
+   ],
+   "size": [
+    1.3431,
+    3.0108,
+    1.19
+   ],
+   "role": "wing",
+   "pivot_from": "z8_penguin_boss",
+   "limit": null,
+   "limit_deg": null,
+   "mesh": "Art_Z8FrostplumePenguinStern_WingR"
+  },
+  "ThighL": {
+   "parent": "Body",
+   "pivot": [
+    0.9176,
+    1.4051,
+    0.3154
+   ],
+   "center": [
+    0.0502,
+    -0.3298,
+    -0.0143
+   ],
+   "size": [
+    0.7312,
+    0.9462,
+    1.1756
+   ],
+   "role": "leg",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_ThighL"
+  },
+  "ThighR": {
+   "parent": "Body",
+   "pivot": [
+    -0.9176,
+    1.4051,
+    0.3154
+   ],
+   "center": [
+    -0.0502,
+    -0.3298,
+    -0.0143
+   ],
+   "size": [
+    0.7312,
+    0.9462,
+    1.1756
+   ],
+   "role": "leg",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_ThighR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    1.1183,
+    -0.5448
+   ],
+   "center": [
+    0.0,
+    -0.1391,
+    -0.5377
+   ],
+   "size": [
+    1.061,
+    1.0811,
+    1.5915
+   ],
+   "role": "tail",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_Tail"
+  },
+  "ShinL": {
+   "parent": "ThighL",
+   "pivot": [
+    0.8889,
+    0.6882,
+    0.1434
+   ],
+   "center": [
+    0.0695,
+    -0.3011,
+    0.3095
+   ],
+   "size": [
+    0.9705,
+    0.7742,
+    1.594
+   ],
+   "role": "leg",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_ShinL"
+  },
+  "ShinR": {
+   "parent": "ThighR",
+   "pivot": [
+    -0.8889,
+    0.6882,
+    0.1434
+   ],
+   "center": [
+    -0.0695,
+    -0.3011,
+    0.3095
+   ],
+   "size": [
+    0.9705,
+    0.7742,
+    1.594
+   ],
+   "role": "leg",
+   "pivot_from": "z8_penguin_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrostplumePenguinStern_ShinR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 3342,
+  "by_part": {
+   "Body": 1509,
+   "Head": 735,
+   "WingL": 251,
+   "WingR": 250,
+   "ThighL": 88,
+   "ThighR": 88,
+   "Tail": 93,
+   "ShinL": 164,
+   "ShinR": 164
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z8FrostplumePenguinStern_color.png",
+  "normal": "textures/monsters/d107/Z8FrostplumePenguinStern_normal.png",
+  "rough": "textures/monsters/d107/Z8FrostplumePenguinStern_rough.png",
+  "metal": "textures/monsters/d107/Z8FrostplumePenguinStern_metal.png",
+  "emis": "textures/monsters/d107/Z8FrostplumePenguinStern_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   4.1578,
+   1.3592
+  ],
+  "offset": [
+   0.0,
+   0.4875,
+   0.6136
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "stern",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Эпический и Легендарный (золото — <ID>Stern_gold)"
+}

@@ -49,6 +49,12 @@ PLAIN = {"fur": "16274A", "furL": "2B4873", "chin": "2B4873", "belly": "DDE8F1",
 ICE = ("ice", "iceL", "iceD")
 GLOW = ("eye", "iris", "core", "seam", "stone", "stoneL") + ICE
 EMIT = {"eye": 0.25, "iris": 0.35, "core": 0.5, "seam": 0.55, "stone": 0.4, "stoneL": 0.7, "ice": 0.1, "iceL": 0.12, "iceD": 0.08}
+# карта свечения в игре (EmissiveStrength 1.5, оттенок 59BFFF — d107_trial_bind.py): сила ключа, 0…1. Подобрано на загруженных
+# картах в свете зоны 8 (2026-12-23): у ярче горящих глаз и камня середина белеет, у льда на 0.1 пропадают грани
+GLOW_LEVEL = {"eye": 0.23, "iris": 0.27, "core": 0.27, "seam": 0.33, "stone": 0.2, "stoneL": 0.1, "ice": 0.03, "iceL": 0.03, "iceD": 0.03}
+# подсветка тела — чтобы теневой бок и ноги не сливались с почти чёрной стеной зоны 8: низу сильнее, верху слабее; на снегу,
+# когтях и нагруднике её нет, иначе на солнце они выгорают
+FILL_LEVEL = {"leg": 0.9, "hideD": 0.9, "hide": 0.6, "hideL": 0.4, "fur": 0.6, "furL": 0.33, "chin": 0.33, "dark": 0.6, "darkL": 0.33, "beak": 0.27, "beakD": 0.4}
 FACE = ("sock", "rim", "eye", "iris", "core", "slit", "mouth", "beakD")
 SHARP = ()
 ROUGH = 0.6

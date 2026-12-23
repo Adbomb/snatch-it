@@ -52,7 +52,7 @@ def load(slug):
 
 
 def mask(obj, polys, size, margin=4):
-    """Маска граней polys в развёртке (size × size, 0..1). Пустой зазор вокруг островов заполняется значением
+    """Маска граней polys (набор номеров или словарь «номер → сила») в развёртке (size × size, 0..1). Пустой зазор вокруг островов заполняется значением
     ближайшего острова (margin пикселей): иначе по рёбрам свечения и золота идёт кайма чужого цвета."""
     import numpy as np
 
@@ -69,7 +69,7 @@ def mask(obj, polys, size, margin=4):
         hit = (np.minimum.reduce(cr) >= 0) | (np.maximum.reduce(cr) <= 0)
         full[y0:y1, x0:x1] |= hit
         if lt.polygon_index in polys:
-            val[y0:y1, x0:x1][hit] = 1.0
+            val[y0:y1, x0:x1][hit] = polys[lt.polygon_index] if isinstance(polys, dict) else 1.0
     for _ in range(margin * ss):
         add, cnt = np.zeros_like(val), np.zeros_like(val)
         for ax in (0, 1):
@@ -124,7 +124,12 @@ def blender_bake(slug, mood):
     glow = {i for i, m in enumerate(index) if keys[m] in mod.GLOW}
     face = {i for i, m in enumerate(index) if keys[m] in mod.FACE}
     grey = lambda m: np.repeat(m[..., None], 3, 2).astype(np.float32)  # noqa: E731
-    S._save_png(paths["emis"], grey(mask(obj, glow, S.TEX)))
+    level = getattr(mod, "GLOW_LEVEL", {})  # вид с большими светящимися массами: у каждого ключа своя сила, 0…1
+    S._save_png(paths["emis"], grey(mask(obj, {i: level.get(keys[index[i]], 1.0) for i in glow}, S.TEX)))
+    if hasattr(mod, "FILL_LEVEL"):  # тёмный вид тёмной зоны: подсветка своя у каждого ключа, снег — без неё (make_fill)
+        os.makedirs(GOLD, exist_ok=True)
+        body = {i: mod.FILL_LEVEL[keys[m]] for i, m in enumerate(index) if keys[m] in mod.FILL_LEVEL}
+        S._save_png(os.path.join(GOLD, f"{uid}_body.png"), grey(mask(obj, body, S.TEX)))
     S._save_png(paths["rough"], np.full((S.TEX, S.TEX, 3), getattr(mod, "ROUGH", 0.5), np.float32))
     S._save_png(paths["metal"], np.zeros((S.TEX, S.TEX, 3), np.float32))
     if mood == "stern":  # что в золоте остаётся своего цвета
@@ -294,6 +299,12 @@ def make_fill(uid):
     from PIL import Image
 
     emis = np.asarray(Image.open(os.path.join(TEXDIR, f"{uid}_emis.png")).convert("L"))
+    body = os.path.join(GOLD, f"{uid}_body.png")
+    if os.path.exists(body):  # у вида своя подсветка по ключам (FILL_LEVEL)
+        fill = np.maximum(emis, np.asarray(Image.open(body).convert("L")))
+        Image.fromarray(fill).convert("RGB").save(os.path.join(GOLD, f"{uid}_fill.png"))
+        print("FILL", uid, "по ключам вида")
+        return
     own = emis > 8
     keep = os.path.join(GOLD, f"{uid}_keep.png")
     if os.path.exists(keep):
@@ -305,7 +316,7 @@ def make_fill(uid):
 
 SHINE = {"Z2CactusHippo", "Z2SolarScarab", "Z9CandleWaxBeast", "Z1CanopyJackalope"}  # песочный, жёлтый или оранжевый вид: золото светлее и с бликами (CREATURE_QUALITY)
 # Золото темнее остальных больше чем на 10 %: сколько ступеней лестницы прибавить (замер — средняя яркость карты, 2026-12-20)
-LIFT = {"Z4StumpChomper": 0.04, "Z4SporeWolf": 0.04, "Z5PeppermintBoar": 0.05, "Z8FrosthornRhino": 0.02}
+LIFT = {"Z4StumpChomper": 0.04, "Z4SporeWolf": 0.04, "Z5PeppermintBoar": 0.05, "Z8FrosthornRhino": 0.02, "Z8FrostplumePenguin": 0.1}
 
 
 def make_gold(uid):

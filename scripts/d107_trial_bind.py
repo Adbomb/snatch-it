@@ -42,7 +42,11 @@ GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, 
             "Z1CanopyJackalope": 1.2, "Z1BloomtailPeafowl": 1, "Z1Glowpuff": 0.35, "Z7CloudStag": 0.5,
             "Z1DaisywingDragonfly": 0.6, "Z1GlowringAmphisbaena": 1, "Z2SolarScarab": 0.6,
             "Z4StumpChomper": 0.8, "Z4SporeWolf": 0.8, "Z5PeppermintBoar": 0.8, "Z8FrosthornRhino": 0.8,
-            "Z5LollipopPanther": 0.25}
+            "Z5LollipopPanther": 0.25, "Z8FrostplumePenguin": 1.5}
+# Оттенок свечения (EmissiveTint) — виду, у которого середина глаза на карте цвета почти белая: без него она выгорает. Пингвин
+# (загруженные меши в свете зоны 8, 2026-12-23; в Play ещё не смотрели): 3D9BFF — глаз голубой (насыщенность 0.6 против 0.5),
+# теневые ноги ярче стены на 20
+GLOW_TINT = {"Z8FrostplumePenguin": "3D9BFF"}
 GOLD_TINT = [1, 0.93, 0.8]
 # Золото с бликами (scripts/blender/d107/d107_gold_shine.py) — без тона: он делает песочный вид снова похожим на обычный.
 # Белый пишется явно: убранное из файла свойство Rojo в открытом месте не сбрасывает.
@@ -51,7 +55,7 @@ GOLD_SHINE = {"Z2CactusHippo", "Z2SolarScarab"}
 # остальных (кит 187, василиск 170, сова 166 против 138) и выцветает; тёмное место подсвечивает World/MonsterLight.
 # Тон подобран в Play с поля: яркость в пределах ±10 % от среднего кирина, бегемота, павлина и кокатрикса.
 GOLD_DAY = {"Z8CloudWhale": [0.86, 0.78, 0.61], "Z12GeodeBasilisk": GOLD_TINT, "Z10OwlGargoyle": GOLD_TINT,
-            "Z4StumpChomper": GOLD_TINT, "Z4SporeWolf": GOLD_TINT, "Z8FrosthornRhino": GOLD_TINT}
+            "Z4StumpChomper": GOLD_TINT, "Z4SporeWolf": GOLD_TINT, "Z8FrosthornRhino": GOLD_TINT, "Z8FrostplumePenguin": GOLD_TINT}
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
 
@@ -75,7 +79,7 @@ def strength(uid, maps):
     return GLOW_LARGE if share > LARGE_SHARE else GLOW_SMALL
 
 
-def look(path, maps, color, power, tint=None):
+def look(path, uid, maps, color, power, tint=None):
     props = {"ColorMap": color, "NormalMap": maps["normal"], "RoughnessMap": maps["rough"]}
     if maps.get("metal"):
         props["MetalnessMap"] = maps["metal"]
@@ -86,6 +90,9 @@ def look(path, maps, color, power, tint=None):
     if glow:
         props["EmissiveMaskContent"] = f"rbxassetid://{glow}"
         props["EmissiveStrength"] = power
+        own = GLOW_TINT.get(uid.removesuffix("Stern"))
+        if own:
+            props["EmissiveTint"] = [round(int(own[i : i + 2], 16) / 255, 4) for i in (0, 2, 4)]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({"ClassName": "SurfaceAppearance", "Properties": props}, indent="\t") + "\n")
 
@@ -174,11 +181,11 @@ def main():
 \t\t}},
 {lid_block}\t\tEyeCam = {{ part = "{eye["part"]}", at = {vec(eye["offset"])}, pitch = {num(eye["pitch_deg"])} }},
 \t}},""")
-        look(os.path.join(LOOKS, f"{uid}.model.json"), maps, maps["color"], strength(uid, maps))
+        look(os.path.join(LOOKS, f"{uid}.model.json"), uid, maps, maps["color"], strength(uid, maps))
         if maps.get("gold"):
             day = GOLD_DAY.get(uid.removesuffix("Stern"))
             own = {k: v for k, v in maps.items() if k != "fill"} if day else maps
-            look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), own, maps["gold"], strength(uid, own),
+            look(os.path.join(LOOKS, f"{uid}_Gold.model.json"), uid, own, maps["gold"], strength(uid, own),
                  day or (None if maps.get("fill") else [1, 1, 1] if uid.removesuffix("Stern") in GOLD_SHINE else GOLD_TINT))
     text = """-- Монстры D107 на пробу (владелец 2026-12-19): все виды, только для проверки в Studio командой
 -- DevTools «Monster» (Server/Util/DevMonsters, Controllers/DevMonsterController). В Items, таблицы поимки и шансы не входят.
