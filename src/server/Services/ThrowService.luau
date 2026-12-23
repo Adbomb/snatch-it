@@ -22,18 +22,22 @@
 -- до конца показа у бросавшего (ThrowAction «Shown») или до Show.RevealAfter секунд; запись профиля — сразу.
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
--- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши.
+-- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
+-- за полосу броска на место своего участка: ThrowAction «ToCannon» без аргументов, правила отказа — Shared/ToCannonRules,
+-- пауза между переносами — Throw.ToCannon.Pause. Атрибуты игрока для клиента: CannonAt (точка переноса), CannonReadyAt
+-- (время сервера, с которого снова можно), CannonDenied (время сервера последнего отказа).
 -- Точка падения разбросана (Throw.Scatter): место покоя поперёк трассы, откат, дуга и отскок решает сервер и шлёт в
 -- landing; глубина, удача и ступень биома (D76; Легендарные Свалки — только Свалка IV, D82) — по месту покоя.
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, босс (этаж не разыгрывается, D100).
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
+-- ThrowService.Clock — подмена часов паузы «To Cannon» (тесты).
 -- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
 -- ThrowService.ForceRarity — только Studio: редкость особи следующего броска (D100, записи и проверки).
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
 -- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
--- Shared/ThrowRules, CatchRules, TutorialRules, GameTime, Config/Throw, Config/Items,
+-- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, GameTime, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
 
 local Players = game:GetService("Players")
@@ -48,9 +52,11 @@ local Items = require(Shared.Config.Items)
 local Rarities = require(Shared.Config.Rarities)
 local Throw = require(Shared.Config.Throw)
 local GameTime = require(Shared.GameTime)
+local GuideRules = require(Shared.GuideRules)
 local Loc = require(Shared.Loc)
 local Remotes = require(Shared.Remotes)
 local ThrowRules = require(Shared.ThrowRules)
+local ToCannonRules = require(Shared.ToCannonRules)
 local TutorialRules = require(Shared.TutorialRules)
 local Server = ServerScriptService.Server
 local AnnounceService = require(Server.Services.AnnounceService)
@@ -78,6 +84,7 @@ local ThrowService = {}
 
 ThrowService.Random = nil :: (() -> number)?
 ThrowService.Scale = nil :: { period: number, phase: number }?
+ThrowService.Clock = nil :: (() -> number)?
 ThrowService.ForceItem = nil :: string?
 -- Посадка в пушку («Board») и выстрел («Shot») — для мини-обучения (задаёт GuideService, D104).
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
@@ -115,6 +122,8 @@ type Pending = { part: BasePart?, saved: { [Instance]: any }, announce: () -> ()
 local pending: { [any]: Pending } = {}
 -- Показ кончился, пока игрок ещё летел (пропуск касанием): перенос к музею — сразу после приземления, из точки rest.
 local homeLater: { [any]: Vector3 } = {}
+-- «To Cannon»: когда игроку снова можно (часы паузы — Clock или время сервера).
+local cannonReady: { [any]: number } = {}
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -517,6 +526,46 @@ function sendHome(player: any, rest: Vector3?)
 	local face = Vector3.new(inward.X, 0, inward.Z)
 	MoveGuard.Teleport(player, CFrame.lookAt(spot, spot + (if face.Magnitude > 1e-3 then face.Unit else Vector3.zAxis)))
 	player:SetAttribute("HomeAt", spot) -- клиент держит затемнение, пока не окажется здесь
+end
+
+-- «To Cannon» (D116 п. 3): перенос за полосу броска на место своего участка, лицом к уровням. Клиент только просит:
+-- место, расстояние, руки и паузу считает сервер. true — перенёс; отказ — сообщение.
+function ThrowService.ToCannon(player: any): boolean
+	local data = DataService.GetData(player)
+	local root, humanoid = Validate.GetLiveRoot(player)
+	local hook = ThrowService.Clock
+	local t = if hook then hook() else now()
+	local cfg = Throw.ToCannon
+	local reason = ToCannonRules.Refusal({
+		phase = TimeService.Current().phase,
+		guide = if data then GuideRules.StepOf(data) else nil,
+		alive = root ~= nil,
+		seated = seats[player] ~= nil or sessions[player] ~= nil,
+		flying = flights[player] ~= nil,
+		showing = pending[player] ~= nil or player:GetAttribute("Catching") ~= nil,
+		carrying = ItemRegistry.GetCarriedBy(player) ~= nil,
+		stuck = MoveGuard.IsPinned(player)
+			or player:GetAttribute("Snared") ~= nil
+			or player:GetAttribute("Knocked") ~= nil,
+		distance = if root then ToCannonRules.Distance(root.Position, MapLayout.ThrowEdge) else 0,
+		wait = (cannonReady[player] or t) - t,
+	}, cfg.Far - cfg.Slack)
+	if reason == "Hands" and player:GetAttribute("CarryingItemId") == nil then
+		reason = "Wait" -- сдача краденого: с рук уже снято, журнал ещё пишется — переноса нет, но руки пусты
+	end
+	if reason or not root or not humanoid then
+		Notify.Send(player, ToCannonRules.Texts[reason or "Dead"], "Stop")
+		player:SetAttribute("CannonDenied", now()) -- клиент снимает затемнение сразу
+		return false
+	end
+	local plot = PlotService.GetPlotOf(player)
+	local x = ToCannonRules.SpotX(plot and plot.index, MapLayout.Cannons.count, MapLayout.Cannons.gap)
+	local spot = Vector3.new(x, MapLayout.Heights.Ground + standHeight(root, humanoid), cfg.Z)
+	cannonReady[player] = t + cfg.Pause
+	MoveGuard.Teleport(player, CFrame.lookAt(spot, spot - Vector3.zAxis))
+	player:SetAttribute("CannonReadyAt", now() + cfg.Pause)
+	player:SetAttribute("CannonAt", spot) -- клиент держит затемнение, пока не окажется здесь
+	return true
 end
 
 -- Показ кончился: капсула видна всем, объявления уходят; home — и перенос к музею (конец показа у бросавшего или
@@ -936,6 +985,8 @@ local function onAction(player: any, action: any, a: any, b: any)
 		ThrowService.SetRoof(player, a)
 	elseif action == "Shown" then
 		reveal(player, true) -- показ кончился: капсула видна, объявления уходят, игрок — к своему музею
+	elseif action == "ToCannon" then
+		ThrowService.ToCannon(player) -- D116: аргументы клиента не читаются
 	else
 		Log.Warn(
 			"ThrowService",
@@ -951,6 +1002,7 @@ end
 -- выстрел уже записан в профиль.
 function ThrowService.OnPlayerRemoving(player: any)
 	onStrip[player] = nil
+	cannonReady[player] = nil
 	release(player, false)
 	sessions[player] = nil
 	reveal(player) -- вышел во время показа: объявления всё равно уходят
@@ -1021,6 +1073,7 @@ ThrowService.Handlers = {
 			model:Destroy()
 		end
 		table.clear(onStrip)
+		table.clear(cannonReady)
 	end,
 }
 

@@ -1,8 +1,8 @@
 -- Расчёты раскладки HUD (ТЗ владельца 2026-11-17) без обращения к экрану и сервисам: масштаб по размеру экрана,
--- зона кнопки прыжка Roblox, место столбика меню слева и блока ноши у нижнего края. Ими пользуются
--- Client/UI/HudLayout, UI/MenuHud и Controllers/CarryController; те же функции проверяет Lune
+-- зона кнопки прыжка Roblox, место столбика меню слева, блока ноши и кнопки «To Cannon» у нижнего края. Ими пользуются
+-- Client/UI/HudLayout, UI/MenuHud, Controllers/CarryController и ToCannonController; те же функции проверяет Lune
 -- (scripts/lune/check_hud.luau) на размерах телефонов, планшета и мониторов — в том числе тех, что в окне Studio не
--- показать. Числа — Config/UITokens (Hud, MenuHud, StatsHud, CarryHud). Зависит только от Config/UITokens.
+-- показать. Числа — Config/UITokens (Hud, MenuHud, StatsHud, CarryHud, ToCannon). Зависит только от Config/UITokens.
 
 local UITokens = require(script.Parent.Config.UITokens)
 
@@ -89,6 +89,31 @@ function HudMath.Fit(width: number, screen: number, left: number, right: number,
 	local half = width * s / 2
 	local center = math.clamp(screen / 2, low + half, math.max(high - half, low + half))
 	return center, s
+end
+
+-- Кнопка «To Cannon» (D116) на экране view (screen — ширина слоя, left и right — занято у нижнего края, как в Fit):
+-- середина (px от левого края), масштаб и отступ от нижнего края. На ПК — на месте ноши; на касании — не ниже MinTouch
+-- px и выше на TouchBottom: таймер остаётся под ней, справа мешает только кнопка прыжка.
+function HudMath.ToCannon(
+	view: Vector2,
+	touch: boolean,
+	screen: number,
+	left: number,
+	right: number
+): (number, number, number)
+	local B, clock = UITokens.ToCannon, UITokens.TimeHud
+	local scale, bottom = HudMath.Scale(view, touch), B.Bottom
+	if touch then
+		scale = math.max(scale, B.MinTouch / B.Button.Y)
+		bottom = B.TouchBottom
+		local lines = clock.PhaseSize + clock.InfoSize + clock.LineGap + 4 -- высота строк таймера (TimeController)
+		local jump = HudMath.Jump(view, touch)
+		if jump and clock.Margin.Y + math.max(clock.Icon, lines) * HudMath.InfoScale(view, touch) <= bottom then
+			right = jump.Left
+		end
+	end
+	local center, s = HudMath.Fit(B.Button.X, screen, left, right, scale)
+	return center, s, bottom
 end
 
 return HudMath

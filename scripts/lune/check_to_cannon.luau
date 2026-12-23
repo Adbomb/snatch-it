@@ -1,0 +1,170 @@
+--!nocheck
+-- Проверка кнопки «To Cannon» (D116 п. 3) без Roblox Studio: правила отказа Shared/ToCannonRules (каждое условие
+-- отдельно и порядок сообщений), расстояние до полосы броска, пороги клиента и сервера, места пяти участков — на земле за
+-- полосой (пушка сама не сажает), вне лавок, между собой ≥ 14; тексты есть в таблице перевода с русским (D105).
+-- Запуск: lune run scripts/lune/check_to_cannon.luau.
+
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+
+local Env = require("./env")
+
+local Vector3 = (roblox :: any).Vector3
+
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
+local GuideRules = Env.Require("ReplicatedStorage.Shared.GuideRules")
+local Rules = Env.Require("ReplicatedStorage.Shared.ToCannonRules")
+local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
+local MapLayout = Env.Require("ServerScriptService.Server.World.MapLayout")
+
+local failed, passed = 0, 0
+local function check(ok: boolean, message: string)
+	print((if ok then "  ок   " else "  ОШИБКА ") .. message)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+	end
+end
+
+local cfg = Throw.ToCannon
+local strip = MapLayout.ThrowEdge
+local NAN = 0 / 0
+
+-- Всё можно: день, обучение пройдено, далеко; change — что поменять (NONE — убрать поле).
+local NONE = {}
+local function refusal(change: { [string]: any }?, far: number?): string?
+	local s = {
+		phase = "Day",
+		guide = GuideRules.Done,
+		alive = true,
+		seated = false,
+		flying = false,
+		showing = false,
+		carrying = false,
+		stuck = false,
+		distance = 100,
+		wait = 0,
+	}
+	for key, value in change or {} do
+		s[key] = if value == NONE then nil else value
+	end
+	return Rules.Refusal(s, far or cfg.Far)
+end
+
+print("Правила отказа")
+check(refusal() == nil, "день, руки пустые, далеко — можно")
+check(refusal({ phase = "Preparation" }) == nil, "подготовка к Судной ночи — можно")
+check(refusal({ phase = "Night" }) == "Night", "ночь — нет")
+check(refusal({ phase = "DoomNight" }) == "Night", "Судная ночь — нет")
+check(refusal({ phase = NONE }) == "Loading", "фаза ещё не известна — нет")
+check(refusal({ guide = NONE }) == "Loading", "профиль не загружен — нет")
+check(refusal({ alive = false }) == "Dead", "погибший — нет")
+check(refusal({ seated = true }) == "Seated", "в пушке — нет")
+check(refusal({ flying = true }) == "Flying", "в полёте — нет")
+check(refusal({ showing = true }) == "Showing", "показ поимки — нет")
+check(refusal({ carrying = true }) == "Hands", "в руках предмет — нет")
+check(refusal({ stuck = true }) == "Stuck", "капкан или нокаут — нет")
+for step, name in GuideRules.Steps do
+	local want = if step <= GuideRules.Events.Displayed then "Guide" else nil
+	check(
+		refusal({ guide = step }) == want,
+		("обучение, шаг %d «%s» — %s"):format(step, name, if want then "нет" else "можно")
+	)
+end
+check(GuideRules.Name(GuideRules.Events.Displayed) == "Display", "порог обучения — шаг «Display»")
+check(cfg.Pause == 10, "пауза между переносами — 10 с (D116)")
+check(
+	refusal({ wait = 0.1 }) == "Wait" and refusal({ wait = -5 }) == nil,
+	"пауза идёт — нет, прошла — можно"
+)
+check(refusal({ distance = NAN }) == "Near", "расстояние не число — нет")
+check(
+	refusal({ showing = true, carrying = true, phase = "Night" }) == "Showing"
+		and refusal({ phase = "Night", carrying = true }) == "Night",
+	"порядок сообщений: показ, ночь, руки"
+)
+
+print("Расстояние и пороги")
+local function distance(x: number, z: number): number
+	return Rules.Distance(Vector3.new(x, 3, z), strip)
+end
+check(distance(0, 4) == 0 and distance(-strip.halfX, strip.z1) == 0, "на полосе — 0")
+check(distance(0, strip.z1 + 60) == 60, "за полосой — по z")
+check(distance(strip.halfX + 30, 0) == 30, "сбоку — по x")
+check(math.abs(distance(strip.halfX + 30, strip.z1 + 40) - 50) < 1e-4, "наискосок — по прямой")
+check(distance(0, strip.z0 - 200) == 200, "в каньоне — по z")
+check(refusal({ distance = 60 }) == "Near" and refusal({ distance = 60.1 }) == nil, "клиент: дальше 60")
+local serverFar = cfg.Far - cfg.Slack
+check(
+	cfg.Far == 60 and cfg.Slack > 0 and refusal({ distance = serverFar + 0.1 }, serverFar) == nil,
+	("сервер мягче: дальше %g"):format(serverFar)
+)
+check(
+	distance(0, MapLayout.Spawn.position.Z) <= cfg.Far,
+	"у точки появления кнопки нет: полоса рядом"
+)
+for i = 1, GameConfig.World.PlotCount do
+	local gate = MapLayout.PlotCFrame(i).Position + Throw.Cannon.Home
+	check(
+		distance(gate.X, gate.Z) > cfg.Far,
+		("у ворот музея %d кнопка видна: %.0f"):format(i, distance(gate.X, gate.Z))
+	)
+end
+
+print("Места за полосой")
+local count, gap = MapLayout.Cannons.count, MapLayout.Cannons.gap
+local want = { 28, 14, 0, -14, -28 }
+check(count == #want and gap == 14, "пять мест, шаг пушек 14")
+check(
+	math.abs(cfg.Z - (MapLayout.Cannons.z + Throw.Cannon.Exit.Z)) < 1e-6,
+	"z — как выход из пушки: " .. cfg.Z
+)
+local LEG = 2 -- полуширина персонажа, стадов
+local HALF = 18 -- лавка с вихрем — до 34 в поперечнике (MapLayout.Shops), с запасом 1
+for i = 1, count do
+	local x = Rules.SpotX(i, count, gap)
+	local spot = Vector3.new(x, MapLayout.Heights.Ground + 3, cfg.Z)
+	check(x == want[i], ("участок %d — x %g"):format(i, x))
+	check(
+		not MapLayout.OnThrowStrip(spot) and cfg.Z - LEG > strip.z1,
+		("  место %d не на полосе (край %g)"):format(i, strip.z1)
+	)
+	check(math.abs(x) <= MapLayout.Cannons.max, ("  место %d — напротив полосы"):format(i))
+	for _, shop in MapLayout.Shops do
+		local dx, dz = math.abs(x - shop.position.X), math.abs(cfg.Z - shop.position.Z)
+		check(
+			math.max(dx, dz) >= HALF + LEG,
+			("  место %d вне лавки %s: %.1f"):format(i, shop.kind, math.max(dx, dz))
+		)
+	end
+	for j = 1, i - 1 do
+		check(
+			math.abs(x - Rules.SpotX(j, count, gap)) >= 14,
+			("  места %d и %d — не ближе 14"):format(j, i)
+		)
+	end
+end
+check(
+	Rules.SpotX(nil, count, gap) == 0 and Rules.SpotX(0, count, gap) == 0 and Rules.SpotX(6, count, gap) == 0,
+	"нет участка — x 0"
+)
+
+print("Перевод (D105)")
+local csv = fs.readFile("src/localization/Game.csv")
+local function translated(text: string): boolean
+	local at = csv:find("\n," .. text .. ",,,", 1, true)
+	local ru = at and csv:sub(at + #text + 5):match("^[^\n]+")
+	return ru ~= nil and ru:find("[\208\209]") ~= nil
+end
+check(
+	translated("To Cannon") and csv:find("\n,To Cannon,,,К пушке", 1, true) ~= nil,
+	"кнопка — «К пушке»"
+)
+for code, text in Rules.Texts do
+	check(translated(text), ("отказ %s — «%s»"):format(code, text))
+end
+
+print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
+process.exit(if failed == 0 then 0 else 1)

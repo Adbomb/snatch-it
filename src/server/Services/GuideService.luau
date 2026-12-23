@@ -3,7 +3,8 @@
 -- начисление дохода (IncomeService.OnPaid) и открытие магазина (ShopService.OnOpened).
 -- Ученику — GuideChanged { step, index, total, text, target? } (панель, линия и метка — TutorialController); nil —
 -- обучения нет. «Пропустить» — GuideAction ("Skip"). Ничего не блокирует. Цель линии: полоса броска (невидимая
--- метка GuideStrip), свободный постамент своего музея, свой экспонат.
+-- метка GuideStrip), свободный постамент своего музея, свой экспонат. Шаг — и атрибутом игрока GuideStep (0 —
+-- пройдено; нет — профиль не загружен).
 -- Зависит от DataService, ItemRegistry, IncomeService, ShopService, ThrowService, PlotService, World/MapLayout, Remotes,
 -- Shared/GuideRules, Util/RateLimiter, Util/Log.
 
@@ -31,9 +32,7 @@ local stripMark: BasePart? = nil
 local loaded: { [number]: any } = {} -- UserId → игрок с загруженным профилем (и тестовые игроки)
 
 local function stepOf(player: any): number
-	local data = DataService.GetData(player)
-	local guide = data and data.guide
-	return if type(guide) == "table" and type(guide.step) == "number" then guide.step else GuideRules.Done
+	return GuideRules.StepOf(DataService.GetData(player))
 end
 
 -- Цель линии для шага (BasePart) или nil.
@@ -58,6 +57,7 @@ end
 
 local function push(player: any)
 	local step = stepOf(player)
+	player:SetAttribute("GuideStep", step) -- D116: кнопка «To Cannon» — только после шага «Display»
 	local name = GuideRules.Name(step)
 	if not name then
 		Remotes.FireClient(Remotes.Names.GuideChanged, player, nil)

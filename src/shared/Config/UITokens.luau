@@ -380,6 +380,20 @@ UITokens.CarryHud = {
 	MinFull = 0.8,
 }
 
+-- Кнопка «To Cannon» (D116 п. 3, Controllers/ToCannonController): у нижнего края по центру, на месте ноши (ноша видна
+-- только с занятыми руками). Px при масштабе 1 (масштаб HUD); на касании — не ниже MinTouch px и на TouchBottom px выше
+-- края (выше таймера). Fade — затемнение переноса, с: Out — в темноту, In — из темноты.
+UITokens.ToCannon = {
+	Button = Vector2.new(156, 40), -- высота — как «Drop»
+	Text = 19,
+	Theme = "green",
+	Bottom = 6, -- px от нижнего края на ПК (как ноша)
+	TouchBottom = 52,
+	MinTouch = 52,
+	Refresh = 0.2, -- с между проверками, видна ли кнопка
+	Fade = { Out = 0.15, In = 0.3 },
+}
+
 -- Панель действий тестового режима владельца (Controllers/OwnerTestController): правее столбика меню, видна только
 -- владельцу в DEV-месте. id — действие для сервера (Services/OwnerTestService).
 UITokens.OwnerTest = {

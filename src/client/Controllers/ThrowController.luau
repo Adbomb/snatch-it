@@ -1032,7 +1032,16 @@ local function myPlot(): PVInstance?
 	return nil
 end
 
--- После показа: персонаж лицом к своему музею, камера за спиной (всегда одинаково, а не куда смотрела сцена).
+-- Персонаж лицом по dir (вдоль земли), камера за спиной — всегда одинаково, а не куда смотрела сцена.
+function D79.face(root: BasePart, dir: Vector3)
+	local p = root.Position
+	local axes = CFrame.lookAt(p, p + dir)
+	root.CFrame = axes
+	workspace.CurrentCamera.CFrame =
+		CFrame.lookAt(axes:PointToWorldSpace(C.HomeEye), axes:PointToWorldSpace(C.HomeLook))
+end
+
+-- После показа: персонаж лицом к своему музею, камера за спиной.
 local function facePlot()
 	local root = rootOf()
 	if not root then
@@ -1041,12 +1050,7 @@ local function facePlot()
 	local plot = myPlot()
 	local to = if plot then plot:GetPivot().Position - root.Position else Vector3.new(0, 0, 1)
 	local flat = Vector3.new(to.X, 0, to.Z)
-	local dir = if flat.Magnitude > 1 then flat.Unit else Vector3.new(0, 0, 1)
-	local p = root.Position
-	root.CFrame = CFrame.lookAt(p, p + dir)
-	local axes = CFrame.lookAt(p, p + dir)
-	workspace.CurrentCamera.CFrame =
-		CFrame.lookAt(axes:PointToWorldSpace(C.HomeEye), axes:PointToWorldSpace(C.HomeLook))
+	D79.face(root, if flat.Magnitude > 1 then flat.Unit else Vector3.new(0, 0, 1))
 end
 
 -- ── конец показа ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1215,22 +1219,31 @@ function D79.holdBall()
 	end
 end
 
--- Рядом с полосой броска (D102: там появляется пушка): границы — атрибуты модели ThrowEdge (World/WorldBuilder).
-function D79.nearStrip(position: Vector3): boolean
+-- Полоса броска: границы — атрибуты модели ThrowEdge (World/WorldBuilder); nil — карты ещё нет.
+function ThrowController.Strip(): { halfX: number, z0: number, z1: number }?
 	local edge = D79.edge
 	if not edge or not edge.Parent then
 		edge = workspace:FindFirstChild("ThrowEdge", true)
 		D79.edge = edge
 	end
 	if not edge then
-		return false
+		return nil
 	end
 	local half, z0, z1 = edge:GetAttribute("HalfX"), edge:GetAttribute("Z0"), edge:GetAttribute("Z1")
 	if type(half) ~= "number" or type(z0) ~= "number" or type(z1) ~= "number" then
+		return nil
+	end
+	return { halfX = half, z0 = z0, z1 = z1 }
+end
+
+-- Рядом с полосой броска (D102: там появляется пушка).
+function D79.nearStrip(position: Vector3): boolean
+	local strip = ThrowController.Strip()
+	if not strip then
 		return false
 	end
 	local reach = Throw.Cannon.PanelReach
-	return math.abs(position.X) <= half + reach and position.Z >= z0 - 2 and position.Z <= z1 + reach
+	return math.abs(position.X) <= strip.halfX + reach and position.Z >= strip.z0 - 2 and position.Z <= strip.z1 + reach
 end
 
 -- Своя пушка (D102: сервер ставит её игроку на полосе, OwnerUserId) и камера заряда за ней: глаз, точка взгляда (мир).
@@ -3848,6 +3861,66 @@ function STEPS.Out(dt: number, s: any)
 	end
 end
 
+-- «To Cannon» (D116 п. 3): короткое затемнение; в темноте — просьба серверу и ожидание ответа: перенос (атрибут
+-- CannonAt) или отказ (CannonDenied, причина — сообщением), не дольше ToCannon.Wait с. После переноса камера — к уровням;
+-- затемнение гаснет, интерфейс и управление возвращаются.
+function STEPS.ToCannon(dt: number, s: any)
+	s.t += dt
+	local F, cfg = UITokens.ToCannon.Fade, Throw.ToCannon
+	if s.done then
+		ThrowHud.Fade(1 - smooth(s.t / F.In))
+		if s.t >= F.In then
+			ThrowHud.SetEnabled(false)
+			hideInterface(false)
+			local c = getControls()
+			if c then
+				c:Enable()
+			end
+			scene = nil
+		end
+		return
+	end
+	ThrowHud.Fade(smooth(s.t / F.Out))
+	if s.t < F.Out then
+		return
+	end
+	if not s.asked then
+		s.asked, s.denied = true, player:GetAttribute("CannonDenied")
+		Remotes.Get(Remotes.Names.ThrowAction):FireServer("ToCannon")
+	end
+	local root = rootOf()
+	local at = player:GetAttribute("CannonAt")
+	local arrived = root ~= nil and typeof(at) == "Vector3" and (root.Position - at).Magnitude < cfg.Reach
+	local denied = player:GetAttribute("CannonDenied") ~= s.denied
+	if arrived or denied or s.t >= F.Out + cfg.Wait then
+		s.done, s.t = true, 0
+		if arrived then
+			D79.face(root :: BasePart, -Vector3.zAxis)
+		end
+	end
+end
+
+-- Кнопка «To Cannon» (Controllers/ToCannonController): во время показа и шкалы не действует. На время переноса убраны
+-- управление (зажатое «вперёд» сразу увело бы на полосу, а оттуда в пушку: на полосу игрок шагает сам) и кнопки под
+-- затемнением; возвращает их STEPS.ToCannon, при возрождении — restore.
+function ThrowController.ToCannon()
+	if ThrowController.Busy() then
+		return
+	end
+	local c = getControls()
+	if c then
+		c:Disable()
+	end
+	hideInterface(true, true)
+	ThrowHud.SetEnabled(true)
+	scene = { name = "ToCannon", t = 0 }
+end
+
+-- Идёт шкала, показ или перенос.
+function ThrowController.Busy(): boolean
+	return state ~= "Idle" or scene ~= nil
+end
+
 -- Только Studio (DevMode), для проверки кадров: атрибут игрока DevShowSpeed — множитель времени сцены показа;
 -- DevShowFreeze «<сцена> <секунды>» (например «Card 0.4») — стоп-кадр, когда сцена простояла столько секунд.
 local function devTime(sdt: number): number
@@ -4057,7 +4130,7 @@ function ThrowController.Init()
 	-- — пропуск. Касания джойстика и кнопок игра забирает сама (processed) — они не бросают.
 	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
 	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок, во время показа — пропуск.
-	-- «DevThrowCancel» — то же, что прыжок на заряде (выход из пушки).
+	-- «DevThrowCancel» — то же, что прыжок на заряде (выход из пушки); «DevToCannon» — кнопка «To Cannon».
 	if RunService:IsStudio() then
 		player:GetAttributeChangedSignal("DevThrowPress"):Connect(function()
 			if state == "Aim" then
@@ -4068,6 +4141,9 @@ function ThrowController.Init()
 		end)
 		player:GetAttributeChangedSignal("DevThrowCancel"):Connect(function()
 			ThrowController.Cancel()
+		end)
+		player:GetAttributeChangedSignal("DevToCannon"):Connect(function()
+			ThrowController.ToCannon()
 		end)
 	end
 	-- прыжок на заряде (пробел, кнопка прыжка на экране) — выход из пушки рядом с ней, Ловибум цел

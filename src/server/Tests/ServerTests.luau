@@ -70,6 +70,7 @@ local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
+local ToCannonRules = require(ReplicatedStorage.Shared.ToCannonRules)
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
 local CatchThrow = require(ReplicatedStorage.Shared.CatchThrow)
@@ -4974,7 +4975,13 @@ test(
 			local function step(): any
 				return lastSent(S, Remotes.Names.GuideChanged)
 			end
+			-- D116: шаг — и атрибутом игрока (по нему клиент решает, видна ли кнопка «To Cannon»)
+			local function attribute(want: number, why: string)
+				local got = S:GetAttribute("GuideStep")
+				check(got == want, ("%s: GuideStep %s вместо %d"):format(why, tostring(got), want))
+			end
 			check(data.guide.step == 1, "новичку не назначен шаг 1: " .. tostring(data.guide.step))
+			attribute(1, "после входа")
 			local s1 = step()
 			check(
 				s1 and s1.step == "Strip" and s1.index == 1 and s1.total == 5,
@@ -4989,6 +4996,7 @@ test(
 			local result = throwOnce(S, 1, "Boom", true)
 			check(result.zone == 1 and not result.sold, "Бум зоны 1 не поймал")
 			check(data.guide.step == 3, "после выстрела не шаг 3: " .. tostring(data.guide.step))
+			attribute(3, "после выстрела")
 			local s3 = step()
 			local plot = plotOf(S)
 			check(
@@ -4998,6 +5006,7 @@ test(
 			near(S, plot.showcases[1])
 			MuseumService.Handlers.Display(S, plot, 1)
 			check(data.guide.step == 4, "после постамента не шаг 4")
+			attribute(4, "после постамента")
 			check(step().target == plot.showcases[1], "цель шага 4 — не свой экспонат")
 			ShopService.Handlers.Action(S, "Open") -- раньше шага 5 магазин обучение не завершает
 			check(data.guide.step == 4, "магазин на шаге 4 завершил обучение")
@@ -5010,6 +5019,7 @@ test(
 			GuideService.Set(S, 2)
 			GuideService.Handlers.Skip(S)
 			check(data.guide.step == 0 and step() == nil, "«Пропустить» не сработало")
+			attribute(0, "после «Пропустить»")
 		end)
 		throwCleanup()
 		if not ok then
@@ -5391,6 +5401,203 @@ test(
 		A:SetAttribute("Snared", nil)
 		A:SetAttribute("Knocked", nil)
 		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D116 «To Cannon»: днём и в подготовку — за полосу на место участка, не в пушку; ночь, руки, пушка, полёт, показ, капкан, нокаут, шаг «Display», пауза — отказ; подделка места не меняет",
+	function(A, _B, ctx)
+		ensureDay()
+		local cfg = Throw.ToCannon
+		local clock = 1000 -- часы паузы: 10 с не ждём
+		ThrowService.Clock = function()
+			return clock
+		end
+		local ok, err = pcall(function()
+			giveLovibums(A, 1, "Boom", 4)
+			DataService.GetData(A).strength = 0
+			local root = A.Character.PrimaryPart
+			local humanoid = A.Character:FindFirstChildOfClass("Humanoid") :: Humanoid
+			local plot = plotOf(A)
+			local wantX = ({ 28, 14, 0, -14, -28 })[plot.index]
+			-- к воротам своего музея: дальше порога; отметка MoveGuard — здесь (ходьбы в тесте нет)
+			local function away()
+				local gate = MapLayout.PlotCFrame(plot.index) * CFrame.new(Throw.Cannon.Home)
+				A:MoveTo(gate.Position + Vector3.new(0, 3, 0))
+				MoveGuard.Mark(A)
+			end
+			local function nextTime()
+				clock += cfg.Pause
+				away()
+			end
+			local function arrived(why: string)
+				local foot = root.Position.Y - humanoid.HipHeight - root.Size.Y / 2
+				check(
+					math.abs(root.Position.X - wantX) < 0.01
+						and math.abs(root.Position.Z - 20.6) < 0.01
+						and math.abs(foot - MapLayout.Heights.Ground) < 0.01,
+					("%s: стоит не на месте участка %d: %s"):format(
+						why,
+						plot.index,
+						tostring(root.Position)
+					)
+				)
+				check(root.CFrame.LookVector.Z < -0.99, why .. ": не лицом к уровням")
+			end
+			local function refused(why: string, code: string)
+				local before = root.CFrame
+				A:ClearSent()
+				A:SetAttribute("CannonDenied", nil)
+				check(not ThrowService.ToCannon(A), why .. ": перенесло")
+				check(root.CFrame == before, why .. ": место изменилось")
+				check(A:GetAttribute("CannonDenied") ~= nil, why .. ": клиент не узнал об отказе")
+				check(
+					A:WasNotified(ToCannonRules.Texts[code]),
+					why .. ": не то сообщение: " .. table.concat(A:Notices(), "; ")
+				)
+			end
+
+			-- день: перенос на место участка, на полосу и в пушку не ставит, MoveGuard спокоен
+			away()
+			check(ThrowService.ToCannon(A), "днём не перенесло: " .. table.concat(A:Notices(), "; "))
+			arrived("день")
+			check(not MapLayout.OnThrowStrip(root.Position), "поставило на полосу")
+			ThrowService.Handlers.Watch(A)
+			check(not ThrowService.InCannon(A), "после переноса сел в пушку сам")
+			check(
+				(A:GetAttribute("CannonAt") - root.Position).Magnitude < 0.01,
+				"клиенту не сообщена точка переноса"
+			)
+			local readyIn = (A:GetAttribute("CannonReadyAt") or 0) - workspace:GetServerTimeNow()
+			check(
+				math.abs(readyIn - cfg.Pause) < 0.5,
+				"клиенту не сообщён конец паузы: через " .. readyIn
+			)
+			check(A:GetAttribute("CannonDenied") == nil, "перенос отмечен как отказ")
+			check((MoveGuard.Step(A)), "перенос сочтён нарушением")
+			task.wait(0.3)
+			check((MoveGuard.Step(A)), "после переноса — нарушение")
+
+			-- пауза: раньше — отказ, после — снова можно
+			away()
+			refused("сразу второй раз", "Wait")
+			clock += cfg.Pause - 0.1
+			refused("за 0.1 с до конца паузы", "Wait")
+			clock += 0.2
+			check(ThrowService.ToCannon(A), "после паузы не перенесло")
+			arrived("после паузы")
+
+			-- рядом с полосой незачем; сервер мягче клиента на Slack
+			clock += cfg.Pause
+			local edge = MapLayout.ThrowEdge.z1 + cfg.Far - cfg.Slack
+			A:MoveTo(Vector3.new(0, MapLayout.Heights.Ground + 3, edge - 1))
+			MoveGuard.Mark(A)
+			refused("рядом с полосой", "Near")
+			A:MoveTo(Vector3.new(0, MapLayout.Heights.Ground + 3, edge + 1))
+			MoveGuard.Mark(A)
+			check(ThrowService.ToCannon(A), "в запасе на задержку сети не перенесло")
+
+			-- подделка: лишние аргументы ничего не меняют
+			local nan = 0 / 0
+			for i, args in
+				{
+					{ Vector3.new(500, 80, -900) },
+					{ { x = 1e9, position = Vector3.new(1, 2, 3) }, "Boom" },
+					{ nan, Vector3.new(nan, nan, nan) },
+				} :: { { any } }
+			do
+				nextTime()
+				ThrowService.Handlers.Action(A, "ToCannon", table.unpack(args))
+				arrived("поддельный запрос " .. i)
+			end
+
+			-- руки заняты
+			nextTime()
+			carry(ctx, A)
+			refused("монстр в руках", "Hands")
+			-- сдача краденого: с рук снято, запись журнала ещё идёт — отказ, но не про руки
+			local held = A:GetAttribute("CarryingItemId")
+			A:SetAttribute("CarryingItemId", nil)
+			refused("идёт сдача добычи", "Wait")
+			A:SetAttribute("CarryingItemId", held)
+			check(ThrowService.SellCarried(A), "монстр не продан")
+
+			-- капкан, нокаут, закреплён сервером, поимка
+			for name, code in { Snared = "Stuck", Knocked = "Stuck", Catching = "Showing" } do
+				A:SetAttribute(name, true)
+				refused(name, code)
+				A:SetAttribute(name, nil)
+			end
+			MoveGuard.Pin(A)
+			refused("закреплён", "Stuck")
+			MoveGuard.Unpin(A)
+
+			-- мини-обучение: до постамента — нет, после — можно
+			local guide = DataService.GetData(A).guide
+			for step = 1, 3 do
+				guide.step = step
+				refused("шаг обучения " .. step, "Guide")
+			end
+			guide.step = 4
+			check(ThrowService.ToCannon(A), "после шага «Display» не перенесло")
+			guide.step = 0
+
+			-- в пушке, в полёте, пока показ не кончился
+			clock += cfg.Pause
+			onPad(A)
+			check(ThrowService.InCannon(A), "не сел в пушку")
+			refused("в пушке", "Seated")
+			throwRolls(0.1, 0, 0.9)
+			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			refused("на заряде", "Seated")
+			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
+			check(ThrowService.Flying(A), "полёт не начался")
+			refused("в полёте", "Flying")
+			ThrowService.Handlers.Land(A)
+			check(ThrowService.Veiled(A), "показ уже кончился")
+			away()
+			refused("показ не кончился", "Showing")
+			ThrowService.Shown(A)
+			ThrowService.SellCarried(A)
+			away()
+			check(ThrowService.ToCannon(A), "после показа не перенесло")
+
+			-- подготовка — можно, Судная ночь и ночь — нет
+			TimeService.SkipTo("Preparation", 0)
+			nextTime()
+			check(ThrowService.ToCannon(A), "в подготовку не перенесло")
+			TimeService.SkipTo("DoomNight", 0)
+			nextTime()
+			refused("Судная ночь", "Night")
+			TimeService.SkipTo("Night", 0)
+			away()
+			refused("ночь", "Night")
+			ensureDay()
+
+			-- выход снимает паузу; без профиля и мёртвому — отказ
+			away()
+			check(ThrowService.ToCannon(A), "утром не перенесло")
+			ThrowService.OnPlayerRemoving(A)
+			away()
+			check(ThrowService.ToCannon(A), "пауза пережила выход")
+			local stranger = TestPlayer.new("Тест_без_профиля")
+			local denied = not ThrowService.ToCannon(stranger)
+			stranger:Destroy()
+			check(denied, "перенесло без профиля")
+			nextTime()
+			humanoid.Health = 0
+			refused("погибший", "Dead")
+		end)
+		ThrowService.Clock = nil
+		for _, name in { "Snared", "Knocked", "Catching" } do
+			A:SetAttribute(name, nil)
+		end
+		MoveGuard.Unpin(A)
+		throwCleanup()
+		ensureDay()
 		if not ok then
 			error(err, 0)
 		end

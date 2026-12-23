@@ -60,6 +60,12 @@ function GuideRules.Advance(step: number, event: string): number
 	return if at >= #GuideRules.Steps then GuideRules.Done else at + 1
 end
 
+-- Шаг из профиля; записи нет — пройдено.
+function GuideRules.StepOf(data: any): number
+	local guide = data and data.guide
+	return if type(guide) == "table" and type(guide.step) == "number" then guide.step else GuideRules.Done
+end
+
 function GuideRules.Name(step: number): string?
 	return GuideRules.Steps[step]
 end

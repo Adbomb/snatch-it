@@ -3,7 +3,8 @@
 -- масштаб в пределах, столбик меню (4 кнопки и 5 — с кнопкой «Тест» владельца; во время обучения — под панелью) стоит
 -- между кнопками Roblox и монетами, кнопки на касании не мельче MIN_BUTTON px, таймер не заходит на кнопку прыжка,
 -- ноша (слот, название и «Бросить») помещается между монетами и таймером (на самом узком телефоне — без слота),
--- «Удар» над прыжком не выходит за экран. Размеры блоков с текстом (монеты, таймер) — с запасом (NOMINAL). Запуск:
+-- «Удар» над прыжком не выходит за экран; «To Cannon» (D116) не заходит на монеты, таймер, прыжок и меню, на касании —
+-- не ниже 52 px и на 52 px выше края. Размеры блоков с текстом (монеты, таймер) — с запасом (NOMINAL). Запуск:
 --   lune run scripts/lune/check_hud.luau
 
 local process = require("@lune/process")
@@ -163,6 +164,41 @@ for _, screen in SCREENS do
 		("%s: ноша заходит на таймер (%.0f > %.0f)"):format(name, x1, w - right)
 	)
 	table.insert(notes, ("ноша %s %.0f–%.0f ×%.2f"):format(mode, x0, x1, s))
+
+	-- «To Cannon» (D116): прямоугольник кнопки не пересекает соседей (y — от низа экрана)
+	local B = UITokens.ToCannon
+	local clock = UITokens.TimeHud
+	local at, bs, low = HudMath.ToCannon(view, touch, w, left, right)
+	local b0, b1, high = at - B.Button.X * bs / 2, at + B.Button.X * bs / 2, low + B.Button.Y * bs
+	local clockTop = clock.Margin.Y + math.max(clock.Icon, clock.PhaseSize + clock.InfoSize + clock.LineGap + 4) * info
+	local menuTop, menuScale = HudMath.Menu(5, h, scale, TOPBAR, info)
+	local menuLow = h - menuTop - HudMath.MenuHeight(5) * menuScale
+	local menuRight = UITokens.MenuHud.Margin + UITokens.MenuHud.Button.X * menuScale
+	check(b0 >= left, ("%s: «To Cannon» заходит на монеты (%.0f < %.0f)"):format(name, b0, left))
+	check(
+		b1 <= w - right or low >= clockTop,
+		("%s: «To Cannon» заходит на таймер (%.0f > %.0f, низ %.0f < %.0f)"):format(
+			name,
+			b1,
+			w - right,
+			low,
+			clockTop
+		)
+	)
+	check(
+		not jump or b1 <= w - jump.Left,
+		("%s: «To Cannon» заходит на прыжок (%.0f)"):format(name, b1)
+	)
+	check(b0 >= menuRight or high <= menuLow, ("%s: «To Cannon» заходит на меню"):format(name))
+	check(
+		not touch or (low >= 52 and B.Button.Y * bs >= math.max(52, C.Button.Y * scale) - 1e-6),
+		("%s: «To Cannon» на касании — низ %.0f px, высота %.0f px"):format(
+			name,
+			low,
+			B.Button.Y * bs
+		)
+	)
+	table.insert(notes, ("к пушке %.0f–%.0f, %.0f px от низа, ×%.2f"):format(b0, b1, low, bs))
 	print(("  %-28s %4d × %-4d масштаб %.2f · %s"):format(name, w, h, scale, table.concat(notes, " · ")))
 end
 

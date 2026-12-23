@@ -795,6 +795,11 @@
   место — `MapLayout.CannonPlace(x, taken)` (ближайшее к игроку, между центрами ≥ `Cannons.gap` 14, |x| ≤ `max` 32 —
   не в стенах; выбирает так, чтобы до `count` 5 пушек место было всегда — иначе 3 пушки через 19 стад закрыли бы
   полосу), `CannonFrame(x)` (z 8.6, на клетках полосы); полоса — `MapLayout.OnThrowStrip`. Таблички и подсказки нет.
+- **D116 кнопка «To Cannon»:** `Controllers/ToCannonController` (кнопка внизу по центру, видимость раз в 0.2 с) → `ThrowController.ToCannon`
+  (сцена `STEPS.ToCannon`: темнота, запрос, ответ; управление и интерфейс на это время убраны) → `ThrowAction` «ToCannon» без аргументов →
+  `ThrowService.ToCannon` (решает сервер, `MoveGuard.Teleport`). Правила отказа и места общие — `Shared/ToCannonRules`, числа —
+  `Config/Throw.ToCannon` и `UITokens.ToCannon`. Атрибуты игрока: `GuideStep`, `CannonAt`, `CannonReadyAt`, `CannonDenied`. Команда
+  DevTools «ToCannon <userId>» нажимает кнопку без мыши, мимо проверки видимости. Проверки — `check_to_cannon`, `check_hud`, серверный тест D116.
 - **D101 пушка-сервер (шаг 8; D102):** `ThrowService.Board(player)` — Heartbeat (`watchStrip`) замечает заход на
   полосу и сажает (отказ — сообщение раз за заход, флаг `onStrip` сбрасывается вне полосы и при выходе); пушка — в
   `standing` (занятые места, пока не удалена; своя прежняя уходит сразу), корень закреплён в стволе у казны

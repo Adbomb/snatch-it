@@ -185,6 +185,7 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
+	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
 	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
 	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
@@ -622,11 +623,12 @@ function DevTools.Init()
 					ghost:Destroy()
 				end)
 				return "ок"
-			elseif command == "ThrowWalk" or command == "ThrowPress" then
+			elseif command == "ThrowWalk" or command == "ThrowPress" or command == "ToCannon" then
 				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
 				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала
 				-- открывается, как при входе ногами); «ThrowPress <userId>» — касание: на шкале — бросок, во время
-				-- показа — пропуск; атрибут игрока DevThrowPress, его ловит ThrowController (только в Studio)
+				-- показа — пропуск; атрибут игрока DevThrowPress, его ловит ThrowController (только в Studio);
+				-- «ToCannon <userId>» — нажатие кнопки «To Cannon» (D116), атрибут DevToCannon
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end
@@ -635,8 +637,8 @@ function DevTools.Init()
 				if not target or not character then
 					return "нет игрока"
 				end
-				if command == "ThrowPress" then
-					target:SetAttribute("DevThrowPress", os.clock())
+				if command ~= "ThrowWalk" then
+					target:SetAttribute(if command == "ToCannon" then "DevToCannon" else "DevThrowPress", os.clock())
 					return "ок"
 				end
 				local edge = MapLayout.ThrowEdge
