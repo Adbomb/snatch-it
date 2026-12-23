@@ -1,0 +1,519 @@
+{
+ "id": "Z8FrostmaneBison",
+ "name_ru": "Снежногривый бизон",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z8_bison_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.5787,
+    -0.6528
+   ],
+   "center": [
+    0.0,
+    0.3939,
+    -0.1085
+   ],
+   "size": [
+    3.244,
+    4.0581,
+    4.8548
+   ],
+   "role": "body",
+   "pivot_from": "z8_bison_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z8FrostmaneBison_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.0683,
+    1.3383
+   ],
+   "center": [
+    0.0,
+    -0.1208,
+    0.8536
+   ],
+   "size": [
+    3.5258,
+    3.8201,
+    2.0335
+   ],
+   "role": "head",
+   "pivot_from": "z8_bison_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z8FrostmaneBison_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    1.0772,
+    2.3828,
+    0.2611
+   ],
+   "center": [
+    0.064,
+    -0.5924,
+    -0.0034
+   ],
+   "size": [
+    0.8475,
+    1.9702,
+    1.2471
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrostmaneBison_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.7508,
+    2.4481,
+    -2.2849
+   ],
+   "center": [
+    0.034,
+    -0.1632,
+    0.0
+   ],
+   "size": [
+    0.9381,
+    1.828,
+    1.3056
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrostmaneBison_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -1.0772,
+    2.3828,
+    0.2611
+   ],
+   "center": [
+    -0.064,
+    -0.5924,
+    -0.0034
+   ],
+   "size": [
+    0.8475,
+    1.9702,
+    1.2471
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrostmaneBison_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.7508,
+    2.4481,
+    -2.2849
+   ],
+   "center": [
+    -0.034,
+    -0.1632,
+    0.0
+   ],
+   "size": [
+    0.9381,
+    1.828,
+    1.3056
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z8FrostmaneBison_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.1009,
+    -2.7419
+   ],
+   "center": [
+    0.0,
+    -0.8768,
+    -0.3243
+   ],
+   "size": [
+    0.626,
+    2.0715,
+    0.986
+   ],
+   "role": "tail",
+   "pivot_from": "z8_bison_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z8FrostmaneBison_Tail"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    1.0935,
+    1.5341,
+    0.2611
+   ],
+   "center": [
+    0.0041,
+    -0.4896,
+    0.0817
+   ],
+   "size": [
+    0.6773,
+    1.2404,
+    0.8813
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrostmaneBison_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.816,
+    1.6647,
+    -2.5787
+   ],
+   "center": [
+    0.0,
+    -0.5223,
+    -0.0653
+   ],
+   "size": [
+    0.6202,
+    1.4363,
+    0.9139
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrostmaneBison_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -1.0935,
+    1.5341,
+    0.2611
+   ],
+   "center": [
+    -0.0041,
+    -0.4896,
+    0.0817
+   ],
+   "size": [
+    0.6773,
+    1.2404,
+    0.8813
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrostmaneBison_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.816,
+    1.6647,
+    -2.5787
+   ],
+   "center": [
+    -0.0,
+    -0.5223,
+    -0.0653
+   ],
+   "size": [
+    0.6202,
+    1.4363,
+    0.9139
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z8FrostmaneBison_ShinBR",
+   "bend": "forward"
+  },
+  "FootFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    1.0935,
+    0.5549,
+    0.457
+   ],
+   "center": [
+    0.0082,
+    -0.2353,
+    0.0323
+   ],
+   "size": [
+    0.7507,
+    0.6359,
+    1.0452
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrostmaneBison_FootFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.816,
+    0.5549,
+    -2.7419
+   ],
+   "center": [
+    0.0,
+    -0.2353,
+    0.0323
+   ],
+   "size": [
+    0.7507,
+    0.6359,
+    1.0452
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrostmaneBison_FootBL"
+  },
+  "FootFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -1.0935,
+    0.5549,
+    0.457
+   ],
+   "center": [
+    -0.0082,
+    -0.2353,
+    0.0323
+   ],
+   "size": [
+    0.7507,
+    0.6359,
+    1.0452
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrostmaneBison_FootFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.816,
+    0.5549,
+    -2.7419
+   ],
+   "center": [
+    -0.0,
+    -0.2353,
+    0.0323
+   ],
+   "size": [
+    0.7507,
+    0.6359,
+    1.0452
+   ],
+   "role": "leg",
+   "pivot_from": "z8_bison_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z8FrostmaneBison_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 5493,
+  "by_part": {
+   "Body": 2480,
+   "Head": 1525,
+   "UpperFL": 163,
+   "ThighBL": 100,
+   "UpperFR": 163,
+   "ThighBR": 100,
+   "Tail": 90,
+   "LowerFL": 66,
+   "ShinBL": 66,
+   "LowerFR": 66,
+   "ShinBR": 66,
+   "FootFL": 152,
+   "FootBL": 152,
+   "FootFR": 152,
+   "FootBR": 152
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z8FrostmaneBison_color.png",
+  "normal": "textures/monsters/d107/Z8FrostmaneBison_normal.png",
+  "rough": "textures/monsters/d107/Z8FrostmaneBison_rough.png",
+  "metal": "textures/monsters/d107/Z8FrostmaneBison_metal.png",
+  "emis": "textures/monsters/d107/Z8FrostmaneBison_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.0356,
+   2.4726
+  ],
+  "offset": [
+   0.0,
+   -0.0326,
+   1.1343
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}
