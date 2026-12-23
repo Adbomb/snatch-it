@@ -148,7 +148,7 @@ local function niche(centre: Vector3)
 end
 local dark = MonsterLight.Dark(ZONE)
 local look = config.MonsterLight[LOOK]
-local power = if LOOK == "Scene" then MonsterLight.Power(ZONE) else 1
+local power = if LOOK == "Scene" then MonsterLight.Power(ZONE) else MonsterLight.CarryPower(ZONE)
 for _, name in MODELS do
 	for _, item in (workspace:FindFirstChild(name) or lamps):GetChildren() do
 		local centre, size

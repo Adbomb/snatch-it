@@ -40,6 +40,11 @@ function MonsterLight.Power(zone: number?): number
 	return zone and L.Zones[zone] or 1
 end
 
+-- Доля яркости света в руках в зоне zone: своё число зоны — GameConfig.MonsterLight.CarryZones.
+function MonsterLight.CarryPower(zone: number?): number
+	return (zone and L.CarryZones[zone] or L.Carry.Brightness) / L.Carry.Brightness
+end
+
 -- look — вид света: GameConfig.MonsterLight.Carry (в руках) или .Scene (сцена поимки); power — доля его яркости (1).
 function MonsterLight.New(parent: Instance, look: Look, power: number?): Light
 	local part = Instance.new("Part")

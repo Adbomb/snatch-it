@@ -16,7 +16,7 @@ local L = GameConfig.MonsterLight
 
 local MonsterLightController = {}
 
-local lit: { [BasePart]: MonsterLight.Light } = {}
+local lit: { [BasePart]: { light: MonsterLight.Light, zone: number? } } = {}
 
 -- Монстр в руках персонажа (nil — руки пусты) и место его корня.
 local function carriedBy(player: Player): (BasePart?, Vector3?)
@@ -36,31 +36,35 @@ local function carriedBy(player: Player): (BasePart?, Vector3?)
 end
 
 local function refresh(eye: Vector3)
-	local near: { { part: BasePart, dist: number } } = {}
+	local near: { { part: BasePart, dist: number, zone: number? } } = {}
 	for _, player in Players:GetPlayers() do
 		local part, at = carriedBy(player)
-		if part and at and MonsterLight.Dark(ZoneController.At(at)) then
+		local zone = at and ZoneController.At(at)
+		if part and at and MonsterLight.Dark(zone) then
 			local dist = (at - eye).Magnitude
 			if dist <= L.Distance then
-				table.insert(near, { part = part, dist = dist })
+				table.insert(near, { part = part, dist = dist, zone = zone })
 			end
 		end
 	end
 	table.sort(near, function(a, b)
 		return a.dist < b.dist
 	end)
-	local want: { [BasePart]: boolean } = {}
+	local want: { [BasePart]: number? } = {}
 	for i = 1, math.min(#near, L.Max) do
-		want[near[i].part] = true
+		want[near[i].part] = near[i].zone
 	end
-	for part, light in lit do
-		if not want[part] then
-			light:Destroy()
+	for part, item in lit do
+		if want[part] ~= item.zone then -- сила света — у каждой зоны своя
+			item.light:Destroy()
 			lit[part] = nil
 		end
 	end
-	for part in want do
-		lit[part] = lit[part] or MonsterLight.New(workspace, L.Carry)
+	for part, zone in want do
+		if not lit[part] then
+			local light = MonsterLight.New(workspace, L.Carry, MonsterLight.CarryPower(zone))
+			lit[part] = { light = light, zone = zone }
+		end
 	end
 end
 
@@ -77,8 +81,8 @@ function MonsterLightController.Init()
 			since = 0
 			refresh(eye)
 		end
-		for part, light in lit do
-			light:Place(part.Position, part.Size, eye)
+		for part, item in lit do
+			item.light:Place(part.Position, part.Size, eye)
 		end
 	end)
 end
