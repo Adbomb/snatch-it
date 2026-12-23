@@ -1,7 +1,8 @@
 --!nocheck
 -- Проверка кнопки «To Cannon» (D116 п. 3) без Roblox Studio: правила отказа Shared/ToCannonRules (каждое условие
--- отдельно и порядок сообщений), расстояние до полосы броска, пороги клиента и сервера, места пяти участков — на земле за
--- полосой (пушка сама не сажает), вне лавок, между собой ≥ 14; тексты есть в таблице перевода с русским (D105).
+-- отдельно и порядок сообщений), пауза после освобождения рук (двойной щелчок по «Drop»), расстояние до полосы броска,
+-- пороги клиента и сервера, места пяти участков — на земле за полосой (пушка сама не сажает), вне лавок, между собой
+-- ≥ 14; занятое место — сдвиг вбок: порядок, границы, «всё занято»; тексты есть в таблице перевода с русским (D105).
 -- Запуск: lune run scripts/lune/check_to_cannon.luau.
 
 local fs = require("@lune/fs")
@@ -86,6 +87,39 @@ check(
 	"порядок сообщений: показ, ночь, руки"
 )
 
+print("Пауза после освобождения рук")
+local hands = cfg.HandsPause
+check(hands == 1, "пауза — 1 с (владелец)")
+check(
+	Rules.HandsWait(nil, 50, hands) == 0 and refusal({ handsWait = 0 }) == nil,
+	"руки не занимали (вход, возрождение) — ждать нечего"
+)
+check(
+	Rules.HandsWait(50, 50, hands) == 1 and Rules.HandsWait(50, 50.25, hands) == 0.75,
+	"бросил — ждать 1 с, через 0.25 с — 0.75"
+)
+check(
+	Rules.HandsWait(50, 51, hands) == 0 and Rules.HandsWait(50, 90, hands) == 0,
+	"через 1 с и позже — 0"
+)
+check(refusal({ handsWait = 0.01 }) == "Wait", "пауза идёт — кнопки нет")
+check(
+	refusal({ handsWait = 1, carrying = true }) == "Hands",
+	"в руках предмет — причина «руки»"
+)
+local shownAt = nil
+for i = 0, 40 do -- проверки кнопки каждые 0.05 с после броска
+	local t = i * 0.05
+	if refusal({ handsWait = Rules.HandsWait(0, t, hands) }) == nil then
+		shownAt = t
+		break
+	end
+end
+check(
+	shownAt ~= nil and shownAt >= 1 and shownAt < 1.1,
+	"кнопка появляется через " .. tostring(shownAt) .. " с"
+)
+
 print("Расстояние и пороги")
 local function distance(x: number, z: number): number
 	return Rules.Distance(Vector3.new(x, 3, z), strip)
@@ -150,6 +184,86 @@ check(
 	Rules.SpotX(nil, count, gap) == 0 and Rules.SpotX(0, count, gap) == 0 and Rules.SpotX(6, count, gap) == 0,
 	"нет участка — x 0"
 )
+
+print("Место занято — вбок")
+local step, limit = cfg.SideStep, cfg.SideMax
+-- Место у base, когда заняты места, для которых taken(x); второе — все спрошенные места по порядку.
+local function pick(base: number, taken: (x: number) -> boolean): (number, boolean, { number })
+	local asked = {}
+	local x, found = Rules.FreeX(base, step, limit, function(p)
+		table.insert(asked, p)
+		return not taken(p)
+	end)
+	return x, found, asked
+end
+local function near(points: { number }): (x: number) -> boolean -- рядом стоят игроки (та же z)
+	return function(x)
+		for _, p in points do
+			if math.abs(p - x) < cfg.Apart then
+				return true
+			end
+		end
+		return false
+	end
+end
+check(limit == 32 and limit <= MapLayout.Cannons.max, "не дальше ±32 — напротив полосы")
+check(step > 0 and cfg.Apart >= 4, ("шаг %g, до соседа не меньше %g"):format(step, cfg.Apart))
+check(
+	cfg.Z - cfg.Body.Z / 2 >= 17.1 and cfg.Z + cfg.Body.Z / 2 <= 24,
+	("объём персонажа — z %g…%g: за плитой пушки (17.1), до 24"):format(
+		cfg.Z - cfg.Body.Z / 2,
+		cfg.Z + cfg.Body.Z / 2
+	)
+)
+check(cfg.Lift > 0 and cfg.Lift < 1, "объём — над землёй: она не помеха")
+for i = 1, count do
+	local base = Rules.SpotX(i, count, gap)
+	local x, found, asked = pick(base, function()
+		return false
+	end)
+	check(
+		x == base and found and #asked == 1,
+		("участок %d: свободно — своё место %g"):format(i, base)
+	)
+
+	x, found, asked = pick(base, near({ base }))
+	check(
+		found and math.abs(x) <= limit and math.abs(x - base) >= cfg.Apart and math.abs(x - base) < cfg.Apart + step,
+		("  сосед на месте — рядом, x %g"):format(x)
+	)
+	check(math.abs(x) < math.abs(base) or base == 0, "  сдвиг — к середине")
+
+	x, found, asked = pick(base, function()
+		return true
+	end)
+	check(x == base and not found, "  всё занято — своё место, перенос будет")
+	local seen, ordered, inside, away = {}, true, true, true
+	for k, p in asked do
+		ordered = ordered and not seen[p] and (k == 1 or math.abs(p - base) >= math.abs(asked[k - 1] - base))
+		seen[p] = true
+		inside = inside and math.abs(p) <= limit and not MapLayout.OnThrowStrip(Vector3.new(p, 3, cfg.Z))
+		for _, shop in MapLayout.Shops do
+			away = away and math.abs(p - shop.position.X) >= HALF + LEG
+		end
+	end
+	check(ordered, ("  мест %d: от ближнего к дальнему, без повторов"):format(#asked))
+	check(inside and away, "  все места в ±32, не на полосе, вне лавок")
+	check(seen[base - step] and seen[base + step], "  обе стороны")
+
+	-- четверо соседей (на сервере до 5 игроков) всех мест не займут, как бы ни встали: каждый закрывает отрезок < 2·Apart
+	local each = math.ceil(2 * cfg.Apart / step)
+	check(#asked > (GameConfig.World.PlotCount - 1) * each, "  соседи всех мест не займут")
+end
+do
+	local x = pick(0, near({ 0, 6 }))
+	check(x == -6, "середина: справа тоже занято — влево, " .. x)
+	x = pick(28, near({ 28, 22, 16 }))
+	check(x == 10, "край: дальше ±32 не ищет, " .. x)
+	x = pick(28, function(p)
+		return p > -32
+	end)
+	check(x == -32, "свободно только у другого края — туда, " .. x)
+end
 
 print("Перевод (D105)")
 local csv = fs.readFile("src/localization/Game.csv")

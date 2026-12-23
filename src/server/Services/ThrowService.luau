@@ -24,13 +24,15 @@
 -- между ними нет yield.
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
 -- за полосу броска на место своего участка: ThrowAction «ToCannon» без аргументов, правила отказа — Shared/ToCannonRules,
--- пауза между переносами — Throw.ToCannon.Pause. Атрибуты игрока для клиента: CannonAt (точка переноса), CannonReadyAt
--- (время сервера, с которого снова можно), CannonDenied (время сервера последнего отказа).
+-- пауза между переносами — Throw.ToCannon.Pause; место занято (другой игрок рядом, твёрдая деталь — например,
+-- брошенный монстр) — ближайшее свободное вбок, не на полосу. Атрибуты игрока для клиента: CannonAt (точка
+-- переноса), CannonReadyAt (время сервера, с которого снова можно), CannonDenied (время сервера последнего отказа).
 -- Точка падения разбросана (Throw.Scatter): место покоя поперёк трассы, откат, дуга и отскок решает сервер и шлёт в
 -- landing; глубина, удача и ступень биома (D76; Легендарные Свалки — только Свалка IV, D82) — по месту покоя.
 -- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, босс (этаж не разыгрывается, D100).
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
 -- ThrowService.Clock — подмена часов паузы «To Cannon» (тесты).
+-- ThrowService.People — подмена списка игроков, рядом с которыми «To Cannon» не ставит (тесты: тестовых нет в Players).
 -- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
 -- ThrowService.ForceRarity — только Studio: редкость особи следующего броска (D100, записи и проверки).
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
@@ -85,6 +87,7 @@ local ThrowService = {}
 ThrowService.Random = nil :: (() -> number)?
 ThrowService.Scale = nil :: { period: number, phase: number }?
 ThrowService.Clock = nil :: (() -> number)?
+ThrowService.People = nil :: (() -> { any })?
 ThrowService.ForceItem = nil :: string?
 -- Посадка в пушку («Board») и выстрел («Shot») — для мини-обучения (задаёт GuideService, D104).
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
@@ -528,8 +531,55 @@ function sendHome(player: any, rest: Vector3?)
 	player:SetAttribute("HomeAt", spot) -- клиент держит затемнение, пока не окажется здесь
 end
 
--- «To Cannon» (D116 п. 3): перенос за полосу броска на место своего участка, лицом к уровням. Клиент только просит:
--- место, расстояние, руки и паузу считает сервер. true — перенёс; отказ — сообщение.
+-- Свободно ли место x за полосой броска (z — Throw.ToCannon.Z) для игрока: ближе Apart по земле нет другого живого
+-- игрока, в объёме персонажа нет твёрдой детали (брошенный монстр). Объём — от Lift над землёй: земля не помеха;
+-- персонажи — не помеха как детали (живых считает расстояние, свой и погибшие не мешают). Соседа, которого «To Cannon»
+-- перенёс меньше TransferGrace с назад, сервер может ещё видеть на прежней точке (запоздавшие пакеты, MoveGuard) —
+-- занята и точка его переноса. t — сейчас по часам паузы.
+local function spotFree(player: any, root: BasePart, t: number): (x: number) -> boolean
+	local cfg = Throw.ToCannon
+	local hook = ThrowService.People
+	local everyone = Players:GetPlayers()
+	local others: { Vector3 } = {}
+	local ignore: { Instance } = { workspace.Terrain, root.Parent :: Instance }
+	for _, other in everyone do -- и при подмене People: персонаж настоящего игрока — тоже не деталь
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	for _, other in if hook then hook() else everyone do
+		if other ~= player and other.Character then
+			table.insert(ignore, other.Character) -- тестовых нет в Players
+			local near = Validate.GetLiveRoot(other)
+			if near then
+				table.insert(others, near.Position)
+				local ready, at = cannonReady[other], other:GetAttribute("CannonAt")
+				if ready and at and t - (ready - cfg.Pause) < GameConfig.MoveGuard.TransferGrace then
+					table.insert(others, at)
+				end
+			end
+		end
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	params.RespectCanCollide = true -- только твёрдые: ноша в чужих руках и подписи не мешают
+	params.CollisionGroup = root.CollisionGroup
+	params.MaxParts = 1
+	local y = MapLayout.Heights.Ground + cfg.Lift + cfg.Body.Y / 2
+	return function(x: number): boolean
+		for _, p in others do
+			if Vector3.new(p.X - x, 0, p.Z - cfg.Z).Magnitude < cfg.Apart then
+				return false
+			end
+		end
+		return #workspace:GetPartBoundsInBox(CFrame.new(x, y, cfg.Z), cfg.Body, params) == 0
+	end
+end
+
+-- «To Cannon» (D116 п. 3): перенос за полосу броска на место своего участка, лицом к уровням; место занято — вбок по x
+-- (ToCannonRules.FreeX), занято всё — на своё место. Клиент только просит: место, расстояние, руки и паузу считает
+-- сервер. true — перенёс; отказ — сообщение.
 function ThrowService.ToCannon(player: any): boolean
 	local data = DataService.GetData(player)
 	local root, humanoid = Validate.GetLiveRoot(player)
@@ -559,7 +609,8 @@ function ThrowService.ToCannon(player: any): boolean
 		return false
 	end
 	local plot = PlotService.GetPlotOf(player)
-	local x = ToCannonRules.SpotX(plot and plot.index, MapLayout.Cannons.count, MapLayout.Cannons.gap)
+	local base = ToCannonRules.SpotX(plot and plot.index, MapLayout.Cannons.count, MapLayout.Cannons.gap)
+	local x = ToCannonRules.FreeX(base, cfg.SideStep, cfg.SideMax, spotFree(player, root, t)) -- до переноса yield нет
 	local spot = Vector3.new(x, MapLayout.Heights.Ground + standHeight(root, humanoid), cfg.Z)
 	cannonReady[player] = t + cfg.Pause
 	MoveGuard.Teleport(player, CFrame.lookAt(spot, spot - Vector3.zAxis))

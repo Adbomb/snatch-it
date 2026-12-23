@@ -1,7 +1,9 @@
 -- Кнопка «To Cannon» (D116 п. 3): правила, общие для клиента (кнопка видна) и сервера (перенос разрешён), — чистые
 -- функции без Instance. Клиент спрашивает Refusal с порогом Throw.ToCannon.Far, сервер — на Slack мягче (задержка сети);
--- решает сервер (ThrowService.ToCannon). Место — за полосой броска, по номеру участка с шагом пушек: на самой полосе
--- пушка сажает сама. Проверка — scripts/lune/check_to_cannon.luau.
+-- решает сервер (ThrowService.ToCannon). После освобождения рук кнопки нет ещё Throw.ToCannon.HandsPause с (HandsWait):
+-- она встаёт на место «Drop», второй щелчок по нему не должен уносить; это только у клиента. Место — за полосой броска,
+-- по номеру участка с шагом пушек (SpotX): на самой полосе пушка сажает сама; занято — ближайшее свободное вбок (FreeX).
+-- Проверка — scripts/lune/check_to_cannon.luau.
 -- Зависит от Shared/GameTime (ночь), Shared/GuideRules (шаги мини-обучения).
 
 local GameTime = require(script.Parent.GameTime)
@@ -17,6 +19,7 @@ export type State = {
 	flying: boolean, -- в полёте
 	showing: boolean, -- идёт показ поимки
 	carrying: boolean, -- в руках любой предмет
+	handsWait: number?, -- до конца паузы после освобождения рук, с (HandsWait); сервер её не ждёт — nil
 	stuck: boolean, -- капкан, нокаут, закреплён сервером
 	distance: number, -- до полосы броска по земле, стадов
 	wait: number, -- до конца паузы после прошлого переноса, с
@@ -68,10 +71,16 @@ function ToCannonRules.Refusal(s: State, far: number): string?
 		return "Guide" -- новичок ещё не поставил монстра (шаг «Display»)
 	elseif not (s.distance > far) then -- NaN — тоже отказ
 		return "Near"
-	elseif s.wait > 0 then
+	elseif s.wait > 0 or (s.handsWait or 0) > 0 then
 		return "Wait"
 	end
 	return nil
+end
+
+-- Сколько ещё ждать после освобождения рук, с: heldAt — когда в руках последний раз что-то было (nil — не было), t —
+-- сейчас по тем же часам, pause — Throw.ToCannon.HandsPause.
+function ToCannonRules.HandsWait(heldAt: number?, t: number, pause: number): number
+	return if heldAt then math.max(heldAt + pause - t, 0) else 0
 end
 
 -- x места игрока за полосой: участки 1…count через gap, средний — в 0, участок 1 — по +X (как музеи); нет участка — 0.
@@ -80,6 +89,24 @@ function ToCannonRules.SpotX(plot: number?, count: number, gap: number): number
 		return 0
 	end
 	return ((count + 1) / 2 - plot) * gap
+end
+
+-- Свободное место у base: сама base, а занята — ближайшее вбок с шагом step, не дальше ±limit от середины (при равном
+-- расстоянии первым — то, что к середине). free(x) — свободно ли. Всё занято — base и false: перенос всё равно будет.
+function ToCannonRules.FreeX(base: number, step: number, limit: number, free: (x: number) -> boolean): (number, boolean)
+	if free(base) then
+		return base, true
+	end
+	local inward = if base > 0 then -step else step
+	for i = 1, math.floor((limit + math.abs(base)) / step) do
+		for _, shift in { inward * i, -inward * i } do
+			local x = base + shift
+			if math.abs(x) <= limit and free(x) then
+				return x, true
+			end
+		end
+	end
+	return base, false
 end
 
 return ToCannonRules

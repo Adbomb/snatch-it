@@ -5408,13 +5408,16 @@ test(
 )
 
 test(
-	"D116 «To Cannon»: днём и в подготовку — за полосу на место участка, не в пушку; ночь, руки, пушка, полёт, показ, капкан, нокаут, шаг «Display», пауза — отказ; подделка места не меняет",
-	function(A, _B, ctx)
+	"D116 «To Cannon»: днём и в подготовку — за полосу на место участка, не в пушку; ночь, руки, пушка, полёт, показ, капкан, нокаут, шаг «Display», пауза — отказ; подделка места не меняет; место занято — рядом, не на полосу",
+	function(A, B, ctx)
 		ensureDay()
 		local cfg = Throw.ToCannon
 		local clock = 1000 -- часы паузы: 10 с не ждём
 		ThrowService.Clock = function()
 			return clock
+		end
+		ThrowService.People = function() -- тестовых нет в Players; настоящий игрок не мешает: ни рядом, ни как деталь
+			return { A, B }
 		end
 		local ok, err = pcall(function()
 			giveLovibums(A, 1, "Boom", 4)
@@ -5577,8 +5580,96 @@ test(
 			refused("ночь", "Night")
 			ensureDay()
 
+			-- место занято — ближайшее свободное вбок: за полосой, на земле, не дальше ±32
+			local beside = CFrame.new(wantX, MapLayout.Heights.Ground + 3, cfg.Z)
+			local function aside(why: string)
+				nextTime()
+				check(ThrowService.ToCannon(A), why .. ": не перенесло")
+				local at = root.Position
+				local foot = at.Y - humanoid.HipHeight - root.Size.Y / 2
+				check(math.abs(at.X - wantX) > 0.01, why .. ": поставило на занятое место")
+				check(
+					math.abs(at.X) <= 32
+						and math.abs(at.Z - 20.6) < 0.01
+						and math.abs(foot - MapLayout.Heights.Ground) < 0.01,
+					why .. ": сдвинуло не туда: " .. tostring(at)
+				)
+				check(not MapLayout.OnThrowStrip(at), why .. ": поставило на полосу")
+				check(
+					(A:GetAttribute("CannonAt") - at).Magnitude < 0.01,
+					why .. ": клиенту не сообщена точка"
+				)
+			end
+			local function toPlace(why: string)
+				nextTime()
+				check(ThrowService.ToCannon(A), why .. ": не перенесло")
+				arrived(why)
+			end
+			-- другой игрок на месте
+			B:MoveTo(beside.Position)
+			aside("на месте другой игрок")
+			local gap = (root.Position - B.Character.PrimaryPart.Position) * Vector3.new(1, 0, 1)
+			check(
+				gap.Magnitude >= cfg.Apart and gap.Magnitude < cfg.Apart + cfg.SideStep,
+				("до соседа %.1f"):format(gap.Magnitude)
+			)
+			-- соседа сервер поставил сюда только что, а запоздавшие пакеты показывают его на прежней точке: место занято
+			-- (у B своё место участка — точка переноса подменена); позже TransferGrace — свободно
+			local before = Vector3.new(0, 500, -2000)
+			B:MoveTo(before)
+			MoveGuard.Mark(B)
+			nextTime()
+			check(ThrowService.ToCannon(B), "соседа не перенесло: " .. table.concat(B:Notices(), "; "))
+			B:SetAttribute("CannonAt", beside.Position)
+			B:MoveTo(before)
+			check(
+				ThrowService.ToCannon(A),
+				"рядом с перенесённым соседом не перенесло"
+			)
+			check(
+				math.abs(root.Position.X - wantX) >= cfg.Apart,
+				"поставило к соседу, которого сервер только что перенёс"
+			)
+			toPlace("соседа перенесло давно")
+			-- брошенный монстр на месте: твёрдый; не твёрдый — не помеха
+			B:MoveTo(beside.Position + Vector3.new(0, 0, GameConfig.Carry.DropForward))
+			local uid = carry(ctx, B)
+			CarryService.Drop(B)
+			B:MoveTo(Vector3.new(0, 500, -2000))
+			local dropped = ItemRegistry.Get(uid).part
+			check(
+				dropped.CanCollide and math.abs(dropped.Position.X - wantX) < 0.01,
+				"монстр не лежит на месте участка"
+			)
+			aside("на месте брошенный монстр")
+			check(
+				math.abs(root.Position.X - dropped.Position.X) >= (dropped.Size.X + cfg.Body.X) / 2,
+				("поставило в монстра: до середины %.1f"):format(
+					math.abs(root.Position.X - dropped.Position.X)
+				)
+			)
+			dropped.CanCollide = false
+			toPlace("деталь на месте не твёрдая")
+			dropped:Destroy()
+			-- занято всё — своё место, перенос всё равно есть
+			local wall = Instance.new("Part")
+			wall.Name = "ToCannonTestWall"
+			wall.Anchored = true
+			wall.Size = Vector3.new(80, 6, 4)
+			wall.CFrame = beside * CFrame.new(-wantX, 0, 0)
+			wall.Parent = workspace
+			local walled, wallErr = pcall(toPlace, "занято всё")
+			wall:Destroy()
+			check(walled, tostring(wallErr))
+			-- погибший рядом не мешает
+			B:MoveTo(beside.Position)
+			local neighbour = B.Character:FindFirstChildOfClass("Humanoid") :: Humanoid
+			neighbour.Health = 0
+			B.Character.PrimaryPart.CanCollide = true -- у манекена детали не твёрдые, у настоящего персонажа — твёрдые
+			toPlace("на месте погибший")
+
 			-- выход снимает паузу; без профиля и мёртвому — отказ
-			away()
+			nextTime()
 			check(ThrowService.ToCannon(A), "утром не перенесло")
 			ThrowService.OnPlayerRemoving(A)
 			away()
@@ -5591,7 +5682,7 @@ test(
 			humanoid.Health = 0
 			refused("погибший", "Dead")
 		end)
-		ThrowService.Clock = nil
+		ThrowService.Clock, ThrowService.People = nil, nil
 		for _, name in { "Snared", "Knocked", "Catching" } do
 			A:SetAttribute(name, nil)
 		end
