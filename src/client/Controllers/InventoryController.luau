@@ -13,11 +13,11 @@
 -- касание не меньше MinTouch px (D32); число колонок сетки — по ширине окна, карточки растягиваются на всю строку.
 -- В низком окне (телефон: высота меньше CompactBelow) карточки — строки: превью слева, текст, кнопка справа.
 -- Окно собирается при первом открытии и пересобирается, если поменялся размер экрана.
--- Только Studio: атрибут игрока DevOpenInventory открывает окно, DevPickInventory — выбор места (кадры).
+-- Только Studio: атрибут игрока DevOpenInventory открывает окно, DevPickInventory — выбор места, DevPlaceInventory — «Поставить» на это место.
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
 -- Раздел «Ловибумы» (D55, «чип» в строке сортировки): запас Ловибумов по уровням и видам (LovibumsChanged).
--- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/NumberFormat,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/NumberFormat,
 -- Shared/TextBreak, Shared/TextCase, Remotes, Config/Items, Config/Rarities, Config/GameConfig, Config/UITokens,
 -- UI/MenuHud.
 
@@ -33,6 +33,7 @@ local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
+local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local Items = require(Config:WaitForChild("Items"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
@@ -627,6 +628,17 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 	cardAction(frame, card, cellWidth)
 end
 
+-- «Поставить» (или «Сюда») у свободного постамента. В обучении окно закрывается: дальше камера показывает монстра в зале
+-- (World/MonsterShow).
+local function place(card: Card, slot: number, moving: boolean)
+	send(if moving then "Move" else "Display", card.uids[1], slot)
+	picking = nil
+	render()
+	if not moving and player:GetAttribute("GuideStep") == GuideRules.Events.Displayed then
+		menu.Close()
+	end
+end
+
 -- Выбор постамента для picking: свободный — «Поставить», занятый — «Заменить» (атомарно на сервере). Перестановка
 -- (D104, pickMode "Move"): свободный — «Сюда», занятый — «Поменять», свой — «Сейчас здесь» без кнопки.
 local function pedestalCard(slot: number, order: number, cellWidth: number)
@@ -711,9 +723,7 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 			})
 		)
 		actionButton(frame, cellWidth, if moving then "Here" else "Place", "green", function()
-			send(if moving then "Move" else "Display", card.uids[1], slot)
-			picking = nil
-			render()
+			place(card, slot, moving)
 		end)
 	end
 end
@@ -1216,6 +1226,13 @@ function InventoryController.Init()
 			end
 			if isOpen() then
 				render()
+			end
+		end)
+		-- DevPlaceInventory — место: нажать «Поставить» («Сюда») у этого постамента для выбранной карточки
+		player:GetAttributeChangedSignal("DevPlaceInventory"):Connect(function()
+			local slot = player:GetAttribute("DevPlaceInventory")
+			if picking and type(slot) == "number" then
+				place(picking, slot, pickMode == "Move")
 			end
 		end)
 	end

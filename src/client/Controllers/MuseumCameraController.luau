@@ -26,7 +26,8 @@
 -- не гаснет. Экспонат между камерой и персонажем гаснет так же (видимые детали); детали и экспонаты вплотную к камере
 -- (ближе NearCamera — низкая камера между тумбами) тоже гаснут; камера в другой части музея, чем персонаж (за стеной
 -- галереи), — гаснут экспонаты и постаменты той части ближе OtherRoomRadius к камере. Перед проверкой отрезков детали
--- отбираются по общему габариту отрезков и каждого отрезка — на телефоне дёшево.
+-- отбираются по общему габариту отрезков и каждого отрезка — на телефоне дёшево. Watch — ещё один такой отрезок, к
+-- воришке учебной ночи (PracticeController): фонарь у входа его не прячет.
 -- Место (тумба и экспонат над ней) камера не пересекает изнутри: после камеры Roblox (Camera + 1) камеру внутри места
 -- подтягивает к персонажу до края места (сразу), обратно — плавно (ColumnRelease); место, на котором стоит сам
 -- персонаж, не считается. Выбранное игроком расстояние не меняется.
@@ -56,6 +57,7 @@ local AWAY = T.CarryAway
 local L = MuseumSet.Layout -- раскладка музея по набору (D117)
 local COURT_X = L.Size.CourtX -- граница двора и боковых проходов (оси участка)
 local FLOOR = L.Size.Floor
+local WATCH = 0.2 -- отрезок к экспонату: насколько выше его середины и какой толщины (доля роста)
 local player = Players.LocalPlayer
 
 type Box = {
@@ -79,6 +81,7 @@ local caches: { [Instance]: Cache } = {} -- участок → коробки д
 local faded: { [BasePart]: number } = {} -- деталь → наша текущая прозрачность
 local cameraModule: any = nil
 local paused = false -- камеру на время увели к монстру (World/MonsterShow): ничего не гасить
+local watched: BasePart? = nil -- кого ещё не должны закрывать детали музея (воришка учебной ночи за воротами)
 
 -- Выбранное игроком расстояние камеры (до сдвига камеры к стене); без модуля камеры — запасное из токенов.
 local function wantedDistance(camera: Camera): number
@@ -482,8 +485,8 @@ local function exhibitSegments(plot: Model, camera: Camera, root: BasePart, far:
 		-- один толстый отрезок к середине экспоната (по высоте — от центра до верхней трети)
 		local ex = near[i].part
 		local slot = slotOf(ex) :: number
-		local mid = ex.Position + Vector3.new(0, ex.Size.Y * 0.2, 0)
-		table.insert(segments, { a = far, b = mid, slot = slot, pad = ex.Size.Y * 0.2 })
+		local mid = ex.Position + Vector3.new(0, ex.Size.Y * WATCH, 0)
+		table.insert(segments, { a = far, b = mid, slot = slot, pad = ex.Size.Y * WATCH })
 	end
 end
 
@@ -843,6 +846,10 @@ local function step(dt: number)
 			end
 		end
 		exhibitSegments(plot :: Model, camera, root, far, segments)
+		if watched and watched.Parent then
+			local up = watched.Size.Y * WATCH -- как к экспонату: выше середины и толщиной в корпус
+			table.insert(segments, { a = far, b = watched.Position + Vector3.new(0, up, 0), pad = up })
+		end
 		-- отбор: только детали, задевающие общий габарит всех отрезков (выше ног)
 		local eye = camera.CFrame.Position -- камера прошлого кадра (после подтягивания от мест)
 		local near = Vector3.one * T.NearCamera
@@ -975,6 +982,11 @@ end
 -- На время показа (World/MonsterShow) вернуть музею обычный вид: из другой камеры погашенное выглядит дырой.
 function MuseumCameraController.Pause(on: boolean)
 	paused = on
+end
+
+-- Гасить и то, что стоит между камерой и part (фонарь у входа); nil — больше не надо.
+function MuseumCameraController.Watch(part: BasePart?)
+	watched = part
 end
 
 function MuseumCameraController.Init()

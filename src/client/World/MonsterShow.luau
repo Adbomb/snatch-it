@@ -39,7 +39,7 @@ type Show = {
 	view: CFrame?, -- куда смотреть; nil — ещё не начали
 	home: CFrame?, -- вид обычной камеры в этом кадре
 	last: Vector3?,
-	bodies: { [Instance]: number }, -- детали персонажа → их прежняя прозрачность
+	bodies: { [Instance]: number }, -- детали персонажа → прозрачность от обычной камеры в этом кадре
 }
 
 local show: Show? = nil
@@ -135,15 +135,22 @@ local function choose(exhibit: BasePart, showcase: BasePart): CFrame
 	return best :: CFrame
 end
 
+-- Вернуть персонажу прозрачность, которую считает обычная камера (вид от первого лица прячет его сама).
+local function restoreBody(s: Show)
+	for d, was in s.bodies do
+		(d :: any).LocalTransparencyModifier = was
+	end
+	table.clear(s.bodies)
+end
+
 local function fadeBody(s: Show, amount: number)
 	local character = player.Character
 	for _, d in if character then character:GetDescendants() else {} do
 		if d:IsA("BasePart") or d:IsA("Decal") then
 			local part = d :: any
-			if s.bodies[d] == nil then
-				s.bodies[d] = part.LocalTransparencyModifier
-			end
-			part.LocalTransparencyModifier = math.max(s.bodies[d], amount)
+			local was = part.LocalTransparencyModifier
+			s.bodies[d] = was
+			part.LocalTransparencyModifier = math.max(was, amount)
 		end
 	end
 end
@@ -162,9 +169,7 @@ function MonsterShow.Stop()
 	if s.home and camera.CameraType == Enum.CameraType.Custom then
 		camera.CFrame = s.home
 	end
-	for d, was in s.bodies do
-		(d :: any).LocalTransparencyModifier = was
-	end
+	restoreBody(s)
 	s.changed()
 end
 
@@ -269,8 +274,11 @@ function MonsterShow.Start(showcase: BasePart, changed: () -> ())
 	-- до ввода и камеры: они считают от обычного вида, а не от показа
 	RunService:BindToRenderStep(HOME, Enum.RenderPriority.Input.Value - 1, function()
 		local s = show
-		if s and s.home then
-			workspace.CurrentCamera.CFrame = s.home
+		if s then
+			restoreBody(s) -- игрок мог за это время отдалить камеру от первого лица: прежний снимок оставил бы его невидимым
+			if s.home then
+				workspace.CurrentCamera.CFrame = s.home
+			end
 		end
 	end)
 	RunService:BindToRenderStep(SHOW, Enum.RenderPriority.Camera.Value + 2, step)

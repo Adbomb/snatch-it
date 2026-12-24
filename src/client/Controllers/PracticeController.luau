@@ -8,7 +8,8 @@
 -- Дверь — копия ReplicatedStorage.RaidProps.Door, воришка — ReplicatedStorage.ItemPreviews (кладёт GuideService).
 -- Числа — GameConfig.Practice, места в осях участка — MuseumSet.Practice.
 -- Зависит от Shared/PracticeRules, Shared/GameTime, Config/GameConfig, Config/MuseumSet, UI/MenuHud, World/RaidSky,
--- World/CaptureFx, Controllers/ThiefMarkerController, Controllers/PvpController, Shared/KnockStars.
+-- World/CaptureFx, Controllers/ThiefMarkerController, Controllers/PvpController, Controllers/MuseumCameraController,
+-- Shared/KnockStars.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +25,7 @@ local Client = script.Parent.Parent
 local MenuHud = require(Client:WaitForChild("UI"):WaitForChild("MenuHud"))
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local RaidSky = require(Client:WaitForChild("World"):WaitForChild("RaidSky"))
+local MuseumCameraController = require(script.Parent:WaitForChild("MuseumCameraController"))
 local PvpController = require(script.Parent:WaitForChild("PvpController"))
 local ThiefMarkerController = require(script.Parent:WaitForChild("ThiefMarkerController"))
 
@@ -269,6 +271,7 @@ local function apply(s: Scene)
 	end
 	if look.thief and not s.thief then
 		s.thief = makeThief(s)
+		MuseumCameraController.Watch(if s.thief then s.thief.root else nil) -- фонари у входа его не закрывают
 	end
 	if look.door and not s.door then
 		s.door = makeDoor(s)
@@ -289,6 +292,7 @@ function PracticeController.Stop()
 	s.rules.stage = nil
 	apply(s) -- Look(nil): небо, щит и удар — как до сцены
 	unmark(s)
+	MuseumCameraController.Watch(nil)
 	s.folder:Destroy()
 	s.changed()
 end

@@ -452,7 +452,7 @@
   и кража их не трогают). Выставить, снять, переставить — `InventoryService` / `MuseumService.SlotAllowed`; поворота нет.
   Отделка — меши `RoofStone`, `RoofGold` (`museum_b_kit.build_roof`, оболочка — `scripts/lune/export_museum_shell.luau`).
   DevTools (`Util/DevRoof`): `RoofShow <участок 1…5> [биом босса] [4 вида | -]` / `off`; `Keep <userId> <вид> [редкость]` — в инвентарь;
-  `Card <userId> <Display|Remove|Replace|Move|Rotate> <uid | вид> [место]`; атрибуты игрока `DevOpenInventory`, `DevPickInventory`.
+  `Card <userId> <Display|Remove|Replace|Move|Rotate> <uid | вид> [место]`; атрибуты игрока `DevOpenInventory`, `DevPickInventory`, `DevPlaceInventory`.
   Таблица роста — `lune run scripts/lune/roof_heights.luau`. `Carry <userId> <предмет> [редкость]` — монстр в руки.
 - **Монстры (D113, 2026-12-20): в игре только виды D107 — все 20 выпадают (биом 1 — 15, биом 2 — 2, биом 3 — 3).** `Config/Items` — строки `creature107`; `CreatureRigs`, `MonsterClips`,
   `ItemModels`, `Looks` — только они (генераторы `creature_rigs_to_luau.py`, `monster_clips_to_luau.py`). Описания старых

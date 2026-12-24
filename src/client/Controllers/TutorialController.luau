@@ -166,7 +166,8 @@ refresh = function()
 	closeCard()
 	GuidePanel.Show({ text = textOf(step), at = step.index, total = step.total, onSkip = skip })
 	local target = if typeof(step.target) == "Instance" and step.target:IsA("BasePart") then step.target else nil
-	if step.step == "Earn" and target and not showed then
+	-- показ один: под открытым окном его не видно — подождать, пока окно закроют (tick)
+	if step.step == "Earn" and target and not showed and gui.Enabled then
 		showed = true
 		MonsterShow.Start(target, refresh)
 	end
