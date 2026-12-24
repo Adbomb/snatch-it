@@ -335,7 +335,7 @@ local function onRegistryChanged(uid: string, fromState: string, toState: string
 	elseif looseTimers[uid] and toState ~= "OnMap" then
 		-- Подняли или удалили: таймер сброшен, предмет снова непрозрачный.
 		looseTimers[uid] = nil
-		if entry.part then
+		if entry.part and not entry.part:GetAttribute("Veiled") then -- под завесой показа (ThrowService) — скрыт до конца
 			ItemFactory.SetVisualTransparency(entry.part, 0)
 		end
 	end

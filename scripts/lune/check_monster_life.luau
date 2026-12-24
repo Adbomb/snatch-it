@@ -13,16 +13,22 @@
 --   5) кто живой (Shared/InView): шар по габариту в кадре с запасом, рядом — всегда; обновления 60 / 30 / 20 в секунду, на
 --      слабом устройстве не реже 15, прошедшее время передаётся всё, моргание при этом закрывает глаз; ушёл из кадра —
 --      глаза открыты;
---   6) поза не изменилась: сдвиги × масштаб только у частей, где они есть (CreatureAnim.Transforms), — как у всех частей.
--- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_life.luau
+--   6) завеса (атрибут Veiled, ThrowService): пока капсула скрыта, CreatureController её веки не трогает, потом она
+--      моргает;
+--   7) поза не изменилась: сдвиги × масштаб только у частей, где они есть (CreatureAnim.Transforms), — как у всех
+--      частей.
+-- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_life.luau [Old|X3]
 
 local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
+local task = require("@lune/task")
 
 local Env = require("./env")
 local CFrame, Vector3, Instance = Env.roblox.CFrame, Env.roblox.Vector3, Env.roblox.Instance
 
+Env.UseArgSet() -- набор музея (D117)
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local CreatureAnim = Env.Require("ReplicatedStorage.Shared.CreatureAnim")
 local CreatureLife = Env.Require("ReplicatedStorage.Shared.CreatureLife")
@@ -524,6 +530,145 @@ do
 			)
 		)
 	end
+end
+
+print("· завеса")
+do
+	local id = "Z4SporeWolf"
+	-- сам Controllers/CreatureController с подставным миром: одна капсула в руках перед камерой
+	local at, step = 1734790000, nil
+	local camera = { CFrame = CFrame.new(), FieldOfView = 70, ViewportSize = { X = 1920, Y = 1080 } }
+	local signal = {
+		Connect = function()
+			return { Disconnect = function() end }
+		end,
+	}
+	local lids, motors = {}, {}
+	for name in CreatureRigs[id].Lids do
+		local lid = {
+			Transparency = 1,
+			GetAttribute = function()
+				return nil
+			end,
+		}
+		table.insert(lids, lid)
+		table.insert(motors, {
+			Name = name,
+			Part1 = lid,
+			Transform = CFrame.identity,
+			IsA = function(_, class)
+				return class == "Motor6D"
+			end,
+		})
+	end
+	local attributes = { ItemId = id, ItemUid = "check", Veiled = true }
+	local root = {
+		Position = Vector3.new(0, 0, -20),
+		Size = Vector3.new(4, 5, 8),
+		Anchored = false,
+		DescendantAdded = signal,
+		IsA = function(_, class)
+			return class == "BasePart"
+		end,
+		IsDescendantOf = function()
+			return true
+		end,
+		GetDescendants = function()
+			return motors
+		end,
+		GetAttribute = function(_, name)
+			return attributes[name]
+		end,
+	}
+	local services = {
+		ReplicatedStorage = Env.services.ReplicatedStorage,
+		Players = {
+			LocalPlayer = {
+				GetAttribute = function()
+					return nil
+				end,
+			},
+		},
+		RunService = {
+			IsStudio = function()
+				return false
+			end,
+			PreSimulation = {
+				Connect = function(_, fn)
+					step = fn
+				end,
+			},
+		},
+	}
+	local file = "src/client/Controllers/CreatureController.luau"
+	local controller = luau.load(fs.readFile(file), {
+		debugName = file,
+		environment = setmetatable({
+			CFrame = CFrame,
+			Vector3 = Vector3,
+			Instance = Instance,
+			Enum = Env.roblox.Enum,
+			task = task,
+			script = Env.services.StarterPlayer.StarterPlayerScripts.Client.Controllers.CreatureController,
+			game = {
+				GetService = function(_, name)
+					return services[name]
+				end,
+			},
+			workspace = {
+				CurrentCamera = camera,
+				DescendantAdded = signal,
+				GetDescendants = function()
+					return { root }
+				end,
+				GetServerTimeNow = function()
+					return at
+				end,
+				GetAttribute = function()
+					return nil
+				end,
+			},
+			require = function(target)
+				return Env.Require(tostring(target))
+			end,
+		}, { __index = _G }),
+	})()
+	controller.Init()
+	-- кадров из seconds, в которых видно хоть одно веко
+	local function shown(seconds: number): number
+		local n = 0
+		for _ = 1, seconds * 60 do
+			at += 1 / 60
+			step(1 / 60)
+			local seen = false
+			for _, lid in lids do
+				seen = seen or lid.Transparency < 1
+			end
+			n += if seen then 1 else 0
+		end
+		return n
+	end
+	check(
+		#lids >= 2 and shown(60) == 0,
+		"минута под завесой: век не видно ни в одном кадре"
+	)
+	attributes.Veiled = nil
+	local open = shown(60)
+	-- за минуту — около 15 морганий по 0.15 с
+	check(
+		open > 60 and open < 400,
+		("завеса снята: моргает, веки видны в %d кадрах из 3600"):format(open)
+	)
+	-- завеса посреди моргания (в игре она стоит с рождения капсулы): глаза открываются сразу
+	local cut = 0
+	while shown(1 / 60) == 0 and cut < 3600 do
+		cut += 1
+	end
+	attributes.Veiled = true
+	check(
+		cut < 3600 and shown(1 / 60) == 0,
+		"завеса посреди моргания — веко не застряло"
+	)
 end
 
 print("· поза и масштаб")

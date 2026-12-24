@@ -3,6 +3,7 @@
 -- решает сервер (ThrowService.ToCannon). После освобождения рук кнопки нет ещё Throw.ToCannon.HandsPause с (HandsWait):
 -- она встаёт на место «Drop», второй щелчок по нему не должен уносить; это только у клиента. Место — за полосой броска,
 -- по номеру участка с шагом пушек (SpotX): на самой полосе пушка сажает сама; занято — ближайшее свободное вбок (FreeX).
+-- Брошенный монстр музея ×3 не твёрдый, лучи его не видят: место под ним занято по габариту (Lying, Covered).
 -- Проверка — scripts/lune/check_to_cannon.luau.
 -- Зависит от Shared/GameTime (ночь), Shared/GuideRules (шаги мини-обучения).
 
@@ -10,6 +11,8 @@ local GameTime = require(script.Parent.GameTime)
 local GuideRules = require(script.Parent.GuideRules)
 
 export type Strip = { halfX: number, z0: number, z1: number } -- полоса броска (MapLayout.ThrowEdge)
+
+export type Lying = { x: number, z: number, width: number, length: number } -- лежащий монстр: середина и габарит (x, z)
 
 export type State = {
 	phase: any, -- фаза GameTime; nil — ещё не известна
@@ -89,6 +92,22 @@ function ToCannonRules.SpotX(plot: number?, count: number, gap: number): number
 		return 0
 	end
 	return ((count + 1) / 2 - plot) * gap
+end
+
+-- Лежащий монстр: середина и габарит по осям мира — он может лежать под углом. frame и size — его корневой детали.
+function ToCannonRules.Lying(frame: CFrame, size: Vector3): Lying
+	local right, up, look = frame.RightVector, frame.UpVector, frame.LookVector
+	return {
+		x = frame.Position.X,
+		z = frame.Position.Z,
+		width = math.abs(right.X) * size.X + math.abs(up.X) * size.Y + math.abs(look.X) * size.Z,
+		length = math.abs(right.Z) * size.X + math.abs(up.Z) * size.Y + math.abs(look.Z) * size.Z,
+	}
+end
+
+-- Занято ли место (x, z) лежащим монстром: игрок занимает body (Throw.ToCannon.Body) вокруг места.
+function ToCannonRules.Covered(x: number, z: number, body: Vector3, item: Lying): boolean
+	return math.abs(x - item.x) < (item.width + body.X) / 2 and math.abs(z - item.z) < (item.length + body.Z) / 2
 end
 
 -- Свободное место у base: сама base, а занята — ближайшее вбок с шагом step, не дальше ±limit от середины (при равном

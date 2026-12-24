@@ -18,14 +18,15 @@
 -- Заряд виден всем (D101 шаг 9): у модели пушки — атрибуты ChargeAt, ChargePeriod, ChargePhase (шкала, пока игрок
 -- заряжает); клиенты по ним поднимают и трясут ствол, ведут стрелку манометра и искрят фитилём.
 -- Клиент только показывает: шкалу (ThrowState), полёт (ThrowFlight — всем, с ником) и экран выпадения (ThrowResult).
--- Без спойлера (владелец 2026-11-28): капсула в руках скрыта (у всех), объявления (босс, Легендарный) ждут —
--- до конца показа у бросавшего (ThrowAction «Shown») или до Show.RevealAfter секунд; запись профиля — сразу.
+-- Без спойлера (владелец 2026-11-28): капсула в руках скрыта (у всех; атрибут Veiled — клиент её не оживляет, иначе
+-- видны веки), объявления (босс, Легендарный) ждут — до конца показа у бросавшего (ThrowAction «Shown») или до
+-- Show.RevealAfter секунд; запись профиля — сразу.
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
 -- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
 -- за полосу броска на место своего участка: ThrowAction «ToCannon» без аргументов, правила отказа — Shared/ToCannonRules,
--- пауза между переносами — Throw.ToCannon.Pause; место занято (другой игрок рядом, твёрдая деталь — например,
--- брошенный монстр) — ближайшее свободное вбок, не на полосу. Атрибуты игрока для клиента: CannonAt (точка
+-- пауза между переносами — Throw.ToCannon.Pause; место занято (другой игрок рядом, твёрдая деталь, брошенный
+-- монстр — и не твёрдый тоже) — ближайшее свободное вбок, не на полосу. Атрибуты игрока для клиента: CannonAt (точка
 -- переноса), CannonReadyAt (время сервера, с которого снова можно), CannonDenied (время сервера последнего отказа).
 -- Точка падения разбросана (Throw.Scatter): место покоя поперёк трассы, откат, дуга и отскок решает сервер и шлёт в
 -- landing; глубина, удача и ступень биома (D76; Легендарные Свалки — только Свалка IV, D82) — по месту покоя.
@@ -469,7 +470,8 @@ local function refusal(player: any, level: any, kind: any): string?
 	return nil
 end
 
--- Завеса: скрыть всё видимое у капсулы (части, наклейки, подписи), запомнив, как было.
+-- Завеса: скрыть всё видимое у капсулы (части, наклейки, подписи), запомнив, как было. Атрибут Veiled — клиенту: веки
+-- красит он (CreatureController), под завесой не трогает. Ставится до появления капсулы в мире, снимает его reveal.
 local function veil(part: BasePart): { [Instance]: any }
 	local saved: { [Instance]: any } = {}
 	local function hide(d: Instance)
@@ -486,6 +488,7 @@ local function veil(part: BasePart): { [Instance]: any }
 	for _, d in part:GetDescendants() do
 		hide(d)
 	end
+	part:SetAttribute("Veiled", true)
 	return saved
 end
 
@@ -533,6 +536,7 @@ end
 
 -- Свободно ли место x за полосой броска (z — Throw.ToCannon.Z) для игрока: ближе Apart по земле нет другого живого
 -- игрока, в объёме персонажа нет твёрдой детали (брошенный монстр). Объём — от Lift над землёй: земля не помеха;
+-- нетвёрдого брошенного монстра (музей ×3, Carry.DropSolid = false) деталь не покажет — он считается по реестру;
 -- персонажи — не помеха как детали (живых считает расстояние, свой и погибшие не мешают). Соседа, которого «To Cannon»
 -- перенёс меньше TransferGrace с назад, сервер может ещё видеть на прежней точке (запоздавшие пакеты, MoveGuard) —
 -- занята и точка его переноса. t — сейчас по часам паузы.
@@ -566,10 +570,23 @@ local function spotFree(player: any, root: BasePart, t: number): (x: number) -> 
 	params.RespectCanCollide = true -- только твёрдые: ноша в чужих руках и подписи не мешают
 	params.CollisionGroup = root.CollisionGroup
 	params.MaxParts = 1
+	local lying: { ToCannonRules.Lying } = {}
+	if not GameConfig.Carry.DropSolid then
+		for _, part in ItemRegistry.GetOnMapParts() do
+			if part.Parent then
+				table.insert(lying, ToCannonRules.Lying(part.CFrame, part.Size))
+			end
+		end
+	end
 	local y = MapLayout.Heights.Ground + cfg.Lift + cfg.Body.Y / 2
 	return function(x: number): boolean
 		for _, p in others do
 			if Vector3.new(p.X - x, 0, p.Z - cfg.Z).Magnitude < cfg.Apart then
+				return false
+			end
+		end
+		for _, item in lying do
+			if ToCannonRules.Covered(x, cfg.Z, cfg.Body, item) then
 				return false
 			end
 		end
@@ -644,6 +661,9 @@ local function reveal(player: any, home: boolean?)
 				o.Enabled = v
 			end
 		end
+	end
+	if p.part then
+		p.part:SetAttribute("Veiled", nil) -- после деталей: у клиента веки оживают не раньше, чем видно тело
 	end
 	p.announce()
 end

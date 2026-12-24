@@ -550,6 +550,17 @@ function ItemRegistry.GetCarriedBy(player: Player): string?
 	return carrierIndex[player]
 end
 
+-- Детали брошенных и лежащих на карте предметов (OnMap): «To Cannon» не ставит игрока в монстра (ThrowService).
+function ItemRegistry.GetOnMapParts(): { BasePart }
+	local result = {}
+	for _, entry in entries do
+		if entry.state == "OnMap" and entry.part then
+			table.insert(result, entry.part)
+		end
+	end
+	return result
+end
+
 -- Экспонаты владельца, которые сейчас крадут (Lifting, Stolen).
 function ItemRegistry.GetBeingStolenFrom(owner: number): { string }
 	local result = {}

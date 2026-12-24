@@ -45,23 +45,27 @@ local function carryFrame(part: BasePart): CFrame
 	return CFrame.new(0, CARRY_HEIGHT + part.Size.Y / 2, 0)
 end
 
--- Ноша сразу получает размер для рук (перед тем как лечь на землю или уйти из рук).
+-- Ноша сразу получает размер для рук (перед тем как лечь на землю или уйти из рук) — и посреди плавной смены: после
+-- выхода из хранилища place уже "Hand", а размер ещё растёт (SetPlace); новый turn эту смену кончает.
 local function handSize(hold: Hold)
+	hold.place = "Hand"
+	hold.turn += 1
 	local part = hold.weld.Part1
-	if hold.place ~= "Hand" and part and part.Parent then
-		hold.place = "Hand"
-		hold.turn += 1
-		ItemFactory.Resize(part, "Hand")
+	if part and part.Parent then
+		ItemFactory.Resize(part, "Hand") -- уже в этом размере — ничего не меняет
 		hold.weld.C0 = carryFrame(part)
 	end
 end
 
--- Снимает предмет с персонажа (сварка, скорость, атрибут). Состояние меняет только ItemRegistry.
-local function releaseHold(player: Player)
+-- Снимает предмет с персонажа (сварка, скорость, атрибут). Состояние меняет только ItemRegistry. sized — размер уже
+-- выбран (бросок в хранилище: лежит маленьким), иначе — размер для рук.
+local function releaseHold(player: Player, sized: boolean?)
 	local hold = holds[player]
 	holds[player] = nil
 	if hold then
-		handSize(hold)
+		if not sized then
+			handSize(hold)
+		end
 		hold.weld:Destroy()
 	end
 	player:SetAttribute("CarryingItemId", nil)
@@ -71,8 +75,8 @@ end
 
 -- Место для нетвёрдого монстра (Carry.DropSolid = false): между игроком и местом нет стены, сам монстр ни стены, ни
 -- скалы не задевает — по настоящей форме деталей, пробной деталью его размера. Сначала — на полу рядом с игроком; на
--- крутом пандусе такого места нет — над наклоном, не выше DropFit.Rise; потом — на полу внизу. Второе значение false — не нашлось, это точка под ногами
--- игрока.
+-- крутом пандусе такого места нет — над наклоном, не выше DropFit.Rise; потом — на полу внизу. Второе значение false —
+-- не нашлось, это точка под ногами игрока.
 local function clearDrop(
 	origin: Vector3,
 	flat: Vector3,
@@ -467,7 +471,7 @@ function CarryService.Drop(player: Player)
 	if not ItemRegistry.Transition(uid, "OnMap") then
 		return
 	end
-	releaseHold(player)
+	releaseHold(player, true) -- размер — выше: для рук или, в тесном хранилище, маленький
 	part.Anchored = true
 	part.CFrame = target
 	setCarryPhysics(part, false)

@@ -2,8 +2,9 @@
 -- Проверка кнопки «To Cannon» (D116 п. 3) без Roblox Studio: правила отказа Shared/ToCannonRules (каждое условие
 -- отдельно и порядок сообщений), пауза после освобождения рук (двойной щелчок по «Drop»), расстояние до полосы броска,
 -- пороги клиента и сервера, места пяти участков — на земле за полосой (пушка сама не сажает), вне лавок, между собой
--- ≥ 14; занятое место — сдвиг вбок: порядок, границы, «всё занято»; тексты есть в таблице перевода с русским (D105).
--- Запуск: lune run scripts/lune/check_to_cannon.luau.
+-- ≥ 14; занятое место — сдвиг вбок: порядок, границы, «всё занято»; брошенный монстр, который не твёрдый (музей ×3), —
+-- место занято по его габариту, и под углом; тексты есть в таблице перевода с русским (D105).
+-- Запуск: lune run scripts/lune/check_to_cannon.luau [X3] — набор музея (пусто — Old).
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -11,7 +12,9 @@ local roblox = require("@lune/roblox")
 
 local Env = require("./env")
 
-local Vector3 = (roblox :: any).Vector3
+local CFrame, Vector3 = (roblox :: any).CFrame, (roblox :: any).Vector3
+
+Env.UseArgSet()
 
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local GuideRules = Env.Require("ReplicatedStorage.Shared.GuideRules")
@@ -263,6 +266,72 @@ do
 		return p > -32
 	end)
 	check(x == -32, "свободно только у другого края — туда, " .. x)
+end
+
+print("Брошенный монстр")
+do
+	local body, z = cfg.Body, cfg.Z
+	check(
+		body.X == 5 and body.Z == 4 and z == 20.6,
+		"игрок занимает 5 по x и 4 по z, место — z 20.6 (владелец)"
+	)
+	local ground = MapLayout.Heights.Ground
+	local size = Vector3.new(8, 13.5, GameConfig.MonsterSize.HandWidth) -- самый длинный в руках, лицом вдоль z
+	local function lying(x: number, atZ: number, turn: number, of: Vector3?): any
+		local s = of or size
+		return Rules.Lying(CFrame.new(x, ground + s.Y / 2, atZ) * CFrame.Angles(0, math.rad(turn), 0), s)
+	end
+	local function covered(x: number, item: any): boolean
+		return Rules.Covered(x, z, body, item)
+	end
+	local function boxed(item: any, width: number, length: number): boolean
+		return math.abs(item.width - width) < 1e-3 and math.abs(item.length - length) < 1e-3
+	end
+	local L = size.Z
+	check(boxed(lying(0, z, 0), 8, L) and boxed(lying(0, z, 180), 8, L), "прямо: ширина 8, длина " .. L)
+	check(boxed(lying(0, z, 90), L, 8), "поперёк: ширина и длина меняются местами")
+	local slant = (8 + L) / math.sqrt(2)
+	check(boxed(lying(0, z, 45), slant, slant), ("под 45°: %.1f × %.1f"):format(slant, slant))
+	-- на пандусе он над наклоном, но лежит ровно; наклонённый — тоже по осям мира: высота добавляет длину
+	local tilted = Rules.Lying(CFrame.Angles(math.rad(90), 0, 0), size)
+	check(boxed(tilted, 8, size.Y), "на боку: длина — его высота")
+
+	local item = lying(14, z, 0)
+	check(covered(14, item), "на месте — занято")
+	check(
+		covered(14 + 6.49, item) and covered(14 - 6.49, item),
+		"ближе (8 + 5) / 2 = 6.5 вбок — занято"
+	)
+	check(not covered(14 + 6.51, item) and not covered(14 - 6.51, item), "дальше 6.5 — свободно")
+	local reach = (L + body.Z) / 2
+	check(
+		covered(14, lying(14, z + reach - 0.01, 0)) and covered(14, lying(14, z - reach + 0.01, 0)),
+		("по z ближе (%g + 4) / 2 = %g — занято"):format(L, reach)
+	)
+	check(
+		not covered(14, lying(14, z + reach + 0.01, 0)) and not covered(14, lying(14, z - reach - 0.01, 0)),
+		"по z дальше — свободно"
+	)
+	for i = 1, count do
+		local base = Rules.SpotX(i, count, gap)
+		for _, turn in { 0, 45, 90 } do
+			local on = lying(base, z, turn)
+			local x, found = pick(base, function(p)
+				return covered(p, on)
+			end)
+			local need = (on.width + body.X) / 2
+			local away = math.abs(x - base)
+			check(
+				found and math.abs(x) <= limit and away >= need and away < need + step,
+				("участок %d, монстр под %d° — рядом с ним, x %g (до середины %.1f)"):format(
+					i,
+					turn,
+					x,
+					away
+				)
+			)
+		end
+	end
 end
 
 print("Перевод (D105)")

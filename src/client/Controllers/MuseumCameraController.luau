@@ -12,9 +12,11 @@
 -- сквозь которые ноша проходит (крыша галереи); в галерее камера не дальше UITokens.MuseumCamera.CarryGalleryZoom,
 -- на выходе из галереи — снова выбранное игроком расстояние. Blocked — для подписей экспонатов (ItemLabelController):
 -- закрыт ли отрезок непрозрачной деталью здания этого музея.
--- С монстром в руках (набор ×3, D116 п. 2) камера везде отходит на расстояние по его росту (Shared/CarryZoom) и
--- возвращается к выбранному игроком; дальше отъехал сам — не трогаем; в галерее — не дальше CarryGalleryZoom. Двигаем
--- только пределы Player.CameraMin/MaxZoomDistance: камера Roblox сразу встаёт в них и сама обходит стены.
+-- С монстром в руках (набор ×3, D116 п. 2, D117 п. 14е) камера везде отходит на расстояние по его росту
+-- (Shared/CarryZoom); после перехода игрок приближает и отдаляет её сам, его расстояние держится, пока руки не
+-- опустеют, потом камера возвращается к тому, что было до ноши. В галерее с ношей — от CarryNear до CarryGalleryZoom, в
+-- нокауте — не ближе KnockCamera.MinZoom; вышел, встал — снова прежнее расстояние. Двигаем только пределы
+-- Player.CameraMin/MaxZoomDistance: камера Roblox сразу встаёт в них и сама обходит стены.
 -- Постаменты (тумбы Showcases, их верх и табличка) гаснут так же, как стены, а отрезок от камеры идёт ещё и к корпусу:
 -- низкая камера за тумбой не закрывает персонажа и не прижимается к нему (камера Roblox не считает погашенное
 -- преградой); надписи погашенной детали (табличка — SurfaceGui) на это время выключены; постамент гаснет целиком.
@@ -339,6 +341,7 @@ local clampDistance = math.huge
 
 -- Камера с монстром в руках: пределы зума игрока ведёт CarryZoom.
 local away = CarryZoom.New(AWAY.Near)
+local awayLoad: BasePart? = nil -- с какой ношей
 local live = 0 -- кадров подряд, как камерой управляет Roblox: сразу после сцены её положение — ещё из сцены
 local LIVE = 3
 -- Камера Roblox в прошлом кадре — сразу после неё (clampStep): позже её могут переставить (перенос домой после броска
@@ -402,20 +405,25 @@ local function carryZoom(camera: Camera, load: BasePart?, gallery: boolean)
 	if live == LIVE then
 		away.aim, away.move, away.short = distance, nil, nil
 	end
+	if load ~= awayLoad then
+		awayLoad = load
+		CarryZoom.HandsChanged(away, distance)
+	end
 	local need = if load then CarryZoom.Distance(AWAY, load.Size.Y) else 0
-	local cap = if load and gallery then T.CarryGalleryZoom else math.huge
-	local at = CarryZoom.Step(away, os.clock(), T.CarryAwaySeconds, distance, need, cap, function()
+	local low, cap = CarryZoom.Limits(
+		load ~= nil and gallery,
+		T.CarryNear,
+		T.CarryGalleryZoom,
+		if player:GetAttribute("Knocked") then UITokens.Pvp.KnockCamera.MinZoom else nil -- нокаут (PvpController)
+	)
+	local at = CarryZoom.Step(away, os.clock(), T.CarryAwaySeconds, distance, need, low, cap, function()
 		return behindFree(last.focus, last.look, away.aim)
 	end)
 	if at then
 		setLimits(at, at)
 		return
 	end
-	local low = StarterPlayer.CameraMinZoomDistance
-	if player:GetAttribute("Knocked") then
-		low = math.max(low, UITokens.Pvp.KnockCamera.MinZoom) -- нокаут (PvpController)
-	end
-	setLimits(math.max(low, math.min(need, cap)), math.min(StarterPlayer.CameraMaxZoomDistance, cap))
+	setLimits(math.max(StarterPlayer.CameraMinZoomDistance, low), math.min(StarterPlayer.CameraMaxZoomDistance, cap))
 end
 
 -- Закрыт ли отрезок a → b непрозрачной деталью здания музея, в котором стоит точка b (подписи экспонатов).
@@ -826,7 +834,14 @@ local function step(dt: number)
 	end
 	if AWAY.Per > 0 then
 		if camera then
-			carryZoom(camera, if root then carriedPart(root) else nil, gallery)
+			local origin = plot and plot:GetAttribute("FloorOrigin")
+			carryZoom(
+				camera,
+				if root then carriedPart(root) else nil,
+				gallery
+					and typeof(origin) == "CFrame"
+					and CarryZoom.InGallery(origin:PointToObjectSpace((root :: BasePart).Position), COURT_X)
+			)
 		end
 	else
 		setGalleryZoom(gallery, camera)

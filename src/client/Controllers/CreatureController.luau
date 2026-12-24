@@ -17,6 +17,8 @@
 -- Монстры D78 с клипами (rig.Clips): у каждого своё состояние походки (CreatureAnim.Gait) — клип по режиму и скорости.
 -- «Живые монстры» (D114): каждый, кого считаем, дышит (клип покоя), моргает и делает живинки (Shared/CreatureLife); ушёл из
 -- кадра — глаза открыты. В руках — прежнее «трепыхание», поверх него моргание и дыхание, без живинок.
+-- Капсула под завесой (атрибут Veiled, ThrowService: показ у бросавшего ещё идёт) не оживает: сервер сделал её детали
+-- прозрачными, а веко при моргании красит клиент — оно одно и было бы видно.
 -- Монстр для показа (атрибут LifeSeed вместо ItemUid, Util/DevRoof, только Studio) — такой же живой, но не предмет игры.
 -- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/InView, Config/Items,
 -- Shared/BossClips, Config/CreatureRigs, Config/GameConfig, Config/UITokens, Util/LifeMeter.
@@ -156,7 +158,7 @@ local function updateOutlines(eye: Vector3)
 	end
 end
 
--- Монстр больше не считается (вне кадра, далеко): глаза открыть — иначе веко застынет полузакрытым.
+-- Монстр больше не считается (вне кадра, далеко, под завесой): глаза открыть — иначе веко застынет полузакрытым.
 local function rest(entry: Entry)
 	if InView.Leave(entry.clock) and entry.life then
 		CreatureLife.Open(entry.life)
@@ -314,7 +316,7 @@ local function step(dt: number)
 		else
 			setHidden(entry, false)
 			local share = InView.Share(view, root.Position, root.Size)
-			if not share then
+			if not share or root:GetAttribute("Veiled") then
 				rest(entry)
 				continue
 			end
