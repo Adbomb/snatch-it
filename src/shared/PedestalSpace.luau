@@ -1,6 +1,9 @@
 -- Место у постамента (D119 п. 1б): монстр крупнее прежнего — тумба становится шире, и тот, кто стоял рядом, оказался бы
--- внутри неё. Здесь — кто внутри и куда его поставить; двигает Server/Util/PedestalRoom.
--- Оси — основание постамента: центр на полу места, лицо (табличка) в −z.
+-- внутри неё; так же — кто стоял в загоне, а на его месте выросла тумба (D123). Здесь — кто внутри и куда его поставить;
+-- двигает Server/Util/PedestalRoom. Оси — основание постамента: центр на полу места, лицо (табличка) в −z.
+--   Due(before, size)   — размер места сменился с before на size: нужно ли выводить людей. nil — нет (на низкий пол заходят;
+--                         не стало ни выше, ни шире), иначе top для Inside: верх, на котором человек мог стоять. На полу
+--                         загона он стоит, но тумба вырастает сквозь него — такого выводят;
 --   Inside(size, at, legs, top) — корень персонажа at (в этих осях) внутри тумбы размером size: не ниже пола места (этажом
 --                         ниже — хранилище или первый этаж под балконом — чужое место), по x и z ближе
 --                         ширина/2 + Pad, и по высоте — корень ниже верха + Pad или ступни ниже top (верх тумбы, на которой
@@ -16,6 +19,13 @@ local GameConfig = require(script.Parent.Config.GameConfig)
 
 local CFG = GameConfig.Museum.PedestalRoom
 local PedestalSpace = {}
+
+function PedestalSpace.Due(before: Vector3, size: Vector3): number?
+	if size.Y <= CFG.Step or (size.X <= before.X and size.Y <= before.Y) then
+		return nil
+	end
+	return if before.Y <= CFG.Step then size.Y else before.Y
+end
 
 function PedestalSpace.Inside(size: Vector3, at: Vector3, legs: number, top: number): boolean
 	if at.Y < 0 then

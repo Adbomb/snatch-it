@@ -278,12 +278,14 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 		fail(thief, "Snatch failed")
 		return
 	end
-	MuseumService.Holder(plot, slot):SetAttribute("Occupied", false)
+	-- отсюда сервер следит, чтобы вор не двигался быстрее бега (D52); до EmptyPlace: тот может перенести вора из выросшей
+	-- тумбы (D123), и отметка переноса с отсрочкой на запоздавшие пакеты должна остаться последней
+	MoveGuard.Mark(thief)
+	MuseumService.EmptyPlace(plot, slot)
 	if not CarryService.AttachCarried(thief, theft.uid) then
 		fail(thief, "Snatch failed")
 		return
 	end
-	MoveGuard.Mark(thief) -- отсюда сервер следит, чтобы вор не двигался быстрее бега (D52)
 	local root, humanoid = Validate.GetLiveRoot(thief)
 	carries[thief.UserId] = if root and humanoid
 		then {

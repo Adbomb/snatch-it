@@ -2,7 +2,8 @@
 -- Проверка вывода игрока из постамента (D119 п. 1б, Shared/PedestalSpace) без Roblox Studio (Lune), в обоих наборах музея:
 -- 20 мест, монстры трёх редкостей. Кто стоял вплотную к пустому месту — внутри новой тумбы; точки выхода — снаружи неё,
 -- перед табличкой, лицом к монстру, на расстоянии из решения; кто стоит на тумбе или дальше — не внутри; кто этажом ниже
--- (хранилище под местами 2–11, первый этаж под балконом 12–20) — тоже не внутри, где бы под местом ни стоял.
+-- (хранилище под местами 2–11, первый этаж под балконом 12–20) — тоже не внутри, где бы под местом ни стоял. Загоны (кого
+-- выводить, когда на месте поля вырастает тумба) — check_pens.
 -- Запуск: lune run scripts/lune/check_pedestal_space.luau [Old|X3]; без имени — оба. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -28,7 +29,7 @@ local Shared = "ReplicatedStorage.Shared."
 local GameConfig = Env.Require(Shared .. "Config.GameConfig")
 local MuseumSet = Env.Require(Shared .. "Config.MuseumSet")
 local PedestalSpace = Env.Require(Shared .. "PedestalSpace")
-local MuseumB = Env.Require("ServerScriptService.Server.World.Models.MuseumB")
+local PenRules = Env.Require(Shared .. "PenRules")
 local L = MuseumSet.Layout
 
 local passed, failed = 0, 0
@@ -47,14 +48,15 @@ local VAULT = L.Plot.Vault.Floor -- пол хранилища и первого 
 local count, below = 0, 0
 for slot, place in L.Places do
 	count += 1
-	local empty = MuseumB.PedestalSize(place, nil)
+	local empty = PenRules.Form(place).size
 	local up = place.center.Y - L.Size.Floor -- пол места над полом первого этажа
 	local under = if slot == 1 then nil elseif slot <= 11 then VAULT - up else -up
 	check(slot <= 11 or up > 10, ("%s место %d: не на балконе"):format(only, slot))
 	for _, rarity in { "Common", "Rare", "Epic" } do
-		local size = MuseumB.PedestalSize(place, rarity)
+		local form = PenRules.Form(place, nil, rarity) -- тумба: вид не назван
+		local size = form.size
 		local name = ("%s место %d %s"):format(only, slot, rarity)
-		local plaque = MuseumB.PlaqueFrame(place, size.X).Position
+		local plaque = form.plaque.Position
 		local exits = PedestalSpace.Exits(size, plaque)
 		check(#exits == 3, name .. ": точек выхода не три")
 		for i, at in exits do

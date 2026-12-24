@@ -1,7 +1,9 @@
--- Презентация экспоната после размещения (UI_KIT.md): Common/Uncommon — только уведомление сервера;
+-- Презентация экспоната после размещения (UI_KIT.md): Common/Uncommon — только уведомление сервера; в музее ×3 Обычный и
+-- Редкий падают на место с пылью (D123: CreatureController.Drop) — кроме своего показа на шаге обучения Earned;
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
 -- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
--- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, Items, Rarities, GameConfig, UIKit, UITokens.
+-- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, PenRules, Items, Rarities, GameConfig, UIKit,
+-- UITokens, World/CaptureVfx, CreatureController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,11 +14,14 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
+local PenRules = require(Shared:WaitForChild("PenRules"))
 local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
+local CaptureVfx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CaptureVfx"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
+local CreatureController = require(script.Parent:WaitForChild("CreatureController"))
 
 type Payload = { itemId: string, rarity: string?, slot: number, plot: number } -- rarity — особи (D100)
 
@@ -204,6 +209,21 @@ local function liftAndSpin(exhibit: BasePart, duration: number): () -> ()
 	end
 end
 
+-- Монстр падает на место; пыль — когда коснулся пола, размером с монстра.
+local function drop(plot: Model, slot: number)
+	local exhibit = findExhibit(plot, slot)
+	if not exhibit then
+		return
+	end
+	local cfg = GameConfig.MonsterWalk.Drop
+	local foot = exhibit.Position - Vector3.new(0, exhibit.Size.Y / 2, 0)
+	CreatureController.Drop(exhibit)
+	task.delay(cfg.Seconds * cfg.Land, function()
+		local scale = exhibit.Size.Y / GameConfig.MonsterSize.Height.Common
+		CaptureVfx.Event(workspace, "Drop", foot, Color3.new(1, 1, 1), scale) -- цвет пыли — свой у слоя Dust
+	end)
+end
+
 local function present(payload: Payload)
 	if type(payload) ~= "table" or type(payload.itemId) ~= "string" then
 		return
@@ -224,6 +244,10 @@ local function present(payload: Payload)
 	end
 	if isOwnerEvent then
 		playSound(GameConfig.Sounds.Place)
+	end
+	local earned = isOwnerEvent and player:GetAttribute("GuideStep") == GuideRules.Events.Earned
+	if plot and PenRules.Drops(def.rarity) and not RoofSlots.Is(payload.slot) and not earned then
+		task.spawn(drop, plot, payload.slot)
 	end
 	local duration = GameConfig.Presentation.Duration[def.rarity] or 0
 	if duration <= 0 or not plot then
@@ -247,7 +271,7 @@ local function present(payload: Payload)
 	end)
 	if isOwnerEvent then
 		-- шаг 4 обучения: монстра показывает камера (World/MonsterShow) — без баннера поверх и без подъёма из кадра
-		if player:GetAttribute("GuideStep") ~= GuideRules.Events.Earned then
+		if not earned then
 			local banner = addBanner(def)
 			table.insert(cleanup, function()
 				banner:Destroy()

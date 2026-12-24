@@ -255,8 +255,7 @@ local function fill(plot: PlotService.Plot): number
 			PartBuilder.ShowPlace(showcase, itemId, rarity)
 			PedestalRoom.Clear(showcase, before) -- как у настоящего экспоната (D119)
 			local part = lively(itemId, rarity, "Pedestal")
-			local top = showcase.Size.Y / 2 + PartBuilder.TopLift(showcase, itemId)
-			part.CFrame = showcase.CFrame * CFrame.new(0, top + part.Size.Y / 2, 0)
+			PartBuilder.Stand(showcase, part, 0)
 			part:SetAttribute("ShowSlot", slot)
 			part.Parent = folder
 			count += 1

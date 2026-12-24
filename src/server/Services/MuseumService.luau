@@ -11,6 +11,8 @@
 -- Из рук Легендарный встаёт на место 21 у тумбы, пока нет замка («Смысл игры», ч. 4; D124): подсказка — на точке Edge
 -- детали PlinthSpot, расстояние — от края тумбы (NearSlot). «Replace» с рук на занятом месте — InventoryService.
 -- Каменная статуя тумбы спрятана, только пока на ней живой экспонат (RefreshPlinth). Профиль и доход от этого не меняются.
+-- Место под особь — тумба или загон (D123, Shared/PenRules): PlaceExhibit ставит форму и монстра в центр, EmptyPlace —
+-- снова пустая тумба; оба выводят людей из новой тумбы (Util/PedestalRoom). По загону монстр гуляет только у клиента.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService,
 -- TimeService, World/Models/MuseumB, Shared/GameTime, Shared/RoofSlots, Util/*, Config.
 
@@ -97,11 +99,11 @@ function MuseumService.PlinthSpot(plot: PlotService.Plot): Attachment?
 end
 
 -- Стоит ли игрок у места slot: у постамента — DisplayDistance от середины (широкий — дальше на Reach), у тумбы входа —
--- PlinthDistance от её края и только без замка; у мест крыши — никогда.
-function MuseumService.NearSlot(player: Player, plot: PlotService.Plot, slot: number): boolean
+-- PlinthDistance от её края и только без замка; у мест крыши — никогда. action «Replace» — от края поля загона (D123).
+function MuseumService.NearSlot(player: Player, plot: PlotService.Plot, slot: number, action: string?): boolean
 	local showcase = plot.showcases[slot]
 	if showcase then
-		local reach = GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase)
+		local reach = GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase, action)
 		return Validate.IsNear(player, showcase.Position, reach)
 	end
 	local box = plot.model:FindFirstChild("PlinthSpot") :: BasePart?
@@ -185,17 +187,15 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 		return
 	end
 	local showcase = plot.showcases[slot]
-	-- постамент под редкость особи (D101): экспонат встаёт на его верх
-	local def = Items[part:GetAttribute("ItemId")]
+	-- тумба или загон под эту особь (D101, D123): экспонат встаёт на верх
+	local itemId = part:GetAttribute("ItemId")
+	local def = Items[itemId]
 	local before = showcase.Size
-	PartBuilder.FitShowcase(showcase, Rarities.Normalize(part:GetAttribute("Rarity") or (def and def.rarity)))
-	local lift = PartBuilder.TopLift(showcase, part:GetAttribute("ItemId")) -- бархат главного пьедестала
+	PartBuilder.FitShowcase(showcase, itemId, Rarities.Normalize(part:GetAttribute("Rarity") or (def and def.rarity)))
 	part.Anchored = true
 	part.CanCollide = false -- корень монстра шире тумбы: твёрдый зажимал того, кто стоит рядом (D119)
 	ItemFactory.Resize(part, "Pedestal") -- из рук: там рост не выше 6.5 (D111)
-	part.CFrame = showcase.CFrame
-		* CFrame.new(0, showcase.Size.Y / 2 + lift + part.Size.Y / 2, 0)
-		* CFrame.Angles(0, math.rad(rot), 0)
+	PartBuilder.Stand(showcase, part, rot)
 	part:SetAttribute("Slot", slot)
 	-- название — на табличке постамента (D50, World/Plaque): плавающая подпись над экспонатом в музее не нужна
 	local label = part:FindFirstChild("Label")
@@ -204,8 +204,23 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 	end
 	part.Parent = plot.exhibits
 	showcase:SetAttribute("Occupied", true)
-	IncomeService.Label(part, part:GetAttribute("ItemId")) -- «+X/сек» над экспонатом (D40)
-	PedestalRoom.Clear(showcase, before) -- тумба стала шире — людей из неё на пол перед табличкой (D119)
+	IncomeService.Label(part, itemId) -- «+X/сек» над экспонатом (D40)
+	PedestalRoom.Clear(showcase, before) -- тумба накрыла людей — их на пол перед табличкой (D119)
+end
+
+-- Место slot опустело (сняли, украли, переставили, хозяин вышел): экспонат part убрать, снова пустая тумба. Она выше
+-- пола загона — людей с него выводит. Размер — до удаления: уход экспоната сам меняет форму места (Util/PartBuilder).
+function MuseumService.EmptyPlace(plot: PlotService.Plot, slot: number, part: BasePart?)
+	local showcase = plot.showcases[slot]
+	local before = if showcase then showcase.Size else nil
+	if part then
+		part:Destroy()
+	end
+	MuseumService.Holder(plot, slot):SetAttribute("Occupied", false)
+	if before then
+		PartBuilder.FitShowcase(showcase)
+		PedestalRoom.Clear(showcase, before)
+	end
 end
 
 -- «Displayed: …» после выставления. В обучении (шаг 4, D119) — нет: в это время камера показывает монстра, а строка
@@ -238,10 +253,7 @@ end
 
 -- Убирает Part экспоната с витрины (экспонат ушёл в хранилище).
 function MuseumService.ClearShowcase(plot: PlotService.Plot, slot: number, part: BasePart?)
-	if part then
-		part:Destroy()
-	end
-	MuseumService.Holder(plot, slot):SetAttribute("Occupied", false)
+	MuseumService.EmptyPlace(plot, slot, part)
 	MuseumService.RefreshPlinth(plot)
 end
 
@@ -476,6 +488,10 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 		if entryB.part then
 			MuseumService.PlaceExhibit(entryB.part, plot, fromSlot, recordB.rot or 0)
 		end
+		if not RoofSlots.Is(toSlot) then -- с крыши меняются только с крышей
+			PartBuilder.RefreshPlace(plot.showcases[fromSlot])
+			PartBuilder.RefreshPlace(plot.showcases[toSlot])
+		end
 		Notify.Send(
 			player,
 			if MuseumService.AtPlinth(toSlot) or MuseumService.AtPlinth(fromSlot)
@@ -633,14 +649,19 @@ end
 
 -- Игрок вышел: убрать его экспонаты из мира и из реестра (в профиле они остаются).
 function MuseumService.UnloadMuseum(player: Player)
+	local plot = PlotService.GetPlotOf(player)
 	for _, uid in ItemRegistry.GetOwnedBy(player.UserId) do
 		local entry = ItemRegistry.Get(uid)
+		local slot = entry and entry.slot
 		ItemRegistry.Unload(uid)
 		if entry and entry.part then
-			entry.part:Destroy()
+			if plot and slot and plot.showcases[slot] then
+				MuseumService.EmptyPlace(plot, slot, entry.part)
+			else
+				entry.part:Destroy()
+			end
 		end
 	end
-	local plot = PlotService.GetPlotOf(player)
 	if plot then
 		for _, showcase in plot.showcases do
 			showcase:SetAttribute("Occupied", false)

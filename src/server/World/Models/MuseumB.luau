@@ -4,14 +4,15 @@
 -- табличку «Музей монстров» с именем владельца и каменные статуи у крыльца (Цератопс-пагода и Цветущий кирин цвета стен с
 -- тёмной обводкой Highlight, D113). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
 -- постамент по редкости особи, верх по теме монстра, полоса редкости; главный пьедестал — верх по теме, без темы и
--- пустой — бархат. Золото — гладкий Metal (Foil вблизи рябит, владелец 2026-12-11), у люстр — Foil.
+-- пустой — бархат. Место гуляющего монстра — загон (D123, Shared/PenRules): пол — сама деталь места, здесь — бортики
+-- цвета редкости. Золото — гладкий Metal (Foil вблизи рябит, владелец 2026-12-11), у люстр — Foil.
 -- Тумба Легендарного у входа (D117 п. 2–4, только если есть Layout.Plinth): камень с золотым поясом сбоку от крыльца,
 -- место — у каждого участка своё (RoofSlots.PlinthX), спереди вывеска с именем хозяина (музей свободен — «MONSTER
 -- MUSEUM»); на тумбе — статуя этой стороны крыльца, а где тумба дальше каменного постамента, — вторая такая же.
 -- ShowPlinthStatue прячет её, пока на тумбе живой монстр.
 -- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
--- Зависит от AssetService, Config/MuseumSet, Config/UITokens, Shared/RoofSlots, World/MuseumBKit, Util/ItemFactory
--- (статуи).
+-- Зависит от AssetService, Config/MuseumSet, Config/UITokens, Shared/PenRules, Shared/RoofSlots, World/MuseumBKit,
+-- Util/ItemFactory (статуи).
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +20,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local MuseumBKit = require(ServerScriptService.Server.World.MuseumBKit)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
+local PenRules = require(ReplicatedStorage.Shared.PenRules)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 
@@ -63,7 +65,7 @@ local LIGHT_COLOR = {
 	Vault = Color3.fromRGB(255, 226, 168),
 }
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
-export type PlaceState = { kind: "free" | "locked" | "taken", rarity: string?, theme: string? }
+export type PlaceState = { kind: "free" | "locked" | "taken", rarity: string?, itemId: string?, theme: string? }
 export type Exhibit = { rarity: string, theme: string?, name: string?, color: Color3? }
 -- plot — номер участка (Map.Plots набора): место тумбы у входа; пусто — как у первого
 export type Options = { owner: string?, plot: number?, exhibits: { [number]: Exhibit }? }
@@ -213,29 +215,8 @@ local function surface(part: BasePart, ppu: number): SurfaceGui
 	return gui
 end
 
--- Размер постамента места (ширина, высота, ширина): главный — 14 × 3 × 14; остальные — по редкости особи, пустое и
--- закрытое — как у Обычного.
-function MuseumB.PedestalSize(place: MuseumSet.Place, rarity: string?): Vector3
-	if place.zone == "Center" then
-		local c = L.Central
-		return Vector3.new(c.Width, c.Height, c.Width)
-	end
-	local spec = L.Pedestal[rarity or "Common"] or L.Pedestal.Common
-	return Vector3.new(spec[1], spec[2], spec[1])
-end
-
--- Где табличка места в осях основания постамента (центр на полу, лицо в −z): у главного — на лицевой грани поверх
--- золотой рамки, у остальных — на пюпитре перед постаментом (наклон Lectern.Tilt); rarity — особи на месте, нет — пустое
--- (как у Обычного). Второе — размер таблички.
-function MuseumB.PlaqueFrame(place: MuseumSet.Place, width: number, rarity: string?): (CFrame, Vector3)
-	if place.zone == "Center" then
-		local cp = L.CentralPlaque
-		return CFrame.new(0, cp.Y, -(width / 2 + cp.Out)), cp.Size
-	end
-	local lec = L.Lectern
-	local own = L.LecternBy[rarity or "Common"] or lec
-	return CFrame.new(0, own.Top, -(width / 2 + lec.Offset)) * CFrame.Angles(math.rad(lec.Tilt), 0, 0), own.Size
-end
+-- Цвет пола загона (сам пол — деталь места, Util/PartBuilder).
+MuseumB.PenColor = if (L :: any).Pen then ROLE[(L :: any).Pen.Role] else nil
 
 -- Тема верха постамента для монстра itemId (nil — без темы).
 function MuseumB.ThemeOf(itemId: string?): string?
@@ -253,7 +234,13 @@ function MuseumB.DressPlace(holder: Instance, base: CFrame, place: MuseumSet.Pla
 	local dress = Instance.new("Folder")
 	dress.Name = "Dress"
 	local taken = state.kind == "taken"
-	if place.zone == "Center" then
+	local form = PenRules.Form(place, if taken then state.itemId else nil, if taken then state.rarity else nil)
+	if form.pen then
+		local color = (UITokens.Rarity[state.rarity] or UITokens.Rarity.Common).bottom
+		for _, rim in PenRules.Rims(form.size) do
+			ghost(brick(dress, base * CFrame.new(rim.at), rim.size, color, "Rim"))
+		end
+	elseif place.zone == "Center" then
 		local k = L.PedestalScale.Center
 		mesh(dress, "CentralStone", base, k)
 		mesh(dress, "CentralGold", base, k)
@@ -265,7 +252,7 @@ function MuseumB.DressPlace(holder: Instance, base: CFrame, place: MuseumSet.Pla
 		end
 	else
 		local rarity = if taken then state.rarity or "Common" else "Common"
-		local size = MuseumB.PedestalSize(place, rarity)
+		local size = form.size
 		local k = L.PedestalScale[rarity]
 		mesh(dress, "Ped" .. rarity, base, k)
 		if rarity ~= "Common" then

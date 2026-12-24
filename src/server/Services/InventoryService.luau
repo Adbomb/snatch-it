@@ -507,7 +507,7 @@ local function tryReplaceCarried(player: Player, plot: PlotService.Plot, slot: n
 	if not data or not MuseumService.ExhibitsUnlocked(player) then
 		return
 	end
-	if not MuseumService.IsValidSlot(player, slot) or not MuseumService.NearSlot(player, plot, slot) then
+	if not MuseumService.IsValidSlot(player, slot) or not MuseumService.NearSlot(player, plot, slot, "Replace") then
 		return
 	end
 	local uid = ItemRegistry.GetCarriedBy(player)

@@ -1,8 +1,9 @@
--- Постамент стал шире (D119 п. 1б): всех живых, кто оказался внутри тумбы, поставить на пол перед табличкой лицом к
--- монстру. Точка — середина таблички + PedestalRoom.Ahead; занята — сдвиг на ± четверть ширины; заняты все — верх
--- тумбы (монстр не твёрдый). Через Recheck секунд — ещё раз: запоздавший пакет клиента мог вернуть его внутрь. Кто
+-- Тумба стала шире или выросла на месте загона (D119 п. 1б, D123): всех живых, кто оказался внутри, поставить на пол
+-- перед табличкой лицом к монстру. Точка — середина таблички + PedestalRoom.Ahead; занята — сдвиг на ± четверть ширины;
+-- заняты все — верх тумбы (монстр не твёрдый). Через Recheck секунд — ещё раз: запоздавший пакет клиента мог вернуть его внутрь. Кто
 -- стоит на месте (капкан, MoveGuard.Pin) — закреплён на новом. Кого ведёт сервер (полёт из пушки) — не трогаем.
---   Clear(showcase, before) — before — размер тумбы до перемены; не стала шире — ничего.
+--   Clear(showcase, before) — before — размер места до перемены; звать при любой смене формы и когда место опустело,
+--     нужно ли кого-то двигать, решает Shared/PedestalSpace.
 -- Не звать при повороте, на крыше и на тумбе у входа. Зависит от GameConfig, Shared/PedestalSpace, Services/MoveGuard,
 -- Util/PartBuilder, Util/Validate.
 
@@ -76,12 +77,13 @@ local function sweep(showcase: BasePart, top: number)
 end
 
 function PedestalRoom.Clear(showcase: BasePart, before: Vector3)
-	if showcase.Size.X <= before.X then
+	local top = PedestalSpace.Due(before, showcase.Size)
+	if not top then
 		return
 	end
-	sweep(showcase, before.Y)
+	sweep(showcase, top)
 	task.delay(CFG.Recheck, function()
-		if showcase.Parent then
+		if showcase.Parent and showcase.Size.Y > CFG.Step then -- за это время мог встать загон
 			sweep(showcase, showcase.Size.Y)
 		end
 	end)

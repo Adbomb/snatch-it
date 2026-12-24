@@ -2,13 +2,14 @@
 -- Клиент по тегу и Action решает, какие показать; сервер в каждом Triggered сам проверяет всё заново.
 -- Клавиша E — действие; BindHold — удержание (кража, взлом). Поворот, перестановка и «Снять» — в окне «Инвентарь»
 -- (D104); хозяину на занятом постаменте — только «Replace», и только с монстром в руках.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, CollectionService, Config/GameConfig.
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, CollectionService, Config/GameConfig, Shared/PenRules.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Loc = require(ReplicatedStorage.Shared.Loc)
+local PenRules = require(ReplicatedStorage.Shared.PenRules)
 
 local Prompts = {}
 
@@ -99,9 +100,9 @@ function Prompts.Create(parent: Instance, action: string, objectText: Loc.Text, 
 	prompt.GamepadKeyCode = spec.gamepadKey
 	prompt.UIOffset = spec.offset
 	prompt.HoldDuration = spec.hold or 0
-	-- у постамента шире Обычного (атрибут Reach, D101) — дальше на лишнюю полуширину; PartBuilder.FitShowcase
-	-- пересчитывает по BaseDistance при смене размера
-	prompt.MaxActivationDistance = distance + (parent:GetAttribute("Reach") or 0)
+	-- у места шире Обычного (D101) — дальше на лишнюю полуширину, «Replace» — от края поля (D123);
+	-- PartBuilder.FitShowcase пересчитывает по BaseDistance при смене формы
+	prompt.MaxActivationDistance = distance + PenRules.Reach(parent, action)
 	prompt.RequiresLineOfSight = false
 	prompt:SetAttribute("BaseDistance", distance)
 	prompt:SetAttribute("Action", action)

@@ -77,6 +77,11 @@ CaptureVfx.Events = {
 			{ layer = "Dust", count = 3, size = 18, speed = 16, life = 1.2, hold = 0.35 }, -- hold: доля жизни без прозрачности
 		},
 	},
+	Drop = { -- монстра поставили на место (D123, PresentationController): размер — × рост; на низкой графике нет
+		layers = {
+			{ layer = "Dust", count = 6, size = 2.4, speed = 7, life = 0.9 },
+		},
+	},
 	Break = { -- босс вырвался, луч лопнул
 		layers = {
 			{ layer = "Glow", count = 1, size = 6, speed = 0, life = 0.3 },

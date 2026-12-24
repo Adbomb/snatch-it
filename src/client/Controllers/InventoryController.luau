@@ -22,8 +22,8 @@
 -- продажей ценного и многих — UI/SellAsk.
 -- Раздел «Ловибумы» («чип» в строке сортировки): запас Турбо и Меги (LovibumsChanged; D121: уровней нет, Бум бесконечный).
 -- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/NumberFormat,
--- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/Inventory, Shared/ThrowRules, Remotes, Config/Items,
--- Config/Rarities, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/SellAsk.
+-- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/Inventory, Shared/PenRules, Shared/ThrowRules, Remotes,
+-- Config/Items, Config/Rarities, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/SellAsk.
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -43,6 +43,7 @@ local Inventory = require(Shared:WaitForChild("Inventory"))
 local Items = require(Config:WaitForChild("Items"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
+local PenRules = require(Shared:WaitForChild("PenRules"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
@@ -536,8 +537,8 @@ local function twoRows(card: Card): boolean
 	return card.slot ~= nil or not (card.pending or forSlot)
 end
 
--- Кнопки предмета: выставленный — «Переставить», «Повернуть» (не на крыше, D112), «Снять» (D104); «На место N» (окно открыто с
--- постамента); «Выставить» и «Sell $N».
+-- Кнопки предмета: выставленный — «Переставить», «Повернуть» (не на крыше, D112; гуляющему в загоне незачем, D123),
+-- «Снять» (D104); «На место N» (окно открыто с постамента); «Выставить» и «Sell $N».
 local function cardAction(frame: Frame, card: Card, cellWidth: number)
 	if card.pending then
 		return
@@ -548,16 +549,19 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 			pickMode = "Move"
 			render()
 		end, { row = 1, rows = 2, from = 0, to = 1 })
-		local onRoof = RoofSlots.Is(card.slot)
-		if not onRoof then
+		local noTurn = RoofSlots.Is(card.slot) or PenRules.Walks(card.slot, card.itemId, card.rarity)
+		-- «Повернуть» и «Снять» делят ряд по длине слов на языке игрока: у обоих буквы одного размера
+		local turn, remove = utf8.len(Loc.Tr("Rotate")) or 1, utf8.len(Loc.Tr("Remove")) or 1
+		local share = if noTurn then 0 else turn / (turn + remove)
+		if not noTurn then
 			actionButton(frame, cellWidth, "Rotate", "blue", function()
 				send("Rotate", uid)
-			end, { row = 0, rows = 2, from = 0, to = T.RotateShare }, true)
+			end, { row = 0, rows = 2, from = 0, to = share }, true)
 		end
 		-- «Снять» — спокойная серая (красный в Stud-UI — уничтожить), «Выставить» — главная зелёная
 		actionButton(frame, cellWidth, "Remove", "gray", function()
 			send("Remove", uid)
-		end, { row = 0, rows = 2, from = if onRoof then 0 else T.RotateShare, to = 1 })
+		end, { row = 0, rows = 2, from = share, to = 1 })
 	elseif forSlot then
 		actionButton(frame, cellWidth, Loc.Text(Loc.Msg("Inventory.ToSpot", forSlot)), "green", function()
 			local slot = forSlot :: number

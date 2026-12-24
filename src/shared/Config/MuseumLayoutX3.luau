@@ -53,6 +53,20 @@ MuseumLayoutX3.Pedestal = {
 	Epic = { 33, 3.6 },
 	Legendary = { 33, 4.5 },
 }
+-- Загон вместо тумбы (D123 п. 2, Shared/PenRules): по полу гуляют Обычные и те Редкие, кому хватает места. Field — сторона
+-- поля по редкости, Center — на главном месте; Height — верх пола (не выше Camera.FloorTolerance — для камеры это пол, а не
+-- преграда); Rim — бортики: ширина, верх, на Out шире пола (совпадающих граней нет); Radius — радиус прогулки: половина
+-- поля − Gap − половина диагонали монстра, меньше Radius — стоит на тумбе; Plaque — табличка на переднем бортике.
+MuseumLayoutX3.Pen = {
+	Field = { Common = 30, Rare = 33 },
+	Center = 42,
+	Height = 0.25,
+	Rim = { Width = 0.6, Height = 1.1, Out = 0.1 },
+	Gap = 1.25,
+	Radius = 5,
+	Plaque = { Y = 1.5, Tilt = 45 },
+	Role = "Step", -- цвет пола — как у ступени главного пьедестала
+}
 -- Надбавка к дальности — от прежней ширины 5: «Украсть» 12 / 14.25 / 21 / 25.5 (Обычный … главный пьедестал).
 MuseumLayoutX3.ReachBase = B.ReachBase
 MuseumLayoutX3.FreeTop = times(B.FreeTop)

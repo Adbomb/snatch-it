@@ -200,7 +200,13 @@ end
 
 -- Встать рядом с деталью (витрина, сундук, табличка): на 4 стада перед ней.
 -- Игрок перед лицом постамента (у края тумбы, D101: тумбы разной ширины, лицо — сторона -Z тумбы).
+-- В загоне (D123) — на его полу, где был бы край тумбы: поле шире, чем дотягивается вор.
 local function near(player: any, part: BasePart)
+	if part:GetAttribute("ReplaceReach") and part.Size.Y <= GameConfig.Museum.PedestalRoom.Step then
+		local edge = PartBuilder.Reach(part) + Layout.ReachBase / 2
+		player:MoveTo((part.CFrame * CFrame.new(0, 1 - part.Size.Y / 2, -(edge + 1.7))).Position)
+		return
+	end
 	player:MoveTo((part.CFrame * CFrame.new(0, 0, -(part.Size.Z / 2 + 1.7))).Position)
 end
 
@@ -12392,6 +12398,249 @@ test(
 		check(ok, tostring(err))
 	end
 )
+
+-- Загоны (D123 п. 2) ─────────────────────────────────────────────────────────────────────────────────────────
+do
+	local WALKER, STANDER = "Z3BonsaiCrab", "Z1Glowpuff" -- Редкими: гуляет; стоит на тумбе (Shared/PenRules)
+	local STEP = GameConfig.Museum.PedestalRoom.Step
+
+	test(
+		"D123 загон: Редкий → Эпический, загон → пусто, вор снял Обычного — кто стоял внутри новой тумбы, на полу перед табличкой; в загон встают, никого не двигая",
+		function(A, B, ctx)
+			if not X3 then
+				ctx.note("загоны — только у музея ×3")
+				return
+			end
+			ensureDay()
+			local PedestalRoom = require(Server.Util.PedestalRoom)
+			local plot = plotOf(A)
+			PedestalRoom.Extra[A], PedestalRoom.Extra[B] = true, true
+			local ok, err = pcall(function()
+				local function floorOf(slot: number): CFrame
+					local showcase = plot.showcases[slot]
+					return showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
+				end
+				local function put(player: any, slot: number, x: number, z: number)
+					player:MoveTo((floorOf(slot) * CFrame.new(x, 1, z)).Position)
+				end
+				local function is(player: any, slot: number, x: number, z: number, message: string)
+					local pos = floorOf(slot):PointToObjectSpace(player.Character.PrimaryPart.Position)
+					check(
+						math.abs(pos.X - x) < 0.05 and math.abs(pos.Z - z) < 0.05,
+						("%s: в (%.1f, %.1f), ждали (%.1f, %.1f)"):format(message, pos.X, pos.Z, x, z)
+					)
+				end
+				local function exitAt(slot: number): number
+					return PartBuilder.PlaqueAt(plot.showcases[slot]).Z - MuseumSet.Reach.PlaqueAhead
+				end
+				local function sized(slot: number, width: number, pen: boolean, message: string)
+					local size = plot.showcases[slot].Size
+					check(
+						math.abs(size.X - width) < 0.01 and (size.Y <= STEP) == pen,
+						("%s: место %s"):format(message, tostring(size))
+					)
+				end
+				local empty = Layout.Pedestal.Common[1]
+
+				-- пусто → Редкий в загоне: пол ниже 0.5, стоявшие остались
+				put(B, 2, 10, 0)
+				local rare = displayOwn(ctx, A, 2, WALKER, "Rare")
+				sized(2, 33, true, "Редкий")
+				is(B, 2, 10, 0, "загон сдвинул соседа")
+				-- Редкий в загоне → Эпический: тумба выросла сквозь обоих
+				near(A, plot.chest)
+				local epic = carry(ctx, A, WALKER, "Epic")
+				InventoryService.Handlers.StoreCarried(A, plot)
+				check(
+					(ItemRegistry.Get(epic) :: any).state == "Stored",
+					"Эпический не в инвентаре"
+				)
+				settle()
+				put(A, 2, 3, -10)
+				InventoryService.Handlers.Action(A, "Replace", epic, 2)
+				check((ItemRegistry.Get(epic) :: any).state == "Displayed", "Эпический не встал")
+				check((ItemRegistry.Get(rare) :: any).state == "Stored", "Редкий не в инвентаре")
+				sized(2, Layout.Pedestal.Epic[1], false, "Эпический")
+				is(A, 2, 0, exitAt(2), "хозяин после Эпического")
+				is(B, 2, 0, exitAt(2), "сосед после Эпического")
+				settle()
+
+				-- загон → пусто (сняли): кто у центра — перед табличкой, кто у края поля — на месте
+				local shown = displayOwn(ctx, A, 3, WALKER, "Common")
+				sized(3, 30, true, "Обычный")
+				put(A, 3, 0, -5)
+				put(B, 3, 12, 0)
+				settle()
+				InventoryService.Handlers.Action(A, "Remove", shown)
+				check((ItemRegistry.Get(shown) :: any).state == "Stored", "Обычный не снят")
+				sized(3, empty, false, "после снятия")
+				is(A, 3, 0, exitAt(3), "хозяин после снятия")
+				is(B, 3, 12, 0, "сосед у края поля")
+				task.wait(GameConfig.Museum.PedestalRoom.Recheck + 0.2)
+
+				-- вор снял Обычного, стоя на поле
+				displayOwn(ctx, A, 3, WALKER, "Common")
+				farAway(A)
+				doomNight()
+				put(B, 3, 0, -5)
+				TheftService.Handlers.Begin(B, plot, 3)
+				task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+				TheftService.Handlers.Complete(B, plot, 3)
+				check(ItemRegistry.GetCarriedBy(B) ~= nil, "вор не унёс Обычного")
+				sized(3, empty, false, "после кражи")
+				is(B, 3, 0, exitAt(3), "вор после кражи")
+				put(B, 3, 0, -5)
+				check(
+					(MoveGuard.Step(B)),
+					"запоздавший пакет вора, которого перенёс сервер, — нарушение"
+				)
+			end)
+			PedestalRoom.Extra[A], PedestalRoom.Extra[B] = nil, nil
+			if not ok then
+				error(err, 0)
+			end
+		end
+	)
+
+	test(
+		"D123 загон: обмен занятых мест меняет и вид, и табличку — Обычный ↔ Эпический, Обычный ↔ Редкий",
+		function(A, _B, ctx)
+			if not X3 then
+				ctx.note("загоны — только у музея ×3")
+				return
+			end
+			ensureDay()
+			local plot = plotOf(A)
+			-- вид места: меши тумбы или бортики загона и тексты таблички
+			local function look(slot: number): string
+				local showcase = plot.showcases[slot]
+				local list = { tostring(showcase.Size), tostring(showcase.Plaque.Size) }
+				for _, d in showcase.Dress:GetChildren() do
+					table.insert(list, ("%s %s %s"):format(d.Name, tostring(d.Size), tostring(d.Color)))
+				end
+				for _, name in { "Title", "Sub" } do
+					table.insert(list, showcase.Plaque.Text[name].Text)
+				end
+				return table.concat(list, "; ")
+			end
+			local common = displayOwn(ctx, A, 2, STANDER, "Common")
+			settle()
+			displayOwn(ctx, A, 3, WALKER, "Epic")
+			settle()
+			displayOwn(ctx, A, 4, WALKER, "Rare")
+			settle()
+			local function swap(from: number, to: number, message: string)
+				local mine, other = look(from), look(to)
+				check(mine ~= other, message .. ": места не отличить")
+				InventoryService.Handlers.Action(A, "Move", common, to)
+				settle()
+				check(ItemRegistry.GetSlotItem(A.UserId, to) == common, message .. ": обмен не прошёл")
+				check(look(to) == mine, ("%s: место %d — %s"):format(message, to, look(to)))
+				check(look(from) == other, ("%s: место %d — %s"):format(message, from, look(from)))
+			end
+			swap(2, 3, "Обычный ↔ Эпический")
+			swap(3, 4, "Обычный ↔ Редкий")
+		end
+	)
+
+	test(
+		"D123 загон: пол твёрдый и виден, бортики — нет; Walk, WalkSize и WalkFrom — при постановке, повороте и входе; подсказки и проверка сервера — одни числа; крупный Редкий — на тумбе",
+		function(A, B, ctx)
+			if not X3 then
+				ctx.note("загоны — только у музея ×3")
+				return
+			end
+			ensureDay()
+			local plot = plotOf(A)
+			local showcase = plot.showcases[2]
+			local function prompts(want: { [string]: number }, message: string)
+				local seen = 0
+				for _, d in showcase:GetChildren() do
+					local action = d:IsA("ProximityPrompt") and d:GetAttribute("Action")
+					if action and want[action] then
+						seen += 1
+						check(
+							math.abs(d.MaxActivationDistance - want[action]) < 0.01,
+							("%s, %s: с %.2f"):format(message, action, d.MaxActivationDistance)
+						)
+					end
+				end
+				check(seen == 3, message .. ": подсказок " .. seen)
+			end
+			prompts({ Steal = 12, Display = 11.5, FromStorage = 11.5 }, "пустое место")
+
+			local uid = displayOwn(ctx, A, 2, WALKER, "Rare")
+			local function walks(message: string)
+				local part = (ItemRegistry.Get(uid) :: any).part :: BasePart
+				local center = part:GetAttribute("Walk")
+				check(
+					typeof(center) == "CFrame" and center:FuzzyEq(part.CFrame, 1e-3),
+					message .. ": Walk — не там, где монстр"
+				)
+				local off = showcase.CFrame:PointToObjectSpace(part.Position)
+				check(
+					math.abs(off.X) < 0.01 and math.abs(off.Z) < 0.01,
+					message .. ": сервер поставил не в центр"
+				)
+				check(part:GetAttribute("WalkSize") == 33, message .. ": поле не 33")
+				local left = part:GetAttribute("WalkFrom") - workspace:GetServerTimeNow()
+				check(left > 7 and left <= 8, ("%s: пойдёт через %.1f с"):format(message, left))
+			end
+			walks("постановка")
+			check(
+				showcase.Transparency == 0 and showcase.CanCollide,
+				"пол загона не виден или не твёрдый"
+			)
+			local rims = 0
+			for _, d in showcase:GetDescendants() do
+				if d:IsA("BasePart") and d.Name == "Rim" then
+					rims += 1
+					check(not d.CanCollide and not d.CanQuery, "бортик твёрдый")
+				end
+			end
+			check(rims == 4, "бортиков " .. rims)
+			prompts({ Steal = 14.25, Display = 13.75, FromStorage = 13.75 }, "Редкий в загоне")
+			check(
+				GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase, "Replace") == 20.5,
+				"«Заменить» не с 20.5"
+			)
+			settle()
+			MuseumService.Handlers.Rotate(A, uid)
+			walks("поворот")
+
+			-- «Украсть»: сервер пускает с того же расстояния, что подсказка (+ ReachSlack на сеть), и не дальше
+			doomNight()
+			local limit = 14.25 + GameConfig.Theft.ReachSlack
+			for _, case in { { limit + 0.3, "Displayed" }, { limit - 0.3, "Lifting" } } do
+				rested(B)
+				settle()
+				B:MoveTo((showcase.CFrame * CFrame.new(0, 0, -case[1])).Position)
+				TheftService.Handlers.Begin(B, plot, 2)
+				local state = (ItemRegistry.Get(uid) :: any).state
+				check(state == case[2], ("«Украсть» с %.2f: %s"):format(case[1], state))
+			end
+			TheftService.Handlers.Cancel(B)
+
+			MuseumService.UnloadMuseum(A)
+			check(
+				showcase.Size.Y > STEP and showcase.Transparency == 1,
+				"хозяин вышел, а загон остался"
+			)
+			MuseumService.LoadMuseum(A)
+			walks("вход")
+
+			ensureDay()
+			near(A, plot.showcases[3])
+			local big = displayOwn(ctx, A, 3, STANDER, "Rare")
+			local part = (ItemRegistry.Get(big) :: any).part :: BasePart
+			check(plot.showcases[3].Size.Y > STEP, "крупный Редкий — в загоне")
+			check(
+				part:GetAttribute("Walk") == nil and part:GetAttribute("WalkFrom") == nil,
+				"крупный Редкий на тумбе, а гуляет"
+			)
+		end
+	)
+end
 
 local ServerTests = {}
 

@@ -163,7 +163,8 @@ local function cacheOf(plot: Instance): Cache?
 	local columns: { Column } = {}
 	for _, showcase in if showcases then showcases:GetChildren() else {} do
 		local slot = showcase:GetAttribute("Slot")
-		if type(slot) == "number" and showcase:IsA("BasePart") then
+		-- низкое поле загона (D123) — пол, а не преграда: камера ходит и над ним
+		if type(slot) == "number" and showcase:IsA("BasePart") and showcase.Size.Y > T.FloorTolerance then
 			table.insert(
 				columns,
 				{ slot = slot, cf = showcase.CFrame, half = showcase.Size / 2, y = showcase.Position.Y }
@@ -689,8 +690,6 @@ end
 -- участок и коробки, которые нашёл шаг гашения в этом кадре (он раньше камеры Roblox, подтягивание — после)
 local currentPlot: Model? = nil
 local currentCache: Cache? = nil
--- место и верх экспоната (экспонат на постаменте неподвижен; новый экспонат — новая деталь, ключи слабые)
-local exhibitTop: { [BasePart]: { slot: number, top: number } } = setmetatable({}, { __mode = "k" }) :: any
 -- Камера внутри места (тумба и экспонат над ней) — подтянуть к персонажу до края места; после камеры Roblox. С ношей —
 -- не ближе CarryNear: тогда камера может остаться внутри места, а его детали гаснут (NearCamera, step).
 local function clampStep(dt: number)
@@ -723,12 +722,9 @@ local function clampStep(dt: number)
 	local tops: { [number]: number } = {} -- верх экспоната на месте
 	for _, ex in exhibitsOf(plot) do
 		if ex:IsA("BasePart") then
-			local info = exhibitTop[ex]
-			if not info then
-				info = { slot = slotOf(ex) or -1, top = ex.Position.Y + ex.Size.Y / 2 }
-				exhibitTop[ex] = info
-			end
-			tops[info.slot] = math.max(tops[info.slot] or -math.huge, info.top)
+			-- не запоминать: при постановке экспонат падает (D123), а при перестановке у той же детали другое место
+			local slot = slotOf(ex) or -1
+			tops[slot] = math.max(tops[slot] or -math.huge, ex.Position.Y + ex.Size.Y / 2)
 		end
 	end
 	-- места: коробка в осях тумбы по высоте до верха экспоната (с запасом); место под персонажем не считается

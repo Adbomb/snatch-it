@@ -579,6 +579,9 @@ do
 		GetAttribute = function(_, name)
 			return attributes[name]
 		end,
+		GetAttributeChangedSignal = function()
+			return signal
+		end,
 	}
 	local services = {
 		ReplicatedStorage = Env.services.ReplicatedStorage,
@@ -600,6 +603,9 @@ do
 			},
 		},
 	}
+	Env.Require("ReplicatedStorage.Shared.GameTime").Now = function()
+		return at
+	end
 	local file = "src/client/Controllers/CreatureController.luau"
 	local controller = luau.load(fs.readFile(file), {
 		debugName = file,

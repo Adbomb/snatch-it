@@ -2,13 +2,14 @@
 -- отделка, пандусы, хранилище под задним корпусом, свет, табличка с именем владельца, у музея ×3 — тумба Легендарного у
 -- входа со стороны side, D117) и постоянные части с механикой:
 -- невидимая точка участка Floor (круглое фото владельца OwnerTag, D41), 20 мест Showcase_n (невидимая тумба —
--- столкновение и опора экспоната, размер — постамента по редкости особи, вид — меши места MuseumB.DressPlace; табличка
+-- столкновение и опора экспоната, у гуляющих монстров — видимый пол загона, форма — Shared/PenRules по месту, виду и
+-- редкости особи, вид — меши места MuseumB.DressPlace; табличка
 -- World/Plaque на пюпитре — «СВОБОДНО» с голограммой, название и доход экспоната или «откроется на ур. N», D50; верх-
 -- индикатор свободного и закрытого места, точка лампы Lamp с прожектором презентации и подсветкой), сундук Chest,
 -- поле качалки и табличка «Улучшение» (D34, D36). Здание от уровня не зависит (все крылья стоят сразу): SetLevel
 -- решает, какие места открыты (GameConfig.Museum.SlotsByLevel); закрытые — табличка уровня и серый верх, как у D48.
 -- Только геометрия, без логики. Карту строит World/WorldBuilder.
--- Зависит от GameConfig, Config/Items, Config/MuseumSet, Config/Rarities, Config/Textures, World/MapLayout,
+-- Зависит от GameConfig, Config/Items, Config/MuseumSet, Config/Rarities, Config/Textures, Shared/PenRules, World/MapLayout,
 -- World/ModelBuilder, World/Models/MuseumB, World/Models/Museum, World/Models/Gym, World/Palette, World/Plaque.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +20,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Textures = require(ReplicatedStorage.Shared.Config.Textures)
+local PenRules = require(ReplicatedStorage.Shared.PenRules)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 local ModelBuilder = require(ServerScriptService.Server.World.ModelBuilder)
@@ -134,41 +136,57 @@ local function rarityOf(exhibit: BasePart?): string?
 	return Rarities.Normalize(exhibit:GetAttribute("Rarity") or (def and def.rarity))
 end
 
--- Насколько постамент места шире Обычного (половина разницы ширин): на столько дальше от центра тумбы работают
--- подсказки и проверки расстояния (выставить, украсть) — у главного пьедестала 14 × 14 и Легендарного 11 × 11 центр
--- далеко от края.
-function PartBuilder.Reach(showcase: BasePart): number
-	return showcase:GetAttribute("Reach") or 0
+local forms: { [BasePart]: PenRules.Form } = {} -- нынешняя форма мест (участки живут, пока жив сервер)
+
+-- Насколько место шире Обычного (половина разницы ширин): на столько дальше от его центра работают подсказки и проверки
+-- расстояния — у главного пьедестала центр далеко от края. action «Replace» — от края поля (Shared/PenRules).
+function PartBuilder.Reach(showcase: BasePart, action: string?): number
+	return PenRules.Reach(showcase, action)
 end
 
--- Середина таблички места в осях основания тумбы (центр на полу места, лицо в −z) — при нынешней её ширине.
+-- Середина таблички места в осях его основания (центр на полу места, лицо в −z) — при нынешней форме.
 function PartBuilder.PlaqueAt(showcase: BasePart): Vector3
-	local place = placeBySlot[showcase:GetAttribute("Slot")]
-	return MuseumB.PlaqueFrame(place, showcase.Size.X).Position
+	return forms[showcase].plaque.Position
 end
 
--- Насколько опора экспоната itemId выше верха тумбы: на главном пьедестале без темы верха лежит бархат.
-function PartBuilder.TopLift(showcase: BasePart, itemId: string?): number
+-- Поставить экспонат part на место: на верх нынешней формы (на главном пьедестале без темы верха лежит бархат), поворот
+-- rot — градусы. Гуляющему (загон) — где и с какого времени гулять: Walk — центр и поворот, WalkSize — сторона поля,
+-- WalkFrom — общее время. Двигает его только клиент (CreatureController); для сервера монстр стоит в центре.
+function PartBuilder.Stand(showcase: BasePart, part: BasePart, rot: number)
 	local place = placeBySlot[showcase:GetAttribute("Slot")]
-	return if place and place.zone == "Center" and not MuseumB.ThemeOf(itemId) then L.Central.Velvet else 0
+	local form = forms[showcase]
+	local velvet = not form.pen and place.zone == "Center" and not MuseumB.ThemeOf(part:GetAttribute("ItemId"))
+	local lift = if velvet then L.Central.Velvet else 0
+	local at = showcase.CFrame
+		* CFrame.new(0, showcase.Size.Y / 2 + lift + part.Size.Y / 2, 0)
+		* CFrame.Angles(0, math.rad(rot), 0)
+	part.CFrame = at
+	part:SetAttribute("Walk", if form.pen then at else nil)
+	part:SetAttribute("WalkSize", if form.pen then form.size.X else nil)
+	-- последним: по нему клиент узнаёт, что монстра поставили заново
+	part:SetAttribute("WalkFrom", if form.pen then workspace:GetServerTimeNow() + GameConfig.MonsterWalk.Wait else nil)
 end
 
--- Тумба места под редкость rarity (nil — пустое место): размер постамента, низ остаётся на полу места; лампа и
--- верх-индикатор — на прежней высоте над полом и на верху постамента; Reach и дальность подсказок — по ширине.
-function PartBuilder.FitShowcase(showcase: BasePart, rarity: string?)
+-- Форма места под особь (без вида — пустое): размер, низ остаётся на полу места; лампа и верх-индикатор — на прежней
+-- высоте над полом и на верху тумбы; дальность подсказок — по форме; пол загона виден, тумба — нет (её вид — меши).
+function PartBuilder.FitShowcase(showcase: BasePart, itemId: string?, rarity: string?)
 	local place = placeBySlot[showcase:GetAttribute("Slot")]
 	if not place then
 		return
 	end
-	local size = MuseumB.PedestalSize(place, rarity)
-	local reach = math.max(0, (size.X - L.ReachBase) / 2)
-	showcase:SetAttribute("Reach", reach)
+	local form = PenRules.Form(place, itemId, rarity)
+	local size = form.size
+	forms[showcase] = form
+	showcase:SetAttribute("Reach", form.reach)
+	showcase:SetAttribute("ReplaceReach", form.replace)
 	for _, prompt in showcase:GetChildren() do
 		local base = prompt:GetAttribute("BaseDistance")
 		if prompt:IsA("ProximityPrompt") and type(base) == "number" then
-			prompt.MaxActivationDistance = base + reach
+			prompt.MaxActivationDistance = base + PenRules.Reach(showcase, prompt:GetAttribute("Action"))
 		end
 	end
+	showcase.Transparency = if form.pen then 0 else 1
+	showcase.Color = if form.pen then MuseumB.PenColor else LOCKED
 	local base = showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
 	if showcase.Size ~= size then
 		showcase.Size = size
@@ -193,14 +211,15 @@ local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: 
 	local taken = show ~= nil or (open and showcase:GetAttribute("Occupied") == true)
 	local exhibit = if taken and not show then exhibitAt(showcase) else nil
 	local rarity = if show then show.rarity elseif taken then rarityOf(exhibit) else nil
-	PartBuilder.FitShowcase(showcase, rarity)
+	local itemId = if show then show.itemId else exhibit and exhibit:GetAttribute("ItemId")
+	PartBuilder.FitShowcase(showcase, itemId, rarity)
 	local base = showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
 	local kind = if not open then "locked" elseif taken then "taken" else "free"
-	local itemId = if show then show.itemId else exhibit and exhibit:GetAttribute("ItemId")
 	if place then
 		MuseumB.DressPlace(showcase, base, place, {
 			kind = kind,
 			rarity = rarity,
+			itemId = itemId,
 			theme = MuseumB.ThemeOf(itemId),
 		})
 	end
@@ -214,7 +233,7 @@ local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: 
 	if light then
 		light.Enabled = taken
 	end
-	local frame, size = MuseumB.PlaqueFrame(place, showcase.Size.X, rarity)
+	local form = forms[showcase]
 	Plaque.Write(showcase, {
 		kind = kind,
 		slot = showcase:GetAttribute("Slot"),
@@ -222,7 +241,7 @@ local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: 
 		rarity = rarity,
 		zone = exhibit and exhibit:GetAttribute("CaughtZone"),
 		unlock = showcase:GetAttribute("UnlockLevel"),
-	}, { cframe = base * frame, size = size, color = PLAQUE, pixels = L.PlaquePixels })
+	}, { cframe = base * form.plaque, size = form.plaqueSize, color = PLAQUE, pixels = L.PlaquePixels })
 end
 
 local function spot(name: string, parent: Instance, props: { [string]: any }): SpotLight
@@ -241,7 +260,7 @@ end
 -- Тумба места place (оси музея, origin — начало музея на земле): невидимое столкновение и опора экспоната, лицом в
 -- проход; вид — меши места (DressPlace), верх-индикатор — у мест галерей.
 local function makeShowcase(place: MuseumSet.Place, origin: CFrame): BasePart
-	local size = MuseumB.PedestalSize(place, nil)
+	local size = PenRules.Form(place).size
 	local at = origin * CFrame.new(place.center)
 	local base = CFrame.lookAt(at.Position, at.Position + origin:VectorToWorldSpace(place.face))
 	local showcase = PartBuilder.MakePart({
@@ -258,7 +277,6 @@ local function makeShowcase(place: MuseumSet.Place, origin: CFrame): BasePart
 	showcase:SetAttribute("Open", false)
 	showcase:SetAttribute("Zone", place.zone)
 	showcase:SetAttribute("UnlockLevel", place.unlock)
-	showcase:SetAttribute("Reach", math.max(0, (size.X - L.ReachBase) / 2))
 	if place.zone ~= "Center" then
 		local top = PartBuilder.MakePart({
 			name = "Top",
@@ -431,6 +449,12 @@ end
 -- дохода и подсказок нет. Прежний вид возвращает SetLevel.
 function PartBuilder.ShowPlace(showcase: BasePart, itemId: string, rarity: string)
 	refreshPlace(showcase, { itemId = itemId, rarity = rarity })
+end
+
+-- Перерисовать место по тому, кто на нём стоит. Нужно при обмене двух занятых мест: ни Occupied, ни папка Exhibits тогда
+-- не меняются. Звать, когда на новых местах уже оба экспоната.
+function PartBuilder.RefreshPlace(showcase: BasePart)
+	refreshPlace(showcase)
 end
 
 -- Открытые места музея уровня level (1–10): первые SlotsByLevel[level] мест (порядок мест — по уровням открытия

@@ -4,9 +4,13 @@
 -- "Flee" | "Hidden"), CatchSince, CatchFace, CatchAnchor. У босса клиент ставит корень предмета в позу (локально, у
 -- сервера он на месте); части существ из скелета (босс 3) — Transform моторов по ролям (Shared/CreatureAnim).
 -- Части, которые смотрят на игрока (стражи сейфа), поворачиваются к камере этого клиента.
--- Экспонат на постаменте (атрибут Slot) — спокойно на месте: только
--- суставы и лёгкое покачивание меша (D55: без перемещения, корень не трогается — презентация и сервер двигают его
--- сами); в руках — «трепыхание». Пойманное (Hidden) спрятано до конца боя.
+-- Экспонат на постаменте (атрибут Slot) — спокойно на месте: только суставы и лёгкое покачивание меша; в руках —
+-- «трепыхание». Пойманное (Hidden) спрятано до конца боя.
+-- Загон (D123 п. 2, Shared/PenWalk): Обычный или Редкий с атрибутами Walk, WalkSize, WalkFrom (Util/PartBuilder.Stand)
+-- гуляет. Его корень двигает только этот модуль — локально; для сервера монстр стоит в центре, а меняет он CFrame только
+-- вместе с WalkFrom — тогда прогулка начинается заново из центра. Идёт — режим Wander, стоит — Calm. Стоит в центре: до
+-- WalkFrom, в подготовку и под замком экспонатов, на шаге обучения Earned; в начале Судной ночи — все сразу, и вне кадра.
+-- Drop(root) — падение на место при постановке (зовёт PresentationController), гуляет монстр или стоит на тумбе.
 -- Кого и как часто считать: существ у боссов — ближе Catch.Creature.ViewRadius от камеры, дальше NEAR — через кадр; всех
 -- остальных (постамент, крыша, тумба, руки) — на любом расстоянии, пока они в кадре, мелких на экране реже
 -- (Shared/InView; владелец 2026-12-24).
@@ -20,8 +24,9 @@
 -- Капсула под завесой (атрибут Veiled, ThrowService: показ у бросавшего ещё идёт) не оживает: сервер сделал её детали
 -- прозрачными, а веко при моргании красит клиент — оно одно и было бы видно.
 -- Монстр для показа (атрибут LifeSeed вместо ItemUid, Util/DevRoof, только Studio) — такой же живой, но не предмет игры.
--- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/InView, Config/Items,
--- Shared/BossClips, Config/CreatureRigs, Config/GameConfig, Config/UITokens, Util/LifeMeter.
+-- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/InView, Shared/PenRules,
+-- Shared/PenWalk, Shared/GameTime, Shared/GuideRules, Config/Items, Shared/BossClips, Config/CreatureRigs,
+-- Config/GameConfig, Config/UITokens, Util/LifeMeter.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,12 +40,17 @@ local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
 local CreatureMotion = require(Shared:WaitForChild("CreatureMotion"))
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
+local GameTime = require(Shared:WaitForChild("GameTime"))
+local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local InView = require(Shared:WaitForChild("InView"))
 local Items = require(Config:WaitForChild("Items"))
+local PenRules = require(Shared:WaitForChild("PenRules"))
+local PenWalk = require(Shared:WaitForChild("PenWalk"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
 
 local C = GameConfig.Catch.Creature
+local WALK = GameConfig.MonsterWalk
 local OUTLINE = UITokens.CreatureOutline
 local NEAR = 60 -- существо у босса ближе — каждый кадр, дальше — через кадр
 
@@ -67,6 +77,13 @@ type Entry = {
 	speed: number,
 	life: CreatureLife.Life?, -- моргание и живинки (D114); nil — у вида их нет
 	clock: InView.Clock, -- был ли в кадре и когда обновить
+	placed: RBXScriptConnection?, -- монстра поставили заново (атрибут WalkFrom)
+	renew: boolean, -- прочитать атрибуты загона
+	walk: PenWalk.Walk?, -- прогулка; nil — не гуляет
+	center: CFrame, -- центр загона (Walk); у стоящего на тумбе — его место на время падения
+	from: number, -- общее время, до которого стоит в центре
+	fall: number?, -- с: падение при постановке
+	fell: CFrame?, -- куда поставили корень в прошлом кадре падения
 }
 
 local tracked: { [BasePart]: Entry } = {}
@@ -227,6 +244,9 @@ local function track(root: BasePart)
 		speed = 0,
 		life = CreatureLife.New(itemId, CreatureRigs[itemId], seed),
 		clock = InView.Clock(seed),
+		renew = true,
+		center = root.CFrame,
+		from = 0,
 	}
 	if entry.rig and entry.rig.Clips then
 		entry.gait = CreatureAnim.NewGait(seed)
@@ -251,6 +271,9 @@ local function track(root: BasePart)
 		adopt(d)
 	end
 	entry.added = root.DescendantAdded:Connect(adopt)
+	entry.placed = root:GetAttributeChangedSignal("WalkFrom"):Connect(function()
+		entry.renew = true
+	end)
 	tracked[root] = entry
 end
 
@@ -273,6 +296,91 @@ local function attrNumber(root: BasePart, name: string): number?
 	return if type(v) == "number" then v else nil
 end
 
+-- Монстра поставили (или он перестал гулять): загон — по атрибутам сервера, монстр — в центре.
+local function renew(entry: Entry)
+	entry.renew, entry.walk = false, nil
+	local root = entry.root
+	local center, field = root:GetAttribute("Walk"), attrNumber(root, "WalkSize")
+	local speeds = entry.rig and entry.rig.ClipSpeed
+	if typeof(center) ~= "CFrame" or not field or not speeds or not speeds.walk then
+		return
+	end
+	local radius = PenRules.Radius(field, entry.itemId, root:GetAttribute("Rarity"))
+	local length = math.max(root.Size.X, root.Size.Z)
+	entry.walk = PenWalk.New(entry.seed, radius, speeds.walk, attrNumber(root, "RigScale") or 1, length)
+	entry.center, entry.from = center, attrNumber(root, "WalkFrom") or 0
+	if root.Anchored then
+		root.CFrame = center
+	end
+end
+
+-- Кадр падения — и вне кадра: кончиться оно должно на месте. Стоящего на тумбе сервер мог за это время переставить или
+-- повернуть: корень не там, где мы его оставили, — это его новое место.
+local function fallStep(entry: Entry, dt: number)
+	local root = entry.root
+	local t = (entry.fall :: number) + dt
+	local height = PenWalk.Fall(t)
+	entry.fall = if height and root.Anchored then t else nil
+	if not root.Anchored then
+		return
+	end
+	local walk = entry.walk
+	if not walk and not (entry.fell and root.CFrame:FuzzyEq(entry.fell, 1e-3)) then
+		entry.center = root.CFrame
+	end
+	local at = (if walk then PenWalk.Frame(walk, entry.center) else entry.center) + Vector3.new(0, height or 0, 0)
+	root.CFrame = at
+	entry.fell = at
+end
+
+function CreatureController.Drop(root: BasePart)
+	track(root)
+	local entry = tracked[root]
+	if not entry or entry.fall then
+		return
+	end
+	if entry.renew then
+		renew(entry)
+	end
+	entry.fall, entry.fell = 0, nil
+	fallStep(entry, 0)
+end
+
+-- Всем в центр: подготовка, Судная ночь и окно доставки (замок экспонатов). Фаза сверяется раз в Check секунд; Судная
+-- ночь началась — разом ставит всех, и тех, кто вне кадра.
+local locked, doom, sinceCheck = false, false, math.huge
+local function checkPhase(dt: number)
+	sinceCheck += dt
+	if sinceCheck < WALK.Check then
+		return
+	end
+	sinceCheck = 0
+	local now = GameTime.Now()
+	locked = GameTime.ExhibitLock(now) ~= nil
+	local night = GameTime.At(now).phase == "DoomNight"
+	if night and not doom then
+		for root, entry in tracked do
+			local walk = entry.walk
+			if walk and root.Anchored then
+				PenWalk.Home(walk)
+				root.CFrame = entry.center
+			end
+		end
+	end
+	doom = night
+end
+
+-- Кадр прогулки: hold — стоять в центре, at — свой игрок (или nil).
+local function stroll(entry: Entry, walk: PenWalk.Walk, dt: number, hold: boolean, at: Vector3?)
+	local own = if at then entry.center:PointToObjectSpace(at) else nil
+	if own and math.abs(own.Y) > entry.root.Size.Y then
+		own = nil -- на другом этаже
+	end
+	if PenWalk.Step(walk, dt, hold, own) then
+		entry.root.CFrame = PenWalk.Frame(walk, entry.center)
+	end
+end
+
 local function step(dt: number)
 	frame += 1
 	local camera = workspace.CurrentCamera
@@ -288,6 +396,11 @@ local function step(dt: number)
 	end
 	local viewport = camera.ViewportSize
 	local view = InView.From(camera.CFrame, camera.FieldOfView, viewport.X / math.max(viewport.Y, 1))
+	checkPhase(dt)
+	local me = Players.LocalPlayer
+	local body = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+	local at = if body and body:IsA("BasePart") then body.Position else nil
+	local hold = locked or me:GetAttribute("GuideStep") == GuideRules.Events.Earned
 	-- замер в Studio: атрибут DevLifeMax = 0 — никто не моргает
 	local lively = not RunService:IsStudio() or workspace:GetAttribute("DevLifeMax") ~= 0
 	for root, entry in tracked do
@@ -296,6 +409,9 @@ local function step(dt: number)
 		if not root:IsDescendantOf(workspace) then
 			if entry.added then
 				entry.added:Disconnect()
+			end
+			if entry.placed then
+				entry.placed:Disconnect()
 			end
 			tracked[root] = nil
 			continue
@@ -315,6 +431,12 @@ local function step(dt: number)
 			passed = dt * (if dist > NEAR then 2 else 1)
 		else
 			setHidden(entry, false)
+			if entry.renew then
+				renew(entry)
+			end
+			if entry.fall then
+				fallStep(entry, dt)
+			end
 			local share = InView.Share(view, root.Position, root.Size)
 			if not share or root:GetAttribute("Veiled") then
 				rest(entry)
@@ -355,6 +477,14 @@ local function step(dt: number)
 			local placed = root:GetAttribute("Slot") ~= nil or root:GetAttribute("LifeSeed") ~= nil
 			mode = if root.Anchored and placed then "Calm" else "Held"
 			entry.speed, entry.lastOffset, entry.lastAt = 0, nil, nil
+			local walk = entry.walk
+			-- дальше Far — стоит и дышит
+			if walk and mode == "Calm" and not entry.fall and (root.Position - eye).Magnitude <= WALK.Far then
+				stroll(entry, walk, passed, hold or now < entry.from, at)
+				if walk.moving then
+					mode, moving, entry.speed = "Wander", true, walk.pace
+				end
+			end
 		end
 		if entry.rig then
 			local gait = entry.gait

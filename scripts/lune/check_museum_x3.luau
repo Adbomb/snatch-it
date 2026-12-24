@@ -77,7 +77,10 @@ for key, value in B do
 	end
 end
 for key in L do
-	check(B[key] ~= nil or key == "Plinth" or key == "FarWall", "раскладка: лишнее поле " .. key)
+	check(
+		B[key] ~= nil or key == "Plinth" or key == "FarWall" or key == "Pen", -- загоны — check_pens
+		"раскладка: лишнее поле " .. key
+	)
 end
 
 -- Прямоугольники в осях музея: { x0, x1, z0, z1 }.
