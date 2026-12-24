@@ -448,6 +448,8 @@
   Метка хозяину — атрибут вора `ThiefOf` → `ThiefMarkerController`: низ метки — на `UITokens.ThiefMarker.Gap` px выше самой
   верхней подписи ноши (`LabelLayout.Over`, `SizeOffset`), без ноши — над головой. Монстры крыши без столкновений всегда.
   DevTools: «RoofRaid host <виды; «вид:редкость» — на постамент> | steal <userId> [номер] | off».
+- Лестница крыши — с тегом `RoofLadder` (пандус и оба бортика): `CarryService.findDropCFrame` не считает её полом, брошенный монстр ложится под
+  неё (оба набора, D118 п. 11).
 - Камера в музее (D50): `Controllers/MuseumCameraController` — пока персонаж в музее (оси участка из атрибута
   `FloorOrigin`, галереи — с `MuseumLevel` ≥ `Gallery.Level`), отрезок от фокуса камеры до места на выбранном игроком
   расстоянии (от `Camera.Focus` до `Camera.CFrame`, снято сразу после камеры Roblox) и 4 соседних луча
@@ -472,6 +474,12 @@
   Roblox (`Camera + 1`, `clampStep`) камеру внутри места (тумба + экспонат) подтягивает к персонажу до края места,
   отпускает плавно (ColumnRelease). Отсев: общий габарит отрезков → габарит каждого → сфера → плиты. Стоимость (ПК,
   музей 20 существ): 0.16–0.20 мс/кадр (старый — 0.34–0.41). Проверка — `scripts/studio/museum_camera_probe.luau`.
+- Камера на крыше и у тумбы (набор X3, D118 п. 9–10): расчёт — чистый модуль `Shared/RoofCamera` (`Crosses`, `FadeInto`, `FloorHit`), ведёт
+  `MuseumCameraController` отдельным проходом по всем участкам: `RoofExhibits` и теги `UITokens.MuseumCamera.RoofTags` (`RoofBoss`, `RoofShow`).
+  Грубый шар по габариту (× `RoofSwell` 1.5: поза сна шире стойки) → коробки деталей; ближе `Camera.RoofNear` (X3 — 4, Old — 0 = код не
+  выполняется) или между камерой и игроком — до 0.75; деталь, чью прозрачность сменил другой код, отпускается (`dropForeign`). Камера под плитой
+  — на плоскость верха крыши + 0.5. Проверка — `scripts/lune/check_roof_camera.luau`. Монстры показа на постаментах (`MuseumFill`, атрибут
+  `ShowSlot`) гаснут в залах, как экспонаты.
 - **HUD v3 (ТЗ владельца 2026-11-17, по референсу; заменяет раскладку HUD v2 ниже — DESIGN.md ещё не обновлён, ждёт
   согласования):** одна схема на телефоне и ПК.
   - Слева посередине — столбик кнопок `UI/MenuHud`: `UI.Button` стиля «Chunky» 168 × 48 со своей иконкой слева,
@@ -499,6 +507,10 @@
     ставит `OwnerTestService` только владельцу в DEV-месте), панель действий правее меню, RemoteEvent `OwnerTest`
     (имя действия); сервер: `OwnerTestService.run` — владелец, вид сервера, пауза; действия те же, что у команд
     чата, плюс `Goto` («К дракону» без боя, `GameConfig.OwnerTest.ViewAt`).
+    Кнопки приёмки музея ×3 (только тестовый сервер, 2026-12-24): `Fill` — свой музей настоящими монстрами (ур. 10, места 1–24), музеи без
+    хозяина — показом (`DevRoof.FillFree`); `Raid` — за `RaidLead` 5 с до подготовки Судной ночи; `Tutorial` — профиль новичка и обучение с шага 1
+    (ночью и в подготовку наступает день). Всё, что пишет в профиль, — `Util/OwnerTestProfile`: только профиль в памяти (`InMemory`), настоящий —
+    отказ. В Studio — DevTools `OwnerTest <userId> Fill|Raid|Tutorial`. Место панели на телефоне — `check_hud`.
 - HUD v2 (D48 v2): иконки — `client/UI/HudIcons` по `UITokens.HudIcons` (путь CheckUIIcons или rbxassetid); колонка
   меню `UI/MenuHud` справа (иконка + подпись, значок клавиши B у «Инвентаря» — саму клавишу привязывает
   `InventoryController` через ContextActionService, колонка её не слушает), статистика слева (`GymController`), таймер —

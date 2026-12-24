@@ -180,8 +180,8 @@ scripts\rojo-serve.ps1`, **только если владелец попроси
 (`mcp__blender__*`). Для HUD Blender больше не использовать (решение владельца). Особенности uv/Norton — память
 `uv-norton-tls-blender-mcp`.
 
-**Публикация** (только с разрешения): MCP публиковать не умеет; File → Publish to Roblox (Alt+P) в окне Studio
-(`window.ps1 -Action keys -Text "%p"`), итог — строка Output «Published new changes». Обычный Roblox Player на этом
+**Публикация** (только с разрешения): MCP публиковать не умеет; File → Publish to Roblox (Alt+P) в окне Studio —
+**нажимает владелец** (2026-12-24: имитация клавиш запрещена; ~~`window.ps1 -Action keys -Text "%p"`~~), итог — строка Output «Published new changes». Обычный Roblox Player на этом
 ПК не входит в игру (Norton подменяет TLS) — проверить опубликованное можно только с телефона владельца.
 
 **Референсы из чата.** Картинки, что владелец вставляет в чат, после сжатия контекста пропадают из памяти, но
