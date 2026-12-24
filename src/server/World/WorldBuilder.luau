@@ -831,7 +831,6 @@ end
 
 -- Вода до горизонта и песчаное дно (Terrain). Только в Play: в режиме редактирования Terrain
 -- сохранился бы в месте.
-local WATER_SIZE = 3000
 local WATER_DEPTH = 10
 
 function WorldBuilder.BuildWater()
@@ -839,12 +838,12 @@ function WorldBuilder.BuildWater()
 	terrain.WaterColor = Palette.Water
 	terrain.WaterTransparency = 0.4
 	terrain.WaterWaveSize = 0.1
-	local island = MapLayout.Island
-	local center = Vector3.new(0, H.Water - WATER_DEPTH / 2, (island.minZ + island.maxZ) / 2)
-	terrain:FillBlock(CFrame.new(center), Vector3.new(WATER_SIZE, WATER_DEPTH, WATER_SIZE), Enum.Material.Water)
+	local size, z = MapLayout.Water.Size, MapLayout.Water.Z
+	local center = Vector3.new(0, H.Water - WATER_DEPTH / 2, z)
+	terrain:FillBlock(CFrame.new(center), Vector3.new(size.X, WATER_DEPTH, size.Y), Enum.Material.Water)
 	terrain:FillBlock(
 		CFrame.new(center - Vector3.new(0, WATER_DEPTH / 2 + 2, 0)),
-		Vector3.new(WATER_SIZE, 4, WATER_SIZE),
+		Vector3.new(size.X, 4, size.Y),
 		Enum.Material.Sand
 	)
 	-- Под каждым музеем — хранилище (D48-C): вода и песок вырезаются по его объёму (контур зала, от низа пола

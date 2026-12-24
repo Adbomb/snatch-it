@@ -772,8 +772,8 @@ end
 
 -- ── Хвост длинной зоны (D83 п.10) ───────────────────────────────────────────────────────────────────────────────
 
--- Вода карты (WorldBuilder.BuildWater): квадрат WATER_SIZE = 3000 с центром на оси — до |x| = 1500.
-local WATER_HALF = 1500
+-- Вода карты (WorldBuilder.BuildWater): центр на оси, ширина 3000 — до |x| = 1500.
+local WATER_HALF = MapLayout.Water.Size.X / 2
 local LT = CanyonThemes.Long
 
 print("Хвост длинной зоны (D83 п.10):")

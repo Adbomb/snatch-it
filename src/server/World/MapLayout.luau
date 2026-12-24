@@ -32,6 +32,7 @@ MapLayout.Heights = {
 MapLayout.SafeZone = MAP.SafeZone
 MapLayout.CanyonOuter = MAP.CanyonOuter
 MapLayout.Trees = MAP.Trees -- деревья на боковых террасах и обрывах: места по z (World/WorldBuilder, World/Plaza)
+MapLayout.Water = MAP.Water -- вода вокруг острова: ширина и длина, z середины (WorldBuilder.BuildWater)
 MapLayout.Plaza = MAP.Plaza -- площадь музея ×3: край каньона, дорожки, кусты (World/Plaza); у старого музея — nil
 MapLayout.CorridorHalf = 92
 
