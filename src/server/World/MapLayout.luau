@@ -97,7 +97,7 @@ function MapLayout.PlotBusy(index: number): { { center: Vector2, size: Vector2 }
 	}
 	if plinth then
 		table.insert(busy, {
-			center = Vector2.new(PLOTS[index].side * plinth.At.X, plinth.At.Z),
+			center = Vector2.new(PLOTS[index].side * PLOTS[index].plinth, plinth.Z),
 			size = Vector2.new(plinth.Size.X, plinth.Size.Z),
 		})
 	end

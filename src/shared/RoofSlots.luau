@@ -5,13 +5,15 @@
 --   Side(side) — сторона тумбы участка (plot.side, Config/MuseumSet Map.Plots): -1 или 1; 0 (тумбы нет) — 1;
 --   Frame(slot, floorOrigin, height, side) — середина модели ростом height на месте: низ на плите, лицом к площади; при
 --   side -1 места отражены по x — место 21 всегда со стороны тумбы (D117 п. 3);
---   Plinth(floorOrigin, height, side) — то же на тумбе у входа (D117 п. 2); nil — у раскладки тумбы нет;
+--   PlinthX(plot) — x середины тумбы у входа участка с этим номером, в осях музея;
+--   Plinth(floorOrigin, height, plot) — то же, что Frame, на тумбе у входа (D117 п. 2); nil — у раскладки тумбы нет;
 --   Allowed(itemId, rarity, slot) — можно ли особи на это место: Легендарный новый вид — только на крышу (D110),
 --   остальные — только на постаменты.
 -- Зависит от Config/MuseumSet, Shared/MonsterSize.
 
 local MonsterSize = require(script.Parent.MonsterSize)
-local Layout = require(script.Parent.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
+local MuseumSet = require(script.Parent.Config.MuseumSet)
+local Layout = MuseumSet.Layout -- раскладка музея по набору (D117)
 
 local R = Layout.Roof
 
@@ -42,13 +44,18 @@ function RoofSlots.Frame(slot: number, floorOrigin: CFrame, height: number, side
 	return floorOrigin * CFrame.new(place.X * RoofSlots.Side(side), y, place.Z)
 end
 
-function RoofSlots.Plinth(floorOrigin: CFrame, height: number, side: number): CFrame?
+function RoofSlots.PlinthX(plot: number): number
+	local spec = MuseumSet.Map.Plots[plot]
+	return spec.plinth * RoofSlots.Side(spec.side)
+end
+
+function RoofSlots.Plinth(floorOrigin: CFrame, height: number, plot: number): CFrame?
 	local plinth = Layout.Plinth
 	if not plinth then
 		return nil
 	end
 	local y = plinth.Size.Y - Layout.Size.Floor + height / 2
-	return floorOrigin * CFrame.new(plinth.At.X * RoofSlots.Side(side), y, plinth.Stand)
+	return floorOrigin * CFrame.new(RoofSlots.PlinthX(plot), y, plinth.Stand)
 end
 
 function RoofSlots.Allowed(itemId: string, rarity: any, slot: number): boolean

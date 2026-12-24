@@ -20,8 +20,9 @@ export type PlinthLayer = {
 }
 export type Plinth = {
 	Size: Vector3,
-	At: Vector3,
+	Z: number,
 	Stand: number,
+	Stone: number,
 	Layers: { PlinthLayer },
 	Sign: {
 		Center: Vector3,

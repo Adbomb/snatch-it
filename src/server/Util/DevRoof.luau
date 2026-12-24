@@ -44,7 +44,7 @@ local function monster(folder: Instance, plot: PlotService.Plot, index: number, 
 	part.Anchored = true
 	part.CanCollide = false
 	local height = part.Size.Y
-	local onPlinth = if index == 1 then RoofSlots.Plinth(plot.floorOrigin, height, plot.side) else nil
+	local onPlinth = if index == 1 then RoofSlots.Plinth(plot.floorOrigin, height, plot.index) else nil
 	part.CFrame = onPlinth or RoofSlots.Frame(RoofSlots.Slot(index), plot.floorOrigin, height, plot.side)
 	if onPlinth then
 		showStatue(plot, false)

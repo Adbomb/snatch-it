@@ -87,7 +87,7 @@ end
 -- Каменные статуи у крыльца всех музеев (D101) — после ItemFactory.Preload: черепаха — модель существа.
 function PlotService.BuildStatues()
 	for _, plot in plots do
-		PartBuilder.BuildStatues(plot.model, MapLayout.PlotCFrame(plot.index), plot.side)
+		PartBuilder.BuildStatues(plot.model, MapLayout.PlotCFrame(plot.index), plot.index)
 	end
 end
 

@@ -309,7 +309,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	tag.WorldPosition = (floorOrigin * CFrame.new(L.OwnerTag)).Position
 
 	-- Здание целиком (все крылья сразу); имя владельца на табличке и вывеске тумбы — по атрибуту участка OwnerName.
-	local building = MuseumB.BuildBuilding(origin, model, { owner = "", side = side })
+	local building = MuseumB.BuildBuilding(origin, model, { owner = "", plot = index })
 	model:GetAttributeChangedSignal("OwnerName"):Connect(function()
 		MuseumB.SetOwner(building, model:GetAttribute("OwnerName") or "")
 	end)
@@ -412,12 +412,11 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	return parts
 end
 
--- Статуи у крыльца участка (после загрузки мешей предметов: черепаха — модель существа, World/Models/MuseumB); side —
--- сторона тумбы (PlotParts.side): статуя с этой стороны стоит на ней.
-function PartBuilder.BuildStatues(model: Model, origin: CFrame, side: number)
+-- Статуи у крыльца участка index (после загрузки мешей предметов: черепаха — модель существа, World/Models/MuseumB).
+function PartBuilder.BuildStatues(model: Model, origin: CFrame, index: number)
 	local building = model:FindFirstChild("Building")
 	if building then
-		MuseumB.BuildStatues(building, origin, side)
+		MuseumB.BuildStatues(building, origin, index)
 	end
 end
 

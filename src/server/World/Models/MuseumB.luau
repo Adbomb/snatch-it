@@ -5,9 +5,10 @@
 -- тёмной обводкой Highlight, D113). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
 -- постамент по редкости особи, верх по теме монстра, полоса редкости; главный пьедестал — верх по теме, без темы и
 -- пустой — бархат. Золото — гладкий Metal (Foil вблизи рябит, владелец 2026-12-11), у люстр — Foil.
--- Тумба Легендарного у входа (D117 п. 2–4, только если есть Layout.Plinth): камень с золотым поясом сбоку от крыльца со
--- стороны side (1 или -1), спереди вывеска с именем хозяина (музей свободен — «MONSTER MUSEUM»); статуя этой стороны
--- крыльца стоит на тумбе. ShowPlinthStatue прячет её, пока на тумбе живой монстр.
+-- Тумба Легендарного у входа (D117 п. 2–4, только если есть Layout.Plinth): камень с золотым поясом сбоку от крыльца,
+-- место — у каждого участка своё (RoofSlots.PlinthX), спереди вывеска с именем хозяина (музей свободен — «MONSTER
+-- MUSEUM»); на тумбе — статуя этой стороны крыльца, а где тумба дальше каменного постамента, — вторая такая же.
+-- ShowPlinthStatue прячет её, пока на тумбе живой монстр.
 -- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
 -- Зависит от AssetService, Config/MuseumSet, Config/UITokens, Shared/RoofSlots, World/MuseumBKit, Util/ItemFactory
 -- (статуи).
@@ -64,8 +65,8 @@ local LIGHT_COLOR = {
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 export type PlaceState = { kind: "free" | "locked" | "taken", rarity: string?, theme: string? }
 export type Exhibit = { rarity: string, theme: string?, name: string?, color: Color3? }
--- side — сторона тумбы у входа (Map.Plots набора): 1, -1 или 0
-export type Options = { owner: string?, side: number?, exhibits: { [number]: Exhibit }? }
+-- plot — номер участка (Map.Plots набора): место тумбы у входа; пусто — как у первого
+export type Options = { owner: string?, plot: number?, exhibits: { [number]: Exhibit }? }
 
 local templates: { [string]: MeshPart } = {}
 local loaded = false
@@ -393,13 +394,13 @@ local function writePlinth(building: Instance, name: string)
 	end
 end
 
--- Тумба Легендарного у входа (оси музея, side — ±1): слои Layout.Plinth.Layers и вывеска в золотой рамке.
-local function plinth(model: Instance, origin: CFrame, side: number, owner: string)
+-- Тумба Легендарного у входа (оси музея, x — её середина): слои Layout.Plinth.Layers и вывеска в золотой рамке.
+local function plinth(model: Instance, origin: CFrame, x0: number, owner: string)
 	local T = L.Plinth
 	if not T then
 		return
 	end
-	local at = origin * CFrame.new(side * T.At.X, T.At.Y, T.At.Z)
+	local at = origin * CFrame.new(x0, 0, T.Z)
 	local x, z = T.Size.X / 2, T.Size.Z / 2
 	for _, layer in T.Layers do
 		local half = x - layer.inset
@@ -498,7 +499,7 @@ function MuseumB.BuildBuilding(origin: CFrame, parent: Instance, options: Option
 	local gui = signBoard(model, origin * CFrame.new(L.Sign.Center), L.Sign.Size, L.Sign.Pixels, "Sign")
 	label(gui, TITLE, 0.08, 0.5, SIGN_TEXT.title, SIGN_TEXT.stroke, SIGN_TEXT.thick)
 	label(gui, owner, 0.6, 0.32, SIGN_TEXT.owner, SIGN_TEXT.stroke, SIGN_TEXT.thick).Name = "Owner"
-	plinth(model, origin, RoofSlots.Side(opts.side or 0), owner)
+	plinth(model, origin, RoofSlots.PlinthX(opts.plot or 1), owner)
 	model.Parent = parent
 	return model
 end
@@ -591,44 +592,73 @@ function MuseumB.ShowPlinthStatue(building: Instance, shown: boolean)
 	end
 end
 
--- Каменные статуи у крыльца (после загрузки мешей предметов): прежние в building заменяются. Модель — лицом к оси
--- ворот, длина вдоль взгляда, ширина и рост — не больше заданных в L.Statues, низ — на верху постамента. Есть тумба —
--- статуя с её стороны (side) стоит на ней, лицом к площади, с пределами Layout.Plinth.Statue.
-function MuseumB.BuildStatues(building: Instance, origin: CFrame, side: number)
+type StatueLimit = { length: number, width: number, height: number }
+
+-- Поставить статую вида spec в building под именем name: низ — в точке at, лицом по face (оси музея), длина вдоль взгляда,
+-- ширина и рост — не больше limit.
+local function placeStatue(
+	building: Instance,
+	origin: CFrame,
+	spec: { kind: string, item: string },
+	name: string,
+	at: Vector3,
+	face: Vector3,
+	limit: StatueLimit
+): Model?
+	local model = statueModel(spec.kind, spec.item)
+	if not model then
+		return nil
+	end
+	model.Name = name
+	local top = origin * CFrame.new(at)
+	local frame = CFrame.lookAt(top.Position, top.Position + origin:VectorToWorldSpace(face))
+	model:PivotTo(frame)
+	local lo, hi = extents(model, frame)
+	local size = hi - lo
+	local k = math.min(limit.length / size.Z, limit.width / size.X, limit.height / size.Y)
+	model:ScaleTo(model:GetScale() * k)
+	lo, hi = extents(model, frame)
+	local mid = (lo + hi) / 2
+	model:PivotTo(frame * CFrame.new(-mid.X, -lo.Y, -mid.Z) * frame:ToObjectSpace(model:GetPivot()))
+	local outline = Instance.new("Highlight")
+	outline.Name = "Outline"
+	outline.FillTransparency = 1
+	outline.OutlineColor = OUTLINE
+	outline.OutlineTransparency = 0
+	outline.DepthMode = Enum.HighlightDepthMode.Occluded
+	outline.Adornee = model
+	outline.Parent = model
+	model.Parent = building
+	return model
+end
+
+-- Каменные статуи у крыльца музея участка plot (после загрузки мешей предметов): прежние в building заменяются. Модель —
+-- лицом к оси ворот, на своём постаменте, пределы — L.Statues. Есть тумба — на ней стоит статуя с её стороны, лицом к
+-- площади (Layout.Plinth.Statue): постамент закрыт тумбой — та же самая, открыт (тумба дальше) — вторая такая же, а
+-- статуя крыльца остаётся на месте.
+function MuseumB.BuildStatues(building: Instance, origin: CFrame, plot: number)
 	MuseumB.Preload()
-	local T, s = L.Plinth, RoofSlots.Side(side)
+	local T = L.Plinth
+	local x = if T then RoofSlots.PlinthX(plot) else 0
 	for _, spec in L.Statues do
-		local old = building:FindFirstChild("Statue" .. spec.kind)
-		if old then
-			old:Destroy()
+		local own, second = "Statue" .. spec.kind, "PlinthStatue" .. spec.kind
+		for _, name in { own, second } do
+			local old = building:FindFirstChild(name)
+			if old then
+				old:Destroy()
+			end
 		end
-		local model = statueModel(spec.kind, spec.item)
-		if model then
-			local at, face = spec.top, spec.face
-			local limit: { length: number, width: number, height: number } = spec
-			if T and spec.top.X * s > 0 then
-				at, face, limit = Vector3.new(s * T.At.X, T.Size.Y, T.Stand), Vector3.new(0, 0, -1), T.Statue
+		local here = T ~= nil and spec.top.X * x > 0 -- тумба с этой стороны крыльца
+		local covered = T and here and math.abs(x) - T.Size.X / 2 <= math.abs(spec.top.X) - T.Stone
+		if not covered then
+			placeStatue(building, origin, spec, own, spec.top, spec.face, spec)
+		end
+		if T and here then
+			local at, face = Vector3.new(x, T.Size.Y, T.Stand), Vector3.new(0, 0, -1)
+			local model = placeStatue(building, origin, spec, if covered then own else second, at, face, T.Statue)
+			if model then
 				model:SetAttribute("OnPlinth", true)
 			end
-			local top = origin * CFrame.new(at)
-			local frame = CFrame.lookAt(top.Position, top.Position + origin:VectorToWorldSpace(face))
-			model:PivotTo(frame)
-			local lo, hi = extents(model, frame)
-			local size = hi - lo
-			local k = math.min(limit.length / size.Z, limit.width / size.X, limit.height / size.Y)
-			model:ScaleTo(model:GetScale() * k)
-			lo, hi = extents(model, frame)
-			local mid = (lo + hi) / 2
-			model:PivotTo(frame * CFrame.new(-mid.X, -lo.Y, -mid.Z) * frame:ToObjectSpace(model:GetPivot()))
-			local outline = Instance.new("Highlight")
-			outline.Name = "Outline"
-			outline.FillTransparency = 1
-			outline.OutlineColor = OUTLINE
-			outline.OutlineTransparency = 0
-			outline.DepthMode = Enum.HighlightDepthMode.Occluded
-			outline.Adornee = model
-			outline.Parent = model
-			model.Parent = building
 		end
 	end
 	if building:GetAttribute("PlinthStatueHidden") then
@@ -643,7 +673,7 @@ function MuseumB.Build(origin: CFrame, parent: Instance, options: Options?): Mod
 	local model = Instance.new("Model")
 	model.Name = "MuseumB"
 	local building = MuseumB.BuildBuilding(origin, model, opts)
-	MuseumB.BuildStatues(building, origin, opts.side or 0)
+	MuseumB.BuildStatues(building, origin, opts.plot or 1)
 	local exhibits = opts.exhibits or {}
 	local places = Instance.new("Folder")
 	places.Name = "Places"

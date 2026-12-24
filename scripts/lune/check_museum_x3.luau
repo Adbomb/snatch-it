@@ -217,26 +217,42 @@ check(
 
 print("Тумба у входа:")
 local T = L.Plinth
-local plinth = rect(T.At.X - T.Size.X / 2, T.At.X + T.Size.X / 2, T.At.Z - T.Size.Z / 2, T.At.Z + T.Size.Z / 2)
-check(plinth[4] < L.Size.Porch, "тумба задевает крыльцо")
-check(plinth[1] > P.Door.Size.X / 2, "тумба закрывает ворота")
+-- тумба участка в осях музея, в сторону +x (у каждого участка своё plinth)
+local function plinthOf(plot)
+	local at = plot.plinth
+	return rect(at - T.Size.X / 2, at + T.Size.X / 2, T.Z - T.Size.Z / 2, T.Z + T.Size.Z / 2)
+end
+local covers: { [any]: boolean } = {} -- участок → каменный постамент статуи закрыт тумбой
+for i, plot in X3.Map.Plots do
+	local plinth = plinthOf(plot)
+	check(plinth[4] < L.Size.Porch, "тумба " .. i .. " задевает крыльцо")
+	check(plinth[1] > P.Door.Size.X / 2 + 8, "тумба " .. i .. " закрывает ворота")
+	covers[plot] = plinth[1] <= 57 - T.Stone
+end
 -- 2.4 — середина самого маленького персонажа над землёй: луч, начатый внутри тумбы, её не видит
-check(GameConfig.Carry.DropAbove + 2.4 > T.Size.Y + 1, "брошенный у тумбы монстр окажется внутри неё")
+check(
+	GameConfig.Carry.DropAbove + 2.4 > T.Size.Y + 1,
+	"брошенный у тумбы монстр окажется внутри неё"
+)
 local yard = X3.Map.Yard
 local field = rect(-yard.field.X - 6, -yard.field.X + 6, yard.field.Y - 6, yard.field.Y + 6)
-check(
-	not hit(plinth, field) and field[4] < L.Size.Porch,
-	"поле качалки у тумбы или на крыльце"
-)
+check(field[4] < L.Size.Porch, "поле качалки на крыльце")
+for i, plot in X3.Map.Plots do
+	check(not hit(plinthOf(plot), field), "поле качалки у тумбы " .. i)
+end
 for _, s in L.Statues do
 	check(s.top.Y < T.Size.Y, "постамент статуи выше тумбы")
 	local half = Vector3.new(15.75, 0, 9.975) -- низ каменного постамента статуи в общей модели ×3 (museum_b_kit.py)
 	local base = rect(s.top.X - half.X, s.top.X + half.X, s.top.Z - half.Z, s.top.Z + half.Z)
 	check(not hit(field, base), "поле качалки под статуей")
-	if s.top.X > 0 then
+	check(math.abs(math.abs(s.top.X) - 57) < EPS and T.Stone == half.X, "постамент статуи не там")
+	for i, plot in if s.top.X > 0 then X3.Map.Plots else {} do
+		-- постамент статуи либо целиком в тумбе, либо целиком снаружи (музеи 2 и 4)
+		local plinth = plinthOf(plot)
+		local inside = base[1] >= plinth[1] and base[2] <= plinth[2] and base[3] >= plinth[3] and base[4] <= plinth[4]
 		check(
-			base[1] >= plinth[1] and base[2] <= plinth[2] and base[3] >= plinth[3] and base[4] <= plinth[4],
-			"постамент статуи торчит из тумбы"
+			if covers[plot] then inside else base[2] + 3 <= plinth[1],
+			"постамент статуи торчит из тумбы " .. i
 		)
 	end
 end
@@ -254,8 +270,8 @@ print(
 		longest,
 		T.Stand - longest / 2,
 		T.Stand + longest / 2,
-		plinth[3],
-		plinth[4]
+		T.Z - T.Size.Z / 2,
+		T.Z + T.Size.Z / 2
 	)
 )
 
@@ -267,13 +283,19 @@ local function world(index: number, r)
 end
 local plots = X3.Map.Plots
 local solids = {} -- { участок, имя, прямоугольник }
+local plinths, onPlinth = {}, {} -- { участок, прямоугольник }: тумбы и место самого большого Легендарного на них
 local roof = rect(-L.Roof.Outer, L.Roof.Outer, L.Roof.Front, L.Roof.BossBack)
 local safe = MapLayout.SafeZone
 for i, plot in plots do
 	check(math.abs(plot.side) == 1, "у участка " .. i .. " нет стороны тумбы")
 	local s = plot.side
 	table.insert(solids, { i, "крыша", world(i, roof) })
+	local plinth = plinthOf(plot)
 	table.insert(solids, { i, "тумба", world(i, rect(s * plinth[1], s * plinth[2], plinth[3], plinth[4])) })
+	-- самый большой Легендарный на тумбе: крупнее тумбы только вперёд
+	local x0, x1 = s * (plot.plinth - widest / 2), s * (plot.plinth + widest / 2)
+	table.insert(onPlinth, { i, world(i, rect(x0, x1, T.Stand - longest / 2, T.Stand + longest / 2)) })
+	table.insert(plinths, { i, world(i, rect(s * plinth[1], s * plinth[2], plinth[3], plinth[4])) })
 	local at = MapLayout.PlotYard(i)
 	check(
 		at.field.X * s < 0 and at.sign.X * s < 0,
@@ -324,6 +346,29 @@ for i, a in solids do
 		end
 	end
 end
+-- Соседние тумбы: между ними проходит игрок (не меньше 6), Легендарные друг в друга не входят
+local function gap(a, b): number
+	return math.max(a[1] - b[2], b[1] - a[2], a[3] - b[4], b[3] - a[4])
+end
+local nearest = math.huge
+for i = 1, #plinths do
+	for j = i + 1, #plinths do
+		local d = gap(plinths[i][2], plinths[j][2])
+		nearest = math.min(nearest, d)
+		local who = ("тумбы %d и %d"):format(plinths[i][1], plinths[j][1])
+		check(d >= 6 - EPS, ("%s: между ними %.1f"):format(who, d))
+		check(
+			gap(onPlinth[i][2], onPlinth[j][2]) > 0,
+			who .. ": Легендарные входят друг в друга"
+		)
+	end
+end
+print(
+	("  между ближними тумбами %.1f, самый широкий Легендарный %.1f"):format(
+		nearest,
+		widest
+	)
+)
 local seen = {}
 for _, index in X3.Map.Order do
 	check(index >= 1 and index <= #plots and not seen[index], "порядок участков")
@@ -435,7 +480,8 @@ for i, plot in plots do
 	local first = origin:PointToObjectSpace(built.roofSpots[21].CFrame.Position)
 	check(first.X * s > 0, "место 21 не со стороны тумбы" .. tag)
 
-	-- тумба: 67.5 × 7.5 × 88 в x 40.25…107.75 (в сторону side), z −106.3…−18.3
+	-- тумба: 67.5 × 7.5 × 88, x середины — plinth участка (в сторону side), z −106.3…−18.3
+	local px, covered = plot.plinth, covers[plot]
 	local list, byName, bricks = {}, {}, {}
 	for _, part in building:GetChildren() do
 		if string.find(part.Name, "^Plinth") then
@@ -451,13 +497,13 @@ for i, plot in plots do
 	local lo, hi = bounds(list, origin)
 	check(close(hi - lo, Vector3.new(67.5, 7.5, 88)), "размер тумбы " .. tostring(hi - lo) .. tag)
 	check(
-		close((lo + hi) / 2, Vector3.new(s * 74, 3.75, -62.3)) and math.abs(lo.Y) < EPS,
+		close((lo + hi) / 2, Vector3.new(s * px, 3.75, -62.3)) and math.abs(lo.Y) < EPS,
 		"место тумбы " .. tostring((lo + hi) / 2) .. tag
 	)
 	-- прежний каменный постамент статуи — внутри тела тумбы: до 0.45 от земли его закрывает нижний пояс
 	local body, band = byName.PlinthBody, byName.PlinthBase
 	local stoneX = { math.min(s * STONE.lo.X, s * STONE.hi.X), math.max(s * STONE.lo.X, s * STONE.hi.X) }
-	for _, part in { body, band } do
+	for _, part in if covered then { body, band } else {} do
 		local a, b = bounds({ part }, origin)
 		check(
 			a.X < stoneX[1] - 0.09 and b.X > stoneX[2] + 0.09 and a.Z < STONE.lo.Z - 0.09 and b.Z > STONE.hi.Z + 0.09,
@@ -511,54 +557,72 @@ for i, plot in plots do
 	)
 	check(onPlinth.AutoLocalize, "название не переводится" .. tag)
 
-	-- статуи: с этой стороны крыльца — на тумбе, другая — на своём постаменте
-	PartBuilder.BuildStatues(built.model, origin, built.side)
-	local function statue(kind: string)
-		local model = building:FindFirstChild("Statue" .. kind)
+	-- статуи: с этой стороны крыльца — на тумбе (постамент закрыт — та же самая, открыт — вторая такая же, а своя — на
+	-- постаменте), другая — на своём постаменте
+	PartBuilder.BuildStatues(built.model, origin, i)
+	local function statue(name: string)
+		local model = building:FindFirstChild(name)
 		return model, model:FindFirstChild("Part"):FindFirstChild("Part"), model:FindFirstChild("Outline")
 	end
-	local moved, stayed
+	-- какие статуи есть: { имя, вид, на тумбе ли }
+	local list3 = {}
 	for _, spec in L.Statues do
-		local onTop = spec.top.X * s > 0
-		local model, seen, outline = statue(spec.kind)
+		local here = spec.top.X * s > 0
+		if not (here and covered) then
+			table.insert(list3, { "Statue" .. spec.kind, spec, false })
+		end
+		if here then
+			table.insert(list3, { (if covered then "Statue" else "PlinthStatue") .. spec.kind, spec, true })
+		end
+	end
+	check(#list3 == (if covered then 2 else 3), "статуй у музея " .. #list3 .. tag)
+	local moved
+	for _, item in list3 do
+		local name, spec, onTop = item[1], item[2], item[3]
+		local model, seen, outline = statue(name)
 		local a, b = bounds({ seen }, origin)
-		local want = if onTop then Vector3.new(s * 74, 7.5, -66.3) else spec.top
+		local want = if onTop then Vector3.new(s * px, 7.5, -66.3) else spec.top
 		local limit = if onTop then T.Statue else spec
 		local size = b - a
-		check(close(Vector3.new((a.X + b.X) / 2, a.Y, (a.Z + b.Z) / 2), want), spec.kind .. " не там" .. tag)
+		check(close(Vector3.new((a.X + b.X) / 2, a.Y, (a.Z + b.Z) / 2), want), name .. " не там" .. tag)
 		check(
 			size.Z <= limit.length + EPS and size.X <= limit.width + EPS and size.Y <= limit.height + EPS,
-			spec.kind .. " больше предела" .. tag
+			name .. " больше предела" .. tag
 		)
 		check(
 			close(origin:VectorToObjectSpace(model:GetPivot().LookVector), PLAZA),
-			spec.kind .. " не к площади" .. tag
+			name .. " не к площади" .. tag
 		)
-		check(seen.Transparency == 0.25 and outline.Enabled, spec.kind .. " не видна" .. tag)
-		if onTop then
-			moved = spec.kind
-		else
-			stayed = spec.kind
+		check(seen.Transparency == 0.25 and outline.Enabled, name .. " не видна" .. tag)
+		moved = if onTop then name else moved
+	end
+	local count = 0
+	for _, child in building:GetChildren() do
+		if string.find(child.Name, "Statue") then
+			count += 1
 		end
 	end
-	check(moved ~= nil and stayed ~= nil, "на тумбе не одна статуя" .. tag)
-	local function shown(kind: string): boolean
-		local _, seen, outline = statue(kind)
-		return seen.Transparency == 0.25 and outline.Enabled
+	check(count == #list3 and moved ~= nil, "лишние статуи" .. tag)
+	-- видна ли статуя тумбы; остальные видны всегда
+	local function plinthShown(want: boolean, message: string)
+		for _, item in list3 do
+			local _, seen, outline = statue(item[1])
+			local shown = seen.Transparency == 0.25 and outline.Enabled
+			local hidden = seen.Transparency == 1 and not outline.Enabled
+			check(if item[3] and not want then hidden else shown, item[1] .. ": " .. message .. tag)
+		end
 	end
 	MuseumB.ShowPlinthStatue(building, false)
 	MuseumB.ShowPlinthStatue(building, false)
-	local _, seen, outline = statue(moved)
-	check(seen.Transparency == 1 and not outline.Enabled, "статуя тумбы не спряталась" .. tag)
-	check(shown(stayed), "спряталась вторая статуя" .. tag)
-	PartBuilder.BuildStatues(built.model, origin, built.side) -- поставлена заново — тоже спрятана
-	check(not shown(moved) and shown(stayed), "новая статуя видна под монстром" .. tag)
+	plinthShown(false, "под живым монстром")
+	PartBuilder.BuildStatues(built.model, origin, i) -- поставлена заново — тоже спрятана
+	plinthShown(false, "поставлена заново под монстром")
 	MuseumB.ShowPlinthStatue(building, true)
-	check(shown(moved) and shown(stayed), "статуя тумбы не вернулась" .. tag)
+	plinthShown(true, "монстр ушёл")
 
 	-- монстр на тумбе: низ на её верху, лицом к площади
-	local live = origin:ToObjectSpace(RoofSlots.Plinth(built.floorOrigin, 60, s))
-	check(close(live.Position, Vector3.new(s * 74, 37.5, -66.3)), "монстр не на тумбе" .. tag)
+	local live = origin:ToObjectSpace(RoofSlots.Plinth(built.floorOrigin, 60, i))
+	check(close(live.Position, Vector3.new(s * px, 37.5, -66.3)), "монстр не на тумбе" .. tag)
 	check(close(live.LookVector, PLAZA), "монстр на тумбе не к площади" .. tag)
 end
 check(turns[0] and turns[90] and turns[-90], "нет прямого или повёрнутого участка")
