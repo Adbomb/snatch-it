@@ -6,8 +6,9 @@
 -- и возвращает статую. Монстры и босс живые, как в игре (атрибут LifeSeed, тег RoofBoss), но не предметы:
 -- ни ItemUid, ни Slot у них нет, поэтому кража, доход и реестр их не видят. «MuseumFill <участок…|all> [off]» — то же для
 -- замера: все 20 мест музея, крыша и босс (виды по кругу). «RoofRaid host [@2] <вид…>» — тестовый хозяин на свободном участке
--- (@2 — на участке 2) с настоящими Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» —
--- игрок крадёт с его крыши теми же обработчиками, что подсказка «Украсть»; «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного.
+-- (@2 — на участке 2) с настоящими Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid guard Door:Entrance
+-- Trap:-42,48 …» — его защита (в подготовку); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же
+-- обработчиками, что подсказка «Украсть»; «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного.
 -- Таблица роста — scripts/lune/roof_heights.luau.
 -- Зависит от BossService, MuseumService, PlotService, RoofBossService, Util/ItemFactory, Util/PartBuilder,
 -- Shared/RoofSlots, Shared/MonsterSize, Config/MuseumSet, World/MapLayout.
@@ -170,8 +171,28 @@ function DevRoof.Raid(words: { string }): string
 		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
 		TheftService.Handlers.Complete(thief, plot, slot)
 		return if ItemRegistry.GetCarriedBy(thief) then "украдено" else "не вышло"
+	elseif action == "guard" and host then
+		-- защита хозяина теми же обработчиками, что окно «Защита» (только в подготовку): музей — 10-го уровня
+		local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
+		local DefenseService = require(Server.Services.DefenseService)
+		local plot, done = PlotService.GetPlotOf(host), {}
+		DataService.GetData(host).museumLevel = 10
+		PlotService.ShowLevel(plot, 10)
+		for index = 3, #words do
+			local kind, place = table.unpack(string.split(words[index], ":"))
+			if DefenseRules.IsType(kind) then
+				local x, z = string.match(place or "", "^(%-?[%d%.]+),(%-?[%d%.]+)$")
+				local spot: any = if x then Vector3.new(tonumber(x) :: number, 0, tonumber(z) :: number) else place
+				DefenseRules.Add(DataService.Defense(host).owned, kind, 10, 1)
+				DefenseService.Handlers.Action(host, "Install", kind, spot)
+				local installed = DefenseService.Handlers.Museum(host.UserId).installed[kind]
+				table.insert(done, kind .. (if installed then " стоит" else " — отказ"))
+				task.wait(0.4)
+			end
+		end
+		return table.concat(done, ", ") .. "; " .. table.concat(host:Notices(), "; ")
 	end
-	return "RoofRaid host | steal | off"
+	return "RoofRaid host | guard | steal | off"
 end
 
 -- Заполнить музей участка plot: по монстру на каждое из 20 мест (постамент — по редкости), крыша и босс.

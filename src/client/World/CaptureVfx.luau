@@ -86,7 +86,13 @@ local function layerEmitter(anchor: BasePart, spec: any, color: Color3, scale: n
 	if spec.layer == "Dust" then
 		e.Color = ColorSequence.new(Color3.fromRGB(236, 228, 212))
 		e.LightEmission = 0
-		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
+		e.Transparency = if spec.hold -- плотная пыль: эту долю жизни непрозрачна
+			then NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(spec.hold, 0),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			else NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
 		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.6), NumberSequenceKeypoint.new(1, size) })
 		e.Drag = 4
 		e.Acceleration = Vector3.new(0, 2, 0)

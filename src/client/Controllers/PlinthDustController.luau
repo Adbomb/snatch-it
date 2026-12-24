@@ -11,6 +11,7 @@ local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local CaptureVfx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CaptureVfx"))
 
 local SPREAD = 10 -- от середины места до точек пыли по x и z, стадов
+local LIFT = 4 -- точки пыли выше места: снизу, с площади, край тумбы и карниз крыши закрывали бы клубы
 local WHITE = Color3.new(1, 1, 1) -- цвет пыли — свой у слоя Dust
 
 local PlinthDustController = {}
@@ -25,7 +26,7 @@ local function puff(plot: Instance)
 		local at = RoofSlots.Place(RoofSlots.Slot(1), origin, 0, spec.side, index :: number, locked)
 		for _, x in { -SPREAD, SPREAD } do
 			for _, z in { -SPREAD, SPREAD } do
-				CaptureVfx.Event(workspace, "Plinth", (at * CFrame.new(x, 0, z)).Position, WHITE)
+				CaptureVfx.Event(workspace, "Plinth", (at * CFrame.new(x, LIFT, z)).Position, WHITE)
 			end
 		end
 	end

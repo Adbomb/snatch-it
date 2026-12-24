@@ -6,6 +6,8 @@
 -- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня;
 -- устройства прежних уровней остаются в запасе и показаны отдельной строкой внизу списка (сюда не ставятся).
 -- Вкладка «Взлом»: устройства взлома для музеев уровней 1–10, покупка днём. Всё проверяет сервер (DefenseAction).
+-- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — образец под этой точкой экрана (доли
+-- ширины и высоты), «ok» — «Поставить», nil — убрать.
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
 -- Shared/NumberFormat, Remotes, Config/GameConfig, Config/UITokens.
 
@@ -656,6 +658,23 @@ function DefenseController.Init()
 			updateGhost()
 		end
 	end)
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("DevPlace"):Connect(function()
+			local words = string.split(player:GetAttribute("DevPlace") or "", " ")
+			local x, y = tonumber(words[2]), tonumber(words[3])
+			if words[1] == "ok" then
+				confirmPlacing()
+			elseif x and y and T.Ghost[words[1]] then
+				if placing ~= words[1] then
+					startPlacing(words[1])
+				end
+				local view = workspace.CurrentCamera.ViewportSize
+				pointer = Vector2.new(view.X * x, view.Y * y) - GuiService:GetGuiInset()
+			else
+				stopPlacing()
+			end
+		end)
+	end
 end
 
 return DefenseController

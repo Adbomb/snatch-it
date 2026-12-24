@@ -678,7 +678,8 @@ function DevTools.Init()
 				end
 				return require(ServerScriptService.Server.Util.DevRoof).Run(words)
 			elseif command == "RoofRaid" then
-				-- кража с крыши D112 (только Studio): «RoofRaid host <вид…>» | «RoofRaid steal <userId> [номер]» | «RoofRaid off»
+				-- кража с крыши D112 (только Studio): «RoofRaid host [@участок] <вид…>» | «RoofRaid guard <вид:место…>» |
+				-- «RoofRaid steal <userId> [номер]» | «RoofRaid off»
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end

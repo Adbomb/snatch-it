@@ -74,7 +74,7 @@ CaptureVfx.Events = {
 	-- 5 музеев × 2 места × 4 точки × 3 = 120 частиц — не больше; на низкой графике нет
 	Plinth = {
 		layers = {
-			{ layer = "Dust", count = 3, size = 12, speed = 10, life = 1.2 },
+			{ layer = "Dust", count = 3, size = 18, speed = 16, life = 1.2, hold = 0.35 }, -- hold: доля жизни без прозрачности
 		},
 	},
 	Break = { -- босс вырвался, луч лопнул
