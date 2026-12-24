@@ -265,7 +265,7 @@ Catch.NeedLevel,You need a level {1} Catchaboom — buy one in the Shop,,,Нуж
 Defense.NeedLockpick,You need a lockpick for a level {1} museum,,,Нужно устройство взлома для музея уровня {1}
 ,Door broken — it stays open until morning,,,Дверь взломана — она открыта до конца ночи
 ,Someone broke your door!,,,Вашу дверь взломали!
-,Steel Door,,,Усиленная дверь
+,Steel Door,,,Стальная дверь
 ,Pick a spot on the floor,,,Выберите место на полу
 ,This device goes only on a marked spot,,,Это устройство ставится только на размеченное место
 Defense.Placed,Placed: {1},,,Установлено: {1}
@@ -273,10 +273,10 @@ Defense.Placed,Placed: {1},,,Установлено: {1}
 Defense.Bought,Bought: {1},,,Куплено: {1}
 Defense.BoughtLockpick,Bought a lockpick for a level {1} museum,,,Куплено устройство взлома для музея уровня {1}
 ,You can remove defenses only during Prep Time,,,Снимать защиту можно только в подготовку
-,Steel Door: you need a lockpick,,,Усиленная дверь: нужен взлом
+,Steel Door: you need a lockpick,,,Стальная дверь: нужен взлом
 Defense.TrapCaught,Snap Trap caught {1}!,,,Капкан поймал {1}!
 Defense.LaserAlarm,Alarm! Laser: {1} is in your museum,,,Тревога! Лазер: {1} в вашем музее
-,Steel Door: break it open first,,,Усиленная дверь: сначала взломайте её
+,Steel Door: break it open first,,,Стальная дверь: сначала взломайте её
 ,Your Robo-Guard got broken,,,Вашего робота-охранника сломали
 ,Robo-Guard broken,,,Робот-охранник сломан
 Gym.NotYoursTrain,This is {1}'s dumbbell — train on your own,,,Это гантель игрока {1} — качаться можно только на своей
@@ -457,6 +457,7 @@ Catch.MaxOfKind,You can't hold more than {1} of one kind,,,Больше {1} шт
 ,Robo-Guard,,,Робот-охранник
 ,Snap Trap,,,Капкан
 ,You can place defenses only during Prep Time,,,Ставить защиту можно только в подготовку к Судной ночи
+,You already have this device,,,Такое устройство у вас уже есть
 ,You already have this device — one of each kind,,,Такое устройство уже стоит — каждого вида только одно
 Defense.NoRoom,No room for more devices: {1} of {2},,,Больше устройств не поставить: {1} из {2}
 Defense.WrongLevel,This device is for another museum level — buy a new one for level {1},,,Это устройство куплено для музея другого уровня — на музей уровня {1} купите новое

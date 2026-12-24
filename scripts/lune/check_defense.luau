@@ -65,6 +65,14 @@ do
 	)
 	check(DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 99, 1) ~= nil, "не хватает монет")
 	check(
+		DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 1e9, 5, 1, true) == "You already have this device",
+		"вторая такая же ловушка продаётся"
+	)
+	check(
+		DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 1e9, 5, 1, false) == nil,
+		"другой вид при свободном месте не продаётся"
+	)
+	check(
 		DefenseRules.CanBuyDefense(cfg, "Bomb", "Preparation", 1e9, 1) ~= nil,
 		"неизвестное устройство"
 	)

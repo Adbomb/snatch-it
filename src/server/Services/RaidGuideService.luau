@@ -149,8 +149,9 @@ local function serve(player: any, dt: number)
 		send(s, nil)
 		return
 	end
-	if state.phase ~= "Preparation" then
+	if state.phase ~= "Preparation" and s.guiding then
 		s.guiding = false
+		send(s, nil) -- подготовка кончилась: «Buy a Steel Door!» и пульс щита убрать сразу, не дожидаясь строк ночи
 	end
 	local door = DefenseService.Door(player)
 	local kind = NewcomerRules.Pick(record, {

@@ -5337,6 +5337,17 @@ test(
 			data.coins = 1e5
 			serve(0)
 			check(hint().text == "Buy a Steel Door!" and hint().door == true, "нет «купи дверь»")
+			-- ночь началась, а двери нет: строка и пульс щита уходят в тот же такт, не дожидаясь строк ночи
+			TimeService.SkipTo("DoomNight", -1)
+			serve(0)
+			check(hint() == nil, "«Buy a Steel Door!» висит и ночью")
+			data.newcomer.night = nil
+			TimeService.SkipTo("Preparation", -3)
+			serve(0)
+			check(
+				hint().text == "Buy a Steel Door!",
+				"в подготовку подсказка не вернулась"
+			)
 			act("BuyDefense", "Door")
 			serve(0)
 			check(hint().text == "Put the Steel Door at the entrance!", "нет «поставь дверь»")
@@ -5359,6 +5370,14 @@ test(
 			B:MoveTo(plotOf(A).floorOrigin * Vector3.new(0, 3, -4))
 			DefenseService.Handlers.HackBegin(B, A, plotOf(A))
 			check(B:WasNotified(refusal), "взлом двери новичка не отклонён")
+			-- выбросило у двери: отмычка тут не поможет — та же строка, а не «you need a lockpick»
+			B:ClearSent()
+			B:MoveTo(plotOf(A).showcases[1].Position + Vector3.new(0, 0, -6))
+			DefenseService.Handlers.Tick()
+			check(
+				B:WasNotified(refusal) and not B:WasNotified("Steel Door: you need a lockpick"),
+				"у двери новичка советуют отмычку: " .. table.concat(B:Notices(), "; ")
+			)
 			DefenseService.Handlers.Museum(A.UserId).hacked = true -- двери как нет: крадут изнутри
 			B:ClearSent()
 			steal(B, A, 1, 0)
@@ -7591,18 +7610,27 @@ test(
 		local spot = SPOT.Trap
 		DataService.AddCoins(A, 1e9)
 		TimeService.SkipTo("Preparation", -5)
-		-- музей уровня 1: две ловушки по цене уровня 1, запас записан за уровнем 1
+		-- музей уровня 1: ловушка по цене уровня 1, запас записан за уровнем 1
 		local before = data.coins
-		for _ = 1, 2 do
-			settle()
-			DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
-		end
+		settle()
+		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
 		local defense = DataService.Defense(A)
 		check(
-			defense.owned.Trap.L1 == 2,
+			defense.owned.Trap.L1 == 1,
 			"покупка на уровне 1 не записана за уровнем 1"
 		)
-		check(data.coins == before - 2 * DefenseRules.Price(cfg, "Trap", 1), "цена — не уровня 1")
+		check(data.coins == before - DefenseRules.Price(cfg, "Trap", 1), "цена — не уровня 1")
+		-- вторая такая же не продаётся: она в запасе; монеты целы
+		A:ClearSent()
+		settle()
+		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
+		check(
+			defense.owned.Trap.L1 == 1
+				and data.coins == before - DefenseRules.Price(cfg, "Trap", 1)
+				and A:WasNotified("You already have this device"),
+			"продана вторая ловушка, хотя первая в запасе"
+		)
+		DefenseRules.Add(defense.owned, "Trap", 1, 1) -- две бывают только у прежних профилей
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Trap", spot)
 		check(
@@ -7665,7 +7693,16 @@ test(
 			"списано не из запаса уровня 2"
 		)
 		-- прежние ограничения действуют: каждого вида одно, не больше min(уровень, 5)
-		for _, kind in { "Trap", "Laser", "Door" } do
+		before = data.coins
+		A:ClearSent()
+		settle()
+		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
+		check(
+			defense.owned.Trap.L2 == nil and data.coins == before and A:WasNotified("You already have this device"),
+			"продана вторая ловушка, хотя первая стоит"
+		)
+		DefenseRules.Add(defense.owned, "Trap", 2, 1)
+		for _, kind in { "Laser", "Door" } do
 			settle()
 			DefenseService.Handlers.Action(A, "BuyDefense", kind)
 		end
@@ -7710,10 +7747,9 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "BuyDefense", "Trap") -- уровень 1
 		setMuseumLevel(A, 2)
-		for _ = 1, 2 do
-			settle()
-			DefenseService.Handlers.Action(A, "BuyDefense", "Trap") -- уровень 2
-		end
+		settle()
+		DefenseService.Handlers.Action(A, "BuyDefense", "Trap") -- уровень 2: ловушка уровня 1 не мешает
+		DefenseRules.Add(DataService.Defense(A).owned, "Trap", 2, 1)
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
@@ -8331,10 +8367,9 @@ do
 			DataService.AddCoins(A, 1e9)
 			-- подготовка на музее уровня 1: две ловушки, одна стоит
 			TimeService.SkipTo("Preparation", -5)
-			for _ = 1, 2 do
-				settle()
-				DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
-			end
+			settle()
+			DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
+			DefenseRules.Add(DataService.Defense(A).owned, "Trap", 1, 1)
 			settle()
 			DefenseService.Handlers.Action(A, "Install", "Trap", spot)
 			check(

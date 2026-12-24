@@ -169,7 +169,7 @@ local function newcomer(owner: any): boolean
 	)
 end
 
--- Усиленная дверь музея игрока (подсказки новичку, D119): закрыта ли, есть ли для неё место, запас и цена.
+-- Стальная дверь музея игрока (подсказки новичку, D119): закрыта ли, есть ли для неё место, запас и цена.
 function DefenseService.Door(player: any): { closed: boolean, room: boolean, stock: number, price: number? }
 	local m = museums[player.UserId]
 	local defense = DataService.Defense(player)
@@ -498,13 +498,17 @@ local function tryAction(player: any, action: any, a: any, b: any)
 		return
 	end
 	if action == "BuyDefense" then
+		local own = museumOf(player.UserId).installed
+		local have = DefenseRules.IsType(a)
+			and (own[a] ~= nil or DefenseRules.Stock(defense.owned, a, levelOf(player)) > 0)
 		local reason = DefenseRules.CanBuyDefense(
 			cfg,
 			a,
 			phase(),
 			data.coins,
 			levelOf(player),
-			countInstalled(museumOf(player.UserId))
+			countInstalled(museumOf(player.UserId)),
+			have
 		)
 		if reason then
 			Notify.Send(player, reason, "Stop")
@@ -617,7 +621,12 @@ local function tick()
 								* CFrame.Angles(0, math.pi, 0)
 						)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
-							Notify.Send(thief, "Steel Door: you need a lockpick", "Stop")
+							-- у защищённого новичка дверь и отмычкой не открыть (D119)
+							Notify.Send(
+								thief,
+								if newcomer(owner) then TheftLedger.Newcomer else "Steel Door: you need a lockpick",
+								"Stop"
+							)
 						end
 						m.last[thief] = nil -- перенос: путь от зала до улицы — не бег через лазер
 						continue -- выставлен наружу: остальные устройства его уже не видят

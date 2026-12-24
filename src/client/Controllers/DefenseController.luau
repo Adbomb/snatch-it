@@ -7,9 +7,10 @@
 -- устройства прежних уровней остаются в запасе и показаны отдельной строкой внизу списка (сюда не ставятся).
 -- Вкладка «Взлом»: устройства взлома для музеев уровней 1–10, покупка днём. Всё проверяет сервер (DefenseAction).
 -- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — образец под этой точкой экрана (доли
--- ширины и высоты), «ok» — «Поставить», nil — убрать.
--- D119 п. 5: усиленная дверь — первой строкой; не хватает монет — «Need $200», мест нет — «No room»; в подготовку сверху
--- «Works for one night». Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
+-- ширины и высоты), «ok» — «Поставить», «buy Door» — нажать «Buy» двери, nil — убрать.
+-- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», мест нет — «No room»; «Buy» гаснет сразу
+-- после нажатия и пока такое устройство стоит или лежит в запасе; в подготовку сверху — «Works for one night».
+-- Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
 -- Shared/NumberFormat, Remotes, Config/GameConfig, Config/UITokens.
 
@@ -41,6 +42,7 @@ local DefenseController = {}
 
 local state: any = { owned = {}, stale = {}, hacks = {}, installed = {}, level = 1, max = 1 }
 local tab = "Defense" -- "Defense" | "Hack"
+local buying: { [string]: number } = {} -- вид → когда нажали «Buy»: до ответа сервера (или BuyWait) кнопка погашена
 local gui: ScreenGui
 local builtFor = "" -- ключ экрана, под который собрано окно (measure)
 local win: any
@@ -171,6 +173,27 @@ local function affordable(coins: number): number
 	return n
 end
 
+local render: () -> ()
+
+-- «Buy»: кнопка гаснет сразу, до ответа сервера — быстрые нажатия не покупают второе такое же.
+local function buyDevice(kind: string)
+	if buying[kind] then
+		return
+	end
+	local at = os.clock()
+	buying[kind] = at
+	send("BuyDefense", kind)
+	render()
+	task.delay(T.BuyWait, function()
+		if buying[kind] == at then -- сервер отказал (ответ — только уведомление): снова можно нажать
+			buying[kind] = nil
+			if menu.IsOpen then
+				render()
+			end
+		end
+	end)
+end
+
 local function renderDefense(count: number)
 	local phase = currentPhase()
 	local prep = phase == "Preparation"
@@ -203,14 +226,17 @@ local function renderDefense(count: number)
 		-- «Купить» левее мест расстановки: у лазера их два, у остальных — одна кнопка
 		local buyX = if kind == "Laser" then -415 else -255
 		local rich = price ~= nil and coins >= price
-		local buyText = if prep and not room
-			then "No room"
+		local have = installed ~= nil or owned > 0 -- такое уже стоит или лежит в запасе: второе не продаётся
+		local buyText = if have
+			then "Buy"
+			elseif prep and not room then "No room"
 			elseif prep and price and not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price)))
 			else "Buy"
-		local buy = button(frame, buyText, "cash", buyX, prep and room and rich, function()
-			send("BuyDefense", kind)
+		local can = prep and room and rich and not have and not buying[kind]
+		local buy = button(frame, buyText, "cash", buyX, can, function()
+			buyDevice(kind)
 		end)
-		if guiding and kind == "Door" and prep and room and rich and owned == 0 then
+		if guiding and kind == "Door" and can then
 			pulse(buy)
 		end
 		if installed then
@@ -296,7 +322,7 @@ local function renderHack()
 	end
 end
 
-local function render()
+function render()
 	if not win then
 		return
 	end
@@ -676,6 +702,7 @@ function DefenseController.Init()
 	Remotes.Get(Remotes.Names.DefenseChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" then
 			state = payload
+			table.clear(buying)
 			if menu.IsOpen then
 				render()
 			end
@@ -730,6 +757,8 @@ function DefenseController.Init()
 			local x, y = tonumber(words[2]), tonumber(words[3])
 			if words[1] == "ok" then
 				confirmPlacing()
+			elseif words[1] == "buy" and DefenseRules.IsType(words[2]) then
+				buyDevice(words[2])
 			elseif x and y and T.Ghost[words[1]] then
 				if placing ~= words[1] then
 					startPlacing(words[1])
