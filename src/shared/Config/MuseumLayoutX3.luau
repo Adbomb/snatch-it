@@ -201,12 +201,17 @@ MuseumLayoutX3.Lights = {
 	Vault = B.Lights.Vault, -- хранилище прежнего размера
 	Lamp = { y = 27.9, range = 42, angle = 55, brightness = 0.4 },
 }
+-- Тёплые потолки и арки (владелец 2026-12-24): перекрытия и меш арок; пол, стены, колонны и площадки крыши прежние.
 MuseumLayoutX3.Colors = {
+	Slab = Color3.fromRGB(226, 185, 132),
 	Floor = Color3.fromRGB(181, 162, 131),
 	Porch = Color3.fromRGB(137, 113, 80),
 	Step = Color3.fromRGB(192, 178, 149),
 } :: { [string]: Color3 }
-MuseumLayoutX3.MeshColors = { Mosaic = Color3.fromRGB(209, 204, 191) } :: { [string]: Color3 }
+MuseumLayoutX3.MeshColors = {
+	Mosaic = Color3.fromRGB(209, 204, 191),
+	StoneArches = Color3.fromRGB(255, 226, 178),
+} :: { [string]: Color3 }
 MuseumLayoutX3.MeshScale = { Default = K, Lantern = 2, Planter = 2, Bench = 1 } :: { [string]: number }
 local function pedestal(rarity: string): Vector3
 	return V(K, MuseumLayoutX3.Pedestal[rarity][2] / B.Pedestal[rarity][2], K)
