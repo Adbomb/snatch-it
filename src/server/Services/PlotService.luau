@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Log = require(ServerScriptService.Server.Util.Log)
+local FarWalls = require(ServerScriptService.Server.World.FarWalls)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
 
@@ -89,6 +90,19 @@ function PlotService.BuildStatues()
 	for _, plot in plots do
 		PartBuilder.BuildStatues(plot.model, MapLayout.PlotCFrame(plot.index), plot.index)
 	end
+end
+
+-- Листы в задних стенах музеев для вида издалека (World/FarWalls, только у музея ×3); ждёт склейку. Возвращает, у
+-- скольких музеев он есть.
+function PlotService.BuildFarWalls(): number
+	local museums = {}
+	for index, plot in plots do
+		local building = plot.model:FindFirstChild("Building")
+		if building then
+			table.insert(museums, { building = building, origin = MapLayout.PlotCFrame(index) })
+		end
+	end
+	return FarWalls.Build(museums)
 end
 
 function PlotService.GetPlots(): { Plot }

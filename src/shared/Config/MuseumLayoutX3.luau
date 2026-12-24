@@ -169,6 +169,11 @@ table.insert(shell, b(stair.X0 - HALLWAY, F, stair.Z0, stair.X0, roof, WELL + HA
 table.insert(shell, b(stair.X1, F, stair.Z0, stair.X1 + HALLWAY, roof, WELL + HALLWAY, "Wall"))
 table.insert(shell, b(stair.X0, F, WELL, stair.X1, roof, WELL + HALLWAY, "Wall"))
 table.insert(shell, b(stair.X0 - HALLWAY, roof, stair.Z0, stair.X1 + HALLWAY, roof + HALLWAY, WELL + HALLWAY, "Wall"))
+-- Лист в толще задней стены (World/FarWalls, владелец 2026-12-24): на графике 1 Roblox не рисует деталь, до ближнего края
+-- которой дальше 520–560 стадов, — в арках далёких музеев вместо стены видно небо. Лист от Lo до Hi склеен с кубиком Cube в
+-- точке Corner — внутри пола у самого фасада: ближний край у них общий, и лист рисуется. По x уже стены на 0.1 с каждой
+-- стороны: совпадающих граней нет.
+MuseumLayoutX3.FarWall = { Lo = V(-103.4, 4.2, 180.8), Hi = V(103.4, 100.2, 181), Corner = V(102, 2, 4), Cube = 0.4 }
 MuseumLayoutX3.Shell = shell
 
 -- Места ×3. Зал новичка (D117 п. 10): первые места ближе к входу — 2 и 8, 3 и 9 меняются местами в зале, номера и

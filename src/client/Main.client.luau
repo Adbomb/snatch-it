@@ -50,4 +50,5 @@ require(Controllers:WaitForChild("ThrowFlightController")).Init() -- D75: чуж
 require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обучение новичка
 require(Controllers:WaitForChild("OwnerTestController")).Init() -- кнопка «Тест» владельца (только DEV-место)
 require(Controllers:WaitForChild("MuseumVisualController")).Init()
+require(Controllers:WaitForChild("FarWallController")).Init() -- D117: лист в задней стене музея ×3
 require(Controllers:WaitForChild("MuseumCameraController")).Init()

@@ -130,6 +130,18 @@ OwnerTestService.Init() -- тестовый режим владельца (то�
 mark("всё")
 Log.Debug("Main", "Старт, с от начала: " .. table.concat(marks, ", "))
 
+-- Листы в задних стенах музея ×3 — в фоне: игроки их не ждут, до них далёкие музеи видны как без листа.
+task.spawn(function()
+	local from = os.clock()
+	local count = PlotService.BuildFarWalls()
+	if count > 0 then
+		Log.Debug(
+			"Main",
+			("Листы задних стен: музеев %d, за %.2f с"):format(count, os.clock() - from)
+		)
+	end
+end)
+
 local partCount = ModelBuilder.CountParts(world)
 Log.Debug("Main", ("Карта: %d частей (бюджет %d)"):format(partCount, GameConfig.World.MaxParts))
 if partCount > GameConfig.World.MaxParts then

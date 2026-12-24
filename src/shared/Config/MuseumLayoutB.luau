@@ -33,6 +33,8 @@ export type Plinth = {
 	},
 	Statue: { length: number, width: number, height: number },
 }
+-- Лист в толще задней стены для вида издалека (World/FarWalls): углы листа, середина и сторона кубика у фасада.
+export type FarWall = { Lo: Vector3, Hi: Vector3, Corner: Vector3, Cube: number }
 export type Place = { slot: number, zone: string, center: Vector3, face: Vector3, unlock: number }
 
 local V = Vector3.new
@@ -100,6 +102,8 @@ MuseumLayoutB.Roof = {
 }
 -- Тумба Легендарного у входа (D117 п. 2–4) — только у музея ×3 (Config/MuseumLayoutX3); здесь её нет.
 MuseumLayoutB.Plinth = nil :: Plinth?
+-- Лист в задней стене для вида издалека — тоже только у музея ×3: у этого с полосы видно всё.
+MuseumLayoutB.FarWall = nil :: FarWall?
 -- Кража с крыши (D112, вариант «в», Services/RoofAccessService): спускная лестница над перилами балкона слева, если
 -- смотреть с площади. Опущена — от пола балкона (Foot) к переднему краю площадки босса (Head), наискосок, чтобы голова
 -- не задевала край крыла; поднята — лежит вдоль этого края над двором (RaisedX). Width — ширина, Guard — невидимые поручни.

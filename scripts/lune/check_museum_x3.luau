@@ -70,7 +70,7 @@ for key, value in B do
 	end
 end
 for key in L do
-	check(B[key] ~= nil or key == "Plinth", "раскладка: лишнее поле " .. key)
+	check(B[key] ~= nil or key == "Plinth" or key == "FarWall", "раскладка: лишнее поле " .. key)
 end
 
 -- Прямоугольники в осях музея: { x0, x1, z0, z1 }.
@@ -458,6 +458,18 @@ local GROUND = 0.1 -- верх земли
 check(math.abs(MapLayout.Heights.Ground - GROUND) < EPS, "верх земли не 0.1")
 local folder = roblox.Instance.new("Folder")
 local turns = {}
+do
+	local far = L.FarWall
+	local floor = false
+	for _, box in L.Shell do
+		local lo, hi = far.Corner - Vector3.one * far.Cube / 2, far.Corner + Vector3.one * far.Cube / 2
+		floor = floor
+			or box.role == "Floor"
+				and (lo.X > box.lo.X and lo.Y > box.lo.Y and lo.Z > box.lo.Z)
+				and (hi.X < box.hi.X and hi.Y < box.hi.Y and hi.Z < box.hi.Z)
+	end
+	check(floor and far.Corner.Z < 10, "кубик листа не внутри пола у фасада")
+end
 for i, plot in plots do
 	local origin, s, tag = MapLayout.PlotCFrame(i), plot.side, " (участок " .. i .. ")"
 	local built = PartBuilder.BuildPlot(i, origin, folder)
@@ -619,6 +631,19 @@ for i, plot in plots do
 	plinthShown(false, "поставлена заново под монстром")
 	MuseumB.ShowPlinthStatue(building, true)
 	plinthShown(true, "монстр ушёл")
+
+	-- лист для вида издалека (World/FarWalls) — целиком в толще задней стены этого музея
+	local rear = false
+	for _, part in building:GetChildren() do
+		if part.Name == "Wall" then
+			local a, b = bounds({ part }, origin)
+			local lo, hi = L.FarWall.Lo, L.FarWall.Hi
+			rear = rear
+				or (lo.X >= a.X + 0.09 and lo.Z >= a.Z + 0.09 and lo.Y >= a.Y - EPS)
+					and (hi.X <= b.X - 0.09 and hi.Z <= b.Z - 0.09 and hi.Y <= b.Y + EPS)
+		end
+	end
+	check(rear, "лист не внутри задней стены" .. tag)
 
 	-- монстр на тумбе: низ на её верху, лицом к площади
 	local live = origin:ToObjectSpace(RoofSlots.Plinth(built.floorOrigin, 60, i))
