@@ -3,7 +3,9 @@
 -- ставит DefenseService: дежурит — бирюзовый, сработал — красный, сломан — серый). Ловушка, капкан, робот-охранник,
 -- усиленная дверь, лазер. Начало координат — центр устройства на уровне пола зала (у лазера — середина луча на полу,
 -- луч вдоль X). Всё Plastic, кроме неона (подсветка, луч, глаз робота). Совпадающих граней нет: накладки выступают ≥ 0.1
--- или детали встык. Без загрузок в Roblox. Зависит от ModelBuilder.
+-- или детали встык. Размеры от набора музея передаёт DefenseService: ловушка и капкан — во сколько раз шире (высота не
+-- меняется), дверь — размер и вид (Layout.Plot.Door), лазер — длина, высота и толщина луча; робот один и тот же.
+-- Без загрузок в Roblox. Зависит от ModelBuilder.
 
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -14,6 +16,8 @@ local V = Vector3.new
 local hex = Color3.fromHex
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- ось цилиндра вертикально
 local ALONG_Z = CFrame.Angles(0, math.rad(90), 0)
+local PANEL_GAP = 0.1 -- полотно двери ниже проёма на столько
+local PROMPT_NEAR = 1 -- точка взлома ближе этого к середине полотна — подсказка на самом полотне
 
 local C = {
 	navy = hex("26345E"),
@@ -48,27 +52,27 @@ local function disc(radius: number, height: number, y: number, color: Color3, ex
 	return B(V(height, radius * 2, radius * 2), CFrame.new(0, y, 0) * UPRIGHT, color, props)
 end
 
--- Ловушка: плита с золотой рамкой, подсвеченная середина, золотые шипы.
-function Defense.Trap(): { ModelBuilder.Brick }
+-- Ловушка: плита с золотой рамкой, подсвеченная середина, шипы. k — во сколько раз шире (DefenseRules.ModelScale).
+function Defense.Trap(k: number): { ModelBuilder.Brick }
 	local bricks = {
-		B(V(2.6, 0.2, 2.6), V(0, 0.1, 0), C.navy),
-		B(V(2.2, 0.12, 2.2), V(0, 0.26, 0), C.gold),
-		B(V(1.6, 0.06, 1.6), V(0, 0.35, 0), C.red, NEON),
+		B(V(2.6 * k, 0.2, 2.6 * k), V(0, 0.1, 0), C.navy),
+		B(V(2.2 * k, 0.12, 2.2 * k), V(0, 0.26, 0), C.gold),
+		B(V(1.6 * k, 0.06, 1.6 * k), V(0, 0.35, 0), C.red, NEON),
 	}
 	for _, at in { V(-0.75, 0, -0.75), V(0.75, 0, -0.75), V(-0.75, 0, 0.75), V(0.75, 0, 0.75) } do
-		table.insert(bricks, B(V(0.3, 0.5, 0.3), at + V(0, 0.57, 0), C.white))
+		table.insert(bricks, B(V(0.3 * k, 0.5, 0.3 * k), at * k + V(0, 0.57, 0), C.white))
 	end
 	return bricks
 end
 
--- Капкан: круглое основание, две стальные челюсти, подсвеченное кольцо.
-function Defense.Snare(): { ModelBuilder.Brick }
+-- Капкан: круглое основание, две стальные челюсти, подсвеченное кольцо. k — как у ловушки.
+function Defense.Snare(k: number): { ModelBuilder.Brick }
 	return {
-		disc(1.0, 0.2, 0.1, C.navy),
-		disc(0.75, 0.06, 0.23, C.red, NEON),
-		B(V(1.7, 0.45, 0.24), V(0, 0.425, -0.72), C.steel),
-		B(V(1.7, 0.45, 0.24), V(0, 0.425, 0.72), C.steel),
-		disc(0.25, 0.3, 0.4, C.gold),
+		disc(1.0 * k, 0.2, 0.1, C.navy),
+		disc(0.75 * k, 0.06, 0.23, C.red, NEON),
+		B(V(1.7 * k, 0.45, 0.24 * k), V(0, 0.425, -0.72 * k), C.steel),
+		B(V(1.7 * k, 0.45, 0.24 * k), V(0, 0.425, 0.72 * k), C.steel),
+		disc(0.25 * k, 0.3, 0.4, C.gold),
 	}
 end
 
@@ -92,22 +96,31 @@ function Defense.Robot(): { ModelBuilder.Brick }
 	}
 end
 
--- Усиленная дверь в проёме входа (12 × 10): полотно с зазором 0.1 от откосов, золотые полосы, штурвал замка и лампа
--- выступают вперёд.
-function Defense.Door(size: Vector3): { ModelBuilder.Brick }
-	local w, h, d = size.X - 0.2, size.Y - 0.1, size.Z
+-- Усиленная дверь в проёме входа (door — Layout.Plot.Door): полотно с зазором 0.1 от откосов, золотые полосы, штурвал
+-- замка и лампа выступают вперёд; их размеры и высоты — door.Look.
+function Defense.Door(door: any): { ModelBuilder.Brick }
+	local size, look = door.Size, door.Look
+	local w, h, d = size.X - 0.2, size.Y - PANEL_GAP, size.Z
+	local wheel = CFrame.new(0, look.WheelY, 0) * ALONG_Z
 	return {
 		B(V(w, h, d), V(0, h / 2, 0), C.navy, { name = "Panel" }),
-		B(V(w, 0.5, d + 0.2), V(0, 1.2, 0), C.gold),
-		B(V(w, 0.5, d + 0.2), V(0, h - 1.2, 0), C.gold),
-		B(V(d + 0.4, 2.4, 2.4), CFrame.new(0, h / 2, 0) * ALONG_Z, C.gold, { shape = "Cylinder" }),
-		B(V(d + 0.6, 0.9, 0.9), CFrame.new(0, h / 2, 0) * ALONG_Z, C.steel, { shape = "Cylinder" }),
-		B(V(0.8, 0.5, d + 0.3), V(0, h - 0.4, 0), C.red, NEON),
+		B(V(w, look.Band, d + 0.2), V(0, look.LowY, 0), C.gold),
+		B(V(w, look.Band, d + 0.2), V(0, look.HighY, 0), C.gold),
+		B(V(d + 0.4, look.Wheel, look.Wheel), wheel, C.gold, { shape = "Cylinder" }),
+		B(V(d + 0.6, look.Hub, look.Hub), wheel, C.steel, { shape = "Cylinder" }),
+		B(V(look.Lamp.X, look.Lamp.Y, d + 0.3), V(0, look.LampY, 0), C.red, NEON),
 	}
 end
 
--- Лазер поперёк прохода: две стойки с золотыми колпаками и подсвеченными излучателями, луч на высоте y длиной length.
-function Defense.Laser(length: number, y: number): { ModelBuilder.Brick }
+-- Где на полотне «Panel» подсказка взлома: сдвиг от его середины до точки door.Hack; nil — середина и есть эта точка.
+function Defense.PromptOffset(door: any): Vector3?
+	local offset = door.Hack - V(0, (door.Size.Y - PANEL_GAP) / 2, door.At.Z)
+	return if offset.Magnitude > PROMPT_NEAR then offset else nil
+end
+
+-- Лазер поперёк прохода: две стойки с золотыми колпаками и подсвеченными излучателями, луч на высоте y длиной length и
+-- толщиной thick.
+function Defense.Laser(length: number, y: number, thick: number): { ModelBuilder.Brick }
 	local half = length / 2
 	local bricks = {}
 	for _, x in { -half, half } do
@@ -118,7 +131,7 @@ function Defense.Laser(length: number, y: number): { ModelBuilder.Brick }
 	table.insert(
 		bricks,
 		B(
-			V(length - 0.8, 0.16, 0.16),
+			V(length - 0.8, thick, thick),
 			V(0, y, 0),
 			C.red,
 			{ material = Enum.Material.Neon, name = "Beam", shadow = false }

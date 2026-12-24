@@ -620,7 +620,7 @@ UITokens.Defense = {
 	StaleMinText = 14, -- длинный список уровней сжимается не мельче этого
 	Button = Vector2.new(150, 52),
 	Bar = Vector2.new(560, 120), -- панель расстановки внизу экрана
-	Ghost = {
+	Ghost = { -- ширина ловушки и капкана — ещё × DefenseRules.ModelScale (как у модели)
 		Trap = Vector3.new(2.4, 0.6, 2.4),
 		Robot = Vector3.new(2.4, 5.8, 1.8),
 		Snare = Vector3.new(1.9, 0.6, 1.9),
@@ -628,6 +628,9 @@ UITokens.Defense = {
 	GhostOk = Color3.fromHex("5BEA72"),
 	GhostBad = Color3.fromHex("FF5A5A"),
 	GhostTransparency = 0.45,
+	-- Луч указателя до пола: длина (стадов); деталь, погашенную музейной камерой (LocalTransparencyModifier не меньше
+	-- Faded, камера ставит MuseumCamera.Fade), пропускает — не больше Skips раз (прежний музей — ни разу)
+	GhostRay = { Length = 300, Faded = 0.5, Skips = MuseumSet.Defense.GhostSkips },
 	SpotNames = { Entrance = "entrance", Gallery = "gallery" }, -- в строке «стоит: …»
 	SpotButtons = { Entrance = "Entrance", Gallery = "Gallery" }, -- на кнопках мест лазера
 	RobotBar = { -- полоска HP робота-охранника (BillboardGui, стады)

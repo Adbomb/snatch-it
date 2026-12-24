@@ -6,6 +6,7 @@
 -- Запас в профиле — owned = { вид → { "L<уровень покупки>" → количество } }, установленное — installed = { вид →
 -- { cycle, level } }; прежний формат (вид → количество, вид → круг) переводит Normalize: устройствам назначается
 -- сохранённый уровень музея игрока, ничего не удаляется.
+-- Ширина ловушки и капкана — под радиус срабатывания (ModelScale): модель и образец расстановки берут её отсюда.
 -- Причины отказа — английский текст или Loc.Msg (D105). Зависит от переданного конфига (GameConfig.Defense) и Loc.
 
 local Loc = require(script.Parent.Loc)
@@ -27,6 +28,16 @@ DefenseRules.Placement = { Trap = "Free", Robot = "Free", Snare = "Free", Door =
 
 function DefenseRules.IsType(value: any): boolean
 	return type(value) == "string" and DefenseRules.Names[value] ~= nil
+end
+
+-- Радиус срабатывания, под который нарисованы модель (World/Models/Defense) и образец (UITokens.Defense.Ghost).
+local DRAWN: { [string]: number } = { Trap = 2, Snare = 1.6 }
+
+-- Во сколько раз устройство шире нарисованного (по x и z; высота прежняя): ловушка и капкан — по радиусу
+-- срабатывания, остальные — как нарисованы.
+function DefenseRules.ModelScale(cfg: any, kind: string): number
+	local drawn = DRAWN[kind]
+	return if drawn then cfg[kind].Radius / drawn else 1
 end
 
 local function levelOf(level: any): number
@@ -426,6 +437,11 @@ function DefenseRules.ZoneHit(center: Vector3, radius: number, height: number, f
 	local y0 = from.Y + (to.Y - from.Y) * t0
 	local y1 = from.Y + (to.Y - from.Y) * t1
 	return y0 * y1 <= 0 or math.min(math.abs(y0), math.abs(y1)) < height
+end
+
+-- Робот достаёт вора: по полу не дальше Radius, корень — ниже Top над полом первого этажа (выше — лестница на крышу).
+function DefenseRules.InRobot(cfg: any, robot: Vector3, at: Vector3): boolean
+	return Vector3.new(at.X - robot.X, 0, at.Z - robot.Z).Magnitude <= cfg.Robot.Radius and at.Y < cfg.Robot.Top
 end
 
 -- Ближайшее расстояние по полу от устройства center до пути вора за такт (from → to); from = nil — до точки to.

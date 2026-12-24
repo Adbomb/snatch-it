@@ -1,7 +1,8 @@
 -- Раскладка музея ×3 (D115–D117, docs/MUSEUM_X3_PLAN.md): тот же музей Б «Двор» (Config/MuseumLayoutB), втрое больше. Поля —
 -- те же, что у MuseumLayoutB, оси те же; кто читает — Config/MuseumSet. Втрое — всё здание и места; прежнего, под
--- рост игрока, размера — хранилище со спуском и дверью, скамейки, сундук, бортик крыши, высота лазеров; своё — высота
--- постаментов, таблички, ступень главного пьедестала, лестница на крышу, свет и краски.
+-- рост игрока, размера — хранилище со спуском и дверью, скамейки, сундук, бортик крыши, высота лазеров, низкая стенка
+-- фасада; своё — высота постаментов, таблички, ступень главного пьедестала, лестница на крышу, свет и краски, место
+-- лазера «Вход», полосы и штурвал двери взлома, зоны защиты (под плиту ловушки 7.8).
 -- Зависит от Config/MuseumLayoutB.
 
 local B = require(script.Parent.MuseumLayoutB)
@@ -150,11 +151,16 @@ MuseumLayoutX3.Ramp = {
 }
 
 -- Корпус ×3; пол — вокруг нового колодца, ступень главного пьедестала — тремя, спуск в хранилище — в своём проходе.
+-- Низкие стенки фасада (z 0–3, x ±24…53.4) — прежней высоты: через них видны места 2 и 3 (D117, зал новичка).
+local LOW_WALL = 1.2
 local BALCONY = 0.6 -- толщина пола балкона
 local shell: { Box } = {}
 for _, box in B.Shell do
 	if box.role ~= "Floor" and box.role ~= "Step" then
 		local lo, hi = box.lo * K, box.hi * K
+		if box.role == "Wall" and box.hi.Y <= B.Size.Floor + LOW_WALL + 0.01 then
+			hi = V(hi.X, F + LOW_WALL, hi.Z)
+		end
 		if box.role == "Slab" and box.hi.Y < B.Size.Floor2 + 1 then
 			-- пол балкона — верх перекрытия, цвет прежний; тёплый — только потолок под ним
 			local seam = hi.Y - BALCONY
@@ -240,6 +246,11 @@ MuseumLayoutX3.Spots = points(B.Spots)
 MuseumLayoutX3.SpotTarget = B.SpotTarget * K
 MuseumLayoutX3.Lanterns = points(B.Lanterns)
 MuseumLayoutX3.Planters = points(B.Planters)
+-- Кадки у фасада (1 и 2) и на крыльце (5 и 6) — в стороне: не закрывают с точки «домой» места 2 и 3 (зал новичка)
+for i, x in { [1] = -49, [2] = 49, [5] = -30, [6] = 30 } do
+	local at = MuseumLayoutX3.Planters[i]
+	MuseumLayoutX3.Planters[i] = V(x, at.Y, at.Z)
+end
 MuseumLayoutX3.Benches = {}
 for i, bench in B.Benches do
 	MuseumLayoutX3.Benches[i] = { center = bench.center * K, face = bench.face }
@@ -266,13 +277,22 @@ local P = B.Plot
 local function moved(at: Vector3, y: number, z: number): Vector3
 	return V(at.X + VAULT.X, y, at.Z + z)
 end
--- Защита: зоны ×3, но нижняя из трёх ступеней главного пьедестала шире прежней — устройство (полуширина 1.3) её не касается.
+-- Защита: зоны ×3, но под самое широкое устройство — плиту ловушки 7.8: она не ложится ни на нижнюю из трёх ступеней
+-- главного пьедестала, ни на луч лазера «Галерея», ни на кадки, ни на постаменты 33.
+local DEVICE = 3.9 -- полуширина плиты
 local allowed, forbidden = times(P.Allowed), times(P.Forbidden)
-local clear = C.Step / 2 + (STEPS - 1) * RUN + 1.3
+local clear = C.Step / 2 + (STEPS - 1) * RUN + DEVICE
+local beam = P.Lasers.Gallery.z * K
 allowed[1][2], allowed[1][4] = -clear, C.Z + clear
 allowed[2][1], allowed[2][4] = clear, C.Z + clear
-allowed[3][3] = C.Z + clear
+allowed[3][3], allowed[3][4] = C.Z + clear, beam - DEVICE
+allowed[4][3] = beam + DEVICE
 forbidden[2] = { -clear, clear, C.Z - clear, C.Z + clear }
+local pot = 1.4 * MuseumLayoutX3.MeshScale.Planter + DEVICE -- 1.4 — полуширина обода кадки (меш Planter)
+for i, planter in { [5] = 3, [6] = 4 } do -- запретная зона → кадка за главным пьедесталом
+	local at = MuseumLayoutX3.Planters[planter]
+	forbidden[i] = { at.X - pot, at.X + pot, at.Z - pot, at.Z + pot }
+end
 MuseumLayoutX3.Plot = {
 	-- хранилище обычного размера: комната 66.2 × 22.2 × 11.8 под левой половиной заднего корпуса
 	Vault = {
@@ -297,10 +317,26 @@ MuseumLayoutX3.Plot = {
 		moved(P.VaultLights[3], P.VaultLights[3].Y, VAULT.Z),
 	},
 	Chest = { Center = P.Chest.Center * K, Face = P.Chest.Face },
-	Door = { Size = P.Door.Size * K, At = P.Door.At * K, Hack = V(0, 3, P.Door.At.Z * K) },
+	Door = {
+		Size = P.Door.Size * K,
+		At = P.Door.At * K,
+		Hack = V(0, 3, P.Door.At.Z * K),
+		-- штурвал и лампа — на уровне игрока, а не в середине ворот высотой 48
+		Look = {
+			Band = 1.5,
+			LowY = 3.6,
+			HighY = 44.3,
+			Wheel = 7.2,
+			Hub = 2.7,
+			WheelY = 8,
+			Lamp = Vector2.new(2.4, 1.5),
+			LampY = 13.3,
+		},
+	},
 	Lasers = { -- высота луча прежняя: перепрыгнуть можно так же
-		Entrance = { z = P.Lasers.Entrance.z * K, length = P.Lasers.Entrance.length * K, y = P.Lasers.Entrance.y },
-		Gallery = { z = P.Lasers.Gallery.z * K, length = P.Lasers.Gallery.length * K, y = P.Lasers.Gallery.y },
+		-- «Вход» — вплотную за столбами ворот (их задняя грань — z 4.2), иначе луч обходят за столбом
+		Entrance = { z = 5.8, length = P.Lasers.Entrance.length * K, y = P.Lasers.Entrance.y },
+		Gallery = { z = beam, length = P.Lasers.Gallery.length * K, y = P.Lasers.Gallery.y },
 	},
 	Inside = {
 		MinX = P.Inside.MinX * K,
@@ -312,7 +348,7 @@ MuseumLayoutX3.Plot = {
 	},
 	Allowed = allowed,
 	Forbidden = forbidden,
-	ShowcaseClear = times(P.ShowcaseClear),
+	ShowcaseClear = MuseumLayoutX3.Pedestal.Legendary[1] / 2 + DEVICE,
 }
 
 return MuseumLayoutX3

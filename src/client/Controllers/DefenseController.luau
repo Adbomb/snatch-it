@@ -1,8 +1,8 @@
 -- Окно «Защита» и расстановка (D37, D46; вид — Shared/StudUI, окно — по экрану, ниже кнопок Roblox). Вкладка «Защита»: пять устройств — цена для своего музея (доля
 -- цены взлома; у капкана цена не утверждена — купить нельзя), сколько куплено, что стоит; «Купить» и «Поставить» —
 -- только в подготовку. Ловушка, робот и капкан ставятся свободно: полупрозрачный образец следует за курсором или
--- касанием по полу своего зала, зелёный — можно, красный — нельзя с причиной (Shared/DefenseRules — те же правила, что
--- на сервере); «Поставить» на панели внизу или ЛКМ. Дверь — на вход, лазер — на одно из размеченных мест прохода.
+-- касанием по полу своего зала (сквозь детали, погашенные музейной камерой, указатель проходит), зелёный — можно,
+-- красный — нельзя с причиной (Shared/DefenseRules — те же правила, что на сервере); «Поставить» на панели внизу или ЛКМ. Дверь — на вход, лазер — на одно из размеченных мест прохода.
 -- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня;
 -- устройства прежних уровней остаются в запасе и показаны отдельной строкой внизу списка (сюда не ставятся).
 -- Вкладка «Взлом»: устройства взлома для музеев уровней 1–10, покупка днём. Всё проверяет сервер (DefenseAction).
@@ -344,6 +344,29 @@ local function localLists(plot: Model, origin: CFrame): ({ Vector3 }, Vector3, {
 	return showcases, chestLocal, others
 end
 
+-- Куда смотрит указатель: первая деталь на луче; погашенные музейной камерой луч проходит (не больше GhostRay.Skips) —
+-- сквозь них видно пол; невидимый бортик крыши (RoofAccess) ему тогда тоже не помеха.
+local function pointed(ray: Ray, plot: Model): RaycastResult?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { ghost :: Instance, player.Character :: Instance }
+	local roof = plot:FindFirstChild("RoofAccess")
+	if roof and T.GhostRay.Skips > 0 then
+		params:AddToFilter(roof)
+	end
+	local reach = ray.Direction * T.GhostRay.Length
+	local hit = workspace:Raycast(ray.Origin, reach, params)
+	for _ = 1, T.GhostRay.Skips do
+		local part = hit and hit.Instance
+		if not part or not part:IsA("BasePart") or part.LocalTransparencyModifier < T.GhostRay.Faded then
+			break
+		end
+		params:AddToFilter(part)
+		hit = workspace:Raycast(ray.Origin, reach, params)
+	end
+	return hit
+end
+
 local function updateGhost()
 	local kind = placing
 	local plot = myPlot()
@@ -365,10 +388,7 @@ local function updateGhost()
 		end
 		ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { ghost, player.Character :: Instance }
-	local hit = workspace:Raycast(ray.Origin, ray.Direction * 300, params)
+	local hit = pointed(ray, plot)
 	if not hit then
 		resetBar("Point at the floor of your hall")
 		return
@@ -406,7 +426,8 @@ startPlacing = function(kind: string)
 	part.CastShadow = false
 	part.Material = Enum.Material.SmoothPlastic
 	part.Transparency = T.GhostTransparency
-	part.Size = T.Ghost[kind]
+	local wide = DefenseRules.ModelScale(cfg, kind)
+	part.Size = T.Ghost[kind] * Vector3.new(wide, 1, wide)
 	part.Parent = workspace
 	ghost = part
 	resetBar("Point at the floor of your hall")

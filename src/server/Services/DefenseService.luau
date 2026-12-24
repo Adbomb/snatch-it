@@ -5,9 +5,10 @@
 -- одному. В Судную ночь раз в GameConfig.Defense.Tick сервер проверяет чужих (воров) у устройств: дверь не пускает в
 -- музей (зал и галереи) без взлома, ловушка — урон и замедление (вариант в конфиге), капкан — 10 с обездвижен
 -- (одноразовый), лазер — урон и тревога владельцу, робот — бьёт воров в радиусе, если видит их (стены здания
--- закрывают), его можно сломать ударами. Лазер, ловушка и капкан смотрят путь вора за такт с высотой
--- (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание 5 с, уроном не прерывается,
--- устройство расходуется, дверь открыта для всех до конца ночи. Устройство списывается при установке (из data.defense.owned)
+-- закрывают) и вор ниже Robot.Top, его можно сломать ударами. Лазер, ловушка и капкан смотрят путь вора за такт с
+-- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание 5 с, уроном не прерывается,
+-- подсказка — у точки Door.Hack, устройство расходуется, дверь открыта для всех до конца ночи. Устройство списывается
+-- при установке (из data.defense.owned)
 -- и записывается в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
 -- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся.
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
@@ -234,16 +235,16 @@ end
 local function buildDevice(plot: PlotService.Plot, kind: string, spot: any): (Model, Vector3)
 	local bricks, localCFrame, center
 	if kind == "Door" then
-		bricks = DefenseModels.Door(cfg.Door.Size)
+		bricks = DefenseModels.Door(cfg.Door)
 		center = Vector3.new(0, 0, cfg.Door.At.Z)
 		localCFrame = CFrame.new(center)
 	elseif kind == "Laser" then
 		local laser = cfg.Lasers[spot]
-		bricks = DefenseModels.Laser(laser.x1 - laser.x0, laser.y)
+		bricks = DefenseModels.Laser(laser.x1 - laser.x0, laser.y, cfg.Laser.Beam)
 		center = Vector3.new((laser.x0 + laser.x1) / 2, 0, laser.z)
 		localCFrame = CFrame.new(center)
 	else
-		bricks = (DefenseModels :: any)[kind]()
+		bricks = (DefenseModels :: any)[kind](DefenseRules.ModelScale(cfg, kind))
 		center = Vector3.new(spot.X, 0, spot.Z)
 		-- робот смотрит на вход (−Z участка)
 		localCFrame = CFrame.new(center)
@@ -363,7 +364,18 @@ local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)
 	if not panel or not panel:IsA("BasePart") then
 		return
 	end
-	local prompt = Prompts.Create(panel, "Hack", "Steel Door", cfg.HackDistance - 2)
+	-- у высокой двери точка взлома далеко от середины полотна: подсказка — в ней. Attachment, а не деталь: деталь после
+	-- взлома стала бы видимой
+	local holder: any = panel
+	local offset = DefenseModels.PromptOffset(cfg.Door)
+	if offset then
+		local point = Instance.new("Attachment")
+		point.Name = "HackPoint"
+		point.Position = offset
+		point.Parent = panel
+		holder = point
+	end
+	local prompt = Prompts.Create(holder, "Hack", "Steel Door", cfg.HackDistance - 2)
 	prompt.HoldDuration = cfg.HackSeconds
 	Prompts.BindHold(prompt, function(player)
 		hackBegin(player, owner, plot)
@@ -614,7 +626,7 @@ local function tick()
 						robot
 						and not robot.broken
 						and inside
-						and Vector3.new(at.X - robot.at.X, 0, at.Z - robot.at.Z).Magnitude <= cfg.Robot.Radius
+						and DefenseRules.InRobot(cfg, robot.at, at)
 						and robotSees(plot, robot.model:GetPivot().Position + Vector3.new(0, cfg.RobotAim, 0), root)
 					then
 						local now = os.clock()

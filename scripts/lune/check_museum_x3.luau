@@ -1,7 +1,8 @@
 --!nocheck
 -- Проверка набора музея ×3 (D115–D117, docs/MUSEUM_X3_PLAN.md) без Roblox Studio (Lune), до стройки: поля обоих наборов
 -- одинаковы; хранилище обычного размера — под полом, со свободным проходом от двери до комнаты; тумба у входа не
--- задевает крыльцо, статуи и поле качалки; пять повёрнутых участков, их тумбы, крыши и хранилища не пересекаются и стоят
+-- задевает крыльцо, статуи и поле качалки; низкая стенка фасада и кадки — как решено, проход свободен; зоны защиты держат
+-- плиту ловушки 7.8 подальше от ступеней, луча, мебели и постаментов; дверь взлома и лазер «Вход» — на своих местах; пять повёрнутых участков, их тумбы, крыши и хранилища не пересекаются и стоят
 -- на земле, место за полосой броска пустое; дальность «Украсть» — как в плане. Пять участков собираются кодом игры
 -- (Util/PartBuilder, World/Models/MuseumB): место крыши 21 — со стороны тумбы, тумба — ровно по размеру и месту, на
 -- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается. Старый набор сверяет
@@ -24,6 +25,9 @@ local GameConfig = Env.Require(Shared .. "Config.GameConfig")
 local Items = Env.Require(Shared .. "Config.Items")
 local MonsterSize = Env.Require(Shared .. "MonsterSize")
 local MapLayout = Env.Require("ServerScriptService.Server.World.MapLayout")
+local DefenseRules = Env.Require(Shared .. "DefenseRules")
+local DefenseModels = Env.Require("ServerScriptService.Server.World.Models.Defense")
+local FurnitureMeshes = table.clone(Env.Require("ServerScriptService.Server.World.MuseumBKit").Meshes)
 local L = MuseumSet.Layout
 
 local HEAD = 5.5 -- рост персонажа с запасом
@@ -227,24 +231,165 @@ local length = (ladder.Head - ladder.Foot).Magnitude
 check(math.abs(length - 63.6) < 0.1 and length / ladder.Treads < 2.5, ("лестница %.1f"):format(length))
 
 check(R.X1 + R.Side.Into > L.Size.InnerX, "щель между плитой пандуса и стеной")
--- нижняя ступень главного пьедестала (роль Step) не задевает зоны защиты; капкан и ловушка — полуширина 1.3
+
+print("Зал новичка (вариант А):")
+local lowWalls = 0
 for _, s in L.Shell do
-	if s.role == "Step" then
-		for i, zone in P.Allowed do
-			local wide = { zone[1] - 1.3 + EPS, zone[2] + 1.3 - EPS, zone[3] - 1.3 + EPS, zone[4] + 1.3 - EPS }
-			local step = { s.lo.X, s.hi.X, s.lo.Z, s.hi.Z }
-			local covered = P.Forbidden[2]
-			local blocked = covered[1] <= step[1] - 1.3 + EPS
-				and covered[2] >= step[2] + 1.3 - EPS
-				and covered[3] <= step[3] - 1.3 + EPS
-				and covered[4] >= step[4] + 1.3 - EPS
+	if s.role == "Wall" and s.lo.Z < EPS and s.hi.Z < 3 + EPS then
+		local x0, x1 = math.min(math.abs(s.lo.X), math.abs(s.hi.X)), math.max(math.abs(s.lo.X), math.abs(s.hi.X))
+		if math.abs(x0 - 24) < 1e-2 and math.abs(x1 - 53.4) < 1e-2 then
+			lowWalls += 1
 			check(
-				not hit(wide, step) or blocked,
-				("зона защиты %d заходит на ступень"):format(i)
+				math.abs(s.hi.Y - F - 1.2) < EPS and math.abs(s.lo.Y - F) < EPS,
+				"низкая стенка фасада не 1.2"
 			)
 		end
 	end
 end
+check(lowWalls == 2, "низких стенок фасада " .. lowWalls)
+for i, want in
+	{
+		[1] = Vector3.new(-49, F, 12.6),
+		[2] = Vector3.new(49, F, 12.6),
+		[5] = Vector3.new(-30, 2.1, -13.8),
+		[6] = Vector3.new(30, 2.1, -13.8),
+	}
+do
+	check((L.Planters[i] - want).Magnitude < 1e-2, "кадка " .. i .. " не там")
+end
+for i, at in L.Planters do
+	local old = B.Planters[i] * 3
+	check(i <= 2 or i == 5 or i == 6 or (at - old).Magnitude < EPS, "кадка " .. i .. " сдвинулась")
+	local h = FurnitureMeshes.Planter.size * L.MeshScale.Planter / 2
+	for _, s in L.Shell do
+		check(
+			at.X + h.X <= s.lo.X
+				or at.X - h.X >= s.hi.X
+				or at.Z + h.Z <= s.lo.Z
+				or at.Z - h.Z >= s.hi.Z
+				or s.hi.Y <= at.Y + EPS
+				or s.lo.Y >= at.Y + h.Y * 2,
+			"кадка " .. i .. " в детали " .. s.role
+		)
+	end
+end
+-- через стенку проходят: над ней — рост персонажа, до стенки и за ней — пол
+for wx = 26, 52, 2 do
+	for z = -3, 8, 0.5 do
+		local top = if z > 0 and z < 3 then F + 1.2 else F
+		check(
+			solid(wx, top + 0.05, top + HEAD, z) == nil,
+			("над стенкой фасада занято: x %g z %g"):format(wx, z)
+		)
+	end
+end
+
+print("Зоны защиты (плита ловушки 7.8):")
+local cfg = GameConfig.Defense
+local plate = DefenseModels.Trap(DefenseRules.ModelScale(cfg, "Trap"))[1].size
+check(math.abs(plate.X - 7.8) < EPS and math.abs(plate.Z - 7.8) < EPS, "плита ловушки не 7.8")
+local DEVICE = 3.9 -- полуширина плиты
+for name, want in
+	{
+		["зона 1"] = { P.Allowed[1], { -52.8, -35.9, 39, 104.9 } },
+		["зона 2"] = { P.Allowed[2], { 35.9, 52.8, 39, 104.9 } },
+		["зона 3"] = { P.Allowed[3], { -52.8, 52.8, 104.9, 107.1 } },
+		["зона 4"] = { P.Allowed[4], { -52.8, 52.8, 114.9, 129.6 } },
+		["ступень"] = { P.Forbidden[2], { -35.9, 35.9, 33.1, 104.9 } },
+	}
+do
+	for k = 1, 4 do
+		check(math.abs(want[1][k] - want[2][k]) < 1e-2, ("%s: %d-е число %g"):format(name, k, want[1][k]))
+	end
+end
+-- что плита не должна задеть: { имя, прямоугольник } на полу первого этажа
+local around = {}
+local function block(name: string, at, hx: number, hz: number)
+	table.insert(around, { name, rect(at.X - hx, at.X + hx, at.Z - hz, at.Z + hz) })
+end
+for _, s in L.Shell do
+	if s.role == "Step" then
+		table.insert(around, { "ступень", rect(s.lo.X, s.hi.X, s.lo.Z, s.hi.Z) })
+	end
+end
+for name, beam in cfg.Lasers do
+	table.insert(around, { "луч " .. name, rect(beam.x0, beam.x1, beam.z - EPS, beam.z + EPS) })
+end
+for _, bench in L.Benches do
+	local size = FurnitureMeshes.Bench.size * L.MeshScale.Bench / 2 -- вдоль x, на месте повёрнута лицом по x
+	block("скамейка", bench.center, size.Z, size.X)
+end
+for _, at in L.Planters do
+	block("кадка", at, 1.4 * L.MeshScale.Planter, 1.4 * L.MeshScale.Planter) -- обод; листва выше ловушки
+end
+block("сундук", P.Chest.Center, GameConfig.Museum.ChestSize.Z / 2, GameConfig.Museum.ChestSize.X / 2)
+local centers = {}
+for _, place in L.Places do
+	table.insert(centers, place.center)
+	if place.center.Y < L.Size.Floor2 then
+		local half = if place.zone == "Center" then L.Central.Width / 2 else L.Pedestal.Legendary[1] / 2
+		block("постамент " .. place.slot, place.center, half, half)
+	end
+end
+local spots, free = 0, {}
+local bad: string? = nil -- первое место, где плита что-то задевает
+local function trySpot(zone: number, px: number, pz: number)
+	if DefenseRules.CheckFreeSpot(cfg, Vector3.new(px, 0, pz), centers, P.Chest.Center, {}) then
+		return
+	end
+	spots += 1
+	free[zone] = (free[zone] or 0) + 1
+	local device = rect(px - DEVICE, px + DEVICE, pz - DEVICE, pz + DEVICE)
+	for _, thing in around do
+		if not bad and hit(device, thing[2]) then
+			bad = ("ловушка на x %g z %g задевает: %s"):format(px, pz, thing[1])
+		end
+	end
+end
+for i, zone in P.Allowed do
+	for px = zone[1], zone[2] + EPS, 0.3 do
+		for pz = zone[3], zone[4] + EPS, 0.1 do
+			trySpot(i, px, pz)
+		end
+		trySpot(i, px, zone[4])
+	end
+end
+check(bad == nil, tostring(bad))
+for i = 1, #P.Allowed do
+	check((free[i] or 0) > 0, "в зоне " .. i .. " некуда поставить ловушку")
+end
+check(cfg.Hall.DeviceGap >= DEVICE * 2 * math.sqrt(2), "две плиты 7.8 касаются")
+print(("  проверено мест ловушки: %d"):format(spots))
+
+print("Дверь взлома и лазер:")
+local entrance = cfg.Lasers.Entrance
+check(
+	entrance.z == 5.8 and entrance.y == 2.4 and entrance.x1 == 18,
+	"лазер «Вход» не там: z " .. entrance.z
+)
+check(cfg.Lasers.Gallery.z == 111 and cfg.Lasers.Gallery.y == 2.4, "лазер «Галерея» не там")
+local door = DefenseModels.Door(cfg.Door)
+for i, want in
+	{
+		{ "полотно", Vector3.new(35.8, 47.9, 1.8), 23.95 },
+		{ "нижняя полоса", Vector3.new(35.8, 1.5, 2), 3.6 },
+		{ "верхняя полоса", Vector3.new(35.8, 1.5, 2), 44.3 },
+		{ "штурвал", Vector3.new(2.2, 7.2, 7.2), 8 },
+		{ "ступица", Vector3.new(2.4, 2.7, 2.7), 8 },
+		{ "лампа", Vector3.new(2.4, 1.5, 2.1), 13.3 },
+	}
+do
+	local part = door[i]
+	check(
+		(part.size - want[2]).Magnitude < EPS and (part.cframe.Position - Vector3.new(0, want[3], 0)).Magnitude < EPS,
+		("дверь, %s: %s на высоте %g"):format(want[1], tostring(part.size), part.cframe.Position.Y)
+	)
+end
+local offset = DefenseModels.PromptOffset(cfg.Door)
+check(
+	offset ~= nil and (offset - Vector3.new(0, -20.95, 0)).Magnitude < EPS,
+	"подсказка взлома не на высоте 3: " .. tostring(offset)
+)
 check(
 	GameConfig.Carry.DropForward >= GameConfig.MonsterSize.HandWidth / 2 + 1,
 	"брошенный монстр накрывает игрока"

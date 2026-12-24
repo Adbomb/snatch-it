@@ -2,7 +2,8 @@
 -- Проверка защиты музея и взлома без Roblox Studio (D37, D46, Shared/DefenseRules): цены по уровню (доля цены взлома),
 -- капкан без цены не продаётся, когда покупать и ставить, лимит min(уровень, 5) и по одному виду, места на полу зала
 -- (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих координатах постаментов и сундука
--- (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до ночи (Settle).
+-- (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до ночи (Settle), подсказка двери
+-- достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего набора.
 -- Запуск из корня репозитория: lune run scripts/lune/check_defense.luau [Old | X3].
 
 local process = require("@lune/process")
@@ -14,6 +15,9 @@ local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local Layout = Env.Require("ReplicatedStorage.Shared.Config.MuseumSet").Layout
 local DefenseRules = Env.Require("ReplicatedStorage.Shared.DefenseRules")
+local DefenseModels = Env.Require("ServerScriptService.Server.World.Models.Defense")
+local FaceCheck = Env.Require("ServerScriptService.Server.World.FaceCheck")
+local UITokens = Env.Require("ReplicatedStorage.Shared.Config.UITokens")
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -288,6 +292,120 @@ do
 		"отметки об установке очищены"
 	)
 	check(cfg.Snare.Seconds == 10 and cfg.HackSeconds == 5, "капкан 10 с, взлом 5 с — D37")
+end
+
+print("Дверь: подсказка взлома:")
+do
+	local door = cfg.Door
+	local panel = DefenseModels.Door(door)[1]
+	check(panel.name == "Panel", "первая деталь двери — полотно")
+	local offset = DefenseModels.PromptOffset(door)
+	-- начало модели двери — на полу, z — Door.At.Z (DefenseService.buildDevice)
+	local at = Vector3.new(0, 0, door.At.Z) + panel.cframe.Position + (offset or Vector3.zero)
+	check(
+		(offset ~= nil) == (SET == "X3"),
+		"прежняя дверь — подсказка на самом полотне, у высокой — в точке взлома"
+	)
+	check(
+		(at - door.Hack).Magnitude <= 1,
+		("подсказка у точки Door.Hack: высота %.2f"):format(at.Y)
+	)
+	local far = (at - Vector3.new(0, 3, -4)).Magnitude
+	check(
+		far <= cfg.HackDistance - 2,
+		("от (0, 3, −4) до подсказки %.1f, видна с %g"):format(far, cfg.HackDistance - 2)
+	)
+	check(
+		cfg.HackDistance == (if SET == "X3" then 20 else 13),
+		"радиус взлома прежний: " .. cfg.HackDistance
+	)
+end
+
+print("Модели, образцы, луч и робот (" .. SET .. "):")
+do
+	local want = if SET == "X3"
+		then { trap = 7.8, spike = 2.25, snare = 6, jaw = 2.16, ghostTrap = 7.2, ghostSnare = 5.7, beam = 0.4 }
+		else { trap = 2.6, spike = 0.75, snare = 2, jaw = 0.72, ghostTrap = 2.4, ghostSnare = 1.9, beam = 0.16 }
+	local function near(a: number, b: number): boolean
+		return math.abs(a - b) < 1e-4
+	end
+	local trap = DefenseModels.Trap(DefenseRules.ModelScale(cfg, "Trap"))
+	check(
+		near(trap[1].size.X, want.trap) and near(trap[1].size.Z, want.trap) and near(trap[1].size.Y, 0.2),
+		("ловушка: плита %.2f × %.2f × %.2f"):format(trap[1].size.X, trap[1].size.Y, trap[1].size.Z)
+	)
+	local spikes = 0
+	for i = 4, #trap do
+		local p = trap[i].cframe.Position
+		local own = near(math.abs(p.X), want.spike) and near(math.abs(p.Z), want.spike) and near(p.Y, 0.57)
+		spikes += if own then 1 else 0
+	end
+	check(#trap == 7 and spikes == 4, "четыре шипа — по углам, высота прежняя")
+	local snare = DefenseModels.Snare(DefenseRules.ModelScale(cfg, "Snare"))
+	-- ось цилиндра — X детали, она поставлена вертикально: высота в X, диаметр в Y и Z
+	check(
+		near(snare[1].size.X, 0.2)
+			and near(snare[1].size.Y, want.snare)
+			and near(snare[1].size.Z, want.snare)
+			and near(math.abs(snare[1].cframe.RightVector.Y), 1),
+		("капкан: диаметр %.2f, высота %.2f"):format(snare[1].size.Y, snare[1].size.X)
+	)
+	check(
+		near(snare[3].cframe.Position.Z, -want.jaw)
+			and near(snare[4].cframe.Position.Z, want.jaw)
+			and near(snare[3].cframe.Position.Y, 0.425)
+			and near(snare[3].size.Y, 0.45),
+		"челюсти капкана — на своих местах, высота прежняя"
+	)
+	check(
+		DefenseRules.ModelScale(cfg, "Robot") == 1 and DefenseRules.ModelScale(cfg, "Laser") == 1,
+		"робот не растёт"
+	)
+	for kind, width in { Trap = want.ghostTrap, Snare = want.ghostSnare } do
+		local size, k = UITokens.Defense.Ghost[kind], DefenseRules.ModelScale(cfg, kind)
+		check(
+			near(size.X * k, width) and near(size.Z * k, width) and near(size.Y, 0.6),
+			("образец %s: %.2f × %.2f"):format(kind, size.X * k, size.Y)
+		)
+	end
+	local lane = cfg.Lasers.Entrance
+	local laser = DefenseModels.Laser(lane.x1 - lane.x0, lane.y, cfg.Laser.Beam)
+	local beam = laser[#laser]
+	check(
+		beam.name == "Beam"
+			and near(beam.size.Y, want.beam)
+			and near(beam.size.Z, want.beam)
+			and near(beam.cframe.Position.Y, 2.4),
+		("луч толщиной %.2f на высоте %.1f"):format(beam.size.Y, beam.cframe.Position.Y)
+	)
+	-- робот на полу; вор в 3 стадах сбоку: у музея ×3 не выше 20 (лестница на крышу), у прежнего — без предела
+	local post = Vector3.new(0, 0, 40)
+	local function hits(y: number, x: number?): boolean
+		return DefenseRules.InRobot(cfg, post, Vector3.new(x or 3, y, 40))
+	end
+	check(
+		hits(3) and not hits(3, cfg.Robot.Radius + 0.1),
+		"робот бьёт на полу в своём радиусе"
+	)
+	check(
+		hits(19.9) and hits(20) == (SET == "Old") and hits(30) == (SET == "Old"),
+		"робот и высота вора: ×3 — ниже 20, прежний — любая"
+	)
+	local groups = {
+		{ name = "Trap", bricks = trap },
+		{ name = "Snare", bricks = snare },
+		{ name = "Door", bricks = DefenseModels.Door(cfg.Door) },
+		{ name = "Laser", bricks = laser },
+		{ name = "Robot", bricks = DefenseModels.Robot() },
+	}
+	for _, group in groups do
+		local twins, found = FaceCheck.Scan(Env.FakeRoot({ group }))
+		-- у двери — торцы двух полос вровень с торцами полотна: в щели 0.1 у откосов ворот их не видно (так и было)
+		check(
+			twins == (if group.name == "Door" then 4 else 0),
+			("%s: совпадающих граней %d %s"):format(group.name, twins, tostring((next(found)) or ""))
+		)
+	end
 end
 
 print("Защита привязана к уровню музея (D56):")
