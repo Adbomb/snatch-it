@@ -2,8 +2,9 @@
 -- только с занятыми руками), на касании — выше таймера (Shared/HudMath.ToCannon). Видна, когда перенос разрешён правилами
 -- Shared/ToCannonRules: день или подготовка, руки пустые, до полосы броска больше Throw.ToCannon.Far стадов, новичок уже
 -- поставил монстра; в пушке, полёте, показе, расстановке защиты и в паузу после переноса кнопки нет; нет её и ещё
--- Throw.ToCannon.HandsPause с после освобождения рук — иначе второй щелчок по «Drop» попадал бы в неё; окна меню прячут
--- её слой сами (StudMotion.Window). Нажатие — затемнение и просьба серверу (ThrowController.ToCannon); решает сервер.
+-- Throw.ToCannon.HandsPause с после освобождения рук и после расстановки защиты — иначе второй щелчок по «Drop», «Place»
+-- или «Cancel» попадал бы в неё; окна меню прячут её слой сами (StudMotion.Window). Нажатие — затемнение и просьба
+-- серверу (ThrowController.ToCannon); решает сервер.
 -- Состояние — по атрибутам: Phase, GuideStep, CarryingItemId, InCannon, InFlight, Catching, Snared, Knocked, CannonReadyAt.
 -- Зависит от ThrowController, Shared/ToCannonRules, HudMath, StudUI, Config (Throw, UITokens), UI/HudLayout.
 
@@ -26,13 +27,13 @@ local player = Players.LocalPlayer
 
 local ToCannonController = {}
 
-local heldAt: number? = nil -- когда в руках последний раз что-то было (os.clock)
+local heldAt: number? = nil -- когда в руках последний раз что-то было или ставилась защита (os.clock)
 local held = false -- было ли при прошлой проверке
 
--- Заняты ли руки; заодно отметка heldAt. Первая проверка с пустыми руками после занятых — тоже отметка: сигнал атрибута
--- может прийти позже кадра, а кнопка не должна мелькнуть.
+-- Заняты ли руки (ноша или расстановка защиты); заодно отметка heldAt. Первая проверка с пустыми руками после занятых —
+-- тоже отметка: сигнал атрибута может прийти позже кадра, а кнопка не должна мелькнуть.
 local function carrying(): boolean
-	local now = player:GetAttribute("CarryingItemId") ~= nil
+	local now = player:GetAttribute("CarryingItemId") ~= nil or player:GetAttribute("PlacingDefense") ~= nil
 	if now or held then
 		heldAt = os.clock()
 	end
@@ -108,10 +109,12 @@ function ToCannonController.Init()
 		refresh()
 	end)
 	-- ноша встаёт на то же место — убрать сразу; любая смена — руки были заняты (взял и бросил между проверками)
-	player:GetAttributeChangedSignal("CarryingItemId"):Connect(function()
-		heldAt = os.clock()
-		refresh()
-	end)
+	for _, name in { "CarryingItemId", "PlacingDefense" } do
+		player:GetAttributeChangedSignal(name):Connect(function()
+			heldAt = os.clock()
+			refresh()
+		end)
+	end
 	local elapsed = T.Refresh
 	RunService.Heartbeat:Connect(function(dt)
 		elapsed += dt
