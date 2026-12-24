@@ -152,7 +152,14 @@ function DevTools.Init()
 		folder:SetAttribute("TestReport", "идёт")
 		task.spawn(function()
 			local ok, report = pcall(function()
-				return require(ServerScriptService.Server.Tests.ServerTests).Run(if filter == "" then nil else filter)
+				local plots = {} -- атрибут TestPlots "5,2" — на каких участках (только этот запуск и следующие, пока он есть)
+				for index in string.gmatch(folder:GetAttribute("TestPlots") or "", "%d+") do
+					table.insert(plots, tonumber(index))
+				end
+				return require(ServerScriptService.Server.Tests.ServerTests).Run(
+					if filter == "" then nil else filter,
+					if #plots > 0 then plots else nil
+				)
 			end)
 			local text = if ok then report else "ошибка: " .. tostring(report)
 			folder:SetAttribute("TestReport", text)

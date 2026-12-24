@@ -53,6 +53,7 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MapLayout = require(Server.World.MapLayout)
 local Cannon = require(Server.World.Models.Cannon)
 local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
+local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local MuseumB = require(Server.World.Models.MuseumB)
 local FaceCheck = require(Server.World.FaceCheck)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
@@ -62,6 +63,36 @@ local TALL = if MuseumSet.Name == "X3"
 	then { Common = 4.5, Rare = 13.5, Epic = 31.5, Legendary = 67.5 }
 	else { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 }
 local EPIC_HAND = if MuseumSet.Name == "X3" then 13.5 else 6.5 -- Эпический и Легендарный в руках
+local X3 = MuseumSet.Name == "X3"
+local V3 = Vector3.new
+-- Решённые точки музея (D118) в осях участка: x, корень над полом первого этажа, z. Вписаны нарочно, как TALL. У музея ×3
+-- точки двора — прежние × 3 по x и z, хранилище обычного размера — свои; близкие расстояния (удар, робот) не множатся.
+local SPOT = if X3
+	then {
+		Trap = V3(-42, 0, 48), -- ловушка во дворе у пьедестала
+		TrapRight = V3(42, 0, 48),
+		Robot = V3(42, 0, 90),
+		Slot6 = V3(-66, 0, 105), -- на постаменте места 6
+		Forbidden = { V3(0, 0, 15), V3(0, 0, 60), V3(42, 0, 69), V3(-90, 0, 129), V3(-75, 0, 30) },
+		SideHall = V3(-75, 3, 60), -- боковой проход
+		VaultRoom = V3(-60, -13, 141),
+		VaultStair = V3(-90.8, 2, 140),
+		VaultDoor = V3(-90.8, 3, 131),
+		Yard = V3(0, 3, 115),
+	}
+	else {
+		Trap = V3(-14, 0, 16),
+		TrapRight = V3(14, 0, 16),
+		Robot = V3(14, 0, 30),
+		Slot6 = V3(-22, 0, 35),
+		-- на ковре, на ступени пьедестала, у скамейки, у двери хранилища, в боковом проходе
+		Forbidden = { V3(0, 0, 5), V3(0, 0, 20), V3(14, 0, 23), V3(-30, 0, 43), V3(-25, 0, 10) },
+		SideHall = V3(-25, 3, 20),
+		VaultRoom = V3(-8, -10, 50),
+		VaultStair = V3(-30.6, 4, 47),
+		VaultDoor = V3(-30.6, 3, 43),
+		Yard = V3(0, 3, 38),
+	}
 local ItemFactory = require(Server.Util.ItemFactory)
 local Prompts = require(Server.Util.Prompts)
 local TestPlayer = require(Server.Tests.TestPlayer)
@@ -829,9 +860,11 @@ test(
 		-- снаружи, за наружной стеной музея: до постамента в радиусе кражи, но не внутри и стена закрывает
 		local outside = plotA.floorOrigin:PointToWorldSpace(Vector3.new(side * (Layout.Size.HalfWidth + 0.8), 3, at.Z))
 		check(
-			(outside - showcase.Position).Magnitude
-				< GameConfig.Theft.Distance + GameConfig.Theft.ReachSlack + PartBuilder.Reach(showcase),
-			"точка снаружи не в радиусе кражи"
+			(
+				(outside - showcase.Position).Magnitude
+				< GameConfig.Theft.Distance + GameConfig.Theft.ReachSlack + PartBuilder.Reach(showcase)
+			) == not X3,
+			"точка снаружи: не та дальность до постамента"
 		)
 		B:MoveTo(outside)
 		TheftService.Handlers.Begin(B, plotA, SLOT)
@@ -839,8 +872,16 @@ test(
 			ItemRegistry.Get(uid).state == "Displayed",
 			"кража снаружи через стену началась"
 		)
-		check(B:WasNotified("only from inside the museum"), "нет причины «изнутри музея»")
-		-- внутри, но между вором и экспонатом стена со столкновениями — не видно
+		if X3 then -- стена и подход втрое шире: снаружи до постамента уже не дотянуться
+			check(
+				B:WasNotified("Too far"),
+				"нет причины «далеко»: " .. table.concat(B:Notices(), "; ")
+			)
+		else
+			check(B:WasNotified("only from inside the museum"), "нет причины «изнутри музея»")
+		end
+		-- внутри, но между вором и экспонатом стена со столкновениями — не видно (стена перед вором: он в 1.7 от края тумбы,
+		-- а середина пути до её центра у музея ×3 — уже внутри тумбы)
 		near(B, showcase)
 		local root = B.Character.PrimaryPart :: BasePart
 		local wall = Instance.new("Part")
@@ -848,7 +889,8 @@ test(
 		wall.Anchored = true
 		wall.CanCollide = true
 		wall.Size = Vector3.new(8, 8, 0.4)
-		wall.CFrame = CFrame.lookAt((root.Position + showcase.Position) / 2, showcase.Position)
+		local flat = (showcase.Position - root.Position) * Vector3.new(1, 0, 1)
+		wall.CFrame = CFrame.lookAlong(root.Position + flat.Unit * 0.85, flat)
 		wall.Parent = plotA.model:FindFirstChild("Building")
 		TheftService.Handlers.Begin(B, plotA, SLOT)
 		local blockedState = ItemRegistry.Get(uid).state
@@ -882,6 +924,28 @@ test(
 		TheftService.Handlers.Begin(B, plotA, SLOT)
 		check(ItemRegistry.Get(uid).state == "Displayed", "кража с " .. far .. " ст. началась")
 		check(B:WasNotified("Too far"), "нет причины «далеко»")
+		if not X3 then
+			return
+		end
+		-- музей ×3: из хранилища под постаментом места 4 (в радиусе, но не «внутри музея»)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		local under = displayOwn(ctx, A, 4, nil, "Epic")
+		local center = displayOwn(ctx, A, 1, nil, "Epic")
+		doomNight()
+		local function refused(when: string, slot: number, at: Vector3, reason: string)
+			rested(B)
+			settle()
+			B:ClearSent()
+			B:MoveTo(plotA.floorOrigin * at)
+			TheftService.Handlers.Begin(B, plotA, slot)
+			local item = if slot == 1 then center else under
+			check(ItemRegistry.Get(item).state == "Displayed", when .. ": кража началась")
+			check(B:WasNotified(reason), when .. ": не та причина: " .. table.concat(B:Notices(), "; "))
+		end
+		refused("из хранилища", 4, Vector3.new(-56.25, -13, 150), "only from inside the museum")
+		-- этажи разнесены на 52.2: с балкона до главного пьедестала во дворе не дотянуться
+		refused("с балкона", 1, Vector3.new(44.5, 55.2, 69), "Too far")
+		refused("над главным пьедесталом", 1, Vector3.new(0, 55.2, 69), "Too far")
 	end
 )
 
@@ -1225,40 +1289,44 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
 		check(museum.installed.Trap ~= nil, "ловушка не встала")
 		TimeService.SkipTo("DoomNight", -5)
 		PvpService.Handlers.Reset()
 		local origin = plotOf(A).floorOrigin
 		local fb = PvpService.Handlers.Fighter(B)
-		-- шаг вора по залу (оси участка; y — корень над полом, стоя 3) и такт защиты
-		local function stand(z: number, y: number?)
-			B.Character.PrimaryPart.CFrame = CFrame.new(origin * Vector3.new(-14, y or 3, z + 11)) -- ловушка у пьедестала
+		-- шаг вора по залу: off — вдоль зала от середины ловушки, y — корень над полом (стоя 3); и такт защиты
+		local function stand(off: number, y: number?)
+			B.Character.PrimaryPart.CFrame = CFrame.new(origin * (SPOT.Trap + Vector3.new(0, y or 3, off)))
 			DefenseService.Handlers.Tick()
 		end
-		MoveGuard.Teleport(B, CFrame.new(origin * Vector3.new(-14, 3, 5))) -- тестовый перенос в музей
-		DefenseService.Handlers.Tick()
-		MoveGuard.Teleport(B, CFrame.new(origin * Vector3.new(-14, 3, 27))) -- сервер перенёс через ловушку
-		DefenseService.Handlers.Tick()
+		local function carried(off: number) -- перенос сервером
+			MoveGuard.Teleport(B, CFrame.new(origin * (SPOT.Trap + Vector3.new(0, 3, off))))
+			DefenseService.Handlers.Tick()
+		end
+		carried(if X3 then -33 else -11) -- в музей
+		carried(if X3 then 33 else 11) -- через ловушку
 		check(
 			fb.hp == fb.maxHp,
 			"перенос сервером через ловушку засчитан как пробег"
 		)
-		-- разбег по 4 ст. за такт, прыжок: над ловушкой — 9 над полом, приземление за ней
-		stand(12)
-		stand(8)
-		stand(5, 9)
-		stand(1)
+		-- разбег, прыжок: над ловушкой — 9 над полом, приземление за ней (ловушка: радиус 2, у музея ×3 — 6)
+		for _, step in if X3 then { { 12 }, { 7.5 }, { 0, 9 }, { -7.5 } } else { { 7 }, { 3 }, { 0, 9 }, { -4 } } do
+			stand(step[1], step[2])
+		end
 		check(fb.hp == fb.maxHp, "прыжок над ловушкой засчитан как касание")
-		-- бег по полу через ловушку за один такт (8 ст.) — касание
-		stand(9)
+		-- бег по полу через ловушку за один такт — касание
+		stand(if X3 then 0 else 4)
 		check(fb.hp < fb.maxHp, "пробежал по полу через ловушку — не сработала")
 		-- телепорт клиента по полу через ловушку (дальше TrackStep, сервер не переносил) — касание
+		if X3 then
+			stand(7.5)
+		end
 		table.clear(museum.cooldowns)
 		fb.hp = fb.maxHp
 		task.wait(GameConfig.Defense.Tick + 0.4) -- последний перенос сервером уже не «за этот такт»
-		stand(-6)
+		stand(if X3 then -18 else -11)
 		check(fb.hp < fb.maxHp, "телепорт по полу через ловушку не замечен")
 	end
 )
@@ -1933,6 +2001,29 @@ test("PvP: у места появления и вне Судной ночи ур
 	check(fb.hp == fb.maxHp, "урон днём")
 end)
 
+test(
+	"D118 удар в Судную ночь достаёт на 7 стадов, у музея ×3 — на 9; дальше — нет",
+	function(A, B)
+		doomNight()
+		PvpService.Handlers.Reset()
+		local reach = if X3 then 9 else 7
+		local point = plotOf(A).floorOrigin * Vector3.new(0, 3, -40)
+		local fb = PvpService.Handlers.Fighter(B)
+		local function blow(distance: number): boolean -- попал ли удар; A смотрит на B
+			B:MoveTo(point)
+			A.Character.PrimaryPart.CFrame = CFrame.lookAt(point + Vector3.new(0, 0, distance), point)
+			MoveGuard.Mark(A)
+			MoveGuard.Mark(B)
+			task.wait(Battle.Player.AttackInterval + 0.05)
+			fb.hp = fb.maxHp
+			PvpService.Handlers.Attack(A)
+			return fb.hp < fb.maxHp
+		end
+		check(not blow(reach + 0.2), "удар достал дальше " .. reach)
+		check(blow(reach - 0.2), "удар не достал на " .. reach - 0.2)
+	end
+)
+
 -- Защита музея и взлом (D37, D46) ─────────────────────────────────────────────────────────────────────────────
 
 test(
@@ -1955,10 +2046,10 @@ test(
 		)
 		check(defenseStock(A, "Snare") == 0, "капкан без утверждённой цены продан")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-22, 0, 35)) -- у места 6 (музей Б)
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Slot6)
 		check(museum.installed.Trap == nil, "ловушку поставили на постамент")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		check(museum.installed.Trap ~= nil, "ловушка не встала во двор у пьедестала")
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Laser", "Gallery")
@@ -1992,7 +2083,7 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
 		check(museum.installed.Door and museum.installed.Trap, "дверь и ловушка не встали")
 		TimeService.SkipTo("DoomNight", -5)
@@ -2003,6 +2094,18 @@ test(
 		local inside = plotA.floorOrigin:PointToObjectSpace(B.Character.PrimaryPart.Position)
 		check(inside.Z < GameConfig.Defense.Door.At.Z, "закрытая дверь пустила вора в зал")
 		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		-- подсказка «Hack» видна отсюда: её точка не дальше MaxActivationDistance (D118 — у двери ×3 середина на высоте 24)
+		local prompt = museum.installed.Door.model:FindFirstChildWhichIsA("ProximityPrompt", true)
+		check(prompt ~= nil, "у двери нет подсказки «Hack»")
+		local holder = prompt.Parent
+		local away = (
+			(if holder:IsA("Attachment") then holder.WorldPosition else holder.Position)
+			- B.Character.PrimaryPart.Position
+		).Magnitude
+		check(
+			away <= prompt.MaxActivationDistance,
+			("до подсказки «Hack» %.1f, а видна с %.1f"):format(away, prompt.MaxActivationDistance)
+		)
 		DefenseService.Handlers.HackBegin(B, A, plotA)
 		task.wait(1)
 		DefenseService.Handlers.HackComplete(B, A, plotA)
@@ -2014,7 +2117,7 @@ test(
 			museum.hacked and (DataService.Defense(B).hacks.L2 or 0) == 0,
 			"взлом не открыл дверь или устройство не списано"
 		)
-		B:MoveTo(plotA.floorOrigin * Vector3.new(-14, 3, 16))
+		B:MoveTo(plotA.floorOrigin * (SPOT.Trap + Vector3.new(0, 3, 0)))
 		local fb = PvpService.Handlers.Fighter(B)
 		DefenseService.Handlers.Tick()
 		check(fb.hp < fb.maxHp, "ловушка не ударила вора")
@@ -2061,27 +2164,38 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "BuyDefense", "Robot")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Robot", Vector3.new(14, 0, 30)) -- двор за пьедесталом (музей Б)
+		DefenseService.Handlers.Action(A, "Install", "Robot", SPOT.Robot) -- двор за пьедесталом (музей Б)
 		local robot = DefenseService.Handlers.Museum(A.UserId).installed.Robot
 		check(robot ~= nil, "робот не встал")
 		TimeService.SkipTo("DoomNight", -5)
 		PvpService.Handlers.Reset()
 		local origin = plotOf(A).floorOrigin
-		local robotAt = origin * Vector3.new(14, 0, 30)
+		local robotAt = origin * SPOT.Robot
 		local function stand(player: any, spot: Vector3)
 			local at = origin * spot
 			player.Character.PrimaryPart.CFrame = CFrame.lookAt(at, Vector3.new(robotAt.X, at.Y, robotAt.Z))
 		end
-		stand(A, Vector3.new(14, 3, 23))
+		stand(A, SPOT.Robot + Vector3.new(0, 3, -7))
 		local fa = PvpService.Handlers.Fighter(A)
 		DefenseService.Handlers.Tick()
 		check(fa.hp == fa.maxHp, "робот ударил владельца")
 		stand(A, Vector3.new(10, 3, -8))
-		stand(B, Vector3.new(-8, 3, 36)) -- в музее, но дальше радиуса
+		stand(B, if X3 then Vector3.new(-24, 3, 108) else Vector3.new(-8, 3, 36)) -- в музее, но дальше радиуса
 		local fb = PvpService.Handlers.Fighter(B)
 		DefenseService.Handlers.Tick()
 		check(fb.hp == fb.maxHp, "робот ударил вора вне радиуса")
-		stand(B, Vector3.new(14, 3, 26.5)) -- в радиусе робота и на расстоянии удара
+		if X3 then -- выше 20 над полом (лестница на крышу) робот не достаёт, хотя радиус 20; чуть ниже — бьёт
+			robot.lastAttack = nil
+			stand(B, SPOT.Robot + Vector3.new(0, 20.5, -3.5))
+			DefenseService.Handlers.Tick()
+			check(fb.hp == fb.maxHp, "робот достал вора на высоте 20.5")
+			stand(B, SPOT.Robot + Vector3.new(0, 19.5, -3.5))
+			DefenseService.Handlers.Tick()
+			check(fb.hp < fb.maxHp, "робот не достал вора на высоте 19.5")
+			fb.hp = fb.maxHp
+			robot.lastAttack = nil
+		end
+		stand(B, SPOT.Robot + Vector3.new(0, 3, -3.5)) -- в радиусе робота и на расстоянии удара
 		DefenseService.Handlers.Tick()
 		check(fb.hp < fb.maxHp, "робот не ударил вора в радиусе")
 		robot.hp = 1 -- проверяется поломка, а не запас HP
@@ -2263,7 +2377,7 @@ test(
 		settle()
 		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		local defense = DataService.Defense(A)
 		local placed = defense.installed.Trap
 		check(defenseStock(A, "Trap") == 0, "установка не списала ловушку")
@@ -2278,7 +2392,7 @@ test(
 			"снятие не вернуло ловушку"
 		)
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		DefenseService.OnPlayerLeaving(A) -- вышел в подготовку
 		check(defenseStock(A, "Trap") == 1, "выход до ночи не вернул ловушку")
 		DataService.AddCoins(B, 1e6)
@@ -2853,12 +2967,12 @@ local function bossSlots()
 	return BossLootService.Handlers.Slots()
 end
 
--- Днём, чтобы забрать предмет: если сейчас ночь или до неё меньше полутора минут (бой не должен застать ночь),
--- перейти к началу дня (и вернуть часы после теста).
+-- Днём, чтобы забрать предмет: если сейчас ночь, замок экспонатов (подготовка, 10 с доставки) или до ночи меньше полутора
+-- минут (бой не должен застать ночь), перейти к дню — сразу после 10 с доставки: в них экспонаты под замком.
 local function ensureDay(): boolean
 	local state = TimeService.Current()
-	if GameTime.IsNight(state.phase) or state.endsAt - GameTime.Now() < 90 then
-		TimeService.SkipTo("Day", 0)
+	if GameTime.IsNight(state.phase) or GameTime.ExhibitLock(GameTime.Now()) or state.endsAt - GameTime.Now() < 90 then
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
 		task.wait(0.3)
 		return true
 	end
@@ -4878,7 +4992,11 @@ test(
 				if statue then
 					local cf, size = statue:GetBoundingBox()
 					local top = cf.Position.Y - 600 + size.Y / 2
-					check(top >= 5.5 and top <= 2.25 + 7.5, ("%s: верх %.2f"):format(name, top))
+					-- верх — решённый: 2.25 + 7.5, у музея ×3 — на тумбе 7.55 + 21 (D101, D117)
+					check(
+						top >= 5.5 and top <= (if X3 then 28.55 else 9.75) + 1e-3,
+						("%s: верх %.2f"):format(name, top)
+					)
 				end
 			end
 			local n = MuseumB.CountParts(m)
@@ -5635,7 +5753,8 @@ test(
 				"поставило к соседу, которого сервер только что перенёс"
 			)
 			toPlace("соседа перенесло давно")
-			-- брошенный монстр на месте: твёрдый; не твёрдый — не помеха
+			-- брошенный монстр на месте: у прежнего музея он твёрдый; у музея ×3 — нет, но место занято и под ним (D118):
+			-- полширины и пол-игрока (5 по x, 4 по z) вокруг его середины
 			B:MoveTo(beside.Position + Vector3.new(0, 0, GameConfig.Carry.DropForward))
 			local uid = carry(ctx, B)
 			CarryService.Drop(B)
@@ -5645,17 +5764,30 @@ test(
 				dropped.CanCollide == GameConfig.Carry.DropSolid and math.abs(dropped.Position.X - wantX) < 0.01,
 				"монстр не лежит на месте участка"
 			)
-			if GameConfig.Carry.DropSolid then
-				aside("на месте брошенный монстр")
-				check(
-					math.abs(root.Position.X - dropped.Position.X) >= (dropped.Size.X + cfg.Body.X) / 2,
-					("поставило в монстра: до середины %.1f"):format(
-						math.abs(root.Position.X - dropped.Position.X)
-					)
+			aside("на месте брошенный монстр")
+			check(
+				math.abs(root.Position.X - dropped.Position.X) >= (dropped.Size.X + 5) / 2,
+				("поставило в монстра: до середины %.1f"):format(
+					math.abs(root.Position.X - dropped.Position.X)
 				)
+			)
+			if X3 then
+				-- лежит дальше по z, чем полдлины и 2, — не мешает; чуть ближе — мешает
+				local reach = (dropped.Size.Z + 4) / 2
+				dropped.CFrame = CFrame.new(wantX, dropped.Position.Y, 20.6 + reach + 0.2)
+				toPlace("монстр рядом, но не на месте")
+				dropped.CFrame = CFrame.new(wantX, dropped.Position.Y, 20.6 + reach - 0.2)
+				aside("край монстра на месте")
+				-- поднял — уже не в состоянии «на карте»: место свободно
+				B:MoveTo(dropped.Position)
+				CarryService.Handlers.Pickup(B, uid)
+				check(ItemRegistry.Get(uid).state ~= "OnMap", "монстр не поднят")
+				B:MoveTo(Vector3.new(0, 500, -2000))
+				toPlace("монстра подняли")
+			else
 				dropped.CanCollide = false
+				toPlace("деталь на месте не твёрдая")
 			end
-			toPlace("деталь на месте не твёрдая")
 			dropped:Destroy()
 			-- занято всё — своё место, перенос всё равно есть
 			local wall = Instance.new("Part")
@@ -5939,8 +6071,16 @@ test(
 				carried and carried.part and carried.part.Transparency == 1 and seen == 0,
 				"капсула видна до конца показа"
 			)
+			check(
+				carried.part:GetAttribute("Veiled") == true,
+				"клиент не узнает о завесе — видны веки"
+			)
 			ThrowService.Handlers.Action(A, "Shown")
 			check(not ThrowService.Veiled(A), "завеса не снята по концу показа")
+			check(
+				carried.part:GetAttribute("Veiled") == nil,
+				"завеса осталась: монстр не оживёт"
+			)
 			check(A:WasNotified(text) and B:WasNotified(text), "босс не объявлен всем")
 			check(
 				#published == 1 and published[1].boss == 1 and published[1].name == A.Name,
@@ -6188,20 +6328,21 @@ test(
 )
 
 test(
-	"D104 ночь: в Судную ночь скорость — прежняя шкала 14 → 20, днём — 28 → 40; груз — те же множители, переход по фазе",
+	"D104 ночь: в Судную ночь скорость 14 → 20 (музей ×3 — 28 → 40), днём — 28 → 40; груз — те же множители, переход по фазе",
 	function(A)
 		local Speed = require(ReplicatedStorage.Shared.Speed)
 		local ok, err = pcall(function()
 			local night, day = GameConfig.NightSpeed, GameConfig.Progression.Speed
-			check(night.min == 14 and night.max == 20, "ночная шкала не 14 → 20")
+			local low, high = if X3 then 28 else 14, if X3 then 40 else 20 -- D104 п. 11, D116 п. 4
+			check(night.min == low and night.max == high, ("ночная шкала не %d → %d"):format(low, high))
 			check(day.min == 28 and day.max == 40, "дневная шкала не 28 → 40")
 			check(
-				Speed.Walk(0, nil, true) == 14 and Speed.Walk(day.cap, nil, true) == 20,
+				Speed.Walk(0, nil, true) == low and Speed.Walk(day.cap, nil, true) == high,
 				"ночь: края шкалы"
 			)
 			check(Speed.Walk(0) == 28 and Speed.Walk(day.cap) == 40, "день: края шкалы")
 			check(
-				math.abs(Speed.Walk(0, "Heavy", true) - 14 * GameConfig.Carry.WeightSpeed.Heavy) < 1e-9,
+				math.abs(Speed.Walk(0, "Heavy", true) - low * GameConfig.Carry.WeightSpeed.Heavy) < 1e-9,
 				"ночь: груз не тот же множитель"
 			)
 			local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
@@ -6325,7 +6466,7 @@ test(
 		VaultService.Handlers.ApplyGroup(A)
 		check(A.Character.HumanoidRootPart.CollisionGroup == ownA, "персонаж A не в своей группе")
 		-- чужой в хранилище A — к двери под пандусом; владелец остаётся
-		local inside = plotA.floorOrigin * CFrame.new(-8, Layout.Plot.Vault.Floor + 3, 50)
+		local inside = plotA.floorOrigin * CFrame.new(SPOT.VaultRoom)
 		B.Character.HumanoidRootPart.CFrame = inside
 		A.Character.HumanoidRootPart.CFrame = inside * CFrame.new(4, 0, 0)
 		check(VaultService.Handlers.Tick() >= 1, "чужого не выставили")
@@ -6336,7 +6477,7 @@ test(
 		local aAt = plotA.floorOrigin:PointToObjectSpace(A.Character.HumanoidRootPart.Position)
 		check(aAt.Y < 0, "владельца A выставили из своего хранилища")
 		-- на лестнице под пандусом за дверью — тоже
-		B.Character.HumanoidRootPart.CFrame = plotA.floorOrigin * CFrame.new(-30.6, 4, 47)
+		B.Character.HumanoidRootPart.CFrame = plotA.floorOrigin * CFrame.new(SPOT.VaultStair)
 		VaultService.Handlers.Tick()
 		bAt = plotA.floorOrigin:PointToObjectSpace(B.Character.HumanoidRootPart.Position)
 		check(bAt.Z < doorZ, "B остался на лестнице хранилища A")
@@ -6363,7 +6504,7 @@ test(
 )
 
 test(
-	"D112 крыша: босс ростом 25 (выше любого Легендарного) на своей площадке, лицом к площади, лапы на плите; все боссы ≥ 23",
+	"D112 крыша: босс ростом 25 (×3 — 75), выше любого Легендарного, на своей площадке, лицом к площади, лапы на плите",
 	function(A, _B, _ctx)
 		local plot = plotOf(A)
 		local record = DataService.Throw(A)
@@ -6390,8 +6531,10 @@ test(
 			local cf, size = boss:GetBoundingBox()
 			local lim = 1e-2
 			check(
-				math.abs(size.Y - B.Height) < 0.05 and size.X <= B.MaxWidth + lim and size.Z <= B.MaxDepth + lim,
-				("габарит %.2f × %.2f × %.2f: не рост 25 или шире места"):format(
+				math.abs(size.Y - (if X3 then 75 else 25)) < 0.05
+					and size.X <= B.MaxWidth + lim
+					and size.Z <= B.MaxDepth + lim,
+				("габарит %.2f × %.2f × %.2f: не рост крыши или шире места"):format(
 					size.X,
 					size.Y,
 					size.Z
@@ -6416,15 +6559,19 @@ test(
 				end
 			end
 			check(solid == 0, ("у босса на крыше %d твёрдых частей"):format(solid))
-			-- D112: любой босс выше любого Легендарного (22.5)
+			-- D112: любой босс выше любого Легендарного — на 0.5 и больше
 			for zone = 1, #GameConfig.Biomes do
 				local source = BossService.Preview(zone)
 				if source then
 					local _, full = source:GetBoundingBox()
 					local height = full.Y * RoofBossRules.Scale(full)
 					check(
-						height >= 23,
-						("босс биома %d на крыше %.1f — ниже 23"):format(zone, height)
+						height >= TALL.Legendary + 0.5,
+						("босс биома %d на крыше %.1f — ниже %.1f"):format(
+							zone,
+							height,
+							TALL.Legendary + 0.5
+						)
 					)
 				end
 			end
@@ -6460,18 +6607,23 @@ test(
 					return ("ступень %d: %s"):format(k, if hit then ("%.2f"):format(top) else "нет")
 				end
 			end
-			local floorHit =
-				workspace:Raycast(plot.floorOrigin * Vector3.new(0, -3, 50), Vector3.new(0, -30, 0), params)
+			-- середина комнаты: у пола потолка, на высоте 6 под полом двора; направления — в осях участка
+			local room = if X3 then Vector3.new(-60, -6, 141) else Vector3.new(0, -3, 50)
+			local floorHit = workspace:Raycast(plot.floorOrigin * room, Vector3.new(0, -30, 0), params)
 			local floorTop = floorHit and plot.floorOrigin:PointToObjectSpace(floorHit.Position).Y
 			if not floorHit or math.abs(floorTop - v.Floor) > 0.05 then
 				return "пол хранилища"
 			end
-			local wallHit = workspace:Raycast(plot.floorOrigin * Vector3.new(0, -6, 50), Vector3.new(40, 0, 0), params)
+			local wallHit = workspace:Raycast(
+				plot.floorOrigin * Vector3.new(room.X, -6, room.Z),
+				plot.floorOrigin:VectorToWorldSpace(Vector3.new(40, 0, 0)),
+				params
+			)
 			if not wallHit or not wallHit.Instance.CanCollide then
 				return "стена хранилища"
 			end
 			-- над хранилищем — пол двора (кроме колодца лестницы под пандусом)
-			local roofHit = workspace:Raycast(plot.floorOrigin * Vector3.new(0, -3, 50), Vector3.new(0, 30, 0), params)
+			local roofHit = workspace:Raycast(plot.floorOrigin * room, Vector3.new(0, 30, 0), params)
 			if not roofHit or not roofHit.Instance.CanCollide then
 				return "потолок хранилища"
 			end
@@ -6484,8 +6636,10 @@ test(
 
 test("D48: под хранилищем нет воды и песка (Terrain вырезан)", function(A, _B, _ctx)
 	local plot = plotOf(A)
-	local center = plot.floorOrigin * Vector3.new(0, Layout.Plot.Vault.Floor + 5, 50)
-	local region = Region3.new(center - Vector3.new(24, 4, 6), center + Vector3.new(24, 4, 6)):ExpandToGrid(4)
+	-- комната хранилища: у музея ×3 она −93.3…−27.1 по x, 130.4…152.6 по z; у повёрнутого участка x и z меняются
+	local center = plot.floorOrigin * (if X3 then Vector3.new(-60, -11, 141) else Vector3.new(0, -8, 50))
+	local half = plot.floorOrigin:VectorToWorldSpace(Vector3.new(24, 4, 6)):Abs()
+	local region = Region3.new(center - half, center + half):ExpandToGrid(4)
 	local materials, occupancy = workspace.Terrain:ReadVoxels(region, 4)
 	local wet = 0
 	for x = 1, materials.Size.X do
@@ -6513,15 +6667,7 @@ test(
 		end
 		local museum = DefenseService.Handlers.Museum(A.UserId)
 		-- на ковре, на ступени пьедестала, у скамейки, у двери хранилища, в боковом проходе — нельзя; во дворе — можно
-		for _, spot in
-			{
-				Vector3.new(0, 0, 5),
-				Vector3.new(0, 0, 20),
-				Vector3.new(14, 0, 23),
-				Vector3.new(-30, 0, 43),
-				Vector3.new(-25, 0, 10),
-			}
-		do
+		for _, spot in SPOT.Forbidden do
 			settle()
 			DefenseService.Handlers.Action(A, "Install", "Trap", spot)
 			check(
@@ -6530,13 +6676,13 @@ test(
 			)
 		end
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		check(museum.installed.Trap ~= nil, "ловушка не встала во двор у пьедестала")
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Laser", "Gallery")
 		check(museum.installed.Laser ~= nil, "лазер «Галерея» не встал")
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Robot", Vector3.new(14, 0, 30))
+		DefenseService.Handlers.Action(A, "Install", "Robot", SPOT.Robot)
 		check(museum.installed.Robot ~= nil, "робот не встал во двор")
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
@@ -6545,7 +6691,7 @@ test(
 		PvpService.Handlers.Reset()
 		local origin = plotOf(A).floorOrigin
 		-- закрытая дверь выставляет вора и из бокового прохода
-		B.Character.PrimaryPart.CFrame = origin * CFrame.new(-25, 3, 20)
+		B.Character.PrimaryPart.CFrame = origin * CFrame.new(SPOT.SideHall)
 		DefenseService.Handlers.Tick()
 		check(
 			origin:PointToObjectSpace(B.Character.PrimaryPart.Position).Z < GameConfig.Defense.Door.At.Z,
@@ -6559,15 +6705,15 @@ test(
 		wall.Anchored = true
 		wall.CanCollide = true
 		wall.Size = Vector3.new(10, 12, 0.6)
-		wall.CFrame = origin * CFrame.new(14, 5, 33)
+		wall.CFrame = origin * CFrame.new(SPOT.Robot + Vector3.new(0, 5, 3))
 		wall.Parent = plotOf(A).model:FindFirstChild("Building")
-		B.Character.PrimaryPart.CFrame = origin * CFrame.new(14, 3, 36)
+		B.Character.PrimaryPart.CFrame = origin * CFrame.new(SPOT.Robot + Vector3.new(0, 3, 6))
 		museum.installed.Robot.lastAttack = nil
 		DefenseService.Handlers.Tick()
 		wall:Destroy()
 		check(fb.hp == fb.maxHp, "робот ударил вора через стену")
 		-- во дворе на виду: бьёт
-		B.Character.PrimaryPart.CFrame = origin * CFrame.new(14, 3, 25)
+		B.Character.PrimaryPart.CFrame = origin * CFrame.new(SPOT.Robot + Vector3.new(0, 3, -5))
 		museum.installed.Robot.lastAttack = nil
 		DefenseService.Handlers.Tick()
 		check(fb.hp < fb.maxHp, "робот не ударил вора во дворе")
@@ -6968,7 +7114,7 @@ test(
 		local cfg = GameConfig.Defense
 		local data = DataService.GetData(A)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
-		local spot = Vector3.new(-14, 0, 16)
+		local spot = SPOT.Trap
 		DataService.AddCoins(A, 1e9)
 		TimeService.SkipTo("Preparation", -5)
 		-- музей уровня 1: две ловушки по цене уровня 1, запас записан за уровнем 1
@@ -7051,7 +7197,7 @@ test(
 		end
 		A:ClearSent()
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.TrapRight)
 		check(
 			A:WasNotified("You already have this device") and defense.owned.Trap.L2 == 1,
 			"вторая ловушка встала"
@@ -7095,7 +7241,7 @@ test(
 			DefenseService.Handlers.Action(A, "BuyDefense", "Trap") -- уровень 2
 		end
 		settle()
-		DefenseService.Handlers.Action(A, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
 		check(museum.installed.Trap ~= nil, "ловушка уровня 2 не встала")
 		TimeService.SkipTo("DoomNight", -2)
@@ -7195,7 +7341,7 @@ test(
 		-- на музее уровня 3 мигрировавшие устройства ставятся; после повышения до 4 — уже нет
 		TimeService.SkipTo("Preparation", -5)
 		settle()
-		DefenseService.Handlers.Action(again, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(again, "Install", "Trap", SPOT.Trap)
 		local museum = DefenseService.Handlers.Museum(again.UserId)
 		check(
 			museum.installed.Trap ~= nil and defense.owned.Trap.L3 == 1,
@@ -7205,7 +7351,7 @@ test(
 		DefenseService.Handlers.Action(again, "Remove", "Trap")
 		setMuseumLevel(again, 4)
 		settle()
-		DefenseService.Handlers.Action(again, "Install", "Trap", Vector3.new(-14, 0, 16))
+		DefenseService.Handlers.Action(again, "Install", "Trap", SPOT.Trap)
 		check(
 			museum.installed.Trap == nil and DataService.Defense(again).owned.Trap.L3 == 2,
 			"ловушка уровня 3 встала на уровне 4"
@@ -7707,7 +7853,7 @@ do
 			local cfg = GameConfig.Defense
 			local data = DataService.GetData(A)
 			local museum = DefenseService.Handlers.Museum(A.UserId)
-			local spot = Vector3.new(-14, 0, 16)
+			local spot = SPOT.Trap
 			DataService.AddCoins(A, 1e9)
 			-- подготовка на музее уровня 1: две ловушки, одна стоит
 			TimeService.SkipTo("Preparation", -5)
@@ -9198,8 +9344,8 @@ test(
 		local plot = plotOf(A)
 		local wall = plot.model:FindFirstChild("VaultBarrier") :: BasePart
 		check(math.abs(wall.Size.Y - 11.4) < 0.01, "барьер двери " .. wall.Size.Y)
-		local function stand(x: number, y: number, z: number)
-			A.Character.HumanoidRootPart.CFrame = plot.floorOrigin * CFrame.new(x, y, z)
+		local function stand(at: Vector3)
+			A.Character.HumanoidRootPart.CFrame = plot.floorOrigin * CFrame.new(at)
 		end
 		local function hold(kind: string, rarity: string): (string, BasePart)
 			local part = ItemFactory.Create(kind, rarity)
@@ -9217,7 +9363,7 @@ test(
 		-- новый Эпический, Легендарный и прежний монстр: двор → подход → хранилище → двор
 		for _, spec in { { ZONE_MONSTER, "Epic" }, { "Z8CloudWhale", "Legendary" }, { TEST_ITEM, "Common" } } do
 			local tag = spec[1]
-			stand(0, 3, 38)
+			stand(SPOT.Yard)
 			local uid, part = hold(spec[1], spec[2])
 			local full = part.Size
 			local parts = {}
@@ -9229,7 +9375,7 @@ test(
 			local small = MonsterSize.Scale(spec[1], spec[2], "Vault") / MonsterSize.Scale(spec[1], spec[2])
 			VaultService.Handlers.CarryTick()
 			check(CarryService.PlaceOf(A) == "Hand" and part.Size == full, tag .. ": уменьшен во дворе")
-			stand(-30.6, 3, 43)
+			stand(SPOT.VaultDoor)
 			VaultService.Handlers.CarryTick()
 			check(CarryService.PlaceOf(A) == "Vault", tag .. ": у двери не уменьшается")
 			if small < 0.9 then
@@ -9245,10 +9391,10 @@ test(
 			check(math.abs(above(part) - 2.8) < 0.05, ("%s: низ ноши %.2f"):format(tag, above(part)))
 			local top = part.Position.Y + part.Size.Y / 2 - plot.floorOrigin.Position.Y
 			check(top < 11.4, ("%s: верх ноши %.2f выше проёма"):format(tag, top))
-			stand(-8, -10, 50)
+			stand(SPOT.VaultRoom)
 			VaultService.Handlers.CarryTick()
 			check(CarryService.PlaceOf(A) == "Vault", tag .. ": в хранилище вырос")
-			stand(0, 3, 38)
+			stand(SPOT.Yard)
 			VaultService.Handlers.CarryTick()
 			task.wait(S.ChangeSeconds + 0.15)
 			check(
@@ -9262,8 +9408,25 @@ test(
 					tag .. ": деталь не вернулась: " .. d.Name
 				)
 			end
+			-- брошен, пока ещё растёт после выхода (0.25 с): на полу сразу в своём росте и дальше не меняется (D118)
+			stand(SPOT.VaultDoor)
+			VaultService.Handlers.CarryTick()
+			task.wait(S.ChangeSeconds + 0.15)
+			stand(SPOT.Yard)
+			VaultService.Handlers.CarryTick()
+			task.wait(S.ChangeSeconds / 2)
+			check(small > 0.9 or part.Size.Y < full.Y - 0.05, tag .. ": рост уже кончился")
+			CarryService.Drop(A)
+			check(
+				(part.Size - full).Magnitude < 0.02,
+				("%s: недоросший: %s"):format(tag, tostring(part.Size))
+			)
+			task.wait(S.ChangeSeconds + 0.1)
+			check((part.Size - full).Magnitude < 0.02, tag .. ": после броска размер меняется")
+			check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), tag .. ": снова не в руках")
+			CarryService.AttachCarried(A, uid)
 			-- брошен у двери маленьким — на полу сразу в своём росте
-			stand(-30.6, 3, 43)
+			stand(SPOT.VaultDoor)
 			VaultService.Handlers.CarryTick()
 			task.wait(S.ChangeSeconds + 0.15)
 			CarryService.Drop(A)
@@ -9274,7 +9437,7 @@ test(
 		end
 		-- маленьким от двери — на постамент: там свой рост
 		local uid = hold(ZONE_MONSTER, "Epic")
-		stand(-30.6, 3, 43)
+		stand(SPOT.VaultDoor)
 		VaultService.Handlers.CarryTick()
 		task.wait(S.ChangeSeconds + 0.15)
 		near(A, plot.showcases[2])
@@ -9285,8 +9448,8 @@ test(
 			"на постаменте не свой рост"
 		)
 		check(
-			VaultService.IsTight(Vector3.new(-30.6, 3, 43), false)
-				and not VaultService.IsTight(Vector3.new(0, 3, 43), false),
+			VaultService.IsTight(SPOT.VaultDoor, false)
+				and not VaultService.IsTight(Vector3.new(0, 3, SPOT.VaultDoor.Z), false),
 			"границы подхода к двери"
 		)
 	end
@@ -9567,11 +9730,11 @@ test(
 		check(at(stag, one), "олень не на крыше")
 		local part = ItemRegistry.Get(stag).part
 		local spot = plot.floorOrigin:ToObjectSpace(part.CFrame)
-		check(math.abs(part.Size.Y - 22.5) < 0.05, ("рост на крыше %.2f"):format(part.Size.Y))
-		check(
-			math.abs(spot.Y - part.Size.Y / 2 + Layout.Size.Floor - R.Top - R.Pad) < 0.05,
-			"низ не на плите крыши"
-		)
+		check(math.abs(part.Size.Y - TALL.Legendary) < 0.05, ("рост на крыше %.2f"):format(part.Size.Y))
+		-- место 21 днём: у прежнего музея — на плите крыши, у музея ×3 — на тумбе у входа высотой 7.5 (D118)
+		local top = if X3 then 7.5 else R.Top + R.Pad
+		local bottom = spot.Y - part.Size.Y / 2 + Layout.Size.Floor
+		check(math.abs(bottom - top) < 0.05, ("низ на высоте %.2f, а не %.2f"):format(bottom, top))
 		check(spot.LookVector.Z < -0.99, "смотрит не на площадь")
 		check(part.Parent == plot.roofExhibits, "деталь не в папке крыши")
 		local income = IncomeService.Of("Z7CloudStag", "Legendary")
@@ -9591,7 +9754,9 @@ test(
 		check(at(crab, two), "краб не на месте 2")
 		act("Rotate", stag)
 		check(
-			A:WasNotified("always face the square") and data.items[stag].rot == 90 and part.CFrame.LookVector.Z < -0.99,
+			A:WasNotified("always face the square")
+				and data.items[stag].rot == 90
+				and plot.floorOrigin:VectorToObjectSpace(part.CFrame.LookVector).Z < -0.99,
 			"на крыше повернулся"
 		)
 		act("Move", stag, four)
@@ -9739,6 +9904,15 @@ test(
 		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
 		local ramp = plot.model.RoofAccess.Ramp
 		check(RoofAccessService.IsDown() and ramp.CanCollide, "ночью лестница не опустилась")
+		-- вор на середине лестницы — на опоре, а не летит (MoveGuard видит её, D118); корень
+		-- настоящего игрока на этом наклоне — в 4.8 над плитой (замер в Play)
+		check(ramp.CanQuery, "опущенную лестницу не видит проверка полёта")
+		B:MoveTo((ramp.CFrame * CFrame.new(0, ramp.Size.Y / 2, 0)).Position + Vector3.new(0, 4.8, 0))
+		local gap = MoveGuard.Gap(B)
+		check(
+			gap ~= nil and gap < MoveGuard.HoverLimit(B),
+			"на лестнице — как в полёте: " .. tostring(gap)
+		)
 		onRoofAt(B, spot)
 		TheftService.Handlers.Begin(B, plot, slot)
 		check(
@@ -9777,7 +9951,7 @@ test(
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
 		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
 		check(
-			not RoofAccessService.IsDown() and not ramp.CanCollide,
+			not RoofAccessService.IsDown() and not ramp.CanCollide and not ramp.CanQuery,
 			"с утра лестница не поднялась"
 		)
 	end
@@ -9801,7 +9975,7 @@ test(
 				when .. ": деталь не на крыше"
 			)
 			check(
-				math.abs(part.Size.X - 22.5) < 0.1 or math.abs(part.Size.Y - 22.5) < 0.1,
+				math.abs(part.Size.X - TALL.Legendary) < 0.1 or math.abs(part.Size.Y - TALL.Legendary) < 0.1,
 				when .. ": рост не крыши"
 			)
 			check(spot:GetAttribute("Occupied") == true, when .. ": точка не занята")
@@ -9871,14 +10045,23 @@ test(
 		TheftService.Handlers.Begin(B, plot, slot)
 		refused("днём")
 		doomNight()
-		local place = Layout.Roof.Places[1]
+		-- высоты от земли, x — от оси музея; место 21 — со стороны тумбы участка (RoofSlots.Side), иначе отказ был бы просто
+		-- «далеко»
+		local side = RoofSlots.Side(plot.side)
+		local x, z = Layout.Roof.Places[1].X * side, Layout.Roof.Places[1].Z
+		local outer = (Layout.Roof.Outer + 2) * side
+		local roof, balcony = if X3 then 112.8 else 39, if X3 then 59.4 else 22
+		check(
+			MuseumSpace.OnRoof(plot, plot.floorOrigin * Vector3.new(x, roof - Layout.Size.Floor, z)),
+			"точка не на крыше"
+		)
 		for _, case in
 			{
-				{ "снаружи у стены", Layout.Roof.Outer + 2, 38, place.Z },
-				{ "снаружи на земле", Layout.Roof.Outer + 2, 3, place.Z },
-				{ "над двором", 14, 39, place.Z },
-				{ "с балкона под крышей", place.X, 22, place.Z },
-				{ "с другого крыла", -place.X, 39, place.Z },
+				{ "снаружи у стены", outer, roof, z },
+				{ "снаружи на земле", outer, 3, z },
+				{ "над двором", (if X3 then 46.6 else 14) * side, roof, z },
+				{ "с балкона под крышей", x, balcony, z },
+				{ "с другого крыла", -x, roof, z },
 			} :: { { any } }
 		do
 			at(case[2], case[3], case[4])
@@ -9896,7 +10079,7 @@ test(
 		-- начал на крыше, к концу удержания — снаружи
 		TheftService.Handlers.Begin(B, plot, slot)
 		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
-		at(Layout.Roof.Outer + 2, 38, place.Z)
+		at(outer, roof, z)
 		TheftService.Handlers.Complete(B, plot, slot)
 		refused("ушёл с крыши")
 		-- своё и пустое место
@@ -9908,6 +10091,187 @@ test(
 		TheftService.Handlers.Begin(B, plot, empty)
 		check(TheftService.Current(B) == nil, "кража с пустого места")
 		refused("пустое место")
+	end
+)
+
+test(
+	"D117 переезд места 21: днём на тумбе у входа, под замком на крыше; срыв кражи, снятие, перестановка, обмен, вход и выход; доход и профиль прежние",
+	function(A, B, ctx)
+		local uid, slot, spot = roofNight(A, ctx, "Z7CloudStag")
+		local plot = plotOf(A)
+		local building = plot.model.Building
+		local data = DataService.GetData(A)
+		local side = RoofSlots.Side(plot.side)
+		-- решённые места (D112, D117): x от оси музея, низ монстра от земли, z; у прежнего музея тумбы нет
+		local ROOF = if X3 then Vector3.new(82.95 * side, 109.8, 41.25) else Vector3.new(27.65 * side, 36.6, 13.75)
+		local DOOR = if X3 then Vector3.new(({ 74, -110, -62, 110, -74 })[plot.index], 7.5, -66.3) else ROOF
+		local ROOF_FAR, DOOR_FAR = if X3 then 90 else 30, if X3 then 180 else 30 -- «+X/sec» видна с
+		local function standsAt(item: string, want: Vector3): boolean
+			local part = ItemRegistry.Get(item).part
+			local at = plot.floorOrigin:PointToObjectSpace(part.Position)
+			local low = Vector3.new(at.X, at.Y - part.Size.Y / 2 + Layout.Size.Floor, at.Z)
+			return (low - want).Magnitude < 0.05
+		end
+		-- статуя на тумбе: видна ли; статуя крыльца (участки 2 и 4, где тумба дальше) стоит всегда
+		local function statue(): boolean?
+			local shown: boolean? = nil
+			for _, model in building:GetChildren() do
+				if string.find(model.Name, "Statue", 1, true) and model:IsA("Model") then
+					local visible = false
+					for _, d in model:GetDescendants() do
+						visible = visible or (d:IsA("BasePart") and d.Transparency < 1)
+					end
+					if model:GetAttribute("OnPlinth") then
+						shown = visible
+					else
+						check(visible, "статуя крыльца пропала: " .. model.Name)
+					end
+				end
+			end
+			return shown
+		end
+		local function statueIs(when: string, shown: boolean)
+			if X3 then
+				check(
+					statue() == shown,
+					when
+						.. (
+							if shown
+								then ": статуи на тумбе нет"
+								else ": статуя и монстр вместе"
+						)
+				)
+			else
+				check(statue() == nil, when .. ": у прежнего музея статуя на тумбе")
+			end
+		end
+		local HttpService = game:GetService("HttpService")
+		local income = IncomeService.TotalFor(A.UserId)
+		check(income > 0, "нет дохода")
+		local saved = HttpService:JSONEncode(data.items[uid])
+		local function expect(when: string, atDoor: boolean)
+			local entry = ItemRegistry.Get(uid)
+			check(entry.state == "Displayed" and entry.slot == slot, when .. ": не на месте 21")
+			check(standsAt(uid, if atDoor then DOOR else ROOF), when .. ": стоит не там")
+			check(
+				entry.part.Parent == plot.roofExhibits and countUid(uid) == 1,
+				when .. ": деталь не одна или не в папке"
+			)
+			check(
+				entry.part.IncomeLabel.MaxDistance == (if atDoor then DOOR_FAR else ROOF_FAR),
+				when .. ": дальность «+X/sec»"
+			)
+			check(IncomeService.TotalFor(A.UserId) == income, when .. ": доход другой")
+			check(
+				HttpService:JSONEncode(data.items[uid]) == saved,
+				when .. ": запись профиля изменилась"
+			)
+			statueIs(when, not atDoor)
+		end
+		expect("день", true)
+		TimeService.SkipTo("Preparation", -1)
+		expect("подготовка", false)
+		doomNight()
+		expect("ночь", false)
+		onRoofAt(B, spot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+		TheftService.Handlers.Complete(B, plot, slot)
+		check(ItemRegistry.Get(uid).state == "Stolen", "не украден: " .. table.concat(B:Notices(), "; "))
+		statueIs("у вора", true)
+		A:ClearSent()
+		TheftService.OnDefeated(B)
+		expect("срыв кражи ночью", false)
+		check(
+			A:WasNotified(Loc.Msg("Theft.BackOnRoof", Loc.Name(Items.Z7CloudStag.displayName))),
+			"нет «вернулся на крышу»"
+		)
+
+		-- замок снимается на 10-й секунде дня 1 без смены фазы: ждём, а не переводим часы
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace - 2))
+		check(
+			TimeService.Current().phase == "Day" and GameTime.ExhibitLock(GameTime.Now()) ~= nil,
+			"не 10 с доставки"
+		)
+		expect("10 с доставки", false)
+		local waited = os.clock()
+		while GameTime.ExhibitLock(GameTime.Now()) and os.clock() - waited < 6 do
+			task.wait()
+		end
+		task.wait(GameConfig.Time.TickSeconds + 0.1)
+		expect("замок снят", true)
+
+		-- снять, выставить, переставить, поменять, заменить
+		local function act(action: string, item: string, to: number?)
+			settle()
+			A:ClearSent()
+			InventoryService.Handlers.Action(A, action, item, to)
+		end
+		local function told(text: any, plain: any)
+			local want = if X3 then text else plain
+			check(A:WasNotified(want), "не то сообщение: " .. table.concat(A:Notices(), "; "))
+		end
+		local two = RoofSlots.Slot(2)
+		act("Remove", uid)
+		check(ItemRegistry.Get(uid).state == "Stored", "не снят")
+		statueIs("снят", true)
+		act("Display", uid, slot)
+		saved = HttpService:JSONEncode(data.items[uid])
+		expect("выставлен снова", true)
+		told("At the entrance: Cloud Stag (spot 1)", "On the roof: Cloud Stag (spot 1)")
+		act("Move", uid, two)
+		local WING = Vector3.new(-ROOF.X, ROOF.Y, ROOF.Z)
+		check(standsAt(uid, WING), "место 22: стоит не там")
+		statueIs("место 21 пустое", true)
+		act("Move", uid, slot)
+		expect("вернулся на место 21", true)
+		told("Moved to the entrance (spot 1)", "Moved to roof spot 1")
+		local crab = "plinth-crab"
+		DataService.AddItem(A, crab, {
+			id = "Z3BonsaiCrab",
+			mods = {},
+			place = "storage",
+			rot = 0,
+			acquiredAt = os.time(),
+			source = "map",
+			rarity = "Legendary",
+		})
+		ItemRegistry.Restore(crab, "Z3BonsaiCrab", A.UserId, "storage", nil, nil, "Legendary")
+		table.insert(ctx.items, crab)
+		act("Display", crab, two)
+		check(
+			standsAt(crab, WING) and standsAt(uid, DOOR),
+			"второй Легендарный сдвинул первого"
+		)
+		act("Move", crab, slot)
+		check(standsAt(crab, DOOR) and standsAt(uid, WING), "обмен: стоят не там")
+		told("Entrance spot 1 and roof spot 2 swapped monsters", "Roof spots 2 and 1 swapped monsters")
+		statueIs("обмен", false)
+		act("Remove", crab)
+		check(standsAt(uid, WING), "с места 22 перешёл сам")
+		statueIs("место 21 снова пустое", true)
+		act("Display", crab, slot)
+		act("Remove", uid)
+		act("Replace", uid, slot)
+		expect("замена", true)
+		check(ItemRegistry.Get(crab).state == "Stored", "заменённый не в инвентаре")
+		statueIs("замена", false)
+
+		-- вход хозяина днём и под замком, выход
+		MuseumService.UnloadMuseum(A)
+		check(#plot.roofExhibits:GetChildren() == 0, "после выхода остался монстр")
+		statueIs("хозяин вышел", true)
+		MuseumService.LoadMuseum(A)
+		expect("вход днём", true)
+		TimeService.SkipTo("Preparation", -1)
+		MuseumService.UnloadMuseum(A)
+		MuseumService.LoadMuseum(A)
+		expect("вход под замком", false)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		expect("новый день", true)
+		leave(A)
+		check(plot.owner == nil and #plot.roofExhibits:GetChildren() == 0, "участок не освободился")
+		statueIs("участок свободен", true)
 	end
 )
 
@@ -10166,9 +10530,24 @@ local ServerTests = {}
 
 -- Прогоняет все тесты по очереди: свежие игроки A и B на каждый, после — выход и уборка. Отчёт строкой.
 -- filter — часть имени: прогнать только подходящие тесты (долгие бои удобно запускать отдельно).
-function ServerTests.Run(filter: string?): string
+-- plots — какие участки игроки A и B занимают первыми, например { 5, 2 } (повёрнутый, тумба с другой стороны); занятый
+-- настоящим игроком пропускается. nil — обычный порядок.
+function ServerTests.Run(filter: string?, plots: { number }?): string
 	if not RunService:IsStudio() then
 		return "Серверные тесты запускаются только в Studio"
+	end
+	if plots then
+		local usual = MapLayout.PlotOrder
+		local order = table.clone(plots)
+		for _, index in usual do
+			if not table.find(order, index) then
+				table.insert(order, index)
+			end
+		end
+		MapLayout.PlotOrder = order
+		local ok, report = pcall(ServerTests.Run, filter)
+		MapLayout.PlotOrder = usual
+		return if ok then report else error(report, 0)
 	end
 	local lines, passed, total = {}, 0, 0
 	for _, case in tests do
