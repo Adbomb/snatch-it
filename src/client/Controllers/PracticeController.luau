@@ -3,11 +3,12 @@
 -- не шлёт серверу: монеты, предметы и защита не меняются, другие игроки ничего не видят.
 -- Ход и что включено на каждой ступени — Shared/PracticeRules; здесь — картинка: apply приводит экран к Look ступени.
 -- Stop — единственный выход: гасит небо, отпускает щит и удар, убирает модели и линию; звать можно сколько угодно раз.
--- Сцену обрывают: «Skip» (TutorialController), смерть, пушка, полёт и поимка, выход, начало подготовки и Судной ночи.
+-- Сцену обрывают: «Skip» (TutorialController), смерть, пушка, To Cannon (любой перенос), полёт и поимка, выход, начало
+-- подготовки и Судной ночи.
 -- Дверь — копия ReplicatedStorage.RaidProps.Door, воришка — ReplicatedStorage.ItemPreviews (кладёт GuideService).
 -- Числа — GameConfig.Practice, места в осях участка — MuseumSet.Practice.
 -- Зависит от Shared/PracticeRules, Shared/GameTime, Config/GameConfig, Config/MuseumSet, UI/MenuHud, World/RaidSky,
--- World/CaptureFx, Controllers/ThiefMarkerController.
+-- World/CaptureFx, Controllers/ThiefMarkerController, Controllers/PvpController, Shared/KnockStars.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,12 +17,14 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
+local KnockStars = require(Shared:WaitForChild("KnockStars"))
 local MuseumSet = require(Shared:WaitForChild("Config"):WaitForChild("MuseumSet"))
 local PracticeRules = require(Shared:WaitForChild("PracticeRules"))
 local Client = script.Parent.Parent
 local MenuHud = require(Client:WaitForChild("UI"):WaitForChild("MenuHud"))
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local RaidSky = require(Client:WaitForChild("World"):WaitForChild("RaidSky"))
+local PvpController = require(script.Parent:WaitForChild("PvpController"))
 local ThiefMarkerController = require(script.Parent:WaitForChild("ThiefMarkerController"))
 
 local cfg = GameConfig.Practice
@@ -34,7 +37,7 @@ local player = Players.LocalPlayer
 
 local PracticeController = {}
 
-type Thief = { model: Model, root: BasePart, joints: any, marker: BillboardGui?, z: number, y: number, speed: number }
+type Thief = { model: Model, root: BasePart, joints: any, marker: BillboardGui?, z: number, y: number, back: number }
 type Scene = {
 	rules: PracticeRules.State,
 	input: PracticeRules.Input,
@@ -47,6 +50,7 @@ type Scene = {
 	connections: { RBXScriptConnection },
 	changed: () -> (),
 	clock: number,
+	last: Vector3?, -- где игрок был в прошлом кадре
 }
 
 local scene: Scene? = nil
@@ -113,7 +117,7 @@ local function makeThief(s: Scene): Thief?
 		marker = ThiefMarkerController.Show(model, SPOT.Label),
 		z = SPOT.From,
 		y = 0,
-		speed = 0,
+		back = 0,
 	}
 end
 
@@ -148,7 +152,8 @@ local function stepThief(s: Scene, t: Thief, dt: number)
 		lean = CFrame.Angles(0, 0, math.rad(90) * math.min(rules.time / cfg.Fall, 1)) -- упал на бок
 	elseif rules.stage == "Hit" then
 		-- упирается в дверь: короткие толчки, после удара — назад
-		t.z = SPOT.Stop - math.abs(math.sin(s.clock * cfg.Push.Rate)) * cfg.Push.Depth * SPOT.Height
+		t.back *= math.exp(-dt * cfg.Push.Return)
+		t.z = SPOT.Stop - (math.abs(math.sin(s.clock * cfg.Push.Rate)) * cfg.Push.Depth + t.back) * SPOT.Height
 	end
 	local moved = math.abs(t.z - before) / math.max(dt, 1 / 240)
 	t.y += (ground(s, t.z) - t.y) * math.min(1, dt * 12)
@@ -225,6 +230,15 @@ end
 
 -- ── сцена ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+-- Снять метку THIEF: вор повержен или сцена кончилась.
+local function unmark(s: Scene)
+	local thief = s.thief
+	if thief and thief.marker then
+		thief.marker:Destroy()
+		thief.marker = nil
+	end
+end
+
 -- Привести экран к виду ступени: включить нужное, выключить лишнее.
 local function apply(s: Scene)
 	local look = PracticeRules.Look(s.rules.stage)
@@ -236,6 +250,9 @@ local function apply(s: Scene)
 	if look.shield ~= before.shield then
 		MenuHud.Override("Defense", if look.shield then PracticeController.Press else nil)
 		MenuHud.Pulse("Defense", look.shield)
+	end
+	if look.hit ~= before.hit then
+		PvpController.SetPractice(if look.hit then PracticeController.Hit else nil)
 	end
 	if look.thief and not s.thief then
 		s.thief = makeThief(s)
@@ -258,9 +275,7 @@ function PracticeController.Stop()
 	end
 	s.rules.stage = nil
 	apply(s) -- Look(nil): небо, щит и удар — как до сцены
-	if s.thief and s.thief.marker then
-		s.thief.marker:Destroy()
-	end
+	unmark(s)
 	s.folder:Destroy()
 	s.changed()
 end
@@ -272,6 +287,28 @@ function PracticeController.Press()
 	end
 end
 
+-- Удар игрока (кнопка Hit или клик, PvpController): засчитан, если воришка рядом.
+function PracticeController.Hit()
+	local s = scene
+	local thief = s and s.thief
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not s or not thief or not root then
+		return
+	end
+	local near = (root.Position - thief.root.Position).Magnitude <= SPOT.Hit
+	if near then
+		s.input.hits += 1
+		thief.back = cfg.Push.Knock
+	end
+	local knocked = near and s.input.hits >= cfg.Hits
+	PvpController.ShowPractice(if near then thief.model else nil, knocked)
+	if knocked then
+		unmark(s)
+		KnockStars.Add(thief.root, math.huge, SPOT.Height * cfg.StarsAt)
+	end
+end
+
 local function step(dt: number)
 	local s = scene
 	if not s then
@@ -280,6 +317,13 @@ local function step(dt: number)
 	s.clock += dt
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		if s.last and (root.Position - s.last).Magnitude > cfg.Jump then
+			PracticeController.Stop() -- перенесли: To Cannon, возрождение
+			return
+		end
+		s.last = root.Position
+	end
 	if root and s.rules.stage == "Run" then
 		-- у ворот — внутри музея: дверь закроется перед игроком, а не за ним
 		local at = s.origin:PointToObjectSpace(root.Position)
@@ -350,6 +394,7 @@ function PracticeController.Start(changed: () -> ()): boolean
 		connections = {},
 		changed = changed,
 		clock = 0,
+		last = nil,
 	}
 	scene = s
 	local stop = PracticeController.Stop

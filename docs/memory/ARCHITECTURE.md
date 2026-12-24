@@ -122,6 +122,12 @@
   (отмычка не тратится). Клиент: `RaidHintController` → `TutorialController.Hint` (та же панель), `DefenseController.Guide`
   (пульс щита и кнопок), линия `Loot` к своему сундуку — любому вору. «Мест нет» считает стоящие устройства, не запас.
   `DefenseRules.Types` — порядок строк окна, дверь первая.
+- **Учебная ночь (D119 п. 6, шаг 5):** ход и виды ступеней — `Shared/PracticeRules` (Run → Close → Rush → Hit → Won, конец —
+  `Look(nil)`), сцена — `Controllers/PracticeController`, только у этого игрока, серверу ничего не шлёт. Начинает
+  TutorialController перед карточкой. `Stop()` — единственный выход, звать можно сколько угодно: Skip, смерть, пушка, любой
+  перенос (To Cannon), поимка, подготовка. На время сцены: `MenuHud.Override("Defense")` — щит закрывает учебную дверь,
+  `PvpController.SetPractice` — удар идёт в сцену, `RaidSky.Hold("Practice")` — небо. Числа — `GameConfig.Practice` (там же
+  `Enabled`), места — `MuseumSet.Practice`. Новое поле набора музея надо дописать и в `Config/MuseumSet`.
 - **Вход игрока (D120):** `Main` держит `CharacterAutoLoads = false`, пока нет карты; `Services/ArrivalService` после чтения профиля
   переносит не-новичка в музей (`MuseumSet.Home.Inside`) и ставит атрибут Arrived (его ждёт экран загрузки); камеру поворачивает
   `Controllers/ArrivalController` по атрибуту ArriveAt. Studio: `Workspace.DevProfile` = "New" — новичок, "Back" — уже игравший.

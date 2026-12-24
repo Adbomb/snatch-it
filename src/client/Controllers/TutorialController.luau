@@ -22,6 +22,7 @@ local GuidePanel = require(ClientUI:WaitForChild("GuidePanel"))
 local HudLayout = require(ClientUI:WaitForChild("HudLayout"))
 local RaidCard = require(ClientUI:WaitForChild("RaidCard"))
 local PracticeController = require(script.Parent:WaitForChild("PracticeController"))
+local PvpController = require(script.Parent:WaitForChild("PvpController"))
 local TimeController = require(script.Parent:WaitForChild("TimeController"))
 
 local player = Players.LocalPlayer
@@ -203,7 +204,7 @@ function TutorialController.Init()
 	gui:GetAttributeChangedSignal("HiddenByThrow"):Connect(refresh)
 	player:GetAttributeChangedSignal("Catching"):Connect(refresh)
 	Remotes.Get(Remotes.Names.GuideChanged).OnClientEvent:Connect(onGuide)
-	if GameConfig.DevMode then -- проверка в Studio без мыши: DevGuide = "Skip", "Close" или "Door"
+	if GameConfig.DevMode then -- проверка в Studio без мыши: DevGuide = "Skip", "Close", "Door" или "Hit"
 		player:GetAttributeChangedSignal("DevGuide"):Connect(function()
 			local press = player:GetAttribute("DevGuide")
 			player:SetAttribute("DevGuide", nil)
@@ -211,6 +212,8 @@ function TutorialController.Init()
 				skip()
 			elseif press == "Door" then
 				PracticeController.Press()
+			elseif press == "Hit" then
+				PvpController.Press()
 			elseif press == "Close" and card then
 				finishCard()
 			end

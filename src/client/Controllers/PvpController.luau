@@ -1,7 +1,8 @@
 -- PvP Судной ночи на клиенте (D46): только ввод и эффекты, всё решает сервер (PvpService).
 -- Удар — ЛКМ на ПК или кнопка «Удар» (Stud-UI, справа вверху левее колонки меню; только на телефоне и в Судную
--- ночь — D48 v2, D50); клиент не чаще AttackInterval шлёт PvpAttack. Эффекты по PvpEffect: замах руки ударившего (плечевой Motor6D, локально у каждого),
--- вспышка цели, всплывающее «-N», «НОКАУТ!», лёгкая тряска камеры у того, по кому попали. Свой нокаут — лечь
+-- ночь — D48 v2, D50); клиент не чаще AttackInterval шлёт PvpAttack. Учебная ночь (D119 п. 6) на время забирает удар себе:
+-- SetPractice — та же кнопка, тот же клик и та же пауза, но серверу ничего не уходит.
+-- Эффекты по PvpEffect: замах руки ударившего (плечевой Motor6D, локально у каждого), вспышка цели, всплывающее «-N», «НОКАУТ!», лёгкая тряска камеры у того, по кому попали. Свой нокаут — лечь
 -- (PlatformStand) на 15 с, камера смотрит на точку над телом (knockCamera); звёзды над головой (BillboardGui от
 -- сервера, тег KnockStars) крутятся у всех.
 -- Без загруженных ассетов: только Motor6D, Highlight, BillboardGui и Stud-UI.
@@ -32,6 +33,7 @@ local PvpController = {}
 
 local lastSent = -math.huge
 local button: GuiButton
+local practice: (() -> ())? = nil -- удар забрала учебная ночь
 local spinning: { [BillboardGui]: true } = {}
 
 local function doomNight(): boolean
@@ -53,7 +55,11 @@ local function busy(): boolean
 end
 
 local function attack()
-	if not doomNight() or player:GetAttribute("Knocked") == true or player:GetAttribute("Snared") == true then
+	if
+		not (doomNight() or practice)
+		or player:GetAttribute("Knocked") == true
+		or player:GetAttribute("Snared") == true
+	then
 		return -- лежит или в капкане: не бьёт (D37)
 	end
 	local now = os.clock()
@@ -61,6 +67,10 @@ local function attack()
 		return
 	end
 	lastSent = now
+	if practice then
+		practice()
+		return
+	end
 	Remotes.Get(Remotes.Names.PvpAttack):FireServer()
 end
 
@@ -247,12 +257,13 @@ end
 
 -- Сенсорный экран без клавиатуры (телефон, планшет): на ПК бьют ЛКМ, кнопка не нужна (D48 v2).
 local function touchOnly(): boolean
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local _, touch = HudLayout.Screen()
+	return touch
 end
 
 local function refreshButton()
 	local holder = button.Parent :: GuiObject
-	holder.Visible = doomNight() and touchOnly()
+	holder.Visible = (doomNight() or practice ~= nil) and touchOnly()
 	UI.SetDisabled(button, player:GetAttribute("Knocked") == true or player:GetAttribute("Snared") == true)
 end
 
@@ -288,6 +299,29 @@ local function buildButton()
 	Motion.BindButton(button, 1.06, nil, attack)
 	refreshButton()
 end
+
+-- Учебная ночь: handler получает удары вместо сервера; nil — вернуть.
+function PvpController.SetPractice(handler: (() -> ())?)
+	practice = handler
+	refreshButton()
+end
+
+-- Удар в учебной ночи: замах игрока; target — воришка, если достал; knocked — последний удар.
+function PvpController.ShowPractice(target: Model?, knocked: boolean)
+	local character = player.Character
+	if character then
+		swing(character)
+	end
+	if target then
+		flash(target)
+		floatText(target, "-" .. Battle.Player.BaseDamage, T.DamageColor)
+		if knocked then
+			floatText(target, "KO!", T.KnockColor)
+		end
+	end
+end
+
+PvpController.Press = attack -- проверка в Studio без мыши (DevGuide = "Hit")
 
 local function trackStars(gui: Instance)
 	if gui:IsA("BillboardGui") then

@@ -8,7 +8,6 @@
 -- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, TheftService, TimeService, Shared/GameTime, World/MapLayout,
 -- Util/*, Remotes, Config/Battle, GameConfig.
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -17,8 +16,8 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
+local KnockStars = require(ReplicatedStorage.Shared.KnockStars)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
@@ -33,7 +32,6 @@ local Validate = require(Server.Util.Validate)
 local MapLayout = require(Server.World.MapLayout)
 
 local cfg = GameConfig.Pvp
-local STARS_TAG = "KnockStars"
 
 local fighters: { [any]: PvpRules.Fighter } = {}
 -- Дополнительные цели удара (роботы-охранники, D37): provider(attacker) → { { position, onHit(damage) } }.
@@ -145,25 +143,7 @@ local function stars(player: any, show: boolean)
 	if not show then
 		return
 	end
-	local t = UITokens.Pvp
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Etoiles"
-	gui.Size = UDim2.fromScale(t.Stars.X, t.Stars.Y)
-	gui.StudsOffset = Vector3.new(0, t.StarsLift, 0)
-	gui.MaxDistance = cfg.EffectRadius
-	gui.LightInfluence = 0
-	local label = Instance.new("TextLabel")
-	label.Name = "Texte"
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 1)
-	label.Text = "★ ★ ★"
-	label.TextScaled = true
-	label.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy)
-	label.TextColor3 = t.StarColor
-	label.TextStrokeTransparency = 0.2
-	label.Parent = gui
-	gui.Parent = head
-	CollectionService:AddTag(gui, STARS_TAG)
+	KnockStars.Add(head, cfg.EffectRadius)
 end
 
 local function setFrozen(player: any, frozen: boolean)
