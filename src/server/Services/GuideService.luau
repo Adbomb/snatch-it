@@ -289,10 +289,9 @@ local function onItem(uid: string, _from: string, to: string?, entry: any)
 	if to == "Carried" and entry.carrier then
 		local mine = states[entry.carrier.UserId]
 		if mine and mine.player == entry.carrier then
-			local again = mine.dropped and mine.uid == uid
 			mine.uid, mine.dropped = uid, false
-			if again and stepOf(mine.player) == GuideRules.Events.Displayed then
-				push(mine.player) -- поднял: снова «поставь» и линия к постаменту
+			if stepOf(mine.player) == GuideRules.Events.Displayed then
+				push(mine.player) -- поднял того же или другого: «поставь» и линия к постаменту — для того, что в руках
 			else
 				GuideService.Event(mine.player, "Held")
 			end

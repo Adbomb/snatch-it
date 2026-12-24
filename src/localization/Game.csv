@@ -97,7 +97,6 @@ Catch.ThrowsLeft,{1} of {2} throws left,,,броски {1} из {2}
 ,Too short — swipe farther,,,Жест короткий — смахните дальше
 ,Swipe faster,,,Смахните быстрее
 ,Swipe up toward the creature,,,"Смахните вверх, к существу"
-,price not set,,,цена не утверждена
 Defense.OwnedMore,{1} · owned: {2}{3}{4},,,{1} · куплено: {2}{3}{4}
 ,Buy,,,Купить
 ,Remove,,,Снять
@@ -114,6 +113,7 @@ Defense.Owned,{1} · owned: {2},,,{1} · есть: {2}
 Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно поставить здесь
 ,Cancel,,,Отмена
 ,Point at the floor of your hall,,,Наведите на пол своего зала
+,Tap the floor of your hall,,,Коснитесь пола своего зала
 ,Museum Defense,,,Защита музея
 ,Defense,,,Защита
 ,Break-in,,,Взлом
@@ -152,10 +152,10 @@ Inventory.PlaceWhere,Place “{1}” where?,,,Куда поставить «{1}�
 ,All,,,Все
 Inventory.LevelDash,Level {1} — {2},,,Уровень {1} — {2}
 ,Catchabooms are sold in the Shop — it opens after the tutorial,,,Ловибумы продаются в «Магазине» — он откроется после обучения
-,No Catchabooms yet — buy some in the Shop (button on the right),,,Ловибумов нет: купите их в «Магазине» (кнопка справа)
+,No Catchabooms yet — buy some in the Shop,,,Ловибумов нет: купите их в «Магазине»
 Inventory.WhatGoesHere,{1}: what goes here?,,,{1}: что поставить?
 ,Inventory,,,Инвентарь
-,Empty for now — beat a boss and bring the loot to your museum chest,,,Пока пусто: победите босса и донесите добычу до сундука музея
+,Empty for now — catch a monster with the cannon!,,,Пока пусто: поймайте монстра из пушки!
 ,Nothing found,,,Ничего не найдено
 ,Museum Upgrade,,,Улучшение музея
 ,NOW,,,СЕЙЧАС
@@ -392,7 +392,7 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,You're still in flight,,,Вы ещё в полёте
 ,The launch track is closed at night,,,Ночью трасса закрыта
 ,Finish catching first,,,Сначала закончите поимку
-,Your hands are full — carry away or sell the capsule first,,,Руки заняты — сначала отнесите или продайте капсулу
+,Your hands are full — carry away or sell the monster first,,,Руки заняты — сначала отнесите или продайте монстра
 ,Not now — you can't move,,,Сейчас не выйдет — вы обездвижены
 ,Step on the strip at the edge — the cannon will appear,,,Встаньте на полосу у края — пушка появится
 ,It's crowded at the edge — wait a moment,,,У края тесно — подождите немного
@@ -401,13 +401,13 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,This zone isn't open yet,,,Эта зона ещё не открыта
 ,No such Catchaboom — buy one in the Shop,,,Нет такого Ловибума — купите в магазине
 ,Hands full — launch canceled,,,Руки заняты — бросок отменён
-,Couldn't give you the capsule — your Catchaboom is back,,,Не удалось выдать капсулу — Ловибум возвращён
+,Couldn't give you the monster — your Catchaboom is back,,,Не удалось выдать монстра — Ловибум возвращён
 ,To Cannon,,,К пушке
 ,You're already in the cannon,,,Вы уже в пушке
 ,Hands full — put the monster down first,,,Руки заняты — сначала поставьте монстра
 ,The cannons are right here,,,Пушки уже рядом
 ,Wait a few seconds,,,Подождите несколько секунд
-,You have no capsule to sell,,,В руках нет капсулы на продажу
+,You have no monster to sell,,,В руках нет монстра на продажу
 ,The practice creature can't be sold,,,Учебное существо не продаётся
 ,You don't have this boss,,,Такого босса у вас нет
 ,Practice fight: stay close — you hit automatically,,,Учебный бой: стойте рядом — удары идут сами

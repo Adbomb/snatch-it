@@ -190,6 +190,12 @@ local function reachable(thief: any, plot: PlotService.Plot, slot: number): stri
 	return nil
 end
 
+-- Потрачены ли лимиты события по профилям: вор уже унёс своё, музей уже потерял своё (D37).
+local function spent(thief: any, owner: any, event: number?): (boolean, boolean)
+	return event ~= nil and DataService.GetStat(thief, "theftEvent") == event,
+		event ~= nil and DataService.GetStat(owner, "lossEvent") == event
+end
+
 -- Удержание «Украсть» началось.
 local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 	if not limiter:Allow(thief) then
@@ -207,6 +213,7 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 	local uid = ItemRegistry.GetSlotItem(owner.UserId, slot)
 	local entry = uid and ItemRegistry.Get(uid)
 	local event = GameTime.DoomEventId(GameTime.Now())
+	local thiefDone, ownerLost = spent(thief, owner, event)
 	local args: TheftLedger.BeginArgs = {
 		event = event or -1,
 		phase = phase(),
@@ -220,8 +227,8 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 			then entry.owner
 			else nil,
 		carrying = ItemRegistry.GetCarriedBy(thief) ~= nil,
-		thiefDone = event ~= nil and DataService.GetStat(thief, "theftEvent") == event,
-		ownerLost = event ~= nil and DataService.GetStat(owner, "lossEvent") == event,
+		thiefDone = thiefDone,
+		ownerLost = ownerLost,
 		knocked = thief:GetAttribute("Knocked") == true,
 		student = thief:GetAttribute("Tutorial") ~= nil,
 		protected = uid ~= nil and TutorialRules.IsProtected(DataService.GetData(owner), uid),
@@ -718,6 +725,19 @@ end
 -- Крадут ли сейчас из музея владельца: итог ночи новичку ждёт, пока сдача сохранится (D119).
 function TheftService.IsRobbed(ownerId: number): boolean
 	return ledger:ByOwner(ownerId) ~= nil
+end
+
+-- Почему этой ночью вор у владельца уже ничего не унесёт (лимиты D37); nil — может. Для двери: взлом тратит отмычку.
+function TheftService.Limit(thief: any, owner: any): Loc.Text?
+	local event = GameTime.DoomEventId(GameTime.Now())
+	local thiefDone, ownerLost = spent(thief, owner, event)
+	return ledger:Limit({
+		event = event or -1,
+		thief = thief.UserId,
+		owner = owner.UserId,
+		thiefDone = thiefDone,
+		ownerLost = ownerLost,
+	})
 end
 
 function TheftService.Init()

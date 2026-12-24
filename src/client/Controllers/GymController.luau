@@ -1,5 +1,5 @@
 -- Качалка на клиенте (D34, D35): табличка «Улучшение» во дворе каждого музея — SurfaceGui в PlayerGui на обеих сторонах табло
--- участка, текст каждому свой: владельцу — «Уровень N > Уровень N+1», цена и кнопки (Robux — заглушка «Скоро»),
+-- участка, текст каждому свой: владельцу — «Уровень N > Уровень N+1» и кнопка с ценой,
 -- гостю — «Гантель игрока <имя>: уровень N»; у свободного участка таблички нет (D104: доску прячет PlotService, надпись — здесь). При качании над головой
 -- всплывает «+N». Слева внизу — статистика (вид — по референсу владельца 2026-11-17): цветная 2D-наклейка и число
 -- жирным курсивом с чёрной обводкой, без рамок — сила (белая) и монеты (зелёные); иконки — UI/HudIcons; доход в
@@ -37,7 +37,6 @@ type Sign = {
 	title: TextLabel,
 	line: TextLabel,
 	buy: UIKit.ButtonHandle,
-	robux: UIKit.ButtonHandle,
 }
 
 local signs: { Sign } = {}
@@ -50,7 +49,6 @@ local function refresh(sign: Sign)
 	local level = plot:GetAttribute("DumbbellLevel") or 0
 	local mine = owner == player.UserId
 	sign.buy.Instance.Visible = false
-	sign.robux.Instance.Visible = false
 	sign.line.TextColor3 = UITokens.Colors.TextOnColor
 	sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
 	if not owner or owner == 0 or level == 0 then
@@ -71,7 +69,6 @@ local function refresh(sign: Sign)
 		sign.buy:SetText("$" .. NumberFormat.Short(price))
 		sign.buy:SetKind(if (player:GetAttribute("Coins") or 0) >= price then "Go" else "Disabled")
 		sign.buy.Instance.Visible = true
-		sign.robux.Instance.Visible = true
 	end
 end
 
@@ -110,15 +107,7 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 			text = "",
 			textSize = SIGN.ButtonSize,
 			size = UDim2.fromScale(0.52, 0.3),
-			position = UDim2.fromScale(0.04, 0.64),
-			parent = gui,
-		}),
-		robux = UIKit.Button({
-			kind = "Info",
-			text = "Soon",
-			textSize = SIGN.ButtonSize,
-			size = UDim2.fromScale(0.36, 0.3),
-			position = UDim2.fromScale(0.6, 0.64),
+			position = UDim2.fromScale(0.24, 0.64),
 			parent = gui,
 		}),
 	}
@@ -145,12 +134,13 @@ local function playTraining(key: string)
 	end
 end
 
--- Повышение уровня своей гантели — звон (одно наблюдение на участок, не на сторону табло).
+-- Повышение уровня своей гантели — звон (одно наблюдение на участок, не на сторону табло). 0 — гантели не было: при входе
+-- игрока сервер ставит уровень из профиля (0 → N), это не повышение.
 local function watchLevel(plot: Model)
 	local last = plot:GetAttribute("DumbbellLevel") or 0
 	plot:GetAttributeChangedSignal("DumbbellLevel"):Connect(function()
 		local level = plot:GetAttribute("DumbbellLevel") or 0
-		if level > last and plot:GetAttribute("OwnerUserId") == player.UserId then
+		if last > 0 and level > last and plot:GetAttribute("OwnerUserId") == player.UserId then
 			playTraining("LevelUp")
 		end
 		last = level

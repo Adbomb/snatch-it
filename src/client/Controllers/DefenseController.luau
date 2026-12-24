@@ -1,13 +1,18 @@
--- Окно «Защита» и расстановка (D37, D46; вид — Shared/StudUI, окно — по экрану, ниже кнопок Roblox). Вкладка «Защита»: пять устройств — цена для своего музея (доля
--- цены взлома; у капкана цена не утверждена — купить нельзя), сколько куплено, что стоит; «Купить» и «Поставить» —
--- только в подготовку. Ловушка, робот и капкан ставятся свободно: полупрозрачный образец следует за курсором или
--- касанием по полу своего зала (сквозь детали, погашенные музейной камерой, указатель проходит), зелёный — можно,
--- красный — нельзя с причиной (Shared/DefenseRules — те же правила, что на сервере); «Поставить» на панели внизу или ЛКМ. Дверь — на вход, лазер — на одно из размеченных мест прохода.
+-- Окно «Защита» и расстановка (D37, D46; вид — Shared/StudUI, окно — по экрану, ниже кнопок Roblox). Вкладка «Защита»:
+-- устройства, у которых есть цена (DefenseRules.Sold; капкан без цены не показан), — цена для своего музея (доля цены
+-- взлома), сколько куплено, что стоит; «Купить» и «Поставить» — только в подготовку. Ловушка и робот ставятся свободно:
+-- полупрозрачный образец, зелёный — можно, красный — нельзя с причиной (Shared/DefenseRules — те же правила, что на
+-- сервере); «Поставить» на панели внизу или ЛКМ. Мышь: образец следует за курсором по полу своего зала (сквозь детали,
+-- погашенные музейной камерой, указатель проходит). Палец: короткое касание (сдвиг меньше UITokens.Defense.TapShift)
+-- закрепляет образец за точкой пола в осях участка — камера и игрок двигаются, образец стоит; новое короткое касание
+-- переставляет; касания в рамке джойстика и над панелью не считаются. Дверь — на вход, лазер — на одно из размеченных
+-- мест прохода.
 -- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня;
 -- устройства прежних уровней остаются в запасе и показаны отдельной строкой внизу списка (сюда не ставятся).
 -- Вкладка «Взлом»: устройства взлома для музеев уровней 1–10, покупка днём. Всё проверяет сервер (DefenseAction).
--- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — образец под этой точкой экрана (доли
--- ширины и высоты), «ok» — «Поставить», «buy Door» — нажать «Buy» двери, nil — убрать.
+-- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — короткое касание в этой точке экрана
+-- (доли ширины и высоты), «Trap 0.5 0.6 0.7 0.6» — палец проехал от первой точки до второй (образец не ставит), «ok» —
+-- «Поставить», «buy Door» — нажать «Buy» двери, nil — убрать.
 -- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», мест нет — «No room»; «Buy» гаснет сразу
 -- после нажатия и пока такое устройство стоит или лежит в запасе; в подготовку сверху — «Works for one night».
 -- Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
@@ -55,12 +60,13 @@ local tabButtons: { [string]: GuiButton } = {}
 local placing: string? = nil
 local ghost: BasePart? = nil
 local ghostSpot: Vector3? = nil
-local ghostReason: string? = "Point at the floor of your hall"
+local ghostReason: string? = nil
 local bar: Frame
 local barText: TextLabel
 local placeButton: GuiButton
-local pointer: Vector2? = nil -- касание (экранные координаты без вставки GUI), за которым идёт образец
-local pointerTouch: InputObject? = nil
+local byTouch = false -- ставят пальцем: образец стоит в pinned, а не идёт за мышью
+local pinned: Vector3? = nil -- точка пола (оси участка), выбранная коротким касанием
+local touches: DefenseRules.Touches = {} -- пальцы на экране, кроме джойстика, панели и кнопок
 -- Постаменты и сундук для localLists не двигаются: на время расстановки считаются один раз (образец обновляется
 -- каждый кадр, а FindFirstChild с поиском по всему музею на слабом телефоне заметен).
 local fixedLists: { plot: Model, origin: CFrame, showcases: { Vector3 }, chest: Vector3 }? = nil
@@ -164,9 +170,8 @@ end
 local shownRich = 0
 local function affordable(coins: number): number
 	local n = 0
-	for _, kind in DefenseRules.Types do
-		local price = DefenseRules.Price(cfg, kind, state.level)
-		if price and coins >= price then
+	for _, kind in DefenseRules.Sold(cfg) do
+		if coins >= (DefenseRules.Price(cfg, kind, state.level) or math.huge) then
 			n += 1
 		end
 	end
@@ -200,8 +205,9 @@ local function renderDefense(count: number)
 	local room = count < state.max
 	local coins = player:GetAttribute("Coins") or 0
 	shownRich = affordable(coins)
-	for order, kind in DefenseRules.Types do
-		local price = DefenseRules.Price(cfg, kind, state.level)
+	local sold = DefenseRules.Sold(cfg)
+	for order, kind in sold do
+		local price = DefenseRules.Price(cfg, kind, state.level) or math.huge
 		local owned = state.owned[kind] or 0
 		local installed = state.installed[kind]
 		local where: Loc.Text = ""
@@ -211,7 +217,6 @@ local function renderDefense(count: number)
 				then Loc.Msg("Defense.PlacedInHall")
 				else Loc.Msg("Defense.PlacedAt", Loc.Name(T.SpotNames[spot] or tostring(spot)))
 		end
-		local priceText = if price then money(price) else Loc.Name("price not set")
 		-- D56: устройства этого вида, купленные для музея другого уровня (подробно — строка внизу списка)
 		local old = 0
 		for _, entry in (type(state.stale) == "table" and state.stale[kind]) or {} do
@@ -221,16 +226,16 @@ local function renderDefense(count: number)
 		local frame = row(
 			order,
 			DefenseRules.Names[kind],
-			Loc.Text(Loc.Msg("Defense.OwnedMore", priceText, owned, oldText, where))
+			Loc.Text(Loc.Msg("Defense.OwnedMore", money(price), owned, oldText, where))
 		)
 		-- «Купить» левее мест расстановки: у лазера их два, у остальных — одна кнопка
 		local buyX = if kind == "Laser" then -415 else -255
-		local rich = price ~= nil and coins >= price
+		local rich = coins >= price
 		local have = installed ~= nil or owned > 0 -- такое уже стоит или лежит в запасе: второе не продаётся
 		local buyText = if have
 			then "Buy"
 			elseif prep and not room then "No room"
-			elseif prep and price and not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price)))
+			elseif prep and not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price)))
 			else "Buy"
 		local can = prep and room and rich and not have and not buying[kind]
 		local buy = button(frame, buyText, "cash", buyX, can, function()
@@ -265,7 +270,7 @@ local function renderDefense(count: number)
 	end
 	-- D56: устройства, купленные для музея другого уровня: остаются в запасе, на этот музей не ставятся
 	local kept = {}
-	for _, kind in DefenseRules.Types do
+	for _, kind in sold do
 		local levels = type(state.stale) == "table" and state.stale[kind]
 		if type(levels) == "table" and #levels > 0 then
 			local texts = {}
@@ -279,7 +284,7 @@ local function renderDefense(count: number)
 		local frame = UI.InsetBox(list, {
 			Name = "Anciens",
 			Size = UDim2.fromOffset(T.Row.X, T.Row.Y),
-			LayoutOrder = #DefenseRules.Types + 1,
+			LayoutOrder = #sold + 1,
 		})
 		UI.Text(frame, Loc.Text(Loc.Msg("Defense.OldLevels", state.level)), {
 			Name = "Nom",
@@ -356,7 +361,9 @@ end
 
 -- ── Свободная расстановка ─────────────────────────────────────────────────────────────────────────────────────
 
-local function resetBar(text: string)
+-- Точки ещё нет (мышь не на полу, пальцем не коснулись): что сделать — на панели, «Поставить» погашена.
+local function resetBar()
+	local text = if byTouch then "Tap the floor of your hall" else "Point at the floor of your hall"
 	ghostSpot = nil
 	ghostReason = text
 	barText.Text = text
@@ -367,21 +374,21 @@ end
 local function stopPlacing()
 	placing = nil
 	fixedLists = nil
-	pointer = nil
-	pointerTouch = nil
+	byTouch = false
+	pinned = nil
+	table.clear(touches)
 	if ghost then
 		ghost:Destroy()
 		ghost = nil
 	end
-	resetBar("Point at the floor of your hall")
+	resetBar()
 	bar.Visible = false
 	player:SetAttribute("PlacingDefense", nil)
 end
 
--- Указатель мыши над панелью расстановки: образец не двигается, ЛКМ не ставит. at — координаты мыши во вьюпорте
--- (GetMouseLocation, со вставкой GUI сверху); GetGuiObjectsAtPosition ждёт координаты без вставки.
-local function overInterface(at: Vector2): boolean
-	at -= GuiService:GetGuiInset()
+-- Мышь или палец над панелью расстановки: образец не двигается, ЛКМ не ставит. at — без вставки GUI сверху: так даёт
+-- координаты касание и ждёт GetGuiObjectsAtPosition; у мыши (GetMouseLocation) вставку вычитает mouseOverBar.
+local function overBar(at: Vector2): boolean
 	local playerGui = player:FindFirstChildOfClass("PlayerGui")
 	if not playerGui then
 		return false
@@ -392,6 +399,21 @@ local function overInterface(at: Vector2): boolean
 		end
 	end
 	return false
+end
+
+local function mouseOverBar(): boolean
+	return overBar(UserInputService:GetMouseLocation() - GuiService:GetGuiInset())
+end
+
+-- Палец в рамке джойстика Roblox (на ПК её нет): им ходят. Её касания приходят с processed = false, как по миру.
+local function overThumbstick(at: Vector2): boolean
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	local touchGui = playerGui and playerGui:FindFirstChild("TouchGui")
+	local frame = touchGui and touchGui:FindFirstChild("DynamicThumbstickFrame", true)
+	return frame ~= nil
+		and frame:IsA("GuiObject")
+		and frame.Visible
+		and DefenseRules.InFrame(at, frame.AbsolutePosition, frame.AbsoluteSize)
 end
 
 local function localLists(plot: Model, origin: CFrame): ({ Vector3 }, Vector3, { Vector3 })
@@ -458,33 +480,66 @@ local function updateGhost()
 	if typeof(origin) ~= "CFrame" then
 		return
 	end
-	local camera = workspace.CurrentCamera
-	local ray
-	if pointer then
-		ray = camera:ScreenPointToRay(pointer.X, pointer.Y) -- касание: координаты без вставки GUI
-	else
-		local mouse = UserInputService:GetMouseLocation() -- мышь: координаты вьюпорта (со вставкой)
-		if overInterface(mouse) then
+	local spot = pinned
+	if not byTouch then
+		if mouseOverBar() then
 			return
 		end
-		ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+		local mouse = UserInputService:GetMouseLocation() -- координаты вьюпорта (со вставкой GUI)
+		local hit = pointed(workspace.CurrentCamera:ViewportPointToRay(mouse.X, mouse.Y), plot)
+		spot = if hit then DefenseRules.FloorSpot(origin, hit.Position) else nil
 	end
-	local hit = pointed(ray, plot)
-	if not hit then
-		resetBar("Point at the floor of your hall")
+	if not spot then
+		resetBar()
 		return
 	end
-	local spot = origin:PointToObjectSpace(hit.Position)
-	spot = Vector3.new(spot.X, 0, spot.Z)
 	local showcases, chest, others = localLists(plot, origin)
 	ghostReason = DefenseRules.CheckFreeSpot(cfg, spot, showcases, chest, others)
 	ghostSpot = spot
 	local size = ghost.Size
 	ghost.CFrame = origin * CFrame.new(spot + Vector3.new(0, size.Y / 2, 0))
 	ghost.Color = if ghostReason then T.GhostBad else T.GhostOk
+	if not ghost.Parent then
+		ghost.Parent = workspace -- до первой точки образца не видно
+	end
 	Loc.Set(barText, ghostReason or Loc.Msg("Defense.CanPlaceHere", Loc.Name(DefenseRules.Names[kind])))
 	barText.TextColor3 = if ghostReason then UI.Colors.Danger else UI.Colors.Positive
 	UI.SetDisabled(placeButton, ghostReason ~= nil)
+end
+
+-- Короткое касание: образец закрепляется за точкой пола под пальцем (at — координаты касания, без вставки GUI). Мимо
+-- мира (в небо) — остаётся, где стоял.
+local function pinAt(at: Vector2)
+	local plot = myPlot()
+	local origin = plot and plot:GetAttribute("FloorOrigin")
+	if not ghost or not plot or typeof(origin) ~= "CFrame" then
+		return
+	end
+	local hit = pointed(workspace.CurrentCamera:ScreenPointToRay(at.X, at.Y), plot)
+	if hit then
+		byTouch = true
+		pinned = DefenseRules.FloorSpot(origin, hit.Position)
+		updateGhost()
+	end
+end
+
+local function touchDown(finger: any, at: Vector2)
+	if not overBar(at) and not overThumbstick(at) then
+		DefenseRules.TouchDown(touches, finger, at)
+	end
+end
+
+local function touchUp(finger: any, at: Vector2)
+	if DefenseRules.TouchUp(touches, finger, at, T.TapShift) then
+		pinAt(at)
+	end
+end
+
+-- Окно открыли пальцем (или мыши нет): образец ждёт касания, за мышью не идёт.
+local function startsByTouch(): boolean
+	return (GameConfig.DevMode and player:GetAttribute("DevTouch") == true)
+		or UserInputService:GetLastInputType() == Enum.UserInputType.Touch
+		or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled)
 end
 
 local function confirmPlacing()
@@ -509,9 +564,9 @@ startPlacing = function(kind: string)
 	part.Transparency = T.GhostTransparency
 	local wide = DefenseRules.ModelScale(cfg, kind)
 	part.Size = T.Ghost[kind] * Vector3.new(wide, 1, wide)
-	part.Parent = workspace
 	ghost = part
-	resetBar("Point at the floor of your hall")
+	byTouch = startsByTouch()
+	resetBar()
 	bar.Visible = true
 	player:SetAttribute("PlacingDefense", true)
 	updateGhost()
@@ -727,23 +782,26 @@ function DefenseController.Init()
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
-			if not overInterface(UserInputService:GetMouseLocation()) then
+			if not mouseOverBar() then
 				confirmPlacing()
 			end
-		elseif input.UserInputType == Enum.UserInputType.Touch and pointerTouch == nil then
-			-- касание по миру (не по кнопкам и джойстику): образец идёт за этим пальцем
-			pointerTouch = input
-			pointer = Vector2.new(input.Position.X, input.Position.Y)
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			touchDown(input, Vector2.new(input.Position.X, input.Position.Y))
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input)
-		if placing and input == pointerTouch then
-			pointer = Vector2.new(input.Position.X, input.Position.Y)
+		if not placing then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Touch then
+			DefenseRules.TouchMove(touches, input, Vector2.new(input.Position.X, input.Position.Y))
+		elseif input.UserInputType == Enum.UserInputType.MouseMovement and UserInputService.MouseEnabled then
+			byTouch = pinned ~= nil -- ноутбук с сенсорным экраном: пальцем ещё не ставили, взялись за мышь
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input == pointerTouch then
-			pointerTouch = nil -- образец остаётся, где отпустили; «Поставить» — на панели
+		if placing and input.UserInputType == Enum.UserInputType.Touch then
+			touchUp(input, Vector2.new(input.Position.X, input.Position.Y))
 		end
 	end)
 	RunService.RenderStepped:Connect(function()
@@ -763,8 +821,12 @@ function DefenseController.Init()
 				if placing ~= words[1] then
 					startPlacing(words[1])
 				end
-				local view = workspace.CurrentCamera.ViewportSize
-				pointer = Vector2.new(view.X * x, view.Y * y) - GuiService:GetGuiInset()
+				byTouch = true
+				local view, inset = workspace.CurrentCamera.ViewportSize, GuiService:GetGuiInset()
+				local from = Vector2.new(x, y) * view - inset
+				local to = Vector2.new(tonumber(words[4]) or x, tonumber(words[5]) or y) * view - inset
+				touchDown("DevPlace", from)
+				touchUp("DevPlace", to)
 			else
 				stopPlacing()
 			end

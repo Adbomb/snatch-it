@@ -429,7 +429,7 @@
   `DefenseRules.CrossedLaser` / `PathDistance`): бегущий вор не проскакивает их между проверками; скачок дальше
   `Defense.TrackStep` и выброс дверью — перенос, путь не считается. Взлом — подсказка «Взломать» на двери (удержание 5 с, устройство уровня ≥
   уровня музея, расходуется, дверь открыта до конца ночи; начало взлома засчитывается только у чужой закрытой двери в
-  Судную ночь рядом с ней). Устройство списывается при установке, в `data.defense.installed` пишется номер круга его
+  Судную ночь рядом с ней; устройство и лимиты кражи — `TheftService.Limit` — проверяются в начале, списание — в конце). Устройство списывается при установке, в `data.defense.installed` пишется номер круга его
   ночи: снял в подготовку или вышел (упал сервер) до ночи — возвращается (`DefenseRules.Settle`, `OnPlayerLoaded`);
   ночь началась — отработало. Закрытая дверь: красть можно только изнутри зала (`TheftService.SetAccessCheck`).
   Клиент `DefenseController`: окно «Защита» (вкладки «Защита» / «Взлом»), расстановка по образцу (зелёный/красный,
@@ -1051,7 +1051,7 @@
   `SubwayKit.SOFT` (LegoSquaresSoft): `FLOOR` у плит, `{ variant = SOFT }` у тела стены и навеса.
   `export_zone.luau` пишет у детали `var` (MaterialVariant), `preview_zone.py` берёт для Soft/Deep свои карты пупырышков;
   голограмма уровня в выгрузке — невидимая деталь с надписью (как в игре), без контура. Лавки (D106) — `Models/Shops.Build(kind, at, parent)` из мешей `World/ShopKit`
-  (генерирует `scripts/shops_to_luau.py` из `scripts/blender/shops_kit.py`), `MapLayout.Shops` (`kind` = Sell/Aura); таблички —
+  (генерирует `scripts/shops_to_luau.py` из `scripts/blender/shops_kit.py`), `MapLayout.Shops` (`kind` = Sell; лавки Aura на карте нет с LOGIC_PLAN 1з, модель осталась); таблички —
   SurfaceGui с английским текстом (AutoLocalize), столкновение — невидимые Part; кристалл и кольца «Ауры» — теги Spin/Bob
   (вращает и покачивает ZoneController); фигурки продавцов — метка ShopIdle (дыхание и поворот головы на клиенте,
   `ShopIdleController`); кристаллы «Ауры» — цветное стекло; шрифт надписей — Montserrat (есть кириллица).

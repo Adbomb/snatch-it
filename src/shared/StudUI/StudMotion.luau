@@ -28,16 +28,11 @@ M.REFERENCE = Vector2.new(1050, 620)
 M.MIN_SCALE, M.MAX_SCALE = 0.52, 1.18
 M.BLUR, M.FOV_PLUS = 18, 8
 
--- Default sound set (ids from the reference game). Use M.CreateSounds(gui.Sons) to populate a "Sons" folder.
-M.SOUNDS = {
-	Survol = { "rbxassetid://6895079853", 0.5, 1 }, -- hover tick
-	Clic = { "rbxassetid://103866342467024", 0.5, 1 }, -- press
-	Ouverture = { "rbxassetid://109359226723492", 0.6, 1 }, -- window open (pop)
-	Fermeture = { "rbxassetid://117813075686953", 0.45, 0.82 }, -- window close (pitched down)
-	Achat = { "rbxassetid://1319346243", 0.55, 1 }, -- purchase success / reward banner
-	Carte = { "rbxassetid://109359226723492", 0.18, 1.6 }, -- card pop (quiet, high pitch)
-	Refus = { "rbxasset://sounds/clickfast.wav", 0.4, 1 }, -- refusal
-}
+-- Звуки интерфейса: имя → { id, громкость, скорость }; M.CreateSounds(gui.Sons) кладёт их в папку «Sons». Набор пуст:
+-- в нём были чужие звуки из игры-образца (docs/ASSET_AUDIT.md), их убрали (LOGIC_PLAN 1з). Звука нет в папке — play молча
+-- ничего не играет. Сюда — только свои или проверенные id. Имена, которые зовёт модуль: Survol (наведение), Clic
+-- (нажатие), Ouverture и Fermeture (окно открылось и закрылось), Achat (баннер награды).
+M.SOUNDS = {} :: { [string]: { any } }
 
 function M.CreateSounds(folder: Instance)
 	for name, s in M.SOUNDS do

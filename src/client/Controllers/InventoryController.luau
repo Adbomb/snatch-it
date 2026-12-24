@@ -927,7 +927,7 @@ local function lovibumGrid()
 			grid,
 			if player:GetAttribute("Tutorial")
 				then "Catchabooms are sold in the Shop — it opens after the tutorial"
-				else "No Catchabooms yet — buy some in the Shop (button on the right)",
+				else "No Catchabooms yet — buy some in the Shop",
 			{
 				Name = "Vide",
 				Font = "Bold",
@@ -994,9 +994,7 @@ render = function()
 			layout.CellSize = UDim2.fromOffset(gridWidth - 2 * T.GridPad - 8, 90) -- пустое состояние — во всю ширину
 			UI.Text(
 				grid,
-				if #owned == 0
-					then "Empty for now — beat a boss and bring the loot to your museum chest"
-					else "Nothing found",
+				if #owned == 0 then "Empty for now — catch a monster with the cannon!" else "Nothing found",
 				{
 					Name = "Vide",
 					Font = "Bold",

@@ -3,13 +3,16 @@
 -- капкан без цены не продаётся, когда покупать и ставить, лимит min(уровень, 5) и по одному виду, места на полу зала
 -- (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих координатах постаментов и сундука
 -- (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до ночи (Settle), подсказка двери
--- достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего набора.
+-- достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего набора; расстановка пальцем —
+-- короткое касание, рамка джойстика, точка пола одна у образца и у сервера.
 -- Запуск из корня репозитория: lune run scripts/lune/check_defense.luau [Old | X3].
 
 local process = require("@lune/process")
 
 local Env = require("./env")
 
+local CFrame = Env.roblox.CFrame
+local Vector2 = Env.roblox.Vector2
 local Vector3 = Env.roblox.Vector3
 local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
@@ -49,6 +52,10 @@ do
 	check(
 		DefenseRules.CanBuyDefense(cfg, "Snare", "Preparation", 1e15, 1) ~= nil,
 		"капкан купить нельзя"
+	)
+	check(
+		table.concat(DefenseRules.Sold(cfg), " ") == "Door Trap Laser Robot",
+		"в окне — виды с ценой, дверь первой; капкана нет"
 	)
 end
 
@@ -559,6 +566,76 @@ do
 		DefenseRules.LevelKey(4) == "L4" and DefenseRules.KeyLevel("L10") == 10 and DefenseRules.KeyLevel("L0") == nil,
 		"ключи уровней L1…L10"
 	)
+end
+
+print("Расстановка пальцем:")
+do
+	local limit = UITokens.Defense.TapShift
+	-- палец проходит точки path (px); true — короткое касание
+	local function tap(path: { { number } }): boolean
+		local touches = {}
+		local last = Vector2.new(path[1][1], path[1][2])
+		DefenseRules.TouchDown(touches, "a", last)
+		for i = 2, #path do
+			last = Vector2.new(path[i][1], path[i][2])
+			DefenseRules.TouchMove(touches, "a", last)
+		end
+		local short = DefenseRules.TouchUp(touches, "a", last, limit)
+		return short and next(touches) == nil
+	end
+	check(limit == 10, "порог короткого касания — 10 px")
+	check(tap({ { 500, 300 } }), "касание на месте ставит образец")
+	check(tap({ { 500, 300 }, { 506, 307 } }), "дрожание пальца меньше 10 px — ставит")
+	check(
+		not tap({ { 500, 300 }, { 510, 300 } }),
+		"сдвиг 10 px — поворот камеры, не ставит"
+	)
+	check(
+		not tap({ { 500, 300 }, { 620, 300 }, { 501, 300 } }),
+		"увёл палец и вернул — тоже поворот камеры"
+	)
+
+	local touches = {}
+	DefenseRules.TouchDown(touches, "a", Vector2.new(400, 300))
+	DefenseRules.TouchDown(touches, "b", Vector2.new(700, 300))
+	local a = DefenseRules.TouchUp(touches, "a", Vector2.new(400, 300), limit)
+	local b = DefenseRules.TouchUp(touches, "b", Vector2.new(700, 300), limit)
+	check(
+		not a and not b and next(touches) == nil,
+		"два пальца (щипок камеры) — не ставят"
+	)
+	check(
+		not DefenseRules.TouchUp(touches, "c", Vector2.new(1, 1), limit),
+		"палец, который начал на джойстике, панели или кнопке, — не ставит"
+	)
+
+	local corner, size = Vector2.new(0, 120), Vector2.new(340, 240)
+	check(
+		DefenseRules.InFrame(Vector2.new(100, 200), corner, size)
+			and DefenseRules.InFrame(corner, corner, size)
+			and not DefenseRules.InFrame(Vector2.new(341, 200), corner, size)
+			and not DefenseRules.InFrame(Vector2.new(100, 119), corner, size),
+		"рамка джойстика: внутри и на краю — да, правее и выше — нет"
+	)
+
+	-- участки повёрнуты по-разному: образец (origin × точка) стоит под касанием, сервер ставит туда же
+	local same, flat = true, true
+	for _, turn in { 0, 90, 180, -90, 37 } do
+		local origin = CFrame.new(210, 4.5, -320) * CFrame.Angles(0, math.rad(turn), 0)
+		for _, hit in { Vector3.new(214, 4.5, -300), Vector3.new(190.25, 9, -341.5) } do
+			local spot = DefenseRules.FloorSpot(origin, hit)
+			local shown = origin * spot
+			flat = flat and spot.Y == 0 and math.abs(shown.Y - 4.5) < 1e-3
+			same = same and Vector3.new(shown.X - hit.X, 0, shown.Z - hit.Z).Magnitude < 1e-3
+			-- DefenseService.buildDevice: центр из X и Z присланной точки
+			same = same and (origin * Vector3.new(spot.X, 0, spot.Z) - shown).Magnitude == 0
+		end
+	end
+	check(
+		same,
+		"точка пола под касанием — одна у образца и у сервера при любом повороте участка"
+	)
+	check(flat, "касание выше пола (стена, тумба) — точка на полу под ним")
 end
 
 print(("Проверок: %d, не прошло: %d"):format(passed + failed, failed))

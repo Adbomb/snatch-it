@@ -84,6 +84,7 @@ local D79 = {
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
 	edge = nil :: Instance?, -- полоса броска (D102: панель выбора Ловибума у полосы)
+	thumbstick = nil :: GuiObject?, -- рамка джойстика телефона, спрятанная на шкале (hideInterface её возвращает)
 }
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
 local ThrowHud = require(Client:WaitForChild("UI"):WaitForChild("ThrowHud"))
@@ -667,9 +668,10 @@ local function getControls(): any
 	return controls or nil
 end
 
--- Прячет интерфейс на сцену броска и возвращает его. keepTouch — шкала прицела: остаются джойстик и слои с атрибутом
--- KeepOnAim (панель мини-обучения D104: «Выстрели — Бум бесплатный»). Спрятанный слой помечен атрибутом
--- HiddenByThrow — его владелец не включает слой сам, пока метка стоит.
+-- Прячет интерфейс на сцену броска и возвращает его. keepTouch — шкала прицела: остаются кнопка прыжка телефона (выход
+-- из пушки) и слои с атрибутом KeepOnAim (панель мини-обучения D104: «Выстрели — Бум бесплатный»); рамка джойстика
+-- прячется: касание по ней — выстрел (processed = false). Спрятанный слой помечен атрибутом HiddenByThrow — его
+-- владелец не включает слой сам, пока метка стоит.
 local function hideInterface(hide: boolean, keepTouch: boolean?)
 	local gui = player:FindFirstChildOfClass("PlayerGui")
 	if not gui then
@@ -677,13 +679,20 @@ local function hideInterface(hide: boolean, keepTouch: boolean?)
 	end
 	if hide then
 		for _, layer in gui:GetChildren() do
-			-- на шкале джойстик нужен: движение — отмена
+			-- слой касаний на шкале остаётся ради кнопки прыжка: прыжок — выход из пушки (движение шкалу не отменяет)
 			local keep = keepTouch and (layer.Name == "TouchGui" or layer:GetAttribute("KeepOnAim") == true)
 			if layer:IsA("LayerCollector") and layer ~= ThrowHud.Gui() and layer.Enabled and not keep then
 				hidden[layer] = true
 				layer.Enabled = false
 				layer:SetAttribute("HiddenByThrow", true)
 			end
+		end
+		-- рамка есть только на телефоне и только у динамического джойстика; ищем каждый раз — слой мог пересоздаться
+		local touch = keepTouch and gui:FindFirstChild("TouchGui")
+		local frame = touch and touch:FindFirstChild("DynamicThumbstickFrame", true)
+		if frame and frame:IsA("GuiObject") and frame.Visible then
+			frame.Visible = false
+			D79.thumbstick = frame
 		end
 	else
 		for layer in hidden do
@@ -693,6 +702,11 @@ local function hideInterface(hide: boolean, keepTouch: boolean?)
 			end
 		end
 		table.clear(hidden)
+		local frame = D79.thumbstick
+		D79.thumbstick = nil
+		if frame and frame.Parent then -- прежняя рамка удалена — новую PlayerModule показывает сам
+			frame.Visible = true
+		end
 	end
 end
 
@@ -4126,7 +4140,8 @@ function ThrowController.Init()
 		end
 	end)
 	-- нажатие в любом месте экрана (мышь, касание), Enter, E или кнопка A: на шкале — бросок, во время показа
-	-- — пропуск. Касания джойстика и кнопок игра забирает сама (processed) — они не бросают.
+	-- — пропуск. Касания кнопок (прыжок, панели) приходят с processed = true и не бросают. Касание динамического
+	-- джойстика — с processed = false, как по пустому месту, поэтому на шкале его рамка спрятана (hideInterface).
 	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
 	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок, во время показа — пропуск.
 	-- «DevThrowCancel» — то же, что прыжок на заряде (выход из пушки); «DevToCannon» — кнопка «To Cannon».

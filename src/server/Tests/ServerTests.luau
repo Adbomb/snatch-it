@@ -2134,6 +2134,65 @@ test(
 	end
 )
 
+test(
+	"Защита: взлом отказывает до удержания — нет отмычки уровня музея, вор уже крал, музей уже потерял; отмычка цела",
+	function(A, B)
+		DataService.AddCoins(A, 1e6)
+		DataService.GetData(A).museumLevel = 2
+		TimeService.SkipTo("Preparation", -5)
+		settle()
+		DefenseService.Handlers.Action(A, "BuyDefense", "Door")
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		check(museum.installed.Door, "дверь не встала")
+		doomNight()
+		local plotA = plotOf(A)
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		local event = GameTime.DoomEventId(GameTime.Now()) :: number
+		-- начать удержание: засчитано ли; уведомления — только этой попытки
+		local function begin(): boolean
+			B:ClearSent()
+			DefenseService.Handlers.HackBegin(B, A, plotA)
+			return museum.hackBegan[B] ~= nil
+		end
+		local need = Loc.Msg("Defense.NeedLockpick", 2)
+		check(not begin() and B:WasNotified(need), "без отмычки отказа до удержания нет")
+		DataService.Defense(B).hacks.L1 = 1
+		check(not begin() and B:WasNotified(need), "отмычка слабее музея начала взлом")
+
+		DataService.Defense(B).hacks.L3 = 1
+		DataService.SetStat(B, "theftEvent", event)
+		check(
+			not begin() and B:WasNotified("You already snatched an item tonight"),
+			"вор уже крал этой ночью, а взлом начался"
+		)
+		DataService.SetStat(B, "theftEvent", event - 1) -- прошлой ночью — можно
+		DataService.SetStat(A, "lossEvent", event)
+		check(
+			not begin() and B:WasNotified("This museum already lost an item tonight"),
+			"музей уже потерял предмет, а взлом начался"
+		)
+		DataService.SetStat(A, "lossEvent", event - 1)
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(
+			not museum.hacked and DataService.Defense(B).hacks.L3 == 1,
+			"после отказа дверь открылась или отмычка списана"
+		)
+
+		check(
+			begin() and #B:Notices() == 0,
+			"с отмычкой уровнем выше взлом не начался"
+		)
+		check(DataService.Defense(B).hacks.L3 == 1, "отмычка списана в начале удержания")
+		-- прежняя проверка после удержания осталась: отмычки к этому времени нет
+		DataService.Defense(B).hacks.L3 = 0
+		task.wait(GameConfig.Defense.HackSeconds + 0.1)
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(not museum.hacked and B:WasNotified(need), "дверь открылась без отмычки")
+	end
+)
+
 -- D49 (проверка на трёх клиентах): вор бежит 14 стадов/с, такт 0.2 с — за такт 2.8 стада, луч 1.2: лазер срабатывал
 -- случайно. Теперь смотрит путь вора за такт; перенос (скачок дальше TrackStep) лазер не задевает.
 test("Защита: лазер ловит вора, пробежавшего луч за такт (D49)", function(A, B)
@@ -5297,6 +5356,47 @@ test(
 			GuideService.Set(A, 3)
 			ItemRegistry.Discard(ItemRegistry.GetCarriedBy(A) :: string, "тест")
 			check(data.guide.step == 1 and sent().step == "Strip", "монстр пропал — не шаг 1")
+		end)
+		GuideService.Set(A, 0)
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
+	"D119 шаг 3: бросил одного монстра и поднял другого — панель и линия ведут того, что в руках",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideService = require(Server.Services.GuideService)
+		local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
+		local plot = plotOf(A)
+		local function sent(): any
+			return lastSent(A, Remotes.Names.GuideChanged)
+		end
+		-- бросил uid: панель зовёт к нему
+		local function drop(uid: string)
+			CarryService.Drop(A)
+			local entry = ItemRegistry.Get(uid)
+			check(entry and entry.state == "OnMap", "монстр не лёг на пол")
+			check(
+				sent().text == GuideRules.Texts.Dropped and sent().target == entry.part,
+				"бросил: панель зовёт не к этому монстру"
+			)
+			settle()
+			A:ClearSent()
+		end
+		local ok, err = pcall(function()
+			near(A, plot.showcases[1])
+			GuideService.Set(A, 3)
+			drop(carry(ctx, A, TEST_ITEM))
+			local second = carry(ctx, A, TEST_ITEM)
+			local last = sent()
+			check(last, "поднял другого: панель не обновилась")
+			check(
+				last.step == "Display" and last.text == GuideRules.Texts.Display and last.target == plot.showcases[1],
+				"поднял другого, а панель зовёт не к постаменту"
+			)
+			drop(second)
 		end)
 		GuideService.Set(A, 0)
 		if not ok then
@@ -11544,6 +11644,46 @@ test(
 						.. ": день не наступил, экспонаты закрыты или дня мало"
 				)
 			end
+		end)
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"Кнопки владельца: Tutorial забывает прежнюю Судную ночь — память подсказок новая, строка и пульс щита убраны",
+	function(A, _B, ctx)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		local RaidGuideService = require(Server.Services.RaidGuideService)
+		ensureDay()
+		local ok, err = pcall(function()
+			displayOwn(ctx, A, 1)
+			local data = DataService.GetData(A)
+			data.newcomer, data.coins = { hint = 0, shown = {} }, 1e5
+			TimeService.SkipTo("Preparation", -3)
+			RaidGuideService.Handlers.Serve(A, GameConfig.Guide.NoteHold)
+			local hint = lastSent(A, Remotes.Names.RaidHint)
+			check(
+				hint and hint.door == true,
+				"подсказки о двери нет — проверять нечего"
+			)
+			local before = RaidGuideService.Handlers.Session(A)
+			before.night = 1 -- была ночь, в которую было что терять: из неё вышел бы итог «Morning! …»
+
+			A:ClearSent()
+			OwnerTestService.Handlers.Tutorial(A)
+			local cleared = false
+			for _, event in A.Sent do
+				if event.name == Remotes.Names.RaidHint then
+					cleared = event.args[1] == nil
+				end
+			end
+			check(cleared, "подсказка и пульс щита остались на экране")
+			local after = RaidGuideService.Handlers.Session(A)
+			check(
+				after ~= before and after.night == nil and after.sent == nil and not after.guiding,
+				"память подсказок осталась от прежнего профиля"
+			)
 		end)
 		ownerButtonsCleanup()
 		check(ok, tostring(err))

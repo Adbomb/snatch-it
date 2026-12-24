@@ -7,8 +7,9 @@
 -- (одноразовый), лазер — урон и тревога владельцу, робот — бьёт воров в радиусе, если видит их (стены здания
 -- закрывают) и вор ниже Robot.Top, его можно сломать ударами. Лазер, ловушка и капкан смотрят путь вора за такт с
 -- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание 5 с, уроном не прерывается,
--- подсказка — у точки Door.Hack, устройство расходуется, дверь открыта для всех до конца ночи. Устройство списывается
--- при установке (из data.defense.owned)
+-- подсказка — у точки Door.Hack, устройство расходуется, дверь открыта для всех до конца ночи; нет устройства взлома
+-- нужного уровня или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
+-- списывается при установке (из data.defense.owned)
 -- и записывается в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
 -- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся.
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
@@ -319,8 +320,20 @@ local function nearDoor(thief: any, plot: PlotService.Plot): boolean
 	return root ~= nil and (root.Position - plot.floorOrigin * cfg.Door.Hack).Magnitude <= cfg.HackDistance
 end
 
+-- Уровень самой слабой отмычки, которая откроет дверь музея уровня need; nil — такой нет.
+local function lockpick(defense: any, need: number): number?
+	for level = need, #cfg.HackPrices do
+		if (defense.hacks["L" .. level] or 0) > 0 then
+			return level
+		end
+	end
+	return nil
+end
+
 -- Взлом двери: удержание «Взломать». Начало засчитывается только по правилам: Судная ночь, чужая закрытая дверь,
--- взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы 5 с у двери).
+-- взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы 5 с у двери). Отказы, из-за которых
+-- держать незачем, — сразу, а не через 5 с: музей новичка, лимиты кражи этой ночи, нет отмычки нужного уровня. Отмычка
+-- здесь только проверяется, списывает её hackComplete.
 local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	local m = museumOf(owner.UserId)
 	m.hackBegan[thief] = nil
@@ -336,6 +349,20 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	end
 	if newcomer(owner) then
 		Notify.Send(thief, TheftLedger.Newcomer, "Stop")
+		return
+	end
+	local limit = TheftService.Limit(thief, owner)
+	if limit then
+		Notify.Send(thief, limit, "Stop")
+		return
+	end
+	local defense = DataService.Defense(thief)
+	if not defense then
+		return
+	end
+	local need = levelOf(owner)
+	if not lockpick(defense, need) then
+		Notify.Send(thief, Loc.Msg("Defense.NeedLockpick", need), "Stop")
 		return
 	end
 	m.hackBegan[thief] = os.clock()
@@ -367,19 +394,12 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 		return
 	end
 	local need = levelOf(owner)
-	local used = nil
-	for level = need, #cfg.HackPrices do
-		local key = "L" .. level
-		if (defense.hacks[key] or 0) > 0 then
-			defense.hacks[key] -= 1
-			used = level
-			break
-		end
-	end
+	local used = lockpick(defense, need)
 	if not used then
 		Notify.Send(thief, Loc.Msg("Defense.NeedLockpick", need), "Stop")
 		return
 	end
+	defense.hacks["L" .. used] -= 1
 	m.hacked = true
 	for _, part in door.model:GetDescendants() do
 		if part:IsA("BasePart") then

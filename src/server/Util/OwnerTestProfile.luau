@@ -15,8 +15,8 @@
 --     шаги — те же, что у них, но без участка и сессии. Новый шаг в PlayerSession — добавить и сюда.
 -- Зависит от DataService, ItemRegistry, MuseumService, MuseumUpgradeService, PlotService, RoofBossService, CarryService,
 -- GymService, InventoryService, IncomeService, TheftService, DefenseService, ShopService, SettingsService, TutorialService,
--- GuideService, Util/DevRoof, Util/ItemFactory, Shared/RoofSlots, Shared/MuseumRules, Shared/TutorialRules,
--- Config/ProfileTemplate, Vendor/ProfileStore.
+-- GuideService, RaidGuideService, Util/DevRoof, Util/ItemFactory, Shared/Remotes, Shared/RoofSlots, Shared/MuseumRules,
+-- Shared/TutorialRules, Config/ProfileTemplate, Vendor/ProfileStore.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,6 +27,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
 local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local CarryService = require(Server.Services.CarryService)
@@ -40,6 +41,7 @@ local ItemRegistry = require(Server.Services.ItemRegistry)
 local MuseumService = require(Server.Services.MuseumService)
 local MuseumUpgradeService = require(Server.Services.MuseumUpgradeService)
 local PlotService = require(Server.Services.PlotService)
+local RaidGuideService = require(Server.Services.RaidGuideService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local SettingsService = require(Server.Services.SettingsService)
 local ShopService = require(Server.Services.ShopService)
@@ -151,6 +153,9 @@ function OwnerTestProfile.Restart(player: Player): boolean
 	DefenseService.OnPlayerLeaving(player)
 	TutorialService.OnPlayerLeaving(player)
 	GuideService.OnPlayerLeaving(player)
+	RaidGuideService.OnPlayerLeaving(player) -- память подсказок первой Судной ночи
+	-- игрок остаётся в игре: прежняя подсказка и пульс щита сами не уйдут — новая память о них уже не знает
+	Remotes.FireClient(Remotes.Names.RaidHint, player, nil)
 	CarryService.LoseCarried(player, "обучение заново (тестовый сервер владельца)")
 	MuseumService.UnloadMuseum(player)
 	RoofBossService.Hide(player)

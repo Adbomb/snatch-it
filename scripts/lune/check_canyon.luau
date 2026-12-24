@@ -332,8 +332,8 @@ local shopParts = 0
 for _ in ShopKit.Meshes do
 	shopParts += 1
 end
-for _, kind in { "Sell", "Aura" } do
-	local shop = ShopKit[kind]
+for _, place in MapLayout.Shops do
+	local shop = ShopKit[place.kind]
 	shopParts += #shop.collide + #shop.lights
 	for _ in shop.labels do
 		shopParts += 1

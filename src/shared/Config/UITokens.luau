@@ -673,6 +673,7 @@ UITokens.Defense = {
 	-- Луч указателя до пола: длина (стадов); деталь, погашенную музейной камерой (LocalTransparencyModifier не меньше
 	-- Faded, камера ставит MuseumCamera.Fade), пропускает — не больше Skips раз (прежний музей — ни разу)
 	GhostRay = { Length = 300, Faded = 0.5, Skips = MuseumSet.Defense.GhostSkips },
+	TapShift = 10, -- px: палец отошёл от начала меньше — короткое касание (ставит образец), иначе — поворот камеры
 	SpotNames = { Entrance = "entrance", Gallery = "gallery" }, -- в строке «стоит: …»
 	SpotButtons = { Entrance = "Entrance", Gallery = "Gallery" }, -- на кнопках мест лазера
 	RobotBar = { -- полоска HP робота-охранника (BillboardGui, стады)

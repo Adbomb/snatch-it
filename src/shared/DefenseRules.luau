@@ -7,6 +7,7 @@
 -- { cycle, level } }; прежний формат (вид → количество, вид → круг) переводит Normalize: устройствам назначается
 -- сохранённый уровень музея игрока, ничего не удаляется.
 -- Ширина ловушки и капкана — под радиус срабатывания (ModelScale): модель и образец расстановки берут её отсюда.
+-- Расстановка пальцем: какое касание короткое (TouchDown / TouchMove / TouchUp) и точка пола под ним (FloorSpot).
 -- Причины отказа — английский текст или Loc.Msg (D105). Зависит от переданного конфига (GameConfig.Defense) и Loc.
 
 local Loc = require(script.Parent.Loc)
@@ -58,6 +59,17 @@ function DefenseRules.Price(cfg: any, kind: string, level: number): number?
 		return nil
 	end
 	return DefenseRules.HackPrice(cfg, level) * share
+end
+
+-- Виды для окна «Защита» в его порядке: без цены (капкан) вид не продаётся — в окне его нет.
+function DefenseRules.Sold(cfg: any): { string }
+	local list = {}
+	for _, kind in DefenseRules.Types do
+		if DefenseRules.Price(cfg, kind, 1) then
+			table.insert(list, kind)
+		end
+	end
+	return list
 end
 
 -- Устройств в музее уровня level: min(уровень, MaxDevices) (D37).
@@ -361,6 +373,47 @@ function DefenseRules.CheckFreeSpot(
 		end
 	end
 	return nil
+end
+
+-- ── Расстановка пальцем (окно «Защита» на телефоне) ───────────────────────────────────────────────────────
+
+-- Точка пола под точкой мира at, в осях участка (origin — середина фасада на полу): её показывает образец и получает
+-- сервер.
+function DefenseRules.FloorSpot(origin: CFrame, at: Vector3): Vector3
+	local spot = origin:PointToObjectSpace(at)
+	return Vector3.new(spot.X, 0, spot.Z)
+end
+
+-- Точка экрана внутри прямоугольника (левый верхний угол и размер): рамка джойстика.
+function DefenseRules.InFrame(at: Vector2, corner: Vector2, size: Vector2): boolean
+	return at.X >= corner.X and at.Y >= corner.Y and at.X <= corner.X + size.X and at.Y <= corner.Y + size.Y
+end
+
+-- Пальцы на экране: где начал, насколько далеко отходил от начала (px), был ли всё время один.
+export type Touches = { [any]: { from: Vector2, shift: number, alone: boolean } }
+
+-- Палец коснулся экрана. Второй палец рядом с первым — это щипок камеры: ни один из них уже не короткое касание.
+function DefenseRules.TouchDown(touches: Touches, finger: any, at: Vector2)
+	local alone = next(touches) == nil
+	for _, other in touches do
+		other.alone = false
+	end
+	touches[finger] = { from = at, shift = 0, alone = alone }
+end
+
+function DefenseRules.TouchMove(touches: Touches, finger: any, at: Vector2)
+	local touch = touches[finger]
+	if touch then
+		touch.shift = math.max(touch.shift, (at - touch.from).Magnitude)
+	end
+end
+
+-- Палец поднят. true — короткое касание: за всё время не отошёл от начала на limit px (дальше — это поворот камеры).
+function DefenseRules.TouchUp(touches: Touches, finger: any, at: Vector2, limit: number): boolean
+	DefenseRules.TouchMove(touches, finger, at)
+	local touch = touches[finger]
+	touches[finger] = nil
+	return touch ~= nil and touch.alone and touch.shift < limit
 end
 
 -- Фиксированные места: дверь — «Entrance», лазер — имена из cfg.Lasers. nil — у вида нет фиксированных мест.

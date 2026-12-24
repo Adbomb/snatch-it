@@ -44,6 +44,15 @@ export type BeginArgs = {
 	newcomer: boolean?, -- D119: владелец — новичок под защитой (Shared/NewcomerRules)
 }
 
+-- Лимиты события — часть BeginArgs: их же проверяет дверь до взлома (DefenseService).
+export type LimitArgs = {
+	event: number,
+	thief: number,
+	owner: number,
+	thiefDone: boolean,
+	ownerLost: boolean,
+}
+
 export type Ledger = typeof(setmetatable(
 	{} :: {
 		hold: number,
@@ -76,6 +85,17 @@ function TheftLedger.new(holdSeconds: number, tolerance: number?, retrySeconds: 
 	}, TheftLedger)
 end
 
+-- Лимиты события (D37): вор уже унёс своё или музей уже потерял своё — причина отказа; nil — лимиты целы.
+function TheftLedger.Limit(self: Ledger, a: LimitArgs): Loc.Text?
+	if a.thiefDone or self.done[a.thief] == a.event then
+		return "You already snatched an item tonight"
+	end
+	if a.ownerLost or self.lost[a.owner] == a.event then
+		return "This museum already lost an item tonight"
+	end
+	return nil
+end
+
 -- Можно ли начать кражу (now — для паузы после сорванной попытки). Возвращает причину отказа для игрока.
 function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolean, Loc.Text?)
 	if a.phase ~= "Open" then
@@ -106,11 +126,9 @@ function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolea
 	if a.carrying or self.byThief[a.thief] then
 		return false, "Hands full — a thief carries only one item"
 	end
-	if a.thiefDone or self.done[a.thief] == a.event then
-		return false, "You already snatched an item tonight"
-	end
-	if a.ownerLost or self.lost[a.owner] == a.event then
-		return false, "This museum already lost an item tonight"
+	local limit = self:Limit(a)
+	if limit then
+		return false, limit
 	end
 	if self.byUid[a.uid] then
 		return false, "Someone is already snatching this exhibit"

@@ -268,7 +268,7 @@ local function boardRefusal(player: any): string?
 		return "Finish catching first"
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Your hands are full — carry away or sell the capsule first"
+		return "Your hands are full — carry away or sell the monster first"
 	end
 	-- капкан и нокаут (PvpService): пушка не должна снимать их и уносить от нападающих
 	if player:GetAttribute("Snared") or player:GetAttribute("Knocked") or MoveGuard.IsPinned(player) then
@@ -470,7 +470,7 @@ local function refusal(player: any, level: any, kind: any): string?
 		return "Finish catching first"
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Your hands are full — carry away or sell the capsule first"
+		return "Your hands are full — carry away or sell the monster first"
 	end
 	if not seats[player] then
 		return "Step on the strip at the edge — the cannon will appear"
@@ -824,7 +824,7 @@ local function resolve(session: Session, quality: number)
 				throw.bosses[key] = if throw.bosses[key] > 1 then throw.bosses[key] - 1 else nil
 				throw.bossStage[key] = oldStage
 			end
-			Notify.Send(player, "Couldn't give you the capsule — your Catchaboom is back", "Stop")
+			Notify.Send(player, "Couldn't give you the monster — your Catchaboom is back", "Stop")
 			return
 		end
 		CarryService.RegisterMapItem(created, part)
@@ -1001,7 +1001,7 @@ function ThrowService.SellCarried(player: any): boolean
 	local uid = ItemRegistry.GetCarriedBy(player)
 	local entry = uid and ItemRegistry.Get(uid)
 	if not data or not uid or not entry or entry.state ~= "Carried" or entry.carrier ~= player then
-		Notify.Send(player, "You have no capsule to sell", "Stop")
+		Notify.Send(player, "You have no monster to sell", "Stop")
 		return false
 	end
 	local tutorial = GameConfig.Throw.OldLoop and DataService.Tutorial(player) -- D103: обучение выключено — не замок
