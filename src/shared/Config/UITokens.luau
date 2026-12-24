@@ -328,6 +328,14 @@ UITokens.MuseumCamera = {
 	-- камера в другой части музея, чем персонаж (за стеной галереи — в зале и наоборот): экспонаты и постаменты той
 	-- части ближе OtherRoomRadius к камере гаснут — передний план чужой комнаты не загромождает кадр
 	OtherRoomRadius = MuseumSet.Camera.OtherRoom,
+	-- Крыша и тумба у входа (D118 п. 9, Shared/RoofCamera): детали монстров и боссов ближе RoofNear к камере гаснут, как и
+	-- те, что закрывают игрока; 0 — ни гашения, ни плоскости. RoofFloor — на столько выше плиты держится камера.
+	-- RoofTags — боссы крыш и монстры для показа (Util/DevRoof); настоящие — в папке RoofExhibits участка. RoofSwell —
+	-- во столько раз шар грубой проверки больше габарита: позы выходят за него (спящий Йети — в 1.36)
+	RoofNear = MuseumSet.Camera.RoofNear,
+	RoofFloor = 0.5,
+	RoofTags = { "RoofBoss", "RoofShow" },
+	RoofSwell = 1.5,
 }
 
 -- Тренировка с гантелью в руке (D51, Controllers/TrainingController): подъём к бицепсу и опускание — процедурно (D18).

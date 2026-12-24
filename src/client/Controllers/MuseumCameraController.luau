@@ -32,8 +32,13 @@
 -- персонаж, не считается. Выбранное игроком расстояние не меняется.
 -- Музей Б (D101): «галереи» — боковые проходы под балконом (за колоннадой двора, |x| > CourtX); большие меши
 -- отделки без столкновений (фасад, арки, мозаика — на весь музей) не гаснут: их коробка закрывала бы всё.
--- Зависит от Config/MuseumSet, Config/UITokens, CarryZoom.
+-- Легендарные и боссы на крышах и на тумбах у входа (набор ×3, D118 п. 9, расчёт — Shared/RoofCamera) — отдельный проход
+-- по всем участкам, где бы игрок ни стоял: крыша — не «внутри музея». Гаснут детали, что закрывают игрока или вплотную
+-- к камере. На крыше камера не уходит под плиту: встаёт на её поверхность, выбранное расстояние прежнее. Прозрачность
+-- деталей пишут и другие (завеса капсулы, презентация) — такую деталь оставляем им.
+-- Зависит от Config/MuseumSet, Config/UITokens, CarryZoom, RoofCamera.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -43,6 +48,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local CarryZoom = require(Shared:WaitForChild("CarryZoom"))
 local MuseumSet = require(Config:WaitForChild("MuseumSet"))
+local RoofCamera = require(Shared:WaitForChild("RoofCamera"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 
 local T = UITokens.MuseumCamera
@@ -192,25 +198,6 @@ local function cacheOf(plot: Instance): Cache?
 	return built
 end
 
--- Одна ось теста плит: сужает [t0, t1]; nil — мимо.
-local function slab(o: number, d: number, h: number, t0: number, t1: number): (number?, number)
-	if math.abs(d) < 1e-6 then
-		if o < -h or o > h then
-			return nil, t1
-		end
-		return t0, t1
-	end
-	local u, v = (-h - o) / d, (h - o) / d
-	if u > v then
-		u, v = v, u
-	end
-	t0, t1 = math.max(t0, u), math.min(t1, v)
-	if t0 > t1 then
-		return nil, t1
-	end
-	return t0, t1
-end
-
 -- Отрезок a → b толщиной pad (коробка детали раздута на pad) пересекает коробку детали (тест плит в осях детали).
 local function hits(box: Box, a: Vector3, b: Vector3, pad: number?): boolean
 	local p = pad or 0
@@ -221,17 +208,7 @@ local function hits(box: Box, a: Vector3, b: Vector3, pad: number?): boolean
 	if (a + ab * t - box.center).Magnitude > box.radius + p then
 		return false
 	end
-	local o = box.inv * a
-	local d = box.inv:VectorToWorldSpace(ab)
-	local h = box.half
-	local t0: number?, t1 = slab(o.X, d.X, h.X + p, 0, 1)
-	if t0 then
-		t0, t1 = slab(o.Y, d.Y, h.Y + p, t0, t1)
-	end
-	if t0 then
-		t0, t1 = slab(o.Z, d.Z, h.Z + p, t0, t1)
-	end
-	return t0 ~= nil
+	return (RoofCamera.Crosses(box.inv * a, box.inv:VectorToWorldSpace(ab), box.half, p))
 end
 
 -- Надписи на погашенной детали (табличка постамента — SurfaceGui с тёмным фоном): прозрачность детали на них не
@@ -581,6 +558,119 @@ local function fadeBlockingExhibits(
 	end
 end
 
+-- Монстр или босс для RoofCamera: группы видимых деталей; веки и глаза — в группе своей головы (гаснут вместе с ней).
+-- Собирается один раз и заново, когда в модели появилось новое (приходит на клиент по частям).
+local things: { [Instance]: RoofCamera.Thing } = setmetatable({}, { __mode = "k" }) :: any
+local function thingOf(model: PVInstance): RoofCamera.Thing
+	local thing = things[model]
+	if thing then
+		return thing
+	end
+	local groups: { [Instance]: { BasePart } } = {}
+	local parts = model:GetDescendants()
+	table.insert(parts, model)
+	local small: { BasePart } = {}
+	for _, d in parts do
+		if d:IsA("BasePart") then
+			if string.find(d.Name, "^Lid") or string.find(d.Name, "^Eye") then
+				table.insert(small, d)
+			elseif d.Transparency < 0.95 then
+				groups[d] = { d }
+			end
+		end
+	end
+	for _, d in small do
+		local joint = d:FindFirstChildWhichIsA("JointInstance")
+		local head = joint and joint.Part0 and groups[joint.Part0]
+		if head then
+			table.insert(head, d)
+		else
+			groups[d] = { d }
+		end
+	end
+	local center, size: Vector3
+	if model:IsA("Model") then
+		local frame, box = model:GetBoundingBox() -- босса сервер не двигает
+		center, size = frame.Position, box
+	else
+		center, size = (model :: BasePart).Position, (model :: BasePart).Size
+	end
+	local list = {}
+	for _, group in groups do
+		table.insert(list, group)
+	end
+	local built: RoofCamera.Thing = { center = center, radius = size.Magnitude / 2 * T.RoofSwell, groups = list }
+	things[model] = built
+	model.DescendantAdded:Once(function()
+		things[model] = nil
+	end)
+	return built
+end
+
+local found: { [BasePart]: boolean } = {}
+local function fadeRoof(eye: Vector3, focus: Vector3, root: Vector3, want: { [BasePart]: boolean })
+	local view: RoofCamera.View = { eye = eye, focus = focus, root = root, pad = T.Probe, near = T.RoofNear }
+	table.clear(found)
+	local function look(model: Instance)
+		if model:IsA("BasePart") then
+			local thing = thingOf(model)
+			thing.center = model.Position -- место у входа переезжает на крышу и обратно
+			RoofCamera.FadeInto(view, thing, found)
+		elseif model:IsA("Model") then
+			RoofCamera.FadeInto(view, thingOf(model), found)
+		end
+	end
+	local plots = workspace:FindFirstChild("World") and workspace.World:FindFirstChild("Plots")
+	for _, plot in if plots then plots:GetChildren() else {} do
+		local exhibits = plot:FindFirstChild("RoofExhibits")
+		for _, ex in if exhibits then exhibits:GetChildren() else {} do
+			look(ex)
+		end
+	end
+	for _, tag in T.RoofTags do
+		for _, model in CollectionService:GetTagged(tag) do
+			if model:IsDescendantOf(workspace) then
+				look(model)
+			end
+		end
+	end
+	for part in found do
+		if part.Parent and (faded[part] ~= nil or part.LocalTransparencyModifier < 0.001) then
+			want[part] = true
+		end
+	end
+end
+
+-- Прозрачность нашей погашенной детали сменил другой код — деталь больше не наша, его значение остаётся.
+local function dropForeign()
+	for part, value in faded do
+		if math.abs(part.LocalTransparencyModifier - value) > 0.001 then
+			faded[part] = nil
+			setGuis(part, false)
+		end
+	end
+end
+
+-- Камера под плитой крыши — на её поверхность, вдоль взгляда (D118 п. 9).
+local function liftFromRoof(camera: Camera)
+	local cf, focus = camera.CFrame, camera.Focus.Position
+	local plots = workspace:FindFirstChild("World") and workspace.World:FindFirstChild("Plots")
+	for _, plot in if plots then plots:GetChildren() else {} do
+		local origin = plot:GetAttribute("FloorOrigin")
+		if typeof(origin) == "CFrame" then
+			local at = RoofCamera.FloorHit(
+				origin:PointToObjectSpace(focus),
+				origin:PointToObjectSpace(cf.Position),
+				T.RoofFloor
+			)
+			if at then
+				camera.CFrame = cf + (focus - cf.Position) * (1 - at)
+				return
+			end
+		end
+	end
+end
+
 -- участок и коробки, которые нашёл шаг гашения в этом кадре (он раньше камеры Roblox, подтягивание — после)
 local currentPlot: Model? = nil
 local currentCache: Cache? = nil
@@ -599,6 +689,9 @@ local function clampStep(dt: number)
 			-- вдоль взгляда: тряска вбок не считается
 			seen = { focus = focus, look = at.LookVector, distance = (focus - at.Position):Dot(at.LookVector) }
 		end
+	end
+	if T.RoofNear > 0 and camera and camera.CameraType == Enum.CameraType.Custom then
+		liftFromRoof(camera)
 	end
 	local plot, cache = currentPlot, currentCache
 	if not plot or not cache or not camera or not root or camera.CameraType ~= Enum.CameraType.Custom then
@@ -826,6 +919,12 @@ local function step(dt: number)
 					end
 				end
 			end
+		end
+	end
+	if T.RoofNear > 0 then
+		dropForeign()
+		if root and camera and camera.CameraType == Enum.CameraType.Custom then
+			fadeRoof(camera.CFrame.Position, camera.Focus.Position, root.Position, want)
 		end
 	end
 	local gallery = false

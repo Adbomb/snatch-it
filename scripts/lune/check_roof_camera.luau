@@ -1,0 +1,370 @@
+--!nocheck
+-- Проверка камеры на крыше музея ×3 (Shared/RoofCamera, D118 п. 9) без Roblox Studio (Lune). На крыше стоят все виды
+-- Config/Items (по четыре за раз, в росте крыши, в позе покоя) и по очереди все боссы, у которых есть скелет (поза сна);
+-- игрок — в узлах сетки по всей крыше, камера — 12.5 и 24, поворот через 45°, наклон −10, 10 и 25° (плюс — снизу вверх).
+-- Камера Roblox — упрощённо: упирается в твёрдую плиту крыши (Platform). Должно быть: игрока не закрывает ни одна
+-- непогашенная деталь (своя проверка, не та, что в модуле), камера не под плитой мест, веки гаснут вместе с головой; у
+-- набора Old не гаснет ничего. То же у тумбы днём. Плоскость — там же, где MuseumSpace.OnRoofLocal.
+-- Запуск из корня репозитория: lune run scripts/lune/check_roof_camera.luau. Ошибка — код 1.
+
+local process = require("@lune/process")
+
+local Env = require("./env")
+Env.UseSet("X3")
+local Shared = "ReplicatedStorage.Shared."
+local Vector3, CFrame = Env.roblox.Vector3, Env.roblox.CFrame
+local RoofCamera = Env.Require(Shared .. "RoofCamera")
+local MuseumSet = Env.Require(Shared .. "Config.MuseumSet")
+local MuseumSpace = Env.Require(Shared .. "MuseumSpace")
+local RoofSlots = Env.Require(Shared .. "RoofSlots")
+local RoofBossRules = Env.Require(Shared .. "RoofBossRules")
+local CreatureAnim = Env.Require(Shared .. "CreatureAnim")
+local CreatureRigs = Env.Require(Shared .. "Config.CreatureRigs")
+local BossAnim = Env.Require(Shared .. "BossAnim")
+local Items = Env.Require(Shared .. "Config.Items")
+local T = Env.Require(Shared .. "Config.UITokens").MuseumCamera
+local Old = Env.Require(Shared .. "Config.MuseumSets.Old")
+local ItemFactory = Env.Require("ServerScriptService.Server.Util.ItemFactory")
+local L = MuseumSet.Layout
+local R, F = L.Roof, L.Size.Floor
+local PAD = R.Top + R.Pad - F
+local BOSSES = {
+	{ 1, "Boss1DogRig" },
+	{ 2, "Boss2TraderRig" },
+	{ 3, "Boss3RatKingRig" },
+	{ 4, "Boss4SphinxRig" },
+	{ 5, "Boss5YetiRig" },
+	{ 10, "Boss10DragonRig" },
+}
+local ZOOMS, TILTS = { 12.5, 24 }, { -10, 10, 25 }
+local STEP = 13 -- сетка мест игрока, стадов
+local STAND, HEAD = 3, 4.5 -- корень и фокус камеры над полом
+
+local failed, passed = 0, 0
+local function check(ok: boolean, message: string)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+		print("  ОШИБКА " .. message)
+	end
+end
+
+check(T.RoofNear == 4 and T.RoofFloor == 0.5 and T.Fade == 0.75 and T.Probe == 0.6, "числа набора X3")
+check(Old.Camera.RoofNear == 0, "у набора Old гашение на крыше включено")
+
+-- Точка на отрезке внутри коробки (без запаса) — своими силами: отрезок обрезается гранями по очереди.
+local function covered(part, a, b): boolean
+	local cf, h = part.CFrame, part.Size / 2
+	local p, q = cf:PointToObjectSpace(a), cf:PointToObjectSpace(b)
+	local from, to = 0, 1
+	for _, axis in { "X", "Y", "Z" } do
+		local u, w, s = p[axis], q[axis] - p[axis], h[axis]
+		for _, side in { 1, -1 } do
+			-- side × (u + w t) ≤ s
+			local k, free = side * w, s - side * u
+			if math.abs(k) < 1e-9 then
+				if free < 0 then
+					return false
+				end
+			elseif k > 0 then
+				to = math.min(to, free / k)
+			else
+				from = math.max(from, free / k)
+			end
+		end
+	end
+	return from <= to
+end
+
+local function thing(name: string, parts, center, size)
+	local groups, by = {}, {}
+	for _, p in parts do
+		if p.head then
+			table.insert(by[p.head], p)
+		else
+			by[p.name] = { p }
+			table.insert(groups, by[p.name])
+		end
+	end
+	local far, radius = 0, size.Magnitude / 2 * T.RoofSwell
+	for _, p in parts do
+		for i = 0, 7 do
+			local corner = Vector3.new(i % 2 - 0.5, i // 2 % 2 - 0.5, i // 4 - 0.5) * p.Size
+			far = math.max(far, (p.CFrame:PointToWorldSpace(corner) - center).Magnitude)
+		end
+	end
+	check(
+		far <= radius,
+		("%s: поза выходит за шар габарита (%.1f из %.1f)"):format(name, far, radius)
+	)
+	return { center = center, radius = radius, groups = groups, parts = parts, heads = by }
+end
+
+-- Монстр вида id на месте at в позе покоя; веки закрыты.
+local function monster(id: string, at, moment: number)
+	local root = ItemFactory.Create(id, "Legendary", "Roof")
+	local rig, k = CreatureRigs[id], root:GetAttribute("RigScale") or 1
+	local pose = CreatureAnim.Transforms(rig, 777, moment, "Calm", false, {})
+	local frames, motors = { [root] = at }, {}
+	for _, d in root:GetDescendants() do
+		if d:IsA("Motor6D") or d:IsA("Weld") then
+			table.insert(motors, d)
+		end
+	end
+	local parts, left = {}, #motors
+	while left > 0 do
+		local before = left
+		for i, m in motors do
+			if m and frames[m.Part0] then
+				local move = pose[m.Name] or CFrame.identity
+				move = CFrame.new(move.Position * k) * (move - move.Position)
+				frames[m.Part1] = frames[m.Part0] * m.C0 * move * m.C1:Inverse()
+				local lid = rig.Lids and rig.Lids[m.Name]
+				table.insert(parts, {
+					name = m.Name,
+					head = lid and lid.part,
+					CFrame = frames[m.Part1],
+					Size = m.Part1.Size,
+					Transparency = 0,
+				})
+				motors[i] = false
+				left -= 1
+			end
+		end
+		assert(left < before, id .. ": сустав без родителя")
+	end
+	table.sort(parts, function(a, b)
+		return (a.head == nil and b.head ~= nil) or ((a.head == nil) == (b.head == nil) and a.name < b.name)
+	end)
+	return thing(id, parts, at.Position, root.Size)
+end
+
+local function boss(zone: number, name: string, moment: number)
+	local rig = Env.Require(Shared .. "Config." .. name)
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	local function grow(at, size)
+		lo, hi = lo:Min(at - size / 2), hi:Max(at + size / 2)
+	end
+	for _, info in rig.Parts do
+		grow(info.pivot + info.center, info.size)
+	end
+	if rig.MembraneMesh then
+		grow(rig.MembraneMesh.center, rig.MembraneMesh.size)
+	end
+	local k = RoofBossRules.Scale(hi - lo)
+	local size = (hi - lo) * k
+	local home = CFrame.new(0, -F, 0) * RoofBossRules.BoxFrame(size) * CFrame.new(-(lo + hi) / 2 * k)
+	local pose = BossAnim.Sample(rig, { state = "Sleep", t = moment, clock = moment, moving = false })
+	local joints, parts = {}, {}
+	local function add(part, joint, center, box, head)
+		table.insert(parts, {
+			name = part,
+			head = head,
+			CFrame = joint * CFrame.new(center * k),
+			Size = box * k,
+			Transparency = 0,
+		})
+	end
+	for _, part in rig.Order do
+		local info = rig.Parts[part]
+		local up = if info.parent
+			then joints[info.parent] * CFrame.new((info.pivot - rig.Parts[info.parent].pivot) * k)
+			else home * CFrame.new(info.pivot * k)
+		local move = pose[part] or CFrame.identity
+		joints[part] = up * CFrame.new(move.Position * k) * (move - move.Position)
+		add(part, joints[part], info.center, info.size, if string.find(part, "^Eye") then info.parent else nil)
+	end
+	for part, extra in rig.Extras or {} do
+		add(part, joints[extra.joint], extra.center, extra.size, if extra.eye then extra.joint else nil)
+	end
+	if rig.MembraneMesh then
+		add("WingMembranes", home, rig.MembraneMesh.center, rig.MembraneMesh.size)
+	end
+	return thing(name, parts, (home * CFrame.new((lo + hi) / 2 * k)).Position, size)
+end
+
+-- Плиты крыши (Platform): камера Roblox об них останавливается.
+local slabs = {}
+for _, box in L.Shell do
+	if box.role == "Platform" then
+		table.insert(slabs, { center = (box.lo + box.hi) / 2 - Vector3.new(0, F, 0), half = (box.hi - box.lo) / 2 })
+	end
+end
+check(#slabs == 3, "плит крыши не три")
+local function overRoof(at): boolean
+	local x = math.abs(at.X)
+	return (x > R.Inner and x < R.Outer and at.Z > R.Front and at.Z < R.Back)
+		or (x <= R.Inner and at.Z > R.BossFront and at.Z < R.BossBack)
+end
+
+local count = {
+	views = 0,
+	before = 0,
+	covered = 0,
+	under = 0,
+	underBefore = 0,
+	faded = 0,
+	most = 0,
+	old = 0,
+	lids = 0,
+	plane = 0,
+}
+local function look(things, feet, zoom: number, yaw: number, tilt: number)
+	local root, focus = feet + Vector3.new(0, STAND, 0), feet + Vector3.new(0, HEAD, 0)
+	local dir = (CFrame.Angles(0, math.rad(yaw), 0) * CFrame.Angles(math.rad(tilt), 0, 0)).LookVector
+	local want = focus - dir * zoom
+	local near = 1
+	for _, s in slabs do
+		local on, at = RoofCamera.Crosses(focus - s.center, want - focus, s.half, 0)
+		if on then
+			near = math.min(near, math.max(at - 0.01, 0))
+		end
+	end
+	local eye = focus + (want - focus) * near
+	local hit, plane = RoofCamera.FloorHit(focus, eye, T.RoofFloor), PAD + T.RoofFloor
+	if focus.Y > plane and overRoof(eye) and eye.Y < PAD then
+		count.underBefore += 1
+	end
+	-- правило заказчика дословно: точка пересечения с плоскостью над крышей — камера в ней
+	if focus.Y > plane and eye.Y < plane then
+		local at = (focus.Y - plane) / (focus.Y - eye.Y)
+		if MuseumSpace.OnRoofLocal(focus + (eye - focus) * at) then
+			count.plane += if hit and math.abs(hit - at) < 1e-3 then 0 else 1
+		end
+	end
+	if hit then
+		eye = focus + (eye - focus) * hit
+	end
+	if focus.Y > plane and overRoof(eye) and eye.Y < PAD then
+		count.under += 1
+	end
+	count.views += 1
+	local out, off = {}, {}
+	local view = { eye = eye, focus = focus, root = root, pad = T.Probe, near = T.RoofNear }
+	for _, t in things do
+		RoofCamera.FadeInto(view, t, out)
+	end
+	view.near = Old.Camera.RoofNear
+	for _, t in things do
+		RoofCamera.FadeInto(view, t, off)
+	end
+	count.old += if next(off) then 1 else 0
+	local before, after, n = false, false, 0
+	for _, t in things do
+		-- шар с большим запасом: дальше него деталей нет
+		if (t.center - focus).Magnitude < t.radius * 1.5 + zoom then
+			for _, part in t.parts do
+				if covered(part, eye, focus) or covered(part, eye, root) then
+					before = true
+					after = after or not out[part]
+				end
+				n += if out[part] then 1 else 0
+				if part.head and out[t.heads[part.head][1]] ~= out[part] then
+					count.lids += 1
+				end
+			end
+		end
+	end
+	count.before += if before then 1 else 0
+	count.covered += if after then 1 else 0
+	count.faded += n
+	count.most = math.max(count.most, n)
+end
+
+local function around(things, feet)
+	for _, zoom in ZOOMS do
+		for yaw = 0, 315, 45 do
+			for _, tilt in TILTS do
+				look(things, feet, zoom, yaw, tilt)
+			end
+		end
+	end
+end
+
+local ids = {}
+for id in Items do
+	table.insert(ids, id)
+end
+table.sort(ids)
+local places = {}
+for x = -R.Outer + 3, R.Outer - 3, STEP do
+	for z = R.Front + 3, R.BossBack - 3, STEP do
+		local at = Vector3.new(x, PAD, z)
+		if overRoof(at) then
+			table.insert(places, at)
+		end
+	end
+end
+local round = 0
+for first = 1, #ids, RoofSlots.Count do
+	round += 1
+	local moment = round * 1.7
+	local spec = BOSSES[(round - 1) % #BOSSES + 1]
+	local things = { boss(spec[1], spec[2], moment) }
+	for i = 1, RoofSlots.Count do
+		local id = ids[(first + i - 2) % #ids + 1]
+		local tall = ItemFactory.Create(id, "Legendary", "Roof").Size.Y
+		table.insert(things, monster(id, RoofSlots.Frame(RoofSlots.Slot(i), CFrame.identity, tall, 1), moment))
+	end
+	for _, at in places do
+		around(things, at)
+	end
+end
+check(round >= #BOSSES, "на крыше были не все боссы")
+local roof = table.clone(count)
+
+-- у тумбы днём: музей 3, все виды по очереди, игрок — вокруг на земле
+local X = RoofSlots.PlinthX(3)
+for i, id in ids do
+	local tall = ItemFactory.Create(id, "Legendary", "Roof").Size.Y
+	local things = { monster(id, RoofSlots.Plinth(CFrame.identity, tall, 3), i * 1.3) }
+	for _, off in { { 40, 0 }, { -40, 0 }, { 0, 50 }, { 0, -50 }, { 36, -47 }, { -36, -47 } } do
+		around(things, Vector3.new(X + off[1], -F, L.Plinth.Stand + off[2]))
+	end
+end
+
+print(
+	("крыша: видов %d, мест игрока %d; закрыт до гашения — %d, после — %d; камера под плитой: было %d, стало %d; погашено в среднем %.1f, не больше %d"):format(
+		roof.views,
+		#places,
+		roof.before,
+		roof.covered,
+		roof.underBefore,
+		roof.under,
+		roof.faded / roof.views,
+		roof.most
+	)
+)
+print(
+	("тумба: видов %d; закрыт до — %d, после — %d"):format(
+		count.views - roof.views,
+		count.before - roof.before,
+		count.covered - roof.covered
+	)
+)
+check(roof.before > 0 and roof.underBefore > 0, "проверка ничего не ловит")
+check(count.covered == 0, ("игрок закрыт непогашенной деталью: %d"):format(count.covered))
+check(count.under == 0, ("камера под плитой: %d"):format(count.under))
+check(count.plane == 0, ("плоскость не там, где OnRoofLocal: %d"):format(count.plane))
+check(count.old == 0, ("у Old что-то погашено: %d"):format(count.old))
+check(count.lids == 0, ("веко отдельно от головы: %d"):format(count.lids))
+
+-- над двором и за краем крыши правила нет
+local over = Vector3.new(R.Inner + 1, PAD + HEAD, 40)
+check(
+	RoofCamera.FloorHit(over, over + Vector3.new(-30, -20, 0), 0.5) == nil,
+	"над двором камеру держит"
+)
+local edge = Vector3.new(R.Outer - 2, PAD + HEAD, 40)
+check(
+	RoofCamera.FloorHit(edge, edge + Vector3.new(20, -15, 0), 0.5) == nil,
+	"за краем крыши камеру держит"
+)
+check(
+	RoofCamera.FloorHit(Vector3.new(80, 3, 40), Vector3.new(80, 1, 60), 0.5) == nil,
+	"внизу, в зале, правило действует"
+)
+
+print(("Камера на крыше: проверок %d, ошибок %d"):format(passed + failed, failed))
+process.exit(if failed == 0 then 0 else 1)

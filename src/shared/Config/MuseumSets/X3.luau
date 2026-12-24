@@ -152,6 +152,7 @@ return {
 		Exhibit = 35,
 		OtherRoom = 18,
 		CarryNear = 16,
+		RoofNear = 4,
 		Away = { Per = 1.65, Height = 6.5, Near = 12.5, Far = 24 }, -- 4.5 → 12.5, 9 → 16.6, 13.5 → 24
 	},
 	See = {
