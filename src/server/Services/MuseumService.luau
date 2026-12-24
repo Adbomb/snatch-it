@@ -31,6 +31,7 @@ local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
 local Log = require(ServerScriptService.Server.Util.Log)
 local Notify = require(ServerScriptService.Server.Util.Notify)
 local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
+local PedestalRoom = require(ServerScriptService.Server.Util.PedestalRoom)
 local Prompts = require(ServerScriptService.Server.Util.Prompts)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -155,9 +156,11 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 	local showcase = plot.showcases[slot]
 	-- постамент под редкость особи (D101): экспонат встаёт на его верх
 	local def = Items[part:GetAttribute("ItemId")]
+	local before = showcase.Size
 	PartBuilder.FitShowcase(showcase, Rarities.Normalize(part:GetAttribute("Rarity") or (def and def.rarity)))
 	local lift = PartBuilder.TopLift(showcase, part:GetAttribute("ItemId")) -- бархат главного пьедестала
 	part.Anchored = true
+	part.CanCollide = false -- корень монстра шире тумбы: твёрдый зажимал того, кто стоит рядом (D119)
 	ItemFactory.Resize(part, "Pedestal") -- из рук: там рост не выше 6.5 (D111)
 	part.CFrame = showcase.CFrame
 		* CFrame.new(0, showcase.Size.Y / 2 + lift + part.Size.Y / 2, 0)
@@ -171,6 +174,7 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 	part.Parent = plot.exhibits
 	showcase:SetAttribute("Occupied", true)
 	IncomeService.Label(part, part:GetAttribute("ItemId")) -- «+X/сек» над экспонатом (D40)
+	PedestalRoom.Clear(showcase, before) -- тумба стала шире — людей из неё на пол перед табличкой (D119)
 end
 
 -- Презентация после успешного размещения: событие владельцу и игрокам в радиусе ViewerRadius.

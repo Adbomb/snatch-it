@@ -113,19 +113,20 @@ end
 
 local last: any = nil
 local lastGuide: any = nil -- D104: шаг мини-обучения (GuideChanged) или nil
+local skipped = false -- нажал «Пропустить»: ничего не показывать, пока сервер не ответит (D119)
 local fitPanel: () -> () -- размер панели по экрану и тексту (ниже)
 local reserve: () -> () -- место, занятое панелью слева сверху (ниже)
 
 -- Что показать: мини-обучение D104 (если идёт) или старое D55.
 local function refresh()
 	local g = lastGuide
-	local useGuide = type(g) == "table" and type(g.text) == "string" and type(g.index) == "number"
+	local useGuide = not skipped and type(g) == "table" and type(g.text) == "string" and type(g.index) == "number"
 	local step = last and last.step
 	local active = useGuide or (type(step) == "string" and step ~= "Done" and TEXTS[step] ~= nil)
 	-- на экране поимки и в полёте (сцена броска спрятала слой) панели, линии и метки нет
 	local catching = player:GetAttribute("Catching") ~= nil or gui:GetAttribute("HiddenByThrow") == true
-	gui.Enabled = active and not catching
-	if not active or catching then
+	panel.Visible = active and not catching
+	if not panel.Visible then
 		clearGuide()
 		reserve()
 		return
@@ -196,7 +197,7 @@ end
 -- (UI/HudLayout.SetLeftTop — низ панели, px от верха экрана; 0 — панели нет). Монеты и сила — слева внизу, им панель
 -- не мешает.
 reserve = function()
-	if not gui.Enabled then
+	if not panel.Visible then
 		HudLayout.SetLeftTop(0)
 		return
 	end
@@ -242,8 +243,9 @@ local function updateMenu()
 end
 
 function TutorialController.Init()
+	-- слой включён всегда: Enabled меняют только окна (StudMotion) и сцена броска, иначе закрытое окно включало панель
+	-- пройденного шага. Свою панель контроллер прячет сам (panel.Visible, D119)
 	gui = UI.ScreenGui("Tutoriel", 9, { Menu = false, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets })
-	gui.Enabled = false
 	gui:SetAttribute("KeepOnAim", true) -- D104: шаг «Выстрели» виден и в пушке (ThrowController)
 	gui:GetAttributeChangedSignal("HiddenByThrow"):Connect(refresh)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -253,6 +255,7 @@ function TutorialController.Init()
 	panel.Size = UDim2.fromOffset(T.Panel.X, T.Panel.Y)
 	panel.AnchorPoint = Vector2.zero
 	panel.Position = UDim2.fromOffset(T.Left, T.Top)
+	panel.Visible = false
 	panel.Parent = gui
 	local scale = Instance.new("UIScale")
 	scale.Name = "WindowScale"
@@ -278,6 +281,8 @@ function TutorialController.Init()
 	})
 	skipButton.Visible = false
 	Motion.BindButton(skipButton, 1.04, nil, function()
+		skipped = true -- панель, линия и метка — сразу; ответ сервера только подтвердит
+		refresh()
 		Remotes.Get(Remotes.Names.GuideAction):FireServer("Skip")
 	end)
 	body = UI.Text(box, "", {
@@ -295,6 +300,7 @@ function TutorialController.Init()
 	Remotes.Get(Remotes.Names.TutorialChanged).OnClientEvent:Connect(render)
 	Remotes.Get(Remotes.Names.GuideChanged).OnClientEvent:Connect(function(payload)
 		lastGuide = payload
+		skipped = false
 		refresh()
 	end)
 	player:GetAttributeChangedSignal("Tutorial"):Connect(updateMenu)

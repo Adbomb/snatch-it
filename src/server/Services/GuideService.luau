@@ -89,13 +89,18 @@ function GuideService.Event(player: any, event: string): number
 	return after
 end
 
+-- «Пропустить». Профиль загружен — всегда отвечает шагом, даже если обучение уже пройдено: клиент спрятал панель сам и
+-- ждёт подтверждения (D119).
 local function skip(player: any)
 	local data = DataService.GetData(player)
-	if data and type(data.guide) == "table" and data.guide.step ~= GuideRules.Done then
+	if not data then
+		return
+	end
+	if type(data.guide) == "table" and data.guide.step ~= GuideRules.Done then
 		data.guide.step = GuideRules.Done
 		DataService.RequestSave(player)
-		push(player)
 	end
+	push(player)
 end
 
 -- После загрузки профиля (PlayerSession.Join). veteran — тестовые профили и сервер владельца: обучение пройдено.
@@ -163,7 +168,8 @@ function GuideService.Init(world: Instance)
 		GuideService.Event(player, event)
 	end
 	Remotes.Get(Remotes.Names.GuideAction).OnServerEvent:Connect(function(player, action)
-		if limiter:Allow(player) and action == "Skip" then
+		-- пропуск идущего обучения не теряется: ограничитель — только для повторных нажатий
+		if action == "Skip" and (stepOf(player) ~= GuideRules.Done or limiter:Allow(player)) then
 			skip(player)
 		end
 	end)

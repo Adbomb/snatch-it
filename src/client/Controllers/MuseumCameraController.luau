@@ -432,10 +432,16 @@ local function sideOf(origin: CFrame, at: Vector3): number
 end
 
 -- Экспонаты музея и монстры для показа на его постаментах (папка MuseumFill, Util/DevRoof: место — атрибут ShowSlot) —
--- для камеры это одно и то же. Крышу и тумбу показа ведёт fadeRoof.
+-- для камеры это одно и то же. Крышу и тумбу показа ведёт fadeRoof. Украденный монстр в руках вора остаётся в папке
+-- Exhibits, но не закреплён — он не экспонат и не гаснет (D119).
 local function exhibitsOf(plot: Instance): { Instance }
 	local exhibits, show = plot:FindFirstChild("Exhibits"), plot:FindFirstChild("MuseumFill")
-	local list = if exhibits then exhibits:GetChildren() else {}
+	local list = {}
+	for _, ex in if exhibits then exhibits:GetChildren() else {} do
+		if ex:IsA("BasePart") and ex.Anchored then
+			table.insert(list, ex)
+		end
+	end
 	for _, ex in if show then show:GetChildren() else {} do
 		if ex:GetAttribute("ShowSlot") then
 			table.insert(list, ex)

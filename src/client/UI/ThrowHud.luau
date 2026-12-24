@@ -894,9 +894,14 @@ local onKind: ((string) -> ())? = nil
 
 function ThrowHud.InitKinds(parent: Instance, kinds: { string })
 	local K = T.Kinds
+	-- слой включён всегда, панель прячется сама (Visible): Enabled меняют только окна и сцена броска (D119)
 	kindsGui = UI.ScreenGui("ThrowKinds", T.Order - 1, { Parent = parent, Menu = false })
-	kindsGui.Enabled = false
-	kindsRow = new("Frame", { Name = "Row", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5) }, kindsGui)
+	kindsRow = new("Frame", {
+		Name = "Row",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = false,
+	}, kindsGui)
 	local list = new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -942,9 +947,7 @@ function ThrowHud.SetKinds(
 	handler: ((string) -> ())?
 )
 	if not rows then
-		if kindsGui.Enabled then
-			kindsGui.Enabled = false
-		end
+		kindsRow.Visible = false
 		return
 	end
 	onKind = handler
@@ -957,9 +960,9 @@ function ThrowHud.SetKinds(
 			pill.frame.BackgroundTransparency = if row.selected then 0.05 else T.Kinds.Alpha
 		end
 	end
-	if not kindsGui.Enabled then
+	if not kindsRow.Visible then
 		relayout()
-		kindsGui.Enabled = true
+		kindsRow.Visible = true
 	end
 end
 

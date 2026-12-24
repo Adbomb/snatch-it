@@ -3,6 +3,7 @@
 -- владелец, профиль — в памяти (ничего не сохраняется). Зависит от всех Services.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -165,6 +166,12 @@ local function join(player: Player)
 		if PlayerSession.Join(player, { mock = true, veteran = true }) then
 			OwnerTestService.Welcome(player)
 		end
+		return
+	end
+	-- Studio, Workspace.DevProfile = "New" — вход новичком (D119): новый профиль в памяти, настоящий не читается и не
+	-- пишется; каждый запуск Play — заново. Атрибут ставит проверка и снимает после себя
+	if RunService:IsStudio() and GameConfig.DevMode and workspace:GetAttribute("DevProfile") == "New" then
+		PlayerSession.Join(player, { mock = true })
 		return
 	end
 	PlayerSession.Join(player)

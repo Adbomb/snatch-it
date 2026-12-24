@@ -19,7 +19,8 @@
 --   Clear(plot) — убрать показ участка (и MuseumFill, и RoofShow). На постаментах место показа — атрибут ShowSlot: по нему
 --     камера в зале гасит монстров показа, как экспонаты (MuseumCameraController).
 -- Тестовый игрок (папка Tests) берётся только внутри Raid — это команды Studio.
--- Зависит от BossService, MuseumService, PlotService, RoofBossService, Util/ItemFactory, Util/PartBuilder, Util/Log,
+-- Зависит от BossService, MuseumService, PlotService, RoofBossService, Util/ItemFactory, Util/PartBuilder,
+-- Util/PedestalRoom, Util/Log,
 -- Shared/RoofSlots, Shared/MonsterSize, Config/MuseumSet, World/MapLayout.
 
 local CollectionService = game:GetService("CollectionService")
@@ -39,6 +40,7 @@ local RoofBossService = require(Server.Services.RoofBossService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
 local PartBuilder = require(Server.Util.PartBuilder)
+local PedestalRoom = require(Server.Util.PedestalRoom)
 local MapLayout = require(Server.World.MapLayout)
 
 local NAME = "RoofShow"
@@ -249,7 +251,9 @@ local function fill(plot: PlotService.Plot): number
 		local slot = showcase:GetAttribute("Slot")
 		if slot and not showcase:GetAttribute("Occupied") then
 			local itemId, rarity = DevRoof.Pick(plot, slot)
+			local before = showcase.Size
 			PartBuilder.ShowPlace(showcase, itemId, rarity)
+			PedestalRoom.Clear(showcase, before) -- как у настоящего экспоната (D119)
 			local part = lively(itemId, rarity, "Pedestal")
 			local top = showcase.Size.Y / 2 + PartBuilder.TopLift(showcase, itemId)
 			part.CFrame = showcase.CFrame * CFrame.new(0, top + part.Size.Y / 2, 0)

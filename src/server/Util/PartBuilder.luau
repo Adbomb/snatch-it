@@ -141,6 +141,12 @@ function PartBuilder.Reach(showcase: BasePart): number
 	return showcase:GetAttribute("Reach") or 0
 end
 
+-- Середина таблички места в осях основания тумбы (центр на полу места, лицо в −z) — при нынешней её ширине.
+function PartBuilder.PlaqueAt(showcase: BasePart): Vector3
+	local place = placeBySlot[showcase:GetAttribute("Slot")]
+	return MuseumB.PlaqueFrame(place, showcase.Size.X).Position
+end
+
 -- Насколько опора экспоната itemId выше верха тумбы: на главном пьедестале без темы верха лежит бархат.
 function PartBuilder.TopLift(showcase: BasePart, itemId: string?): number
 	local place = placeBySlot[showcase:GetAttribute("Slot")]

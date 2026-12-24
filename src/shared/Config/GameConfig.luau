@@ -214,6 +214,10 @@ GameConfig.Museum = {
 	ChestSize = Vector3.new(4, 3, 3),
 	ChestDistance = MuseumSet.Reach.Chest, -- радиус подсказки «В инвентарь» на сундуке
 	RotateStep = 45, -- градусов за одно «Повернуть»
+	-- Тумба стала шире (D119, Shared/PedestalSpace): кто внутри (ближе ширина/2 + Pad), встаёт на пол в Ahead от середины
+	-- таблички; место проверяется от Floor над полом; Step — ступни настолько ниже верха тумбы — человек не на ней;
+	-- ещё раз — через Recheck секунд
+	PedestalRoom = { Pad = 1, Ahead = MuseumSet.Reach.PlaqueAhead, Floor = 0.3, Step = 0.5, Recheck = 0.5 },
 	-- Хранилище только владельцу (D48-C, Services/VaultService; D101 — под задним корпусом музея Б): проверка объёма,
 	-- высота барьера в двери под пандусом, подсказки терминала и центра безопасности (выход — Layout.Plot).
 	Vault = {

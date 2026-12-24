@@ -5142,8 +5142,120 @@ test(
 			GuideService.Handlers.Skip(S)
 			check(data.guide.step == 0 and step() == nil, "«Пропустить» не сработало")
 			attribute(0, "после «Пропустить»")
+			-- D119: обучение уже пройдено — сервер всё равно отвечает (клиент спрятал панель сам и ждёт подтверждения)
+			local sent = #S.Sent
+			GuideService.Handlers.Skip(S)
+			check(
+				#S.Sent == sent + 1 and step() == nil,
+				"на «Пропустить» при шаге 0 нет ответа"
+			)
 		end)
 		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
+	"D119 постамент стал шире: стоявшие вплотную — на полу перед табличкой лицом к монстру, занято — рядом, закреплённый (Pin) — на новом месте; поворот и такая же редкость никого не двигают; монстр не твёрдый",
+	function(A, B, ctx)
+		ensureDay()
+		local PedestalRoom = require(Server.Util.PedestalRoom)
+		local plot = plotOf(A)
+		local showcase = plot.showcases[2]
+		local ahead = MuseumSet.Reach.PlaqueAhead
+		local block: Part? = nil
+		PedestalRoom.Extra[A], PedestalRoom.Extra[B] = true, true
+		local ok, err = pcall(function()
+			local function floorOf(): CFrame
+				return showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
+			end
+			local function put(player: any, x: number, z: number)
+				player:MoveTo((floorOf() * CFrame.new(x, 1, z)).Position)
+			end
+			local function at(player: any): CFrame
+				return floorOf():ToObjectSpace(player.Character.PrimaryPart.CFrame)
+			end
+			local function exitAt(): number
+				return PartBuilder.PlaqueAt(showcase).Z - ahead
+			end
+			local edge = showcase.Size.X / 2 + 0.6
+			-- A выставляет Редкого, B стоит вплотную сбоку: оба внутри новой тумбы
+			local uid = carry(ctx, A, "Z1DaisywingDragonfly", "Rare")
+			put(A, 0, -edge)
+			put(B, edge, 0)
+			MuseumService.Handlers.Display(A, plot, 2)
+			local entry = ItemRegistry.Get(uid) :: any
+			check(entry.state == "Displayed", "Редкий не встал на место")
+			check(entry.part.CanCollide == false, "монстр на постаменте твёрдый")
+			for _, who in { { A, "хозяин" }, { B, "сосед" } } do
+				local pos = at(who[1])
+				check(
+					math.abs(pos.Position.X) < 0.05 and math.abs(pos.Position.Z - exitAt()) < 0.05,
+					("%s в (%.1f, %.1f), ждали (0, %.1f)"):format(
+						who[2],
+						pos.Position.X,
+						pos.Position.Z,
+						exitAt()
+					)
+				)
+				check(pos.LookVector.Z > 0.99, who[2] .. " не лицом к монстру")
+				check(
+					math.abs(pos.Position.Y - 1) < 0.3,
+					("%s не на полу: %.2f"):format(who[2], pos.Position.Y)
+				)
+			end
+			ctx.note(("Редкий: выход в %.2f от центра"):format(-exitAt()))
+			task.wait(GameConfig.Museum.PedestalRoom.Recheck + 0.2)
+			-- поворот: тумба та же — стоящего внутри не трогаем
+			put(A, 0, -edge)
+			MuseumService.Handlers.Rotate(A, uid)
+			check(math.abs(at(A).Position.Z + edge) < 0.05, "поворот сдвинул игрока")
+			-- обмен на Эпического (шире): прямо перед табличкой стена — встаёт сбоку от неё; закреплённый — там же
+			near(A, plot.chest)
+			local epic = carry(ctx, A, "Z1DaisywingDragonfly", "Epic")
+			InventoryService.Handlers.StoreCarried(A, plot)
+			check((ItemRegistry.Get(epic) :: any).state == "Stored", "Эпический не в инвентаре")
+			settle()
+			local width = MuseumSet.Layout.Pedestal.Epic[1]
+			local z = -(width / 2 + MuseumSet.Layout.Lectern.Offset + ahead)
+			block = Instance.new("Part")
+			local wall = block :: Part
+			wall.Anchored = true
+			wall.Size = Vector3.new(1, 6, 1)
+			wall.CFrame = floorOf() * CFrame.new(0, 3.2, z)
+			wall.Parent = workspace
+			put(A, 3, 0)
+			MoveGuard.Pin(A)
+			task.wait(0.6)
+			InventoryService.Handlers.Action(A, "Replace", epic, 2)
+			check(
+				(ItemRegistry.Get(epic) :: any).state == "Displayed",
+				"Эпический не встал вместо Редкого"
+			)
+			local pos = at(A).Position
+			check(
+				math.abs(math.abs(pos.X) - width / 4) < 0.05 and math.abs(pos.Z - z) < 0.05,
+				("занято: игрок в (%.1f, %.1f), ждали (±%.1f, %.1f)"):format(
+					pos.X,
+					pos.Z,
+					width / 4,
+					z
+				)
+			)
+			check(MoveGuard.IsPinned(A), "закрепление снято")
+			local violations = A:GetAttribute("MoveViolations") or 0
+			MoveGuard.CheckPins()
+			check(
+				(A:GetAttribute("MoveViolations") or 0) == violations,
+				"закреплён на старом месте"
+			)
+		end)
+		MoveGuard.Unpin(A)
+		PedestalRoom.Extra[A], PedestalRoom.Extra[B] = nil, nil
+		if block then
+			block:Destroy()
+		end
 		if not ok then
 			error(err, 0)
 		end
