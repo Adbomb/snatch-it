@@ -53,9 +53,9 @@ end
 check(T.RoofNear == 4 and T.RoofFloor == 0.5 and T.Fade == 0.75 and T.Probe == 0.6, "числа набора X3")
 check(Old.Camera.RoofNear == 0, "у набора Old гашение на крыше включено")
 
--- Точка на отрезке внутри коробки (без запаса) — своими силами: отрезок обрезается гранями по очереди.
-local function covered(part, a, b): boolean
-	local cf, h = part.CFrame, part.Size / 2
+-- Точка на отрезке внутри коробки (pad — запас со всех сторон) — своими силами: отрезок обрезается гранями по очереди.
+local function covered(part, a, b, pad: number?): boolean
+	local cf, h = part.CFrame, part.Size / 2 + Vector3.one * (pad or 0)
 	local p, q = cf:PointToObjectSpace(a), cf:PointToObjectSpace(b)
 	local from, to = 0, 1
 	for _, axis in { "X", "Y", "Z" } do
@@ -78,16 +78,14 @@ local function covered(part, a, b): boolean
 end
 
 local function thing(name: string, parts, center, size)
-	local groups, by = {}, {}
+	local by = {}
 	for _, p in parts do
-		if p.head then
-			table.insert(by[p.head], p)
-		else
-			by[p.name] = { p }
-			table.insert(groups, by[p.name])
-		end
+		by[p.key] = p
 	end
-	local far, radius = 0, size.Magnitude / 2 * T.RoofSwell
+	local groups = RoofCamera.Groups(parts, function(p)
+		return p.up
+	end)
+	local far, radius = 0, RoofCamera.Radius(size)
 	for _, p in parts do
 		for i = 0, 7 do
 			local corner = Vector3.new(i % 2 - 0.5, i // 2 % 2 - 0.5, i // 4 - 0.5) * p.Size
@@ -98,7 +96,7 @@ local function thing(name: string, parts, center, size)
 		far <= radius,
 		("%s: поза выходит за шар габарита (%.1f из %.1f)"):format(name, far, radius)
 	)
-	return { center = center, radius = radius, groups = groups, parts = parts, heads = by }
+	return { center = center, radius = radius, groups = groups, parts = parts, by = by }
 end
 
 -- Монстр вида id на месте at в позе покоя; веки закрыты.
@@ -106,7 +104,7 @@ local function monster(id: string, at, moment: number)
 	local root = ItemFactory.Create(id, "Legendary", "Roof")
 	local rig, k = CreatureRigs[id], root:GetAttribute("RigScale") or 1
 	local pose = CreatureAnim.Transforms(rig, 777, moment, "Calm", false, {})
-	local frames, motors = { [root] = at }, {}
+	local frames, motors, made = { [root] = at }, {}, {}
 	for _, d in root:GetDescendants() do
 		if d:IsA("Motor6D") or d:IsA("Weld") then
 			table.insert(motors, d)
@@ -121,13 +119,16 @@ local function monster(id: string, at, moment: number)
 				move = CFrame.new(move.Position * k) * (move - move.Position)
 				frames[m.Part1] = frames[m.Part0] * m.C0 * move * m.C1:Inverse()
 				local lid = rig.Lids and rig.Lids[m.Name]
-				table.insert(parts, {
-					name = m.Name,
-					head = lid and lid.part,
+				made[m.Part1] = {
+					key = m.Name,
+					head = lid and lid.part, -- голова века — по скелету вида
+					Name = m.Part1.Name,
+					up = made[m.Part0],
 					CFrame = frames[m.Part1],
 					Size = m.Part1.Size,
 					Transparency = 0,
-				})
+				}
+				table.insert(parts, made[m.Part1])
 				motors[i] = false
 				left -= 1
 			end
@@ -135,7 +136,7 @@ local function monster(id: string, at, moment: number)
 		assert(left < before, id .. ": сустав без родителя")
 	end
 	table.sort(parts, function(a, b)
-		return (a.head == nil and b.head ~= nil) or ((a.head == nil) == (b.head == nil) and a.name < b.name)
+		return (a.head == nil and b.head ~= nil) or ((a.head == nil) == (b.head == nil) and a.key < b.key)
 	end)
 	return thing(id, parts, at.Position, root.Size)
 end
@@ -156,15 +157,18 @@ local function boss(zone: number, name: string, moment: number)
 	local size = (hi - lo) * k
 	local home = CFrame.new(0, -F, 0) * RoofBossRules.BoxFrame(size) * CFrame.new(-(lo + hi) / 2 * k)
 	local pose = BossAnim.Sample(rig, { state = "Sleep", t = moment, clock = moment, moving = false })
-	local joints, parts = {}, {}
+	local joints, parts, made = {}, {}, {}
 	local function add(part, joint, center, box, head)
-		table.insert(parts, {
-			name = part,
+		made[part] = {
+			key = part,
+			Name = part,
 			head = head,
+			up = head and made[head],
 			CFrame = joint * CFrame.new(center * k),
 			Size = box * k,
 			Transparency = 0,
-		})
+		}
+		table.insert(parts, made[part])
 	end
 	for _, part in rig.Order do
 		local info = rig.Parts[part]
@@ -209,6 +213,7 @@ local count = {
 	old = 0,
 	lids = 0,
 	plane = 0,
+	extra = 0,
 }
 local function look(things, feet, zoom: number, yaw: number, tilt: number)
 	local root, focus = feet + Vector3.new(0, STAND, 0), feet + Vector3.new(0, HEAD, 0)
@@ -260,9 +265,26 @@ local function look(things, feet, zoom: number, yaw: number, tilt: number)
 					after = after or not out[part]
 				end
 				n += if out[part] then 1 else 0
-				if part.head and out[t.heads[part.head][1]] ~= out[part] then
+				if part.head and out[t.by[part.head]] ~= out[part] then
 					count.lids += 1
 				end
+			end
+		end
+	end
+	-- погашено только то, что закрывает (с запасом) или вплотную к камере, — само или в группе с головой
+	for _, t in things do
+		for _, group in t.groups do
+			if out[group[1]] then
+				local why = false
+				for _, part in group do
+					local l, h = part.CFrame:PointToObjectSpace(eye), part.Size / 2
+					local gap = (l - l:Max(-h):Min(h)).Magnitude
+					why = why
+						or gap < T.RoofNear
+						or covered(part, eye, focus, T.Probe)
+						or covered(part, eye, root, T.Probe)
+				end
+				count.extra += if why then 0 else 1
 			end
 		end
 	end
@@ -349,6 +371,30 @@ check(count.under == 0, ("камера под плитой: %d"):format(count.un
 check(count.plane == 0, ("плоскость не там, где OnRoofLocal: %d"):format(count.plane))
 check(count.old == 0, ("у Old что-то погашено: %d"):format(count.old))
 check(count.lids == 0, ("веко отдельно от головы: %d"):format(count.lids))
+
+check(count.extra == 0, ("погашено лишнее: %d"):format(count.extra))
+
+-- числа правила: ближе 4 к камере — гаснет и в стороне от взгляда; запас отрезка — 0.6; дальше — нет
+do
+	local eye, focus = Vector3.zero, Vector3.new(0, 0, -20)
+	local function fades(at): boolean
+		local part = { Name = "Body", CFrame = CFrame.new(at), Size = Vector3.one * 2, Transparency = 0 }
+		local out = {}
+		local view =
+			{ eye = eye, focus = focus, root = focus - Vector3.new(0, 1.5, 0), pad = T.Probe, near = T.RoofNear }
+		RoofCamera.FadeInto(view, { center = at, radius = RoofCamera.Radius(part.Size), groups = { { part } } }, out)
+		return out[part] == true
+	end
+	check(fades(Vector3.new(0, 1 + 3.8, 0)), "деталь в 3.8 от камеры не погашена")
+	check(not fades(Vector3.new(0, 1 + 4.2, 0)), "деталь в 4.2 от камеры погашена")
+	check(fades(Vector3.new(0, 1 + 0.5, -12)), "деталь в 0.5 от отрезка не погашена")
+	check(not fades(Vector3.new(0, 1 + 0.7, -12)), "деталь в 0.7 от отрезка погашена")
+	-- «камера → корень»: деталь под взглядом, у самых ног
+	check(
+		fades(Vector3.new(0, -1 - 1.3 - 0.5, -18)),
+		"деталь на отрезке к корню не погашена"
+	)
+end
 
 -- над двором и за краем крыши правила нет
 local over = Vector3.new(R.Inner + 1, PAD + HEAD, 40)

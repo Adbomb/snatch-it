@@ -11018,13 +11018,19 @@ test(
 			settle()
 			displayOwn(ctx, A, 1, TEST_ITEM)
 
-			-- в подготовку и ночью шаги закрыты — наступает день
-			for _, phase in { "Preparation", "Night" } do
-				TimeService.SkipTo(phase :: any, -2)
+			-- в подготовку и ночью шаги закрыты, сразу после «Raid» до этого — секунды: наступает новый день
+			for _, phase in { "Preparation", "Night", "Raid" } do
+				if phase == "Raid" then
+					OwnerTestService.Handlers.Raid(A)
+				else
+					TimeService.SkipTo(phase :: any, -2)
+				end
 				OwnerTestService.Handlers.Tutorial(A)
+				local now, state = GameTime.Now(), TimeService.Current()
 				check(
-					TimeService.Current().phase == "Day" and GameTime.ExhibitLock(GameTime.Now()) == nil,
-					phase .. ": день не наступил или экспонаты закрыты"
+					state.phase == "Day" and GameTime.ExhibitLock(now) == nil and state.endsAt - now > 60,
+					phase
+						.. ": день не наступил, экспонаты закрыты или дня мало"
 				)
 			end
 		end)

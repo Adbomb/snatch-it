@@ -4,15 +4,19 @@
 --   FadeInto(view, thing, out) — какие детали монстра или босса закрывают игрока: их добавляет в out. Сначала — шар по
 --   габариту, потом коробки деталей: деталь на отрезке «камера → фокус» или «камера → корень» с запасом view.pad либо
 --   ближе view.near к камере. Детали одной группы (голова и веки) гаснут вместе. near 0 — ничего не считается (Old);
+--   Groups(parts, headOf) — детали по группам: веки и глаза (имя с Lid или Eye) — в группе своей головы headOf(деталь);
+--   Radius(size) — радиус грубого шара по размеру монстра: размер меняется (в руках — меньше, на крыше — больше);
 --   FloorHit(focus, eye, gap) — доля отрезка «фокус → камера», на которой камеру остановить, чтобы она не ушла под
 --   плиту крыши (плоскость — на gap выше плиты); nil — не мешает: над двором и за краем крыши правила нет. Точки —
 --   в осях участка (от пола первого этажа).
--- Зависит от Config/MuseumSet.
+-- Зависит от Config/MuseumSet, Config/UITokens.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Layout = require(Config:WaitForChild("MuseumSet")).Layout -- раскладка музея по набору (D117)
+
+local T = require(Config:WaitForChild("UITokens")).MuseumCamera
 
 local R = Layout.Roof
 local MARGIN = Layout.RoofAccess.Zone.Margin -- запас к контуру крыши — как у MuseumSpace.OnRoofLocal
@@ -78,6 +82,35 @@ local function blocks(view: View, cf: CFrame, half: Vector3): boolean
 	return gap.Magnitude < view.near
 		or (RoofCamera.Crosses(eye, cf:PointToObjectSpace(view.focus) - eye, half, view.pad))
 		or (RoofCamera.Crosses(eye, cf:PointToObjectSpace(view.root) - eye, half, view.pad))
+end
+
+function RoofCamera.Radius(size: Vector3): number
+	return size.Magnitude / 2 * T.RoofSwell
+end
+
+function RoofCamera.Groups(parts: { any }, headOf: (any) -> any): { { any } }
+	local groups: { [any]: { any } }, small = {}, {}
+	for _, part in parts do
+		if string.find(part.Name, "^Lid") or string.find(part.Name, "^Eye") then
+			table.insert(small, part)
+		elseif part.Transparency < HIDDEN then
+			groups[part] = { part }
+		end
+	end
+	for _, part in small do
+		local head = headOf(part)
+		local group = head and groups[head]
+		if group then
+			table.insert(group, part)
+		else
+			groups[part] = { part }
+		end
+	end
+	local list = {}
+	for _, group in groups do
+		table.insert(list, group)
+	end
+	return list
 end
 
 function RoofCamera.FadeInto(view: View, thing: Thing, out: { [any]: boolean })

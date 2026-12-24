@@ -13,8 +13,8 @@
 --   Fill — «Fill museums»: свой музей — 10-й уровень и настоящие монстры на всех свободных местах (Util/OwnerTestProfile),
 --     музеи без хозяина — показ MuseumFill (Util/DevRoof). Повтор ничего не добавляет;
 --   Raid — за RaidLead секунд до подготовки к Судной ночи; профиль не трогает;
---   Tutorial — профиль новичка и мини-обучение с шага 1, игрок — на точку появления; ночью и в подготовку наступает
---     день (иначе шаги закрыты). В бою и в полёте — отказ.
+--   Tutorial — профиль новичка и мини-обучение с шага 1, игрок — на точку появления; ночью, в подготовку и под
+--     конец дня наступает новый день (иначе шаги закрыты). В бою и в полёте — отказ.
 -- Fill и Tutorial пишут в профиль, поэтому, кроме вида сервера, требуют профиль в памяти (OwnerTestProfile.Is): с
 -- настоящим — отказ. Пока одно из них идёт, второе ждёт (busy).
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
@@ -244,8 +244,14 @@ local function tutorial(player: Player)
 		Notify.Send(player, "Профиль или участок не готов", "Stop")
 		return
 	end
-	-- ночью закрыта трасса, в подготовку — экспонаты: шаги обучения не пройти, поэтому наступает день
-	if GameTime.IsNight(TimeService.Current().phase) or GameTime.ExhibitLock(GameTime.Now()) then
+	-- ночью закрыта трасса, в подготовку — экспонаты: шаги обучения не пройти, поэтому наступает день; и если дня осталось
+	-- мало (сразу после «Raid»)
+	local now, state = GameTime.Now(), TimeService.Current()
+	if
+		GameTime.IsNight(state.phase)
+		or GameTime.ExhibitLock(now)
+		or state.endsAt - now < GameConfig.OwnerTest.TutorialDay
+	then
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
 	end
 	-- из перестроенного музея — туда, где появляется новичок, лицом к полосе (Spawn, World/WorldBuilder)

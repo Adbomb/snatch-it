@@ -582,26 +582,10 @@ local function thingOf(model: PVInstance): RoofCamera.Thing
 	if thing then
 		return thing
 	end
-	local groups: { [Instance]: { BasePart } } = {}
-	local parts = model:GetDescendants()
-	table.insert(parts, model)
-	local small: { BasePart } = {}
-	for _, d in parts do
+	local parts: { any } = {}
+	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
-			if string.find(d.Name, "^Lid") or string.find(d.Name, "^Eye") then
-				table.insert(small, d)
-			elseif d.Transparency < 0.95 then
-				groups[d] = { d }
-			end
-		end
-	end
-	for _, d in small do
-		local joint = d:FindFirstChildWhichIsA("JointInstance")
-		local head = joint and joint.Part0 and groups[joint.Part0]
-		if head then
-			table.insert(head, d)
-		else
-			groups[d] = { d }
+			table.insert(parts, d)
 		end
 	end
 	local center, size: Vector3
@@ -609,13 +593,14 @@ local function thingOf(model: PVInstance): RoofCamera.Thing
 		local frame, box = model:GetBoundingBox() -- босса сервер не двигает
 		center, size = frame.Position, box
 	else
+		table.insert(parts, model)
 		center, size = (model :: BasePart).Position, (model :: BasePart).Size
 	end
-	local list = {}
-	for _, group in groups do
-		table.insert(list, group)
-	end
-	local built: RoofCamera.Thing = { center = center, radius = size.Magnitude / 2 * T.RoofSwell, groups = list }
+	local groups = RoofCamera.Groups(parts, function(part: BasePart)
+		local joint = part:FindFirstChildWhichIsA("JointInstance")
+		return joint and joint.Part0
+	end)
+	local built: RoofCamera.Thing = { center = center, radius = RoofCamera.Radius(size), groups = groups }
 	things[model] = built
 	model.DescendantAdded:Once(function()
 		things[model] = nil
@@ -629,8 +614,12 @@ local function fadeRoof(eye: Vector3, focus: Vector3, root: Vector3, want: { [Ba
 	table.clear(found)
 	local function look(model: Instance)
 		if model:IsA("BasePart") then
+			if not model.Anchored then
+				return -- его несут: деталь остаётся в папке крыши, а ведёт её уже камера с ношей
+			end
 			local thing = thingOf(model)
-			thing.center = model.Position -- место у входа переезжает на крышу и обратно
+			-- место у входа переезжает на крышу и обратно; после сорванной кражи та же деталь снова в росте крыши
+			thing.center, thing.radius = model.Position, RoofCamera.Radius(model.Size)
 			RoofCamera.FadeInto(view, thing, found)
 		elseif model:IsA("Model") then
 			RoofCamera.FadeInto(view, thingOf(model), found)

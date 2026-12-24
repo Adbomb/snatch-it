@@ -164,7 +164,12 @@ function DevTools.Init()
 			local text = if ok then report else "ошибка: " .. tostring(report)
 			folder:SetAttribute("TestReport", text)
 			-- и в Output: журнал MCP читает и тогда, когда вызовы на сервере Play не отвечают (BUGS.md, 2026-12-12)
-			print("[ServerTests] " .. text)
+			-- по строке: длинный текст Studio обрезает до ~1000 знаков, и имя упавшего теста пропадает; итог — последним
+			local rows = string.split(text, "\n")
+			for index = 2, #rows do
+				print("[ServerTests] · " .. rows[index])
+			end
+			print("[ServerTests] " .. rows[1])
 		end)
 	end)
 	local TimeService = require(ServerScriptService.Server.Services.TimeService)
