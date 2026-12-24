@@ -75,9 +75,7 @@ return {
 	Camera = { Ghost = 40, Carry = 9, Exhibit = 10, OtherRoom = 9 },
 	-- Дальности показа, стадов
 	See = {
-		Creature = 140, -- звери оживают ближе этого к камере (Catch.Creature.ViewRadius)
-		Boss = 220, -- боссы оживают (BossAnimController)
-		Life = 60, -- моргание и живинки (GameConfig.MonsterLife.Near)
+		RoofBoss = Vector2.new(40, 80), -- босс на крыше ближе — живой и вне кадра; второе число — у дракона (rig.Turn)
 		OwnerTag = 260, -- фото и ник владельца над входом (UITokens.OwnerTag)
 		Income = 30, -- «+X/сек» над экспонатом; D50: дальние надписи не видны сквозь арки и проёмы соседних залов
 		Load = 140, -- что грузить раньше экрана входа (GameConfig.AssetLoad): площадь появления, свой музей и соседи

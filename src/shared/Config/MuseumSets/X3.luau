@@ -142,9 +142,7 @@ return {
 	Home = { At = V(0, 0, -25), Reach = 12, Eye = V(0, 9, 24), Look = V(0, 7, -8) },
 	Camera = { Ghost = 120, Carry = 24, Exhibit = 35, OtherRoom = 18 },
 	See = {
-		Creature = 610,
-		Boss = 580,
-		Life = 180,
+		RoofBoss = Vector2.new(120, 240),
 		OwnerTag = 450,
 		Income = 90,
 		Load = 140, -- свой музей дальше: его ждать отдельно (шаг 6 плана)

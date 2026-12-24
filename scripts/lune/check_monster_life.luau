@@ -9,7 +9,11 @@
 --   3) веки (rig.Lids): меши обоих лиц, размеры = <ID>_Lids.json, ≤ 50 треугольников на лицо (у всех век вместе); сборка
 --      ItemFactory: сустав сходится, у открытого глаза веко прозрачно, закрытое — на месте, slide своего лица;
 --   4) дыхание: у вида с живостью корпус в покое поднимается на 1–2 % роста, цикл 2.5–4 с; стопы не скользят (≤ SLIP) и
---      не ниже, чем в покое модели (≤ SINK). Мера дыхания — волна раз в цикл: покачивание парящих в неё не входит.
+--      не ниже, чем в покое модели (≤ SINK). Мера дыхания — волна раз в цикл: покачивание парящих в неё не входит;
+--   5) кто живой (Shared/InView): шар по габариту в кадре с запасом, рядом — всегда; обновления 60 / 30 / 20 в секунду, на
+--      слабом устройстве не реже 15, прошедшее время передаётся всё, моргание при этом закрывает глаз; ушёл из кадра —
+--      глаза открыты;
+--   6) поза не изменилась: сдвиги × масштаб только у частей, где они есть (CreatureAnim.Transforms), — как у всех частей.
 -- Ничего не пишет. Запуск из корня репозитория: lune run scripts/lune/check_monster_life.luau
 
 local fs = require("@lune/fs")
@@ -23,6 +27,7 @@ local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local CreatureAnim = Env.Require("ReplicatedStorage.Shared.CreatureAnim")
 local CreatureLife = Env.Require("ReplicatedStorage.Shared.CreatureLife")
 local CreatureRigs = Env.Require("ReplicatedStorage.Shared.Config.CreatureRigs")
+local InView = Env.Require("ReplicatedStorage.Shared.InView")
 local ItemFactory = Env.Require("ServerScriptService.Server.Util.ItemFactory")
 local ItemModels = Env.Require("ReplicatedStorage.Shared.Config.ItemModels")
 local L = Env.Require("ReplicatedStorage.Shared.Config.GameConfig").MonsterLife
@@ -403,6 +408,156 @@ for id, moves in MonsterLife do
 	check(
 		slip <= SLIP and sink <= SINK,
 		("стопы: сдвиг %.3f, ниже покоя %.3f стада"):format(slip, sink)
+	)
+end
+
+print("· кто живой")
+do
+	local cam = CFrame.new(0, 10, 0) -- смотрит в −z
+	local view = InView.From(cam, 70, 16 / 9)
+	local size = Vector3.new(20, 30, 40)
+	local tan = math.tan(math.rad(35))
+	local far = InView.Share(view, Vector3.new(0, 10, -400), size)
+	check(math.abs(far - 40 / (800 * tan)) < 1e-3, ("доля высоты экрана: %.1f %%"):format(far * 100))
+	-- край кадра на 400 стадах: по ширине 400 × tan × 16/9, с запасом 25 % с каждой стороны — в полтора раза дальше
+	local edge = 400 * tan * 16 / 9
+	local radius = size.Magnitude / 2
+	check(
+		InView.Share(view, Vector3.new(edge * 1.45, 10, -400), size) ~= nil,
+		"в запасе кадра — живой"
+	)
+	check(
+		InView.Share(view, Vector3.new(edge * 1.5 + radius * 0.9, 10, -400), size) ~= nil,
+		"середина за кадром, край в кадре — живой"
+	)
+	check(
+		InView.Share(view, Vector3.new(edge * 1.5 + radius * 2.5, 10, -400), size) == nil,
+		"вне кадра — нет"
+	)
+	check(InView.Share(view, Vector3.new(0, 10, 200), size) == nil, "за спиной далеко — нет")
+	check(
+		InView.Share(view, Vector3.new(0, 10, 79), size) ~= nil,
+		"за спиной ближе двух размеров — живой"
+	)
+	for _, case in
+		{
+			{ 60, 0.3, 60 },
+			{ 60, 0.1, 30 },
+			{ 60, 0.01, 20 },
+			{ 30, 0.3, 30 },
+			{ 30, 0.01, 15 },
+			{ 25, 0.01, 15 },
+			{ 144, 0.3, 60 },
+		}
+	do
+		local fps, share, want = case[1], case[2], case[3]
+		local worst, slowest, exact = math.huge, 0, true
+		for seed = 1, 40 do
+			local clock, total, count, gap = InView.Clock(seed), 0, 0, 0
+			for f = 1, fps * 10 do
+				gap += 1 / fps
+				local passed = InView.Due(clock, 1 / fps, share)
+				if passed then
+					exact = exact and math.abs(passed - gap) < 1e-6
+					slowest = math.max(slowest, if f > fps then gap else 0)
+					total += passed
+					count += 1
+					gap = 0
+				end
+			end
+			worst = math.min(worst, count / 10)
+		end
+		check(
+			worst >= want * 0.97 and slowest <= 1 / math.min(15, fps) + 1e-3 and exact,
+			("%d к/с, доля %.2f: %.1f раз/с (нужно %d), самый долгий перерыв %.0f мс"):format(
+				fps,
+				share,
+				worst,
+				want,
+				slowest * 1000
+			)
+		)
+	end
+	-- сколько монстров обновляется в одном кадре: мелкие не все сразу
+	local clocks, most = {}, 0
+	for i = 1, 120 do
+		clocks[i] = InView.Clock(i * 7919)
+	end
+	for f = 1, 240 do
+		local n = 0
+		for _, clock in clocks do
+			n += if InView.Due(clock, 1 / 60, 0.02) then 1 else 0
+		end
+		most = if f > 10 then math.max(most, n) else most
+	end
+	check(most <= 60, ("120 мелких: в одном кадре не больше %d"):format(most))
+
+	-- моргание при 20 и 15 обновлениях в секунду: глаз закрывается, а вне кадра — открыт
+	local id = "Z4SporeWolf"
+	local rig = CreatureRigs[id]
+	for _, rate in { 20, 15 } do
+		local shallow, blinks, stuck = 1, 0, 0
+		for seed = 1, 60 do
+			local life = CreatureLife.New(id, rig, seed)
+			local lid = { motor = { Transform = CFrame.identity }, part = { Transparency = 1 } }
+			life.eyes[1].lids.Lid = { motor = lid.motor, part = lid.part, slide = Vector3.new(0, 1, 0) }
+			local deepest, whole = 0, false
+			for f = 1, rate * 30 do
+				CreatureLife.Step(life, 1734790000 + f / rate, 1 / rate, true, false, {}, 1)
+				local closed = if lid.part.Transparency == 0 then 1 - lid.motor.Transform.Position.Y else 0
+				if closed == 0 and deepest > 0 then
+					shallow, blinks, deepest = math.min(shallow, deepest), blinks + 1, 0
+				end
+				-- первую секунду сила моргания только растёт; моргание, начатое в ней, не считается
+				whole = whole or (f > rate and closed == 0)
+				deepest = if whole then math.max(deepest, closed) else 0
+			end
+			CreatureLife.Open(life)
+			stuck += if lid.part.Transparency == 1 and life.blink == 0 then 0 else 1
+		end
+		check(
+			shallow >= 0.7 and stuck == 0,
+			("%d раз/с: из %d морганий самое мелкое закрывает %.0f %%; вне кадра глаза открыты"):format(
+				rate,
+				blinks,
+				shallow * 100
+			)
+		)
+	end
+end
+
+print("· поза и масштаб")
+do
+	local worst, parts, moved = 0, 0, 0
+	for id, rig in CreatureRigs do
+		if rig.Clips then
+			local gait, plain = CreatureAnim.NewGait(11), CreatureAnim.NewGait(11)
+			gait.scale = 2.7
+			local a, b = {}, {}
+			parts += #rig.Order
+			moved += #BossClips.Get(rig, "idle").moved
+			for f, mode in { "Calm", "Wander", "Held", "Calm", "Flee", "Catch" } do
+				for _ = 1, 9 do -- 0.45 с на режим: и смешение клипов, и чистый клип
+					for _, g in { gait, plain } do
+						CreatureAnim.StepGait(g, rig, mode, f % 2 == 0, 20, 0.05)
+					end
+					CreatureAnim.Transforms(rig, 11, 0, mode, true, a, gait)
+					CreatureAnim.Transforms(rig, 11, 0, mode, true, b, plain)
+					for _, name in rig.Order do
+						worst = math.max(worst, (a[name].Position - b[name].Position * 2.7).Magnitude)
+						worst = math.max(worst, (a[name].LookVector - b[name].LookVector).Magnitude)
+					end
+				end
+			end
+		end
+	end
+	check(
+		worst < 1e-4,
+		("поза та же, что при умножении у всех частей (расхождение %.6f); в покое сдвиг у %d частей из %d"):format(
+			worst,
+			moved,
+			parts
+		)
 	)
 end
 

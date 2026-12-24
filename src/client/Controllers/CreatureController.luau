@@ -6,17 +6,20 @@
 -- Части, которые смотрят на игрока (стражи сейфа), поворачиваются к камере этого клиента.
 -- Экспонат на постаменте (атрибут Slot) — спокойно на месте: только
 -- суставы и лёгкое покачивание меша (D55: без перемещения, корень не трогается — презентация и сервер двигают его
--- сами); в руках — «трепыхание». Дальние (дальше
--- Catch.Creature.ViewRadius от камеры) не считаются, средние — через кадр. Пойманное (Hidden) спрятано до конца боя.
+-- сами); в руках — «трепыхание». Пойманное (Hidden) спрятано до конца боя.
+-- Кого и как часто считать: существ у боссов — ближе Catch.Creature.ViewRadius от камеры, дальше NEAR — через кадр; всех
+-- остальных (постамент, крыша, тумба, руки) — на любом расстоянии, пока они в кадре, мелких на экране реже
+-- (Shared/InView; владелец 2026-12-24).
 -- У ближайших существ у боссов — тонкая светлая обводка (UITokens.CreatureOutline: силуэт не сливается с подушкой);
 -- во время своей поимки обводок нет. Highlight на детали обводит только её саму, а блоки существа — дети невидимого
 -- корня: на время обводки блоки у этого клиента лежат в модели «Outline» внутри корня (её и обводит Highlight), потом
 -- возвращаются в корень — копия экспоната (PresentationController) и сервер видят прежнее устройство.
 -- Монстры D78 с клипами (rig.Clips): у каждого своё состояние походки (CreatureAnim.Gait) — клип по режиму и скорости.
--- «Живые монстры» (D114): у GameConfig.MonsterLife.Max ближайших в пределах Near — моргание и живинки (Shared/CreatureLife),
--- дальше — только дыхание клипа покоя; в руках — прежнее «трепыхание», поверх него моргание и дыхание, без живинок.
--- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Config/Items, Config/CreatureRigs, Config/GameConfig,
--- Config/UITokens.
+-- «Живые монстры» (D114): каждый, кого считаем, дышит (клип покоя), моргает и делает живинки (Shared/CreatureLife); ушёл из
+-- кадра — глаза открыты. В руках — прежнее «трепыхание», поверх него моргание и дыхание, без живинок.
+-- Монстр для показа (атрибут LifeSeed вместо ItemUid, Util/DevRoof, только Studio) — такой же живой, но не предмет игры.
+-- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/InView, Config/Items,
+-- Config/CreatureRigs, Config/GameConfig, Config/UITokens, Util/LifeMeter.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,13 +32,14 @@ local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
 local CreatureMotion = require(Shared:WaitForChild("CreatureMotion"))
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
+local InView = require(Shared:WaitForChild("InView"))
 local Items = require(Config:WaitForChild("Items"))
 local UITokens = require(Config:WaitForChild("UITokens"))
+local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
 
 local C = GameConfig.Catch.Creature
-local LIFE = GameConfig.MonsterLife
 local OUTLINE = UITokens.CreatureOutline
-local NEAR = 60 -- ближе — каждый кадр, дальше — через кадр
+local NEAR = 60 -- существо у босса ближе — каждый кадр, дальше — через кадр
 
 local CreatureController = {}
 
@@ -59,13 +63,12 @@ type Entry = {
 	lastOffset: Vector3?,
 	speed: number,
 	life: CreatureLife.Life?, -- моргание и живинки (D114); nil — у вида их нет
-	alive: boolean, -- среди ближайших: моргает и двигается
+	clock: InView.Clock, -- был ли в кадре и когда обновить
 }
 
 local tracked: { [BasePart]: Entry } = {}
 local frame = 0
 local sinceOutline = math.huge
-local sinceLife = math.huge
 
 -- Включить или снять обводку существа: Highlight только контуром на меше «Visual» или на модели «Outline», куда на это
 -- время переложены блоки корня; снятие возвращает блоки в корень.
@@ -152,31 +155,20 @@ local function updateOutlines(eye: Vector3)
 	end
 end
 
--- Кто сейчас живой (D114): не больше LIFE.Max ближайших к камере в пределах LIFE.Near. Для замера к/с в Studio —
--- атрибут workspace.DevLifeMax вместо Max (0 — никто: как было до D114).
-local function chooseAlive(eye: Vector3)
-	local limit = LIFE.Max
-	if RunService:IsStudio() then
-		limit = workspace:GetAttribute("DevLifeMax") or limit
+-- Монстр больше не считается (вне кадра, далеко): глаза открыть — иначе веко застынет полузакрытым.
+local function rest(entry: Entry)
+	if InView.Leave(entry.clock) and entry.life then
+		CreatureLife.Open(entry.life)
 	end
-	local near: { { entry: Entry, dist: number } } = {}
-	for root, entry in tracked do
-		entry.alive = false
-		if entry.life and root:IsDescendantOf(workspace) and not entry.hidden then
-			local dist = (root.Position - eye).Magnitude
-			if dist < LIFE.Near then
-				table.insert(near, { entry = entry, dist = dist })
-			end
-		end
+end
+
+-- Зерно особи: у предмета — по ItemUid, у монстра для показа — LifeSeed; nil — не монстр.
+local function seedOf(root: BasePart): number?
+	local uid, show = root:GetAttribute("ItemUid"), root:GetAttribute("LifeSeed")
+	if type(uid) == "string" then
+		return CreatureMotion.SeedOf(uid)
 	end
-	if #near > limit then
-		table.sort(near, function(a, b)
-			return a.dist < b.dist
-		end)
-	end
-	for i = 1, math.min(#near, limit) do
-		near[i].entry.alive = true
-	end
+	return if type(show) == "number" then show else nil
 end
 
 local function track(root: BasePart)
@@ -184,12 +176,11 @@ local function track(root: BasePart)
 		return
 	end
 	local itemId = root:GetAttribute("ItemId")
-	local uid = root:GetAttribute("ItemUid")
 	local def = type(itemId) == "string" and Items[itemId]
-	if not def or type(uid) ~= "string" then
+	local seed = if def then seedOf(root) else nil
+	if not def or not seed then
 		return
 	end
-	local seed = CreatureMotion.SeedOf(uid)
 	local entry: Entry = {
 		root = root,
 		itemId = itemId,
@@ -210,7 +201,7 @@ local function track(root: BasePart)
 		gait = nil,
 		speed = 0,
 		life = CreatureLife.New(itemId, CreatureRigs[itemId], seed),
-		alive = false,
+		clock = InView.Clock(seed),
 	}
 	if entry.rig and entry.rig.Clips then
 		entry.gait = CreatureAnim.NewGait(seed)
@@ -269,14 +260,13 @@ local function step(dt: number)
 		sinceOutline = 0
 		updateOutlines(eye)
 	end
-	sinceLife += dt
-	if sinceLife >= LIFE.Select then
-		sinceLife = 0
-		chooseAlive(eye)
-	end
+	local viewport = camera.ViewportSize
+	local view = InView.From(camera.CFrame, camera.FieldOfView, viewport.X / math.max(viewport.Y, 1))
+	-- замер в Studio: атрибут DevLifeMax = 0 — никто не моргает
+	local lively = not RunService:IsStudio() or workspace:GetAttribute("DevLifeMax") ~= 0
 	for root, entry in tracked do
-		-- не root.Parent: у предмета из убранной целиком папки родитель остаётся, и он занимал бы место среди живых (D114);
-		-- вернётся в мир — его снова возьмёт DescendantAdded
+		-- не root.Parent: у предмета из убранной целиком папки родитель остаётся; вернётся в мир — его снова возьмёт
+		-- DescendantAdded
 		if not root:IsDescendantOf(workspace) then
 			if entry.added then
 				entry.added:Disconnect()
@@ -284,13 +274,34 @@ local function step(dt: number)
 			tracked[root] = nil
 			continue
 		end
-		local dist = (root.Position - eye).Magnitude
-		if dist > C.ViewRadius or (dist > NEAR and (frame % 2 == 0) == entry.odd) then
+		local home = root:GetAttribute("Home")
+		local atBoss = typeof(home) == "CFrame" and root.Anchored
+		local passed: number? -- сколько прошло с прошлого обновления
+		if atBoss then
+			local dist = (root.Position - eye).Magnitude
+			if dist > C.ViewRadius then
+				rest(entry)
+				continue
+			elseif dist > NEAR and (frame % 2 == 0) == entry.odd then
+				continue
+			end
+			entry.clock.seen = true
+			passed = dt * (if dist > NEAR then 2 else 1)
+		else
+			setHidden(entry, false)
+			local share = InView.Share(view, root.Position, root.Size)
+			if not share then
+				rest(entry)
+				continue
+			end
+			passed = InView.Due(entry.clock, dt, share)
+		end
+		if not passed then
 			continue
 		end
-		local home = root:GetAttribute("Home")
+		LifeMeter.Count("Creatures")
 		local mode, moving, dodge = "Wander", false, 0
-		if typeof(home) == "CFrame" and root.Anchored then
+		if atBoss then
 			-- у босса: поза — общая функция (сервер считает так же)
 			local p = entry.params
 			local catchMode = root:GetAttribute("CatchMode")
@@ -314,8 +325,8 @@ local function step(dt: number)
 				entry.lastOffset, entry.lastAt = pose.offset, now
 			end
 		else
-			setHidden(entry, false)
-			local placed = root:GetAttribute("Slot") ~= nil -- на постаменте
+			-- на постаменте или для показа
+			local placed = root:GetAttribute("Slot") ~= nil or root:GetAttribute("LifeSeed") ~= nil
 			mode = if root.Anchored and placed then "Calm" else "Held"
 			entry.speed, entry.lastOffset, entry.lastAt = 0, nil, nil
 		end
@@ -327,24 +338,17 @@ local function step(dt: number)
 					* (attrNumber(root, "RigScale") or 1)
 				-- мини-игра: бег только на рывке уклонения (|dodge| ≈ 1 — рывок и пауза; замах и присед — до 0.5)
 				local gaitMoving = if mode == "Catch" then math.abs(dodge) > 0.9 else moving
-				CreatureAnim.StepGait(
-					gait,
-					entry.rig,
-					mode,
-					gaitMoving,
-					entry.speed,
-					dt * (if dist > NEAR then 2 else 1)
-				)
+				CreatureAnim.StepGait(gait, entry.rig, mode, gaitMoving, entry.speed, passed)
 			end
 			CreatureAnim.Transforms(entry.rig, entry.seed, now, mode, moving, entry.out, gait)
 			local life = entry.life
 			if life and gait and mode == "Held" then
 				CreatureAnim.Breathe(entry.rig, gait, entry.out) -- D114: в руках вырывается и дышит
 			end
-			if life and (entry.alive or life.blink > 0 or life.move > 0) then
-				local still = entry.alive and mode == "Calm" -- в руках живинок нет
+			if life and (lively or life.blink > 0 or life.move > 0) then
+				local still = lively and mode == "Calm" -- в руках живинок нет
 				local scale = if gait then gait.scale else 1
-				CreatureLife.Step(life, now, dt, entry.alive, still, entry.out, scale)
+				CreatureLife.Step(life, now, passed, lively, still, entry.out, scale)
 			end
 			for name, cf in entry.out do
 				local motor = entry.motors[name]
@@ -364,7 +368,7 @@ end
 
 function CreatureController.Init()
 	for _, d in workspace:GetDescendants() do
-		if d:IsA("BasePart") and d:GetAttribute("ItemUid") ~= nil then
+		if d:IsA("BasePart") then
 			track(d)
 		end
 	end
@@ -372,13 +376,13 @@ function CreatureController.Init()
 		if d:IsA("BasePart") then
 			-- атрибут ItemUid ставится сразу после создания: подождать кадр
 			task.defer(function()
-				if d.Parent and d:GetAttribute("ItemUid") ~= nil then
+				if d.Parent then
 					track(d)
 				end
 			end)
 		end
 	end)
-	RunService.PreSimulation:Connect(step)
+	RunService.PreSimulation:Connect(LifeMeter.Wrap("Creatures", step))
 end
 
 return CreatureController
