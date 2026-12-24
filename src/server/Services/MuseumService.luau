@@ -238,7 +238,7 @@ function MuseumService.SlotAllowed(
 	Notify.Send(
 		player,
 		if inHands
-			then "Legendary monsters stand on the roof — put it in the chest, then display it from the inventory"
+			then "Legendary monsters don't fit on pedestals — put it in the chest, then display it from the inventory"
 			else "Legendary monsters stand only on the roof — it stays in your inventory",
 		"Stop"
 	)

@@ -9668,7 +9668,7 @@ test(
 				DataService.GetData(A).items[uid] == nil,
 				"в профиле появилась запись постамента"
 			)
-			check(A:WasNotified("stand on the roof"), "нет причины (из рук)")
+			check(A:WasNotified("don't fit on pedestals"), "нет причины (из рук)")
 			-- в инвентарь — можно
 			near(A, plot.chest)
 			InventoryService.Handlers.StoreCarried(A, plot)
@@ -9984,6 +9984,64 @@ test(
 			not RoofAccessService.IsDown() and not ramp.CanCollide and not ramp.CanQuery,
 			"с утра лестница не поднялась"
 		)
+	end
+)
+
+test(
+	"D118 бросок с лестницы на крышу: монстр падает на пол под ней, а не повисает — оба набора, вдоль и поперёк лестницы",
+	function(A)
+		ensureDay()
+		doomNight()
+		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
+		local access = plotOf(A).model.RoofAccess
+		local ramp = access.Ramp
+		check(ramp.CanCollide, "лестница не опустилась")
+		local solid = 0
+		for _, d in access:GetDescendants() do
+			if d:HasTag(RoofAccessService.LadderTag) then
+				solid += 1
+				check(
+					d == ramp or d.Name == "Guard",
+					d.Name .. ": не деталь лестницы, а с её тегом"
+				)
+			end
+		end
+		check(solid == 3, "деталей лестницы с тегом " .. solid)
+		local middle = (ramp.CFrame * CFrame.new(0, ramp.Size.Y / 2, 0)).Position + Vector3.new(0, 4.8, 0)
+		local up = ramp.CFrame.LookVector
+		local along = Vector3.new(up.X, 0, up.Z).Unit
+		for _, look in { along, -along, Vector3.new(along.Z, 0, -along.X) } do
+			for _, rarity in { "Common", "Epic" } do
+				A.Character.HumanoidRootPart.CFrame = CFrame.lookAlong(middle, look)
+				local part = ItemFactory.Create(ZONE_MONSTER, rarity)
+				part.Anchored = true
+				part.Parent = workspace
+				local uid = ItemRegistry.CreateReward(ZONE_MONSTER, part, 1, rarity, 1)
+				CarryService.RegisterMapItem(uid, part)
+				check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), "не в руках")
+				CarryService.AttachCarried(A, uid)
+				CarryService.Drop(A)
+				local entry = ItemRegistry.Get(uid)
+				check(entry ~= nil and entry.state == "OnMap", rarity .. ": не брошен")
+				-- под самым низом монстра — пол музея или двора, твёрдый и не лестница
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { part, A.Character }
+				params.RespectCanCollide = true
+				local low = part.Position - Vector3.new(0, part.Size.Y / 2 - 0.5, 0)
+				local hit = workspace:Raycast(low, Vector3.new(0, -1, 0), params)
+				check(
+					hit ~= nil and not hit.Instance:HasTag(RoofAccessService.LadderTag),
+					("%s: под монстром не пол, а %s"):format(
+						rarity,
+						if hit then hit.Instance:GetFullName() else "пусто"
+					)
+				)
+				check(part.Position.Y < middle.Y, rarity .. ": выше лестницы")
+				ItemRegistry.Discard(uid, "тест")
+				part:Destroy()
+			end
+		end
 	end
 )
 

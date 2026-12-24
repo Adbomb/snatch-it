@@ -1,13 +1,15 @@
 -- Доступ на крышу музея (D112, кража с крыши — вариант «в»). Лестница у перил балкона: днём поднята — лежит вдоль края
 -- крыши над двором, с началом Судной ночи опускается на балкон, с концом поднимается. Подъём — по невидимой наклонной
 -- плите (персонаж идёт, а не лезет: одинаково на телефоне и ПК), ступени и тетивы — только вид. Опущенная плита твёрдая
--- и видна лучам: для проверки полёта (MoveGuard) это пол под ногами вора. Невидимый бортик по
+-- и видна лучам: для проверки полёта (MoveGuard) это пол под ногами вора; для брошенного монстра — не пол (тег
+-- RoofLadder, CarryService): утром она поднимется, и он повис бы в воздухе. Невидимый бортик по
 -- наружному краю крыши и поперёк двора над фасадом: вор с Легендарным спрыгивает во двор, а не на улицу. Невидимый пол
 -- поверх плит мест (сами плиты — меш без столкновений).
 -- Всё — в папке Plot_N.RoofAccess: лестница — корень Ramp (закреплён), остальное приварено и двигается вместе с ним.
 -- Точки «Украсть» — PartBuilder (RoofSpots), правила — TheftService. Числа — Layout.RoofAccess.
 -- Зависит от PlotService, TimeService, Config/MuseumSet, Config/Textures.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local TweenService = game:GetService("TweenService")
@@ -22,6 +24,7 @@ local A = Layout.RoofAccess
 local R = Layout.Roof
 local LADDER = A.Ladder
 local THICK = 0.3 -- толщина невидимых деталей лестницы
+local TAG = "RoofLadder" -- твёрдые детали лестницы (плита и поручни)
 local WOOD, TREAD = Color3.fromHex("5D3A26"), Color3.fromHex("9A6238") -- дерево перил балкона (museum_b_kit)
 
 type Ladder = { root: BasePart, solid: { BasePart }, down: CFrame, up: CFrame, tween: Tween? }
@@ -137,6 +140,9 @@ local function buildLadder(origin: CFrame, parent: Instance): Ladder
 		local size = V(LADDER.Width - LADDER.Rail.X * 2, LADDER.Tread.Y, LADDER.Tread.Z)
 		weld(part("Tread", size, CFrame.lookAlong(at - V(0, size.Y / 2, 0), flat), parent, TREAD))
 	end
+	for _, p in solid do
+		CollectionService:AddTag(p, TAG)
+	end
 	return { root = root, solid = solid, down = down * sink, up = up * sink }
 end
 
@@ -174,6 +180,8 @@ function RoofAccessService.Set(down: boolean, now: boolean?)
 		tween:Play()
 	end
 end
+
+RoofAccessService.LadderTag = TAG
 
 function RoofAccessService.IsDown(): boolean
 	return isDown

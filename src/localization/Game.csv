@@ -296,7 +296,7 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Your loot is still on its way — you can display it in a moment,,,Украденное ещё передаётся — выставить можно чуть позже
 ,This item isn't in your inventory,,,Этого предмета нет в вашем инвентаре
 ,This pedestal is taken,,,Этот постамент уже занят
-,"Legendary monsters stand on the roof — put it in the chest, then display it from the inventory",,,"Легендарные монстры стоят на крыше — убери его в сундук, потом выставь из инвентаря"
+,"Legendary monsters don't fit on pedestals — put it in the chest, then display it from the inventory",,,"Легендарные не встают на постаменты — убери его в сундук, потом выставь из инвентаря"
 ,Only Legendary monsters stand on the roof,,,На крыше стоят только Легендарные монстры
 ,Roof monsters always face the square,,,Монстры на крыше всегда смотрят на площадь
 ,Legendary monsters stand only on the roof — it stays in your inventory,,,Легендарные монстры стоят только на крыше — он остаётся в инвентаре

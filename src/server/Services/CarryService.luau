@@ -5,6 +5,7 @@
 -- Скорость в Судную ночь — прежняя шкала (D104 п.11): пересчёт всем в начале и в конце ночи (TimeService).
 -- Зависит от ItemRegistry, TimeService, Util/ItemFactory, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed, Config.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -22,6 +23,7 @@ local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 
 local CARRY_HEIGHT = 2.8 -- насколько выше центра персонажа держится низ предмета
+local LADDER_TAG = "RoofLadder" -- лестница на крышу (RoofAccessService): утром уедет вверх — монстра на неё не кладём
 
 local pickupLimiter = RateLimiter.new(GameConfig.RateLimits.Pickup)
 local dropLimiter = RateLimiter.new(GameConfig.RateLimits.Drop)
@@ -179,6 +181,9 @@ local function findDropCFrame(player: Player, part: BasePart): (CFrame?, boolean
 		if other.Character then
 			table.insert(ignore, other.Character)
 		end
+	end
+	for _, ladder in CollectionService:GetTagged(LADDER_TAG) do
+		table.insert(ignore, ladder)
 	end
 	if not GameConfig.Carry.DropSolid then
 		local group = if root and root:IsA("BasePart") then root.CollisionGroup else "Default"
