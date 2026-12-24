@@ -121,9 +121,6 @@ function TutorialRules.Migrate(data: any, schema: number): boolean
 	if data.schema ~= schema - 1 then
 		return false
 	end
-	if type(data.lovibums) ~= "table" then
-		data.lovibums = {}
-	end
 	-- Профиль уже был v4, а старый сервер (без D55) сохранил его со схемой 3: начатое или пройденное обучение не
 	-- трогать (иначе стартовое существо выдалось бы снова, а защита uid пропала бы).
 	local t = data.tutorial

@@ -219,7 +219,7 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 		local color = UITokens.RarityColor(key)
 		name.TextColor3 = color
 		local rarity = Loc.Msg("Item.RarityTag", color:ToHex(), Loc.Name(Rarities.Names[key] or key))
-		local income = ThrowRules.ItemIncome(part:GetAttribute("ItemId"), key, part:GetAttribute("Stage"))
+		local income = ThrowRules.ItemIncome(part:GetAttribute("ItemId"), key, part:GetAttribute("CaughtZone"))
 		-- D105: редкость и доход собирает клиент на своём языке (LocLabelController)
 		Loc.Set(
 			info,
@@ -230,7 +230,7 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 	end
 	refresh()
 	part:GetAttributeChangedSignal("Rarity"):Connect(refresh)
-	part:GetAttributeChangedSignal("Stage"):Connect(refresh)
+	part:GetAttributeChangedSignal("CaughtZone"):Connect(refresh)
 end
 
 -- Светящаяся часть существа: Neon цветом color (карты SurfaceAppearance снимаются — иначе цвет не виден) и свет.

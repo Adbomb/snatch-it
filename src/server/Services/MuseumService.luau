@@ -319,7 +319,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		source = if entry.boss then "boss" else "map",
 		boss = entry.boss, -- уровень босса-источника (D37, доход — этап 6)
 		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
-		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
+		zone = entry.zone, -- зона трассы, где поймано (D122: доход); пусто — родная зона вида
 	})
 	if not recorded then
 		Notify.Send(player, "Couldn't save the exhibit — the item stays in your hands", "Stop")
@@ -536,7 +536,7 @@ function MuseumService.LoadMuseum(player: Player)
 		then
 			-- Легендарный на постаменте или остальные на крыше (D110, D112) — в инвентарь, запись не теряется
 			DataService.SetItemPlace(player, uid, "storage")
-			ItemRegistry.Restore(uid, record.id, player.UserId, "storage", nil, nil, record.rarity, record.stage)
+			ItemRegistry.Restore(uid, record.id, player.UserId, "storage", nil, nil, record.rarity, record.zone)
 		elseif record.place == "slot" then
 			local slot = record.slot
 			if type(slot) ~= "number" or slot < 1 or (slot > maxSlot and not RoofSlots.Is(slot)) then
@@ -552,7 +552,7 @@ function MuseumService.LoadMuseum(player: Player)
 				local part =
 					ItemFactory.Create(record.id, record.rarity, if RoofSlots.Is(slot) then "Roof" else "Pedestal")
 				if
-					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.stage)
+					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.zone)
 				then
 					MuseumService.PlaceExhibit(part, plot, slot, record.rot or 0)
 				else
@@ -560,7 +560,7 @@ function MuseumService.LoadMuseum(player: Player)
 				end
 			end
 		else
-			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.rarity, record.stage)
+			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.rarity, record.zone)
 		end
 	end
 	Log.Debug(

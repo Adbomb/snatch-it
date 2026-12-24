@@ -1,12 +1,13 @@
 -- «Бросок вдаль» на сервере (D75, основной цикл; D101 — игрок из пушки; D102 — пушка появляется у игрока): встал на
 -- полосу броска (MapLayout.OnThrowStrip) и все проверки прошли — сервер ставит пушку у него (MapLayout.CannonPlace:
 -- до 5 пушек, между центрами ≥ 14, не в стенах; видна всем, у клиентов — облачко дыма) и сажает в ствол у казны, корень
--- закреплён; отказ (несёт монстра, ночь…) — сообщение раз за заход. Пушка исчезает с облачком через Cannon.VanishAfter с
--- после выстрела, при выходе прыжком, уходе из игры и с ночью. Заряд — шкала точности, сервер ведёт её фазу по
+-- закреплён; отказ (несёт монстра, Судная ночь…) — сообщение раз за заход. Пушка исчезает с облачком через Cannon.VanishAfter с
+-- после выстрела, при выходе прыжком, уходе из игры и с Судной ночью (обычной ночью пушка работает: GameTime.TrackClosed). Заряд — шкала точности, сервер ведёт её фазу по
 -- своему времени и принимает от клиента только момент нажатия (Shared/ThrowRules.PressTime: не раньше «сейчас − потолок
--- задержки» и не позже «сейчас» — подделка даёт не больше идеального попадания). По нажатию (или по истечении времени —
--- с точностью 0) списывается один Ловибум и сервер решает всё сразу: дальность (сила × точность × вид, не дальше зоны
--- уровня Ловибума), зону и глубину приземления, удачу, редкость особи (D37, D100), шанс босса зоны.
+-- задержки» и не позже «сейчас» — подделка даёт не больше идеального попадания). По нажатию списывается один Ловибум
+-- (Бум бесплатный) и сервер решает всё сразу (D121): метры = сила + нажатие + ветер + добавка Турбо (ThrowRules.Shot),
+-- зону и глубину приземления, удачу, редкость особи (Мега — лучшая из двух), босса зоны и его счётчик (D122).
+-- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса.
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
 -- её берёт фильтр авто-продажи игрока (в том числе повтор «Уже есть» — тот же вид той же редкости в музее).
 -- Выстрел: игрок летит сам — сервер ведёт его корень по Shared/FlightPath (те же время, дуга, откат и отскок, что у
@@ -29,8 +30,9 @@
 -- монстр — и не твёрдый тоже) — ближайшее свободное вбок, не на полосу. Атрибуты игрока для клиента: CannonAt (точка
 -- переноса), CannonReadyAt (время сервера, с которого снова можно), CannonDenied (время сервера последнего отказа).
 -- Точка падения разбросана (Throw.Scatter): место покоя поперёк трассы, откат, дуга и отскок решает сервер и шлёт в
--- landing; глубина, удача и ступень биома (D76; Легендарные Свалки — только Свалка IV, D82) — по месту покоя.
--- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): существо, предмет, босс (этаж не разыгрывается, D100).
+-- landing; глубина и удача — по месту покоя, зону откат не меняет.
+-- ThrowService.Random — подмена случайных чисел по очереди (тесты и DEV): редкость, у Меги — вторая редкость, предмет, босс.
+-- ThrowService.ForceWind — ветер следующих выстрелов, м (тесты и DEV); очередь Random его не касается.
 -- ThrowService.Scale — подмена периода и начала шкалы (тесты): { period, phase }.
 -- ThrowService.Clock — подмена часов паузы «To Cannon» (тесты).
 -- ThrowService.People — подмена списка игроков, рядом с которыми «To Cannon» не ставит (тесты: тестовых нет в Players).
@@ -40,7 +42,7 @@
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
 -- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
--- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, GameTime, Config/Throw, Config/Items,
+-- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, GameTime, Config/Catch, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
 
 local Players = game:GetService("Players")
@@ -93,11 +95,11 @@ ThrowService.ForceItem = nil :: string?
 -- Посадка в пушку («Board»), выход без выстрела («Left») и выстрел («Shot») — для обучения (задаёт GuideService, D104, D119).
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
 ThrowService.ForceRarity = nil :: string?
+ThrowService.ForceWind = nil :: number?
 ThrowService.ForceLand = nil :: number?
 
 type Session = {
 	player: any,
-	level: number,
 	kind: string,
 	startedAt: number, -- время сервера
 	period: number,
@@ -146,18 +148,12 @@ local function count(): number
 	return n
 end
 
--- Есть ли в зоне трассы zone хоть один монстр (в пустую зону бросать нельзя).
-function ThrowService.ZoneReady(zone: number): boolean
-	return #ThrowRules.Pool(zone) > 0
-end
-
 local function sendState(player: any, session: Session?)
 	if not session then
 		Remotes.FireClient(Remotes.Names.ThrowState, player, nil)
 		return
 	end
 	Remotes.FireClient(Remotes.Names.ThrowState, player, {
-		level = session.level,
 		kind = session.kind,
 		at = session.startedAt,
 		period = session.period,
@@ -261,8 +257,8 @@ local function boardRefusal(player: any): string?
 	if flights[player] then
 		return "You're still in flight"
 	end
-	if GameTime.IsNight(TimeService.Current().phase) then
-		return "The launch track is closed at night"
+	if GameTime.TrackClosed(TimeService.Current().phase) then
+		return "The launch track is closed on Raid Night"
 	end
 	if player:GetAttribute("Catching") then
 		return "Finish catching first"
@@ -342,10 +338,10 @@ local function watchStrip(player: any)
 	ThrowService.Board(player)
 end
 
--- Ночь кончилась (D119): кто простоял её на полосе, получил отказ за этот заход, и без новой отметки утром пушка бы его
--- не взяла. Только ночь: полные руки и нокаут — по-прежнему новый заход.
+-- Судная ночь кончилась (D119): кто простоял её на полосе, получил отказ за этот заход, и без новой отметки утром пушка
+-- бы его не взяла. Только ночь: полные руки и нокаут — по-прежнему новый заход.
 local function onPhase(phase: GameTime.Phase, before: GameTime.Phase)
-	if not GameTime.IsNight(before) or GameTime.IsNight(phase) then
+	if not GameTime.TrackClosed(before) or GameTime.TrackClosed(phase) then
 		return
 	end
 	for player in onStrip do
@@ -449,7 +445,7 @@ local function stepCannons()
 end
 
 -- Отказ начала броска (сообщение) или nil.
-local function refusal(player: any, level: any, kind: any): string?
+local function refusal(player: any, kind: any): string?
 	local data = DataService.GetData(player)
 	if not data then
 		return "Your save is still loading"
@@ -460,11 +456,11 @@ local function refusal(player: any, level: any, kind: any): string?
 	if sessions[player] then
 		return "You're already launching"
 	end
-	if not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
+	if not CatchRules.IsKind(kind) then
 		return "No such Catchaboom"
 	end
-	if GameTime.IsNight(TimeService.Current().phase) then
-		return "The launch track is closed at night"
+	if GameTime.TrackClosed(TimeService.Current().phase) then
+		return "The launch track is closed on Raid Night"
 	end
 	if player:GetAttribute("Catching") then
 		return "Finish catching first"
@@ -474,12 +470,6 @@ local function refusal(player: any, level: any, kind: any): string?
 	end
 	if not seats[player] then
 		return "Step on the strip at the edge — the cannon will appear"
-	end
-	if not ThrowService.ZoneReady(level) then
-		return "This zone isn't open yet"
-	end
-	if not CatchRules.Has(DataService.Lovibums(player), level, kind) then -- Бум зоны 1 — всегда (D103)
-		return "No such Catchaboom — buy one in the Shop"
 	end
 	if count() >= Throw.Pad.Places then
 		return "It's crowded at the edge — wait a moment"
@@ -704,8 +694,13 @@ local function bossKey(biome: number): string
 	return "Z" .. biome
 end
 
--- Бросок состоялся: качество нажатия 0…1. Все проверки заново — между шкалой и нажатием прошло время.
-local function resolve(session: Session, quality: number)
+-- Ветер выстрела, м: свои случайные числа — очередь тестов (Random) не сбивается.
+local function gust(): number
+	return ThrowService.ForceWind or ThrowRules.WindMetres(rng:NextNumber(), rng:NextNumber())
+end
+
+-- Бросок состоялся: position — место маркера на шкале 0…1. Все проверки заново — между шкалой и нажатием прошло время.
+local function resolve(session: Session, position: number)
 	local player = session.player
 	if sessions[player] ~= session then
 		return
@@ -717,20 +712,21 @@ local function resolve(session: Session, quality: number)
 	if not data or not throw then
 		return
 	end
-	if GameTime.IsNight(TimeService.Current().phase) then
-		Notify.Send(player, "The launch track is closed at night", "Stop")
+	if GameTime.TrackClosed(TimeService.Current().phase) then
+		Notify.Send(player, "The launch track is closed on Raid Night", "Stop")
 		return
 	end
 	if ItemRegistry.GetCarriedBy(player) then
 		Notify.Send(player, "Hands full — launch canceled", "Stop")
 		return
 	end
-	local level, kind = session.level, session.kind
+	local kind = session.kind
 
 	-- расчёт: дальность, зона, удача, розыгрыш (сервер)
-	local distance = ThrowRules.Distance(data.strength, quality, kind, level)
-	local zone, hit = ThrowRules.Landing(distance, level)
-	-- зона трассы — ступень биома (D86): коллекция, босс и калибровка — биома, удача и шанс босса — ступени
+	local shot = ThrowRules.Shot(data.strength, position, kind, gust())
+	local distance = shot.total
+	local zone, hit, extra = ThrowRules.Landing(distance)
+	-- зона трассы — ступень биома (D86): коллекция и босс — биома, удача и шанс босса — ступени, доход — зоны (D122)
 	local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
 	-- разброс (владелец 2026-12-02): поперёк трассы, дуга, отскок и откат — свои случайные числа (не очередь тестов
 	-- ThrowService.Random); удача — по глубине места покоя
@@ -751,9 +747,14 @@ local function resolve(session: Session, quality: number)
 		landing.x, landing.rollX = forcedX, 0 -- только Studio: Ловибум ложится у стены (камера сбоку, D80), один бросок
 		ThrowService.ForceLand = nil
 	end
-	local luck = ThrowRules.Luck(depth, stage)
-	-- D100: редкость особи (D37 + удача; Легендарные Свалки — только IV, D82), вид — по долям зоны (D113, ThrowRules.Pool)
-	local rarity = ThrowRules.RollCreature(biome, luck, kind, random(), stage)
+	local luck = ThrowRules.Luck(depth, stage, extra)
+	local step = GuideRules.StepOf(data)
+	local learning = step ~= GuideRules.Done and step <= GuideRules.Events.Displayed -- D122: без Легендарных и босса
+	-- D100: редкость особи (D37 + удача; Мега — лучшая из двух розыгрышей), вид — по долям зоны (D113, ThrowRules.Pool)
+	local rarity = ThrowRules.RollCreature(biome, luck, stage, random(), learning)
+	for _ = 2, ThrowRules.Rolls(kind) do
+		rarity = ThrowRules.Better(rarity, ThrowRules.RollCreature(biome, luck, stage, random(), learning))
+	end
 	local rolled = ThrowRules.RollItem(zone, random())
 	if not rolled then
 		Notify.Send(player, "This zone isn't open yet", "Stop")
@@ -771,20 +772,24 @@ local function resolve(session: Session, quality: number)
 		ThrowService.ForceRarity = nil
 	end
 	InventoryService.EnsurePreview(itemId, rarity) -- модель монстра для показа поимки у клиента (ItemPreviews)
-	local boss = ThrowRules.IsBoss(random(), stage)
-	local chance = ThrowRules.Chance(biome, luck, kind, rarity, nil, stage) -- «1 из N» — шанс редкости особи
+	local key = bossKey(biome)
+	local boss, meter = ThrowRules.BossStep(throw.bossMeter[key], random(), stage)
+	if learning then
+		boss, meter = false, throw.bossMeter[key] or 0
+	end
+	local chance = ThrowRules.Chance(biome, luck, kind, rarity, stage, learning) -- «1 из N» — шанс редкости особи
 	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, rarity) ~= nil
-	local income = IncomeService.Of(itemId, rarity, stage)
+	local income = IncomeService.Of(itemId, rarity, zone)
 	local price = ThrowRules.SellPrice(income)
 	local sold = ThrowRules.AutoSell(throw.autoSell, rarity, duplicate)
 
-	-- профиль: Ловибум, рекорд, монеты за авто-продажу, босс
-	if not DataService.SpendLovibum(player, level, kind) then
+	-- профиль: Ловибум, рекорд, монеты за авто-продажу, босс и его счётчик
+	if not DataService.SpendLovibum(player, kind) then
 		Notify.Send(player, "No such Catchaboom — buy one in the Shop", "Stop")
 		return
 	end
 	local oldRecord, oldRoof = throw.record, throw.roof
-	local oldStage = throw.bossStage[bossKey(biome)]
+	local oldZone, oldMeter = throw.bossZone[key], throw.bossMeter[key]
 	local isRecord = distance > throw.record
 	if isRecord then
 		throw.record = distance
@@ -794,11 +799,14 @@ local function resolve(session: Session, quality: number)
 	end
 	if boss then
 		BossService.Preview(biome) -- модель босса для сцены поимки у клиента (BossPreviews)
-		local key = bossKey(biome)
 		throw.bosses[key] = (throw.bosses[key] or 0) + 1
-		throw.roof = throw.roof or biome -- первый босс сам встаёт на крышу
-		throw.bossStage[key] = math.max(oldStage or 1, stage) -- доход босса — от лучшей ступени (D76 §4)
+		throw.bossZone[key] = math.max(oldZone or zone, zone) -- доход босса — от лучшей зоны (D122)
+		-- на крышу сам встаёт босс с большим доходом (D122)
+		if not oldRoof or IncomeService.BossOf(throw, biome) > IncomeService.BossOf(throw, oldRoof) then
+			throw.roof = biome
+		end
 	end
+	throw.bossMeter[key] = if meter > 0 then meter else nil
 
 	-- реестр: капсула в руки (если не продана)
 	local uid: string? = nil
@@ -812,17 +820,16 @@ local function resolve(session: Session, quality: number)
 		part.Anchored = true
 		part.CFrame = if root then root.CFrame * CFrame.new(0, 0, -3) else CFrame.new(MapLayout.ThrowSpot)
 		part.Parent = itemsFolder or workspace
-		local created = ItemRegistry.CreateReward(itemId, part, biome, rarity, stage)
+		local created = ItemRegistry.CreateReward(itemId, part, biome, rarity, zone)
 		if not ItemRegistry.Transition(created, "Carried", { carrier = player }) then
-			-- откат записи профиля: Ловибум, рекорд и босс возвращаются как были
+			-- откат записи профиля: Ловибум, рекорд, босс и его счётчик возвращаются как были
 			ItemRegistry.Discard(created, "бросок: капсулу не удалось выдать")
 			part:Destroy()
-			DataService.RefundLovibum(player, level, kind)
-			throw.record, throw.roof = oldRecord, oldRoof
+			DataService.RefundLovibum(player, kind)
+			throw.record, throw.roof, throw.bossMeter[key] = oldRecord, oldRoof, oldMeter
 			if boss then
-				local key = bossKey(biome)
 				throw.bosses[key] = if throw.bosses[key] > 1 then throw.bosses[key] - 1 else nil
-				throw.bossStage[key] = oldStage
+				throw.bossZone[key] = oldZone
 			end
 			Notify.Send(player, "Couldn't give you the monster — your Catchaboom is back", "Stop")
 			return
@@ -865,13 +872,15 @@ local function resolve(session: Session, quality: number)
 	ShopService.Sync(player) -- запас Ловибумов и монеты — клиенту
 	Log.Debug(
 		"ThrowService",
-		("%s: %s ур. %d — %.0f м, зона %d, ступень %d (глубина %.2f, x %.1f, удача ×%.2f), %s «%s»%s%s"):format(
+		("%s: %s — %d м (сила %d, нажатие %d, вид %d, ветер %d), зона %d (глубина %.2f, x %.1f, удача ×%.2f), %s «%s»%s%s"):format(
 			player.Name,
 			kind,
-			level,
 			distance,
+			shot.power,
+			shot.press,
+			shot.turbo,
+			shot.wind,
 			zone,
-			stage,
 			depth,
 			x,
 			luck,
@@ -881,31 +890,32 @@ local function resolve(session: Session, quality: number)
 			if boss then " + БОСС" else ""
 		)
 	)
-	local shot = launch(player, zone, depth, landing) -- игрок из ствола — в полёт (D101)
+	local path = launch(player, zone, depth, landing) -- игрок из ствола — в полёт (D101)
 	local flight = flights[player]
-	if shot and flight and pending[player] then
+	if path and flight and pending[player] then
 		pending[player].rest = flight.plan.rest
 	end
 	local at = now()
+	local quality = ThrowRules.Quality(position) -- звук выстрела и надпись PERFECT
 	broadcastFlight(player, {
 		user = player.UserId,
 		name = player.DisplayName or player.Name,
-		level = level,
 		kind = kind,
 		distance = distance,
+		shot = shot, -- D121: слагаемые дальности, целые метры { power, press, turbo, wind, total, least }
 		zone = zone,
 		depth = depth,
 		landing = landing, -- место покоя поперёк, откат, дуга и отскок — решены сервером
 		quality = quality, -- сила нажатия (D77)
 		at = at,
-		cannon = shot, -- D101: пушка, дуло, удар, покой, рост корня, время полёта и с откатом (сервер ведёт корень)
+		cannon = path, -- D101: пушка, дуло, удар, покой, рост корня, время полёта и с откатом (сервер ведёт корень)
 	})
 	Remotes.FireClient(Remotes.Names.ThrowResult, player, {
 		at = at,
-		level = level,
 		kind = kind,
 		quality = quality,
 		distance = distance,
+		shot = shot, -- D121: из чего сложилась дальность (строка итога)
 		zone = zone,
 		biome = biome,
 		depth = depth,
@@ -923,23 +933,26 @@ local function resolve(session: Session, quality: number)
 		uid = uid,
 		boss = if boss then biome else nil, -- номер биома босса
 		record = isRecord,
-		cannon = shot, -- D101: полёт игрока (то же, что в ThrowFlight)
+		cannon = path, -- D101: полёт игрока (то же, что в ThrowFlight)
 	})
 end
 
--- Начать бросок: шкала пошла. true — началось.
-function ThrowService.Start(player: any, level: any, kind: any): boolean
-	local reason = refusal(player, level, kind)
+-- Начать бросок: шкала пошла. Выбранный вид кончился — заряжен Бум (D121). true — началось.
+function ThrowService.Start(player: any, kind: any): boolean
+	local reason = refusal(player, kind)
 	if reason then
 		Notify.Send(player, reason, "Stop")
 		return false
+	end
+	if not CatchRules.Has(DataService.Lovibums(player), kind) then
+		Notify.Send(player, Loc.Msg("Throw.NoneLeft", Loc.Name(CatchRules.Config.Names[kind])), "Info")
+		kind = CatchRules.Config.Free
 	end
 	local scale = ThrowService.Scale
 	local jitter = (rng:NextNumber() * 2 - 1) * Throw.Scale.PeriodJitter
 	tokens += 1
 	local session: Session = {
 		player = player,
-		level = level,
 		kind = kind,
 		startedAt = now(),
 		period = if scale then scale.period else Throw.Scale.Period + jitter,
@@ -966,7 +979,7 @@ function ThrowService.Press(player: any, claimed: any): boolean
 	end
 	local t = ThrowRules.PressTime(now(), claimed)
 	local position = ThrowRules.ScalePosition(t - session.startedAt, session.period, session.phase)
-	resolve(session, ThrowRules.Quality(position))
+	resolve(session, position)
 	if seats[player] then
 		release(player, true) -- выстрела не было (отказ в розыгрыше): выход рядом с пушкой
 	end
@@ -1009,7 +1022,7 @@ function ThrowService.SellCarried(player: any): boolean
 		Notify.Send(player, "The practice creature can't be sold", "Stop")
 		return false
 	end
-	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.stage))
+	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.zone))
 	if not DataService.AddCoins(player, price) then
 		return false
 	end
@@ -1058,12 +1071,12 @@ function ThrowService.SetRoof(player: any, zone: any): boolean
 	return true
 end
 
-local function onAction(player: any, action: any, a: any, b: any)
+local function onAction(player: any, action: any, a: any)
 	if not limiter:Allow(player) then
 		return
 	end
 	if action == "Start" then
-		ThrowService.Start(player, a, b)
+		ThrowService.Start(player, a)
 	elseif action == "Press" then
 		ThrowService.Press(player, a)
 	elseif action == "Cancel" then
@@ -1124,7 +1137,7 @@ function ThrowService.Init()
 		if previous then
 			onPhase(state.phase, previous.phase)
 		end
-		if GameTime.IsNight(state.phase) then -- ночь: трасса закрыта, начатые шкалы и сидящие в стволе снимаются
+		if GameTime.TrackClosed(state.phase) then -- Судная ночь: трасса закрыта, начатые шкалы и сидящие в стволе снимаются
 			local out = {}
 			for player in sessions do
 				out[player] = true
@@ -1134,7 +1147,7 @@ function ThrowService.Init()
 			end
 			for player in out do
 				ThrowService.Cancel(player)
-				Notify.Send(player, "The launch track is closed at night", "Stop")
+				Notify.Send(player, "The launch track is closed on Raid Night", "Stop")
 			end
 		end
 	end)

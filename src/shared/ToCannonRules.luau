@@ -5,7 +5,7 @@
 -- по номеру участка с шагом пушек (SpotX): на самой полосе пушка сажает сама; занято — ближайшее свободное вбок (FreeX).
 -- Брошенный монстр музея ×3 не твёрдый, лучи его не видят: место под ним занято по габариту (Lying, Covered).
 -- Проверка — scripts/lune/check_to_cannon.luau.
--- Зависит от Shared/GameTime (ночь), Shared/GuideRules (шаги мини-обучения).
+-- Зависит от Shared/GameTime (Судная ночь), Shared/GuideRules (шаги мини-обучения).
 
 local GameTime = require(script.Parent.GameTime)
 local GuideRules = require(script.Parent.GuideRules)
@@ -38,7 +38,7 @@ ToCannonRules.Texts = {
 	Seated = "You're already in the cannon",
 	Flying = "You're still in flight",
 	Showing = "Finish catching first",
-	Night = "The launch track is closed at night",
+	Night = "The launch track is closed on Raid Night",
 	Hands = "Hands full — put the monster down first",
 	Stuck = "Not now — you can't move",
 	Near = "The cannons are right here",
@@ -64,7 +64,7 @@ function ToCannonRules.Refusal(s: State, far: number): string?
 		return "Flying"
 	elseif s.showing then
 		return "Showing"
-	elseif GameTime.IsNight(s.phase) then
+	elseif GameTime.TrackClosed(s.phase) then
 		return "Night"
 	elseif s.carrying then
 		return "Hands"

@@ -192,7 +192,7 @@ function DevTools.Init()
 	-- "TimeScale 10" | "TimeReset" | "GiveCoins <userId> <сумма>" | "MuseumLevel <userId> <1..10>" |
 	-- "GiveDefense <userId> <вид> <сколько> [уровень музея]" | "Exhibit <userId> <место> [предмет] [редкость]" |
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
-	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
+	-- D55: "Lovibums <userId> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
 	-- D104: "Guide <userId> <0…6>" (шаг обучения, D119) |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
@@ -484,6 +484,14 @@ function DevTools.Init()
 					return value or 0
 				end
 				return "ок"
+			elseif command == "ThrowWind" then
+				-- D121 (только Studio): «ThrowWind <м> | off» — ветер следующих выстрелов (ThrowService.ForceWind)
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
+				ThrowService.ForceWind = tonumber(words[2])
+				return if ThrowService.ForceWind then "ок" else "выкл"
 			elseif command == "ThrowScale" then
 				-- 2026-12-01 (только Studio): «ThrowScale <период, с> <фаза 0…1> | off» — шкала следующих бросков
 				-- (ThrowService.Scale), для записей: «ThrowScale 1000 0.5» — бегунок стоит наверху, «Идеально!»
@@ -803,7 +811,7 @@ function DevTools.Init()
 				or command == "CatchRoll"
 				or command == "CatchThrow"
 			then
-				-- D55 (только Studio): «Lovibums <userId> <уровень> <вид> <сколько>» — Ловибумы в запас без покупки (цены не
+				-- D55 (только Studio): «Lovibums <userId> <вид> <сколько>» — Ловибумы в запас без покупки (цены не
 				-- утверждены); «Tutorial <userId> <шаг>» — шаг обучения (Done — пройдено); «CatchRoll <0…1 | off>» —
 				-- исход шанса захвата для проверки (0 — поймано, 0.999 — побег, off — случайно); «CatchThrow <userId>
 				-- <hit | miss> [вид]» — бросок за игрока тем же серверным обработчиком, жест — по той же модели
@@ -851,17 +859,17 @@ function DevTools.Init()
 				local ShopService = require(Server.Services.ShopService)
 				if command == "Lovibums" then
 					local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
-					local level, kind = tonumber(words[3]), words[4]
-					local n = math.floor(tonumber(words[5]) or 1)
-					if not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) or n < 1 then
-						return ("уровень 1–%d, вид Boom | Turbo | Mega"):format(GameConfig.Catch.Levels)
-					end
+					local kind, n = words[3], math.floor(tonumber(words[4]) or 1)
 					local lovibums = DataService.Lovibums(player) :: any
-					local key = CatchRules.LevelKey(level :: number)
-					lovibums[key] = lovibums[key] or {}
-					lovibums[key][kind] = math.min((lovibums[key][kind] or 0) + n, GameConfig.Catch.MaxStock)
+					if not lovibums or GameConfig.Catch.KindPrice[kind] == nil or n < 0 then
+						return "вид Turbo | Mega и сколько оставить (0…"
+							.. GameConfig.Catch.MaxStock
+							.. ")"
+					end
+					lovibums[kind] = n
+					CatchRules.Normalize(lovibums)
 					ShopService.Sync(player)
-					return lovibums[key][kind]
+					return lovibums[kind] or 0
 				end
 				local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 				local step = words[3]

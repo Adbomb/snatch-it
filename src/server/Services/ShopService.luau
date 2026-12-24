@@ -1,23 +1,21 @@
--- Магазин Ловибумов (D55, D61): покупка за монеты — уровень (D86: зона трассы 1…Catch.Levels) и вид; одна покупка — всегда набор из
--- Catch.PerBuy (3) штук за цену из Prices, списанную один раз (количество от клиента не принимается). Аргументы от
--- клиента проверяет Shared/CatchRules.CheckBuy (целые без NaN, уровень, вид, запас ≤ MaxStock, хватает монет); монеты
--- и запас меняются в одном кадре (DataService.BuyLovibums). Отказ: обучение не пройдено (кнопки «Магазин» у ученика нет,
--- D55), идёт поимка (CatchService). Цены — Config/Catch.Prices (D76); в Studio + DevMode ещё и предварительные
--- (PreliminaryPrices, сейчас пусто), в опубликованной игре они не продаются. Повторная покупка раньше
--- Catch.BuyGap после принятой не принимается (двойное нажатие — одна покупка), поток запросов режет RateLimits.Shop;
--- каждая принятая покупка списывает ровно свой итог. Владельцу — LovibumsChanged: запас, монеты, действующие цены,
--- открыт ли магазин.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, Shared/CatchRules, Shared/TutorialRules, Remotes, Config/GameConfig, Util/RateLimiter,
--- Util/Notify, Util/Log.
+-- Магазин Ловибумов (D55, D61, D121): продаются Турбо и Мега, Бум бесплатный. Одна покупка — набор из Catch.PerBuy (3)
+-- штук; цена — по зоне, куда достаёт сила игрока (ThrowRules.ReachZone, Config/Catch.ZonePrice). Клиент шлёт вид и цену,
+-- которую видит: у сервера больше (сила выросла) — отказ «Price changed», монеты целы. Аргументы проверяет
+-- Shared/CatchRules.CheckBuy; монеты и запас меняются в одном кадре (DataService.BuyLovibums). Отказ: обучение D55 не
+-- пройдено, идёт поимка (CatchService; старый цикл). Повторная покупка раньше Catch.BuyGap после принятой не принимается
+-- (двойное нажатие — одна покупка), поток запросов режет RateLimits.Shop. Владельцу — LovibumsChanged: запас, монеты,
+-- открыт ли магазин; цену клиент считает сам по атрибуту Strength теми же правилами.
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, Shared/CatchRules, Shared/ThrowRules,
+-- Shared/TutorialRules, Remotes, Config/GameConfig, Util/RateLimiter, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
@@ -35,29 +33,12 @@ local ShopService = {}
 -- Идёт ли у игрока поимка (задаёт CatchService): во время поимки магазин закрыт.
 ShopService.IsCatching = nil :: ((player: any) -> boolean)?
 
--- Предварительные цены (боссы без утверждённой цены) — только в Studio с DevMode (проверка магазина).
-local function testMode(): boolean
-	return RunService:IsStudio() and GameConfig.DevMode
-end
-
-function ShopService.Prices(): { [number]: { [string]: number } }
-	return CatchRules.Prices(testMode())
-end
-
-local function copy(lovibums: { [string]: { [string]: number } }): { [string]: { [string]: number } }
-	local out = {}
-	for key, byKind in lovibums do
-		out[key] = table.clone(byKind)
-	end
-	return out
-end
-
 -- Магазин открыт: обучение D55 пройдено, а пока оно выключено (D75, Throw.OldLoop) — всегда (D103).
 local function shopOpen(data: any): boolean
 	return not GameConfig.Throw.OldLoop or TutorialRules.ShopAllowed(data)
 end
 
--- Запас, монеты, цены и доступность магазина — владельцу (и атрибут Lovibums — всего штук, для HUD).
+-- Запас, монеты и доступность магазина — владельцу (и атрибут Lovibums — всего штук, для HUD).
 function ShopService.Sync(player: any)
 	local data = DataService.GetData(player)
 	local lovibums = DataService.Lovibums(player)
@@ -65,25 +46,22 @@ function ShopService.Sync(player: any)
 		return
 	end
 	local total = 0
-	for _, byKind in lovibums do
-		for _, n in byKind do
-			total += n
-		end
+	for _, n in lovibums do
+		total += n
 	end
 	player:SetAttribute("Lovibums", total)
 	-- D75: старый цикл выключен — обучения D55 нет, клиенту шаг не передаётся
 	local learning = GameConfig.Throw.OldLoop and TutorialRules.IsActive(data)
 	player:SetAttribute("Tutorial", if learning then data.tutorial.step else nil)
 	Remotes.FireClient(Remotes.Names.LovibumsChanged, player, {
-		lovibums = copy(lovibums),
+		lovibums = table.clone(lovibums),
 		coins = data.coins,
-		prices = ShopService.Prices(),
 		open = shopOpen(data),
 	})
 end
 
--- Лишние аргументы (прежний клиент слал ещё и количество) не читаются: покупка — всегда набор PerBuy.
-local function tryAction(player: any, action: any, level: any, kind: any)
+-- kind — вид, seen — цена, которую видит игрок. Количество не принимается: покупка — всегда набор PerBuy.
+local function tryAction(player: any, action: any, kind: any, seen: any)
 	if not limiter:Allow(player) then
 		return
 	end
@@ -111,13 +89,14 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 		ShopService.Sync(player) -- повтор той же покупки (двойное нажатие): не принимается
 		return
 	end
-	local price, reason = CatchRules.CheckBuy(ShopService.Prices(), level, kind, data.coins, data.lovibums)
+	local zone = ThrowRules.ReachZone(data.strength)
+	local price, reason = CatchRules.CheckBuy(zone, kind, seen, data.coins, DataService.Lovibums(player))
 	if not price then
 		Notify.Send(player, reason or "Purchase failed", "Stop")
 		ShopService.Sync(player)
 		return
 	end
-	if not DataService.BuyLovibums(player, level, kind, price) then
+	if not DataService.BuyLovibums(player, kind, price) then
 		Notify.Send(player, "Purchase failed", "Stop")
 		ShopService.Sync(player)
 		return
@@ -127,10 +106,10 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 	DataService.RequestSave(player)
 	Log.Debug(
 		"ShopService",
-		("%s купил %s ×%d (уровень %d) за %d"):format(player.Name, kind, Catch.PerBuy, level, price)
+		("%s купил %s ×%d (цена зоны %d) за %d"):format(player.Name, kind, Catch.PerBuy, zone, price)
 	)
 	ShopService.Sync(player)
-	Notify.Send(player, Loc.Msg("Shop.Bought", Loc.Name(Catch.Names[kind]), Catch.PerBuy, level), "Go")
+	Notify.Send(player, Loc.Msg("Shop.Bought", Loc.Name(Catch.Names[kind]), Catch.PerBuy), "Go")
 end
 
 function ShopService.Init()

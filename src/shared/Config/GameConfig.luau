@@ -3,6 +3,7 @@
 
 local MuseumSet = require(script.Parent.MuseumSet) -- набор музея (D117): раскладка (места, зоны защиты, лазеры) и числа
 local MuseumLayout = MuseumSet.Layout
+local Progression = require(script.Parent.Progression) -- таблицы силы, дохода, цен и мест музея (D122)
 
 local GameConfig = {}
 
@@ -10,13 +11,14 @@ local GameConfig = {}
 GameConfig.DevMode = true
 
 GameConfig.Data = {
-	StoreName = "PlayerData",
+	-- D122: сохранения с нуля — новые имена; данные под прежними («PlayerData», «Transfers») не удаляются
+	StoreName = "PlayerData7",
 	KeyPrefix = "Player_",
 	SaveCooldown = 10, -- секунд между внеочередными сохранениями после изменения профиля
 	-- D52: запись ключа DataStore — не чаще раза в 6 с; наши сохранения профиля (подтверждение кражи, внеочередные) —
 	-- не чаще раза в столько секунд
 	MinSaveInterval = 7,
-	TransferStoreName = "Transfers", -- журнал передачи украденного (DESIGN §6, D46)
+	TransferStoreName = "Transfers7", -- журнал передачи украденного (DESIGN §6, D46)
 }
 
 -- Кража в Судную ночь (D37, D46). Лимиты (1 кража на вора, 1 потеря на музей за событие) и 10 с доставки — D37.
@@ -83,8 +85,8 @@ GameConfig.MoveGuard = {
 -- капкан не продаётся.
 GameConfig.Defense = {
 	MaxDevices = 5,
-	-- взлом музея уровня 1…10: уровни 1–6 — D37, уровни 7–10 (1B / 10B / 30B / 80B) — D56
-	HackPrices = { 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 3e10, 8e10 },
+	-- взлом музея уровня 1…10 (D122)
+	HackPrices = { 1e3, 5e3, 2e4, 1e5, 5e5, 2e6, 8e6, 1.5e7, 4e7, 6e7 },
 	Share = { Trap = 0.10, Laser = 0.15, Door = 0.20, Robot = 0.30 }, -- доля цены взлома (D37); Snare — нет цены
 	HackSeconds = 5,
 	Hall = {
@@ -269,18 +271,12 @@ GameConfig.World = {
 	ZoneSegments = 3,
 }
 
--- Музей D48-C (утверждено владельцем 2026-11-06): до MaxSlots мест, на уровне L открыто
--- max(SlotsMin, SlotsPerLevel × L) — 6, 6, 6, 8, 10 … 20; раскладка мест — Config/MuseumSet. Уровни 2…10 покупаются
--- по одному (D56): цены — Progression.Museum.Prices, правила — Shared/MuseumRules.
-local MUSEUM_SLOTS = { Min = 6, PerLevel = 2, Max = 20, Levels = 10 }
-local slotsByLevel = {}
-for level = 1, MUSEUM_SLOTS.Levels do
-	slotsByLevel[level] = math.min(MUSEUM_SLOTS.Max, math.max(MUSEUM_SLOTS.Min, MUSEUM_SLOTS.PerLevel * level))
-end
-
+-- Музей (D48-C, D122): мест на уровнях 1…10 — таблица Progression.Museum.Slots (6 … 20); раскладка мест —
+-- Config/MuseumSet. Уровни 2…10 покупаются по одному (D56): цены — Progression.Museum.Prices, правила —
+-- Shared/MuseumRules.
 GameConfig.Museum = {
-	SlotsByLevel = slotsByLevel,
-	MaxSlots = MUSEUM_SLOTS.Max,
+	SlotsByLevel = Progression.Museum.Slots,
+	MaxSlots = Progression.Museum.Slots[#Progression.Museum.Slots],
 	DisplayDistance = MuseumSet.Reach.Display, -- радиус подсказок у постамента
 	ChestSize = Vector3.new(4, 3, 3),
 	ChestDistance = MuseumSet.Reach.Chest, -- радиус подсказки «В инвентарь» на сундуке
@@ -483,23 +479,38 @@ GameConfig.Biomes = {
 	},
 }
 
--- Зоны карты (D86, трасса D76): зона = ступень биома, одной длины (MapLayout.ZoneSize); ступени идут подряд — Свалка
--- I → II → III → IV → Барахолка I … Первый выпуск — зоны 1–12 (Свалка, Барахолка, Подземка I–IV), 13–40 — обновлениями
--- (MapZones растёт, пороги и цены зон уже есть: Progression.ZoneStrength, Catch.Boom). Поля зоны — поля её биома и
--- biome (номер биома), stage (ступень 1…4), name — «Свалка II».
+-- Зоны карты (D86, трасса D76): зона = ступень биома, одной длины (MapLayout.ZoneSize), биомы идут подряд по 4 зоны.
+-- Первый выпуск — зоны 1–12, 13–40 — обновлениями (MapZones растёт; пороги и доход — Progression.ZoneStrength и
+-- ZoneIncome). Поля зоны — поля её биома и biome (номер биома), stage (ступень 1…4), name и color — своё имя и цвет
+-- надписи по пейзажу зоны (D109, D121); у зоны без своего имени — имя биома и ступень.
 GameConfig.MapZones = 12
 GameConfig.StagesPerBiome = 4
 GameConfig.StageNames = { "I", "II", "III", "IV" }
+GameConfig.ZoneNames = {
+	{ "Green Forest", "5BD75B" },
+	{ "Desert", "F2C14E" },
+	{ "Sakura", "FF9CCB" },
+	{ "Mushroom Night", "A88BFF" },
+	{ "Candy Canyon", "FF6FB5" },
+	{ "Beach", "4FD6F2" },
+	{ "Sunflowers", "FFD42E" },
+	{ "Crystal Night", "7FA6FF" },
+	{ "Autumn", "FF8F3A" },
+	{ "Dark Moss", "8FC24A" },
+	{ "Coral Reef", "FF7F6B" },
+	{ "Crystal Deep", "3FE0D0" },
+}
 GameConfig.Zones = (function()
 	local out = {}
 	for index = 1, GameConfig.MapZones do
 		local biome = math.ceil(index / GameConfig.StagesPerBiome)
 		local stage = index - (biome - 1) * GameConfig.StagesPerBiome
 		local zone = table.clone(GameConfig.Biomes[biome])
+		local own = GameConfig.ZoneNames[index]
 		zone.biome = biome
 		zone.stage = stage
-		zone.biomeName = zone.name
-		zone.name = zone.name .. " " .. GameConfig.StageNames[stage]
+		zone.name = if own then own[1] else zone.name .. " " .. GameConfig.StageNames[stage]
+		zone.color = if own then own[2] else zone.accent
 		out[index] = zone
 	end
 	return out
@@ -987,7 +998,7 @@ GameConfig.Throw = require(script.Parent.Throw)
 
 -- Долгая прогрессия (D29–D31): боссы, гантель, музей, сила музея, доход, редкость, каталог, скорость.
 -- Отдельный файл, чтобы его читал симулятор scripts/sim/progression.py.
-GameConfig.Progression = require(script.Parent.Progression)
+GameConfig.Progression = Progression
 GameConfig.DistanceTolerance = GameConfig.Progression.Speed.max * GameConfig.NetLag -- D104: 40 × 0.2 = 8
 
 return GameConfig

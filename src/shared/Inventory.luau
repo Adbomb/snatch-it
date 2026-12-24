@@ -7,8 +7,6 @@
 
 local Inventory = {}
 
-local STAGES = 4 -- ступеней в биоме (= GameConfig.StagesPerBiome; модуль ни от чего не зависит)
-
 Inventory.Schema = 3
 
 export type Record = {
@@ -21,7 +19,7 @@ export type Record = {
 	source: string?, -- "map" | "boss" | "raid"
 	boss: number?, -- уровень босса-источника (локация происхождения)
 	floor: string?, -- редкость этажа (D74)
-	stage: number?, -- ступень биома 1…4, где поймано (D87 п.1: доход ступени); пусто — I
+	zone: number?, -- зона трассы 1…число зон, где поймано (D122: доход); пусто — родная зона вида
 	from: number?, -- UserId прежнего владельца (украденное, D46)
 }
 
@@ -60,7 +58,8 @@ function Inventory.Normalize(
 	itemDefs: { [string]: any },
 	rotateStep: number?,
 	renames: { [string]: string }?,
-	isRoof: ((slot: number) -> boolean)?
+	isRoof: ((slot: number) -> boolean)?,
+	zones: number? -- число зон трассы (#GameConfig.Zones)
 ): Report
 	local step = rotateStep or 45 -- GameConfig.Museum.RotateStep
 	local report: Report = { moved = {}, fixed = {}, unknown = {}, total = 0, displayed = 0, changed = false }
@@ -129,9 +128,9 @@ function Inventory.Normalize(
 			record.mods = {}
 			wasFixed = true
 		end
-		local stage = record.stage
-		if stage ~= nil and not (isWhole(stage) and stage >= 1 and stage <= STAGES) then
-			record.stage = nil -- нечитаемая ступень — I (D87 п.1)
+		local zone = record.zone
+		if zone ~= nil and not (isWhole(zone) and zone >= 1 and zone <= (zones or math.huge)) then
+			record.zone = nil -- нечитаемая зона — родная зона вида (D122)
 			wasFixed = true
 		end
 		if record.boss == nil and type(itemDefs[record.id].boss) == "number" then
@@ -164,17 +163,15 @@ function Inventory.Normalize(
 	return report
 end
 
--- Всего предметов, выставлено и доход в секунду (только Displayed — D37, D46).
-function Inventory.Summary(items: { [string]: any }, itemDefs: { [string]: any }): (number, number, number)
+-- Всего предметов, выставлено и доход в секунду (только Displayed — D37, D46). incomeOf — доход особи по её записи
+-- (ThrowRules.ItemIncome: модуль от чисел не зависит); без неё доход — 0.
+function Inventory.Summary(items: { [string]: any }, incomeOf: ((record: any) -> number)?): (number, number, number)
 	local total, displayed, income = 0, 0, 0
 	for _, record in items do
 		total += 1
 		if type(record) == "table" and record.place == "slot" then
 			displayed += 1
-			local def = itemDefs[record.id]
-			if def and type(def.income) == "number" then
-				income += def.income
-			end
+			income += if incomeOf then incomeOf(record) else 0
 		end
 	end
 	return total, displayed, income

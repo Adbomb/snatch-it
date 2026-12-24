@@ -16,7 +16,7 @@
 -- Зависит от DataService, ItemRegistry, MuseumService, MuseumUpgradeService, PlotService, RoofBossService, CarryService,
 -- GymService, InventoryService, IncomeService, TheftService, DefenseService, ShopService, SettingsService, TutorialService,
 -- GuideService, RaidGuideService, Util/DevRoof, Util/ItemFactory, Shared/Remotes, Shared/RoofSlots, Shared/MuseumRules,
--- Shared/TutorialRules, Config/ProfileTemplate, Vendor/ProfileStore.
+-- Shared/ThrowRules, Shared/TutorialRules, Config/ProfileTemplate, Vendor/ProfileStore.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,6 +29,7 @@ local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
 local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
@@ -68,7 +69,8 @@ local function put(player: Player, plot: PlotService.Plot, slot: number): boolea
 		return false
 	end
 	local part = ItemFactory.Create(itemId, rarity, if RoofSlots.Is(slot) then "Roof" else "Pedestal")
-	local uid, stage = HttpService:GenerateGUID(false), Items[itemId].stage
+	local uid = HttpService:GenerateGUID(false)
+	local zone = ThrowRules.NativeZone(itemId) -- как пойманный в родной зоне вида
 	local record = {
 		id = itemId,
 		mods = {},
@@ -78,13 +80,13 @@ local function put(player: Player, plot: PlotService.Plot, slot: number): boolea
 		acquiredAt = os.time(),
 		source = "map",
 		rarity = rarity,
-		stage = stage,
+		zone = zone,
 	}
 	if not DataService.AddItem(player, uid, record) then
 		part:Destroy()
 		return false
 	end
-	if not ItemRegistry.Restore(uid, itemId, player.UserId, "slot", slot, part, rarity, stage) then
+	if not ItemRegistry.Restore(uid, itemId, player.UserId, "slot", slot, part, rarity, zone) then
 		DataService.RemoveItem(player, uid)
 		part:Destroy()
 		return false

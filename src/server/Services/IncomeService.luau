@@ -1,14 +1,15 @@
--- Доход экспонатов (D37, D40, D100): доход особи в секунду — по её редкости и биому (ThrowRules.RarityIncome). Раз в секунду сервер начисляет каждому игроку сумму дохода его экспонатов на витринах (Displayed): в
+-- Доход экспонатов (D37, D40, D100): доход особи в секунду — по зоне, где поймана, и редкости (D122, ThrowRules.RarityIncome). Раз в секунду сервер начисляет каждому игроку сумму дохода его экспонатов на витринах (Displayed): в
 -- руках, в хранилище и у босса предмет дохода не приносит. Атрибуты игрока для интерфейса: Coins и Income (общий
 -- доход в секунду, пересчитывается при каждом изменении витрин); тот же доход — в стандартном списке игроков Roblox
 -- (leaderstats «Income/sec», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
--- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Shared/ThrowRules,
+-- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Shared/ThrowRules, Config/GameConfig,
 -- Shared/NumberFormat, Config/MuseumSet (дальность надписи).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
@@ -26,23 +27,28 @@ local LABEL_COLOR = Color3.fromHex("5BEA72")
 
 local IncomeService = {}
 
--- Доход особи в секунду (D100): средний доход её редкости в биоме вида × калибровка биома × доход ступени
--- (ThrowRules.RarityIncome). rarity пусто — редкость вида (старые записи); stage — ступень биома, где поймано (D87
--- п.1; пусто — I). Целое число монет, у доходного предмета — не меньше 1; у вида без дохода — 0.
-function IncomeService.Of(itemId: string, rarity: string?, stage: number?): number
-	return ThrowRules.ItemIncome(itemId, rarity, stage)
+-- Доход особи в секунду (D122): доход зоны, где она поймана, × её редкость (ThrowRules.RarityIncome). rarity пусто —
+-- редкость вида; zone пусто — родная зона вида. Целое число монет, у доходного предмета — не меньше 1; у вида без
+-- дохода — 0.
+function IncomeService.Of(itemId: string, rarity: string?, zone: number?): number
+	return ThrowRules.ItemIncome(itemId, rarity, zone)
 end
 
--- Доход босса на крыше музея игрока (D75, D101): Легендарное своего биома × Throw.Boss.IncomeMult, от лучшей
--- ступени, где этот босс пойман (D76 §4); 0 — босса нет.
+-- Доход босса biome на крыше у владельца записи throw (DataService.Throw), монет в секунду (D122): Легендарный лучшей
+-- зоны, где этот босс пойман, × Throw.Boss.IncomeMult; зоны нет — первая зона биома.
+function IncomeService.BossOf(throw: any, biome: number): number
+	local zone = throw.bossZone["Z" .. biome] or (biome - 1) * GameConfig.StagesPerBiome + 1
+	return math.max(1, math.floor(ThrowRules.BossIncome(zone) + 0.5))
+end
+
+-- Доход босса на крыше музея игрока; 0 — босса нет.
 function IncomeService.RoofOf(player: any): number
 	local throw = DataService.Throw(player)
 	local biome = throw and throw.roof
 	if not biome then
 		return 0
 	end
-	local stage = throw.bossStage["Z" .. biome]
-	return math.max(1, math.floor(ThrowRules.BossIncome(biome, stage) + 0.5))
+	return IncomeService.BossOf(throw, biome)
 end
 
 -- Общий доход владельца в секунду: сумма по экспонатам на витринах (доход особи, D100).
@@ -51,7 +57,7 @@ function IncomeService.TotalFor(userId: number): number
 	for _, uid in ItemRegistry.GetOwnedBy(userId) do
 		local entry = ItemRegistry.Get(uid)
 		if entry and entry.state == "Displayed" then
-			total += IncomeService.Of(entry.itemId, entry.rarity, entry.stage)
+			total += IncomeService.Of(entry.itemId, entry.rarity, entry.zone)
 		end
 	end
 	return total
@@ -61,7 +67,7 @@ end
 function IncomeService.Label(part: BasePart, itemId: string)
 	local uid = part:GetAttribute("ItemUid")
 	local entry = if type(uid) == "string" then ItemRegistry.Get(uid) else nil
-	local income = IncomeService.Of(itemId, if entry then entry.rarity else nil, if entry then entry.stage else nil)
+	local income = IncomeService.Of(itemId, if entry then entry.rarity else nil, if entry then entry.zone else nil)
 	local billboard = part:FindFirstChild(LABEL_NAME) :: BillboardGui?
 	if income <= 0 then
 		if billboard then

@@ -227,8 +227,8 @@ MuseumLayoutB.Ramp = {
 }
 
 -- Места: слот 1 — главный пьедестал двора, 2–11 — первый этаж, 12–20 — балкон. Центр — на полу места, face — куда
--- смотрит лицо постамента. unlock — уровень музея (утверждено владельцем 2026-12-11: уровень 1 — главный пьедестал,
--- 4 задних внизу и одно боковое; пары боковых внизу — уровни 4–6; балкон — 6–10; число мест уровня — SlotsByLevel).
+-- смотрит лицо постамента. unlock — уровень музея (D122: уровень 1 — главный пьедестал,
+-- 4 задних внизу и одно боковое; боковые внизу — уровни 2–6; балкон — 6–10; число мест уровня — SlotsByLevel).
 -- Задние места первого этажа (2–5) сдвинуты к оси (D112 п. 4; было ±6.75 и ±20.25), шаг 12.5 = MonsterSize.MaxWidth: с
 -- постаментом 11 и монстром шириной 12.5 на местах 4 и 5 до пандуса остаётся 2.8 — персонаж проходит на балкон.
 local SX, BKZ = WI - 0.5 - 6.5, D - 1.4 - 0.5 - 6.5
@@ -240,9 +240,9 @@ MuseumLayoutB.Places = {
 	{ slot = 4, zone = "Back", center = V(-18.75, F, BKZ), face = Bk, unlock = 1 },
 	{ slot = 5, zone = "Back", center = V(18.75, F, BKZ), face = Bk, unlock = 1 },
 	{ slot = 6, zone = "Side", center = V(-SX, F, 35.4), face = L, unlock = 1 },
-	{ slot = 7, zone = "Side", center = V(SX, F, 35.4), face = R, unlock = 4 },
-	{ slot = 8, zone = "Side", center = V(-SX, F, 21.9), face = L, unlock = 4 },
-	{ slot = 9, zone = "Side", center = V(SX, F, 21.9), face = R, unlock = 5 },
+	{ slot = 7, zone = "Side", center = V(SX, F, 35.4), face = R, unlock = 2 },
+	{ slot = 8, zone = "Side", center = V(-SX, F, 21.9), face = L, unlock = 3 },
+	{ slot = 9, zone = "Side", center = V(SX, F, 21.9), face = R, unlock = 4 },
 	{ slot = 10, zone = "Side", center = V(-SX, F, 8.4), face = L, unlock = 5 },
 	{ slot = 11, zone = "Side", center = V(SX, F, 8.4), face = R, unlock = 6 },
 	{ slot = 12, zone = "Back2", center = V(0, F2, BKZ), face = Bk, unlock = 6 },

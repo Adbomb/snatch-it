@@ -36,13 +36,13 @@ local COLORS = {
 }
 local CUBE = { color = Color3.fromHex("7FE0F0"), transparency = 0.2, spin = 0.9, bob = 0.25 }
 
--- rarity и stage — особи на месте (D100, D87): по ним доход на табличке, как над экспонатом.
+-- rarity и zone — особи на месте (D100, D122): по ним доход на табличке, как над экспонатом; «Zone N» — её зона.
 export type State = {
 	kind: "free" | "taken" | "locked",
 	slot: number,
 	itemId: string?,
 	rarity: string?,
-	stage: number?,
+	zone: number?,
 	unlock: number?,
 }
 -- Своё место таблички (музей Б, D101: пюпитр перед постаментом): CFrame в мире и размер; цвет плашки — по желанию.
@@ -96,7 +96,7 @@ local function lines(state: State): (Loc.Text, Color3, Loc.Text, Color3, Color3)
 	elseif state.kind == "taken" then
 		local def = state.itemId and Items[state.itemId]
 		local name = if def then Loc.Caps(Loc.Name(def.displayName)) else Loc.Msg("Plaque.SpotCaps", state.slot)
-		local income = if state.itemId then ThrowRules.ItemIncome(state.itemId, state.rarity, state.stage) else 0
+		local income = if state.itemId then ThrowRules.ItemIncome(state.itemId, state.rarity, state.zone) else 0
 		local sub = if income > 0
 			then Loc.Msg("Income.PerSec", NumberFormat.Short(income))
 			else Loc.Msg("Plaque.Spot", state.slot)

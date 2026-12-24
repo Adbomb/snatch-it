@@ -24,21 +24,23 @@ Remotes.Names = {
 	PvpAttack = "PvpAttack", -- клиент → сервер: «ударь» (без аргументов, цель выбирает сервер), D46
 	PvpEffect = "PvpEffect", -- сервер → игрокам рядом: { kind = "Swing" | "Hit" | "Knock", attacker, target?, damage }
 	OpenWindow = "OpenWindow", -- сервер → владельцу: открыть окно ("Inventory" | "Defense") — подсказки хранилища D48-C
-	-- D75, бросок вдаль. ThrowAction — клиент → сервер: ("Start", уровень, вид) | ("Press", момент нажатия по
+	-- D75, бросок вдаль. ThrowAction — клиент → сервер: ("Start", вид) | ("Press", момент нажатия по
 	-- времени сервера) | ("Cancel") | ("Sell") | ("AutoSell", фильтр) | ("Roof", зона босса) |
 	-- ("Shown") — показ у бросавшего кончился: капсула в руках становится видна, объявления уходят |
 	-- ("ToCannon") — перенеси к пушке (D116; без аргументов: место считает сервер).
-	-- ThrowState — сервер → бросающему: { level, kind, at, period, phase, timeout } (шкала идёт) | nil.
-	-- ThrowResult — сервер → бросавшему: { distance, zone, depth, luck, itemId, rarity, floor, chance, oneIn,
-	-- duplicate, sold, price, uid?, boss?, record, … }. ThrowFlight — сервер → всем: { user, name, level, kind,
-	-- distance, zone, depth, quality, at } (чужие полёты и треск земли у ног видны всем).
+	-- ThrowState — сервер → бросающему: { kind, at, period, phase, timeout } (шкала идёт) | nil. Вид — которым заряжено:
+	-- просил Турбо или Мегу, а их нет — Бум (D121).
+	-- shot — из чего сложилась дальность, целые метры: { power, press, turbo, wind, total, least } (ThrowRules.Shot).
+	-- ThrowResult — сервер → бросавшему: { distance, shot, zone, biome, stage, depth, luck, itemId, rarity, chance, oneIn,
+	-- duplicate, sold, price, uid?, boss?, record, … }. ThrowFlight — сервер → всем: { user, name, kind,
+	-- distance, shot, zone, depth, quality, at } (чужие полёты и треск земли у ног видны всем).
 	ThrowAction = "ThrowAction",
 	ThrowState = "ThrowState",
 	ThrowResult = "ThrowResult",
 	ThrowFlight = "ThrowFlight",
 	-- D55: магазин Ловибумов, поимка, обучение
-	ShopAction = "ShopAction", -- клиент → сервер: ("Buy", уровень, вид) — набор из 3 (D61) | ("Open")
-	LovibumsChanged = "LovibumsChanged", -- сервер → владельцу: { lovibums, coins, prices?, open, reason? }
+	ShopAction = "ShopAction", -- клиент → сервер: ("Buy", вид, цена, которую вижу) — набор из 3 (D61, D121) | ("Open")
+	LovibumsChanged = "LovibumsChanged", -- сервер → владельцу: { lovibums = { Turbo?, Mega? }, coins, open, reason? }
 	CatchAction = "CatchAction", -- клиент → сервер: ("Throw", вид, точка прилёта Vector3, время отпускания) | ("Leave")
 	CatchState = "CatchState", -- сервер → ловящему: { state, boss, slot, uid, since, throws, max, face, … } | nil
 	CatchEffect = "CatchEffect", -- сервер → игрокам рядом: { kind = "Throw" | "Result" | …, … } (видят все рядом)

@@ -1,11 +1,11 @@
--- Шаблон профиля игрока строго по DESIGN.md §2 (schema = 2: + сила и уровень гантели, D30; schema = 3: единый
--- инвентарь D46 — проверка записей items, Shared/Inventory; schema = 4: Ловибумы и обучение D55 — Shared/CatchRules,
--- Shared/TutorialRules; schema = 5: запас защиты по уровням музея D56 — Shared/DefenseRules.Normalize; schema = 6:
--- уровень Ловибума — зона трассы D86, CatchRules.MigrateToZones). Поля без миграции (добавляет Reconcile, схема не меняется): throw (D75), Settings (D80).
+-- Шаблон профиля игрока строго по DESIGN.md §2. schema = 7 (D122): сохранения начаты с нуля под новыми именами хранилищ
+-- (GameConfig.Data), прежние профили не переносятся. Поля items — Shared/Inventory (D46), defense —
+-- Shared/DefenseRules (D56), tutorial — Shared/TutorialRules (D55), throw — DataService.Throw. Новые поля без миграции
+-- добавляет Reconcile, схема не меняется.
 -- Используется DataService: новые профили и Reconcile. Ни от чего не зависит.
 
 return {
-	schema = 6,
+	schema = 7,
 	coins = 0,
 	museumLevel = 1,
 	strength = 0,
@@ -20,15 +20,14 @@ return {
 	-- Метки передач украденного (DESIGN §6, Util/TransferJournal): id → { uid, at }. Ушло по краже / получено кражей.
 	transfersOut = {},
 	transfersIn = {},
-	-- Ловибумы (D55, D86): L<уровень = зона трассы> → { Boom, Turbo, Mega → количество } (Shared/CatchRules).
-	lovibums = {},
 	-- Обучение новичка (D55, Shared/TutorialRules): шаг, учебное существо и его uid (защита от кражи).
 	tutorial = { step = "Intro" },
-	-- Бросок вдаль (D75): рекорд дальности, м; боссы (Z<биом> → количество); bossStage (Z<биом> → лучшая ступень 1…4,
-	-- где пойман босс: доход босса на крыше, D76 §4); roof — биом босса на крыше; autoSell — фильтр авто-продажи
-	-- { creature, duplicates } или пусто (DataService.Throw проверяет запись). Записи items — со ступенью stage
-	-- (D87 п.1: доход ступени; пусто — I) и редкостью особи rarity (D100; пусто — редкость вида).
-	throw = { record = 0, bosses = {}, bossStage = {} },
+	-- Выстрел (D75, D121, D122): record — рекорд дальности, м; bosses — Z<биом> → сколько поймано; bossZone — Z<биом> →
+	-- лучшая зона трассы, где пойман босс (доход на крыше); bossMeter — Z<биом> → счётчик 0…1 до верного босса; roof —
+	-- биом босса на крыше; lovibums — запас { Turbo, Mega } (Shared/CatchRules; Бум бесплатный); autoSell — фильтр
+	-- авто-продажи или пусто (DataService.Throw проверяет запись). Записи items — с зоной поимки zone (доход, D122) и
+	-- редкостью особи rarity (D100; пусто — редкость вида).
+	throw = { record = 0, bosses = {}, bossZone = {}, bossMeter = {}, lovibums = {} },
 	-- Настройки игрока (D80): «Меньше вспышек» и «Меньше тряски» — по умолчанию выкл. Ключи этой таблицы — весь список
 	-- настроек, которые клиент может менять (Services/SettingsService, DataService.SetSetting); значения — только boolean.
 	Settings = { Music = true, LessFlashes = false, LessShake = false },

@@ -31,7 +31,7 @@ local RateLimiter = require(Server.Util.RateLimiter)
 local Validate = require(Server.Util.Validate)
 
 local Dumbbell = GameConfig.Progression.Dumbbell
-local MAX_LEVEL = #Dumbbell.Power
+local MAX_LEVEL = Dumbbell.MaxLevel
 
 local upgradeLimiter = RateLimiter.new(GameConfig.Gym.UpgradesPerSecond)
 local lastHint: { [Player]: number } = {}

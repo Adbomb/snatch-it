@@ -297,9 +297,6 @@ local function refusal(player: any, boss: number): Loc.Text?
 	if player:GetAttribute("Knocked") then
 		return "You're knocked out"
 	end
-	if CatchRules.StockOfLevel(DataService.Lovibums(player), boss) < 1 then
-		return Loc.Msg("Catch.NeedLevel", boss)
-	end
 	return nil
 end
 
@@ -445,7 +442,7 @@ local function onThrow(player: any, kind: any, gesture: any, release: any)
 		Log.Debug("CatchService", ("%s: жест не принят (%s)"):format(player.Name, tostring(why)))
 		return
 	end
-	local stock = if s.tutorial then 0 else CatchRules.Stock(DataService.Lovibums(player), target.boss, kind)
+	local stock = if s.tutorial then 0 else CatchRules.Stock(DataService.Lovibums(player), kind)
 	local reason = CatchRules.CheckThrow(s, t, kind, stock, release)
 	if reason then
 		if reason ~= "Wait" then
@@ -456,7 +453,7 @@ local function onThrow(player: any, kind: any, gesture: any, release: any)
 	end
 	-- сначала Ловибум списан (D55: до результата), потом попадание и шанс
 	if not s.tutorial then
-		if not DataService.SpendLovibum(player, target.boss, kind) then
+		if not DataService.SpendLovibum(player, kind) then
 			Notify.Send(player, "You're out of Catchabooms of this kind", "Stop")
 			sendState(a, player)
 			return
@@ -551,10 +548,9 @@ local function watch()
 		if a.ending then
 			continue
 		end
-		local stockOfLevel = if a.session.tutorial
-			then 0
-			else CatchRules.StockOfLevel(DataService.Lovibums(player) or {}, a.target.boss)
-		local reason = CatchRules.ShouldEnd(a.session, t, stockOfLevel)
+		-- Бум бесплатный (D121): бросать всегда есть чем
+		local stock = CatchRules.Stock(DataService.Lovibums(player), CatchRules.Config.Free)
+		local reason = CatchRules.ShouldEnd(a.session, t, if a.session.tutorial then 0 else stock)
 		if not reason and not a.session.tutorial and player:GetAttribute("Knocked") then
 			reason = "Knocked"
 		end

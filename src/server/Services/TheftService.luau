@@ -478,8 +478,8 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		acquiredAt = os.time(),
 		source = "raid",
 		boss = original.boss,
-		rarity = original.rarity, -- редкость и ступень особи едут с ней (D100, D87)
-		stage = original.stage,
+		rarity = original.rarity, -- редкость и зона поимки едут с особью (D100, D122)
+		zone = original.zone,
 		from = theft.owner,
 	}
 	-- Шаг 1: журнал до любых изменений профилей (ждёт DataStore).
@@ -654,7 +654,7 @@ local function resolveWaitingOnce(player: any, ids: { string }): { string }
 						nil,
 						nil,
 						record.rarity,
-						record.stage
+						record.zone
 					)
 				then
 					Log.Warn(

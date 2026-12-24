@@ -1,8 +1,8 @@
 --!strict
--- Правила поимки «Ловибум» и магазина Ловибумов (D55): шанс захвата, цена и проверка покупки, запас в профиле
--- (Бум зоны 1 — бесплатный и бесконечный, D103: IsFree / Has), круг
+-- Правила магазина Ловибумов (D121: Бум бесплатный и бесконечный везде, продаются Турбо и Мега, уровня нет) и старого
+-- цикла поимки «Ловибум» (D55, выключен): шанс захвата, цена и проверка покупки, запас в профиле, круг
 -- прицеливания и попадание, автомат мини-игры (броски, поимка, конец), личная пауза у босса. Чистые функции без
--- Instance: их вызывают ShopService, CatchService, TutorialService, клиент (подсказки, круг) и
+-- Instance: их вызывают ShopService, ThrowService, DataService, CatchService, клиент (магазин, пушка) и
 -- scripts/lune/check_catch.luau. Числа — Config/Catch.
 -- Причины отказа — английский текст или Loc.Msg (D105). Зависит от Config/Catch, Loc.
 
@@ -24,15 +24,6 @@ function CatchRules.IsKind(kind: any): boolean
 	return type(kind) == "string" and Catch.Bonus[kind] ~= nil
 end
 
-function CatchRules.IsLevel(level: any): boolean
-	return CatchRules.IsWhole(level) and level >= 1 and level <= Catch.Levels
-end
-
--- Ключ уровня в профиле: lovibums.L<уровень>.
-function CatchRules.LevelKey(level: number): string
-	return "L" .. level
-end
-
 -- Шанс захвата после попадания: база редкости × бонус вида, не больше 1. 0 — неизвестные редкость или вид.
 function CatchRules.Chance(rarity: string, kind: string): number
 	local base = Catch.BaseChance[rarity]
@@ -45,82 +36,53 @@ end
 
 -- ── Магазин ──────────────────────────────────────────────────────────────────────────────────────────────────
 
--- Действующие цены (уровень → вид → монеты): утверждённые (Config/Catch.Prices); в тестовом режиме (Studio + DevMode)
--- к ним — предварительные (PreliminaryPrices) уровней без утверждённой цены. Уровня нет — не продаётся.
-function CatchRules.Prices(testMode: boolean): { [number]: { [string]: number } }
-	local out = {}
-	for level = 1, Catch.Levels do
-		local final = if Catch.Prices then Catch.Prices[level] else nil
-		local preliminary = if testMode and Catch.PreliminaryPrices then Catch.PreliminaryPrices[level] else nil
-		out[level] = final or preliminary
-	end
-	return out
+-- Бум (Catch.Free) — бесплатный и бесконечный: не тратится, не продаётся, предела запаса нет.
+function CatchRules.IsFree(kind: any): boolean
+	return kind == Catch.Free
 end
 
--- Цена уровня ещё не утверждена владельцем (продаётся только в Studio + DevMode с пометкой).
-function CatchRules.IsPreliminary(level: number): boolean
-	return not (Catch.Prices and Catch.Prices[level])
-end
-
--- Цена одной покупки (набор из Catch.PerBuy штук, D61) вида kind уровня level или nil.
-function CatchRules.Price(prices: { [number]: { [string]: number } }?, level: number, kind: string): number?
-	local byKind = prices and prices[level]
-	local price = byKind and byKind[kind]
-	if type(price) ~= "number" or price ~= price or price <= 0 or price > MAX_SAFE then
+-- Цена набора (Catch.PerBuy штук) вида kind для игрока, чья сила достаёт до зоны zone (ThrowRules.ReachZone); дальше
+-- последней зоны таблицы — её цена. nil — вид не продаётся (Бум, неизвестный) или zone не число.
+function CatchRules.Price(zone: any, kind: any): number?
+	local factor = if CatchRules.IsKind(kind) then Catch.KindPrice[kind] else nil
+	if not factor or not CatchRules.IsWhole(zone) then
 		return nil
 	end
-	return price
+	return Catch.ZonePrice[math.clamp(zone, 1, #Catch.ZonePrice)] * factor
 end
 
--- Запас вида kind уровня level в профиле (lovibums = { L<уровень> = { вид → n } }); испорченное считается нулём.
-function CatchRules.Stock(lovibums: any, level: number, kind: string): number
-	local byKind = type(lovibums) == "table" and lovibums[CatchRules.LevelKey(level)]
-	local n = type(byKind) == "table" and byKind[kind]
+-- Запас вида kind (lovibums = { Turbo, Mega }): бесплатный — math.huge, испорченное считается нулём.
+function CatchRules.Stock(lovibums: any, kind: any): number
+	if CatchRules.IsFree(kind) then
+		return math.huge
+	end
+	local n = if type(lovibums) == "table" and CatchRules.IsKind(kind) then lovibums[kind] else nil
 	return if CatchRules.IsWhole(n) and n > 0 then n else 0
 end
 
--- D103: Бум зоны 1 (Catch.Free) — бесплатный и бесконечный: не тратится, не продаётся.
-function CatchRules.IsFree(level: any, kind: any): boolean
-	return level == Catch.Free.Level and kind == Catch.Free.Kind
+-- Можно ли бросить Ловибум вида kind: бесплатный — всегда, остальные — если есть в запасе.
+function CatchRules.Has(lovibums: any, kind: any): boolean
+	return CatchRules.Stock(lovibums, kind) >= 1
 end
 
--- Можно ли бросить Ловибум уровня level вида kind: бесплатный — всегда, остальные — если есть в запасе.
-function CatchRules.Has(lovibums: any, level: number, kind: string): boolean
-	return CatchRules.IsFree(level, kind) or CatchRules.Stock(lovibums, level, kind) >= 1
-end
-
--- Всего Ловибумов уровня level (любых видов).
-function CatchRules.StockOfLevel(lovibums: any, level: number): number
-	local total = 0
-	for _, kind in Catch.Kinds do
-		total += CatchRules.Stock(lovibums, level, kind)
-	end
-	return total
-end
-
--- Проверка покупки (уровень и вид — от клиента, им не верим; количество клиент не выбирает: всегда Catch.PerBuy,
--- D61). Возвращает цену покупки в монетах (списывается один раз) или nil и причину отказа.
-function CatchRules.CheckBuy(
-	prices: { [number]: { [string]: number } }?,
-	level: any,
-	kind: any,
-	coins: number,
-	lovibums: any
-): (number?, Loc.Text?)
-	if not CatchRules.IsLevel(level) then
-		return nil, "No such level"
-	end
+-- Проверка покупки (вид и цена seen, которую видит клиент, — от клиента, им не верим; количество не выбирается).
+-- zone — зона, куда достаёт сила (считает сервер). Цена на сервере больше увиденной — «Price changed»: сила выросла,
+-- пока окно открыто. Возвращает цену покупки в монетах (списывается один раз) или nil и причину отказа.
+function CatchRules.CheckBuy(zone: any, kind: any, seen: any, coins: any, lovibums: any): (number?, Loc.Text?)
 	if not CatchRules.IsKind(kind) then
 		return nil, "No such Catchaboom"
 	end
-	if CatchRules.IsFree(level, kind) then
-		return nil, "The Zone 1 Boom is free — no need to buy it"
+	if CatchRules.IsFree(kind) then
+		return nil, "Boom is free — no need to buy it"
 	end
-	local price = CatchRules.Price(prices, level, kind)
+	local price = CatchRules.Price(zone, kind)
 	if not price then
-		return nil, "Catchabooms aren't for sale yet"
+		return nil, "Purchase failed"
 	end
-	if CatchRules.Stock(lovibums, level, kind) + Catch.PerBuy > Catch.MaxStock then
+	if not CatchRules.IsWhole(seen) or price > seen then
+		return nil, "Price changed"
+	end
+	if CatchRules.Stock(lovibums, kind) + Catch.PerBuy > Catch.MaxStock then
 		return nil, Loc.Msg("Catch.MaxOfKind", Catch.MaxStock)
 	end
 	if type(coins) ~= "number" or coins ~= coins or coins < price then
@@ -129,54 +91,18 @@ function CatchRules.CheckBuy(
 	return price, nil
 end
 
--- Запас Ловибумов из профиля в порядке: только L1…L<Catch.Levels> и известные виды, целые 1…MaxStock (остальное — убрать).
--- Меняет таблицу на месте и возвращает её; не таблица — новая пустая.
-function CatchRules.Normalize(lovibums: any): { [string]: { [string]: number } }
+-- Запас Ловибумов из профиля в порядке: только продаваемые виды, целые 1…MaxStock (остальное — убрать). Меняет таблицу
+-- на месте и возвращает её; не таблица — новая пустая.
+function CatchRules.Normalize(lovibums: any): { [string]: number }
 	local out = if type(lovibums) == "table" then lovibums else {}
-	for key, byKind in out do
-		local level = type(key) == "string" and tonumber(string.match(key, "^L(%d+)$"))
-		if not level or not CatchRules.IsLevel(level) or type(byKind) ~= "table" then
-			out[key] = nil
-			continue
-		end
-		for kind, n in byKind do
-			if not CatchRules.IsKind(kind) or not CatchRules.IsWhole(n) or n <= 0 then
-				byKind[kind] = nil
-			elseif n > Catch.MaxStock then
-				byKind[kind] = Catch.MaxStock
-			end
-		end
-		if next(byKind) == nil then
-			out[key] = nil
+	for kind, n in out do
+		if Catch.KindPrice[kind] == nil or not CatchRules.IsWhole(n) or n <= 0 then
+			out[kind] = nil
+		elseif n > Catch.MaxStock then
+			out[kind] = Catch.MaxStock
 		end
 	end
 	return out
-end
-
--- Миграция schema 5 → 6 (D86): уровень Ловибума был номером биома (L1…L10), стал зоной трассы — ступенью биома. Запас
--- уровня биома N переходит в его ступень I (зона 4N − 3), но не дальше последней зоны в продаже (Catch.Levels):
--- ничего не теряется. Меняет таблицу на месте и возвращает её (затем — Normalize).
-function CatchRules.MigrateToZones(lovibums: any, stages: number): { [string]: any }
-	local old = if type(lovibums) == "table" then lovibums else {}
-	local out: { [string]: any } = {}
-	for key, byKind in old do
-		local level = type(key) == "string" and tonumber(string.match(key, "^L(%d+)$"))
-		if level and CatchRules.IsWhole(level) and level >= 1 and type(byKind) == "table" then
-			local zone = math.min((level - 1) * stages + 1, Catch.Levels)
-			local into = out[CatchRules.LevelKey(zone)] or {}
-			for kind, n in byKind do
-				if CatchRules.IsKind(kind) and CatchRules.IsWhole(n) and n > 0 then
-					into[kind] = math.min((into[kind] or 0) + n, Catch.MaxStock)
-				end
-			end
-			out[CatchRules.LevelKey(zone)] = into
-		end
-	end
-	table.clear(old)
-	for key, byKind in out do
-		old[key] = byKind
-	end
-	return old
 end
 
 -- ── Круг прицеливания и попадание ────────────────────────────────────────────────────────────────────────────

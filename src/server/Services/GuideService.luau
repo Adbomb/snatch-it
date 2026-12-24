@@ -116,7 +116,7 @@ local function displayedIncome(player: any): number
 	for _, uid in uids do
 		local entry = ItemRegistry.Get(uid)
 		if entry and entry.owner == player.UserId and entry.state == "Displayed" then
-			return IncomeService.Of(entry.itemId, entry.rarity, entry.stage)
+			return IncomeService.Of(entry.itemId, entry.rarity, entry.zone)
 		end
 	end
 	return 0

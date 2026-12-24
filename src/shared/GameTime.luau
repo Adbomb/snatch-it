@@ -75,6 +75,11 @@ function GameTime.IsNight(phase: Phase): boolean
 	return phase == "Night" or phase == "DoomNight"
 end
 
+-- Трасса и пушка закрыты только в Судную ночь (D124 п. 5): обычной ночью игра не останавливается.
+function GameTime.TrackClosed(phase: Phase?): boolean
+	return phase == "DoomNight"
+end
+
 -- Общее время ближайшей Судной ночи (D119): в саму Судную ночь — следующей.
 function GameTime.NextDoomAt(t: number): number
 	local length = GameTime.CycleLength()

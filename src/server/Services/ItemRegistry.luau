@@ -2,13 +2,14 @@
 -- Единственное место, где меняется состояние; недопустимый переход = отказ + warn.
 -- Редкость особи (D100): своя у каждого экземпляра (entry.rarity, Config/Rarities; пусто — редкость вида из
 -- Config/Items); на видимом предмете — атрибут Rarity (подписи, свечение, клиент читают его).
--- Зависит от HttpService, Config/Items, Config/Rarities, Util/Log.
+-- Зависит от HttpService, Config/GameConfig (число зон), Config/Items, Config/Rarities, Util/Log.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Log = require(ServerScriptService.Server.Util.Log)
@@ -30,24 +31,22 @@ export type Entry = {
 	-- поимки у босса (AtBoss → Carried) и дальше живёт вместе с записью (перенос, витрина, кража, сохранение);
 	-- nil — редкость вида (Config/Items)
 	rarity: string?,
-	-- ступень биома 1…4, где поймано (D87 п.1: доход ступени); задаётся при создании награды броска и живёт вместе с
-	-- записью, как rarity; nil — ступень I
-	stage: number?,
+	-- зона трассы 1…число зон, где поймано (D122: доход = таблица зоны × редкость); задаётся при создании награды
+	-- выстрела и живёт вместе с записью, как rarity; nil — родная зона вида
+	zone: number?,
 }
-
-local STAGES = 4 -- ступеней в биоме (= GameConfig.StagesPerBiome)
 
 -- Своя редкость из лестницы D101 (Common…Legendary) или nil.
 local function validRarity(rarity: any): string?
 	return if type(rarity) == "string" and table.find(Rarities.Order, rarity) then rarity else nil
 end
 
-local function validStage(stage: any): number?
-	return if type(stage) == "number"
-			and stage == math.floor(stage)
-			and stage >= 1
-			and stage <= STAGES
-		then stage
+local function validZone(zone: any): number?
+	return if type(zone) == "number"
+			and zone == math.floor(zone)
+			and zone >= 1
+			and zone <= #GameConfig.Zones
+		then zone
 		else nil
 end
 
@@ -154,22 +153,22 @@ function ItemRegistry.CreateOnMap(itemId: string, part: BasePart): string
 	return uid
 end
 
--- Награда броска (D75): новый экземпляр существа биома biome с уже разыгранной редкостью особи (D100) и ступенью,
--- где поймано (D87 п.1). Состояние OnMap — дальше обычный переход в руки (OnMap → Carried, граф §1 не меняется). uid
+-- Награда броска (D75): новый экземпляр существа биома biome с уже разыгранной редкостью особи (D100) и зоной
+-- трассы, где поймано (D122). Состояние OnMap — дальше обычный переход в руки (OnMap → Carried, граф §1 не меняется). uid
 -- выдаётся здесь.
 function ItemRegistry.CreateReward(
 	itemId: string,
 	part: BasePart,
 	biome: number,
 	rarity: string?,
-	stage: number?
+	zone: number?
 ): string
 	local uid = ItemRegistry.CreateOnMap(itemId, part)
 	local entry = entries[uid]
 	entry.boss = biome
-	entry.stage = validStage(stage)
+	entry.zone = validZone(zone)
 	entry.rarity = validRarity(rarity)
-	part:SetAttribute("Stage", entry.stage)
+	part:SetAttribute("CaughtZone", entry.zone)
 	part:SetAttribute("Rarity", ItemRegistry.RarityOf(entry))
 	return uid
 end
@@ -223,7 +222,7 @@ function ItemRegistry.Restore(
 	slot: number?,
 	part: BasePart?,
 	rarity: string?,
-	stage: number?
+	zone: number?
 ): (boolean, string?)
 	if entries[uid] then
 		return refuse(uid, entries[uid].state, "Restore", "uid уже есть на сервере")
@@ -247,12 +246,12 @@ function ItemRegistry.Restore(
 		return refuse(uid, "-", "Restore", "неизвестное place: " .. tostring(place))
 	end
 	entry.rarity = validRarity(rarity)
-	entry.stage = validStage(stage)
+	entry.zone = validZone(zone)
 	entries[uid] = entry
 	if part then
 		part:SetAttribute("ItemUid", uid)
 		part:SetAttribute("Rarity", ItemRegistry.RarityOf(entry))
-		part:SetAttribute("Stage", entry.stage)
+		part:SetAttribute("CaughtZone", entry.zone)
 	end
 	return true, nil
 end
@@ -400,8 +399,8 @@ function ItemRegistry.Transition(uid: string, toState: State, args: { [string]: 
 	if entry.part then
 		entry.part:SetAttribute("Rarity", ItemRegistry.RarityOf(entry)) -- подписи и клиент читают с предмета (D100)
 	end
-	if entry.part and entry.stage then
-		entry.part:SetAttribute("Stage", entry.stage) -- ступень, где поймано (D87 п.1)
+	if entry.part and entry.zone then
+		entry.part:SetAttribute("CaughtZone", entry.zone) -- зона, где поймано (D122)
 	end
 	Log.Debug("ItemRegistry", ("%s: %s → %s"):format(uid, fromState, toState))
 	notify(uid, fromState, toState, entry)
@@ -490,8 +489,8 @@ function ItemRegistry.ReplaceSlot(
 	new.slot = slot
 	new.part = part
 	part:SetAttribute("ItemUid", newUid)
-	part:SetAttribute("Rarity", ItemRegistry.RarityOf(new)) -- как в Transition: по ним доход на табличке (D100, D87)
-	part:SetAttribute("Stage", new.stage)
+	part:SetAttribute("Rarity", ItemRegistry.RarityOf(new)) -- как в Transition: по ним доход на табличке (D100, D122)
+	part:SetAttribute("CaughtZone", new.zone)
 	Log.Debug("ItemRegistry", ("постамент %d: %s → %s"):format(slot, oldUid, newUid))
 	notify(oldUid, "Displayed", "Stored", old)
 	notify(newUid, "Stored", "Displayed", new)

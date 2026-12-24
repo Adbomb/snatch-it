@@ -1,0 +1,196 @@
+--!nocheck
+-- Модель темпа первого выпуска (D122, docs/LOGIC_PLAN.md 3и): сколько минут новичок идёт до зоны 12. Правила — как в
+-- игре (ThrowRules, CatchRules, MuseumRules, Progression), поведение — по плану: выстрел раз в 24 с; половину времени
+-- стреляет, половину качается, 10 % простоя; ошибка нажатия σ 0.09 от верха шкалы, 8 % нажатий наугад; Турбо и Мега —
+-- по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из гантели и музея; в каждую Судную
+-- ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог — медиана 60 прогонов.
+-- Запуск: lune run scripts/lune/sim_pace.luau [прогонов]. Код 1 — темп разошёлся с целью больше чем на треть.
+
+local process = require("@lune/process")
+local Env = require("./env")
+Env.UseSet("X3") -- темп считаем для музея игры
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
+local Progression = Env.Require("ReplicatedStorage.Shared.Config.Progression")
+local CatchRules = Env.Require("ReplicatedStorage.Shared.CatchRules")
+local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
+local MuseumRules = Env.Require("ReplicatedStorage.Shared.MuseumRules")
+local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
+
+local RUNS = tonumber(process.args[1]) or 60
+local STEP = 5 -- шаг времени, с
+local SHOT, IDLE, SPREAD, BLIND = 24, 0.1, 0.09, 0.08
+local PACK_SHARE, PACK_MINUTES, LOSS = 0.1, 4, 0.2
+local LIMIT = 600 * 60 -- дольше не считаем, с
+
+-- Цель дизайнера, минуты.
+local TARGET = { zone12 = 165, power12 = 242, dumbbell = { [2] = 5, [3] = 24, [4] = 74, [5] = 142, [6] = 242 } }
+
+local function gauss(): number
+	return math.sqrt(-2 * math.log(1 - math.random())) * math.cos(2 * math.pi * math.random())
+end
+
+local function run(): any
+	local out = { zone = {}, power = {}, dumbbell = {}, museum = {}, boss = nil }
+	local coins, strength, dumbbell, museum = 0, 0, 1, 1
+	local shown: { any } = {} -- экспонаты: { income, rarity }
+	local stock = { Turbo = 0, Mega = 0 }
+	local meters, boss = {}, 0
+	local t, nextShot = 0, 0
+	local cycle = GameTime.CycleLength()
+	local nextDoom = cycle * math.random() -- новичок входит в случайное время круга
+	local cap = Progression.MuseumPower.cap
+	while t < LIMIT do
+		local income, bonus = boss, 0
+		for _, e in shown do
+			income += e.income
+			bonus += Progression.MuseumPower.Rarity[e.rarity]
+		end
+		t += STEP
+		coins += income * STEP
+		-- качается: половина времени без простоя
+		strength += Progression.Dumbbell.Power[dumbbell] * (1 + math.min(bonus, cap)) * STEP * (1 - IDLE) / 2
+		local minute = t / 60
+		local reach = ThrowRules.ReachZone(strength)
+		for zone = 1, reach do
+			out.power[zone] = out.power[zone] or minute
+		end
+		-- выстрел: половина времени без простоя
+		nextShot -= STEP * (1 - IDLE) / 2
+		if nextShot <= 0 then
+			nextShot += SHOT
+			local kind, roll = "Boom", math.random()
+			for i, k in { "Turbo", "Mega" } do
+				if roll >= (i - 1) * PACK_SHARE and roll < i * PACK_SHARE then
+					local price = CatchRules.Price(reach, k)
+					if stock[k] < 1 and price <= income * 60 * PACK_MINUTES and coins >= price then
+						coins -= price
+						stock[k] += GameConfig.Catch.PerBuy
+					end
+					if stock[k] >= 1 then
+						stock[k] -= 1
+						kind = k
+					end
+				end
+			end
+			local position = if math.random() < BLIND
+				then math.random()
+				else math.max(0, 1 - math.abs(gauss()) * SPREAD)
+			local wind = ThrowRules.WindMetres(math.random(), math.random())
+			local shot = ThrowRules.Shot(strength, position, kind, wind)
+			local zone, depth, extra = ThrowRules.Landing(shot.total)
+			for z = 1, zone do
+				out.zone[z] = out.zone[z] or minute
+			end
+			local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
+			local luck = ThrowRules.Luck(depth, stage, extra)
+			local plain = #shown == 0
+			local rarity = ThrowRules.RollCreature(biome, luck, stage, math.random(), plain)
+			if ThrowRules.Rolls(kind) == 2 then
+				rarity = ThrowRules.Better(rarity, ThrowRules.RollCreature(biome, luck, stage, math.random(), plain))
+			end
+			local won, meter = ThrowRules.BossStep(meters[biome], math.random(), stage)
+			meters[biome] = meter
+			if won and not plain then
+				boss = math.max(boss, ThrowRules.BossIncome(zone))
+				out.boss = out.boss or minute
+			end
+			-- в музей, если лучше худшего; лишний — в лавку
+			table.insert(shown, { income = math.floor(ThrowRules.RarityIncome(zone, rarity) + 0.5), rarity = rarity })
+			table.sort(shown, function(a, b)
+				return a.income > b.income
+			end)
+			if #shown > MuseumRules.Slots(GameConfig, museum) then
+				coins += ThrowRules.SellPrice(table.remove(shown).income)
+			end
+		end
+		-- покупка: самое дешёвое из гантели и музея
+		local next1 = if dumbbell < Progression.Dumbbell.MaxLevel
+			then Progression.Dumbbell.Prices[dumbbell]
+			else math.huge
+		local next2 = MuseumRules.Price(GameConfig, museum) or math.huge
+		if next1 <= next2 and coins >= next1 then
+			coins -= next1
+			dumbbell += 1
+			out.dumbbell[dumbbell] = minute
+		elseif next2 < next1 and coins >= next2 then
+			coins -= next2
+			museum += 1
+			out.museum[museum] = minute
+		end
+		if t >= nextDoom then
+			nextDoom += cycle
+			if math.random() < LOSS and #shown > 0 then
+				table.remove(shown, 1)
+			end
+		end
+		if out.power[ThrowRules.Zones] and dumbbell >= 6 then
+			break
+		end
+	end
+	return out
+end
+
+math.randomseed(20261224)
+local runs = {}
+for i = 1, RUNS do
+	runs[i] = run()
+end
+local function median(pick): number?
+	local list = {}
+	for _, r in runs do
+		table.insert(list, pick(r) or math.huge)
+	end
+	table.sort(list)
+	local value = list[math.ceil(#list / 2)]
+	return if value < math.huge then value else nil
+end
+local function show(x: number?): string
+	return if x then ("%3d"):format(math.floor(x + 0.5)) else "  —"
+end
+
+print(("Темп: %d прогонов, медиана, минуты"):format(RUNS))
+print("зона | первое падение | сила дошла")
+local zone12, power12
+for zone = 1, ThrowRules.Zones do
+	local first = median(function(r)
+		return r.zone[zone]
+	end)
+	local power = median(function(r)
+		return r.power[zone]
+	end)
+	zone12, power12 = first, power
+	print(("%4d | %s            | %s"):format(zone, show(first), show(power)))
+end
+local bad = 0
+local function compare(name: string, value: number?, target: number)
+	local off = if value then math.abs(value - target) / target else math.huge
+	-- первая гантель — минуты: на ней разница в пару минут не считается расхождением
+	local ok = off <= 1 / 3 or (value ~= nil and math.abs(value - target) <= 3)
+	bad += if ok then 0 else 1
+	print(("%s %s: %s мин, цель %d"):format(if ok then "ок  " else "МИМО", name, show(value), target))
+end
+compare("первое падение в зону 12", zone12, TARGET.zone12)
+compare("сила дошла до зоны 12", power12, TARGET.power12)
+for level = 2, 6 do
+	compare(
+		("гантель %d"):format(level),
+		median(function(r)
+			return r.dumbbell[level]
+		end),
+		TARGET.dumbbell[level]
+	)
+end
+local museum = {}
+for level = 2, 10 do
+	table.insert(
+		museum,
+		show(median(function(r)
+			return r.museum[level]
+		end))
+	)
+end
+print("музей, уровни 2…10: " .. table.concat(museum, " "))
+print("первый босс: " .. show(median(function(r)
+	return r.boss
+end)))
+process.exit(if bad > 0 then 1 else 0)

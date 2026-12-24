@@ -129,8 +129,9 @@ function InventoryService.Sync(player: Player)
 				uid = uid,
 				itemId = entry.itemId,
 				rarity = ItemRegistry.RarityOf(entry), -- D100: редкость и доход особи — для окна
-				income = IncomeService.Of(entry.itemId, entry.rarity, entry.stage),
+				income = IncomeService.Of(entry.itemId, entry.rarity, entry.zone),
 				slot = entry.slot,
+				zone = entry.zone or ThrowRules.NativeZone(entry.itemId), -- D121: «Zone N» в карточке
 				pending = pending or nil,
 			}
 			table.insert(list, row)
@@ -227,7 +228,7 @@ local function tryStoreCarried(player: Player, plot: PlotService.Plot)
 		source = if entry.boss then "boss" else "map",
 		boss = entry.boss, -- уровень босса-источника: локация происхождения (D37, D46)
 		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
-		stage = entry.stage, -- ступень биома, где поймано (D87 п.1: доход ступени); пусто — I
+		zone = entry.zone, -- зона трассы, где поймано (D122: доход); пусто — родная зона вида
 	})
 	if not recorded then
 		Notify.Send(player, "Couldn't save the item — it stays in your hands", "Stop")
@@ -474,7 +475,7 @@ local function sell(player: Player, data: any, uid: any)
 		return
 	end
 	local record = data.items[uid]
-	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.stage))
+	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.zone))
 	DataService.RemoveItem(player, uid)
 	if data.items[uid] ~= nil or not DataService.AddCoins(player, price) then
 		data.items[uid] = record

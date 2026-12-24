@@ -1,5 +1,6 @@
--- Ночь (D37, D41): с началом ночи (обычной и Судной) вход в коридор уровней закрывает сплошной барьер во всю ширину
--- коридора — мерцающее силовое поле с надписью «НОЧЬ» (только на ночь; рамок и ворот на карте нет). Кто в этот момент вне Safe Zone — в опасной зоне (коридор, MapLayout.InDangerZone), —
+-- Судная ночь на трассе (D37, D41; D124 п. 5: обычной ночью коридор открыт, людей не выносит, ношу не отнимает —
+-- GameTime.TrackClosed): вход в коридор уровней закрывает сплошной барьер во всю ширину
+-- коридора — мерцающее силовое поле с надписью «RAID NIGHT» (только на ночь; рамок и ворот на карте нет). Кто в этот момент вне Safe Zone — в опасной зоне (коридор, MapLayout.InDangerZone), —
 -- теряет несомый предмет и переносится к месту появления. Кто успел добежать с предметом до Safe Zone, сохраняет
 -- его и может выставить позже (доход — только на витрине). Пока ночь, сервер раз в
 -- GameConfig.Time.NightCheckSeconds выводит из коридора тех, кто туда попал. С рассветом барьер убирается.
@@ -58,7 +59,7 @@ local function sweep(players: { Player }): number
 		if root and root:IsA("BasePart") and MapLayout.InDangerZone(root.Position) and not exempt(player) then
 			MoveGuard.Teleport(player, safePoint()) -- перенос сервером (D52)
 			moved += 1
-			Notify.Send(player, "Night: the zones are closed — you're in the Safe Zone", "Stop")
+			Notify.Send(player, "Raid Night: the zones are closed — you're in the Safe Zone", "Stop")
 		end
 	end
 	return moved
@@ -71,7 +72,7 @@ local function outside(player: Player): boolean
 	return root ~= nil and root:IsA("BasePart") and MapLayout.InDangerZone(root.Position)
 end
 
--- Начало ночи: барьер; кто вне Safe Zone — теряет несомое и переносится к месту появления.
+-- Начало Судной ночи: барьер; кто вне Safe Zone — теряет несомое и переносится к месту появления.
 local function startNight(players: { Player })
 	night = true
 	barrier.Parent = world
@@ -81,13 +82,13 @@ local function startNight(players: { Player })
 			and not exempt(player)
 			and CarryService.LoseCarried(player, "ночь застала вне Safe Zone (D37)")
 		then
-			Notify.Send(player, "Night caught you outside the Safe Zone — item lost", "Stop")
+			Notify.Send(player, "Raid Night caught you outside the Safe Zone — item lost", "Stop")
 		end
 	end
 	local moved = sweep(players)
 	Log.Debug(
 		"NightService",
-		("Ночь: коридор закрыт, перенесено в Safe Zone: %d"):format(moved)
+		("Судная ночь: коридор закрыт, перенесено в Safe Zone: %d"):format(moved)
 	)
 end
 
@@ -96,10 +97,10 @@ local function startDay()
 	barrier.Parent = nil
 end
 
--- Применяет фазу: ночь (обычная или Судная) — правила ночи, день и подготовка — коридор открыт.
+-- Применяет фазу: Судная ночь — коридор закрыт, остальные фазы — открыт.
 local function apply(state: GameTime.State, previous: GameTime.State?, players: { Player }?)
-	local isNight = GameTime.IsNight(state.phase)
-	local wasNight = previous ~= nil and GameTime.IsNight(previous.phase)
+	local isNight = GameTime.TrackClosed(state.phase)
+	local wasNight = previous ~= nil and GameTime.TrackClosed(previous.phase)
 	if isNight and not (wasNight and night) then
 		startNight(players or Players:GetPlayers())
 	elseif not isNight and (night or previous == nil) then
@@ -236,9 +237,9 @@ function NightService.BuildBarrier(): Model
 	gui.Parent = sign
 	for _, line in
 		{
-			{ text = "🌙 NIGHT", size = 0.6, y = 0, weight = Enum.FontWeight.Heavy, stroke = 3 },
+			{ text = "🌙 RAID NIGHT", size = 0.6, y = 0, weight = Enum.FontWeight.Heavy, stroke = 3 },
 			{
-				text = "Zones are closed until dawn",
+				text = "Zones are closed until Raid Night ends",
 				size = 0.3,
 				y = 0.64,
 				weight = Enum.FontWeight.Bold,

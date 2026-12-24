@@ -1,14 +1,13 @@
 -- Профили игроков через ProfileStore (с блокировкой сессии): загрузка, Reconcile, запись, сохранение.
 -- Схема профиля — Config/ProfileTemplate (DESIGN.md §2). Повторы и pcall делает сам ProfileStore. При каждой загрузке
--- записи предметов проверяет Shared/Inventory.Normalize (миграция v2 → v3, D46): ничего не удаляется, экспонаты на
+-- записи предметов проверяет Shared/Inventory.Normalize (D46): ничего не удаляется, экспонаты на
 -- несуществующих или занятых постаментах уходят в инвентарь.
 -- Кража (D46, DESIGN §6): передача записи между профилями (TransferItem), сохранение с ожиданием (SaveAndWait) и журнал
 -- передач в DataStore «Transfers» (в Studio без доступа к API и у тестовых профилей — в памяти); при загрузке вора
 -- незавершённые передачи решает Util/TransferJournal.
--- D55: schema 3 → 4 (Ловибумы и обучение, Shared/TutorialRules.Migrate) — после разбора журнала и проверки записей;
--- покупка и трата Ловибумов — атомарно (монеты и запас в одном кадре, без yield).
--- D56: schema 4 → 5 — запас защиты по уровням музея (Shared/DefenseRules.Normalize: старым устройствам — сохранённый
--- уровень музея, ничего не удаляется); покупка уровня музея — UpgradeMuseum (монеты и уровень в одном кадре).
+-- D122: схема 7, сохранения начаты с нуля под новыми именами (GameConfig.Data); прежние профили не переносятся.
+-- Покупка и трата Ловибумов (throw.lovibums) — атомарно (монеты и запас в одном кадре, без yield); запас защиты —
+-- по уровням музея (Shared/DefenseRules.Normalize); покупка уровня музея — UpgradeMuseum (монеты и уровень в одном кадре).
 -- D101 шаг 5: башня снята — при загрузке поля прежней башни DEV (data.tower, builtAt у записей) стираются, записи
 -- остаются обычными предметами в хранилище.
 -- D80: настройки игрока Settings (Settings / SetSetting) — без смены схемы: поле добавляет Reconcile, запись проверяет
@@ -156,10 +155,6 @@ finishLoad = function(player: Player, profile: any): boolean
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
-	-- Миграция: schema 1 → 2 — новые поля (strength, dumbbellLevel) уже добавил Reconcile.
-	if profile.Data.schema == 1 then
-		profile.Data.schema = 2
-	end
 	if type(profile.Data.items) ~= "table" then
 		profile.Data.items = {} -- нечитаемое поле предметов (Inventory.Normalize сделал бы то же)
 	end
@@ -178,14 +173,15 @@ finishLoad = function(player: Player, profile: any): boolean
 	end
 	-- Незавершённые передачи украденного (DESIGN §6): до проверки записей; подтверждение — после загрузки.
 	local confirmLater, waitLater = DataService.ResolveTransfers(player, profile.Data)
-	-- schema 2 → 3 (D46) и проверка записей при каждой загрузке; переименованные предметы — новый id (D97).
+	-- D46: проверка записей при каждой загрузке; переименованные предметы — новый id (D97).
 	local report = Inventory.Normalize(
 		profile.Data,
 		DataService.SlotCountFor(profile.Data.museumLevel),
 		Items,
 		GameConfig.Museum.RotateStep,
 		ItemRenames,
-		RoofSlots.Is -- места крыши (D112) есть на любом уровне музея
+		RoofSlots.Is, -- места крыши (D112) есть на любом уровне музея
+		#GameConfig.Zones
 	)
 	if #report.moved > 0 or #report.unknown > 0 then
 		Log.Warn(
@@ -199,20 +195,13 @@ finishLoad = function(player: Player, profile: any): boolean
 	end
 	-- Башня снята (D101 шаг 5): следы прежней башни DEV стираются, записи остаются предметами.
 	stripTower(profile.Data)
-	-- schema 3 → 4 (D55): обучение — по своим предметам (pending не считается), Ловибумы — пусто; затем проверка
-	-- Ловибумов и записи обучения при каждой загрузке. Схема обучения — своя (TutorialRules.Schema), не шаблона.
+	-- D55: обучение — по своим предметам (pending не считается); проверка записи обучения при каждой загрузке. Схема обучения — своя (TutorialRules.Schema), не шаблона.
 	if TutorialRules.Migrate(profile.Data, TutorialRules.Schema) then
 		Log.Debug(
 			"DataService",
 			("%s: миграция v3 → v4, обучение — %s"):format(player.Name, profile.Data.tutorial.step)
 		)
 	end
-	-- schema 5 → 6 (D86): уровень Ловибума был номером биома, стал зоной трассы — запас переходит в ступень I биома
-	-- (до Normalize: она убрала бы уровни сверх зон карты)
-	if type(profile.Data.schema) == "number" and profile.Data.schema < 6 then
-		profile.Data.lovibums = CatchRules.MigrateToZones(profile.Data.lovibums, GameConfig.StagesPerBiome)
-	end
-	profile.Data.lovibums = CatchRules.Normalize(profile.Data.lovibums)
 	TutorialRules.Normalize(profile.Data)
 	-- D103: обучение D55 выключено (D75, Throw.OldLoop) — пока так, оно засчитано у всех (новые и застрявшие на любом
 	-- шаге): выключенная система не оставляет проверок-замков (магазин и прочее), владелец 2026-12-12
@@ -222,7 +211,7 @@ finishLoad = function(player: Player, profile: any): boolean
 			("%s: обучение D55 выключено — засчитано"):format(player.Name)
 		)
 	end
-	-- schema 4 → 5 (D56): запас защиты — по уровням музея. Устройствам прежнего формата (без уровня) и стоявшим на
+	-- D56: запас защиты — по уровням музея. Устройствам прежнего формата (без уровня) и стоявшим на
 	-- момент выхода назначается сохранённый уровень музея игрока; ничего не удаляется. Проверка — при каждой загрузке
 	-- (до любых действий игрока: позже уровень музея мог бы измениться).
 	if type(profile.Data.defense) ~= "table" then
@@ -232,18 +221,12 @@ finishLoad = function(player: Player, profile: any): boolean
 	if devices > 0 then
 		Log.Debug(
 			"DataService",
-			("%s: миграция v4 → v5, устройств защиты привязано к музею уровня %s: %d"):format(
+			("%s: устройств защиты привязано к музею уровня %s: %d"):format(
 				player.Name,
 				tostring(profile.Data.museumLevel),
 				devices
 			)
 		)
-	end
-	if profile.Data.schema == 4 then
-		profile.Data.schema = 5
-	end
-	if profile.Data.schema == 5 then
-		profile.Data.schema = 6 -- D86: Ловибумы уже перенесены в зоны (выше)
 	end
 	if profile.Data.schema ~= ProfileTemplate.schema then
 		Log.Warn(
@@ -797,83 +780,64 @@ end
 
 -- ── Ловибумы (D55) ─────────────────────────────────────────────────────────────────────────────────────────
 
--- Запас Ловибумов (lovibums = { L<уровень> → { вид → n } }), проверенный; nil — профиль не загружен.
-function DataService.Lovibums(player: Player): { [string]: { [string]: number } }?
-	local data = DataService.GetData(player)
-	if not data then
-		return nil
-	end
-	data.lovibums = CatchRules.Normalize(data.lovibums)
-	return data.lovibums
+-- Запас Ловибумов (throw.lovibums = { Turbo, Mega }, D121), проверенный; nil — профиль не загружен.
+function DataService.Lovibums(player: Player): { [string]: number }?
+	local throw = DataService.Throw(player)
+	return if throw then throw.lovibums else nil
 end
 
--- Покупка (D61): цена списывается один раз, в запас — ровно CatchRules.Config.PerBuy штук; монеты и запас — в одном
--- кадре (без yield). price — цена покупки (CatchRules.Price; проверки — в ShopService, здесь последняя защита
--- данных). false — не хватает монет, переполнение запаса, нет цены или профиль не загружен.
-function DataService.BuyLovibums(player: Player, level: number, kind: string, price: number): boolean
+-- Покупка (D61, D121): цена списывается один раз, в запас — ровно CatchRules.Config.PerBuy штук; монеты и запас — в
+-- одном кадре (без yield). price — цена набора (CatchRules.Price; проверки — в ShopService, здесь последняя защита
+-- данных). false — не хватает монет, переполнение запаса, вид не продаётся или профиль не загружен.
+function DataService.BuyLovibums(player: Player, kind: string, price: number): boolean
 	local data = DataService.GetData(player)
 	local lovibums = DataService.Lovibums(player)
-	if not data or not lovibums or not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
+	if not data or not lovibums or CatchRules.Config.KindPrice[kind] == nil then
 		return false
-	end
-	if CatchRules.IsFree(level, kind) then
-		return false -- D103: бесплатный не продаётся
 	end
 	if not CatchRules.IsWhole(price) or price <= 0 or data.coins < price then
 		return false
 	end
 	local count = CatchRules.Config.PerBuy
-	local have = CatchRules.Stock(lovibums, level, kind)
+	local have = CatchRules.Stock(lovibums, kind)
 	if have + count > CatchRules.Config.MaxStock then
 		return false
 	end
-	local key = CatchRules.LevelKey(level)
 	data.coins -= price
-	lovibums[key] = lovibums[key] or {}
-	lovibums[key][kind] = have + count
+	lovibums[kind] = have + count
 	return true
 end
 
--- Списать один Ловибум (бросок, D55: до результата). false — нет такого. Бум зоны 1 (D103) не тратится — всегда true.
-function DataService.SpendLovibum(player: Player, level: number, kind: string): boolean
+-- Списать один Ловибум (выстрел: до результата). false — нет такого. Бум не тратится — всегда true.
+function DataService.SpendLovibum(player: Player, kind: string): boolean
 	local lovibums = DataService.Lovibums(player)
-	if not lovibums or not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
+	if not lovibums or not CatchRules.Has(lovibums, kind) then
 		return false
 	end
-	if CatchRules.IsFree(level, kind) then
-		return true
-	end
-	local have = CatchRules.Stock(lovibums, level, kind)
-	if have < 1 then
-		return false
-	end
-	local key = CatchRules.LevelKey(level)
-	lovibums[key][kind] = if have > 1 then have - 1 else nil
-	if next(lovibums[key]) == nil then
-		lovibums[key] = nil
+	if not CatchRules.IsFree(kind) then
+		local have = CatchRules.Stock(lovibums, kind)
+		lovibums[kind] = if have > 1 then have - 1 else nil
 	end
 	return true
 end
 
--- Вернуть один Ловибум (D75: бросок не состоялся после списания — откат записи). false — нечего возвращать. Бум
--- зоны 1 (D103) не списывался — возвращать нечего, запас не растёт.
-function DataService.RefundLovibum(player: Player, level: number, kind: string): boolean
+-- Вернуть один Ловибум (выстрел не состоялся после списания — откат записи). false — нечего возвращать. Бум не
+-- списывался — запас не растёт.
+function DataService.RefundLovibum(player: Player, kind: string): boolean
 	local lovibums = DataService.Lovibums(player)
-	if not lovibums or not CatchRules.IsLevel(level) or not CatchRules.IsKind(kind) then
+	if not lovibums or not CatchRules.IsKind(kind) then
 		return false
 	end
-	if CatchRules.IsFree(level, kind) then
-		return true
+	if not CatchRules.IsFree(kind) then
+		lovibums[kind] = CatchRules.Stock(lovibums, kind) + 1
 	end
-	local key = CatchRules.LevelKey(level)
-	lovibums[key] = lovibums[key] or {}
-	lovibums[key][kind] = CatchRules.Stock(lovibums, level, kind) + 1
 	return true
 end
 
--- Запись броска вдаль (D75), проверенная: { record = рекорд дальности, м; bosses = { Z<биом> → количество };
--- bossStage = { Z<биом> → лучшая ступень 1…4, где пойман босс (D76 §4: доход босса на крыше) }; roof = биом босса на
--- крыше или nil; autoSell = фильтр авто-продажи или nil }. nil — профиль не загружен.
+-- Запись выстрела, проверенная: { record = рекорд дальности, м; bosses = { Z<биом> → количество }; bossZone = { Z<биом> →
+-- лучшая зона трассы, где пойман босс (D122: доход на крыше) }; bossMeter = { Z<биом> → счётчик 0…1 до верного босса };
+-- roof = биом босса на крыше или nil; lovibums = { Turbo, Mega }; autoSell = фильтр авто-продажи или nil }. nil —
+-- профиль не загружен.
 function DataService.Throw(player: Player): any
 	local data = DataService.GetData(player)
 	if not data then
@@ -887,27 +851,29 @@ function DataService.Throw(player: Player): any
 	if type(t.record) ~= "number" or t.record ~= t.record or t.record < 0 then
 		t.record = 0
 	end
-	if type(t.bosses) ~= "table" then
-		t.bosses = {}
+	local biomes = #GameConfig.Biomes
+	local function biomeOf(key: any): number?
+		local biome = type(key) == "string" and tonumber(key:match("^Z(%d+)$"))
+		return if biome and biome >= 1 and biome <= biomes then biome else nil
+	end
+	for _, field in { "bosses", "bossZone", "bossMeter" } do
+		if type(t[field]) ~= "table" then
+			t[field] = {}
+		end
 	end
 	for key, n in t.bosses do
-		local zone = type(key) == "string" and tonumber(key:match("^Z(%d+)$"))
-		if not zone or zone < 1 or zone > 10 or type(n) ~= "number" or n < 1 or n ~= math.floor(n) then
+		if not biomeOf(key) or type(n) ~= "number" or n < 1 or n ~= math.floor(n) then
 			t.bosses[key] = nil
 		end
 	end
-	if type(t.bossStage) ~= "table" then
-		t.bossStage = {}
+	for key, zone in t.bossZone do
+		if t.bosses[key] == nil or not CatchRules.IsWhole(zone) or zone < 1 or zone > #GameConfig.Zones then
+			t.bossZone[key] = nil
+		end
 	end
-	for key, stage in t.bossStage do
-		if
-			t.bosses[key] == nil
-			or type(stage) ~= "number"
-			or stage ~= math.floor(stage)
-			or stage < 1
-			or stage > GameConfig.StagesPerBiome
-		then
-			t.bossStage[key] = nil
+	for key, meter in t.bossMeter do
+		if not biomeOf(key) or type(meter) ~= "number" or not (meter > 0 and meter < 1) then
+			t.bossMeter[key] = nil
 		end
 	end
 	if type(t.roof) ~= "number" or (t.bosses["Z" .. t.roof] or 0) < 1 then
@@ -916,6 +882,7 @@ function DataService.Throw(player: Player): any
 	if t.autoSell ~= nil and type(t.autoSell) ~= "table" then
 		t.autoSell = nil
 	end
+	t.lovibums = CatchRules.Normalize(t.lovibums)
 	return t
 end
 

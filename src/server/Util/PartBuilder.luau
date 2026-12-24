@@ -220,7 +220,7 @@ local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: 
 		slot = showcase:GetAttribute("Slot"),
 		itemId = itemId,
 		rarity = rarity,
-		stage = exhibit and exhibit:GetAttribute("Stage"),
+		zone = exhibit and exhibit:GetAttribute("CaughtZone"),
 		unlock = showcase:GetAttribute("UnlockLevel"),
 	}, { cframe = base * frame, size = size, color = PLAQUE, pixels = L.PlaquePixels })
 end
