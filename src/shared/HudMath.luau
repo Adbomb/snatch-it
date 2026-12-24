@@ -1,5 +1,5 @@
 -- Расчёты раскладки HUD (ТЗ владельца 2026-11-17) без обращения к экрану и сервисам: масштаб по размеру экрана,
--- зона кнопки прыжка Roblox, место столбика меню слева, блока ноши и кнопки «To Cannon» у нижнего края. Ими пользуются
+-- телефон ли это, зона кнопки прыжка Roblox, место столбика меню слева (на телефоне — сразу под кнопками Roblox), блока ноши и кнопки «To Cannon» у нижнего края. Ими пользуются
 -- Client/UI/HudLayout, UI/MenuHud, Controllers/CarryController и ToCannonController; те же функции проверяет Lune
 -- (scripts/lune/check_hud.luau) на размерах телефонов, планшета и мониторов — в том числе тех, что в окне Studio не
 -- показать. Числа — Config/UITokens (Hud, MenuHud, StatsHud, CarryHud, ToCannon). Зависит только от Config/UITokens.
@@ -28,13 +28,18 @@ function HudMath.InfoScale(view: Vector2, touch: boolean): number
 	return if touch then math.max(scale, T.InfoTouchScale) else scale
 end
 
+-- Телефон (D119 п. 2): касание и меньшая сторона экрана не больше SmallSide. ПК и планшет — нет.
+function HudMath.Phone(view: Vector2, touch: boolean): boolean
+	return touch and math.min(view.X, view.Y) <= T.SmallSide
+end
+
 -- Зона кнопки прыжка на касании: Left — от правого края экрана до её левого края, Top — от низа экрана до её верха
 -- (px, с запасом). nil — кнопки нет (ПК).
 function HudMath.Jump(view: Vector2, touch: boolean): { Left: number, Top: number }?
 	if not touch then
 		return nil
 	end
-	return if math.min(view.X, view.Y) <= T.SmallSide then T.JumpSmall else T.Jump
+	return if HudMath.Phone(view, touch) then T.JumpSmall else T.Jump
 end
 
 -- Отступ таймера от правого края: в углу; на касании с маленьким экраном кнопка прыжка у самого низа — левее неё.
@@ -76,6 +81,39 @@ function HudMath.Menu(
 	local height = full * s
 	local top = math.clamp(viewHeight / 2 - height / 2, high, math.max(low - height, high))
 	return math.floor(top), s
+end
+
+-- Столбик меню на телефоне (D119 п. 2): сразу под topLimit (низ кнопок Roblox), кнопки в полный размер. count — кнопок
+-- в столбике, line — какая по счёту «…» (0 — её нет): ряд, который она открывает, кончается выше rowLow (верх
+-- кнопки «To Cannon»). Мельче — только если экран совсем низкий. Верх (px от верха экрана) и масштаб.
+function HudMath.PhoneMenu(
+	count: number,
+	line: number,
+	viewHeight: number,
+	topLimit: number,
+	infoScale: number,
+	rowLow: number
+): (number, number)
+	local gap = UITokens.MenuHud.EdgeGap
+	local high = topLimit + gap
+	local low = viewHeight - HudMath.StatsHeight() * infoScale - gap
+	local s = math.min(1, math.max(low - high, 1) / math.max(HudMath.MenuHeight(count), 1))
+	if line > 0 then
+		s = math.min(s, math.max(rowLow - gap - high, 1) / HudMath.MenuHeight(line))
+	end
+	return math.floor(high), s
+end
+
+-- Правый край столбика меню, px от левого края слоя (правее него встаёт панель владельца).
+function HudMath.MenuRight(view: Vector2, touch: boolean): number
+	local M = UITokens.MenuHud
+	return M.Margin + M.Button.X * (if HudMath.Phone(view, touch) then 1 else HudMath.Scale(view, touch))
+end
+
+-- Верх кнопки «To Cannon», px от верха слоя высотой height (числа — HudMath.ToCannon).
+function HudMath.CannonTop(view: Vector2, touch: boolean, height: number, left: number, right: number): number
+	local _, scale, bottom = HudMath.ToCannon(view, touch, view.X, left, right)
+	return height - bottom - UITokens.ToCannon.Button.Y * scale
 end
 
 -- Строка шириной width (px при масштабе 1) в свободной полосе нижнего края экрана шириной screen: середина (px от

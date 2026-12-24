@@ -1,5 +1,5 @@
 -- Раскладка HUD v3 (ТЗ владельца 2026-11-17, по референсу): одна схема для телефона и ПК, отличаются размеры и отступы.
---   слева посередине — столбик кнопок меню (UI/MenuHud); слева внизу — сила и монеты (GymController);
+--   слева посередине (на телефоне — сразу под кнопками Roblox) — столбик кнопок меню (UI/MenuHud); слева внизу — сила и монеты (GymController);
 --   справа внизу — таймер фазы (TimeController): на касании левее кнопки прыжка или под ней; над прыжком — «Удар»;
 --   сверху по центру под кнопками Roblox — короткая плашка зоны и уведомления; слева сверху — панель обучения.
 -- Здесь — общий масштаб HUD (на касании не мельче UITokens.Hud.TouchScale), экран (в Studio его подменяют атрибуты
@@ -38,6 +38,14 @@ function HudLayout.Screen(): (Vector2, boolean)
 		return fake, touch
 	end
 	return workspace.CurrentCamera.ViewportSize, touch
+end
+
+-- Высота слоя gui, px: на экране с вырезом безопасная зона ниже экрана. При подмене экрана в Studio — высота подмены.
+function HudLayout.LayerHeight(gui: ScreenGui): number
+	local view = HudLayout.Screen()
+	local fake = GameConfig.DevMode and Players.LocalPlayer:GetAttribute("DevViewport")
+	local height = gui.AbsoluteSize.Y
+	return if fake or height <= 0 then view.Y else math.min(view.Y, height)
 end
 
 -- Масштаб HUD на текущем экране (Shared/HudMath.Scale).

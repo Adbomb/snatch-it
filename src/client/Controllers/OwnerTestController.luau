@@ -102,11 +102,11 @@ local function build(kind: string)
 		if frame.Parent then
 			local s = HudLayout.Scale()
 			scale.Scale = s
-			local menu = UITokens.MenuHud
+			local view, touch = HudLayout.Screen()
 			local layer = gui.AbsoluteSize.Y
 			frame.Position = UDim2.fromOffset(
-				menu.Margin + menu.Button.X * s + T.Left,
-				topOf(frame.Size.Y.Offset * s, if layer > 0 then layer else HudLayout.Screen().Y)
+				HudMath.MenuRight(view, touch) + T.Left,
+				topOf(frame.Size.Y.Offset * s, if layer > 0 then layer else view.Y)
 			)
 		end
 	end
@@ -140,6 +140,12 @@ end
 
 function OwnerTestController.Init()
 	player:GetAttributeChangedSignal("OwnerTest"):Connect(refresh)
+	-- на телефоне панель закрыла бы ряд «…»: открыли ряд — панель уходит
+	MenuHud.OnMore(function(open)
+		if open and panel then
+			panel.Visible = false
+		end
+	end)
 	refresh()
 end
 

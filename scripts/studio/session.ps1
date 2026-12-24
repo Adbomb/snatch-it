@@ -10,6 +10,9 @@
 #       новый процесс Studio → звук в CABLE; окно свёрнуто или не на виртуальном мониторе → вернуть. Второй экземпляр
 #       не стартует (именованный мьютекс). Журнал — %TEMP%\snatch-it-session.log.
 # Из сессии Claude -Watch запускается отдельным процессом (Invoke-CimMethod Win32_Process Create), как rojo-serve.ps1.
+# Экран телефона для снимков (D119): файл %TEMP%\snatch-it-window.txt со строкой «ширина высота» — окно такого размера в
+#   углу виртуального монитора, тоже без фокуса; вид игры = окно минус панели Studio (сверять по ViewportSize). Файл
+#   убрали — окно снова на весь монитор. Меняет наблюдатель, раз в 5 с.
 # Зависит от scripts\studio\AudioRoute.ps1.
 param(
 	[switch]$Watch,
@@ -23,7 +26,7 @@ function Say([string]$text) {
 	Add-Content -Path $log -Value $line -Encoding UTF8
 }
 
-Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @"
 using System; using System.Runtime.InteropServices;
 public class SessionWin {
@@ -93,6 +96,14 @@ function Invoke-Session([int]$lastPid) {
 		return $lastPid
 	}
 	if ($script:noScreen) { Say "виртуальный монитор снова есть" }
+	$sizeFile = Join-Path $env:TEMP "snatch-it-window.txt"
+	if (Test-Path $sizeFile) {
+		$want = (Get-Content $sizeFile -TotalCount 1) -split "\s+"
+		if ($want.Count -ge 2 -and [int]$want[0] -gt 400 -and [int]$want[1] -gt 300) {
+			$bounds = New-Object System.Drawing.Rectangle $bounds.X, $bounds.Y,
+				([Math]::Min([int]$want[0], $bounds.Width)), ([Math]::Min([int]$want[1], $bounds.Height))
+		}
+	}
 	$script:noScreen = $false
 	$proc = Get-StudioWindow
 	if (-not $proc) { return $lastPid }

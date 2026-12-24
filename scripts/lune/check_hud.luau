@@ -1,7 +1,8 @@
 -- Проверка раскладки HUD (вид — по референсу владельца 2026-11-17) без Studio: расчёты Shared/HudMath на размерах
 -- телефонов, планшета и мониторов — в том числе тех, что в окне Studio не показать (1920 × 1080). Для каждого экрана:
--- масштаб в пределах, столбик меню (4 кнопки и 5 — с кнопкой «Тест» владельца; во время обучения — под панелью) стоит
--- между кнопками Roblox и монетами, кнопки на касании не мельче MIN_BUTTON px, таймер не заходит на кнопку прыжка,
+-- масштаб в пределах, столбик меню (ПК и планшет — 5 кнопок и 6 с «Тест» владельца; телефон — 2, 3 или 4 по
+-- Shared/MenuRules, D119 п. 2) стоит между кнопками Roblox и монетами, кнопки телефона — 48 px, а на самом низком экране
+-- не мельче MIN_BUTTON_TINY; ряд «…» не заходит на «To Cannon», прыжок и правый край; таймер не заходит на кнопку прыжка,
 -- ноша (слот, название и «Бросить») помещается между монетами и таймером (на самом узком телефоне — без слота),
 -- «Удар» над прыжком не выходит за экран; «To Cannon» (D116) не заходит на монеты, таймер, прыжок и меню, на касании —
 -- не ниже 52 px и на 52 px выше края; открытая панель действий владельца (UITokens.OwnerTest, набор Test) правее меню,
@@ -18,6 +19,7 @@ local Vector2 = (roblox :: any).Vector2
 
 local UITokens = Env.Require("ReplicatedStorage.Shared.Config.UITokens")
 local HudMath = Env.Require("ReplicatedStorage.Shared.HudMath")
+local MenuRules = Env.Require("ReplicatedStorage.Shared.MenuRules")
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -30,21 +32,28 @@ local function check(ok: boolean, message: string)
 end
 
 local TOPBAR = UITokens.Hud.TopBar
--- px: сторона квадратной кнопки меню на касании (квадратная кнопка референса — 34 × 36 px при экране 880 × 405);
--- на экране ниже TINY — MIN_BUTTON_TINY
+-- px: сторона кнопки на касании: у меню телефона — PHONE_BUTTON, на экране ниже TINY — не меньше MIN_BUTTON_TINY; у
+-- планшета и панели владельца — MIN_BUTTON
+local PHONE_BUTTON = 48
 local MIN_BUTTON = 40
-local MIN_BUTTON_TINY, TINY = 33, 340 -- 33 px — пять кнопок (с «Тест» владельца) на экране высотой 320
+local MIN_BUTTON_TINY, TINY = 33, 340
+-- кнопки, которые добавляют контроллеры (OwnerTest — только у владельца), и «…»
+local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
 local MIN_DROP = 32 -- px: высота кнопки «Бросить» на касании
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь — сегодня»
 local NOMINAL = { Stats = 180, Timer = 235 }
 local TUTORIAL = UITokens.Tutorial
 
+-- название, экран (px), касание, вырез: по бокам и снизу (безопасная зона уже экрана на Side с каждой стороны)
 local SCREENS = {
 	{ "iPhone SE (1-го поколения)", 568, 320, true },
 	{ "iPhone SE", 667, 375, true },
 	{ "Android 740 × 360", 740, 360, true },
 	{ "iPhone 14", 844, 390, true },
 	{ "iPhone 14 Pro Max", 932, 430, true },
+	{ "Android 800 × 360, вырез", 800, 360, true, { Side = 32, Bottom = 0 } },
+	{ "iPhone 14, вырез", 844, 390, true, { Side = 47, Bottom = 21 } },
+	{ "iPhone 14 Pro Max, вырез", 932, 430, true, { Side = 59, Bottom = 21 } },
 	{ "iPad", 1024, 768, true },
 	{ "iPad Pro 12.9", 1366, 1024, true },
 	{ "окно ПК 800 × 500", 800, 500, false },
@@ -55,10 +64,60 @@ local SCREENS = {
 	{ "ПК 2560 × 1440", 2560, 1440, false },
 }
 
+-- Что стоит на телефоне: столбик, ряд и какая по счёту «…».
+local function phoneMenu(guide: number?, phase: string, owner: boolean): ({ string }, { string }, number)
+	local names = table.clone(BUTTONS)
+	if owner then
+		table.insert(names, "OwnerTest")
+	end
+	table.insert(names, MenuRules.More)
+	local order = UITokens.MenuHud.Order
+	table.sort(names, function(x, y)
+		return order[x] < order[y]
+	end)
+	local columnNames, rowNames = {}, {}
+	for _, name in names do
+		local place = MenuRules.Phone(name, guide, phase)
+		if place == "Column" then
+			table.insert(columnNames, name)
+		elseif place == "Row" then
+			table.insert(rowNames, name)
+		end
+	end
+	return columnNames, rowNames, table.find(columnNames, MenuRules.More) or 0
+end
+
+print("Меню телефона (D119 п. 2):")
+for _, case in
+	{
+		{ nil, "Day", true, "Shop Inventaire", "" },
+		{ 1, "Day", true, "Shop Inventaire", "" },
+		{ 3, "Preparation", true, "Shop Inventaire", "" },
+		{ 4, "Day", true, "Shop Inventaire Defense", "" },
+		{ 5, "Preparation", false, "Shop Inventaire Defense", "" },
+		{ 0, "Day", false, "Shop Inventaire More", "Museum Defense Settings" },
+		{ 0, "DoomNight", true, "Shop Inventaire More", "Museum Defense Settings OwnerTest" },
+		{ 0, "Preparation", true, "Shop Inventaire More Defense", "Museum Settings OwnerTest" },
+	} :: { any }
+do
+	local columnNames, rowNames = phoneMenu(case[1], case[2], case[3])
+	local got = table.concat(columnNames, " ") .. " | " .. table.concat(rowNames, " ")
+	check(
+		got == case[4] .. " | " .. case[5],
+		("шаг %s, %s: %s, а нужно %s | %s"):format(tostring(case[1]), case[2], got, case[4], case[5])
+	)
+end
+
 print("Раскладка HUD по экранам:")
 for _, screen in SCREENS do
 	local name, w, h, touch = screen[1], screen[2], screen[3], screen[4]
 	local view = Vector2.new(w, h)
+	local cut = screen[5]
+	if cut then
+		w -= 2 * cut.Side -- дальше w и h — слой в безопасной зоне: от его краёв всё и стоит
+		h -= cut.Bottom
+	end
+	local phone = HudMath.Phone(view, touch)
 	local scale = HudMath.Scale(view, touch)
 	local info = HudMath.InfoScale(view, touch)
 	local notes = {}
@@ -71,25 +130,9 @@ for _, screen in SCREENS do
 		("%s: на касании масштаб %.2f мал"):format(name, scale)
 	)
 
-	-- столбик меню: обычная игра (4 кнопки), владелец (5), обучение (панель слева сверху, «Защита» скрыта — 3 и 4)
+	-- столбик меню
 	local statsTop = h - HudMath.StatsHeight() * info
-	local tutorialBottom = TOPBAR
-		+ TUTORIAL.Top
-		+ TUTORIAL.Panel.Y
-			* math.clamp(
-				math.min(w / UITokens.Hud.Reference.X, h / UITokens.Hud.Reference.Y),
-				UITokens.Hud.MinScale,
-				UITokens.Hud.MaxScale
-			)
-	for _, case in
-		{
-			{ 4, TOPBAR, "меню" },
-			{ 5, TOPBAR, "меню владельца" },
-			{ 3, tutorialBottom, "меню в обучении" },
-		}
-	do
-		local count, limit, label = case[1], case[2], case[3]
-		local top, s = HudMath.Menu(count, h, scale, limit, info)
+	local function column(label: string, limit: number, count: number, top: number, s: number, least: number)
 		local bottom = top + HudMath.MenuHeight(count) * s
 		check(top >= limit, ("%s: %s выше границы (%d < %d)"):format(name, label, top, limit))
 		check(
@@ -98,11 +141,30 @@ for _, screen in SCREENS do
 		)
 		local button = UITokens.MenuHud.Button.Y * s
 		check(
-			not touch or button >= (if h < TINY then MIN_BUTTON_TINY else MIN_BUTTON),
-			("%s: %s — кнопка %.0f px, меньше %d"):format(name, label, button, MIN_BUTTON)
+			button >= least - 1e-6,
+			("%s: %s — кнопка %.1f px, меньше %d"):format(name, label, button, least)
 		)
-		if count == 4 then
-			table.insert(notes, ("меню %d–%d, кнопка %.0f px"):format(top, bottom, button))
+		table.insert(notes, ("%s %d–%d, %.0f px"):format(label, top, bottom, button))
+	end
+	if not phone then
+		-- панель обучения слева сверху (до D119 п. 3)
+		local tutorialBottom = TOPBAR
+			+ TUTORIAL.Top
+			+ TUTORIAL.Panel.Y
+				* math.clamp(
+					math.min(w / UITokens.Hud.Reference.X, h / UITokens.Hud.Reference.Y),
+					UITokens.Hud.MinScale,
+					UITokens.Hud.MaxScale
+				)
+		for _, case in
+			{
+				{ 5, TOPBAR, "меню" },
+				{ 6, TOPBAR, "у владельца" },
+				{ 5, tutorialBottom, "в обучении" },
+			}
+		do
+			local top, s = HudMath.Menu(case[1], h, scale, case[2], info)
+			column(case[3], case[2], case[1], top, s, if touch then MIN_BUTTON else 0)
 		end
 	end
 
@@ -173,9 +235,52 @@ for _, screen in SCREENS do
 	local at, bs, low = HudMath.ToCannon(view, touch, w, left, right)
 	local b0, b1, high = at - B.Button.X * bs / 2, at + B.Button.X * bs / 2, low + B.Button.Y * bs
 	local clockTop = clock.Margin.Y + math.max(clock.Icon, clock.PhaseSize + clock.InfoSize + clock.LineGap + 4) * info
-	local menuTop, menuScale = HudMath.Menu(5, h, scale, TOPBAR, info)
-	local menuLow = h - menuTop - HudMath.MenuHeight(5) * menuScale
-	local menuRight = UITokens.MenuHud.Margin + UITokens.MenuHud.Button.X * menuScale
+	local cannonTop = HudMath.CannonTop(view, touch, h, left, right)
+	local menuRight = HudMath.MenuRight(view, touch)
+	local menuLow = math.huge -- низ столбика (px от низа экрана), самый нижний из случаев
+	if phone then
+		local least = if h < TINY then MIN_BUTTON_TINY else PHONE_BUTTON
+		for _, case in
+			{
+				{ 2, "Day", "шаги 1–3" },
+				{ 5, "Day", "обучение" },
+				{ 0, "Day", "день" },
+				{ 0, "Preparation", "подготовка" },
+			}
+		do
+			local columnNames, rowNames, line = phoneMenu(case[1], case[2], true)
+			local count = #columnNames
+			local top, s = HudMath.PhoneMenu(count, line, h, TOPBAR, info, cannonTop)
+			column(case[3], TOPBAR, count, top, s, least)
+			check(
+				top <= TOPBAR + UITokens.MenuHud.EdgeGap,
+				name .. ": столбик не сразу под кнопками Roblox"
+			)
+			menuLow = math.min(menuLow, h - top - HudMath.MenuHeight(count) * s)
+			if line > 0 then
+				-- ряд «…»: правее столбика, на высоте самой «…»
+				local M = UITokens.MenuHud
+				local step = (M.Button.X + M.Gap) * s
+				local r1 = M.Margin + step + HudMath.MenuHeight(#rowNames) * s
+				local rowBottom = top + (line - 1) * step + M.Button.Y * s
+				check(
+					rowBottom <= cannonTop,
+					("%s: ряд «…» заходит на «To Cannon» (%.0f > %.0f)"):format(
+						name,
+						rowBottom,
+						cannonTop
+					)
+				)
+				check(
+					r1 <= w - (jump and jump.Left or 0),
+					("%s: ряд «…» заходит на прыжок (%.0f)"):format(name, r1)
+				)
+			end
+		end
+	else
+		local menuTop, menuScale = HudMath.Menu(6, h, scale, TOPBAR, info)
+		menuLow = h - menuTop - HudMath.MenuHeight(6) * menuScale
+	end
 	check(b0 >= left, ("%s: «To Cannon» заходит на монеты (%.0f < %.0f)"):format(name, b0, left))
 	check(
 		b1 <= w - right or low >= clockTop,
@@ -210,7 +315,7 @@ for _, screen in SCREENS do
 	local rows = math.ceil(actions / columns)
 	local panelWidth = (columns * O.Button.X + (columns - 1) * O.Gap + 2 * O.Pad) * scale
 	local panelHeight = (rows * O.Button.Y + (rows - 1) * O.Gap + 2 * O.Pad) * scale
-	local p0 = UITokens.MenuHud.Margin + UITokens.MenuHud.Button.X * scale + O.Left
+	local p0 = menuRight + O.Left
 	local p1 = p0 + panelWidth
 	local panelTop = math.max(math.min(h / 2 - panelHeight / 2, h - high - panelHeight), TOPBAR)
 	local panelLow = panelTop + panelHeight

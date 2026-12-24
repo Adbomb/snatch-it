@@ -84,6 +84,12 @@ if menu then
 		of("меню: " .. holder.Name, holder)
 	end
 end
+local row = pg:FindFirstChild("MenuHud") and pg.MenuHud:FindFirstChild("Rangee")
+if row and row.Visible then -- открытый ряд «…» (телефон, D119)
+	for _, holder in row:GetChildren() do
+		of("ряд «…»: " .. holder.Name, holder)
+	end
+end
 of("сила и монеты", pg:FindFirstChild("GymHud") and pg.GymHud:FindFirstChild("Stats"))
 of("таймер", pg:FindFirstChild("TimeHud") and pg.TimeHud:FindFirstChild("Holder"))
 of("плашка зоны", pg:FindFirstChild("LevelBanner") and pg.LevelBanner:FindFirstChild("LevelBanner"))
