@@ -5782,8 +5782,19 @@ test(
 				B:MoveTo(dropped.Position)
 				CarryService.Handlers.Pickup(B, uid)
 				check(ItemRegistry.Get(uid).state ~= "OnMap", "монстр не поднят")
-				B:MoveTo(Vector3.new(0, 500, -2000))
-				toPlace("монстра подняли")
+				CarryService.LoseCarried(B, "тест")
+				-- и под широкой ношей соседа, который сам стоит дальше Apart, — тоже
+				local load = ItemRegistry.Get(carry(ctx, B, "Z1DaisywingDragonfly", "Epic")).part
+				B:MoveTo(beside.Position + Vector3.new(cfg.Apart + 0.5, 0, 0))
+				check(
+					math.abs(load.Position.X - wantX) < (load.Size.X + 5) / 2
+						and math.abs(load.Position.Z - 20.6) < (load.Size.Z + 4) / 2,
+					("ноша соседа не над местом: %s, размер %s"):format(
+						tostring(load.Position),
+						tostring(load.Size)
+					)
+				)
+				toPlace("монстр в руках соседа")
 			else
 				dropped.CanCollide = false
 				toPlace("деталь на месте не твёрдая")
@@ -9394,6 +9405,25 @@ test(
 			stand(SPOT.VaultRoom)
 			VaultService.Handlers.CarryTick()
 			check(CarryService.PlaceOf(A) == "Vault", tag .. ": в хранилище вырос")
+			if X3 and spec[2] ~= "Common" then
+				-- брошен в комнате хранилища: в полный рост не помещается — лежит маленьким под потолком и не растёт (D118)
+				CarryService.Drop(A)
+				check(now(uid).state == "OnMap", tag .. ": в хранилище не брошен")
+				for _, pause in { 0, S.ChangeSeconds + 0.1 } do
+					task.wait(pause)
+					check(
+						(part.Size - full * small).Magnitude < 0.02,
+						("%s: на полу хранилища %s"):format(tag, tostring(part.Size))
+					)
+				end
+				local head = plot.floorOrigin:PointToObjectSpace(part.Position).Y + part.Size.Y / 2
+				check(head < -4.2, ("%s: верх в хранилище %.2f"):format(tag, head))
+				check(
+					ItemRegistry.Transition(uid, "Carried", { carrier = A }),
+					tag .. ": из хранилища не в руках"
+				)
+				CarryService.AttachCarried(A, uid)
+			end
 			stand(SPOT.Yard)
 			VaultService.Handlers.CarryTick()
 			task.wait(S.ChangeSeconds + 0.15)
@@ -10055,17 +10085,26 @@ test(
 			MuseumSpace.OnRoof(plot, plot.floorOrigin * Vector3.new(x, roof - Layout.Size.Floor, z)),
 			"точка не на крыше"
 		)
+		-- near — точка в пределах досягаемости: отказ «только с крыши», а не «далеко»; у музея ×3 до места с балкона не
+		-- достать, достаёт только прыжок с него (66 от земли, до точки 46.3 из 49.5)
 		for _, case in
 			{
-				{ "снаружи у стены", outer, roof, z },
-				{ "снаружи на земле", outer, 3, z },
-				{ "над двором", (if X3 then 46.6 else 14) * side, roof, z },
-				{ "с балкона под крышей", x, balcony, z },
-				{ "с другого крыла", -x, roof, z },
+				{ "снаружи у стены", outer, roof, z, true },
+				{ "снаружи на земле", outer, 3, z, false },
+				{ "над двором", (if X3 then 46.6 else 14) * side, roof, z, true },
+				{ "с балкона под крышей", x, balcony, z, not X3 },
+				{ "в прыжке с балкона", x, if X3 then 66 else balcony, z, true },
+				{ "с другого крыла", -x, roof, z, false },
 			} :: { { any } }
 		do
 			at(case[2], case[3], case[4])
+			B:ClearSent()
 			TheftService.Handlers.Begin(B, plot, slot)
+			local why = table.concat(B:Notices(), "; ")
+			check(
+				B:WasNotified("You can snatch this only from the roof") == case[5],
+				("%s: не та причина отказа: %s"):format(case[1], why)
+			)
 			refused(case[1])
 		end
 		-- Triggered без начала удержания и раньше трёх секунд
@@ -10200,6 +10239,31 @@ test(
 		end
 		task.wait(GameConfig.Time.TickSeconds + 0.1)
 		expect("замок снят", true)
+
+		-- вор не донёс за 10 с доставки: замка уже нет, возвращается сразу к входу
+		doomNight()
+		rested(B)
+		onRoofAt(B, spot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+		TheftService.Handlers.Complete(B, plot, slot)
+		check(
+			ItemRegistry.Get(uid).state == "Stolen",
+			"второй раз не украден: " .. table.concat(B:Notices(), "; ")
+		)
+		A:ClearSent()
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+		TheftService.Handlers.Sweep()
+		expect("не донёс", true)
+		check(
+			A:WasNotified(
+				Loc.Msg(
+					if X3 then "Theft.BackAtEntrance" else "Theft.BackOnRoof",
+					Loc.Name(Items.Z7CloudStag.displayName)
+				)
+			),
+			"нет «вернулся» после доставки: " .. table.concat(A:Notices(), "; ")
+		)
 
 		-- снять, выставить, переставить, поменять, заменить
 		local function act(action: string, item: string, to: number?)

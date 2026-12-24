@@ -345,14 +345,19 @@ local function localLists(plot: Model, origin: CFrame): ({ Vector3 }, Vector3, {
 end
 
 -- Куда смотрит указатель: первая деталь на луче; погашенные музейной камерой луч проходит (не больше GhostRay.Skips) —
--- сквозь них видно пол; невидимый бортик крыши (RoofAccess) ему тогда тоже не помеха.
+-- сквозь них видно пол. Невидимое ему тогда тоже не помеха: бортик крыши (RoofAccess) и коробки экспонатов (Exhibits, у
+-- самих монстров CanQuery = false); место под экспонатом всё равно отклонит CheckFreeSpot.
 local function pointed(ray: Ray, plot: Model): RaycastResult?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { ghost :: Instance, player.Character :: Instance }
-	local roof = plot:FindFirstChild("RoofAccess")
-	if roof and T.GhostRay.Skips > 0 then
-		params:AddToFilter(roof)
+	if T.GhostRay.Skips > 0 then
+		for _, name in { "RoofAccess", "Exhibits" } do
+			local unseen = plot:FindFirstChild(name)
+			if unseen then
+				params:AddToFilter(unseen)
+			end
+		end
 	end
 	local reach = ray.Direction * T.GhostRay.Length
 	local hit = workspace:Raycast(ray.Origin, reach, params)

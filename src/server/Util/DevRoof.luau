@@ -5,12 +5,12 @@
 -- MuseumService.RefreshPlinth). Место, где уже стоит настоящий экспонат, пропускается. «RoofShow <участок> off» всё убирает
 -- и возвращает статую. Монстры и босс живые, как в игре (атрибут LifeSeed, тег RoofBoss), но не предметы:
 -- ни ItemUid, ни Slot у них нет, поэтому кража, доход и реестр их не видят. «MuseumFill <участок…|all> [off]» — то же для
--- замера: все 20 мест музея, крыша и босс (виды по кругу). «RoofRaid host <вид…>» — тестовый хозяин на свободном участке с настоящими
--- Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши
--- теми же обработчиками, что подсказка «Украсть»; «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного.
+-- замера: все 20 мест музея, крыша и босс (виды по кругу). «RoofRaid host [@2] <вид…>» — тестовый хозяин на свободном участке
+-- (@2 — на участке 2) с настоящими Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» —
+-- игрок крадёт с его крыши теми же обработчиками, что подсказка «Украсть»; «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного.
 -- Таблица роста — scripts/lune/roof_heights.luau.
 -- Зависит от BossService, MuseumService, PlotService, RoofBossService, Util/ItemFactory, Util/PartBuilder,
--- Shared/RoofSlots, Shared/MonsterSize, Config/MuseumSet.
+-- Shared/RoofSlots, Shared/MonsterSize, Config/MuseumSet, World/MapLayout.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +28,7 @@ local PlotService = require(Server.Services.PlotService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local PartBuilder = require(Server.Util.PartBuilder)
+local MapLayout = require(Server.World.MapLayout)
 
 local NAME = "RoofShow"
 local FILL = "MuseumFill"
@@ -62,10 +63,23 @@ local function monster(folder: Instance, plot: PlotService.Plot, index: number, 
 	end
 	local part = lively(itemId, "Legendary", "Roof")
 	part.CFrame = RoofSlots.Place(slot, plot.floorOrigin, part.Size.Y, plot.side, plot.index, false)
-	if RoofSlots.AtPlinth(slot, false) then
+	local atPlinth = RoofSlots.AtPlinth(slot, false)
+	if atPlinth then
 		markPlinth(plot, true)
 	end
 	part.Parent = folder
+	-- на место встал настоящий экспонат — монстр для показа уходит (подписка кончается вместе с папкой показа)
+	local taken = plot.roofSpots[slot]:GetAttributeChangedSignal("Occupied"):Connect(function()
+		if part.Parent and plot.roofSpots[slot]:GetAttribute("Occupied") then
+			part:Destroy()
+			if atPlinth then
+				markPlinth(plot, false)
+			end
+		end
+	end)
+	part.Destroying:Once(function()
+		taken:Disconnect()
+	end)
 	return ("%s %.1f × %.1f × %.1f"):format(itemId, part.Size.X, part.Size.Y, part.Size.Z)
 end
 
@@ -115,7 +129,16 @@ function DevRoof.Raid(words: { string }): string
 			return "хозяин вышел"
 		end
 		host = require(Server.Tests.TestPlayer).new("Хозяин")
-		if not PlayerSession.Join(host, { mock = true, veteran = true }) then
+		-- «@2» первым словом — на участке 2 (если он свободен): кража к соседу и к дальнему музею
+		local wanted = tonumber(string.match(words[3] or "", "^@(%d)$"))
+		local usual = MapLayout.PlotOrder
+		if wanted then
+			table.remove(words, 3)
+			MapLayout.PlotOrder = table.move(usual, 1, #usual, 2, { wanted })
+		end
+		local ok, joined = pcall(PlayerSession.Join, host, { mock = true, veteran = true })
+		MapLayout.PlotOrder = usual
+		if not ok or not joined then
 			return "хозяин не вошёл"
 		end
 		for index = 1, RoofSlots.Count do
