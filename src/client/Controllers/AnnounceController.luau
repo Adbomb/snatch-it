@@ -39,6 +39,7 @@ local function build(gui: ScreenGui)
 	scale.Parent = group
 	HudLayout.Track(function()
 		scale.Scale = HudLayout.Scale()
+		group.Position = UDim2.new(0.5, 0, 0, HudLayout.Under(CFG.Top)) -- под панелью обучения, если она есть
 	end)
 	panel = UI.StudPanel(group, {
 		Name = "Panneau",

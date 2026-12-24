@@ -34,8 +34,6 @@ local ShopService = {}
 
 -- Идёт ли у игрока поимка (задаёт CatchService): во время поимки магазин закрыт.
 ShopService.IsCatching = nil :: ((player: any) -> boolean)?
--- Игрок открыл магазин (задаёт GuideService, D104: шаг 5 мини-обучения).
-ShopService.OnOpened = nil :: ((player: any) -> ())?
 
 -- Предварительные цены (боссы без утверждённой цены) — только в Studio с DevMode (проверка магазина).
 local function testMode(): boolean
@@ -95,10 +93,6 @@ local function tryAction(player: any, action: any, level: any, kind: any)
 	end
 	if action == "Open" then
 		ShopService.Sync(player)
-		local opened = ShopService.OnOpened
-		if opened then
-			opened(player) -- D104: шаг 5 мини-обучения
-		end
 		return
 	end
 	if action ~= "Buy" then

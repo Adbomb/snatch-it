@@ -200,8 +200,8 @@ end
 
 local function relayout()
 	local camera = workspace.CurrentCamera
-	local height = if camera then camera.ViewportSize.Y else 540
-	unit = math.max(0.4, height / 540)
+	local height = if camera then camera.ViewportSize.Y else T.Design
+	unit = math.max(T.MinUnit, height / T.Design)
 	-- полоса кнопок Roblox: TopbarInset бывает 0 в первые кадры — не меньше Hud.TopBar
 	local inset = math.max(UITokens.Hud.TopBar, GuiService.TopbarInset.Max.Y)
 	topShift = math.max(0, math.round(inset + (T.TopMargin - T.TopEdge) * unit))

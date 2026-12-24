@@ -39,6 +39,9 @@ UITokens.Rarity = {
 	Secret = gradient("CDBCFF", "6A45F5"),
 }
 
+-- Луна Судной ночи (D119): тот же значок, что у обычной ночи, но сиреневый; облако значка темнеет в тот же цвет.
+local RAID_MOON = Color3.fromHex("C58CFF")
+
 UITokens.Corner = {
 	Button = UDim.new(0, 16),
 	IconButton = UDim.new(0, 18),
@@ -152,6 +155,7 @@ UITokens.GymGain = {
 -- белым жирным курсивом с чёрной обводкой: «День 0:57» и подпись про Судную ночь; под ними едва заметная тёмная
 -- полоса. Без панели и полосы прогресса. На касании — левее кнопки прыжка или под ней (Client/UI/HudLayout).
 UITokens.TimeHud = {
+	Pulse = { Amp = 0.35, Freq = 5 }, -- пульс значка, пока открыта карточка Судной ночи (D119)
 	Icon = 34, -- px при масштабе 1 (масштаб надписей HUD — Client/UI/HudLayout.InfoScale)
 	Gap = 6, -- между значком и текстом
 	PhaseSize = 19, -- «День 0:57»
@@ -287,6 +291,7 @@ UITokens.HudIcons = {
 	Preparation = { glyph = "Item/Clock/Clock White" },
 	Night = { glyph = "rbxassetid://89574346976067" },
 	DoomNight = { glyph = "Player/Skull/Skull White" },
+	Thieves = { glyph = "Player/4 Players/4 Players White" }, -- карточка Судной ночи: воруют игроки (D119)
 	-- окно «Улучшение музея»: музей следующего уровня; стрелка «станет», замок запрета, кубок максимума
 	MuseumNext = { glyph = "rbxassetid://107254124592158" },
 	Upgrade = "Main/Upgrade/Golden Upgrade 1st Outline",
@@ -761,7 +766,6 @@ UITokens.Catch = {
 
 -- PvP Судной ночи (D46): кнопка «Удар» (телефон и мышь), звёзды нокаута, числа урона.
 -- Вид музея D48-C у владельца (Controllers/MuseumVisualController): экран сканера у павильона хранилища.
--- Обучение новичка (D55): панель задачи сверху по центру, жёлтая линия к цели и метка над ней.
 -- Экран загрузки (D104 п.8): тёмный фон-градиент на весь экран, по центру название, строка этапа, полоса с
 -- процентами и «Пропустить» (появляется через GameConfig.Loading.SkipAfter). Размеры — px опорного экрана 1050×620.
 UITokens.Loading = {
@@ -769,7 +773,7 @@ UITokens.Loading = {
 	DisplayOrder = 100, -- поверх всего интерфейса игры
 	Background = ColorSequence.new(Color3.fromHex("1B2A4A"), Color3.fromHex("0B1020")),
 	Muted = Color3.fromHex("B8C3D6"),
-	Box = Vector2.new(560, 300),
+	Box = Vector2.new(560, 320),
 	TitleText = 64,
 	StatusText = 22,
 	StatusTop = 118,
@@ -777,7 +781,11 @@ UITokens.Loading = {
 	BarTop = 172,
 	PercentText = 22,
 	Skip = Vector2.new(220, 52),
-	SkipTop = 250,
+	-- под полосой — строка «Catch monsters!» и дальше по очереди (D119): крупнее строки этапа, на телефоне ~21 px
+	TipTop = 220,
+	TipText = 34,
+	Tips = { "Catch monsters!", "They make coins!", "Guard them on Raid Night!" },
+	SkipTop = 282,
 	SkipText = 24,
 	Fade = 0.35, -- секунд: фон тает после закрытия
 	-- доли полосы: игра загружена (game.Loaded), материалы мира готовы; дальше — всё рядом с точкой появления
@@ -791,26 +799,47 @@ UITokens.Loading = {
 -- метки; Above — стадов над головой, пока ноши в руках нет.
 UITokens.ThiefMarker = { Size = Vector2.new(120, 60), Text = 26, Gap = 6, Above = 12, Color = Color3.fromHex("FF4B3E") }
 
+-- Обучение новичка (D119 п. 3): панель сверху по центру (UI/GuidePanel) и линия к цели (UI/GuideLine). Панель: телефон —
+-- размеры в px, ПК и планшет — px при масштабе HUD 1 (на 1280 × 720 выходит 560 × 92).
 UITokens.Tutorial = {
-	Panel = Vector2.new(460, 116),
-	-- слева сверху под кнопками Roblox (CoreUISafeInsets): выше столбика монет и силы, левее таймера дня, не заслоняет
-	-- плашку «Ты несёшь…» внизу; во время поимки панели нет
-	Left = 16,
-	Top = 8,
-	Gap = 8, -- от низа панели до столбика монет и силы, если его пришлось опустить (низкий экран телефона)
-	TitleText = 22,
-	BodyText = 22,
-	MinText = 14,
-	BodyTop = 34, -- текст шага: от верха панели (под заголовком)
-	BodyPad = Vector2.new(28, 6), -- поля текста: по ширине всего, снизу
+	Order = 9, -- слой «Tutoriel»
+	Top = 6, -- от низа кнопок Roblox (CoreUISafeInsets)
+	Phone = { Size = Vector2.new(364, 60), Text = 20, Skip = Vector2.new(84, 44), SkipText = 16, Pad = 8, Dot = 6 },
+	Big = { Size = Vector2.new(482, 79), Text = 27, Skip = Vector2.new(104, 46), SkipText = 19, Pad = 10, Dot = 8 },
+	MinText = 18, -- px экрана: мельче текст шага не бывает
+	Transparency = 0.12,
+	DotWide = 2.6, -- во сколько раз нынешняя точка шире остальных
+	DotIdle = 0.6, -- прозрачность точек, до которых ещё не дошли
+	ScaleGap = 10, -- px: от панели до шкалы выстрела (в пушке панель сдвигается влево)
+	Below = 6, -- px: от низа панели до уведомлений, плашки зоны и объявления
 	Guide = Color3.fromHex("FFD23F"),
-	GuideWidth = 0.35,
+	GuideWidth = 1, -- стадов: линия к цели (0.35 на телефоне не видна)
 	GuideTransparency = 0.25,
 	Marker = 56,
-	-- D104: «Пропустить» мини-обучения — справа в строке заголовка панели
-	Skip = Vector2.new(124, 30),
-	SkipGap = 8,
+}
+
+-- Карточка Судной ночи (D119 п. 3, UI/RaidCard): px при масштабе 1; телефон — 1, пока помещается, ПК — масштаб HUD.
+UITokens.RaidCard = {
+	Pad = 10,
+	Gap = 8,
+	Head = 44, -- строка точек и «Skip»
+	Dot = 9,
+	Tile = Vector2.new(194, 148),
+	Picture = 64,
+	PictureTop = 8,
+	TextTop = 76,
+	Text = 20,
+	Skip = Vector2.new(96, 44),
 	SkipText = 16,
+	Button = Vector2.new(220, 44),
+	ButtonText = 22,
+	Margin = 8, -- px до краёв экрана
+	-- плитки: когда ночь (луна Судной ночи), что купить (модель двери, запасной значок — щит), кто ворует
+	Tiles = {
+		{ Icon = "Night", Color = RAID_MOON, Gradient = gradient("5B5FD6", "2A2C7A") },
+		{ Icon = "Defense", Door = true, Color = Color3.new(1, 1, 1), Gradient = gradient("FFD76A", "E08A1C") },
+		{ Icon = "Thieves", Color = Color3.new(1, 1, 1), Gradient = gradient("FF9B8A", "C93B46") },
+	},
 }
 
 UITokens.Pvp = {
@@ -840,6 +869,8 @@ UITokens.Pvp = {
 -- Бросок вдаль (D75): строго по записи референса владельца (2026-11-28). Размеры и места — в пикселях кадра
 -- 960 × 540 этой записи (UI/ThrowHud пересчитывает их по высоте экрана); At — доли экрана.
 UITokens.Throw = {
+	Design = 540, -- высота кадра, в котором сняты размеры; единица — экран / Design, но не мельче MinUnit
+	MinUnit = 0.4,
 	Order = 60, -- DisplayOrder: поверх остального интерфейса
 	-- Верх надписей показа — ниже полосы кнопок Roblox (дизайнер 2026-12-02: «Удача!» и заголовок не под кнопками):
 	-- вся верхняя стопка сдвигается вниз на полосу (Hud.TopBar / GuiService.TopbarInset) + TopMargin − TopEdge.

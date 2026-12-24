@@ -90,7 +90,7 @@ ThrowService.Scale = nil :: { period: number, phase: number }?
 ThrowService.Clock = nil :: (() -> number)?
 ThrowService.People = nil :: (() -> { any })?
 ThrowService.ForceItem = nil :: string?
--- Посадка в пушку («Board») и выстрел («Shot») — для мини-обучения (задаёт GuideService, D104).
+-- Посадка в пушку («Board»), выход без выстрела («Left») и выстрел («Shot») — для обучения (задаёт GuideService, D104, D119).
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
 ThrowService.ForceRarity = nil :: string?
 ThrowService.ForceLand = nil :: number?
@@ -246,6 +246,10 @@ local function release(player: any, exit: boolean)
 	vanish(model) -- выход без выстрела, уход, гибель, ночь — пушка исчезает сразу
 	if seat then
 		onStrip[player] = nil -- вышел за полосу (или ушёл): следующий заход снова сажает
+		local onGuide = ThrowService.OnGuide
+		if onGuide then
+			onGuide(player, "Left")
+		end
 	end
 end
 

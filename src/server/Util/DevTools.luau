@@ -193,7 +193,7 @@ function DevTools.Init()
 	-- "GiveDefense <userId> <вид> <сколько> [уровень музея]" | "Exhibit <userId> <место> [предмет] [редкость]" |
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
 	-- D55: "Lovibums <userId> <уровень> <вид> <n>" | "Tutorial <userId> <шаг>" | "CatchRoll <0…1 | off>" |
-	-- D104: "Guide <userId> <0…5>" (шаг мини-обучения) |
+	-- D104: "Guide <userId> <0…6>" (шаг обучения, D119) |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
@@ -770,7 +770,7 @@ function DevTools.Init()
 				)
 				return "сцена: " .. itemId .. " " .. mode
 			elseif command == "Guide" then
-				-- D104 (только Studio): «Guide <userId> <0…5>» — шаг мини-обучения (0 — пройдено), для проверки и кадров
+				-- D104 (только Studio): «Guide <userId> <0…6>» — шаг мини-обучения (0 — пройдено), для проверки и кадров
 				if not RunService:IsStudio() then
 					return "только в Studio"
 				end
@@ -778,7 +778,7 @@ function DevTools.Init()
 				local step = tonumber(words[3])
 				local GuideService = require(ServerScriptService.Server.Services.GuideService)
 				if not player or not step or not GuideService.Set(player, step) then
-					return "нет игрока или шаг не 0…5"
+					return "нет игрока или шаг не 0…6"
 				end
 				return "шаг " .. step
 			elseif command == "Strength" then

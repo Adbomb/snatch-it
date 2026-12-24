@@ -706,6 +706,12 @@ function DefenseService.OnPlayerLeaving(player: any)
 end
 
 function DefenseService.Init()
+	-- копия усиленной двери для клиента (D119: картинка на карточке Судной ночи и дверь учебной ночи): сами модели —
+	-- только на сервере
+	local props = Instance.new("Folder")
+	props.Name = "RaidProps"
+	ModelBuilder.Build("Door", DefenseModels.Door(cfg.Door), { collide = false, shadow = false }).Parent = props
+	props.Parent = ReplicatedStorage
 	Remotes.Get(Remotes.Names.DefenseAction).OnServerEvent:Connect(tryAction)
 	-- Закрытая усиленная дверь: красть можно только изнутри зала (снаружи — через проём — нельзя). На крышу (D112) ведёт
 	-- лестница изнутри: кто на крыше — тот внутри.

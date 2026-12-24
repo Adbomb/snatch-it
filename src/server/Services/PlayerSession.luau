@@ -8,7 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Server = ServerScriptService.Server
+local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
+local ArrivalService = require(Server.Services.ArrivalService)
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local GymService = require(Server.Services.GymService)
@@ -55,6 +57,8 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 		data.tutorial = { step = "Done", migrated = true } -- только тестовые профили (ProfileStore.Mock)
 	end
 	PlotService.ShowLevel(plot, data.museumLevel)
+	-- первый вход — на спавне, следующие — в своём музее (D120); veteran — уже игравший по определению
+	ArrivalService.OnPlayerLoaded(player, DataService.Visits(player) <= 1 and not (options and options.veteran))
 	GymService.OnPlayerLoaded(player, plot)
 	MuseumService.LoadMuseum(player)
 	RoofBossService.Show(player) -- босс на крыше музея (D101 шаг 6)
@@ -66,7 +70,9 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	SettingsService.Sync(player) -- «Меньше вспышек» и «Меньше тряски» — атрибутами игрока (D80)
 	TutorialService.OnPlayerLoaded(player) -- обязательное обучение новичка (D55)
 	GuideService.OnPlayerLoaded(player, options and options.veteran) -- мини-обучение нового цикла (D104)
-	Notify.Send(player, Loc.Msg("Session.YourPlot", plot.index))
+	if GuideRules.StepOf(data) == GuideRules.Done then -- новичку не до номера участка: на экране — шаг обучения (D119)
+		Notify.Send(player, Loc.Msg("Session.YourPlot", plot.index))
+	end
 	return true
 end
 

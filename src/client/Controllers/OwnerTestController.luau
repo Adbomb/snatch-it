@@ -4,8 +4,7 @@
 -- По нажатию — маленькая панель действий правее столбика меню: на обычном сервере — «На тестовый сервер», на
 -- тестовом — «К дракону», «Бой», «Победа», «День», «Ночь», «Raid», «Fill museums», «Tutorial», «Выход» (набор и вид —
 -- UITokens.OwnerTest). Закрывается той же кнопкой; после действий с пометкой close — сама. Стоит по центру экрана по
--- высоте, но ниже панели обучения и выше кнопки «To Cannon», если между ними хватает места; если нет — важнее не закрыть
--- кнопки: «To Cannon» и верхние кнопки Roblox. Клиент только просит (RemoteEvent OwnerTest, имя действия): владельца,
+-- высоте, но выше кнопки «To Cannon» и ниже верхних кнопок Roblox. Клиент только просит (RemoteEvent OwnerTest, имя действия): владельца,
 -- вид сервера и паузу между действиями проверяет сервер (Services/OwnerTestService).
 -- Зависит от Shared/Remotes, Shared/HudMath, Shared/StudUI, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudLayout.
 
@@ -38,7 +37,7 @@ local function topOf(height: number, layer: number): number
 	local view, touch = HudLayout.Screen()
 	local _, scale, bottom = HudMath.ToCannon(view, touch, view.X, HudLayout.BottomBand())
 	local low = layer - bottom - UITokens.ToCannon.Button.Y * scale -- верх «To Cannon»
-	local top = math.max(layer / 2 - height / 2, HudLayout.LeftTop())
+	local top = layer / 2 - height / 2
 	return math.floor(math.max(math.min(top, low - height), HudLayout.TopBar()))
 end
 

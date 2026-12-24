@@ -85,6 +85,9 @@ local function fieldAt(position: Vector3, margin: number): PlotService.Plot?
 	return nil
 end
 
+-- Сила прибавилась в своём поле (новая сила) — для обучения (задаёт GuideService, D119).
+GymService.OnTrained = nil :: ((player: any, strength: number) -> ())?
+
 local function train(player: Player)
 	local data = DataService.GetData(player)
 	if not data then
@@ -96,6 +99,10 @@ local function train(player: Player)
 		player:SetAttribute("Strength", strength)
 		CarryService.RefreshSpeed(player)
 		Remotes.FireClient(Remotes.Names.GymGain, player, gain)
+		local onTrained = GymService.OnTrained
+		if onTrained then
+			onTrained(player, strength)
+		end
 	end
 end
 

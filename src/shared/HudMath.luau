@@ -110,6 +110,32 @@ function HudMath.MenuRight(view: Vector2, touch: boolean): number
 	return M.Margin + M.Button.X * (if HudMath.Phone(view, touch) then 1 else HudMath.Scale(view, touch))
 end
 
+-- Панель обучения сверху по центру (D119 п. 3) на слое шириной layer: середина (px от левого края), масштаб и набор
+-- размеров (UITokens.Tutorial.Phone или Big). cannon — игрок в пушке: панель кончается левее шкалы выстрела.
+function HudMath.GuidePanel(view: Vector2, touch: boolean, layer: number, cannon: boolean): (number, number, any)
+	local G, gauge = UITokens.Tutorial, UITokens.Throw.Scale
+	local phone = HudMath.Phone(view, touch)
+	local design = if phone then G.Phone else G.Big
+	local k = math.min(if phone then 1 else HudMath.Scale(view, touch), (layer - 2 * design.Pad) / design.Size.X)
+	local half = design.Size.X * k / 2
+	local center = layer / 2
+	if cannon then
+		local unit = math.max(UITokens.Throw.MinUnit, view.Y / UITokens.Throw.Design)
+		local edge = layer * gauge.At.X - gauge.Marker.X / 2 * unit - G.ScaleGap
+		center = math.max(math.min(center, edge - half), half + design.Pad)
+	end
+	return center, k, design
+end
+
+-- Масштаб карточки Судной ночи размером size: телефон — 1, ПК — масштаб HUD; мельче, если не помещается под
+-- кнопками Roblox.
+function HudMath.Card(view: Vector2, touch: boolean, layer: number, size: Vector2): number
+	local margin = UITokens.RaidCard.Margin
+	local room = view.Y - T.TopBar - UITokens.Tutorial.Top - margin
+	local k = if HudMath.Phone(view, touch) then 1 else HudMath.Scale(view, touch)
+	return math.min(k, room / size.Y, (layer - 2 * margin) / size.X)
+end
+
 -- Верх кнопки «To Cannon», px от верха слоя высотой height (числа — HudMath.ToCannon).
 function HudMath.CannonTop(view: Vector2, touch: boolean, height: number, left: number, right: number): number
 	local _, scale, bottom = HudMath.ToCannon(view, touch, view.X, left, right)

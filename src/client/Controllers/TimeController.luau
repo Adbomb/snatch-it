@@ -28,19 +28,9 @@ local function title(state: GameTime.State): string
 	return Loc.Tr(UITokens.TimeHud.Titles[state.phase] or GameTime.Names[state.phase]) -- D105: склейка с часами
 end
 
-local function clock(seconds: number): string
-	local s = math.max(0, math.ceil(seconds))
-	return ("%d:%02d"):format(s // 60, s % 60)
-end
-
 -- «Raid Night in N days»: по-русски три формы (1 день, 2 дня, 5 дней) — ключ по числу (D105).
 local function doomIn(n: number): Loc.Msg
-	local tail, tens = n % 10, n % 100
-	local key = if tail == 1 and tens ~= 11
-		then "Time.DoomIn.One"
-		elseif tail >= 2 and tail <= 4 and (tens < 12 or tens > 14) then "Time.DoomIn.Few"
-		else "Time.DoomIn.Many"
-	return Loc.Msg(key, n)
+	return Loc.Msg("Time.DoomIn." .. Loc.Form(n), n)
 end
 
 -- Подпись и её цвет: в последний день — предупреждение (D50: было «до Судной ночи: 0 дн.»).
@@ -69,6 +59,8 @@ local function place(holder: Frame, scale: UIScale)
 	holder.Position = UDim2.new(1, -right, 1, -cfg.Margin.Y)
 	holder:SetAttribute("Right", right)
 end
+
+local pulse: ((on: boolean) -> ())? = nil
 
 -- Собирает таймер в gui и возвращает функцию отрисовки render(state, remaining). Отдельно от Init, чтобы таймер
 -- можно было показать в Studio без игрока (снимки интерфейса через MCP).
@@ -117,7 +109,17 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 	local pop = Instance.new("UIScale")
 	pop.Name = "ButtonScale" -- его анимирует Motion.PopIn при смене фазы
 	pop.Parent = iconHolder
-	local icon = UI.Glyph(iconHolder, "", { Name = "Icone", Size = UDim2.fromScale(1, 1), ZIndex = 8, Thickness = 2 })
+	local throb = Instance.new("Frame") -- рамка пульса: свой масштаб, чтобы не спорить с PopIn
+	throb.Name = "Pouls"
+	throb.BackgroundTransparency = 1
+	throb.AnchorPoint = Vector2.new(0.5, 0.5)
+	throb.Position = UDim2.fromScale(0.5, 0.5)
+	throb.Size = UDim2.fromScale(1, 1)
+	throb.ZIndex = 8
+	throb.Parent = iconHolder
+	local beat = Instance.new("UIScale")
+	beat.Parent = throb
+	local icon = UI.Glyph(throb, "", { Name = "Icone", Size = UDim2.fromScale(1, 1), ZIndex = 8, Thickness = 2 })
 
 	local lines = Instance.new("Frame")
 	lines.Name = "Lignes"
@@ -184,6 +186,14 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 	local shownPhase: string? = nil
 	local shownStart = -1
 	local shownText = ""
+	pulse = function(on: boolean)
+		if on then
+			Motion.PulseScale(beat, cfg.Pulse.Amp, cfg.Pulse.Freq)
+		else
+			Motion.StopIdle(beat)
+			beat.Scale = 1
+		end
+	end
 	return function(state: GameTime.State, remaining: number)
 		if state.phase ~= shownPhase or state.startsAt ~= shownStart then
 			shownPhase, shownStart = state.phase, state.startsAt
@@ -196,12 +206,19 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 		end
 		local warn = remaining <= cfg.Warning and math.floor(remaining * 2) % 2 == 0
 		local text = if warn
-			then ('%s <font color="#%s">%s</font>'):format(title(state), cfg.Danger:ToHex(), clock(remaining))
-			else title(state) .. " " .. clock(remaining)
+			then ('%s <font color="#%s">%s</font>'):format(title(state), cfg.Danger:ToHex(), GameTime.Clock(remaining))
+			else title(state) .. " " .. GameTime.Clock(remaining)
 		if text ~= shownText then -- строка меняется раз в секунду (и при мигании), не каждый такт
 			shownText = text
 			Loc.Raw(phaseText, text)
 		end
+	end
+end
+
+-- Пульс значка таймера: пока на экране карточка Судной ночи (D119).
+function TimeController.Pulse(on: boolean)
+	if pulse then
+		pulse(on)
 	end
 end
 

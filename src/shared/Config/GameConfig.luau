@@ -185,6 +185,17 @@ GameConfig.AssetLoad = {
 GameConfig.Loading = {
 	MaxSeconds = 15,
 	SkipAfter = 5,
+	TipSeconds = 1.7, -- строка под полосой («Catch monsters!» и дальше, D119) меняется раз в столько секунд
+}
+
+-- Обучение новичка (D119 п. 3, Shared/GuideRules, GuideService).
+GameConfig.Guide = {
+	EarnHold = 5, -- секунд держится «+N coins every second!»
+	CardHold = 12, -- секунд: карточка Судной ночи закрывается сама
+	CardStep = 1.2, -- секунд между плитками карточки
+	TrainStrength = 10, -- сила, с которой шаг качалки пройден
+	TrainMax = 45, -- секунд: шаг качалки кончается и без силы
+	NoteHold = 4, -- секунд держится последняя строка («You're ready!», напоминание после «Skip»)
 }
 
 -- Раскладка карты — в ServerScriptService.Server.World.MapLayout (D35: 5 музеев в линию, впереди уровни).
@@ -896,7 +907,7 @@ GameConfig.RateLimits = {
 	Storage = 4,
 	Move = 4,
 	Rotate = 6,
-	Guide = 2, -- «Пропустить» мини-обучения (D104)
+	Guide = 2, -- «Пропустить» и закрытая карточка обучения (D104, D119)
 	Steal = 4,
 	PvpAttack = 4, -- запросов удара в секунду (сама частота ударов — Battle.Player.AttackInterval)
 	Shop = 4, -- покупки Ловибумов (D55)

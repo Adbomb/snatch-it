@@ -1,26 +1,42 @@
--- Мини-обучение нового цикла (D104 п.9): 5 шагов, шаг — в профиле (data.guide = { step }), 0 — пройдено или
+-- Обучение новичка (D119 п. 3, было D104 п. 9): 6 шагов, шаг — в профиле (data.guide = { step }), 0 — пройдено или
 -- пропущено. Только новые профили без монстров: при первой загрузке без записи guide — шаг 1, если у игрока нет
--- предметов и он ещё ни разу не стрелял (throw.record 0), иначе 0. Ничего не блокирует; шаги двигает сервер по
--- событиям (Services/GuideService), событие более позднего шага перескакивает вперёд:
---   Board — сел в пушку на полосе (шаг 1 → 2), Shot — выстрел (→ 3), Displayed — монстр встал на постамент (→ 4),
---   Paid — первый доход (→ 5), ShopOpened — открыл магазин (только на шаге 5 → 0).
+-- предметов и он ещё ни разу не стрелял (throw.record 0), иначе 0. Шаги двигает сервер по событиям
+-- (Services/GuideService):
+--   Board — сел в пушку (1 → 2), Shot — выстрел (→ 3; на шаге 6 — конец), Displayed — монстр на постаменте (→ 4):
+--   эти три перескакивают вперёд;
+--   Earned — 5 с видна прибавка (4 → 5), RaidSeen — карточка Судной ночи закрыта (5 → 6), Trained — сила набрана или
+--   вышло время (6 → конец): только на своём шаге, чтобы качалка на шаге 1 не перескочила пушку;
+--   назад: Left — вышел из пушки без выстрела (2 → 1), Lost — монстр пропал или продан (3 → 1).
+-- Старые профили (5 шагов): 1–4 те же, 5 («Магазин») стал «Судной ночью», 0 остаётся 0 — схему профиля не поднимать.
 -- Чистые функции без Instance (проверка — scripts/lune/check_guide.luau).
 
 local GuideRules = {}
 
-GuideRules.Steps = { "Strip", "Shoot", "Display", "Earn", "Shop" }
+GuideRules.Steps = { "Strip", "Shoot", "Display", "Earn", "Raid", "Train" }
 GuideRules.Done = 0
 
 -- Событие → шаг, который оно завершает.
-GuideRules.Events = { Board = 1, Shot = 2, Displayed = 3, Paid = 4, ShopOpened = 5 }
+GuideRules.Events = { Board = 1, Shot = 2, Displayed = 3, Earned = 4, RaidSeen = 5, Trained = 6 }
+local OWN_STEP = { Earned = true, RaidSeen = true, Trained = true } -- засчитываются только на своём шаге
+local BACK = { Left = 2, Lost = 3 } -- с этого шага — снова на первый
+local TRAIN = GuideRules.Events.Trained
 
--- Тексты шагов (D104: слово в слово по решению владельца).
+-- Тексты шагов (D119 п. 3: слово в слово). Shoot — касание, ShootMouse — мышь; Dropped — монстр брошен на пол; Ready —
+-- обучение кончилось. Со вставками (доход, ночь, минуты) — ключами Loc: Guide.*
 GuideRules.Texts = {
-	Strip = "Stand on the yellow strip by the cliff",
-	Shoot = "Fire — the Boom is free",
-	Display = "Put the monster on a pedestal — you're already at the museum",
-	Earn = "Your monster makes coins — waiting for the first ones…",
-	Shop = "Open the Shop: a stronger Catchaboom flies farther — to new zones with pricier monsters",
+	Strip = "Step on the yellow strip!",
+	Shoot = "Tap to fire!",
+	ShootMouse = "Click to fire!",
+	Display = "Put your monster here!",
+	Dropped = "Pick your monster up!",
+	Train = "Train here: fly farther, hit harder!",
+	Ready = "You're ready! Catch more monsters!",
+}
+-- Карточка Судной ночи (шаг 5): вторая и третья плитки и кнопка; первая — Loc.Msg("Guide.RaidIn", минут).
+GuideRules.Card = {
+	Door = "2 min before: buy a Steel Door",
+	Thieves = "Real thieves are players. You can snatch too!",
+	Close = "Got it!",
 }
 
 local function isStep(step: any): boolean
@@ -45,19 +61,42 @@ function GuideRules.Normalize(data: any)
 	end
 end
 
+-- Вход с сохранённым шагом: в пушке игрока уже нет (2 → 1); ноша при выходе пропала (D3), поэтому постамент (3) ждёт
+-- только монстра из хранилища — его нет, значит, снова пушка.
+function GuideRules.Resume(step: number, stored: boolean): number
+	if step == GuideRules.Events.Shot or (step == GuideRules.Events.Displayed and not stored) then
+		return 1
+	end
+	return step
+end
+
 -- Шаг после события. Неизвестное событие и пройденное обучение — без изменений.
 function GuideRules.Advance(step: number, event: string): number
-	local at = GuideRules.Events[event]
-	if step == GuideRules.Done or not isStep(step) or not at then
+	if step == GuideRules.Done or not isStep(step) then
 		return step
 	end
-	if event == "ShopOpened" then
-		return if step == at then GuideRules.Done else step
+	if BACK[event] then
+		return if step == BACK[event] then 1 else step
 	end
-	if at < step then
+	local at = GuideRules.Events[event]
+	if not at then
+		return step
+	end
+	if event == "Shot" and step == TRAIN then
+		return GuideRules.Done -- выстрелил сам: учить больше нечему
+	end
+	if at < step or (OWN_STEP[event] and at ~= step) then
 		return step
 	end
 	return if at >= #GuideRules.Steps then GuideRules.Done else at + 1
+end
+
+-- Первый монстр в жизни профиля: его можно поставить в любую фазу (D119 п. 3), второго — по общим правилам.
+function GuideRules.FirstMonster(data: any): boolean
+	if type(data) ~= "table" or type(data.items) ~= "table" or type(data.stats) ~= "table" then
+		return false
+	end
+	return next(data.items) == nil and (tonumber(data.stats.delivered) or 0) == 0
 end
 
 -- Шаг из профиля; записи нет — пройдено.

@@ -1,11 +1,11 @@
 -- Раскладка HUD v3 (ТЗ владельца 2026-11-17, по референсу): одна схема для телефона и ПК, отличаются размеры и отступы.
 --   слева посередине (на телефоне — сразу под кнопками Roblox) — столбик кнопок меню (UI/MenuHud); слева внизу — сила и монеты (GymController);
 --   справа внизу — таймер фазы (TimeController): на касании левее кнопки прыжка или под ней; над прыжком — «Удар»;
---   сверху по центру под кнопками Roblox — короткая плашка зоны и уведомления; слева сверху — панель обучения.
+--   сверху по центру под кнопками Roblox — панель обучения (D119), под ней короткая плашка зоны и уведомления.
 -- Здесь — общий масштаб HUD (на касании не мельче UITokens.Hud.TouchScale), экран (в Studio его подменяют атрибуты
 -- игрока DevViewport и DevTouch) и зоны кнопок Roblox. Соседи подписываются через Track: их ставят заново при
--- смене размера экрана (поворот телефона, окно ПК), подмене экрана и когда меняется занятое место слева сверху
--- (панель обучения — SetLeftTop) или у нижнего края (монеты слева, таймер справа — SetBottom; между ними встаёт
+-- смене размера экрана (поворот телефона, окно ПК), подмене экрана и когда меняется занятое место сверху по центру
+-- (панель обучения — SetTopCenter) или у нижнего края (монеты слева, таймер справа — SetBottom; между ними встаёт
 -- строка «Несёте: …»).
 -- Расчёты — Shared/HudMath (их же проверяет Lune). Зависит от Config/GameConfig, Config/UITokens, Shared/HudMath.
 
@@ -23,7 +23,7 @@ local T = UITokens.Hud
 local HudLayout = {}
 
 local tracked: { () -> () } = {}
-local leftTop = 0
+local topCenter = 0
 local bottom = { Left = 0, Right = 0 }
 local bound = false
 
@@ -46,6 +46,14 @@ function HudLayout.LayerHeight(gui: ScreenGui): number
 	local fake = GameConfig.DevMode and Players.LocalPlayer:GetAttribute("DevViewport")
 	local height = gui.AbsoluteSize.Y
 	return if fake or height <= 0 then view.Y else math.min(view.Y, height)
+end
+
+-- Ширина слоя gui, px (безопасная зона; при подмене экрана в Studio — ширина подмены).
+function HudLayout.LayerWidth(gui: ScreenGui): number
+	local view = HudLayout.Screen()
+	local fake = GameConfig.DevMode and Players.LocalPlayer:GetAttribute("DevViewport")
+	local width = gui.AbsoluteSize.X
+	return if fake or width <= 0 then view.X else width
 end
 
 -- Масштаб HUD на текущем экране (Shared/HudMath.Scale).
@@ -73,9 +81,14 @@ function HudLayout.TimerRight(): number
 	return HudMath.TimerRight(HudLayout.Screen())
 end
 
--- Занятое место слева сверху (панель обучения): низ, px от верха экрана; 0 — свободно.
-function HudLayout.LeftTop(): number
-	return leftTop
+-- Занято сверху по центру (панель обучения или карточка, D119): низ, px от низа кнопок Roblox; 0 — свободно.
+function HudLayout.TopCenter(): number
+	return topCenter
+end
+
+-- Верх соседа сверху по центру (уведомления, плашка зоны, объявление): обычный или под панелью.
+function HudLayout.Under(top: number): number
+	return if topCenter > 0 then math.max(top, topCenter + UITokens.Tutorial.Below) else top
 end
 
 local function replace()
@@ -84,10 +97,10 @@ local function replace()
 	end
 end
 
-function HudLayout.SetLeftTop(px: number)
-	px = math.max(0, math.floor(px))
-	if px ~= leftTop then
-		leftTop = px
+function HudLayout.SetTopCenter(px: number)
+	px = math.max(0, math.ceil(px))
+	if px ~= topCenter then
+		topCenter = px
 		replace()
 	end
 end

@@ -122,7 +122,7 @@ local function placeColumn()
 	local zone = UITokens.LevelBanner
 	column.AnchorPoint = Vector2.new(0.5, 0)
 	column.Size = cfg.size
-	column.Position = UDim2.new(0.5, 0, 0, zone.Top)
+	column.Position = UDim2.new(0.5, 0, 0, HudLayout.Under(zone.Top)) -- под панелью обучения, если она есть (D119)
 	column.Visible = true
 end
 

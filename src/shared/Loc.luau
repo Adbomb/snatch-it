@@ -42,6 +42,18 @@ function Loc.Name(text: string): Name
 	return { name = text }
 end
 
+-- Форма слова при числе n: окончание ключа One / Few / Many (русский: 1 монета, 2 монеты, 5 монет).
+function Loc.Form(n: number): string
+	local whole = math.floor(math.abs(n))
+	local tail, tens = whole % 10, whole % 100
+	if tail == 1 and tens ~= 11 then
+		return "One"
+	elseif tail >= 2 and tail <= 4 and (tens < 12 or tens > 14) then
+		return "Few"
+	end
+	return "Many"
+end
+
 function Loc.IsMsg(value: any): boolean
 	return type(value) == "table" and type(value.key) == "string"
 end

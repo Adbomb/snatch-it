@@ -1,4 +1,5 @@
--- Экран загрузки при входе (D104 п.8): название игры, полоса и проценты, без картинок. Стоит, пока клиент грузит
+-- Экран загрузки при входе (D104 п.8): название игры, полоса и проценты, без картинок; под полосой по очереди — о чём игра
+-- (D119: «Catch monsters!», «They make coins!», «Guard them on Raid Night!»). Стоит, пока клиент грузит
 -- материалы мира и всё рядом с точкой появления (атрибуты игрока AssetLoadWorld / AssetLoadCritical ставит
 -- Controllers/AssetLoaderController), но не дольше GameConfig.Loading.MaxSeconds от старта клиента; кнопка
 -- «Пропустить» — через SkipAfter секунд. Игру ничто не ждёт: экран только закрывает вид, пока мир «мыльный».
@@ -28,7 +29,8 @@ local T = UITokens.Loading
 
 -- Доля полосы на каждом этапе: этап пройден — полоса не ниже его доли; внутри этапа она ползёт к следующей.
 local function stage(): (number, number)
-	if player:GetAttribute("AssetLoadCritical") ~= nil then
+	-- Arrived — сервер поставил игрока на место (D120: спавн или свой музей): переноса на глазах не видно
+	if player:GetAttribute("AssetLoadCritical") ~= nil and player:GetAttribute("Arrived") then
 		return 1, 1
 	elseif player:GetAttribute("AssetLoadWorld") ~= nil then
 		return T.Stages.World, 1
@@ -109,6 +111,13 @@ local function show(since: number)
 	local fill = bar:FindFirstChild("Remplissage") :: Frame
 	local value = bar:FindFirstChild("Valeur", true) :: TextLabel
 
+	local tip = UI.Text(box, "", {
+		Name = "Conseil",
+		Size = UDim2.new(1, 0, 0, T.TipText + 8),
+		Position = UDim2.new(0.5, 0, 0, T.TipTop),
+		TextSize = T.TipText,
+	})
+
 	local skip = UI.Button(box, {
 		Name = "Passer",
 		Theme = "gray",
@@ -155,6 +164,7 @@ local function show(since: number)
 		fill.Size = UDim2.fromScale(math.clamp(shown, 0, 1), 1)
 		value.Text = ("%d%%"):format(math.floor(math.clamp(shown, 0, 1) * 100))
 		status.Text = if base >= T.Stages.World then "Loading everything around…" else "Loading the world…"
+		tip.Text = T.Tips[math.floor(elapsed / cfg.TipSeconds) % #T.Tips + 1]
 		skip.Visible = elapsed >= cfg.SkipAfter
 		if base >= 1 or elapsed >= cfg.MaxSeconds then
 			fill.Size = UDim2.fromScale(1, 1)

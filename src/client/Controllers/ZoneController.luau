@@ -130,7 +130,7 @@ function ZoneController.Show(index: number)
 	parts.title.Text = name
 	parts.shadow.Text = name
 
-	local home = UDim2.new(0.5, 0, 0, CFG.Top)
+	local home = UDim2.new(0.5, 0, 0, HudLayout.Under(CFG.Top)) -- под панелью обучения, если она есть
 	banner.Visible = true
 	banner.GroupTransparency = 1
 	banner.Position = home - UDim2.fromOffset(0, 12)

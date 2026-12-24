@@ -42,7 +42,7 @@ local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
 local MIN_DROP = 32 -- px: высота кнопки «Бросить» на касании
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь — сегодня»
 local NOMINAL = { Stats = 180, Timer = 235 }
-local TUTORIAL = UITokens.Tutorial
+local GUIDE, CARD = UITokens.Tutorial, UITokens.RaidCard
 
 -- название, экран (px), касание, вырез: по бокам и снизу (безопасная зона уже экрана на Side с каждой стороны)
 local SCREENS = {
@@ -147,26 +147,47 @@ for _, screen in SCREENS do
 		table.insert(notes, ("%s %d–%d, %.0f px"):format(label, top, bottom, button))
 	end
 	if not phone then
-		-- панель обучения слева сверху (до D119 п. 3)
-		local tutorialBottom = TOPBAR
-			+ TUTORIAL.Top
-			+ TUTORIAL.Panel.Y
-				* math.clamp(
-					math.min(w / UITokens.Hud.Reference.X, h / UITokens.Hud.Reference.Y),
-					UITokens.Hud.MinScale,
-					UITokens.Hud.MaxScale
-				)
-		for _, case in
-			{
-				{ 5, TOPBAR, "меню" },
-				{ 6, TOPBAR, "у владельца" },
-				{ 5, tutorialBottom, "в обучении" },
-			}
-		do
-			local top, s = HudMath.Menu(case[1], h, scale, case[2], info)
-			column(case[3], case[2], case[1], top, s, if touch then MIN_BUTTON else 0)
+		for _, case in { { 5, "меню" }, { 6, "у владельца" } } do
+			local top, s = HudMath.Menu(case[1], h, scale, TOPBAR, info)
+			column(case[2], TOPBAR, case[1], top, s, if touch then MIN_BUTTON else 0)
 		end
 	end
+
+	-- панель обучения сверху по центру (D119 п. 3): на экране, вне столбика меню телефона, в пушке — левее шкалы;
+	-- карточка Судной ночи — под кнопками Roblox и на экране
+	for _, cannon in { false, true } do
+		local mid, k, design = HudMath.GuidePanel(view, touch, w, cannon)
+		local g0, g1 = mid - design.Size.X * k / 2, mid + design.Size.X * k / 2
+		local label = if cannon then "панель в пушке" else "панель обучения"
+		check(g0 >= 0 and g1 <= w, ("%s: %s за экраном (%.0f–%.0f)"):format(name, label, g0, g1))
+		check(
+			not phone or design.Skip.Y * k >= 44 - 1e-6,
+			("%s: %s — «Skip» %.0f px"):format(name, label, design.Skip.Y * k)
+		)
+		if phone and not cannon then
+			check(
+				g0 >= HudMath.MenuRight(view, touch),
+				("%s: %s на столбике меню (%.0f)"):format(name, label, g0)
+			)
+		end
+		if cannon then
+			local gauge = UITokens.Throw.Scale
+			local unit = math.max(UITokens.Throw.MinUnit, h / UITokens.Throw.Design)
+			local edge = w * gauge.At.X - gauge.Marker.X / 2 * unit
+			check(g1 <= edge, ("%s: %s закрывает шкалу (%.0f > %.0f)"):format(name, label, g1, edge))
+		end
+		table.insert(notes, ("%s %.0f–%.0f"):format(label, g0, g1))
+	end
+	local cardSize = Vector2.new(
+		3 * CARD.Tile.X + 2 * CARD.Gap + 2 * CARD.Pad,
+		2 * CARD.Pad + CARD.Head + CARD.Gap + CARD.Tile.Y + CARD.Gap + CARD.Button.Y
+	)
+	local ck = HudMath.Card(view, touch, w, cardSize)
+	check(
+		TOPBAR + GUIDE.Top + cardSize.Y * ck <= h and cardSize.X * ck <= w,
+		("%s: карточка %.0f × %.0f не помещается"):format(name, cardSize.X * ck, cardSize.Y * ck)
+	)
+	table.insert(notes, ("карточка %.0f × %.0f"):format(cardSize.X * ck, cardSize.Y * ck))
 
 	-- таймер и прыжок
 	local jump = HudMath.Jump(view, touch)

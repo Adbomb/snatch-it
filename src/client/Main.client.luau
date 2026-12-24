@@ -10,6 +10,7 @@ task.spawn(require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LegoMa
 -- Порядок загрузки ассетов (материалы мира → рядом с игроком → остальное), без ожидания: отдельный поток.
 require(Controllers:WaitForChild("AssetLoaderController")).Start()
 
+require(Controllers:WaitForChild("ArrivalController")).Init() -- D120: камера при входе в свой музей
 require(Controllers:WaitForChild("NotifyController")).Init()
 require(Controllers:WaitForChild("LocLabelController")).Init() -- D105: надписи в мире со вставками
 require(Controllers:WaitForChild("CarryController")).Init()

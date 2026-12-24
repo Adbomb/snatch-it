@@ -297,6 +297,12 @@ function DataService.Release(player: Player)
 	end
 end
 
+-- Который это вход игрока в игру по профилю (1 — первый); профиль не загружен — 0. Счёт ведёт ProfileStore.
+function DataService.Visits(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.SessionLoadCount else 0
+end
+
 -- Данные профиля только для чтения; менять их можно лишь функциями ниже.
 function DataService.GetData(player: Player): any
 	local profile = getActiveProfile(player)

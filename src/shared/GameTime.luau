@@ -80,6 +80,24 @@ function GameTime.DaysToDoom(state: State): number
 	return cfg.DoomEvery - state.day
 end
 
+-- Общее время ближайшей Судной ночи (D119): в саму Судную ночь — следующей.
+function GameTime.NextDoomAt(t: number): number
+	local length = GameTime.CycleLength()
+	local start = cfg.Epoch + (GameTime.At(t).cycle + 1) * length - cfg.DoomNightLength
+	return if t < start then start else start + length
+end
+
+-- Минут до ближайшей Судной ночи, вверх до целой (меньше 1 не бывает): «Raid Night in 23 min».
+function GameTime.MinutesToDoom(t: number): number
+	return math.max(1, math.ceil((GameTime.NextDoomAt(t) - t) / 60))
+end
+
+-- Часы «4:59» из секунд (вверх до целой, не меньше нуля).
+function GameTime.Clock(seconds: number): string
+	local s = math.max(0, math.ceil(seconds))
+	return ("%d:%02d"):format(s // 60, s % 60)
+end
+
 -- Окно доставки (D37, D46): первые DeliveryGrace секунд после Судной ночи — вор с добычей ещё может её донести,
 -- новые кражи не начинаются. Возвращает конец окна или nil, если t не в нём.
 function GameTime.DeliveryWindowEnd(t: number): number?

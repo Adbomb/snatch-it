@@ -103,13 +103,18 @@
   броска), поймано — закрытый Ловибум лежит, пока CatchMode = Hidden; свои броски — `pending` по времени
   отпускания, исход подставляется из CatchEffect; звуки — `GameConfig.Sounds.Lovibum`, пусто).
   `World/LovibumModel` — Part-версия из `Config/LovibumRigs` (Place одним BulkMoveTo, раскрытие когтей, SetLight).
-- Мини-обучение нового цикла D104 п.9: `Services/GuideService` + `Shared/GuideRules` (5 шагов: полоса → выстрел →
-  постамент → доход → магазин; шаг в `data.guide.step`, 0 — пройдено; назначается при загрузке только новым профилям
-  без монстров и без бросков). События: `ThrowService.OnGuide` (Board/Shot), `ItemRegistry.OnChanged` → Displayed,
-  `IncomeService.OnPaid(fn)` (теперь список подписчиков, им пользуется и TutorialService), `ShopService.OnOpened`.
-  Клиенту — `GuideChanged`, «Пропустить» — `GuideAction`. Панель — та же `TutorialController` (слой «Tutoriel»);
+- **Обучение новичка (D119 п. 3, было D104 п. 9):** `Services/GuideService` + `Shared/GuideRules`, 6 шагов: Strip → Shoot →
+  Display → Earn → Raid → Train; шаг — `data.guide.step`, 0 — пройдено. События: `ThrowService.OnGuide` (Board / Left / Shot),
+  `ItemRegistry.OnChanged` (бросил, поднял, продал, поставил), `GymService.OnTrained`, таймеры (`GameConfig.Guide`), карточка
+  (`GuideAction` "RaidSeen"). Клиенту — `GuideChanged` { step, index, total, text, target } или { note, seconds }.
+  Клиент: `TutorialController` (что показать), `UI/GuidePanel` (панель сверху по центру), `UI/GuideLine` (луч и «▼», линий может
+  быть несколько), `UI/RaidCard` (карточка). Панель сообщает свой низ `HudLayout.SetTopCenter`; уведомления, плашка зоны и
+  объявления встают под неё (`HudLayout.Under`). Слой «Tutoriel» включён всегда, прячется `Visible`. Модель двери для клиента —
+  `ReplicatedStorage.RaidProps.Door`. DevTools: «Guide <userId> <0…6>»; в Studio кнопки — атрибут игрока DevGuide = "Skip" / "Close".
   ScreenGui с атрибутом KeepOnAim не прячется на шкале прицела, спрятанные сценой броска слои помечены HiddenByThrow.
-  DevTools: «Guide <userId> <0…5>»; «Exhibit» выставляет монстра из рук, если он есть.
+- **Вход игрока (D120):** `Main` держит `CharacterAutoLoads = false`, пока нет карты; `Services/ArrivalService` после чтения профиля
+  переносит не-новичка в музей (`MuseumSet.Home.Inside`) и ставит атрибут Arrived (его ждёт экран загрузки); камеру поворачивает
+  `Controllers/ArrivalController` по атрибуту ArriveAt. Studio: `Workspace.DevProfile` = "New" — новичок, "Back" — уже игравший.
 - Обучение D55 (этап G): `Services/TutorialService` (шаги `TutorialRules`; личные существо и пёс в
   `World.Tutorial` с атрибутом TutorialOwner на `MapLayout.TutorialPoints()`; учебная поимка — `CatchService.BeginTutorial`;
   бой по сценарию на `BossService.BuildPersonal`; выдача — `ItemRegistry.CreateTutorial` (uid из профиля) → Carried;

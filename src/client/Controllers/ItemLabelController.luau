@@ -223,7 +223,15 @@ local function hudZones(): { LabelLayout.Rect }
 			end
 		end
 	end
-	for _, pair in { { "TimeHud", "Holder" }, { "LevelBanner", "LevelBanner" }, { "Announce", "Announce" } } do
+	for _, pair in
+		{
+			{ "TimeHud", "Holder" },
+			{ "LevelBanner", "LevelBanner" },
+			{ "Announce", "Announce" },
+			{ "Tutoriel", "Panneau" },
+			{ "Tutoriel", "Carte" },
+		}
+	do
 		local screen = playerGui:FindFirstChild(pair[1])
 		add(screen, screen and screen:FindFirstChild(pair[2]))
 	end

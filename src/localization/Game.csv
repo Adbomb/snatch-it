@@ -483,11 +483,25 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 ,Night,,,Ночь
 ,Raid Night,,,Судная ночь
 ,Prep Time: exhibits are locked,,,Подготовка к Судной ночи: экспонаты менять нельзя
-,Stand on the yellow strip by the cliff,,,Встань на жёлтую полосу у обрыва
-,Fire — the Boom is free,,,Выстрели — Бум бесплатный
-,Put the monster on a pedestal — you're already at the museum,,,Поставь монстра на постамент — ты уже у музея
-,Your monster makes coins — waiting for the first ones…,,,Монстр приносит монеты — ждём первый доход…
-,Open the Shop: a stronger Catchaboom flies farther — to new zones with pricier monsters,,,"Открой магазин: Ловибум сильнее летит дальше — в новые зоны, где монстры дороже"
+,Catch monsters!,,,Лови монстров!
+,They make coins!,,,Они приносят монеты!
+,Guard them on Raid Night!,,,Береги их в Судную ночь!
+,Step on the yellow strip!,,,Встань на жёлтую полосу!
+,Tap to fire!,,,Нажми — выстрел!
+,Click to fire!,,,Нажми — выстрел!
+,Put your monster here!,,,Поставь монстра сюда!
+,Pick your monster up!,,,Подними своего монстра!
+Guide.Earn.One,+{1} coins every second!,,,+{1} монета в секунду!
+Guide.Earn.Few,+{1} coins every second!,,,+{1} монеты в секунду!
+Guide.Earn.Many,+{1} coins every second!,,,+{1} монет в секунду!
+Guide.RaidIn,Raid Night in {1} min,,,Судная ночь через {1} мин
+,2 min before: buy a Steel Door,,,За 2 минуты до неё купи стальную дверь
+,Real thieves are players. You can snatch too!,,,Воруют другие игроки. И ты можешь!
+,Got it!,,,Понятно!
+,"Train here: fly farther, hit harder!",,,"Качайся: летишь дальше, бьёшь сильнее!"
+,You're ready! Catch more monsters!,,,Готово! Лови ещё монстров!
+Guide.Night,Night — cannon opens in {1},,,Ночь — пушка откроется через {1}
+Guide.Skipped,Raid Night in {1} min — buy a door before it!,,,Судная ночь через {1} мин — купи дверь перед ней!
 ,Your museum is already max level,,,Музей уже максимального уровня
 ,The museum level already changed,,,Уровень музея уже изменился
 ,Museum upgrades open after the tutorial,,,Улучшение музея откроется после обучения

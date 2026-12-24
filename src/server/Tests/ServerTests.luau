@@ -5080,10 +5080,12 @@ test(
 	end
 )
 test(
-	"D104 мини-обучение: новичок проходит 5 шагов по событиям игры (полоса, выстрел, постамент, доход, магазин); «Пропустить»; у опытных обучения нет",
+	"D119 обучение: 6 шагов по событиям игры — полоса, выстрел, постамент (бросил, поднял), доход, карточка, качалка; назад при выходе из пушки и потере монстра; чужие события шаг не двигают; первого монстра ставит и ночью",
 	function(A, _B, ctx)
 		ensureDay()
 		local GuideService = require(Server.Services.GuideService)
+		local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
+		local guideCfg = GameConfig.Guide
 		check(
 			DataService.GetData(A).guide.step == 0,
 			"у опытного профиля обучение не пройдено"
@@ -5092,63 +5094,225 @@ test(
 		S.UserId = A.UserId + 7400
 		ctx.track(S)
 		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local hold, longest = guideCfg.EarnHold, guideCfg.TrainMax
 		local ok, err = pcall(function()
+			guideCfg.EarnHold = 1
 			local data = DataService.GetData(S)
-			local function step(): any
+			local plot = plotOf(S)
+			local function sent(): any
 				return lastSent(S, Remotes.Names.GuideChanged)
 			end
-			-- D116: шаг — и атрибутом игрока (по нему клиент решает, видна ли кнопка «To Cannon»)
-			local function attribute(want: number, why: string)
-				local got = S:GetAttribute("GuideStep")
-				check(got == want, ("%s: GuideStep %s вместо %d"):format(why, tostring(got), want))
+			-- шаг в профиле, атрибутом (D116: по нему клиент решает, видна ли кнопка «To Cannon») и у клиента
+			local function at(want: number, name: string?, why: string)
+				local got, last = data.guide.step, sent()
+				check(got == want, ("%s: шаг %s вместо %d"):format(why, tostring(got), want))
+				check(S:GetAttribute("GuideStep") == want, why .. ": атрибут GuideStep не тот")
+				check(
+					if name then last and last.step == name and last.index == want and last.total == 6 else true,
+					why .. ": клиенту ушёл не тот шаг"
+				)
 			end
-			check(data.guide.step == 1, "новичку не назначен шаг 1: " .. tostring(data.guide.step))
-			attribute(1, "после входа")
-			local s1 = step()
-			check(
-				s1 and s1.step == "Strip" and s1.index == 1 and s1.total == 5,
-				"клиенту не пришёл шаг 1"
-			)
-			check(
-				typeof(s1.target) == "Instance" and s1.target.Name == "GuideStrip",
-				"нет цели «полоса»"
-			)
-			-- бесплатный Бум: посадка на полосе (шаг 2) и выстрел (шаг 3) — тем же путём, что в игре
+			at(1, "Strip", "после входа")
+			check(sent().target and sent().target.Name == "GuideStrip", "нет цели «полоса»")
+			for _, event in { "Trained", "Earned", "RaidSeen", "Left", "Lost" } do
+				GuideService.Event(S, event)
+				at(1, nil, "событие " .. event .. " на шаге 1")
+			end
+			GymService.OnTrained(S, 500) -- покачался раньше времени: пушку это не перескакивает
+			at(1, nil, "качалка на шаге 1")
+
+			onPad(S)
+			at(2, "Shoot", "сел в пушку")
+			ThrowService.Handlers.Reset()
+			at(1, "Strip", "вышел из пушки")
+
+			-- бесплатный Бум: посадка и выстрел — тем же путём, что в игре
 			throwRolls(0.1, 0, 0.9)
 			local result = throwOnce(S, 1, "Boom", true)
 			check(result.zone == 1 and not result.sold, "Бум зоны 1 не поймал")
-			check(data.guide.step == 3, "после выстрела не шаг 3: " .. tostring(data.guide.step))
-			attribute(3, "после выстрела")
-			local s3 = step()
-			local plot = plotOf(S)
+			at(3, "Display", "после выстрела")
 			check(
-				s3 and s3.step == "Display" and s3.target == plot.showcases[1],
+				sent().target == plot.showcases[1],
 				"цель шага 3 — не свободный постамент"
+			)
+
+			local uid = ItemRegistry.GetCarriedBy(S)
+			check(uid, "монстра в руках нет")
+			local entry = ItemRegistry.Get(uid)
+			CarryService.Drop(S)
+			at(3, "Display", "бросил монстра")
+			check(
+				sent().text == GuideRules.Texts.Dropped and sent().target == entry.part,
+				"бросил: нет «Pick your monster up!» и линии к монстру"
+			)
+			settle()
+			S:MoveTo(entry.part.Position + Vector3.new(0, 0, -3))
+			CarryService.Handlers.Pickup(S, uid)
+			check(
+				ItemRegistry.GetCarriedBy(S) == uid
+					and sent().text == GuideRules.Texts.Display
+					and sent().target == plot.showcases[1],
+				"поднял: не вернулись текст и линия к постаменту"
+			)
+
+			-- первого монстра новичок ставит в любую фазу, и ночью тоже
+			TimeService.SkipTo("Night", -2)
+			task.wait(0.3)
+			check(
+				MuseumService.CanBypassLock(S, uid),
+				"первого монстра ночью нельзя поставить"
 			)
 			near(S, plot.showcases[1])
 			MuseumService.Handlers.Display(S, plot, 1)
-			check(data.guide.step == 4, "после постамента не шаг 4")
-			attribute(4, "после постамента")
-			check(step().target == plot.showcases[1], "цель шага 4 — не свой экспонат")
-			ShopService.Handlers.Action(S, "Open") -- раньше шага 5 магазин обучение не завершает
-			check(data.guide.step == 4, "магазин на шаге 4 завершил обучение")
-			task.wait(0.6) -- ограничитель магазина
-			IncomeService.Handlers.Tick({ S })
-			check(data.guide.step == 5 and step().step == "Shop", "после дохода не шаг 5")
-			ShopService.Handlers.Action(S, "Open")
-			check(data.guide.step == 0 and step() == nil, "магазин не завершил обучение")
-			-- «Пропустить» с любого шага
-			GuideService.Set(S, 2)
-			GuideService.Handlers.Skip(S)
-			check(data.guide.step == 0 and step() == nil, "«Пропустить» не сработало")
-			attribute(0, "после «Пропустить»")
-			-- D119: обучение уже пройдено — сервер всё равно отвечает (клиент спрятал панель сам и ждёт подтверждения)
-			local sent = #S.Sent
-			GuideService.Handlers.Skip(S)
+			at(4, "Earn", "после постамента")
 			check(
-				#S.Sent == sent + 1 and step() == nil,
-				"на «Пропустить» при шаге 0 нет ответа"
+				not MuseumService.CanBypassLock(S, uid),
+				"второго монстра можно ставить ночью"
 			)
+			local last = sent()
+			check(
+				last.target == plot.showcases[1]
+					and string.sub(last.text.key, 1, 10) == "Guide.Earn"
+					and last.text.args[1] == IncomeService.Of(entry.itemId, entry.rarity, entry.stage),
+				"шаг 4: не тот доход или цель"
+			)
+			ensureDay()
+			check(
+				waitUntil(function()
+					return data.guide.step == 5
+				end, 3),
+				"через EarnHold не шаг 5"
+			)
+			at(5, "Raid", "после дохода")
+			check(sent().text.key == "Guide.RaidIn", "у карточки нет минут")
+			GymService.OnTrained(S, 500)
+			GuideService.Event(S, "Shot")
+			at(5, "Raid", "качалка и выстрел на шаге 5")
+			GuideService.Event(S, "RaidSeen")
+			at(6, "Train", "карточка закрыта")
+			check(sent().target and sent().target.Name == "GuideField", "нет линии к полю качалки")
+			GymService.OnTrained(S, guideCfg.TrainStrength - 1)
+			at(6, nil, "силы ещё мало")
+			GymService.OnTrained(S, guideCfg.TrainStrength)
+			at(0, nil, "сила набрана")
+			check(
+				sent().note == GuideRules.Texts.Ready and sent().seconds == guideCfg.NoteHold,
+				"нет «You're ready!»"
+			)
+
+			-- качалка кончается и сама; прежний таймер новый шаг не трогает
+			guideCfg.TrainMax = 1
+			GuideService.Set(S, 6)
+			GuideService.Set(S, 1)
+			task.wait(1.4)
+			at(1, "Strip", "таймер прошлого шага")
+			GuideService.Set(S, 6)
+			check(
+				waitUntil(function()
+					return data.guide.step == 0
+				end, 3),
+				"качалка не кончилась по времени"
+			)
+		end)
+		guideCfg.EarnHold, guideCfg.TrainMax = hold, longest
+		throwCleanup()
+		ensureDay()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
+	"D119 «Skip»: с любого шага — пройдено и одно напоминание о Судной ночи; при шаге 0 сервер всё равно отвечает; продал монстра — снова полоса",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideService = require(Server.Services.GuideService)
+		local data = DataService.GetData(A)
+		local function sent(): any
+			return lastSent(A, Remotes.Names.GuideChanged)
+		end
+		local function answers(): number
+			local count = 0
+			for _, event in A.Sent do
+				count += if event.name == Remotes.Names.GuideChanged then 1 else 0
+			end
+			return count
+		end
+		local ok, err = pcall(function()
+			for step = 1, 6 do
+				GuideService.Set(A, step)
+				A:ClearSent()
+				GuideService.Handlers.Skip(A)
+				local last = sent()
+				check(
+					data.guide.step == 0 and A:GetAttribute("GuideStep") == 0,
+					("«Skip» на шаге %d не сработал"):format(step)
+				)
+				check(
+					answers() == 1 and last.note.key == "Guide.Skipped" and last.note.args[1] >= 1,
+					("«Skip» на шаге %d: не одно напоминание"):format(step)
+				)
+			end
+			A:ClearSent()
+			GuideService.Handlers.Skip(A)
+			check(answers() == 1 and sent() == nil, "на «Skip» при шаге 0 нет ответа")
+
+			carry(ctx, A, TEST_ITEM)
+			GuideService.Set(A, 3)
+			ItemRegistry.Discard(ItemRegistry.GetCarriedBy(A) :: string, "тест")
+			check(data.guide.step == 1 and sent().step == "Strip", "монстр пропал — не шаг 1")
+		end)
+		GuideService.Set(A, 0)
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
+	"D120 вход: первый раз — на спавне, потом — в своём музее, на полу, лицом в зал и на свободном месте; из пушки не переносит",
+	function(A, B, ctx)
+		ensureDay()
+		local ArrivalService = require(Server.Services.ArrivalService)
+		local S = TestPlayer.new("Тест_вход")
+		S.UserId = A.UserId + 7500
+		ctx.track(S)
+		local before = S.Character.PrimaryPart.Position
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		check(
+			DataService.Visits(S) == 1
+				and S:GetAttribute("Arrived") == true
+				and S:GetAttribute("ArriveAt") == nil
+				and (S.Character.PrimaryPart.Position - before).Magnitude < 3,
+			"первый вход: игрока перенесло"
+		)
+		local ok, err = pcall(function()
+			for _, player in { A, B } do
+				player:MoveTo(MapLayout.Spawn.position + Vector3.new(0, 3, 0))
+				check(ArrivalService.ToMuseum(player), "не перенесло в музей")
+				local plot = plotOf(player)
+				local root = player.Character.PrimaryPart :: BasePart
+				local humanoid = player.Character:FindFirstChildOfClass("Humanoid") :: Humanoid
+				local spot = ArrivalService.Spot(plot, root, humanoid)
+				check((root.Position - spot.Position).Magnitude < 1, "стоит не на своём месте")
+				check(player:GetAttribute("ArriveAt") == spot, "клиенту не ушло место")
+				check(MuseumSpace.Inside(plot, root.Position), "место — не в музее")
+				check(
+					spot.LookVector:Dot(plot.floorOrigin:VectorToWorldSpace(Vector3.zAxis)) > 0.99,
+					"смотрит не в зал"
+				)
+				local params = OverlapParams.new()
+				params.FilterDescendantsInstances = { player.Character }
+				params.RespectCanCollide = true
+				local body = spot * CFrame.new(0, 0.6, 0) -- выше пола
+				local touching = workspace:GetPartBoundsInBox(body, Vector3.new(4, 4.5, 4), params)
+				check(
+					#touching == 0,
+					"место занято: " .. (if touching[1] then touching[1]:GetFullName() else "")
+				)
+			end
+			onPad(A)
+			check(ThrowService.InCannon(A), "не сел в пушку")
+			check(not ArrivalService.ToMuseum(A), "перенесло из пушки")
 		end)
 		throwCleanup()
 		if not ok then

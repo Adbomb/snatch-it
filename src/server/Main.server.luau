@@ -2,6 +2,10 @@
 -- Вход и выход игрока — Services/PlayerSession. На тестовом сервере владельца (Util/OwnerTest) играет только
 -- владелец, профиль — в памяти (ничего не сохраняется). Зависит от всех Services.
 
+-- Пока карты нет, персонажи не появляются: без точки спавна Roblox ставит их в (0, 5, 0) — у жёлтой полосы, и пушка
+-- сразу сажает игрока. Строка — до require: они занимают секунды. Включается после постройки карты.
+game:GetService("Players").CharacterAutoLoads = false
+
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -90,8 +94,12 @@ for _, spawn in workspace:GetDescendants() do
 		end
 	end
 end
--- Меши музеев и гантелей из Blender (ждёт загрузку один раз) — после карты и точки появления: игрок,
--- вошедший во время загрузки, появляется уже на площади.
+-- Точка спавна готова: вошедшие раньше появляются на ней сейчас, остальных и возрождение ведёт Roblox.
+Players.CharacterAutoLoads = true
+for _, player in Players:GetPlayers() do
+	task.spawn(player.LoadCharacterAsync, player)
+end
+-- Меши музеев и гантелей из Blender (ждёт загрузку один раз) — после карты: игроки её не ждут.
 mark("карта")
 MeshBuilder.Preload()
 mark("меши музеев")
@@ -172,6 +180,11 @@ local function join(player: Player)
 	-- пишется; каждый запуск Play — заново. Атрибут ставит проверка и снимает после себя
 	if RunService:IsStudio() and GameConfig.DevMode and workspace:GetAttribute("DevProfile") == "New" then
 		PlayerSession.Join(player, { mock = true })
+		return
+	end
+	-- DevProfile = "Back" — вход уже игравшим (D120): тоже профиль в памяти, обучение пройдено
+	if RunService:IsStudio() and GameConfig.DevMode and workspace:GetAttribute("DevProfile") == "Back" then
+		PlayerSession.Join(player, { mock = true, veteran = true })
 		return
 	end
 	PlayerSession.Join(player)
