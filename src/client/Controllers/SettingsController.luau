@@ -51,12 +51,12 @@ local ROWS = {
 	{
 		key = "LessFlashes",
 		title = "Fewer flashes",
-		hint = "Soft glow instead of flashes when you catch",
+		hint = "Soft glow instead of flashes",
 	},
 	{
 		key = "LessShake",
 		title = "Less shaking",
-		hint = "The camera barely shakes when you catch",
+		hint = "The camera barely shakes",
 	},
 }
 

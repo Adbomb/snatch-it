@@ -3,7 +3,7 @@
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
 -- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
 -- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, PenRules, Items, Rarities, GameConfig, UIKit,
--- UITokens, World/CaptureVfx, CreatureController, Util/SoundBus.
+-- UITokens, UI/HudLayout, World/CaptureVfx, CreatureController, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +19,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local CaptureVfx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CaptureVfx"))
+local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 local CreatureController = require(script.Parent:WaitForChild("CreatureController"))
 local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
@@ -120,13 +121,18 @@ local function addTitle(adornee: BasePart, def: Items.ItemDef): Instance
 	return billboard
 end
 
--- Баннер на экране владельца: название и редкость.
+-- Баннер на экране владельца: название и редкость. Стоит под строкой цели и первым уведомлением («Pedestal 3: … instead
+-- of …» приходит вместе с ним) — на телефоне они ложились друг на друга.
 local function addBanner(def: Items.ItemDef): Instance
 	local cfg = UITokens.Layout.PresentationBanner
+	local under = HudLayout.Under(UITokens.LevelBanner.Top)
+		+ UITokens.Layout.Toasts.itemHeight
+		+ UITokens.Spacing.Medium
+	local top = math.max(cfg.position.Y.Scale * HudLayout.LayerHeight(gui), under)
 	local panel, body = UIKit.Panel({
 		parent = gui,
 		anchorPoint = Vector2.new(0.5, 0),
-		position = cfg.position,
+		position = UDim2.new(cfg.position.X.Scale, 0, 0, top),
 		size = cfg.size,
 	})
 	UIKit.Constrain(panel, { minSize = cfg.minSize, maxSize = cfg.maxSize })
