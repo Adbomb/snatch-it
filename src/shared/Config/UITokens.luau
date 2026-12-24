@@ -412,14 +412,16 @@ UITokens.ToCannon = {
 }
 
 -- Панель действий тестового режима владельца (Controllers/OwnerTestController): правее столбика меню, видна только
--- владельцу в DEV-месте. id — действие для сервера (Services/OwnerTestService).
+-- владельцу в DEV-месте. id — действие для сервера (Services/OwnerTestService); close — после нажатия панель
+-- закрывается: дальше смотрят на мир. На телефоне 667 × 375 (масштаб 0.85) кнопка — 136 × 41 px, панель — 435 × 150 px:
+-- между кнопками Roblox и «To Cannon», левее «Удара» (scripts/lune/check_hud.luau).
 UITokens.OwnerTest = {
-	Button = Vector2.new(170, 40), -- px при масштабе 1 (масштаб HUD)
+	Button = Vector2.new(160, 48), -- px при масштабе 1 (масштаб HUD)
 	Text = 16,
 	Gap = 6,
 	Pad = 10,
 	Left = 10, -- px от столбика меню
-	Columns = 2,
+	Columns = 3,
 	Actions = {
 		Normal = { { id = "Test", text = "To Test Server", theme = "teal" } },
 		Test = {
@@ -428,6 +430,9 @@ UITokens.OwnerTest = {
 			{ id = "Win", text = "Win", theme = "green" },
 			{ id = "Day", text = "Day", theme = "orange" },
 			{ id = "Night", text = "Night", theme = "purple" },
+			{ id = "Raid", text = "Raid", theme = "red", close = true },
+			{ id = "Fill", text = "Fill museums", theme = "teal", close = true },
+			{ id = "Tutorial", text = "Tutorial", theme = "yellow", close = true },
 			{ id = "Exit", text = "Exit", theme = "gray" },
 		},
 	},

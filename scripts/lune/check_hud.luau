@@ -4,7 +4,9 @@
 -- между кнопками Roblox и монетами, кнопки на касании не мельче MIN_BUTTON px, таймер не заходит на кнопку прыжка,
 -- ноша (слот, название и «Бросить») помещается между монетами и таймером (на самом узком телефоне — без слота),
 -- «Удар» над прыжком не выходит за экран; «To Cannon» (D116) не заходит на монеты, таймер, прыжок и меню, на касании —
--- не ниже 52 px и на 52 px выше края. Размеры блоков с текстом (монеты, таймер) — с запасом (NOMINAL). Запуск:
+-- не ниже 52 px и на 52 px выше края; открытая панель действий владельца (UITokens.OwnerTest, набор Test) правее меню,
+-- помещается между кнопками Roblox и «To Cannon», не заходит на таймер, прыжок и «Удар», её кнопки на касании — не
+-- мельче MIN_BUTTON px. Размеры блоков с текстом (монеты, таймер) — с запасом (NOMINAL). Запуск:
 --   lune run scripts/lune/check_hud.luau
 
 local process = require("@lune/process")
@@ -199,6 +201,66 @@ for _, screen in SCREENS do
 		)
 	)
 	table.insert(notes, ("к пушке %.0f–%.0f, %.0f px от низа, ×%.2f"):format(b0, b1, low, bs))
+
+	-- панель действий владельца: ставит её Controllers/OwnerTestController — по центру, но в полосе между кнопками
+	-- Roblox и «To Cannon» (y — от верха экрана)
+	local O = UITokens.OwnerTest
+	local actions = #O.Actions.Test
+	local columns = math.min(O.Columns, actions)
+	local rows = math.ceil(actions / columns)
+	local panelWidth = (columns * O.Button.X + (columns - 1) * O.Gap + 2 * O.Pad) * scale
+	local panelHeight = (rows * O.Button.Y + (rows - 1) * O.Gap + 2 * O.Pad) * scale
+	local p0 = UITokens.MenuHud.Margin + UITokens.MenuHud.Button.X * scale + O.Left
+	local p1 = p0 + panelWidth
+	local panelTop = math.max(math.min(h / 2 - panelHeight / 2, h - high - panelHeight), TOPBAR)
+	local panelLow = panelTop + panelHeight
+	check(
+		p0 >= menuRight and p1 <= w,
+		("%s: панель владельца по ширине %.0f–%.0f"):format(name, p0, p1)
+	)
+	check(
+		panelLow <= h - high + 0.5,
+		("%s: панель владельца заходит на «To Cannon» (%.0f > %.0f)"):format(
+			name,
+			panelLow,
+			h - high
+		)
+	)
+	check(
+		p1 <= w - right or panelLow <= h - clockTop,
+		("%s: панель владельца заходит на таймер (%.0f > %.0f)"):format(
+			name,
+			panelLow,
+			h - clockTop
+		)
+	)
+	check(
+		not touch or O.Button.Y * scale >= MIN_BUTTON,
+		("%s: кнопка панели владельца %.0f px"):format(name, O.Button.Y * scale)
+	)
+	if jump then
+		check(
+			p1 <= w - jump.Left or panelLow <= h - jump.Top,
+			("%s: панель владельца заходит на прыжок (%.0f, низ %.0f)"):format(
+				name,
+				p1,
+				panelLow
+			)
+		)
+		-- «Удар» (только Судная ночь); на экране ниже TINY рядом с ним панель не помещается — её закрывает «Тест»
+		local P = UITokens.Pvp
+		local ps = math.max(scale, P.MinTouch / P.Button.Y)
+		local hitLeft, hitTop = w - P.Right - P.Button.X * ps, h - jump.Top - P.JumpGap - P.Button.Y * ps
+		check(
+			h < TINY or p1 <= hitLeft or panelLow <= hitTop,
+			("%s: панель владельца заходит на «Удар» (%.0f > %.0f)"):format(
+				name,
+				p1,
+				hitLeft
+			)
+		)
+	end
+	table.insert(notes, ("владелец %.0f–%.0f × %.0f–%.0f"):format(p0, p1, panelTop, panelLow))
 	print(("  %-28s %4d × %-4d масштаб %.2f · %s"):format(name, w, h, scale, table.concat(notes, " · ")))
 end
 

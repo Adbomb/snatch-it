@@ -431,17 +431,34 @@ local function sideOf(origin: CFrame, at: Vector3): number
 	return if x > COURT_X then 1 elseif x < -COURT_X then -1 else 0
 end
 
+-- Экспонаты музея и монстры для показа на его постаментах (папка MuseumFill, Util/DevRoof: место — атрибут ShowSlot) —
+-- для камеры это одно и то же. Крышу и тумбу показа ведёт fadeRoof.
+local function exhibitsOf(plot: Instance): { Instance }
+	local exhibits, show = plot:FindFirstChild("Exhibits"), plot:FindFirstChild("MuseumFill")
+	local list = if exhibits then exhibits:GetChildren() else {}
+	for _, ex in if show then show:GetChildren() else {} do
+		if ex:GetAttribute("ShowSlot") then
+			table.insert(list, ex)
+		end
+	end
+	return list
+end
+
+local function slotOf(ex: Instance): number?
+	local slot = ex:GetAttribute("Slot") or ex:GetAttribute("ShowSlot")
+	return if type(slot) == "number" then slot else nil
+end
+
 -- Отрезки от камеры к ближайшим экспонатам в той же части музея, что и персонаж (в кадре, не дальше ExhibitRadius).
 local function exhibitSegments(plot: Model, camera: Camera, root: BasePart, far: Vector3, segments: { Segment })
 	local origin = plot:GetAttribute("FloorOrigin")
-	local exhibits = plot:FindFirstChild("Exhibits")
-	if typeof(origin) ~= "CFrame" or not exhibits then
+	if typeof(origin) ~= "CFrame" then
 		return
 	end
 	local side = sideOf(origin, root.Position)
 	local near: { { part: BasePart, dist: number } } = {}
-	for _, ex in exhibits:GetChildren() do
-		if ex:IsA("BasePart") and type(ex:GetAttribute("Slot")) == "number" then
+	for _, ex in exhibitsOf(plot) do
+		if ex:IsA("BasePart") and slotOf(ex) then
 			local dist = (ex.Position - root.Position).Magnitude
 			if dist <= T.ExhibitRadius and sideOf(origin, ex.Position) == side then
 				local _, visible = camera:WorldToViewportPoint(ex.Position)
@@ -457,7 +474,7 @@ local function exhibitSegments(plot: Model, camera: Camera, root: BasePart, far:
 	for i = 1, math.min(#near, T.ExhibitMax) do
 		-- один толстый отрезок к середине экспоната (по высоте — от центра до верхней трети)
 		local ex = near[i].part
-		local slot = ex:GetAttribute("Slot") :: number
+		local slot = slotOf(ex) :: number
 		local mid = ex.Position + Vector3.new(0, ex.Size.Y * 0.2, 0)
 		table.insert(segments, { a = far, b = mid, slot = slot, pad = ex.Size.Y * 0.2 })
 	end
@@ -504,9 +521,8 @@ local function fadeBlockingExhibits(
 	otherSide: number?,
 	want: { [BasePart]: boolean }
 )
-	local exhibits = plot:FindFirstChild("Exhibits")
 	local origin = plot:GetAttribute("FloorOrigin")
-	for _, ex in if exhibits then exhibits:GetChildren() else {} do
+	for _, ex in exhibitsOf(plot) do
 		if not ex:IsA("BasePart") then
 			continue
 		end
@@ -706,13 +722,11 @@ local function clampStep(dt: number)
 		return
 	end
 	local tops: { [number]: number } = {} -- верх экспоната на месте
-	local exhibits = plot:FindFirstChild("Exhibits")
-	for _, ex in if exhibits then exhibits:GetChildren() else {} do
+	for _, ex in exhibitsOf(plot) do
 		if ex:IsA("BasePart") then
 			local info = exhibitTop[ex]
 			if not info then
-				local slot = ex:GetAttribute("Slot")
-				info = { slot = if type(slot) == "number" then slot else -1, top = ex.Position.Y + ex.Size.Y / 2 }
+				info = { slot = slotOf(ex) or -1, top = ex.Position.Y + ex.Size.Y / 2 }
 				exhibitTop[ex] = info
 			end
 			tops[info.slot] = math.max(tops[info.slot] or -math.huge, info.top)

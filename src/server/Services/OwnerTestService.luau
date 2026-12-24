@@ -9,12 +9,19 @@
 -- GameConfig.OwnerTest, профиль, сила и числа боя не меняются); /fight N — с боссом зоны N (1…10, решение владельца
 -- 2026-11-24: для проверки боссов 5–9), без числа и кнопкой — с боссом OwnerTest.Zone (дракон); Win — HP босса 1 и
 -- боец на место WinAt (следующий удар — победа); Day и Night — переход к фазе (бой ночью не начинается);
--- Exit — на обычный сервер.
+-- Exit — на обычный сервер. Приёмка музея ×3 (владелец 2026-12-24), только кнопками:
+--   Fill — «Fill museums»: свой музей — 10-й уровень и настоящие монстры на всех свободных местах (Util/OwnerTestProfile),
+--     музеи без хозяина — показ MuseumFill (Util/DevRoof). Повтор ничего не добавляет;
+--   Raid — за RaidLead секунд до подготовки к Судной ночи; профиль не трогает;
+--   Tutorial — профиль новичка и мини-обучение с шага 1, игрок — на точку появления; ночью и в подготовку наступает
+--     день (иначе шаги закрыты). В бою и в полёте — отказ.
+-- Fill и Tutorial пишут в профиль, поэтому, кроме вида сервера, требуют профиль в памяти (OwnerTestProfile.Is): с
+-- настоящим — отказ. Пока одно из них идёт, второе ждёт (busy).
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
 -- что-либо ещё не попадает в сохранения. Владельцу ставится атрибут игрока OwnerTest = "Normal" | "Test" — по нему
 -- клиент показывает кнопку (сам атрибут прав не даёт).
--- Зависит от Util/OwnerTest, BattleService, BossLootService, BossService, TimeService, GameConfig, Shared/Remotes,
--- Util/Notify, Util/Log.
+-- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/DevRoof, BattleService, BossLootService, BossService, DataService, MoveGuard,
+-- ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime, Shared/Remotes, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,20 +29,28 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local TeleportService = game:GetService("TeleportService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
 local BattleService = require(Server.Services.BattleService)
 local BossLootService = require(Server.Services.BossLootService)
 local BossService = require(Server.Services.BossService)
+local DataService = require(Server.Services.DataService)
+local MoveGuard = require(Server.Services.MoveGuard)
+local ThrowService = require(Server.Services.ThrowService)
 local TimeService = require(Server.Services.TimeService)
+local DevRoof = require(Server.Util.DevRoof)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local OwnerTest = require(Server.Util.OwnerTest)
+local OwnerTestProfile = require(Server.Util.OwnerTestProfile)
+local MapLayout = require(Server.World.MapLayout)
 
 local OwnerTestService = {}
 
 local lastAction: { [Player]: number } = {}
 local teleporting: { [Player]: boolean } = {}
+local busy: { [Player]: boolean } = {} -- идёт Fill или Tutorial: они меняют профиль и длятся дольше паузы
 
 local HELP =
 	"Тест: кнопка «Тест» или чат — /goto, /fight, /fight 1…10, /win, /day, /night, /exit"
@@ -155,6 +170,93 @@ local function win(player: Player)
 	Notify.Send(player, "У босса 1 HP — следующий удар побеждает", "Go")
 end
 
+-- Действие, которое пишет в профиль: только в профиль в памяти и по одному. Ошибка внутри не оставляет busy.
+local function withProfile(player: Player, action: (Player) -> ())
+	if busy[player] then
+		Notify.Send(player, "Подождите: прошлое действие ещё идёт", "Stop")
+		return
+	end
+	if not DataService.GetData(player) then
+		Notify.Send(player, "Профиль ещё загружается", "Stop")
+		return
+	end
+	if not OwnerTestProfile.Is(player) then
+		Notify.Send(player, "Отказ: профиль настоящий, тест его не меняет", "Stop")
+		return
+	end
+	busy[player] = true
+	local ok, err = pcall(action, player)
+	busy[player] = nil
+	if not ok then
+		Log.Warn("OwnerTestService", "действие не выполнено: " .. tostring(err))
+		Notify.Send(
+			player,
+			"Не получилось, подробности в журнале сервера",
+			"Stop"
+		)
+	end
+end
+
+-- «Fill museums»: свой музей — настоящими монстрами, музеи без хозяина — показом.
+local function fillMuseums(player: Player)
+	Notify.Send(player, "Заполняю музеи…", "Info")
+	local own = OwnerTestProfile.Fill(player)
+	if not own then
+		Notify.Send(player, "Профиль или участок не готов", "Stop")
+		return
+	end
+	local shown = DevRoof.FillFree()
+	Notify.Send(
+		player,
+		("Готово: у вас новых монстров %d, музеев с показом заполнено %d"):format(
+			own,
+			shown
+		),
+		"Go"
+	)
+end
+
+-- «Raid»: до подготовки к Судной ночи — RaidLead секунд.
+local function raid(player: Player)
+	local lead = GameConfig.OwnerTest.RaidLead
+	local state = TimeService.SkipTo("Preparation", lead)
+	Notify.Send(
+		player,
+		if state
+			then ("Подготовка к Судной ночи — через %d с"):format(lead)
+			else "Не получилось",
+		"Info"
+	)
+end
+
+-- «Tutorial»: игрок — новичок с пустым профилем в памяти, мини-обучение — с шага 1.
+local function tutorial(player: Player)
+	if BattleService.Handlers.FightOf(player) then
+		Notify.Send(player, "Идёт бой: «Победа» завершит его", "Stop")
+		return
+	end
+	if ThrowService.Flying(player) or ThrowService.Veiled(player) then
+		Notify.Send(player, "Дождитесь конца броска", "Stop")
+		return
+	end
+	ThrowService.Cancel(player) -- сидит в пушке или ждёт возврата к музею после броска
+	if not OwnerTestProfile.Restart(player) then
+		Notify.Send(player, "Профиль или участок не готов", "Stop")
+		return
+	end
+	-- ночью закрыта трасса, в подготовку — экспонаты: шаги обучения не пройти, поэтому наступает день
+	if GameTime.IsNight(TimeService.Current().phase) or GameTime.ExhibitLock(GameTime.Now()) then
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+	end
+	-- из перестроенного музея — туда, где появляется новичок, лицом к полосе (Spawn, World/WorldBuilder)
+	MoveGuard.Teleport(player, CFrame.new(MapLayout.Spawn.position + Vector3.new(0, 3, 0)))
+	Notify.Send(
+		player,
+		"Обучение — с первого шага, профиль как у новичка",
+		"Go"
+	)
+end
+
 -- Действие владельца на сервере вида kind; zone — номер босса для Fight (/fight N, уже проверен). Чужой игрок,
 -- неизвестное действие, слишком частое или не для этого вида сервера — ничего не происходит.
 local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: number?)
@@ -185,6 +287,12 @@ local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: n
 	elseif action == "Day" or action == "Night" then
 		local state = TimeService.SkipTo(action :: any, 0)
 		Notify.Send(player, if state then "Фаза: " .. state.phase else "Не получилось", "Info")
+	elseif action == "Fill" then
+		withProfile(player, fillMuseums)
+	elseif action == "Raid" then
+		raid(player)
+	elseif action == "Tutorial" then
+		withProfile(player, tutorial)
 	elseif action == "Exit" then
 		Notify.Send(player, "Перенос на обычный сервер…", "Info")
 		teleport(player, false)
@@ -255,7 +363,7 @@ function OwnerTestService.Welcome(player: Player)
 	)
 	Notify.Send(
 		player,
-		"Кнопка «Тест» слева: к дракону, бой, победа, день и ночь",
+		"Кнопка «Тест» слева: дракон, бой, день и ночь, музеи, Судная ночь, обучение",
 		"Info"
 	)
 end
@@ -273,6 +381,7 @@ function OwnerTestService.Init()
 	Players.PlayerRemoving:Connect(function(player)
 		lastAction[player] = nil
 		teleporting[player] = nil
+		busy[player] = nil
 	end)
 	TeleportService.TeleportInitFailed:Connect(function(player: Player, result, message: string)
 		teleporting[player] = nil
@@ -290,6 +399,13 @@ OwnerTestService.Handlers = {
 	StartFight = startFight,
 	GoTo = goTo,
 	Win = win,
+	Fill = function(player: Player)
+		withProfile(player, fillMuseums)
+	end,
+	Raid = raid,
+	Tutorial = function(player: Player)
+		withProfile(player, tutorial)
+	end,
 	ZoneArg = zoneArg,
 }
 

@@ -195,6 +195,7 @@ function DevTools.Init()
 	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
 	-- "MuseumFill <участки… | all> [off]" (все места музея живыми монстрами для показа — замер D114) |
+	-- "OwnerTest <userId> Fill|Raid|Tutorial" (обработчики кнопок тестового сервера владельца; профиль — только в памяти) |
 	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
 	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
@@ -671,6 +672,35 @@ function DevTools.Init()
 					return "только Studio"
 				end
 				return require(ServerScriptService.Server.Util.DevRoof).Fill(words)
+			elseif command == "OwnerTest" then
+				-- проверка кнопок тестового сервера в Play (только Studio): тот же обработчик, что у кнопки, — владелец места,
+				-- пауза между действиями и предохранитель «профиль в памяти» проверяются там; ответ игроку — уведомлением
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local action = words[3] or ""
+				if not target or not table.find({ "Fill", "Raid", "Tutorial" }, action) then
+					return "OwnerTest <userId> Fill | Raid | Tutorial"
+				end
+				if not require(ServerScriptService.Server.Util.OwnerTest).IsOwner(target) then
+					return "не владелец места"
+				end
+				local OwnerTestProfile = require(ServerScriptService.Server.Util.OwnerTestProfile)
+				require(ServerScriptService.Server.Services.OwnerTestService).Handlers.Run(target, action, "Test")
+				local GameTime = require(ReplicatedStorage.Shared.GameTime)
+				local data = DataService.GetData(target)
+				local now = TimeService.Current()
+				return ("профиль %s, музей ур. %d, предметов %d, обучение — шаг %s; %s, ещё %d с"):format(
+					if OwnerTestProfile.Is(target)
+						then "в памяти"
+						else "НАСТОЯЩИЙ (не менялся)",
+					data and data.museumLevel or 0,
+					DataService.CountItems(target),
+					tostring(data and data.guide and data.guide.step),
+					now.phase,
+					math.ceil(now.endsAt - GameTime.Now())
+				)
 			elseif command == "RoofShow" then
 				-- крыша D112 (только Studio): «RoofShow <участок> [биом босса] [4 вида | -]», «RoofShow <участок> off»
 				if not RunService:IsStudio() then

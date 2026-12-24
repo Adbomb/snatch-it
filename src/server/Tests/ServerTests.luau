@@ -10648,6 +10648,391 @@ test(
 	end
 )
 
+-- ── Кнопки тестового сервера владельца «Fill museums», «Raid», «Tutorial» (владелец 2026-12-24) ──────────────────
+-- Имена — не с «Тестовый режим»: те тесты относятся к старому циклу и не идут (OLD_LOOP).
+
+-- Уборка: показ во всех музеях и общее время.
+local function ownerButtonsCleanup()
+	require(Server.Util.DevRoof).Fill({ "MuseumFill", "all", "off" })
+	TimeService.ResetClock()
+end
+
+test(
+	"Кнопки владельца: не владелец, другой вид сервера и настоящий профиль — ничего не происходит",
+	function(A, B)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		local OwnerTestProfile = require(Server.Util.OwnerTestProfile) :: any
+		local OwnerTest = require(Server.Util.OwnerTest) :: any
+		local run = OwnerTestService.Handlers.Run
+		local ACTIONS = { "Fill", "Raid", "Tutorial" }
+		ensureDay()
+		local function state(player: any): string
+			local data = DataService.GetData(player)
+			return ("ур. %d, предметов %d, шаг %s, часы %s"):format(
+				data.museumLevel,
+				DataService.CountItems(player),
+				tostring(data.guide and data.guide.step),
+				tostring(ReplicatedStorage:GetAttribute("TimeAnchorGame"))
+			)
+		end
+		local beforeA, beforeB = state(A), state(B)
+		A:ClearSent()
+		B:ClearSent()
+		for _, action in ACTIONS do
+			run(A, action, "Test") -- тестовый игрок — не владелец места
+		end
+		check(
+			state(A) == beforeA and #A:Notices() == 0,
+			"не владелец: что-то произошло — " .. state(A)
+		)
+
+		local isOwner, isMemory = OwnerTest.IsOwner, OwnerTestProfile.Is
+		local ok, err = pcall(function()
+			OwnerTest.IsOwner = function(player)
+				return player == A or player == B
+			end
+			for _, action in ACTIONS do
+				run(A, action, "Normal")
+				run(B, action, "Off")
+				task.wait(GameConfig.OwnerTest.CommandCooldown + 0.1) -- пауза между действиями — не причина отказа
+			end
+			check(state(A) == beforeA and #A:Notices() == 0, "вид Normal: " .. state(A))
+			check(state(B) == beforeB and #B:Notices() == 0, "вид Off: " .. state(B))
+
+			-- предохранитель: профиль не в памяти — отказ с уведомлением, профиль прежний
+			OwnerTestProfile.Is = function()
+				return false
+			end
+			for _, action in { "Fill", "Tutorial" } do
+				A:ClearSent()
+				OwnerTestService.Handlers[action](A)
+				check(state(A) == beforeA, action .. " изменил настоящий профиль: " .. state(A))
+				check(
+					A:WasNotified("профиль настоящий"),
+					action .. ": нет уведомления об отказе"
+				)
+			end
+		end)
+		OwnerTest.IsOwner, OwnerTestProfile.Is = isOwner, isMemory
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+
+		local inMemory = OwnerTestProfile.InMemory
+		check(inMemory({ is_mock = true }, "Access"), "ProfileStore.Mock — профиль в памяти")
+		check(
+			inMemory({ is_mock = false }, "NoAccess") and inMemory({ is_mock = false }, "NoInternet"),
+			"без доступа к DataStore профиль — в памяти"
+		)
+		check(
+			not inMemory({ is_mock = false }, "Access")
+				and not inMemory({ is_mock = false }, "NotReady")
+				and not inMemory(nil, "NoAccess"),
+			"настоящий, неизвестный или незагруженный профиль принят за профиль в памяти"
+		)
+		check(OwnerTestProfile.Is(A), "профиль тестового игрока — не в памяти")
+	end
+)
+
+test(
+	"Кнопки владельца: Fill museums — все 20 мест и крыша настоящими, ур. 10, на месте 21 Легендарный; у соседей показ; повтор ничего не меняет",
+	function(A, B, ctx)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		local MUSEUM_SLOTS = 20
+		ownerButtonsCleanup() -- показ, оставленный до прогона, не мешает
+		ensureDay()
+		local own = displayOwn(ctx, A, 3, TEST_ITEM, "Rare") -- занятое место не трогается
+		local ok, err = pcall(function()
+			-- два нажатия подряд: второе ждёт, пока идёт первое
+			local done = false
+			A:ClearSent()
+			task.spawn(function()
+				OwnerTestService.Handlers.Fill(A)
+				done = true
+			end)
+			OwnerTestService.Handlers.Fill(A)
+			check(
+				A:WasNotified("прошлое действие ещё идёт"),
+				"второе нажатие не отказано"
+			)
+			check(
+				waitUntil(function()
+					return done
+				end, 60),
+				"Fill не закончился за 60 с"
+			)
+
+			local data, plot = DataService.GetData(A), plotOf(A)
+			check(data.museumLevel == 10 and plot.level == 10, "уровень музея " .. data.museumLevel)
+			local bySlot: { [number]: string } = {}
+			local function survey(): number
+				table.clear(bySlot)
+				local found = 0
+				for uid, record in data.items do
+					local slot = record.slot
+					check(
+						record.place == "slot" and bySlot[slot] == nil,
+						"запись не на месте или место занято дважды: "
+							.. tostring(slot)
+					)
+					bySlot[slot] = uid
+					found += 1
+					local entry = ItemRegistry.Get(uid)
+					check(
+						entry and entry.state == "Displayed" and entry.slot == slot and entry.owner == A.UserId,
+						("место %d: запись и реестр разошлись"):format(slot)
+					)
+					check(
+						ItemRegistry.RarityOf(entry) == record.rarity,
+						"редкость в реестре другая"
+					)
+					check(countUid(uid) == 1, ("место %d: деталей с uid не одна"):format(slot))
+					check(
+						RoofSlots.Allowed(record.id, record.rarity, slot),
+						("%s (%s) не для места %d"):format(record.id, record.rarity, slot)
+					)
+					check(Items[record.id].noDrop ~= true, record.id .. " ещё не выпадает")
+					check(
+						MuseumService.Holder(plot, slot):GetAttribute("Occupied") == true,
+						("место %d не помечено занятым"):format(slot)
+					)
+				end
+				return found
+			end
+			local all = MUSEUM_SLOTS + RoofSlots.Count
+			local total = survey()
+			check(total == all, ("экспонатов %d, а мест %d"):format(total, all))
+			check(bySlot[3] == own, "занятое место 3 заменено")
+			for index = 1, RoofSlots.Count do
+				local slot = RoofSlots.Slot(index)
+				check(
+					data.items[bySlot[slot]].rarity == "Legendary",
+					("место крыши %d — не Легендарный"):format(slot)
+				)
+			end
+			check((A:GetAttribute("Income") or 0) > 0, "доход не пересчитан")
+			check(A:GetAttribute("MuseumLevel") == 10, "клиент не узнал уровень музея")
+
+			-- участки без хозяина — показ; чужой музей не тронут
+			local shows: { [any]: Instance } = {}
+			for index, other in PlotService.GetPlots() do
+				local show = other.model:FindFirstChild("MuseumFill")
+				check(
+					(show ~= nil) == (other.owner == nil),
+					("участок %d: показ %s, хозяин %s"):format(
+						index,
+						tostring(show),
+						tostring(other.owner)
+					)
+				)
+				if show then
+					shows[other] = show
+					local tagged = 0
+					for _, part in CollectionService:GetTagged("RoofShow") do
+						if part:IsDescendantOf(show) then
+							tagged += 1
+						end
+					end
+					check(
+						tagged == RoofSlots.Count,
+						("участок %d: монстров крыши с тегом RoofShow %d"):format(
+							index,
+							tagged
+						)
+					)
+				end
+			end
+			check(DataService.CountItems(B) == 0, "у соседа появились предметы")
+
+			-- повтор
+			local before = table.clone(bySlot)
+			OwnerTestService.Handlers.Fill(A)
+			check(survey() == all, "повтор изменил число экспонатов")
+			for slot, uid in before do
+				check(
+					bySlot[slot] == uid,
+					("повтор заменил экспонат на месте %d"):format(slot)
+				)
+			end
+			for other, show in shows do
+				check(
+					other.model:FindFirstChild("MuseumFill") == show and show.Parent == other.model,
+					"повтор пересобрал показ"
+				)
+			end
+			local filled = 0
+			for _ in shows do
+				filled += 1
+			end
+			ctx.note(("своих экспонатов %d, музеев с показом %d"):format(total, filled))
+		end)
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+		for index, plot in PlotService.GetPlots() do
+			check(
+				plot.model:FindFirstChild("MuseumFill") == nil,
+				("участок %d: показ не убран"):format(index)
+			)
+		end
+	end
+)
+
+test(
+	"Кнопки владельца: Fill museums под замком экспонатов — все места, место 21 на крыше; замок снят — на своём месте набора",
+	function(A)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		ensureDay()
+		local ok, err = pcall(function()
+			TimeService.SkipTo("Preparation", -2)
+			task.wait(0.3)
+			check(GameTime.ExhibitLock(GameTime.Now()) ~= nil, "замка экспонатов нет")
+			OwnerTestService.Handlers.Fill(A)
+			check(
+				DataService.CountItems(A) == 20 + RoofSlots.Count,
+				"экспонатов " .. DataService.CountItems(A)
+			)
+			local slot = RoofSlots.Slot(1)
+			local uid = ItemRegistry.GetSlotItem(A.UserId, slot)
+			local entry = uid and ItemRegistry.Get(uid)
+			local part = entry and entry.part
+			check(part, "на месте 21 никого")
+			check(part:GetAttribute("AtPlinth") == nil, "под замком Легендарный на тумбе")
+			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+			check(
+				waitUntil(function()
+					return (part:GetAttribute("AtPlinth") == true) == RoofSlots.AtPlinth(slot, false)
+				end, 5),
+				"замок снят, а Легендарный не на своём месте"
+			)
+		end)
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"Кнопки владельца: Raid — день, до подготовки к Судной ночи RaidLead секунд; повтор — снова столько же; подготовка наступает",
+	function(A)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		local lead = GameConfig.OwnerTest.RaidLead
+		ensureDay()
+		local ok, err = pcall(function()
+			for press = 1, 2 do
+				A:ClearSent()
+				OwnerTestService.Handlers.Raid(A)
+				local state = TimeService.Current()
+				local left = state.endsAt - GameTime.Now()
+				check(state.phase == "Day", ("нажатие %d: фаза %s"):format(press, state.phase))
+				check(
+					left <= lead and left > lead - 1,
+					("нажатие %d: до конца дня %.1f с"):format(press, left)
+				)
+				check(
+					GameTime.At(state.endsAt + 1e-3).phase == "Preparation",
+					"после этого дня — не подготовка"
+				)
+				check(
+					GameTime.ExhibitLock(GameTime.Now()) == nil,
+					"экспонаты закрыты уже до подготовки"
+				)
+				check(#A:Notices() >= 1, "нет уведомления")
+				if press == 1 then
+					task.wait(1.5)
+				end
+			end
+			check(
+				waitUntil(function()
+					return TimeService.Current().phase == "Preparation"
+				end, lead + 2),
+				"подготовка не наступила"
+			)
+		end)
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"Кнопки владельца: Tutorial — шаг 1 и профиль новичка в той же сессии; музей и руки пусты, доход шаг не двигает",
+	function(A, _B, ctx)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		local GuideService = require(Server.Services.GuideService) :: any
+		ensureDay()
+		local ok, err = pcall(function()
+			displayOwn(ctx, A, 2, TEST_ITEM, "Rare")
+			carry(ctx, A, TEST_ITEM)
+			local data, session = DataService.GetData(A), DataService.Handlers.Profile(A)
+			data.museumLevel, data.coins, data.throw.record = 5, 12345, 900
+			DataService.AddStrength(A, 500)
+			A:ClearSent()
+			OwnerTestService.Handlers.Tutorial(A)
+
+			check(A.kicked == nil and A.Parent ~= nil, "игрока выкинуло: " .. tostring(A.kicked))
+			check(
+				DataService.Handlers.Profile(A) == session and session:IsActive(),
+				"сессия профиля закончилась"
+			)
+			data = DataService.GetData(A)
+			check(data.guide.step == 1 and A:GetAttribute("GuideStep") == 1, "шаг " .. tostring(data.guide.step))
+			local sent = lastSent(A, "GuideChanged")
+			check(sent and sent.step == "Strip" and sent.index == 1, "клиенту не ушёл шаг 1")
+			check(
+				next(data.items) == nil
+					and data.museumLevel == 1
+					and data.coins == 0
+					and data.strength == 0
+					and data.throw.record == 0,
+				"профиль — не как у новичка"
+			)
+			check(
+				data.items ~= ProfileTemplate.items and data.throw ~= ProfileTemplate.throw,
+				"профиль ссылается на таблицы шаблона"
+			)
+			check(
+				#ItemRegistry.GetOwnedBy(A.UserId) == 0 and ItemRegistry.GetCarriedBy(A) == nil,
+				"в реестре остались предметы"
+			)
+			local plot = plotOf(A)
+			check(
+				#plot.exhibits:GetChildren() == 0 and plot.level == 1,
+				"музей не пуст или не 1-го уровня"
+			)
+			for slot, showcase in plot.showcases do
+				check(not showcase:GetAttribute("Occupied"), ("место %d занято"):format(slot))
+			end
+			check(
+				A:GetAttribute("Coins") == 0 and A:GetAttribute("Strength") == 0 and A:GetAttribute("Income") == 0,
+				"монеты, сила или доход у клиента прежние"
+			)
+			local root = A.Character.PrimaryPart :: BasePart
+			check(
+				(root.Position - MapLayout.Spawn.position).Magnitude < 8,
+				"игрок не на точке появления"
+			)
+
+			-- такт дохода не перескакивает на шаг 5 («Paid»), событие шага 1 ведёт к шагу 2
+			IncomeService.Handlers.Tick({ A })
+			check(data.guide.step == 1, "доход сдвинул шаг: " .. data.guide.step)
+			check(GuideService.Event(A, "Board") == 2, "после посадки в пушку — не шаг 2")
+
+			-- новичок снова играет: предмет встаёт на место
+			settle()
+			displayOwn(ctx, A, 1, TEST_ITEM)
+
+			-- в подготовку и ночью шаги закрыты — наступает день
+			for _, phase in { "Preparation", "Night" } do
+				TimeService.SkipTo(phase :: any, -2)
+				OwnerTestService.Handlers.Tutorial(A)
+				check(
+					TimeService.Current().phase == "Day" and GameTime.ExhibitLock(GameTime.Now()) == nil,
+					phase .. ": день не наступил или экспонаты закрыты"
+				)
+			end
+		end)
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+	end
+)
+
 local ServerTests = {}
 
 -- Прогоняет все тесты по очереди: свежие игроки A и B на каждый, после — выход и уборка. Отчёт строкой.

@@ -2,15 +2,19 @@
 -- телефоне чат неудобен или недоступен). Кнопка есть только у того, кому сервер поставил атрибут игрока OwnerTest
 -- ("Normal" — обычный сервер DEV-места, "Test" — тестовый сервер); у остальных игроков и в обычной игре её нет.
 -- По нажатию — маленькая панель действий правее столбика меню: на обычном сервере — «На тестовый сервер», на
--- тестовом — «К дракону», «Бой», «Победа», «День», «Ночь», «Выход». Клиент только просит (RemoteEvent OwnerTest,
--- имя действия): владельца, вид сервера и паузу между действиями проверяет сервер (Services/OwnerTestService).
--- Зависит от Shared/Remotes, Shared/StudUI, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudLayout.
+-- тестовом — «К дракону», «Бой», «Победа», «День», «Ночь», «Raid», «Fill museums», «Tutorial», «Выход» (набор и вид —
+-- UITokens.OwnerTest). Закрывается той же кнопкой; после действий с пометкой close — сама. Стоит по центру экрана по
+-- высоте, но ниже панели обучения и выше кнопки «To Cannon», если между ними хватает места; если нет — важнее не закрыть
+-- кнопки: «To Cannon» и верхние кнопки Roblox. Клиент только просит (RemoteEvent OwnerTest, имя действия): владельца,
+-- вид сервера и паузу между действиями проверяет сервер (Services/OwnerTestService).
+-- Зависит от Shared/Remotes, Shared/HudMath, Shared/StudUI, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudLayout.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local HudMath = require(Shared:WaitForChild("HudMath"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
@@ -29,6 +33,15 @@ local panel: Frame? = nil
 local builtFor: string? = nil
 local lastClick = -math.huge
 
+-- Верх панели высотой height px на слое HUD высотой layer (px от верха слоя).
+local function topOf(height: number, layer: number): number
+	local view, touch = HudLayout.Screen()
+	local _, scale, bottom = HudMath.ToCannon(view, touch, view.X, HudLayout.BottomBand())
+	local low = layer - bottom - UITokens.ToCannon.Button.Y * scale -- верх «To Cannon»
+	local top = math.max(layer / 2 - height / 2, HudLayout.LeftTop())
+	return math.floor(math.max(math.min(top, low - height), HudLayout.TopBar()))
+end
+
 -- Собрать панель действий для сервера вида kind (старая — убирается).
 local function build(kind: string)
 	if panel then
@@ -40,7 +53,7 @@ local function build(kind: string)
 	if not actions then
 		return
 	end
-	local gui = player:WaitForChild("PlayerGui"):FindFirstChild("OwnerTestHud")
+	local gui: ScreenGui = player:WaitForChild("PlayerGui"):FindFirstChild("OwnerTestHud") :: any
 	if not gui then
 		gui = UI.ScreenGui("OwnerTestHud", 6, { Menu = false })
 		gui.Parent = player.PlayerGui
@@ -50,7 +63,6 @@ local function build(kind: string)
 	local frame = Instance.new("Frame")
 	frame.Name = "Panneau"
 	frame.BackgroundTransparency = 1
-	frame.AnchorPoint = Vector2.new(0, 0.5)
 	frame.Size = UDim2.fromOffset(
 		columns * T.Button.X + (columns - 1) * T.Gap + 2 * T.Pad,
 		rows * T.Button.Y + (rows - 1) * T.Gap + 2 * T.Pad
@@ -81,16 +93,25 @@ local function build(kind: string)
 			end
 			lastClick = now
 			Remotes.Get(Remotes.Names.OwnerTest):FireServer(action.id)
+			if action.close then
+				frame.Visible = false
+			end
 		end)
 	end
-	HudLayout.Track(function()
+	local function place()
 		if frame.Parent then
 			local s = HudLayout.Scale()
 			scale.Scale = s
 			local menu = UITokens.MenuHud
-			frame.Position = UDim2.new(0, menu.Margin + menu.Button.X * s + T.Left, 0.5, 0)
+			local layer = gui.AbsoluteSize.Y
+			frame.Position = UDim2.fromOffset(
+				menu.Margin + menu.Button.X * s + T.Left,
+				topOf(frame.Size.Y.Offset * s, if layer > 0 then layer else HudLayout.Screen().Y)
+			)
 		end
-	end)
+	end
+	HudLayout.Track(place)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place) -- размер слоя известен не сразу
 	panel = frame
 end
 
