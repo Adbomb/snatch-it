@@ -167,9 +167,11 @@ local function fill(plot: PlotService.Plot): number
 		local slot = showcase:GetAttribute("Slot")
 		if slot and not showcase:GetAttribute("Occupied") then
 			local rarity = if showcase:GetAttribute("Zone") == "Center" then "Epic" else rarities[slot % 3 + 1]
-			PartBuilder.FitShowcase(showcase, rarity)
-			local part = lively(kinds[(slot + plot.index * 7) % #kinds + 1], rarity, "Pedestal")
-			part.CFrame = showcase.CFrame * CFrame.new(0, showcase.Size.Y / 2 + part.Size.Y / 2, 0)
+			local itemId = kinds[(slot + plot.index * 7) % #kinds + 1]
+			PartBuilder.ShowPlace(showcase, itemId, rarity)
+			local part = lively(itemId, rarity, "Pedestal")
+			local top = showcase.Size.Y / 2 + PartBuilder.TopLift(showcase, itemId)
+			part.CFrame = showcase.CFrame * CFrame.new(0, top + part.Size.Y / 2, 0)
 			part.Parent = folder
 			count += 1
 			task.wait()
@@ -195,6 +197,7 @@ function DevRoof.Fill(words: { string }): string
 				end
 			end
 			showStatue(plot, true)
+			PartBuilder.SetLevel(plot, plot.model:GetAttribute("MuseumLevel") or 1) -- постаменты — снова по экспонатам
 			if words[#words] ~= "off" then
 				total += fill(plot)
 			end
@@ -208,11 +211,14 @@ function DevRoof.Run(words: { string }): string
 	if not plot then
 		return "нет участка " .. tostring(words[2])
 	end
-	local old = plot.model:FindFirstChild(NAME)
-	if old then
-		old:Destroy()
+	for _, name in { FILL, NAME } do
+		local old = plot.model:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
 	end
 	showStatue(plot, true)
+	PartBuilder.SetLevel(plot, plot.model:GetAttribute("MuseumLevel") or 1)
 	if words[3] == "off" then
 		return "крыша убрана"
 	end

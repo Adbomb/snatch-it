@@ -274,12 +274,17 @@ GameConfig.Carry = {
 	DropDown = MuseumSet.Reach.DropDown,
 	DropSolid = MuseumSet.Reach.DropSolid,
 	-- Свободное место для нетвёрдого (D117): от DropForward назад шагом Step, не дальше Back за спину, потом со сдвигом
-	-- вбок Sides. Низ монстра до Lift не проверяется — тумбы и ступени ему не стена; Gap — зазор до касания.
+	-- вбок Sides. Низ монстра до Lift не проверяется — тумбы и ступени ему не стена; Gap — зазор до касания. Пол не ниже
+	-- игрока на Below; на пандусе — до Rise над наклоном, со сдвигами SlopeSides и SlopeAhead.
 	DropFit = {
 		Step = 1.5,
 		Back = MuseumSet.Size.HandWidth / 2,
 		Sides = { 0, 4.5, -4.5, 9, -9 },
 		Lift = 4.6,
+		Rise = 10.5,
+		Below = 12,
+		SlopeSides = { 0, 4.5, -4.5 },
+		SlopeAhead = { 0, 3, -3, 6, -6 },
 		Gap = 0.2,
 	},
 }

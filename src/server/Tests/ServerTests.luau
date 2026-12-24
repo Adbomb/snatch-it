@@ -9305,8 +9305,8 @@ test(
 		end
 		block(Vector3.new(90, 1, 90), Vector3.new(0, -0.5, 0))
 		local root = A.Character.HumanoidRootPart
-		local function toss(kind: string, rarity: string, at: Vector3): (string, BasePart)
-			root.CFrame = CFrame.lookAlong(base + at, Vector3.new(0, 0, -1))
+		local function toss(kind: string, rarity: string, at: Vector3, look: Vector3?): (string, BasePart)
+			root.CFrame = CFrame.lookAlong(base + at, look or Vector3.new(0, 0, -1))
 			local part = ItemFactory.Create(kind, rarity)
 			part.Anchored = true
 			part.Parent = workspace
@@ -9386,6 +9386,48 @@ test(
 				gone(uid2, part2)
 				left:Destroy()
 				right:Destroy()
+				-- пандус на балкон (42 × 52.2 между стенами): ровного места нет — монстр над наклоном, а не в нём
+				local ramp = Instance.new("WedgePart")
+				ramp.Anchored = true
+				ramp.Size = Vector3.new(15, 52.2, 42)
+				ramp.CFrame = CFrame.new(base + Vector3.new(0, 26.1, 0)) * CFrame.Angles(0, math.pi, 0) -- вверх к −z
+				ramp.Parent = stage
+				block(Vector3.new(1, 70, 42), Vector3.new(-8, 35, 0))
+				block(Vector3.new(1, 70, 42), Vector3.new(8, 35, 0))
+				for _, case in
+					{
+						{ "Common", 0, Vector3.new(0, 0, -1) },
+						{ "Common", 5, Vector3.new(1, 0, 0) },
+						{ "Epic", 0, Vector3.new(0, 0, -1) },
+						{ "Epic", 5, Vector3.new(0, 0, -1) },
+						{ "Epic", -4, Vector3.new(1, 0, 0) },
+						{ "Epic", 0, Vector3.new(0, 0, 1) },
+					}
+				do
+					local rarity, x, look = case[1], case[2], case[3]
+					local tag = ("%s на пандусе, сдвиг %d, взгляд %s"):format(
+						rarity,
+						x,
+						tostring(look)
+					)
+					local uid3, part3 = toss(ZONE_MONSTER, rarity, Vector3.new(x, 26.1 + 3, 0), look)
+					local spot = part3.Position - base
+					local along = math.abs(part3.CFrame.LookVector.Z) > 0.5
+					local half = (if along then part3.Size.Z else part3.Size.X) / 2
+					local wide = (if along then part3.Size.X else part3.Size.Z) / 2
+					local slope = (21 - (spot.Z - half)) * 52.2 / 42 -- высота наклона у верхнего края монстра
+					local belly = spot.Y - part3.Size.Y / 2 + math.min(C.DropFit.Lift, part3.Size.Y / 2)
+					check(
+						belly > math.min(slope, 52.2) - 0.3,
+						("%s: низ тела %.1f, наклон %.1f"):format(tag, belly, slope)
+					)
+					check(math.abs(spot.X) + wide < 7.6, tag .. ": в боковой стене")
+					check(
+						(part3.Position - root.Position).Magnitude <= C.PickupDistance,
+						tag .. ": не дотянуться"
+					)
+					gone(uid3, part3)
+				end
 			end
 			check(workspace:FindFirstChild("DropProbe") == nil, "осталась пробная деталь")
 		end)

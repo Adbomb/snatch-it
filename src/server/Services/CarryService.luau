@@ -70,8 +70,9 @@ local function releaseHold(player: Player)
 end
 
 -- Место для нетвёрдого монстра (Carry.DropSolid = false): между игроком и местом нет стены, сам монстр ни стены, ни
--- скалы не задевает — по настоящей форме деталей, пробной деталью его размера. Второе значение false — не нашлось,
--- это точка под ногами игрока.
+-- скалы не задевает — по настоящей форме деталей, пробной деталью его размера. Сначала — на полу рядом с игроком; на
+-- крутом пандусе такого места нет — над наклоном, не выше DropFit.Rise; потом — на полу внизу. Второе значение false — не нашлось, это точка под ногами
+-- игрока.
 local function clearDrop(
 	origin: Vector3,
 	flat: Vector3,
@@ -99,37 +100,62 @@ local function clearDrop(
 	probe.Size = Vector3.new(size.X - fit.Gap, size.Y - low - fit.Gap, size.Z - fit.Gap)
 	probe.Parent = workspace
 
-	local function spot(ahead: number, side: number): (CFrame?, boolean)
+	-- место в ahead вперёд и side вбок, на up выше пола; across — монстр поперёк взгляда. Второе — свободно ли, третье —
+	-- на сколько пол ниже ног игрока.
+	local function spot(ahead: number, side: number, up: number, across: boolean): (CFrame?, boolean, number)
 		local offset = flat * ahead + right * side
 		if offset.Magnitude > 0.1 and workspace:Raycast(origin, offset, ray) then
-			return nil, false
+			return nil, false, 0
 		end
 		local above = workspace:Raycast(origin + offset, Vector3.yAxis * carry.DropAbove, ray) -- низкий потолок
 		local top = origin + offset + Vector3.yAxis * (if above then above.Distance - fit.Gap else carry.DropAbove)
 		local floor = workspace:Raycast(top, Vector3.yAxis * -carry.DropDown, ray)
 		if not floor then
-			return nil, false
+			return nil, false, 0
 		end
-		local at = floor.Position + Vector3.yAxis * (size.Y / 2)
-		local frame = CFrame.lookAt(at, at + flat)
+		local at = floor.Position + Vector3.yAxis * (size.Y / 2 + up)
+		local frame = CFrame.lookAt(at, at + (if across then right else flat))
 		probe.CFrame = frame * CFrame.new(0, (low - fit.Gap) / 2, 0)
-		return frame, #workspace:GetPartsInPart(probe, touch) == 0
+		return frame, #workspace:GetPartsInPart(probe, touch) == 0, origin.Y - floor.Position.Y
 	end
 
-	local found: CFrame? = nil
-	for _, side in fit.Sides do
-		for ahead = carry.DropForward, -fit.Back, -fit.Step do
-			local frame, free = spot(ahead, side)
-			if free then
-				found = frame
-				break
+	-- на полу; below — насколько пол может быть ниже игрока
+	local function flatSpot(below: number): CFrame?
+		for _, side in fit.Sides do
+			for ahead = carry.DropForward, -fit.Back, -fit.Step do
+				local frame, free, down = spot(ahead, side, 0, false)
+				if free and down <= below then
+					return frame
+				end
 			end
 		end
-		if found then
-			break
-		end
+		return nil
 	end
-	local feet = if found then nil else spot(0, 0)
+
+	-- на наклоне: чем ниже над полом, тем лучше; рядом с игроком, вдоль взгляда или поперёк
+	local function slopeSpot(): CFrame?
+		for up = 0, fit.Rise, fit.Step do
+			for _, across in { false, true } do
+				for _, side in fit.SlopeSides do
+					for _, ahead in fit.SlopeAhead do
+						local frame, free, down = spot(ahead, side, up, across)
+						if
+							frame
+							and free
+							and down <= fit.Below
+							and (frame.Position - origin).Magnitude <= carry.PickupDistance
+						then
+							return frame
+						end
+					end
+				end
+			end
+		end
+		return nil
+	end
+
+	local found = flatSpot(fit.Below) or slopeSpot() or flatSpot(math.huge)
+	local feet = if found then nil else spot(0, 0, 0, false)
 	probe:Destroy()
 	return found or feet, found ~= nil
 end

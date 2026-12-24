@@ -180,16 +180,17 @@ end
 
 -- Состояние места: открыто и свободно — постамент Обычного, бирюзовый верх и голограмма; занято — постамент по
 -- редкости особи, верх по теме монстра и подсветка; закрыто — серый верх и «откроется на ур. N».
-local function refreshPlace(showcase: BasePart)
+-- show — монстр только для показа (ShowPlace): место выглядит занятым, хотя экспоната в нём нет
+local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: string }?)
 	local place = placeBySlot[showcase:GetAttribute("Slot")]
-	local open = showcase:GetAttribute("Open") == true
-	local taken = open and showcase:GetAttribute("Occupied") == true
-	local exhibit = if taken then exhibitAt(showcase) else nil
-	local rarity = if taken then rarityOf(exhibit) else nil
+	local open = show ~= nil or showcase:GetAttribute("Open") == true
+	local taken = show ~= nil or (open and showcase:GetAttribute("Occupied") == true)
+	local exhibit = if taken and not show then exhibitAt(showcase) else nil
+	local rarity = if show then show.rarity elseif taken then rarityOf(exhibit) else nil
 	PartBuilder.FitShowcase(showcase, rarity)
 	local base = showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
 	local kind = if not open then "locked" elseif taken then "taken" else "free"
-	local itemId = exhibit and exhibit:GetAttribute("ItemId")
+	local itemId = if show then show.itemId else exhibit and exhibit:GetAttribute("ItemId")
 	if place then
 		MuseumB.DressPlace(showcase, base, place, {
 			kind = kind,
@@ -418,6 +419,12 @@ function PartBuilder.BuildStatues(model: Model, origin: CFrame, index: number)
 	if building then
 		MuseumB.BuildStatues(building, origin, index)
 	end
+end
+
+-- Место с монстром для показа (Util/DevRoof, только Studio): постамент, лампа и табличка — как у занятого; экспоната,
+-- дохода и подсказок нет. Прежний вид возвращает SetLevel.
+function PartBuilder.ShowPlace(showcase: BasePart, itemId: string, rarity: string)
+	refreshPlace(showcase, { itemId = itemId, rarity = rarity })
 end
 
 -- Открытые места музея уровня level (1–10): первые SlotsByLevel[level] мест (порядок мест — по уровням открытия
