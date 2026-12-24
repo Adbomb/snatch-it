@@ -80,7 +80,7 @@ local function zzzLabel(model: Model, scale: number): BillboardGui?
 	gui.Name = "Zzz"
 	gui.Size = ZZZ.Size
 	gui.StudsOffsetWorldSpace = Vector3.new(0, ZZZ.Lift * scale, 0)
-	gui.MaxDistance = ZZZ.Far * scale
+	gui.MaxDistance = ZZZ.Far * math.max(1, scale) -- у уменьшенного босса — не ближе прежнего
 	gui.Adornee = head
 	local text = Instance.new("TextLabel")
 	text.Name = "Text"

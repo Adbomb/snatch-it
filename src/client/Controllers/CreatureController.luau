@@ -19,7 +19,7 @@
 -- кадра — глаза открыты. В руках — прежнее «трепыхание», поверх него моргание и дыхание, без живинок.
 -- Монстр для показа (атрибут LifeSeed вместо ItemUid, Util/DevRoof, только Studio) — такой же живой, но не предмет игры.
 -- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/InView, Config/Items,
--- Config/CreatureRigs, Config/GameConfig, Config/UITokens, Util/LifeMeter.
+-- Shared/BossClips, Config/CreatureRigs, Config/GameConfig, Config/UITokens, Util/LifeMeter.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,6 +27,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local BossClips = require(Shared:WaitForChild("BossClips"))
 local CreatureAnim = require(Shared:WaitForChild("CreatureAnim"))
 local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
 local CreatureMotion = require(Shared:WaitForChild("CreatureMotion"))
@@ -171,6 +172,28 @@ local function seedOf(root: BasePart): number?
 	return if type(show) == "number" then show else nil
 end
 
+-- Клип покоя вида разбирается при первом показе (1–3 мс): виды, которые есть в мире, — заранее, по одному за кадр, чтобы
+-- поворот к полным музеям не разбирал все сразу.
+local warmed: { [any]: boolean } = {}
+local cold: { any } = {}
+local function warm(rig: any)
+	if warmed[rig] then
+		return
+	end
+	warmed[rig] = true
+	table.insert(cold, rig)
+	if #cold > 1 then
+		return
+	end
+	task.spawn(function()
+		while cold[1] do
+			task.wait()
+			BossClips.Get(cold[1], "idle")
+			table.remove(cold, 1)
+		end
+	end)
+end
+
 local function track(root: BasePart)
 	if tracked[root] then
 		return
@@ -205,6 +228,7 @@ local function track(root: BasePart)
 	}
 	if entry.rig and entry.rig.Clips then
 		entry.gait = CreatureAnim.NewGait(seed)
+		warm(entry.rig)
 	end
 	-- Сустав или сварка меша: модель приходит на клиент по частям, поэтому их собирают и сейчас, и по мере прихода
 	-- (иначе у части существ навсегда двигались только ноги — те, что успели дойти к первому кадру).
