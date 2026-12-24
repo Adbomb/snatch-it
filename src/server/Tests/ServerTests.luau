@@ -55,7 +55,13 @@ local Cannon = require(Server.World.Models.Cannon)
 local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
 local MuseumB = require(Server.World.Models.MuseumB)
 local FaceCheck = require(Server.World.FaceCheck)
-local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
+local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
+local Layout = MuseumSet.Layout -- раскладка музея по набору (D117)
+-- Решённый рост монстров (D111; у музея ×3 — D115 и D116): вписан сюда нарочно, а не взят из набора — тест сверяет набор с решением
+local TALL = if MuseumSet.Name == "X3"
+	then { Common = 4.5, Rare = 13.5, Epic = 31.5, Legendary = 67.5 }
+	else { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 }
+local EPIC_HAND = if MuseumSet.Name == "X3" then 13.5 else 6.5 -- Эпический и Легендарный в руках
 local ItemFactory = require(Server.Util.ItemFactory)
 local Prompts = require(Server.Util.Prompts)
 local TestPlayer = require(Server.Tests.TestPlayer)
@@ -8898,7 +8904,7 @@ local function now(uid: string): any
 end
 
 test(
-	"D110 рост и лицо (D111): 1.5 / 4.5 / 10.5 / 22.5 по редкости, в руках не выше 6.5, на постаменте и в руках не шире 12.5; суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
+	"D110 рост и лицо (D111): 1.5 / 4.5 / 10.5 / 22.5 по редкости (у музея ×3 — втрое), в руках не выше 6.5 (×3 — 13.5), на постаменте и в руках не шире предела; суровое лицо у Эпического и Легендарного, золото — у Легендарного, низ на земле",
 	function()
 		for _, kind in ZONE_MONSTERS do
 			local def = Items[kind]
@@ -8916,7 +8922,7 @@ test(
 			for _ in (CreatureRigs :: any)[kind].Lids or {} do -- веки (D114): по мешу сверх скелета
 				visible += 1
 			end
-			for rarity, height in { Common = 1.5, Rare = 4.5, Epic = 10.5, Legendary = 22.5 } do
+			for rarity, height in TALL do
 				local tag = kind .. " " .. rarity
 				local tall = math.min(height, size.HandMax[rarity], widestHand) -- в руках
 				local pedestal, full =
@@ -9028,7 +9034,7 @@ test(
 				"в руках не та особь"
 			)
 			local pedestal = MonsterSize.Size(ZONE_MONSTER, "Epic", "Pedestal").Y
-			check(math.abs(now(uid).part.Size.Y - 6.5) < 0.01, "в руках рост " .. now(uid).part.Size.Y)
+			check(math.abs(now(uid).part.Size.Y - EPIC_HAND) < 0.01, "в руках рост " .. now(uid).part.Size.Y)
 			check(
 				ReplicatedStorage.ItemPreviews:FindFirstChild(ZONE_MONSTER .. "Stern"),
 				"нет копии сурового лица для показа"
@@ -9066,7 +9072,7 @@ test(
 			)
 			check(math.abs(again.part.Size.Y - pedestal) < 0.01, "после входа рост " .. again.part.Size.Y)
 			ctx.note(
-				("Эпический Дискорог: в руках 6.5, постамент, инвентарь, вход — %.1f"):format(
+				("Эпический Дискорог: руки, постамент, инвентарь, вход — %.1f"):format(
 					pedestal
 				)
 			)
@@ -9137,7 +9143,7 @@ test(
 )
 
 test(
-	"D111 кража Эпического: у вора в руках рост 6.5, вернулся на постамент — снова свой, стоит на верху тумбы",
+	"D111 кража Эпического: у вора в руках рост 6.5 (у музея ×3 — 13.5), вернулся на постамент — снова свой, стоит на верху тумбы",
 	function(A, B)
 		ensureDay()
 		local part = ItemFactory.Create(ZONE_MONSTER, "Epic")
@@ -9164,7 +9170,7 @@ test(
 		rested(B)
 		steal(B, A, 2)
 		check(now(uid).state == "Stolen", "кража не удалась")
-		check(math.abs(now(uid).part.Size.Y - 6.5) < 0.01, "у вора рост " .. now(uid).part.Size.Y)
+		check(math.abs(now(uid).part.Size.Y - EPIC_HAND) < 0.01, "у вора рост " .. now(uid).part.Size.Y)
 		TheftService.OnDefeated(B)
 		check(
 			now(uid).state == "Displayed" and onTop(),
@@ -9455,7 +9461,10 @@ test(
 			ThrowService.Shown(A)
 			local uid = ItemRegistry.GetCarriedBy(A) :: string
 			local entry = uid and ItemRegistry.Get(uid)
-			check(entry and math.abs(now(uid).part.Size.Y - 6.5) < 0.01, "в руках не рост 6.5")
+			check(
+				entry and math.abs(now(uid).part.Size.Y - EPIC_HAND) < 0.01,
+				"в руках не рост " .. EPIC_HAND
+			)
 			-- из рук
 			near(A, plot.showcases[2])
 			A:ClearSent()
