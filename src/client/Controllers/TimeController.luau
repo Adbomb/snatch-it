@@ -1,7 +1,7 @@
 -- Таймер фазы (D37; вид — по референсу владельца 2026-11-17): справа внизу — маленький плоский значок фазы (белый
 -- силуэт с чёрной обводкой) и две короткие строки белым жирным курсивом с чёрной обводкой: «День 0:57» (в последние
--- секунды отсчёт мигает красным) и подпись: «до Судной ночи: N дней», в последние два дня — «Судная ночь — завтра /
--- сегодня», в подготовку и Судную ночь — что делать (D50). Панели и полосы прогресса нет; под блоком едва заметная
+-- секунды отсчёт мигает красным) и подпись: «Raid Night in 23 min», в последние пять минут — часы «4:59» (D119),
+-- в подготовку и Судную ночь — что делать (D50). Значок Судной ночи — сиреневая луна. Панели и полосы прогресса нет; под блоком едва заметная
 -- тёмная полоса, как на референсе. На касании блок стоит левее кнопки прыжка (маленький экран) или в углу под ней
 -- (планшет), на ПК — в правом нижнем углу (UI/HudLayout). Касания не перехватывает.
 -- Фазу клиент считает сам той же функцией, что и сервер (Shared/GameTime от общего времени), поэтому таймер верен с
@@ -28,26 +28,19 @@ local function title(state: GameTime.State): string
 	return Loc.Tr(UITokens.TimeHud.Titles[state.phase] or GameTime.Names[state.phase]) -- D105: склейка с часами
 end
 
--- «Raid Night in N days»: по-русски три формы (1 день, 2 дня, 5 дней) — ключ по числу (D105).
-local function doomIn(n: number): Loc.Msg
-	return Loc.Msg("Time.DoomIn." .. Loc.Form(n), n)
-end
-
--- Подпись и её цвет: в последний день — предупреждение (D50: было «до Судной ночи: 0 дн.»).
-local function info(state: GameTime.State): (Loc.Text, Color3)
+-- Подпись и её цвет: сколько осталось до Судной ночи — минутами, в последние пять минут — часами (D119).
+local function info(state: GameTime.State, now: number): (Loc.Text, Color3)
 	local cfg = UITokens.TimeHud
 	if state.phase == "DoomNight" then
 		return "Heist time!", cfg.Danger
 	elseif state.phase == "Preparation" then
 		return "Set up your defenses", UI.Colors.White
 	end
-	local left = GameTime.DaysToDoom(state)
-	if left <= 0 then
-		return "Raid Night — today", cfg.Danger
-	elseif left == 1 then
-		return "Raid Night — tomorrow", UI.Colors.White
+	local left = GameTime.NextDoomAt(now) - now
+	if left <= cfg.Clock then
+		return Loc.Msg("Time.DoomClock", GameTime.Clock(left)), cfg.Danger
 	end
-	return doomIn(left), UI.Colors.White
+	return Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(now)), UI.Colors.White
 end
 
 -- Место блока: правый нижний угол; на касании с маленьким экраном — левее кнопки прыжка (она у самого низа), на
@@ -186,6 +179,7 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 	local shownPhase: string? = nil
 	local shownStart = -1
 	local shownText = ""
+	local shownInfo = ""
 	pulse = function(on: boolean)
 		if on then
 			Motion.PulseScale(beat, cfg.Pulse.Amp, cfg.Pulse.Freq)
@@ -198,11 +192,19 @@ function TimeController.Build(gui: ScreenGui): (GameTime.State, number) -> ()
 		if state.phase ~= shownPhase or state.startsAt ~= shownStart then
 			shownPhase, shownStart = state.phase, state.startsAt
 			UI.SetGlyph(icon, (HudIcons.Get(state.phase)))
-			local text, color = info(state)
-			Loc.Set(infoText, text)
-			infoText.TextColor3 = color
-			shownText = ""
+			local face = icon:FindFirstChild("Dessus") :: ImageLabel?
+			if face then
+				face.ImageColor3 = cfg.Glyphs[state.phase] or UI.Colors.White
+			end
+			shownText, shownInfo = "", ""
 			Motion.PopIn(iconHolder)
+		end
+		local under, color = info(state, state.endsAt - remaining)
+		local key = if type(under) == "string" then under else under.key .. tostring(under.args[1])
+		if key ~= shownInfo then
+			shownInfo = key
+			Loc.Set(infoText, under)
+			infoText.TextColor3 = color
 		end
 		local warn = remaining <= cfg.Warning and math.floor(remaining * 2) % 2 == 0
 		local text = if warn

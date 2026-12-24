@@ -75,11 +75,6 @@ function GameTime.IsNight(phase: Phase): boolean
 	return phase == "Night" or phase == "DoomNight"
 end
 
--- Сколько ночей осталось до Судной (0 — Судная ночь сейчас или сегодня подготовка).
-function GameTime.DaysToDoom(state: State): number
-	return cfg.DoomEvery - state.day
-end
-
 -- Общее время ближайшей Судной ночи (D119): в саму Судную ночь — следующей.
 function GameTime.NextDoomAt(t: number): number
 	local length = GameTime.CycleLength()

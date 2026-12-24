@@ -1,5 +1,6 @@
 -- Строка объявления вверху по центру (D100, владелец 2026-12-11): «<Игрок> поймал Легендарного монстра: <имя>!» — у всех на
 -- своём сервере. Сервер шлёт Remotes.Announce (текст, редкость); цвет панели — по редкости (UITokens.Rarity).
+-- Судная ночь (D119, RaidNightController) — та же строка крупнее и своего цвета (rarity = "Raid"), вне очереди.
 -- Показывает по одному, остальные ждут в очереди (не больше UITokens.Announce.Queue). Стоит под плашкой зоны.
 -- Текст — строка или Loc.Msg (D105).
 -- Зависит от Loc, Remotes, UITokens, StudUI, UI/HudLayout.
@@ -22,8 +23,12 @@ local AnnounceController = {}
 local group: CanvasGroup
 local label: TextLabel
 local panel: GuiObject
+local screen: ScreenGui
+local raid = false -- на экране строка Судной ночи: крупнее обычной
 local queue: { { text: string, rarity: string } } = {}
 local busy = false
+
+local place: () -> ()
 
 local function build(gui: ScreenGui)
 	group = Instance.new("CanvasGroup")
@@ -37,10 +42,15 @@ local function build(gui: ScreenGui)
 	group.Parent = gui
 	local scale = Instance.new("UIScale")
 	scale.Parent = group
-	HudLayout.Track(function()
-		scale.Scale = HudLayout.Scale()
+	place = function()
+		local k = HudLayout.Scale()
+		scale.Scale = k
+		local size = if raid then CFG.Raid.Size else CFG.Size
+		local width = math.min(size.X, HudLayout.LayerWidth(gui) / k - 2 * CFG.Margin)
+		group.Size = UDim2.fromOffset(width + 12, size.Y + 12)
+		panel.Size = UDim2.fromOffset(width, size.Y)
 		group.Position = UDim2.new(0.5, 0, 0, HudLayout.Under(CFG.Top)) -- под панелью обучения, если она есть
-	end)
+	end
 	panel = UI.StudPanel(group, {
 		Name = "Panneau",
 		Size = UDim2.fromOffset(CFG.Size.X, CFG.Size.Y),
@@ -48,11 +58,18 @@ local function build(gui: ScreenGui)
 		Gradient = UITokens.ToColorSequence(UITokens.Rarity.Legendary),
 		Corner = 10,
 	})
-	label = UI.Text(panel, "", { Name = "Texte", Size = UDim2.new(1, -20, 1, -8), Max = CFG.TextMax, ZIndex = 10 })
+	label = UI.Text(panel, "", { Name = "Texte", Size = UDim2.new(1, -20, 1, -8), Max = CFG.Raid.TextMax, ZIndex = 10 })
+	HudLayout.Track(place)
 end
 
 local function paint(rarity: string)
-	local g = UITokens.Rarity[rarity] or UITokens.Rarity.Legendary
+	raid = rarity == "Raid"
+	local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+	if limit then
+		limit.MaxTextSize = if raid then CFG.Raid.TextMax else CFG.TextMax
+	end
+	place()
+	local g = if raid then CFG.Raid.Gradient else (UITokens.Rarity[rarity] or UITokens.Rarity.Legendary)
 	local grad = panel:FindFirstChild("Degrade") :: UIGradient?
 	if grad then
 		grad.Color = UITokens.ToColorSequence(g)
@@ -60,7 +77,7 @@ local function paint(rarity: string)
 end
 
 local function pump()
-	if busy then
+	if busy or not screen.Enabled then -- слой спрятан сценой броска: строка подождёт, пока её видно
 		return
 	end
 	local item = table.remove(queue, 1)
@@ -83,17 +100,22 @@ local function pump()
 end
 
 function AnnounceController.Show(text: Loc.Text, rarity: string?)
-	if #queue >= CFG.Queue then
+	if rarity == "Raid" then
+		table.insert(queue, 1, { text = text, rarity = rarity }) -- важнее чужих поимок
+	elseif #queue >= CFG.Queue then
 		return
+	else
+		table.insert(queue, { text = text, rarity = rarity or "Legendary" })
 	end
-	table.insert(queue, { text = text, rarity = rarity or "Legendary" })
 	pump()
 end
 
 function AnnounceController.Init()
 	local gui = UI.ScreenGui("Announce", 31, { Menu = false, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets })
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	screen = gui
 	build(gui)
+	gui:GetPropertyChangedSignal("Enabled"):Connect(pump)
 	Remotes.Get(Remotes.Names.Announce).OnClientEvent:Connect(function(text: Loc.Text, rarity: string?)
 		if type(text) == "string" or Loc.IsMsg(text) then
 			AnnounceController.Show(text, rarity)

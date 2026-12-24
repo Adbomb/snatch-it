@@ -69,7 +69,7 @@ Roblox их удалит. Ничего не перезагружалось и н
 | Shop | тележка | кнопка меню (`ShopController`) |
 | OwnerTest | шестерёнка | кнопка «Тест» (видит только владелец) |
 | Preparation | часы | фаза «Подготовка» (`TimeController`) |
-| DoomNight | череп | фаза «Судная ночь» (`TimeController`) |
+| DoomNight | луна (та же, что Night), сиреневая | фаза «Судная ночь» (`TimeController`) |
 | Upgrade | золотая стрелка | улучшение музея (`MuseumUpgradeController`) |
 | Lock | замок | улучшение музея |
 | Trophy | золотой кубок | улучшение музея |

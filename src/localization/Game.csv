@@ -213,8 +213,6 @@ Throw.PerSecShort,+{1}/s,,,+{1}/с
 ,→ to the museum roof,,,→ на крышу музея
 ,Heist time!,,,Кражи разрешены
 ,Set up your defenses,,,Расставьте защиту
-,Raid Night — today,,,Судная ночь — сегодня
-,Raid Night — tomorrow,,,Судная ночь — завтра
 Tutorial.StepOf,Tutorial · step {1} of {2},,,Обучение · шаг {1} из {2}
 ,Skip,,,Пропустить
 ,"Follow the yellow line to level 1, Junkyard — a practice creature is waiting there",,,Идите на уровень 1 «Свалка» по жёлтой линии — там ждёт учебное существо
@@ -485,6 +483,8 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 ,Prep Time: exhibits are locked,,,Подготовка к Судной ночи: экспонаты менять нельзя
 ,Catch monsters!,,,Лови монстров!
 ,They make coins!,,,Они приносят монеты!
+,Raid Night in 2 minutes! Protect your museum!,,,Судная ночь через 2 минуты! Защити музей!
+,Raid Night! Guard your monsters!,,,Судная ночь! Береги монстров!
 ,Guard them on Raid Night!,,,Береги их в Судную ночь!
 ,Step on the yellow strip!,,,Встань на жёлтую полосу!
 ,Tap to fire!,,,Нажми — выстрел!
@@ -531,9 +531,7 @@ Upgrade.PriceLine,"Level {1} — <font color=""{2}"">{3}</font>",,,"Уровен
 Upgrade.OpensIn,"<font color=""{1}"">{2}</font> · opens in {3}",,,"<font color=""{1}"">{2}</font> · откроется через {3}"
 Upgrade.Short,"Need <font color=""{1}"">{2}</font> more · you have {3}",,,"Не хватает <font color=""{1}"">{2}</font> · у вас {3}"
 Upgrade.Enough,"You have: <font color=""{1}"">{2}</font> — enough",,,"У вас: <font color=""{1}"">{2}</font> — хватает"
-Time.DoomIn.One,Raid Night in {1} days,,,до Судной ночи: {1} день
-Time.DoomIn.Few,Raid Night in {1} days,,,до Судной ночи: {1} дня
-Time.DoomIn.Many,Raid Night in {1} days,,,до Судной ночи: {1} дней
+Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
 ,Junkyard I,,,Свалка I
 ,Junkyard II,,,Свалка II
 ,Junkyard III,,,Свалка III

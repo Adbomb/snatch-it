@@ -28,7 +28,7 @@ Studio (upload_image). Каждая картинка просмотрена до
 | Defense | Item/Shield/Shield White | кнопка «Защита», шапка окна |
 | OwnerTest | Main/Settings/Settings White | кнопка «Тест» владельца |
 | Preparation | Item/Clock/Clock White | таймер: подготовка |
-| DoomNight | Player/Skull/Skull White | таймер: Судная ночь |
+| DoomNight | луна обычной ночи (89574346976067), сиреневая — D119 | таймер: Судная ночь |
 | Coins | Currency/Coin/Golden Coin 1st Outline | монеты |
 | Strength | Player/Arm/Arm 1st Outline | сила |
 

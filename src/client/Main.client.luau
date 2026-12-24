@@ -28,6 +28,7 @@ require(Controllers:WaitForChild("ZoneController")).Init()
 require(Controllers:WaitForChild("AnnounceController")).Init() -- D100: «поймал Легендарного» вверху
 require(Controllers:WaitForChild("MonsterLightController")).Init() -- свет у монстра в руках в тёмной зоне (D110)
 require(Controllers:WaitForChild("ZoneAtmosphereController")).Init() -- свет по зонам и сияние «Ледника»
+require(Controllers:WaitForChild("RaidNightController")).Init() -- D119: строка и синее небо Судной ночи
 require(Controllers:WaitForChild("DevCanyonController")).Init() -- кадры сравнения каньонов 1–4 (только Studio)
 require(Controllers:WaitForChild("SlotGlowController")).Init() -- D71: пульсация подсветки постаментов
 require(Controllers:WaitForChild("ShopIdleController")).Init() -- D106: дыхание фигурок лавок

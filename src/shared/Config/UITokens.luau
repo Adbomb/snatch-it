@@ -159,13 +159,13 @@ UITokens.TimeHud = {
 	Icon = 34, -- px при масштабе 1 (масштаб надписей HUD — Client/UI/HudLayout.InfoScale)
 	Gap = 6, -- между значком и текстом
 	PhaseSize = 19, -- «День 0:57»
-	InfoSize = 16, -- «Судная ночь — завтра»
+	InfoSize = 16, -- «Raid Night in 23 min»
 	LineGap = 0,
 	Margin = Vector2.new(12, 6), -- от правого и нижнего края (на касании справа — от зоны кнопки прыжка)
 	Refresh = 0.2, -- секунды между обновлениями отсчёта
 	Strip = 0.87, -- прозрачность тёмной полосы под таймером у её правого края (к левому — прозрачная)
 	StripPad = 10, -- поля полосы вокруг значка и текста
-	Danger = Color3.fromHex("FF6A6A"), -- отсчёт в последние секунды фазы и подпись «Судная ночь — сегодня»
+	Danger = Color3.fromHex("FF6A6A"), -- отсчёт в последние секунды фазы и последние пять минут до Судной ночи
 	-- Названия фаз (номер дня не пишется, D51).
 	Titles = {
 		Day = "Day",
@@ -174,6 +174,8 @@ UITokens.TimeHud = {
 		DoomNight = "Raid Night",
 	},
 	Warning = 15, -- последние секунды фазы: отсчёт мигает цветом Danger
+	Glyphs = { DoomNight = RAID_MOON }, -- цвет значка фазы; остальные — белые
+	Clock = 300, -- секунд до Судной ночи: дальше — минутами, ближе — часами «4:59» (D119)
 }
 
 -- Плашка входа в уровень (D41; HUD v3 — маленькая и короткая): сверху по центру под кнопками Roblox, цвет — от
@@ -187,6 +189,18 @@ UITokens.Announce = {
 	In = 0.25,
 	Out = 0.3,
 	Queue = 3, -- больше в очереди не держим: лишние объявления пропускаются
+	Margin = 8, -- px до краёв экрана, если строка шире
+	-- «Raid Night in 2 minutes! …» и «Raid Night! …» (D119): крупнее и цвета лунной ночи
+	Raid = { Size = Vector2.new(760, 56), TextMax = 30, Gradient = gradient("8E6BFF", "3A2A9C") },
+}
+
+-- Небо в Судную ночь (D119, Client/World/RaidSky): темно и сине, но всё видно.
+UITokens.RaidSky = {
+	Tint = Color3.fromHex("8FA8FF"),
+	Brightness = -0.04,
+	Contrast = 0.04,
+	Saturation = -0.05,
+	Fade = 2, -- секунд: синеет и светлеет плавно
 }
 
 UITokens.LevelBanner = {
@@ -290,7 +304,7 @@ UITokens.HudIcons = {
 	Day = { glyph = "rbxassetid://101917311109817" },
 	Preparation = { glyph = "Item/Clock/Clock White" },
 	Night = { glyph = "rbxassetid://89574346976067" },
-	DoomNight = { glyph = "Player/Skull/Skull White" },
+	DoomNight = { glyph = "rbxassetid://89574346976067" }, -- луна вместо черепа (D119, D99): цвет — TimeHud.Glyphs
 	Thieves = { glyph = "Player/4 Players/4 Players White" }, -- карточка Судной ночи: воруют игроки (D119)
 	-- окно «Улучшение музея»: музей следующего уровня; стрелка «станет», замок запрета, кубок максимума
 	MuseumNext = { glyph = "rbxassetid://107254124592158" },

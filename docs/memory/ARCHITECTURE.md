@@ -112,6 +112,10 @@
   объявления встают под неё (`HudLayout.Under`). Слой «Tutoriel» включён всегда, прячется `Visible`. Модель двери для клиента —
   `ReplicatedStorage.RaidProps.Door`. DevTools: «Guide <userId> <0…6>»; в Studio кнопки — атрибут игрока DevGuide = "Skip" / "Close".
   ScreenGui с атрибутом KeepOnAim не прячется на шкале прицела, спрятанные сценой броска слои помечены HiddenByThrow.
+- **Судная ночь заметна всем (D119 п. 4):** таймер — минуты (`GameTime.NextDoomAt`, `MinutesToDoom`), последние 5 минут — часы;
+  `Controllers/RaidNightController` по атрибуту Phase показывает строку `AnnounceController.Show(text, "Raid")` и держит синее небо
+  `World/RaidSky.Hold(причина, да/нет)` (свой ColorCorrectionEffect; инициализация — после ZoneAtmosphereController). Значок
+  Судной ночи — луна обычной ночи, цвет — `UITokens.TimeHud.Glyphs`.
 - **Вход игрока (D120):** `Main` держит `CharacterAutoLoads = false`, пока нет карты; `Services/ArrivalService` после чтения профиля
   переносит не-новичка в музей (`MuseumSet.Home.Inside`) и ставит атрибут Arrived (его ждёт экран загрузки); камеру поворачивает
   `Controllers/ArrivalController` по атрибуту ArriveAt. Studio: `Workspace.DevProfile` = "New" — новичок, "Back" — уже игравший.
