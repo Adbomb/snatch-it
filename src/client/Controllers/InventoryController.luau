@@ -406,6 +406,17 @@ local function clearGrid()
 	end
 end
 
+-- Рамка имени width × height (px опорного экрана) в px экрана: предел размера шрифта Roblox меряет после масштаба окна.
+local function nameBox(width: number, height: number): TextBreak.Box
+	local px = Motion.ScreenScale() * profile.boost
+	return { width = width * px, height = height * px, max = T.NameText }
+end
+
+-- Наименьший размер имени — как у строки дохода, тоже в px экрана.
+local function nameMin(): number
+	return math.min(T.NameText, T.IncomeText * Motion.ScreenScale() * profile.boost)
+end
+
 -- Строка текста карточки: по умолчанию во всю ширину с отступами; opts.X и opts.W — свой столбец (строка-карточка).
 local function line(parent: Instance, name: string, text: string, y: number, h: number, opts: { [string]: any })
 	local x, w = opts.X, opts.W
@@ -580,7 +591,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 	local w = cellWidth - x - T.Row.Button - 2 * pad
 	-- имя на языке игрока; длинное — на 2 строки (по пробелу или после дефиса) не мельче строки дохода (D105 П5)
 	local twoLines = 2 * T.IncomeText + 2
-	local shown = TextBreak.Name(Loc.Tr(d.displayName), { width = w, height = twoLines, max = T.NameText })
+	local shown = TextBreak.Name(Loc.Tr(d.displayName), nameBox(w, twoLines))
 	local nameH = if string.find(shown, "\n", 1, true) then twoLines else 24
 	local gap = math.max(0, (side - 16 - nameH - 18 - 16) / 3)
 	local y = top
@@ -604,7 +615,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 		X = x,
 		W = w,
 		Max = T.NameText,
-		Min = T.IncomeText,
+		Min = nameMin(),
 		Thickness = 2,
 	})
 	name.TextWrapped = true -- без него TextScaled показывает только первую строку
@@ -665,11 +676,11 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 	local y = pad + 22 + T.Preview + grow + 6
 	-- имя на языке игрока: длинное — на 2 строки по пробелу или после дефиса, шрифт как у коротких и не мельче строки
 	-- дохода (D105 П5, дизайнер)
-	local nameBox = { width = cellWidth - 2 * pad, height = 42, max = T.NameText }
-	local name = line(frame, "Nom", TextBreak.Name(Loc.Tr(d.displayName), nameBox), y, 42, {
+	local shown = TextBreak.Name(Loc.Tr(d.displayName), nameBox(cellWidth - 2 * pad, 42))
+	local name = line(frame, "Nom", shown, y, 42, {
 		AlignX = Enum.TextXAlignment.Center,
 		Max = T.NameText,
-		Min = T.IncomeText,
+		Min = nameMin(),
 		Thickness = 2,
 	})
 	name.TextWrapped = true
