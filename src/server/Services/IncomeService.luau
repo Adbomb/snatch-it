@@ -57,7 +57,7 @@ function IncomeService.TotalFor(userId: number): number
 	return total
 end
 
--- Надпись «+X/сек» над экспонатом (видна всем).
+-- Надпись «+X/сек» над экспонатом (видна всем). У Легендарного на тумбе у входа (атрибут AtPlinth, D118) она видна дальше.
 function IncomeService.Label(part: BasePart, itemId: string)
 	local uid = part:GetAttribute("ItemUid")
 	local entry = if type(uid) == "string" then ItemRegistry.Get(uid) else nil
@@ -73,7 +73,6 @@ function IncomeService.Label(part: BasePart, itemId: string)
 		local gui = Instance.new("BillboardGui")
 		gui.Name = LABEL_NAME
 		gui.Size = UDim2.fromOffset(170, 34)
-		gui.MaxDistance = MuseumSet.See.Income
 		local text = Instance.new("TextLabel")
 		text.Name = "Text"
 		text.Size = UDim2.fromScale(1, 1)
@@ -87,6 +86,7 @@ function IncomeService.Label(part: BasePart, itemId: string)
 		billboard = gui
 	end
 	local gui = billboard :: BillboardGui
+	gui.MaxDistance = if part:GetAttribute("AtPlinth") then MuseumSet.See.IncomePlinth else MuseumSet.See.Income
 	gui.StudsOffset = Vector3.new(0, part.Size.Y / 2 + LABEL_GAP, 0) -- рост особи на постаменте и в руках разный (D111)
 	local label = gui:FindFirstChild("Text") :: TextLabel
 	Loc.Set(label, Loc.Msg("Income.PerSec", NumberFormat.Short(income))) -- D105: клиент соберёт на своём языке

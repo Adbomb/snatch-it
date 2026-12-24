@@ -430,10 +430,18 @@ local function stageFor(
 	preview(stage, itemId, rarity, 4)
 end
 
+-- Место стоит на тумбе у входа (D118: место 21 у музея ×3, пока нет замка экспонатов).
+local function atPlinth(slot: number): boolean
+	return RoofSlots.AtPlinth(slot, lockReason() ~= nil)
+end
+
 -- Статус предмета и его цвет.
 local function statusOf(card: Card): (string, Color3)
-	local status = if card.slot and RoofSlots.Is(card.slot)
-		then Loc.Text(Loc.Msg("Inventory.OnRoofSpot", RoofSlots.Index(card.slot)))
+	local status = if card.slot and atPlinth(card.slot)
+		then Loc.Tr("At the entrance · spot 1")
+		elseif card.slot and RoofSlots.Is(card.slot) then Loc.Text(
+			Loc.Msg("Inventory.OnRoofSpot", RoofSlots.Index(card.slot))
+		)
 		elseif card.slot then Loc.Text(Loc.Msg("Inventory.InMuseumSpot", card.slot))
 		elseif card.pending then Loc.Tr("Transferring…")
 		else Loc.Tr("In inventory")
@@ -643,8 +651,9 @@ local function pedestalCard(slot: number, order: number, cellWidth: number)
 	line(
 		frame,
 		"Numero",
-		if RoofSlots.Is(slot)
-			then Loc.Text(Loc.Msg("Inventory.RoofSpot", RoofSlots.Index(slot)))
+		if atPlinth(slot)
+			then Loc.Tr("Entrance spot 1")
+			elseif RoofSlots.Is(slot) then Loc.Text(Loc.Msg("Inventory.RoofSpot", RoofSlots.Index(slot)))
 			else Loc.Text(Loc.Msg("Inventory.Spot", slot)),
 		pad,
 		28,
@@ -1241,7 +1250,11 @@ function InventoryController.Init()
 		end
 		acc = 0
 		if lockReason() ~= lastLock then
-			updateLock()
+			if RoofSlots.AtPlinth(RoofSlots.Slot(1), false) then
+				render() -- у места 21 другие слова: у входа или на крыше (D118); запрет render обновляет сам
+			else
+				updateLock()
+			end
 		end
 	end)
 	-- Превью появляются по мере того, как сервер создаёт копии (первый предмет в инвентаре): перерисовать окно.

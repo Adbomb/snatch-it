@@ -1,14 +1,15 @@
 -- Показ крыши музея (D112 п. 5–6) — только Studio, для кадров и приёмки: команда DevTools «RoofShow <участок 1…5> [биом
 -- босса] [id1 id2 id3 id4]» ставит на крышу участка босса и четырёх Легендарных теми же правилами, что игра
 -- (Shared/RoofSlots, Shared/RoofBossRules, MonsterSize «Roof»), но без владельца, профиля и реестра. У музея с тумбой у
--- входа (D117, набор X3) первый Легендарный встаёт на неё, а каменная статуя тумбы прячется. «RoofShow <участок> off»
--- всё убирает и возвращает статую. Монстры и босс живые, как в игре (атрибут LifeSeed, тег RoofBoss), но не предметы:
+-- входа (D117, набор X3) первый Легендарный встаёт на неё, а каменная статуя тумбы прячется (атрибут участка PlinthShow,
+-- MuseumService.RefreshPlinth). Место, где уже стоит настоящий экспонат, пропускается. «RoofShow <участок> off» всё убирает
+-- и возвращает статую. Монстры и босс живые, как в игре (атрибут LifeSeed, тег RoofBoss), но не предметы:
 -- ни ItemUid, ни Slot у них нет, поэтому кража, доход и реестр их не видят. «MuseumFill <участок…|all> [off]» — то же для
 -- замера: все 20 мест музея, крыша и босс (виды по кругу). «RoofRaid host <вид…>» — тестовый хозяин на свободном участке с настоящими
 -- Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши
 -- теми же обработчиками, что подсказка «Украсть»; «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного.
 -- Таблица роста — scripts/lune/roof_heights.luau.
--- Зависит от BossService, PlotService, RoofBossService, World/Models/MuseumB, Util/ItemFactory, Util/PartBuilder,
+-- Зависит от BossService, MuseumService, PlotService, RoofBossService, Util/ItemFactory, Util/PartBuilder,
 -- Shared/RoofSlots, Shared/MonsterSize, Config/MuseumSet.
 
 local CollectionService = game:GetService("CollectionService")
@@ -22,11 +23,11 @@ local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- ра
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local BossService = require(Server.Services.BossService)
+local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local PartBuilder = require(Server.Util.PartBuilder)
-local MuseumB = require(Server.World.Models.MuseumB)
 
 local NAME = "RoofShow"
 local FILL = "MuseumFill"
@@ -34,12 +35,10 @@ local DEFAULT = { "Z8CloudWhale", "Z12GeodeBasilisk", "Z1DaisywingDragonfly", "Z
 
 local DevRoof = {}
 
--- Статуя тумбы у входа: видна, пока на тумбе нет живого монстра (без тумбы — ничего).
-local function showStatue(plot: PlotService.Plot, shown: boolean)
-	local building = plot.model:FindFirstChild("Building")
-	if building then
-		MuseumB.ShowPlinthStatue(building, shown)
-	end
+-- Монстр для показа встал на тумбу у входа или ушёл с неё: статую прячет и возвращает MuseumService.
+local function markPlinth(plot: PlotService.Plot, taken: boolean)
+	plot.model:SetAttribute("PlinthShow", if taken then true else nil)
+	MuseumService.RefreshPlinth(plot)
 end
 
 local seeds = 0 -- у каждого монстра для показа своё зерно: моргают не в такт
@@ -57,12 +56,14 @@ local function monster(folder: Instance, plot: PlotService.Plot, index: number, 
 	if not Items[itemId] then
 		return "нет вида " .. itemId
 	end
+	local slot = RoofSlots.Slot(index)
+	if plot.roofSpots[slot]:GetAttribute("Occupied") then
+		return ("место %d занято экспонатом"):format(slot)
+	end
 	local part = lively(itemId, "Legendary", "Roof")
-	local height = part.Size.Y
-	local onPlinth = if index == 1 then RoofSlots.Plinth(plot.floorOrigin, height, plot.index) else nil
-	part.CFrame = onPlinth or RoofSlots.Frame(RoofSlots.Slot(index), plot.floorOrigin, height, plot.side)
-	if onPlinth then
-		showStatue(plot, false)
+	part.CFrame = RoofSlots.Place(slot, plot.floorOrigin, part.Size.Y, plot.side, plot.index, false)
+	if RoofSlots.AtPlinth(slot, false) then
+		markPlinth(plot, true)
 	end
 	part.Parent = folder
 	return ("%s %.1f × %.1f × %.1f"):format(itemId, part.Size.X, part.Size.Y, part.Size.Z)
@@ -196,7 +197,7 @@ function DevRoof.Fill(words: { string }): string
 					old:Destroy()
 				end
 			end
-			showStatue(plot, true)
+			markPlinth(plot, false)
 			PartBuilder.SetLevel(plot, plot.model:GetAttribute("MuseumLevel") or 1) -- постаменты — снова по экспонатам
 			if words[#words] ~= "off" then
 				total += fill(plot)
@@ -217,7 +218,7 @@ function DevRoof.Run(words: { string }): string
 			old:Destroy()
 		end
 	end
-	showStatue(plot, true)
+	markPlinth(plot, false)
 	PartBuilder.SetLevel(plot, plot.model:GetAttribute("MuseumLevel") or 1)
 	if words[3] == "off" then
 		return "крыша убрана"

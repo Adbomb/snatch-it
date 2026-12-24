@@ -70,6 +70,13 @@ CaptureVfx.Events = {
 		},
 		ring = { from = 2, to = 22, time = 0.7 },
 	},
+	-- Легендарный перешёл между крышей и тумбой у входа (D118, PlinthDustController): count — на одну из 4 точек места.
+	-- 5 музеев × 2 места × 4 точки × 3 = 120 частиц — не больше; на низкой графике нет
+	Plinth = {
+		layers = {
+			{ layer = "Dust", count = 3, size = 12, speed = 10, life = 1.2 },
+		},
+	},
 	Break = { -- босс вырвался, луч лопнул
 		layers = {
 			{ layer = "Glow", count = 1, size = 6, speed = 0, life = 0.3 },

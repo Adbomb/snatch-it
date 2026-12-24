@@ -51,4 +51,5 @@ require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обуч�
 require(Controllers:WaitForChild("OwnerTestController")).Init() -- кнопка «Тест» владельца (только DEV-место)
 require(Controllers:WaitForChild("MuseumVisualController")).Init()
 require(Controllers:WaitForChild("FarWallController")).Init() -- D117: лист в задней стене музея ×3
+require(Controllers:WaitForChild("PlinthDustController")).Init() -- D118: пыль, когда Легендарный у входа меняет место
 require(Controllers:WaitForChild("MuseumCameraController")).Init()

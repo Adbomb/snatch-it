@@ -37,6 +37,7 @@ MuseumSet.Layout = (if x3 then require(script.Parent.MuseumLayoutX3) :: any else
 MuseumSet.Map = numbers.Map
 MuseumSet.Reach = numbers.Reach
 MuseumSet.Defense = numbers.Defense
+MuseumSet.Pvp = numbers.Pvp
 MuseumSet.NightSpeed = numbers.NightSpeed
 MuseumSet.Size = numbers.Size
 MuseumSet.Home = numbers.Home

@@ -35,6 +35,7 @@ local Log = require(ServerScriptService.Server.Util.Log)
 local Notify = require(ServerScriptService.Server.Util.Notify)
 local Prompts = require(ServerScriptService.Server.Util.Prompts)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
+local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 
 local MAX_UID_LENGTH = 64
@@ -301,7 +302,10 @@ local function tryStoreDisplayed(player: Player, plot: PlotService.Plot, slot: n
 	if not MuseumService.ExhibitsUnlocked(player) then
 		return
 	end
-	if not Validate.IsNear(player, plot.showcases[slot].Position, GameConfig.Museum.DisplayDistance) then
+	local showcase = plot.showcases[slot]
+	if
+		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
+	then
 		return
 	end
 	removeFromSlot(player, plot, slot)
@@ -382,8 +386,13 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	InventoryService.Sync(player)
 	Notify.Send(
 		player,
-		if RoofSlots.Is(slot)
-			then Loc.Msg("Museum.RoofDisplayed", Loc.Name(nameOf(entry.itemId)), RoofSlots.Index(slot))
+		if MuseumService.AtPlinth(slot)
+			then Loc.Msg("Museum.PlinthDisplayed", Loc.Name(nameOf(entry.itemId)))
+			elseif RoofSlots.Is(slot) then Loc.Msg(
+				"Museum.RoofDisplayed",
+				Loc.Name(nameOf(entry.itemId)),
+				RoofSlots.Index(slot)
+			)
 			else Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot),
 		"Go"
 	)
@@ -444,12 +453,14 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 	InventoryService.Sync(player)
 	Notify.Send(
 		player,
-		Loc.Msg(
-			if RoofSlots.Is(slot) then "Museum.RoofReplaced" else "Museum.Replaced",
-			if RoofSlots.Is(slot) then RoofSlots.Index(slot) else slot,
-			Loc.Name(nameOf(entry.itemId)),
-			Loc.Name(nameOf(old.itemId))
-		),
+		if MuseumService.AtPlinth(slot)
+			then Loc.Msg("Museum.PlinthReplaced", Loc.Name(nameOf(entry.itemId)), Loc.Name(nameOf(old.itemId)))
+			else Loc.Msg(
+				if RoofSlots.Is(slot) then "Museum.RoofReplaced" else "Museum.Replaced",
+				if RoofSlots.Is(slot) then RoofSlots.Index(slot) else slot,
+				Loc.Name(nameOf(entry.itemId)),
+				Loc.Name(nameOf(old.itemId))
+			),
 		"Go"
 	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))

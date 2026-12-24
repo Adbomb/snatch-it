@@ -7,6 +7,9 @@
 --   side -1 места отражены по x — место 21 всегда со стороны тумбы (D117 п. 3);
 --   PlinthX(plot) — x середины тумбы у входа участка с этим номером, в осях музея;
 --   Plinth(floorOrigin, height, plot) — то же, что Frame, на тумбе у входа (D117 п. 2); nil — у раскладки тумбы нет;
+--   AtPlinth(slot, locked) — стоит ли место на тумбе: только 21, только у раскладки с тумбой и без замка экспонатов
+--   (locked — GameTime.ExhibitLock: подготовка, Судная ночь и 10 с доставки);
+--   Place(slot, floorOrigin, height, side, plot, locked) — где монстр этого места стоит сейчас (D118): тумба или крыша;
 --   Allowed(itemId, rarity, slot) — можно ли особи на это место: Легендарный новый вид — только на крышу (D110),
 --   остальные — только на постаменты.
 -- Зависит от Config/MuseumSet, Shared/MonsterSize.
@@ -56,6 +59,22 @@ function RoofSlots.Plinth(floorOrigin: CFrame, height: number, plot: number): CF
 	end
 	local y = plinth.Size.Y - Layout.Size.Floor + height / 2
 	return floorOrigin * CFrame.new(RoofSlots.PlinthX(plot), y, plinth.Stand)
+end
+
+function RoofSlots.AtPlinth(slot: number, locked: boolean): boolean
+	return Layout.Plinth ~= nil and not locked and slot == R.First
+end
+
+function RoofSlots.Place(
+	slot: number,
+	floorOrigin: CFrame,
+	height: number,
+	side: number,
+	plot: number,
+	locked: boolean
+): CFrame
+	local plinth = if RoofSlots.AtPlinth(slot, locked) then RoofSlots.Plinth(floorOrigin, height, plot) else nil
+	return plinth or RoofSlots.Frame(slot, floorOrigin, height, side)
 end
 
 function RoofSlots.Allowed(itemId: string, rarity: any, slot: number): boolean

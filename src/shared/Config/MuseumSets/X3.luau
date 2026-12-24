@@ -132,7 +132,11 @@ return {
 		TrapHeight = 4,
 		LaserHeight = 3,
 		PushDepth = 6,
+		BeamThick = 0.4,
+		GhostSkips = 5,
+		RobotTop = 20, -- выше — лестница на крышу и балкон (52)
 	},
+	Pvp = { Range = 9 },
 	NightSpeed = { min = 28, max = 40 },
 	Size = {
 		Height = { Common = 4.5, Rare = 13.5, Epic = 31.5, Legendary = 67.5 } :: { [string]: number },
@@ -154,6 +158,7 @@ return {
 		RoofBoss = Vector2.new(120, 240),
 		OwnerTag = 450,
 		Income = 90,
+		IncomePlinth = 180,
 		Load = 140, -- свой музей дальше: его ждать отдельно
 		LoadOwn = true,
 	},

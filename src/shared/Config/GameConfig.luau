@@ -122,8 +122,16 @@ GameConfig.Defense = {
 		StunSeconds = 2,
 		Cooldown = 4, -- секунд до повторного срабатывания на того же вора
 	},
-	Laser = { Width = 1.2, Damage = 0.1, Cooldown = 2 }, -- ПРЕДВАРИТЕЛЬНО: урон — доля HP
-	Robot = { HP = 300, Damage = 12, Interval = 1.2, Radius = MuseumSet.Defense.Robot }, -- ПРЕДВАРИТЕЛЬНО (D37: не утверждено)
+	-- ПРЕДВАРИТЕЛЬНО: урон — доля HP; Beam — толщина видимого луча
+	Laser = { Width = 1.2, Damage = 0.1, Cooldown = 2, Beam = MuseumSet.Defense.BeamThick },
+	-- ПРЕДВАРИТЕЛЬНО (D37: не утверждено); Top — выше этого над полом первого этажа вора не достаёт
+	Robot = {
+		HP = 300,
+		Damage = 12,
+		Interval = 1.2,
+		Radius = MuseumSet.Defense.Robot,
+		Top = MuseumSet.Defense.RobotTop,
+	},
 	Snare = { Radius = MuseumSet.Defense.Snare, Seconds = 10 }, -- 10 с — D37
 	Tick = 0.2, -- как часто сервер проверяет воров у устройств
 	-- путь вора за такт длиннее (стадов) и переносил сервер — это перенос: устройства смотрят только точку; без переноса
@@ -144,7 +152,7 @@ GameConfig.Defense = {
 -- боя с боссом (Config/Battle.Player, частота — AttackInterval, от силы не зависит). Нокаут — D37.
 GameConfig.Pvp = {
 	KnockSeconds = 15, -- лежит со звёздами, неуязвим, не двигается и не бьёт (D37)
-	Range = 7, -- ПРЕДВАРИТЕЛЬНО: кого достаёт удар (стадов, центр — центр)
+	Range = MuseumSet.Pvp.Range, -- ПРЕДВАРИТЕЛЬНО: кого достаёт удар (стадов, центр — центр)
 	FrontDot = -0.2, -- ПРЕДВАРИТЕЛЬНО: цель не за спиной (косинус угла между взглядом и целью)
 	SpawnSafeRadius = 24, -- ПРЕДВАРИТЕЛЬНО: Safe Zone у места появления — урона нет (D37; границы не утверждены)
 	EffectRadius = 90, -- кому показывать удар и нокаут (стадов)

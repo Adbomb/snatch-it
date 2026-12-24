@@ -142,8 +142,9 @@ local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
 		local name = Loc.Name(nameOf(uid))
 		Notify.Send(
 			owner,
-			if RoofSlots.Is(theft.slot)
-				then Loc.Msg("Theft.BackOnRoof", name)
+			if MuseumService.AtPlinth(theft.slot)
+				then Loc.Msg("Theft.BackAtEntrance", name)
+				elseif RoofSlots.Is(theft.slot) then Loc.Msg("Theft.BackOnRoof", name)
 				else Loc.Msg("Theft.BackOnPedestal", name, theft.slot),
 			"Go"
 		)

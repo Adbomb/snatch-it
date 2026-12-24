@@ -6,7 +6,11 @@
 -- ночь и 10 с доставки выставлять и переставлять нельзя, поворот — можно.
 -- Места крыши (D112, номера 21–24, Shared/RoofSlots) — только для Легендарных новых видов: ставятся и снимаются из
 -- окна «Инвентарь», смотрят на площадь (поворота нет), переставляются между собой; стоят в plot.roofExhibits.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService, Shared/GameTime, Util/*, Config.
+-- Музей с тумбой у входа (D117, D118): место 21 без замка экспонатов стоит на ней, под замком — на крыше (RoofSlots.Place).
+-- Замок снимается посреди дня, без смены фазы, поэтому места сверяет такт Time.TickSeconds (и OnPhaseChanged сразу).
+-- Каменная статуя тумбы спрятана, только пока на ней живой экспонат (RefreshPlinth). Профиль и доход от этого не меняются.
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService,
+-- TimeService, World/Models/MuseumB, Shared/GameTime, Shared/RoofSlots, Util/*, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +26,7 @@ local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
 local IncomeService = require(ServerScriptService.Server.Services.IncomeService)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
+local TimeService = require(ServerScriptService.Server.Services.TimeService)
 local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
 local Log = require(ServerScriptService.Server.Util.Log)
 local Notify = require(ServerScriptService.Server.Util.Notify)
@@ -31,6 +36,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
+local MuseumB = require(ServerScriptService.Server.World.Models.MuseumB)
 
 local displayLimiter = RateLimiter.new(GameConfig.RateLimits.Display)
 local moveLimiter = RateLimiter.new(GameConfig.RateLimits.Move)
@@ -71,13 +77,64 @@ function MuseumService.Holder(plot: PlotService.Plot, slot: number): BasePart
 	return plot.showcases[slot] or plot.roofSpots[slot]
 end
 
--- Легендарный на крышу: рост крыши, низ на плите места, лицом к площади (поворота нет).
+local PLINTH = RoofSlots.Slot(1) -- место 21: у музея с тумбой без замка стоит на ней
+
+-- Стоит ли место slot сейчас на тумбе у входа (тексты и место на крыше — RoofSlots.AtPlinth, Place).
+function MuseumService.AtPlinth(slot: number): boolean
+	return RoofSlots.AtPlinth(slot, GameTime.ExhibitLock(GameTime.Now()) ~= nil)
+end
+
+-- Поставить Легендарного на его место — крыша или тумба: одно присвоение CFrame. AtPlinth — для дальности «+X/сек».
+local function stand(part: BasePart, plot: PlotService.Plot, slot: number)
+	local atPlinth = MuseumService.AtPlinth(slot)
+	part.CFrame = RoofSlots.Place(slot, plot.floorOrigin, part.Size.Y, plot.side, plot.index, not atPlinth)
+	part:SetAttribute("AtPlinth", if atPlinth then true else nil)
+	IncomeService.Label(part, part:GetAttribute("ItemId"))
+end
+
+-- Каменная статуя тумбы: спрятана, только если место 21 занято стоящим экспонатом (Displayed) и замка нет. Звать после
+-- всего, что меняет место 21 или замок; меняет статую, только если ответ другой. Атрибут PlinthShow у участка — монстр
+-- для показа (Util/DevRoof, только Studio). Тумбы нет — ничего не делает.
+function MuseumService.RefreshPlinth(plot: PlotService.Plot)
+	local building = plot.model:FindFirstChild("Building")
+	if not RoofSlots.AtPlinth(PLINTH, false) or not building then
+		return
+	end
+	local owner = plot.owner
+	local uid = if owner then ItemRegistry.GetSlotItem(owner.UserId, PLINTH) else nil
+	local entry = if uid then ItemRegistry.Get(uid) else nil
+	local hidden = plot.model:GetAttribute("PlinthShow") == true
+		or (entry ~= nil and entry.state == "Displayed" and MuseumService.AtPlinth(PLINTH))
+	if hidden ~= (building:GetAttribute("PlinthStatueHidden") == true) then
+		MuseumB.ShowPlinthStatue(building, not hidden)
+	end
+end
+
+-- Место 21 всех музеев — по замку. Снимаемое и украденное (Lifting, Stolen) не трогает: вернётся — встанет само
+-- (PlaceExhibit). PlinthMovedAt — знак клиенту: немного пыли на старом и новом месте (PlinthDustController).
+local function settlePlinths()
+	for _, plot in PlotService.GetPlots() do
+		local owner = plot.owner
+		local uid = if owner then ItemRegistry.GetSlotItem(owner.UserId, PLINTH) else nil
+		local entry = if uid then ItemRegistry.Get(uid) else nil
+		local part = if entry and entry.state == "Displayed" then entry.part else nil
+		if
+			part
+			and part.Parent == plot.roofExhibits
+			and (part:GetAttribute("AtPlinth") == true) ~= MuseumService.AtPlinth(PLINTH)
+		then
+			stand(part, plot, PLINTH)
+			plot.model:SetAttribute("PlinthMovedAt", workspace:GetServerTimeNow())
+		end
+		MuseumService.RefreshPlinth(plot)
+	end
+end
+
+-- Легендарный на крышу или тумбу: рост крыши, низ на плите места, лицом к площади (поворота нет).
 local function placeOnRoof(part: BasePart, plot: PlotService.Plot, slot: number)
 	part.Anchored = true
 	part.CanCollide = false -- ночью по крыше ходят вор и хозяин: монстр занимает место почти целиком (D112)
 	ItemFactory.Resize(part, "Roof")
-	-- сюда же — перенос места 21 (D117, шаг ночи): днём RoofSlots.Plinth, под GameTime.ExhibitLock — крыша
-	part.CFrame = RoofSlots.Frame(slot, plot.floorOrigin, part.Size.Y, plot.side)
 	part:SetAttribute("Slot", slot)
 	local label = part:FindFirstChild("Label")
 	if label then
@@ -85,7 +142,8 @@ local function placeOnRoof(part: BasePart, plot: PlotService.Plot, slot: number)
 	end
 	part.Parent = plot.roofExhibits
 	plot.roofSpots[slot]:SetAttribute("Occupied", true)
-	IncomeService.Label(part, part:GetAttribute("ItemId"))
+	stand(part, plot, slot)
+	MuseumService.RefreshPlinth(plot)
 end
 
 -- Ставит Part экспоната на витрину с поворотом rot (градусы) и помечает витрину занятой.
@@ -121,7 +179,7 @@ function MuseumService.Present(player: Player, plot: PlotService.Plot, slot: num
 	local remote = Remotes.Get(Remotes.Names.ExhibitPlaced)
 	local payload = { itemId = itemId, rarity = rarity, slot = slot, plot = plot.index } -- rarity — особи (D100)
 	local position = if RoofSlots.Is(slot)
-		then RoofSlots.Frame(slot, plot.floorOrigin, 0, plot.side).Position
+		then RoofSlots.Place(slot, plot.floorOrigin, 0, plot.side, plot.index, not MuseumService.AtPlinth(slot)).Position
 		else plot.showcases[slot].Position
 	for _, other in Players:GetPlayers() do
 		if other == player then
@@ -141,6 +199,7 @@ function MuseumService.ClearShowcase(plot: PlotService.Plot, slot: number, part:
 		part:Destroy()
 	end
 	MuseumService.Holder(plot, slot):SetAttribute("Occupied", false)
+	MuseumService.RefreshPlinth(plot)
 end
 
 -- Правило фаз (D46): в подготовку, Судную ночь и 10 с доставки экспонаты не меняются. true — можно; иначе игрок
@@ -343,8 +402,9 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 		end
 		Notify.Send(
 			player,
-			if RoofSlots.Is(toSlot)
-				then Loc.Msg("Museum.RoofMoved", RoofSlots.Index(toSlot))
+			if MuseumService.AtPlinth(toSlot)
+				then "Moved to the entrance (spot 1)"
+				elseif RoofSlots.Is(toSlot) then Loc.Msg("Museum.RoofMoved", RoofSlots.Index(toSlot))
 				else Loc.Msg("Museum.Moved", toSlot),
 			"Go"
 		)
@@ -376,8 +436,13 @@ local function tryMove(player: Player, uid: any, toSlot: any)
 		end
 		Notify.Send(
 			player,
-			if RoofSlots.Is(toSlot)
-				then Loc.Msg("Museum.RoofSwapped", RoofSlots.Index(fromSlot), RoofSlots.Index(toSlot))
+			if MuseumService.AtPlinth(toSlot) or MuseumService.AtPlinth(fromSlot)
+				then Loc.Msg("Museum.PlinthSwapped", RoofSlots.Index(math.max(fromSlot, toSlot)))
+				elseif RoofSlots.Is(toSlot) then Loc.Msg(
+					"Museum.RoofSwapped",
+					RoofSlots.Index(fromSlot),
+					RoofSlots.Index(toSlot)
+				)
 				else Loc.Msg("Museum.Swapped", fromSlot, toSlot),
 			"Go"
 		)
@@ -419,6 +484,15 @@ function MuseumService.Init()
 					tryDisplay(player, plot, slot)
 				end)
 		end
+	end
+	if RoofSlots.AtPlinth(PLINTH, false) then -- только музей с тумбой у входа (D118)
+		TimeService.OnPhaseChanged(settlePlinths)
+		task.spawn(function()
+			while true do
+				task.wait(GameConfig.Time.TickSeconds)
+				settlePlinths()
+			end
+		end)
 	end
 end
 
@@ -499,6 +573,7 @@ function MuseumService.UnloadMuseum(player: Player)
 		for _, spot in plot.roofSpots do
 			spot:SetAttribute("Occupied", false)
 		end
+		MuseumService.RefreshPlinth(plot)
 	end
 end
 
