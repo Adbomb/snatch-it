@@ -9989,7 +9989,7 @@ test(
 
 test(
 	"D118 бросок с лестницы на крышу: монстр падает на пол под ней, а не повисает — оба набора, вдоль и поперёк лестницы",
-	function(A)
+	function(A, _, ctx)
 		ensureDay()
 		doomNight()
 		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
@@ -10037,7 +10037,20 @@ test(
 						if hit then hit.Instance:GetFullName() else "пусто"
 					)
 				)
-				check(part.Position.Y < middle.Y, rarity .. ": выше лестницы")
+				-- лежит прямо на нём (у нетвёрдого на наклоне — не выше DropFit.Rise). Пол — и сама крыша: у набора Old она
+				-- в шаге от середины лестницы
+				local carry = GameConfig.Carry
+				local gap = low.Y - 0.5 - hit.Position.Y
+				local most = if carry.DropSolid then 0.1 else carry.DropFit.Rise + 0.1
+				check(gap > -0.1 and gap <= most, ("%s: над полом на %.2f"):format(rarity, gap))
+				ctx.note(
+					("%s: на «%s», пол %.1f от пола лестницы, над ним %.2f"):format(
+						rarity,
+						hit.Instance.Name,
+						hit.Position.Y - (middle.Y - 4.8),
+						gap
+					)
+				)
 				ItemRegistry.Discard(uid, "тест")
 				part:Destroy()
 			end
