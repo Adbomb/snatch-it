@@ -190,6 +190,30 @@ do
 	check(Loc.Form(n) == form, ("%d — форма %s"):format(n, form))
 end
 
+print("Закрытие окон не возвращает панель (п. 1а)")
+-- StudMotion при закрытии окна включает слои, которые спрятал. Панель не вернётся, пока хозяин прячет только рамку
+-- (Visible), а Enabled своего слоя не трогает; само поведение проверяется в Play.
+for _, file in
+	{
+		"Controllers/TutorialController",
+		"Controllers/RaidHintController",
+		"Controllers/PracticeController",
+		"UI/GuidePanel",
+		"UI/RaidCard",
+	}
+do
+	local source = fs.readFile("src/client/" .. file .. ".luau"):gsub("%-%-[^\n]*", "")
+	local touched = false
+	for name in source:gmatch("([%w_]+)%.Enabled%s*=[^=]") do
+		touched = touched or name:lower():find("gui") ~= nil or name:lower():find("layer") ~= nil
+	end
+	check(not touched, file .. " — слой панели не включает и не выключает")
+end
+check(
+	fs.readFile("src/client/UI/GuidePanel.luau"):find("frame.Visible = false", 1, true) ~= nil,
+	"GuidePanel прячет рамку, а не слой"
+)
+
 print("Минуты до Судной ночи")
 local time = GameConfig.Time
 local length = GameTime.CycleLength()

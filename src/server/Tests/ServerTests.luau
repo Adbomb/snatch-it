@@ -172,8 +172,16 @@ local function check(condition: any, message: string)
 	end
 end
 
+-- Вход уже игравшим (D55: обучение пройдено, тесты обучения — свои). Такого вход ставит в его музей (D120), а тесты
+-- начинаются с пустого неба над картой (TestPlayer.new): без возврата площадка «D52: бег…» оказывается под полом музея.
 local function join(player: any): boolean
-	return PlayerSession.Join(player, { mock = true, veteran = true }) -- D55: обучение пройдено (тесты обучения — свои)
+	local start = player.Character.PrimaryPart.Position
+	local ok = PlayerSession.Join(player, { mock = true, veteran = true })
+	if ok and player.Character then
+		player:MoveTo(start)
+		MoveGuard.Mark(player)
+	end
+	return ok
 end
 
 local function leave(player: any)
