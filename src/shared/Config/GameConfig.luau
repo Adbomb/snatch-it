@@ -267,6 +267,7 @@ GameConfig.Carry = {
 	WeightSpeed = { Light = 1, Medium = 0.9, Heavy = 0.8 },
 	PickupDistance = MuseumSet.Reach.Pickup, -- радиус подсказки «Поднять»
 	DropForward = MuseumSet.Reach.Drop, -- на сколько стадов перед собой кладётся брошенный предмет
+	DropAbove = MuseumSet.Reach.DropAbove, -- с какой высоты над игроком ищется пол под ним
 }
 
 GameConfig.Spawn = {

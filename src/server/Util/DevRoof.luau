@@ -1,10 +1,13 @@
 -- Показ крыши музея (D112 п. 5–6) — только Studio, для кадров и приёмки: команда DevTools «RoofShow <участок 1…5> [биом
 -- босса] [id1 id2 id3 id4]» ставит на крышу участка босса и четырёх Легендарных теми же правилами, что игра
--- (Shared/RoofSlots, Shared/RoofBossRules, MonsterSize «Roof»), но без владельца, профиля и реестра; «RoofShow
--- <участок> off» убирает. «RoofRaid host <вид…>» — тестовый хозяин на свободном участке с настоящими Легендарными на
--- крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же обработчиками, что подсказка «Украсть»;
--- «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного. Таблица роста — scripts/lune/roof_heights.luau.
--- Зависит от BossService, PlotService, Util/ItemFactory, Shared/RoofSlots, Shared/RoofBossRules, Config/MuseumSet.
+-- (Shared/RoofSlots, Shared/RoofBossRules, MonsterSize «Roof»), но без владельца, профиля и реестра. У музея с тумбой у
+-- входа (D117, набор X3) первый Легендарный встаёт на неё, а каменная статуя тумбы прячется. «RoofShow <участок> off»
+-- всё убирает и возвращает статую. «RoofRaid host <вид…>» — тестовый хозяин на свободном участке с настоящими
+-- Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши
+-- теми же обработчиками, что подсказка «Украсть»; «RoofRaid off» — хозяин выходит. Возвращает размеры поставленного.
+-- Таблица роста — scripts/lune/roof_heights.luau.
+-- Зависит от BossService, PlotService, World/Models/MuseumB, Util/ItemFactory, Shared/RoofSlots, Shared/RoofBossRules,
+-- Config/MuseumSet.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -18,11 +21,20 @@ local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local BossService = require(Server.Services.BossService)
 local PlotService = require(Server.Services.PlotService)
 local ItemFactory = require(Server.Util.ItemFactory)
+local MuseumB = require(Server.World.Models.MuseumB)
 
 local NAME = "RoofShow"
 local DEFAULT = { "Z8CloudWhale", "Z12GeodeBasilisk", "Z1DaisywingDragonfly", "Z3PagodaCeratops" }
 
 local DevRoof = {}
+
+-- Статуя тумбы у входа: видна, пока на тумбе нет живого монстра (без тумбы — ничего).
+local function showStatue(plot: PlotService.Plot, shown: boolean)
+	local building = plot.model:FindFirstChild("Building")
+	if building then
+		MuseumB.ShowPlinthStatue(building, shown)
+	end
+end
 
 local function monster(folder: Instance, plot: PlotService.Plot, index: number, itemId: string): string
 	if not Items[itemId] then
@@ -31,7 +43,12 @@ local function monster(folder: Instance, plot: PlotService.Plot, index: number, 
 	local part = ItemFactory.Create(itemId, "Legendary", "Roof")
 	part.Anchored = true
 	part.CanCollide = false
-	part.CFrame = RoofSlots.Frame(RoofSlots.Slot(index), plot.floorOrigin, part.Size.Y)
+	local height = part.Size.Y
+	local onPlinth = if index == 1 then RoofSlots.Plinth(plot.floorOrigin, height, plot.side) else nil
+	part.CFrame = onPlinth or RoofSlots.Frame(RoofSlots.Slot(index), plot.floorOrigin, height, plot.side)
+	if onPlinth then
+		showStatue(plot, false)
+	end
 	part.Parent = folder
 	return ("%s %.1f × %.1f × %.1f"):format(itemId, part.Size.X, part.Size.Y, part.Size.Z)
 end
@@ -127,6 +144,7 @@ function DevRoof.Run(words: { string }): string
 	if old then
 		old:Destroy()
 	end
+	showStatue(plot, true)
 	if words[3] == "off" then
 		return "крыша убрана"
 	end

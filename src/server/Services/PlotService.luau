@@ -3,6 +3,7 @@
 -- Музей D48-C уровня владельца (здание, галереи, открытые места; у свободного участка — уровень 1); шаблон обстановки
 -- хранилища для клиента владельца. Огромной гантели во дворе нет (D51: гантель — в руке у тренирующегося,
 -- GymService); уровень гантели владельца — атрибут для таблички «Улучшение».
+-- plot.side — с какой стороны входа тумба Легендарного (D117 п. 3): 1, -1 или 0 (тумбы нет), от неё — места крыши.
 -- Атрибуты модели участка для клиента: OwnerUserId, OwnerName, MuseumLevel, FloorOrigin, DumbbellLevel (0 — нет).
 -- Зависит от Util/PartBuilder, World/MapLayout, GameConfig, Util/Log.
 
@@ -24,6 +25,7 @@ export type Plot = {
 	roofSpots: { [number]: BasePart }, -- точки «Украсть» у мест крыши
 	chest: BasePart,
 	floorOrigin: CFrame,
+	side: number, -- сторона тумбы у входа: 1, -1 или 0 (её нет)
 	accent: Color3,
 	level: number,
 	fieldCFrame: CFrame,
@@ -62,6 +64,7 @@ function PlotService.Init(world: Folder)
 			roofSpots = parts.roofSpots,
 			chest = parts.chest,
 			floorOrigin = parts.floorOrigin,
+			side = parts.side,
 			accent = parts.accent,
 			level = 1,
 			fieldCFrame = parts.fieldCFrame,
@@ -84,7 +87,7 @@ end
 -- Каменные статуи у крыльца всех музеев (D101) — после ItemFactory.Preload: черепаха — модель существа.
 function PlotService.BuildStatues()
 	for _, plot in plots do
-		PartBuilder.BuildStatues(plot.model, MapLayout.PlotCFrame(plot.index))
+		PartBuilder.BuildStatues(plot.model, MapLayout.PlotCFrame(plot.index), plot.side)
 	end
 end
 

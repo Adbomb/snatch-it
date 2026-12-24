@@ -76,7 +76,8 @@ local function placeOnRoof(part: BasePart, plot: PlotService.Plot, slot: number)
 	part.Anchored = true
 	part.CanCollide = false -- ночью по крыше ходят вор и хозяин: монстр занимает место почти целиком (D112)
 	ItemFactory.Resize(part, "Roof")
-	part.CFrame = RoofSlots.Frame(slot, plot.floorOrigin, part.Size.Y)
+	-- сюда же — перенос места 21 (D117, шаг ночи): днём RoofSlots.Plinth, под GameTime.ExhibitLock — крыша
+	part.CFrame = RoofSlots.Frame(slot, plot.floorOrigin, part.Size.Y, plot.side)
 	part:SetAttribute("Slot", slot)
 	local label = part:FindFirstChild("Label")
 	if label then
@@ -120,7 +121,7 @@ function MuseumService.Present(player: Player, plot: PlotService.Plot, slot: num
 	local remote = Remotes.Get(Remotes.Names.ExhibitPlaced)
 	local payload = { itemId = itemId, rarity = rarity, slot = slot, plot = plot.index } -- rarity — особи (D100)
 	local position = if RoofSlots.Is(slot)
-		then RoofSlots.Frame(slot, plot.floorOrigin, 0).Position
+		then RoofSlots.Frame(slot, plot.floorOrigin, 0, plot.side).Position
 		else plot.showcases[slot].Position
 	for _, other in Players:GetPlayers() do
 		if other == player then

@@ -1,5 +1,6 @@
 -- Строит участки-музеи D101 (музей Б «Двор», Config/MuseumSet): здание целиком (World/Models/MuseumB — корпус,
--- отделка, пандусы, хранилище под задним корпусом, свет, табличка с именем владельца) и постоянные части с механикой:
+-- отделка, пандусы, хранилище под задним корпусом, свет, табличка с именем владельца, у музея ×3 — тумба Легендарного у
+-- входа со стороны side, D117) и постоянные части с механикой:
 -- невидимая точка участка Floor (круглое фото владельца OwnerTag, D41), 20 мест Showcase_n (невидимая тумба —
 -- столкновение и опора экспоната, размер — постамента по редкости особи, вид — меши места MuseumB.DressPlace; табличка
 -- World/Plaque на пюпитре — «СВОБОДНО» с голограммой, название и доход экспоната или «откроется на ур. N», D50; верх-
@@ -59,6 +60,7 @@ export type PlotParts = {
 	roofSpots: { [number]: BasePart }, -- невидимые точки «Украсть» у мест крыши: номер места → деталь
 	chest: BasePart,
 	floorOrigin: CFrame, -- середина фасада на полу первого этажа, вход в -Z (оси участка, Layout.Plot)
+	side: number, -- сторона тумбы Легендарного у входа (MuseumSet.Map.Plots): 1, -1 или 0 (тумбы нет)
 	accent: Color3,
 	fieldCFrame: CFrame, -- центр поля качалки на уровне двора
 	signBoard: BasePart, -- табло таблички «Улучшение» (лицо — сторона -Z, к полю)
@@ -283,6 +285,7 @@ end
 function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance): PlotParts
 	local accent = Museum.Accents[(index - 1) % #Museum.Accents + 1]
 	local floorOrigin = origin * CFrame.new(0, PartBuilder.FloorTop, 0)
+	local side = MuseumSet.Map.Plots[index].side
 
 	local model = Instance.new("Model")
 	model.Name = "Plot_" .. index
@@ -305,8 +308,8 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	tag.Parent = floor
 	tag.WorldPosition = (floorOrigin * CFrame.new(L.OwnerTag)).Position
 
-	-- Здание целиком (все крылья сразу); имя владельца на табличке — по атрибуту участка OwnerName.
-	local building = MuseumB.BuildBuilding(origin, model, { owner = "" })
+	-- Здание целиком (все крылья сразу); имя владельца на табличке и вывеске тумбы — по атрибуту участка OwnerName.
+	local building = MuseumB.BuildBuilding(origin, model, { owner = "", side = side })
 	model:GetAttributeChangedSignal("OwnerName"):Connect(function()
 		MuseumB.SetOwner(building, model:GetAttribute("OwnerName") or "")
 	end)
@@ -366,7 +369,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 		local point = PartBuilder.MakePart({
 			name = "RoofSpot_" .. index,
 			size = Vector3.new(1, 1, 1),
-			cframe = RoofSlots.Frame(slot, floorOrigin, 0) * CFrame.new(0, L.RoofAccess.Spot.Height, 0),
+			cframe = RoofSlots.Frame(slot, floorOrigin, 0, side) * CFrame.new(0, L.RoofAccess.Spot.Height, 0),
 			color = Palette.MuseumFloor,
 			transparency = 1,
 			canCollide = false,
@@ -399,6 +402,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 		roofSpots = roofSpots,
 		chest = chest,
 		floorOrigin = floorOrigin,
+		side = side,
 		accent = accent,
 		fieldCFrame = fieldCFrame,
 		signBoard = signBoard,
@@ -408,11 +412,12 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 	return parts
 end
 
--- Статуи у крыльца участка (после загрузки мешей предметов: черепаха — модель существа, World/Models/MuseumB).
-function PartBuilder.BuildStatues(model: Model, origin: CFrame)
+-- Статуи у крыльца участка (после загрузки мешей предметов: черепаха — модель существа, World/Models/MuseumB); side —
+-- сторона тумбы (PlotParts.side): статуя с этой стороны стоит на ней.
+function PartBuilder.BuildStatues(model: Model, origin: CFrame, side: number)
 	local building = model:FindFirstChild("Building")
 	if building then
-		MuseumB.BuildStatues(building, origin)
+		MuseumB.BuildStatues(building, origin, side)
 	end
 end
 

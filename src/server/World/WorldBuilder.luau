@@ -9,7 +9,8 @@
 -- Зоны 1–4 трассы — каньоны по видео владельца (docs/LEVELS_VIDEO_SPEC.md): пол клеткой зоны, стены, слой, подтёки и
 -- растения строит World/Models/Canyon по теме зоны (TrackThemes.Canyon); на z этих зон вместо переднего обрыва — плато
 -- их последнего яруса до края острова (§6.7), клетка paintCanyon на них не ставится.
--- Зависит от MapLayout, ModelBuilder, Palette, Studs, Hologram, Signs, World/Models/*, GameConfig, ZonePatterns,
+-- Площадь музея ×3 (набор "X3", D117) — отдельно: World/Plaza вместо buildGround и buildCliffs.
+-- Зависит от MapLayout, Blocks, Plaza, ModelBuilder, Palette, Studs, Hologram, Signs, World/Models/*, GameConfig, ZonePatterns,
 -- Config/MuseumSet, TrackThemes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,9 +21,11 @@ local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- ра
 local ZonePatterns = require(ReplicatedStorage.Shared.Config.ZonePatterns)
 local World = ServerScriptService.Server.World
 local Hologram = require(World.Hologram)
+local Blocks = require(World.Blocks)
 local MapLayout = require(World.MapLayout)
 local ModelBuilder = require(World.ModelBuilder)
 local Palette = require(World.Palette)
+local Plaza = require(World.Plaza)
 local Signs = require(World.Signs)
 local Studs = require(World.Studs)
 local Canyon = require(World.Models.Canyon)
@@ -40,6 +43,7 @@ local ZoneDecor = require(World.Models.ZoneDecor)
 
 local B = ModelBuilder.Brick
 local H = MapLayout.Heights
+local box, drips = Blocks.Box, Blocks.Drips
 local SLAB = 0.4 -- толщина плит покрытия
 local GROUND = 2 -- толщина плиты травы
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- ось цилиндра вертикально
@@ -73,28 +77,6 @@ local function place(key: string, build: () -> { ModelBuilder.Brick }, at: CFram
 	return ModelBuilder.Place(model, at, parent)
 end
 
--- Брусок по границам (x0 < x1, z0 < z1).
-local function box(
-	x0: number,
-	x1: number,
-	y0: number,
-	y1: number,
-	z0: number,
-	z1: number,
-	color: Color3,
-	extra: { [string]: any }?
-)
-	local size = Vector3.new(x1 - x0, y1 - y0, z1 - z0)
-	return B(size, Vector3.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color, extra)
-end
-
--- Проём под хранилищем музея index (D101: под задним корпусом музея Б, со стенами): мировые x0, x1, z0, z1.
-local function vaultHole(index: number): (number, number, number, number)
-	local c = MapLayout.PlotCFrame(index).Position
-	local v = Layout.Plot.Vault
-	return c.X + v.X0 - v.Wall, c.X + v.X1 + v.Wall, c.Z + v.Z0 - v.Wall, c.Z + v.Z1 + v.Wall
-end
-
 local function buildGround(parent: Instance)
 	local island = MapLayout.Island
 	-- Шире обрывов на 2: боковые грани земли и обрывов не совпадают (D36). Плита травы — вокруг проёмов под
@@ -103,7 +85,7 @@ local function buildGround(parent: Instance)
 	local y0, y1 = H.Ground - GROUND, H.Ground
 	local holes = {}
 	for index = 1, GameConfig.World.PlotCount do
-		local a, b, c, d = vaultHole(index)
+		local a, b, c, d = MapLayout.VaultHole(index)
 		table.insert(holes, { a, b, c, d })
 	end
 	table.sort(holes, function(p, q)
@@ -136,37 +118,6 @@ local function buildGround(parent: Instance)
 	end
 	table.insert(bricks, box(from, x1, y0, y1, hz0, hz1, Palette.Field))
 	ModelBuilder.Build("Ground", bricks).Parent = parent
-end
-
--- «Натёки» травы на грани обрыва: бруски разной длины свисают с травы. Грань — along ("x" или "z") от a до b
--- на fixed, inward — куда смотрит грань (±1 по другой оси), top — верх земли, maxLen — длиннейший натёк.
--- Натёк выступает из грани на 1.4 (дальше свеса травы на 1), верх уходит в траву.
-local function drips(
-	bricks: { ModelBuilder.Brick },
-	random: Random,
-	along: string,
-	a: number,
-	b: number,
-	fixed: number,
-	inward: number,
-	top: number,
-	maxLen: number,
-	color: Color3?
-)
-	local t = a + 2 -- от края грани отступ: натёк не совпадает гранью со свесом соседней грани
-	while t < b - 2 do
-		local w = math.min(random:NextInteger(3, 7), b - 2 - t)
-		local len = random:NextInteger(1, maxLen)
-		local c = fixed + inward * 0.4
-		local center = t + w / 2
-		local y = top - len / 2 + 0.5
-		if along == "x" then
-			table.insert(bricks, B(Vector3.new(w, len + 1, 2), Vector3.new(center, y, c), color or Palette.CliffGrass))
-		else
-			table.insert(bricks, B(Vector3.new(2, len + 1, w), Vector3.new(c, y, center), color or Palette.CliffGrass))
-		end
-		t += w + random:NextInteger(1, 4)
-	end
 end
 
 -- Последняя зона карты — каньон (D84 п.5): за концом трассы — хвост каньона (buildTrackEnd), конца коридора (земляной
@@ -857,8 +808,12 @@ end
 
 function WorldBuilder.Build(parent: Instance)
 	local map = folder("Map", parent)
-	buildGround(map)
-	buildCliffs(map)
+	if MapLayout.Plaza then
+		Plaza.Build(map) -- музей ×3 (D117): своя земля, обрывы, край каньона, дорожки
+	else
+		buildGround(map)
+		buildCliffs(map)
+	end
 	buildShops(map)
 	buildSpawn(map)
 	if GameConfig.Throw.OldLoop then
@@ -915,7 +870,7 @@ end
 
 -- Объём хранилища участка index в мире: центр и размер (контур зала × от низа пола хранилища до низа пола зала).
 function WorldBuilder.VaultVolume(index: number): { cframe: CFrame, size: Vector3 }
-	local x0, x1, z0, z1 = vaultHole(index)
+	local x0, x1, z0, z1 = MapLayout.VaultHole(index)
 	local floor = H.Floor
 	local v = Layout.Plot.Vault
 	local bottom = floor + v.Floor - v.Wall

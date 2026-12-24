@@ -8,11 +8,28 @@
 -- Ни от чего не зависит.
 
 export type Box = { lo: Vector3, hi: Vector3, role: string }
+-- Слой тумбы: высоты от земли, отступ внутрь от Size спереди и по бокам (inset) и сзади (back), золото или камень.
+export type PlinthLayer = {
+	name: string,
+	y0: number,
+	y1: number,
+	inset: number,
+	back: number,
+	gold: boolean?,
+	role: string?, -- цвет по роли (World/Models/MuseumB); без неё — как у колонн
+}
 export type Plinth = {
 	Size: Vector3,
 	At: Vector3,
 	Stand: number,
-	Sign: { Center: Vector3, Size: Vector3, Pixels: number },
+	Layers: { PlinthLayer },
+	Sign: {
+		Center: Vector3,
+		Size: Vector3,
+		Pixels: number,
+		Text: number,
+		Frame: { Center: Vector3, Size: Vector3 },
+	},
 	Statue: { length: number, width: number, height: number },
 }
 export type Place = { slot: number, zone: string, center: Vector3, face: Vector3, unlock: number }

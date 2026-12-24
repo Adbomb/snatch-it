@@ -5,8 +5,12 @@
 -- тёмной обводкой Highlight, D113). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
 -- постамент по редкости особи, верх по теме монстра, полоса редкости; главный пьедестал — верх по теме, без темы и
 -- пустой — бархат. Золото — гладкий Metal (Foil вблизи рябит, владелец 2026-12-11), у люстр — Foil.
+-- Тумба Легендарного у входа (D117 п. 2–4, только если есть Layout.Plinth): камень с золотым поясом сбоку от крыльца со
+-- стороны side (1 или -1), спереди вывеска с именем хозяина (музей свободен — «MONSTER MUSEUM»); статуя этой стороны
+-- крыльца стоит на тумбе. ShowPlinthStatue прячет её, пока на тумбе живой монстр.
 -- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
--- Зависит от AssetService, Config/MuseumSet, Config/UITokens, World/MuseumBKit, Util/ItemFactory (статуи).
+-- Зависит от AssetService, Config/MuseumSet, Config/UITokens, Shared/RoofSlots, World/MuseumBKit, Util/ItemFactory
+-- (статуи).
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +18,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local MuseumBKit = require(ServerScriptService.Server.World.MuseumBKit)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 
 local L = MuseumSet.Layout -- раскладка музея по набору (D117)
@@ -45,6 +50,8 @@ local GOLD = Color3.fromRGB(236, 178, 58)
 local STATUE = hex("CFAE7E") -- песчаник стен
 local OUTLINE = hex("5D3A26") -- тёмная обводка (как под золотыми кромками)
 local SIGN = hex("6B2A1A")
+local SIGN_TEXT = { title = hex("FFD45A"), owner = hex("FFF4D6"), stroke = hex("3A1408"), thick = 5 } -- надписи табличек
+local TITLE = "MONSTER MUSEUM"
 local SCREEN = { Terminal = hex("47C9E6"), Security = hex("F0A43A") }
 local SOFT = "LegoSquaresSoft"
 -- Цвет ламп; дальность, яркость и угол — L.Lights.
@@ -57,7 +64,8 @@ local LIGHT_COLOR = {
 local FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 export type PlaceState = { kind: "free" | "locked" | "taken", rarity: string?, theme: string? }
 export type Exhibit = { rarity: string, theme: string?, name: string?, color: Color3? }
-export type Options = { owner: string?, exhibits: { [number]: Exhibit }? }
+-- side — сторона тумбы у входа (Map.Plots набора): 1, -1 или 0
+export type Options = { owner: string?, side: number?, exhibits: { [number]: Exhibit }? }
 
 local templates: { [string]: MeshPart } = {}
 local loaded = false
@@ -360,7 +368,57 @@ local function vault(parent: Instance, origin: CFrame)
 	end
 end
 
--- Имя владельца на табличке над воротами («» — музей свободен).
+-- Доска таблички с надписями на лице (−z): тёмно-красная, без квадратиков. Возвращает SurfaceGui.
+local function signBoard(parent: Instance, cf: CFrame, size: Vector3, pixels: number, name: string): SurfaceGui
+	local board = brick(parent, cf, size, SIGN, name)
+	board.Material = Enum.Material.SmoothPlastic
+	board.MaterialVariant = ""
+	return surface(board, pixels)
+end
+
+-- Золото из деталей — как у мешей отделки: гладкий Metal.
+local function gild(p: Part)
+	p.Color = GOLD
+	p.Material = Enum.Material.Metal
+	p.MaterialVariant = ""
+end
+
+-- Надпись вывески тумбы: имя хозяина, у свободного музея («») — название.
+local function writePlinth(building: Instance, name: string)
+	local sign = building:FindFirstChild("PlinthSign")
+	local text = sign and sign:FindFirstChild("Owner", true)
+	if text and text:IsA("TextLabel") then
+		text.AutoLocalize = name == "" -- название переводится, ник — нет (D105)
+		text.Text = if name == "" then TITLE else name
+	end
+end
+
+-- Тумба Легендарного у входа (оси музея, side — ±1): слои Layout.Plinth.Layers и вывеска в золотой рамке.
+local function plinth(model: Instance, origin: CFrame, side: number, owner: string)
+	local T = L.Plinth
+	if not T then
+		return
+	end
+	local at = origin * CFrame.new(side * T.At.X, T.At.Y, T.At.Z)
+	local x, z = T.Size.X / 2, T.Size.Z / 2
+	for _, layer in T.Layers do
+		local half = x - layer.inset
+		local lo = Vector3.new(-half, layer.y0, layer.inset - z)
+		local color = ROLE[layer.role or "Pillar"]
+		local part = box(model, at, lo, Vector3.new(half, layer.y1, z - layer.back), color, layer.name)
+		if layer.gold then
+			gild(part)
+		end
+	end
+	local sign = T.Sign
+	gild(brick(model, at * CFrame.new(sign.Frame.Center), sign.Frame.Size, GOLD, "PlinthFrame"))
+	local gui = signBoard(model, at * CFrame.new(sign.Center), sign.Size, sign.Pixels, "PlinthSign")
+	local text = label(gui, "", (1 - sign.Text) / 2, sign.Text, SIGN_TEXT.owner, SIGN_TEXT.stroke, SIGN_TEXT.thick)
+	text.Name = "Owner"
+	writePlinth(model, owner)
+end
+
+-- Имя владельца на табличке над воротами и на вывеске тумбы («» — музей свободен).
 function MuseumB.SetOwner(building: Instance, name: string)
 	local sign = building:FindFirstChild("Sign")
 	local owner = sign and sign:FindFirstChild("Owner", true)
@@ -368,6 +426,7 @@ function MuseumB.SetOwner(building: Instance, name: string)
 		owner.AutoLocalize = false -- ник не переводится (D105)
 		owner.Text = name
 	end
+	writePlinth(building, name)
 end
 
 -- Здание музея без мест: модель Building в parent; origin — начало музея (середина фасада на земле, вход в −z).
@@ -435,12 +494,11 @@ function MuseumB.BuildBuilding(origin: CFrame, parent: Instance, options: Option
 		local at = origin * CFrame.new(bn.center)
 		mesh(model, "Bench", CFrame.lookAt(at.Position, at.Position + origin:VectorToWorldSpace(bn.face)))
 	end
-	local sign = brick(model, origin * CFrame.new(L.Sign.Center), L.Sign.Size, SIGN, "Sign")
-	sign.Material = Enum.Material.SmoothPlastic
-	sign.MaterialVariant = ""
-	local gui = surface(sign, L.Sign.Pixels)
-	label(gui, "MONSTER MUSEUM", 0.08, 0.5, hex("FFD45A"), hex("3A1408"), 5)
-	label(gui, opts.owner or "", 0.6, 0.32, hex("FFF4D6"), hex("3A1408"), 5).Name = "Owner"
+	local owner = opts.owner or ""
+	local gui = signBoard(model, origin * CFrame.new(L.Sign.Center), L.Sign.Size, L.Sign.Pixels, "Sign")
+	label(gui, TITLE, 0.08, 0.5, SIGN_TEXT.title, SIGN_TEXT.stroke, SIGN_TEXT.thick)
+	label(gui, owner, 0.6, 0.32, SIGN_TEXT.owner, SIGN_TEXT.stroke, SIGN_TEXT.thick).Name = "Owner"
+	plinth(model, origin, RoofSlots.Side(opts.side or 0), owner)
 	model.Parent = parent
 	return model
 end
@@ -507,10 +565,38 @@ local function extents(model: Model, frame: CFrame): (Vector3, Vector3)
 	return lo, hi
 end
 
+-- Каменная статуя на тумбе у входа: shown = false — спрятана (детали и обводка), пока там стоит живой монстр; true —
+-- снова видна. Модель не удаляется. Состояние помнит атрибут PlinthStatueHidden здания: статуя, поставленная позже, —
+-- тоже по нему. Тумбы нет — ничего не делает.
+function MuseumB.ShowPlinthStatue(building: Instance, shown: boolean)
+	if not L.Plinth then
+		return
+	end
+	building:SetAttribute("PlinthStatueHidden", if shown then nil else true)
+	for _, statue in building:GetChildren() do
+		for _, d in if statue:GetAttribute("OnPlinth") then statue:GetDescendants() else {} do
+			if d:IsA("Highlight") then
+				d.Enabled = shown
+			elseif d:IsA("BasePart") then
+				local own = d:GetAttribute("OwnTransparency") -- своя прозрачность детали, пока статуя спрятана
+				if shown and own then
+					d.Transparency = own
+					d:SetAttribute("OwnTransparency", nil)
+				elseif not shown and not own then
+					d:SetAttribute("OwnTransparency", d.Transparency)
+					d.Transparency = 1
+				end
+			end
+		end
+	end
+end
+
 -- Каменные статуи у крыльца (после загрузки мешей предметов): прежние в building заменяются. Модель — лицом к оси
--- ворот, длина вдоль взгляда, ширина и рост — не больше заданных в L.Statues, низ — на верху постамента.
-function MuseumB.BuildStatues(building: Instance, origin: CFrame)
+-- ворот, длина вдоль взгляда, ширина и рост — не больше заданных в L.Statues, низ — на верху постамента. Есть тумба —
+-- статуя с её стороны (side) стоит на ней, лицом к площади, с пределами Layout.Plinth.Statue.
+function MuseumB.BuildStatues(building: Instance, origin: CFrame, side: number)
 	MuseumB.Preload()
+	local T, s = L.Plinth, RoofSlots.Side(side)
 	for _, spec in L.Statues do
 		local old = building:FindFirstChild("Statue" .. spec.kind)
 		if old then
@@ -518,12 +604,19 @@ function MuseumB.BuildStatues(building: Instance, origin: CFrame)
 		end
 		local model = statueModel(spec.kind, spec.item)
 		if model then
-			local top = origin * CFrame.new(spec.top)
-			local frame = CFrame.lookAt(top.Position, top.Position + origin:VectorToWorldSpace(spec.face))
+			local at, face = spec.top, spec.face
+			local limit: { length: number, width: number, height: number } = spec
+			if T and spec.top.X * s > 0 then
+				at, face, limit = Vector3.new(s * T.At.X, T.Size.Y, T.Stand), Vector3.new(0, 0, -1), T.Statue
+				model:SetAttribute("OnPlinth", true)
+			end
+			local top = origin * CFrame.new(at)
+			local frame = CFrame.lookAt(top.Position, top.Position + origin:VectorToWorldSpace(face))
 			model:PivotTo(frame)
 			local lo, hi = extents(model, frame)
 			local size = hi - lo
-			model:ScaleTo(model:GetScale() * math.min(spec.length / size.Z, spec.width / size.X, spec.height / size.Y))
+			local k = math.min(limit.length / size.Z, limit.width / size.X, limit.height / size.Y)
+			model:ScaleTo(model:GetScale() * k)
 			lo, hi = extents(model, frame)
 			local mid = (lo + hi) / 2
 			model:PivotTo(frame * CFrame.new(-mid.X, -lo.Y, -mid.Z) * frame:ToObjectSpace(model:GetPivot()))
@@ -538,6 +631,9 @@ function MuseumB.BuildStatues(building: Instance, origin: CFrame)
 			model.Parent = building
 		end
 	end
+	if building:GetAttribute("PlinthStatueHidden") then
+		MuseumB.ShowPlinthStatue(building, false)
+	end
 end
 
 -- Собирает музей целиком в parent (предпросмотр и тесты): здание, места (exhibits — без моделей монстров), статуи.
@@ -547,7 +643,7 @@ function MuseumB.Build(origin: CFrame, parent: Instance, options: Options?): Mod
 	local model = Instance.new("Model")
 	model.Name = "MuseumB"
 	local building = MuseumB.BuildBuilding(origin, model, opts)
-	MuseumB.BuildStatues(building, origin)
+	MuseumB.BuildStatues(building, origin, opts.side or 0)
 	local exhibits = opts.exhibits or {}
 	local places = Instance.new("Folder")
 	places.Name = "Places"

@@ -31,7 +31,8 @@ MapLayout.Heights = {
 -- CanyonOuter — край плато каньона от оси: от ширины площади он не зависит (D117 п. 7).
 MapLayout.SafeZone = MAP.SafeZone
 MapLayout.CanyonOuter = MAP.CanyonOuter
-MapLayout.Trees = MAP.Trees -- деревья на боковых террасах и обрывах: места по z (World/WorldBuilder)
+MapLayout.Trees = MAP.Trees -- деревья на боковых террасах и обрывах: места по z (World/WorldBuilder, World/Plaza)
+MapLayout.Plaza = MAP.Plaza -- площадь музея ×3: край каньона, дорожки, кусты (World/Plaza); у старого музея — nil
 MapLayout.CorridorHalf = 92
 
 -- Обрывы (D36): земля 30 с травой поверху; у безопасной зоны сзади и по бокам — уступом: нижняя терраса
@@ -70,6 +71,36 @@ function MapLayout.PlotYard(index: number): { field: Vector2, sign: Vector2 }
 	local k = if PLOTS[index].side > 0 then -1 else 1
 	local yard = MAP.Yard
 	return { field = yard.field * Vector2.new(k, 1), sign = yard.sign * Vector2.new(k, 1) }
+end
+
+-- Проём под хранилищем музея index (D101: под задним корпусом, со стенами): мировые x0, x1, z0, z1. Участок повёрнут
+-- только на четверти оборота — проём остаётся по осям.
+function MapLayout.VaultHole(index: number): (number, number, number, number)
+	local plot, v = PLOTS[index], MuseumSet.Layout.Plot.Vault
+	assert(plot.turn % 90 == 0, "MapLayout: участок повёрнут не на четверть оборота")
+	local cos = math.round(math.cos(math.rad(plot.turn)))
+	local sin = math.round(math.sin(math.rad(plot.turn)))
+	local ax, az = v.X0 - v.Wall, v.Z0 - v.Wall
+	local bx, bz = v.X1 + v.Wall, v.Z1 + v.Wall
+	local x0, z0 = ax * cos + az * sin, az * cos - ax * sin
+	local x1, z1 = bx * cos + bz * sin, bz * cos - bx * sin
+	return plot.x + math.min(x0, x1), plot.x + math.max(x0, x1), plot.z + math.min(z0, z1), plot.z + math.max(z0, z1)
+end
+
+-- Занятые места перед музеем в координатах участка (середина и стороны по земле): тумба, поле качалки, табличка.
+function MapLayout.PlotBusy(index: number): { { center: Vector2, size: Vector2 } }
+	local yard, plinth = MapLayout.PlotYard(index), MuseumSet.Layout.Plinth
+	local busy = {
+		{ center = yard.field, size = GameConfig.Gym.FieldSize },
+		{ center = yard.sign, size = GameConfig.Gym.FieldSize },
+	}
+	if plinth then
+		table.insert(busy, {
+			center = Vector2.new(PLOTS[index].side * plinth.At.X, plinth.At.Z),
+			size = Vector2.new(plinth.Size.X, plinth.Size.Z),
+		})
+	end
+	return busy
 end
 
 -- Лавки у переднего края по бокам от полосы броска, лицом к полю (D41: World/Models/Shops; D104 — ближе к уровням; место —

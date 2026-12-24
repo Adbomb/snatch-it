@@ -2,8 +2,11 @@
 -- Проверка набора музея ×3 (D115–D117, docs/MUSEUM_X3_PLAN.md) без Roblox Studio (Lune), до стройки: поля обоих наборов
 -- одинаковы; хранилище обычного размера — под полом, со свободным проходом от двери до комнаты; тумба у входа не
 -- задевает крыльцо, статуи и поле качалки; пять повёрнутых участков, их тумбы, крыши и хранилища не пересекаются и стоят
--- на земле, место за полосой броска пустое; дальность «Украсть» — как в плане. Старый набор сверяет dump_museum.luau,
--- общую раскладку обоих — check_museum_layout.luau. Запуск: lune run scripts/lune/check_museum_x3.luau. Ошибка — код 1.
+-- на земле, место за полосой броска пустое; дальность «Украсть» — как в плане. Пять участков собираются кодом игры
+-- (Util/PartBuilder, World/Models/MuseumB): место крыши 21 — со стороны тумбы, тумба — ровно по размеру и месту, на
+-- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается. Старый набор сверяет
+-- dump_museum.luau, общую раскладку обоих — check_museum_layout.luau.
+-- Запуск: lune run scripts/lune/check_museum_x3.luau. Ошибка — код 1.
 
 local process = require("@lune/process")
 
@@ -45,7 +48,10 @@ local function same(a: any, b: any, path: string)
 	end
 	for key in b do
 		-- списки (деревья, лампы) могут быть разной длины
-		check(type(key) == "number" or a[key] ~= nil, ("%s.%s: нет в старом"):format(path, tostring(key)))
+		check(
+			type(key) == "number" or a[key] ~= nil or (path == "набор.Map" and key == "Plaza"), -- площадь — только у ×3
+			("%s.%s: нет в старом"):format(path, tostring(key))
+		)
 	end
 	for key, value in a do
 		if type(key) == "string" then
@@ -214,6 +220,8 @@ local T = L.Plinth
 local plinth = rect(T.At.X - T.Size.X / 2, T.At.X + T.Size.X / 2, T.At.Z - T.Size.Z / 2, T.At.Z + T.Size.Z / 2)
 check(plinth[4] < L.Size.Porch, "тумба задевает крыльцо")
 check(plinth[1] > P.Door.Size.X / 2, "тумба закрывает ворота")
+-- 2.4 — середина самого маленького персонажа над землёй: луч, начатый внутри тумбы, её не видит
+check(GameConfig.Carry.DropAbove + 2.4 > T.Size.Y + 1, "брошенный у тумбы монстр окажется внутри неё")
 local yard = X3.Map.Yard
 local field = rect(-yard.field.X - 6, -yard.field.X + 6, yard.field.Y - 6, yard.field.Y + 6)
 check(
@@ -222,12 +230,12 @@ check(
 )
 for _, s in L.Statues do
 	check(s.top.Y < T.Size.Y, "постамент статуи выше тумбы")
-	local half = Vector3.new(15.6, 0, 9.9) -- низ каменного постамента статуи в общей модели ×3
+	local half = Vector3.new(15.75, 0, 9.975) -- низ каменного постамента статуи в общей модели ×3 (museum_b_kit.py)
 	local base = rect(s.top.X - half.X, s.top.X + half.X, s.top.Z - half.Z, s.top.Z + half.Z)
 	check(not hit(field, base), "поле качалки под статуей")
 	if s.top.X > 0 then
 		check(
-			base[1] >= plinth[1] and base[2] <= plinth[2],
+			base[1] >= plinth[1] and base[2] <= plinth[2] and base[3] >= plinth[3] and base[4] <= plinth[4],
 			"постамент статуи торчит из тумбы"
 		)
 	end
@@ -322,6 +330,238 @@ for _, index in X3.Map.Order do
 	seen[index] = true
 end
 check(X3.Map.CanyonOuter == Old.Map.CanyonOuter, "каньон сдвинулся")
+
+print("Собранные участки:")
+-- Чего нет у @lune/roblox (как в dump_museum.luau): сигналы детей, точки ламп, поворот и масштаб модели. Меши отделки
+-- не строятся: здесь проверяются детали кода.
+for _, name in { "ChildAdded", "ChildRemoved" } do
+	roblox.implementProperty("Instance", name, function()
+		return { Connect = function() end }
+	end, function() end)
+end
+for _, name in { "Position", "WorldPosition" } do
+	roblox.implementProperty("Attachment", name, function(self)
+		return self:GetAttribute("Set" .. name) or Vector3.zero
+	end, function(self, value)
+		self:SetAttribute("Set" .. name, value)
+	end)
+end
+local function pivotOf(model)
+	return if model.PrimaryPart then model.PrimaryPart.CFrame else model.WorldPivot
+end
+local function partsOf(root)
+	local list = {}
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(list, d)
+		end
+	end
+	return list
+end
+roblox.implementMethod("Model", "GetPivot", pivotOf)
+roblox.implementMethod("Model", "PivotTo", function(model, at)
+	local move = at * pivotOf(model):Inverse()
+	for _, part in partsOf(model) do
+		part.CFrame = move * part.CFrame
+	end
+	model.WorldPivot = at
+end)
+roblox.implementMethod("Model", "GetScale", function(model)
+	return model:GetAttribute("Scale") or 1
+end)
+roblox.implementMethod("Model", "ScaleTo", function(model, scale)
+	local k, pivot = scale / model:GetScale(), pivotOf(model)
+	for _, part in partsOf(model) do
+		local at = pivot:ToObjectSpace(part.CFrame)
+		part.CFrame = pivot * CFrame.new(at.Position * k) * at.Rotation
+		part.Size *= k
+	end
+	model:SetAttribute("Scale", scale)
+end)
+table.clear(Env.Require("ServerScriptService.Server.World.MuseumBKit").Meshes)
+-- вместо монстра статуи — невидимый корень и видимое тело со сдвигом от него
+Env.Require("ServerScriptService.Server.Util.ItemFactory").Create = function()
+	local root = roblox.Instance.new("Part")
+	root.Size, root.Transparency = Vector3.new(8, 10, 12), 1
+	local body = roblox.Instance.new("Part")
+	body.Size, body.CFrame, body.Transparency = Vector3.new(5, 9, 11), CFrame.new(0.5, -0.4, 0.3), 0.25
+	body.Parent = root
+	return root
+end
+local PartBuilder = Env.Require("ServerScriptService.Server.Util.PartBuilder")
+local MuseumB = Env.Require("ServerScriptService.Server.World.Models.MuseumB")
+local FaceCheck = Env.Require("ServerScriptService.Server.World.FaceCheck")
+local RoofSlots = Env.Require(Shared .. "RoofSlots")
+
+local function close(a, b): boolean
+	return (a - b).Magnitude < 5e-3
+end
+-- Габарит деталей (стоят по осям музея) в осях origin: наименьший и наибольший угол.
+local function bounds(parts, origin)
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, part in parts do
+		local at = origin:ToObjectSpace(part.CFrame)
+		local a, b = at * (part.Size / 2), at * (-part.Size / 2)
+		lo, hi = lo:Min(a):Min(b), hi:Max(a):Max(b)
+	end
+	return lo, hi
+end
+-- Каменный постамент статуи со стороны +x в общей модели отделки ×3 (scripts/blender/museum_b_kit.py).
+local STONE = { lo = Vector3.new(41.25, 0, -38.55), hi = Vector3.new(72.75, 6.75, -18.6) }
+local PLAZA = Vector3.new(0, 0, -1)
+local GROUND = 0.1 -- верх земли
+check(math.abs(MapLayout.Heights.Ground - GROUND) < EPS, "верх земли не 0.1")
+local folder = roblox.Instance.new("Folder")
+local turns = {}
+for i, plot in plots do
+	local origin, s, tag = MapLayout.PlotCFrame(i), plot.side, " (участок " .. i .. ")"
+	local built = PartBuilder.BuildPlot(i, origin, folder)
+	local building = built.model:FindFirstChild("Building")
+	turns[plot.turn] = true
+	check(built.side == s, "нет стороны тумбы" .. tag)
+
+	-- места крыши: 21 — со стороны тумбы, при side −1 все четыре отражены
+	for index, place in L.Roof.Places do
+		local slot = RoofSlots.Slot(index)
+		local want = Vector3.new(place.X * s, L.Roof.Top + L.Roof.Pad, place.Z)
+		local frame = RoofSlots.Frame(slot, built.floorOrigin, 20, s)
+		local at = origin:ToObjectSpace(frame)
+		check(close(at.Position, want + Vector3.new(0, 10, 0)), "место " .. slot .. " не там" .. tag)
+		check(close(at.LookVector, PLAZA), "место " .. slot .. " смотрит не на площадь" .. tag)
+		local spot = origin:PointToObjectSpace(built.roofSpots[slot].CFrame.Position)
+		local lift = Vector3.new(0, L.RoofAccess.Spot.Height, 0)
+		check(close(spot, want + lift), "«Украсть» у места " .. slot .. " не там" .. tag)
+	end
+	local first = origin:PointToObjectSpace(built.roofSpots[21].CFrame.Position)
+	check(first.X * s > 0, "место 21 не со стороны тумбы" .. tag)
+
+	-- тумба: 67.5 × 7.5 × 88 в x 40.25…107.75 (в сторону side), z −106.3…−18.3
+	local list, byName, bricks = {}, {}, {}
+	for _, part in building:GetChildren() do
+		if string.find(part.Name, "^Plinth") then
+			table.insert(list, part)
+			byName[part.Name] = part
+			check(part.CanCollide and part.Anchored, part.Name .. " не твёрдая" .. tag)
+		end
+		if part:IsA("Part") and (string.find(part.Name, "^Plinth") or part.Name == "Porch") then
+			table.insert(bricks, { name = part.Name, size = part.Size, cframe = part.CFrame })
+		end
+	end
+	check(#list >= 4 and #list <= 8, "деталей тумбы " .. #list .. tag)
+	local lo, hi = bounds(list, origin)
+	check(close(hi - lo, Vector3.new(67.5, 7.5, 88)), "размер тумбы " .. tostring(hi - lo) .. tag)
+	check(
+		close((lo + hi) / 2, Vector3.new(s * 74, 3.75, -62.3)) and math.abs(lo.Y) < EPS,
+		"место тумбы " .. tostring((lo + hi) / 2) .. tag
+	)
+	-- прежний каменный постамент статуи — внутри тела тумбы: до 0.45 от земли его закрывает нижний пояс
+	local body, band = byName.PlinthBody, byName.PlinthBase
+	local stoneX = { math.min(s * STONE.lo.X, s * STONE.hi.X), math.max(s * STONE.lo.X, s * STONE.hi.X) }
+	for _, part in { body, band } do
+		local a, b = bounds({ part }, origin)
+		check(
+			a.X < stoneX[1] - 0.09 and b.X > stoneX[2] + 0.09 and a.Z < STONE.lo.Z - 0.09 and b.Z > STONE.hi.Z + 0.09,
+			"каменный постамент торчит из " .. part.Name .. tag
+		)
+	end
+	local bodyLo, bodyHi = bounds({ body }, origin)
+	local _, bandHi = bounds({ band }, origin)
+	check(
+		bodyHi.Y > STONE.hi.Y and bodyLo.Y < bandHi.Y,
+		"каменный постамент выше тела тумбы" .. tag
+	)
+	check(body.Color == building:FindFirstChild("Pillar").Color, "тумба не цвета колонн" .. tag)
+	-- совпадающих граней нет: с землёй, крыльцом и между собой
+	local under = Vector3.new(200, 1, 200)
+	local ground = origin * CFrame.new(0, GROUND - under.Y / 2, -90)
+	table.insert(bricks, { name = "Ground", size = under, cframe = ground })
+	local twins, groups = FaceCheck.Scan(Env.FakeRoot({ { name = "Тумба", bricks = bricks } }))
+	check(
+		twins == 0,
+		("совпадающих граней тумбы %d: %s"):format(twins, tostring((next(groups)))) .. tag
+	)
+
+	-- вывеска: лицом к площади, не выступает за тумбу; имя хозяина или название
+	local board = byName.PlinthSign
+	local boardLo, boardHi = bounds({ board }, origin)
+	local frameLo = bounds({ byName.PlinthFrame }, origin)
+	check(
+		close(origin:VectorToObjectSpace(board.CFrame.LookVector), PLAZA),
+		"вывеска не к площади" .. tag
+	)
+	check(
+		boardLo.Z >= lo.Z - EPS and boardLo.Z <= frameLo.Z - 0.1,
+		"вывеска торчит или утонула" .. tag
+	)
+	check(frameLo.Z <= bodyLo.Z - 0.1, "рамка вывески утонула в тумбе" .. tag)
+	check(boardLo.Y > bandHi.Y and boardHi.Y < STONE.hi.Y, "вывеска заходит на пояса" .. tag)
+	local onPlinth = board:FindFirstChild("Owner", true)
+	local overGate = building:FindFirstChild("Sign"):FindFirstChild("Owner", true)
+	check(
+		onPlinth.Text == "MONSTER MUSEUM" and overGate.Text == "",
+		"надписи свободного музея" .. tag
+	)
+	MuseumB.SetOwner(building, "Sofa_2012")
+	check(onPlinth.Text == "Sofa_2012" and overGate.Text == "Sofa_2012", "нет имени хозяина" .. tag)
+	check(not onPlinth.AutoLocalize and not overGate.AutoLocalize, "ник переводится" .. tag)
+	MuseumB.SetOwner(building, "")
+	check(
+		onPlinth.Text == "MONSTER MUSEUM" and overGate.Text == "",
+		"имя осталось после выхода" .. tag
+	)
+	check(onPlinth.AutoLocalize, "название не переводится" .. tag)
+
+	-- статуи: с этой стороны крыльца — на тумбе, другая — на своём постаменте
+	PartBuilder.BuildStatues(built.model, origin, built.side)
+	local function statue(kind: string)
+		local model = building:FindFirstChild("Statue" .. kind)
+		return model, model:FindFirstChild("Part"):FindFirstChild("Part"), model:FindFirstChild("Outline")
+	end
+	local moved, stayed
+	for _, spec in L.Statues do
+		local onTop = spec.top.X * s > 0
+		local model, seen, outline = statue(spec.kind)
+		local a, b = bounds({ seen }, origin)
+		local want = if onTop then Vector3.new(s * 74, 7.5, -66.3) else spec.top
+		local limit = if onTop then T.Statue else spec
+		local size = b - a
+		check(close(Vector3.new((a.X + b.X) / 2, a.Y, (a.Z + b.Z) / 2), want), spec.kind .. " не там" .. tag)
+		check(
+			size.Z <= limit.length + EPS and size.X <= limit.width + EPS and size.Y <= limit.height + EPS,
+			spec.kind .. " больше предела" .. tag
+		)
+		check(
+			close(origin:VectorToObjectSpace(model:GetPivot().LookVector), PLAZA),
+			spec.kind .. " не к площади" .. tag
+		)
+		check(seen.Transparency == 0.25 and outline.Enabled, spec.kind .. " не видна" .. tag)
+		if onTop then
+			moved = spec.kind
+		else
+			stayed = spec.kind
+		end
+	end
+	check(moved ~= nil and stayed ~= nil, "на тумбе не одна статуя" .. tag)
+	local function shown(kind: string): boolean
+		local _, seen, outline = statue(kind)
+		return seen.Transparency == 0.25 and outline.Enabled
+	end
+	MuseumB.ShowPlinthStatue(building, false)
+	MuseumB.ShowPlinthStatue(building, false)
+	local _, seen, outline = statue(moved)
+	check(seen.Transparency == 1 and not outline.Enabled, "статуя тумбы не спряталась" .. tag)
+	check(shown(stayed), "спряталась вторая статуя" .. tag)
+	PartBuilder.BuildStatues(built.model, origin, built.side) -- поставлена заново — тоже спрятана
+	check(not shown(moved) and shown(stayed), "новая статуя видна под монстром" .. tag)
+	MuseumB.ShowPlinthStatue(building, true)
+	check(shown(moved) and shown(stayed), "статуя тумбы не вернулась" .. tag)
+
+	-- монстр на тумбе: низ на её верху, лицом к площади
+	local live = origin:ToObjectSpace(RoofSlots.Plinth(built.floorOrigin, 60, s))
+	check(close(live.Position, Vector3.new(s * 74, 37.5, -66.3)), "монстр не на тумбе" .. tag)
+	check(close(live.LookVector, PLAZA), "монстр на тумбе не к площади" .. tag)
+end
+check(turns[0] and turns[90] and turns[-90], "нет прямого или повёрнутого участка")
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 if failed > 0 then

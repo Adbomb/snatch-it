@@ -89,7 +89,8 @@ local function findDropCFrame(player: Player, part: BasePart): CFrame?
 	params.FilterDescendantsInstances = ignore
 
 	for _, start in { origin + flat * GameConfig.Carry.DropForward, origin } do
-		local hit = workspace:Raycast(start + Vector3.new(0, 4, 0), Vector3.new(0, -60, 0), params)
+		local hit =
+			workspace:Raycast(start + Vector3.yAxis * GameConfig.Carry.DropAbove, Vector3.new(0, -60, 0), params)
 		if hit then
 			local position = hit.Position + Vector3.new(0, part.Size.Y / 2, 0)
 			return CFrame.lookAt(position, position + flat)

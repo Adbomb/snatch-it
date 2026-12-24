@@ -208,13 +208,7 @@ local configs = #lines
 
 local world = roblox.Instance.new("Folder")
 world.Name = "World"
-if set == "X3" then
-	print(
-		"Карта набора X3 — следующий шаг плана (docs/MUSEUM_X3_PLAN.md §9): собраны только пять музеев"
-	)
-else
-	WorldBuilder.Build(world)
-end
+WorldBuilder.Build(world)
 local plots = roblox.Instance.new("Folder")
 plots.Name = "Plots"
 plots.Parent = world
@@ -248,9 +242,11 @@ local FaceCheck = Env.Require("ServerScriptService.Server.World.FaceCheck")
 -- части Lune не знают Position — проверке отдаются их снимки (как в check_canyon)
 local function fakeRoot(root)
 	local shots = {}
+	local map = world:FindFirstChild("Map")
+	local zones = map and map:FindFirstChild("Zones") -- трассу проверяет check_canyon
 	for _, part in root:GetDescendants() do
 		-- меш здесь — коробка своего размера, а не форма; его грани смотрит FaceCheck в Studio
-		if part:IsA("Part") and part.Name ~= "Exhibit" then -- монстры здесь — заглушки в одной точке
+		if part:IsA("Part") and part.Name ~= "Exhibit" and not (zones and part:IsDescendantOf(zones)) then -- монстры здесь — заглушки в одной точке
 			table.insert(shots, {
 				Name = part.Name,
 				Parent = part.Parent,
@@ -274,7 +270,7 @@ end
 local function facePairs(): number
 	local pairsAll = 0
 	for name, scan in { ["по осям"] = FaceCheck.Scan, ["под углом"] = FaceCheck.ScanAny } do
-		local count, groups = scan(fakeRoot(plots))
+		local count, groups = scan(fakeRoot(world))
 		pairsAll += count
 		for key, g in groups do
 			print(("  грани %s: %s — %d, %s"):format(name, key, g.n, tostring(g.example)))
@@ -289,7 +285,16 @@ for i, parts in list do
 	end
 	print(("  музей %d, уровень %d: деталей %d"):format(i, i * 2, n))
 end
-print("Совпадающих граней в музеях: " .. facePairs())
+print("Совпадающих граней в музеях и на площади: " .. facePairs())
+for _, group in { world.Map, plots } do
+	for _, child in group:GetChildren() do
+		local n = 0
+		for _, d in child:GetDescendants() do
+			n += if d:IsA("BasePart") and d.Name ~= "Exhibit" then 1 else 0
+		end
+		print(("  %s: деталей %d"):format(child.Name, n))
+	end
+end
 
 table.sort(lines)
 fs.writeFile(out, table.concat(lines, "\n") .. "\n")
