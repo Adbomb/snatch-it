@@ -1,6 +1,6 @@
 -- Обучение новичка на клиенте (D119 п. 3): шаг присылает GuideService (GuideChanged) — крупная панель сверху по центру
--- (UI/GuidePanel), жёлтая линия к цели (UI/GuideLine), а на шаге 5 — карточка Судной ночи (UI/RaidCard; таймер в это
--- время пульсирует, закрывается кнопкой или сама). «Skip» убирает всё сразу, не дожидаясь сервера; потом сервер
+-- (UI/GuidePanel), жёлтая линия к цели (UI/GuideLine), а на шаге 5 — учебная ночь (PracticeController) и карточка
+-- Судной ночи (UI/RaidCard; таймер в это время пульсирует, закрывается кнопкой или сама). «Skip» убирает всё сразу, не дожидаясь сервера; потом сервер
 -- присылает одну последнюю строку (note). Пока игрок в полёте или на экране поимки, ничего не видно. Ночью на шагах
 -- пушки — отсчёт до её открытия. Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
 -- Старое обучение D55 на клиенте убрано: оно выключено (Throw.OldLoop) и на сервере молчит.
@@ -21,6 +21,7 @@ local GuideLine = require(ClientUI:WaitForChild("GuideLine"))
 local GuidePanel = require(ClientUI:WaitForChild("GuidePanel"))
 local HudLayout = require(ClientUI:WaitForChild("HudLayout"))
 local RaidCard = require(ClientUI:WaitForChild("RaidCard"))
+local PracticeController = require(script.Parent:WaitForChild("PracticeController"))
 local TimeController = require(script.Parent:WaitForChild("TimeController"))
 
 local player = Players.LocalPlayer
@@ -34,6 +35,7 @@ local line: GuideLine.Line
 local current: any = nil -- шаг от сервера (GuideChanged) или nil
 local skipped = false -- нажал «Skip»: ничего не показывать, пока сервер не ответит
 local note: { text: Loc.Text, left: number }? = nil -- последняя строка и сколько ей ещё стоять
+local practiced = false -- учебная ночь на этом шаге уже была (или её не будет)
 local hint: { text: Loc.Text, left: number? }? = nil -- подсказка Судной ночи (RaidHintController); left — разовая строка
 local card: { left: number, view: RaidCard.Card }? = nil
 
@@ -73,6 +75,7 @@ local refresh: () -> ()
 
 local function skip()
 	skipped = true -- панель, линия и карточка — сразу; ответ сервера только подтвердит
+	PracticeController.Stop()
 	refresh()
 	send("Skip")
 end
@@ -111,6 +114,16 @@ refresh = function()
 		return
 	end
 	if step.step == "Raid" then
+		if not practiced then
+			practiced = true
+			PracticeController.Start(refresh)
+		end
+		local scene = PracticeController.Current()
+		if scene then
+			GuidePanel.Show({ text = scene.text, at = step.index, total = step.total, onSkip = skip })
+			line:Set(scene.target)
+			return
+		end
 		GuidePanel.Hide()
 		line:Clear()
 		if card then
@@ -168,6 +181,10 @@ local function onGuide(payload: any)
 		if current then
 			note = nil -- обучение началось заново
 		end
+		if not current or current.step ~= "Raid" then
+			practiced = false
+			PracticeController.Stop()
+		end
 	end
 	refresh()
 end
@@ -186,12 +203,14 @@ function TutorialController.Init()
 	gui:GetAttributeChangedSignal("HiddenByThrow"):Connect(refresh)
 	player:GetAttributeChangedSignal("Catching"):Connect(refresh)
 	Remotes.Get(Remotes.Names.GuideChanged).OnClientEvent:Connect(onGuide)
-	if GameConfig.DevMode then -- проверка в Studio без мыши: DevGuide = "Skip" или "Close"
+	if GameConfig.DevMode then -- проверка в Studio без мыши: DevGuide = "Skip", "Close" или "Door"
 		player:GetAttributeChangedSignal("DevGuide"):Connect(function()
 			local press = player:GetAttribute("DevGuide")
 			player:SetAttribute("DevGuide", nil)
 			if press == "Skip" and (current or card) then
 				skip()
+			elseif press == "Door" then
+				PracticeController.Press()
 			elseif press == "Close" and card then
 				finishCard()
 			end

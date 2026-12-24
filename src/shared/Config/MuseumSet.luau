@@ -41,6 +41,7 @@ MuseumSet.Pvp = numbers.Pvp
 MuseumSet.NightSpeed = numbers.NightSpeed
 MuseumSet.Size = numbers.Size
 MuseumSet.Home = numbers.Home
+MuseumSet.Practice = numbers.Practice
 MuseumSet.Camera = numbers.Camera
 MuseumSet.See = numbers.See
 MuseumSet.OwnerTag = numbers.OwnerTag

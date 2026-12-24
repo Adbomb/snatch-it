@@ -47,6 +47,7 @@ local store: Frame? = nil -- склад: кнопки, которым сейча
 local scales: { UIScale } = {}
 local entries: { Entry } = {}
 local open = false -- ряд «…» открыт
+local overrides: { [string]: () -> () } = {} -- кто временно забрал нажатие кнопки (учебная ночь)
 local listeners: { (open: boolean) -> () } = {}
 local seen: { size: Vector2, touch: boolean }? = nil -- экран прошлой раскладки
 
@@ -229,6 +230,11 @@ function MenuHud.Get(name: string): GuiButton?
 	return nil
 end
 
+-- Временно забрать нажатие кнопки (учебная ночь D119: щит закрывает учебную дверь, а не открывает окно); nil — вернуть.
+function MenuHud.Override(name: string, onClick: (() -> ())?)
+	overrides[name] = onClick
+end
+
 -- Пульс кнопки: подсказка «нажми сюда» (D119). Числа — UITokens.MenuHud.Pulse.
 function MenuHud.Pulse(name: string, on: boolean)
 	local button = MenuHud.Get(name)
@@ -302,7 +308,7 @@ function MenuHud.Add(
 		if name ~= MenuRules.More then
 			MenuHud.CloseMore() -- выбрали: ряд закрывается
 		end
-		onClick()
+		(overrides[name] or onClick)()
 	end)
 	-- кнопку прячут и показывают её рамкой (обучение, магазин): место освобождается, столбик встаёт заново
 	holder:GetPropertyChangedSignal("Visible"):Connect(relayout)

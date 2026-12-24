@@ -82,6 +82,12 @@ function GameTime.NextDoomAt(t: number): number
 	return if t < start then start else start + length
 end
 
+-- Общее время ближайшей подготовки (D119 п. 6): когда она идёт или идёт Судная ночь — следующей.
+function GameTime.NextPrepAt(t: number): number
+	local at = GameTime.NextDoomAt(t) - cfg.PreparationLength
+	return if at > t then at else at + GameTime.CycleLength()
+end
+
 -- Минут до ближайшей Судной ночи, вверх до целой (меньше 1 не бывает): «Raid Night in 23 min».
 function GameTime.MinutesToDoom(t: number): number
 	return math.max(1, math.ceil((GameTime.NextDoomAt(t) - t) / 60))

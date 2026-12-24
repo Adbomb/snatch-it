@@ -18,7 +18,7 @@ local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local T = UITokens.ThiefMarker
 local player = Players.LocalPlayer
 local markers: { [Player]: BillboardGui } = {}
-local shown: { [BillboardGui]: Model } = {} -- метка → чей персонаж
+local shown: { [BillboardGui]: { character: Model, above: number? } } = {} -- метка → чей персонаж
 
 local ThiefMarkerController = {}
 
@@ -36,12 +36,12 @@ local function loadOf(character: Model): BasePart?
 end
 
 -- Место метки: низ — на T.Gap px выше верха самой верхней подписи ноши.
-local function place(gui: BillboardGui, character: Model)
+local function place(gui: BillboardGui, character: Model, above: number?)
 	local camera = Workspace.CurrentCamera
 	local load = loadOf(character)
 	if not load or not camera then
-		gui.Adornee = character:FindFirstChild("Head") :: BasePart?
-		gui.StudsOffset = Vector3.new(0, T.Above, 0)
+		gui.Adornee = (character:FindFirstChild("Head") or character.PrimaryPart) :: BasePart?
+		gui.StudsOffset = Vector3.new(0, above or T.Above, 0)
 		gui.SizeOffset = Vector2.zero
 		return
 	end
@@ -59,8 +59,8 @@ local function place(gui: BillboardGui, character: Model)
 	gui.SizeOffset = Vector2.new(0, 0.5 + up / T.Size.Y) -- в долях высоты метки: зазор в px не зависит от расстояния
 end
 
--- Метка над вором character.
-function ThiefMarkerController.Show(character: Model): BillboardGui
+-- Метка над вором character; above — своя высота над головой, стадов (воришка учебной ночи: он маленький, D119).
+function ThiefMarkerController.Show(character: Model, above: number?): BillboardGui
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "ThiefMarker"
 	gui.Size = UDim2.fromOffset(T.Size.X, T.Size.Y)
@@ -76,14 +76,14 @@ function ThiefMarkerController.Show(character: Model): BillboardGui
 			Color = T.Color,
 		})
 	end
-	place(gui, character)
+	place(gui, character, above)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	if next(shown) == nil then
 		local connection: RBXScriptConnection
 		connection = RunService.RenderStepped:Connect(function()
 			for marker, owner in shown do
 				if marker.Parent then
-					place(marker, owner)
+					place(marker, owner.character, owner.above)
 				else
 					shown[marker] = nil
 				end
@@ -93,7 +93,7 @@ function ThiefMarkerController.Show(character: Model): BillboardGui
 			end
 		end)
 	end
-	shown[gui] = character
+	shown[gui] = { character = character, above = above }
 	return gui
 end
 

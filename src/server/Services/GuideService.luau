@@ -23,6 +23,7 @@ local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local GymService = require(Server.Services.GymService)
 local IncomeService = require(Server.Services.IncomeService)
+local InventoryService = require(Server.Services.InventoryService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
@@ -167,6 +168,9 @@ local function enter(player: any)
 		state.timer = nil
 	end
 	local name = GuideRules.Name(stepOf(player))
+	if name == "Earn" or name == "Raid" then
+		InventoryService.EnsurePreview(GameConfig.Practice.Thief, "Common") -- воришка учебной ночи (D119 п. 6)
+	end
 	if name == "Earn" then
 		later(player, if displayedIncome(player) > 0 then cfg.EarnHold else 0, "Earned")
 	elseif name == "Train" then
