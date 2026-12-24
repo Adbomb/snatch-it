@@ -5849,6 +5849,63 @@ test(
 )
 
 test(
+	"D119 полоса после ночи: простоял ночь на полосе — утром пушка сажает сама; сидящего и полные руки смена фазы не трогает",
+	function(A, B, ctx)
+		ensureDay()
+		local ok, err = pcall(function()
+			local edge = MapLayout.ThrowEdge
+			local ground, z = MapLayout.Heights.Ground + 3, (edge.z0 + edge.z1) / 2
+			local watch = ThrowService.Handlers.Watch
+			TimeService.SkipTo("Night", 0)
+			task.wait(0.3)
+			check(GameTime.Current().phase == "Night", "не ночь")
+			A:MoveTo(Vector3.new(5, ground, z))
+			A:ClearSent()
+			watch(A)
+			check(
+				not ThrowService.InCannon(A) and A:WasNotified("closed at night"),
+				"ночью сел или без отказа"
+			)
+			A:ClearSent()
+			watch(A)
+			check(#A:Notices() == 0, "отказ повторился без нового захода")
+			-- B с полными руками: до утра отказ «ночь», утром — «руки», и снова раз за заход
+			B:MoveTo(Vector3.new(-20, ground, z))
+			carry(ctx, B)
+			watch(B)
+			TimeService.SkipTo("Day", 0)
+			task.wait(0.3)
+			check(GameTime.Current().phase == "Day", "не день")
+			watch(A)
+			check(
+				ThrowService.InCannon(A),
+				"утром пушка не посадила стоящего на полосе"
+			)
+			B:ClearSent()
+			watch(B)
+			check(
+				not ThrowService.InCannon(B) and B:WasNotified("hands are full"),
+				"с полными руками сел или без отказа"
+			)
+			B:ClearSent()
+			watch(B)
+			check(#B:Notices() == 0, "отказ «руки» повторился без нового захода")
+			-- смена дня на подготовку — не конец ночи: никого не трогает; сидящий остаётся сидеть
+			ThrowService.Handlers.Phase("Preparation", "Day")
+			watch(B)
+			check(#B:Notices() == 0, "подготовка сняла отметку захода")
+			ThrowService.Handlers.Phase("Day", "Night")
+			check(ThrowService.InCannon(A), "конец ночи снял сидящего")
+		end)
+		ThrowService.Handlers.Action(A, "Cancel")
+		ensureDay()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"D101 перенос к музею: показ кончился в полёте — после приземления; не от места приземления, в капкане и в нокауте — нет",
 	function(A, _B)
 		ensureDay()

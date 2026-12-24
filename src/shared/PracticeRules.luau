@@ -17,6 +17,7 @@ export type Look = {
 	line: boolean, -- линия к воротам
 	sky: boolean, -- небо синее
 	shield: boolean, -- щит пульсирует и закрывает дверь
+	guard: boolean, -- щит принадлежит сцене: нажатие не открывает настоящее окно «Защита»
 	thief: boolean,
 	door: boolean,
 	hit: boolean, -- кнопка Hit (на ПК — клик) бьёт вора
@@ -32,10 +33,10 @@ PracticeRules.Texts = {
 
 local ON: { [string]: { string } } = {
 	Run = { "line" },
-	Close = { "sky", "shield", "thief" },
-	Rush = { "sky", "thief", "door" },
-	Hit = { "sky", "thief", "door", "hit" },
-	Won = { "thief", "door" },
+	Close = { "sky", "shield", "guard", "thief" },
+	Rush = { "sky", "guard", "thief", "door" },
+	Hit = { "sky", "guard", "thief", "door", "hit" },
+	Won = { "guard", "thief", "door" },
 }
 
 -- Можно ли начать сцену в момент now: не подготовка, не Судная ночь и до подготовки не меньше MinToPrep секунд.
@@ -53,7 +54,7 @@ end
 
 -- Что включено на ступени stage; nil — сцены нет.
 function PracticeRules.Look(stage: string?): Look
-	local look = { line = false, sky = false, shield = false, thief = false, door = false, hit = false }
+	local look = { line = false, sky = false, shield = false, guard = false, thief = false, door = false, hit = false }
 	for _, key in if stage then ON[stage] else {} do
 		(look :: any)[key] = true
 	end

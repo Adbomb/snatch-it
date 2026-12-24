@@ -342,6 +342,19 @@ local function watchStrip(player: any)
 	ThrowService.Board(player)
 end
 
+-- Ночь кончилась (D119): кто простоял её на полосе, получил отказ за этот заход, и без новой отметки утром пушка бы его
+-- не взяла. Только ночь: полные руки и нокаут — по-прежнему новый заход.
+local function onPhase(phase: GameTime.Phase, before: GameTime.Phase)
+	if not GameTime.IsNight(before) or GameTime.IsNight(phase) then
+		return
+	end
+	for player in onStrip do
+		if not seats[player] then
+			onStrip[player] = nil
+		end
+	end
+end
+
 -- Выстрел: игрок из ствола — в полёт к месту покоя (решено сервером). Возвращает данные полёта для клиентов или nil.
 local function launch(player: any, zone: number, depth: number, landing: { [string]: number }): { [string]: any }?
 	local seat = seats[player]
@@ -1104,7 +1117,10 @@ function ThrowService.Init()
 	NightService.IsThrowing = function(player: any): boolean
 		return flights[player] ~= nil or pending[player] ~= nil
 	end
-	TimeService.OnPhaseChanged(function(state)
+	TimeService.OnPhaseChanged(function(state, previous)
+		if previous then
+			onPhase(state.phase, previous.phase)
+		end
 		if GameTime.IsNight(state.phase) then -- ночь: трасса закрыта, начатые шкалы и сидящие в стволе снимаются
 			local out = {}
 			for player in sessions do
@@ -1134,6 +1150,7 @@ ThrowService.Handlers = {
 	Land = land,
 	Step = stepCannons,
 	Watch = watchStrip, -- D102: заход на полосу (тесты — подставные игроки не в Players)
+	Phase = onPhase, -- смена фазы: новая, прежняя
 	Reset = function()
 		for player in seats do
 			release(player, false)

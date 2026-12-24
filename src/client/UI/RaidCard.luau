@@ -23,7 +23,7 @@ local HudLayout = require(script.Parent:WaitForChild("HudLayout"))
 local T = UITokens.RaidCard
 local RaidCard = {}
 
-export type Card = { frame: Frame, close: () -> () }
+export type Card = { show: (on: boolean) -> (), close: () -> () }
 
 local current: Card? = nil
 local place: (() -> ())? = nil -- раскладка нынешней карточки
@@ -161,6 +161,9 @@ function RaidCard.Show(at: number, total: number, onSkip: () -> (), onClose: () 
 	end
 
 	local function fit()
+		if not frame.Visible then
+			return
+		end
 		local view, touch = HudLayout.Screen()
 		local width = HudLayout.LayerWidth(layer)
 		local k = HudMath.Card(view, touch, width, size)
@@ -173,7 +176,17 @@ function RaidCard.Show(at: number, total: number, onSkip: () -> (), onClose: () 
 
 	local card: Card
 	card = {
-		frame = frame,
+		-- спрятать на время (пушка, экран поимки) или вернуть: спрятанная места сверху не занимает
+		show = function(on: boolean)
+			if current == card and frame.Visible ~= on then
+				frame.Visible = on
+				if on then
+					fit()
+				else
+					HudLayout.SetTopCenter(0)
+				end
+			end
+		end,
 		close = function()
 			if current == card then
 				current = nil

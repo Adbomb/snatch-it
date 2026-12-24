@@ -1,8 +1,9 @@
 -- Обучение новичка на клиенте (D119 п. 3): шаг присылает GuideService (GuideChanged) — крупная панель сверху по центру
 -- (UI/GuidePanel), жёлтая линия к цели (UI/GuideLine), а на шаге 5 — учебная ночь (PracticeController) и карточка
 -- Судной ночи (UI/RaidCard; таймер в это время пульсирует, закрывается кнопкой или сама). «Skip» убирает всё сразу, не дожидаясь сервера; потом сервер
--- присылает одну последнюю строку (note). Пока игрок в полёте или на экране поимки, ничего не видно. Ночью на шагах
--- пушки — отсчёт до её открытия. Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
+-- присылает одну последнюю строку (note). Пока игрок в полёте, на экране поимки или под экраном загрузки, ничего не
+-- видно; на шаге 5 — и в пушке: сцена и карточка ждут, пока он из неё выйдет. Ночью на шагах пушки — отсчёт до её
+-- открытия. Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
 -- Старое обучение D55 на клиенте убрано: оно выключено (Throw.OldLoop) и на сервере молчит.
 -- Зависит от Loc, Remotes, Shared/GuideRules, Shared/GameTime, Config/GameConfig, UI/HudLayout, UI/GuidePanel,
 -- UI/GuideLine, UI/RaidCard, Controllers/TimeController.
@@ -28,10 +29,12 @@ local TimeController = require(script.Parent:WaitForChild("TimeController"))
 local player = Players.LocalPlayer
 local cfg = GameConfig.Guide
 local TICK = 0.2 -- секунд между проверками отсчётов
+local LOADING = "Chargement" -- слой экрана загрузки (src/first/LoadingScreen) в PlayerGui
 
 local TutorialController = {}
 
 local gui: ScreenGui
+local screens: PlayerGui
 local line: GuideLine.Line
 local current: any = nil -- шаг от сервера (GuideChanged) или nil
 local skipped = false -- нажал «Skip»: ничего не показывать, пока сервер не ответит
@@ -40,9 +43,18 @@ local practiced = false -- учебная ночь на этом шаге уже
 local hint: { text: Loc.Text, left: number? }? = nil -- подсказка Судной ночи (RaidHintController); left — разовая строка
 local card: { left: number, view: RaidCard.Card }? = nil
 
--- Экран поимки, полёт и показ добычи: интерфейса обучения нет.
+-- Экран загрузки, экран поимки, полёт и показ добычи: интерфейса обучения нет. На шаге 5 — и в пушке: карточка закрыла бы
+-- шкалу и съела нажатие, а сцена в стволе не начнётся.
 local function blocked(): boolean
-	return player:GetAttribute("Catching") ~= nil or gui:GetAttribute("HiddenByThrow") == true
+	if
+		player:GetAttribute("Catching") ~= nil
+		or gui:GetAttribute("HiddenByThrow") == true
+		or screens:FindFirstChild(LOADING) ~= nil
+	then
+		return true
+	end
+	local raid = not note and not skipped and current ~= nil and current.step == "Raid"
+	return raid and (player:GetAttribute("InCannon") == true or player:GetAttribute("InFlight") == true)
 end
 
 local function closeCard()
@@ -94,7 +106,8 @@ refresh = function()
 		GuidePanel.Hide()
 		line:Clear()
 		if card then
-			card.view.frame.Visible = false
+			card.view.show(false)
+			TimeController.Pulse(false)
 		end
 		return
 	end
@@ -128,7 +141,8 @@ refresh = function()
 		GuidePanel.Hide()
 		line:Clear()
 		if card then
-			card.view.frame.Visible = true
+			card.view.show(true)
+			TimeController.Pulse(true)
 		else
 			card = { left = cfg.CardHold, view = RaidCard.Show(step.index, step.total, skip, finishCard) }
 			TimeController.Pulse(true)
@@ -201,8 +215,18 @@ function TutorialController.Init()
 	gui = GuidePanel.Layer()
 	GuidePanel.Init()
 	line = GuideLine.new("Tutorial", gui)
+	screens = player:WaitForChild("PlayerGui") :: PlayerGui
 	gui:GetAttributeChangedSignal("HiddenByThrow"):Connect(refresh)
-	player:GetAttributeChangedSignal("Catching"):Connect(refresh)
+	for _, name in { "Catching", "InCannon", "InFlight" } do
+		player:GetAttributeChangedSignal(name):Connect(refresh)
+	end
+	local function onScreen(child: Instance)
+		if child.Name == LOADING then
+			refresh()
+		end
+	end
+	screens.ChildAdded:Connect(onScreen)
+	screens.ChildRemoved:Connect(onScreen)
 	Remotes.Get(Remotes.Names.GuideChanged).OnClientEvent:Connect(onGuide)
 	if GameConfig.DevMode then -- проверка в Studio без мыши: DevGuide = "Skip", "Close", "Door" или "Hit"
 		player:GetAttributeChangedSignal("DevGuide"):Connect(function()

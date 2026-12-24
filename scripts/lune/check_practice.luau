@@ -31,7 +31,7 @@ local function check(ok: boolean, message: string)
 end
 
 local STAGES = { "Run", "Close", "Rush", "Hit", "Won" }
-local KEYS = { "line", "sky", "shield", "thief", "door", "hit" }
+local KEYS = { "line", "sky", "shield", "guard", "thief", "door", "hit" }
 
 print("Что включено")
 local none = PracticeRules.Look(nil)
@@ -55,6 +55,20 @@ check(extra == 0, "лишних признаков на ступенях нет"
 check(
 	not PracticeRules.Look("Run").sky and PracticeRules.Look("Close").sky and not PracticeRules.Look("Won").sky,
 	"небо синеет у ворот и светлеет, когда монстр спасён"
+)
+local guarded, pulsing = {}, {}
+for _, stage in STAGES do
+	local look = PracticeRules.Look(stage)
+	table.insert(guarded, if look.guard then "+" else "-")
+	table.insert(pulsing, if look.shield then "+" else "-")
+end
+check(
+	table.concat(guarded) == "-++++",
+	"щит меню принадлежит сцене от «Закрой дверь» до самого конца — окно «Защита» не откроется"
+)
+check(
+	table.concat(pulsing) == "-+---",
+	"пульсирует щит, только пока дверь не закрыта"
 )
 
 print("Ход")

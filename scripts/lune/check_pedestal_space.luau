@@ -1,7 +1,8 @@
 --!nocheck
 -- Проверка вывода игрока из постамента (D119 п. 1б, Shared/PedestalSpace) без Roblox Studio (Lune), в обоих наборах музея:
 -- 20 мест, монстры трёх редкостей. Кто стоял вплотную к пустому месту — внутри новой тумбы; точки выхода — снаружи неё,
--- перед табличкой, лицом к монстру, на расстоянии из решения; кто стоит на тумбе или дальше — не внутри.
+-- перед табличкой, лицом к монстру, на расстоянии из решения; кто стоит на тумбе или дальше — не внутри; кто этажом ниже
+-- (хранилище под местами 2–11, первый этаж под балконом 12–20) — тоже не внутри, где бы под местом ни стоял.
 -- Запуск: lune run scripts/lune/check_pedestal_space.luau [Old|X3]; без имени — оба. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -42,10 +43,14 @@ end
 
 local WANT = { Old = { Rare = 5.5, Epic = 7.75 }, X3 = { Rare = 15, Epic = 21.75 } } -- от центра места (D119)
 local BODIES = { 3, 4.8 } -- корень над полом: обычный и крупный персонаж
-local count = 0
+local VAULT = L.Plot.Vault.Floor -- пол хранилища и первого этажа (0) — от пола первого этажа
+local count, below = 0, 0
 for slot, place in L.Places do
 	count += 1
 	local empty = MuseumB.PedestalSize(place, nil)
+	local up = place.center.Y - L.Size.Floor -- пол места над полом первого этажа
+	local under = if slot == 1 then nil elseif slot <= 11 then VAULT - up else -up
+	check(slot <= 11 or up > 10, ("%s место %d: не на балконе"):format(only, slot))
 	for _, rarity in { "Common", "Rare", "Epic" } do
 		local size = MuseumB.PedestalSize(place, rarity)
 		local name = ("%s место %d %s"):format(only, slot, rarity)
@@ -94,6 +99,21 @@ for slot, place in L.Places do
 				name .. ": стоящий на новой тумбе — внутри"
 			)
 		end
+		if under then
+			for _, legs in { 2.2, 3, 4.8, 6 } do
+				for _, x in { -0.5, 0, 0.5 } do
+					for _, z in { -0.5, 0, 0.5 } do
+						below += 1
+						local root = Vector3.new(x * size.X, under + legs, z * size.Z)
+						check(
+							not PedestalSpace.Inside(size, root, legs, empty.Y)
+								and not PedestalSpace.Inside(size, root, legs, size.Y),
+							name .. ": этажом ниже — внутри"
+						)
+					end
+				end
+			end
+		end
 		check(
 			PedestalSpace.Top(size).Position.Y == size.Y,
 			name .. ": запасная точка не на верху тумбы"
@@ -101,5 +121,6 @@ for slot, place in L.Places do
 	end
 end
 check(count == GameConfig.Museum.MaxSlots, "мест " .. count)
+check(below == 19 * 3 * 4 * 9, "точек этажом ниже " .. below)
 print(("%s: мест %d, проверок %d, ошибок %d"):format(only, count, passed + failed, failed))
 process.exit(if failed > 0 then 1 else 0)

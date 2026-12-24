@@ -38,7 +38,7 @@ export type Options = {
 
 local player = Players.LocalPlayer
 
-type Entry = { name: string, holder: Frame, button: GuiButton, badge: Frame? }
+type Entry = { name: string, holder: Frame, button: GuiButton, badge: Frame?, press: () -> () }
 
 local layer: ScreenGui? = nil
 local column: Frame? = nil -- столбик
@@ -211,10 +211,21 @@ local function getColumn(): Frame
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(changed)
 	player:GetAttributeChangedSignal("GuideStep"):Connect(changed)
-	-- только Studio: открыть ряд без нажатия (проверки): атрибут игрока DevMenuMore = true
+	-- только Studio, проверки без мыши: атрибут игрока DevMenuMore = true — открыть ряд, DevMenuPress = имя кнопки — нажать
+	-- её (как игрок: спрятанная не нажимается)
 	if GameConfig.DevMode then
 		player:GetAttributeChangedSignal("DevMenuMore"):Connect(function()
 			setOpen(player:GetAttribute("DevMenuMore") == true)
+		end)
+		player:GetAttributeChangedSignal("DevMenuPress"):Connect(function()
+			local name = player:GetAttribute("DevMenuPress")
+			player:SetAttribute("DevMenuPress", nil)
+			for _, entry in entries do
+				local shown = entry.holder.Visible and entry.holder.Parent ~= store and gui.Enabled
+				if entry.name == name and shown then
+					entry.press()
+				end
+			end
 		end)
 	end
 	return main
@@ -303,13 +314,14 @@ function MenuHud.Add(
 			Thickness = 0,
 		})
 	end
-	table.insert(entries, { name = name, holder = holder, button = button, badge = mark })
-	Motion.BindButton(button, T.Hover, nil, function()
+	local function press()
 		if name ~= MenuRules.More then
 			MenuHud.CloseMore() -- выбрали: ряд закрывается
 		end
 		(overrides[name] or onClick)()
-	end)
+	end
+	table.insert(entries, { name = name, holder = holder, button = button, badge = mark, press = press })
+	Motion.BindButton(button, T.Hover, nil, press)
 	-- кнопку прячут и показывают её рамкой (обучение, магазин): место освобождается, столбик встаёт заново
 	holder:GetPropertyChangedSignal("Visible"):Connect(relayout)
 	relayout()

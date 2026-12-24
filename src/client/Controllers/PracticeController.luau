@@ -247,8 +247,10 @@ local function apply(s: Scene)
 	if look.sky ~= before.sky then
 		RaidSky.Hold("Practice", look.sky)
 	end
+	if look.guard ~= before.guard then
+		MenuHud.Override("Defense", if look.guard then PracticeController.Press else nil)
+	end
 	if look.shield ~= before.shield then
-		MenuHud.Override("Defense", if look.shield then PracticeController.Press else nil)
 		MenuHud.Pulse("Defense", look.shield)
 	end
 	if look.hit ~= before.hit then
@@ -280,7 +282,7 @@ function PracticeController.Stop()
 	s.changed()
 end
 
--- Закрыть дверь: нажат щит меню.
+-- Закрыть дверь: нажат щит меню (дверь уже закрыта — ничего).
 function PracticeController.Press()
 	if scene then
 		scene.input.pressed = true
@@ -318,7 +320,7 @@ local function step(dt: number)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root then
-		if s.last and (root.Position - s.last).Magnitude > cfg.Jump then
+		if s.last and (root.Position - s.last).Magnitude > cfg.Jump and s.clock > cfg.Settle then
 			PracticeController.Stop() -- перенесли: To Cannon, возрождение
 			return
 		end
