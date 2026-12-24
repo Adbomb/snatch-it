@@ -657,6 +657,12 @@ function DevTools.Init()
 					return "только в Studio"
 				end
 				return DevTools.Inventory(words)
+			elseif command == "MuseumFill" then
+				-- замер D114 (только Studio): «MuseumFill all» — во всех пяти музеях все места, крыша и босс; «… off»
+				if not RunService:IsStudio() then
+					return "только Studio"
+				end
+				return require(ServerScriptService.Server.Util.DevRoof).Fill(words)
 			elseif command == "RoofShow" then
 				-- крыша D112 (только Studio): «RoofShow <участок> [биом босса] [4 вида | -]», «RoofShow <участок> off»
 				if not RunService:IsStudio() then

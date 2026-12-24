@@ -36,8 +36,9 @@ local function clear(plot: PlotService.Plot)
 	end
 end
 
--- Собрать уменьшенную копию босса zone на крыше музея участка plot. Копия-источник не меняется.
-local function build(plot: PlotService.Plot, zone: number, source: Model): Model?
+-- Уменьшенная копия босса zone на месте крыши участка plot — ещё не в мире и без тега. Копия-источник не меняется.
+-- nil — размеры копии негодны.
+function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Model): Model?
 	local boss = source:Clone()
 	local _, size = boss:GetBoundingBox() -- копия собрана в масштабе 1, оси габарита — оси модели (лицо +Z)
 	local scale = RoofBossRules.Scale(size)
@@ -56,7 +57,14 @@ local function build(plot: PlotService.Plot, zone: number, source: Model): Model
 	boss:SetAttribute("StateAt", workspace:GetServerTimeNow())
 	boss:SetAttribute("Moving", false)
 	boss:SetAttribute("RoofScale", scale)
+	return boss
+end
 
+local function build(plot: PlotService.Plot, zone: number, source: Model): Model?
+	local boss = RoofBossService.Copy(plot, zone, source)
+	if not boss then
+		return nil
+	end
 	local holder = Instance.new("Model")
 	holder.Name = NAME
 	holder:SetAttribute("Zone", zone)
