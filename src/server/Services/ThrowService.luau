@@ -424,7 +424,10 @@ end
 local function stepCannons()
 	local t = now()
 	for _, player in Players:GetPlayers() do
-		watchStrip(player)
+		-- только что перенесён сервером: запоздавшие пакеты клиента на кадр ставят его куда угодно, хоть на полосу
+		if not MoveGuard.TransferredWithin(player, GameConfig.MoveGuard.TransferGrace) then
+			watchStrip(player)
+		end
 	end
 	for player, flight in flights do
 		local root = Validate.GetLiveRoot(player)
