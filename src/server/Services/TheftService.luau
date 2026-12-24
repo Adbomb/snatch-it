@@ -25,6 +25,7 @@ local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules) -- D55: с
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
+local NewcomerRules = require(ReplicatedStorage.Shared.NewcomerRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
@@ -224,6 +225,7 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 		knocked = thief:GetAttribute("Knocked") == true,
 		student = thief:GetAttribute("Tutorial") ~= nil,
 		protected = uid ~= nil and TutorialRules.IsProtected(DataService.GetData(owner), uid),
+		newcomer = NewcomerRules.Protected(DataService.GetData(owner), event, GameConfig.Newcomer.HintSeconds),
 	}
 	local ok, reason = ledger:Begin(args, os.clock())
 	if not ok then
@@ -711,6 +713,11 @@ end
 -- Кража, которую сейчас ведёт игрок (для интерфейса и тестов).
 function TheftService.Current(player: any): TheftLedger.Theft?
 	return ledger:ByThief(player.UserId)
+end
+
+-- Крадут ли сейчас из музея владельца: итог ночи новичку ждёт, пока сдача сохранится (D119).
+function TheftService.IsRobbed(ownerId: number): boolean
+	return ledger:ByOwner(ownerId) ~= nil
 end
 
 function TheftService.Init()

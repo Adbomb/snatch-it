@@ -17,6 +17,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
+local NewcomerRules = require(ReplicatedStorage.Shared.NewcomerRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
@@ -232,6 +233,10 @@ function GuideService.OnPlayerLoaded(player: any, veteran: boolean?)
 	end
 	GuideRules.Start(data)
 	GuideRules.Normalize(data)
+	if data.guide.step ~= GuideRules.Done then
+		NewcomerRules.Start(data) -- новичок: подсказки и защита первой Судной ночи (D119 п. 5)
+	end
+	NewcomerRules.Normalize(data, GameConfig.Newcomer.HintSeconds)
 	local stored = storedMonster(player)
 	data.guide.step = GuideRules.Resume(data.guide.step, stored ~= nil)
 	states[player.UserId] = { player = player, uid = stored, dropped = false, timer = nil }

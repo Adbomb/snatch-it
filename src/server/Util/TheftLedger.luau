@@ -41,6 +41,7 @@ export type BeginArgs = {
 	knocked: boolean?, -- вор оглушён (PvP)
 	student: boolean?, -- D55: вор проходит обучение (кражи на ученика не действуют)
 	protected: boolean?, -- D55: стартовое существо владельца (навсегда защищено от кражи)
+	newcomer: boolean?, -- D119: владелец — новичок под защитой (Shared/NewcomerRules)
 }
 
 export type Ledger = typeof(setmetatable(
@@ -57,6 +58,9 @@ export type Ledger = typeof(setmetatable(
 	},
 	TheftLedger
 ))
+
+-- Отказ вору у музея новичка (D119): при краже и у закрытой двери.
+TheftLedger.Newcomer = "This player is new — try another museum"
 
 function TheftLedger.new(holdSeconds: number, tolerance: number?, retrySeconds: number?): Ledger
 	return setmetatable({
@@ -89,6 +93,9 @@ function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolea
 	end
 	if a.protected then
 		return false, "Starter creatures can't be snatched"
+	end
+	if a.newcomer then
+		return false, TheftLedger.Newcomer
 	end
 	if a.displayedBy ~= a.owner then
 		return false, "This exhibit isn't on its pedestal"

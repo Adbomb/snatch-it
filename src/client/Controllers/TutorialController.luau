@@ -34,6 +34,7 @@ local line: GuideLine.Line
 local current: any = nil -- шаг от сервера (GuideChanged) или nil
 local skipped = false -- нажал «Skip»: ничего не показывать, пока сервер не ответит
 local note: { text: Loc.Text, left: number }? = nil -- последняя строка и сколько ей ещё стоять
+local hint: { text: Loc.Text, left: number? }? = nil -- подсказка Судной ночи (RaidHintController); left — разовая строка
 local card: { left: number, view: RaidCard.Card }? = nil
 
 -- Экран поимки, полёт и показ добычи: интерфейса обучения нет.
@@ -102,7 +103,11 @@ refresh = function()
 	if not step then
 		closeCard()
 		line:Clear()
-		GuidePanel.Hide()
+		if hint then
+			GuidePanel.Show({ text = hint.text })
+		else
+			GuidePanel.Hide()
+		end
 		return
 	end
 	if step.step == "Raid" then
@@ -123,7 +128,7 @@ end
 
 -- Отсчёты: строка ночи, последняя строка и карточка. Время идёт, только пока слой виден.
 local function tick(dt: number)
-	if not (note or card or current) or not gui.Enabled or blocked() then
+	if not (note or card or current or hint) or not gui.Enabled or blocked() then
 		return
 	end
 	if note then
@@ -136,6 +141,15 @@ local function tick(dt: number)
 		card.left -= dt
 		if card.left <= 0 then
 			finishCard()
+		end
+	elseif not current then
+		local h = hint :: { text: Loc.Text, left: number? }
+		if h.left then
+			h.left -= dt
+			if h.left <= 0 then
+				hint = nil
+				refresh()
+			end
 		end
 	elseif not skipped then
 		refresh() -- строка ночи меняется раз в секунду; одинаковую панель GuidePanel не трогает
@@ -155,6 +169,13 @@ local function onGuide(payload: any)
 			note = nil -- обучение началось заново
 		end
 	end
+	refresh()
+end
+
+-- Подсказка Судной ночи (RaidHintController) на той же панели: видна, когда шагов обучения нет. seconds — разовая строка
+-- (время идёт, только пока её видно); без него стоит, пока не сменят; nil — убрать.
+function TutorialController.Hint(text: Loc.Text?, seconds: number?)
+	hint = if text then { text = text, left = seconds } else nil
 	refresh()
 end
 

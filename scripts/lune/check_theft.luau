@@ -63,12 +63,16 @@ do
 		{ { knocked = true }, "оглушённый не крадёт" },
 		{ { student = true }, "D55: ученик не крадёт" },
 		{ { protected = true }, "D55: стартовое существо не украсть" },
+		{ { newcomer = true }, "D119: у новичка под защитой не украсть" },
 	}
 	for _, case in cases do
 		local ok = L:CanBegin(args(case[1]))
 		check(not ok, "отказ: " .. case[2])
 	end
 	check(L:CanBegin(args()), "обычная кража разрешена")
+	check(L:CanBegin(args({ newcomer = false })), "D119: защита кончилась — крадут как обычно")
+	local _, why = L:CanBegin(args({ newcomer = true }))
+	check(why == "This player is new — try another museum", "D119: вору — «это новичок»")
 	check(L:CanBegin(args({ protected = false })), "D55: не стартовое (даже последнее в музее) — крадут как обычно")
 end
 

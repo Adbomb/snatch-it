@@ -50,6 +50,7 @@ require(Controllers:WaitForChild("DevMonsterController")).Init() -- пробны
 require(Controllers:WaitForChild("DevStageController")).Init() -- записи монстров D78 (только Studio, DevTools)
 require(Controllers:WaitForChild("ThrowFlightController")).Init() -- D75: чужие полёты (Ловибум, след, ник)
 require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обучение новичка
+require(Controllers:WaitForChild("RaidHintController")).Init() -- D119: первая Судная ночь новичка, линия вора
 require(Controllers:WaitForChild("OwnerTestController")).Init() -- кнопка «Тест» владельца (только DEV-место)
 require(Controllers:WaitForChild("MuseumVisualController")).Init()
 require(Controllers:WaitForChild("FarWallController")).Init() -- D117: лист в задней стене музея ×3

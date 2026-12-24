@@ -229,6 +229,20 @@ function MenuHud.Get(name: string): GuiButton?
 	return nil
 end
 
+-- Пульс кнопки: подсказка «нажми сюда» (D119). Числа — UITokens.MenuHud.Pulse.
+function MenuHud.Pulse(name: string, on: boolean)
+	local button = MenuHud.Get(name)
+	local scale = button and button:FindFirstChild("ButtonScale") :: UIScale?
+	if not scale then
+		return
+	elseif on then
+		Motion.PulseScale(scale, UITokens.MenuHud.Pulse.Amp, UITokens.MenuHud.Pulse.Freq)
+	else
+		Motion.StopIdle(scale)
+		scale.Scale = 1
+	end
+end
+
 -- Кнопка меню: имя, название (атрибут Label; подписью не рисуется), тема кнопки и порядок сверху вниз (если имени нет в UITokens.MenuHud), действие;
 -- opts — иконка и клавиша. Возвращает кнопку; прятать — её рамку (button.Parent.Visible).
 function MenuHud.Add(

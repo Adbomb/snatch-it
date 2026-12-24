@@ -116,6 +116,12 @@
   `Controllers/RaidNightController` по атрибуту Phase показывает строку `AnnounceController.Show(text, "Raid")` и держит синее небо
   `World/RaidSky.Hold(причина, да/нет)` (свой ColorCorrectionEffect; инициализация — после ZoneAtmosphereController). Значок
   Судной ночи — луна обычной ночи, цвет — `UITokens.TimeHud.Glyphs`.
+- **Первая Судная ночь новичка (D119 п. 5):** запись `data.newcomer = { hint, night, shown }` (в шаблоне профиля её нет, заводит
+  GuideService тем, кому назначено обучение), правила — `Shared/NewcomerRules`, такт 0.5 с — `Services/RaidGuideService`
+  (подсказки `RaidHint`, счёт 40 с, номер ночи защиты, итог утром). Отказ вору — `newcomer` в TheftLedger и в начале взлома двери
+  (отмычка не тратится). Клиент: `RaidHintController` → `TutorialController.Hint` (та же панель), `DefenseController.Guide`
+  (пульс щита и кнопок), линия `Loot` к своему сундуку — любому вору. «Мест нет» считает стоящие устройства, не запас.
+  `DefenseRules.Types` — порядок строк окна, дверь первая.
 - **Вход игрока (D120):** `Main` держит `CharacterAutoLoads = false`, пока нет карты; `Services/ArrivalService` после чтения профиля
   переносит не-новичка в музей (`MuseumSet.Home.Inside`) и ставит атрибут Arrived (его ждёт экран загрузки); камеру поворачивает
   `Controllers/ArrivalController` по атрибуту ArriveAt. Studio: `Workspace.DevProfile` = "New" — новичок, "Back" — уже игравший.

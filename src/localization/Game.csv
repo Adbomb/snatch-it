@@ -110,7 +110,6 @@ Defense.LockpickName,Museum Lv. {1} Lockpick,,,Взлом музея ур. {1}
 Defense.Owned,{1} · owned: {2},,,{1} · есть: {2}
 ,"Lockpicks are bought ahead of time, during the day",,,"Устройства взлома покупают заранее, днём"
 ,It's not daytime — you can't buy lockpicks now,,,Сейчас не день: купить взлом нельзя
-,Prep Time: buy and place your defenses,,,Подготовка: покупайте и ставьте защиту
 ,You can buy and place defenses only during Prep Time,,,Защиту покупают и ставят только в подготовку к Судной ночи
 Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно поставить здесь
 ,Cancel,,,Отмена
@@ -485,6 +484,16 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 ,They make coins!,,,Они приносят монеты!
 ,Raid Night in 2 minutes! Protect your museum!,,,Судная ночь через 2 минуты! Защити музей!
 ,Raid Night! Guard your monsters!,,,Судная ночь! Береги монстров!
+,Buy a Steel Door!,,,Купи стальную дверь!
+,Put the Steel Door at the entrance!,,,Поставь стальную дверь на вход!
+,Door closed! Wait for the night,,,Дверь закрыта! Жди ночи
+,Hit thieves near your monster!,,,Бей воров у своего монстра!
+,Your door is closed. Go snatch a monster!,,,Дверь закрыта. Иди укради монстра!
+,Morning! Your monsters are safe!,,,Доброе утро! Твои монстры целы!
+,A thief took one monster. Go catch a new one!,,,Вор унёс одного монстра. Поймай нового!
+,This player is new — try another museum,,,Это новичок — попробуй другой музей
+,Works for one night,,,Работает одну ночь
+,No room,,,Нет места
 ,Guard them on Raid Night!,,,Береги их в Судную ночь!
 ,Step on the yellow strip!,,,Встань на жёлтую полосу!
 ,Tap to fire!,,,Нажми — выстрел!
@@ -501,6 +510,8 @@ Guide.RaidIn,Raid Night in {1} min,,,Судная ночь через {1} мин
 ,"Train here: fly farther, hit harder!",,,"Качайся: летишь дальше, бьёшь сильнее!"
 ,You're ready! Catch more monsters!,,,Готово! Лови ещё монстров!
 Guide.Night,Night — cannon opens in {1},,,Ночь — пушка откроется через {1}
+Newcomer.Save,Save {1} coins for a Steel Door!,,,Накопи {1} монет на стальную дверь!
+Defense.NeedCoins,Need {1},,,Нужно {1}
 Guide.Skipped,Raid Night in {1} min — buy a door before it!,,,Судная ночь через {1} мин — купи дверь перед ней!
 ,Your museum is already max level,,,Музей уже максимального уровня
 ,The museum level already changed,,,Уровень музея уже изменился

@@ -8,6 +8,8 @@
 -- Вкладка «Взлом»: устройства взлома для музеев уровней 1–10, покупка днём. Всё проверяет сервер (DefenseAction).
 -- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — образец под этой точкой экрана (доли
 -- ширины и высоты), «ok» — «Поставить», nil — убрать.
+-- D119 п. 5: усиленная дверь — первой строкой; не хватает монет — «Need $200», мест нет — «No room»; в подготовку сверху
+-- «Works for one night». Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
 -- Shared/NumberFormat, Remotes, Config/GameConfig, Config/UITokens.
 
@@ -119,7 +121,14 @@ local function row(order: number, title: string, details: string): Frame
 	return frame
 end
 
-local function button(parent: Instance, text: string, theme: string, x: number, enabled: boolean, onClick: () -> ())
+local function button(
+	parent: Instance,
+	text: string,
+	theme: string,
+	x: number,
+	enabled: boolean,
+	onClick: () -> ()
+): UIScale
 	local b = UI.Button(parent, {
 		Name = "Bouton",
 		Theme = theme,
@@ -130,7 +139,7 @@ local function button(parent: Instance, text: string, theme: string, x: number, 
 		ZIndex = 6,
 	})
 	UI.SetDisabled(b, not enabled)
-	Motion.BindButton(b, 1.05, nil, function()
+	return Motion.BindButton(b, 1.05, nil, function()
 		if enabled then
 			onClick()
 		else
@@ -141,9 +150,33 @@ end
 
 local startPlacing: (string) -> ()
 
-local function renderDefense()
+local guiding = false -- подсказка новичку: пульс щита и кнопок двери
+local pulsing: UIScale? = nil -- кнопка окна, которая пульсирует
+
+local function pulse(scale: UIScale)
+	pulsing = scale
+	Motion.PulseScale(scale, UITokens.MenuHud.Pulse.Amp, UITokens.MenuHud.Pulse.Freq)
+end
+
+-- Сколько видов по карману при стольких монетах: окно перерисовывается, только когда это число меняется.
+local shownRich = 0
+local function affordable(coins: number): number
+	local n = 0
+	for _, kind in DefenseRules.Types do
+		local price = DefenseRules.Price(cfg, kind, state.level)
+		if price and coins >= price then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function renderDefense(count: number)
 	local phase = currentPhase()
 	local prep = phase == "Preparation"
+	local room = count < state.max
+	local coins = player:GetAttribute("Coins") or 0
+	shownRich = affordable(coins)
 	for order, kind in DefenseRules.Types do
 		local price = DefenseRules.Price(cfg, kind, state.level)
 		local owned = state.owned[kind] or 0
@@ -169,9 +202,17 @@ local function renderDefense()
 		)
 		-- «Купить» левее мест расстановки: у лазера их два, у остальных — одна кнопка
 		local buyX = if kind == "Laser" then -415 else -255
-		button(frame, "Buy", "cash", buyX, prep and price ~= nil, function()
+		local rich = price ~= nil and coins >= price
+		local buyText = if prep and not room
+			then "No room"
+			elseif prep and price and not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price)))
+			else "Buy"
+		local buy = button(frame, buyText, "cash", buyX, prep and room and rich, function()
 			send("BuyDefense", kind)
 		end)
+		if guiding and kind == "Door" and prep and room and rich and owned == 0 then
+			pulse(buy)
+		end
 		if installed then
 			button(frame, "Remove", "red", -95, prep, function()
 				send("Remove", kind)
@@ -184,9 +225,12 @@ local function renderDefense()
 				end)
 			end
 		elseif kind == "Door" then
-			button(frame, "At Entrance", "green", -95, prep and owned > 0, function()
+			local place = button(frame, "At Entrance", "green", -95, prep and owned > 0, function()
 				send("Install", kind, "Entrance")
 			end)
+			if guiding and prep and owned > 0 then
+				pulse(place)
+			end
 		else
 			button(frame, "Place", "green", -95, prep and owned > 0, function()
 				startPlacing(kind)
@@ -256,6 +300,10 @@ local function render()
 	if not win then
 		return
 	end
+	if pulsing then
+		Motion.StopIdle(pulsing)
+		pulsing = nil
+	end
 	clearList()
 	local count = 0
 	for _ in state.installed do
@@ -266,7 +314,7 @@ local function render()
 		then (if phase == "Day"
 			then "Lockpicks are bought ahead of time, during the day"
 			else "It's not daytime — you can't buy lockpicks now")
-		elseif phase == "Preparation" then "Prep Time: buy and place your defenses"
+		elseif phase == "Preparation" then "Works for one night"
 		else "You can buy and place defenses only during Prep Time"
 	info.Text = hint
 	Loc.Set(counter, Loc.Msg("Defense.Counter", state.level or 1, UI.Colors.HighlightHex, count, state.max))
@@ -274,7 +322,7 @@ local function render()
 		UI.Recolor(b, if name == tab then "red" else "gray")
 	end
 	if tab == "Defense" then
-		renderDefense()
+		renderDefense(count)
 	else
 		renderHack()
 	end
@@ -598,6 +646,18 @@ function DefenseController.Open()
 	end
 end
 
+-- Подсказка новичку «купи и поставь дверь» (RaidHintController): пульс щита и нужной кнопки окна. Окно само не открывает.
+function DefenseController.Guide(on: boolean)
+	if guiding == on then
+		return
+	end
+	guiding = on
+	MenuHud.Pulse("Defense", on)
+	if menu.IsOpen then
+		render()
+	end
+end
+
 -- Кнопка «Защита» в колонке меню HUD v2 (UI/MenuHud: справа, щит), под «Инвентарём».
 local function buildHud()
 	MenuHud.Add("Defense", "Defense", "red", 2, function()
@@ -619,6 +679,12 @@ function DefenseController.Init()
 			if menu.IsOpen then
 				render()
 			end
+		end
+	end)
+	player:GetAttributeChangedSignal("Coins"):Connect(function() -- «Need $200» ↔ «Buy»
+		local rich = player:GetAttribute("Coins") or 0
+		if menu.IsOpen and tab == "Defense" and currentPhase() == "Preparation" and affordable(rich) ~= shownRich then
+			render()
 		end
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(function()

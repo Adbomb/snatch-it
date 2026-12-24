@@ -13,7 +13,8 @@ local Loc = require(script.Parent.Loc)
 
 local DefenseRules = {}
 
-DefenseRules.Types = { "Trap", "Laser", "Door", "Robot", "Snare" }
+-- Порядок — как в окне «Защита»: усиленная дверь первой (D119).
+DefenseRules.Types = { "Door", "Trap", "Laser", "Robot", "Snare" }
 
 DefenseRules.Names = {
 	Trap = "Trap",
@@ -64,8 +65,16 @@ function DefenseRules.MaxDevices(cfg: any, level: number): number
 	return math.min(levelOf(level), cfg.MaxDevices)
 end
 
--- Можно ли купить устройство защиты. nil — можно.
-function DefenseRules.CanBuyDefense(cfg: any, kind: string, phase: string, coins: number, level: number): string?
+-- Можно ли купить устройство защиты. nil — можно. installed — сколько устройств уже стоит (D119: мест нет — не
+-- продаётся: поставить его было бы некуда).
+function DefenseRules.CanBuyDefense(
+	cfg: any,
+	kind: string,
+	phase: string,
+	coins: number,
+	level: number,
+	installed: number?
+): Loc.Text?
 	if not DefenseRules.IsType(kind) then
 		return "No such device"
 	end
@@ -75,6 +84,10 @@ function DefenseRules.CanBuyDefense(cfg: any, kind: string, phase: string, coins
 	end
 	if phase ~= "Preparation" then
 		return "You can buy and place defenses only during Prep Time"
+	end
+	local max = DefenseRules.MaxDevices(cfg, level)
+	if installed and installed >= max then
+		return Loc.Msg("Defense.NoRoom", installed, max)
 	end
 	if coins < price then
 		return "Not enough coins"

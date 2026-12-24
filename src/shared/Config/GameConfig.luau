@@ -198,6 +198,16 @@ GameConfig.Guide = {
 	NoteHold = 4, -- секунд держится последняя строка («You're ready!», напоминание после «Skip»)
 }
 
+-- Первая настоящая Судная ночь новичка (D119 п. 5, Shared/NewcomerRules, RaidGuideService).
+GameConfig.Newcomer = {
+	HintSeconds = 40, -- столько секунд он должен видеть подсказку о двери: до этого у него не крадут (не дольше одной ночи)
+	Tick = 0.5, -- секунд между проверками
+	LineHold = 6, -- секунд держится разовая строка
+	NightDelay = 5, -- секунд от начала ночи до подсказки: сначала крупная строка «Raid Night! …»
+	MorningDelay = 1, -- секунд после доставки (Time.DeliveryGrace) до итога ночи
+	MorningLast = 60, -- позже этого от рассвета итог не нужен
+}
+
 -- Раскладка карты — в ServerScriptService.Server.World.MapLayout (D35: 5 музеев в линию, впереди уровни).
 GameConfig.World = {
 	PlotCount = 5, -- D35: до 5 игроков на сервере (Max Players места = 5)

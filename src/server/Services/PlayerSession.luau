@@ -16,6 +16,7 @@ local DataService = require(Server.Services.DataService)
 local GymService = require(Server.Services.GymService)
 local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
+local RaidGuideService = require(Server.Services.RaidGuideService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local InventoryService = require(Server.Services.InventoryService)
 local TheftService = require(Server.Services.TheftService)
@@ -85,6 +86,7 @@ function PlayerSession.Leave(player: Player)
 		{ "защита", DefenseService.OnPlayerLeaving }, -- установленная защита убирается (не сохраняется, D37)
 		{ "обучение", TutorialService.OnPlayerLeaving }, -- учебные поимка, существо и пёс убираются (D55)
 		{ "мини-обучение", GuideService.OnPlayerLeaving }, -- D104
+		{ "RaidGuide", RaidGuideService.OnPlayerLeaving }, -- D119
 		{ "руки", CarryService.OnPlayerRemoving },
 		{ "музей", MuseumService.UnloadMuseum },
 		{ "крыша", RoofBossService.Hide },

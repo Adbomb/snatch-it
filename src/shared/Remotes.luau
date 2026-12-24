@@ -45,7 +45,8 @@ Remotes.Names = {
 	TutorialChanged = "TutorialChanged", -- сервер → ученику: { step, target?, … }
 	-- D104: мини-обучение нового цикла (Services/GuideService)
 	GuideChanged = "GuideChanged", -- сервер → ученику: { step, index, total, text, target? } | nil — обучения нет
-	GuideAction = "GuideAction", -- клиент → сервер: ("Skip") — «Пропустить»
+	GuideAction = "GuideAction", -- клиент → сервер: ("Skip") — «Пропустить» | ("RaidSeen") — карточка закрыта (D119)
+	RaidHint = "RaidHint", -- сервер → новичку: { text, seconds?, door? } | nil — подсказка первой Судной ночи (D119)
 	-- D56: улучшение музея
 	MuseumUpgrade = "MuseumUpgrade", -- клиент → сервер: (уровень, который хочу купить, — только следующий)
 	MuseumUpgradeResult = "MuseumUpgradeResult", -- сервер → владельцу: { ok, code?, message?, level, slots, coins }

@@ -24,6 +24,7 @@ local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
+local NewcomerRules = require(ReplicatedStorage.Shared.NewcomerRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -38,6 +39,7 @@ local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local Prompts = require(Server.Util.Prompts)
 local RateLimiter = require(Server.Util.RateLimiter)
+local TheftLedger = require(Server.Util.TheftLedger)
 local Validate = require(Server.Util.Validate)
 local ModelBuilder = require(Server.World.ModelBuilder)
 local DefenseModels = require(Server.World.Models.Defense)
@@ -148,6 +150,36 @@ local function participants(): { any }
 		end
 	end
 	return list
+end
+
+local function countInstalled(m: Museum): number
+	local count = 0
+	for _ in m.installed do
+		count += 1
+	end
+	return count
+end
+
+-- Нельзя красть у новичка (D119 п. 5) — и ломать ему дверь: отмычка пропала бы зря.
+local function newcomer(owner: any): boolean
+	return NewcomerRules.Protected(
+		DataService.GetData(owner),
+		GameTime.DoomEventId(GameTime.Now()),
+		GameConfig.Newcomer.HintSeconds
+	)
+end
+
+-- Усиленная дверь музея игрока (подсказки новичку, D119): закрыта ли, есть ли для неё место, запас и цена.
+function DefenseService.Door(player: any): { closed: boolean, room: boolean, stock: number, price: number? }
+	local m = museums[player.UserId]
+	local defense = DataService.Defense(player)
+	local level = levelOf(player)
+	return {
+		closed = m ~= nil and m.installed.Door ~= nil and not m.hacked,
+		room = (if m then countInstalled(m) else 0) < DefenseRules.MaxDevices(cfg, level),
+		stock = if defense then DefenseRules.Stock(defense.owned, "Door", level) else 0,
+		price = DefenseRules.Price(cfg, "Door", level),
+	}
 end
 
 -- Состояние защиты владельцу (окно «Защита»).
@@ -300,6 +332,10 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 		or thief:GetAttribute("Knocked")
 		or not nearDoor(thief, plot)
 	then
+		return
+	end
+	if newcomer(owner) then
+		Notify.Send(thief, TheftLedger.Newcomer, "Stop")
 		return
 	end
 	m.hackBegan[thief] = os.clock()
@@ -462,7 +498,14 @@ local function tryAction(player: any, action: any, a: any, b: any)
 		return
 	end
 	if action == "BuyDefense" then
-		local reason = DefenseRules.CanBuyDefense(cfg, a, phase(), data.coins, levelOf(player))
+		local reason = DefenseRules.CanBuyDefense(
+			cfg,
+			a,
+			phase(),
+			data.coins,
+			levelOf(player),
+			countInstalled(museumOf(player.UserId))
+		)
 		if reason then
 			Notify.Send(player, reason, "Stop")
 			return

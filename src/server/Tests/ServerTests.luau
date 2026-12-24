@@ -5269,6 +5269,99 @@ test(
 	end
 )
 test(
+	"D119 первая Судная ночь новичка: накопи → купи → поставь → закрыта; второе устройство не продаётся; украсть и сломать дверь нельзя одну ночь; бей воров; итог утром",
+	function(A, B, ctx)
+		local RaidGuideService = require(Server.Services.RaidGuideService)
+		local data = DataService.GetData(A)
+		local cfg = GameConfig.Newcomer
+		local function hint(): any
+			return lastSent(A, Remotes.Names.RaidHint)
+		end
+		local function serve(seconds: number)
+			RaidGuideService.Handlers.Serve(A, seconds)
+		end
+		local function act(...)
+			DefenseService.Handlers.Action(A, ...)
+			task.wait(0.3) -- не чаще RateLimits.Storage
+		end
+		ensureDay()
+		data.museumLevel = 1
+		data.newcomer = { hint = 0, shown = {} }
+		displayOwn(ctx, A, 1)
+		local ok, err = pcall(function()
+			local price = DefenseService.Door(A).price :: number
+			data.coins = price - 1
+			TimeService.SkipTo("Preparation", -3)
+			serve(GameConfig.Guide.NoteHold)
+			check(
+				hint() and hint().text.key == "Newcomer.Save" and hint().text.args[1] == price,
+				"не «накопи»"
+			)
+			check(data.newcomer.hint > 0, "секунды подсказки не идут")
+			data.coins = 1e5
+			serve(0)
+			check(hint().text == "Buy a Steel Door!" and hint().door == true, "нет «купи дверь»")
+			act("BuyDefense", "Door")
+			serve(0)
+			check(hint().text == "Put the Steel Door at the entrance!", "нет «поставь дверь»")
+			act("Install", "Door", "Entrance")
+			local coins = data.coins
+			act("BuyDefense", "Trap")
+			check(data.coins == coins, "мест нет, а второе устройство продано")
+			serve(0)
+			check(
+				hint().text == "Door closed! Wait for the night" and hint().seconds == cfg.LineHold,
+				"нет «дверь закрыта»"
+			)
+			check(data.newcomer.hint < cfg.HintSeconds, "защита кончилась раньше времени")
+
+			doomNight()
+			serve(0)
+			local event = GameTime.DoomEventId(GameTime.Now())
+			check(data.newcomer.night == event, "ночь защиты не записана")
+			local refusal = "This player is new — try another museum"
+			B:MoveTo(plotOf(A).floorOrigin * Vector3.new(0, 3, -4))
+			DefenseService.Handlers.HackBegin(B, A, plotOf(A))
+			check(B:WasNotified(refusal), "взлом двери новичка не отклонён")
+			DefenseService.Handlers.Museum(A.UserId).hacked = true -- двери как нет: крадут изнутри
+			B:ClearSent()
+			steal(B, A, 1, 0)
+			check(
+				ItemRegistry.GetCarriedBy(B) == nil and TheftService.Current(B) == nil,
+				"у новичка начали красть"
+			)
+			check(B:WasNotified(refusal), "вору не сказали «это новичок»")
+
+			RaidGuideService.Handlers.Session(A).free = 0
+			TimeService.SkipTo("DoomNight", -(cfg.NightDelay + 1))
+			data.newcomer.night = GameTime.DoomEventId(GameTime.Now()) - 1 -- защита уже была в прошлую ночь
+			serve(0)
+			check(hint().text == "Hit thieves near your monster!", "нет «бей воров»")
+			near(B, plotOf(A).showcases[1])
+			TheftService.Handlers.Begin(B, plotOf(A), 1)
+			check(
+				TheftService.Current(B) ~= nil,
+				"вторую ночь новичок всё ещё под защитой"
+			)
+			TheftService.Handlers.Cancel(B)
+			serve(0)
+
+			RaidGuideService.Handlers.Session(A).free = 0
+			DataService.SetStat(A, "lossEvent", -1)
+			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + cfg.MorningDelay + 2))
+			serve(0)
+			serve(0)
+			check(hint().text == "Morning! Your monsters are safe!", "нет итога ночи")
+		end)
+		data.newcomer = nil
+		DefenseService.Handlers.EndNight()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"D120 вход: первый раз — на спавне, потом — в своём музее, на полу, лицом в зал и на свободном месте; из пушки не переносит",
 	function(A, B, ctx)
 		ensureDay()
