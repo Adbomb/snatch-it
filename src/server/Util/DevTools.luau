@@ -187,6 +187,7 @@ function DevTools.Init()
 	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
 	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
+	-- "MuseumFill <участки… | all> [off]" (все места музея живыми монстрами для показа — замер D114) |
 	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
 	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
