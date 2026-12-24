@@ -885,12 +885,12 @@
   `boardRefusal` — отказ при `Snared`/`Knocked`/`MoveGuard.IsPinned`; ночь снимает и сидящих в стволе.
 - **D100 золото:** `ItemFactory` (dressRarity) — при Rarity = Legendary карты `Looks/<вид>` → `Looks/<вид>_Gold`
   (`make_looks.py` из `assets/textures/gold_maps.json`); нет шаблона — свои карты.
-- **Набор музея (D117, `Config/MuseumSet`):** все числа, зависящие от размера музея, — в одном наборе: `MuseumSets/Old` + `MuseumLayoutB` (в игре) или
-  `MuseumSets/X3` + `MuseumLayoutX3` (музей ×3, строится по `docs/MUSEUM_X3_PLAN.md`). Имя — `Config/MuseumSetName`; в Studio без правки файла —
+- **Набор музея (D117, `Config/MuseumSet`):** все числа, зависящие от размера музея, — в одном наборе: `MuseumSets/X3` + `MuseumLayoutX3` (в игре с 2026-12-24, D123) или
+  `MuseumSets/Old` + `MuseumLayoutB` (прежний музей; `MuseumLayoutB` не удалять — из него считается X3). Имя — `Config/MuseumSetName`; в Studio без правки файла —
   атрибут `MuseumSet` у `Workspace` до запуска. Код берёт `MuseumSet.Layout` (раскладка здания), `Map` (границы, край каньона, участки с поворотом и
   стороной тумбы, порядок, качалка, лавки, деревья), `Reach`, `Defense`, `NightSpeed`, `Size`, `Home`, `Camera`, `See`, `OwnerTag`,
   `Presentation`; `MuseumLayoutB` напрямую не звать. `MuseumSet` не зовёт `GameConfig` (тот читает набор). Проверки Lune: `check_museum_layout`,
-  `check_roof_boss`, `check_defense`, `roof_heights` принимают имя набора словом `X3`; `check_museum_x3` — новый набор целиком (поля, хранилище,
+  `check_roof_boss`, `check_defense`, `roof_heights` принимают имя набора словом (пусто — набор игры); `check_museum_x3` — новый набор целиком (поля, хранилище,
   тумба, пять участков); `dump_museum <файл> [Old|X3]` — слепок: сравнить `diff` до и после правки, старый набор не должен меняться.
 - **Площадь музея ×3 (D117 п. 5):** `World/Plaza` (только при `MapLayout.Plaza`, у старого набора — nil) — земля, дорожки, кусты, деревья, край
   каньона по числам `MuseumSets/X3` → `Map.Plaza`; `World/Blocks` — общие кубики для столбов. Участок поворачивается целиком

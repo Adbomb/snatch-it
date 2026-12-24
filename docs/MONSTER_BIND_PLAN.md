@@ -52,7 +52,7 @@
 | `scripts/pilot_bind.py` (новый) | вход — `pilot_ids.json`; проверки (запрещённые ID, уникальность, части = риг, размеры); затем `bind_maps.py`, удаление 26 старых строк частей, `bind_meshes.py`, `make_looks.py` |
 | `src/shared/Config/ItemModels.luau` (генерируется) | 3 строки карт (у Автомата впервые нормали) + 60 строк мешей вместо 26 старых |
 | `src/server/Looks/<3 ID>.model.json` (генерируется) | ровно 3 файла; больше — остановиться |
-| Studio: `ServerStorage.PilotImport` | после проверки в Play удалить |
+| Studio: `ServerStorage.PilotImport` | удалено 2026-12-24 |
 
 Проверка: `check_project.py`, Lune, 5–6 тестов по фильтру, Play без ошибок «меш не загрузился», существо идёт на
 клипах, веки Верблюжонка ≤ 1/3 глаза.

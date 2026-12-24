@@ -220,10 +220,12 @@ function Env.UseSet(name: string)
 	cache[file] = name
 end
 
--- Набор из первого слова командной строки («lune run scripts/lune/check_….luau X3»; пусто — "Old"). Возвращает имя.
+-- Набор из первого слова командной строки («lune run scripts/lune/check_….luau Old»; пусто — набор игры,
+-- Config/MuseumSetName). Возвращает имя.
 function Env.UseArgSet(): string
-	local name = process.args[1] or "Old"
-	assert(name == "Old" or name == "X3", "набор музея — Old или X3, а не " .. name)
+	local inGame = string.match(fs.readFile("src/shared/Config/MuseumSetName.luau"), '\nreturn "(%w+)"')
+	local name = process.args[1] or inGame
+	assert(name == "Old" or name == "X3", "набор музея — Old или X3, а не " .. tostring(name))
 	Env.UseSet(name)
 	return name
 end

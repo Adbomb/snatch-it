@@ -468,6 +468,9 @@ ojo-serve.ps1`).
   («Asset content representation is being generated») — снимки делать после паузы.
 - Blender 5.2: запекание цвета для SurfaceAppearance — через EMIT (цвет материала → Emission), а не DIFFUSE: у металла
   диффузный цвет чёрный. Шероховатость и металл — так же, константой в Emission.
+- **Версия Lune — 0.11.1** (строка в `rokit.toml`): на ней проверки чистые. На 0.10.4 ложно падают `check_catch`, `check_creatures`,
+  `check_monster_view`, `check_museum_x3`, `check_roof_camera` — ошибка версии, а не игры. Известное: `check_creatures` — три строки про бизона
+  (его в каталоге нет, решение владельца).
 - Lune (проверки без Studio, `scripts/lune`): require — только относительный (`./env`), скрипты лежат в
   `scripts/lune` и запускаются из корня репозитория; аргументы — без `--` (`lune run file a b`). У детали
   `@lune/roblox` нет вычисляемого Position — для FaceCheck детали подменяются таблицами (`Env.FakeRoot`).
@@ -1042,8 +1045,8 @@ ojo-serve.ps1`).
 - Импорт FBX (Blender и Roblox) выбрасывает грани нулевой площади и повторные грани на тех же вершинах: rig.json
   считал 3 377 треугольников Автомата, FBX — 3 359. `pilot_prod/build.py` (`drop_degenerate`) чистит готовые части до
   подсчёта и экспорта — числа совпадают.
-- `ServerStorage.PilotImport` (Edit) — три модели пилота вставлялись через MCP `insert_asset` для сверки; после
-  перезапуска Studio (без сохранения места) их уже нет — привязка сверена, вставлять снова не нужно.
+- `ServerStorage.PilotImport` (три модели пилота для сверки) из места удалён 2026-12-24. Остались `Boss6Import`, `Boss7Import`,
+  `Boss6FlytrapImport` — меши боссов 6 и 7 для `boss6_check_import.py` и `boss7_check_import.py`; в игре не используются.
 - `rig.json` пилота хранит размеры частей уже в осях Roblox (x, y вверх, z) — с MeshPart.Size совпадают без перестановки.
 - Rojo пропустил последнюю из нескольких быстрых записей одного файла (`pilot_bind.py`: удаление строк, затем
   `bind_meshes.py` — в Studio осталась промежуточная ItemModels без частей трёх монстров, существа собрались блоками).

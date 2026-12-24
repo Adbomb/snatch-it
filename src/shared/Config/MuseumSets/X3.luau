@@ -1,5 +1,5 @@
 -- Числа музея ×3 подковой (набор "X3", D115–D117, docs/MUSEUM_X3_PLAN.md). Те же поля, что в Config/MuseumSets/Old, — там
--- и объяснение каждого. Раскладка здания — Config/MuseumLayoutX3. В игре не действует, пока Config/MuseumSetName — "Old".
+-- и объяснение каждого. Раскладка здания — Config/MuseumLayoutX3. Набор игры (D123): имя — в Config/MuseumSetName.
 -- Ни от чего не зависит.
 
 local V = Vector3.new
