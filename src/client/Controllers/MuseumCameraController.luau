@@ -12,6 +12,9 @@
 -- сквозь которые ноша проходит (крыша галереи); в галерее камера не дальше UITokens.MuseumCamera.CarryGalleryZoom,
 -- на выходе из галереи — снова выбранное игроком расстояние. Blocked — для подписей экспонатов (ItemLabelController):
 -- закрыт ли отрезок непрозрачной деталью здания этого музея.
+-- С монстром в руках (набор ×3, D116 п. 2) камера везде отходит на расстояние по его росту (Shared/CarryZoom) и
+-- возвращается к выбранному игроком; дальше отъехал сам — не трогаем; в галерее — не дальше CarryGalleryZoom. Двигаем
+-- только пределы Player.CameraMin/MaxZoomDistance: камера Roblox сразу встаёт в них и сама обходит стены.
 -- Постаменты (тумбы Showcases, их верх и табличка) гаснут так же, как стены, а отрезок от камеры идёт ещё и к корпусу:
 -- низкая камера за тумбой не закрывает персонажа и не прижимается к нему (камера Roblox не считает погашенное
 -- преградой); надписи погашенной детали (табличка — SurfaceGui) на это время выключены; постамент гаснет целиком.
@@ -27,17 +30,21 @@
 -- персонаж, не считается. Выбранное игроком расстояние не меняется.
 -- Музей Б (D101): «галереи» — боковые проходы под балконом (за колоннадой двора, |x| > CourtX); большие меши
 -- отделки без столкновений (фасад, арки, мозаика — на весь музей) не гаснут: их коробка закрывала бы всё.
--- Зависит от Config/MuseumSet, Config/UITokens.
+-- Зависит от Config/MuseumSet, Config/UITokens, CarryZoom.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterPlayer = game:GetService("StarterPlayer")
 
-local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
+local CarryZoom = require(Shared:WaitForChild("CarryZoom"))
 local MuseumSet = require(Config:WaitForChild("MuseumSet"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 
 local T = UITokens.MuseumCamera
+local AWAY = T.CarryAway
 local L = MuseumSet.Layout -- раскладка музея по набору (D117)
 local COURT_X = L.Size.CourtX -- граница двора и боковых проходов (оси участка)
 local FLOOR = L.Size.Floor
@@ -327,6 +334,65 @@ local function setGalleryZoom(on: boolean, camera: Camera?)
 	end
 end
 
+-- Камера внутри места (clampStep): на каком расстоянии держим её; huge — не держим.
+local clampDistance = math.huge
+
+-- Камера с монстром в руках: пределы зума игрока ведёт CarryZoom.
+local away = CarryZoom.New(AWAY.Near)
+local live = 0 -- кадров подряд, как камерой управляет Roblox: сразу после сцены её положение — ещё из сцены
+local LIVE = 3
+
+local function setLimits(low: number, high: number)
+	if player.CameraMinZoomDistance == low and player.CameraMaxZoomDistance == high then
+		return
+	end
+	-- нижний предел ни на миг не выше верхнего
+	if high >= player.CameraMinZoomDistance then
+		player.CameraMaxZoomDistance = high
+		player.CameraMinZoomDistance = low
+	else
+		player.CameraMinZoomDistance = low
+		player.CameraMaxZoomDistance = high
+	end
+end
+
+local function carryZoom(camera: Camera, load: BasePart?, gallery: boolean)
+	if camera.CameraType ~= Enum.CameraType.Custom then
+		live = 0
+		return
+	end
+	live += 1
+	if live < LIVE then
+		return
+	end
+	local focus, cf = camera.Focus.Position, camera.CFrame
+	local distance = (focus - cf.Position):Dot(cf.LookVector) -- вдоль взгляда: тряска вбок не считается
+	if live == LIVE then
+		away.aim, away.move = distance, nil
+	end
+	local need = if load then CarryZoom.Distance(AWAY, load.Size.Y) else 0
+	local cap = if load and gallery then T.CarryGalleryZoom else math.huge
+	local at = CarryZoom.Step(away, os.clock(), T.CarryAwaySeconds, distance, need, cap, function()
+		if clampDistance < math.huge then
+			return false
+		end
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { player.Character :: any }
+		params.RespectCanCollide = true
+		return workspace:Spherecast(focus, T.CarryAwayProbe, -cf.LookVector * away.aim, params) == nil
+	end)
+	if at then
+		setLimits(at, at)
+		return
+	end
+	local low = StarterPlayer.CameraMinZoomDistance
+	if player:GetAttribute("Knocked") then
+		low = math.max(low, UITokens.Pvp.KnockCamera.MinZoom) -- нокаут (PvpController)
+	end
+	setLimits(math.max(low, math.min(need, cap)), math.min(StarterPlayer.CameraMaxZoomDistance, cap))
+end
+
 -- Закрыт ли отрезок a → b непрозрачной деталью здания музея, в котором стоит точка b (подписи экспонатов).
 function MuseumCameraController.Blocked(a: Vector3, b: Vector3): boolean
 	local plot = plotAt(b)
@@ -482,13 +548,13 @@ local function fadeBlockingExhibits(
 	end
 end
 
--- Камера внутри места (тумба и экспонат над ней) — подтянуть к персонажу до края места; после камеры Roblox.
-local clampDistance = math.huge
 -- участок и коробки, которые нашёл шаг гашения в этом кадре (он раньше камеры Roblox, подтягивание — после)
 local currentPlot: Model? = nil
 local currentCache: Cache? = nil
 -- место и верх экспоната (экспонат на постаменте неподвижен; новый экспонат — новая деталь, ключи слабые)
 local exhibitTop: { [BasePart]: { slot: number, top: number } } = setmetatable({}, { __mode = "k" }) :: any
+-- Камера внутри места (тумба и экспонат над ней) — подтянуть к персонажу до края места; после камеры Roblox. С ношей —
+-- не ближе CarryNear: тогда камера может остаться внутри места, а его детали гаснут (NearCamera, step).
 local function clampStep(dt: number)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
@@ -562,13 +628,14 @@ local function clampStep(dt: number)
 		end
 		return dist
 	end
-	local target = settle(length)
+	local least = if carried then math.min(length, T.CarryNear) else 0
+	local target = math.max(settle(length), least)
 	if target < length - 1e-3 and target < clampDistance then
 		clampDistance = target -- сразу: камера не должна оказаться внутри места
 	elseif clampDistance < length then
 		-- отпускать плавно; если по дороге точка внутри места — сразу в свободное положение
 		clampDistance = math.min(target, clampDistance + T.ColumnRelease * dt)
-		if settle(clampDistance) < clampDistance - 1e-3 then
+		if math.max(settle(clampDistance), least) < clampDistance - 1e-3 then
 			clampDistance = target
 		end
 	else
@@ -594,7 +661,9 @@ local function step(dt: number)
 		local feet = root.Position.Y - root.Size.Y / 2 - (if humanoid then humanoid.HipHeight else 2) + T.FloorTolerance
 		local focus = camera.Focus.Position
 		local look = camera.CFrame.LookVector
-		local far = focus - look * wantedDistance(camera)
+		-- с ношей в ×3 — сразу до расстояния, к которому камера отходит: стена гаснет раньше, чем камера в неё упрётся
+		local reach = if AWAY.Per > 0 and carried then away.aim else 0
+		local far = focus - look * math.max(wantedDistance(camera), reach)
 		-- от фокуса к камере — один отрезок толщиной Probe (вместо пяти лучей по краям кадра)
 		local segments: { Segment } = { { a = focus, b = far, pad = T.Probe } }
 		-- и к корпусу: снизу (камера ниже головы) тумба закрывает тело, а не фокус у головы
@@ -722,7 +791,13 @@ local function step(dt: number)
 	if cache and root and plot and carriedPart(root) then
 		gallery = inGallery(plot, root.Position)
 	end
-	setGalleryZoom(gallery, camera)
+	if AWAY.Per > 0 then
+		if camera then
+			carryZoom(camera, if root then carriedPart(root) else nil, gallery)
+		end
+	else
+		setGalleryZoom(gallery, camera)
+	end
 	for part in want do
 		if (faded[part] or 0) < T.Fade then
 			setFade(part, T.Fade) -- сразу: камера в этом же кадре не считает деталь преградой

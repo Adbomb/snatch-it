@@ -268,6 +268,17 @@ GameConfig.Carry = {
 	PickupDistance = MuseumSet.Reach.Pickup, -- радиус подсказки «Поднять»
 	DropForward = MuseumSet.Reach.Drop, -- на сколько стадов перед собой кладётся брошенный предмет
 	DropAbove = MuseumSet.Reach.DropAbove, -- с какой высоты над игроком ищется пол под ним
+	DropDown = MuseumSet.Reach.DropDown,
+	DropSolid = MuseumSet.Reach.DropSolid,
+	-- Свободное место для нетвёрдого (D117): от DropForward назад шагом Step, не дальше Back за спину, потом со сдвигом
+	-- вбок Sides. Низ монстра до Lift не проверяется — тумбы и ступени ему не стена; Gap — зазор до касания.
+	DropFit = {
+		Step = 1.5,
+		Back = MuseumSet.Size.HandWidth / 2,
+		Sides = { 0, 4.5, -4.5, 9, -9 },
+		Lift = 4.6,
+		Gap = 0.2,
+	},
 }
 
 GameConfig.Spawn = {

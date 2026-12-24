@@ -1,0 +1,59 @@
+--!strict
+-- Камера с монстром в руках (D116 п. 2): расстояние по его росту, плавный переход и возврат к расстоянию игрока.
+-- Чистый расчёт без служб Roblox — его ведёт Controllers/MuseumCameraController, проверяет check_carry_zoom.luau.
+-- own — расстояние, которое выбрал сам игрок; aim — к какому ведём (или на каком стоим). Дальше aim камеру может увести
+-- только игрок (стены и места лишь приближают её) — это его выбор, его не трогаем. Ближе — его выбор, только если сзади
+-- свободно (Free). На переходе и пока камера Roblox догоняет цель (Settle) выбор не читается.
+
+local CarryZoom = {}
+
+export type Spec = { Near: number, Far: number, Per: number, Height: number }
+export type State = { own: number, aim: number, move: { from: number, start: number }? }
+
+local EPS = 0.1 -- расстояния ближе этого — одно и то же (стадов)
+CarryZoom.Settle = 0.6 -- после перехода ждать камеру Roblox не дольше этого (секунд)
+
+-- Расстояние камеры для монстра такого роста.
+function CarryZoom.Distance(spec: Spec, height: number): number
+	return math.clamp(spec.Near + spec.Per * (height - spec.Height), spec.Near, spec.Far)
+end
+
+function CarryZoom.New(distance: number): State
+	return { own = distance, aim = distance, move = nil }
+end
+
+-- Один кадр: distance — где камера сейчас, need — сколько нужно монстру (0 — руки пустые), cap — не дальше этого,
+-- free() — позади игрока до aim ничего нет. Возвращает расстояние, на котором держать камеру; nil — не держать.
+function CarryZoom.Step(
+	state: State,
+	now: number,
+	seconds: number,
+	distance: number,
+	need: number,
+	cap: number,
+	free: () -> boolean
+): number?
+	if not state.move then
+		local further = distance > state.aim + EPS
+		if further or (distance < state.aim - EPS and distance > need + EPS and free()) then
+			state.own, state.aim = distance, distance
+		end
+	end
+	local want = math.min(math.max(state.own, need), cap)
+	if math.abs(want - state.aim) > EPS then
+		state.move = { from = distance, start = now }
+		state.aim = want
+	end
+	local move = state.move
+	if not move then
+		return nil
+	end
+	local passed = now - move.start
+	if passed >= seconds and (math.abs(distance - state.aim) <= EPS or passed >= seconds + CarryZoom.Settle) then
+		state.move = nil
+	end
+	local f = math.min(1, passed / seconds)
+	return move.from + (state.aim - move.from) * f * f * (3 - 2 * f)
+end
+
+return CarryZoom

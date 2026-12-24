@@ -5636,17 +5636,19 @@ test(
 			B:MoveTo(Vector3.new(0, 500, -2000))
 			local dropped = ItemRegistry.Get(uid).part
 			check(
-				dropped.CanCollide and math.abs(dropped.Position.X - wantX) < 0.01,
+				dropped.CanCollide == GameConfig.Carry.DropSolid and math.abs(dropped.Position.X - wantX) < 0.01,
 				"монстр не лежит на месте участка"
 			)
-			aside("на месте брошенный монстр")
-			check(
-				math.abs(root.Position.X - dropped.Position.X) >= (dropped.Size.X + cfg.Body.X) / 2,
-				("поставило в монстра: до середины %.1f"):format(
-					math.abs(root.Position.X - dropped.Position.X)
+			if GameConfig.Carry.DropSolid then
+				aside("на месте брошенный монстр")
+				check(
+					math.abs(root.Position.X - dropped.Position.X) >= (dropped.Size.X + cfg.Body.X) / 2,
+					("поставило в монстра: до середины %.1f"):format(
+						math.abs(root.Position.X - dropped.Position.X)
+					)
 				)
-			)
-			dropped.CanCollide = false
+				dropped.CanCollide = false
+			end
 			toPlace("деталь на месте не твёрдая")
 			dropped:Destroy()
 			-- занято всё — своё место, перенос всё равно есть
@@ -9281,6 +9283,114 @@ test(
 				and not VaultService.IsTight(Vector3.new(0, 3, 43), false),
 			"границы подхода к двери"
 		)
+	end
+)
+
+test(
+	"D117 бросок монстра: набор Old — твёрдый на DropForward; X3 — не твёрдый, не в стене, не за ней, с высоты находит пол, поднимается снова",
+	function(A)
+		ensureDay()
+		local C = GameConfig.Carry
+		local base = Vector3.new(0, 700, -2600) -- вдали от мира: свой пол и свои стены
+		local stage = Instance.new("Folder")
+		stage.Name = "DropTestStage"
+		stage.Parent = workspace
+		local function block(size: Vector3, at: Vector3): Part
+			local p = Instance.new("Part")
+			p.Anchored = true
+			p.Size = size
+			p.Position = base + at
+			p.Parent = stage
+			return p
+		end
+		block(Vector3.new(90, 1, 90), Vector3.new(0, -0.5, 0))
+		local root = A.Character.HumanoidRootPart
+		local function toss(kind: string, rarity: string, at: Vector3): (string, BasePart)
+			root.CFrame = CFrame.lookAlong(base + at, Vector3.new(0, 0, -1))
+			local part = ItemFactory.Create(kind, rarity)
+			part.Anchored = true
+			part.Parent = workspace
+			local uid = ItemRegistry.CreateReward(kind, part, 1, rarity, 1)
+			CarryService.RegisterMapItem(uid, part)
+			check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), "не в руках")
+			CarryService.AttachCarried(A, uid)
+			CarryService.Drop(A)
+			check(ItemRegistry.Get(uid) and ItemRegistry.Get(uid).state == "OnMap", kind .. ": не брошен")
+			return uid, part
+		end
+		local function gone(uid: string, part: BasePart)
+			ItemRegistry.Discard(uid, "тест")
+			part:Destroy()
+		end
+		-- стена задета, если настоящая форма монстра (коробка корня) входит в неё глубже 0.05
+		local function inside(part: BasePart, wall: Part): boolean
+			local low, high = part.Position - part.Size / 2, part.Position + part.Size / 2
+			local a, b = wall.Position - wall.Size / 2, wall.Position + wall.Size / 2
+			return high.X > a.X + 0.05
+				and low.X < b.X - 0.05
+				and high.Y > a.Y + 0.05
+				and low.Y < b.Y - 0.05
+				and high.Z > a.Z + 0.05
+				and low.Z < b.Z - 0.05
+		end
+		local ok, err = pcall(function()
+			for _, spec in { { ZONE_MONSTER, "Epic" }, { "Z1DaisywingDragonfly", "Epic" }, { ZONE_MONSTER, "Common" } } do
+				local tag = spec[1] .. " " .. spec[2]
+				local uid, part = toss(spec[1], spec[2], Vector3.new(0, 3, 20))
+				local at = part.Position - base
+				check(
+					math.abs(at.X) < 0.01 and math.abs(at.Z - (20 - C.DropForward)) < 0.01,
+					("%s: на пустом месте лёг в %s"):format(tag, tostring(at))
+				)
+				check(math.abs(at.Y - part.Size.Y / 2) < 0.02, tag .. ": не на полу")
+				check(part.CanCollide == C.DropSolid and part.CanQuery == C.DropSolid, tag .. ": твёрдость")
+				-- снова в руки: коробка опять видна лучам
+				check(
+					ItemRegistry.Transition(uid, "Carried", { carrier = A }),
+					tag .. ": второй раз не в руках"
+				)
+				CarryService.AttachCarried(A, uid)
+				check(part.CanQuery and not part.CanCollide, tag .. ": в руках не видна лучам")
+				CarryService.Drop(A)
+				gone(uid, part)
+				if not C.DropSolid then
+					local wall = block(Vector3.new(60, 20, 2), Vector3.new(0, 10, 15)) -- в 4 стадах перед игроком
+					local uid2, part2 = toss(spec[1], spec[2], Vector3.new(0, 3, 20))
+					check(not inside(part2, wall), tag .. ": в стене")
+					check(part2.Position.Z - base.Z > 15, tag .. ": за стеной")
+					check(
+						(part2.Position - root.Position).Magnitude <= C.PickupDistance,
+						tag .. ": не дотянуться"
+					)
+					gone(uid2, part2)
+					wall:Destroy()
+				end
+			end
+			if not C.DropSolid then
+				-- с крыши музея: до пола далеко, но он есть
+				local uid, part = toss(ZONE_MONSTER, "Epic", Vector3.new(0, 112.8, 20))
+				check(
+					math.abs(part.Position.Y - base.Y - part.Size.Y / 2) < 0.02,
+					"с высоты крыши не на полу"
+				)
+				gone(uid, part)
+				-- тесный проход: не помещается — под ноги, и предмет цел
+				local left = block(Vector3.new(2, 20, 90), Vector3.new(-3, 10, 0))
+				local right = block(Vector3.new(2, 20, 90), Vector3.new(3, 10, 0))
+				local uid2, part2 = toss(ZONE_MONSTER, "Epic", Vector3.new(0, 3, 20))
+				local at = part2.Position - base
+				check(
+					math.abs(at.X) < 0.01 and math.abs(at.Z - 20) < 0.01,
+					"в проходе не под ногами"
+				)
+				gone(uid2, part2)
+				left:Destroy()
+				right:Destroy()
+			end
+			check(workspace:FindFirstChild("DropProbe") == nil, "осталась пробная деталь")
+		end)
+		stage:Destroy()
+		check(ok, tostring(err))
 	end
 )
 

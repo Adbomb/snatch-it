@@ -69,8 +69,74 @@ local function releaseHold(player: Player)
 	CarryService.RefreshSpeed(player)
 end
 
--- Точка на земле перед игроком (или под ним). nil — под игроком пустота.
-local function findDropCFrame(player: Player, part: BasePart): CFrame?
+-- Место для нетвёрдого монстра (Carry.DropSolid = false): между игроком и местом нет стены, сам монстр ни стены, ни
+-- скалы не задевает — по настоящей форме деталей, пробной деталью его размера. Второе значение false — не нашлось,
+-- это точка под ногами игрока.
+local function clearDrop(
+	origin: Vector3,
+	flat: Vector3,
+	size: Vector3,
+	ignore: { Instance },
+	group: string
+): (CFrame?, boolean)
+	local carry = GameConfig.Carry
+	local fit = carry.DropFit
+	local ray, touch = RaycastParams.new(), OverlapParams.new()
+	for _, params in { ray, touch } :: { any } do
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = ignore
+		params.RespectCanCollide = true -- твёрдое: стены, скалы, барьер ночи; чужая ноша и другие брошенные — нет
+		params.CollisionGroup = group -- своя дверь хранилища владельцу не стена
+	end
+	touch.MaxParts = 1
+	local right = Vector3.new(-flat.Z, 0, flat.X)
+	local low = math.min(fit.Lift, size.Y / 2)
+	local probe = Instance.new("Part")
+	probe.Name = "DropProbe"
+	probe.Anchored = true
+	probe.CanCollide, probe.CanTouch, probe.CanQuery = false, false, false
+	probe.Transparency = 1
+	probe.Size = Vector3.new(size.X - fit.Gap, size.Y - low - fit.Gap, size.Z - fit.Gap)
+	probe.Parent = workspace
+
+	local function spot(ahead: number, side: number): (CFrame?, boolean)
+		local offset = flat * ahead + right * side
+		if offset.Magnitude > 0.1 and workspace:Raycast(origin, offset, ray) then
+			return nil, false
+		end
+		local above = workspace:Raycast(origin + offset, Vector3.yAxis * carry.DropAbove, ray) -- низкий потолок
+		local top = origin + offset + Vector3.yAxis * (if above then above.Distance - fit.Gap else carry.DropAbove)
+		local floor = workspace:Raycast(top, Vector3.yAxis * -carry.DropDown, ray)
+		if not floor then
+			return nil, false
+		end
+		local at = floor.Position + Vector3.yAxis * (size.Y / 2)
+		local frame = CFrame.lookAt(at, at + flat)
+		probe.CFrame = frame * CFrame.new(0, (low - fit.Gap) / 2, 0)
+		return frame, #workspace:GetPartsInPart(probe, touch) == 0
+	end
+
+	local found: CFrame? = nil
+	for _, side in fit.Sides do
+		for ahead = carry.DropForward, -fit.Back, -fit.Step do
+			local frame, free = spot(ahead, side)
+			if free then
+				found = frame
+				break
+			end
+		end
+		if found then
+			break
+		end
+	end
+	local feet = if found then nil else spot(0, 0)
+	probe:Destroy()
+	return found or feet, found ~= nil
+end
+
+-- Точка на земле перед игроком (или под ним). nil — под игроком пустота. Второе — поместился ли монстр (у твёрдого не
+-- проверяется).
+local function findDropCFrame(player: Player, part: BasePart): (CFrame?, boolean)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local origin = if root and root:IsA("BasePart") then root.Position else part.Position
@@ -84,19 +150,26 @@ local function findDropCFrame(player: Player, part: BasePart): CFrame?
 			table.insert(ignore, other.Character)
 		end
 	end
+	if not GameConfig.Carry.DropSolid then
+		local group = if root and root:IsA("BasePart") then root.CollisionGroup else "Default"
+		return clearDrop(origin, flat, part.Size, ignore, group)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
 
 	for _, start in { origin + flat * GameConfig.Carry.DropForward, origin } do
-		local hit =
-			workspace:Raycast(start + Vector3.yAxis * GameConfig.Carry.DropAbove, Vector3.new(0, -60, 0), params)
+		local hit = workspace:Raycast(
+			start + Vector3.yAxis * GameConfig.Carry.DropAbove,
+			Vector3.yAxis * -GameConfig.Carry.DropDown,
+			params
+		)
 		if hit then
 			local position = hit.Position + Vector3.new(0, part.Size.Y / 2, 0)
-			return CFrame.lookAt(position, position + flat)
+			return CFrame.lookAt(position, position + flat), true
 		end
 	end
-	return nil
+	return nil, false
 end
 
 local function tryPickup(player: Player, uid: string)
@@ -142,6 +215,7 @@ function CarryService.AttachCarried(player: Player, uid: string): boolean
 	ItemFactory.Resize(part, "Hand") -- с постамента (кража): в руках рост не выше 6.5 (D111)
 	part.CFrame = root.CFrame * carryFrame(part)
 	setCarryPhysics(part, true)
+	part.CanQuery = true -- лежал нетвёрдым (Drop)
 	-- Weld, а не WeldConstraint: ноша меняет размер в руках (SetPlace), сдвиг сварки меняется вместе с ней
 	local weld = Instance.new("Weld")
 	weld.Name = "CarryWeld"
@@ -348,10 +422,16 @@ function CarryService.Drop(player: Player)
 		return
 	end
 	local held = holds[player]
+	local place = held and held.place
 	if held then
 		handSize(held)
 	end
-	local target = findDropCFrame(player, part)
+	local target, fits = findDropCFrame(player, part)
+	if not GameConfig.Carry.DropSolid and target and not fits and place == "Vault" then
+		-- в хранилище в полный рост не помещается: лежит маленьким, в руках вырастет снова
+		ItemFactory.Resize(part, "Vault")
+		target = findDropCFrame(player, part)
+	end
 	if not target then
 		ItemRegistry.Discard(uid, "под игроком пустота")
 		releaseHold(player)
@@ -365,6 +445,10 @@ function CarryService.Drop(player: Player)
 	part.Anchored = true
 	part.CFrame = target
 	setCarryPhysics(part, false)
+	if not GameConfig.Carry.DropSolid then
+		-- не твёрдый: сквозь него ходят, и лучи (пол под игроком, место защиты) его не видят
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+	end
 	local prompt = prompts[uid]
 	if prompt then
 		prompt.Enabled = true
