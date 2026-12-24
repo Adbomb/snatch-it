@@ -3,14 +3,20 @@
 -- Чистый расчёт без служб Roblox — его ведёт Controllers/MuseumCameraController, проверяет check_carry_zoom.luau.
 -- own — расстояние, которое выбрал сам игрок; aim — к какому ведём (или на каком стоим). Дальше aim камеру может увести
 -- только игрок (стены и места лишь приближают её) — это его выбор, его не трогаем. Ближе — его выбор, только если сзади
--- свободно (Free). На переходе и пока камера Roblox догоняет цель (Settle) выбор не читается.
+-- свободно (free) и расстояние не меняется Hold секунд: камера, которая пружинит назад от стены, — не выбор. На переходе и пока камера Roblox догоняет цель (Settle) выбор не читается.
 
 local CarryZoom = {}
 
 export type Spec = { Near: number, Far: number, Per: number, Height: number }
-export type State = { own: number, aim: number, move: { from: number, start: number }? }
+export type State = {
+	own: number,
+	aim: number,
+	move: { from: number, start: number }?,
+	short: { at: number, since: number }?, -- ближе aim: с какого времени стоит здесь, и позади свободно
+}
 
 local EPS = 0.1 -- расстояния ближе этого — одно и то же (стадов)
+CarryZoom.Hold = 0.25 -- столько камера стоит ближе — тогда это выбор игрока (секунд)
 CarryZoom.Settle = 0.6 -- после перехода ждать камеру Roblox не дольше этого (секунд)
 
 -- Расстояние камеры для монстра такого роста.
@@ -19,7 +25,7 @@ function CarryZoom.Distance(spec: Spec, height: number): number
 end
 
 function CarryZoom.New(distance: number): State
-	return { own = distance, aim = distance, move = nil }
+	return { own = distance, aim = distance, move = nil, short = nil }
 end
 
 -- Один кадр: distance — где камера сейчас, need — сколько нужно монстру (0 — руки пустые), cap — не дальше этого,
@@ -34,14 +40,25 @@ function CarryZoom.Step(
 	free: () -> boolean
 ): number?
 	if not state.move then
-		local further = distance > state.aim + EPS
-		if further or (distance < state.aim - EPS and distance > need + EPS and free()) then
-			state.own, state.aim = distance, distance
+		local chosen = distance > state.aim + EPS
+		if distance < state.aim - EPS and distance > need + EPS then
+			local short = state.short
+			if not short or math.abs(short.at - distance) > EPS or not free() then
+				state.short = { at = distance, since = now }
+			else
+				chosen = now - short.since >= CarryZoom.Hold
+			end
+		else
+			state.short = nil
+		end
+		if chosen then
+			state.own, state.aim, state.short = distance, distance, nil
 		end
 	end
 	local want = math.min(math.max(state.own, need), cap)
 	if math.abs(want - state.aim) > EPS then
 		state.move = { from = distance, start = now }
+		state.short = nil
 		state.aim = want
 	end
 	local move = state.move

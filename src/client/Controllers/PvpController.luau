@@ -177,6 +177,8 @@ end
 -- MinZoom; после подъёма — снова за Humanoid, прежний предел приближения возвращается.
 local focusPart: BasePart? = nil
 local savedMinZoom: number? = nil
+-- у музея ×3 пределы зума, и в нокауте тоже, ведёт MuseumCameraController: свои он не сохраняет и не возвращает
+local ownZoom = UITokens.MuseumCamera.CarryAway.Per == 0
 
 local function knockCamera(on: boolean)
 	local camera = workspace.CurrentCamera
@@ -213,8 +215,10 @@ local function knockCamera(on: boolean)
 	part.CFrame = CFrame.new(root.Position + lift)
 	part.Parent = camera -- только у этого клиента
 	focusPart = part
-	savedMinZoom = savedMinZoom or player.CameraMinZoomDistance
-	player.CameraMinZoomDistance = math.max(savedMinZoom :: number, T.KnockCamera.MinZoom)
+	if ownZoom then
+		savedMinZoom = savedMinZoom or player.CameraMinZoomDistance
+		player.CameraMinZoomDistance = math.max(savedMinZoom :: number, T.KnockCamera.MinZoom)
+	end
 	camera.CameraSubject = part
 	RunService:BindToRenderStep("PvpNokautCamera", Enum.RenderPriority.Camera.Value - 1, function()
 		if root.Parent then

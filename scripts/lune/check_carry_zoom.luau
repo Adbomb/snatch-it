@@ -33,7 +33,7 @@ local function newWorld(start: number): any
 			w.t += 1 / FPS
 			local seen = math.min(w.real, w.wall)
 			local at = CarryZoom.Step(w.state, w.t, SECONDS, seen, w.need, w.cap, function()
-				return w.wall == math.huge
+				return w.wall == math.huge or w.free == true
 			end)
 			local low, high = math.max(0.5, math.min(w.need, w.cap)), math.min(MAX, w.cap)
 			if at then
@@ -131,6 +131,32 @@ do -- стена позади прижала камеру: это не выбо�
 	w.need = 0
 	w.run(1.5)
 	near(w.real, 20, "стена не сбила выбор")
+end
+do -- взял, едва отойдя от стены: камера ещё пружинит назад — это не выбор
+	for _, wait in { 0.03, 0.06, 0.1 } do
+		local w = newWorld(12.5)
+		w.wall = 2
+		w.real = 2
+		w.run(1)
+		w.wall = math.huge
+		w.real = 2
+		w.run(wait)
+		w.need = 24
+		w.run(1.5)
+		w.need = 0
+		w.run(1.5)
+		near(w.real, 12.5, ("взял через %.2f с после стены"):format(wait))
+	end
+end
+do -- приблизил сам и сразу взял через полсекунды: вернуться к его расстоянию; позади прозрачная стена — тоже его выбор
+	local w = newWorld(12.5)
+	w.goal = 6
+	w.run(0.8)
+	w.need = 12.5
+	w.run(1.5)
+	w.need = 0
+	w.run(1.5)
+	near(w.real, 6, "приблизил до 6")
 end
 do -- бросил посреди перехода; монстр в хранилище стал меньше
 	local w = newWorld(12.5)

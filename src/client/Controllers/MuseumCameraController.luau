@@ -341,6 +341,38 @@ local clampDistance = math.huge
 local away = CarryZoom.New(AWAY.Near)
 local live = 0 -- кадров подряд, как камерой управляет Roblox: сразу после сцены её положение — ещё из сцены
 local LIVE = 3
+-- Камера Roblox в прошлом кадре — сразу после неё (clampStep): позже её могут переставить (перенос домой после броска
+-- ставит взгляд сам), и это не расстояние игрока.
+local seen: { focus: Vector3, look: Vector3, distance: number }? = nil
+local zoomParams = RaycastParams.new()
+zoomParams.FilterType = Enum.RaycastFilterType.Exclude
+zoomParams.RespectCanCollide = true
+
+-- Позади игрока до distance ничего нет — по правилам камеры Roblox: персонажи и детали прозрачнее 0.25 (и погашенные
+-- здесь стены) ей не мешают. Луч — для стены вплотную: шар её уже касается и потому не видит.
+local function behindFree(focus: Vector3, look: Vector3, distance: number): boolean
+	local skip: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(skip, other.Character)
+		end
+	end
+	zoomParams.FilterDescendantsInstances = skip
+	local ray = -look * distance
+	for _ = 1, T.CarryAwayTries do
+		local hit = workspace:Raycast(focus, ray, zoomParams)
+			or workspace:Spherecast(focus, T.CarryAwayProbe, ray, zoomParams)
+		if not hit then
+			return true
+		end
+		local part = hit.Instance
+		if not part:IsA("BasePart") or (1 - part.Transparency) * (1 - part.LocalTransparencyModifier) > 0.75 then
+			return false
+		end
+		zoomParams:AddToFilter(part)
+	end
+	return false
+end
 
 local function setLimits(low: number, high: number)
 	if player.CameraMinZoomDistance == low and player.CameraMaxZoomDistance == high then
@@ -357,7 +389,8 @@ local function setLimits(low: number, high: number)
 end
 
 local function carryZoom(camera: Camera, load: BasePart?, gallery: boolean)
-	if camera.CameraType ~= Enum.CameraType.Custom then
+	local last = seen
+	if camera.CameraType ~= Enum.CameraType.Custom or not last then
 		live = 0
 		return
 	end
@@ -365,22 +398,14 @@ local function carryZoom(camera: Camera, load: BasePart?, gallery: boolean)
 	if live < LIVE then
 		return
 	end
-	local focus, cf = camera.Focus.Position, camera.CFrame
-	local distance = (focus - cf.Position):Dot(cf.LookVector) -- вдоль взгляда: тряска вбок не считается
+	local distance = last.distance
 	if live == LIVE then
-		away.aim, away.move = distance, nil
+		away.aim, away.move, away.short = distance, nil, nil
 	end
 	local need = if load then CarryZoom.Distance(AWAY, load.Size.Y) else 0
 	local cap = if load and gallery then T.CarryGalleryZoom else math.huge
 	local at = CarryZoom.Step(away, os.clock(), T.CarryAwaySeconds, distance, need, cap, function()
-		if clampDistance < math.huge then
-			return false
-		end
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = { player.Character :: any }
-		params.RespectCanCollide = true
-		return workspace:Spherecast(focus, T.CarryAwayProbe, -cf.LookVector * away.aim, params) == nil
+		return behindFree(last.focus, last.look, away.aim)
 	end)
 	if at then
 		setLimits(at, at)
@@ -559,6 +584,14 @@ local function clampStep(dt: number)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if AWAY.Per > 0 then
+		seen = nil
+		if camera and camera.CameraType == Enum.CameraType.Custom then
+			local at, focus = camera.CFrame, camera.Focus.Position
+			-- вдоль взгляда: тряска вбок не считается
+			seen = { focus = focus, look = at.LookVector, distance = (focus - at.Position):Dot(at.LookVector) }
+		end
+	end
 	local plot, cache = currentPlot, currentCache
 	if not plot or not cache or not camera or not root or camera.CameraType ~= Enum.CameraType.Custom then
 		clampDistance = math.huge

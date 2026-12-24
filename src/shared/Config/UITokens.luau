@@ -310,10 +310,11 @@ UITokens.MuseumCamera = {
 	CarryGalleryZoom = MuseumSet.Camera.Carry, -- стадов
 	CarryNear = MuseumSet.Camera.CarryNear, -- с ношей к месту с экспонатом не подтягивать ближе этого
 	-- Камера с монстром в руках (D116 п. 2, Shared/CarryZoom): расстояние по росту, переход за CarryAwaySeconds; позади
-	-- игрока свободно, если шар CarryAwayProbe проходит до камеры
+	-- игрока свободно, если шар CarryAwayProbe проходит до камеры (сквозь прозрачные детали — не больше CarryAwayTries)
 	CarryAway = MuseumSet.Camera.Away,
 	CarryAwaySeconds = 0.5,
 	CarryAwayProbe = 1,
+	CarryAwayTries = 5,
 	CarryRescan = 0.5, -- секунд между поисками ноши, пока сварка с персонажем ещё не пришла
 	-- Экспонаты рядом (D55): гаснут и стены и постаменты между камерой и ближайшими экспонатами в той же части музея
 	-- (зал или галерея), что и персонаж, — не дальше ExhibitRadius от него, не больше ExhibitMax, только в кадре.
