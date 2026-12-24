@@ -156,9 +156,12 @@ GameConfig.Pvp = {
 -- TimedOut) повторяются после пауз RetryDelays (с), потом записываются в журнал. CharacterWait — сколько ждать
 -- персонажа, чтобы взять «рядом» от него (иначе — от камеры). Добавленное сервером позже — раз в WatchInterval (с).
 -- QueueWatch — сколько секунд от старта клиента следить за очередью ContentProvider (для замеров). Игру загрузка не
--- задерживает.
+-- задерживает. Own — свой музей грузить первым, даже если он дальше CriticalRadius; OwnWait — сколько ждать, пока сервер
+-- выдаст участок и расставит экспонаты (с).
 GameConfig.AssetLoad = {
 	CriticalRadius = MuseumSet.See.Load, -- стадов: площадь появления, свой музей и соседи
+	Own = MuseumSet.See.LoadOwn,
+	OwnWait = 5,
 	Batch = 60,
 	RetryDelays = { 2, 6, 15 },
 	CharacterWait = 10,
@@ -501,7 +504,7 @@ GameConfig.Presentation = {
 	LightHeight = MuseumSet.Presentation.LightHeight, -- прожектор над верхом витрины, стадов
 	LightRange = MuseumSet.Presentation.LightRange,
 	LightAngle = 40,
-	LightBrightness = 6,
+	LightBrightness = MuseumSet.Presentation.LightBrightness,
 	LiftHeight = MuseumSet.Presentation.LiftHeight, -- подъём экспоната у владельца, стадов
 	SpinTurns = 1, -- оборотов за презентацию
 	TitleHeight = MuseumSet.Presentation.TitleHeight, -- название над верхом экспоната, стадов

@@ -60,9 +60,11 @@ MuseumLayoutX3.Stripe = { Width = 0.6, Height = 0.6, Thick = 0.6, At = 0.45 }
 -- Главный пьедестал: ступень высотой 2.4 — тремя по StepHeight / Steps, нижние шире на Run (раздел 5 плана).
 MuseumLayoutX3.Central = { Z = 69, Step = 60, StepHeight = 2.4, Width = 42, Height = 4.5, Velvet = 1.125 }
 local STEPS, RUN = 3, 1
--- Таблички ниже и меньше (D117 п. 11): пюпитр запечён в постамент, верх — 2.33 у Обычного, 2.1 у остальных; верх
--- таблички 3.5, над постаментом Обычного (2) видно две трети монстра 4.5 даже вровень, сверху — целиком.
+-- Таблички (D117 п. 11): пюпитр запечён в постамент, верх — 2.33 у Обычного, 2.1 у остальных; верх таблички 3.5.
+-- У Обычных и пустых мест — меньше (владелец 2026-12-24: закрывать не больше 20 % роста Обычного): верх 3.21, закрыто
+-- до 18 % с 60 стадов; большая закрывала бы до 26 %.
 MuseumLayoutX3.Lectern = { Offset = 2.25, Top = 2.95, Tilt = 60, Size = V(10, 2.2, 0.2) }
+MuseumLayoutX3.LecternBy = { Common = { Top = 2.8, Size = V(7.5, 1.65, 0.2) } }
 MuseumLayoutX3.PlaquePixels = 60
 MuseumLayoutX3.CentralPlaque = { Y = 2.25, Out = 0.78, Size = V(15.6, 1.8, 0.3) }
 
@@ -148,10 +150,18 @@ MuseumLayoutX3.Ramp = {
 }
 
 -- Корпус ×3; пол — вокруг нового колодца, ступень главного пьедестала — тремя, спуск в хранилище — в своём проходе.
+local BALCONY = 0.6 -- толщина пола балкона
 local shell: { Box } = {}
 for _, box in B.Shell do
 	if box.role ~= "Floor" and box.role ~= "Step" then
-		table.insert(shell, { lo = box.lo * K, hi = box.hi * K, role = box.role })
+		local lo, hi = box.lo * K, box.hi * K
+		if box.role == "Slab" and box.hi.Y < B.Size.Floor2 + 1 then
+			-- пол балкона — верх перекрытия, цвет прежний; тёплый — только потолок под ним
+			local seam = hi.Y - BALCONY
+			table.insert(shell, { lo = V(lo.X, seam, lo.Z), hi = hi, role = "Balcony" })
+			hi = V(hi.X, seam, hi.Z)
+		end
+		table.insert(shell, { lo = lo, hi = hi, role = box.role })
 	end
 end
 table.insert(shell, b(-W, 0, -3 * K, W, F, stair.Z0, "Floor"))
@@ -196,14 +206,15 @@ MuseumLayoutX3.ChandelierScale = B.ChandelierScale * K
 MuseumLayoutX3.Chandeliers = points(B.Chandeliers)
 MuseumLayoutX3.Lights = {
 	Chandelier = { range = 60, brightness = 0.41 },
-	Lantern = { range = 36, brightness = 0.31, y = 7.8 },
+	Lantern = { range = 24, brightness = 0.31, y = 7.8 },
 	Spot = { range = 72, brightness = 0.45, angle = 36 },
 	Vault = B.Lights.Vault, -- хранилище прежнего размера
 	Lamp = { y = 27.9, range = 42, angle = 55, brightness = 0.4 },
 }
--- Тёплые потолки и арки (владелец 2026-12-24): перекрытия и меш арок; пол, стены, колонны и площадки крыши прежние.
+-- Тёплые потолки и арки (владелец 2026-12-24): перекрытия и меш арок; полы, стены, колонны и площадки крыши прежние.
 MuseumLayoutX3.Colors = {
 	Slab = Color3.fromRGB(226, 185, 132),
+	Balcony = Color3.fromRGB(217, 194, 156),
 	Floor = Color3.fromRGB(181, 162, 131),
 	Porch = Color3.fromRGB(137, 113, 80),
 	Step = Color3.fromRGB(192, 178, 149),
@@ -212,6 +223,8 @@ MuseumLayoutX3.MeshColors = {
 	Mosaic = Color3.fromRGB(209, 204, 191),
 	StoneArches = Color3.fromRGB(255, 226, 178),
 } :: { [string]: Color3 }
+-- Главные меши отделки — в полной точности: фасады смотрят с площади и с полосы, за 250 стадов Roblox их упрощает
+MuseumLayoutX3.Precise = { "Stone", "StoneArches", "Gold", "RoofStone", "RoofGold" }
 MuseumLayoutX3.MeshScale = { Default = K, Lantern = 2, Planter = 2, Bench = 1 } :: { [string]: number }
 local function pedestal(rarity: string): Vector3
 	return V(K, MuseumLayoutX3.Pedestal[rarity][2] / B.Pedestal[rarity][2], K)

@@ -154,13 +154,15 @@ return {
 		RoofBoss = Vector2.new(120, 240),
 		OwnerTag = 450,
 		Income = 90,
-		Load = 140, -- свой музей дальше: его ждать отдельно (шаг 6 плана)
+		Load = 140, -- свой музей дальше: его ждать отдельно
+		LoadOwn = true,
 	},
 	OwnerTag = Vector2.new(30, 24.6),
 	Presentation = {
 		ViewerRadius = 180,
 		LightHeight = 30,
 		LightRange = 54,
+		LightBrightness = 2.4, -- белое не выгорает
 		LiftHeight = 4.5,
 		TitleHeight = 6,
 		TitleMaxDistance = 360,

@@ -79,6 +79,10 @@ MuseumLayoutB.Central = { Z = 23, Step = 20, StepHeight = 0.8, Width = 14, Heigh
 -- край над верхом пюпитра (1.4), верхний — перед крышкой постамента «Эпический» (зазор ≈ 0.04).
 MuseumLayoutB.Lectern = { Offset = 0.75, Top = 1.97, Tilt = 45, Size = V(4.4, 1.4, 0.12) }
 MuseumLayoutB.PlaquePixels = 120 -- точек на стад у текста табличек
+-- Своя табличка у редкости места (Common — и пустое, и закрытое): Top и Size вместо Lectern; нет записи — как у всех
+MuseumLayoutB.LecternBy = {} :: { [string]: { Top: number, Size: Vector3 } }
+-- Меши отделки, которые Roblox не упрощает вдали (дальше 250 стадов)
+MuseumLayoutB.Precise = {} :: { string }
 -- Табличка главного постамента — на его лицевой грани, поверх золотой рамки (y — центр над полом).
 MuseumLayoutB.CentralPlaque = { Y = 1.5, Out = 0.26, Size = V(5.2, 1.2, 0.1) }
 -- Крыша (D112 п. 5–6, владелец 2026-12-20): площадки с выступом наружу на кронштейнах. Top — верх плит, Pad — верх

@@ -3,6 +3,7 @@
 -- мира, интерфейс и то, что вокруг игрока, ждут боссов, существ и дальних зон. Здесь очередь получает порядок:
 --   1) материалы мира — MaterialVariant LEGO (на них держится вид всей карты);
 --   2) интерфейс игрока и всё ближе GameConfig.AssetLoad.CriticalRadius от персонажа (площадь, свой музей, соседи);
+--      в наборе ×3 (AssetLoad.Own) музеи дальше — свой грузится раньше всего этого, где бы он ни стоял;
 --   3) остальное: дальние зоны, боссы, существа, превью в ReplicatedStorage;
 --   4) то, что сервер добавит позже (он достраивает мир после входа: предметы у боссов, существа, экспонаты) — раз в
 --      WatchInterval пачкой, ближние вперёд.
@@ -10,7 +11,7 @@
 -- Неудачные (Failure, TimedOut) повторяются после пауз RetryDelays; оставшиеся после повторов — в журнал с ID:
 -- ошибка загрузки не прячется за размытием.
 -- Для проверки — строка «[AssetLoader] …» в Output и атрибуты игрока (только у клиента), секунды от старта клиента:
--- AssetLoadWorld, AssetLoadCritical, AssetLoadAll; AssetLoadCount, AssetLoadRetried, AssetLoadFailed,
+-- AssetLoadWorld, AssetLoadOwn (только ×3), AssetLoadCritical, AssetLoadAll; AssetLoadCount, AssetLoadRetried, AssetLoadFailed,
 -- AssetLoadFailedIds (первые пять); AssetQueueMax и AssetQueueEmptyAt — наибольшая очередь ContentProvider и когда
 -- она последний раз опустела (первые QueueWatch секунд).
 -- Качество графики игрока и StreamingEnabled не меняются: снижение разрешения текстур на слабом устройстве или при
@@ -190,6 +191,32 @@ local function watchQueue()
 	end
 end
 
+local function ownPlot(): Instance?
+	local world = workspace:FindFirstChild("World")
+	local plots = world and world:FindFirstChild("Plots")
+	for _, plot in if plots then plots:GetChildren() else {} do
+		if plot:GetAttribute("OwnerUserId") == player.UserId then
+			return plot
+		end
+	end
+	return nil
+end
+
+-- Свой участок с экспонатами: сервер ставит GuideStep, когда музей расставлен. Не дождались — что есть; опоздавшее
+-- подберёт watchLater.
+local function waitOwn(): Instance?
+	if not cfg.Own then
+		return nil
+	end
+	local till = os.clock() + cfg.OwnWait
+	local plot = ownPlot()
+	while os.clock() < till and not (plot and player:GetAttribute("GuideStep") ~= nil) do
+		task.wait(0.1)
+		plot = plot or ownPlot()
+	end
+	return plot
+end
+
 local function run()
 	-- 1) материалы мира
 	local variants = {}
@@ -207,8 +234,9 @@ local function run()
 	end
 	local character = player.Character or player.CharacterAdded:Wait()
 	character:WaitForChild("HumanoidRootPart", cfg.CharacterWait)
+	local mine = waitOwn()
 	local at = rootPosition()
-	local critical, rest = {}, {}
+	local own, critical, rest = {}, {}, {}
 	local gui = player:FindFirstChildOfClass("PlayerGui")
 	if gui then
 		for _, d in gui:GetDescendants() do
@@ -220,12 +248,19 @@ local function run()
 	for _, d in workspace:GetDescendants() do
 		if hasContent(d) then
 			local p = positionOf(d)
-			if at and p and (p - at).Magnitude <= cfg.CriticalRadius then
+			if mine and d:IsDescendantOf(mine) then
+				table.insert(own, d)
+			elseif at and p and (p - at).Magnitude <= cfg.CriticalRadius then
 				table.insert(critical, d)
 			else
 				table.insert(rest, d)
 			end
 		end
+	end
+	if cfg.Own then
+		byDistance(own, at)
+		preload(own)
+		player:SetAttribute("AssetLoadOwn", since())
 	end
 	preload(critical)
 	player:SetAttribute("AssetLoadCritical", since())

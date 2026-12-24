@@ -65,7 +65,10 @@ end
 same(Old, X3, "набор")
 for key, value in B do
 	check(L[key] ~= nil, "раскладка: нет поля " .. key)
-	if L[key] ~= nil and not table.find({ "Shell", "Colors", "MeshColors", "MeshScale", "PedestalScale" }, key) then
+	if
+		L[key] ~= nil
+		and not table.find({ "Shell", "Colors", "MeshColors", "MeshScale", "PedestalScale", "LecternBy" }, key)
+	then
 		same(value, L[key], "раскладка." .. key)
 	end
 end
@@ -180,12 +183,44 @@ check(
 	"«Украсть» у главного не 25.5"
 )
 check(GameConfig.Theft.Distance + L.RoofAccess.Spot.Reach == 48, "«Украсть» на крыше не 48")
-local plaque = L.Lectern
-local top = plaque.Top + plaque.Size.Y / 2 * math.cos(math.rad(plaque.Tilt))
+-- Таблички: у Обычного закрыто не больше 20 % его роста (владелец 2026-12-24). Монстр — плоскость в середине постамента,
+-- камера на высоте h, игрок в dist стадах от неё, камера ещё на 12.5 дальше.
+local tilt = math.rad(L.Lectern.Tilt)
+local own = L.LecternBy.Common
+local function covered(h: number, dist: number): number
+	local far = dist + 12.5
+	local y = own.Top + own.Size.Y / 2 * math.cos(tilt)
+	local z = L.Pedestal.Common[1] / 2 + L.Lectern.Offset - own.Size.Y / 2 * math.sin(tilt)
+	return math.max(0, h + (y - h) * far / (far - z) - L.Pedestal.Common[2]) / GameConfig.MonsterSize.Height.Common
+end
+for _, dist in { 20, 35, 60 } do
+	for _, h in { 6, 7.7 } do -- 7.7 — обычная камера Roblox
+		local share = covered(h, dist)
+		check(
+			share <= 0.2,
+			("табличка закрывает %.0f %% Обычного с %d"):format(share * 100, dist)
+		)
+	end
+end
+local above = own.Top - own.Size.Y / 2 * math.cos(tilt) - 2.33 -- верх пюпитра у Обычного
 check(
-	top <= L.Pedestal.Common[2] + GameConfig.MonsterSize.Height.Common / 3 + 0.05,
-	("табличка закрывает Обычного: верх %.2f"):format(top)
+	above >= 0 and above < 0.15,
+	("табличка Обычного висит над пюпитром на %.2f"):format(above)
 )
+check(L.Lights.Lantern.range == 24, "фонарь у крыльца — не 24")
+check(
+	GameConfig.Presentation.LightBrightness == 2.4 and Old.Presentation.LightBrightness == 6,
+	"яркость прожектора показа"
+)
+for name, light in L.Lights do
+	check(light.range <= 120, "свет дальше предела Roblox: " .. name)
+end
+for _, s in L.Shell do
+	check(s.role ~= "Slab" or math.abs(s.hi.Y - L.Size.Floor2) > EPS, "пол балкона — тёплый")
+end
+for _, name in L.Precise do
+	check(table.find(L.StaticMeshes, name) ~= nil, "нет такого меша отделки: " .. name)
+end
 check(L.Central.StepHeight / 3 <= 0.8 + EPS, "ступени главного пьедестала выше 0.8")
 local ladder = L.RoofAccess.Ladder
 local length = (ladder.Head - ladder.Foot).Magnitude

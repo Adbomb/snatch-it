@@ -77,7 +77,9 @@ local function loadMesh(name: string, id: string)
 	local ok, part = pcall(function()
 		return AssetService:CreateMeshPartAsync(id, {
 			CollisionFidelity = Enum.CollisionFidelity.Box,
-			RenderFidelity = Enum.RenderFidelity.Automatic,
+			RenderFidelity = if table.find(L.Precise, name)
+				then Enum.RenderFidelity.Precise
+				else Enum.RenderFidelity.Automatic,
 		})
 	end)
 	if ok and part then
@@ -223,14 +225,16 @@ function MuseumB.PedestalSize(place: MuseumSet.Place, rarity: string?): Vector3
 end
 
 -- Где табличка места в осях основания постамента (центр на полу, лицо в −z): у главного — на лицевой грани поверх
--- золотой рамки, у остальных — на пюпитре перед постаментом (наклон Lectern.Tilt). Второе — размер таблички.
-function MuseumB.PlaqueFrame(place: MuseumSet.Place, width: number): (CFrame, Vector3)
+-- золотой рамки, у остальных — на пюпитре перед постаментом (наклон Lectern.Tilt); rarity — особи на месте, нет — пустое
+-- (как у Обычного). Второе — размер таблички.
+function MuseumB.PlaqueFrame(place: MuseumSet.Place, width: number, rarity: string?): (CFrame, Vector3)
 	if place.zone == "Center" then
 		local cp = L.CentralPlaque
 		return CFrame.new(0, cp.Y, -(width / 2 + cp.Out)), cp.Size
 	end
 	local lec = L.Lectern
-	return CFrame.new(0, lec.Top, -(width / 2 + lec.Offset)) * CFrame.Angles(math.rad(lec.Tilt), 0, 0), lec.Size
+	local own = L.LecternBy[rarity or "Common"] or lec
+	return CFrame.new(0, own.Top, -(width / 2 + lec.Offset)) * CFrame.Angles(math.rad(lec.Tilt), 0, 0), own.Size
 end
 
 -- Тема верха постамента для монстра itemId (nil — без темы).

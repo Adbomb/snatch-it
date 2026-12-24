@@ -207,7 +207,7 @@ local function refreshPlace(showcase: BasePart)
 	if light then
 		light.Enabled = taken
 	end
-	local frame, size = MuseumB.PlaqueFrame(place, showcase.Size.X)
+	local frame, size = MuseumB.PlaqueFrame(place, showcase.Size.X, rarity)
 	Plaque.Write(showcase, {
 		kind = kind,
 		slot = showcase:GetAttribute("Slot"),
