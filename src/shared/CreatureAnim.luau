@@ -89,6 +89,34 @@ function CreatureAnim.StepGait(
 	end
 end
 
+-- Части со сдвигом (не только с поворотом) хоть в одном из клипов, у которых сейчас есть вес; mask — эти клипы, по биту на
+-- клип в порядке CLIP_NAMES. На масштаб умножаются только они: в покое это около 66 частей из 340 (владелец 2026-12-24).
+local shifted: { [any]: { [number]: { string } } } = setmetatable({}, { __mode = "k" }) :: any
+local function shiftedOf(rig: any, mask: number): { string }
+	local byRig = shifted[rig]
+	if not byRig then
+		byRig = {}
+		shifted[rig] = byRig
+	end
+	local list = byRig[mask]
+	if not list then
+		list = {}
+		local seen: { [string]: boolean } = {}
+		for i, name in CLIP_NAMES do
+			if bit32.btest(mask, bit32.lshift(1, i - 1)) then
+				for _, part in BossClips.Get(rig, name).moved do
+					if not seen[part] then
+						seen[part] = true
+						table.insert(list, part)
+					end
+				end
+			end
+		end
+		byRig[mask] = list
+	end
+	return list
+end
+
 local REST = CFrame.identity
 local breath = {} -- поза дыхания (одна на всех, используется сразу)
 
@@ -146,11 +174,12 @@ function CreatureAnim.Transforms(
 		return BossClips.AtInto(rig, BossClips.Get(rig, name), t + offset, out)
 	end
 	-- взвешенная смесь: первый клип с весом — как есть, следующие — подмешиваются долей w / (сумма до них)
-	local total = 0
-	for _, name in CLIP_NAMES do
+	local total, mask = 0, 0
+	for i, name in CLIP_NAMES do
 		local w = gait.weight[name]
 		if w > 1e-3 then
 			total += w
+			mask += bit32.lshift(1, i - 1)
 			local clip = BossClips.Get(rig, name)
 			if total == w then
 				BossClips.AtInto(rig, clip, gait.clock[name], out)
@@ -161,11 +190,15 @@ function CreatureAnim.Transforms(
 	end
 	if total == 0 then
 		BossClips.AtInto(rig, BossClips.Get(rig, "idle"), gait.clock.idle, out)
+		mask = 1 -- покой — первый в CLIP_NAMES
 	end
 	local s = gait.scale
 	if s ~= 1 then
-		for name, cf in out do
-			out[name] = cf.Rotation + cf.Position * s
+		for _, name in shiftedOf(rig, mask) do
+			local cf = out[name]
+			if cf then
+				out[name] = cf.Rotation + cf.Position * s
+			end
 		end
 	end
 	return out

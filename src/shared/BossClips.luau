@@ -27,6 +27,7 @@ export type Clip = {
 	events: { [string]: number },
 	frames: { { [string]: CFrame } },
 	lead: number, -- от начала клипа до начала выпада в игре (AttackAt), секунд; у не-выпадов 0
+	moved: { string }, -- части, у которых в клипе есть сдвиг; у остальных — только поворот
 	eyes: { number }?, -- канал глаз (rig.Eyes): время, значение, … — 0 закрыты, 1 открыты; нет — открыты весь клип
 }
 
@@ -111,6 +112,7 @@ function BossClips.Get(rig: any, name: string): Clip
 		count = data.frames,
 		events = data.events,
 		frames = frames,
+		moved = data.moved,
 		lead = data.events[LEAD_EVENT] or 0,
 		eyes = data.eyes,
 	}
