@@ -11,7 +11,9 @@
 -- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
--- (атрибут RoofScale), поэтому сдвиги суставов умножаются на масштаб — иначе дыхание ходит в полный рост.
+-- (атрибут RoofScale), поэтому сдвиги суставов умножаются на масштаб — иначе дыхание ходит в полный рост. Предела
+-- дальности у него нет: живой, пока в кадре (шар по габариту) или рядом, мелкий на экране обновляется реже
+-- (Shared/InView, владелец 2026-12-24); «Z z z» — по его масштабу. У боссов биомов — прежние числа.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossClips = require(Shared:WaitForChild("BossClips"))
+local InView = require(Shared:WaitForChild("InView"))
 local PoseFade = require(Shared:WaitForChild("PoseFade"))
 local Boss1DogRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig"))
 local MuseumSet = require(Shared:WaitForChild("Config"):WaitForChild("MuseumSet"))
@@ -28,6 +31,8 @@ local Boss3RatKingRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss
 local Boss4SphinxRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4SphinxRig"))
 local Boss5YetiRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss5YetiRig"))
 local Boss10DragonRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10DragonRig"))
+
+local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
 
 local RIGS = {
 	[1] = Boss1DogRig,
@@ -39,10 +44,13 @@ local RIGS = {
 }
 local TAG = "Boss"
 local ROOF_TAG = "RoofBoss"
-local MAX_DISTANCE = MuseumSet.See.Boss -- дальше анимации не считаются (экономия на телефонах)
--- Босс с клипами вне кадра и дальше NEAR не считается; рамка кадра расширена на MARGIN (босс большой).
+local MAX_DISTANCE = 220 -- босс биома дальше — анимации не считаются (экономия на телефонах)
+-- Босс биома с клипами вне кадра и дальше NEAR не считается; рамка кадра расширена на MARGIN (босс большой).
 local NEAR, MARGIN = 40, 0.25
 local NEAR_BIG = 80 -- у босса с шагом на месте (rig.Turn — дракон, ~30 стадов от центра до кончика хвоста)
+local ROOF_NEAR = MuseumSet.See.RoofBoss -- то же для босса на крыше: обычный и большой
+-- «Z z z»: выше головы (стадов), размах вбок и вверх, видно с (стадов) — всё умножается на масштаб босса на крыше
+local ZZZ = { Lift = 4.5, Side = 0.6, Rise = 2, Far = 90, Size = UDim2.fromOffset(90, 60) }
 local TURN_MIN = 4 -- °/с: медленнее — модель стоит, шага нет
 local TURN_FADE = 0.25 -- с: шаг на месте набирает силу и гаснет
 
@@ -56,22 +64,23 @@ type Tracked = {
 	eyeValue: number?, -- последнее значение глаз (rig.Eyes), уже показанное
 	fade: any, -- Shared/PoseFade: разрыв позы при смене источника (только rig.Fade — дракон)
 	scale: number, -- масштаб сдвигов суставов (босс на крыше уменьшен целиком; у боссов зон — 1)
+	roof: { offset: CFrame, size: Vector3, clock: InView.Clock }?, -- босс на крыше: середина габарита от корня, габарит
 }
 
 local tracked: { [Model]: Tracked } = {}
 
 local BossAnimController = {}
 
-local function zzzLabel(model: Model): BillboardGui?
+local function zzzLabel(model: Model, scale: number): BillboardGui?
 	local head = model:FindFirstChild("Head")
 	if not head or not head:IsA("BasePart") then
 		return nil
 	end
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Zzz"
-	gui.Size = UDim2.fromOffset(90, 60)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 4.5, 0)
-	gui.MaxDistance = 90
+	gui.Size = ZZZ.Size
+	gui.StudsOffsetWorldSpace = Vector3.new(0, ZZZ.Lift * scale, 0)
+	gui.MaxDistance = ZZZ.Far * scale
 	gui.Adornee = head
 	local text = Instance.new("TextLabel")
 	text.Name = "Text"
@@ -149,14 +158,22 @@ local function track(model: Model)
 			joints[name] = joint
 		end
 	end
+	local scale = model:GetAttribute("RoofScale") or 1
+	local roof = nil
+	if model.PrimaryPart and CollectionService:HasTag(model, ROOF_TAG) then
+		local box, size = model:GetBoundingBox()
+		local offset = model.PrimaryPart.CFrame:ToObjectSpace(box)
+		roof = { offset = offset, size = size, clock = InView.Clock(zone) }
+	end
 	tracked[model] = {
 		model = model,
 		rig = rig,
 		joints = joints,
 		turn = if rig.Turn then { yaw = nil, acc = 0, dir = 1, weight = 0 } else nil,
-		zzz = zzzLabel(model),
+		zzz = zzzLabel(model, scale),
 		fade = PoseFade.new(rig),
-		scale = model:GetAttribute("RoofScale") or 1,
+		scale = scale,
+		roof = roof,
 	}
 	if rig.Clips then
 		-- клипы разбираются заранее, по одному за кадр (≈ 40 мс на все), а не посреди боя
@@ -203,13 +220,34 @@ end
 local function update(_time: number, dt: number)
 	local camera = workspace.CurrentCamera
 	local clock = workspace:GetServerTimeNow()
+	local viewport = if camera then camera.ViewportSize else Vector2.one
+	local view = if camera
+		then InView.From(camera.CFrame, camera.FieldOfView, viewport.X / math.max(viewport.Y, 1))
+		else nil
 	for model, entry in tracked do
 		if not model.Parent then
 			tracked[model] = nil
 			continue
 		end
 		local root = model.PrimaryPart
-		if camera and root and (camera.CFrame.Position - root.Position).Magnitude > MAX_DISTANCE then
+		local roof = entry.roof
+		if roof and root and view then
+			local center = root.CFrame * roof.offset.Position
+			local share = InView.Share(view, center, roof.size)
+			if
+				not share
+				and (view.frame.Position - center).Magnitude
+					<= (if entry.rig.Turn then ROOF_NEAR.Y else ROOF_NEAR.X)
+			then
+				share = 1 -- рядом — живой и вне кадра
+			end
+			if not share then
+				InView.Leave(roof.clock)
+				continue
+			elseif not InView.Due(roof.clock, dt, share) then
+				continue
+			end
+		elseif camera and root and (camera.CFrame.Position - root.Position).Magnitude > MAX_DISTANCE then
 			continue
 		end
 		local near = if entry.rig.Turn then NEAR_BIG else NEAR
@@ -217,9 +255,10 @@ local function update(_time: number, dt: number)
 		if root then
 			turnDir, turnT, turnWeight = turnInput(entry, root, dt) -- и вне кадра: угол копится, шаг не сбивается
 		end
-		if entry.rig.Clips and camera and root and not visible(camera, root.Position, near) then
+		if not roof and entry.rig.Clips and camera and root and not visible(camera, root.Position, near) then
 			continue
 		end
+		LifeMeter.Count("Bosses")
 		local state = model:GetAttribute("State") or "Sleep"
 		local input = {
 			state = state,
@@ -259,7 +298,8 @@ local function update(_time: number, dt: number)
 			zzz.Enabled = state == "Sleep"
 			if zzz.Enabled then
 				local phase = clock % 2.4 / 2.4
-				zzz.StudsOffsetWorldSpace = Vector3.new(0.6 * math.sin(phase * 6), 4.5 + 2 * phase, 0)
+				zzz.StudsOffsetWorldSpace = Vector3.new(ZZZ.Side * math.sin(phase * 6), ZZZ.Lift + ZZZ.Rise * phase, 0)
+					* entry.scale
 				local label = zzz:FindFirstChild("Text") :: TextLabel
 				label.TextTransparency = phase ^ 2
 			end
@@ -281,7 +321,7 @@ function BossAnimController.Init()
 		end
 	end
 	-- Stepped: после анимаций движка и до физики, Transform попадает в кадр.
-	RunService.Stepped:Connect(update)
+	RunService.Stepped:Connect(LifeMeter.Wrap("Bosses", update))
 end
 
 return BossAnimController
