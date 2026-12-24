@@ -3,7 +3,7 @@
 -- масштаб в пределах, столбик меню (ПК и планшет — 5 кнопок и 6 с «Тест» владельца; телефон — 2, 3 или 4 по
 -- Shared/MenuRules, D119 п. 2) стоит между кнопками Roblox и монетами, кнопки телефона — 48 px, а на самом низком экране
 -- не мельче MIN_BUTTON_TINY; ряд «…» не заходит на «To Cannon», прыжок и правый край; таймер не заходит на кнопку прыжка,
--- ноша (слот, название и «Бросить») помещается между монетами и таймером (на самом узком телефоне — без слота),
+-- ноша (слот, название, «Бросить» и «Sell») помещается между монетами и таймером или над ним (на касании — и без слота),
 -- «Удар» над прыжком не выходит за экран; «To Cannon» (D116) не заходит на монеты, таймер, прыжок и меню, на касании —
 -- не ниже 52 px и на 52 px выше края; открытая панель действий владельца (UITokens.OwnerTest, набор Test) правее меню,
 -- помещается между кнопками Roblox и «To Cannon», не заходит на таймер, прыжок и «Удар», её кнопки на касании — не
@@ -39,7 +39,7 @@ local MIN_BUTTON = 40
 local MIN_BUTTON_TINY, TINY = 33, 340
 -- кнопки, которые добавляют контроллеры (OwnerTest — только у владельца), и «…»
 local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
-local MIN_DROP = 32 -- px: высота кнопки «Бросить» на касании
+local MIN_DROP = 48 -- px: высота «Бросить» и «Sell» на касании
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь через 28 мин» (207 px в Studio + значок)
 local NOMINAL = { Stats = 180, Timer = 250 }
 local GUIDE, CARD = UITokens.Tutorial, UITokens.RaidCard
@@ -231,33 +231,27 @@ for _, screen in SCREENS do
 	end
 	check(not jump or timerRight >= UITokens.TimeHud.Margin.X, name .. ": таймер за правым краем")
 
-	-- ноша (слот, название и «Бросить») между монетами и таймером
+	-- ноша (слот, название, «Бросить» и «Sell») между монетами и таймером
 	local C = UITokens.CarryHud
-	local width = C.Slot + C.Gap + C.Side
 	local left = UITokens.StatsHud.Margin.X + NOMINAL.Stats * info
 	local right = timerRight + NOMINAL.Timer * clockScale
-	local center, s, carryLow = HudMath.Carry(width, view, touch, w, left, right)
+	local center, s, carryLow, width = HudMath.Carry(view, touch, w, left, right)
 	local mode = "слот"
-	if s < scale * C.MinFull then
-		-- самый узкий телефон: слот убирается, остаются название и кнопка «Бросить»
-		width = C.Button.X
-		center, s, carryLow = HudMath.Carry(width, view, touch, w, left, right)
-		mode = "кнопка"
+	if width == HudMath.CarrySide() then
+		mode = "кнопки" -- слот убран: остаются название и кнопки
 		check(touch, ("%s: ноша не поместилась на экране без касания"):format(name))
-		check(
-			s >= scale * 0.98,
-			("%s: кнопка «Бросить» не помещается (%.2f при масштабе %.2f)"):format(
-				name,
-				s,
-				scale
-			)
-		)
 	end
 	check(
-		not touch or C.Button.Y * s >= MIN_DROP,
-		("%s: кнопка «Бросить» %.0f px, меньше %d"):format(name, C.Button.Y * s, MIN_DROP)
+		not touch or C.Button.Y * s >= MIN_DROP - 1e-6,
+		("%s: кнопки ноши %.0f px, меньше %d"):format(name, C.Button.Y * s, MIN_DROP)
 	)
 	local x0, x1 = center - width * s / 2, center + width * s / 2
+	-- джойстик Roblox — как в scripts/studio/hud_phone_sim.luau: 30 px от края, 90 px на маленьком экране, 120 на большом
+	local stick = 30 + (if math.min(w, h) <= 500 then 90 else 120)
+	check(
+		not touch or x0 >= stick,
+		("%s: ноша заходит на джойстик (%.0f < %d)"):format(name, x0, stick)
+	)
 	check(
 		x0 >= left + C.BandGap - 0.5,
 		("%s: ноша заходит на монеты (%.0f < %.0f)"):format(name, x0, left)

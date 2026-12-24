@@ -1,7 +1,7 @@
 -- Подсказки музея (ProximityPrompt) с атрибутом Action и тегом MuseumPrompt.
 -- Клиент по тегу и Action решает, какие показать; сервер в каждом Triggered сам проверяет всё заново.
 -- Клавиша E — действие; BindHold — удержание (кража, взлом). Поворот, перестановка и «Снять» — в окне «Инвентарь»
--- (D104), подсказок хозяину на занятом постаменте нет.
+-- (D104); хозяину на занятом постаменте — только «Replace», и только с монстром в руках.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, CollectionService, Config/GameConfig.
 
 local CollectionService = game:GetService("CollectionService")
@@ -26,6 +26,21 @@ Prompts.Actions = {
 	},
 	FromStorage = {
 		text = "Display from inventory",
+		key = Enum.KeyCode.E,
+		gamepadKey = Enum.KeyCode.ButtonX,
+		offset = Vector2.zero,
+	},
+	-- Замена с рук на занятом своём месте («Смысл игры», ч. 4): текст с доходами собирает клиент (MuseumPromptController)
+	Replace = {
+		text = "Replace",
+		key = Enum.KeyCode.E,
+		gamepadKey = Enum.KeyCode.ButtonX,
+		offset = Vector2.zero,
+		hold = GameConfig.Museum.ReplaceHold,
+	},
+	-- Лавка SELL (SellShopService): с монстром — продажа, с пустыми руками — инвентарь
+	SellShop = {
+		text = "Sell",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,
@@ -72,7 +87,8 @@ Prompts.Actions = {
 	},
 } :: { [string]: ActionSpec }
 
-function Prompts.Create(parent: BasePart, action: string, objectText: Loc.Text, distance: number): ProximityPrompt
+-- parent — деталь или точка (Attachment: тумба у входа).
+function Prompts.Create(parent: Instance, action: string, objectText: Loc.Text, distance: number): ProximityPrompt
 	local spec = Prompts.Actions[action]
 	assert(spec, "Неизвестное действие подсказки: " .. tostring(action))
 	local prompt = Instance.new("ProximityPrompt")

@@ -21,6 +21,7 @@ local BossLootService = require(Server.Services.BossLootService)
 local BossService = require(Server.Services.BossService)
 local RoofAccessService = require(Server.Services.RoofAccessService)
 local RoofBossService = require(Server.Services.RoofBossService)
+local SellShopService = require(Server.Services.SellShopService)
 local CarryService = require(Server.Services.CarryService)
 local GymService = require(Server.Services.GymService)
 local IncomeService = require(Server.Services.IncomeService)
@@ -127,6 +128,7 @@ BattleService.Init()
 AnnounceService.Init() -- D74: объявления о редких этажах с других серверов
 CatchService.Init() -- поимка «Ловибум» (D55): «Поймать» у существа → мини-игра → бой
 ThrowService.Init() -- D75: бросок вдаль
+SellShopService.Init(world) -- лавка SELL: продажа монстра из рук, с пустыми руками — инвентарь
 TutorialService.Init(world) -- обязательное обучение новичка (D55)
 GuideService.Init(world) -- мини-обучение нового цикла (D104)
 RaidGuideService.Init() -- первая Судная ночь новичка: подсказки и защита (D119)

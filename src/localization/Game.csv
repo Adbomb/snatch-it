@@ -281,7 +281,6 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Your loot is still on its way — you can display it in a moment,,,Украденное ещё передаётся — выставить можно чуть позже
 ,This item isn't in your inventory,,,Этого предмета нет в вашем инвентаре
 ,This pedestal is taken,,,Этот постамент уже занят
-,"Legendary monsters don't fit on pedestals — put it in the chest, then display it from the inventory",,,"Легендарные не встают на постаменты — убери его в сундук, потом выставь из инвентаря"
 ,Only Legendary monsters stand on the roof,,,На крыше стоят только Легендарные монстры
 ,Roof monsters always face the square,,,Монстры на крыше всегда смотрят на площадь
 ,Legendary monsters stand only on the roof — it stays in your inventory,,,Легендарные монстры стоят только на крыше — он остаётся в инвентаре
@@ -602,3 +601,18 @@ Zone.Number,Zone {1},,,Зона {1}
 Inventory.Zones,Zones {1}–{2},,,Зоны {1}–{2}
 ,No Turbo or Mega yet — buy some in the Shop,,,Турбо и Меги пока нет — купите их в «Магазине»
 Gym.MuseumBonus,Museum bonus +{1} %,,,Бонус музея +{1} %
+,Legendary monsters don't fit on pedestals — carry it to the plinth at your entrance,,,Легендарные не встают на постаменты — несите его к тумбе у входа
+Carry.Sell,Sell +${1},,,Продать +${1}
+Inventory.Sell,Sell ${1},,,Продать ${1}
+Inventory.WorseCount,Worse monsters: {1},,,Слабых монстров: {1}
+Inventory.SoldMany,Monsters sold: {1} — +{2},,,Продано монстров: {1} — +{2}
+Museum.ReplaceFor,Replace (+{1}/s → +{2}/s),,,Заменить (+{1}/с → +{2}/с)
+,Sell,,,Продать
+,Sell?,,,Продать?
+,Keep,,,Оставить
+,Monster shop,,,Лавка монстров
+,Sell worse ones,,,Продать слабых
+,Each earns less than your worst exhibit,,,Каждый приносит меньше худшего экспоната
+,Stolen loot can't be sold — carry it to your chest,,,Краденое не продаётся — несите его в свой сундук
+,Fill your empty pedestals first,,,Сначала займите пустые постаменты
+,Nothing worse to sell,,,Слабых монстров нет — продавать нечего

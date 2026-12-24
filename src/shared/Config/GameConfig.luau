@@ -286,6 +286,8 @@ GameConfig.Museum = {
 	DisplayDistance = MuseumSet.Reach.Display, -- радиус подсказок у постамента
 	ChestSize = Vector3.new(4, 3, 3),
 	ChestDistance = MuseumSet.Reach.Chest, -- радиус подсказки «В инвентарь» на сундуке
+	PlinthDistance = 7, -- «Display» и «Replace» у тумбы входа: от её края («Смысл игры», ч. 4)
+	ReplaceHold = 0.5, -- удержание «Replace» с монстром в руках, с
 	RotateStep = 45, -- градусов за одно «Повернуть»
 	-- Тумба стала шире (D119, Shared/PedestalSpace): кто внутри (ближе ширина/2 + Pad), встаёт на пол в Ahead от середины
 	-- таблички; место проверяется от Floor над полом; Step — ступни настолько ниже верха тумбы — человек не на ней;
@@ -301,6 +303,16 @@ GameConfig.Museum = {
 		OpensPerSecond = 2,
 		NoticeCooldown = 3,
 	},
+}
+
+-- Продажа монстров («Смысл игры», ч. 4; цена — Throw.SellSeconds). Confirm — эти редкости продаются после вопроса; Keep —
+-- «Sell worse ones» и авто-продажа их не берут. Лавка SELL: Counter — точка подсказки в осях лавки (лицо — в −z),
+-- Distance — её радиус: видна с края помоста лавки.
+GameConfig.Sell = {
+	Confirm = { Epic = true, Legendary = true },
+	Keep = { Legendary = true },
+	Counter = Vector3.new(0, 5, -6),
+	Distance = 14,
 }
 
 -- Модели из Blender (World/MeshBuilder): гантели (D34).
@@ -352,7 +364,9 @@ GameConfig.NightSpeed = MuseumSet.NightSpeed
 
 GameConfig.Carry = {
 	-- Скорость — от силы (D24, Progression.Speed); груз умножает её (D24).
-	WeightSpeed = { Light = 1, Medium = 0.9, Heavy = 0.8 },
+	WeightSpeed = { Light = 1, Heavy = 0.8 },
+	-- Вес ноши — по редкости особи; Stolen — краденое, любой редкости («Смысл игры», ч. 4)
+	Weight = { Common = "Light", Rare = "Light", Epic = "Heavy", Legendary = "Heavy", Stolen = "Heavy" },
 	PickupDistance = MuseumSet.Reach.Pickup, -- радиус подсказки «Поднять»
 	DropForward = MuseumSet.Reach.Drop, -- на сколько стадов перед собой кладётся брошенный предмет
 	DropAbove = MuseumSet.Reach.DropAbove, -- с какой высоты над игроком ищется пол под ним

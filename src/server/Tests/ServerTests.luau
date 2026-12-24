@@ -503,12 +503,12 @@ test(
 )
 
 test(
-	"D104: на занятом постаменте подсказок хозяину нет; «Повернуть» и «Переставить» — из инвентаря откуда угодно",
+	"D104: на занятом постаменте хозяину — только «Replace» с монстром в руках; «Повернуть» и «Переставить» — из инвентаря откуда угодно",
 	function(A, _B, ctx)
 		local plotA = plotOf(A)
 		local first = displayOwn(ctx, A, 1)
 		local second = displayOwn(ctx, A, 2)
-		-- подсказки постамента: «Выставить», «Выставить из инвентаря» и «Украсть» вору; хозяину на занятом — ничего
+		-- подсказки постамента: «Выставить», «Выставить из инвентаря», «Replace» («Смысл игры», ч. 4) и «Украсть» вору
 		local actions: { [string]: boolean } = {}
 		for _, d in plotA.showcases[1]:GetDescendants() do
 			if d:IsA("ProximityPrompt") then
@@ -519,8 +519,8 @@ test(
 			check(not actions[name], "на постаменте осталась подсказка " .. name)
 		end
 		check(
-			actions.Display and actions.FromStorage and actions.Steal,
-			"нет «Выставить» или «Украсть»"
+			actions.Display and actions.FromStorage and actions.Replace and actions.Steal,
+			"нет «Выставить», «Replace» или «Украсть»"
 		)
 		farAway(A)
 		task.wait(0.2)
@@ -5372,7 +5372,7 @@ test(
 )
 
 test(
-	"D100 повтор «Уже есть» (тот же вид той же редкости), музей допускает повторы, авто-продажа по редкости особи, продажа из инвентаря",
+	"D100 повтор «Уже есть» (тот же вид стоит в музее и приносит не меньше), музей допускает повторы, авто-продажа по доходу, продажа из инвентаря",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
@@ -5427,40 +5427,40 @@ test(
 				"продан выставленный экспонат"
 			)
 			InventoryService.Handlers.Action(A, "Sell", "нет такого")
-			-- тот же вид другой редкости — не повтор
+			-- тот же вид, но приносит больше — не повтор
 			local rare = throwSame("Rare")
 			check(
 				rare.itemId == first.itemId and rare.rarity == "Rare" and rare.duplicate == false,
-				"другая редкость — не повтор"
+				"приносит больше выставленного — не повтор"
 			)
 			ThrowService.SellCarried(A)
-			-- авто-продажа повторов
+			-- авто-продажа: всё, что приносит меньше порога (кнопки нет, «Смысл игры», ч. 4)
+			local income = IncomeService.Of(first.itemId, "Common", 1)
 			check(
-				ThrowService.SetAutoSell(A, { duplicates = true, creature = "Нет", floor = "Wood" }),
+				ThrowService.SetAutoSell(A, { below = income + 1, duplicates = true, creature = "Rare" }),
 				"фильтр не принят"
 			)
 			local filter = DataService.Throw(A).autoSell
 			check(
-				filter.duplicates == true and filter.creature == nil and filter.floor == nil,
+				filter.below == income + 1 and filter.duplicates == nil and filter.creature == nil,
 				"фильтр не очищен"
 			)
 			coins = DataService.GetData(A).coins
 			local fourth = throwSame("Common")
 			check(
 				fourth.duplicate and fourth.sold and fourth.uid == nil,
-				"повтор не ушёл в авто-продажу"
+				"приносит меньше порога, но не продан"
 			)
 			check(
 				ItemRegistry.GetCarriedBy(A) == nil,
 				"после авто-продажи в руках капсула"
 			)
 			check(DataService.GetData(A).coins == coins + fourth.price, "монеты за авто-продажу")
-			-- авто-продажа по редкости особи: Обычный другого вида — продаётся, даже не повтор
-			ThrowService.SetAutoSell(A, { creature = "Common" })
+			-- другой вид с тем же доходом — продаётся, даже не повтор
 			local other = throwSame("Common", 0.6)
 			check(
 				other.itemId ~= first.itemId and other.sold and not other.duplicate,
-				"фильтр редкости не сработал"
+				"другой вид с доходом меньше порога не продан"
 			)
 			-- выше фильтра — остаётся в руках
 			local kept = throwSame("Epic", 0.6)
@@ -5470,12 +5470,381 @@ test(
 			)
 			ThrowService.SetAutoSell(A, nil)
 			check(DataService.Throw(A).autoSell == nil, "фильтр не выключился")
+			-- профиль с прежними полями: фильтр уходит при первом обращении
+			DataService.GetData(A).throw.autoSell = { creature = "Rare", duplicates = true }
+			check(DataService.Throw(A).autoSell == nil, "прежний фильтр профиля остался")
 		end)
 		ThrowService.ForceRarity = nil
 		throwCleanup()
 		if not ok then
 			error(err, 0)
 		end
+	end
+)
+
+-- ── «Смысл игры», ч. 4: лишний монстр — не мусор ───────────────────────────────────────────────────────────────
+
+test(
+	"Продажа из рук: только та ноша, что видел игрок, — без uid, чужой, прошлый и краденый не продаются; вес — по редкости особи",
+	function(A, B, ctx)
+		local Speed = require(ReplicatedStorage.Shared.Speed)
+		local SellShopService = require(Server.Services.SellShopService)
+		local kind = "Z1CanopyJackalope"
+		ensureDay()
+		local data = DataService.GetData(A)
+		local function carries(uid: string, coins: number, tag: string)
+			check(ItemRegistry.GetCarriedBy(A) == uid, tag .. ": монстр ушёл из рук")
+			check(data.coins == coins, tag .. ": монеты изменились")
+		end
+		local first = carry(ctx, A, kind, "Common")
+		local entry = ItemRegistry.Get(first) :: any
+		local income = IncomeService.Of(entry.itemId, entry.rarity, entry.zone)
+		check(
+			A:GetAttribute("CarryingUid") == first and A:GetAttribute("CarryingIncome") == income,
+			"нет uid или дохода ноши для кнопки"
+		)
+		local coins = data.coins
+		ThrowService.Handlers.Action(A, "Sell")
+		ThrowService.Handlers.Action(A, "Sell", 42)
+		carries(first, coins, "без uid")
+		check(not ThrowService.SellCarried(A, "не тот"), "чужой uid продан")
+		carries(first, coins, "чужой uid")
+		settle()
+		ThrowService.Handlers.Action(A, "Sell", first)
+		check(
+			ItemRegistry.Get(first) == nil and data.coins == coins + ThrowRules.SellPrice(income),
+			"не продан или не та цена"
+		)
+		check(
+			A:GetAttribute("CarryingUid") == nil and A:GetAttribute("CarryingIncome") == nil,
+			"атрибуты остались"
+		)
+		-- второе нажатие той же кнопки: в руках уже следующий
+		coins = data.coins
+		local second = carry(ctx, A, kind, "Epic")
+		ThrowService.Handlers.Action(A, "Sell", first)
+		carries(second, coins, "прошлый uid")
+		local hers = carry(ctx, B, kind, "Common")
+		check(
+			not ThrowService.SellCarried(A, hers) and ItemRegistry.GetCarriedBy(B) == hers,
+			"продана ноша другого игрока"
+		)
+		ThrowService.SellCarried(A)
+		ThrowService.SellCarried(B)
+
+		-- вес: по редкости особи, а не вида
+		local function speed(player: any, weight: string, doom: boolean, tag: string)
+			local want = Speed.Walk(player:GetAttribute("Strength") or 0, weight, doom)
+			local walk = player.Character:FindFirstChildOfClass("Humanoid").WalkSpeed
+			check(math.abs(walk - want) < 0.05, ("%s: скорость %.2f, а не %.2f"):format(tag, walk, want))
+		end
+		for rarity, weight in { Common = "Light", Rare = "Light", Epic = "Heavy", Legendary = "Heavy" } do
+			settle()
+			carry(ctx, A, kind, rarity)
+			speed(A, weight, false, rarity)
+			ThrowService.SellCarried(A)
+		end
+
+		-- краденое: всегда тяжёлое, продать нельзя ни кнопкой, ни в лавке
+		local loot = displayOwn(ctx, A, 1, kind, "Common")
+		local ok, err = pcall(function()
+			doomNight()
+			steal(B, A, 1)
+			check(ItemRegistry.GetCarriedBy(B) == loot, "B не унёс экспонат")
+			speed(B, "Heavy", true, "краденое")
+			check(
+				B:GetAttribute("CarryingUid") == nil,
+				"у краденого есть uid для кнопки «Sell»"
+			)
+			check(
+				not ThrowService.SellCarried(B, loot) and not ThrowService.SellCarried(B),
+				"краденое продано"
+			)
+			B:ClearSent()
+			SellShopService.Handlers.Use(B, B.Character.PrimaryPart.Position)
+			check(
+				ItemRegistry.GetCarriedBy(B) == loot and B:WasNotified("Stolen loot can't be sold"),
+				"лавка: краденое ушло из рук или нет причины"
+			)
+		end)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"Лавка SELL: Обычный продаётся сразу, Эпический — после вопроса, с пустыми руками — инвентарь, издалека — ничего",
+	function(A, _B, ctx)
+		local SellShopService = require(Server.Services.SellShopService)
+		local use = SellShopService.Handlers.Use
+		local kind = "Z1CanopyJackalope"
+		ensureDay()
+		local world = workspace:FindFirstChild("World") :: Instance
+		local counter = world:FindFirstChild("SellCounter")
+		check(counter and counter:FindFirstChild("SellShopPrompt"), "у лавки нет подсказки")
+		local at = A.Character.PrimaryPart.Position
+		A:ClearSent()
+		use(A, at + Vector3.new(0, 0, 60))
+		check(#A.Sent == 0, "издалека лавка ответила")
+		use(A, at)
+		check(
+			lastSent(A, Remotes.Names.OpenWindow) == "Inventory",
+			"пустые руки: инвентарь не открылся"
+		)
+		settle()
+		local common = carry(ctx, A, kind, "Common")
+		local coins = DataService.GetData(A).coins
+		use(A, at)
+		check(
+			ItemRegistry.Get(common) == nil and DataService.GetData(A).coins > coins,
+			"Обычный не продан"
+		)
+		settle()
+		local epic = carry(ctx, A, kind, "Epic")
+		coins = DataService.GetData(A).coins
+		A:ClearSent()
+		use(A, at)
+		check(
+			ItemRegistry.GetCarriedBy(A) == epic and DataService.GetData(A).coins == coins,
+			"Эпический продан без вопроса"
+		)
+		check(lastSent(A, Remotes.Names.OpenWindow) == "Sell", "окна с вопросом нет")
+		ThrowService.SellCarried(A, epic)
+	end
+)
+
+test(
+	"Инвентарь: «Sell» — и в Судную ночь, не передаваемое; «Sell worse ones» — список считает сервер, без Легендарных, при пустом постаменте — отказ",
+	function(A, B, ctx)
+		local kind = "Z1CanopyJackalope"
+		ensureDay()
+		local data = DataService.GetData(A)
+		local function store(uid: string, rarity: string)
+			DataService.AddItem(A, uid, {
+				id = kind,
+				mods = {},
+				place = "storage",
+				rot = 0,
+				acquiredAt = os.time(),
+				source = "map",
+				rarity = rarity,
+			})
+			ItemRegistry.Restore(uid, kind, A.UserId, "storage", nil, nil, rarity)
+		end
+		local function act(player: any, action: string, uid: string?)
+			InventoryService.Handlers.Action(player, action, uid)
+			settle()
+		end
+		local function kept(uid: string): boolean
+			local entry = ItemRegistry.Get(uid)
+			return entry ~= nil and entry.state == "Stored" and data.items[uid] ~= nil
+		end
+		local price = ThrowRules.SellPrice(IncomeService.Of(kind, "Common"))
+		store("worse-1", "Common")
+		-- есть пустое место: сначала поставь
+		act(A, "SellWorse")
+		check(
+			kept("worse-1") and A:WasNotified("Fill your empty pedestals"),
+			"продано при пустом постаменте"
+		)
+		for slot = 1, MuseumService.SlotCount(A) do
+			displayOwn(ctx, A, slot, kind, if slot == 1 then "Epic" else "Rare")
+			settle()
+		end
+		store("worse-2", "Common")
+		store("same", "Rare") -- как худший на постаменте
+		store("better", "Epic")
+		store("legend", "Legendary")
+		store("coming", "Common")
+		data.items["coming"].pending = "test" -- ещё передаётся по журналу кражи
+		local ok, err = pcall(function()
+			TimeService.SkipTo("Preparation", -5)
+			local coins = data.coins
+			act(A, "Sell", "coming")
+			act(B, "Sell", "worse-1")
+			check(
+				kept("coming") and kept("worse-1") and data.coins == coins,
+				"продано передаваемое или чужое"
+			)
+			act(A, "Sell", "worse-1")
+			check(
+				ItemRegistry.Get("worse-1") == nil and data.items["worse-1"] == nil and data.coins == coins + price,
+				"ночью хранимое не продалось"
+			)
+			check(A:GetAttribute("Coins") == data.coins, "атрибут монет отстал")
+			-- реестр отказал на одном: его запись и монеты на месте, остальные проданы
+			store("worse-3", "Common")
+			coins = data.coins
+			local unload = ItemRegistry.Unload
+			ItemRegistry.Unload = function(uid: string): boolean
+				return uid ~= "worse-2" and unload(uid)
+			end
+			local sold, why = pcall(act, A, "SellWorse", "legend") -- присланное клиентом не важно
+			ItemRegistry.Unload = unload
+			check(sold, tostring(why))
+			check(kept("worse-2") and not kept("worse-3"), "отказ на одном задел остальных")
+			check(data.coins == coins + price, "отказ на одном: не те монеты")
+			act(A, "SellWorse")
+			check(not kept("worse-2") and data.coins == coins + 2 * price, "второй раз: не продан")
+			check(A:WasNotified("Inventory.SoldMany"), "нет итога продажи")
+			for _, uid in { "same", "better", "legend", "coming" } do
+				check(kept(uid), "продан " .. uid)
+			end
+			act(A, "SellWorse")
+			check(
+				A:WasNotified("Nothing worse to sell") and data.coins == coins + 2 * price,
+				"продавать нечего"
+			)
+		end)
+		data.items["coming"].pending = nil
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"«Replace» с рук: ноша — на постамент, прежний — в инвентарь; сменилась ноша или экспонат, гость, далеко, ночь — отказ; второй шаг отказал — монстр в инвентаре",
+	function(A, B, ctx)
+		local kind = "Z1CanopyJackalope"
+		local replace = InventoryService.Handlers.ReplaceCarried
+		ensureDay()
+		local plot, data = plotOf(A), DataService.GetData(A)
+		local old = displayOwn(ctx, A, 1, kind, "Common")
+		local new = carry(ctx, A, kind, "Rare")
+		local seen = { slot = 1, old = old, uid = new }
+		local function refused(tag: string)
+			check(ItemRegistry.GetSlotItem(A.UserId, 1) == old, tag .. ": экспонат сменился")
+			check(
+				ItemRegistry.GetCarriedBy(A) == new and data.items[new] == nil,
+				tag .. ": ноша ушла из рук"
+			)
+			settle()
+		end
+		replace(A, plot, 1, nil)
+		refused("без начала удержания")
+		replace(A, plot, 1, { slot = 1, old = old, uid = "другой" })
+		refused("сменилась ноша")
+		replace(A, plot, 1, { slot = 1, old = "другой", uid = new })
+		refused("сменился экспонат")
+		replace(A, plot, 2, { slot = 2, uid = new })
+		refused("пустое место")
+		check(ItemRegistry.GetSlotItem(A.UserId, 2) == nil, "на пустое место встал монстр")
+		farAway(A)
+		replace(A, plot, 1, seen)
+		refused("издалека")
+		near(A, plot.showcases[1])
+		near(B, plot.showcases[1])
+		local hers = carry(ctx, B, kind, "Epic")
+		replace(B, plot, 1, { slot = 1, old = old, uid = hers })
+		check(ItemRegistry.GetCarriedBy(B) == hers, "гость отдал ношу")
+		refused("гость")
+		local ok, err = pcall(function()
+			TimeService.SkipTo("Preparation", -5)
+			replace(A, plot, 1, seen)
+			refused("замок экспонатов")
+		end)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		check(ok, tostring(err))
+
+		replace(A, plot, 1, seen)
+		local function placed(uid: string, slot: number?, tag: string)
+			local entry, record = ItemRegistry.Get(uid) :: any, data.items[uid]
+			check(
+				entry and entry.state == (if slot then "Displayed" else "Stored") and entry.slot == slot,
+				tag .. ": реестр"
+			)
+			check(
+				record and record.place == (if slot then "slot" else "storage") and record.slot == slot,
+				tag .. ": профиль"
+			)
+		end
+		placed(new, 1, "новый")
+		placed(old, nil, "прежний")
+		check(ItemRegistry.GetCarriedBy(A) == nil and A:GetAttribute("CarryingUid") == nil, "руки заняты")
+		check(countUid(new) == 1 and countUid(old) == 0, "дубль или пропажа модели")
+		settle()
+
+		-- второй шаг отказал: монстр в инвентаре, экспонат прежний, игроку — строка
+		local third = carry(ctx, A, kind, "Epic")
+		local swap = ItemRegistry.ReplaceSlot
+		ItemRegistry.ReplaceSlot = function(): (boolean, string?, BasePart?)
+			return false, "тест", nil
+		end
+		A:ClearSent()
+		local ran, why = pcall(replace, A, plot, 1, { slot = 1, old = new, uid = third })
+		ItemRegistry.ReplaceSlot = swap
+		check(ran, tostring(why))
+		placed(third, nil, "отказ второго шага")
+		placed(new, 1, "отказ второго шага: экспонат")
+		check(A:WasNotified("Inventory.Sent"), "нет строки, что монстр в инвентаре")
+	end
+)
+
+test(
+	"Легендарный из рук: на постамент — отказ и куда нести; у тумбы входа — «Display» и «Replace», дальше 7 от края, под замком и не Легендарный — отказ",
+	function(A, _B, ctx)
+		ensureDay()
+		local plot, data = plotOf(A), DataService.GetData(A)
+		local edge = MuseumService.PlinthSpot(plot)
+		if not edge then
+			ctx.note("у набора нет тумбы входа — пропущено")
+			return
+		end
+		local kind, one = "Z7CloudStag", RoofSlots.Slot(1)
+		local box = edge.Parent :: BasePart
+		local display, replace = MuseumService.Handlers.Display, InventoryService.Handlers.ReplaceCarried
+		local function stand(away: number) -- away стадов от бокового края тумбы
+			A:MoveTo((box.CFrame * CFrame.new(box.Size.X / 2 + away, 0, 0)).Position)
+		end
+		for _, name in { "DisplayPrompt", "ReplacePrompt" } do
+			check(edge:FindFirstChild(name), "у тумбы нет подсказки " .. name)
+		end
+		near(A, plot.showcases[2])
+		local first = carry(ctx, A, kind, "Legendary")
+		local function held(uid: string, tag: string)
+			check(ItemRegistry.GetCarriedBy(A) == uid and data.items[uid] == nil, tag .. ": ушёл из рук")
+			settle()
+		end
+		display(A, plot, 2)
+		check(A:WasNotified("carry it to the plinth"), "не сказано, куда нести")
+		held(first, "постамент")
+		stand(GameConfig.Museum.PlinthDistance + GameConfig.DistanceTolerance + 1)
+		display(A, plot, one)
+		held(first, "издалека")
+		stand(GameConfig.Museum.PlinthDistance - 1)
+		local ok, err = pcall(function()
+			TimeService.SkipTo("Preparation", -5)
+			display(A, plot, one)
+			held(first, "под замком")
+		end)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		check(ok, tostring(err))
+		display(A, plot, one)
+		local entry = ItemRegistry.Get(first) :: any
+		check(entry.state == "Displayed" and entry.slot == one, "не встал у входа")
+		check(data.items[first].place == "slot" and data.items[first].slot == one, "нет записи места")
+		check(#plot.roofExhibits:GetChildren() == 1, "не одна модель")
+		settle() -- занятость точки у тумбы ставит обработчик сигнала — не сразу
+		check(edge:GetAttribute("Occupied") == true and MuseumService.AtPlinth(one), "тумба не занята")
+
+		-- занята: «Display» — отказ, «Replace» — замена
+		local second = carry(ctx, A, kind, "Legendary")
+		display(A, plot, one)
+		held(second, "занятая тумба")
+		replace(A, plot, one, { slot = one, old = first, uid = second })
+		check(ItemRegistry.GetSlotItem(A.UserId, one) == second, "замена у входа не прошла")
+		check(
+			(ItemRegistry.Get(first) :: any).state == "Stored" and data.items[first].place == "storage",
+			"прежний не в инвентаре"
+		)
+		check(#plot.roofExhibits:GetChildren() == 1, "после замены не одна модель")
+		settle()
+
+		-- не Легендарный у входа не встаёт
+		local common = carry(ctx, A, "Z1CanopyJackalope", "Epic")
+		replace(A, plot, one, { slot = one, old = second, uid = common })
+		held(common, "Эпический у входа")
+		check(ItemRegistry.GetSlotItem(A.UserId, one) == second, "Эпический встал у входа")
 	end
 )
 

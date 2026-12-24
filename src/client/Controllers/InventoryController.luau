@@ -17,10 +17,13 @@
 -- Только Studio: атрибут игрока DevOpenInventory открывает окно, DevPickInventory — выбор места, DevPlaceInventory — «Поставить» на это место.
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
+-- Продажа хранимого («Смысл игры», ч. 4) — в любую фазу: «Sell $N» на карточке и плашка «Sell worse ones» — всё, что
+-- приносит меньше худшего на постаментах (Shared/Inventory.Worse; список для продажи сервер считает сам). Вопрос перед
+-- продажей ценного и многих — UI/SellAsk.
 -- Раздел «Ловибумы» («чип» в строке сортировки): запас Турбо и Меги (LovibumsChanged; D121: уровней нет, Бум бесконечный).
 -- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/NumberFormat,
--- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/ThrowRules, Remotes, Config/Items, Config/Rarities,
--- Config/GameConfig, Config/UITokens, UI/MenuHud.
+-- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/Inventory, Shared/ThrowRules, Remotes, Config/Items,
+-- Config/Rarities, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/SellAsk.
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -36,6 +39,7 @@ local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local GuideRules = require(Shared:WaitForChild("GuideRules"))
+local Inventory = require(Shared:WaitForChild("Inventory"))
 local Items = require(Config:WaitForChild("Items"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
@@ -50,6 +54,7 @@ local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
 local MenuHud = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("MenuHud"))
 local HudIcons = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudIcons"))
+local SellAsk = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("SellAsk"))
 
 local T = UITokens.Inventory
 local player = Players.LocalPlayer
@@ -144,8 +149,10 @@ local function lockReason(): string?
 	return GameTime.ExhibitLock(GameTime.Now())
 end
 
-local function send(action: string, uid: string, slot: number?)
-	if lockReason() then
+local SELLING = { Sell = true, SellWorse = true } -- продажу замок экспонатов не закрывает
+
+local function send(action: string, uid: string?, slot: number?)
+	if lockReason() and not SELLING[action] then
 		return
 	end
 	Remotes.Get(Remotes.Names.InventoryAction):FireServer(action, uid, slot)
@@ -473,8 +480,53 @@ local function statusOf(card: Card): (string, Color3)
 	return status, if card.slot then UI.Colors.Positive elseif card.pending then T.Muted else UI.Colors.TagGold
 end
 
+-- Продать первую особь стопки.
+local function sellOne(card: Card)
+	local uid, d = card.uids[1], cardDef(card)
+	SellAsk.Run({
+		title = d.displayName,
+		rarity = d.rarity,
+		price = ThrowRules.SellPrice(card.income or 0),
+		valid = function()
+			for _, item in owned do
+				if item.uid == uid then
+					return menu.IsOpen and item.slot == nil
+				end
+			end
+			return false
+		end,
+		onYes = function()
+			send("Sell", uid)
+		end,
+	})
+end
+
+-- «Sell worse ones»: число и сумма — для вопроса; пришёл новый инвентарь — вопрос закрывается, числа уже не те.
+local function sellWorse(worse: { Inventory.Row })
+	local seen, total = owned, 0
+	for _, item in worse do
+		total += ThrowRules.SellPrice(item.income or 0)
+	end
+	SellAsk.Run({
+		title = Loc.Msg("Inventory.WorseCount", #worse),
+		note = "Each earns less than your worst exhibit",
+		price = total,
+		valid = function()
+			return menu.IsOpen and owned == seen
+		end,
+		onYes = function()
+			send("SellWorse")
+		end,
+	})
+end
+
+-- Есть ли у карточки второй ряд кнопок: выставленный (D104) и хранимый — «Sell $N».
+local function twoRows(card: Card): boolean
+	return card.slot ~= nil or not (card.pending or forSlot)
+end
+
 -- Кнопки предмета: выставленный — «Переставить», «Повернуть» (не на крыше, D112), «Снять» (D104); «На место N» (окно открыто с
--- постамента); «Выставить».
+-- постамента); «Выставить» и «Sell $N».
 local function cardAction(frame: Frame, card: Card, cellWidth: number)
 	if card.pending then
 		return
@@ -506,12 +558,16 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 			picking = card
 			pickMode = "Display"
 			render()
-		end)
+		end, { row = 1, rows = 2, from = 0, to = 1 })
+		local price = NumberFormat.Short(ThrowRules.SellPrice(card.income or 0))
+		actionButton(frame, cellWidth, Loc.Text(Loc.Msg("Inventory.Sell", price)), UITokens.SellAsk.Theme, function()
+			sellOne(card)
+		end, { row = 0, rows = 2, from = 0, to = 1 }, true)
 	end
 end
 
 -- Карточка-строка (телефон): превью слева; редкость и «×N», название, доход и зона, статус; кнопки справа.
--- extra — добавка к высоте строки (D104: у выставленных два ряда кнопок): содержимое слева — по центру.
+-- extra — добавка к высоте строки (twoRows): содержимое слева — по центру.
 local function itemRow(card: Card, order: number, cellWidth: number, extra: number)
 	local d = cardDef(card)
 	local rarityColor = UITokens.RarityColor(d.rarity)
@@ -576,13 +632,13 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 	cardAction(frame, card, cellWidth)
 end
 
--- extra — добавка к высоте карточки (D104: у выставленных два ряда кнопок); у остальных на неё больше превью.
+-- extra — добавка к высоте карточки (twoRows); у карточек с одним рядом кнопок на неё больше превью.
 local function itemCard(card: Card, order: number, cellWidth: number, extra: number)
 	if profile.compact then
 		itemRow(card, order, cellWidth, extra)
 		return
 	end
-	local grow = if card.slot then 0 else extra
+	local grow = if twoRows(card) then 0 else extra
 	local d = cardDef(card)
 	local rarityColor = UITokens.RarityColor(d.rarity)
 	local frame = cardFrame(grid, order, rarityColor)
@@ -843,6 +899,14 @@ local function buildBar()
 	if section == "Lovibums" then
 		return
 	end
+	local slots = player:GetAttribute("MuseumSlots") or GameConfig.Museum.SlotsByLevel[1]
+	local worse = if forSlot then {} else Inventory.Worse(owned :: any, slots, GameConfig.Sell.Keep)
+	if #worse > 0 then
+		local button = chip("Sell worse ones", false, -1, function()
+			sellWorse(worse)
+		end)
+		button.BackgroundColor3, button.BackgroundTransparency = T.Chip.Sell, 0
+	end
 	chip("By income", sortMode == "Income", 1, function()
 		sortMode = "Income"
 		render()
@@ -966,10 +1030,10 @@ render = function()
 		end
 	else
 		local cards = buildCards()
-		-- D104: есть выставленный — у всех карточек место под второй ряд кнопок (сетка одной высоты)
+		-- у кого-то два ряда кнопок — место под второй ряд у всех карточек (сетка одной высоты)
 		local extra = 0
 		for _, card in cards do
-			if card.slot then
+			if twoRows(card) then
 				extra = profile.button + T.ActionGap
 			end
 		end
@@ -1158,6 +1222,16 @@ end
 
 local function isOpen(): boolean
 	return menu ~= nil and menu.IsOpen
+end
+
+-- Доход экспоната на своём месте slot (подсказка «Replace» с рук).
+function InventoryController.IncomeOnSlot(slot: number): number
+	for _, item in owned do
+		if item.slot == slot then
+			return item.income or 0
+		end
+	end
+	return 0
 end
 
 -- Открыть окно (из HUD или клавишей).

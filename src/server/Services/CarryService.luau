@@ -2,8 +2,11 @@
 -- Смерть с предметом → предмет падает рядом; выход с предметом → исчезает (D3). Краденый экспонат (Stolen, D46)
 -- несётся так же, но не падает и не исчезает: бросок, смерть, выход и ночной вынос вызывают обработчик краж
 -- (SetStolenHandler — TheftService), и экспонат возвращается владельцу.
+-- Вес ноши — по редкости особи, краденое — всегда тяжёлое (GameConfig.Carry.Weight). Атрибуты игрока для клиента:
+-- CarryingRarity, CarryingItemId и, пока ноша своя (Carried), CarryingUid и CarryingIncome — для «Sell» и «Replace».
 -- Скорость в Судную ночь — прежняя шкала (D104 п.11): пересчёт всем в начале и в конце ночи (TimeService).
--- Зависит от ItemRegistry, TimeService, Util/ItemFactory, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed, Config.
+-- Зависит от ItemRegistry, TimeService, Util/ItemFactory, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed,
+-- ThrowRules, Config.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -15,6 +18,7 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Speed = require(ReplicatedStorage.Shared.Speed)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
 local TimeService = require(ServerScriptService.Server.Services.TimeService)
 local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
@@ -72,6 +76,8 @@ local function releaseHold(player: Player, sized: boolean?)
 	end
 	player:SetAttribute("CarryingItemId", nil)
 	player:SetAttribute("CarryingRarity", nil)
+	player:SetAttribute("CarryingUid", nil)
+	player:SetAttribute("CarryingIncome", nil)
 	CarryService.RefreshSpeed(player)
 end
 
@@ -259,9 +265,17 @@ function CarryService.AttachCarried(player: Player, uid: string): boolean
 	weld.C0 = carryFrame(part)
 	weld.Parent = part
 	part.Anchored = false
-	holds[player] = { uid = uid, weld = weld, weight = Items[entry.itemId].weight, place = "Hand", turn = 0 }
+	local own = entry.state == "Carried"
+	local rarity = ItemRegistry.RarityOf(entry)
+	local weight = GameConfig.Carry.Weight[if own then rarity else "Stolen"]
+	holds[player] = { uid = uid, weld = weld, weight = weight, place = "Hand", turn = 0 }
 	CarryService.RefreshSpeed(player)
-	player:SetAttribute("CarryingRarity", ItemRegistry.RarityOf(entry)) -- D100: редкость особи (до CarryingItemId)
+	player:SetAttribute("CarryingRarity", rarity) -- D100: редкость особи (всё — до CarryingItemId)
+	player:SetAttribute("CarryingUid", if own then uid else nil)
+	player:SetAttribute(
+		"CarryingIncome",
+		if own then ThrowRules.ItemIncome(entry.itemId, entry.rarity, entry.zone) else nil
+	)
 	player:SetAttribute("CarryingItemId", entry.itemId)
 	return true
 end

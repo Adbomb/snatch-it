@@ -173,24 +173,6 @@ function ItemRegistry.CreateReward(
 	return uid
 end
 
--- Такой же монстр в музее владельца — повтор «Уже есть» для авто-продажи (D100, план D101 §7 п. 3): тот же вид той
--- же редкости особи (пустая редкость — редкость вида); uid выставленного экспоната, кроме exceptUid; nil — такого нет.
-function ItemRegistry.FindTwin(owner: number, itemId: string, rarity: string?, exceptUid: string?): string?
-	local want = Rarities.Normalize(validRarity(rarity) or (Items[itemId] and Items[itemId].rarity))
-	for uid, entry in entries do
-		if
-			uid ~= exceptUid
-			and entry.owner == owner
-			and (entry.state == "Displayed" or entry.state == "Lifting")
-			and entry.itemId == itemId
-			and ItemRegistry.RarityOf(entry) == want
-		then
-			return uid
-		end
-	end
-	return nil
-end
-
 -- Новый экземпляр у босса boss в слоте slot (D37). uid выдаётся здесь.
 function ItemRegistry.CreateAtBoss(itemId: string, part: BasePart, boss: number, slot: number): string
 	local uid = ItemRegistry.CreateOnMap(itemId, part)

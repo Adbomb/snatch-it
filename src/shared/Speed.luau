@@ -8,7 +8,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 
 local Speed = {}
 
--- weight — вес груза в руках (Light / Medium / Heavy) или nil; doom — идёт Судная ночь.
+-- weight — вес груза в руках (Light / Heavy) или nil; doom — идёт Судная ночь.
 function Speed.Walk(strength: number, weight: string?, doom: boolean?): number
 	local cfg = GameConfig.Progression.Speed
 	local scale = if doom then GameConfig.NightSpeed else cfg

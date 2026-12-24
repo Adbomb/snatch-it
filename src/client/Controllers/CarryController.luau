@@ -1,10 +1,13 @@
 -- Пока игрок что-то несёт (вид — по референсу владельца 2026-11-17): у нижнего края по центру — тёмный полупрозрачный
 -- скруглённый слот с 3D-видом предмета (как слоты инструментов на референсе), правее — название цветом редкости и
--- красная плоская кнопка «Бросить» (на ПК — значок клавиши G). Персонажа не закрывает; стоит между силой и монетами
--- слева и таймером справа (UI/HudLayout.BottomBand), по центру экрана, если помещается; на узком телефоне —
--- над таймером, а где и там места нет, слот убирается — остаются название и кнопка (Shared/HudMath.Carry).
--- Отправляет серверу только намерение «брось», без аргументов.
--- Зависит от Remotes, Config/Items, Config/UITokens, Shared/StudUI, Shared/HudMath, UI/HudLayout; вид предмета —
+-- плоские кнопки: красная «Бросить» (на ПК — значок клавиши G) и оранжевая «Sell +$N» («Смысл игры», ч. 4) — у своей
+-- ноши, не у краденой. Персонажа не закрывает; стоит между силой и монетами слева и таймером справа
+-- (UI/HudLayout.BottomBand), по центру экрана, если помещается; на узком телефоне — над таймером, а где и там места
+-- нет, слот убирается — остаются название и кнопки (Shared/HudMath.Carry).
+-- Отправляет серверу только намерения: «брось» — без аргументов, «продай» — с uid ноши (в руках уже другой монстр —
+-- сервер откажет). То же «продай» просит лавка SELL (Remotes.OpenWindow «Sell»). Вопрос о ценных — UI/SellAsk.
+-- Зависит от Remotes, Loc, ThrowRules, NumberFormat, Config/Items, Config/UITokens, Shared/StudUI, Shared/HudMath,
+-- UI/HudLayout, UI/SellAsk; вид предмета —
 -- ReplicatedStorage.ItemPreviews (те же модели, что в инвентаре) или сама ноша над головой.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -14,13 +17,17 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
+local Loc = require(Shared:WaitForChild("Loc"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
+local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local HudMath = require(Shared:WaitForChild("HudMath"))
+local SellAsk = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("SellAsk"))
 
 local ACTION_NAME = "SnatchDropItem"
 local T = UITokens.CarryHud
@@ -106,18 +113,52 @@ local function preview(slot: Frame, player: Player, itemId: string, displayName:
 	return false
 end
 
+-- Надпись в одну строку: длинная становится мельче, а не переносится (перенос выключается до TextScaled, иначе
+-- масштабирование по одной строке не включается). Возвращает предел её размера.
+local function oneLine(label: TextLabel): UITextSizeConstraint
+	label.TextScaled = false
+	label.TextWrapped = false
+	label.TextScaled = true
+	return label:FindFirstChildOfClass("UITextSizeConstraint") :: UITextSizeConstraint
+end
+
+-- Продать ношу: «Sell» у ноши и лавка SELL. Цена — для показа, считает и продаёт сервер.
+local function sellCarried()
+	local player = Players.LocalPlayer
+	local uid, itemId = player:GetAttribute("CarryingUid"), player:GetAttribute("CarryingItemId")
+	if type(uid) ~= "string" or type(itemId) ~= "string" then
+		return
+	end
+	SellAsk.Run({
+		title = Items[itemId].displayName,
+		rarity = player:GetAttribute("CarryingRarity") :: any,
+		price = ThrowRules.SellPrice(player:GetAttribute("CarryingIncome") :: any),
+		valid = function()
+			return player:GetAttribute("CarryingUid") == uid
+		end,
+		onYes = function()
+			Remotes.Get(Remotes.Names.ThrowAction):FireServer("Sell", uid)
+		end,
+	})
+end
+
 function CarryController.Init()
 	local player = Players.LocalPlayer
 	local dropRemote = Remotes.Get(Remotes.Names.DropItem)
+	Remotes.Get(Remotes.Names.OpenWindow).OnClientEvent:Connect(function(window)
+		if window == "Sell" then
+			sellCarried()
+		end
+	end)
 	local gui = UI.ScreenGui("CarryHud", 4, { Menu = false })
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local width = T.Slot + T.Gap + T.Side
+	local sideWidth = HudMath.CarrySide()
 	local row = Instance.new("Frame")
 	row.Name = "Rangee"
 	row.BackgroundTransparency = 1
 	row.AnchorPoint = Vector2.new(0.5, 1)
-	row.Size = UDim2.fromOffset(width, T.Slot)
+	row.Size = UDim2.fromOffset(T.Slot + T.Gap + sideWidth, T.Slot)
 	row.Visible = false
 	row.Parent = gui
 	local scale = Instance.new("UIScale")
@@ -129,7 +170,7 @@ function CarryController.Init()
 	side.Name = "Cote"
 	side.BackgroundTransparency = 1
 	side.Position = UDim2.fromOffset(T.Slot + T.Gap, 0)
-	side.Size = UDim2.fromOffset(T.Side, T.Slot)
+	side.Size = UDim2.fromOffset(sideWidth, T.Slot)
 	side.Parent = row
 	local nameHeight = T.Slot - T.Button.Y
 	local name = UI.Text(side, "", {
@@ -144,12 +185,7 @@ function CarryController.Init()
 		Thickness = 2,
 		ZIndex = 6,
 	})
-	-- одна строка: длинное название становится мельче, а не переносится (перенос выключается до TextScaled, иначе
-	-- масштабирование по одной строке не включается)
-	name.TextScaled = false
-	name.TextWrapped = false
-	name.TextScaled = true
-	local nameLimit = name:FindFirstChildOfClass("UITextSizeConstraint") :: UITextSizeConstraint
+	local nameLimit = oneLine(name)
 	local rarityColor = Instance.new("UIGradient")
 	rarityColor.Rotation = 90
 	rarityColor.Parent = name
@@ -166,6 +202,21 @@ function CarryController.Init()
 	Motion.BindButton(dropButton, 1.05, nil, function()
 		dropRemote:FireServer()
 	end)
+	local sellButton = UI.Button(side, {
+		Name = "Vendre",
+		Theme = UITokens.SellAsk.Theme,
+		Size = Vector2.new(T.Sell, T.Button.Y),
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, T.Button.X + T.ButtonGap, 1, 0),
+		Text = "Sell",
+		TextSize = T.ButtonText,
+	})
+	Motion.BindButton(sellButton, 1.05, nil, sellCarried)
+	local sellTexts: { [TextLabel]: UITextSizeConstraint } = {}
+	for _, part in { "Texte", "Ombre" } do
+		local label = sellButton:FindFirstChild(part) :: TextLabel
+		sellTexts[label] = oneLine(label)
+	end
 	local key = Instance.new("Frame")
 	key.Name = "Touche"
 	key.BackgroundColor3 = UI.Colors.White
@@ -187,19 +238,16 @@ function CarryController.Init()
 
 	HudLayout.Track(function()
 		local left, right = HudLayout.BottomBand()
-		local screen, hud = gui.AbsoluteSize.X, HudLayout.Scale()
 		local view, touch = HudLayout.Screen()
-		local center, s, low = HudMath.Carry(width, view, touch, screen, left, right)
-		local compact = s < hud * T.MinFull -- самый узкий телефон: без слота, колонка — по ширине кнопки
-		if compact then
-			center, s, low = HudMath.Carry(T.Button.X, view, touch, screen, left, right)
-		end
-		slot.Visible = not compact
-		side.Position = UDim2.fromOffset(if compact then 0 else T.Slot + T.Gap, 0)
-		side.Size = UDim2.fromOffset(if compact then T.Button.X else T.Side, T.Slot)
-		row.Size = UDim2.fromOffset(if compact then T.Button.X else width, T.Slot)
+		local center, s, low, width = HudMath.Carry(view, touch, gui.AbsoluteSize.X, left, right)
+		slot.Visible = width > sideWidth -- самый узкий телефон: без слота
+		side.Position = UDim2.fromOffset(width - sideWidth, 0)
+		row.Size = UDim2.fromOffset(width, T.Slot)
 		-- предел размера текста задаётся в px экрана (UITextSizeConstraint не знает про UIScale): считаем его сами
 		nameLimit.MaxTextSize = math.max(T.MinText, math.floor(T.NameText * s + 0.5))
+		for _, limit in sellTexts do
+			limit.MaxTextSize = math.floor(T.ButtonText * s + 0.5)
+		end
 		scale.Scale = s
 		row.Position = UDim2.new(0, math.floor(center), 1, -low)
 	end)
@@ -224,6 +272,11 @@ function CarryController.Init()
 		-- D55: учебное существо бросить нельзя (сервер откажет) — кнопки нет, пока его несут к постаменту
 		local canDrop = player:GetAttribute("Tutorial") ~= "Carry"
 		dropButton.Visible = canDrop
+		sellButton.Visible = canDrop and player:GetAttribute("CarryingUid") ~= nil -- краденое не продаётся
+		local price = ThrowRules.SellPrice(player:GetAttribute("CarryingIncome") :: any)
+		for label in sellTexts do
+			Loc.Set(label, Loc.Msg("Carry.Sell", NumberFormat.Short(price)))
+		end
 		-- на клавиатуре подсказываем клавишу; экранная кнопка нужна и на телефоне, и на ПК
 		key.Visible = UserInputService.KeyboardEnabled
 		ContextActionService:BindAction(ACTION_NAME, onAction, false, Enum.KeyCode.G)
@@ -251,6 +304,7 @@ function CarryController.Init()
 	end
 
 	player:GetAttributeChangedSignal("CarryingItemId"):Connect(refresh)
+	player:GetAttributeChangedSignal("CarryingUid"):Connect(refresh) -- сразу другая особь того же вида
 	player:GetAttributeChangedSignal("Tutorial"):Connect(refresh)
 	refresh()
 end

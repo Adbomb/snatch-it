@@ -9,7 +9,7 @@
 --               существа биома, D37 + удача; у Меги — лучшая из двух), BossChance / BossStep (шанс босса и счётчик),
 --               Pool / RollItem (вид), Chance и OneIn («1 из N»);
 --   награда   — ZoneIncome, RarityIncome, ItemIncome, NativeZone, BossIncome (D122: доход = таблица[зона] × редкость,
---               биом вида не участвует), SellPrice, AutoSell.
+--               биом вида не участвует), SellPrice, SellFilter, AutoSell.
 -- Проверка — scripts/lune/check_throw_rules.luau.
 -- Зона — номер зоны трассы (D86: ступень биома, 1…40; на карте — GameConfig.Zones); биом — номер биома (1…10: босс,
 -- коллекция Config/Items.boss, шансы D37).
@@ -463,23 +463,20 @@ function ThrowRules.SellPrice(incomePerSecond: number): number
 	return math.max(1, math.floor(income * Throw.SellSeconds + 0.5))
 end
 
-export type SellFilter = { creature: string?, duplicates: boolean? }
+export type SellFilter = { below: number }
 
--- Авто-продажа по фильтру игрока (D100): продаётся повтор (duplicate — тот же вид той же редкости уже в музее), если
--- включено duplicates, и награда, у которой редкость особи не выше filter.creature. Босс не продаётся никогда
--- (вызывающий его сюда не передаёт).
-function ThrowRules.AutoSell(filter: SellFilter?, rarity: string, duplicate: boolean): boolean
-	if type(filter) ~= "table" then
-		return false
-	end
-	if duplicate and filter.duplicates == true then
-		return true
-	end
-	local max = table.find(Rarities.Order, filter.creature :: any)
-	if not max then
-		return false
-	end
-	return Rarities.Rank(rarity) <= max
+-- Фильтр авто-продажи из профиля или от клиента: { below = доход, монет в секунду } и ничего больше; иначе — nil
+-- (выключена; прежние поля creature и duplicates отбрасываются).
+function ThrowRules.SellFilter(filter: any): SellFilter?
+	local below = if type(filter) == "table" then filter.below else nil
+	return if number(below) and below > 0 then { below = below } else nil
+end
+
+-- Авто-продажа: награда приносит меньше filter.below. Редкости Sell.Keep (Легендарный) и босс не продаются никогда
+-- (босса вызывающий сюда не передаёт).
+function ThrowRules.AutoSell(filter: any, income: number, rarity: any): boolean
+	local rule = ThrowRules.SellFilter(filter)
+	return rule ~= nil and income < rule.below and not GameConfig.Sell.Keep[Rarities.Normalize(rarity)]
 end
 
 return ThrowRules

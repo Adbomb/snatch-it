@@ -9,7 +9,8 @@
 -- зону и глубину приземления, удачу, редкость особи (Мега — лучшая из двух), босса зоны и его счётчик (D122).
 -- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса.
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
--- её берёт фильтр авто-продажи игрока (в том числе повтор «Уже есть» — тот же вид той же редкости в музее).
+-- её берёт фильтр авто-продажи игрока (приносит меньше порога). Повтор «Уже есть» — в музее стоит тот же вид, и доход
+-- у него не меньше.
 -- Выстрел: игрок летит сам — сервер ведёт его корень по Shared/FlightPath (те же время, дуга, откат и отскок, что у
 -- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Конец показа
 -- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Отмена заряда
@@ -24,7 +25,8 @@
 -- Show.RevealAfter секунд; запись профиля — сразу.
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
--- Ещё: продажа капсулы из рук, фильтр авто-продажи, выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
+-- Ещё: продажа монстра из рук (ThrowAction «Sell» с uid ноши и лавка SELL — SellShopService), фильтр авто-продажи,
+-- выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
 -- за полосу броска на место своего участка: ThrowAction «ToCannon» без аргументов, правила отказа — Shared/ToCannonRules,
 -- пауза между переносами — Throw.ToCannon.Pause; место занято (другой игрок рядом, твёрдая деталь, брошенный
 -- монстр — и не твёрдый тоже) — ближайшее свободное вбок, не на полосу. Атрибуты игрока для клиента: CannonAt (точка
@@ -702,6 +704,22 @@ local function gust(): number
 	return ThrowService.ForceWind or ThrowRules.WindMetres(rng:NextNumber(), rng:NextNumber())
 end
 
+-- Повтор «Уже есть»: в музее игрока стоит тот же вид, и доход у него не меньше income («Смысл игры», ч. 4).
+local function hasSame(player: any, itemId: string, income: number): boolean
+	for _, uid in ItemRegistry.GetOwnedBy(player.UserId) do
+		local entry = ItemRegistry.Get(uid)
+		if
+			entry
+			and entry.itemId == itemId
+			and entry.state == "Displayed"
+			and IncomeService.Of(itemId, entry.rarity, entry.zone) >= income
+		then
+			return true
+		end
+	end
+	return false
+end
+
 -- Бросок состоялся: position — место маркера на шкале 0…1. Все проверки заново — между шкалой и нажатием прошло время.
 local function resolve(session: Session, position: number)
 	local player = session.player
@@ -781,10 +799,10 @@ local function resolve(session: Session, position: number)
 		boss, meter = false, throw.bossMeter[key] or 0
 	end
 	local chance = ThrowRules.Chance(biome, luck, kind, rarity, stage, learning) -- «1 из N» — шанс редкости особи
-	local duplicate = ItemRegistry.FindTwin(player.UserId, itemId, rarity) ~= nil
 	local income = IncomeService.Of(itemId, rarity, zone)
+	local duplicate = hasSame(player, itemId, income)
 	local price = ThrowRules.SellPrice(income)
-	local sold = ThrowRules.AutoSell(throw.autoSell, rarity, duplicate)
+	local sold = ThrowRules.AutoSell(throw.autoSell, income, rarity)
 
 	-- профиль: Ловибум, рекорд, монеты за авто-продажу, босс и его счётчик
 	if not DataService.SpendLovibum(player, kind) then
@@ -1013,10 +1031,15 @@ function ThrowService.Throwing(player: any): boolean
 	return sessions[player] ~= nil
 end
 
--- Продать капсулу из рук: монеты — доход особи за SellSeconds секунд. Краденое и учебное существо не продаются.
-function ThrowService.SellCarried(player: any): boolean
+-- Продать монстра из рук: монеты — доход особи за SellSeconds секунд. Краденое и учебное существо не продаются. wanted —
+-- uid, который игрок видел у кнопки: в руках уже не он — отказ (второе нажатие не продаёт следующего); nil — того, что в
+-- руках (лавка SELL).
+function ThrowService.SellCarried(player: any, wanted: string?): boolean
 	local data = DataService.GetData(player)
 	local uid = ItemRegistry.GetCarriedBy(player)
+	if wanted and uid ~= wanted then
+		return false
+	end
 	local entry = uid and ItemRegistry.Get(uid)
 	if not data or not uid or not entry or entry.state ~= "Carried" or entry.carrier ~= player then
 		Notify.Send(player, "You have no monster to sell", "Stop")
@@ -1041,23 +1064,14 @@ function ThrowService.SellCarried(player: any): boolean
 	return true
 end
 
--- Фильтр авто-продажи (D100): { creature = наибольшая редкость особи на продажу, duplicates = продавать повторы };
--- nil или пустая таблица — выключить. Чужие ключи (и прежний floor) отбрасываются.
+-- Фильтр авто-продажи («Смысл игры», ч. 4; кнопки нет): { below = доход, монет в секунду } — всё, что приносит меньше;
+-- nil или не та запись — выключить (ThrowRules.SellFilter).
 function ThrowService.SetAutoSell(player: any, filter: any): boolean
 	local throw = DataService.Throw(player)
 	if not throw then
 		return false
 	end
-	local clean: { [string]: any } = {}
-	if type(filter) == "table" then
-		if table.find(Rarities.Order, filter.creature) then
-			clean.creature = filter.creature
-		end
-		if filter.duplicates == true then
-			clean.duplicates = true
-		end
-	end
-	throw.autoSell = if next(clean) then clean else nil
+	throw.autoSell = ThrowRules.SellFilter(filter)
 	DataService.RequestSave(player)
 	return true
 end
@@ -1087,7 +1101,9 @@ local function onAction(player: any, action: any, a: any)
 	elseif action == "Cancel" then
 		ThrowService.Cancel(player)
 	elseif action == "Sell" then
-		ThrowService.SellCarried(player)
+		if type(a) == "string" then -- без uid — не наш клиент
+			ThrowService.SellCarried(player, a)
+		end
 	elseif action == "AutoSell" then
 		ThrowService.SetAutoSell(player, a)
 	elseif action == "Roof" then

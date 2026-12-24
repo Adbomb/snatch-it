@@ -174,26 +174,46 @@ local function overTimer(view: Vector2, touch: boolean): (number?, number?)
 	return nil, nil
 end
 
--- Ноша шириной width (px при масштабе 1) у нижнего края между left и right (как в Fit): середина, масштаб и отступ от низа.
--- На узком телефоне, где рядом с таймером ей тесно, встаёт над ним — на высоте «To Cannon» (вместе их не бывает).
+-- Ширина колонки ноши (название и две кнопки), px при масштабе 1.
+function HudMath.CarrySide(): number
+	local C = UITokens.CarryHud
+	return C.Sell + C.ButtonGap + C.Button.X
+end
+
+-- Ноша у нижнего края между left и right (как в Fit): середина, масштаб, отступ от низа и ширина (px при масштабе 1). На
+-- касании кнопки — не ниже MinTouch px. Со слотом не помещается — слот убирается: ширина — одна колонка. На узком
+-- телефоне, где рядом с таймером тесно, встаёт над ним — на высоте «To Cannon» (вместе их не бывает).
 function HudMath.Carry(
-	width: number,
 	view: Vector2,
 	touch: boolean,
 	screen: number,
 	left: number,
 	right: number
-): (number, number, number)
+): (number, number, number, number)
+	local C = UITokens.CarryHud
 	local scale = HudMath.Scale(view, touch)
-	local center, s = HudMath.Fit(width, screen, left, right, scale)
-	if s < scale then
-		local bottom, jump = overTimer(view, touch)
-		if bottom and jump then
-			local high, big = HudMath.Fit(width, screen, left, jump, scale)
-			return high, big, bottom
-		end
+	if touch then
+		scale = math.max(scale, C.MinTouch / C.Button.Y)
 	end
-	return center, s, UITokens.CarryHud.Bottom
+	local function fit(width: number): (number, number, number)
+		local center, s = HudMath.Fit(width, screen, left, right, scale)
+		if s < scale then
+			local bottom, jump = overTimer(view, touch)
+			if bottom and jump then
+				local high, big = HudMath.Fit(width, screen, left, jump, scale)
+				return high, big, bottom
+			end
+		end
+		return center, s, C.Bottom
+	end
+	local side = HudMath.CarrySide()
+	local width = C.Slot + C.Gap + side
+	local center, s, bottom = fit(width)
+	if s < scale * (if touch then 1 else C.MinFull) then
+		width = side
+		center, s, bottom = fit(width)
+	end
+	return center, s, bottom, width
 end
 
 -- Кнопка «To Cannon» (D116) на экране view (screen — ширина слоя, left и right — занято у нижнего края, как в Fit):

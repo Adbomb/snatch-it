@@ -182,6 +182,7 @@ add("timer", find("TimeHud", "Holder"))
 add("banner", find("LevelBanner", "LevelBanner"))
 add("punch", find("PvpHud", "Racine"))
 add("drop", find("CarryHud", "Button"))
+add("sell", find("CarryHud", "Vendre"))
 add("pill", find("CarryHud", "CarryPill"))
 -- уведомления: две последние; как NotifyController.capacity — если колонка по ширине заходит на «Бросить», только
 -- те, что выше кнопки

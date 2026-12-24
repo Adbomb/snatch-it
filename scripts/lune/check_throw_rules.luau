@@ -655,34 +655,33 @@ end
 check(ThrowRules.SellPrice(NAN) == 1 and ThrowRules.SellPrice(-5) == 1, "продажа: мусор")
 
 print("· авто-продажа")
-local filter = { creature = "Rare", duplicates = true }
+local filter = { below = 14 }
 check(
-	ThrowRules.AutoSell(filter, "Common", false) and ThrowRules.AutoSell(filter, "Rare", false),
-	"фильтр: редкость особи не выше порога — продать"
+	ThrowRules.AutoSell(filter, 13, "Common") and ThrowRules.AutoSell(filter, 13, "Epic"),
+	"фильтр: приносит меньше порога — продать, редкость не важна"
 )
 check(
-	not ThrowRules.AutoSell(filter, "Epic", false),
-	"фильтр: редкость особи выше порога — оставить"
+	not ThrowRules.AutoSell(filter, 14, "Common"),
+	"фильтр: приносит столько же — оставить"
 )
 check(
-	ThrowRules.AutoSell(filter, "Legendary", true),
-	"повтор «Уже есть» продаётся, если включено"
+	not ThrowRules.AutoSell(filter, 1, "Legendary") and not ThrowRules.AutoSell(filter, 1, "Secret"),
+	"Легендарный (и Secret старых записей) не продаётся"
 )
 check(
-	not ThrowRules.AutoSell({ duplicates = false }, "Legendary", true),
-	"повтор не продаётся, если выключено"
-)
-check(
-	not ThrowRules.AutoSell(nil, "Common", true) and not ThrowRules.AutoSell({}, "Common", false),
+	not ThrowRules.AutoSell(nil, 1, "Common") and not ThrowRules.AutoSell({}, 1, "Common"),
 	"без фильтра — ничего"
 )
 check(
-	not ThrowRules.AutoSell({ creature = "Нет" }, "Common", false),
-	"чужой ключ в фильтре — ничего"
+	ThrowRules.SellFilter({ creature = "Rare", duplicates = true }) == nil,
+	"прежние поля фильтра отбрасываются"
 )
 check(
-	ThrowRules.AutoSell({ creature = "Legendary" }, "Secret", false),
-	"Secret старых записей — как Легендарный"
+	ThrowRules.SellFilter({ below = NAN }) == nil
+		and ThrowRules.SellFilter({ below = "9" }) == nil
+		and ThrowRules.SellFilter({ below = 0 }) == nil
+		and ThrowRules.SellFilter("9") == nil,
+	"мусор в фильтре — выключен"
 )
 
 print("· разброс точки падения (владелец 2026-12-02)")

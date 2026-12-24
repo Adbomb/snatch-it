@@ -1,8 +1,8 @@
 --!strict
 -- Единый инвентарь игрока (D46): все его коллекционные предметы — записи профиля items[uid], один экземпляр — одна
 -- запись. place = "slot" (Displayed, на постаменте slot) или "storage" (Stored, в инвентаре). Здесь — чистые функции
--- без Instance: миграция и проверка профиля (схема 3), подсчёты и доход. Их вызывают DataService (при каждой
--- загрузке), сервисы музея и интерфейс; проверяет scripts/lune/check_inventory.luau.
+-- без Instance: миграция и проверка профиля (схема 3), подсчёты, доход и список «Sell worse ones» (Worse). Их вызывают
+-- DataService (при каждой загрузке), сервисы музея и интерфейс; проверяют scripts/lune/check_inventory.luau и check_sell.
 -- Ни от чего не зависит: описания предметов (Config/Items) передаются аргументом.
 
 local Inventory = {}
@@ -175,6 +175,31 @@ function Inventory.Summary(items: { [string]: any }, incomeOf: ((record: any) ->
 		end
 	end
 	return total, displayed, income
+end
+
+export type Row = { uid: string, income: number?, rarity: string?, slot: number?, pending: boolean? }
+
+-- «Sell worse ones» («Смысл игры», ч. 4): всё хранимое, что приносит меньше худшего на постаментах 1…slots (крыша не в
+-- счёт). Ещё передаваемое (pending) и редкости keep — нет. Есть пустое открытое место — пустой список: сначала поставь.
+-- rows — как их шлёт InventoryService.Sync; окно и сервер считают одинаково.
+function Inventory.Worse(rows: { Row }, slots: number, keep: { [string]: boolean }): { Row }
+	local out: { Row } = {}
+	local shown, worst = 0, math.huge
+	for _, row in rows do
+		if row.slot and row.slot <= slots then
+			shown += 1
+			worst = math.min(worst, row.income or 0)
+		end
+	end
+	if slots < 1 or shown < slots then
+		return out
+	end
+	for _, row in rows do
+		if not row.slot and not row.pending and (row.income or 0) < worst and not keep[row.rarity or ""] then
+			table.insert(out, row)
+		end
+	end
+	return out
 end
 
 -- Сколько записей стоит на постаменте slot (в целом профиле должно быть 0 или 1).

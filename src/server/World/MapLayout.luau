@@ -112,6 +112,12 @@ MapLayout.Shops = {
 	{ kind = "Sell", position = MAP.Shops.Sell },
 }
 
+-- Оси лавки (World/ShopKit): начало — середина основания на земле, лицо (−z) — к полю (+Z).
+function MapLayout.ShopFrame(position: Vector3): CFrame
+	local base = position + Vector3.new(0, MapLayout.Heights.Ground, 0)
+	return CFrame.lookAt(base, base + Vector3.new(0, 0, 1))
+end
+
 -- Точка появления посередине поля, лицом к уровням (D104).
 MapLayout.Spawn = { position = Vector3.new(0, MapLayout.Heights.Ground, 52), size = Vector3.new(8, 0.4, 8) } -- D101 §8.4
 

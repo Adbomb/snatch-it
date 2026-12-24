@@ -26,6 +26,7 @@ local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
 local Inventory = require(ReplicatedStorage.Shared.Inventory)
 local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
@@ -836,7 +837,7 @@ end
 
 -- Запись выстрела, проверенная: { record = рекорд дальности, м; bosses = { Z<биом> → количество }; bossZone = { Z<биом> →
 -- лучшая зона трассы, где пойман босс (D122: доход на крыше) }; bossMeter = { Z<биом> → счётчик 0…1 до верного босса };
--- roof = биом босса на крыше или nil; lovibums = { Turbo, Mega }; autoSell = фильтр авто-продажи или nil }. nil —
+-- roof = биом босса на крыше или nil; lovibums = { Turbo, Mega }; autoSell = { below = доход/с } или nil }. nil —
 -- профиль не загружен.
 function DataService.Throw(player: Player): any
 	local data = DataService.GetData(player)
@@ -879,9 +880,7 @@ function DataService.Throw(player: Player): any
 	if type(t.roof) ~= "number" or (t.bosses["Z" .. t.roof] or 0) < 1 then
 		t.roof = nil
 	end
-	if t.autoSell ~= nil and type(t.autoSell) ~= "table" then
-		t.autoSell = nil
-	end
+	t.autoSell = ThrowRules.SellFilter(t.autoSell) -- прежние поля (редкость, повторы) уходят
 	t.lovibums = CatchRules.Normalize(t.lovibums)
 	return t
 end

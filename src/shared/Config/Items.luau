@@ -11,7 +11,6 @@ export type ItemDef = {
 	boss: number, -- биом 1–10
 	kind: string, -- Creature
 	source: string?, -- пометка для карточки
-	weight: string, -- Light | Medium | Heavy
 	shape: string, -- Enum.PartType заготовки: Block | Ball | Cylinder | Wedge (у Ball размер берётся по X)
 	color: Color3,
 	size: Vector3,
@@ -44,7 +43,6 @@ local function creature107(
 		boss = boss,
 		kind = "Creature",
 		source = "Zone monster",
-		weight = "Heavy",
 		shape = "Block",
 		color = Color3.fromHex(color),
 		size = size,

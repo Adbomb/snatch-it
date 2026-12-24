@@ -397,13 +397,16 @@ UITokens.MenuHud = {
 }
 
 -- Ноша (Controllers/CarryController; вид — по референсу владельца 2026-11-17): у нижнего края по центру — тёмный
--- полупрозрачный скруглённый слот с 3D-видом предмета (как слоты инструментов на референсе), правее — название
--- и красная плоская кнопка «Бросить». Px при масштабе 1 (масштаб HUD — Client/UI/HudLayout.Scale).
+-- полупрозрачный скруглённый слот с 3D-видом предмета (как слоты инструментов на референсе), правее — название, под
+-- ним «Sell +$N» («Смысл игры», ч. 4) и красная «Бросить». Px при масштабе 1 (масштаб HUD — Client/UI/HudLayout.Scale); на
+-- касании — крупнее: обе кнопки не ниже MinTouch px.
 UITokens.CarryHud = {
 	Slot = 64, -- сторона слота (на референсе 59 px при экране 880 × 405)
-	Side = 176, -- ширина колонки справа: название (во всю ширину) и кнопка (слева)
-	Button = Vector2.new(132, 40), -- «Бросить»
+	Sell = 140, -- ширина «Sell +$N»
+	ButtonGap = 6, -- между кнопками; колонка справа от слота шириной Sell + ButtonGap + Button.X
+	Button = Vector2.new(84, 40), -- «Бросить»; высота — обеих кнопок
 	ButtonText = 19,
+	MinTouch = 48,
 	Gap = 8, -- между слотом и колонкой
 	Bottom = 6, -- px от нижнего края
 	BandGap = 10, -- px экрана: до монет слева и таймера справа
@@ -413,8 +416,8 @@ UITokens.CarryHud = {
 	Turn = 25, -- поворот предмета в слоте вокруг вертикали, градусов
 	PreviewWait = 0.25, -- секунд между попытками собрать вид ноши, пока её сварка с персонажем не пришла
 	PreviewTries = 12,
-	-- самый узкий телефон: блок не помещается между монетами и таймером хотя бы в MinFull от масштаба HUD —
-	-- слот убирается, остаются название и кнопка «Бросить»
+	-- самый узкий телефон: блок не помещается между монетами и таймером хотя бы в MinFull от своего масштаба (на касании
+	-- — в полный) — слот убирается, остаются название и кнопки
 	MinFull = 0.8,
 }
 
@@ -628,6 +631,7 @@ UITokens.Inventory = {
 		Idle = Color3.fromHex("000000"),
 		IdleTransparency = 0.45,
 		IdleStroke = Color3.fromHex("6A7280"), -- черта между сортировкой и фильтром
+		Sell = Color3.fromHex("FC7A1C"), -- «Sell worse ones»: оранжевая, как кнопки «Sell»
 	},
 	HotKey = Enum.KeyCode.B, -- ПК: открыть / закрыть (I и O — зум камеры Roblox)
 	Refresh = 0.5, -- секунд между проверками фазы, пока окно открыто
@@ -815,6 +819,7 @@ UITokens.RaidCard = {
 
 UITokens.Pvp = require(script.Parent.UITokensPvp)
 UITokens.Goal = require(script.Parent.UITokensGoal)
+UITokens.SellAsk = require(script.Parent.UITokensSell)
 
 UITokens.Throw = require(script.Parent.UITokensThrow)
 

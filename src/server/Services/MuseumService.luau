@@ -8,6 +8,8 @@
 -- окна «Инвентарь», смотрят на площадь (поворота нет), переставляются между собой; стоят в plot.roofExhibits.
 -- Музей с тумбой у входа (D117, D118): место 21 без замка экспонатов стоит на ней, под замком — на крыше (RoofSlots.Place).
 -- Замок снимается посреди дня, без смены фазы, поэтому места сверяет такт Time.TickSeconds (и OnPhaseChanged сразу).
+-- Из рук Легендарный встаёт на место 21 у тумбы, пока нет замка («Смысл игры», ч. 4; D124): подсказка — на точке Edge
+-- детали PlinthSpot, расстояние — от края тумбы (NearSlot). «Replace» с рук на занятом месте — InventoryService.
 -- Каменная статуя тумбы спрятана, только пока на ней живой экспонат (RefreshPlinth). Профиль и доход от этого не меняются.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService,
 -- TimeService, World/Models/MuseumB, Shared/GameTime, Shared/RoofSlots, Util/*, Config.
@@ -39,6 +41,7 @@ local Loc = require(ReplicatedStorage.Shared.Loc)
 local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 local MuseumB = require(ServerScriptService.Server.World.Models.MuseumB)
+local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 
 local displayLimiter = RateLimiter.new(GameConfig.RateLimits.Display)
 local moveLimiter = RateLimiter.new(GameConfig.RateLimits.Move)
@@ -84,6 +87,33 @@ local PLINTH = RoofSlots.Slot(1) -- место 21: у музея с тумбой
 -- Стоит ли место slot сейчас на тумбе у входа (тексты и место на крыше — RoofSlots.AtPlinth, Place).
 function MuseumService.AtPlinth(slot: number): boolean
 	return RoofSlots.AtPlinth(slot, GameTime.ExhibitLock(GameTime.Now()) ~= nil)
+end
+
+-- Точка подсказок «Display» и «Replace» у тумбы входа (Init); nil — тумбы нет. Клиент держит её у ближайшего к игроку
+-- края, сервер расстояние меряет сам.
+function MuseumService.PlinthSpot(plot: PlotService.Plot): Attachment?
+	local box = plot.model:FindFirstChild("PlinthSpot")
+	return box and box:FindFirstChild("Edge") :: Attachment?
+end
+
+-- Стоит ли игрок у места slot: у постамента — DisplayDistance от середины (широкий — дальше на Reach), у тумбы входа —
+-- PlinthDistance от её края и только без замка; у мест крыши — никогда.
+function MuseumService.NearSlot(player: Player, plot: PlotService.Plot, slot: number): boolean
+	local showcase = plot.showcases[slot]
+	if showcase then
+		local reach = GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase)
+		return Validate.IsNear(player, showcase.Position, reach)
+	end
+	local box = plot.model:FindFirstChild("PlinthSpot") :: BasePart?
+	local root = Validate.GetLiveRoot(player)
+	if not box or not root or not MuseumService.AtPlinth(slot) then
+		return false
+	end
+	return Validate.IsNear(
+		player,
+		RoofSlots.Edge(box.CFrame, box.Size, root.Position),
+		GameConfig.Museum.PlinthDistance
+	)
 end
 
 -- Поставить Легендарного на его место — крыша или тумба: одно присвоение CFrame. AtPlinth — для дальности «+X/сек».
@@ -251,7 +281,7 @@ function MuseumService.SlotAllowed(
 	Notify.Send(
 		player,
 		if inHands
-			then "Legendary monsters don't fit on pedestals — put it in the chest, then display it from the inventory"
+			then "Legendary monsters don't fit on pedestals — carry it to the plinth at your entrance"
 			else "Legendary monsters stand only on the roof — it stays in your inventory",
 		"Stop"
 	)
@@ -263,7 +293,8 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		return
 	end
 	local carried = ItemRegistry.GetCarriedBy(player)
-	local bypass = MuseumService.CanBypassLock
+	-- под замком место 21 — на крыше: на тумбу не ставит и первый монстр новичка
+	local bypass = if RoofSlots.Is(slot) then nil else MuseumService.CanBypassLock
 	if not (carried and bypass and bypass(player, carried)) and not MuseumService.ExhibitsUnlocked(player) then
 		return
 	end
@@ -276,13 +307,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		Notify.Send(player, "Your save is still loading — please wait")
 		return
 	end
-	if slot > slotCount(data.museumLevel) then
-		return
-	end
-	local showcase = plot.showcases[slot]
-	if
-		not Validate.IsNear(player, showcase.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase))
-	then
+	if not MuseumService.IsValidSlot(player, slot) or not MuseumService.NearSlot(player, plot, slot) then
 		return
 	end
 	local uid = ItemRegistry.GetCarriedBy(player)
@@ -305,7 +330,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	if not MuseumService.SlotAllowed(player, entry.itemId, ItemRegistry.RarityOf(entry), slot, true) then
 		return
 	end
-	-- D101 §7 п.3: музей допускает повторы (тот же вид той же редкости — только признак авто-продажи)
+	-- D101 §7 п.3: музей допускает повторы
 
 	-- Сначала запись в профиль, потом переход. Между ними нет yield, поэтому откат записи
 	-- не успевает попасть в DataStore, а обратного перехода Displayed → Carried в графе нет.
@@ -338,7 +363,11 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	MuseumService.PlaceExhibit(part, plot, slot, 0)
 	DataService.IncrementStat(player, "delivered")
 	DataService.RequestSave(player)
-	MuseumService.TellDisplayed(player, Loc.Msg("Museum.Displayed", Loc.Name(Items[entry.itemId].displayName), slot))
+	local name = Loc.Name(Items[entry.itemId].displayName)
+	MuseumService.TellDisplayed(
+		player,
+		if RoofSlots.Is(slot) then Loc.Msg("Museum.PlinthDisplayed", name) else Loc.Msg("Museum.Displayed", name, slot)
+	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 	-- D100: момента «редкий этаж встал на место» (D74) больше нет — этажей нет
 end
@@ -486,6 +515,38 @@ local function tryRotate(player: Player, uid: any)
 	DataService.RequestSave(player)
 end
 
+-- Тумба у входа: невидимая коробка по её камню и точка подсказок. Дальность подсказки — от середины до угла и ещё
+-- PlinthDistance: точку клиент двигает к игроку, а показывает — только у края. Occupied — как у места 21.
+local function addPlinthSpot(plot: PlotService.Plot)
+	local frame = RoofSlots.PlinthBox(plot.floorOrigin, plot.index)
+	if not frame then
+		return
+	end
+	local box = PartBuilder.MakePart({
+		name = "PlinthSpot",
+		size = MuseumSet.Layout.Plinth.Size,
+		cframe = frame,
+		color = plot.accent,
+		transparency = 1,
+		canCollide = false,
+		parent = plot.model,
+	})
+	local edge = Instance.new("Attachment")
+	edge.Name = "Edge"
+	edge:SetAttribute("Slot", PLINTH)
+	local spot = plot.roofSpots[PLINTH]
+	local function mirror()
+		edge:SetAttribute("Occupied", spot:GetAttribute("Occupied"))
+	end
+	spot:GetAttributeChangedSignal("Occupied"):Connect(mirror)
+	mirror()
+	edge.Parent = box
+	Prompts.Create(edge, "Display", "Entrance", box.Size.Magnitude / 2 + GameConfig.Museum.PlinthDistance).Triggered
+		:Connect(function(player)
+			tryDisplay(player, plot, PLINTH)
+		end)
+end
+
 function MuseumService.Init()
 	-- D104: на постаменте — только «Выставить» (из рук) и «Выставить из инвентаря» (InventoryService) на пустом и
 	-- «Украсть» вору (TheftService); поворот, перестановка и «Снять» — в окне «Инвентарь».
@@ -497,6 +558,7 @@ function MuseumService.Init()
 					tryDisplay(player, plot, slot)
 				end)
 		end
+		addPlinthSpot(plot)
 	end
 	if RoofSlots.AtPlinth(PLINTH, false) then -- только музей с тумбой у входа (D118)
 		TimeService.OnPhaseChanged(settlePlinths)

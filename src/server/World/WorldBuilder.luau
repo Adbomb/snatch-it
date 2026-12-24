@@ -274,8 +274,7 @@ end
 local function buildShops(parent: Instance)
 	local f = folder("Shops", parent)
 	for _, shop in MapLayout.Shops do
-		local base = shop.position + Vector3.new(0, H.Ground, 0)
-		Shops.Build(shop.kind, CFrame.lookAt(base, base + Vector3.new(0, 0, 1)), f)
+		Shops.Build(shop.kind, MapLayout.ShopFrame(shop.position), f)
 	end
 end
 

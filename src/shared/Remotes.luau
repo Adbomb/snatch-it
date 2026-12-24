@@ -13,7 +13,7 @@ Remotes.Names = {
 	Notify = "Notify", -- сервер → клиент: короткое сообщение (текст, вид)
 	Announce = "Announce", -- сервер → всем на сервере: строка объявления вверху (текст, редкость; D100)
 	InventoryChanged = "InventoryChanged", -- сервер → владельцу: весь инвентарь { {uid, itemId, slot?} } (D46)
-	InventoryAction = "InventoryAction", -- клиент → сервер: ("Display" | "Remove" | "Replace", uid, постамент?)
+	InventoryAction = "InventoryAction", -- клиент → сервер: ("Display" | "Remove" | "Replace" | "Sell" | …, uid, постамент?) | ("SellWorse")
 	ExhibitPlaced = "ExhibitPlaced", -- сервер → владельцу и игрокам рядом: { itemId, slot, plot }
 	GymUpgrade = "GymUpgrade", -- клиент → сервер: «улучши мою гантель» (без аргументов)
 	GymGain = "GymGain", -- сервер → владельцу: прибавка силы за такт качания (число)
@@ -23,9 +23,10 @@ Remotes.Names = {
 	DefenseChanged = "DefenseChanged",
 	PvpAttack = "PvpAttack", -- клиент → сервер: «ударь» (без аргументов, цель выбирает сервер), D46
 	PvpEffect = "PvpEffect", -- сервер → игрокам рядом: { kind = "Swing" | "Hit" | "Knock", attacker, target?, damage }
-	OpenWindow = "OpenWindow", -- сервер → владельцу: открыть окно ("Inventory" | "Defense") — подсказки хранилища D48-C
+	OpenWindow = "OpenWindow", -- сервер → владельцу: открыть окно ("Inventory" | "Defense") — подсказки хранилища D48-C;
+	-- ("Sell") — вопрос о продаже монстра из рук (лавка SELL, Эпический и Легендарный)
 	-- D75, бросок вдаль. ThrowAction — клиент → сервер: ("Start", вид) | ("Press", момент нажатия по
-	-- времени сервера) | ("Cancel") | ("Sell") | ("AutoSell", фильтр) | ("Roof", зона босса) |
+	-- времени сервера) | ("Cancel") | ("Sell", uid ноши) | ("AutoSell", { below = доход/с }) | ("Roof", зона босса) |
 	-- ("Shown") — показ у бросавшего кончился: капсула в руках становится видна, объявления уходят |
 	-- ("ToCannon") — перенеси к пушке (D116; без аргументов: место считает сервер).
 	-- ThrowState — сервер → бросающему: { kind, at, period, phase, timeout } (шкала идёт) | nil. Вид — которым заряжено:
