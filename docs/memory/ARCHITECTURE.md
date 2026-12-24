@@ -1407,6 +1407,23 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   `%LOCALAPPDATA%\Roblox\Versions\<версия>\content\sounds`.
   Звуки «библиотеки» в магазине загружены партнёрами (ProSoundEffects и др.), а не аккаунтом Roblox.
 
+## «Смысл игры», части 4–7 (2026-12-24)
+- **Продажа и замена с рук (ч. 4):** `ThrowService.SellCarried` — одна продажа ноши для кнопки «Sell», лавки (`Services/SellShopService`, прилавок SELL)
+  и инвентаря; вопрос перед продажей — `UI/SellAsk` (`GameConfig.Sell.Confirm`: Эпический, Легендарный и «Sell worse ones»), вид — `Config/UITokensSell`.
+  «Replace» у занятого места — `MuseumService`, дальность — `PenRules.Reach` (атрибут `ReplaceReach`). У тумбы входа — только Легендарный, не при
+  `GameTime.ExhibitLock`. Проверка — `scripts/lune/check_sell.luau`.
+- **Загоны (ч. 5):** форму места решает только `Shared/PenRules.Form` (тумба или загон — по месту, виду и редкости). Пол и бортики строит
+  `Util/PartBuilder` (`Stand`, `RefreshPlace`, пустое место — `EmptyPlace`), сервер монстра не двигает: ставит атрибуты `Walk`, `WalkSize`, `WalkFrom`.
+  Прогулка — у клиента, `Shared/PenWalk` (чистые функции времени) из `CreatureController`, только видимые; числа — `GameConfig.MonsterWalk`. К Судной
+  ночи все сходятся в середину — вор видит монстра там же, где сервер. Проверка — `scripts/lune/check_pens.luau`.
+- **Лестница и закрытие музея (ч. 6):** `RoofAccessService` — лестница стоит всегда, табличка внизу, подписи плит (`ShowLabel`).
+  `MuseumSpace.WithinLocal` — зал, крыша и воздух между ними; по ней чужих выводят в начале Судной ночи (`closeMuseums`), выбрасывает
+  Стальная дверь (не вора, уже вышедшего с добычей этого музея) и считается «дома» в PvP.
+- **Звуки эффектов (ч. 7):** `Util/SoundBus` — одна SoundGroup «Sounds» на гантель, новый уровень, показ, Ловибум, пушку и поимку; «Sounds»
+  в настройках ставит её громкость в 0, музыка — отдельно. Гантель: правила — `Shared/TrainSound`, наборы — `GameConfig.Sounds.Training`,
+  играет `TrainingController`; в Studio набор меняет атрибут игрока `DevTrainSound` (A, B, C). Открытое окно — `UI/OpenWindow`. Проверка —
+  `scripts/lune/check_train_sound.luau`.
+
 ## Локализация (D105)
 - Язык источника — английский: в коде только английский текст игрока, его показывают TextLabel / SurfaceGui с AutoLocalize.
 - **Один источник правды:** перевод — только в `src/localization/Game.csv` (Rojo → LocalizationTable). Облачная таблица

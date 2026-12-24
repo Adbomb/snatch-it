@@ -31,7 +31,7 @@
 | RevealHit | `assets/audio/sfx/RevealHit.ogg` | RevealHit_v4.mp3 | reward reveal impact: deep soft boom, quick rising sparkly chime arpeggio, then a punchy hit with a shimmering glittery tail that fades out, bright cartoon game, instrumental (2.0 с) | 2026-11-29 | Creator | 78271964618062 |
 | LandChime | `assets/audio/sfx/LandChime.ogg` | LandChime_v4.mp3 | short bright sparkle chime cluster with a soft airy swish, magical twinkle transition, very short, game sound (0.5 с) | 2026-11-29 | Creator | 118101712105106 |
 | Ambience (петля) | `assets/audio/sfx/Ambience.ogg` | Ambience_v2.mp3 | quiet open-air wind ambience, soft airy breeze with a faint high hiss, calm sunny savanna, no birds, no voices, seamless loop (4.0 с) | 2026-11-29 | Creator | 130770298173656 |
-| TrainPop | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | 75325620068296 |
+| ~~TrainPop~~ (снят 2026-12-24: щелчок и полсекунды шума; вместо него — «Гантель» ниже) | `assets/audio/sfx/TrainPop.ogg` | TrainPop_v1.mp3 | short bright bubbly pop click, pitched blip, very short and snappy, satisfying game tap (0.5 с) | 2026-11-29 | Creator | 75325620068296 |
 | LevelUp | `assets/audio/sfx/LevelUp.ogg` | LevelUp_v2.mp3 | short bright level up ding, sparkling high bell chime, quick shimmer, game reward (0.7 с) | 2026-11-29 | Creator | 77164079651537 |
 | Crack2 | `assets/audio/sfx/Crack2.ogg` | Crack2_v1.mp3 | glowing energy capsule cracking under strain, chunky glassy crunch with a short low thump, mid-range, no hiss, no high-pitched fizz, game sound (0.8 с) | 2026-11-29 | Creator | 79178539349196 |
 | LandChime2 | `assets/audio/sfx/LandChime2.ogg` | LandChime2_v2.mp3 | soft bright magical landing chime, warm bell cluster in the mid-high register with a gentle airy swish, short, no harsh highs, game sound (0.6 с) | 2026-11-29 | Creator | 132752359166072 |
@@ -490,3 +490,16 @@ APM — 1 739 треков (`library_search.py M2_music`), 20 записаны �
 | 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v2.mp3` | 1.5 |  | 17 |
 | 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v3.mp3` | 1.5 |  | 17 |
 | 2026-11-29 | `assets/audio/sfx_variants/Shimmer_v4.mp3` | 1.5 |  | 17 |
+
+## Гантель (2026-12-24, «Смысл игры», ч. 7)
+Готовые звуки из библиотеки Roblox (список кандидатов — `scripts/audio/library_candidates.json`), своих загрузок нет; `PreloadAsync` — Success.
+Наборы — `GameConfig.Sounds.Training.Sets`, какой играет — `Set` (пока А, букву выбирает владелец):
+
+| Набор | Asset ID |
+|---|---|
+| А | 9126266458, 9126266882, 9126265362, 9126266369 |
+| Б | 9120917438, 9120917609, 9120917604, 9120917605 |
+| В | 9119976006, 9119976691, 9119976843 |
+
+Громкость 0.25, тон ±4 %, без повтора подряд; после 8 подходов тише, к 30-му — треть; 5 с вне поля — снова полная. Все звуки эффектов — в группе
+«Sounds» (`Util/SoundBus`), её выключает строка «Sounds» в настройках; музыка — в своей группе.
