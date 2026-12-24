@@ -43,6 +43,7 @@ local MIN_DROP = 32 -- px: высота кнопки «Бросить» на к�
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь — сегодня»
 local NOMINAL = { Stats = 180, Timer = 235 }
 local GUIDE, CARD = UITokens.Tutorial, UITokens.RaidCard
+local TWO_LINES = 41 -- px: в столько на телефоне входят две строки по MinText (кадр Play 844 × 390)
 
 -- название, экран (px), касание, вырез: по бокам и снизу (безопасная зона уже экрана на Side с каждой стороны)
 local SCREENS = {
@@ -56,6 +57,7 @@ local SCREENS = {
 	{ "iPhone 14 Pro Max, вырез", 932, 430, true, { Side = 59, Bottom = 21 } },
 	{ "iPad", 1024, 768, true },
 	{ "iPad Pro 12.9", 1366, 1024, true },
+	{ "окно ПК 844 × 390", 844, 390, false },
 	{ "окно ПК 800 × 500", 800, 500, false },
 	{ "окно ПК 1024 × 576", 1024, 576, false },
 	{ "ПК 1280 × 720", 1280, 720, false },
@@ -163,6 +165,12 @@ for _, screen in SCREENS do
 		check(
 			not phone or design.Skip.Y * k >= 44 - 1e-6,
 			("%s: %s — «Skip» %.0f px"):format(name, label, design.Skip.Y * k)
+		)
+		-- две строки самым мелким текстом: высота панели без точек и полей (GuidePanel.layout)
+		local room = (design.Size.Y - 2 * design.Dot - 7) * k
+		check(
+			room >= TWO_LINES,
+			("%s: %s — две строки не помещаются (%.0f px)"):format(name, label, room)
 		)
 		if phone and not cannon then
 			check(

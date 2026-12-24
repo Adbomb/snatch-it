@@ -116,7 +116,8 @@ function HudMath.GuidePanel(view: Vector2, touch: boolean, layer: number, cannon
 	local G, gauge = UITokens.Tutorial, UITokens.Throw.Scale
 	local phone = HudMath.Phone(view, touch)
 	local design = if phone then G.Phone else G.Big
-	local k = math.min(if phone then 1 else HudMath.Scale(view, touch), (layer - 2 * design.Pad) / design.Size.X)
+	local wish = if phone then 1 else math.max(HudMath.Scale(view, touch), G.MinBig)
+	local k = math.min(wish, (layer - 2 * design.Pad) / design.Size.X)
 	local half = design.Size.X * k / 2
 	local center = layer / 2
 	if cannon then

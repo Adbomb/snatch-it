@@ -822,6 +822,7 @@ UITokens.Tutorial = {
 	Phone = { Size = Vector2.new(364, 60), Text = 20, Skip = Vector2.new(84, 44), SkipText = 16, Pad = 8, Dot = 6 },
 	Big = { Size = Vector2.new(482, 79), Text = 27, Skip = Vector2.new(104, 46), SkipText = 19, Pad = 10, Dot = 8 },
 	MinText = 18, -- px экрана: мельче текст шага не бывает
+	MinBig = 0.8, -- панель ПК не мельче: в маленьком окне две строки по MinText всё ещё помещаются
 	Transparency = 0.12,
 	DotWide = 2.6, -- во сколько раз нынешняя точка шире остальных
 	DotIdle = 0.6, -- прозрачность точек, до которых ещё не дошли
