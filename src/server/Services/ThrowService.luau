@@ -638,7 +638,10 @@ function ThrowService.ToCannon(player: any): boolean
 		reason = "Wait" -- сдача краденого: с рук уже снято, журнал ещё пишется — переноса нет, но руки пусты
 	end
 	if reason or not root or not humanoid then
-		Notify.Send(player, ToCannonRules.Texts[reason or "Dead"], "Stop")
+		local text = ToCannonRules.Texts[reason or "Dead"]
+		if text then
+			Notify.Send(player, text, "Stop")
+		end
 		player:SetAttribute("CannonDenied", now()) -- клиент снимает затемнение сразу
 		return false
 	end

@@ -5162,6 +5162,17 @@ test(
 					and sent().target == plot.showcases[1],
 				"поднял: не вернулись текст и линия к постаменту"
 			)
+			-- поднял на первом шаге: с полными руками пушка не берёт — сразу к постаменту
+			CarryService.Drop(S)
+			settle()
+			GuideService.Set(S, 1)
+			S:MoveTo(entry.part.Position + Vector3.new(0, 0, -3))
+			CarryService.Handlers.Pickup(S, uid)
+			at(3, "Display", "поднял монстра на шаге 1")
+			check(
+				sent().text == GuideRules.Texts.Display and sent().locked == false,
+				"поднял на шаге 1: не «Put your monster here!»"
+			)
 
 			-- первого монстра новичок ставит в любую фазу, и ночью тоже
 			TimeService.SkipTo("Night", -2)
@@ -5171,8 +5182,13 @@ test(
 				"первого монстра ночью нельзя поставить"
 			)
 			near(S, plot.showcases[1])
+			S:ClearSent()
 			MuseumService.Handlers.Display(S, plot, 1)
 			at(4, "Earn", "после постамента")
+			check(
+				not table.find(S:NoticeKeys(), "Museum.Displayed"),
+				"«Displayed: …» закрывает монстра на шаге 4"
+			)
 			check(
 				not MuseumService.CanBypassLock(S, uid),
 				"второго монстра можно ставить ночью"
@@ -5264,6 +5280,18 @@ test(
 			A:ClearSent()
 			GuideService.Handlers.Skip(A)
 			check(answers() == 1 and sent() == nil, "на «Skip» при шаге 0 нет ответа")
+
+			-- шаг 3, монстр в хранилище: он ждёт открытия постаментов (на панели — отсчёт)
+			local plot = plotOf(A)
+			carry(ctx, A, TEST_ITEM)
+			GuideService.Set(A, 3)
+			A:MoveTo(plot.chest.Position + Vector3.new(0, 0, -3))
+			InventoryService.Handlers.StoreCarried(A, plot)
+			check(not ItemRegistry.GetCarriedBy(A), "монстр не лёг в хранилище")
+			check(
+				data.guide.step == 3 and sent().step == "Display" and sent().locked == true,
+				"в хранилище: клиент не знает, что монстр ждёт постамента"
+			)
 
 			carry(ctx, A, TEST_ITEM)
 			GuideService.Set(A, 3)
@@ -6014,7 +6042,7 @@ test(
 				check(root.CFrame == before, why .. ": место изменилось")
 				check(A:GetAttribute("CannonDenied") ~= nil, why .. ": клиент не узнал об отказе")
 				check(
-					A:WasNotified(ToCannonRules.Texts[code]),
+					code == "Guide" or A:WasNotified(ToCannonRules.Texts[code]),
 					why .. ": не то сообщение: " .. table.concat(A:Notices(), "; ")
 				)
 			end
@@ -6094,14 +6122,15 @@ test(
 			refused("закреплён", "Stuck")
 			MoveGuard.Unpin(A)
 
-			-- мини-обучение: до постамента — нет, после — можно
+			-- обучение: шаги 1–5 — нет (кнопка спрятана, поэтому молча), на шестом — можно
 			local guide = DataService.GetData(A).guide
-			for step = 1, 3 do
+			for step = 1, 5 do
 				guide.step = step
 				refused("шаг обучения " .. step, "Guide")
+				check(#A:Notices() == 0, "шаг обучения " .. step .. ": лишняя строка")
 			end
-			guide.step = 4
-			check(ThrowService.ToCannon(A), "после шага «Display» не перенесло")
+			guide.step = 6
+			check(ThrowService.ToCannon(A), "на шаге качалки не перенесло")
 			guide.step = 0
 
 			-- в пушке, в полёте, пока показ не кончился

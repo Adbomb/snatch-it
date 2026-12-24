@@ -1,8 +1,8 @@
 -- Пока игрок что-то несёт (вид — по референсу владельца 2026-11-17): у нижнего края по центру — тёмный полупрозрачный
 -- скруглённый слот с 3D-видом предмета (как слоты инструментов на референсе), правее — название цветом редкости и
 -- красная плоская кнопка «Бросить» (на ПК — значок клавиши G). Персонажа не закрывает; стоит между силой и монетами
--- слева и таймером справа (UI/HudLayout.BottomBand), по центру экрана, если помещается; на самом узком телефоне,
--- где блоку места нет, слот убирается — остаются название и кнопка.
+-- слева и таймером справа (UI/HudLayout.BottomBand), по центру экрана, если помещается; на узком телефоне —
+-- над таймером, а где и там места нет, слот убирается — остаются название и кнопка (Shared/HudMath.Carry).
 -- Отправляет серверу только намерение «брось», без аргументов.
 -- Зависит от Remotes, Config/Items, Config/UITokens, Shared/StudUI, Shared/HudMath, UI/HudLayout; вид предмета —
 -- ReplicatedStorage.ItemPreviews (те же модели, что в инвентаре) или сама ноша над головой.
@@ -188,10 +188,11 @@ function CarryController.Init()
 	HudLayout.Track(function()
 		local left, right = HudLayout.BottomBand()
 		local screen, hud = gui.AbsoluteSize.X, HudLayout.Scale()
-		local center, s = HudMath.Fit(width, screen, left, right, hud)
+		local view, touch = HudLayout.Screen()
+		local center, s, low = HudMath.Carry(width, view, touch, screen, left, right)
 		local compact = s < hud * T.MinFull -- самый узкий телефон: без слота, колонка — по ширине кнопки
 		if compact then
-			center, s = HudMath.Fit(T.Button.X, screen, left, right, hud)
+			center, s, low = HudMath.Carry(T.Button.X, view, touch, screen, left, right)
 		end
 		slot.Visible = not compact
 		side.Position = UDim2.fromOffset(if compact then 0 else T.Slot + T.Gap, 0)
@@ -200,7 +201,7 @@ function CarryController.Init()
 		-- предел размера текста задаётся в px экрана (UITextSizeConstraint не знает про UIScale): считаем его сами
 		nameLimit.MaxTextSize = math.max(T.MinText, math.floor(T.NameText * s + 0.5))
 		scale.Scale = s
-		row.Position = UDim2.new(0, math.floor(center), 1, -T.Bottom)
+		row.Position = UDim2.new(0, math.floor(center), 1, -low)
 	end)
 
 	local function onAction(_, inputState: Enum.UserInputState)

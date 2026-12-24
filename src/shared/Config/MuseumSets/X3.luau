@@ -159,7 +159,7 @@ return {
 		Label = 4,
 		Flee = 20,
 		Drop = 20,
-		Hit = 26,
+		Hit = 30,
 	},
 	Camera = {
 		Ghost = 120,

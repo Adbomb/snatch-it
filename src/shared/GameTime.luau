@@ -123,6 +123,12 @@ function GameTime.ExhibitLock(t: number): string?
 	return nil
 end
 
+-- Когда постаменты снова откроются (общее время); nil — не заперты. Конец тот же, что у запрета уровней (UpgradeLock).
+function GameTime.ExhibitOpensAt(t: number): number?
+	local _, opens = GameTime.UpgradeLock(t)
+	return opens
+end
+
 -- Можно ли покупать уровень музея в момент t (D56): в подготовку к Судной ночи, в Судную ночь и ещё DeliveryGrace
 -- секунд после неё — нельзя. nil — можно; иначе причина для игрока и общее время, когда запрет кончится (окно
 -- «Улучшение музея» показывает отсчёт; решает сервер — MuseumUpgradeService).

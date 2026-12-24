@@ -220,6 +220,7 @@ Tutorial.StepOf,Tutorial · step {1} of {2},,,Обучение · шаг {1} и�
 ,Carry the creature to your museum and put it on an empty pedestal,,,Несите существо в свой музей и поставьте на свободный постамент
 ,Great! Your exhibit is in place — now wait for your first coins…,,,Отлично! Экспонат на месте — ждём первый доход…
 ,Tap to fire! Jump to exit,,,Жми — выстрел! Прыжок — выйти
+,Click to fire! Jump to exit,,,Щёлкни — выстрел! Прыжок — выйти
 ,Luck,,,Удача
 ,Lucky!,,,Удача!
 ,Perfect!,,,Идеально!
@@ -404,7 +405,6 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,To Cannon,,,К пушке
 ,You're already in the cannon,,,Вы уже в пушке
 ,Hands full — put the monster down first,,,Руки заняты — сначала поставьте монстра
-,Put your monster on a pedestal first,,,Сначала поставьте монстра на постамент
 ,The cannons are right here,,,Пушки уже рядом
 ,Wait a few seconds,,,Подождите несколько секунд
 ,You have no capsule to sell,,,В руках нет капсулы на продажу
@@ -515,6 +515,7 @@ Guide.RaidIn,Raid Night in {1} min,,,Судная ночь через {1} мин
 ,"Train here: fly farther, hit harder!",,,"Качайся: летишь дальше, бьёшь сильнее!"
 ,You're ready! Catch more monsters!,,,Готово! Лови ещё монстров!
 Guide.Night,Night — cannon opens in {1},,,Ночь — пушка откроется через {1}
+Guide.Locked,Pedestals open in {1},,,Постаменты откроются через {1}
 Newcomer.Save,Save {1} coins for a Steel Door!,,,Накопи {1} монет на стальную дверь!
 Defense.NeedCoins,Need {1},,,Нужно {1}
 Guide.Skipped,Raid Night in {1} min — buy a door before it!,,,Судная ночь через {1} мин — купи дверь перед ней!

@@ -1,5 +1,5 @@
 -- Карточка Судной ночи (D119 п. 3, шаг 5 обучения): три плитки с картинками появляются по очереди — когда ночь, что
--- купить, кто ворует; сверху точки шагов и «Skip», снизу «Got it!». Мир не прячет, игрока не держит; закрывает её
+-- купить, кто ворует; сверху точки шагов, снизу одна кнопка — «Got it!». Мир не прячет, игрока не держит; закрывает её
 -- TutorialController. Дверь — модель из ReplicatedStorage.RaidProps, остальные картинки — значки UITokens.HudIcons.
 -- Зависит от Loc, Shared/GuideRules, Shared/GameTime, Shared/HudMath, Shared/StudUI, Config/GameConfig, Config/UITokens,
 -- UI/HudIcons, UI/HudLayout, UI/GuidePanel.
@@ -103,8 +103,8 @@ local function tile(parent: Instance, index: number, look: any, text: Loc.Text):
 	return holder
 end
 
--- Показать карточку: at и total — точки шагов; onSkip и onClose — кнопки. Прежняя карточка убирается.
-function RaidCard.Show(at: number, total: number, onSkip: () -> (), onClose: () -> ()): Card
+-- Показать карточку: at и total — точки шагов; onClose — «Got it!». Прежняя карточка убирается.
+function RaidCard.Show(at: number, total: number, onClose: () -> ()): Card
 	RaidCard.Close()
 	local layer = GuidePanel.Layer()
 	local size =
@@ -128,16 +128,6 @@ function RaidCard.Show(at: number, total: number, onSkip: () -> (), onClose: () 
 	dots.ZIndex = 6
 	dots.Parent = box
 	GuidePanel.Dots(dots, at, total, T.Dot)
-	local skip = UI.Button(box, {
-		Name = "Passer",
-		Theme = "gray",
-		Size = T.Skip,
-		Position = UDim2.new(1, -(T.Skip.X / 2 + T.Pad), 0, T.Pad + T.Head / 2),
-		Text = "Skip",
-		TextSize = T.SkipText,
-		ZIndex = 7,
-	})
-	Motion.BindButton(skip, 1.04, nil, onSkip)
 	local close = UI.Button(box, {
 		Name = "Fermer",
 		Theme = "green",

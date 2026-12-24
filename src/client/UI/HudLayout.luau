@@ -61,9 +61,14 @@ function HudLayout.Scale(): number
 	return HudMath.Scale(HudLayout.Screen())
 end
 
--- Масштаб надписей HUD без нажатия — монеты, сила, таймер (Shared/HudMath.InfoScale).
+-- Масштаб надписей HUD без нажатия — монеты, сила (Shared/HudMath.InfoScale).
 function HudLayout.InfoScale(): number
 	return HudMath.InfoScale(HudLayout.Screen())
+end
+
+-- Масштаб таймера: на касании крупнее остальных надписей (Shared/HudMath.TimerScale).
+function HudLayout.TimerScale(): number
+	return HudMath.TimerScale(HudLayout.Screen())
 end
 
 -- Низ кнопок Roblox, px от верха экрана.

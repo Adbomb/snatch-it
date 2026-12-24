@@ -47,7 +47,7 @@ end
 -- планшете кнопка выше — блок в углу под ней.
 local function place(holder: Frame, scale: UIScale)
 	local cfg = UITokens.TimeHud
-	scale.Scale = HudLayout.InfoScale()
+	scale.Scale = HudLayout.TimerScale()
 	local right = HudLayout.TimerRight()
 	holder.Position = UDim2.new(1, -right, 1, -cfg.Margin.Y)
 	holder:SetAttribute("Right", right)

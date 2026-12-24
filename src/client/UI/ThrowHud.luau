@@ -6,7 +6,7 @@
 -- с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
 -- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Ничего сверх записи здесь нет.
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
--- Тексты со вставками — Loc (D105). Зависит от Loc, StudUI (лучи), Config/UITokens.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, StudUI (лучи), Config/UITokens, UI/HudLayout.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,7 @@ local Loc = require(Shared:WaitForChild("Loc"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local HudIcons = require(script.Parent:WaitForChild("HudIcons"))
+local HudLayout = require(script.Parent:WaitForChild("HudLayout"))
 
 local T = UITokens.Throw
 local FONT = UI.Fonts.Heavy -- шрифт игры (Stud-UI); вид и слова — свои, от референса — только места и размеры
@@ -278,10 +279,11 @@ function ThrowHud.Init(parent: Instance)
 	value = text(marker, "Value", S.Value)
 	value.AnchorPoint = Vector2.new(0, 0.5)
 	caption = text(aim, "Caption", S.Caption)
-	caption.Text = "Tap to fire! Jump to exit"
 	perfect = text(aim, "Perfect", S.Perfect)
 	perfect.Visible = false
 	table.insert(layouts, function()
+		local _, touch = HudLayout.Screen()
+		caption.Text = if touch then "Tap to fire! Jump to exit" else "Click to fire! Jump to exit"
 		tube.Size = UDim2.fromOffset(px(S.Size.X), px(S.Size.Y))
 		corner.CornerRadius = UDim.new(0, px(S.Size.X / 2))
 		marker.Size = UDim2.fromOffset(px(S.Marker.X), px(S.Marker.Y))
@@ -478,11 +480,7 @@ function ThrowHud.Init(parent: Instance)
 		ZIndex = 50,
 	}, gui)
 
-	relayout()
-	local camera = workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(relayout)
-	end
+	HudLayout.Track(relayout) -- размер экрана и касание (подпись «Tap» или «Click»)
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(relayout)
 end
 

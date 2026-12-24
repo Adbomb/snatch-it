@@ -1,7 +1,7 @@
 -- Презентация экспоната после размещения (UI_KIT.md): Common/Uncommon — только уведомление сервера;
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
 -- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
--- Всё создаётся только на этом клиенте. Зависит от Remotes, Items, Rarities, GameConfig, UIKit, UITokens.
+-- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, Items, Rarities, GameConfig, UIKit, UITokens.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
 local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
@@ -245,12 +246,15 @@ local function present(payload: Payload)
 		title:Destroy()
 	end)
 	if isOwnerEvent then
-		local banner = addBanner(def)
-		table.insert(cleanup, function()
-			banner:Destroy()
-		end)
-		if not onRoof then
-			table.insert(cleanup, liftAndSpin(exhibit, duration))
+		-- шаг 4 обучения: монстра показывает камера (World/MonsterShow) — без баннера поверх и без подъёма из кадра
+		if player:GetAttribute("GuideStep") ~= GuideRules.Events.Earned then
+			local banner = addBanner(def)
+			table.insert(cleanup, function()
+				banner:Destroy()
+			end)
+			if not onRoof then
+				table.insert(cleanup, liftAndSpin(exhibit, duration))
+			end
 		end
 		playSound(GameConfig.Sounds.Presentation[def.rarity] or "")
 	end

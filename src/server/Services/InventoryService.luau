@@ -384,7 +384,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	MuseumService.PlaceExhibit(part, plot, slot, data.items[uid].rot or 0)
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	Notify.Send(
+	MuseumService.TellDisplayed(
 		player,
 		if MuseumService.AtPlinth(slot)
 			then Loc.Msg("Museum.PlinthDisplayed", Loc.Name(nameOf(entry.itemId)))
@@ -393,8 +393,7 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 				Loc.Name(nameOf(entry.itemId)),
 				RoofSlots.Index(slot)
 			)
-			else Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot),
-		"Go"
+			else Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot)
 	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 end

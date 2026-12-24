@@ -30,7 +30,8 @@ export type State = {
 
 local ToCannonRules = {}
 
--- Отказ → текст игроку (английский, перевод — Game.csv, D105).
+-- Отказ → текст игроку (английский, перевод — Game.csv, D105). У шагов обучения (Guide) строки нет: кнопка спрятана, а
+-- строка уводила бы от шага на панели.
 ToCannonRules.Texts = {
 	Loading = "Your save is still loading",
 	Dead = "Not now — you can't move",
@@ -40,7 +41,6 @@ ToCannonRules.Texts = {
 	Night = "The launch track is closed at night",
 	Hands = "Hands full — put the monster down first",
 	Stuck = "Not now — you can't move",
-	Guide = "Put your monster on a pedestal first",
 	Near = "The cannons are right here",
 	Wait = "Wait a few seconds",
 }
@@ -70,8 +70,8 @@ function ToCannonRules.Refusal(s: State, far: number): string?
 		return "Hands"
 	elseif s.stuck then
 		return "Stuck"
-	elseif s.guide ~= GuideRules.Done and s.guide <= GuideRules.Events.Displayed then
-		return "Guide" -- новичок ещё не поставил монстра (шаг «Display»)
+	elseif s.guide ~= GuideRules.Done and s.guide < GuideRules.Events.Trained then
+		return "Guide" -- обучение до качалки (шаги 1–5): кнопка увела бы от показа монстра и учебной ночи (D119)
 	elseif not (s.distance > far) then -- NaN — тоже отказ
 		return "Near"
 	elseif s.wait > 0 or (s.handsWait or 0) > 0 then

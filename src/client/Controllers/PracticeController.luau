@@ -108,6 +108,16 @@ local function makeThief(s: Scene): Thief?
 		root:SetAttribute(name, nil) -- без ItemUid: CreatureController эту копию не оживляет
 	end
 	model:ScaleTo(model:GetScale() * SPOT.Height / root.Size.Y)
+	-- обводка видна сквозь дверь; свет — ещё и там, где обводку графика не рисует
+	local glow = Instance.new("Highlight")
+	glow.FillColor, glow.FillTransparency = cfg.Glow.Color, cfg.Glow.Fill
+	glow.OutlineColor, glow.OutlineTransparency = cfg.Glow.Edge, 0
+	glow.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	glow.Parent = model
+	local light = Instance.new("PointLight")
+	light.Color, light.Brightness, light.Range = cfg.Glow.Edge, cfg.Glow.Light, cfg.Glow.Range
+	light.Shadows = false
+	light.Parent = root
 	model.Name = "Thief"
 	model.Parent = s.folder
 	return {
@@ -182,7 +192,8 @@ local function makeDoor(s: Scene): Model?
 	local model = source:Clone()
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
-			part.Transparency = math.max(part.Transparency, cfg.DoorClear)
+			local clear = if part.Name == "Panel" then cfg.DoorClear else cfg.DoorEdge
+			part.Transparency = math.max(part.Transparency, clear)
 			part.CanQuery = false
 		end
 	end

@@ -156,7 +156,8 @@ UITokens.GymGain = {
 -- полоса. Без панели и полосы прогресса. На касании — левее кнопки прыжка или под ней (Client/UI/HudLayout).
 UITokens.TimeHud = {
 	Pulse = { Amp = 0.35, Freq = 5 }, -- пульс значка, пока открыта карточка Судной ночи (D119)
-	Icon = 34, -- px при масштабе 1 (масштаб надписей HUD — Client/UI/HudLayout.InfoScale)
+	TouchScale = 0.88, -- на касании таймер не мельче: строка о Судной ночи — 14 px, строка фазы — 16 px (D119)
+	Icon = 34, -- px при масштабе 1 (масштаб таймера — Client/UI/HudLayout.TimerScale)
 	Gap = 6, -- между значком и текстом
 	PhaseSize = 19, -- «День 0:57»
 	InfoSize = 16, -- «Raid Night in 23 min»
@@ -377,6 +378,9 @@ UITokens.Training = {
 -- и только главные кнопки; остальные открывает вправо фиолетовая «…» (кто где — Shared/MenuRules).
 UITokens.MenuHud = {
 	Pulse = { Amp = 0.14, Freq = 6 }, -- «нажми сюда» (D119): щит и кнопки окна «Защита»
+	-- стрелка к пульсирующей кнопке: видимая ширина (с кнопку), px от кнопки в дальней и ближней точке, секунд в одну
+	-- сторону, обводка; Text и Scale — кегль и увеличение буквы «▼»: сам знак занимает 0.37 кегля, а больше 100 нельзя
+	Arrow = { Size = 46, Far = 28, Near = 6, Time = 0.35, Edge = 3, Text = 100, Scale = 1.25 },
 	Button = Vector2.new(48, 48), -- px при масштабе 1 (масштаб HUD — Client/UI/HudLayout.Scale); телефон — всегда 1
 	Text = 15, -- подпись рисуется, только если у кнопки нет значка
 	IconSize = 0.68, -- доля стороны кнопки
@@ -838,15 +842,13 @@ UITokens.Tutorial = {
 UITokens.RaidCard = {
 	Pad = 10,
 	Gap = 8,
-	Head = 44, -- строка точек и «Skip»
+	Head = 20, -- строка точек
 	Dot = 9,
 	Tile = Vector2.new(194, 148),
 	Picture = 64,
 	PictureTop = 8,
 	TextTop = 76,
 	Text = 20,
-	Skip = Vector2.new(96, 44),
-	SkipText = 16,
 	Button = Vector2.new(220, 44),
 	ButtonText = 22,
 	Margin = 8, -- px до краёв экрана

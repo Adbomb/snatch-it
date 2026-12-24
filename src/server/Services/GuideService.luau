@@ -1,10 +1,11 @@
 -- Обучение новичка на сервере (D119 п. 3, было D104 п. 9; правила — Shared/GuideRules): шаг — в профиле (data.guide),
 -- двигают его события: посадка в пушку, выход из неё и выстрел (ThrowService.OnGuide), судьба пойманного монстра
--- (ItemRegistry: бросил, подняли, продал, поставил), 5 секунд дохода и предел качалки (таймеры), сила (GymService),
--- закрытая карточка Судной ночи (клиент, GuideAction "RaidSeen").
--- Ученику — GuideChanged { step, index, total, text, target? } (панель, линия и метка — TutorialController); nil —
--- обучения нет; { note, seconds } — обучения больше нет, но на панели ещё несколько секунд строка («You're ready!» или
--- напоминание о Судной ночи после «Skip»). Шаг — и атрибутом игрока GuideStep (0 — пройдено; нет — профиль не загружен).
+-- (ItemRegistry: бросил, подняли, продал, убрал в хранилище, поставил), 5 секунд дохода и предел качалки (таймеры),
+-- сила (GymService), закрытая карточка Судной ночи (клиент, GuideAction "RaidSeen").
+-- Ученику — GuideChanged { step, index, total, text, target?, locked? } (панель, линия и метка — TutorialController);
+-- locked — его монстр ждёт открытия постаментов: пока они заперты, на панели отсчёт; nil — обучения нет;
+-- { note, seconds } — обучения больше нет, но на панели ещё несколько секунд строка («You're ready!» или напоминание о
+-- Судной ночи после «Skip»). Шаг — и атрибутом игрока GuideStep (0 — пройдено; нет — профиль не загружен).
 -- Цель линии: полоса броска (метка GuideStrip), свободный постамент, брошенный монстр, свой экспонат, своё поле качалки
 -- (метки GuideField). Первого монстра новичок ставит в любую фазу (MuseumService.CanBypassLock).
 -- Зависит от DataService, GymService, ItemRegistry, IncomeService, MuseumService, ThrowService, PlotService,
@@ -90,6 +91,11 @@ local function targetOf(player: any, name: string): BasePart?
 	if lying then
 		return lying
 	end
+	local state = states[player.UserId]
+	local mine = name == "Earn" and state and state.uid and ItemRegistry.Get(state.uid)
+	if mine and mine.state == "Displayed" and mine.owner == player.UserId and plot.showcases[mine.slot] then
+		return plot.showcases[mine.slot] -- тот, которого он только что поставил: его и показывает камера
+	end
 	for slot, showcase in plot.showcases do
 		local occupied = ItemRegistry.GetSlotItem(player.UserId, slot) ~= nil
 		local open = showcase:GetAttribute("Open") ~= false
@@ -128,9 +134,18 @@ local function textOf(player: any, name: string): Loc.Text
 	return GuideRules.Texts[name]
 end
 
+-- Шаг «Display»: монстр не лежит на полу и на запертый постамент не встанет (он уже не первый: в хранилище).
+local function waitsForPedestals(player: any): boolean
+	local state = states[player.UserId]
+	return state ~= nil
+		and state.uid ~= nil
+		and droppedPart(player) == nil
+		and not (MuseumService.CanBypassLock and MuseumService.CanBypassLock(player, state.uid))
+end
+
 local function push(player: any, note: Loc.Text?)
 	local step = stepOf(player)
-	player:SetAttribute("GuideStep", step) -- D116: кнопка «To Cannon» — только после шага «Display»
+	player:SetAttribute("GuideStep", step) -- D116: кнопка «To Cannon» — с шестого шага и после обучения
 	local name = GuideRules.Name(step)
 	if not name then
 		local last = if note then { note = note, seconds = cfg.NoteHold } else nil
@@ -143,6 +158,7 @@ local function push(player: any, note: Loc.Text?)
 		total = #GuideRules.Steps,
 		text = textOf(player, name),
 		target = targetOf(player, name),
+		locked = if name == "Display" then waitsForPedestals(player) else nil,
 	})
 end
 
@@ -277,7 +293,15 @@ local function onItem(uid: string, _from: string, to: string?, entry: any)
 			mine.uid, mine.dropped = uid, false
 			if again and stepOf(mine.player) == GuideRules.Events.Displayed then
 				push(mine.player) -- поднял: снова «поставь» и линия к постаменту
+			else
+				GuideService.Event(mine.player, "Held")
 			end
+		end
+	elseif to == "Stored" and entry.owner and states[entry.owner] then
+		local mine = states[entry.owner]
+		mine.uid, mine.dropped = uid, false
+		if stepOf(mine.player) == GuideRules.Events.Displayed then
+			push(mine.player) -- в хранилище он больше не «первый»: ночью постаменты для него заперты
 		end
 	elseif to == "Displayed" and entry.owner and states[entry.owner] then
 		GuideService.Event(states[entry.owner].player, "Displayed")

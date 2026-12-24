@@ -18,6 +18,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
+local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
@@ -177,6 +178,14 @@ function MuseumService.PlaceExhibit(part: BasePart, plot: PlotService.Plot, slot
 	PedestalRoom.Clear(showcase, before) -- тумба стала шире — людей из неё на пол перед табличкой (D119)
 end
 
+-- «Displayed: …» после выставления. В обучении (шаг 4, D119) — нет: в это время камера показывает монстра, а строка
+-- закрыла бы его. Шаг к этому времени уже сменён: GuideService слышит переход реестра.
+function MuseumService.TellDisplayed(player: any, text: Loc.Text)
+	if GuideRules.StepOf(DataService.GetData(player)) ~= GuideRules.Events.Earned then
+		Notify.Send(player, text, "Go")
+	end
+end
+
 -- Презентация после успешного размещения: событие владельцу и игрокам в радиусе ViewerRadius.
 -- Редкость и длительность клиент берёт из конфига; plot нужен, чтобы зрители нашли витрину.
 function MuseumService.Present(player: Player, plot: PlotService.Plot, slot: number, itemId: string, rarity: string?)
@@ -329,7 +338,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	MuseumService.PlaceExhibit(part, plot, slot, 0)
 	DataService.IncrementStat(player, "delivered")
 	DataService.RequestSave(player)
-	Notify.Send(player, Loc.Msg("Museum.Displayed", Loc.Name(Items[entry.itemId].displayName), slot), "Go")
+	MuseumService.TellDisplayed(player, Loc.Msg("Museum.Displayed", Loc.Name(Items[entry.itemId].displayName), slot))
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 	-- D100: момента «редкий этаж встал на место» (D74) больше нет — этажей нет
 end

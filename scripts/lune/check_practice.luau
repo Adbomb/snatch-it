@@ -183,6 +183,7 @@ check(
 	"переключатель выключен — сцены нет, сразу карточка"
 )
 
+local PLAYER = 5 -- рост игрока, стадов
 print("Места")
 check(
 	Env.Require("ReplicatedStorage.Shared.Config.MuseumSet").Practice ~= nil,
@@ -203,11 +204,27 @@ for name, set in { Old = Old, X3 = X3 } do
 		p.From < p.Near and p.Near < p.Stop,
 		name .. ": появляется дальше, подкрадывается ближе"
 	)
+	-- «у ворот» — круг Reach вокруг Gate за дверью (PracticeController.step); вор у двери, его толчок от неё — самый дальний
+	local far = 0
+	for angle = 0, 359 do
+		local x = math.sin(math.rad(angle)) * p.Reach
+		local z = math.max(p.Gate + math.cos(math.rad(angle)) * p.Reach, door.At.Z + 1)
+		local thief = p.Stop - cfg.Push.Depth * p.Height
+		far = math.max(far, math.sqrt((x - p.Lane) ^ 2 + (z - thief) ^ 2))
+	end
 	check(
-		p.Hit > p.Gate - p.Stop and p.Hit < (p.Gate - p.Stop) * 3,
-		name .. ": удар достаёт вора от ворот"
+		p.Hit > far and p.Hit < far * 1.25,
+		string.format(
+			"%s: удар достаёт вора с дальнего края зоны ворот (%.1f из %d)",
+			name,
+			far,
+			p.Hit
+		)
 	)
-	check(p.Height < door.Size.Y / 3, name .. ": воришка маленький")
+	check(
+		p.Height >= PLAYER and p.Height < door.Size.Y / 2,
+		name .. ": воришка не ниже игрока и вдвое ниже двери"
+	)
 end
 
 print("Строки")

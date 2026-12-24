@@ -134,6 +134,14 @@ check(A(1, "Shot") == 3, "выстрел без шага 1 — сразу 3")
 check(A(1, "Displayed") == 4, "постамент раньше — сразу 4")
 check(A(3, "Board") == 3 and A(5, "Shot") == 5, "пушка на шагах 3 и 5 — без изменений")
 check(A(4, "Displayed") == 4, "ещё один монстр на шаге 4 — без изменений")
+check(A(1, "Held") == 3, "поднял монстра на шаге 1 — сразу 3")
+for step = 2, 6 do
+	check(
+		A(step, "Held") == step,
+		("поднял монстра на шаге %d — без изменений"):format(step)
+	)
+end
+check(A(0, "Held") == 0, "поднял монстра после обучения — ничего")
 for _, event in { "Board", "Shot", "Displayed", "Earned", "RaidSeen", "Trained", "Left", "Lost" } do
 	check(A(0, event) == 0, "после пройденного ничего: " .. event)
 end
@@ -156,10 +164,7 @@ check(
 
 print("Шаги и тексты")
 check(#GuideRules.Steps == 6, "шагов 6")
-check(
-	GuideRules.Events.Displayed == 3 and GuideRules.Steps[3] == "Display",
-	"шаг 3 — постамент (на нём стоит кнопка «To Cannon»)"
-)
+check(GuideRules.Events.Displayed == 3 and GuideRules.Steps[3] == "Display", "шаг 3 — постамент")
 local csv = fs.readFile("src/localization/Game.csv")
 local function translated(text: string): boolean
 	local cell = if text:find(",") then '"' .. text .. '"' else text
@@ -171,7 +176,17 @@ end
 for name, text in GuideRules.Card do
 	check(translated(text), ("«%s» (карточка, %s) — есть перевод"):format(text, name))
 end
-for _, key in { "Guide.Earn.One", "Guide.Earn.Few", "Guide.Earn.Many", "Guide.RaidIn", "Guide.Night", "Guide.Skipped" } do
+for _, key in
+	{
+		"Guide.Earn.One",
+		"Guide.Earn.Few",
+		"Guide.Earn.Many",
+		"Guide.RaidIn",
+		"Guide.Night",
+		"Guide.Locked",
+		"Guide.Skipped",
+	}
+do
 	check(csv:find("\n" .. key .. ",", 1, true) ~= nil, key .. " — есть в таблице")
 end
 for n, form in

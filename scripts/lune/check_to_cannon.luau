@@ -71,13 +71,14 @@ check(refusal({ showing = true }) == "Showing", "показ поимки — н�
 check(refusal({ carrying = true }) == "Hands", "в руках предмет — нет")
 check(refusal({ stuck = true }) == "Stuck", "капкан или нокаут — нет")
 for step, name in GuideRules.Steps do
-	local want = if step <= GuideRules.Events.Displayed then "Guide" else nil
+	local want = if step <= 5 then "Guide" else nil
 	check(
 		refusal({ guide = step }) == want,
 		("обучение, шаг %d «%s» — %s"):format(step, name, if want then "нет" else "можно")
 	)
 end
-check(GuideRules.Name(GuideRules.Events.Displayed) == "Display", "порог обучения — шаг «Display»")
+check(GuideRules.Name(6) == "Train", "кнопка появляется на шаге «Train»")
+check(Rules.Texts.Guide == nil, "у отказа обучения строки нет")
 check(cfg.Pause == 10, "пауза между переносами — 10 с (D116)")
 check(
 	refusal({ wait = 0.1 }) == "Wait" and refusal({ wait = -5 }) == nil,

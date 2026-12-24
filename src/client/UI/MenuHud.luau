@@ -15,6 +15,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -246,17 +247,48 @@ function MenuHud.Override(name: string, onClick: (() -> ())?)
 	overrides[name] = onClick
 end
 
--- Пульс кнопки: подсказка «нажми сюда» (D119). Числа — UITokens.MenuHud.Pulse.
+-- Жёлтая стрелка справа от кнопки, качается к ней. Это «▼» на боку: «◀» телефоны рисуют цветной картинкой.
+local function arrow(holder: Frame)
+	local A = T.Arrow
+	local rest = UDim2.new(1, A.Far + A.Size / 2, 0.5, 0)
+	local mark = UI.Text(holder, "▼", {
+		Name = "Fleche",
+		Size = UDim2.fromOffset(A.Text, A.Text),
+		Position = rest,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		TextSize = A.Text,
+		Color = UITokens.Tutorial.Guide,
+		Thickness = A.Edge,
+		ZIndex = 14,
+	})
+	mark.Rotation = 90
+	local scale = Instance.new("UIScale")
+	scale.Scale = A.Scale
+	scale.Parent = mark
+	local swing = TweenInfo.new(A.Time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+	TweenService:Create(mark, swing, { Position = rest - UDim2.fromOffset(A.Far - A.Near, 0) }):Play()
+end
+
+-- Подсказка «нажми сюда» (D119): кнопка пульсирует, рядом качается стрелка. Числа — UITokens.MenuHud.Pulse и Arrow.
 function MenuHud.Pulse(name: string, on: boolean)
 	local button = MenuHud.Get(name)
 	local scale = button and button:FindFirstChild("ButtonScale") :: UIScale?
-	if not scale then
+	if not button or not scale then
 		return
-	elseif on then
-		Motion.PulseScale(scale, UITokens.MenuHud.Pulse.Amp, UITokens.MenuHud.Pulse.Freq)
+	end
+	local holder = button.Parent :: Frame
+	local mark = holder:FindFirstChild("Fleche")
+	if on then
+		Motion.PulseScale(scale, T.Pulse.Amp, T.Pulse.Freq)
+		if not mark then
+			arrow(holder)
+		end
 	else
 		Motion.StopIdle(scale)
 		scale.Scale = 1
+		if mark then
+			mark:Destroy()
+		end
 	end
 end
 

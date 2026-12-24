@@ -40,8 +40,8 @@ local MIN_BUTTON_TINY, TINY = 33, 340
 -- кнопки, которые добавляют контроллеры (OwnerTest — только у владельца), и «…»
 local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
 local MIN_DROP = 32 -- px: высота кнопки «Бросить» на касании
--- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь — сегодня»
-local NOMINAL = { Stats = 180, Timer = 235 }
+-- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь через 28 мин» (207 px в Studio + значок)
+local NOMINAL = { Stats = 180, Timer = 250 }
 local GUIDE, CARD = UITokens.Tutorial, UITokens.RaidCard
 local TWO_LINES = 41 -- px: в столько на телефоне входят две строки по MinText (кадр Play 844 × 390)
 
@@ -122,6 +122,7 @@ for _, screen in SCREENS do
 	local phone = HudMath.Phone(view, touch)
 	local scale = HudMath.Scale(view, touch)
 	local info = HudMath.InfoScale(view, touch)
+	local clockScale = HudMath.TimerScale(view, touch)
 	local notes = {}
 	check(
 		scale >= UITokens.Hud.MinScale and scale <= UITokens.Hud.MaxScale,
@@ -200,7 +201,16 @@ for _, screen in SCREENS do
 	-- таймер и прыжок
 	local jump = HudMath.Jump(view, touch)
 	local timerRight = HudMath.TimerRight(view, touch)
-	local timerHeight = (UITokens.TimeHud.Icon + UITokens.TimeHud.Margin.Y) * info
+	local lines = UITokens.TimeHud.PhaseSize + UITokens.TimeHud.InfoSize + UITokens.TimeHud.LineGap + 4
+	local timerHeight = math.max(UITokens.TimeHud.Icon, lines) * clockScale + UITokens.TimeHud.Margin.Y
+	check(
+		not touch or (UITokens.TimeHud.InfoSize * clockScale >= 14 and UITokens.TimeHud.PhaseSize * clockScale >= 16),
+		("%s: таймер мелкий (%.1f и %.1f px)"):format(
+			name,
+			UITokens.TimeHud.InfoSize * clockScale,
+			UITokens.TimeHud.PhaseSize * clockScale
+		)
+	)
 	if jump then
 		-- таймер либо левее кнопки прыжка, либо целиком под ней (кнопка высоко — планшет)
 		local buttonBottom = jump.Top - (if jump == UITokens.Hud.JumpSmall then 70 else 120)
@@ -225,13 +235,13 @@ for _, screen in SCREENS do
 	local C = UITokens.CarryHud
 	local width = C.Slot + C.Gap + C.Side
 	local left = UITokens.StatsHud.Margin.X + NOMINAL.Stats * info
-	local right = timerRight + NOMINAL.Timer * info
-	local center, s = HudMath.Fit(width, w, left, right, scale)
+	local right = timerRight + NOMINAL.Timer * clockScale
+	local center, s, carryLow = HudMath.Carry(width, view, touch, w, left, right)
 	local mode = "слот"
 	if s < scale * C.MinFull then
 		-- самый узкий телефон: слот убирается, остаются название и кнопка «Бросить»
 		width = C.Button.X
-		center, s = HudMath.Fit(width, w, left, right, scale)
+		center, s, carryLow = HudMath.Carry(width, view, touch, w, left, right)
 		mode = "кнопка"
 		check(touch, ("%s: ноша не поместилась на экране без касания"):format(name))
 		check(
@@ -252,10 +262,22 @@ for _, screen in SCREENS do
 		x0 >= left + C.BandGap - 0.5,
 		("%s: ноша заходит на монеты (%.0f < %.0f)"):format(name, x0, left)
 	)
-	check(
-		x1 <= w - right - C.BandGap + 0.5,
-		("%s: ноша заходит на таймер (%.0f > %.0f)"):format(name, x1, w - right)
-	)
+	if carryLow > C.Bottom then
+		check(
+			timerHeight <= carryLow and jump ~= nil and x1 <= w - jump.Left + 0.5,
+			("%s: поднятая ноша заходит на таймер или прыжок (%.0f, низ %.0f)"):format(
+				name,
+				x1,
+				carryLow
+			)
+		)
+		mode ..= " над таймером"
+	else
+		check(
+			x1 <= w - right - C.BandGap + 0.5,
+			("%s: ноша заходит на таймер (%.0f > %.0f)"):format(name, x1, w - right)
+		)
+	end
 	table.insert(notes, ("ноша %s %.0f–%.0f ×%.2f"):format(mode, x0, x1, s))
 
 	-- «To Cannon» (D116): прямоугольник кнопки не пересекает соседей (y — от низа экрана)
@@ -263,7 +285,8 @@ for _, screen in SCREENS do
 	local clock = UITokens.TimeHud
 	local at, bs, low = HudMath.ToCannon(view, touch, w, left, right)
 	local b0, b1, high = at - B.Button.X * bs / 2, at + B.Button.X * bs / 2, low + B.Button.Y * bs
-	local clockTop = clock.Margin.Y + math.max(clock.Icon, clock.PhaseSize + clock.InfoSize + clock.LineGap + 4) * info
+	local clockTop = clock.Margin.Y
+		+ math.max(clock.Icon, clock.PhaseSize + clock.InfoSize + clock.LineGap + 4) * clockScale
 	local cannonTop = HudMath.CannonTop(view, touch, h, left, right)
 	local menuRight = HudMath.MenuRight(view, touch)
 	local menuLow = math.huge -- низ столбика (px от низа экрана), самый нижний из случаев

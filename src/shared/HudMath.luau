@@ -19,13 +19,19 @@ function HudMath.Scale(view: Vector2, touch: boolean): number
 	return if touch then math.max(scale, T.TouchScale) else scale
 end
 
--- Масштаб надписей HUD без нажатия (монеты, сила, таймер): на касании — не мельче InfoTouchScale (мельче кнопок).
+-- Масштаб надписей HUD без нажатия (монеты, сила): на касании — не мельче InfoTouchScale (мельче кнопок).
 function HudMath.InfoScale(view: Vector2, touch: boolean): number
 	if view.X <= 0 or view.Y <= 0 then
 		return 1
 	end
 	local scale = math.clamp(math.min(view.X / T.Reference.X, view.Y / T.Reference.Y), T.MinScale, T.MaxScale)
 	return if touch then math.max(scale, T.InfoTouchScale) else scale
+end
+
+-- Масштаб таймера: как у надписей, но на касании крупнее — UITokens.TimeHud.TouchScale (D119).
+function HudMath.TimerScale(view: Vector2, touch: boolean): number
+	local scale = HudMath.InfoScale(view, touch)
+	return if touch then math.max(scale, UITokens.TimeHud.TouchScale) else scale
 end
 
 -- Телефон (D119 п. 2): касание и меньшая сторона экрана не больше SmallSide. ПК и планшет — нет.
@@ -156,6 +162,40 @@ function HudMath.Fit(width: number, screen: number, left: number, right: number,
 	return center, s
 end
 
+-- Сколько px от низа экрана остаётся таймеру, если блок поднят над ним (касание; To Cannon и ноша). nil — над таймером не
+-- встать: он выше этой полосы или кнопки прыжка нет.
+local function overTimer(view: Vector2, touch: boolean): (number?, number?)
+	local clock, bottom = UITokens.TimeHud, UITokens.ToCannon.TouchBottom
+	local jump = HudMath.Jump(view, touch)
+	local lines = clock.PhaseSize + clock.InfoSize + clock.LineGap + 4 -- высота строк таймера (TimeController)
+	if jump and clock.Margin.Y + math.max(clock.Icon, lines) * HudMath.TimerScale(view, touch) <= bottom then
+		return bottom, jump.Left
+	end
+	return nil, nil
+end
+
+-- Ноша шириной width (px при масштабе 1) у нижнего края между left и right (как в Fit): середина, масштаб и отступ от низа.
+-- На узком телефоне, где рядом с таймером ей тесно, встаёт над ним — на высоте «To Cannon» (вместе их не бывает).
+function HudMath.Carry(
+	width: number,
+	view: Vector2,
+	touch: boolean,
+	screen: number,
+	left: number,
+	right: number
+): (number, number, number)
+	local scale = HudMath.Scale(view, touch)
+	local center, s = HudMath.Fit(width, screen, left, right, scale)
+	if s < scale then
+		local bottom, jump = overTimer(view, touch)
+		if bottom and jump then
+			local high, big = HudMath.Fit(width, screen, left, jump, scale)
+			return high, big, bottom
+		end
+	end
+	return center, s, UITokens.CarryHud.Bottom
+end
+
 -- Кнопка «To Cannon» (D116) на экране view (screen — ширина слоя, left и right — занято у нижнего края, как в Fit):
 -- середина (px от левого края), масштаб и отступ от нижнего края. На ПК — на месте ноши; на касании — не ниже MinTouch
 -- px и выше на TouchBottom: таймер остаётся под ней, справа мешает только кнопка прыжка.
@@ -166,16 +206,13 @@ function HudMath.ToCannon(
 	left: number,
 	right: number
 ): (number, number, number)
-	local B, clock = UITokens.ToCannon, UITokens.TimeHud
+	local B = UITokens.ToCannon
 	local scale, bottom = HudMath.Scale(view, touch), B.Bottom
 	if touch then
 		scale = math.max(scale, B.MinTouch / B.Button.Y)
 		bottom = B.TouchBottom
-		local lines = clock.PhaseSize + clock.InfoSize + clock.LineGap + 4 -- высота строк таймера (TimeController)
-		local jump = HudMath.Jump(view, touch)
-		if jump and clock.Margin.Y + math.max(clock.Icon, lines) * HudMath.InfoScale(view, touch) <= bottom then
-			right = jump.Left
-		end
+		local _, jump = overTimer(view, touch)
+		right = jump or right
 	end
 	local center, s = HudMath.Fit(B.Button.X, screen, left, right, scale)
 	return center, s, bottom

@@ -1,12 +1,13 @@
 -- Обучение новичка на клиенте (D119 п. 3): шаг присылает GuideService (GuideChanged) — крупная панель сверху по центру
--- (UI/GuidePanel), жёлтая линия к цели (UI/GuideLine), а на шаге 5 — учебная ночь (PracticeController) и карточка
--- Судной ночи (UI/RaidCard; таймер в это время пульсирует, закрывается кнопкой или сама). «Skip» убирает всё сразу, не дожидаясь сервера; потом сервер
--- присылает одну последнюю строку (note). Пока игрок в полёте, на экране поимки или под экраном загрузки, ничего не
+-- (UI/GuidePanel), жёлтая линия к цели (UI/GuideLine); на шаге 4 камера один раз показывает монстра (World/MonsterShow);
+-- на шаге 5 — учебная ночь (PracticeController) и карточка Судной ночи (UI/RaidCard; таймер в это время пульсирует,
+-- закрывается кнопкой или сама). «Skip» убирает всё сразу, не дожидаясь сервера; потом сервер присылает одну последнюю
+-- строку (note). Пока игрок в полёте, на экране поимки или под экраном загрузки, ничего не
 -- видно; на шаге 5 — и в пушке: сцена и карточка ждут, пока он из неё выйдет. Ночью на шагах пушки — отсчёт до её
--- открытия. Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
+-- открытия, на шаге постамента — до открытия постаментов, если монстр их ждёт (locked). Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
 -- Старое обучение D55 на клиенте убрано: оно выключено (Throw.OldLoop) и на сервере молчит.
 -- Зависит от Loc, Remotes, Shared/GuideRules, Shared/GameTime, Config/GameConfig, UI/HudLayout, UI/GuidePanel,
--- UI/GuideLine, UI/RaidCard, Controllers/TimeController.
+-- UI/GuideLine, UI/RaidCard, World/MonsterShow, Controllers/PracticeController, PvpController, TimeController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +23,7 @@ local GuideLine = require(ClientUI:WaitForChild("GuideLine"))
 local GuidePanel = require(ClientUI:WaitForChild("GuidePanel"))
 local HudLayout = require(ClientUI:WaitForChild("HudLayout"))
 local RaidCard = require(ClientUI:WaitForChild("RaidCard"))
+local MonsterShow = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("MonsterShow"))
 local PracticeController = require(script.Parent:WaitForChild("PracticeController"))
 local PvpController = require(script.Parent:WaitForChild("PvpController"))
 local TimeController = require(script.Parent:WaitForChild("TimeController"))
@@ -40,6 +42,7 @@ local current: any = nil -- шаг от сервера (GuideChanged) или nil
 local skipped = false -- нажал «Skip»: ничего не показывать, пока сервер не ответит
 local note: { text: Loc.Text, left: number }? = nil -- последняя строка и сколько ей ещё стоять
 local practiced = false -- учебная ночь на этом шаге уже была (или её не будет)
+local showed = false -- камера на этом шаге монстра уже показывала
 local hint: { text: Loc.Text, left: number? }? = nil -- подсказка Судной ночи (RaidHintController); left — разовая строка
 local card: { left: number, view: RaidCard.Card }? = nil
 
@@ -69,12 +72,19 @@ local function send(action: string)
 	Remotes.Get(Remotes.Names.GuideAction):FireServer(action)
 end
 
--- Строка шага: пушка ночью закрыта — отсчёт; «Tap» или «Click» — по устройству.
+-- Строка шага: пушка ночью закрыта, постаменты заперты — отсчёт; «Tap» или «Click» — по устройству.
 local function textOf(step: any): Loc.Text
 	if step.step == "Strip" or step.step == "Shoot" then
 		local state = GameTime.Current()
 		if GameTime.IsNight(state.phase) then
 			return Loc.Msg("Guide.Night", GameTime.Clock(state.endsAt - GameTime.Now()))
+		end
+	end
+	if step.step == "Display" and step.locked then
+		local now = GameTime.Now()
+		local opens = GameTime.ExhibitOpensAt(now)
+		if opens then
+			return Loc.Msg("Guide.Locked", GameTime.Clock(opens - now))
 		end
 	end
 	if step.step == "Shoot" then
@@ -103,6 +113,7 @@ end
 refresh = function()
 	local step = if skipped then nil else current
 	if blocked() then
+		MonsterShow.Stop()
 		GuidePanel.Hide()
 		line:Clear()
 		if card then
@@ -110,6 +121,9 @@ refresh = function()
 			TimeController.Pulse(false)
 		end
 		return
+	end
+	if note or not step or step.step ~= "Earn" then
+		MonsterShow.Leave()
 	end
 	if note then
 		closeCard()
@@ -144,14 +158,19 @@ refresh = function()
 			card.view.show(true)
 			TimeController.Pulse(true)
 		else
-			card = { left = cfg.CardHold, view = RaidCard.Show(step.index, step.total, skip, finishCard) }
+			card = { left = cfg.CardHold, view = RaidCard.Show(step.index, step.total, finishCard) }
 			TimeController.Pulse(true)
 		end
 		return
 	end
 	closeCard()
 	GuidePanel.Show({ text = textOf(step), at = step.index, total = step.total, onSkip = skip })
-	line:Set(if typeof(step.target) == "Instance" and step.target:IsA("BasePart") then step.target else nil)
+	local target = if typeof(step.target) == "Instance" and step.target:IsA("BasePart") then step.target else nil
+	if step.step == "Earn" and target and not showed then
+		showed = true
+		MonsterShow.Start(target, refresh)
+	end
+	line:Set(if MonsterShow.Active() then nil else target) -- в кадре монстра линия и метка лишние
 end
 
 -- Отсчёты: строка ночи, последняя строка и карточка. Время идёт, только пока слой виден.
@@ -196,6 +215,9 @@ local function onGuide(payload: any)
 		if current then
 			note, hint = nil, nil -- обучение началось заново: прежние строки не нужны
 		end
+		if not current or current.step ~= "Earn" then
+			showed = false
+		end
 		if not current or current.step ~= "Raid" then
 			practiced = false
 			PracticeController.Stop()
@@ -232,7 +254,7 @@ function TutorialController.Init()
 		player:GetAttributeChangedSignal("DevGuide"):Connect(function()
 			local press = player:GetAttribute("DevGuide")
 			player:SetAttribute("DevGuide", nil)
-			if press == "Skip" and (current or card) then
+			if press == "Skip" and current and not card then
 				skip()
 			elseif press == "Door" then
 				PracticeController.Press()

@@ -3,7 +3,7 @@
 -- предметов и он ещё ни разу не стрелял (throw.record 0), иначе 0. Шаги двигает сервер по событиям
 -- (Services/GuideService):
 --   Board — сел в пушку (1 → 2), Shot — выстрел (→ 3; на шаге 6 — конец), Displayed — монстр на постаменте (→ 4):
---   эти три перескакивают вперёд;
+--   эти три перескакивают вперёд; Held — поднял монстра на шаге 1 (→ 3): с полными руками пушка не берёт;
 --   Earned — 5 с видна прибавка (4 → 5), RaidSeen — карточка Судной ночи закрыта (5 → 6), Trained — сила набрана или
 --   вышло время (6 → конец): только на своём шаге, чтобы качалка на шаге 1 не перескочила пушку;
 --   назад: Left — вышел из пушки без выстрела (2 → 1), Lost — монстр пропал или продан (3 → 1).
@@ -20,6 +20,7 @@ GuideRules.Events = { Board = 1, Shot = 2, Displayed = 3, Earned = 4, RaidSeen =
 local OWN_STEP = { Earned = true, RaidSeen = true, Trained = true } -- засчитываются только на своём шаге
 local BACK = { Left = 2, Lost = 3 } -- с этого шага — снова на первый
 local TRAIN = GuideRules.Events.Trained
+local FIRST, HOLDS = 1, GuideRules.Events.Displayed -- Held: с первого шага — сразу к постаменту
 
 -- Тексты шагов (D119 п. 3: слово в слово). Shoot — касание, ShootMouse — мышь; Dropped — монстр брошен на пол; Ready —
 -- обучение кончилось. Со вставками (доход, ночь, минуты) — ключами Loc: Guide.*
@@ -77,6 +78,9 @@ function GuideRules.Advance(step: number, event: string): number
 	end
 	if BACK[event] then
 		return if step == BACK[event] then 1 else step
+	end
+	if event == "Held" then
+		return if step == FIRST then HOLDS else step
 	end
 	local at = GuideRules.Events[event]
 	if not at then

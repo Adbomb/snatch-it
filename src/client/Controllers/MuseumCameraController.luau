@@ -78,6 +78,7 @@ local MuseumCameraController = {}
 local caches: { [Instance]: Cache } = {} -- участок → коробки деталей здания
 local faded: { [BasePart]: number } = {} -- деталь → наша текущая прозрачность
 local cameraModule: any = nil
+local paused = false -- камеру на время увели к монстру (World/MonsterShow): ничего не гасить
 
 -- Выбранное игроком расстояние камеры (до сдвига камеры к стене); без модуля камеры — запасное из токенов.
 local function wantedDistance(camera: Camera): number
@@ -793,7 +794,11 @@ local function step(dt: number)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local plot = root and camera and camera.CameraType == Enum.CameraType.Custom and plotAt(root.Position)
+	local plot = not paused
+		and root
+		and camera
+		and camera.CameraType == Enum.CameraType.Custom
+		and plotAt(root.Position)
 	local cache = plot and cacheOf(plot)
 	currentPlot = if cache then plot :: Model else nil
 	currentCache = cache or nil
@@ -932,7 +937,7 @@ local function step(dt: number)
 	end
 	if T.RoofNear > 0 then
 		dropForeign()
-		if root and camera and camera.CameraType == Enum.CameraType.Custom then
+		if not paused and root and camera and camera.CameraType == Enum.CameraType.Custom then
 			fadeRoof(camera.CFrame.Position, camera.Focus.Position, root.Position, want)
 		end
 	end
@@ -965,6 +970,11 @@ local function step(dt: number)
 			setFade(part, if part.Parent then value * (1 - k) else 0)
 		end
 	end
+end
+
+-- На время показа (World/MonsterShow) вернуть музею обычный вид: из другой камеры погашенное выглядит дырой.
+function MuseumCameraController.Pause(on: boolean)
+	paused = on
 end
 
 function MuseumCameraController.Init()
