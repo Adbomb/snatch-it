@@ -180,7 +180,7 @@ local function onGuide(payload: any)
 		local ok = type(payload) == "table" and type(payload.step) == "string" and type(payload.index) == "number"
 		current = if ok then payload else nil
 		if current then
-			note = nil -- обучение началось заново
+			note, hint = nil, nil -- обучение началось заново: прежние строки не нужны
 		end
 		if not current or current.step ~= "Raid" then
 			practiced = false

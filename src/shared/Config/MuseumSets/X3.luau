@@ -156,7 +156,7 @@ return {
 		Near = -24,
 		Stop = -3,
 		Height = 7,
-		Label = 5,
+		Label = 4,
 		Flee = 20,
 		Drop = 20,
 		Hit = 26,
