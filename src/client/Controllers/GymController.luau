@@ -6,12 +6,11 @@
 -- жирным курсивом с чёрной обводкой, без рамок — сила (белая) и монеты (зелёные); иконки — UI/HudIcons; доход в
 -- секунду — в списке игроков Roblox (IncomeService). Только показывает и
 -- просит: улучшение проверяет сервер. Зависит от Remotes, GameConfig, NumberFormat, UITokens, UI/UIKit, Shared/StudUI,
--- UI/HudIcons, UI/HudLayout. Звуки (владелец 2026-11-29, по образцу): каждый подход — Sounds.Training.Pop, повышение
--- уровня гантели — LevelUp.
+-- UI/HudIcons, UI/HudLayout, Util/SoundBus. Новый уровень гантели — звон Sounds.Training.LevelUp; звук подхода («+N»)
+-- играет TrainingController.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -24,6 +23,7 @@ local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKi
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local HudIcons = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudIcons"))
 local StudUI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
+local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 local player = Players.LocalPlayer
 local Dumbbell = GameConfig.Progression.Dumbbell
@@ -130,17 +130,6 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 	refresh(sign)
 end
 
-local function playTraining(key: string)
-	local id = (GameConfig.Sounds.Training :: any)[key]
-	if type(id) == "string" and id ~= "" then
-		local s = Instance.new("Sound")
-		s.SoundId = id
-		s.Volume = (GameConfig.Sounds.TrainingVolume :: any)[key] or 0.6
-		SoundService:PlayLocalSound(s)
-		s:Destroy()
-	end
-end
-
 -- Повышение уровня своей гантели — звон (одно наблюдение на участок, не на сторону табло). 0 — гантели не было: при входе
 -- игрока сервер ставит уровень из профиля (0 → N), это не повышение.
 local function watchLevel(plot: Model)
@@ -148,7 +137,7 @@ local function watchLevel(plot: Model)
 	plot:GetAttributeChangedSignal("DumbbellLevel"):Connect(function()
 		local level = plot:GetAttribute("DumbbellLevel") or 0
 		if last > 0 and level > last and plot:GetAttribute("OwnerUserId") == player.UserId then
-			playTraining("LevelUp")
+			SoundBus.PlayOnce(GameConfig.Sounds.Training.LevelUp, GameConfig.Sounds.TrainingVolume.LevelUp)
 		end
 		last = level
 	end)
@@ -174,7 +163,6 @@ end
 
 -- «+N 💪» над головой: всплывает и тает.
 local function showGain(amount: number)
-	playTraining("Pop")
 	local character = player.Character
 	local head = character and character:FindFirstChild("Head")
 	if not head or not head:IsA("BasePart") then

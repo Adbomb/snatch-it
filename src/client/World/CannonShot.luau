@@ -7,7 +7,7 @@
 -- циферблата; World/Models/Cannon на сервере). Числа — Config/Throw (Cannon.Show), звук выстрела у чужих пушек —
 -- Sounds.Capture.Launch (пусто — выстрел беззвучный; свой играет ThrowController в миксе показа). Только Studio: атрибут игрока DevShotSound
 -- («rbxassetid://…») — звук выстрела на пробу (звуковой отчёт кандидатов, правка владельца 2026-12-12), громкость своего.
--- Зависит от Shared/ThrowRules, Config/GameConfig.
+-- Зависит от Shared/ThrowRules, Config/GameConfig, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
+local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 local S = GameConfig.Throw.Cannon.Show
 
@@ -252,6 +253,7 @@ function CannonShot.Fire(
 					snd.SoundId = one
 					snd.Volume = volume * (if i > 1 then 0.7 else 1)
 					snd.RollOffMaxDistance = 220
+					snd.SoundGroup = SoundBus.Group()
 					snd.Parent = soundParent
 					snd:Play()
 					snd.Ended:Once(function()

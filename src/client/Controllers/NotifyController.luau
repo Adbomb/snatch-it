@@ -6,10 +6,9 @@
 -- (D50). Новое сообщение выезжает справа и уезжает обратно, пробыв на экране lifetime секунд (время, пока колонка
 -- спрятана, не считается).
 -- Текст — строка (переводит AutoLocalize) или сообщение Loc.Msg (собирает Loc на языке игрока, D105).
--- Зависит от Remotes, Loc, UIKit, UITokens, UI/HudLayout, CarryHud (кнопка «Бросить» — CarryController), LevelBanner
--- (плашка зоны — ZoneController).
+-- Зависит от Remotes, Loc, UIKit, UITokens, UI/HudLayout, UI/OpenWindow, CarryHud (кнопка «Бросить» —
+-- CarryController), LevelBanner (плашка зоны — ZoneController).
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -19,6 +18,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
+local OpenWindow = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("OpenWindow"))
 
 local SLIDE_INFO = TweenInfo.new(UITokens.Motion.Slide, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local HIDDEN = UDim2.fromScale(1.2, 0) -- за правым краем колонки
@@ -91,18 +91,6 @@ function NotifyController.Show(text: Loc.Text, kind: UIKit.ButtonKind?)
 	end
 end
 
--- Открытое окно меню Stud-UI (видна рамка «Fenetre»: при закрытии StudMotion прячет только её) или nil.
-local function openWindow(): GuiObject?
-	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	for _, gui in if playerGui then playerGui:GetChildren() else {} do
-		local frame = gui:IsA("ScreenGui") and gui.Enabled and gui:FindFirstChild("Fenetre")
-		if frame and frame:IsA("GuiObject") and frame.Visible then
-			return frame
-		end
-	end
-	return nil
-end
-
 -- HUD v3: колонка уведомлений — сверху по центру, сразу под верхней панелью Roblox (владелец 2026-11-29: ниже они
 -- закрывали подпись над существом в руках и над игроком; плашка входа в зону короткая — на 1 с может наложиться;
 -- справа сверху на ПК — список игроков Roblox). Пока открыто окно меню — в полосе справа
@@ -110,7 +98,7 @@ end
 local function placeColumn()
 	local cfg = UITokens.Layout.Toasts
 	local viewport = workspace.CurrentCamera.ViewportSize
-	local window = openWindow()
+	local window = OpenWindow.Get()
 	if window then
 		local free = viewport.X - window.AbsolutePosition.X - window.AbsoluteSize.X - 2 * cfg.menuGap
 		column.AnchorPoint = Vector2.new(1, 0)

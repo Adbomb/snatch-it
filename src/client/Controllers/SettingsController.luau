@@ -1,16 +1,18 @@
 -- Окно «Настройки» (D80, Stud-UI D20): кнопка-шестерёнка в колонке меню слева (MenuHud «Settings», серая, пятая) и
--- маленькое окно с тремя переключателями — «Музыка» (раньше отдельная кнопка меню: с шестой кнопкой колонка на телефоне
--- мельче D32), «Меньше вспышек» и «Меньше тряски» (слева название и подсказка, справа
+-- маленькое окно с переключателями — «Музыка» (раньше отдельная кнопка меню: с шестой кнопкой колонка на телефоне
+-- мельче D32), «Звуки», «Меньше вспышек» и «Меньше тряски» (слева название и подсказка, справа
 -- кнопка «ВКЛ» зелёная / «ВЫКЛ» серая). Окно только показывает и просит: нажатие шлёт серверу желаемое значение
--- (Remotes SettingsAction: ключ, true | false), сервер пишет профиль и отвечает атрибутами игрока Music, LessFlashes,
--- LessShake (Services/SettingsService); Music включает и выключает музыку (MusicController.SetEnabled). По атрибутам — при входе и при каждом изменении — сцена поимки сразу
+-- (Remotes SettingsAction: ключ, true | false), сервер пишет профиль и отвечает атрибутами игрока Music, Sounds,
+-- LessFlashes, LessShake (Services/SettingsService); Music включает и выключает музыку (MusicController.SetEnabled),
+-- Sounds — все эффекты (Util/SoundBus.SetEnabled). По атрибутам — при входе и при каждом изменении — сцена поимки сразу
 -- получает настройки (World/CaptureGrade.SetComfort: вспышки → импульс яркости, тряска × CaptureVfx.Comfort.ShakeScale).
 -- Пока ответ не пришёл (не дольше UITokens.Settings.Wait), кнопка приглушена и повторно не шлёт.
 -- Во время поимки (атрибут Catching) и броска (ThrowState от сервера) окно закрывается: сцена идёт без меню.
 -- Адаптивно, как «Улучшение музея»: ширина — по экрану, на телефоне масштаб не меньше PhoneScale, кнопка на касании
--- не ниже MinTouch px экрана (D32). В Studio экран подменяют атрибуты игрока DevViewport и DevTouch.
+-- не ниже MinTouch px экрана (D32); окно не выше экрана — строки в прокрутке, шапка и крестик на месте.
+-- В Studio экран подменяют атрибуты игрока DevViewport и DevTouch.
 -- Зависит от Shared/StudUI, Remotes, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/HudIcons, World/CaptureGrade,
--- Controllers/MusicController.
+-- Controllers/MusicController, Util/SoundBus.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -29,6 +31,7 @@ local HudIcons = require(Client:WaitForChild("UI"):WaitForChild("HudIcons"))
 local MenuHud = require(Client:WaitForChild("UI"):WaitForChild("MenuHud"))
 local CaptureGrade = require(Client:WaitForChild("World"):WaitForChild("CaptureGrade"))
 local MusicController = require(Client:WaitForChild("Controllers"):WaitForChild("MusicController"))
+local SoundBus = require(Client:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 local T = UITokens.Settings
 local player = Players.LocalPlayer
@@ -39,6 +42,11 @@ local ROWS = {
 		key = "Music",
 		title = "Music",
 		hint = "Music in the lobby and during launch",
+	},
+	{
+		key = "Sounds",
+		title = "Sounds",
+		hint = "Training, launch and catching sounds",
 	},
 	{
 		key = "LessFlashes",
@@ -54,7 +62,7 @@ local ROWS = {
 
 local SettingsController = {}
 
-type Profile = { key: string, window: Vector2, boost: number, button: Vector2, row: number }
+type Profile = { key: string, window: Vector2, boost: number, button: Vector2, row: number, scroll: boolean }
 
 local profile: Profile
 local gui: ScreenGui? = nil
@@ -72,6 +80,7 @@ local function apply()
 	CaptureGrade.SetComfort(isOn("LessFlashes"), isOn("LessShake"))
 	-- музыка: до ответа сервера (атрибута ещё нет) — играет, как по умолчанию в профиле
 	MusicController.SetEnabled(player:GetAttribute("Music") ~= false)
+	SoundBus.SetEnabled(player:GetAttribute("Sounds") ~= false)
 end
 
 -- Раскладка под текущий экран (как у «Улучшения музея»).
@@ -91,19 +100,17 @@ local function measure(): Profile
 	local w = math.clamp(math.floor((viewport.X - 2 * T.Margin) / scale), T.MinWindow.X, T.Window.X)
 	local height = if touch then math.max(T.Button.Y, math.ceil(T.MinTouch / scale)) else T.Button.Y
 	local row = math.max(T.Row, height + 2 * T.RowPad)
-	local h = T.HeaderHeight + T.Pad + #ROWS * (row + T.Pad)
-	-- окно ниже кнопок Roblox: на очень низком экране строки сжимаются до кнопки с полями
+	-- окно — между кнопками Roblox и нижним краем экрана; строки, что не влезли, — в прокрутке
 	local room = math.floor((viewport.Y - inset - 2 * T.Margin) / scale)
-	if h > room then
-		row = math.max(height + 2 * T.RowPad, math.floor((room - T.HeaderHeight - T.Pad) / #ROWS) - T.Pad)
-		h = T.HeaderHeight + T.Pad + #ROWS * (row + T.Pad)
-	end
+	local full = T.HeaderHeight + T.Pad + #ROWS * (row + T.Pad)
+	local h = math.min(full, room)
 	return {
 		key = ("%dx%d:%d"):format(w, h, height),
 		window = Vector2.new(w, h),
 		boost = scale / Motion.ScreenScale(),
 		button = Vector2.new(T.Button.X, height),
 		row = row,
+		scroll = full > room,
 	}
 end
 
@@ -171,11 +178,22 @@ local function build()
 	local rowW = W - 2 * T.Pad
 	local textW = rowW - 3 * T.RowPad - b.X
 	local titleH = math.floor((rowH - 2 * T.RowPad) * T.TitleGap)
+	local list = UI.ScrollList(corps, {
+		Size = UDim2.fromOffset(W, corps.Size.Y.Offset),
+		Position = UDim2.new(),
+		Padding = T.Pad,
+		PadTop = T.Pad,
+		PadLeft = T.Pad,
+		PadBottom = T.Pad,
+		BarThickness = if profile.scroll then nil else 0,
+		ZIndex = 3,
+	})
+	list.ScrollingEnabled = profile.scroll
 	for i, row in ROWS do
-		local box = UI.InsetBox(corps, {
+		local box = UI.InsetBox(list, {
 			Name = "Ligne_" .. row.key,
 			Size = UDim2.fromOffset(rowW, rowH),
-			Position = UDim2.fromOffset(T.Pad, T.Pad + (i - 1) * (rowH + T.Pad)),
+			LayoutOrder = i,
 			ZIndex = 4,
 		})
 		UI.Text(box, row.title, {

@@ -10339,6 +10339,40 @@ test(
 	end
 )
 
+test(
+	"Настройка «Sounds»: по умолчанию вкл., выключается отдельно от музыки и сохраняется",
+	function(A, B, ctx)
+		local act = SettingsService.Handlers.Action
+		check(
+			ProfileTemplate.Settings.Sounds == true
+				and DataService.Settings(A).Sounds == true
+				and A:GetAttribute("Sounds") == true,
+			"новый профиль: звуки не включены"
+		)
+		DataService.GetData(A).Settings.Sounds = nil -- профиль до этой настройки
+		check(DataService.Settings(A).Sounds == true, "профиль без Sounds не получил «вкл.»")
+		check(act(A, "Sounds", false), "выключение не принято")
+		check(
+			DataService.GetData(A).Settings.Sounds == false and A:GetAttribute("Sounds") == false,
+			"профиль или атрибут не выключены"
+		)
+		check(
+			A:GetAttribute("Music") == true and B:GetAttribute("Sounds") == true,
+			"вместе со звуками A изменилась музыка или звуки B"
+		)
+		local userId = A.UserId
+		leave(A)
+		local again = TestPlayer.new("Тест_A_снова")
+		again.UserId = userId
+		ctx.track(again)
+		check(join(again), "A не вошёл повторно")
+		check(
+			again:GetAttribute("Sounds") == false and again:GetAttribute("Music") == true,
+			"после повторного входа настройка не из профиля"
+		)
+	end
+)
+
 -- Монстры зон D107 в игре (D110, D113) ─────────────────────────────────────────────────────────────────
 
 local ZONE_MONSTER = "Z1CanopyJackalope"

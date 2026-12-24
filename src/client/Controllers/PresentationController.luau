@@ -3,11 +3,10 @@
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
 -- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
 -- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, PenRules, Items, Rarities, GameConfig, UIKit,
--- UITokens, World/CaptureVfx, CreatureController.
+-- UITokens, World/CaptureVfx, CreatureController, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -22,11 +21,11 @@ local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local CaptureVfx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CaptureVfx"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 local CreatureController = require(script.Parent:WaitForChild("CreatureController"))
+local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 type Payload = { itemId: string, rarity: string?, slot: number, plot: number } -- rarity — особи (D100)
 
 local EXHIBIT_WAIT = 1 -- секунд ждём, пока Part экспоната дойдёт до клиента
-local SOUND_LIFETIME = 10 -- секунд до удаления объекта Sound после запуска
 
 local player = Players.LocalPlayer
 local gui: ScreenGui
@@ -56,16 +55,6 @@ local function findExhibit(plot: Model, slot: number): BasePart?
 		task.wait()
 	until os.clock() > deadline
 	return nil
-end
-
-local function playSound(soundId: string)
-	if soundId == "" then
-		return
-	end
-	local sound = Instance.new("Sound")
-	sound.SoundId = soundId
-	SoundService:PlayLocalSound(sound)
-	task.delay(SOUND_LIFETIME, sound.Destroy, sound)
 end
 
 -- Прожектор цветом редкости: SpotLight в лампе ниши над постаментом (Showcase_<slot>/Lamp/PresentationLight, D48-C).
@@ -243,7 +232,7 @@ local function present(payload: Payload)
 		isOwnerEvent = plot:GetAttribute("OwnerUserId") == player.UserId
 	end
 	if isOwnerEvent then
-		playSound(GameConfig.Sounds.Place)
+		SoundBus.PlayOnce(GameConfig.Sounds.Place)
 	end
 	local earned = isOwnerEvent and player:GetAttribute("GuideStep") == GuideRules.Events.Earned
 	if plot and PenRules.Drops(def.rarity) and not RoofSlots.Is(payload.slot) and not earned then
@@ -280,7 +269,7 @@ local function present(payload: Payload)
 				table.insert(cleanup, liftAndSpin(exhibit, duration))
 			end
 		end
-		playSound(GameConfig.Sounds.Presentation[def.rarity] or "")
+		SoundBus.PlayOnce(GameConfig.Sounds.Presentation[def.rarity] or "")
 	end
 	task.delay(duration, function()
 		for _, step in cleanup do

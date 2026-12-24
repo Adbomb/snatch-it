@@ -537,7 +537,7 @@ UITokens.MuseumUpgrade = {
 -- «ВЫКЛ» (серая). Px опорного экрана 1050 × 620 (масштаб — StudMotion); на маленьком экране окно — по экрану без
 -- Margin, не меньше MinWindow; на касании масштаб не меньше PhoneScale, кнопка не ниже MinTouch px экрана (D32).
 UITokens.Settings = {
-	Window = Vector2.new(600, 0), -- ширина; высота — по строкам (шапка + строки + поля)
+	Window = Vector2.new(600, 0), -- ширина; высота — по строкам (шапка + строки + поля), но не выше экрана: прокрутка
 	MinWindow = Vector2.new(420, 0),
 	Margin = 16,
 	PhoneScale = 0.78,

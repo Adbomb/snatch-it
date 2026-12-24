@@ -7,19 +7,31 @@
 -- Сгибание — поворот вокруг поперечной оси персонажа, поэтому одинаково для R6 и R15. Анимирует каждый клиент у всех
 -- тренирующихся, поэтому движение видят все. Включение и выключение плавные; после выключения смещения сняты и
 -- суставы снова только под анимациями Roblox. Замах «Удар» (PvpController) складывается со своим ключом.
--- Зависит от Config/GameConfig, Config/UITokens, Util/Joints.
+-- Звук подхода слышит только сам игрок: рука вверху — звук из набора GameConfig.Sounds.Training (когда и какой —
+-- Shared/TrainSound); при открытом окне молчит. Звуки набора загружены при входе. Только Studio: атрибут игрока
+-- DevTrainSound = "A" | "B" | "C" — другой набор на пробу.
+-- Зависит от Config/GameConfig, Config/UITokens, Shared/TrainSound, UI/OpenWindow, Util/Joints, Util/SoundBus.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = Shared:WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local UITokens = require(Config:WaitForChild("UITokens"))
+local TrainSound = require(Shared:WaitForChild("TrainSound"))
 
-local Joints = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("Joints"))
+local Client = script.Parent.Parent
+local Joints = require(Client:WaitForChild("Util"):WaitForChild("Joints"))
+local OpenWindow = require(Client:WaitForChild("UI"):WaitForChild("OpenWindow"))
+local SoundBus = require(Client:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 local T = UITokens.Training
+local Sounds = GameConfig.Sounds
+local DEV = RunService:IsStudio() and GameConfig.DevMode
+local localPlayer = Players.LocalPlayer
 
 type Joint = { joint: Joints.Joint, angle: (k: number) -> number }
 type Rig = { character: Model, root: BasePart, joints: { Joint }, weight: number }
@@ -28,6 +40,8 @@ local TrainingController = {}
 
 local rigs: { [Player]: Rig } = {}
 local NONE = CFrame.new() -- без смещения
+local bank: { [string]: Sound } = {} -- звуки подхода: по одному Sound на номер
+local reps = TrainSound.New() -- счёт своих подходов
 
 local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
@@ -103,9 +117,46 @@ local function restore(rig: Rig)
 	end
 end
 
+-- Звуки подхода — заранее: новый Sound при первом Play опаздывает, пока грузится. В Studio — все наборы (проба).
+local function loadSounds()
+	local list = {}
+	for name, ids in Sounds.Training.Sets do
+		if DEV or name == Sounds.Training.Set then
+			for _, id in ids do
+				local s = SoundBus.New(id, Sounds.TrainingVolume.Rep)
+				s.Name = "Train" .. name
+				bank[id] = s
+				table.insert(list, s)
+			end
+		end
+	end
+	ContentProvider:PreloadAsync(list)
+end
+
+-- Подход: звук из набора. Не загрузился — тишина (поздний звук разошёлся бы с рукой).
+local function playRep()
+	if OpenWindow.Get() then
+		return
+	end
+	local trial = if DEV then localPlayer:GetAttribute("DevTrainSound") else nil
+	local ids = (if trial then Sounds.Training.Sets[trial] else nil) or Sounds.Training.Sets[Sounds.Training.Set]
+	local index, share, speed = TrainSound.Pick(reps, #ids, math.random)
+	local s = bank[ids[index]]
+	if s and s.IsLoaded then
+		s.Volume = Sounds.TrainingVolume.Rep * share
+		s.PlaybackSpeed = speed
+		s.TimePosition = 0
+		s:Play()
+	end
+end
+
 local function step(dt: number)
 	local period = GameConfig.Gym.TickSeconds
-	local phase = (workspace:GetServerTimeNow() % period) / period
+	local now = workspace:GetServerTimeNow()
+	if TrainSound.Step(reps, now, period, localPlayer:GetAttribute("Training") == true) then
+		playRep()
+	end
+	local phase = (now % period) / period
 	local curl = TrainingController.Curl(phase)
 	local blend = math.min(1, dt / T.Blend)
 	for _, player in Players:GetPlayers() do
@@ -140,6 +191,7 @@ local function step(dt: number)
 end
 
 function TrainingController.Init()
+	task.spawn(loadSounds)
 	RunService.RenderStepped:Connect(step)
 	Players.PlayerRemoving:Connect(function(player)
 		local rig = rigs[player]

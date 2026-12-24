@@ -1,7 +1,7 @@
--- Настройки игрока (D80): «Меньше вспышек» и «Меньше тряски» из окна «Настройки». Клиент просит поставить одну
--- настройку (Remotes SettingsAction: ключ, значение); сервер проверяет частоту (GameConfig.RateLimits.Settings), ключ
--- (только из ProfileTemplate.Settings) и тип значения (boolean), пишет профиль (DataService.SetSetting) и отвечает
--- атрибутами игрока LessFlashes / LessShake — по ним клиент включает CaptureGrade.SetComfort. При входе
+-- Настройки игрока (D80): переключатели окна «Настройки» — Music, Sounds, LessFlashes, LessShake. Клиент просит
+-- поставить одну настройку (Remotes SettingsAction: ключ, значение); сервер проверяет частоту
+-- (GameConfig.RateLimits.Settings), ключ (только из ProfileTemplate.Settings) и тип значения (boolean), пишет профиль (DataService.SetSetting) и отвечает
+-- атрибутами игрока с теми же именами — по ним клиент включает музыку, звуки и CaptureGrade.SetComfort. При входе
 -- (PlayerSession.Join) атрибуты ставит Sync из профиля.
 -- Зависит от DataService, Config/ProfileTemplate, GameConfig, Remotes, Util/RateLimiter, Util/Log.
 

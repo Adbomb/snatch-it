@@ -5,7 +5,7 @@
 -- земли» клипа бега, без клипа — Steps в секунду) — тихий «тук» и короткий провал камеры, поверх — медленный крен;
 -- края экрана темнеют кольцами (ступенями), вход — через чёрное (SetFade). Ничего не шлёт серверу и не трогает
 -- игровую камеру — CFrame отдаёт вызывающему (сцена поимки, сцена записей DevStageController).
--- Зависит от Config/Throw, Config/GameConfig, Config/UITokens, Shared/BossClips.
+-- Зависит от Config/Throw, Config/GameConfig, Config/UITokens, Shared/BossClips, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +17,7 @@ local BossClips = require(Shared:WaitForChild("BossClips"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Throw = require(Config:WaitForChild("Throw"))
 local UITokens = require(Config:WaitForChild("UITokens"))
+local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 local E = Throw.Show.Scene.Eyes
 local SOUNDS = GameConfig.Sounds.Capture :: any
@@ -165,6 +166,7 @@ function CapturePov.Begin(model: Model, rig: any?, stepsOnly: boolean?): Pov
 			s.PlaybackSpeed = SOUNDS.StepSpeed or 1
 			s.PlaybackRegionsEnabled = true
 			s.PlaybackRegion = NumberRange.new(region[1], region[2])
+			s.SoundGroup = SoundBus.Group()
 			s.Parent = SoundService
 			table.insert(taps, s)
 		end

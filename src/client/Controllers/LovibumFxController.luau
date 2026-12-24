@@ -8,7 +8,7 @@
 -- исход подставляется из CatchEffect. Время — общее время сервера (release, arrival): у всех одинаково, опоздавший
 -- видит середину. Свет — один PointLight и только на время полёта и захвата (слабые телефоны). Звуки —
 -- GameConfig.Sounds.Lovibum (пока пусто). Модели — World/LovibumModel (Part-версия).
--- Зависит от Remotes, Config/GameConfig, Config/Items, Config/LovibumRigs.
+-- Зависит от Remotes, Config/GameConfig, Config/Items, Config/LovibumRigs, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +21,7 @@ local Items = require(Config:WaitForChild("Items"))
 local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local LovibumModel = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("LovibumModel"))
+local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
 
 local G = GameConfig.Catch.Game
 local SOUNDS = GameConfig.Sounds.Lovibum
@@ -66,6 +67,7 @@ local function play(name: string, at: Vector3)
 	holder.Parent = folder
 	local sound = Instance.new("Sound")
 	sound.SoundId = id
+	sound.SoundGroup = SoundBus.Group()
 	sound.Parent = holder
 	sound:Play()
 	task.delay(4, function()

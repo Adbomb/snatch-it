@@ -57,8 +57,8 @@ Remotes.Names = {
 	-- "Fight" | "Win" | "Day" | "Night" | "Fill" | "Raid" | "Tutorial" | "Exit"); сервер слушает только в подтверждённом
 	-- DEV-месте и только владельца
 	OwnerTest = "OwnerTest",
-	-- D80, настройки игрока: клиент → сервер: (ключ "LessFlashes" | "LessShake", значение boolean) — «поставь так»;
-	-- сервер (Services/SettingsService) пишет профиль и отвечает атрибутами игрока LessFlashes / LessShake.
+	-- D80, настройки игрока: клиент → сервер: (ключ ProfileTemplate.Settings, значение boolean) — «поставь так»;
+	-- сервер (Services/SettingsService) пишет профиль и отвечает атрибутом игрока с тем же именем.
 	SettingsAction = "SettingsAction",
 }
 

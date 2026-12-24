@@ -80,6 +80,7 @@ local D79 = {
 	arriveSign = 1, -- сторона вида сбоку: 1 — к бросающему (+Z), −1 — другая (D80)
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
+	SoundBus = require(Client:WaitForChild("Util"):WaitForChild("SoundBus")), -- группа всех звуков: «Показ» — внутри
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
 	edge = nil :: Instance?, -- полоса броска (D102: панель у пушки — рядом с полосой)
@@ -207,7 +208,7 @@ local function showGroup(name: string): SoundGroup
 		comp.Attack = MIX.Attack
 		comp.Release = MIX.Release
 		comp.Parent = g
-		g.Parent = SoundService
+		g.Parent = D79.SoundBus.Group() -- выключатель «Sounds»: громкость вложенных групп умножается на общую
 		groups[name] = g
 	end
 	return g

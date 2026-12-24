@@ -28,7 +28,7 @@ return {
 	-- авто-продажи { below = доход/с } или пусто (DataService.Throw проверяет запись). Записи items — с зоной поимки zone (доход, D122) и
 	-- редкостью особи rarity (D100; пусто — редкость вида).
 	throw = { record = 0, bosses = {}, bossZone = {}, bossMeter = {}, lovibums = {} },
-	-- Настройки игрока (D80): «Меньше вспышек» и «Меньше тряски» — по умолчанию выкл. Ключи этой таблицы — весь список
+	-- Настройки игрока (D80): музыка и звуки — вкл., «Меньше вспышек» и «Меньше тряски» — выкл. Ключи этой таблицы — весь список
 	-- настроек, которые клиент может менять (Services/SettingsService, DataService.SetSetting); значения — только boolean.
-	Settings = { Music = true, LessFlashes = false, LessShake = false },
+	Settings = { Music = true, Sounds = true, LessFlashes = false, LessShake = false },
 }
