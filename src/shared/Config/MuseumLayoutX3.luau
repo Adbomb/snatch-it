@@ -205,11 +205,11 @@ MuseumLayoutX3.BalconyLevel = B.BalconyLevel
 MuseumLayoutX3.ChandelierScale = B.ChandelierScale * K
 MuseumLayoutX3.Chandeliers = points(B.Chandeliers)
 MuseumLayoutX3.Lights = {
-	Chandelier = { range = 60, brightness = 0.41 },
+	Chandelier = { range = 60, brightness = 0.35 },
 	Lantern = { range = 24, brightness = 0.31, y = 7.8 },
 	Spot = { range = 72, brightness = 0.45, angle = 36 },
 	Vault = B.Lights.Vault, -- хранилище прежнего размера
-	Lamp = { y = 27.9, range = 42, angle = 55, brightness = 0.4 },
+	Lamp = { y = 27.9, range = 42, angle = 55, brightness = 0.3 },
 }
 -- Тёплые потолки и арки (владелец 2026-12-24): перекрытия и меш арок; полы, стены, колонны и площадки крыши прежние.
 MuseumLayoutX3.Colors = {
