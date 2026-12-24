@@ -798,7 +798,9 @@ local function resolve(session: Session, position: number)
 		DataService.AddCoins(player, price)
 	end
 	if boss then
-		BossService.Preview(biome) -- модель босса для сцены поимки у клиента (BossPreviews)
+		-- модель босса для сцены поимки у клиента (BossPreviews): собрана при старте (Init); здесь — запас, без ожидания:
+		-- между записью профиля и реестром нет yield
+		task.spawn(BossService.Preview, biome)
 		throw.bosses[key] = (throw.bosses[key] or 0) + 1
 		throw.bossZone[key] = math.max(oldZone or zone, zone) -- доход босса — от лучшей зоны (D122)
 		-- на крышу сам встаёт босс с большим доходом (D122)
@@ -1127,6 +1129,12 @@ function ThrowService.Init()
 	folder.Name = "ThrowItems"
 	folder.Parent = workspace
 	itemsFolder = folder
+	-- копии боссов трассы — заранее: сборка ждёт меши из сети
+	task.spawn(function()
+		for biome = 1, ThrowRules.Biome(#GameConfig.Zones) do
+			BossService.Preview(biome)
+		end
+	end)
 	game:GetService("RunService").Heartbeat:Connect(stepCannons)
 	Remotes.Get(Remotes.Names.ThrowAction).OnServerEvent:Connect(onAction)
 	Players.PlayerRemoving:Connect(ThrowService.OnPlayerRemoving)

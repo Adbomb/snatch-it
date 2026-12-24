@@ -39,7 +39,8 @@ function MuseumSpace.InsideLocal(at: Vector3): boolean
 end
 
 -- Точка (в осях участка) на крыше музея: над площадками крыльев и босса, не над открытым двором. Крыша — часть музея
--- только для кражи в Судную ночь (D112): защита и остальное считают по InsideLocal.
+-- только для кражи в Судную ночь (D112) и для удара хозяина в своём музее (D124, PvpService); защита и остальное
+-- считают по InsideLocal.
 function MuseumSpace.OnRoofLocal(at: Vector3): boolean
 	local floor = R.Top - Layout.Size.Floor
 	if at.Y < floor or at.Y > floor + ZONE.Above then

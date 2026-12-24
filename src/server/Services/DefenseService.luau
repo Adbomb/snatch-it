@@ -5,7 +5,8 @@
 -- одному. В Судную ночь раз в GameConfig.Defense.Tick сервер проверяет чужих (воров) у устройств: дверь не пускает в
 -- музей (зал и галереи) без взлома, ловушка — урон и замедление (вариант в конфиге), капкан — 10 с обездвижен
 -- (одноразовый), лазер — урон и тревога владельцу, робот — бьёт воров в радиусе, если видит их (стены здания
--- закрывают) и вор ниже Robot.Top, его можно сломать ударами. Лазер, ловушка и капкан смотрят путь вора за такт с
+-- закрывают) и вор ниже Robot.Top, ломается за Robot.Hits ударов любого вора (D124). Урон всех устройств — доля
+-- наибольшего HP вора. Лазер, ловушка и капкан смотрят путь вора за такт с
 -- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание 5 с, уроном не прерывается,
 -- подсказка — у точки Door.Hack, устройство расходуется, дверь открыта для всех до конца ночи; нет устройства взлома
 -- нужного уровня или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
@@ -55,7 +56,7 @@ type Device = {
 	spot: any, -- имя фиксированного места или Vector3 (оси участка)
 	model: Model,
 	at: Vector3, -- центр в осях участка
-	hp: number?, -- робот
+	hp: number?, -- робот: сколько ударов ещё выдержит
 	lastAttack: number?,
 	broken: boolean?, -- робот сломан / капкан сработал
 }
@@ -261,7 +262,7 @@ local function robotBar(device: Device)
 		gui = g
 	end
 	local fill = (gui :: BillboardGui):FindFirstChild("Barre", true) :: Frame
-	fill.Size = UDim2.fromScale(math.clamp((device.hp or 0) / cfg.Robot.HP, 0, 1), 1)
+	fill.Size = UDim2.fromScale(math.clamp((device.hp or 0) / cfg.Robot.Hits, 0, 1), 1)
 end
 
 -- Модель устройства в музее. Возвращает центр в осях участка и модель.
@@ -491,7 +492,7 @@ local function install(player: any, kind: any, spot: any)
 	end
 	local device: Device = { kind = kind, level = level, spot = spot, model = model, at = center }
 	if kind == "Robot" then
-		device.hp = cfg.Robot.HP
+		device.hp = cfg.Robot.Hits
 		robotBar(device)
 	elseif kind == "Door" then
 		addDoorPrompt(device, player, plot)
@@ -655,7 +656,7 @@ local function tick()
 					if trap and inside and DefenseRules.ZoneHit(trap.at, cfg.Trap.Radius, cfg.TrapHeight, from, at) then
 						if ready(m, "Trap:" .. id, cfg.Trap.Cooldown) then
 							glow(trap, "active", 1)
-							PvpService.DamagePlayer(thief, PvpService.MaxHP(thief) * cfg.Trap.Damage, push)
+							PvpService.DamagePlayer(thief, cfg.Trap.Damage, push)
 							if cfg.Trap.Effect == "Slow" then
 								PvpService.Slow(thief, cfg.Trap.Slow, cfg.Trap.SlowSeconds)
 							elseif cfg.Trap.Effect == "Stun" then
@@ -689,7 +690,7 @@ local function tick()
 							and ready(m, "Laser:" .. id, cfg.Laser.Cooldown)
 						then
 							glow(laser, "active", 1)
-							PvpService.DamagePlayer(thief, PvpService.MaxHP(thief) * cfg.Laser.Damage, push)
+							PvpService.DamagePlayer(thief, cfg.Laser.Damage, push)
 							Notify.Send(owner, Loc.Msg("Defense.LaserAlarm", thief.Name), "Stop")
 						end
 					end
@@ -802,7 +803,7 @@ function DefenseService.Init()
 			endNight()
 		end
 	end)
-	-- Робот — цель для ударов воров (D37: вор может его уничтожить до конца ночи).
+	-- Робот — цель для ударов воров (D37: вор может его уничтожить до конца ночи); каждый удар — один, сила не важна.
 	PvpService.AddTargetProvider(function(attacker)
 		local list = {}
 		for _, plot in PlotService.GetPlots() do
@@ -812,8 +813,8 @@ function DefenseService.Init()
 			if robot and owner ~= attacker and not robot.broken then
 				table.insert(list, {
 					position = robot.model:GetPivot().Position + Vector3.new(0, cfg.RobotAim, 0),
-					onHit = function(damage: number)
-						robot.hp = (robot.hp or 0) - damage
+					onHit = function()
+						robot.hp = (robot.hp or 0) - 1
 						robotBar(robot)
 						if robot.hp <= 0 then
 							robot.broken = true

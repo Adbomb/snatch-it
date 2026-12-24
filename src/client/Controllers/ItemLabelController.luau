@@ -230,6 +230,7 @@ local function hudZones(): { LabelLayout.Rect }
 			{ "Announce", "Announce" },
 			{ "Tutoriel", "Panneau" },
 			{ "Tutoriel", "Carte" },
+			{ "GoalHud", "Panel" }, -- строка цели (D121)
 		}
 	do
 		local screen = playerGui:FindFirstChild(pair[1])

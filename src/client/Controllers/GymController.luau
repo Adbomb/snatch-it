@@ -1,6 +1,7 @@
 -- Качалка на клиенте (D34, D35): табличка «Улучшение» во дворе каждого музея — SurfaceGui в PlayerGui на обеих сторонах табло
--- участка, текст каждому свой: владельцу — «Уровень N > Уровень N+1» и кнопка с ценой,
--- гостю — «Гантель игрока <имя>: уровень N»; у свободного участка таблички нет (D104: доску прячет PlotService, надпись — здесь). При качании над головой
+-- участка, текст каждому свой: владельцу — «Уровень N > Уровень N+1», «Museum bonus +N %» (прибавка экспонатов к силе,
+-- атрибут игрока MuseumBonus от GymService; 0 — строки нет) и кнопка с ценой, гостю — «Гантель игрока <имя>: уровень N»;
+-- у свободного участка таблички нет (D104: доску прячет PlotService, надпись — здесь). При качании над головой
 -- всплывает «+N». Слева внизу — статистика (вид — по референсу владельца 2026-11-17): цветная 2D-наклейка и число
 -- жирным курсивом с чёрной обводкой, без рамок — сила (белая) и монеты (зелёные); иконки — UI/HudIcons; доход в
 -- секунду — в списке игроков Roblox (IncomeService). Только показывает и
@@ -26,7 +27,7 @@ local StudUI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 
 local player = Players.LocalPlayer
 local Dumbbell = GameConfig.Progression.Dumbbell
-local MAX_LEVEL = #Dumbbell.Power
+local MAX_LEVEL = Dumbbell.MaxLevel
 local SIGN = UITokens.GymSign
 local BICEPS = "💪" -- всплывающая прибавка силы над головой
 local GAIN = UITokens.GymGain
@@ -36,6 +37,7 @@ type Sign = {
 	gui: SurfaceGui,
 	title: TextLabel,
 	line: TextLabel,
+	bonus: TextLabel,
 	buy: UIKit.ButtonHandle,
 }
 
@@ -48,7 +50,12 @@ local function refresh(sign: Sign)
 	local owner = plot:GetAttribute("OwnerUserId")
 	local level = plot:GetAttribute("DumbbellLevel") or 0
 	local mine = owner == player.UserId
+	local bonus = player:GetAttribute("MuseumBonus") or 0
 	sign.buy.Instance.Visible = false
+	sign.bonus.Visible = mine and bonus > 0
+	if sign.bonus.Visible then
+		Loc.Set(sign.bonus, Loc.Msg("Gym.MuseumBonus", bonus))
+	end
 	sign.line.TextColor3 = UITokens.Colors.TextOnColor
 	sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
 	if not owner or owner == 0 or level == 0 then
@@ -85,29 +92,29 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	local rows = SIGN.Rows
+	local function text(row: { number }, textSize: number, color: Color3?): TextLabel
+		return UIKit.Text({
+			text = "",
+			textSize = textSize,
+			color = color,
+			size = UDim2.fromScale(SIGN.Width, row[2]),
+			position = UDim2.fromScale((1 - SIGN.Width) / 2, row[1]),
+			parent = gui,
+		})
+	end
 	local sign: Sign = {
 		plot = plot,
 		gui = gui,
-		title = UIKit.Text({
-			text = "",
-			textSize = SIGN.TitleSize,
-			size = UDim2.fromScale(0.94, 0.3),
-			position = UDim2.fromScale(0.03, 0.04),
-			parent = gui,
-		}),
-		line = UIKit.Text({
-			text = "",
-			textSize = SIGN.LineSize,
-			size = UDim2.fromScale(0.94, 0.22),
-			position = UDim2.fromScale(0.03, 0.36),
-			parent = gui,
-		}),
+		title = text(rows.Title, SIGN.TitleSize),
+		line = text(rows.Line, SIGN.LineSize),
+		bonus = text(rows.Bonus, SIGN.BonusSize, SIGN.Bonus),
 		buy = UIKit.Button({
 			kind = "Go",
 			text = "",
 			textSize = SIGN.ButtonSize,
-			size = UDim2.fromScale(0.52, 0.3),
-			position = UDim2.fromScale(0.24, 0.64),
+			size = UDim2.fromScale(SIGN.ButtonWidth, rows.Button[2]),
+			position = UDim2.fromScale((1 - SIGN.ButtonWidth) / 2, rows.Button[1]),
 			parent = gui,
 		}),
 	}
@@ -277,6 +284,7 @@ function GymController.Init()
 	buildHud()
 	Remotes.Get(Remotes.Names.GymGain).OnClientEvent:Connect(showGain)
 	player:GetAttributeChangedSignal("Coins"):Connect(refreshAll)
+	player:GetAttributeChangedSignal("MuseumBonus"):Connect(refreshAll)
 	task.spawn(function()
 		local plots = workspace:WaitForChild("World"):WaitForChild("Plots")
 		plots.ChildAdded:Connect(function(plot)

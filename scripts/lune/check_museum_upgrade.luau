@@ -1,8 +1,8 @@
 --!nocheck
--- Проверка улучшения музея без Roblox Studio (D56; Shared/MuseumRules, Shared/GameTime.UpgradeLock): уровни 1…10,
--- места max(6, 2 × уровень) ≤ 20, цены уровней 2…10, коды отказа (последний уровень, запрет по фазе, монеты), «только
--- следующий уровень», запрет покупки в подготовку, Судную ночь и 10 с после неё — на всём круге с шагом 0.5 с.
--- Сам обработчик покупки (сервер, профиль, мир) проверяют серверные тесты в Studio («D56 музей»).
+-- Проверка улучшения музея без Roblox Studio (D56, числа — D122; Shared/MuseumRules, Shared/GameTime.UpgradeLock):
+-- уровни 1…10, места по таблице (больше на каждом уровне), цены уровней 2…10, коды отказа (последний уровень, запрет по
+-- фазе, монеты), «только следующий уровень», запрет покупки в подготовку, Судную ночь и 10 с после неё — на всём круге
+-- с шагом 0.5 с. Сам обработчик покупки (сервер, профиль, мир) проверяют серверные тесты в Studio («D56 музей»).
 -- Запуск из корня репозитория: lune run scripts/lune/check_museum_upgrade.luau. Ошибка — код возврата 1.
 
 local process = require("@lune/process")
@@ -52,20 +52,21 @@ do
 			and MuseumRules.Level(GameConfig, 99) == 10,
 		"испорченный уровень из профиля приводится к 1…10"
 	)
-	local want = { 6, 6, 6, 8, 10, 12, 14, 16, 18, 20 }
-	local slotsOk = true
+	local want = { 6, 7, 8, 9, 10, 12, 14, 16, 18, 20 }
+	local slotsOk, moreOk = true, true
 	for level, slots in want do
-		slotsOk = slotsOk
-			and MuseumRules.Slots(GameConfig, level) == slots
-			and slots == math.min(20, math.max(6, 2 * level))
+		slotsOk = slotsOk and MuseumRules.Slots(GameConfig, level) == slots
+		moreOk = moreOk
+			and (level == 1 or MuseumRules.Slots(GameConfig, level) > MuseumRules.Slots(GameConfig, level - 1))
 	end
-	check(slotsOk, "мест 6, 6, 6, 8, 10, 12, 14, 16, 18, 20 — max(6, 2 × уровень), не больше 20")
+	check(slotsOk, "мест 6, 7, 8, 9, 10, 12, 14, 16, 18, 20")
+	check(moreOk, "каждое улучшение музея добавляет места")
 	check(GameConfig.Museum.MaxSlots == 20, "всего постаментов на участке — 20")
 end
 
 print("Цены:")
 do
-	local approved = { 10e3, 100e3, 610e3, 94e6, 680e6, 3.7e9, 46e9, 630e9, 3.2e12 }
+	local approved = { 40e3, 300e3, 1.5e6, 8e6, 30e6, 100e6, 250e6, 600e6, 1.5e9 }
 	local priceOk, total = #prices == 9, 0
 	for level = 1, 9 do
 		priceOk = priceOk
@@ -75,9 +76,9 @@ do
 	end
 	check(
 		priceOk,
-		"цена уровня N + 1 — утверждённая: 10K, 100K, 610K, 94M, 680M, 3.7B, 46B, 630B, 3.2T"
+		"цена уровня N + 1 — утверждённая: 40K, 300K, 1.5M, 8M, 30M, 100M, 250M, 600M, 1.5B"
 	)
-	check(total == 3880474720000, ("все уровни 2…10 стоят вместе %d"):format(total))
+	check(total == 2489840000, ("все уровни 2…10 стоят вместе %d"):format(total))
 	check(MuseumRules.Price(GameConfig, 10) == nil, "после уровня 10 цены нет")
 	check(
 		MuseumRules.Price(GameConfig, 0) == nil

@@ -117,7 +117,6 @@ Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно постави
 ,Museum Defense,,,Защита музея
 ,Defense,,,Защита
 ,Break-in,,,Взлом
-,Soon,,,Скоро
 Gym.DumbbellOf,{1}'s Dumbbell,,,Гантель игрока {1}
 Gym.LevelName,Level {1}: {2},,,Уровень {1}: {2}
 ,Upgrade,,,Улучшить
@@ -150,9 +149,7 @@ Inventory.PlaceWhere,Place “{1}” where?,,,Куда поставить «{1}�
 ,By income,,,По доходу
 ,By rarity,,,По редкости
 ,All,,,Все
-Inventory.LevelDash,Level {1} — {2},,,Уровень {1} — {2}
 ,Catchabooms are sold in the Shop — it opens after the tutorial,,,Ловибумы продаются в «Магазине» — он откроется после обучения
-,No Catchabooms yet — buy some in the Shop,,,Ловибумов нет: купите их в «Магазине»
 Inventory.WhatGoesHere,{1}: what goes here?,,,{1}: что поставить?
 ,Inventory,,,Инвентарь
 ,Empty for now — catch a monster with the cannon!,,,Пока пусто: поймайте монстра из пушки!
@@ -189,20 +186,9 @@ Upgrade.UpToDevices,up to {1} devices,,,до {1} устройств
 ,Soft glow instead of flashes when you catch,,,Вспышки при поимке — мягкой подсветкой
 ,Less shaking,,,Меньше тряски
 ,The camera barely shakes when you catch,,,Камера при поимке почти не трясётся
-Shop.LegendaryX,Legendary odds ×{1},,,шанс легендарного ×{1}
-,normal odds,,,обычные шансы
-,Best,,,Лучший
-,Best for you,,,Лучший для тебя
 ,Catchaboom Shop,,,Магазин Ловибумов
 ,Free,,,Бесплатно
-,Price: soon,,,Цена: скоро
-Shop.PriceFor,Price: {1} for ×{2},,,Цена: {1} за ×{2}
-,draft prices,,,предв. цены
-,draft prices (Studio),,,предварительные цены (Studio)
-,soon,,,скоро
-,Catchabooms of this level — soon,,,Ловибумы этого уровня — скоро
 ,Shop,,,Магазин
-Throw.RangeBonus,+{1}% range,,,+{1} % к дальности
 Throw.PerSecShort,+{1}/s,,,+{1}/с
 ,Sold,,,Продано
 ,Got it,,,Уже есть
@@ -221,7 +207,6 @@ Tutorial.StepOf,Tutorial · step {1} of {2},,,Обучение · шаг {1} и�
 ,Great! Your exhibit is in place — now wait for your first coins…,,,Отлично! Экспонат на месте — ждём первый доход…
 ,Tap to fire! Jump to exit,,,Жми — выстрел! Прыжок — выйти
 ,Click to fire! Jump to exit,,,Щёлкни — выстрел! Прыжок — выйти
-,Luck,,,Удача
 ,Lucky!,,,Удача!
 ,Perfect!,,,Идеально!
 Throw.OneOf,1 of {1},,,1 из {1}
@@ -256,7 +241,6 @@ Catch.BossBusy,The boss is busy: {1} is catching,,,Босс занят: лови
 Catch.OnAlert,This boss's creatures are on alert: {1} s left,,,Существа этого босса насторожены: ещё {1} с
 ,You're in a fight,,,Вы в бою
 ,You're knocked out,,,Вы в нокауте
-Catch.NeedLevel,You need a level {1} Catchaboom — buy one in the Shop,,,Нужен Ловибум уровня {1} — купите в «Магазине»
 ,Someone is already catching this creature,,,Это существо уже ловят
 ,Wait,,,Подождите
 ,You're out of Catchabooms of this kind,,,Ловибумы этого вида кончились
@@ -353,16 +337,12 @@ Museum.Moved,Moved to pedestal {1},,,Переставлено на постам�
 Museum.Swapped,Pedestals {1} and {2} swapped exhibits,,,Постаменты {1} и {2} поменялись экспонатами
 Upgrade.NeedCoins,Not enough coins: level {1} costs ${2},,,Не хватает монет: уровень {1} стоит ${2}
 Upgrade.Done,"Museum upgraded: level {1}, {2} spots",,,"Музей улучшен: уровень {1}, мест {2}"
-,🌙 NIGHT,,,🌙 НОЧЬ
-,Zones are closed until dawn,,,Уровни закрыты до рассвета
-,Night: the zones are closed — you're in the Safe Zone,,,Ночь: коридор уровней закрыт — вы в безопасной зоне
-,Night caught you outside the Safe Zone — item lost,,,Ночь застала вас вне безопасной зоны — предмет потерян
 ,No free museum on this server — try another one,,,На сервере нет свободного музея. Зайдите на другой сервер.
 Session.YourPlot,Your museum is plot {1} — look for the sign with your name,,,Ваш музей — участок {1} (ищите табличку со своим именем)
 ,The Shop opens after the tutorial,,,Магазин откроется после обучения
 ,The Shop is closed while you're catching,,,Во время поимки магазин закрыт
 ,Purchase failed,,,Покупка не прошла
-Shop.Bought,Bought: {1} ×{2} — level {3},,,Куплено: {1} ×{2} — уровень {3}
+Shop.Bought,Bought: {1} ×{2},,,Куплено: {1} ×{2}
 Theft.BackOnPedestal,“{1}” is back on pedestal {2},,,«{1}» вернулся на постамент {2}
 ,Snatch failed,,,Кража сорвалась
 ,Too far — get closer to the exhibit,,,Слишком далеко — подойдите к экспонату
@@ -390,7 +370,6 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,exhibit,,,экспонат
 ,The loot went back to its owner,,,Добыча вернулась владельцу
 ,You're still in flight,,,Вы ещё в полёте
-,The launch track is closed at night,,,Ночью трасса закрыта
 ,Finish catching first,,,Сначала закончите поимку
 ,Your hands are full — carry away or sell the monster first,,,Руки заняты — сначала отнесите или продайте монстра
 ,Not now — you can't move,,,Сейчас не выйдет — вы обездвижены
@@ -445,7 +424,6 @@ Theft.RetryIn,Snatch failed — try again in {1} s,,,Кража сорвалас
 ,This exhibit isn't on its pedestal,,,Этого экспоната нет на постаменте
 ,Hands full — a thief carries only one item,,,Руки заняты: вор несёт только один предмет
 ,No such level,,,Нет такого уровня
-,The Zone 1 Boom is free — no need to buy it,,,Бум зоны 1 бесплатный — покупать не нужно
 ,Catchabooms aren't for sale yet,,,Ловибумы пока не продаются
 Catch.MaxOfKind,You can't hold more than {1} of one kind,,,Больше {1} штук одного вида не поместится
 ,Not enough coins,,,Не хватает монет
@@ -515,7 +493,7 @@ Guide.RaidIn,Raid Night in {1} min,,,Судная ночь через {1} мин
 ,Got it!,,,Понятно!
 ,"Train here: fly farther, hit harder!",,,"Качайся: летишь дальше, бьёшь сильнее!"
 ,You're ready! Catch more monsters!,,,Готово! Лови ещё монстров!
-Guide.Night,Night — cannon opens in {1},,,Ночь — пушка откроется через {1}
+Guide.Night,Raid Night — cannon opens in {1},,,Судная ночь — пушка откроется через {1}
 Guide.Locked,Pedestals open in {1},,,Постаменты откроются через {1}
 Newcomer.Save,Save {1} coins for a Steel Door!,,,Накопи {1} монет на стальную дверь!
 Defense.NeedCoins,Need {1},,,Нужно {1}
@@ -534,10 +512,7 @@ Defense.OldCount," · <font color=""#{1}"">older levels: {2}</font>",,," · <fon
 Defense.Counter,"Museum Lv. {1} · devices: <font color=""{2}"">{3}/{4}</font>",,,"Музей ур. {1} · устройств: <font color=""{2}"">{3}/{4}</font>"
 Inventory.StatsCompact,"Items: <font color=""{1}"">{2}</font>  Spots: <font color=""{3}"">{4}/{5}</font>  <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>  Мест: <font color=""{3}"">{4}/{5}</font>  <font color=""#60E87A"">+{6}/сек</font>"
 Inventory.Stats,"Items: <font color=""{1}"">{2}</font>   Pedestals: <font color=""{3}"">{4}/{5}</font>   Income: <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>   Постаменты: <font color=""{3}"">{4}/{5}</font>   Доход: <font color=""#60E87A"">+{6}/сек</font>"
-Shop.FreeForAll,"<font color=""#60E87A"">Free</font> — for everyone, unlimited",,,"<font color=""#60E87A"">Бесплатно</font> — у всех, без счёта"
 Shop.PriceForColored,"Price: <font color=""{1}"">{2}</font> for ×{3}",,,"Цена: <font color=""{1}"">{2}</font> за {3} шт."
-Shop.LevelBossShort,"Level <font color=""{1}"">{2} — {3}</font>: boss “{4}” only",,,"Уровень <font color=""{1}"">{2} — {3}</font>: только босс «{4}»"
-Shop.LevelBossLong,"Level <font color=""{1}"">{2} — {3}</font>: catches only {4}'s creatures",,,"Уровень <font color=""{1}"">{2} — {3}</font>: Ловибумы ловят только существ босса «{4}»"
 Shop.Have,"Have: <font color=""{1}"">{2}</font>",,,"Есть: <font color=""{1}"">{2}</font>"
 Shop.YouHave,"You have: <font color=""#60E87A"">{1}</font>",,,"У вас: <font color=""#60E87A"">{1}</font>"
 Upgrade.SpotsMore,"Spots: {1} <font color=""{2}"">(+{3})</font>",,,"Мест: {1} <font color=""{2}"">(+{3})</font>"
@@ -550,10 +525,6 @@ Upgrade.OpensIn,"<font color=""{1}"">{2}</font> · opens in {3}",,,"<font color=
 Upgrade.Short,"Need <font color=""{1}"">{2}</font> more · you have {3}",,,"Не хватает <font color=""{1}"">{2}</font> · у вас {3}"
 Upgrade.Enough,"You have: <font color=""{1}"">{2}</font> — enough",,,"У вас: <font color=""{1}"">{2}</font> — хватает"
 Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
-,Junkyard I,,,Свалка I
-,Junkyard II,,,Свалка II
-,Junkyard III,,,Свалка III
-,Junkyard IV,,,Свалка IV
 ,Desert I,,,Пустыня I
 ,Desert II,,,Пустыня II
 ,Desert III,,,Пустыня III
@@ -582,3 +553,52 @@ Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
 ,Castle II,,,Замок II
 ,Castle III,,,Замок III
 ,Castle IV,,,Замок IV
+,The launch track is closed on Raid Night,,,В Судную ночь трасса закрыта
+,Raid Night: the zones are closed — you're in the Safe Zone,,,Судная ночь: трасса закрыта — вы в безопасной зоне
+,Raid Night caught you outside the Safe Zone — item lost,,,Судная ночь застала вас вне безопасной зоны — монстр потерян
+,Zones are closed until Raid Night ends,,,Трасса закрыта до конца Судной ночи
+,🌙 RAID NIGHT,,,🌙 СУДНАЯ НОЧЬ
+,Price changed,,,Цена изменилась
+,Boom is free — no need to buy it,,,Бум бесплатный — покупать не нужно
+Throw.NoneLeft,No {1} left — using Boom,,,{1} кончились — заряжен Бум
+Goal.Fill,Fill your museum: {1}/{2},,,Заполни музей: {1}/{2}
+Goal.Museum.One,Upgrade your museum: +{1} spot,,,Улучши музей: +{1} место
+Goal.Museum.Few,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} места
+Goal.Museum.Many,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} мест
+,Upgrade your dumbbell!,,,Улучши гантель!
+Goal.Train,Train: {1} m → {2} at {3} m,,,Качайся: {1} м → {2} на {3} м
+Goal.End,Train: {1} m → End of the map at {2} m,,,Качайся: {1} м → конец карты на {2} м
+,Extra metres = more luck,,,Лишние метры = больше удачи
+,Green Forest,,,Зелёный лес
+,Sakura,,,Сакура
+,Mushroom Night,,,Ночные грибы
+,Candy Canyon,,,Конфетный каньон
+,Beach,,,Пляж
+,Sunflowers,,,Подсолнухи
+,Crystal Night,,,Кристальная ночь
+,Autumn,,,Осень
+,Dark Moss,,,Тёмный мох
+,Coral Reef,,,Коралловый риф
+,Crystal Deep,,,Кристальная глубина
+Throw.Power,Power {1} m,,,Сила {1} м
+Throw.Record,Record {1} m,,,Рекорд {1} м
+Throw.Metres,{1} m,,,{1} м
+Throw.Wind,Wind {1} m,,,Ветер {1} м
+Throw.Luck,Luck ×{1},,,Удача ×{1}
+Throw.SumPower,Power {1},,,Сила {1}
+Throw.SumShot,Shot {1},,,Выстрел {1}
+Throw.SumTurbo,Turbo {1},,,Турбо {1}
+Throw.SumWind,Wind {1},,,Ветер {1}
+,NEW RECORD!,,,НОВЫЙ РЕКОРД!
+Shop.AddMetres,+{1} m,,,+{1} м
+,"Rolls twice, keeps the rarer one",,,"Две попытки, остаётся лучший"
+,"Boom — free, always",,,"Бум — бесплатно, всегда"
+,Odds,,,Шансы
+,Back,,,Назад
+,Odds in the middle of a zone,,,Шансы в середине зоны
+,"Boom, Turbo",,,"Бум, Турбо"
+,Zones,,,Зоны
+Zone.Number,Zone {1},,,Зона {1}
+Inventory.Zones,Zones {1}–{2},,,Зоны {1}–{2}
+,No Turbo or Mega yet — buy some in the Shop,,,Турбо и Меги пока нет — купите их в «Магазине»
+Gym.MuseumBonus,Museum bonus +{1} %,,,Бонус музея +{1} %

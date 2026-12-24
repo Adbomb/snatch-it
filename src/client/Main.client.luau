@@ -51,6 +51,7 @@ require(Controllers:WaitForChild("DevStageController")).Init() -- записи �
 require(Controllers:WaitForChild("ThrowFlightController")).Init() -- D75: чужие полёты (Ловибум, след, ник)
 require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обучение новичка
 require(Controllers:WaitForChild("RaidHintController")).Init() -- D119: первая Судная ночь новичка, линия вора
+require(Controllers:WaitForChild("GoalController")).Init() -- D123: строка цели после обучения
 require(Controllers:WaitForChild("OwnerTestController")).Init() -- кнопка «Тест» владельца (только DEV-место)
 require(Controllers:WaitForChild("MuseumVisualController")).Init()
 require(Controllers:WaitForChild("FarWallController")).Init() -- D117: лист в задней стене музея ×3

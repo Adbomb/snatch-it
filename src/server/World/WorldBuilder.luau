@@ -716,7 +716,7 @@ local function buildZone(index: number, parent: Instance)
 		title = zone.name,
 		accent = accent,
 		size = MapLayout.HologramSize * (MapLayout.HologramScale[zone.id] or 1),
-		hideAtNight = true,
+		hideOnRaid = true,
 	}, ground * CFrame.new(0, MapLayout.HologramHeight, -size / 2 + MapLayout.HologramInset), f)
 
 	-- Светящиеся столбики у обрывов на границе с предыдущей зоной (цвет зоны): смена уровня без рамок.

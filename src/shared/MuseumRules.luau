@@ -47,7 +47,7 @@ function MuseumRules.Level(config: any, value: any): number
 	return math.clamp(math.floor(value), 1, MuseumRules.MaxLevel(config))
 end
 
--- Сколько мест открыто на уровне level: max(6, 2 × уровень), не больше 20 (GameConfig.Museum.SlotsByLevel).
+-- Сколько мест открыто на уровне level: таблица D122 (GameConfig.Museum.SlotsByLevel).
 function MuseumRules.Slots(config: any, level: number): number
 	local slots = config.Museum.SlotsByLevel
 	return slots[MuseumRules.Level(config, level)]

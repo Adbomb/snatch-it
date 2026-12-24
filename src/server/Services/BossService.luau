@@ -378,9 +378,14 @@ end
 -- Копия босса для показа поимки у клиента (D75: босс выпал при броске): та же модель, но без движения, тега и ИИ —
 -- ReplicatedStorage.BossPreviews.Boss<N>, корень закреплён, суставы скелета работают (позы ставит клиент). Строится
 -- один раз на зону: в мире далеко внизу (сборке нужен Workspace), затем переносится. Зон без модели — nil.
+local previewing: { [number]: true } = {} -- копия этой зоны сейчас собирается: второй сборки нет
+
 function BossService.Preview(zone: number): Model?
 	if not RIGS[zone] or not BossModels[zone] then
 		return nil
+	end
+	while previewing[zone] do
+		task.wait()
 	end
 	local folder = ReplicatedStorage:FindFirstChild("BossPreviews")
 	if not folder then
@@ -396,7 +401,9 @@ function BossService.Preview(zone: number): Model?
 	local holder = Instance.new("Folder")
 	holder.Name = "BossPreviewBuild"
 	holder.Parent = workspace
+	previewing[zone] = true
 	local ok, boss = pcall(build, zone, CFrame.new(0, -4000, 0), holder)
+	previewing[zone] = nil
 	if not ok or not boss then
 		holder:Destroy()
 		warn("[BossService] копия босса для показа не собрана:", boss)

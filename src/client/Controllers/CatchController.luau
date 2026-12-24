@@ -133,7 +133,13 @@ local function getControls(): any
 end
 
 local function stock(k: string): number
-	return if state then CatchRules.Stock(lovibums, state.boss, k) else 0
+	return CatchRules.Stock(lovibums, k)
+end
+
+-- Запас на кнопке: «Turbo ×3», у бесплатного Бума (D121) — «Boom ×∞».
+local function countText(k: string): string
+	local n = stock(k)
+	return Loc.Tr(Catch.Names[k]) .. " ×" .. (if n == math.huge then "∞" else tostring(n))
 end
 
 local function creaturePart(): BasePart?
@@ -571,13 +577,13 @@ function CatchController.Render()
 		kindLabel.AutoLocalize = true
 		kindLabel.Text = "practice"
 	else
-		Loc.Raw(kindLabel, ("%s ×%d"):format(Loc.Tr(Catch.Names[kind]), stock(kind))) -- склейка: без автоперевода
+		Loc.Raw(kindLabel, countText(kind)) -- склейка: без автоперевода
 	end
 	-- кончился выбранный вид — кнопка красная, но открывается (выбрать другой)
 	UI.Recolor(kindButton, if state.tutorial or stock(kind) > 0 then "green" else "close")
 	for k, card in choiceCards do
 		local n = stock(k)
-		Loc.Raw(card.count, ("%s ×%d"):format(Loc.Tr(Catch.Names[k]), n))
+		Loc.Raw(card.count, countText(k))
 		UI.Recolor(card.button, if k == kind then "green" elseif n > 0 then "gray" else "close")
 		UI.SetDisabled(card.button, n < 1)
 	end

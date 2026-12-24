@@ -1,10 +1,12 @@
 --!nocheck
--- Проверка поимки «Ловибум» без Roblox Studio (D55): таблица шансов (100 000 бросков на клетку, ±0.5 %), покупка
--- (уровень, вид, количество, монеты, запас, NaN, дроби, переполнение), запас в профиле (Normalize), автомат мини-игры
--- (броски, промах, побег, поимка, конец, учебная), личная пауза только у этого игрока и босса, круг и попадание,
--- движение существ (Shared/CreatureMotion: одно зерно и время — одна поза, не дальше радиуса, на постаменте — без
--- сдвига, уклонение с замахом, одинаковый хэш), бросок (Shared/CatchThrow: камера поимки, жест → точка, не броски,
--- обратная задача, уклонение уводит из кольца). Запуск из корня репозитория: lune run scripts/lune/check_catch.luau.
+-- Проверка магазина Ловибумов (D121, D122) и поимки старого цикла (D55) без Roblox Studio: таблица шансов (100 000
+-- бросков на клетку, ±0.5 %); цена набора по зоне силы, бесплатный Бум, отказы покупки («Price changed», монеты, запас
+-- 9, мусор) — при отказе монеты и Ловибумы целы; запас в профиле (Normalize); автомат мини-игры (броски, промах, побег,
+-- поимка, конец, учебная), личная пауза только у этого игрока и босса, круг и попадание, движение существ
+-- (Shared/CreatureMotion: одно зерно и время — одна поза, не дальше радиуса, на постаменте — без сдвига, уклонение с
+-- замахом, одинаковый хэш), бросок (Shared/CatchThrow: камера поимки, жест → точка, не броски, обратная задача,
+-- уклонение уводит из кольца).
+-- Запуск из корня репозитория: lune run scripts/lune/check_catch.luau.
 
 local process = require("@lune/process")
 
@@ -14,6 +16,7 @@ local Catch = Env.Require("ReplicatedStorage.Shared.Config.Catch")
 local CatchRules = Env.Require("ReplicatedStorage.Shared.CatchRules")
 local CreatureMotion = Env.Require("ReplicatedStorage.Shared.CreatureMotion")
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
+local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
 local Vector3 = Env.roblox.Vector3
 
 local failed, passed = 0, 0
@@ -65,142 +68,205 @@ check(
 )
 
 -- ── Покупка ───────────────────────────────────────────────────────────────────────────────────────────────
-section("покупка")
--- D86: уровень Ловибума = зона трассы (ступень биома D76); в продаже зоны карты 1–12, все цены утверждены: ступени I —
--- цены биомов (D55, D56), II–IV — по D76 (поровну в логарифме до следующего биома, 3 значащие цифры)
-local LEVELS = 12
-local BOOM = { 1000, 1780, 3160, 5620, 10000, 13200, 17300, 22800, 30000, 53300, 94900, 169000 }
-check(Catch.Levels == LEVELS and #GameConfig.Zones == LEVELS, "уровней 12 = зон на карте (D86)")
-check(#Catch.Boom == 40, "цены Бума всех 40 зон (D76)")
-for level, boom in BOOM do
-	local p = Catch.Prices[level]
-	-- D103: Бум зоны 1 бесплатный — в ценах его нет, Boom[1] — основа цен Турбо и Меги зоны 1
-	local boomPrice = if level == 1 then nil else boom
+section("цена набора (D121, D122)")
+-- Набор Турбо по зоне, куда достаёт сила, — из таблицы docs/LOGIC_PLAN.md 3б; Мега — две цены Турбо
+local TURBO = { 5e3, 12e3, 30e3, 80e3, 140e3, 250e3, 500e3, 1e6, 2e6, 3.5e6, 6e6, 10e6 }
+local TOP = #TURBO
+check(
+	#Catch.ZonePrice == TOP and #GameConfig.Zones == TOP,
+	"цена — для каждой из 12 зон карты"
+)
+for zone, turbo in TURBO do
+	check(CatchRules.Price(zone, "Turbo") == turbo, ("набор Турбо, зона %d — %d"):format(zone, turbo))
 	check(
-		p ~= nil and p.Boom == boomPrice and p.Turbo == 2 * boom and p.Mega == 3 * boom,
-		("утверждённая цена зоны %d"):format(level)
+		CatchRules.Price(zone, "Mega") == 2 * turbo,
+		("набор Меги, зона %d — две цены Турбо"):format(zone)
 	)
+	check(CatchRules.Price(zone, "Boom") == nil, ("зона %d: Бум не продаётся"):format(zone))
+	check(zone == 1 or turbo > TURBO[zone - 1], ("зона %d дороже прошлой"):format(zone))
 end
-for biome, boom in { 1000, 10000, 30000, 3e5, 4e6, 20e6, 80e6, 400e6, 2e9, 8e9 } do
-	check(
-		Catch.Boom[(biome - 1) * 4 + 1] == boom,
-		("ступень I биома %d — цена биома (D56)"):format(biome)
-	)
+check(CatchRules.Price(TOP + 1, "Turbo") == TURBO[TOP], "за концом карты — цена зоны 12")
+for _, bad in { 1.5, 0 / 0, math.huge, "1", {} } do
+	check(CatchRules.Price(bad, "Turbo") == nil, "зона не число: " .. tostring(bad))
 end
+check(
+	CatchRules.Price(nil, "Turbo") == nil and CatchRules.Price(1, "Ultra") == nil and CatchRules.Price(1, nil) == nil,
+	"нет зоны или вида — цены нет"
+)
+-- клиент и сервер считают цену одинаково: зона — куда достаёт сила
+local function priceAt(strength, kind)
+	return CatchRules.Price(ThrowRules.ReachZone(strength), kind)
+end
+check(
+	priceAt(0, "Turbo") == 5e3
+		and priceAt(80, "Turbo") == 12e3
+		and priceAt(149e3, "Turbo") == 500e3
+		and priceAt(150e3, "Mega") == 2e6
+		and priceAt(9e6, "Turbo") == 10e6,
+	"сила 0, 80, 149K, 150K, 9M — цены зон 1, 2, 7, 8, 12"
+)
+check(
+	priceAt(25e6, "Turbo") == 10e6 and priceAt(1e15, "Mega") == 20e6,
+	"сила дальше 1200 м — цена зоны 12"
+)
+check(
+	Catch.PerBuy == 3 and Catch.MaxStock == 9,
+	"в наборе 3 Ловибума, запас вида — не больше 9"
+)
 check(
 	Catch.Bonus.Boom == 1 and Catch.Bonus.Turbo == 1.5 and Catch.Bonus.Mega == 2,
-	"бонусы к шансу ×1 / ×1.5 / ×2 не менялись"
+	"бонусы к шансу старого цикла ×1 / ×1.5 / ×2 не менялись"
 )
-local live = CatchRules.Prices(false) -- опубликованная игра
-local studio = CatchRules.Prices(true) -- Studio + DevMode
-local last = 0
-for level = 1, 40 do
-	local boom = Catch.Boom[level]
-	check(boom > last, ("цена растёт с зоной: %d"):format(level))
-	last = boom
+
+section("Бум — бесплатный и бесконечный")
+check(
+	CatchRules.IsFree("Boom") and not CatchRules.IsFree("Turbo") and not CatchRules.IsFree("Mega"),
+	"бесплатный — только Бум"
+)
+check(
+	CatchRules.Has({}, "Boom") and CatchRules.Has(nil, "Boom"),
+	"Бум есть всегда, запас не нужен"
+)
+check(CatchRules.Stock({}, "Boom") == math.huge, "Бум не кончается")
+check(
+	not CatchRules.Has({}, "Turbo") and not CatchRules.Has(nil, "Mega") and CatchRules.Has({ Turbo = 1 }, "Turbo"),
+	"Турбо и Мега — только из запаса"
+)
+check(not CatchRules.Has({ Turbo = 1 }, "Mega"), "запас у каждого вида свой")
+check(CatchRules.CheckBuy(1, "Boom", 1e12, 1e12, {}) == nil, "Бум не купить")
+
+section("покупка: отказы и цена")
+-- zone — считает сервер, seen — цена у клиента; по умолчанию клиент видит цену сервера
+local function buy(zone, kind, coins, lovibums, seen)
+	return CatchRules.CheckBuy(
+		zone,
+		kind,
+		if seen == nil then CatchRules.Price(zone, kind) else seen,
+		if coins == nil then 1e12 else coins,
+		lovibums or {}
+	)
 end
-for level = 1, LEVELS do
-	check(live[level] ~= nil and studio[level] ~= nil, ("в игре продаётся зона %d"):format(level))
-	check(not CatchRules.IsPreliminary(level), ("цена зоны %d утверждена"):format(level))
+for zone, turbo in TURBO do
+	check(
+		buy(zone, "Turbo") == turbo and buy(zone, "Mega") == 2 * turbo,
+		("покупка в зоне %d"):format(zone)
+	)
 end
-check(live[LEVELS + 1] == nil and not CatchRules.IsLevel(LEVELS + 1), "зоны 13+ не продаются")
--- D61: одна покупка — всегда набор из PerBuy = 3 штук, цена набора — прежние числа Prices (списывается один раз)
-local prices = studio
-local function buy(level, kind, coins, lov)
-	return CatchRules.CheckBuy(prices, level, kind, coins or 1e12, lov or {})
+for _, bad in { "Ultra", "", 1, {} } do
+	check(buy(1, bad, nil, nil, 1e12) == nil, "вид " .. tostring(bad))
 end
-check(Catch.PerBuy == 3, "в наборе 3 Ловибума (D61)")
-check(Catch.MaxBuy == nil, "выбора количества больше нет (MaxBuy убран)")
-check(buy(2, "Boom") == 1780, "набор Бум ур. 2 = 1.78K (D76)")
+check(CatchRules.CheckBuy(1, nil, 1e12, 1e12, {}) == nil, "вид не прислан")
+-- сила выросла, пока окно открыто: у сервера цена больше — отказ; меньше увиденной — покупка по цене сервера
+local dear, dearWhy = buy(3, "Turbo", 1e12, {}, TURBO[2])
 check(
-	buy(1, "Turbo") == 2000,
-	"набор Турбо ур. 1 = 2K (основа — прежняя цена Бума 1K)"
-)
--- D103: Бум зоны 1 бесплатный и бесконечный — не продаётся, бросать можно без запаса; остальные — по запасу
-local free, freeReason = buy(1, "Boom")
-check(
-	free == nil and freeReason ~= nil and freeReason:find("is free") ~= nil,
-	"Бум ур. 1 не продаётся (D103)"
-)
-check(CatchRules.IsFree(1, "Boom") and not CatchRules.IsFree(1, "Turbo") and not CatchRules.IsFree(2, "Boom"), "IsFree")
-check(
-	CatchRules.Has({}, 1, "Boom") and CatchRules.Has(nil, 1, "Boom"),
-	"Бум ур. 1 есть без запаса (D103)"
+	dear == nil and dearWhy == "Price changed",
+	"у сервера дороже, чем видит игрок, — «Price changed»"
 )
 check(
-	not CatchRules.Has({}, 1, "Turbo")
-		and not CatchRules.Has({}, 2, "Boom")
-		and CatchRules.Has({ L2 = { Boom = 1 } }, 2, "Boom"),
-	"платные — только из запаса"
+	select(2, buy(3, "Turbo", 1e12, {}, TURBO[3] - 1)) == "Price changed",
+	"дороже на 1 монету — тоже отказ"
 )
-check(buy(5, "Turbo") == 20000, "набор Турбо ур. 5 (Барахолка I) = 20K")
-check(buy(9, "Mega") == 90000, "набор Мега ур. 9 (Подземка I) = 90K")
-for level = 1, LEVELS do
-	for _, kind in Catch.Kinds do
-		check(
-			buy(level, kind) == CatchRules.Price(prices, level, kind), -- Бум ур. 1: nil = nil (не продаётся)
-			("набор ур. %d %s стоит ровно цену из таблицы"):format(level, kind)
-		)
+check(
+	buy(2, "Turbo", 1e12, {}, TURBO[3]) == TURBO[2],
+	"у сервера дешевле — покупка по цене сервера"
+)
+for _, bad in { 0 / 0, math.huge, -math.huge, 5000.5, "5000", {}, false } do
+	check(
+		select(2, buy(1, "Turbo", 1e12, {}, bad)) == "Price changed",
+		"цена клиента не число: " .. tostring(bad)
+	)
+end
+check(select(2, CatchRules.CheckBuy(1, "Turbo", nil, 1e12, {})) == "Price changed", "цена не прислана")
+check(select(2, buy(1, "Turbo", TURBO[1] - 1)) == "Not enough coins", "на 1 монету меньше — нет")
+check(buy(1, "Turbo", TURBO[1]) == TURBO[1], "ровно на цену — можно")
+check(buy(1, "Turbo", 0 / 0) == nil and buy(1, "Turbo", "много") == nil, "монеты — не число")
+check(buy(1, "Turbo", nil, { Turbo = 6 }) == TURBO[1], "запас 6 + 3 = 9 — можно")
+local full, fullWhy = buy(1, "Turbo", nil, { Turbo = 7 })
+check(full == nil and type(fullWhy) == "table" and fullWhy.key == "Catch.MaxOfKind", "запас 7 + 3 > 9 — нет")
+check(
+	buy(1, "Mega", nil, { Turbo = 9 }) == 2 * TURBO[1],
+	"полный Турбо покупке Меги не мешает"
+)
+
+section("при отказе монеты и Ловибумы целы")
+do
+	-- профиль меняется как в DataService.BuyLovibums и SpendLovibum: только после согласия CheckBuy и Has
+	local coins, lovibums = 1e6, {}
+	local spent, earned, refused = 0, 0, 0
+	local bought, thrown = { Turbo = 0, Mega = 0 }, { Turbo = 0, Mega = 0 }
+	local why = {}
+	local clean = true
+	for i = 1, 20000 do
+		if i % 40 == 0 then
+			coins += 20e3 -- доход
+			earned += 20e3
+		end
+		local kind = ({ "Turbo", "Mega", "Boom", "Ultra" })[rng:NextInteger(1, 4)]
+		local zone = rng:NextInteger(1, 3)
+		local before = { coins = coins, Turbo = lovibums.Turbo, Mega = lovibums.Mega }
+		if rng:NextNumber() < 0.6 then
+			local seen = CatchRules.Price(rng:NextInteger(1, 3), kind) -- окно могло устареть
+			local price, reason = CatchRules.CheckBuy(zone, kind, seen, coins, lovibums)
+			-- сама проверка ничего не списывает и не добавляет
+			clean = clean and lovibums.Turbo == before.Turbo and lovibums.Mega == before.Mega
+			clean = clean and (price == nil) == (reason ~= nil)
+			if price then
+				clean = clean and price == CatchRules.Price(zone, kind) and price <= seen and price <= coins
+				coins -= price
+				spent += price
+				lovibums[kind] = CatchRules.Stock(lovibums, kind) + Catch.PerBuy
+				bought[kind] += Catch.PerBuy
+			else
+				refused += 1
+				why[if type(reason) == "table" then reason.key else reason] = true
+			end
+		elseif CatchRules.Has(lovibums, kind) and not CatchRules.IsFree(kind) then
+			local left = CatchRules.Stock(lovibums, kind) - 1
+			lovibums[kind] = if left > 0 then left else nil
+			thrown[kind] += 1
+		end
+		clean = clean and coins >= 0
+		for _, one in { "Turbo", "Mega" } do
+			local n = CatchRules.Stock(lovibums, one)
+			clean = clean and n <= Catch.MaxStock and n == bought[one] - thrown[one]
+		end
+	end
+	check(
+		clean,
+		"проверка покупки ничего не меняет, запас и монеты сходятся на каждом шаге"
+	)
+	check(coins == 1e6 + earned - spent, "списано ровно по ценам покупок")
+	check(
+		bought.Turbo > 0 and bought.Mega > 0 and refused > 0,
+		("были и покупки, и отказы (%d)"):format(refused)
+	)
+	for _, reason in { "Price changed", "Not enough coins", "Catch.MaxOfKind" } do
+		check(why[reason] == true, "встретился отказ " .. reason)
 	end
 end
-for _, bad in { 0, 13, 1.5, -1, 0 / 0, math.huge, "1", nil } do
-	check(buy(bad, "Boom") == nil, "уровень " .. tostring(bad))
-end
-for _, bad in { "Ultra", "", 1, nil } do
-	check(buy(1, bad) == nil, "вид " .. tostring(bad))
-end
-local total, reason = buy(12, "Mega", 1e5)
-check(total == nil and reason == "Not enough coins", "мало монет")
-check(buy(2, "Boom", 0 / 0) == nil, "монеты NaN")
-check(
-	buy(2, "Boom", 1779) == nil and buy(2, "Boom", 1780) == 1780,
-	"ровно на цену — можно, на 1 меньше — нет"
-)
-check(buy(2, "Boom", 1e12, { L2 = { Boom = 9997 } }) == nil, "набор сверх 9999 не влезает")
-check(buy(2, "Boom", 1e12, { L2 = { Boom = 9996 } }) == 1780, "до 9999 ровно — можно")
-check(
-	CatchRules.CheckBuy(live, 12, "Boom", 1e12, {}) == 169000,
-	"в игре набор Бум ур. 12 (Подземка IV) = 169K (D76)"
-)
-check(CatchRules.CheckBuy(nil, 2, "Boom", 1e12, {}) == nil, "без цен не продаётся")
 
 section("запас в профиле")
-local lov = CatchRules.Normalize({
-	L1 = { Boom = 3, Turbo = 0, Mega = -2, Ultra = 5 },
-	L2 = { Boom = 2.5 },
-	L13 = { Boom = 1 },
-	X = 5,
-	L3 = { Mega = 1e9 },
-})
-check(lov.L1.Boom == 3 and lov.L1.Turbo == nil and lov.L1.Mega == nil and lov.L1.Ultra == nil, "L1 почищен")
-check(lov.L2 == nil and lov.L13 == nil and lov.X == nil, "мусор убран")
-check(lov.L3.Mega == Catch.MaxStock, "сверх запаса — потолок")
+local lov = CatchRules.Normalize({ Turbo = 3, Mega = 1e9, Boom = 5, Ultra = 2, L1 = { Boom = 4 }, X = 1 })
+check(lov.Turbo == 3, "Турбо на месте")
+check(lov.Mega == Catch.MaxStock, "сверх запаса — 9")
 check(
-	type(CatchRules.Normalize(nil)) == "table" and type(CatchRules.Normalize(5)) == "table",
+	lov.Boom == nil and lov.Ultra == nil and lov.L1 == nil and lov.X == nil,
+	"Бум, чужие виды и прежние уровни убраны"
+)
+for _, bad in { 0, -2, 2.5, 0 / 0, math.huge, "3", true } do
+	check(CatchRules.Normalize({ Turbo = bad }).Turbo == nil, "запас " .. tostring(bad) .. " — убран")
+	check(CatchRules.Stock({ Turbo = bad }, "Turbo") == 0, "запас " .. tostring(bad) .. " — это 0")
+end
+for n = 1, Catch.MaxStock do
+	check(CatchRules.Normalize({ Mega = n }).Mega == n, "запас " .. n .. " — на месте")
+end
+check(
+	next(CatchRules.Normalize(nil)) == nil and next(CatchRules.Normalize(5)) == nil,
 	"не таблица — пусто"
 )
-check(CatchRules.Stock(lov, 1, "Boom") == 3 and CatchRules.Stock(lov, 2, "Boom") == 0, "Stock")
-check(CatchRules.StockOfLevel({ L4 = { Boom = 1, Mega = 2 } }, 4) == 3, "StockOfLevel")
--- D86: запас уровня биома N (schema 5) — в ступень I биома (зона 4N − 3), не дальше зон в продаже, ничего не теряется
-do
-	local moved = CatchRules.MigrateToZones({
-		L1 = { Boom = 2 },
-		L2 = { Turbo = 3 },
-		L3 = { Mega = 1 },
-		L4 = { Boom = 5 },
-		L10 = { Boom = 1 },
-		X = 1,
-	}, 4)
-	check(
-		moved.L1.Boom == 2 and moved.L5.Turbo == 3 and moved.L9.Mega == 1 and moved.L12.Boom == 6,
-		"L1 → L1, L2 → L5, L3 → L9, L4 и L10 → L12 (6 штук)"
-	)
-	check(
-		moved.L2 == nil and moved.L3 == nil and moved.L4 == nil and moved.L10 == nil and moved.X == nil,
-		"старые ключи убраны"
-	)
-	check(next(CatchRules.MigrateToZones(nil, 4)) == nil, "не таблица — пусто")
-end
+local same = { Turbo = 2 }
+check(CatchRules.Normalize(same) == same, "меняется та же таблица (профиль)")
+check(CatchRules.Stock(lov, "Turbo") == 3 and CatchRules.Stock(lov, "Ultra") == 0, "Stock")
 
 -- ── Мини-игра ─────────────────────────────────────────────────────────────────────────────────────────────
 section("автомат мини-игры")
@@ -218,10 +284,7 @@ check(CatchRules.CheckThrow(s, T0 + 1, "Boom", 5, 0 / 0) ~= nil, "время NaN
 check(CatchRules.CheckThrow(s, T0 + 1, "Boom", 5, "x") ~= nil, "время строкой")
 CatchRules.AfterThrow(s, "Miss", T0 + 1)
 check(s.state == "Aim" and s.throws == 1, "промах — дальше")
-check(
-	CatchRules.CheckThrow(s, T0 + 1.5, "Boom", 5, T0 + 1.5) == "Wait",
-	"броски чаще паузы"
-)
+check(CatchRules.CheckThrow(s, T0 + 1.5, "Boom", 5, T0 + 1.5) == "Wait", "броски чаще паузы")
 CatchRules.AfterThrow(s, "Escape", T0 + 4)
 check(s.state == "Aim" and s.throws == 2, "побег — дальше")
 CatchRules.AfterThrow(s, "Escape", T0 + 7)

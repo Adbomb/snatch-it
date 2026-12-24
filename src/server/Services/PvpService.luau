@@ -1,12 +1,14 @@
--- PvP в Судную ночь (D37, D46): клиент только просит удар (RemoteEvent PvpAttack, ЛКМ на ПК или кнопка «Удар» на
--- телефоне), сервер решает всё — фаза, Safe Zone у места появления, оглушение, перезарядка (частота фиксирована:
--- Battle.Player.AttackInterval), цель (ближайший соперник впереди в радиусе), урон от силы (формула боя с боссом).
+-- PvP в Судную ночь (D37, D46, D124): клиент только просит удар (RemoteEvent PvpAttack, ЛКМ на ПК или кнопка «Удар»
+-- на телефоне), сервер решает всё — фаза, Safe Zone у места появления, оглушение, перезарядка (частота фиксирована:
+-- Battle.Player.AttackInterval), цель (ближайший соперник впереди в радиусе), урон — доля HP цели (PvpRules.Share):
+-- сила обоих сдвигает её в пределах, хозяин в своём музее (внутри и на крыше) бьёт сильнее. HP у всех одно —
+-- GameConfig.Pvp.HP; HP бойца — атрибуты игрока PvpHP и PvpMaxHP (полоски рисует клиент, UI/HpBars).
 -- HP 0 — нокаут: отброс от ударившего, 15 с лежит со звёздами над головой, не ходит, не прыгает, не бьёт и неуязвим,
 -- потом встаёт на месте с полным HP. Вор с добычей проиграл — добыча сразу у владельца (TheftService.OnDefeated).
 -- Эффекты (замах, попадание, нокаут) — событие PvpEffect игрокам рядом, рисует клиент (PvpController).
--- Правила — Util/PvpRules (проверяются в Lune). Бой с боссами не меняется.
--- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, TheftService, TimeService, Shared/GameTime, World/MapLayout,
--- Util/*, Remotes, Config/Battle, GameConfig.
+-- Правила — Shared/PvpRules (проверяются в Lune). Бой с боссами — отдельно (BattleService), общих формул нет.
+-- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, TheftService, TimeService, Shared/PvpRules,
+-- Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота и отброс), GameConfig.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +19,8 @@ local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local KnockStars = require(ReplicatedStorage.Shared.KnockStars)
+local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
+local PvpRules = require(ReplicatedStorage.Shared.PvpRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
@@ -26,7 +30,6 @@ local MoveGuard = require(Server.Services.MoveGuard)
 local TheftService = require(Server.Services.TheftService)
 local TimeService = require(Server.Services.TimeService)
 local Log = require(Server.Util.Log)
-local PvpRules = require(Server.Util.PvpRules)
 local RateLimiter = require(Server.Util.RateLimiter)
 local Validate = require(Server.Util.Validate)
 local MapLayout = require(Server.World.MapLayout)
@@ -34,10 +37,9 @@ local MapLayout = require(Server.World.MapLayout)
 local cfg = GameConfig.Pvp
 
 local fighters: { [any]: PvpRules.Fighter } = {}
--- Дополнительные цели удара (роботы-охранники, D37): provider(attacker) → { { position, onHit(damage) } }.
+-- Дополнительные цели удара (роботы-охранники, D37): provider(attacker) → { { position, onHit() } }.
 local targetProviders: { (any) -> { any } } = {}
 local limiter = RateLimiter.new(GameConfig.RateLimits.PvpAttack)
-local random = Random.new()
 local snareCount = 0 -- номер последнего капкана (атрибут SnareToken)
 
 local PvpService = {}
@@ -65,11 +67,17 @@ end
 local function fighter(player: any): PvpRules.Fighter
 	local f = fighters[player]
 	if not f then
-		f = PvpRules.NewFighter(player.UserId, PvpRules.MaxHP(Battle.Player, strengthOf(player)))
+		f = PvpRules.NewFighter(player.UserId, cfg.HP)
 		fighters[player] = f
 		publish(player, f)
 	end
 	return f
+end
+
+-- Игрок в своём музее: внутри или на крыше.
+local function atHome(player: any, position: Vector3): boolean
+	local plot = PlotService.GetPlotOf(player)
+	return plot ~= nil and (MuseumSpace.Inside(plot, position) or MuseumSpace.OnRoof(plot, position))
 end
 
 -- Все игроки с участками (настоящие и тестовые).
@@ -92,7 +100,7 @@ local function byUserId(userId: number): any
 	return nil
 end
 
--- Эффект для клиентов рядом: kind ("Swing" | "Hit" | "Knock"), кто бил, по кому, урон.
+-- Эффект для клиентов рядом: kind ("Swing" | "Hit" | "Knock"), кто бил, по кому, снято HP.
 local function effect(kind: string, attacker: any, target: any?, damage: number)
 	local root = Validate.GetLiveRoot(attacker)
 	local payload = { kind = kind, attacker = attacker.UserId, target = target and target.UserId, damage = damage }
@@ -252,7 +260,6 @@ local function tryAttack(player: any)
 	end
 	local targetId = PvpRules.PickTarget(root.Position, root.CFrame.LookVector, candidates, cfg.Range, cfg.FrontDot)
 	local target = targetId and byUserId(targetId)
-	local damageOut = PvpRules.Damage(Battle.Player, strengthOf(player), Battle.DamageSpread, random:NextNumber(-1, 1))
 	if not target then
 		-- робот-охранник ближе любого игрока? (вор может его сломать, D37)
 		local flatLook = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
@@ -271,12 +278,13 @@ local function tryAttack(player: any)
 		end
 		effect("Swing", player, nil, 0)
 		if best then
-			best.onHit(damageOut)
+			best.onHit()
 		end
 		return
 	end
 	local tf = fighter(target)
-	local dealt, ko = PvpRules.Hit(tf, damageOut, now, cfg.KnockSeconds)
+	local share = PvpRules.Share(cfg.Blow, strengthOf(player), strengthOf(target), atHome(player, root.Position))
+	local dealt, ko = PvpRules.Hit(tf, share, now, cfg.KnockSeconds, cfg.Rest)
 	publish(target, tf)
 	effect("Hit", player, target, dealt)
 	if ko then
@@ -284,7 +292,7 @@ local function tryAttack(player: any)
 	end
 end
 
--- Новая Судная ночь — у всех полный HP по текущей силе; после неё — PvP-состояния сбрасываются (лежачие встают
+-- Новая Судная ночь — у всех полный HP; после неё — PvP-состояния сбрасываются (лежачие встают
 -- по своему таймеру).
 local function reset()
 	for player, f in fighters do
@@ -296,14 +304,14 @@ local function reset()
 	end
 end
 
--- Урон от защиты музея (D37): ловушка, лазер, робот. amount — HP; HP 0 — нокаут, как от удара.
-function PvpService.DamagePlayer(target: any, amount: number, from: Vector3)
+-- Урон от защиты музея (D37): ловушка, лазер, робот. share — доля наибольшего HP; HP 0 — нокаут, как от удара.
+function PvpService.DamagePlayer(target: any, share: number, from: Vector3)
 	if not isOpen() or target:GetAttribute("Tutorial") ~= nil then
 		return
 	end
 	local tf = fighter(target)
 	local now = os.clock()
-	local dealt, ko = PvpRules.Hit(tf, amount, now, cfg.KnockSeconds)
+	local dealt, ko = PvpRules.Hit(tf, share, now, cfg.KnockSeconds, cfg.Rest)
 	if dealt <= 0 then
 		return
 	end
@@ -312,11 +320,6 @@ function PvpService.DamagePlayer(target: any, amount: number, from: Vector3)
 	if ko then
 		knockOut(target, from, nil)
 	end
-end
-
--- Максимальный HP игрока в PvP (для урона долей HP).
-function PvpService.MaxHP(player: any): number
-	return fighter(player).maxHp
 end
 
 -- Капкан (D37): seconds обездвижен и не бьёт, по нему можно бить; нокаут снимает капкан.

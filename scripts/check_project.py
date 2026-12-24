@@ -9,13 +9,15 @@
    исходники, меши и карты обоих лиц, золото и клипы; прежние виды (assets/models/retired_d113_ids.json) не вернулись.
 5. Босс 2 подключён (D42, D43): Battle.Bosses[2] с силой Progression.Bosses[2], BossModels[2], скелет
    Boss2TraderRig в BossService и BossAnimController, площадка MapLayout.Arenas[2], декор FleaMarket в WorldBuilder.
-6. Уровень 3 «Подземка» подключён (D54): зона Subway в GameConfig, площадка MapLayout.Arenas[3], декор
+6. Уровень 3 «Подземка» подключён (D54): биом Subway в GameConfig, площадка MapLayout.Arenas[3], декор
    SubwayStation в WorldBuilder.
+7. Ключи переводов: каждый ключ строки со вставками в src (Loc.Msg("Раздел.Имя", …)) есть в Game.csv.
 
 Запуск: python scripts/check_project.py (код выхода 1 — есть ошибки). Ни от чего не зависит, кроме стандартной
 библиотеки Python.
 """
 
+import csv
 import json
 import os
 import re
@@ -235,8 +237,9 @@ if "FleaMarket.Zone()" not in src("src/server/World/WorldBuilder.luau"):
 
 
 def biome_has(biome_id, name, boss):
-    """Есть ли биом с этими id, именем и боссом в GameConfig.Biomes. С D86 GameConfig.Zones собирается из Biomes
-    функцией, а записи биомов после stylua многострочные — ищем поля подряд через любые пробелы и переводы строк."""
+    """Есть ли биом с этими id, именем и боссом в GameConfig.Biomes. Зоны карты берут из биома босса и вид, а имя и
+    цвет — свои (GameConfig.ZoneNames, D121; сверяет scripts/lune/check_config.luau). Записи биомов после stylua
+    многострочные — ищем поля подряд через любые пробелы и переводы строк."""
     cfg = src("src/shared/Config/GameConfig.luau")
     block = cfg.split("GameConfig.Biomes = {", 1)[1].split("\n}", 1)[0] if "GameConfig.Biomes = {" in cfg else ""
     pattern = rf'id = "{biome_id}",\s*name = "{name}",\s*boss = "{boss}"'
@@ -244,7 +247,7 @@ def biome_has(biome_id, name, boss):
 
 
 if not biome_has("Subway", "Subway", "King Squeak"):
-    errors.append("нет биома 3 «Подземка» с боссом «Крысиный король» (GameConfig.Biomes → Zones)")
+    errors.append("нет биома 3 «Подземка» с боссом «Крысиный король» (GameConfig.Biomes)")
 if not re.search(r"\[3\] = \{\s*top = ", src("src/server/World/MapLayout.luau")):
     errors.append("нет площадки босса 3 (MapLayout.Arenas[3])")
 if "SubwayStation.Zone()" not in src("src/server/World/WorldBuilder.luau"):
@@ -296,7 +299,7 @@ if not re.search(r"\[5\] = \{\s*floor = ", src("src/server/World/MapLayout.luau"
 if "GlacierHall.Zone()" not in src("src/server/World/WorldBuilder.luau"):
     errors.append("арена «Ледник» (GlacierHall) не подключена в WorldBuilder")
 if not biome_has("Glacier", "Glacier", "Collector Yeti"):
-    errors.append("нет биома 5 «Ледник» с боссом «Йети-коллекционер» (GameConfig.Biomes → Zones)")
+    errors.append("нет биома 5 «Ледник» с боссом «Йети-коллекционер» (GameConfig.Biomes)")
 # Босс 10 «Король-дракон» (этап B интеграции, 2026-11-15): закрыт до коллекции и импорта модели; сила D56; свои
 # правила боя только у него (дальность до тела, без погони, залп); скелет и 15 клипов из Blender
 battle10 = re.search(r"\[10\] = \{(.*?)\n\t\t\},\n\t\},", battle, re.S)
@@ -381,6 +384,16 @@ import check_ru  # noqa: E402
 
 for path, line, text in check_ru.find():
     errors.append(f"D105: русская строка игрока {path}:{line}: «{text[:60]}»")
+
+# ключ без строки в таблице игрок видит как «Throw.Power(430)»: ищем все ключи знакомых разделов, тесты не считаются
+with open(os.path.join(ROOT, "src", "localization", "Game.csv"), encoding="utf-8-sig", newline="") as f:
+    loc_keys = {row["Key"] for row in csv.DictReader(f) if row["Key"]}
+loc_heads = {key.split(".")[0] for key in loc_keys}
+for p in walk("src"):
+    if p.endswith(".luau") and "Tests" not in p:
+        for key in set(re.findall(r'"([A-Z]\w+(?:\.[A-Z]\w+)+)"', open(p, encoding="utf-8", errors="ignore").read())):
+            if key.split(".")[0] in loc_heads and key not in loc_keys:
+                errors.append(f"нет ключа перевода {key} в Game.csv: {rel(p)}")
 
 print(f"require проверено: {checked}; видов зон: {len(_rows)}")
 for n in notes:

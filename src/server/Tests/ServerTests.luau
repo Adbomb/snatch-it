@@ -3,8 +3,11 @@
 -- музея; время и ночь (этап 2 D37); предметы у боссов (этап 3); босс 1 (Свалка, D81): каталог существ, модели,
 -- автобой (победа, поражение с отбросом, повтор без ожидания, один бой на босса, ночь, побег, сила), доход экспонатов
 -- и полный путь «победа → витрина → доход → повторный вход»; музей D48-C (места по уровням, хранилище только
--- владельцу, лестница и оболочка в режимах Parts и Mesh, Terrain под хранилищем). Игроки — Tests/TestPlayer с профилями в памяти
--- (ProfileStore.Mock): в DataStore ничего не пишется, участки берутся свободные (настоящий игрок не трогается).
+-- владельцу, лестница и оболочка в режимах Parts и Mesh, Terrain под хранилищем); бросок вдаль (D75, D121, D122:
+-- дальность, виды Ловибумов, счётчик босса, крыша, доход по зоне поимки), магазин Ловибумов, трасса обычной и Судной
+-- ночью, драка и робот-охранник (D124). Тесты старого цикла (OLD_LOOP) не идут, пока он выключен (Throw.OldLoop).
+-- Игроки — Tests/TestPlayer с профилями в памяти (ProfileStore.Mock): в DataStore ничего не пишется, участки берутся
+-- свободные (настоящий игрок не трогается).
 -- Вход и выход — тем же Services/PlayerSession, действия — теми же обработчиками, что вызывают подсказки
 -- (Handlers). Это серверная симуляция: подсказки на клиенте, интерфейс, сеть и физику персонажа она не
 -- проверяет — для этого нужен тест с настоящими клиентами.
@@ -150,7 +153,6 @@ local OLD_LOOP = {
 	"D55 занятый",
 	"D55 бросок жестом",
 	"D55 прерывания",
-	"D55 Ловибумы сохраняются",
 	"D55 обучение",
 	"D74 поимка",
 	"D74 катсцена",
@@ -374,6 +376,17 @@ local function settle()
 	task.wait(0.3)
 end
 
+-- Последнее событие name, отправленное игроку.
+local function lastSent(player: any, name: string): any
+	local found
+	for _, sent in player.Sent do
+		if sent.name == name then
+			found = sent.args[1]
+		end
+	end
+	return found
+end
+
 -- Сколько устройств kind в запасе игрока для музея его нынешнего уровня (D56: запас — по уровням покупки).
 local function defenseStock(player: any, kind: string): number
 	return DefenseRules.Stock(DataService.Defense(player).owned, kind, DataService.GetData(player).museumLevel)
@@ -402,7 +415,7 @@ test(
 	"Инвентарь: выставить, снять и заменить из окна откуда угодно, доход пересчитывается",
 	function(A, _B, ctx)
 		local first = toInventory(ctx, A, "Z3BonsaiCrab")
-		local second = toInventory(ctx, A, "Z9CandleWaxBeast") -- другой биом — доход другой
+		local second = toInventory(ctx, A, "Z9CandleWaxBeast") -- другая зона — доход другой
 		farAway(A)
 		InventoryService.Handlers.Action(A, "Display", first, 2)
 		local e1 = ItemRegistry.Get(first)
@@ -1943,7 +1956,7 @@ test(
 	end
 )
 
--- PvP Судной ночи (D37, D46) ─────────────────────────────────────────────────────────────────────────────────
+-- PvP Судной ночи (D37, D46, D124) ────────────────────────────────────────────────────────────────────────────
 
 -- B стоит в point, A — в 3 стадах позади по +Z и смотрит на него (−Z).
 local function face(A: any, B: any, point: Vector3)
@@ -1954,44 +1967,123 @@ local function face(A: any, B: any, point: Vector3)
 	task.wait(0.2)
 end
 
+-- Перед музеем участка: здесь хозяин бьёт как все (×1.5 — только в своём музее).
+local function street(owner: any): Vector3
+	return plotOf(owner).floorOrigin * Vector3.new(0, 3, -40)
+end
+
+-- Драка до нокаута: сколько HP снял каждый удар A. Перезарядка снята — её проверяет «PvP: равные…».
+local function blows(A: any, B: any): { number }
+	PvpService.Handlers.Recover(A)
+	PvpService.Handlers.Recover(B)
+	local fa, fb = PvpService.Handlers.Fighter(A), PvpService.Handlers.Fighter(B)
+	local list = {}
+	while not B:GetAttribute("Knocked") and #list < 10 do
+		local before = fb.hp
+		fa.lastAttack = -math.huge
+		settle() -- ограничитель частоты
+		PvpService.Handlers.Attack(A)
+		table.insert(list, before - fb.hp)
+	end
+	return list
+end
+
+-- Защита музея сняла с бойца f ровно долю share его наибольшего HP; before — сколько было.
+local function tookShare(f: any, before: number, share: number): boolean
+	return math.abs(before - f.hp - f.maxHp * share) < 1e-6
+end
+
 test(
-	"PvP: урон, перезарядка, нокаут 15 с, лежачего не добить, добыча вора — владельцу",
+	"PvP: равные — 5 ударов по 20 HP, перезарядка, нокаут 15 с, лежачего не добить, добыча вора — владельцу",
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)
 		doomNight()
 		steal(B, A, 1)
 		check(ItemRegistry.Get(uid).state == "Stolen", "B не унёс экспонат")
-		face(A, B, plotOf(A).showcases[2].Position + Vector3.new(0, 0, -12))
+		face(A, B, street(A))
 		local fb = PvpService.Handlers.Fighter(B)
-		local before = fb.hp
-		PvpService.Handlers.Attack(A)
-		check(fb.hp < before, "удар не снял HP")
-		local hp1 = fb.hp
-		PvpService.Handlers.Attack(A)
-		check(fb.hp == hp1, "второй удар без перезарядки прошёл")
-		for _ = 1, 60 do
-			if fb.knockedUntil > 0 then
-				break
-			end
-			task.wait(Battle.Player.AttackInterval + 0.05)
+		check(fb.hp == 100 and fb.maxHp == 100, "HP не 100: " .. tostring(fb.maxHp))
+		local hits = 0
+		local function hit() -- удар A: снял ли он ровно 20 HP и узнали ли об этом клиенты
 			PvpService.Handlers.Attack(A)
+			hits += 1
+			local left = 100 - 20 * hits
+			check(
+				math.abs(fb.hp - left) < 1e-6,
+				("после удара %d HP %.2f, а не %d"):format(hits, fb.hp, left)
+			)
+			check(
+				B:GetAttribute("PvpHP") == fb.hp and B:GetAttribute("PvpMaxHP") == 100,
+				"атрибуты HP цели не обновились"
+			)
 		end
-		check(B:GetAttribute("Knocked") == true, "нокаута нет")
+		hit()
+		for _, viewer in { A, B } do -- по этому событию клиент показывает полоски HP
+			local shown = lastSent(viewer, Remotes.Names.PvpEffect)
+			check(
+				shown
+					and shown.kind == "Hit"
+					and shown.attacker == A.UserId
+					and shown.target == B.UserId
+					and math.abs(shown.damage - 20) < 1e-6,
+				viewer.Name .. ": нет события об ударе"
+			)
+		end
+		PvpService.Handlers.Attack(A)
+		check(math.abs(fb.hp - 80) < 1e-6, "второй удар без перезарядки прошёл")
+		for _ = 2, 5 do
+			check(B:GetAttribute("Knocked") == nil, ("нокаут уже после удара %d"):format(hits))
+			task.wait(Battle.Player.AttackInterval + 0.05)
+			hit()
+		end
+		check(B:GetAttribute("Knocked") == true, "после пятого удара нокаута нет")
 		local back = ItemRegistry.Get(uid)
 		check(
 			back.state == "Displayed" and back.slot == 1 and back.owner == A.UserId,
 			"добыча не вернулась владельцу"
 		)
 		check(ItemRegistry.GetCarriedBy(B) == nil, "добыча осталась у B")
-		check(math.abs(fb.knockedUntil - os.clock() - GameConfig.Pvp.KnockSeconds) < 2, "лежит не 15 с")
+		local untilAt = fb.knockedUntil
+		check(math.abs(untilAt - os.clock() - 15) < 2, "лежит не 15 с")
 		task.wait(Battle.Player.AttackInterval + 0.05)
 		PvpService.Handlers.Attack(A)
-		check(fb.hp == 0, "лежачего добили")
+		check(fb.hp == 0 and fb.knockedUntil == untilAt, "лежачего добили")
 		rested(B)
 		steal(B, A, 1, 0.1)
 		check(ItemRegistry.Get(uid).state == "Displayed", "оглушённый начал кражу")
 		PvpService.Handlers.Recover(B)
 		check(B:GetAttribute("Knocked") == nil and fb.hp == fb.maxHp, "не встал с полным HP")
+	end
+)
+
+-- D124: числа вписаны нарочно — тест сверяет игру с решением, а не с конфигом. Последний удар снимает остаток.
+test(
+	"PvP: сильный — 4 удара, слабый — 7, без разброса; хозяин в своём музее сильнее — 4, 3 и 5, вор там же — нет",
+	function(A, B)
+		doomNight()
+		PvpService.Handlers.Reset()
+		local TOP = GameConfig.Progression.ZoneStrength[#GameConfig.Zones + 1] -- сила на конце карты
+		local function fight(name: string, by: any, to: any, power: { number }, hits: number, damage: number)
+			DataService.GetData(by).strength, DataService.GetData(to).strength = power[1], power[2]
+			local list = blows(by, to)
+			check(#list == hits, ("%s: ударов до нокаута %d, а не %d"):format(name, #list, hits))
+			for i = 1, hits - 1 do
+				check(
+					math.abs(list[i] - damage) < 1e-6,
+					("%s: удар %d снял %.2f HP, а не %.1f"):format(name, i, list[i], damage)
+				)
+			end
+		end
+		face(A, B, street(A))
+		fight("сильный", A, B, { TOP, 0 }, 4, 30)
+		fight("слабый", A, B, { 0, TOP }, 7, 15)
+		local yard = plotOf(A).floorOrigin * SPOT.Yard
+		face(A, B, yard)
+		fight("хозяин равному", A, B, { TOP, TOP }, 4, 30)
+		fight("сильный хозяин", A, B, { TOP, 0 }, 3, 45)
+		fight("слабый хозяин", A, B, { 0, TOP }, 5, 22.5)
+		face(B, A, yard)
+		fight("вор равному хозяину в его музее", B, A, { TOP, TOP }, 5, 20)
 	end
 )
 
@@ -2003,7 +2095,12 @@ test("PvP: у места появления и вне Судной ночи ур
 	PvpService.Handlers.Attack(A)
 	check(fb.hp == fb.maxHp, "урон у места появления")
 	TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
-	face(A, B, plotOf(A).showcases[2].Position + Vector3.new(0, 0, -12))
+	check(
+		B:GetAttribute("PvpHP") == nil and B:GetAttribute("PvpMaxHP") == nil,
+		"после ночи HP не убраны"
+	)
+	face(A, B, street(A))
+	fb = PvpService.Handlers.Fighter(B) -- после ночи боец новый
 	task.wait(Battle.Player.AttackInterval + 0.05)
 	PvpService.Handlers.Attack(A)
 	check(fb.hp == fb.maxHp, "урон днём")
@@ -2015,7 +2112,7 @@ test(
 		doomNight()
 		PvpService.Handlers.Reset()
 		local reach = if X3 then 9 else 7
-		local point = plotOf(A).floorOrigin * Vector3.new(0, 3, -40)
+		local point = street(A)
 		local fb = PvpService.Handlers.Fighter(B)
 		local function blow(distance: number): boolean -- попал ли удар; A смотрит на B
 			B:MoveTo(point)
@@ -2128,7 +2225,10 @@ test(
 		B:MoveTo(plotA.floorOrigin * (SPOT.Trap + Vector3.new(0, 3, 0)))
 		local fb = PvpService.Handlers.Fighter(B)
 		DefenseService.Handlers.Tick()
-		check(fb.hp < fb.maxHp, "ловушка не ударила вора")
+		check(
+			tookShare(fb, fb.maxHp, GameConfig.Defense.Trap.Damage),
+			("ловушка сняла не свою долю HP: осталось %.1f"):format(fb.hp)
+		)
 		local inHall = plotA.floorOrigin:PointToObjectSpace(B.Character.PrimaryPart.Position)
 		check(inHall.Z > 0, "после взлома вора всё равно выставило")
 	end
@@ -2218,13 +2318,19 @@ test("Защита: лазер ловит вора, пробежавшего л�
 	check(fb.hp == fb.maxHp, "перенос через луч засчитан как пробег")
 	stand(beam.z - 1.5) -- пробежал луч за такт: ни одна из двух точек не в луче
 	DefenseService.Handlers.Tick()
-	check(fb.hp < fb.maxHp, "лазер не поймал пробежавшего вора")
+	check(
+		tookShare(fb, fb.maxHp, GameConfig.Defense.Laser.Damage),
+		("лазер не поймал пробежавшего вора или снял не свою долю HP: осталось %.1f"):format(
+			fb.hp
+		)
+	)
 	check(A:WasNotified("Defense.LaserAlarm"), "владельцу не пришла тревога")
 end)
 
--- D47: робот на трёх клиентах бил вора и терял HP, но за ночь его не успели доломать (300 HP) — поломка здесь.
+-- D124: числа вписаны нарочно, как в «PvP: сильный…». Время не ждём, а сдвигаем (lastAttack): между строками без
+-- ожидания такт защиты сервера не вклинится.
 test(
-	"Защита: робот бьёт вора в радиусе, не трогает владельца, сломанный молчит",
+	"Защита: робот — 10 % HP вора раз в 1.2 с, нокаут с десятого; ломается за 8 ударов любого, владельца не трогает",
 	function(A, B)
 		DataService.AddCoins(A, 1e6)
 		TimeService.SkipTo("Preparation", -5)
@@ -2263,14 +2369,37 @@ test(
 			robot.lastAttack = nil
 		end
 		stand(B, SPOT.Robot + Vector3.new(0, 3, -3.5)) -- в радиусе робота и на расстоянии удара
-		DefenseService.Handlers.Tick()
-		check(fb.hp < fb.maxHp, "робот не ударил вора в радиусе")
-		robot.hp = 1 -- проверяется поломка, а не запас HP
-		PvpService.Handlers.Attack(B)
+		for blow = 1, 10 do
+			local before = fb.hp
+			robot.lastAttack = os.clock() - 1.15
+			DefenseService.Handlers.Tick()
+			check(fb.hp == before, "робот ударил раньше, чем через 1.2 с")
+			robot.lastAttack = os.clock() - 1.25
+			DefenseService.Handlers.Tick()
+			check(
+				tookShare(fb, before, 0.1),
+				("удар робота %d: было %.1f HP, стало %.1f"):format(blow, before, fb.hp)
+			)
+			check(
+				(B:GetAttribute("Knocked") == true) == (blow == 10),
+				("нокаут от робота — не с десятого удара (удар %d)"):format(blow)
+			)
+		end
+		-- вор ломает робота: каждый удар — один из восьми, сила не важна
+		PvpService.Handlers.Recover(B)
+		robot.lastAttack = math.huge -- робот молчит: считаются удары вора
+		for blow = 1, 8 do
+			check(robot.broken ~= true, ("робот сломался после удара %d"):format(blow - 1))
+			DataService.GetData(B).strength = if blow % 2 == 0 then GameConfig.Gym.MaxStrength else 0
+			fb.lastAttack = -math.huge -- без перезарядки
+			settle() -- ограничитель частоты
+			PvpService.Handlers.Attack(B)
+		end
 		check(
 			robot.broken == true and robot.model.Parent == nil,
-			"робот не сломался от удара вора"
+			"робот не сломался от восьми ударов вора"
 		)
+		check(B:WasNotified("Robo-Guard broken"), "вору не сообщили о поломке")
 		local hp = fb.hp
 		robot.lastAttack = nil
 		DefenseService.Handlers.Tick()
@@ -2282,11 +2411,10 @@ test(
 -- Проверки по ревью D46 (2026-11-05) ─────────────────────────────────────────────────────────────────────────
 
 test(
-	"Ревью: миграция через настоящую загрузку — двойной постамент, вне музея, нечитаемые записи",
+	"Ревью: испорченный профиль через настоящую загрузку — двойной постамент, вне музея, нечитаемые записи",
 	function(A, _B, ctx)
 		local keep = displayOwn(ctx, A, 1)
 		local data = DataService.GetData(A)
-		data.schema = 2
 		data.items["dup-late"] = { id = TEST_ITEM, mods = {}, place = "slot", slot = 1, rot = 0, acquiredAt = 9e9 }
 		data.items["far"] = { id = TEST_ITEM, mods = {}, place = "slot", slot = 99, rot = 0 }
 		data.items["num"] = 5
@@ -2296,9 +2424,8 @@ test(
 		local again = TestPlayer.new("Тест_A_снова")
 		again.UserId = userId
 		ctx.track(again)
-		check(join(again), "A не вошёл после миграции")
+		check(join(again), "A не вошёл с испорченным профилем")
 		local items = DataService.GetData(again).items
-		check(DataService.GetData(again).schema == 6, "схема не 6 (v2 → v3 → v4 D55 → v5 D56 → v6 D86)")
 		check(
 			ItemRegistry.Get(keep).state == "Displayed" and ItemRegistry.Get(keep).slot == 1,
 			"старший экспонат не на месте"
@@ -2384,7 +2511,7 @@ test(
 	function(A, B)
 		doomNight()
 		PvpService.Handlers.Reset()
-		face(A, B, plotOf(A).showcases[2].Position + Vector3.new(0, 0, -12))
+		face(A, B, street(A))
 		check(
 			PvpService.Handlers.Snare(B, GameConfig.Defense.Snare.Seconds) == true,
 			"капкан не сработал"
@@ -2408,12 +2535,12 @@ test(
 		PvpService.Handlers.Attack(A)
 		check(fb.hp < fb.maxHp, "по пойманному не бьётся")
 		-- пойманный B не бьёт A
-		face(B, A, plotOf(A).showcases[2].Position + Vector3.new(0, 0, -12))
+		face(B, A, street(A))
 		local fa = PvpService.Handlers.Fighter(A)
 		PvpService.Handlers.Attack(B)
 		check(fa.hp == fa.maxHp, "пойманный ударил")
-		face(A, B, plotOf(A).showcases[2].Position + Vector3.new(0, 0, -12))
-		for _ = 1, 60 do
+		face(A, B, street(A))
+		for _ = 1, 5 do -- равным хватит пяти ударов
 			if B:GetAttribute("Knocked") then
 				break
 			end
@@ -2982,52 +3109,6 @@ test(
 	end
 )
 
-test(
-	"Ночь: не успел до Safe Zone — предмет потерян и перенос; успел — предмет при нём",
-	function(A, B, ctx)
-		local corridor = Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(1) - 40)
-		A:MoveTo(corridor)
-		local uidA = carry(ctx, A)
-		local safe = MapLayout.Spawn.position + Vector3.new(20, 3, -20)
-		B:MoveTo(safe)
-		local uidB = carry(ctx, B)
-		local bPosition = B.Character.PrimaryPart.Position
-		local day = GameTime.At(GameConfig.Time.Epoch)
-		local nightState = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength)
-		NightService.Handlers.Apply(nightState, day, { A, B })
-		check(not MapLayout.InDangerZone(A.Character.PrimaryPart.Position), "A остался в коридоре")
-		check(
-			(A.Character.PrimaryPart.Position - MapLayout.Spawn.position).Magnitude < 20,
-			"A не у места появления"
-		)
-		check(
-			ItemRegistry.Get(uidA) == nil and ItemRegistry.GetCarriedBy(A) == nil,
-			"предмет A (вне Safe Zone) не потерян"
-		)
-		check(A:WasNotified("item lost"), "нет сообщения о потере")
-		check(ItemRegistry.GetCarriedBy(B) == uidB, "предмет B (в Safe Zone) потерян")
-		check((B.Character.PrimaryPart.Position - bPosition).Magnitude < 0.01, "B в Safe Zone перенесли")
-		-- B выставляет сохранённый предмет уже ночью.
-		local plotB = plotOf(B)
-		near(B, plotB.showcases[1])
-		MuseumService.Handlers.Display(B, plotB, 1)
-		check(
-			ItemRegistry.Get(uidB).state == "Displayed",
-			"B не смог выставить предмет после наступления ночи"
-		)
-		check(NightService.Handlers.Barrier().Parent ~= nil, "барьер не поставлен")
-		A:MoveTo(corridor)
-		check(
-			NightService.Handlers.Sweep({ A }) == 1,
-			"зашедшего ночью в коридор не вывели"
-		)
-		NightService.Handlers.Apply(GameTime.At(GameConfig.Time.Epoch + 330), nightState, { A, B })
-		check(NightService.Handlers.Barrier().Parent == nil, "барьер не убран на рассвете")
-		-- вернуть правила текущей фазы
-		NightService.Handlers.Apply(TimeService.Current(), nil, {})
-	end
-)
-
 -- ── Предметы у боссов (этап 3 D37) ────────────────────────────────────────────────────────────────────
 
 local function bossSlots()
@@ -3045,6 +3126,66 @@ local function ensureDay(): boolean
 	end
 	return false
 end
+
+-- Часы по общей функции, без перевода времени сервера: день, обычная ночь, начало Судной ночи и рассвет после неё.
+local DAWN = GameConfig.Time.Epoch + GameTime.CycleLength()
+local CLOCK = {
+	Day = GameTime.At(GameConfig.Time.Epoch),
+	Night = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength),
+	Doom = GameTime.At(DAWN - GameConfig.Time.DoomNightLength),
+	Dawn = GameTime.At(DAWN),
+}
+
+test(
+	"Судная ночь на трассе: не успел до Safe Zone — предмет потерян и перенос; успел — предмет при нём; на рассвете барьера нет",
+	function(A, B, ctx)
+		ensureDay()
+		check(
+			CLOCK.Night.phase == "Night" and CLOCK.Doom.phase == "DoomNight" and CLOCK.Dawn.phase == "Day",
+			"часы теста не на своих фазах"
+		)
+		local corridor = Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(1) - 40)
+		A:MoveTo(corridor)
+		local uidA = carry(ctx, A)
+		local safe = MapLayout.Spawn.position + Vector3.new(20, 3, -20)
+		B:MoveTo(safe)
+		local uidB = carry(ctx, B)
+		local bPosition = B.Character.PrimaryPart.Position
+		local ok, err = pcall(function()
+			NightService.Handlers.Apply(CLOCK.Doom, GameTime.At(CLOCK.Doom.startsAt - 1), { A, B })
+			check(not MapLayout.InDangerZone(A.Character.PrimaryPart.Position), "A остался в коридоре")
+			check(
+				(A.Character.PrimaryPart.Position - MapLayout.Spawn.position).Magnitude < 20,
+				"A не у места появления"
+			)
+			check(
+				ItemRegistry.Get(uidA) == nil and ItemRegistry.GetCarriedBy(A) == nil,
+				"предмет A (вне Safe Zone) не потерян"
+			)
+			check(A:WasNotified("item lost"), "нет сообщения о потере")
+			check(ItemRegistry.GetCarriedBy(B) == uidB, "предмет B (в Safe Zone) потерян")
+			check((B.Character.PrimaryPart.Position - bPosition).Magnitude < 0.01, "B в Safe Zone перенесли")
+			check(NightService.Handlers.Barrier().Parent ~= nil, "барьер не поставлен")
+			A:MoveTo(corridor)
+			check(
+				NightService.Handlers.Sweep({ A }) == 1,
+				"зашедшего в Судную ночь в коридор не вывели"
+			)
+			NightService.Handlers.Apply(CLOCK.Dawn, CLOCK.Doom, { A, B })
+			check(NightService.Handlers.Barrier().Parent == nil, "барьер не убран на рассвете")
+		end)
+		NightService.Handlers.Apply(TimeService.Current(), nil, {}) -- вернуть правила текущей фазы
+		check(ok, tostring(err))
+		-- донесённое до Safe Zone выставляется утром
+		local plotB = plotOf(B)
+		near(B, plotB.showcases[1])
+		MuseumService.Handlers.Display(B, plotB, 1)
+		check(
+			ItemRegistry.Get(uidB).state == "Displayed",
+			"B не смог выставить спасённый предмет"
+		)
+	end
+)
 
 test(
 	"Шансы: редкостей 4 (D100), Legendary только у боссов 4–10; частоты как в таблице",
@@ -4080,18 +4221,19 @@ test(
 
 -- ── D48-C: музей на 20 мест, хранилище только владельцу, графика Parts/Mesh ───────────────────────────────────
 
--- Уровень музея игрока: профиль и здание (как команда DevTools MuseumLevel).
--- D55: у предмета у босса — «Поймать»; бросок в центр существа — попадание, шанс задаёт тест (SetRoll).
-local function giveLovibums(player: any, level: number, kind: string, n: number)
+-- Ловибумы в запас без покупки: только Турбо и Мега — Бум бесплатный и бесконечный (D121).
+local function giveLovibums(player: any, kind: string, n: number)
 	local lovibums = DataService.Lovibums(player) :: any
-	local key = "L" .. level
-	lovibums[key] = lovibums[key] or {}
-	lovibums[key][kind] = (lovibums[key][kind] or 0) + n
+	lovibums[kind] = (lovibums[kind] or 0) + n
 end
 
-local function stockOf(player: any, level: number, kind: string): number
-	return CatchRules.Stock(DataService.Lovibums(player), level, kind)
+local function stockOf(player: any, kind: string): number
+	return CatchRules.Stock(DataService.Lovibums(player), kind)
 end
+
+local POWER = GameConfig.Progression.ZoneStrength -- сила, с которой достаёшь до начала зоны n (D122)
+
+-- Старый цикл, D55: у предмета у босса — «Поймать»; бросок в центр существа — попадание, шанс задаёт тест (SetRoll).
 
 local CG = GameConfig.Catch.Game
 
@@ -4147,7 +4289,7 @@ test(
 		A:MoveTo(part.Position + Vector3.new(0, 0, -3))
 		CarryService.Handlers.Pickup(A, uid)
 		local stillThere = ItemRegistry.Get(uid).state == "AtBoss"
-		giveLovibums(A, 6, "Mega", 3)
+		giveLovibums(A, "Mega", 3)
 		CatchService.Handlers.SetRoll(0)
 		local started = beginCatch(A, 6, 1)
 		if started then
@@ -4159,7 +4301,6 @@ test(
 		CatchService.Handlers.SetRoll(nil)
 		local taken = ItemRegistry.GetCarriedBy(A) == uid
 		local emptied = entry.uid == nil
-		giveLovibums(B, 6, "Boom", 1)
 		B:MoveTo(part.Position + Vector3.new(0, 0, 3))
 		BossLootService.Handlers.Take(B, 6, 1)
 		local bEmpty = ItemRegistry.GetCarriedBy(B) == nil and not CatchService.IsCatching(B)
@@ -4172,7 +4313,7 @@ test(
 			taken and ItemRegistry.Get(uid).boss == 6,
 			"A не получил пойманное в тестовом режиме"
 		)
-		check(stockOf(A, 6, "Mega") == 2, "Ловибум не списан")
+		check(stockOf(A, "Mega") == 2, "Ловибум не списан")
 		check(
 			part:GetAttribute("Home") == nil and part:GetAttribute("CatchMode") == nil,
 			"у пойманного остались атрибуты босса"
@@ -4200,7 +4341,7 @@ test("Без боя поймать нельзя вне тестового реж
 	BossLootService.Handlers.Refresh()
 	local uid = bossSlots()[6][1].uid :: string
 	A:MoveTo((ItemRegistry.Get(uid) :: any).part.Position + Vector3.new(0, 0, -3))
-	giveLovibums(A, 6, "Boom", 1)
+	giveLovibums(A, "Turbo", 1)
 	local saved = GameConfig.Bosses.FreeTakeInStudio
 	GameConfig.Bosses.FreeTakeInStudio = false
 	local ok, err = pcall(BossLootService.Handlers.Take, A, 6, 1)
@@ -4212,13 +4353,13 @@ test("Без боя поймать нельзя вне тестового реж
 		A:WasNotified("has no fight yet"),
 		"нет сообщения «у этого босса пока нет боя»"
 	)
-	check(stockOf(A, 6, "Boom") == 1, "Ловибум списан без броска")
+	check(stockOf(A, "Turbo") == 1, "Ловибум списан без броска")
 	if shifted then
 		TimeService.ResetClock()
 	end
 end)
 
--- ── D55: магазин Ловибумов, поимка, бой после поимки ─────────────────────────────────────────────────────────
+-- ── Магазин Ловибумов (D121), поимка и бой старого цикла (D55) ─────────────────────────────────────────────────────────
 
 local function waitCatchEnd(player: any, timeout: number): boolean
 	return waitUntil(function()
@@ -4227,181 +4368,119 @@ local function waitCatchEnd(player: any, timeout: number): boolean
 end
 
 test(
-	"D55/D61 магазин: покупка — набор ×3 за цену один раз; отказы (уровень, вид, монеты, запас, обучение — только при старом цикле, поимка); D103: Бум зоны 1 не продаётся",
+	"D121 магазин: набор ×3 по цене зоны, куда достаёт сила; без списания отказано — Бум, чужой вид, цена выросла, монет меньше, запас больше 9, поимка",
 	function(A)
+		local Catch = GameConfig.Catch
 		local data = DataService.GetData(A)
-		data.coins = 1e6
-		-- D103: Бум зоны 1 бесплатный — покупка отклоняется без списания; образец покупки — Бум зоны 2
-		ShopService.Handlers.Action(A, "Buy", 1, "Boom")
-		check(
-			data.coins == 1e6 and stockOf(A, 1, "Boom") == 0 and A:WasNotified("Zone 1 Boom is free"),
-			"Бум зоны 1 продан (D103)"
-		)
-		check(
-			CatchRules.Price(ShopService.Prices(), 1, "Boom") == nil,
-			"у Бума зоны 1 есть цена (D103)"
-		)
-		task.wait(GameConfig.Catch.BuyGap + 0.1)
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		local price = CatchRules.Price(ShopService.Prices(), 2, "Boom")
-		check(price == 1780, "цена Бума ур. 2 изменилась: " .. tostring(price))
-		check(GameConfig.Catch.PerBuy == 3, "в наборе не 3 Ловибума")
-		check(
-			stockOf(A, 2, "Boom") == 3 and data.coins == 1e6 - 1780,
-			"покупка не выдала 3 за цену один раз"
-		)
-		-- прежний клиент присылал количество: оно не читается — снова ровно 3 за одну цену
-		task.wait(GameConfig.Catch.BuyGap + 0.1)
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom", 100)
-		check(
-			stockOf(A, 2, "Boom") == 6 and data.coins == 1e6 - 3560,
-			("количество от клиента учтено: запас %d, монет %d"):format(
-				stockOf(A, 2, "Boom"),
-				data.coins
-			)
-		)
-		local before = data.coins
-		for _, bad in
-			{
-				{ 0, "Boom" },
-				{ GameConfig.Catch.Levels + 1, "Boom" }, -- за последним уровнем в продаже (D86: 12)
-				{ 1.5, "Boom" },
-				{ 0 / 0, "Boom" },
-				{ 1, "Ultra" },
-				{ "1", "Boom" },
-				{ 1, nil },
-			}
-		do
-			task.wait(0.3) -- лимит запросов
-			ShopService.Handlers.Action(A, "Buy", bad[1], bad[2])
+		local function priceOf(kind: string): number
+			return CatchRules.Price(ThrowRules.ReachZone(data.strength), kind) :: number
 		end
-		check(
-			data.coins == before and stockOf(A, 2, "Boom") == 6,
-			"поддельная покупка что-то изменила"
-		)
-		-- монет меньше цены набора на 1 — отказ; ровно цена — можно
-		task.wait(0.3)
-		data.coins = 1779
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		check(
-			data.coins == 1779 and stockOf(A, 2, "Boom") == 6 and A:WasNotified("Not enough coins"),
-			"купил без денег"
-		)
-		task.wait(GameConfig.Catch.BuyGap + 0.1)
-		data.coins = 1780
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		check(data.coins == 0 and stockOf(A, 2, "Boom") == 9, "ровно на цену набора не купил")
-		-- запас сверх MaxStock: набор не влезает — отказ без списания
-		task.wait(GameConfig.Catch.BuyGap + 0.1)
-		data.coins = 1e6
-		DataService.Lovibums(A).L2.Boom = GameConfig.Catch.MaxStock - 2
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		check(
-			data.coins == 1e6 and stockOf(A, 2, "Boom") == GameConfig.Catch.MaxStock - 2,
-			"набор сверх запаса продан"
-		)
-		DataService.Lovibums(A).L2.Boom = 9
-		task.wait(0.3)
-		-- шаг обучения закрывает магазин только при старом цикле; пока обучение D55 выключено — не замок (D103)
-		local saved = data.tutorial
-		data.tutorial = { step = "Catch" }
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		data.tutorial = saved
-		if GameConfig.Throw.OldLoop then
-			check(
-				stockOf(A, 2, "Boom") == 9 and A:WasNotified("after the tutorial"),
-				"во время обучения магазин продал"
-			)
-		else
-			check(
-				stockOf(A, 2, "Boom") == 12 and not A:WasNotified("after the tutorial"),
-				"шаг выключенного обучения закрыл магазин (D103)"
-			)
-			DataService.Lovibums(A).L2.Boom = 9
-			data.coins = 1e6
+		-- запрос клиента: seen — цена, которую видит игрок; пауза — между покупками (BuyGap) и лимит запросов
+		local function buy(kind: any, seen: any)
+			task.wait(Catch.BuyGap + 0.1)
+			A:ClearSent()
+			ShopService.Handlers.Action(A, "Buy", kind, seen)
 		end
-		task.wait(0.3)
-		local saveIsCatching = ShopService.IsCatching
+		local function refused(why: string, kind: any, seen: any, reason: string)
+			local coins, turbo, mega = data.coins, stockOf(A, "Turbo"), stockOf(A, "Mega")
+			buy(kind, seen)
+			check(
+				data.coins == coins and stockOf(A, "Turbo") == turbo and stockOf(A, "Mega") == mega,
+				why .. ": монеты или запас изменились"
+			)
+			check(A:WasNotified(reason), why .. ": не та причина — " .. table.concat(A:Notices(), "; "))
+		end
+		-- набор — ровно PerBuy штук за цену один раз; цена — зоны, куда достаёт сила
+		data.coins = 1e8
+		for _, zone in { 1, 5 } do
+			data.strength = POWER[zone]
+			for _, kind in { "Turbo", "Mega" } do
+				local coins, stock, price = data.coins, stockOf(A, kind), priceOf(kind)
+				check(
+					price == Catch.ZonePrice[zone] * Catch.KindPrice[kind],
+					("%s, сила зоны %d: цена %s"):format(kind, zone, tostring(price))
+				)
+				buy(kind, price)
+				check(
+					stockOf(A, kind) == stock + Catch.PerBuy and data.coins == coins - price,
+					("%s, сила зоны %d: не набор за одну цену"):format(kind, zone)
+				)
+				check(A:WasNotified("Shop.Bought"), kind .. ": нет уведомления о покупке")
+				check(A:GetAttribute("Coins") == data.coins, "атрибут Coins не обновился")
+				local sync = lastSent(A, Remotes.Names.LovibumsChanged)
+				check(
+					sync and sync.coins == data.coins and sync.lovibums[kind] == stock + Catch.PerBuy,
+					"запас и монеты не ушли клиенту"
+				)
+			end
+		end
+		-- Бум бесплатный: не продаётся, выстрел его не тратит, возврат не копит
+		refused("Бум", "Boom", 0, "Boom is free")
+		check(
+			DataService.SpendLovibum(A, "Boom")
+				and DataService.RefundLovibum(A, "Boom")
+				and DataService.Lovibums(A).Boom == nil,
+			"Бум попал в запас"
+		)
+		for _, kind in { "Ultra", 1 :: any, {} :: any } do
+			refused("чужой вид " .. tostring(kind), kind, 1e9, "No such Catchaboom")
+		end
+		refused("без вида", nil, 1e9, "No such Catchaboom")
+		-- сила выросла, а окно показывает прежнюю цену (или прислали мусор) — «Price changed»
+		local price = priceOf("Turbo")
+		for _, seen in { Catch.ZonePrice[1], price - 1, price + 0.5, 0 / 0, tostring(price) :: any } do
+			refused("увиденная цена " .. tostring(seen), "Turbo", seen, "Price changed")
+		end
+		refused("без цены", "Turbo", nil, "Price changed")
+		-- монет меньше цены на 1 — отказ; ровно цена — можно; увиденная цена выше — списывается настоящая
+		data.coins = price - 1
+		refused("не хватает монет", "Turbo", price, "Not enough coins")
+		data.coins = price
+		buy("Turbo", price * 2)
+		check(
+			data.coins == 0 and stockOf(A, "Turbo") == Catch.MaxStock,
+			"ровно на цену набора не купил"
+		)
+		-- запас одного вида — не больше MaxStock: набор, который не влезает целиком, не продаётся
+		data.coins = 1e8
+		refused("запас полон", "Turbo", price, "Catch.MaxOfKind")
+		check(DataService.SpendLovibum(A, "Turbo"), "Турбо не списался")
+		check(stockOf(A, "Turbo") == Catch.MaxStock - 1, "расход не по одной штуке")
+		refused("запас без одного полон", "Turbo", price, "Catch.MaxOfKind")
+		-- поимка старого цикла закрывает магазин
+		local isCatching = ShopService.IsCatching
 		ShopService.IsCatching = function()
 			return true
 		end
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		ShopService.IsCatching = saveIsCatching
-		check(
-			stockOf(A, 2, "Boom") == 9 and A:WasNotified("while you're catching"),
-			"во время поимки магазин продал"
-		)
-		-- расход: один бросок — одна штука (списание поимки — DataService.SpendLovibum)
-		check(
-			DataService.SpendLovibum(A, 2, "Boom") and stockOf(A, 2, "Boom") == 8,
-			"расход не по одной штуке"
-		)
-		-- D103: Бум зоны 1 — бросок разрешён без запаса, запас не меняется, возврат его не растит
-		check(
-			DataService.SpendLovibum(A, 1, "Boom")
-				and DataService.RefundLovibum(A, 1, "Boom")
-				and stockOf(A, 1, "Boom") == 0,
-			"Бум зоны 1 потратился или вырос (D103)"
-		)
+		local ok, err = pcall(refused, "во время поимки", "Mega", priceOf("Mega"), "while you're catching")
+		ShopService.IsCatching = isCatching
+		check(ok, tostring(err))
 	end
 )
 
 test(
-	"D55, D86 цены: уровни 1–12 — зоны трассы (D76), набор ×3 списывает цену один раз, повторы режутся, запас и монеты сохраняются",
+	"D121 магазин: двойное нажатие — одна покупка, после паузы — второй набор; запас и монеты сохраняются после входа",
 	function(A, _B, ctx)
-		-- цены (D86): уровень = зона трассы; ступени I — утверждённые цены биомов (1K / 10K / 30K), II–IV — D76
-		local live = CatchRules.Prices(false)
-		check(
-			live[1]
-				and live[1].Boom == nil
-				and live[1].Turbo == 2000
-				and live[5].Turbo == 20000
-				and live[9].Mega == 90000,
-			"ступени I зон 1 / 5 / 9 — цены биомов (Бум зоны 1 бесплатный, D103)"
-		)
-		check(
-			live[4] and live[4].Boom == 5620 and live[12] and live[12].Mega == 507000,
-			"цены Свалки IV и Подземки IV (D76)"
-		)
-		check(live[13] == nil and ShopService.Prices()[13] == nil, "зоны 13+ не продаются")
-		-- покупка настоящим обработчиком (D61): набор Турбо зоны 5 (Барахолка I) — минус ровно 20K, плюс 3 в запас
+		local Catch = GameConfig.Catch
 		local data = DataService.GetData(A)
-		task.wait(1.1) -- лимит запросов прошлых тестов
-		data.coins = 100000
-		ShopService.Handlers.Action(A, "Buy", 5, "Turbo")
-		check(
-			data.coins == 80000 and stockOf(A, 5, "Turbo") == 3,
-			("набор Турбо ур. 5: монет %d, запас %d"):format(data.coins, stockOf(A, 5, "Turbo"))
-		)
-		check(A:GetAttribute("Coins") == 80000, "атрибут Coins не обновился")
-		check(A:WasNotified("Shop.Bought"), "нет уведомления «Куплено: Турбо ×3»")
-		-- повторные запросы подряд (двойное нажатие, подделка в цикле): принимается одна покупка (Catch.BuyGap)
-		task.wait(1.1)
-		data.coins = 1e6
-		local before = stockOf(A, 2, "Boom")
-		for _ = 1, 20 do
-			ShopService.Handlers.Action(A, "Buy", 2, "Boom")
+		local price = CatchRules.Price(ThrowRules.ReachZone(data.strength), "Mega") :: number
+		data.coins = price * 10
+		for _ = 1, 4 do -- двойное нажатие или подделка в цикле
+			ShopService.Handlers.Action(A, "Buy", "Mega", price)
 		end
-		local bought = stockOf(A, 2, "Boom") - before
 		check(
-			bought == 3,
-			("из 20 запросов подряд выдано %d шт. (ждали один набор — 3)"):format(
-				bought
+			stockOf(A, "Mega") == Catch.PerBuy and data.coins == price * 9,
+			("из 4 запросов подряд выдано %d шт., монет %d"):format(
+				stockOf(A, "Mega"),
+				data.coins
 			)
 		)
+		task.wait(1.1) -- пауза BuyGap и лимит запросов
+		ShopService.Handlers.Action(A, "Buy", "Mega", price)
 		check(
-			data.coins == 1e6 - 1780,
-			("монеты не сходятся: %d за %d шт."):format(data.coins, bought)
-		)
-		-- после паузы — снова можно: второй набор
-		task.wait(GameConfig.Catch.BuyGap + 0.3)
-		ShopService.Handlers.Action(A, "Buy", 2, "Boom")
-		check(
-			stockOf(A, 2, "Boom") - before == 6 and data.coins == 1e6 - 3560,
+			stockOf(A, "Mega") == Catch.PerBuy * 2 and data.coins == price * 8,
 			"после паузы второй набор не куплен"
 		)
-		-- выход и вход: запас и монеты — из профиля
-		local coins, turbo, boom = data.coins, stockOf(A, 2, "Turbo"), stockOf(A, 2, "Boom")
 		local userId = A.UserId
 		leave(A)
 		local again = TestPlayer.new("Тест_A_снова")
@@ -4409,12 +4488,8 @@ test(
 		ctx.track(again)
 		check(join(again), "A не вошёл снова")
 		check(
-			stockOf(again, 2, "Turbo") == turbo and stockOf(again, 2, "Boom") == boom,
-			"купленные Ловибумы не сохранились"
-		)
-		check(
-			DataService.GetData(again).coins == coins,
-			"монеты после покупок не сохранились"
+			stockOf(again, "Mega") == Catch.PerBuy * 2 and DataService.GetData(again).coins == price * 8,
+			"купленные Ловибумы или монеты не сохранились"
 		)
 	end
 )
@@ -4425,7 +4500,7 @@ test(
 		local shifted = ensureDay()
 		check(waitBossHome(1), "пёс не дома")
 		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Boom", 3)
+		giveLovibums(A, "Turbo", 3)
 		local uid = BossLootService.SlotItem(1, 2)
 		check(beginCatch(A, 1, 2), "поимка не началась: " .. table.concat(A:Notices(), "; "))
 		check(A:GetAttribute("Catching") == 1, "нет атрибута Catching")
@@ -4434,8 +4509,8 @@ test(
 		check(not BossLootService.IsOpen(1), "подсказки у босса не выключены")
 		for i = 1, 3 do
 			waitReady(A)
-			throw(A, "Boom", false)
-			check(stockOf(A, 1, "Boom") == 3 - i, ("бросок %d не списал Ловибум"):format(i))
+			throw(A, "Turbo", false)
+			check(stockOf(A, "Turbo") == 3 - i, ("бросок %d не списал Ловибум"):format(i))
 		end
 		check(
 			waitCatchEnd(A, CG.FlightTime + CG.CaptureTime + 4),
@@ -4451,10 +4526,9 @@ test(
 			"пауза у другого босса"
 		)
 		-- второй игрок начинает сразу, первый — нет
-		giveLovibums(B, 1, "Boom", 1)
 		check(beginCatch(B, 1, 3), "B не начал поимку сразу: " .. table.concat(B:Notices(), "; "))
 		CatchService.Handlers.Action(B, "Leave")
-		giveLovibums(A, 1, "Boom", 1)
+		giveLovibums(A, "Turbo", 1)
 		check(not beginCatch(A, 1, 3), "A начал поимку в паузе")
 		check(A:WasNotified("Catch.OnAlert"), "A не сказали про паузу")
 		if shifted then
@@ -4469,7 +4543,7 @@ test(
 		ensureDay()
 		check(waitBossHome(1), "пёс не дома")
 		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Turbo", 2)
+		giveLovibums(A, "Turbo", 2)
 		local uid = BossLootService.SlotItem(1, 1) :: string
 		local itemId = ItemRegistry.Get(uid).itemId
 		local def = Items[itemId]
@@ -4497,15 +4571,15 @@ test(
 			part:GetAttribute("Home") == nil and part:GetAttribute("CatchMode") == nil,
 			"в руках — атрибуты босса"
 		)
-		check(stockOf(A, 1, "Turbo") == 1, "Ловибумы посчитаны неверно")
+		check(stockOf(A, "Turbo") == 1, "Ловибумы посчитаны неверно")
 		check(BossLootService.SlotItem(1, 1) == nil, "слот не опустел до рассвета")
 		check(
 			BossLootService.IsOpen(1) and not BattleService.Busy(1),
 			"после поимки босс остался занят"
 		)
-		-- доход: средний доход редкости особи в биоме (D100)
+		-- доход особи без зоны поимки — по родной зоне вида (D122)
 		local rich = IncomeService.Of(itemId)
-		local expected = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, own) + 0.5))
+		local expected = math.max(1, math.floor(ThrowRules.RarityIncome(ThrowRules.NativeZone(itemId), own) + 0.5))
 		check(rich == expected, ("доход особи %s, ждали %s"):format(tostring(rich), tostring(expected)))
 		check(
 			IncomeService.Of(itemId, "Golden") == IncomeService.Of(itemId, "Common"),
@@ -4556,8 +4630,10 @@ test(
 	end
 )
 
--- D75, бросок вдаль: игрок в пушке (D102 — встал на полосу броска, пушка появилась у него), случайные числа по очереди
--- (существо, предмет, босс), шкала с заданным началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу: точность 0).
+-- D75, D121, бросок вдаль: игрок в пушке (D102 — встал на полосу броска, пушка появилась у него), случайные числа по
+-- очереди (редкость, у Меги — вторая редкость, предмет, босс), ветер — свой (без него тест задаёт 0), шкала с заданным
+-- началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу). Сила ровно на пороге зоны n (POWER[n]) и идеальное
+-- нажатие — бросок в зону n.
 local function onPad(player: any, x: number?)
 	if ThrowService.InCannon(player) then
 		return
@@ -4579,29 +4655,21 @@ end
 
 local function throwRolls(...: number)
 	local rolls, i = { ... }, 0
+	ThrowService.ForceWind = 0
 	ThrowService.Random = function()
 		i += 1
 		return rolls[i] or 0.5
 	end
 end
 
-local function lastSent(player: any, name: string): any
-	local found
-	for _, sent in player.Sent do
-		if sent.name == name then
-			found = sent.args[1]
-		end
-	end
-	return found
-end
-
--- Бросок Ловибумом (уровень, вид) с заданным качеством шкалы; возвращает событие результата.
-local function throwOnce(player: any, level: number, kind: string, perfect: boolean): any
+-- Бросок Ловибумом вида kind: perfect — идеальное нажатие (иначе низ шкалы), wind — ветер, м; возвращает событие результата.
+local function throwOnce(player: any, kind: string, perfect: boolean, wind: number?): any
 	ThrowService.Scale = { period = 2, phase = if perfect then 0.5 else 0 }
+	ThrowService.ForceWind = wind or 0
 	player:ClearSent()
 	onPad(player)
 	check(
-		ThrowService.Start(player, level, kind),
+		ThrowService.Start(player, kind),
 		"бросок не начался: " .. table.concat(player:Notices(), "; ")
 	)
 	check(ThrowService.Press(player, workspace:GetServerTimeNow()), "нажатие не принято")
@@ -4613,7 +4681,7 @@ end
 
 local function throwCleanup()
 	ThrowService.Handlers.Reset() -- никто не остаётся в пушке и в полёте
-	ThrowService.Random, ThrowService.Scale = nil, nil
+	ThrowService.Random, ThrowService.Scale, ThrowService.ForceWind = nil, nil, nil
 	AnnounceService.Audience, AnnounceService.Publish = nil, nil
 	AnnounceService.Reset()
 end
@@ -4679,38 +4747,39 @@ test(
 		end
 	end
 )
+
 test(
-	"D75 бросок: шкала на времени сервера, Бум зоны 1 не тратится (D103), капсула в руках с редкостью особи (D100), рекорд, продажа из рук",
+	"D75 бросок: шкала на времени сервера, Бум не тратится (D121), капсула в руках с редкостью особи и зоной поимки (D100, D122), рекорд, продажа из рук",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
 			onPad(A)
-			giveLovibums(A, 1, "Boom", 3)
-			DataService.GetData(A).strength = 0
-			local coins = DataService.GetData(A).coins
+			local data = DataService.GetData(A)
+			data.strength = 0
+			local coins = data.coins
 			throwRolls(0.1, 0, 0.9) -- Common, первый предмет зоны, не босс
-			local result = throwOnce(A, 1, "Boom", true)
-			check(stockOf(A, 1, "Boom") == 3, "Бум зоны 1 списан (D103: бесплатный)")
+			local result = throwOnce(A, "Boom", true)
+			check(
+				next(DataService.Lovibums(A)) == nil,
+				"Бум попал в запас (D121: он бесплатный)"
+			)
 			check(result.quality == 1 and result.zone == 1, "идеальное нажатие, зона 1")
 			check(
-				math.abs(result.distance - ThrowRules.Distance(0, 1, "Boom", 1)) < 1e-6,
+				result.distance == ThrowRules.Shot(0, 1, "Boom", 0).total and result.distance == Throw.Distance.Perfect,
 				"дальность не по правилам: " .. tostring(result.distance)
 			)
 			check(result.rarity == "Common" and result.floor == nil and not result.sold, "награда не та")
 			check(
-				math.abs(result.luck - ThrowRules.Luck(result.depth)) < 1e-9 and result.luck > 1,
+				math.abs(result.luck - ThrowRules.Luck(result.depth, 1)) < 1e-9 and result.luck > 1,
 				"удача по глубине"
 			)
 			check(result.oneIn == ThrowRules.OneIn(result.chance) and result.chance > 0, "«1 из N»")
 			-- D100: «1 из N» — шанс редкости особи (вид — любой из коллекции биома)
 			check(
-				math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", "Common", nil, 1)) < 1e-9,
+				math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", "Common", 1)) < 1e-9,
 				"«1 из N» не по редкости особи"
 			)
-			check(
-				result.record == true and A:GetAttribute("ThrowRecord") == math.floor(result.distance + 0.5),
-				"рекорд"
-			)
+			check(result.record == true and A:GetAttribute("ThrowRecord") == result.distance, "рекорд")
 			check(DataService.Throw(A).record == result.distance, "рекорд не в профиле")
 			local uid = ItemRegistry.GetCarriedBy(A)
 			local entry = uid and ItemRegistry.Get(uid)
@@ -4720,8 +4789,8 @@ test(
 				"существо не из набора зоны 1"
 			)
 			check(
-				entry.rarity == "Common" and entry.boss == 1,
-				"редкость особи или зона не записаны"
+				entry.rarity == "Common" and entry.boss == 1 and entry.zone == 1,
+				"редкость особи, биом или зона не записаны"
 			)
 			check(
 				entry.part:GetAttribute("Rarity") == "Common",
@@ -4732,33 +4801,32 @@ test(
 				flight and flight.user == A.UserId and flight.zone == 1 and flight.name == A.Name,
 				"полёт не разослан"
 			)
-			-- руки заняты — второй бросок не начинается, Ловибум цел
+			-- руки заняты — второй бросок не начинается
 			A:ClearSent()
 			check(
-				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("hands are full"),
+				not ThrowService.Start(A, "Boom") and A:WasNotified("hands are full"),
 				"бросок с занятыми руками"
 			)
-			check(stockOf(A, 1, "Boom") == 3, "отказ тронул запас")
-			-- продажа капсулы из рук: доход этажа за SellSeconds секунд
-			local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, "Common"))
+			-- продажа капсулы из рук: доход особи за SellSeconds секунд
+			local price = ThrowRules.SellPrice(ThrowRules.RarityIncome(1, "Common"))
 			check(result.price == price, "цена продажи в событии")
 			check(ThrowService.SellCarried(A), "капсула не продалась")
 			check(
 				ItemRegistry.GetCarriedBy(A) == nil and ItemRegistry.Get(uid) == nil,
 				"после продажи капсула осталась"
 			)
-			check(DataService.GetData(A).coins == coins + price, "монеты за продажу")
+			check(data.coins == coins + price, "монеты за продажу")
 			check(not ThrowService.SellCarried(A), "продажа пустых рук")
 			-- край шкалы и подделанный момент нажатия: точность 0, не больше идеала
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.Scale = { period = 2, phase = 0 }
 			A:ClearSent()
 			onPad(A)
-			check(ThrowService.Start(A, 1, "Boom"), "второй бросок не начался")
+			check(ThrowService.Start(A, "Boom"), "второй бросок не начался")
 			local session = ThrowService.Handlers.Session(A)
 			local state = lastSent(A, Remotes.Names.ThrowState)
 			check(
-				session and state and state.period == 2 and state.at == session.startedAt,
+				session and state and state.period == 2 and state.at == session.startedAt and state.kind == "Boom",
 				"шкала не отправлена"
 			)
 			check(
@@ -4772,70 +4840,36 @@ test(
 				"подделанный момент дал точность " .. tostring(second and second.quality)
 			)
 			check(
-				second.distance <= ThrowRules.Distance(0, 1, "Boom", 1) and second.record == false,
+				second.distance < result.distance and second.record == false,
 				"подделка побила рекорд"
 			)
 			check(not ThrowService.Press(A, 0), "повторное нажатие после броска")
 			ThrowService.SellCarried(A)
-			-- отказы: не у края обрыва, нет Ловибума, чужой уровень и вид
+			-- отказы: не у края обрыва, чужой вид, мусор
 			A:MoveTo(MapLayout.ThrowSpot + Vector3.new(200, 3, 0))
 			A:ClearSent()
 			check(
-				not ThrowService.Start(A, 1, "Boom") and A:WasNotified("strip"),
+				not ThrowService.Start(A, "Boom") and A:WasNotified("strip"),
 				"бросок не из пушки (D102: пушка — у полосы)"
 			)
 			onPad(A)
-			check(not ThrowService.Start(A, 1, "Mega"), "бросок без Ловибума этого вида")
-			check(
-				not ThrowService.Start(A, 99, "Boom") and not ThrowService.Start(A, 1, "Нет"),
-				"чужой уровень или вид"
-			)
-			check(
-				not ThrowService.Start(A, 0 / 0, "Boom") and not ThrowService.Start(A, "1", "Boom"),
-				"мусор вместо уровня"
-			)
-			check(stockOf(A, 1, "Boom") == 3, "отказы тронули запас")
-			-- уровень Ловибума — потолок (D75, D86): сила на конец карты, Ловибум уровня 1 — не дальше зоны 1 «Свалка I»;
-			-- удача — по месту покоя после отката (разброс, владелец 2026-12-02): у конца зоны, не дальше отката
-			-- Throw.Scatter.Roll
-			DataService.GetData(A).strength = 1e12
-			throwRolls(0.1, 0, 0.9)
-			local capped = throwOnce(A, 1, "Boom", true)
-			local rollBack = Throw.Scatter.Roll[2] / MapLayout.ZoneLength(1)
-			check(capped.zone == 1, "уровень 1 улетел дальше зоны 1")
-			check(
-				capped.depth <= 1
-					and capped.depth >= 1 - rollBack - 1e-6
-					and capped.stage == 1
-					and capped.biome == 1
-					and math.abs(capped.luck - ThrowRules.Luck(capped.depth, 1)) < 1e-9,
-				("потолок: место покоя не у конца Свалки I (глубина %s, ступень %s, удача %s)"):format(
-					capped.depth,
-					tostring(capped.stage),
-					capped.luck
+			for _, kind in { "Нет", 1 :: any, 0 / 0 :: any, {} :: any } do
+				A:ClearSent()
+				check(
+					not ThrowService.Start(A, kind) and A:WasNotified("No such Catchaboom"),
+					"чужой вид: " .. tostring(kind)
 				)
-			)
-			check(
-				math.abs(capped.distance - ThrowRules.Mark(2)) < 1e-6,
-				"дальность не упёрлась в конец зоны 1"
-			)
-			-- D86: зона трассы = ступень биома (зона 1 — Свалка I, зона 4 — Свалка IV с Легендарными весом ≈ 1 %); пока
-			-- Легендарных в коллекции нет, их доля уходит в Common — «1 из N» по этажу
-			check(
-				result.stage == 1 and capped.stage == 1,
-				("ступень биома: %s и %s"):format(tostring(result.stage), tostring(capped.stage))
-			)
-			ThrowService.SellCarried(A)
-			giveLovibums(A, 4, "Boom", 1)
-			DataService.GetData(A).strength = 139 -- чуть ниже Барахолки I: при слабом нажатии — Свалка IV (порог 105)
+			end
+			-- зона трассы = ступень биома (D86): зона 4 — Свалка IV; её удача, шансы и доход — в награде
+			data.strength = POWER[4]
 			throwRolls(0.1, 0, 0.9)
-			local deep = throwOnce(A, 4, "Boom", false)
+			local deep = throwOnce(A, "Boom", true)
 			check(
 				deep.zone == 4
 					and deep.biome == 1
 					and deep.stage == 4
 					and math.abs(deep.luck - ThrowRules.Luck(deep.depth, 4)) < 1e-9,
-				("уровень 4, сила 139: зона %s, биом %s, ступень %s, удача %s"):format(
+				("сила порога зоны 4: зона %s, биом %s, ступень %s, удача %s"):format(
 					tostring(deep.zone),
 					tostring(deep.biome),
 					tostring(deep.stage),
@@ -4843,45 +4877,44 @@ test(
 				)
 			)
 			check(
-				math.abs(deep.chance - ThrowRules.Chance(1, deep.luck, "Boom", deep.rarity, nil, 4)) < 1e-9,
+				math.abs(deep.chance - ThrowRules.Chance(1, deep.luck, "Boom", deep.rarity, 4)) < 1e-9,
 				"Свалка IV: «1 из N» не по редкости особи"
 			)
-			-- D87 п.1: доход ступени — ступень IV хранится в записи этажа и даёт ×r^0.6
-			local entry = deep.uid and ItemRegistry.Get(deep.uid)
+			-- D122: зона поимки хранится в записи и даёт доход и цену
+			entry = deep.uid and ItemRegistry.Get(deep.uid)
 			check(
-				entry ~= nil and entry.stage == 4 and entry.part and entry.part:GetAttribute("Stage") == 4,
-				"ступень IV не записана в награду"
+				entry ~= nil and entry.zone == 4 and entry.part and entry.part:GetAttribute("CaughtZone") == 4,
+				"зона 4 не записана в награду"
 			)
 			check(
 				deep.income == IncomeService.Of(deep.itemId, deep.rarity, 4)
-					and deep.income >= IncomeService.Of(deep.itemId, deep.rarity),
-				("доход ступени IV: %s"):format(tostring(deep.income))
+					and deep.income > IncomeService.Of(deep.itemId, deep.rarity, 1),
+				("доход зоны 4: %s"):format(tostring(deep.income))
 			)
 			check(
-				entry ~= nil
-					and ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.stage))
-						== deep.price,
-				"цена продажи — от ступени"
+				deep.price == ThrowRules.SellPrice(deep.income),
+				"цена продажи — не от зоны поимки"
 			)
+			coins = data.coins
 			ThrowService.SellCarried(A)
-			-- восстановление из профиля сохраняет ступень; нечитаемая — I
-			local ok3 = ItemRegistry.Restore("d87-stage-3", deep.itemId, A.UserId, "storage", nil, nil, "Epic", 3)
-			local ok9 = ItemRegistry.Restore("d87-stage-9", deep.itemId, A.UserId, "storage", nil, nil, "Gold", 9)
+			check(data.coins == coins + deep.price, "продано не по цене зоны поимки")
+			-- восстановление из профиля сохраняет зону; нечитаемая — родная зона вида
+			local known = ItemRegistry.Restore("d122-zone-7", deep.itemId, A.UserId, "storage", nil, nil, "Epic", 7)
+			local broken = ItemRegistry.Restore("d122-zone-99", deep.itemId, A.UserId, "storage", nil, nil, "Gold", 99)
 			check(
-				ok3
-					and ok9
-					and ItemRegistry.Get("d87-stage-3").stage == 3
-					and ItemRegistry.Get("d87-stage-9").stage == nil,
-				"ступень из профиля"
+				known
+					and broken
+					and ItemRegistry.Get("d122-zone-7").zone == 7
+					and ItemRegistry.Get("d122-zone-99").zone == nil,
+				"зона из профиля"
 			)
 			-- D100: редкость особи из профиля; чужой ключ (прежний этаж) — редкость вида
 			check(
-				ItemRegistry.Get("d87-stage-3").rarity == "Epic" and ItemRegistry.Get("d87-stage-9").rarity == nil,
+				ItemRegistry.Get("d122-zone-7").rarity == "Epic" and ItemRegistry.Get("d122-zone-99").rarity == nil,
 				"редкость особи из профиля"
 			)
-			ItemRegistry.Unload("d87-stage-3")
-			ItemRegistry.Unload("d87-stage-9")
-			DataService.GetData(A).strength = 0
+			ItemRegistry.Unload("d122-zone-7")
+			ItemRegistry.Unload("d122-zone-99")
 		end)
 		throwCleanup()
 		if not ok then
@@ -4891,11 +4924,458 @@ test(
 )
 
 test(
+	"D121 дальность: сила + нажатие + ветер + Турбо, слагаемые сходятся; не меньше 10 м; дальше конца карты — зона 12, лишнее в удачу; место покоя — в зоне итога",
+	function(A)
+		ensureDay()
+		local ok, err = pcall(function()
+			local D = Throw.Distance
+			local data = DataService.GetData(A)
+			local root = A.Character.PrimaryPart :: BasePart
+			giveLovibums(A, "Turbo", 2)
+			-- выстрел при силе strength и ветре wind; проверяет строку итога, зону и удачу
+			local function shoot(label: string, kind: string, strength: number, perfect: boolean, wind: number): any
+				ThrowService.SellCarried(A) -- руки свободны для следующего броска
+				data.strength = strength
+				throwRolls(0.1, 0, 0.9)
+				local result = throwOnce(A, kind, perfect, wind)
+				local shot = result.shot
+				check(
+					shot.power == math.floor(ThrowRules.PowerMetres(strength) + 0.5)
+						and shot.turbo == Throw.Kinds[kind].Metres
+						and shot.wind == wind,
+					label .. ": слагаемые не те"
+				)
+				check(
+					result.distance == shot.total
+						and shot.total == math.max(D.Min, shot.power + shot.press + shot.turbo + shot.wind),
+					("%s: слагаемые не сходятся с итогом %s"):format(
+						label,
+						tostring(result.distance)
+					)
+				)
+				local zone, _, extra = ThrowRules.Landing(result.distance)
+				check(
+					result.zone == zone and FlightPath.ZoneAt(root.Position.Z) == zone,
+					("%s: %s м, зона %s, место покоя в зоне %s"):format(
+						label,
+						tostring(result.distance),
+						tostring(result.zone),
+						tostring(FlightPath.ZoneAt(root.Position.Z))
+					)
+				)
+				check(
+					math.abs(result.luck - ThrowRules.Luck(result.depth, result.stage, extra)) < 1e-9,
+					label .. ": удача не по месту покоя"
+				)
+				return result
+			end
+			-- сила ровно на пороге зоны и PERFECT; ветер и Турбо — сверху
+			for _, zone in { 1, 3, 6, 9, ThrowRules.Zones } do
+				local result = shoot("порог зоны " .. zone, "Boom", POWER[zone], true, 0)
+				check(
+					result.zone == zone and result.distance == ThrowRules.Mark(zone) + D.Perfect,
+					("порог зоны %d: %s м"):format(zone, tostring(result.distance))
+				)
+			end
+			local calm = ThrowRules.Mark(6) + D.Perfect
+			check(
+				shoot("попутный ветер", "Boom", POWER[6], true, 37).distance == calm + 37,
+				"ветер не прибавился"
+			)
+			check(
+				shoot("Турбо против ветра", "Turbo", POWER[6], true, -85).distance
+					== calm + Throw.Kinds.Turbo.Metres - 85,
+				"Турбо или встречный ветер посчитаны неверно"
+			)
+			-- меньше минимума не бывает
+			local least = shoot("низ шкалы против ветра", "Boom", 0, false, -2 * D.Wind)
+			check(least.distance == D.Min and least.shot.least == true and least.zone == 1, "не минимум")
+			-- дальше конца карты: последняя зона, лишние метры (не больше ExtraMax) — в удачу
+			local far = shoot("дальше карты", "Turbo", POWER[ThrowRules.Zones + 1], true, 2 * D.Wind)
+			check(
+				far.distance > ThrowRules.MapEnd + D.ExtraMax and far.zone == ThrowRules.Zones,
+				("дальше карты: %s м, зона %s"):format(tostring(far.distance), tostring(far.zone))
+			)
+			check(
+				math.abs(far.luck - ThrowRules.Luck(far.depth, far.stage) * (1 + D.ExtraLuck * D.ExtraMax / D.Zone))
+					< 1e-9,
+				"лишние метры не ушли в удачу"
+			)
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D121 Мега: две редкости — остаётся лучшая, в любом порядке; «1 из N» — по двум розыгрышам; тратится одна",
+	function(A)
+		ensureDay()
+		local ok, err = pcall(function()
+			AnnounceService.Audience = function()
+				return { A }
+			end
+			DataService.GetData(A).strength = POWER[4]
+			giveLovibums(A, "Mega", 2)
+			for i, rolls in { { 0.1, 0.9999 }, { 0.9999, 0.1 } } do
+				throwRolls(rolls[1], rolls[2], 0.6, 0.9)
+				local result = throwOnce(A, "Mega", true)
+				check(
+					result.rarity == ThrowRules.RollCreature(1, result.luck, 4, 0.9999) and result.rarity ~= "Common",
+					"осталась не лучшая: " .. tostring(result.rarity)
+				)
+				check(
+					result.itemId == ThrowRules.RollItem(4, 0.6) and result.boss == nil,
+					"вторая редкость сбила очередь: вид и босс не те"
+				)
+				check(
+					math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Mega", result.rarity, 4)) < 1e-9,
+					"«1 из N» не по двум розыгрышам"
+				)
+				check(
+					result.shot.turbo == 0 and stockOf(A, "Mega") == 2 - i,
+					"Мега добавила метры или не списана"
+				)
+				ThrowService.Shown(A)
+				ThrowService.SellCarried(A)
+			end
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D121 нет Турбо и Меги: заряжен Бум и строка игроку; есть — заряжен выбранный и тратится по одному",
+	function(A)
+		ensureDay()
+		local ok, err = pcall(function()
+			DataService.GetData(A).strength = 0
+			for _, kind in { "Turbo", "Mega" } do
+				onPad(A)
+				A:ClearSent()
+				check(ThrowService.Start(A, kind), kind .. ": заряд не начался")
+				check(
+					ThrowService.Handlers.Session(A).kind == "Boom"
+						and lastSent(A, Remotes.Names.ThrowState).kind == "Boom",
+					kind .. ": заряжен не Бум"
+				)
+				check(
+					A:WasNotified("Throw.NoneLeft"),
+					kind .. ": игроку не сказали, что вид кончился"
+				)
+				ThrowService.Cancel(A)
+				giveLovibums(A, kind, 2)
+				throwRolls(0.1, 0.1, 0.9, 0.9) -- и у Меги (вторая редкость), и у Турбо последнее число — не босс
+				local result = throwOnce(A, kind, true)
+				check(result.kind == kind and not A:WasNotified("Throw.NoneLeft"), kind .. ": выстрел не им")
+				check(stockOf(A, kind) == 1, kind .. ": списан не один")
+				ThrowService.SellCarried(A)
+			end
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D122 счётчик босса: копит шанс ступени; дошёл до конца — босс точно и счётчик пуст; отказ реестра возвращает Ловибум, рекорд, босса, крышу и счётчик",
+	function(A)
+		ensureDay()
+		local transition = ItemRegistry.Transition
+		local ok, err = pcall(function()
+			AnnounceService.Audience = function()
+				return { A }
+			end
+			AnnounceService.Publish = function() end
+			local data = DataService.GetData(A)
+			local function meter(biome: number): number
+				return DataService.Throw(A).bossMeter["Z" .. biome] or 0
+			end
+			local function shoot(zone: number, bossRoll: number): any
+				data.strength = POWER[zone]
+				throwRolls(0.1, 0, bossRoll)
+				local result = throwOnce(A, "Boom", true)
+				ThrowService.Shown(A)
+				ThrowService.SellCarried(A)
+				return result
+			end
+			-- мимо босса: счётчик биома растёт на шанс ступени зоны
+			check(shoot(1, 0.9).boss == nil, "босс выпал при большом числе")
+			check(
+				math.abs(meter(1) - ThrowRules.BossChance(1)) < 1e-12,
+				"счётчик не вырос на шанс зоны 1"
+			)
+			shoot(4, 0.9)
+			check(
+				math.abs(meter(1) - ThrowRules.BossChance(1) - ThrowRules.BossChance(4)) < 1e-12 and meter(2) == 0,
+				"счётчик биома 1 не вырос на шанс зоны 4"
+			)
+			-- до единицы не хватает одного шанса — босс точно, каким бы ни было случайное число
+			DataService.Throw(A).bossMeter.Z1 = 1 - ThrowRules.BossChance(4)
+			local sure = shoot(4, 0.999999)
+			local saved = DataService.Throw(A)
+			check(
+				sure.boss == 1 and saved.bosses.Z1 == 1 and saved.bossZone.Z1 == 4,
+				"полный счётчик не дал босса"
+			)
+			check(
+				saved.bossMeter.Z1 == nil and saved.roof == 1,
+				"счётчик не сброшен или босс не на крыше"
+			)
+			-- реестр отказал: выпал бы босс 2 и новый рекорд — всё возвращается как было
+			giveLovibums(A, "Turbo", 2)
+			data.strength = POWER[6]
+			saved.bossMeter.Z2 = 0.4
+			local record = saved.record
+			onPad(A)
+			throwRolls(0.1, 0, 0)
+			ThrowService.Scale = { period = 2, phase = 0.5 }
+			A:ClearSent()
+			check(ThrowService.Start(A, "Turbo"), "заряд не начался")
+			ItemRegistry.Transition = function()
+				return false
+			end
+			ThrowService.Press(A, workspace:GetServerTimeNow())
+			ItemRegistry.Transition = transition
+			saved = DataService.Throw(A)
+			check(
+				lastSent(A, Remotes.Names.ThrowResult) == nil and A:WasNotified("your Catchaboom is back"),
+				"отказ реестра: выстрел состоялся или без сообщения"
+			)
+			check(stockOf(A, "Turbo") == 2, "Ловибум не вернулся")
+			check(
+				saved.record == record
+					and saved.bossMeter.Z2 == 0.4
+					and saved.bosses.Z2 == nil
+					and saved.bossZone.Z2 == nil
+					and saved.roof == 1,
+				"рекорд, счётчик или босс не вернулись"
+			)
+			check(
+				ItemRegistry.GetCarriedBy(A) == nil and not ThrowService.InCannon(A) and not ThrowService.Flying(A),
+				"после отказа игрок с капсулой, в пушке или в полёте"
+			)
+			-- тот же выстрел без отказа: босс, рекорд и списание
+			throwRolls(0.1, 0, 0)
+			local result = throwOnce(A, "Turbo", true)
+			saved = DataService.Throw(A)
+			check(
+				result.boss == 2 and saved.bossMeter.Z2 == nil and saved.record > record and stockOf(A, "Turbo") == 1,
+				"после отказа обычный выстрел не прошёл"
+			)
+			ThrowService.Shown(A)
+			ThrowService.SellCarried(A)
+		end)
+		ItemRegistry.Transition = transition
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D122 крыша: сам встаёт босс с большим доходом, с меньшим — нет; доход босса — от лучшей зоны, где он пойман",
+	function(A)
+		ensureDay()
+		local ok, err = pcall(function()
+			AnnounceService.Audience = function()
+				return { A }
+			end
+			AnnounceService.Publish = function() end
+			-- босс из зоны zone; после показа на крыше должен стоять босс биома biome, пойманный в зоне best
+			local function win(zone: number, biome: number, best: number)
+				DataService.GetData(A).strength = POWER[zone]
+				throwRolls(0.1, 0, 0)
+				local result = throwOnce(A, "Boom", true)
+				check(result.boss == ThrowRules.Biome(zone), ("зона %d: босс не выпал"):format(zone))
+				ThrowService.Shown(A)
+				ThrowService.SellCarried(A)
+				local saved = DataService.Throw(A)
+				check(
+					saved.roof == biome,
+					("после босса зоны %d на крыше %s, ждали %d"):format(
+						zone,
+						tostring(saved.roof),
+						biome
+					)
+				)
+				check(
+					IncomeService.RoofOf(A) == math.floor(ThrowRules.BossIncome(best) + 0.5),
+					("после босса зоны %d доход крыши %s"):format(
+						zone,
+						tostring(IncomeService.RoofOf(A))
+					)
+				)
+			end
+			win(2, 1, 2)
+			win(5, 2, 5) -- доход больше — встал сам
+			win(4, 2, 5) -- босс 1 лучше прежнего, но до босса 2 не дотянул
+			check(DataService.Throw(A).bossZone.Z1 == 4, "лучшая зона босса 1 не записана")
+			check(ThrowService.SetRoof(A, 1), "свой босс не ставится на крышу")
+			win(1, 1, 4) -- худшая зона доход босса 1 не уменьшает
+			win(9, 3, 9)
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D122 обучение, шаги 1–3: ни Легендарного, ни босса даже при числах 0.9999 и 0, счётчик стоит; с шага 4 выпадают",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideService = require(Server.Services.GuideService)
+		local S = TestPlayer.new("Тест_ученик_шансы")
+		S.UserId = A.UserId + 7600
+		ctx.track(S)
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local ok, err = pcall(function()
+			AnnounceService.Audience = function()
+				return { S }
+			end
+			AnnounceService.Publish = function() end
+			DataService.GetData(S).strength = POWER[4]
+			-- шаг ставится уже в пушке: посадка сама ведёт с шага 1 на шаг 2
+			local function shoot(step: number, kind: string): any
+				onPad(S)
+				GuideService.Set(S, step)
+				if kind == "Mega" then
+					giveLovibums(S, "Mega", 1)
+					throwRolls(0.9999, 0.9999, 0, 0)
+				else
+					throwRolls(0.9999, 0, 0)
+				end
+				local result = throwOnce(S, kind, true)
+				ThrowService.Shown(S)
+				ThrowService.SellCarried(S)
+				return result
+			end
+			for step = 1, 3 do
+				for _, kind in { "Boom", "Mega" } do
+					local result = shoot(step, kind)
+					local saved = DataService.Throw(S)
+					check(
+						result.rarity == "Epic" and result.boss == nil,
+						("шаг %d, %s: выпал %s, босс %s"):format(
+							step,
+							kind,
+							tostring(result.rarity),
+							tostring(result.boss)
+						)
+					)
+					check(
+						math.abs(result.chance - ThrowRules.Chance(1, result.luck, kind, "Epic", 4, true)) < 1e-9,
+						("шаг %d, %s: «1 из N» считает Легендарных"):format(step, kind)
+					)
+					check(
+						next(saved.bossMeter) == nil and next(saved.bosses) == nil and saved.roof == nil,
+						("шаг %d, %s: счётчик или босс в профиле"):format(step, kind)
+					)
+				end
+			end
+			local free = shoot(4, "Boom")
+			check(
+				free.rarity == "Legendary" and free.boss == 1,
+				"на шаге 4 всё ещё без Легендарных и босса"
+			)
+		end)
+		GuideService.Set(S, 0)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D122 монстр зон 5–12: после сохранения и нового входа — та же зона поимки и тот же доход (в инвентаре и на постаменте)",
+	function(A, _B, ctx)
+		ensureDay()
+		local caught: { [string]: { zone: number, income: number } } = {}
+		local shown: string
+		local ok, err = pcall(function()
+			local plot = plotOf(A)
+			local foreign = 0
+			for zone = 5, ThrowRules.Zones do
+				DataService.GetData(A).strength = POWER[zone]
+				throwRolls(0.1, 0.999, 0.9) -- последний вид набора: чаще всего — гость из другой зоны
+				local result = throwOnce(A, "Boom", true)
+				check(
+					result.zone == zone,
+					("бросок в зону %d лёг в зону %s"):format(zone, tostring(result.zone))
+				)
+				check(
+					result.income == math.floor(ThrowRules.RarityIncome(zone, result.rarity) + 0.5),
+					("зона %d: доход %s"):format(zone, tostring(result.income))
+				)
+				foreign += if ThrowRules.NativeZone(result.itemId) ~= zone then 1 else 0
+				ThrowService.Shown(A)
+				caught[result.uid] = { zone = zone, income = result.income }
+				if zone == ThrowRules.Zones then
+					shown = result.uid
+					near(A, plot.showcases[1])
+					MuseumService.Handlers.Display(A, plot, 1)
+				else
+					near(A, plot.chest)
+					InventoryService.Handlers.StoreCarried(A, plot)
+				end
+				settle()
+			end
+			check(
+				foreign > 0,
+				"все виды из своих зон: чужую зону поимки проверить нечем"
+			)
+		end)
+		throwCleanup()
+		check(ok, tostring(err))
+		local userId = A.UserId
+		leave(A)
+		local again = TestPlayer.new("Тест_A_снова")
+		again.UserId = userId
+		ctx.track(again)
+		check(join(again), "повторный вход не удался")
+		for uid, was in caught do
+			local entry, record = ItemRegistry.Get(uid), DataService.GetData(again).items[uid]
+			check(entry and record, ("монстр зоны %d пропал после входа"):format(was.zone))
+			check(
+				entry.zone == was.zone and record.zone == was.zone,
+				("зона %d после входа: в реестре %s, в профиле %s"):format(
+					was.zone,
+					tostring(entry.zone),
+					tostring(record.zone)
+				)
+			)
+			check(
+				IncomeService.Of(entry.itemId, entry.rarity, entry.zone) == was.income,
+				("зона %d: доход после входа другой"):format(was.zone)
+			)
+		end
+		check(
+			ItemRegistry.Get(shown).state == "Displayed",
+			"экспонат зоны 12 не на постаменте"
+		)
+		check(
+			IncomeService.TotalFor(again.UserId) == caught[shown].income,
+			"доход музея после входа — не доход зоны поимки"
+		)
+	end
+)
+
+test(
 	"D100 повтор «Уже есть» (тот же вид той же редкости), музей допускает повторы, авто-продажа по редкости особи, продажа из инвентаря",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 8)
 			DataService.GetData(A).strength = 0
 			local plotA = plotOf(A)
 			-- бросок: первый вид зоны (itemRoll), не босс; rarity — редкость особи (ForceRarity, только Studio)
@@ -4903,7 +5383,7 @@ test(
 				onPad(A)
 				throwRolls(0.1, itemRoll or 0, 0.9)
 				ThrowService.ForceRarity = rarity
-				local result = throwOnce(A, 1, "Boom", false)
+				local result = throwOnce(A, "Boom", false)
 				ThrowService.ForceRarity = nil
 				return result
 			end
@@ -4931,7 +5411,7 @@ test(
 			InventoryService.Handlers.StoreCarried(A, plotA)
 			check(ItemRegistry.Get(third.uid).state == "Stored", "третий не лёг в инвентарь")
 			local coins = DataService.GetData(A).coins
-			local price = ThrowRules.SellPrice(IncomeService.Of(third.itemId, "Common"))
+			local price = ThrowRules.SellPrice(third.income)
 			InventoryService.Handlers.Action(A, "Sell", third.uid)
 			check(
 				ItemRegistry.Get(third.uid) == nil and DataService.GetData(A).items[third.uid] == nil,
@@ -4965,7 +5445,6 @@ test(
 				"фильтр не очищен"
 			)
 			coins = DataService.GetData(A).coins
-			local stock = stockOf(A, 1, "Boom")
 			local fourth = throwSame("Common")
 			check(
 				fourth.duplicate and fourth.sold and fourth.uid == nil,
@@ -4975,10 +5454,7 @@ test(
 				ItemRegistry.GetCarriedBy(A) == nil,
 				"после авто-продажи в руках капсула"
 			)
-			check(
-				DataService.GetData(A).coins == coins + fourth.price and stockOf(A, 1, "Boom") == stock, -- D103: Бум зоны 1 не тратится
-				"монеты и Ловибум"
-			)
+			check(DataService.GetData(A).coins == coins + fourth.price, "монеты за авто-продажу")
 			-- авто-продажа по редкости особи: Обычный другого вида — продаётся, даже не повтор
 			ThrowService.SetAutoSell(A, { creature = "Common" })
 			local other = throwSame("Common", 0.6)
@@ -5081,7 +5557,7 @@ test(
 )
 
 test(
-	"D103 новичок: 0 монет и 0 Ловибумов — на полосе выстрел Бумом зоны 1 ловит монстра, постамент, доход; Бум зоны 1 не тратится, платный — по одному",
+	"D103 новичок: 0 монет и 0 Ловибумов — на полосе выстрел бесплатным Бумом ловит монстра, постамент, доход; второй выстрел — снова бесплатно",
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
@@ -5093,19 +5569,12 @@ test(
 			for key in lovibums do
 				lovibums[key] = nil
 			end
-			-- платного нет — отказ без списания
-			A:ClearSent()
-			onPad(A)
-			check(
-				not ThrowService.Start(A, 1, "Turbo") and A:WasNotified("No such Catchaboom"),
-				"Турбо без запаса не отклонён"
-			)
-			-- Бум зоны 1 — бесплатно: поймал Обычного первого вида зоны 1, запас пуст как был
+			-- Бум — бесплатно: поймал Обычного первого вида зоны 1, запас пуст как был
 			throwRolls(0.1, 0, 0.9) -- Common, первый вид зоны, не босс
-			local result = throwOnce(A, 1, "Boom", true)
+			local result = throwOnce(A, "Boom", true)
 			check(
 				result.zone == 1 and result.rarity == "Common" and not result.sold,
-				"выстрел Бумом зоны 1 не поймал"
+				"выстрел Бумом не поймал"
 			)
 			check(next(DataService.Lovibums(A)) == nil, "бесплатный Бум изменил запас")
 			local uid = ItemRegistry.GetCarriedBy(A)
@@ -5127,17 +5596,11 @@ test(
 			)
 			-- снова и снова — бесплатно
 			throwRolls(0.1, 0, 0.9)
-			local again = throwOnce(A, 1, "Boom", true)
+			local again = throwOnce(A, "Boom", true)
 			check(
 				again.zone == 1 and next(DataService.Lovibums(A)) == nil,
 				"второй бесплатный выстрел"
 			)
-			ThrowService.SellCarried(A)
-			-- платный вид тратится по одному, как раньше
-			giveLovibums(A, 1, "Turbo", 2)
-			throwRolls(0.1, 0, 0.9)
-			throwOnce(A, 1, "Turbo", true)
-			check(stockOf(A, 1, "Turbo") == 1, "Турбо зоны 1 не списан")
 			ThrowService.SellCarried(A)
 		end)
 		throwCleanup()
@@ -5195,8 +5658,8 @@ test(
 
 			-- бесплатный Бум: посадка и выстрел — тем же путём, что в игре
 			throwRolls(0.1, 0, 0.9)
-			local result = throwOnce(S, 1, "Boom", true)
-			check(result.zone == 1 and not result.sold, "Бум зоны 1 не поймал")
+			local result = throwOnce(S, "Boom", true)
+			check(result.zone == 1 and not result.sold, "выстрел Бумом не поймал")
 			at(3, "Display", "после выстрела")
 			check(
 				sent().target == plot.showcases[1],
@@ -5256,7 +5719,7 @@ test(
 			check(
 				last.target == plot.showcases[1]
 					and string.sub(last.text.key, 1, 10) == "Guide.Earn"
-					and last.text.args[1] == IncomeService.Of(entry.itemId, entry.rarity, entry.stage),
+					and last.text.args[1] == IncomeService.Of(entry.itemId, entry.rarity, entry.zone),
 				"шаг 4: не тот доход или цель"
 			)
 			ensureDay()
@@ -5674,79 +6137,7 @@ test(
 	end
 )
 test(
-	"D104 п.10: Бум уровня 1 — только Свалка I: новичок (сила 0) с бесплатным Бумом при полном заряде, большая сила и Бум 1, сила 0 при любом заряде — место покоя в зоне 1, не на полосе и не в обрыве",
-	function(A, _B, ctx)
-		ensureDay()
-		local S = TestPlayer.new("Тест_дальность")
-		S.UserId = A.UserId + 7500
-		ctx.track(S)
-		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
-		local ok, err = pcall(function()
-			local data = DataService.GetData(S)
-			check(data.strength == 0 and next(DataService.Lovibums(S)) == nil, "новичок не с нуля")
-			local root = S.Character.PrimaryPart :: BasePart
-			local zone1 = FlightPath.Zone(1)
-			check(zone1 ~= nil, "нет пола зоны 1 на карте")
-			-- бросок бесплатным Бумом с фазой шкалы phase (0.5 — полный заряд): зона результата и зона места покоя
-			local function shoot(phase: number, label: string)
-				ThrowService.SellCarried(S) -- руки свободны для следующего броска
-				ThrowService.Scale = { period = 2, phase = phase }
-				S:ClearSent()
-				onPad(S)
-				check(
-					ThrowService.Start(S, 1, "Boom"),
-					label .. ": бросок не начался " .. table.concat(S:Notices(), "; ")
-				)
-				check(
-					ThrowService.Press(S, workspace:GetServerTimeNow()),
-					label .. ": нажатие не принято"
-				)
-				ThrowService.Handlers.Land(S)
-				local result = lastSent(S, Remotes.Names.ThrowResult)
-				check(result ~= nil, label .. ": нет результата")
-				local z = root.Position.Z
-				check(
-					result.zone == 1 and FlightPath.ZoneAt(z) == 1,
-					("%s: зона %s, место покоя z=%.1f (зона 1: %.1f…%.1f)"):format(
-						label,
-						tostring(result.zone),
-						z,
-						zone1.near,
-						zone1.far
-					)
-				)
-				return result
-			end
-			-- 1) новичок, сила 0, бесплатный Бум, полный заряд
-			throwRolls(0.1, 0, 0.9)
-			local full = shoot(0.5, "сила 0, полный заряд")
-			check(
-				full.quality > 0.95 and full.depth < 1,
-				"полный заряд с силой 0 упёрся в конец зоны"
-			)
-			-- 2) большая сила (как DevTools «Strength») и Бум уровня 1 — всё равно не дальше конца Свалки I
-			for _, strength in { GameConfig.Progression.ZoneStrength[2], GameConfig.Gym.MaxStrength } do
-				data.strength = strength
-				throwRolls(0.1, 0, 0.9)
-				local far = shoot(0.5, ("сила %g"):format(strength))
-				check(far.distance <= ThrowRules.Mark(2) + 1e-6, "дальность за отметкой зоны 2")
-			end
-			-- 3) сила 0 и любой заряд — в Свалке I, не «недолёт» на полосу или в обрыв
-			data.strength = 0
-			for _, phase in { 0, 0.15, 0.3, 0.45, 0.6, 0.85 } do
-				throwRolls(0.1, 0, 0.9)
-				local any = shoot(phase, ("сила 0, фаза %.2f"):format(phase))
-				check(any.distance > 0, "нулевая дальность")
-			end
-		end)
-		throwCleanup()
-		if not ok then
-			error(err, 0)
-		end
-	end
-)
-test(
-	"D103 старт новичка: обучение D55 выключено — новый профиль засчитан при загрузке; бесплатный Бум → монстр → доход → магазин открыт, Бум зоны 2 куплен; улучшение музея доступно",
+	"D103 старт новичка: обучение D55 выключено — новый профиль засчитан при загрузке; бесплатный Бум → монстр → доход → магазин открыт, Турбо куплен; улучшение музея доступно",
 	function(A, _B, ctx)
 		ensureDay()
 		local MuseumUpgradeService = require(Server.Services.MuseumUpgradeService)
@@ -5764,10 +6155,10 @@ test(
 			check(data.coins == 0 and next(DataService.Lovibums(S)) == nil, "новичок не с нуля")
 			local sync = lastSent(S, Remotes.Names.LovibumsChanged)
 			check(sync and sync.open == true, "клиенту магазин закрыт")
-			-- бесплатный Бум зоны 1 → монстр в руках → постамент → доход
+			-- бесплатный Бум → монстр в руках → постамент → доход
 			throwRolls(0.1, 0, 0.9) -- Common, первый вид зоны, не босс
-			local result = throwOnce(S, 1, "Boom", true)
-			check(result.zone == 1 and not result.sold, "Бум зоны 1 не поймал")
+			local result = throwOnce(S, "Boom", true)
+			check(result.zone == 1 and not result.sold, "выстрел Бумом не поймал")
 			local uid = ItemRegistry.GetCarriedBy(S)
 			check(uid ~= nil and uid == result.uid, "монстр не в руках")
 			local plot = plotOf(S)
@@ -5777,14 +6168,15 @@ test(
 			check(entry ~= nil and entry.state == "Displayed", "монстр не на постаменте")
 			IncomeService.Handlers.Tick({ S })
 			check(data.coins > 0, "нет первого дохода")
-			-- магазин открыт: Бум зоны 2 покупается
+			-- магазин открыт: Турбо покупается
 			S:ClearSent()
-			data.coins += 1780
+			local price = CatchRules.Price(ThrowRules.ReachZone(data.strength), "Turbo") :: number
+			data.coins += price
 			local coins = data.coins
-			ShopService.Handlers.Action(S, "Buy", 2, "Boom")
+			ShopService.Handlers.Action(S, "Buy", "Turbo", price)
 			check(
-				stockOf(S, 2, "Boom") == 3 and data.coins == coins - 1780,
-				"Бум зоны 2 не куплен: " .. table.concat(S:Notices(), "; ")
+				stockOf(S, "Turbo") == GameConfig.Catch.PerBuy and data.coins == coins - price,
+				"Турбо не куплен: " .. table.concat(S:Notices(), "; ")
 			)
 			-- улучшение музея: проверка обучения не закрывает
 			data.coins = 1e12
@@ -5804,7 +6196,7 @@ test(
 	function(A, B)
 		ensureDay()
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Turbo", 3) -- платный вид: списание проверяется (Бум зоны 1 бесплатный, D103)
+			giveLovibums(A, "Turbo", 3) -- платный вид: списание проверяется (Бум бесплатный, D121)
 			DataService.GetData(A).strength = 0
 			local root = A.Character.PrimaryPart
 			local edge = MapLayout.ThrowEdge
@@ -5873,7 +6265,7 @@ test(
 			ThrowService.Handlers.Action(B, "Cancel")
 			-- отмена заряда прыжком (ThrowAction «Cancel»): шкала закрыта, выход рядом с пушкой, Ловибум цел; заряд на
 			-- пушке (виден всем — атрибуты модели) появляется со шкалой и снимается с отменой, пушка исчезает
-			check(ThrowService.Start(A, 1, "Turbo"), "заряд не начался")
+			check(ThrowService.Start(A, "Turbo"), "заряд не начался")
 			local session = ThrowService.Handlers.Session(A)
 			check(
 				session
@@ -5900,7 +6292,7 @@ test(
 				"выход — на полосе (снова сел бы сам)"
 			)
 			check(
-				stockOf(A, 1, "Turbo") == 3 and not MoveGuard.IsPinned(A),
+				stockOf(A, "Turbo") == 3 and not MoveGuard.IsPinned(A),
 				"отмена списала Ловибум или держит капкан"
 			)
 			-- подделка нажатия: без заряда не принимается; момент «из будущего» — не лучше идеала
@@ -5912,7 +6304,7 @@ test(
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.Scale = { period = 2, phase = 0 }
 			A:ClearSent()
-			check(ThrowService.Start(A, 1, "Turbo"), "заряд не начался")
+			check(ThrowService.Start(A, "Turbo"), "заряд не начался")
 			check(ThrowService.Press(A, workspace:GetServerTimeNow() + 100), "нажатие не принято")
 			local result = lastSent(A, Remotes.Names.ThrowResult)
 			check(result and result.quality < 0.2, "подделанный момент дал точность")
@@ -5967,11 +6359,11 @@ test(
 				FlightPath.ZoneAt(root.Position.Z) == result.zone,
 				"приземлился не в зоне результата"
 			)
-			check(stockOf(A, 1, "Turbo") == 2, "выстрел не списал Ловибум")
+			check(stockOf(A, "Turbo") == 2, "выстрел не списал Ловибум")
 			-- выход посреди полёта: всё снято, выстрел записан (Ловибум списан один раз)
 			ThrowService.SellCarried(A)
 			onPad(A)
-			check(ThrowService.Start(A, 1, "Turbo"), "третий заряд не начался")
+			check(ThrowService.Start(A, "Turbo"), "третий заряд не начался")
 			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "третье нажатие")
 			check(ThrowService.Flying(A), "третий полёт не начался")
 			ThrowService.OnPlayerRemoving(A)
@@ -5983,7 +6375,7 @@ test(
 				"выход посреди полёта оставил полёт"
 			)
 			check(
-				stockOf(A, 1, "Turbo") == 1,
+				stockOf(A, "Turbo") == 1,
 				"выход посреди полёта: Ловибум списан не один раз"
 			)
 			ThrowService.SellCarried(A)
@@ -5996,22 +6388,22 @@ test(
 )
 
 test(
-	"D119 полоса после ночи: простоял ночь на полосе — утром пушка сажает сама; сидящего и полные руки смена фазы не трогает",
+	"D119 полоса после Судной ночи: простоял её на полосе — утром пушка сажает сама; сидящего и полные руки смена фазы не трогает",
 	function(A, B, ctx)
 		ensureDay()
 		local ok, err = pcall(function()
 			local edge = MapLayout.ThrowEdge
 			local ground, z = MapLayout.Heights.Ground + 3, (edge.z0 + edge.z1) / 2
 			local watch = ThrowService.Handlers.Watch
-			TimeService.SkipTo("Night", 0)
+			doomNight()
 			task.wait(0.3)
-			check(GameTime.Current().phase == "Night", "не ночь")
+			check(GameTime.Current().phase == "DoomNight", "не Судная ночь")
 			A:MoveTo(Vector3.new(5, ground, z))
 			A:ClearSent()
 			watch(A)
 			check(
-				not ThrowService.InCannon(A) and A:WasNotified("closed at night"),
-				"ночью сел или без отказа"
+				not ThrowService.InCannon(A) and A:WasNotified("closed on Raid Night"),
+				"в Судную ночь сел или без отказа"
 			)
 			A:ClearSent()
 			watch(A)
@@ -6041,10 +6433,84 @@ test(
 			ThrowService.Handlers.Phase("Preparation", "Day")
 			watch(B)
 			check(#B:Notices() == 0, "подготовка сняла отметку захода")
-			ThrowService.Handlers.Phase("Day", "Night")
+			ThrowService.Handlers.Phase("Day", "DoomNight")
 			check(ThrowService.InCannon(A), "конец ночи снял сидящего")
 		end)
 		ThrowService.Handlers.Action(A, "Cancel")
+		ensureDay()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D124 обычная ночь: пушка сажает и стреляет, начатый заряд цел, барьера нет, из каньона не выносит, ношу не отнимает; в Судную — трасса закрыта, заряд снят",
+	function(A)
+		ensureDay()
+		local ok, err = pcall(function()
+			DataService.GetData(A).strength = 0
+			TimeService.SkipTo("Night", -2)
+			task.wait(0.3)
+			check(TimeService.Current().phase == "Night", "не обычная ночь")
+			check(
+				not NightService.IsNight() and NightService.Handlers.Barrier().Parent == nil,
+				"обычной ночью стоит барьер"
+			)
+			-- сел, выстрелил, поймал
+			onPad(A)
+			check(
+				ThrowService.InCannon(A),
+				"ночью пушка не посадила: " .. table.concat(A:Notices(), "; ")
+			)
+			throwRolls(0.1, 0, 0.9)
+			local result = throwOnce(A, "Boom", true)
+			local uid = ItemRegistry.GetCarriedBy(A)
+			check(uid ~= nil and uid == result.uid, "ночной выстрел не дал монстра")
+			ThrowService.Shown(A)
+			-- в каньоне с монстром в руках: наступление обычной ночи ничего не меняет
+			local root = A.Character.PrimaryPart :: BasePart
+			A:MoveTo(Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(1) - 40))
+			local at = root.Position
+			check(MapLayout.InDangerZone(at), "место не в каньоне")
+			A:ClearSent()
+			NightService.Handlers.Apply(CLOCK.Night, CLOCK.Day, { A })
+			check(
+				NightService.Handlers.Barrier().Parent == nil and not NightService.IsNight(),
+				"обычная ночь поставила барьер"
+			)
+			check((root.Position - at).Magnitude < 0.01, "обычная ночь вынесла из каньона")
+			check(
+				ItemRegistry.GetCarriedBy(A) == uid and #A:Notices() == 0,
+				"обычная ночь отняла ношу: " .. table.concat(A:Notices(), "; ")
+			)
+			ThrowService.SellCarried(A)
+			-- заряд, начатый днём, обычная ночь не снимает, Судная — снимает
+			ensureDay()
+			ThrowService.Scale = { period = 2, phase = 0 }
+			onPad(A)
+			check(ThrowService.Start(A, "Boom"), "заряд не начался")
+			TimeService.SkipTo("Night", -2)
+			task.wait(0.3)
+			check(
+				ThrowService.Throwing(A) and ThrowService.InCannon(A),
+				"обычная ночь сняла заряд"
+			)
+			A:ClearSent()
+			doomNight()
+			task.wait(0.3)
+			check(
+				not ThrowService.Throwing(A) and not ThrowService.InCannon(A) and A:WasNotified("closed on Raid Night"),
+				"Судная ночь не сняла заряд"
+			)
+			check(NightService.Handlers.Barrier().Parent ~= nil, "в Судную ночь нет барьера")
+			onPad(A)
+			check(
+				not ThrowService.InCannon(A) and not ThrowService.Start(A, "Boom"),
+				"в Судную ночь пушка работает"
+			)
+		end)
+		throwCleanup()
 		ensureDay()
 		if not ok then
 			error(err, 0)
@@ -6057,14 +6523,13 @@ test(
 	function(A, _B)
 		ensureDay()
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 4)
 			DataService.GetData(A).strength = 0
 			local root = A.Character.PrimaryPart
 			local function shoot(): any
 				ThrowService.SellCarried(A)
 				onPad(A)
 				throwRolls(0.1, 0, 0.9)
-				check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+				check(ThrowService.Start(A, "Boom"), "заряд не начался")
 				check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
 				check(ThrowService.Flying(A), "полёт не начался")
 				A:SetAttribute("HomeAt", nil)
@@ -6111,7 +6576,7 @@ test(
 )
 
 test(
-	"D116 «To Cannon»: днём и в подготовку — за полосу на место участка, не в пушку; ночь, руки, пушка, полёт, показ, капкан, нокаут, шаг «Display», пауза — отказ; подделка места не меняет; место занято — рядом, не на полосу",
+	"D116 «To Cannon»: днём, в подготовку и обычной ночью — за полосу на место участка, не в пушку; Судная ночь, руки, пушка, полёт, показ, капкан, нокаут, шаг «Display», пауза — отказ; подделка места не меняет; место занято — рядом, не на полосу",
 	function(A, B, ctx)
 		ensureDay()
 		local cfg = Throw.ToCannon
@@ -6123,7 +6588,6 @@ test(
 			return { A, B }
 		end
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 4)
 			DataService.GetData(A).strength = 0
 			local root = A.Character.PrimaryPart
 			local humanoid = A.Character:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -6258,7 +6722,7 @@ test(
 			check(ThrowService.InCannon(A), "не сел в пушку")
 			refused("в пушке", "Seated")
 			throwRolls(0.1, 0, 0.9)
-			check(ThrowService.Start(A, 1, "Boom"), "заряд не начался")
+			check(ThrowService.Start(A, "Boom"), "заряд не начался")
 			refused("на заряде", "Seated")
 			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
 			check(ThrowService.Flying(A), "полёт не начался")
@@ -6272,7 +6736,7 @@ test(
 			away()
 			check(ThrowService.ToCannon(A), "после показа не перенесло")
 
-			-- подготовка — можно, Судная ночь и ночь — нет
+			-- подготовка и обычная ночь (D124) — можно, Судная ночь — нет
 			TimeService.SkipTo("Preparation", 0)
 			nextTime()
 			check(ThrowService.ToCannon(A), "в подготовку не перенесло")
@@ -6280,8 +6744,8 @@ test(
 			nextTime()
 			refused("Судная ночь", "Night")
 			TimeService.SkipTo("Night", 0)
-			away()
-			refused("ночь", "Night")
+			nextTime()
+			check(ThrowService.ToCannon(A), "обычной ночью не перенесло")
 			ensureDay()
 
 			-- место занято — ближайшее свободное вбок: за полосой, на земле, не дальше ±32
@@ -6548,14 +7012,13 @@ test(
 			AnnounceService.Publish = function(payload)
 				table.insert(published, payload)
 			end
-			giveLovibums(A, 1, "Boom", 4)
 			DataService.GetData(A).strength = 0
 			local function throwAs(rarity: string, bossRoll: number): any
 				onPad(A)
 				B:ClearSent()
 				throwRolls(0.1, 0, bossRoll)
 				ThrowService.ForceRarity = rarity
-				local result = throwOnce(A, 1, "Boom", false)
+				local result = throwOnce(A, "Boom", false)
 				ThrowService.ForceRarity = nil
 				return result
 			end
@@ -6614,7 +7077,7 @@ test(
 )
 
 test(
-	"D75 босс: босс 1 из 2 500 — в профиль и на крышу, доход, объявления; D100: доход особи — по редкости и биому, с калибровкой зоны",
+	"D75 босс: выпал — в профиль и на крышу, доход по зоне поимки (D122), объявления — после показа; доход особи — по зоне и редкости, вид не важен",
 	function(A, B)
 		ensureDay()
 		local published: { any } = {}
@@ -6626,28 +7089,25 @@ test(
 			AnnounceService.Publish = function(payload)
 				table.insert(published, payload)
 			end
-			giveLovibums(A, 1, "Mega", 3)
+			giveLovibums(A, "Mega", 1)
 			DataService.GetData(A).strength = 0
 			onPad(A)
 			IncomeService.Handlers.Refresh(A)
 			local before = A:GetAttribute("Income") or 0
 			B:ClearSent()
-			throwRolls(0.1, 0, 0) -- босс
-			local result = throwOnce(A, 1, "Mega", true)
+			throwRolls(0.1, 0.1, 0, 0) -- у Меги две редкости; босс
+			local result = throwOnce(A, "Mega", true)
 			check(result.boss == 1, "босс не выпал")
 			local record = DataService.Throw(A)
 			check(
-				record.bosses.Z1 == 1 and record.roof == 1,
+				record.bosses.Z1 == 1 and record.bossZone.Z1 == 1 and record.roof == 1,
 				"босс не в профиле или не на крыше"
 			)
 			local roof = IncomeService.RoofOf(A)
-			check(roof == math.max(1, math.floor(ThrowRules.BossIncome(1) + 0.5)) and roof > 0, "доход босса")
-			-- D81: у Свалки пока только Common — доход босса 1 идёт от закреплённого Легендарного 521.25
 			check(
-				math.abs(ThrowRules.LegendaryBase(1) - 521.25) < 1e-9,
-				"доход босса 1 не от 521.25 (D81)"
+				roof == math.floor(ThrowRules.BossIncome(1) + 0.5) and roof > ThrowRules.RarityIncome(1, "Legendary"),
+				"доход босса: " .. tostring(roof)
 			)
-			check(roof > 1, "доход босса 1 обнулился")
 			check(A:GetAttribute("Income") == before + roof, "доход босса не в общем доходе")
 			local text = AnnounceService.BossText(A.Name, 1)
 			-- без спойлера: до конца показа капсула скрыта и объявлений нет
@@ -6698,13 +7158,16 @@ test(
 				not AnnounceService.Receive({ name = "Гость", boss = 99 }),
 				"принят босс несуществующей зоны"
 			)
-			-- D100: доход особи — средний её редкости в биоме × калибровка (Config/Throw.IncomeK), вид не важен
+			-- D122: доход особи — таблица зоны × редкость: без зоны поимки — родная зона вида, с зоной — вид не важен
 			for itemId, def in Items do
 				if def.income > 0 then
 					for _, rarity in Rarities.Order do
-						local expected = math.max(1, math.floor(ThrowRules.RarityIncome(def.boss, rarity) + 0.5))
+						local function expected(zone: number): number
+							return math.floor(ThrowRules.RarityIncome(zone, rarity) + 0.5)
+						end
 						check(
-							IncomeService.Of(itemId, rarity) == expected,
+							IncomeService.Of(itemId, rarity) == expected(ThrowRules.NativeZone(itemId))
+								and IncomeService.Of(itemId, rarity, 7) == expected(7),
 							("доход особи: %s, %s"):format(itemId, rarity)
 						)
 					end
@@ -6715,11 +7178,10 @@ test(
 				end
 			end
 			-- редкость особи не зависит от вида: Легендарный любой вид зоны 1, доход — Легендарного зоны 1
-			giveLovibums(A, 1, "Boom", 1)
 			onPad(A)
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.ForceRarity = "Legendary"
-			local legend = throwOnce(A, 1, "Boom", true)
+			local legend = throwOnce(A, "Boom", true)
 			ThrowService.ForceRarity = nil
 			local entry = legend.uid and ItemRegistry.Get(legend.uid)
 			check(
@@ -6731,7 +7193,7 @@ test(
 				"Легендарная особь Обычного вида не записана"
 			)
 			check(
-				legend.income == math.max(1, math.floor(ThrowRules.RarityIncome(1, "Legendary", legend.stage) + 0.5)),
+				legend.income == math.floor(ThrowRules.RarityIncome(1, "Legendary") + 0.5),
 				"доход Легендарной особи"
 			)
 			check(A:GetAttribute("CarryingRarity") == "Legendary", "редкость ноши не у игрока")
@@ -6750,8 +7212,8 @@ test(
 		ensureDay()
 		check(waitBossHome(1), "пёс не дома")
 		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Boom", 5)
-		giveLovibums(B, 1, "Boom", 1)
+		giveLovibums(A, "Turbo", 5)
+		giveLovibums(B, "Turbo", 1)
 		check(beginCatch(A, 1, 1), "поимка A не началась")
 		B:ClearSent()
 		check(not beginCatch(B, 1, 3), "B поймал у занятого босса")
@@ -6771,35 +7233,32 @@ test(
 		local fakes = {
 			{ "Mega", good, t }, -- вида нет в запасе
 			{ "Ultra", good, t },
-			{ "Boom", good, t + 5 }, -- время из будущего
-			{ "Boom", good, t - 5 }, -- старое
-			{ "Boom", good, 0 / 0 },
-			{ "Boom", center, t }, -- точка прицела от клиента (старый формат) — не верим
-			{ "Boom", Vector3.new(0 / 0, 0, 0), t },
-			{ "Boom", with("length", TH.MinSwipe * 0.5), t }, -- короткий жест — не бросок
-			{ "Boom", with("speed", TH.MinSpeed * 0.5), t }, -- медленный
-			{ "Boom", with("dx", 5), t }, -- вбок
-			{ "Boom", with("dy", 1), t }, -- вниз
-			{ "Boom", with("speed", 0 / 0), t },
-			{ "Boom", with("length", math.huge), t },
-			{ "Boom", { dx = "0", dy = -1, speed = 3, length = 0.3 }, t },
-			{ "Boom", "строка", t },
+			{ "Turbo", good, t + 5 }, -- время из будущего
+			{ "Turbo", good, t - 5 }, -- старое
+			{ "Turbo", good, 0 / 0 },
+			{ "Turbo", center, t }, -- точка прицела от клиента (старый формат) — не верим
+			{ "Turbo", Vector3.new(0 / 0, 0, 0), t },
+			{ "Turbo", with("length", TH.MinSwipe * 0.5), t }, -- короткий жест — не бросок
+			{ "Turbo", with("speed", TH.MinSpeed * 0.5), t }, -- медленный
+			{ "Turbo", with("dx", 5), t }, -- вбок
+			{ "Turbo", with("dy", 1), t }, -- вниз
+			{ "Turbo", with("speed", 0 / 0), t },
+			{ "Turbo", with("length", math.huge), t },
+			{ "Turbo", { dx = "0", dy = -1, speed = 3, length = 0.3 }, t },
+			{ "Turbo", "строка", t },
 		}
 		for _, f in fakes do
 			task.wait(0.3)
 			CatchService.Handlers.Action(A, "Throw", f[1], f[2], workspace:GetServerTimeNow() + (f[3] - t))
 		end
-		check(
-			stockOf(A, 1, "Boom") == 5 and a.session.throws == 0,
-			"поддельный бросок засчитан"
-		)
+		check(stockOf(A, "Turbo") == 5 and a.session.throws == 0, "поддельный бросок засчитан")
 		check(a.last == nil, "поддельный бросок дошёл до проверки попадания")
-		CatchService.Handlers.Action(B, "Throw", "Boom", good, workspace:GetServerTimeNow())
-		check(stockOf(B, 1, "Boom") == 1, "бросок без своей мини-игры засчитан")
-		throw(A, "Boom", false)
-		check(stockOf(A, 1, "Boom") == 4, "настоящий бросок не засчитан")
-		throw(A, "Boom", false)
-		check(stockOf(A, 1, "Boom") == 4, "бросок раньше паузы засчитан")
+		CatchService.Handlers.Action(B, "Throw", "Turbo", good, workspace:GetServerTimeNow())
+		check(stockOf(B, "Turbo") == 1, "бросок без своей мини-игры засчитан")
+		throw(A, "Turbo", false)
+		check(stockOf(A, "Turbo") == 4, "настоящий бросок не засчитан")
+		throw(A, "Turbo", false)
+		check(stockOf(A, "Turbo") == 4, "бросок раньше паузы засчитан")
 		CatchService.Handlers.Action(A, "Leave")
 		check(waitCatchEnd(A, 3), "«Уйти» не закончило поимку")
 		TimeService.ResetClock()
@@ -6812,7 +7271,7 @@ test(
 		ensureDay()
 		check(waitBossHome(1), "пёс не дома")
 		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Boom", 4)
+		giveLovibums(A, "Turbo", 4)
 		check(beginCatch(A, 1, 1), "поимка не началась")
 		local a = CatchService.Handlers.Active(A)
 		check(typeof(a.camera) == "CFrame" and typeof(a.stage) == "Vector3", "нет камеры поимки")
@@ -6826,7 +7285,7 @@ test(
 		local center = CatchService.Handlers.CenterAt(a.target, t + CG.FlightTime)
 		local g = gestureTo(a, center)
 		check(g, "жест в существо не нашёлся")
-		CatchService.Handlers.Action(A, "Throw", "Boom", g, t)
+		CatchService.Handlers.Action(A, "Throw", "Turbo", g, t)
 		check(
 			a.last and a.last.outcome == "Escape",
 			"бросок в существо — не попадание: " .. tostring(a.last and a.last.outcome)
@@ -6836,7 +7295,7 @@ test(
 			parsed and a.last and (a.last.aim - CatchThrow.Aim(a.camera, a.stage, parsed)).Magnitude < 1e-6,
 			"сервер посчитал другую точку"
 		)
-		check(stockOf(A, 1, "Boom") == 3, "попадание не списало Ловибум")
+		check(stockOf(A, "Turbo") == 3, "попадание не списало Ловибум")
 		CatchService.Handlers.SetRoll(nil)
 		-- в рывке уклонения: жест в место, где существо стоит обычно, — промах (сервер считает, где оно в момент прилёта)
 		waitReady(A)
@@ -6861,12 +7320,12 @@ test(
 		while workspace:GetServerTimeNow() < (found :: number) do
 			task.wait()
 		end
-		CatchService.Handlers.Action(A, "Throw", "Boom", gestureTo(a, a.stage), workspace:GetServerTimeNow())
+		CatchService.Handlers.Action(A, "Throw", "Turbo", gestureTo(a, a.stage), workspace:GetServerTimeNow())
 		check(
 			a.last and a.last.outcome == "Miss",
 			"в рывке уклонения — не промах: " .. tostring(a.last and a.last.outcome)
 		)
-		check(stockOf(A, 1, "Boom") == 2, "промах не списал Ловибум")
+		check(stockOf(A, "Turbo") == 2, "промах не списал Ловибум")
 		CatchService.Handlers.Action(A, "Leave")
 		check(waitCatchEnd(A, 3), "«Уйти» не закончило поимку")
 		TimeService.ResetClock()
@@ -6879,7 +7338,6 @@ test(
 		ensureDay()
 		check(waitBossHome(1), "пёс не дома")
 		BossLootService.Handlers.Refresh()
-		giveLovibums(A, 1, "Boom", 3)
 		check(beginCatch(A, 1, 4), "поимка не началась")
 		TimeService.SkipTo("Night", 0)
 		check(waitCatchEnd(A, 3), "ночь не прервала поимку")
@@ -6887,7 +7345,6 @@ test(
 		TimeService.ResetClock()
 		ensureDay()
 		BossLootService.Handlers.Refresh()
-		giveLovibums(B, 1, "Boom", 1)
 		check(beginCatch(B, 1, 2), "поимка B не началась")
 		local _, humanoid = A.Character, B.Character and B.Character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
@@ -6898,25 +7355,6 @@ test(
 		end
 		check(BossLootService.IsOpen(1), "босс не освободился после гибели")
 		TimeService.ResetClock()
-	end
-)
-
-test(
-	"D55 Ловибумы сохраняются после выхода и входа; босс 3 с боем",
-	function(A, _B, ctx)
-		giveLovibums(A, 3, "Mega", 7)
-		local userId = A.UserId
-		leave(A)
-		local again = TestPlayer.new("Тест_A_снова")
-		again.UserId = userId
-		ctx.track(again)
-		check(join(again), "A не вошёл снова")
-		check(stockOf(again, 3, "Mega") == 7, "Ловибумы не сохранились")
-		check(BossService.Get(3) ~= nil, "у Крысиного короля нет боя")
-		check(
-			Battle.Bosses[3] and Battle.Bosses[3].Strength == GameConfig.Progression.Bosses[3],
-			"сила короля не из Progression"
-		)
 	end
 )
 
@@ -6977,6 +7415,7 @@ test(
 	end
 )
 
+-- Уровень музея игрока: профиль и здание (как команда DevTools MuseumLevel).
 local function setMuseumLevel(player: any, level: number)
 	DataService.GetData(player).museumLevel = level
 	PlotService.ShowLevel(plotOf(player), level)
@@ -7309,13 +7748,24 @@ test(
 		B.Character.PrimaryPart.CFrame = origin * CFrame.new(SPOT.Robot + Vector3.new(0, 3, -5))
 		museum.installed.Robot.lastAttack = nil
 		DefenseService.Handlers.Tick()
-		check(fb.hp < fb.maxHp, "робот не ударил вора во дворе")
+		check(
+			tookShare(fb, fb.maxHp, GameConfig.Defense.Robot.Damage),
+			("робот не ударил вора во дворе или снял не свою долю HP: осталось %.1f"):format(
+				fb.hp
+			)
+		)
 		-- лазер «Галерея» поперёк двора за пьедесталом
 		local hp = fb.hp
 		B.Character.PrimaryPart.CFrame = origin * CFrame.new(0, 3, GameConfig.Defense.Lasers.Gallery.z)
 		museum.installed.Robot.broken = true -- только лазер
 		DefenseService.Handlers.Tick()
-		check(fb.hp < hp, "лазер «Галерея» не ударил вора")
+		check(
+			tookShare(fb, hp, GameConfig.Defense.Laser.Damage),
+			("лазер «Галерея» не ударил вора или снял не свою долю HP: было %.1f, стало %.1f"):format(
+				hp,
+				fb.hp
+			)
+		)
 		TimeService.ResetClock()
 	end
 )
@@ -7344,8 +7794,9 @@ test(
 		)
 		-- магазин и защита — отказ
 		DataService.GetData(S).coins = 1e6
-		ShopService.Handlers.Action(S, "Buy", 1, "Boom")
-		check(CatchRules.StockOfLevel(DataService.Lovibums(S), 1) == 0, "ученик купил Ловибум")
+		local price = CatchRules.Price(ThrowRules.ReachZone(0), "Turbo") :: number
+		ShopService.Handlers.Action(S, "Buy", "Turbo", price)
+		check(stockOf(S, "Turbo") == 0, "ученик купил Ловибум")
 		-- поимка: бесплатно, первое попадание — захват
 		S:MoveTo(p.creature.Position + Vector3.new(0, 2, -5))
 		TutorialService.Handlers.StartCatch(S)
@@ -7362,10 +7813,7 @@ test(
 			"учебный бой не закончился победой: " .. DataService.Tutorial(S).step
 		)
 		check(ItemRegistry.GetCarriedBy(S) == uid, "учебное существо не в руках")
-		check(
-			CatchRules.StockOfLevel(DataService.Lovibums(S), 1) == 0,
-			"учебные броски попали в запас"
-		)
+		check(next(DataService.Lovibums(S)) == nil, "учебные броски попали в запас")
 		-- бросить и в сундук нельзя
 		CarryService.Drop(S)
 		check(
@@ -7408,9 +7856,9 @@ test(
 		)
 		check(S2:GetAttribute("Tutorial") == nil, "атрибут Tutorial остался")
 		check(TutorialRules.IsProtected(data, uid), "после обучения защита пропала")
-		ShopService.Handlers.Action(S2, "Buy", 1, "Boom")
+		ShopService.Handlers.Action(S2, "Buy", "Turbo", price)
 		check(
-			CatchRules.Stock(DataService.Lovibums(S2), 1, "Boom") == 3,
+			stockOf(S2, "Turbo") == GameConfig.Catch.PerBuy,
 			"после обучения магазин не открылся (набор ×3)"
 		)
 	end
@@ -7481,7 +7929,7 @@ test(
 			"учебных существ после входа на Intro: " .. personalCount()
 		)
 
-		-- Catch, посреди поимки: чужой не мешает, ночь не прерывает; выход — снова поимка, ничего не выдано
+		-- Catch, посреди поимки: чужой не мешает, Судная ночь не прерывает; выход — снова поимка, ничего не выдано
 		toCreature(S)
 		B:MoveTo(S.Character.PrimaryPart.Position + Vector3.new(3, 0, 0))
 		TutorialService.Handlers.Prompt(S, B) -- чужой нажал «Поймать» у учебного существа S
@@ -7499,8 +7947,8 @@ test(
 			CatchService.Handlers.Active(S) and session.throws == throwsBefore,
 			"чужой изменил учебную поимку"
 		)
-		TimeService.SkipTo("Night", 0)
-		check(GameTime.IsNight(TimeService.Current().phase), "ночь не наступила")
+		TimeService.SkipTo("DoomNight", -2)
+		check(TimeService.Current().phase == "DoomNight", "Судная ночь не наступила")
 		check(CatchService.IsCatching(S), "ночь или чужой прервали учебную поимку")
 		TimeService.ResetClock()
 		waitReady(S)
@@ -7579,12 +8027,10 @@ test(
 			"подобранное в бою пропало при выдаче существа"
 		)
 
-		-- Carry ночью в коридоре: существо при нём, не переносят; чужой не поднимет
+		-- Carry в Судную ночь в коридоре: существо при нём, не переносят; чужой не поднимет
 		local at = S.Character.PrimaryPart.Position
 		check(MapLayout.InDangerZone(at), "место обучения не в коридоре")
-		local day = GameTime.At(GameConfig.Time.Epoch)
-		local nightState = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength)
-		NightService.Handlers.Apply(nightState, day, { S })
+		NightService.Handlers.Apply(CLOCK.Doom, CLOCK.Day, { S })
 		check(ItemRegistry.GetCarriedBy(S) == uid, "ночь отняла учебное существо")
 		check(NightService.Handlers.Sweep({ S }) == 0, "ученика ночью вывели из коридора")
 		check((S.Character.PrimaryPart.Position - at).Magnitude < 0.01, "ученика ночью перенесли")
@@ -7866,109 +8312,6 @@ test(
 	end
 )
 
-test(
-	"D56 миграция: защита прежнего формата получает сохранённый уровень музея, ничего не теряется",
-	function(_A, _B, ctx)
-		-- профиль v4 сохранён прежним сервером: запас — числа без уровня, установленное — номер круга; музей уровня 3
-		local store = ProfileStore.New(GameConfig.Data.StoreName, ProfileTemplate).Mock
-		local C = TestPlayer.new("Тест_C_v4")
-		ctx.track(C)
-		local cycle = GameTime.Current().cycle
-		local old = store:StartSessionAsync(GameConfig.Data.KeyPrefix .. C.UserId)
-		check(old ~= nil, "сессия прежнего профиля не открылась")
-		old.Data.schema = 4
-		old.Data.coins = 5000
-		old.Data.museumLevel = 3
-		old.Data.tutorial = { step = "Done", migrated = true }
-		-- D86: Ловибумы уровней-биомов (v5 и раньше) переходят в ступени I — зоны 4N − 3
-		old.Data.lovibums = { L1 = { Boom = 2 }, L2 = { Turbo = 4 }, L3 = { Mega = 1 } }
-		old.Data.defense = {
-			owned = { Trap = 2, Robot = 1, Snare = 0 },
-			hacks = { L2 = 1 },
-			-- дверь стояла к ещё не наступившей ночи (вернётся), лазер — к прошедшей (отработал)
-			installed = { Door = cycle, Laser = cycle - 1 },
-		}
-		old:EndSession()
-		check(join(C), "игрок со старым профилем не вошёл")
-		local data = DataService.GetData(C)
-		local defense = data.defense
-		check(data.schema == 6, "схема не 6")
-		check(
-			data.lovibums.L1.Boom == 2
-				and data.lovibums.L5.Turbo == 4
-				and data.lovibums.L9.Mega == 1
-				and data.lovibums.L2 == nil
-				and data.lovibums.L3 == nil,
-			"Ловибумы v5 не перешли в зоны 1 / 5 / 9 (D86)"
-		)
-		check(
-			data.museumLevel == 3 and data.coins == 5000,
-			"уровень музея или монеты изменились"
-		)
-		check(
-			type(defense.owned.Trap) == "table" and defense.owned.Trap.L3 == 2,
-			"ловушки не привязаны к уровню 3"
-		)
-		check(defense.owned.Robot.L3 == 1, "робот не привязан к уровню 3")
-		check(defense.owned.Trap.L1 == nil, "устройства записаны за уровнем 1")
-		check(
-			defense.owned.Door and defense.owned.Door.L3 == 1,
-			"дверь, стоявшая до ночи, не вернулась на уровень 3"
-		)
-		check(
-			defense.owned.Laser == nil or defense.owned.Laser.L3 == nil,
-			"лазер, отработавший ночь, вернулся"
-		)
-		check(defense.hacks.L2 == 1, "устройство взлома потеряно")
-		check(next(defense.installed) == nil, "запись об установке осталась")
-		local sent = lastDefense(C)
-		check(
-			sent and sent.level == 3 and sent.owned.Trap == 2 and sent.owned.Door == 1,
-			"окну пришёл не запас уровня 3"
-		)
-		check(
-			next(sent.stale) == nil,
-			"у мигрировавшего профиля есть «чужие» уровни"
-		)
-		-- повторный вход ничего не меняет (миграция один раз)
-		local userId = C.UserId
-		leave(C)
-		local again = TestPlayer.new("Тест_C_v5")
-		again.UserId = userId
-		ctx.track(again)
-		check(join(again), "повторный вход не удался")
-		defense = DataService.Defense(again)
-		check(DataService.GetData(again).schema == 6, "схема после повторного входа")
-		check(
-			DataService.GetData(again).lovibums.L5.Turbo == 4,
-			"повторный вход перенёс Ловибумы ещё раз"
-		)
-		check(
-			defense.owned.Trap.L3 == 2 and defense.owned.Robot.L3 == 1 and defense.owned.Door.L3 == 1,
-			"запас изменился"
-		)
-		check(defense.hacks.L2 == 1, "взлом изменился после повторного входа")
-		-- на музее уровня 3 мигрировавшие устройства ставятся; после повышения до 4 — уже нет
-		TimeService.SkipTo("Preparation", -5)
-		settle()
-		DefenseService.Handlers.Action(again, "Install", "Trap", SPOT.Trap)
-		local museum = DefenseService.Handlers.Museum(again.UserId)
-		check(
-			museum.installed.Trap ~= nil and defense.owned.Trap.L3 == 1,
-			"мигрировавшая ловушка не встала на уровне 3"
-		)
-		settle()
-		DefenseService.Handlers.Action(again, "Remove", "Trap")
-		setMuseumLevel(again, 4)
-		settle()
-		DefenseService.Handlers.Action(again, "Install", "Trap", SPOT.Trap)
-		check(
-			museum.installed.Trap == nil and DataService.Defense(again).owned.Trap.L3 == 2,
-			"ловушка уровня 3 встала на уровне 4"
-		)
-	end
-)
-
 -- D56: покупка уровней музея 2–10 ────────────────────────────────────────────────────────────────────────────
 do
 	local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
@@ -8032,10 +8375,10 @@ do
 					("ур. %d: списано %s, цена %s"):format(level + 1, before - data.coins, prices[level])
 				)
 				check(
-					open == math.min(20, math.max(6, 2 * (level + 1))),
+					open == GameConfig.Progression.Museum.Slots[level + 1],
 					("ур. %d: открыто %d мест"):format(level + 1, open)
 				)
-				check(open >= openBefore, ("ур. %d: мест стало меньше"):format(level + 1))
+				check(open > openBefore, ("ур. %d: мест не прибавилось"):format(level + 1))
 				check(
 					MuseumService.SlotCount(A) == open,
 					("ур. %d: сервер считает другое число мест"):format(level + 1)
@@ -9772,11 +10115,10 @@ test(
 	function(A, _B, ctx)
 		ensureDay()
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 2)
 			onPad(A)
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.ForceItem, ThrowService.ForceRarity = ZONE_MONSTER, "Epic"
-			local result = throwOnce(A, 1, "Boom", false)
+			local result = throwOnce(A, "Boom", false)
 			check(
 				result.itemId == ZONE_MONSTER and result.rarity == "Epic",
 				("поймано не то: %s, %s"):format(tostring(result.itemId), tostring(result.rarity))
@@ -9846,11 +10188,11 @@ test(
 		ensureDay()
 		local plot = plotOf(A)
 		local showcase = plot.showcases[2]
-		local function make(kind: string, rarity: string, stage: number): string
+		local function make(kind: string, rarity: string, zone: number): string
 			local part = ItemFactory.Create(kind, rarity)
 			part.Anchored = true
 			part.Parent = workspace
-			local uid = ItemRegistry.CreateReward(kind, part, 1, rarity, stage)
+			local uid = ItemRegistry.CreateReward(kind, part, 1, rarity, zone)
 			CarryService.RegisterMapItem(uid, part)
 			check(ItemRegistry.Transition(uid, "Carried", { carrier = A }), "не в руках")
 			CarryService.AttachCarried(A, uid)
@@ -9859,7 +10201,7 @@ test(
 		local function same(tag: string, uid: string)
 			task.wait(0.1) -- место обновляет сам экспонат (PartBuilder, ChildAdded)
 			local entry = now(uid)
-			local income = IncomeService.Of(entry.itemId, entry.rarity, entry.stage)
+			local income = IncomeService.Of(entry.itemId, entry.rarity, entry.zone)
 			local over = entry.part:FindFirstChild("IncomeLabel"):FindFirstChildWhichIsA("TextLabel").Text
 			local plate = showcase.Plaque.Text.Sub.Text
 			check(
@@ -10240,11 +10582,10 @@ test(
 		local ok, err = pcall(function()
 			local plot = plotOf(A)
 			local crab = displayOwn(ctx, A, 1) -- для проверки замены
-			giveLovibums(A, 1, "Boom", 2)
 			onPad(A)
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.ForceItem, ThrowService.ForceRarity = ZONE_MONSTER, "Legendary"
-			local result = throwOnce(A, 1, "Boom", false)
+			local result = throwOnce(A, "Boom", false)
 			check(
 				result.itemId == ZONE_MONSTER and result.rarity == "Legendary",
 				"пойман не Легендарный"
@@ -11009,26 +11350,23 @@ test(
 )
 
 test(
-	"D110 ночь во время полёта и показа: пойманный монстр цел, игрока не переносят; после показа — к своему музею с монстром",
+	"D110 Судная ночь во время полёта и показа: пойманный монстр цел, игрока не переносят; после показа — к своему музею с монстром",
 	function(A)
 		ensureDay()
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 1)
 			throwRolls(0.1, 0, 0.9)
 			ThrowService.ForceItem, ThrowService.ForceRarity = ZONE_MONSTER, "Legendary"
 			ThrowService.Scale = { period = 2, phase = 0.5 }
 			onPad(A)
 			check(
-				ThrowService.Start(A, 1, "Boom"),
+				ThrowService.Start(A, "Boom"),
 				"бросок не начался: " .. table.concat(A:Notices(), "; ")
 			)
 			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
 			local uid = ItemRegistry.GetCarriedBy(A)
 			check(uid and ThrowService.Flying(A), "игрок не в полёте")
-			local day = GameTime.At(GameConfig.Time.Epoch)
-			local nightState = GameTime.At(GameConfig.Time.Epoch + GameConfig.Time.DayLength)
 			A:ClearSent()
-			NightService.Handlers.Apply(nightState, day, { A })
+			NightService.Handlers.Apply(CLOCK.Doom, CLOCK.Day, { A })
 			check(
 				ItemRegistry.GetCarriedBy(A) == uid and ThrowService.Flying(A),
 				"ночь прервала полёт"
@@ -11038,14 +11376,14 @@ test(
 			local at = root.Position
 			check(MapLayout.InDangerZone(at), "место приземления не в зоне")
 			check(NightService.Handlers.Sweep({ A }) == 0, "вывели посреди показа")
-			NightService.Handlers.Apply(nightState, day, { A })
+			NightService.Handlers.Apply(CLOCK.Doom, CLOCK.Day, { A })
 			check((root.Position - at).Magnitude < 0.01, "перенесли посреди показа")
 			check(
 				ItemRegistry.GetCarriedBy(A) == uid,
 				"ночь отняла пойманного посреди показа"
 			)
 			check(not A:WasNotified("item lost"), "сообщение о потере")
-			-- показ кончился: игрок у своего музея, монстр в руках, дальше — обычные правила ночи
+			-- показ кончился: игрок у своего музея, монстр в руках, дальше — правила Судной ночи
 			ThrowService.Shown(A)
 			check(
 				not MapLayout.InDangerZone(root.Position),
@@ -11068,7 +11406,7 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 24 вида зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
+	"D113 виды в игре: в каталоге только 24 вида зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
 		check(#ZONE_MONSTERS == 24, "видов " .. #ZONE_MONSTERS)
@@ -11095,31 +11433,27 @@ test(
 		end
 		-- бросок на сервере: вид — по тому же розыгрышу долей, что ThrowRules.Pool (доли по зонам — check_throw_rules)
 		local ok, err = pcall(function()
-			giveLovibums(A, 1, "Boom", 12)
 			local at = 0
 			for _, item in ThrowRules.Pool(1) do
 				onPad(A)
 				throwRolls(0.1, at + item.weight / 2, 0.9)
 				at += item.weight
-				local id = throwOnce(A, 1, "Boom", false).itemId
+				local id = throwOnce(A, "Boom", false).itemId
 				check(id == item.id, ("зона 1: выпал %s, по доле — %s"):format(id, item.id))
 				ThrowService.Shown(A)
 				ThrowService.SellCarried(A)
 			end
-			-- свои виды зон, включённые позже: розыгрышем, без подстановки вида; доход ступени — тот же в руках и на постаменте.
-			-- Сила — чуть выше порога зоны (зона 4 — чуть ниже Барахолки I): при слабом нажатии бросок ложится в неё
+			-- свои виды зон, включённые позже: розыгрышем, без подстановки вида; доход зоны — тот же в руках и на постаменте.
 			local plot = plotOf(A)
 			for _, case in
 				{
-					{ zone = 4, strength = 139, kinds = { "Z4SporeWolf", "Z4StumpChomper" } },
-					{ zone = 5, strength = 154, kinds = { "Z5PeppermintBoar" } },
-					{ zone = 8, strength = 723, kinds = { "Z8FrosthornRhino" } },
+					{ zone = 4, kinds = { "Z4SporeWolf", "Z4StumpChomper" } },
+					{ zone = 5, kinds = { "Z5PeppermintBoar" } },
+					{ zone = 8, kinds = { "Z8FrosthornRhino" } },
 				}
 			do
-				local stage = ThrowRules.StageOf(case.zone)
 				local caught = 0
-				giveLovibums(A, case.zone, "Boom", #case.kinds)
-				DataService.GetData(A).strength = case.strength
+				DataService.GetData(A).strength = POWER[case.zone]
 				at = 0
 				for _, item in ThrowRules.Pool(case.zone) do
 					local roll = at + item.weight / 2
@@ -11129,7 +11463,7 @@ test(
 					end
 					caught += 1
 					throwRolls(0.1, roll, 0.9)
-					local result = throwOnce(A, case.zone, "Boom", false)
+					local result = throwOnce(A, "Boom", true)
 					check(
 						result.zone == case.zone and result.itemId == item.id,
 						("зона %s: выпал %s, по доле — %s"):format(
@@ -11141,26 +11475,26 @@ test(
 					ThrowService.Shown(A)
 					local uid = ItemRegistry.GetCarriedBy(A) :: string
 					check(
-						now(uid).stage == stage,
-						"в руках особь не своей ступени: " .. item.id
+						now(uid).zone == case.zone,
+						"в руках особь без своей зоны: " .. item.id
 					)
 					local income = require(ReplicatedStorage.Shared.NumberFormat).Short(result.income)
 					local function label(): string
 						return now(uid).part:FindFirstChild("IncomeLabel"):FindFirstChildWhichIsA("TextLabel").Text
 					end
 					check(
-						result.income == IncomeService.Of(item.id, result.rarity, stage)
-							and (stage == 1 or result.income > IncomeService.Of(item.id, result.rarity, 1)),
-						("%s: доход в сцене не по ступени %d: %s"):format(
+						result.income == IncomeService.Of(item.id, result.rarity, case.zone)
+							and result.income > IncomeService.Of(item.id, result.rarity, 1),
+						("%s: доход в сцене не по зоне %d: %s"):format(
 							item.id,
-							stage,
+							case.zone,
 							tostring(result.income)
 						)
 					)
 					near(A, plot.showcases[2])
 					MuseumService.Handlers.Display(A, plot, 2)
 					check(
-						now(uid).state == "Displayed" and now(uid).stage == stage,
+						now(uid).state == "Displayed" and now(uid).zone == case.zone,
 						"не на постаменте: " .. item.id
 					)
 					check(
@@ -11180,7 +11514,7 @@ test(
 		end
 		for _, rarity in Rarities.Order do
 			check(
-				IncomeService.Of(ZONE_MONSTER, rarity) == IncomeService.Of(TEST_ITEM, rarity),
+				IncomeService.Of(ZONE_MONSTER, rarity, 5) == IncomeService.Of(TEST_ITEM, rarity, 5),
 				"доход особи зависит от вида: " .. rarity
 			)
 		end

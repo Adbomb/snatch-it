@@ -13,7 +13,7 @@ local roblox = require("@lune/roblox")
 local task = require("@lune/task")
 
 -- Сигналов у экземпляров @lune/roblox нет: подпись над предметом (Util/ItemFactory, D100) подписывается на смену
--- атрибутов Rarity и Stage — здесь сигнал-заглушка (подписка ничего не делает), сборка модели та же.
+-- атрибутов Rarity и CaughtZone — здесь сигнал-заглушка (подписка ничего не делает), сборка модели та же.
 roblox.implementMethod("Instance", "GetAttributeChangedSignal", function(_self, _name)
 	return {
 		Connect = function()
@@ -191,12 +191,10 @@ local function makeEnv(own: { string })
 	end
 	env.script = proxy(own)
 	env.require = requireModule
-	return setmetatable(env, {
-		__index = function(_, key)
-			local own = Env.Globals[key]
-			return if own ~= nil then own else (_G :: any)[key]
-		end,
-	})
+	for key, value in Env.Globals do -- не через __index: среду luau.load он не дополняет
+		env[key] = value
+	end
+	return setmetatable(env, { __index = _G })
 end
 
 requireModule = function(target)

@@ -134,7 +134,7 @@ function Inventory.Normalize(
 			wasFixed = true
 		end
 		if record.boss == nil and type(itemDefs[record.id].boss) == "number" then
-			record.boss = itemDefs[record.id].boss -- локация происхождения для фильтра инвентаря
+			record.boss = itemDefs[record.id].boss -- локация происхождения
 			wasFixed = true
 		end
 		if wasFixed then

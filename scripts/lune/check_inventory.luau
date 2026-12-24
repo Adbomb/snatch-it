@@ -1,8 +1,8 @@
 --!nocheck
 -- Проверка единого инвентаря без Roblox Studio (D46): миграция профиля v2 → v3 на копиях данных (Shared/Inventory),
--- подсчёты и доход, правило «когда можно менять экспонаты» и фазы кражи (Shared/GameTime). Реальные сохранения не
--- трогаются: все профили — таблицы в памяти. Запуск из корня репозитория: lune run scripts/lune/check_inventory.luau.
--- Ошибка — код возврата 1.
+-- подсчёты и доход по зоне поимки и редкости (D122), зона в записи, правило «когда можно менять экспонаты» и фазы кражи
+-- (Shared/GameTime). Реальные сохранения не трогаются: все профили — таблицы в памяти.
+-- Запуск из корня репозитория: lune run scripts/lune/check_inventory.luau. Ошибка — код возврата 1.
 
 local process = require("@lune/process")
 
@@ -13,6 +13,7 @@ local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
 local Inventory = Env.Require("ReplicatedStorage.Shared.Inventory")
 local RoofSlots = Env.Require("ReplicatedStorage.Shared.RoofSlots")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
+local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
 
 local failed, passed = 0, 0
 local function check(ok: boolean, message: string)
@@ -66,6 +67,12 @@ table.sort(ids)
 assert(#ids >= 4, "нужно хотя бы 4 предмета босса 1")
 local A, B, C, D = ids[1], ids[2], ids[3], ids[4]
 local SLOTS = GameConfig.Museum.SlotsByLevel[1]
+local ZONES = #GameConfig.Zones
+
+-- Доход особи по её записи — как в игре (IncomeService, InventoryService).
+local function incomeOf(record): number
+	return ThrowRules.ItemIncome(record.id, record.rarity, record.zone)
+end
 
 local function v2Profile(items)
 	return { schema = 2, coins = 1234, museumLevel = 1, strength = 10, dumbbellLevel = 1, items = items, stats = {} }
@@ -113,10 +120,14 @@ do
 		same = same and n.id == r.id and n.place == r.place and n.slot == r.slot
 	end
 	check(same, "предметы, места и постаменты не изменились")
-	local _, displayed, income = Inventory.Summary(data.items, Items)
+	local total, displayed, income = Inventory.Summary(data.items, incomeOf)
 	check(
-		displayed == 3 and income == Items[A].income * 2 + Items[B].income,
-		("доход прежний: %s = 2 × %s + %s"):format(tostring(income), A, B)
+		total == 5 and displayed == 3 and income == 2 * incomeOf({ id = A }) + incomeOf({ id = B }) and income > 0,
+		("доход — только с постаментов: %s = 2 × %s + %s"):format(tostring(income), A, B)
+	)
+	check(
+		select(3, Inventory.Summary(data.items)) == 0,
+		"без правила дохода — только подсчёт"
 	)
 	check(data.coins == 1234 and data.strength == 10, "монеты и сила не тронуты")
 
@@ -253,7 +264,7 @@ do
 	end
 	local data = v2Profile(items)
 	local report = Inventory.Normalize(data, SLOTS, Items)
-	local total, displayed = Inventory.Summary(data.items, Items)
+	local total, displayed = Inventory.Summary(data.items)
 	check(
 		total == 1000 and displayed == SLOTS and #report.moved == 0,
 		"1000 экземпляров: все на месте, выставлено " .. SLOTS
@@ -283,18 +294,41 @@ do
 end
 
 do
-	-- Ступень, где поймано (D87 п.1): 1…4 остаётся, нечитаемая убирается (доход — как у ступени I).
-	local items = {
-		s3 = rec(ids[1], "storage", nil),
-		s9 = rec(ids[2], "storage", nil),
-		sx = rec(ids[3], "storage", nil),
-	}
-	items.s3.stage, items.s9.stage, items.sx.stage = 3, 9, "IV"
+	-- Зона, где поймано (D122): 1…12 остаётся — от неё доход; нечитаемая убирается, доход — по родной зоне вида.
+	local items = {}
+	for zone = 1, ZONES do
+		items["z" .. zone] = rec(A, "storage", nil, { zone = zone, rarity = "Rare" })
+	end
+	for name, bad in { over = ZONES + 1, zero = 0, minus = -3, half = 2.5, nan = 0 / 0, big = math.huge, text = "IV" } do
+		items[name] = rec(A, "storage", nil, { zone = bad, rarity = "Rare" })
+	end
+	items.none = rec(A, "storage", nil, { rarity = "Rare" })
 	local data = v2Profile(items)
-	Inventory.Normalize(data, SLOTS, Items)
+	local report = Inventory.Normalize(data, SLOTS, Items, nil, nil, nil, ZONES)
+	local kept, grows, last = true, true, 0
+	for zone = 1, ZONES do
+		local record = data.items["z" .. zone]
+		kept = kept and record.zone == zone
+		grows = grows and incomeOf(record) == 3 * ThrowRules.ZoneIncome(zone) and incomeOf(record) > last
+		last = incomeOf(record)
+	end
+	check(kept, "зоны 1…12 остаются в записи")
 	check(
-		data.items.s3.stage == 3 and data.items.s9.stage == nil and data.items.sx.stage == nil,
-		"ступень этажа: 3 остаётся, 9 и «IV» убираются"
+		grows,
+		"доход Редкого — втрое больше Обычного той же зоны и растёт с зоной"
+	)
+	local gone, native = true, incomeOf({ id = A, rarity = "Rare", zone = ThrowRules.NativeZone(A) })
+	for _, name in { "over", "zero", "minus", "half", "nan", "big", "text", "none" } do
+		gone = gone and data.items[name].zone == nil and incomeOf(data.items[name]) == native
+	end
+	check(gone, "13, 0, −3, 2.5, NaN, «IV» убираются: доход — по родной зоне вида")
+	check(
+		#report.fixed == 7 and report.total == ZONES + 8,
+		"исправлены 7 записей, ни одна не потеряна"
+	)
+	check(
+		not Inventory.Normalize(data, SLOTS, Items, nil, nil, nil, ZONES).changed,
+		"повторная загрузка зоны не трогает"
 	)
 end
 

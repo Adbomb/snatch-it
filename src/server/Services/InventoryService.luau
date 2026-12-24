@@ -111,8 +111,8 @@ function InventoryService.SetStolenDelivery(handler: (player: Player, plot: Plot
 	stolenDelivery = handler
 end
 
--- Отправляет владельцу весь инвентарь: { uid, itemId, slot?, pending? } (slot — постамент, если выставлен; pending —
--- украденное ещё передаётся по журналу, выставить нельзя) и атрибуты для подсказок и интерфейса: StorageCount
+-- Отправляет владельцу весь инвентарь: { uid, itemId, rarity, income, zone, slot?, pending? } (slot — постамент, если
+-- выставлен; pending — украденное ещё передаётся по журналу, выставить нельзя) и атрибуты для подсказок и интерфейса: StorageCount
 -- (в инвентаре), MuseumSlots (постаментов в музее), MuseumLevel (уровень музея, D56).
 local syncCount: { [Player]: number } = {} -- сколько раз слали инвентарь (отложенный Sync не повторяет прямой)
 
@@ -146,7 +146,14 @@ function InventoryService.Sync(player: Player)
 		for uid, record in data.items do
 			if type(record) == "table" and record.pending ~= nil and not ItemRegistry.Get(uid) then
 				local rarity = if type(record.rarity) == "string" then record.rarity else nil
-				table.insert(list, { uid = uid, itemId = record.id, rarity = rarity, pending = true })
+				table.insert(list, {
+					uid = uid,
+					itemId = record.id,
+					rarity = rarity,
+					income = IncomeService.Of(record.id, rarity, record.zone),
+					zone = record.zone or ThrowRules.NativeZone(record.id),
+					pending = true,
+				})
 			end
 		end
 	end

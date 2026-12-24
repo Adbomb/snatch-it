@@ -1,11 +1,12 @@
 -- Окно «Инвентарь» (D46, Stud-UI D20, вид — D50): все предметы игрока компактными карточками — 3D-превью (копия
 -- модели из ReplicatedStorage.ItemPreviews) на мягком фоне цвета редкости, редкость, название, доход в секунду,
--- локация происхождения, статус («В музее · место N» или «В инвентаре»), повторы одного вида той же редкости в
--- инвентаре — стопка «×N» (у выставленных — без бейджа, D104 п.12). Карточка — тёмная подложка со скруглением и
--- тонкой рамкой цвета редкости (D50: вместо толстой чёрной рамки Stud-UI).
+-- «Zone N» цветом зоны, где пойман (D121), статус («В музее · место N» или «В инвентаре»), повторы одного вида той же
+-- редкости из той же зоны в инвентаре — стопка «×N» (у выставленных — без бейджа, D104 п.12). Карточка — тёмная
+-- подложка со скруглением и тонкой рамкой цвета редкости (D50: вместо толстой чёрной рамки Stud-UI).
 -- Кнопка «Выставить» открывает выбор постамента (свободный — «Поставить», занятый — «Заменить»), «Снять» возвращает
 -- экспонат в инвентарь. У выставленного (D104, подсказок хозяину на постаменте больше нет) ещё «Переставить» — выбор
--- постамента (свободный — «Сюда», занятый — «Поменять») — и «Повернуть» (можно в любую фазу, D46). Сортировка по доходу и редкости, фильтр по локации (строка «чипов»), поиск по названию,
+-- постамента (свободный — «Сюда», занятый — «Поменять») — и «Повернуть» (можно в любую фазу, D46). Сортировка по
+-- доходу и редкости, фильтр по месту поимки — «Zones 1–4», «Zones 5–8»… (строка «чипов»), поиск по названию,
 -- счётчики предметов, постаментов и дохода. Подсказка постамента «Выставить из инвентаря» открывает окно сразу для
 -- этого постамента (OpenForSlot). Легендарный новый вид стоит только на крыше (D112, Shared/RoofSlots): выбор — из
 -- 4 мест крыши, «Повернуть» нет, в счётчик постаментов не входит, к постаменту его окно не предлагает.
@@ -16,10 +17,10 @@
 -- Только Studio: атрибут игрока DevOpenInventory открывает окно, DevPickInventory — выбор места, DevPlaceInventory — «Поставить» на это место.
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
--- Раздел «Ловибумы» (D55, «чип» в строке сортировки): запас Ловибумов по уровням и видам (LovibumsChanged).
+-- Раздел «Ловибумы» («чип» в строке сортировки): запас Турбо и Меги (LovibumsChanged; D121: уровней нет, Бум бесконечный).
 -- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/NumberFormat,
--- Shared/TextBreak, Shared/TextCase, Remotes, Config/Items, Config/Rarities, Config/GameConfig, Config/UITokens,
--- UI/MenuHud.
+-- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/ThrowRules, Remotes, Config/Items, Config/Rarities,
+-- Config/GameConfig, Config/UITokens, UI/MenuHud.
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -30,6 +31,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
+local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
@@ -42,6 +44,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local TextBreak = require(Shared:WaitForChild("TextBreak"))
 local TextCase = require(Shared:WaitForChild("TextCase"))
+local ThrowRules = require(Shared:WaitForChild("ThrowRules"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
@@ -56,6 +59,7 @@ type Owned = {
 	itemId: string,
 	rarity: string?, -- редкость особи (D100, сервер); пусто — редкость вида
 	income: number?, -- доход особи в секунду (сервер, IncomeService.Of)
+	zone: number?, -- зона трассы, где поймана (D121, сервер); пусто — родная зона вида
 	slot: number?,
 	pending: boolean?,
 }
@@ -63,6 +67,7 @@ type Card = {
 	itemId: string,
 	rarity: string?,
 	income: number?,
+	zone: number,
 	uids: { string },
 	slot: number?,
 	count: number,
@@ -85,13 +90,13 @@ local InventoryController = {}
 
 local owned: { Owned } = {}
 local sortMode = "Income" -- "Income" | "Rarity"
-local origin: number? = nil -- фильтр: номер босса (локация), nil — все
+local origin: number? = nil -- фильтр по месту поимки: четвёрка зон (1 — зоны 1–4), nil — все
 local query = ""
 local picking: Card? = nil -- выбран предмет — показан выбор постамента
 local pickMode = "Display" -- выбор постамента для: "Display" (из инвентаря) | "Move" (D104: перестановка выставленного)
 local forSlot: number? = nil -- окно открыто с постамента: выбрать предмет для него
-local section = "Items" -- "Items" | "Lovibums" (D55: запас Ловибумов)
-local lovibums: { [string]: { [string]: number } } = {}
+local section = "Items" -- "Items" | "Lovibums" (запас Ловибумов)
+local lovibums: { [string]: number } = {} -- { Turbo?, Mega? }
 
 local gui: ScreenGui? = nil
 local win: any
@@ -108,22 +113,27 @@ local actionButtons: { GuiButton } = {}
 local lastLock: string? = nil
 
 local function def(itemId: string): any
-	return Items[itemId] or { displayName = itemId, rarity = "Common", income = 0 }
+	return Items[itemId] or { displayName = itemId, rarity = "Common" }
 end
 
--- Описание особи (D100): вид из каталога, редкость и доход — свои, от сервера (у старых данных — вида).
-local function cardDef(x: { itemId: string, rarity: string?, income: number? }): any
+-- Описание особи (D100): вид из каталога, редкость и доход — свои, от сервера (дохода нет — по тем же правилам, D122).
+local function cardDef(x: { itemId: string, rarity: string?, income: number?, zone: number? }): any
 	local d = def(x.itemId)
 	local out = table.clone(d)
 	out.rarity = x.rarity or d.rarity
-	out.income = x.income or d.income
+	out.income = x.income or ThrowRules.ItemIncome(x.itemId, x.rarity, x.zone)
 	return out
 end
 
-local function originName(itemId: string): string
-	local boss = def(itemId).boss
-	local biome = boss and GameConfig.Biomes[boss]
-	return if biome then biome.name else "—"
+-- Зона, где поймана особь (D121); сервер её не прислал — родная зона вида.
+local function caughtZone(item: Owned): number
+	return item.zone or ThrowRules.NativeZone(item.itemId)
+end
+
+-- Цвет надписи «Zone N»; зоны нет на карте — как у второстепенного текста.
+local function zoneColor(index: number): Color3
+	local place = GameConfig.Zones[index]
+	return if place then Color3.fromHex(place.color) else T.Muted
 end
 
 local function rarityGradient(rarity: string): ColorSequence
@@ -191,7 +201,7 @@ local function measure(): Profile
 	}
 end
 
--- Карточки: выставленные — по одной (у каждого своя кнопка «Снять»), в инвентаре — стопкой по виду и редкости.
+-- Карточки: выставленные — по одной (у каждого своя кнопка «Снять»), в инвентаре — стопкой по виду, редкости и зоне.
 -- «×N» — сколько особей в самой карточке (D104 п.12): у выставленной и передаваемой — одна, бейджа нет.
 local function buildCards(): { Card }
 	local cards: { Card } = {}
@@ -202,6 +212,7 @@ local function buildCards(): { Card }
 				itemId = item.itemId,
 				rarity = item.rarity,
 				income = item.income,
+				zone = caughtZone(item),
 				uids = { item.uid },
 				slot = item.slot,
 				count = 1,
@@ -211,19 +222,23 @@ local function buildCards(): { Card }
 			table.insert(cards, {
 				itemId = item.itemId,
 				rarity = item.rarity,
+				income = item.income,
+				zone = caughtZone(item),
 				uids = { item.uid },
 				count = 1,
 				pending = true,
 			})
 		else
-			-- D100: стопка — тот же вид той же редкости особи
-			local key = item.itemId .. "|" .. (item.rarity or "")
+			-- D100, D122: стопка — тот же вид той же редкости из той же зоны (доход одинаковый)
+			local caught = caughtZone(item)
+			local key = ("%s|%s|%d"):format(item.itemId, item.rarity or "", caught)
 			local stack = stacks[key]
 			if not stack then
 				stack = {
 					itemId = item.itemId,
 					rarity = item.rarity,
 					income = item.income,
+					zone = caught,
 					uids = {},
 					count = 0,
 				}
@@ -239,7 +254,7 @@ local function buildCards(): { Card }
 	for _, card in cards do
 		local d = cardDef(card)
 		-- поиск — по имени на языке игрока (D105)
-		local fits = (origin == nil or d.boss == origin)
+		local fits = (origin == nil or ThrowRules.Biome(card.zone) == origin)
 			and (q == "" or string.find(TextCase.Lower(Loc.Tr(d.displayName), true), q, 1, true) ~= nil)
 			-- к постаменту — только то, что на него встаёт (Легендарный новый вид — на крышу, D112)
 			and (forSlot == nil or (card.slot == nil and RoofSlots.Allowed(card.itemId, card.rarity, forSlot)))
@@ -404,6 +419,15 @@ local function line(parent: Instance, name: string, text: string, y: number, h: 
 	return UI.Text(parent, text, props)
 end
 
+-- «Zone N» цветом зоны, где пойман (D121): в строке дохода, справа, тем же размером текста. opts — столбец (X и W).
+local function zoneLine(parent: Instance, index: number, y: number, h: number, opts: { [string]: any })
+	opts.Font = "Bold"
+	opts.AlignX = Enum.TextXAlignment.Right
+	opts.TextSize = T.IncomeText
+	opts.Color = zoneColor(index)
+	line(parent, "Origine", Loc.Text(Loc.Msg("Zone.Number", index)), y, h, opts)
+end
+
 local render: () -> ()
 
 -- Превью на мягком фоне цвета редкости (положение и размер — px опорного экрана внутри карточки).
@@ -486,7 +510,7 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 	end
 end
 
--- Карточка-строка (телефон): превью слева; редкость и «×N», название, доход и локация, статус; кнопки справа.
+-- Карточка-строка (телефон): превью слева; редкость и «×N», название, доход и зона, статус; кнопки справа.
 -- extra — добавка к высоте строки (D104: у выставленных два ряда кнопок): содержимое слева — по центру.
 local function itemRow(card: Card, order: number, cellWidth: number, extra: number)
 	local d = cardDef(card)
@@ -538,15 +562,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 		Gradient = UI.TextGradients.Money,
 		Stroke = Color3.fromRGB(15, 51, 0),
 	})
-	line(frame, "Origine", originName(card.itemId), y + 1, 16, {
-		X = x,
-		W = w,
-		Font = "Bold",
-		AlignX = Enum.TextXAlignment.Right,
-		Max = T.InfoText,
-		Min = T.MinText,
-		Color = T.Muted,
-	})
+	zoneLine(frame, card.zone, y, 18, { X = x, W = w })
 	y += 18 + gap
 	local status, color = statusOf(card)
 	line(frame, "Statut", status, y, 16, {
@@ -609,13 +625,7 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 		Gradient = UI.TextGradients.Money,
 		Stroke = Color3.fromRGB(15, 51, 0),
 	})
-	line(frame, "Origine", originName(card.itemId), y + 2, 18, {
-		Font = "Bold",
-		AlignX = Enum.TextXAlignment.Right,
-		Max = T.InfoText,
-		Min = T.MinText,
-		Color = T.Muted,
-	})
+	zoneLine(frame, card.zone, y, 20, {})
 	y += 22
 	local status, color = statusOf(card)
 	line(frame, "Statut", status, y, 18, {
@@ -794,7 +804,7 @@ local function chip(text: string, active: boolean, order: number, onClick: () ->
 	return button
 end
 
--- Сортировка и фильтр по локации (локации — только те, откуда у игрока есть предметы).
+-- Сортировка и фильтр по месту поимки (D121) — четвёрками зон карты, только те, откуда у игрока есть монстры.
 local function buildBar()
 	for _, child in sortBar:GetChildren() do
 		if child:IsA("GuiObject") then
@@ -825,7 +835,7 @@ local function buildBar()
 		question.LayoutOrder = 2
 		return
 	end
-	-- D55: раздел «Ловибумы» — первый «чип»; в нём сортировки и фильтры не нужны
+	-- раздел «Ловибумы» — первый «чип»; в нём сортировки и фильтры не нужны
 	chip("Catchabooms", section == "Lovibums", 0, function()
 		section = if section == "Lovibums" then "Items" else "Lovibums"
 		render()
@@ -843,10 +853,7 @@ local function buildBar()
 	end)
 	local present: { [number]: boolean } = {}
 	for _, item in owned do
-		local boss = def(item.itemId).boss
-		if boss then
-			present[boss] = true
-		end
+		present[ThrowRules.Biome(caughtZone(item))] = true
 	end
 	local divider = Instance.new("Frame")
 	divider.Name = "Separateur"
@@ -859,11 +866,12 @@ local function buildBar()
 		origin = nil
 		render()
 	end)
-	local order = 5
-	for boss, biome in GameConfig.Biomes do
-		if present[boss] then
-			chip(biome.name, origin == boss, order + boss, function()
-				origin = if origin == boss then nil else boss
+	local per, count = GameConfig.StagesPerBiome, #GameConfig.Zones
+	for group = 1, math.ceil(count / per) do
+		if present[group] then
+			local zones = Loc.Msg("Inventory.Zones", (group - 1) * per + 1, math.min(group * per, count))
+			chip(Loc.Text(zones), origin == group, 4 + group, function()
+				origin = if origin == group then nil else group
 				render()
 			end)
 		end
@@ -882,52 +890,38 @@ local function fitGrid(cellHeight: number, minWidth: number): number
 	return width
 end
 
--- Раздел «Ловибумы» (D55): строка на уровень с запасом каждого вида; пусто — подсказка про «Магазин».
+-- Раздел «Ловибумы» (D121): карточка на продаваемый вид — имя и запас (Бум бесконечный, его здесь нет); пусто —
+-- подсказка про «Магазин».
 local function lovibumGrid()
 	local catch = GameConfig.Catch
-	local rows = 0
-	local width = fitGrid(T.LovibumRow, T.LovibumMin)
-	for lvl = 1, catch.Levels do
-		local byKind = lovibums["L" .. lvl]
-		if type(byKind) ~= "table" or next(byKind) == nil then
-			continue
+	local kinds, total = {}, 0
+	for _, kind in catch.Kinds do
+		if not CatchRules.IsFree(kind) then
+			table.insert(kinds, kind)
+			total += CatchRules.Stock(lovibums, kind)
 		end
-		rows += 1
-		local frame = cardFrame(grid, lvl, nil)
-		local place = GameConfig.Zones[lvl]
-		line(frame, "Niveau", Loc.Text(Loc.Msg("Inventory.LevelDash", lvl, Loc.Name(place.name))), T.CardPad, 28, {
-			Max = T.NameText,
-			Min = T.MinText,
-			W = width - 2 * T.CardPad,
-		})
-		local parts = {}
-		for _, kind in catch.Kinds do
-			local n = byKind[kind] or 0
-			table.insert(
-				parts,
-				('%s <font color="%s">×%s</font>'):format(
-					Loc.Tr(catch.Names[kind]), -- D105: имя вида — на языке игрока
-					if n > 0 then UI.Colors.HighlightHex else "#8C93A3",
-					NumberFormat.Short(n)
-				)
-			)
-		end
-		line(frame, "Stock", table.concat(parts, "   "), T.CardPad + 34, 26, {
-			Font = "Bold",
-			Max = T.InfoText,
-			Min = T.MinText,
-			Rich = true,
-			W = width - 2 * T.CardPad,
-		})
 	end
-	if rows == 0 then
+	if total > 0 then
+		fitGrid(T.LovibumRow, T.LovibumMin)
+		for order, kind in kinds do
+			local n = CatchRules.Stock(lovibums, kind)
+			local frame = cardFrame(grid, order, nil)
+			local height = T.LovibumRow - 2 * T.CardPad
+			line(frame, "Espece", catch.Names[kind], T.CardPad, height, { TextSize = T.NameText })
+			line(frame, "Stock", "×" .. n, T.CardPad, height, {
+				AlignX = Enum.TextXAlignment.Right,
+				TextSize = T.NameText,
+				Color = if n > 0 then UI.Colors.TagGold else T.Muted,
+			})
+		end
+	else
 		local layout = grid:FindFirstChildOfClass("UIGridLayout") :: UIGridLayout
 		layout.CellSize = UDim2.fromOffset(gridWidth - 2 * T.GridPad - 8, 90)
 		UI.Text(
 			grid,
 			if player:GetAttribute("Tutorial")
 				then "Catchabooms are sold in the Shop — it opens after the tutorial"
-				else "No Catchabooms yet — buy some in the Shop",
+				else "No Turbo or Mega yet — buy some in the Shop",
 			{
 				Name = "Vide",
 				Font = "Bold",

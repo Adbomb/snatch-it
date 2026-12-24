@@ -3,7 +3,8 @@
 -- на постаменте, только в инвентаре, только «передаётся», пусто с монетами и силой, пусто, уже v4 — и повтор),
 -- продолжение с каждого шага, переходы только вперёд, запись в порядке, защита стартового uid (только поставленный в
 -- обучении, не у мигрировавших, не переносится), «Магазин» и «Защита» во время обучения закрыты; цепочка загрузки
--- DataService (Inventory.Normalize не откатывает схему 4). Запуск: lune run scripts/lune/check_tutorial.luau.
+-- DataService (Inventory.Normalize не откатывает схему шаблона — 7, D122).
+-- Запуск: lune run scripts/lune/check_tutorial.luau.
 
 local process = require("@lune/process")
 
@@ -25,16 +26,16 @@ local function check(ok: boolean, message: string)
 	end
 end
 
--- обучение пришло со схемой 4 (TutorialRules.Schema); шаблон профиля мог уйти дальше (D56 — схема 5): миграция
--- обучения привязана к своей схеме, а не к номеру шаблона (иначе профили v4 «мигрировали» бы обучение заново)
+-- обучение пришло со схемой 4 (TutorialRules.Schema), шаблон профиля ушёл дальше (D122 — схема 7): миграция обучения
+-- привязана к своей схеме, а не к номеру шаблона (иначе профили v4 «мигрировали» бы обучение заново)
 local SCHEMA = TutorialRules.Schema
 check(
-	SCHEMA == 4 and ProfileTemplate.schema >= SCHEMA,
-	"обучение — схема 4, шаблон профиля не старше"
+	SCHEMA == 4 and ProfileTemplate.schema == 7,
+	"обучение — схема 4, шаблон профиля — 7"
 )
 check(
-	ProfileTemplate.tutorial.step == "Intro" and type(ProfileTemplate.lovibums) == "table",
-	"шаблон: обучение и Ловибумы"
+	ProfileTemplate.tutorial.step == "Intro" and next(ProfileTemplate.throw.lovibums) == nil,
+	"шаблон: обучение с начала, запас Ловибумов пуст"
 )
 
 -- Загрузка как в DataService: Reconcile (недостающие поля шаблона) → Normalize (v2 → v3) → Migrate (v3 → v4) →
@@ -46,18 +47,20 @@ local function deepCopy(t)
 	end
 	return out
 end
-local function reconcile(data)
-	for k, v in ProfileTemplate do
+local function reconcile(data, template)
+	for k, v in template do
 		if data[k] == nil then
 			data[k] = if type(v) == "table" then deepCopy(v) else v
+		elseif type(v) == "table" and type(data[k]) == "table" then
+			reconcile(data[k], v)
 		end
 	end
 end
 local function load(data)
-	reconcile(data)
+	reconcile(data, ProfileTemplate)
 	Inventory.Normalize(data, 6, Items, 45)
 	local migrated = TutorialRules.Migrate(data, SCHEMA)
-	data.lovibums = CatchRules.Normalize(data.lovibums)
+	data.throw.lovibums = CatchRules.Normalize(data.throw.lovibums)
 	TutorialRules.Normalize(data)
 	return migrated
 end
@@ -120,15 +123,19 @@ check(
 local fresh = deepCopy(ProfileTemplate)
 check(
 	not load(fresh) and fresh.tutorial.step == "Intro",
-	"новый профиль: сразу v4, обучение с начала"
+	"новый профиль: миграции нет, обучение с начала"
 )
 check(
 	Inventory.Normalize(fresh, 6, Items, 45) and fresh.schema == ProfileTemplate.schema,
 	"Inventory.Normalize не откатывает схему нового профиля"
 )
--- профиль v4 с начатым с нуля обучением и своим предметом: при схеме шаблона 5 миграция обучения не повторяется
-local v4intro =
-	{ schema = 4, items = { a = { id = "Z3BonsaiCrab", place = "storage" } }, tutorial = { step = "Intro" }, stats = {} }
+-- профиль v4 с начатым с нуля обучением и своим предметом: при новой схеме шаблона миграция обучения не повторяется
+local v4intro = {
+	schema = 4,
+	items = { a = { id = "Z3BonsaiCrab", place = "storage" } },
+	tutorial = { step = "Intro" },
+	stats = {},
+}
 check(
 	not load(v4intro) and v4intro.tutorial.step == "Intro" and v4intro.schema == 4,
 	"профиль v4 миграцию обучения второй раз не проходит (схема шаблона новее)"
@@ -139,7 +146,7 @@ local rolled = {
 	schema = 3,
 	items = { start = { id = "Z3BonsaiCrab", place = "slot", slot = 1 } },
 	tutorial = { step = "Done", itemId = "Z3BonsaiCrab", uid = "start", placed = true },
-	lovibums = { L1 = { Boom = 4 } },
+	throw = { lovibums = { Turbo = 4 } },
 	stats = {},
 }
 load(rolled)
@@ -148,7 +155,7 @@ check(
 	"пройденное обучение не тронуто"
 )
 check(
-	TutorialRules.IsProtected(rolled, "start") and rolled.lovibums.L1.Boom == 4,
+	TutorialRules.IsProtected(rolled, "start") and rolled.throw.lovibums.Turbo == 4,
 	"защита и Ловибумы на месте"
 )
 local carrying =

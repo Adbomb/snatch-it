@@ -1,9 +1,10 @@
 -- Бросок вдаль у бросающего (D75; D101 шаг 9 — игрок из пушки): игрок садится в свою пушку (E «В пушку», сервер
 -- кладёт его в ствол) → камера за пушкой, интерфейс скрыт, шкала заряда (бегунок ведётся по времени сервера; ствол,
--- стрелка манометра и фитиль — World/CannonShot у всех) → нажатие в любом месте экрана → «+N %», «Идеально!» →
--- выстрел → игрок летит сам руками вперёд с Ловибумом в ладонях (World/FlightPose; корень ведёт сервер по
--- Shared/FlightPath, здесь — тот же план каждый кадр; камера-погоня, сверху «1.35X / Удача» и название зоны) → удар,
--- Ловибум выпадает вперёд → прежняя сцена поимки. Прыжок (или E ещё раз) на заряде — выход рядом с пушкой без потерь.
+-- стрелка манометра и фитиль — World/CannonShot у всех; у бегунка — метры за нажатие, D121) → нажатие в любом месте
+-- экрана → «Идеально!» → выстрел → игрок летит сам руками вперёд с Ловибумом в ладонях (World/FlightPose; корень ведёт
+-- сервер по Shared/FlightPath, здесь — тот же план каждый кадр; камера-погоня, сверху бегут метры и ветер, под ними —
+-- название зоны, над которой летим) → удар: строка итога «Power 430 + Shot 45 − Wind 25 = 450 m» (раньше итог не
+-- виден), Ловибум выпадает вперёд → прежняя сцена поимки. Прыжок на заряде — выход рядом с пушкой без потерь.
 -- Прежний показ: удар → затемнение → низкая дальняя камера медленно наезжает на Ловибум, сверху «1 из N», слева
 -- выходит монстр, имя открывается по буквам → «Удача!», вспышка, лучи, столб света, карточка (редкость этажа, имя,
 -- доход, «Новинка!») → монстра втягивает в Ловибум (решение владельца: монстр попадает в Ловибум), тот
@@ -11,17 +12,17 @@
 -- владельца 2026-11-28): обычное — луч, отрыв, сплющивание-вытягивание, спираль, хлопок; редкое — существо
 -- сопротивляется, Ловибум качается 3 раза и щёлкает; босс — 3 попытки вырваться, «ПОЙМАН!». Исход решён сервером.
 -- Результат решает сервер (ThrowAction → ThrowState / ThrowResult); здесь только показ. Всё движение считается каждый
--- кадр по времени (кривые и пружины), склеек, кроме затемнений, нет. Бросается Ловибум старшего уровня, до зоны
--- которого игрок добивает (выбора на экране броска нет — как в записи).
+-- кадр по времени (кривые и пружины), склеек, кроме затемнений, нет. Каким видом Ловибума зарядить, выбирает игрок на
+-- панели у пушки (UI/ThrowPanel: сила в метрах, рекорд и три вида).
 -- Звук — схема владельца по видео-образцу (2026-11-29, GameConfig.Sounds.CaptureShow): на шкале и в полёте — трек
 -- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
 -- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
--- Тексты со вставками — Loc (D105). Зависит от Loc, ThrowHud, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
--- Util/Spring, Shared/ThrowRules, CatchRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
--- Rarities, BossModels, UITokens, Catch, LovibumRigs), Remotes.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, ThrowHud, ThrowPanel, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
+-- Util/Spring, Shared/ThrowRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
+-- Rarities, BossModels, UITokens, LovibumRigs), Remotes.
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -39,10 +40,8 @@ local Items = require(Config:WaitForChild("Items"))
 local Rarities = require(Config:WaitForChild("Rarities"))
 local BossModels = require(Config:WaitForChild("BossModels"))
 local UITokens = require(Config:WaitForChild("UITokens"))
-local Catch = require(Config:WaitForChild("Catch"))
 local LovibumRigs = require(Config:WaitForChild("LovibumRigs"))
 local Loc = require(Shared:WaitForChild("Loc"))
-local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local TextCase = require(Shared:WaitForChild("TextCase"))
@@ -83,11 +82,14 @@ local D79 = {
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
-	edge = nil :: Instance?, -- полоса броска (D102: панель выбора Ловибума у полосы)
+	edge = nil :: Instance?, -- полоса броска (D102: панель у пушки — рядом с полосой)
+	near = false, -- игрок рядом с полосой (проверка — не каждый кадр: nearAt)
+	nearAt = 0,
 	thumbstick = nil :: GuiObject?, -- рамка джойстика телефона, спрятанная на шкале (hideInterface её возвращает)
 }
 local Spring = require(Client:WaitForChild("Util"):WaitForChild("Spring"))
 local ThrowHud = require(Client:WaitForChild("UI"):WaitForChild("ThrowHud"))
+local ThrowPanel = require(Client:WaitForChild("UI"):WaitForChild("ThrowPanel"))
 local ZoneController = require(script.Parent:WaitForChild("ZoneController"))
 local MusicController = require(script.Parent:WaitForChild("MusicController"))
 
@@ -133,9 +135,6 @@ local C = {
 	Home = require(Config:WaitForChild("MuseumSet")).Home, -- Eye, Look — после показа: за спиной игрока (в осях «лицом к музею»)
 }
 
-type Stack = { level: number, kind: string, count: number }
-
-local lovibums: any = {}
 local armed = true -- шкала появится при выходе на полосу (после отказа или показа — только с нового захода)
 local retries = 0 -- повторные просьбы шкалы за один заход на полосу
 local state = "Idle" -- Idle | Starting | Aim | Pressed | Show
@@ -171,10 +170,8 @@ local fx: { (number) -> boolean } = {} -- эффекты: шаг(dt) → false, 
 -- предел Luau; так их на 11 меньше).
 local STEPS: { [string]: (number, any) -> () } = {}
 local scene: any = nil -- текущая сцена показа: { name, t, ... }
-local lastZone = 0
-local selectedKind: string = Catch.Kinds[1] -- вид с панели у края; по умолчанию Бум: дорогие виды сами не тратятся
+local lastZone = 0 -- зона, над которой летим (0 — ещё ни над какой)
 local walkWas: number? = nil -- скорость персонажа до шкалы (на шкале он стоит)
-local kindsAt = 0
 
 -- Звук сцены поимки: ID — GameConfig.Sounds.Capture (пусто — тишина). Микс (владелец 2026-11-29, «звук с помехами»):
 -- все звуки показа — в SoundGroup «Показ», акценты (удар раскрытия, фанфары, «ПОЙМАН!») — в «Показ: акценты»; у обеих
@@ -598,27 +595,7 @@ local function mix(a: number, b: number, t: number): number
 	return a + (b - a) * t
 end
 
--- ── какой Ловибум бросать ───────────────────────────────────────────────────────────────────────────────────────────
--- Ловибум вида kind: старший уровень, до зоны которого игрок добивает (ThrowRules.SuggestLevel); нет такого —
--- младший из запаса этого вида. Вид выбирает игрок на панели у края (по умолчанию Бум) — сам дорогой не тратится.
--- Бум зоны 1 (D103) есть всегда, без счёта: count = math.huge (на панели — «∞»).
-local function pickFor(kind: string): Stack?
-	local reach = ThrowRules.SuggestLevel(player:GetAttribute("Strength") or 0)
-	local best: Stack? = nil
-	local lowest: Stack? = nil
-	for level = 1, #GameConfig.Zones do
-		local n = if CatchRules.IsFree(level, kind) then math.huge else CatchRules.Stock(lovibums, level, kind)
-		if n > 0 then
-			local stack = { level = level, kind = kind, count = n }
-			lowest = lowest or stack
-			if level <= reach then
-				best = stack
-			end
-		end
-	end
-	return best or lowest
-end
-
+-- ── ступень показа ──────────────────────────────────────────────────────────────────────────────────────────────────
 -- Редкий результат — полное шоу; обычный — коротко (Throw.Show.FullFloors, FullCreatures). Босс — второй акт
 -- после поимки существа (любого).
 local function isFull(r: any): boolean
@@ -669,8 +646,9 @@ local function getControls(): any
 end
 
 -- Прячет интерфейс на сцену броска и возвращает его. keepTouch — шкала прицела: остаются кнопка прыжка телефона (выход
--- из пушки) и слои с атрибутом KeepOnAim (панель мини-обучения D104: «Выстрели — Бум бесплатный»); рамка джойстика
--- прячется: касание по ней — выстрел (processed = false). Спрятанный слой помечен атрибутом HiddenByThrow — его
+-- из пушки) и слои с атрибутом KeepOnAim (панель мини-обучения D104, панель у пушки UI/ThrowPanel); рамка джойстика
+-- прячется: касание по ней — выстрел (processed = false). Уведомления на шкале тоже видны: строка «No Turbo left —
+-- using Boom» приходит вместе с ней (D121). Спрятанный слой помечен атрибутом HiddenByThrow — его
 -- владелец не включает слой сам, пока метка стоит.
 local function hideInterface(hide: boolean, keepTouch: boolean?)
 	local gui = player:FindFirstChildOfClass("PlayerGui")
@@ -680,7 +658,9 @@ local function hideInterface(hide: boolean, keepTouch: boolean?)
 	if hide then
 		for _, layer in gui:GetChildren() do
 			-- слой касаний на шкале остаётся ради кнопки прыжка: прыжок — выход из пушки (движение шкалу не отменяет)
-			local keep = keepTouch and (layer.Name == "TouchGui" or layer:GetAttribute("KeepOnAim") == true)
+			local name = layer.Name
+			local keep = keepTouch
+				and (name == "TouchGui" or name == "Toasts" or layer:GetAttribute("KeepOnAim") == true)
 			if layer:IsA("LayerCollector") and layer ~= ThrowHud.Gui() and layer.Enabled and not keep then
 				hidden[layer] = true
 				layer.Enabled = false
@@ -1144,14 +1124,11 @@ end
 
 -- ── шкала ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 local function requestStart()
-	local stack = pickFor(selectedKind)
-	if not stack then
-		return -- выбранного вида нет: другой вид сам не тратится — игрок выбирает его на панели
-	end
 	state = "Starting"
 	stateAt = clock
 	armed = false
-	Remotes.Get(Remotes.Names.ThrowAction):FireServer("Start", stack.level, stack.kind)
+	-- выбранный вид кончился — сервер сам зарядит Бум и скажет об этом (D121)
+	Remotes.Get(Remotes.Names.ThrowAction):FireServer("Start", ThrowPanel.Kind())
 end
 
 local function beginAim(payload: any)
@@ -1174,12 +1151,17 @@ local function beginAim(payload: any)
 		pose = FlightPose.Start(player.Character)
 	end
 	makeBall(payload.kind)
-	ThrowHud.SetKinds(nil)
+	ThrowPanel.Loaded(payload.kind)
 	hideInterface(true, true)
 	ThrowHud.SetEnabled(true)
 	ThrowHud.ShowAim()
 	MusicController.Play("Throw")
 	scene = { name = "Aim", t = 0, taken = false }
+end
+
+-- Бегунок и метры за нажатие в этом месте шкалы — округлены тем же ThrowRules.Shot, что строка итога сервера.
+function D79.showMarker(position: number)
+	ThrowHud.SetMarker(position, ThrowRules.Shot(0, position, session.kind, 0).press)
 end
 
 function ThrowController.Press()
@@ -1189,11 +1171,10 @@ function ThrowController.Press()
 	local now = workspace:GetServerTimeNow()
 	Remotes.Get(Remotes.Names.ThrowAction):FireServer("Press", now)
 	local position = ThrowRules.ScalePosition(now - session.at, session.period, session.phase)
-	local quality = ThrowRules.Quality(position)
-	local bonus = math.floor(Throw.Accuracy.Max * 100 * quality + 0.5)
-	ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
-	ThrowHud.AimResult(Loc.Text(Loc.Msg("Throw.RangeBonus", bonus)), quality >= 1)
-	if quality >= 1 then
+	local perfect = ThrowRules.Quality(position) >= 1
+	D79.showMarker(position)
+	ThrowHud.AimResult(perfect)
+	if perfect then
 		perfectChime()
 	end
 	state = "Pressed"
@@ -1293,10 +1274,9 @@ function STEPS.Aim(dt: number, s: any)
 	aimCamera(dt, eyeAt, lookAt, CannonShow.AimFov)
 	D79.holdBall()
 	if session and state == "Aim" then
-		local position =
+		D79.showMarker(
 			ThrowRules.ScalePosition(workspace:GetServerTimeNow() - session.at, session.period, session.phase)
-		local bonus = math.floor(Throw.Accuracy.Max * 100 * ThrowRules.Quality(position) + 0.5)
-		ThrowHud.SetMarker(position, ("+%d %%"):format(bonus))
+		)
 	end
 end
 
@@ -1561,6 +1541,11 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
+-- Итог дальности с удара о землю: из чего сложились метры, и «NEW RECORD!» (D121).
+function D79.showSum()
+	ThrowHud.Sum(ThrowHud.SumText(result.shot), result.record == true)
+end
+
 -- Выстрел: полёт игрока по плану сервера (c — данные пушки из ThrowResult): время — от вылета по часам сервера.
 -- Ловибум в ладонях до удара, на ударе выпадает вперёд по ходу (Cannon.Show.Ahead) и катится к месту покоя.
 function D79.startShot(c: any)
@@ -1616,6 +1601,7 @@ function D79.startShot(c: any)
 	trail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
 	trail.Parent = carrier
 	scene.trail = carrier
+	ThrowHud.SetZone(nil)
 	ThrowHud.Flight(true)
 	startLoop("Flight")
 end
@@ -1712,7 +1698,7 @@ function D79.chaseStart(s: any, chase: Vector3): Vector3
 	return target
 end
 
--- Полёт: погоня на пружинах, удача, смена зон.
+-- Полёт: погоня на пружинах, метры, ветер, удача, смена зон.
 function STEPS.Flight(dt: number, s: any)
 	-- время полёта — по часам сервера с мягким догоном (как корень, его ставит шаг кадра)
 	s.t = if D79.flyer then D79.flyer.t else math.max(s.t, workspace:GetServerTimeNow() - s.at)
@@ -1743,18 +1729,22 @@ function STEPS.Flight(dt: number, s: any)
 		+ D79.alongCourse(CannonShow.ChaseLook * s.body, s.course):Lerp(C.SideLook, late)
 		+ vel * (2 / look.speed)
 	aimCamera(dt, chase, lookAt, mix(CannonShow.ChaseFov, C.ChaseFov, late))
-	local index = FlightPath.ZoneAt(at.Z) or 1
-	local zone = GameConfig.Zones[index]
-	local changed = index ~= lastZone
-	-- надпись — «биом ступень» (D86); подпрыгивает только при смене биома (план 40 зон, п. 5: без мигания)
-	local newBiome = changed and (GameConfig.Zones[lastZone] or {}).biome ~= zone.biome
-	lastZone = index
-	if changed then
+	-- D121: без спойлера — метры и ветер бегут с пройденной долей пути, название — у зоны, над которой летим сейчас
+	local index = if u >= 1 then result.zone else FlightPath.ZoneAt(at.Z) or lastZone
+	if index ~= lastZone then
+		lastZone = index
 		ZoneController.Probe(index) -- свет зоны — за Ловибумом
+		local zone = GameConfig.Zones[index]
+		ThrowHud.SetZone(zone.name, Color3.fromHex(zone.color))
 	end
-	ThrowHud.SetFlight(1 + (result.luck - 1) * p, zone.name, Color3.fromHex(zone.accent), newBiome)
+	ThrowHud.SetFlight(
+		math.floor(result.shot.total * p + 0.5),
+		math.floor(result.shot.wind * p + 0.5),
+		1 + (result.luck - 1) * p
+	)
 	ThrowHud.Speed(VfxConfig.Speed.Flight * smooth(s.t / 0.4) * (1 - late))
 	if u >= 1 then
+		D79.showSum()
 		-- удар: белый круг по полу и пыль
 		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
 		stopLoop("Flight")
@@ -2328,6 +2318,7 @@ function D79.cutToSide(s: any)
 	placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale)
 	local tier = Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common
 	D79.Cues.Mark("Cut")
+	D79.showSum() -- на бег глазами строка итога пряталась
 	ThrowHud.Fade(1)
 	D79.fadeIn(tier.Exit)
 	D79.Grade.Tone(1) -- вид сбоку — в полном тоне ступени
@@ -2478,7 +2469,8 @@ function STEPS.Pov(dt: number, s: any)
 	if not s.started then
 		s.started = true
 		D79.Cues.Mark("RunStart")
-		ThrowHud.Flight(false) -- экран чистый (образец): ни плашки удачи, ни зоны
+		ThrowHud.Flight(false) -- экран чистый (образец): ни зоны, ни строки итога
+		ThrowHud.Sum(nil)
 		ThrowHud.Speed(0)
 		if s.trail then
 			s.trail:Destroy()
@@ -3299,6 +3291,7 @@ function beginBoss(s: any)
 	ThrowHud.SetReveal(1, "", false)
 	ThrowHud.CardDetails(true)
 	ThrowHud.Caught(false)
+	ThrowHud.Sum(nil) -- верх экрана — боссу
 	monsterInfo = makeBoss(result.boss)
 	local rest = s.rest
 	-- кадр: низкий ракурс, три четверти спереди; босс — около Share высоты кадра, Ловибум на переднем плане
@@ -3815,6 +3808,7 @@ function ThrowController.Skip()
 			aimCamera(0, rest + D79.mirror(C.SideEye), rest + D79.mirror(C.SideLook), C.ChaseFov - 14, true)
 		end
 		ZoneController.Probe(result.zone)
+		D79.showSum()
 		beginCard(rest, stop, true, s.lucky == true)
 		scene.far = full -- камера остаётся со стороны раскрытия
 		if arrived and stop then
@@ -3987,37 +3981,20 @@ local function step(dt: number)
 	end
 	D79.Grade.Update(dt) -- тон, края, спад тряски и импульсов — в настоящем времени
 	local root, humanoid = rootOf()
-	-- панель выбора вида: пока игрок подходит к краю (и шкалы нет)
-	if clock - kindsAt > 0.25 then
-		kindsAt = clock
-		-- D102: пушки нет, пока игрок не встал на полосу — панель у полосы (за PanelReach стадов) и в стволе
-		local near = root ~= nil and (player:GetAttribute("InCannon") == true or D79.nearStrip(root.Position))
-		if state == "Idle" and scene == nil and near then
-			local rows = {}
-			for _, kind in Catch.Kinds do
-				local stack = pickFor(kind)
-				local count = if stack then stack.count else 0
-				table.insert(rows, {
-					kind = kind,
-					text = ("%s ×%s"):format(
-						Loc.Tr(Catch.Names[kind] or kind), -- D105: имя вида — на языке игрока
-						if count == math.huge then "∞" else tostring(count) -- D103: Бум зоны 1 без счёта
-					),
-					count = count,
-					selected = kind == selectedKind,
-				})
-			end
-			ThrowHud.SetKinds(rows, function(kind: string)
-				selectedKind = kind -- запоминается до конца сеанса
-				kindsAt = 0
-				if state == "Idle" and player:GetAttribute("InCannon") == true then
-					armed = true -- сидит в стволе без шкалы (не было выбранного вида): заряд — с новым видом
-				end
-			end)
-		else
-			ThrowHud.SetKinds(nil)
-		end
+	-- панель у пушки (D102: пушки нет, пока игрок не встал на полосу): вся — у полосы (за PanelReach стадов) и в стволе
+	-- до шкалы, на шкале — только сила и рекорд; с ношей — нет: её строка стоит на том же месте
+	if clock - D79.nearAt > 0.25 then
+		D79.nearAt = clock
+		D79.near = root ~= nil and D79.nearStrip(root.Position)
 	end
+	local mode: ThrowPanel.Mode? = nil
+	local seat = player:GetAttribute("InCannon") == true
+	if state == "Aim" or (state == "Starting" and seat) then
+		mode = "Aim"
+	elseif state == "Idle" and scene == nil and player:GetAttribute("CarryingItemId") == nil then
+		mode = if seat or D79.near then "Edge" else nil
+	end
+	ThrowPanel.Show(mode)
 	if state == "Idle" then
 		-- в своей пушке — шкала заряда (сервер посадил, когда игрок встал на полосу, D102)
 		local seated = root ~= nil and player:GetAttribute("InCannon") == true
@@ -4029,7 +4006,7 @@ local function step(dt: number)
 			and scene == nil
 			and clock - stateAt > 0.3
 			and player:GetAttribute("CarryingItemId") == nil
-			and not GameTime.IsNight(ReplicatedStorage:GetAttribute("Phase"))
+			and not GameTime.TrackClosed(ReplicatedStorage:GetAttribute("Phase"))
 		then
 			requestStart()
 		end
@@ -4049,7 +4026,7 @@ local function step(dt: number)
 	elseif state == "Pressed" then
 		if result then
 			state = "Show"
-		elseif clock - stateAt > 3 then -- ответа нет (ночь, заняты руки): показ отменяется
+		elseif clock - stateAt > 3 then -- ответа нет (Судная ночь, заняты руки): показ отменяется
 			restore()
 		end
 	end
@@ -4101,7 +4078,12 @@ function ThrowController.Init()
 	end)
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)
-	ThrowHud.InitKinds(gui, Catch.Kinds)
+	ThrowPanel.Init(gui)
+	ThrowPanel.OnPick = function()
+		if state == "Idle" and player:GetAttribute("InCannon") == true then
+			armed = true -- сидит в стволе без шкалы (сервер отказал в заряде): новая просьба — с новым видом
+		end
+	end
 	-- Bloom на вспышке — только не во втором акте: там вспышки идут по экрану цветом, модель босса не пересвечивается
 	-- (дизайнер 2026-11-29: на разрывах луча босс становился почти белым)
 	ThrowHud.OnFlash = function()
@@ -4114,7 +4096,7 @@ function ThrowController.Init()
 	end
 	Remotes.Get(Remotes.Names.LovibumsChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" and type(payload.lovibums) == "table" then
-			lovibums = payload.lovibums
+			ThrowPanel.SetStock(payload.lovibums)
 		end
 	end)
 	Remotes.Get(Remotes.Names.ThrowState).OnClientEvent:Connect(function(payload)

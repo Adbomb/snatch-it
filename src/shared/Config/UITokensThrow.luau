@@ -1,5 +1,5 @@
 -- Бросок вдаль (D75): строго по записи референса владельца (2026-11-28). Размеры и места — в пикселях кадра
--- 960 × 540 этой записи (UI/ThrowHud пересчитывает их по высоте экрана); At — доли экрана.
+-- 960 × 540 этой записи (UI/ThrowHud и UI/ThrowPanel пересчитывают их по высоте экрана); At — доли экрана.
 -- Раздел UITokens.Throw (файл свой, чтобы окно правилось отдельно). Ни от чего не зависит.
 
 return {
@@ -23,7 +23,7 @@ return {
 		High = Color3.fromHex("C2DD80"),
 		Mid = Color3.fromHex("F0BE78"),
 		Low = Color3.fromHex("E8533C"),
-		Value = 26, -- число у бегунка
+		Value = 26, -- метры у бегунка
 		ValueGap = 18, -- от бегунка до числа
 		Caption = 26, -- «Нажмите, чтобы бросить!»
 		CaptionGap = 37, -- от низа шкалы до середины подписи
@@ -34,16 +34,30 @@ return {
 		Plate = Vector2.new(304, 72),
 		PlateTop = 10,
 		PlateAlpha = 0.85, -- прозрачность светлой плашки
-		Luck = 40,
-		LuckAt = 36,
-		Word = 14,
-		WordAt = 72,
+		Metres = 40, -- пройденные метры (D121)
+		MetresAt = 36,
+		Small = 20, -- под ними в ряд: ветер и удача
+		SmallAt = 72,
+		SmallGap = 16,
+		WindPlus = Color3.fromHex("8CF29A"), -- попутный ветер — зелёный, встречный — красный
+		WindMinus = Color3.fromHex("FF8A78"),
 		Band = Color3.fromHex("14324A"),
 		BandAlpha = 0.45,
 		BandTop = 96,
 		BandHeight = 40,
 		BandWidth = 0.62, -- доля ширины экрана, края тают
 		Zone = 26,
+	},
+	-- Итог дальности с удара и до конца показа поимки (D121): одна строка под кнопками Roblox — «NEW RECORD!» и
+	-- «Power 430 + Shot 45 − Wind 25 = 450 m». At — середина строки; пока на экране «1 из N», она ниже «Удачи!»
+	-- (UnderLucky). Min — px экрана: мельче строка, только если не помещается между полями Margin.
+	Sum = {
+		Size = 20,
+		Min = 16,
+		At = 24,
+		UnderLucky = 65,
+		Gap = 14,
+		Margin = 14,
 	},
 	Reveal = {
 		OneIn = 36, -- «1 из N» — золотом и крупнее (владелец 2026-11-28)
@@ -137,17 +151,29 @@ return {
 		BadgeText = Color3.fromHex("3A2A00"),
 	},
 	Caught = { Text = "CAUGHT!", Size = 64, At = 250, Color = Color3.fromHex("FFE15A") },
-	-- Панель выбора вида Ловибума у края обрыва (решение владельца 2026-11-28; в записи референса её нет):
-	-- три плашки внизу по центру, выбранная — зелёная.
-	Kinds = {
-		Size = Vector2.new(124, 34),
+	-- Панель у пушки (D121, UI/ThrowPanel): сила в метрах и рекорд, под ними — три кнопки вида Ловибума, выбранная —
+	-- зелёная, вида нет в запасе — серая. На касании кнопка не меньше Touch px экрана и стоит над силой, монетами и
+	-- таймером (на TouchGap px), текст — не мельче TouchText и TouchInfo px.
+	Panel = {
+		Button = Vector2.new(124, 34),
+		Touch = Vector2.new(104, 50),
 		Gap = 8,
-		Bottom = 64, -- от низа экрана до середины плашек
+		Bottom = 47, -- от низа экрана до кнопок (ПК)
+		TouchGap = 8,
 		Text = 16,
+		TouchText = 18,
+		Info = 18, -- «Power 430 m» и рекорд
+		TouchInfo = 16,
+		InfoGap = 6, -- от кнопок до строки силы
+		InfoBetween = 18, -- между силой и рекордом
+		AimBottom = 14, -- на шкале кнопок нет: строка силы — у самого низа
 		Fill = Color3.fromHex("1B1530"),
 		Alpha = 0.3,
 		On = Color3.fromHex("2FBF4A"),
-		Empty = Color3.fromHex("8E98A8"), -- текст вида, которого нет в запасе
+		OnAlpha = 0.05,
+		Off = Color3.fromHex("5E6675"), -- вида нет в запасе: серая
+		OffText = Color3.fromHex("B4BBC8"),
+		Record = Color3.fromHex("FFD84A"),
 	},
 	Flash = Color3.fromHex("FFFFFF"),
 	-- вспышки показа (владелец 2026-11-29): не дольше FlashMax с (не вымывают кадр), непрозрачность × FlashAlpha;

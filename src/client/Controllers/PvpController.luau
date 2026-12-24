@@ -2,12 +2,14 @@
 -- Удар — ЛКМ на ПК или кнопка «Удар» (Stud-UI, справа вверху левее колонки меню; только на телефоне и в Судную
 -- ночь — D48 v2, D50); клиент не чаще AttackInterval шлёт PvpAttack. Учебная ночь (D119 п. 6) на время забирает удар себе:
 -- SetPractice — та же кнопка, тот же клик и та же пауза, но серверу ничего не уходит.
--- Эффекты по PvpEffect: замах руки ударившего (плечевой Motor6D, локально у каждого), вспышка цели, всплывающее «-N», «НОКАУТ!», лёгкая тряска камеры у того, по кому попали. Свой нокаут — лечь
+-- Эффекты по PvpEffect: замах руки ударившего (плечевой Motor6D, локально у каждого), вспышка цели, всплывающее «-N»
+-- (процентов HP), полоски HP над обоими бойцами (UI/HpBars, D124; у учебного вора их нет), «НОКАУТ!», лёгкая тряска
+-- камеры у того, по кому попали. Свой нокаут — лечь
 -- (PlatformStand) на 15 с, камера смотрит на точку над телом (knockCamera); звёзды над головой (BillboardGui от
 -- сервера, тег KnockStars) крутятся у всех.
 -- Без загруженных ассетов: только Motor6D, Highlight, BillboardGui и Stud-UI.
 -- Кнопка на телефоне не ниже 52 px (D32, D50). Зависит от Remotes, Shared/StudUI, Config/Battle, Config/UITokens,
--- UI/HudLayout, Util/Joints.
+-- UI/HpBars, UI/HudLayout, Util/Joints.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -23,6 +25,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local UITokens = require(Config:WaitForChild("UITokens"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
+local HpBars = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HpBars"))
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local Joints = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("Joints"))
 
@@ -169,6 +172,9 @@ local function onEffect(payload: any)
 		if attacker then
 			swing(attacker) -- урон от защиты (ударивший = цель) — без замаха
 		end
+	end
+	if payload.kind == "Hit" then
+		HpBars.Hit(payload.attacker, payload.target)
 	end
 	if payload.kind == "Hit" and target then
 		flash(target)

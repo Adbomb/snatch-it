@@ -6,9 +6,11 @@
 -- времени (клиенты по нему же ставят верх подъёма в момент начисления). Чужой в поле — только подсказка «Это гантель
 -- игрока X». Улучшение гантели за монеты — подсказка «Улучшить гантель» и кнопка на табличке своего двора; сервер
 -- сам проверяет владельца, расстояние, уровень и монеты. Сила, монеты и уровень гантели — в профиле; для
--- интерфейса — атрибуты игрока Strength, Coins, DumbbellLevel, Training.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PlotService, CarryService, Config/Items, Config/Rarities, GameConfig, Remotes, NumberFormat,
--- World/HandDumbbell, Util/Prompts, Util/Notify, Util/RateLimiter, Util/Validate.
+-- интерфейса — атрибуты игрока Strength, Coins, DumbbellLevel, Training и MuseumBonus (сила музея в целых процентах — для
+-- таблички; обновляется, когда экспонат встал на место или ушёл с него).
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PlotService, CarryService, ItemRegistry,
+-- Config/Items, Config/Rarities, GameConfig, Remotes, NumberFormat, World/HandDumbbell, Util/Prompts, Util/Notify,
+-- Util/RateLimiter, Util/Validate.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +25,7 @@ local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
+local ItemRegistry = require(Server.Services.ItemRegistry)
 local PlotService = require(Server.Services.PlotService)
 local HandDumbbell = require(Server.World.HandDumbbell)
 local Notify = require(Server.Util.Notify)
@@ -39,6 +42,13 @@ local training: { [Player]: boolean } = {} -- кто сейчас качаетс
 
 local GymService = {}
 
+-- Сила музея для таблички: целые проценты.
+local function syncBonus(player: Player)
+	if DataService.GetData(player) then
+		player:SetAttribute("MuseumBonus", math.floor(GymService.MuseumPower(player) * 100 + 0.5))
+	end
+end
+
 -- Атрибуты игрока для интерфейса (табличка, «+N», надписи силы и монет) из профиля.
 function GymService.SyncAttributes(player: Player)
 	local data = DataService.GetData(player)
@@ -46,6 +56,8 @@ function GymService.SyncAttributes(player: Player)
 		player:SetAttribute("Strength", data.strength)
 		player:SetAttribute("Coins", data.coins)
 		player:SetAttribute("DumbbellLevel", data.dumbbellLevel)
+		player:SetAttribute("ThrowRecord", math.floor(DataService.Throw(player).record + 0.5)) -- панель у пушки (D121)
+		syncBonus(player)
 	end
 end
 
@@ -263,6 +275,12 @@ function GymService.Init()
 	Remotes.Get(Remotes.Names.GymUpgrade).OnServerEvent:Connect(function(player)
 		if upgradeLimiter:Allow(player) then
 			upgrade(player, PlotService.GetPlotOf(player))
+		end
+	end)
+	-- Бонус музея — у всех: когда вор сдаёт добычу, реестр называет уже его, а меняется бонус прежнего хозяина.
+	ItemRegistry.OnChanged(function(_uid, fromState, toState)
+		if fromState == "Displayed" or toState == "Displayed" or fromState == "Stolen" then
+			each(syncBonus)
 		end
 	end)
 	Players.PlayerAdded:Connect(watch)

@@ -83,8 +83,7 @@
   Intro → Catch → Battle → Carry → Income → Done, миграция v3 → v4, защита стартового uid). Профиль schema 4:
   `lovibums`, `tutorial`; миграция в `DataService` после журнала передач и `Inventory.Normalize` (он теперь только
   повышает схему до 3); `DataService.BuyLovibums` / `SpendLovibum` / `Tutorial` / `SetTutorial` — без yield.
-  Lune: `check_catch` (338 714 проверок), `check_tutorial`; расчёт цен и сверка конфига — `scripts/sim/lovibum_prices.py`
-  (`--check`). Магазин: повторная покупка раньше `Catch.BuyGap` (0.3 с) не принимается, клиент после «Купить» ждёт
+  Lune: `check_catch` (цены и запас, 20 000 случайных действий), `check_shop`, `check_tutorial`; `scripts/sim/lovibum_prices.py` — архив. Магазин: повторная покупка раньше `Catch.BuyGap` (0.3 с) не принимается, клиент после «Купить» ждёт
   ответа (`UITokens.Shop.BuyWait`).
 - Модель броска D55 (общая): `Shared/CatchThrow` — камера поимки `Frame(home, params, height)` (от места существа
   в начале мини-игры `CreatureMotion.CatchBase` к ловящему, расстояние по размеру, FOV 70), жест `{dx, dy, speed,
@@ -163,29 +162,32 @@
   DevTools: `Lovibums`, `Tutorial`, `CatchRoll`.
 - После поимки у босса (старый цикл): сразу `BossLootService.Award` (катсцена D74 «съел» и редкость этажа сняты,
   D101 шаг 4).
-- Трасса 40 зон (D76, D86): зона = ступень биома. `GameConfig.Biomes` — 10 биомов (босс, цвета, смайлик; номер биома =
-  `Items.boss`, `Progression.Bosses`, `BossLoot`, `IncomeK`, `throw.bosses` Z<биом>, `roof`); `GameConfig.Zones` —
-  зоны карты (`MapZones` = 12: поля биома + `biome`, `stage`, имя «Свалка II»). Пороги 40 зон —
-  `Progression.ZoneStrength`, цены Бума 40 зон — `Catch.Boom` (Турбо ×2, Мега ×3), в продаже `Catch.Levels` = 12
-  уровней = зон. `ThrowRules.Biome/StageOf(зона)`; удача × `Throw.StageLuck`, шанс босса `Throw.StageBoss` по ступени.
-  Профиль schema 6: `CatchRules.MigrateToZones` (Ловибум уровня-биома N → зона 4N − 3) в `DataService` до Normalize.
-  Старый цикл (OldLoop) по-прежнему считает «зона N = босс N» через `GameConfig.Biomes`.
-  Доход ступени (D87 п.1): `ThrowRules.Income(…, biome, stage)` × `StageIncome` = `IncomeStep(biome)`^((ступень−1)/5);
-  ступень — в записи реестра и профиля (`stage`, атрибут `Stage` на предмете; пусто — I), у босса на крыше —
-  `throw.bossStage[Z<биом>]` (лучшая ступень). Магазин (D87 п.2): вкладки «Лучший для тебя» (`ThrowRules.BestBuy`:
-  Мега → Турбо → Бум по силе и деньгам), биомы, ступени I–IV.
-- Бросок вдаль (D75, идёт по шагам `docs/D75_PLAN.md`): числа — `Config/Throw` (метры, шкала, удача, босс, продажа,
-  `IncomeK` по биомам); правила — `Shared/ThrowRules`: `Metres`/`Mark`/`Landing`/`Biome`/`StageOf` (трасса), `ScalePosition`/`Quality`/
-  `PressTime` (шкала на времени сервера), `Distance`/`Luck`/`SuggestLevel`, `CreatureWeights`/`FloorWeights`/`Roll…`/
-  `IsBoss`/`Chance`/`OneIn` (розыгрыш), `Income`/`BossIncome`/`SellPrice`, `SameFloor`/`HasFloor`/`AutoSell`.
-  Сервер — `Services/ThrowService`: `Start` (отказы: обучение, ночь, руки, площадка `MapLayout.ThrowPad`, запас, 5 мест)
-  → шкала (`ThrowState`; период и начало — свои у каждого броска) → `Press` (момент нажатия — `ThrowRules.PressTime`)
-  или истечение времени → `resolve`: Ловибум, рекорд, монеты авто-продажи и босс — в профиль (`DataService.Throw`),
-  затем `ItemRegistry.CreateReward` → Carried; отказ реестра откатывает запись. События `ThrowResult` (бросавшему) и
-  `ThrowFlight` (всем). `SellCarried`, `SetAutoSell`, `SetRoof`; подмены `ThrowService.Random` и `.Scale` — тесты.
+- Трасса (D76, D86, D122): зона = ступень биома, на карте 12 зон (`GameConfig.MapZones`). `GameConfig.Biomes` — 10 биомов (босс, цвета;
+  номер биома = `Items.boss`, `Progression.Bosses`, `BossLoot`, `throw.bosses` Z<биом>, `roof`); `GameConfig.Zones` — зоны карты: поля
+  биома + `biome`, `stage`, свои `name` и `color` из `GameConfig.ZoneNames` (Green Forest … Crystal Deep).
+  `ThrowRules.Biome/StageOf(зона)`; удача × `Throw.StageLuck`, шанс босса `Throw.StageBoss` и вес Легендарного
+  `Throw.StageLegendary` — по ступени.
+- **Награда (D122):** одна таблица `Progression.ZoneIncome` (Обычный по зоне поимки) × `RarityIncome`; босс — Легендарный его зоны ×
+  `Throw.Boss.IncomeMult`. В записи монстра (профиль, реестр, атрибут детали `CaughtZone`) — `zone`, номер зоны трассы 1…12; зоны нет —
+  `ThrowRules.NativeZone` вида. `Items[id].stage` — родная ступень вида, к доходу не относится. У босса — `throw.bossZone[Z<биом>]` (лучшая
+  зона) и счётчик `throw.bossMeter[Z<биом>]` (`ThrowRules.BossStep`: копит шансы, на единице босс точно). Пороги силы —
+  `Progression.ZoneStrength`; темп — `scripts/lune/sim_pace.luau` (модель: зона 12 первый раз на 175-й минуте, силой на 261-й).
+- **Профиль — schema 7, новые хранилища `PlayerData7` и `Transfers7` (D122):** старые профили не переносятся, миграций прежних схем нет;
+  данные под старыми именами не удалены. Запас Ловибумов — `throw.lovibums = { Turbo, Mega }`, до 9 каждого.
+- **Выстрел (D121):** Ловибум не знает зону. `ThrowRules.Shot(сила, место маркера, вид, ветер)` → `{ power, press, turbo, wind, total, least }`,
+  целые метры, строка итога сходится. Сила — `PowerMetres` (по логарифму между порогами), нажатие — `PressMetres` по `ScalePosition`
+  (не по `Quality`: она — для звука и PERFECT), ветер — `WindMetres` из двух случайных чисел сервера после нажатия, меньше 10 м не бывает.
+  Зона — 100 м (`Mark`, `Landing`); дальше 1200 — конец зоны 12, лишнее в удачу. Числа — `Config/Throw.Distance`, `Kinds` (Турбо +50 м,
+  Мега — два розыгрыша редкости). Проверка — `check_throw_rules`.
+  Сервер — `Services/ThrowService`: `Start(игрок, вид)` (нет Турбо — заряжен Бум и строка) → шкала (`ThrowState`) → `Press`
+  (момент — `ThrowRules.PressTime`) → `resolve`: Ловибум, рекорд, монеты авто-продажи, босс и счётчик — в профиль (`DataService.Throw`), затем
+  `ItemRegistry.CreateReward` → Carried; отказ реестра возвращает всё, вместе со счётчиком. Шаги обучения 1–3 — без Легендарных и босса.
+  События `ThrowResult` (бросавшему) и `ThrowFlight` (всем) несут `shot`. `SellCarried`, `SetAutoSell`, `SetRoof`; подмены для тестов —
+  `ThrowService.Random` (очередь: редкость, у Меги вторая, вид, босс), `.ForceWind`, `.Scale`; DevTools `ThrowWind <м> | off`.
+- **Магазин (D121):** продаются Турбо и Мега, набор ×3; цена — `CatchRules.Price(ThrowRules.ReachZone(сила), вид)`. Клиент шлёт вид и цену,
+  которую видит; у сервера больше — «Price changed», монеты целы (`CatchRules.CheckBuy`, `ShopService`).
   Запрет одинаковых этажей — `ItemRegistry.FindTwin` в `MuseumService` (из рук) и `InventoryService` (выставить,
-  заменить); продажа из инвентаря — действие `Sell`. Доход — `IncomeService.Of` (× `Throw.IncomeK` зоны существа) +
-  `RoofOf` (босс на крыше).
+  заменить); продажа из инвентаря — действие `Sell`. Доход — `IncomeService.Of(вид, редкость, зона)` + `RoofOf` (босс на крыше).
   Карта D75 (2026-11-28): трасса зон ниже безопасной зоны на `MapLayout.Drop` = 10 (`Heights.Track` / `Path`); у
   входа — стена обрыва со свесом травы (`buildCliffs`), спуски-клинья `Ramp` в боковых полосах, полоса броска
   `ThrowEdge` у края (`MapLayout.InThrowEdge` — проверка сервера; `ThrowSpot` — её середина); вода под коридором
@@ -201,8 +203,9 @@
   `ReplicatedStorage.ItemPreviews` (сервер готовит её в `ThrowService` через `InventoryService.EnsurePreview`);
   `Controllers/ThrowFlightController` — чужие полёты (Ловибум, след, ник). Времена сцен — `Throw.Show`.
   Обычный результат — короткий показ (Flight → Slide → Card на `Show.Quick` → Fade), полное шоу — у редкого
-  (`isFull`); `ThrowController.Skip` — пропуск касанием; уход со шкалы — движением (`MoveDirection`); панель видов —
-  `ThrowHud.SetKinds` (слой `ThrowKinds`); свет зоны в полёте — `ZoneController.Probe`. Декор зон 1–5 строится
+  (`isFull`); `ThrowController.Skip` — пропуск касанием; уход со шкалы — движением (`MoveDirection`); панель у пушки —
+  `UI/ThrowPanel` (слой `ThrowPanel`, `KeepOnAim`): сила в метрах, рекорд (атрибут `ThrowRecord`), Boom ∞ / Turbo / Mega;
+  строка итога — `ThrowHud.Sum`; слой `Toasts` виден и на шкале; свет зоны в полёте — `ZoneController.Probe`. Декор зон 1–5 строится
   только по бокам (`WorldBuilder.buildSideDecor`, детали целиком за `MapLayout.TrackHalf`); карта — 4 764 части.
   В Studio атрибут игрока `ThrowFullShow` включает полное шоу для любого результата (проверка сцен).
   Втягивание (`Capture`): уровни Normal / Rare (`Show.Capture`); выпал босс — второй акт, сцена `Boss`
@@ -249,6 +252,11 @@
   полоса броска — шашечка из деталей (`buildThrowEdge`); зона — `buildTrack`: пол из клеток 4 × 4, белая линия,
   деревья (`Models/Tree`), кусты и пни у стен. Спуска, декора зон и разметки «Безопасная зона» на трассе D75 нет
   (`buildSafeLine` — только при `Throw.OldLoop`). Ночной барьер — шириной с трассу. Темы зон трассы — `World/TrackThemes` (стены, трава, пол, декор у стен по виду зоны). Карта — около 4 900 частей.
+- **Строка цели (D123):** `Controllers/GoalController` + `UI/GoalLine` (слой `GoalHud`), что показать — `Shared/GoalRules.Pick`. Видна после
+  обучения, если свободно место его панели (`TutorialController.Free` / `Changed`) и игрок не в пушке и не в полёте. Соседи сверху сдвигаются
+  вместе — `HudLayout.Under`. Табличка гантели: «Museum bonus +N %» — атрибут игрока `MuseumBonus` (`GymService`).
+- **Модели боссов для сцены поимки** (`BossPreviews`) собирает `ThrowService.Init` при старте сервера: сборка ждёт меши, между записью
+  профиля и реестром ждать нельзя.
 - Объявления (D101 шаг 4): `Services/AnnounceService` — Легендарный и босс (`Rarities.BossAnnounce`: тема,
   PublishGap, ShowGap), `Receive` с других серверов только для босса; подмены `Audience`/`Publish` в тестах.
 - Живые существа (D55, этап D): поза у босса — `Shared/CreatureMotion` (общее время + зерно uid), сервер пишет на
@@ -380,10 +388,8 @@
   `scripts/install-textures.ps1` копирует их в content установленной Studio (запасной путь `rbxasset://`).
 
 ## Данные
-- Профиль — ProfileStore (`Server/Vendor`), шаблон `Config/ProfileTemplate` (schema 5; миграции в
-  `DataService.LoadAsync` по порядку: v1 → v2 — strength, dumbbellLevel; v2 → v3 — единый инвентарь D46; v3 → v4 —
-  Ловибумы и обучение D55 (`TutorialRules.Migrate` — по своей схеме `TutorialRules.Schema = 4`, не по номеру
-  шаблона); v4 → v5 — защита по уровням музея D56).
+- Профиль — ProfileStore (`Server/Vendor`), шаблон `Config/ProfileTemplate` (schema 7, D122: сохранения с нуля, миграций прежних схем нет; обучение
+  D55 — по своей схеме `TutorialRules.Schema`).
 - Защита в профиле (D56, schema 5): `defense.owned[вид] = { ["L<уровень музея при покупке>"] = количество }`,
   `defense.installed[вид] = { cycle, level }`, `defense.hacks["L<уровень цели>"]`. Прежний формат (вид → число, вид →
   круг) переводит `Shared/DefenseRules.Normalize(defense, museumLevel)` — при каждой загрузке и в
@@ -424,8 +430,8 @@
   своего уровня покупки; DefenseChanged несёт `owned` (вид → n для нынешнего уровня) и `stale` (прежние уровни),
   окно «Защита» показывает их строкой «Прежние уровни музея». Модели — `World/Models/Defense` (ModelBuilder) в папке
   Defense участка. Такт `Defense.Tick` в Судную ночь: дверь выставляет чужих из зала, ловушка (урон и вариант
-  эффекта), капкан (10 с, одноразовый), лазер (урон и тревога владельцу), робот (бьёт воров в радиусе, его ломают
-  ударами — `PvpService.AddTargetProvider`). Лазер, ловушка и капкан смотрят путь вора за такт (`museum.last` →
+  эффекта), капкан (10 с, одноразовый), лазер (урон и тревога владельцу), робот (10 % HP вора раз в 1.2 с, ломается за
+  8 ударов — `PvpService.AddTargetProvider`). Лазер, ловушка и капкан смотрят путь вора за такт (`museum.last` →
   `DefenseRules.CrossedLaser` / `PathDistance`): бегущий вор не проскакивает их между проверками; скачок дальше
   `Defense.TrackStep` и выброс дверью — перенос, путь не считается. Взлом — подсказка «Взломать» на двери (удержание 5 с, устройство уровня ≥
   уровня музея, расходуется, дверь открыта до конца ночи; начало взлома засчитывается только у чужой закрытой двери в
@@ -458,7 +464,7 @@
   `ItemModels`, `Looks` — только они (генераторы `creature_rigs_to_luau.py`, `monster_clips_to_luau.py`). Описания старых
   коллекций ниже и в `CATALOG.md` — история; номера их загрузок — `assets/models/retired_d113_ids.json`, исходники — в `assets`.
   Вид по зоне — `ThrowRules.Pool(zone)` / `RollItem` (доли — `GameConfig.OwnMonsters`); доход редкостей зон 1–12 —
-  числа `Progression.CreatureIncome.ByBoss`, от каталога не зависит (сверка — `scripts/lune/zone_income.luau`).
+  `Progression.ZoneIncome` × `RarityIncome` (D122), от каталога не зависит (сверка — `check_config`, `check_throw_rules`).
   `CreatureAnim` играет только клипы. Золото и суровое лицо выбираются при `ItemFactory.Create(id, rarity)`.
   Неизвестный предмет профиля: запись остаётся, в реестр и мир не попадает.
 - Кража с крыши (D112, вариант «в»): `Services/RoofAccessService` — папка `Plot_N.RoofAccess`: лестница (корень `Ramp`
@@ -554,10 +560,11 @@
 - Колонка кнопок меню в HUD (`client/UI/MenuHud`): «Инвентарь», «Защита» — слева над столбиком надписей силы и монет,
   одна WindowScale (`UITokens.MenuHud`). StudMotion: список спрятанных GUI и базовое FOV общие для всех окон
   (переключение окон не теряет HUD и не растит FOV). Поиск — `Shared/TextCase.Lower` (кириллица, ё → е).
-- PvP (D46, D37): `Services/PvpService` — RemoteEvent PvpAttack без аргументов, цель и урон решает сервер
-  (`Util/PvpRules`: фаза — только Судная ночь, Safe Zone у места появления `GameConfig.Pvp.SpawnSafeRadius`,
-  оглушение, перезарядка `Battle.Player.AttackInterval`, ближайший соперник впереди в `Range`, урон и HP — формула
-  `Battle.Player` от силы). HP 0 — нокаут: отброс (как у босса), скорость и прыжок 0, звёзды (BillboardGui, тег
+- PvP (D46, D37, D124): `Services/PvpService` — RemoteEvent PvpAttack без аргументов, цель и урон решает сервер
+  (`Shared/PvpRules`: фаза — только Судная ночь, Safe Zone у места появления `GameConfig.Pvp.SpawnSafeRadius`,
+  оглушение, перезарядка `Battle.Player.AttackInterval`, ближайший соперник впереди в `Range`). HP у всех 100
+  (`Pvp.HP`, атрибуты `PvpHP` / `PvpMaxHP`), удар — доля HP цели `PvpRules.Share(Pvp.Blow, сила, сила цели, дома)`; хозяин в своём музее
+  и на его крыше — ×1.5. Полоски HP над бойцами — `UI/HpBars` (5 с после удара). `DamagePlayer(цель, ДОЛЯ, от кого)`. HP 0 — нокаут: отброс (как у босса), скорость и прыжок 0, звёзды (BillboardGui, тег
   KnockStars), атрибут Knocked, 15 с неуязвим, потом полный HP; вор с добычей — `TheftService.OnDefeated`.
   Клиент `PvpController`: ЛКМ и кнопка «Удар» (Stud-UI, только телефон и Судная ночь), эффекты PvpEffect (замах плечом
   через `Util/Joints`, ключ Swing; вспышка Highlight, «-N», «НОКАУТ!», тряска камеры), свой нокаут — PlatformStand;
@@ -606,7 +613,8 @@
   (`workspace:GetServerTimeNow()`, `GameConfig.Time`), круг 3 360 с, одинаково на всех серверах и у клиента.
   `Services/TimeService` — такт 0.25 с, атрибуты ReplicatedStorage (Phase, Day, Cycle, PhaseStartsAt, PhaseEndsAt),
   `OnPhaseChanged`; Studio: `DevTools.TimeScale/TimeSkip/TimeReset` (атрибуты TimeScale, TimeAnchorReal,
-  TimeAnchorGame — их читает и клиент). `Services/NightService` — ночью барьер `NightBarrier` в воротах уровня 1
+  TimeAnchorGame — их читает и клиент). `Services/NightService` — в Судную ночь (`GameTime.TrackClosed`; обычной ночью трасса и пушка
+  работают, D124) барьер `NightBarrier` в воротах уровня 1
   (только на ночь), потеря несомого (`CarryService.LoseCarried`), вывод из коридора (`MapLayout.InDangerZone`) к
   месту появления и проверка раз в 0.5 с. Клиент: `Controllers/TimeController` — панель Stud-UI внизу справа
   (`UITokens.TimeHud`), фазу считает сам через `GameTime`.
@@ -1005,8 +1013,7 @@
 
 ## Общее (`src/shared`)
 - Config: `GameConfig` (баланс, 10 зон D22, лимиты `MaxOnMap`; `GameConfig.Progression` = `Progression.luau` — числа D29–D31,
-  только данные: его же читает симулятор `scripts/sim/progression.py`, `--tune --ratio 6 --passes 4 --tune-seeds 5`
-  подбирает боссов, цены музея и гантели), `Items` (10 предметов), `Rarities`, `UITokens`, `Textures`.
+  только данные; темп до зоны 12 считает `scripts/lune/sim_pace.luau`, прежний `scripts/sim/progression.py` — архив), `Items` (10 предметов), `Rarities`, `UITokens`, `Textures`.
 - `NumberFormat.Short` — числа для игрока: 1.2K / 3.4M / 5.6B / 7.8T / 9.1Qa (D29).
 - `Remotes` — имена RemoteEvent'ов, `LegoMaterial` — включение пупырышков.
 - `StudUI/StudUI`, `StudUI/StudMotion`, `StudUI/CheckUIIcons` — стандарт интерфейса Stud-UI (D20), копия `src/`
@@ -1091,10 +1098,10 @@
 `python scripts/check_project.py` — запрещённые ассеты и файлы (бан 2026-11-02), все `require` по путям Rojo, согласованность `Config/ItemModels` ↔ `server/Looks` ↔ MeshId ↔ FBX, шаблоны карт боссов, коллекция босса 2 в `Config/Items`, подключение босса 2 и «Барахолки». Код выхода 1 — есть ошибки. `rojo build default.project.json -o <файл>.rbxl` — локальное место из репозитория.
 Lune (`~/.aftman/bin/lune`, из корня репозитория): `scripts/lune/env.luau` исполняет модули `src/` как после Rojo
 (пути `game:GetService(…)`, `script.Parent`, типы из `@lune/roblox`, службы — заглушки);
-`check_inventory.luau` — миграция профиля v2 → v3 на копиях данных и правило фаз (D46); `check_defense.luau` — цены, фазы, лимиты, места на полу, взлом, списание; `check_pvp.luau` — урон и HP от силы, частота, цель, запреты, нокаут; `check_theft.luau` —
+`check_inventory.luau` — миграция профиля v2 → v3 на копиях данных и правило фаз (D46); `check_defense.luau` — цены, фазы, лимиты, места на полу, взлом, списание; `check_pvp.luau` — удар долей HP, полоски HP, частота, цель, запреты, нокаут; `check_theft.luau` —
 правила и лимиты краж, гонки воров, номер события, 360 сценариев падения сервера при передаче (ни дублей, ни потерь);
 `check_config.luau` — коллекции, скелеты, позы, анимации всех состояний (`Shared/BossAnim`), сила боя;
-и раздел «Экономика D56» (утверждённые числа, неизменяемое не тронуто); `check_museum_upgrade.luau` — правила
+и раздел «Экономика D122»; `check_museum_upgrade.luau` — правила
 улучшения музея (уровни, места, цены, коды отказа) и запрет по фазам на всём круге с шагом 0.5 с;
 `check_boss_anim.luau` — стыки состояний и смены Moving у трёх скелетов: позы совпадают (≤ 1e-4), шаг включается со
 скоростью обычной ходьбы, по кадрам внутри переходов нет одиночных скачков;
@@ -1114,10 +1121,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 дописывает), `scripts/make_looks.py` (шаблоны Looks всех предметов и боссов); порядок — `docs/IMPORT_LEVEL2.md`.
 
 ## 2026-11-14: Ловибумы ×3 (D61), пути к следующему уровню и мерцание (D62), импорт боссов 2–3
-- Магазин Ловибумов (D61): `Config/Catch.PerBuy = 3` — одна покупка всегда 3 штуки, цена из `Prices` списывается один
-  раз; `CatchRules.CheckBuy(prices, level, kind, coins, lovibums)` (без количества), `DataService.BuyLovibums(player,
-  level, kind, price)`, `ShopAction("Buy", уровень, вид)` — количество от клиента не читается; окно — наклейка «×3»
-  (`UITokens.Shop.Pack*`) вместо «−, число, +». Бросок тратит 1 (`SpendLovibum`).
+- Магазин Ловибумов (D61): одна покупка всегда 3 штуки (`Config/Catch.PerBuy`), количество от клиента не читается; уровней больше нет — D121, выше.
 - `World/FaceCheck.ScanAny` — мерцание у деталей под любым углом, клиньев и торцов цилиндров (многоугольники граней,
   обрезка Сазерленда — Ходжмена; закрывают бруски, клинья, цилиндры, шары); `Report` и `check_world` считают обе
   проверки. Вся карта (предпросмотр, 6 917 деталей) — 0 пар.

@@ -9,7 +9,6 @@ local process = require("@lune/process")
 
 local Env = require("./env")
 
-local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local Progression = Env.Require("ReplicatedStorage.Shared.Config.Progression")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
@@ -192,26 +191,28 @@ do
 		end
 		return hits
 	end
-	for zone = 3, 10 do
-		local a, b = shares(T[zone], 0.8), shares(T[zone], 0.94)
-		check(
-			near(a[zone - 2] or 0, 0.03, 0.02) and near(a[zone - 1] or 0, 0.55, 0.02) and near(a[zone] or 0, 0.42, 0.02),
-			("порог зоны %d, нажатие 0.8: %.0f / %.0f / %.0f %%"):format(
-				zone,
-				(a[zone - 2] or 0) * 100,
-				(a[zone - 1] or 0) * 100,
-				(a[zone] or 0) * 100
-			)
-		)
-		check(
-			near(b[zone - 1] or 0, 0.06, 0.02) and near(b[zone] or 0, 0.60, 0.02) and near(b[zone + 1] or 0, 0.34, 0.02),
-			("порог зоны %d, PERFECT: %.0f / %.0f / %.0f %%"):format(
-				zone,
-				(b[zone - 1] or 0) * 100,
-				(b[zone] or 0) * 100,
-				(b[zone + 1] or 0) * 100
-			)
-		)
+	-- сверка плана — для зон 3–10: доли зон n−2, n−1, n (нажатие 0.8) и n−1, n, n+1 (PERFECT). У краёв карты то же
+	-- самое, но доли за краем достаются зоне 1 или 12; порог 13 — конец карты
+	local PRESSES = {
+		{ name = "нажатие 0.8", position = 0.8, from = -2, want = { 0.03, 0.55, 0.42 } },
+		{ name = "PERFECT", position = 0.94, from = -1, want = { 0.06, 0.60, 0.34 } },
+	}
+	for zone = 1, TOP + 1 do
+		for _, press in PRESSES do
+			local got, want = shares(T[zone], press.position), {}
+			for i, share in press.want do
+				local at = math.clamp(zone + press.from + i - 1, 1, TOP)
+				want[at] = (want[at] or 0) + share
+			end
+			local ok, row = true, {}
+			for at = 1, TOP do
+				ok = ok and near(got[at] or 0, want[at] or 0, 0.02)
+				if want[at] then
+					table.insert(row, ("зона %d — %.0f %%"):format(at, (got[at] or 0) * 100))
+				end
+			end
+			check(ok, ("порог зоны %d, %s: %s"):format(zone, press.name, table.concat(row, ", ")))
+		end
 	end
 	local z = shares(0, 0.94)
 	check(
@@ -247,6 +248,7 @@ check(
 
 print("· шкала точности")
 local P = Throw.Scale.Period
+check(P == 1.8, "период шкалы прежний — 1.8 с")
 check(
 	ThrowRules.ScalePosition(0, P) == 0 and near(ThrowRules.ScalePosition(P / 2, P), 1, 1e-9),
 	"маркер: 0 → 1 за полпериода"
@@ -708,6 +710,11 @@ do
 	check(x2 == 24 and math.abs(dx2 - 1) < 1e-9, "поперёк — не дальше края разброса")
 	local _, _, dz3, edge = ThrowRules.Rest(0, 1, ZL, 24, 3, 0)
 	check(edge == 1 and math.abs(dz3) < 1e-9, "у конца зоны глубже 1 не катится")
+	local _, _, dz4, start = ThrowRules.Rest(0, 0, ZL, 24, 3, math.pi)
+	check(
+		start == 0 and math.abs(dz4) < 1e-9,
+		"у начала зоны назад не катится: откат зону не меняет"
+	)
 	-- 10 бросков с одной силой — 10 разных мест покоя
 	local seen, distinct = {}, 0
 	local seed = 7

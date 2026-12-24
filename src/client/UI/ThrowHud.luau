@@ -1,10 +1,11 @@
 -- Интерфейс броска вдаль (D75) — строго по записи референса владельца (2026-11-28), размеры сняты с кадра 960 × 540
 -- и пересчитываются по высоте экрана (UITokens.Throw, единица — пиксель кадра 540): шкала по центру экрана (капсула
--- зелёный верх → красный низ, пять делений, белый бегунок, число справа, «Нажмите, чтобы бросить!» под ней; после
--- нажатия — «+N Мощность» и «Идеально!»), чёрные поля кино, затемнение и вспышка; в полёте — светлая плашка «1.35X /
--- Удача» и тёмная полоса с названием зоны; на раскрытии — «1 из N» сверху, имя по буквам снизу; на карточке — «Удача!»
--- с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
--- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Ничего сверх записи здесь нет.
+-- зелёный верх → красный низ, пять делений, белый бегунок, справа — метры за нажатие «+50 m» (D121), «Нажмите, чтобы
+-- бросить!» под ней; после нажатия — «Идеально!»), чёрные поля кино, затемнение и вспышка; в полёте — светлая плашка:
+-- бегущие метры, под ними ветер и удача, и тёмная полоса с названием зоны, над которой летим; с удара — строка итога
+-- «Power 430 + Shot 45 − Wind 25 = 450 m» и «NEW RECORD!» (Sum); на раскрытии — «1 из N» сверху, имя по буквам снизу;
+-- на карточке — «Удача!» с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
+-- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Панель у пушки — UI/ThrowPanel.
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
 -- Тексты со вставками — Loc (D105). Зависит от Loc, StudUI (лучи), Config/UITokens, UI/HudLayout.
 
@@ -39,8 +40,15 @@ local value: TextLabel
 local caption: TextLabel
 local perfect: TextLabel
 local flight: Frame
+local plate: Frame
+local metres: TextLabel
+local windLabel: TextLabel
 local luck: TextLabel
+local band: Frame
 local zoneLabel: TextLabel
+local sumRow: Frame
+local sumLabel: TextLabel
+local recordLabel: TextLabel
 local reveal: Frame
 local oneIn: TextLabel
 local lucky: TextLabel
@@ -115,6 +123,30 @@ local function text(parent: Instance, name: string, size: number, color: Color3?
 	return label
 end
 
+-- Число со знаком: «+50», «−70», «0».
+local function signed(n: number): string
+	return if n > 0 then "+" .. n elseif n < 0 then "−" .. -n else "0"
+end
+
+-- Строка итога из слагаемых сервера (ThrowRules.Shot, целые метры): «Power 430 + Shot 45 − Wind 25 = 450 m»; у Турбо —
+-- «+ Turbo 50»; сработал минимум (слагаемые не сходятся с итогом) — только «10 m».
+function ThrowHud.SumText(shot: any): string
+	local total = Loc.Text(Loc.Msg("Throw.Metres", shot.total))
+	if shot.least then
+		return total
+	end
+	local out = Loc.Text(Loc.Msg("Throw.SumPower", shot.power))
+	local function add(key: string, n: number)
+		out ..= (if n < 0 then " − " else " + ") .. Loc.Text(Loc.Msg(key, math.abs(n)))
+	end
+	add("Throw.SumShot", shot.press)
+	if shot.turbo ~= 0 then
+		add("Throw.SumTurbo", shot.turbo)
+	end
+	add("Throw.SumWind", shot.wind)
+	return out .. " = " .. total
+end
+
 export type Tone = { top: Color3, bottom: Color3, stroke: Color3 }
 
 -- Надпись в цветах редкости: градиент сверху вниз и обводка тёмным тоном того же цвета (как лестница Stud-UI).
@@ -172,6 +204,24 @@ local function makePill(parent: Instance, size: number): any
 		labelStroke.Thickness = math.max(1.2, px(2))
 	end)
 	return { frame = frame, label = label, gradient = gradient, stroke = stroke, labelStroke = labelStroke }
+end
+
+-- Ряд надписей в одну строку, середина — в точке Position.
+local function row(parent: Instance, name: string): (Frame, UIListLayout)
+	local frame = new("Frame", {
+		Name = name,
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.XY,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ZIndex = 10,
+	}, parent)
+	local list = new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, frame)
+	return frame, list
 end
 
 local function setPill(pill: any, label: string?, colors: Tone?)
@@ -293,14 +343,14 @@ function ThrowHud.Init(parent: Instance)
 		perfect.Position = caption.Position
 	end)
 
-	-- полёт: светлая плашка «1.35X / Удача» и тёмная полоса с названием зоны
+	-- полёт: светлая плашка — метры, под ними ветер и удача; тёмная полоса с названием зоны
 	local F = T.Flight
 	flight = new(
 		"Frame",
 		{ Name = "Flight", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false },
 		gui
 	)
-	local plate = new("Frame", {
+	plate = new("Frame", {
 		Name = "Plate",
 		AnchorPoint = Vector2.new(0.5, 0),
 		BackgroundColor3 = WHITE,
@@ -308,10 +358,13 @@ function ThrowHud.Init(parent: Instance)
 		ZIndex = 20,
 	}, flight)
 	local plateCorner = new("UICorner", {}, plate)
-	luck = text(plate, "Luck", F.Luck)
-	local luckWord = text(plate, "Word", F.Word)
-	luckWord.Text = "Luck"
-	local band = new("Frame", {
+	metres = text(plate, "Metres", F.Metres)
+	local under, underList = row(plate, "Under")
+	windLabel = text(under, "Wind", F.Small)
+	windLabel.LayoutOrder = 1
+	luck = text(under, "Luck", F.Small)
+	luck.LayoutOrder = 2
+	band = new("Frame", {
 		Name = "Band",
 		AnchorPoint = Vector2.new(0.5, 0),
 		BackgroundColor3 = F.Band,
@@ -331,11 +384,29 @@ function ThrowHud.Init(parent: Instance)
 		plate.Size = UDim2.fromOffset(px(F.Plate.X), px(F.Plate.Y))
 		plate.Position = UDim2.new(0.5, 0, 0, fromTop(F.PlateTop))
 		plateCorner.CornerRadius = UDim.new(0, px(F.Plate.Y * 0.45))
-		luck.Position = UDim2.new(0.5, 0, 0, px(F.LuckAt))
-		luckWord.Position = UDim2.new(0.5, 0, 0, px(F.WordAt))
+		metres.Position = UDim2.new(0.5, 0, 0, px(F.MetresAt))
+		under.Position = UDim2.new(0.5, 0, 0, px(F.SmallAt))
+		underList.Padding = UDim.new(0, px(F.SmallGap))
 		band.Size = UDim2.new(F.BandWidth, 0, 0, px(F.BandHeight))
 		band.Position = UDim2.new(0.5, 0, 0, fromTop(F.BandTop))
 		zoneLabel.Position = UDim2.fromScale(0.5, 0.5)
+	end)
+
+	-- итог дальности: одна строка под кнопками Roblox — «NEW RECORD!» и слагаемые; место и предел ширины — placeSum
+	local M = T.Sum
+	local sumList
+	sumRow, sumList = row(gui, "Sum")
+	sumRow.Visible = false
+	recordLabel = text(sumRow, "Record", M.Size)
+	recordLabel.Text = "NEW RECORD!"
+	recordLabel.LayoutOrder = 1
+	tone(recordLabel, { top = T.Reveal.Gold, bottom = T.Reveal.Hot, stroke = T.Reveal.GoldStroke })
+	sumLabel = text(sumRow, "Text", M.Size)
+	sumLabel.LayoutOrder = 2
+	table.insert(layouts, function()
+		sumList.Padding = UDim.new(0, px(M.Gap))
+		local size = math.max(M.Min, px(M.Size))
+		recordLabel.TextSize, sumLabel.TextSize = size, size
 	end)
 
 	-- раскрытие: «1 из N» сверху (с «Удача!» и лучами на карточке), имя по буквам снизу
@@ -369,19 +440,9 @@ function ThrowHud.Init(parent: Instance)
 	header = text(card, "Header", H.Size)
 	kicker = text(card, "Kicker", H.Kicker)
 	headerPill = makePill(card, H.PillText)
-	pillRow = new("Frame", {
-		Name = "Pills",
-		BackgroundTransparency = 1,
-		AutomaticSize = Enum.AutomaticSize.XY,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		ZIndex = 11,
-	}, card)
-	local pillList = new("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, pillRow)
+	local pillList
+	pillRow, pillList = row(card, "Pills")
+	pillRow.ZIndex = 11
 	for i = 1, 2 do
 		local pill = makePill(pillRow, K.Pill)
 		pill.frame.LayoutOrder = i
@@ -531,6 +592,7 @@ function ThrowHud.SetEnabled(on: boolean)
 	flight.Visible = false
 	reveal.Visible = false
 	card.Visible = false
+	ThrowHud.Sum(nil)
 	table.clear(later)
 	onTap = nil
 	ThrowHud.Bars(0)
@@ -615,18 +677,26 @@ function ThrowHud.ShowAim()
 	tap.Visible = false -- нажатия ловит Controllers/ThrowController (джойстик телефона остаётся свободным)
 end
 
--- Бегунок: position 0 (низ) … 1 (верх), число рядом.
-function ThrowHud.SetMarker(position: number, label: string)
-	marker.Position = UDim2.fromScale(0.5, 1 - math.clamp(position, 0, 1))
-	value.Text = label
+-- Метры в надписи label («{1} m»); текст пересобирается, только когда число сменилось (зовут каждый кадр).
+local written: { [TextLabel]: string } = {}
+local function put(label: TextLabel, key: string, arg: string)
+	if written[label] ~= arg then
+		written[label] = arg
+		Loc.Set(label, Loc.Msg(key, arg))
+	end
 end
 
--- Нажал: одна надпись «+N % к дальности» сбоку от шкалы — у бегунка, на месте числа (владелец 2026-11-28: две
--- надписи наезжали друг на друга и на шкалу); «Идеально!» под шкалой — только при идеальном попадании.
-function ThrowHud.AimResult(label: string, isPerfect: boolean)
+-- Бегунок: position 0 (низ) … 1 (верх), рядом — метры за нажатие в этом месте, целые со знаком.
+function ThrowHud.SetMarker(position: number, press: number)
+	marker.Position = UDim2.fromScale(0.5, 1 - math.clamp(position, 0, 1))
+	put(value, "Throw.Metres", signed(press))
+end
+
+-- Нажал: число у бегунка всплывает (владелец 2026-11-28: одна надпись — две наезжали друг на друга и на шкалу);
+-- «Идеально!» под шкалой — только при идеальном попадании.
+function ThrowHud.AimResult(isPerfect: boolean)
 	tap.Visible = false
 	caption.Visible = false
-	value.Text = label
 	pop(value, 1.6, 0.3)
 	perfect.Text = "Perfect!"
 	perfect.Visible = isPerfect
@@ -643,15 +713,63 @@ end
 
 function ThrowHud.Flight(on: boolean)
 	flight.Visible = on
+	plate.Visible = on
 end
 
--- Счётчик удачи и зона; bump — зона сменилась (название всплывает).
-function ThrowHud.SetFlight(luckValue: number, zone: string, color: Color3, bump: boolean)
-	luck.Text = ("×%.2f"):format(luckValue)
-	zoneLabel.Text = zone
-	zoneLabel.TextColor3 = color
-	if bump then
+-- Полёт: пройденные метры, набежавший ветер (целые, цвет ветра — по знаку) и удача.
+function ThrowHud.SetFlight(distance: number, wind: number, luckValue: number)
+	local F = T.Flight
+	put(metres, "Throw.Metres", tostring(distance))
+	put(windLabel, "Throw.Wind", signed(wind))
+	windLabel.TextColor3 = if wind > 0 then F.WindPlus elseif wind < 0 then F.WindMinus else WHITE
+	put(luck, "Throw.Luck", ("%.2f"):format(luckValue))
+end
+
+-- Зона, над которой летим: название всплывает её цветом; nil — ещё ни над какой.
+function ThrowHud.SetZone(zone: string?, color: Color3?)
+	band.Visible = zone ~= nil
+	if zone then
+		zoneLabel.Text = zone
+		zoneLabel.TextColor3 = color or WHITE
 		pop(zoneLabel, 1.5, 0.32)
+	end
+end
+
+-- Место строки итога: «1 из N» на экране — над ним стоит «Удача!», строка встаёт между ними. Не помещается в ширину —
+-- обе надписи мельче (длинный перевод, узкий телефон); пока строка всплывает, её ширина не меряется.
+local function placeSum()
+	local M = T.Sum
+	local at = if reveal.Visible and oneIn.Visible then M.UnderLucky else M.At
+	sumRow.Position = UDim2.new(0.5, 0, 0, fromTop(at))
+	if pops[scaleOf(sumRow)] then
+		return
+	end
+	local wide = sumLabel.TextBounds.X
+	if recordLabel.Visible then
+		wide += recordLabel.TextBounds.X + px(M.Gap)
+	end
+	local room = gui.AbsoluteSize.X - 2 * px(M.Margin)
+	if wide > room and room > 0 then
+		local size = math.floor(sumLabel.TextSize * room / wide)
+		recordLabel.TextSize, sumLabel.TextSize = size, size
+	end
+end
+
+-- Итог дальности (ThrowHud.SumText) вместо плашки полёта; record — «NEW RECORD!» перед ним; nil — убрать.
+function ThrowHud.Sum(label: string?, record: boolean?)
+	if not label then
+		sumRow.Visible = false
+		return
+	end
+	plate.Visible = false
+	Loc.Raw(sumLabel, label)
+	recordLabel.Visible = record == true
+	local size = math.max(T.Sum.Min, px(T.Sum.Size))
+	recordLabel.TextSize, sumLabel.TextSize = size, size
+	placeSum()
+	if not sumRow.Visible then
+		sumRow.Visible = true
+		pop(sumRow, 1.3, 0.3)
 	end
 end
 
@@ -884,86 +1002,6 @@ function ThrowHud.Caught(on: boolean)
 	end
 end
 
--- ── панель выбора вида Ловибума у края (свой экранный слой: видна, пока шкалы нет) ──────────────────────────────
-local kindsGui: ScreenGui
-local kindsRow: Frame
-local kindPills: { [string]: { frame: Frame, label: TextLabel } } = {}
-local onKind: ((string) -> ())? = nil
-
-function ThrowHud.InitKinds(parent: Instance, kinds: { string })
-	local K = T.Kinds
-	-- слой включён всегда, панель прячется сама (Visible): Enabled меняют только окна и сцена броска (D119)
-	kindsGui = UI.ScreenGui("ThrowKinds", T.Order - 1, { Parent = parent, Menu = false })
-	kindsRow = new("Frame", {
-		Name = "Row",
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Visible = false,
-	}, kindsGui)
-	local list = new("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, kindsRow)
-	for i, kind in kinds do
-		local pill = new("TextButton", {
-			Name = kind,
-			Text = "",
-			AutoButtonColor = false,
-			BackgroundColor3 = K.Fill,
-			BackgroundTransparency = K.Alpha,
-			LayoutOrder = i,
-		}, kindsRow)
-		local corner = new("UICorner", {}, pill)
-		local stroke = new("UIStroke", { Color = BLACK, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, pill)
-		table.insert(strokes, { stroke = stroke, px = 2 })
-		local label = text(pill, "Text", K.Text)
-		kindPills[kind] = { frame = pill, label = label }
-		pill.Activated:Connect(function()
-			if onKind then
-				onKind(kind)
-			end
-		end)
-		table.insert(layouts, function()
-			pill.Size = UDim2.fromOffset(px(K.Size.X), px(K.Size.Y))
-			corner.CornerRadius = UDim.new(0, px(K.Size.Y / 2))
-			label.Position = UDim2.fromScale(0.5, 0.5)
-		end)
-	end
-	table.insert(layouts, function()
-		list.Padding = UDim.new(0, px(K.Gap))
-		kindsRow.Size = UDim2.fromOffset(px((K.Size.X + K.Gap) * #kinds), px(K.Size.Y))
-		kindsRow.Position = UDim2.new(0.5, 0, 1, -px(K.Bottom))
-	end)
-	relayout()
-end
-
--- Панель видов: строки { kind, text, count, selected }; nil — убрать. handler — выбор вида.
-function ThrowHud.SetKinds(
-	rows: { { kind: string, text: string, count: number, selected: boolean } }?,
-	handler: ((string) -> ())?
-)
-	if not rows then
-		kindsRow.Visible = false
-		return
-	end
-	onKind = handler
-	for _, row in rows do
-		local pill = kindPills[row.kind]
-		if pill then
-			pill.label.Text = row.text
-			pill.label.TextColor3 = if row.count > 0 then WHITE else T.Kinds.Empty
-			pill.frame.BackgroundColor3 = if row.selected then T.Kinds.On else T.Kinds.Fill
-			pill.frame.BackgroundTransparency = if row.selected then 0.05 else T.Kinds.Alpha
-		end
-	end
-	if not kindsRow.Visible then
-		relayout()
-		kindsRow.Visible = true
-	end
-end
-
 -- Каждый кадр: появления, лучи, вспышка, затемнение.
 function ThrowHud.Update(dt: number)
 	clock += dt
@@ -988,6 +1026,9 @@ function ThrowHud.Update(dt: number)
 	end
 	if rays.Visible then
 		rays.Rotation = (clock * 40) % 360
+	end
+	if sumRow.Visible then
+		placeSum()
 	end
 	if badge.Visible then
 		local K = T.Card

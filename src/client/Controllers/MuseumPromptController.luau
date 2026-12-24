@@ -89,7 +89,7 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 		return carrying -- D46: несомое — в инвентарь в любой момент
 	elseif action == "Upgrade" then
 		-- Табличка «Улучшение» своего двора (D34): пока гантель не максимальная и руки пустые.
-		return not carrying and (player:GetAttribute("DumbbellLevel") or 1) < #GameConfig.Progression.Dumbbell.Power
+		return not carrying and (player:GetAttribute("DumbbellLevel") or 1) < GameConfig.Progression.Dumbbell.MaxLevel
 	end
 	return false
 end

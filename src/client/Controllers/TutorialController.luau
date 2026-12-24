@@ -3,8 +3,10 @@
 -- на шаге 5 — учебная ночь (PracticeController) и карточка Судной ночи (UI/RaidCard; таймер в это время пульсирует,
 -- закрывается кнопкой или сама). «Skip» убирает всё сразу, не дожидаясь сервера; потом сервер присылает одну последнюю
 -- строку (note). Пока игрок в полёте, на экране поимки или под экраном загрузки, ничего не
--- видно; на шаге 5 — и в пушке: сцена и карточка ждут, пока он из неё выйдет. Ночью на шагах пушки — отсчёт до её
--- открытия, на шаге постамента — до открытия постаментов, если монстр их ждёт (locked). Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
+-- видно; на шаге 5 — и в пушке: сцена и карточка ждут, пока он из неё выйдет. В Судную ночь на шагах пушки — отсчёт до
+-- её открытия (обычной ночью она работает: GameTime.TrackClosed), на шаге постамента — до открытия постаментов, если
+-- монстр их ждёт (locked). Время строк и карточки идёт, только пока слой виден (не под окном и не в сцене).
+-- Место панели свободно — его занимает строка цели (Controllers/GoalController): Free и событие Changed.
 -- Старое обучение D55 на клиенте убрано: оно выключено (Throw.OldLoop) и на сервере молчит.
 -- Зависит от Loc, Remotes, Shared/GuideRules, Shared/GameTime, Config/GameConfig, UI/HudLayout, UI/GuidePanel,
 -- UI/GuideLine, UI/RaidCard, World/MonsterShow, Controllers/PracticeController, PvpController, TimeController.
@@ -45,6 +47,9 @@ local practiced = false -- учебная ночь на этом шаге уже
 local showed = false -- камера на этом шаге монстра уже показывала
 local hint: { text: Loc.Text, left: number? }? = nil -- подсказка Судной ночи (RaidHintController); left — разовая строка
 local card: { left: number, view: RaidCard.Card }? = nil
+local free = false -- последний ответ Free, о котором сообщили
+local changed = Instance.new("BindableEvent")
+TutorialController.Changed = changed.Event -- ответ Free сменился
 
 -- Экран загрузки, экран поимки, полёт и показ добычи: интерфейса обучения нет. На шаге 5 — и в пушке: карточка закрыла бы
 -- шкалу и съела нажатие, а сцена в стволе не начнётся.
@@ -60,6 +65,11 @@ local function blocked(): boolean
 	return raid and (player:GetAttribute("InCannon") == true or player:GetAttribute("InFlight") == true)
 end
 
+-- Свободно ли место панели: обучения, последней строки и подсказки нет, интерфейс не спрятан загрузкой или сценой броска.
+function TutorialController.Free(): boolean
+	return not (current or note or hint) and not blocked()
+end
+
 local function closeCard()
 	if card then
 		card.view.close()
@@ -72,11 +82,11 @@ local function send(action: string)
 	Remotes.Get(Remotes.Names.GuideAction):FireServer(action)
 end
 
--- Строка шага: пушка ночью закрыта, постаменты заперты — отсчёт; «Tap» или «Click» — по устройству.
+-- Строка шага: пушка закрыта (Судная ночь), постаменты заперты — отсчёт; «Tap» или «Click» — по устройству.
 local function textOf(step: any): Loc.Text
 	if step.step == "Strip" or step.step == "Shoot" then
 		local state = GameTime.Current()
-		if GameTime.IsNight(state.phase) then
+		if GameTime.TrackClosed(state.phase) then
 			return Loc.Msg("Guide.Night", GameTime.Clock(state.endsAt - GameTime.Now()))
 		end
 	end
@@ -110,7 +120,7 @@ local function finishCard()
 	send("RaidSeen")
 end
 
-refresh = function()
+local function draw()
 	local step = if skipped then nil else current
 	if blocked() then
 		MonsterShow.Stop()
@@ -172,6 +182,15 @@ refresh = function()
 		MonsterShow.Start(target, refresh)
 	end
 	line:Set(if MonsterShow.Active() then nil else target) -- в кадре монстра линия и метка лишние
+end
+
+refresh = function()
+	draw()
+	local now = TutorialController.Free()
+	if now ~= free then
+		free = now
+		changed:Fire()
+	end
 end
 
 -- Отсчёты: строка ночи, последняя строка и карточка. Время идёт, только пока слой виден.

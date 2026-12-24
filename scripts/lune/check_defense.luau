@@ -1,10 +1,10 @@
 --!nocheck
--- Проверка защиты музея и взлома без Roblox Studio (D37, D46, Shared/DefenseRules): цены по уровню (доля цены взлома),
--- капкан без цены не продаётся, когда покупать и ставить, лимит min(уровень, 5) и по одному виду, места на полу зала
--- (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих координатах постаментов и сундука
--- (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до ночи (Settle), подсказка двери
--- достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего набора; расстановка пальцем —
--- короткое касание, рамка джойстика, точка пола одна у образца и у сервера.
+-- Проверка защиты музея и взлома без Roblox Studio (D37, D46, Shared/DefenseRules): цены по уровню (взлом — D122,
+-- устройство — доля цены взлома), капкан без цены не продаётся, когда покупать и ставить, лимит min(уровень, 5) и по
+-- одному виду, места на полу зала (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих
+-- координатах постаментов и сундука (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до
+-- ночи (Settle), подсказка двери достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего
+-- набора; расстановка пальцем — короткое касание, рамка джойстика, точка пола одна у образца и у сервера.
 -- Запуск из корня репозитория: lune run scripts/lune/check_defense.luau [Old | X3].
 
 local process = require("@lune/process")
@@ -34,17 +34,17 @@ end
 
 local cfg = GameConfig.Defense
 
-print("Цены (D37; уровни 7–10 — D56):")
+print("Цены (взлом — D122, доли — D37):")
 do
 	local hackOk = true
-	for level, price in { 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 3e10, 8e10 } do
+	for level, price in { 1e3, 5e3, 20e3, 100e3, 500e3, 2e6, 8e6, 15e6, 40e6, 60e6 } do
 		hackOk = hackOk and DefenseRules.HackPrice(cfg, level) == price
 	end
-	check(hackOk, "взлом: 1K … 100M (D37), уровни 7–10 — 1B / 10B / 30B / 80B (D56)")
+	check(hackOk, "взлом: 1K, 5K, 20K, 100K, 500K, 2M, 8M, 15M, 40M, 60M")
 	check(DefenseRules.Price(cfg, "Trap", 1) == 100, "ловушка ур. 1 — 10 % от 1K")
-	check(DefenseRules.Price(cfg, "Laser", 2) == 1500, "лазер ур. 2 — 15 % от 10K")
-	check(DefenseRules.Price(cfg, "Door", 3) == 20000, "дверь ур. 3 — 20 % от 100K")
-	check(DefenseRules.Price(cfg, "Robot", 10) == 2.4e10, "робот ур. 10 — 30 % от 80B")
+	check(DefenseRules.Price(cfg, "Laser", 2) == 750, "лазер ур. 2 — 15 % от 5K")
+	check(DefenseRules.Price(cfg, "Door", 3) == 4000, "дверь ур. 3 — 20 % от 20K")
+	check(DefenseRules.Price(cfg, "Robot", 10) == 18e6, "робот ур. 10 — 30 % от 60M")
 	check(
 		DefenseRules.Price(cfg, "Snare", 1) == nil,
 		"капкан без утверждённой цены не продаётся"
@@ -83,7 +83,10 @@ do
 		DefenseRules.CanBuyDefense(cfg, "Bomb", "Preparation", 1e9, 1) ~= nil,
 		"неизвестное устройство"
 	)
-	check(DefenseRules.CanBuyHack(cfg, 3, "Day", 1e5) == nil, "взлом днём — можно")
+	check(
+		DefenseRules.CanBuyHack(cfg, 3, "Day", 20e3) == nil and DefenseRules.CanBuyHack(cfg, 3, "Day", 19999) ~= nil,
+		"взлом днём — можно, ровно за цену"
+	)
 	check(
 		DefenseRules.CanBuyHack(cfg, 3, "Preparation", 1e9) ~= nil,
 		"взлом в подготовку — нельзя (заранее, днём)"

@@ -1,16 +1,18 @@
 -- Табличка и голограмма места музея (D50, по концепту D48 v2 05_place_empty / 06_place_filled): тёмная плашка на
 -- лицевой грани постамента, выступает на Thick (совпадающих граней нет). Свободное место — «СВОБОДНО» бирюзовым и
 -- «место N · для экспоната», над стеклом медленно вращается и плавает голограмма-куб (теги Spin и Bob — анимирует
--- клиент, Controllers/ZoneController). Занятое — название экспоната и доход особи «+X/сек» зелёным. Закрытое — «МЕСТО N» и
--- «откроется на ур. N» серым. Полоса сверху — цвет состояния. Плашка — часть постамента: сквозь стены не видна.
+-- клиент, Controllers/ZoneController). Занятое — название экспоната и одной строкой доход особи «+X/сек» зелёным и
+-- «Zone N» цветом зоны, где она поймана (D121), буквы одного роста. Закрытое — «МЕСТО N» и «откроется на ур. N» серым.
+-- Полоса сверху — цвет состояния. Плашка — часть постамента: сквозь стены не видна.
 -- Только вид, без логики. Тексты — Loc (D105). Заголовок крупный: имя экспоната читается с обычной камеры; длинное
 -- клиент переносит на 2 строки по пробелу или после дефиса (атрибут BreakBox — рамка заголовка в px SurfaceGui,
--- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/Items, Config/MuseumSet, Shared/Loc, Shared/NumberFormat,
--- Shared/ThrowRules.
+-- Controllers/LocLabelController + Shared/TextBreak). Зависит от Config/GameConfig, Config/Items, Config/MuseumSet,
+-- Shared/Loc, Shared/NumberFormat, Shared/ThrowRules.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
@@ -36,7 +38,8 @@ local COLORS = {
 }
 local CUBE = { color = Color3.fromHex("7FE0F0"), transparency = 0.2, spin = 0.9, bob = 0.25 }
 
--- rarity и zone — особи на месте (D100, D122): по ним доход на табличке, как над экспонатом; «Zone N» — её зона.
+-- rarity и zone — особи на месте (D100, D122): по ним доход на табличке, как над экспонатом; «Zone N» — её зона (пусто —
+-- родная зона вида).
 export type State = {
 	kind: "free" | "taken" | "locked",
 	slot: number,
@@ -68,14 +71,28 @@ end
 local SIDE = 0.04 -- поле слева и справа, доля ширины
 local BAR = 0.07 -- полоса цвета состояния сверху, доля высоты
 local TITLE = { y = 0.1, h = 0.66 } -- заголовок (имя) — главное на табличке
-local SUB = { y = 0.77, h = 0.2 } -- доход или место (доход крупно — ещё и над экспонатом)
+local SUB = { y = 0.77, h = 0.2 } -- доход и «Zone N» или место (доход крупно — ещё и над экспонатом)
+local GAP = 0.025 -- доход и «Zone N» — от середины таблички в стороны на столько, доля ширины
 
-local function text(parent: Instance, name: string, value: Loc.Text, font: Font, color: Color3, y: number, h: number)
+-- side — половина строки: Left — левая, Right — правая, текст прижат к середине таблички; пусто — вся строка.
+local function text(
+	parent: Instance,
+	name: string,
+	value: Loc.Text,
+	font: Font,
+	color: Color3,
+	y: number,
+	h: number,
+	side: ("Left" | "Right")?
+)
 	local label = Instance.new("TextLabel")
 	label.Name = name
 	label.BackgroundTransparency = 1
-	label.Position = UDim2.fromScale(SIDE, y)
-	label.Size = UDim2.fromScale(1 - 2 * SIDE, h)
+	label.Position = UDim2.fromScale(if side == "Right" then 0.5 + GAP else SIDE, y)
+	label.Size = UDim2.fromScale(if side then 0.5 - GAP - SIDE else 1 - 2 * SIDE, h)
+	if side then
+		label.TextXAlignment = if side == "Left" then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
+	end
 	label.FontFace = font
 	label.TextScaled = true
 	label.TextColor3 = color
@@ -89,18 +106,21 @@ local function text(parent: Instance, name: string, value: Loc.Text, font: Font,
 	return label
 end
 
--- Тексты таблички по состоянию: заголовок, его цвет, вторая строка, её цвет, цвет полосы.
-local function lines(state: State): (Loc.Text, Color3, Loc.Text, Color3, Color3)
+-- Тексты таблички по состоянию: заголовок, его цвет, вторая строка, её цвет, цвет полосы и зона экспоната (если есть
+-- доход).
+local function lines(state: State): (Loc.Text, Color3, Loc.Text, Color3, Color3, number?)
 	if state.kind == "free" then
 		return "EMPTY", COLORS.free, Loc.Msg("Plaque.SpotForExhibit", state.slot), COLORS.sub, COLORS.free
 	elseif state.kind == "taken" then
 		local def = state.itemId and Items[state.itemId]
 		local name = if def then Loc.Caps(Loc.Name(def.displayName)) else Loc.Msg("Plaque.SpotCaps", state.slot)
 		local income = if state.itemId then ThrowRules.ItemIncome(state.itemId, state.rarity, state.zone) else 0
-		local sub = if income > 0
-			then Loc.Msg("Income.PerSec", NumberFormat.Short(income))
-			else Loc.Msg("Plaque.Spot", state.slot)
-		return name, COLORS.text, sub, if income > 0 then COLORS.income else COLORS.sub, COLORS.taken
+		if income <= 0 then
+			return name, COLORS.text, Loc.Msg("Plaque.Spot", state.slot), COLORS.sub, COLORS.taken
+		end
+		local sub = Loc.Msg("Income.PerSec", NumberFormat.Short(income))
+		local zone = state.zone or ThrowRules.NativeZone(state.itemId)
+		return name, COLORS.text, sub, COLORS.income, COLORS.taken, zone
 	end
 	return Loc.Msg("Plaque.SpotCaps", state.slot),
 		COLORS.locked,
@@ -140,7 +160,7 @@ function Plaque.Write(showcase: BasePart, state: State, layout: Layout?)
 	gui.PixelsPerStud = layout and layout.pixels or PIXELS_PER_STUD
 	gui.LightInfluence = 0
 	gui.Parent = plate
-	local title, titleColor, sub, subColor, bar = lines(state)
+	local title, titleColor, sub, subColor, bar, zone = lines(state)
 	local stripe = Instance.new("Frame")
 	stripe.Name = "Bar"
 	stripe.BorderSizePixel = 0
@@ -152,7 +172,12 @@ function Plaque.Write(showcase: BasePart, state: State, layout: Layout?)
 		"BreakBox",
 		Vector2.new((1 - 2 * SIDE) * plate.Size.X, TITLE.h * plate.Size.Y) * gui.PixelsPerStud
 	)
-	text(gui, "Sub", sub, BOLD, subColor, SUB.y, SUB.h)
+	text(gui, "Sub", sub, BOLD, subColor, SUB.y, SUB.h, if zone then "Left" else nil)
+	if zone then
+		local place = GameConfig.Zones[zone]
+		local color = if place then Color3.fromHex(place.color) else COLORS.sub
+		text(gui, "Zone", Loc.Msg("Zone.Number", zone), BOLD, color, SUB.y, SUB.h, "Right")
+	end
 	plate.Parent = showcase
 
 	if state.kind == "free" then

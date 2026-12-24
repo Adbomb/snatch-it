@@ -4,7 +4,8 @@
 -- номера); цвет панели — по номеру зоны (UITokens.LevelBanner). Показывается при каждом входе в
 -- уровень (из Safe Zone или из соседнего уровня). В какой зоне игрок — по полу зон (workspace.World.Map.Zones,
 -- атрибут Zone у папки зоны). Голограммы (тег Hologram) слегка покачиваются и мерцают — только у этого клиента;
--- ночью (на карте NightBarrier) надписи уровней гаснут. Теги Spin и Bob — вращение и покачивание украшений магазинов.
+-- в Судную ночь (на карте NightBarrier) имена зон гаснут, обычной ночью трасса открыта — горят. Теги Spin и Bob —
+-- вращение и покачивание украшений магазинов.
 -- Смена зоны — событие ZoneController.Changed, границы пола — ZoneController.Bounds.
 -- Тексты со вставками — Loc (D105). Зависит от Loc, Config/GameConfig, Config/UITokens, Shared/StudUI, Shared/TextCase.
 
@@ -241,7 +242,7 @@ end
 
 -- Голограммы: покачивание по вертикали и лёгкое мерцание (у каждой своя фаза). Детали с тегом Spin вращаются вокруг
 -- вертикали (монета продажи, кристалл ауры), с тегом Bob — плавают вверх-вниз (огоньки ауры).
-type Floating = { base: CFrame, phase: number, gui: SurfaceGui?, night: boolean, spin: number, bob: number }
+type Floating = { base: CFrame, phase: number, gui: SurfaceGui?, hideOnRaid: boolean, spin: number, bob: number }
 local floating: { [BasePart]: Floating } = {}
 
 local function track(part: Instance, kind: string)
@@ -254,7 +255,7 @@ local function track(part: Instance, kind: string)
 			base = part.CFrame,
 			phase = ((part.Position.X + part.Position.Z) % 7) / 7 * math.pi * 2,
 			gui = part:FindFirstChildWhichIsA("SurfaceGui"),
-			night = false,
+			hideOnRaid = false,
 			spin = 0,
 			bob = 0,
 		}
@@ -262,7 +263,7 @@ local function track(part: Instance, kind: string)
 	end
 	if kind == "Hologram" then
 		info.bob = BOB
-		info.night = part:GetAttribute("Night") == true
+		info.hideOnRaid = part:GetAttribute("HideOnRaid") == true
 	elseif kind == "Spin" then
 		info.spin = part:GetAttribute("SpinSpeed") or 1
 	elseif kind == "Bob" then
@@ -275,14 +276,14 @@ local world: Instance? = nil
 local function animate()
 	local t = os.clock()
 	world = world or workspace:FindFirstChild("World")
-	-- Ночью коридор закрыт барьером: названия уровней гаснут, не спорят с надписью «НОЧЬ» на барьере.
-	local night = world ~= nil and world:FindFirstChild("NightBarrier") ~= nil
+	-- В Судную ночь трасса закрыта барьером (NightService): имена зон гаснут, не спорят с надписью на нём.
+	local closed = world ~= nil and world:FindFirstChild("NightBarrier") ~= nil
 	for part, info in floating do
 		if not part.Parent then
 			floating[part] = nil
 			continue
 		end
-		local hidden = night and info.night
+		local hidden = closed and info.hideOnRaid
 		if info.gui then
 			info.gui.Enabled = not hidden
 		end

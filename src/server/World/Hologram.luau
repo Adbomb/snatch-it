@@ -1,8 +1,8 @@
 -- Голографические надписи в воздухе (D41): название уровня («УРОВЕНЬ N», название, босс) и вывески магазинов — без
 -- табличек: невидимая деталь с SurfaceGui (свечение Brightness, без влияния света), градиент цвета по буквам. Висят
 -- высоко, над головой игрока и над боссом, не закрывают обзор. Лицо надписи — сторона Front детали (LookVector);
--- клиент слегка покачивает и мерцает надписью, ночью гасит надписи уровней (Controllers/ZoneController, тег Hologram;
--- атрибут Night = false — не гасить). Тексты — Loc (D105: название
+-- клиент слегка покачивает и мерцает надписью, а пока трасса закрыта барьером (Судная ночь), гасит имена зон
+-- (Controllers/ZoneController, тег Hologram, атрибут HideOnRaid). Тексты — Loc (D105: название
 -- переводится на клиенте, потом заглавными). Зависит от Palette, Shared/Loc.
 
 local CollectionService = game:GetService("CollectionService")
@@ -24,7 +24,7 @@ export type Spec = {
 	subtitle: string?, -- строка под названием (имя босса); nil — нет
 	accent: Color3,
 	size: Vector2, -- ширина и высота надписи, стадов
-	hideAtNight: boolean?, -- гаснуть ночью (надписи уровней: коридор закрыт)
+	hideOnRaid: boolean?, -- гаснуть в Судную ночь, пока стоит барьер (имена зон)
 }
 
 local Hologram = {}
@@ -64,7 +64,7 @@ function Hologram.Build(spec: Spec, at: CFrame, parent: Instance): BasePart
 	panel.Transparency = 1
 	panel.Size = Vector3.new(spec.size.X, spec.size.Y, 0.2)
 	panel.CFrame = at
-	panel:SetAttribute("Night", spec.hideAtNight == true)
+	panel:SetAttribute("HideOnRaid", spec.hideOnRaid == true)
 	CollectionService:AddTag(panel, TAG)
 
 	local gui = Instance.new("SurfaceGui")
