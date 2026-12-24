@@ -19,7 +19,8 @@
 --   Clear(plot) — убрать показ участка (и MuseumFill, и RoofShow). На постаментах место показа — атрибут ShowSlot: по нему
 --     камера в зале гасит монстров показа, как экспонаты (MuseumCameraController).
 -- Тестовый игрок (папка Tests) берётся только внутри Raid — это команды Studio.
--- Зависит от BossService, MuseumService, PlotService, RoofBossService, Util/ItemFactory, Util/PartBuilder,
+-- Зависит от BossService, MuseumService, PlotService, RoofAccessService (подписи плит под показом спрятаны),
+-- RoofBossService, Util/ItemFactory, Util/PartBuilder,
 -- Util/PedestalRoom, Util/Log,
 -- Shared/RoofSlots, Shared/MonsterSize, Config/MuseumSet, World/MapLayout.
 
@@ -36,6 +37,7 @@ local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local BossService = require(Server.Services.BossService)
 local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
+local RoofAccessService = require(Server.Services.RoofAccessService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
@@ -92,6 +94,8 @@ local function monster(folder: Instance, plot: PlotService.Plot, index: number, 
 	local atPlinth = RoofSlots.AtPlinth(slot, false)
 	if atPlinth then
 		markPlinth(plot, true)
+	else
+		RoofAccessService.ShowLabel(plot, slot, false)
 	end
 	CollectionService:AddTag(part, SHOW_TAG)
 	part.Parent = folder
@@ -123,6 +127,7 @@ local function boss(folder: Instance, plot: PlotService.Plot, zone: number): str
 	local _, size = model:GetBoundingBox()
 	model.Parent = folder
 	CollectionService:AddTag(model, RoofBossService.Tag)
+	RoofAccessService.ShowLabel(plot, RoofAccessService.Boss, false)
 	local tall = Layout.Boss.Height
 	return ("%s %.1f × %.1f × %.1f (при росте %g — %.1f × %.1f)"):format(
 		model.Name,
@@ -239,6 +244,13 @@ function DevRoof.Clear(plot: PlotService.Plot)
 		end
 	end
 	markPlinth(plot, false)
+	for slot, spot in plot.roofSpots do
+		if not spot:GetAttribute("Occupied") then
+			RoofAccessService.ShowLabel(plot, slot, true)
+		end
+	end
+	local own = plot.model:FindFirstChild(RoofBossService.Name)
+	RoofAccessService.ShowLabel(plot, RoofAccessService.Boss, own == nil)
 	PartBuilder.SetLevel(plot, plot.model:GetAttribute("MuseumLevel") or 1)
 end
 

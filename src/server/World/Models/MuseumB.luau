@@ -9,7 +9,7 @@
 -- Тумба Легендарного у входа (D117 п. 2–4, только если есть Layout.Plinth): камень с золотым поясом сбоку от крыльца,
 -- место — у каждого участка своё (RoofSlots.PlinthX), спереди вывеска с именем хозяина (музей свободен — «MONSTER
 -- MUSEUM»); на тумбе — статуя этой стороны крыльца, а где тумба дальше каменного постамента, — вторая такая же.
--- ShowPlinthStatue прячет её, пока на тумбе живой монстр.
+-- ShowPlinthStatue прячет её, пока на тумбе живой монстр. Board — отдельная доска с надписью в том же виде.
 -- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
 -- Зависит от AssetService, Config/MuseumSet, Config/UITokens, Shared/PenRules, Shared/RoofSlots, World/MuseumBKit,
 -- Util/ItemFactory (статуи).
@@ -366,6 +366,27 @@ local function signBoard(parent: Instance, cf: CFrame, size: Vector3, pixels: nu
 	board.Material = Enum.Material.SmoothPlastic
 	board.MaterialVariant = ""
 	return surface(board, pixels)
+end
+
+-- Доска с одной надписью на обеих сторонах, без столкновений (RoofAccessService: лестница на крышу и места крыши).
+function MuseumB.Board(
+	parent: Instance,
+	name: string,
+	cf: CFrame,
+	size: Vector3,
+	pixels: number,
+	text: string
+): BasePart
+	local front = signBoard(parent, cf, size, pixels, name)
+	local board = front.Parent :: BasePart
+	local back = surface(board, pixels)
+	back.Face = Enum.NormalId.Back
+	for _, gui in { front, back } do
+		gui.LightInfluence = 0 -- читается и ночью
+		label(gui, text, 0.1, 0.8, SIGN_TEXT.title, SIGN_TEXT.stroke, SIGN_TEXT.thick)
+	end
+	ghost(board)
+	return board
 end
 
 -- Золото из деталей — как у мешей отделки: гладкий Metal.

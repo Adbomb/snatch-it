@@ -6,7 +6,8 @@
 -- Без столкновений. У биома без модели босса крыша пустая (доход идёт — IncomeService.RoofOf).
 -- Показ — после загрузки музея (PlayerSession) и после смены босса на крыше (ThrowService), снятие — при выходе.
 -- Копия собирается по сети (меши), поэтому у каждого показа номер: устаревшая сборка не ставится.
--- Зависит от BossService, DataService, PlotService, Shared/RoofBossRules, Config/MuseumSet.
+-- Пока босса на крыше нет, на его плите — подпись «BOSS SPOT» (RoofAccessService, D123).
+-- Зависит от BossService, DataService, PlotService, RoofAccessService, Shared/RoofBossRules, Config/MuseumSet.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,6 +20,7 @@ local Server = ServerScriptService.Server
 local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
 local PlotService = require(Server.Services.PlotService)
+local RoofAccessService = require(Server.Services.RoofAccessService)
 
 local NAME = "RoofBoss"
 local TAG = "RoofBoss"
@@ -34,6 +36,7 @@ local function clear(plot: PlotService.Plot)
 	if old then
 		old:Destroy()
 	end
+	RoofAccessService.ShowLabel(plot, RoofAccessService.Boss, true)
 end
 
 -- Уменьшенная копия босса zone на месте крыши участка plot — ещё не в мире и без тега. Копия-источник не меняется.
@@ -70,6 +73,7 @@ local function build(plot: PlotService.Plot, zone: number, source: Model): Model
 	holder:SetAttribute("Zone", zone)
 	boss.Parent = holder
 	holder.Parent = plot.model
+	RoofAccessService.ShowLabel(plot, RoofAccessService.Boss, false)
 	CollectionService:AddTag(boss, TAG)
 	return holder
 end

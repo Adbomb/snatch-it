@@ -2,8 +2,11 @@
 -- взлома); устройство взлома — заранее, днём, по уровню музея-цели. Установка и снятие — только в подготовку:
 -- ловушка, робот и капкан — в разрешённых зонах пола своего зала (D48-C, Shared/DefenseRules.CheckFreeSpot),
 -- усиленная дверь — на входе, лазер — «Вход» или «Галерея» поперёк дорожки; не больше min(уровень, 5), каждого вида по
--- одному. В Судную ночь раз в GameConfig.Defense.Tick сервер проверяет чужих (воров) у устройств: дверь не пускает в
--- музей (зал и галереи) без взлома, ловушка — урон и замедление (вариант в конфиге), капкан — 10 с обездвижен
+-- одному. С началом Судной ночи музеи закрываются (D123, closeMuseums): всех чужих живых из зала, хранилища, с лестницы
+-- и крыши — за дверь; ноша остаётся в руках, летящих из пушки и занятых поимкой не трогаем. Потом раз в
+-- GameConfig.Defense.Tick сервер проверяет чужих (воров) у устройств: дверь без взлома не пускает в музей (зал,
+-- галереи, лестница и крыша; вора с добычей этого музея не выставляет), ловушка — урон и замедление (вариант в
+-- конфиге), капкан — 10 с обездвижен
 -- (одноразовый), лазер — урон и тревога владельцу, робот — бьёт воров в радиусе, если видит их (стены здания
 -- закрывают) и вор ниже Robot.Top, ломается за Robot.Hits ударов любого вора (D124). Урон всех устройств — доля
 -- наибольшего HP вора. Лазер, ловушка и капкан смотрят путь вора за такт с
@@ -16,7 +19,9 @@
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
 -- Stock) и ставится только на музей этого уровня; устройства других уровней остаются в запасе и не удаляются; снятое
 -- и не отработавшее возвращается в запас своего уровня покупки.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, PlotService, PvpService, TimeService, Shared/DefenseRules, Shared/GameTime, World/Models/Defense,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, NightService (IsThrowing),
+-- PlotService, PvpService, TimeService, VaultService (IsInside), Shared/DefenseRules, Shared/GameTime,
+-- Shared/MuseumSpace, World/Models/Defense,
 -- World/ModelBuilder, Util/*, Remotes, GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,10 +38,12 @@ local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local MoveGuard = require(Server.Services.MoveGuard)
+local NightService = require(Server.Services.NightService)
 local PlotService = require(Server.Services.PlotService)
 local PvpService = require(Server.Services.PvpService)
 local TheftService = require(Server.Services.TheftService)
 local TimeService = require(Server.Services.TimeService)
+local VaultService = require(Server.Services.VaultService)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local Prompts = require(Server.Util.Prompts)
@@ -49,6 +56,7 @@ local DefenseModels = require(Server.World.Models.Defense)
 local cfg = GameConfig.Defense
 local TRANSFER_WINDOW = 0.3 -- запас к такту защиты: перенос сервером «за этот такт»
 local FOLDER = "Defense"
+local random = Random.new()
 
 type Device = {
 	kind: string,
@@ -300,6 +308,67 @@ end
 -- Точка в осях участка — внутри музея (за дверью ворот, оба этажа) — общая проверка пространства музея
 -- (Shared/MuseumSpace, её же берут кражи, D52).
 local insideHall = MuseumSpace.InsideLocal
+
+-- Точка за дверью, куда выставить чужого, лицом к музею: GameConfig.Defense.DoorEject со случайным сдвигом по x — не в
+-- стене, не в тумбе и не в другом игроке (Eject).
+local function outside(plot: PlotService.Plot, player: any): CFrame
+	local rule, others = cfg.Eject, {}
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	params.MaxParts = 1
+	params:AddToFilter(player.Character)
+	for _, other in participants() do
+		local root = Validate.GetLiveRoot(other)
+		if root and other ~= player then
+			params:AddToFilter(other.Character)
+			table.insert(others, root.Position)
+		end
+	end
+	local base = plot.floorOrigin
+		* CFrame.new(cfg.Door.At.X + cfg.DoorEject.X, cfg.DoorEject.Y, cfg.Door.At.Z + cfg.DoorEject.Z)
+		* CFrame.Angles(0, math.pi, 0)
+	local best, most = base, -1
+	for _ = 1, rule.Tries do
+		local at = base * CFrame.new(random:NextNumber(-rule.Spread, rule.Spread), 0, 0)
+		local gap = rule.Apart
+		for _, position in others do
+			gap = math.min(gap, (position - at.Position).Magnitude)
+		end
+		if gap > most and #workspace:GetPartBoundsInBox(at, rule.Body, params) == 0 then
+			best, most = at, gap
+			if gap >= rule.Apart then
+				break
+			end
+		end
+	end
+	return best
+end
+
+-- Судная ночь началась: музеи закрываются (D123) — чужие живые из зала, хранилища, с лестницы и крыши оказываются за
+-- дверью. Летящего из пушки ведёт сервер, занятый поимкой смотрит показ — их не трогаем.
+local function closeMuseums()
+	for _, plot in PlotService.GetPlots() do
+		for _, player in participants() do
+			local root = Validate.GetLiveRoot(player)
+			if
+				player == plot.owner
+				or not root
+				or player:GetAttribute("InFlight")
+				or player:GetAttribute("Catching")
+				or MoveGuard.IsGuided(player)
+				or (NightService.IsThrowing ~= nil and NightService.IsThrowing(player))
+			then
+				continue
+			end
+			local at = toLocal(plot, root.Position)
+			if MuseumSpace.WithinLocal(at) or VaultService.IsInside(at) then
+				MoveGuard.Teleport(player, outside(plot, player)) -- перенос сервером (D52)
+				Notify.Send(player, "The museum closed for the night", "Stop")
+			end
+		end
+	end
+end
 
 -- Робот видит вора: между корпусом и вором нет стен и тумб здания своего участка.
 local function robotSees(plot: PlotService.Plot, from: Vector3, root: BasePart): boolean
@@ -593,7 +662,8 @@ end
 
 -- Один такт защиты всех музеев (Судная ночь).
 local function tick()
-	if not doomOpen() then
+	-- фазу объявляет TimeService: до закрытия музеев (closeMuseums) устройства никого не трогают
+	if not doomOpen() or TimeService.Current().phase ~= "DoomNight" then
 		return
 	end
 	local players = participants()
@@ -630,17 +700,11 @@ local function tick()
 					m.last[thief] = { at = at, root = root }
 					-- отброс от устройства — к выходу (источник чуть глубже в зале)
 					local push = plot.floorOrigin * (at + Vector3.new(0, 0, cfg.PushDepth))
-					if m.installed.Door and not m.hacked and inside then
-						MoveGuard.Teleport( -- выброс у двери — перенос сервером (D52)
-							thief,
-							plot.floorOrigin
-								* CFrame.new(
-									cfg.Door.At.X + cfg.DoorEject.X,
-									cfg.DoorEject.Y,
-									cfg.Door.At.Z + cfg.DoorEject.Z
-								)
-								* CFrame.Angles(0, math.pi, 0)
-						)
+					-- вора с добычей этого музея дверь не выставляет (D123); кто ещё держит «Украсть» — без добычи
+					local theft = TheftService.Current(thief)
+					local loaded = theft ~= nil and theft.owner == owner.UserId and theft.stage ~= "Lifting"
+					if m.installed.Door and not m.hacked and MuseumSpace.WithinLocal(at) and not loaded then
+						MoveGuard.Teleport(thief, outside(plot, thief)) -- выброс у двери — перенос сервером (D52)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
 							-- у защищённого новичка дверь и отмычкой не открыть (D119)
 							Notify.Send(
@@ -786,13 +850,13 @@ function DefenseService.Init()
 	ModelBuilder.Build("Door", DefenseModels.Door(cfg.Door), { collide = false, shadow = false }).Parent = props
 	props.Parent = ReplicatedStorage
 	Remotes.Get(Remotes.Names.DefenseAction).OnServerEvent:Connect(tryAction)
-	-- Закрытая усиленная дверь: красть можно только изнутри зала (снаружи — через проём — нельзя). На крышу (D112) ведёт
+	-- Закрытая усиленная дверь: красть можно только изнутри музея (снаружи — через проём — нельзя). На крышу (D112) ведёт
 	-- лестница изнутри: кто на крыше — тот внутри.
 	TheftService.SetAccessCheck(function(thief, owner, plot)
 		local m = museums[owner.UserId]
 		local root = Validate.GetLiveRoot(thief)
 		local at = root and toLocal(plot, root.Position)
-		local inside = at and (insideHall(at) or MuseumSpace.OnRoofLocal(at))
+		local inside = at and MuseumSpace.WithinLocal(at)
 		if m and m.installed.Door and not m.hacked and root and not inside then
 			return "Steel Door: break it open first"
 		end
@@ -801,6 +865,8 @@ function DefenseService.Init()
 	TimeService.OnPhaseChanged(function(state, previous)
 		if previous and previous.phase == "DoomNight" and state.phase ~= "DoomNight" then
 			endNight()
+		elseif previous and state.phase == "DoomNight" then
+			closeMuseums()
 		end
 	end)
 	-- Робот — цель для ударов воров (D37: вор может его уничтожить до конца ночи); каждый удар — один, сила не важна.

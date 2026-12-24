@@ -12,7 +12,7 @@
 -- Слишком быстрая доставка (быстрее прямой на скорости вора, Util/DeliveryRules) — только запись в лог (D53).
 -- Передачи, которые при входе вора ждали жертву, перепроверяются во время сессии (WatchTransfers, D53).
 -- Крыша (D112, вариант «в»): Легендарного крадут с невидимой точки места (plot.roofSpots) по тем же правилам, только
--- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница Судной ночи (RoofAccessService). Хозяин узнаёт сразу, как
+-- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница с балкона (RoofAccessService). Хозяин узнаёт сразу, как
 -- вор начал; у вора атрибут ThiefOf = UserId хозяина — по нему клиент хозяина рисует метку (ThiefMarkerController).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
 -- Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.

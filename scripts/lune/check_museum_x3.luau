@@ -5,7 +5,9 @@
 -- плиту ловушки 7.8 подальше от ступеней, луча, мебели и постаментов; дверь взлома и лазер «Вход» — на своих местах; пять повёрнутых участков, их тумбы, крыши и хранилища не пересекаются и стоят
 -- на земле, место за полосой броска пустое; дальность «Украсть» — как в плане. Пять участков собираются кодом игры
 -- (Util/PartBuilder, World/Models/MuseumB): место крыши 21 — со стороны тумбы, тумба — ровно по размеру и месту, на
--- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается. Старый набор сверяет
+-- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается. Лестница на крышу (D123) — тоже кодом
+-- игры: закреплена и твёрдая, по ней и мимо неё проходят, табличка и подписи плит ничего не режут, вся она — «в музее»
+-- (MuseumSpace.WithinLocal), а точка за дверью — снаружи и свободна. Старый набор сверяет
 -- dump_museum.luau, общую раскладку обоих — check_museum_layout.luau.
 -- Запуск: lune run scripts/lune/check_museum_x3.luau. Ошибка — код 1.
 
@@ -641,6 +643,7 @@ local GROUND = 0.1 -- верх земли
 check(math.abs(MapLayout.Heights.Ground - GROUND) < EPS, "верх земли не 0.1")
 local folder = roblox.Instance.new("Folder")
 local turns = {}
+local museums = {}
 do
 	local far = L.FarWall
 	local floor = false
@@ -658,6 +661,8 @@ for i, plot in plots do
 	local built = PartBuilder.BuildPlot(i, origin, folder)
 	local building = built.model:FindFirstChild("Building")
 	turns[plot.turn] = true
+	built.index = i
+	table.insert(museums, built)
 	check(built.side == s, "нет стороны тумбы" .. tag)
 
 	-- места крыши: 21 — со стороны тумбы, при side −1 все четыре отражены
@@ -834,6 +839,166 @@ for i, plot in plots do
 	check(close(live.LookVector, PLAZA), "монстр на тумбе не к площади" .. tag)
 end
 check(turns[0] and turns[90] and turns[-90], "нет прямого или повёрнутого участка")
+
+print("Лестница на крышу:")
+Env.Require("ServerScriptService.Server.Services.PlotService").GetPlots = function()
+	return museums
+end
+local RoofAccessService = Env.Require("ServerScriptService.Server.Services.RoofAccessService")
+local MuseumSpace = Env.Require(Shared .. "MuseumSpace")
+RoofAccessService.Init()
+local BODY = 1.5 -- полуширина персонажа с запасом
+local BALCONY = L.Size.Floor2
+-- Габарит повёрнутой детали в осях музея: наименьший и наибольший угол. from, to — только часть длины (доли по z).
+local function extents(part, origin, from: number?, to: number?)
+	local z0, z1 = (from or 0) * 2 - 1, (to or 1) * 2 - 1
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for sx = -1, 1, 2 do
+		for sy = -1, 1, 2 do
+			for _, sz in { z0, z1 } do
+				local at = origin:ToObjectSpace(part.CFrame) * (part.Size / 2 * Vector3.new(sx, sy, sz))
+				lo, hi = lo:Min(at), hi:Max(at)
+			end
+		end
+	end
+	return lo, hi
+end
+local function apart(lo, hi, lo2, hi2): boolean
+	return hi.X <= lo2.X or lo.X >= hi2.X or hi.Y <= lo2.Y or lo.Y >= hi2.Y or hi.Z <= lo2.Z or lo.Z >= hi2.Z
+end
+for i, built in museums do
+	local origin, tag = MapLayout.PlotCFrame(i), " (участок " .. i .. ")"
+	local access = built.model:FindFirstChild("RoofAccess")
+	local count = { Ramp = 0, Guard = 0, RoofSign = 0, SignPost = 0, Tread = 0, Rail = 0 }
+	for _, part in access:GetChildren() do
+		if not count[part.Name] then
+			continue
+		end
+		count[part.Name] += 1
+		local hard = part.Name == "Ramp" or part.Name == "Guard"
+		check(
+			part.Anchored and part.CanCollide == hard,
+			part.Name .. ": не закреплена или не та твёрдость" .. tag
+		)
+		check(hard == (part.Transparency == 1), part.Name .. ": не та видимость" .. tag)
+		-- лестница и табличка не задевают ни корпус, ни люстры, ни соседние места балкона, ни главный пьедестал
+		local lo, hi = extents(part, origin)
+		check(lo.Y > BALCONY - 1.5, part.Name .. " ниже пола балкона" .. tag)
+		-- пол балкона и край площадки босса — опоры лестницы; длинная деталь идёт наискосок — по кускам
+		local pieces = math.ceil(part.Size.Z)
+		for _, s in L.Shell do
+			local rest = s.role == "Balcony" or s.role == "Platform" and s.lo.X * s.hi.X < 0
+			for k = 1, if rest then 0 else pieces do
+				local a, b = extents(part, origin, (k - 1) / pieces, k / pieces)
+				check(apart(a, b, s.lo, s.hi), part.Name .. " в детали " .. s.role .. tag)
+			end
+		end
+		for _, at in L.Chandeliers do
+			local h = FurnitureMeshes.ChandGold.size * L.ChandelierScale
+			local a, b = at - Vector3.new(h.X / 2, h.Y, h.Z / 2), at + Vector3.new(h.X / 2, 0, h.Z / 2)
+			check(apart(lo, hi, a, b), part.Name .. " в люстре" .. tag)
+		end
+		for _, place in L.Places do
+			local half = if place.zone == "Center" then L.Central.Step / 2 else L.Cell / 2
+			check(
+				math.abs(place.center.Y - BALCONY) > 1 and place.zone ~= "Center"
+					or lo.X >= place.center.X + half
+					or hi.X <= place.center.X - half
+					or lo.Z >= place.center.Z + half
+					or hi.Z <= place.center.Z - half,
+				("%s над местом %d%s"):format(part.Name, place.slot, tag)
+			)
+		end
+		if part.Name == "RoofSign" then
+			check(lo.Y >= BALCONY + HEAD + 1, "табличка лестницы на высоте головы" .. tag)
+			local texts = 0
+			for _, gui in part:GetChildren() do
+				texts += if gui:FindFirstChildOfClass("TextLabel").Text == "TO THE ROOF ↑" then 1 else 0
+			end
+			check(texts == 2, "надпись таблички лестницы не с двух сторон" .. tag)
+		end
+	end
+	check(
+		count.Ramp == 1 and count.Guard == 2 and count.Rail == 2 and count.Tread == ladder.Treads,
+		"лестница не из тех деталей" .. tag
+	)
+	check(count.RoofSign == 1 and count.SignPost == 2, "нет таблички у лестницы" .. tag)
+
+	-- подписи плит: на своей плите, утоплены в неё, видны сверху
+	local pads = { [RoofAccessService.Boss] = Vector3.new(0, 0, (L.Roof.BossFront + L.Roof.BossBack) / 2) }
+	for index, place in L.Roof.Places do
+		pads[RoofSlots.Slot(index)] = Vector3.new(place.X * plots[i].side, 0, place.Z)
+	end
+	for spot, center in pads do
+		local board = access:FindFirstChild("SpotLabel" .. spot)
+		local lo, hi = extents(board, origin)
+		local pad = L.Roof.Top + L.Roof.Pad
+		check(
+			close((lo + hi) / 2 * Vector3.new(1, 0, 1), center),
+			"подпись не на плите " .. spot .. tag
+		)
+		check(
+			lo.Y < pad - 0.1 and hi.Y > pad + 3 and not board.CanCollide,
+			"подпись не стоит на плите" .. tag
+		)
+		check(hi.X - lo.X < L.Roof.Width, "подпись шире места" .. tag)
+		local want = if spot == RoofAccessService.Boss then "BOSS SPOT" else "LEGENDARY SPOT"
+		check(board:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("TextLabel").Text == want, want .. tag)
+		RoofAccessService.ShowLabel(built, spot, false)
+		check(access:FindFirstChild("SpotLabel" .. spot) == nil, "подпись не спряталась" .. tag)
+		RoofAccessService.ShowLabel(built, spot, true)
+		check(board.Parent == access, "подпись не вернулась" .. tag)
+	end
+end
+-- по лестнице поднимаются во весь рост; каждый её шаг и воздух над двором — «в музее», а под землёй и за дверью — нет
+local toFloor = Vector3.new(0, F, 0)
+for t = 0, 1, 0.02 do
+	local at = ladder.Foot:Lerp(ladder.Head, t)
+	for sx = -1, 1 do
+		local role = solid(at.X + sx * BODY, at.Y + 0.1, at.Y + HEAD, at.Z)
+		check(role == nil, ("на лестнице мешает %s, высота %.1f"):format(tostring(role), at.Y))
+	end
+	check(
+		MuseumSpace.WithinLocal(at + Vector3.new(0, 3, 0) - toFloor),
+		("лестница не «в музее»: %.1f"):format(at.Y)
+	)
+end
+-- мимо начала лестницы по балкону проходят: до загона места — не меньше 4
+local aside = ladder.Foot.X + ladder.Guard.Gap + 0.3
+for _, place in L.Places do
+	if place.zone == "Side2" and place.center.X > 0 then
+		local room = place.center.X - L.Cell / 2 - aside
+		check(
+			room >= 4,
+			("между лестницей и местом %d только %.1f"):format(place.slot, room)
+		)
+	end
+end
+for _, case in
+	{
+		{ "двор", Vector3.new(0, 3, 69), true },
+		{ "балкон", Vector3.new(44.5, 55.2, 69), true },
+		{ "крыло крыши", Vector3.new(-83, 108.6, 41), true },
+		{ "плита босса", Vector3.new(0, 108.6, 162), true },
+		{ "в прыжке с крыши во двор", Vector3.new(20, 100, 60), true },
+		{ "под свесом крыши снаружи", Vector3.new(110, 60, 60), false },
+		{ "перед воротами", Vector3.new(0, 3, -4), false },
+		{ "хранилище", Vector3.new(-56.25, -13, 150), false },
+	}
+do
+	check(MuseumSpace.WithinLocal(case[2]) == case[3], "«в музее» неверно: " .. case[1])
+end
+-- точка за дверью со сдвигом: снаружи, не в корпусе и не в тумбе ни одного участка
+local eject, rule = cfg.DoorEject, cfg.Eject
+for shift = -rule.Spread, rule.Spread do
+	local at = Vector3.new(cfg.Door.At.X + eject.X + shift, eject.Y, cfg.Door.At.Z + eject.Z)
+	local lo, hi = at + toFloor - rule.Body / 2, at + toFloor + rule.Body / 2
+	check(not MuseumSpace.WithinLocal(at), "точка за дверью — в музее")
+	for _, s in L.Shell do
+		check(apart(lo, hi, s.lo, s.hi), "точка за дверью в детали " .. s.role)
+	end
+	check(lo.Z > T.Z + T.Size.Z / 2, "точка за дверью в тумбе")
+end
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 if failed > 0 then

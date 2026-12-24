@@ -141,6 +141,9 @@ GameConfig.Defense = {
 	TrackStep = 10,
 	HackDistance = MuseumSet.Defense.Hack, -- от середины двери до взломщика (стадов)
 	DoorEject = MuseumSet.Defense.DoorEject, -- куда выставить чужого из зала: от двери наружу (оси участка)
+	-- выброс за дверь (D123): случайный сдвиг по x до ±Spread; из Tries точек — первая свободная (Body — место под
+	-- персонажа, середина — корень) не ближе Apart к другим людям, такой нет — самая просторная
+	Eject = { Spread = 4, Tries = 16, Apart = 3, Body = Vector3.new(4, 5, 4) },
 	NoticeCooldown = 3, -- секунд между одинаковыми подсказками вору
 	HallMargin = MuseumSet.Defense.HallMargin, -- «в музее»: внутренний пол + запас к стенам
 	HallHeight = Vector2.new(MuseumLayout.Plot.Inside.MinY, MuseumLayout.Plot.Inside.MaxY), -- «в музее»: от пола 1-го этажа

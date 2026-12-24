@@ -13,8 +13,9 @@
 -- Каменная статуя тумбы спрятана, только пока на ней живой экспонат (RefreshPlinth). Профиль и доход от этого не меняются.
 -- Место под особь — тумба или загон (D123, Shared/PenRules): PlaceExhibit ставит форму и монстра в центр, EmptyPlace —
 -- снова пустая тумба; оба выводят людей из новой тумбы (Util/PedestalRoom). По загону монстр гуляет только у клиента.
+-- Переехал — строка хозяину (D123): вечером «на крыше», утром «снова у входа»; при входе в игру переезда нет.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService,
--- TimeService, World/Models/MuseumB, Shared/GameTime, Shared/RoofSlots, Util/*, Config.
+-- RoofAccessService (подписи плит крыши), TimeService, World/Models/MuseumB, Shared/GameTime, Shared/RoofSlots, Util/*, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +32,7 @@ local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
 local IncomeService = require(ServerScriptService.Server.Services.IncomeService)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
+local RoofAccessService = require(ServerScriptService.Server.Services.RoofAccessService)
 local TimeService = require(ServerScriptService.Server.Services.TimeService)
 local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
 local Log = require(ServerScriptService.Server.Util.Log)
@@ -119,10 +121,12 @@ function MuseumService.NearSlot(player: Player, plot: PlotService.Plot, slot: nu
 end
 
 -- Поставить Легендарного на его место — крыша или тумба: одно присвоение CFrame. AtPlinth — для дальности «+X/сек».
+-- Подпись плиты крыши видна, пока монстр у входа.
 local function stand(part: BasePart, plot: PlotService.Plot, slot: number)
 	local atPlinth = MuseumService.AtPlinth(slot)
 	part.CFrame = RoofSlots.Place(slot, plot.floorOrigin, part.Size.Y, plot.side, plot.index, not atPlinth)
 	part:SetAttribute("AtPlinth", if atPlinth then true else nil)
+	RoofAccessService.ShowLabel(plot, slot, atPlinth)
 	IncomeService.Label(part, part:GetAttribute("ItemId"))
 end
 
@@ -159,6 +163,11 @@ local function settlePlinths()
 		then
 			stand(part, plot, PLINTH)
 			plot.model:SetAttribute("PlinthMovedAt", workspace:GetServerTimeNow())
+			if part:GetAttribute("AtPlinth") then
+				Notify.Send(owner, "Your Legendary is back at the gate!", "Go")
+			else
+				Notify.Send(owner, "Raid Night is coming — your Legendary moved to the roof!")
+			end
 		end
 		MuseumService.RefreshPlinth(plot)
 	end

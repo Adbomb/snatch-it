@@ -226,14 +226,12 @@ for i = 1, 5 do
 		parts.showcases[slot]:SetAttribute("Occupied", true)
 	end
 	PartBuilder.SetLevel(parts, i * 2)
+	parts.index = i -- номер участка: как у PlotService
 	table.insert(list, parts)
 end
--- лестница и бортики крыши: служба берёт участки у PlotService
+-- лестница, подписи и бортики крыши: служба берёт участки у PlotService
 Env.Require("ServerScriptService.Server.Services.PlotService").GetPlots = function()
 	return list
-end
-Env.Require("ServerScriptService.Server.Services.TimeService").Current = function()
-	return { phase = "Day" }
 end
 Env.Require("ServerScriptService.Server.Services.RoofAccessService").Init()
 dump(world)

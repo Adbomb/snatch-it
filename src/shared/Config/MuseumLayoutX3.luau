@@ -119,15 +119,15 @@ MuseumLayoutX3.RoofAccess = {
 	Ladder = {
 		Foot = B.RoofAccess.Ladder.Foot * K,
 		Head = B.RoofAccess.Ladder.Head * K,
-		RaisedX = B.RoofAccess.Ladder.RaisedX * K,
 		Width = 5,
 		Treads = 27,
 		Rail = V(0.5, 1.2, 0),
 		RailSink = 0.35,
 		Tread = V(0, 0.3, 1),
 		Guard = { Height = 4, Gap = 2.95, Short = 3 },
-		Seconds = 3,
 	},
+	Sign = { Size = V(11, 2, 0.3), Low = 7.5, Back = 1, Post = 0.5, Pixels = 50 },
+	Label = { Size = V(38, 5, 0.4), Sink = 0.3, Pixels = 20 },
 	Edge = { Height = 12, Thick = 0.5, Court = 60 },
 	Floor = times(B.RoofAccess.Floor),
 	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48: меньше 34 не хватит до края крыла

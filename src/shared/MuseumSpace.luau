@@ -5,7 +5,9 @@
 -- них видно, сквозь стены нет. Используют защита (ловушка, капкан, робот, дверь), кражи (D52: красть только изнутри
 -- и с прямой видимостью экспоната) и клиент (подсказка «Украсть» — только внутри музея). plot — таблица участка
 -- сервера (PlotService.Plot) или на клиенте { model, floorOrigin, level } из атрибутов модели участка.
--- «На крыше» (D112, OnRoof) — отдельно, только для кражи. Зависит от Config/GameConfig, Config/MuseumSet, RoofSlots.
+-- «На крыше» (D112, OnRoof) — отдельно, для кражи с крыши. «В музее целиком» (D123, WithinLocal) — зал, крыша и воздух между
+-- ними, вся лестница на крышу: отсюда выставляют закрытая дверь и начало Судной ночи (DefenseService).
+-- Зависит от Config/GameConfig, Config/MuseumSet, RoofSlots.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -26,11 +28,8 @@ function MuseumSpace.Local(plot: any, world: Vector3): Vector3
 	return plot.floorOrigin:PointToObjectSpace(world)
 end
 
--- Точка (в осях участка) внутри музея: над внутренним полом обоих этажей, за дверью ворот.
-function MuseumSpace.InsideLocal(at: Vector3): boolean
-	if at.Y <= cfg.HallHeight.X or at.Y >= cfg.HallHeight.Y then
-		return false
-	end
+-- Точка (в осях участка) над внутренним полом музея за дверью ворот, на любой высоте.
+local function overHall(at: Vector3): boolean
 	local hall = cfg.Hall
 	return at.X > hall.MinX - cfg.HallMargin
 		and at.X < hall.MaxX + cfg.HallMargin
@@ -38,9 +37,12 @@ function MuseumSpace.InsideLocal(at: Vector3): boolean
 		and at.Z < hall.MaxZ + cfg.HallMargin
 end
 
--- Точка (в осях участка) на крыше музея: над площадками крыльев и босса, не над открытым двором. Крыша — часть музея
--- только для кражи в Судную ночь (D112) и для удара хозяина в своём музее (D124, PvpService); защита и остальное
--- считают по InsideLocal.
+-- Точка (в осях участка) внутри музея: над внутренним полом обоих этажей, за дверью ворот.
+function MuseumSpace.InsideLocal(at: Vector3): boolean
+	return at.Y > cfg.HallHeight.X and at.Y < cfg.HallHeight.Y and overHall(at)
+end
+
+-- Точка (в осях участка) на крыше музея: над площадками крыльев и босса, не над открытым двором.
 function MuseumSpace.OnRoofLocal(at: Vector3): boolean
 	local floor = R.Top - Layout.Size.Floor
 	if at.Y < floor or at.Y > floor + ZONE.Above then
@@ -49,6 +51,13 @@ function MuseumSpace.OnRoofLocal(at: Vector3): boolean
 	local x, m = math.abs(at.X), ZONE.Margin
 	local wing = x > R.Inner - m and x < R.Outer + m and at.Z > R.Front - m and at.Z < R.Back + m
 	return wing or (x <= R.Inner and at.Z > R.BossFront - m and at.Z < R.BossBack + m)
+end
+
+-- Точка (в осях участка) в музее целиком: зал, крыша и воздух между ними — двор над залом и лестница до самого верха.
+-- Хранилище внизу — отдельно (VaultService.IsInside).
+function MuseumSpace.WithinLocal(at: Vector3): boolean
+	local ceiling = R.Top - Layout.Size.Floor + ZONE.Above
+	return MuseumSpace.OnRoofLocal(at) or (at.Y > cfg.HallHeight.X and at.Y < ceiling and overHall(at))
 end
 
 -- Мировая точка внутри музея участка.

@@ -1,38 +1,41 @@
--- Доступ на крышу музея (D112, кража с крыши — вариант «в»). Лестница у перил балкона: днём поднята — лежит вдоль края
--- крыши над двором, с началом Судной ночи опускается на балкон, с концом поднимается. Подъём — по невидимой наклонной
--- плите (персонаж идёт, а не лезет: одинаково на телефоне и ПК), ступени и тетивы — только вид. Опущенная плита твёрдая
--- и видна лучам: для проверки полёта (MoveGuard) это пол под ногами вора; для брошенного монстра — не пол (тег
--- RoofLadder, CarryService): утром она поднимется, и он повис бы в воздухе. Невидимый бортик по
--- наружному краю крыши и поперёк двора над фасадом: вор с Легендарным спрыгивает во двор, а не на улицу. Невидимый пол
--- поверх плит мест (сами плиты — меш без столкновений).
--- Всё — в папке Plot_N.RoofAccess: лестница — корень Ramp (закреплён), остальное приварено и двигается вместе с ним.
--- Точки «Украсть» — PartBuilder (RoofSpots), правила — TheftService. Числа — Layout.RoofAccess.
--- Зависит от PlotService, TimeService, Config/MuseumSet, Config/Textures.
+-- Доступ на крышу музея (D112, D123). Лестница от перил балкона к площадке босса стоит всегда, твёрдая, открыта всем. Подъём —
+-- по невидимой наклонной плите (персонаж идёт, а не лезет: одинаково на телефоне и ПК), ступени и тетивы — только вид.
+-- Плита и поручни видны лучам: для проверки полёта (MoveGuard) это пол под ногами; брошенный монстр на лестницу не
+-- ложится, а падает на пол под ней (тег RoofLadder, CarryService). Над её началом — табличка «TO THE ROOF ↑» на двух
+-- столбах, надпись с обеих сторон. Невидимый бортик — по наружному краю крыши и поперёк двора над фасадом: вор с
+-- Легендарным спрыгивает во двор, а не на улицу. Невидимый пол — поверх плит мест (сами плиты — меш без столкновений).
+-- Подписи пустых плит — «LEGENDARY SPOT» и «BOSS SPOT»: видны, пока на самой плите никто не стоит (место 21, пока его
+-- монстр у входа, — тоже пустая плита). Место освободилось (атрибут Occupied точки места) — подпись возвращается здесь;
+-- прячут и показывают ещё MuseumService (монстр встал, место 21 переехало), RoofBossService и показ Util/DevRoof.
+--   ShowLabel(plot, spot, on) — подпись места крыши spot (номер места или RoofAccessService.Boss).
+-- Всё — в папке Plot_N.RoofAccess. Точки «Украсть» — PartBuilder (RoofSpots), правила — TheftService. Числа —
+-- Layout.RoofAccess. Зависит от PlotService, World/Models/MuseumB (доски), Shared/RoofSlots, Config/MuseumSet,
+-- Config/Textures.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
-local TweenService = game:GetService("TweenService")
 
 local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
+local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local Textures = require(ReplicatedStorage.Shared.Config.Textures)
 local PlotService = require(ServerScriptService.Server.Services.PlotService)
-local TimeService = require(ServerScriptService.Server.Services.TimeService)
+local MuseumB = require(ServerScriptService.Server.World.Models.MuseumB)
 
 local V = Vector3.new
 local A = Layout.RoofAccess
 local R = Layout.Roof
 local LADDER = A.Ladder
+local SIGN, LABEL = A.Sign, A.Label
 local THICK = 0.3 -- толщина невидимых деталей лестницы
 local TAG = "RoofLadder" -- твёрдые детали лестницы (плита и поручни)
 local WOOD, TREAD = Color3.fromHex("5D3A26"), Color3.fromHex("9A6238") -- дерево перил балкона (museum_b_kit)
 
-type Ladder = { root: BasePart, solid: { BasePart }, down: CFrame, up: CFrame, tween: Tween? }
-
 local RoofAccessService = {}
+RoofAccessService.LadderTag = TAG
+RoofAccessService.Boss = "Boss" -- место босса для ShowLabel
 
-local ladders: { Ladder } = {}
-local isDown = false
+local labels: { [number]: { [number | string]: BasePart } } = {} -- участок → место крыши → подпись
 
 local function part(name: string, size: Vector3, frame: CFrame, parent: Instance, color: Color3?): Part
 	local p = Instance.new("Part")
@@ -96,95 +99,82 @@ local function buildEdge(origin: CFrame, parent: Instance)
 	end
 end
 
--- Рамка лестницы: середина верхней плоскости, −Z — вверх по лестнице, Y — от ступеней.
-local function frameOf(foot: Vector3, head: Vector3): CFrame
-	return CFrame.lookAt((foot + head) / 2, head)
+-- Столбы и доска «TO THE ROOF ↑» над началом лестницы: лицо и оборот — вдоль подъёма flat.
+local function buildSign(origin: CFrame, flat: Vector3, parent: Instance)
+	local at = CFrame.lookAlong(origin * LADDER.Foot - flat * SIGN.Back, -flat)
+	local size = SIGN.Size
+	for _, sx in { -1, 1 } do
+		local tall = SIGN.Low + SIGN.Post / 2 -- верх столба — в доске
+		local post = V(SIGN.Post, tall, SIGN.Post)
+		part("SignPost", post, at * CFrame.new(sx * (LADDER.Width / 2 + SIGN.Post), tall / 2, 0), parent, WOOD)
+	end
+	local center = at * CFrame.new(0, SIGN.Low + size.Y / 2, 0)
+	MuseumB.Board(parent, "RoofSign", center, size, SIGN.Pixels, "TO THE ROOF ↑")
 end
 
-local function buildLadder(origin: CFrame, parent: Instance): Ladder
+-- Лестница: рамка — середина верхней плоскости, −Z — вверх по лестнице, Y — от ступеней.
+local function buildLadder(origin: CFrame, parent: Instance)
 	local length = (LADDER.Head - LADDER.Foot).Magnitude
 	local half = LADDER.Width / 2
-	local down = origin * frameOf(LADDER.Foot, LADDER.Head)
-	local raised = V(LADDER.RaisedX, LADDER.Head.Y, LADDER.Head.Z)
-	local up = origin * frameOf(raised - V(0, 0, length), raised)
-	local sink = CFrame.new(0, -THICK / 2, 0) -- верх плиты — на линии лестницы
-	local root = part("Ramp", V(A.Ladder.Guard.Gap * 2, THICK, length), down * sink, parent)
-	local solid: { BasePart } = { root }
-	local function weld(p: BasePart)
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = root
-		w.Part1 = p
-		w.Parent = p
-		p.Massless = true
-		p.Anchored = false
-	end
+	local frame = origin * CFrame.lookAt((LADDER.Foot + LADDER.Head) / 2, LADDER.Head)
+	-- верх плиты — на линии лестницы
+	local solid = {
+		part("Ramp", V(LADDER.Guard.Gap * 2, THICK, length), frame * CFrame.new(0, -THICK / 2, 0), parent),
+	}
 	for _, sx in { -1, 1 } do
 		local rail = LADDER.Rail
-		local at = down * CFrame.new(sx * (half - rail.X / 2), rail.Y / 2 - LADDER.RailSink, 0)
-		weld(part("Rail", V(rail.X, rail.Y, length), at, parent, WOOD))
+		local at = frame * CFrame.new(sx * (half - rail.X / 2), rail.Y / 2 - LADDER.RailSink, 0)
+		part("Rail", V(rail.X, rail.Y, length), at, parent, WOOD)
 		local g = LADDER.Guard
-		local guard = part(
-			"Guard",
-			V(THICK, g.Height, length - g.Short),
-			down * CFrame.new(sx * (g.Gap + THICK / 2), g.Height / 2, g.Short / 2),
-			parent
+		table.insert(
+			solid,
+			part(
+				"Guard",
+				V(THICK, g.Height, length - g.Short),
+				frame * CFrame.new(sx * (g.Gap + THICK / 2), g.Height / 2, g.Short / 2),
+				parent
+			)
 		)
-		table.insert(solid, guard)
-		weld(guard)
-	end
-	-- ступени горизонтальны, когда лестница опущена
-	local run = down.LookVector
-	local flat = V(run.X, 0, run.Z).Unit
-	for k = 1, LADDER.Treads do
-		local at = (down * CFrame.new(0, 0, length * (0.5 - (k - 0.5) / LADDER.Treads))).Position
-		local size = V(LADDER.Width - LADDER.Rail.X * 2, LADDER.Tread.Y, LADDER.Tread.Z)
-		weld(part("Tread", size, CFrame.lookAlong(at - V(0, size.Y / 2, 0), flat), parent, TREAD))
 	end
 	for _, p in solid do
+		p.CanQuery = true -- твёрдую деталь лучи видят и так (MoveGuard: на лестнице не летят); здесь — чтобы это было явно
 		CollectionService:AddTag(p, TAG)
 	end
-	return { root = root, solid = solid, down = down * sink, up = up * sink }
-end
-
-local function solid(ladder: Ladder, on: boolean)
-	for _, p in ladder.solid do
-		p.CanCollide = on
-		p.CanQuery = on -- твёрдую деталь лучи видят и так (MoveGuard: вор на лестнице не летит); здесь — чтобы это было явно
+	-- ступени горизонтальны
+	local run = frame.LookVector
+	local flat = V(run.X, 0, run.Z).Unit
+	for k = 1, LADDER.Treads do
+		local at = (frame * CFrame.new(0, 0, length * (0.5 - (k - 0.5) / LADDER.Treads))).Position
+		local size = V(LADDER.Width - LADDER.Rail.X * 2, LADDER.Tread.Y, LADDER.Tread.Z)
+		part("Tread", size, CFrame.lookAlong(at - V(0, size.Y / 2, 0), flat), parent, TREAD)
 	end
+	buildSign(origin, flat, parent)
 end
 
--- Опустить или поднять лестницы всех музеев; твёрдая — только опущенная до конца. now — сразу, без движения.
-function RoofAccessService.Set(down: boolean, now: boolean?)
-	isDown = down
-	for _, ladder in ladders do
-		if ladder.tween then
-			ladder.tween:Cancel()
-			ladder.tween = nil
-		end
-		solid(ladder, false)
-		local goal = if down then ladder.down else ladder.up
-		if now then
-			ladder.root.CFrame = goal
-			solid(ladder, down)
-			continue
-		end
-		local info = TweenInfo.new(LADDER.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-		local tween = TweenService:Create(ladder.root, info, { CFrame = goal })
-		ladder.tween = tween
-		tween.Completed:Connect(function(state)
-			if state == Enum.PlaybackState.Completed and ladder.tween == tween then
-				ladder.tween = nil
-				solid(ladder, down)
+-- Подписи плит: доски стоят в середине мест, надпись — к площади и к задней стене.
+local function buildLabels(plot: PlotService.Plot, origin: CFrame, parent: Instance)
+	local up = LABEL.Size.Y - LABEL.Sink * 2 -- доска утоплена в плиту на Sink
+	local list: { [number | string]: BasePart } = {}
+	for slot, spot in plot.roofSpots do
+		local at = RoofSlots.Frame(slot, plot.floorOrigin, up, plot.side)
+		list[slot] = MuseumB.Board(parent, "SpotLabel" .. slot, at, LABEL.Size, LABEL.Pixels, "LEGENDARY SPOT")
+		spot:GetAttributeChangedSignal("Occupied"):Connect(function()
+			if not spot:GetAttribute("Occupied") then
+				RoofAccessService.ShowLabel(plot, slot, true)
 			end
 		end)
-		tween:Play()
 	end
+	local boss = origin * CFrame.new(0, R.Top + R.Pad + up / 2, (R.BossFront + R.BossBack) / 2)
+	list[RoofAccessService.Boss] = MuseumB.Board(parent, "SpotLabelBoss", boss, LABEL.Size, LABEL.Pixels, "BOSS SPOT")
+	labels[plot.index] = list
 end
 
-RoofAccessService.LadderTag = TAG
-
-function RoofAccessService.IsDown(): boolean
-	return isDown
+-- Показать или убрать подпись места крыши (номер места или RoofAccessService.Boss).
+function RoofAccessService.ShowLabel(plot: PlotService.Plot, spot: number | string, on: boolean)
+	local label = labels[plot.index] and labels[plot.index][spot]
+	if label then
+		label.Parent = if on then plot.model:FindFirstChild("RoofAccess") else nil
+	end
 end
 
 function RoofAccessService.Init()
@@ -193,16 +183,10 @@ function RoofAccessService.Init()
 		folder.Name = "RoofAccess"
 		local origin = plot.floorOrigin * CFrame.new(0, -Layout.Size.Floor, 0)
 		buildEdge(origin, folder)
-		table.insert(ladders, buildLadder(origin, folder))
+		buildLadder(origin, folder)
+		buildLabels(plot, origin, folder)
 		folder.Parent = plot.model
 	end
-	RoofAccessService.Set(TimeService.Current().phase == "DoomNight", true)
-	TimeService.OnPhaseChanged(function(state)
-		local want = state.phase == "DoomNight"
-		if want ~= isDown then
-			RoofAccessService.Set(want)
-		end
-	end)
 end
 
 return RoofAccessService

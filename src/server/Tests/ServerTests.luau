@@ -11231,7 +11231,7 @@ local function onRoofAt(player: any, spot: BasePart)
 end
 
 test(
-	"D112 кража с крыши: 3 с у точки, доставка вору, метка и сообщения хозяину, лимит; монстр крыши не толкает; лестница ночью опущена",
+	"D112 кража с крыши: 3 с у точки, доставка вору, метка и сообщения хозяину, лимит; монстр крыши не толкает; на лестнице — на опоре",
 	function(A, B, ctx)
 		local uid, slot, spot = roofNight(A, ctx, "Z7CloudStag")
 		local plot = plotOf(A)
@@ -11243,14 +11243,10 @@ test(
 			prompt and prompt.HoldDuration == GameConfig.Theft.HoldSeconds,
 			"нет подсказки «Украсть» 3 с"
 		)
-		check(not RoofAccessService.IsDown(), "днём лестница опущена")
 		doomNight()
-		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
-		local ramp = plot.model.RoofAccess.Ramp
-		check(RoofAccessService.IsDown() and ramp.CanCollide, "ночью лестница не опустилась")
 		-- вор на середине лестницы — на опоре, а не летит (MoveGuard видит её, D118); корень
 		-- настоящего игрока на этом наклоне — в 4.8 над плитой (замер в Play)
-		check(ramp.CanQuery, "опущенную лестницу не видит проверка полёта")
+		local ramp = plot.model.RoofAccess.Ramp
 		B:MoveTo((ramp.CFrame * CFrame.new(0, ramp.Size.Y / 2, 0)).Position + Vector3.new(0, 4.8, 0))
 		local gap = MoveGuard.Gap(B)
 		check(
@@ -11292,12 +11288,6 @@ test(
 			DataService.GetStat(B, "theftEvent") ~= nil and DataService.GetStat(A, "lossEvent") ~= nil,
 			"лимит одной кражи за ночь не записан"
 		)
-		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
-		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
-		check(
-			not RoofAccessService.IsDown() and not ramp.CanCollide and not ramp.CanQuery,
-			"с утра лестница не поднялась"
-		)
 	end
 )
 
@@ -11305,11 +11295,8 @@ test(
 	"D118 бросок с лестницы на крышу: монстр падает на пол под ней, а не повисает — оба набора, вдоль и поперёк лестницы",
 	function(A, _, ctx)
 		ensureDay()
-		doomNight()
-		task.wait(Layout.RoofAccess.Ladder.Seconds + 0.8)
 		local access = plotOf(A).model.RoofAccess
 		local ramp = access.Ramp
-		check(ramp.CanCollide, "лестница не опустилась")
 		local solid = 0
 		for _, d in access:GetDescendants() do
 			if d:HasTag(RoofAccessService.LadderTag) then
@@ -11515,6 +11502,313 @@ test(
 		TheftService.Handlers.Begin(B, plot, empty)
 		check(TheftService.Current(B) == nil, "кража с пустого места")
 		refused("пустое место")
+	end
+)
+
+-- D123: лестница на крышу, подписи плит, закрытие музея на Судную ночь, строки места 21 ─────────────────────────────
+
+-- Точки музея в осях участка (корень над полом первого этажа), вписаны нарочно, как SPOT.
+local CLIMB = if X3
+	then {
+		Middle = V3(45, 81, 91.1), -- середина лестницы на крышу
+		Top = V3(41.8, 98, 103), -- под самым верхом: выше зала, но ещё не крыша
+		Wing = V3(-83, 108.6, 141.7), -- крыло крыши
+		BossPad = V3(0, 108.6, 162),
+		Porch = V3(0, 3, -14), -- у ворот снаружи
+	}
+	else {
+		Middle = V3(15, 29, 30.4),
+		Top = V3(14, 33.5, 34),
+		Wing = V3(-27.6, 37.6, 47.2),
+		BossPad = V3(0, 37.6, 54),
+		Porch = V3(0, 3, -5),
+	}
+
+-- Стоит ли игрок за дверью музея plot: у точки DoorEject, не дальше 4 по x, лицом к музею.
+local function putOut(plot: PlotService.Plot, player: any): boolean
+	local at = plot.floorOrigin:ToObjectSpace(player.Character.PrimaryPart.CFrame)
+	return math.abs(at.X) <= 4.05
+		and math.abs(at.Y - 3) < 0.05
+		and math.abs(at.Z - (if X3 then -9.9 else -4.3)) < 0.05
+		and at.LookVector.Z > 0.99
+end
+
+test(
+	"D123 лестница на крышу: стоит всегда, твёрдая и закреплённая, табличка с двух сторон; подпись плиты — пока на ней никого",
+	function(A, B, ctx)
+		ensureDay()
+		local plot = plotOf(A)
+		local access = plot.model.RoofAccess
+		local place = access.Ramp.CFrame
+		local function standing(when: string)
+			local solid = 0
+			for _, d in access:GetDescendants() do
+				if d:HasTag(RoofAccessService.LadderTag) then
+					solid += 1
+					check(
+						d.Anchored and d.CanCollide and d.CanQuery,
+						when .. ": не твёрдая деталь " .. d.Name
+					)
+				end
+			end
+			check(solid == 3 and access.Ramp.CFrame == place, when .. ": лестница не на месте")
+		end
+		local function labels(when: string, taken: { [any]: boolean })
+			for _, spot in { 21, 22, 23, 24, RoofAccessService.Boss } do
+				local want = not taken[spot]
+				check(
+					waitUntil(function()
+						return (access:FindFirstChild("SpotLabel" .. spot) ~= nil) == want
+					end, 1),
+					("%s: подпись места %s %s"):format(
+						when,
+						spot,
+						if want then "не видна" else "видна под монстром"
+					)
+				)
+			end
+		end
+		local lines = 0
+		for _, gui in access.RoofSign:GetChildren() do
+			lines += if gui:FindFirstChildOfClass("TextLabel").Text == "TO THE ROOF ↑" then 1 else 0
+		end
+		check(lines == 2, "надпись таблички не с двух сторон")
+		check(
+			access.SpotLabel21:FindFirstChildWhichIsA("TextLabel", true).Text == "LEGENDARY SPOT",
+			"подпись места 21"
+		)
+		check(
+			access.SpotLabelBoss:FindFirstChildWhichIsA("TextLabel", true).Text == "BOSS SPOT",
+			"подпись места босса"
+		)
+		standing("день")
+		labels("пустая крыша", {})
+
+		-- место 21: днём монстр у входа — плита пуста, под замком он на ней; украден — снова пуста
+		local uid, slot, spot = roofNight(A, ctx, "Z7CloudStag")
+		local atGate = if X3 then {} else { [slot] = true }
+		labels("место 21 днём", atGate)
+		TimeService.SkipTo("Preparation", -1)
+		standing("подготовка")
+		labels("место 21 в подготовку", { [slot] = true })
+		doomNight()
+		standing("Судная ночь")
+		onRoofAt(B, spot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
+		TheftService.Handlers.Complete(B, plot, slot)
+		check(ItemRegistry.Get(uid).state == "Stolen", "не украден: " .. table.concat(B:Notices(), "; "))
+		labels("украден", {})
+		TheftService.OnDefeated(B)
+		labels("вернулся", { [slot] = true })
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		standing("утро")
+		labels("утро", atGate)
+		settle()
+		InventoryService.Handlers.Action(A, "Move", uid, 22)
+		labels("место 22 днём", { [22] = true })
+		settle()
+		InventoryService.Handlers.Action(A, "Remove", uid)
+		labels("снят", {})
+
+		local record = DataService.Throw(A)
+		record.bosses.Z1, record.roof = 1, 1
+		RoofBossService.Show(A)
+		check(
+			waitUntil(function()
+				return plot.model:FindFirstChild(RoofBossService.Name) ~= nil
+			end, 10),
+			"босс не встал на крышу"
+		)
+		labels("босс на крыше", { [RoofAccessService.Boss] = true })
+		RoofBossService.Hide(A)
+		record.bosses.Z1, record.roof = nil, nil
+		labels("босс ушёл", {})
+	end
+)
+
+test(
+	"D123 закрытие музея: с началом Судной ночи чужие из зала, хранилища, с лестницы и крыши — за дверью, порознь; ноша цела; хозяин, летящий и занятый поимкой — на месте",
+	function(A, B, ctx)
+		local C = TestPlayer.new("Тест_C")
+		ctx.track(C)
+		check(join(C), "C не вошёл")
+		local plot = plotOf(A)
+		local line = "The museum closed for the night"
+		local function at(player: any, spot: Vector3)
+			player:MoveTo(plot.floorOrigin * spot)
+			player:ClearSent()
+		end
+		local function stays(player: any, spot: Vector3, when: string)
+			local root = player.Character.PrimaryPart
+			check((root.Position - plot.floorOrigin * spot).Magnitude < 0.05, when .. ": не на месте")
+			check(not player:WasNotified(line), when .. ": лишняя строка")
+		end
+		TimeService.SkipTo("Preparation", -1)
+		at(B, SPOT.Yard)
+		local uid = carry(ctx, B)
+		for index, case in
+			{
+				{ "зал", SPOT.Yard, SPOT.Yard },
+				{ "верх лестницы и крыло крыши", CLIMB.Top, CLIMB.Wing },
+				{ "лестница и площадка босса", CLIMB.Middle, CLIMB.BossPad },
+				{ "хранилище и спуск в него", SPOT.VaultRoom, SPOT.VaultStair },
+			} :: { { any } }
+		do
+			if index > 1 then
+				TimeService.SkipTo("Preparation", -1)
+			end
+			at(A, SPOT.SideHall)
+			at(B, case[2])
+			at(C, case[3])
+			doomNight()
+			for _, player in { B, C } do
+				check(putOut(plot, player), case[1] .. ": " .. player.Name .. " не за дверью")
+				check(player:WasNotified(line), case[1] .. ": нет строки у " .. player.Name)
+			end
+			local apart = (B.Character.PrimaryPart.Position - C.Character.PrimaryPart.Position).Magnitude
+			check(apart >= 2, ("%s: встали друг в друга, %.1f"):format(case[1], apart))
+			check(
+				ItemRegistry.GetCarriedBy(B) == uid and ItemRegistry.Get(uid).state == "Carried",
+				case[1] .. ": ноша пропала"
+			)
+			stays(A, SPOT.SideHall, case[1] .. ", хозяин")
+		end
+		-- закрывают один раз: дальше ночью в музей без двери входят
+		at(B, SPOT.Yard)
+		TimeService.Update()
+		DefenseService.Handlers.Tick()
+		stays(B, SPOT.Yard, "вошёл ночью")
+
+		TimeService.SkipTo("Preparation", -1)
+		at(B, SPOT.Yard)
+		at(C, SPOT.SideHall)
+		B:SetAttribute("Catching", true)
+		C:SetAttribute("InFlight", true)
+		doomNight()
+		B:SetAttribute("Catching", nil)
+		C:SetAttribute("InFlight", nil)
+		stays(B, SPOT.Yard, "занят поимкой")
+		stays(C, SPOT.SideHall, "летит из пушки")
+		TimeService.SkipTo("Preparation", -1)
+		at(B, SPOT.Yard)
+		at(C, CLIMB.Porch)
+		doomNight()
+		stays(C, CLIMB.Porch, "стоял у ворот снаружи")
+		check(putOut(plot, B), "B не за дверью рядом с C")
+	end
+)
+
+test(
+	"D123 Стальная дверь: выставляет и с лестницы, и с крыши; вора с добычей этого музея — нет, без добычи — снова да",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		local legend, slot, roofSpot = roofNight(A, ctx, "Z7CloudStag")
+		local plot = plotOf(A)
+		DataService.AddCoins(A, 1e6)
+		TimeService.SkipTo("Preparation", -5)
+		settle()
+		DefenseService.Handlers.Action(A, "BuyDefense", "Door")
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		check(museum.installed.Door, "дверь не встала")
+		doomNight()
+		PvpService.Handlers.Reset()
+		local function tickAt(spot: Vector3)
+			B:MoveTo(plot.floorOrigin * spot)
+			DefenseService.Handlers.Tick()
+		end
+		for name, spot in
+			{
+				["зал"] = SPOT.SideHall,
+				["лестница"] = CLIMB.Middle,
+				["верх лестницы"] = CLIMB.Top,
+			}
+		do
+			tickAt(spot)
+			check(putOut(plot, B), "закрытая дверь не выставила: " .. name)
+		end
+		for name, spot in { ["крыло крыши"] = CLIMB.Wing, ["площадка босса"] = CLIMB.BossPad } do
+			tickAt(spot)
+			check(putOut(plot, B), "закрытая дверь не выставила: " .. name)
+		end
+		check(B:WasNotified("Steel Door: you need a lockpick"), "нет строки про отмычку")
+
+		-- держит «Украсть» у места крыши: метка вора уже есть, добычи ещё нет — дверь выставляет
+		onRoofAt(B, roofSpot)
+		TheftService.Handlers.Begin(B, plot, slot)
+		check(
+			ItemRegistry.Get(legend).state == "Lifting" and B:GetAttribute("ThiefOf") == A.UserId,
+			"кража с крыши не началась: " .. table.concat(B:Notices(), "; ")
+		)
+		DefenseService.Handlers.Tick()
+		check(
+			putOut(plot, B),
+			"закрытая дверь не выставила начавшего удержание на крыше"
+		)
+		TheftService.Handlers.Complete(B, plot, slot)
+		check(
+			ItemRegistry.Get(legend).state == "Displayed",
+			"Легендарный ушёл через закрытую дверь"
+		)
+		rested(B)
+		settle()
+
+		museum.hacked = true
+		steal(B, A, 1)
+		check(ItemRegistry.Get(uid).state == "Stolen", "не украден: " .. table.concat(B:Notices(), "; "))
+		museum.hacked = false
+		for name, spot in { ["зал"] = SPOT.SideHall, ["верх лестницы"] = CLIMB.Top } do
+			tickAt(spot)
+			local root = B.Character.PrimaryPart
+			check(
+				(root.Position - plot.floorOrigin * spot).Magnitude < 0.05 and ItemRegistry.GetCarriedBy(B) == uid,
+				"вора с добычей выставило или добыча пропала: " .. name
+			)
+		end
+		TheftService.OnDefeated(B)
+		tickAt(SPOT.SideHall)
+		check(putOut(plot, B), "без добычи вора больше не выставляет")
+	end
+)
+
+test(
+	"D123 место 21: вечером и утром строка хозяину — только при настоящем переезде, не при входе и не у пустого места",
+	function(A, _B, ctx)
+		local uid = roofNight(A, ctx, "Z7CloudStag")
+		local evening = "Raid Night is coming — your Legendary moved to the roof!"
+		local morning = "Your Legendary is back at the gate!"
+		-- told — какой строки ждём (nil — никакой); у прежнего музея тумбы нет — строк тоже
+		local function moved(when: string, told: string?)
+			for _, line in { evening, morning } do
+				check(A:WasNotified(line) == (X3 and line == told), when .. ": " .. table.concat(A:Notices(), "; "))
+			end
+			A:ClearSent()
+		end
+		local function reload(when: string)
+			MuseumService.UnloadMuseum(A)
+			MuseumService.LoadMuseum(A)
+			task.wait(GameConfig.Time.TickSeconds + 0.1)
+			moved(when, nil)
+		end
+		moved("выставлен днём", nil)
+		reload("вход днём")
+		TimeService.SkipTo("Preparation", -1)
+		moved("подготовка", evening)
+		reload("вход в подготовку")
+		doomNight()
+		moved("Судная ночь", nil)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		moved("утро", morning)
+		settle()
+		InventoryService.Handlers.Action(A, "Remove", uid)
+		check(ItemRegistry.Get(uid).state == "Stored", "не снят")
+		A:ClearSent()
+		TimeService.SkipTo("Preparation", -1)
+		moved("пустое место, подготовка", nil)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		moved("пустое место, утро", nil)
 	end
 )
 

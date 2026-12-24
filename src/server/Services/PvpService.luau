@@ -77,7 +77,7 @@ end
 -- Игрок в своём музее: внутри или на крыше.
 local function atHome(player: any, position: Vector3): boolean
 	local plot = PlotService.GetPlotOf(player)
-	return plot ~= nil and (MuseumSpace.Inside(plot, position) or MuseumSpace.OnRoof(plot, position))
+	return plot ~= nil and MuseumSpace.WithinLocal(MuseumSpace.Local(plot, position))
 end
 
 -- Все игроки с участками (настоящие и тестовые).

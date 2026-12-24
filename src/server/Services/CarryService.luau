@@ -27,7 +27,7 @@ local RateLimiter = require(ServerScriptService.Server.Util.RateLimiter)
 local Validate = require(ServerScriptService.Server.Util.Validate)
 
 local CARRY_HEIGHT = 2.8 -- насколько выше центра персонажа держится низ предмета
-local LADDER_TAG = "RoofLadder" -- лестница на крышу (RoofAccessService): утром уедет вверх — монстра на неё не кладём
+local LADDER_TAG = "RoofLadder" -- лестница на крышу (RoofAccessService): монстра на неё не кладём — перекрыл бы проход
 
 local pickupLimiter = RateLimiter.new(GameConfig.RateLimits.Pickup)
 local dropLimiter = RateLimiter.new(GameConfig.RateLimits.Drop)

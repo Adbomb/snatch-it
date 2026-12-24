@@ -136,7 +136,7 @@ IncomeService.Init()
 GymService.Init()
 TimeService.Init()
 NightService.Init(world)
-RoofAccessService.Init() -- лестница на крышу в Судную ночь и бортик (D112)
+RoofAccessService.Init() -- лестница на крышу, подписи пустых плит и бортик (D112, D123)
 DevTools.Init()
 OwnerTestService.Init() -- тестовый режим владельца (только подтверждённое DEV-место, Util/OwnerTest)
 
