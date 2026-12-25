@@ -354,7 +354,6 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,Moving too fast — the loot went back to its owner,,,Слишком быстрое перемещение — добыча вернулась владельцу
 ,Time's up — the loot went back to its owner,,,Время доставки вышло — добыча вернулась владельцу
 ,You lost — the loot went back to its owner,,,Вы проиграли — добыча вернулась владельцу
-,The museum owner left — the loot vanished,,,Хозяин музея ушёл — добыча исчезла
 ,exhibit,,,экспонат
 ,The loot went back to its owner,,,Добыча вернулась владельцу
 ,You're still in flight,,,Вы ещё в полёте
@@ -459,7 +458,6 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 ,Door closed! Wait for the night,,,Дверь закрыта! Жди ночи
 ,Hit thieves near your monster!,,,Бей воров у своего монстра!
 ,Your door is closed. Go snatch a monster!,,,Дверь закрыта. Иди укради монстра!
-,Morning! Your monsters are safe!,,,Доброе утро! Твои монстры целы!
 ,A thief took one monster. Go catch a new one!,,,Вор унёс одного монстра. Поймай нового!
 ,This player is new — try another museum,,,Это новичок — попробуй другой музей
 ,This museum is empty — try another one,,,Этот музей пуст — попробуй другой
@@ -640,3 +638,12 @@ Theft.Started,Someone is snatching your {1}!,,,Кто-то крадёт: {1}!
 ,Hits thieves. Breaks after 8 hits,,,Бьёт воров. Ломается за 8 ударов
 ,Opens a door quietly in 5 s,,,Тихо открывает дверь за 5 с
 Defense.OldSold,Old defenses sold: +${1},,,Старая защита продана: +${1}
+,This player just joined — try another museum,,,Игрок только зашёл — попробуй другой музей
+Theft.OwnerLeft,The owner left. You got +${1},,,Хозяин вышел. Тебе +${1}
+Raid.Saved,You saved your monster! +${1},,,Монстр спасён! +${1}
+Raid.Morning,Morning! Your monsters earned +${1},,,Утро! Монстры принесли +${1}
+RaidSign.Open,OPEN,,,ОТКРЫТО
+RaidSign.Door,DOOR,,,ДВЕРЬ
+RaidSign.Safe,SAFE,,,ЗАЩИЩЁН
+RaidSign.Robbed,ROBBED,,,ОГРАБЛЕН
+RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУСТО
