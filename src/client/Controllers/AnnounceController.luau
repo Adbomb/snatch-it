@@ -1,7 +1,9 @@
 -- Строка объявления вверху по центру (D100, владелец 2026-12-11): «<Игрок> поймал Легендарного монстра: <имя>!» — у всех на
 -- своём сервере. Сервер шлёт Remotes.Announce (текст, редкость); цвет панели — по редкости (UITokens.Rarity).
 -- Судная ночь (D119, RaidNightController) — та же строка крупнее и своего цвета (rarity = "Raid"), вне очереди.
--- Показывает по одному, остальные ждут в очереди (не больше UITokens.Announce.Queue). Стоит под плашкой зоны.
+-- Показывает по одному, остальные ждут в очереди (не больше UITokens.Announce.Queue). Строка ночи ждёт только одна,
+-- последняя: под открытым окном меню иначе копились бы старые; утром она не нужна (DropRaid, D127). Стоит под плашкой
+-- зоны.
 -- Текст — строка или Loc.Msg (D105).
 -- Зависит от Loc, Remotes, UITokens, StudUI, UI/HudLayout.
 
@@ -99,8 +101,18 @@ local function pump()
 	end)
 end
 
+-- Снять строку ночи, которая ещё ждёт (на экране — досмотрят).
+function AnnounceController.DropRaid()
+	for i = #queue, 1, -1 do
+		if queue[i].rarity == "Raid" then
+			table.remove(queue, i)
+		end
+	end
+end
+
 function AnnounceController.Show(text: Loc.Text, rarity: string?)
 	if rarity == "Raid" then
+		AnnounceController.DropRaid()
 		table.insert(queue, 1, { text = text, rarity = rarity }) -- важнее чужих поимок
 	elseif #queue >= CFG.Queue then
 		return
@@ -115,7 +127,9 @@ function AnnounceController.Init()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	screen = gui
 	build(gui)
-	gui:GetPropertyChangedSignal("Enabled"):Connect(pump)
+	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
+		task.defer(pump) -- закрытое шкалой окно возвращает слой на миг, сцена тут же прячет его снова (StudMotion.CloseNow)
+	end)
 	Remotes.Get(Remotes.Names.Announce).OnClientEvent:Connect(function(text: Loc.Text, rarity: string?)
 		if type(text) == "string" or Loc.IsMsg(text) then
 			AnnounceController.Show(text, rarity)

@@ -58,6 +58,8 @@ function RaidNightController.Init()
 		local text = if quiet then QUIET else TEXTS[phase]
 		if text then
 			say(text)
+		else
+			AnnounceController.DropRaid() -- настал день: ждавшая под окном «Moon Night! Luck x2!» уже неправда
 		end
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("RaidQuiet"):Connect(function()

@@ -5,7 +5,7 @@
 -- спрятаны; при открытом окне меню — справа от окна поверх всего, а где места нет (телефон) — ждут закрытия окна
 -- (D50). Под экраном загрузки колонка тоже спрятана: строка, пришедшая при входе (гостю — о защите, D127), ждёт его
 -- конца. Новое сообщение выезжает справа и уезжает обратно, пробыв на экране lifetime секунд (время, пока колонка
--- спрятана, не считается).
+-- или весь слой — сценой броска — спрятаны, не считается).
 -- Текст — строка (переводит AutoLocalize) или сообщение Loc.Msg (собирает Loc на языке игрока, D105).
 -- Зависит от Remotes, Loc, UIKit, UITokens, UI/HudLayout, UI/OpenWindow, CarryHud (кнопка «Бросить» —
 -- CarryController), LevelBanner (плашка зоны — ZoneController), слоя загрузки «Chargement» (src/first/LoadingScreen).
@@ -29,6 +29,7 @@ local LOADING = "Chargement" -- слой экрана загрузки в Player
 local NotifyController = {}
 
 local column: Frame
+local layer: ScreenGui
 local order = 0
 
 -- Сколько уведомлений помещается по высоте колонки (HUD v3: колонка невысокая — на телефоне одно уведомление,
@@ -68,12 +69,13 @@ function NotifyController.Show(text: Loc.Text, kind: UIKit.ButtonKind?)
 		label.AutoLocalize = not Loc.IsMsg(text) -- сообщение уже переведено
 	end
 	TweenService:Create(toast, SLIDE_INFO, { Position = UDim2.fromScale(0, 0) }):Play()
-	-- срок жизни идёт, только пока колонка видна: спрятанное на время окна или плашки зоны уведомление дождётся (D50)
+	-- срок жизни идёт, только пока колонка видна: спрятанное на время окна, плашки зоны (D50) или сцены броска (D127:
+	-- строка ночи тому, кто сразу выстрелил) уведомление дождётся
 	task.spawn(function()
 		local left = cfg.lifetime
 		while left > 0 and slot.Parent do
 			local dt = task.wait(0.1)
-			if column.Visible then
+			if column.Visible and layer.Enabled then
 				left -= dt
 			end
 		end
@@ -122,6 +124,7 @@ function NotifyController.Init()
 	local cfg = UITokens.Layout.Toasts
 	-- поверх окон меню (12–13): окна оставляют уведомления видимыми, под окном они читались наполовину (D50)
 	local gui = UIKit.ScreenGui("Toasts", UITokens.Layout.Toasts.displayOrder)
+	layer = gui
 	column = Instance.new("Frame")
 	column.Name = "Column"
 	column.BackgroundTransparency = 1
