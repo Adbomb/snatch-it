@@ -73,6 +73,10 @@ do
 	check(L:CanBegin(args()), "обычная кража разрешена")
 	local _, why = L:CanBegin(args({ blocked = RaidRules.Texts.Newcomer }))
 	check(why == "This player is new — try another museum", "D119: вору — «это новичок»")
+	for _, reason in { "Newcomer", "Robbed" } do
+		_, why = L:CanBegin(args({ thiefDone = true, blocked = RaidRules.Texts[reason] }))
+		check(why == "You already snatched an item tonight", "вор уже унёс своё — строка о нём, не о музее: " .. reason)
+	end
 	check(L:CanBegin(args({ protected = false })), "D55: не стартовое — крадут как обычно")
 end
 

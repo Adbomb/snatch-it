@@ -16,7 +16,7 @@ local RaidService = {}
 local function displayed(data: any): number
 	local count = 0
 	for _, record in if data then data.items else {} do
-		if record.place == "slot" then
+		if type(record) == "table" and record.place == "slot" then
 			count += 1
 		end
 	end

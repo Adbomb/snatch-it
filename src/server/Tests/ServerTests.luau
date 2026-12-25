@@ -2879,6 +2879,10 @@ test(
 		check(items["far"].place == "storage", "экспонат вне музея не в инвентаре")
 		check(items["num"] == 5 and items["flag"] == true, "нечитаемые записи потеряны")
 		check(
+			require(Server.Services.RaidService).Block(again, 1) == nil,
+			"с нечитаемой записью музей не ограбить (D126)"
+		)
+		check(
 			not DataService.IsSlotFree(again, 1) and DataService.IsSlotFree(again, 2),
 			"IsSlotFree споткнулся о запись"
 		)

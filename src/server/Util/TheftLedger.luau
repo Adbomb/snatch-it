@@ -111,6 +111,10 @@ function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolea
 	if a.protected then
 		return false, "Starter creatures can't be snatched"
 	end
+	local limit = self:Limit(a) -- до причин музея: уже унёс своё — другой музей не поможет
+	if limit then
+		return false, limit
+	end
 	if a.blocked then
 		return false, a.blocked
 	end
@@ -122,10 +126,6 @@ function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolea
 	end
 	if a.carrying or self.byThief[a.thief] then
 		return false, "Hands full — a thief carries only one item"
-	end
-	local limit = self:Limit(a)
-	if limit then
-		return false, limit
 	end
 	if self.byUid[a.uid] then
 		return false, "Someone is already snatching this exhibit"

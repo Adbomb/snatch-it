@@ -463,7 +463,7 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 		Notify.Send(thief, HANDS_FULL, "Stop")
 		return
 	end
-	local limit = refusal(owner) or TheftService.Limit(thief, owner)
+	local limit = TheftService.Limit(thief, owner) or refusal(owner)
 	if limit then
 		Notify.Send(thief, limit, "Stop")
 		return
