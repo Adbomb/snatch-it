@@ -1052,6 +1052,44 @@ test(
 )
 
 test(
+	"D127 кто этой ночью уже украл: атрибут TheftNight — номер ночи: сдал, хозяин вышел раньше сдачи, вошёл заново; пока несёт — нет",
+	function(A, B, ctx)
+		local C = TestPlayer.new("Тест_C")
+		ctx.track(C)
+		check(join(C), "C не вошёл")
+		displayOwn(ctx, A, 1)
+		displayOwn(ctx, C, 1)
+		doomNight()
+		local event = GameTime.DoomEventId(GameTime.Now())
+		steal(B, A, 1)
+		check(TheftService.Current(B), "не украдено: " .. table.concat(B:Notices(), "; "))
+		check(B:GetAttribute("TheftNight") == nil, "ещё несёт, а кража засчитана")
+		deliverHome(B)
+		check(
+			event and B:GetAttribute("TheftNight") == event,
+			"сдал: атрибут " .. tostring(B:GetAttribute("TheftNight"))
+		)
+		steal(A, C, 1)
+		check(TheftService.Current(A), "не украдено у C: " .. table.concat(A:Notices(), "; "))
+		leave(C)
+		check(
+			A:GetAttribute("TheftNight") == event,
+			"хозяин вышел: атрибут " .. tostring(A:GetAttribute("TheftNight"))
+		)
+		local userId = B.UserId
+		leave(B)
+		local again = TestPlayer.new("Тест_B_снова")
+		again.UserId = userId
+		ctx.track(again)
+		check(join(again), "B не вошёл снова")
+		check(
+			again:GetAttribute("TheftNight") == event,
+			"вошёл заново: атрибут " .. tostring(again:GetAttribute("TheftNight"))
+		)
+	end
+)
+
+test(
 	"D52: красть только изнутри музея и при прямой видимости экспоната",
 	function(A, B, ctx)
 		-- постамент Эпического у боковой стены (место 6): шире Обычного — дотянуться можно и из-за стены

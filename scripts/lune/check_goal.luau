@@ -1,8 +1,9 @@
 --!nocheck
 -- Проверка строки цели без Roblox Studio (D123 п. 3е, D125 п. 2и, Shared/GoalRules): порядок целей по веткам — монстр в
--- руках, подготовка, Судная ночь, пустые постаменты, что дешевле, — ночной запрет, границы метров
--- (0, 99, 100, 1099, 1100, 1199, 1200 и дальше), последний уровень гантели и музея, перевод каждой строки; место и размеры
--- строки на экранах (UI/GoalLine.Place, UITokens.Goal): вдвое ниже панели обучения, на экране, вне столбика меню.
+-- руках, подготовка, Судная ночь (и кто этой ночью уже украл, D127), пустые постаменты, что дешевле, — ночной запрет,
+-- границы метров (0, 99, 100, 1099, 1100, 1199, 1200 и дальше), последний уровень гантели и музея, перевод каждой
+-- строки; место и размеры строки на экранах (UI/GoalLine.Place, UITokens.Goal): вдвое ниже панели обучения, на экране,
+-- вне столбика меню.
 -- Запуск: lune run scripts/lune/check_goal.luau.
 
 local fs = require("@lune/fs")
@@ -151,6 +152,26 @@ local guard = night("DoomNight", { filled = 1, coins = rich, room = false })
 check(
 	guard.kind == "Guard" and guard.text == "Guard your monsters or snatch one!",
 	"Судная ночь — беречь или красть"
+)
+-- номер ночи и последней своей кражи (D127): уже украл — только беречь; кража прошлой ночи этой не мешает
+local function stole(over: { [string]: any }): any
+	over.filled, over.room = over.filled or 1, false
+	return night("DoomNight", over)
+end
+check(
+	stole({ night = 7, theftNight = 7 }).kind == "Guard"
+		and stole({ night = 7, theftNight = 7 }).text == "Guard your monsters!",
+	"этой ночью уже украл — только беречь"
+)
+check(
+	stole({ night = 7, theftNight = 6 }).text == guard.text
+		and stole({ night = 7 }).text == guard.text
+		and stole({ theftNight = 6 }).text == guard.text,
+	"украл прошлой ночью или ещё не крал — беречь или красть"
+)
+check(
+	stole({ night = 7, theftNight = 7, filled = 0 }).kind == "Train",
+	"уже украл, а постаменты пусты — беречь некого"
 )
 check(
 	night("DoomNight", { filled = 0, coins = rich }).kind == "Dumbbell"

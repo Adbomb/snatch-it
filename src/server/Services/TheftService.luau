@@ -18,6 +18,8 @@
 -- по нему клиент хозяина рисует её (ThiefMarkerController); кража сорвалась или кончилась — метки нет. Вместе с меткой
 -- сразу меняется знак над музеем (RaidService.Changed, D127). Вернулся монстр, которого вор уже нёс, — хозяину строка
 -- всегда, и если вор вышел из игры (D127).
+-- Кто этой ночью уже украл: номер ночи — в профиле (stats.theftEvent) и атрибутом игрока TheftNight (при входе —
+-- WatchTransfers), по нему клиент меняет строку цели (Shared/GoalRules, D127).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService,
 -- InventoryService, MuseumService, PlotService, Shared/GameTime, Shared/ThrowRules (цена продажи), Shared/NumberFormat,
 -- RaidService (кого грабить нельзя), Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
@@ -119,6 +121,12 @@ local function markThief(thiefId: number, ownerId: number?)
 		thief:SetAttribute("ThiefOf", ownerId)
 	end
 	RaidService.Changed()
+end
+
+-- Успешная кража вора на ночь event — в профиль и атрибутом его клиенту.
+local function spendNight(thief: any, event: number)
+	DataService.SetStat(thief, "theftEvent", event)
+	thief:SetAttribute("TheftNight", event)
 end
 
 -- Экспонат обратно на свой постамент; владельца нет на сервере — выгрузить (в его профиле он на месте).
@@ -538,7 +546,7 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		abortDelivery(thief, id, "Couldn't deliver the loot — it went back to its owner")
 		return
 	end
-	DataService.SetStat(thief, "theftEvent", theft.event)
+	spendNight(thief, theft.event)
 	DataService.IncrementStat(thief, "thefts")
 	DataService.SetStat(victim, "lossEvent", theft.event)
 	DataService.IncrementStat(victim, "lost")
@@ -615,7 +623,7 @@ end
 -- Хозяин вышел, а вор уже нёс монстра entry (D126 п. 9): монстр остаётся у хозяина, вору — доля цены продажи, и это его
 -- кража на ночь event. В счёт украденных (stats.thefts) не идёт: монстр никуда не перешёл.
 local function payRobber(thief: any, entry: any, event: number)
-	DataService.SetStat(thief, "theftEvent", event)
+	spendNight(thief, event)
 	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.zone))
 	local share = math.floor(price * GameConfig.Raid.OwnerLeftShare + 0.5)
 	if IncomeService.Give(thief, share) then
@@ -740,10 +748,11 @@ local function resolveWaitingOnce(player: any, ids: { string }): { string }
 	return left
 end
 
--- После входа (PlayerSession.Join): передачи, которые при загрузке ждали жертву, перепроверять раз в
--- ResolveRetrySeconds, не дольше ResolveWindow (D53). Дальше — при следующем входе: без подтверждения собственности
--- предмет не выдаётся и не убирается, запись журнала остаётся.
+-- После входа (PlayerSession.Join): ночь последней кражи — атрибутом клиенту (D127); передачи, которые при загрузке
+-- ждали жертву, перепроверять раз в ResolveRetrySeconds, не дольше ResolveWindow (D53). Дальше — при следующем входе:
+-- без подтверждения собственности предмет не выдаётся и не убирается, запись журнала остаётся.
 function TheftService.WatchTransfers(player: any)
+	player:SetAttribute("TheftNight", DataService.GetStat(player, "theftEvent"))
 	local ids = DataService.TakeWaitingTransfers(player)
 	if not ids or #ids == 0 then
 		return

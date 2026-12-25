@@ -2,10 +2,10 @@
 -- какую — решает Shared/GoalRules. Видна, когда обучение пройдено, а его панель свободна (TutorialController.Free: ни
 -- подсказки Судной ночи, ни экрана поимки, показа добычи или загрузки); в пушке и полёте её нет, открытое окно прячет её
 -- слой само (StudMotion.Window). Пока цель — музей, его кнопка на телефоне стоит в столбике (MenuHud.Goal, D125 п. 2и).
--- Данные — то, что уже есть у клиента: атрибуты игрока Coins, Strength, DumbbellLevel, MuseumLevel, GuideStep, ноша
--- (Carrying…), InventoryChanged (сколько постаментов занято) и DefenseController.Room (есть ли место для устройства).
--- Обновляется по их событиям; фаза и заперты ли экспонаты и улучшения (GameTime.ExhibitLock — то же правило, что в окне
--- «Инвентарь» и на сервере) — раз в UITokens.Goal.LockCheck с.
+-- Данные — то, что уже есть у клиента: атрибуты игрока Coins, Strength, DumbbellLevel, MuseumLevel, GuideStep, TheftNight
+-- (ночь его последней кражи), ноша (Carrying…), InventoryChanged (сколько постаментов занято) и DefenseController.Room
+-- (есть ли место для устройства). Обновляется по их событиям; фаза и заперты ли экспонаты и улучшения
+-- (GameTime.ExhibitLock — то же правило, что в окне «Инвентарь» и на сервере) — раз в UITokens.Goal.LockCheck с.
 -- Зависит от Remotes, Shared/GoalRules, GuideRules, GameTime, MonsterSize, MuseumRules, RoofSlots, Config/GameConfig,
 -- Config/UITokens, UI/GoalLine, UI/MenuHud, Controllers/DefenseController, TutorialController (Init — после них).
 
@@ -83,6 +83,8 @@ local function state(): GoalRules.State
 		phase = phase,
 		room = DefenseController.Room(),
 		hands = hands(),
+		night = GameTime.DoomEventId(GameTime.Now()),
+		theftNight = player:GetAttribute("TheftNight"),
 	}
 end
 
@@ -130,6 +132,7 @@ function GoalController.Init()
 			"MuseumLevel",
 			"CarryingItemId",
 			"CarryingUid", -- снимается после CarryingItemId
+			"TheftNight",
 		}
 	do
 		player:GetAttributeChangedSignal(name):Connect(refresh)
