@@ -2154,6 +2154,7 @@ end
 local function blows(A: any, B: any): { number }
 	PvpService.Handlers.Recover(A)
 	PvpService.Handlers.Recover(B)
+	PvpService.Unprotect(B) -- встал после прошлой драки — ещё под защитой (D126)
 	local fa, fb = PvpService.Handlers.Fighter(A), PvpService.Handlers.Fighter(B)
 	local list = {}
 	while not B:GetAttribute("Knocked") and #list < 10 do
@@ -2172,7 +2173,7 @@ local function tookShare(f: any, before: number, share: number): boolean
 end
 
 test(
-	"PvP: равные — 5 ударов по 20 HP, перезарядка, нокаут 15 с, лежачего не добить, добыча вора — владельцу",
+	"PvP: равные — 5 ударов по 20 HP, перезарядка, нокаут 8 с, лежачего не добить, добыча вора — владельцу",
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)
 		doomNight()
@@ -2222,7 +2223,7 @@ test(
 		)
 		check(ItemRegistry.GetCarriedBy(B) == nil, "добыча осталась у B")
 		local untilAt = fb.knockedUntil
-		check(math.abs(untilAt - os.clock() - 15) < 2, "лежит не 15 с")
+		check(math.abs(untilAt - os.clock() - 8) < 1, "лежит не 8 с")
 		task.wait(Battle.Player.AttackInterval + 0.05)
 		PvpService.Handlers.Attack(A)
 		check(fb.hp == 0 and fb.knockedUntil == untilAt, "лежачего добили")
@@ -2262,6 +2263,150 @@ test(
 		fight("слабый хозяин", A, B, { 0, TOP }, 5, 22.5)
 		face(B, A, yard)
 		fight("вор равному хозяину в его музее", B, A, { TOP, TOP }, 5, 20)
+	end
+)
+
+test(
+	"D126 защита после нокаута: 3 с не бьют, ловушка, капкан, лазер и робот не видят; взмах в пустоту её не снимает, попадание, кража и взлом — снимают",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		DataService.GetData(A).museumLevel = 5 -- пять устройств
+		TimeService.SkipTo("Preparation", -5)
+		local spots: { [string]: any } =
+			{ Trap = SPOT.Trap, Snare = SPOT.TrapRight, Robot = SPOT.Robot, Laser = "Entrance", Door = "Entrance" }
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		for kind, spot in spots do
+			DefenseRules.Add(DataService.Defense(A).owned, kind, 5, 1)
+			settle()
+			DefenseService.Handlers.Action(A, "Install", kind, spot)
+			check(museum.installed[kind], kind .. " не встал: " .. table.concat(A:Notices(), "; "))
+		end
+		museum.hacked = true -- дверь открыта: до взлома в конце теста её как нет
+		doomNight()
+		PvpService.Handlers.Reset()
+		local plotA = plotOf(A)
+		local origin, robot = plotA.floorOrigin, museum.installed.Robot
+		local fa, fb = PvpService.Handlers.Fighter(A), PvpService.Handlers.Fighter(B)
+		-- B стоит у каждого устройства по такту (без ожидания: такт сервера не вклинится) — видят ли его все
+		local function devices(seen: boolean, when: string)
+			for kind, spot in
+				{
+					Trap = SPOT.Trap + V3(0, 3, 0),
+					Snare = SPOT.TrapRight + V3(0, 3, 0),
+					Robot = SPOT.Robot + V3(0, 3, -3.5),
+					Laser = V3(0, 3, GameConfig.Defense.Lasers.Entrance.z),
+				}
+			do
+				B:MoveTo(origin * spot)
+				table.clear(museum.last)
+				table.clear(museum.cooldowns)
+				robot.lastAttack = if kind == "Robot" then nil else math.huge
+				fb.hp = fb.maxHp
+				A:ClearSent()
+				DefenseService.Handlers.Tick()
+				local touched = fb.hp < fb.maxHp
+					or B:GetAttribute("Snared") == true
+					or B:GetAttribute("SlowUntil") ~= nil
+					or #A:Notices() > 0
+				check(touched == seen, ("%s: %s — задело: %s"):format(when, kind, tostring(touched)))
+				PvpService.Handlers.Recover(B) -- снять капкан
+				B:SetAttribute("SlowUntil", nil)
+			end
+			B:MoveTo(street(A))
+			robot.lastAttack = math.huge
+		end
+
+		PvpService.DamagePlayer(B, 1, B.Character.PrimaryPart.Position)
+		check(
+			B:GetAttribute("Knocked") == true and not PvpService.IsProtected(B),
+			"не в нокауте или под защитой"
+		)
+		PvpService.Handlers.Recover(B)
+		local risen = os.clock()
+		check(PvpService.IsProtected(B), "встал без защиты")
+		face(A, B, street(A))
+		PvpService.Handlers.Attack(A)
+		check(fb.hp == fb.maxHp, "защищённого ударили")
+		devices(false, "под защитой")
+		A:MoveTo(street(A) + V3(0, 0, 200)) -- рядом никого: взмах в пустоту
+		settle()
+		PvpService.Handlers.Attack(B)
+		check(fb.lastAttack > risen and PvpService.IsProtected(B), "взмах в пустоту снял защиту")
+		task.wait(math.max(risen + 3.05 - os.clock(), 0))
+		check(not PvpService.IsProtected(B), "защита дольше 3 с")
+		devices(true, "защита кончилась")
+
+		-- без срока (гость, D126 п. 8): держится, пока сам не нападёт
+		local function guarded()
+			PvpService.Protect(B)
+			PvpService.Protect(B, 0) -- короткая защита длинную не урезает
+			check(PvpService.IsProtected(B), "нет защиты без срока")
+			fb.lastAttack = -math.huge
+			settle()
+		end
+		guarded()
+		face(B, A, street(A))
+		PvpService.Handlers.Attack(B)
+		check(
+			fa.hp < fa.maxHp and not PvpService.IsProtected(B),
+			"ударил игрока, а защита осталась"
+		)
+		A:MoveTo(street(A) + V3(0, 0, 200))
+		guarded()
+		B.Character.PrimaryPart.CFrame =
+			CFrame.lookAt(origin * (SPOT.Robot + V3(0, 3, -3.5)), origin * (SPOT.Robot + V3(0, 3, 0)))
+		local hits = robot.hp
+		PvpService.Handlers.Attack(B)
+		check(
+			robot.hp == hits - 1 and not PvpService.IsProtected(B),
+			"ударил робота, а защита осталась"
+		)
+		guarded()
+		near(B, plotA.showcases[1])
+		TheftService.Handlers.Begin(B, plotA, 1)
+		check(
+			ItemRegistry.Get(uid).state == "Lifting" and not PvpService.IsProtected(B),
+			"начал кражу, а защита осталась: " .. table.concat(B:Notices(), "; ")
+		)
+		TheftService.Handlers.Cancel(B)
+		guarded()
+		museum.hacked = false
+		DataService.Defense(B).hacks.L5 = 1
+		B:MoveTo(origin * V3(0, 3, -4)) -- на крыльце у ворот
+		DefenseService.Handlers.HackBegin(B, A, plotA)
+		check(
+			museum.hackBegan[B] and not PvpService.IsProtected(B),
+			"начал взлом, а защита осталась"
+		)
+	end
+)
+
+test(
+	"D126 ученик (шаги 1–4): его не бьют, он не бьёт, защита музея урона не наносит",
+	function(A, B)
+		doomNight()
+		PvpService.Handlers.Reset()
+		local data, fa, fb = DataService.GetData(B), PvpService.Handlers.Fighter(A), PvpService.Handlers.Fighter(B)
+		local guide = data.guide
+		for _, step in { 2, 0 } do -- 0 — обучение пройдено
+			data.guide = { step = step }
+			face(B, A, street(A))
+			PvpService.Handlers.Attack(B)
+			check(
+				(fa.hp < fa.maxHp) == (step == 0),
+				"шаг " .. step .. ": ученик бьёт или прошедший — нет"
+			)
+			face(A, B, street(A))
+			PvpService.Handlers.Attack(A)
+			check(
+				(fb.hp < fb.maxHp) == (step == 0),
+				"шаг " .. step .. ": ученика бьют или прошедшего — нет"
+			)
+			local hp = fb.hp
+			PvpService.DamagePlayer(B, 0.1, B.Character.PrimaryPart.Position)
+			check((fb.hp < hp) == (step == 0), "шаг " .. step .. ": урон защиты")
+		end
+		data.guide = guide
 	end
 )
 
@@ -2491,6 +2636,39 @@ test(
 		task.wait(GameConfig.Defense.HackSeconds + 0.1)
 		DefenseService.Handlers.HackComplete(B, A, plotA)
 		check(not museum.hacked and B:WasNotified(need), "дверь открылась без отмычки")
+	end
+)
+
+test(
+	"D126 нокаут на первой секунде взлома стирает его во всех музеях: поднялся — дверь закрыта",
+	function(A, B, ctx)
+		displayOwn(ctx, A, 1)
+		displayOwn(ctx, B, 1)
+		TimeService.SkipTo("Preparation", -5)
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum, other = DefenseService.Handlers.Museum(A.UserId), DefenseService.Handlers.Museum(B.UserId)
+		check(museum.installed.Door, "дверь не встала")
+		doomNight()
+		PvpService.Handlers.Reset()
+		local plotA = plotOf(A)
+		DataService.Defense(B).hacks.L1 = 1
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		DefenseService.Handlers.HackBegin(B, A, plotA)
+		check(museum.hackBegan[B], "взлом не начался")
+		other.hackBegan[B] = museum.hackBegan[B]
+		task.wait(1)
+		PvpService.DamagePlayer(B, 1, B.Character.PrimaryPart.Position)
+		check(B:GetAttribute("Knocked") == true, "нет нокаута")
+		check(
+			museum.hackBegan[B] == nil and other.hackBegan[B] == nil,
+			"нокаут не стёр начатый взлом"
+		)
+		PvpService.Handlers.Recover(B)
+		task.wait(GameConfig.Defense.HackSeconds)
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(not museum.hacked, "лежал в нокауте, а дверь открылась")
 	end
 )
 

@@ -434,6 +434,7 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 		return
 	end
 	m.hackBegan[thief] = os.clock()
+	PvpService.Unprotect(thief) -- начал взлом — защиты после нокаута больше нет (D126)
 end
 
 local function hackEnd(thief: any, owner: any)
@@ -714,6 +715,10 @@ local function tick()
 						m.last[thief] = nil -- перенос: путь от зала до улицы — не бег через лазер
 						continue -- выставлен наружу: остальные устройства его уже не видят
 					end
+					if PvpService.IsProtected(thief) then
+						m.last[thief] = nil -- защищённого устройства не видят (D126), и путь под защитой — не в счёт
+						continue
+					end
 					local trap = m.installed.Trap
 					if trap and inside and DefenseRules.ZoneHit(trap.at, cfg.Trap.Radius, cfg.TrapHeight, from, at) then
 						if ready(m, "Trap:" .. id, cfg.Trap.Cooldown) then
@@ -865,6 +870,12 @@ function DefenseService.Init()
 			endNight()
 		elseif previous and state.phase == "DoomNight" then
 			closeMuseums()
+		end
+	end)
+	-- Нокаут стирает начатый взлом во всех музеях (D126): иначе, поднявшись, вор закончил бы его лёжа.
+	PvpService.OnKnocked(function(player)
+		for _, m in museums do
+			m.hackBegan[player] = nil
 		end
 	end)
 	-- Робот — цель для ударов воров (D37: вор может его уничтожить до конца ночи); каждый удар — один, сила не важна.

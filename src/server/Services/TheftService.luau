@@ -70,6 +70,13 @@ function TheftService.SetAccessCheck(check: (any, any, PlotService.Plot) -> stri
 	access = check
 end
 
+-- callback(вор) — он начал кражу (PvpService снимает с него защиту, D126).
+local beganHooks: { (any) -> () } = {}
+
+function TheftService.OnBegan(callback: (any) -> ())
+	table.insert(beganHooks, callback)
+end
+
 local function phase(): string?
 	return GameTime.TheftPhase(GameTime.Now())
 end
@@ -244,6 +251,9 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 	if not ItemRegistry.Transition(uid :: string, "Lifting", { thief = thief }) then
 		ledger:Fail(thief.UserId)
 		return
+	end
+	for _, hook in beganHooks do
+		hook(thief)
 	end
 	-- хозяин узнаёт сразу; повторные нажатия не засыпают его строками: у вора после отмены пауза RetrySeconds
 	markThief(thief.UserId, owner.UserId)

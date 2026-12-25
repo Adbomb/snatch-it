@@ -3,12 +3,14 @@
 -- Battle.Player.AttackInterval), цель (ближайший соперник впереди в радиусе), урон — доля HP цели (PvpRules.Share):
 -- сила обоих сдвигает её в пределах, хозяин в своём музее (внутри и на крыше) бьёт сильнее. HP у всех одно —
 -- GameConfig.Pvp.HP; HP бойца — атрибуты игрока PvpHP и PvpMaxHP (полоски рисует клиент, UI/HpBars).
--- HP 0 — нокаут: отброс от ударившего, 15 с лежит со звёздами над головой, не ходит, не прыгает, не бьёт и неуязвим,
--- потом встаёт на месте с полным HP. Вор с добычей проиграл — добыча сразу у владельца (TheftService.OnDefeated).
+-- HP 0 — нокаут: отброс от ударившего, KnockSeconds лежит со звёздами над головой, не ходит, не прыгает, не бьёт и
+-- неуязвим, потом встаёт на месте с полным HP. Вор с добычей проиграл — добыча сразу у владельца (TheftService.OnDefeated).
+-- Защита (D126): встал — ещё ProtectSeconds его не бьют и устройства музеев не видят (Protect, IsProtected; без срока —
+-- для гостя); попал ударом по игроку или роботу, начал кражу или взлом — защиты нет, взмах в пустоту её не снимает.
 -- Эффекты (замах, попадание, нокаут) — событие PvpEffect игрокам рядом, рисует клиент (PvpController).
 -- Правила — Shared/PvpRules (проверяются в Lune). Бой с боссами — отдельно (BattleService), общих формул нет.
 -- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, TheftService, TimeService, Shared/PvpRules,
--- Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота и отброс), GameConfig.
+-- Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота и отброс), GameConfig.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +23,7 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local KnockStars = require(ReplicatedStorage.Shared.KnockStars)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local PvpRules = require(ReplicatedStorage.Shared.PvpRules)
+local RaidRules = require(ReplicatedStorage.Shared.RaidRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
@@ -39,6 +42,8 @@ local cfg = GameConfig.Pvp
 local fighters: { [any]: PvpRules.Fighter } = {}
 -- Дополнительные цели удара (роботы-охранники, D37): provider(attacker) → { { position, onHit() } }.
 local targetProviders: { (any) -> { any } } = {}
+local protected: { [any]: number } = {} -- игрок под защитой → до какого os.clock (math.huge — без срока)
+local knockHooks: { (any) -> () } = {}
 local limiter = RateLimiter.new(GameConfig.RateLimits.PvpAttack)
 local snareCount = 0 -- номер последнего капкана (атрибут SnareToken)
 
@@ -72,6 +77,23 @@ local function fighter(player: any): PvpRules.Fighter
 		publish(player, f)
 	end
 	return f
+end
+
+-- Защита игрока (D126): seconds — на столько секунд, nil — без срока, пока не снимут; более долгую короткая не урежет.
+function PvpService.Protect(player: any, seconds: number?)
+	protected[player] = math.max(protected[player] or 0, if seconds then os.clock() + seconds else math.huge)
+end
+
+function PvpService.Unprotect(player: any)
+	protected[player] = nil
+end
+
+function PvpService.IsProtected(player: any): boolean
+	return (protected[player] or 0) > os.clock()
+end
+
+local function isStudent(player: any): boolean
+	return RaidRules.IsStudent(DataService.GetData(player))
 end
 
 -- Игрок в своём музее: внутри или на крыше.
@@ -187,6 +209,9 @@ local function recover(player: any)
 		f.hp = f.maxHp
 		publish(player, f)
 	end
+	if player:GetAttribute("Knocked") and player.Parent then
+		PvpService.Protect(player, cfg.ProtectSeconds)
+	end
 	player:SetAttribute("Knocked", nil)
 	release(player)
 	stars(player, false)
@@ -211,6 +236,9 @@ local function knockOut(target: any, from: Vector3, attacker: any?)
 	if not ok then
 		Log.Warn("PvpService", "возврат добычи после нокаута: " .. tostring(err))
 	end
+	for _, hook in knockHooks do
+		hook(target)
+	end
 	knockback(target, from)
 	setFrozen(target, true)
 	stars(target, true)
@@ -226,7 +254,7 @@ local function tryAttack(player: any)
 	if not limiter:Allow(player) then
 		return
 	end
-	if player:GetAttribute("Tutorial") ~= nil then
+	if isStudent(player) then
 		return -- D55: на ученика PvP не действует
 	end
 	local root, humanoid = Validate.GetLiveRoot(player)
@@ -252,7 +280,7 @@ local function tryAttack(player: any)
 					id = other.UserId,
 					position = r.Position,
 					knocked = PvpRules.IsKnocked(fighter(other), now),
-					safe = inSafe(r.Position) or other:GetAttribute("Tutorial") ~= nil, -- ученика не бьют (D55)
+					safe = inSafe(r.Position) or isStudent(other) or PvpService.IsProtected(other), -- D55, D126
 					alive = h.Health > 0,
 				})
 			end
@@ -278,10 +306,12 @@ local function tryAttack(player: any)
 		end
 		effect("Swing", player, nil, 0)
 		if best then
+			PvpService.Unprotect(player)
 			best.onHit()
 		end
 		return
 	end
+	PvpService.Unprotect(player)
 	local tf = fighter(target)
 	local share = PvpRules.Share(cfg.Blow, strengthOf(player), strengthOf(target), atHome(player, root.Position))
 	local dealt, ko = PvpRules.Hit(tf, share, now, cfg.KnockSeconds, cfg.Rest)
@@ -306,7 +336,7 @@ end
 
 -- Урон от защиты музея (D37): ловушка, лазер, робот. share — доля наибольшего HP; HP 0 — нокаут, как от удара.
 function PvpService.DamagePlayer(target: any, share: number, from: Vector3)
-	if not isOpen() or target:GetAttribute("Tutorial") ~= nil then
+	if not isOpen() or isStudent(target) or PvpService.IsProtected(target) then
 		return
 	end
 	local tf = fighter(target)
@@ -373,15 +403,25 @@ function PvpService.AddTargetProvider(provider: (any) -> { any })
 	table.insert(targetProviders, provider)
 end
 
+-- callback(игрок) — его нокаутировали (DefenseService стирает начатый взлом).
+function PvpService.OnKnocked(callback: (any) -> ())
+	table.insert(knockHooks, callback)
+end
+
 function PvpService.Init()
 	Remotes.Get(Remotes.Names.PvpAttack).OnServerEvent:Connect(tryAttack)
 	TimeService.OnPhaseChanged(function(state, previous)
 		if state.phase == "DoomNight" or (previous and previous.phase == "DoomNight") then
 			reset()
 		end
+		if previous and previous.phase == "DoomNight" then
+			table.clear(protected) -- защита — только на эту ночь
+		end
 	end)
+	TheftService.OnBegan(PvpService.Unprotect)
 	Players.PlayerRemoving:Connect(function(player)
 		fighters[player] = nil
+		protected[player] = nil
 	end)
 	-- Новый персонаж (упал в пустоту и т. п.) — без нокаута и капкана: прыжок и скорость как обычно.
 	local function watch(player: Player)

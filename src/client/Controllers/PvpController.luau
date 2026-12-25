@@ -4,9 +4,8 @@
 -- SetPractice — та же кнопка, тот же клик и та же пауза, но серверу ничего не уходит.
 -- Эффекты по PvpEffect: замах руки ударившего (плечевой Motor6D, локально у каждого), вспышка цели, всплывающее «-N»
 -- (процентов HP), полоски HP над обоими бойцами (UI/HpBars, D124; у учебного вора их нет), «НОКАУТ!», лёгкая тряска
--- камеры у того, по кому попали. Свой нокаут — лечь
--- (PlatformStand) на 15 с, камера смотрит на точку над телом (knockCamera); звёзды над головой (BillboardGui от
--- сервера, тег KnockStars) крутятся у всех.
+-- камеры у того, по кому попали. Свой нокаут — лечь (PlatformStand), пока сервер не поднимет (атрибут Knocked), камера
+-- смотрит на точку над телом (knockCamera); звёзды над головой (BillboardGui от сервера, тег KnockStars) крутятся у всех.
 -- Без загруженных ассетов: только Motor6D, Highlight, BillboardGui и Stud-UI.
 -- Кнопка на телефоне не ниже 52 px (D32, D50). Зависит от Remotes, Shared/StudUI, Config/Battle, Config/UITokens,
 -- UI/HpBars, UI/HudLayout, Util/Joints.
@@ -243,7 +242,7 @@ local function knockCamera(on: boolean)
 	end)
 end
 
--- Свой нокаут: лечь на 15 с (сервер держит скорость 0 и не даёт бить).
+-- Свой нокаут: лечь (сервер держит скорость 0 и не даёт бить).
 local function onKnocked()
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")

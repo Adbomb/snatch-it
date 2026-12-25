@@ -1,6 +1,6 @@
 --!nocheck
 -- Проверка PvP Судной ночи без Roblox Studio (D37, D46, D124): удар — доля HP цели (равные — 5 ударов, сильный — 4,
--- слабый — 7, хозяин в своём музее — 4 / 3 / 5), робот, фиксированная частота ударов, выбор цели, Safe Zone, нокаут 15 с
+-- слабый — 7, хозяин в своём музее — 4 / 3 / 5), робот, фиксированная частота ударов, выбор цели, Safe Zone, нокаут 8 с
 -- с неуязвимостью (нельзя «добить» лежачего), восстановление HP; полоски HP: стороны, размер на экранах, жизнь и
 -- уборка (UI/HpBars на деталях Lune, игроки — таблицы).
 -- Запуск из корня репозитория: lune run scripts/lune/check_pvp.luau.
@@ -195,7 +195,7 @@ do
 	)
 end
 
-print("Нокаут D37: 15 с, неуязвим, встаёт с полным HP:")
+print("Нокаут D126: 8 с, неуязвим, встаёт с полным HP:")
 do
 	local function hit(t: any, share: number, now: number): (number, boolean)
 		return PvpRules.Hit(t, share, now, cfg.KnockSeconds, cfg.Rest)
@@ -205,15 +205,15 @@ do
 	check(dealt == 15 and not ko and t.hp == 15, "удар снимает долю наибольшего HP")
 	dealt, ko = hit(t, 0.8, 1)
 	check(dealt == 15 and ko and t.hp == 0, "HP 0 — нокаут, урон не уходит в минус")
-	check(PvpRules.IsKnocked(t, 1 + cfg.KnockSeconds - 0.01), "лежит 15 с")
+	check(PvpRules.IsKnocked(t, 1 + cfg.KnockSeconds - 0.01), "лежит 8 с")
 	dealt, ko = hit(t, 0.5, 5)
 	check(
 		dealt == 0 and not ko and t.knockedUntil == 1 + cfg.KnockSeconds,
 		"лежачего не добить: таймер не продлевается"
 	)
-	check(not PvpRules.Recover(t, 10), "раньше 15 с не встаёт")
+	check(not PvpRules.Recover(t, 8), "раньше 8 с не встаёт")
 	check(PvpRules.Recover(t, 1 + cfg.KnockSeconds) and t.hp == t.maxHp, "встал с полным HP")
-	check(cfg.KnockSeconds == 15, "15 с — число D37")
+	check(cfg.KnockSeconds == 8 and cfg.ProtectSeconds == 3, "лежит 8 с, потом 3 с защиты — числа D126")
 end
 
 print("Полоски HP: стороны у зрителя:")
