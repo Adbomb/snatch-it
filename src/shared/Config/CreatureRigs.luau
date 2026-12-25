@@ -541,6 +541,10 @@ return {
 			FootFR = { parent = "LowerFR", pivot = V(-1.558, 0.556, 1.261), role = "leg", center = V(-0.056, -0.269, 0.38), size = V(0.939, 0.575, 1.465), blocks = { { V(-0.056, -0.269, 0.38), V(0.939, 0.575, 1.465), "742E9C" } } },
 			FootBR = { parent = "ShinBR", pivot = V(-1.076, 0.482, -2.485), role = "leg", center = V(-0.037, -0.195, 0.306), size = V(0.939, 0.575, 1.465), blocks = { { V(-0.037, -0.195, 0.306), V(0.939, 0.575, 1.465), "742E9C" } } },
 		},
+		Lids = {
+			LidL = { part = "Head", center = V(0.56, 0.122, 1.068), size = V(0.608, 0.378, 0.435), slide = V(0, 0.241, 0), stern = { center = V(0.569, 0.161, 1.063), size = V(0.627, 0.434, 0.449), slide = V(-0.093, 0.223, 0.056) } },
+			LidR = { part = "Head", center = V(-0.56, 0.122, 1.068), size = V(0.608, 0.378, 0.435), slide = V(0, 0.241, 0), stern = { center = V(-0.569, 0.161, 1.063), size = V(0.627, 0.434, 0.449), slide = V(0.093, 0.223, 0.056) } },
+		},
 		Clips = require(script.Parent.MonsterClips.Z5LollipopPanther),
 		ClipSpeed = { walk = 1.518, run = 5.598 },
 		EyeCam = { part = "Head", at = V(0, 0.148, 1.079), pitch = -15 },
@@ -598,6 +602,10 @@ return {
 			ShinL = { parent = "ThighL", pivot = V(0.902, 0.699, 0.145), role = "leg", center = V(0.071, -0.306, 0.314), size = V(0.985, 0.786, 1.618), blocks = { { V(0.071, -0.306, 0.314), V(0.985, 0.786, 1.618), "213A63" } } },
 			ShinR = { parent = "ThighR", pivot = V(-0.902, 0.699, 0.145), role = "leg", center = V(-0.071, -0.306, 0.314), size = V(0.985, 0.786, 1.618), blocks = { { V(-0.071, -0.306, 0.314), V(0.985, 0.786, 1.618), "213A63" } } },
 		},
+		Lids = {
+			LidL = { part = "Head", center = V(0.402, 0.454, 0.598), size = V(0.46, 0.32, 0.575), slide = V(0, 0.233, 0), stern = { center = V(0.41, 0.489, 0.595), size = V(0.431, 0.378, 0.554), slide = V(0, 0.204, 0) } },
+			LidR = { part = "Head", center = V(-0.402, 0.454, 0.598), size = V(0.46, 0.32, 0.575), slide = V(0, 0.233, 0), stern = { center = V(-0.41, 0.489, 0.595), size = V(0.431, 0.378, 0.554), slide = V(0, 0.204, 0) } },
+		},
 		Clips = require(script.Parent.MonsterClips.Z8FrostplumePenguin),
 		ClipSpeed = { walk = 1.204, run = 5.924 },
 		EyeCam = { part = "Head", at = V(0, 0.495, 0.623), pitch = -15 },
@@ -626,6 +634,10 @@ return {
 			FootBL = { parent = "ShinBL", pivot = V(0.816, 0.555, -2.742), role = "leg", center = V(0, -0.235, 0.032), size = V(0.751, 0.636, 1.045), blocks = { { V(0, -0.235, 0.032), V(0.751, 0.636, 1.045), "463F4C" } } },
 			FootFR = { parent = "LowerFR", pivot = V(-1.093, 0.555, 0.457), role = "leg", center = V(-0.008, -0.235, 0.032), size = V(0.751, 0.636, 1.045), blocks = { { V(-0.008, -0.235, 0.032), V(0.751, 0.636, 1.045), "463F4C" } } },
 			FootBR = { parent = "ShinBR", pivot = V(-0.816, 0.555, -2.742), role = "leg", center = V(0, -0.235, 0.032), size = V(0.751, 0.636, 1.045), blocks = { { V(0, -0.235, 0.032), V(0.751, 0.636, 1.045), "463F4C" } } },
+		},
+		Lids = {
+			LidL = { part = "Head", center = V(0.589, -0.106, 1.125), size = V(0.552, 0.31, 0.778), slide = V(0, 0.245, 0), stern = { center = V(0.584, -0.057, 1.132), size = V(0.561, 0.441, 0.791), slide = V(-0.065, 0.212, 0.085) } },
+			LidR = { part = "Head", center = V(-0.589, -0.106, 1.125), size = V(0.552, 0.31, 0.778), slide = V(0, 0.245, 0), stern = { center = V(-0.584, -0.057, 1.132), size = V(0.561, 0.441, 0.791), slide = V(0.065, 0.212, 0.085) } },
 		},
 		Clips = require(script.Parent.MonsterClips.Z8FrostmaneBison),
 		ClipSpeed = { walk = 0.799, run = 2.199 },
