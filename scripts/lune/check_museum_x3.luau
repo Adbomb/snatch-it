@@ -48,7 +48,8 @@ end
 print("Набор:")
 check(MuseumSet.Name == "X3" and L ~= B, "выбран не X3")
 -- Поля одинаковые: чего нет в одном из наборов — ошибка в игре только после включения.
--- площадь, сдвиг досок крыши и свой размер поля качалки
+-- площадь, сдвиг досок крыши и свой размер поля качалки; лампа места спереди (D135) — целой веткой LAMP
+local LAMP = "раскладка.Lights.Lamp"
 local ONLY_X3 = { ["набор.Map"] = "Plaza", ["раскладка.RoofAccess.Label"] = "Shift", ["набор.Map.Yard"] = "size" }
 local function same(a: any, b: any, path: string)
 	if type(a) ~= "table" or type(b) ~= "table" then
@@ -58,7 +59,7 @@ local function same(a: any, b: any, path: string)
 	for key in b do
 		-- списки (деревья, лампы) могут быть разной длины
 		check(
-			type(key) == "number" or a[key] ~= nil or ONLY_X3[path] == key or key == "Shield", -- и щиты у ворот (D126)
+			type(key) == "number" or a[key] ~= nil or ONLY_X3[path] == key or key == "Shield" or path == LAMP, -- и щиты у ворот (D126)
 			("%s.%s: нет в старом"):format(path, tostring(key))
 		)
 	end
@@ -186,13 +187,13 @@ for slot, old in { [2] = 8, [8] = 2, [3] = 9, [9] = 3 } do
 	)
 	check(here.unlock == B.Places[slot].unlock, "уровень места " .. slot .. " изменился")
 end
-for rarity, want in { Common = 12, Rare = 14.25, Epic = 21 } do
+for rarity, want in { Common = 14, Rare = 16.25, Epic = 23 } do
 	local reach = GameConfig.Theft.Distance + (L.Pedestal[rarity][1] - L.ReachBase) / 2
 	check(math.abs(reach - want) < EPS, ("«Украсть» %s: %g вместо %g"):format(rarity, reach, want))
 end
 check(
-	GameConfig.Theft.Distance + (L.Central.Width - L.ReachBase) / 2 == 25.5,
-	"«Украсть» у главного не 25.5"
+	GameConfig.Theft.Distance + (L.Central.Width - L.ReachBase) / 2 == 27.5,
+	"«Украсть» у главного не 27.5"
 )
 -- «Display» видна тому, кто встал перед табличкой пустого места, и высокому аватару: корень у него до 5.2 над полом, до
 -- таблички — 1.5 (честный прогон 2026-12-25).
@@ -204,7 +205,7 @@ for rarity, want in { Common = 13.5, Rare = 15.75, Epic = 22.5 } do
 	check(math.abs(reach - want) < EPS, ("«Display» %s: %g вместо %g"):format(rarity, reach, want))
 	check(far <= reach, ("«Display» %s не видна перед табличкой: %.1f дальше %g"):format(rarity, far, reach))
 end
-check(GameConfig.Theft.Distance + L.RoofAccess.Spot.Reach == 48, "«Украсть» на крыше не 48")
+check(GameConfig.Theft.Distance + L.RoofAccess.Spot.Reach == 50, "«Украсть» на крыше не 50")
 -- Таблички: у Обычного закрыто не больше 20 % его роста (владелец 2026-12-24). Монстр — плоскость в середине постамента,
 -- камера на высоте h, игрок в dist стадах от неё, камера ещё на 12.5 дальше.
 local tilt = math.rad(L.Lectern.Tilt)
@@ -234,6 +235,15 @@ check(
 	GameConfig.Presentation.LightBrightness == 2.4 and Old.Presentation.LightBrightness == 6,
 	"яркость прожектора показа"
 )
+for rarity, front in L.Lights.Lamp.Front do -- лампа — между местом и зрителем, выше монстра точка взгляда не бывает
+	local size = L.Pedestal[rarity]
+	check(
+		front.ahead > size[1] / 2 and front.y > front.aim and front.range <= 120 and front.angle <= 180,
+		"лампа места спереди: " .. rarity
+	)
+	check(front.range > math.sqrt(front.ahead ^ 2 + (front.y - front.aim) ^ 2) + 5, "лампа не достаёт: " .. rarity)
+end
+check(B.Lights.Lamp.Front == nil, "у набора «B» лампа — как была")
 for name, light in L.Lights do
 	check(light.range <= 120, "свет дальше предела Roblox: " .. name)
 end

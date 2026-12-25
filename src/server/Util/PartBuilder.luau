@@ -168,8 +168,36 @@ function PartBuilder.Stand(showcase: BasePart, part: BasePart, rot: number)
 	part:SetAttribute("WalkFrom", if form.pen then workspace:GetServerTimeNow() + GameConfig.MonsterWalk.Wait else nil)
 end
 
--- Форма места под особь (без вида — пустое): размер, низ остаётся на полу места; лампа и верх-индикатор — на прежней
--- высоте над полом и на верху тумбы; дальность подсказок — по форме; пол загона виден, тумба — нет (её вид — меши).
+-- Лампа места (NicheLight и прожектор показа PresentationLight) по редкости того, кто на нём: у музея ×3 — спереди, со
+-- стороны зрителя, лицом к монстру (D135, L.Lights.Lamp.Front); на главном месте и в музее «Б» — сверху.
+local function aimLamp(showcase: BasePart, place: MuseumSet.Place, rarity: string?)
+	local lamp = showcase:FindFirstChild("Lamp") :: Attachment?
+	if not lamp then
+		return
+	end
+	local floor = -showcase.Size.Y / 2
+	local front = if LAMP.Front and place.zone ~= "Center"
+		then LAMP.Front[rarity or "Common"] or LAMP.Front.Epic
+		else nil
+	if not front then
+		lamp.CFrame = CFrame.new(0, floor + LAMP.y, 0)
+		return
+	end
+	lamp.CFrame = CFrame.lookAt(Vector3.new(0, floor + front.y, -front.ahead), Vector3.new(0, floor + front.aim, 0))
+	for _, light in lamp:GetChildren() do
+		if light:IsA("SpotLight") then
+			light.Face = Enum.NormalId.Front
+		end
+	end
+	local niche = lamp:FindFirstChild("NicheLight") :: SpotLight?
+	if niche then
+		niche.Range, niche.Angle, niche.Color = front.range, front.angle, LAMP.Color
+		niche.Brightness = if place.center.Y > L.Size.Floor2 - 1 then LAMP.Bright.Balcony else LAMP.Bright.Floor
+	end
+end
+
+-- Форма места под особь (без вида — пустое): размер, низ остаётся на полу места; лампа — aimLamp, верх-индикатор — на
+-- верху тумбы; дальность подсказок — по форме; пол загона виден, тумба — нет (её вид — меши).
 function PartBuilder.FitShowcase(showcase: BasePart, itemId: string?, rarity: string?)
 	local place = placeBySlot[showcase:GetAttribute("Slot")]
 	if not place then
@@ -193,10 +221,7 @@ function PartBuilder.FitShowcase(showcase: BasePart, itemId: string?, rarity: st
 		showcase.Size = size
 		showcase.CFrame = base * CFrame.new(0, size.Y / 2, 0)
 	end
-	local lamp = showcase:FindFirstChild("Lamp") :: Attachment?
-	if lamp then
-		lamp.Position = Vector3.new(0, LAMP.y - size.Y / 2, 0)
-	end
+	aimLamp(showcase, place, if itemId then rarity else nil)
 	local top = showcase:FindFirstChild("Top") :: BasePart?
 	if top then
 		top.CFrame = base * CFrame.new(0, size.Y + TOP.size.Y / 2, 0)

@@ -68,7 +68,7 @@ MuseumLayoutX3.Pen = {
 	Plaque = { Y = 1.5, Tilt = 45 },
 	Role = "Step", -- цвет пола — как у ступени главного пьедестала
 }
--- Надбавка к дальности — от прежней ширины 5: «Украсть» 12 / 14.25 / 21 / 25.5 (Обычный … главный пьедестал).
+-- Надбавка к дальности — от прежней ширины 5: «Украсть» 14 / 16.25 / 23 / 27.5 (Обычный … главный пьедестал).
 MuseumLayoutX3.ReachBase = B.ReachBase
 MuseumLayoutX3.FreeTop = times(B.FreeTop)
 MuseumLayoutX3.FreeCube = { Size = 3, Lift = 4 }
@@ -133,7 +133,7 @@ MuseumLayoutX3.RoofAccess = {
 	Label = { Size = V(38, 5, 0.4), Sink = 0.3, Pixels = 20, Shift = { Places = { -15, -15, 15, 15 }, Boss = 21 } },
 	Edge = { Height = 12, Thick = 0.5, Court = 60 },
 	Floor = times(B.RoofAccess.Floor),
-	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48, «Display» — с 49.5: меньше 34 не хватит до края крыла
+	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 50, «Display» — с 49.5: меньше 34 не хватит до края крыла
 	Zone = { Margin = 1, Above = 20 },
 }
 MuseumLayoutX3.Boss = times(B.Boss) -- рост 75
@@ -232,7 +232,22 @@ MuseumLayoutX3.Lights = {
 	Lantern = { range = 24, brightness = 0.31, y = 7.8 },
 	Spot = { range = 72, brightness = 0.45, angle = 36 },
 	Vault = B.Lights.Vault, -- хранилище прежнего размера
-	Lamp = { y = 27.9, range = 42, angle = 55, brightness = 0.3 },
+	-- Лампа главного места (1) — сверху. У остальных (D135) — спереди: от центра на ahead к зрителю, на высоте y над полом
+	-- места, смотрит на точку aim над центром; ступень — по редкости. Bright — яркость: первый этаж (первая, где лоб пантеры 98 при стене 71, живот
+	-- пингвина 180, грива бизона 215) и балкон (предел D135; там люстры ближе и стена 112 против лба 64).
+	Lamp = {
+		y = 27.9,
+		range = 42,
+		angle = 55,
+		brightness = 0.3,
+		Front = {
+			Common = { ahead = 18, y = 12, aim = 2.5, range = 34, angle = 80 },
+			Rare = { ahead = 24, y = 16, aim = 7, range = 48, angle = 75 },
+			Epic = { ahead = 32, y = 30, aim = 18, range = 60, angle = 65 },
+		},
+		Bright = { Floor = 1.2, Balcony = 0.3 },
+		Color = Color3.fromHex("DCE8FF"),
+	},
 }
 -- Тёплые потолки и арки (владелец 2026-12-24): перекрытия и меш арок; полы, стены, колонны и площадки крыши прежние.
 MuseumLayoutX3.Colors = {
