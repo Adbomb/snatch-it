@@ -31,6 +31,7 @@ function RaidService.Block(owner: any, event: number?): RaidRules.Reason?
 		newcomer = NewcomerRules.Protected(data, event, GameConfig.Newcomer.HintSeconds),
 		robbed = event ~= nil and DataService.GetStat(owner, "lossEvent") == event,
 		displayed = displayed(data),
+		items = DataService.CountItems(owner),
 	})
 end
 

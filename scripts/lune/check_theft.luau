@@ -73,13 +73,13 @@ do
 	check(L:CanBegin(args()), "обычная кража разрешена")
 	local _, why = L:CanBegin(args({ blocked = RaidRules.Texts.Newcomer }))
 	check(why == "This player is new — try another museum", "D119: вору — «это новичок»")
-	check(L:CanBegin(args({ protected = false })), "D55: не стартовое (даже последнее в музее) — крадут как обычно")
+	check(L:CanBegin(args({ protected = false })), "D55: не стартовое — крадут как обычно")
 end
 
 print("Кого грабить нельзя (D126 п. 1):")
 do
 	local function facts(over)
-		local f = { student = false, newcomer = false, robbed = false, displayed = 3 }
+		local f = { student = false, newcomer = false, robbed = false, displayed = 3, items = 5 }
 		for k, v in over or {} do
 			f[k] = v
 		end
@@ -90,6 +90,9 @@ do
 	check(RaidRules.Block(facts({ newcomer = true })) == "Newcomer", "новичок под защитой первой ночи")
 	check(RaidRules.Block(facts({ robbed = true })) == "Robbed", "этой ночью уже потерял")
 	check(RaidRules.Block(facts({ displayed = 0 })) == "Empty", "на постаментах пусто")
+	check(RaidRules.Block(facts({ displayed = 1, items = 1 })) == "Only", "единственный монстр")
+	check(RaidRules.Block(facts({ displayed = 1, items = 2 })) == nil, "второй в инвентаре — можно")
+	check(RaidRules.Block(facts({ displayed = 0, items = 1 })) == "Empty", "единственный в инвентаре — пусто")
 	for step = 0, 6 do
 		check(
 			RaidRules.IsStudent({ guide = { step = step } }) == (step >= 1 and step <= 4),
@@ -97,7 +100,7 @@ do
 		)
 	end
 	check(not RaidRules.IsStudent({}) and not RaidRules.IsStudent(nil), "нет записи обучения — не ученик")
-	for _, reason in { "Student", "Newcomer", "Robbed", "Empty" } do
+	for _, reason in { "Student", "Newcomer", "Robbed", "Empty", "Only" } do
 		check(RaidRules.Texts[reason] ~= nil, "строка вору: " .. reason)
 	end
 end

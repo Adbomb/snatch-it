@@ -674,7 +674,23 @@ test(
 
 -- Кража в Судную ночь (D37, D46) ───────────────────────────────────────────────────────────────────────────
 
+-- Единственного монстра не крадут (D126 п. 1): тестовым хозяевам с одним монстром — запасной в инвентарь.
 local function doomNight()
+	for _, plot in PlotService.GetPlots() do
+		local owner = plot.owner :: any
+		if type(owner) == "table" and DataService.CountItems(owner) == 1 then -- настоящих игроков Studio не трогать
+			local uid = ("spare-%d-%d"):format(owner.UserId, os.clock() * 1000)
+			DataService.AddItem(owner, uid, {
+				id = TEST_ITEM,
+				mods = {},
+				place = "storage",
+				rot = 0,
+				acquiredAt = os.time(),
+				source = "test",
+			})
+			ItemRegistry.Restore(uid, TEST_ITEM, owner.UserId, "storage")
+		end
+	end
 	TimeService.SkipTo("DoomNight", -5)
 	check(GameTime.TheftPhase(GameTime.Now()) == "Open", "не Судная ночь")
 end
@@ -871,6 +887,54 @@ test(
 		near(C, plotA.showcases[1])
 		TheftService.Handlers.Begin(C, plotA, 1)
 		check(ItemRegistry.Get(uid).state == "Displayed", "кража в окне доставки началась")
+	end
+)
+
+test(
+	"D126: единственного монстра не крадут — ни с постамента, ни через дверь; второй в инвентаре — можно, украденный в пути не в счёт",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		doomNight()
+		local items, spare = DataService.GetData(A).items, nil
+		for id in items do
+			spare = if id ~= uid then id else spare
+		end
+		local plotA, why = plotOf(A), "This is their only monster"
+		local record = items[spare]
+		local function begins(): boolean
+			settle()
+			rested(B)
+			near(B, plotA.showcases[1])
+			B:ClearSent()
+			TheftService.Handlers.Begin(B, plotA, 1)
+			local lifting = ItemRegistry.Get(uid).state == "Lifting"
+			TheftService.Handlers.Cancel(B)
+			return lifting
+		end
+		items[spare] = nil
+		check(
+			not begins() and B:WasNotified(why),
+			"единственного крадут: " .. table.concat(B:Notices(), "; ")
+		)
+		-- дверь (D126 п. 1): то же правило
+		DefenseService.Handlers.Museum(A.UserId).installed.Door =
+			{ kind = "Door", level = 1, spot = "Entrance", hp = 0, lastAttack = 0, broken = false } :: any
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4))
+		B:ClearSent()
+		DefenseService.Handlers.HackBegin(B, A, plotA)
+		DefenseService.Handlers.Museum(A.UserId).installed.Door = nil
+		check(
+			DefenseService.Handlers.Museum(A.UserId).hackBegan[B] == nil and B:WasNotified(why),
+			"дверь к единственному ломают"
+		)
+		items[spare] = record
+		record.pending = "journal" -- сам хозяин украл его, но журнал передачу ещё не подтвердил
+		check(not begins() and B:WasNotified(why), "украденное в пути посчитано")
+		record.pending = nil
+		check(
+			begins(),
+			"второй в инвентаре, а красть нельзя: " .. table.concat(B:Notices(), "; ")
+		)
 	end
 )
 
@@ -2199,7 +2263,7 @@ test(
 		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
 		check(museum.installed.Door and museum.installed.Trap, "дверь и ловушка не встали")
-		TimeService.SkipTo("DoomNight", -5)
+		doomNight()
 		PvpService.Handlers.Reset()
 		local plotA = plotOf(A)
 		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, 10))

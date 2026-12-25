@@ -303,12 +303,13 @@ function DataService.GetData(player: Player): any
 	return if profile then profile.Data else nil
 end
 
+-- Сколько у игрока монстров — в музее и в инвентаре. Украденное, которое ещё передаётся (pending), пока не его.
 function DataService.CountItems(player: Player): number
 	local data = DataService.GetData(player)
 	local count = 0
 	if data then
-		for _ in data.items do
-			count += 1
+		for _, record in data.items do
+			count += if type(record) == "table" and record.pending == nil then 1 else 0
 		end
 	end
 	return count

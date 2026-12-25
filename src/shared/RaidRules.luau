@@ -7,12 +7,13 @@ local GuideRules = require(script.Parent.GuideRules)
 
 local RaidRules = {}
 
-export type Reason = "Student" | "Newcomer" | "Robbed" | "Empty"
+export type Reason = "Student" | "Newcomer" | "Robbed" | "Empty" | "Only"
 export type Facts = {
 	student: boolean, -- проходит шаги 1–4 обучения (IsStudent)
 	newcomer: boolean, -- под защитой первой ночи (D119, Shared/NewcomerRules)
 	robbed: boolean, -- этой ночью уже потерял монстра
 	displayed: number, -- сколько монстров на постаментах и крыше (того, что сейчас снимает вор, считать)
+	items: number, -- сколько монстров всего, вместе с инвентарём (DataService.CountItems)
 }
 
 -- Почему нельзя — вору. Строка о потере — та же, что у лимита ночи (Server/Util/TheftLedger).
@@ -21,6 +22,7 @@ RaidRules.Texts = {
 	Newcomer = "This player is new — try another museum",
 	Robbed = "This museum already lost an item tonight",
 	Empty = "This museum is empty — try another one",
+	Only = "This is their only monster",
 } :: { [Reason]: string }
 
 -- Ученик (D55): шаги обучения от пушки до первой прибавки; карточка ночи и гантель — уже не учёба.
@@ -39,6 +41,8 @@ function RaidRules.Block(f: Facts): Reason?
 		return "Robbed"
 	elseif f.displayed <= 0 then
 		return "Empty"
+	elseif f.items <= 1 then -- с инвентарём: иначе выставят лучшего, а остальных спрячут
+		return "Only"
 	end
 	return nil
 end
