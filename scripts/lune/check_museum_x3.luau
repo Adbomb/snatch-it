@@ -1157,12 +1157,17 @@ do
 	local board = L.Sign.Center - Vector3.new(0, L.Sign.Size.Y / 2, 0) -- низ вывески с именем хозяина
 	local top = S.At + toFloor
 	check(not MuseumSpace.WithinLocal(S.At), "знак внутри музея")
-	-- откуда смотрят: с полосы — на все музеи, от ворот соседа — на него
+	-- откуда смотрят: с полосы — на все музеи, от ворот соседа — на него, с дорожки — на ворота перед собой (ближе вывеску
+	-- видно, только если поднять камеру)
 	local views = {}
 	for index = 1, 5 do
 		for _, x in { -36, 0, 36 } do
 			table.insert(views, { eye = Vector3.new(x, 8, -6), to = index, from = "полоса " .. x })
 		end
+	end
+	for _, z in { -100, -150, -200 } do
+		local eye = MapLayout.PlotCFrame(3):PointToWorldSpace(Vector3.new(0, 8, z))
+		table.insert(views, { eye = eye, to = 3, from = "дорожка " .. -z })
 	end
 	for _, pair in { { 1, 2 }, { 2, 3 }, { 3, 4 }, { 4, 5 }, { 2, 1 }, { 3, 2 }, { 4, 3 }, { 5, 4 } } do
 		local eye = MapLayout.PlotCFrame(pair[1]):PointToWorldSpace(Vector3.new(0, 10, -30))
