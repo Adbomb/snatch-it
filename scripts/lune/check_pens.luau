@@ -46,13 +46,15 @@ end
 table.sort(kinds)
 
 print("Кто гуляет:")
--- решение владельца (D123): эти Редкие не проходят, на главном месте — только Стрекоза; Бизон — по тому же правилу, 4.95
+-- решение владельца (D123): эти Редкие не проходят, на главном месте — только Стрекоза; Бизон (4.95) и Ледяной
+-- медведь (4.97) — по тому же правилу
 local STAND = {
 	Z1DaisywingDragonfly = true,
 	Z5LollipopPanther = true,
 	Z4SporeWolf = true,
 	Z8FrosthornRhino = true,
 	Z8FrostmaneBison = true,
+	Z8IcespineBear = true,
 	Z5PeppermintBoar = true,
 	Z8CloudWhale = true,
 	Z1Glowpuff = true,
@@ -81,7 +83,7 @@ for _, id in kinds do
 end
 print("  видов " .. #kinds .. "; Редкие на тумбе (радиус): " .. table.concat(standing, ", "))
 print(("  радиус Обычных — не меньше %.2f"):format(least))
-check(#standing == 9, "Редких на тумбе не 9, а " .. #standing)
+check(#standing == 10, "Редких на тумбе не 10, а " .. #standing)
 check(
 	not PenRules.Drops("Epic") and PenRules.Drops("Common") and PenRules.Drops("Rare"),
 	"кто падает на место"
