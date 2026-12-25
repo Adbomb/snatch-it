@@ -69,7 +69,7 @@ ROUGH = 0.8
 def one(size, x, c, r, step=3.0):
     """Контур D39 одним целым квадратом: размер в студах, центр — точка листа (отступ, столбец, строка); step — до следующего."""
     p = V(x, c, r)
-    return {**RINGS, "size": size, "rad": size * 0.24, "step": step, "dark": 0.14, "bump": 0.5, "mid": (p.x, p.y, p.z)}
+    return {**RINGS, "size": size, "rad": size * 0.24, "step": step, "dark": 0.16, "bump": 0.5, "mid": (p.x, p.y, p.z)}
 
 
 # квадрат целиком помещается в плоскую грань, до фаски — не меньше ширины линии; у бедра отступ — сама грань: линия без излома на стыке граней
@@ -385,7 +385,7 @@ def cuff(a, x0, x1, top, low, r0, r1, slope, s):
     c0, c1 = ((p + q) / 2 for p, q in zip(top, low))
     c, x = (c0 + c1) / 2, (x0 + x1) / 2
     m = r + (c - c0) * slope
-    H(a, "cuffL", [(x1 - 1, c + 5, m + 5 * slope), (x1 - 1, c - 5, m - 5 * slope), (x1 - 1, c, m + 4), (x1 - 1, c, m - 4), (x1 + 2.4, c, m)], s)
+    H(a, "cuffL", [(x1 - 1, c + 5, m + 5 * slope), (x1 - 1, c - 5, m - 5 * slope), (x1 - 1, c, m + 4), (x1 - 1, c, m - 4), (x1 + 1.8, c, m)], s)
     H(a, "cuffL", [(x + 5, c0 + 1, r), (x - 5, c0 + 1, r), (x, c0 + 1, r + 4), (x, c0 + 1, r - 4), (x, c0 - 2.4, r)], s)
 
 
