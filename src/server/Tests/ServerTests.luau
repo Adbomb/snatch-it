@@ -8153,9 +8153,7 @@ test(
 			)
 			at(5, "Raid", "после дохода")
 			check(
-				if GameTime.Nobody()
-					then sent().text == GuideRules.NoRaid
-					else sent().text.key == "Guide.RaidIn",
+				if GameTime.Nobody() then sent().text == GuideRules.NoRaid else sent().text.key == "Guide.RaidIn",
 				"у карточки нет минут"
 			)
 			GymService.OnTrained(S, 500)
@@ -8200,6 +8198,7 @@ test(
 	function(A, _B, ctx)
 		ensureDay()
 		local GuideService = require(Server.Services.GuideService)
+		local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 		local data = DataService.GetData(A)
 		local function sent(): any
 			return lastSent(A, Remotes.Names.GuideChanged)
