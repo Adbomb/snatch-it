@@ -20,7 +20,7 @@
 -- Stock) и ставится только на музей этого уровня; устройства других уровней остаются в запасе и не удаляются; снятое
 -- и не отработавшее возвращается в запас своего уровня покупки.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, ItemRegistry, NightService (IsThrowing),
--- PlotService, PvpService, TimeService, VaultService (IsInside), Shared/DefenseRules, Shared/GameTime,
+-- PlotService, PvpService, RaidService, TimeService, VaultService (IsInside), Shared/DefenseRules, Shared/GameTime,
 -- Shared/MuseumSpace, World/Models/Defense,
 -- World/ModelBuilder, Util/*, Remotes, GameConfig.
 
@@ -31,7 +31,6 @@ local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
-local NewcomerRules = require(ReplicatedStorage.Shared.NewcomerRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -42,6 +41,7 @@ local MoveGuard = require(Server.Services.MoveGuard)
 local NightService = require(Server.Services.NightService)
 local PlotService = require(Server.Services.PlotService)
 local PvpService = require(Server.Services.PvpService)
+local RaidService = require(Server.Services.RaidService)
 local TheftService = require(Server.Services.TheftService)
 local TimeService = require(Server.Services.TimeService)
 local VaultService = require(Server.Services.VaultService)
@@ -49,7 +49,6 @@ local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local Prompts = require(Server.Util.Prompts)
 local RateLimiter = require(Server.Util.RateLimiter)
-local TheftLedger = require(Server.Util.TheftLedger)
 local Validate = require(Server.Util.Validate)
 local ModelBuilder = require(Server.World.ModelBuilder)
 local DefenseModels = require(Server.World.Models.Defense)
@@ -173,13 +172,9 @@ local function countInstalled(m: Museum): number
 	return count
 end
 
--- Нельзя красть у новичка (D119 п. 5) — и ломать ему дверь: отмычка пропала бы зря.
-local function newcomer(owner: any): boolean
-	return NewcomerRules.Protected(
-		DataService.GetData(owner),
-		GameTime.DoomEventId(GameTime.Now()),
-		GameConfig.Newcomer.HintSeconds
-	)
+-- Почему музей этого хозяина грабить нельзя (RaidService): и дверь ему не ломать — отмычка пропала бы зря.
+local function refusal(owner: any): string?
+	return RaidService.Refusal(owner, GameTime.DoomEventId(GameTime.Now()))
 end
 
 -- Стальная дверь музея игрока (подсказки новичку, D119): закрыта ли, есть ли для неё место, запас и цена.
@@ -405,8 +400,8 @@ end
 
 -- Взлом двери: удержание «Взломать». Начало засчитывается только по правилам: Судная ночь, чужая закрытая дверь,
 -- взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы 5 с у двери). Отказы, из-за которых
--- держать незачем, — сразу, а не через 5 с: музей новичка, заняты руки, лимиты кражи этой ночи, нет отмычки нужного
--- уровня. Отмычка здесь только проверяется, списывает её hackComplete.
+-- держать незачем, — сразу, а не через 5 с: заняты руки, музей, который грабить нельзя (RaidService), лимиты кражи этой
+-- ночи, нет отмычки нужного уровня. Отмычка здесь только проверяется, списывает её hackComplete.
 local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	local m = museumOf(owner.UserId)
 	m.hackBegan[thief] = nil
@@ -420,15 +415,11 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	then
 		return
 	end
-	if newcomer(owner) then
-		Notify.Send(thief, TheftLedger.Newcomer, "Stop")
-		return
-	end
 	if ItemRegistry.GetCarriedBy(thief) then
 		Notify.Send(thief, HANDS_FULL, "Stop")
 		return
 	end
-	local limit = TheftService.Limit(thief, owner)
+	local limit = refusal(owner) or TheftService.Limit(thief, owner)
 	if limit then
 		Notify.Send(thief, limit, "Stop")
 		return
@@ -717,12 +708,8 @@ local function tick()
 					if m.installed.Door and not m.hacked and MuseumSpace.WithinLocal(at) and not loaded then
 						MoveGuard.Teleport(thief, outside(plot, thief)) -- выброс у двери — перенос сервером (D52)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
-							-- у защищённого новичка дверь и отмычкой не открыть (D119)
-							Notify.Send(
-								thief,
-								if newcomer(owner) then TheftLedger.Newcomer else "Steel Door: you need a lockpick",
-								"Stop"
-							)
+							-- музей, который грабить нельзя, и отмычкой не открыть
+							Notify.Send(thief, refusal(owner) or "Steel Door: you need a lockpick", "Stop")
 						end
 						m.last[thief] = nil -- перенос: путь от зала до улицы — не бег через лазер
 						continue -- выставлен наружу: остальные устройства его уже не видят

@@ -10,6 +10,7 @@ local Env = require("./env")
 
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
+local RaidRules = Env.Require("ReplicatedStorage.Shared.RaidRules")
 local TheftLedger = Env.Require("ServerScriptService.Server.Util.TheftLedger")
 local TransferJournal = Env.Require("ServerScriptService.Server.Util.TransferJournal")
 local DeliveryRules = Env.Require("ServerScriptService.Server.Util.DeliveryRules")
@@ -63,17 +64,42 @@ do
 		{ { knocked = true }, "оглушённый не крадёт" },
 		{ { student = true }, "D55: ученик не крадёт" },
 		{ { protected = true }, "D55: стартовое существо не украсть" },
-		{ { newcomer = true }, "D119: у новичка под защитой не украсть" },
+		{ { blocked = "нельзя" }, "D126: музей, который грабить нельзя" },
 	}
 	for _, case in cases do
 		local ok = L:CanBegin(args(case[1]))
 		check(not ok, "отказ: " .. case[2])
 	end
 	check(L:CanBegin(args()), "обычная кража разрешена")
-	check(L:CanBegin(args({ newcomer = false })), "D119: защита кончилась — крадут как обычно")
-	local _, why = L:CanBegin(args({ newcomer = true }))
+	local _, why = L:CanBegin(args({ blocked = RaidRules.Texts.Newcomer }))
 	check(why == "This player is new — try another museum", "D119: вору — «это новичок»")
 	check(L:CanBegin(args({ protected = false })), "D55: не стартовое (даже последнее в музее) — крадут как обычно")
+end
+
+print("Кого грабить нельзя (D126 п. 1):")
+do
+	local function facts(over)
+		local f = { student = false, newcomer = false, robbed = false, displayed = 3 }
+		for k, v in over or {} do
+			f[k] = v
+		end
+		return f
+	end
+	check(RaidRules.Block(facts()) == nil, "обычный музей — можно")
+	check(RaidRules.Block(facts({ student = true })) == "Student", "ученик")
+	check(RaidRules.Block(facts({ newcomer = true })) == "Newcomer", "новичок под защитой первой ночи")
+	check(RaidRules.Block(facts({ robbed = true })) == "Robbed", "этой ночью уже потерял")
+	check(RaidRules.Block(facts({ displayed = 0 })) == "Empty", "на постаментах пусто")
+	for step = 0, 6 do
+		check(
+			RaidRules.IsStudent({ guide = { step = step } }) == (step >= 1 and step <= 4),
+			"ученик — шаги 1–4: шаг " .. step
+		)
+	end
+	check(not RaidRules.IsStudent({}) and not RaidRules.IsStudent(nil), "нет записи обучения — не ученик")
+	for _, reason in { "Student", "Newcomer", "Robbed", "Empty" } do
+		check(RaidRules.Texts[reason] ~= nil, "строка вору: " .. reason)
+	end
 end
 
 print("Удержание 3 с и завершение:")

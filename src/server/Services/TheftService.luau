@@ -15,7 +15,7 @@
 -- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница с балкона (RoofAccessService). Хозяин узнаёт сразу, как
 -- вор начал; у вора атрибут ThiefOf = UserId хозяина — по нему клиент хозяина рисует метку (ThiefMarkerController).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
--- Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
+-- RaidService (кого грабить нельзя), Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,7 +25,6 @@ local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules) -- D55: с
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
-local NewcomerRules = require(ReplicatedStorage.Shared.NewcomerRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
@@ -42,6 +41,8 @@ local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local PartBuilder = require(Server.Util.PartBuilder)
 local Prompts = require(Server.Util.Prompts)
+local RaidRules = require(ReplicatedStorage.Shared.RaidRules)
+local RaidService = require(Server.Services.RaidService)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local RateLimiter = require(Server.Util.RateLimiter)
 local TheftLedger = require(Server.Util.TheftLedger)
@@ -230,9 +231,9 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 		thiefDone = thiefDone,
 		ownerLost = ownerLost,
 		knocked = thief:GetAttribute("Knocked") == true,
-		student = thief:GetAttribute("Tutorial") ~= nil,
+		student = RaidRules.IsStudent(DataService.GetData(thief)),
 		protected = uid ~= nil and TutorialRules.IsProtected(DataService.GetData(owner), uid),
-		newcomer = NewcomerRules.Protected(DataService.GetData(owner), event, GameConfig.Newcomer.HintSeconds),
+		blocked = RaidService.Refusal(owner, event),
 	}
 	local ok, reason = ledger:Begin(args, os.clock())
 	if not ok then

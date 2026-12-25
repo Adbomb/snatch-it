@@ -39,9 +39,9 @@ export type BeginArgs = {
 	thiefDone: boolean, -- в профиле вора уже есть успешная кража этого события
 	ownerLost: boolean, -- в профиле владельца уже есть потеря этого события
 	knocked: boolean?, -- вор оглушён (PvP)
-	student: boolean?, -- D55: вор проходит обучение (кражи на ученика не действуют)
+	student: boolean?, -- D55: вор проходит обучение
 	protected: boolean?, -- D55: стартовое существо владельца (навсегда защищено от кражи)
-	newcomer: boolean?, -- D119: владелец — новичок под защитой (Shared/NewcomerRules)
+	blocked: string?, -- музей этого хозяина грабить нельзя (Shared/RaidRules): причина для вора
 }
 
 -- Лимиты события — часть BeginArgs: их же проверяет дверь до взлома (DefenseService).
@@ -67,9 +67,6 @@ export type Ledger = typeof(setmetatable(
 	},
 	TheftLedger
 ))
-
--- Отказ вору у музея новичка (D119): при краже и у закрытой двери.
-TheftLedger.Newcomer = "This player is new — try another museum"
 
 function TheftLedger.new(holdSeconds: number, tolerance: number?, retrySeconds: number?): Ledger
 	return setmetatable({
@@ -114,8 +111,8 @@ function TheftLedger.CanBegin(self: Ledger, a: BeginArgs, now: number?): (boolea
 	if a.protected then
 		return false, "Starter creatures can't be snatched"
 	end
-	if a.newcomer then
-		return false, TheftLedger.Newcomer
+	if a.blocked then
+		return false, a.blocked
 	end
 	if a.displayedBy ~= a.owner then
 		return false, "This exhibit isn't on its pedestal"

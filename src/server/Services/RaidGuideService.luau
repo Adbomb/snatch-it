@@ -7,7 +7,7 @@
 --   утро, после доставки, — итог: монстры целы или одного унесли.
 -- Ученику — RaidHint { text, seconds?, door? } (door — пульс щита и кнопок окна «Защита») или nil. Кражу у защищённого
 -- запрещают TheftService и DefenseService (взлом двери). Числа — GameConfig.Newcomer.
--- Зависит от DataService, DefenseService, ItemRegistry, PlotService, TheftService, Remotes, Shared/NewcomerRules,
+-- Зависит от DataService, DefenseService, ItemRegistry, PlotService, RaidService, TheftService, Remotes, Shared/NewcomerRules,
 -- Shared/GuideRules, Shared/GameTime, Shared/Loc, Config/GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +24,7 @@ local DataService = require(Server.Services.DataService)
 local DefenseService = require(Server.Services.DefenseService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local PlotService = require(Server.Services.PlotService)
+local RaidService = require(Server.Services.RaidService)
 local TheftService = require(Server.Services.TheftService)
 local Log = require(Server.Util.Log)
 
@@ -66,7 +67,7 @@ local function displays(userId: number): boolean
 	return false
 end
 
--- Есть ли сейчас у кого украсть: чужой музей с монстром, без закрытой двери, без потери в эту ночь и не новичок.
+-- Есть ли сейчас у кого украсть: чужой музей, который грабить можно (RaidService), и без закрытой двери.
 local function victims(player: any, event: number?): boolean
 	if
 		event == nil
@@ -77,13 +78,12 @@ local function victims(player: any, event: number?): boolean
 	end
 	for _, plot in PlotService.GetPlots() do
 		local owner = plot.owner
-		local data = owner and owner ~= player and DataService.GetData(owner)
 		if
-			data
-			and DataService.GetStat(owner, "lossEvent") ~= event
-			and not NewcomerRules.Protected(data, event, cfg.HintSeconds)
+			owner
+			and owner ~= player
+			and DataService.GetData(owner)
+			and not RaidService.Block(owner, event)
 			and not DefenseService.Door(owner).closed
-			and displays(owner.UserId)
 		then
 			return true
 		end

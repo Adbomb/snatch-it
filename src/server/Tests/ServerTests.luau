@@ -2181,10 +2181,11 @@ test(
 
 test(
 	"Защита: дверь не пускает вора, взлом 5 с, ловушка бьёт вора",
-	function(A, B)
+	function(A, B, ctx)
 		DataService.AddCoins(A, 1e6)
 		DataService.AddCoins(B, 1e6)
 		DataService.GetData(A).museumLevel = 2 -- два устройства
+		displayOwn(ctx, A, 1) -- пустой музей не ломают (D126)
 		DefenseService.Handlers.Action(B, "BuyHack", 2)
 		check((DataService.Defense(B).hacks.L2 or 0) == 1, "взлом днём не купился")
 		TimeService.SkipTo("Preparation", -5)
@@ -2242,10 +2243,11 @@ test(
 )
 
 test(
-	"Защита: взлом отказывает до удержания — нет отмычки уровня музея, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
+	"Защита: взлом отказывает до удержания — музей пуст, нет отмычки уровня музея, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
 	function(A, B, ctx)
 		DataService.AddCoins(A, 1e6)
 		DataService.GetData(A).museumLevel = 2
+		local shown = displayOwn(ctx, A, 1)
 		TimeService.SkipTo("Preparation", -5)
 		settle()
 		DefenseService.Handlers.Action(A, "BuyDefense", "Door")
@@ -2263,6 +2265,13 @@ test(
 			DefenseService.Handlers.HackBegin(B, A, plotA)
 			return museum.hackBegan[B] ~= nil
 		end
+		local record = DataService.GetData(A).items[shown]
+		record.place = "storage"
+		check(
+			not begin() and B:WasNotified("This museum is empty — try another one"),
+			"пустой музей ломают (D126)"
+		)
+		record.place = "slot"
 		local need = Loc.Msg("Defense.NeedLockpick", 2)
 		check(not begin() and B:WasNotified(need), "без отмычки отказа до удержания нет")
 		DataService.Defense(B).hacks.L1 = 1
