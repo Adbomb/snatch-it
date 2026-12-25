@@ -34,6 +34,7 @@ local DevTools = {}
 -- «DevWalk <userId> <куда>» (D133, только Studio): куда идти — точкой в атрибут игрока DevWalk, а ведёт персонажа его
 -- клиент (DevWalkController), ничего не перенося. Ответ — «ок»; дошёл или застрял — атрибут DevWalkState у клиента.
 local walks = 0
+local presses = 0 -- касания «ThrowPress»
 function DevTools.Walk(words: { string }): string
 	local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 	local character = player and player.Character
@@ -98,6 +99,9 @@ local function bind(folder: Folder, name: string, handler: (Player, ...any) -> a
 	local fn = Instance.new("BindableFunction")
 	fn.Name = name
 	fn.OnInvoke = function(userId: number, ...)
+		if name ~= "Info" and HonestRun.On() then -- смотреть можно, менять — нет (D133)
+			return HonestRun.Refuse(name)
+		end
 		local player = Players:GetPlayerByUserId(userId)
 		if not player then
 			return nil
@@ -153,7 +157,10 @@ function DevTools.Init()
 	-- Состояние пса для показа анимаций (Sleep, Wake, StandUp, ToCombat, Combat, Victory, Defeat, Return, FallAsleep).
 	local bossState = Instance.new("BindableFunction")
 	bossState.Name = "BossState"
-	bossState.OnInvoke = function(state: string)
+	bossState.OnInvoke = function(state: string): any
+		if HonestRun.On() then
+			return HonestRun.Refuse("BossState")
+		end
 		local BossService = require(ServerScriptService.Server.Services.BossService)
 		local boss = BossService.Get(1)
 		if boss then
@@ -165,7 +172,10 @@ function DevTools.Init()
 	-- Выставка всех предметов коллекции босса в ряд на поле Safe Zone (только показ, без реестра и подсказок).
 	local showroom = Instance.new("BindableFunction")
 	showroom.Name = "Showroom"
-	showroom.OnInvoke = function(boss: number?, origin: Vector3?): number
+	showroom.OnInvoke = function(boss: number?, origin: Vector3?): any
+		if HonestRun.On() then
+			return HonestRun.Refuse("Showroom")
+		end
 		local Items = require(ReplicatedStorage.Shared.Config.Items)
 		local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 		local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
@@ -201,7 +211,10 @@ function DevTools.Init()
 	showroom.Parent = folder
 	local runTests = Instance.new("BindableFunction")
 	runTests.Name = "RunServerTests"
-	runTests.OnInvoke = function(filter: string?)
+	runTests.OnInvoke = function(filter: string?): any
+		if HonestRun.On() then
+			return HonestRun.Refuse("RunServerTests")
+		end
 		return require(ServerScriptService.Server.Tests.ServerTests).Run(filter)
 	end
 	runTests.Parent = folder
@@ -270,7 +283,8 @@ function DevTools.Init()
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
 	-- "DevWalk <userId> strip | home | slot <место> | <x> <z> [y] | ahead <сколько> | stop" (D133: персонаж идёт сам) |
-	-- "ThrowPut <userId>" (перенос на полосу, только съёмка и тесты) | "ThrowPress <userId>" (касание на шкале) | "ThrowItem <предмет> [редкость]" |
+	-- "ThrowPut <userId>" (перенос на полосу, только съёмка и тесты) | "ThrowPress <userId> [место 0…1]" (касание на шкале; место — ждать, пока бегунок
+	-- поднимется до него) | "ThrowItem <предмет> [редкость]" |
 	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
 	-- "MuseumFill <участки… | all> [off]" (все места музея живыми монстрами для показа — замер D114) |
@@ -748,8 +762,17 @@ function DevTools.Init()
 				if not target or not character then
 					return "нет игрока"
 				end
-				if command ~= "ThrowPut" then
-					target:SetAttribute(if command == "ToCannon" then "DevToCannon" else "DevThrowPress", os.clock())
+				if command == "ToCannon" then
+					target:SetAttribute("DevToCannon", os.clock())
+					return "ок"
+				elseif command == "ThrowPress" then
+					-- «<номер> [место]»: номер — чтобы атрибут менялся каждый раз, место шкалы ждёт клиент
+					presses += 1
+					local place = tonumber(words[3])
+					target:SetAttribute(
+						"DevThrowPress",
+						if place then ("%d %.3f"):format(presses, math.clamp(place, 0, 1)) else tostring(presses)
+					)
 					return "ок"
 				end
 				local edge = MapLayout.ThrowEdge

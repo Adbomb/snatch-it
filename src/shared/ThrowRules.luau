@@ -152,6 +152,16 @@ function ThrowRules.ScalePosition(elapsed: number, period: number, phase: number
 	return if turn < 0.5 then turn * 2 else 2 - turn * 2
 end
 
+-- Касание проверки (DevTools «ThrowPress <id> <место>»): жать ли на этом кадре. before и here — положение маркера кадром
+-- раньше и сейчас, up — шёл ли он вверх до этого кадра, place — нужное место. На пути вверх — как только дошёл; повернул
+-- вниз, не дойдя (ровно верх кадр не ловит), — тоже. Место уже позади — ждать следующего пути вверх.
+function ThrowRules.PressNow(before: number, here: number, up: boolean, place: number): boolean
+	if here >= before then
+		return before < place and here >= place
+	end
+	return up and before < place
+end
+
 -- Качество нажатия 0…1 по положению маркера: 1 — в зоне PERFECT у верха шкалы, к низу — линейно до 0. Только звук и
 -- надпись (D121): метры считает PressMetres.
 function ThrowRules.Quality(position: number): number

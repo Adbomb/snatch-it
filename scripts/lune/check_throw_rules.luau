@@ -570,7 +570,9 @@ do
 	)
 end
 
-print("· доли видов по зонам: свои, прошлые зоны четвёрки и гости (D110 п. 2, D113 п. 5, D132)")
+print(
+	"· доли видов по зонам: свои, прошлые зоны четвёрки и гости (D110 п. 2, D113 п. 5, D132)"
+)
 do
 	local want = { -- зона: свои виды, их общая доля, всего видов
 		{ 6, 1, 6 },
@@ -580,11 +582,11 @@ do
 		{ 2, 0.5, 6 },
 		{ 0, 0, 6 },
 		{ 1, 1 / 3, 7 },
-		{ 4, 0.5, 11 },
+		{ 5, 0.5, 12 },
 		{ 1, 3 / 8, 6 },
 		{ 1, 1 / 3, 7 },
 		{ 0, 0, 6 },
-		{ 1, 1 / 3, 7 },
+		{ 2, 0.5, 8 },
 	}
 	local Guests = GameConfig.OwnMonsters.Guests
 	for zone, row in want do
@@ -601,13 +603,19 @@ do
 			end
 			check(
 				(family and def.stage <= stage) or table.find(Guests[zone] or {}, item.id) ~= nil,
-				("зона %d: %s — ни свой, ни прошлой зоны, ни гость"):format(zone, item.id)
+				("зона %d: %s — ни свой, ни прошлой зоны, ни гость"):format(
+					zone,
+					item.id
+				)
 			)
 		end
 		for _, id in Guests[zone] or {} do
 			check(
 				seen[id] and Items[id].boss ~= ThrowRules.Biome(zone),
-				("зона %d: гость %s не ловится или он своей четвёрки"):format(zone, id)
+				("зона %d: гость %s не ловится или он своей четвёрки"):format(
+					zone,
+					id
+				)
 			)
 		end
 		check(
@@ -685,7 +693,8 @@ print("· зоны 5–8: свои, прошлые и гости — доли п
 do
 	local BOAR, STAG, WHALE, RHINO = "Z5PeppermintBoar", "Z7CloudStag", "Z8CloudWhale", "Z8FrosthornRhino"
 	local PANTHER, PENGUIN, BISON = "Z5LollipopPanther", "Z8FrostplumePenguin", "Z8FrostmaneBison"
-	local own = { [5] = { BOAR, PANTHER }, [6] = {}, [7] = { STAG }, [8] = { WHALE, RHINO, PENGUIN, BISON } }
+	local BEAR = "Z8IcespineBear"
+	local own = { [5] = { BOAR, PANTHER }, [6] = {}, [7] = { STAG }, [8] = { WHALE, RHINO, PENGUIN, BISON, BEAR } }
 	local past = { [5] = {}, [6] = { BOAR, PANTHER }, [7] = { BOAR, PANTHER }, [8] = { BOAR, PANTHER, STAG } }
 	local shares = { [5] = 1 / 2, [6] = 0, [7] = 1 / 3, [8] = 1 / 2 } -- доля всех своих вместе
 	local want = {}
@@ -730,6 +739,40 @@ do
 end
 
 check(ThrowRules.SellPrice(NAN) == 1 and ThrowRules.SellPrice(-5) == 1, "продажа: мусор")
+
+print(
+	"· касание проверки: место на пути вверх, верх, место уже позади"
+)
+do
+	for _, fps in { 15, 30, 60 } do
+		for _, place in { 1, 0.96, 0.9, 0.83, 0.75, 0 } do
+			for _, phase in { 0, 0.3, 0.49, 0.5, 0.8 } do
+				local period = 1.6
+				local before, up, pressed, at = nil :: number?, false, nil :: number?, 0
+				for frame = 0, fps * 5 do
+					at = frame / fps
+					local here = ThrowRules.ScalePosition(at, period, phase)
+					if before and ThrowRules.PressNow(before, here, up, place) then
+						pressed = here
+						break
+					end
+					up = before ~= nil and here > before
+					before = here
+				end
+				local step = 1.5 * 2 / (period * fps) -- полтора кадра хода: поворот у верха виден на кадр позже
+				check(
+					pressed ~= nil and math.abs(pressed - place) <= step + 1e-9 or place == 0,
+					("касание: %d к/с, место %.2f, фаза %.2f — %s"):format(
+						fps,
+						place,
+						phase,
+						tostring(pressed)
+					)
+				)
+			end
+		end
+	end
+end
 
 print("· авто-продажа")
 local filter = { below = 14 }

@@ -4159,11 +4159,28 @@ function ThrowController.Init()
 	-- динамического джойстика — с processed = false, как по пустому месту, поэтому на шкале его рамка спрятана
 	-- (hideInterface).
 	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
-	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок.
+	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок. С местом («<номер> <место>») —
+	-- ждёт, пока бегунок на пути вверх дойдёт до него или повернёт вниз (ThrowRules.PressNow).
 	-- «DevThrowCancel» — то же, что прыжок на заряде (выход из пушки); «DevToCannon» — кнопка «To Cannon».
 	if RunService:IsStudio() then
 		player:GetAttributeChangedSignal("DevThrowPress"):Connect(function()
-			if state == "Aim" then
+			local line = tostring(player:GetAttribute("DevThrowPress"))
+			local place = tonumber(string.split(line, " ")[2])
+			local aim = session
+			local before, up = nil :: number?, false
+			while place and aim and state == "Aim" and session == aim do
+				local here = ThrowRules.ScalePosition(workspace:GetServerTimeNow() - aim.at, aim.period, aim.phase)
+				if before and ThrowRules.PressNow(before, here, up, place) then
+					break
+				end
+				up = before ~= nil and here > before
+				before = here
+				RunService.RenderStepped:Wait()
+				if player:GetAttribute("DevThrowPress") ~= line then
+					return -- пришло новое касание
+				end
+			end
+			if state == "Aim" and (not place or session == aim) then
 				ThrowController.Press()
 			end
 		end)

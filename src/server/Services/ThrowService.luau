@@ -108,6 +108,7 @@ ThrowService.People = nil :: (() -> { any })?
 ThrowService.ForceItem = nil :: string?
 -- Посадка в пушку («Board»), выход без выстрела («Left») и выстрел («Shot») — для обучения (задаёт GuideService, D104, D119).
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
+ThrowService.OnShot = nil :: ((player: any, quality: number) -> ())? -- темп честного прогона (Util/HonestRun)
 ThrowService.ForceRarity = nil :: string?
 ThrowService.HatchScale = 1
 ThrowService.ForceWind = nil :: number?
@@ -1014,6 +1015,9 @@ local function resolve(session: Session, position: number)
 	local seconds = if quality >= 1 then Throw.Training.Perfect else Throw.Training.Land
 	local training = if GuideRules.StepOf(data) == GuideRules.Done then GymService.Gain(player, seconds) else 0
 	local path = launch(player, zone, depth, landing, training) -- игрок из ствола — в полёт (D101)
+	if ThrowService.OnShot then
+		ThrowService.OnShot(player, quality)
+	end
 	local flight = flights[player]
 	local p = pending[player]
 	if path and flight and p then
