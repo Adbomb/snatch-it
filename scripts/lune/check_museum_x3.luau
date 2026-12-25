@@ -56,7 +56,7 @@ local function same(a: any, b: any, path: string)
 	for key in b do
 		-- списки (деревья, лампы) могут быть разной длины
 		check(
-			type(key) == "number" or a[key] ~= nil or ONLY_X3[path] == key,
+			type(key) == "number" or a[key] ~= nil or ONLY_X3[path] == key or key == "Shield", -- и щиты у ворот (D126)
 			("%s.%s: нет в старом"):format(path, tostring(key))
 		)
 	end
@@ -396,6 +396,33 @@ check(
 	offset ~= nil and (offset - Vector3.new(0, -20.95, 0)).Magnitude < EPS,
 	"подсказка взлома не на высоте 3: " .. tostring(offset)
 )
+do -- щиты по бокам ворот (D126): от столба ворот до боковой стены, в толще фасада
+	local s, z = cfg.Door.Shield, cfg.Door.At.Z
+	check(
+		math.abs(s.X0 - 24) < EPS and math.abs(s.X1 - 99.3) < EPS and math.abs(s.Top + F - 47) < EPS,
+		"щиты не там"
+	)
+	check(
+		s.Thick == 0.5 and s.Transparency == 0.6,
+		"щиты не толщиной 0.5 или не прозрачные на 0.6"
+	)
+	for _, side in { -1, 1 } do
+		check(
+			solid(side * (s.X0 - 0.1), F + 1, F + 2, z) ~= nil and solid(side * (s.X1 + 0.1), F + 1, F + 2, z) ~= nil,
+			"между щитом и стеной щель"
+		)
+	end
+	for _, box in L.Shell do
+		if box.hi.Y > F + EPS and box.lo.Y < 47 and box.hi.X > s.X0 and box.lo.X < s.X1 then
+			for _, face in { box.lo.Z, box.hi.Z } do
+				check(
+					math.abs(math.abs(face - z) - s.Thick / 2) >= 0.1,
+					"щит вровень с гранью корпуса: z " .. face
+				)
+			end
+		end
+	end
+end
 check(
 	GameConfig.Carry.DropForward >= GameConfig.MonsterSize.HandWidth / 2 + 1,
 	"брошенный монстр накрывает игрока"

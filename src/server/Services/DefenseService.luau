@@ -3,7 +3,9 @@
 -- ловушка, робот и капкан — в разрешённых зонах пола своего зала (D48-C, Shared/DefenseRules.CheckFreeSpot),
 -- усиленная дверь — на входе, лазер — «Вход» или «Галерея» поперёк дорожки; не больше min(уровень, 5), каждого вида по
 -- одному. С началом Судной ночи музеи закрываются (D123, closeMuseums): всех чужих живых из зала, хранилища, с лестницы
--- и крыши — за дверь; ноша остаётся в руках, летящих из пушки и занятых поимкой не трогаем. Потом раз в
+-- и крыши — за дверь; ноша остаётся в руках, летящих из пушки и занятых поимкой не трогаем. После этого Стальная дверь и
+-- её щиты (D126, у музея ×3 — Door.Shield) становятся твёрдыми для всех, кроме хозяина: группа барьера участка, как у
+-- двери хранилища (Util/CharacterGroups); взломали или ночь кончилась — деталей нет. Потом раз в
 -- GameConfig.Defense.Tick сервер проверяет чужих (воров) у устройств: дверь без взлома не пускает в музей (зал,
 -- галереи, лестница и крыша; вора с добычей этого музея не выставляет), ловушка — урон и замедление (вариант в
 -- конфиге), капкан — 10 с обездвижен
@@ -45,6 +47,7 @@ local RaidService = require(Server.Services.RaidService)
 local TheftService = require(Server.Services.TheftService)
 local TimeService = require(Server.Services.TimeService)
 local VaultService = require(Server.Services.VaultService)
+local CharacterGroups = require(Server.Util.CharacterGroups)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local Prompts = require(Server.Util.Prompts)
@@ -67,9 +70,11 @@ type Device = {
 	hp: number?, -- робот: сколько ударов ещё выдержит
 	lastAttack: number?,
 	broken: boolean?, -- робот сломан / капкан сработал
+	solid: boolean?, -- дверь: твёрдая ли сейчас; nil — музей на ночь ещё не закрыт
 }
 
 type Museum = {
+	-- до утра здесь всё, что стояло этой ночью: и сломанный робот, и взломанная дверь (цена — DefenseRules.Price по level)
 	installed: { [string]: Device },
 	hacked: boolean,
 	cooldowns: { [string]: number }, -- "<вид>:<UserId>" → os.clock следующего срабатывания
@@ -271,11 +276,39 @@ local function robotBar(device: Device)
 	fill.Size = UDim2.fromScale(math.clamp((device.hp or 0) / cfg.Robot.Hits, 0, 1), 1)
 end
 
+-- Щиты фасада по бокам ворот (D126): стоят только вместе со Стальной дверью, начало — то же, что у её модели.
+local function shields(): { ModelBuilder.Brick }
+	local rule, list = (cfg.Door :: any).Shield, {}
+	for _, side in if rule then { -1, 1 } else {} do
+		local size = Vector3.new(rule.X1 - rule.X0, rule.Top, rule.Thick)
+		local at = Vector3.new(side * (rule.X0 + rule.X1) / 2, rule.Top / 2, 0)
+		local look = { name = "Shield", transparency = rule.Transparency }
+		table.insert(list, ModelBuilder.Brick(size, at, rule.Color, look))
+	end
+	return list
+end
+
+-- Полотно и щиты закрытой двери: твёрдые — для всех, кроме хозяина участка (его группа с барьером не сталкивается).
+local function setSolid(door: Device, plot: PlotService.Plot, solid: boolean)
+	if door.solid == solid then
+		return
+	end
+	door.solid = solid
+	for _, part in door.model:GetChildren() do
+		if part:IsA("BasePart") and (part.Name == "Panel" or part.Name == "Shield") then
+			part.CollisionGroup = CharacterGroups.VaultBarrier(plot.index)
+			part.CanCollide = solid
+			part.CanQuery = solid
+		end
+	end
+end
+
 -- Модель устройства в музее. Возвращает центр в осях участка и модель.
 local function buildDevice(plot: PlotService.Plot, kind: string, spot: any): (Model, Vector3)
 	local bricks, localCFrame, center
 	if kind == "Door" then
 		bricks = DefenseModels.Door(cfg.Door)
+		table.move(shields(), 1, 2, #bricks + 1, bricks)
 		center = Vector3.new(0, 0, cfg.Door.At.Z)
 		localCFrame = CFrame.new(center)
 	elseif kind == "Laser" then
@@ -344,7 +377,8 @@ local function outside(plot: PlotService.Plot, player: any): CFrame
 end
 
 -- Судная ночь началась: музеи закрываются (D123) — чужие живые из зала, хранилища, с лестницы и крыши оказываются за
--- дверью. Летящего из пушки ведёт сервер, занятый поимкой смотрит показ — их не трогаем.
+-- дверью. Летящего из пушки ведёт сервер, занятый поимкой смотрит показ — их не трогаем. Дверь становится твёрдой только
+-- после этого, иначе гостя заперло бы внутри.
 local function closeMuseums()
 	for _, plot in PlotService.GetPlots() do
 		for _, player in participants() do
@@ -364,6 +398,10 @@ local function closeMuseums()
 				MoveGuard.Teleport(player, outside(plot, player)) -- перенос сервером (D52)
 				Notify.Send(player, "Raid Night! Visitors are out — sneak back in to snatch", "Stop")
 			end
+		end
+		local m = plot.owner and museums[plot.owner.UserId]
+		if m and m.installed.Door then
+			setSolid(m.installed.Door, plot, true)
 		end
 	end
 end
@@ -474,13 +512,7 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	end
 	defense.hacks["L" .. used] -= 1
 	m.hacked = true
-	for _, part in door.model:GetDescendants() do
-		if part:IsA("BasePart") then
-			part.Transparency = 0.75
-		elseif part:IsA("ProximityPrompt") then
-			part:Destroy()
-		end
-	end
+	door.model:Destroy() -- полотно, щиты и подсказка; запись installed.Door — до утра
 	DataService.RequestSave(thief)
 	DefenseService.Sync(thief)
 	DefenseService.Sync(owner)
@@ -674,6 +706,8 @@ local function tick()
 		local owner = plot.owner
 		local m = owner and museums[owner.UserId]
 		if owner and m and next(m.installed) then
+			local door = if m.hacked then nil else m.installed.Door
+			local letOut = false -- внутри вор с добычей этого музея: дверь его не выставляет, но и не запирает
 			for _, thief in players do
 				local root, humanoid = Validate.GetLiveRoot(thief)
 				if
@@ -706,7 +740,8 @@ local function tick()
 					-- вора с добычей этого музея дверь не выставляет (D123); кто ещё держит «Украсть» — без добычи
 					local theft = TheftService.Current(thief)
 					local loaded = theft ~= nil and theft.owner == owner.UserId and theft.stage ~= "Lifting"
-					if m.installed.Door and not m.hacked and MuseumSpace.WithinLocal(at) and not loaded then
+					letOut = letOut or (loaded and MuseumSpace.WithinLocal(at))
+					if door and MuseumSpace.WithinLocal(at) and not loaded then
 						MoveGuard.Teleport(thief, outside(plot, thief)) -- выброс у двери — перенос сервером (D52)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
 							-- музей, который грабить нельзя, и отмычкой не открыть
@@ -784,6 +819,9 @@ local function tick()
 						end
 					end
 				end
+			end
+			if door and door.solid ~= nil then
+				setSolid(door, plot, not letOut)
 			end
 		end
 	end

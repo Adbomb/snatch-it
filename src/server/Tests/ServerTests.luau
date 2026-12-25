@@ -12903,6 +12903,100 @@ test(
 )
 
 test(
+	"D126 твёрдая дверь: до ночи насквозь; ночью чужого не пускают полотно и щиты, хозяин с ношей проходит, вор с добычей выходит; взломали — деталей нет, запись до утра",
+	function(A, B, ctx)
+		displayOwn(ctx, A, 1)
+		TimeService.SkipTo("Preparation", -5)
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		local door = museum.installed.Door
+		check(door, "дверь не встала")
+		local plot = plotOf(A)
+		local parts: { BasePart } = {}
+		for _, part in door.model:GetChildren() do
+			if part.Name == "Panel" or part.Name == "Shield" then
+				table.insert(parts, part)
+			end
+		end
+		check(#parts == (if X3 then 3 else 1), "полотно и щиты: деталей " .. #parts)
+		local floor = Layout.Size.Floor
+		for _, part in if X3 then parts else {} do
+			if part.Name == "Shield" then
+				local at = plot.floorOrigin:PointToObjectSpace(part.Position)
+				check(
+					math.abs(math.abs(at.X) - part.Size.X / 2 - 24) < 0.01
+						and math.abs(math.abs(at.X) + part.Size.X / 2 - 99.3) < 0.01,
+					"щит не от 24 до 99.3"
+				)
+				check(
+					math.abs(at.Y - part.Size.Y / 2) < 0.01 and math.abs(at.Y + part.Size.Y / 2 + floor - 47) < 0.01,
+					"щит не от пола до 47"
+				)
+				check(
+					not part.CastShadow and math.abs(part.Transparency - 0.6) < 0.01,
+					"щит с тенью или не 0.6"
+				)
+			end
+		end
+		-- упирается ли игрок в дверь: столкновения детали и группы его тела
+		local function stops(player: any): boolean
+			local group, hard = player.Character.PrimaryPart.CollisionGroup, 0
+			for _, part in parts do
+				local hits = part.CanCollide and PhysicsService:CollisionGroupsAreCollidable(part.CollisionGroup, group)
+				hard += if hits then 1 else 0
+			end
+			check(hard == 0 or hard == #parts, "твёрдая не вся дверь: " .. hard)
+			return hard > 0
+		end
+		check(not stops(B) and not stops(A), "до ночи дверь твёрдая")
+		B:MoveTo(plot.floorOrigin * SPOT.Yard) -- гость внутри: сначала за дверь, потом она твёрдая
+		local uid = carry(ctx, A)
+		doomNight()
+		check(putOut(plot, B), "гостя не выставило, а дверь закрылась")
+		check(stops(B) and not stops(A), "ночью чужой проходит или хозяин упёрся")
+		check(
+			ItemRegistry.GetCarriedBy(A) == uid and not (ItemRegistry.Get(uid) :: any).part.CanCollide,
+			"ноша хозяина упрётся в дверь"
+		)
+		CarryService.Drop(A)
+
+		-- вор с добычей этого музея внутри при целой двери: выпустить, вышел — снова закрыта
+		museum.hacked = true
+		steal(B, A, 1)
+		museum.hacked = false
+		check(ItemRegistry.GetCarriedBy(B) ~= nil, "не украдено: " .. table.concat(B:Notices(), "; "))
+		DefenseService.Handlers.Tick()
+		check(not stops(B), "вора с добычей заперло внутри")
+		B:MoveTo(plot.floorOrigin * CLIMB.Porch)
+		DefenseService.Handlers.Tick()
+		check(stops(B), "вор вышел, а дверь осталась открытой")
+		TheftService.OnDefeated(B)
+
+		DataService.Defense(B).hacks.L1 = 1
+		B:MoveTo(plot.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		DefenseService.Handlers.HackBegin(B, A, plot)
+		task.wait(GameConfig.Defense.HackSeconds + 0.1)
+		DefenseService.Handlers.HackComplete(B, A, plot)
+		check(museum.hacked, "дверь не взломана: " .. table.concat(B:Notices(), "; "))
+		for _, part in parts do
+			check(
+				part.Parent == nil or not part:IsDescendantOf(workspace),
+				part.Name .. " после взлома на месте"
+			)
+		end
+		check(
+			museum.installed.Door == door and door.level == 1,
+			"запись о двери пропала до утра"
+		)
+		DefenseService.Handlers.Tick()
+		DefenseService.Handlers.EndNight()
+		check(next(museum.installed) == nil, "утром запись о двери осталась")
+	end
+)
+
+test(
 	"D123 место 21: вечером и утром строка хозяину — только при настоящем переезде, не при входе и не у пустого места",
 	function(A, _B, ctx)
 		local uid = roofNight(A, ctx, "Z7CloudStag")
