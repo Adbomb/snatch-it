@@ -7794,6 +7794,10 @@ do
 			near(B, plotOf(A).showcases[1])
 			TheftService.Handlers.Begin(B, plotOf(A), 1)
 			check(TheftService.Current(B) == nil, "в лунную ночь начали красть")
+			check(
+				plotOf(A).model:GetAttribute("RaidSign") == nil,
+				"в лунную ночь над музеем знак"
+			)
 			state = toPhase("Day")
 			check(
 				state.phase == "Day" and state.cycle == before.cycle + 1 and GameTime.ExhibitLock(GameTime.Now()) == nil,
