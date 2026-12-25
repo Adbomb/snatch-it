@@ -3,7 +3,8 @@
 -- берёт из профиля и конфига. Все проверки — здесь: профиль и свой участок, обучение (закрыто, как «Защита» и
 -- «Магазин»), запрос ровно следующего уровня (повторное нажатие и подделки отбрасываются), последний уровень, запрет
 -- по фазе (подготовка, Судная ночь и 10 с после неё — Shared/GameTime.UpgradeLock), монеты (Shared/MuseumRules).
--- Порядок: проверки → запись профиля (DataService.UpgradeMuseum: монеты и уровень одним действием) → мир и клиент
+-- Порядок: проверки → запись профиля (DataService.UpgradeMuseum: монеты, уровень и продажа старой защиты, D126 п. 7, —
+-- одним действием) → мир и клиент
 -- (здание и открытые места — PlotService.ShowLevel; атрибуты, инвентарь, защита) → сохранение. Между проверками и
 -- записью нет yield. Предметы, их места и доход не меняются: 20 постаментов стоят на участке с самого начала, у
 -- нового уровня открываются следующие места.
@@ -118,7 +119,8 @@ local function upgrade(player: any, requested: any)
 		return
 	end
 	local price = MuseumRules.Price(GameConfig, level) :: number
-	if not DataService.UpgradeMuseum(player, level) then
+	local bought, _, _, sold = DataService.UpgradeMuseum(player, level)
+	if not bought then
 		refuse(player, Codes.Stale, nil)
 		return
 	end
@@ -136,6 +138,9 @@ local function upgrade(player: any, requested: any)
 		)
 	)
 	Notify.Send(player, Loc.Msg("Upgrade.Done", level + 1, slots), "Go")
+	if sold and sold > 0 then -- запас защиты прежнего уровня продан (D126 п. 7)
+		Notify.Send(player, Loc.Msg("Defense.OldSold", NumberFormat.Short(sold)), "Go")
+	end
 	answer(player, true, nil, nil)
 end
 

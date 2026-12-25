@@ -21,11 +21,12 @@
 -- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся. Ночь стала тихой
 -- (D126 п. 12) — поставленное сразу в запас (CallOff).
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
--- Stock) и ставится только на музей этого уровня; устройства других уровней остаются в запасе и не удаляются; снятое
--- и не отработавшее возвращается в запас своего уровня покупки.
+-- Stock) и ставится только на музей этого уровня; снятое и не отработавшее возвращается в запас своего уровня покупки.
+-- D126 п. 7: запас прежних уровней продаётся по полной цене — при улучшении музея (DataService.UpgradeMuseum) и при
+-- входе (OnPlayerLoaded).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, ItemRegistry, NightService (IsThrowing),
 -- PlotService, PvpService, RaidService, TimeService, VaultService (IsInside), Shared/DefenseRules, Shared/GameTime,
--- Shared/MuseumSpace, World/Models/Defense,
+-- Shared/MuseumSpace, Shared/NumberFormat, World/Models/Defense,
 -- World/ModelBuilder, Util/*, Remotes, GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +36,7 @@ local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -211,7 +213,6 @@ function DefenseService.Sync(player: any)
 	player:SetAttribute("HackLevel", best) -- лучшая отмычка: вид подсказки у чужой двери (MuseumPromptController)
 	Remotes.FireClient(Remotes.Names.DefenseChanged, player, {
 		owned = DefenseRules.StockAt(defense.owned, level), -- вид → сколько куплено для музея этого уровня (D56)
-		stale = DefenseRules.Stale(defense.owned, level), -- вид → { { level, count } }: прежние уровни, не ставятся
 		hacks = table.clone(defense.hacks),
 		installed = installed,
 		level = level,
@@ -844,10 +845,22 @@ local function nightStart(cycle: number): number
 	return t.Epoch + (cycle + 1) * GameTime.CycleLength() - t.DoomNightLength
 end
 
--- Вход: устройства, поставленные к ещё не прошедшей ночи (вышел или упал сервер до неё), — снова в запасе.
+-- Вход: устройства, поставленные к ещё не прошедшей ночи (вышел или упал сервер до неё), — снова в запасе; запас
+-- прежних уровней музея (профили, где музей улучшен до D126 п. 7) — продан: деньги и очистка в одном кадре.
 function DefenseService.OnPlayerLoaded(player: any)
 	local defense = DataService.Defense(player)
-	if defense and DefenseRules.Settle(defense, GameTime.Now(), nightStart, levelOf(player)) > 0 then
+	if not defense then
+		return
+	end
+	local level = levelOf(player)
+	local returned = DefenseRules.Settle(defense, GameTime.Now(), nightStart, level)
+	local sold, removed = DefenseRules.SellOther(cfg, defense.owned, level)
+	if sold > 0 then
+		DataService.AddCoins(player, sold)
+		coinsChanged(player)
+		Notify.Send(player, Loc.Msg("Defense.OldSold", NumberFormat.Short(sold)), "Go")
+	end
+	if returned + removed > 0 then
 		DataService.RequestSave(player)
 	end
 end

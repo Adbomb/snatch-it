@@ -8,8 +8,8 @@
 -- закрепляет образец за точкой пола в осях участка — камера и игрок двигаются, образец стоит; новое короткое касание
 -- переставляет; касания в рамке джойстика и над панелью не считаются. Дверь — на вход, лазер — на одно из размеченных
 -- мест прохода.
--- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня;
--- устройства прежних уровней остаются в запасе и показаны отдельной строкой внизу списка (сюда не ставятся).
+-- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня; старые
+-- продаются сами при улучшении музея (D126 п. 7).
 -- Вкладка «Взлом»: отмычки для музеев уровней 1–10, тоже всегда, кроме Судной ночи. Всё проверяет сервер (DefenseAction).
 -- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — короткое касание в этой точке экрана
 -- (доли ширины и высоты), «Trap 0.5 0.6 0.7 0.6» — палец проехал от первой точки до второй (образец не ставит), «ok» —
@@ -48,7 +48,7 @@ local player = Players.LocalPlayer
 
 local DefenseController = {}
 
-local state: any = { owned = {}, stale = {}, hacks = {}, installed = {}, level = 1, max = 1 }
+local state: any = { owned = {}, hacks = {}, installed = {}, level = 1, max = 1 }
 local tab = "Defense" -- "Defense" | "Hack"
 local buying: { [string]: number } = {} -- вид → когда нажали «Buy»: до ответа сервера (или BuyWait) кнопка погашена
 local gui: ScreenGui
@@ -240,17 +240,11 @@ local function renderDefense(taken: number)
 				then Loc.Msg("Defense.PlacedInHall")
 				else Loc.Msg("Defense.PlacedAt", Loc.Name(T.SpotNames[spot] or tostring(spot)))
 		end
-		-- D56: устройства этого вида, купленные для музея другого уровня (подробно — строка внизу списка)
-		local old = 0
-		for _, entry in (type(state.stale) == "table" and state.stale[kind]) or {} do
-			old += entry.count
-		end
-		local oldText = if old > 0 then Loc.Msg("Defense.OldCount", T.StaleColor:ToHex(), old) else ""
 		local frame = row(
 			order,
 			DefenseRules.Names[kind],
 			DefenseRules.About[kind],
-			Loc.Text(Loc.Msg("Defense.OwnedMore", money(price), owned, oldText, where))
+			Loc.Text(Loc.Msg("Defense.OwnedMore", money(price), owned, where))
 		)
 		-- «Купить» левее мест расстановки: у лазера их два, у остальных — одна кнопка
 		local buyX = if kind == "Laser" then -415 else -255
@@ -291,48 +285,6 @@ local function renderDefense(taken: number)
 				startPlacing(kind)
 			end)
 		end
-	end
-	-- D56: устройства, купленные для музея другого уровня: остаются в запасе, на этот музей не ставятся
-	local kept = {}
-	for _, kind in sold do
-		local levels = type(state.stale) == "table" and state.stale[kind]
-		if type(levels) == "table" and #levels > 0 then
-			local texts = {}
-			for _, entry in levels do
-				table.insert(texts, Loc.Text(Loc.Msg("Defense.LevelCount", entry.level, entry.count)))
-			end
-			table.insert(kept, ("%s — %s"):format(Loc.Tr(DefenseRules.Names[kind]), table.concat(texts, ", ")))
-		end
-	end
-	if #kept > 0 then
-		local frame = UI.InsetBox(list, {
-			Name = "Anciens",
-			Size = UDim2.fromOffset(T.Row.X, T.Row.Y),
-			LayoutOrder = #sold + 1,
-		})
-		UI.Text(frame, Loc.Text(Loc.Msg("Defense.OldLevels", state.level)), {
-			Name = "Nom",
-			Size = UDim2.fromOffset(T.Row.X - 36, 34),
-			Position = UDim2.fromOffset(18, 28),
-			AnchorPoint = Vector2.new(0, 0.5),
-			AlignX = Enum.TextXAlignment.Left,
-			Max = T.NameText,
-			Min = T.StaleMinText,
-			Color = T.StaleColor,
-			ZIndex = 5,
-		})
-		UI.Text(frame, Loc.Text(Loc.Msg("Defense.KeptInStock", table.concat(kept, " · "))), {
-			Name = "Infos",
-			Font = "Bold",
-			Size = UDim2.fromOffset(T.Row.X - 36, 28),
-			Position = UDim2.fromOffset(18, 64),
-			AnchorPoint = Vector2.new(0, 0.5),
-			AlignX = Enum.TextXAlignment.Left,
-			Max = T.InfoText,
-			Min = T.StaleMinText,
-			Color = UI.Colors.Secondary,
-			ZIndex = 5,
-		})
 	end
 end
 

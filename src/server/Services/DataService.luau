@@ -7,7 +7,8 @@
 -- незавершённые передачи решает Util/TransferJournal.
 -- D122: схема 7, сохранения начаты с нуля под новыми именами (GameConfig.Data); прежние профили не переносятся.
 -- Покупка и трата Ловибумов (throw.lovibums) — атомарно (монеты и запас в одном кадре, без yield); запас защиты —
--- по уровням музея (Shared/DefenseRules.Normalize); покупка уровня музея — UpgradeMuseum (монеты и уровень в одном кадре).
+-- по уровням музея (Shared/DefenseRules.Normalize); покупка уровня музея — UpgradeMuseum (монеты, уровень и продажа
+-- старой защиты в одном кадре).
 -- D101 шаг 5: башня снята — при загрузке поля прежней башни DEV (data.tower, builtAt у записей) стираются, записи
 -- остаются обычными предметами в хранилище.
 -- D80: настройки игрока Settings (Settings / SetSetting) — без смены схемы: поле добавляет Reconcile, запись проверяет
@@ -1010,9 +1011,10 @@ end
 -- yield (либо и монеты списаны, и уровень выше, либо не изменилось ничего). Фазу, обучение и частоту запросов
 -- проверяет MuseumUpgradeService; здесь — последняя защита данных: уровень в профиле должен быть ровно fromLevel
 -- (повторный или одновременный запрос того же уровня второй раз не списывает), цена берётся из конфига по уровню
--- профиля, а не от вызывающего. Запись защиты перед сменой уровня проверяется: всё, что без уровня, закрепляется за
--- прежним уровнем (на новом уровне не ставится). true — куплено; возвращает ещё новую сумму монет и новый уровень.
-function DataService.UpgradeMuseum(player: Player, fromLevel: number): (boolean, number?, number?)
+-- профиля, а не от вызывающего. Запас защиты прежних уровней на новом не ставится — в том же кадре он продан по полной
+-- цене (D126 п. 7, DefenseRules.SellOther; в счёт цены улучшения не идёт). true — куплено; возвращает ещё новую сумму
+-- монет, новый уровень и деньги за старую защиту.
+function DataService.UpgradeMuseum(player: Player, fromLevel: number): (boolean, number?, number?, number?)
 	local data = DataService.GetData(player)
 	if not data or data.museumLevel ~= fromLevel then
 		return false
@@ -1021,12 +1023,11 @@ function DataService.UpgradeMuseum(player: Player, fromLevel: number): (boolean,
 	if not price or type(data.coins) ~= "number" or data.coins ~= data.coins or data.coins < price then
 		return false
 	end
-	if type(data.defense) == "table" then
-		DefenseRules.Normalize(data.defense, fromLevel)
-	end
-	data.coins -= price
+	-- Defense закрепляет запас без уровня за прежним уровнем; сумма — до списания: запас сразу пуст, второй раз не вернут
+	local sold = DefenseRules.SellOther(GameConfig.Defense, DataService.Defense(player).owned, fromLevel + 1)
+	data.coins += sold - price
 	data.museumLevel = fromLevel + 1
-	return true, data.coins, data.museumLevel
+	return true, data.coins, data.museumLevel, sold
 end
 
 -- Монеты (только DevTools в Studio, пока нет экономики шага 7).

@@ -4,7 +4,8 @@
 -- образец зелёный или красный); проверяет scripts/lune/check_defense.luau. Координаты — в осях участка.
 -- D126 п. 6: продаётся всегда, кроме Судной ночи (ForSale), ставится — только в подготовку; место занимают и стоящие
 -- устройства, и запас этого уровня (Taken).
--- D56: купленное устройство привязано к уровню музея на момент покупки и ставится только на музей этого уровня.
+-- D56: купленное устройство привязано к уровню музея на момент покупки и ставится только на музей этого уровня; запас
+-- прежних уровней продаётся по полной цене (SellOther, D126 п. 7).
 -- Запас в профиле — owned = { вид → { "L<уровень покупки>" → количество } }, установленное — installed = { вид →
 -- { cycle, level } }; прежний формат (вид → количество, вид → круг) переводит Normalize: устройствам назначается
 -- сохранённый уровень музея игрока, ничего не удаляется.
@@ -279,32 +280,23 @@ function DefenseRules.StockAt(owned: any, level: any): { [string]: number }
 	return out
 end
 
--- Устройства других уровней: вид → список { level, count } по возрастанию уровня (окно «Защита» показывает их как
--- «не подходят к этому музею»; списком — чтобы таблица без потерь доходила до клиента).
-function DefenseRules.Stale(owned: any, level: any): { [string]: { { level: number, count: number } } }
-	local out = {}
+-- Продать запас всех уровней музея, кроме level (D126 п. 7): музей улучшен — старые устройства уже не поставить. Цена —
+-- полная, по уровню покупки; вид без цены (капкан) — 0. Из запаса они убираются. Возвращает деньги и сколько устройств
+-- убрано; монеты начисляет вызывающий в том же кадре.
+function DefenseRules.SellOther(cfg: any, owned: any, level: any): (number, number)
 	local own = DefenseRules.LevelKey(level)
-	if type(owned) ~= "table" then
-		return out
-	end
+	local money, removed = 0, 0
 	for kind, byLevel in owned do
-		if type(byLevel) == "table" then
-			local list = {}
-			for key, count in byLevel do
-				local other = DefenseRules.KeyLevel(key)
-				if other and key ~= own and whole(count) > 0 then
-					table.insert(list, { level = other, count = whole(count) })
-				end
-			end
-			if #list > 0 then
-				table.sort(list, function(a, b)
-					return a.level < b.level
-				end)
-				out[kind] = list
+		for key, count in byLevel do
+			local other = DefenseRules.KeyLevel(key)
+			if other and key ~= own then
+				money += whole(count) * (DefenseRules.Price(cfg, kind, other) or 0)
+				removed += whole(count)
+				byLevel[key] = nil
 			end
 		end
 	end
-	return out
+	return money, removed
 end
 
 -- Положить в запас count устройств kind, купленных для музея уровня level.

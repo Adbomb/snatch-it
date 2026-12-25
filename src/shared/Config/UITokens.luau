@@ -658,9 +658,6 @@ UITokens.Defense = {
 	RowGap = 7,
 	NameText = 26,
 	InfoText = 20,
-	-- строка «Прежние уровни музея» (D56): устройства, которые на музей нынешнего уровня не ставятся
-	StaleColor = Color3.fromHex("FFD23F"),
-	StaleMinText = 14, -- длинный список уровней сжимается не мельче этого
 	Button = Vector2.new(150, 52),
 	Bar = Vector2.new(560, 120), -- панель расстановки внизу экрана
 	Ghost = { -- ширина ловушки и капкана — ещё × DefenseRules.ModelScale (как у модели)

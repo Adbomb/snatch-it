@@ -18,8 +18,7 @@ Remotes.Names = {
 	GymUpgrade = "GymUpgrade", -- клиент → сервер: «улучши мою гантель» (без аргументов)
 	GymGain = "GymGain", -- сервер → владельцу: прибавка силы за такт качания (число)
 	DefenseAction = "DefenseAction", -- клиент → сервер: ("BuyDefense", вид) | ("BuyHack", уровень) | ("Install", вид, место) | ("Remove", вид)
-	-- сервер → владельцу: { owned (вид → n для музея этого уровня), stale (вид → { { level, count } } — прежние
-	-- уровни, D56), hacks, installed, level, max, hacked }
+	-- сервер → владельцу: { owned (вид → n для музея этого уровня, D56), hacks, installed, level, max, hacked }
 	DefenseChanged = "DefenseChanged",
 	PvpAttack = "PvpAttack", -- клиент → сервер: «ударь» (без аргументов, цель выбирает сервер), D46
 	PvpEffect = "PvpEffect", -- сервер → игрокам рядом: { kind = "Swing" | "Hit" | "Knock", attacker, target?, damage }

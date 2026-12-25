@@ -9913,7 +9913,7 @@ test(
 			museum.installed.Trap == nil and defense.owned.Trap.L1 == 2,
 			"снятая не вернулась в запас уровня 1"
 		)
-		-- музей стал уровня 2 (в игре — покупкой уровня днём; здесь — как после неё): старые не ставятся и не пропадают
+		-- музей стал уровня 2 мимо покупки (она бы продала старые, D126 п. 7): старые не ставятся
 		setMuseumLevel(A, 2)
 		A:ClearSent()
 		settle()
@@ -9932,13 +9932,6 @@ test(
 		local sent = lastDefense(A)
 		check(sent and sent.level == 2 and sent.max == 2, "окну не пришёл уровень 2")
 		check(sent.owned.Trap == nil, "окно считает ловушки уровня 1 годными")
-		check(
-			sent.stale.Trap
-				and #sent.stale.Trap == 1
-				and sent.stale.Trap[1].level == 1
-				and sent.stale.Trap[1].count == 2,
-			"окну не пришли устройства прежнего уровня"
-		)
 		-- покупка на уровне 2: цена уровня 2, запас уровня 2; ставится
 		before = data.coins
 		settle()
@@ -10518,7 +10511,7 @@ do
 	)
 
 	test(
-		"D56 музей и защита: покупка уровня днём — старая защита остаётся в запасе и не ставится, новая ставится",
+		"D126 защита: покупка уровня днём — старые устройства проданы по полной цене, новая ставится",
 		function(A, _B, ctx)
 			local cfg = GameConfig.Defense
 			local data = DataService.GetData(A)
@@ -10551,35 +10544,36 @@ do
 			-- днём после ночи: покупка уровня 2
 			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
 			A:ClearSent()
+			local before = data.coins
 			Upgrade(A, 2)
 			check(data.museumLevel == 2, "днём уровень 2 не куплен")
 			defense = DataService.Defense(A)
+			local refund = DefenseRules.Price(cfg, "Trap", 1)
 			check(
-				defense.owned.Trap.L1 == 1,
-				"покупка уровня удалила старое устройство"
+				defense.owned.Trap.L1 == nil and data.coins == before - prices[1] + refund,
+				"старое устройство не продано по полной цене"
 			)
+			check(
+				A:WasNotified(Loc.Msg("Defense.OldSold", NumberFormat.Short(refund))),
+				"о деньгах за старую защиту не сказано"
+			)
+			check(A:GetAttribute("Coins") == data.coins, "монеты на экране — не из профиля")
 			local sent = lastDefense(A)
 			check(
 				sent and sent.level == 2 and sent.max == 2,
 				"окну «Защита» не пришёл уровень 2"
 			)
-			check(
-				sent.owned.Trap == nil and sent.stale.Trap[1].level == 1 and sent.stale.Trap[1].count == 1,
-				"старое устройство не показано как прежнего уровня"
-			)
-			ctx.note(
-				"после покупки уровня 2: ловушка ур. 1 ×1 — в запасе как «прежний уровень», к установке — 0"
-			)
+			check(sent.owned.Trap == nil, "окно показывает проданную ловушку")
 			-- следующая подготовка на музее уровня 2
 			TimeService.SkipTo("Preparation", -5)
 			A:ClearSent()
 			settle()
 			DefenseService.Handlers.Action(A, "Install", "Trap", spot)
 			check(
-				museum.installed.Trap == nil and A:WasNotified("Defense.WrongLevel"),
-				"ловушка уровня 1 встала на музей уровня 2"
+				museum.installed.Trap == nil and A:WasNotified("Buy this device first"),
+				"проданная ловушка встала"
 			)
-			local before = data.coins
+			before = data.coins
 			settle()
 			DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
 			check(
@@ -10600,15 +10594,137 @@ do
 				museum.installed.Laser ~= nil,
 				"на уровне 2 второе устройство не встало"
 			)
-			check(
-				defense.owned.Trap.L1 == 1 and defense.owned.Trap.L2 == nil,
-				"запас после установки"
-			)
 			ctx.note(
-				("музей ур. 2: ловушка ур. 1 не ставится («другого уровня»), новая за %s встала, второе устройство (лазер) встало"):format(
+				("музей ур. 2: ловушка ур. 1 продана за %s, новая за %s встала, второе устройство (лазер) встало"):format(
+					money(refund),
 					money(DefenseRules.Price(cfg, "Trap", 2))
 				)
 			)
+		end
+	)
+
+	test(
+		"D126 защита: отказ в улучшении запас не трогает; два улучшения подряд — деньги один раз; капкан — 0, отмычки целы",
+		function(A)
+			ensureDay()
+			local cfg = GameConfig.Defense
+			local data = DataService.GetData(A)
+			local defense = DataService.Defense(A)
+			DefenseRules.Add(defense.owned, "Door", 1, 1)
+			DefenseRules.Add(defense.owned, "Trap", 1, 2)
+			DefenseRules.Add(defense.owned, "Snare", 1, 3) -- цены нет
+			defense.hacks.L1 = 2
+			local refund = DefenseRules.Price(cfg, "Door", 1) + 2 * DefenseRules.Price(cfg, "Trap", 1)
+			local function untouched(message: string)
+				local owned = DataService.Defense(A).owned
+				check(
+					data.museumLevel == 1 and owned.Door.L1 == 1 and owned.Trap.L1 == 2 and owned.Snare.L1 == 3,
+					message .. ": запас или уровень изменился"
+				)
+				check(not A:WasNotified("Defense.OldSold"), message .. ": сказано о продаже")
+			end
+			A:ClearSent()
+			-- деньги за старую защиту в счёт цены не идут: не хватает одной монеты — отказ
+			data.coins = prices[1] - 1
+			Upgrade(A, 2)
+			untouched("не хватает монет")
+			check(
+				not DataService.UpgradeMuseum(A, 2) and data.coins == prices[1] - 1,
+				"чужой уровень: монеты"
+			)
+			untouched("чужой уровень")
+			TimeService.SkipTo("Preparation", -5)
+			data.coins = prices[1] + prices[2]
+			Upgrade(A, 2)
+			untouched("подготовка")
+			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+
+			Upgrade(A, 2)
+			check(
+				data.museumLevel == 2 and data.coins == prices[2] + refund,
+				("улучшение 1 → 2: монет %s, а не %s"):format(
+					tostring(data.coins),
+					tostring(prices[2] + refund)
+				)
+			)
+			check(
+				A:WasNotified("Defense.OldSold"),
+				"о деньгах за старую защиту не сказано"
+			)
+			A:ClearSent()
+			Upgrade(A, 3)
+			check(
+				data.museumLevel == 3 and data.coins == refund,
+				("улучшение 2 → 3 вернуло деньги ещё раз: монет %s"):format(
+					tostring(data.coins)
+				)
+			)
+			check(
+				not A:WasNotified("Defense.OldSold"),
+				"второе улучшение снова говорит о продаже"
+			)
+			defense = DataService.Defense(A)
+			for kind, byLevel in defense.owned do
+				check(
+					next(byLevel) == nil,
+					"в запасе остались старые устройства: " .. kind
+				)
+			end
+			check(defense.hacks.L1 == 2, "отмычки изменились")
+		end
+	)
+
+	test(
+		"D126 защита: вход со старым запасом — продан один раз; капкан — 0; свой уровень и отмычки целы",
+		function(A, _B, ctx)
+			local cfg = GameConfig.Defense
+			local userId = A.UserId
+			setMuseumLevel(A, 3)
+			local data = DataService.GetData(A)
+			local defense = DataService.Defense(A)
+			DefenseRules.Add(defense.owned, "Laser", 1, 1)
+			DefenseRules.Add(defense.owned, "Trap", 2, 2)
+			DefenseRules.Add(defense.owned, "Trap", 3, 1)
+			DefenseRules.Add(defense.owned, "Snare", 1, 4) -- цены нет
+			defense.hacks.L2 = 1
+			local refund = DefenseRules.Price(cfg, "Laser", 1) + 2 * DefenseRules.Price(cfg, "Trap", 2)
+			local coins = data.coins
+			leave(A)
+			for visit = 1, 2 do
+				local again = TestPlayer.new("Тест_A_снова")
+				again.UserId = userId
+				ctx.track(again)
+				check(join(again), ("вход %d не удался"):format(visit))
+				local saved = DataService.GetData(again)
+				check(
+					saved.coins == coins + refund and again:GetAttribute("Coins") == saved.coins,
+					("вход %d: монет %s, а не %s"):format(
+						visit,
+						tostring(saved.coins),
+						tostring(coins + refund)
+					)
+				)
+				check(
+					again:WasNotified("Defense.OldSold") == (visit == 1),
+					("вход %d: сообщение о продаже"):format(visit)
+				)
+				local owned = DataService.Defense(again).owned
+				check(
+					DefenseRules.OtherStock(owned, "Laser", 3) == 0
+						and DefenseRules.OtherStock(owned, "Trap", 3) == 0
+						and DefenseRules.OtherStock(owned, "Snare", 3) == 0,
+					("вход %d: старые устройства остались"):format(visit)
+				)
+				check(
+					DefenseRules.Stock(owned, "Trap", 3) == 1 and DataService.Defense(again).hacks.L2 == 1,
+					("вход %d: пропал запас своего уровня или отмычка"):format(
+						visit
+					)
+				)
+				if visit == 1 then
+					leave(again)
+				end
+			end
 		end
 	)
 end
