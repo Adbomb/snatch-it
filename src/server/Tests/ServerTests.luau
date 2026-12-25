@@ -7664,6 +7664,7 @@ test(
 
 			RaidGuideService.Handlers.Session(A).free = 0
 			DataService.SetStat(A, "lossEvent", -1)
+			A:ClearSent() -- такая же строка пришла и после первой ночи
 			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + cfg.MorningDelay + 2))
 			serve(0)
 			serve(0)
@@ -7673,8 +7674,8 @@ test(
 				"нет утренних денег: " .. table.concat(A:Notices(), "; ")
 			)
 			check(
-				data.newcomer.shown.Morning and hint().text == "Hit thieves near your monster!",
-				"монстры целы, а строка новичку: " .. tostring(hint().text)
+				data.newcomer.shown.Morning and hint() == nil,
+				"монстры целы, а строка новичку: " .. tostring(hint() and hint().text)
 			)
 			data.newcomer.shown.Morning = nil
 			RaidGuideService.Handlers.Session(A).night = event
