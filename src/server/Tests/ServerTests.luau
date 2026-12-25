@@ -110,6 +110,7 @@ local Standing = require(Server.Util.Standing)
 local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
+local HatchRules = require(ReplicatedStorage.Shared.HatchRules)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local ToCannonRules = require(ReplicatedStorage.Shared.ToCannonRules)
@@ -6110,9 +6111,10 @@ end
 
 -- Бросок Ловибумом вида kind: perfect — идеальное нажатие (иначе низ шкалы), wind — ветер, м (false — случайный, как в
 -- игре); возвращает событие результата.
-local function throwOnce(player: any, kind: string, perfect: boolean, wind: (number | boolean)?): any
+local function throwOnce(player: any, kind: string, perfect: boolean, wind: (number | boolean)?, hatch: number?): any
 	ThrowService.Scale = { period = 2, phase = if perfect then 0.5 else 0 }
 	ThrowService.ForceWind = if wind == false then nil else (wind or 0) :: number
+	ThrowService.HatchScale = hatch or 0 -- D130: вылупление — в своём тесте, остальным доход нужен сразу
 	player:ClearSent()
 	onPad(player)
 	check(
@@ -6129,6 +6131,7 @@ end
 local function throwCleanup()
 	ThrowService.Handlers.Reset() -- никто не остаётся в пушке и в полёте
 	ThrowService.Random, ThrowService.Scale, ThrowService.ForceWind = nil, nil, nil
+	ThrowService.HatchScale = 1
 	AnnounceService.Audience, AnnounceService.Publish = nil, nil
 	AnnounceService.Reset()
 end
@@ -6758,8 +6761,16 @@ test(
 				else
 					throwRolls(0.9999, 0, 0)
 				end
-				local result = throwOnce(S, kind, true)
+				local result = throwOnce(S, kind, true, nil, 1)
 				ThrowService.Shown(S)
+				local entry = ItemRegistry.Get(result.uid)
+				check(
+					(entry.hatchAt == nil and entry.ball == nil) == (step <= 3),
+					("шаг %d: монстр %s (D130)"):format(
+						step,
+						if entry.hatchAt then "закрыт" else "открыт"
+					)
+				)
 				CarryService.LoseCarried(S, "тест") -- на шагах 1–3 не продаётся (D125)
 				return result
 			end
@@ -6917,6 +6928,250 @@ test(
 			IncomeService.TotalFor(again.UserId) == caught[shown].income,
 			"доход музея после входа — не доход зоны поимки"
 		)
+	end
+)
+
+test(
+	"D130 вылупление: срок — по цене из итога выстрела; срок и Ловибум целы в руках, на полу, в инвентаре, на месте, после замены, кражи и нового входа; доход — с вылупления",
+	function(A, B, ctx)
+		ensureDay()
+		local retry = GameConfig.Theft.ResolveRetrySeconds
+		local ok, err = pcall(function()
+			DataService.GetData(A).strength = 0
+			local plotA = plotOf(A)
+			-- выстрел: редкость особи rarity; hatch — множитель срока
+			local function fire(rarity: string, kind: string, hatch: number): any
+				if kind ~= "Boom" then
+					giveLovibums(A, kind, 1)
+				end
+				throwRolls(0.1, 0, 0.9)
+				ThrowService.ForceRarity = rarity
+				local result = throwOnce(A, kind, true, nil, hatch)
+				ThrowService.Shown(A)
+				local entry = ItemRegistry.Get(result.uid)
+				local want = HatchRules.Seconds(result.price) * hatch
+				check(
+					entry.hatchAt and math.abs(entry.hatchAt - result.at - want) <= 1,
+					("%s: вылупится через %s с, цена %d — ждали %d"):format(
+						rarity,
+						tostring(entry.hatchAt and entry.hatchAt - result.at),
+						result.price,
+						want
+					)
+				)
+				check(entry.ball == kind, rarity .. ": Ловибум " .. tostring(entry.ball))
+				return result
+			end
+			local function store(uid: string)
+				near(A, plotA.chest)
+				InventoryService.Handlers.StoreCarried(A, plotA)
+				check(ItemRegistry.Get(uid).state == "Stored", "не в инвентаре")
+				settle()
+			end
+
+			store(fire("Legendary", "Boom", 1).uid)
+			local other = fire("Common", "Boom", 1).uid -- его потом заменят
+			store(other)
+
+			-- путь одного монстра: срок и Ловибум — прежние в реестре, на детали и в профиле
+			local caught = fire("Rare", "Turbo", 100)
+			local uid = caught.uid
+			local hatchAt = ItemRegistry.Get(uid).hatchAt
+			local function intact(where: string, at: any, ball: any)
+				-- сохранение округляет дробь: доли миллисекунды не в счёт
+				check(
+					type(at) == "number" and math.abs(at - hatchAt) < 1e-3 and ball == "Turbo",
+					("%s: срок %s вместо %.3f, Ловибум %s"):format(
+						where,
+						tostring(at),
+						hatchAt,
+						tostring(ball)
+					)
+				)
+			end
+			local function same(tag: string, owner: any?)
+				local entry = ItemRegistry.Get(uid)
+				check(entry, tag .. ": нет в реестре")
+				intact(tag .. ", реестр", entry.hatchAt, entry.ball)
+				if entry.part then
+					intact(
+						tag .. ", деталь",
+						entry.part:GetAttribute("HatchAt"),
+						entry.part:GetAttribute("HatchBall")
+					)
+				end
+				if owner then
+					local record = DataService.GetData(owner).items[uid]
+					check(record, tag .. ": нет в профиле")
+					intact(tag .. ", профиль", record.hatchAt, record.ball)
+				end
+				return entry
+			end
+			same("в руках")
+			CarryService.Drop(A)
+			check(same("на полу").state == "OnMap", "не на полу")
+			check(InventoryService.TakeBack(A, uid, true), "сам не вернулся")
+			check(same("вернулся в инвентарь", A).state == "Stored", "не в инвентаре")
+			local row
+			for _, item in lastSent(A, Remotes.Names.InventoryChanged) do
+				row = if item.uid == uid then item else row
+			end
+			check(
+				row and row.hatchAt == hatchAt and row.income == caught.income,
+				"строка окна: срок или доход"
+			)
+
+			settle()
+			InventoryService.Handlers.Action(A, "Display", uid, 1)
+			check(same("из инвентаря на место", A).state == "Displayed", "не на месте")
+			check(
+				ItemRegistry.Get(uid).part:FindFirstChild("IncomeLabel") ~= nil,
+				"таблички дохода над закрытым нет"
+			)
+			check(IncomeService.TotalFor(A.UserId) == 0, "закрытый приносит доход")
+			check(IncomeService.TotalFor(A.UserId, hatchAt - 0.5) == 0, "доход раньше срока")
+			check(
+				IncomeService.TotalFor(A.UserId, hatchAt) == caught.income,
+				"вылупился — доход не полный"
+			)
+			local coins = DataService.GetData(A).coins
+			check(
+				IncomeService.Handlers.Tick({ A })[A] == nil and DataService.GetData(A).coins == coins,
+				"такт начислил доход закрытого"
+			)
+			check(IncomeService.Handlers.Tick({ A }, hatchAt + 1)[A] == caught.income, "такт после срока")
+
+			settle()
+			InventoryService.Handlers.Action(A, "Replace", other, 1)
+			check(same("заменили другим", A).state == "Stored", "замена не прошла")
+			settle()
+			InventoryService.Handlers.Action(A, "Replace", uid, 1)
+			check(
+				same("встал вместо другого", A).state == "Displayed",
+				"обратная замена не прошла"
+			)
+
+			MuseumService.UnloadMuseum(A)
+			MuseumService.LoadMuseum(A)
+			same("музей загружен заново", A)
+
+			-- украсть закрытого можно: срок идёт дальше у вора
+			doomNight()
+			steal(B, A, 1)
+			check(same("у вора в руках", A).state == "Stolen", "закрытого не украсть")
+			deliverHome(B)
+			local entry = same("у вора в инвентаре", B)
+			check(entry.owner == B.UserId and DataService.GetData(A).items[uid] == nil, "не у вора")
+			leave(B)
+			local again = TestPlayer.new("Тест_B_снова")
+			again.UserId = B.UserId
+			ctx.track(again)
+			GameConfig.Theft.ResolveRetrySeconds = 0.5
+			check(join(again), "повторный вход вора не удался")
+			-- кража ждёт подтверждения жертвы (D53): монстр появляется, когда оно пришло
+			local back = eventually(10, function(): boolean
+				return ItemRegistry.Get(uid) ~= nil
+			end)
+			check(back, "после входа вора монстра нет в реестре")
+			check(
+				same("после нового входа", again).state == "Stored",
+				"пропал после входа"
+			)
+		end)
+		GameConfig.Theft.ResolveRetrySeconds = retry
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D130 вылупился Эпический или Легендарный — хозяину одно сообщение (на месте, в инвентаре, в руках); Обычный, у вора, на полу и без хозяина — молча",
+	function(A, B, ctx)
+		ensureDay()
+		local ok, err = pcall(function()
+			local tick = IncomeService.Handlers.Tick
+			local at = workspace:GetServerTimeNow()
+			-- монстр в руках хозяина, вылупится через after с
+			local function closed(rarity: string, after: number): (string, any)
+				near(A, plotOf(A).chest)
+				local part = ItemFactory.Create(TEST_ITEM, rarity)
+				part.Anchored = true
+				part.Position = A.Character.PrimaryPart.Position + Vector3.new(0, 0, 3)
+				part.Parent = workspace
+				local uid = ItemRegistry.CreateReward(TEST_ITEM, part, 1, rarity, 1, at + after, "Mega")
+				table.insert(ctx.items, uid)
+				CarryService.RegisterMapItem(uid, part)
+				CarryService.Handlers.Pickup(A, uid)
+				check(ItemRegistry.GetCarriedBy(A) == uid, "не в руках")
+				return uid,
+					Loc.Msg(
+						"Hatch.Done",
+						Loc.Name(Items[TEST_ITEM].displayName),
+						NumberFormat.Short(IncomeService.Of(TEST_ITEM, rarity, 1))
+					)
+			end
+			local function told(player: any, text: any): number
+				local n = 0
+				for _, sent in player.Sent do
+					if sent.name == Remotes.Names.Notify and Loc.English(sent.args[1]) == Loc.English(text) then
+						n += 1
+					end
+				end
+				return n
+			end
+			local epic, epicText = closed("Epic", 100)
+			A:ClearSent()
+			tick({ A }, at + 98)
+			tick({ A }, at + 99)
+			check(told(A, epicText) == 0, "сообщение раньше срока")
+			tick({ A }, at + 100)
+			tick({ A }, at + 101)
+			check(told(A, epicText) == 1, "Эпический в руках: сообщений " .. told(A, epicText))
+			InventoryService.Handlers.StoreCarried(A, plotOf(A))
+			settle()
+
+			local common, commonText = closed("Common", 200)
+			tick({ A }, at + 199)
+			tick({ A }, at + 201)
+			check(told(A, commonText) == 0, "сообщение об Обычном")
+			InventoryService.Handlers.StoreCarried(A, plotOf(A))
+			settle()
+
+			-- на полу — молча
+			local dropped, legendText = closed("Legendary", 300)
+			CarryService.Drop(A)
+			tick({ A }, at + 299)
+			tick({ A }, at + 301)
+			check(told(A, legendText) == 0, "сообщение о брошенном")
+			CarryService.Handlers.Pickup(A, dropped)
+			InventoryService.Handlers.StoreCarried(A, plotOf(A))
+			settle()
+
+			-- без хозяина: первый такт после входа молчит
+			local kept, keptText = closed("Epic", 400)
+			InventoryService.Handlers.StoreCarried(A, plotOf(A))
+			local userId = A.UserId
+			leave(A)
+			local again = TestPlayer.new("Тест_A_снова")
+			again.UserId = userId
+			ctx.track(again)
+			check(join(again), "повторный вход не удался")
+			tick({ again }, at + 500)
+			tick({ again }, at + 501)
+			check(told(again, keptText) == 0, "вылупился без хозяина — сообщение")
+			check(
+				ItemRegistry.Get(kept).owner == userId
+					and ItemRegistry.Get(epic).owner == userId
+					and ItemRegistry.Get(common).owner == userId,
+				"монстр пропал"
+			)
+			check(told(B, epicText) == 0 and told(B, legendText) == 0, "сообщение чужому")
+		end)
+		if not ok then
+			error(err, 0)
+		end
 	end
 )
 
@@ -8687,8 +8942,10 @@ test(
 					)
 				)
 				check(pos.LookVector.Z > 0.99, who[2] .. " не лицом к монстру")
+				local body = who[1].Character
+				local stand = Standing.Height(body.PrimaryPart, body.Humanoid)
 				check(
-					math.abs(pos.Position.Y - 1) < 0.3,
+					math.abs(pos.Position.Y - stand) < 0.3,
 					("%s не на полу: %.2f"):format(who[2], pos.Position.Y)
 				)
 			end

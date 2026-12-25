@@ -517,6 +517,8 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		boss = original.boss,
 		rarity = original.rarity, -- редкость и зона поимки едут с особью (D100, D122)
 		zone = original.zone,
+		hatchAt = original.hatchAt, -- украденный закрытым — вылупится в тот же срок у вора (D130)
+		ball = original.ball,
 		from = theft.owner,
 	}
 	-- Шаг 1: журнал до любых изменений профилей (ждёт DataStore).
@@ -719,7 +721,9 @@ local function resolveWaitingOnce(player: any, ids: { string }): { string }
 						nil,
 						nil,
 						record.rarity,
-						record.zone
+						record.zone,
+						record.hatchAt,
+						record.ball
 					)
 				then
 					Log.Warn(

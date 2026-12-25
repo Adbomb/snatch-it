@@ -392,6 +392,8 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 		boss = entry.boss, -- уровень босса-источника (D37, доход — этап 6)
 		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
 		zone = entry.zone, -- зона трассы, где поймано (D122: доход); пусто — родная зона вида
+		hatchAt = entry.hatchAt, -- вылупление (D130); пусто — уже вылупился
+		ball = entry.ball,
 	})
 	if not recorded then
 		Notify.Send(player, "Couldn't save the exhibit — the item stays in your hands", "Stop")
@@ -626,6 +628,24 @@ function MuseumService.Init()
 	end
 end
 
+-- Монстр из записи профиля — в реестр: на место slot с деталью part или (place = "storage") в инвентарь.
+local function restore(uid: string, record: any, owner: number, place: string, slot: number?, part: BasePart?): boolean
+	return (
+		ItemRegistry.Restore(
+			uid,
+			record.id,
+			owner,
+			place,
+			slot,
+			part,
+			record.rarity,
+			record.zone,
+			record.hatchAt,
+			record.ball
+		)
+	)
+end
+
 -- После загрузки профиля: расставить сохранённые экспонаты по витринам.
 function MuseumService.LoadMuseum(player: Player)
 	local plot = PlotService.GetPlotOf(player)
@@ -653,7 +673,7 @@ function MuseumService.LoadMuseum(player: Player)
 		then
 			-- Легендарный на постаменте или остальные на крыше (D110, D112) — в инвентарь, запись не теряется
 			DataService.SetItemPlace(player, uid, "storage")
-			ItemRegistry.Restore(uid, record.id, player.UserId, "storage", nil, nil, record.rarity, record.zone)
+			restore(uid, record, player.UserId, "storage")
 		elseif record.place == "slot" then
 			local slot = record.slot
 			if type(slot) ~= "number" or slot < 1 or (slot > maxSlot and not RoofSlots.Is(slot)) then
@@ -668,16 +688,14 @@ function MuseumService.LoadMuseum(player: Player)
 			else
 				local part =
 					ItemFactory.Create(record.id, record.rarity, if RoofSlots.Is(slot) then "Roof" else "Pedestal")
-				if
-					ItemRegistry.Restore(uid, record.id, player.UserId, "slot", slot, part, record.rarity, record.zone)
-				then
+				if restore(uid, record, player.UserId, "slot", slot, part) then
 					MuseumService.PlaceExhibit(part, plot, slot, record.rot or 0)
 				else
 					part:Destroy()
 				end
 			end
 		else
-			ItemRegistry.Restore(uid, record.id, player.UserId, record.place, nil, nil, record.rarity, record.zone)
+			restore(uid, record, player.UserId, record.place)
 		end
 	end
 	Log.Debug(

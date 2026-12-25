@@ -4,7 +4,12 @@
 -- без Instance: миграция и проверка профиля (схема 3), подсчёты, доход, список «Sell worse ones» (Worse) и нужен ли
 -- монстр музею (Needed). Их вызывают DataService (при каждой загрузке), сервисы музея и интерфейс; проверяют
 -- scripts/lune/check_inventory.luau и check_sell.
--- Ни от чего не зависит: описания предметов (Config/Items) передаются аргументом.
+-- Описания предметов (Config/Items) и время передаются аргументом. Зависит от Shared/HatchRules (срок вылупления, D130).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local HatchRules = require(ReplicatedStorage.Shared.HatchRules)
+local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 
 local Inventory = {}
 
@@ -21,6 +26,8 @@ export type Record = {
 	boss: number?, -- уровень босса-источника (локация происхождения)
 	floor: string?, -- редкость этажа (D74)
 	zone: number?, -- зона трассы 1…число зон, где поймано (D122: доход); пусто — родная зона вида
+	hatchAt: number?, -- время сервера, когда монстр вылупится (D130); пусто — уже вылупился
+	ball: string?, -- вид его Ловибума (Config/Throw.Kinds)
 	from: number?, -- UserId прежнего владельца (украденное, D46)
 }
 
@@ -52,7 +59,8 @@ end
 -- местом уходит в инвентарь;
 -- неизвестный предмет (нет в itemDefs) остаётся в профиле, но с постамента уходит в инвентарь; поворот, не кратный
 -- rotateStep (GameConfig.Museum.RotateStep), сбрасывается в 0. Переименованный предмет (renames: прежний id → новый,
--- Config/ItemRenames, D97) получает новый id, если тот есть в itemDefs, — до всех проверок. Меняет data на месте.
+-- Config/ItemRenames, D97) получает новый id, если тот есть в itemDefs, — до всех проверок. now — время сервера: срок
+-- вылупления не число или дальше Throw.Hatch.Horizon вперёд — ошибка записи, монстр открыт (D130). Меняет data на месте.
 function Inventory.Normalize(
 	data: any,
 	slotCount: number,
@@ -60,7 +68,8 @@ function Inventory.Normalize(
 	rotateStep: number?,
 	renames: { [string]: string }?,
 	isRoof: ((slot: number) -> boolean)?,
-	zones: number? -- число зон трассы (#GameConfig.Zones)
+	zones: number?, -- число зон трассы (#GameConfig.Zones)
+	now: number?
 ): Report
 	local step = rotateStep or 45 -- GameConfig.Museum.RotateStep
 	local report: Report = { moved = {}, fixed = {}, unknown = {}, total = 0, displayed = 0, changed = false }
@@ -133,6 +142,16 @@ function Inventory.Normalize(
 		if zone ~= nil and not (isWhole(zone) and zone >= 1 and zone <= (zones or math.huge)) then
 			record.zone = nil -- нечитаемая зона — родная зона вида (D122)
 			wasFixed = true
+		end
+		if record.hatchAt ~= nil or record.ball ~= nil then
+			local hatchAt = HatchRules.Valid(record.hatchAt)
+			if not hatchAt or hatchAt > (now or math.huge) + Throw.Hatch.Horizon then
+				record.hatchAt, record.ball = nil, nil
+				wasFixed = true
+			elseif record.ball ~= HatchRules.Ball(record.ball) then
+				record.ball = HatchRules.Ball(record.ball)
+				wasFixed = true
+			end
 		end
 		if record.boss == nil and type(itemDefs[record.id].boss) == "number" then
 			record.boss = itemDefs[record.id].boss -- локация происхождения

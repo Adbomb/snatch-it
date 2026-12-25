@@ -2,21 +2,27 @@
 -- руках, в хранилище и у босса предмет дохода не приносит. Атрибуты игрока для интерфейса: Coins и Income (общий
 -- доход в секунду, пересчитывается при каждом изменении витрин); тот же доход — в стандартном списке игроков Roblox
 -- (leaderstats «Income/sec», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
--- MuseumService (IncomeService.Label). Зависит от ItemRegistry, DataService, Shared/ThrowRules, Config/GameConfig,
--- Shared/NumberFormat, Config/MuseumSet (дальность надписи).
+-- MuseumService (IncomeService.Label). Закрытый в Ловибуме (D130, entry.hatchAt впереди) стоит с полной надписью, а доход
+-- приносит с вылупления; Эпический или Легендарный вылупился — хозяину сообщение (тот же такт).
+-- Зависит от ItemRegistry, DataService, Shared/ThrowRules, Shared/HatchRules, Shared/Loc, Config/GameConfig, Config/Items,
+-- Config/Throw, Shared/NumberFormat, Config/MuseumSet (дальность надписи), Util/Notify.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local HatchRules = require(ReplicatedStorage.Shared.HatchRules)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
+local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
+local Notify = require(Server.Util.Notify)
 
 local TICK = 1 -- секунд между начислениями
 local SAVE_EVERY = 60 -- раз в столько секунд начисленное просится в DataStore (на выходе сохраняется всегда)
@@ -55,12 +61,13 @@ function IncomeService.RoofOf(player: any): number
 	return IncomeService.BossOf(throw, biome)
 end
 
--- Общий доход владельца в секунду: сумма по экспонатам на витринах (доход особи, D100).
-function IncomeService.TotalFor(userId: number): number
-	local total = 0
+-- Общий доход владельца в секунду: сумма по экспонатам на витринах (доход особи, D100); закрытые в Ловибуме — 0 (D130).
+-- now — время сервера (тесты).
+function IncomeService.TotalFor(userId: number, now: number?): number
+	local total, at = 0, now or workspace:GetServerTimeNow()
 	for _, uid in ItemRegistry.GetOwnedBy(userId) do
 		local entry = ItemRegistry.Get(uid)
-		if entry and entry.state == "Displayed" then
+		if entry and entry.state == "Displayed" and not HatchRules.Closed(entry.hatchAt, at) then
 			total += IncomeService.Of(entry.itemId, entry.rarity, entry.zone)
 		end
 	end
@@ -135,14 +142,43 @@ local function refreshIncome(player: any)
 	publishIncome(player, IncomeService.TotalFor(player.UserId) + IncomeService.RoofOf(player))
 end
 
--- Один такт начисления для списка игроков. Возвращает начисленное по игрокам (для тестов).
+-- Время прошлого такта игрока: кто вылупился с тех пор (D130). Первый такт — молча: вылупились без него.
+local hatchSeen: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+-- Редкий гость вылупился — сообщение хозяину (Throw.Hatch.Tell): его монстры на местах, в инвентаре и своя ноша.
+-- Без хозяина, у вора и на полу — молча.
+local function tellHatched(player: any, now: number)
+	local last = hatchSeen[player]
+	hatchSeen[player] = now
+	if not last then
+		return
+	end
+	local list = ItemRegistry.GetOwnedBy(player.UserId)
+	local carried = ItemRegistry.GetCarriedBy(player)
+	if carried then
+		table.insert(list, carried)
+	end
+	for _, uid in list do
+		local entry = ItemRegistry.Get(uid)
+		local at = entry and HatchRules.Valid(entry.hatchAt)
+		local own = entry and (entry.state == "Displayed" or entry.state == "Stored" or entry.state == "Carried")
+		if entry and at and own and at > last and at <= now and Throw.Hatch.Tell[ItemRegistry.RarityOf(entry)] then
+			local income = NumberFormat.Short(IncomeService.Of(entry.itemId, entry.rarity, entry.zone))
+			Notify.Send(player, Loc.Msg("Hatch.Done", Loc.Name(Items[entry.itemId].displayName), income), "Go")
+		end
+	end
+end
+
+-- Один такт начисления для списка игроков. Возвращает начисленное по игрокам (для тестов). at — время сервера (тесты).
 local paidListeners: { (player: any, amount: number) -> () } = {}
 local ticks = 0
-local function tick(players: { any }): { [any]: number }
+local function tick(players: { any }, at: number?): { [any]: number }
 	ticks += 1
 	local paid = {}
+	local now = at or workspace:GetServerTimeNow()
 	for _, player in players do
-		local total = IncomeService.TotalFor(player.UserId) + IncomeService.RoofOf(player)
+		tellHatched(player, now)
+		local total = IncomeService.TotalFor(player.UserId, now) + IncomeService.RoofOf(player)
 		publishIncome(player, total)
 		if total > 0 then
 			local coins = DataService.AddCoins(player, total)

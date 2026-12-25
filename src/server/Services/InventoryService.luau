@@ -25,6 +25,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
+local HatchRules = require(ReplicatedStorage.Shared.HatchRules)
 local Inventory = require(ReplicatedStorage.Shared.Inventory)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
@@ -136,6 +137,7 @@ local function rowsOf(player: Player): { any }
 				income = IncomeService.Of(entry.itemId, entry.rarity, entry.zone),
 				slot = entry.slot,
 				zone = entry.zone or ThrowRules.NativeZone(entry.itemId), -- D121: «Zone N» в карточке
+				hatchAt = entry.hatchAt, -- D130: до срока — отдельной карточкой со временем
 				pending = pending or nil,
 			}
 			table.insert(list, row)
@@ -144,7 +146,7 @@ local function rowsOf(player: Player): { any }
 	return list
 end
 
--- Отправляет владельцу весь инвентарь: { uid, itemId, rarity, income, zone, slot?, pending? } (slot — постамент, если
+-- Отправляет владельцу весь инвентарь: { uid, itemId, rarity, income, zone, hatchAt?, slot?, pending? } (slot — постамент, если
 -- выставлен; pending — украденное ещё передаётся по журналу, выставить нельзя) и атрибуты для подсказок и интерфейса: StorageCount
 -- (в инвентаре), MuseumSlots (постаментов в музее), MuseumLevel (уровень музея, D56).
 local syncCount: { [Player]: number } = {} -- сколько раз слали инвентарь (отложенный Sync не повторяет прямой)
@@ -170,6 +172,7 @@ function InventoryService.Sync(player: Player)
 					rarity = rarity,
 					income = IncomeService.Of(record.id, rarity, record.zone),
 					zone = record.zone or ThrowRules.NativeZone(record.id),
+					hatchAt = HatchRules.Valid(record.hatchAt),
 					pending = true,
 				})
 			end
@@ -216,6 +219,8 @@ local function addRecord(player: Player, uid: string, entry: ItemRegistry.Entry)
 		boss = entry.boss, -- уровень босса-источника: локация происхождения (D37, D46)
 		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
 		zone = entry.zone, -- зона трассы, где поймано (D122: доход); пусто — родная зона вида
+		hatchAt = entry.hatchAt, -- вылупление (D130); пусто — уже вылупился
+		ball = entry.ball,
 	})
 end
 
@@ -260,7 +265,18 @@ function InventoryService.TakeBack(player: Player, uid: string, stay: boolean, g
 		return false
 	end
 	if stay then
-		ItemRegistry.Restore(uid, entry.itemId, player.UserId, "storage", nil, nil, entry.rarity, entry.zone)
+		ItemRegistry.Restore(
+			uid,
+			entry.itemId,
+			player.UserId,
+			"storage",
+			nil,
+			nil,
+			entry.rarity,
+			entry.zone,
+			entry.hatchAt,
+			entry.ball
+		)
 	end
 	CarryService.ReleaseToMuseum(player, uid) -- не в руках — ничего не делает
 	if entry.part and not gone then

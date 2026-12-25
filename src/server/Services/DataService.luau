@@ -197,7 +197,8 @@ finishLoad = function(player: Player, profile: any): boolean
 		GameConfig.Museum.RotateStep,
 		ItemRenames,
 		RoofSlots.Is, -- места крыши (D112) есть на любом уровне музея
-		#GameConfig.Zones
+		#GameConfig.Zones,
+		workspace:GetServerTimeNow() -- срок вылупления (D130)
 	)
 	if #report.moved > 0 or #report.unknown > 0 then
 		Log.Warn(

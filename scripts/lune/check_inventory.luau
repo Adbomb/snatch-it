@@ -332,6 +332,43 @@ do
 	)
 end
 
+print("Вылупление в записи (D130):")
+do
+	local NOW = 1.8e9
+	local data = v2Profile({
+		closed = rec(A, "storage", nil, { hatchAt = NOW + 580, ball = "Turbo" }),
+		opened = rec(A, "storage", nil, { hatchAt = NOW - 3600, ball = "Boom" }),
+		edge = rec(A, "storage", nil, { hatchAt = NOW + 86400, ball = "Mega" }),
+		far = rec(A, "storage", nil, { hatchAt = NOW + 86401, ball = "Boom" }),
+		nan = rec(A, "storage", nil, { hatchAt = 0 / 0, ball = "Boom" }),
+		big = rec(A, "storage", nil, { hatchAt = math.huge, ball = "Boom" }),
+		text = rec(A, "storage", nil, { hatchAt = "5", ball = "Boom" }),
+		alone = rec(A, "storage", nil, { ball = "Boom" }),
+		cube = rec(A, "storage", nil, { hatchAt = NOW + 60, ball = "Cube" }),
+		empty = rec(A, "storage", nil, { hatchAt = NOW + 60 }),
+		plain = rec(A, "storage", nil),
+	})
+	local report = Inventory.Normalize(data, SLOTS, Items, nil, nil, nil, ZONES, NOW)
+	local items = data.items
+	check(
+		items.closed.hatchAt == NOW + 580 and items.closed.ball == "Turbo" and items.opened.hatchAt == NOW - 3600,
+		"срок и Ловибум остаются в записи"
+	)
+	check(items.edge.hatchAt == NOW + 86400, "ровно сутки вперёд — ещё годится")
+	local gone = true
+	for _, name in { "far", "nan", "big", "text", "alone", "plain" } do
+		gone = gone and items[name].hatchAt == nil and items[name].ball == nil
+	end
+	check(gone, "больше суток, NaN, бесконечность, строка, один Ловибум — убираются оба поля")
+	check(items.cube.ball == "Boom" and items.empty.ball == "Boom", "незнакомый Ловибум — Бум")
+	check(#report.fixed == 7, "исправлены 7 записей: " .. #report.fixed)
+	check(
+		not Inventory.Normalize(data, SLOTS, Items, nil, nil, nil, ZONES, NOW).changed,
+		"повторная загрузка срок не трогает"
+	)
+	check(data.schema == Inventory.Schema, "схема профиля прежняя")
+end
+
 print("Когда можно менять экспонаты и красть (D46):")
 do
 	local cfg = GameConfig.Time

@@ -2,7 +2,9 @@
 -- Единственное место, где меняется состояние; недопустимый переход = отказ + warn.
 -- Редкость особи (D100): своя у каждого экземпляра (entry.rarity, Config/Rarities; пусто — редкость вида из
 -- Config/Items); на видимом предмете — атрибут Rarity (подписи, свечение, клиент читают его).
--- Зависит от HttpService, Config/GameConfig (число зон), Config/Items, Config/Rarities, Util/Log.
+-- Вылупление (D130): до entry.hatchAt монстр сидит в закрытом Ловибуме entry.ball; на видимом предмете — атрибуты HatchAt
+-- и HatchBall. Состояния в графе для этого нет: срок идёт везде — в руках, на полу, на месте, в инвентаре, у вора.
+-- Зависит от HttpService, Config/GameConfig (число зон), Config/Items, Config/Rarities, Shared/HatchRules, Util/Log.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +12,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local HatchRules = require(ReplicatedStorage.Shared.HatchRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Log = require(ServerScriptService.Server.Util.Log)
@@ -36,6 +39,10 @@ export type Entry = {
 	-- зона трассы 1…число зон, где поймано (D122: доход = таблица зоны × редкость); задаётся при создании награды
 	-- выстрела и живёт вместе с записью, как rarity; nil — родная зона вида
 	zone: number?,
+	-- вылупление (D130): время сервера, когда монстр вылупится, и вид его Ловибума; считаются один раз, при выстреле, и
+	-- живут вместе с записью; nil — уже вылупился
+	hatchAt: number?,
+	ball: string?,
 }
 
 -- Своя редкость из лестницы D101 (Common…Legendary) или nil.
@@ -50,6 +57,18 @@ local function validZone(zone: any): number?
 			and zone <= #GameConfig.Zones
 		then zone
 		else nil
+end
+
+-- Срок вылупления и вид Ловибума — в запись; нечитаемый срок — монстр открыт.
+local function setHatch(entry: Entry, hatchAt: any, ball: any)
+	entry.hatchAt = HatchRules.Valid(hatchAt)
+	entry.ball = if entry.hatchAt then HatchRules.Ball(ball) else nil
+end
+
+-- Они же — на видимый предмет: по ним клиент прячет монстра в Ловибум (HatchController, CreatureController).
+local function showHatch(entry: Entry, part: BasePart)
+	part:SetAttribute("HatchBall", entry.ball)
+	part:SetAttribute("HatchAt", entry.hatchAt)
 end
 
 type Listener = (uid: string, fromState: State, toState: State?, entry: Entry) -> ()
@@ -157,20 +176,24 @@ function ItemRegistry.CreateOnMap(itemId: string, part: BasePart): string
 end
 
 -- Награда броска (D75): новый экземпляр существа биома biome с уже разыгранной редкостью особи (D100) и зоной
--- трассы, где поймано (D122). Состояние OnMap — дальше обычный переход в руки (OnMap → Carried, граф §1 не меняется). uid
+-- трассы, где поймано (D122); hatchAt и ball — срок вылупления и его Ловибум (D130). Состояние OnMap — дальше обычный переход в руки (OnMap → Carried, граф §1 не меняется). uid
 -- выдаётся здесь.
 function ItemRegistry.CreateReward(
 	itemId: string,
 	part: BasePart,
 	biome: number,
 	rarity: string?,
-	zone: number?
+	zone: number?,
+	hatchAt: number?,
+	ball: string?
 ): string
 	local uid = ItemRegistry.CreateOnMap(itemId, part)
 	local entry = entries[uid]
 	entry.boss = biome
 	entry.zone = validZone(zone)
 	entry.rarity = validRarity(rarity)
+	setHatch(entry, hatchAt, ball)
+	showHatch(entry, part)
 	part:SetAttribute("CaughtZone", entry.zone)
 	part:SetAttribute("Rarity", ItemRegistry.RarityOf(entry))
 	return uid
@@ -207,7 +230,9 @@ function ItemRegistry.Restore(
 	slot: number?,
 	part: BasePart?,
 	rarity: string?,
-	zone: number?
+	zone: number?,
+	hatchAt: number?,
+	ball: string?
 ): (boolean, string?)
 	if entries[uid] then
 		return refuse(uid, entries[uid].state, "Restore", "uid уже есть на сервере")
@@ -232,8 +257,10 @@ function ItemRegistry.Restore(
 	end
 	entry.rarity = validRarity(rarity)
 	entry.zone = validZone(zone)
+	setHatch(entry, hatchAt, ball)
 	entries[uid] = entry
 	if part then
+		showHatch(entry, part)
 		part:SetAttribute("ItemUid", uid)
 		part:SetAttribute("Rarity", ItemRegistry.RarityOf(entry))
 		part:SetAttribute("CaughtZone", entry.zone)
@@ -384,6 +411,7 @@ function ItemRegistry.Transition(uid: string, toState: State, args: { [string]: 
 
 	entry.state = toState
 	if entry.part then
+		showHatch(entry, entry.part)
 		entry.part:SetAttribute("Rarity", ItemRegistry.RarityOf(entry)) -- подписи и клиент читают с предмета (D100)
 	end
 	if entry.part and entry.zone then
@@ -476,6 +504,7 @@ function ItemRegistry.ReplaceSlot(
 	new.slot = slot
 	new.part = part
 	part:SetAttribute("ItemUid", newUid)
+	showHatch(new, part)
 	part:SetAttribute("Rarity", ItemRegistry.RarityOf(new)) -- как в Transition: по ним доход на табличке (D100, D122)
 	part:SetAttribute("CaughtZone", new.zone)
 	Log.Debug("ItemRegistry", ("постамент %d: %s → %s"):format(slot, oldUid, newUid))

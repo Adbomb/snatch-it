@@ -45,6 +45,8 @@
 -- ThrowService.People — подмена списка игроков, рядом с которыми «To Cannon» не ставит (тесты: тестовых нет в Players).
 -- ThrowService.ForceItem — только Studio (записи D79): существо следующего броска (случайные числа тратятся как обычно).
 -- ThrowService.ForceRarity — только Studio: редкость особи следующего броска (D100, записи и проверки).
+-- ThrowService.HatchScale — множитель срока вылупления (D130), обычно 1; меняется только в Studio (тесты, записи, команда
+-- ThrowHatch): 0 — монстр сразу открыт.
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
@@ -66,6 +68,7 @@ local Rarities = require(Shared.Config.Rarities)
 local Throw = require(Shared.Config.Throw)
 local GameTime = require(Shared.GameTime)
 local GuideRules = require(Shared.GuideRules)
+local HatchRules = require(Shared.HatchRules)
 local Loc = require(Shared.Loc)
 local NumberFormat = require(Shared.NumberFormat)
 local Remotes = require(Shared.Remotes)
@@ -105,6 +108,7 @@ ThrowService.ForceItem = nil :: string?
 -- Посадка в пушку («Board»), выход без выстрела («Left») и выстрел («Shot») — для обучения (задаёт GuideService, D104, D119).
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
 ThrowService.ForceRarity = nil :: string?
+ThrowService.HatchScale = 1
 ThrowService.ForceWind = nil :: number?
 ThrowService.ForceLand = nil :: number?
 
@@ -917,7 +921,10 @@ local function resolve(session: Session, position: number)
 		part.Anchored = true
 		part.CFrame = if root then root.CFrame * CFrame.new(0, 0, -3) else CFrame.new(MapLayout.ThrowSpot)
 		part.Parent = itemsFolder or workspace
-		local created = ItemRegistry.CreateReward(itemId, part, biome, rarity, zone)
+		-- вылупление (D130): срок — от цены, раз и навсегда; на шагах обучения 1–3 монстр сразу открыт
+		local scale = if game:GetService("RunService"):IsStudio() then ThrowService.HatchScale else 1
+		local hatchAt = if learning or scale <= 0 then nil else now() + HatchRules.Seconds(price) * scale
+		local created = ItemRegistry.CreateReward(itemId, part, biome, rarity, zone, hatchAt, kind)
 		if not ItemRegistry.Transition(created, "Carried", { carrier = player }) then
 			-- откат записи профиля: Ловибум, рекорд, босс и его счётчик возвращаются как были
 			ItemRegistry.Discard(created, "бросок: капсулу не удалось выдать")

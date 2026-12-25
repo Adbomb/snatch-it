@@ -20,7 +20,7 @@
 -- лица — Shared/MonsterSize.Face) и рост; масштаб — в атрибуте RigScale корня (клиент умножает на него сдвиги клипов).
 -- Копия для превью и сцены поимки — CreatePreview: то же лицо и золото в размере модели.
 -- Тексты со вставками — Loc.Msg (D105).
--- Зависит от Loc, AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/CreatureRigs, Config/Rarities,
+-- Зависит от Loc, ItemLabel, AssetService, Config/Items, Config/GameConfig, Config/ItemModels, Config/CreatureRigs, Config/Rarities,
 -- Config/UITokens, Shared/MonsterSize, Shared/NumberFormat, Shared/ThrowRules, Server/Looks.
 
 local AssetService = game:GetService("AssetService")
@@ -30,6 +30,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local CreatureRigs = require(ReplicatedStorage.Shared.Config.CreatureRigs)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local ItemModels = require(ReplicatedStorage.Shared.Config.ItemModels)
+local ItemLabel = require(ReplicatedStorage.Shared.ItemLabel)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
@@ -166,50 +167,11 @@ function ItemFactory.HasModel(itemId: string): boolean
 	return templates[itemId] ~= nil
 end
 
--- Строка подписи: размер текста в пределах limits (мин., макс.), белая обводка цвета Ink.
-local function labelText(name: string, size: UDim2, position: UDim2, limits: Vector2, parent: Instance): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.Size = size
-	label.Position = position
-	label.BackgroundTransparency = 1
-	label.TextScaled = true
-	label.FontFace = UITokens.BodyFont()
-	label.Parent = parent
-	local constraint = Instance.new("UITextSizeConstraint")
-	constraint.MinTextSize = limits.X
-	constraint.MaxTextSize = limits.Y
-	constraint.Parent = label
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = UITokens.Colors.Ink
-	stroke.Thickness = UITokens.Stroke.Text
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-	stroke.Parent = label
-	return label
-end
-
--- Подпись над предметом: название (Name) и «Редкость · +доход/сек» (Info). Атрибуты BaseWidth, BaseHeight и BaseLift —
--- исходные размер и подъём: от них клиент считает масштаб под экран и подъём над соседними подписями.
+-- Подпись над предметом (Shared/ItemLabel): название (Name) и «Редкость · +доход/сек» (Info).
 local function addLabel(part: BasePart, def: Items.ItemDef)
 	local cfg = UITokens.ItemLabel
-	local width = math.clamp((utf8.len(def.displayName) or 0) * cfg.CharWidth + cfg.Padding, cfg.MinWidth, cfg.MaxWidth)
-	local lift = part.Size.Y / 2 + cfg.Gap
-	local billboard = Instance.new("BillboardGui")
-	billboard.Name = "Label"
-	billboard.Size = UDim2.fromOffset(width, cfg.Height)
-	billboard.StudsOffset = Vector3.new(0, lift, 0)
-	billboard.MaxDistance = cfg.MaxDistance
-	billboard:SetAttribute("BaseWidth", width)
-	billboard:SetAttribute("BaseHeight", cfg.Height)
-	billboard:SetAttribute("BaseLift", lift)
+	local billboard, name, info = ItemLabel.New(def.displayName, part.Size.Y / 2 + cfg.Gap)
 	billboard.Parent = part
-
-	local name = labelText("Name", UDim2.fromScale(1, cfg.NameShare), UDim2.new(), cfg.NameTextSize, billboard)
-	name.Text = def.displayName
-	local share = cfg.NameShare
-	local infoSize, infoPosition = UDim2.fromScale(1, 1 - share), UDim2.fromScale(0, share)
-	local info = labelText("Info", infoSize, infoPosition, cfg.InfoTextSize, billboard)
-	info.TextColor3 = UITokens.Colors.TextOnColor
 	info.RichText = true
 
 	-- Цвет и строка «Редкость · +доход/сек» особи: редкость — атрибут Rarity (пусто — вида), доход — средний её

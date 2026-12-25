@@ -30,6 +30,17 @@ local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 
 local DevTools = {}
 
+-- D130: атрибуты HatchAfter (с) и HatchBall папки DevTools — монстры команд Exhibit, Keep и прочих закрыты на столько
+-- секунд в этом Ловибуме; без них — открыты.
+local function devHatch(): (number?, string?)
+	local folder = ServerStorage:FindFirstChild("DevTools")
+	local after = folder and folder:GetAttribute("HatchAfter")
+	if type(after) ~= "number" then
+		return nil, nil
+	end
+	return workspace:GetServerTimeNow() + after, (folder :: any):GetAttribute("HatchBall") or "Boom"
+end
+
 local function bind(folder: Folder, name: string, handler: (Player, ...any) -> any)
 	local fn = Instance.new("BindableFunction")
 	fn.Name = name
@@ -376,7 +387,7 @@ function DevTools.Init()
 				part.CFrame = root.CFrame * CFrame.new(0, 0, -2)
 				part.Parent = items
 				local uid = if rarity
-					then ItemRegistry.CreateReward(itemId, part, 1, rarity, 1)
+					then ItemRegistry.CreateReward(itemId, part, 1, rarity, 1, devHatch())
 					else ItemRegistry.CreateOnMap(itemId, part)
 				CarryService.RegisterMapItem(uid, part)
 				if rarity then
@@ -438,7 +449,7 @@ function DevTools.Init()
 				end
 				local part = ItemFactory.Create(itemId, rarity)
 				part.Parent = workspace
-				local uid = ItemRegistry.CreateReward(itemId, part, 1, rarity, 1)
+				local uid = ItemRegistry.CreateReward(itemId, part, 1, rarity, 1, devHatch())
 				CarryService.RegisterMapItem(uid, part)
 				if not ItemRegistry.Transition(uid, "Carried", { carrier = target }) then
 					return "реестр отказал"
@@ -507,6 +518,15 @@ function DevTools.Init()
 					then { period = period, phase = math.clamp(phase, 0, 1) }
 					else nil
 				return if ThrowService.Scale then "ок" else "выкл"
+			elseif command == "ThrowHatch" then
+				-- D130 (только Studio): «ThrowHatch <множитель> | off» — срок вылупления следующих выстрелов × множитель
+				-- (ThrowService.HatchScale): 0 — монстр сразу открыт, off — как в игре
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local ThrowService = require(ServerScriptService.Server.Services.ThrowService)
+				ThrowService.HatchScale = math.max(0, tonumber(words[2]) or 1)
+				return "срок × " .. ThrowService.HatchScale
 			elseif command == "ThrowLand" then
 				-- D80 п. 3 (только Studio): «ThrowLand <x> | off» — Ловибум следующего броска ложится в x поперёк трассы
 				-- (±24 — у стены каньона; клиент держит его в пределах каньона): проверка камеры вида сбоку у стены
@@ -912,7 +932,7 @@ function DevTools.Inventory(words: { string }): string
 		end
 		local part = ItemFactory.Create(itemId, rarity)
 		part.Parent = workspace
-		local uid = ItemRegistry.CreateReward(itemId, part, 1, rarity, 1)
+		local uid = ItemRegistry.CreateReward(itemId, part, 1, rarity, 1, devHatch())
 		CarryService.RegisterMapItem(uid, part)
 		ItemRegistry.Transition(uid, "Carried", { carrier = player })
 		CarryService.AttachCarried(player, uid)
