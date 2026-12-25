@@ -87,8 +87,9 @@ local function blocks(view: View, cf: CFrame, half: Vector3): boolean
 end
 
 -- cf и half — коробка монстра. В плане игрок внутри неё (с запасом pad — толщиной отрезка камеры), а её середина впереди
--- по взгляду look не меньше чем на четверть длины. Зашёл глубже — монстр уже вокруг камеры: гаснет, как прежде. Выше или
--- ниже больше чем на рост монстра — это другой этаж.
+-- по взгляду look не меньше чем на четверть размера коробки вдоль взгляда (D127 п. 8: сбоку это ширина, а не длина), но
+-- не больше четверти длины. Зашёл глубже — монстр уже вокруг камеры: гаснет, как прежде. Выше или ниже больше чем на
+-- рост монстра — это другой этаж.
 function RoofCamera.Facing(cf: CFrame, half: Vector3, at: Vector3, look: Vector3, pad: number): boolean
 	local own = cf:PointToObjectSpace(at)
 	if math.abs(own.X) > half.X + pad or math.abs(own.Z) > half.Z + pad or math.abs(own.Y) > half.Y * 2 then
@@ -97,7 +98,9 @@ function RoofCamera.Facing(cf: CFrame, half: Vector3, at: Vector3, look: Vector3
 	local flat = math.sqrt(look.X * look.X + look.Z * look.Z)
 	local center = cf.Position
 	local ahead = (center.X - at.X) * look.X + (center.Z - at.Z) * look.Z
-	return flat > 1e-3 and ahead >= flat * math.max(half.X, half.Z) / 2
+	local side = cf:VectorToObjectSpace(look)
+	local along = math.abs(side.X) * half.X + math.abs(side.Z) * half.Z -- полразмера коробки вдоль взгляда
+	return flat > 1e-3 and ahead >= math.min(flat * math.max(half.X, half.Z), along) / 2
 end
 
 function RoofCamera.Radius(size: Vector3): number
