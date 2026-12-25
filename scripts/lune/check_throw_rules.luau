@@ -290,6 +290,13 @@ check(
 		and ThrowRules.Luck(1, 4, NAN) == 3,
 	"лишние метры: 3 × (1 + 0.5 × лишние / 100), лишних не больше 200"
 )
+check(
+	ThrowRules.Luck(0, nil, nil, true) == 2
+		and near(ThrowRules.Luck(0.5, 2, 0, true), 2 * ThrowRules.Luck(0.5, 2), 1e-12)
+		and near(ThrowRules.Luck(1, 4, 200, true), 12, 1e-12)
+		and ThrowRules.Luck(1, 4, 0, false) == 3,
+	"лунная ночь (D126): удача вдвое больше"
+)
 
 print("· шкала точности")
 local P = Throw.Scale.Period

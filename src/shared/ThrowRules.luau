@@ -6,7 +6,7 @@
 --               цена Ловибумов);
 --   шкала     — ScalePosition (где маркер в момент t), Quality (качество нажатия 0…1 — звук и надпись PERFECT),
 --               PressTime (момент нажатия с учётом задержки и защитой от подделки);
---   розыгрыш  — Luck (удача по глубине, ступени и лишним метрам), CreatureWeights / RollCreature / Better (редкость
+--   розыгрыш  — Luck (удача по глубине, ступени, лишним метрам и луне), CreatureWeights / RollCreature / Better (редкость
 --               существа биома, D37 + удача; у Меги — лучшая из двух), BossChance / BossStep (шанс босса и счётчик),
 --               Pool / RollItem (вид), Chance и OneIn («1 из N»);
 --   награда   — ZoneIncome, RarityIncome, ItemIncome, NativeZone, BossIncome (D122: доход = таблица[зона] × редкость,
@@ -244,12 +244,14 @@ function ThrowRules.Shot(strength: number, position: number, kind: string, wind:
 end
 
 -- Удача броска: по глубине в зоне приземления (×1 у начала зоны … ×(1 + Depth) у конца) × StageLuck[ступень] (D76;
--- без ступени — I) × за лишние метры extra дальше конца карты (D121: + ExtraLuck за каждую сотню).
-function ThrowRules.Luck(depth: number, stage: number?, extra: number?): number
+-- без ступени — I) × за лишние метры extra дальше конца карты (D121: + ExtraLuck за каждую сотню) × Luck.Moon в лунную
+-- ночь (moon, D126 п. 11; решает сервер в момент нажатия).
+function ThrowRules.Luck(depth: number, stage: number?, extra: number?, moon: boolean?): number
 	local f = if number(depth) then math.clamp(depth, 0, 1) else 0
 	local k = if number(stage) then Throw.StageLuck[math.floor(stage :: number)] else nil
 	local far = if number(extra) then math.clamp(extra :: number, 0, Throw.Distance.ExtraMax) else 0
-	return (1 + Throw.Luck.Depth * f) * (k or 1) * (1 + Throw.Distance.ExtraLuck * far / Throw.Distance.Zone)
+	local night = if moon then Throw.Luck.Moon else 1
+	return (1 + Throw.Luck.Depth * f) * (k or 1) * (1 + Throw.Distance.ExtraLuck * far / Throw.Distance.Zone) * night
 end
 
 -- Сколько раз вид Ловибума разыгрывает редкость (остаётся лучшая): Мега — 2, остальные — 1.

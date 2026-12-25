@@ -357,8 +357,8 @@ GameConfig.Gym = {
 
 -- Игровое время (D37): одно на всех серверах — фазу считает Shared/GameTime от общего времени.
 GameConfig.Time = {
-	DayLength = 300, -- секунд дня
-	NightLength = 30, -- обычная ночь
+	DayLength = 270, -- секунд дня
+	NightLength = 60, -- обычная ночь: лунная, удача × Throw.Luck.Moon (D126 п. 11)
 	DoomNightLength = 90, -- Судная ночь (каждая DoomEvery-я)
 	PreparationLength = 120, -- подготовка к Судной ночи: последние секунды DoomEvery-го дня (день не удлиняется)
 	DoomEvery = 10,

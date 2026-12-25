@@ -258,7 +258,7 @@ local function apply(s: Scene)
 	local before = s.look
 	s.look = look
 	if look.sky ~= before.sky then
-		RaidSky.Hold("Practice", look.sky)
+		RaidSky.Hold("Practice", if look.sky then 1 else 0)
 	end
 	if look.guard ~= before.guard then
 		MenuHud.Override("Defense", if look.guard then PracticeController.Press else nil)

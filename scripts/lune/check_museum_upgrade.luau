@@ -194,7 +194,7 @@ do
 	)
 	check(
 		time.PreparationLength + time.DoomNightLength + time.DeliveryGrace == 220,
-		"запрет длится 120 + 90 + 10 = 220 с из 3360 с круга"
+		("запрет длится 120 + 90 + 10 = 220 с из %d с круга"):format(length)
 	)
 	local eps = 1e-3
 	check(
@@ -217,7 +217,7 @@ do
 		local nightStart = base + (day - 1) * (time.DayLength + time.NightLength) + time.DayLength
 		nights = nights and GameTime.At(nightStart + 1).phase == "Night" and GameTime.UpgradeLock(nightStart + 1) == nil
 	end
-	check(nights, "в девять обычных ночей покупать можно")
+	check(nights, "в обычные ночи покупать можно")
 	local a = GameTime.UpgradeLock(prepStart + 1)
 	local b = GameTime.UpgradeLock(doomStart + 1)
 	local c = GameTime.UpgradeLock(doomEnd + 1)

@@ -367,8 +367,12 @@ do
 		)
 	end
 	check(
-		cfg.DeliveryGrace == 10 and cfg.PreparationLength == 120 and cfg.DoomNightLength == 90,
-		"числа D37: 120 / 90 / 10"
+		cfg.DeliveryGrace == 10
+			and cfg.PreparationLength == 120
+			and cfg.DoomNightLength == 90
+			and cfg.DayLength == 270
+			and cfg.NightLength == 60,
+		"числа D37: 120 / 90 / 10; день 270, ночь 60 (D126)"
 	)
 end
 

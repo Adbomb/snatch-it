@@ -185,16 +185,17 @@ UITokens.Announce = {
 	Out = 0.3,
 	Queue = 3, -- больше в очереди не держим: лишние объявления пропускаются
 	Margin = 8, -- px до краёв экрана, если строка шире
-	-- «Raid Night in 2 minutes! …» и «Raid Night! …» (D119): крупнее и цвета лунной ночи
+	-- «Raid Night in 2 minutes! …», «Raid Night! …» (D119) и «Moon Night! …» (D126): крупнее и цвета лунной ночи
 	Raid = { Size = Vector2.new(760, 56), TextMax = 30, Gradient = gradient("8E6BFF", "3A2A9C") },
 }
 
--- Небо в Судную ночь (D119, Client/World/RaidSky): темно и сине, но всё видно.
+-- Небо в Судную ночь (D119, Client/World/RaidSky): темно и сине, но всё видно. Лунная ночь (D126) — то же вполсилы.
 UITokens.RaidSky = {
 	Tint = Color3.fromHex("8FA8FF"),
 	Brightness = -0.04,
 	Contrast = 0.04,
 	Saturation = -0.05,
+	Moon = 0.5, -- доля синевы в лунную ночь
 	Fade = 2, -- секунд: синеет и светлеет плавно
 }
 

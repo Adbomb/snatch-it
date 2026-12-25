@@ -3546,22 +3546,24 @@ test(
 
 test("Время: фазы на границах круга", function()
 	local length = GameTime.CycleLength()
-	check(length == 3360, "длина круга " .. length)
+	local days = GameConfig.Time.DoomEvery
+	local last = (days - 1) * 330 -- начало последнего дня: день 270 + ночь 60 (D126)
+	check(length == last + 360, "длина круга " .. length)
 	local base = GameConfig.Time.Epoch + 123 * length -- любой круг: расписание одинаково
 	local cases = {
 		{ 0, "Day", 1 },
-		{ 299.9, "Day", 1 },
-		{ 300, "Night", 1 },
+		{ 269.9, "Day", 1 },
+		{ 270, "Night", 1 },
 		{ 329.9, "Night", 1 },
 		{ 330, "Day", 2 },
-		{ 2969.9, "Night", 9 },
-		{ 2970, "Day", 10 },
-		{ 3149.9, "Day", 10 },
-		{ 3150, "Preparation", 10 },
-		{ 3269.9, "Preparation", 10 },
-		{ 3270, "DoomNight", 10 },
-		{ 3359.9, "DoomNight", 10 },
-		{ 3360, "Day", 1 },
+		{ last - 0.1, "Night", days - 1 },
+		{ last, "Day", days },
+		{ last + 149.9, "Day", days },
+		{ last + 150, "Preparation", days },
+		{ last + 269.9, "Preparation", days },
+		{ last + 270, "DoomNight", days },
+		{ last + 359.9, "DoomNight", days },
+		{ last + 360, "Day", 1 },
 	}
 	for _, case in cases do
 		local state = GameTime.At(base + case[1])
@@ -3576,7 +3578,7 @@ test("Время: фазы на границах круга", function()
 			)
 		)
 	end
-	check(GameTime.At(base + 3360).cycle == 124, "новый круг не начался")
+	check(GameTime.At(base + length).cycle == 124, "новый круг не начался")
 end)
 
 test(
@@ -3585,7 +3587,7 @@ test(
 		local base = GameConfig.Time.Epoch + 77 * GameTime.CycleLength()
 		local order, lengths = {}, {}
 		local last: string? = nil
-		for i = 0, 33599 do
+		for i = 0, GameTime.CycleLength() * 10 - 1 do
 			local state = GameTime.At(base + i / 10)
 			local key = state.phase .. state.day
 			if key ~= last then
@@ -3595,7 +3597,7 @@ test(
 			end
 		end
 		local expected = {}
-		for _ = 1, 9 do
+		for _ = 1, GameConfig.Time.DoomEvery - 1 do
 			table.insert(expected, "Day")
 			table.insert(expected, "Night")
 		end
@@ -3606,9 +3608,9 @@ test(
 			table.concat(order, ",") == table.concat(expected, ","),
 			"порядок фаз: " .. table.concat(order, ",")
 		)
-		local want = { Day = 300, Night = 30, Preparation = 120, DoomNight = 90 }
+		local want = { Day = 270, Night = 60, Preparation = 120, DoomNight = 90 }
 		for i, phase in order do
-			local need = if phase == "Day" and i == #order - 2 then 180 else want[phase]
+			local need = if phase == "Day" and i == #order - 2 then 150 else want[phase]
 			check(math.abs(lengths[i] - need) < 1e-6, ("%s №%d длится %s"):format(phase, i, lengths[i]))
 		end
 	end
@@ -7647,7 +7649,7 @@ test(
 )
 
 test(
-	"D124 обычная ночь: пушка сажает и стреляет, начатый заряд цел, барьера нет, из каньона не выносит, ношу не отнимает; в Судную — трасса закрыта, заряд снят",
+	"D124, D126 лунная (обычная) ночь: пушка сажает и стреляет, удача ×2 — по нажатию, начатый заряд цел, барьера нет, из каньона не выносит, ношу не отнимает; в Судную — трасса закрыта, заряд снят",
 	function(A)
 		ensureDay()
 		local ok, err = pcall(function()
@@ -7669,6 +7671,11 @@ test(
 			local result = throwOnce(A, "Boom", true)
 			local uid = ItemRegistry.GetCarriedBy(A)
 			check(uid ~= nil and uid == result.uid, "ночной выстрел не дал монстра")
+			check(
+				math.abs(result.luck - 2 * ThrowRules.Luck(result.depth, result.stage)) < 1e-9
+					and math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", result.rarity, 1)) < 1e-9,
+				("лунная ночь: удача ×%.2f — не вдвое больше"):format(result.luck)
+			)
 			ThrowService.Shown(A)
 			-- в каньоне с монстром в руках: наступление обычной ночи ничего не меняет
 			local root = A.Character.PrimaryPart :: BasePart
@@ -7698,6 +7705,19 @@ test(
 				ThrowService.Throwing(A) and ThrowService.InCannon(A),
 				"обычная ночь сняла заряд"
 			)
+			-- шкала пошла днём, а нажал ночью: удача — по фазе нажатия
+			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
+			result = lastSent(A, Remotes.Names.ThrowResult)
+			check(
+				math.abs(result.luck - 2 * ThrowRules.Luck(result.depth, result.stage)) < 1e-9,
+				"заряд с дня, нажатие ночью: удача не лунная"
+			)
+			ThrowService.Handlers.Land(A)
+			ThrowService.Shown(A)
+			ThrowService.SellCarried(A)
+			ensureDay()
+			onPad(A)
+			check(ThrowService.Start(A, "Boom"), "второй заряд не начался")
 			A:ClearSent()
 			doomNight()
 			task.wait(0.3)

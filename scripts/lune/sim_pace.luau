@@ -2,8 +2,9 @@
 -- Модель темпа первого выпуска (D122, docs/LOGIC_PLAN.md 3и): сколько минут новичок идёт до зоны 12. Правила — как в
 -- игре (ThrowRules, CatchRules, MuseumRules, Progression), поведение — по плану: выстрел раз в 24 с; половину времени
 -- стреляет, половину качается, 10 % простоя; ошибка нажатия σ 0.09 от верха шкалы, 8 % нажатий наугад; Турбо и Мега —
--- по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из гантели и музея; в каждую Судную
--- ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог — медиана 60 прогонов.
+-- по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из гантели и музея; в лунную ночь
+-- удача ×2 (D126); в каждую Судную ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог —
+-- медиана 60 прогонов.
 -- Запуск: lune run scripts/lune/sim_pace.luau [прогонов]. Код 1 — темп разошёлся с целью больше чем на треть.
 
 local process = require("@lune/process")
@@ -38,6 +39,7 @@ local function run(): any
 	local t, nextShot = 0, 0
 	local cycle = GameTime.CycleLength()
 	local nextDoom = cycle * math.random() -- новичок входит в случайное время круга
+	local from = GameTime.NextDoomAt(0) - nextDoom -- то же время по часам игры
 	local cap = Progression.MuseumPower.cap
 	while t < LIMIT do
 		local income, bonus = boss, 0
@@ -84,7 +86,7 @@ local function run(): any
 				out.zone[z] = out.zone[z] or minute
 			end
 			local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
-			local luck = ThrowRules.Luck(depth, stage, extra)
+			local luck = ThrowRules.Luck(depth, stage, extra, GameTime.At(from + t).phase == "Night")
 			local rarity = ThrowRules.RollCreature(biome, luck, stage, math.random(), plain)
 			if ThrowRules.Rolls(kind) == 2 then
 				rarity = ThrowRules.Better(rarity, ThrowRules.RollCreature(biome, luck, stage, math.random(), plain))
