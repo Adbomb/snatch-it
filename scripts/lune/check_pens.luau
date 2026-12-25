@@ -199,13 +199,13 @@ local steal, show = GameConfig.Theft.Distance, GameConfig.Museum.DisplayDistance
 for _, want in
 	{
 		-- место, вид, редкость, «Украсть», «Заменить»
-		{ 2, SMALL, "Common", 12, 16 },
-		{ 2, SMALL, "Rare", 14.25, 20.5 },
-		{ 2, "Z1Glowpuff", "Rare", 14.25, 13.75 },
-		{ 2, SMALL, "Epic", 21, 20.5 },
-		{ 1, SMALL, "Common", 25.5, 19 },
-		{ 1, SMALL, "Rare", 25.5, 25 },
-		{ 1, "Z1Glowpuff", "Rare", 25.5, 25 },
+		{ 2, SMALL, "Common", 12, 18 },
+		{ 2, SMALL, "Rare", 14.25, 22.5 },
+		{ 2, "Z1Glowpuff", "Rare", 14.25, 15.75 },
+		{ 2, SMALL, "Epic", 21, 22.5 },
+		{ 1, SMALL, "Common", 25.5, 21 },
+		{ 1, SMALL, "Rare", 25.5, 27 },
+		{ 1, "Z1Glowpuff", "Rare", 25.5, 27 },
 	}
 do
 	local form = PenRules.Form(L.Places[want[1]], want[2], want[3])
@@ -222,7 +222,7 @@ do
 end
 local empty = PenRules.Form(L.Places[2])
 check(not empty.pen and empty.size == Vector3.new(15, 2, 15), "пустое место — не тумба 15 × 2")
-check(show + empty.reach == 11.5, "«Выставить» у пустого места — " .. show + empty.reach)
+check(show + empty.reach == 13.5, "«Выставить» у пустого места — " .. show + empty.reach)
 
 print("Кого выводить при смене формы:")
 local FORMS = {

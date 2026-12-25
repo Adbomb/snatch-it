@@ -194,6 +194,16 @@ check(
 	GameConfig.Theft.Distance + (L.Central.Width - L.ReachBase) / 2 == 25.5,
 	"«Украсть» у главного не 25.5"
 )
+-- «Display» видна тому, кто встал перед табличкой пустого места, и высокому аватару: корень у него до 5.2 над полом, до
+-- таблички — 1.5 (честный прогон 2026-12-25).
+for rarity, want in { Common = 13.5, Rare = 15.75, Epic = 22.5 } do
+	local size, plaque = L.Pedestal[rarity], (L.LecternBy[rarity] or L.Lectern).Size
+	local reach = GameConfig.Museum.DisplayDistance + (size[1] - L.ReachBase) / 2
+	local away = size[1] / 2 + L.Lectern.Offset + plaque.Y / 2 * math.sin(math.rad(L.Lectern.Tilt)) + 1.5
+	local far = math.sqrt(away ^ 2 + (5.2 - size[2] / 2) ^ 2)
+	check(math.abs(reach - want) < EPS, ("«Display» %s: %g вместо %g"):format(rarity, reach, want))
+	check(far <= reach, ("«Display» %s не видна перед табличкой: %.1f дальше %g"):format(rarity, far, reach))
+end
 check(GameConfig.Theft.Distance + L.RoofAccess.Spot.Reach == 48, "«Украсть» на крыше не 48")
 -- Таблички: у Обычного закрыто не больше 20 % его роста (владелец 2026-12-24). Монстр — плоскость в середине постамента,
 -- камера на высоте h, игрок в dist стадах от неё, камера ещё на 12.5 дальше.

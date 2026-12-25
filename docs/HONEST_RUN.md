@@ -26,6 +26,7 @@
 | Подсказка | клиент, атрибут игрока `DevPrompt` = часть надписи («» — ближайшая показанная); ответ — `DevPromptState` |
 | Кнопка меню | клиент, `DevMenuPress` = `Shop`, `Museum`, `Inventory`… |
 | Покупка | клиент, окно открыто: `DevShopBuy` = вид Ловибума, `DevUpgradeBuy` = true; у своей таблички — `DevGymBuy` = true |
+| Вид Ловибума у полосы, окно продажи | клиент, `DevThrowKind` = `Turbo`; `DevSellAsk` = `Sell` или `Keep` |
 | Инвентарь, защита | клиент, `DevPickInventory`, `DevPlaceInventory`, `DevPlace` |
 
 Вызовы — до 20 с, между ними читать журнал. Одной фоновой командой весь прогон не вести.

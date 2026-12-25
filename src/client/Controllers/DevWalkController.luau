@@ -155,7 +155,8 @@ local function step()
 		end
 		return
 	end
-	local near = math.max(Walk.Near, humanoid.WalkSpeed * Walk.NearTime)
+	local last = index == #points
+	local near = math.max(if last then Walk.NearLast else Walk.Near, humanoid.WalkSpeed * Walk.NearTime)
 	local way = flat(point.Position - root.Position)
 	if way.Magnitude <= near then
 		index += 1

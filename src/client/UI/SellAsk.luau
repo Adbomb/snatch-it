@@ -9,6 +9,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -37,12 +38,13 @@ local NEED = { Empty = "You have an empty spot", Better = "Earns more than your 
 
 local gui: ScreenGui? = nil
 local place: (() -> ())? = nil -- раскладка открытого окна
+local press: (() -> ())? = nil -- «Sell» открытого окна: кнопка и DevSellAsk
 
 local function close()
 	if gui then
 		gui:Destroy()
 	end
-	gui, place = nil, nil
+	gui, place, press = nil, nil, nil
 end
 
 local function text(parent: Instance, name: string, look: any, props: { [string]: any }): TextLabel
@@ -113,7 +115,7 @@ local function show(q: Question)
 			UI.SetDisabled(sell, false)
 		end
 	end)
-	Motion.BindButton(sell, 1.04, nil, function()
+	local function yes()
 		if not ready then
 			return
 		end
@@ -121,7 +123,9 @@ local function show(q: Question)
 		if q.valid() then
 			q.onYes()
 		end
-	end)
+	end
+	Motion.BindButton(sell, 1.04, nil, yes)
+	press = yes
 	Motion.BindButton(win.Fermer, 1.06, nil, close)
 	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
@@ -148,6 +152,18 @@ function SellAsk.Run(q: Question)
 	else
 		show(q)
 	end
+end
+
+if RunService:IsStudio() then -- проверка без мыши: атрибут игрока DevSellAsk = "Sell" или "Keep" — кнопки открытого окна
+	Players.LocalPlayer:GetAttributeChangedSignal("DevSellAsk"):Connect(function()
+		local what = Players.LocalPlayer:GetAttribute("DevSellAsk")
+		Players.LocalPlayer:SetAttribute("DevSellAsk", nil)
+		if what == "Sell" and press then
+			press()
+		elseif what == "Keep" then
+			close()
+		end
+	end)
 end
 
 HudLayout.Track(function()

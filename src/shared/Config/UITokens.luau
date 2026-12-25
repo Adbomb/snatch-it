@@ -229,6 +229,7 @@ UITokens.LevelBanner = {
 UITokens.DevWalk = {
 	Agent = { AgentRadius = 2, AgentHeight = 7, AgentCanJump = true, AgentCanClimb = true, WaypointSpacing = 6 },
 	Near = 2.5, -- стадов до точки пути — дошёл
+	NearLast = 1, -- до последней: у места музея лишние стады прячут подсказку
 	NearTime = 0.08, -- быстрому — столько секунд хода: иначе при 15 к/с точку перескакивают
 	StuckAfter = 2, -- секунд почти на месте — застрял
 	StuckMove = 1, -- «почти на месте», стадов

@@ -133,7 +133,7 @@ MuseumLayoutX3.RoofAccess = {
 	Label = { Size = V(38, 5, 0.4), Sink = 0.3, Pixels = 20, Shift = { Places = { -15, -15, 15, 15 }, Boss = 21 } },
 	Edge = { Height = 12, Thick = 0.5, Court = 60 },
 	Floor = times(B.RoofAccess.Floor),
-	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48, «Display» — с 47.5: меньше 34 не хватит до края крыла
+	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48, «Display» — с 49.5: меньше 34 не хватит до края крыла
 	Zone = { Margin = 1, Above = 20 },
 }
 MuseumLayoutX3.Boss = times(B.Boss) -- рост 75

@@ -14403,7 +14403,7 @@ test(
 			check((prompt ~= nil) == (index > 1), "подсказка «Display» у места " .. index)
 			check(spot:FindFirstChild("ReplacePrompt") == nil, "«Replace» у места крыши " .. index)
 			if prompt and X3 then
-				check(prompt.MaxActivationDistance == 47.5, "дальность " .. prompt.MaxActivationDistance)
+				check(prompt.MaxActivationDistance == 49.5, "дальность " .. prompt.MaxActivationDistance)
 			end
 		end
 		local uid = carry(ctx, A, "Z7CloudStag", "Legendary")
@@ -16408,8 +16408,8 @@ do
 				local shown = displayOwn(ctx, A, 3, WALKER, "Common")
 				sized(3, 24, true, "Обычный")
 				check(
-					GameConfig.Museum.DisplayDistance + PartBuilder.Reach(plot.showcases[3], "Replace") == 16,
-					"«Заменить» у Обычного не с 16"
+					GameConfig.Museum.DisplayDistance + PartBuilder.Reach(plot.showcases[3], "Replace") == 18,
+					"«Заменить» у Обычного не с 18"
 				)
 				put(A, 3, 0, -5)
 				put(B, 3, 10, 0)
@@ -16542,10 +16542,10 @@ do
 				end
 			end
 			check(rims == 4, "бортиков " .. rims)
-			prompts({ Steal = 14.25, Display = 13.75, FromStorage = 13.75 }, "Редкий в загоне")
+			prompts({ Steal = 14.25, Display = 15.75, FromStorage = 15.75 }, "Редкий в загоне")
 			check(
-				GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase, "Replace") == 20.5,
-				"«Заменить» не с 20.5"
+				GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase, "Replace") == 22.5,
+				"«Заменить» не с 22.5"
 			)
 			settle()
 			MuseumService.Handlers.Rotate(A, uid)

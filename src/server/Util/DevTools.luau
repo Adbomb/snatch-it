@@ -63,7 +63,7 @@ function DevTools.Walk(words: { string }): string
 		if not part then
 			return "нет места"
 		end
-		local half = part.Size / 2 + Vector3.one * GameConfig.Dev.WalkSide
+		local half = part.Size / 2 + Vector3.one * GameConfig.Dev.WalkSlot
 		local turned = math.abs(part.CFrame.RightVector.X) < 0.5 -- место повёрнуто на четверть: стороны меняются
 		line = at("box", part.Position + Vector3.new(0, part.Size.Y / 2, 0))
 			.. (" %.2f %.2f"):format(if turned then half.Z else half.X, if turned then half.X else half.Z)

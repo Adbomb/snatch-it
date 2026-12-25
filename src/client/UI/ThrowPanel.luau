@@ -10,6 +10,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CatchRules = require(Shared:WaitForChild("CatchRules"))
@@ -179,7 +180,7 @@ function ThrowPanel.Init(parent: Instance)
 		text.AnchorPoint = Vector2.new(0.5, 0.5)
 		text.Position = UDim2.fromScale(0.5, 0.5)
 		pills[kind] = { frame = button, label = text }
-		button.Activated:Connect(function()
+		local function pick()
 			if not CatchRules.Has(lovibums, kind) then
 				local empty = ThrowPanel.OnEmpty
 				if empty then
@@ -193,7 +194,16 @@ function ThrowPanel.Init(parent: Instance)
 			if hook then
 				hook()
 			end
-		end)
+		end
+		button.Activated:Connect(pick)
+		if RunService:IsStudio() then -- проверка без мыши: атрибут игрока DevThrowKind = вид, пока кнопки видны
+			player:GetAttributeChangedSignal("DevThrowKind"):Connect(function()
+				if player:GetAttribute("DevThrowKind") == kind and mode == "Edge" then
+					player:SetAttribute("DevThrowKind", nil)
+					pick()
+				end
+			end)
+		end
 	end
 	function place()
 		local view, touch = HudLayout.Screen()
