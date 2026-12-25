@@ -3,7 +3,7 @@
 -- подсказки Судной ночи, ни экрана поимки, показа добычи или загрузки); в пушке и полёте её нет, открытое окно прячет её
 -- слой само (StudMotion.Window). Пока цель — музей, его кнопка на телефоне стоит в столбике (MenuHud.Goal, D125 п. 2и).
 -- Данные — то, что уже есть у клиента: атрибуты игрока Coins, Strength, DumbbellLevel, MuseumLevel, GuideStep, TheftNight
--- (ночь его последней кражи), ноша (Carrying…), InventoryChanged (сколько постаментов занято) и DefenseController.Room
+-- (ночь его последней кражи), ноша (Carrying…), InventoryChanged (сколько постаментов занято и сколько монстров ждут в инвентаре) и DefenseController.Room
 -- (есть ли место для устройства). Обновляется по их событиям; фаза и заперты ли экспонаты и улучшения
 -- (GameTime.ExhibitLock — то же правило, что в окне «Инвентарь» и на сервере), а в Судную ночь и есть ли у кого красть
 -- (знаки над чужими музеями — атрибут RaidSign участка, D129) — раз в UITokens.Goal.LockCheck с.
@@ -35,7 +35,10 @@ local Dumbbell = GameConfig.Progression.Dumbbell
 
 local GoalController = {}
 
+type Row = { itemId: string, rarity: string?, slot: number?, pending: boolean? } -- строка InventoryChanged
+
 local placed: number? = nil -- своих экспонатов на постаментах по InventoryChanged; nil — список ещё не приходил
+local stored = 0 -- монстров для постамента в инвентаре по тому же списку
 local phase, locked = "Day", false -- фаза и заперты ли экспонаты и улучшения
 local victims = false -- Судная ночь, и есть чужой музей, где можно украсть
 local SNATCH = { Open = true, Door = true } -- знаки, при которых музей можно ограбить (RaidRules.Sign)
@@ -90,6 +93,7 @@ local function state(): GoalRules.State
 	return {
 		filled = filled(),
 		spots = spots,
+		stored = stored,
 		coins = player:GetAttribute("Coins") or 0,
 		museumPrice = price,
 		museumSpots = if price then MuseumRules.Slots(GameConfig, level + 1) - spots else nil,
@@ -131,12 +135,16 @@ end
 function GoalController.Init()
 	GoalLine.Init()
 	clock()
-	Remotes.Get(Remotes.Names.InventoryChanged).OnClientEvent:Connect(function(list: { { slot: number? } })
-		local count = 0
+	Remotes.Get(Remotes.Names.InventoryChanged).OnClientEvent:Connect(function(list: { Row })
+		local count, spare = 0, 0
 		for _, item in list do
-			count += if item.slot and not RoofSlots.Is(item.slot) then 1 else 0
+			if item.slot then
+				count += if RoofSlots.Is(item.slot) then 0 else 1
+			elseif not item.pending and MonsterSize.Pedestal(item.itemId, item.rarity) then
+				spare += 1
+			end
 		end
-		placed = count
+		placed, stored = count, spare
 		refresh()
 	end)
 	for _, name in

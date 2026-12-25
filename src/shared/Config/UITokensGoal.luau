@@ -8,6 +8,7 @@ return {
 	Phone = { Size = Vector2.new(432, 30), Text = 17, Pad = 8 },
 	Big = { Size = Vector2.new(482, 40), Text = 20, Pad = 10 },
 	MinText = 14, -- px экрана
+	Fit = { Pad = 12, Min = 200 }, -- плашка — по тексту: поля по бокам и самая узкая, px при масштабе 1; не шире Size
 	Transparency = 0.3, -- тёмная плашка: спокойнее панели обучения
 	Corner = 8,
 	Fill = Color3.fromHex("FFD23F"), -- полоска последней сотни метров; до зоны — цвет самой зоны

@@ -67,6 +67,24 @@ check(
 	"есть пустые постаменты — «3/6», хотя монет хватает на всё"
 )
 check(all.share == nil and all.zone == nil, "у постаментов полоски нет")
+do -- монстры ждут в инвентаре (D137): зовём поставить их; с ношей и пока заперто — как раньше
+	local place = GoalRules.Pick(state({ filled = 3, stored = 2, coins = rich }))
+	check(
+		place.kind == "Fill" and place.text.key == "Goal.Place" and place.text.args[1] == 3 and place.text.args[2] == 6,
+		"в инвентаре есть кого поставить — «3/6» из инвентаря"
+	)
+	check(
+		GoalRules.Pick(state({ filled = 3, stored = 0 })).text.key == "Goal.Fill"
+			and GoalRules.Pick(state({ filled = 3, stored = 2, hands = "Own" })).text.key == "Goal.Fill",
+		"инвентарь пуст или монстр в руках — прежняя строка"
+	)
+	check(
+		GoalRules.Pick(state({ filled = 6, stored = 2 })).kind == "Train"
+			and GoalRules.Pick(state({ filled = 3, stored = 2, phase = "Preparation", locked = true })).kind
+				== "Defend",
+		"мест нет или заперто — не про инвентарь"
+	)
+end
 local museum = GoalRules.Pick(state({ coins = rich, museumPrice = 10000 }))
 check(
 	museum.kind == "Museum" and museum.text.args[1] == 1,
@@ -256,6 +274,7 @@ check(csv:find("\nGoal.Fill,Catch and place monsters: {1}/{2},", 1, true) ~= nil
 for _, key in
 	{
 		"Goal.Fill",
+		"Goal.Place",
 		"Goal.Museum.One",
 		"Goal.Museum.Few",
 		"Goal.Museum.Many",
@@ -311,6 +330,15 @@ do
 			letters
 		)
 	)
+end
+
+print("Плашка по тексту (D137)")
+do
+	local fit = UITokens.Goal.Fit
+	check(HudMath.GoalWidth(250, 1, 432) == 250 + 2 * fit.Pad, "250 px текста — 274")
+	check(HudMath.GoalWidth(60, 1, 432) == fit.Min, "короткая строка — не уже 200")
+	check(HudMath.GoalWidth(900, 1, 432) == 432, "длинная — не шире прежней")
+	check(HudMath.GoalWidth(500, 2, 482) == 250 + 2 * fit.Pad, "масштаб ПК учтён")
 end
 
 print("Кнопка «Музей» на телефоне")

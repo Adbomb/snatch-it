@@ -4,7 +4,8 @@
 --   Defend  — подготовка, на постаментах кто-то есть, и для устройства защиты есть место;
 --   Guard   — Судная ночь, на постаментах кто-то есть; красть зовут, только если есть у кого (D129) и игрок этой
 --             ночью ещё не крал (D127);
---   Fill    — в музее есть пустые открытые постаменты (крыша не считается);
+--   Fill    — в музее есть пустые открытые постаменты (крыша не считается); руки пусты, а в инвентаре лежат монстры для
+--             постамента — зовёт поставить их;
 --   Museum, Dumbbell — монет хватает на следующий уровень музея или гантель; хватает на оба — то, что дешевле;
 --   Train   — полоска до следующей зоны: сила бросает на столько метров, зона начинается на стольких;
 --   End     — последняя сотня метров карты; Extra — сила дальше конца карты.
@@ -23,6 +24,7 @@ local GoalRules = {}
 export type State = {
 	filled: number, -- своих экспонатов на постаментах музея (без крыши)
 	spots: number, -- открытых мест музея
+	stored: number?, -- монстров для постамента в инвентаре (без Легендарных и тех, что ещё передаются)
 	coins: number,
 	museumPrice: number?, -- цена следующего уровня музея; nil — последний
 	museumSpots: number?, -- сколько мест он добавит
@@ -49,8 +51,9 @@ export type Goal = {
 
 -- Одна цель на сейчас; nil — строки нет.
 function GoalRules.Pick(s: State): Goal?
+	local key = if s.hands == nil and (s.stored or 0) > 0 then "Goal.Place" else "Goal.Fill"
 	local fill: Goal? = if not s.locked and s.filled < s.spots
-		then { kind = "Fill", text = Loc.Msg("Goal.Fill", s.filled, s.spots) }
+		then { kind = "Fill", text = Loc.Msg(key, s.filled, s.spots) }
 		else nil
 	if s.hands then
 		return if s.hands == "Own" then fill else nil

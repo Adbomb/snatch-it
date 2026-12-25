@@ -134,6 +134,13 @@ function HudMath.GuidePanel(view: Vector2, touch: boolean, layer: number, cannon
 	return center, k, design
 end
 
+-- Ширина плашки строки цели, px при масштабе 1 (UITokens.Goal): по тексту шириной text px экрана с полями Fit.Pad, не уже
+-- Fit.Min и не шире строки width; k — масштаб строки.
+function HudMath.GoalWidth(text: number, k: number, width: number): number
+	local fit = UITokens.Goal.Fit
+	return math.clamp(math.ceil(text / k) + 2 * fit.Pad, math.min(fit.Min, width), width)
+end
+
 -- Масштаб карточки Судной ночи размером size: телефон — 1, ПК — масштаб HUD; мельче, если не помещается под
 -- кнопками Roblox.
 function HudMath.Card(view: Vector2, touch: boolean, layer: number, size: Vector2): number
