@@ -4,7 +4,7 @@
 --   подготовка — «купи дверь» / «накопи» / «поставь у входа», потом «дверь закрыта»; секунды при монстре на постаменте
 --     и видимой подсказке идут в счёт защиты;
 --   Судная ночь — «бей воров» или «иди укради»; ночь защиты записывается номером;
---   утро, после доставки, — итог: монстры целы или одного унесли.
+--   утро, после доставки, — одного унесли; уцелели — вместо строки деньги (RaidRewardService).
 -- Ученику — RaidHint { text, seconds?, door? } (door — пульс щита и кнопок окна «Защита») или nil. Кражу у защищённого
 -- запрещают TheftService и DefenseService (взлом двери). Числа — GameConfig.Newcomer.
 -- Зависит от DataService, DefenseService, ItemRegistry, PlotService, RaidService, TheftService, Remotes, Shared/NewcomerRules,
@@ -38,7 +38,6 @@ local TEXTS = {
 	Closed = "Door closed! Wait for the night",
 	Hit = "Hit thieves near your monster!",
 	Snatch = "Your door is closed. Go snatch a monster!",
-	Safe = "Morning! Your monsters are safe!",
 	Lost = "A thief took one monster. Go catch a new one!",
 }
 local DOOR = { Buy = true, Save = true, Place = true } -- подсказка о двери: стоит, пока дверь не закрыта
@@ -117,7 +116,7 @@ local function send(s: Session, kind: string?, seconds: number?)
 	Remotes.FireClient(Remotes.Names.RaidHint, s.player, payload)
 end
 
--- Утро: после доставки — итог, один раз за профиль. Чужая сдача ещё сохраняется — подождать её.
+-- Утро: после доставки — не унесли ли монстра, один раз за профиль. Чужая сдача ещё сохраняется — подождать её.
 local function morning(s: Session, record: NewcomerRules.Record, now: number, state: GameTime.State)
 	local night = s.night
 	if not night or state.phase == "DoomNight" or GameTime.TheftPhase(now) ~= nil then
@@ -129,8 +128,9 @@ local function morning(s: Session, record: NewcomerRules.Record, now: number, st
 	end
 	s.night = nil
 	if late <= cfg.MorningLast and NewcomerRules.Once(record, "Morning") then
-		local lost = DataService.GetStat(s.player, "lossEvent") == night
-		send(s, if lost then "Lost" else "Safe", cfg.LineHold)
+		if DataService.GetStat(s.player, "lossEvent") == night then
+			send(s, "Lost", cfg.LineHold)
+		end
 	end
 end
 

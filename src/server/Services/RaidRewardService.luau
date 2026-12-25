@@ -1,20 +1,28 @@
--- Деньги хозяину за Судную ночь (D126 п. 9). Вора с добычей сбили — доля SavedShare цены устройств, стоявших этой ночью
--- (DefenseService.NightPrice), раз за ночь; не из чего платить или уже заплачено — только строка. Номер оплаченной ночи —
--- stats.savedEvent. Вору, чей хозяин вышел, платит TheftService. Числа — GameConfig.Raid.
--- Зависит от DataService, DefenseService, IncomeService, TheftService, Util/Notify, Shared/Loc, Shared/NumberFormat,
--- Config/GameConfig.
+-- Деньги хозяину за Судную ночь (D126 п. 9), каждые — раз за ночь; номер оплаченной ночи — stats.savedEvent и
+-- stats.morningEvent:
+--   вора с добычей сбили — доля SavedShare цены устройств, стоявших этой ночью (DefenseService.NightPrice); не из чего
+--     платить или уже заплачено — только строка;
+--   утро, окно сдачи закрылось — доход экспонатов (без босса) за MorningSeconds: всем, кто застал конец Судной ночи и до
+--     этого мига не вышел, кроме гостей (RaidService). В тихую ночь фазы «Судная ночь» нет — нет и этих денег.
+-- Вору, чей хозяин вышел, платит TheftService. Числа — GameConfig.Raid.
+-- Зависит от DataService, DefenseService, IncomeService, PlotService, RaidService, TheftService, TimeService, Util/Notify,
+-- Shared/GameTime, Shared/Loc, Shared/NumberFormat, Config/GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local DefenseService = require(Server.Services.DefenseService)
 local IncomeService = require(Server.Services.IncomeService)
+local PlotService = require(Server.Services.PlotService)
+local RaidService = require(Server.Services.RaidService)
 local TheftService = require(Server.Services.TheftService)
+local TimeService = require(Server.Services.TimeService)
 local Notify = require(Server.Util.Notify)
 
 local cfg = GameConfig.Raid
@@ -40,8 +48,33 @@ local function saved(owner: any, event: number)
 	)
 end
 
+-- Судная ночь event кончилась: дождаться конца окна сдачи и чужой сдачи из этого музея — платим за то, что осталось.
+local function morning(owner: any, event: number)
+	while GameTime.DoomEventId(GameTime.Now()) == event or TheftService.IsRobbed(owner.UserId) do
+		task.wait(GameConfig.Theft.CheckSeconds)
+	end
+	if not DataService.GetData(owner) then
+		return -- вышел до утра
+	end
+	local amount = IncomeService.TotalFor(owner.UserId) * cfg.MorningSeconds
+	if payOnce(owner, "morningEvent", event, amount) then
+		Notify.Send(owner, Loc.Msg("Raid.Morning", NumberFormat.Short(amount)), "Go")
+	end
+end
+
 function RaidRewardService.Init()
 	TheftService.OnSaved(saved)
+	TimeService.OnPhaseChanged(function(state, previous)
+		if not previous or previous.phase ~= "DoomNight" or state.phase == "DoomNight" then
+			return
+		end
+		for _, plot in PlotService.GetPlots() do
+			local owner = plot.owner
+			if owner and DataService.GetData(owner) and not RaidService.IsGuest(owner, previous.cycle) then
+				task.spawn(morning, owner, previous.cycle)
+			end
+		end
+	end)
 end
 
 return RaidRewardService

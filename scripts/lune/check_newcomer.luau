@@ -246,7 +246,7 @@ for text in list:gmatch('= "([^"]+)"') do
 		"перевод: " .. text
 	)
 end
-check(rows == 7, "строк найдено: " .. rows)
+check(rows == 6, "строк найдено: " .. rows)
 check(
 	csv:find("Newcomer.Save,Save {1} coins", 1, true) ~= nil,
 	"«Save N coins…» — с ценой двери этого музея"

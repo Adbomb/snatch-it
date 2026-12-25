@@ -2644,6 +2644,90 @@ test(
 )
 
 test(
+	"D126 утро: окно сдачи закрылось — 120 с дохода экспонатов, раз за ночь; ограбленному — после чужой сдачи, за то, что осталось; гостю и вышедшему до утра — ничего",
+	function(A, B, ctx)
+		local RaidService = require(Server.Services.RaidService)
+		local C = TestPlayer.new("Тест_гость")
+		ctx.track(C)
+		check(join(C), "C не вошёл")
+		local uid = displayOwn(ctx, A, 1)
+		displayOwn(ctx, A, 2)
+		displayOwn(ctx, B, 1)
+		displayOwn(ctx, C, 1)
+		local each = IncomeService.TotalFor(B.UserId) * 120 -- за одного выставленного монстра
+		check(each > 0, "экспонат без дохода")
+		local function coins(player: any): number
+			return DataService.GetData(player).coins
+		end
+		doomNight()
+		-- C пришёл гостем и потом напал сам: утром ему всё равно ничего
+		local stats = DataService.GetData(C).stats
+		stats.nightSeen, stats.leftAt = nil, nil
+		PvpService.OnPlayerLoaded(C)
+		PvpService.Unprotect(C)
+		check(RaidService.IsGuest(C, GameTime.DoomEventId(GameTime.Now())), "C не гость")
+		steal(B, A, 1)
+		check(ItemRegistry.Get(uid).state == "Stolen", "B не унёс: " .. table.concat(B:Notices(), "; "))
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace - 1))
+		check(coins(A) == 0 and coins(B) == 0, "заплатили, пока окно сдачи открыто")
+		-- сдача началась в окне, а журнал пишется дольше него: хозяину — только после неё
+		local update, early = DataService.JournalUpdate, nil
+		DataService.JournalUpdate = function(...)
+			local result = update(...)
+			if early == nil then
+				early = -1
+				task.wait(2)
+				early = coins(A)
+			end
+			return result
+		end
+		local ok, err = pcall(deliverHome, B)
+		DataService.JournalUpdate = update
+		check(
+			ok and early == 0,
+			("посреди сдачи у хозяина %s монет; %s"):format(tostring(early), tostring(err))
+		)
+		check(
+			ItemRegistry.Get(uid).owner == B.UserId,
+			"сдача не прошла: " .. table.concat(B:Notices(), "; ")
+		)
+		local line = Loc.Msg("Raid.Morning", NumberFormat.Short(each))
+		check(
+			eventually(2, function()
+				return coins(A) == each and coins(B) == each
+			end),
+			("утром у хозяина %d, у вора %d монет, а не по %d"):format(
+				coins(A),
+				coins(B),
+				each
+			)
+		)
+		check(A:WasNotified(line) and B:WasNotified(line), "нет строки с деньгами")
+		check(A:GetAttribute("Coins") == each, "монеты на экране не те")
+		check(coins(C) == 0 and not C:WasNotified("Raid.Morning"), "гостю заплатили")
+
+		-- следующая ночь: A за неё уже заплачено, B вышел в окно сдачи и вернулся, C — больше не гость
+		doomNight()
+		DataService.SetStat(A, "morningEvent", GameTime.DoomEventId(GameTime.Now()) :: number)
+		A:ClearSent()
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace - 1))
+		leave(B)
+		local again = TestPlayer.new("Тест_B_снова")
+		again.UserId = B.UserId
+		ctx.track(again)
+		check(join(again), "B не вошёл снова")
+		check(
+			eventually(3, function()
+				return coins(C) == each
+			end),
+			"на вторую ночь C не заплатили"
+		)
+		check(coins(A) == each and not A:WasNotified("Raid.Morning"), "за одну ночь — дважды")
+		check(coins(again) == each, "вышел до утра, а деньги получил")
+	end
+)
+
+test(
 	"D126 ученик (шаги 1–4): его не бьют, он не бьёт, защита музея урона не наносит",
 	function(A, B)
 		doomNight()
@@ -7499,7 +7583,23 @@ test(
 			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + cfg.MorningDelay + 2))
 			serve(0)
 			serve(0)
-			check(hint().text == "Morning! Your monsters are safe!", "нет итога ночи")
+			-- монстры целы — вместо строки новичка деньги, как всем (D126 п. 9); унесли — его строка
+			check(
+				A:WasNotified(Loc.Msg("Raid.Morning", NumberFormat.Short(IncomeService.TotalFor(A.UserId) * 120))),
+				"нет утренних денег: " .. table.concat(A:Notices(), "; ")
+			)
+			check(
+				data.newcomer.shown.Morning and hint().text == "Hit thieves near your monster!",
+				"монстры целы, а строка новичку: " .. tostring(hint().text)
+			)
+			data.newcomer.shown.Morning = nil
+			RaidGuideService.Handlers.Session(A).night = event
+			DataService.SetStat(A, "lossEvent", event)
+			serve(0)
+			check(
+				hint().text == "A thief took one monster. Go catch a new one!",
+				"нет строки о потере: " .. tostring(hint().text)
+			)
 		end)
 		data.newcomer = nil
 		DefenseService.Handlers.EndNight()
@@ -7614,6 +7714,10 @@ do
 			check(
 				state.phase == "Day" and state.cycle == before.cycle + 1 and GameTime.ExhibitLock(GameTime.Now()) == nil,
 				"после тихой ночи — окно доставки"
+			)
+			check(
+				DataService.GetData(A).coins == 0 and not A:WasNotified("Raid.Morning"),
+				"после тихой ночи — утренние деньги"
 			)
 		end
 	)
@@ -14849,7 +14953,7 @@ test(
 				"подсказки о двери нет — проверять нечего"
 			)
 			local before = RaidGuideService.Handlers.Session(A)
-			before.night = 1 -- была ночь, в которую было что терять: из неё вышел бы итог «Morning! …»
+			before.night = 1 -- была ночь, в которую было что терять: из неё вышел бы итог утра
 
 			A:ClearSent()
 			OwnerTestService.Handlers.Tutorial(A)

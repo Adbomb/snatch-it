@@ -773,7 +773,7 @@ function TheftService.Current(player: any): TheftLedger.Theft?
 	return ledger:ByThief(player.UserId)
 end
 
--- Крадут ли сейчас из музея владельца: итог ночи новичку ждёт, пока сдача сохранится (D119).
+-- Крадут ли сейчас из музея владельца: утренние деньги (D126 п. 9) и итог новичку (D119) ждут, пока сдача сохранится.
 function TheftService.IsRobbed(ownerId: number): boolean
 	return ledger:ByOwner(ownerId) ~= nil
 end
