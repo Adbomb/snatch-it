@@ -79,7 +79,7 @@ Rarity.LegendaryCatch,{1} caught a Legendary monster: {2}!,,,{1} поймал Л
 ,WANTED,,,РАЗЫСКИВАЕТСЯ
 ,DON'T FEED THE RATS,,,НЕ КОРМИТЬ КРЫС
 ,NO EXIT,,,ВЫХОД ЗАКРЫТ
-,EMPTY,,,СВОБОДНО
+Plaque.Free,EMPTY,Free spot for an exhibit,,СВОБОДНО
 Plaque.SpotForExhibit,spot {1} · for an exhibit,,,место {1} · для экспоната
 Plaque.SpotCaps,SPOT {1},,,МЕСТО {1}
 Plaque.Spot,spot {1},,,место {1}

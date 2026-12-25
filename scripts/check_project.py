@@ -11,7 +11,8 @@
    Boss2TraderRig в BossService и BossAnimController, площадка MapLayout.Arenas[2], декор FleaMarket в WorldBuilder.
 6. Уровень 3 «Подземка» подключён (D54): биом Subway в GameConfig, площадка MapLayout.Arenas[3], декор
    SubwayStation в WorldBuilder.
-7. Ключи переводов: каждый ключ строки со вставками в src (Loc.Msg("Раздел.Имя", …)) есть в Game.csv.
+7. Ключи переводов: каждый ключ строки со вставками в src (Loc.Msg("Раздел.Имя", …)) есть в Game.csv; строка без ключа не делит английский
+   текст со строкой, у которой другой перевод.
 
 Запуск: python scripts/check_project.py (код выхода 1 — есть ошибки). Ни от чего не зависит, кроме стандартной
 библиотеки Python.
@@ -387,7 +388,16 @@ for path, line, text in check_ru.find():
 
 # ключ без строки в таблице игрок видит как «Throw.Power(430)»: ищем все ключи знакомых разделов, тесты не считаются
 with open(os.path.join(ROOT, "src", "localization", "Game.csv"), encoding="utf-8-sig", newline="") as f:
-    loc_keys = {row["Key"] for row in csv.DictReader(f) if row["Key"]}
+    loc_rows = list(csv.DictReader(f))
+loc_keys = {row["Key"] for row in loc_rows if row["Key"]}
+# строку без ключа переводит AutoLocalize по английскому тексту: та же строка с другим переводом — какой из двух выйдет,
+# неизвестно (табличка «EMPTY»: «СВОБОДНО» или «ПУСТО»)
+loc_ru = {}
+for row in loc_rows:
+    loc_ru.setdefault(row["Source"], []).append((row["Key"], row["ru"]))
+for source, found in loc_ru.items():
+    if len({ru for _, ru in found}) > 1 and any(not key for key, _ in found):
+        errors.append(f"Game.csv: у «{source}» два перевода, строке без ключа нужен ключ: {found}")
 loc_heads = {key.split(".")[0] for key in loc_keys}
 for p in walk("src"):
     if p.endswith(".luau") and "Tests" not in p:

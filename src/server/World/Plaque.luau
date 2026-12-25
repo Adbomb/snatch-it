@@ -112,7 +112,12 @@ end
 -- доход).
 local function lines(state: State): (Loc.Text, Color3, Loc.Text, Color3, Color3, number?)
 	if state.kind == "free" then
-		return "EMPTY", COLORS.free, Loc.Msg("Plaque.SpotForExhibit", state.slot), COLORS.sub, COLORS.free
+		-- по ключу: такое же английское слово у знака над музеем переводится иначе — «ПУСТО» (D126)
+		return Loc.Msg("Plaque.Free"),
+			COLORS.free,
+			Loc.Msg("Plaque.SpotForExhibit", state.slot),
+			COLORS.sub,
+			COLORS.free
 	elseif state.kind == "taken" then
 		local def = state.itemId and Items[state.itemId]
 		local name = if def then Loc.Caps(Loc.Name(def.displayName)) else Loc.Msg("Plaque.SpotCaps", state.slot)
