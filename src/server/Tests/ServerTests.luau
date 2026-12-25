@@ -3748,6 +3748,47 @@ test(
 	end
 )
 
+test(
+	"D127 сервер закрылся в подготовку: поставленная дверь — в запасе, одна, и после входа в Судную ночь; ноша — в инвентаре",
+	function(A, _B, ctx)
+		TimeService.SkipTo("Preparation", -5)
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local data, defense = DataService.GetData(A), DataService.Defense(A)
+		check(
+			defenseStock(A, "Door") == 0 and defense.installed.Door ~= nil,
+			"дверь не встала: " .. table.concat(A:Notices(), "; ")
+		)
+		local uid = carry(ctx, A)
+		-- ProfileStore при остановке сервера закрывает профили сам, выход игрока приходит потом
+		DataService.Handlers.Profile(A):EndSession()
+		check(DataService.GetData(A) == nil, "профиль ещё открыт")
+		-- в запасе и записи об установке нет
+		local function home(when: string, saved: any)
+			local count = DefenseRules.Stock(saved.owned, "Door", 1)
+			check(
+				count == 1 and next(saved.installed) == nil,
+				("%s: дверей в запасе %d, а не одна, или запись об установке осталась"):format(
+					when,
+					count
+				)
+			)
+		end
+		home("последняя запись профиля", defense)
+		check(data.items[uid] ~= nil, "последняя запись профиля — без ноши")
+		local userId = A.UserId
+		leave(A)
+		home("выход после неё", defense)
+		doomNight()
+		local again = TestPlayer.new("Тест_A_снова")
+		again.UserId = userId
+		ctx.track(again)
+		check(join(again), "A не вошёл снова")
+		home("вход в Судную ночь", DataService.Defense(again))
+	end
+)
+
 -- Проверка тремя клиентами (2026-11-05): сервер получает конец удержания раньше Triggered в том же кадре.
 test(
 	"Удержание: конец удержания перед Triggered — завершение, а не отмена",

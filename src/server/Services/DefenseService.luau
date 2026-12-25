@@ -930,6 +930,15 @@ function DefenseService.Init()
 	ModelBuilder.Build("Door", DefenseModels.Door(cfg.Door), { collide = false, shadow = false }).Parent = props
 	props.Parent = ReplicatedStorage
 	Remotes.Get(Remotes.Names.DefenseAction).OnServerEvent:Connect(tryAction)
+	-- Остановка сервера: профиль закрывается раньше, чем приходит выход игрока, — поставленное к ещё не прошедшей ночи
+	-- вернуть в запас сейчас (D127); второй вызов, от PlayerSession.Leave, ничего не находит.
+	local before = DataService.OnClosing -- ноша игрока (InventoryService.Init)
+	DataService.OnClosing = function(player)
+		if before then
+			before(player)
+		end
+		DefenseService.OnPlayerLeaving(player)
+	end
 	-- Закрытая усиленная дверь: начать кражу можно только изнутри музея (снаружи — через проём — нельзя). На крышу (D112)
 	-- ведёт лестница изнутри: кто на крыше — тот внутри. Закончить нельзя нигде (D127): такт двери выставляет чужого за
 	-- доли секунды, и достоять удержание внутри может только подделанный клиент.
