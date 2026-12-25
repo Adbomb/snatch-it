@@ -397,6 +397,14 @@
   `StockAt`. Запас прежних уровней продаётся сам по полной цене (D126): в кадре `UpgradeMuseum` и при входе.
 - Кого нельзя грабить (D126): `Shared/RaidRules.Block` (причина и строка вору) по фактам `Services/RaidService` — одно
   правило для начала кражи, взлома, подсказок новичку, тихой ночи и знаков над музеями.
+- Гость Судной ночи (D126 п. 8): `RaidService.Enter` при входе, до загрузки музея, — вошёл в ночь или меньше чем за `Raid.GuestLead` с до неё.
+  Перезаход защиты не даёт: `stats.nightSeen` (номер ночи — всем в начале подготовки и входящим), `stats.leftAt` (`Raid.GuestReturn`).
+  Напал сам — `PvpService.Unprotect` → `RaidService.Expose`: можно бить и грабить.
+- Деньги ночи (D126 п. 9), все — через `IncomeService.Give`: `Services/RaidRewardService` — спас монстра (`stats.savedEvent`, цена
+  устройств — `DefenseService.NightPrice`) и утро после окна сдачи (`stats.morningEvent`); хозяин вышел, пока вор несёт или сдаёт, —
+  `TheftService.OnPlayerLeaving` → `payRobber` (`theftEvent` вора потрачен, `thefts` и `lost` не растут).
+- Знак над музеем (D126 п. 10): `Services/RaidSignService` ставит атрибут участка `RaidSign` (Open, Door, Safe, Robbed, Empty; вне Судной
+  ночи — nil) раз в `Theft.SignSeconds` и сразу по `RaidService.Changed`; рисует `Controllers/RaidSignController` (`UITokens.RaidSign`).
 - Улучшение музея (D56): `Services/MuseumUpgradeService` — RemoteEvent MuseumUpgrade (клиент шлёт только номер
   следующего уровня) → ответ MuseumUpgradeResult `{ ok, code?, message?, level, slots, coins }`. Проверки по порядку:
   профиль и свой участок, обучение, последний уровень, «ровно следующий» (повторы и подделки — тихий отказ `Stale`),
