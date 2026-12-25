@@ -115,7 +115,8 @@
   «Инвентарь» в пушке, в полёте и под HiddenByThrow не открывается (D127). Проверка — `scripts/lune/check_windows.luau`.
 - **Судная ночь заметна всем (D119 п. 4):** таймер — минуты (`GameTime.NextDoomAt`, `MinutesToDoom`), последние 5 минут — часы;
   что из подписей важнее — `GameTime.Caption` (D127: тихий круг — «No one to raid tonight» уже днём, обычная ночь — «Luck x2!»);
-  `Controllers/RaidNightController` по атрибуту Phase показывает строку `AnnounceController.Show(text, "Raid")` и держит синее небо
+  `Controllers/RaidNightController` по атрибуту Phase показывает строку `AnnounceController.Show(text, "Raid")` (ждёт только
+  последняя, утром — `DropRaid`) и держит синее небо
   `World/RaidSky.Hold(причина, да/нет)` (свой ColorCorrectionEffect; инициализация — после ZoneAtmosphereController). Значок
   Судной ночи — луна обычной ночи, цвет — `UITokens.TimeHud.Glyphs`.
 - **Первая Судная ночь новичка (D119 п. 5):** запись `data.newcomer = { hint, night, shown }` (в шаблоне профиля её нет, заводит
@@ -571,7 +572,7 @@
   ниже `Pvp.MinTouch / Button.Y` — кнопка ≥ 52 px). Уведомления (D50, `NotifyController`): DisplayOrder 14 — поверх
   окон; пока видна плашка зоны и колонка заходит под неё — спрятаны; пока открыто окно меню (видна `Fenetre`, проверка
   4 раза в секунду) — в полосе справа от окна, а если она уже `minWidth` (телефон) — ждут закрытия окна (срок жизни
-  уведомления идёт только пока колонка видна). Окно Stud-UI (`StudMotion.Window`) отдаёт `menu.Destroy()` —
+  уведомления идёт только пока колонка видна; под экраном загрузки и сценой броска — тоже ждут, D127). Окно Stud-UI (`StudMotion.Window`) отдаёт `menu.Destroy()` —
   отключить подписки при пересборке окна (инвентарь пересобирается при смене экрана; размер — по безопасной зоне). Подпись
   таймера — на тёмной капсуле: «до Судной ночи: N дней», «Судная ночь — завтра / сегодня». Фиксированные
   отступы ПК на телефоне (масштаб ~0.6) не годятся; проверка — `scripts/studio/hud_phone_sim.luau` (моделирование,
