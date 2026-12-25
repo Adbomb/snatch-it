@@ -12,8 +12,9 @@
 -- Слишком быстрая доставка (быстрее прямой на скорости вора, Util/DeliveryRules) — только запись в лог (D53).
 -- Передачи, которые при входе вора ждали жертву, перепроверяются во время сессии (WatchTransfers, D53).
 -- Крыша (D112, вариант «в»): Легендарного крадут с невидимой точки места (plot.roofSpots) по тем же правилам, только
--- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница с балкона (RoofAccessService). Хозяин узнаёт сразу, как
--- вор начал; у вора атрибут ThiefOf = UserId хозяина — по нему клиент хозяина рисует метку (ThiefMarkerController).
+-- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница с балкона (RoofAccessService).
+-- Хозяин узнаёт о любой краже сразу, как вор начал (D126): строка и метка над вором — атрибут ThiefOf = UserId хозяина,
+-- по нему клиент хозяина рисует её (ThiefMarkerController); кража сорвалась или кончилась — метки нет.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
 -- RaidService (кого грабить нельзя), Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
 
@@ -244,10 +245,9 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 		ledger:Fail(thief.UserId)
 		return
 	end
-	if RoofSlots.Is(slot) then -- с земли крыши не видно: хозяин узнаёт сразу (D112)
-		markThief(thief.UserId, owner.UserId)
-		Notify.Send(owner, Loc.Msg("Theft.OnRoof", Loc.Name(nameOf(uid :: string))), "Stop")
-	end
+	-- хозяин узнаёт сразу; повторные нажатия не засыпают его строками: у вора после отмены пауза RetrySeconds
+	markThief(thief.UserId, owner.UserId)
+	Notify.Send(owner, Loc.Msg("Theft.Started", Loc.Name(nameOf(uid :: string))), "Stop")
 end
 
 -- Отпустил E или ушёл: снятие отменено (только пока экспонат ещё на постаменте).
@@ -298,7 +298,6 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 		}
 		else nil
 	Notify.Send(thief, Loc.Msg("Theft.GotIt", Loc.Name(nameOf(theft.uid))), "Go")
-	markThief(thief.UserId, owner.UserId)
 	local took = Loc.Name(nameOf(theft.uid))
 	Notify.Send(
 		owner,

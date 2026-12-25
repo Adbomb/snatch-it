@@ -939,6 +939,40 @@ test(
 )
 
 test(
+	"D126: о краже с постамента хозяин узнаёт в начале — строка и метка вора; отпустил — метки нет, нажатия в паузу строк не шлют",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		local line = Loc.Msg("Theft.Started", Loc.Name(Items[TEST_ITEM].displayName))
+		doomNight()
+		local plotA = plotOf(A)
+		near(B, plotA.showcases[1])
+		A:ClearSent()
+		TheftService.Handlers.Begin(B, plotA, 1)
+		check(ItemRegistry.Get(uid).state == "Lifting", "кража не началась")
+		check(A:WasNotified(line), "хозяину нет строки: " .. table.concat(A:Notices(), "; "))
+		check(B:GetAttribute("ThiefOf") == A.UserId, "нет метки над вором")
+		TheftService.Handlers.Cancel(B)
+		check(B:GetAttribute("ThiefOf") == nil, "отпустил, а метка осталась")
+		A:ClearSent()
+		for _ = 1, 3 do
+			settle()
+			TheftService.Handlers.Begin(B, plotA, 1)
+			TheftService.Handlers.Cancel(B)
+		end
+		check(#A:Notices() == 0, "нажатия в паузу шлют хозяину строки: " .. #A:Notices())
+		check(B:GetAttribute("ThiefOf") == nil, "метка без кражи")
+		rested(B)
+		steal(B, A, 1)
+		check(
+			ItemRegistry.Get(uid).state == "Stolen" and B:GetAttribute("ThiefOf") == A.UserId,
+			"вор с добычей без метки"
+		)
+		TheftService.OnDefeated(B)
+		check(B:GetAttribute("ThiefOf") == nil, "проиграл, а метка осталась")
+	end
+)
+
+test(
 	"D52: красть только изнутри музея и при прямой видимости экспоната",
 	function(A, B, ctx)
 		-- постамент Эпического у боковой стены (место 6): шире Обычного — дотянуться можно и из-за стены
@@ -2024,6 +2058,79 @@ test(
 		ctx.track(againB)
 		check(join(againB), "вход вора не удался")
 		check(DataService.GetData(againB).items[other] == nil, "вор получил экспонат — дубль")
+	end
+)
+
+test(
+	"D126: хозяин и вор вышли в любой миг кражи, в любом порядке — после входа монстр один: до сдачи у хозяина, после — у вора",
+	function(A, B, ctx)
+		local function again(player: any): any
+			local back = TestPlayer.new(player.Name)
+			back.UserId = player.UserId
+			ctx.track(back)
+			check(join(back), player.Name .. ": повторный вход не удался")
+			return back
+		end
+		local uid: string? = nil
+		for _, stage in { "снимает", "несёт", "пишется журнал", "сдал" } do
+			for _, order in { "сначала хозяин", "сначала вор" } do
+				local when = stage .. ", " .. order
+				local shown = uid or displayOwn(ctx, A, 1)
+				local function bothLeave()
+					leave(if order == "сначала хозяин" then A else B)
+					leave(if order == "сначала хозяин" then B else A)
+				end
+				doomNight()
+				if stage == "снимает" then
+					near(B, plotOf(A).showcases[1])
+					TheftService.Handlers.Begin(B, plotOf(A), 1)
+					check(ItemRegistry.Get(shown).state == "Lifting", when .. ": кража не началась")
+				else
+					steal(B, A, 1)
+					check(ItemRegistry.Get(shown).state == "Stolen", when .. ": не украден")
+				end
+				if stage == "пишется журнал" then
+					local update, left = DataService.JournalUpdate, false
+					DataService.JournalUpdate = function(...)
+						local result = update(...)
+						if not left then
+							left = true
+							bothLeave()
+						end
+						return result
+					end
+					local ok, err = pcall(deliverHome, B)
+					DataService.JournalUpdate = update
+					check(ok and left, when .. ": выход не смоделирован: " .. tostring(err))
+				else
+					if stage == "сдал" then
+						deliverHome(B)
+						check(ItemRegistry.Get(shown).owner == B.UserId, when .. ": сдача не прошла")
+					end
+					bothLeave()
+				end
+				check(
+					ItemRegistry.Get(shown) == nil and countUid(shown) == 0,
+					when .. ": на сервере остался монстр вышедших"
+				)
+				TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+				A, B = again(A), again(B)
+				local keeper = if stage == "сдал" then B else A
+				check(
+					eventually(GameConfig.Theft.ResolveRetrySeconds + 5, function()
+						local record = DataService.GetData(keeper).items[shown]
+						return record ~= nil and record.pending == nil and owners(shown, { A, B }) == 1
+					end),
+					when .. ": монстр не один или не у того"
+				)
+				local entry = ItemRegistry.Get(shown)
+				check(
+					entry and entry.owner == keeper.UserId and countUid(shown) == (if stage == "сдал" then 0 else 1),
+					when .. ": не в музее хозяина или не в инвентаре вора"
+				)
+				uid = if stage == "сдал" then nil else shown
+			end
+		end
 	end
 )
 
@@ -11989,7 +12096,7 @@ test(
 			ItemRegistry.Get(uid).state == "Lifting",
 			"кража с крыши не началась: " .. table.concat(B:Notices(), "; ")
 		)
-		check(A:WasNotified(Loc.Msg("Theft.OnRoof", name)), "хозяин не узнал о воре на крыше")
+		check(A:WasNotified(Loc.Msg("Theft.Started", name)), "хозяин не узнал о воре на крыше")
 		check(B:GetAttribute("ThiefOf") == A.UserId, "нет метки над вором")
 		task.wait(GameConfig.Theft.HoldSeconds + 0.1)
 		TheftService.Handlers.Complete(B, plot, slot)
