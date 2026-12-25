@@ -23,8 +23,10 @@
 -- продажей ценного, нужного музею (Shared/Inventory.Needed) и многих — UI/SellAsk. На шагах обучения 1–3 кнопок «Sell» нет
 -- (GuideRules.Learning). После продажи и «Remove» карточки переезжают: «Sell» и «Remove» других карточек молчат
 -- Sell.AfterList с (D125).
+-- Закрытый в Ловибуме (D130) — всегда отдельной карточкой, вместо дохода — «2:41»: раз в секунду меняется только текст,
+-- вылупился — список собирается заново один раз.
 -- Раздел «Ловибумы» («чип» в строке сортировки): запас Турбо и Меги (LovibumsChanged; D121: уровней нет, Бум бесконечный).
--- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/NumberFormat,
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/HatchRules, Shared/NumberFormat,
 -- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/Inventory, Shared/PenRules, Shared/ThrowRules, Remotes,
 -- Config/Items, Config/Rarities, Config/GameConfig, Config/UITokens, UI/MenuHud, UI/SellAsk.
 
@@ -42,6 +44,7 @@ local GameConfig = require(Config:WaitForChild("GameConfig"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local GuideRules = require(Shared:WaitForChild("GuideRules"))
+local HatchRules = require(Shared:WaitForChild("HatchRules"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Items = require(Config:WaitForChild("Items"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
@@ -69,6 +72,7 @@ type Owned = {
 	rarity: string?, -- редкость особи (D100, сервер); пусто — редкость вида
 	income: number?, -- доход особи в секунду (сервер, IncomeService.Of)
 	zone: number?, -- зона трассы, где поймана (D121, сервер); пусто — родная зона вида
+	hatchAt: number?, -- когда вылупится (D130, сервер); пусто — уже вылупился
 	slot: number?,
 	pending: boolean?,
 }
@@ -78,6 +82,7 @@ type Card = {
 	income: number?,
 	zone: number,
 	uids: { string },
+	hatchAt: number?,
 	slot: number?,
 	count: number,
 	pending: boolean?,
@@ -120,6 +125,7 @@ local gridWidth = 0 -- ширина сетки, px опорного экрана
 local lockPill: Frame
 local lockText: TextLabel
 local actionButtons: { GuiButton } = {}
+local timers: { { label: TextLabel, hatchAt: number } } = {} -- «2:41» на карточках закрытых (D130)
 local lastLock: string? = nil
 
 local function def(itemId: string): any
@@ -217,6 +223,7 @@ end
 -- «×N» — сколько особей в самой карточке (D104 п.12): у выставленной и передаваемой — одна, бейджа нет.
 local function buildCards(): { Card }
 	local cards: { Card } = {}
+	local now = workspace:GetServerTimeNow()
 	local stacks: { [string]: Card } = {}
 	for _, item in owned do
 		if item.slot then
@@ -226,19 +233,22 @@ local function buildCards(): { Card }
 				income = item.income,
 				zone = caughtZone(item),
 				uids = { item.uid },
+				hatchAt = item.hatchAt,
 				slot = item.slot,
 				count = 1,
 			})
-		elseif item.pending then
-			-- украденное ещё передаётся по журналу (D46): отдельная карточка без кнопки
+		elseif item.pending or HatchRules.Closed(item.hatchAt, now) then
+			-- украденное ещё передаётся по журналу (D46) — отдельная карточка без кнопки; закрытый в Ловибуме (D130) — отдельная,
+			-- со своим временем
 			table.insert(cards, {
 				itemId = item.itemId,
 				rarity = item.rarity,
 				income = item.income,
 				zone = caughtZone(item),
 				uids = { item.uid },
+				hatchAt = item.hatchAt,
 				count = 1,
-				pending = true,
+				pending = item.pending,
 			})
 		else
 			-- D100, D122: стопка — тот же вид той же редкости из той же зоны (доход одинаковый)
@@ -405,6 +415,7 @@ end
 
 local function clearGrid()
 	table.clear(actionButtons)
+	table.clear(timers)
 	for _, child in grid:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -450,6 +461,21 @@ local function zoneLine(parent: Instance, index: number, y: number, h: number, o
 	opts.TextSize = T.IncomeText
 	opts.Color = zoneColor(index)
 	line(parent, "Origine", Loc.Text(Loc.Msg("Zone.Number", index)), y, h, opts)
+end
+
+-- Строка дохода карточки — «+X/sec»; у закрытого в Ловибуме — время до вылупления (D130). opts — столбец (X и W).
+local function incomeLine(parent: Instance, card: Card, income: number, y: number, h: number, opts: { [string]: any })
+	local now = workspace:GetServerTimeNow()
+	opts.Font = "Gotham"
+	opts.TextSize = T.IncomeText
+	if card.hatchAt and HatchRules.Closed(card.hatchAt, now) then
+		local label = line(parent, "Revenu", GameTime.Clock(card.hatchAt - now), y, h, opts)
+		table.insert(timers, { label = label, hatchAt = card.hatchAt })
+		return
+	end
+	opts.Gradient = UI.TextGradients.Money
+	opts.Stroke = Color3.fromRGB(15, 51, 0)
+	line(parent, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(income))), y, h, opts)
 end
 
 local render: () -> ()
@@ -662,14 +688,7 @@ local function itemRow(card: Card, order: number, cellWidth: number, extra: numb
 	name.TextWrapped = true -- без него TextScaled показывает только первую строку
 	name.AutoLocalize = false -- уже на языке игрока
 	y += nameH + gap
-	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 18, {
-		X = x,
-		W = w,
-		Font = "Gotham",
-		TextSize = T.IncomeText,
-		Gradient = UI.TextGradients.Money,
-		Stroke = Color3.fromRGB(15, 51, 0),
-	})
+	incomeLine(frame, card, d.income or 0, y, 18, { X = x, W = w })
 	zoneLine(frame, card.zone, y, 18, { X = x, W = w })
 	y += 18 + gap
 	local status, color = statusOf(card)
@@ -727,12 +746,7 @@ local function itemCard(card: Card, order: number, cellWidth: number, extra: num
 	name.TextWrapped = true
 	name.AutoLocalize = false -- уже на языке игрока
 	y += 44
-	line(frame, "Revenu", Loc.Text(Loc.Msg("Income.PerSec", NumberFormat.Short(d.income or 0))), y, 20, {
-		Font = "Gotham",
-		TextSize = T.IncomeText,
-		Gradient = UI.TextGradients.Money,
-		Stroke = Color3.fromRGB(15, 51, 0),
-	})
+	incomeLine(frame, card, d.income or 0, y, 20, {})
 	zoneLine(frame, card.zone, y, 20, {})
 	y += 22
 	local status, color = statusOf(card)
@@ -1291,6 +1305,23 @@ local function isOpen(): boolean
 	return menu ~= nil and menu.IsOpen
 end
 
+-- Время на карточках закрытых (D130): меняется только текст; кто-то вылупился — список заново, один раз. Карточки при этом
+-- переезжают (вылупившийся — в свою стопку): «Sell» и «Remove» молчат, как после продажи.
+local function tickTimers()
+	local now = workspace:GetServerTimeNow()
+	for _, timer in timers do
+		if timer.hatchAt <= now then
+			hush(nil)
+			render()
+			return
+		end
+		local text = GameTime.Clock(timer.hatchAt - now)
+		if timer.label.Text ~= text then
+			timer.label.Text = text
+		end
+	end
+end
+
 -- Доход экспоната на своём месте slot (подсказка «Replace» с рук).
 function InventoryController.IncomeOnSlot(slot: number): number
 	for _, item in owned do
@@ -1396,12 +1427,13 @@ function InventoryController.Init()
 		end
 		return Enum.ContextActionResult.Pass
 	end, false, T.HotKey)
-	-- Пока окно открыто, раз в Refresh секунд — проверка фазы (кнопки и причина запрета).
+	-- Пока окно открыто: время до вылупления на карточках (D130); раз в Refresh секунд — проверка фазы (кнопки и причина запрета).
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		if not isOpen() then
 			return
 		end
+		tickTimers()
 		acc += dt
 		if acc < T.Refresh then
 			return

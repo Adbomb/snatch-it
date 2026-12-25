@@ -2,7 +2,9 @@
 -- Редкий падают на место с пылью (D123: CreatureController.Drop) — кроме своего показа на шаге обучения Earned;
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
 -- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
--- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, PenRules, Items, Rarities, GameConfig, UIKit,
+-- Закрытый в Ловибуме (D130): при постановке — только падение и звук, а прожектор, имя, подъём и звук редкости — в миг
+-- вылупления (Hatched зовёт HatchController).
+-- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, HatchRules, PenRules, Items, Rarities, GameConfig, UIKit,
 -- UITokens, UI/HudLayout, World/CaptureVfx, CreatureController, Util/SoundBus.
 
 local Players = game:GetService("Players")
@@ -12,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local GuideRules = require(Shared:WaitForChild("GuideRules"))
+local HatchRules = require(Shared:WaitForChild("HatchRules"))
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
 local PenRules = require(Shared:WaitForChild("PenRules"))
 local Rarities = require(Shared:WaitForChild("Config"):WaitForChild("Rarities"))
@@ -204,22 +207,22 @@ local function liftAndSpin(exhibit: BasePart, duration: number): () -> ()
 	end
 end
 
--- Монстр падает на место; пыль — когда коснулся пола, размером с монстра.
-local function drop(plot: Model, slot: number)
-	local exhibit = findExhibit(plot, slot)
-	if not exhibit then
-		return
-	end
+-- Монстр (или закрытый Ловибум) высотой height падает на место; пыль — когда коснулся пола. Не закреплён (в руках) —
+-- только пыль, сразу.
+function PresentationController.Drop(exhibit: BasePart, height: number)
 	local cfg = GameConfig.MonsterWalk.Drop
 	local foot = exhibit.Position - Vector3.new(0, exhibit.Size.Y / 2, 0)
-	CreatureController.Drop(exhibit)
-	task.delay(cfg.Seconds * cfg.Land, function()
-		local scale = exhibit.Size.Y / GameConfig.MonsterSize.Height.Common
+	if exhibit.Anchored then
+		CreatureController.Drop(exhibit)
+	end
+	task.delay(if exhibit.Anchored then cfg.Seconds * cfg.Land else 0, function()
+		local scale = height / GameConfig.MonsterSize.Height.Common
 		CaptureVfx.Event(workspace, "Drop", foot, Color3.new(1, 1, 1), scale) -- цвет пыли — свой у слоя Dust
 	end)
 end
 
-local function present(payload: Payload)
+-- hatched — показ в миг вылупления: звук постановки и падение уже были.
+local function present(payload: Payload, hatched: boolean?)
 	if type(payload) ~= "table" or type(payload.itemId) ~= "string" then
 		return
 	end
@@ -237,22 +240,26 @@ local function present(payload: Payload)
 	if plot then
 		isOwnerEvent = plot:GetAttribute("OwnerUserId") == player.UserId
 	end
-	if isOwnerEvent then
+	if isOwnerEvent and not hatched then
 		SoundBus.PlayOnce(GameConfig.Sounds.Place)
 	end
+	local exhibit = if plot then findExhibit(plot, payload.slot) else nil -- ждёт, пока деталь дойдёт до клиента
+	if not plot or not exhibit then
+		return
+	end
 	local earned = isOwnerEvent and player:GetAttribute("GuideStep") == GuideRules.Events.Earned
-	if plot and PenRules.Drops(def.rarity) and not RoofSlots.Is(payload.slot) and not earned then
-		task.spawn(drop, plot, payload.slot)
+	local closed = HatchRules.Closed(exhibit:GetAttribute("HatchAt"), workspace:GetServerTimeNow())
+	if (closed or PenRules.Drops(def.rarity)) and not hatched and not RoofSlots.Is(payload.slot) and not earned then
+		PresentationController.Drop(exhibit, if closed then HatchRules.Height(exhibit.Size.Y) else exhibit.Size.Y)
 	end
 	local duration = GameConfig.Presentation.Duration[def.rarity] or 0
-	if duration <= 0 or not plot then
+	if duration <= 0 or closed then
 		return
 	end
 	local showcases = plot:FindFirstChild("Showcases")
 	local showcase = showcases and showcases:FindFirstChild("Showcase_" .. payload.slot)
-	local exhibit = findExhibit(plot, payload.slot)
 	local onRoof = RoofSlots.Is(payload.slot) -- на крыше тумбы нет: без прожектора и оборота, только имя и баннер (D112)
-	if not exhibit or (not onRoof and not (showcase and showcase:IsA("BasePart"))) then
+	if not onRoof and not (showcase and showcase:IsA("BasePart")) then
 		return
 	end
 
@@ -284,9 +291,30 @@ local function present(payload: Payload)
 	end)
 end
 
+-- Экспонат вылупился на своём месте (D130): тот же показ, что при постановке открытого.
+function PresentationController.Hatched(exhibit: BasePart)
+	local plot = exhibit:FindFirstAncestorWhichIsA("Model")
+	while plot and plot:GetAttribute("PlotIndex") == nil do
+		plot = plot:FindFirstAncestorWhichIsA("Model")
+	end
+	if plot then
+		present(
+			{
+				itemId = exhibit:GetAttribute("ItemId"),
+				rarity = exhibit:GetAttribute("Rarity"),
+				slot = exhibit:GetAttribute("Slot"),
+				plot = plot:GetAttribute("PlotIndex"),
+			} :: Payload,
+			true
+		)
+	end
+end
+
 function PresentationController.Init()
 	gui = UIKit.ScreenGui("Presentation", 8)
-	Remotes.Get(Remotes.Names.ExhibitPlaced).OnClientEvent:Connect(present)
+	Remotes.Get(Remotes.Names.ExhibitPlaced).OnClientEvent:Connect(function(payload)
+		present(payload)
+	end)
 end
 
 return PresentationController

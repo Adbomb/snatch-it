@@ -550,6 +550,9 @@ do
 			GetAttribute = function()
 				return nil
 			end,
+			FindFirstAncestor = function()
+				return nil -- не в шаре «Hatch» (D130)
+			end,
 		}
 		table.insert(lids, lid)
 		table.insert(motors, {
@@ -558,6 +561,9 @@ do
 			Transform = CFrame.identity,
 			IsA = function(_, class)
 				return class == "Motor6D"
+			end,
+			FindFirstAncestor = function()
+				return nil
 			end,
 		})
 	end

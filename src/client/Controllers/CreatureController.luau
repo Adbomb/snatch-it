@@ -23,8 +23,11 @@
 -- кадра — глаза открыты. В руках — прежнее «трепыхание», поверх него моргание и дыхание, без живинок.
 -- Капсула под завесой (атрибут Veiled, ThrowService: показ у бросавшего ещё идёт) не оживает: сервер сделал её детали
 -- прозрачными, а веко при моргании красит клиент — оно одно и было бы видно.
+-- Закрытый в Ловибуме (D130, атрибут HatchAt впереди) спрятан весь: детали, надписи, свет — и те, что дошли позже; шар
+-- вместо него рисует HatchController по списку Closed. Прогулка, веки и живинки ждут вылупления, гулять — ещё через
+-- MonsterWalk.Wait после него.
 -- Монстр для показа (атрибут LifeSeed вместо ItemUid, Util/DevRoof, только Studio) — такой же живой, но не предмет игры.
--- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/InView, Shared/PenRules,
+-- Зависит от Shared/CreatureMotion, Shared/CreatureAnim, Shared/CreatureLife, Shared/HatchRules, Shared/InView, Shared/PenRules,
 -- Shared/PenWalk, Shared/GameTime, Shared/GuideRules, Config/Items, Shared/BossClips, Config/CreatureRigs,
 -- Config/GameConfig, Config/UITokens, Util/LifeMeter.
 
@@ -42,6 +45,7 @@ local CreatureRigs = require(Config:WaitForChild("CreatureRigs"))
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 local GameTime = require(Shared:WaitForChild("GameTime"))
 local GuideRules = require(Shared:WaitForChild("GuideRules"))
+local HatchRules = require(Shared:WaitForChild("HatchRules"))
 local InView = require(Shared:WaitForChild("InView"))
 local Items = require(Config:WaitForChild("Items"))
 local PenRules = require(Shared:WaitForChild("PenRules"))
@@ -56,6 +60,9 @@ local NEAR = 60 -- существо у босса ближе — каждый к
 
 local CreatureController = {}
 
+-- Закрытые в Ловибуме и не под завесой: корень → когда вылупится (время сервера).
+CreatureController.Closed = {} :: { [BasePart]: number }
+
 type Entry = {
 	root: BasePart,
 	itemId: string,
@@ -67,6 +74,7 @@ type Entry = {
 	visualWeld: Weld?,
 	visualC0: CFrame?,
 	hidden: boolean,
+	switches: { [Instance]: boolean }, -- у спрятанного: надписи и свет → включить ли их, когда покажется
 	odd: boolean,
 	outline: Highlight?,
 	group: Model?, -- модель «Outline» с блоками на время обводки
@@ -213,6 +221,55 @@ local function warm(rig: any)
 	end)
 end
 
+-- Спрятать деталь, надпись или свет монстра; шар «Hatch» — не монстр.
+local function hide(entry: Entry, d: Instance)
+	if d:FindFirstAncestor(HatchRules.Model) then
+		return
+	elseif d:IsA("BasePart") then
+		d.LocalTransparencyModifier = 1
+	elseif d:IsA("BillboardGui") or d:IsA("Light") or d:IsA("ParticleEmitter") then
+		local switch = d :: any
+		entry.switches[d] = switch.Enabled
+		switch.Enabled = false
+	end
+end
+
+local function setHidden(entry: Entry, hidden: boolean)
+	if entry.hidden == hidden then
+		-- сервер включает надписи сам, когда снимает завесу: спрятанному — держать выключенными
+		for d in if hidden then entry.switches else {} do
+			local switch = d :: any
+			if switch.Enabled then
+				entry.switches[d] = true
+				switch.Enabled = false
+			end
+		end
+		return
+	end
+	entry.hidden = hidden
+	if hidden then
+		for _, d in entry.root:GetDescendants() do
+			hide(entry, d)
+		end
+		return
+	end
+	for _, d in entry.root:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = 0
+		end
+	end
+	for d, on in entry.switches do
+		(d :: any).Enabled = on
+	end
+	table.clear(entry.switches)
+end
+
+-- Закрыт в Ловибуме или под завесой — монстра не видно.
+local function covered(root: BasePart, now: number): (boolean, boolean)
+	local closed = HatchRules.Closed(root:GetAttribute("HatchAt"), now)
+	return closed or root:GetAttribute("Veiled") ~= nil, closed
+end
+
 local function track(root: BasePart)
 	if tracked[root] then
 		return
@@ -239,6 +296,7 @@ local function track(root: BasePart)
 		visualWeld = nil,
 		visualC0 = nil,
 		hidden = false,
+		switches = {},
 		odd = seed % 2 == 1,
 		gait = nil,
 		speed = 0,
@@ -270,24 +328,18 @@ local function track(root: BasePart)
 	for _, d in root:GetDescendants() do
 		adopt(d)
 	end
-	entry.added = root.DescendantAdded:Connect(adopt)
+	entry.added = root.DescendantAdded:Connect(function(d)
+		adopt(d)
+		if entry.hidden then
+			hide(entry, d)
+		end
+	end)
 	entry.placed = root:GetAttributeChangedSignal("WalkFrom"):Connect(function()
 		entry.renew = true
 	end)
 	tracked[root] = entry
-end
-
-local function setHidden(entry: Entry, hidden: boolean)
-	if entry.hidden == hidden then
-		return
-	end
-	entry.hidden = hidden
-	for _, d in entry.root:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.LocalTransparencyModifier = if hidden then 1 else 0
-		elseif d:IsA("BillboardGui") then
-			d.Enabled = not hidden
-		end
+	if covered(root, workspace:GetServerTimeNow()) then
+		setHidden(entry, true) -- сразу: до первого кадра
 	end
 end
 
@@ -309,7 +361,9 @@ local function renew(entry: Entry)
 	local radius = PenRules.Radius(field, entry.itemId, rarity)
 	local length = math.max(root.Size.X, root.Size.Z)
 	entry.walk = PenWalk.New(entry.seed, radius, speeds.walk, attrNumber(root, "RigScale") or 1, length, rarity)
-	entry.center, entry.from = center, attrNumber(root, "WalkFrom") or 0
+	local hatchAt = attrNumber(root, "HatchAt")
+	entry.center = center
+	entry.from = math.max(attrNumber(root, "WalkFrom") or 0, if hatchAt then hatchAt + WALK.Wait else 0)
 	if root.Anchored then
 		root.CFrame = center
 	end
@@ -415,6 +469,7 @@ local function step(dt: number)
 				entry.placed:Disconnect()
 			end
 			tracked[root] = nil
+			CreatureController.Closed[root] = nil
 			continue
 		end
 		local home = root:GetAttribute("Home")
@@ -431,7 +486,11 @@ local function step(dt: number)
 			entry.clock.seen = true
 			passed = dt * (if dist > NEAR then 2 else 1)
 		else
-			setHidden(entry, false)
+			local hidden, closed = covered(root, now)
+			setHidden(entry, hidden)
+			CreatureController.Closed[root] = if closed and not root:GetAttribute("Veiled")
+				then root:GetAttribute("HatchAt")
+				else nil
 			if entry.renew then
 				renew(entry)
 			end
@@ -439,7 +498,7 @@ local function step(dt: number)
 				fallStep(entry, dt)
 			end
 			local share = InView.Share(view, root.Position, root.Size)
-			if not share or root:GetAttribute("Veiled") then
+			if not share or hidden then
 				rest(entry)
 				continue
 			end

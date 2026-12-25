@@ -46,6 +46,7 @@ require(Controllers:WaitForChild("CatchController")).Init() -- D55: мини-и�
 require(Controllers:WaitForChild("LovibumFxController")).Init() -- D55: эффекты поимки у всех рядом
 require(Controllers:WaitForChild("MusicController")).Init() -- музыка лобби и броска (по образцу владельца)
 require(Controllers:WaitForChild("ThrowController")).Init() -- D75: бросок вдаль с края обрыва
+require(Controllers:WaitForChild("HatchController")).Init() -- D130: закрытый Ловибум до вылупления
 require(Controllers:WaitForChild("ToCannonController")).Init() -- D116: кнопка «To Cannon» — перенос к пушке
 require(Controllers:WaitForChild("SettingsController")).Init() -- D80: «Настройки» — меньше вспышек и тряски
 require(Controllers:WaitForChild("DevMonsterController")).Init() -- пробные монстры D107 (только Studio, DevTools «Monster»)
