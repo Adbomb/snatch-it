@@ -561,7 +561,7 @@
     (имя действия); сервер: `OwnerTestService.run` — владелец, вид сервера, пауза; действия те же, что у команд
     чата, плюс `Goto` («К дракону» без боя, `GameConfig.OwnerTest.ViewAt`).
     Кнопки приёмки музея ×3 (только тестовый сервер, 2026-12-24): `Fill` — свой музей настоящими монстрами (ур. 10, места 1–24), музеи без
-    хозяина — показом (`DevRoof.FillFree`); `Raid` — сосед с тремя монстрами, дверью и ловушкой (`Util/OwnerTestNeighbor`, D127) и время — за `RaidLead` 5 с до подготовки Судной ночи; `Tutorial` — профиль новичка и обучение с шага 1
+    хозяина — показом (`DevRoof.FillFree`); `Raid` — сосед с четырьмя монстрами, дверью и ловушкой (тот же `Services/NeighborService`, что и робо-музей; D127, D136) и время — за `RaidLead` 5 с до подготовки Судной ночи; `Tutorial` — профиль новичка и обучение с шага 1
     (ночью и в подготовку наступает день). Всё, что пишет в профиль, — `Util/OwnerTestProfile`: только профиль в памяти (`InMemory`), настоящий —
     отказ. В Studio — DevTools `OwnerTest <userId> Fill|Raid|Tutorial`. Место панели на телефоне — `check_hud`.
 - HUD v2 (D48 v2): иконки — `client/UI/HudIcons` по `UITokens.HudIcons` (путь CheckUIIcons или rbxassetid); колонка
@@ -1532,5 +1532,15 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   pcall; ответ, пришедший после снятого показа, сразу отвечает серверу «Shown».
 - **Лампа места** — `PartBuilder.aimLamp`: у X3 спереди (`MuseumLayoutX3.Lights.Lamp.Front` по редкости, `Bright` — этаж и
   балкон), на том же Attachment и прожектор показа. Место 1 и набор «B» — сверху.
+- **Робот-сосед (D136)** — `Services/NeighborService`: раз в `GameConfig.Neighbor.Check` с смотрит, нужен ли он (правила —
+  `Shared/NeighborRules`, без Roblox API), и занимает свободный участок как обычный хозяин (`TestPlayer` с `IsNeighbor`, профиль в
+  памяти, userId −1001). Признак в коде — `NeighborRules.Is(owner)`, на клиенте — атрибут участка `Neighbor` (`Util/Plots`: `Thieves`,
+  `Robot`). `PlotService.OnFull` — робот отдаёт участок живому сразу. На время тестов — `NeighborService.Hold(true)`.
+- **Кража у робота** — `TheftService.transferBody`: без журнала передачи и подтверждений, монстр сразу у вора. Денег роботу нет
+  (`RaidRewardService`), гантель у его участка молчит и без таблички (`GymService`, `GymController`).
+- **Воров нет — ночь зовёт красть**: сервер — `RaidService.Danger`, клиент — `Plots.Thieves()`; тексты «Get ready to snatch» у
+  `RaidNightController`, `TimeController`, цель вида «Robo» — `GoalRules`; линию к воротам робота рисует `GoalController`.
+- **Честный прогон (D133)** — при `Workspace.HonestRun` отказывают и функции `DevTools` (кроме `Info`), и `RunServerTests`;
+  `ThrowPress <id> <место>` ждёт место шкалы (`ThrowRules.PressNow`); строка `[Pace]` раз в `GameConfig.Dev.PaceSeconds`.
 - **Цвет букв редкости в мире** — `UITokens.RarityText` (светлый край); `RarityColor` — прожекторы, рамки, сцена.
 - **Строка цели** — `Goal.Place`, когда в инвентаре лежат монстры для постамента; плашка по тексту — `HudMath.GoalWidth`.
