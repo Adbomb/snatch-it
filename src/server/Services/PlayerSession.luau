@@ -2,7 +2,7 @@
 -- (Main вызывает Join/Leave на PlayerAdded/PlayerRemoving, Server/Tests — для тестовых игроков с профилем в памяти).
 -- Зависит от CarryService, DataService, GymService, MuseumService, PlotService, InventoryService, TheftService, DefenseService,
 -- VaultService, ShopService и TutorialService (D55), SettingsService (D80), RoofBossService (D101), GuideService (D104),
--- Util/Notify, Util/Log.
+-- PvpService и RaidService (гость Судной ночи, D126), Util/Notify, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -16,7 +16,9 @@ local DataService = require(Server.Services.DataService)
 local GymService = require(Server.Services.GymService)
 local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
+local PvpService = require(Server.Services.PvpService)
 local RaidGuideService = require(Server.Services.RaidGuideService)
+local RaidService = require(Server.Services.RaidService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local InventoryService = require(Server.Services.InventoryService)
 local TheftService = require(Server.Services.TheftService)
@@ -61,6 +63,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	-- первый вход — на спавне, следующие — в своём музее (D120); veteran — уже игравший по определению
 	ArrivalService.OnPlayerLoaded(player, DataService.Visits(player) <= 1 and not (options and options.veteran))
 	GymService.OnPlayerLoaded(player, plot)
+	PvpService.OnPlayerLoaded(player) -- гость Судной ночи (D126 п. 8): до музея — грабить нельзя с первого мига
 	MuseumService.LoadMuseum(player)
 	RoofBossService.Show(player) -- босс на крыше музея (D101 шаг 6)
 	InventoryService.Sync(player)
@@ -88,6 +91,7 @@ function PlayerSession.Leave(player: Player)
 		{ "обучение", TutorialService.OnPlayerLeaving }, -- учебные поимка, существо и пёс убираются (D55)
 		{ "мини-обучение", GuideService.OnPlayerLeaving }, -- D104
 		{ "RaidGuide", RaidGuideService.OnPlayerLeaving }, -- D119
+		{ "Raid", RaidService.OnPlayerLeaving }, -- D126 п. 8: гость, время выхода
 		{ "Carried", InventoryService.OnPlayerLeaving }, -- D125: вышел с монстром — монстр в инвентаре
 		{ "руки", CarryService.OnPlayerRemoving },
 		{ "музей", MuseumService.UnloadMuseum },

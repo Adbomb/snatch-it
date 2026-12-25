@@ -15,8 +15,8 @@
 --     шаги — те же, что у них, но без участка и сессии. Новый шаг в PlayerSession — добавить и сюда.
 -- Зависит от DataService, ItemRegistry, MuseumService, MuseumUpgradeService, PlotService, RoofBossService, CarryService,
 -- GymService, InventoryService, IncomeService, TheftService, DefenseService, ShopService, SettingsService, TutorialService,
--- GuideService, RaidGuideService, Util/DevRoof, Util/ItemFactory, Shared/Remotes, Shared/RoofSlots, Shared/MuseumRules,
--- Shared/ThrowRules, Shared/TutorialRules, Config/ProfileTemplate, Vendor/ProfileStore.
+-- GuideService, RaidGuideService, PvpService и RaidService (гость ночи), Util/DevRoof, Util/ItemFactory, Shared/Remotes,
+-- Shared/RoofSlots, Shared/MuseumRules, Shared/ThrowRules, Shared/TutorialRules, Config/ProfileTemplate, Vendor/ProfileStore.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,7 +42,9 @@ local ItemRegistry = require(Server.Services.ItemRegistry)
 local MuseumService = require(Server.Services.MuseumService)
 local MuseumUpgradeService = require(Server.Services.MuseumUpgradeService)
 local PlotService = require(Server.Services.PlotService)
+local PvpService = require(Server.Services.PvpService)
 local RaidGuideService = require(Server.Services.RaidGuideService)
+local RaidService = require(Server.Services.RaidService)
 local RoofBossService = require(Server.Services.RoofBossService)
 local SettingsService = require(Server.Services.SettingsService)
 local ShopService = require(Server.Services.ShopService)
@@ -156,6 +158,7 @@ function OwnerTestProfile.Restart(player: Player): boolean
 	TutorialService.OnPlayerLeaving(player)
 	GuideService.OnPlayerLeaving(player)
 	RaidGuideService.OnPlayerLeaving(player) -- память подсказок первой Судной ночи
+	RaidService.OnPlayerLeaving(player)
 	-- игрок остаётся в игре: прежняя подсказка и пульс щита сами не уйдут — новая память о них уже не знает
 	Remotes.FireClient(Remotes.Names.RaidHint, player, nil)
 	InventoryService.OnPlayerLeaving(player) -- ноша и брошенные — в прежний профиль: в новый не вернутся
@@ -171,6 +174,7 @@ function OwnerTestProfile.Restart(player: Player): boolean
 		TutorialRules.Skip(data)
 	end
 	-- как PlayerSession.Join
+	PvpService.OnPlayerLoaded(player)
 	MuseumUpgradeService.Refresh(player) -- здание, монеты, инвентарь, защита
 	GymService.OnPlayerLoaded(player, plot)
 	IncomeService.Handlers.Refresh(player)

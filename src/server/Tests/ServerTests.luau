@@ -2340,11 +2340,18 @@ test(
 		check(not PvpService.IsProtected(B), "защита дольше 3 с")
 		devices(true, "защита кончилась")
 
-		-- без срока (гость, D126 п. 8): держится, пока сам не нападёт
+		-- гость (D126 п. 8) — без срока: не бьют и не грабят, пока сам не нападёт
+		local RaidService = require(Server.Services.RaidService)
+		local event = GameTime.DoomEventId(GameTime.Now())
+		local function robbable(): boolean
+			return RaidService.Block(B, event) ~= "Guest"
+		end
 		local function guarded()
-			PvpService.Protect(B)
+			local stats = DataService.GetData(B).stats
+			stats.nightSeen, stats.leftAt = nil, nil
+			PvpService.OnPlayerLoaded(B)
 			PvpService.Protect(B, 0) -- короткая защита длинную не урезает
-			check(PvpService.IsProtected(B), "нет защиты без срока")
+			check(PvpService.IsProtected(B) and not robbable(), "гость без защиты")
 			fb.lastAttack = -math.huge
 			settle()
 		end
@@ -2352,7 +2359,7 @@ test(
 		face(B, A, street(A))
 		PvpService.Handlers.Attack(B)
 		check(
-			fa.hp < fa.maxHp and not PvpService.IsProtected(B),
+			fa.hp < fa.maxHp and not PvpService.IsProtected(B) and robbable(),
 			"ударил игрока, а защита осталась"
 		)
 		A:MoveTo(street(A) + V3(0, 0, 200))
@@ -2362,14 +2369,14 @@ test(
 		local hits = robot.hp
 		PvpService.Handlers.Attack(B)
 		check(
-			robot.hp == hits - 1 and not PvpService.IsProtected(B),
+			robot.hp == hits - 1 and not PvpService.IsProtected(B) and robbable(),
 			"ударил робота, а защита осталась"
 		)
 		guarded()
 		near(B, plotA.showcases[1])
 		TheftService.Handlers.Begin(B, plotA, 1)
 		check(
-			ItemRegistry.Get(uid).state == "Lifting" and not PvpService.IsProtected(B),
+			ItemRegistry.Get(uid).state == "Lifting" and not PvpService.IsProtected(B) and robbable(),
 			"начал кражу, а защита осталась: " .. table.concat(B:Notices(), "; ")
 		)
 		TheftService.Handlers.Cancel(B)
@@ -2379,8 +2386,134 @@ test(
 		B:MoveTo(origin * V3(0, 3, -4)) -- на крыльце у ворот
 		DefenseService.Handlers.HackBegin(B, A, plotA)
 		check(
-			museum.hackBegan[B] and not PvpService.IsProtected(B),
+			museum.hackBegan[B] and not PvpService.IsProtected(B) and robbable(),
 			"начал взлом, а защита осталась"
+		)
+	end
+)
+
+test(
+	"D126 гость: вошёл в Судную ночь или меньше чем за 60 с до неё; застал эту ночь или вернулся раньше 10 минут — нет; перезаход защиты не даёт",
+	function(A, _B, ctx)
+		local RaidService = require(Server.Services.RaidService)
+		local function isGuest(player: any): boolean
+			local guest = RaidService.IsGuest(player, TimeService.Current().cycle)
+			check(
+				PvpService.IsProtected(player) == guest,
+				"бить гостя можно, а грабить нельзя — или наоборот"
+			)
+			return guest
+		end
+		local data = DataService.GetData(A)
+		for _, case in
+			{
+				{ name = "за 61 с до ночи", before = 61, guest = false },
+				{ name = "за 59 с до ночи", before = 59, guest = true },
+				{ name = "в Судную ночь", before = -5, guest = true },
+				{ name = "вернулся через 9 минут", before = -5, left = 540, guest = false },
+				{ name = "вернулся через 10 минут", before = -5, left = 600, guest = true },
+			}
+		do
+			TimeService.SkipTo("DoomNight", case.before)
+			check(
+				data.stats.nightSeen == TimeService.Current().cycle,
+				case.name .. ": номер ночи не записан тому, кто на сервере"
+			)
+			PvpService.Protect(A)
+			PvpService.Unprotect(A)
+			data.stats.nightSeen = nil
+			data.stats.leftAt = if case.left then os.time() - case.left else nil
+			PvpService.OnPlayerLoaded(A)
+			check(isGuest(A) == case.guest, case.name .. ": гость — " .. tostring(not case.guest))
+			check(
+				data.stats.nightSeen == TimeService.Current().cycle,
+				case.name .. ": номер ночи не записан"
+			)
+		end
+
+		-- настоящие вход и выход: новый игрок — гость, перезашёл — уже нет; выход из профиля виден по leftAt
+		local C = TestPlayer.new("Тест_гость")
+		ctx.track(C)
+		check(join(C), "гость не вошёл")
+		check(isGuest(C), "вошёл в Судную ночь, а не гость")
+		local userId, profile = C.UserId, DataService.GetData(C)
+		leave(C)
+		check(math.abs(os.time() - profile.stats.leftAt) <= 2, "время выхода не записано")
+		C = TestPlayer.new("Тест_гость_снова")
+		C.UserId = userId
+		ctx.track(C)
+		check(join(C), "гость не вошёл снова")
+		check(not isGuest(C), "перезашёл в ту же ночь — снова гость")
+		-- в следующую ночь — тоже: вышел меньше 10 минут назад
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		leave(C)
+		TimeService.SkipTo("DoomNight", 30)
+		C = TestPlayer.new("Тест_гость_в_третий_раз")
+		C.UserId = userId
+		ctx.track(C)
+		check(join(C), "гость не вошёл в третий раз")
+		check(not isGuest(C), "вернулся раньше 10 минут, а гость")
+		-- профиль закрыл сам ProfileStore (остановка сервера): время выхода тоже записано
+		profile = DataService.GetData(C)
+		profile.stats.leftAt = nil
+		DataService.Handlers.Profile(C):EndSession()
+		check(
+			profile.stats.leftAt ~= nil,
+			"остановка сервера: время выхода не записано"
+		)
+	end
+)
+
+test(
+	"D126 гость: не ограбить и не ударить, монстр на месте; ударил сам — бьют и грабят, перезаход не вернёт; утром — как все",
+	function(A, B, ctx)
+		local RaidService = require(Server.Services.RaidService)
+		local uid = displayOwn(ctx, A, 1)
+		local stats = DataService.GetData(A).stats
+		local plot = plotOf(A)
+		local line = "This player just joined — try another museum"
+		local fa = PvpService.Handlers.Fighter(A)
+		-- B пробует обокрасть и ударить; дошло ли до кражи и сняло ли HP
+		local function attacked(): (boolean, boolean)
+			rested(B)
+			B:ClearSent()
+			steal(B, A, 1, 0.1) -- раньше срока: не унесёт, только начнёт
+			local began = not B:WasNotified(line)
+			face(B, A, street(A))
+			PvpService.Handlers.Recover(A)
+			fa = PvpService.Handlers.Fighter(A)
+			PvpService.Handlers.Fighter(B).lastAttack = -math.huge
+			settle()
+			PvpService.Handlers.Attack(B)
+			return began, fa.hp < fa.maxHp
+		end
+		doomNight()
+		PvpService.Handlers.Reset()
+		stats.nightSeen, stats.leftAt = nil, nil
+		PvpService.OnPlayerLoaded(A)
+		local began, hurt = attacked()
+		check(not began, "гостя грабят: " .. table.concat(B:Notices(), "; "))
+		check(not hurt, "гостя ударили")
+		check(ItemRegistry.Get(uid).state == "Displayed", "монстр не на месте")
+		-- ударил сам: защиты нет до конца ночи, вход заново её не вернёт
+		face(A, B, street(A))
+		PvpService.Handlers.Fighter(A).lastAttack = -math.huge
+		settle()
+		PvpService.Handlers.Attack(A)
+		check(not PvpService.IsProtected(A), "гость ударил, а защита осталась")
+		for _, when in { "ударил", "вошёл заново" } do
+			began, hurt = attacked()
+			check(began and hurt, ("%s: грабят %s, бьют %s"):format(when, tostring(began), tostring(hurt)))
+			check(ItemRegistry.Get(uid).state == "Displayed", when .. ": монстр не на месте")
+			PvpService.OnPlayerLoaded(A)
+		end
+		-- гостем пришёл на ту ночь, а в следующую — как все
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		doomNight()
+		PvpService.Handlers.Reset()
+		check(
+			RaidService.Block(A, GameTime.DoomEventId(GameTime.Now())) == nil and not PvpService.IsProtected(A),
+			"в следующую ночь всё ещё гость"
 		)
 	end
 )
@@ -13580,7 +13713,7 @@ test(
 )
 
 test(
-	"D126 твёрдая дверь: до ночи насквозь; ночью чужого не пускают полотно и щиты, хозяин с ношей проходит, вор с добычей выходит; взломали — деталей нет, запись до утра",
+	"D126 твёрдая дверь: до ночи насквозь; гостя Судной ночи с её началом выставило; чужого не пускают полотно и щиты, хозяин с ношей проходит, вор с добычей выходит; взломали — деталей нет, запись до утра",
 	function(A, B, ctx)
 		displayOwn(ctx, A, 1)
 		TimeService.SkipTo("Preparation", -5)
@@ -13628,10 +13761,20 @@ test(
 			return hard > 0
 		end
 		check(not stops(B) and not stops(A), "до ночи дверь твёрдая")
-		B:MoveTo(plot.floorOrigin * SPOT.Yard) -- гость внутри: сначала за дверь, потом она твёрдая
+		-- гость Судной ночи (п. 8) в чужом музее: в подготовку выйдет сам, с началом ночи — сначала за дверь, потом она твёрдая
+		TimeService.SkipTo("DoomNight", 30)
+		local stats = DataService.GetData(B).stats
+		stats.nightSeen, stats.leftAt = nil, nil
+		PvpService.OnPlayerLoaded(B)
+		check(
+			PvpService.IsProtected(B) and not stops(B),
+			"не гость или заперт внутри в подготовку"
+		)
+		B:MoveTo(plot.floorOrigin * SPOT.Yard)
 		local uid = carry(ctx, A)
 		doomNight()
 		check(putOut(plot, B), "гостя не выставило, а дверь закрылась")
+		check(PvpService.IsProtected(B), "с началом ночи гость потерял защиту")
 		check(stops(B) and not stops(A), "ночью чужой проходит или хозяин упёрся")
 		check(
 			ItemRegistry.GetCarriedBy(A) == uid and not (ItemRegistry.Get(uid) :: any).part.CanCollide,

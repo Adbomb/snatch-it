@@ -173,6 +173,12 @@ GameConfig.Pvp = {
 	SwingTolerance = 0.1, -- запас перезарядки на сети (клиент шлёт не чаще AttackInterval)
 }
 
+-- Гость Судной ночи (D126 п. 8, Shared/RaidRules, RaidService).
+GameConfig.Raid = {
+	GuestLead = 60, -- вошёл в Судную ночь или меньше чем за столько секунд до неё — гость: его не грабят и не бьют
+	GuestReturn = 600, -- вернулся раньше чем через столько секунд — не гость
+}
+
 -- Загрузка ассетов у клиента при входе (этап C.2, Controllers/AssetLoaderController): сначала материалы мира,
 -- интерфейс и всё ближе CriticalRadius от персонажа, потом остальное — пачками по Batch. Неудачные (Failure,
 -- TimedOut) повторяются после пауз RetryDelays (с), потом записываются в журнал. CharacterWait — сколько ждать

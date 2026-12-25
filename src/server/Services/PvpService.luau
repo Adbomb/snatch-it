@@ -6,11 +6,12 @@
 -- HP 0 — нокаут: отброс от ударившего, KnockSeconds лежит со звёздами над головой, не ходит, не прыгает, не бьёт и
 -- неуязвим, потом встаёт на месте с полным HP. Вор с добычей проиграл — добыча сразу у владельца (TheftService.OnDefeated).
 -- Защита (D126): встал — ещё ProtectSeconds его не бьют и устройства музеев не видят (Protect, IsProtected; без срока —
--- для гостя); попал ударом по игроку или роботу, начал кражу или взлом — защиты нет, взмах в пустоту её не снимает.
+-- для гостя, RaidService); попал ударом по игроку или роботу, начал кражу или взлом — защиты нет, взмах в пустоту её
+-- не снимает.
 -- Эффекты (замах, попадание, нокаут) — событие PvpEffect игрокам рядом, рисует клиент (PvpController).
 -- Правила — Shared/PvpRules (проверяются в Lune). Бой с боссами — отдельно (BattleService), общих формул нет.
--- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, TheftService, TimeService, Shared/PvpRules,
--- Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота
+-- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, RaidService, TheftService, TimeService,
+-- Shared/PvpRules, Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота
 -- и отброс), GameConfig.
 
 local Players = game:GetService("Players")
@@ -31,6 +32,7 @@ local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local PlotService = require(Server.Services.PlotService)
 local MoveGuard = require(Server.Services.MoveGuard)
+local RaidService = require(Server.Services.RaidService)
 local TheftService = require(Server.Services.TheftService)
 local TimeService = require(Server.Services.TimeService)
 local Log = require(Server.Util.Log)
@@ -85,12 +87,21 @@ function PvpService.Protect(player: any, seconds: number?)
 	protected[player] = math.max(protected[player] or 0, if seconds then os.clock() + seconds else math.huge)
 end
 
+-- Напал сам: защиты нет, и гостя (D126 п. 8) с этого мига можно грабить.
 function PvpService.Unprotect(player: any)
 	protected[player] = nil
+	RaidService.Expose(player)
 end
 
 function PvpService.IsProtected(player: any): boolean
 	return (protected[player] or 0) > os.clock()
+end
+
+-- Игрок вошёл (PlayerSession.Join, до загрузки музея): гостя Судной ночи не бьют, пока сам не нападёт.
+function PvpService.OnPlayerLoaded(player: any)
+	if RaidService.Enter(player) then
+		PvpService.Protect(player)
+	end
 end
 
 local function isStudent(player: any): boolean
@@ -415,8 +426,8 @@ function PvpService.Init()
 		if state.phase == "DoomNight" or (previous and previous.phase == "DoomNight") then
 			reset()
 		end
-		if previous and previous.phase == "DoomNight" then
-			table.clear(protected) -- защита — только на эту ночь
+		if state.phase ~= "DoomNight" or (previous and previous.phase == "DoomNight") then
+			table.clear(protected) -- защита — только на эту ночь; ночь стала тихой — гостю она не нужна
 		end
 	end)
 	TheftService.OnBegan(PvpService.Unprotect)

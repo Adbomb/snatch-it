@@ -83,7 +83,7 @@ end
 print("Кого грабить нельзя (D126 п. 1):")
 do
 	local function facts(over)
-		local f = { student = false, newcomer = false, robbed = false, displayed = 3, items = 5 }
+		local f = { student = false, newcomer = false, guest = false, robbed = false, displayed = 3, items = 5 }
 		for k, v in over or {} do
 			f[k] = v
 		end
@@ -92,6 +92,7 @@ do
 	check(RaidRules.Block(facts()) == nil, "обычный музей — можно")
 	check(RaidRules.Block(facts({ student = true })) == "Student", "ученик")
 	check(RaidRules.Block(facts({ newcomer = true })) == "Newcomer", "новичок под защитой первой ночи")
+	check(RaidRules.Block(facts({ guest = true })) == "Guest", "гость Судной ночи")
 	check(RaidRules.Block(facts({ robbed = true })) == "Robbed", "этой ночью уже потерял")
 	check(RaidRules.Block(facts({ displayed = 0 })) == "Empty", "на постаментах пусто")
 	check(RaidRules.Block(facts({ displayed = 1, items = 1 })) == "Only", "единственный монстр")
@@ -104,9 +105,25 @@ do
 		)
 	end
 	check(not RaidRules.IsStudent({}) and not RaidRules.IsStudent(nil), "нет записи обучения — не ученик")
-	for _, reason in { "Student", "Newcomer", "Robbed", "Empty", "Only" } do
+	for _, reason in { "Student", "Newcomer", "Guest", "Robbed", "Empty", "Only" } do
 		check(RaidRules.Texts[reason] ~= nil, "строка вору: " .. reason)
 	end
+end
+
+print("Гость Судной ночи (D126 п. 8):")
+do
+	local NOW, AWAY = 100000, 600
+	check(GameConfig.Raid.GuestLead == 60 and GameConfig.Raid.GuestReturn == AWAY, "за 60 с до ночи; 10 минут")
+	local function guest(night, stats)
+		return RaidRules.IsGuest(stats, night, NOW, AWAY)
+	end
+	check(guest(EVENT, {}), "первый вход: записи о выходе нет — гость")
+	check(not guest(nil, {}), "до ночи далеко — не гость")
+	check(not guest(EVENT, { nightSeen = EVENT }), "эту ночь уже застал — не гость")
+	check(guest(EVENT, { nightSeen = EVENT - 1 }), "застал прошлую — гость")
+	check(not guest(EVENT, { leftAt = NOW - AWAY + 1 }), "вернулся раньше 10 минут — не гость")
+	check(guest(EVENT, { leftAt = NOW - AWAY }), "через 10 минут — гость")
+	check(not guest(EVENT, { nightSeen = EVENT, leftAt = NOW - AWAY }), "вышел в эту ночь и ждал — не гость")
 end
 
 print("Удержание 3 с и завершение:")

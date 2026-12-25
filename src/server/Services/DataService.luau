@@ -159,8 +159,12 @@ finishLoad = function(player: Player, profile: any): boolean
 		return false
 	end
 	profile.OnLastSave:Connect(function()
+		if profiles[player] ~= profile then
+			return -- обычный выход (Release): ноша и время выхода уже записаны (PlayerSession.Leave)
+		end
+		DataService.SetStat(player, "leftAt", os.time()) -- D126 п. 8: как RaidService.OnPlayerLeaving
 		local onClosing = DataService.OnClosing
-		if onClosing and profiles[player] == profile then -- обычный выход (Release) сюда не доходит: ноша уже записана
+		if onClosing then
 			onClosing(player)
 		end
 	end)

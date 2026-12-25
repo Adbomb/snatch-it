@@ -174,6 +174,7 @@ function DevRoof.Raid(words: { string }): string
 		if not ok or not joined then
 			return "хозяин не вошёл"
 		end
+		require(Server.Services.PvpService).Unprotect(host) -- вошёл ночью — гость (D126): у него не украсть, а нужно
 		for index = 1, RoofSlots.Count do
 			-- «вид» — Легендарный на крышу, «вид:редкость» — экспонат на постамент с тем же номером
 			local itemId, rarity = table.unpack(string.split(words[2 + index] or "", ":"))
