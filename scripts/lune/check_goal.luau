@@ -1,6 +1,6 @@
 --!nocheck
 -- Проверка строки цели без Roblox Studio (D123 п. 3е, D125 п. 2и, Shared/GoalRules): порядок целей по веткам — монстр в
--- руках, подготовка, Судная ночь (и кто этой ночью уже украл, D127), пустые постаменты, что дешевле, — ночной запрет,
+-- руках, подготовка, Судная ночь (кто этой ночью уже украл, D127; у кого красть, D129), пустые постаменты, что дешевле, — ночной запрет,
 -- границы метров (0, 99, 100, 1099, 1100, 1199, 1200 и дальше), последний уровень гантели и музея, перевод каждой
 -- строки; место и размеры строки на экранах (UI/GoalLine.Place, UITokens.Goal): вдвое ниже панели обучения, на экране,
 -- вне столбика меню.
@@ -148,14 +148,25 @@ check(
 	night("Preparation", { filled = 0 }).kind == "Train",
 	"подготовка, постаменты пусты — беречь некого"
 )
-local guard = night("DoomNight", { filled = 1, coins = rich, room = false })
+local guard = night("DoomNight", { filled = 1, coins = rich, room = false, victims = true })
 check(
 	guard.kind == "Guard" and guard.text == "Guard your monsters or snatch one!",
 	"Судная ночь — беречь или красть"
 )
+for _, victims in { false, "nil" } :: { any } do
+	local alone = night("DoomNight", { filled = 1, coins = rich, room = false, victims = victims })
+	check(
+		alone.kind == "Guard" and alone.text == "Guard your monsters!",
+		"красть не у кого — только беречь (D129): victims = " .. tostring(victims)
+	)
+end
+check(
+	night("DoomNight", { filled = 0, room = false, victims = true }).kind == "Train",
+	"Судная ночь, постаменты пусты — беречь нечего"
+)
 -- номер ночи и последней своей кражи (D127): уже украл — только беречь; кража прошлой ночи этой не мешает
 local function stole(over: { [string]: any }): any
-	over.filled, over.room = over.filled or 1, false
+	over.filled, over.room, over.victims = over.filled or 1, false, true
 	return night("DoomNight", over)
 end
 check(

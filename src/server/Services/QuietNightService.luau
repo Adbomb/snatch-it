@@ -1,12 +1,11 @@
--- Тихая ночь (D126 п. 12): решает, есть ли кого грабить, дважды — в начале подготовки и в начале Судной ночи (за
--- GameConfig.Time.QuietLead секунд, до объявления фазы: TimeService.Before), и только «громкая → тихая». Тихий круг —
--- атрибут RaidQuiet на ReplicatedStorage с его номером: фазу подменяет Shared/GameTime.At, у сервера и у клиентов.
--- Стала тихой — поставленная защита сразу возвращается в запас; стала в начале ночи — новичку с монстром на постаменте
--- эта ночь засчитана как ночь защиты (D119): иначе сервер новичков был бы тихим всегда. Сервер запустился внутри
--- подготовки или Судной ночи — круг сразу тихий. Круг, в который перевели время (TimeService.SkipTo), — громкий, если
--- тест не попросил иначе. Выключатель — GameConfig.Time.QuietNight.
--- Зависит от DataService, DefenseService, PlotService, RaidGuideService, RaidService, TimeService, Shared/GameTime,
--- Shared/QuietRules, Shared/RaidRules, GameConfig, Util/Log.
+-- Тихая ночь (D126 п. 12, D129): решает, есть ли кого грабить, один раз за круг — перед подготовкой (за
+-- GameConfig.Time.QuietLead секунд, до объявления фазы: TimeService.Before), и только «громкая → тихая». Объявили
+-- подготовку — Судная ночь будет вся, кто бы ни вышел. Тихий круг — атрибут RaidQuiet на ReplicatedStorage с его номером:
+-- фазу подменяет Shared/GameTime.At, у сервера и у клиентов. Сервер запустился внутри подготовки или Судной ночи — круг
+-- сразу тихий. Круг, в который перевели время (TimeService.SkipTo), — громкий, если тест не попросил иначе; попал в
+-- середину подготовки — решается там, и поставленная защита возвращается в запас. Выключатель — GameConfig.Time.QuietNight.
+-- Зависит от DataService, DefenseService, PlotService, RaidService, TimeService, Shared/GameTime, Shared/QuietRules,
+-- Shared/RaidRules, GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -19,7 +18,6 @@ local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local DefenseService = require(Server.Services.DefenseService)
 local PlotService = require(Server.Services.PlotService)
-local RaidGuideService = require(Server.Services.RaidGuideService)
 local RaidService = require(Server.Services.RaidService)
 local TimeService = require(Server.Services.TimeService)
 local Log = require(Server.Util.Log)
@@ -27,7 +25,7 @@ local Log = require(Server.Util.Log)
 local cfg = GameConfig.Time
 local ATTRIBUTE = "RaidQuiet"
 
-local done: GameTime.State? = nil -- какая фаза решена последней
+local done: GameTime.State? = nil -- подготовка, перед которой решали в последний раз
 local loud: number? = nil -- круг, в который перевели время: тихим не становится
 
 local QuietNightService = {}
@@ -48,15 +46,15 @@ local function owners(): { any }
 	return list
 end
 
--- Хозяева с загруженным профилем глазами правила. event — номер Судной ночи; nil — она ещё впереди (начало подготовки):
--- защиты новичка (D119) без номера нет, он считается доступным.
-local function museums(event: number?): { QuietRules.Museum }
+-- Хозяева с загруженным профилем глазами правила. Судная ночь ещё впереди, номера у неё нет: защита новичка (D119) без
+-- номера не действует, он считается доступным.
+local function museums(): { QuietRules.Museum }
 	local list = {}
 	for _, owner in owners() do
 		local data = DataService.GetData(owner)
 		if data then
 			table.insert(list, {
-				victim = RaidService.Block(owner, event) == nil,
+				victim = RaidService.Block(owner, nil) == nil,
 				thief = not RaidRules.IsStudent(data), -- ученику красть нельзя (TheftService)
 			})
 		end
@@ -71,21 +69,12 @@ local function decide()
 	end
 	done = state
 	local cycle = state.cycle
-	local event = if state.phase == "DoomNight" then cycle else nil
-	if cycle == loud or cycle == GameTime.Quiet() or not QuietRules.Quiet(museums(event)) then
+	if cycle == loud or cycle == GameTime.Quiet() or not QuietRules.Quiet(museums()) then
 		return
 	end
 	ReplicatedStorage:SetAttribute(ATTRIBUTE, cycle)
-	Log.Debug(
-		"QuietNightService",
-		("круг %d — тихий: грабить некого (%s)"):format(cycle, state.phase)
-	)
-	DefenseService.CallOff() -- и в подготовку: время могли перевести в её середину, когда защита уже стоит
-	if event then
-		for _, owner in owners() do
-			RaidGuideService.SpendNight(owner, event)
-		end
-	end
+	Log.Debug("QuietNightService", ("круг %d — тихий: грабить некого"):format(cycle))
+	DefenseService.CallOff() -- время могли перевести в середину подготовки, когда защита уже стоит
 end
 
 -- Сервер запустился внутри подготовки или Судной ночи: к ней никто не готовился.

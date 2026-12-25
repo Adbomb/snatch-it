@@ -5,7 +5,8 @@
 -- Данные — то, что уже есть у клиента: атрибуты игрока Coins, Strength, DumbbellLevel, MuseumLevel, GuideStep, TheftNight
 -- (ночь его последней кражи), ноша (Carrying…), InventoryChanged (сколько постаментов занято) и DefenseController.Room
 -- (есть ли место для устройства). Обновляется по их событиям; фаза и заперты ли экспонаты и улучшения
--- (GameTime.ExhibitLock — то же правило, что в окне «Инвентарь» и на сервере) — раз в UITokens.Goal.LockCheck с.
+-- (GameTime.ExhibitLock — то же правило, что в окне «Инвентарь» и на сервере), а в Судную ночь и есть ли у кого красть
+-- (знаки над чужими музеями — атрибут RaidSign участка, D129) — раз в UITokens.Goal.LockCheck с.
 -- Зависит от Remotes, Shared/GoalRules, GuideRules, GameTime, MonsterSize, MuseumRules, RoofSlots, Config/GameConfig,
 -- Config/UITokens, UI/GoalLine, UI/MenuHud, Controllers/DefenseController, TutorialController (Init — после них).
 
@@ -36,6 +37,14 @@ local GoalController = {}
 
 local placed: number? = nil -- своих экспонатов на постаментах по InventoryChanged; nil — список ещё не приходил
 local phase, locked = "Day", false -- фаза и заперты ли экспонаты и улучшения
+local victims = false -- Судная ночь, и есть чужой музей, где можно украсть
+local SNATCH = { Open = true, Door = true } -- знаки, при которых музей можно ограбить (RaidRules.Sign)
+
+local function plots(): { Instance }
+	local world = workspace:FindFirstChild("World")
+	local folder = world and world:FindFirstChild("Plots")
+	return if folder then folder:GetChildren() else {}
+end
 
 -- Занято постаментов музея (крыша не считается). Список при входе мог достаться одному InventoryController (присланное до
 -- подключения получает первый слушатель) — тогда, до следующего списка, считаем по постаментам своего участка.
@@ -43,16 +52,23 @@ local function filled(): number
 	if placed then
 		return placed
 	end
-	local world = workspace:FindFirstChild("World")
-	local plots = world and world:FindFirstChild("Plots")
 	local count = 0
-	for _, plot in if plots then plots:GetChildren() else {} do
+	for _, plot in plots() do
 		local showcases = plot:GetAttribute("OwnerUserId") == player.UserId and plot:FindFirstChild("Showcases")
 		for _, showcase in if showcases then showcases:GetChildren() else {} do
 			count += if showcase:GetAttribute("Occupied") == true then 1 else 0
 		end
 	end
 	return count
+end
+
+local function canSnatch(): boolean
+	for _, plot in plots() do
+		if plot:GetAttribute("OwnerUserId") ~= player.UserId and SNATCH[plot:GetAttribute("RaidSign")] then
+			return true
+		end
+	end
+	return false
 end
 
 -- Что в руках: номер особи (CarryingUid) есть только у своей ноши.
@@ -85,6 +101,7 @@ local function state(): GoalRules.State
 		hands = hands(),
 		night = GameTime.DoomEventId(GameTime.Now()),
 		theftNight = player:GetAttribute("TheftNight"),
+		victims = victims,
 	}
 end
 
@@ -102,12 +119,13 @@ local function refresh()
 	GoalLine.Show(goal.text, goal.share, if zone then Color3.fromHex(zone.color) else nil)
 end
 
--- Фаза и запрет сейчас; true — сменились.
+-- Фаза, запрет и есть ли у кого красть — сейчас; true — что-то сменилось.
 local function clock(): boolean
 	local now = GameTime.Now()
-	local wasPhase, wasLocked = phase, locked
+	local wasPhase, wasLocked, wasVictims = phase, locked, victims
 	phase, locked = GameTime.At(now).phase, GameTime.ExhibitLock(now) ~= nil
-	return phase ~= wasPhase or locked ~= wasLocked
+	victims = phase == "DoomNight" and canSnatch()
+	return phase ~= wasPhase or locked ~= wasLocked or victims ~= wasVictims
 end
 
 function GoalController.Init()

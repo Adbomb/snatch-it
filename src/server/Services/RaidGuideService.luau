@@ -2,7 +2,7 @@
 -- когда обучение кончилось или пропущено; пока оно идёт, подсказок нет. Раз в Newcomer.Tick секунд по каждому хозяину
 -- музея с записью data.newcomer:
 --   подготовка — «купи дверь» / «накопи» / «поставь у входа», потом «дверь закрыта»; секунды при монстре на постаменте
---     и видимой подсказке идут в счёт защиты;
+--     и видимой подсказке идут в счёт защиты; дверь закрыта — новичок всё понял, защита кончается сразу (D129);
 --   Судная ночь — «бей воров» (только если грабить его этой ночью можно, D127) или «иди укради»; ночь защиты записывается
 --     номером;
 --   утро, после доставки, — одного унесли; уцелели — вместо строки деньги (RaidRewardService).
@@ -85,20 +85,6 @@ local function victims(player: any, event: number?): boolean
 	return false
 end
 
--- Судная ночь event, монстр новичка на постаменте: единственная ночь его защиты — эта, даже если она стала тихой (D126
--- п. 12, QuietNightService). true — монстр на постаменте есть.
-function RaidGuideService.SpendNight(player: any, event: number): boolean
-	local data = DataService.GetData(player)
-	local record = data and data.newcomer
-	if type(record) ~= "table" or not displays(player.UserId) then
-		return false
-	end
-	if NewcomerRules.SpendNight(record, event, cfg.HintSeconds) then
-		DataService.RequestSave(player)
-	end
-	return true
-end
-
 -- Подсказка на экран (kind — ключ TEXTS или "Save"); nil — убрать.
 local function send(s: Session, kind: string?, seconds: number?)
 	if s.sent == kind then
@@ -146,8 +132,16 @@ local function serve(player: any, dt: number)
 	local state = GameTime.At(now)
 	local event = GameTime.DoomEventId(now)
 	local monster = displays(player.UserId)
-	if state.phase == "DoomNight" and event and RaidGuideService.SpendNight(player, event) then
+	local door = DefenseService.Door(player)
+	local learned = false -- защита новичка изменилась: сохранить
+	if state.phase == "DoomNight" and event and monster then
+		learned = NewcomerRules.SpendNight(record, event, cfg.HintSeconds) -- единственная ночь его защиты — эта
 		s.night = event
+	elseif state.phase == "Preparation" and door.closed then
+		learned = NewcomerRules.See(record, cfg.HintSeconds, cfg.HintSeconds)
+	end
+	if learned then
+		DataService.RequestSave(player)
 	end
 	-- обучение идёт или ещё стоит его последняя строка: молчим
 	s.quiet = if GuideRules.StepOf(data) == GuideRules.Done then s.quiet + dt else 0
@@ -159,7 +153,6 @@ local function serve(player: any, dt: number)
 		s.guiding = false
 		send(s, nil) -- подготовка кончилась: «Buy a Steel Door!» и пульс щита убрать сразу, не дожидаясь строк ночи
 	end
-	local door = DefenseService.Door(player)
 	local kind = NewcomerRules.Pick(record, {
 		phase = state.phase,
 		monster = monster,

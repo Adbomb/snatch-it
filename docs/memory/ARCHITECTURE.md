@@ -400,7 +400,9 @@
   теряются. Менять запас — только `DefenseRules.Add / Take / SellOther`, читать — `Stock` (свой уровень), `OtherStock`,
   `StockAt`. Запас прежних уровней продаётся сам по полной цене (D126): в кадре `UpgradeMuseum` и при входе.
 - Кого нельзя грабить (D126): `Shared/RaidRules.Block` (причина и строка вору) по фактам `Services/RaidService` — одно
-  правило для начала кражи, взлома, подсказок новичку, тихой ночи и знаков над музеями.
+  правило для начала кражи, взлома, подсказок новичку, тихой ночи и знаков над музеями. Защита новичка кончается и от закрытой в
+  подготовку Стальной двери (D129, `RaidGuideService`). Строка цели зовёт красть, только если у чужого участка знак Open
+  или Door (`GoalController.canSnatch`, раз в `Goal.LockCheck` с).
 - Гость Судной ночи (D126 п. 8): `RaidService.Enter` при входе, до загрузки музея, — вошёл в ночь или меньше чем за `Raid.GuestLead` с до неё.
   Перезаход защиты не даёт: `stats.nightSeen` (номер ночи — всем в начале подготовки и входящим), `stats.leftAt` (`Raid.GuestReturn`).
   Напал сам — `PvpService.Unprotect` → `RaidService.Expose`: можно бить и грабить.
@@ -633,8 +635,9 @@
 - Время (D37): `Shared/GameTime` — фаза, день и границы фазы как функция общего времени
   (`workspace:GetServerTimeNow()`, `GameConfig.Time`), круг 1 680 с (Судная ночь — раз в 5 ночей), одинаково на всех серверах и у клиента.
   `Services/TimeService` — такт 0.25 с, атрибуты ReplicatedStorage (Phase, Day, Cycle, PhaseStartsAt, PhaseEndsAt),
-  `OnPhaseChanged`; обычная ночь — лунная: удача × `Throw.Luck.Moon`, небо вполсилы (D126). Тихая ночь (D126 п. 12):
-  `Services/QuietNightService` за `Time.QuietLead` с до подготовки и до ночи решает по `Shared/QuietRules`, есть ли кого грабить; нет —
+  `OnPhaseChanged`; обычная ночь — лунная: удача × `Throw.Luck.Moon`, небо вполсилы (D126). Тихая ночь (D126 п. 12, D129):
+  `Services/QuietNightService` один раз за круг, за `Time.QuietLead` с до подготовки, решает по `Shared/QuietRules`, есть ли кого
+  грабить (объявили подготовку — Судная ночь идёт вся); нет —
   атрибут RaidQuiet = номер круга, и `GameTime.At` вместо подготовки даёт день, вместо Судной ночи — лунную (`Plan` —
   расписание без подмены). Выключатель — `GameConfig.Time.QuietNight`. Studio: `DevTools.TimeScale/TimeSkip/TimeReset` (атрибуты TimeScale, TimeAnchorReal,
   TimeAnchorGame — их читает и клиент). `Services/NightService` — в Судную ночь (`GameTime.TrackClosed`; обычной ночью трасса и пушка

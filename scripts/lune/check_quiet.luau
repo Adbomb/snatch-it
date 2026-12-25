@@ -1,5 +1,5 @@
 --!nocheck
--- Проверка тихой ночи (D126 п. 12) без Studio: Shared/GameTime (громкий и тихий круг посекундно, ближайшая Судная ночь и
+-- Проверка тихой ночи (D126 п. 12, D129) без Studio: Shared/GameTime (громкий и тихий круг посекундно, ближайшая Судная ночь и
 -- подготовка, окно доставки, номер ночи, о чём подпись таймера — D127) и Shared/QuietRules (кого грабить, когда решать).
 -- Запуск: lune run scripts/lune/check_quiet.luau. Код 0 — ошибок нет.
 
@@ -186,7 +186,10 @@ check(
 
 print("· когда решать")
 local lead = GameConfig.Time.QuietLead
-check(lead > GameConfig.Time.TickSeconds and lead < 2, "решение — за такт-другой до фазы")
+check(
+	lead >= 1 and lead > GameConfig.Time.TickSeconds and lead <= 2,
+	"решение — за секунду-другую до подготовки"
+)
 for _, scale in { 1, 40 } do -- и с ускорением Studio, когда такт длиннее lead
 	local done, log = nil, {}
 	for i = 0, math.ceil(2 * LENGTH / (GameConfig.Time.TickSeconds * scale)) - 1 do
@@ -194,26 +197,45 @@ for _, scale in { 1, 40 } do -- и с ускорением Studio, когда т
 		local due = QuietRules.Due(BASE + x, lead, done)
 		if due then
 			done = due
-			local start = (due.cycle - CYCLE) * LENGTH + LAST + DAY - (if due.phase == "Preparation" then PREP else 0)
+			local start = (due.cycle - CYCLE) * LENGTH + LAST + DAY - PREP
 			table.insert(log, due.phase .. due.cycle - CYCLE)
 			check(
 				x >= start - lead and x <= start - lead + GameConfig.Time.TickSeconds * scale,
 				("×%d: %s решается на %.2f с, а не у %d"):format(scale, due.phase, x, start)
 			)
-			-- объявление днём (D127, RaidNightController) — только у решения перед подготовкой, иначе их было бы два подряд
+			-- объявление днём (D127, RaidNightController): решение одно, перед подготовкой, и строка — сразу
 			Env.Attributes.RaidQuiet = due.cycle
 			local state = GameTime.At(BASE + x)
-			local told = GameTime.QuietDay(state) and state.endsAt - (BASE + x) > UITokens.Announce.QuietLeft
 			check(
-				told == (due.phase == "Preparation"),
-				("×%d: объявление днём у решения %s"):format(scale, due.phase)
+				GameTime.QuietDay(state) and state.endsAt - (BASE + x) > UITokens.Announce.QuietLeft,
+				("×%d: круг стал тихим, а строки днём нет"):format(scale)
 			)
 			Env.Attributes.RaidQuiet = nil
 		end
 	end
 	check(
-		table.concat(log, " ") == "Preparation0 DoomNight0 Preparation1 DoomNight1",
+		table.concat(log, " ") == "Preparation0 Preparation1",
 		("×%d: решений — %s"):format(scale, table.concat(log, " "))
+	)
+end
+
+print("· объявили подготовку — Судная ночь будет (D129)")
+do
+	local prep = LAST + DAY - PREP
+	local again = 0
+	local done = QuietRules.Due(BASE + prep - lead, lead, nil)
+	check(done ~= nil and done.phase == "Preparation", "перед подготовкой не решали")
+	for x = prep - lead, LENGTH, GameConfig.Time.TickSeconds do
+		again += if QuietRules.Due(BASE + x, lead, done) then 1 else 0
+	end
+	check(again == 0, "после объявления подготовки решали ещё " .. again .. " раз")
+	for x = LAST + DAY, LENGTH - 1 do -- и сервер, у которого решения не было вовсе
+		check(QuietRules.Due(BASE + x, lead, nil) == nil, "решают посреди Судной ночи, " .. x)
+	end
+	local state = GameTime.At(BASE + LAST + DAY + 1)
+	check(
+		state.phase == "DoomNight" and state.endsAt - state.startsAt == DOOM,
+		"Судная ночь идёт не все " .. DOOM .. " секунд"
 	)
 end
 

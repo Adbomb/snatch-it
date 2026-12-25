@@ -2,7 +2,8 @@
 -- подходящая по порядку:
 --   монстр в руках — только Fill; ставить его некуда или нельзя (заперто, мест нет, Легендарный, краденый) — строки нет;
 --   Defend  — подготовка, на постаментах кто-то есть, и для устройства защиты есть место;
---   Guard   — Судная ночь, на постаментах кто-то есть; кто этой ночью уже украл, того красть не зовут (D127);
+--   Guard   — Судная ночь, на постаментах кто-то есть; красть зовут, только если есть у кого (D129) и игрок этой
+--             ночью ещё не крал (D127);
 --   Fill    — в музее есть пустые открытые постаменты (крыша не считается);
 --   Museum, Dumbbell — монет хватает на следующий уровень музея или гантель; хватает на оба — то, что дешевле;
 --   Train   — полоска до следующей зоны: сила бросает на столько метров, зона начинается на стольких;
@@ -33,6 +34,7 @@ export type State = {
 	hands: Hands?, -- монстр в руках; nil — руки свободны
 	night: number?, -- номер Судной ночи (GameTime.DoomEventId); nil — её нет
 	theftNight: number?, -- ночь последней удачной кражи игрока (атрибут TheftNight)
+	victims: boolean?, -- есть чужой музей, где можно украсть (знак OPEN или DOOR)
 }
 
 -- Чужой (краденый), свой Легендарный (его место — на крыше) или свой, которого ставят на постамент.
@@ -56,7 +58,8 @@ function GoalRules.Pick(s: State): Goal?
 		return { kind = "Defend", text = "Set up your defenses!" }
 	elseif s.filled > 0 and s.phase == "DoomNight" then
 		local stole = s.night ~= nil and s.theftNight == s.night -- вторую кражу за ночь сервер не даст
-		return { kind = "Guard", text = if stole then "Guard your monsters!" else "Guard your monsters or snatch one!" }
+		local snatch = s.victims and not stole
+		return { kind = "Guard", text = if snatch then "Guard your monsters or snatch one!" else "Guard your monsters!" }
 	elseif fill then
 		return fill
 	end

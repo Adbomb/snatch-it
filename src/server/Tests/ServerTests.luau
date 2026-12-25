@@ -8004,7 +8004,7 @@ test(
 	end
 )
 test(
-	"D119 первая Судная ночь новичка: накопи → купи → поставь → закрыта; второе устройство не продаётся; украсть и сломать дверь нельзя одну ночь; бей воров; итог утром",
+	"D119 первая Судная ночь новичка: накопи → купи → поставь → закрыта, и защита кончилась (D129); второе устройство не продаётся; защищённого украсть и сломать дверь нельзя одну ночь; бей воров; итог утром",
 	function(A, B, ctx)
 		local RaidGuideService = require(Server.Services.RaidGuideService)
 		local data = DataService.GetData(A)
@@ -8063,7 +8063,11 @@ test(
 				hint().text == "Door closed! Wait for the night" and hint().seconds == cfg.LineHold,
 				"нет «дверь закрыта»"
 			)
-			check(data.newcomer.hint < cfg.HintSeconds, "защита кончилась раньше времени")
+			check(
+				data.newcomer.hint >= cfg.HintSeconds,
+				"закрытая в подготовку дверь не сняла защиту"
+			)
+			data.newcomer.hint = 0 -- дальше — тот, кто дверь закрыть не успел
 
 			doomNight()
 			serve(0)
@@ -8149,7 +8153,7 @@ test(
 	end
 )
 
--- Тихая ночь (D126 п. 12) ──────────────────────────────────────────────────────────────────────────────────
+-- Тихая ночь (D126 п. 12, D129) ──────────────────────────────────────────────────────────────────────────────────
 do
 	local QuietNightService = require(Server.Services.QuietNightService)
 
@@ -8206,7 +8210,7 @@ do
 			displayOwn(ctx, B, 1)
 			giveSpares()
 			present(A)
-			TimeService.SkipTo("Preparation", 1.5, true)
+			TimeService.SkipTo("Preparation", GameConfig.Time.QuietLead + 1, true)
 			local before = TimeService.Current()
 			check(before.phase == "Day" and GameTime.Quiet() == nil, "решили раньше времени")
 			task.wait(0.1)
@@ -8267,7 +8271,7 @@ do
 	)
 
 	quietTest(
-		"D126 тихая ночь: двое — громкая; посреди подготовки и ночи не меняется; грабить стало некого к началу ночи — тихая",
+		"D126 тихая ночь: двое — громкая; посреди подготовки и ночи не меняется; вор вышел в подготовку — Судная ночь всё равно идёт (D129)",
 		function(A, B, ctx)
 			displayOwn(ctx, A, 1)
 			present(A, B)
@@ -8297,15 +8301,16 @@ do
 			present(A)
 			local state = toPhase("DoomNight")
 			check(
-				state.phase == "Night" and GameTime.Quiet() == state.cycle,
-				"вор вышел в подготовку, а ночь — " .. state.phase
+				state.phase == "DoomNight" and GameTime.Quiet() ~= state.cycle,
+				"подготовку объявили, а ночь — " .. state.phase
 			)
 		end
 	)
 
 	quietTest(
-		"D126 тихая ночь: одни новички — подготовка идёт, первая ночь тихая и засчитана тем, у кого стоит монстр; вторая уже громкая",
+		"D126 тихая ночь: одни новички без дверей — подготовка и Судная ночь идут, украсть нельзя ни у кого; ночь защиты записана тем, у кого стоит монстр; на вторую её уже нет",
 		function(A, B, ctx)
+			local RaidGuideService = require(Server.Services.RaidGuideService)
 			local RaidService = require(Server.Services.RaidService)
 			local players = { A, B }
 			for i = 1, 3 do -- вместе пятеро; настоящий игрок Studio занимает один из пяти участков
@@ -8331,10 +8336,18 @@ do
 			)
 			local state = toPhase("DoomNight")
 			check(
-				state.phase == "Night" and GameTime.Quiet() == state.cycle,
-				"все под защитой, а ночь громкая"
+				state.phase == "DoomNight" and GameTime.Quiet() == nil,
+				"подготовку объявили, а ночь — " .. state.phase
 			)
 			for i, player in players do
+				RaidGuideService.Handlers.Serve(player, 0)
+				check(
+					RaidService.Block(player, state.cycle) == "Newcomer",
+					("%s: грабить нельзя — %s"):format(
+						player.Name,
+						tostring(RaidService.Block(player, state.cycle))
+					)
+				)
 				local want = if i < #players then state.cycle else nil
 				check(
 					DataService.GetData(player).newcomer.night == want,
@@ -8350,30 +8363,39 @@ do
 			state = toPhase("DoomNight")
 			check(
 				state.phase == "DoomNight" and RaidService.Block(A, state.cycle) == nil,
-				"вторая ночь новичков не громкая"
+				"вторая ночь новичков — под защитой"
 			)
 		end
 	)
 
 	quietTest(
-		"D126 тихая ночь с поставленной дверью: дверь сразу в запасе, модели нет; музей не закрылся, удары не бьют; утром дверь на месте",
+		"D126 тихая ночь с поставленной дверью: дверь сразу в запасе, модели нет; музей не закрылся, удары не бьют; утром дверь на месте; вор вышел после объявления — дверь стоит всю Судную ночь (D129)",
 		function(A, B, ctx)
 			DataService.AddCoins(A, 1e6)
 			displayOwn(ctx, A, 1)
 			giveSpares()
-			present(A, B)
-			toPhase("Preparation")
-			DefenseService.Handlers.Action(A, "BuyDefense", "Door")
-			settle()
-			DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
-			local device = DefenseService.Handlers.Museum(A.UserId).installed.Door
-			check(device and defenseStock(A, "Door") == 0, "дверь не встала")
+			local function door(why: string): any
+				present(A, B)
+				check(toPhase("Preparation").phase == "Preparation", why .. ": подготовки нет")
+				DefenseService.Handlers.Action(A, "BuyDefense", "Door")
+				settle()
+				DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+				local device = DefenseService.Handlers.Museum(A.UserId).installed.Door
+				check(device and defenseStock(A, "Door") == 0, why .. ": дверь не встала")
+				present(A)
+				return device
+			end
+			-- тихой стала посреди подготовки (время перевели в её середину)
+			local device = door("тихая")
 			local inside = plotOf(A).floorOrigin * SPOT.Yard
 			B:MoveTo(inside)
 			B:ClearSent()
-			present(A)
-			local state = toPhase("DoomNight")
-			check(state.phase == "Night", "ночь — " .. state.phase)
+			TimeService.SkipTo("DoomNight", 5, true)
+			task.wait(0.3)
+			check(
+				TimeService.Current().phase == "Day",
+				"в середине подготовки не передумали: " .. TimeService.Current().phase
+			)
 			check(
 				defenseStock(A, "Door") == 1 and next(DataService.Defense(A).installed) == nil,
 				"дверь не вернулась в запас"
@@ -8382,6 +8404,8 @@ do
 				device.model.Parent == nil and not DefenseService.Door(A).closed,
 				"дверь осталась у входа"
 			)
+			local state = toPhase("DoomNight")
+			check(state.phase == "Night", "ночь — " .. state.phase)
 			check(
 				(B.Character.PrimaryPart.Position - inside).Magnitude < 0.05
 					and not B:WasNotified("The museum closed for the night"),
@@ -8394,19 +8418,131 @@ do
 			toPhase("Day")
 			check(defenseStock(A, "Door") == 1, "утром дверь списана")
 
-			-- тихой стала посреди подготовки (время перевели в её середину): дверь — тоже сразу в запасе
-			present(A, B)
-			toPhase("Preparation")
-			DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
-			check(DefenseService.Door(A).closed, "вторая дверь не встала")
-			present(A)
-			TimeService.SkipTo("DoomNight", 5, true)
+			DataService.Defense(A).owned = {}
+			door("громкая")
+			state = toPhase("DoomNight")
 			check(
-				TimeService.Current().phase == "Day"
-					and defenseStock(A, "Door") == 1
-					and not DefenseService.Door(A).closed,
-				"подготовка стала днём, а дверь стоит"
+				state.phase == "DoomNight" and DefenseService.Door(A).closed,
+				"вор вышел после объявления: ночь — " .. state.phase
 			)
+		end
+	)
+
+	quietTest(
+		"D129 объявили подготовку — Судная ночь идёт все 90 с: новички закрыли двери за 15 с, поставили ловушки, один вышел, оба продали монстров до одного",
+		function(A, B, ctx)
+			local RaidGuideService = require(Server.Services.RaidGuideService)
+			local RaidService = require(Server.Services.RaidService)
+			local need = GameConfig.Newcomer.HintSeconds
+			local players = { A, B }
+			for _, player in players do
+				DataService.AddCoins(player, 1e6)
+				displayOwn(ctx, player, 1)
+			end
+			local function guard(kind: string, spot: string)
+				for _, player in players do
+					DefenseService.Handlers.Action(player, "BuyDefense", kind)
+				end
+				settle()
+				for _, player in players do
+					DefenseService.Handlers.Action(player, "Install", kind, spot)
+					check(
+						DefenseService.Handlers.Museum(player.UserId).installed[kind] ~= nil,
+						player.Name .. " не поставил " .. kind
+					)
+				end
+			end
+			local cases: { { name: string, block: string?, act: () -> () } } = {
+				{
+					name = "двери за 15 с",
+					act = function()
+						guard("Door", "Entrance")
+					end,
+				},
+				{
+					name = "ловушки вместо дверей",
+					block = "Newcomer",
+					act = function()
+						guard("Trap", SPOT.Trap)
+					end,
+				},
+				{
+					name = "один вышел",
+					block = "Newcomer",
+					act = function()
+						present(A)
+					end,
+				},
+				{
+					name = "не новички, продали до одного",
+					block = "Only",
+					act = function()
+						for _, player in players do
+							for _, uid in ItemRegistry.GetOwnedBy(player.UserId) do
+								local entry = ItemRegistry.Get(uid)
+								if entry and entry.state == "Stored" then
+									InventoryService.Handlers.Action(player, "Sell", uid)
+								end
+							end
+							check(
+								DataService.CountItems(player) == 1,
+								player.Name .. ": монстров не один"
+							)
+						end
+					end,
+				},
+			}
+			for _, case in cases do
+				giveSpares()
+				for _, player in players do
+					DataService.GetData(player).newcomer = if case.block == "Only"
+						then nil
+						else { hint = 0, shown = {} }
+				end
+				present(A, B)
+				-- первое решение — уже здесь: перевели время в подготовку, до ночи 15 с
+				TimeService.SkipTo("DoomNight", 15, true)
+				task.wait(0.3)
+				check(
+					TimeService.Current().phase == "Preparation",
+					case.name .. ": подготовка — " .. TimeService.Current().phase
+				)
+				case.act()
+				for _, player in players do
+					RaidGuideService.Handlers.Serve(player, 0)
+				end
+				local state = toPhase("DoomNight")
+				check(
+					state.phase == "DoomNight"
+						and GameTime.Quiet() == nil
+						and state.endsAt - state.startsAt == GameConfig.Time.DoomNightLength,
+					("%s: ночь — %s, %g с"):format(case.name, state.phase, state.endsAt - state.startsAt)
+				)
+				for _, player in players do
+					local data = DataService.GetData(player)
+					check(
+						RaidService.Block(player, state.cycle) == case.block,
+						("%s: %s, грабить нельзя — %s"):format(
+							case.name,
+							player.Name,
+							tostring(RaidService.Block(player, state.cycle))
+						)
+					)
+					local record = data.newcomer
+					check(
+						record == nil or (record.hint >= need) == (case.block == nil),
+						("%s: %s, защита новичка — %s"):format(
+							case.name,
+							player.Name,
+							tostring(record and record.hint)
+						)
+					)
+				end
+				toPhase("Day")
+			end
+			for _, player in players do
+				DataService.GetData(player).newcomer = nil
+			end
 		end
 	)
 

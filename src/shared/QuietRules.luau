@@ -1,6 +1,6 @@
--- Тихая ночь (D126 п. 12): грабить некого — вместо подготовки идёт день, вместо Судной ночи — лунная. Чистые правила:
--- когда решать (Due) и тихая ли ночь (Quiet); кто жертва и кто вор, решает сервер (Services/QuietNightService). Проверка —
--- scripts/lune/check_quiet.luau. Зависит от Shared/GameTime.
+-- Тихая ночь (D126 п. 12, D129): грабить некого — вместо подготовки идёт день, вместо Судной ночи — лунная. Чистые
+-- правила: когда решать (Due — один раз, до подготовки) и тихая ли ночь (Quiet); кто жертва и кто вор, решает сервер
+-- (Services/QuietNightService). Проверка — scripts/lune/check_quiet.luau. Зависит от Shared/GameTime.
 
 local GameTime = require(script.Parent.GameTime)
 
@@ -23,13 +23,11 @@ function QuietRules.Quiet(museums: { Museum }): boolean
 	return true
 end
 
--- Пора ли решать: подготовка или Судная ночь по расписанию, если до её начала не больше lead секунд. done — прошлое
--- решение: каждое — один раз, поэтому посреди ночи ничего не меняется. nil — не пора.
+-- Пора ли решать: до подготовки по расписанию не больше lead секунд. done — прошлое решение: одно на круг, и объявленная
+-- подготовка всегда кончается Судной ночью (D129). nil — не пора.
 function QuietRules.Due(now: number, lead: number, done: GameTime.State?): GameTime.State?
 	local state = GameTime.Plan(now + lead)
-	if state.phase ~= "Preparation" and state.phase ~= "DoomNight" then
-		return nil
-	elseif done and done.cycle == state.cycle and done.phase == state.phase then
+	if state.phase ~= "Preparation" or (done and done.cycle == state.cycle) then
 		return nil
 	end
 	return state
