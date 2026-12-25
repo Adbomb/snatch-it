@@ -614,7 +614,7 @@
   События клиенту — `Remotes.FireClient` (тестовому игроку пишет в журнал `Sent`). Это серверная симуляция:
   подсказки, интерфейс и сеть проверяются только на настоящих клиентах.
 - Время (D37): `Shared/GameTime` — фаза, день и границы фазы как функция общего времени
-  (`workspace:GetServerTimeNow()`, `GameConfig.Time`), круг 3 360 с, одинаково на всех серверах и у клиента.
+  (`workspace:GetServerTimeNow()`, `GameConfig.Time`), круг 1 680 с (Судная ночь — раз в 5 ночей), одинаково на всех серверах и у клиента.
   `Services/TimeService` — такт 0.25 с, атрибуты ReplicatedStorage (Phase, Day, Cycle, PhaseStartsAt, PhaseEndsAt),
   `OnPhaseChanged`; обычная ночь — лунная: удача × `Throw.Luck.Moon`, небо вполсилы (D126). Тихая ночь (D126 п. 12):
   `Services/QuietNightService` за `Time.QuietLead` с до подготовки и до ночи решает по `Shared/QuietRules`, есть ли кого грабить; нет —
