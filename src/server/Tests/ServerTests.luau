@@ -1493,7 +1493,7 @@ test(
 			"добыча осталась у вора"
 		)
 		check(countUid(uid) == 0, "деталь экспоната осталась в мире")
-		check(B:WasNotified("The museum owner left"), "вору не сообщили")
+		check(B:WasNotified("Theft.OwnerLeft"), "вору не сообщили")
 		local again = TestPlayer.new("Тест_A_снова")
 		again.UserId = userId
 		ctx.track(again)
@@ -1652,6 +1652,12 @@ test(
 )
 
 -- D53: время доставки, ждущие передачи, выход во время записи журнала ─────────────────────────────────────
+
+-- Сколько получит вор, если хозяин выйдет, пока он несёт монстра uid (D126 п. 9): половина цены продажи.
+local function halfPrice(uid: string): number
+	local entry = ItemRegistry.Get(uid) :: any
+	return math.floor(ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.zone)) / 2 + 0.5)
+end
 
 -- Переноску «отодвинуть» в прошлое: как будто вор нёс добычу ещё seconds секунд.
 local function carriedFor(thief: any, seconds: number)
@@ -1998,41 +2004,49 @@ test(
 )
 
 test(
-	"D53: выход жертвы или вора во время записи журнала (шаг 1) — кража отменена, без потерь и дублей",
+	"D53, D126: выход жертвы (и возврат) или вора во время записи журнала — монстр один, у жертвы; вору — половина цены, если вышла она",
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)
 		local other = displayOwn(ctx, A, 2)
 		local userIdA, userIdB = A.UserId, B.UserId
 		local journalUpdate = DataService.JournalUpdate
-		-- жертва выходит, пока пишется журнал
+		-- жертва выходит и сразу возвращается, пока пишется журнал
 		doomNight()
 		steal(B, A, 1)
-		local hit = false
+		local hit, gone, back = false, false, false
+		local half = halfPrice(uid)
+		local againA = TestPlayer.new("Тест_A_снова")
+		againA.UserId = userIdA
+		ctx.track(againA)
 		DataService.JournalUpdate = function(...)
 			local result = journalUpdate(...)
 			if not hit then
 				hit = true
 				leave(A)
+				gone = ItemRegistry.Get(uid) == nil and countUid(uid) == 0
+				back = join(againA)
 			end
 			return result
 		end
 		local ok, err = pcall(deliverHome, B)
 		DataService.JournalUpdate = journalUpdate
 		check(ok and hit, "сбой не смоделирован: " .. tostring(err))
-		check(
-			ItemRegistry.Get(uid) == nil and countUid(uid) == 0,
-			"экспонат ушедшей жертвы остался на сервере"
-		)
+		check(gone, "экспонат ушедшей жертвы остался на сервере")
+		check(back, "вход жертвы не удался")
 		check(
 			DataService.GetData(B).items[uid] == nil,
 			"вор получил экспонат ушедшей жертвы"
 		)
 		check(#(DataService.JournalRead(userIdB) or {}) == 0, "запись журнала осталась")
-		local againA = TestPlayer.new("Тест_A_снова")
-		againA.UserId = userIdA
-		ctx.track(againA)
-		check(join(againA), "вход жертвы не удался")
+		check(
+			DataService.GetData(B).coins == half and B:GetAttribute("Coins") == half,
+			("вору %d монет, а не %d"):format(DataService.GetData(B).coins, half)
+		)
 		check(DataService.GetData(againA).items[uid].place == "slot", "у жертвы пропал экспонат")
+		check(
+			ItemRegistry.Get(uid).state == "Displayed",
+			"экспонат вернувшейся жертвы не на постаменте"
+		)
 		check(countUid(uid) == 1, "деталей экспоната: " .. countUid(uid))
 		-- вор выходит, пока пишется журнал
 		doomNight()
@@ -2062,11 +2076,12 @@ test(
 		ctx.track(againB)
 		check(join(againB), "вход вора не удался")
 		check(DataService.GetData(againB).items[other] == nil, "вор получил экспонат — дубль")
+		check(DataService.GetData(againB).coins == half, "вору заплатили, хотя вышел он сам")
 	end
 )
 
 test(
-	"D126: хозяин и вор вышли в любой миг кражи, в любом порядке — после входа монстр один: до сдачи у хозяина, после — у вора",
+	"D126: хозяин и вор вышли в любой миг кражи, в любом порядке — после входа монстр один: до сдачи у хозяина, после — у вора; хозяин раньше вора с ношей — вору половина цены, один раз",
 	function(A, B, ctx)
 		local function again(player: any): any
 			local back = TestPlayer.new(player.Name)
@@ -2076,6 +2091,7 @@ test(
 			return back
 		end
 		local uid: string? = nil
+		local coins = 0 -- сколько должно быть у вора
 		for _, stage in { "снимает", "несёт", "пишется журнал", "сдал" } do
 			for _, order in { "сначала хозяин", "сначала вор" } do
 				local when = stage .. ", " .. order
@@ -2085,6 +2101,8 @@ test(
 					leave(if order == "сначала хозяин" then B else A)
 				end
 				doomNight()
+				local event = GameTime.DoomEventId(GameTime.Now())
+				local half = halfPrice(shown)
 				if stage == "снимает" then
 					near(B, plotOf(A).showcases[1])
 					TheftService.Handlers.Begin(B, plotOf(A), 1)
@@ -2117,6 +2135,13 @@ test(
 					ItemRegistry.Get(shown) == nil and countUid(shown) == 0,
 					when .. ": на сервере остался монстр вышедших"
 				)
+				local paid = order == "сначала хозяин"
+					and (stage == "несёт" or stage == "пишется журнал")
+				check(
+					B:WasNotified(Loc.Msg("Theft.OwnerLeft", NumberFormat.Short(half))) == paid,
+					when .. ": строка вору — " .. table.concat(B:Notices(), "; ")
+				)
+				coins += if paid then half else 0
 				TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
 				A, B = again(A), again(B)
 				local keeper = if stage == "сдал" then B else A
@@ -2131,6 +2156,18 @@ test(
 				check(
 					entry and entry.owner == keeper.UserId and countUid(shown) == (if stage == "сдал" then 0 else 1),
 					when .. ": не в музее хозяина или не в инвентаре вора"
+				)
+				check(
+					DataService.GetData(B).coins == coins and DataService.GetData(A).coins == 0,
+					("%s: у вора %d монет, а не %d"):format(when, DataService.GetData(B).coins, coins)
+				)
+				check(
+					(DataService.GetStat(B, "theftEvent") == event) == (paid or stage == "сдал"),
+					when .. ": его кража на ночь"
+				)
+				check(
+					(DataService.GetStat(A, "lossEvent") == event) == (stage == "сдал"),
+					when .. ": потеря хозяина"
 				)
 				uid = if stage == "сдал" then nil else shown
 			end

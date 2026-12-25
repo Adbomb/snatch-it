@@ -5,8 +5,8 @@
 -- у вора одна кража за раз и одна успешная за событие (по UserId), у музея — один украденный предмет за событие;
 -- резерв атомарный (пока экспонат крадут, его и этот музей другой вор не трогает); провал резерв снимает и лимит
 -- не тратит, но вор ждёт retry секунд до новой попытки (D52: повторным удержанием нельзя держать музей занятым всю
--- ночь). Донести можно в Судную ночь и в окно доставки (фаза Delivery). Причины отказа — английский текст или
--- Loc.Msg (D105). Зависит от Shared/Loc.
+-- ночь); хозяин вышел, а вор уже нёс, — лимит вора потрачен (OwnerLeft, D126 п. 9). Донести можно в Судную ночь и в
+-- окно доставки (фаза Delivery). Причины отказа — английский текст или Loc.Msg (D105). Зависит от Shared/Loc.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -213,8 +213,7 @@ end
 
 -- Провал (отпустил E, ушёл, проиграл, время вышло, вышел из игры): резервы снимаются, лимиты не тратятся.
 -- Возвращает кражу, чтобы сервис вернул экспонат владельцу. Во время передачи (Delivering) не срабатывает.
--- now — провал по вине вора (отпустил, сорвалась): до now + retry новая попытка не начнётся; nil — не его вина
--- (хозяин музея вышел).
+-- now — провал по вине вора (отпустил, сорвалась): до now + retry новая попытка не начнётся; nil — не его вина.
 function TheftLedger.Fail(self: Ledger, thief: number, now: number?): Theft?
 	local theft = self.byThief[thief]
 	if not theft or theft.stage == "Delivering" then
@@ -227,7 +226,21 @@ function TheftLedger.Fail(self: Ledger, thief: number, now: number?): Theft?
 	return theft
 end
 
--- Передача владения сорвалась (журнал не записан, владелец ушёл): резерв снимается, лимиты не тратятся.
+-- Хозяин вышел посреди кражи (D126 п. 9), в том числе во время передачи: резервы снимаются, потеря ему не засчитана.
+-- paid — вор уже нёс добычу и получает деньги: это его успешная кража события. Повтор — nil.
+function TheftLedger.OwnerLeft(self: Ledger, uid: string, paid: boolean): Theft?
+	local theft = self.byUid[uid]
+	if not theft then
+		return nil
+	end
+	release(self, theft)
+	if paid then
+		self.done[theft.thief] = theft.event
+	end
+	return theft
+end
+
+-- Передача владения сорвалась (журнал не записан): резерв снимается, лимиты не тратятся.
 function TheftLedger.AbortDelivery(self: Ledger, thief: number): Theft?
 	local theft = self.byThief[thief]
 	if not theft or theft.stage ~= "Delivering" then

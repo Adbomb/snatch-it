@@ -161,6 +161,17 @@ local function tick(players: { any }): { [any]: number }
 	return paid
 end
 
+-- Разовая выплата (деньги Судной ночи, D126 п. 9) — как продажа: монеты, атрибут Coins, сохранение. false — профиля нет.
+function IncomeService.Give(player: any, amount: number): boolean
+	local coins = DataService.AddCoins(player, amount)
+	if not coins then
+		return false
+	end
+	player:SetAttribute("Coins", coins)
+	DataService.RequestSave(player)
+	return true
+end
+
 -- Подписка на начисление игроку (TutorialService D55, GuideService D104).
 function IncomeService.OnPaid(listener: (player: any, amount: number) -> ())
 	table.insert(paidListeners, listener)

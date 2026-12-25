@@ -173,10 +173,11 @@ GameConfig.Pvp = {
 	SwingTolerance = 0.1, -- запас перезарядки на сети (клиент шлёт не чаще AttackInterval)
 }
 
--- Гость Судной ночи (D126 п. 8, Shared/RaidRules, RaidService).
+-- Гость Судной ночи (D126 п. 8, Shared/RaidRules, RaidService) и её деньги (D126 п. 9).
 GameConfig.Raid = {
 	GuestLead = 60, -- вошёл в Судную ночь или меньше чем за столько секунд до неё — гость: его не грабят и не бьют
 	GuestReturn = 600, -- вернулся раньше чем через столько секунд — не гость
+	OwnerLeftShare = 0.5, -- хозяин вышел, пока вор нёс добычу: вору — доля цены продажи монстра (TheftService)
 }
 
 -- Загрузка ассетов у клиента при входе (этап C.2, Controllers/AssetLoaderController): сначала материалы мира,

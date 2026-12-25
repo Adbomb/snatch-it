@@ -8,14 +8,16 @@
 -- (Stolen) вор несёт к сундуку своего музея; сдача — передача владения с журналом (DESIGN §6, Util/TransferJournal,
 -- DataService): запись — у вора в инвентаре (Stored, без дохода до выставления), у прежнего владельца удалена.
 -- Провал — вор отпустил, бросил, проиграл, вышел или вышли 10 с доставки — экспонат сразу
--- возвращается на свой постамент (не падает и не подбирается). Владелец вышел — кража отменяется, экспонат у него.
+-- возвращается на свой постамент (не падает и не подбирается). Владелец вышел — кража отменяется, экспонат у него; вор
+-- уже нёс его, а передача ещё не прошла — вору половина цены продажи, и это его кража на ночь (D126 п. 9).
 -- Слишком быстрая доставка (быстрее прямой на скорости вора, Util/DeliveryRules) — только запись в лог (D53).
 -- Передачи, которые при входе вора ждали жертву, перепроверяются во время сессии (WatchTransfers, D53).
 -- Крыша (D112, вариант «в»): Легендарного крадут с невидимой точки места (plot.roofSpots) по тем же правилам, только
 -- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница с балкона (RoofAccessService).
 -- Хозяин узнаёт о любой краже сразу, как вор начал (D126): строка и метка над вором — атрибут ThiefOf = UserId хозяина,
 -- по нему клиент хозяина рисует её (ThiefMarkerController); кража сорвалась или кончилась — метки нет.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, InventoryService, MuseumService, PlotService, Shared/GameTime,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService,
+-- InventoryService, MuseumService, PlotService, Shared/GameTime, Shared/ThrowRules (цена продажи), Shared/NumberFormat,
 -- RaidService (кого грабить нельзя), Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
 
 local HttpService = game:GetService("HttpService")
@@ -28,10 +30,13 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
+local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local DeliveryRules = require(Server.Util.DeliveryRules)
+local IncomeService = require(Server.Services.IncomeService)
 local InventoryService = require(Server.Services.InventoryService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local ItemFactory = require(Server.Util.ItemFactory)
@@ -586,20 +591,39 @@ function TheftService.OnDefeated(player: any)
 	fail(player, "You lost — the loot went back to its owner")
 end
 
+-- Хозяин вышел, а вор уже нёс монстра entry (D126 п. 9): монстр остаётся у хозяина, вору — доля цены продажи, и это его
+-- кража на ночь event. В счёт украденных (stats.thefts) не идёт: монстр никуда не перешёл.
+local function payRobber(thief: any, entry: any, event: number)
+	DataService.SetStat(thief, "theftEvent", event)
+	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.zone))
+	local share = math.floor(price * GameConfig.Raid.OwnerLeftShare + 0.5)
+	if IncomeService.Give(thief, share) then
+		Notify.Send(thief, Loc.Msg("Theft.OwnerLeft", NumberFormat.Short(share)), "Go")
+	end
+end
+
 -- Игрок вышел (PlayerSession.Leave, до выгрузки музея): как вор — провал; как владелец — кража его экспоната
--- отменяется, экспонат остаётся у него в профиле.
+-- отменяется, экспонат остаётся у него в профиле. Передача, которая ждёт журнал, увидит, что кражи нет, и сама уберёт
+-- запись (transferBody).
 function TheftService.OnPlayerLeaving(player: any)
 	fail(player, nil)
 	ledger.retryAt[player.UserId] = nil -- пауза ушедшего не нужна (таблица не копится)
 	carries[player.UserId] = nil
 	for _, uid in ItemRegistry.GetBeingStolenFrom(player.UserId) do
 		local theft = ledger:ByUid(uid)
-		if theft and theft.stage ~= "Delivering" then
-			ledger:Fail(theft.thief)
-			markThief(theft.thief, nil)
+		if theft then
 			local entry = ItemRegistry.Get(uid)
 			local carrier = entry and (entry.carrier or entry.thief)
-			local part = entry and entry.part
+			local part = parts[uid] or (entry and entry.part)
+			parts[uid] = nil
+			local robber = if entry
+					and entry.state == "Stolen"
+					and carrier
+					and DataService.GetData(carrier)
+				then carrier
+				else nil -- ещё снимал или вышел раньше хозяина: денег нет
+			ledger:OwnerLeft(uid, robber ~= nil)
+			markThief(theft.thief, nil)
 			-- каждый экспонат отдельно (D52): ошибка посреди не оставит его «Stolen» в реестре и в руках вора без кражи
 			local ok, err = pcall(function()
 				if entry and entry.state == "Stolen" and carrier then
@@ -623,8 +647,8 @@ function TheftService.OnPlayerLeaving(player: any)
 			if part then
 				pcall(part.Destroy, part)
 			end
-			if carrier then
-				Notify.Send(carrier, "The museum owner left — the loot vanished", "Stop")
+			if robber then
+				payRobber(robber, entry, theft.event)
 			end
 		end
 	end

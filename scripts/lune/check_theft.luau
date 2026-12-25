@@ -216,6 +216,28 @@ do
 	check(winners == 1, "20 воров на один экспонат: начал ровно один")
 end
 
+print("Хозяин вышел посреди кражи (D126 п. 9):")
+do
+	for _, stage in { "Lifting", "Carrying", "Delivering" } do
+		local L = TheftLedger.new(HOLD, nil, 5)
+		L:Begin(args(), 0)
+		if stage ~= "Lifting" then
+			L:Complete(THIEF, "u1", 3, "Open")
+		end
+		if stage == "Delivering" then
+			L:StartDelivery(THIEF, "u1", "Open")
+		end
+		local paid = stage ~= "Lifting" -- так решает TheftService: вор уже нёс
+		local theft = L:OwnerLeft("u1", paid)
+		check(theft and theft.stage == stage and #L:All() == 0, stage .. ": резервы сняты")
+		check(L:OwnerLeft("u1", paid) == nil, stage .. ": второй раз не сработает")
+		check(L:AbortDelivery(THIEF) == nil and not L:Finish(THIEF, "u1"), stage .. ": передаче нечего закончить")
+		local again = L:CanBegin(args({ uid = "u2", owner = OWNER2, displayedBy = OWNER2 }), 4)
+		check(again == not paid, stage .. (if paid then ": это его кража на ночь" else ": вор свободен сразу"))
+		check(L:CanBegin(args({ thief = THIEF2 }), 4), stage .. ": потеря хозяину не засчитана")
+	end
+end
+
 print("Пауза после сорванной попытки (D52):")
 do
 	local RETRY = GameConfig.Theft.RetrySeconds
