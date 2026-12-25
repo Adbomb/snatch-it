@@ -87,7 +87,7 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 scene.collection.objects.link(cam)
 scene.camera = cam
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = H * 1.45
+cam.data.ortho_scale = max(H * 1.45, 1.15 * float(max(size[:2]) * k))  # длинный зверь (бизон) — с хвостом
 scene.render.resolution_x = scene.render.resolution_y = CELL
 scene.view_settings.view_transform = "Standard"
 os.makedirs(OUT, exist_ok=True)
