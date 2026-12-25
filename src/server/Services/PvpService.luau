@@ -10,7 +10,8 @@
 -- Эффекты (замах, попадание, нокаут) — событие PvpEffect игрокам рядом, рисует клиент (PvpController).
 -- Правила — Shared/PvpRules (проверяются в Lune). Бой с боссами — отдельно (BattleService), общих формул нет.
 -- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, TheftService, TimeService, Shared/PvpRules,
--- Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота и отброс), GameConfig.
+-- Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота
+-- и отброс), GameConfig.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

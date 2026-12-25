@@ -2390,6 +2390,7 @@ test(
 		local guide = data.guide
 		for _, step in { 2, 0 } do -- 0 — обучение пройдено
 			data.guide = { step = step }
+			fa.lastAttack, fb.lastAttack = -math.huge, -math.huge -- без перезарядки
 			face(B, A, street(A))
 			PvpService.Handlers.Attack(B)
 			check(
@@ -2643,7 +2644,6 @@ test(
 	"D126 нокаут на первой секунде взлома стирает его во всех музеях: поднялся — дверь закрыта",
 	function(A, B, ctx)
 		displayOwn(ctx, A, 1)
-		displayOwn(ctx, B, 1)
 		TimeService.SkipTo("Preparation", -5)
 		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
 		settle()
