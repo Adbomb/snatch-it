@@ -126,6 +126,20 @@ do
 	check(not guest(EVENT, { nightSeen = EVENT, leftAt = NOW - AWAY }), "вышел в эту ночь и ждал — не гость")
 end
 
+print("Знак над музеем (D126 п. 10):")
+do
+	check(RaidRules.Sign(nil, false) == "Open", "грабить можно, двери нет или взломана — OPEN")
+	check(RaidRules.Sign(nil, true) == "Door", "грабить можно, дверь цела — DOOR")
+	for _, door in { false, true } do -- причина важнее двери
+		-- последняя — будущая: любая новая причина — защита
+		for _, reason in { "Student", "Newcomer", "Only", "Guest", "Другая" } do
+			check(RaidRules.Sign(reason, door) == "Safe", ("%s — SAFE, дверь %s"):format(reason, tostring(door)))
+		end
+		check(RaidRules.Sign("Robbed", door) == "Robbed", "уже потерял — ROBBED, дверь " .. tostring(door))
+		check(RaidRules.Sign("Empty", door) == "Empty", "пусто — EMPTY, дверь " .. tostring(door))
+	end
+end
+
 print("Удержание 3 с и завершение:")
 do
 	local L = TheftLedger.new(HOLD)

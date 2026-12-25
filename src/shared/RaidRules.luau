@@ -1,6 +1,7 @@
 -- Кого в Судную ночь грабить нельзя (D126 п. 1): одно правило на всех. Его берут начало кражи (TheftService), начало взлома
--- (DefenseService) и подсказки ночи (RaidGuideService). Закрытая дверь — не запрет: её ломают. Факты о хозяине собирает
--- сервер (Services/RaidService). Чистые функции без Instance; проверка — scripts/lune/check_theft.luau.
+-- (DefenseService), подсказки ночи (RaidGuideService) и знак над музеем (Sign, RaidSignService). Закрытая дверь — не
+-- запрет: её ломают. Факты о хозяине собирает сервер (Services/RaidService). Чистые функции без Instance; проверка —
+-- scripts/lune/check_theft.luau.
 -- Зависит от Shared/GuideRules.
 
 local GuideRules = require(script.Parent.GuideRules)
@@ -8,6 +9,7 @@ local GuideRules = require(script.Parent.GuideRules)
 local RaidRules = {}
 
 export type Reason = "Student" | "Newcomer" | "Guest" | "Robbed" | "Empty" | "Only"
+export type Sign = "Open" | "Door" | "Safe" | "Robbed" | "Empty"
 export type Facts = {
 	student: boolean, -- проходит шаги 1–4 обучения (IsStudent)
 	newcomer: boolean, -- под защитой первой ночи (D119, Shared/NewcomerRules)
@@ -59,6 +61,17 @@ function RaidRules.Block(f: Facts): Reason?
 		return "Only"
 	end
 	return nil
+end
+
+-- Знак над музеем для всех (D126 п. 10): reason — почему нельзя грабить (Block), door — стоит ли целая Стальная дверь.
+-- Любая причина, кроме потери и пустых постаментов, — музей под защитой.
+function RaidRules.Sign(reason: Reason?, door: boolean): Sign
+	if reason == nil then
+		return if door then "Door" else "Open"
+	elseif reason == "Robbed" or reason == "Empty" then
+		return reason
+	end
+	return "Safe"
 end
 
 return RaidRules

@@ -231,6 +231,26 @@ UITokens.OwnerTag = {
 	MaxDistance = MuseumSet.See.OwnerTag,
 }
 
+-- Знак над воротами чужого музея в Судную ночь (D126 п. 10, RaidSignController). At — верх знака в осях участка, доли
+-- высоты ворот: ниже вывески с именем, над дорожкой перед крыльцом — фасад соседа его не режет. Размер — стады и px
+-- вместе: с полосы на телефоне слово не мельче 15 px; растёт вниз, поэтому издали имя и босса на крыше не закрывает.
+UITokens.RaidSign = {
+	At = Vector3.new(0, 0.87, -0.7) * MuseumSet.Layout.Plot.Door.Size.Y,
+	Studs = Vector2.new(28, 7),
+	Pixels = Vector2.new(64, 14),
+	MaxDistance = MuseumSet.See.OwnerTag,
+	Stroke = 2.5, -- обводка слова, px: та же, что у ника над музеем
+	Brightness = 1.5, -- синева ночи (RaidSky) гасит цвета в мире
+	Check = 0.25, -- секунд: как часто смотреть, не внутри ли этого музея камера (оттуда знака нет)
+	Colors = {
+		Open = UITokens.Gradients.Go.top,
+		Door = UITokens.Gradients.Coin.top,
+		Safe = UITokens.Gradients.Disabled.top,
+		Robbed = UITokens.Gradients.Disabled.top,
+		Empty = UITokens.Gradients.Disabled.top,
+	},
+}
+
 -- Обводка живых существ у боссов (визуальный QA босса 3): тонкий светлый контур, чтобы силуэт не сливался с
 -- подушкой и ковром (красные существа на красном бархате). Только контур (заливки нет), сквозь стены не виден.
 UITokens.CreatureOutline = {

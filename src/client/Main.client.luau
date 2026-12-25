@@ -33,6 +33,7 @@ require(Controllers:WaitForChild("DevCanyonController")).Init() -- кадры с
 require(Controllers:WaitForChild("SlotGlowController")).Init() -- D71: пульсация подсветки постаментов
 require(Controllers:WaitForChild("ShopIdleController")).Init() -- D106: дыхание фигурок лавок
 require(Controllers:WaitForChild("OwnerTagController")).Init()
+require(Controllers:WaitForChild("RaidSignController")).Init() -- D126: знак над чужим музеем в Судную ночь
 require(Controllers:WaitForChild("ItemLabelController")).Init()
 require(Controllers:WaitForChild("PvpController")).Init()
 require(Controllers:WaitForChild("DefenseController")).Init()

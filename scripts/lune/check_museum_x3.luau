@@ -1149,6 +1149,49 @@ for shift = -rule.Spread, rule.Spread do
 	check(lo.Z > T.Z + T.Size.Z / 2, "точка за дверью в тумбе")
 end
 
+print("Знак Судной ночи (D126 п. 10):")
+do
+	local S = Env.Require(Shared .. "Config.UITokens").RaidSign
+	local WORD = 5.02 -- ширина самого длинного слова («ЗАЩИЩЁН», Montserrat Black) в размерах текста
+	local TAN = math.tan(math.rad(35)) -- половина обзора камеры 70°
+	local board = L.Sign.Center - Vector3.new(0, L.Sign.Size.Y / 2, 0) -- низ вывески с именем хозяина
+	local top = S.At + toFloor
+	check(not MuseumSpace.WithinLocal(S.At), "знак внутри музея")
+	-- откуда смотрят: с полосы — на все музеи, от ворот соседа — на него
+	local views = {}
+	for index = 1, 5 do
+		for _, x in { -36, 0, 36 } do
+			table.insert(views, { eye = Vector3.new(x, 8, -6), to = index, from = "полоса " .. x })
+		end
+	end
+	for _, pair in { { 1, 2 }, { 2, 3 }, { 3, 4 }, { 4, 5 }, { 2, 1 }, { 3, 2 }, { 4, 3 }, { 5, 4 } } do
+		local eye = MapLayout.PlotCFrame(pair[1]):PointToWorldSpace(Vector3.new(0, 10, -30))
+		table.insert(views, { eye = eye, to = pair[2], from = "музей " .. pair[1] })
+	end
+	for _, height in { 390, 375 } do -- телефоны 844 × 390 и 667 × 375
+		local least = math.huge
+		for _, view in views do
+			local origin = MapLayout.PlotCFrame(view.to)
+			local at = origin:PointToWorldSpace(top)
+			local look = CFrame.lookAt(view.eye, Vector3.new(at.X, view.eye.Y, at.Z))
+			-- точка музея на экране: px вверх от середины и px на стад
+			local function screen(point: Vector3): (number, number)
+				local p = look:PointToObjectSpace(origin:PointToWorldSpace(point))
+				local scale = height / 2 / TAN / -p.Z
+				return p.Y * scale, scale
+			end
+			local y, scale = screen(top)
+			local wide = S.Studs.X * scale + S.Pixels.X - 2 * S.Stroke
+			local text = math.min(S.Studs.Y * scale + S.Pixels.Y, wide / WORD)
+			least = math.min(least, text)
+			local case = ("%s → музей %d, экран %d"):format(view.from, view.to, height)
+			check((at - view.eye).Magnitude <= S.MaxDistance, case .. ": знак дальше своей дальности")
+			check(y < screen(board), case .. ": знак на вывеске с именем")
+		end
+		check(least >= 15, ("экран %d: слово %.1f px, а нужно 15"):format(height, least))
+	end
+end
+
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))
 if failed > 0 then
 	process.exit(1)

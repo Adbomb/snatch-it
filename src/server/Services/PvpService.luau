@@ -11,8 +11,8 @@
 -- Эффекты (замах, попадание, нокаут) — событие PvpEffect игрокам рядом, рисует клиент (PvpController).
 -- Правила — Shared/PvpRules (проверяются в Lune). Бой с боссами — отдельно (BattleService), общих формул нет.
 -- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, RaidService, TheftService, TimeService,
--- Shared/PvpRules, Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes, Config/Battle (частота
--- и отброс), GameConfig.
+-- Shared/PvpRules, Shared/RaidRules (ученик), Shared/GameTime, Shared/MuseumSpace, World/MapLayout, Util/*, Remotes,
+-- Config/Battle (частота и отброс), GameConfig.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -89,8 +89,11 @@ end
 
 -- Напал сам: защиты нет, и гостя (D126 п. 8) с этого мига можно грабить.
 function PvpService.Unprotect(player: any)
-	protected[player] = nil
 	RaidService.Expose(player)
+	if protected[player] then
+		protected[player] = nil
+		RaidService.Changed()
+	end
 end
 
 function PvpService.IsProtected(player: any): boolean

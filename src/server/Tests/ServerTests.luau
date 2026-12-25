@@ -3143,6 +3143,81 @@ test(
 	end
 )
 
+test(
+	"D126 знак над музеем: открыто → дверь → взлом → ограблен; ученик и гость — под защитой; пусто; днём, в подготовку и без хозяина знака нет",
+	function(A, B, ctx)
+		local RaidService = require(Server.Services.RaidService) :: any
+		local plotA = plotOf(A)
+		local tick = GameConfig.Theft.SignSeconds + 0.3
+		local function want(plot: PlotService.Plot, sign: string?, message: string)
+			local now = plot.model:GetAttribute("RaidSign")
+			check(now == sign, ("%s: знак %s"):format(message, tostring(now)))
+		end
+		displayOwn(ctx, A, 1)
+		want(plotA, nil, "днём")
+		doomNight()
+		task.wait(0.1)
+		want(plotA, "Open", "двери нет")
+		want(plotOf(B), "Empty", "на постаментах пусто")
+		-- вход, выход и шаги обучения — со следующим тактом
+		local C = TestPlayer.new("Тест_C")
+		ctx.track(C)
+		check(join(C), "C не вошёл")
+		local plotC = plotOf(C)
+		local data = DataService.GetData(A)
+		local guide = data.guide
+		data.guide = { step = 2 }
+		task.wait(tick)
+		want(plotA, "Safe", "ученик")
+		want(plotC, "Empty", "вошёл посреди ночи")
+		data.guide = guide
+		leave(C)
+		task.wait(tick)
+		want(plotA, "Open", "обучение пройдено")
+		want(plotC, nil, "музей без хозяина")
+
+		TimeService.SkipTo("Preparation", -5)
+		task.wait(0.1)
+		want(plotA, nil, "в подготовку")
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		doomNight()
+		task.wait(0.1)
+		want(plotA, "Door", "дверь стоит")
+
+		-- дальше знак меняется сразу, не дожидаясь такта. Гость (п. 8) напал сам — защиты больше нет
+		local block, guest = RaidService.Block, true
+		RaidService.Block = function(owner: any, event: number?)
+			return if guest and owner == A then "Guest" else block(owner, event)
+		end
+		PvpService.Protect(A)
+		task.wait(tick)
+		local before = plotA.model:GetAttribute("RaidSign")
+		guest = false
+		PvpService.Unprotect(A)
+		task.wait(0.1)
+		RaidService.Block = block
+		check(before == "Safe", "гость: знак " .. tostring(before))
+		want(plotA, "Door", "гость напал")
+		DataService.Defense(B).hacks.L1 = 1
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		DefenseService.Handlers.HackBegin(B, A, plotA)
+		task.wait(GameConfig.Defense.HackSeconds + 0.1)
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		task.wait(0.1)
+		want(plotA, "Open", "дверь взломана (" .. table.concat(B:Notices(), "; ") .. ")")
+		steal(B, A, 1)
+		want(plotA, "Open", "вор ещё несёт")
+		deliverHome(B)
+		task.wait(0.1)
+		want(plotA, "Robbed", "украли (" .. table.concat(B:Notices(), "; ") .. ")")
+		TimeService.SkipTo("Day", -1)
+		task.wait(0.1)
+		want(plotA, nil, "утром")
+	end
+)
+
 -- D49 (проверка на трёх клиентах): вор бежит 14 стадов/с, такт 0.2 с — за такт 2.8 стада, луч 1.2: лазер срабатывал
 -- случайно. Теперь смотрит путь вора за такт; перенос (скачок дальше TrackStep) лазер не задевает.
 test("Защита: лазер ловит вора, пробежавшего луч за такт (D49)", function(A, B)

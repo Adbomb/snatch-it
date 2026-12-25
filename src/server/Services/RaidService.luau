@@ -1,6 +1,7 @@
 -- Можно ли грабить музей (D126 п. 1): факты о хозяине из профиля — в чистое правило Shared/RaidRules.
 -- Гость (D126 п. 8): Enter решает при входе, до записи stats.nightSeen — номера ночи, которую игрок застал: её пишут всем
 -- на сервере в начале подготовки и входящим после. Сам напал (Expose) — до конца ночи грабят, как всех.
+-- Changed — ответ мог измениться посреди ночи: взломали дверь, украли, у игрока снята защита (знак — RaidSignService).
 -- Зависит от DataService, PlotService, TimeService, Shared/GameTime, Shared/RaidRules, Shared/NewcomerRules, GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -97,6 +98,18 @@ function RaidService.Init()
 			end
 		end
 	end)
+end
+
+local hooks: { () -> () } = {}
+
+function RaidService.OnChanged(callback: () -> ())
+	table.insert(hooks, callback)
+end
+
+function RaidService.Changed()
+	for _, hook in hooks do
+		hook()
+	end
 end
 
 return RaidService

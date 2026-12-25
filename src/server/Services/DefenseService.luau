@@ -518,6 +518,7 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	end
 	m.hacked = true
 	door.model:Destroy() -- полотно, щиты и подсказка; запись installed.Door — до утра
+	RaidService.Changed()
 	DataService.RequestSave(thief)
 	DefenseService.Sync(thief)
 	DefenseService.Sync(owner)

@@ -537,6 +537,7 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 	DataService.IncrementStat(thief, "thefts")
 	DataService.SetStat(victim, "lossEvent", theft.event)
 	DataService.IncrementStat(victim, "lost")
+	RaidService.Changed()
 	ledger:Finish(thief.UserId, uid)
 	markThief(thief.UserId, nil)
 	local kept = parts[uid]
