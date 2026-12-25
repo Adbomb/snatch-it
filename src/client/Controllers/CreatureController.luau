@@ -305,9 +305,10 @@ local function renew(entry: Entry)
 	if typeof(center) ~= "CFrame" or not field or not speeds or not speeds.walk then
 		return
 	end
-	local radius = PenRules.Radius(field, entry.itemId, root:GetAttribute("Rarity"))
+	local rarity = root:GetAttribute("Rarity")
+	local radius = PenRules.Radius(field, entry.itemId, rarity)
 	local length = math.max(root.Size.X, root.Size.Z)
-	entry.walk = PenWalk.New(entry.seed, radius, speeds.walk, attrNumber(root, "RigScale") or 1, length)
+	entry.walk = PenWalk.New(entry.seed, radius, speeds.walk, attrNumber(root, "RigScale") or 1, length, rarity)
 	entry.center, entry.from = center, attrNumber(root, "WalkFrom") or 0
 	if root.Anchored then
 		root.CFrame = center

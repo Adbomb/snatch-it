@@ -57,11 +57,14 @@ local STAND = {
 	Z1Glowpuff = true,
 	Z12GeodeBasilisk = true,
 }
-local standing = {}
+local standing, least = {}, math.huge
 for _, id in kinds do
 	for slot, place in L.Places do
 		local center = place.zone == "Center"
 		check(PenRules.Walks(slot, id, "Common"), ("Обычный %s стоит на месте %d"):format(id, slot))
+		local common = PenRules.Radius(PenRules.Form(place, id, "Common").size.X, id, "Common")
+		least = math.min(least, common)
+		check(common >= L.Pen.Radius, ("Обычный %s, место %d: радиус %.2f"):format(id, slot, common))
 		local want = if center then id ~= "Z1DaisywingDragonfly" else not STAND[id]
 		check(
 			PenRules.Walks(slot, id, "Rare") == want,
@@ -76,6 +79,8 @@ for _, id in kinds do
 	end
 end
 print("  видов " .. #kinds .. "; Редкие на тумбе (радиус): " .. table.concat(standing, ", "))
+print(("  радиус Обычных — не меньше %.2f"):format(least))
+check(#standing == 8, "Редких на тумбе не 8, а " .. #standing)
 check(
 	not PenRules.Drops("Epic") and PenRules.Drops("Common") and PenRules.Drops("Rare"),
 	"кто падает на место"
@@ -110,7 +115,7 @@ for i, at in L.Planters do
 	local r = 1.4 * L.MeshScale.Planter
 	table.insert(solid, { name = "кадка " .. i, lo = at - Vector3.new(r, 0, r), hi = at + Vector3.new(r, 4, r) })
 end
-local least, least2 = math.huge, math.huge
+local gapCommon, gapRare = math.huge, math.huge
 for _, rarity in { "Common", "Rare" } do
 	local boxes = {}
 	local tall = GameConfig.MonsterSize.Height[rarity]
@@ -118,7 +123,7 @@ for _, rarity in { "Common", "Rare" } do
 		local name = ("%s, место %d"):format(rarity, slot)
 		local center = place.zone == "Center"
 		local form = PenRules.Form(place, SMALL, rarity)
-		local field = if center then 42 elseif rarity == "Common" then 30 else 33
+		local field = if rarity == "Common" then (if center then 30 else 24) else (if center then 42 else 33)
 		check(form.pen and form.size.X == field and form.size.Z == field, name .. ": поле не " .. field)
 		check(form.size.Y <= 0.5, name .. ": пол выше 0.5")
 		check(
@@ -173,9 +178,9 @@ for _, rarity in { "Common", "Rare" } do
 				local gap = (boxes[i].lo:Max(boxes[k].lo) - boxes[i].hi:Min(boxes[k].hi)) * Vector3.new(1, 0, 1)
 				local far = math.max(gap.X, gap.Z)
 				if rarity == "Common" then
-					least = math.min(least, far)
+					gapCommon = math.min(gapCommon, far)
 				else
-					least2 = math.min(least2, far)
+					gapRare = math.min(gapRare, far)
 				end
 			end
 		end
@@ -183,8 +188,8 @@ for _, rarity in { "Common", "Rare" } do
 end
 print(
 	("  между соседними загонами: Обычные — %.1f, Редкие — %.1f"):format(
-		least,
-		least2
+		gapCommon,
+		gapRare
 	)
 )
 
@@ -193,11 +198,12 @@ local steal, show = GameConfig.Theft.Distance, GameConfig.Museum.DisplayDistance
 for _, want in
 	{
 		-- место, вид, редкость, «Украсть», «Заменить»
-		{ 2, SMALL, "Common", 12, 19 },
+		{ 2, SMALL, "Common", 12, 16 },
 		{ 2, SMALL, "Rare", 14.25, 20.5 },
 		{ 2, "Z1Glowpuff", "Rare", 14.25, 13.75 },
 		{ 2, SMALL, "Epic", 21, 20.5 },
-		{ 1, SMALL, "Common", 25.5, 25 },
+		{ 1, SMALL, "Common", 25.5, 19 },
+		{ 1, SMALL, "Rare", 25.5, 25 },
 		{ 1, "Z1Glowpuff", "Rare", 25.5, 25 },
 	}
 do
@@ -276,12 +282,14 @@ for index, id in kinds do
 			end
 			local field = PenRules.Form(place, id, rarity).size.X
 			local radius = PenRules.Radius(field, id, rarity)
-			local walk = PenWalk.New(index * 7919 + slot * 104729, radius, clip.walk, scale, math.max(size.X, size.Z))
+			local seed = index * 7919 + slot * 104729
+			local walk = PenWalk.New(seed, radius, clip.walk, scale, math.max(size.X, size.Z), rarity)
 			local inner = field / 2 - L.Pen.Rim.Width + L.Pen.Rim.Out -- до бортика
-			local out, idle, longest, moving, path = 0, 0, 0, 0, 0
+			local out, idle, longest, moving, path, turn = 0, 0, 0, 0, 0, 0
 			for n = 1, HOUR / DT do
-				local x, z = walk.x, walk.z
+				local x, z, yaw = walk.x, walk.z, walk.yaw
 				PenWalk.Step(walk, DT, false, nil)
+				turn = math.max(turn, math.abs(walk.yaw - yaw) / DT)
 				local dx, dz = walk.x - x, walk.z - z
 				if dx == 0 and dz == 0 then
 					idle += DT
@@ -308,6 +316,8 @@ for index, id in kinds do
 			-- самая долгая остановка: 7 с, осмотрелся и развернулся
 			check(longest < W.Rest[2] + 3, ("%s: простоял %.1f с"):format(name, longest))
 			check(path <= pace * scale + EPS, name .. ": быстрее своего шага")
+			local most = if rarity == "Common" then 150 else 75
+			check(math.abs(math.deg(turn) - most) < 1e-3, ("%s: поворот %.1f°/с"):format(name, math.deg(turn)))
 		end
 	end
 end
@@ -330,7 +340,7 @@ for _, rarity in { "Common", "Rare" } do
 		local size, scale = MonsterSize.Size(id, rarity, "Pedestal"), MonsterSize.Scale(id, rarity, "Pedestal")
 		local radius = PenRules.Radius(L.Pen.Field[rarity], id, rarity)
 		local length = math.max(size.X, size.Z)
-		local walk = PenWalk.New(index, radius, CreatureRigs[id].ClipSpeed.walk, scale, length)
+		local walk = PenWalk.New(index, radius, CreatureRigs[id].ClipSpeed.walk, scale, length, rarity)
 		local name = id .. " " .. rarity
 		local function run(seconds: number, home: boolean, at)
 			for _ = 1, seconds / DT do
@@ -669,6 +679,12 @@ for _, fill in { { "Common" }, { "Rare" }, { "Common", "Rare", "Epic" } } do
 		check((#showcase.Dress:GetChildren() == rims) == form.pen, name .. ": меши тумбы в загоне")
 		local foot = PartBuilder.PlaqueAt(showcase)
 		check((foot - form.plaque.Position).Magnitude < EPS, name .. ": табличка не по форме")
+		-- D125 п. 3в: у загона доска маленькая — доход вдвое крупнее, чем на постаментах
+		local rows = if form.pen then { 0.1, 0.42, 0.54, 0.4 } else { 0.1, 0.66, 0.77, 0.2 }
+		local title, sub = showcase.Plaque.Text.Title, showcase.Plaque.Text.Sub
+		for i, at in { title.Position, title.Size, sub.Position, sub.Size } do
+			check(math.abs(at.Y.Scale - rows[i]) < EPS, name .. ": строки таблички не те")
+		end
 	end
 	local count, shots = 0, {}
 	for _, part in plot.model:GetDescendants() do

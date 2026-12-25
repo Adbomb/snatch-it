@@ -1,10 +1,13 @@
--- Строка цели после обучения (D123 п. 3е): что игроку делать дальше — одна подсказка, первая подходящая по порядку:
+-- Строка цели после обучения (D123 п. 3е, порядок — D125 п. 2и): что игроку делать дальше — одна подсказка, первая
+-- подходящая по порядку:
+--   монстр в руках — только Fill; ставить его некуда или нельзя (заперто, мест нет, Легендарный, краденый) — строки нет;
+--   Defend  — подготовка, на постаментах кто-то есть, и для устройства защиты есть место;
+--   Guard   — Судная ночь, на постаментах кто-то есть;
 --   Fill    — в музее есть пустые открытые постаменты (крыша не считается);
---   Museum  — монет хватает на следующий уровень музея;
---   Dumbbell — монет хватает на следующую гантель;
+--   Museum, Dumbbell — монет хватает на следующий уровень музея или гантель; хватает на оба — то, что дешевле;
 --   Train   — полоска до следующей зоны: сила бросает на столько метров, зона начинается на стольких;
 --   End     — последняя сотня метров карты; Extra — сила дальше конца карты.
--- Пока экспонаты и улучшения заперты (Судная ночь и окно после неё) — locked, — Fill и Museum пропускаются.
+-- Пока экспонаты и улучшения заперты (подготовка, Судная ночь и окно после неё) — locked, — Fill и Museum пропускаются.
 -- Чистые функции без Instance; показывает строку Controllers/GoalController, проверка — scripts/lune/check_goal.luau.
 -- Зависит от Shared/ThrowRules (метры силы, начало зон), Shared/Loc, Config/GameConfig (имена зон), Config/Throw.
 
@@ -24,25 +27,43 @@ export type State = {
 	museumSpots: number?, -- сколько мест он добавит
 	dumbbellPrice: number?, -- цена следующей гантели; nil — последняя
 	strength: number,
-	locked: boolean, -- экспонаты и улучшения заперты ночью
+	locked: boolean, -- экспонаты и улучшения заперты
+	phase: string, -- фаза суток (GameTime)
+	room: boolean, -- можно поставить ещё одно устройство защиты
+	hands: Hands?, -- монстр в руках; nil — руки свободны
 }
 
+-- Чужой (краденый), свой Легендарный (его место — на крыше) или свой, которого ставят на постамент.
+export type Hands = "Stolen" | "Legendary" | "Own"
+
 export type Goal = {
-	kind: string, -- Fill | Museum | Dumbbell | Train | End | Extra
+	kind: string, -- Fill | Defend | Guard | Museum | Dumbbell | Train | End | Extra
 	text: Loc.Text,
 	share: number?, -- полоска 0…1 (Train, End)
 	zone: number?, -- зона, до которой осталось (Train) — для цвета
 }
 
--- Одна цель на сейчас.
-function GoalRules.Pick(s: State): Goal
-	if not s.locked and s.filled < s.spots then
-		return { kind = "Fill", text = Loc.Msg("Goal.Fill", s.filled, s.spots) }
-	elseif not s.locked and s.museumPrice and s.coins >= s.museumPrice then
+-- Одна цель на сейчас; nil — строки нет.
+function GoalRules.Pick(s: State): Goal?
+	local fill: Goal? = if not s.locked and s.filled < s.spots
+		then { kind = "Fill", text = Loc.Msg("Goal.Fill", s.filled, s.spots) }
+		else nil
+	if s.hands then
+		return if s.hands == "Own" then fill else nil
+	elseif s.filled > 0 and s.phase == "Preparation" and s.room then
+		return { kind = "Defend", text = "Set up your defenses!" }
+	elseif s.filled > 0 and s.phase == "DoomNight" then
+		return { kind = "Guard", text = "Guard your monsters or snatch one!" }
+	elseif fill then
+		return fill
+	end
+	local museum = if not s.locked and s.museumPrice and s.coins >= s.museumPrice then s.museumPrice else math.huge
+	local dumbbell = if s.dumbbellPrice and s.coins >= s.dumbbellPrice then s.dumbbellPrice else math.huge
+	if museum < math.huge and museum <= dumbbell then
 		local more = s.museumSpots or 0
 		return { kind = "Museum", text = Loc.Msg("Goal.Museum." .. Loc.Form(more), more) }
-	elseif s.dumbbellPrice and s.coins >= s.dumbbellPrice then
-		return { kind = "Dumbbell", text = "Upgrade your dumbbell!" }
+	elseif dumbbell < math.huge then
+		return { kind = "Dumbbell", text = "New dumbbell! Go to the “Upgrade” sign" }
 	end
 	local step, last = Throw.Distance.Zone, ThrowRules.MapEnd
 	local metres = math.floor(ThrowRules.PowerMetres(s.strength) + 0.5)

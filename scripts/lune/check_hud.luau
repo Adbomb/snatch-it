@@ -68,8 +68,8 @@ local SCREENS = {
 	{ "ПК 2560 × 1440", 2560, 1440, false },
 }
 
--- Что стоит на телефоне: столбик, ряд и какая по счёту «…».
-local function phoneMenu(guide: number?, phase: string, owner: boolean): ({ string }, { string }, number)
+-- Что стоит на телефоне: столбик, ряд и какая по счёту «…». goal — кнопка, которую зовёт нажать строка цели.
+local function phoneMenu(guide: number?, phase: string, owner: boolean, goal: string?): ({ string }, { string }, number)
 	local names = table.clone(BUTTONS)
 	if owner then
 		table.insert(names, "OwnerTest")
@@ -81,7 +81,7 @@ local function phoneMenu(guide: number?, phase: string, owner: boolean): ({ stri
 	end)
 	local columnNames, rowNames = {}, {}
 	for _, name in names do
-		local place = MenuRules.Phone(name, guide, phase)
+		local place = MenuRules.Phone(name, guide, phase, goal)
 		if place == "Column" then
 			table.insert(columnNames, name)
 		elseif place == "Row" then
@@ -102,9 +102,14 @@ for _, case in
 		{ 0, "Day", false, "Shop Inventaire More", "Museum Defense Settings" },
 		{ 0, "DoomNight", true, "Shop Inventaire More", "Museum Defense Settings OwnerTest" },
 		{ 0, "Preparation", true, "Shop Inventaire More Defense", "Museum Settings OwnerTest" },
+		-- цель — музей (D125 п. 2и): он в столбике; в подготовку важнее «Защита»; в обучении цели нет
+		{ 0, "Day", true, "Shop Inventaire More Museum", "Defense Settings OwnerTest", "Museum" },
+		{ 0, "Night", false, "Shop Inventaire More Museum", "Defense Settings", "Museum" },
+		{ 0, "Preparation", true, "Shop Inventaire More Defense", "Museum Settings OwnerTest", "Museum" },
+		{ 3, "Day", true, "Shop Inventaire", "", "Museum" },
 	} :: { any }
 do
-	local columnNames, rowNames = phoneMenu(case[1], case[2], case[3])
+	local columnNames, rowNames = phoneMenu(case[1], case[2], case[3], case[6])
 	local got = table.concat(columnNames, " ") .. " | " .. table.concat(rowNames, " ")
 	check(
 		got == case[4] .. " | " .. case[5],
@@ -316,9 +321,10 @@ for _, screen in SCREENS do
 				{ 5, "Day", "обучение" },
 				{ 0, "Day", "день" },
 				{ 0, "Preparation", "подготовка" },
+				{ 0, "Day", "цель — музей", "Museum" },
 			}
 		do
-			local columnNames, rowNames, line = phoneMenu(case[1], case[2], true)
+			local columnNames, rowNames, line = phoneMenu(case[1], case[2], true, case[4])
 			local count = #columnNames
 			local top, s = HudMath.PhoneMenu(count, line, h, TOPBAR, info, cannonTop)
 			column(case[3], TOPBAR, count, top, s, least)

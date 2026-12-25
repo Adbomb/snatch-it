@@ -38,12 +38,9 @@ local function fieldOf(place: MuseumSet.Place, itemId: string?, rarity: string?)
 	if not PEN or not itemId or not MonsterSize.Has(itemId) then
 		return nil
 	end
-	local field = PEN.Field[rarity]
+	local field = (if place.zone == "Center" then PEN.Center else PEN.Field)[rarity]
 	if not field then
 		return nil
-	end
-	if place.zone == "Center" then
-		field = PEN.Center
 	end
 	return if rarity == "Common" or PenRules.Radius(field, itemId, rarity) >= PEN.Radius then field else nil
 end

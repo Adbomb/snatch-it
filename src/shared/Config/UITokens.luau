@@ -92,6 +92,7 @@ UITokens.Motion = {
 }
 
 UITokens.Spacing = {
+	Pill = 1, -- над и под текстом плашки: на телефоне она 17 px высотой, поля по 6 съедали слово (D125 п. 2к)
 	Small = 6,
 	Medium = 12,
 	Large = 20,

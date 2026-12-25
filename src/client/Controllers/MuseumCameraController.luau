@@ -23,7 +23,8 @@
 -- Экспонаты рядом: гаснут и детали между камерой и серединой ближайших экспонатов (толстый отрезок) в той же части
 -- музея (зал, левая или правая
 -- галерея), что и персонаж, — не дальше ExhibitRadius, не больше ExhibitMax, только в кадре; тумба самого экспоната
--- не гаснет. Экспонат между камерой и персонажем гаснет так же (видимые детали); детали и экспонаты вплотную к камере
+-- не гаснет. Экспонат между камерой и персонажем гаснет так же (видимые детали), но не тот, к которому подошли вплотную и
+-- смотрят на него (RoofCamera.Facing, D125 п. 3б); детали и экспонаты вплотную к камере
 -- (ближе NearCamera — низкая камера между тумбами) тоже гаснут; камера в другой части музея, чем персонаж (за стеной
 -- галереи), — гаснут экспонаты и постаменты той части ближе OtherRoomRadius к камере. Перед проверкой отрезков детали
 -- отбираются по общему габариту отрезков и каждого отрезка — на телефоне дёшево. Watch — ещё один такой отрезок, к
@@ -523,12 +524,14 @@ end
 
 -- Экспонаты, которые закрывают персонажа (отрезки к нему — первые count в segments), стоят вплотную к камере (eye)
 -- или на переднем плане чужой части музея (otherSide — часть, где камера, если персонаж в другой): их видимые
--- детали — в want.
+-- детали — в want. at и look — корень игрока и взгляд камеры: монстр вплотную перед игроком его не закрывает.
 local function fadeBlockingExhibits(
 	plot: Model,
 	segments: { Segment },
 	count: number,
 	eye: Vector3,
+	at: Vector3,
+	look: Vector3,
 	otherSide: number?,
 	want: { [BasePart]: boolean }
 )
@@ -552,7 +555,10 @@ local function fadeBlockingExhibits(
 				box = { part = ex, inv = ex.CFrame:Inverse(), half = half, center = center, radius = radius, top = 0 }
 				blocking = boxDistance(box :: Box, eye) < T.NearCamera
 			end
-			for i = 1, math.min(count, #segments) do
+			local facing = not blocking
+				and (center - at).Magnitude <= radius + T.Probe
+				and RoofCamera.Facing(ex.CFrame, half, at, look, T.Probe)
+			for i = 1, if facing then 0 else math.min(count, #segments) do
 				if blocking then
 					break
 				end
@@ -821,7 +827,8 @@ local function step(dt: number)
 		local otherSide = if typeof(origin) == "CFrame" and eyeSide ~= sideOf(origin, root.Position)
 			then eyeSide
 			else nil
-		fadeBlockingExhibits(plot :: Model, segments, #segments, camera.CFrame.Position, otherSide, want)
+		local at = root.Position
+		fadeBlockingExhibits(plot :: Model, segments, #segments, camera.CFrame.Position, at, look, otherSide, want)
 		local load = carriedPart(root)
 		if load then
 			-- ноша: от камеры к её центру и верху; и сама ноша сквозь детали (вертикали по центру и углам)

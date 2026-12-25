@@ -50,7 +50,8 @@ export type State = {
 }
 -- Своё место таблички (музей Б, D101: пюпитр перед постаментом): CFrame в мире и размер; цвет плашки — по желанию.
 -- pixels — точек на стад у текста (пусто — PIXELS_PER_STUD). Голограмма — MuseumSet.Layout.FreeCube.
-export type Layout = { cframe: CFrame, size: Vector3, color: Color3?, pixels: number? }
+-- pen — табличка загона: доска меньше, поэтому доход крупнее, а имя ниже (D125 п. 3в).
+export type Layout = { cframe: CFrame, size: Vector3, color: Color3?, pixels: number?, pen: boolean? }
 
 local Plaque = {}
 
@@ -70,8 +71,9 @@ end
 
 local SIDE = 0.04 -- поле слева и справа, доля ширины
 local BAR = 0.07 -- полоса цвета состояния сверху, доля высоты
-local TITLE = { y = 0.1, h = 0.66 } -- заголовок (имя) — главное на табличке
-local SUB = { y = 0.77, h = 0.2 } -- доход и «Zone N» или место (доход крупно — ещё и над экспонатом)
+-- строки: заголовок (имя) — главное на табличке; доход и «Zone N» или место (доход крупно — ещё и над экспонатом)
+local STAND = { title = { y = 0.1, h = 0.66 }, sub = { y = 0.77, h = 0.2 } }
+local PEN = { title = { y = 0.1, h = 0.42 }, sub = { y = 0.54, h = 0.4 } }
 local GAP = 0.025 -- доход и «Zone N» — от середины таблички в стороны на столько, доля ширины
 
 -- side — половина строки: Left — левая, Right — правая, текст прижат к середине таблички; пусто — вся строка.
@@ -167,16 +169,15 @@ function Plaque.Write(showcase: BasePart, state: State, layout: Layout?)
 	stripe.BackgroundColor3 = bar
 	stripe.Size = UDim2.fromScale(1, BAR)
 	stripe.Parent = gui
-	local head = text(gui, "Title", title, HEAVY, titleColor, TITLE.y, TITLE.h)
-	head:SetAttribute(
-		"BreakBox",
-		Vector2.new((1 - 2 * SIDE) * plate.Size.X, TITLE.h * plate.Size.Y) * gui.PixelsPerStud
-	)
-	text(gui, "Sub", sub, BOLD, subColor, SUB.y, SUB.h, if zone then "Left" else nil)
+	local rows = if layout and layout.pen then PEN else STAND
+	local name, low = rows.title, rows.sub
+	local head = text(gui, "Title", title, HEAVY, titleColor, name.y, name.h)
+	head:SetAttribute("BreakBox", Vector2.new((1 - 2 * SIDE) * plate.Size.X, name.h * plate.Size.Y) * gui.PixelsPerStud)
+	text(gui, "Sub", sub, BOLD, subColor, low.y, low.h, if zone then "Left" else nil)
 	if zone then
 		local place = GameConfig.Zones[zone]
 		local color = if place then Color3.fromHex(place.color) else COLORS.sub
-		text(gui, "Zone", Loc.Msg("Zone.Number", zone), BOLD, color, SUB.y, SUB.h, "Right")
+		text(gui, "Zone", Loc.Msg("Zone.Number", zone), BOLD, color, low.y, low.h, "Right")
 	end
 	plate.Parent = showcase
 

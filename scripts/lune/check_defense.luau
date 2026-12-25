@@ -134,6 +134,19 @@ do
 	)
 end
 
+print("Есть ли куда поставить ещё одно (строка цели, D125 п. 2и):")
+do
+	local sold = { Trap = true, Laser = true, Door = true, Robot = true }
+	check(DefenseRules.Room(cfg, 1, {}, {}), "ничего не стоит — есть")
+	check(not DefenseRules.Room(cfg, 1, { Door = true }, {}), "ур. 1, дверь стоит — мест нет")
+	check(DefenseRules.Room(cfg, 2, { Door = true }, {}), "ур. 2, стоит одна дверь — есть")
+	check(
+		not DefenseRules.Room(cfg, 5, sold, {}) and not DefenseRules.Room(cfg, 10, sold, {}),
+		"ур. 5 и 10, стоят все четыре вида из продажи — ставить нечего, хотя мест пять"
+	)
+	check(DefenseRules.Room(cfg, 5, sold, { Snare = 1 }), "а капкан из запаса ещё встанет")
+end
+
 print("Где ставить (оси участка, постаменты и сундук — Config/MuseumSet):")
 do
 	local showcases = {}

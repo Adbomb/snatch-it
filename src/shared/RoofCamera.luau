@@ -5,6 +5,8 @@
 --   габариту, потом коробки деталей: деталь на отрезке «камера → фокус» или «камера → корень» с запасом view.pad либо
 --   ближе view.near к камере. Детали одной группы (голова и веки) гаснут вместе. near 0 — ничего не считается (Old);
 --   Groups(parts, headOf) — детали по группам: веки и глаза (имя с Lid или Eye) — в группе своей головы headOf(деталь);
+--   Facing(cf, half, at, look, pad) — игрок at стоит вплотную к монстру внизу, в зале, и тот перед ним по взгляду камеры:
+--   гасить не нужно (D125 п. 3б);
 --   Radius(size) — радиус грубого шара по размеру монстра: размер меняется (в руках — меньше, на крыше — больше);
 --   FloorHit(focus, eye, gap) — доля отрезка «фокус → камера», на которой камеру остановить, чтобы она не ушла под
 --   плиту крыши (плоскость — на gap выше плиты); nil — не мешает: над двором и за краем крыши правила нет. Точки —
@@ -82,6 +84,20 @@ local function blocks(view: View, cf: CFrame, half: Vector3): boolean
 	return gap.Magnitude < view.near
 		or (RoofCamera.Crosses(eye, cf:PointToObjectSpace(view.focus) - eye, half, view.pad))
 		or (RoofCamera.Crosses(eye, cf:PointToObjectSpace(view.root) - eye, half, view.pad))
+end
+
+-- cf и half — коробка монстра. В плане игрок внутри неё (с запасом pad — толщиной отрезка камеры), а её середина впереди
+-- по взгляду look не меньше чем на четверть длины. Зашёл глубже — монстр уже вокруг камеры: гаснет, как прежде. Выше или
+-- ниже больше чем на рост монстра — это другой этаж.
+function RoofCamera.Facing(cf: CFrame, half: Vector3, at: Vector3, look: Vector3, pad: number): boolean
+	local own = cf:PointToObjectSpace(at)
+	if math.abs(own.X) > half.X + pad or math.abs(own.Z) > half.Z + pad or math.abs(own.Y) > half.Y * 2 then
+		return false
+	end
+	local flat = math.sqrt(look.X * look.X + look.Z * look.Z)
+	local center = cf.Position
+	local ahead = (center.X - at.X) * look.X + (center.Z - at.Z) * look.Z
+	return flat > 1e-3 and ahead >= flat * math.max(half.X, half.Z) / 2
 end
 
 function RoofCamera.Radius(size: Vector3): number

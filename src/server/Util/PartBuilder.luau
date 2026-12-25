@@ -241,7 +241,7 @@ local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: 
 		rarity = rarity,
 		zone = exhibit and exhibit:GetAttribute("CaughtZone"),
 		unlock = showcase:GetAttribute("UnlockLevel"),
-	}, { cframe = base * form.plaque, size = form.plaqueSize, color = PLAQUE, pixels = L.PlaquePixels })
+	}, { cframe = base * form.plaque, size = form.plaqueSize, color = PLAQUE, pixels = L.PlaquePixels, pen = form.pen })
 end
 
 local function spot(name: string, parent: Instance, props: { [string]: any }): SpotLight

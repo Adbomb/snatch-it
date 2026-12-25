@@ -9,7 +9,8 @@
 -- монет и силы слева внизу; один масштаб на весь столбик (Shared/HudMath.Menu: на очень низком экране — мельче).
 -- На телефоне (D119 п. 2: касание, меньшая сторона до 500 px) столбик — сразу под кнопками Roblox, кнопки 48 px, и в нём
 -- только главное: «Магазин», «Инвентарь» и «…»; «…» открывает вправо ряд с остальными. Кто где — Shared/MenuRules (фаза,
--- шаг обучения). Ряд закрывается после выбора, вторым нажатием, при смене фазы, шага и экрана и когда меню спрятано.
+-- шаг обучения, кнопка цели — Goal). Ряд закрывается после выбора, вторым нажатием, при смене фазы, шага, цели и экрана и
+-- когда меню спрятано.
 -- Место кнопки меняет только этот модуль — переносом рамки между столбиком, рядом и складом; Visible рамки — хозяева.
 -- Зависит от Shared/StudUI, Shared/HudMath, Shared/MenuRules, Config/GameConfig, Config/UITokens, UI/HudIcons, UI/HudLayout.
 
@@ -48,6 +49,7 @@ local store: Frame? = nil -- склад: кнопки, которым сейча
 local scales: { UIScale } = {}
 local entries: { Entry } = {}
 local open = false -- ряд «…» открыт
+local goal: string? = nil -- кнопка, которую зовёт нажать строка цели
 local overrides: { [string]: () -> () } = {} -- кто временно забрал нажатие кнопки (учебная ночь)
 local listeners: { (open: boolean) -> () } = {}
 local seen: { size: Vector2, touch: boolean }? = nil -- экран прошлой раскладки
@@ -81,7 +83,7 @@ local function relayout()
 	for _, entry in entries do
 		local place: MenuRules.Place = if entry.name == MenuRules.More then "Hidden" else "Column"
 		if phone then
-			place = MenuRules.Phone(entry.name, guide, phase)
+			place = MenuRules.Phone(entry.name, guide, phase, goal)
 		end
 		local parent = if place == "Column" then main elseif place == "Row" then side else away
 		if entry.holder.Parent ~= parent then
@@ -137,6 +139,16 @@ end
 -- Ряд «…»: закрыть (после выбора, при смене фазы и экрана, пока меню спрятано).
 function MenuHud.CloseMore()
 	setOpen(false)
+end
+
+-- Кнопка, которую зовёт нажать строка цели (GoalController): на телефоне она в столбике, а не под «…»; nil — никакую.
+function MenuHud.Goal(name: string?)
+	if goal == name then
+		return
+	end
+	goal = name
+	MenuHud.CloseMore()
+	relayout()
 end
 
 -- Вызвать listener, когда ряд «…» открылся или закрылся.

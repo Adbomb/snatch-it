@@ -1,5 +1,6 @@
 --!nocheck
--- Проверка строки цели без Roblox Studio (D123 п. 3е, Shared/GoalRules): порядок целей, ночной запрет, границы метров
+-- Проверка строки цели без Roblox Studio (D123 п. 3е, D125 п. 2и, Shared/GoalRules): порядок целей по веткам — монстр в
+-- руках, подготовка, Судная ночь, пустые постаменты, что дешевле, — ночной запрет, границы метров
 -- (0, 99, 100, 1099, 1100, 1199, 1200 и дальше), последний уровень гантели и музея, перевод каждой строки; место и размеры
 -- строки на экранах (UI/GoalLine.Place, UITokens.Goal): вдвое ниже панели обучения, на экране, вне столбика меню.
 -- Запуск: lune run scripts/lune/check_goal.luau.
@@ -35,7 +36,7 @@ end
 
 -- Игрок, которому всё куплено и нечего ставить: цель — полоска. over — что поменять.
 local function state(over: { [string]: any }?): any
-	local s = { filled = 6, spots = 6, coins = 0, strength = 0, locked = false }
+	local s = { filled = 6, spots = 6, coins = 0, strength = 0, locked = false, phase = "Day", room = true }
 	s.museumPrice, s.museumSpots, s.dumbbellPrice = 40000, 1, 20000
 	for key, value in over or {} do
 		s[key] = if value == "nil" then nil else value
@@ -65,17 +66,30 @@ check(
 	"есть пустые постаменты — «3/6», хотя монет хватает на всё"
 )
 check(all.share == nil and all.zone == nil, "у постаментов полоски нет")
-local museum = GoalRules.Pick(state({ coins = rich }))
+local museum = GoalRules.Pick(state({ coins = rich, museumPrice = 10000 }))
 check(
 	museum.kind == "Museum" and museum.text.args[1] == 1,
-	"музей полон, монет хватает — музей"
+	"музей полон, хватает на оба, музей дешевле — музей"
 )
 check(
 	museum.text.key == "Goal.Museum.One"
-		and GoalRules.Pick(state({ coins = rich, museumSpots = 2 })).text.key == "Goal.Museum.Few",
+		and GoalRules.Pick(state({ coins = rich, museumPrice = 10000, museumSpots = 2 })).text.key
+			== "Goal.Museum.Few",
 	"форма слова — по числу мест"
 )
-check(GoalRules.Pick(state({ coins = 40000 })).kind == "Museum", "монет ровно на музей — музей")
+local dumbbell = GoalRules.Pick(state({ coins = rich }))
+check(
+	dumbbell.kind == "Dumbbell" and dumbbell.text == "New dumbbell! Go to the “Upgrade” sign",
+	"хватает на оба, гантель дешевле — гантель"
+)
+check(
+	GoalRules.Pick(state({ coins = rich, museumPrice = 20000 })).kind == "Museum",
+	"цены равны — музей"
+)
+check(
+	GoalRules.Pick(state({ coins = 40000, dumbbellPrice = 40001 })).kind == "Museum",
+	"монет ровно на музей, на гантель не хватает — музей"
+)
 check(
 	GoalRules.Pick(state({ coins = 39999 })).kind == "Dumbbell",
 	"на музей не хватает, на гантель хватает — гантель"
@@ -93,14 +107,63 @@ check(
 	"занято больше, чем открыто, — не постаменты"
 )
 
-print("Заперто ночью")
+print("Монстр в руках")
+local PHASES = { { "Day", false }, { "Night", false }, { "Day", true }, { "Preparation", true }, { "DoomNight", true } }
+for _, case in PHASES do
+	local phase, locked = case[1], case[2]
+	local where = phase .. (if locked then ", заперто" else "")
+	local function pick(hands: string, filled: number)
+		local s = { hands = hands, filled = filled, coins = rich, phase = phase, locked = locked }
+		return GoalRules.Pick(state(s))
+	end
+	local own = pick("Own", 3)
+	check(
+		if locked then own == nil else own ~= nil and own.kind == "Fill" and own.text.args[1] == 3,
+		("%s: свой — %s"):format(where, if locked then "строки нет" else "постаменты")
+	)
+	check(pick("Own", 6) == nil, where .. ": свой, а мест нет — строки нет")
+	check(
+		pick("Legendary", 3) == nil and pick("Stolen", 3) == nil,
+		where .. ": Легендарный или краденый — строки нет"
+	)
+end
+
+print("Подготовка и Судная ночь")
+local function night(phase: string, over: { [string]: any }): any
+	over.phase, over.locked = phase, true
+	return GoalRules.Pick(state(over))
+end
+local defend = night("Preparation", { filled = 1, coins = rich })
 check(
-	GoalRules.Pick(state({ filled = 3, coins = rich, locked = true })).kind == "Dumbbell",
-	"постаменты и музей пропущены — гантель"
+	defend.kind == "Defend" and defend.text == "Set up your defenses!" and defend.share == nil,
+	"подготовка, есть место для устройства — защита, хотя монет хватает на всё"
 )
 check(
-	GoalRules.Pick(state({ filled = 3, coins = 0, locked = true })).kind == "Train",
-	"и на гантель не хватает — качаться"
+	night("Preparation", { room = false, coins = rich }).kind == "Dumbbell"
+		and night("Preparation", { room = false }).kind == "Train",
+	"подготовка, места для устройства нет — гантель или качаться, музей заперт"
+)
+check(
+	night("Preparation", { filled = 0 }).kind == "Train",
+	"подготовка, постаменты пусты — беречь некого"
+)
+local guard = night("DoomNight", { filled = 1, coins = rich, room = false })
+check(
+	guard.kind == "Guard" and guard.text == "Guard your monsters or snatch one!",
+	"Судная ночь — беречь или красть"
+)
+check(
+	night("DoomNight", { filled = 0, coins = rich }).kind == "Dumbbell"
+		and night("DoomNight", { filled = 0 }).kind == "Train",
+	"Судная ночь, постаменты пусты — гантель или качаться"
+)
+check(
+	night("Day", { filled = 3, coins = rich }).kind == "Dumbbell" and night("Day", { filled = 3 }).kind == "Train",
+	"днём сразу после ночи ещё заперто — постаменты и музей пропущены"
+)
+check(
+	GoalRules.Pick(state({ filled = 3, phase = "Night" })).kind == "Fill",
+	"обычная ночь — как день: постаменты"
 )
 
 print("Границы метров")
@@ -157,6 +220,7 @@ check(grows, "каждый уровень музея добавляет мест
 
 print("Перевод")
 local csv = fs.readFile("src/localization/Game.csv")
+check(csv:find("\nGoal.Fill,Catch and place monsters: {1}/{2},", 1, true) ~= nil, "Goal.Fill — новый текст")
 for _, key in
 	{
 		"Goal.Fill",
@@ -170,7 +234,14 @@ for _, key in
 do
 	check(csv:find("\n" .. key .. ",", 1, true) ~= nil, key .. " — есть в таблице")
 end
-for _, text in { "Upgrade your dumbbell!", "Extra metres = more luck" } do
+for _, text in
+	{
+		"Set up your defenses!",
+		"Guard your monsters or snatch one!",
+		"New dumbbell! Go to the “Upgrade” sign",
+		"Extra metres = more luck",
+	}
+do
 	check(csv:find("\n," .. text .. ",,,", 1, true) ~= nil, ("«%s» — есть перевод"):format(text))
 end
 
@@ -208,6 +279,13 @@ do
 		)
 	)
 end
+
+print("Кнопка «Музей» на телефоне")
+local MenuRules = Env.Require("ReplicatedStorage.Shared.MenuRules")
+check(
+	MenuRules.Phone("Museum", 0, "Day", "Museum") == "Column" and MenuRules.Phone("Museum", 0, "Day") == "Row",
+	"в столбике — только пока цель — музей"
+)
 
 print("Закрытие окон не возвращает строку")
 for _, file in { "Controllers/GoalController", "UI/GoalLine" } do

@@ -13538,15 +13538,19 @@ do
 
 				-- загон → пусто (сняли): кто у центра — перед табличкой, кто у края поля — на месте
 				local shown = displayOwn(ctx, A, 3, WALKER, "Common")
-				sized(3, 30, true, "Обычный")
+				sized(3, 24, true, "Обычный")
+				check(
+					GameConfig.Museum.DisplayDistance + PartBuilder.Reach(plot.showcases[3], "Replace") == 16,
+					"«Заменить» у Обычного не с 16"
+				)
 				put(A, 3, 0, -5)
-				put(B, 3, 12, 0)
+				put(B, 3, 10, 0)
 				settle()
 				InventoryService.Handlers.Action(A, "Remove", shown)
 				check((ItemRegistry.Get(shown) :: any).state == "Stored", "Обычный не снят")
 				sized(3, empty, false, "после снятия")
 				is(A, 3, 0, exitAt(3), "хозяин после снятия")
-				is(B, 3, 12, 0, "сосед у края поля")
+				is(B, 3, 10, 0, "сосед у края поля")
 				task.wait(GameConfig.Museum.PedestalRoom.Recheck + 0.2)
 
 				-- вор снял Обычного, стоя на поле

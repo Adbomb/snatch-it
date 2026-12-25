@@ -4,7 +4,7 @@
 return {
 	PixelsPerStud = 50,
 	MaxDistance = 90, -- дальше табличку не рисуем
-	Level = Color3.fromHex("5BEA72"), -- строка «Уровень N > N+1» (верх градиента Go)
+	Level = Color3.fromHex("5BEA72"), -- строка «+1/s > +6/s» (верх градиента Go)
 	Bonus = Color3.fromHex("FFE15A"), -- строка «Museum bonus +N %»: цвет прибавки силы (UITokens.GymGain)
 	TitleSize = 46,
 	LineSize = 34,

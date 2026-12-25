@@ -77,6 +77,20 @@ function DefenseRules.MaxDevices(cfg: any, level: number): number
 	return math.min(levelOf(level), cfg.MaxDevices)
 end
 
+-- Есть ли куда поставить ещё одно устройство (строка цели, D125 п. 2и): мест хватает, и есть вид, который ещё не стоит, —
+-- в продаже или в запасе owned. С уровня 5 мест больше, чем видов в продаже: каждого вида ставится одно.
+function DefenseRules.Room(cfg: any, level: number, installed: { [string]: any }, owned: { [string]: number }): boolean
+	local count, left = 0, false
+	for _, kind in DefenseRules.Types do
+		if installed[kind] then
+			count += 1
+		elseif DefenseRules.Price(cfg, kind, level) or (owned[kind] or 0) > 0 then
+			left = true
+		end
+	end
+	return left and count < DefenseRules.MaxDevices(cfg, level)
+end
+
 -- Можно ли купить устройство защиты. nil — можно. installed — сколько устройств уже стоит (D119: мест нет — не
 -- продаётся: поставить его было бы некуда); have — такое уже стоит или лежит в запасе этого уровня (второе не
 -- продаётся: каждого вида ставится одно).

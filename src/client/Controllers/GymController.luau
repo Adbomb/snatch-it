@@ -1,6 +1,7 @@
 -- Качалка на клиенте (D34, D35): табличка «Улучшение» во дворе каждого музея — SurfaceGui в PlayerGui на обеих сторонах табло
--- участка, текст каждому свой: владельцу — «Уровень N > Уровень N+1», «Museum bonus +N %» (прибавка экспонатов к силе,
--- атрибут игрока MuseumBonus от GymService; 0 — строки нет) и кнопка с ценой, гостю — «Гантель игрока <имя>: уровень N»;
+-- участка, текст каждому свой: владельцу — «+1/s > +6/s» (сила за секунду: гантель сейчас и следующая, без прибавки
+-- музея), «Museum bonus +N %» (прибавка экспонатов к силе, атрибут игрока MuseumBonus от GymService; 0 — строки нет)
+-- и кнопка с ценой, гостю — «Гантель игрока <имя>: уровень N»;
 -- у свободного участка таблички нет (D104: доску прячет PlotService, надпись — здесь). При качании над головой
 -- всплывает «+N». Слева внизу — статистика (вид — по референсу владельца 2026-11-17): цветная 2D-наклейка и число
 -- жирным курсивом с чёрной обводкой, без рамок — сила (белая) и монеты (зелёные); иконки — UI/HudIcons; доход в
@@ -48,6 +49,11 @@ local levelUp: Sound -- звон нового уровня: один, загру
 
 local GymController = {}
 
+-- Сколько силы даёт гантель уровня level за секунду.
+local function perSecond(level: number): string
+	return NumberFormat.Short(Dumbbell.Power[level] / GameConfig.Gym.TickSeconds)
+end
+
 local function refresh(sign: Sign)
 	local plot = sign.plot
 	local owner = plot:GetAttribute("OwnerUserId")
@@ -74,7 +80,7 @@ local function refresh(sign: Sign)
 	else
 		local price = Dumbbell.Prices[level]
 		Loc.Set(sign.title, "Upgrade")
-		Loc.Set(sign.line, Loc.Msg("Gym.LevelUp", level, level + 1))
+		Loc.Set(sign.line, Loc.Msg("Gym.PowerUp", perSecond(level), perSecond(level + 1)))
 		sign.line.TextColor3 = SIGN.Level
 		sign.buy:SetText("$" .. NumberFormat.Short(price))
 		sign.buy:SetKind(if (player:GetAttribute("Coins") or 0) >= price then "Go" else "Disabled")

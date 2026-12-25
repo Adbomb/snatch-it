@@ -2,8 +2,8 @@
 -- Прогулка монстра по загону (D123 п. 2): точка в поле, шаг к ней, остановка — чистая логика без сервисов. Место и
 -- поворот — в осях центра загона (атрибут Walk). У каждого клиента свои точки, но середина монстра нигде не отходит от
 -- центра дальше radius: идёт только по прямой между точками круга, поворачивается на месте.
---   New(seed, radius, pace, scale, length) — монстр в центре, лицом к табличке; pace — скорость клипа шага, стад/с,
---                         scale — масштаб модели, length — длина;
+--   New(seed, radius, pace, scale, length, rarity) — монстр в центре, лицом к табличке; pace — скорость клипа шага,
+--                         стад/с, scale — масштаб модели, length — длина, rarity — редкость особи (скорость поворота);
 --   Step(walk, dt, home, at) — кадр. home — идти в центр и стоять (подготовка, замок, первые секунды, обучение); at —
 --                         свой игрок в тех же осях или nil (на другом этаже). true — сдвинулся или повернулся;
 --   Home(walk)          — сразу в центр (начало Судной ночи);
@@ -12,7 +12,7 @@
 
 local W = require(script.Parent.Config.GameConfig).MonsterWalk
 
-local TURN, AIM, FACE = math.rad(W.Turn), math.rad(W.Aim), math.rad(W.Face)
+local AIM, FACE = math.rad(W.Aim), math.rad(W.Face)
 local TRIES = 8 -- попыток найти сторону, где до края круга не меньше Path[1]; не вышло — к центру
 
 export type Walk = {
@@ -23,6 +23,7 @@ export type Walk = {
 	pace: number, -- скорость для походки (CreatureAnim.StepGait), в размере модели
 	full: number, -- скорость по полу, стад/с
 	near: number, -- игрок ближе — остановиться
+	turn: number, -- поворот, рад/с
 	speed: number, -- сейчас
 	toX: number,
 	toZ: number,
@@ -57,7 +58,7 @@ local function stand(walk: Walk, seconds: number)
 	walk.look = seconds / 2
 end
 
-function PenWalk.New(seed: number, radius: number, pace: number, scale: number, length: number): Walk
+function PenWalk.New(seed: number, radius: number, pace: number, scale: number, length: number, rarity: string?): Walk
 	local walk: Walk = {
 		x = 0,
 		z = 0,
@@ -66,6 +67,7 @@ function PenWalk.New(seed: number, radius: number, pace: number, scale: number, 
 		pace = pace * W.Pace,
 		full = pace * W.Pace * scale,
 		near = length / 2 + W.Meet,
+		turn = math.rad(W.Turn[rarity or ""] or W.Turn.Common),
 		speed = 0,
 		toX = 0,
 		toZ = 0,
@@ -148,7 +150,7 @@ function PenWalk.Step(walk: Walk, dt: number, home: boolean, at: Vector3?): bool
 	local off = (walk.want - walk.yaw + math.pi) % (2 * math.pi) - math.pi
 	walk.turning = math.abs(off) > (if walk.going or walk.turning or home then 1e-3 else FACE)
 	if walk.turning then
-		walk.yaw += math.clamp(off, -TURN * dt, TURN * dt)
+		walk.yaw += math.clamp(off, -walk.turn * dt, walk.turn * dt)
 	end
 	if walk.going then
 		if math.abs(off) <= AIM then

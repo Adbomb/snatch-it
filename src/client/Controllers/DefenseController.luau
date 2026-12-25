@@ -16,6 +16,7 @@
 -- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», мест нет — «No room»; «Buy» гаснет сразу
 -- после нажатия и пока такое устройство стоит или лежит в запасе; в подготовку сверху — «Works for one night».
 -- Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
+-- Room и событие Changed — строке цели: есть ли место ещё для одного устройства (D125 п. 2и).
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
 -- Shared/NumberFormat, Remotes, Config/GameConfig, Config/UITokens.
 
@@ -179,6 +180,14 @@ local function affordable(coins: number): number
 end
 
 local render: () -> ()
+
+local changed = Instance.new("BindableEvent")
+DefenseController.Changed = changed.Event -- сервер прислал новое состояние защиты
+
+-- Есть ли куда поставить ещё одно устройство (строка цели, D125 п. 2и).
+function DefenseController.Room(): boolean
+	return DefenseRules.Room(cfg, state.level, state.installed, state.owned)
+end
 
 -- «Buy»: кнопка гаснет сразу, до ответа сервера — быстрые нажатия не покупают второе такое же.
 local function buyDevice(kind: string)
@@ -761,6 +770,7 @@ function DefenseController.Init()
 			if menu.IsOpen then
 				render()
 			end
+			changed:Fire()
 		end
 	end)
 	player:GetAttributeChangedSignal("Coins"):Connect(function() -- «Need $200» ↔ «Buy»

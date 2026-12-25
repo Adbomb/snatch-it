@@ -285,8 +285,8 @@ function UIKit.Pill(props: Placement & { text: string, gradient: UITokens.Gradie
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, UITokens.Spacing.Large)
 	padding.PaddingRight = UDim.new(0, UITokens.Spacing.Large)
-	padding.PaddingTop = UDim.new(0, UITokens.Spacing.Small)
-	padding.PaddingBottom = UDim.new(0, UITokens.Spacing.Small)
+	padding.PaddingTop = UDim.new(0, UITokens.Spacing.Pill)
+	padding.PaddingBottom = UDim.new(0, UITokens.Spacing.Pill)
 	padding.Parent = label
 	place(pill, props)
 	return pill
