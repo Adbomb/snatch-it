@@ -3376,6 +3376,7 @@ test(
 			)
 		end
 
+		B:ClearSent() -- строка входа о номере участка
 		DefenseService.Handlers.HackComplete(B, A, plotA)
 		check(
 			not museum.hacked and #B:Notices() == 0,

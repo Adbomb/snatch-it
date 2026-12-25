@@ -3,12 +3,14 @@
 -- колонки (на телефоне — 2), а на узком телефоне, где колонка по ширине заходит на «Бросить», — только до верха этой
 -- кнопки. На узком телефоне, где колонка заходит под плашку входа в зону, на время показа плашки уведомления
 -- спрятаны; при открытом окне меню — справа от окна поверх всего, а где места нет (телефон) — ждут закрытия окна
--- (D50). Новое сообщение выезжает справа и уезжает обратно, пробыв на экране lifetime секунд (время, пока колонка
+-- (D50). Под экраном загрузки колонка тоже спрятана: строка, пришедшая при входе (гостю — о защите, D127), ждёт его
+-- конца. Новое сообщение выезжает справа и уезжает обратно, пробыв на экране lifetime секунд (время, пока колонка
 -- спрятана, не считается).
 -- Текст — строка (переводит AutoLocalize) или сообщение Loc.Msg (собирает Loc на языке игрока, D105).
 -- Зависит от Remotes, Loc, UIKit, UITokens, UI/HudLayout, UI/OpenWindow, CarryHud (кнопка «Бросить» —
--- CarryController), LevelBanner (плашка зоны — ZoneController).
+-- CarryController), LevelBanner (плашка зоны — ZoneController), слоя загрузки «Chargement» (src/first/LoadingScreen).
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -22,6 +24,7 @@ local OpenWindow = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild(
 
 local SLIDE_INFO = TweenInfo.new(UITokens.Motion.Slide, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local HIDDEN = UDim2.fromScale(1.2, 0) -- за правым краем колонки
+local LOADING = "Chargement" -- слой экрана загрузки в PlayerGui
 
 local NotifyController = {}
 
@@ -98,20 +101,21 @@ end
 local function placeColumn()
 	local cfg = UITokens.Layout.Toasts
 	local viewport = workspace.CurrentCamera.ViewportSize
+	local loaded = Players.LocalPlayer.PlayerGui:FindFirstChild(LOADING) == nil
 	local window = OpenWindow.Get()
 	if window then
 		local free = viewport.X - window.AbsolutePosition.X - window.AbsoluteSize.X - 2 * cfg.menuGap
 		column.AnchorPoint = Vector2.new(1, 0)
 		column.Size = UDim2.new(0, math.min(free, cfg.maxWidth), cfg.size.Y.Scale, 0)
 		column.Position = UDim2.new(1, -cfg.menuGap, 0, cfg.timerGap)
-		column.Visible = free >= cfg.minWidth
+		column.Visible = loaded and free >= cfg.minWidth
 		return
 	end
 	local zone = UITokens.LevelBanner
 	column.AnchorPoint = Vector2.new(0.5, 0)
 	column.Size = cfg.size
 	column.Position = UDim2.new(0.5, 0, 0, HudLayout.Under(zone.Top)) -- под панелью обучения, если она есть (D119)
-	column.Visible = true
+	column.Visible = loaded
 end
 
 function NotifyController.Init()
