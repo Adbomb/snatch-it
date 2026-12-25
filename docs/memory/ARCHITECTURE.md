@@ -393,8 +393,10 @@
   `defense.installed[вид] = { cycle, level }`, `defense.hacks["L<уровень цели>"]`. Прежний формат (вид → число, вид →
   круг) переводит `Shared/DefenseRules.Normalize(defense, museumLevel)` — при каждой загрузке и в
   `DataService.Defense`: устройствам назначается сохранённый уровень музея игрока, количества и неизвестные виды не
-  теряются. Менять запас — только `DefenseRules.Add / Take`, читать — `Stock` (свой уровень), `OtherStock`, `StockAt`,
-  `Stale` (прежние уровни списком `{ level, count }` для окна).
+  теряются. Менять запас — только `DefenseRules.Add / Take / SellOther`, читать — `Stock` (свой уровень), `OtherStock`,
+  `StockAt`. Запас прежних уровней продаётся сам по полной цене (D126): в кадре `UpgradeMuseum` и при входе.
+- Кого нельзя грабить (D126): `Shared/RaidRules.Block` (причина и строка вору) по фактам `Services/RaidService` — одно
+  правило для начала кражи, взлома, подсказок новичку, тихой ночи и знаков над музеями.
 - Улучшение музея (D56): `Services/MuseumUpgradeService` — RemoteEvent MuseumUpgrade (клиент шлёт только номер
   следующего уровня) → ответ MuseumUpgradeResult `{ ok, code?, message?, level, slots, coins }`. Проверки по порядку:
   профиль и свой участок, обучение, последний уровень, «ровно следующий» (повторы и подделки — тихий отказ `Stale`),
@@ -419,22 +421,24 @@
   проверяет цикл раз в `CheckSeconds`; ушедший владелец — кража отменена, экспонат у него (`OnPlayerLeaving`).
   Реестр: Displayed → Lifting → Stolen → Stored(вор) или обратно Displayed; владелец и постамент за экспонатом
   сохраняются, пока его крадут.
-- Защита музея и взлом (D37, D46): `Services/DefenseService` — RemoteEvent DefenseAction (BuyDefense — только в
-  подготовку, цена — `Shared/DefenseRules.Price`: доля цены взлома уровня своего музея, капкан без цены не продаётся;
-  BuyHack — днём, по уровню музея-цели; Install / Remove — в подготовку: свободно по `CheckFreeSpot` для ловушки, робота,
+- Защита музея и взлом (D37, D46, D126): `Services/DefenseService` — RemoteEvent DefenseAction (BuyDefense и BuyHack —
+  всегда, кроме Судной ночи; места заняты и стоящими устройствами, и запасом — `DefenseRules.Taken`; цена — `Shared/DefenseRules.Price`: доля цены взлома уровня своего музея, капкан без цены не продаётся;
+  BuyHack — по уровню музея-цели; Install / Remove — в подготовку: свободно по `CheckFreeSpot` для ловушки, робота,
   капкана, дверь — «Entrance», лазер — места `GameConfig.Defense.Lasers`), событие DefenseChanged; купленное — в профиле
   `data.defense` (owned, hacks L1…L10), установленное — нет. D56: купленное устройство привязано к уровню музея на
   момент покупки и ставится только на музей этого уровня (`CanInstall` получает запас своего уровня и «чужих»
   уровней — причина отказа «куплено для музея другого уровня»); снятое и не отработавшее возвращается в запас
-  своего уровня покупки; DefenseChanged несёт `owned` (вид → n для нынешнего уровня) и `stale` (прежние уровни),
-  окно «Защита» показывает их строкой «Прежние уровни музея». Модели — `World/Models/Defense` (ModelBuilder) в папке
+  своего уровня покупки; DefenseChanged несёт `owned` (вид → n для нынешнего уровня). Модели — `World/Models/Defense` (ModelBuilder) в папке
   Defense участка. Такт `Defense.Tick` в Судную ночь: дверь выставляет чужих из зала, ловушка (урон и вариант
   эффекта), капкан (10 с, одноразовый), лазер (урон и тревога владельцу), робот (10 % HP вора раз в 1.2 с, ломается за
   8 ударов — `PvpService.AddTargetProvider`). Лазер, ловушка и капкан смотрят путь вора за такт (`museum.last` →
   `DefenseRules.CrossedLaser` / `PathDistance`): бегущий вор не проскакивает их между проверками; скачок дальше
-  `Defense.TrackStep` и выброс дверью — перенос, путь не считается. Взлом — подсказка «Взломать» на двери (удержание 5 с, устройство уровня ≥
-  уровня музея, расходуется, дверь открыта до конца ночи; начало взлома засчитывается только у чужой закрытой двери в
-  Судную ночь рядом с ней; устройство и лимиты кражи — `TheftService.Limit` — проверяются в начале, списание — в конце). Устройство списывается при установке, в `data.defense.installed` пишется номер круга его
+  `Defense.TrackStep` и выброс дверью — перенос, путь не считается. Дверь (D126) в Судную ночь твёрдая для всех, кроме
+  хозяина: полотно и щиты фасада (`Door.Shield`, набор ×3) — в группе VaultBarrier участка; сначала чужих выводит
+  `closeMuseums`, потом она твердеет; вор с добычей внутри — на это время открыта. Взлом — «Hack» (отмычка уровня ≥
+  уровня музея, 5 с, тихо, расходуется) или «Break» (без неё, 12 с, хозяину строка не чаще раза в 5 с); вид и время
+  сервер помнит с начала удержания (`hackBegan`), подсказку меняет клиент (атрибут HackLevel); нокаут и уход стирают
+  начатое. Лимиты и `RaidService` — в начале, списание — в конце; дверь открыта до конца ночи. Устройство списывается при установке, в `data.defense.installed` пишется номер круга его
   ночи: снял в подготовку или вышел (упал сервер) до ночи — возвращается (`DefenseRules.Settle`, `OnPlayerLoaded`);
   ночь началась — отработало. Закрытая дверь: красть можно только изнутри зала (`TheftService.SetAccessCheck`).
   Клиент `DefenseController`: окно «Защита» (вкладки «Защита» / «Взлом»), расстановка по образцу (зелёный/красный,
@@ -564,7 +568,8 @@
   оглушение, перезарядка `Battle.Player.AttackInterval`, ближайший соперник впереди в `Range`). HP у всех 100
   (`Pvp.HP`, атрибуты `PvpHP` / `PvpMaxHP`), удар — доля HP цели `PvpRules.Share(Pvp.Blow, сила, сила цели, дома)`; хозяин в своём музее
   и на его крыше — ×1.5. Полоски HP над бойцами — `UI/HpBars` (5 с после удара). `DamagePlayer(цель, ДОЛЯ, от кого)`. HP 0 — нокаут: отброс (как у босса), скорость и прыжок 0, звёзды (BillboardGui, тег
-  KnockStars), атрибут Knocked, 15 с неуязвим, потом полный HP; вор с добычей — `TheftService.OnDefeated`.
+  KnockStars), атрибут Knocked, 8 с неуязвим, потом полный HP; вор с добычей — `TheftService.OnDefeated`. Встал — 3 с под
+  защитой (`Protect`, `Unprotect`, `IsProtected`, D126): не бьют и устройства не видят; попал сам, начал кражу или взлом — снята.
   Клиент `PvpController`: ЛКМ и кнопка «Удар» (Stud-UI, только телефон и Судная ночь), эффекты PvpEffect (замах плечом
   через `Util/Joints`, ключ Swing; вспышка Highlight, «-N», «НОКАУТ!», тряска камеры), свой нокаут — PlatformStand;
   числа — `UITokens.Pvp`.
@@ -611,7 +616,10 @@
 - Время (D37): `Shared/GameTime` — фаза, день и границы фазы как функция общего времени
   (`workspace:GetServerTimeNow()`, `GameConfig.Time`), круг 3 360 с, одинаково на всех серверах и у клиента.
   `Services/TimeService` — такт 0.25 с, атрибуты ReplicatedStorage (Phase, Day, Cycle, PhaseStartsAt, PhaseEndsAt),
-  `OnPhaseChanged`; Studio: `DevTools.TimeScale/TimeSkip/TimeReset` (атрибуты TimeScale, TimeAnchorReal,
+  `OnPhaseChanged`; обычная ночь — лунная: удача × `Throw.Luck.Moon`, небо вполсилы (D126). Тихая ночь (D126 п. 12):
+  `Services/QuietNightService` за `Time.QuietLead` с до подготовки и до ночи решает по `Shared/QuietRules`, есть ли кого грабить; нет —
+  атрибут RaidQuiet = номер круга, и `GameTime.At` вместо подготовки даёт день, вместо Судной ночи — лунную (`Plan` —
+  расписание без подмены). Выключатель — `GameConfig.Time.QuietNight`. Studio: `DevTools.TimeScale/TimeSkip/TimeReset` (атрибуты TimeScale, TimeAnchorReal,
   TimeAnchorGame — их читает и клиент). `Services/NightService` — в Судную ночь (`GameTime.TrackClosed`; обычной ночью трасса и пушка
   работают, D124) барьер `NightBarrier` в воротах уровня 1
   (только на ночь), потеря несомого (`CarryService.LoseCarried`), вывод из коридора (`MapLayout.InDangerZone`) к
@@ -834,7 +842,8 @@
 - Участок (D35, музей Б D101): `PartBuilder.BuildPlot` — постоянные части: невидимая точка `Floor` (OwnerTag),
   здание `MuseumB.BuildBuilding`, 20 мест `Showcase_n` (невидимое столкновение размером постамента; дочерние `Top` —
   верх-индикатор, `Lamp` — SpotLight; атрибуты Slot, Occupied, Open, Zone, UnlockLevel, Reach), `Chest`, двор: GymField,
-  SignPost. `PartBuilder.SetLevel` (из `PlotService.ShowLevel`) — открыты места с `slot ≤ GameConfig.Museum.SlotsByLevel`;
+  SignPost. `PartBuilder.SetLevel` (из `PlotService.ShowLevel`) — открыты места с `slot ≤ GameConfig.Museum.SlotsByLevel`, за
+  ними стоят ещё `Museum.LockedShown` (2) закрытых, остальные — без родителя (деталь — в `plot.showcases`);
   атрибут участка MuseumLevel. Участки — `MapLayout.PlotXs` (шаг 90), фасады на z 80. `PlotService.ShowDumbbell` — огромная гантель уровня владельца.
 - **D101 пушки (шаг 7; D102 — появляется у игрока):** `World/Models/Cannon.Build(cf, parent, ownerUserId, bornAt)` — корпус 16 Part (LegoSquares, со столкновением)
   + 5 мешей набора без столкновений (`World/CannonKit`, генерирует `scripts/cannon_to_luau.py` из
@@ -937,7 +946,8 @@
   копия `BossService.Preview`, уменьшенная целиком по `Shared/RoofBossRules`, тег `RoofBoss`, State Sleep, без
   столкновений); показ — после `LoadMuseum`, `SetRoof` и конца показа броска (`reveal`); оживляет
   `BossAnimController` (сдвиги суставов × `RoofScale`). Размеры — `MuseumLayoutB.Boss`, проверка — `check_roof_boss`.
-- Хранилище (D48-C; D101 — под задним корпусом, дверь в торце левого пандуса): `Services/VaultService` — барьер в двери (группа VaultBarrier_<участок>), персонаж
+- Хранилище — СЕЙЧАС ЗАКРЫТО для всех (`GameConfig.Museum.Vault.Closed`, «Судная ночь», 5.13): в двери глухая стенка, кто
+  внутри — переносится наружу. Как работает, если открыть (D48-C; D101 — под задним корпусом, дверь в торце левого пандуса): `Services/VaultService` — барьер в двери (группа VaultBarrier_<участок>), персонаж
   владельца — VaultOwner_<участок> (с барьером своего участка не сталкивается); раз в 0.25 с чужого в объёме хранилища
   или павильона переносит к порталу; подсказки терминала и центра безопасности → `Remotes.OpenWindow` после проверки
   владельца и расстояния. В плите травы — проёмы под хранилищами, Terrain-вода вырезана по объёму хранилища на сетке
@@ -1022,7 +1032,7 @@
 ## Мир (D36, D22, D34)
 - Безопасная зона: поле травы x ±183, z 0 … 131 между обрывами (`MapLayout.SafeZone`). Музеи у дальней стены:
   центры x 150, 75, 0, −75, −150, z 100 (участок 1 по +X — левая рука игрока, смотрящего на музеи), вход в −Z.
-  Перед каждым спереди слева (`MapLayout.PlotYard`) поле качалки 12 × 12 (x + 20, z − 32 от центра) с гантелью и
+  Перед каждым спереди слева (`MapLayout.PlotYard`) поле качалки 12 × 12, у музея ×3 — 18 × 18 (`Map.Yard.size`) (x + 20, z − 32 от центра) с гантелью и
   табличка (x + 7, z − 30). Лавки «Аура» (+X) и «Продажа» (−X) на x ±92, z 12 — ларёк ×2.6 с табло. Точка
   появления (0, 40) лицом к музеям. Фонтана, дорожек, заборов нет.
 - Коридор уровней x ±92 от z = 0 вниз: 10 зон по 95 (`ZoneSize`), вход в зону 1 — граница безопасной зоны. Рамок,
