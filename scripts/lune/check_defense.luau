@@ -323,6 +323,7 @@ do
 		"отметки об установке очищены"
 	)
 	check(cfg.Snare.Seconds == 10 and cfg.HackSeconds == 5, "капкан 10 с, взлом 5 с — D37")
+	check(cfg.BreakSeconds == 12 and cfg.BreakNotice == 5, "без отмычки 12 с, строка хозяину раз в 5 с — D126")
 end
 
 print("Дверь: подсказка взлома:")

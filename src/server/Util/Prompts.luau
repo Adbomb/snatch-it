@@ -60,7 +60,8 @@ Prompts.Actions = {
 	},
 	-- Судная ночь (D46): удержание (GameConfig.Theft.HoldSeconds ставит TheftService); на телефоне — экранная кнопка
 	-- подсказки с тем же удержанием.
-	-- Взлом усиленной двери (D37): удержание GameConfig.Defense.HackSeconds ставит DefenseService.
+	-- Взлом Стальной двери (D126): «Break» — без отмычки; с отмычкой клиент сам ставит «Hack» и время короче
+	-- (MuseumPromptController).
 	-- Хранилище D48-C: терминал — окно «Инвентарь», центр безопасности — окно «Защита» (только владельцу).
 	VaultInventory = {
 		text = "Inventory",
@@ -75,7 +76,7 @@ Prompts.Actions = {
 		offset = Vector2.zero,
 	},
 	Hack = {
-		text = "Break in",
+		text = "Break",
 		key = Enum.KeyCode.E,
 		gamepadKey = Enum.KeyCode.ButtonX,
 		offset = Vector2.zero,

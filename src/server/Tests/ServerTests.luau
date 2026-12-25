@@ -2524,9 +2524,9 @@ test(
 		local inside = plotA.floorOrigin:PointToObjectSpace(B.Character.PrimaryPart.Position)
 		check(inside.Z < GameConfig.Defense.Door.At.Z, "закрытая дверь пустила вора в зал")
 		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
-		-- подсказка «Hack» видна отсюда: её точка не дальше MaxActivationDistance (D118 — у двери ×3 середина на высоте 24)
+		-- подсказка двери видна отсюда: её точка не дальше MaxActivationDistance (D118 — у двери ×3 середина на высоте 24)
 		local prompt = museum.installed.Door.model:FindFirstChildWhichIsA("ProximityPrompt", true)
-		check(prompt ~= nil, "у двери нет подсказки «Hack»")
+		check(prompt ~= nil, "у двери нет подсказки")
 		local holder = prompt.Parent
 		local away = (
 			(if holder:IsA("Attachment") then holder.WorldPosition else holder.Position)
@@ -2534,7 +2534,10 @@ test(
 		).Magnitude
 		check(
 			away <= prompt.MaxActivationDistance,
-			("до подсказки «Hack» %.1f, а видна с %.1f"):format(away, prompt.MaxActivationDistance)
+			("до подсказки двери %.1f, а видна с %.1f"):format(
+				away,
+				prompt.MaxActivationDistance
+			)
 		)
 		DefenseService.Handlers.HackBegin(B, A, plotA)
 		task.wait(1)
@@ -2560,7 +2563,7 @@ test(
 )
 
 test(
-	"Защита: взлом отказывает до удержания — музей пуст, нет отмычки уровня музея, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
+	"Защита: взлом отказывает до удержания — музей пуст, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
 	function(A, B, ctx)
 		DataService.AddCoins(A, 1e6)
 		DataService.GetData(A).museumLevel = 2
@@ -2589,17 +2592,12 @@ test(
 			"пустой музей ломают (D126)"
 		)
 		record.place = "slot"
-		local need = Loc.Msg("Defense.NeedLockpick", 2)
-		check(not begin() and B:WasNotified(need), "без отмычки отказа до удержания нет")
-		DataService.Defense(B).hacks.L1 = 1
-		check(not begin() and B:WasNotified(need), "отмычка слабее музея начала взлом")
-
 		DataService.Defense(B).hacks.L3 = 1
 		-- полные руки: удержание не начинается; взял монстра за время удержания — отмычка цела
 		local hands = "Your hands are full — carry away or sell the monster first"
 		local own = carry(ctx, B)
 		check(not begin() and B:WasNotified(hands), "с полными руками взлом начался")
-		museum.hackBegan[B] = os.clock() - GameConfig.Defense.HackSeconds - 1
+		museum.hackBegan[B] = { at = os.clock() - GameConfig.Defense.HackSeconds - 1, pick = 3 }
 		B:ClearSent()
 		DefenseService.Handlers.HackComplete(B, A, plotA)
 		check(
@@ -2632,11 +2630,77 @@ test(
 			"с отмычкой уровнем выше взлом не начался"
 		)
 		check(DataService.Defense(B).hacks.L3 == 1, "отмычка списана в начале удержания")
-		-- прежняя проверка после удержания осталась: отмычки к этому времени нет
-		DataService.Defense(B).hacks.L3 = 0
-		task.wait(GameConfig.Defense.HackSeconds + 0.1)
+	end
+)
+
+test(
+	"D126 дверь без отмычки: «Break» 12 с и строка хозяину не чаще раза в 5 с; с отмычкой — «Hack» 5 с, тихо; вид — с начала удержания, списание только у «Hack»",
+	function(A, B, ctx)
+		local cfg = GameConfig.Defense
+		DataService.GetData(A).museumLevel = 2
+		displayOwn(ctx, A, 1)
+		TimeService.SkipTo("Preparation", -5)
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 2, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		check(museum.installed.Door, "дверь не встала")
+		local prompt = museum.installed.Door.model:FindFirstChildWhichIsA("ProximityPrompt", true)
+		check(
+			prompt.ActionText == "Break" and prompt.HoldDuration == cfg.BreakSeconds,
+			"подсказка не «Break» 12 с"
+		)
+		doomNight()
+		local plotA = plotOf(A)
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		local hacks = DataService.Defense(B).hacks
+		local line = "Someone is breaking your door!"
+		-- начать удержание заново: вид (nil — не началось) и пришла ли хозяину строка
+		local function begin(): (string?, boolean)
+			A:ClearSent()
+			DefenseService.Handlers.HackBegin(B, A, plotA)
+			local began = museum.hackBegan[B]
+			return if not began then nil elseif began.pick then "Hack" else "Break", A:WasNotified(line)
+		end
+
+		hacks.L1 = 1 -- слабее музея: не отмычка для этой двери
+		DefenseService.Sync(B)
+		check(B:GetAttribute("HackLevel") == 1, "клиент не знает уровень отмычки")
+		local kind, told = begin()
+		check(
+			kind == "Break" and told,
+			"слабая отмычка: не «Break» или хозяин не узнал"
+		)
+		kind, told = begin()
+		check(kind == "Break" and not told, "вторая строка хозяину раньше 5 с")
+		hacks.L2, hacks.L3 = 1, 1 -- появились посреди удержания: вид прежний
+		task.wait(cfg.HackSeconds + 0.1)
 		DefenseService.Handlers.HackComplete(B, A, plotA)
-		check(not museum.hacked and B:WasNotified(need), "дверь открылась без отмычки")
+		check(not museum.hacked, "«Break» открыл дверь за время отмычки")
+		DefenseService.Sync(B)
+		check(B:GetAttribute("HackLevel") == 3, "лучшая отмычка — не третья")
+		hacks.L2, hacks.L3 = nil, nil
+		kind, told = begin()
+		check(kind == "Break" and told, "через 5 с строки хозяину нет")
+		hacks.L2 = 1
+		task.wait(cfg.BreakSeconds + 0.1)
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(museum.hacked, "«Break» за 12 с не открыл дверь: " .. table.concat(B:Notices(), "; "))
+		check(hacks.L1 == 1 and hacks.L2 == 1, "«Break» списал отмычку")
+
+		-- взломанной двери как не было: та же ночь, снова целая
+		museum.hacked = false
+		hacks.L3 = 1
+		kind, told = begin()
+		check(
+			kind == "Hack" and not told,
+			"с отмычкой не «Hack» или хозяину пришла строка"
+		)
+		hacks.L2 = 0 -- кончилась посреди удержания: вид прежний
+		task.wait(cfg.HackSeconds + 0.1)
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(museum.hacked, "«Hack» за 5 с не открыл дверь: " .. table.concat(B:Notices(), "; "))
+		check(hacks.L1 == 1 and hacks.L2 == 0 and hacks.L3 == 1, "списана не та отмычка")
 	end
 )
 
@@ -2653,9 +2717,8 @@ test(
 		doomNight()
 		PvpService.Handlers.Reset()
 		local plotA = plotOf(A)
-		DataService.Defense(B).hacks.L1 = 1
 		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
-		DefenseService.Handlers.HackBegin(B, A, plotA)
+		DefenseService.Handlers.HackBegin(B, A, plotA) -- без отмычки: «Break»
 		check(museum.hackBegan[B], "взлом не начался")
 		other.hackBegan[B] = museum.hackBegan[B]
 		task.wait(1)
@@ -2666,7 +2729,7 @@ test(
 			"нокаут не стёр начатый взлом"
 		)
 		PvpService.Handlers.Recover(B)
-		task.wait(GameConfig.Defense.HackSeconds)
+		task.wait(GameConfig.Defense.BreakSeconds)
 		DefenseService.Handlers.HackComplete(B, A, plotA)
 		check(not museum.hacked, "лежал в нокауте, а дверь открылась")
 	end
@@ -7052,13 +7115,13 @@ test(
 			B:MoveTo(plotOf(A).floorOrigin * Vector3.new(0, 3, -4))
 			DefenseService.Handlers.HackBegin(B, A, plotOf(A))
 			check(B:WasNotified(refusal), "взлом двери новичка не отклонён")
-			-- выбросило у двери: отмычка тут не поможет — та же строка, а не «you need a lockpick»
+			-- выбросило у двери: взлом тут не поможет — та же строка, а не «break it open first»
 			B:ClearSent()
 			B:MoveTo(plotOf(A).showcases[1].Position + Vector3.new(0, 0, -6))
 			DefenseService.Handlers.Tick()
 			check(
-				B:WasNotified(refusal) and not B:WasNotified("Steel Door: you need a lockpick"),
-				"у двери новичка советуют отмычку: " .. table.concat(B:Notices(), "; ")
+				B:WasNotified(refusal) and not B:WasNotified("Steel Door: break it open first"),
+				"у двери новичка советуют взлом: " .. table.concat(B:Notices(), "; ")
 			)
 			DefenseService.Handlers.Museum(A.UserId).hacked = true -- двери как нет: крадут изнутри
 			B:ClearSent()
@@ -12862,7 +12925,7 @@ test(
 			tickAt(spot)
 			check(putOut(plot, B), "закрытая дверь не выставила: " .. name)
 		end
-		check(B:WasNotified("Steel Door: you need a lockpick"), "нет строки про отмычку")
+		check(B:WasNotified("Steel Door: break it open first"), "нет строки про взлом")
 
 		-- держит «Украсть» у места крыши: метка вора уже есть, добычи ещё нет — дверь выставляет
 		onRoofAt(B, roofSpot)

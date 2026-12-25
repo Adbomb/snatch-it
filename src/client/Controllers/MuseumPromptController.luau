@@ -8,6 +8,8 @@
 -- место можно, и без замка экспонатов; в ней доход нынешнего и ноши. У тумбы входа — только с Легендарным, от её края.
 -- «Display» (D125): у постамента — только с ношей, которая на нём стоит (Легендарного — нет), и под замком тоже: сервер
 -- скажет, куда деть монстра; у тумбы входа — от её края, у мест крыши 22–24 — стоя на крыше, оба — без замка.
+-- Чужая Стальная дверь (D126): есть отмычка её уровня или выше — «Hack», нет — «Break» и дольше; посреди удержания вид не
+-- меняется (сервер помнит свой с его начала).
 -- Пушка (D101): «В пушку» / «Выйти» — только у своей.
 -- Зависит от тега MuseumPrompt, атрибутов, InventoryController, Loc, Shared/MuseumSpace, GameTime, NumberFormat, RoofSlots.
 
@@ -29,7 +31,7 @@ local player = Players.LocalPlayer
 local prompts: { [ProximityPrompt]: true } = {}
 -- слабые ключи: витрины и двери защиты уничтожаются (конец ночи, выход владельца) — таблица их не держит
 local watched: { [Instance]: true } = setmetatable({}, { __mode = "k" }) :: any
-local holding: { [ProximityPrompt]: boolean } = {} -- «Украсть», которую сейчас держат
+local holding: { [ProximityPrompt]: boolean } = {} -- «Украсть» или дверь, которую сейчас держат
 
 local MuseumPromptController = {}
 
@@ -72,6 +74,15 @@ local function fits(holder: Instance, plot: Model): boolean
 	return (holder.WorldPosition - root.Position).Magnitude <= GameConfig.Museum.PlinthDistance
 end
 
+-- Участок с хозяином, в котором стоит holder.
+local function ownedPlot(holder: Instance?): Instance?
+	local node = holder
+	while node and node:GetAttribute("OwnerUserId") == nil do
+		node = node.Parent
+	end
+	return node
+end
+
 local function shouldShow(prompt: ProximityPrompt): boolean
 	local holder = prompt.Parent
 	local plot = holder and holder:FindFirstAncestorWhichIsA("Model")
@@ -83,17 +94,11 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 		return false -- место музея ещё закрыто (D48-C: откроется на уровне UnlockLevel)
 	end
 	if action == "Hack" then
-		-- Взлом усиленной двери (D37): чужая дверь, Судная ночь, есть устройство взлома. Уровень проверяет сервер.
-		local owner = nil
-		local node = holder
-		while node and owner == nil do
-			owner = node:GetAttribute("OwnerUserId")
-			node = node.Parent
-		end
-		return owner ~= nil
-			and owner ~= player.UserId
+		-- Взлом Стальной двери: чужая дверь, Судная ночь.
+		local owned = ownedPlot(holder)
+		return owned ~= nil
+			and owned:GetAttribute("OwnerUserId") ~= player.UserId
 			and ReplicatedStorage:GetAttribute("Phase") == "DoomNight"
-			and (player:GetAttribute("HackDevices") or 0) > 0
 			and player:GetAttribute("Knocked") ~= true
 	end
 	if action == "Steal" then
@@ -148,6 +153,12 @@ local function refresh(prompt: ProximityPrompt)
 		prompt.ActionText =
 			Loc.Text(Loc.Msg("Museum.ReplaceFor", NumberFormat.Short(old), NumberFormat.Short(new or 0)))
 	end
+	if show and prompt:GetAttribute("Action") == "Hack" and not holding[prompt] then
+		local level = (ownedPlot(prompt.Parent) :: Instance):GetAttribute("MuseumLevel") or 1
+		local pick = (player:GetAttribute("HackLevel") or 0) >= level
+		prompt.ActionText = if pick then "Hack" else "Break"
+		prompt.HoldDuration = if pick then GameConfig.Defense.HackSeconds else GameConfig.Defense.BreakSeconds
+	end
 	prompt.Enabled = show
 end
 
@@ -172,7 +183,7 @@ local function track(prompt: Instance)
 	local holder = prompt.Parent
 	watch(holder, "Occupied")
 	watch(holder and holder:FindFirstAncestorWhichIsA("Model"), "OwnerUserId")
-	if prompt:GetAttribute("Action") == "Steal" then
+	if prompt:GetAttribute("Action") == "Steal" or prompt:GetAttribute("Action") == "Hack" then
 		prompt.PromptButtonHoldBegan:Connect(function()
 			holding[prompt] = true
 		end)
@@ -206,9 +217,10 @@ function MuseumPromptController.Init()
 	player:GetAttributeChangedSignal("InCannon"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("DumbbellLevel"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("Knocked"):Connect(refreshAll)
-	player:GetAttributeChangedSignal("HackDevices"):Connect(refreshAll)
+	player:GetAttributeChangedSignal("HackLevel"):Connect(refreshAll)
 	ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(refreshAll)
-	-- «Украсть» зависит от того, где стоит игрок: в Судную ночь — проверять по ходу; «Replace», тумба и крыша — тоже
+	-- «Украсть» зависит от того, где стоит игрок, а вид двери — и от уровня музея: в Судную ночь — проверять по ходу;
+	-- «Replace», тумба и крыша — тоже
 	task.spawn(function()
 		while true do
 			task.wait(STEAL_CHECK)
@@ -225,8 +237,8 @@ function MuseumPromptController.Init()
 			end
 			if ReplicatedStorage:GetAttribute("Phase") == "DoomNight" then
 				for prompt in prompts do
-					if prompt:GetAttribute("Action") == "Steal" then
-						prompt.Enabled = shouldShow(prompt)
+					if prompt:GetAttribute("Action") == "Steal" or prompt:GetAttribute("Action") == "Hack" then
+						refresh(prompt)
 					end
 				end
 			end

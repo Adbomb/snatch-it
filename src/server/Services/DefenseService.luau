@@ -12,9 +12,10 @@
 -- (одноразовый), лазер — урон и тревога владельцу, робот — бьёт воров в радиусе, если видит их (стены здания
 -- закрывают) и вор ниже Robot.Top, ломается за Robot.Hits ударов любого вора (D124). Урон всех устройств — доля
 -- наибольшего HP вора. Лазер, ловушка и капкан смотрят путь вора за такт с
--- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание 5 с, уроном не прерывается,
--- подсказка — у точки Door.Hack, устройство расходуется, дверь открыта для всех до конца ночи; нет устройства взлома
--- нужного уровня, заняты руки или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
+-- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание, уроном не прерывается,
+-- подсказка — у точки Door.Hack, дверь открыта для всех до конца ночи (D126): есть отмычка уровня двери или выше —
+-- «Hack», тихо, HackSeconds, отмычка расходуется; нет — «Break», BreakSeconds, хозяину строка. Вид и время помнит сервер
+-- с начала удержания. Заняты руки или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
 -- списывается при установке (из data.defense.owned)
 -- и записывается в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
 -- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся.
@@ -78,7 +79,8 @@ type Museum = {
 	installed: { [string]: Device },
 	hacked: boolean,
 	cooldowns: { [string]: number }, -- "<вид>:<UserId>" → os.clock следующего срабатывания
-	hackBegan: { [any]: number },
+	-- кто взламывает дверь: с какого os.clock и отмычкой какого уровня (nil — ломает без неё)
+	hackBegan: { [any]: { at: number, pick: number? } },
 	last: { [any]: { at: Vector3, root: BasePart } }, -- где был вор на прошлом такте (оси участка) и каким персонажем:
 	-- лазер, ловушка и капкан смотрят весь путь
 }
@@ -207,16 +209,11 @@ function DefenseService.Sync(player: any)
 		installed[kind] = { spot = device.spot, broken = device.broken == true }
 	end
 	local level = levelOf(player)
-	player:SetAttribute(
-		"HackDevices",
-		(function()
-			local n = 0
-			for _, count in defense.hacks do
-				n += count
-			end
-			return n
-		end)()
-	)
+	local best = 0
+	for number = 1, #cfg.HackPrices do
+		best = if (defense.hacks["L" .. number] or 0) > 0 then number else best
+	end
+	player:SetAttribute("HackLevel", best) -- лучшая отмычка: вид подсказки у чужой двери (MuseumPromptController)
 	Remotes.FireClient(Remotes.Names.DefenseChanged, player, {
 		owned = DefenseRules.StockAt(defense.owned, level), -- вид → сколько куплено для музея этого уровня (D56)
 		stale = DefenseRules.Stale(defense.owned, level), -- вид → { { level, count } }: прежние уровни, не ставятся
@@ -421,6 +418,15 @@ local function robotSees(plot: PlotService.Plot, from: Vector3, root: BasePart):
 	return workspace:Raycast(from, root.Position - from, params) == nil
 end
 
+local function ready(m: Museum, key: string, seconds: number): boolean
+	local now = os.clock()
+	if (m.cooldowns[key] or 0) > now then
+		return false
+	end
+	m.cooldowns[key] = now + seconds
+	return true
+end
+
 local function nearDoor(thief: any, plot: PlotService.Plot): boolean
 	local root = Validate.GetLiveRoot(thief)
 	return root ~= nil and (root.Position - plot.floorOrigin * cfg.Door.Hack).Magnitude <= cfg.HackDistance
@@ -436,10 +442,10 @@ local function lockpick(defense: any, need: number): number?
 	return nil
 end
 
--- Взлом двери: удержание «Взломать». Начало засчитывается только по правилам: Судная ночь, чужая закрытая дверь,
--- взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы 5 с у двери). Отказы, из-за которых
--- держать незачем, — сразу, а не через 5 с: заняты руки, музей, который грабить нельзя (RaidService), лимиты кражи этой
--- ночи, нет отмычки нужного уровня. Отмычка здесь только проверяется, списывает её hackComplete.
+-- Взлом двери: удержание «Hack» (с отмычкой) или «Break» (без неё). Начало засчитывается только по правилам: Судная
+-- ночь, чужая закрытая дверь, взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы удержание
+-- у двери). Отказы, из-за которых держать незачем, — сразу: заняты руки, музей, который грабить нельзя (RaidService),
+-- лимиты кражи этой ночи. Вид решается здесь и до конца удержания не меняется; отмычку списывает hackComplete.
 local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	local m = museumOf(owner.UserId)
 	m.hackBegan[thief] = nil
@@ -466,13 +472,12 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	if not defense then
 		return
 	end
-	local need = levelOf(owner)
-	if not lockpick(defense, need) then
-		Notify.Send(thief, Loc.Msg("Defense.NeedLockpick", need), "Stop")
-		return
-	end
-	m.hackBegan[thief] = os.clock()
+	local pick = lockpick(defense, levelOf(owner))
+	m.hackBegan[thief] = { at = os.clock(), pick = pick }
 	PvpService.Unprotect(thief) -- начал взлом — защиты после нокаута больше нет (D126)
+	if not pick and ready(m, "Break", cfg.BreakNotice) then
+		Notify.Send(owner, "Someone is breaking your door!", "Stop") -- отмычка — тихая
+	end
 end
 
 local function hackEnd(thief: any, owner: any)
@@ -490,7 +495,8 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	if not door or m.hacked or thief == owner or not doomOpen() or thief:GetAttribute("Knocked") then
 		return
 	end
-	if not began or os.clock() - began < cfg.HackSeconds - GameConfig.Theft.HoldTolerance then
+	local hold = if began and began.pick then cfg.HackSeconds else cfg.BreakSeconds
+	if not began or os.clock() - began.at < hold - GameConfig.Theft.HoldTolerance then
 		return -- без удержания (подделанный Triggered) взлом не засчитывается
 	end
 	if not nearDoor(thief, plot) then
@@ -504,13 +510,10 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	if not defense then
 		return
 	end
-	local need = levelOf(owner)
-	local used = lockpick(defense, need)
-	if not used then
-		Notify.Send(thief, Loc.Msg("Defense.NeedLockpick", need), "Stop")
-		return
+	local key = began.pick and "L" .. began.pick
+	if key and (defense.hacks[key] or 0) > 0 then
+		defense.hacks[key] -= 1
 	end
-	defense.hacks["L" .. used] -= 1
 	m.hacked = true
 	door.model:Destroy() -- полотно, щиты и подсказка; запись installed.Door — до утра
 	DataService.RequestSave(thief)
@@ -525,8 +528,7 @@ local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)
 	if not panel or not panel:IsA("BasePart") then
 		return
 	end
-	-- у высокой двери точка взлома далеко от середины полотна: подсказка — в ней. Attachment, а не деталь: деталь после
-	-- взлома стала бы видимой
+	-- у высокой двери точка взлома далеко от середины полотна: подсказка — в ней
 	local holder: any = panel
 	local offset = DefenseModels.PromptOffset(cfg.Door)
 	if offset then
@@ -537,7 +539,7 @@ local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)
 		holder = point
 	end
 	local prompt = Prompts.Create(holder, "Hack", "Steel Door", cfg.HackDistance - 2)
-	prompt.HoldDuration = cfg.HackSeconds
+	prompt.HoldDuration = cfg.BreakSeconds -- с отмычкой — «Hack» и HackSeconds: ставит клиент, у каждого своё
 	Prompts.BindHold(prompt, function(player)
 		hackBegin(player, owner, plot)
 	end, function(player)
@@ -686,15 +688,6 @@ local function tryAction(player: any, action: any, a: any, b: any)
 	end
 end
 
-local function ready(m: Museum, key: string, seconds: number): boolean
-	local now = os.clock()
-	if (m.cooldowns[key] or 0) > now then
-		return false
-	end
-	m.cooldowns[key] = now + seconds
-	return true
-end
-
 -- Один такт защиты всех музеев (Судная ночь).
 local function tick()
 	-- фазу объявляет TimeService: до закрытия музеев (closeMuseums) устройства никого не трогают
@@ -744,8 +737,8 @@ local function tick()
 					if door and MuseumSpace.WithinLocal(at) and not loaded then
 						MoveGuard.Teleport(thief, outside(plot, thief)) -- выброс у двери — перенос сервером (D52)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
-							-- музей, который грабить нельзя, и отмычкой не открыть
-							Notify.Send(thief, refusal(owner) or "Steel Door: you need a lockpick", "Stop")
+							-- музей, который грабить нельзя, и взломом не открыть
+							Notify.Send(thief, refusal(owner) or "Steel Door: break it open first", "Stop")
 						end
 						m.last[thief] = nil -- перенос: путь от зала до улицы — не бег через лазер
 						continue -- выставлен наружу: остальные устройства его уже не видят

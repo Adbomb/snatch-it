@@ -87,7 +87,9 @@ GameConfig.Defense = {
 	-- взлом музея уровня 1…10 (D122)
 	HackPrices = { 1e3, 5e3, 2e4, 1e5, 5e5, 2e6, 8e6, 1.5e7, 4e7, 6e7 },
 	Share = { Trap = 0.10, Laser = 0.15, Door = 0.20, Robot = 0.30 }, -- доля цены взлома (D37); Snare — нет цены
-	HackSeconds = 5,
+	HackSeconds = 5, -- «Hack»: есть отмычка уровня двери или выше
+	BreakSeconds = 12, -- «Break»: без отмычки (D126)
+	BreakNotice = 5, -- не чаще, чем раз в столько секунд, хозяину «ломают дверь»
 	Hall = {
 		MinX = MuseumLayout.Plot.Inside.MinX, -- внутренний пол музея (оба этажа, до стен)
 		MaxX = MuseumLayout.Plot.Inside.MaxX,
