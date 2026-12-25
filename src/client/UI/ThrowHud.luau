@@ -8,13 +8,14 @@
 -- на карточке — «Удача!» с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
 -- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Панель у пушки — UI/ThrowPanel.
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
--- Тексты со вставками — Loc (D105). Зависит от Loc, CatchRules, StudUI (лучи), Config/UITokens, UI/HudLayout.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, CatchRules, HudMath, StudUI (лучи), Config/UITokens, UI/HudLayout.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CatchRules = require(Shared:WaitForChild("CatchRules"))
+local HudMath = require(Shared:WaitForChild("HudMath"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
@@ -338,6 +339,19 @@ function ThrowHud.Init(parent: Instance)
 	kindLabel = text(aim, "Kind", S.Kind)
 	perfect = text(aim, "Perfect", S.Perfect)
 	perfect.Visible = false
+	-- подпись и вид — под серединой шкалы; на касании, если подпись достаёт до кнопки прыжка, — левее, вплотную к её зоне
+	local function placeCaption()
+		local view, touch = HudLayout.Screen()
+		local jump = HudMath.Jump(view, touch)
+		local down = px(S.Size.Y / 2 + S.CaptionGap)
+		local shift = 0
+		if jump and view.Y * S.At.Y + down + px(S.Caption / 2) > view.Y - jump.Top then
+			shift = math.min(0, view.X - jump.Left - (view.X * S.At.X + caption.TextBounds.X / 2))
+		end
+		caption.Position = UDim2.new(S.At.X, shift, S.At.Y, down)
+		perfect.Position = UDim2.new(S.At.X, 0, S.At.Y, down)
+		kindLabel.Position = UDim2.new(S.At.X, shift, S.At.Y, px(S.Size.Y / 2 + S.KindGap))
+	end
 	table.insert(layouts, function()
 		local _, touch = HudLayout.Screen()
 		caption.Text = if touch then "Tap to fire! Jump to exit" else "Click to fire! Jump to exit"
@@ -346,10 +360,9 @@ function ThrowHud.Init(parent: Instance)
 		marker.Size = UDim2.fromOffset(px(S.Marker.X), px(S.Marker.Y))
 		markerCorner.CornerRadius = UDim.new(0, px(S.Marker.Y / 2))
 		value.Position = UDim2.new(1, px(S.ValueGap), 0.5, 0)
-		caption.Position = UDim2.new(S.At.X, 0, S.At.Y, px(S.Size.Y / 2 + S.CaptionGap))
-		perfect.Position = caption.Position
-		kindLabel.Position = UDim2.new(S.At.X, 0, S.At.Y, px(S.Size.Y / 2 + S.KindGap))
+		placeCaption()
 	end)
+	caption:GetPropertyChangedSignal("TextBounds"):Connect(placeCaption) -- ширина известна после перевода и вёрстки
 
 	-- полёт: светлая плашка — метры, под ними ветер и удача; тёмная полоса с названием зоны
 	local F = T.Flight
