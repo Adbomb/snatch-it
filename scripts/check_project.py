@@ -349,7 +349,7 @@ if dragon:
 elif re.search(r"\[10\] = \{[^}]*?meshes = \{\s*\w", models_src):
     notes.append("у босса 10 есть меши — этап C начат (нужно разрешение владельца)")
 for ctl in ("BossVolleyController", "PlayerSwingController"):
-    if f'WaitForChild("{ctl}")' not in src("src/client/Main.client.luau"):
+    if f'start("{ctl}")' not in src("src/client/Main.client.luau"):
         errors.append(f"контроллер {ctl} не запущен в Main.client.luau")
 
 # ── Тестовый режим владельца (решение владельца 2026-11-16): изоляция ─────────────────────────────────────────

@@ -82,7 +82,9 @@ local function build(plot: Model, anchor: Attachment)
 	local function refresh()
 		local userId = plot:GetAttribute("OwnerUserId")
 		local owned = type(userId) == "number" and userId ~= 0
-		gui.Enabled = owned
+		if gui:GetAttribute("HiddenByThrow") ~= true then -- показ броска спрятал: вернётся — обновимся
+			gui.Enabled = owned
+		end
 		if owned then
 			image.Image = ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(math.abs(userId))
 			name.AutoLocalize = false -- ник не переводится (D105)
@@ -91,6 +93,7 @@ local function build(plot: Model, anchor: Attachment)
 	end
 	plot:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)
 	plot:GetAttributeChangedSignal("OwnerName"):Connect(refresh)
+	gui:GetAttributeChangedSignal("HiddenByThrow"):Connect(refresh) -- хозяин мог выйти, пока шёл показ
 	refresh()
 	gui.Parent = player:WaitForChild("PlayerGui")
 end

@@ -605,7 +605,6 @@ Museum.ReplaceFor,Replace (+{1}/s → +{2}/s),,,Заменить (+{1}/с → +{
 ,BOSS SPOT,,,МЕСТО БОССА
 ,Raid Night! Visitors are out — sneak back in to snatch,,,Судная ночь! Гостей вывели — проберись обратно и укради
 ,Raid Night is coming — your Legendary moved to the roof!,,,Скоро Судная ночь — твой Легендарный на крыше!
-,Your Legendary is back at the gate!,,,Твой Легендарный снова у входа!
 ,Sounds,,,Звуки
 ,"Training, launch and catching sounds",,,"Звуки гантели, выстрела и поимки"
 Inventory.Back,{1} is back in your inventory,,,{1} снова в инвентаре
@@ -651,7 +650,7 @@ RaidSign.Robbed,ROBBED,,,ОГРАБЛЕН
 RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУСТО
 ,Break-in failed — try again,,,Взлом сорвался — попробуй ещё раз
 ,Guard your monsters!,,,Береги своих монстров!
-,You're protected tonight until you attack,,,"Этой ночью ты под защитой, пока не нападёшь сам"
+,You're protected tonight until you attack,,,"Этой ночью ты под защитой, пока не нападёшь"
 ,This player is protected for now,,,Этот игрок пока под защитой
 ,Moon Night,,,Лунная ночь
 ,Luck x2!,,,Удача x2!

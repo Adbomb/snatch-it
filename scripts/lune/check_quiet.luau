@@ -98,8 +98,8 @@ local function walk(quiet)
 			local caption = if phase == "DoomNight" or phase == "Preparation"
 				then phase
 				elseif here and phase == "Day" and x >= LAST then "Quiet"
-				elseif doom - t <= CLOCK then "Clock"
 				elseif phase == "Night" then "Luck"
+				elseif doom - t <= CLOCK then "Clock"
 				else "Minutes"
 			local got = GameTime.Caption(state, t, CLOCK)
 			expect(got == caption, x, ("подпись таймера %s, а не %s"):format(got, caption))
@@ -142,7 +142,8 @@ check(GameTime.Names.Night == "Moon Night", "обычная ночь — " .. Ga
 for _, case in
 	{
 		{ DAY + 1, false, "Luck" }, -- обычная ночь
-		{ LAST - 1, false, "Clock" }, -- её конец: до Судной ночи меньше пяти минут
+		{ LAST - 1, false, "Luck" }, -- её конец: до Судной ночи меньше пяти минут, но удача важнее часов
+		{ LAST, false, "Clock" }, -- утро последнего дня: «4:30»
 		{ LAST + DAY - PREP - 1, false, "Clock" }, -- круг ещё громкий: «2:01»
 		{ LAST + DAY - PREP - 1, true, "Quiet" }, -- решили: грабить некого
 		{ LAST + DAY - 1, true, "Quiet" }, -- и до самой ночи

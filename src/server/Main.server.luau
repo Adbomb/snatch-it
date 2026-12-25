@@ -148,6 +148,17 @@ RoofAccessService.Init() -- лестница на крышу, подписи п�
 DevTools.Init()
 OwnerTestService.Init() -- тестовый режим владельца (только подтверждённое DEV-место, Util/OwnerTest)
 
+if Players.MaxPlayers > GameConfig.World.PlotCount then -- лишнему игроку не хватит участка (D35)
+	Log.Warn(
+		"Main",
+		("Max Players места — %d, а участков %d: на сайте поставить %d"):format(
+			Players.MaxPlayers,
+			GameConfig.World.PlotCount,
+			GameConfig.World.PlotCount
+		)
+	)
+end
+
 mark("всё")
 Log.Debug("Main", "Старт, с от начала: " .. table.concat(marks, ", "))
 

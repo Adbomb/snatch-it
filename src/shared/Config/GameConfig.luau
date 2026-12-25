@@ -24,7 +24,7 @@ GameConfig.Data = {
 -- Кража в Судную ночь (D37, D46). Лимиты (1 кража на вора, 1 потеря на музей за событие) и 10 с доставки — D37.
 GameConfig.Theft = {
 	HoldSeconds = 3, -- удержание «Украсть» (E на ПК, экранная кнопка на телефоне), D46
-	HoldTolerance = 0.25, -- запас на сеть при проверке удержания на сервере
+	HoldTolerance = 1, -- запас на сеть при проверке удержания на сервере: с 0.25 честную кражу срывал скачок сети
 	Distance = MuseumSet.Reach.Steal, -- радиус «Украсть» у постамента (стадов; дальше — удержание прерывается)
 	SaveTimeout = 20, -- сколько ждать записи профиля при передаче владения
 	CheckSeconds = 0.5, -- как часто сервер проверяет, не вышло ли время кражи и доставки
@@ -92,7 +92,7 @@ GameConfig.Defense = {
 	HackSeconds = 5, -- «Hack»: есть отмычка уровня двери или выше
 	BreakSeconds = 12, -- «Break»: без отмычки (D126)
 	BreakNotice = 5, -- не чаще, чем раз в столько секунд, хозяину «ломают дверь»
-	BreakTolerance = 1, -- запас на сеть при проверке удержания «Break» (D127); у «Hack» — Theft.HoldTolerance
+	BreakTolerance = 1, -- запас на сеть при проверке удержания «Break» (D127); у «Hack» — тоже 1 с, Theft.HoldTolerance
 	Hall = {
 		MinX = MuseumLayout.Plot.Inside.MinX, -- внутренний пол музея (оба этажа, до стен)
 		MaxX = MuseumLayout.Plot.Inside.MaxX,

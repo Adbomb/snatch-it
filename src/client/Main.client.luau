@@ -5,58 +5,69 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 
+-- Запуск одного контроллера. Ошибка в нём попадает в журнал, а следующие всё равно запускаются: без этого поломка одного
+-- гасила бы все, что ниже.
+local function start(name: string, method: string?)
+	local ok, err = xpcall(function()
+		(require(Controllers:WaitForChild(name)) :: any)[method or "Init"]()
+	end, debug.traceback)
+	if not ok then
+		task.spawn(error, ("%s failed to start: %s"):format(name, tostring(err)), 0)
+	end
+end
+
 -- LEGO-пупырышки на всём Plastic (D13): замена материала действует только у того, кто её включил.
 task.spawn(require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LegoMaterial")).Apply)
 -- Порядок загрузки ассетов (материалы мира → рядом с игроком → остальное), без ожидания: отдельный поток.
-require(Controllers:WaitForChild("AssetLoaderController")).Start()
+start("AssetLoaderController", "Start")
 
-require(Controllers:WaitForChild("UprightController")).Init() -- D128: персонаж не падает
-require(Controllers:WaitForChild("ArrivalController")).Init() -- D120: камера при входе в свой музей
-require(Controllers:WaitForChild("NotifyController")).Init()
-require(Controllers:WaitForChild("LocLabelController")).Init() -- D105: надписи в мире со вставками
-require(Controllers:WaitForChild("CarryController")).Init()
-require(Controllers:WaitForChild("InventoryController")).Init()
-require(Controllers:WaitForChild("MuseumPromptController")).Init()
-require(Controllers:WaitForChild("PresentationController")).Init()
-require(Controllers:WaitForChild("GymController")).Init()
-require(Controllers:WaitForChild("TrainingController")).Init()
-require(Controllers:WaitForChild("TimeController")).Init()
-require(Controllers:WaitForChild("BossAnimController")).Init()
-require(Controllers:WaitForChild("BossVolleyController")).Init() -- босс 10: эффекты магического залпа
-require(Controllers:WaitForChild("BossAuraController")).Init() -- босс 10: прототип ауры C.1 (только по атрибуту)
-require(Controllers:WaitForChild("PlayerSwingController")).Init() -- анимация автоудара (пока без анимации)
-require(Controllers:WaitForChild("ZoneController")).Init()
-require(Controllers:WaitForChild("AnnounceController")).Init() -- D100: «поймал Легендарного» вверху
-require(Controllers:WaitForChild("MonsterLightController")).Init() -- свет у монстра в руках в тёмной зоне (D110)
-require(Controllers:WaitForChild("ZoneAtmosphereController")).Init() -- свет по зонам и сияние «Ледника»
-require(Controllers:WaitForChild("RaidNightController")).Init() -- D119: строка и синее небо Судной ночи
-require(Controllers:WaitForChild("DevCanyonController")).Init() -- кадры сравнения каньонов 1–4 (только Studio)
-require(Controllers:WaitForChild("SlotGlowController")).Init() -- D71: пульсация подсветки постаментов
-require(Controllers:WaitForChild("ShopIdleController")).Init() -- D106: дыхание фигурок лавок
-require(Controllers:WaitForChild("OwnerTagController")).Init()
-require(Controllers:WaitForChild("RaidSignController")).Init() -- D126: знак над чужим музеем в Судную ночь
-require(Controllers:WaitForChild("ItemLabelController")).Init()
-require(Controllers:WaitForChild("PvpController")).Init()
-require(Controllers:WaitForChild("DefenseController")).Init()
-require(Controllers:WaitForChild("ThiefMarkerController")).Init() -- D112: метка над вором у хозяина
-require(Controllers:WaitForChild("ShopController")).Init() -- D55: магазин Ловибумов
-require(Controllers:WaitForChild("MuseumUpgradeController")).Init() -- D56: улучшение музея
-require(Controllers:WaitForChild("CreatureController")).Init() -- D55: живые существа
-require(Controllers:WaitForChild("CatchController")).Init() -- D55: мини-игра поимки (ловящий)
-require(Controllers:WaitForChild("LovibumFxController")).Init() -- D55: эффекты поимки у всех рядом
-require(Controllers:WaitForChild("MusicController")).Init() -- музыка лобби и броска (по образцу владельца)
-require(Controllers:WaitForChild("ThrowController")).Init() -- D75: бросок вдаль с края обрыва
-require(Controllers:WaitForChild("HatchController")).Init() -- D130: закрытый Ловибум до вылупления
-require(Controllers:WaitForChild("ToCannonController")).Init() -- D116: кнопка «To Cannon» — перенос к пушке
-require(Controllers:WaitForChild("SettingsController")).Init() -- D80: «Настройки» — меньше вспышек и тряски
-require(Controllers:WaitForChild("DevMonsterController")).Init() -- пробные монстры D107 (только Studio, DevTools «Monster»)
-require(Controllers:WaitForChild("DevStageController")).Init() -- записи монстров D78 (только Studio, DevTools)
-require(Controllers:WaitForChild("ThrowFlightController")).Init() -- D75: чужие полёты (Ловибум, след, ник)
-require(Controllers:WaitForChild("TutorialController")).Init() -- D55: обучение новичка
-require(Controllers:WaitForChild("RaidHintController")).Init() -- D119: первая Судная ночь новичка, линия вора
-require(Controllers:WaitForChild("GoalController")).Init() -- D123: строка цели после обучения
-require(Controllers:WaitForChild("OwnerTestController")).Init() -- кнопка «Тест» владельца (только DEV-место)
-require(Controllers:WaitForChild("MuseumVisualController")).Init()
-require(Controllers:WaitForChild("FarWallController")).Init() -- D117: лист в задней стене музея ×3
-require(Controllers:WaitForChild("PlinthDustController")).Init() -- D118: пыль, когда Легендарный у входа меняет место
-require(Controllers:WaitForChild("MuseumCameraController")).Init()
+start("UprightController") -- D128: персонаж не падает
+start("ArrivalController") -- D120: камера при входе в свой музей
+start("NotifyController")
+start("LocLabelController") -- D105: надписи в мире со вставками
+start("CarryController")
+start("InventoryController")
+start("MuseumPromptController")
+start("PresentationController")
+start("GymController")
+start("TrainingController")
+start("TimeController")
+start("BossAnimController")
+start("BossVolleyController") -- босс 10: эффекты магического залпа
+start("BossAuraController") -- босс 10: прототип ауры C.1 (только по атрибуту)
+start("PlayerSwingController") -- анимация автоудара (пока без анимации)
+start("ZoneController")
+start("AnnounceController") -- D100: «поймал Легендарного» вверху
+start("MonsterLightController") -- свет у монстра в руках в тёмной зоне (D110)
+start("ZoneAtmosphereController") -- свет по зонам и сияние «Ледника»
+start("RaidNightController") -- D119: строка и синее небо Судной ночи
+start("DevCanyonController") -- кадры сравнения каньонов 1–4 (только Studio)
+start("SlotGlowController") -- D71: пульсация подсветки постаментов
+start("ShopIdleController") -- D106: дыхание фигурок лавок
+start("OwnerTagController")
+start("RaidSignController") -- D126: знак над чужим музеем в Судную ночь
+start("ItemLabelController")
+start("PvpController")
+start("DefenseController")
+start("ThiefMarkerController") -- D112: метка над вором у хозяина
+start("ShopController") -- D55: магазин Ловибумов
+start("MuseumUpgradeController") -- D56: улучшение музея
+start("CreatureController") -- D55: живые существа
+start("CatchController") -- D55: мини-игра поимки (ловящий)
+start("LovibumFxController") -- D55: эффекты поимки у всех рядом
+start("MusicController") -- музыка лобби и броска (по образцу владельца)
+start("ThrowController") -- D75: бросок вдаль с края обрыва
+start("HatchController") -- D130: закрытый Ловибум до вылупления
+start("ToCannonController") -- D116: кнопка «To Cannon» — перенос к пушке
+start("SettingsController") -- D80: «Настройки» — меньше вспышек и тряски
+start("DevMonsterController") -- пробные монстры D107 (только Studio, DevTools «Monster»)
+start("DevStageController") -- записи монстров D78 (только Studio, DevTools)
+start("ThrowFlightController") -- D75: чужие полёты (Ловибум, след, ник)
+start("TutorialController") -- D55: обучение новичка
+start("RaidHintController") -- D119: первая Судная ночь новичка, линия вора
+start("GoalController") -- D123: строка цели после обучения
+start("OwnerTestController") -- кнопка «Тест» владельца (только DEV-место)
+start("MuseumVisualController")
+start("FarWallController") -- D117: лист в задней стене музея ×3
+start("PlinthDustController") -- D118: пыль, когда Легендарный у входа меняет место
+start("MuseumCameraController")

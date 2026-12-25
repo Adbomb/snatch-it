@@ -3339,7 +3339,7 @@ test(
 )
 
 test(
-	"D127 конец взлома проверяется заново: уже украл, музей потерял, монстр остался один, не додержал — строка, дверь и отмычка целы; запас «Break» — 1 с, «Hack» — прежний",
+	"D127 конец взлома проверяется заново: уже украл, музей потерял, монстр остался один, не додержал — строка, дверь и отмычка целы; запас и у «Break», и у «Hack» — 1 с",
 	function(A, B, ctx)
 		local cfg = GameConfig.Defense
 		local shown = displayOwn(ctx, A, 1)
@@ -3404,12 +3404,12 @@ test(
 
 		local early, broke = "Break-in failed — try again", "Someone broke your door!"
 		check(
-			not hack(cfg.HackSeconds - 0.5) and hacks.L1 == 1 and B:WasNotified(early),
-			"«Hack» на 0.5 с раньше: " .. table.concat(B:Notices(), "; ")
+			not hack(cfg.HackSeconds - 1.1) and hacks.L1 == 1 and B:WasNotified(early),
+			"«Hack» раньше запаса в 1 с: " .. table.concat(B:Notices(), "; ")
 		)
 		check(
-			hack(cfg.HackSeconds - 0.2) and hacks.L1 == 0,
-			"«Hack» с прежним запасом не открыл: " .. table.concat(B:Notices(), "; ")
+			hack(cfg.HackSeconds - 0.9) and hacks.L1 == 0,
+			"«Hack» в запасе 1 с не открыл: " .. table.concat(B:Notices(), "; ")
 		)
 		check(#A:Notices() == 0, "отмычка не тихая: " .. table.concat(A:Notices(), "; "))
 		check(
@@ -15233,41 +15233,46 @@ test(
 )
 
 test(
-	"D123 место 21: вечером и утром строка хозяину — только при настоящем переезде, не при входе и не у пустого места",
+	"D123 место 21: вечером строка хозяину — только при настоящем переезде, не при входе и не у пустого места; утром монстр снова у входа молча",
 	function(A, _B, ctx)
 		local uid = roofNight(A, ctx, "Z7CloudStag")
 		local evening = "Raid Night is coming — your Legendary moved to the roof!"
-		local morning = "Your Legendary is back at the gate!"
-		-- told — какой строки ждём (nil — никакой); у прежнего музея тумбы нет — строк тоже
-		local function moved(when: string, told: string?)
-			for _, line in { evening, morning } do
-				check(A:WasNotified(line) == (X3 and line == told), when .. ": " .. table.concat(A:Notices(), "; "))
-			end
+		-- told — ждём ли строку; у прежнего музея тумбы нет — строки тоже
+		local function moved(when: string, told: boolean)
+			check(A:WasNotified(evening) == (X3 and told), when .. ": " .. table.concat(A:Notices(), "; "))
 			A:ClearSent()
 		end
 		local function reload(when: string)
 			MuseumService.UnloadMuseum(A)
 			MuseumService.LoadMuseum(A)
 			task.wait(GameConfig.Time.TickSeconds + 0.1)
-			moved(when, nil)
+			moved(when, false)
 		end
-		moved("выставлен днём", nil)
+		moved("выставлен днём", false)
 		reload("вход днём")
 		TimeService.SkipTo("Preparation", -1)
-		moved("подготовка", evening)
+		moved("подготовка", true)
 		reload("вход в подготовку")
 		doomNight()
-		moved("Судная ночь", nil)
+		moved("Судная ночь", false)
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
-		moved("утро", morning)
+		check(
+			not X3 or ItemRegistry.Get(uid).part:GetAttribute("AtPlinth") == true,
+			"утром монстр не вернулся к входу"
+		)
+		check(
+			not string.find(table.concat(A:Notices(), "; "), "Legendary", 1, true),
+			"утром пришла строка: " .. table.concat(A:Notices(), "; ")
+		)
+		moved("утро", false)
 		settle()
 		InventoryService.Handlers.Action(A, "Remove", uid)
 		check(ItemRegistry.Get(uid).state == "Stored", "не снят")
 		A:ClearSent()
 		TimeService.SkipTo("Preparation", -1)
-		moved("пустое место, подготовка", nil)
+		moved("пустое место, подготовка", false)
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
-		moved("пустое место, утро", nil)
+		moved("пустое место, утро", false)
 	end
 )
 
@@ -16035,7 +16040,7 @@ test(
 )
 
 test(
-	"D127 кнопка «Raid»: два нажатия — сосед один, монстров три (украденный возмещён), музей — уровня владельца; дверь и ловушка (44, 48) — в каждую подготовку, ночь громкая",
+	"D127 кнопка «Raid»: два нажатия — сосед один, монстров три (украденный возмещён обычной ночью), музей — уровня владельца; дверь и ловушка (44, 48) — в каждую подготовку, ночь громкая",
 	function(A)
 		local OwnerTest = require(Server.Util.OwnerTest) :: any
 		local OwnerTestNeighbor = require(Server.Util.OwnerTestNeighbor) :: any
@@ -16155,6 +16160,15 @@ test(
 				entry.state == "Stored" and entry.owner == A.UserId and DataService.CountItems(host) == 2,
 				"не донесено: " .. table.concat(A:Notices(), "; ")
 			)
+
+			TimeService.SkipTo("Night", -1) -- обычная ночь возмещает украденное без нажатия
+			check(
+				waitUntil(function()
+					return DataService.CountItems(host) == 3
+				end, 3),
+				"обычной ночью монстр соседа не возмещён"
+			)
+			three(host, "обычная ночь")
 
 			-- с первого нажатия прошло больше CommandCooldown: кража — 3 с
 			setMuseumLevel(A, 5)

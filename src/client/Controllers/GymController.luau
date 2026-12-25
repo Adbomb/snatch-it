@@ -66,7 +66,9 @@ local function refresh(sign: Sign)
 		Loc.Set(sign.bonus, Loc.Msg("Gym.MuseumBonus", bonus))
 	end
 	sign.line.TextColor3 = UITokens.Colors.TextOnColor
-	sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
+	if sign.gui:GetAttribute("HiddenByThrow") ~= true then -- показ броска спрятал: вернётся — обновимся
+		sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
+	end
 	if not owner or owner == 0 or level == 0 then
 		Loc.Set(sign.title, "")
 		Loc.Set(sign.line, "")
@@ -136,6 +138,10 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 			refresh(sign)
 		end)
 	end
+	gui:GetAttributeChangedSignal("HiddenByThrow")
+		:Connect(function() -- хозяин мог выйти, пока шёл показ
+			refresh(sign)
+		end)
 	refresh(sign)
 end
 

@@ -173,9 +173,7 @@ local function settlePlinths()
 		then
 			stand(part, plot, PLINTH)
 			plot.model:SetAttribute("PlinthMovedAt", workspace:GetServerTimeNow())
-			if part:GetAttribute("AtPlinth") then
-				Notify.Send(owner, "Your Legendary is back at the gate!", "Go")
-			else
+			if not part:GetAttribute("AtPlinth") then -- утром строки нет: она закрывала бы итог ночи
 				Notify.Send(owner, "Raid Night is coming — your Legendary moved to the roof!")
 			end
 		end

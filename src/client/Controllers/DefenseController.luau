@@ -53,7 +53,8 @@ local DefenseController = {}
 
 local state: any = { owned = {}, hacks = {}, installed = {}, level = 1, max = 1 }
 local tab = "Defense" -- "Defense" | "Hack"
--- вид устройства или "L" .. уровень отмычки → когда нажали «Buy»: до ответа сервера (или BuyWait) кнопка погашена
+-- вид устройства или "L" .. уровень отмычки → когда нажали «Buy». Кнопка погашена: у устройства — до ответа сервера (или
+-- BuyWait), у отмычки — всегда BuyWait: второе устройство не продаётся, а вторую отмычку купило бы быстрое нажатие
 local buying: { [string]: number } = {}
 local gui: ScreenGui
 local builtFor = "" -- ключ экрана, под который собрано окно (measure)
@@ -241,7 +242,7 @@ local function buyOnce(key: string, action: string, item: any)
 	send(action, item)
 	render()
 	task.delay(T.BuyWait, function()
-		if buying[key] == at then -- сервер отказал (ответ — только уведомление): снова можно нажать
+		if buying[key] == at then -- отмычка или отказ сервера (ответ — только уведомление): снова можно нажать
 			buying[key] = nil
 			if menu.IsOpen then
 				render()
@@ -767,7 +768,9 @@ function DefenseController.Init()
 	Remotes.Get(Remotes.Names.DefenseChanged).OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" then
 			state = payload
-			table.clear(buying)
+			for _, kind in DefenseRules.Sold(cfg) do
+				buying[kind] = nil
+			end
 			if menu.IsOpen then
 				render()
 			end

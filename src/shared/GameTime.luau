@@ -134,10 +134,10 @@ function GameTime.Caption(state: State, t: number, clock: number): Caption
 		return state.phase
 	elseif GameTime.QuietDay(state) then
 		return "Quiet"
-	elseif GameTime.NextDoomAt(t) - t <= clock then
-		return "Clock"
 	elseif state.phase == "Night" then
 		return "Luck"
+	elseif GameTime.NextDoomAt(t) - t <= clock then
+		return "Clock"
 	end
 	return "Minutes"
 end

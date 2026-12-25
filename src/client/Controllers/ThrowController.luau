@@ -3846,7 +3846,7 @@ end
 -- Только Studio (DevMode), для проверки кадров: атрибут игрока DevShowSpeed — множитель времени сцены показа;
 -- DevShowFreeze «<сцена> <секунды>» (например «Card 0.4») — стоп-кадр, когда сцена простояла столько секунд.
 local function devTime(sdt: number): number
-	if not GameConfig.DevMode then
+	if not (RunService:IsStudio() and GameConfig.DevMode) then
 		return sdt
 	end
 	local speed = player:GetAttribute("DevShowSpeed")
