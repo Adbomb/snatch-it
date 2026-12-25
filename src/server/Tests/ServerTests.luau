@@ -2241,8 +2241,8 @@ test(
 )
 
 test(
-	"Защита: взлом отказывает до удержания — нет отмычки уровня музея, вор уже крал, музей уже потерял; отмычка цела",
-	function(A, B)
+	"Защита: взлом отказывает до удержания — нет отмычки уровня музея, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
+	function(A, B, ctx)
 		DataService.AddCoins(A, 1e6)
 		DataService.GetData(A).museumLevel = 2
 		TimeService.SkipTo("Preparation", -5)
@@ -2268,6 +2268,20 @@ test(
 		check(not begin() and B:WasNotified(need), "отмычка слабее музея начала взлом")
 
 		DataService.Defense(B).hacks.L3 = 1
+		-- полные руки: удержание не начинается; взял монстра за время удержания — отмычка цела
+		local hands = "Your hands are full — carry away or sell the monster first"
+		local own = carry(ctx, B)
+		check(not begin() and B:WasNotified(hands), "с полными руками взлом начался")
+		museum.hackBegan[B] = os.clock() - GameConfig.Defense.HackSeconds - 1
+		B:ClearSent()
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(
+			not museum.hacked and DataService.Defense(B).hacks.L3 == 1 and B:WasNotified(hands),
+			"с полными руками дверь открылась или отмычка списана"
+		)
+		check(ItemRegistry.GetCarriedBy(B) == own, "отказ у двери отнял ношу")
+		CarryService.LoseCarried(B, "тест")
+
 		DataService.SetStat(B, "theftEvent", event)
 		check(
 			not begin() and B:WasNotified("You already snatched an item tonight"),
@@ -2977,6 +2991,56 @@ test(
 )
 
 test(
+	"D125 выход с монстром в руках: после входа он один, в инвентаре, с теми же редкостью, зоной и боссом; профиль закрылся раньше выхода (остановка сервера) — то же",
+	function(A, _B, ctx)
+		local userId = A.UserId
+		local player: any = A
+		for count, shutdown in { false, true } do
+			local why = if shutdown then "остановка сервера" else "выход"
+			local part = ItemFactory.Create(TEST_ITEM, "Epic")
+			part.Anchored = true
+			part.Parent = workspace
+			local uid = ItemRegistry.CreateReward(TEST_ITEM, part, 1, "Epic", 7)
+			CarryService.RegisterMapItem(uid, part)
+			check(ItemRegistry.Transition(uid, "Carried", { carrier = player }), "не в руках")
+			CarryService.AttachCarried(player, uid)
+			if shutdown then
+				-- ProfileStore при остановке сервера закрывает профили сам, выход игрока приходит потом
+				local data = DataService.GetData(player)
+				DataService.Handlers.Profile(player):EndSession()
+				check(DataService.GetData(player) == nil, "профиль ещё открыт")
+				check(
+					data.items[uid] ~= nil and ItemRegistry.Get(uid) == nil and ItemRegistry.GetCarriedBy(player) == nil,
+					"последняя запись профиля — без ноши"
+				)
+			end
+			leave(player)
+			check(
+				ItemRegistry.Get(uid) == nil and countUid(uid) == 0,
+				why .. ": монстр остался на сервере"
+			)
+			player = TestPlayer.new("Тест_A_снова")
+			player.UserId = userId
+			ctx.track(player)
+			check(join(player), why .. ": повторный вход не удался")
+			local entry, record = ItemRegistry.Get(uid), DataService.GetData(player).items[uid]
+			check(
+				entry and entry.state == "Stored" and entry.owner == userId and record and record.place == "storage",
+				why .. ": монстра нет в инвентаре"
+			)
+			check(
+				entry.rarity == "Epic" and entry.zone == 7 and record.boss == 1 and record.source == "boss",
+				why .. ": у монстра не те редкость, зона или босс"
+			)
+			check(
+				DataService.CountItems(player) == count,
+				("%s: предметов %d, а не %d"):format(why, DataService.CountItems(player), count)
+			)
+		end
+	end
+)
+
+test(
 	"Перестройка музея A (уровни 5, 10, 1) не трогает экспонаты A и B",
 	function(A, B, ctx)
 		local a1 = displayOwn(ctx, A, 1)
@@ -3143,7 +3207,7 @@ local CLOCK = {
 }
 
 test(
-	"Судная ночь на трассе: не успел до Safe Zone — предмет потерян и перенос; успел — предмет при нём; на рассвете барьера нет",
+	"Судная ночь на трассе: не успел до Safe Zone — перенос вместе с монстром в руках (D125); на рассвете барьера нет",
 	function(A, B, ctx)
 		ensureDay()
 		check(
@@ -3164,11 +3228,7 @@ test(
 				(A.Character.PrimaryPart.Position - MapLayout.Spawn.position).Magnitude < 20,
 				"A не у места появления"
 			)
-			check(
-				ItemRegistry.Get(uidA) == nil and ItemRegistry.GetCarriedBy(A) == nil,
-				"предмет A (вне Safe Zone) не потерян"
-			)
-			check(A:WasNotified("item lost"), "нет сообщения о потере")
+			check(ItemRegistry.GetCarriedBy(A) == uidA, "предмет A (вне Safe Zone) потерян")
 			check(ItemRegistry.GetCarriedBy(B) == uidB, "предмет B (в Safe Zone) потерян")
 			check((B.Character.PrimaryPart.Position - bPosition).Magnitude < 0.01, "B в Safe Zone перенесли")
 			check(NightService.Handlers.Barrier().Parent ~= nil, "барьер не поставлен")
@@ -5188,20 +5248,37 @@ test(
 )
 
 test(
-	"D122 крыша: сам встаёт босс с большим доходом, с меньшим — нет; доход босса — от лучшей зоны, где он пойман",
+	"D122 крыша: сам встаёт босс с большим доходом, с меньшим — нет: он сразу продан по цене своей зоны (D125), один раз и не при отказе реестра; доход босса — от лучшей зоны, где он пойман",
 	function(A)
 		ensureDay()
+		local transition = ItemRegistry.Transition
 		local ok, err = pcall(function()
 			AnnounceService.Audience = function()
 				return { A }
 			end
 			AnnounceService.Publish = function() end
-			-- босс из зоны zone; после показа на крыше должен стоять босс биома biome, пойманный в зоне best
-			local function win(zone: number, biome: number, best: number)
-				DataService.GetData(A).strength = POWER[zone]
+			-- босс из зоны zone; после показа на крыше должен стоять босс биома biome, пойманный в зоне best; price — за
+			-- сколько продан (nil — встал на крышу)
+			local function win(zone: number, biome: number, best: number, price: number?)
+				local data = DataService.GetData(A)
+				data.strength = POWER[zone]
 				throwRolls(0.1, 0, 0)
+				local coins = data.coins
 				local result = throwOnce(A, "Boom", true)
 				check(result.boss == ThrowRules.Biome(zone), ("зона %d: босс не выпал"):format(zone))
+				check(
+					result.bossPrice == price and data.coins == coins + (price or 0),
+					("зона %d: клиенту цена босса %s, начислено %d, ждали %s"):format(
+						zone,
+						tostring(result.bossPrice),
+						data.coins - coins,
+						tostring(price)
+					)
+				)
+				check(
+					price == nil or A:GetAttribute("Coins") == data.coins,
+					"монеты за босса не на экране"
+				)
 				ThrowService.Shown(A)
 				ThrowService.SellCarried(A)
 				local saved = DataService.Throw(A)
@@ -5223,12 +5300,30 @@ test(
 			end
 			win(2, 1, 2)
 			win(5, 2, 5) -- доход больше — встал сам
-			win(4, 2, 5) -- босс 1 лучше прежнего, но до босса 2 не дотянул
+			win(4, 2, 5, 702000) -- босс 1 лучше прежнего, но до босса 2 не дотянул: 33 × 30 × 2.364 = 2340 в секунду × 300
 			check(DataService.Throw(A).bossZone.Z1 == 4, "лучшая зона босса 1 не записана")
+			-- монстра выдать не вышло: выстрела не было — и за босса не заплачено
+			local data = DataService.GetData(A)
+			local coins = data.coins
+			onPad(A)
+			throwRolls(0.1, 0, 0)
+			ThrowService.Scale = { period = 2, phase = 0.5 }
+			check(ThrowService.Start(A, "Boom"), "заряд не начался")
+			ItemRegistry.Transition = function()
+				return false
+			end
+			ThrowService.Press(A, workspace:GetServerTimeNow())
+			ItemRegistry.Transition = transition
+			check(
+				data.coins == coins and DataService.Throw(A).bosses.Z1 == 2,
+				"отказ реестра, а за босса заплачено или он записан"
+			)
 			check(ThrowService.SetRoof(A, 1), "свой босс не ставится на крышу")
-			win(1, 1, 4) -- худшая зона доход босса 1 не уменьшает
+			win(1, 1, 4, 212700) -- худшая зона доход босса 1 не уменьшает, а цена — по ней: 709 × 300
+			win(4, 1, 4, 702000) -- тот же босс из той же зоны: доход крыши не вырос
 			win(9, 3, 9)
 		end)
+		ItemRegistry.Transition = transition
 		throwCleanup()
 		if not ok then
 			error(err, 0)
@@ -6243,6 +6338,70 @@ test(
 	end
 )
 test(
+	"D125 шаг 3: брошенный монстр сам вернулся в инвентарь — шаг тот же, панель ведёт к постаменту; вышел с монстром в руках, и сервер закрыл профиль раньше выхода — после входа шаг 3 и тот же монстр",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
+		local cfg = GameConfig.Spawn
+		local despawn, blink = cfg.LooseDespawnTime, cfg.LooseBlinkTime
+		local userId = A.UserId + 7700
+		local function student(): any
+			local S = TestPlayer.new("Тест_ученик_ноша")
+			S.UserId = userId
+			ctx.track(S)
+			check(PlayerSession.Join(S, { mock = true }), "ученик не вошёл")
+			return S
+		end
+		local ok, err = pcall(function()
+			local S = student()
+			-- шаг 3 — в профиле, на экране — постамент для монстра uid
+			local function atPedestal(uid: string, why: string)
+				local last = lastSent(S, Remotes.Names.GuideChanged)
+				check(
+					DataService.GetData(S).guide.step == GuideRules.Events.Displayed,
+					why .. ": шаг " .. tostring(DataService.GetData(S).guide.step)
+				)
+				check(
+					last and last.step == "Display" and last.text == GuideRules.Texts.Display and last.locked == true,
+					why .. ": панель зовёт не к постаменту"
+				)
+				local entry = ItemRegistry.Get(uid)
+				check(entry and entry.state == "Stored", why .. ": монстра нет в инвентаре")
+			end
+			near(S, plotOf(S).showcases[1])
+			cfg.LooseDespawnTime, cfg.LooseBlinkTime = 1, 0.5
+			local uid = carry(ctx, S, TEST_ITEM)
+			CarryService.Drop(S)
+			check(
+				lastSent(S, Remotes.Names.GuideChanged).text == GuideRules.Texts.Dropped,
+				"бросил: нет «Pick your monster up!»"
+			)
+			check(
+				waitUntil(function()
+					return DataService.HasItem(S, uid)
+				end, 4),
+				"монстр не вернулся"
+			)
+			atPedestal(uid, "вернулся сам")
+			for _, shutdown in { false, true } do
+				near(S, plotOf(S).showcases[1])
+				settle()
+				local held = carry(ctx, S, TEST_ITEM)
+				if shutdown then
+					DataService.Handlers.Profile(S):EndSession()
+				end
+				leave(S)
+				S = student()
+				atPedestal(held, if shutdown then "остановка сервера" else "выход")
+			end
+		end)
+		cfg.LooseDespawnTime, cfg.LooseBlinkTime = despawn, blink
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+test(
 	"D119 первая Судная ночь новичка: накопи → купи → поставь → закрыта; второе устройство не продаётся; украсть и сломать дверь нельзя одну ночь; бей воров; итог утром",
 	function(A, B, ctx)
 		local RaidGuideService = require(Server.Services.RaidGuideService)
@@ -6943,6 +7102,163 @@ test(
 		end)
 		A:SetAttribute("Snared", nil)
 		A:SetAttribute("Knocked", nil)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D125 застрял в каньоне: с монстром в руках и без него — к воротам своего музея вместе с ношей; в полёте, на показе, в капкане, с краденым, сразу после переноса и в Судную ночь — нет",
+	function(A, B, ctx)
+		ensureDay()
+		local cfg = GameConfig.MoveGuard
+		local grace = cfg.TransferGrace
+		local ok, err = pcall(function()
+			cfg.TransferGrace = -1 -- пауза после переноса — отдельной проверкой ниже, остальным её не ждать
+			DataService.GetData(A).strength = 0
+			local root = A.Character.PrimaryPart
+			local down = Vector3.new(10, MapLayout.Heights.Path + 3, MapLayout.ZoneStartZ(1) - 40)
+			-- переносило ли из точки at (без ожидания: шаг сервера для подставного игрока не идёт)
+			local function moved(at: Vector3): boolean
+				A:MoveTo(at)
+				A:SetAttribute("HomeAt", nil)
+				ThrowService.Handlers.Rescue(A)
+				return (root.Position - at).Magnitude > 0.01
+			end
+			local function saved(why: string)
+				check(moved(down), why .. ": не перенесло")
+				local home = A:GetAttribute("HomeAt")
+				check(
+					typeof(home) == "Vector3" and (root.Position - home).Magnitude < 0.5,
+					why .. ": не у ворот музея"
+				)
+				check(not MapLayout.InDangerZone(root.Position), why .. ": остался в каньоне")
+			end
+
+			saved("руки пусты")
+			cfg.TransferGrace = grace
+			check(not moved(down), "сразу после переноса — ещё раз")
+			cfg.TransferGrace = -1
+			local uid = carry(ctx, A, TEST_ITEM, "Epic")
+			saved("с монстром в руках")
+			check(ItemRegistry.GetCarriedBy(A) == uid and countUid(uid) == 1, "ноша не доехала")
+			CarryService.LoseCarried(A, "тест")
+
+			-- выше края обрыва и внизу не в каньоне (хранилище) — стоит, где стоял
+			check(
+				not moved(Vector3.new(10, MapLayout.Heights.Ground + 3, MapLayout.ZoneStartZ(1) - 40)),
+				"перенесло с края обрыва"
+			)
+			check(not moved(plotOf(A).floorOrigin * SPOT.VaultRoom), "перенесло из хранилища")
+			for _, name in { "Snared", "Knocked", "Catching" } do
+				A:SetAttribute(name, true)
+				check(not moved(down), name .. ": перенесло")
+				A:SetAttribute(name, nil)
+			end
+
+			-- краденое
+			local exhibit = displayOwn(ctx, B, 1)
+			check(
+				ItemRegistry.Transition(exhibit, "Lifting", { thief = A })
+					and ItemRegistry.Transition(exhibit, "Stolen", { carrier = A }),
+				"экспонат не в руках вора"
+			)
+			check(not moved(down), "перенесло с краденым")
+			check(
+				ItemRegistry.Transition(exhibit, "Displayed", { owner = B.UserId, slot = 1 }),
+				"экспонат не вернулся"
+			)
+
+			-- полёт и показ
+			throwRolls(0.1, 0, 0.9)
+			ThrowService.Scale = { period = 2, phase = 0.5 }
+			onPad(A)
+			check(ThrowService.Start(A, "Boom"), "заряд не начался")
+			check(ThrowService.Press(A, workspace:GetServerTimeNow()), "нажатие не принято")
+			check(ThrowService.Flying(A) and not moved(down), "перенесло в полёте")
+			ThrowService.Handlers.Land(A)
+			check(ThrowService.Veiled(A) and not moved(down), "перенесло посреди показа")
+			A:MoveTo(plotOf(A).chest.Position)
+			ThrowService.Shown(A)
+			saved("показ кончился")
+
+			-- Судная ночь: из каньона выводит NightService
+			doomNight()
+			check(not moved(down), "перенесло к музею в Судную ночь")
+		end)
+		for _, name in { "Snared", "Knocked", "Catching" } do
+			A:SetAttribute(name, nil)
+		end
+		cfg.TransferGrace = grace
+		throwCleanup()
+		ensureDay()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D125 выход в полёте и во время показа: пойманный монстр после входа один, в инвентаре; рекорд цел; порядок обработчиков выхода не важен",
+	function(A, _B, ctx)
+		ensureDay()
+		local userId = A.UserId
+		local ok, err = pcall(function()
+			local player: any = A
+			for count, flying in { true, false } do
+				local why = if flying then "в полёте" else "на показе"
+				DataService.GetData(player).strength = 0
+				throwRolls(0.1, 0, 0.9)
+				ThrowService.Scale = { period = 2, phase = 0.5 }
+				onPad(player)
+				check(
+					ThrowService.Start(player, "Boom"),
+					"заряд не начался: " .. table.concat(player:Notices(), "; ")
+				)
+				check(ThrowService.Press(player, workspace:GetServerTimeNow()), "нажатие не принято")
+				if not flying then
+					ThrowService.Handlers.Land(player)
+				end
+				check(
+					ThrowService.Flying(player) == flying and ThrowService.Veiled(player),
+					why .. ": не тот миг"
+				)
+				local uid = ItemRegistry.GetCarriedBy(player)
+				local was = uid and ItemRegistry.Get(uid)
+				check(uid and was and was.state == "Carried", why .. ": монстр не в руках")
+				local record = DataService.Throw(player).record
+				if flying then
+					leave(player)
+					ThrowService.OnPlayerRemoving(player)
+				else
+					ThrowService.OnPlayerRemoving(player)
+					leave(player)
+				end
+				check(
+					ItemRegistry.Get(uid) == nil and countUid(uid) == 0,
+					why .. ": монстр остался на сервере"
+				)
+				player = TestPlayer.new("Тест_A_снова")
+				player.UserId = userId
+				ctx.track(player)
+				check(join(player), why .. ": повторный вход не удался")
+				local entry = ItemRegistry.Get(uid)
+				check(
+					entry and entry.state == "Stored" and entry.owner == userId,
+					why .. ": монстра нет в инвентаре"
+				)
+				check(
+					entry.itemId == was.itemId and entry.rarity == was.rarity and entry.zone == was.zone,
+					why .. ": вернулся не тот монстр"
+				)
+				check(
+					DataService.CountItems(player) == count and DataService.Throw(player).record == record,
+					why .. ": лишний монстр или рекорд не тот"
+				)
+			end
+		end)
 		throwCleanup()
 		if not ok then
 			error(err, 0)
@@ -11394,6 +11710,115 @@ test(
 )
 
 test(
+	"D125 «Drop»: никто не поднял — монстр снова в инвентаре бросившего; поднял другой — монстр его, ни таймер, ни выход бросившего не трогают; бросивший вышел — в его инвентаре; положить некуда — тоже",
+	function(A, B, ctx)
+		ensureDay()
+		local cfg = GameConfig.Spawn
+		local despawn, blink = cfg.LooseDespawnTime, cfg.LooseBlinkTime
+		local ok, err = pcall(function()
+			-- uid — у player в инвентаре, один на сервере; окно и строка — сразу
+			local function back(player: any, uid: string, why: string)
+				local entry, record = ItemRegistry.Get(uid), DataService.GetData(player).items[uid]
+				check(
+					entry and entry.state == "Stored" and entry.owner == player.UserId and entry.rarity == "Epic",
+					why .. ": в реестре не хранимый"
+				)
+				check(record and record.place == "storage" and record.rarity == "Epic", why .. ": нет записи")
+				check(countUid(uid) == 0, why .. ": остался в мире")
+				local listed = false
+				for _, row in lastSent(player, Remotes.Names.InventoryChanged) or {} do
+					listed = listed or row.uid == uid
+				end
+				check(listed, why .. ": в окне инвентаря его нет")
+				check(player:WasNotified("Inventory.Back"), why .. ": нет строки")
+			end
+			-- под игроком пустота (подставные игроки стоят высоко над картой)
+			local fallen = carry(ctx, A, TEST_ITEM, "Epic")
+			A:ClearSent()
+			CarryService.Drop(A)
+			back(A, fallen, "под игроком пустота")
+			settle()
+			local lost = carry(ctx, A, TEST_ITEM, "Epic")
+			A:ClearSent();
+			(ItemRegistry.Get(lost) :: any).part:Destroy()
+			check(
+				waitUntil(function()
+					return DataService.HasItem(A, lost)
+				end, 2),
+				"деталь ноши пропала — монстр потерян"
+			)
+			back(A, lost, "деталь пропала")
+
+			cfg.LooseDespawnTime, cfg.LooseBlinkTime = 1, 0.5
+			local chest = plotOf(A).chest
+			near(A, chest)
+			settle()
+			local first = carry(ctx, A, TEST_ITEM, "Epic")
+			CarryService.Drop(A)
+			local lying = ItemRegistry.Get(first)
+			check(
+				lying and lying.state == "OnMap" and lying.droppedBy == A and not DataService.HasItem(A, first),
+				"монстр не на полу или реестр не помнит, кто бросил"
+			)
+			A:ClearSent()
+			check(
+				waitUntil(function()
+					return DataService.HasItem(A, first)
+				end, 4),
+				"никто не поднял — монстр не вернулся"
+			)
+			back(A, first, "никто не поднял")
+
+			-- А бросил, Б поднял, А вышел — монстр один, у Б
+			settle()
+			local taken = carry(ctx, A, TEST_ITEM, "Epic")
+			CarryService.Drop(A)
+			B:MoveTo((ItemRegistry.Get(taken) :: any).part.Position + Vector3.new(0, 0, -3))
+			CarryService.Handlers.Pickup(B, taken)
+			local held = ItemRegistry.Get(taken)
+			check(
+				held and held.carrier == B and held.droppedBy == nil,
+				"Б не поднял или запись о бросившем осталась"
+			)
+			task.wait(1.4) -- прежний таймер уже кончился бы
+			check(
+				ItemRegistry.GetCarriedBy(B) == taken and not DataService.HasItem(A, taken),
+				"таймер бросившего забрал монстра у Б"
+			)
+			settle()
+			local left = carry(ctx, A, TEST_ITEM, "Epic") -- лежит, когда А выходит
+			CarryService.Drop(A)
+			local userA, userB = A.UserId, B.UserId
+			leave(A)
+			check(ItemRegistry.GetCarriedBy(B) == taken, "выход А забрал монстра у Б")
+			check(
+				ItemRegistry.Get(left) == nil and countUid(left) == 0,
+				"брошенный остался после выхода бросившего"
+			)
+			leave(B)
+			for userId, uids in { [userA] = { fallen, lost, first, left }, [userB] = { taken } } do
+				local again = TestPlayer.new("Тест_снова")
+				again.UserId = userId
+				ctx.track(again)
+				check(join(again), "повторный вход не удался")
+				for _, uid in uids do
+					local entry = ItemRegistry.Get(uid)
+					check(
+						entry and entry.state == "Stored" and entry.owner == userId,
+						"монстра нет у своего хозяина"
+					)
+				end
+				check(DataService.CountItems(again) == #uids, "лишний монстр в профиле")
+			end
+		end)
+		cfg.LooseDespawnTime, cfg.LooseBlinkTime = despawn, blink
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"D112 кража с крыши: срыв, проигрыш, бросок, выход вора — Легендарный на своём месте; выход хозяина — остаётся в его профиле",
 	function(A, B, ctx)
 		local uid, slot, spot = roofNight(A, ctx, "Z3BonsaiCrab")
@@ -12085,7 +12510,6 @@ test(
 				ItemRegistry.GetCarriedBy(A) == uid,
 				"ночь отняла пойманного посреди показа"
 			)
-			check(not A:WasNotified("item lost"), "сообщение о потере")
 			-- показ кончился: игрок у своего музея, монстр в руках, дальше — правила Судной ночи
 			ThrowService.Shown(A)
 			check(

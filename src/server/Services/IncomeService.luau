@@ -37,7 +37,11 @@ end
 -- Доход босса biome на крыше у владельца записи throw (DataService.Throw), монет в секунду (D122): Легендарный лучшей
 -- зоны, где этот босс пойман, × Throw.Boss.IncomeMult; зоны нет — первая зона биома.
 function IncomeService.BossOf(throw: any, biome: number): number
-	local zone = throw.bossZone["Z" .. biome] or (biome - 1) * GameConfig.StagesPerBiome + 1
+	return IncomeService.BossAt(throw.bossZone["Z" .. biome] or (biome - 1) * GameConfig.StagesPerBiome + 1)
+end
+
+-- Доход босса, пойманного в зоне zone, монет в секунду — целый, как на табличке крыши.
+function IncomeService.BossAt(zone: number): number
 	return math.max(1, math.floor(ThrowRules.BossIncome(zone) + 0.5))
 end
 

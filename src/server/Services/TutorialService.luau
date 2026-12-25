@@ -45,7 +45,7 @@ local Notify = require(Server.Util.Notify)
 local MapLayout = require(Server.World.MapLayout)
 
 local Tutorial = GameConfig.Catch.Tutorial
-local BUSY_HANDS = "Your hands are full — drop the item first (G)"
+local BUSY_HANDS = "Your hands are full — carry away or sell the monster first"
 
 type Personal = {
 	creature: BasePart?,
@@ -279,7 +279,7 @@ giveCreature = function(player: any): boolean
 		return false -- предмет уже где-то (выставлен) — не дублировать
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		-- подобрал чужое за время боя: кладём на землю перед ним (не уничтожаем); положить некуда — теряется (D3)
+		-- подобрал чужое за время боя: кладём на землю перед ним (не уничтожаем); положить некуда — в инвентарь
 		CarryService.Drop(player)
 		if ItemRegistry.GetCarriedBy(player) then
 			CarryService.LoseCarried(player, "обучение: в руки — учебное существо")

@@ -158,6 +158,7 @@ function OwnerTestProfile.Restart(player: Player): boolean
 	RaidGuideService.OnPlayerLeaving(player) -- память подсказок первой Судной ночи
 	-- игрок остаётся в игре: прежняя подсказка и пульс щита сами не уйдут — новая память о них уже не знает
 	Remotes.FireClient(Remotes.Names.RaidHint, player, nil)
+	InventoryService.OnPlayerLeaving(player) -- ноша и брошенные — в прежний профиль: в новый не вернутся
 	CarryService.LoseCarried(player, "обучение заново (тестовый сервер владельца)")
 	MuseumService.UnloadMuseum(player)
 	RoofBossService.Hide(player)

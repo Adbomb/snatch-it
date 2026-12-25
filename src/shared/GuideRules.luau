@@ -62,8 +62,8 @@ function GuideRules.Normalize(data: any)
 	end
 end
 
--- Вход с сохранённым шагом: в пушке игрока уже нет (2 → 1); ноша при выходе пропала (D3), поэтому постамент (3) ждёт
--- только монстра из хранилища — его нет, значит, снова пушка.
+-- Вход с сохранённым шагом: в пушке игрока уже нет (2 → 1); ноша при выходе ушла в инвентарь (D125 п. 1), и постамент
+-- (3) ждёт монстра оттуда — его нет, значит, снова пушка.
 function GuideRules.Resume(step: number, stored: boolean): number
 	if step == GuideRules.Events.Shot or (step == GuideRules.Events.Displayed and not stored) then
 		return 1

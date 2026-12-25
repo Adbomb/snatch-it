@@ -1,7 +1,7 @@
 -- Обучение новичка на сервере (D119 п. 3, было D104 п. 9; правила — Shared/GuideRules): шаг — в профиле (data.guide),
 -- двигают его события: посадка в пушку, выход из неё и выстрел (ThrowService.OnGuide), судьба пойманного монстра
--- (ItemRegistry: бросил, подняли, продал, убрал в хранилище, поставил), 5 секунд дохода и предел качалки (таймеры),
--- сила (GymService), закрытая карточка Судной ночи (клиент, GuideAction "RaidSeen").
+-- (ItemRegistry: бросил, подняли, сам вернулся в инвентарь, продал, убрал в хранилище, поставил), 5 секунд дохода и
+-- предел качалки (таймеры), сила (GymService), закрытая карточка Судной ночи (клиент, GuideAction "RaidSeen").
 -- Ученику — GuideChanged { step, index, total, text, target?, locked? } (панель, линия и метка — TutorialController);
 -- locked — его монстр ждёт открытия постаментов: пока они заперты, на панели отсчёт; nil — обучения нет;
 -- { note, seconds } — обучения больше нет, но на панели ещё несколько секунд строка («You're ready!» или напоминание о
@@ -308,7 +308,12 @@ local function onItem(uid: string, _from: string, to: string?, entry: any)
 	for _, state in states do
 		if state.uid == uid then
 			local taken = to == "Carried" and entry.carrier ~= state.player
-			if to == nil or taken then
+			if to == nil and DataService.HasItem(state.player, uid) then
+				state.dropped = false -- сам вернулся в инвентарь (InventoryService.TakeBack): шаг и монстр те же
+				if stepOf(state.player) == GuideRules.Events.Displayed then
+					push(state.player)
+				end
+			elseif to == nil or taken then
 				state.uid, state.dropped = nil, false
 				GuideService.Event(state.player, "Lost") -- продал, пропал или подобрал другой
 			elseif to == "OnMap" then

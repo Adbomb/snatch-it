@@ -289,7 +289,7 @@ local function refusal(player: any, boss: number): Loc.Text?
 		return Loc.Msg("Catch.OnAlert", math.ceil(left))
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Your hands are full — drop the item first (G)"
+		return "Your hands are full — carry away or sell the monster first"
 	end
 	if BattleService.InBattle(player) then
 		return "You're in a fight"

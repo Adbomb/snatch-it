@@ -1,11 +1,10 @@
--- Судная ночь на трассе (D37, D41; D124 п. 5: обычной ночью коридор открыт, людей не выносит, ношу не отнимает —
+-- Судная ночь на трассе (D37, D41; D124 п. 5: обычной ночью коридор открыт, людей не выносит —
 -- GameTime.TrackClosed): вход в коридор уровней закрывает сплошной барьер во всю ширину
 -- коридора — мерцающее силовое поле с надписью «RAID NIGHT» (только на ночь; рамок и ворот на карте нет). Кто в этот момент вне Safe Zone — в опасной зоне (коридор, MapLayout.InDangerZone), —
--- теряет несомый предмет и переносится к месту появления. Кто успел добежать с предметом до Safe Zone, сохраняет
--- его и может выставить позже (доход — только на витрине). Пока ночь, сервер раз в
+-- переносится к месту появления вместе с монстром в руках (D125 п. 1). Пока ночь, сервер раз в
 -- GameConfig.Time.NightCheckSeconds выводит из коридора тех, кто туда попал. С рассветом барьер убирается.
 -- Бои с боссами прерывает BossService (этап 4), слоты боссов обновляет BossLootService (этап 3).
--- Зависит от MoveGuard (D52), TimeService, CarryService, Shared/GameTime, World/MapLayout, GameConfig, Util/Notify, Util/Log.
+-- Зависит от MoveGuard (D52), TimeService, Shared/GameTime, World/MapLayout, GameConfig, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +13,6 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Server = ServerScriptService.Server
-local CarryService = require(Server.Services.CarryService)
 local TimeService = require(Server.Services.TimeService)
 local Log = require(Server.Util.Log)
 local MoveGuard = require(Server.Services.MoveGuard)
@@ -29,12 +27,12 @@ local random = Random.new()
 
 local NightService = {}
 
--- Игрок, на которого ночь не действует (задаёт TutorialService, D55: ученик — вынос из коридора и потеря несомого).
+-- Игрок, на которого ночь не действует (задаёт TutorialService, D55: ученика из коридора не выносит).
 NightService.IsExempt = nil :: ((player: any) -> boolean)?
 
--- Летит из пушки или смотрит показ поимки (задаёт ThrowService): ночь ждёт конца показа — иначе посреди сцены пропадал бы
--- пойманный монстр, а камера, привязанная к персонажу, уходила под пол. После показа игрока переносит к его музею сам
--- ThrowService; если не перенёс, игрока выведет ближайшая проверка sweep (несомое при этом не теряется).
+-- Летит из пушки или смотрит показ поимки (задаёт ThrowService): ночь ждёт конца показа — иначе посреди сцены
+-- игрока уносило бы к месту появления, а камера, привязанная к персонажу, уходила под пол. После показа к музею его
+-- переносит сам ThrowService; если не перенёс, игрока выведет ближайшая проверка sweep.
 NightService.IsThrowing = nil :: ((player: any) -> boolean)?
 
 local function exempt(player: any): boolean
@@ -65,26 +63,10 @@ local function sweep(players: { Player }): number
 	return moved
 end
 
--- Игрок вне Safe Zone (в опасной зоне)?
-local function outside(player: Player): boolean
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	return root ~= nil and root:IsA("BasePart") and MapLayout.InDangerZone(root.Position)
-end
-
--- Начало Судной ночи: барьер; кто вне Safe Zone — теряет несомое и переносится к месту появления.
+-- Начало Судной ночи: барьер; кто вне Safe Zone — переносится к месту появления, ноша — с ним.
 local function startNight(players: { Player })
 	night = true
 	barrier.Parent = world
-	for _, player in players do
-		if
-			outside(player)
-			and not exempt(player)
-			and CarryService.LoseCarried(player, "ночь застала вне Safe Zone (D37)")
-		then
-			Notify.Send(player, "Raid Night caught you outside the Safe Zone — item lost", "Stop")
-		end
-	end
 	local moved = sweep(players)
 	Log.Debug(
 		"NightService",

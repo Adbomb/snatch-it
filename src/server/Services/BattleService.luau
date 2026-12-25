@@ -377,7 +377,7 @@ function BattleService.CanStart(player: any, zone: number, slot: number, caught:
 		return "The corridor is closed at night"
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		return "Your hands are full — drop the item first (G)"
+		return "Your hands are full — carry away or sell the monster first"
 	end
 	local uid, part = BossLootService.SlotItem(zone, slot)
 	if not uid or not part then

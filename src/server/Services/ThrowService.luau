@@ -6,14 +6,16 @@
 -- своему времени и принимает от клиента только момент нажатия (Shared/ThrowRules.PressTime: не раньше «сейчас − потолок
 -- задержки» и не позже «сейчас» — подделка даёт не больше идеального попадания). По нажатию списывается один Ловибум
 -- (Бум бесплатный) и сервер решает всё сразу (D121): метры = сила + нажатие + ветер + добавка Турбо (ThrowRules.Shot),
--- зону и глубину приземления, удачу, редкость особи (Мега — лучшая из двух), босса зоны и его счётчик (D122).
+-- зону и глубину приземления, удачу, редкость особи (Мега — лучшая из двух), босса зоны и его счётчик (D122). Доход
+-- крыши от босса не вырос — босс продаётся сразу, сумма — в ThrowResult (D125 п. 1).
 -- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса.
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
 -- её берёт фильтр авто-продажи игрока (приносит меньше порога). Повтор «Уже есть» — в музее стоит тот же вид, и доход
 -- у него не меньше.
 -- Выстрел: игрок летит сам — сервер ведёт его корень по Shared/FlightPath (те же время, дуга, откат и отскок, что у
 -- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Конец показа
--- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Отмена заряда
+-- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Туда же, пока
+-- трасса открыта, — и того, кто сам оказался в каньоне: пешком оттуда не выйти (rescue, D125 п. 1). Отмена заряда
 -- (прыжок — ThrowAction «Cancel», истекло время, ночь) — выход рядом с пушкой без потерь; сесть снова — сойти с
 -- полосы и зайти; выход из игры и
 -- гибель в пушке или в полёте снимают всё тем же release. Атрибуты игрока: InCannon (в стволе), InFlight (летит).
@@ -422,7 +424,32 @@ local function land(player: any)
 	end
 end
 
--- Шаг кадра: летящих ведёт сервер; погибшие и ушедшие (в стволе и в полёте) снимаются; вставшие на полосу садятся.
+-- Упал или сбежал в каньон (D125 п. 1): пешком оттуда не выйти, а с монстром в руках пушка не берёт — к воротам своего
+-- музея, ноша едет с ним. Пока трасса открыта (ночью выводит NightService), игрок ниже края обрыва и ничем не занят:
+-- пушка, полёт, показ, ожидание переноса. Краденое и обездвиженных не берёт sendHome. Только что перенесён сервером —
+-- не раньше TransferGrace: запоздавшие пакеты ещё показывают его внизу.
+local function rescue(player: any)
+	local root = Validate.GetLiveRoot(player)
+	if not root or root.Position.Y >= MapLayout.Heights.Ground or not MapLayout.InDangerZone(root.Position) then
+		return
+	end
+	if
+		GameTime.TrackClosed(TimeService.Current().phase)
+		or MoveGuard.TransferredWithin(player, GameConfig.MoveGuard.TransferGrace)
+		or seats[player]
+		or flights[player]
+		or pending[player]
+		or homeLater[player]
+		or player:GetAttribute("Catching")
+		or player:GetAttribute("DevStage") -- сцена записей внизу (только Studio, DevTools)
+	then
+		return
+	end
+	sendHome(player, root.Position)
+end
+
+-- Шаг кадра: летящих ведёт сервер; погибшие и ушедшие (в стволе и в полёте) снимаются; вставшие на полосу садятся,
+-- застрявшие в каньоне — домой.
 local function stepCannons()
 	local t = now()
 	for _, player in Players:GetPlayers() do
@@ -430,6 +457,7 @@ local function stepCannons()
 		if not MoveGuard.TransferredWithin(player, GameConfig.MoveGuard.TransferGrace) then
 			watchStrip(player)
 		end
+		rescue(player)
 	end
 	for player, flight in flights do
 		local root = Validate.GetLiveRoot(player)
@@ -809,7 +837,7 @@ local function resolve(session: Session, position: number)
 		Notify.Send(player, "No such Catchaboom — buy one in the Shop", "Stop")
 		return
 	end
-	local oldRecord, oldRoof = throw.record, throw.roof
+	local oldRecord, oldRoof, oldRoofIncome = throw.record, throw.roof, IncomeService.RoofOf(player)
 	local oldZone, oldMeter = throw.bossZone[key], throw.bossMeter[key]
 	local isRecord = distance > throw.record
 	if isRecord then
@@ -830,6 +858,10 @@ local function resolve(session: Session, position: number)
 		end
 	end
 	throw.bossMeter[key] = if meter > 0 then meter else nil
+	-- доход крыши не вырос (D125 п. 1) — босс продаётся: цена — по зоне этой поимки, а не по лучшей его зоне
+	local bossPrice = if boss and IncomeService.RoofOf(player) <= oldRoofIncome
+		then ThrowRules.SellPrice(IncomeService.BossAt(zone))
+		else nil
 
 	-- реестр: капсула в руки (если не продана)
 	local uid: string? = nil
@@ -863,7 +895,10 @@ local function resolve(session: Session, position: number)
 	end
 
 	player:SetAttribute("ThrowRecord", math.floor(throw.record + 0.5))
-	if sold then
+	if bossPrice then
+		DataService.AddCoins(player, bossPrice) -- монстр уже выдан: отката после этого нет
+	end
+	if sold or bossPrice then
 		player:SetAttribute("Coins", data.coins)
 	end
 	if boss then
@@ -910,7 +945,7 @@ local function resolve(session: Session, position: number)
 			itemId,
 			Rarities.Names[rarity],
 			if sold then (" — продано за %d"):format(price) else "",
-			if boss then " + БОСС" else ""
+			if bossPrice then " + БОСС (продан)" elseif boss then " + БОСС" else ""
 		)
 	)
 	local path = launch(player, zone, depth, landing) -- игрок из ствола — в полёт (D101)
@@ -955,6 +990,7 @@ local function resolve(session: Session, position: number)
 		price = price,
 		uid = uid,
 		boss = if boss then biome else nil, -- номер биома босса
+		bossPrice = bossPrice, -- босс продан за столько монет; nil — встал на крышу (D125 п. 1)
 		record = isRecord,
 		cannon = path, -- D101: полёт игрока (то же, что в ThrowFlight)
 	})
@@ -1193,6 +1229,7 @@ ThrowService.Handlers = {
 	Land = land,
 	Step = stepCannons,
 	Watch = watchStrip, -- D102: заход на полосу (тесты — подставные игроки не в Players)
+	Rescue = rescue, -- D125: застрял в каньоне
 	Phase = onPhase, -- смена фазы: новая, прежняя
 	Reset = function()
 		for player in seats do

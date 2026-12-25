@@ -110,6 +110,10 @@ local function getActiveProfile(player: Player): any
 	return nil
 end
 
+-- Последняя запись профиля, сессия ещё открыта (остановка сервера, перехват другим сервером): задаёт InventoryService —
+-- ноша игрока успевает в профиль.
+DataService.OnClosing = nil :: ((player: Player) -> ())?
+
 local finishLoad: (Player, any) -> boolean
 
 -- Загружает профиль (ждёт). true — профиль готов; false — игрока кикнули или он уже вышел.
@@ -153,6 +157,12 @@ finishLoad = function(player: Player, profile: any): boolean
 		end
 		return false
 	end
+	profile.OnLastSave:Connect(function()
+		local onClosing = DataService.OnClosing
+		if onClosing and profiles[player] == profile then -- обычный выход (Release) сюда не доходит: ноша уже записана
+			onClosing(player)
+		end
+	end)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()

@@ -3255,7 +3255,10 @@ local function bossSpec(final: boolean): any
 		headerSize = T.Header.Boss,
 		pills = {},
 		name = if final then name else "",
-		income = if final then "→ to the museum roof" else nil,
+		income = if not final
+			then nil
+			elseif result.bossPrice then Loc.Text(Loc.Msg("Throw.BossSold", NumberFormat.Short(result.bossPrice)))
+			else "→ to the museum roof",
 		coin = false,
 		rays = T.Boss.bottom,
 	}

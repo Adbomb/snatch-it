@@ -77,7 +77,8 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	return true
 end
 
--- Игрок вышел: предмет из рук исчезает (D3), экспонаты выгружаются, участок свободен, профиль сохраняется.
+-- Игрок вышел: своя ноша и брошенные им монстры — в инвентарь, экспонаты выгружаются, участок свободен, профиль
+-- сохраняется.
 -- Каждый шаг — отдельно (D52): ошибка в одном не оставляет профиль занятым (вход на другой сервер ждал бы перехвата
 -- сессии) и участок — за ушедшим; сессия профиля закрывается всегда, последней.
 function PlayerSession.Leave(player: Player)
@@ -87,6 +88,7 @@ function PlayerSession.Leave(player: Player)
 		{ "обучение", TutorialService.OnPlayerLeaving }, -- учебные поимка, существо и пёс убираются (D55)
 		{ "мини-обучение", GuideService.OnPlayerLeaving }, -- D104
 		{ "RaidGuide", RaidGuideService.OnPlayerLeaving }, -- D119
+		{ "Carried", InventoryService.OnPlayerLeaving }, -- D125: вышел с монстром — монстр в инвентаре
 		{ "руки", CarryService.OnPlayerRemoving },
 		{ "музей", MuseumService.UnloadMuseum },
 		{ "крыша", RoofBossService.Hide },

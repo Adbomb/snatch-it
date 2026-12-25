@@ -1,12 +1,13 @@
 -- Подбор («Поднять»), перенос над головой и бросок предметов карты; скорость от силы и груза (D24).
--- Смерть с предметом → предмет падает рядом; выход с предметом → исчезает (D3). Краденый экспонат (Stolen, D46)
--- несётся так же, но не падает и не исчезает: бросок, смерть, выход и ночной вынос вызывают обработчик краж
--- (SetStolenHandler — TheftService), и экспонат возвращается владельцу.
+-- Смерть с предметом → предмет падает рядом; упасть некуда или деталь пропала — в инвентарь (TakeBack —
+-- InventoryService; он же забирает ношу при выходе). Краденый экспонат (Stolen, D46) несётся так же, но не падает и не
+-- исчезает: бросок, смерть и выход вызывают обработчик краж (SetStolenHandler — TheftService), и экспонат возвращается
+-- владельцу.
 -- Вес ноши — по редкости особи, краденое — всегда тяжёлое (GameConfig.Carry.Weight). Атрибуты игрока для клиента:
 -- CarryingRarity, CarryingItemId и, пока ноша своя (Carried), CarryingUid и CarryingIncome — для «Sell» и «Replace».
 -- Скорость в Судную ночь — прежняя шкала (D104 п.11): пересчёт всем в начале и в конце ночи (TimeService).
--- Зависит от ItemRegistry, TimeService, Util/ItemFactory, Util/Validate, Util/RateLimiter, Util/Notify, Remotes, Speed,
--- ThrowRules, Config.
+-- Зависит от DataService, ItemRegistry, TimeService, Util/ItemFactory, Util/Validate, Util/RateLimiter, Util/Notify,
+-- Remotes, Speed, ThrowRules, Config.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,6 +20,7 @@ local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Speed = require(ReplicatedStorage.Shared.Speed)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
+local DataService = require(ServerScriptService.Server.Services.DataService)
 local ItemRegistry = require(ServerScriptService.Server.Services.ItemRegistry)
 local TimeService = require(ServerScriptService.Server.Services.TimeService)
 local ItemFactory = require(ServerScriptService.Server.Util.ItemFactory)
@@ -39,6 +41,9 @@ local prompts: { [string]: ProximityPrompt } = {}
 local stolenHandler: ((player: Player, uid: string, reason: string) -> ())? = nil
 
 local CarryService = {}
+
+-- Монстр игрока без места в мире — в инвентарь (задаёт InventoryService). false — не принят.
+CarryService.TakeBack = nil :: ((player: Player, uid: string) -> boolean)?
 
 local function setCarryPhysics(part: BasePart, carrying: boolean)
 	part.CanCollide = not carrying
@@ -222,7 +227,11 @@ local function tryPickup(player: Player, uid: string)
 		return
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		Notify.Send(player, "Your hands are full — drop the item first (G)", "Stop")
+		Notify.Send(player, "Your hands are full — carry away or sell the monster first", "Stop")
+		return
+	end
+	if not DataService.GetData(player) then -- без профиля монстра не сохранить: вышел бы — монстр пропал бы
+		Notify.Send(player, "Your save is still loading — please wait", "Stop")
 		return
 	end
 	local part = entry.part
@@ -317,19 +326,29 @@ function CarryService.PlaceOf(player: Player): MonsterSize.Place?
 	return hold and hold.place
 end
 
+-- Монстр игрока остался без места в мире: в инвентарь; не принят (нет профиля, учебное существо) — пропадает.
+local function keepOrLose(player: Player, uid: string, reason: string)
+	local takeBack = CarryService.TakeBack
+	if takeBack and takeBack(player, uid) then
+		return
+	end
+	ItemRegistry.Discard(uid, reason)
+	local hold = holds[player]
+	if hold and hold.uid == uid then
+		releaseHold(player)
+	end
+end
+
 local function onPartDestroyed(uid: string)
 	prompts[uid] = nil
 	local entry = ItemRegistry.Get(uid)
-	if not entry then
+	if not entry or (entry.state ~= "Carried" and entry.state ~= "OnMap") then
 		return
 	end
-	if entry.state == "Carried" then
-		local carrier = entry.carrier
-		ItemRegistry.Discard(uid, "Part уничтожен")
-		if carrier then
-			releaseHold(carrier)
-		end
-	elseif entry.state == "OnMap" then
+	local owner = entry.carrier or entry.droppedBy
+	if owner then
+		keepOrLose(owner, uid, "Part уничтожен")
+	else
 		ItemRegistry.Discard(uid, "Part уничтожен")
 	end
 end
@@ -414,7 +433,7 @@ function CarryService.RegisterMapItem(uid: string, part: BasePart)
 	end)
 end
 
--- Обработчик краденого (TheftService): что делать, если вор бросил, погиб, вышел или его вынесло ночью.
+-- Обработчик краденого (TheftService): что делать, если вор бросил, погиб или вышел.
 function CarryService.SetStolenHandler(handler: (player: Player, uid: string, reason: string) -> ())
 	stolenHandler = handler
 end
@@ -466,8 +485,7 @@ function CarryService.Drop(player: Player)
 	local entry = ItemRegistry.Get(uid)
 	local part = entry and entry.part
 	if not part or not part.Parent then
-		ItemRegistry.Discard(uid, "Part потерян")
-		releaseHold(player)
+		keepOrLose(player, uid, "Part потерян")
 		return
 	end
 	local held = holds[player]
@@ -482,8 +500,7 @@ function CarryService.Drop(player: Player)
 		target = findDropCFrame(player, part)
 	end
 	if not target then
-		ItemRegistry.Discard(uid, "под игроком пустота")
-		releaseHold(player)
+		keepOrLose(player, uid, "под игроком пустота")
 		part:Destroy()
 		return
 	end
@@ -525,8 +542,7 @@ function CarryService.ReleaseToMuseum(player: Player, uid: string): BasePart?
 	return part
 end
 
--- Несомый предмет теряется: исчезает из рук и с сервера (D3 — выход из игры, D37 — наступление ночи).
--- true — предмет был.
+-- Несомый предмет снимается с рук и с сервера: продан, учебное существо (D55). Краденый — владельцу. true — он был.
 function CarryService.LoseCarried(player: Player, reason: string): boolean
 	local uid = ItemRegistry.GetCarriedBy(player)
 	if uid and stolenLost(player, uid, reason) then
@@ -543,9 +559,9 @@ function CarryService.LoseCarried(player: Player, reason: string): boolean
 	return uid ~= nil
 end
 
--- D3: игрок вышел с предметом в руках — предмет исчезает.
+-- Игрок вышел: краденое — владельцу; своя ноша к этому шагу уже в инвентаре (InventoryService.OnPlayerLeaving).
 function CarryService.OnPlayerRemoving(player: Player)
-	CarryService.LoseCarried(player, "игрок вышел (D3)")
+	CarryService.LoseCarried(player, "игрок вышел")
 end
 
 -- Обработчики для серверных тестов (Server/Tests): та же функция, что вызывает подсказка «Поднять».

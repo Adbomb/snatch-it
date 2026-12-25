@@ -6,10 +6,10 @@
 -- через OnTakeRequest), на время боя предмет закреплён за бойцом, подсказки у занятого босса выключены. У боссов без
 -- боя (пока 3–10) забрать без боя можно только в тестовом режиме Studio (GameConfig.Bosses.FreeTakeInStudio), в
 -- опубликованной игре — нельзя.
--- D10: брошенный предмет, который никто не трогает, мигает и исчезает.
+-- D10, D125 п. 1: брошенный монстр, которого никто не поднял, мигает и возвращается в инвентарь бросившего.
 -- Коллекция закрытого босса из живых существ (D64 п. 7) вне Studio и теста владельца не выставляется.
--- Зависит от BossService (ClosedAllowed), ItemRegistry, CarryService, TimeService, Util/ItemFactory, Util/Validate,
--- Util/Notify, Util/Log, World/MapLayout, World/SlotGlow, Shared/GameTime, Config.
+-- Зависит от BossService (ClosedAllowed), ItemRegistry, CarryService, InventoryService (TakeBack), TimeService,
+-- Util/ItemFactory, Util/Validate, Util/Notify, Util/Log, World/MapLayout, World/SlotGlow, Shared/GameTime, Config.
 -- D71: подсветка места (World/SlotGlow) — цвет редкости предмета на нём, пустое место — нейтральное.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +24,7 @@ local Server = ServerScriptService.Server
 local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local BossService = require(Server.Services.BossService)
 local CarryService = require(Server.Services.CarryService)
+local InventoryService = require(Server.Services.InventoryService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local TimeService = require(Server.Services.TimeService)
 local ItemFactory = require(Server.Util.ItemFactory)
@@ -212,7 +213,7 @@ tryTake = function(player: Player, entry: Slot)
 		return
 	end
 	if ItemRegistry.GetCarriedBy(player) then
-		Notify.Send(player, "Your hands are full — drop the item first (G)", "Stop")
+		Notify.Send(player, "Your hands are full — carry away or sell the monster first", "Stop")
 		return
 	end
 	if not Validate.IsNear(player, item.part.Position, GameConfig.Bosses.TakeDistance) then
@@ -287,7 +288,8 @@ function BossLootService.Award(boss: number, slot: number, player: Player, rarit
 	return true
 end
 
--- D10: через LooseDespawnTime секунд без касания брошенный предмет исчезает, последние LooseBlinkTime мигает.
+-- D10: через LooseDespawnTime секунд без касания брошенный монстр возвращается в инвентарь бросившего (D125 п. 1),
+-- последние LooseBlinkTime мигает. Вернуть некому — исчезает.
 local function startLooseTimer(uid: string)
 	local cfg = GameConfig.Spawn
 	timerCounter += 1
@@ -311,7 +313,13 @@ local function startLooseTimer(uid: string)
 		end
 		looseTimers[uid] = nil
 		local entry = ItemRegistry.Get(uid)
-		if entry and entry.state == "OnMap" and ItemRegistry.Discard(uid, "лежал без дела (D10)") then
+		if not entry or entry.state ~= "OnMap" then
+			return
+		end
+		if entry.droppedBy and InventoryService.TakeBack(entry.droppedBy, uid, true) then
+			return
+		end
+		if ItemRegistry.Discard(uid, "лежал без дела (D10)") then
 			if entry.part then
 				entry.part:Destroy()
 			end

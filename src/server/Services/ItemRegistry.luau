@@ -21,6 +21,8 @@ export type Entry = {
 	itemId: string,
 	state: State,
 	carrier: Player?, -- кто несёт (Carried, Stolen)
+	-- кто бросил, пока монстра никто не поднял (OnMap): ему он и вернётся (InventoryService.TakeBack)
+	droppedBy: Player?,
 	thief: Player?, -- кто снимает экспонат с постамента (Lifting) и несёт его (Stolen), D46
 	owner: number?, -- UserId владельца (Displayed / Stored)
 	slot: number?, -- номер витрины (Displayed)
@@ -103,6 +105,7 @@ local function detach(entry: Entry)
 		carrierIndex[entry.carrier] = nil
 		entry.carrier = nil
 	end
+	entry.droppedBy = nil
 	entry.thief = nil
 	if entry.owner and entry.slot then
 		local slots = slotIndex[entry.owner]
@@ -326,7 +329,9 @@ function ItemRegistry.Transition(uid: string, toState: State, args: { [string]: 
 			entry.rarity = rarity
 		end
 	elseif toState == "OnMap" then
+		local carrier = entry.carrier
 		detach(entry)
+		entry.droppedBy = carrier
 	elseif toState == "Displayed" then
 		local owner, slot = params.owner, params.slot
 		if type(owner) ~= "number" or type(slot) ~= "number" then
@@ -529,6 +534,17 @@ end
 
 function ItemRegistry.GetCarriedBy(player: Player): string?
 	return carrierIndex[player]
+end
+
+-- Монстры, которых игрок бросил и которых ещё никто не поднял.
+function ItemRegistry.GetDroppedBy(player: Player): { string }
+	local result = {}
+	for uid, entry in entries do
+		if entry.state == "OnMap" and entry.droppedBy == player then
+			table.insert(result, uid)
+		end
+	end
+	return result
 end
 
 -- Детали брошенных и лежащих на карте предметов (OnMap): «To Cannon» не ставит игрока в монстра (ThrowService).

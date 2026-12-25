@@ -12,14 +12,14 @@
 -- наибольшего HP вора. Лазер, ловушка и капкан смотрят путь вора за такт с
 -- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание 5 с, уроном не прерывается,
 -- подсказка — у точки Door.Hack, устройство расходуется, дверь открыта для всех до конца ночи; нет устройства взлома
--- нужного уровня или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
+-- нужного уровня, заняты руки или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
 -- списывается при установке (из data.defense.owned)
 -- и записывается в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
 -- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся.
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
 -- Stock) и ставится только на музей этого уровня; устройства других уровней остаются в запасе и не удаляются; снятое
 -- и не отработавшее возвращается в запас своего уровня покупки.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, NightService (IsThrowing),
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, ItemRegistry, NightService (IsThrowing),
 -- PlotService, PvpService, TimeService, VaultService (IsInside), Shared/DefenseRules, Shared/GameTime,
 -- Shared/MuseumSpace, World/Models/Defense,
 -- World/ModelBuilder, Util/*, Remotes, GameConfig.
@@ -37,6 +37,7 @@ local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
+local ItemRegistry = require(Server.Services.ItemRegistry)
 local MoveGuard = require(Server.Services.MoveGuard)
 local NightService = require(Server.Services.NightService)
 local PlotService = require(Server.Services.PlotService)
@@ -80,6 +81,8 @@ type Museum = {
 
 local museums: { [number]: Museum } = {}
 local limiter = RateLimiter.new(GameConfig.RateLimits.Storage)
+
+local HANDS_FULL = "Your hands are full — carry away or sell the monster first"
 
 local DefenseService = {}
 
@@ -402,8 +405,8 @@ end
 
 -- Взлом двери: удержание «Взломать». Начало засчитывается только по правилам: Судная ночь, чужая закрытая дверь,
 -- взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы 5 с у двери). Отказы, из-за которых
--- держать незачем, — сразу, а не через 5 с: музей новичка, лимиты кражи этой ночи, нет отмычки нужного уровня. Отмычка
--- здесь только проверяется, списывает её hackComplete.
+-- держать незачем, — сразу, а не через 5 с: музей новичка, заняты руки, лимиты кражи этой ночи, нет отмычки нужного
+-- уровня. Отмычка здесь только проверяется, списывает её hackComplete.
 local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	local m = museumOf(owner.UserId)
 	m.hackBegan[thief] = nil
@@ -419,6 +422,10 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	end
 	if newcomer(owner) then
 		Notify.Send(thief, TheftLedger.Newcomer, "Stop")
+		return
+	end
+	if ItemRegistry.GetCarriedBy(thief) then
+		Notify.Send(thief, HANDS_FULL, "Stop")
 		return
 	end
 	local limit = TheftService.Limit(thief, owner)
@@ -457,6 +464,10 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 		return -- без удержания (подделанный Triggered) взлом не засчитывается
 	end
 	if not nearDoor(thief, plot) then
+		return
+	end
+	if ItemRegistry.GetCarriedBy(thief) then -- взял монстра за время удержания: отмычка цела
+		Notify.Send(thief, HANDS_FULL, "Stop")
 		return
 	end
 	local defense = DataService.Defense(thief)

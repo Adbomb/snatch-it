@@ -7,7 +7,9 @@
 --   Replace (uid, постамент) — замена атомарна, Rotate (uid) и Move (uid, постамент) — D104: в окне, а не подсказками;
 --   Sell (uid) и SellWorse — продажа хранимого, в любую фазу: в инвентаре его не украсть («Смысл игры», ч. 4);
 --   занятое своё место с монстром в руках — подсказка «Replace» (удержание): ноша в инвентарь, как через сундук, и
---   сразу обычная замена.
+--   сразу обычная замена;
+--   сам собой (TakeBack, D125 п. 1): ноша вышедшего — при выходе и при последней записи профиля (OnPlayerLeaving),
+--   брошенный и никем не поднятый — бросившему (таймер — BossLootService), без места в мире (CarryService.TakeBack).
 -- Выставлять, снимать, заменять и переставлять нельзя в подготовку, Судную ночь и 10 с доставки
 -- (MuseumService.ExhibitsUnlocked); поворот можно (D46).
 -- Порядок как в правке 1.1: все проверки → в одном блоке без yield запись профиля и переход в ItemRegistry; реестр
@@ -198,10 +200,9 @@ local function queueSync(player: Player)
 	end)
 end
 
--- Ноша uid (Carried, проверена) — в инвентарь: запись профиля, потом реестр; отказ реестра убирает запись. Без yield.
--- Одна часть у сундука и у «Replace» с рук. false — монстр остался в руках, причина — игроку.
-local function carriedToStorage(player: Player, uid: string, entry: ItemRegistry.Entry): boolean
-	local recorded = DataService.AddItem(player, uid, {
+-- Новая запись монстра в профиле — в инвентаре, со всем, что о нём помнит реестр.
+local function addRecord(player: Player, uid: string, entry: ItemRegistry.Entry): boolean
+	return DataService.AddItem(player, uid, {
 		id = entry.itemId,
 		mods = {},
 		place = "storage",
@@ -212,7 +213,12 @@ local function carriedToStorage(player: Player, uid: string, entry: ItemRegistry
 		rarity = entry.rarity, -- редкость особи (D100); пусто — редкость вида
 		zone = entry.zone, -- зона трассы, где поймано (D122: доход); пусто — родная зона вида
 	})
-	if not recorded then
+end
+
+-- Ноша uid (Carried, проверена) — в инвентарь: запись профиля, потом реестр; отказ реестра убирает запись. Без yield.
+-- Одна часть у сундука и у «Replace» с рук. false — монстр остался в руках, причина — игроку.
+local function carriedToStorage(player: Player, uid: string, entry: ItemRegistry.Entry): boolean
+	if not addRecord(player, uid, entry) then
 		Notify.Send(player, "Couldn't save the item — it stays in your hands", "Stop")
 		return false
 	end
@@ -227,6 +233,51 @@ local function carriedToStorage(player: Player, uid: string, entry: ItemRegistry
 	end
 	DataService.IncrementStat(player, "delivered")
 	return true
+end
+
+-- Монстр игрока — своя ноша (Carried) или брошенный им и никем не поднятый (OnMap) — сам в инвентарь, без yield: запись
+-- профиля, потом из реестра долой; отказ реестра убирает запись. stay — игрок остаётся в игре: монстр сразу и в реестре
+-- хранимым, окно и сообщение; без него (выход) запись встанет в реестр при следующем входе. false — монстр не его,
+-- учебный (D55) или профиль закрыт: всё как было.
+function InventoryService.TakeBack(player: Player, uid: string, stay: boolean): boolean
+	local entry = ItemRegistry.Get(uid)
+	local mine = entry
+		and (
+			(entry.state == "Carried" and entry.carrier == player)
+			or (entry.state == "OnMap" and entry.droppedBy == player)
+		)
+	local canStore = InventoryService.CanStore
+	if not entry or not mine or (canStore and canStore(player, uid)) or not addRecord(player, uid, entry) then
+		return false
+	end
+	if not ItemRegistry.Discard(uid, "сам вернулся в инвентарь") then
+		DataService.RemoveItem(player, uid)
+		return false
+	end
+	if stay then
+		ItemRegistry.Restore(uid, entry.itemId, player.UserId, "storage", nil, nil, entry.rarity, entry.zone)
+	end
+	CarryService.ReleaseToMuseum(player, uid) -- не в руках — ничего не делает
+	if entry.part then
+		entry.part:Destroy()
+	end
+	DataService.IncrementStat(player, "delivered")
+	if stay then
+		DataService.RequestSave(player)
+		InventoryService.Sync(player)
+		Notify.Send(player, Loc.Msg("Inventory.Back", Loc.Name(nameOf(entry.itemId))), "Go")
+	end
+	return true
+end
+
+-- Игрок уходит: своя ноша и брошенные им монстры — в профиль. Зовут и последняя запись профиля (DataService.OnClosing:
+-- при остановке сервера профиль закрывается раньше выхода), и PlayerSession.Leave — второй вызов ничего не находит.
+function InventoryService.OnPlayerLeaving(player: Player)
+	local uids = ItemRegistry.GetDroppedBy(player)
+	table.insert(uids, ItemRegistry.GetCarriedBy(player))
+	for _, uid in uids do
+		InventoryService.TakeBack(player, uid, false)
+	end
 end
 
 -- Сундук: несомый предмет в инвентарь (Carried → Stored). В любую фазу и при свободных постаментах (D46).
@@ -711,6 +762,10 @@ local function bindReplace(
 end
 
 function InventoryService.Init()
+	DataService.OnClosing = InventoryService.OnPlayerLeaving
+	CarryService.TakeBack = function(player: Player, uid: string): boolean
+		return InventoryService.TakeBack(player, uid, true)
+	end
 	-- Папка превью есть всегда (клиент ждёт её, даже если у игрока ещё нет предметов).
 	if not ReplicatedStorage:FindFirstChild(PREVIEW_FOLDER) then
 		local folder = Instance.new("Folder")
