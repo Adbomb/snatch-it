@@ -9,7 +9,8 @@
 -- «Display» (D125): у постамента — только с ношей, которая на нём стоит (Легендарного — нет), и под замком тоже: сервер
 -- скажет, куда деть монстра; у тумбы входа — от её края, у мест крыши 22–24 — стоя на крыше, оба — без замка.
 -- Чужая Стальная дверь (D126): есть отмычка её уровня или выше — «Hack», нет — «Break» и дольше; посреди удержания вид не
--- меняется (сервер помнит свой с его начала).
+-- меняется (сервер помнит свой с его начала). С полными руками и у музея, который грабить нельзя (знак RaidSign),
+-- подсказки нет: сервер отказал бы; начатое удержание не прячется (D127).
 -- Пушка (D101): «В пушку» / «Выйти» — только у своей.
 -- Зависит от тега MuseumPrompt, атрибутов, InventoryController, Loc, Shared/MuseumSpace, GameTime, NumberFormat, RoofSlots.
 
@@ -35,6 +36,7 @@ local holding: { [ProximityPrompt]: boolean } = {} -- «Украсть» или 
 
 local MuseumPromptController = {}
 
+local CLOSED = { Safe = true, Robbed = true, Empty = true } -- знаки RaidSign: грабить нельзя, дверь ломать незачем
 local STEAL_CHECK = 0.25 -- секунд между проверками «внутри музея» в Судную ночь и, пока несут монстра, — «Replace», тумбы и крыши
 
 -- Игрок там, откуда крадут с места slot: внутри музея участка plot или, у места крыши, на крыше (D52, D112).
@@ -94,12 +96,16 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 		return false -- место музея ещё закрыто (D48-C: откроется на уровне UnlockLevel)
 	end
 	if action == "Hack" then
-		-- Взлом Стальной двери: чужая дверь, Судная ночь.
+		-- Взлом Стальной двери: чужая дверь, Судная ночь, руки свободны, музей грабить можно.
 		local owned = ownedPlot(holder)
 		return owned ~= nil
 			and owned:GetAttribute("OwnerUserId") ~= player.UserId
 			and ReplicatedStorage:GetAttribute("Phase") == "DoomNight"
 			and player:GetAttribute("Knocked") ~= true
+			and (
+				holding[prompt]
+				or (player:GetAttribute("CarryingItemId") == nil and not CLOSED[owned:GetAttribute("RaidSign")])
+			)
 	end
 	if action == "Steal" then
 		-- Судная ночь (D46): чужой выставленный экспонат, руки свободны, вор не оглушён. Остальное решает сервер.
