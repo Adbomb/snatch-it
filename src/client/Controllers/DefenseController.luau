@@ -106,6 +106,9 @@ local function neighbors(): { { name: string, level: number } }
 		local owner = plot:GetAttribute("OwnerUserId") or 0 -- 0 — участок свободен
 		if owner ~= 0 and owner ~= player.UserId then
 			local name = tostring(plot:GetAttribute("OwnerName") or "")
+			if plot:GetAttribute("Neighbor") == true then
+				name = Loc.Tr(name) -- «Robo Museum» (D136) — не ник, переводится
+			end
 			table.insert(out, { name = name, level = plot:GetAttribute("MuseumLevel") or 1 })
 		end
 	end

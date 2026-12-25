@@ -1,13 +1,17 @@
 -- Владелец музея (D41): над входом в каждый занятый музей — круглое фото игрока (аватар-голова) в белом кольце и его
 -- ник, вместо прежней вывески «МУЗЕЙ <имя>». Подпись в мире (BillboardGui в стадах — с расстоянием уменьшается, как
 -- предмет мира), у точки OwnerTag пола участка; у свободного музея подписи нет. Данные — атрибуты участка
--- OwnerUserId и OwnerName (PlotService). Фото — rbxthumb (без запросов к серверу). Зависит от Config/UITokens.
+-- OwnerUserId, OwnerName и Neighbor (PlotService). Фото — rbxthumb (без запросов к серверу). У Робо-музея (D136) фото нет:
+-- белый значок музея на цветном круге, имя переводится. Зависит от Config/UITokens, Shared/Loc, Shared/StudUI, UI/HudIcons.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Loc = require(Shared:WaitForChild("Loc"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
+local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
+local HudIcons = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudIcons"))
 
 local player = Players.LocalPlayer
 local CFG = UITokens.OwnerTag
@@ -53,7 +57,7 @@ local function build(plot: Model, anchor: Attachment)
 	holder.Parent = gui
 	local outer = circle(holder, "Outline", UDim2.fromScale(1, 1), CFG.RingDark)
 	local ring = circle(outer, "Ring", UDim2.fromScale(1 - RING, 1 - RING), CFG.Ring)
-	local photo = circle(ring, "Back", UDim2.fromScale(1 - RING * 2, 1 - RING * 2), Color3.fromHex("CFE3F5"))
+	local photo = circle(ring, "Back", UDim2.fromScale(1 - RING * 2, 1 - RING * 2), CFG.PhotoBack)
 	local image = Instance.new("ImageLabel")
 	image.Name = "Image"
 	image.BackgroundTransparency = 1
@@ -63,6 +67,13 @@ local function build(plot: Model, anchor: Attachment)
 	local imageCorner = Instance.new("UICorner")
 	imageCorner.CornerRadius = UDim.new(0.5, 0)
 	imageCorner.Parent = image
+	-- значок Робо-музея вместо фото
+	local badge = UI.Glyph(photo, (HudIcons.Get("Museum")), {
+		Name = "Badge",
+		Size = UDim2.fromScale(CFG.Badge, CFG.Badge),
+		Thickness = CFG.BadgeStroke,
+		Drop = 0,
+	})
 
 	local name = Instance.new("TextLabel")
 	name.Name = "Nick" -- не «Name»: так называется свойство, gui.Name вернул бы строку
@@ -86,9 +97,19 @@ local function build(plot: Model, anchor: Attachment)
 			gui.Enabled = owned
 		end
 		if owned then
-			image.Image = ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(math.abs(userId))
-			name.AutoLocalize = false -- ник не переводится (D105)
-			name.Text = tostring(plot:GetAttribute("OwnerName") or "")
+			local robot = plot:GetAttribute("Neighbor") == true
+			local owner = tostring(plot:GetAttribute("OwnerName") or "")
+			badge.Visible = robot
+			photo.BackgroundColor3 = if robot then CFG.Robot else CFG.PhotoBack
+			-- только у настоящего игрока: по номеру робота пришло бы фото чужого человека
+			image.Image = if not robot and userId > 0
+				then ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(userId)
+				else ""
+			if robot then
+				Loc.Set(name, owner)
+			else
+				Loc.Raw(name, owner) -- ник не переводится (D105)
+			end
 		end
 	end
 	plot:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)

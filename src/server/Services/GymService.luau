@@ -20,6 +20,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -184,7 +185,7 @@ local function tickPlayer(player: Player)
 	local gain, plot = refresh(player)
 	if gain then
 		train(player)
-	elseif plot and plot.owner and plot.owner ~= player then
+	elseif plot and plot.owner and plot.owner ~= player and not NeighborRules.Is(plot.owner) then
 		hintGuest(player, plot.owner)
 	end
 end
@@ -235,6 +236,9 @@ local function upgrade(player: Player, plot: PlotService.Plot?)
 	end
 	if plot.owner ~= player then
 		local owner = plot.owner
+		if NeighborRules.Is(owner) then
+			return -- у Робо-музея таблички не видно (D136)
+		end
 		local text = if owner then Loc.Msg("Gym.NotYours", owner.DisplayName) else "This plot is free"
 		Notify.Send(player, text, "Stop")
 		return

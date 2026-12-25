@@ -243,6 +243,10 @@ UITokens.OwnerTag = {
 	Size = MuseumSet.OwnerTag, -- ширина и высота подписи, стадов (фото — в середине сверху, ник — снизу во всю ширину)
 	Ring = Color3.fromHex("FFFFFF"),
 	RingDark = Color3.fromHex("1E2433"),
+	PhotoBack = Color3.fromHex("CFE3F5"), -- круг под фото
+	Robot = Color3.fromHex("7C5CFF"), -- круг под значком Робо-музея (D136)
+	Badge = 0.66, -- значок — доля круга
+	BadgeStroke = 1.5, -- его обводка, px
 	MaxDistance = MuseumSet.See.OwnerTag,
 }
 

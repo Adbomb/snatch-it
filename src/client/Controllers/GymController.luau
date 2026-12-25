@@ -68,7 +68,8 @@ local function refresh(sign: Sign)
 	end
 	sign.line.TextColor3 = UITokens.Colors.TextOnColor
 	if sign.gui:GetAttribute("HiddenByThrow") ~= true then -- показ броска спрятал: вернётся — обновимся
-		sign.gui.Enabled = owner ~= nil and owner ~= 0 -- D104: у свободного участка таблички нет
+		-- D104: у свободного участка таблички нет; у Робо-музея — тоже (D136)
+		sign.gui.Enabled = owner ~= nil and owner ~= 0 and plot:GetAttribute("Neighbor") ~= true
 	end
 	if not owner or owner == 0 or level == 0 then
 		Loc.Set(sign.title, "")

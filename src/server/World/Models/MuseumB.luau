@@ -22,6 +22,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local MuseumBKit = require(ServerScriptService.Server.World.MuseumBKit)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local PenRules = require(ReplicatedStorage.Shared.PenRules)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
@@ -408,7 +409,7 @@ local function writePlinth(building: Instance, name: string)
 	local sign = building:FindFirstChild("PlinthSign")
 	local text = sign and sign:FindFirstChild("Owner", true)
 	if text and text:IsA("TextLabel") then
-		text.AutoLocalize = name == "" -- название переводится, ник — нет (D105)
+		text.AutoLocalize = name == "" or name == NeighborRules.Name -- название переводится, ник — нет (D105)
 		text.Text = if name == "" then TITLE else name
 	end
 end
@@ -443,7 +444,7 @@ function MuseumB.SetOwner(building: Instance, name: string)
 	local sign = building:FindFirstChild("Sign")
 	local owner = sign and sign:FindFirstChild("Owner", true)
 	if owner and owner:IsA("TextLabel") then
-		owner.AutoLocalize = false -- ник не переводится (D105)
+		owner.AutoLocalize = name == NeighborRules.Name -- ник не переводится (D105), «Robo Museum» — да (D136)
 		owner.Text = name
 	end
 	writePlinth(building, name)
