@@ -76,6 +76,10 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	GuideService.OnPlayerLoaded(player, options and options.veteran) -- мини-обучение нового цикла (D104)
 	if GuideRules.StepOf(data) == GuideRules.Done then -- новичку не до номера участка: на экране — шаг обучения (D119)
 		Notify.Send(player, Loc.Msg("Session.YourPlot", plot.index))
+		if PvpService.IsProtected(player) then -- гость Судной ночи (D127)
+			-- последним, после «Old defenses sold» (DefenseService): на телефоне видно только последнее уведомление
+			task.defer(Notify.Send, player, "You're protected tonight until you attack")
+		end
 	end
 	return true
 end

@@ -2673,6 +2673,121 @@ test(
 )
 
 test(
+	"D127 гостю при входе — строка о защите, последней, после «Old defenses sold»; днём, перезашедшему в ту же ночь и ученику — нет",
+	function(_A, _B, ctx)
+		local line = "You're protected tonight until you attack"
+		local raid = GameConfig.Raid
+		local back = raid.GuestReturn
+		-- вход: прошедший обучение (veteran) или новичок; userId — тот же игрок ещё раз
+		local function enter(name: string, veteran: boolean, userId: number?): any
+			local player = TestPlayer.new(name)
+			player.UserId = userId or player.UserId
+			ctx.track(player)
+			local ok = if veteran then join(player) else PlayerSession.Join(player, { mock = true })
+			check(ok, name .. " не вошёл")
+			task.wait() -- отложенные уведомления входа
+			return player
+		end
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		local ok, err = pcall(function()
+			local C = enter("Тест_дневной", true)
+			check(not C:WasNotified(line), "вошёл днём, а строка гостя пришла")
+			local userId = C.UserId
+			DefenseRules.Add(DataService.Defense(C).owned, "Trap", 2, 1) -- музей уровня 1: запас чужого продадут при входе
+			leave(C)
+
+			TimeService.SkipTo("DoomNight", 30)
+			local D = enter("Тест_гость", true)
+			local notices = D:Notices()
+			check(PvpService.IsProtected(D), "вошёл за 30 с до ночи, а не гость")
+			check(
+				notices[#notices] == line,
+				"гостю не сказано о защите: " .. table.concat(notices, "; ")
+			)
+			local guestId = D.UserId
+			leave(D)
+			raid.GuestReturn = 0 -- только что вышел: пусть будет «давно»
+			D = enter("Тест_гость_снова", true, guestId)
+			check(
+				not PvpService.IsProtected(D) and not D:WasNotified(line),
+				"перезашёл в ту же ночь, а строка гостя пришла"
+			)
+			leave(D)
+			C = enter("Тест_со_старой_защитой", true, userId)
+			notices = C:Notices()
+			check(PvpService.IsProtected(C), "вернулся к другой ночи, а не гость")
+			check(
+				C:WasNotified("Defense.OldSold") and notices[#notices] == line,
+				"строка гостя — не последняя: " .. table.concat(notices, "; ")
+			)
+			leave(C)
+			local S = enter("Тест_ученик", false)
+			check(PvpService.IsProtected(S), "новичок перед ночью — не гость")
+			check(not S:WasNotified(line), "ученику — строка гостя")
+			leave(S)
+		end)
+		raid.GuestReturn = back
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D127 удар по защищённому: рядом больше некого бить — строка, не чаще раза в 3 с каждому; есть другая цель или достать нельзя — без строки",
+	function(A, B, ctx)
+		local line = "This player is protected for now"
+		local C = TestPlayer.new("Тест_C")
+		ctx.track(C)
+		check(join(C), "C не вошёл")
+		doomNight()
+		PvpService.Handlers.Reset()
+		local point = street(A)
+		-- удар без перезарядки; сказали ли бьющему, что цель под защитой
+		local function struck(player: any): boolean
+			settle() -- ограничитель частоты
+			player:ClearSent()
+			PvpService.Handlers.Fighter(player).lastAttack = -math.huge
+			PvpService.Handlers.Attack(player)
+			return player:WasNotified(line)
+		end
+		PvpService.Protect(B)
+		C:MoveTo(point + V3(0, 0, 200))
+		face(A, B, point)
+		local fa, fb = PvpService.Handlers.Fighter(A), PvpService.Handlers.Fighter(B)
+		local first = os.clock()
+		check(struck(A), "защищённого ударили, а бьющему — ни слова")
+		check(fb.hp == fb.maxHp and PvpService.IsProtected(B), "защищённого ударили")
+		check(not struck(A), "вторая строка сразу за первой")
+
+		-- C ещё ничего не говорили: рядом есть кого бить — удар ему, строки нет
+		C:MoveTo(point + V3(0, 0, 3))
+		A:MoveTo(point + V3(2, 0, 0))
+		MoveGuard.Mark(A)
+		MoveGuard.Mark(C)
+		check(
+			not struck(C) and fa.hp < fa.maxHp,
+			"другая цель есть, а ударили не её или пришла строка"
+		)
+		-- защищённый за спиной или далеко — взмах в пустоту
+		A:MoveTo(point + V3(0, 0, 200))
+		C:MoveTo(point + V3(0, 0, -5))
+		check(not struck(C), "защищённый за спиной, а строка пришла")
+		C:MoveTo(point + V3(0, 0, 30))
+		check(not struck(C), "защищённый далеко, а строка пришла")
+		C:MoveTo(point + V3(0, 0, 3))
+		check(struck(C), "строка A отняла строку у C")
+
+		face(A, B, point)
+		C:MoveTo(point + V3(0, 0, 200))
+		task.wait(math.max(first + 3.5 - os.clock(), 0))
+		check(struck(A), "через 3 с строки снова нет")
+		PvpService.Unprotect(B)
+		check(not struck(A) and fb.hp < fb.maxHp, "защиты нет, а удар не прошёл")
+	end
+)
+
+test(
 	"D126 спас монстра: вора с добычей сбили — хозяину половина цены устройств этой ночи, раз за ночь; без устройств — только строка; бросил, вышел, ещё снимал — ничего",
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)

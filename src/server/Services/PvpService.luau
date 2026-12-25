@@ -7,7 +7,7 @@
 -- неуязвим, потом встаёт на месте с полным HP. Вор с добычей проиграл — добыча сразу у владельца (TheftService.OnDefeated).
 -- Защита (D126): встал — ещё ProtectSeconds его не бьют и устройства музеев не видят (Protect, IsProtected; без срока —
 -- для гостя, RaidService); попал ударом по игроку или роботу, начал кражу или взлом — защиты нет, взмах в пустоту её
--- не снимает.
+-- не снимает. Достал только защищённого — бьющему строка, почему удара нет (D127).
 -- Эффекты (замах, попадание, нокаут) — событие PvpEffect игрокам рядом, рисует клиент (PvpController).
 -- Правила — Shared/PvpRules (проверяются в Lune). Бой с боссами — отдельно (BattleService), общих формул нет.
 -- Зависит от MoveGuard (D52), DataService, CarryService, PlotService, RaidService, TheftService, TimeService,
@@ -36,6 +36,7 @@ local RaidService = require(Server.Services.RaidService)
 local TheftService = require(Server.Services.TheftService)
 local TimeService = require(Server.Services.TimeService)
 local Log = require(Server.Util.Log)
+local Notify = require(Server.Util.Notify)
 local RateLimiter = require(Server.Util.RateLimiter)
 local Validate = require(Server.Util.Validate)
 local MapLayout = require(Server.World.MapLayout)
@@ -46,6 +47,7 @@ local fighters: { [any]: PvpRules.Fighter } = {}
 -- Дополнительные цели удара (роботы-охранники, D37): provider(attacker) → { { position, onHit() } }.
 local targetProviders: { (any) -> { any } } = {}
 local protected: { [any]: number } = {} -- игрок под защитой → до какого os.clock (math.huge — без срока)
+local told: { [any]: number } = {} -- бьющий → os.clock строки «этот игрок под защитой»
 local knockHooks: { (any) -> () } = {}
 local limiter = RateLimiter.new(GameConfig.RateLimits.PvpAttack)
 local snareCount = 0 -- номер последнего капкана (атрибут SnareToken)
@@ -264,6 +266,14 @@ local function knockOut(target: any, from: Vector3, attacker: any?)
 	)
 end
 
+-- Бьющему: удара нет, потому что цель под защитой. Удерживает кнопку — строка не чаще раза в ProtectedNoteGap.
+local function tellProtected(player: any, now: number)
+	if now - (told[player] or -math.huge) >= cfg.ProtectedNoteGap then
+		told[player] = now
+		Notify.Send(player, "This player is protected for now", "Stop")
+	end
+end
+
 -- Запрос удара от клиента (без аргументов: цель выбирает сервер).
 local function tryAttack(player: any)
 	if not limiter:Allow(player) then
@@ -286,26 +296,34 @@ local function tryAttack(player: any)
 		return -- в капкане не бьют (D37)
 	end
 	f.lastAttack = now
-	local candidates = {}
+	local candidates, shielded = {}, {} -- shielded — кто под защитой (D126): кого достал бы удар, не будь её
 	for _, other in participants() do
 		if other ~= player then
 			local r, h = Validate.GetLiveRoot(other)
 			if r and h then
-				table.insert(candidates, {
+				local guarded = PvpService.IsProtected(other)
+				local candidate = {
 					id = other.UserId,
 					position = r.Position,
 					knocked = PvpRules.IsKnocked(fighter(other), now),
-					safe = inSafe(r.Position) or isStudent(other) or PvpService.IsProtected(other), -- D55, D126
+					safe = inSafe(r.Position) or isStudent(other) or guarded, -- D55, D126
 					alive = h.Health > 0,
-				})
+				}
+				table.insert(candidates, candidate)
+				if guarded then
+					local open = table.clone(candidate)
+					open.safe = inSafe(r.Position)
+					table.insert(shielded, open)
+				end
 			end
 		end
 	end
-	local targetId = PvpRules.PickTarget(root.Position, root.CFrame.LookVector, candidates, cfg.Range, cfg.FrontDot)
+	local look = root.CFrame.LookVector
+	local targetId = PvpRules.PickTarget(root.Position, look, candidates, cfg.Range, cfg.FrontDot)
 	local target = targetId and byUserId(targetId)
 	if not target then
 		-- робот-охранник ближе любого игрока? (вор может его сломать, D37)
-		local flatLook = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+		local flatLook = Vector3.new(look.X, 0, look.Z)
 		local best, bestDistance = nil, cfg.Range
 		for _, provider in targetProviders do
 			for _, extra in provider(player) do
@@ -323,6 +341,8 @@ local function tryAttack(player: any)
 		if best then
 			PvpService.Unprotect(player)
 			best.onHit()
+		elseif PvpRules.PickTarget(root.Position, look, shielded, cfg.Range, cfg.FrontDot) then
+			tellProtected(player, now)
 		end
 		return
 	end
@@ -431,12 +451,14 @@ function PvpService.Init()
 		end
 		if state.phase ~= "DoomNight" or (previous and previous.phase == "DoomNight") then
 			table.clear(protected) -- защита — только на эту ночь; ночь стала тихой — гостю она не нужна
+			table.clear(told)
 		end
 	end)
 	TheftService.OnBegan(PvpService.Unprotect)
 	Players.PlayerRemoving:Connect(function(player)
 		fighters[player] = nil
 		protected[player] = nil
+		told[player] = nil
 	end)
 	-- Новый персонаж (упал в пустоту и т. п.) — без нокаута и капкана: прыжок и скорость как обычно.
 	local function watch(player: Player)
