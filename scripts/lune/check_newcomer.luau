@@ -187,6 +187,18 @@ check(
 check(pick(new, { phase = "DoomNight" }) == "Hit", "Судная ночь без двери — бей воров")
 check(pick({ hint = 0, shown = { Hit = true } }, { phase = "DoomNight" }) == "—", "один раз")
 check(
+	pick(new, { phase = "DoomNight", safe = true }) == "—" and new.shown.Hit == nil,
+	"этой ночью его грабить нельзя — «бей воров» нет и показанной не считается (D127)"
+)
+check(
+	pick(new, { phase = "DoomNight", safe = false }) == "Hit",
+	"следующей ночью грабить можно — подсказка приходит"
+)
+check(
+	pick(new, { phase = "DoomNight", safe = true, door = true, victims = true }) == "Snatch",
+	"грабить нельзя, дверь стоит — «иди укради» остаётся"
+)
+check(
 	pick(new, { phase = "DoomNight", door = true }) == "—",
 	"дверь стоит, красть не у кого — ничего"
 )

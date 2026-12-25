@@ -3,7 +3,8 @@
 -- музея с записью data.newcomer:
 --   подготовка — «купи дверь» / «накопи» / «поставь у входа», потом «дверь закрыта»; секунды при монстре на постаменте
 --     и видимой подсказке идут в счёт защиты;
---   Судная ночь — «бей воров» или «иди укради»; ночь защиты записывается номером;
+--   Судная ночь — «бей воров» (только если грабить его этой ночью можно, D127) или «иди укради»; ночь защиты записывается
+--     номером;
 --   утро, после доставки, — одного унесли; уцелели — вместо строки деньги (RaidRewardService).
 -- Ученику — RaidHint { text, seconds?, door? } (door — пульс щита и кнопок окна «Защита») или nil. Кражу у защищённого
 -- запрещают TheftService и DefenseService (взлом двери). Числа — GameConfig.Newcomer.
@@ -169,6 +170,7 @@ local function serve(player: any, dt: number)
 		coins = data.coins,
 		price = door.price,
 		victims = state.phase == "DoomNight" and door.closed and victims(player, event),
+		safe = state.phase == "DoomNight" and RaidService.Block(player, event) ~= nil,
 	}, cfg.HintSeconds)
 	if kind and DOOR[kind] then
 		s.guiding = true

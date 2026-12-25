@@ -20,6 +20,7 @@ export type Moment = {
 	coins: number?,
 	price: number?, -- цена двери для этого музея
 	victims: boolean?, -- есть у кого украсть
+	safe: boolean?, -- этой ночью его грабить нельзя (RaidRules.Block): бить воров не зовём (D127)
 }
 
 -- Разовые подсказки (Record.shown); Morning — итог утром.
@@ -106,7 +107,7 @@ function NewcomerRules.Pick(r: Record, m: Moment, need: number): Hint?
 		if m.door then
 			return if m.victims and not r.shown.Snatch then "Snatch" else nil
 		end
-		return if r.shown.Hit then nil else "Hit"
+		return if r.shown.Hit or m.safe then nil else "Hit"
 	end
 	return nil
 end

@@ -8086,6 +8086,14 @@ test(
 				"у новичка начали красть"
 			)
 			check(B:WasNotified(refusal), "вору не сказали «это новичок»")
+			-- красть у него нельзя, дверь взломана: «бей воров» не пишем и показанной не считаем (D127)
+			RaidGuideService.Handlers.Session(A).free = 0
+			serve(0)
+			local night = hint()
+			check(
+				not (night and night.text == "Hit thieves near your monster!") and not data.newcomer.shown.Hit,
+				"защищённого новичка зовут бить воров"
+			)
 
 			RaidGuideService.Handlers.Session(A).free = 0
 			TimeService.SkipTo("DoomNight", -(cfg.NightDelay + 1))
