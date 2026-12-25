@@ -2556,6 +2556,94 @@ test(
 )
 
 test(
+	"D126 спас монстра: вора с добычей сбили — хозяину половина цены устройств этой ночи, раз за ночь; без устройств — только строка; бросил, вышел, ещё снимал — ничего",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		local data = DataService.GetData(A)
+		local plain = "You saved your monster!"
+		data.museumLevel = 5
+		TimeService.SkipTo("Preparation", -5)
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		for kind, spot in { Door = "Entrance", Robot = SPOT.Robot } :: { [string]: any } do
+			DefenseRules.Add(DataService.Defense(A).owned, kind, 5, 1)
+			settle()
+			DefenseService.Handlers.Action(A, "Install", kind, spot)
+			check(museum.installed[kind], kind .. " не встал: " .. table.concat(A:Notices(), "; "))
+		end
+		-- взломанная дверь и сломанный робот тоже в счёте
+		museum.hacked = true
+		museum.installed.Robot.broken = true
+
+		-- B уносит монстра (lifting — только начинает), потом stop; сколько монет получил хозяин
+		local function gained(when: string, stop: () -> (), lifting: boolean?): number
+			settle()
+			rested(B)
+			if lifting then
+				near(B, plotOf(A).showcases[1])
+				TheftService.Handlers.Begin(B, plotOf(A), 1)
+			else
+				steal(B, A, 1)
+			end
+			local entry = ItemRegistry.Get(uid)
+			check(entry.state == (if lifting then "Lifting" else "Stolen"), when .. ": кража не идёт")
+			A:ClearSent()
+			local before = data.coins
+			stop()
+			check(ItemRegistry.Get(uid).state == "Displayed", when .. ": монстр не вернулся")
+			return data.coins - before
+		end
+		local function knock()
+			PvpService.Handlers.Fighter(B)
+			PvpService.DamagePlayer(B, 1, B.Character.PrimaryPart.Position)
+			check(B:GetAttribute("Knocked") == true, "вор не в нокауте")
+			PvpService.Handlers.Recover(B)
+			PvpService.Unprotect(B)
+		end
+		local function silent(): boolean
+			return not A:WasNotified("Raid.Saved") and not A:WasNotified(plain)
+		end
+
+		doomNight()
+		PvpService.Handlers.Reset()
+		local dropped = gained("бросил", function()
+			CarryService.Drop(B)
+		end)
+		check(dropped == 0 and silent(), "вор бросил сам, а хозяину заплатили")
+		local left = gained("вышел", function()
+			TheftService.OnPlayerLeaving(B)
+		end)
+		check(left == 0 and silent(), "вор вышел, а хозяину заплатили")
+		check(
+			gained("снимал", knock, true) == 0 and silent(),
+			"вор ещё снимал, а хозяину заплатили"
+		)
+		-- дверь 5-го уровня — 100K, робот — 150K
+		check(gained("нёс", knock) == 125000, "не половина цены двери и робота")
+		check(
+			A:WasNotified(Loc.Msg("Raid.Saved", "125K")) and A:GetAttribute("Coins") == data.coins,
+			"нет строки с деньгами или монеты на экране не те"
+		)
+		check(
+			gained("второй раз", knock) == 0
+				and table.find(A:Notices(), plain)
+				and not A:WasNotified("Raid.Saved"),
+			"второй раз за ночь: " .. table.concat(A:Notices(), "; ")
+		)
+		-- другая ночь, устройств нет
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		settle()
+		doomNight()
+		PvpService.Handlers.Reset()
+		check(
+			gained("без устройств", knock) == 0
+				and table.find(A:Notices(), plain)
+				and not A:WasNotified("Raid.Saved"),
+			"без устройств: " .. table.concat(A:Notices(), "; ")
+		)
+	end
+)
+
+test(
 	"D126 ученик (шаги 1–4): его не бьют, он не бьёт, защита музея урона не наносит",
 	function(A, B)
 		doomNight()

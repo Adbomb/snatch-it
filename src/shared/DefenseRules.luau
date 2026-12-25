@@ -73,6 +73,15 @@ function DefenseRules.Price(cfg: any, kind: string, level: number): number?
 	return DefenseRules.HackPrice(cfg, level) * share
 end
 
+-- Цена устройств, стоявших этой ночью (D126 п. 9): installed = { вид → { level — уровень покупки } }; без цены — 0.
+function DefenseRules.NightPrice(cfg: any, installed: { [string]: any }): number
+	local total = 0
+	for kind, device in installed do
+		total += DefenseRules.Price(cfg, kind, device.level) or 0
+	end
+	return total
+end
+
 -- Виды для окна «Защита» в его порядке: без цены (капкан) вид не продаётся — в окне его нет.
 function DefenseRules.Sold(cfg: any): { string }
 	local list = {}

@@ -194,6 +194,12 @@ function DefenseService.Door(player: any): { closed: boolean, room: boolean, sto
 	}
 end
 
+-- Цена устройств, стоявших у игрока этой ночью (D126 п. 9); сломанный робот и взломанная дверь тоже в счёте.
+function DefenseService.NightPrice(player: any): number
+	local m = museums[player.UserId]
+	return if m then DefenseRules.NightPrice(cfg, m.installed) else 0
+end
+
 -- Состояние защиты владельцу (окно «Защита»).
 function DefenseService.Sync(player: any)
 	local defense = DataService.Defense(player)

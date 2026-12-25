@@ -82,6 +82,13 @@ function TheftService.OnBegan(callback: (any) -> ())
 	table.insert(beganHooks, callback)
 end
 
+-- callback(хозяин, номер ночи) — вора, который уже нёс его монстра, сбили (RaidRewardService, D126 п. 9).
+local savedHooks: { (any, number) -> () } = {}
+
+function TheftService.OnSaved(callback: (any, number) -> ())
+	table.insert(savedHooks, callback)
+end
+
 local function phase(): string?
 	return GameTime.TheftPhase(GameTime.Now())
 end
@@ -586,9 +593,17 @@ local function sweep()
 	end
 end
 
--- Вор проиграл в PvP (D37): добыча сразу возвращается владельцу.
+-- Вора сбили — игрок или защита музея (D37): добыча сразу возвращается владельцу; уже нёс — монстр спасён (OnSaved).
 function TheftService.OnDefeated(player: any)
-	fail(player, "You lost — the loot went back to its owner")
+	local theft = ledger:ByThief(player.UserId)
+	local carried = theft ~= nil and theft.stage == "Carrying"
+	if not fail(player, "You lost — the loot went back to its owner") or not theft or not carried then
+		return
+	end
+	local owner = ownerOf(theft.owner)
+	for _, hook in if owner then savedHooks else {} do
+		hook(owner, theft.event)
+	end
 end
 
 -- Хозяин вышел, а вор уже нёс монстра entry (D126 п. 9): монстр остаётся у хозяина, вору — доля цены продажи, и это его

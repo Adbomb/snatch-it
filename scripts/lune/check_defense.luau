@@ -45,6 +45,9 @@ do
 	check(DefenseRules.Price(cfg, "Laser", 2) == 750, "лазер ур. 2 — 15 % от 5K")
 	check(DefenseRules.Price(cfg, "Door", 3) == 4000, "дверь ур. 3 — 20 % от 20K")
 	check(DefenseRules.Price(cfg, "Robot", 10) == 18e6, "робот ур. 10 — 30 % от 60M")
+	local night = { Trap = { level = 1 }, Door = { level = 3 }, Snare = { level = 5 } }
+	check(DefenseRules.NightPrice(cfg, night) == 4100, "устройства ночи: ловушка 100 + дверь 4000, капкан — 0")
+	check(DefenseRules.NightPrice(cfg, {}) == 0, "устройств нет — 0")
 	check(
 		DefenseRules.Price(cfg, "Snare", 1) == nil,
 		"капкан без утверждённой цены не продаётся"
