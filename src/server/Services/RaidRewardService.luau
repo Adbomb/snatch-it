@@ -5,9 +5,9 @@
 --   утро, окно сдачи закрылось — доход экспонатов (без босса) за MorningSeconds: всем, кто застал конец Судной ночи и до
 --     этого мига не вышел, кроме гостей (RaidService). В тихую ночь фазы «Судная ночь» нет — нет и этих денег. Строка о
 --     них — на MorningNoteDelay секунд позже, если хозяин ещё в игре (D127).
--- Вору, чей хозяин вышел, платит TheftService. Числа — GameConfig.Raid.
+-- Вору, чей хозяин вышел, платит TheftService. Роботу (D136) не платят. Числа — GameConfig.Raid.
 -- Зависит от DataService, DefenseService, IncomeService, PlotService, RaidService, TheftService, TimeService, Util/Notify,
--- Shared/GameTime, Shared/Loc, Shared/NumberFormat, Config/GameConfig.
+-- Shared/GameTime, Shared/Loc, Shared/NeighborRules, Shared/NumberFormat, Config/GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local Loc = require(ReplicatedStorage.Shared.Loc)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
@@ -40,6 +41,9 @@ local function payOnce(owner: any, stat: string, event: number, amount: number):
 end
 
 local function saved(owner: any, event: number)
+	if NeighborRules.Is(owner) then
+		return
+	end
 	local amount = math.floor(DefenseService.NightPrice(owner) * cfg.SavedShare + 0.5)
 	local paid = payOnce(owner, "savedEvent", event, amount)
 	Notify.Send(
@@ -76,7 +80,8 @@ function RaidRewardService.Init()
 		end
 		for _, plot in PlotService.GetPlots() do
 			local owner = plot.owner
-			if owner and DataService.GetData(owner) and not RaidService.IsGuest(owner, previous.cycle) then
+			local real = owner and not NeighborRules.Is(owner)
+			if real and DataService.GetData(owner) and not RaidService.IsGuest(owner, previous.cycle) then
 				task.spawn(morning, owner, previous.cycle)
 			end
 		end

@@ -31,6 +31,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules) -- D55: стартовое существо
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -506,6 +507,9 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		parts[uid] = part
 		part.Parent = nil -- пока идёт передача, экспоната не видно
 	end
+	-- Робо-музей (D136): профиль робота живёт в памяти этого сервера, и журнал, который ждёт его сохранения, не решится
+	-- никогда. Поэтому передача — целиком в этом кадре, без журнала и подтверждения.
+	local robot = NeighborRules.Is(victim)
 	local id = HttpService:GenerateGUID(false)
 	local record = {
 		id = original.id,
@@ -519,13 +523,15 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		zone = original.zone,
 		hatchAt = original.hatchAt, -- украденный закрытым — вылупится в тот же срок у вора (D130)
 		ball = original.ball,
-		from = theft.owner,
+		from = if robot then nil else theft.owner,
 	}
 	-- Шаг 1: журнал до любых изменений профилей (ждёт DataStore).
-	local journaled = DataService.JournalUpdate(thief.UserId, function(list)
-		table.insert(list, { id = id, uid = uid, from = theft.owner, record = record, at = os.time() })
-		return list
-	end)
+	local journaled = robot
+		or DataService.JournalUpdate(thief.UserId, function(list)
+			table.insert(list, { id = id, uid = uid, from = theft.owner, record = record, at = os.time() })
+			return list
+		end)
+	local entryId = if journaled and not robot then id else nil -- запись журнала, которую убрать при отказе
 	local now = ItemRegistry.Get(uid)
 	if
 		not journaled
@@ -535,18 +541,22 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 		or now.state ~= "Stolen"
 		or now.carrier ~= thief
 	then
-		abortDelivery(thief, if journaled then id else nil, "Couldn't deliver the loot — it went back to its owner")
+		abortDelivery(thief, entryId, "Couldn't deliver the loot — it went back to its owner")
 		return
 	end
 	-- Шаг 2: в одном кадре без yield — профили и реестр.
 	if not DataService.TransferItem(victim, thief, uid, record, id) then
-		abortDelivery(thief, id, "Couldn't deliver the loot — it went back to its owner")
+		abortDelivery(thief, entryId, "Couldn't deliver the loot — it went back to its owner")
 		return
 	end
 	if not ItemRegistry.Transition(uid, "Stored", { owner = thief.UserId }) then
 		DataService.UndoTransfer(victim, thief, uid, original, id)
-		abortDelivery(thief, id, "Couldn't deliver the loot — it went back to its owner")
+		abortDelivery(thief, entryId, "Couldn't deliver the loot — it went back to its owner")
 		return
+	end
+	if robot then
+		DataService.ClearPending(thief, uid, id)
+		DataService.RequestSave(thief)
 	end
 	spendNight(thief, theft.event)
 	DataService.IncrementStat(thief, "thefts")
@@ -567,7 +577,9 @@ transferBody = function(thief: any, theft: TheftLedger.Theft, uid: string)
 	Notify.Send(thief, Loc.Msg("Theft.Snatched", Loc.Name(name)), "Go")
 	Notify.Send(victim, Loc.Msg("Theft.Robbed", Loc.Name(name)), "Stop")
 	Log.Debug("TheftService", ("%s украл %s у %s"):format(thief.Name, uid, victim.Name))
-	task.spawn(confirm, victim, thief, uid, id)
+	if not robot then
+		task.spawn(confirm, victim, thief, uid, id)
+	end
 end
 
 -- Время вышло: снятие — только в Судную ночь, донести — до конца 10 с доставки.
