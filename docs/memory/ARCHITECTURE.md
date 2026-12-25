@@ -934,9 +934,9 @@
   своей гантелью с бонусом музея, `Give` — начислить (профиль, атрибут, скорость; «+N» и `OnTrained` остались у гантели).
   Число считает `ThrowService.resolve` один раз, до `launch` (`Throw.Training`: Land 10, Perfect 20; обучение не пройдено — 0),
   несёт `flights[игрок].training` и `ThrowResult.training`, начисляет `land` — смерть и выход в полёте силы не дают. Показ —
-  `ThrowHud.Sum(…, gain)`: значок и «+N» под строкой метров, до «1 из N». Босс — `Throw.StageBoss` 1/500…1/200. Гости зон
+  `ThrowHud.Sum(…, gain)`: значок и «+N» под строкой метров, до «1 из N». Босс — `Throw.StageBoss` 1/250…1/100 (D134). Гости зон
   5–12 — `GameConfig.OwnMonsters.Guests`, `ThrowRules.Pool`: свои — тот же биом и ступень, остальные — прошлые зоны четвёрки
-  и гости. Проверки — `check_throw_rules`, темп — `sim_pace` (зона 12: 154 мин, сила: 218).
+  и гости. Проверки — `check_throw_rules`, темп — `sim_pace` (зона 12: 150 мин, сила: 215, первый босс: 114).
 - **D101 шаг 12 (уборка):** удалены `World/ThrowPose`, `World/GroundCrack`, обёртка `World/ThrowPath` (путь — прямо
   `Shared/FlightPath`, без `OnEdge`/`NearEdge`), `Throw.Show.Windup`, `Throw.Crack`, `Sounds.GroundCrack`,
   `Capture.Throw`, `LaunchDelay`, числа камеры замаха. `DevShotSound` — слои через «+» (выстрел + свист через 0.05 с).

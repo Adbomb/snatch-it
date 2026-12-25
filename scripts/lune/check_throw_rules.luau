@@ -468,10 +468,10 @@ check(
 print("· босс: шанс ступени и счётчик (D122)")
 do
 	local ok = true
-	for stage, n in { 500, 400, 300, 200 } do
+	for stage, n in { 250, 200, 150, 100 } do
 		ok = ok and ThrowRules.OneIn(ThrowRules.BossChance(stage)) == n
 	end
-	check(ok, "1 из 500 / 400 / 300 / 200 по ступеням (D132)")
+	check(ok, "1 из 250 / 200 / 150 / 100 по ступеням (D134)")
 	check(
 		ThrowRules.BossChance(nil) == ThrowRules.BossChance(1)
 			and ThrowRules.BossChance(NAN) == ThrowRules.BossChance(1),
@@ -479,14 +479,14 @@ do
 	)
 	local hit, meter = ThrowRules.BossStep(0.5, 0, 4)
 	check(hit and meter == 0, "выпал бросок — босс, счётчик 0")
-	local miss, next = ThrowRules.BossStep(0.5, 1 / 200, 4)
+	local miss, next = ThrowRules.BossStep(0.5, 1 / 100, 4)
 	check(
-		not miss and near(next, 0.505, 1e-12),
+		not miss and near(next, 0.51, 1e-12),
 		"не выпал — к счётчику прибавлен шанс зоны"
 	)
 	local bad, from = ThrowRules.BossStep(NAN, NAN, 1)
-	check(not bad and near(from, 0.002, 1e-12), "мусор: счётчик с нуля, бросок не выпал")
-	for stage, n in { 500, 400, 300, 200 } do
+	check(not bad and near(from, 0.004, 1e-12), "мусор: счётчик с нуля, бросок не выпал")
+	for stage, n in { 250, 200, 150, 100 } do
 		local m, count, got = 0, 0, false
 		repeat
 			count += 1
