@@ -241,14 +241,14 @@ UITokens.RaidSign = {
 	Pixels = Vector2.new(64, 14),
 	MaxDistance = MuseumSet.See.OwnerTag,
 	Stroke = 2.5, -- обводка слова, px: та же, что у ника над музеем
-	Brightness = 1.5, -- синева ночи (RaidSky) гасит цвета в мире
+	Brightness = 3, -- синева ночи (RaidSky) гасит цвета в мире: при 1.5 жёлтый DOOR почти серый (Studio 2026-12-25)
 	Check = 0.25, -- секунд: как часто смотреть, не внутри ли этого музея камера (оттуда знака нет)
 	Colors = {
 		Open = UITokens.Gradients.Go.top,
 		Door = UITokens.Gradients.Coin.top,
-		Safe = UITokens.Gradients.Disabled.top,
-		Robbed = UITokens.Gradients.Disabled.top,
-		Empty = UITokens.Gradients.Disabled.top,
+		Safe = UITokens.Gradients.Disabled.bottom,
+		Robbed = UITokens.Gradients.Disabled.bottom,
+		Empty = UITokens.Gradients.Disabled.bottom,
 	},
 }
 
