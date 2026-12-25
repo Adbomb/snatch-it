@@ -186,8 +186,7 @@
   `ThrowService.Random` (очередь: редкость, у Меги вторая, вид, босс), `.ForceWind`, `.Scale`; DevTools `ThrowWind <м> | off`.
 - **Магазин (D121):** продаются Турбо и Мега, набор ×3; цена — `CatchRules.Price(ThrowRules.ReachZone(сила), вид)`. Клиент шлёт вид и цену,
   которую видит; у сервера больше — «Price changed», монеты целы (`CatchRules.CheckBuy`, `ShopService`).
-  Запрет одинаковых этажей — `ItemRegistry.FindTwin` в `MuseumService` (из рук) и `InventoryService` (выставить,
-  заменить); продажа из инвентаря — действие `Sell`. Доход — `IncomeService.Of(вид, редкость, зона)` + `RoofOf` (босс на крыше).
+  Одинаковых монстров выставлять можно (запрет `FindTwin` убран); продажа из инвентаря — действие `Sell`. Доход — `IncomeService.Of(вид, редкость, зона)` + `RoofOf` (босс на крыше).
   Карта D75 (2026-11-28): трасса зон ниже безопасной зоны на `MapLayout.Drop` = 10 (`Heights.Track` / `Path`); у
   входа — стена обрыва со свесом травы (`buildCliffs`), спуски-клинья `Ramp` в боковых полосах, полоса броска
   `ThrowEdge` у края (`MapLayout.InThrowEdge` — проверка сервера; `ThrowSpot` — её середина); вода под коридором
@@ -1444,8 +1443,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   - тесты: `TestPlayer:WasNotified(строка | Loc.Msg)` — ищет и в английском тексте, и по ключу; Lune — по `msg.key`.
 - **Таблица:** `scripts/localization/build_game_csv.py` собирает `src/localization/Game.csv` из `strings_P2.csv`
   (`KEYS` — строка → ключ, `EXTRA` — ключи, которых не было в П2: строки в одинарных кавычках, `Time.DoomIn.*`,
-  `Caps`; названия зон «биом + ступень» — сами по `GameConfig.Biomes` и `StageNames`, новый биом попадёт в таблицу
-  сам); `default.project.json` → `LocalizationService.Game` (720 записей: 106 с ключом, 614 без).
+  `Caps`; имена 12 зон карты — `GameConfig.ZoneNames`; «биом + ступень» по `GameConfig.Biomes` и `StageNames` — только
+  у зон без своего имени); `default.project.json` → `LocalizationService.Game` (720 записей: 106 с ключом, 614 без).
 - **Проверка:** `scripts/localization/check_ru.py` (и правило в `check_project.py`) — русская строка игрока в `src`
   допустима, только если в `strings_P2.csv` она служебная (internal / check).
 - **П5 (2026-12-13):** `Loc.Set` на клиенте запоминает надписи с `Loc.Msg`, поставленные до загрузки переводчика

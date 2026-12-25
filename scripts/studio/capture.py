@@ -16,6 +16,10 @@ import numpy as np
 
 AUDIO = "audio=CABLE Output (VB-Audio Virtual Cable)"
 RATE = 48000
+BUFFERED = 0.02  # с: блок, которого не пришлось ждать, записан до начала видео
+# На сколько секунд картинка приходит позже звука при такой частоте записи: замер 2026-12-25, Studio в фоне, вспышка со
+# щелчком в один кадр (после поправки расхождение до 0.03 с). 60 к/с с активной Studio не мерили.
+LAG = {15: 0.30, 30: 0.15, 60: -0.10}
 
 
 def main():
@@ -25,8 +29,10 @@ def main():
     ap.add_argument("--fps", type=int, default=60)
     ap.add_argument("--output-idx", type=int, default=1)
     ap.add_argument("--grab", default="ddagrab")
+    ap.add_argument("--lag", type=float, help="сдвиг звука, с; без него — из таблицы LAG")
     ap.add_argument("--region", default="2560,0,1920,1080", help="для gdigrab: x,y,ширина,высота монитора")
     a = ap.parse_args()
+    lag = a.lag if a.lag is not None else LAG[min(LAG, key=lambda fps: abs(fps - a.fps))]
 
     if a.grab == "ddagrab":
         src = av.open(
@@ -57,22 +63,32 @@ def main():
 
     def audio_loop():
         res = av.AudioResampler(format="fltp", layout="stereo", rate=RATE)
-        n = 0
+        n, before = None, time.time()
         for frame in mic.decode(audio=0):
-            if time.time() > stop:
+            now = time.time()
+            if now > stop:
                 break
+            if n is None and now - before < BUFFERED:  # лежал в буфере с открытия устройства: время прихода ложное
+                before = now
+                continue
             for r in res.resample(frame):
+                if n is None:  # блок приходит, когда уже записан: его начало — на длину блока раньше
+                    n = round((now - t0 + lag) * RATE) - r.samples
+                start = n
+                n += r.samples
+                if start < 0:  # записано до начала видео
+                    continue
                 arr = r.to_ndarray()
                 audio_peaks.append(float(np.abs(arr).max()) if arr.size else 0.0)
-                r.pts, r.time_base = n, Fraction(1, RATE)
-                n += r.samples
+                r.pts, r.time_base = start, Fraction(1, RATE)
                 with lock:
                     for p in aus.encode(r):
                         out.mux(p)
 
+    t0 = time.time()  # общее начало картинки и звука — до запуска потока звука
     th = threading.Thread(target=audio_loop, daemon=True)
     th.start()
-    frames, changed, last, t0, pts = 0, 0, None, time.time(), -1
+    frames, changed, last, pts = 0, 0, None, -1
     for frame in src.decode(video=0):
         if time.time() > stop:
             break
