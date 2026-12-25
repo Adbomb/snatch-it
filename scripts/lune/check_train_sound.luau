@@ -1,8 +1,8 @@
 --!nocheck
 -- Проверка звука гантели без Roblox Studio (docs/LOGIC_PLAN.md ч. 7; Shared/TrainSound, GameConfig.Sounds.Training):
 -- подход — ровно один на такт и только во время тренировки, при любых кадрах и шаге серверного времени назад; без
--- повтора подряд, тон в пределах ± Pitch, громкость ≤ 0.25: 8 подходов полная, к 30-му — треть, 5 с вне поля — снова
--- полная; наборы — номера из плана. Запуск: lune run scripts/lune/check_train_sound.luau.
+-- повтора подряд, тон в пределах ± Pitch своего набора, громкость ≤ 0.25: 8 подходов полная, к 30-му — треть, 5 с вне
+-- поля — снова полная; наборы — номера из плана. Запуск: lune run scripts/lune/check_train_sound.luau.
 
 local process = require("@lune/process")
 
@@ -32,9 +32,9 @@ end
 
 print("Наборы")
 local PLAN = {
-	A = { 9126266458, 9126266882, 9126265362, 9126266369 },
-	B = { 9120917438, 9120917609, 9120917604, 9120917605 },
-	C = { 9119976006, 9119976691, 9119976843 },
+	Iron = { 9126266458, 9126266882, 9126265362, 9126266369 },
+	SoftWood = { 9120917438, 9120917609, 9120917604, 9120917605 },
+	Mallet = { 9119976006, 9119976691, 9119976843 },
 }
 for name, ids in PLAN do
 	local set = Sounds.Training.Sets[name]
@@ -44,7 +44,7 @@ for name, ids in PLAN do
 	end
 	check(same, ("набор %s — номера из плана (%d)"):format(name, #ids))
 end
-check(Sounds.Training.Set == "A", "в игре — набор A")
+check(Sounds.Training.Set == "Iron", "в игре — набор Iron")
 check(Sounds.Training.Pop == nil, "прежнего звука подхода нет")
 check(FULL <= 0.25, "громкость подхода не выше 0.25")
 
@@ -104,19 +104,20 @@ check(
 
 print("Какой звук")
 -- Подходы подряд: номера звуков, громкости и скорости.
-local function reps(state, first: number, count: number, sounds: number): { any }
+local function reps(state, first: number, count: number, sounds: number, pitch: number?): { any }
 	local out = {}
 	for beat = first, first + count - 1 do
 		TrainSound.Step(state, (beat - 0.01) * PERIOD, PERIOD, true)
 		if TrainSound.Step(state, (beat + 0.01) * PERIOD, PERIOD, true) then
-			local index, share, speed = TrainSound.Pick(state, sounds, math.random)
+			local index, share, speed = TrainSound.Pick(state, sounds, math.random, pitch or 0)
 			table.insert(out, { index = index, volume = FULL * share, speed = speed })
 		end
 	end
 	return out
 end
 for name, ids in PLAN do
-	local list = reps(TrainSound.New(), 10, 3000, #ids)
+	local pitch = Rules.Pitch[name]
+	local list = reps(TrainSound.New(), 10, 3000, #ids, pitch)
 	local repeats, used, low, high = 0, {}, math.huge, -math.huge
 	local inside = #list == 3000
 	for i, rep in list do
@@ -135,19 +136,25 @@ for name, ids in PLAN do
 	)
 	check(even, ("набор %s: все звуки играют примерно поровну"):format(name))
 	check(
-		low >= 1 - Rules.Pitch and high <= 1 + Rules.Pitch and high - low > Rules.Pitch,
+		low >= 1 - pitch and high <= 1 + pitch and high - low > pitch,
 		("набор %s: тон %.3f–%.3f"):format(name, low, high)
 	)
 end
-check(near(Rules.Pitch, 0.04), "тон ±4 %")
+check(
+	near(Rules.Pitch.Iron, 0.04) and near(Rules.Pitch.SoftWood, 0.01) and near(Rules.Pitch.Mallet, 0.01),
+	"тон: чугун ±4 %, дерево ±1 %"
+)
 local state = TrainSound.New()
 reps(state, 10, 20, 4)
-check(TrainSound.Pick(state, 1, math.random) == 1, "набор из одного звука — он и играет")
+check(
+	TrainSound.Pick(state, 1, math.random, 0) == 1,
+	"набор из одного звука — он и играет"
+)
 state.last = 4
 local fine = true
 for _ = 1, 200 do
 	state.last = 4
-	local index = TrainSound.Pick(state, 3, math.random)
+	local index = TrainSound.Pick(state, 3, math.random, 0)
 	fine = fine and index >= 1 and index <= 3
 end
 check(fine, "набор сменили на короткий — номер в его пределах")
@@ -172,7 +179,7 @@ local function rest(seconds: number): number
 	reps(s, 10, 30, 4) -- последний кадр тренировки — 39.01 такта
 	run(s, 39.01 * PERIOD + 0.01, 39.01 * PERIOD + seconds, false, FPS["60 к/с"])
 	TrainSound.Step(s, 39.01 * PERIOD + seconds, PERIOD, true)
-	local _, share = TrainSound.Pick(s, 4, math.random)
+	local _, share = TrainSound.Pick(s, 4, math.random, 0)
 	return FULL * share
 end
 check(near(rest(4.9), FULL / 3), "4.9 с вне поля — всё ещё треть")

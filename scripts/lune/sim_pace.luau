@@ -76,6 +76,8 @@ local function run(): any
 				then math.random()
 				else math.max(0, 1 - math.abs(gauss()) * SPREAD)
 			local wind = ThrowRules.WindMetres(math.random(), math.random())
+			local plain = #shown == 0 -- шаги обучения 1–3: ветер только попутный, ни Легендарных, ни босса
+			wind = if plain then math.abs(wind) else wind
 			local shot = ThrowRules.Shot(strength, position, kind, wind)
 			local zone, depth, extra = ThrowRules.Landing(shot.total)
 			for z = 1, zone do
@@ -83,7 +85,6 @@ local function run(): any
 			end
 			local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
 			local luck = ThrowRules.Luck(depth, stage, extra)
-			local plain = #shown == 0
 			local rarity = ThrowRules.RollCreature(biome, luck, stage, math.random(), plain)
 			if ThrowRules.Rolls(kind) == 2 then
 				rarity = ThrowRules.Better(rarity, ThrowRules.RollCreature(biome, luck, stage, math.random(), plain))

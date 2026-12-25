@@ -4,8 +4,9 @@
 -- кнопка «ВКЛ» зелёная / «ВЫКЛ» серая). Окно только показывает и просит: нажатие шлёт серверу желаемое значение
 -- (Remotes SettingsAction: ключ, true | false), сервер пишет профиль и отвечает атрибутами игрока Music, Sounds,
 -- LessFlashes, LessShake (Services/SettingsService); Music включает и выключает музыку (MusicController.SetEnabled),
--- Sounds — все эффекты (Util/SoundBus.SetEnabled). По атрибутам — при входе и при каждом изменении — сцена поимки сразу
--- получает настройки (World/CaptureGrade.SetComfort: вспышки → импульс яркости, тряска × CaptureVfx.Comfort.ShakeScale).
+-- Sounds — все эффекты, шаги и прыжок своего персонажа (Util/SoundBus). По атрибутам — при входе и при каждом
+-- изменении — сцена поимки сразу получает настройки (World/CaptureGrade.SetComfort: вспышки → импульс яркости,
+-- тряска × CaptureVfx.Comfort.ShakeScale).
 -- Пока ответ не пришёл (не дольше UITokens.Settings.Wait), кнопка приглушена и повторно не шлёт.
 -- Во время поимки (атрибут Catching) и броска (ThrowState от сервера) окно закрывается: сцена идёт без меню.
 -- Адаптивно, как «Улучшение музея»: ширина — по экрану, на телефоне масштаб не меньше PhoneScale, кнопка на касании
@@ -270,6 +271,7 @@ end
 
 function SettingsController.Init()
 	MenuHud.Add("Settings", "Settings", "gray", 5, toggle, { icon = "Settings" })
+	SoundBus.OwnSteps(player)
 	apply()
 	for _, row in ROWS do
 		player:GetAttributeChangedSignal(row.key):Connect(function()

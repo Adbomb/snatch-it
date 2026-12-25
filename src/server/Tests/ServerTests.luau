@@ -2850,7 +2850,7 @@ test(
 )
 
 test(
-	"D51: в нокауте сила идёт, гантели нет; у края поля — запас на выход; R6; такт по серверному времени",
+	"D51: в нокауте сила идёт, гантели нет; у края поля — запас на выход, сила идёт вместе с гантелью (D125); R6; такт по серверному времени",
 	function(A)
 		local plotA = plotOf(A)
 		giveHand(A)
@@ -2874,13 +2874,17 @@ test(
 		check(trains(A), "у края поля гантель мигает")
 		local edge = data.strength
 		GymService.Handlers.TickPlayer(A)
-		check(data.strength == edge, "за краем поля сила идёт")
+		check(data.strength > edge, "у края гантель стучит, а сила не идёт")
+		local beyond = data.strength
 		A:MoveTo((field * CFrame.new(half + margin + 0.5, 3, 0)).Position)
-		GymService.Handlers.Refresh(A)
-		check(idle(A), "за запасом края тренировка не прекратилась")
+		GymService.Handlers.TickPlayer(A)
+		check(
+			idle(A) and data.strength == beyond,
+			"за запасом края тренировка не прекратилась"
+		)
 		A:MoveTo((field * CFrame.new(half + margin / 2, 3, 0)).Position)
-		GymService.Handlers.Refresh(A)
-		check(idle(A), "за краем поля тренировка началась")
+		GymService.Handlers.TickPlayer(A)
+		check(idle(A) and data.strength == beyond, "за краем поля тренировка началась")
 		-- R6: гантель — к низу правой руки (Right Arm)
 		local r6 = Instance.new("Model")
 		local arm = Instance.new("Part")
@@ -4728,10 +4732,11 @@ local function throwRolls(...: number)
 	end
 end
 
--- Бросок Ловибумом вида kind: perfect — идеальное нажатие (иначе низ шкалы), wind — ветер, м; возвращает событие результата.
-local function throwOnce(player: any, kind: string, perfect: boolean, wind: number?): any
+-- Бросок Ловибумом вида kind: perfect — идеальное нажатие (иначе низ шкалы), wind — ветер, м (false — случайный, как в
+-- игре); возвращает событие результата.
+local function throwOnce(player: any, kind: string, perfect: boolean, wind: (number | boolean)?): any
 	ThrowService.Scale = { period = 2, phase = if perfect then 0.5 else 0 }
-	ThrowService.ForceWind = wind or 0
+	ThrowService.ForceWind = if wind == false then nil else (wind or 0) :: number
 	player:ClearSent()
 	onPad(player)
 	check(
@@ -4845,7 +4850,10 @@ test(
 				math.abs(result.chance - ThrowRules.Chance(1, result.luck, "Boom", "Common", 1)) < 1e-9,
 				"«1 из N» не по редкости особи"
 			)
-			check(result.record == true and A:GetAttribute("ThrowRecord") == result.distance, "рекорд")
+			check(
+				result.record == false and A:GetAttribute("ThrowRecord") == result.distance,
+				"первый бросок: рекорд записан, «NEW RECORD!» нет (D125)"
+			)
 			check(DataService.Throw(A).record == result.distance, "рекорд не в профиле")
 			local uid = ItemRegistry.GetCarriedBy(A)
 			local entry = uid and ItemRegistry.Get(uid)
@@ -4990,7 +4998,7 @@ test(
 )
 
 test(
-	"D121 дальность: сила + нажатие + ветер + Турбо, слагаемые сходятся; не меньше 10 м; дальше конца карты — зона 12, лишнее в удачу; место покоя — в зоне итога",
+	"D121 дальность: сила + нажатие + ветер + Турбо, слагаемые сходятся; не меньше 10 м; новичку нажатие мягче (D125); дальше конца карты — зона 12, лишнее в удачу; место покоя — в зоне итога; «NEW RECORD!» — не с первого броска",
 	function(A)
 		ensureDay()
 		local ok, err = pcall(function()
@@ -5003,8 +5011,17 @@ test(
 				ThrowService.SellCarried(A) -- руки свободны для следующего броска
 				data.strength = strength
 				throwRolls(0.1, 0, 0.9)
+				local best = DataService.Throw(A).record
 				local result = throwOnce(A, kind, perfect, wind)
 				local shot = result.shot
+				check(
+					result.record == (best > 0 and result.distance > best),
+					("%s: «NEW RECORD!» — %s при рекорде %s"):format(
+						label,
+						tostring(result.record),
+						tostring(best)
+					)
+				)
 				check(
 					shot.power == math.floor(ThrowRules.PowerMetres(strength) + 0.5)
 						and shot.turbo == Throw.Kinds[kind].Metres
@@ -5053,6 +5070,14 @@ test(
 					== calm + Throw.Kinds.Turbo.Metres - 85,
 				"Турбо или встречный ветер посчитаны неверно"
 			)
+			-- новичок: слабое нажатие метры не отнимает; с 200 м силы (порог зоны 3) — прежние точки
+			local weak = shoot("новичок, низ шкалы", "Boom", 0, false, 0)
+			check(
+				weak.shot.press >= 10 and weak.shot.press < 20 and not weak.shot.least,
+				"новичок: низ шкалы — " .. tostring(weak.shot.press)
+			)
+			local strong = shoot("сила 200 м, низ шкалы", "Boom", POWER[3], false, 0)
+			check(strong.shot.press < -100, "сила 200 м: низ шкалы — " .. tostring(strong.shot.press))
 			-- меньше минимума не бывает
 			local least = shoot("низ шкалы против ветра", "Boom", 0, false, -2 * D.Wind)
 			check(least.distance == D.Min and least.shot.least == true and least.zone == 1, "не минимум")
@@ -5389,6 +5414,51 @@ test(
 				free.rarity == "Legendary" and free.boss == 1,
 				"на шаге 4 всё ещё без Легендарных и босса"
 			)
+		end)
+		GuideService.Set(S, 0)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D125 ветер новичка: на шагах обучения 1–3 только попутный, с шага 4 — и встречный; подмена ветра — как задана",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideService = require(Server.Services.GuideService)
+		local S = TestPlayer.new("Тест_ученик_ветер")
+		S.UserId = A.UserId + 7650
+		ctx.track(S)
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local ok, err = pcall(function()
+			-- шаг ставится уже в пушке: посадка сама ведёт с шага 1 на шаг 2
+			local function windAt(step: number, wind: number | boolean): number
+				onPad(S)
+				GuideService.Set(S, step)
+				throwRolls(0.1, 0, 0.9)
+				local result = throwOnce(S, "Boom", true, wind)
+				ThrowService.Shown(S)
+				GuideService.Set(S, 0) -- учебного монстра продать нельзя (D125): руки освобождаем вне обучения
+				ThrowService.SellCarried(S)
+				return result.shot.wind
+			end
+			for step = 1, 3 do
+				for _ = 1, 5 do
+					local wind = windAt(step, false)
+					check(wind >= 0, ("шаг %d: встречный ветер %d м"):format(step, wind))
+				end
+				check(windAt(step, -30) == -30, ("шаг %d: подмена ветра изменена"):format(step))
+			end
+			local against = false
+			for _ = 1, 40 do
+				against = windAt(4, false) < 0
+				if against then
+					break
+				end
+			end
+			check(against, "с шага 4 встречного ветра нет")
 		end)
 		GuideService.Set(S, 0)
 		throwCleanup()

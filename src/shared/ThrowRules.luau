@@ -1,8 +1,9 @@
 -- Правила «броска вдаль» (D75; D121 «куда упал, там и ловишь»; D122 — доход зон), чистые функции для сервера, клиента и
 -- проверок. Случайные числа и время даёт вызывающий (сервер): здесь только расчёт.
 --   трасса    — Mark (начало зоны, м), Landing (зона, глубина и лишние метры), Biome и StageOf (биом и ступень I–IV);
---   дальность — PowerMetres (метры силы), PressMetres (метры за нажатие), WindMetres (ветер), Shot (всё вместе, целые
---               метры: сила + нажатие + вид + ветер), ReachZone (зона, куда достаёт сила, — по ней цена Ловибумов);
+--   дальность — PowerMetres (метры силы), PressMetres (метры за нажатие, новичку — мягче), WindMetres (ветер), Shot
+--               (всё вместе, целые метры: сила + нажатие + вид + ветер), ReachZone (зона, куда достаёт сила, — по ней
+--               цена Ловибумов);
 --   шкала     — ScalePosition (где маркер в момент t), Quality (качество нажатия 0…1 — звук и надпись PERFECT),
 --               PressTime (момент нажатия с учётом задержки и защитой от подделки);
 --   розыгрыш  — Luck (удача по глубине, ступени и лишним метрам), CreatureWeights / RollCreature / Better (редкость
@@ -180,14 +181,8 @@ local function kindOf(kind: any): { Metres: number, Rolls: number }
 	return if type(kind) == "string" and Throw.Kinds[kind] then Throw.Kinds[kind] else Throw.Kinds.Boom
 end
 
--- Метры за НАЖАТИЕ по месту маркера на шкале 0…1 (D121): между точками Distance.Press — прямая, в зоне PERFECT —
--- Distance.Perfect. Мусор — низ шкалы.
-function ThrowRules.PressMetres(position: number): number
-	local p = if number(position) then math.clamp(position, 0, 1) else 0
-	local points = Throw.Distance.Press
-	if p >= points[#points][1] - 1e-9 then -- граница зоны входит в неё (погрешность дробных чисел)
-		return Throw.Distance.Perfect
-	end
+-- Метры в месте p шкалы по точкам points: между ними — прямая.
+local function along(points: { { number } }, p: number): number
 	for i = #points - 1, 1, -1 do
 		local a, b = points[i], points[i + 1]
 		if p >= a[1] then
@@ -195,6 +190,20 @@ function ThrowRules.PressMetres(position: number): number
 		end
 	end
 	return points[1][2]
+end
+
+-- Метры за НАЖАТИЕ по месту маркера на шкале 0…1 (D121): по точкам Distance.Press, в зоне PERFECT — Distance.Perfect.
+-- power — метры силы: меньше Distance.Novice.Till — мягче, при 0 — точки новичка (D125 п. 2). Мусор вместо места — низ
+-- шкалы, вместо силы — новичок.
+function ThrowRules.PressMetres(position: number, power: number): number
+	local p = if number(position) then math.clamp(position, 0, 1) else 0
+	local D = Throw.Distance
+	if p >= D.Press[#D.Press][1] - 1e-9 then -- граница зоны входит в неё (погрешность дробных чисел)
+		return D.Perfect
+	end
+	local novice = along(D.Novice.Press, p)
+	local k = if number(power) then math.clamp(power / D.Novice.Till, 0, 1) else 0
+	return novice + (along(D.Press, p) - novice) * k
 end
 
 -- ВЕТЕР, м, по двум независимым случайным числам 0…1 сервера: каждое — −Wind…+Wind, вместе — до ±2 × Wind.
@@ -220,7 +229,8 @@ function ThrowRules.Shot(strength: number, position: number, kind: string, wind:
 	local function whole(x: number): number
 		return math.floor(x + 0.5)
 	end
-	local power, press = whole(ThrowRules.PowerMetres(strength)), whole(ThrowRules.PressMetres(position))
+	local metres = ThrowRules.PowerMetres(strength)
+	local power, press = whole(metres), whole(ThrowRules.PressMetres(position, metres))
 	local turbo, gust = kindOf(kind).Metres, whole(if number(wind) then wind else 0)
 	local sum = power + press + turbo + gust
 	return {

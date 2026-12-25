@@ -1,18 +1,20 @@
 -- Интерфейс броска вдаль (D75) — строго по записи референса владельца (2026-11-28), размеры сняты с кадра 960 × 540
 -- и пересчитываются по высоте экрана (UITokens.Throw, единица — пиксель кадра 540): шкала по центру экрана (капсула
--- зелёный верх → красный низ, пять делений, белый бегунок, справа — метры за нажатие «+50 m» (D121), «Нажмите, чтобы
--- бросить!» под ней; после нажатия — «Идеально!»), чёрные поля кино, затемнение и вспышка; в полёте — светлая плашка:
+-- зелёный верх → красный низ, пять делений, белый бегунок, справа — куда долетит без ветра «~178 m», под ней —
+-- «Нажмите, чтобы бросить!», после нажатия — «Идеально!», и заряженный вид «Boom», «Turbo 2» (D125)), чёрные поля
+-- кино, затемнение и вспышка; в полёте — светлая плашка:
 -- бегущие метры, под ними ветер и удача, и тёмная полоса с названием зоны, над которой летим; с удара — строка итога
 -- «Power 430 + Shot 45 − Wind 25 = 450 m» и «NEW RECORD!» (Sum); на раскрытии — «1 из N» сверху, имя по буквам снизу;
 -- на карточке — «Удача!» с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
 -- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Панель у пушки — UI/ThrowPanel.
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
--- Тексты со вставками — Loc (D105). Зависит от Loc, StudUI (лучи), Config/UITokens, UI/HudLayout.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, CatchRules, StudUI (лучи), Config/UITokens, UI/HudLayout.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
@@ -38,6 +40,7 @@ local tube: Frame
 local marker: Frame
 local value: TextLabel
 local caption: TextLabel
+local kindLabel: TextLabel
 local perfect: TextLabel
 local flight: Frame
 local plate: Frame
@@ -129,13 +132,16 @@ local function signed(n: number): string
 end
 
 -- Строка итога из слагаемых сервера (ThrowRules.Shot, целые метры): «Power 430 + Shot 45 − Wind 25 = 450 m»; у Турбо —
--- «+ Turbo 50»; сработал минимум (слагаемые не сходятся с итогом) — только «10 m».
-function ThrowHud.SumText(shot: any): string
+-- «+ Turbo 50»; сработал минимум (слагаемые не сходятся с итогом) — только «10 m». Платный вид без своих метров — в
+-- начале: «Mega: Power 430 + …».
+function ThrowHud.SumText(shot: any, kind: string): string
 	local total = Loc.Text(Loc.Msg("Throw.Metres", shot.total))
+	local named = not CatchRules.IsFree(kind) and shot.turbo == 0
+	local head = if named then Loc.Tr(CatchRules.Config.Names[kind]) .. ": " else ""
 	if shot.least then
-		return total
+		return head .. total
 	end
-	local out = Loc.Text(Loc.Msg("Throw.SumPower", shot.power))
+	local out = head .. Loc.Text(Loc.Msg("Throw.SumPower", shot.power))
 	local function add(key: string, n: number)
 		out ..= (if n < 0 then " − " else " + ") .. Loc.Text(Loc.Msg(key, math.abs(n)))
 	end
@@ -329,6 +335,7 @@ function ThrowHud.Init(parent: Instance)
 	value = text(marker, "Value", S.Value)
 	value.AnchorPoint = Vector2.new(0, 0.5)
 	caption = text(aim, "Caption", S.Caption)
+	kindLabel = text(aim, "Kind", S.Kind)
 	perfect = text(aim, "Perfect", S.Perfect)
 	perfect.Visible = false
 	table.insert(layouts, function()
@@ -341,6 +348,7 @@ function ThrowHud.Init(parent: Instance)
 		value.Position = UDim2.new(1, px(S.ValueGap), 0.5, 0)
 		caption.Position = UDim2.new(S.At.X, 0, S.At.Y, px(S.Size.Y / 2 + S.CaptionGap))
 		perfect.Position = caption.Position
+		kindLabel.Position = UDim2.new(S.At.X, 0, S.At.Y, px(S.Size.Y / 2 + S.KindGap))
 	end)
 
 	-- полёт: светлая плашка — метры, под ними ветер и удача; тёмная полоса с названием зоны
@@ -669,8 +677,9 @@ function ThrowHud.Bars(amount: number)
 end
 
 -- Шкала появилась: нажатие в любом месте экрана — handler.
-function ThrowHud.ShowAim()
+function ThrowHud.ShowAim(kind: string)
 	onTap = nil
+	Loc.Raw(kindLabel, kind)
 	perfect.Visible = false
 	caption.Visible = true
 	aim.Visible = true
@@ -686,10 +695,10 @@ local function put(label: TextLabel, key: string, arg: string)
 	end
 end
 
--- Бегунок: position 0 (низ) … 1 (верх), рядом — метры за нажатие в этом месте, целые со знаком.
-function ThrowHud.SetMarker(position: number, press: number)
+-- Бегунок: position 0 (низ) … 1 (верх), рядом — куда долетит без ветра, если нажать сейчас: «~178 m».
+function ThrowHud.SetMarker(position: number, total: number)
 	marker.Position = UDim2.fromScale(0.5, 1 - math.clamp(position, 0, 1))
-	put(value, "Throw.Metres", signed(press))
+	put(value, "Throw.Metres", "~" .. total)
 end
 
 -- Нажал: число у бегунка всплывает (владелец 2026-11-28: одна надпись — две наезжали друг на друга и на шкалу);

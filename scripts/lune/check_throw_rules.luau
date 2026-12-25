@@ -125,7 +125,9 @@ end
 
 print("· нажатие, ветер, строка итога")
 do
-	local press = ThrowRules.PressMetres
+	local function press(position: number, power: number?): number
+		return ThrowRules.PressMetres(position, power or 200)
+	end
 	check(
 		press(0) == -120
 			and near(press(0.5), -70, 1e-9)
@@ -144,6 +146,40 @@ do
 	check(
 		press(NAN) == -120 and press(7) == 80 and press(-1) == -120,
 		"нажатие: мусор и вне шкалы"
+	)
+	-- новичок (D125 п. 2): при силе 0 слабое нажатие — не ровно 10 м; к 200 метрам силы (сила 500) — прежние точки
+	local start = {}
+	for i, position in { 0, 0.5, 0.8, 0.9399, 0.94 } do
+		start[i] = ThrowRules.Shot(0, position, "Boom", 0).total
+	end
+	check(
+		table.concat(start, " ") == "10 25 40 50 80",
+		"сила 0 без ветра: 0 / 0.5 / 0.8 / до 0.94 / PERFECT — 10 / 25 / 40 / 50 / 80 м, а не "
+			.. table.concat(start, " / ")
+	)
+	check(
+		near(press(0, 100), -55, 1e-9) and near(press(0.8, 100), 15, 1e-9) and press(0.94, 100) == 80,
+		"сила 100 м — посередине между новичком и прежним, PERFECT тот же"
+	)
+	check(ThrowRules.PowerMetres(500) == 200, "сила 500 — ровно 200 м")
+	local grown, further = true, true
+	for i = 0, 200 do
+		local position, last = i / 200, 0
+		for _, strength in { 500, 501, 4e3, 1e6 } do
+			grown = grown and near(press(position, ThrowRules.PowerMetres(strength)), press(position), 1e-9)
+		end
+		for strength = 0, 600, 5 do
+			local metres = ThrowRules.PowerMetres(strength)
+			local reach = metres + press(position, metres)
+			further = further and reach >= last
+			last = reach
+		end
+	end
+	check(grown, "с силы 500 нажатие прежнее на всей шкале")
+	check(further, "больше силы — при том же нажатии не ближе")
+	check(
+		press(0.8, NAN) == 40 and press(0.8, -5) == 40,
+		"мусор вместо метров силы — новичок"
 	)
 	local wind = ThrowRules.WindMetres
 	check(
@@ -192,15 +228,24 @@ do
 		return hits
 	end
 	-- сверка плана — для зон 3–10: доли зон n−2, n−1, n (нажатие 0.8) и n−1, n, n+1 (PERFECT). У краёв карты то же
-	-- самое, но доли за краем достаются зоне 1 или 12; порог 13 — конец карты
+	-- самое, но доли за краем достаются зоне 1 или 12; порог 13 — конец карты. novice — доли зон 1, 2, 3 на порогах 1
+	-- и 2: там нажатие 0.8 мягче (D125 п. 2: без ветра 40 и 115 м)
 	local PRESSES = {
-		{ name = "нажатие 0.8", position = 0.8, from = -2, want = { 0.03, 0.55, 0.42 } },
+		{
+			name = "нажатие 0.8",
+			position = 0.8,
+			from = -2,
+			want = { 0.03, 0.55, 0.42 },
+			novice = { { 0.875, 0.125 }, { 0.383, 0.575, 0.042 } },
+		},
 		{ name = "PERFECT", position = 0.94, from = -1, want = { 0.06, 0.60, 0.34 } },
 	}
 	for zone = 1, TOP + 1 do
 		for _, press in PRESSES do
-			local got, want = shares(T[zone], press.position), {}
-			for i, share in press.want do
+			local got = shares(T[zone], press.position)
+			local novice = press.novice and press.novice[zone]
+			local want = if novice then table.clone(novice) else {}
+			for i, share in if novice then {} else press.want do
 				local at = math.clamp(zone + press.from + i - 1, 1, TOP)
 				want[at] = (want[at] or 0) + share
 			end
@@ -292,7 +337,7 @@ do -- любой заявленный момент даёт точность н�
 	local best = 0
 	for i = -200, 200 do
 		local t = ThrowRules.PressTime(now, now + i / 50)
-		best = math.max(best, ThrowRules.PressMetres(ThrowRules.ScalePosition(t - 990, P, 0.3)))
+		best = math.max(best, ThrowRules.PressMetres(ThrowRules.ScalePosition(t - 990, P, 0.3), 200))
 	end
 	check(
 		best <= D.Perfect,

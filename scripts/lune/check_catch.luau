@@ -69,7 +69,7 @@ check(
 
 -- ── Покупка ───────────────────────────────────────────────────────────────────────────────────────────────
 section("цена набора (D121, D122)")
--- Набор Турбо по зоне, куда достаёт сила, — из таблицы docs/LOGIC_PLAN.md 3б; Мега — две цены Турбо
+-- Набор Турбо по зоне, куда достаёт сила, — из таблицы docs/LOGIC_PLAN.md 3б; Мега — 1.5 цены Турбо
 local TURBO = { 5e3, 12e3, 30e3, 80e3, 140e3, 250e3, 500e3, 1e6, 2e6, 3.5e6, 6e6, 10e6 }
 local TOP = #TURBO
 check(
@@ -79,8 +79,8 @@ check(
 for zone, turbo in TURBO do
 	check(CatchRules.Price(zone, "Turbo") == turbo, ("набор Турбо, зона %d — %d"):format(zone, turbo))
 	check(
-		CatchRules.Price(zone, "Mega") == 2 * turbo,
-		("набор Меги, зона %d — две цены Турбо"):format(zone)
+		CatchRules.Price(zone, "Mega") == 1.5 * turbo,
+		("набор Меги, зона %d — 1.5 цены Турбо"):format(zone)
 	)
 	check(CatchRules.Price(zone, "Boom") == nil, ("зона %d: Бум не продаётся"):format(zone))
 	check(zone == 1 or turbo > TURBO[zone - 1], ("зона %d дороже прошлой"):format(zone))
@@ -101,12 +101,12 @@ check(
 	priceAt(0, "Turbo") == 5e3
 		and priceAt(80, "Turbo") == 12e3
 		and priceAt(149e3, "Turbo") == 500e3
-		and priceAt(150e3, "Mega") == 2e6
+		and priceAt(150e3, "Mega") == 1.5e6
 		and priceAt(9e6, "Turbo") == 10e6,
 	"сила 0, 80, 149K, 150K, 9M — цены зон 1, 2, 7, 8, 12"
 )
 check(
-	priceAt(25e6, "Turbo") == 10e6 and priceAt(1e15, "Mega") == 20e6,
+	priceAt(25e6, "Turbo") == 10e6 and priceAt(1e15, "Mega") == 15e6,
 	"сила дальше 1200 м — цена зоны 12"
 )
 check(
@@ -148,7 +148,7 @@ local function buy(zone, kind, coins, lovibums, seen)
 end
 for zone, turbo in TURBO do
 	check(
-		buy(zone, "Turbo") == turbo and buy(zone, "Mega") == 2 * turbo,
+		buy(zone, "Turbo") == turbo and buy(zone, "Mega") == 1.5 * turbo,
 		("покупка в зоне %d"):format(zone)
 	)
 end
@@ -184,7 +184,7 @@ check(buy(1, "Turbo", nil, { Turbo = 6 }) == TURBO[1], "запас 6 + 3 = 9 —
 local full, fullWhy = buy(1, "Turbo", nil, { Turbo = 7 })
 check(full == nil and type(fullWhy) == "table" and fullWhy.key == "Catch.MaxOfKind", "запас 7 + 3 > 9 — нет")
 check(
-	buy(1, "Mega", nil, { Turbo = 9 }) == 2 * TURBO[1],
+	buy(1, "Mega", nil, { Turbo = 9 }) == 1.5 * TURBO[1],
 	"полный Турбо покупке Меги не мешает"
 )
 

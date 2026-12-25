@@ -130,18 +130,16 @@ end
 -- Состояние у качалки: gain — сила идёт (владелец в поле своего двора, живой, руки пустые — правило силы как до
 -- D51, нокаут его не меняет); visible — тренировка видна (gain и не в нокауте: лежачий гантель не поднимает); plot —
 -- в чьём поле стоит. Уже тренирующийся выходит из поля на FieldMargin дальше края, чем входит: у края гантель не
--- мигает (сила — по точному краю).
+-- мигает, и сила идёт там же, где гантель стучит.
 local function stateOf(player: Player): (boolean, boolean, PlotService.Plot?)
 	local root = Validate.GetLiveRoot(player)
 	if not root then
 		return false, false, nil
 	end
 	local plot = fieldAt(root.Position, 0)
-	local free = player:GetAttribute("CarryingItemId") == nil
-	local gain = plot ~= nil and plot.owner == player and free
 	local near = if training[player] then fieldAt(root.Position, GameConfig.Gym.FieldMargin) else plot
-	local visible = near ~= nil and near.owner == player and free and player:GetAttribute("Knocked") ~= true
-	return gain, visible, plot
+	local gain = near ~= nil and near.owner == player and player:GetAttribute("CarryingItemId") == nil
+	return gain, gain and player:GetAttribute("Knocked") ~= true, plot
 end
 
 -- Тренировка видна: атрибут Training и гантель уровня в руке; не тренируется — ни того ни другого.

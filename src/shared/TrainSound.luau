@@ -1,11 +1,12 @@
 -- Звук подхода с гантелью (docs/LOGIC_PLAN.md ч. 7): когда он звучит и какой. Чистые правила — проверяет
 -- scripts/lune/check_train_sound.luau, играет Controllers/TrainingController.
 -- Подход — рука вверху, в тот же миг, что «+N»: общее серверное время перешло в новый такт (по нему же сервер начисляет
--- силу, GymService). Звук — случайный из набора, но не прошлый; тон ± Pitch; после FullReps подходов тише, к QuietReps —
--- QuietShare громкости; ResetAfter секунд вне поля — счёт заново, громкость снова полная.
+-- силу, GymService). Звук — случайный из набора, но не прошлый; тон ± Pitch набора; после FullReps подходов тише, к
+-- QuietReps — QuietShare громкости; ResetAfter секунд вне поля — счёт заново, громкость снова полная.
 --   New()                              — счёт подходов игрока;
 --   Step(state, now, period, training) — каждый кадр: серверное время, такт (с), идёт ли тренировка; true — подход;
---   Pick(state, count, random)         — что играть из count звуков: номер, доля громкости, скорость; random() — 0…1.
+--   Pick(state, count, random, pitch)  — что играть из count звуков: номер, доля громкости, скорость 1 ± pitch;
+--                                        random() — 0…1.
 -- Зависит от Config/GameConfig (Sounds.TrainingRules).
 
 local GameConfig = require(script.Parent.Config.GameConfig)
@@ -46,7 +47,7 @@ function TrainSound.Step(state: State, now: number, period: number, training: bo
 	return crossed
 end
 
-function TrainSound.Pick(state: State, count: number, random: () -> number): (number, number, number)
+function TrainSound.Pick(state: State, count: number, random: () -> number, pitch: number): (number, number, number)
 	local last = state.last
 	local index
 	if last and last <= count and count > 1 then
@@ -60,7 +61,7 @@ function TrainSound.Pick(state: State, count: number, random: () -> number): (nu
 	state.last = index
 	local quiet = math.clamp((state.reps - Rules.FullReps) / (Rules.QuietReps - Rules.FullReps), 0, 1)
 	local share = 1 + (Rules.QuietShare - 1) * quiet
-	return index, share, 1 + (2 * random() - 1) * Rules.Pitch
+	return index, share, 1 + (2 * random() - 1) * pitch
 end
 
 return TrainSound

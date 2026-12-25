@@ -113,7 +113,7 @@ Defense.Owned,{1} · owned: {2},,,{1} · есть: {2}
 Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно поставить здесь
 ,Cancel,,,Отмена
 ,Point at the floor of your hall,,,Наведите на пол своего зала
-,Tap the floor of your hall,,,Коснитесь пола своего зала
+,Tap the floor of your hall,,,Коснись пола своего зала
 ,Museum Defense,,,Защита музея
 ,Defense,,,Защита
 ,Break-in,,,Взлом
@@ -152,7 +152,7 @@ Inventory.PlaceWhere,Place “{1}” where?,,,Куда поставить «{1}�
 ,Catchabooms are sold in the Shop — it opens after the tutorial,,,Ловибумы продаются в «Магазине» — он откроется после обучения
 Inventory.WhatGoesHere,{1}: what goes here?,,,{1}: что поставить?
 ,Inventory,,,Инвентарь
-,Empty for now — catch a monster with the cannon!,,,Пока пусто: поймайте монстра из пушки!
+,Empty for now — catch a monster with the cannon!,,,Пока пусто: поймай монстра из пушки!
 ,Nothing found,,,Ничего не найдено
 ,Museum Upgrade,,,Улучшение музея
 ,NOW,,,СЕЙЧАС
@@ -370,7 +370,7 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,The loot went back to its owner,,,Добыча вернулась владельцу
 ,You're still in flight,,,Вы ещё в полёте
 ,Finish catching first,,,Сначала закончите поимку
-,Your hands are full — carry away or sell the monster first,,,Руки заняты — сначала отнесите или продайте монстра
+,Your hands are full — carry away or sell the monster first,,,Руки заняты — сначала отнеси или продай монстра
 ,Not now — you can't move,,,Сейчас не выйдет — вы обездвижены
 ,Step on the strip at the edge — the cannon will appear,,,Встаньте на полосу у края — пушка появится
 ,It's crowded at the edge — wait a moment,,,У края тесно — подождите немного
@@ -553,13 +553,13 @@ Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
 ,Castle III,,,Замок III
 ,Castle IV,,,Замок IV
 ,The launch track is closed on Raid Night,,,В Судную ночь трасса закрыта
-,Raid Night: the zones are closed — you're in the Safe Zone,,,Судная ночь: трасса закрыта — вы в безопасной зоне
-,Raid Night caught you outside the Safe Zone — item lost,,,Судная ночь застала вас вне безопасной зоны — монстр потерян
+,Raid Night: the zones are closed — you're in the Safe Zone,,,Судная ночь: трасса закрыта — ты в безопасной зоне
+,Raid Night caught you outside the Safe Zone — item lost,,,Судная ночь застала тебя вне безопасной зоны — монстр потерян
 ,Zones are closed until Raid Night ends,,,Трасса закрыта до конца Судной ночи
 ,🌙 RAID NIGHT,,,🌙 СУДНАЯ НОЧЬ
 ,Price changed,,,Цена изменилась
 ,Boom is free — no need to buy it,,,Бум бесплатный — покупать не нужно
-Throw.NoneLeft,No {1} left — using Boom,,,{1} кончились — заряжен Бум
+Throw.NoneLeft,No {1} left — using Boom,,,{1}: запас кончился — заряжен Бум
 Goal.Fill,Fill your museum: {1}/{2},,,Заполни музей: {1}/{2}
 Goal.Museum.One,Upgrade your museum: +{1} spot,,,Улучши музей: +{1} место
 Goal.Museum.Few,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} места
@@ -599,9 +599,9 @@ Shop.AddMetres,+{1} m,,,+{1} м
 ,Zones,,,Зоны
 Zone.Number,Zone {1},,,Зона {1}
 Inventory.Zones,Zones {1}–{2},,,Зоны {1}–{2}
-,No Turbo or Mega yet — buy some in the Shop,,,Турбо и Меги пока нет — купите их в «Магазине»
+,No Turbo or Mega yet — buy some in the Shop,,,Турбо и Меги пока нет — купи их в «Магазине»
 Gym.MuseumBonus,Museum bonus +{1} %,,,Бонус музея +{1} %
-,Legendary monsters don't fit on pedestals — carry it to the plinth at your entrance,,,Легендарные не встают на постаменты — несите его к тумбе у входа
+,Legendary monsters don't fit on pedestals — carry it to the plinth at your entrance,,,Легендарные не встают на постаменты — неси его к тумбе у входа
 Carry.Sell,Sell +${1},,,Продать +${1}
 Inventory.Sell,Sell ${1},,,Продать ${1}
 Inventory.WorseCount,Worse monsters: {1},,,Слабых монстров: {1}
@@ -613,8 +613,8 @@ Museum.ReplaceFor,Replace (+{1}/s → +{2}/s),,,Заменить (+{1}/с → +{
 ,Monster shop,,,Лавка монстров
 ,Sell worse ones,,,Продать слабых
 ,Each earns less than your worst exhibit,,,Каждый приносит меньше худшего экспоната
-,Stolen loot can't be sold — carry it to your chest,,,Краденое не продаётся — несите его в свой сундук
-,Fill your empty pedestals first,,,Сначала займите пустые постаменты
+,Stolen loot can't be sold — carry it to your chest,,,Краденое не продаётся — неси его в свой сундук
+,Fill your empty pedestals first,,,Сначала займи пустые постаменты
 ,Nothing worse to sell,,,Слабых монстров нет — продавать нечего
 ,TO THE ROOF ↑,,,НА КРЫШУ ↑
 ,LEGENDARY SPOT,,,МЕСТО ЛЕГЕНДАРНОГО

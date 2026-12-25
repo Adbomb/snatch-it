@@ -8,7 +8,7 @@
 -- (Бум бесплатный) и сервер решает всё сразу (D121): метры = сила + нажатие + ветер + добавка Турбо (ThrowRules.Shot),
 -- зону и глубину приземления, удачу, редкость особи (Мега — лучшая из двух), босса зоны и его счётчик (D122). Доход
 -- крыши от босса не вырос — босс продаётся сразу, сумма — в ThrowResult (D125 п. 1).
--- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса.
+-- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса, ветер только попутный.
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
 -- её берёт фильтр авто-продажи игрока (приносит меньше порога). Повтор «Уже есть» — в музее стоит тот же вид, и доход
 -- у него не меньше.
@@ -727,9 +727,11 @@ local function bossKey(biome: number): string
 	return "Z" .. biome
 end
 
--- Ветер выстрела, м: свои случайные числа — очередь тестов (Random) не сбивается.
-local function gust(): number
-	return ThrowService.ForceWind or ThrowRules.WindMetres(rng:NextNumber(), rng:NextNumber())
+-- Ветер выстрела, м: свои случайные числа — очередь тестов (Random) не сбивается. learning — шаги обучения 1–3: только
+-- попутный (D125 п. 2), подмену ForceWind это не меняет.
+local function gust(learning: boolean): number
+	local wind = ThrowRules.WindMetres(rng:NextNumber(), rng:NextNumber())
+	return ThrowService.ForceWind or (if learning then math.abs(wind) else wind)
 end
 
 -- Повтор «Уже есть»: в музее игрока стоит тот же вид, и доход у него не меньше income («Смысл игры», ч. 4).
@@ -772,7 +774,9 @@ local function resolve(session: Session, position: number)
 	local kind = session.kind
 
 	-- расчёт: дальность, зона, удача, розыгрыш (сервер)
-	local shot = ThrowRules.Shot(data.strength, position, kind, gust())
+	local step = GuideRules.StepOf(data)
+	local learning = step ~= GuideRules.Done and step <= GuideRules.Events.Displayed -- D122: без Легендарных и босса
+	local shot = ThrowRules.Shot(data.strength, position, kind, gust(learning))
 	local distance = shot.total
 	local zone, hit, extra = ThrowRules.Landing(distance)
 	-- зона трассы — ступень биома (D86): коллекция и босс — биома, удача и шанс босса — ступени, доход — зоны (D122)
@@ -797,8 +801,6 @@ local function resolve(session: Session, position: number)
 		ThrowService.ForceLand = nil
 	end
 	local luck = ThrowRules.Luck(depth, stage, extra)
-	local step = GuideRules.StepOf(data)
-	local learning = step ~= GuideRules.Done and step <= GuideRules.Events.Displayed -- D122: без Легендарных и босса
 	-- D100: редкость особи (D37 + удача; Мега — лучшая из двух розыгрышей), вид — по долям зоны (D113, ThrowRules.Pool)
 	local rarity = ThrowRules.RollCreature(biome, luck, stage, random(), learning)
 	for _ = 2, ThrowRules.Rolls(kind) do
@@ -991,7 +993,7 @@ local function resolve(session: Session, position: number)
 		uid = uid,
 		boss = if boss then biome else nil, -- номер биома босса
 		bossPrice = bossPrice, -- босс продан за столько монет; nil — встал на крышу (D125 п. 1)
-		record = isRecord,
+		record = isRecord and oldRecord > 0, -- «NEW RECORD!»: первый бросок в жизни профиля — не рекорд
 		cannon = path, -- D101: полёт игрока (то же, что в ThrowFlight)
 	})
 end

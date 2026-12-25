@@ -1,6 +1,6 @@
 -- Бросок вдаль у бросающего (D75; D101 шаг 9 — игрок из пушки): игрок садится в свою пушку (E «В пушку», сервер
 -- кладёт его в ствол) → камера за пушкой, интерфейс скрыт, шкала заряда (бегунок ведётся по времени сервера; ствол,
--- стрелка манометра и фитиль — World/CannonShot у всех; у бегунка — метры за нажатие, D121) → нажатие в любом месте
+-- стрелка манометра и фитиль — World/CannonShot у всех; у бегунка — дальность без ветра, D125) → нажатие в любом месте
 -- экрана → «Идеально!» → выстрел → игрок летит сам руками вперёд с Ловибумом в ладонях (World/FlightPose; корень ведёт
 -- сервер по Shared/FlightPath, здесь — тот же план каждый кадр; камера-погоня, сверху бегут метры и ветер, под ними —
 -- название зоны, над которой летим) → удар: строка итога «Power 430 + Shot 45 − Wind 25 = 450 m» (раньше итог не
@@ -17,6 +17,7 @@
 -- Звук — схема владельца по видео-образцу (2026-11-29, GameConfig.Sounds.CaptureShow): на шкале и в полёте — трек
 -- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
+-- «Sounds» выключены — лобби играет сразу с удара и не приглушается (D125 п. 4).
 -- Экран сцены (тон, края, вспышки, тряска, замедление и остановка кадра) — World/CaptureGrade (D79 шаг 4).
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
@@ -81,6 +82,7 @@ local D79 = {
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	SoundBus = require(Client:WaitForChild("Util"):WaitForChild("SoundBus")), -- группа всех звуков: «Показ» — внутри
+	Notify = require(script.Parent:WaitForChild("NotifyController")),
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
 	edge = nil :: Instance?, -- полоса броска (D102: панель у пушки — рядом с полосой)
@@ -258,7 +260,9 @@ local function duck()
 	local token = duckToken
 	local g = showGroup("Показ")
 	TweenService:Create(g, TweenInfo.new(MIX.DuckIn), { Volume = MIX.DuckSfx }):Play()
-	MusicController.Duck(MIX.DuckMusic, MIX.DuckHold, MIX.DuckIn, MIX.DuckOut)
+	if D79.SoundBus.IsEnabled() then -- удара не слышно — музыку глушить незачем
+		MusicController.Duck(MIX.DuckMusic, MIX.DuckHold, MIX.DuckIn, MIX.DuckOut)
+	end
 	task.delay(MIX.DuckIn + MIX.DuckHold, function()
 		if token == duckToken then
 			TweenService:Create(g, TweenInfo.new(MIX.DuckOut), { Volume = 1 }):Play()
@@ -1155,14 +1159,15 @@ local function beginAim(payload: any)
 	ThrowPanel.Loaded(payload.kind)
 	hideInterface(true, true)
 	ThrowHud.SetEnabled(true)
-	ThrowHud.ShowAim()
+	ThrowHud.ShowAim(ThrowPanel.LoadedText())
 	MusicController.Play("Throw")
 	scene = { name = "Aim", t = 0, taken = false }
 end
 
--- Бегунок и метры за нажатие в этом месте шкалы — округлены тем же ThrowRules.Shot, что строка итога сервера.
+-- Бегунок и дальность при нажатии в этом месте шкалы — тем же ThrowRules.Shot, что у сервера, только без ветра.
 function D79.showMarker(position: number)
-	ThrowHud.SetMarker(position, ThrowRules.Shot(0, position, session.kind, 0).press)
+	local strength = player:GetAttribute("Strength") or 0
+	ThrowHud.SetMarker(position, ThrowRules.Shot(strength, position, session.kind, 0).total)
 end
 
 function ThrowController.Press()
@@ -1544,7 +1549,7 @@ end
 
 -- Итог дальности с удара о землю: из чего сложились метры, и «NEW RECORD!» (D121).
 function D79.showSum()
-	ThrowHud.Sum(ThrowHud.SumText(result.shot), result.record == true)
+	ThrowHud.Sum(ThrowHud.SumText(result.shot, result.kind), result.record == true)
 end
 
 -- Выстрел: полёт игрока по плану сервера (c — данные пушки из ThrowResult): время — от вылета по часам сервера.
@@ -1755,7 +1760,11 @@ function STEPS.Flight(dt: number, s: any)
 			playTrack(if isFull(result) then "ShowGold" else "ShowNormal")
 		end
 		sound("LandChime")
-		MusicController.Stop(0)
+		if D79.SoundBus.IsEnabled() then
+			MusicController.Stop(0)
+		else
+			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- показ немой: вместо тишины сразу лобби
+		end
 		bed(MIX.Bed)
 		ThrowHud.Speed(0)
 		shake:Kick(Vector3.new(0, -8, 0))
@@ -4087,6 +4096,9 @@ function ThrowController.Init()
 		if state == "Idle" and player:GetAttribute("InCannon") == true then
 			armed = true -- сидит в стволе без шкалы (сервер отказал в заряде): новая просьба — с новым видом
 		end
+	end
+	ThrowPanel.OnEmpty = function()
+		D79.Notify.Show("No Turbo or Mega yet — buy some in the Shop", "Stop")
 	end
 	-- Bloom на вспышке — только не во втором акте: там вспышки идут по экрану цветом, модель босса не пересвечивается
 	-- (дизайнер 2026-11-29: на разрывах луча босс становился почти белым)

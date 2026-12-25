@@ -9,6 +9,7 @@
 -- UI/HudIcons, UI/HudLayout, Util/SoundBus. Новый уровень гантели — звон Sounds.Training.LevelUp; звук подхода («+N»)
 -- играет TrainingController.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -42,6 +43,8 @@ type Sign = {
 }
 
 local signs: { Sign } = {}
+
+local levelUp: Sound -- звон нового уровня: один, загружен заранее (новый Sound при первом Play опаздывает)
 
 local GymController = {}
 
@@ -137,7 +140,8 @@ local function watchLevel(plot: Model)
 	plot:GetAttributeChangedSignal("DumbbellLevel"):Connect(function()
 		local level = plot:GetAttribute("DumbbellLevel") or 0
 		if last > 0 and level > last and plot:GetAttribute("OwnerUserId") == player.UserId then
-			SoundBus.PlayOnce(GameConfig.Sounds.Training.LevelUp, GameConfig.Sounds.TrainingVolume.LevelUp)
+			levelUp.TimePosition = 0
+			levelUp:Play()
 		end
 		last = level
 	end)
@@ -270,6 +274,10 @@ end
 
 function GymController.Init()
 	buildHud()
+	levelUp = SoundBus.New(GameConfig.Sounds.Training.LevelUp, GameConfig.Sounds.TrainingVolume.LevelUp)
+	task.spawn(function()
+		ContentProvider:PreloadAsync({ levelUp })
+	end)
 	Remotes.Get(Remotes.Names.GymGain).OnClientEvent:Connect(showGain)
 	player:GetAttributeChangedSignal("Coins"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("MuseumBonus"):Connect(refreshAll)

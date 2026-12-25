@@ -31,7 +31,6 @@ local function fresh(): any
 	for k, v in ProfileTemplate do
 		data[k] = if type(v) == "table" then table.clone(v) else v
 	end
-	data.throw = { record = 0, bosses = {}, bossStage = {} }
 	return data
 end
 

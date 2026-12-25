@@ -9,7 +9,7 @@
 -- суставы снова только под анимациями Roblox. Замах «Удар» (PvpController) складывается со своим ключом.
 -- Звук подхода слышит только сам игрок: рука вверху — звук из набора GameConfig.Sounds.Training (когда и какой —
 -- Shared/TrainSound); при открытом окне молчит. Звуки набора загружены при входе. Только Studio: атрибут игрока
--- DevTrainSound = "A" | "B" | "C" — другой набор на пробу.
+-- DevTrainSound = "Iron" | "SoftWood" | "Mallet" — другой набор на пробу.
 -- Зависит от Config/GameConfig, Config/UITokens, Shared/TrainSound, UI/OpenWindow, Util/Joints, Util/SoundBus.
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -139,8 +139,9 @@ local function playRep()
 		return
 	end
 	local trial = if DEV then localPlayer:GetAttribute("DevTrainSound") else nil
-	local ids = (if trial then Sounds.Training.Sets[trial] else nil) or Sounds.Training.Sets[Sounds.Training.Set]
-	local index, share, speed = TrainSound.Pick(reps, #ids, math.random)
+	local set = if trial and Sounds.Training.Sets[trial] then trial else Sounds.Training.Set
+	local ids = Sounds.Training.Sets[set]
+	local index, share, speed = TrainSound.Pick(reps, #ids, math.random, Sounds.TrainingRules.Pitch[set])
 	local s = bank[ids[index]]
 	if s and s.IsLoaded then
 		s.Volume = Sounds.TrainingVolume.Rep * share

@@ -7,7 +7,8 @@
 -- «Удар» над прыжком не выходит за экран; «To Cannon» (D116) не заходит на монеты, таймер, прыжок и меню, на касании —
 -- не ниже 52 px и на 52 px выше края; открытая панель действий владельца (UITokens.OwnerTest, набор Test) правее меню,
 -- помещается между кнопками Roblox и «To Cannon», не заходит на таймер, прыжок и «Удар», её кнопки на касании — не
--- мельче MIN_BUTTON px. Размеры блоков с текстом (монеты, таймер) — с запасом (NOMINAL). Запуск:
+-- мельче MIN_BUTTON px; заряженный вид под шкалой пушки (D125) не задевает строку силы и прыжок. Размеры блоков с
+-- текстом (монеты, таймер) — с запасом (NOMINAL). Запуск:
 --   lune run scripts/lune/check_hud.luau
 
 local process = require("@lune/process")
@@ -42,6 +43,7 @@ local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
 local MIN_DROP = 48 -- px: высота «Бросить» и «Sell» на касании
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь через 28 мин» (207 px в Studio + значок)
 local NOMINAL = { Stats = 180, Timer = 250 }
+local KIND_WIDTH = 118 -- «Turbo 9» и «Турбо 9» на шкале, px кадра 540 с запасом (Montserrat Black, кегль 26 — до 113)
 local GUIDE, CARD = UITokens.Tutorial, UITokens.RaidCard
 local TWO_LINES = 41 -- px: в столько на телефоне входят две строки по MinText (кадр Play 844 × 390)
 
@@ -230,6 +232,28 @@ for _, screen in SCREENS do
 		check(pvp.Right + pvp.Button.X * pvpScale <= w, ("%s: «Удар» шире экрана"):format(name))
 	end
 	check(not jump or timerRight >= UITokens.TimeHud.Margin.X, name .. ": таймер за правым краем")
+
+	-- заряженный вид под шкалой пушки (D125): ниже подписи, выше строки силы, кнопку прыжка не задевает
+	do
+		local gauge, panel = UITokens.Throw.Scale, UITokens.Throw.Panel
+		local unit = math.max(UITokens.Throw.MinUnit, view.Y / UITokens.Throw.Design)
+		local mid = h * gauge.At.Y + (gauge.Size.Y / 2 + gauge.KindGap) * unit
+		local low, kindRight = mid + gauge.Kind / 2 * unit, w * gauge.At.X + KIND_WIDTH / 2 * unit
+		local infoTop = h - panel.AimBottom * unit - math.max(panel.Info * unit, if touch then panel.TouchInfo else 0)
+		check(
+			gauge.KindGap - gauge.CaptionGap >= (gauge.Kind + gauge.Caption) / 2,
+			"вид заходит на подпись шкалы"
+		)
+		check(
+			low <= infoTop,
+			("%s: вид заходит на строку силы (%.0f > %.0f)"):format(name, low, infoTop)
+		)
+		check(
+			not jump or kindRight <= w - jump.Left or low <= h - jump.Top,
+			("%s: вид заходит на прыжок (%.0f × %.0f)"):format(name, kindRight, low)
+		)
+		table.insert(notes, ("вид на шкале до %.0f × %.0f"):format(kindRight, low))
+	end
 
 	-- ноша (слот, название, «Бросить» и «Sell») между монетами и таймером
 	local C = UITokens.CarryHud

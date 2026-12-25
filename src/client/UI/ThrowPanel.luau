@@ -1,7 +1,8 @@
 -- Панель у пушки (D121): «Power 430 m» — сколько даёт сила (ThrowRules.PowerMetres), рекорд (атрибут ThrowRecord, нет
 -- рекорда — не видно) и три кнопки вида Ловибума: Boom ∞, Turbo N, Mega N. Вида нет в запасе — кнопка серая и не
--- выбирается. Выбор помнится между выстрелами, пока запас есть; кончился — на панели сразу Бум, а серверу уходит
--- прежний вид: он сам заряжает Бум и пишет игроку строку «No Turbo left — using Boom».
+-- выбирается: нажатие — OnEmpty (строка «No Turbo or Mega yet…»). Выбор помнится между выстрелами, пока запас есть;
+-- кончился — на панели сразу Бум, а серверу уходит прежний вид: он сам заряжает Бум и пишет игроку строку «No Turbo
+-- left — using Boom».
 -- У края полосы (Edge) видна вся панель, на шкале (Aim) — только сила и рекорд внизу: вид уже заряжен, и касание в
 -- любом месте — выстрел. Когда что показывать, решает Controllers/ThrowController; сила и рекорд — атрибуты игрока.
 -- Слой включён всегда (KeepOnAim: виден и на шкале), панель прячется сама; Enabled меняют только окна и сцена броска.
@@ -29,6 +30,7 @@ local player = Players.LocalPlayer
 local ThrowPanel = {}
 
 ThrowPanel.OnPick = nil :: (() -> ())? -- игрок выбрал вид
+ThrowPanel.OnEmpty = nil :: (() -> ())? -- игрок нажал на серую кнопку
 
 export type Mode = "Edge" | "Aim"
 
@@ -169,6 +171,10 @@ function ThrowPanel.Init(parent: Instance)
 		pills[kind] = { frame = button, label = text }
 		button.Activated:Connect(function()
 			if not CatchRules.Has(lovibums, kind) then
+				local empty = ThrowPanel.OnEmpty
+				if empty then
+					empty()
+				end
 				return
 			end
 			chosen = kind
@@ -223,6 +229,12 @@ end
 function ThrowPanel.Loaded(kind: string)
 	chosen = kind
 	render()
+end
+
+-- Заряженный вид для подписи на шкале, на языке игрока: «Boom», «Turbo 2» (запас вместе с заряженным).
+function ThrowPanel.LoadedText(): string
+	local name = Loc.Tr(Catch.Names[chosen])
+	return if CatchRules.IsFree(chosen) then name else name .. " " .. CatchRules.Stock(lovibums, chosen)
 end
 
 return ThrowPanel

@@ -1,8 +1,8 @@
 -- Окно «Магазин» Ловибумов (D55, D121, Stud-UI D20: зелёные кнопка и шапка — магазин). Две карточки: Турбо
--- («+50 m») и Мега («Rolls twice, keeps the rarer one») — вращающаяся 3D-модель (World/LovibumModel), что даёт, запас
--- «N/9», цена набора, наклейка «×3» и «Купить»: одна покупка — всегда набор из Catch.PerBuy штук (D61). Бум
--- бесплатный — о нём строка внизу. Кнопка «Odds» показывает на месте карточек таблицу шансов (UI/ShopOdds), «Back» —
--- возвращает карточки.
+-- («Flies 50 m farther») и Мега («Rolls twice, keeps the rarer one») — вращающаяся 3D-модель (World/LovibumModel), что
+-- даёт, запас «N/9», цена набора, наклейка «×3» и «Купить»: одна покупка — всегда набор из Catch.PerBuy штук (D61).
+-- Бум бесплатный — о нём строка внизу. Кнопка «Odds» показывает на месте карточек таблицу шансов (UI/ShopOdds), внизу —
+-- шанс босса на первой и последней ступени биома; «Back» — возвращает карточки.
 -- Цену клиент считает сам по зоне, куда достаёт сила (CatchRules.Price, ThrowRules.ReachZone); с ростом силы она
 -- меняется на экране, и в «Buy» уходит ровно та, что на экране. Покупку проверяет и проводит сервер (ShopAction →
 -- ShopService): стала дороже — откажет строкой «Price changed»; окно показывает его ответ (LovibumsChanged).
@@ -80,6 +80,7 @@ local oddsTable: Frame
 local oddsButton: GuiButton
 local note: TextLabel -- «Boom — free, always»; у таблицы — для какой глубины шансы
 local coinsLabel: TextLabel
+local bossLabel: TextLabel -- на странице шансов — вместо монет
 local hudButton: GuiButton? = nil
 local spin = 0
 
@@ -265,6 +266,7 @@ local function showPage(odds: boolean)
 	UI.SetButtonText(oddsButton, if odds then "Back" else "Odds")
 	note.Text = if odds then "Odds in the middle of a zone" else "Boom — free, always"
 	note.TextColor3 = if odds then UI.Colors.White else T.KindColor.Boom
+	coinsLabel.Visible, bossLabel.Visible = not odds, odds
 end
 
 local function build()
@@ -312,6 +314,11 @@ local function build()
 	end
 	note = line("Note", footTop, T.FreeText)
 	coinsLabel = line("Pieces", footTop + b / 2, T.CoinsText)
+	bossLabel = line("Boss", footTop + b / 2, T.CoinsText)
+	local function bossOneIn(stage: number): number
+		return ThrowRules.OneIn(ThrowRules.BossChance(stage))
+	end
+	Loc.Set(bossLabel, Loc.Msg("Shop.BossOdds", bossOneIn(1), bossOneIn(GameConfig.StagesPerBiome)))
 	oddsButton = UI.Button(corps, {
 		Name = "VoirChances",
 		Theme = "blue",
