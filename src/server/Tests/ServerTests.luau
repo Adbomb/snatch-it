@@ -14335,6 +14335,10 @@ test(
 				)
 				if show then
 					shows[other] = show
+					check(
+						#other.model.Showcases:GetChildren() == MUSEUM_SLOTS,
+						("участок %d: в показе стоят не все места"):format(index)
+					)
 					local tagged = 0
 					for _, part in CollectionService:GetTagged("RoofShow") do
 						if part:IsDescendantOf(show) then

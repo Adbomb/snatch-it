@@ -263,7 +263,7 @@ local function fill(plot: PlotService.Plot): number
 	for slot, showcase in plot.showcases do
 		if not showcase:GetAttribute("Occupied") then
 			local itemId, rarity = DevRoof.Pick(plot, slot)
-			local before = showcase.Size
+			local before = if showcase.Parent then showcase.Size else Vector3.zero -- места не было: стоявших — на пол
 			showcase.Parent = plot.model:FindFirstChild("Showcases") -- дальних закрытых в мире нет (SetLevel)
 			PartBuilder.ShowPlace(showcase, itemId, rarity)
 			PedestalRoom.Clear(showcase, before) -- как у настоящего экспоната (D119)
