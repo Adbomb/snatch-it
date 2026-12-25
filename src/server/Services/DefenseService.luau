@@ -565,6 +565,8 @@ local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)
 		hackEnd(player, owner)
 	end, function(player)
 		hackComplete(player, owner, plot)
+	end, function(player)
+		return nearDoor(player, plot)
 	end)
 end
 

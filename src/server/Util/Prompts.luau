@@ -116,15 +116,20 @@ end
 -- Triggered в том же кадре (проверено тремя клиентами 2026-11-05): немедленная отмена срывала каждую кражу и взлом.
 -- Поэтому отмена ждёт GameConfig.HoldRelease.ReleaseGrace: пришёл Triggered — это завершение, отмены нет. Конец
 -- удержания сразу после Triggered (обратный порядок) — тоже не отмена.
+-- ready — видит ли сервер игрока там, откуда можно (место и расстояние). Нажал на бегу — его место приходит позже
+-- нажатия (честный прогон 2026-12-25: «Too far», и три секунды удержания впустую): начало ждёт до BeginGrace. Отказ и
+-- остальные проверки — в onBegin и onComplete, как прежде.
 function Prompts.BindHold(
 	prompt: ProximityPrompt,
 	onBegin: (Player) -> (),
 	onCancel: (Player) -> (),
-	onComplete: (Player) -> ()
+	onComplete: (Player) -> (),
+	ready: ((Player) -> boolean)?
 )
 	local DONE = 0 -- только что завершено
 	local pending: { [Player]: number } = {} -- номер отпускания, которое ждёт отмены, или DONE
 	local count = 0
+	local starting: { [Player]: number } = {} -- номер удержания, которое ждёт ready
 	local grace = GameConfig.HoldRelease.ReleaseGrace
 	prompt.PromptButtonHoldBegan:Connect(function(player)
 		-- отпустил и сразу нажал снова: прежнее удержание отменяется сейчас, иначе оно держит бронь и новое не начнётся
@@ -133,9 +138,24 @@ function Prompts.BindHold(
 		if waiting and waiting ~= DONE then
 			onCancel(player)
 		end
+		starting[player] = nil
+		if ready and not ready(player) then
+			count += 1
+			local token = count
+			starting[player] = token
+			local till = os.clock() + GameConfig.HoldRelease.BeginGrace
+			repeat
+				task.wait()
+			until starting[player] ~= token or ready(player) or os.clock() >= till
+			if starting[player] ~= token then
+				return -- отпустил или нажал снова
+			end
+			starting[player] = nil
+		end
 		onBegin(player)
 	end)
 	prompt.PromptButtonHoldEnded:Connect(function(player)
+		starting[player] = nil
 		if pending[player] == DONE then
 			pending[player] = nil
 			return

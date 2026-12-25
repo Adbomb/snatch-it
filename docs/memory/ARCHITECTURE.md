@@ -842,7 +842,8 @@
   Showcases/Showcase_i, Chest, Sign, Lamps/Lamp_i/Bulb/PresentationLight, Exhibits; здание `Building` — меши
   музея уровня ceil(L/2), декор на чётных, `SetBuilding`; невидимые стены `Walls`; окружение витрин — `Models/Museum`),
   `Prompts` (подсказки музея с атрибутом Action; `BindHold` — удержание «Украсть»/«Взломать»: отмена ждёт
-  `GameConfig.HoldRelease.ReleaseGrace`, т. к. конец удержания приходит раньше Triggered), `Validate`, `RateLimiter`,
+  `GameConfig.HoldRelease.ReleaseGrace`, т. к. конец удержания приходит раньше Triggered; начало до `BeginGrace` ждёт,
+  пока сервер увидит игрока на месте — параметр `ready`), `Validate`, `RateLimiter`,
   `Notify`, `Log`, `DevTools` (только Studio + DevMode: `ServerStorage.DevTools` — BindableFunction Info, GiveCoins,
   RunServerTests и TimeScale/TimeSkip/TimeReset; из MCP — атрибуты `RunTests` → `TestReport` и `Command` →
   `CommandResult`; команда `BossSlot` кладёт выбранный предмет в слот босса).

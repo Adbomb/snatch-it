@@ -4025,6 +4025,81 @@ test(
 	end
 )
 
+-- Честный прогон 2026-12-25: вор нажал «Snatch» на бегу, сервер видел его на 6 стадов позади — «Too far», удержание впустую.
+test(
+	"Удержание: нажал на бегу — начало ждёт, пока сервер увидит игрока на месте",
+	function(A, B)
+		local began = Instance.new("BindableEvent")
+		local ended = Instance.new("BindableEvent")
+		local triggered = Instance.new("BindableEvent")
+		local fake =
+			{ PromptButtonHoldBegan = began.Event, PromptButtonHoldEnded = ended.Event, Triggered = triggered.Event }
+		local log = {}
+		local here = false
+		Prompts.BindHold(fake :: any, function()
+			table.insert(log, "begin")
+		end, function()
+			table.insert(log, "cancel")
+		end, function()
+			table.insert(log, "complete")
+		end, function()
+			return here
+		end)
+		local who = Instance.new("Folder")
+		local hold = GameConfig.HoldRelease
+		local function result(): string
+			local text = table.concat(log, ",")
+			table.clear(log)
+			return text
+		end
+		began:Fire(who)
+		task.wait(hold.BeginGrace * 0.4)
+		check(#log == 0, "начал, не дождавшись места")
+		here = true
+		task.wait(0.1)
+		check(#log == 1, "место есть, а начала нет")
+		ended:Fire(who)
+		triggered:Fire(who)
+		task.wait(hold.ReleaseGrace + 0.2)
+		local run = result()
+		check(run == "begin,complete", "на бегу: " .. run)
+		here = false -- так и не дошёл: отказ — в onBegin
+		began:Fire(who)
+		task.wait(hold.BeginGrace + 0.2)
+		local late = result()
+		check(late == "begin", "не дошёл: " .. late)
+		began:Fire(who) -- отпустил, пока ждал: ничего не началось
+		task.wait(0.1)
+		ended:Fire(who)
+		here = true
+		task.wait(hold.BeginGrace + 0.2)
+		local released = result()
+		check(released == "cancel", "отпустил на бегу: " .. released)
+		began:Fire(who)
+		check(result() == "begin", "на месте — начало сразу")
+		check(
+			hold.BeginGrace < GameConfig.Theft.HoldTolerance,
+			"ожидание съедает запас удержания кражи"
+		)
+		check(
+			hold.BeginGrace < GameConfig.Defense.BreakTolerance,
+			"ожидание съедает запас удержания взлома"
+		)
+		for _, event in { began, ended, triggered } do
+			event:Destroy()
+		end
+		who:Destroy()
+		local plot = plotOf(B)
+		near(A, plot.showcases[1])
+		check(TheftService.Handlers.InPlace(A, plot, 1), "стоит у места 1, а сервер не видит")
+		near(A, plot.signBoard)
+		check(
+			not TheftService.Handlers.InPlace(A, plot, 1),
+			"у таблички гантели — как у места 1"
+		)
+	end
+)
+
 test("Улучшить можно только свою гантель", function(A, B)
 	local price = GameConfig.Progression.Dumbbell.Prices[1]
 	DataService.AddCoins(A, price)

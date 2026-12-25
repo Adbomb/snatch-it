@@ -225,6 +225,12 @@ local function reachable(thief: any, plot: PlotService.Plot, slot: number): stri
 	return nil
 end
 
+-- Видит ли сервер вора там, откуда крадут с места slot: пока нет, начало удержания ждёт (Prompts.BindHold).
+local function inPlace(thief: any, plot: PlotService.Plot, slot: number): boolean
+	local owner = plot.owner
+	return owner == nil or not (reachable(thief, plot, slot) or (access and access(thief, owner, plot, false)))
+end
+
 -- Потрачены ли лимиты события по профилям: вор уже унёс своё, музей уже потерял своё (D37).
 local function spent(thief: any, owner: any, event: number?): (boolean, boolean)
 	return event ~= nil and DataService.GetStat(thief, "theftEvent") == event,
@@ -839,6 +845,9 @@ function TheftService.Init()
 			tryCancel,
 			function(player)
 				tryComplete(player, plot, slot)
+			end,
+			function(player)
+				return inPlace(player, plot, slot)
 			end
 		)
 	end
@@ -872,6 +881,7 @@ end
 -- Обработчики для серверных тестов: те же функции, что вызывают подсказка и сундук.
 TheftService.Handlers = {
 	Begin = tryBegin,
+	InPlace = inPlace,
 	Cancel = tryCancel,
 	Complete = tryComplete,
 	Deliver = deliver,

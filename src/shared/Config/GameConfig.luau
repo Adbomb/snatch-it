@@ -1098,8 +1098,11 @@ GameConfig.DistanceTolerance = 4
 
 -- Подсказка с удержанием («Украсть», «Взломать»): Roblox на сервере шлёт конец удержания раньше Triggered, поэтому
 -- отпускание считается отменой, только если за ReleaseGrace секунд не пришёл Triggered (Util/Prompts.BindHold).
+-- Нажал на бегу — сервер ещё видит игрока до 6 стадов позади: столько секунд (BeginGrace) ждёт, пока увидит его на
+-- месте, потом отказ. Меньше запаса удержания (Theft.HoldTolerance, Defense.BreakTolerance), иначе «Too fast».
 GameConfig.HoldRelease = {
 	ReleaseGrace = 0.3,
+	BeginGrace = 0.5,
 }
 
 -- Не чаще N запросов в секунду на игрока.
