@@ -930,17 +930,17 @@ function DefenseService.Init()
 	ModelBuilder.Build("Door", DefenseModels.Door(cfg.Door), { collide = false, shadow = false }).Parent = props
 	props.Parent = ReplicatedStorage
 	Remotes.Get(Remotes.Names.DefenseAction).OnServerEvent:Connect(tryAction)
-	-- Закрытая усиленная дверь: красть можно только изнутри музея (снаружи — через проём — нельзя). На крышу (D112) ведёт
-	-- лестница изнутри: кто на крыше — тот внутри.
-	TheftService.SetAccessCheck(function(thief, owner, plot)
+	-- Закрытая усиленная дверь: начать кражу можно только изнутри музея (снаружи — через проём — нельзя). На крышу (D112)
+	-- ведёт лестница изнутри: кто на крыше — тот внутри. Закончить нельзя нигде (D127): такт двери выставляет чужого за
+	-- доли секунды, и достоять удержание внутри может только подделанный клиент.
+	TheftService.SetAccessCheck(function(thief, owner, plot, finishing)
 		local m = museums[owner.UserId]
-		local root = Validate.GetLiveRoot(thief)
-		local at = root and toLocal(plot, root.Position)
-		local inside = at and MuseumSpace.WithinLocal(at)
-		if m and m.installed.Door and not m.hacked and root and not inside then
-			return "Steel Door: break it open first"
+		if not m or not m.installed.Door or m.hacked then
+			return nil
 		end
-		return nil
+		local root = Validate.GetLiveRoot(thief)
+		local outdoors = root ~= nil and not MuseumSpace.WithinLocal(toLocal(plot, root.Position))
+		return if finishing or outdoors then "Steel Door: break it open first" else nil
 	end)
 	TimeService.OnPhaseChanged(function(state, previous)
 		if previous and previous.phase == "DoomNight" and state.phase ~= "DoomNight" then

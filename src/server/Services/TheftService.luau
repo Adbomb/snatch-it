@@ -67,11 +67,12 @@ local TheftService = {}
 
 local IMPOSSIBLE = "Moving too fast — the loot went back to its owner"
 
--- Проверка доступа к экспонату (DefenseService.Init): закрытая усиленная дверь не даёт красть снаружи зала.
--- access(вор, владелец, участок) → nil — можно, иначе причина.
-local access: ((any, any, PlotService.Plot) -> string?)? = nil
+-- Проверка доступа к экспонату (DefenseService.Init): закрытая усиленная дверь не даёт начать кражу снаружи зала, а
+-- закончить — нигде. access(вор, владелец, участок, завершение ли) → nil — можно, иначе причина.
+type AccessCheck = (any, any, PlotService.Plot, boolean) -> string?
+local access: AccessCheck? = nil
 
-function TheftService.SetAccessCheck(check: (any, any, PlotService.Plot) -> string?)
+function TheftService.SetAccessCheck(check: AccessCheck)
 	access = check
 end
 
@@ -226,7 +227,7 @@ local function tryBegin(thief: any, plot: PlotService.Plot, slot: number)
 	if not owner or not DataService.GetData(thief) or not DataService.GetData(owner) then
 		return
 	end
-	local blocked = reachable(thief, plot, slot) or (access and access(thief, owner, plot))
+	local blocked = reachable(thief, plot, slot) or (access and access(thief, owner, plot, false))
 	if blocked then
 		Notify.Send(thief, blocked, "Stop")
 		return
@@ -287,7 +288,7 @@ local function tryComplete(thief: any, plot: PlotService.Plot, slot: number)
 	if not theft or theft.stage ~= "Lifting" or theft.slot ~= slot or not owner or theft.owner ~= owner.UserId then
 		return -- без начала удержания (подделанный Triggered) ничего не происходит
 	end
-	local blocked = reachable(thief, plot, slot) or (access and access(thief, owner, plot))
+	local blocked = reachable(thief, plot, slot) or (access and access(thief, owner, plot, true))
 	if blocked then
 		fail(thief, blocked)
 		return

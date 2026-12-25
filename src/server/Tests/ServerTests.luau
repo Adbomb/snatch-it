@@ -977,6 +977,45 @@ test(
 )
 
 test(
+	"D127 целая дверь: кражу не закончить и тому, кто уже внутри, — монстр на месте, руки пусты; взломана — закончить",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		TimeService.SkipTo("Preparation", -5)
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		check(museum.installed.Door, "дверь не встала")
+		doomNight()
+		local plotA = plotOf(A)
+		-- начало и конец в одном кадре: иначе такт двери сам выставит вора
+		local function take()
+			near(B, plotA.showcases[1])
+			B:ClearSent()
+			TheftService.Handlers.Begin(B, plotA, 1)
+			local theft = TheftService.Current(B) :: any
+			check(theft, "кража не началась: " .. table.concat(B:Notices(), "; "))
+			theft.startedAt -= GameConfig.Theft.HoldSeconds + 0.1
+			TheftService.Handlers.Complete(B, plotA, 1)
+		end
+		take()
+		check(
+			ItemRegistry.Get(uid).state == "Displayed" and ItemRegistry.GetCarriedBy(B) == nil,
+			"украл из-за целой двери"
+		)
+		check(B:WasNotified("Steel Door: break it open first"), "нет строки про взлом")
+		rested(B)
+		settle()
+		museum.hacked = true
+		take()
+		check(
+			ItemRegistry.Get(uid).state == "Stolen" and ItemRegistry.GetCarriedBy(B) == uid,
+			"дверь взломана, а не украсть: " .. table.concat(B:Notices(), "; ")
+		)
+	end
+)
+
+test(
 	"D52: красть только изнутри музея и при прямой видимости экспоната",
 	function(A, B, ctx)
 		-- постамент Эпического у боковой стены (место 6): шире Обычного — дотянуться можно и из-за стены
