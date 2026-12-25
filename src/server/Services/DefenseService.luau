@@ -18,7 +18,8 @@
 -- с начала удержания. Заняты руки или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
 -- списывается при установке (из data.defense.owned)
 -- и записывается в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
--- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся.
+-- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся. Ночь стала тихой
+-- (D126 п. 12) — поставленное сразу в запас (CallOff).
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
 -- Stock) и ставится только на музей этого уровня; устройства других уровней остаются в запасе и не удаляются; снятое
 -- и не отработавшее возвращается в запас своего уровня покупки.
@@ -604,7 +605,7 @@ local function install(player: any, kind: any, spot: any)
 		addDoorPrompt(device, player, plot)
 	end
 	m.installed[kind] = device
-	-- ночь этого круга (подготовка — его 10-й день); level — в запас какого уровня вернуть, если ночь не наступит
+	-- ночь этого круга (подготовка — его последний день); level — в запас какого уровня вернуть, если ночь не наступит
 	defense.installed[kind] = { cycle = GameTime.At(GameTime.Now()).cycle, level = level }
 	DataService.RequestSave(player)
 	DefenseService.Sync(player)
@@ -864,11 +865,11 @@ function DefenseService.OnPlayerLoaded(player: any)
 	end
 end
 
--- Игрок вышел: модели убираются; поставленное к ещё не прошедшей ночи — снова в запасе, в Судную ночь — отработало.
-function DefenseService.OnPlayerLeaving(player: any)
+-- Модели устройств игрока убираются; now — поставленное к ночи, которая в этот момент ещё не наступила, снова в запасе.
+local function takeDown(player: any, now: number?)
 	local defense = DataService.Defense(player)
-	if defense and not doomOpen() then
-		DefenseRules.Settle(defense, GameTime.Now(), nightStart, levelOf(player))
+	if defense and now then
+		DefenseRules.Settle(defense, now, nightStart, levelOf(player))
 	end
 	local m = museums[player.UserId]
 	if m then
@@ -876,6 +877,23 @@ function DefenseService.OnPlayerLeaving(player: any)
 			removeDevice(m, kind)
 		end
 		museums[player.UserId] = nil
+	end
+end
+
+-- Игрок вышел: поставленное к ещё не прошедшей ночи — снова в запасе, в Судную ночь — отработало.
+function DefenseService.OnPlayerLeaving(player: any)
+	takeDown(player, if doomOpen() then nil else GameTime.Now())
+end
+
+-- Судной ночи не будет (тихая, D126 п. 12): поставленное у всех — снова в запасе.
+function DefenseService.CallOff()
+	for _, owner in participants() do
+		local m = museums[owner.UserId]
+		if m and next(m.installed) then
+			takeDown(owner, -math.huge)
+			DataService.RequestSave(owner)
+			DefenseService.Sync(owner)
+		end
 	end
 end
 

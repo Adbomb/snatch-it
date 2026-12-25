@@ -7183,6 +7183,284 @@ test(
 	end
 )
 
+-- Тихая ночь (D126 п. 12) ──────────────────────────────────────────────────────────────────────────────────
+do
+	local QuietNightService = require(Server.Services.QuietNightService)
+
+	-- Кого считать на сервере: настоящий игрок Studio — не в счёт.
+	local function present(...: any)
+		local list = { ... }
+		QuietNightService.Owners = function()
+			return list
+		end
+	end
+
+	-- Перейти к фазе расписания на первую секунду, разрешив кругу стать тихим; что объявил сервер.
+	local function toPhase(phase: GameTime.Phase): GameTime.State
+		TimeService.SkipTo(phase, -1, true)
+		task.wait(0.3) -- подписчики фазы и хотя бы один такт времени
+		local state = TimeService.Current()
+		check(
+			ReplicatedStorage:GetAttribute("Phase") == state.phase
+				and ReplicatedStorage:GetAttribute("PhaseEndsAt") == state.endsAt,
+			"атрибуты фазы — не те, что на сервере"
+		)
+		return state
+	end
+
+	local function quietTest(name: string, fn: (any, any, Context) -> ())
+		test(name, function(A, B, ctx)
+			if not GameConfig.Time.QuietNight then
+				ctx.note("тихая ночь выключена")
+				return
+			end
+			local function loudDay()
+				TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+				task.wait(0.3)
+				check(GameTime.Quiet() == nil, "SkipTo не вернул громкий круг")
+			end
+			loudDay()
+			local ok, err = pcall(fn, A, B, ctx)
+			QuietNightService.Owners = nil
+			loudDay()
+			if not ok then
+				error(err, 0)
+			end
+		end)
+	end
+
+	quietTest(
+		"D126 тихая ночь: один на сервере — вместо подготовки день без новой фазы, вместо Судной ночи лунная, утром сдачи нет; вошёл второй — не передумали",
+		function(A, B, ctx)
+			local changes = 0
+			TimeService.OnPhaseChanged(function()
+				changes += 1
+			end)
+			displayOwn(ctx, A, 1)
+			displayOwn(ctx, B, 1)
+			present(A)
+			TimeService.SkipTo("Preparation", 1.5, true)
+			local before = TimeService.Current()
+			check(before.phase == "Day" and GameTime.Quiet() == nil, "решили раньше времени")
+			task.wait(0.1)
+			changes = 0
+			check(
+				waitUntil(function()
+					return GameTime.Quiet() ~= nil
+				end, 3),
+				"один на сервере, а круг не тихий"
+			)
+			check(
+				GameTime.Now() < before.endsAt,
+				"решили уже в подготовку: фаза успела смениться"
+			)
+			local night = before.endsAt + GameConfig.Time.PreparationLength
+			check(
+				GameTime.Quiet() == before.cycle and ReplicatedStorage:GetAttribute("PhaseEndsAt") == night,
+				"день не продлился до ночи"
+			)
+			task.wait(before.endsAt - GameTime.Now() + 0.5)
+			local now = GameTime.Now()
+			check(
+				ReplicatedStorage:GetAttribute("Phase") == "Day" and changes == 0 and GameTime.ExhibitLock(now) == nil,
+				"началась подготовка"
+			)
+			local nextNight = night + GameTime.CycleLength()
+			check(
+				GameTime.NextDoomAt(now) == nextNight
+					and GameTime.NextPrepAt(now) == nextNight - GameConfig.Time.PreparationLength,
+				"ближайшая Судная ночь — не в следующем круге"
+			)
+
+			present(A, B)
+			local state = toPhase("DoomNight")
+			check(state.phase == "Night" and state.startsAt == night, "ночь не лунная: " .. state.phase)
+			now = GameTime.Now()
+			check(
+				GameTime.DoomEventId(now) == nil and GameTime.TheftPhase(now) == nil,
+				"в лунную ночь можно красть"
+			)
+			near(B, plotOf(A).showcases[1])
+			TheftService.Handlers.Begin(B, plotOf(A), 1)
+			check(TheftService.Current(B) == nil, "в лунную ночь начали красть")
+			state = toPhase("Day")
+			check(
+				state.phase == "Day" and state.cycle == before.cycle + 1 and GameTime.ExhibitLock(GameTime.Now()) == nil,
+				"после тихой ночи — окно доставки"
+			)
+		end
+	)
+
+	quietTest(
+		"D126 тихая ночь: двое — громкая; посреди подготовки и ночи не меняется; грабить стало некого к началу ночи — тихая",
+		function(A, B, ctx)
+			displayOwn(ctx, A, 1)
+			present(A, B)
+			check(toPhase("Preparation").phase == "Preparation", "двое, а подготовки нет")
+			present(A)
+			TimeService.Update()
+			check(
+				TimeService.Current().phase == "Preparation",
+				"посреди подготовки передумали"
+			)
+			present(A, B)
+			check(toPhase("DoomNight").phase == "DoomNight", "двое, а Судной ночи нет")
+			present(A)
+			TimeService.Update()
+			check(
+				TimeService.Current().phase == "DoomNight" and GameTime.Quiet() == nil,
+				"посреди ночи передумали"
+			)
+
+			present(A, B)
+			check(
+				toPhase("Preparation").phase == "Preparation",
+				"двое, а второй подготовки нет"
+			)
+			present(A)
+			local state = toPhase("DoomNight")
+			check(
+				state.phase == "Night" and GameTime.Quiet() == state.cycle,
+				"вор вышел в подготовку, а ночь — " .. state.phase
+			)
+		end
+	)
+
+	quietTest(
+		"D126 тихая ночь: одни новички — подготовка идёт, первая ночь тихая и засчитана тем, у кого стоит монстр; вторая уже громкая",
+		function(A, B, ctx)
+			local RaidService = require(Server.Services.RaidService)
+			local players = { A, B }
+			for i = 1, 3 do -- вместе пятеро; настоящий игрок Studio занимает один из пяти участков
+				local C = TestPlayer.new("Тест_новичок" .. i)
+				ctx.track(C)
+				if not join(C) then
+					break
+				end
+				table.insert(players, C)
+			end
+			for i, player in players do
+				DataService.GetData(player).newcomer = { hint = 0, shown = {} }
+				if i < #players then
+					displayOwn(ctx, player, 1)
+				end
+			end
+			ctx.note(#players .. " новичков, у последнего музей пуст")
+			present(table.unpack(players))
+			check(
+				toPhase("Preparation").phase == "Preparation",
+				"новичков в начале подготовки сочли недоступными"
+			)
+			local state = toPhase("DoomNight")
+			check(
+				state.phase == "Night" and GameTime.Quiet() == state.cycle,
+				"все под защитой, а ночь громкая"
+			)
+			for i, player in players do
+				local want = if i < #players then state.cycle else nil
+				check(
+					DataService.GetData(player).newcomer.night == want,
+					player.Name
+						.. ": ночь защиты — "
+						.. tostring(DataService.GetData(player).newcomer.night)
+				)
+			end
+			check(
+				toPhase("Preparation").phase == "Preparation",
+				"вторая подготовка не началась"
+			)
+			state = toPhase("DoomNight")
+			check(
+				state.phase == "DoomNight" and RaidService.Block(A, state.cycle) == nil,
+				"вторая ночь новичков не громкая"
+			)
+		end
+	)
+
+	quietTest(
+		"D126 тихая ночь с поставленной дверью: дверь сразу в запасе, модели нет; музей не закрылся, удары не бьют; утром дверь на месте",
+		function(A, B, ctx)
+			DataService.AddCoins(A, 1e6)
+			displayOwn(ctx, A, 1)
+			present(A, B)
+			toPhase("Preparation")
+			DefenseService.Handlers.Action(A, "BuyDefense", "Door")
+			settle()
+			DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+			local device = DefenseService.Handlers.Museum(A.UserId).installed.Door
+			check(device and defenseStock(A, "Door") == 0, "дверь не встала")
+			local inside = plotOf(A).floorOrigin * SPOT.Yard
+			B:MoveTo(inside)
+			B:ClearSent()
+			present(A)
+			local state = toPhase("DoomNight")
+			check(state.phase == "Night", "ночь — " .. state.phase)
+			check(
+				defenseStock(A, "Door") == 1 and next(DataService.Defense(A).installed) == nil,
+				"дверь не вернулась в запас"
+			)
+			check(
+				device.model.Parent == nil and not DefenseService.Door(A).closed,
+				"дверь осталась у входа"
+			)
+			check(
+				(B.Character.PrimaryPart.Position - inside).Magnitude < 0.05
+					and not B:WasNotified("The museum closed for the night"),
+				"музей закрылся"
+			)
+			face(A, B, street(A))
+			local fb = PvpService.Handlers.Fighter(B)
+			PvpService.Handlers.Attack(A)
+			check(fb.hp == fb.maxHp, "в лунную ночь удар прошёл")
+			toPhase("Day")
+			check(defenseStock(A, "Door") == 1, "утром дверь списана")
+		end
+	)
+
+	quietTest(
+		"D126 тихая ночь: сервер запустился в подготовку или Судную ночь — круг сразу тихий, днём — нет",
+		function(A, B, ctx)
+			displayOwn(ctx, A, 1)
+			present(A, B)
+			QuietNightService.Handlers.Start()
+			check(GameTime.Quiet() == nil, "запуск днём сделал круг тихим")
+			for _, phase in { "Preparation", "DoomNight" } :: { GameTime.Phase } do
+				check(toPhase(phase).phase == phase, "двое, а круг не громкий: " .. phase)
+				QuietNightService.Handlers.Start()
+				TimeService.Update()
+				local state = TimeService.Current()
+				check(
+					GameTime.Quiet() == state.cycle and state.phase == (if phase == "DoomNight" then "Night" else "Day"),
+					phase .. ": после запуска — " .. state.phase
+				)
+				TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+			end
+		end
+	)
+
+	quietTest(
+		"D126 тихая ночь: SkipTo (тесты, TimeSkip, кнопка Raid) тихой её не делает, следующий круг — по общему правилу",
+		function(A, _B, ctx)
+			displayOwn(ctx, A, 1)
+			present(A)
+			TimeService.SkipTo("Preparation", 0.8)
+			task.wait(1.3)
+			check(TimeService.Current().phase == "Preparation", "подготовка после SkipTo — тихая")
+			TimeService.SkipTo("DoomNight", 0.8)
+			task.wait(1.3)
+			check(
+				TimeService.Current().phase == "DoomNight" and GameTime.Quiet() == nil,
+				"Судная ночь после SkipTo — тихая"
+			)
+			local loud = TimeService.Current().cycle
+			TimeService.SkipTo("DoomNight", -1)
+			check(TimeService.Current().phase == "DoomNight", "SkipTo посреди ночи — тихая")
+			check(TimeService.Current().cycle == loud + 1, "SkipTo не дошёл до следующей ночи")
+			check(toPhase("Preparation").phase == "Day", "следующий круг не стал тихим")
+		end
+	)
+end
+
 test(
 	"D120 вход: первый раз — на спавне, потом — в своём музее, на полу, лицом в зал и на свободном месте; из пушки не переносит",
 	function(A, B, ctx)

@@ -2,7 +2,8 @@
 -- серверах (новый сервер не начинает цикл заново) и у клиентов. Общее время — workspace:GetServerTimeNow():
 -- Unix-время сервера, клиент получает его синхронно со своим сервером.
 -- Круг: дни с обычной (лунной, D126) ночью, последний день — с подготовкой в конце — и Судная ночь; числа —
--- GameConfig.Time.
+-- GameConfig.Time. Plan — расписание; At — то же с тихим кругом (D126 п. 12): его номер — атрибут RaidQuiet на
+-- ReplicatedStorage (ставит QuietNightService), подмена — только здесь, остальные функции берут её из At.
 -- Ускорение в Studio: атрибуты TimeScale, TimeAnchorReal, TimeAnchorGame на ReplicatedStorage (ставит TimeService
 -- через DevTools) — их читают и сервер, и клиент. Зависит от Config/GameConfig.
 
@@ -37,8 +38,13 @@ function GameTime.CycleLength(): number
 	return (cfg.DoomEvery - 1) * NORMAL + cfg.DayLength + cfg.DoomNightLength
 end
 
--- Фаза в момент t (общее время, с).
-function GameTime.At(t: number): State
+-- Номер тихого круга: Судной ночи в нём нет. nil — такого не было.
+function GameTime.Quiet(): number?
+	return ReplicatedStorage:GetAttribute("RaidQuiet")
+end
+
+-- Фаза в момент t (общее время, с) по расписанию: тихий круг не учтён.
+function GameTime.Plan(t: number): State
 	local length = GameTime.CycleLength()
 	local cycle = math.floor((t - cfg.Epoch) / length)
 	local base = cfg.Epoch + cycle * length
@@ -71,6 +77,20 @@ function GameTime.At(t: number): State
 	}
 end
 
+-- Фаза в момент t. В тихом круге вместо подготовки продолжается день, вместо Судной ночи — обычная на то же время.
+function GameTime.At(t: number): State
+	local state = GameTime.Plan(t)
+	if state.day ~= cfg.DoomEvery or state.cycle ~= GameTime.Quiet() then
+		return state
+	elseif state.phase == "DoomNight" then
+		state.phase = "Night"
+	else
+		local nightStart = if state.phase == "Preparation" then state.endsAt else state.endsAt + cfg.PreparationLength
+		state.phase, state.startsAt, state.endsAt = "Day", nightStart - cfg.DayLength, nightStart
+	end
+	return state
+end
+
 -- Ночь ли это (обычная или Судная): коридор уровней закрыт.
 function GameTime.IsNight(phase: Phase): boolean
 	return phase == "Night" or phase == "DoomNight"
@@ -81,17 +101,19 @@ function GameTime.TrackClosed(phase: Phase?): boolean
 	return phase == "DoomNight"
 end
 
--- Общее время ближайшей Судной ночи (D119): в саму Судную ночь — следующей.
+-- Общее время ближайшей Судной ночи (D119): в саму Судную ночь — следующей; тихий круг пропускается.
 function GameTime.NextDoomAt(t: number): number
 	local length = GameTime.CycleLength()
-	local start = cfg.Epoch + (GameTime.At(t).cycle + 1) * length - cfg.DoomNightLength
-	return if t < start then start else start + length
+	local cycle = GameTime.Plan(t + cfg.DoomNightLength).cycle -- круг, чья Судная ночь ещё не началась
+	if cycle == GameTime.Quiet() then
+		cycle += 1
+	end
+	return cfg.Epoch + (cycle + 1) * length - cfg.DoomNightLength
 end
 
 -- Общее время ближайшей подготовки (D119 п. 6): когда она идёт или идёт Судная ночь — следующей.
 function GameTime.NextPrepAt(t: number): number
-	local at = GameTime.NextDoomAt(t) - cfg.PreparationLength
-	return if at > t then at else at + GameTime.CycleLength()
+	return GameTime.NextDoomAt(t + cfg.PreparationLength) - cfg.PreparationLength
 end
 
 -- Минут до ближайшей Судной ночи, вверх до целой (меньше 1 не бывает): «Raid Night in 23 min».
@@ -106,11 +128,12 @@ function GameTime.Clock(seconds: number): string
 end
 
 -- Окно доставки (D37, D46): первые DeliveryGrace секунд после Судной ночи — вор с добычей ещё может её донести,
--- новые кражи не начинаются. Возвращает конец окна или nil, если t не в нём.
+-- новые кражи не начинаются. После тихой ночи окна нет. Возвращает конец окна или nil, если t не в нём.
 function GameTime.DeliveryWindowEnd(t: number): number?
 	local state = GameTime.At(t)
-	if state.phase == "Day" and state.day == 1 and t < state.startsAt + cfg.DeliveryGrace then
-		return state.startsAt + cfg.DeliveryGrace
+	local closes = state.startsAt + cfg.DeliveryGrace
+	if state.phase == "Day" and state.day == 1 and t < closes and state.cycle - 1 ~= GameTime.Quiet() then
+		return closes
 	end
 	return nil
 end

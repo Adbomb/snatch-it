@@ -188,7 +188,8 @@ function DevTools.Init()
 		end
 		fn.Parent = folder
 	end
-	-- Команды атрибутом (MCP, проверка несколькими клиентами): folder.Command = "TimeSkip DoomNight 5" |
+	-- Команды атрибутом (MCP, проверка несколькими клиентами): folder.Command = "TimeSkip DoomNight 5 [quiet]" (quiet —
+	-- круг может стать тихим, D126) |
 	-- "TimeScale 10" | "TimeReset" | "GiveCoins <userId> <сумма>" | "MuseumLevel <userId> <1..10>" |
 	-- "GiveDefense <userId> <вид> <сколько> [уровень музея]" | "Exhibit <userId> <место> [предмет] [редкость]" |
 	-- "InstallDefense <userId> <вид> <x,z | Entrance | Gallery>" | "Strength <userId> <сила>" (только Studio, D53) |
@@ -220,7 +221,7 @@ function DevTools.Init()
 		local ok, result = pcall(function(): any
 			local command = words[1]
 			if command == "TimeSkip" then
-				local state = TimeService.SkipTo(words[2] :: any, tonumber(words[3]))
+				local state = TimeService.SkipTo(words[2] :: any, tonumber(words[3]), words[4] == "quiet")
 				return state and ("%s, день %d"):format(state.phase, state.day)
 			elseif command == "TimeScale" then
 				TimeService.SetScale(tonumber(words[2]) or 1)

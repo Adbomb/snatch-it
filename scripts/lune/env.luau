@@ -30,6 +30,7 @@ local MOUNTS = {
 
 local Env = {}
 Env.Globals = {} -- чего нет в Lune и что проверка подставляет модулям сама (например, Content)
+Env.Attributes = {} -- атрибуты для GetAttribute у любого объекта дерева (например, RaidQuiet у ReplicatedStorage)
 
 local PathMT = {}
 
@@ -74,6 +75,10 @@ PathMT.__index = function(self, key)
 	elseif key == "FindFirstChild" then
 		return function(_, name)
 			return child(path, name)
+		end
+	elseif key == "GetAttribute" then
+		return function(_, name)
+			return Env.Attributes[name]
 		end
 	elseif key == "Name" then
 		return path[#path]

@@ -139,8 +139,11 @@ function RaidCard.Show(at: number, total: number, onClose: () -> ()): Card
 	})
 	Motion.BindButton(close, 1.04, nil, onClose)
 
+	local function raidIn(): Loc.Text
+		return Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(GameTime.Now()))
+	end
 	local texts: { Loc.Text } = {
-		Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(GameTime.Now())),
+		raidIn(),
 		GuideRules.Card.Door,
 		GuideRules.Card.Thieves,
 	}
@@ -149,6 +152,11 @@ function RaidCard.Show(at: number, total: number, onClose: () -> ()): Card
 		tiles[i] = tile(box, i, T.Tiles[i], text)
 		tiles[i].Visible = false
 	end
+
+	-- ночь стала тихой (D126 п. 12): минуты — уже до следующей
+	local quiet = ReplicatedStorage:GetAttributeChangedSignal("RaidQuiet"):Connect(function()
+		Loc.Set(tiles[1]:FindFirstChild("Texte", true) :: TextLabel, raidIn())
+	end)
 
 	local function fit()
 		if not frame.Visible then
@@ -183,6 +191,7 @@ function RaidCard.Show(at: number, total: number, onClose: () -> ()): Card
 				place = nil
 				HudLayout.SetTopCenter(0)
 			end
+			quiet:Disconnect()
 			frame:Destroy()
 		end,
 	}

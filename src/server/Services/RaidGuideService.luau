@@ -85,6 +85,20 @@ local function victims(player: any, event: number?): boolean
 	return false
 end
 
+-- Судная ночь event, монстр новичка на постаменте: единственная ночь его защиты — эта, даже если она стала тихой (D126
+-- п. 12, QuietNightService). true — монстр на постаменте есть.
+function RaidGuideService.SpendNight(player: any, event: number): boolean
+	local data = DataService.GetData(player)
+	local record = data and data.newcomer
+	if type(record) ~= "table" or not displays(player.UserId) then
+		return false
+	end
+	if NewcomerRules.SpendNight(record, event, cfg.HintSeconds) then
+		DataService.RequestSave(player)
+	end
+	return true
+end
+
 -- Подсказка на экран (kind — ключ TEXTS или "Save"); nil — убрать.
 local function send(s: Session, kind: string?, seconds: number?)
 	if s.sent == kind then
@@ -131,11 +145,8 @@ local function serve(player: any, dt: number)
 	local state = GameTime.At(now)
 	local event = GameTime.DoomEventId(now)
 	local monster = displays(player.UserId)
-	if state.phase == "DoomNight" and event and monster then
+	if state.phase == "DoomNight" and event and RaidGuideService.SpendNight(player, event) then
 		s.night = event
-		if NewcomerRules.SpendNight(record, event, cfg.HintSeconds) then
-			DataService.RequestSave(player)
-		end
 	end
 	-- обучение идёт или ещё стоит его последняя строка: молчим
 	s.quiet = if GuideRules.StepOf(data) == GuideRules.Done then s.quiet + dt else 0
