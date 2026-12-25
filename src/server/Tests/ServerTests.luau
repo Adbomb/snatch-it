@@ -7414,6 +7414,20 @@ do
 			check(fb.hp == fb.maxHp, "в лунную ночь удар прошёл")
 			toPhase("Day")
 			check(defenseStock(A, "Door") == 1, "утром дверь списана")
+
+			-- тихой стала посреди подготовки (время перевели в её середину): дверь — тоже сразу в запасе
+			present(A, B)
+			toPhase("Preparation")
+			DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+			check(DefenseService.Door(A).closed, "вторая дверь не встала")
+			present(A)
+			TimeService.SkipTo("DoomNight", 5, true)
+			check(
+				TimeService.Current().phase == "Day"
+					and defenseStock(A, "Door") == 1
+					and not DefenseService.Door(A).closed,
+				"подготовка стала днём, а дверь стоит"
+			)
 		end
 	)
 

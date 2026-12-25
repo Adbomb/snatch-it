@@ -1,11 +1,12 @@
 -- Тихая ночь (D126 п. 12): решает, есть ли кого грабить, дважды — в начале подготовки и в начале Судной ночи (за
 -- GameConfig.Time.QuietLead секунд, до объявления фазы: TimeService.Before), и только «громкая → тихая». Тихий круг —
 -- атрибут RaidQuiet на ReplicatedStorage с его номером: фазу подменяет Shared/GameTime.At, у сервера и у клиентов.
--- Стала тихой в начале ночи — поставленная защита возвращается в запас, а новичку с монстром на постаменте эта ночь
--- засчитана как ночь защиты (D119): иначе сервер новичков был бы тихим всегда. Сервер запустился внутри подготовки или
--- Судной ночи — круг сразу тихий. Круг, в который перевели время (TimeService.SkipTo), — громкий, если тест не попросил
--- иначе. Выключатель — GameConfig.Time.QuietNight. Зависит от DataService, DefenseService, PlotService, RaidGuideService,
--- RaidService, TimeService, Shared/GameTime, Shared/QuietRules, Shared/RaidRules, GameConfig, Util/Log.
+-- Стала тихой — поставленная защита сразу возвращается в запас; стала в начале ночи — новичку с монстром на постаменте
+-- эта ночь засчитана как ночь защиты (D119): иначе сервер новичков был бы тихим всегда. Сервер запустился внутри
+-- подготовки или Судной ночи — круг сразу тихий. Круг, в который перевели время (TimeService.SkipTo), — громкий, если
+-- тест не попросил иначе. Выключатель — GameConfig.Time.QuietNight.
+-- Зависит от DataService, DefenseService, PlotService, RaidGuideService, RaidService, TimeService, Shared/GameTime,
+-- Shared/QuietRules, Shared/RaidRules, GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -79,11 +80,11 @@ local function decide()
 		"QuietNightService",
 		("круг %d — тихий: грабить некого (%s)"):format(cycle, state.phase)
 	)
+	DefenseService.CallOff() -- и в подготовку: время могли перевести в её середину, когда защита уже стоит
 	if event then
 		for _, owner in owners() do
 			RaidGuideService.SpendNight(owner, event)
 		end
-		DefenseService.CallOff()
 	end
 end
 
