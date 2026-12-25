@@ -111,7 +111,10 @@
   объявления встают под неё (`HudLayout.Under`). Слой «Tutoriel» включён всегда, прячется `Visible`. Модель двери для клиента —
   `ReplicatedStorage.RaidProps.Door`. DevTools: «Guide <userId> <0…6>»; в Studio кнопки — атрибут игрока DevGuide = "Skip" / "Close".
   ScreenGui с атрибутом KeepOnAim не прячется на шкале прицела, спрятанные сценой броска слои помечены HiddenByThrow.
+  Открытое окно шкала закрывает в том же кадре — `StudMotion.CloseNow` (до `hideInterface`: окно само возвращает спрятанные им слои);
+  «Инвентарь» в пушке, в полёте и под HiddenByThrow не открывается (D127). Проверка — `scripts/lune/check_windows.luau`.
 - **Судная ночь заметна всем (D119 п. 4):** таймер — минуты (`GameTime.NextDoomAt`, `MinutesToDoom`), последние 5 минут — часы;
+  что из подписей важнее — `GameTime.Caption` (D127: тихий круг — «No one to raid tonight» уже днём, обычная ночь — «Luck x2!»);
   `Controllers/RaidNightController` по атрибуту Phase показывает строку `AnnounceController.Show(text, "Raid")` и держит синее небо
   `World/RaidSky.Hold(причина, да/нет)` (свой ColorCorrectionEffect; инициализация — после ZoneAtmosphereController). Значок
   Судной ночи — луна обычной ночи, цвет — `UITokens.TimeHud.Glyphs`.
@@ -405,6 +408,11 @@
   `TheftService.OnPlayerLeaving` → `payRobber` (`theftEvent` вора потрачен, `thefts` и `lost` не растут).
 - Знак над музеем (D126 п. 10): `Services/RaidSignService` ставит атрибут участка `RaidSign` (Open, Door, Safe, Robbed, Empty; вне Судной
   ночи — nil) раз в `Theft.SignSeconds` и сразу по `RaidService.Changed`; рисует `Controllers/RaidSignController` (`UITokens.RaidSign`).
+  Robbed — и пока вор снимает или несёт (`TheftService.IsRobbed`), D127.
+- Взлом (D127): `DefenseService.hackRefusal` — и в начале, и в конце удержания; закончить кражу при целой двери нельзя нигде
+  (`TheftService.SetAccessCheck`, признак завершения). Цена отмычки — `DefenseRules.LockpickPrice` (доля `LockpickShare`); `HackPrices` —
+  только основа цен. Сервер закрывается в подготовку — защита возвращается в запас через `DataService.OnClosing` (обёрнут поверх ноши).
+- Атрибут игрока `TheftNight` — номер ночи его последней кражи: по нему строка цели (`GoalRules`) больше не зовёт красть.
 - Улучшение музея (D56): `Services/MuseumUpgradeService` — RemoteEvent MuseumUpgrade (клиент шлёт только номер
   следующего уровня) → ответ MuseumUpgradeResult `{ ok, code?, message?, level, slots, coins }`. Проверки по порядку:
   профиль и свой участок, обучение, последний уровень, «ровно следующий» (повторы и подделки — тихий отказ `Stale`),
@@ -550,7 +558,7 @@
     (имя действия); сервер: `OwnerTestService.run` — владелец, вид сервера, пауза; действия те же, что у команд
     чата, плюс `Goto` («К дракону» без боя, `GameConfig.OwnerTest.ViewAt`).
     Кнопки приёмки музея ×3 (только тестовый сервер, 2026-12-24): `Fill` — свой музей настоящими монстрами (ур. 10, места 1–24), музеи без
-    хозяина — показом (`DevRoof.FillFree`); `Raid` — за `RaidLead` 5 с до подготовки Судной ночи; `Tutorial` — профиль новичка и обучение с шага 1
+    хозяина — показом (`DevRoof.FillFree`); `Raid` — сосед с тремя монстрами, дверью и ловушкой (`Util/OwnerTestNeighbor`, D127) и время — за `RaidLead` 5 с до подготовки Судной ночи; `Tutorial` — профиль новичка и обучение с шага 1
     (ночью и в подготовку наступает день). Всё, что пишет в профиль, — `Util/OwnerTestProfile`: только профиль в памяти (`InMemory`), настоящий —
     отказ. В Studio — DevTools `OwnerTest <userId> Fill|Raid|Tutorial`. Место панели на телефоне — `check_hud`.
 - HUD v2 (D48 v2): иконки — `client/UI/HudIcons` по `UITokens.HudIcons` (путь CheckUIIcons или rbxassetid); колонка
