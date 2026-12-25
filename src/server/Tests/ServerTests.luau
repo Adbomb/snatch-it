@@ -2498,6 +2498,7 @@ test(
 			profile.stats.leftAt ~= nil,
 			"остановка сервера: время выхода не записано"
 		)
+		leave(C) -- профиль закрыт не выходом: участок сам не освободится
 	end
 )
 
@@ -2510,12 +2511,13 @@ test(
 		local plot = plotOf(A)
 		local line = "This player just joined — try another museum"
 		local fa = PvpService.Handlers.Fighter(A)
-		-- B пробует обокрасть и ударить; дошло ли до кражи и сняло ли HP
+		-- B пробует обокрасть и ударить; дошло ли до кражи (хозяину сказали о воре) и сняло ли HP
 		local function attacked(): (boolean, boolean)
 			rested(B)
+			A:ClearSent()
 			B:ClearSent()
 			steal(B, A, 1, 0.1) -- раньше срока: не унесёт, только начнёт
-			local began = not B:WasNotified(line)
+			local began = A:WasNotified("Theft.Started")
 			face(B, A, street(A))
 			PvpService.Handlers.Recover(A)
 			fa = PvpService.Handlers.Fighter(A)
@@ -2529,7 +2531,10 @@ test(
 		stats.nightSeen, stats.leftAt = nil, nil
 		PvpService.OnPlayerLoaded(A)
 		local began, hurt = attacked()
-		check(not began, "гостя грабят: " .. table.concat(B:Notices(), "; "))
+		check(
+			not began and B:WasNotified(line),
+			"гостя грабят или отказ не тот: " .. table.concat(B:Notices(), "; ")
+		)
 		check(not hurt, "гостя ударили")
 		check(ItemRegistry.Get(uid).state == "Displayed", "монстр не на месте")
 		-- ударил сам: защиты нет до конца ночи, вход заново её не вернёт
