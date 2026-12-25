@@ -37,7 +37,7 @@ GuideRules.Texts = {
 }
 -- Карточка Судной ночи (шаг 5): вторая и третья плитки и кнопка; первая — Loc.Msg("Guide.RaidIn", минут).
 GuideRules.Card = {
-	Door = "2 min before: buy a Steel Door",
+	Door = "Buy a Steel Door. Place it 2 min before",
 	Thieves = "Real thieves are players. You can snatch too!",
 	Close = "Got it!",
 }
