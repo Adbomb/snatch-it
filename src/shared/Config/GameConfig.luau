@@ -91,6 +91,7 @@ GameConfig.Defense = {
 	HackSeconds = 5, -- «Hack»: есть отмычка уровня двери или выше
 	BreakSeconds = 12, -- «Break»: без отмычки (D126)
 	BreakNotice = 5, -- не чаще, чем раз в столько секунд, хозяину «ломают дверь»
+	BreakTolerance = 1, -- запас на сеть при проверке удержания «Break» (D127); у «Hack» — Theft.HoldTolerance
 	Hall = {
 		MinX = MuseumLayout.Plot.Inside.MinX, -- внутренний пол музея (оба этажа, до стен)
 		MaxX = MuseumLayout.Plot.Inside.MaxX,

@@ -14,12 +14,14 @@
 -- наибольшего HP вора. Лазер, ловушка и капкан смотрят путь вора за такт с
 -- высотой (DefenseRules.CrossedLaser, ZoneHit): бегущий вор не проскакивает их между проверками, перепрыгнувший — не задевает. Подсветка устройства: дежурит — бирюзовая, сработало — красная. Взлом двери — удержание, уроном не прерывается,
 -- подсказка — у точки Door.Hack, дверь открыта для всех до конца ночи (D126): есть отмычка уровня двери или выше —
--- «Hack», тихо, HackSeconds, отмычка расходуется; нет — «Break», BreakSeconds, хозяину строка. Вид и время помнит сервер
--- с начала удержания. Заняты руки или лимит кражи этой ночи потрачен (TheftService.Limit) — отказ до удержания. Устройство защиты
--- списывается при установке (из data.defense.owned)
--- и записывается в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
--- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся. Ночь стала тихой
--- (D126 п. 12) — поставленное сразу в запас (CallOff).
+-- «Hack», тихо, HackSeconds, отмычка расходуется; нет — «Break», BreakSeconds, хозяину строка в начале и в конце. Вид
+-- и время помнит сервер с начала удержания. Заняты руки, лимит кражи этой ночи потрачен (TheftService.Limit) или музей
+-- грабить нельзя — отказ и до удержания, и в его конце: дверь и отмычка целы (D127). Закончить кражу при целой двери
+-- нельзя нигде (SetAccessCheck). Устройство защиты списывается при установке (из data.defense.owned) и записывается
+-- в data.defense.installed с номером круга Судной ночи: снял в подготовку или вышел до ночи — вернётся
+-- (DefenseRules.Settle при входе), отработало ночь — исчезает; купленное и не установленное остаётся. Сервер закрылся в
+-- подготовку — вернётся с последней записью профиля (DataService.OnClosing, D127). Ночь стала тихой (D126 п. 12) —
+-- поставленное сразу в запас (CallOff).
 -- D56: купленное устройство привязано к уровню музея на момент покупки (запас — по уровням, DefenseRules.Add / Take /
 -- Stock) и ставится только на музей этого уровня; снятое и не отработавшее возвращается в запас своего уровня покупки.
 -- D126 п. 7: запас прежних уровней продаётся по полной цене — при улучшении музея (DataService.UpgradeMuseum) и при
@@ -444,10 +446,19 @@ local function lockpick(defense: any, need: number): number?
 	return nil
 end
 
+-- Почему вору взлом ничего не даст: заняты руки, лимиты кражи этой ночи, музей, который грабить нельзя (RaidService).
+-- nil — можно. Спрашивают и начало удержания, и его конец: за это время ответ мог измениться (D127).
+local function hackRefusal(thief: any, owner: any): Loc.Text?
+	if ItemRegistry.GetCarriedBy(thief) then
+		return HANDS_FULL
+	end
+	return TheftService.Limit(thief, owner) or refusal(owner)
+end
+
 -- Взлом двери: удержание «Hack» (с отмычкой) или «Break» (без неё). Начало засчитывается только по правилам: Судная
 -- ночь, чужая закрытая дверь, взломщик рядом и не оглушён (иначе «начать заранее и сразу завершить» обошло бы удержание
--- у двери). Отказы, из-за которых держать незачем, — сразу: заняты руки, музей, который грабить нельзя (RaidService),
--- лимиты кражи этой ночи. Вид решается здесь и до конца удержания не меняется; отмычку списывает hackComplete.
+-- у двери). Отказы, из-за которых держать незачем (hackRefusal), — сразу. Вид решается здесь и до конца удержания не
+-- меняется; отмычку списывает hackComplete.
 local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	local m = museumOf(owner.UserId)
 	m.hackBegan[thief] = nil
@@ -461,13 +472,9 @@ local function hackBegin(thief: any, owner: any, plot: PlotService.Plot)
 	then
 		return
 	end
-	if ItemRegistry.GetCarriedBy(thief) then
-		Notify.Send(thief, HANDS_FULL, "Stop")
-		return
-	end
-	local limit = TheftService.Limit(thief, owner) or refusal(owner)
-	if limit then
-		Notify.Send(thief, limit, "Stop")
+	local reason = hackRefusal(thief, owner)
+	if reason then
+		Notify.Send(thief, reason, "Stop")
 		return
 	end
 	local defense = DataService.Defense(thief)
@@ -497,15 +504,22 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	if not door or m.hacked or thief == owner or not doomOpen() or thief:GetAttribute("Knocked") then
 		return
 	end
-	local hold = if began and began.pick then cfg.HackSeconds else cfg.BreakSeconds
-	if not began or os.clock() - began.at < hold - GameConfig.Theft.HoldTolerance then
+	if not began then
 		return -- без удержания (подделанный Triggered) взлом не засчитывается
+	end
+	local need = if began.pick
+		then cfg.HackSeconds - GameConfig.Theft.HoldTolerance
+		else cfg.BreakSeconds - cfg.BreakTolerance
+	if os.clock() - began.at < need then
+		Notify.Send(thief, "Break-in failed — try again", "Stop")
+		return
 	end
 	if not nearDoor(thief, plot) then
 		return
 	end
-	if ItemRegistry.GetCarriedBy(thief) then -- взял монстра за время удержания: отмычка цела
-		Notify.Send(thief, HANDS_FULL, "Stop")
+	local reason = hackRefusal(thief, owner)
+	if reason then -- дверь и отмычка целы
+		Notify.Send(thief, reason, "Stop")
 		return
 	end
 	local defense = DataService.Defense(thief)
@@ -523,7 +537,9 @@ local function hackComplete(thief: any, owner: any, plot: PlotService.Plot)
 	DefenseService.Sync(thief)
 	DefenseService.Sync(owner)
 	Notify.Send(thief, "Door broken — it stays open until morning", "Go")
-	Notify.Send(owner, "Someone broke your door!", "Stop")
+	if not began.pick then
+		Notify.Send(owner, "Someone broke your door!", "Stop") -- отмычка — тихая до конца
+	end
 end
 
 local function addDoorPrompt(device: Device, owner: any, plot: PlotService.Plot)

@@ -3038,6 +3038,91 @@ test(
 )
 
 test(
+	"D127 конец взлома проверяется заново: уже украл, музей потерял, монстр остался один, не додержал — строка, дверь и отмычка целы; запас «Break» — 1 с, «Hack» — прежний",
+	function(A, B, ctx)
+		local cfg = GameConfig.Defense
+		local shown = displayOwn(ctx, A, 1)
+		TimeService.SkipTo("Preparation", -5)
+		DefenseRules.Add(DataService.Defense(A).owned, "Door", 1, 1)
+		settle()
+		DefenseService.Handlers.Action(A, "Install", "Door", "Entrance")
+		local museum = DefenseService.Handlers.Museum(A.UserId)
+		check(museum.installed.Door, "дверь не встала")
+		doomNight()
+		local plotA = plotOf(A)
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4)) -- на крыльце у ворот
+		local event = GameTime.DoomEventId(GameTime.Now()) :: number
+		local hacks = DataService.Defense(B).hacks
+		hacks.L1 = 1
+		-- начал по правилам и держал seconds: открылась ли дверь; meanwhile — что случилось за время удержания
+		local function hack(seconds: number, meanwhile: (() -> ())?): boolean
+			museum.hacked = false
+			A:ClearSent()
+			B:ClearSent()
+			DefenseService.Handlers.HackBegin(B, A, plotA)
+			local began = museum.hackBegan[B] :: any
+			check(began, "взлом не начался: " .. table.concat(B:Notices(), "; "))
+			began.at -= seconds
+			if meanwhile then
+				meanwhile()
+			end
+			DefenseService.Handlers.HackComplete(B, A, plotA)
+			return museum.hacked
+		end
+		local function refused(when: string, reason: string, meanwhile: () -> ())
+			check(not hack(cfg.HackSeconds, meanwhile), when .. ": дверь открылась")
+			check(
+				hacks.L1 == 1 and B:WasNotified(reason),
+				("%s: отмычек %s, %s"):format(when, tostring(hacks.L1), table.concat(B:Notices(), "; "))
+			)
+		end
+
+		DefenseService.Handlers.HackComplete(B, A, plotA)
+		check(
+			not museum.hacked and #B:Notices() == 0,
+			"поддельный конец без начала: дверь открылась или пришла строка"
+		)
+		refused("уже украл", "You already snatched an item tonight", function()
+			DataService.SetStat(B, "theftEvent", event)
+		end)
+		DataService.SetStat(B, "theftEvent", event - 1)
+		refused("музей потерял", "This museum already lost an item tonight", function()
+			DataService.SetStat(A, "lossEvent", event)
+		end)
+		DataService.SetStat(A, "lossEvent", event - 1)
+		local items, spare = DataService.GetData(A).items, nil :: any
+		for id in items do
+			spare = if id ~= shown then id else spare
+		end
+		local record = items[spare]
+		refused("монстр остался один", "This is their only monster", function()
+			items[spare] = nil
+		end)
+		items[spare] = record
+
+		local early, broke = "Break-in failed — try again", "Someone broke your door!"
+		check(
+			not hack(cfg.HackSeconds - 0.5) and hacks.L1 == 1 and B:WasNotified(early),
+			"«Hack» на 0.5 с раньше: " .. table.concat(B:Notices(), "; ")
+		)
+		check(
+			hack(cfg.HackSeconds - 0.2) and hacks.L1 == 0,
+			"«Hack» с прежним запасом не открыл: " .. table.concat(B:Notices(), "; ")
+		)
+		check(#A:Notices() == 0, "отмычка не тихая: " .. table.concat(A:Notices(), "; "))
+		check(
+			not hack(cfg.BreakSeconds - 1.1) and B:WasNotified(early) and not A:WasNotified(broke),
+			"«Break» раньше запаса в 1 с: " .. table.concat(B:Notices(), "; ")
+		)
+		check(
+			hack(cfg.BreakSeconds - 0.9) and A:WasNotified(broke),
+			"«Break» в запасе 1 с не открыл или хозяин не узнал: "
+				.. table.concat(B:Notices(), "; ")
+		)
+	end
+)
+
+test(
 	"D126 дверь без отмычки: «Break» 12 с и строка хозяину не чаще раза в 5 с; с отмычкой — «Hack» 5 с, тихо; вид — с начала удержания, списание только у «Hack»",
 	function(A, B, ctx)
 		local cfg = GameConfig.Defense
