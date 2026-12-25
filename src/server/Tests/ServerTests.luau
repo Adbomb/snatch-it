@@ -2508,7 +2508,6 @@ test(
 		local RaidService = require(Server.Services.RaidService)
 		local uid = displayOwn(ctx, A, 1)
 		local stats = DataService.GetData(A).stats
-		local plot = plotOf(A)
 		local line = "This player just joined — try another museum"
 		local fa = PvpService.Handlers.Fighter(A)
 		-- B пробует обокрасть и ударить; дошло ли до кражи (хозяину сказали о воре) и сняло ли HP
