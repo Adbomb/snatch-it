@@ -1,0 +1,46 @@
+{
+ "id": "Z8IcespineBear",
+ "slug": "z8_bear_boss",
+ "face": "kind",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "tris": 5754,
+ "budget": 6500,
+ "scale": 0.98891,
+ "height": 5.0,
+ "size_blender": [
+  3.43,
+  6.895,
+  5.056
+ ],
+ "uv": {
+  "uv_fill": 0.368,
+  "texels_per_stud": 35.606
+ },
+ "glow": true,
+ "maps": [
+  "color",
+  "emis",
+  "metal",
+  "normal",
+  "rough"
+ ],
+ "parts": [
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "warnings": [],
+ "axes": "Blender: морда −y, z вверх; FBX: axis_forward −Z, up Y (как существа боссов)"
+}

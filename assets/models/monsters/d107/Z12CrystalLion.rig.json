@@ -1,0 +1,519 @@
+{
+ "id": "Z12CrystalLion",
+ "name_ru": "Кристальный лев",
+ "rarity": "Common/Rare",
+ "set": "d107",
+ "module": "scripts/blender/d107/z12_lion_boss.py",
+ "made_by": "scripts/blender/d107/d107_boss_export.py",
+ "axes": "Roblox: x, y вверх, z; лицо к +Z (игра поворачивает на 180°, как CreatureRigs); 1 = 1 стад",
+ "root": "Root",
+ "order": [
+  "Root",
+  "Body",
+  "Head",
+  "UpperFL",
+  "ThighBL",
+  "UpperFR",
+  "ThighBR",
+  "Tail",
+  "LowerFL",
+  "ShinBL",
+  "LowerFR",
+  "ShinBR",
+  "FootFL",
+  "FootBL",
+  "FootFR",
+  "FootBR"
+ ],
+ "parts": {
+  "Root": {
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "root",
+   "hidden": true,
+   "mesh": null
+  },
+  "Body": {
+   "parent": "Root",
+   "pivot": [
+    0.0,
+    2.4264,
+    -0.4883
+   ],
+   "center": [
+    0.0,
+    0.5267,
+    0.5754
+   ],
+   "size": [
+    2.3824,
+    3.74,
+    4.5079
+   ],
+   "role": "body",
+   "pivot_from": "z12_lion_boss",
+   "limit": "spine",
+   "limit_deg": [
+    -15,
+    15
+   ],
+   "mesh": "Art_Z12CrystalLion_Body"
+  },
+  "Head": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    3.2199,
+    1.6481
+   ],
+   "center": [
+    0.0,
+    0.3511,
+    0.5154
+   ],
+   "size": [
+    2.9316,
+    2.8702,
+    2.1615
+   ],
+   "role": "head",
+   "pivot_from": "z12_lion_boss",
+   "limit": "neck",
+   "limit_deg": [
+    -30,
+    30
+   ],
+   "mesh": "Art_Z12CrystalLion_Head"
+  },
+  "UpperFL": {
+   "parent": "Body",
+   "pivot": [
+    0.8546,
+    2.3959,
+    0.763
+   ],
+   "center": [
+    0.0341,
+    -0.2133,
+    0.0686
+   ],
+   "size": [
+    0.6176,
+    1.4659,
+    0.9937
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12CrystalLion_UpperFL"
+  },
+  "ThighBL": {
+   "parent": "Body",
+   "pivot": [
+    0.6714,
+    2.4264,
+    -1.526
+   ],
+   "center": [
+    -0.0073,
+    -0.2833,
+    -0.0076
+   ],
+   "size": [
+    0.6571,
+    1.6061,
+    1.0547
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12CrystalLion_ThighBL"
+  },
+  "UpperFR": {
+   "parent": "Body",
+   "pivot": [
+    -0.8546,
+    2.3959,
+    0.763
+   ],
+   "center": [
+    -0.0341,
+    -0.2133,
+    0.0686
+   ],
+   "size": [
+    0.6176,
+    1.4659,
+    0.9937
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12CrystalLion_UpperFR"
+  },
+  "ThighBR": {
+   "parent": "Body",
+   "pivot": [
+    -0.6714,
+    2.4264,
+    -1.526
+   ],
+   "center": [
+    0.0073,
+    -0.2833,
+    -0.0076
+   ],
+   "size": [
+    0.6571,
+    1.6061,
+    1.0547
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "hip",
+   "limit_deg": [
+    -50,
+    60
+   ],
+   "mesh": "Art_Z12CrystalLion_ThighBR"
+  },
+  "Tail": {
+   "parent": "Body",
+   "pivot": [
+    0.0,
+    2.7316,
+    -2.0143
+   ],
+   "center": [
+    0.0,
+    -0.7553,
+    -0.6974
+   ],
+   "size": [
+    0.5632,
+    1.8298,
+    1.6891
+   ],
+   "role": "tail",
+   "pivot_from": "z12_lion_boss",
+   "limit": "tail",
+   "limit_deg": [
+    -35,
+    35
+   ],
+   "mesh": "Art_Z12CrystalLion_Tail"
+  },
+  "LowerFL": {
+   "parent": "UpperFL",
+   "pivot": [
+    0.8241,
+    1.5718,
+    0.6104
+   ],
+   "center": [
+    0.0889,
+    -0.4886,
+    0.0546
+   ],
+   "size": [
+    0.7395,
+    1.5885,
+    1.2704
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12CrystalLion_LowerFL",
+   "bend": "back"
+  },
+  "ShinBL": {
+   "parent": "ThighBL",
+   "pivot": [
+    0.6714,
+    1.5718,
+    -1.4955
+   ],
+   "center": [
+    0.0195,
+    -0.496,
+    -0.3155
+   ],
+   "size": [
+    0.5591,
+    1.6041,
+    1.0599
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12CrystalLion_ShinBL",
+   "bend": "forward"
+  },
+  "LowerFR": {
+   "parent": "UpperFR",
+   "pivot": [
+    -0.8241,
+    1.5718,
+    0.6104
+   ],
+   "center": [
+    -0.0889,
+    -0.4886,
+    0.0546
+   ],
+   "size": [
+    0.7395,
+    1.5885,
+    1.2704
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12CrystalLion_LowerFR",
+   "bend": "back"
+  },
+  "ShinBR": {
+   "parent": "ThighBR",
+   "pivot": [
+    -0.6714,
+    1.5718,
+    -1.4955
+   ],
+   "center": [
+    -0.0195,
+    -0.496,
+    -0.3155
+   ],
+   "size": [
+    0.5591,
+    1.6041,
+    1.0599
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "knee",
+   "limit_deg": [
+    0,
+    130
+   ],
+   "mesh": "Art_Z12CrystalLion_ShinBR",
+   "bend": "forward"
+  },
+  "FootFL": {
+   "parent": "LowerFL",
+   "pivot": [
+    0.8241,
+    0.3815,
+    1.0072
+   ],
+   "center": [
+    0.0152,
+    -0.1465,
+    0.2396
+   ],
+   "size": [
+    0.7801,
+    0.4578,
+    0.998
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12CrystalLion_FootFL"
+  },
+  "FootBL": {
+   "parent": "ShinBL",
+   "pivot": [
+    0.702,
+    0.3815,
+    -2.0143
+   ],
+   "center": [
+    0.0304,
+    -0.1465,
+    0.2548
+   ],
+   "size": [
+    0.6733,
+    0.4578,
+    0.998
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12CrystalLion_FootBL"
+  },
+  "FootFR": {
+   "parent": "LowerFR",
+   "pivot": [
+    -0.8241,
+    0.3815,
+    1.0072
+   ],
+   "center": [
+    -0.0152,
+    -0.1465,
+    0.2396
+   ],
+   "size": [
+    0.7801,
+    0.4578,
+    0.998
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12CrystalLion_FootFR"
+  },
+  "FootBR": {
+   "parent": "ShinBR",
+   "pivot": [
+    -0.702,
+    0.3815,
+    -2.0143
+   ],
+   "center": [
+    -0.0304,
+    -0.1465,
+    0.2548
+   ],
+   "size": [
+    0.6733,
+    0.4578,
+    0.998
+   ],
+   "role": "leg",
+   "pivot_from": "z12_lion_boss",
+   "limit": "ankle",
+   "limit_deg": [
+    -40,
+    40
+   ],
+   "mesh": "Art_Z12CrystalLion_FootBR"
+  }
+ },
+ "limits_deg": {
+  "hip": [
+   -50,
+   60
+  ],
+  "knee": [
+   0,
+   130
+  ],
+  "ankle": [
+   -40,
+   40
+  ],
+  "spine": [
+   -15,
+   15
+  ],
+  "neck": [
+   -30,
+   30
+  ],
+  "tail": [
+   -35,
+   35
+  ]
+ },
+ "clips": {
+  "required": [
+   "idle",
+   "run",
+   "walk",
+   "struggle"
+  ],
+  "optional": [
+   "pounce"
+  ],
+  "run_cycle_s": 0.5
+ },
+ "height": 5.0,
+ "tris": {
+  "total": 4711,
+  "by_part": {
+   "Body": 1405,
+   "Head": 1398,
+   "UpperFL": 112,
+   "ThighBL": 40,
+   "UpperFR": 112,
+   "ThighBR": 40,
+   "Tail": 196,
+   "LowerFL": 186,
+   "ShinBL": 167,
+   "LowerFR": 187,
+   "ShinBR": 168,
+   "FootFL": 174,
+   "FootBL": 176,
+   "FootFR": 174,
+   "FootBR": 176
+  }
+ },
+ "maps": {
+  "color": "textures/monsters/d107/Z12CrystalLion_color.png",
+  "normal": "textures/monsters/d107/Z12CrystalLion_normal.png",
+  "rough": "textures/monsters/d107/Z12CrystalLion_rough.png",
+  "metal": "textures/monsters/d107/Z12CrystalLion_metal.png",
+  "emis": "textures/monsters/d107/Z12CrystalLion_emis.png"
+ },
+ "eye_cam": {
+  "part": "Head",
+  "position": [
+   0.0,
+   3.6319,
+   2.6003
+  ],
+  "offset": [
+   0.0,
+   0.412,
+   0.9522
+  ],
+  "pitch_deg": -15.0,
+  "note": "Attachment EyeCam: смещение от точки вращения части в осях модели"
+ },
+ "warnings": [],
+ "face": "kind",
+ "rarity_note": "D100/D108: рост — по редкости особи; это лицо — Обычный и Редкий"
+}
