@@ -6,6 +6,8 @@
 -- подсказка не прячется (иначе удержание сорвалось бы). Видимость экспоната проверяет сервер.
 -- «Replace» («Смысл игры», ч. 4) — единственная подсказка хозяину на занятом месте: только со своей ношей, которой на это
 -- место можно, и без замка экспонатов; в ней доход нынешнего и ноши. У тумбы входа — только с Легендарным, от её края.
+-- «Display» (D125): у постамента — только с ношей, которая на нём стоит (Легендарного — нет), и под замком тоже: сервер
+-- скажет, куда деть монстра; у тумбы входа — от её края, у мест крыши 22–24 — стоя на крыше, оба — без замка.
 -- Пушка (D101): «В пушку» / «Выйти» — только у своей.
 -- Зависит от тега MuseumPrompt, атрибутов, InventoryController, Loc, Shared/MuseumSpace, GameTime, NumberFormat, RoofSlots.
 
@@ -31,7 +33,7 @@ local holding: { [ProximityPrompt]: boolean } = {} -- «Украсть», кот
 
 local MuseumPromptController = {}
 
-local STEAL_CHECK = 0.25 -- секунд между проверками «внутри музея» в Судную ночь и «Replace», пока несут монстра
+local STEAL_CHECK = 0.25 -- секунд между проверками «внутри музея» в Судную ночь и, пока несут монстра, — «Replace», тумбы и крыши
 
 -- Игрок там, откуда крадут с места slot: внутри музея участка plot или, у места крыши, на крыше (D52, D112).
 local function insideOf(plot: Model, slot: any): boolean
@@ -45,18 +47,21 @@ local function insideOf(plot: Model, slot: any): boolean
 	return MuseumSpace.CanStealFrom(space, root.Position, slot)
 end
 
--- Встанет ли своя ноша на место holder сейчас. Точка у тумбы входа (Attachment) заодно переезжает к ближайшему к игроку
--- краю: тумба большая, подсказка — рядом с ним.
-local function fits(holder: Instance): boolean
+-- Можно ли особи в руках на место holder: Легендарному — только на тумбу входа и крышу, остальным — только на постаменты.
+local function allowed(holder: Instance): boolean
 	local itemId = player:GetAttribute("CarryingItemId") :: any
-	if
-		GameTime.ExhibitLock(GameTime.Now())
-		or not RoofSlots.Allowed(itemId, player:GetAttribute("CarryingRarity"), holder:GetAttribute("Slot") :: any)
-	then
+	return RoofSlots.Allowed(itemId, player:GetAttribute("CarryingRarity"), holder:GetAttribute("Slot") :: any)
+end
+
+-- Встанет ли своя ноша на место holder музея plot сейчас. Точка у тумбы входа (Attachment) заодно переезжает к
+-- ближайшему к игроку краю: тумба большая, подсказка — рядом с ним.
+local function fits(holder: Instance, plot: Model): boolean
+	if GameTime.ExhibitLock(GameTime.Now()) or not allowed(holder) then
 		return false
 	end
 	if not holder:IsA("Attachment") then
-		return true
+		local slot = holder:GetAttribute("Slot")
+		return not RoofSlots.Is(slot) or insideOf(plot, slot) -- место крыши — только с крыши (D125)
 	end
 	local box = holder.Parent :: BasePart
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -113,9 +118,12 @@ local function shouldShow(prompt: ProximityPrompt): boolean
 	if action == "VaultInventory" or action == "VaultDefense" then
 		return true -- своё хранилище (D48-C); окно откроет сервер после проверки
 	elseif action == "Display" then
-		return not occupied and carrying and (not holder:IsA("Attachment") or fits(holder))
+		if occupied or not carrying then
+			return false
+		end
+		return if RoofSlots.Is(holder:GetAttribute("Slot")) then fits(holder, plot) else allowed(holder)
 	elseif action == "Replace" then
-		return occupied and player:GetAttribute("CarryingUid") ~= nil and fits(holder)
+		return occupied and player:GetAttribute("CarryingUid") ~= nil and fits(holder, plot)
 	elseif action == "FromStorage" then
 		return not occupied and not carrying and stored > 0
 	elseif action == "ChestStore" then
@@ -200,15 +208,16 @@ function MuseumPromptController.Init()
 	player:GetAttributeChangedSignal("Knocked"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("HackDevices"):Connect(refreshAll)
 	ReplicatedStorage:GetAttributeChangedSignal("Phase"):Connect(refreshAll)
-	-- «Украсть» зависит от того, где стоит игрок: в Судную ночь — проверять по ходу; «Replace» и тумба входа — тоже
+	-- «Украсть» зависит от того, где стоит игрок: в Судную ночь — проверять по ходу; «Replace», тумба и крыша — тоже
 	task.spawn(function()
 		while true do
 			task.wait(STEAL_CHECK)
 			if player:GetAttribute("CarryingUid") ~= nil then
 				for prompt in prompts do
+					local action, holder = prompt:GetAttribute("Action"), prompt.Parent
 					if
-						prompt:GetAttribute("Action") == "Replace"
-						or (prompt.Parent and prompt.Parent:IsA("Attachment"))
+						action == "Replace"
+						or (action == "Display" and holder and RoofSlots.Is(holder:GetAttribute("Slot")))
 					then
 						refresh(prompt)
 					end

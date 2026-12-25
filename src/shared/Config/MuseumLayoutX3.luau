@@ -127,10 +127,12 @@ MuseumLayoutX3.RoofAccess = {
 		Guard = { Height = 4, Gap = 2.95, Short = 3 },
 	},
 	Sign = { Size = V(11, 2, 0.3), Low = 7.5, Back = 1, Post = 0.5, Pixels = 50 },
-	Label = { Size = V(38, 5, 0.4), Sink = 0.3, Pixels = 20 },
+	-- Shift — на сколько доска стоит от середины плиты по z музея (места 21–24 по порядку и босс): в середине золотой ромб,
+	-- ±14 у мест и ±20 у босса (roof_pad в scripts/blender/museum_b_kit.py, × K), доска его не режет
+	Label = { Size = V(38, 5, 0.4), Sink = 0.3, Pixels = 20, Shift = { Places = { -15, -15, 15, 15 }, Boss = 21 } },
 	Edge = { Height = 12, Thick = 0.5, Court = 60 },
 	Floor = times(B.RoofAccess.Floor),
-	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48: меньше 34 не хватит до края крыла
+	Spot = { Height = 2.5, Reach = 41 }, -- «Украсть» — с 48, «Display» — с 47.5: меньше 34 не хватит до края крыла
 	Zone = { Margin = 1, Above = 20 },
 }
 MuseumLayoutX3.Boss = times(B.Boss) -- рост 75

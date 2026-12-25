@@ -47,6 +47,7 @@ end
 print("Набор:")
 check(MuseumSet.Name == "X3" and L ~= B, "выбран не X3")
 -- Поля одинаковые: чего нет в одном из наборов — ошибка в игре только после включения.
+local ONLY_X3 = { ["набор.Map"] = "Plaza", ["раскладка.RoofAccess.Label"] = "Shift" } -- площадь и сдвиг досок крыши
 local function same(a: any, b: any, path: string)
 	if type(a) ~= "table" or type(b) ~= "table" then
 		check(typeof(a) == typeof(b), path .. ": разные типы")
@@ -55,7 +56,7 @@ local function same(a: any, b: any, path: string)
 	for key in b do
 		-- списки (деревья, лампы) могут быть разной длины
 		check(
-			type(key) == "number" or a[key] ~= nil or (path == "набор.Map" and key == "Plaza"), -- площадь — только у ×3
+			type(key) == "number" or a[key] ~= nil or ONLY_X3[path] == key,
 			("%s.%s: нет в старом"):format(path, tostring(key))
 		)
 	end
@@ -848,6 +849,12 @@ local RoofAccessService = Env.Require("ServerScriptService.Server.Services.RoofA
 local MuseumSpace = Env.Require(Shared .. "MuseumSpace")
 RoofAccessService.Init()
 local BODY = 1.5 -- полуширина персонажа с запасом
+-- Золото плит крыши (roof_pad в scripts/blender/museum_b_kit.py, × 3): полуразмеры плиты → ромб в середине и рамка изнутри
+local function gold(hx: number, hz: number)
+	return { rhomb = math.min(hx, hz) * 0.42 * 3, x = (hx - 2.35) * 3, z = (hz - 2.35) * 3 }
+end
+local PAD_GOLD, BOSS_GOLD = gold(11.1, 16.5), gold(15.9, 17.1)
+local ALONG = { [21] = -15, [22] = -15, [23] = 15, [24] = 15, Boss = 21 } -- решённый сдвиг досок по z музея (D125)
 local BALCONY = L.Size.Floor2
 -- Габарит повёрнутой детали в осях музея: наименьший и наибольший угол. from, to — только часть длины (доли по z).
 local function extents(part, origin, from: number?, to: number?)
@@ -924,7 +931,7 @@ for i, built in museums do
 	)
 	check(count.RoofSign == 1 and count.SignPost == 2, "нет таблички у лестницы" .. tag)
 
-	-- подписи плит: на своей плите, утоплены в неё, видны сверху
+	-- подписи плит: на своей плите, утоплены в неё, видны сверху; доска — между золотым ромбом и рамкой, золото не режет
 	local pads = { [RoofAccessService.Boss] = Vector3.new(0, 0, (L.Roof.BossFront + L.Roof.BossBack) / 2) }
 	for index, place in L.Roof.Places do
 		pads[RoofSlots.Slot(index)] = Vector3.new(place.X * plots[i].side, 0, place.Z)
@@ -933,16 +940,29 @@ for i, built in museums do
 		local board = access:FindFirstChild("SpotLabel" .. spot)
 		local lo, hi = extents(board, origin)
 		local pad = L.Roof.Top + L.Roof.Pad
+		local lines = if spot == RoofAccessService.Boss then BOSS_GOLD else PAD_GOLD
 		check(
-			close((lo + hi) / 2 * Vector3.new(1, 0, 1), center),
+			close((lo + hi) / 2 * Vector3.new(1, 0, 1), center + Vector3.new(0, 0, ALONG[spot])),
 			"подпись не на плите " .. spot .. tag
+		)
+		check(
+			lo.Z > center.Z + lines.rhomb or hi.Z < center.Z - lines.rhomb,
+			"подпись режет золотой ромб " .. spot .. tag
+		)
+		check(
+			math.max(hi.X - center.X, center.X - lo.X) < lines.x
+				and math.max(hi.Z - center.Z, center.Z - lo.Z) < lines.z,
+			"подпись режет рамку плиты " .. spot .. tag
 		)
 		check(
 			lo.Y < pad - 0.1 and hi.Y > pad + 3 and not board.CanCollide,
 			"подпись не стоит на плите" .. tag
 		)
 		check(hi.X - lo.X < L.Roof.Width, "подпись шире места" .. tag)
-		local want = if spot == RoofAccessService.Boss then "BOSS SPOT" else "LEGENDARY SPOT"
+		local want = if spot == RoofAccessService.Boss
+			then "BOSS SPOT"
+			elseif spot == 21 then "RAID NIGHT SPOT"
+			else "LEGENDARY SPOT"
 		check(board:FindFirstChildOfClass("SurfaceGui"):FindFirstChildOfClass("TextLabel").Text == want, want .. tag)
 		RoofAccessService.ShowLabel(built, spot, false)
 		check(access:FindFirstChild("SpotLabel" .. spot) == nil, "подпись не спряталась" .. tag)

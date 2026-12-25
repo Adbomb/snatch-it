@@ -5,7 +5,8 @@
 -- Над экспонатом — его доход «+X/сек» (IncomeService.Label). Правило фаз D46 (ExhibitsUnlocked): в подготовку, Судную
 -- ночь и 10 с доставки выставлять и переставлять нельзя, поворот — можно.
 -- Места крыши (D112, номера 21–24, Shared/RoofSlots) — только для Легендарных новых видов: ставятся и снимаются из
--- окна «Инвентарь», смотрят на площадь (поворота нет), переставляются между собой; стоят в plot.roofExhibits.
+-- окна «Инвентарь», смотрят на площадь (поворота нет), переставляются между собой; стоят в plot.roofExhibits. На 22–24
+-- ставят и из рук, стоя на крыше (D125).
 -- Музей с тумбой у входа (D117, D118): место 21 без замка экспонатов стоит на ней, под замком — на крыше (RoofSlots.Place).
 -- Замок снимается посреди дня, без смены фазы, поэтому места сверяет такт Time.TickSeconds (и OnPhaseChanged сразу).
 -- Из рук Легендарный встаёт на место 21 у тумбы, пока нет замка («Смысл игры», ч. 4; D124): подсказка — на точке Edge
@@ -15,7 +16,8 @@
 -- снова пустая тумба; оба выводят людей из новой тумбы (Util/PedestalRoom). По загону монстр гуляет только у клиента.
 -- Переехал — строка хозяину (D123): вечером «на крыше», утром «снова у входа»; при входе в игру переезда нет.
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService, PlotService,
--- RoofAccessService (подписи плит крыши), TimeService, World/Models/MuseumB, Shared/GameTime, Shared/RoofSlots, Util/*, Config.
+-- RoofAccessService (подписи плит крыши), TimeService, World/Models/MuseumB, Shared/GameTime, Shared/MuseumSpace,
+-- Shared/RoofSlots, Util/*, Config.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +27,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local CarryService = require(ServerScriptService.Server.Services.CarryService)
@@ -101,15 +104,22 @@ function MuseumService.PlinthSpot(plot: PlotService.Plot): Attachment?
 end
 
 -- Стоит ли игрок у места slot: у постамента — DisplayDistance от середины (широкий — дальше на Reach), у тумбы входа —
--- PlinthDistance от её края и только без замка; у мест крыши — никогда. action «Replace» — от края поля загона (D123).
+-- PlinthDistance от её края и только без замка; у мест крыши 22–24 — на самой крыше, DisplayDistance + Reach от точки
+-- места (D125), «Replace» там нет. action «Replace» у постамента — от края поля загона (D123).
 function MuseumService.NearSlot(player: Player, plot: PlotService.Plot, slot: number, action: string?): boolean
 	local showcase = plot.showcases[slot]
 	if showcase then
 		local reach = GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase, action)
 		return Validate.IsNear(player, showcase.Position, reach)
 	end
-	local box = plot.model:FindFirstChild("PlinthSpot") :: BasePart?
 	local root = Validate.GetLiveRoot(player)
+	if root and slot ~= PLINTH then
+		local spot = plot.roofSpots[slot]
+		return action ~= "Replace"
+			and MuseumSpace.OnRoof(plot, root.Position)
+			and Validate.IsNear(player, spot.Position, GameConfig.Museum.DisplayDistance + PartBuilder.Reach(spot))
+	end
+	local box = plot.model:FindFirstChild("PlinthSpot") :: BasePart?
 	if not box or not root or not MuseumService.AtPlinth(slot) then
 		return false
 	end
@@ -232,12 +242,21 @@ function MuseumService.EmptyPlace(plot: PlotService.Plot, slot: number, part: Ba
 	end
 end
 
--- «Displayed: …» после выставления. В обучении (шаг 4, D119) — нет: в это время камера показывает монстра, а строка
--- закрыла бы его. Шаг к этому времени уже сменён: GuideService слышит переход реестра.
-function MuseumService.TellDisplayed(player: any, text: Loc.Text)
-	if GuideRules.StepOf(DataService.GetData(player)) ~= GuideRules.Events.Earned then
-		Notify.Send(player, text, "Go")
+-- «Displayed: …» после выставления вида itemId — на какое место. В обучении (шаг 4, D119) — нет: в это время камера
+-- показывает монстра, а строка закрыла бы его. Шаг к этому времени уже сменён: GuideService слышит переход реестра.
+function MuseumService.TellDisplayed(player: any, itemId: string, slot: number)
+	if GuideRules.StepOf(DataService.GetData(player)) == GuideRules.Events.Earned then
+		return
 	end
+	local name = Loc.Name(Items[itemId].displayName)
+	Notify.Send(
+		player,
+		if MuseumService.AtPlinth(slot)
+			then Loc.Msg("Museum.PlinthDisplayed", name)
+			elseif RoofSlots.Is(slot) then Loc.Msg("Museum.RoofDisplayed", name, RoofSlots.Index(slot))
+			else Loc.Msg("Museum.Displayed", name, slot),
+		"Go"
+	)
 end
 
 -- Презентация после успешного размещения: событие владельцу и игрокам в радиусе ViewerRadius.
@@ -267,14 +286,21 @@ function MuseumService.ClearShowcase(plot: PlotService.Plot, slot: number, part:
 end
 
 -- Правило фаз (D46): в подготовку, Судную ночь и 10 с доставки экспонаты не меняются. true — можно; иначе игрок
--- получает причину. Проверяет каждый обработчик выставления, снятия, замены и перестановки.
-function MuseumService.ExhibitsUnlocked(player: Player): boolean
-	local reason = GameTime.ExhibitLock(GameTime.Now())
-	if reason then
-		Notify.Send(player, reason, "Stop")
-		return false
+-- получает причину. Проверяет каждый обработчик выставления, снятия, замены и перестановки. fromHands — «Display» и
+-- «Replace» у места: до конца Судной ночи строка говорит, куда деть свою ношу (D125).
+function MuseumService.ExhibitsUnlocked(player: Player, fromHands: boolean?): boolean
+	local now = GameTime.Now()
+	local reason = GameTime.ExhibitLock(now)
+	if not reason then
+		return true
 	end
-	return true
+	local uid = if fromHands and not GameTime.DeliveryWindowEnd(now) then ItemRegistry.GetCarriedBy(player) else nil
+	local entry = if uid then ItemRegistry.Get(uid) else nil
+	if entry and entry.state == "Carried" then
+		reason = "Pedestals are locked until Raid Night ends — put your monster in the chest or sell it"
+	end
+	Notify.Send(player, reason, "Stop")
+	return false
 end
 
 -- D55 (задаёт TutorialService): учебное существо ставится в любую фазу (ночь и подготовка не мешают обучению);
@@ -316,7 +342,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	local carried = ItemRegistry.GetCarriedBy(player)
 	-- под замком место 21 — на крыше: на тумбу не ставит и первый монстр новичка
 	local bypass = if RoofSlots.Is(slot) then nil else MuseumService.CanBypassLock
-	if not (carried and bypass and bypass(player, carried)) and not MuseumService.ExhibitsUnlocked(player) then
+	if not (carried and bypass and bypass(player, carried)) and not MuseumService.ExhibitsUnlocked(player, true) then
 		return
 	end
 	if plot.owner ~= player then
@@ -384,11 +410,7 @@ local function tryDisplay(player: Player, plot: PlotService.Plot, slot: number)
 	MuseumService.PlaceExhibit(part, plot, slot, 0)
 	DataService.IncrementStat(player, "delivered")
 	DataService.RequestSave(player)
-	local name = Loc.Name(Items[entry.itemId].displayName)
-	MuseumService.TellDisplayed(
-		player,
-		if RoofSlots.Is(slot) then Loc.Msg("Museum.PlinthDisplayed", name) else Loc.Msg("Museum.Displayed", name, slot)
-	)
+	MuseumService.TellDisplayed(player, entry.itemId, slot)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
 	-- D100: момента «редкий этаж встал на место» (D74) больше нет — этажей нет
 end
@@ -584,6 +606,14 @@ function MuseumService.Init()
 				end)
 		end
 		addPlinthSpot(plot)
+		for slot, spot in plot.roofSpots do
+			if slot ~= PLINTH then -- 21 — у тумбы входа
+				Prompts.Create(spot, "Display", Loc.Msg("Inventory.RoofSpot", RoofSlots.Index(slot)), distance).Triggered
+					:Connect(function(player)
+						tryDisplay(player, plot, slot)
+					end)
+			end
+		end
 	end
 	if RoofSlots.AtPlinth(PLINTH, false) then -- только музей с тумбой у входа (D118)
 		TimeService.OnPhaseChanged(settlePlinths)

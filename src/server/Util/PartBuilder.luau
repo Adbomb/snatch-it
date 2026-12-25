@@ -59,7 +59,7 @@ export type PlotParts = {
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
 	roofExhibits: Folder, -- Легендарные на крыше (D112): отдельно — камера и подсказки музея их не касаются
-	roofSpots: { [number]: BasePart }, -- невидимые точки «Украсть» у мест крыши: номер места → деталь
+	roofSpots: { [number]: BasePart }, -- невидимые точки «Украсть» и «Display» у мест крыши: номер места → деталь
 	chest: BasePart,
 	floorOrigin: CFrame, -- середина фасада на полу первого этажа, вход в -Z (оси участка, Layout.Plot)
 	side: number, -- сторона тумбы Легендарного у входа (MuseumSet.Map.Plots): 1, -1 или 0 (тумбы нет)

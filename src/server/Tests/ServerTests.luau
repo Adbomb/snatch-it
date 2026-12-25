@@ -5998,8 +5998,13 @@ test(
 		refused("гость")
 		local ok, err = pcall(function()
 			TimeService.SkipTo("Preparation", -5)
+			A:ClearSent()
 			replace(A, plot, 1, seen)
 			refused("замок экспонатов")
+			check(
+				A:WasNotified("put your monster in the chest"),
+				"под замком не сказано, куда деть монстра"
+			)
 		end)
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
 		check(ok, tostring(err))
@@ -6020,6 +6025,7 @@ test(
 		placed(old, nil, "прежний")
 		check(ItemRegistry.GetCarriedBy(A) == nil and A:GetAttribute("CarryingUid") == nil, "руки заняты")
 		check(countUid(new) == 1 and countUid(old) == 0, "дубль или пропажа модели")
+		check(A:WasNotified("is in your inventory"), "нет строки, что прежний в инвентаре")
 		settle()
 
 		-- второй шаг отказал: монстр в инвентаре, экспонат прежний, игроку — строка
@@ -6039,7 +6045,7 @@ test(
 )
 
 test(
-	"Легендарный из рук: на постамент — отказ и куда нести; у тумбы входа — «Display» и «Replace», дальше 7 от края, под замком и не Легендарный — отказ",
+	"Легендарный из рук: на постамент — отказ и куда нести; у тумбы входа — «Display» и «Replace», дальше 7 от края, под замком и не Легендарный — отказ; прежний с тумбы — на пустое из 22–24, заняты или отказ реестра — в инвентарь",
 	function(A, _B, ctx)
 		ensureDay()
 		local plot, data = plotOf(A), DataService.GetData(A)
@@ -6072,8 +6078,19 @@ test(
 		stand(GameConfig.Museum.PlinthDistance - 1)
 		local ok, err = pcall(function()
 			TimeService.SkipTo("Preparation", -5)
+			A:ClearSent()
 			display(A, plot, one)
 			held(first, "под замком")
+			check(
+				A:WasNotified("put your monster in the chest"),
+				"под замком не сказано, куда деть монстра"
+			)
+			-- Судная ночь кончилась, воры доносят добычу: ждать недолго — строка про них
+			TimeService.SkipTo("Day", -1)
+			A:ClearSent()
+			display(A, plot, one)
+			held(first, "10 с доставки")
+			check(A:WasNotified("Thieves are delivering loot"), "10 с доставки: не та строка")
 		end)
 		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
 		check(ok, tostring(err))
@@ -6085,24 +6102,77 @@ test(
 		settle() -- занятость точки у тумбы ставит обработчик сигнала — не сразу
 		check(edge:GetAttribute("Occupied") == true and MuseumService.AtPlinth(one), "тумба не занята")
 
-		-- занята: «Display» — отказ, «Replace» — замена
-		local second = carry(ctx, A, kind, "Legendary")
-		display(A, plot, one)
-		held(second, "занятая тумба")
-		replace(A, plot, one, { slot = one, old = first, uid = second })
-		check(ItemRegistry.GetSlotItem(A.UserId, one) == second, "замена у входа не прошла")
+		-- занята: «Display» — отказ, «Replace» — замена; прежний — на первое пустое из 22–24, строка и показ — одни
+		local last = first -- кто на тумбе сейчас
+		local function swap(slot: number?, text: string, models: number, tag: string)
+			local new, old = carry(ctx, A, kind, "Legendary"), last
+			display(A, plot, one)
+			held(new, tag .. ": занятая тумба")
+			A:ClearSent()
+			local present, shown = MuseumService.Present, {}
+			MuseumService.Present = function(_player, _plot, at: number)
+				table.insert(shown, at)
+			end
+			local swapped, why = pcall(replace, A, plot, one, { slot = one, old = old, uid = new })
+			MuseumService.Present = present
+			check(swapped, tostring(why))
+			last = new
+			check(
+				ItemRegistry.GetSlotItem(A.UserId, one) == new,
+				tag .. ": замена у входа не прошла"
+			)
+			local before, record = ItemRegistry.Get(old) :: any, data.items[old]
+			check(
+				before.state == (if slot then "Displayed" else "Stored") and before.slot == slot,
+				tag .. ": прежний в реестре не там"
+			)
+			check(
+				record.place == (if slot then "slot" else "storage") and record.slot == slot,
+				tag .. ": прежний в профиле не там"
+			)
+			if slot then
+				local at = RoofSlots.Frame(slot, plot.floorOrigin, before.part.Size.Y, plot.side)
+				check(
+					before.part.Parent == plot.roofExhibits and (before.part.Position - at.Position).Magnitude < 0.05,
+					tag .. ": прежний стоит не на своей плите"
+				)
+			end
+			check(#plot.roofExhibits:GetChildren() == models, tag .. ": моделей не " .. models)
+			check(
+				countUid(new) == 1 and countUid(old) == (if slot then 1 else 0),
+				tag .. ": дубль или пропажа"
+			)
+			check(#A:Notices() == 1 and A:WasNotified(text), tag .. ": " .. table.concat(A:Notices(), "; "))
+			check(#shown == 1 and shown[1] == one, tag .. ": показов " .. #shown)
+			settle()
+		end
+		local said = "Entrance spot 1: Cloud Stag. Cloud Stag "
+		local toRoof, toStorage = said .. "moved to the roof", said .. "is in your inventory"
+		swap(RoofSlots.Slot(2), toRoof, 2, "крыша пуста")
+		-- реестр не принял прежнего на крышу: его запись — снова в инвентаре
+		local transition = ItemRegistry.Transition
+		ItemRegistry.Transition = function(uid: string, to: any, args: any): (boolean, string?)
+			if to == "Displayed" then
+				return false, "тест"
+			end
+			return transition(uid, to, args)
+		end
+		local ran, why = pcall(swap, nil, toStorage, 2, "отказ реестра")
+		ItemRegistry.Transition = transition
+		check(ran, tostring(why))
 		check(
-			(ItemRegistry.Get(first) :: any).state == "Stored" and data.items[first].place == "storage",
-			"прежний не в инвентаре"
+			DataService.IsSlotFree(A, RoofSlots.Slot(3)),
+			"отказ реестра: место крыши занято"
 		)
-		check(#plot.roofExhibits:GetChildren() == 1, "после замены не одна модель")
-		settle()
+		swap(RoofSlots.Slot(3), toRoof, 3, "место 22 занято")
+		swap(RoofSlots.Slot(4), toRoof, 4, "места 22 и 23 заняты")
+		swap(nil, toStorage, 4, "крыша занята")
 
 		-- не Легендарный у входа не встаёт
 		local common = carry(ctx, A, "Z1CanopyJackalope", "Epic")
-		replace(A, plot, one, { slot = one, old = second, uid = common })
+		replace(A, plot, one, { slot = one, old = last, uid = common })
 		held(common, "Эпический у входа")
-		check(ItemRegistry.GetSlotItem(A.UserId, one) == second, "Эпический встал у входа")
+		check(ItemRegistry.GetSlotItem(A.UserId, one) == last, "Эпический встал у входа")
 	end
 )
 
@@ -11737,6 +11807,87 @@ local function onRoofAt(player: any, spot: BasePart)
 end
 
 test(
+	"D125 «Display» на крыше из рук: места 22–24, стоя на крыше; далеко, не с крыши, место 21, занято, не Легендарный, чужой, под замком — отказ",
+	function(A, B, ctx)
+		ensureDay()
+		local plot, data = plotOf(A), DataService.GetData(A)
+		local display, replace = MuseumService.Handlers.Display, InventoryService.Handlers.ReplaceCarried
+		local two, three, four = RoofSlots.Slot(2), RoofSlots.Slot(3), RoofSlots.Slot(4)
+		for index = 1, RoofSlots.Count do
+			local spot = plot.roofSpots[RoofSlots.Slot(index)]
+			local prompt = spot:FindFirstChild("DisplayPrompt") :: ProximityPrompt?
+			check((prompt ~= nil) == (index > 1), "подсказка «Display» у места " .. index)
+			check(spot:FindFirstChild("ReplacePrompt") == nil, "«Replace» у места крыши " .. index)
+			if prompt and X3 then
+				check(prompt.MaxActivationDistance == 47.5, "дальность " .. prompt.MaxActivationDistance)
+			end
+		end
+		local uid = carry(ctx, A, "Z7CloudStag", "Legendary")
+		local function refused(player: any, item: string, slot: number, tag: string)
+			display(player, plot, slot)
+			check(
+				ItemRegistry.GetCarriedBy(player) == item and DataService.GetData(player).items[item] == nil,
+				tag .. ": ушёл из рук"
+			)
+			settle()
+		end
+		-- у точки места, но не на крыше: над двором; на крыше, но у другого конца крыла
+		local at = plot.floorOrigin:PointToObjectSpace(plot.roofSpots[two].Position)
+		A:MoveTo(plot.floorOrigin * Vector3.new(math.sign(at.X) * (if X3 then 46.6 else 14), at.Y, at.Z))
+		check(
+			not MuseumSpace.OnRoof(plot, A.Character.PrimaryPart.Position),
+			"точка над двором — на крыше"
+		)
+		refused(A, uid, two, "не с крыши")
+		onRoofAt(A, plot.roofSpots[four])
+		refused(A, uid, two, "далеко")
+		onRoofAt(A, plot.roofSpots[RoofSlots.Slot(1)])
+		refused(A, uid, RoofSlots.Slot(1), "место 21")
+		onRoofAt(B, plot.roofSpots[two])
+		refused(B, carry(ctx, B, "Z7CloudStag", "Legendary"), two, "чужой")
+		onRoofAt(A, plot.roofSpots[two])
+		local ok, err = pcall(function()
+			TimeService.SkipTo("Preparation", -5)
+			refused(A, uid, two, "под замком")
+			check(
+				A:WasNotified("put your monster in the chest"),
+				"под замком не сказано, куда деть монстра"
+			)
+		end)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 5))
+		check(ok, tostring(err))
+
+		A:ClearSent()
+		display(A, plot, two)
+		local entry = ItemRegistry.Get(uid) :: any
+		check(entry.state == "Displayed" and entry.slot == two, "не встал на место 22")
+		check(data.items[uid].place == "slot" and data.items[uid].slot == two, "нет записи места")
+		check(ItemRegistry.GetCarriedBy(A) == nil and countUid(uid) == 1, "руки заняты или дубль")
+		local want = RoofSlots.Frame(two, plot.floorOrigin, entry.part.Size.Y, plot.side)
+		check(
+			entry.part.Parent == plot.roofExhibits and (entry.part.Position - want.Position).Magnitude < 0.05,
+			"стоит не на плите 22"
+		)
+		check(math.abs(entry.part.Size.Y - TALL.Legendary) < 0.05, "на крыше не свой рост")
+		check(A:WasNotified("Museum.RoofDisplayed"), "не та строка: " .. table.concat(A:Notices(), "; "))
+		settle()
+
+		local second = carry(ctx, A, "Z7CloudStag", "Legendary")
+		refused(A, second, two, "занято")
+		replace(A, plot, two, { slot = two, old = uid, uid = second })
+		check(ItemRegistry.GetSlotItem(A.UserId, two) == uid, "«Replace» с рук на крыше")
+		settle()
+		onRoofAt(A, plot.roofSpots[three])
+		display(A, plot, three)
+		check(ItemRegistry.GetSlotItem(A.UserId, three) == second, "не встал на место 23")
+		settle()
+		onRoofAt(A, plot.roofSpots[four])
+		refused(A, carry(ctx, A, "Z1CanopyJackalope", "Epic"), four, "Эпический")
+		check(A:WasNotified("Only Legendary monsters"), "Эпический: не та причина")
+	end
+)
+
+test(
 	"D112 кража с крыши: 3 с у точки, доставка вору, метка и сообщения хозяину, лимит; монстр крыши не толкает; на лестнице — на опоре",
 	function(A, B, ctx)
 		local uid, slot, spot = roofNight(A, ctx, "Z7CloudStag")
@@ -12189,8 +12340,13 @@ test(
 		end
 		check(lines == 2, "надпись таблички не с двух сторон")
 		check(
-			access.SpotLabel21:FindFirstChildWhichIsA("TextLabel", true).Text == "LEGENDARY SPOT",
+			access.SpotLabel21:FindFirstChildWhichIsA("TextLabel", true).Text
+				== (if X3 then "RAID NIGHT SPOT" else "LEGENDARY SPOT"),
 			"подпись места 21"
+		)
+		check(
+			access.SpotLabel22:FindFirstChildWhichIsA("TextLabel", true).Text == "LEGENDARY SPOT",
+			"подпись места 22"
 		)
 		check(
 			access.SpotLabelBoss:FindFirstChildWhichIsA("TextLabel", true).Text == "BOSS SPOT",
@@ -12249,7 +12405,7 @@ test(
 		ctx.track(C)
 		check(join(C), "C не вошёл")
 		local plot = plotOf(A)
-		local line = "The museum closed for the night"
+		local line = "Raid Night! Visitors are out"
 		local function at(player: any, spot: Vector3)
 			player:MoveTo(plot.floorOrigin * spot)
 			player:ClearSent()
@@ -12611,6 +12767,13 @@ test(
 		act("Display", crab, slot)
 		act("Remove", uid)
 		act("Replace", uid, slot)
+		if X3 then -- из окна — как с рук (D125): прежний с тумбы — на пустое место крыши
+			check(
+				ItemRegistry.Get(crab).slot == two and standsAt(crab, WING),
+				"заменённый не на месте 22"
+			)
+			act("Remove", crab)
+		end
 		expect("замена", true)
 		check(ItemRegistry.Get(crab).state == "Stored", "заменённый не в инвентаре")
 		statueIs("замена", false)

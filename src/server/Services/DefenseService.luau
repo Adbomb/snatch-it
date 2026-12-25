@@ -367,7 +367,7 @@ local function closeMuseums()
 			local at = toLocal(plot, root.Position)
 			if MuseumSpace.WithinLocal(at) or VaultService.IsInside(at) then
 				MoveGuard.Teleport(player, outside(plot, player)) -- перенос сервером (D52)
-				Notify.Send(player, "The museum closed for the night", "Stop")
+				Notify.Send(player, "Raid Night! Visitors are out — sneak back in to snatch", "Stop")
 			end
 		end
 	end

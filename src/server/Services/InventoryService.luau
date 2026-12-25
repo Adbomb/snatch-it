@@ -11,6 +11,7 @@
 --   сразу обычная замена;
 --   сам собой (TakeBack, D125 п. 1): ноша вышедшего — при выходе и при последней записи профиля (OnPlayerLeaving),
 --   брошенный и никем не поднятый — бросившему (таймер — BossLootService), без места в мире (CarryService.TakeBack).
+-- Замена убирает прежнего в инвентарь, а с тумбы входа — на первое пустое из мест крыши 22–24, если оно есть (D125).
 -- Выставлять, снимать, заменять и переставлять нельзя в подготовку, Судную ночь и 10 с доставки
 -- (MuseumService.ExhibitsUnlocked); поворот можно (D46).
 -- Порядок как в правке 1.1: все проверки → в одном блоке без yield запись профиля и переход в ItemRegistry; реестр
@@ -463,18 +464,28 @@ local function display(player: Player, plot: PlotService.Plot, data: any, uid: a
 	MuseumService.PlaceExhibit(part, plot, slot, data.items[uid].rot or 0)
 	DataService.RequestSave(player)
 	InventoryService.Sync(player)
-	MuseumService.TellDisplayed(
-		player,
-		if MuseumService.AtPlinth(slot)
-			then Loc.Msg("Museum.PlinthDisplayed", Loc.Name(nameOf(entry.itemId)))
-			elseif RoofSlots.Is(slot) then Loc.Msg(
-				"Museum.RoofDisplayed",
-				Loc.Name(nameOf(entry.itemId)),
-				RoofSlots.Index(slot)
-			)
-			else Loc.Msg("Museum.Displayed", Loc.Name(nameOf(entry.itemId)), slot)
-	)
+	MuseumService.TellDisplayed(player, entry.itemId, slot)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
+end
+
+-- Прежний Легендарный тумбы входа uid (замена уже убрала его в инвентарь) — на первое пустое из мест крыши 22–24, той же
+-- моделью part, без своей строки и показа (D125). Без yield; отказ реестра откатывает запись. false — остался в инвентаре.
+local function toRoof(player: Player, plot: PlotService.Plot, uid: string, part: BasePart): boolean
+	for index = 2, RoofSlots.Count do
+		local slot = RoofSlots.Slot(index)
+		if not ItemRegistry.GetSlotItem(player.UserId, slot) and DataService.IsSlotFree(player, slot) then
+			if not DataService.SetItemPlace(player, uid, "slot", slot) then
+				return false
+			end
+			if not ItemRegistry.Transition(uid, "Displayed", { owner = player.UserId, slot = slot, part = part }) then
+				DataService.SetItemPlace(player, uid, "storage")
+				return false
+			end
+			MuseumService.PlaceExhibit(part, plot, slot, 0) -- на крыше поворота нет
+			return true
+		end
+	end
+	return false
 end
 
 -- Окно «Инвентарь» и «Replace» с рук: заменить экспонат на постаменте slot предметом uid из инвентаря (атомарно).
@@ -524,7 +535,8 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 		Notify.Send(player, "Couldn't replace the exhibit", "Stop")
 		return false
 	end
-	if oldPart then
+	local onRoof = oldPart ~= nil and MuseumService.AtPlinth(slot) and toRoof(player, plot, oldUid, oldPart)
+	if oldPart and not onRoof then
 		oldPart:Destroy()
 	end
 	MuseumService.PlaceExhibit(part, plot, slot, data.items[uid].rot or 0)
@@ -532,14 +544,16 @@ local function replace(player: Player, plot: PlotService.Plot, data: any, uid: a
 	InventoryService.Sync(player)
 	Notify.Send(
 		player,
-		if MuseumService.AtPlinth(slot)
-			then Loc.Msg("Museum.PlinthReplaced", Loc.Name(nameOf(entry.itemId)), Loc.Name(nameOf(old.itemId)))
-			else Loc.Msg(
-				if RoofSlots.Is(slot) then "Museum.RoofReplaced" else "Museum.Replaced",
-				if RoofSlots.Is(slot) then RoofSlots.Index(slot) else slot,
-				Loc.Name(nameOf(entry.itemId)),
-				Loc.Name(nameOf(old.itemId))
-			),
+		Loc.Msg( -- и куда делся прежний
+			if onRoof
+				then "Museum.PlinthReplacedToRoof"
+				elseif MuseumService.AtPlinth(slot) then "Museum.PlinthReplaced"
+				elseif RoofSlots.Is(slot) then "Museum.RoofReplaced"
+				else "Museum.Replaced",
+			if RoofSlots.Is(slot) then RoofSlots.Index(slot) else slot,
+			Loc.Name(nameOf(entry.itemId)),
+			Loc.Name(nameOf(old.itemId))
+		),
 		"Go"
 	)
 	MuseumService.Present(player, plot, slot, entry.itemId, ItemRegistry.RarityOf(entry))
@@ -558,7 +572,7 @@ local function tryReplaceCarried(player: Player, plot: PlotService.Plot, slot: n
 		return
 	end
 	local data = ownPlotData(player, plot)
-	if not data or not MuseumService.ExhibitsUnlocked(player) then
+	if not data or not MuseumService.ExhibitsUnlocked(player, true) then
 		return
 	end
 	if not MuseumService.IsValidSlot(player, slot) or not MuseumService.NearSlot(player, plot, slot, "Replace") then

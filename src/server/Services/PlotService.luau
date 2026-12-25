@@ -23,7 +23,7 @@ export type Plot = {
 	showcases: { [number]: BasePart },
 	exhibits: Folder,
 	roofExhibits: Folder, -- Легендарные на крыше (D112)
-	roofSpots: { [number]: BasePart }, -- точки «Украсть» у мест крыши
+	roofSpots: { [number]: BasePart }, -- точки «Украсть» и «Display» у мест крыши
 	chest: BasePart,
 	floorOrigin: CFrame,
 	side: number, -- сторона тумбы у входа: 1, -1 или 0 (её нет)

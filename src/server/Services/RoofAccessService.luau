@@ -4,13 +4,14 @@
 -- ложится, а падает на пол под ней (тег RoofLadder, CarryService). Над её началом — табличка «TO THE ROOF ↑» на двух
 -- столбах, надпись с обеих сторон. Невидимый бортик — по наружному краю крыши и поперёк двора над фасадом: вор с
 -- Легендарным спрыгивает во двор, а не на улицу. Невидимый пол — поверх плит мест (сами плиты — меш без столкновений).
--- Подписи пустых плит — «LEGENDARY SPOT» и «BOSS SPOT»: видны, пока на самой плите никто не стоит (место 21, пока его
--- монстр у входа, — тоже пустая плита). Место освободилось (атрибут Occupied точки места) — подпись возвращается здесь;
+-- Подписи пустых плит — «LEGENDARY SPOT», «BOSS SPOT» и у места 21, если днём оно у входа, «RAID NIGHT SPOT» (D125): видны,
+-- пока на самой плите никто не стоит (место 21, пока его монстр у входа, — тоже пустая плита). Доски музея ×3 — в стороне
+-- от золотого узора плиты (Label.Shift). Место освободилось (атрибут Occupied точки места) — подпись возвращается здесь;
 -- прячут и показывают ещё MuseumService (монстр встал, место 21 переехало), RoofBossService и показ Util/DevRoof.
 --   ShowLabel(plot, spot, on) — подпись места крыши spot (номер места или RoofAccessService.Boss).
--- Всё — в папке Plot_N.RoofAccess. Точки «Украсть» — PartBuilder (RoofSpots), правила — TheftService. Числа —
--- Layout.RoofAccess. Зависит от PlotService, World/Models/MuseumB (доски), Shared/RoofSlots, Config/MuseumSet,
--- Config/Textures.
+-- Всё — в папке Plot_N.RoofAccess. Точки «Украсть» и «Display» — PartBuilder (RoofSpots), правила — TheftService и
+-- MuseumService. Числа — Layout.RoofAccess. Зависит от PlotService, World/Models/MuseumB (доски), Shared/RoofSlots,
+-- Config/MuseumSet, Config/Textures.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -151,20 +152,25 @@ local function buildLadder(origin: CFrame, parent: Instance)
 	buildSign(origin, flat, parent)
 end
 
--- Подписи плит: доски стоят в середине мест, надпись — к площади и к задней стене.
+-- Подписи плит: доски стоят на плитах мест, надпись — к площади и к задней стене; сдвиг Shift — в осях музея.
 local function buildLabels(plot: PlotService.Plot, origin: CFrame, parent: Instance)
 	local up = LABEL.Size.Y - LABEL.Sink * 2 -- доска утоплена в плиту на Sink
+	local shift = (LABEL :: any).Shift -- у прежнего музея нет: доски в середине
 	local list: { [number | string]: BasePart } = {}
 	for slot, spot in plot.roofSpots do
-		local at = RoofSlots.Frame(slot, plot.floorOrigin, up, plot.side)
-		list[slot] = MuseumB.Board(parent, "SpotLabel" .. slot, at, LABEL.Size, LABEL.Pixels, "LEGENDARY SPOT")
+		local along = if shift then shift.Places[RoofSlots.Index(slot)] else 0
+		local at = RoofSlots.Frame(slot, plot.floorOrigin, up, plot.side) * CFrame.new(0, 0, along)
+		local text = if RoofSlots.AtPlinth(slot, false) then "RAID NIGHT SPOT" else "LEGENDARY SPOT"
+		list[slot] = MuseumB.Board(parent, "SpotLabel" .. slot, at, LABEL.Size, LABEL.Pixels, text)
 		spot:GetAttributeChangedSignal("Occupied"):Connect(function()
 			if not spot:GetAttribute("Occupied") then
 				RoofAccessService.ShowLabel(plot, slot, true)
 			end
 		end)
 	end
-	local boss = origin * CFrame.new(0, R.Top + R.Pad + up / 2, (R.BossFront + R.BossBack) / 2)
+	local boss = origin
+		* CFrame.new(0, R.Top + R.Pad + up / 2, (R.BossFront + R.BossBack) / 2)
+		* CFrame.new(0, 0, if shift then shift.Boss else 0)
 	list[RoofAccessService.Boss] = MuseumB.Board(parent, "SpotLabelBoss", boss, LABEL.Size, LABEL.Pixels, "BOSS SPOT")
 	labels[plot.index] = list
 end
