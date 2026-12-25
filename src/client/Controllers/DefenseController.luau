@@ -10,13 +10,15 @@
 -- мест прохода.
 -- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня; старые
 -- продаются сами при улучшении музея (D126 п. 7).
--- Вкладка «Взлом»: отмычки для музеев уровней 1–10, тоже всегда, кроме Судной ночи. Всё проверяет сервер (DefenseAction).
+-- Вкладка «Взлом»: отмычки для музеев уровней 1–10, тоже всегда, кроме Судной ночи; цена — как у двери того же уровня.
+-- Отмычка уровня соседа — в начале списка, вместо описания — чей музей она откроет (D127 п. 7); соседи — чужие участки
+-- World.Plots, собираются при каждой перерисовке. Всё проверяет сервер (DefenseAction).
 -- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — короткое касание в этой точке экрана
 -- (доли ширины и высоты), «Trap 0.5 0.6 0.7 0.6» — палец проехал от первой точки до второй (образец не ставит), «ok» —
 -- «Поставить», «buy Door» — нажать «Buy» двери, nil — убрать.
 -- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», места заняты (стоящими и запасом) —
--- «No room»; «Buy» гаснет сразу после нажатия и пока такое устройство стоит или лежит в запасе; в подготовку сверху —
--- «Works for one night».
+-- «No room»; «Buy» гаснет сразу после нажатия (у отмычек — тоже) и пока такое устройство стоит или лежит в запасе; в
+-- подготовку сверху — «Works for one night».
 -- Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
 -- Room и событие Changed — строке цели: есть ли место ещё для одного устройства (D125 п. 2и).
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
@@ -50,7 +52,8 @@ local DefenseController = {}
 
 local state: any = { owned = {}, hacks = {}, installed = {}, level = 1, max = 1 }
 local tab = "Defense" -- "Defense" | "Hack"
-local buying: { [string]: number } = {} -- вид → когда нажали «Buy»: до ответа сервера (или BuyWait) кнопка погашена
+-- вид устройства или "L" .. уровень отмычки → когда нажали «Buy»: до ответа сервера (или BuyWait) кнопка погашена
+local buying: { [string]: number } = {}
 local gui: ScreenGui
 local builtFor = "" -- ключ экрана, под который собрано окно (measure)
 local win: any
@@ -93,6 +96,20 @@ local function myPlot(): Model?
 	return nil
 end
 
+-- Соседи по серверу: чужие занятые участки — ник и уровень музея.
+local function neighbors(): { { name: string, level: number } }
+	local out = {}
+	local plots = workspace:FindFirstChild("World") and workspace.World:FindFirstChild("Plots")
+	for _, plot in if plots then plots:GetChildren() else {} do
+		local owner = plot:GetAttribute("OwnerUserId") or 0 -- 0 — участок свободен
+		if owner ~= 0 and owner ~= player.UserId then
+			local name = tostring(plot:GetAttribute("OwnerName") or "")
+			table.insert(out, { name = name, level = plot:GetAttribute("MuseumLevel") or 1 })
+		end
+	end
+	return out
+end
+
 local function money(n: number): string
 	return "$" .. NumberFormat.Short(n)
 end
@@ -105,21 +122,23 @@ local function clearList()
 	end
 end
 
-local function row(order: number, title: string, about: string, details: string): Frame
+-- width — ширина колонки текста, если она не TextWidth.
+local function row(order: number, title: string, about: Loc.Text, details: string, width: number?): Frame
+	local wide = width or T.TextWidth
 	local frame = UI.InsetBox(list, { Name = "Ligne", Size = UDim2.fromOffset(T.Row.X, T.Row.Y), LayoutOrder = order })
 	UI.Text(frame, title, {
 		Name = "Nom",
-		Size = UDim2.fromOffset(T.TextWidth, 34),
+		Size = UDim2.fromOffset(wide, 34),
 		Position = UDim2.fromOffset(18, T.Lines.Name),
 		AnchorPoint = Vector2.new(0, 0.5),
 		AlignX = Enum.TextXAlignment.Left,
 		TextSize = T.NameText,
 		ZIndex = 5,
 	})
-	UI.Text(frame, about, {
+	local effect = UI.Text(frame, "", {
 		Name = "Effet",
 		Font = "Bold",
-		Size = UDim2.fromOffset(T.TextWidth, 28),
+		Size = UDim2.fromOffset(wide, 28),
 		Position = UDim2.fromOffset(18, T.Lines.About),
 		AnchorPoint = Vector2.new(0, 0.5),
 		AlignX = Enum.TextXAlignment.Left,
@@ -127,10 +146,11 @@ local function row(order: number, title: string, about: string, details: string)
 		Min = 12,
 		ZIndex = 5,
 	})
+	Loc.Set(effect, about) -- строка с никами — без AutoLocalize
 	UI.Text(frame, details, {
 		Name = "Infos",
 		Font = "Bold",
-		Size = UDim2.fromOffset(T.TextWidth, 28),
+		Size = UDim2.fromOffset(wide, 28),
 		Position = UDim2.fromOffset(18, T.Lines.Info),
 		AnchorPoint = Vector2.new(0, 0.5),
 		AlignX = Enum.TextXAlignment.Left,
@@ -180,10 +200,17 @@ local function pulse(scale: UIScale)
 	Motion.PulseScale(scale, UITokens.MenuHud.Pulse.Amp, UITokens.MenuHud.Pulse.Freq)
 end
 
--- Сколько видов по карману при стольких монетах: окно перерисовывается, только когда это число меняется.
+-- Сколько строк открытой вкладки (устройств или отмычек) по карману при стольких монетах: окно перерисовывается, только
+-- когда это число меняется.
 local shownRich = 0
 local function affordable(coins: number): number
 	local n = 0
+	if tab == "Hack" then
+		for level = 1, #cfg.HackPrices do
+			n += if coins >= DefenseRules.LockpickPrice(cfg, level) then 1 else 0
+		end
+		return n
+	end
 	for _, kind in DefenseRules.Sold(cfg) do
 		if coins >= (DefenseRules.Price(cfg, kind, state.level) or math.huge) then
 			n += 1
@@ -202,18 +229,19 @@ function DefenseController.Room(): boolean
 	return DefenseRules.Room(cfg, state.level, state.installed, state.owned)
 end
 
--- «Buy»: кнопка гаснет сразу, до ответа сервера — быстрые нажатия не покупают второе такое же.
-local function buyDevice(kind: string)
-	if buying[kind] then
+-- «Buy»: кнопка гаснет сразу, до ответа сервера — быстрые нажатия не покупают второе такое же. key — ключ в buying,
+-- action и item — запрос серверу.
+local function buyOnce(key: string, action: string, item: any)
+	if buying[key] then
 		return
 	end
 	local at = os.clock()
-	buying[kind] = at
-	send("BuyDefense", kind)
+	buying[key] = at
+	send(action, item)
 	render()
 	task.delay(T.BuyWait, function()
-		if buying[kind] == at then -- сервер отказал (ответ — только уведомление): снова можно нажать
-			buying[kind] = nil
+		if buying[key] == at then -- сервер отказал (ответ — только уведомление): снова можно нажать
+			buying[key] = nil
 			if menu.IsOpen then
 				render()
 			end
@@ -257,7 +285,7 @@ local function renderDefense(taken: number)
 			else "Buy"
 		local can = sale and room and rich and not have and not buying[kind]
 		local buy = button(frame, buyText, "cash", buyX, can, function()
-			buyDevice(kind)
+			buyOnce(kind, "BuyDefense", kind)
 		end)
 		if guiding and kind == "Door" and can then
 			pulse(buy)
@@ -290,16 +318,25 @@ end
 
 local function renderHack()
 	local sale = DefenseRules.ForSale(currentPhase())
-	for level = 1, #cfg.HackPrices do
-		local have = state.hacks["L" .. level] or 0
+	local coins = player:GetAttribute("Coins") or 0
+	shownRich = affordable(coins)
+	local fits = DefenseRules.LockpickFits(neighbors(), T.LockpickNames)
+	local count = #cfg.HackPrices
+	for level = 1, count do
+		local key = "L" .. level
+		local price = DefenseRules.LockpickPrice(cfg, level)
+		local opens = fits[level] -- чьи музеи этого уровня: такие строки — первыми
 		local frame = row(
-			level,
+			if opens then level else count + level,
 			Loc.Text(Loc.Msg("Defense.LockpickName", level)),
-			DefenseRules.About.Lockpick,
-			Loc.Text(Loc.Msg("Defense.Owned", money(DefenseRules.HackPrice(cfg, level)), have))
+			if opens then Loc.Msg("Defense.LockpickOpens", opens) else DefenseRules.About.Lockpick,
+			Loc.Text(Loc.Msg("Defense.Owned", money(price), state.hacks[key] or 0)),
+			T.LockpickWidth
 		)
-		button(frame, "Buy", "cash", -95, sale, function()
-			send("BuyHack", level)
+		local rich = coins >= price
+		local buyText = if sale and not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price))) else "Buy"
+		button(frame, buyText, "cash", -95, sale and rich and not buying[key], function()
+			buyOnce(key, "BuyHack", level)
 		end)
 	end
 end
@@ -738,12 +775,7 @@ function DefenseController.Init()
 	end)
 	player:GetAttributeChangedSignal("Coins"):Connect(function() -- «Need $200» ↔ «Buy»
 		local rich = player:GetAttribute("Coins") or 0
-		if
-			menu.IsOpen
-			and tab == "Defense"
-			and DefenseRules.ForSale(currentPhase())
-			and affordable(rich) ~= shownRich
-		then
+		if menu.IsOpen and DefenseRules.ForSale(currentPhase()) and affordable(rich) ~= shownRich then
 			render()
 		end
 	end)
@@ -794,7 +826,7 @@ function DefenseController.Init()
 			if words[1] == "ok" then
 				confirmPlacing()
 			elseif words[1] == "buy" and DefenseRules.IsType(words[2]) then
-				buyDevice(words[2])
+				buyOnce(words[2], "BuyDefense", words[2])
 			elseif x and y and T.Ghost[words[1]] then
 				if placing ~= words[1] then
 					startPlacing(words[1])

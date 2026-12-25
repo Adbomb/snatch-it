@@ -1,6 +1,6 @@
 --!nocheck
 -- Проверка защиты музея и взлома без Roblox Studio (D37, D46, Shared/DefenseRules): цены по уровню (взлом — D122,
--- устройство — доля цены взлома), капкан без цены не продаётся, когда покупать и ставить, описания в окне, лимит
+-- устройство — доля цены взлома, отмычка — как дверь, D127), чьи музеи откроет отмычка, капкан без цены не продаётся, когда покупать и ставить, описания в окне, лимит
 -- min(уровень, 5) вместе с запасом и по одному виду, места на полу зала (постаменты, вход, сундук, стены, расстояние
 -- между устройствами) — на настоящих координатах постаментов и сундука (Util/PartBuilder), фиксированные места, годность
 -- взлома, возврат установленного до ночи (Settle), продажа запаса прежних уровней (SellOther), подсказка двери достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего
@@ -45,6 +45,16 @@ do
 	check(DefenseRules.Price(cfg, "Laser", 2) == 750, "лазер ур. 2 — 15 % от 5K")
 	check(DefenseRules.Price(cfg, "Door", 3) == 4000, "дверь ур. 3 — 20 % от 20K")
 	check(DefenseRules.Price(cfg, "Robot", 10) == 18e6, "робот ур. 10 — 30 % от 60M")
+	local lockpicks = 0
+	for level = 1, 10 do
+		local price = DefenseRules.LockpickPrice(cfg, level)
+		lockpicks += if price == DefenseRules.Price(cfg, "Door", level) and price % 1 == 0 then 1 else 0
+	end
+	check(lockpicks == 10, "отмычка = дверь того же уровня на всех 10 уровнях (D127)")
+	check(
+		DefenseRules.LockpickPrice(cfg, 1) == 200 and DefenseRules.LockpickPrice(cfg, 10) == 12e6,
+		"отмычка ур. 1 — 200, ур. 10 — 12M"
+	)
 	local night = { Trap = { level = 1 }, Door = { level = 3 }, Snare = { level = 5 } }
 	check(DefenseRules.NightPrice(cfg, night) == 4100, "устройства ночи: ловушка 100 + дверь 4000, капкан — 0")
 	check(DefenseRules.NightPrice(cfg, {}) == 0, "устройств нет — 0")
@@ -91,14 +101,14 @@ do
 		"неизвестное устройство"
 	)
 	check(
-		DefenseRules.CanBuyHack(cfg, 3, "Day", 20e3) == nil and DefenseRules.CanBuyHack(cfg, 3, "Day", 19999) ~= nil,
-		"взлом днём — можно, ровно за цену"
+		DefenseRules.CanBuyHack(cfg, 3, "Day", 4000) == nil and DefenseRules.CanBuyHack(cfg, 3, "Day", 3999) ~= nil,
+		"отмычка днём — можно, ровно за цену"
 	)
 	check(
-		DefenseRules.CanBuyHack(cfg, 3, "Preparation", 20e3) == nil
-			and DefenseRules.CanBuyHack(cfg, 3, "Night", 20e3) == nil
+		DefenseRules.CanBuyHack(cfg, 3, "Preparation", 4000) == nil
+			and DefenseRules.CanBuyHack(cfg, 3, "Night", 4000) == nil
 			and DefenseRules.CanBuyHack(cfg, 3, "DoomNight", 1e9) == "You can't buy this during Raid Night",
-		"взлом в подготовку и обычной ночью — можно, в Судную ночь — нельзя (D126)"
+		"отмычка в подготовку и обычной ночью — можно, в Судную ночь — нельзя (D126)"
 	)
 	check(
 		DefenseRules.CanInstall(cfg, "Trap", "Day", 1, {}, 1) == "You can place defenses only during Prep Time",
@@ -123,6 +133,30 @@ do
 	check(
 		DefenseRules.CanInstall(cfg, "Trap", "Preparation", 5, { Trap = true }, 2) ~= nil,
 		"второй ловушки нет"
+	)
+end
+
+print("Чьи музеи откроет отмычка (D127 п. 7):")
+do
+	local T = UITokens.Defense
+	local function fits(...): any
+		local neighbors = {}
+		for i, level in { ... } do
+			neighbors[i] = { name = "N" .. i, level = level }
+		end
+		return DefenseRules.LockpickFits(neighbors, T.LockpickNames)
+	end
+	check(next(fits()) == nil, "соседей нет — подписи нет ни у одной")
+	local mixed = fits(3, 1, 3)
+	check(
+		mixed[3] == "N1, N3" and mixed[1] == "N2" and mixed[2] == nil,
+		"по уровню музея: два соседа через запятую, один — один"
+	)
+	check(fits(2, 2, 2)[2] == "N1, N2 +1" and fits(2, 2, 2, 2)[2] == "N1, N2 +2", "больше двух — « +N»")
+	-- кнопка «Buy» отмычки: середина — 95 px от правого края строки, колонка текста начинается с 18
+	check(
+		18 + T.LockpickWidth <= T.Row.X - 95 - T.Button.X / 2,
+		"колонка текста вкладки «Break-in» не заходит на кнопку"
 	)
 end
 

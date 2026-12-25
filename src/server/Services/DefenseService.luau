@@ -669,7 +669,7 @@ local function tryAction(player: any, action: any, a: any, b: any)
 			Notify.Send(player, reason, "Stop")
 			return
 		end
-		if not DataService.Spend(player, DefenseRules.HackPrice(cfg, a)) then
+		if not DataService.Spend(player, DefenseRules.LockpickPrice(cfg, a)) then
 			return
 		end
 		local key = "L" .. a

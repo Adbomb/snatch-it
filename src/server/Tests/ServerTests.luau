@@ -3126,7 +3126,7 @@ test(
 			act("BuyDefense", "Trap") == price and defenseStock(A, "Trap") == 1,
 			"днём ловушка не купилась"
 		)
-		check(act("BuyHack", 2) == DefenseRules.HackPrice(cfg, 2), "днём отмычка не купилась")
+		check(act("BuyHack", 2) == DefenseRules.LockpickPrice(cfg, 2), "днём отмычка не купилась")
 		-- уровень 1, одно место: ловушка в запасе его уже заняла (D126 п. 6)
 		check(
 			act("BuyDefense", "Door") == 0 and defenseStock(A, "Door") == 0 and A:WasNotified("Defense.NoRoom"),
@@ -3144,12 +3144,12 @@ test(
 		TimeService.SkipTo("Night", -5)
 		check(GameTime.Current().phase == "Night", "не обычная ночь")
 		check(
-			act("BuyHack", 2) == DefenseRules.HackPrice(cfg, 2),
+			act("BuyHack", 2) == DefenseRules.LockpickPrice(cfg, 2),
 			"обычной ночью отмычка не купилась"
 		)
 		TimeService.SkipTo("Preparation", -5)
 		check(
-			act("BuyHack", 2) == DefenseRules.HackPrice(cfg, 2) and DataService.Defense(A).hacks.L2 == 3,
+			act("BuyHack", 2) == DefenseRules.LockpickPrice(cfg, 2) and DataService.Defense(A).hacks.L2 == 3,
 			"в подготовку отмычка не купилась"
 		)
 		check(

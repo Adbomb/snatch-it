@@ -678,6 +678,9 @@ UITokens.Defense = {
 	Row = Vector2.new(880, 96),
 	Lines = { Name = 21, About = 49, Info = 75 },
 	TextWidth = 380, -- колонка текста; правее — кнопки (до 3 × 150 + промежутки)
+	-- вкладка «Break-in» (D127 п. 7): кнопка одна — колонка шире; ников соседей в строке «Opens: …», дальше — « +N»
+	LockpickWidth = 680,
+	LockpickNames = 2,
 	RowGap = 7,
 	NameText = 26,
 	InfoText = 20,

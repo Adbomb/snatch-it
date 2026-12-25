@@ -9,6 +9,7 @@
 -- Запас в профиле — owned = { вид → { "L<уровень покупки>" → количество } }, установленное — installed = { вид →
 -- { cycle, level } }; прежний формат (вид → количество, вид → круг) переводит Normalize: устройствам назначается
 -- сохранённый уровень музея игрока, ничего не удаляется.
+-- D127 п. 7: отмычка стоит как дверь того же уровня (LockpickPrice); чьи музеи она откроет — LockpickFits.
 -- Ширина ловушки и капкана — под радиус срабатывания (ModelScale): модель и образец расстановки берут её отсюда.
 -- Расстановка пальцем: какое касание короткое (TouchDown / TouchMove / TouchUp) и точка пола под ним (FloorSpot).
 -- Причины отказа — английский текст или Loc.Msg (D105). Зависит от переданного конфига (GameConfig.Defense) и Loc.
@@ -58,9 +59,30 @@ local function levelOf(level: any): number
 	return if type(level) == "number" then math.clamp(math.floor(level), 1, 10) else 1
 end
 
--- Цена устройства взлома для музея уровня level (D37).
+-- Цена взлома музея уровня level (D37, D122): сама не платится, от неё считаются цены устройств и отмычек.
 function DefenseRules.HackPrice(cfg: any, level: number): number
 	return cfg.HackPrices[levelOf(level)]
+end
+
+-- Цена отмычки для музея уровня level (D127 п. 7).
+function DefenseRules.LockpickPrice(cfg: any, level: number): number
+	return DefenseRules.HackPrice(cfg, level) * cfg.LockpickShare
+end
+
+-- Кому из соседей подходит отмычка (D127 п. 7): уровень музея → ники через запятую. Больше shown ников — « +N».
+function DefenseRules.LockpickFits(neighbors: { { name: string, level: number } }, shown: number): { [number]: string }
+	local byLevel: { [number]: { string } } = {}
+	for _, neighbor in neighbors do
+		local names = byLevel[neighbor.level] or {}
+		byLevel[neighbor.level] = names
+		table.insert(names, neighbor.name)
+	end
+	local out: { [number]: string } = {}
+	for level, names in byLevel do
+		local more = #names - shown
+		out[level] = table.concat(names, ", ", 1, math.min(#names, shown)) .. (if more > 0 then " +" .. more else "")
+	end
+	return out
 end
 
 -- Цена устройства защиты для музея уровня level: доля цены взлома того же уровня. nil — не продаётся (цена не
@@ -167,7 +189,7 @@ function DefenseRules.CanBuyDefense(
 	return nil
 end
 
--- Можно ли купить устройство взлома для музея уровня level. nil — можно.
+-- Можно ли купить отмычку для музея уровня level. nil — можно.
 function DefenseRules.CanBuyHack(cfg: any, level: any, phase: string, coins: number): string?
 	if type(level) ~= "number" or level ~= math.floor(level) or level < 1 or level > #cfg.HackPrices then
 		return "No such level"
@@ -175,7 +197,7 @@ function DefenseRules.CanBuyHack(cfg: any, level: any, phase: string, coins: num
 	if not DefenseRules.ForSale(phase) then
 		return DefenseRules.NotForSale
 	end
-	if coins < DefenseRules.HackPrice(cfg, level) then
+	if coins < DefenseRules.LockpickPrice(cfg, level) then
 		return "Not enough coins"
 	end
 	return nil
