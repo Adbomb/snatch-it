@@ -13528,8 +13528,8 @@ local ZONE_MONSTERS = {
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
 }
--- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Ждут пантера, пингвин и бизон (2026-12-25).
-local WAITING: { [string]: boolean } = { Z5LollipopPanther = true, Z8FrostplumePenguin = true, Z8FrostmaneBison = true }
+-- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Сейчас — никто.
+local WAITING: { [string]: boolean } = {}
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -15540,7 +15540,7 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 25 видов зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
+	"D113 виды в игре: в каталоге только 25 видов зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря и пантеру, в зоне 8 — носорога, пингвина и бизона; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
 		check(#ZONE_MONSTERS == 25, "видов " .. #ZONE_MONSTERS)
@@ -15582,8 +15582,8 @@ test(
 			for _, case in
 				{
 					{ zone = 4, kinds = { "Z4SporeWolf", "Z4StumpChomper" } },
-					{ zone = 5, kinds = { "Z5PeppermintBoar" } },
-					{ zone = 8, kinds = { "Z8FrosthornRhino" } },
+					{ zone = 5, kinds = { "Z5PeppermintBoar", "Z5LollipopPanther" } },
+					{ zone = 8, kinds = { "Z8FrosthornRhino", "Z8FrostplumePenguin", "Z8FrostmaneBison" } },
 				}
 			do
 				local caught = 0

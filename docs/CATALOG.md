@@ -284,10 +284,10 @@ Rare 1 130 (1 010–1 250), Epic 4 620 (4 100–5 200), Legendary 13 860 (12 700
 | Spore Wolf | Z4SporeWolf | 1 | 4 | 13.7 | да |
 | Solar Scarab | Z2SolarScarab | 1 | 2 | 13.7 | да |
 | Peppermint Boar | Z5PeppermintBoar | 2 | 1 | 37.6 | да |
-| Lollipop Panther | Z5LollipopPanther | 2 | 1 | 37.6 | нет |
+| Lollipop Panther | Z5LollipopPanther | 2 | 1 | 37.6 | да |
 | Frosthorn Rhino | Z8FrosthornRhino | 2 | 4 | 37.6 | да |
-| Frostplume Penguin | Z8FrostplumePenguin | 2 | 4 | 37.6 | нет |
-| Frostmane Bison | Z8FrostmaneBison | 2 | 4 | 37.6 | нет |
+| Frostplume Penguin | Z8FrostplumePenguin | 2 | 4 | 37.6 | да |
+| Frostmane Bison | Z8FrostmaneBison | 2 | 4 | 37.6 | да |
 | Cloud Stag | Z7CloudStag | 2 | 3 | 37.6 | да |
 | Cloud Whale | Z8CloudWhale | 2 | 4 | 37.6 | да |
 | Candlewax Beast | Z9CandleWaxBeast | 3 | 1 | 108.9 | да |

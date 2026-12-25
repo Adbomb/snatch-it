@@ -577,10 +577,10 @@ do
 		{ 3, 0.5, 9 },
 		{ 3, 0.5, 12 },
 		{ 3, 3 / 7, 15 },
-		{ 1, 3 / 7, 5 },
-		{ 0, 0, 5 },
-		{ 1, 3 / 8, 6 },
-		{ 2, 0.5, 8 },
+		{ 2, 0.5, 6 },
+		{ 0, 0, 6 },
+		{ 1, 1 / 3, 7 },
+		{ 4, 0.5, 11 },
 		{ 1, 3 / 8, 6 },
 		{ 1, 1 / 3, 7 },
 		{ 0, 0, 6 },
@@ -684,9 +684,10 @@ end
 print("· зоны 5–8: свои, прошлые и гости — доли по видам (D132)")
 do
 	local BOAR, STAG, WHALE, RHINO = "Z5PeppermintBoar", "Z7CloudStag", "Z8CloudWhale", "Z8FrosthornRhino"
-	local own = { [5] = { BOAR }, [6] = {}, [7] = { STAG }, [8] = { WHALE, RHINO } }
-	local past = { [5] = {}, [6] = { BOAR }, [7] = { BOAR }, [8] = { BOAR, STAG } }
-	local shares = { [5] = 3 / 7, [6] = 0, [7] = 3 / 8, [8] = 1 / 2 } -- доля всех своих вместе
+	local PANTHER, PENGUIN, BISON = "Z5LollipopPanther", "Z8FrostplumePenguin", "Z8FrostmaneBison"
+	local own = { [5] = { BOAR, PANTHER }, [6] = {}, [7] = { STAG }, [8] = { WHALE, RHINO, PENGUIN, BISON } }
+	local past = { [5] = {}, [6] = { BOAR, PANTHER }, [7] = { BOAR, PANTHER }, [8] = { BOAR, PANTHER, STAG } }
+	local shares = { [5] = 1 / 2, [6] = 0, [7] = 1 / 3, [8] = 1 / 2 } -- доля всех своих вместе
 	local want = {}
 	for zone = 5, 8 do
 		local others = table.clone(past[zone])
