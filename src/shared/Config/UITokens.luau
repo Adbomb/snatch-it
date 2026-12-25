@@ -125,13 +125,6 @@ UITokens.Layout = {
 		headerHeight = 52,
 		cardSize = Vector2.new(150, 150),
 	},
-	-- Баннер презентации экспоната у владельца: сверху по центру, правее меню Roblox.
-	PresentationBanner = {
-		position = UDim2.fromScale(0.5, 0.14),
-		size = UDim2.fromScale(0.42, 0.12),
-		minSize = Vector2.new(260, 70),
-		maxSize = Vector2.new(560, 110),
-	},
 }
 
 UITokens.GymSign = require(script.Parent.UITokensGymSign)
@@ -870,10 +863,15 @@ UITokens.SellAsk = require(script.Parent.UITokensSell)
 
 UITokens.Throw = require(script.Parent.UITokensThrow)
 
--- Основной цвет редкости (для подписи над предметом и т. п.).
+-- Основной цвет редкости: прожектор, рамки, сцена показа. Буквы в мире — RarityText.
 function UITokens.RarityColor(rarity: string): Color3
 	local g = UITokens.Rarity[rarity] or UITokens.Rarity.Common
 	return g.bottom -- насыщенный край: им светят прожектор и подсветка
+end
+
+-- Цвет букв редкости в мире (D137): светлый край — тёмный у Эпического на стене зала не читается (78 против 69).
+function UITokens.RarityText(rarity: string): Color3
+	return (UITokens.Rarity[rarity] or UITokens.Rarity.Common).top
 end
 
 function UITokens.ToColorSequence(g: Gradient): ColorSequence

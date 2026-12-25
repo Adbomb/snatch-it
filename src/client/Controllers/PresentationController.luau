@@ -1,11 +1,11 @@
 -- Презентация экспоната после размещения (UI_KIT.md): Common/Uncommon — только уведомление сервера; в музее ×3 Обычный и
 -- Редкий падают на место с пылью (D123: CreatureController.Drop) — кроме своего показа на шаге обучения Earned;
 -- Rare/Legendary/Secret — прожектор на витрину и крупное название с плашкой редкости над экспонатом.
--- Владелец дополнительно видит баннер на экране, подъём-вращение экспоната и слышит звук (если задан).
+-- Владелец дополнительно видит подъём экспоната с оборотом и слышит звук (если задан); плашки на экране нет (D137).
 -- Закрытый в Ловибуме (D130): при постановке — только падение и звук, а прожектор, имя, подъём и звук редкости — в миг
 -- вылупления (Hatched зовёт HatchController).
 -- Всё создаётся только на этом клиенте. Зависит от Remotes, GuideRules, HatchRules, PenRules, Items, Rarities, GameConfig, UIKit,
--- UITokens, UI/HudLayout, World/CaptureVfx, CreatureController, Util/SoundBus.
+-- UITokens, World/CaptureVfx, CreatureController, Util/SoundBus.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,7 +22,6 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local CaptureVfx = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("CaptureVfx"))
-local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local UIKit = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("UIKit"))
 local CreatureController = require(script.Parent:WaitForChild("CreatureController"))
 local SoundBus = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("SoundBus"))
@@ -32,7 +31,6 @@ type Payload = { itemId: string, rarity: string?, slot: number, plot: number } -
 local EXHIBIT_WAIT = 1 -- секунд ждём, пока Part экспоната дойдёт до клиента
 
 local player = Players.LocalPlayer
-local gui: ScreenGui
 
 local PresentationController = {}
 
@@ -114,7 +112,7 @@ local function addTitle(adornee: BasePart, def: Items.ItemDef): Instance
 	UIKit.Text({
 		text = def.displayName,
 		textSize = UITokens.TextSize.Huge,
-		color = UITokens.RarityColor(def.rarity),
+		color = UITokens.RarityText(def.rarity),
 		parent = billboard,
 		size = UDim2.fromScale(1, 0.62),
 		layoutOrder = 1,
@@ -124,40 +122,8 @@ local function addTitle(adornee: BasePart, def: Items.ItemDef): Instance
 	return billboard
 end
 
--- Баннер на экране владельца: название и редкость. Стоит под строкой цели и первым уведомлением («Pedestal 3: … instead
--- of …» приходит вместе с ним) — на телефоне они ложились друг на друга.
-local function addBanner(def: Items.ItemDef): Instance
-	local cfg = UITokens.Layout.PresentationBanner
-	local under = HudLayout.Under(UITokens.LevelBanner.Top)
-		+ UITokens.Layout.Toasts.itemHeight
-		+ UITokens.Spacing.Medium
-	local top = math.max(cfg.position.Y.Scale * HudLayout.LayerHeight(gui), under)
-	local panel, body = UIKit.Panel({
-		parent = gui,
-		anchorPoint = Vector2.new(0.5, 0),
-		position = UDim2.new(cfg.position.X.Scale, 0, 0, top),
-		size = cfg.size,
-	})
-	UIKit.Constrain(panel, { minSize = cfg.minSize, maxSize = cfg.maxSize })
-	local layout = Instance.new("UIListLayout")
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = body
-	UIKit.Text({
-		text = def.displayName,
-		onLight = true,
-		textSize = UITokens.TextSize.Huge,
-		parent = body,
-		size = UDim2.fromScale(1, 0.58),
-		layoutOrder = 1,
-	})
-	UIKit.RarityTag(def.rarity, { parent = body, size = UDim2.fromScale(0.45, 0.38), layoutOrder = 2 })
-	return panel
-end
-
--- Подъём и оборот экспоната у владельца: двигается локальная копия, оригинал на время скрыт.
-local function liftAndSpin(exhibit: BasePart, duration: number): () -> ()
+-- Подъём и turns оборотов экспоната у владельца: двигается локальная копия, оригинал на время скрыт.
+local function liftAndSpin(exhibit: BasePart, duration: number, turns: number): () -> ()
 	local cfg = GameConfig.Presentation
 	local copy = exhibit:Clone()
 	-- У копии оставляем только детали (модель «Visual»), подпись и прочее убираем.
@@ -189,7 +155,7 @@ local function liftAndSpin(exhibit: BasePart, duration: number): () -> ()
 	progress.Changed:Connect(function(t: number)
 		copy.CFrame = base
 			* CFrame.new(0, cfg.LiftHeight * math.sin(math.pi * t), 0)
-			* CFrame.Angles(0, 2 * math.pi * cfg.SpinTurns * t, 0)
+			* CFrame.Angles(0, 2 * math.pi * turns * t, 0)
 	end)
 	local tween = TweenService:Create(progress, TweenInfo.new(duration, Enum.EasingStyle.Sine), { Value = 1 })
 	tween:Play()
@@ -258,7 +224,7 @@ local function present(payload: Payload, hatched: boolean?)
 	end
 	local showcases = plot:FindFirstChild("Showcases")
 	local showcase = showcases and showcases:FindFirstChild("Showcase_" .. payload.slot)
-	local onRoof = RoofSlots.Is(payload.slot) -- на крыше тумбы нет: без прожектора и оборота, только имя и баннер (D112)
+	local onRoof = RoofSlots.Is(payload.slot) -- на крыше тумбы нет: без прожектора и оборота, только имя (D112)
 	if not onRoof and not (showcase and showcase:IsA("BasePart")) then
 		return
 	end
@@ -272,15 +238,13 @@ local function present(payload: Payload, hatched: boolean?)
 		title:Destroy()
 	end)
 	if isOwnerEvent then
-		-- шаг 4 обучения: монстра показывает камера (World/MonsterShow) — без баннера поверх и без подъёма из кадра
-		if not earned then
-			local banner = addBanner(def)
-			table.insert(cleanup, function()
-				banner:Destroy()
-			end)
-			if not onRoof then
-				table.insert(cleanup, liftAndSpin(exhibit, duration))
-			end
+		-- шаг 4 обучения: монстра показывает камера (World/MonsterShow) — без подъёма из кадра; вылупившийся не кружится:
+		-- смотрит туда, куда поставлен (D137)
+		if not earned and not onRoof then
+			table.insert(
+				cleanup,
+				liftAndSpin(exhibit, duration, if hatched then 0 else GameConfig.Presentation.SpinTurns)
+			)
 		end
 		SoundBus.PlayOnce(GameConfig.Sounds.Presentation[def.rarity] or "")
 	end
@@ -311,7 +275,6 @@ function PresentationController.Hatched(exhibit: BasePart)
 end
 
 function PresentationController.Init()
-	gui = UIKit.ScreenGui("Presentation", 8)
 	Remotes.Get(Remotes.Names.ExhibitPlaced).OnClientEvent:Connect(function(payload)
 		present(payload)
 	end)

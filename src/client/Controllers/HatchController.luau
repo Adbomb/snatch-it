@@ -80,7 +80,7 @@ local function draw(shell: Shell)
 	local gui, name, info = ItemLabel.New(if def then Loc.Tr(def.displayName) else "", lift)
 	name.AutoLocalize = false -- уже на языке игрока
 	info.AutoLocalize = false
-	name.TextColor3 = UITokens.RarityColor(Rarities.Normalize(root:GetAttribute("Rarity") or (def and def.rarity)))
+	name.TextColor3 = UITokens.RarityText(Rarities.Normalize(root:GetAttribute("Rarity") or (def and def.rarity)))
 	gui.Adornee = root
 	gui.Parent = model
 	shell.gui, shell.clock = gui, info

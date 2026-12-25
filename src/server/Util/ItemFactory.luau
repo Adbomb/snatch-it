@@ -178,7 +178,7 @@ local function addLabel(part: BasePart, def: Items.ItemDef)
 	-- редкости в биоме вида со ступенью Stage (как IncomeService.Of).
 	local function refresh()
 		local key = Rarities.Normalize(part:GetAttribute("Rarity") or def.rarity)
-		local color = UITokens.RarityColor(key)
+		local color = UITokens.RarityText(key)
 		name.TextColor3 = color
 		local rarity = Loc.Msg("Item.RarityTag", color:ToHex(), Loc.Name(Rarities.Names[key] or key))
 		local income = ThrowRules.ItemIncome(part:GetAttribute("ItemId"), key, part:GetAttribute("CaughtZone"))
