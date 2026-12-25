@@ -13,7 +13,8 @@
 -- Адаптивно: размер окна — по экрану (ниже кнопок Roblox), на телефоне масштаб не меньше PhoneScale, кнопки на
 -- касание не меньше MinTouch px (D32); число колонок сетки — по ширине окна, карточки растягиваются на всю строку.
 -- В низком окне (телефон: высота меньше CompactBelow) карточки — строки: превью слева, текст, кнопка справа.
--- Окно собирается при первом открытии и пересобирается, если поменялся размер экрана.
+-- Окно собирается при первом открытии и пересобирается, если поменялся размер экрана. Пока идёт бросок (в пушке, в полёте
+-- и до конца сцены поимки), оно не открывается и клавишей B (D127).
 -- Только Studio: атрибут игрока DevOpenInventory открывает окно, DevPickInventory — выбор места, DevPlaceInventory — «Поставить» на это место.
 -- Клиент только показывает и просит: InventoryAction проверяет сервер; в подготовку, Судную ночь и 10 с доставки
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
@@ -1257,9 +1258,22 @@ local function build()
 	menu = Motion.Window(screen, win.Fenetre, { Keep = { Toasts = true, Inventaire = true }, Size = profile.boost })
 end
 
+-- Идёт бросок: игрок в пушке, летит или сцена ещё держит меню спрятанным (InFlight гаснет при приземлении, а поимка идёт
+-- дальше; метку слою ставит ThrowController).
+local function throwing(): boolean
+	local button = MenuHud.Get("Inventaire")
+	local layer = button and button:FindFirstAncestorWhichIsA("LayerCollector")
+	return player:GetAttribute("InCannon") == true
+		or player:GetAttribute("InFlight") == true
+		or (layer ~= nil and layer:GetAttribute("HiddenByThrow") == true)
+end
+
 local function open(slot: number?)
 	if player:GetAttribute("PlacingDefense") then
 		return -- идёт расстановка защиты: сначала поставить или отменить
+	end
+	if throwing() then
+		return -- кнопки меню спрятаны, но клавиша B работает: окно легло бы на сцену и сбило угол камеры
 	end
 	if not menu or measure().key ~= profile.key then
 		build() -- первое открытие или другой экран (поворот, окно ПК)

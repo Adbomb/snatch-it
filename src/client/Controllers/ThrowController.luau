@@ -13,7 +13,8 @@
 -- сопротивляется, Ловибум качается 3 раза и щёлкает; босс — 3 попытки вырваться, «ПОЙМАН!». Исход решён сервером.
 -- Результат решает сервер (ThrowAction → ThrowState / ThrowResult); здесь только показ. Всё движение считается каждый
 -- кадр по времени (кривые и пружины), склеек, кроме затемнений, нет. Каким видом Ловибума зарядить, выбирает игрок на
--- панели у пушки (UI/ThrowPanel: сила в метрах, рекорд и три вида).
+-- панели у пушки (UI/ThrowPanel: сила в метрах, рекорд и три вида). Открытое окно меню шкала закрывает сразу
+-- (StudMotion.CloseNow, D127): иначе размытие и угол камеры окна остались бы на всю сцену.
 -- Звук — схема владельца по видео-образцу (2026-11-29, GameConfig.Sounds.CaptureShow): на шкале и в полёте — трек
 -- броска; удар — звон и обрыв музыки; подлёт — ветер и тиканье; имя по буквам — нарастание с резким обрывом; пауза —
 -- удар раскрытия; фанфара — только Золотой+ и босс; лобби возвращается в конце показа (MusicController).
@@ -22,7 +23,7 @@
 -- Камера вида сбоку и кадров раскрытия проверяет линию взгляда до монстра и Ловибума — World/CaptureSight (D80 п. 3);
 -- карточка босса держится, пока звучит его джингл, — World/CaptureCues.Holding (D80 п. 2).
 -- Тексты со вставками — Loc (D105). Зависит от Loc, ThrowHud, ThrowPanel, Shared/FlightPath, FlightPose, LovibumModel, CaptureFx, CaptureVfx, CaptureGrade, CaptureSight,
--- Util/Spring, Shared/ThrowRules, GameTime, NumberFormat, TextCase, Config (GameConfig, Items,
+-- Util/Spring, Shared/ThrowRules, GameTime, NumberFormat, TextCase, StudUI/StudMotion, Config (GameConfig, Items,
 -- Rarities, BossModels, UITokens, LovibumRigs), Remotes.
 
 local CollectionService = game:GetService("CollectionService")
@@ -83,6 +84,7 @@ local D79 = {
 	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	SoundBus = require(Client:WaitForChild("Util"):WaitForChild("SoundBus")), -- группа всех звуков: «Показ» — внутри
 	Notify = require(script.Parent:WaitForChild("NotifyController")),
+	Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion")), -- окна меню: на шкале закрыты
 	view = nil :: any, -- бег глазами монстра: пока он идёт, тело монстра скрыто, экран чистый
 	Eyes = nil :: any,
 	edge = nil :: Instance?, -- полоса броска (D102: панель у пушки — рядом с полосой)
@@ -1157,6 +1159,7 @@ local function beginAim(payload: any)
 	end
 	makeBall(payload.kind)
 	ThrowPanel.Loaded(payload.kind)
+	D79.Motion.CloseNow() -- до hideInterface: окно возвращает спрятанные им слои, их и надо спрятать
 	hideInterface(true, true)
 	ThrowHud.SetEnabled(true)
 	ThrowHud.ShowAim(ThrowPanel.LoadedText())

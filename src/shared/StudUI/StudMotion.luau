@@ -267,12 +267,24 @@ end
 	       sound "Ouverture".
 	Close: factor -> 0.88 and down 18px (Quad In 0.16), blur -> 0 (0.28), FOV back (0.4), hide after 0.16s, restore GUIs,
 	       sound "Fermeture" at 0.82 pitch. X button, Escape and gamepad B close. Only one menu open at a time.
+	CloseNow (Snatch It, D127): closed within the same frame, no sound and no motion, as if the window had never been
+	       opened. M.CloseNow() does it for every window: the cannon show must not start under a blur.
 	opts: Keep = { ScreenGui names never hidden }, Group = shared table to enforce one-menu-at-a-time ]]
 local openMenu = nil
 -- Snatch It (2026-11-05): список спрятанных GUI и исходное FOV — общие для всех окон. Раньше у каждого окна были свои,
 -- и при переключении окна (одно открыто, открываем другое) спрятанное первым не возвращалось, а FOV рос на +8.
 local sharedHidden, sharedCore = {}, {}
 local sharedFov: number? = nil
+local windows = {} -- живые окна (до menu.Destroy) — для M.CloseNow
+
+--- Snatch It (D127): закрыть все окна в этом же кадре — и открытое, и то, что ещё закрывается: размытие 0, угол камеры и
+--- спрятанные слои на месте, отложенных шагов нет. Окон не открывали — ничего не меняется: это зовёт каждый выстрел.
+function M.CloseNow()
+	for menu in windows do
+		menu.CloseNow()
+	end
+end
+
 function M.Window(gui: ScreenGui, fenetre: Frame, opts)
 	opts = opts or {}
 	local player = Players.LocalPlayer
@@ -415,6 +427,25 @@ function M.Window(gui: ScreenGui, fenetre: Frame, opts)
 		end)
 	end
 
+	function menu.CloseNow()
+		menu.IsOpen = false
+		token += 1 -- отложенные шаги Close не сработают
+		stop()
+		fenetre.Visible = false
+		fenetre.Position = HOME
+		anim.Value = 1
+		if openMenu and openMenu ~= menu then
+			return -- открыто другое окно: размытие, камера и слои — его
+		end
+		openMenu = nil
+		blur.Size = 0
+		restore()
+		if sharedFov then
+			camera.FieldOfView = sharedFov
+			sharedFov = nil
+		end
+	end
+
 	function menu.Toggle(state: boolean?)
 		if state == nil then
 			state = not menu.IsOpen
@@ -457,7 +488,9 @@ function M.Window(gui: ScreenGui, fenetre: Frame, opts)
 			c:Disconnect()
 		end
 		table.clear(connections)
+		windows[menu] = nil
 	end
+	windows[menu] = true
 	return menu
 end
 

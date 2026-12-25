@@ -8,7 +8,8 @@
 -- изменении — сцена поимки сразу получает настройки (World/CaptureGrade.SetComfort: вспышки → импульс яркости,
 -- тряска × CaptureVfx.Comfort.ShakeScale).
 -- Пока ответ не пришёл (не дольше UITokens.Settings.Wait), кнопка приглушена и повторно не шлёт.
--- Во время поимки (атрибут Catching) и броска (ThrowState от сервера) окно закрывается: сцена идёт без меню.
+-- Во время поимки (атрибут Catching) окно закрывается: сцена идёт без меню. На шкале броска его, как и остальные окна,
+-- закрывает ThrowController (StudMotion.CloseNow).
 -- Адаптивно, как «Улучшение музея»: ширина — по экрану, на телефоне масштаб не меньше PhoneScale, кнопка на касании
 -- не ниже MinTouch px экрана (D32); окно не выше экрана — строки в прокрутке, шапка и крестик на месте.
 -- В Studio экран подменяют атрибуты игрока DevViewport и DevTouch.
@@ -283,11 +284,6 @@ function SettingsController.Init()
 	player:GetAttributeChangedSignal("Catching"):Connect(function()
 		if player:GetAttribute("Catching") then
 			SettingsController.Close()
-		end
-	end)
-	Remotes.Get(Remotes.Names.ThrowState).OnClientEvent:Connect(function(state)
-		if state ~= nil then
-			SettingsController.Close() -- шкала броска пошла: окно не мешает сцене
 		end
 	end)
 	if GameConfig.DevMode then -- только Studio: проверка окна из MCP без ввода (атрибут игрока DevSettingsOpen)
