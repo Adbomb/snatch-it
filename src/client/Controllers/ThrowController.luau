@@ -4100,8 +4100,13 @@ function ThrowController.Init()
 			armed = true -- сидит в стволе без шкалы (сервер отказал в заряде): новая просьба — с новым видом
 		end
 	end
-	ThrowPanel.OnEmpty = function()
-		D79.Notify.Show("No Turbo or Mega yet — buy some in the Shop", "Stop")
+	ThrowPanel.OnEmpty = function(kind, none)
+		D79.Notify.Show(
+			if none
+				then "No Turbo or Mega yet — buy some in the Shop"
+				else Loc.Msg("Throw.NoKind", Loc.Name(GameConfig.Catch.Names[kind])),
+			"Stop"
+		)
 	end
 	-- Bloom на вспышке — только не во втором акте: там вспышки идут по экрану цветом, модель босса не пересвечивается
 	-- (дизайнер 2026-11-29: на разрывах луча босс становился почти белым)

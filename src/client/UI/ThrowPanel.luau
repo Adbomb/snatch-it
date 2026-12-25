@@ -1,8 +1,8 @@
 -- Панель у пушки (D121): «Power 430 m» — сколько даёт сила (ThrowRules.PowerMetres), рекорд (атрибут ThrowRecord, нет
 -- рекорда — не видно) и три кнопки вида Ловибума: Boom ∞, Turbo N, Mega N. Вида нет в запасе — кнопка серая и не
--- выбирается: нажатие — OnEmpty (строка «No Turbo or Mega yet…»). Выбор помнится между выстрелами, пока запас есть;
--- кончился — на панели сразу Бум, а серверу уходит прежний вид: он сам заряжает Бум и пишет игроку строку «No Turbo
--- left — using Boom».
+-- выбирается: нажатие — OnEmpty (строка «No Turbo or Mega yet…», а если другой вид есть — «No Mega yet…», D127). Выбор
+-- помнится между выстрелами, пока запас есть; кончился — на панели сразу Бум, а серверу уходит прежний вид: он сам
+-- заряжает Бум и пишет игроку строку «No Turbo left — using Boom».
 -- У края полосы (Edge) видна вся панель, на шкале (Aim) — только сила и рекорд внизу: вид уже заряжен, и касание в
 -- любом месте — выстрел. Когда что показывать, решает Controllers/ThrowController; сила и рекорд — атрибуты игрока.
 -- Слой включён всегда (KeepOnAim: виден и на шкале), панель прячется сама; Enabled меняют только окна и сцена броска.
@@ -30,7 +30,7 @@ local player = Players.LocalPlayer
 local ThrowPanel = {}
 
 ThrowPanel.OnPick = nil :: (() -> ())? -- игрок выбрал вид
-ThrowPanel.OnEmpty = nil :: (() -> ())? -- игрок нажал на серую кнопку
+ThrowPanel.OnEmpty = nil :: ((kind: string, none: boolean) -> ())? -- нажал на серую кнопку; none — нет и другого вида
 
 export type Mode = "Edge" | "Aim"
 
@@ -50,6 +50,16 @@ local mode: Mode? = nil
 -- Чем зарядится пушка: выбранный вид, а кончился — Бум.
 function ThrowPanel.Selected(kind: string, stock: any): string
 	return if CatchRules.Has(stock, kind) then kind else Catch.Free
+end
+
+-- Купленных Ловибумов нет совсем: ни Турбо, ни Меги (проверяется без Studio).
+function ThrowPanel.None(stock: any): boolean
+	for _, kind in Catch.Kinds do
+		if not CatchRules.IsFree(kind) and CatchRules.Has(stock, kind) then
+			return false
+		end
+	end
+	return true
 end
 
 export type Layout = {
@@ -173,7 +183,7 @@ function ThrowPanel.Init(parent: Instance)
 			if not CatchRules.Has(lovibums, kind) then
 				local empty = ThrowPanel.OnEmpty
 				if empty then
-					empty()
+					empty(kind, ThrowPanel.None(lovibums))
 				end
 				return
 			end
