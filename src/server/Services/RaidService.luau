@@ -1,15 +1,18 @@
 -- Можно ли грабить музей (D126 п. 1): факты о хозяине из профиля — в чистое правило Shared/RaidRules.
 -- Гость (D126 п. 8): Enter решает при входе, до записи stats.nightSeen — номера ночи, которую игрок застал: её пишут всем
 -- на сервере в начале подготовки и входящим после. Сам напал (Expose) — до конца ночи грабят, как всех.
+-- Danger — есть ли у игрока вор: в Робо-музее (D136) хозяин никого не грабит, и новичка тогда не пугают.
 -- Changed — ответ мог измениться посреди ночи: взломали дверь, вор начал или кончил кражу, у
 -- игрока снята защита (знак — RaidSignService).
--- Зависит от DataService, PlotService, TimeService, Shared/GameTime, Shared/RaidRules, Shared/NewcomerRules, GameConfig.
+-- Зависит от DataService, PlotService, TimeService, Shared/GameTime, Shared/NeighborRules, Shared/RaidRules,
+-- Shared/NewcomerRules, GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local NewcomerRules = require(ReplicatedStorage.Shared.NewcomerRules)
 local RaidRules = require(ReplicatedStorage.Shared.RaidRules)
 local Server = ServerScriptService.Server
@@ -86,6 +89,20 @@ end
 function RaidService.Refusal(owner: any, event: number?): string?
 	local reason = RaidService.Block(owner, event)
 	return if reason then RaidRules.Texts[reason] else nil
+end
+
+-- Есть ли на сервере, кроме player, настоящий игрок, который может красть (не робот и не ученик).
+function RaidService.Danger(player: any): boolean
+	for _, plot in PlotService.GetPlots() do
+		local owner = plot.owner
+		if owner and owner ~= player and not NeighborRules.Is(owner) then
+			local data = DataService.GetData(owner)
+			if data and not RaidRules.IsStudent(data) then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 function RaidService.Init()

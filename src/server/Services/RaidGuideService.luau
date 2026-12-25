@@ -6,6 +6,8 @@
 --   Судная ночь — «бей воров» (только если грабить его этой ночью можно, D127) или «иди укради»; ночь защиты записывается
 --     номером;
 --   утро, после доставки, — одного унесли; уцелели — вместо строки деньги (RaidRewardService).
+-- Воров на сервере нет (RaidService.Danger, D136) — ни подсказок, ни траты защиты: ночь с одним Робо-музеем новичка не
+-- пугает, к роботу ведёт строка цели (GoalController).
 -- Ученику — RaidHint { text, seconds?, door? } (door — пульс щита и кнопок окна «Защита») или nil. Кражу у защищённого
 -- запрещают TheftService и DefenseService (взлом двери). Числа — GameConfig.Newcomer.
 -- Зависит от DataService, DefenseService, ItemRegistry, PlotService, RaidService, TheftService, Remotes, Shared/NewcomerRules,
@@ -133,8 +135,9 @@ local function serve(player: any, dt: number)
 	local event = GameTime.DoomEventId(now)
 	local monster = displays(player.UserId)
 	local door = DefenseService.Door(player)
+	local danger = RaidService.Danger(player)
 	local learned = false -- защита новичка изменилась: сохранить
-	if state.phase == "DoomNight" and event and monster then
+	if state.phase == "DoomNight" and event and monster and danger then
 		learned = NewcomerRules.SpendNight(record, event, cfg.HintSeconds) -- единственная ночь его защиты — эта
 		s.night = event
 	elseif state.phase == "Preparation" and door.closed then
@@ -149,22 +152,23 @@ local function serve(player: any, dt: number)
 		send(s, nil)
 		return
 	end
-	if state.phase ~= "Preparation" and s.guiding then
+	if s.guiding and (state.phase ~= "Preparation" or not danger) then
 		s.guiding = false
 		send(s, nil) -- подготовка кончилась: «Buy a Steel Door!» и пульс щита убрать сразу, не дожидаясь строк ночи
 	end
-	local kind = NewcomerRules.Pick(record, {
-		phase = state.phase,
-		monster = monster,
-		door = door.closed,
-		room = door.room,
-		guiding = s.guiding,
-		stock = door.stock,
-		coins = data.coins,
-		price = door.price,
-		victims = state.phase == "DoomNight" and door.closed and victims(player, event),
-		safe = state.phase == "DoomNight" and RaidService.Block(player, event) ~= nil,
-	}, cfg.HintSeconds)
+	local kind = danger
+		and NewcomerRules.Pick(record, {
+			phase = state.phase,
+			monster = monster,
+			door = door.closed,
+			room = door.room,
+			guiding = s.guiding,
+			stock = door.stock,
+			coins = data.coins,
+			price = door.price,
+			victims = state.phase == "DoomNight" and door.closed and victims(player, event),
+			safe = state.phase == "DoomNight" and RaidService.Block(player, event) ~= nil,
+		}, cfg.HintSeconds)
 	if kind and DOOR[kind] then
 		s.guiding = true
 		send(s, kind)

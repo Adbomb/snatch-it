@@ -1,6 +1,6 @@
 --!nocheck
 -- Проверка строки цели без Roblox Studio (D123 п. 3е, D125 п. 2и, Shared/GoalRules): порядок целей по веткам — монстр в
--- руках, подготовка, Судная ночь (кто этой ночью уже украл, D127; у кого красть, D129), пустые постаменты, что дешевле, — ночной запрет,
+-- руках, подготовка, Судная ночь (кто этой ночью уже украл, D127; у кого красть, D129; воров нет — Робо-музей, D136), пустые постаменты, что дешевле, — ночной запрет,
 -- границы метров (0, 99, 100, 1099, 1100, 1199, 1200 и дальше), последний уровень гантели и музея, перевод каждой
 -- строки; место и размеры строки на экранах (UI/GoalLine.Place, UITokens.Goal): вдвое ниже панели обучения, на экране,
 -- вне столбика меню.
@@ -37,7 +37,8 @@ end
 
 -- Игрок, которому всё куплено и нечего ставить: цель — полоска. over — что поменять.
 local function state(over: { [string]: any }?): any
-	local s = { filled = 6, spots = 6, coins = 0, strength = 0, locked = false, phase = "Day", room = true }
+	local s =
+		{ filled = 6, spots = 6, coins = 0, strength = 0, locked = false, phase = "Day", room = true, thieves = true }
 	s.museumPrice, s.museumSpots, s.dumbbellPrice = 40000, 1, 20000
 	for key, value in over or {} do
 		s[key] = if value == "nil" then nil else value
@@ -197,6 +198,42 @@ check(
 		and stole({ night = 7 }).text == guard.text
 		and stole({ theftNight = 6 }).text == guard.text,
 	"украл прошлой ночью или ещё не крал — беречь или красть"
+)
+
+print("Воров нет — Робо-музей (D136)")
+local function robo(over: { [string]: any }): any
+	over.thieves = false
+	return night(over.phase or "DoomNight", over)
+end
+for _, filled in { 0, 1, 6 } do
+	local goal = robo({ filled = filled, victims = true, night = 7, theftNight = 6, coins = rich })
+	check(
+		goal.kind == "Robo" and goal.text == "Snatch a monster from the Robo Museum!" and goal.share == nil,
+		("Судная ночь, на постаментах %d — украсть у робота, хотя монет хватает на всё"):format(
+			filled
+		)
+	)
+end
+check(
+	robo({ victims = true, night = 7, theftNight = 7, coins = rich }).kind == "Dumbbell"
+		and robo({ victims = true, night = 7, theftNight = 7 }).kind == "Train",
+	"этой ночью уже украл — следующая цель, а не «береги»"
+)
+check(
+	robo({ victims = false }).kind == "Train" and robo({ victims = "nil" }).kind == "Train",
+	"красть не у кого — следующая цель, а не «береги»"
+)
+check(
+	robo({ phase = "Preparation", victims = true, room = true }).kind == "Train",
+	"подготовка — защиту ставить не зовём"
+)
+check(
+	robo({ victims = true, hands = "Stolen" }) == nil and robo({ victims = true, hands = "Legendary" }) == nil,
+	"монстр в руках — строки нет"
+)
+check(
+	GoalRules.Pick(state({ thieves = false, victims = true })).kind == "Train",
+	"днём робот ни при чём"
 )
 check(
 	stole({ night = 7, theftNight = 7, filled = 0 }).kind == "Train",

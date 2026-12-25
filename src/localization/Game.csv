@@ -659,5 +659,10 @@ RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУ
 ,No one to raid tonight,,,Сегодня грабить некого
 ,No one to raid yet,,,Пока некого грабить
 ,Raid Night comes when there is someone to raid,,,"Судная ночь придёт, когда будет кого грабить"
+,Robo Museum,,,Робо-музей
+,Raid Night in 2 minutes! Get ready to snatch!,,,Судная ночь через 2 минуты! Готовься к краже!
+,Get ready to snatch,,,Готовься к краже
+,Raid Night! Go snatch a monster!,,,Судная ночь! Укради монстра!
+,Snatch a monster from the Robo Museum!,,,Укради монстра из Робо-музея!
 Throw.NoKind,No {1} yet — buy some in the Shop,,,{1}: пока нет — купи в «Магазине»
 Defense.LockpickOpens,Opens: {1},,,Подходит: {1}

@@ -1,9 +1,11 @@
 -- Строка цели после обучения (D123 п. 3е, порядок — D125 п. 2и): что игроку делать дальше — одна подсказка, первая
 -- подходящая по порядку:
 --   монстр в руках — только Fill; ставить его некуда или нельзя (заперто, мест нет, Легендарный, краденый) — строки нет;
+--   Robo    — Судная ночь, воров на сервере нет (D136): украсть из Робо-музея, даже если свой музей пуст; пока этой ночью
+--             не крал и есть у кого;
 --   Defend  — подготовка, на постаментах кто-то есть, и для устройства защиты есть место;
 --   Guard   — Судная ночь, на постаментах кто-то есть; красть зовут, только если есть у кого (D129) и игрок этой
---             ночью ещё не крал (D127);
+--             ночью ещё не крал (D127). Воров нет (D136) — ни Defend, ни Guard: беречь не от кого;
 --   Fill    — в музее есть пустые открытые постаменты (крыша не считается); руки пусты, а в инвентаре лежат монстры для
 --             постамента — зовёт поставить их;
 --   Museum, Dumbbell — монет хватает на следующий уровень музея или гантель; хватает на оба — то, что дешевле;
@@ -37,13 +39,14 @@ export type State = {
 	night: number?, -- номер Судной ночи (GameTime.DoomEventId); nil — её нет
 	theftNight: number?, -- ночь последней удачной кражи игрока (атрибут TheftNight)
 	victims: boolean?, -- есть чужой музей, где можно украсть (знак OPEN или DOOR)
+	thieves: boolean, -- на сервере есть другой настоящий игрок (NeighborRules.Thieves)
 }
 
 -- Чужой (краденый), свой Легендарный (его место — на крыше) или свой, которого ставят на постамент.
 export type Hands = "Stolen" | "Legendary" | "Own"
 
 export type Goal = {
-	kind: string, -- Fill | Defend | Guard | Museum | Dumbbell | Train | End | Extra
+	kind: string, -- Fill | Robo | Defend | Guard | Museum | Dumbbell | Train | End | Extra
 	text: Loc.Text,
 	share: number?, -- полоска 0…1 (Train, End)
 	zone: number?, -- зона, до которой осталось (Train) — для цвета
@@ -57,11 +60,14 @@ function GoalRules.Pick(s: State): Goal?
 		else nil
 	if s.hands then
 		return if s.hands == "Own" then fill else nil
-	elseif s.filled > 0 and s.phase == "Preparation" and s.room then
+	end
+	local stole = s.night ~= nil and s.theftNight == s.night -- вторую кражу за ночь сервер не даст
+	local snatch = s.phase == "DoomNight" and s.victims and not stole
+	if snatch and not s.thieves then
+		return { kind = "Robo", text = "Snatch a monster from the Robo Museum!" }
+	elseif s.thieves and s.filled > 0 and s.phase == "Preparation" and s.room then
 		return { kind = "Defend", text = "Set up your defenses!" }
-	elseif s.filled > 0 and s.phase == "DoomNight" then
-		local stole = s.night ~= nil and s.theftNight == s.night -- вторую кражу за ночь сервер не даст
-		local snatch = s.victims and not stole
+	elseif s.thieves and s.filled > 0 and s.phase == "DoomNight" then
 		return { kind = "Guard", text = if snatch then "Guard your monsters or snatch one!" else "Guard your monsters!" }
 	elseif fill then
 		return fill

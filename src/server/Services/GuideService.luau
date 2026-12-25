@@ -28,6 +28,7 @@ local InventoryService = require(Server.Services.InventoryService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local MuseumService = require(Server.Services.MuseumService)
 local PlotService = require(Server.Services.PlotService)
+local RaidService = require(Server.Services.RaidService)
 local ThrowService = require(Server.Services.ThrowService)
 local MapLayout = require(Server.World.MapLayout)
 local Log = require(Server.Util.Log)
@@ -228,9 +229,13 @@ local function skip(player: any)
 		data.guide.step = GuideRules.Done
 		DataService.RequestSave(player)
 		enter(player)
+		-- воров нет (D136) — дверь не нужна
 		note = if GameTime.Nobody()
 			then GuideRules.NoRaid
-			else Loc.Msg("Guide.Skipped", GameTime.MinutesToDoom(GameTime.Now()))
+			else Loc.Msg(
+				if RaidService.Danger(player) then "Guide.Skipped" else "Guide.RaidIn",
+				GameTime.MinutesToDoom(GameTime.Now())
+			)
 	end
 	push(player, note)
 end

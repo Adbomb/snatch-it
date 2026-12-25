@@ -6,9 +6,11 @@
 -- (ночь его последней кражи), ноша (Carrying…), InventoryChanged (сколько постаментов занято и сколько монстров ждут в инвентаре) и DefenseController.Room
 -- (есть ли место для устройства). Обновляется по их событиям; фаза и заперты ли экспонаты и улучшения
 -- (GameTime.ExhibitLock — то же правило, что в окне «Инвентарь» и на сервере), а в Судную ночь и есть ли у кого красть
--- (знаки над чужими музеями — атрибут RaidSign участка, D129) — раз в UITokens.Goal.LockCheck с.
--- Зависит от Remotes, Shared/GoalRules, GuideRules, GameTime, MonsterSize, MuseumRules, RoofSlots, Config/GameConfig,
--- Config/UITokens, UI/GoalLine, UI/MenuHud, Controllers/DefenseController, TutorialController (Init — после них).
+-- (знаки над чужими музеями — атрибут RaidSign участка, D129), есть ли воры — раз в UITokens.Goal.LockCheck с.
+-- Пока цель — украсть из Робо-музея (D136), к его воротам ведёт линия; внутри него она не нужна.
+-- Зависит от Remotes, Shared/GoalRules, GuideRules, GameTime, MonsterSize, MuseumRules, MuseumSpace, RoofSlots,
+-- Config/GameConfig, Config/UITokens, UI/GoalLine, UI/GuideLine, UI/GuidePanel, UI/MenuHud, Util/Plots,
+-- Controllers/DefenseController, TutorialController (Init — после них).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,11 +24,15 @@ local GoalRules = require(Shared:WaitForChild("GoalRules"))
 local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
 local MuseumRules = require(Shared:WaitForChild("MuseumRules"))
+local MuseumSpace = require(Shared:WaitForChild("MuseumSpace"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local RoofSlots = require(Shared:WaitForChild("RoofSlots"))
 local ClientUI = script.Parent.Parent:WaitForChild("UI")
 local GoalLine = require(ClientUI:WaitForChild("GoalLine"))
+local GuideLine = require(ClientUI:WaitForChild("GuideLine"))
+local GuidePanel = require(ClientUI:WaitForChild("GuidePanel"))
 local MenuHud = require(ClientUI:WaitForChild("MenuHud"))
+local Plots = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("Plots"))
 local DefenseController = require(script.Parent:WaitForChild("DefenseController"))
 local TutorialController = require(script.Parent:WaitForChild("TutorialController"))
 
@@ -41,13 +47,10 @@ local placed: number? = nil -- своих экспонатов на постам
 local stored = 0 -- монстров для постамента в инвентаре по тому же списку
 local phase, locked = "Day", false -- фаза и заперты ли экспонаты и улучшения
 local victims = false -- Судная ночь, и есть чужой музей, где можно украсть
+local thieves = true -- на сервере есть другой настоящий игрок
+local gate: BasePart? = nil -- куда вести к Робо-музею; nil — его нет, или игрок уже внутри
+local line: GuideLine.Line
 local SNATCH = { Open = true, Door = true } -- знаки, при которых музей можно ограбить (RaidRules.Sign)
-
-local function plots(): { Instance }
-	local world = workspace:FindFirstChild("World")
-	local folder = world and world:FindFirstChild("Plots")
-	return if folder then folder:GetChildren() else {}
-end
 
 -- Занято постаментов музея (крыша не считается). Список при входе мог достаться одному InventoryController (присланное до
 -- подключения получает первый слушатель) — тогда, до следующего списка, считаем по постаментам своего участка.
@@ -56,7 +59,7 @@ local function filled(): number
 		return placed
 	end
 	local count = 0
-	for _, plot in plots() do
+	for _, plot in Plots.All() do
 		local showcases = plot:GetAttribute("OwnerUserId") == player.UserId and plot:FindFirstChild("Showcases")
 		for _, showcase in if showcases then showcases:GetChildren() else {} do
 			count += if showcase:GetAttribute("Occupied") == true then 1 else 0
@@ -66,12 +69,25 @@ local function filled(): number
 end
 
 local function canSnatch(): boolean
-	for _, plot in plots() do
+	for _, plot in Plots.All() do
 		if plot:GetAttribute("OwnerUserId") ~= player.UserId and SNATCH[plot:GetAttribute("RaidSign")] then
 			return true
 		end
 	end
 	return false
+end
+
+-- Середина ворот Робо-музея (деталь участка у входа); nil — его нет, или игрок уже внутри или на крыше.
+local function robotGate(): BasePart?
+	local plot = Plots.Robot()
+	local floor = plot and plot.PrimaryPart
+	local origin = plot and plot:GetAttribute("FloorOrigin")
+	local root = player.Character and player.Character.PrimaryPart
+	if not floor or not root or typeof(origin) ~= "CFrame" then
+		return nil
+	end
+	local inside = MuseumSpace.WithinLocal(MuseumSpace.Local({ floorOrigin = origin }, root.Position))
+	return if inside then nil else floor
 end
 
 -- Что в руках: номер особи (CarryingUid) есть только у своей ноши.
@@ -106,6 +122,7 @@ local function state(): GoalRules.State
 		night = GameTime.DoomEventId(GameTime.Now()),
 		theftNight = player:GetAttribute("TheftNight"),
 		victims = victims,
+		thieves = thieves,
 	}
 end
 
@@ -115,6 +132,7 @@ local function refresh()
 	local visible = TutorialController.Free()
 		and player:GetAttribute("InCannon") == nil
 		and player:GetAttribute("InFlight") == nil
+	line:Set(if goal and visible and goal.kind == "Robo" then gate else nil)
 	if not goal or not visible then
 		GoalLine.Hide()
 		return
@@ -123,17 +141,19 @@ local function refresh()
 	GoalLine.Show(goal.text, goal.share, if zone then Color3.fromHex(zone.color) else nil)
 end
 
--- Фаза, запрет и есть ли у кого красть — сейчас; true — что-то сменилось.
+-- Фаза, запрет, есть ли у кого красть и кому красть у игрока, где ворота Робо-музея — сейчас; true — что-то сменилось.
 local function clock(): boolean
 	local now = GameTime.Now()
-	local wasPhase, wasLocked, wasVictims = phase, locked, victims
+	local wasPhase, wasLocked, wasVictims, wasThieves, wasGate = phase, locked, victims, thieves, gate
 	phase, locked = GameTime.At(now).phase, GameTime.ExhibitLock(now) ~= nil
-	victims = phase == "DoomNight" and canSnatch()
-	return phase ~= wasPhase or locked ~= wasLocked or victims ~= wasVictims
+	victims, thieves = phase == "DoomNight" and canSnatch(), Plots.Thieves()
+	gate = if victims and not thieves then robotGate() else nil
+	return phase ~= wasPhase or locked ~= wasLocked or victims ~= wasVictims or thieves ~= wasThieves or gate ~= wasGate
 end
 
 function GoalController.Init()
 	GoalLine.Init()
+	line = GuideLine.new("Robo", GuidePanel.Layer())
 	clock()
 	Remotes.Get(Remotes.Names.InventoryChanged).OnClientEvent:Connect(function(list: { Row })
 		local count, spare = 0, 0

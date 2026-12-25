@@ -1,13 +1,14 @@
 -- Таймер фазы (D37; вид — по референсу владельца 2026-11-17): справа внизу — маленький плоский значок фазы (белый
 -- силуэт с чёрной обводкой) и две короткие строки белым жирным курсивом с чёрной обводкой: «День 0:57» (в последние
 -- секунды отсчёт мигает красным) и подпись: «Raid Night in 23 min», в последние пять минут — часы «4:59» (D119),
--- в подготовку и Судную ночь — что делать (D50), обычной ночью — «Luck x2!», в последний день тихого круга — «No one to
+-- в подготовку и Судную ночь — что делать (D50; воров нет — готовиться к краже, D136), обычной ночью — «Luck x2!», в последний день тихого круга — «No one to
 -- raid tonight» (D127), пока грабить некого — «No one to raid yet» (D137). Значок Судной ночи — сиреневая луна. Панели и полосы прогресса нет; под блоком едва заметная
 -- тёмная полоса, как на референсе. На касании блок стоит левее кнопки прыжка (маленький экран) или в углу под ней
 -- (планшет), на ПК — в правом нижнем углу (UI/HudLayout). Касания не перехватывает.
 -- Фазу клиент считает сам той же функцией, что и сервер (Shared/GameTime от общего времени), поэтому таймер верен с
 -- первой секунды, даже при входе посреди цикла.
--- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/GameTime, Shared/StudUI, Config/UITokens, UI/HudIcons, UI/HudLayout.
+-- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/GameTime, Shared/StudUI, Config/UITokens, UI/HudIcons, UI/HudLayout,
+-- Util/Plots.
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +22,7 @@ local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
 local HudIcons = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudIcons"))
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
+local Plots = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("Plots"))
 
 local TimeController = {}
 
@@ -37,7 +39,7 @@ local function info(state: GameTime.State, now: number): (Loc.Text, Color3)
 	if caption == "DoomNight" then
 		return "Heist time!", cfg.Danger
 	elseif caption == "Preparation" then
-		return "Set up your defenses", UI.Colors.White
+		return if Plots.Thieves() then "Set up your defenses" else "Get ready to snatch", UI.Colors.White
 	elseif caption == "Quiet" then
 		return "No one to raid tonight", UI.Colors.White
 	elseif caption == "Clock" then
