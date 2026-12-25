@@ -700,7 +700,7 @@ local function tick()
 		local m = owner and museums[owner.UserId]
 		if owner and m and next(m.installed) then
 			local door = if m.hacked then nil else m.installed.Door
-			local letOut = false -- внутри вор с добычей этого музея: дверь его не выставляет, но и не запирает
+			local letOut = false -- вор с добычей этого музея внутри или в проёме: дверь его не выставляет, но и не запирает
 			for _, thief in players do
 				local root, humanoid = Validate.GetLiveRoot(thief)
 				if
@@ -733,7 +733,7 @@ local function tick()
 					-- вора с добычей этого музея дверь не выставляет (D123); кто ещё держит «Украсть» — без добычи
 					local theft = TheftService.Current(thief)
 					local loaded = theft ~= nil and theft.owner == owner.UserId and theft.stage ~= "Lifting"
-					letOut = letOut or (loaded and MuseumSpace.WithinLocal(at))
+					letOut = letOut or (loaded and MuseumSpace.WithinLocal(at + Vector3.new(0, 0, cfg.PushDepth)))
 					if door and MuseumSpace.WithinLocal(at) and not loaded then
 						MoveGuard.Teleport(thief, outside(plot, thief)) -- выброс у двери — перенос сервером (D52)
 						if ready(m, "Door:" .. id, cfg.NoticeCooldown) then
