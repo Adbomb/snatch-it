@@ -858,7 +858,8 @@ function DefenseService.OnPlayerLoaded(player: any)
 	if sold > 0 then
 		DataService.AddCoins(player, sold)
 		coinsChanged(player)
-		Notify.Send(player, Loc.Msg("Defense.OldSold", NumberFormat.Short(sold)), "Go")
+		-- после остальных уведомлений входа (PlayerSession.Join): на телефоне видно только последнее
+		task.defer(Notify.Send, player, Loc.Msg("Defense.OldSold", NumberFormat.Short(sold)), "Go")
 	end
 	if returned + removed > 0 then
 		DataService.RequestSave(player)

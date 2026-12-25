@@ -10696,6 +10696,7 @@ do
 				again.UserId = userId
 				ctx.track(again)
 				check(join(again), ("вход %d не удался"):format(visit))
+				task.wait() -- сообщение о продаже — последнее из уведомлений входа: на телефоне видно одно
 				local saved = DataService.GetData(again)
 				check(
 					saved.coins == coins + refund and again:GetAttribute("Coins") == saved.coins,
@@ -10705,8 +10706,9 @@ do
 						tostring(coins + refund)
 					)
 				)
+				local keys = again:NoticeKeys()
 				check(
-					again:WasNotified("Defense.OldSold") == (visit == 1),
+					if visit == 1 then keys[#keys] == "Defense.OldSold" else not again:WasNotified("Defense.OldSold"),
 					("вход %d: сообщение о продаже"):format(visit)
 				)
 				local owned = DataService.Defense(again).owned
