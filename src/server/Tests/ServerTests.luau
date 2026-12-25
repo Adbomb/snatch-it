@@ -9211,9 +9211,77 @@ test(
 	end
 )
 
+-- Тест хранилища с открытой дверью: сейчас оно закрыто для всех (Vault.Closed), а код остался.
+local function openVault(fn: (...any) -> ()): (...any) -> ()
+	return function(...)
+		local vault = GameConfig.Museum.Vault
+		vault.Closed = false
+		local ok, err = pcall(fn, ...)
+		vault.Closed = true
+		if not ok then
+			error(err, 0)
+		end
+	end
+end
+
+test(
+	"D126 хранилище закрыто для всех: в двери глухая стенка обычной группы, подсказок нет, кто внутри — у двери снаружи",
+	function(A, B, _ctx)
+		local plot = plotOf(A)
+		local D = Layout.Ramp.Door
+		local panel = plot.model.Building:FindFirstChild("VaultPanel") :: BasePart
+		check(
+			panel and panel.CanCollide and panel.Anchored and panel.Transparency == 0,
+			"в двери хранилища нет твёрдой стенки"
+		)
+		check(panel.CollisionGroup == "Default", "группа стенки " .. panel.CollisionGroup)
+		-- во весь проём, по углам и в середине: ни хозяин, ни чужой не проходят
+		for _, player in { A, B } do
+			VaultService.Handlers.ApplyGroup(player)
+			local params = RaycastParams.new()
+			params.CollisionGroup = player.Character.HumanoidRootPart.CollisionGroup
+			params.RespectCanCollide = true
+			-- прежний барьер — на том же месте и чужому тоже стена: проверяется только новая стенка
+			params.FilterDescendantsInstances = { A.Character, B.Character, plot.model.VaultBarrier }
+			for _, x in { D.X0 + 0.1, (D.X0 + D.X1) / 2, D.X1 - 0.1 } do
+				for _, y in { 0.1, 3, D.Height - 0.1 } do
+					local from = plot.floorOrigin * Vector3.new(x, y, D.Z0 - 2)
+					local ahead = plot.floorOrigin:VectorToWorldSpace(Vector3.new(0, 0, 6))
+					local hit = workspace:Raycast(from, ahead, params)
+					check(
+						hit ~= nil and hit.Instance == panel,
+						("%s проходит в x %.1f, y %.1f"):format(player.Name, x, y)
+					)
+				end
+			end
+		end
+		for _, d in plot.model:GetDescendants() do
+			local action = if d:IsA("ProximityPrompt") then d:GetAttribute("Action") else nil
+			check(action ~= "VaultInventory" and action ~= "VaultDefense", "подсказка " .. tostring(action))
+		end
+		-- оказался внутри — и хозяин, и чужой снаружи у двери, без строки
+		for _, spot in { SPOT.VaultRoom, SPOT.VaultStair } do
+			for _, player in { A, B } do
+				player:ClearSent()
+				player.Character.HumanoidRootPart.CFrame = plot.floorOrigin * CFrame.new(spot)
+			end
+			check(VaultService.Handlers.Tick() == 2, "не вынесены оба")
+			for _, player in { A, B } do
+				local at = plot.floorOrigin:PointToObjectSpace(player.Character.HumanoidRootPart.Position)
+				check(at.Y > 0 and at.Z < D.Z0, player.Name .. " остался внутри")
+				check(not player:WasNotified("Only the museum owner"), player.Name .. ": лишняя строка")
+			end
+		end
+		check(
+			VaultService.IsTight(SPOT.VaultRoom, false) and not VaultService.IsTight(SPOT.VaultDoor, true),
+			"у глухой стенки ноша уменьшается"
+		)
+	end
+)
+
 test(
 	"D48: хранилище — барьер только для своего владельца, чужого выставляет сервер",
-	function(A, B, _ctx)
+	openVault(function(A, B, _ctx)
 		local plotA, plotB = plotOf(A), plotOf(B)
 		local ownA, barrierA =
 			VaultService.Handlers.OwnerGroup(plotA.index), VaultService.Handlers.BarrierGroup(plotA.index)
@@ -9254,8 +9322,8 @@ test(
 		VaultService.Handlers.Tick()
 		bAt = plotA.floorOrigin:PointToObjectSpace(B.Character.HumanoidRootPart.Position)
 		check(bAt.Z < doorZ, "B остался на лестнице хранилища A")
-		-- окна хранилища: только владельцу и рядом
-		local terminal = plotA.model:FindFirstChild("VaultTerminal") :: BasePart
+		-- окна хранилища: только владельцу и рядом (пульты закрытого не ставятся — вместо терминала сундук)
+		local terminal = plotA.chest
 		B:MoveTo(terminal.Position)
 		B:ClearSent()
 		VaultService.Handlers.Open(B, plotA, terminal, "Inventory")
@@ -9273,7 +9341,7 @@ test(
 			opened = opened or (sent.name == Remotes.Names.OpenWindow and sent.args[1] == "Inventory")
 		end
 		check(opened, "владельцу не открылось окно «Инвентарь»")
-	end
+	end)
 )
 
 test(
@@ -12172,7 +12240,7 @@ test(
 
 test(
 	"D112 ноша в проходе и хранилище: плавно до 3.5 × 4 и обратно, входит в проём 11.4; из хранилища — в руки и на постамент в своём росте",
-	function(A)
+	openVault(function(A)
 		ensureDay()
 		local S = GameConfig.MonsterSize
 		for _, kind in ZONE_MONSTERS do
@@ -12316,7 +12384,7 @@ test(
 				and not VaultService.IsTight(Vector3.new(0, 3, SPOT.VaultDoor.Z), false),
 			"границы подхода к двери"
 		)
-	end
+	end)
 )
 
 test(

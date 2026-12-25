@@ -6,7 +6,7 @@
 -- на земле, место за полосой броска пустое; дальность «Украсть» — как в плане. Пять участков собираются кодом игры
 -- (Util/PartBuilder, World/Models/MuseumB): место крыши 21 — со стороны тумбы, тумба — ровно по размеру и месту, на
 -- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается; из закрытых мест в мире стоят только
--- два следующих за открытыми. Лестница на крышу (D123) — тоже кодом
+-- два следующих за открытыми; вход в хранилище закрыт глухой стенкой, щелей нет. Лестница на крышу (D123) — тоже кодом
 -- игры: закреплена и твёрдая, по ней и мимо неё проходят, табличка и подписи плит ничего не режут, вся она — «в музее»
 -- (MuseumSpace.WithinLocal), а точка за дверью — снаружи и свободна. Старый набор сверяет
 -- dump_museum.luau, общую раскладку обоих — check_museum_layout.luau.
@@ -811,6 +811,32 @@ for i, plot in plots do
 		"имя осталось после выхода" .. tag
 	)
 	check(onPlinth.AutoLocalize, "название не переводится" .. tag)
+
+	-- хранилище закрыто для всех: в двери стенка цвета стен, весь торец под пандусом — без щелей
+	local panel = building:FindFirstChild("VaultPanel")
+	check(panel ~= nil and panel.CanCollide and panel.Anchored, "вход в хранилище открыт" .. tag)
+	check(
+		panel.CollisionGroup == "Default" and panel.Transparency == 0 and panel.Color == building:FindFirstChild("Wall").Color,
+		"стенка хранилища не та" .. tag
+	)
+	local front = { bounds({ panel }, origin) }
+	check(math.abs(front[1].Z - DOOR.Z0 - 0.1) < EPS, "стенка хранилища вровень с косяком" .. tag)
+	local face = {}
+	for _, part in building:GetChildren() do
+		if part.Name == "VaultPanel" or part.Name == "VaultDoor" then
+			local a, b = bounds({ part }, origin)
+			table.insert(face, { a, b })
+		end
+	end
+	for x = -L.Size.InnerX + 0.05, -R.X0 - 0.05, 0.25 do
+		for y = F + 0.05, F + DOOR.Height + 1, 0.25 do
+			local shut = false
+			for _, box in face do
+				shut = shut or x > box[1].X and x < box[2].X and y > box[1].Y and y < box[2].Y
+			end
+			check(shut, ("щель у входа в хранилище: x %.2f, y %.2f"):format(x, y) .. tag)
+		end
+	end
 
 	-- статуи: с этой стороны крыльца — на тумбе (постамент закрыт — та же самая, открыт — вторая такая же, а своя — на
 	-- постаменте), другая — на своём постаменте

@@ -1,5 +1,6 @@
 -- Музей Б «Двор» (D101): собирает здание по Config/MuseumSet — корпус из деталей Part (столкновения, LegoSquaresSoft),
--- отделку мешами набора World/MuseumBKit (без столкновений), пандусы (левый — полый, под ним лестница в хранилище),
+-- отделку мешами набора World/MuseumBKit (без столкновений), пандусы (левый — полый, под ним лестница в хранилище; пока
+-- оно закрыто, GameConfig.Museum.Vault.Closed, — в двери глухая стенка),
 -- хранилище под задним корпусом (пол, стены, ступени, пульты, свет), люстры, прожекторы, фонари, кадки, скамейки,
 -- табличку «Музей монстров» с именем владельца и каменные статуи у крыльца (Цератопс-пагода и Цветущий кирин цвета стен с
 -- тёмной обводкой Highlight, D113). Места музея — отдельно (DressPlace): пустое и закрытое — постамент Обычного, занятое —
@@ -11,13 +12,14 @@
 -- MUSEUM»); на тумбе — статуя этой стороны крыльца, а где тумба дальше каменного постамента, — вторая такая же.
 -- ShowPlinthStatue прячет её, пока на тумбе живой монстр. Board — отдельная доска с надписью в том же виде.
 -- Меши грузятся один раз (AssetService) и дальше клонируются. Монстров сюда не ставит: экспонаты — MuseumService.
--- Зависит от AssetService, Config/MuseumSet, Config/UITokens, Shared/PenRules, Shared/RoofSlots, World/MuseumBKit,
+-- Зависит от AssetService, Config/GameConfig, Config/MuseumSet, Config/UITokens, Shared/PenRules, Shared/RoofSlots, World/MuseumBKit,
 -- Util/ItemFactory (статуи).
 
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local MuseumBKit = require(ServerScriptService.Server.World.MuseumBKit)
 local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
 local PenRules = require(ReplicatedStorage.Shared.PenRules)
@@ -57,6 +59,7 @@ local SIGN_TEXT = { title = hex("FFD45A"), owner = hex("FFF4D6"), stroke = hex("
 local TITLE = "MONSTER MUSEUM"
 local SCREEN = { Terminal = hex("47C9E6"), Security = hex("F0A43A") }
 local SOFT = "LegoSquaresSoft"
+local PANEL_INSET = 0.1 -- глухая стенка хранилища глубже косяка двери: совпадающих граней нет
 -- Цвет ламп; дальность, яркость и угол — L.Lights.
 local LIGHT_COLOR = {
 	Chandelier = Color3.fromRGB(255, 214, 150),
@@ -307,6 +310,10 @@ local function hollowRamp(parent: Instance, origin: CFrame, r)
 	box(parent, origin, Vector3.new(wall, F, d.Z0), Vector3.new(d.X0, top, d.Z1), ROLE.Pillar, "VaultDoor")
 	box(parent, origin, Vector3.new(d.X1, F, d.Z0), Vector3.new(-R.X0, top, d.Z1), ROLE.Pillar, "VaultDoor")
 	box(parent, origin, Vector3.new(d.X0, F + d.Height, d.Z0), Vector3.new(d.X1, top, d.Z1), ROLE.Pillar, "VaultDoor")
+	if GameConfig.Museum.Vault.Closed then
+		local lo = Vector3.new(d.X0, F, d.Z0 + PANEL_INSET)
+		box(parent, origin, lo, Vector3.new(d.X1, F + d.Height, d.Z1 - PANEL_INSET), ROLE.Wall, "VaultPanel")
+	end
 end
 
 -- Хранилище под задним корпусом (оси участка из L.Plot → оси музея: + F по y).

@@ -1,6 +1,9 @@
 -- Подземное хранилище музея — только для владельца (решение 2 D48-C, 2026-11-06; D101: музей Б — хранилище под
 -- задним корпусом, спуск по лестнице под левым пандусом). Отдельной неуязвимости и Safe Zone нет: доступ ограничивают
 -- архитектура и сервер.
+-- • Сейчас закрыто для всех, и для хозяина (cfg.Closed, «Судная ночь», 5.13): в двери глухая стенка обычной группы
+--   (World/Models/MuseumB), подсказок внутри нет, у двери ноша не уменьшается, а кто всё же внутри — переносится наружу.
+--   Ниже — как всё работает, если снова открыть.
 -- • Барьер: невидимая стенка в двери под пандусом (группа столкновений VaultBarrier_<участок>). Персонажа владельца
 --   сервер переводит в группу VaultOwner_<участок>, которая с барьером своего участка не сталкивается; все
 --   остальные (и владельцы других музеев) упираются в барьер.
@@ -66,6 +69,8 @@ end
 function VaultService.IsTight(at: Vector3, small: boolean): boolean
 	if VaultService.IsInside(at) then
 		return true
+	elseif cfg.Closed then
+		return false -- двери нет: у глухой стенки ноша не уменьшается
 	end
 	local a = L.VaultApproach
 	local out = if small then a.Out else 0
@@ -120,19 +125,20 @@ local function everyone(): { any }
 	return list
 end
 
--- Один такт проверки: чужой в хранилище или павильоне — к порталу. Возвращает число переносов (для тестов).
+-- Один такт проверки: чужой (закрыто — любой) в хранилище или на лестнице — к двери. Возвращает число переносов (для
+-- тестов).
 local function tick(): number
 	local moved = 0
 	local list = everyone()
 	for _, plot in PlotService.GetPlots() do
 		for _, player in list do
-			if player ~= plot.owner then
+			if cfg.Closed or player ~= plot.owner then
 				local root = Validate.GetLiveRoot(player)
 				if root and VaultService.IsInside(plot.floorOrigin:PointToObjectSpace(root.Position)) then
 					MoveGuard.Teleport(player, exitCFrame(plot)) -- перенос сервером (D52)
 					moved += 1
 					local now = os.clock()
-					if now - (noticeAt[player] or 0) >= cfg.NoticeCooldown then
+					if not cfg.Closed and now - (noticeAt[player] or 0) >= cfg.NoticeCooldown then
 						noticeAt[player] = now
 						Notify.Send(player, "Only the museum owner can use the Vault", "Stop")
 					end
@@ -189,6 +195,9 @@ function VaultService.Init()
 		)
 		wall.CanCollide = true
 		wall.CollisionGroup = barrier
+		if cfg.Closed then
+			continue
+		end
 
 		-- Терминал инвентаря и центр безопасности у задней стены хранилища (пульты — World/Models/MuseumB).
 		local terminal = anchorPart(plot, "VaultTerminal", L.VaultTerminal, Vector3.new(4.4, 1, 1.4))
