@@ -5,6 +5,7 @@
 -- точки в пределах сустава, корень идёт по дорожке (два прямых участка и два разворота) вокруг Home, глаза моргают. Цель
 -- походки — увидеть, что двигаются все части и что в ходьбе и повороте нет щелей; это не анимация игры. Оси скелета:
 -- лицо +Z, левый бок +X. Атрибуты модели: Rig, Home, Walk, Phase. Числа — GameConfig.DevMonster.
+-- Config/DevMonsters (221 КБ) грузится в Init и только в Studio: у игроков его нет (D127).
 -- Зависит от Config/DevMonsters, Config/CreatureRigs, Config/GameConfig, Shared/CreatureAnim, Shared/CreatureLife.
 
 local CollectionService = game:GetService("CollectionService")
@@ -17,7 +18,8 @@ local CreatureAnim = require(Shared:WaitForChild("CreatureAnim"))
 local CreatureLife = require(Shared:WaitForChild("CreatureLife"))
 local CreatureRigs = require(Config:WaitForChild("CreatureRigs")) :: any
 local GameConfig = require(Config:WaitForChild("GameConfig"))
-local Monsters = require(Config:WaitForChild("DevMonsters")) :: any
+
+local Monsters: any = nil -- Config/DevMonsters: ставит Init
 
 local S = GameConfig.DevMonster
 local G = S.Gait
@@ -198,6 +200,7 @@ function DevMonsterController.Init()
 	if not RunService:IsStudio() or not GameConfig.DevMode then
 		return
 	end
+	Monsters = require(Config:WaitForChild("DevMonsters"))
 	CollectionService:GetInstanceAddedSignal(S.Tag):Connect(add)
 	for _, model in CollectionService:GetTagged(S.Tag) do
 		task.spawn(add, model)
