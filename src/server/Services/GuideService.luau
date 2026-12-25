@@ -315,7 +315,7 @@ local function onItem(uid: string, _from: string, to: string?, entry: any)
 				end
 			elseif to == nil or taken then
 				state.uid, state.dropped = nil, false
-				GuideService.Event(state.player, "Lost") -- продал, пропал или подобрал другой
+				GuideService.Event(state.player, "Lost") -- пропал или подобрал другой
 			elseif to == "OnMap" then
 				state.dropped = true
 				if stepOf(state.player) == GuideRules.Events.Displayed then
@@ -327,14 +327,10 @@ local function onItem(uid: string, _from: string, to: string?, entry: any)
 end
 
 local function onThrow(player: any, event: string)
-	local holds = ItemRegistry.GetCarriedBy(player) ~= nil
-	if event == "Left" and holds then
+	if event == "Left" and ItemRegistry.GetCarriedBy(player) ~= nil then
 		event = "Shot" -- вышел, но монстр уже в руках: дальше — постамент
 	end
-	local step = GuideService.Event(player, event)
-	if event == "Shot" and step == GuideRules.Events.Displayed and not holds then
-		GuideService.Event(player, "Lost") -- выстрел без добычи (продана сразу): снова пушка
-	end
+	GuideService.Event(player, event)
 end
 
 function GuideService.Init(world: Instance)

@@ -1,15 +1,19 @@
--- Лавка SELL («Смысл игры», ч. 4): подсказка E у прилавка. С монстром в руках — продажа, та же, что кнопкой «Sell»
--- (ThrowService.SellCarried): Обычный и Редкий — сразу, Эпический и Легендарный (GameConfig.Sell.Confirm) — клиент сначала
--- спрашивает (Remotes.OpenWindow «Sell», CarryController). С пустыми руками — окно «Инвентарь». Краденое не продаётся.
+-- Лавка SELL («Смысл игры», ч. 4): подсказка E у прилавка. Со своей ношей — просьба клиенту продать её (Remotes.OpenWindow
+-- «Sell»): спросить или сразу, решает он (CarryController, UI/SellAsk), продаёт ThrowService.SellCarried, как кнопкой «Sell».
+-- С пустыми руками — окно «Инвентарь», но не сразу после продажи из рук (ThrowService.JustSold, D125): второе нажатие E его
+-- не открывает. Краденое и на шагах обучения 1–3 (GuideRules.Learning) не продаётся.
 -- Работает в любую фазу. Вид лавки — World/Models/Shops, место — World/MapLayout.Shops.
--- Зависит от ItemRegistry, ThrowService, MapLayout, GameConfig, Remotes, Util/Notify, PartBuilder, Prompts, RateLimiter, Validate.
+-- Зависит от DataService, ItemRegistry, ThrowService, MapLayout, GameConfig, Shared/GuideRules, Remotes, Util/Notify,
+-- PartBuilder, Prompts, RateLimiter, Validate.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
+local DataService = require(Server.Services.DataService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local ThrowService = require(Server.Services.ThrowService)
 local Notify = require(Server.Util.Notify)
@@ -36,13 +40,15 @@ local function use(player: any, counter: Vector3)
 	local uid = ItemRegistry.GetCarriedBy(player)
 	local entry = uid and ItemRegistry.Get(uid)
 	if not entry then
-		Remotes.FireClient(Remotes.Names.OpenWindow, player, "Inventory")
+		if not ThrowService.JustSold(player) then
+			Remotes.FireClient(Remotes.Names.OpenWindow, player, "Inventory")
+		end
 	elseif entry.state ~= "Carried" then
 		Notify.Send(player, "Stolen loot can't be sold — carry it to your chest", "Stop")
-	elseif CFG.Confirm[ItemRegistry.RarityOf(entry)] then
-		Remotes.FireClient(Remotes.Names.OpenWindow, player, "Sell")
+	elseif GuideRules.Learning(GuideRules.StepOf(DataService.GetData(player))) then
+		Notify.Send(player, GuideRules.Texts.NoSell, "Stop")
 	else
-		ThrowService.SellCarried(player)
+		Remotes.FireClient(Remotes.Names.OpenWindow, player, "Sell")
 	end
 end
 

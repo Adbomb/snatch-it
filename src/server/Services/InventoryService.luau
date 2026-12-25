@@ -5,7 +5,8 @@
 --   постамента) — только для серверных тестов: подсказки «В инвентарь» на постаменте нет (D104);
 --   окно «Инвентарь» (RemoteEvent InventoryAction) откуда угодно: Display (uid, постамент), Remove (uid),
 --   Replace (uid, постамент) — замена атомарна, Rotate (uid) и Move (uid, постамент) — D104: в окне, а не подсказками;
---   Sell (uid) и SellWorse — продажа хранимого, в любую фазу: в инвентаре его не украсть («Смысл игры», ч. 4);
+--   Sell (uid) и SellWorse — продажа хранимого, в любую фазу: в инвентаре его не украсть («Смысл игры», ч. 4); на шагах
+--   обучения 1–3 — отказ (GuideRules.Learning, D125);
 --   занятое своё место с монстром в руках — подсказка «Replace» (удержание): ноша в инвентарь, как через сундук, и
 --   сразу обычная замена;
 --   сам собой (TakeBack, D125 п. 1): ноша вышедшего — при выходе и при последней записи профиля (OnPlayerLeaving),
@@ -22,7 +23,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Inventory = require(ReplicatedStorage.Shared.Inventory)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local IncomeService = require(ServerScriptService.Server.Services.IncomeService)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -634,7 +637,7 @@ local function sell(player: Player, data: any, uid: any)
 	end
 	local count, total = sellStored(player, data, { uid })
 	if count > 0 then
-		Notify.Send(player, Loc.Msg("Inventory.Sold", Loc.Name(nameOf(entry.itemId)), total), "Go")
+		Notify.Send(player, Loc.Msg("Inventory.Sold", Loc.Name(nameOf(entry.itemId)), NumberFormat.Short(total)), "Go")
 	end
 end
 
@@ -657,7 +660,7 @@ local function sellWorse(player: Player, data: any)
 	end
 	local count, total = sellStored(player, data, uids)
 	if count > 0 then
-		Notify.Send(player, Loc.Msg("Inventory.SoldMany", count, total), "Go")
+		Notify.Send(player, Loc.Msg("Inventory.SoldMany", count, NumberFormat.Short(total)), "Go")
 	end
 end
 
@@ -688,6 +691,10 @@ local function tryAction(player: Player, action: any, uid: any, slot: any)
 	local plot = PlotService.GetPlotOf(player)
 	local data = plot and ownPlotData(player, plot)
 	if not plot or not data then
+		return
+	end
+	if (action == "Sell" or action == "SellWorse") and GuideRules.Learning(GuideRules.StepOf(data)) then
+		Notify.Send(player, GuideRules.Texts.NoSell, "Stop")
 		return
 	end
 	if action == "SellWorse" then

@@ -1,21 +1,27 @@
 -- Пока игрок что-то несёт (вид — по референсу владельца 2026-11-17): у нижнего края по центру — тёмный полупрозрачный
 -- скруглённый слот с 3D-видом предмета (как слоты инструментов на референсе), правее — название цветом редкости и
 -- плоские кнопки: красная «Бросить» (на ПК — значок клавиши G) и оранжевая «Sell +$N» («Смысл игры», ч. 4) — у своей
--- ноши, не у краденой. Персонажа не закрывает; стоит между силой и монетами слева и таймером справа
+-- ноши, не у краденой и не на шагах обучения 1–3 (GuideRules.Learning; «Drop» тогда шириной во всю колонку). Пока идёт
+-- показ поимки (ThrowController.Busy) и ещё Sell.AfterShow с обе кнопки бледные, они и клавиша G не отвечают (D125).
+-- Персонажа не закрывает; стоит между силой и монетами слева и таймером справа
 -- (UI/HudLayout.BottomBand), по центру экрана, если помещается; на узком телефоне — над таймером, а где и там места
 -- нет, слот убирается — остаются название и кнопки (Shared/HudMath.Carry).
 -- Отправляет серверу только намерения: «брось» — без аргументов, «продай» — с uid ноши (в руках уже другой монстр —
--- сервер откажет). То же «продай» просит лавка SELL (Remotes.OpenWindow «Sell»). Вопрос о ценных — UI/SellAsk.
--- Зависит от Remotes, Loc, ThrowRules, NumberFormat, Config/Items, Config/UITokens, Shared/StudUI, Shared/HudMath,
--- UI/HudLayout, UI/SellAsk; вид предмета —
+-- сервер откажет). То же «продай» просит лавка SELL (Remotes.OpenWindow «Sell»). Вопрос о ценных и нужных музею —
+-- UI/SellAsk (InventoryController.Needed).
+-- Зависит от Remotes, Loc, ThrowRules, GuideRules, NumberFormat, Config/GameConfig, Config/Items, Config/UITokens,
+-- Shared/StudUI, Shared/HudMath, UI/HudLayout, UI/SellAsk, InventoryController, ThrowController; вид предмета —
 -- ReplicatedStorage.ItemPreviews (те же модели, что в инвентаре) или сама ноша над головой.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local GuideRules = require(Shared:WaitForChild("GuideRules"))
 local Items = require(Shared:WaitForChild("Config"):WaitForChild("Items"))
 local Loc = require(Shared:WaitForChild("Loc"))
 local MonsterSize = require(Shared:WaitForChild("MonsterSize"))
@@ -28,6 +34,8 @@ local Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion"))
 local HudLayout = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("HudLayout"))
 local HudMath = require(Shared:WaitForChild("HudMath"))
 local SellAsk = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("SellAsk"))
+local InventoryController = require(script.Parent:WaitForChild("InventoryController"))
+local ThrowController = require(script.Parent:WaitForChild("ThrowController"))
 
 local ACTION_NAME = "SnatchDropItem"
 local T = UITokens.CarryHud
@@ -129,10 +137,12 @@ local function sellCarried()
 	if type(uid) ~= "string" or type(itemId) ~= "string" then
 		return
 	end
+	local rarity, income = player:GetAttribute("CarryingRarity") :: any, player:GetAttribute("CarryingIncome") :: any
 	SellAsk.Run({
 		title = Items[itemId].displayName,
-		rarity = player:GetAttribute("CarryingRarity") :: any,
-		price = ThrowRules.SellPrice(player:GetAttribute("CarryingIncome") :: any),
+		rarity = rarity,
+		need = InventoryController.Needed(rarity, income),
+		price = ThrowRules.SellPrice(income),
 		valid = function()
 			return player:GetAttribute("CarryingUid") == uid
 		end,
@@ -199,9 +209,17 @@ function CarryController.Init()
 		Text = "Drop",
 		FixedTextSize = T.ButtonText,
 	})
-	Motion.BindButton(dropButton, 1.05, nil, function()
-		dropRemote:FireServer()
-	end)
+	for _, part in { "Texte", "Ombre" } do -- подпись — по середине и у широкой кнопки
+		local label = dropButton:FindFirstChild(part) :: TextLabel
+		label.Position += UDim2.new(0.5, -T.Button.X / 2, 0, 0)
+	end
+	local muted = false -- показ поимки ещё идёт или только что кончился
+	local function drop()
+		if not muted then
+			dropRemote:FireServer()
+		end
+	end
+	Motion.BindButton(dropButton, 1.05, nil, drop)
 	local sellButton = UI.Button(side, {
 		Name = "Vendre",
 		Theme = UITokens.SellAsk.Theme,
@@ -211,7 +229,23 @@ function CarryController.Init()
 		Text = "Sell",
 		TextSize = T.ButtonText,
 	})
-	Motion.BindButton(sellButton, 1.05, nil, sellCarried)
+	Motion.BindButton(sellButton, 1.05, nil, function()
+		if not muted then
+			sellCarried()
+		end
+	end)
+	local quietUntil = 0 -- os.clock
+	RunService.Heartbeat:Connect(function()
+		if ThrowController.Busy() then
+			quietUntil = os.clock() + GameConfig.Sell.AfterShow
+		end
+		local quiet = os.clock() < quietUntil
+		if quiet ~= muted then
+			muted = quiet
+			UI.SetDisabled(dropButton, quiet)
+			UI.SetDisabled(sellButton, quiet)
+		end
+	end)
 	local sellTexts: { [TextLabel]: UITextSizeConstraint } = {}
 	for _, part in { "Texte", "Ombre" } do
 		local label = sellButton:FindFirstChild(part) :: TextLabel
@@ -254,7 +288,7 @@ function CarryController.Init()
 
 	local function onAction(_, inputState: Enum.UserInputState)
 		if inputState == Enum.UserInputState.Begin then
-			dropRemote:FireServer()
+			drop()
 		end
 		return Enum.ContextActionResult.Sink
 	end
@@ -272,7 +306,9 @@ function CarryController.Init()
 		-- D55: учебное существо бросить нельзя (сервер откажет) — кнопки нет, пока его несут к постаменту
 		local canDrop = player:GetAttribute("Tutorial") ~= "Carry"
 		dropButton.Visible = canDrop
-		sellButton.Visible = canDrop and player:GetAttribute("CarryingUid") ~= nil -- краденое не продаётся
+		local learning = GuideRules.Learning(player:GetAttribute("GuideStep"))
+		sellButton.Visible = canDrop and not learning and player:GetAttribute("CarryingUid") ~= nil -- краденое не продаётся
+		dropButton.Size = UDim2.fromOffset(if learning then sideWidth else T.Button.X, T.Button.Y) -- на месте «Sell» нет дыры
 		local price = ThrowRules.SellPrice(player:GetAttribute("CarryingIncome") :: any)
 		for label in sellTexts do
 			Loc.Set(label, Loc.Msg("Carry.Sell", NumberFormat.Short(price)))
@@ -306,6 +342,7 @@ function CarryController.Init()
 	player:GetAttributeChangedSignal("CarryingItemId"):Connect(refresh)
 	player:GetAttributeChangedSignal("CarryingUid"):Connect(refresh) -- сразу другая особь того же вида
 	player:GetAttributeChangedSignal("Tutorial"):Connect(refresh)
+	player:GetAttributeChangedSignal("GuideStep"):Connect(refresh)
 	refresh()
 end
 

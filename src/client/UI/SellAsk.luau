@@ -1,7 +1,8 @@
 -- Продажа с вопросом («Смысл игры», ч. 4) — одна на все места: «Sell» у ноши, лавка SELL, карточка инвентаря и «Sell worse
--- ones». Обычный и Редкий продаются сразу; Эпический, Легендарный (GameConfig.Sell.Confirm) и продажа многих — после окна
--- с именем и ценой. Окно закрывается само, когда продавать уже нечего (valid) или его слой спрятало другое меню. Цену и
--- право считает сервер, здесь только вопрос.
+-- ones». Обычный и Редкий продаются сразу; Эпический, Легендарный (GameConfig.Sell.Confirm), нужный музею (need, D125) и
+-- продажа многих — после окна с именем и ценой. «Sell» в окне первые Sell.AskDelay с бледная и не отвечает: второй щелчок
+-- по кнопке, открывшей окно, не продаёт. Окно закрывается само, когда продавать уже нечего (valid) или его слой спрятало
+-- другое меню. Цену и право считает сервер, здесь только вопрос.
 --   SellAsk.Run(question) — спросить, если надо, и вызвать onYes; прежний вопрос закрывается.
 -- Зависит от Loc, Shared/NumberFormat, StudUI, Config/GameConfig, Config/UITokens (SellAsk), UI/HudLayout.
 
@@ -25,11 +26,14 @@ local SellAsk = {}
 export type Question = {
 	title: Loc.Text, -- имя монстра или сколько их
 	rarity: string?, -- редкость особи: цвет имени и нужен ли вопрос; nil — продаются многие, спросить всегда
-	note: Loc.Text?, -- пояснение под именем
+	need: string?, -- чем он нужен музею (Inventory.Needed): вопрос с пояснением NEED
+	note: Loc.Text?, -- пояснение под именем, если need пуст
 	price: number,
 	valid: () -> boolean, -- ещё есть что продавать
 	onYes: () -> (),
 }
+
+local NEED = { Empty = "You have an empty spot", Better = "Earns more than your worst exhibit" }
 
 local gui: ScreenGui? = nil
 local place: (() -> ())? = nil -- раскладка открытого окна
@@ -81,8 +85,9 @@ local function show(q: Question)
 		text(win.Corps, "Nom", T.Name, { Gradient = if colors then UITokens.ToColorSequence(colors) else nil }),
 		q.title
 	)
-	if q.note then
-		Loc.Set(text(win.Corps, "Note", T.Note, { Font = "Bold", Thickness = 1.5 }), q.note)
+	local note = if q.need then NEED[q.need] else q.note
+	if note then
+		Loc.Set(text(win.Corps, "Note", T.Note, { Font = "Bold", Thickness = 1.5 }), note)
 	end
 	Loc.Raw(
 		text(win.Corps, "Prix", T.Price, { Font = "Gotham", Gradient = UI.TextGradients.Money }),
@@ -100,7 +105,18 @@ local function show(q: Question)
 		})
 	end
 	Motion.BindButton(button("Garder", "gray", "Keep", -1), 1.04, nil, close)
-	Motion.BindButton(button("Vendre", T.Theme, "Sell", 1), 1.04, nil, function()
+	local sell, ready = button("Vendre", T.Theme, "Sell", 1), false
+	UI.SetDisabled(sell, true)
+	task.delay(GameConfig.Sell.AskDelay, function()
+		if gui == screen then
+			ready = true
+			UI.SetDisabled(sell, false)
+		end
+	end)
+	Motion.BindButton(sell, 1.04, nil, function()
+		if not ready then
+			return
+		end
 		close()
 		if q.valid() then
 			q.onYes()
@@ -126,7 +142,7 @@ local function show(q: Question)
 end
 
 function SellAsk.Run(q: Question)
-	if q.rarity and not GameConfig.Sell.Confirm[q.rarity] then
+	if q.rarity and not q.need and not GameConfig.Sell.Confirm[q.rarity] then
 		close()
 		q.onYes()
 	else

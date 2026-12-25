@@ -6,7 +6,8 @@
 --   эти три перескакивают вперёд; Held — поднял монстра на шаге 1 (→ 3): с полными руками пушка не берёт;
 --   Earned — 5 с видна прибавка (4 → 5), RaidSeen — карточка Судной ночи закрыта (5 → 6), Trained — сила набрана или
 --   вышло время (6 → конец): только на своём шаге, чтобы качалка на шаге 1 не перескочила пушку;
---   назад: Left — вышел из пушки без выстрела (2 → 1), Lost — монстр пропал или продан (3 → 1).
+--   назад: Left — вышел из пушки без выстрела (2 → 1), Lost — монстр пропал (3 → 1).
+-- На шагах 1–3 (Learning) монстров не продать никаким путём (D125): кнопок «Sell» нет, сервер отвечает Texts.NoSell.
 -- Старые профили (5 шагов): 1–4 те же, 5 («Магазин») стал «Судной ночью», 0 остаётся 0 — схему профиля не поднимать.
 -- Чистые функции без Instance (проверка — scripts/lune/check_guide.luau).
 
@@ -32,6 +33,7 @@ GuideRules.Texts = {
 	Dropped = "Pick your monster up!",
 	Train = "Train here: fly farther, hit harder!",
 	Ready = "You're ready! Catch more monsters!",
+	NoSell = "The practice creature can't be sold",
 }
 -- Карточка Судной ночи (шаг 5): вторая и третья плитки и кнопка; первая — Loc.Msg("Guide.RaidIn", минут).
 GuideRules.Card = {
@@ -107,6 +109,11 @@ end
 function GuideRules.StepOf(data: any): number
 	local guide = data and data.guide
 	return if type(guide) == "table" and type(guide.step) == "number" then guide.step else GuideRules.Done
+end
+
+-- Шаги 1–3: новичок ещё ведёт первого монстра к постаменту.
+function GuideRules.Learning(step: any): boolean
+	return type(step) == "number" and step ~= GuideRules.Done and step <= GuideRules.Events.Displayed
 end
 
 function GuideRules.Name(step: number): string?

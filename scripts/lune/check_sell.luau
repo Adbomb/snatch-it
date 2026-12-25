@@ -1,7 +1,8 @@
 --!nocheck
 -- Проверка чистых правил «Смысл игры», ч. 4 «Лишний монстр — не мусор» без Roblox Studio (Lune): список «Sell worse
 -- ones» (Shared/Inventory.Worse) — только хранимое, что приносит меньше худшего на постаментах, без Легендарных и
--- передаваемых, пустой при свободном месте; вес ноши по редкости особи и скорость; числа GameConfig.Sell; тумба у входа
+-- передаваемых, пустой при свободном месте; нужен ли монстр музею (Inventory.Needed, D125) — пустое место или доход больше
+-- худшего там, куда он встаёт; вес ноши по редкости особи и скорость; числа GameConfig.Sell; тумба у входа
 -- музея ×3 — середина и ближайший край (Shared/RoofSlots.PlinthBox, Edge); прилавок лавки SELL — перед ней, над землёй.
 -- Фильтр авто-продажи — check_throw_rules. Запуск: lune run scripts/lune/check_sell.luau. Ошибка — код 1.
 
@@ -70,6 +71,48 @@ do
 	check(uids(closed, 2) == "", "закрытое место сочтено открытым")
 end
 
+print("· нужен ли монстр музею")
+do
+	local first, count = RoofSlots.Slot(1), RoofSlots.Count
+	check(first == 21 and count == 4, "места крыши — не 21–24")
+	local function row(income: number?, slot: number?)
+		return { uid = "u", income = income, slot = slot }
+	end
+	local function need(rarity: string?, income: number?, rows, slots: number, want: string?, tag: string)
+		local got = Inventory.Needed(rarity, income, rows, slots, { first = first, count = count })
+		check(got == want, ("%s: %s, а не %s"):format(tag, tostring(got), tostring(want)))
+	end
+	need("Common", 1, {}, 2, "Empty", "пустой музей")
+	need(
+		"Common",
+		1,
+		{ row(14, 1), row(90, nil) },
+		2,
+		"Empty",
+		"одно место свободно, лишний в инвентаре"
+	)
+	local full = { row(14, 1), row(44, 2), row(1, nil) }
+	need("Common", 14, full, 2, nil, "как худший")
+	need("Common", 13, full, 2, nil, "меньше худшего")
+	need("Epic", 15, full, 2, "Better", "больше худшего")
+	need("Common", nil, full, 2, nil, "без дохода")
+	need("Common", 99, full, 3, "Empty", "открыли третье место")
+	need("Common", 5, { row(14, 1), row(1, 5) }, 1, nil, "закрытое место не в счёт")
+	need("Common", 5, {}, 0, nil, "открытых мест нет")
+	-- Легендарный — только крыша, остальные — только постаменты
+	need("Legendary", 1, full, 2, "Empty", "крыша пуста")
+	local roof = { row(14, 1) }
+	for slot = first, first + count - 1 do
+		table.insert(roof, row(700 + slot, slot))
+	end
+	need("Legendary", 722, roof, 1, "Better", "Легендарный больше худшего на крыше")
+	need("Legendary", 721, roof, 1, nil, "Легендарный как худший на крыше")
+	need("Rare", 700, roof, 1, "Better", "Редкому крыша не в счёт")
+	table.remove(roof)
+	need("Legendary", 1, roof, 1, "Empty", "место 24 свободно")
+	need("Common", 14, roof, 1, nil, "пустая крыша Обычному не нужна")
+end
+
 print("· числа")
 do
 	local sell, carry = GameConfig.Sell, GameConfig.Carry
@@ -102,6 +145,10 @@ do
 	check(
 		sell.Keep.Legendary and not sell.Keep.Epic,
 		"«Sell worse ones» бережёт не только Легендарных"
+	)
+	check(
+		sell.AskDelay == 0.5 and sell.AfterShow == 1 and sell.AfterList == 0.7 and sell.AfterSale == 1,
+		"паузы кнопок продажи — не 0.5, 1, 0.7 и 1 с"
 	)
 	check(
 		GameConfig.Museum.ReplaceHold == 0.5 and GameConfig.Museum.PlinthDistance == 7,

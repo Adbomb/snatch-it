@@ -19,7 +19,9 @@
 -- кнопки неактивны и окно объясняет почему (Shared/GameTime.ExhibitLock — то же правило, что на сервере).
 -- Продажа хранимого («Смысл игры», ч. 4) — в любую фазу: «Sell $N» на карточке и плашка «Sell worse ones» — всё, что
 -- приносит меньше худшего на постаментах (Shared/Inventory.Worse; список для продажи сервер считает сам). Вопрос перед
--- продажей ценного и многих — UI/SellAsk.
+-- продажей ценного, нужного музею (Shared/Inventory.Needed) и многих — UI/SellAsk. На шагах обучения 1–3 кнопок «Sell» нет
+-- (GuideRules.Learning). После продажи и «Remove» карточки переезжают: «Sell» и «Remove» других карточек молчат
+-- Sell.AfterList с (D125).
 -- Раздел «Ловибумы» («чип» в строке сортировки): запас Турбо и Меги (LovibumsChanged; D121: уровней нет, Бум бесконечный).
 -- Тексты со вставками — Loc (D105). Зависит от Loc, Shared/StudUI, Shared/GameTime, Shared/GuideRules, Shared/NumberFormat,
 -- Shared/TextBreak, Shared/TextCase, Shared/CatchRules, Shared/Inventory, Shared/PenRules, Shared/ThrowRules, Remotes,
@@ -78,6 +80,7 @@ type Card = {
 	slot: number?,
 	count: number,
 	pending: boolean?,
+	stack: string?, -- стопка в инвентаре: вид, редкость и зона
 }
 -- Раскладка под экран: размер окна (px опорного экрана), множитель масштаба окна, высота кнопок и карточки.
 type Profile = {
@@ -150,10 +153,10 @@ local function lockReason(): string?
 	return GameTime.ExhibitLock(GameTime.Now())
 end
 
-local SELLING = { Sell = true, SellWorse = true } -- продажу замок экспонатов не закрывает
+local ANYTIME = { Sell = true, SellWorse = true, Rotate = true } -- продажу и поворот замок экспонатов не закрывает
 
 local function send(action: string, uid: string?, slot: number?)
-	if lockReason() and not SELLING[action] then
+	if lockReason() and not ANYTIME[action] then
 		return
 	end
 	Remotes.Get(Remotes.Names.InventoryAction):FireServer(action, uid, slot)
@@ -249,6 +252,7 @@ local function buildCards(): { Card }
 					zone = caught,
 					uids = {},
 					count = 0,
+					stack = key,
 				}
 				stacks[key] = stack
 				table.insert(cards, stack)
@@ -492,12 +496,34 @@ local function statusOf(card: Card): (string, Color3)
 	return status, if card.slot then UI.Colors.Positive elseif card.pending then T.Muted else UI.Colors.TagGold
 end
 
+-- Чем музею нужен монстр, которого продают из рук или из инвентаря (Shared/Inventory.Needed); nil — не нужен.
+function InventoryController.Needed(rarity: string?, income: number?): string?
+	local slots = player:GetAttribute("MuseumSlots") or GameConfig.Museum.SlotsByLevel[1]
+	return Inventory.Needed(rarity, income, owned :: any, slots, { first = RoofSlots.Slot(1), count = RoofSlots.Count })
+end
+
+local quietUntil = 0 -- os.clock: до этого «Sell» и «Remove» молчат — второй щелчок попал бы в другую карточку
+local quietExcept: string? = nil -- кроме «Sell» той же стопки: её продают подряд
+
+local function hush(stack: string?)
+	quietUntil, quietExcept = os.clock() + GameConfig.Sell.AfterList, stack
+end
+
+local function quiet(stack: string?): boolean
+	return os.clock() < quietUntil and (stack == nil or stack ~= quietExcept)
+end
+
+local function learning(): boolean
+	return GuideRules.Learning(player:GetAttribute("GuideStep"))
+end
+
 -- Продать первую особь стопки.
 local function sellOne(card: Card)
 	local uid, d = card.uids[1], cardDef(card)
 	SellAsk.Run({
 		title = d.displayName,
 		rarity = d.rarity,
+		need = InventoryController.Needed(d.rarity, d.income),
 		price = ThrowRules.SellPrice(card.income or 0),
 		valid = function()
 			for _, item in owned do
@@ -509,6 +535,7 @@ local function sellOne(card: Card)
 		end,
 		onYes = function()
 			send("Sell", uid)
+			hush(card.stack)
 		end,
 	})
 end
@@ -528,13 +555,14 @@ local function sellWorse(worse: { Inventory.Row })
 		end,
 		onYes = function()
 			send("SellWorse")
+			hush()
 		end,
 	})
 end
 
 -- Есть ли у карточки второй ряд кнопок: выставленный (D104) и хранимый — «Sell $N».
 local function twoRows(card: Card): boolean
-	return card.slot ~= nil or not (card.pending or forSlot)
+	return card.slot ~= nil or not (card.pending or forSlot or learning())
 end
 
 -- Кнопки предмета: выставленный — «Переставить», «Повернуть» (не на крыше, D112; гуляющему в загоне незачем, D123),
@@ -560,7 +588,10 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 		end
 		-- «Снять» — спокойная серая (красный в Stud-UI — уничтожить), «Выставить» — главная зелёная
 		actionButton(frame, cellWidth, "Remove", "gray", function()
-			send("Remove", uid)
+			if not quiet() then
+				send("Remove", uid)
+				hush()
+			end
 		end, { row = 0, rows = 2, from = share, to = 1 })
 	elseif forSlot then
 		actionButton(frame, cellWidth, Loc.Text(Loc.Msg("Inventory.ToSpot", forSlot)), "green", function()
@@ -573,10 +604,15 @@ local function cardAction(frame: Frame, card: Card, cellWidth: number)
 			picking = card
 			pickMode = "Display"
 			render()
-		end, { row = 1, rows = 2, from = 0, to = 1 })
+		end, if twoRows(card) then { row = 1, rows = 2, from = 0, to = 1 } else FULL)
+		if not twoRows(card) then
+			return
+		end
 		local price = NumberFormat.Short(ThrowRules.SellPrice(card.income or 0))
 		actionButton(frame, cellWidth, Loc.Text(Loc.Msg("Inventory.Sell", price)), UITokens.SellAsk.Theme, function()
-			sellOne(card)
+			if not quiet(card.stack) then
+				sellOne(card)
+			end
 		end, { row = 0, rows = 2, from = 0, to = 1 }, true)
 	end
 end
@@ -915,10 +951,12 @@ local function buildBar()
 		return
 	end
 	local slots = player:GetAttribute("MuseumSlots") or GameConfig.Museum.SlotsByLevel[1]
-	local worse = if forSlot then {} else Inventory.Worse(owned :: any, slots, GameConfig.Sell.Keep)
+	local worse = if forSlot or learning() then {} else Inventory.Worse(owned :: any, slots, GameConfig.Sell.Keep)
 	if #worse > 0 then
 		local button = chip("Sell worse ones", false, -1, function()
-			sellWorse(worse)
+			if not quiet() then
+				sellWorse(worse)
+			end
 		end)
 		button.BackgroundColor3, button.BackgroundTransparency = T.Chip.Sell, 0
 	end
@@ -1272,6 +1310,9 @@ function InventoryController.Init()
 	MenuHud.Add("Inventaire", "Inventory", "blue", 1, toggle, { icon = "Inventory", key = Enum.KeyCode.B })
 	Remotes.Get(Remotes.Names.InventoryChanged).OnClientEvent:Connect(function(list: { Owned })
 		owned = list
+		if quiet() then
+			quietUntil = os.clock() + GameConfig.Sell.AfterList -- карточки переезжают сейчас, а не при нажатии
+		end
 		if isOpen() then
 			if picking then
 				-- выбранного предмета уже нет там, откуда его выбрали (выставлен, заменён, снят или украден) — к списку
@@ -1323,6 +1364,11 @@ function InventoryController.Init()
 			if isOpen() and section == "Lovibums" then
 				render()
 			end
+		end
+	end)
+	player:GetAttributeChangedSignal("GuideStep"):Connect(function()
+		if isOpen() then
+			render() -- шаг 4: кнопки «Sell» появляются и в открытом окне
 		end
 	end)
 	player:GetAttributeChangedSignal("Income"):Connect(function()

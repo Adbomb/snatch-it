@@ -8,7 +8,8 @@
 -- (Бум бесплатный) и сервер решает всё сразу (D121): метры = сила + нажатие + ветер + добавка Турбо (ThrowRules.Shot),
 -- зону и глубину приземления, удачу, редкость особи (Мега — лучшая из двух), босса зоны и его счётчик (D122). Доход
 -- крыши от босса не вырос — босс продаётся сразу, сумма — в ThrowResult (D125 п. 1).
--- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса, ветер только попутный.
+-- Мини-обучение, шаги 1–3 (новичок ещё ставит первого монстра): ни Легендарных, ни босса, ни продажи (D125), ветер
+-- только попутный.
 -- Награда — капсула в руки на площадке (реестр: новая запись → Carried, граф §1 не меняется) или сразу продажа, если
 -- её берёт фильтр авто-продажи игрока (приносит меньше порога). Повтор «Уже есть» — в музее стоит тот же вид, и доход
 -- у него не меньше.
@@ -27,7 +28,7 @@
 -- Show.RevealAfter секунд; запись профиля — сразу.
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
--- Ещё: продажа монстра из рук (ThrowAction «Sell» с uid ноши и лавка SELL — SellShopService), фильтр авто-продажи,
+-- Ещё: продажа монстра из рук (ThrowAction «Sell» с uid ноши: кнопка и лавка SELL — SellShopService), фильтр авто-продажи,
 -- выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
 -- за полосу броска на место своего участка: ThrowAction «ToCannon» без аргументов, правила отказа — Shared/ToCannonRules,
 -- пауза между переносами — Throw.ToCannon.Pause; место занято (другой игрок рядом, твёрдая деталь, брошенный
@@ -46,7 +47,7 @@
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
 -- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
--- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, GameTime, Config/Catch, Config/Throw, Config/Items,
+-- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, GameTime, NumberFormat, Config/Catch, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
 
 local Players = game:GetService("Players")
@@ -63,6 +64,7 @@ local Throw = require(Shared.Config.Throw)
 local GameTime = require(Shared.GameTime)
 local GuideRules = require(Shared.GuideRules)
 local Loc = require(Shared.Loc)
+local NumberFormat = require(Shared.NumberFormat)
 local Remotes = require(Shared.Remotes)
 local ThrowRules = require(Shared.ThrowRules)
 local ToCannonRules = require(Shared.ToCannonRules)
@@ -134,6 +136,8 @@ local pending: { [any]: Pending } = {}
 local homeLater: { [any]: Vector3 } = {}
 -- «To Cannon»: когда игроку снова можно (часы паузы — Clock или время сервера).
 local cannonReady: { [any]: number } = {}
+-- Когда игрок последний раз продал монстра из рук (os.clock) — JustSold.
+local soldAt: { [any]: number } = {}
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -832,7 +836,7 @@ local function resolve(session: Session, position: number)
 	local income = IncomeService.Of(itemId, rarity, zone)
 	local duplicate = hasSame(player, itemId, income)
 	local price = ThrowRules.SellPrice(income)
-	local sold = ThrowRules.AutoSell(throw.autoSell, income, rarity)
+	local sold = not learning and ThrowRules.AutoSell(throw.autoSell, income, rarity)
 
 	-- профиль: Ловибум, рекорд, монеты за авто-продажу, босс и его счётчик
 	if not DataService.SpendLovibum(player, kind) then
@@ -1069,9 +1073,9 @@ function ThrowService.Throwing(player: any): boolean
 	return sessions[player] ~= nil
 end
 
--- Продать монстра из рук: монеты — доход особи за SellSeconds секунд. Краденое и учебное существо не продаются. wanted —
--- uid, который игрок видел у кнопки: в руках уже не он — отказ (второе нажатие не продаёт следующего); nil — того, что в
--- руках (лавка SELL).
+-- Продать монстра из рук: монеты — доход особи за SellSeconds секунд. Краденое, учебное существо и любое на шагах
+-- обучения 1–3 (D125) не продаются. wanted — uid, который игрок видел у кнопки: в руках уже не он — отказ (второе нажатие
+-- не продаёт следующего); nil — того, что в руках (DevTools, тесты).
 function ThrowService.SellCarried(player: any, wanted: string?): boolean
 	local data = DataService.GetData(player)
 	local uid = ItemRegistry.GetCarriedBy(player)
@@ -1084,8 +1088,8 @@ function ThrowService.SellCarried(player: any, wanted: string?): boolean
 		return false
 	end
 	local tutorial = GameConfig.Throw.OldLoop and DataService.Tutorial(player) -- D103: обучение выключено — не замок
-	if tutorial and tutorial.uid == uid then
-		Notify.Send(player, "The practice creature can't be sold", "Stop")
+	if (tutorial and tutorial.uid == uid) or GuideRules.Learning(GuideRules.StepOf(data)) then
+		Notify.Send(player, GuideRules.Texts.NoSell, "Stop")
 		return false
 	end
 	local price = ThrowRules.SellPrice(IncomeService.Of(entry.itemId, entry.rarity, entry.zone))
@@ -1096,10 +1100,20 @@ function ThrowService.SellCarried(player: any, wanted: string?): boolean
 		DataService.AddCoins(player, -price)
 		return false
 	end
+	soldAt[player] = os.clock()
 	player:SetAttribute("Coins", data.coins)
 	DataService.RequestSave(player)
-	Notify.Send(player, Loc.Msg("Inventory.Sold", Loc.Name(Items[entry.itemId].displayName), price), "Go")
+	Notify.Send(
+		player,
+		Loc.Msg("Inventory.Sold", Loc.Name(Items[entry.itemId].displayName), NumberFormat.Short(price)),
+		"Go"
+	)
 	return true
+end
+
+-- Продал ли игрок монстра из рук только что (Sell.AfterSale с) — всё равно, кнопкой или в лавке.
+function ThrowService.JustSold(player: any): boolean
+	return os.clock() - (soldAt[player] or -math.huge) < GameConfig.Sell.AfterSale
 end
 
 -- Фильтр авто-продажи («Смысл игры», ч. 4; кнопки нет): { below = доход, монет в секунду } — всё, что приносит меньше;
@@ -1166,6 +1180,7 @@ end
 function ThrowService.OnPlayerRemoving(player: any)
 	onStrip[player] = nil
 	cannonReady[player] = nil
+	soldAt[player] = nil
 	release(player, false)
 	sessions[player] = nil
 	reveal(player) -- вышел во время показа: объявления всё равно уходят

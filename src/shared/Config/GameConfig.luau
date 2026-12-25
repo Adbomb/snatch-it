@@ -310,10 +310,16 @@ GameConfig.Museum = {
 
 -- Продажа монстров («Смысл игры», ч. 4; цена — Throw.SellSeconds). Confirm — эти редкости продаются после вопроса; Keep —
 -- «Sell worse ones» и авто-продажа их не берут. Лавка SELL: Counter — точка подсказки в осях лавки (лицо — в −z),
--- Distance — её радиус: видна с края помоста лавки.
+-- Distance — её радиус: видна с края помоста лавки. Паузы от случайных нажатий (D125), с: AskDelay — «Sell» в окне-вопросе
+-- ещё бледная; AfterShow — «Sell», «Drop» и G у ноши после конца показа поимки; AfterList — «Sell» и «Remove» других
+-- карточек инвентаря после продажи или «Remove»; AfterSale — лавка пустым рукам не открывает инвентарь после продажи из рук.
 GameConfig.Sell = {
 	Confirm = { Epic = true, Legendary = true },
 	Keep = { Legendary = true },
+	AskDelay = 0.5,
+	AfterShow = 1,
+	AfterList = 0.7,
+	AfterSale = 1,
 	Counter = Vector3.new(0, 5, -6),
 	Distance = 14,
 }

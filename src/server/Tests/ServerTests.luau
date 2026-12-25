@@ -109,6 +109,7 @@ local PartBuilder = require(Server.Util.PartBuilder)
 local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
+local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local ToCannonRules = require(ReplicatedStorage.Shared.ToCannonRules)
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
@@ -5357,7 +5358,7 @@ test(
 )
 
 test(
-	"D122 обучение, шаги 1–3: ни Легендарного, ни босса даже при числах 0.9999 и 0, счётчик стоит; с шага 4 выпадают",
+	"D122 обучение, шаги 1–3: ни Легендарного, ни босса даже при числах 0.9999 и 0, счётчик стоит, авто-продажи нет; с шага 4 выпадают",
 	function(A, _B, ctx)
 		ensureDay()
 		local GuideService = require(Server.Services.GuideService)
@@ -5371,6 +5372,7 @@ test(
 			end
 			AnnounceService.Publish = function() end
 			DataService.GetData(S).strength = POWER[4]
+			ThrowService.SetAutoSell(S, { below = 1e9 })
 			-- шаг ставится уже в пушке: посадка сама ведёт с шага 1 на шаг 2
 			local function shoot(step: number, kind: string): any
 				onPad(S)
@@ -5383,7 +5385,7 @@ test(
 				end
 				local result = throwOnce(S, kind, true)
 				ThrowService.Shown(S)
-				ThrowService.SellCarried(S)
+				CarryService.LoseCarried(S, "тест") -- на шагах 1–3 не продаётся (D125)
 				return result
 			end
 			for step = 1, 3 do
@@ -5399,6 +5401,7 @@ test(
 							tostring(result.boss)
 						)
 					)
+					check(not result.sold, ("шаг %d, %s: авто-продажа"):format(step, kind))
 					check(
 						math.abs(result.chance - ThrowRules.Chance(1, result.luck, kind, "Epic", 4, true)) < 1e-9,
 						("шаг %d, %s: «1 из N» считает Легендарных"):format(step, kind)
@@ -5674,6 +5677,10 @@ test(
 			A:GetAttribute("CarryingUid") == first and A:GetAttribute("CarryingIncome") == income,
 			"нет uid или дохода ноши для кнопки"
 		)
+		check(
+			ThrowRules.SellPrice(income) >= 1000,
+			"цена меньше тысячи: сокращать нечего"
+		)
 		local coins = data.coins
 		ThrowService.Handlers.Action(A, "Sell")
 		ThrowService.Handlers.Action(A, "Sell", 42)
@@ -5685,6 +5692,16 @@ test(
 		check(
 			ItemRegistry.Get(first) == nil and data.coins == coins + ThrowRules.SellPrice(income),
 			"не продан или не та цена"
+		)
+		check(
+			A:WasNotified(
+				Loc.Msg(
+					"Inventory.Sold",
+					Loc.Name(Items[kind].displayName),
+					NumberFormat.Short(ThrowRules.SellPrice(income))
+				)
+			),
+			"сумма в сообщении — не короткая: " .. table.concat(A:Notices(), "; ")
 		)
 		check(
 			A:GetAttribute("CarryingUid") == nil and A:GetAttribute("CarryingIncome") == nil,
@@ -5744,7 +5761,65 @@ test(
 )
 
 test(
-	"Лавка SELL: Обычный продаётся сразу, Эпический — после вопроса, с пустыми руками — инвентарь, издалека — ничего",
+	"Обучение, шаги 1–3: ни из рук, ни в лавке, ни из инвентаря монстра не продать — «The practice creature can't be sold»; с шага 4 — можно",
+	function(A, _B, ctx)
+		local GuideService = require(Server.Services.GuideService)
+		local SellShopService = require(Server.Services.SellShopService)
+		ensureDay()
+		local data = DataService.GetData(A)
+		local stored = toInventory(ctx, A)
+		local held = carry(ctx, A)
+		local at = A.Character.PrimaryPart.Position
+		local ways = {
+			["кнопка"] = function()
+				ThrowService.Handlers.Action(A, "Sell", held)
+			end,
+			["лавка"] = function()
+				SellShopService.Handlers.Use(A, at)
+			end,
+			["карточка"] = function()
+				InventoryService.Handlers.Action(A, "Sell", stored)
+			end,
+			["слабые"] = function()
+				InventoryService.Handlers.Action(A, "SellWorse")
+			end,
+		}
+		local ok, err = pcall(function()
+			local coins = data.coins
+			for step = 1, 3 do
+				GuideService.Set(A, step)
+				for way, sell in ways do
+					settle()
+					A:ClearSent()
+					sell()
+					local tag = ("шаг %d, %s: "):format(step, way)
+					check(A:WasNotified("The practice creature can't be sold"), tag .. "нет отказа")
+					check(lastSent(A, Remotes.Names.OpenWindow) == nil, tag .. "открылось окно")
+					check(
+						data.coins == coins
+							and ItemRegistry.GetCarriedBy(A) == held
+							and data.items[stored] ~= nil
+							and data.guide.step == step,
+						tag .. "продано или сменился шаг"
+					)
+				end
+			end
+			GuideService.Set(A, 4)
+			settle()
+			ways["кнопка"]()
+			ways["карточка"]()
+			check(
+				ItemRegistry.Get(held) == nil and ItemRegistry.Get(stored) == nil and data.coins > coins,
+				"на шаге 4 не продаётся"
+			)
+		end)
+		GuideService.Set(A, 0)
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"Лавка SELL: со своей ношей любой редкости — просьба клиенту продать, сама не продаёт; с пустыми руками — инвентарь, но не секунду после продажи из рук; издалека — ничего",
 	function(A, _B, ctx)
 		local SellShopService = require(Server.Services.SellShopService)
 		local use = SellShopService.Handlers.Use
@@ -5762,25 +5837,34 @@ test(
 			lastSent(A, Remotes.Names.OpenWindow) == "Inventory",
 			"пустые руки: инвентарь не открылся"
 		)
-		settle()
-		local common = carry(ctx, A, kind, "Common")
-		local coins = DataService.GetData(A).coins
-		use(A, at)
-		check(
-			ItemRegistry.Get(common) == nil and DataService.GetData(A).coins > coins,
-			"Обычный не продан"
-		)
-		settle()
-		local epic = carry(ctx, A, kind, "Epic")
-		coins = DataService.GetData(A).coins
-		A:ClearSent()
-		use(A, at)
-		check(
-			ItemRegistry.GetCarriedBy(A) == epic and DataService.GetData(A).coins == coins,
-			"Эпический продан без вопроса"
-		)
-		check(lastSent(A, Remotes.Names.OpenWindow) == "Sell", "окна с вопросом нет")
-		ThrowService.SellCarried(A, epic)
+		for _, rarity in { "Common", "Epic" } do
+			settle()
+			local uid = carry(ctx, A, kind, rarity)
+			local coins = DataService.GetData(A).coins
+			A:ClearSent()
+			use(A, at)
+			check(
+				ItemRegistry.GetCarriedBy(A) == uid and DataService.GetData(A).coins == coins,
+				rarity .. ": лавка продала сама"
+			)
+			check(
+				lastSent(A, Remotes.Names.OpenWindow) == "Sell",
+				rarity .. ": клиента не попросили продать"
+			)
+			check(ThrowService.SellCarried(A, uid), rarity .. ": не продан")
+			local soldAt = os.clock()
+			-- второе нажатие E: руки уже пустые, но инвентарь сразу не открывается
+			settle()
+			A:ClearSent()
+			use(A, at)
+			check(#A.Sent == 0, rarity .. ": после продажи лавка ответила")
+			task.wait(GameConfig.Sell.AfterSale - (os.clock() - soldAt) + 0.05)
+			use(A, at)
+			check(
+				lastSent(A, Remotes.Names.OpenWindow) == "Inventory",
+				rarity .. ": через секунду инвентарь не открылся"
+			)
+		end
 	end
 )
 
@@ -5857,7 +5941,10 @@ test(
 			check(data.coins == coins + price, "отказ на одном: не те монеты")
 			act(A, "SellWorse")
 			check(not kept("worse-2") and data.coins == coins + 2 * price, "второй раз: не продан")
-			check(A:WasNotified("Inventory.SoldMany"), "нет итога продажи")
+			check(
+				A:WasNotified(Loc.Msg("Inventory.SoldMany", 1, NumberFormat.Short(price))),
+				"нет итога продажи"
+			)
 			for _, uid in { "same", "better", "legend", "coming" } do
 				check(kept(uid), "продан " .. uid)
 			end
@@ -6309,7 +6396,7 @@ test(
 	end
 )
 test(
-	"D119 «Skip»: с любого шага — пройдено и одно напоминание о Судной ночи; при шаге 0 сервер всё равно отвечает; продал монстра — снова полоса",
+	"D119 «Skip»: с любого шага — пройдено и одно напоминание о Судной ночи; при шаге 0 сервер всё равно отвечает; монстр пропал — снова полоса",
 	function(A, _B, ctx)
 		ensureDay()
 		local GuideService = require(Server.Services.GuideService)
@@ -9077,7 +9164,6 @@ test(
 do
 	local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
 	local MuseumUpgradeService = require(Server.Services.MuseumUpgradeService)
-	local NumberFormat = require(ReplicatedStorage.Shared.NumberFormat)
 	local prices = GameConfig.Progression.Museum.Prices
 	local Upgrade = MuseumUpgradeService.Handlers.Upgrade
 

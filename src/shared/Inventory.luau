@@ -1,8 +1,9 @@
 --!strict
 -- Единый инвентарь игрока (D46): все его коллекционные предметы — записи профиля items[uid], один экземпляр — одна
 -- запись. place = "slot" (Displayed, на постаменте slot) или "storage" (Stored, в инвентаре). Здесь — чистые функции
--- без Instance: миграция и проверка профиля (схема 3), подсчёты, доход и список «Sell worse ones» (Worse). Их вызывают
--- DataService (при каждой загрузке), сервисы музея и интерфейс; проверяют scripts/lune/check_inventory.luau и check_sell.
+-- без Instance: миграция и проверка профиля (схема 3), подсчёты, доход, список «Sell worse ones» (Worse) и нужен ли
+-- монстр музею (Needed). Их вызывают DataService (при каждой загрузке), сервисы музея и интерфейс; проверяют
+-- scripts/lune/check_inventory.luau и check_sell.
 -- Ни от чего не зависит: описания предметов (Config/Items) передаются аргументом.
 
 local Inventory = {}
@@ -200,6 +201,33 @@ function Inventory.Worse(rows: { Row }, slots: number, keep: { [string]: boolean
 		end
 	end
 	return out
+end
+
+-- Нужен ли музею монстр, которого продают (D125): «Empty» — там, куда он встаёт, есть пустое место; «Better» — мест нет,
+-- но он приносит больше худшего из стоящих; иначе nil. Легендарный встаёт на крышу (roof — её места), остальные — на
+-- постаменты 1…slots. rows — как в Worse; сам монстр в них не стоит (он в руках или в инвентаре).
+function Inventory.Needed(
+	rarity: string?,
+	income: number?,
+	rows: { Row },
+	slots: number,
+	roof: { first: number, count: number }
+): string?
+	local first, count = 1, slots
+	if rarity == "Legendary" then
+		first, count = roof.first, roof.count
+	end
+	local shown, worst = 0, math.huge
+	for _, row in rows do
+		if row.slot and row.slot >= first and row.slot < first + count then
+			shown += 1
+			worst = math.min(worst, row.income or 0)
+		end
+	end
+	if shown < count then
+		return "Empty"
+	end
+	return if shown > 0 and (income or 0) > worst then "Better" else nil
 end
 
 -- Сколько записей стоит на постаменте slot (в целом профиле должно быть 0 или 1).
