@@ -111,8 +111,8 @@ local function getActiveProfile(player: Player): any
 	return nil
 end
 
--- Последняя запись профиля, сессия ещё открыта (остановка сервера, перехват другим сервером): задаёт InventoryService —
--- ноша игрока успевает в профиль.
+-- Последняя запись профиля, сессия ещё открыта (остановка сервера, перехват другим сервером): задают InventoryService —
+-- ноша игрока успевает в профиль — и поверх него DefenseService: поставленная к этой ночи защита — в запас (D127).
 DataService.OnClosing = nil :: ((player: Player) -> ())?
 
 local finishLoad: (Player, any) -> boolean
