@@ -16047,20 +16047,22 @@ test(
 )
 
 test(
-	"D127 кнопка «Raid»: два нажатия — сосед один, монстров три (украденный возмещён обычной ночью), музей — уровня владельца; дверь и ловушка (44, 48) — в каждую подготовку, ночь громкая",
+	"D127 кнопка «Raid»: два нажатия — робот один, монстров четыре (украденный возмещён обычной ночью), музей — уровня владельца; защиты нет до первой кражи, потом дверь и с 4-го уровня ловушка (44, 48) — в каждую подготовку, ночь громкая",
 	function(A)
 		local OwnerTest = require(Server.Util.OwnerTest) :: any
-		local OwnerTestNeighbor = require(Server.Util.OwnerTestNeighbor) :: any
+		local NeighborService = require(Server.Services.NeighborService)
 		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
 		local QuietNightService = require(Server.Services.QuietNightService)
-		OwnerTestNeighbor.Remove() -- сосед, поставленный до прогона, не мешает
+		QuietNightService.Owners = function() -- настоящий игрок Studio — не в счёт
+			return { A }
+		end
 		ensureDay()
 
 		-- нажатие «Raid» владельцем: до подготовки — RaidLead секунд, сосед в игре и один
 		local function press(message: string): any
 			A:ClearSent()
 			OwnerTestService.Handlers.Run(A, "Raid", "Test")
-			local host = OwnerTestNeighbor.Current()
+			local host = NeighborService.Current()
 			check(host, message .. ": соседа нет — " .. table.concat(A:Notices(), "; "))
 			local met = 0
 			for _, plot in PlotService.GetPlots() do
@@ -16074,13 +16076,14 @@ test(
 			)
 			return host
 		end
-		local function three(host: any, message: string)
+		local kinds = GameConfig.Neighbor.Monsters
+		local function full(host: any, message: string)
 			local plot, items = plotOf(host), DataService.GetData(host).items
 			check(
-				DataService.CountItems(host) == 3,
+				DataService.CountItems(host) == #kinds,
 				("%s: монстров %d"):format(message, DataService.CountItems(host))
 			)
-			for slot = 1, 3 do
+			for slot, rarity in kinds do
 				local uid = ItemRegistry.GetSlotItem(host.UserId, slot)
 				local entry = uid and ItemRegistry.Get(uid)
 				check(
@@ -16088,6 +16091,7 @@ test(
 						and entry.state == "Displayed"
 						and items[uid]
 						and items[uid].slot == slot
+						and items[uid].rarity == rarity
 						and plot.showcases[slot]:GetAttribute("Occupied") == true,
 					("%s: на месте %d монстра нет"):format(message, slot)
 				)
@@ -16113,16 +16117,16 @@ test(
 		end
 
 		OwnerTestService.Handlers.Run(A, "Raid", "Test") -- тестовый игрок — не владелец места
-		check(OwnerTestNeighbor.Current() == nil, "сосед вошёл не по кнопке владельца")
-		-- свободных участков нет — отказ строкой (список участков подменён на один вызов без ожиданий)
-		local plots = PlotService.GetPlots
-		PlotService.GetPlots = function()
-			return {}
+		check(NeighborService.Current() == nil, "сосед вошёл не по кнопке владельца")
+		-- свободных участков нет — отказ строкой (счёт участков подменён на один вызов без ожиданий)
+		local free = PlotService.FreeCount
+		PlotService.FreeCount = function()
+			return 0
 		end
-		local called, refusal = pcall(OwnerTestNeighbor.Ensure, A)
-		PlotService.GetPlots = plots
+		local called, refusal = pcall(NeighborService.Ensure, A)
+		PlotService.FreeCount = free
 		check(
-			called and type(refusal) == "string" and OwnerTestNeighbor.Current() == nil,
+			called and type(refusal) == "string" and NeighborService.Current() == nil,
 			"нет свободного участка: " .. tostring(refusal)
 		)
 
@@ -16135,7 +16139,7 @@ test(
 			local host = press("первое нажатие")
 			local plot = plotOf(host)
 			home = plot
-			three(host, "первое нажатие")
+			full(host, "первое нажатие")
 			check(
 				DataService.GetData(host).museumLevel == 2 and plot.level == 2,
 				"у владельца музей 1-го уровня, а у соседа — " .. plot.level
@@ -16147,40 +16151,39 @@ test(
 
 			TimeService.SkipTo("Preparation", -1)
 			task.wait(0.3)
-			guarded(host, "первая подготовка")
-
-			-- весь путь: сломать дверь, украсть, донести
-			doomNight()
-			local museum = DefenseService.Handlers.Museum(host.UserId)
-			A:MoveTo(plot.floorOrigin * V3(0, 3, -4)) -- на крыльце у ворот
-			DefenseService.Handlers.HackBegin(A, host, plot)
-			check(museum.hackBegan[A], "взлом не начался: " .. table.concat(A:Notices(), "; "))
-			museum.hackBegan[A].at -= GameConfig.Defense.BreakSeconds + 1
-			DefenseService.Handlers.HackComplete(A, host, plot)
-			check(museum.hacked, "дверь не сломана: " .. table.concat(A:Notices(), "; "))
-			steal(A, host, 3)
-			local uid = ItemRegistry.GetCarriedBy(A)
-			check(uid, "не украдено: " .. table.concat(A:Notices(), "; "))
-			deliverHome(A)
-			local entry = ItemRegistry.Get(uid) :: any
 			check(
-				entry.state == "Stored" and entry.owner == A.UserId and DataService.CountItems(host) == 2,
-				"не донесено: " .. table.concat(A:Notices(), "; ")
+				next(DefenseService.Handlers.Museum(host.UserId).installed) == nil,
+				"защита у робота, пока владелец ни разу не украл"
 			)
+
+			-- весь путь: украсть и донести
+			local function snatch(slot: number)
+				steal(A, host, slot)
+				local uid = ItemRegistry.GetCarriedBy(A)
+				check(uid, "не украдено: " .. table.concat(A:Notices(), "; "))
+				deliverHome(A)
+				local entry = ItemRegistry.Get(uid) :: any
+				check(
+					entry.state == "Stored" and entry.owner == A.UserId and DataService.CountItems(host) == #kinds - 1,
+					"не донесено: " .. table.concat(A:Notices(), "; ")
+				)
+			end
+			doomNight()
+			snatch(3)
 
 			TimeService.SkipTo("Night", -1) -- обычная ночь возмещает украденное без нажатия
 			check(
 				waitUntil(function()
-					return DataService.CountItems(host) == 3
-				end, 3),
+					return DataService.CountItems(host) == #kinds
+				end, 5),
 				"обычной ночью монстр соседа не возмещён"
 			)
-			three(host, "обычная ночь")
+			full(host, "обычная ночь")
 
 			-- с первого нажатия прошло больше CommandCooldown: кража — 3 с
 			setMuseumLevel(A, 5)
 			check(press("второе нажатие") == host, "второе нажатие: сосед другой")
-			three(host, "второе нажатие")
+			full(host, "второе нажатие")
 			check(
 				plot.level == 5,
 				"музей соседа не поднялся за музеем владельца: " .. plot.level
@@ -16189,25 +16192,39 @@ test(
 			task.wait(0.3)
 			guarded(host, "вторая подготовка")
 
-			-- следующая ночь — без нажатия: утром защита снята, в подготовку — снова; кругу разрешено стать тихим
+			-- вторая ночь: сначала сломать дверь
 			doomNight()
+			local museum = DefenseService.Handlers.Museum(host.UserId)
+			A:MoveTo(plot.floorOrigin * V3(0, 3, -4)) -- на крыльце у ворот
+			DefenseService.Handlers.HackBegin(A, host, plot)
+			check(museum.hackBegan[A], "взлом не начался: " .. table.concat(A:Notices(), "; "))
+			museum.hackBegan[A].at -= GameConfig.Defense.BreakSeconds + 1
+			DefenseService.Handlers.HackComplete(A, host, plot)
+			check(museum.hacked, "дверь не сломана: " .. table.concat(A:Notices(), "; "))
+			snatch(4)
+
+			-- следующая ночь — без нажатия: утром защита снята, в подготовку — снова; кругу разрешено стать тихим
 			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
 			task.wait(0.3)
 			check(
 				next(DefenseService.Handlers.Museum(host.UserId).installed) == nil,
 				"утром защита не снята"
 			)
-			QuietNightService.Owners = function() -- настоящий игрок Studio — не в счёт
-				return { A, host }
-			end
+			TimeService.SkipTo("Night", -1)
+			check(
+				waitUntil(function()
+					return DataService.CountItems(host) == #kinds
+				end, 5),
+				"второй обычной ночью монстр соседа не возмещён"
+			)
 			TimeService.SkipTo("Preparation", -1, true)
 			task.wait(0.3)
 			guarded(host, "третья подготовка")
-			three(host, "третья подготовка")
+			full(host, "третья подготовка")
 		end)
 		OwnerTest.IsOwner = isOwner
 		QuietNightService.Owners = nil
-		OwnerTestNeighbor.Remove()
+		NeighborService.Remove()
 		ownerButtonsCleanup()
 		check(ok, tostring(err))
 		check(
@@ -16216,6 +16233,311 @@ test(
 		)
 	end
 )
+
+-- Робо-музей (D136) ───────────────────────────────────────────────────────────────────────────────────────────────
+do
+	local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
+	local NeighborService = require(Server.Services.NeighborService)
+	local QuietNightService = require(Server.Services.QuietNightService)
+	local cfg = GameConfig.Neighbor
+
+	-- Кого считать настоящими игроками: настоящий игрок Studio — не в счёт.
+	local function present(...: any)
+		local list = { ... }
+		QuietNightService.Owners = function()
+			return list
+		end
+	end
+
+	-- Наименьшая сила, которая достаёт до зоны.
+	local function strengthFor(zone: number): number
+		local strength = 0
+		while ThrowRules.ReachZone(strength) < zone do
+			strength = math.max(1, math.ceil(strength * 1.02))
+		end
+		return strength
+	end
+
+	-- Робот вошёл сам (та же проверка, что раз в CheckSeconds) и поставил всех монстров.
+	local function robot(message: string): any
+		local ready = waitUntil(function()
+			NeighborService.Handlers.Check(0)
+			local host = NeighborService.Current()
+			return host ~= nil and DataService.GetData(host) ~= nil and DataService.CountItems(host) == #cfg.Monsters
+		end, 20)
+		check(ready, message .. ": робот не пришёл или не готов")
+		return NeighborService.Current()
+	end
+
+	-- Перейти к фазе расписания; кругу разрешено стать тихим.
+	local function toPhase(phase: GameTime.Phase): GameTime.State
+		TimeService.SkipTo(phase, -1, true)
+		task.wait(0.3)
+		return TimeService.Current()
+	end
+
+	-- Монстры робота: редкости по местам, виды разные и из зоны zone; зона — в записи и в реестре.
+	local function stands(host: any, zone: number, message: string)
+		local pool, seen = {}, {}
+		for _, item in ThrowRules.Pool(zone) do
+			pool[item.id] = true
+		end
+		for slot, rarity in cfg.Monsters do
+			local uid = ItemRegistry.GetSlotItem(host.UserId, slot)
+			local entry, record = uid and ItemRegistry.Get(uid), uid and DataService.GetData(host).items[uid]
+			check(entry and record, ("%s: на месте %d пусто"):format(message, slot))
+			check(
+				record.rarity == rarity and record.zone == zone and entry.zone == zone and not record.hatchAt,
+				("%s: место %d — %s, зона %s / %s"):format(
+					message,
+					slot,
+					tostring(record.rarity),
+					tostring(record.zone),
+					tostring(entry.zone)
+				)
+			)
+			check(
+				pool[record.id] and not seen[record.id],
+				("%s: место %d — %s не из зоны или второй такой же"):format(
+					message,
+					slot,
+					record.id
+				)
+			)
+			seen[record.id] = true
+		end
+	end
+
+	local function robotTest(name: string, fn: (any, any, Context) -> ())
+		test(name, function(A, B, ctx)
+			local function loudDay()
+				TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+				task.wait(0.3)
+			end
+			present(A)
+			loudDay()
+			NeighborService.Hold(false)
+			local ok, err = pcall(fn, A, B, ctx)
+			NeighborService.Hold(true)
+			QuietNightService.Owners = nil
+			loudDay()
+			if not ok then
+				error(err, 0)
+			end
+			check(NeighborService.Current() == nil, "робот остался после Hold")
+			for _, plot in PlotService.GetPlots() do
+				check(
+					plot.owner == nil or not NeighborRules.Is(plot.owner),
+					"участок робота не освободился"
+				)
+				check(
+					plot.model:GetAttribute("Neighbor") == nil or plot.owner ~= nil,
+					"на свободном участке метка робота"
+				)
+			end
+		end)
+	end
+
+	robotTest(
+		"D136 робот: игрок один — робот в музее, подготовка и ночь громкие; украл Эпического и донёс без ожидания сохранений, вторая кража той же ночью — отказ; сменилась зона — монстры новые, утром роботу не платят",
+		function(A, _, _)
+			local far, near1 = 8, 1
+			DataService.GetData(A).strength = strengthFor(far)
+			local host = robot("один игрок")
+			local plot = plotOf(host)
+			check(
+				plot.model:GetAttribute("Neighbor") == true
+					and plot.model:GetAttribute("OwnerName") == NeighborRules.Name
+					and plot.model:GetAttribute("OwnerUserId") == host.UserId,
+				"участок не помечен"
+			)
+			check(
+				plot.level == cfg.LevelMin and DataService.GetData(host).museumLevel == cfg.LevelMin,
+				"уровень музея робота " .. plot.level
+			)
+			local root = host.Character.PrimaryPart
+			check(root.Transparency == 1 and root.Position.Y > 400, "тело робота на виду")
+			stands(host, far, "зона 8")
+
+			TimeService.SkipTo("Preparation", GameConfig.Time.QuietLead + 1, true)
+			local prep = TimeService.Current().endsAt
+			task.wait(prep - GameTime.Now() + 0.5)
+			check(
+				TimeService.Current().phase == "Preparation" and GameTime.Quiet() == nil,
+				"с роботом подготовки нет: " .. TimeService.Current().phase
+			)
+			check(
+				ReplicatedStorage:GetAttribute("RaidNobody") == nil,
+				"«грабить некого», а робот здесь"
+			)
+			check(
+				next(DefenseService.Handlers.Museum(host.UserId).installed) == nil,
+				"защита до первой кражи"
+			)
+			check(toPhase("DoomNight").phase == "DoomNight", "с роботом ночь не громкая")
+
+			local uid = ItemRegistry.GetSlotItem(host.UserId, 1) :: string
+			local id = DataService.GetData(host).items[uid].id
+			steal(A, host, 1)
+			check(ItemRegistry.GetCarriedBy(A) == uid, "не украдено: " .. table.concat(A:Notices(), "; "))
+			-- сдача — в одном кадре: ни журнала, ни «wait»
+			near(A, plotOf(A).chest)
+			MoveGuard.Mark(A)
+			local finished = false
+			task.spawn(function()
+				InventoryService.Handlers.StoreCarried(A, plotOf(A))
+				finished = true
+			end)
+			local record, entry = DataService.GetData(A).items[uid], ItemRegistry.Get(uid) :: any
+			check(finished and record, "сдача чего-то ждёт")
+			check(
+				entry.state == "Stored" and entry.owner == A.UserId and DataService.GetData(host).items[uid] == nil,
+				"монстр не у вора: " .. entry.state
+			)
+			check(
+				record.pending == nil and record.from == nil,
+				"у вора «wait» или хозяин, которого не дождаться"
+			)
+			check(
+				record.id == id and record.rarity == "Epic" and record.zone == far,
+				"особь изменилась: " .. tostring(record.zone)
+			)
+			check(DataService.GetData(A).stats.thefts == 1, "удачная кража не записана")
+			rested(A)
+			A:ClearSent()
+			steal(A, host, 2)
+			check(
+				ItemRegistry.GetCarriedBy(A) == nil and DataService.CountItems(host) == #cfg.Monsters - 1,
+				"вторая кража за ночь удалась"
+			)
+			check(#A:Notices() > 0, "отказ без строки")
+
+			-- утро: роботу не платят; к обычной ночи вор слабее — монстры другой зоны, все места заняты
+			toPhase("Day")
+			check(DataService.GetData(host).coins == 0, "робот получил монеты")
+			DataService.GetData(A).strength = 0
+			toPhase("Night")
+			check(
+				waitUntil(function()
+					return NeighborService.Handlers.Zone() == near1 and DataService.CountItems(host) == #cfg.Monsters
+				end, 15),
+				"обычной ночью монстры не обновились"
+			)
+			stands(host, near1, "зона 1")
+			check(
+				toPhase("Preparation").phase == "Preparation",
+				"вторая подготовка — не громкая"
+			)
+			local installed = DefenseService.Handlers.Museum(host.UserId).installed
+			check(
+				installed.Door and not installed.Trap,
+				"после первой удачной кражи у робота нет двери или есть ловушка"
+			)
+		end
+	)
+
+	robotTest(
+		"D136 робот: ученику одному не нужен, но и «грабить некого» не пишут; доучился — пришёл; вошёл второй, у которого можно украсть, — ушёл через 60 с",
+		function(A, B, ctx)
+			local data = DataService.GetData(A)
+			local guide = data.guide
+			data.guide = { step = 1 }
+			NeighborService.Handlers.Check(cfg.CheckSeconds)
+			check(NeighborService.Current() == nil, "робот пришёл к ученику")
+			check(
+				waitUntil(function()
+					return ReplicatedStorage:GetAttribute("RaidNobody") == nil
+				end, 5),
+				"ученику пишут, что грабить некого"
+			)
+			data.guide = guide
+			local host = robot("доучился")
+
+			displayOwn(ctx, B, 1)
+			giveSpares()
+			NeighborService.Handlers.Check(0) -- нужен: счёт сначала
+			present(A, B)
+			NeighborService.Handlers.Check(cfg.IdleSeconds - 20)
+			check(NeighborService.Current() == host, "ушёл раньше времени")
+			NeighborService.Handlers.Check(20)
+			check(NeighborService.Current() == nil, "есть кого грабить, а робот не ушёл")
+			check(host.Parent == nil and host.Character.Parent == nil, "тело робота осталось")
+		end
+	)
+
+	robotTest(
+		"D136 робот: последний участок в Судную ночь — живому игроку: робот вышел сразу, кто нёс его монстра — получил деньги, монстра нет ни у кого",
+		function(A, _, ctx)
+			local host = robot("один игрок")
+			local home = plotOf(host)
+			check(toPhase("Preparation").phase == "Preparation", "подготовка не громкая")
+			check(toPhase("DoomNight").phase == "DoomNight", "ночь не громкая")
+			steal(A, host, 1)
+			local uid = ItemRegistry.GetCarriedBy(A)
+			check(uid, "не украдено: " .. table.concat(A:Notices(), "; "))
+			local coins = DataService.GetData(A).coins
+			A:ClearSent()
+			local last: any = nil
+			for i = 1, 5 do
+				check(NeighborService.Current() == host, "робот вышел, пока участки были")
+				if PlotService.FreeCount() == 0 then
+					last = TestPlayer.new("Тест_пятый")
+					ctx.track(last)
+					check(join(last), "живому игроку участка не дали")
+					break
+				end
+				local C = TestPlayer.new("Тест_ещё" .. i)
+				ctx.track(C)
+				check(join(C), "свободный участок не дали")
+			end
+			check(last and NeighborService.Current() == nil, "робот не уступил участок")
+			check(
+				home.owner == last
+					and home.model:GetAttribute("Neighbor") == nil
+					and home.model:GetAttribute("OwnerUserId") == last.UserId,
+				"участок робота — не у пятого"
+			)
+			check(
+				ItemRegistry.GetCarriedBy(A) == nil and ItemRegistry.Get(uid) == nil and countUid(uid) == 0,
+				"украденный монстр остался"
+			)
+			check(
+				DataService.GetData(A).coins > coins and A:WasNotified("Theft.OwnerLeft"),
+				"вору не заплатили: " .. table.concat(A:Notices(), "; ")
+			)
+			check(DataService.CountItems(last) == 0, "у пятого монстры робота")
+		end
+	)
+
+	robotTest(
+		"D136 робот: вор вышел в миг сдачи — монстр у него один и без «wait», вошёл снова — он в инвентаре",
+		function(A, _, ctx)
+			local host = robot("один игрок")
+			check(toPhase("DoomNight").phase == "DoomNight", "ночь не громкая")
+			steal(A, host, 2)
+			local uid = ItemRegistry.GetCarriedBy(A) :: string
+			check(uid, "не украдено: " .. table.concat(A:Notices(), "; "))
+			deliverHome(A)
+			local userId = A.UserId
+			leave(A)
+			local again = TestPlayer.new("Тест_A_снова")
+			again.UserId = userId
+			ctx.track(again)
+			check(join(again), "повторный вход вора не удался")
+			present(again)
+			local record, entry = DataService.GetData(again).items[uid], ItemRegistry.Get(uid)
+			check(record and record.pending == nil, "после входа монстр ждёт робота")
+			check(
+				entry and entry.state == "Stored" and entry.owner == again.UserId,
+				"монстра нет в инвентаре"
+			)
+			check(
+				DataService.GetData(host).items[uid] == nil and countUid(uid) == 0,
+				"монстр остался и у робота"
+			)
+		end
+	)
+end
 
 test(
 	"Кнопки владельца: Tutorial — шаг 1 и профиль новичка в той же сессии; музей и руки пусты, доход шаг не двигает",
@@ -16598,10 +16920,7 @@ local ServerTests = {}
 -- filter — часть имени: прогнать только подходящие тесты (долгие бои удобно запускать отдельно).
 -- plots — какие участки игроки A и B занимают первыми, например { 5, 2 } (повёрнутый, тумба с другой стороны); занятый
 -- настоящим игроком пропускается. nil — обычный порядок.
-function ServerTests.Run(filter: string?, plots: { number }?): string
-	if not RunService:IsStudio() then
-		return "Серверные тесты запускаются только в Studio"
-	end
+local function run(filter: string?, plots: { number }?): string
 	if plots then
 		local usual = MapLayout.PlotOrder
 		local order = table.clone(plots)
@@ -16611,7 +16930,7 @@ function ServerTests.Run(filter: string?, plots: { number }?): string
 			end
 		end
 		MapLayout.PlotOrder = order
-		local ok, report = pcall(ServerTests.Run, filter)
+		local ok, report = pcall(run, filter)
 		MapLayout.PlotOrder = usual
 		return if ok then report else error(report, 0)
 	end
@@ -16677,6 +16996,18 @@ function ServerTests.Run(filter: string?, plots: { number }?): string
 	end
 	table.insert(lines, 1, ("Серверные тесты: %d из %d пройдено"):format(passed, total))
 	return table.concat(lines, "\n")
+end
+
+function ServerTests.Run(filter: string?, plots: { number }?): string
+	if not RunService:IsStudio() then
+		return "Серверные тесты запускаются только в Studio"
+	end
+	-- Робо-музей (D136) сам не приходит: он занял бы участок и сделал бы ночи тестов громкими
+	local NeighborService = require(Server.Services.NeighborService)
+	NeighborService.Hold(true)
+	local ok, report = pcall(run, filter, plots)
+	NeighborService.Hold(false)
+	return if ok then report else error(report, 0)
 end
 
 return ServerTests

@@ -4,9 +4,11 @@
 -- пропускается, D128); половину времени стреляет, половину качается, 10 % простоя; ошибка нажатия σ 0.09 от верха шкалы,
 -- 8 % нажатий наугад; Турбо и Мега — по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из
 -- гантели и музея; в лунную ночь удача ×2 (D126); доход монстра — с вылупления (D130), сила музея — сразу; за полёт —
--- сила 10 секунд качания, за PERFECT — 20, кроме двух выстрелов обучения (D131); в каждую
--- Судную ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог — медиана 60 прогонов.
--- Запуск: lune run scripts/lune/sim_pace.luau [прогонов]. Код 1 — темп разошёлся с целью больше чем на треть.
+-- сила 10 секунд качания, за PERFECT — 20, кроме двух выстрелов обучения (D131). Игрок на сервере один (D136): каждую
+-- Судную ночь уносит из Робо-музея Эпического зоны, куда достаёт его сила, сам никого не теряет, утром получает доход за
+-- MorningSeconds. Итог — медиана 60 прогонов.
+-- Запуск: lune run scripts/lune/sim_pace.luau [прогонов] [старый]. «старый» — без робота, как до D136: в каждую Судную ночь
+-- с шансом 20 % теряет лучшего монстра музея. Код 1 — темп разошёлся с целью больше чем на треть.
 
 local process = require("@lune/process")
 local Env = require("./env")
@@ -20,6 +22,7 @@ local MuseumRules = Env.Require("ReplicatedStorage.Shared.MuseumRules")
 local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
 
 local RUNS = tonumber(process.args[1]) or 60
+local ROBOT = process.args[2] ~= "старый"
 local STEP = 5 -- шаг времени, с
 local SHOT, IDLE, SPREAD, BLIND = 28, 0.1, 0.09, 0.08
 local PACK_SHARE, PACK_MINUTES, LOSS = 0.1, 4, 0.2
@@ -44,6 +47,16 @@ local function run(): any
 	local nextDoom = cycle * math.random() -- новичок входит в случайное время круга
 	local from = GameTime.NextDoomAt(0) - nextDoom -- то же время по часам игры
 	local cap = Progression.MuseumPower.cap
+	-- в музей, если лучше худшего; лишний — в лавку
+	local function keep(gain: number, rarity: string, hatch: number)
+		table.insert(shown, { income = gain, rarity = rarity, hatch = hatch })
+		table.sort(shown, function(a, b)
+			return a.income > b.income
+		end)
+		if #shown > MuseumRules.Slots(GameConfig, museum) then
+			coins += ThrowRules.SellPrice(table.remove(shown).income)
+		end
+	end
 	while t < LIMIT do
 		local income, bonus = boss, 0
 		for _, e in shown do
@@ -106,16 +119,9 @@ local function run(): any
 				boss = math.max(boss, ThrowRules.BossIncome(zone))
 				out.boss = out.boss or minute
 			end
-			-- в музей, если лучше худшего; лишний — в лавку
 			local gain = math.floor(ThrowRules.RarityIncome(zone, rarity) + 0.5)
 			local hatch = if plain then t else t + HatchRules.Seconds(ThrowRules.SellPrice(gain))
-			table.insert(shown, { income = gain, rarity = rarity, hatch = hatch })
-			table.sort(shown, function(a, b)
-				return a.income > b.income
-			end)
-			if #shown > MuseumRules.Slots(GameConfig, museum) then
-				coins += ThrowRules.SellPrice(table.remove(shown).income)
-			end
+			keep(gain, rarity, hatch)
 		end
 		-- покупка: самое дешёвое из гантели и музея
 		local next1 = if dumbbell < Progression.Dumbbell.MaxLevel
@@ -133,7 +139,11 @@ local function run(): any
 		end
 		if t >= nextDoom then
 			nextDoom += cycle
-			if math.random() < LOSS and #shown > 0 then
+			if ROBOT then
+				local best = GameConfig.Neighbor.Monsters[1]
+				keep(math.floor(ThrowRules.RarityIncome(reach, best) + 0.5), best, t)
+				coins += income * GameConfig.Raid.MorningSeconds
+			elseif math.random() < LOSS and #shown > 0 then
 				table.remove(shown, 1)
 			end
 		end
