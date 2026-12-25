@@ -55,7 +55,7 @@ PLAIN = {"fur": "E1E9EE", "furL": "EDF3F6", "furD": "C6D4DE", "furE": "A3B9C8", 
 LEAN = (("U", 0.88, 0xBC, 0xB8), ("V", 0.33, 0xB0, 0xAE), ("W", 0.16, 0xC4, 0xBE), ("X", 0.05, 0xD0, 0xD2))
 # голова чуть светлее тела: лоб на листе почти белый (L 235), но спина и лоб — один зверь (правки дизайнера, 2026-12-25)
 HEAD = (("P", 0.88, 0xC0), ("Q", 0.33, 0xB8), ("R", 0.16, 0xC8), ("T", 0.05, 0xD4))
-SUNNY = ("hide", "hideS", "hideT", "hideN", "hideM", "hideL", "hideD", "leg", "fur", "furL", "furD", "furE", "cape0", "cape1", "cape2", "cape3", "cape4")
+SUNNY = ("hide", "hideS", "hideT", "hideN", "hideM", "hideL", "hideD", "leg", "fur", "furL", "furD", "furE", "cape0", "cape1", "cape2", "cape3", "cape4", "rimM")
 
 
 def sun(code, top, ice):
@@ -68,11 +68,11 @@ def sun(code, top, ice):
 for _k in SUNNY:
     _t = SKIN if _k in SKIN else PLAIN
     for _n, _, _snow, _ice in LEAN:
-        _t[_k + _n] = sun(_t[_k], _ice if _k[0] == "c" else _snow, _k[0] == "c")
+        _t[_k + _n] = sun(_t[_k], _ice if _k[0] in "cr" else _snow, _k[0] in "cr")
     for _n, _, _snow in HEAD if _k[:3] == "fur" else ():
         _t[_k + _n] = sun(_t[_k], _snow, False)
 SNOW = tuple(k for k in (*SKIN, *PLAIN) if k[:3] in ("hid", "leg", "fur")) + ("rimS", "belly")
-CAPE = tuple(k for k in PLAIN if k[:4] == "cape") + ("rimM", "rimL", "claw", "clawL")
+CAPE = tuple(k for k in PLAIN if k[:4] in ("cape", "rimM")) + ("rimL", "claw", "clawL")
 ICE = ("ice", "iceL", "iceD")
 GLOW = ("eye", "iris", "core", "seam", "gem", "gemL", "gemD") + ICE
 EMIT = {"eye": 0.25, "iris": 0.35, "core": 0.45, "seam": 0.55, "gem": 0.8, "gemL": 0.9, "gemD": 0.65, "ice": 0.1, "iceL": 0.12, "iceD": 0.08}
