@@ -122,6 +122,7 @@ local function markThief(thiefId: number, ownerId: number?)
 end
 
 -- Экспонат обратно на свой постамент; владельца нет на сервере — выгрузить (в его профиле он на месте).
+-- message — строка вору (nil — молча); хозяину о возврате — с ней или если вор уже нёс монстра.
 local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
 	markThief(theft.thief, nil)
 	local uid = theft.uid
@@ -160,11 +161,11 @@ local function returnToOwner(theft: TheftLedger.Theft, message: Loc.Text?)
 		local record = data and data.items[uid]
 		MuseumService.PlaceExhibit(part, plot, theft.slot, if record then record.rot or 0 else 0)
 	end
-	if message then
-		local thiefPlayer = ownerOf(theft.thief)
-		if thiefPlayer then
-			Notify.Send(thiefPlayer, message, "Stop")
-		end
+	local thiefPlayer = ownerOf(theft.thief)
+	if message and thiefPlayer then
+		Notify.Send(thiefPlayer, message, "Stop")
+	end
+	if message or theft.stage == "Carrying" then
 		local name = Loc.Name(nameOf(uid))
 		Notify.Send(
 			owner,

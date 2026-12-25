@@ -977,6 +977,42 @@ test(
 )
 
 test(
+	"D127 вор вышел с добычей — хозяину строка, что монстр вернулся; отпустил или вышел, пока снимал, — никому ничего",
+	function(A, B, ctx)
+		local uid = displayOwn(ctx, A, 1)
+		local back = Loc.Msg("Theft.BackOnPedestal", Loc.Name(Items[TEST_ITEM].displayName), 1)
+		doomNight()
+		local plotA = plotOf(A)
+		-- вор кончил так, как в stop; монстр на месте в любом случае
+		local function stopped(when: string, stop: (any) -> ())
+			A:ClearSent()
+			B:ClearSent()
+			stop(B)
+			check(ItemRegistry.Get(uid).state == "Displayed", when .. ": монстр не на месте")
+			check(#B:Notices() == 0, when .. ": вору " .. table.concat(B:Notices(), "; "))
+		end
+		for when, stop in
+			{ ["отпустил"] = TheftService.Handlers.Cancel, ["вышел"] = TheftService.OnPlayerLeaving }
+		do
+			near(B, plotA.showcases[1])
+			TheftService.Handlers.Begin(B, plotA, 1)
+			check(ItemRegistry.Get(uid).state == "Lifting", when .. ": кража не началась")
+			stopped(when, stop)
+			check(#A:Notices() == 0, when .. ", а хозяину: " .. table.concat(A:Notices(), "; "))
+			rested(B)
+			settle()
+		end
+		steal(B, A, 1)
+		check(ItemRegistry.Get(uid).state == "Stolen", "не украден: " .. table.concat(B:Notices(), "; "))
+		stopped("вышел с добычей", TheftService.OnPlayerLeaving)
+		check(
+			#A:Notices() == 1 and A:WasNotified(back),
+			"вышел с добычей, а хозяину: " .. table.concat(A:Notices(), "; ")
+		)
+	end
+)
+
+test(
 	"D127 целая дверь: кражу не закончить и тому, кто уже внутри, — монстр на месте, руки пусты; взломана — закончить",
 	function(A, B, ctx)
 		local uid = displayOwn(ctx, A, 1)
