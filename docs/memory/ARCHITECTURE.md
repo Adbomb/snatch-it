@@ -1522,3 +1522,15 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   клиенте (`Loc.Tr`) и делится, размер 20, минимум — как у дохода (18); строка телефона — 110 px (было 96), длинное
   имя в 2 строки. Табличка постамента: сервер ставит на заголовок атрибут `BreakBox` (рамка в px SurfaceGui),
   `LocLabelController` делит переведённое имя.
+
+## Робо-музей (2026-12-25, D134–D137, `docs/ROBO_PLAN.md`)
+- **Есть ли кого грабить** — атрибут `RaidNobody` на ReplicatedStorage (true / nil): раз в `GameConfig.Time.NobodyCheck` его
+  ставит `QuietNightService` по `QuietRules.Quiet`. Читать — `GameTime.Nobody()`; пока он стоит, таймер (`GameTime.Caption` →
+  «Nobody»), шаг 5 обучения и карточка (`GuideRules.NoRaid`) ночь не обещают. На решение о тихой ночи не влияет (D129).
+- **Сторож показа** — `ThrowController` (`D79.guard`, Heartbeat, отдельно от `step`): показ длиннее `D79.showLimit()` (полёт +
+  скольжение + сцена + `Throw.Show.StuckSpare`) → `D79.rescue()`: `restore`, а упал и он — главное по частям. Эффекты `fx` — через
+  pcall; ответ, пришедший после снятого показа, сразу отвечает серверу «Shown».
+- **Лампа места** — `PartBuilder.aimLamp`: у X3 спереди (`MuseumLayoutX3.Lights.Lamp.Front` по редкости, `Bright` — этаж и
+  балкон), на том же Attachment и прожектор показа. Место 1 и набор «B» — сверху.
+- **Цвет букв редкости в мире** — `UITokens.RarityText` (светлый край); `RarityColor` — прожекторы, рамки, сцена.
+- **Строка цели** — `Goal.Place`, когда в инвентаре лежат монстры для постамента; плашка по тексту — `HudMath.GoalWidth`.
