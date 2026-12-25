@@ -3188,6 +3188,19 @@ test("В чужом поле качалки сила не растёт, в св�
 	A:MoveTo(inField + Vector3.new(2, 0, 0))
 	GymService.Handlers.TickPlayer(A)
 	check(DataService.GetData(A).strength > 0, "A не качается в своём поле")
+	-- поле: у музея ×3 — 18 × 18, у прежнего — 12 × 12; видно и работает до самого угла
+	local side = if X3 then 18 else 12
+	local size = plotA.model.GymField:GetExtentsSize()
+	check(math.abs(size.X - side) < 0.01 and math.abs(size.Z - side) < 0.01, "поле " .. tostring(size))
+	for _, case in { { side / 2 - 0.2, true }, { side / 2 + 0.2, false } } do
+		A:MoveTo((plotA.fieldCFrame * CFrame.new(case[1], 3, side / 2 - 0.2)).Position)
+		local before = DataService.GetData(A).strength
+		GymService.Handlers.TickPlayer(A)
+		check(
+			(DataService.GetData(A).strength > before) == case[2],
+			("в %.1f от середины поля сила не та"):format(case[1])
+		)
+	end
 end)
 
 -- D51: огромной гантели во дворе нет; гантель уровня — в руке у владельца в своём поле с пустыми руками.

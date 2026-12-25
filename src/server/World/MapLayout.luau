@@ -93,7 +93,7 @@ function MapLayout.PlotBusy(index: number): { { center: Vector2, size: Vector2 }
 	local yard, plinth = MapLayout.PlotYard(index), MuseumSet.Layout.Plinth
 	local busy = {
 		{ center = yard.field, size = GameConfig.Gym.FieldSize },
-		{ center = yard.sign, size = GameConfig.Gym.FieldSize },
+		{ center = yard.sign, size = GameConfig.Gym.SignSpace },
 	}
 	if plinth then
 		table.insert(busy, {

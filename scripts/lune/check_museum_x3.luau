@@ -48,7 +48,8 @@ end
 print("Набор:")
 check(MuseumSet.Name == "X3" and L ~= B, "выбран не X3")
 -- Поля одинаковые: чего нет в одном из наборов — ошибка в игре только после включения.
-local ONLY_X3 = { ["набор.Map"] = "Plaza", ["раскладка.RoofAccess.Label"] = "Shift" } -- площадь и сдвиг досок крыши
+-- площадь, сдвиг досок крыши и свой размер поля качалки
+local ONLY_X3 = { ["набор.Map"] = "Plaza", ["раскладка.RoofAccess.Label"] = "Shift", ["набор.Map.Yard"] = "size" }
 local function same(a: any, b: any, path: string)
 	if type(a) ~= "table" or type(b) ~= "table" then
 		check(typeof(a) == typeof(b), path .. ": разные типы")
@@ -449,8 +450,27 @@ check(
 	"брошенный у тумбы монстр окажется внутри неё"
 )
 local yard = X3.Map.Yard
-local field = rect(-yard.field.X - 6, -yard.field.X + 6, yard.field.Y - 6, yard.field.Y + 6)
+-- Квадрат со сторонами size вокруг точки at во дворе (оси музея).
+local function around(at, size)
+	return rect(at.X - size.X / 2, at.X + size.X / 2, at.Y - size.Y / 2, at.Y + size.Y / 2)
+end
+local FIELD = GameConfig.Gym.FieldSize
+check(
+	yard.field.X == 38 and FIELD == roblox.Vector2.new(18, 18) and GameConfig.Gym.SignSpace == roblox.Vector2.new(12, 12),
+	"поле качалки не 18 × 18 с серединой на x 38 или место таблички не 12 × 12"
+)
+local field = around(yard.field * roblox.Vector2.new(-1, 1), FIELD)
 check(field[4] < L.Size.Porch, "поле качалки на крыльце")
+do -- табличка «Улучшение»: ни табло, ни основание стойки не на поле
+	local Gym = Env.Require("ServerScriptService.Server.World.Models.Gym")
+	local own = around(yard.field, FIELD)
+	local bricks = Gym.SignPost()
+	table.insert(bricks, { size = Gym.SignBoard, cframe = CFrame.new() })
+	for _, b in bricks do
+		local x, z = yard.sign.X + b.cframe.Position.X, yard.sign.Y + b.cframe.Position.Z
+		check(not hit(around(roblox.Vector2.new(x, z), roblox.Vector2.new(b.size.X, b.size.Z)), own), "табличка на поле")
+	end
+end
 for i, plot in X3.Map.Plots do
 	check(not hit(plinthOf(plot), field), "поле качалки у тумбы " .. i)
 end
@@ -515,8 +535,9 @@ for i, plot in plots do
 		at.field.X * s < 0 and at.sign.X * s < 0,
 		"качалка участка " .. i .. " со стороны тумбы"
 	)
-	local f = rect(at.field.X - 6, at.field.X + 6, at.field.Y - 6, at.field.Y + 6)
-	table.insert(solids, { i, "качалка", world(i, f) })
+	table.insert(solids, { i, "качалка", world(i, around(at.field, FIELD)) })
+	local busy = MapLayout.PlotBusy(i)
+	check(busy[1].size == FIELD and busy[2].size == GameConfig.Gym.SignSpace, "занятые места участка " .. i)
 	local hole = world(i, rect(V.X0 - V.Wall, V.X1 + V.Wall, V.Z0 - V.Wall, V.Z1 + V.Wall))
 	check(
 		math.abs(hole[1]) < safe.halfX and hole[4] < safe.back,
@@ -920,6 +941,34 @@ for i, plot in plots do
 	check(close(live.LookVector, PLAZA), "монстр на тумбе не к площади" .. tag)
 end
 check(turns[0] and turns[90] and turns[-90], "нет прямого или повёрнутого участка")
+
+do -- площадь — кодом игры (World/Plaza): дорожки не заходят на поля качалки, кусты — не ближе Clear
+	local CanyonMeshes = Env.Require("ServerScriptService.Server.World.CanyonMeshes")
+	local bushes = {}
+	CanyonMeshes.Preload = function() end
+	CanyonMeshes.Place = function(_, at)
+		table.insert(bushes, at.Position)
+	end
+	local parent = roblox.Instance.new("Folder")
+	Env.Require("ServerScriptService.Server.World.Plaza").Build(parent)
+	local clear = X3.Map.Plaza.Bushes.Clear
+	local tiles = parent:FindFirstChild("Paths"):GetChildren()
+	check(#tiles > 50 and #bushes > 20, ("дорожек %d, кустов %d"):format(#tiles, #bushes))
+	for i in plots do
+		local f = world(i, around(MapLayout.PlotYard(i).field, FIELD))
+		for _, tile in tiles do
+			local at = tile.CFrame.Position
+			check(
+				not hit(f, around(roblox.Vector2.new(at.X, at.Z), roblox.Vector2.new(tile.Size.X, tile.Size.Z))),
+				("поле качалки %d на дорожке: x %.0f, z %.0f"):format(i, at.X, at.Z)
+			)
+		end
+		for _, at in bushes do
+			local away = math.max(f[1] - at.X, at.X - f[2], f[3] - at.Z, at.Z - f[4])
+			check(away >= clear - EPS, ("куст в %.1f от поля качалки %d"):format(away, i))
+		end
+	end
+end
 
 print("Лестница на крышу:")
 Env.Require("ServerScriptService.Server.Services.PlotService").GetPlots = function()

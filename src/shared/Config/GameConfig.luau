@@ -349,7 +349,8 @@ GameConfig.Gym = {
 		R15Hold = CFrame.new(0, -0.3, 0) * CFrame.Angles(0, math.rad(90), 0),
 		R6Hold = CFrame.new(0, -1.1, 0) * CFrame.Angles(0, math.rad(90), 0),
 	},
-	FieldSize = Vector2.new(12, 12), -- поле качалки перед музеем: по X и Z (D36)
+	FieldSize = (MuseumSet.Map.Yard :: any).size or Vector2.new(12, 12), -- поле качалки: по X и Z (D36); у музея ×3 — своё
+	SignSpace = Vector2.new(12, 12), -- место таблички «Улучшение»: кустам там не стоять (MapLayout.PlotBusy)
 	FieldHeight = 8, -- до какой высоты над полем игрок считается «в поле»
 	SignDistance = 12, -- радиус подсказки и кнопки «Улучшить» у таблички
 	GuestHintCooldown = 5, -- секунд между подсказками «Это гантель игрока X»
