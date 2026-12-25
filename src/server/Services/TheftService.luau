@@ -15,7 +15,9 @@
 -- Крыша (D112, вариант «в»): Легендарного крадут с невидимой точки места (plot.roofSpots) по тем же правилам, только
 -- стоя на крыше (MuseumSpace.OnRoof) — туда ведёт лестница с балкона (RoofAccessService).
 -- Хозяин узнаёт о любой краже сразу, как вор начал (D126): строка и метка над вором — атрибут ThiefOf = UserId хозяина,
--- по нему клиент хозяина рисует её (ThiefMarkerController); кража сорвалась или кончилась — метки нет.
+-- по нему клиент хозяина рисует её (ThiefMarkerController); кража сорвалась или кончилась — метки нет. Вместе с меткой
+-- сразу меняется знак над музеем (RaidService.Changed, D127). Вернулся монстр, которого вор уже нёс, — хозяину строка
+-- всегда, и если вор вышел из игры (D127).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, ItemRegistry, CarryService, DataService, IncomeService,
 -- InventoryService, MuseumService, PlotService, Shared/GameTime, Shared/ThrowRules (цена продажи), Shared/NumberFormat,
 -- RaidService (кого грабить нельзя), Util/TheftLedger, Util/DeliveryRules, Shared/MuseumSpace, Util/*, GameConfig, Config/Items.
@@ -110,12 +112,13 @@ local function ownerOf(userId: number): (any, PlotService.Plot?)
 	return nil, nil
 end
 
--- Метка над вором, которую видит хозяин ownerId (nil — снять).
+-- Метка над вором, которую видит хозяин ownerId (nil — снять); знак над музеем пересчитывается сразу же.
 local function markThief(thiefId: number, ownerId: number?)
 	local thief = ownerOf(thiefId)
 	if thief then
 		thief:SetAttribute("ThiefOf", ownerId)
 	end
+	RaidService.Changed()
 end
 
 -- Экспонат обратно на свой постамент; владельца нет на сервере — выгрузить (в его профиле он на месте).
@@ -775,7 +778,8 @@ function TheftService.Current(player: any): TheftLedger.Theft?
 	return ledger:ByThief(player.UserId)
 end
 
--- Крадут ли сейчас из музея владельца: утренние деньги (D126 п. 9) и итог новичку (D119) ждут, пока сдача сохранится.
+-- Крадут ли сейчас из музея владельца: утренние деньги (D126 п. 9) и итог новичку (D119) ждут, пока сдача сохранится;
+-- знак над музеем — ROBBED (RaidSignService, D127).
 function TheftService.IsRobbed(ownerId: number): boolean
 	return ledger:ByOwner(ownerId) ~= nil
 end

@@ -3272,7 +3272,7 @@ test(
 )
 
 test(
-	"D126 знак над музеем: открыто → дверь → взлом → ограблен; ученик и гость — под защитой; пусто; днём, в подготовку и без хозяина знака нет",
+	"D126 знак над музеем: открыто → дверь → взлом → вор снимает или несёт (D127) → ограблен; ученик и гость — под защитой; пусто; днём, в подготовку и без хозяина знака нет",
 	function(A, B, ctx)
 		local RaidService = require(Server.Services.RaidService) :: any
 		local plotA = plotOf(A)
@@ -3339,8 +3339,23 @@ test(
 		DefenseService.Handlers.HackComplete(B, A, plotA)
 		task.wait(0.1)
 		want(plotA, "Open", "дверь взломана (" .. table.concat(B:Notices(), "; ") .. ")")
+		-- кража идёт (D127): ограблен, пока вор снимает и несёт; отпустил или сбили — снова открыт
+		near(B, plotA.showcases[1])
+		TheftService.Handlers.Begin(B, plotA, 1)
+		task.wait(0.1)
+		want(plotA, "Robbed", "вор снимает (" .. table.concat(B:Notices(), "; ") .. ")")
+		TheftService.Handlers.Cancel(B)
+		task.wait(0.1)
+		want(plotA, "Open", "вор отпустил")
+		rested(B)
 		steal(B, A, 1)
-		want(plotA, "Open", "вор ещё несёт")
+		want(plotA, "Robbed", "вор ещё несёт")
+		TheftService.OnDefeated(B)
+		task.wait(0.1)
+		want(plotA, "Open", "вора сбили")
+		rested(B)
+		steal(B, A, 1)
+		want(plotA, "Robbed", "вор несёт снова")
 		deliverHome(B)
 		task.wait(0.1)
 		want(plotA, "Robbed", "украли (" .. table.concat(B:Notices(), "; ") .. ")")
