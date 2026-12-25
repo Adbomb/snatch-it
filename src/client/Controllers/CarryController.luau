@@ -229,11 +229,22 @@ function CarryController.Init()
 		Text = "Sell",
 		TextSize = T.ButtonText,
 	})
-	Motion.BindButton(sellButton, 1.05, nil, function()
+	local function sell()
 		if not muted then
 			sellCarried()
 		end
-	end)
+	end
+	Motion.BindButton(sellButton, 1.05, nil, sell)
+	if RunService:IsStudio() then -- проверка без мыши: атрибут игрока DevCarrySell — видимая кнопка «Sell» у ноши
+		player:GetAttributeChangedSignal("DevCarrySell"):Connect(function()
+			if player:GetAttribute("DevCarrySell") ~= nil then
+				player:SetAttribute("DevCarrySell", nil)
+				if gui.Enabled and row.Visible and sellButton.Visible then
+					sell()
+				end
+			end
+		end)
+	end
 	local quietUntil = 0 -- os.clock
 	RunService.Heartbeat:Connect(function()
 		if ThrowController.Busy() then
