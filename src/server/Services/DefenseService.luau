@@ -1,5 +1,5 @@
--- Защита музея и взлом (D37, D46). Покупка защиты — только в подготовку, по цене уровня своего музея (доля цены
--- взлома); устройство взлома — заранее, днём, по уровню музея-цели. Установка и снятие — только в подготовку:
+-- Защита музея и взлом (D37, D46). Покупка — всегда, кроме Судной ночи (D126 п. 6): защита — по цене уровня своего
+-- музея (доля цены взлома), отмычка — по уровню музея-цели. Установка и снятие — только в подготовку:
 -- ловушка, робот и капкан — в разрешённых зонах пола своего зала (D48-C, Shared/DefenseRules.CheckFreeSpot),
 -- усиленная дверь — на входе, лазер — «Вход» или «Галерея» поперёк дорожки; не больше min(уровень, 5), каждого вида по
 -- одному. С началом Судной ночи музеи закрываются (D123, closeMuseums): всех чужих живых из зала, хранилища, с лестницы
@@ -172,28 +172,22 @@ local function participants(): { any }
 	return list
 end
 
-local function countInstalled(m: Museum): number
-	local count = 0
-	for _ in m.installed do
-		count += 1
-	end
-	return count
-end
-
 -- Почему музей этого хозяина грабить нельзя (RaidService): и дверь ему не ломать — отмычка пропала бы зря.
 local function refusal(owner: any): string?
 	return RaidService.Refusal(owner, GameTime.DoomEventId(GameTime.Now()))
 end
 
--- Стальная дверь музея игрока (подсказки новичку, D119): закрыта ли, есть ли для неё место, запас и цена.
+-- Стальная дверь музея игрока (подсказки новичку, D119): закрыта ли, есть ли для неё место (не занято ли другими
+-- устройствами — стоящими и запасом, как в CanBuyDefense), запас и цена.
 function DefenseService.Door(player: any): { closed: boolean, room: boolean, stock: number, price: number? }
 	local m = museums[player.UserId]
 	local defense = DataService.Defense(player)
 	local level = levelOf(player)
+	local stock = if defense then DefenseRules.StockAt(defense.owned, level) else {}
 	return {
 		closed = m ~= nil and m.installed.Door ~= nil and not m.hacked,
-		room = (if m then countInstalled(m) else 0) < DefenseRules.MaxDevices(cfg, level),
-		stock = if defense then DefenseRules.Stock(defense.owned, "Door", level) else 0,
+		room = DefenseRules.Taken(if m then m.installed else {}, stock, "Door") < DefenseRules.MaxDevices(cfg, level),
+		stock = stock.Door or 0,
 		price = DefenseRules.Price(cfg, "Door", level),
 	}
 end
@@ -626,23 +620,16 @@ local function tryAction(player: any, action: any, a: any, b: any)
 		return
 	end
 	if action == "BuyDefense" then
+		local level = levelOf(player)
 		local own = museumOf(player.UserId).installed
-		local have = DefenseRules.IsType(a)
-			and (own[a] ~= nil or DefenseRules.Stock(defense.owned, a, levelOf(player)) > 0)
-		local reason = DefenseRules.CanBuyDefense(
-			cfg,
-			a,
-			phase(),
-			data.coins,
-			levelOf(player),
-			countInstalled(museumOf(player.UserId)),
-			have
-		)
+		local stock = DefenseRules.StockAt(defense.owned, level)
+		local have = DefenseRules.IsType(a) and (own[a] ~= nil or stock[a] ~= nil)
+		local taken = DefenseRules.Taken(own, stock)
+		local reason = DefenseRules.CanBuyDefense(cfg, a, phase(), data.coins, level, taken, have)
 		if reason then
 			Notify.Send(player, reason, "Stop")
 			return
 		end
-		local level = levelOf(player)
 		local price = DefenseRules.Price(cfg, a, level) :: number
 		if not DataService.Spend(player, price) then
 			return

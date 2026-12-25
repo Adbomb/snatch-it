@@ -1,6 +1,7 @@
 -- Окно «Защита» и расстановка (D37, D46; вид — Shared/StudUI, окно — по экрану, ниже кнопок Roblox). Вкладка «Защита»:
--- устройства, у которых есть цена (DefenseRules.Sold; капкан без цены не показан), — цена для своего музея (доля цены
--- взлома), сколько куплено, что стоит; «Купить» и «Поставить» — только в подготовку. Ловушка и робот ставятся свободно:
+-- устройства, у которых есть цена (DefenseRules.Sold; капкан без цены не показан), — что делает (DefenseRules.About), цена
+-- для своего музея (доля цены взлома), сколько куплено, что стоит; «Купить» — всегда, кроме Судной ночи, «Поставить» —
+-- только в подготовку (D126 п. 6). Ловушка и робот ставятся свободно:
 -- полупрозрачный образец, зелёный — можно, красный — нельзя с причиной (Shared/DefenseRules — те же правила, что на
 -- сервере); «Поставить» на панели внизу или ЛКМ. Мышь: образец следует за курсором по полу своего зала (сквозь детали,
 -- погашенные музейной камерой, указатель проходит). Палец: короткое касание (сдвиг меньше UITokens.Defense.TapShift)
@@ -9,12 +10,13 @@
 -- мест прохода.
 -- D56: устройство привязано к уровню музея, для которого куплено: «куплено» — запас для музея нынешнего уровня;
 -- устройства прежних уровней остаются в запасе и показаны отдельной строкой внизу списка (сюда не ставятся).
--- Вкладка «Взлом»: устройства взлома для музеев уровней 1–10, покупка днём. Всё проверяет сервер (DefenseAction).
+-- Вкладка «Взлом»: отмычки для музеев уровней 1–10, тоже всегда, кроме Судной ночи. Всё проверяет сервер (DefenseAction).
 -- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — короткое касание в этой точке экрана
 -- (доли ширины и высоты), «Trap 0.5 0.6 0.7 0.6» — палец проехал от первой точки до второй (образец не ставит), «ok» —
 -- «Поставить», «buy Door» — нажать «Buy» двери, nil — убрать.
--- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», мест нет — «No room»; «Buy» гаснет сразу
--- после нажатия и пока такое устройство стоит или лежит в запасе; в подготовку сверху — «Works for one night».
+-- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», места заняты (стоящими и запасом) —
+-- «No room»; «Buy» гаснет сразу после нажатия и пока такое устройство стоит или лежит в запасе; в подготовку сверху —
+-- «Works for one night».
 -- Guide(true) — подсказка новичку: пульсирует щит меню, в окне — «Buy» двери, потом «At Entrance».
 -- Room и событие Changed — строке цели: есть ли место ещё для одного устройства (D125 п. 2и).
 -- Кнопка «Защита» в HUD под «Инвентарём». Зависит от Shared/StudUI, Shared/DefenseRules, Shared/GameTime,
@@ -103,22 +105,33 @@ local function clearList()
 	end
 end
 
-local function row(order: number, title: string, details: string): Frame
+local function row(order: number, title: string, about: string, details: string): Frame
 	local frame = UI.InsetBox(list, { Name = "Ligne", Size = UDim2.fromOffset(T.Row.X, T.Row.Y), LayoutOrder = order })
 	UI.Text(frame, title, {
 		Name = "Nom",
 		Size = UDim2.fromOffset(T.TextWidth, 34),
-		Position = UDim2.fromOffset(18, 28),
+		Position = UDim2.fromOffset(18, T.Lines.Name),
 		AnchorPoint = Vector2.new(0, 0.5),
 		AlignX = Enum.TextXAlignment.Left,
 		TextSize = T.NameText,
+		ZIndex = 5,
+	})
+	UI.Text(frame, about, {
+		Name = "Effet",
+		Font = "Bold",
+		Size = UDim2.fromOffset(T.TextWidth, 28),
+		Position = UDim2.fromOffset(18, T.Lines.About),
+		AnchorPoint = Vector2.new(0, 0.5),
+		AlignX = Enum.TextXAlignment.Left,
+		Max = T.InfoText,
+		Min = 12,
 		ZIndex = 5,
 	})
 	UI.Text(frame, details, {
 		Name = "Infos",
 		Font = "Bold",
 		Size = UDim2.fromOffset(T.TextWidth, 28),
-		Position = UDim2.fromOffset(18, 64),
+		Position = UDim2.fromOffset(18, T.Lines.Info),
 		AnchorPoint = Vector2.new(0, 0.5),
 		AlignX = Enum.TextXAlignment.Left,
 		Max = T.InfoText,
@@ -208,10 +221,11 @@ local function buyDevice(kind: string)
 	end)
 end
 
-local function renderDefense(count: number)
+local function renderDefense(taken: number)
 	local phase = currentPhase()
 	local prep = phase == "Preparation"
-	local room = count < state.max
+	local sale = DefenseRules.ForSale(phase)
+	local room = taken < state.max
 	local coins = player:GetAttribute("Coins") or 0
 	shownRich = affordable(coins)
 	local sold = DefenseRules.Sold(cfg)
@@ -235,18 +249,19 @@ local function renderDefense(count: number)
 		local frame = row(
 			order,
 			DefenseRules.Names[kind],
+			DefenseRules.About[kind],
 			Loc.Text(Loc.Msg("Defense.OwnedMore", money(price), owned, oldText, where))
 		)
 		-- «Купить» левее мест расстановки: у лазера их два, у остальных — одна кнопка
 		local buyX = if kind == "Laser" then -415 else -255
 		local rich = coins >= price
 		local have = installed ~= nil or owned > 0 -- такое уже стоит или лежит в запасе: второе не продаётся
-		local buyText = if have
+		local buyText = if have or not sale
 			then "Buy"
-			elseif prep and not room then "No room"
-			elseif prep and not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price)))
+			elseif not room then "No room"
+			elseif not rich then Loc.Text(Loc.Msg("Defense.NeedCoins", money(price)))
 			else "Buy"
-		local can = prep and room and rich and not have and not buying[kind]
+		local can = sale and room and rich and not have and not buying[kind]
 		local buy = button(frame, buyText, "cash", buyX, can, function()
 			buyDevice(kind)
 		end)
@@ -322,15 +337,16 @@ local function renderDefense(count: number)
 end
 
 local function renderHack()
-	local day = currentPhase() == "Day"
+	local sale = DefenseRules.ForSale(currentPhase())
 	for level = 1, #cfg.HackPrices do
 		local have = state.hacks["L" .. level] or 0
 		local frame = row(
 			level,
 			Loc.Text(Loc.Msg("Defense.LockpickName", level)),
+			DefenseRules.About.Lockpick,
 			Loc.Text(Loc.Msg("Defense.Owned", money(DefenseRules.HackPrice(cfg, level)), have))
 		)
-		button(frame, "Buy", "cash", -95, day, function()
+		button(frame, "Buy", "cash", -95, sale, function()
 			send("BuyHack", level)
 		end)
 	end
@@ -345,24 +361,19 @@ function render()
 		pulsing = nil
 	end
 	clearList()
-	local count = 0
-	for _ in state.installed do
-		count += 1
-	end
+	local taken = DefenseRules.Taken(state.installed, state.owned)
 	local phase = currentPhase()
-	local hint = if tab == "Hack"
-		then (if phase == "Day"
-			then "Lockpicks are bought ahead of time, during the day"
-			else "It's not daytime — you can't buy lockpicks now")
+	info.Text = if not DefenseRules.ForSale(phase)
+		then DefenseRules.NotForSale
+		elseif tab == "Hack" then ""
 		elseif phase == "Preparation" then "Works for one night"
-		else "You can buy and place defenses only during Prep Time"
-	info.Text = hint
-	Loc.Set(counter, Loc.Msg("Defense.Counter", state.level or 1, UI.Colors.HighlightHex, count, state.max))
+		else "You can place defenses only during Prep Time"
+	Loc.Set(counter, Loc.Msg("Defense.Counter", state.level or 1, UI.Colors.HighlightHex, taken, state.max))
 	for name, b in tabButtons do
 		UI.Recolor(b, if name == tab then "red" else "gray")
 	end
 	if tab == "Defense" then
-		renderDefense(count)
+		renderDefense(taken)
 	else
 		renderHack()
 	end
@@ -775,7 +786,12 @@ function DefenseController.Init()
 	end)
 	player:GetAttributeChangedSignal("Coins"):Connect(function() -- «Need $200» ↔ «Buy»
 		local rich = player:GetAttribute("Coins") or 0
-		if menu.IsOpen and tab == "Defense" and currentPhase() == "Preparation" and affordable(rich) ~= shownRich then
+		if
+			menu.IsOpen
+			and tab == "Defense"
+			and DefenseRules.ForSale(currentPhase())
+			and affordable(rich) ~= shownRich
+		then
 			render()
 		end
 	end)

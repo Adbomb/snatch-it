@@ -215,7 +215,7 @@ check(
 check(DefenseRules.Price(D, "Door", 1) == 200, "цена двери прежняя: 200 на уровне 1")
 check(
 	DefenseRules.CanBuyDefense(D, "Door", "Preparation", 200, 1) == nil,
-	"без числа стоящих — прежнее правило"
+	"без числа занятых мест — прежнее правило"
 )
 check(
 	DefenseRules.CanBuyDefense(D, "Door", "Preparation", 200, 1, 0) == nil,
@@ -223,15 +223,15 @@ check(
 )
 check(
 	type(DefenseRules.CanBuyDefense(D, "Trap", "Preparation", 1e6, 1, 1)) == "table",
-	"уровень 1, одно стоит — второе не продаётся"
+	"уровень 1, место занято — второе не продаётся"
 )
 check(
 	DefenseRules.CanBuyDefense(D, "Trap", "Preparation", 1e6, 2, 1) == nil,
-	"уровень 2, одно стоит — второе продаётся"
+	"уровень 2, занято одно — второе продаётся"
 )
 check(
 	type(DefenseRules.CanBuyDefense(D, "Trap", "Preparation", 1e6, 10, 5)) == "table",
-	"уровень 10, пять стоят — шестое нет"
+	"уровень 10, заняты пять — шестое нет"
 )
 
 print("Строки")

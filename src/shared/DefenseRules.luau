@@ -2,6 +2,8 @@
 -- Правила защиты музея и взлома (D37, D46) без Instance: цены, когда покупать и ставить, сколько устройств, где
 -- можно ставить, годится ли устройство взлома. Читают сервер (DefenseService — проверка) и клиент (окно «Защита» —
 -- образец зелёный или красный); проверяет scripts/lune/check_defense.luau. Координаты — в осях участка.
+-- D126 п. 6: продаётся всегда, кроме Судной ночи (ForSale), ставится — только в подготовку; место занимают и стоящие
+-- устройства, и запас этого уровня (Taken).
 -- D56: купленное устройство привязано к уровню музея на момент покупки и ставится только на музей этого уровня.
 -- Запас в профиле — owned = { вид → { "L<уровень покупки>" → количество } }, установленное — installed = { вид →
 -- { cycle, level } }; прежний формат (вид → количество, вид → круг) переводит Normalize: устройствам назначается
@@ -23,6 +25,15 @@ DefenseRules.Names = {
 	Door = "Steel Door",
 	Robot = "Robo-Guard",
 	Snare = "Snap Trap",
+}
+
+-- Что делает — строка в окне «Защита» (D126 п. 6): устройства и отмычка (Lockpick). Числа — как в GameConfig.Defense.
+DefenseRules.About = {
+	Door = "Locks the gate. 12 s to break",
+	Trap = "Hurts a thief, slows him for 3 s",
+	Laser = "Hurts a thief, sounds an alarm",
+	Robot = "Hits thieves. Breaks after 8 hits",
+	Lockpick = "Opens a door quietly in 5 s",
 }
 
 -- Как ставится (D46): свободно на полу или на фиксированное место.
@@ -91,16 +102,36 @@ function DefenseRules.Room(cfg: any, level: number, installed: { [string]: any }
 	return left and count < DefenseRules.MaxDevices(cfg, level)
 end
 
--- Можно ли купить устройство защиты. nil — можно. installed — сколько устройств уже стоит (D119: мест нет — не
--- продаётся: поставить его было бы некуда); have — такое уже стоит или лежит в запасе этого уровня (второе не
--- продаётся: каждого вида ставится одно).
+-- Продаются ли сейчас защита и отмычки: всегда, кроме Судной ночи (D126 п. 6).
+DefenseRules.NotForSale = "You can't buy this during Raid Night"
+
+function DefenseRules.ForSale(phase: string): boolean
+	return phase ~= "DoomNight"
+end
+
+-- Сколько мест музея занято (D126 п. 6): устройства, которые стоят (installed: вид → …), и запас этого уровня (stock:
+-- вид → количество, StockAt). except — без этого вида.
+function DefenseRules.Taken(installed: { [string]: any }, stock: { [string]: number }, except: string?): number
+	local taken = 0
+	for kind in installed do
+		taken += if kind == except then 0 else 1
+	end
+	for kind, count in stock do
+		taken += if kind == except then 0 else count
+	end
+	return taken
+end
+
+-- Можно ли купить устройство защиты. nil — можно. taken — сколько мест занято (Taken; мест нет — не продаётся:
+-- поставить его было бы некуда); have — такое уже стоит или лежит в запасе этого уровня (второе не продаётся: каждого
+-- вида ставится одно).
 function DefenseRules.CanBuyDefense(
 	cfg: any,
 	kind: string,
 	phase: string,
 	coins: number,
 	level: number,
-	installed: number?,
+	taken: number?,
 	have: boolean?
 ): Loc.Text?
 	if not DefenseRules.IsType(kind) then
@@ -110,15 +141,15 @@ function DefenseRules.CanBuyDefense(
 	if not price then
 		return "Price not set yet"
 	end
-	if phase ~= "Preparation" then
-		return "You can buy and place defenses only during Prep Time"
+	if not DefenseRules.ForSale(phase) then
+		return DefenseRules.NotForSale
 	end
 	if have then
 		return "You already have this device"
 	end
 	local max = DefenseRules.MaxDevices(cfg, level)
-	if installed and installed >= max then
-		return Loc.Msg("Defense.NoRoom", installed, max)
+	if taken and taken >= max then
+		return Loc.Msg("Defense.NoRoom", taken, max)
 	end
 	if coins < price then
 		return "Not enough coins"
@@ -126,13 +157,13 @@ function DefenseRules.CanBuyDefense(
 	return nil
 end
 
--- Можно ли купить устройство взлома для музея уровня level. nil — можно. Покупают заранее, днём (D37).
+-- Можно ли купить устройство взлома для музея уровня level. nil — можно.
 function DefenseRules.CanBuyHack(cfg: any, level: any, phase: string, coins: number): string?
 	if type(level) ~= "number" or level ~= math.floor(level) or level < 1 or level > #cfg.HackPrices then
 		return "No such level"
 	end
-	if phase ~= "Day" then
-		return "Lockpicks are bought ahead of time, during the day"
+	if not DefenseRules.ForSale(phase) then
+		return DefenseRules.NotForSale
 	end
 	if coins < DefenseRules.HackPrice(cfg, level) then
 		return "Not enough coins"

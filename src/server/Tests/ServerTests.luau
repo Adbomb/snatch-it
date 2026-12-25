@@ -2456,37 +2456,82 @@ test(
 -- Защита музея и взлом (D37, D46) ─────────────────────────────────────────────────────────────────────────────
 
 test(
-	"Защита: покупка и установка только в подготовку, min(уровень, 5), места, после ночи списано",
+	"Защита: покупка всегда, кроме Судной ночи; запас занимает место; установка — в подготовку; после ночи списано",
 	function(A)
 		DataService.AddCoins(A, 1e6)
+		local cfg = GameConfig.Defense
+		local data = DataService.GetData(A)
 		local museum = DefenseService.Handlers.Museum(A.UserId)
-		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
-		check(defenseStock(A, "Trap") == 0, "защиту купили днём")
-		TimeService.SkipTo("Preparation", -5)
-		settle()
-		DefenseService.Handlers.Action(A, "BuyDefense", "Trap")
-		settle()
-		DefenseService.Handlers.Action(A, "BuyDefense", "Laser")
-		settle()
-		DefenseService.Handlers.Action(A, "BuyDefense", "Snare")
+		-- одно действие окна: сколько монет сняло; уведомления — только этого действия
+		local function act(...): number
+			settle()
+			A:ClearSent()
+			local before = data.coins
+			DefenseService.Handlers.Action(A, ...)
+			return before - data.coins
+		end
+		local price = DefenseRules.Price(cfg, "Trap", 1)
+		check(GameTime.Current().phase == "Day", "тест начался не днём")
 		check(
-			defenseStock(A, "Trap") == 1 and defenseStock(A, "Laser") == 1,
-			"в подготовку не купилось"
+			act("BuyDefense", "Trap") == price and defenseStock(A, "Trap") == 1,
+			"днём ловушка не купилась"
 		)
-		check(defenseStock(A, "Snare") == 0, "капкан без утверждённой цены продан")
+		check(act("BuyHack", 2) == DefenseRules.HackPrice(cfg, 2), "днём отмычка не купилась")
+		-- уровень 1, одно место: ловушка в запасе его уже заняла (D126 п. 6)
+		check(
+			act("BuyDefense", "Door") == 0 and defenseStock(A, "Door") == 0 and A:WasNotified("Defense.NoRoom"),
+			"место занято запасом, а дверь продана"
+		)
+		check(
+			not DefenseService.Door(A).room,
+			"место занято запасом, а новичку советуют дверь"
+		)
+		act("Install", "Trap", SPOT.Trap)
+		check(
+			museum.installed.Trap == nil and A:WasNotified("You can place defenses only during Prep Time"),
+			"ловушку поставили днём"
+		)
+		TimeService.SkipTo("Night", -5)
+		check(GameTime.Current().phase == "Night", "не обычная ночь")
+		check(
+			act("BuyHack", 2) == DefenseRules.HackPrice(cfg, 2),
+			"обычной ночью отмычка не купилась"
+		)
+		TimeService.SkipTo("Preparation", -5)
+		check(
+			act("BuyHack", 2) == DefenseRules.HackPrice(cfg, 2) and DataService.Defense(A).hacks.L2 == 3,
+			"в подготовку отмычка не купилась"
+		)
+		check(
+			act("BuyDefense", "Snare") == 0 and defenseStock(A, "Snare") == 0,
+			"капкан без утверждённой цены продан"
+		)
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Slot6)
 		check(museum.installed.Trap == nil, "ловушку поставили на постамент")
 		settle()
 		DefenseService.Handlers.Action(A, "Install", "Trap", SPOT.Trap)
 		check(museum.installed.Trap ~= nil, "ловушка не встала во двор у пьедестала")
-		settle()
-		DefenseService.Handlers.Action(A, "Install", "Laser", "Gallery")
+		check(
+			act("BuyDefense", "Laser") == 0 and A:WasNotified("Defense.NoRoom"),
+			"место занято стоящей ловушкой, а лазер продан"
+		)
+		DefenseRules.Add(DataService.Defense(A).owned, "Laser", 1, 1) -- такой запас бывает только у прежних профилей
+		act("Install", "Laser", "Gallery")
 		check(
 			museum.installed.Laser == nil and A:WasNotified("Defense.NoRoom"),
 			"музей ур. 1 принял второе устройство"
 		)
 		TimeService.SkipTo("DoomNight", -2)
+		local refusal = "You can't buy this during Raid Night"
+		check(
+			act("BuyDefense", "Door") == 0 and A:WasNotified(refusal) and defenseStock(A, "Door") == 0,
+			"в Судную ночь продана дверь"
+		)
+		check(
+			act("BuyHack", 2) == 0 and A:WasNotified(refusal) and DataService.Defense(A).hacks.L2 == 3,
+			"в Судную ночь продана отмычка"
+		)
 		DefenseService.Handlers.EndNight()
 		check(
 			defenseStock(A, "Trap") == 0 and defenseStock(A, "Laser") == 1,
@@ -7118,6 +7163,10 @@ test(
 			act("BuyDefense", "Door")
 			serve(0)
 			check(hint().text == "Put the Steel Door at the entrance!", "нет «поставь дверь»")
+			check(
+				DefenseService.Door(A).room,
+				"купленная дверь заняла место у самой себя"
+			)
 			act("Install", "Door", "Entrance")
 			local coins = data.coins
 			act("BuyDefense", "Trap")
@@ -9918,10 +9967,8 @@ test(
 			defense.owned.Trap.L2 == nil and data.coins == before and A:WasNotified("You already have this device"),
 			"продана вторая ловушка, хотя первая стоит"
 		)
-		DefenseRules.Add(defense.owned, "Trap", 2, 1)
-		for _, kind in { "Laser", "Door" } do
-			settle()
-			DefenseService.Handlers.Action(A, "BuyDefense", kind)
+		for _, kind in { "Trap", "Laser", "Door" } do -- столько сразу бывает только у прежних профилей: место занимает и запас
+			DefenseRules.Add(defense.owned, kind, 2, 1)
 		end
 		A:ClearSent()
 		settle()

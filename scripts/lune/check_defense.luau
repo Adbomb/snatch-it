@@ -1,7 +1,7 @@
 --!nocheck
 -- Проверка защиты музея и взлома без Roblox Studio (D37, D46, Shared/DefenseRules): цены по уровню (взлом — D122,
--- устройство — доля цены взлома), капкан без цены не продаётся, когда покупать и ставить, лимит min(уровень, 5) и по
--- одному виду, места на полу зала (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих
+-- устройство — доля цены взлома), капкан без цены не продаётся, когда покупать и ставить, описания в окне, лимит
+-- min(уровень, 5) вместе с запасом и по одному виду, места на полу зала (постаменты, вход, сундук, стены, расстояние между устройствами) — на настоящих
 -- координатах постаментов и сундука (Util/PartBuilder), фиксированные места, годность взлома, возврат установленного до
 -- ночи (Settle), подсказка двери достаёт до взломщика, размеры моделей и образцов, луч и робот — решённые числа своего
 -- набора; расстановка пальцем — короткое касание, рамка джойстика, точка пола одна у образца и у сервера.
@@ -65,19 +65,23 @@ do
 		DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 100, 1) == nil,
 		"ловушка в подготовку — можно"
 	)
-	check(DefenseRules.CanBuyDefense(cfg, "Trap", "Day", 1e9, 1) ~= nil, "ловушка днём — нельзя")
 	check(
-		DefenseRules.CanBuyDefense(cfg, "Trap", "DoomNight", 1e9, 1) ~= nil,
+		DefenseRules.CanBuyDefense(cfg, "Trap", "Day", 100, 1) == nil
+			and DefenseRules.CanBuyDefense(cfg, "Trap", "Night", 100, 1) == nil,
+		"ловушка днём и обычной ночью — можно (D126)"
+	)
+	check(
+		DefenseRules.CanBuyDefense(cfg, "Trap", "DoomNight", 1e9, 1) == "You can't buy this during Raid Night",
 		"ловушка в Судную ночь — нельзя"
 	)
 	check(DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 99, 1) ~= nil, "не хватает монет")
 	check(
 		DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 1e9, 5, 1, true) == "You already have this device",
-		"вторая такая же ловушка продаётся"
+		"вторая такая же ловушка не продаётся"
 	)
 	check(
 		DefenseRules.CanBuyDefense(cfg, "Trap", "Preparation", 1e9, 5, 1, false) == nil,
-		"другой вид при свободном месте не продаётся"
+		"другой вид при свободном месте — продаётся"
 	)
 	check(
 		DefenseRules.CanBuyDefense(cfg, "Bomb", "Preparation", 1e9, 1) ~= nil,
@@ -88,8 +92,14 @@ do
 		"взлом днём — можно, ровно за цену"
 	)
 	check(
-		DefenseRules.CanBuyHack(cfg, 3, "Preparation", 1e9) ~= nil,
-		"взлом в подготовку — нельзя (заранее, днём)"
+		DefenseRules.CanBuyHack(cfg, 3, "Preparation", 20e3) == nil
+			and DefenseRules.CanBuyHack(cfg, 3, "Night", 20e3) == nil
+			and DefenseRules.CanBuyHack(cfg, 3, "DoomNight", 1e9) == "You can't buy this during Raid Night",
+		"взлом в подготовку и обычной ночью — можно, в Судную ночь — нельзя (D126)"
+	)
+	check(
+		DefenseRules.CanInstall(cfg, "Trap", "Day", 1, {}, 1) == "You can place defenses only during Prep Time",
+		"днём купленное не ставят"
 	)
 	check(
 		DefenseRules.CanBuyHack(cfg, 11, "Day", 1e15) ~= nil and DefenseRules.CanBuyHack(cfg, 1.5, "Day", 1e15) ~= nil,
@@ -145,6 +155,76 @@ do
 		"ур. 5 и 10, стоят все четыре вида из продажи — ставить нечего, хотя мест пять"
 	)
 	check(DefenseRules.Room(cfg, 5, sold, { Snare = 1 }), "а капкан из запаса ещё встанет")
+end
+
+print("Место занимает и запас этого уровня (D126 п. 6):")
+do
+	-- купить kind на музее уровня level, когда стоят installed и лежат owned (запас профиля)
+	local function buy(kind: string, level: number, installed: any, owned: any): any
+		local stock = DefenseRules.StockAt(owned, level)
+		local have = installed[kind] ~= nil or stock[kind] ~= nil
+		local taken = DefenseRules.Taken(installed, stock)
+		return DefenseRules.CanBuyDefense(cfg, kind, "Day", 1e9, level, taken, have)
+	end
+	local trap = { Trap = { L1 = 1 } }
+	local full = buy("Door", 1, {}, trap)
+	check(
+		type(full) == "table" and full.key == "Defense.NoRoom" and full.args[1] == 1 and full.args[2] == 1,
+		"уровень 1, ловушка в запасе — дверь не продаётся: мест 1 из 1"
+	)
+	check(
+		buy("Door", 2, {}, { Trap = { L2 = 1 } }) == nil,
+		"уровень 2, одно в запасе — второе продаётся"
+	)
+	check(
+		type(buy("Door", 2, { Robot = true }, { Trap = { L2 = 1 } })) == "table",
+		"уровень 2, одно стоит и одно в запасе — третье нет"
+	)
+	check(
+		type(buy("Door", 1, { Robot = true }, {})) == "table",
+		"уровень 1, одно стоит — второе не продаётся"
+	)
+	check(
+		buy("Trap", 5, {}, { Trap = { L5 = 1 } }) == "You already have this device",
+		"такое уже в запасе"
+	)
+	check(
+		buy("Trap", 5, { Trap = true }, {}) == "You already have this device",
+		"такое уже стоит — отказ прежний"
+	)
+	check(
+		DefenseRules.Taken({}, { Door = 1 }, "Door") == 0
+			and DefenseRules.Taken({ Laser = true }, { Trap = 1 }, "Door") == 2,
+		"место для двери: её саму не считать, чужой запас — считать"
+	)
+end
+
+print("Описания в окне (D126 п. 6):")
+do
+	local told = true
+	for _, kind in DefenseRules.Sold(cfg) do
+		told = told and type(DefenseRules.About[kind]) == "string"
+	end
+	check(
+		told and type(DefenseRules.About.Lockpick) == "string",
+		"есть у каждого вида окна и у отмычки"
+	)
+	-- число в тексте — из GameConfig (12 с взлома без отмычки — п. 5)
+	local function says(key: string, text: string): boolean
+		return DefenseRules.About[key]:find(text, 1, true) ~= nil
+	end
+	check(
+		says("Trap", ("%d s"):format(cfg.Trap.SlowSeconds))
+			and cfg.Trap.Effect == "Slow"
+			and says("Robot", ("%d hits"):format(cfg.Robot.Hits))
+			and says("Lockpick", ("%d s"):format(cfg.HackSeconds)),
+		"секунды ловушки, удары робота и секунды отмычки — как в GameConfig"
+	)
+	local T = UITokens.Defense
+	check(
+		#DefenseRules.Sold(cfg) * (T.Row.Y + T.RowGap) - T.RowGap + 13 <= T.Window.Y - 80 - 80,
+		"все устройства помещаются в окно ПК без прокрутки" -- 13 — поля списка, 80 — шапка, 80 — верх тела
+	)
 end
 
 print("Где ставить (оси участка, постаменты и сундук — Config/MuseumSet):")
