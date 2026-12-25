@@ -241,9 +241,10 @@ end
 
 -- Монстр игрока — своя ноша (Carried) или брошенный им и никем не поднятый (OnMap) — сам в инвентарь, без yield: запись
 -- профиля, потом из реестра долой; отказ реестра убирает запись. stay — игрок остаётся в игре: монстр сразу и в реестре
--- хранимым, окно и сообщение; без него (выход) запись встанет в реестр при следующем входе. false — монстр не его,
+-- хранимым, окно и сообщение; без него (выход) запись встанет в реестр при следующем входе. gone — деталь монстра уже
+-- уничтожает кто-то другой: второй раз нельзя (ошибка посреди события Destroying). false — монстр не его,
 -- учебный (D55) или профиль закрыт: всё как было.
-function InventoryService.TakeBack(player: Player, uid: string, stay: boolean): boolean
+function InventoryService.TakeBack(player: Player, uid: string, stay: boolean, gone: boolean?): boolean
 	local entry = ItemRegistry.Get(uid)
 	local mine = entry
 		and (
@@ -262,7 +263,7 @@ function InventoryService.TakeBack(player: Player, uid: string, stay: boolean): 
 		ItemRegistry.Restore(uid, entry.itemId, player.UserId, "storage", nil, nil, entry.rarity, entry.zone)
 	end
 	CarryService.ReleaseToMuseum(player, uid) -- не в руках — ничего не делает
-	if entry.part then
+	if entry.part and not gone then
 		entry.part:Destroy()
 	end
 	DataService.IncrementStat(player, "delivered")
@@ -784,8 +785,8 @@ end
 
 function InventoryService.Init()
 	DataService.OnClosing = InventoryService.OnPlayerLeaving
-	CarryService.TakeBack = function(player: Player, uid: string): boolean
-		return InventoryService.TakeBack(player, uid, true)
+	CarryService.TakeBack = function(player: Player, uid: string, gone: boolean?): boolean
+		return InventoryService.TakeBack(player, uid, true, gone)
 	end
 	-- Папка превью есть всегда (клиент ждёт её, даже если у игрока ещё нет предметов).
 	if not ReplicatedStorage:FindFirstChild(PREVIEW_FOLDER) then

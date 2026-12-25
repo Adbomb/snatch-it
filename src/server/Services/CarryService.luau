@@ -42,8 +42,9 @@ local stolenHandler: ((player: Player, uid: string, reason: string) -> ())? = ni
 
 local CarryService = {}
 
--- Монстр игрока без места в мире — в инвентарь (задаёт InventoryService). false — не принят.
-CarryService.TakeBack = nil :: ((player: Player, uid: string) -> boolean)?
+-- Монстр игрока без места в мире — в инвентарь (задаёт InventoryService); gone — его деталь уже уничтожается. false — не
+-- принят.
+CarryService.TakeBack = nil :: ((player: Player, uid: string, gone: boolean?) -> boolean)?
 
 local function setCarryPhysics(part: BasePart, carrying: boolean)
 	part.CanCollide = not carrying
@@ -327,9 +328,9 @@ function CarryService.PlaceOf(player: Player): MonsterSize.Place?
 end
 
 -- Монстр игрока остался без места в мире: в инвентарь; не принят (нет профиля, учебное существо) — пропадает.
-local function keepOrLose(player: Player, uid: string, reason: string)
+local function keepOrLose(player: Player, uid: string, reason: string, gone: boolean?)
 	local takeBack = CarryService.TakeBack
-	if takeBack and takeBack(player, uid) then
+	if takeBack and takeBack(player, uid, gone) then
 		return
 	end
 	ItemRegistry.Discard(uid, reason)
@@ -347,7 +348,7 @@ local function onPartDestroyed(uid: string)
 	end
 	local owner = entry.carrier or entry.droppedBy
 	if owner then
-		keepOrLose(owner, uid, "Part уничтожен")
+		keepOrLose(owner, uid, "Part уничтожен", true)
 	else
 		ItemRegistry.Discard(uid, "Part уничтожен")
 	end
