@@ -2563,7 +2563,7 @@ test(
 )
 
 test(
-	"Защита: взлом отказывает до удержания — музей пуст, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
+	"Защита: взлом отказывает до удержания — вор ученик, музей пуст, заняты руки (D125), вор уже крал, музей уже потерял; отмычка цела",
 	function(A, B, ctx)
 		DataService.AddCoins(A, 1e6)
 		DataService.GetData(A).museumLevel = 2
@@ -2585,6 +2585,14 @@ test(
 			DefenseService.Handlers.HackBegin(B, A, plotA)
 			return museum.hackBegan[B] ~= nil
 		end
+		local data = DataService.GetData(B)
+		local guide = data.guide
+		data.guide = { step = 2 }
+		check(
+			not begin() and B:WasNotified("Finish the tutorial first"),
+			"ученик ломает дверь, а бить его нельзя (D55)"
+		)
+		data.guide = guide
 		local record = DataService.GetData(A).items[shown]
 		record.place = "storage"
 		check(
@@ -2670,6 +2678,14 @@ test(
 		check(
 			kind == "Break" and told,
 			"слабая отмычка: не «Break» или хозяин не узнал"
+		)
+		B:MoveTo(street(A)) -- отошёл, а клиент об этом промолчал
+		DefenseService.Handlers.Tick()
+		check(museum.hackBegan[B] == nil, "взлом идёт, а вора у двери нет")
+		B:MoveTo(plotA.floorOrigin * Vector3.new(0, 3, -4))
+		check(
+			require(Server.Services.RaidGuideService).Handlers.Victims(B, GameTime.DoomEventId(GameTime.Now())),
+			"закрытая дверь — не запрет, а красть будто не у кого"
 		)
 		kind, told = begin()
 		check(kind == "Break" and not told, "вторая строка хозяину раньше 5 с")

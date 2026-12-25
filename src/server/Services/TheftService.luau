@@ -739,8 +739,12 @@ function TheftService.IsRobbed(ownerId: number): boolean
 	return ledger:ByOwner(ownerId) ~= nil
 end
 
--- Почему этой ночью вор у владельца уже ничего не унесёт (лимиты D37); nil — может. Для двери: взлом тратит отмычку.
+-- Почему этой ночью вор у владельца ничего не унесёт (ученик — D55, лимиты — D37); nil — может. Для двери: ломать её
+-- незачем, а отмычка пропала бы.
 function TheftService.Limit(thief: any, owner: any): Loc.Text?
+	if RaidRules.IsStudent(DataService.GetData(thief)) then
+		return "Finish the tutorial first"
+	end
 	local event = GameTime.DoomEventId(GameTime.Now())
 	local thiefDone, ownerLost = spent(thief, owner, event)
 	return ledger:Limit({

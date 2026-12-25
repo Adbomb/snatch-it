@@ -702,6 +702,9 @@ local function tick()
 			local door = if m.hacked then nil else m.installed.Door
 			local letOut = false -- вор с добычей этого музея внутри или в проёме: дверь его не выставляет, но и не запирает
 			for _, thief in players do
+				if m.hackBegan[thief] and not nearDoor(thief, plot) then
+					m.hackBegan[thief] = nil -- отошёл или погиб, а клиент промолчал: удержание — заново
+				end
 				local root, humanoid = Validate.GetLiveRoot(thief)
 				if
 					thief == owner

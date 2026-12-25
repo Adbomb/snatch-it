@@ -67,7 +67,7 @@ local function displays(userId: number): boolean
 	return false
 end
 
--- Есть ли сейчас у кого украсть: чужой музей, который грабить можно (RaidService), и без закрытой двери.
+-- Есть ли сейчас у кого украсть: чужой музей, который грабить можно (RaidService). Закрытую дверь ломают.
 local function victims(player: any, event: number?): boolean
 	if
 		event == nil
@@ -78,13 +78,7 @@ local function victims(player: any, event: number?): boolean
 	end
 	for _, plot in PlotService.GetPlots() do
 		local owner = plot.owner
-		if
-			owner
-			and owner ~= player
-			and DataService.GetData(owner)
-			and not RaidService.Block(owner, event)
-			and not DefenseService.Door(owner).closed
-		then
+		if owner and owner ~= player and DataService.GetData(owner) and not RaidService.Block(owner, event) then
 			return true
 		end
 	end
