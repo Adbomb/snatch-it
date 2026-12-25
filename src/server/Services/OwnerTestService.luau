@@ -12,7 +12,7 @@
 -- Exit — на обычный сервер. Приёмка музея ×3 (владелец 2026-12-24), только кнопками:
 --   Fill — «Fill museums»: свой музей — 10-й уровень и настоящие монстры на всех свободных местах (Util/OwnerTestProfile),
 --     музеи без хозяина — показ MuseumFill (Util/DevRoof). Повтор ничего не добавляет;
---   Raid — сосед, которого можно ограбить (Util/OwnerTestNeighbor, D127; повтор — тот же, монстров снова три), и время —
+--   Raid — сосед, которого можно ограбить (Services/NeighborService, D136; повтор — тот же, монстров снова четыре), и время —
 --     за RaidLead секунд до подготовки к Судной ночи. Профиль владельца не трогает;
 --   Tutorial — профиль новичка и мини-обучение с шага 1, игрок — на точку появления; ночью, в подготовку и под
 --     конец дня наступает новый день (иначе шаги закрыты). В бою и в полёте — отказ.
@@ -21,8 +21,8 @@
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
 -- что-либо ещё не попадает в сохранения. Владельцу ставится атрибут игрока OwnerTest = "Normal" | "Test" — по нему
 -- клиент показывает кнопку (сам атрибут прав не даёт).
--- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/OwnerTestNeighbor, Util/DevRoof, BattleService, BossLootService,
--- BossService, DataService, MoveGuard, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
+-- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/DevRoof, BattleService, BossLootService,
+-- BossService, DataService, MoveGuard, NeighborService, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
 -- Shared/Remotes, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
@@ -39,13 +39,13 @@ local BossLootService = require(Server.Services.BossLootService)
 local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
 local MoveGuard = require(Server.Services.MoveGuard)
+local NeighborService = require(Server.Services.NeighborService)
 local ThrowService = require(Server.Services.ThrowService)
 local TimeService = require(Server.Services.TimeService)
 local DevRoof = require(Server.Util.DevRoof)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local OwnerTest = require(Server.Util.OwnerTest)
-local OwnerTestNeighbor = require(Server.Util.OwnerTestNeighbor)
 local OwnerTestProfile = require(Server.Util.OwnerTestProfile)
 local MapLayout = require(Server.World.MapLayout)
 
@@ -234,10 +234,15 @@ local function raid(player: Player)
 end
 
 -- «Raid» целиком: сначала сосед — защиту он ставит в начале подготовки, — потом время.
+local NO_NEIGHBOR = {
+	NoPlot = "Нет свободного участка для соседа",
+	NotEntered = "Сосед не вошёл, попробуйте ещё раз",
+	NotStocked = "Музей соседа не готов, попробуйте ещё раз",
+}
 local function raidNeighbor(player: Player)
-	local refusal = OwnerTestNeighbor.Ensure(player)
+	local refusal = NeighborService.Ensure(player)
 	if refusal then
-		Notify.Send(player, refusal, "Stop")
+		Notify.Send(player, NO_NEIGHBOR[refusal], "Stop")
 		return
 	end
 	raid(player)

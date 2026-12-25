@@ -1,5 +1,5 @@
--- Тестовый игрок для серверных тестов (только Studio) и сосед на тестовом сервере владельца (Util/OwnerTestNeighbor,
--- D127; нести предметы он там не может — ItemRegistry пускает такого носителя только в Studio): таблица с полями и
+-- Тестовый игрок для серверных тестов (только Studio) и робот — хозяин Робо-музея в игре (Services/NeighborService,
+-- D136; нести предметы он не может — ItemRegistry пускает такого носителя только в Studio): таблица с полями и
 -- методами Player, которые нужны сервисам (UserId < 0, Name, DisplayName, Parent, Character, атрибуты, Kick), и настоящий
 -- персонаж-манекен в workspace (HumanoidRootPart + Humanoid), чтобы работали проверки расстояния. События клиенту
 -- (Remotes.FireClient) складываются в журнал Sent. Это не замена настоящему клиенту: подсказки, интерфейс, сеть
@@ -18,6 +18,7 @@ TestPlayer.__index = TestPlayer
 export type TestPlayer = typeof(setmetatable(
 	{} :: {
 		IsTestPlayer: boolean,
+		IsNeighbor: boolean?, -- робот (NeighborRules.Is)
 		UserId: number,
 		Name: string,
 		DisplayName: string,

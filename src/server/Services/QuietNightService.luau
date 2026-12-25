@@ -5,15 +5,18 @@
 -- сразу тихий. Круг, в который перевели время (TimeService.SkipTo), — громкий, если тест не попросил иначе; попал в
 -- середину подготовки — решается там, и поставленная защита возвращается в запас. Выключатель — GameConfig.Time.QuietNight.
 -- Есть ли кого грабить прямо сейчас (D137) — атрибут RaidNobody там же, раз в GameConfig.Time.NobodyCheck секунд: пока он
--- стоит, таймер, обучение и карточка Судную ночь не обещают. На решение о ночи он не влияет.
--- Зависит от DataService, DefenseService, PlotService, RaidService, TimeService, Shared/GameTime, Shared/QuietRules,
--- Shared/RaidRules, GameConfig, Util/Log.
+-- стоит, таймер, обучение и карточка Судную ночь не обещают. На решение о ночи он не влияет. Не стоит и тогда, когда
+-- может прийти робот (MayCome, задаёт NeighborService).
+-- Робо-музей (D136): робот — жертва, но не вор: ночь, где грабить больше некого, с ним громкая.
+-- Зависит от DataService, DefenseService, PlotService, RaidService, TimeService, Shared/GameTime, Shared/NeighborRules,
+-- Shared/QuietRules, Shared/RaidRules, GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local QuietRules = require(ReplicatedStorage.Shared.QuietRules)
 local RaidRules = require(ReplicatedStorage.Shared.RaidRules)
 local Server = ServerScriptService.Server
@@ -33,33 +36,53 @@ local loud: number? = nil -- круг, в который перевели вре
 
 local QuietNightService = {}
 
--- Для серверных тестов: кого считать на сервере (настоящий игрок Studio — не в счёт). nil — все хозяева музеев.
+-- Для серверных тестов: кого считать настоящими игроками (настоящий игрок Studio — не в счёт). nil — все хозяева музеев,
+-- кроме робота.
 QuietNightService.Owners = nil :: (() -> { any })?
 
-local function owners(): { any }
+-- Придёт ли к ближайшей ночи робот (задаёт NeighborService).
+QuietNightService.MayCome = nil :: (() -> boolean)?
+
+-- Настоящие игроки с музеем и загруженным профилем.
+function QuietNightService.Players(): { any }
+	local owners = {}
 	if QuietNightService.Owners then
-		return QuietNightService.Owners()
+		owners = QuietNightService.Owners()
+	else
+		for _, plot in PlotService.GetPlots() do
+			if plot.owner and not NeighborRules.Is(plot.owner) then
+				table.insert(owners, plot.owner)
+			end
+		end
 	end
 	local list = {}
-	for _, plot in PlotService.GetPlots() do
-		if plot.owner then
-			table.insert(list, plot.owner)
+	for _, owner in owners do
+		if DataService.GetData(owner) then
+			table.insert(list, owner)
 		end
 	end
 	return list
 end
 
--- Хозяева с загруженным профилем глазами правила. Судная ночь ещё впереди, номера у неё нет: защита новичка (D119) без
--- номера не действует, он считается доступным.
+-- Хозяин глазами правила. Судная ночь ещё впереди, номера у неё нет: защита новичка (D119) без номера не действует, он
+-- считается доступным.
+function QuietNightService.Look(owner: any): QuietRules.Museum
+	return {
+		victim = RaidService.Block(owner, nil) == nil,
+		-- ученику красть нельзя (TheftService); робот не крадёт
+		thief = not NeighborRules.Is(owner) and not RaidRules.IsStudent(DataService.GetData(owner)),
+	}
+end
+
+-- Музеи настоящих игроков и робота.
 local function museums(): { QuietRules.Museum }
 	local list = {}
-	for _, owner in owners() do
-		local data = DataService.GetData(owner)
-		if data then
-			table.insert(list, {
-				victim = RaidService.Block(owner, nil) == nil,
-				thief = not RaidRules.IsStudent(data), -- ученику красть нельзя (TheftService)
-			})
+	for _, owner in QuietNightService.Players() do
+		table.insert(list, QuietNightService.Look(owner))
+	end
+	for _, plot in PlotService.GetPlots() do
+		if NeighborRules.Is(plot.owner) and DataService.GetData(plot.owner :: any) then
+			table.insert(list, QuietNightService.Look(plot.owner))
 		end
 	end
 	return list
@@ -99,7 +122,8 @@ end
 
 -- Есть ли сейчас кого грабить; атрибут пишется только при смене.
 local function look()
-	local nobody = if QuietRules.Quiet(museums()) then true else nil
+	local mayCome = QuietNightService.MayCome
+	local nobody = if QuietRules.Quiet(museums()) and not (mayCome and mayCome()) then true else nil
 	if ReplicatedStorage:GetAttribute(NOBODY) ~= nobody then
 		ReplicatedStorage:SetAttribute(NOBODY, nobody)
 	end

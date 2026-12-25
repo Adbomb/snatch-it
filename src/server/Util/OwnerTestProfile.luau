@@ -1,13 +1,14 @@
 -- Профиль и музей владельца на его тестовом сервере (кнопки «Fill museums» и «Tutorial», Services/OwnerTestService): всё,
--- что пишет в профиль, и музей соседа (Util/OwnerTestNeighbor). Кто и на каком сервере просит, проверяет
+-- что пишет в профиль, и музей робота (Services/NeighborService). Кто и на каком сервере просит, проверяет
 -- OwnerTestService; здесь — свой предохранитель, отдельно от вида сервера: профиль меняется, только если он в памяти.
 --   InMemory(profile, state) — чистая проверка: сессия ProfileStore.Mock (тестовый сервер, серверные тесты) или у места нет
 --     доступа к DataStore (state «NoAccess» / «NoInternet» — Studio этого места: ProfileStore держит профиль в памяти).
 --     Доступ к API в Studio включат — профиль там станет настоящим, и проверка откажет;
 --   Is(player) — то же для загруженного профиля игрока;
---   Place(player, level, slots) — музей уровня level и настоящий монстр на каждом свободном месте из slots. Тот же путь,
+--   Place(player, level, slots, pick?) — музей уровня level и настоящий монстр на каждом свободном месте из slots. Тот же путь,
 --     что вход игрока (MuseumService.LoadMuseum): запись профиля → реестр → место, поэтому замок экспонатов не мешает,
---     как не мешает входу в Судную ночь. Кого поставить — DevRoof.Pick (как у показа MuseumFill). Занятые места не
+--     как не мешает входу в Судную ночь. Кого поставить: pick(место) — вид, редкость, зона поимки; без него — DevRoof.Pick
+--     (как у показа MuseumFill), зона — родная зона вида. Занятые места не
 --     трогаются, повтор ничего не добавляет. Возвращает, сколько поставлено; nil — отказ;
 --   Fill(player) — Place для всего музея 10-го уровня: 20 постаментов и 4 места крыши (Легендарные);
 --   Restart(player) — чистый профиль новичка (Config/ProfileTemplate) в той же сессии: музей выгружается, данные — из
@@ -65,15 +66,22 @@ function OwnerTestProfile.Is(player: Player): boolean
 	return OwnerTestProfile.InMemory(DataService.Handlers.Profile(player), ProfileStore.DataStoreState)
 end
 
+export type Pick = (slot: number) -> (string?, string, number?)
+
 -- Монстр на свободное место slot. Модель собирается до записи: между записью профиля и реестром ожиданий нет.
-local function put(player: Player, plot: PlotService.Plot, slot: number): boolean
-	local itemId, rarity = DevRoof.Pick(plot, slot)
-	if not RoofSlots.Allowed(itemId, rarity, slot) then
+local function put(player: Player, plot: PlotService.Plot, slot: number, pick: Pick?): boolean
+	local itemId, rarity, caught
+	if pick then
+		itemId, rarity, caught = pick(slot)
+	else
+		itemId, rarity = DevRoof.Pick(plot, slot)
+	end
+	if not itemId or not RoofSlots.Allowed(itemId, rarity, slot) then
 		return false
 	end
 	local part = ItemFactory.Create(itemId, rarity, if RoofSlots.Is(slot) then "Roof" else "Pedestal")
 	local uid = HttpService:GenerateGUID(false)
-	local zone = ThrowRules.NativeZone(itemId) -- как пойманный в родной зоне вида
+	local zone = caught or ThrowRules.NativeZone(itemId)
 	local record = {
 		id = itemId,
 		mods = {},
@@ -99,7 +107,7 @@ local function put(player: Player, plot: PlotService.Plot, slot: number): boolea
 end
 
 -- Музей игрока — уровня level, на свободных местах из slots — монстры. nil — отказ (профиль не в памяти или не готов).
-function OwnerTestProfile.Place(player: Player, level: number, slots: { number }): number?
+function OwnerTestProfile.Place(player: Player, level: number, slots: { number }, pick: Pick?): number?
 	local data, plot = DataService.GetData(player), PlotService.GetPlotOf(player)
 	if not data or not plot or not OwnerTestProfile.Is(player) then
 		return nil
@@ -115,7 +123,7 @@ function OwnerTestProfile.Place(player: Player, level: number, slots: { number }
 	for _, slot in slots do
 		-- экспонат, который сейчас уносит вор, место за собой держит: и в профиле, и в реестре
 		if DataService.IsSlotFree(player, slot) and not ItemRegistry.GetSlotItem(player.UserId, slot) then
-			if put(player, plot, slot) then
+			if put(player, plot, slot, pick) then
 				count += 1
 			end
 			task.wait() -- по одной модели за кадр

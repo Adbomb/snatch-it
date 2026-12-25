@@ -288,6 +288,21 @@ GameConfig.Newcomer = {
 	MorningLast = 60, -- позже этого от рассвета итог не нужен
 }
 
+-- Робо-музей (D136, Shared/NeighborRules, Services/NeighborService): некого грабить — свободный участок занимает музей
+-- робота. Уровень музея и зона монстров — самого слабого из игроков, кто может красть.
+GameConfig.Neighbor = {
+	Enabled = true,
+	CheckSeconds = 5, -- раз в столько секунд — нужен ли робот
+	FreePlots = 2, -- входит, если свободных участков не меньше: один остаётся живому игроку
+	IdleSeconds = 60, -- столько секунд подряд не нужен — уходит (днём и обычной ночью)
+	LevelMin = 2,
+	LevelMax = 5,
+	Monsters = { "Epic", "Rare", "Rare", "Common" }, -- редкости монстров на местах 1, 2, 3, 4; виды разные
+	TrapLevel = 4, -- с этого уровня к двери — ловушка
+	-- что и куда ставит на ночь (места — как у подсказок окна «Защита», ловушка — в осях участка)
+	Spots = { Door = "Entrance" :: any, Trap = Vector3.new(44, 0, 48) :: any },
+}
+
 -- Раскладка карты — в ServerScriptService.Server.World.MapLayout (D35: 5 музеев в линию, впереди уровни).
 GameConfig.World = {
 	PlotCount = 5, -- D35: до 5 игроков на сервере (Max Players места = 5)

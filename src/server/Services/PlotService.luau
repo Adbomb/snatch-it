@@ -4,13 +4,15 @@
 -- хранилища для клиента владельца. Огромной гантели во дворе нет (D51: гантель — в руке у тренирующегося,
 -- GymService); уровень гантели владельца — атрибут для таблички «Улучшение».
 -- plot.side — с какой стороны входа тумба Легендарного (D117 п. 3): 1, -1 или 0 (тумбы нет), от неё — места крыши.
--- Атрибуты модели участка для клиента: OwnerUserId, OwnerName, MuseumLevel, FloorOrigin, DumbbellLevel (0 — нет).
--- Зависит от Util/PartBuilder, Util/PedestalRoom, World/MapLayout, GameConfig, Util/Log.
+-- Атрибуты модели участка для клиента: OwnerUserId, OwnerName, MuseumLevel, FloorOrigin, DumbbellLevel (0 — нет),
+-- Neighbor (true — музей робота, D136: он уступает участок живому игроку, OnFull).
+-- Зависит от Util/PartBuilder, Util/PedestalRoom, World/MapLayout, Shared/NeighborRules, GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
+local NeighborRules = require(ReplicatedStorage.Shared.NeighborRules)
 local Log = require(ServerScriptService.Server.Util.Log)
 local FarWalls = require(ServerScriptService.Server.World.FarWalls)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
@@ -39,6 +41,9 @@ local plots: { Plot } = {}
 local plotByPlayer: { [Player]: Plot } = {}
 
 local PlotService = {}
+
+-- Свободных участков нет, а игрок вошёл: true — участок только что освободили (робот вышел, NeighborService).
+PlotService.OnFull = nil :: (() -> boolean)?
 
 -- Табличка «Улучшение» у свободного участка не стоит (D104): табло и стойка невидимы, не твёрдые и не ловят лучи.
 local function showSign(plot: Plot, visible: boolean)
@@ -114,19 +119,33 @@ function PlotService.GetPlotOf(player: Player): Plot?
 	return plotByPlayer[player]
 end
 
+-- Сколько участков свободно.
+function PlotService.FreeCount(): number
+	local count = 0
+	for _, plot in plots do
+		count += if plot.owner == nil then 1 else 0
+	end
+	return count
+end
+
 -- Выдаёт первый свободный участок в порядке MapLayout.PlotOrder. nil — свободных нет.
 function PlotService.Assign(player: Player): Plot?
 	if plotByPlayer[player] then
 		return plotByPlayer[player]
+	end
+	local neighbor = NeighborRules.Is(player)
+	if not neighbor and PlotService.FreeCount() == 0 and PlotService.OnFull then
+		PlotService.OnFull()
 	end
 	for _, index in MapLayout.PlotOrder do
 		local plot = plots[index]
 		if plot and plot.owner == nil then
 			plot.owner = player
 			plotByPlayer[player] = plot
+			plot.model:SetAttribute("Neighbor", if neighbor then true else nil) -- до OwnerUserId: по нему обновляются подписи
 			plot.model:SetAttribute("OwnerUserId", player.UserId)
 			plot.model:SetAttribute("OwnerName", player.DisplayName)
-			showSign(plot, true)
+			showSign(plot, not neighbor)
 			Log.Debug("PlotService", ("%s получил участок %d"):format(player.Name, plot.index))
 			return plot
 		end
@@ -161,6 +180,7 @@ function PlotService.Release(player: Player)
 	plot.owner = nil
 	plot.model:SetAttribute("OwnerUserId", 0)
 	plot.model:SetAttribute("OwnerName", "")
+	plot.model:SetAttribute("Neighbor", nil)
 	PlotService.ShowDumbbell(plot, nil)
 	PlotService.ShowLevel(plot, 1)
 	showSign(plot, false)
