@@ -4,7 +4,7 @@
 -- пишет клиент (HonestRunController). Раз в минуту — строка [Pace] на игрока: выстрелы, PERFECT, секунды у гантели, сила,
 -- доход, монеты, гантель, музей, рекорд. Порядок прогона — docs/HONEST_RUN.md.
 --   Refuse(command) → причина отказа или nil; Init() — подписки (зовёт DevTools.Init).
--- Зависит от DataService, GymService, IncomeService, QuietNightService, ThrowService, TimeService, Shared/GameTime,
+-- Зависит от DataService, GymService, QuietNightService, ThrowService, TimeService, Shared/GameTime,
 -- Shared/ThrowRules, Config/GameConfig (Dev.PaceSeconds).
 
 local Players = game:GetService("Players")
@@ -16,7 +16,6 @@ local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
-local IncomeService = require(Server.Services.IncomeService)
 local QuietNightService = require(Server.Services.QuietNightService)
 local ThrowService = require(Server.Services.ThrowService)
 local TimeService = require(Server.Services.TimeService)
@@ -78,7 +77,7 @@ local function writePace(player: Player, minute: number)
 			math.floor(pace.gym + 0.5),
 			data.strength,
 			ThrowRules.ReachZone(data.strength),
-			IncomeService.TotalFor(player.UserId),
+			player:GetAttribute("Income") or 0, -- с боссом на крыше, как видит игрок
 			data.coins,
 			data.dumbbellLevel,
 			data.museumLevel,
