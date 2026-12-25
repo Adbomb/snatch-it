@@ -2471,6 +2471,7 @@ test(
 			return before - data.coins
 		end
 		local price = DefenseRules.Price(cfg, "Trap", 1)
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1)) -- прогон мог начаться обычной ночью
 		check(GameTime.Current().phase == "Day", "тест начался не днём")
 		check(
 			act("BuyDefense", "Trap") == price and defenseStock(A, "Trap") == 1,
