@@ -1130,6 +1130,103 @@ local function restore()
 	hideInterface(false)
 end
 
+-- ── сторож показа ───────────────────────────────────────────────────────────────────────────────────────────────────
+-- Показ не пропускается (D128), поэтому ошибка в сцене оставила бы игрока в ней до Reset. Сторож идёт отдельно от step
+-- (step сам может падать): показ длиннее самого долгого возможного — restore, а упал и он — вернуть главное по частям.
+D79.stuck = 0 -- секунд от нажатия; на съёмке со стоп-кадром или замедлением не копится
+
+function D79.showLimit(): number
+	local limit = Show.FlightMax + Show.Slide + Show.StuckSpare
+	limit += D79.CaptureScene.Duration(if result then D79.CaptureScene.Tier(result) else "Common")
+	if result and result.boss then
+		limit += D79.CaptureScene.Duration(D79.CaptureScene.BossTier)
+	end
+	return limit
+end
+
+function D79.rescue()
+	local shown = result ~= nil
+	warn(
+		("[ThrowController] показ завис: сцена %s, %s — снимаю"):format(
+			if scene then scene.name else "нет",
+			state
+		)
+	)
+	local ok, err = pcall(restore)
+	if ok then
+		return
+	end
+	warn("[ThrowController] restore упал: " .. tostring(err))
+	scene, session, result = nil, nil, nil
+	state, stateAt, armed = "Idle", clock, false
+	D79.flyer, D79.hands = nil, nil
+	for _, part in
+		{
+			function()
+				local held = pose
+				pose = nil
+				if held then
+					held:Stop()
+				end
+			end,
+			clearFx,
+			CaptureVfx.Clear,
+			D79.Grade.Clear,
+			releaseCamera,
+			function()
+				local _, humanoid = rootOf()
+				if humanoid then
+					humanoid.AutoRotate = true
+					if walkWas and humanoid.WalkSpeed == 0 then
+						humanoid.WalkSpeed = walkWas
+					end
+				end
+				walkWas = nil
+			end,
+			function()
+				ThrowHud.Fade(0)
+			end,
+			function()
+				ThrowHud.SetEnabled(false)
+			end,
+			function()
+				hideInterface(false)
+			end,
+			function()
+				UserInputService.ModalEnabled = false
+				local c = getControls()
+				if c then
+					c:Enable()
+				end
+			end,
+			function()
+				if shown then
+					Remotes.Get(Remotes.Names.ThrowAction):FireServer("Shown") -- сервер лишнее «Shown» пропускает
+				end
+			end,
+		}
+	do
+		local done, why = pcall(part)
+		if not done then
+			warn("[ThrowController] " .. tostring(why))
+		end
+	end
+end
+
+function D79.guard(dt: number)
+	if state ~= "Pressed" and state ~= "Show" then
+		D79.stuck = 0
+		return
+	elseif player:GetAttribute("DevShowFreeze") ~= nil or player:GetAttribute("DevShowSpeed") ~= nil then
+		return
+	end
+	D79.stuck += math.min(dt, 0.25)
+	if D79.stuck > D79.showLimit() then
+		D79.stuck = 0
+		D79.rescue()
+	end
+end
+
 -- ── шкала ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 local function requestStart()
 	state = "Starting"
@@ -3869,7 +3966,11 @@ local function step(dt: number)
 	-- замедление и остановка кадра (только у бросающего, CaptureGrade): сцена и эффекты идут медленнее или стоят
 	local sdt = devTime(D79.Grade.TimeScale(dt))
 	for i = #fx, 1, -1 do
-		if not fx[i](sdt) then
+		local ok, alive = pcall(fx[i], sdt)
+		if not ok then
+			warn("[ThrowController] эффект снят: " .. tostring(alive)) -- один сломанный эффект показ не держит
+		end
+		if not (ok and alive) then
 			table.remove(fx, i)
 		end
 	end
@@ -3888,6 +3989,9 @@ local function step(dt: number)
 		else
 			D79.flyer = nil
 		end
+		-- скорость, набранная до полёта и на дуге, не должна бросить персонажа, когда корень отпустят
+		own.AssemblyLinearVelocity = Vector3.zero
+		own.AssemblyAngularVelocity = Vector3.zero
 		if flyer.t >= flyer.plan.flight and pose and not D79.hands then
 			D79.holdAfterFlight()
 		end
@@ -4040,6 +4144,9 @@ function ThrowController.Init()
 			if type(payload.itemId) == "string" then
 				D79.MonsterWarm.Begin(D79.MonsterSize.Preview(payload.itemId, payload.rarity), effects())
 			end
+		elseif type(payload) == "table" and (state == "Idle" or state == "Starting") then
+			-- ответ опоздал, показ уже снят: сцены не будет — сразу к музею, а не RevealAfter секунд в каньоне
+			Remotes.Get(Remotes.Names.ThrowAction):FireServer("Shown")
 		end
 	end)
 	player.CharacterAdded:Connect(function()
@@ -4086,6 +4193,7 @@ function ThrowController.Init()
 		end
 	end)
 	RunService:BindToRenderStep("ThrowShow", Enum.RenderPriority.Camera.Value + 5, step)
+	RunService.Heartbeat:Connect(D79.guard)
 end
 
 return ThrowController

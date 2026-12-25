@@ -259,7 +259,9 @@ local function setHidden(entry: Entry, hidden: boolean)
 		end
 	end
 	for d, on in entry.switches do
-		(d :: any).Enabled = on
+		-- пока был спрятан, сервер мог включить сам (снял завесу): запомненное «выключено» его не перебивает
+		local switch = d :: any
+		switch.Enabled = on or switch.Enabled
 	end
 	table.clear(entry.switches)
 end
