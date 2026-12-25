@@ -3,6 +3,8 @@
 Рендер из запечённых FBX и карт; вид без FBX строится из своего модуля (черновик: цвета без колец и теней).
     blender --background --factory-startup --python d107_lineup_zones.py -- <папка вывода> [ID …]
     python d107_lineup_zones.py <папка вывода>   — листы zones15.png и zones15_sil.png (силуэты)
+Любой запечённый вид — в одном ряду с другими (сначала кадры первой командой с этими ID, их порядок не важен):
+    python d107_lineup_zones.py <папка вывода> --row <файл.png> "<заголовок>" "<строка под ним>" <ID>=<подпись> …
 Зависимости: art_style (студия), модули видов z4_*_boss, assets/models|textures/monsters/d107.
 """
 import json
@@ -90,9 +92,7 @@ def render(out, only):
     import art_style as S
 
     os.makedirs(out, exist_ok=True)
-    for uid, _ in (it for row in ROWS for it in row):
-        if only and uid not in only:
-            continue
+    for uid in only or [uid for row in ROWS for uid, _ in row]:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         obs = baked(uid) if os.path.exists(os.path.join(MODELS, uid + ".fbx")) else draft(DRAFT[uid])
         bpy.context.view_layer.update()
@@ -172,9 +172,46 @@ def sheets(out):
         sheet.save(os.path.join(out, name + ".png"))
 
 
+def one_row(out, file, title, note, items):
+    """Один ряд видов в полном размере рендера: общий масштаб, ширина места — по ширине зверя, пол у всех на одной строке."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    def font(sz, bold=True):
+        return ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf", sz)
+
+    px, side, gap, head, cap = RES[0] / (36 / LENS * DIST), 0.45, 6, 100, 56
+    boxes = [Image.open(os.path.join(out, f"{uid}_sil.png")).convert("L").point(lambda v: 255 * (v < 128)).getbbox() for uid, _ in items]
+    top, bottom = max(0, min(b[1] for b in boxes) - 60), min(RES[1], max(b[3] for b in boxes) + 60)
+    cells = []
+    for uid, name in items:
+        with open(os.path.join(out, uid + ".json"), encoding="utf-8") as f:
+            w = round((json.load(f)["width34"] + 2 * side) * px)
+        im = Image.open(os.path.join(out, f"{uid}_body.png")).convert("RGB")
+        x0 = (im.width - w) // 2
+        cells.append((im.crop((x0, top, x0 + w, bottom)), name))
+    full = sum(c.width for c, _ in cells) + gap * (len(cells) + 1)
+    zoom = min(1.0, 2560 / full)
+    cells = [(c.resize((round(c.width * zoom), round(c.height * zoom)), Image.LANCZOS), n) for c, n in cells]
+    h = cells[0][0].height
+    sheet = Image.new("RGB", (sum(c.width for c, _ in cells) + gap * (len(cells) + 1), head + h + cap), (20, 22, 30))
+    d = ImageDraw.Draw(sheet)
+    d.text((16, 12), title, font=font(38), fill=(240, 240, 245))
+    d.text((16, 60), note, font=font(24, False), fill=(165, 170, 185))
+    x = gap
+    for c, name in cells:
+        sheet.paste(c, (x, head))
+        d.text((x + c.width / 2, head + h + cap / 2), name, font=font(26), fill=(240, 240, 245), anchor="mm")
+        x += c.width + gap
+    sheet.save(file)
+    print("D107_ROW", file, sheet.size)
+
+
 if __name__ == "__main__":
     if "--" in sys.argv:
         args = sys.argv[sys.argv.index("--") + 1:]
-        render(args[0], set(args[1:]))
+        render(args[0], list(dict.fromkeys(args[1:])))
+    elif "--row" in sys.argv:
+        i = sys.argv.index("--row")
+        one_row(sys.argv[1], *sys.argv[i + 1:i + 4], [a.split("=", 1) for a in sys.argv[i + 4:]])
     else:
         sheets(sys.argv[1])
