@@ -3169,7 +3169,11 @@ test(
 		data.guide = { step = 2 }
 		task.wait(tick)
 		want(plotA, "Safe", "ученик")
-		want(plotC, "Empty", "вошёл посреди ночи")
+		want(
+			plotC,
+			"Safe",
+			"вошёл посреди ночи — гость (п. 8), и на пустых постаментах"
+		)
 		data.guide = guide
 		leave(C)
 		task.wait(tick)
