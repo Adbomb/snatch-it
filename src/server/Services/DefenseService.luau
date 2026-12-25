@@ -784,8 +784,9 @@ local function tick()
 							and ready(m, "Laser:" .. id, cfg.Laser.Cooldown)
 						then
 							glow(laser, "active", 1)
-							PvpService.DamagePlayer(thief, cfg.Laser.Damage, push)
+							-- тревога — до удара: сбил вора с добычей — последней придёт «You saved your monster!»
 							Notify.Send(owner, Loc.Msg("Defense.LaserAlarm", thief.Name), "Stop")
+							PvpService.DamagePlayer(thief, cfg.Laser.Damage, push)
 						end
 					end
 					local robot = m.installed.Robot
