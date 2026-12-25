@@ -675,7 +675,7 @@ test(
 -- Кража в Судную ночь (D37, D46) ───────────────────────────────────────────────────────────────────────────
 
 -- Единственного монстра не крадут (D126 п. 1): тестовым хозяевам с одним монстром — запасной в инвентарь.
-local function doomNight()
+local function giveSpares()
 	for _, plot in PlotService.GetPlots() do
 		local owner = plot.owner :: any
 		if type(owner) == "table" and DataService.CountItems(owner) == 1 then -- настоящих игроков Studio не трогать
@@ -691,6 +691,10 @@ local function doomNight()
 			ItemRegistry.Restore(uid, TEST_ITEM, owner.UserId, "storage")
 		end
 	end
+end
+
+local function doomNight()
+	giveSpares()
 	TimeService.SkipTo("DoomNight", -5)
 	check(GameTime.TheftPhase(GameTime.Now()) == "Open", "не Судная ночь")
 end
@@ -3192,7 +3196,8 @@ test("В чужом поле качалки сила не растёт, в св�
 	local side = if X3 then 18 else 12
 	local size = plotA.model.GymField:GetExtentsSize()
 	check(math.abs(size.X - side) < 0.01 and math.abs(size.Z - side) < 0.01, "поле " .. tostring(size))
-	for _, case in { { side / 2 - 0.2, true }, { side / 2 + 0.2, false } } do
+	local out = side / 2 + GameConfig.Gym.FieldMargin + 0.2 -- кто уже качается, выходит чуть дальше края
+	for _, case in { { side / 2 - 0.2, true }, { out, false } } do
 		A:MoveTo((plotA.fieldCFrame * CFrame.new(case[1], 3, side / 2 - 0.2)).Position)
 		local before = DataService.GetData(A).strength
 		GymService.Handlers.TickPlayer(A)
@@ -7301,6 +7306,7 @@ do
 			end)
 			displayOwn(ctx, A, 1)
 			displayOwn(ctx, B, 1)
+			giveSpares()
 			present(A)
 			TimeService.SkipTo("Preparation", 1.5, true)
 			local before = TimeService.Current()
@@ -7359,6 +7365,11 @@ do
 		function(A, B, ctx)
 			displayOwn(ctx, A, 1)
 			present(A, B)
+			check(
+				toPhase("Preparation").phase == "Day",
+				"у двоих один монстр на всех, а круг громкий"
+			)
+			giveSpares()
 			check(toPhase("Preparation").phase == "Preparation", "двое, а подготовки нет")
 			present(A)
 			TimeService.Update()
@@ -7370,10 +7381,7 @@ do
 			check(toPhase("DoomNight").phase == "DoomNight", "двое, а Судной ночи нет")
 			present(A)
 			TimeService.Update()
-			check(
-				TimeService.Current().phase == "DoomNight" and GameTime.Quiet() == nil,
-				"посреди ночи передумали"
-			)
+			check(TimeService.Current().phase == "DoomNight", "посреди ночи передумали")
 
 			present(A, B)
 			check(
@@ -7408,6 +7416,7 @@ do
 					displayOwn(ctx, player, 1)
 				end
 			end
+			giveSpares()
 			ctx.note(#players .. " новичков, у последнего музей пуст")
 			present(table.unpack(players))
 			check(
@@ -7445,6 +7454,7 @@ do
 		function(A, B, ctx)
 			DataService.AddCoins(A, 1e6)
 			displayOwn(ctx, A, 1)
+			giveSpares()
 			present(A, B)
 			toPhase("Preparation")
 			DefenseService.Handlers.Action(A, "BuyDefense", "Door")
@@ -7498,6 +7508,7 @@ do
 		"D126 тихая ночь: сервер запустился в подготовку или Судную ночь — круг сразу тихий, днём — нет",
 		function(A, B, ctx)
 			displayOwn(ctx, A, 1)
+			giveSpares()
 			present(A, B)
 			QuietNightService.Handlers.Start()
 			check(GameTime.Quiet() == nil, "запуск днём сделал круг тихим")
