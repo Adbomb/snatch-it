@@ -13,6 +13,7 @@
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -90,6 +91,11 @@ local function refresh(sign: Sign)
 	end
 end
 
+-- Кнопка с ценой на своей табличке.
+local function upgrade()
+	Remotes.Get(Remotes.Names.GymUpgrade):FireServer()
+end
+
 -- Одна сторона табло: SurfaceGui на грани face (Front — к полю качалки, Back — к музею), текст и кнопки те же.
 local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suffix: string)
 	local gui = Instance.new("SurfaceGui")
@@ -129,9 +135,7 @@ local function buildFace(plot: Model, board: BasePart, face: Enum.NormalId, suff
 			parent = gui,
 		}),
 	}
-	sign.buy:OnClick(function()
-		Remotes.Get(Remotes.Names.GymUpgrade):FireServer()
-	end)
+	sign.buy:OnClick(upgrade)
 	table.insert(signs, sign)
 	for _, attribute in { "OwnerUserId", "OwnerName", "DumbbellLevel" } do
 		plot:GetAttributeChangedSignal(attribute):Connect(function()
@@ -285,6 +289,27 @@ local function buildHud()
 end
 
 function GymController.Init()
+	-- только Studio, проверки без мыши: атрибут игрока DevGymBuy — нажать кнопку с ценой; как игрок — рядом со своей табличкой
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("DevGymBuy"):Connect(function()
+			if player:GetAttribute("DevGymBuy") == nil then
+				return
+			end
+			player:SetAttribute("DevGymBuy", nil)
+			for _, sign in signs do
+				local board = sign.gui.Adornee :: BasePart
+				if
+					sign.plot:GetAttribute("OwnerUserId") == player.UserId
+					and sign.buy.Instance.Visible
+					and sign.gui.Enabled
+					and player:DistanceFromCharacter(board.Position) <= SIGN.MaxDistance
+				then
+					upgrade()
+					return
+				end
+			end
+		end)
+	end
 	buildHud()
 	levelUp = SoundBus.New(GameConfig.Sounds.Training.LevelUp, GameConfig.Sounds.TrainingVolume.LevelUp)
 	task.spawn(function()

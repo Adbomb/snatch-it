@@ -150,6 +150,20 @@ local function placeCamera(card: Card, angle: number)
 	card.camera.CFrame = CFrame.lookAt(card.center + dir * card.distance, card.center)
 end
 
+-- «Buy» на карточке вида kind.
+local function press(kind: string)
+	local c = cards[kind]
+	if not c.ready then
+		Motion.Shake(c.buy) -- причина видна на карточке
+		return
+	end
+	if os.clock() < waitingUntil then
+		return -- прошлая покупка ещё не подтверждена сервером
+	end
+	waitingUntil = os.clock() + T.BuyWait
+	send("Buy", kind, c.cost)
+end
+
 -- Строка покупки: наклейка «×3» (одна покупка — набор, D61) и «Купить» на остальную ширину.
 local function buyRow(parent: Instance, kind: string, x: number, top: number, width: number): GuiButton
 	local b = profile.button
@@ -174,16 +188,7 @@ local function buyRow(parent: Instance, kind: string, x: number, top: number, wi
 		ZIndex = 7,
 	})
 	Motion.BindButton(buy, 1.05, nil, function()
-		local c = cards[kind]
-		if not c.ready then
-			Motion.Shake(buy) -- причина видна на карточке
-			return
-		end
-		if os.clock() < waitingUntil then
-			return -- прошлая покупка ещё не подтверждена сервером
-		end
-		waitingUntil = os.clock() + T.BuyWait
-		send("Buy", kind, c.cost)
+		press(kind)
 	end)
 	return buy
 end
@@ -478,6 +483,16 @@ function ShopController.Init()
 			ShopController.Open()
 		end
 	end)
+	-- только Studio, проверки без мыши: атрибут игрока DevShopBuy = вид — нажать «Buy» на его карточке в открытом окне
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("DevShopBuy"):Connect(function()
+			local kind = player:GetAttribute("DevShopBuy")
+			player:SetAttribute("DevShopBuy", nil)
+			if type(kind) == "string" and cards[kind] and isOpen() and cardsRow.Visible then
+				press(kind)
+			end
+		end)
+	end
 	-- превью медленно обходит Ловибумов, пока открыты карточки
 	RunService.RenderStepped:Connect(function(dt)
 		if not isOpen() or not cardsRow.Visible then

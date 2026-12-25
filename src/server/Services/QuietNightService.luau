@@ -62,6 +62,17 @@ local function museums(): { QuietRules.Museum }
 	return list
 end
 
+-- Почему ночь тихая или громкая: сколько музеев, сколько из них можно грабить, сколько хозяев могут красть.
+function QuietNightService.Reason(): (number, number, number)
+	local list = museums()
+	local victims, thieves = 0, 0
+	for _, museum in list do
+		victims += if museum.victim then 1 else 0
+		thieves += if museum.thief then 1 else 0
+	end
+	return #list, victims, thieves
+end
+
 local function decide()
 	local state = QuietRules.Due(GameTime.Now(), cfg.QuietLead, done)
 	if not state then
@@ -73,7 +84,13 @@ local function decide()
 		return
 	end
 	ReplicatedStorage:SetAttribute(ATTRIBUTE, cycle)
-	Log.Debug("QuietNightService", ("круг %d — тихий: грабить некого"):format(cycle))
+	Log.Debug(
+		"QuietNightService",
+		("круг %d — тихий: грабить некого (музеев %d, можно грабить %d, могут красть %d)"):format(
+			cycle,
+			QuietNightService.Reason()
+		)
+	)
 	DefenseService.CallOff() -- время могли перевести в середину подготовки, когда защита уже стоит
 end
 
@@ -82,6 +99,10 @@ local function start()
 	local state = GameTime.Plan(GameTime.Now())
 	if state.phase == "Preparation" or state.phase == "DoomNight" then
 		ReplicatedStorage:SetAttribute(ATTRIBUTE, state.cycle)
+		Log.Debug(
+			"QuietNightService",
+			("круг %d — тихий: сервер запустился в его конце"):format(state.cycle)
+		)
 	end
 end
 

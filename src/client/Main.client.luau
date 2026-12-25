@@ -62,6 +62,8 @@ start("ToCannonController") -- D116: кнопка «To Cannon» — перено
 start("SettingsController") -- D80: «Настройки» — меньше вспышек и тряски
 start("DevMonsterController") -- пробные монстры D107 (только Studio, DevTools «Monster»)
 start("DevStageController") -- записи монстров D78 (только Studio, DevTools)
+start("DevWalkController") -- D133: ходьба пешком для честного прогона (только Studio)
+start("HonestRunController") -- D133: самописец честного прогона (только Studio)
 start("ThrowFlightController") -- D75: чужие полёты (Ловибум, след, ник)
 start("TutorialController") -- D55: обучение новичка
 start("RaidHintController") -- D119: первая Судная ночь новичка, линия вора

@@ -225,6 +225,25 @@ UITokens.LevelBanner = {
 	},
 }
 
+-- Ходьба пешком и самописец честного прогона (D133, только Studio): DevWalkController, HonestRunController.
+UITokens.DevWalk = {
+	Agent = { AgentRadius = 2, AgentHeight = 7, AgentCanJump = true, AgentCanClimb = true, WaypointSpacing = 6 },
+	Near = 2.5, -- стадов до точки пути — дошёл
+	NearTime = 0.08, -- быстрому — столько секунд хода: иначе при 15 к/с точку перескакивают
+	StuckAfter = 2, -- секунд почти на месте — застрял
+	StuckMove = 1, -- «почти на месте», стадов
+	TurnSpeed = math.rad(150), -- поворот камеры за шагом, в секунду
+	HoldSpare = 0.15, -- секунд сверх HoldDuration подсказки
+	Honest = {
+		Wait = 10, -- секунд ждать персонажа
+		Jump = 25, -- стадов за кадр — это перенос, а не бег
+		Tilt = 30, -- градусов наклона корня — упал
+		TiltTime = 0.3, -- секунд подряд
+		Floor = 60, -- стадов вниз без пола
+		FloorTime = 1, -- секунд подряд
+	},
+}
+
 -- Круглое фото и ник владельца над входом в музей (D41): размеры в стадах (BillboardGui в мире).
 UITokens.OwnerTag = {
 	Size = MuseumSet.OwnerTag, -- ширина и высота подписи, стадов (фото — в середине сверху, ник — снизу во всю ширину)

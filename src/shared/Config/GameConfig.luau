@@ -9,6 +9,8 @@ local GameConfig = {}
 
 -- Режим разработчика: подробные логи в Output. Перед релизом выключить.
 GameConfig.DevMode = true
+-- «DevWalk» (D133, только Studio): точка «дома» в осях участка и сколько отступить от края места или полосы броска.
+GameConfig.Dev = { WalkHome = Vector3.new(0, 0, 20), WalkSide = 4 }
 
 GameConfig.Data = {
 	-- D122: сохранения с нуля — новые имена; данные под прежними («PlayerData», «Transfers») не удаляются

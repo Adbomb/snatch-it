@@ -1479,6 +1479,15 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   играет `TrainingController`; в Studio набор меняет атрибут игрока `DevTrainSound` (A, B, C). Открытое окно — `UI/OpenWindow`. Проверка —
   `scripts/lune/check_train_sound.luau`.
 
+## Честный прогон (D133, 2026-12-25) — только Studio
+- `Controllers/DevWalkController` — ходьба пешком: DevTools «DevWalk» ставит игроку атрибут `DevWalk`, клиент каждый кадр зовёт `Player:Move`
+  после PlayerModule; путь — PathfindingService, камера поворачивает за шагом. `Held()` — игра держит игрока (пушка, полёт, показ, нокаут).
+  `DevPrompt` удерживает показанную подсказку. Числа — `UITokens.DevWalk`, `GameConfig.Dev`.
+- `Controllers/HonestRunController` и `Util/HonestRun` — самописец (`Workspace.HonestRun`): строки `[Honest]` о падении, наклоне, пустоте под ногами,
+  переносах, фазах; DevTools пускает только `DevWalk`, `ThrowPress`, `ToCannon`, `CannonCancel`. Порядок — `docs/HONEST_RUN.md`.
+- Нажатия без мыши: `DevShopBuy`, `DevUpgradeBuy`, `DevGymBuy` — теми же обработчиками, что кнопки.
+- `Main.client` запускает каждый контроллер через `xpcall`: ошибка одного не гасит остальные.
+
 ## Локализация (D105)
 - Язык источника — английский: в коде только английский текст игрока, его показывают TextLabel / SurfaceGui с AutoLocalize.
 - **Один источник правды:** перевод — только в `src/localization/Game.csv` (Rojo → LocalizationTable). Облачная таблица

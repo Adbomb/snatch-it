@@ -27,8 +27,61 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local GymService = require(ServerScriptService.Server.Services.GymService)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
+local HonestRun = require(ServerScriptService.Server.Util.HonestRun)
 
 local DevTools = {}
+
+-- «DevWalk <userId> <куда>» (D133, только Studio): куда идти — точкой в атрибут игрока DevWalk, а ведёт персонажа его
+-- клиент (DevWalkController), ничего не перенося. Ответ — «ок»; дошёл или застрял — атрибут DevWalkState у клиента.
+local walks = 0
+function DevTools.Walk(words: { string }): string
+	local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+	local character = player and player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local where = words[3] or ""
+	if not player or not root or not root:IsA("BasePart") then
+		return "нет игрока"
+	end
+	local plot = require(ServerScriptService.Server.Services.PlotService).GetPlotOf(player)
+	local line: string
+	local function at(kind: string, v: Vector3): string
+		return ("%s %.2f %.2f %.2f"):format(kind, v.X, v.Y, v.Z)
+	end
+	if where == "strip" then
+		local edge = MapLayout.ThrowEdge
+		local most = edge.halfX - GameConfig.Dev.WalkSide -- не на самый край: шаг в сторону — уже не полоса
+		local x = math.clamp(root.Position.X, -most, most)
+		line = at("strip", Vector3.new(x, MapLayout.Heights.Ground, (edge.z0 + edge.z1) / 2))
+	elseif where == "home" then
+		if not plot then
+			return "нет участка"
+		end
+		line = at("point", plot.floorOrigin * GameConfig.Dev.WalkHome)
+	elseif where == "slot" then
+		local slot = tonumber(words[4]) or 1
+		local part = plot and (plot.showcases[slot] or plot.roofSpots[slot])
+		if not part then
+			return "нет места"
+		end
+		local half = part.Size / 2 + Vector3.one * GameConfig.Dev.WalkSide
+		local turned = math.abs(part.CFrame.RightVector.X) < 0.5 -- место повёрнуто на четверть: стороны меняются
+		line = at("box", part.Position + Vector3.new(0, part.Size.Y / 2, 0))
+			.. (" %.2f %.2f"):format(if turned then half.Z else half.X, if turned then half.X else half.Z)
+	elseif where == "ahead" then
+		line = "ahead " .. (tonumber(words[4]) or 0)
+	elseif where == "stop" then
+		line = "stop"
+	else
+		local x, z = tonumber(where), tonumber(words[4])
+		if not x or not z then
+			return "DevWalk <userId> strip | home | slot <место> | <x> <z> [y] | ahead <сколько> | stop"
+		end
+		line = at("point", Vector3.new(x, tonumber(words[5]) or root.Position.Y, z))
+	end
+	walks += 1
+	player:SetAttribute("DevWalk", walks .. " " .. line)
+	return "ок"
+end
 
 -- D130: атрибуты HatchAfter (с) и HatchBall папки DevTools — монстры команд Exhibit, Keep и прочих закрыты на столько
 -- секунд в этом Ловибуме; без них — открыты.
@@ -58,6 +111,7 @@ function DevTools.Init()
 	if not (RunService:IsStudio() and GameConfig.DevMode) then
 		return
 	end
+	HonestRun.Init()
 	local folder = Instance.new("Folder")
 	folder.Name = "DevTools"
 	bind(folder, "Info", function(player)
@@ -160,6 +214,10 @@ function DevTools.Init()
 			return
 		end
 		folder:SetAttribute("RunTests", nil)
+		if HonestRun.On() then
+			folder:SetAttribute("TestReport", HonestRun.Refuse("RunTests"))
+			return
+		end
 		folder:SetAttribute("TestReport", "идёт")
 		task.spawn(function()
 			local ok, report = pcall(function()
@@ -194,6 +252,9 @@ function DevTools.Init()
 		local fn = Instance.new("BindableFunction")
 		fn.Name = name
 		fn.OnInvoke = function(...)
+			if HonestRun.On() then
+				return HonestRun.Refuse(name)
+			end
 			local state = handler(...)
 			return state and ("%s, день %d"):format(state.phase, state.day) or nil
 		end
@@ -208,7 +269,8 @@ function DevTools.Init()
 	-- D104: "Guide <userId> <0…6>" (шаг обучения, D119) |
 	-- "BossSlot <босс> <место> <предмет>" | "Fight <userId> <босс> <место> [сила]" |
 	-- "FightTest <босс> <HP бойца | -> <HP босса | -> [x z]" (этап C босса 10) | "ThrowScale <период> <фаза> | off" |
-	-- "ThrowWalk <userId>" | "ThrowPress <userId>" (Studio в фоне: бросок без клавиш) | "ThrowItem <предмет> [редкость]" |
+	-- "DevWalk <userId> strip | home | slot <место> | <x> <z> [y] | ahead <сколько> | stop" (D133: персонаж идёт сам) |
+	-- "ThrowPut <userId>" (перенос на полосу, только съёмка и тесты) | "ThrowPress <userId>" (касание на шкале) | "ThrowItem <предмет> [редкость]" |
 	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
 	-- "MuseumFill <участки… | all> [off]" (все места музея живыми монстрами для показа — замер D114) |
@@ -231,7 +293,12 @@ function DevTools.Init()
 		local words = string.split(line, " ")
 		local ok, result = pcall(function(): any
 			local command = words[1]
-			if command == "TimeSkip" then
+			local refusal = HonestRun.Refuse(command)
+			if refusal then
+				return refusal
+			elseif command == "DevWalk" then
+				return DevTools.Walk(words)
+			elseif command == "TimeSkip" then
 				local state = TimeService.SkipTo(words[2] :: any, tonumber(words[3]), words[4] == "quiet")
 				return state and ("%s, день %d"):format(state.phase, state.day)
 			elseif command == "TimeScale" then
@@ -667,10 +734,10 @@ function DevTools.Init()
 					ghost:Destroy()
 				end)
 				return "ок"
-			elseif command == "ThrowWalk" or command == "ThrowPress" or command == "ToCannon" then
+			elseif command == "ThrowPut" or command == "ThrowPress" or command == "ToCannon" then
 				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
-				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала
-				-- открывается, как при входе ногами); «ThrowPress <userId>» — касание: на шкале — бросок, в полёте и во
+				-- «ThrowPut <userId>» — перенос, только съёмка и тесты (пешком — «DevWalk … strip», D133): игрок оказывается
+				-- на поле и через 1.5 с — на середине полосы броска, шкала открывается сама; «ThrowPress <userId>» — касание: на шкале — бросок, в полёте и во
 				-- время показа — ничего; атрибут игрока DevThrowPress, его ловит ThrowController (только в Studio);
 				-- «ToCannon <userId>» — нажатие кнопки «To Cannon» (D116), атрибут DevToCannon
 				if not RunService:IsStudio() then
@@ -681,7 +748,7 @@ function DevTools.Init()
 				if not target or not character then
 					return "нет игрока"
 				end
-				if command ~= "ThrowWalk" then
+				if command ~= "ThrowPut" then
 					target:SetAttribute(if command == "ToCannon" then "DevToCannon" else "DevThrowPress", os.clock())
 					return "ок"
 				end

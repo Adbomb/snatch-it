@@ -635,6 +635,17 @@ function MuseumUpgradeController.Init()
 			render()
 		end
 	end)
+	-- только Studio, проверки без мыши: атрибут игрока DevUpgradeBuy — нажать кнопку покупки в открытом окне
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("DevUpgradeBuy"):Connect(function()
+			if player:GetAttribute("DevUpgradeBuy") ~= nil then
+				player:SetAttribute("DevUpgradeBuy", nil)
+				if isOpen() then
+					onBuy()
+				end
+			end
+		end)
+	end
 	-- отсчёт до конца запрета и возврат кнопки после ожидания ответа — пока окно открыто
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

@@ -6,7 +6,8 @@
 «я тут» — сразу вернуть фокус ему и продолжить в фоне. В каждом отчёте — сколько записей в очереди.
 
 Как снимать: `scripts/studio/capture.py` (виртуальный монитор, звук только с CABLE Output), броски — командами DevTools
-(`ThrowWalk`, `ThrowPress`, `ThrowScale`, `ThrowRolls`; пушка — `CannonBoard`, `CannonCancel`, `CannonGhost`), атрибут `workspace.VfxQuality = "High"` для полного вида.
+(`ThrowPut`, `ThrowPress`, `ThrowScale`, `ThrowRolls`; пушка — `CannonBoard`, `CannonCancel`, `CannonGhost`), атрибут `workspace.VfxQuality = "High"` для полного вида. `ThrowPut` — перенос, только
+для съёмки; `ThrowPress` — касание на шкале, показ он больше не пропускает (D128).
 После пачки — Studio без фокуса (окно остаётся развёрнутым на виртуальном мониторе).
 
 | № | Что снять | Зачем | Добавлено |

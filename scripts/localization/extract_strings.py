@@ -21,7 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "docs", "localization", "strings_P1.csv")
 
-SKIP_PATH = ("/Tests/", "Clips", "DevTools", "OwnerTest", "DevCanyon", "DevStage", "DevMonster", "DevRoof", "/Vendor/")
+SKIP_PATH = ("/Tests/", "Clips", "DevTools", "OwnerTest", "DevCanyon", "DevStage", "DevMonster", "DevRoof", "DevWalk", "HonestRun",
+             "/Vendor/")
 LOG_CALL = re.compile(r"\b(print|warn|error|assert)\s*\(|\bLog\.(Warn|Debug|Info|Error)\b")
 CYR = re.compile("[А-Яа-яЁё]")
 # строки в двойных кавычках, `интерполяции` и в одинарных кавычках (П3: в П1 одинарные не искались — 17 строк
