@@ -26,7 +26,7 @@ ROWS = [
     [("Z3PagodaCeratops", "Пагодный цератопс"), ("Z3BonsaiCrab", "Бонсай-краб"), ("Z4MushroomToad", "Грибная жаба"),
      ("Z4StumpChomper", "Пень-пожиратель"), ("Z4SporeWolf", "Волк-споровик")],
 ]
-DRAFT = {"Z4StumpChomper": "z4_stump_boss", "Z4SporeWolf": "z4_wolf_boss"}
+DRAFT = {"Z4StumpChomper": "z4_stump_boss", "Z4SporeWolf": "z4_wolf_boss", "Z12CrystalLion": "z12_lion_boss", "Z8IcespineBear": "z8_bear_boss"}
 MODELS = os.path.join(ROOT, "assets", "models", "monsters", "d107")
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 
