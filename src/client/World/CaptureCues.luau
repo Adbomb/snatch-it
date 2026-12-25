@@ -7,7 +7,7 @@
 --                        громкость, обрыв (звуки по этажу byFloor сняты с этажами, D101 шаг 4);
 --   Begin(tier)        — новая сцена или второй акт (Boss): звучащее от прежней ступени затухает за SceneFade.Switch;
 --   Mark(mark)         — показ дошёл до метки: её подсказки (dt — в настоящем времени), обрыв звуков, чья метка обрыва
---                        не позже неё; метки, через которые показ перескочил (пропуск касанием), отмечаются молча, а
+--                        не позже неё; метки, через которые показ перескочил, отмечаются молча, а
 --                        отложенные подсказки раньше этой метки отменяются; повтор метки и чужая метка — ничего;
 --   Mutes(key)         — отдельный звук показа (ThrowController.sound) молчит: его место заняли подсказки (первый акт,
 --                        Sounds.SceneMutes);
@@ -16,8 +16,7 @@
 --                        держится, пока играет джингл); такая подсказка длиннее Jingle.Max обрезается — затухает
 --                        последние Jingle.Tail с и смолкает ровно через Max с от вступления; длина — TimeLength звука,
 --                        а не загрузился за Jingle.Wait с — Jingle.Length (Throw.Show.BossAct.Jingle);
---   Clear(fade?)       — конец показа: звучащее затухает за fade с (по умолчанию SceneFade.End; пропуск касанием —
---                        короче), отложенное отменяется;
+--   Clear()            — конец показа: звучащее затухает за SceneFade.End с, отложенное отменяется;
 --   SetGroup(group), Preload() — SoundGroup «Показ» и звуки всех подсказок заранее (ThrowController.Init).
 -- Подсказку на метке, которую показ сам не отмечает (не в Fired: Plates, Name, OneIn, метки второго акта кроме Start и
 -- Caught), ведёт ближайшая предыдущая отмеченная метка с задержкой — разницей их времён в Timeline.
@@ -263,7 +262,7 @@ local function fire(s: State, cue: Cue, due: number, hold: Hold?)
 		if hold then
 			hold.done = true
 		end
-		return -- сцена сменилась или метка обрыва уже прошла (пропуск)
+		return -- сцена сменилась или метка обрыва уже прошла
 	end
 	local tier = s.tier
 	if hold then
@@ -325,7 +324,7 @@ function CaptureCues.Mark(mark: string)
 		return
 	end
 	local now = CaptureCues.Hooks.now()
-	-- перескок: метки, которые показ отмечает сам, пройдены молча (пропуск касанием)
+	-- перескок: метки, которые показ отмечает сам, пройдены молча
 	local jumped = false
 	for j = 1, index - 1 do
 		local earlier = s.order[j]
@@ -404,11 +403,11 @@ function CaptureCues.Holding(): boolean
 	return false
 end
 
-function CaptureCues.Clear(fade: number?)
+function CaptureCues.Clear()
 	local s = current
 	current = nil
 	if s then
-		release(s, fade or Sounds.SceneFade.End)
+		release(s, Sounds.SceneFade.End)
 	end
 end
 

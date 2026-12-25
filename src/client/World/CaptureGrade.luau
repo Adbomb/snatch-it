@@ -127,7 +127,7 @@ function CaptureGrade.Tier(): string?
 	return state.tier
 end
 
--- Конец показа (и пропуск до конца, CharacterAdded): эффекты сняты, края чистые, часы идут обычно.
+-- Конец показа (и CharacterAdded): эффекты сняты, края чистые, часы идут обычно.
 function CaptureGrade.Clear()
 	if state.effect then
 		state.effect:Destroy()

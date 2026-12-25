@@ -4,7 +4,8 @@
 -- экрана → «Идеально!» → выстрел → игрок летит сам руками вперёд с Ловибумом в ладонях (World/FlightPose; корень ведёт
 -- сервер по Shared/FlightPath, здесь — тот же план каждый кадр; камера-погоня, сверху бегут метры и ветер, под ними —
 -- название зоны, над которой летим) → удар: строка итога «Power 430 + Shot 45 − Wind 25 = 450 m» (раньше итог не
--- виден), Ловибум выпадает вперёд → прежняя сцена поимки. Прыжок на заряде — выход рядом с пушкой без потерь.
+-- виден), игрок — на ногах, Ловибум у него в руках → сцена поимки. Полёт и показ не пропускаются (D128). Прыжок на
+-- заряде — выход рядом с пушкой без потерь.
 -- Прежний показ: удар → затемнение → низкая дальняя камера медленно наезжает на Ловибум, сверху «1 из N», слева
 -- выходит монстр, имя открывается по буквам → «Удача!», вспышка, лучи, столб света, карточка (редкость этажа, имя,
 -- доход, «Новинка!») → монстра втягивает в Ловибум (решение владельца: монстр попадает в Ловибум), тот
@@ -81,7 +82,6 @@ local D79 = {
 	sight = nil :: any, -- поправка кадров раскрытия после добегания (сторона, подъём, предел вылета), выбрана один раз
 	arriveSign = 1, -- сторона вида сбоку: 1 — к бросающему (+Z), −1 — другая (D80)
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
-	landedAt = 0, -- os.clock() удара Ловибума (пропуск эпичной — не раньше SkipAfter)
 	SoundBus = require(Client:WaitForChild("Util"):WaitForChild("SoundBus")), -- группа всех звуков: «Показ» — внутри
 	Notify = require(script.Parent:WaitForChild("NotifyController")),
 	Motion = require(Shared:WaitForChild("StudUI"):WaitForChild("StudMotion")), -- окна меню: на шкале закрыты
@@ -1114,7 +1114,8 @@ local function restore()
 	local _, humanoid = rootOf()
 	if humanoid then
 		humanoid.AutoRotate = true
-		if walkWas then
+		-- только если корень всё ещё держит шкала: с ношей сервер уже поставил свою скорость (Эпический, Легендарный)
+		if walkWas and humanoid.WalkSpeed == 0 then
 			humanoid.WalkSpeed = walkWas
 		end
 	end
@@ -1546,7 +1547,7 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	end
 	ThrowHud.Card(spec)
 	revealSound(stop ~= nil and not short)
-	D79.Cues.Mark("Reveal") -- удар раскрытия и джингл ступени (и при пропуске касанием)
+	D79.Cues.Mark("Reveal") -- удар раскрытия и джингл ступени
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
@@ -1556,7 +1557,7 @@ function D79.showSum()
 end
 
 -- Выстрел: полёт игрока по плану сервера (c — данные пушки из ThrowResult): время — от вылета по часам сервера.
--- Ловибум в ладонях до удара, на ударе выпадает вперёд по ходу (Cannon.Show.Ahead) и катится к месту покоя.
+-- Ловибум в ладонях весь полёт и дальше; сцена поимки считает его место на земле в HoldReach перед игроком.
 function D79.startShot(c: any)
 	local r = result
 	local landing = if type(r.landing) == "table" then r.landing else {}
@@ -1578,6 +1579,7 @@ function D79.startShot(c: any)
 		from = c.from,
 		to = c.impact + ahead + Vector3.new(0, half, 0),
 		floor = c.impact + ahead,
+		feet = c.impact, -- где ноги коснулись земли: пыль удара
 		rest = c.rest + ahead,
 		lift = plan.lift,
 		bounce = plan.bounce,
@@ -1755,7 +1757,7 @@ function STEPS.Flight(dt: number, s: any)
 	if u >= 1 then
 		D79.showSum()
 		-- удар: белый круг по полу и пыль
-		event("Land", s.floor, Color3.new(1, 1, 1), 1, true)
+		event("Land", s.feet, Color3.new(1, 1, 1), 1, true)
 		stopLoop("Flight")
 		-- дорожка показа (прежний показ): обычный — короткая; полное шоу — по этажу (Мифический, Алмазный, остальные —
 		-- Золотой). D79 (шаг 6): в новой сцене дорожек v5 нет — звук подсказками по меткам (World/CaptureCues)
@@ -1784,7 +1786,6 @@ function STEPS.Flight(dt: number, s: any)
 			spin = s.t * 8.5,
 			tier = if result then D79.CaptureScene.Tier(result) else "Common",
 		}
-		D79.landedAt = os.clock()
 		if scene.name == "Pov" then
 			-- экран сцены по ступени: тон — с ToneFrom бега, цвет — старший из существа и этажа
 			D79.Grade.Begin(scene.tier, D79.CaptureScene.Signal(result).color)
@@ -1794,7 +1795,7 @@ function STEPS.Flight(dt: number, s: any)
 	end
 end
 
--- Сдвиг Ловибума с земли rest (низ шара) в ладони игрока (поза Hold) при размере scale; без рук — ноль.
+-- Сдвиг Ловибума с земли rest (низ шара) в ладони игрока при размере scale; без рук — ноль.
 function D79.ballLift(rest: Vector3, scale: number): Vector3
 	local hold = D79.hands and pose and pose:Hold()
 	if not hold then
@@ -1805,15 +1806,9 @@ function D79.ballLift(rest: Vector3, scale: number): Vector3
 	return hold.Position - Vector3.new(0, half, 0) - rest
 end
 
--- Конец полёта (D101 шаг 10): поза полёта сменяется стойкой с Ловибумом в руках; сцена ставит Ловибум в D79.hands.rest
--- (земля перед игроком), placeBall переносит его в ладони.
+-- Удар о землю (D101 шаг 10): поза та же (руки уже опустились за последние Land.Turn с полёта, D128); сцена ставит
+-- Ловибум в D79.hands.rest (земля перед игроком), placeBall переносит его в ладони.
 function D79.holdAfterFlight()
-	if pose then
-		pose:Stop()
-		pose = nil
-	end
-	local character = player.Character
-	pose = if character then FlightPose.Start(character, "Hold") else nil
 	if not (pose and D79.landAt) then
 		return
 	end
@@ -1996,7 +1991,7 @@ function D79.fadeIn(time: number)
 	local t = 0
 	table.insert(fx, function(dt: number): boolean
 		if token ~= D79.fadeToken then
-			return false -- отменено (пропуск)
+			return false -- отменено
 		end
 		t += dt
 		ThrowHud.Fade(1 - smooth(t / time))
@@ -2744,7 +2739,7 @@ function STEPS.Card(dt: number, s: any)
 		if monsterInfo and not plate then
 			makePlate()
 		end
-		local near = s.short and not s.far -- обычный результат: существо выскакивает рядом и смотрит в камеру
+		local near = s.short -- обычный результат: существо выскакивает рядом и смотрит в камеру
 		local grow = if near then math.max(0.05, backOut(s.t / 0.35)) else 1
 		local face = if near
 			then rest + D79.mirror(C.ShortEye) - s.stop
@@ -2801,8 +2796,7 @@ function STEPS.Card(dt: number, s: any)
 	else
 		aimCamera(dt, rest + C.SideEye, rest + C.SideLook, C.ChaseFov - 14)
 	end
-	local hold = s.hold
-		or if s.fast then Show.Scene.Tiers.Common.Hold elseif s.short and not s.far then Show.Quick else Show.Card
+	local hold = s.hold or if s.fast then Show.Scene.Tiers.Common.Hold elseif s.short then Show.Quick else Show.Card
 	if s.t >= hold then
 		beginCapture(s)
 	end
@@ -2935,7 +2929,7 @@ function beginCapture(s: any)
 		beam = CaptureFx.Beam(effects(), glowOf(ballKind), beamTexture()),
 		glow = CaptureVfx.Glow(effects(), glowOf(ballKind)),
 		joints = s.joints,
-		near = s.short and not s.far,
+		near = s.short,
 		eyeTo = s.eyeTo,
 		lookTo = s.lookTo,
 		popped = false,
@@ -3766,101 +3760,6 @@ function STEPS.Fade(dt: number, s: any)
 	end
 end
 
--- Касание во время показа — пропуск: из полёта и раскрытия сразу к итогу, с итога — к концу.
-function ThrowController.Skip()
-	local s = scene
-	if not s or not result then
-		return
-	end
-	-- ответ 3 владельца (D79): обычная и редкая — сразу, эпичная — не раньше SkipAfter с от удара
-	-- в полёте удара ещё не было: ступень — по итогу, с удара прошло 0 с
-	local gate = s.tier or (if s.name == "Flight" then D79.CaptureScene.Tier(result) else nil)
-	local since = if s.name == "Flight" then 0 else os.clock() - D79.landedAt
-	if gate and not D79.CaptureScene.SkipAllowed(gate, since) then
-		return
-	end
-	if
-		s.name == "Flight"
-		or s.name == "Slide"
-		or s.name == "Pov"
-		or s.name == "Arrive"
-		or s.name == "Approach"
-		or s.name == "Beat"
-	then
-		if s.trail then
-			s.trail:Destroy()
-		end
-		if D79.view then
-			D79.view:End()
-			D79.view = nil
-		end
-		D79.stopSteps()
-		D79.duckTrack(false)
-		roll = 0
-		ThrowHud.Bars(0)
-		D79.fadeToken += 1 -- проявление из чёрного — прочь, иначе оно снова затемнит карточку
-		ThrowHud.Fade(0)
-		local rest = s.rest
-		local stop: Vector3? = nil
-		local arrived = s.name == "Arrive" or s.name == "Beat" or (s.name == "Approach" and s.arrived)
-		local layered = Show.Scene.Pov and s.tier ~= nil -- прежний показ (Pov = false) — по isFull, как без пропуска
-		local full = if layered then s.tier ~= "Common" else isFull(result)
-		-- D80: монстр добежал, а линия взгляда раскрытия ещё не проверена (пропуск на виде сбоку) — проверить сейчас;
-		-- камера ставится склейкой — уже с выбранной стороны
-		if arrived and s.stop and not D79.sight then
-			D79.decideSight(rest, s.stop, full)
-		end
-		if D79.sight then
-			D79.sight.cut = false
-		end
-		if full then
-			monsterInfo = monsterInfo or makeCreature(result)
-			stop = s.stop or fullStop(rest)
-			aimCamera(0, rest + D79.mirror(C.MidEye), rest + D79.mirror(C.MidLook), C.RevealFov, true)
-		else
-			if arrived then
-				stop = s.stop -- монстр уже у Ловибума: карточка с ним там же, плита выскакивает под ним
-			end
-			aimCamera(0, rest + D79.mirror(C.SideEye), rest + D79.mirror(C.SideLook), C.ChaseFov - 14, true)
-		end
-		ZoneController.Probe(result.zone)
-		D79.showSum()
-		beginCard(rest, stop, true, s.lucky == true)
-		scene.far = full -- камера остаётся со стороны раскрытия
-		if arrived and stop then
-			scene.arrived = true
-			scene.joints = s.joints
-			scene.faceFrom = rest - stop
-			-- плита — от остановки; жест такта летит дальше
-			scene.since = if s.name == "Beat" then s.since + s.t elseif s.name == "Approach" then s.t else 0
-			scene.gesture = s.gesture
-			scene.pose = if s.name == "Beat" then s.pose + s.t else nil
-		end
-		scene.tier = s.tier
-		if layered then
-			scene.hold = (Show.Scene.Tiers[s.tier] or Show.Scene.Tiers.Common).Hold
-		end
-		scene.fast = D79.fast(s.tier)
-		if D79.Grade.Active() then
-			D79.Grade.Tone(1) -- D79: раскрытие в полном тоне ступени (и у обычной)
-		elseif full then
-			D79.Grade.Mood(1)
-		end
-	elseif s.name == "Card" or s.name == "Capture" then
-		-- первый акт пропускается сразу; выпал босс — сразу ко второму акту
-		if monster and not result.boss then
-			monster:Destroy()
-			monster = nil
-		end
-		endCapture(s)
-	elseif s.name == "Boss" then
-		if s.t >= BossAct.Skip then
-			D79.Cues.Clear(BossAct.Jingle.Skip) -- D80: пропуск — джингл босса гаснет коротко, не тянется под возврат
-			scene = { name = "Fade", t = 0 }
-		end
-	end
-end
-
 -- После показа (D101 шаг 11): затемнение держится, пока сервер не перенёс игрока к воротам его музея (атрибут HomeAt,
 -- не дольше CannonShow.HomeWait с), затем камера — к музею и затемнение гаснет.
 function STEPS.Out(dt: number, s: any)
@@ -3976,11 +3875,14 @@ local function step(dt: number)
 	end
 	CaptureVfx.Update()
 	-- свой полёт: корень — по плану сервера каждый кадр (сервер ведёт так же; у себя — плавно, время догоняет часы
-	-- сервера); на ударе поза снята
+	-- сервера); поза идёт по тому же времени
 	local flyer = D79.flyer
 	local own = rootOf()
 	if flyer and own then
 		flyer.t = FlightPath.CatchUp(flyer.t, workspace:GetServerTimeNow() - flyer.at, dt)
+		if pose then
+			pose:Time(flyer.plan, flyer.t)
+		end
 		if flyer.t < flyer.plan.total then
 			own.CFrame = FlightPath.PoseAt(flyer.plan, flyer.t)
 		else
@@ -4145,18 +4047,17 @@ function ThrowController.Init()
 			restore()
 		end
 	end)
-	-- нажатие в любом месте экрана (мышь, касание), Enter, E или кнопка A: на шкале — бросок, во время показа
-	-- — пропуск. Касания кнопок (прыжок, панели) приходят с processed = true и не бросают. Касание динамического
-	-- джойстика — с processed = false, как по пустому месту, поэтому на шкале его рамка спрятана (hideInterface).
+	-- нажатие в любом месте экрана (мышь, касание), Enter, E или R2: на шкале — бросок; в полёте и во время показа не
+	-- делает ничего (D128). Касания кнопок (прыжок, панели) приходят с processed = true и не бросают. Касание
+	-- динамического джойстика — с processed = false, как по пустому месту, поэтому на шкале его рамка спрятана
+	-- (hideInterface).
 	-- Только Studio (владелец 2026-12-01: Studio работает в фоне, управление — командами): DevTools «ThrowPress»
-	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок, во время показа — пропуск.
+	-- ставит игроку атрибут DevThrowPress — касание без клавиш и мыши: на шкале — бросок.
 	-- «DevThrowCancel» — то же, что прыжок на заряде (выход из пушки); «DevToCannon» — кнопка «To Cannon».
 	if RunService:IsStudio() then
 		player:GetAttributeChangedSignal("DevThrowPress"):Connect(function()
 			if state == "Aim" then
 				ThrowController.Press()
-			elseif state == "Show" then
-				ThrowController.Skip()
 			end
 		end)
 		player:GetAttributeChangedSignal("DevThrowCancel"):Connect(function()
@@ -4179,16 +4080,9 @@ function ThrowController.Init()
 			or kind == Enum.UserInputType.Touch
 			or key == Enum.KeyCode.Return
 			or key == Enum.KeyCode.E
-			or key == Enum.KeyCode.ButtonA
-			or key == Enum.KeyCode.ButtonR2
-		if not go then
-			return
-		end
-		-- на шкале ButtonA — прыжок, то есть выход из пушки (как пробел): выстрел с геймпада — R2
-		if state == "Aim" and key ~= Enum.KeyCode.ButtonA then
+			or key == Enum.KeyCode.ButtonR2 -- ButtonA на шкале — прыжок, то есть выход из пушки (как пробел)
+		if go and state == "Aim" then
 			ThrowController.Press()
-		elseif state == "Show" then
-			ThrowController.Skip()
 		end
 	end)
 	RunService:BindToRenderStep("ThrowShow", Enum.RenderPriority.Camera.Value + 5, step)

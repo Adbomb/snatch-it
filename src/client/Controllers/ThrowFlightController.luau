@@ -2,11 +2,11 @@
 -- атрибутам модели — World/CannonShot); пушка появилась у игрока на полосе или исчезает — облачко дыма (D102).
 -- Событие ThrowFlight приходит от сервера всем: у пушки бросавшего — выстрел
 -- (откат, кольца, дым, искры; звук — только у чужой, свой играет ThrowController). Чужой полёт: игрок летит сам —
--- корень ставится у себя каждый кадр по тому же плану, что ведёт сервер (Shared/FlightPath: дуга, откат, отскок;
--- время — от вылета по часам сервера), поэтому плавно, без рывков сети; поза руками вперёд с Ловибумом в ладонях
--- (World/FlightPose), белый след и ник над игроком; на ударе Ловибум выпадает вперёд и недолго лежит. Свой полёт
--- показывает Controllers/ThrowController.
--- Зависит от LovibumModel, FlightPose, CannonShot, Shared/FlightPath, Config/GameConfig, Config/LovibumRigs, Config/UITokens, Remotes.
+-- корень ставится у себя каждый кадр по тому же плану, что ведёт сервер (Shared/FlightPath: дуга, приземление на ноги,
+-- откат; время — от вылета по часам сервера), поэтому плавно, без рывков сети; поза руками вперёд с Ловибумом в ладонях
+-- (World/FlightPose), белый след и ник над игроком; на ударе — пыль у ног и присед, Ловибум остаётся в ладонях ещё REST
+-- секунд после отката (D128). Свой полёт показывает Controllers/ThrowController.
+-- Зависит от LovibumModel, FlightPose, CannonShot, CaptureVfx, Shared/FlightPath, Config/GameConfig, Config/LovibumRigs, Config/UITokens, Remotes.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -26,6 +26,7 @@ local World = Client:WaitForChild("World")
 local LovibumModel = require(World:WaitForChild("LovibumModel"))
 local FlightPose = require(World:WaitForChild("FlightPose"))
 local CannonShot = require(World:WaitForChild("CannonShot"))
+local CaptureVfx = require(World:WaitForChild("CaptureVfx"))
 
 local Show = GameConfig.Throw.Show
 local CannonShow = GameConfig.Throw.Cannon.Show
@@ -34,7 +35,7 @@ local player = Players.LocalPlayer
 local ThrowFlightController = {}
 
 local MAX = 12 -- полётов одновременно (как шкал на сервере)
-local REST = 1.4 -- секунд Ловибум лежит после приземления
+local REST = 1.4 -- секунд Ловибум ещё в ладонях после отката
 local NICK = Vector2.new(140, 30) -- плашка ника, пикселей
 local TAG = "Cannon" -- World/Models/Cannon.Tag
 
@@ -48,7 +49,7 @@ type Flight = {
 	at: number,
 	t: number, -- время показа (догоняет часы сервера: FlightPath.CatchUp)
 	stand: number,
-	drop: { floor: Vector3, rest: Vector3 }?,
+	landed: boolean, -- удар о землю показан (пыль)
 }
 
 local flights: { Flight } = {}
@@ -166,6 +167,7 @@ local function begin(payload: any)
 		kind = payload.kind,
 		plan = plan,
 		stand = c.stand,
+		landed = false,
 		t = 0,
 		at = if type(payload.at) == "number" then payload.at else workspace:GetServerTimeNow(),
 	})
@@ -208,29 +210,20 @@ local function step(dt: number)
 			f.root.CFrame = FlightPath.PoseAt(plan, t) -- сервер ведёт так же; у себя — каждый кадр
 		end
 		f.carrier.CFrame = CFrame.new(f.root.Position)
-		if t < plan.flight then
-			local hold = f.pose and f.pose:Hold()
-			local cf = hold or CFrame.new(f.root.Position)
-			LovibumModel.Place(f.model, cf * CFrame.new(0, -half, 0), 0, 1)
-		else
-			if f.pose then -- приземлился: поза снята, дальше — обычная анимация
-				f.pose:Stop()
-				f.pose = nil
+		-- одна поза от вылета до конца REST: к удару руки опускаются вместе с поворотом тела (FlightPose)
+		if f.pose then
+			f.pose:Time(plan, t)
+		end
+		local grown = 1 + (Show.LovibumScale - 1) * math.clamp((t - plan.flight) / CannonShow.HoldGrow, 0, 1)
+		local hold = f.pose and f.pose:Hold()
+		local cf = hold or CFrame.new(f.root.Position)
+		LovibumModel.Place(f.model, cf * CFrame.new(0, -half * grown, 0), 0, grown)
+		if t >= plan.flight and not f.landed then
+			f.landed = true
+			local ring = CaptureVfx.Event(holder(), "Land", plan.to - Vector3.new(0, f.stand, 0), Color3.new(1, 1, 1))
+			if ring then
+				table.insert(shots, ring)
 			end
-			-- Ловибум выпал из рук на ударе: впереди по ходу, катится к месту покоя и лежит
-			if not f.drop then
-				local way = Vector3.new(plan.rest.X - plan.from.X, 0, plan.rest.Z - plan.from.Z)
-				local dir = if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
-				local up = Vector3.new(0, f.stand, 0) -- план ведёт корень; Ловибум — на полу
-				f.drop = {
-					floor = plan.to - up + dir * CannonShow.Ahead,
-					rest = plan.rest - up + dir * CannonShow.Ahead,
-				}
-			end
-			local d = f.drop :: any
-			local k = 1 - (1 - math.clamp((t - plan.flight) / Show.Slide, 0, 1)) ^ 2
-			local ground = d.floor:Lerp(d.rest, k)
-			LovibumModel.Place(f.model, CFrame.new(ground), 0, Show.LovibumScale)
 		end
 	end
 end

@@ -1,10 +1,12 @@
 -- Путь полёта при броске вдаль (D75, D101), общий для сервера и клиента: место покоя по зоне, глубине и разбросу
 -- сервера (границы зон — по полам зон на карте), точка удара (место покоя минус откат), время полёта (не дольше
 -- Show.FlightMax даже до конца трассы: скорость растёт с дальностью) и положение на дуге в долю времени u.
--- Полёт игрока из пушки (D101 шаг 8) — Plan / PlanAt: те же время, дуга, откат и отскок, что у Ловибума (Show), от дула
--- до места покоя, корень — на высоте стоящего персонажа. Сервер ведёт по нему корень, клиент показывает тот же путь.
+-- Полёт игрока из пушки (D101 шаг 8) — Plan / PlanAt: те же время, дуга и откат, что у Ловибума (Show), от дула до места
+-- покоя, корень — на высоте стоящего персонажа. Сервер ведёт по нему корень, клиент показывает тот же путь. PoseAt — как
+-- повёрнут корень: приземление на ноги (D128) — вниз не круче Land.Down, за последние Land.Turn с полёта — в стойку
+-- (доля — Upright, той же долей переходит поза рук, World/FlightPose), от удара до покоя — стоя, лицом от дула.
 -- Только расчёт, без объектов. Карту (зоны, полосу) читает из workspace.World.Map — её строит сервер до входа игроков.
--- Зависит от Config/GameConfig (Throw.Show).
+-- Зависит от Config/GameConfig (Throw.Show, Throw.Cannon.Show.Land).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +14,7 @@ local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local GameConfig = require(Config:WaitForChild("GameConfig"))
 
 local Show = GameConfig.Throw.Show
+local Land = GameConfig.Throw.Cannon.Show.Land
 
 local FlightPath = {}
 
@@ -138,8 +141,8 @@ function FlightPath.At(from: Vector3, to: Vector3, u: number, lift: number?): (V
 end
 
 -- Полёт игрока из пушки (D101 шаг 8). from — дуло, impact и rest — точки удара и покоя на полу зоны, stand — высота
--- корня стоящего персонажа над полом, lift и bounce — разброс сервера (landing.arc, landing.bounce). Время полёта —
--- Duration, после удара — откат Show.Slide к месту покоя с отскоками (как у Ловибума).
+-- корня стоящего персонажа над полом, lift и bounce — разброс сервера (landing.arc, landing.bounce; bounce — только у
+-- Ловибума прежнего показа). Время полёта — Duration, после удара — откат Show.Slide к месту покоя, скольжением.
 export type Plan = {
 	from: Vector3,
 	to: Vector3,
@@ -171,22 +174,30 @@ function FlightPath.Plan(
 	}
 end
 
--- Корень в момент t с вылета: положение и направление движения (для позы). До удара — дуга, после — откат с
--- отскоками (сила — bounce, затухает к месту покоя), после total — место покоя.
+-- Лицо игрока на ногах: от дула к месту покоя.
+function FlightPath.Face(plan: Plan): Vector3
+	local way = Vector3.new(plan.rest.X - plan.from.X, 0, plan.rest.Z - plan.from.Z)
+	return if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
+end
+
+-- Доля поворота из полёта в стойку в момент t с вылета: 0 — летит, 1 — стоит (с удара о землю).
+function FlightPath.Upright(plan: Plan, t: number): number
+	local k = math.clamp((t - plan.flight) / Land.Turn + 1, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+
+-- Корень в момент t с вылета: положение и направление движения (для позы). До удара — дуга, после — откат к месту
+-- покоя скольжением, без подскока (D128); после total — место покоя.
 function FlightPath.PlanAt(plan: Plan, t: number): (Vector3, Vector3)
 	if t < plan.flight then
 		local u = math.max(0, t) / plan.flight
 		local a = FlightPath.At(plan.from, plan.to, u, plan.lift)
 		local b = FlightPath.At(plan.from, plan.to, math.min(1, u + 0.02), plan.lift)
 		local way = b - a
-		return a, if way.Magnitude > 1e-4 then way.Unit else Vector3.new(0, 0, -1)
+		return a, if way.Magnitude > 1e-4 then way.Unit else FlightPath.Face(plan)
 	end
 	local k = math.clamp((t - plan.flight) / Show.Slide, 0, 1)
-	local e = 1 - (1 - k) ^ 2
-	local ground = plan.to:Lerp(plan.rest, e)
-	local hop = math.abs(math.sin(e * math.pi * 2)) * 0.7 * plan.bounce * (1 - e)
-	local way = Vector3.new(plan.rest.X - plan.to.X, 0, plan.rest.Z - plan.to.Z)
-	return ground + Vector3.new(0, hop, 0), if way.Magnitude > 1e-3 then way.Unit else Vector3.new(0, 0, -1)
+	return plan.to:Lerp(plan.rest, 1 - (1 - k) ^ 2), FlightPath.Face(plan)
 end
 
 -- Время показа полёта у клиента: начинается с 0, когда весть о выстреле пришла (она опаздывает на задержку сети), и
@@ -199,15 +210,20 @@ function FlightPath.CatchUp(t: number, target: number, dt: number): number
 	return math.min(target, t + dt * (1 + math.min(gap * 3, 1)))
 end
 
--- Корень в момент t с вылета (рамка): до удара — руками вперёд (голова по ходу, лицом вниз), на откате — стоя по
--- ходу. Сервер ставит её корню летящего, клиенты — у себя каждый кадр (плавно, без рывков сети).
+-- Корень в момент t с вылета (рамка): в полёте — руками вперёд (голова по ходу, лицом вниз; вниз — не круче
+-- Land.Down), к удару поворачивается в стойку, на откате стоит — лицом от дула к месту покоя, в какую бы сторону ни
+-- катило (D128). Сервер ставит её корню летящего, клиенты — у себя каждый кадр (плавно, без рывков сети).
 function FlightPath.PoseAt(plan: Plan, t: number): CFrame
 	local at, way = FlightPath.PlanAt(plan, t)
-	if t < plan.flight then
-		return CFrame.lookAt(at, at + way) * CFrame.Angles(-math.pi / 2, 0, 0)
+	local face = FlightPath.Face(plan)
+	local k = FlightPath.Upright(plan, t)
+	if k >= 1 then
+		return CFrame.lookAt(at, at + face)
 	end
 	local flat = Vector3.new(way.X, 0, way.Z)
-	return CFrame.lookAt(at, at + (if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)))
+	local slope = math.max(math.atan2(way.Y, flat.Magnitude), -math.rad(Land.Down))
+	local course = if flat.Magnitude > 1e-3 then flat.Unit:Lerp(face, k) else face
+	return CFrame.lookAt(at, at + course) * CFrame.Angles((slope - math.pi / 2) * (1 - k), 0, 0)
 end
 
 return FlightPath

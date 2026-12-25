@@ -106,6 +106,7 @@ local DefenseService = require(Server.Services.DefenseService)
 local VaultService = require(Server.Services.VaultService)
 local CharacterGroups = require(Server.Util.CharacterGroups)
 local PartBuilder = require(Server.Util.PartBuilder)
+local Standing = require(Server.Util.Standing)
 local Throw = require(ReplicatedStorage.Shared.Config.Throw)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local MonsterSize = require(ReplicatedStorage.Shared.MonsterSize)
@@ -6079,6 +6080,7 @@ test(
 -- началом (phase 0.5 — бегунок вверху шкалы: идеально; 0 — внизу). Сила ровно на пороге зоны n (POWER[n]) и идеальное
 -- нажатие — бросок в зону n.
 local function onPad(player: any, x: number?)
+	ThrowService.Shown(player) -- прошлый бросок показа не ждёт (D128): иначе посадка отказана
 	if ThrowService.InCannon(player) then
 		return
 	end
@@ -9011,6 +9013,160 @@ test(
 )
 
 test(
+	"D128 время показа держит сервер: ранний «Shown» ждёт, до того — ни посадки, ни продажи, ни броска из рук; стоявшего на полосе пушка берёт сама",
+	function(A, _B)
+		local CaptureScene = require(ReplicatedStorage.Shared.CaptureScene)
+		local Show = Throw.Show
+		ensureDay()
+		AnnounceService.Publish = function() end
+		local ok, err = pcall(function()
+			DataService.GetData(A).strength = 0
+			local clock = function(): number
+				return workspace:GetServerTimeNow()
+			end
+			-- длина показа — по ступени особи; с боссом — и его акт
+			for _, case in { { 0.1, 0.9 }, { 0.9999, 0.9 }, { 0.9999, 0 } } do
+				throwRolls(case[1], 0, case[2])
+				local result = throwOnce(A, "Boom", true)
+				local p = ThrowService.Handlers.Pending(A)
+				local show = CaptureScene.Duration(CaptureScene.Tier(result))
+				if result.boss then
+					show += CaptureScene.Duration(CaptureScene.BossTier)
+				end
+				local want = result.cannon.flight + Show.ShownShare * show
+				check(
+					p and p.ready and math.abs(p.ready - result.at - want) < 0.3,
+					("%s: ждать %.1f с, а не %.1f"):format(
+						result.rarity,
+						want,
+						if p and p.ready then p.ready - result.at else 0
+					)
+				)
+				ThrowService.Shown(A)
+				check(not ThrowService.Veiled(A), "ThrowService.Shown ждёт")
+				CarryService.LoseCarried(A, "тест")
+			end
+			throwRolls(0.1, 0, 0.9)
+			local uid = throwOnce(A, "Boom", true).uid
+			local p = ThrowService.Handlers.Pending(A)
+			A:SetAttribute("HomeAt", nil)
+			settle()
+			-- продать, бросить, сесть — нельзя
+			A:ClearSent()
+			ThrowService.Handlers.Action(A, "Sell", uid)
+			check(
+				ItemRegistry.GetCarriedBy(A) == uid and A:WasNotified("Finish catching first"),
+				"продан посреди показа"
+			)
+			A:ClearSent()
+			CarryService.Handlers.Drop(A)
+			check(
+				ItemRegistry.GetCarriedBy(A) == uid and A:WasNotified("Finish catching first"),
+				"брошен посреди показа"
+			)
+			CarryService.LoseCarried(A, "тест") -- как при сбросе персонажа: руки пусты, показ идёт
+			local edge = MapLayout.ThrowEdge
+			A:MoveTo(Vector3.new(0, MapLayout.Heights.Ground + 3, (edge.z0 + edge.z1) / 2))
+			A:ClearSent()
+			ThrowService.Handlers.Watch(A)
+			check(
+				not ThrowService.InCannon(A) and A:WasNotified("Finish catching first"),
+				"сел посреди показа"
+			)
+			-- «Shown» раньше срока — ждёт, второй такой же ничего не меняет
+			p.ready = clock() + 0.5
+			ThrowService.Handlers.Action(A, "Shown")
+			ThrowService.Handlers.Action(A, "Shown")
+			check(ThrowService.Veiled(A), "ранний «Shown» кончил показ")
+			ThrowService.Handlers.Watch(A)
+			check(not ThrowService.InCannon(A), "сел раньше срока")
+			local deadline = os.clock() + 3
+			while ThrowService.Veiled(A) and os.clock() < deadline do
+				task.wait(0.05)
+			end
+			check(not ThrowService.Veiled(A) and clock() >= p.ready, "показ не кончился в срок")
+			-- стоял на полосе и получил отказ: теперь пушка берёт без нового захода
+			ThrowService.Handlers.Watch(A)
+			check(
+				ThrowService.InCannon(A),
+				"после показа пушка не взяла стоящего на полосе"
+			)
+			-- отложенный «Shown» прошлого броска новый показ не трогает
+			throwRolls(0.1, 0, 0.9)
+			throwOnce(A, "Boom", true)
+			p = ThrowService.Handlers.Pending(A)
+			p.ready = clock() + 0.3
+			ThrowService.Handlers.Action(A, "Shown")
+			ThrowService.Shown(A)
+			CarryService.LoseCarried(A, "тест")
+			throwRolls(0.1, 0, 0.9)
+			throwOnce(A, "Boom", true)
+			task.wait(0.5)
+			check(ThrowService.Veiled(A), "«Shown» прошлого броска кончил новый показ")
+			-- срок вышел: «Shown» сразу
+			ThrowService.Handlers.Pending(A).ready = clock() - 0.1
+			ThrowService.Handlers.Action(A, "Shown")
+			check(not ThrowService.Veiled(A), "после срока «Shown» ждёт")
+			ThrowService.SellCarried(A)
+		end)
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D128 игрока ставят на ноги: у R6 ноги считаются, ноша и другие нетвёрдые детали — не земля, вращение гаснет",
+	function(A, _B)
+		ensureDay()
+		local root = A.Character.PrimaryPart
+		local r6, r15 = Instance.new("Humanoid"), Instance.new("Humanoid")
+		r6.RigType, r15.RigType = Enum.HumanoidRigType.R6, Enum.HumanoidRigType.R15
+		r6.HipHeight, r15.HipHeight = 0, 2
+		check(Standing.Height(root, r6) == 2 + root.Size.Y / 2, "R6: ноги не посчитаны")
+		check(Standing.Height(root, r15) == 2 + root.Size.Y / 2, "R15: рост не тот")
+		r6:Destroy()
+		r15:Destroy()
+		local cover = Instance.new("Part")
+		cover.Name = "Ноша"
+		local ok, err = pcall(function()
+			DataService.GetData(A).strength = 0
+			throwRolls(0.1, 0, 0.9)
+			throwOnce(A, "Boom", true)
+			root.AssemblyAngularVelocity = Vector3.new(9, 0, 9)
+			A:SetAttribute("HomeAt", nil)
+			ThrowService.Shown(A)
+			local clear = A:GetAttribute("HomeAt")
+			check(typeof(clear) == "Vector3", "не перенесло к музею")
+			check(root.AssemblyAngularVelocity.Magnitude < 0.01, "вращение осталось")
+			check(root.CFrame.UpVector.Y > 0.99, "стоит не ровно")
+			ThrowService.SellCarried(A)
+			-- над тем же местом висит чужая ноша — земля та же
+			cover.Anchored, cover.CanCollide = true, false
+			cover.Size = Vector3.new(8, 1, 8)
+			cover.Position = clear + Vector3.new(0, 4, 0)
+			cover.Parent = workspace
+			throwRolls(0.1, 0, 0.9)
+			throwOnce(A, "Boom", true)
+			A:SetAttribute("HomeAt", nil)
+			ThrowService.Shown(A)
+			local covered = A:GetAttribute("HomeAt")
+			check(
+				typeof(covered) == "Vector3" and (covered - clear).Magnitude < 0.05,
+				"поставило на ношу: " .. tostring(covered)
+			)
+			ThrowService.SellCarried(A)
+		end)
+		cover:Destroy()
+		throwCleanup()
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
 	"D101 перенос к музею: показ кончился в полёте — после приземления; не от места приземления, в капкане и в нокауте — нет",
 	function(A, _B)
 		ensureDay()
@@ -9027,7 +9183,7 @@ test(
 				A:SetAttribute("HomeAt", nil)
 				return ThrowService.Handlers.Flight(A)
 			end
-			-- пропуск показа касанием: «Shown» пришёл, пока игрок летит, — перенос сразу после приземления
+			-- показ кончился, пока игрок летит, — перенос сразу после приземления
 			shoot()
 			ThrowService.Shown(A)
 			check(
@@ -9253,7 +9409,7 @@ test(
 				away()
 			end
 			local function arrived(why: string)
-				local foot = root.Position.Y - humanoid.HipHeight - root.Size.Y / 2
+				local foot = root.Position.Y - Standing.Height(root, humanoid)
 				check(
 					math.abs(root.Position.X - wantX) < 0.01
 						and math.abs(root.Position.Z - 20.6) < 0.01
@@ -9403,7 +9559,7 @@ test(
 				nextTime()
 				check(ThrowService.ToCannon(A), why .. ": не перенесло")
 				local at = root.Position
-				local foot = at.Y - humanoid.HipHeight - root.Size.Y / 2
+				local foot = at.Y - Standing.Height(root, humanoid)
 				check(math.abs(at.X - wantX) > 0.01, why .. ": поставило на занятое место")
 				check(
 					math.abs(at.X) <= 32
@@ -9777,7 +9933,7 @@ test(
 				carried.part:GetAttribute("Veiled") == true,
 				"клиент не узнает о завесе — видны веки"
 			)
-			ThrowService.Handlers.Action(A, "Shown")
+			ThrowService.Shown(A)
 			check(not ThrowService.Veiled(A), "завеса не снята по концу показа")
 			check(
 				carried.part:GetAttribute("Veiled") == nil,
@@ -12876,6 +13032,7 @@ local ZONE_MONSTERS = {
 	"Z5LollipopPanther",
 	"Z8FrosthornRhino",
 	"Z8FrostplumePenguin",
+	"Z8FrostmaneBison",
 	"Z2SolarScarab",
 	"Z7CloudStag",
 	"Z8CloudWhale",
@@ -12883,8 +13040,8 @@ local ZONE_MONSTERS = {
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
 }
--- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Ждут пантера и пингвин (2026-12-23).
-local WAITING: { [string]: boolean } = { Z5LollipopPanther = true, Z8FrostplumePenguin = true }
+-- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Ждут пантера, пингвин и бизон (2026-12-25).
+local WAITING: { [string]: boolean } = { Z5LollipopPanther = true, Z8FrostplumePenguin = true, Z8FrostmaneBison = true }
 
 -- Запись реестра сейчас: Get отдаёт снимок, после каждого действия его нужно взять заново.
 local function now(uid: string): any
@@ -14895,10 +15052,10 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 24 вида зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
+	"D113 виды в игре: в каталоге только 25 видов зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря, в зоне 8 — носорога; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
-		check(#ZONE_MONSTERS == 24, "видов " .. #ZONE_MONSTERS)
+		check(#ZONE_MONSTERS == 25, "видов " .. #ZONE_MONSTERS)
 		for id in Items do
 			check(table.find(ZONE_MONSTERS, id), "в каталоге лишний предмет: " .. id)
 		end

@@ -8,7 +8,6 @@
 --   Order(tier)         — те же метки по порядку;
 --   Duration(tier)      — длина сцены в настоящем времени (с остановкой кадра и замедлением);
 --   Locomotion(rig)     — как монстр бежит: "legs" | "wheels" | "float" | "glide" (по ролям частей CreatureRigs);
---   SkipAllowed(tier, t) — можно ли пропустить касанием через t секунд;
 --   Rock(after, count, pause, rock) — качания закрытого Ловибума после хлопка и время щелчка;
 --   Squash(u)           — сплющивание Ловибума через u секунд после щелчка: (вширь, ввысь);
 --   GestureOf(itemId)   — жест такта перед раскрытием: вид жеста существа (Kind его CaptureVfx.Gag) или "Hop" —
@@ -248,12 +247,6 @@ function CaptureScene.Squash(u: number): (number, number)
 		k = if v < 0.5 then 1 + (-q.Overshoot - 1) * smooth(v / 0.5) else -q.Overshoot * (1 - smooth((v - 0.5) / 0.5))
 	end
 	return 1 + (q.Wide - 1) * k, 1 + (q.Flat - 1) * k
-end
-
--- Пропуск касанием (ответ 3 владельца): обычная и редкая — сразу, эпичная и босс — не раньше SkipAfter секунд.
-function CaptureScene.SkipAllowed(tier: string, t: number): boolean
-	local s = Scene.Tiers[tier] or Scene.Tiers.Common
-	return type(t) == "number" and t == t and t >= s.SkipAfter
 end
 
 -- Жест такта перед раскрытием (D79; D82 п. 8, владелец 2026-12-04): жест — у каждого существа, у которого он придуман в

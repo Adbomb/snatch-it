@@ -559,6 +559,7 @@ function DevTools.Init()
 				local character = target and target.Character
 				local Cannon = require(ServerScriptService.Server.World.Models.Cannon)
 				local FlightPath = require(ReplicatedStorage.Shared.FlightPath)
+				local Standing = require(ServerScriptService.Server.Util.Standing)
 				local Throw = GameConfig.Throw
 				local taken = {}
 				for _, m in game:GetService("CollectionService"):GetTagged(Cannon.Tag) do
@@ -606,7 +607,7 @@ function DevTools.Init()
 					return "нет зоны 1"
 				end
 				local impact = FlightPath.Impact(rest, landing :: any, 0)
-				local stand = humanoid.HipHeight + root.Size.Y / 2
+				local stand = Standing.Height(root, humanoid)
 				local plan = FlightPath.Plan(from, impact, rest, stand, 1, 1)
 				local at = workspace:GetServerTimeNow()
 				local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -649,8 +650,8 @@ function DevTools.Init()
 			elseif command == "ThrowWalk" or command == "ThrowPress" or command == "ToCannon" then
 				-- 2026-12-01 (только Studio; владелец: Studio в фоне, без имитации клавиш и мыши):
 				-- «ThrowWalk <userId>» — игрок уходит на поле и через 1.5 с встаёт на середину полосы броска (шкала
-				-- открывается, как при входе ногами); «ThrowPress <userId>» — касание: на шкале — бросок, во время
-				-- показа — пропуск; атрибут игрока DevThrowPress, его ловит ThrowController (только в Studio);
+				-- открывается, как при входе ногами); «ThrowPress <userId>» — касание: на шкале — бросок, в полёте и во
+				-- время показа — ничего; атрибут игрока DevThrowPress, его ловит ThrowController (только в Studio);
 				-- «ToCannon <userId>» — нажатие кнопки «To Cannon» (D116), атрибут DevToCannon
 				if not RunService:IsStudio() then
 					return "только в Studio"

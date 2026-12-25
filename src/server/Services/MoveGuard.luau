@@ -231,6 +231,7 @@ function MoveGuard.Teleport(player: any, cframe: CFrame)
 	local before = root.Position
 	root.CFrame = cframe
 	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero -- иначе закрученный полётом или ударом упадёт на новом месте (D128)
 	transferred[player] = (transferred[player] or 0) + flat(cframe.Position - before)
 	local arrived = fresh(root, humanoid)
 	arrived.graceUntil = os.clock() + cfg.TransferGrace

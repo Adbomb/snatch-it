@@ -15,7 +15,9 @@
 -- у него не меньше.
 -- Выстрел: игрок летит сам — сервер ведёт его корень по Shared/FlightPath (те же время, дуга, откат и отскок, что у
 -- Ловибума) от дула до места покоя, MoveGuard.Guide на время полёта; после — перенос в место покоя. Конец показа
--- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Туда же, пока
+-- (ThrowAction «Shown» или Show.RevealAfter) — перенос к воротам своего музея с монстром в руках (D101 шаг 11). Время показа
+-- держит сервер (D128): «Shown» раньше Show.ShownShare длины показа ждёт до неё, до тех пор ни сесть в пушку, ни продать,
+-- ни бросить ношу. Туда же, пока
 -- трасса открыта, — и того, кто сам оказался в каньоне: пешком оттуда не выйти (rescue, D125 п. 1). Отмена заряда
 -- (прыжок — ThrowAction «Cancel», истекло время, ночь) — выход рядом с пушкой без потерь; сесть снова — сойти с
 -- полосы и зайти; выход из игры и
@@ -28,8 +30,8 @@
 -- Show.RevealAfter секунд; запись профиля — сразу.
 -- Порядок: все проверки → запись профиля (Ловибум, рекорд, монеты, босс) → реестр; отказ реестра откатывает запись,
 -- между ними нет yield.
--- Ещё: продажа монстра из рук (ThrowAction «Sell» с uid ноши: кнопка и лавка SELL — SellShopService), фильтр авто-продажи,
--- выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
+-- Ещё: продажа монстра из рук (ThrowAction «Sell» с uid ноши: кнопка и лавка SELL — SellShopService), фильтр авто-продажи
+-- (SetAutoSell; кнопки нет — действия у клиента тоже нет), выбор босса для крыши; кнопка «To Cannon» (D116 п. 3) — перенос
 -- за полосу броска на место своего участка: ThrowAction «ToCannon» без аргументов, правила отказа — Shared/ToCannonRules,
 -- пауза между переносами — Throw.ToCannon.Pause; место занято (другой игрок рядом, твёрдая деталь, брошенный
 -- монстр — и не твёрдый тоже) — ближайшее свободное вбок, не на полосу. Атрибуты игрока для клиента: CannonAt (точка
@@ -47,14 +49,15 @@
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
 -- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
--- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, GameTime, NumberFormat, Config/Catch, Config/Throw, Config/Items,
--- Config/Rarities, World/MapLayout, Util/ItemFactory, Notify, Validate, RateLimiter, Log.
+-- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, CaptureScene (длина показа), GameTime, NumberFormat, Config/Catch, Config/Throw, Config/Items,
+-- Config/Rarities, World/MapLayout, Util/ItemFactory, Standing, Notify, Validate, RateLimiter, Log.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage.Shared
+local CaptureScene = require(Shared.CaptureScene)
 local CatchRules = require(Shared.CatchRules)
 local FlightPath = require(Shared.FlightPath)
 local GameConfig = require(Shared.Config.GameConfig)
@@ -87,6 +90,7 @@ local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local RateLimiter = require(Server.Util.RateLimiter)
+local Standing = require(Server.Util.Standing)
 local Validate = require(Server.Util.Validate)
 local MapLayout = require(Server.World.MapLayout)
 local Cannon = require(Server.World.Models.Cannon)
@@ -129,10 +133,19 @@ local onStrip: { [any]: true } = {}
 local tokens = 0
 local itemsFolder: Folder? = nil
 -- Ждут конца показа: скрытая капсула (что было видно до завесы) и объявления.
--- rest — где корень встал после полёта (перенос к музею — только оттуда, D101 шаг 13).
-type Pending = { part: BasePart?, saved: { [Instance]: any }, announce: () -> (), token: number, rest: Vector3? }
+-- rest — где корень встал после полёта (перенос к музею — только оттуда, D101 шаг 13); ready — раньше этого времени
+-- сервера показ не кончается (D128; полёта не было — nil), waiting — «Shown» пришёл раньше и ждёт ready.
+type Pending = {
+	part: BasePart?,
+	saved: { [Instance]: any },
+	announce: () -> (),
+	token: number,
+	rest: Vector3?,
+	ready: number?,
+	waiting: boolean?,
+}
 local pending: { [any]: Pending } = {}
--- Показ кончился, пока игрок ещё летел (пропуск касанием): перенос к музею — сразу после приземления, из точки rest.
+-- Показ кончился, пока игрок ещё летел (ThrowService.Shown): перенос к музею — сразу после приземления, из точки rest.
 local homeLater: { [any]: Vector3 } = {}
 -- «To Cannon»: когда игроку снова можно (часы паузы — Clock или время сервера).
 local cannonReady: { [any]: number } = {}
@@ -211,11 +224,6 @@ local function showCharge(model: Model?, session: Session?)
 	model:SetAttribute("ChargePhase", if session then session.phase else nil)
 end
 
--- Высота корня стоящего персонажа над полом.
-local function standHeight(root: BasePart, humanoid: Humanoid): number
-	return humanoid.HipHeight + root.Size.Y / 2
-end
-
 -- Снять игрока с пушки или из полёта: шкала закрывается (Ловибум цел, если выстрела не было), корень — как был до
 -- посадки, капкан и ведение сервером — прочь. exit — поставить рядом со своей пушкой (отмена заряда); без него —
 -- выход из игры и гибель. Один путь для отмены и для выхода посреди полёта (решение владельца 2026-12-11).
@@ -241,7 +249,7 @@ local function release(player: any, exit: boolean)
 	local model = seat and seat.model
 	local root, humanoid = Validate.GetLiveRoot(player)
 	if exit and model and root and humanoid and root == held.root then
-		local spot = Cannon.ExitPoint(model.WorldPivot) + Vector3.new(0, standHeight(root, humanoid), 0)
+		local spot = Cannon.ExitPoint(model.WorldPivot) + Vector3.new(0, Standing.Height(root, humanoid), 0)
 		MoveGuard.Teleport(player, CFrame.new(spot)) -- лицом к пушке (−z), за полосой
 	end
 	if held.root.Parent then
@@ -257,6 +265,13 @@ local function release(player: any, exit: boolean)
 	end
 end
 
+-- Показ броска ещё идёт (D128): до ready нельзя ни сесть в пушку, ни продать, ни бросить ношу — иначе быстрее всего
+-- было бы сбросить персонажа в полёте.
+local function showing(player: any): boolean
+	local p = pending[player]
+	return p ~= nil and p.ready ~= nil and now() < p.ready
+end
+
 -- Отказ посадки (сообщение) или nil.
 local function boardRefusal(player: any): string?
 	if not DataService.GetData(player) then
@@ -264,6 +279,9 @@ local function boardRefusal(player: any): string?
 	end
 	if flights[player] then
 		return "You're still in flight"
+	end
+	if showing(player) then
+		return "Finish catching first"
 	end
 	if GameTime.TrackClosed(TimeService.Current().phase) then
 		return "The launch track is closed on Raid Night"
@@ -377,7 +395,7 @@ local function launch(player: any, zone: number, depth: number, landing: { [stri
 		)
 	end
 	local impact = FlightPath.Impact(rest :: Vector3, landing :: any, 0)
-	local stand = standHeight(root, humanoid)
+	local stand = Standing.Height(root, humanoid)
 	local plan = FlightPath.Plan(from, impact, rest :: Vector3, stand, landing.arc, landing.bounce)
 	seats[player] = nil
 	showCharge(model, nil)
@@ -416,10 +434,9 @@ local function land(player: any)
 	local root = flight.root
 	if root.Parent then
 		local plan = flight.plan
-		local face = Vector3.new(plan.rest.X - plan.from.X, 0, plan.rest.Z - plan.from.Z)
-		local dir = if face.Magnitude > 1e-3 then face.Unit else Vector3.new(0, 0, -1)
-		MoveGuard.Teleport(player, CFrame.lookAt(plan.rest, plan.rest + dir))
+		MoveGuard.Teleport(player, FlightPath.PoseAt(plan, plan.total))
 		root.Anchored = flight.anchored
+		Standing.Report(player, "Land")
 	end
 	local rest = homeLater[player]
 	if rest then
@@ -566,16 +583,14 @@ function sendHome(player: any, rest: Vector3?)
 	local origin = plot.floorOrigin
 	local home = Throw.Cannon.Home
 	local above = origin * Vector3.new(home.X, home.Y + 12, home.Z)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { root.Parent :: Instance }
-	local hit = workspace:Raycast(above, Vector3.new(0, -40, 0), params)
+	local hit = Standing.Ground(above, 40, root.Parent)
 	local ground = if hit then hit.Position else origin * Vector3.new(home.X, home.Y - Throw.Cannon.HomeFloor, home.Z)
-	local spot = ground + Vector3.new(0, standHeight(root, humanoid), 0)
+	local spot = ground + Vector3.new(0, Standing.Height(root, humanoid), 0)
 	local inward = origin:VectorToWorldSpace(Vector3.new(0, 0, 1))
 	local face = Vector3.new(inward.X, 0, inward.Z)
 	MoveGuard.Teleport(player, CFrame.lookAt(spot, spot + (if face.Magnitude > 1e-3 then face.Unit else Vector3.zAxis)))
 	player:SetAttribute("HomeAt", spot) -- клиент держит затемнение, пока не окажется здесь
+	Standing.Report(player, "Home")
 end
 
 -- Свободно ли место x за полосой броска (z — Throw.ToCannon.Z) для игрока: ближе Apart по земле нет другого живого
@@ -675,7 +690,7 @@ function ThrowService.ToCannon(player: any): boolean
 	local plot = PlotService.GetPlotOf(player)
 	local base = ToCannonRules.SpotX(plot and plot.index, MapLayout.Cannons.count, MapLayout.Cannons.gap)
 	local x = ToCannonRules.FreeX(base, cfg.SideStep, cfg.SideMax, spotFree(player, root, t)) -- до переноса yield нет
-	local spot = Vector3.new(x, MapLayout.Heights.Ground + standHeight(root, humanoid), cfg.Z)
+	local spot = Vector3.new(x, MapLayout.Heights.Ground + Standing.Height(root, humanoid), cfg.Z)
 	cannonReady[player] = t + cfg.Pause
 	MoveGuard.Teleport(player, CFrame.lookAt(spot, spot - Vector3.zAxis))
 	player:SetAttribute("CannonReadyAt", now() + cfg.Pause)
@@ -691,6 +706,9 @@ local function reveal(player: any, home: boolean?)
 		return
 	end
 	pending[player] = nil
+	if not seats[player] then
+		onStrip[player] = nil -- стоял на полосе, пока шёл показ, и получил отказ: теперь пушка его возьмёт
+	end
 	if home and p.rest then
 		if flights[player] then
 			homeLater[player] = p.rest -- ещё летит: перенос — сразу после приземления (land)
@@ -713,6 +731,24 @@ local function reveal(player: any, home: boolean?)
 		p.part:SetAttribute("Veiled", nil) -- после деталей: у клиента веки оживают не раньше, чем видно тело
 	end
 	p.announce()
+end
+
+-- «Shown» от клиента: показ у него кончился. Раньше ready — ждём до него, один раз (D128: время показа держит сервер).
+local function shown(player: any)
+	local p = pending[player]
+	if not p or p.waiting then
+		return
+	end
+	if not showing(player) then
+		reveal(player, true)
+		return
+	end
+	p.waiting = true
+	task.delay((p.ready :: number) - now(), function()
+		if pending[player] == p then
+			reveal(player, true)
+		end
+	end)
 end
 
 -- Полёт виден всем (ник над Ловибумом): каждому игроку сервера и бросавшему (тестового игрока нет в Players).
@@ -956,8 +992,14 @@ local function resolve(session: Session, position: number)
 	)
 	local path = launch(player, zone, depth, landing) -- игрок из ствола — в полёт (D101)
 	local flight = flights[player]
-	if path and flight and pending[player] then
-		pending[player].rest = flight.plan.rest
+	local p = pending[player]
+	if path and flight and p then
+		p.rest = flight.plan.rest
+		local show = CaptureScene.Duration(CaptureScene.Tier({ rarity = rarity }))
+		if boss then
+			show += CaptureScene.Duration(CaptureScene.BossTier)
+		end
+		p.ready = flight.at + flight.plan.flight + Throw.Show.ShownShare * show
 	end
 	local at = now()
 	local quality = ThrowRules.Quality(position) -- звук выстрела и надпись PERFECT
@@ -1153,15 +1195,15 @@ local function onAction(player: any, action: any, a: any)
 	elseif action == "Cancel" then
 		ThrowService.Cancel(player)
 	elseif action == "Sell" then
-		if type(a) == "string" then -- без uid — не наш клиент
+		if showing(player) then
+			Notify.Send(player, "Finish catching first", "Stop")
+		elseif type(a) == "string" then -- без uid — не наш клиент
 			ThrowService.SellCarried(player, a)
 		end
-	elseif action == "AutoSell" then
-		ThrowService.SetAutoSell(player, a)
 	elseif action == "Roof" then
 		ThrowService.SetRoof(player, a)
 	elseif action == "Shown" then
-		reveal(player, true) -- показ кончился: капсула видна, объявления уходят, игрок — к своему музею
+		shown(player) -- показ кончился: капсула видна, объявления уходят, игрок — к своему музею
 	elseif action == "ToCannon" then
 		ThrowService.ToCannon(player) -- D116: аргументы клиента не читаются
 	else
@@ -1186,7 +1228,7 @@ function ThrowService.OnPlayerRemoving(player: any)
 	reveal(player) -- вышел во время показа: объявления всё равно уходят
 end
 
--- Показ кончился (тесты; клиент шлёт ThrowAction «Shown»).
+-- Показ кончился сразу, не дожидаясь ready (тесты и DevTools; клиент шлёт ThrowAction «Shown»).
 function ThrowService.Shown(player: any)
 	reveal(player, true)
 end
@@ -1210,6 +1252,7 @@ function ThrowService.Init()
 	game:GetService("RunService").Heartbeat:Connect(stepCannons)
 	Remotes.Get(Remotes.Names.ThrowAction).OnServerEvent:Connect(onAction)
 	Players.PlayerRemoving:Connect(ThrowService.OnPlayerRemoving)
+	CarryService.IsShowing = showing
 	NightService.IsThrowing = function(player: any): boolean
 		return flights[player] ~= nil or pending[player] ~= nil
 	end
@@ -1244,6 +1287,11 @@ ThrowService.Handlers = {
 		return flights[player]
 	end,
 	Land = land,
+	Pending = function(
+		player: any
+	): Pending? -- показ: где ждём и до какого времени (ready)
+		return pending[player]
+	end,
 	Step = stepCannons,
 	Watch = watchStrip, -- D102: заход на полосу (тесты — подставные игроки не в Players)
 	Rescue = rescue, -- D125: застрял в каньоне

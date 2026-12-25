@@ -2,10 +2,22 @@
 -- прямые — «как супергерой». Корень ставит сервер (лёжа головой к дулу, в полёте — головой по ходу, лицом вниз);
 -- здесь только суставы (Transform у Motor6D или AnimationConstraint) каждый шаг физики поверх обычной анимации, с
 -- плавным входом. Работает и у своего персонажа, и у чужих (поза не передаётся по сети — каждый клиент ставит сам).
--- R15 — полная поза, R6 — руки и голова. Вторая поза — «Hold» (D101 шаг 10): после приземления игрок стоит и держит
--- Ловибум перед грудью двумя руками — к нему бежит монстр, в нём раскрытие и втягивание. Ни от чего не зависит.
+-- R15 — полная поза, R6 — руки и голова.
+-- Приземление (D101 шаг 10, D128) — та же поза, а не вторая: за последние Land.Turn с полёта, той же долей, что и
+-- корень (FlightPath.Upright), руки опускаются — игрок стоит и держит Ловибум перед грудью двумя руками: к нему бежит
+-- монстр, в нём раскрытие и втягивание. На ударе — лёгкий присед (R15): колени согнуты, таз ниже ровно на столько же,
+-- стопы на полу. Время полёта поза узнаёт от того, кто ведёт корень (Time), и дальше идёт сама. Ноги до конца отката
+-- держит поза, потом — обычная анимация.
+-- Зависит от Shared/FlightPath, Config/GameConfig (Throw.Cannon.Show.Land).
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local FlightPath = require(Shared:WaitForChild("FlightPath"))
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+
+local Land = GameConfig.Throw.Cannon.Show.Land
 
 local FlightPose = {}
 
@@ -32,7 +44,7 @@ local R6: Pose = {
 	Neck = Vector3.new(30, 0, 0),
 }
 
--- Стоя с Ловибумом перед грудью (Hold): руки вперёд и вниз, чуть согнуты, кисти по бокам шара — шар на уровне груди
+-- Стоя с Ловибумом перед грудью: руки вперёд и вниз, чуть согнуты, кисти по бокам шара — шар на уровне груди
 -- и живота, лицо открыто (на руках выше плеч Ловибум размера показа закрывал голову).
 local HOLD_R15: Pose = {
 	RightShoulder = Vector3.new(48, 0, 12),
@@ -45,58 +57,135 @@ local HOLD_R6: Pose = {
 	["Left Shoulder"] = Vector3.new(0, 0, -55),
 }
 
+-- Ноги приседа (R15): сустав → знак угла бедра (Thigh) и угла голени к нему. Бедро вперёд, колено назад, стопа
+-- возвращается в горизонт.
+local LEGS: { [string]: "Hip" | "Knee" | "Ankle" } = {
+	RightHip = "Hip",
+	LeftHip = "Hip",
+	RightKnee = "Knee",
+	LeftKnee = "Knee",
+	RightAnkle = "Ankle",
+	LeftAnkle = "Ankle",
+}
+local PELVIS = "Root" -- сустав таза R15: на приседе опускается
+
 local FADE = 0.18 -- секунды входа позы
 
 export type Handle = {
 	Hold: (self: Handle) -> CFrame?,
+	Time: (self: Handle, plan: FlightPath.Plan, t: number) -> (),
 	Stop: (self: Handle) -> (),
 }
 
--- Начать позу: kind «Fly» (по умолчанию — ствол и полёт) или «Hold» (стоя с Ловибумом). nil — у персонажа нет
--- суставов.
-function FlightPose.Start(character: Model, kind: string?): Handle?
+local function angles(v: Vector3): CFrame
+	return CFrame.Angles(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
+end
+
+-- Длина кости ноги между точками крепления a и b детали (R15) или nil.
+local function bone(character: Model, part: string, a: string, b: string): number?
+	local p = character:FindFirstChild(part)
+	local from, to = p and p:FindFirstChild(a), p and p:FindFirstChild(b)
+	if from and to and from:IsA("Attachment") and to:IsA("Attachment") then
+		return (from.Position - to.Position).Magnitude
+	end
+	return nil
+end
+
+-- Начать позу (ствол, полёт и стойка с Ловибумом после него). nil — у персонажа нет суставов.
+function FlightPose.Start(character: Model): Handle?
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root or not root:IsA("BasePart") then
 		return nil
 	end
 	local r15 = humanoid.RigType == Enum.HumanoidRigType.R15
-	local hold = kind == "Hold"
-	local pose = if hold then (if r15 then HOLD_R15 else HOLD_R6) elseif r15 then R15 else R6
+	local fly = if r15 then R15 else R6
+	local hold = if r15 then HOLD_R15 else HOLD_R6
 	local motors: { [string]: any } = {}
 	for _, d in character:GetDescendants() do
-		if (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) and pose[d.Name] then
-			motors[d.Name] = d
+		if d:IsA("Motor6D") or d:IsA("AnimationConstraint") then
+			if fly[d.Name] or hold[d.Name] or (r15 and (LEGS[d.Name] or d.Name == PELVIS)) then
+				motors[d.Name] = d
+			end
 		end
 	end
 	local right = character:FindFirstChild(if r15 then "RightHand" else "Right Arm")
 	local left = character:FindFirstChild(if r15 then "LeftHand" else "Left Arm")
+	-- бедро и голень: длины нужны, чтобы на приседе стопы остались на месте
+	local thigh = bone(character, "LeftUpperLeg", "LeftHipRigAttachment", "LeftKneeRigAttachment")
+	local shin = bone(character, "LeftLowerLeg", "LeftKneeRigAttachment", "LeftAnkleRigAttachment")
+
 	local started = os.clock()
+	local plan: FlightPath.Plan? = nil
+	local planT, planAt = 0, 0
+	local function time(): number
+		return planT + os.clock() - planAt
+	end
+	-- суставы, которые обычная анимация не ведёт, сами к покою не возвращаются: помним, от чего считали
+	local base: { [string]: CFrame } = {}
+	local wrote: { [string]: CFrame } = {}
 	local connection = RunService.Stepped:Connect(function()
 		local weight = math.clamp((os.clock() - started) / FADE, 0, 1)
+		local k, legs, a, b, drop = 0, 0, 0, 0, 0
+		local p = plan
+		if p then
+			local t = time()
+			k = FlightPath.Upright(p, t)
+			legs = 1 - math.clamp((t - p.total) / Land.Release, 0, 1)
+			if thigh and shin and thigh > 0 and shin > 0 then
+				local bend = math.sin(math.pi * math.clamp((t - p.flight) / Land.Crouch, 0, 1))
+				a = math.rad(Land.Thigh) * bend -- бедро вперёд
+				b = math.asin(math.clamp(thigh / shin * math.sin(a), -1, 1)) -- голень назад: стопа — под тазом
+				drop = thigh * (1 - math.cos(a)) + shin * (1 - math.cos(b))
+			end
+		end
 		for name, motor in motors do
-			local v = pose[name]
-			local target = CFrame.Angles(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
-			motor.Transform = motor.Transform:Lerp(target, weight)
+			local now = motor.Transform
+			local from = if now == wrote[name] then base[name] else now
+			base[name] = from
+			local to = from
+			if name == PELVIS then
+				to = CFrame.new(0, -drop, 0) * from
+			else
+				local flying = if fly[name] then from:Lerp(angles(fly[name]), weight) else from
+				local standing = from
+				local leg = r15 and LEGS[name]
+				if hold[name] then
+					standing = from:Lerp(angles(hold[name]), weight)
+				elseif leg then
+					local turn = if leg == "Hip" then a elseif leg == "Knee" then -(a + b) else b
+					standing = from:Lerp(CFrame.Angles(turn, 0, 0), legs)
+				end
+				to = flying:Lerp(standing, k)
+			end
+			motor.Transform = to
+			wrote[name] = motor.Transform
 		end
 	end)
 
 	local handle = {} :: any
-	-- Где Ловибум: в полёте — между ладонями, чуть дальше их по рукам (к макушке), «вверх» — от спины; стоя (Hold) —
-	-- между ладонями чуть впереди них, «вверх» — к небу.
+	-- Где Ловибум: в полёте — между ладонями, чуть дальше их по рукам (к макушке), «вверх» — от спины; стоя — между
+	-- ладонями чуть впереди них, «вверх» — к небу, повёрнут, как в сцене поимки. Переход — той же
+	-- долей, что у рук.
 	function handle:Hold(): CFrame?
 		if not (right and left and right:IsA("BasePart") and left:IsA("BasePart")) then
 			return nil
 		end
-		if hold then
-			local cf = (root :: BasePart).CFrame
-			local at = (right.Position + left.Position) / 2 + cf.LookVector * (if r15 then 0.45 else 0.9)
-			return CFrame.lookAt(at, at + cf.LookVector)
-		end
-		local up = (root :: BasePart).CFrame.UpVector -- вдоль корпуса к голове (по ходу полёта)
+		local cf = (root :: BasePart).CFrame
 		local mid = (right.Position + left.Position) / 2
+		local up = cf.UpVector -- вдоль корпуса к голове (по ходу полёта)
 		local reach = if r15 then 0.7 else 1.4
-		return CFrame.lookAt(mid + up * reach, mid + up * (reach + 1), -(root :: BasePart).CFrame.LookVector)
+		local flying = CFrame.lookAt(mid + up * reach, mid + up * (reach + 1), -cf.LookVector)
+		local k = if plan then FlightPath.Upright(plan, time()) else 0
+		if k <= 0 then
+			return flying
+		end
+		local at = mid + cf.LookVector * (if r15 then 0.45 else 0.9)
+		return flying:Lerp(CFrame.lookAt(at, at + cf.LookVector, up), k) * CFrame.Angles(0, math.pi * k, 0)
+	end
+	-- Время показа полёта (каждый кадр, пока корень ведёт план); дальше поза считает его сама.
+	function handle:Time(current: FlightPath.Plan, t: number)
+		plan, planT, planAt = current, t, os.clock()
 	end
 	function handle:Stop()
 		connection:Disconnect()

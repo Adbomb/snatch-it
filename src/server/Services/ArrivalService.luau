@@ -2,7 +2,7 @@
 -- ковре за воротами, лицом внутрь. Персонаж всегда появляется на спавне (Main), сюда его переносит сервер, как только
 -- прочитан профиль: в это время ещё стоит экран загрузки — он ждёт атрибута Arrived. Камеру за спину ставит клиент
 -- (атрибут ArriveAt, Controllers/ArrivalController). Возрождение после смерти — на спавне, без изменений.
--- Зависит от Config/MuseumSet (Home.Inside), MoveGuard, PlotService, Util/Validate, Util/Log.
+-- Зависит от Config/MuseumSet (Home.Inside), MoveGuard, PlotService, Util/Standing, Util/Validate, Util/Log.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,17 +14,16 @@ local Server = ServerScriptService.Server
 local MoveGuard = require(Server.Services.MoveGuard)
 local PlotService = require(Server.Services.PlotService)
 local Log = require(Server.Util.Log)
+local Standing = require(Server.Util.Standing)
 local Validate = require(Server.Util.Validate)
 
 local ArrivalService = {}
 
-local R6_LEGS = 2 -- стадов: длина ног персонажа R6
 local TICK = 0.1 -- секунд между проверками, появился ли персонаж
 
 -- Место в музее игрока: ноги — на полу первого этажа.
 function ArrivalService.Spot(plot: PlotService.Plot, root: BasePart, humanoid: Humanoid): CFrame
-	local legs = if humanoid.RigType == Enum.HumanoidRigType.R6 then R6_LEGS else 0 -- у R6 HipHeight их не считает
-	local at = MuseumSet.Home.Inside + Vector3.new(0, legs + humanoid.HipHeight + root.Size.Y / 2, 0)
+	local at = MuseumSet.Home.Inside + Vector3.new(0, Standing.Height(root, humanoid), 0)
 	return plot.floorOrigin * CFrame.lookAt(at, at + Vector3.zAxis)
 end
 

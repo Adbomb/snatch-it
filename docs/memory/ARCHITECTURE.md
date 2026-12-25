@@ -206,7 +206,7 @@
   `ReplicatedStorage.ItemPreviews` (сервер готовит её в `ThrowService` через `InventoryService.EnsurePreview`);
   `Controllers/ThrowFlightController` — чужие полёты (Ловибум, след, ник). Времена сцен — `Throw.Show`.
   Обычный результат — короткий показ (Flight → Slide → Card на `Show.Quick` → Fade), полное шоу — у редкого
-  (`isFull`); `ThrowController.Skip` — пропуск касанием; уход со шкалы — движением (`MoveDirection`); панель у пушки —
+  (`isFull`); пропуска показа нет (D128); уход со шкалы — движением (`MoveDirection`); панель у пушки —
   `UI/ThrowPanel` (слой `ThrowPanel`, `KeepOnAim`): сила в метрах, рекорд (атрибут `ThrowRecord`), Boom ∞ / Turbo / Mega;
   строка итога — `ThrowHud.Sum`; слой `Toasts` виден и на шкале; свет зоны в полёте — `ZoneController.Probe`. Декор зон 1–5 строится
   только по бокам (`WorldBuilder.buildSideDecor`, детали целиком за `MapLayout.TrackHalf`); карта — 4 764 части.
@@ -907,6 +907,15 @@
   `reveal(player, true)` (Shown, таймер; не при новом броске и выходе) → `MoveGuard.Teleport` к `Cannon.Home` в осях
   пола музея Б, атрибут игрока `HomeAt`; клиент `STEPS.Out` держит затемнение до `HomeAt` (≤ `Show.HomeWait`).
   Studio: атрибут игрока `DevShotSound` — пробный звук выстрела (свой — `D79.launchSound`, чужой — `CannonShot`).
+- **D128 бросок без пропуска, посадка на ноги (2026-12-25):** одна поза полёта `FlightPose` (своя и чужие; время —
+  `pose:Time(plan, t)`): за `Cannon.Show.Land.Turn` до касания тело встаёт (`FlightPath.Upright`), наклон вниз ≤
+  `Land.Down`, у R15 присед `Crouch`; после касания корень вертикален, лицом по полёту. Капсула — в ладонях и у чужих, пыль — у
+  ног. `Controllers/UprightController` выключает FallingDown и Ragdoll у своего персонажа. Сервер: `Util/Standing` —
+  высота корня над полом (`Height`: у R6 + 2), пол под ногами (`Ground`: только твёрдое, без чужих тел и ноши),
+  строка журнала `[Landing]` через 1 с после посадки и переноса (`Report`); `MoveGuard.Teleport` гасит вращение.
+  Конец показа держит сервер: `Pending.ready` = посадка + `Show.ShownShare` × `CaptureScene.Duration` (босс — оба
+  акта), ранний «Shown» ждёт до него; пока показ идёт — посадка, «Sell» и «Drop» отвечают «Finish catching first»
+  (`CarryService.IsShowing`), действия `AutoSell` у ThrowAction нет. Проверка — `scripts/lune/check_landing.luau`.
 - **D101 шаг 12 (уборка):** удалены `World/ThrowPose`, `World/GroundCrack`, обёртка `World/ThrowPath` (путь — прямо
   `Shared/FlightPath`, без `OnEdge`/`NearEdge`), `Throw.Show.Windup`, `Throw.Crack`, `Sounds.GroundCrack`,
   `Capture.Throw`, `LaunchDelay`, числа камеры замаха. `DevShotSound` — слои через «+» (выстрел + свист через 0.05 с).
@@ -1349,8 +1358,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   ускоряется, чтобы уложить `ArriveSteps`), карточка — `Hold`, втягивание — то же обычное, но в `Capture.Normal /
   D79.captureTime()` раз быстрее (`Pull` + качания); флаг `scene.fast` (`D79.fast(tier)`). Походка добегания берёт
   веса и часы клипов из бега глазами (застать на бегу без смешивания из покоя); зазор до Ловибума учитывает радиус
-  плиты. Пропуск: из `Arrive` монстр остаётся там, где тормозил (плита под ним), проявление из чёрного отменяется
-  (`D79.fadeToken`). DevTools «ThrowPress» во время показа — касание-пропуск (только Studio).
+  плиты. Пропуска показа нет (D128): касания во время показа ничего не делают, DevTools «ThrowPress» — только нажатие
+  на шкале.
 - **Раскрытие слоями и такт (D79 шаг 3)** — монстр добежал (`D79.toReveal` со `stop`): обычная ступень — сразу такт,
   редкая и эпичная — сначала счёт «1 из N» с буквами за `Tiers[*].Roll` (сцена `Approach` с `s.len`), потом такт.
   Такт `Beat` (`D79.beginBeat`, длина `Tiers[*].Beat` 0.15–0.3 с): музыка тише (`D79.duckTrack`), монстр — голова к
@@ -1365,8 +1374,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   Ловибум кадр не двигают; верх под надписями — сдвиг вниз до `Drop`, остальное `clearTop`. Лучи Epic
   (`CaptureEpic.Spotlights`) — от точки за монстром на его габарит + `Epic.SpotGap` от камеры карточки (D92 п. 3). В новой сцене (`Scene.Pov`) `isFull`
   = ступень ≠ Common: дорожка, цвет (`CaptureScene.Signal`), сдвиг ударов и втягивание — по ступени; сдвиг дорожки
-  посреди долгого удара (`stop`) играет его остаток. Пропуск: эпичная — не раньше `SkipAfter` от удара (в полёте —
-  нет), из `Beat` — с жестом и часами позы.
+  посреди долгого удара (`stop`) играет его остаток.
   Правки дизайнера 2026-12-02: имя, сложенное по буквам, остаётся с удара (`CardSpec.nameShown`). Верхние надписи
   ставятся через `fromTop` (сдвиг на полосу кнопок `max(Hud.TopBar, TopbarInset)` + `TopMargin − TopEdge`); у
   ScreenGui с IgnoreGuiInset AbsolutePosition отсчитывается от низа полосы (верх экрана = −58). Плита
@@ -1388,7 +1396,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
     щелчок + `After`; эпичная — позы сопротивления (`Show.Capture.Brace`). Сплющивание щелчка `Squash` с `Overshoot`
     (в настоящем времени — и в остановке кадра), `LovibumModel.Place` держит низ.
   - `World/CaptureCues` (`D79.Cues`) — звук по меткам, не по времени от удара: `Plan(tier, floor)` (якорь — ближайшая
-    сработавшая метка), `Mark`, пропуск касанием глушит прошедшие подсказки; `Sounds.SceneMutes` глушат прежние
+    сработавшая метка), `Mark`; `Sounds.SceneMutes` глушат прежние
     отдельные звуки показа в первом акте, `Sounds.SceneFade` — затухание на переходе ко второму акту и в конце.
   - Конец показа: `STEPS.Fade` после `restore()` снова ставит цветное затемнение — иначе кадр обычной камеры между
     двумя цветными (мигание, найдено `scripts/review/flash_check.py`).

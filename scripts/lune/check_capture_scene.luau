@@ -2,7 +2,7 @@
 -- Проверка сцены поимки D79 без Roblox Studio: ступени по редкости особи (4; этажи D74 сняты, D101 шаг 4) и с боссом,
 -- источник цвета, метки сцены по порядку, бег глазами по ступеням, остановка кадра, план вспышек (≤ 3 в любую
 -- секунду, полноэкранная — не чаще раза в секунду), подсказки звука Sounds.Scene ссылаются на метки, длина обычной
--- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуск, такт перед раскрытием
+-- сцены, RevealAfter длиннее самого долгого показа, способ бега по ролям CreatureRigs, пропуска нет (D128), такт перед раскрытием
 -- (доли жеста, длина такта, детали жеста у пилотов и Свалки, жест частями в такте и карточке обычной ступени, сторона
 -- движений как в клипах, правило D82 п. 8 «жест у кого придуман, иначе подскок», возврат головы при втягивании), экран по ступени
 -- World/CaptureGrade (бюджет вспышек, тряска, лучи, остановка кадра и замедление, прежнее настроение второго акта),
@@ -108,7 +108,6 @@ local KEYS = {
 	"WobbleRock",
 	"HitStop",
 	"After",
-	"SkipAfter",
 }
 for _, name in TIERS do
 	local t = Scene.Tiers[name]
@@ -149,11 +148,6 @@ check(
 	T.Common.Roll == 0 and T.Rare.Roll == 0.6 and T.Epic.Roll == 1.2,
 	"счёт «1 из N»: 0 / 0.6 / 1.2 с (ответ 5)"
 )
-check(
-	T.Common.SkipAfter == 0 and T.Rare.SkipAfter == 0 and T.Epic.SkipAfter == 2 and T.Boss.SkipAfter == 2,
-	"пропуск: 0 / 0 / 2 / 2 с (ответ 3)"
-)
-check(T.Boss.SkipAfter == Show.BossAct.Skip, "пропуск босса = BossAct.Skip")
 check(T.Common.Wobbles == 1 and T.Rare.Wobbles == 2 and T.Epic.Wobbles == 3, "качаний 1 / 2 / 3")
 check(
 	T.Common.Slow == false and T.Rare.Slow == false,
@@ -989,7 +983,7 @@ do
 	Cues.Clear()
 
 	-- D80 (владелец 2026-12-03): джингл босса звучит до конца, карточка держится (Holding), длиннее Jingle.Max —
-	-- затухает последние Tail с и смолкает ровно через Max с от вступления; пропуск — гаснет за Skip с
+	-- затухает последние Tail с и смолкает ровно через Max с от вступления
 	local J = Show.BossAct.Jingle
 	local fakePlay = hooks.play
 	local function caught(length: number)
@@ -1030,19 +1024,6 @@ do
 		"короткий джингл: не обрезается, карточка уходит с ним"
 	)
 	Cues.Clear()
-	caught(10) -- пропуск касанием: гаснет за Jingle.Skip, обрезка потом не срабатывает
-	advance(1.6)
-	Cues.Clear(J.Skip)
-	check(
-		#stopped == 1 and near(stopped[1].fade, J.Skip, 1e-9) and not Cues.Holding(),
-		"пропуск: джингл гаснет за Jingle.Skip, карточка не ждёт"
-	)
-	advance(30)
-	check(#stopped == 1, "после пропуска обрезка не срабатывает")
-	caught(10) -- пропуск до вступления: отложенный джингл отменён
-	Cues.Clear(J.Skip)
-	advance(30)
-	check(#played == 0 and not Cues.Holding(), "пропуск до джингла: он не звучит")
 	-- не загрузился за Wait: держится по Jingle.Length (не дольше Max) от своего мига
 	caught(0)
 	hooks.play = function(cue)
@@ -1102,7 +1083,6 @@ do
 			"D79.Cues.Begin(D79.CaptureScene.BossTier)",
 			"D79.Cues.Clear()",
 			"D79.Cues.Holding()", -- D80: карточка босса ждёт джингл
-			"D79.Cues.Clear(BossAct.Jingle.Skip)", -- D80: пропуск гасит джингл коротко
 			"D79.Cues.Preload()",
 			"D79.Cues.OnLog = syncMark",
 			'playTrack("ShowBoss")',
@@ -1128,9 +1108,7 @@ do
 			and J.Tail < J.Max
 			and J.Length > 0
 			and J.Wait > 0
-			and J.Wait <= 1
-			and J.Skip > 0
-			and J.Skip <= 0.5,
+			and J.Wait <= 1,
 		"BossAct.Jingle: обрезка ~4–5 с, короткие затухания"
 	)
 	local holds = 0
@@ -1266,7 +1244,6 @@ do
 			"D79.Sight.Choose(build, 1, D79.sightExclude())",
 			"D79.Sight.Choose(build, D79.arriveSign, D79.sightExclude())",
 			"D79.decideSight(s.rest, stop :: Vector3, full)",
-			"D79.decideSight(rest, s.stop, full)",
 			'D79.fit("Near"',
 			'D79.fit("Mid"',
 			'D79.fit("Capture"',
@@ -1317,23 +1294,25 @@ check(
 	"скрытые части не в счёт"
 )
 
-print("· пропуск")
-check(
-	CaptureScene.SkipAllowed("Common", 0) and CaptureScene.SkipAllowed("Rare", 0),
-	"обычная и редкая — сразу"
-)
-check(
-	not CaptureScene.SkipAllowed("Epic", 1.99) and CaptureScene.SkipAllowed("Epic", 2),
-	"эпичная — после 2 с"
-)
-check(
-	not CaptureScene.SkipAllowed("Boss", 1.99) and CaptureScene.SkipAllowed("Boss", 2),
-	"босс — после 2 с"
-)
-check(
-	not CaptureScene.SkipAllowed("Epic", 0 / 0) and not CaptureScene.SkipAllowed("Epic", nil),
-	"мусор — нельзя"
-)
+print("· пропуска нет (D128), время показа держит сервер")
+do
+	local fs = require("@lune/fs")
+	local client = fs.readFile("src/client/Controllers/ThrowController.luau")
+	check(string.find(client, "ThrowController.Skip", 1, true) == nil, "ThrowController: касание пропускает показ")
+	check(CaptureScene.SkipAllowed == nil, "CaptureScene.SkipAllowed остался")
+	for _, name in ALL do
+		check(Scene.Tiers[name].SkipAfter == nil, name .. ".SkipAfter остался")
+	end
+	check(Show.BossAct.Skip == nil and Show.BossAct.Jingle.Skip == nil, "пропуск босса остался")
+	check(Show.ShownShare > 0.5 and Show.ShownShare < 1, "ShownShare — доля показа, с запасом на сеть")
+	-- самый долгий показ кончается раньше запасного таймера и у сервера; редкость сама — не ступень
+	local held = Show.FlightMax + Show.ShownShare * (d.Epic + d.Boss)
+	check(held < Show.RevealAfter, ("сервер держит показ %.1f с — дольше RevealAfter"):format(held))
+	check(
+		CaptureScene.Duration(CaptureScene.Tier({ rarity = "Legendary" })) > CaptureScene.Duration("Legendary"),
+		"ступень Легендарного не длиннее обычной"
+	)
+end
 
 print("· такт перед раскрытием: голова и жест (владелец 2026-12-02)")
 local G = Scene.Gesture

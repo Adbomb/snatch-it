@@ -46,6 +46,9 @@ local CarryService = {}
 -- принят.
 CarryService.TakeBack = nil :: ((player: Player, uid: string, gone: boolean?) -> boolean)?
 
+-- Показ броска у игрока ещё идёт (задаёт ThrowService, D128): ношу, которой он не видел, не бросить.
+CarryService.IsShowing = nil :: ((player: any) -> boolean)?
+
 local function setCarryPhysics(part: BasePart, carrying: boolean)
 	part.CanCollide = not carrying
 	part.CanTouch = not carrying
@@ -396,6 +399,19 @@ function CarryService.RefreshSpeed(player: Player)
 	end
 end
 
+-- Просьба игрока бросить ношу (DropItem).
+local function onDrop(player: any)
+	if not dropLimiter:Allow(player) then
+		return
+	end
+	local showing = CarryService.IsShowing
+	if showing and showing(player) then
+		Notify.Send(player, "Finish catching first", "Stop")
+		return
+	end
+	CarryService.Drop(player)
+end
+
 function CarryService.Init()
 	-- D104 п.11: в начале и в конце Судной ночи — скорость всем по своей шкале
 	TimeService.OnPhaseChanged(function(state, previous)
@@ -405,11 +421,7 @@ function CarryService.Init()
 			end
 		end
 	end)
-	Remotes.Get(Remotes.Names.DropItem).OnServerEvent:Connect(function(player)
-		if dropLimiter:Allow(player) then
-			CarryService.Drop(player)
-		end
-	end)
+	Remotes.Get(Remotes.Names.DropItem).OnServerEvent:Connect(onDrop)
 	Players.PlayerAdded:Connect(watchPlayer)
 	for _, player in Players:GetPlayers() do
 		watchPlayer(player)
@@ -566,6 +578,6 @@ function CarryService.OnPlayerRemoving(player: Player)
 end
 
 -- Обработчики для серверных тестов (Server/Tests): та же функция, что вызывает подсказка «Поднять».
-CarryService.Handlers = { Pickup = tryPickup }
+CarryService.Handlers = { Pickup = tryPickup, Drop = onDrop }
 
 return CarryService

@@ -5,7 +5,7 @@
 --   Clear(showcase, before) — before — размер места до перемены; звать при любой смене формы и когда место опустело,
 --     нужно ли кого-то двигать, решает Shared/PedestalSpace.
 -- Не звать при повороте, на крыше и на тумбе у входа. Зависит от GameConfig, Shared/PedestalSpace, Services/MoveGuard,
--- Util/PartBuilder, Util/Validate.
+-- Util/PartBuilder, Util/Standing, Util/Validate.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,7 @@ local PedestalSpace = require(ReplicatedStorage.Shared.PedestalSpace)
 local Server = ServerScriptService.Server
 local MoveGuard = require(Server.Services.MoveGuard)
 local PartBuilder = require(Server.Util.PartBuilder)
+local Standing = require(Server.Util.Standing)
 local Validate = require(Server.Util.Validate)
 
 local CFG = GameConfig.Museum.PedestalRoom
@@ -55,7 +56,7 @@ local function sweep(showcase: BasePart, top: number)
 		if not root or not humanoid or MoveGuard.IsGuided(player) then
 			continue
 		end
-		local legs = root.Size.Y / 2 + humanoid.HipHeight
+		local legs = Standing.Height(root, humanoid)
 		if not PedestalSpace.Inside(size, base:PointToObjectSpace(root.Position), legs, top) then
 			continue
 		end
