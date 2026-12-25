@@ -120,13 +120,17 @@ function HonestRun.Init()
 			pace.perfect += if quality >= 1 then 1 else 0
 		end
 	end
-	workspace:GetAttributeChangedSignal("HonestRun"):Connect(function()
+	local function switched()
 		print("[Honest] самописец " .. (if HonestRun.On() then "включён" else "выключен"))
 		phase(TimeService.Current())
 		if HonestRun.On() then
 			task.spawn(keepPace)
 		end
-	end)
+	end
+	workspace:GetAttributeChangedSignal("HonestRun"):Connect(switched)
+	if HonestRun.On() then -- атрибут поставили раньше, чем запустился сервер
+		task.defer(switched)
+	end
 end
 
 return HonestRun
