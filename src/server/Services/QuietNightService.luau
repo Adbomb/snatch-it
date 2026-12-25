@@ -4,6 +4,8 @@
 -- фазу подменяет Shared/GameTime.At, у сервера и у клиентов. Сервер запустился внутри подготовки или Судной ночи — круг
 -- сразу тихий. Круг, в который перевели время (TimeService.SkipTo), — громкий, если тест не попросил иначе; попал в
 -- середину подготовки — решается там, и поставленная защита возвращается в запас. Выключатель — GameConfig.Time.QuietNight.
+-- Есть ли кого грабить прямо сейчас (D137) — атрибут RaidNobody там же, раз в GameConfig.Time.NobodyCheck секунд: пока он
+-- стоит, таймер, обучение и карточка Судную ночь не обещают. На решение о ночи он не влияет.
 -- Зависит от DataService, DefenseService, PlotService, RaidService, TimeService, Shared/GameTime, Shared/QuietRules,
 -- Shared/RaidRules, GameConfig, Util/Log.
 
@@ -24,6 +26,7 @@ local Log = require(Server.Util.Log)
 
 local cfg = GameConfig.Time
 local ATTRIBUTE = "RaidQuiet"
+local NOBODY = "RaidNobody"
 
 local done: GameTime.State? = nil -- подготовка, перед которой решали в последний раз
 local loud: number? = nil -- круг, в который перевели время: тихим не становится
@@ -94,6 +97,14 @@ local function decide()
 	DefenseService.CallOff() -- время могли перевести в середину подготовки, когда защита уже стоит
 end
 
+-- Есть ли сейчас кого грабить; атрибут пишется только при смене.
+local function look()
+	local nobody = if QuietRules.Quiet(museums()) then true else nil
+	if ReplicatedStorage:GetAttribute(NOBODY) ~= nobody then
+		ReplicatedStorage:SetAttribute(NOBODY, nobody)
+	end
+end
+
 -- Сервер запустился внутри подготовки или Судной ночи: к ней никто не готовился.
 local function start()
 	local state = GameTime.Plan(GameTime.Now())
@@ -120,9 +131,15 @@ function QuietNightService.Init()
 		end
 	end
 	start()
+	task.spawn(function()
+		while true do
+			look()
+			task.wait(cfg.NobodyCheck)
+		end
+	end)
 end
 
--- Для серверных тестов: «сервер запустился сейчас».
-QuietNightService.Handlers = { Start = start }
+-- Для серверных тестов: «сервер запустился сейчас» и «посмотри, есть ли кого грабить».
+QuietNightService.Handlers = { Start = start, Look = look }
 
 return QuietNightService

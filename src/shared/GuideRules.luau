@@ -35,7 +35,9 @@ GuideRules.Texts = {
 	Ready = "You're ready! Catch more monsters!",
 	NoSell = "The practice creature can't be sold",
 }
--- Карточка Судной ночи (шаг 5): вторая и третья плитки и кнопка; первая — Loc.Msg("Guide.RaidIn", минут).
+-- Вместо «Raid Night in N min» — в карточке и после «Skip», — пока грабить некого (GameTime.Nobody, D137).
+GuideRules.NoRaid = "Raid Night comes when there is someone to raid"
+-- Карточка Судной ночи (шаг 5): вторая и третья плитки и кнопка; первая — Loc.Msg("Guide.RaidIn", минут) или NoRaid.
 GuideRules.Card = {
 	Door = "Buy a Steel Door. Place it 2 min before",
 	Thieves = "Real thieves are players. You can snatch too!",

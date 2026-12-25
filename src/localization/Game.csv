@@ -309,6 +309,7 @@ Museum.PlinthReplaced,Entrance spot {1}: {2}. {3} is in your inventory,,,Мес�
 ,Moved to the entrance (spot 1),,,Переставлено ко входу (место 1)
 Museum.PlinthSwapped,Entrance spot 1 and roof spot {1} swapped monsters,,,Место у входа 1 и место {1} на крыше поменялись монстрами
 Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (постамент {2})
+Museum.Hatching,{1} hatches in {2} — then it makes coins!,,,{1}: вылупится через {2} и начнёт приносить монеты!
 ,Couldn't replace the exhibit,,,Не удалось заменить экспонат
 Museum.Replaced,Pedestal {1}: {2}. {3} is in your inventory,,,Постамент {1}: {2}. {3} — в инвентаре
 ,Couldn't sell the item,,,Не удалось продать предмет
@@ -546,6 +547,7 @@ Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
 ,Boom is free — no need to buy it,,,Бум бесплатный — покупать не нужно
 Throw.NoneLeft,No {1} left — using Boom,,,{1}: запас кончился — заряжен Бум
 Goal.Fill,Catch and place monsters: {1}/{2},,,Лови и ставь монстров: {1}/{2}
+Goal.Place,Place monsters from your inventory: {1}/{2},,,Поставь монстров из инвентаря: {1}/{2}
 Goal.Museum.One,Upgrade your museum: +{1} spot,,,Улучши музей: +{1} место
 Goal.Museum.Few,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} места
 Goal.Museum.Many,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} мест
@@ -655,5 +657,7 @@ RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУ
 ,Moon Night,,,Лунная ночь
 ,Luck x2!,,,Удача x2!
 ,No one to raid tonight,,,Сегодня грабить некого
+,No one to raid yet,,,Пока некого грабить
+,Raid Night comes when there is someone to raid,,,"Судная ночь придёт, когда будет кого грабить"
 Throw.NoKind,No {1} yet — buy some in the Shop,,,{1}: пока нет — купи в «Магазине»
 Defense.LockpickOpens,Opens: {1},,,Подходит: {1}

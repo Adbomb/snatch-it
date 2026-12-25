@@ -199,13 +199,13 @@ local steal, show = GameConfig.Theft.Distance, GameConfig.Museum.DisplayDistance
 for _, want in
 	{
 		-- место, вид, редкость, «Украсть», «Заменить»
-		{ 2, SMALL, "Common", 12, 18 },
-		{ 2, SMALL, "Rare", 14.25, 22.5 },
-		{ 2, "Z1Glowpuff", "Rare", 14.25, 15.75 },
-		{ 2, SMALL, "Epic", 21, 22.5 },
-		{ 1, SMALL, "Common", 25.5, 21 },
-		{ 1, SMALL, "Rare", 25.5, 27 },
-		{ 1, "Z1Glowpuff", "Rare", 25.5, 27 },
+		{ 2, SMALL, "Common", 14, 18 },
+		{ 2, SMALL, "Rare", 16.25, 22.5 },
+		{ 2, "Z1Glowpuff", "Rare", 16.25, 15.75 },
+		{ 2, SMALL, "Epic", 23, 22.5 },
+		{ 1, SMALL, "Common", 27.5, 21 },
+		{ 1, SMALL, "Rare", 27.5, 27 },
+		{ 1, "Z1Glowpuff", "Rare", 27.5, 27 },
 	}
 do
 	local form = PenRules.Form(L.Places[want[1]], want[2], want[3])

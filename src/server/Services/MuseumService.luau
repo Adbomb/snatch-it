@@ -26,6 +26,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
 local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
+local HatchRules = require(ReplicatedStorage.Shared.HatchRules)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local MuseumSpace = require(ReplicatedStorage.Shared.MuseumSpace)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -242,15 +243,20 @@ end
 
 -- «Displayed: …» после выставления вида itemId — на какое место. В обучении (шаг 4, D119) — нет: в это время камера
 -- показывает монстра, а строка закрыла бы его. Шаг к этому времени уже сменён: GuideService слышит переход реестра.
+-- Закрытый в Ловибуме (D130) — «hatches in …»: доход пойдёт с вылупления, и сказать об этом больше негде.
 function MuseumService.TellDisplayed(player: any, itemId: string, slot: number)
 	if GuideRules.StepOf(DataService.GetData(player)) == GuideRules.Events.Earned then
 		return
 	end
 	local name = Loc.Name(Items[itemId].displayName)
+	local uid = ItemRegistry.GetSlotItem(player.UserId, slot)
+	local entry = uid and ItemRegistry.Get(uid)
+	local left = HatchRules.Left(entry and entry.hatchAt, workspace:GetServerTimeNow())
 	Notify.Send(
 		player,
-		if MuseumService.AtPlinth(slot)
-			then Loc.Msg("Museum.PlinthDisplayed", name)
+		if left > 0
+			then Loc.Msg("Museum.Hatching", name, GameTime.Clock(left))
+			elseif MuseumService.AtPlinth(slot) then Loc.Msg("Museum.PlinthDisplayed", name)
 			elseif RoofSlots.Is(slot) then Loc.Msg("Museum.RoofDisplayed", name, RoofSlots.Index(slot))
 			else Loc.Msg("Museum.Displayed", name, slot),
 		"Go"

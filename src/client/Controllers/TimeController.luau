@@ -2,7 +2,7 @@
 -- силуэт с чёрной обводкой) и две короткие строки белым жирным курсивом с чёрной обводкой: «День 0:57» (в последние
 -- секунды отсчёт мигает красным) и подпись: «Raid Night in 23 min», в последние пять минут — часы «4:59» (D119),
 -- в подготовку и Судную ночь — что делать (D50), обычной ночью — «Luck x2!», в последний день тихого круга — «No one to
--- raid tonight» (D127). Значок Судной ночи — сиреневая луна. Панели и полосы прогресса нет; под блоком едва заметная
+-- raid tonight» (D127), пока грабить некого — «No one to raid yet» (D137). Значок Судной ночи — сиреневая луна. Панели и полосы прогресса нет; под блоком едва заметная
 -- тёмная полоса, как на референсе. На касании блок стоит левее кнопки прыжка (маленький экран) или в углу под ней
 -- (планшет), на ПК — в правом нижнем углу (UI/HudLayout). Касания не перехватывает.
 -- Фазу клиент считает сам той же функцией, что и сервер (Shared/GameTime от общего времени), поэтому таймер верен с
@@ -44,6 +44,8 @@ local function info(state: GameTime.State, now: number): (Loc.Text, Color3)
 		return Loc.Msg("Time.DoomClock", GameTime.Clock(GameTime.NextDoomAt(now) - now)), cfg.Danger
 	elseif caption == "Luck" then
 		return "Luck x2!", UI.Colors.White
+	elseif caption == "Nobody" then
+		return "No one to raid yet", UI.Colors.White
 	end
 	return Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(now)), UI.Colors.White
 end

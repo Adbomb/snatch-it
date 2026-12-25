@@ -50,8 +50,10 @@ local function want(x, quiet)
 end
 
 -- Три круга подряд посекундно и чуть раньше каждой секунды; quiet — тихий ли средний.
-local function walk(quiet)
-	local name = if quiet then "тихий круг" else "громкий круг"
+local function walk(quiet, nobody)
+	local name = (if quiet then "тихий круг" else "громкий круг")
+		.. (if nobody then ", грабить некого" else "")
+	Env.Attributes.RaidNobody = nobody
 	Env.Attributes.RaidQuiet = if quiet then CYCLE else nil
 	local bad = 0
 	local function expect(ok, x, what)
@@ -99,6 +101,7 @@ local function walk(quiet)
 				then phase
 				elseif here and phase == "Day" and x >= LAST then "Quiet"
 				elseif phase == "Night" then "Luck"
+				elseif nobody then "Nobody"
 				elseif doom - t <= CLOCK then "Clock"
 				else "Minutes"
 			local got = GameTime.Caption(state, t, CLOCK)
@@ -131,7 +134,41 @@ print("· громкий и тихий круг посекундно")
 check(GameTime.CycleLength() == LENGTH, "длина круга " .. GameTime.CycleLength())
 walk(false)
 walk(true)
-Env.Attributes.RaidQuiet = nil
+walk(false, true)
+walk(true, true)
+Env.Attributes.RaidQuiet, Env.Attributes.RaidNobody = nil, nil
+
+print("· один игрок: часов и минут нет, вошёл второй — часы вернулись (D137)")
+do
+	-- два круга, как их ведёт QuietNightService: раз в секунду — есть ли кого грабить, перед подготовкой — тихий ли круг
+	local LEFT = 200 -- за столько секунд до Судной ночи второго круга входит второй
+	local enter = LENGTH + LAST + DAY - LEFT
+	local promises, back, clocks, done = 0, nil, 0, nil
+	for x = 0, 2 * LENGTH - 1 do
+		local players = if x < enter then 1 else 2
+		local list = table.create(players, { victim = true, thief = true })
+		local quiet = QuietRules.Quiet(list)
+		Env.Attributes.RaidNobody = if quiet then true else nil
+		local due = QuietRules.Due(BASE + x + 0.5, GameConfig.Time.QuietLead, done)
+		if due then
+			done = due
+			if quiet then
+				Env.Attributes.RaidQuiet = due.cycle
+			end
+		end
+		local t = BASE + x
+		local caption = GameTime.Caption(GameTime.At(t), t, CLOCK)
+		if players == 1 then
+			promises += if caption == "Clock" or caption == "Minutes" then 1 else 0
+		elseif caption == "Clock" then
+			back = back or x
+			clocks += 1
+		end
+	end
+	check(promises == 0, "одному обещали Судную ночь, секунд: " .. promises)
+	check(back == enter and clocks == LEFT - PREP, ("часы вернулись на %s, секунд %d"):format(tostring(back), clocks))
+	Env.Attributes.RaidQuiet, Env.Attributes.RaidNobody = nil, nil
+end
 
 print("· названия и подписи")
 check(UITokens.TimeHud.Clock == CLOCK, "красные часы — с " .. UITokens.TimeHud.Clock)

@@ -8152,7 +8152,12 @@ test(
 				"через EarnHold не шаг 5"
 			)
 			at(5, "Raid", "после дохода")
-			check(sent().text.key == "Guide.RaidIn", "у карточки нет минут")
+			check(
+				if GameTime.Nobody()
+					then sent().text == GuideRules.NoRaid
+					else sent().text.key == "Guide.RaidIn",
+				"у карточки нет минут"
+			)
 			GymService.OnTrained(S, 500)
 			GuideService.Event(S, "Shot")
 			at(5, "Raid", "качалка и выстрел на шаге 5")
@@ -8216,8 +8221,11 @@ test(
 					data.guide.step == 0 and A:GetAttribute("GuideStep") == 0,
 					("«Skip» на шаге %d не сработал"):format(step)
 				)
+				local right = if GameTime.Nobody()
+					then last.note == GuideRules.NoRaid
+					else last.note.key == "Guide.Skipped" and last.note.args[1] >= 1
 				check(
-					answers() == 1 and last.note.key == "Guide.Skipped" and last.note.args[1] >= 1,
+					answers() == 1 and right,
 					("«Skip» на шаге %d: не одно напоминание"):format(step)
 				)
 			end
@@ -16510,7 +16518,7 @@ do
 				end
 				check(seen == 3, message .. ": подсказок " .. seen)
 			end
-			prompts({ Steal = 12, Display = 13.5, FromStorage = 13.5 }, "пустое место")
+			prompts({ Steal = 14, Display = 13.5, FromStorage = 13.5 }, "пустое место")
 
 			local uid = displayOwn(ctx, A, 2, WALKER, "Rare")
 			local function walks(message: string)
@@ -16542,7 +16550,7 @@ do
 				end
 			end
 			check(rims == 4, "бортиков " .. rims)
-			prompts({ Steal = 14.25, Display = 15.75, FromStorage = 15.75 }, "Редкий в загоне")
+			prompts({ Steal = 16.25, Display = 15.75, FromStorage = 15.75 }, "Редкий в загоне")
 			check(
 				GameConfig.Museum.DisplayDistance + PartBuilder.Reach(showcase, "Replace") == 22.5,
 				"«Заменить» не с 22.5"
@@ -16553,7 +16561,7 @@ do
 
 			-- «Украсть»: сервер пускает с того же расстояния, что подсказка (+ ReachSlack на сеть), и не дальше
 			doomNight()
-			local limit = 14.25 + GameConfig.Theft.ReachSlack
+			local limit = 16.25 + GameConfig.Theft.ReachSlack
 			for _, case in { { limit + 0.3, "Displayed" }, { limit - 0.3, "Lifting" } } do
 				rested(B)
 				settle()

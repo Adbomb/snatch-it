@@ -12,7 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(script.Parent.Config.GameConfig)
 
 export type Phase = "Day" | "Preparation" | "Night" | "DoomNight"
-export type Caption = "DoomNight" | "Preparation" | "Quiet" | "Clock" | "Luck" | "Minutes"
+export type Caption = "DoomNight" | "Preparation" | "Quiet" | "Luck" | "Nobody" | "Clock" | "Minutes"
 
 export type State = {
 	phase: Phase,
@@ -42,6 +42,12 @@ end
 -- Номер тихого круга: Судной ночи в нём нет. nil — такого не было.
 function GameTime.Quiet(): number?
 	return ReplicatedStorage:GetAttribute("RaidQuiet")
+end
+
+-- Грабить сейчас некого (D137): атрибут RaidNobody на ReplicatedStorage (ставит QuietNightService). Обещать Судную ночь
+-- тогда нельзя: круг станет тихим, если до подготовки никто не появится.
+function GameTime.Nobody(): boolean
+	return ReplicatedStorage:GetAttribute("RaidNobody") == true
 end
 
 -- Фаза в момент t (общее время, с) по расписанию: тихий круг не учтён.
@@ -127,8 +133,8 @@ function GameTime.QuietDay(state: State): boolean
 	return state.phase == "Day" and state.day == cfg.DoomEvery and state.cycle == GameTime.Quiet()
 end
 
--- О чём подпись таймера в момент t (D127) — первое, что подошло: Судная ночь, подготовка, последний день тихого
--- круга, до Судной ночи не больше clock секунд, обычная ночь; иначе — минуты.
+-- О чём подпись таймера в момент t (D127, D137) — первое, что подошло: Судная ночь, подготовка, последний день тихого
+-- круга, обычная ночь, грабить пока некого, до Судной ночи не больше clock секунд; иначе — минуты.
 function GameTime.Caption(state: State, t: number, clock: number): Caption
 	if state.phase == "DoomNight" or state.phase == "Preparation" then
 		return state.phase
@@ -136,6 +142,8 @@ function GameTime.Caption(state: State, t: number, clock: number): Caption
 		return "Quiet"
 	elseif state.phase == "Night" then
 		return "Luck"
+	elseif GameTime.Nobody() then
+		return "Nobody"
 	elseif GameTime.NextDoomAt(t) - t <= clock then
 		return "Clock"
 	end

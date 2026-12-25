@@ -127,7 +127,9 @@ local function textOf(player: any, name: string): Loc.Text
 		local income = displayedIncome(player)
 		return Loc.Msg("Guide.Earn." .. Loc.Form(income), income)
 	elseif name == "Raid" then -- карточку собирает клиент; строка — запасная
-		return Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(GameTime.Now()))
+		return if GameTime.Nobody()
+			then GuideRules.NoRaid
+			else Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(GameTime.Now()))
 	elseif name == "Display" and droppedPart(player) then
 		return GuideRules.Texts.Dropped
 	end
@@ -226,7 +228,9 @@ local function skip(player: any)
 		data.guide.step = GuideRules.Done
 		DataService.RequestSave(player)
 		enter(player)
-		note = Loc.Msg("Guide.Skipped", GameTime.MinutesToDoom(GameTime.Now()))
+		note = if GameTime.Nobody()
+			then GuideRules.NoRaid
+			else Loc.Msg("Guide.Skipped", GameTime.MinutesToDoom(GameTime.Now()))
 	end
 	push(player, note)
 end
