@@ -2819,8 +2819,13 @@ test(
 				each
 			)
 		)
-		check(A:WasNotified(line) and B:WasNotified(line), "нет строки с деньгами")
 		check(A:GetAttribute("Coins") == each, "монеты на экране не те")
+		check(
+			eventually(5, function() -- строка — позже денег (D127)
+				return A:WasNotified(line) and B:WasNotified(line)
+			end),
+			"нет строки с деньгами"
+		)
 		check(coins(C) == 0 and not C:WasNotified("Raid.Morning"), "гостю заплатили")
 
 		-- следующая ночь: A за неё уже заплачено, B вышел в окно сдачи и вернулся, C — больше не гость
@@ -2839,8 +2844,74 @@ test(
 			end),
 			"на вторую ночь C не заплатили"
 		)
+		check(
+			eventually(5, function()
+				return C:WasNotified(line)
+			end),
+			"нет строки C: строка A тоже могла бы ещё прийти"
+		)
 		check(coins(A) == each and not A:WasNotified("Raid.Morning"), "за одну ночь — дважды")
 		check(coins(again) == each, "вышел до утра, а деньги получил")
+	end
+)
+
+test(
+	"D127 утро: деньги сразу, строка о них — на 4 с позже и с начисленной суммой; вышел и вернулся за эти 4 с — без строки",
+	function(A, B, ctx)
+		displayOwn(ctx, A, 1)
+		displayOwn(ctx, B, 1)
+		local each = IncomeService.TotalFor(A.UserId) * 120
+		check(
+			each > 0 and IncomeService.TotalFor(B.UserId) * 120 == each,
+			"доход экспонатов не тот"
+		)
+		local function coins(player: any): number
+			return DataService.GetData(player).coins
+		end
+		doomNight()
+		A:ClearSent()
+		B:ClearSent()
+		TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+		check(
+			eventually(2, function()
+				return coins(A) == each and coins(B) == each
+			end),
+			("окно сдачи закрылось, а денег нет: %d и %d, а не по %d"):format(
+				coins(A),
+				coins(B),
+				each
+			)
+		)
+		local paid = os.clock()
+		check(
+			not A:WasNotified("Raid.Morning") and not B:WasNotified("Raid.Morning"),
+			"строка пришла вместе с деньгами"
+		)
+		leave(B)
+		local again = TestPlayer.new("Тест_B_снова")
+		again.UserId = B.UserId
+		ctx.track(again)
+		check(join(again), "B не вошёл снова")
+		check(coins(again) == each, "вышел после начисления, а деньги пропали")
+		displayOwn(ctx, A, 2) -- доход вырос уже после начисления
+		check(IncomeService.TotalFor(A.UserId) * 120 > each, "доход A не вырос")
+		check(
+			eventually(5, function()
+				return A:WasNotified("Raid.Morning")
+			end),
+			"нет строки с деньгами: " .. table.concat(A:Notices(), "; ")
+		)
+		local late = os.clock() - paid
+		check(late > 3.5, ("строка через %.1f с, а не через 4"):format(late))
+		check(
+			A:WasNotified(Loc.Msg("Raid.Morning", NumberFormat.Short(each))) and coins(A) == each,
+			"в строке не начисленная сумма: " .. table.concat(A:Notices(), "; ")
+		)
+		task.wait(0.5)
+		check(
+			not B:WasNotified("Raid.Morning") and not again:WasNotified("Raid.Morning"),
+			"вышедшему или вошедшему заново пришла чужая строка"
+		)
 	end
 )
 
@@ -7915,17 +7986,22 @@ test(
 			TheftService.Handlers.Cancel(B)
 			serve(0)
 
+			-- такая же строка о деньгах — и после первой ночи: дождаться её (она на 4 с позже денег, D127)
+			local earned = Loc.Msg("Raid.Morning", NumberFormat.Short(IncomeService.TotalFor(A.UserId) * 120))
+			local function told(): boolean
+				return eventually(5, function()
+					return A:WasNotified(earned)
+				end)
+			end
+			check(told(), "нет денег за первую ночь: " .. table.concat(A:Notices(), "; "))
 			RaidGuideService.Handlers.Session(A).free = 0
 			DataService.SetStat(A, "lossEvent", -1)
-			A:ClearSent() -- такая же строка пришла и после первой ночи
+			A:ClearSent()
 			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + cfg.MorningDelay + 2))
 			serve(0)
 			serve(0)
 			-- монстры целы — вместо строки новичка деньги, как всем (D126 п. 9); унесли — его строка
-			check(
-				A:WasNotified(Loc.Msg("Raid.Morning", NumberFormat.Short(IncomeService.TotalFor(A.UserId) * 120))),
-				"нет утренних денег: " .. table.concat(A:Notices(), "; ")
-			)
+			check(told(), "нет утренних денег: " .. table.concat(A:Notices(), "; "))
 			check(
 				data.newcomer.shown.Morning and hint() == nil,
 				"монстры целы, а строка новичку: " .. tostring(hint() and hint().text)

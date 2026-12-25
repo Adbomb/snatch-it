@@ -3,7 +3,8 @@
 --   вора с добычей сбили — доля SavedShare цены устройств, стоявших этой ночью (DefenseService.NightPrice); не из чего
 --     платить или уже заплачено — только строка;
 --   утро, окно сдачи закрылось — доход экспонатов (без босса) за MorningSeconds: всем, кто застал конец Судной ночи и до
---     этого мига не вышел, кроме гостей (RaidService). В тихую ночь фазы «Судная ночь» нет — нет и этих денег.
+--     этого мига не вышел, кроме гостей (RaidService). В тихую ночь фазы «Судная ночь» нет — нет и этих денег. Строка о
+--     них — на MorningNoteDelay секунд позже, если хозяин ещё в игре (D127).
 -- Вору, чей хозяин вышел, платит TheftService. Числа — GameConfig.Raid.
 -- Зависит от DataService, DefenseService, IncomeService, PlotService, RaidService, TheftService, TimeService, Util/Notify,
 -- Shared/GameTime, Shared/Loc, Shared/NumberFormat, Config/GameConfig.
@@ -57,7 +58,12 @@ local function morning(owner: any, event: number)
 		return -- вышел до утра
 	end
 	local amount = IncomeService.TotalFor(owner.UserId) * cfg.MorningSeconds
-	if payOnce(owner, "morningEvent", event, amount) then
+	if not payOnce(owner, "morningEvent", event, amount) then
+		return
+	end
+	-- на телефоне видно только последнее уведомление: сначала прочтут, что украли и что вернулось
+	task.wait(cfg.MorningNoteDelay)
+	if DataService.GetData(owner) then -- не вышел за это время
 		Notify.Send(owner, Loc.Msg("Raid.Morning", NumberFormat.Short(amount)), "Go")
 	end
 end
