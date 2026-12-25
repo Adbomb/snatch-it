@@ -1,6 +1,6 @@
 --!nocheck
 -- Проверка тихой ночи (D126 п. 12) без Studio: Shared/GameTime (громкий и тихий круг посекундно, ближайшая Судная ночь и
--- подготовка, окно доставки, номер ночи) и Shared/QuietRules (кого грабить, когда решать).
+-- подготовка, окно доставки, номер ночи, о чём подпись таймера — D127) и Shared/QuietRules (кого грабить, когда решать).
 -- Запуск: lune run scripts/lune/check_quiet.luau. Код 0 — ошибок нет.
 
 local process = require("@lune/process")
@@ -9,6 +9,7 @@ local Env = require("./env")
 local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
 local QuietRules = Env.Require("ReplicatedStorage.Shared.QuietRules")
+local UITokens = Env.Require("ReplicatedStorage.Shared.Config.UITokens")
 
 local errors, checks = 0, 0
 local function check(condition, message)
@@ -21,6 +22,7 @@ end
 
 -- Числа расписания (D126 п. 11) вписаны сюда нарочно: разойдутся с конфигом — проверка упадёт.
 local DAY, NIGHT, PREP, DOOM, GRACE = 270, 60, 120, 90, 10
+local CLOCK = 300 -- D119: меньше стольких секунд до Судной ночи — красные часы
 local days = GameConfig.Time.DoomEvery -- сколько дней в круге, проверке всё равно
 local LAST = (days - 1) * (DAY + NIGHT) -- начало последнего дня
 local LENGTH = LAST + DAY + DOOM
@@ -92,6 +94,16 @@ local function walk(quiet)
 				x,
 				"минуты до ночи"
 			)
+			-- подпись таймера (D127): в последний день тихого круга — «грабить некого», а не часы и не минуты
+			local caption = if phase == "DoomNight" or phase == "Preparation"
+				then phase
+				elseif here and phase == "Day" and x >= LAST then "Quiet"
+				elseif doom - t <= CLOCK then "Clock"
+				elseif phase == "Night" then "Luck"
+				else "Minutes"
+			local got = GameTime.Caption(state, t, CLOCK)
+			expect(got == caption, x, ("подпись таймера %s, а не %s"):format(got, caption))
+			expect(GameTime.QuietDay(state) == (caption == "Quiet"), x, "последний день тихого круга")
 			-- окно доставки и номер ночи: только у громкой
 			local window = x % LENGTH < GRACE and not (quiet and turn == 1)
 			expect(
@@ -119,6 +131,33 @@ print("· громкий и тихий круг посекундно")
 check(GameTime.CycleLength() == LENGTH, "длина круга " .. GameTime.CycleLength())
 walk(false)
 walk(true)
+Env.Attributes.RaidQuiet = nil
+
+print("· названия и подписи")
+check(UITokens.TimeHud.Clock == CLOCK, "красные часы — с " .. UITokens.TimeHud.Clock)
+for phase, name in GameTime.Names do
+	check(UITokens.TimeHud.Titles[phase] == name, "название фазы у таймера и в GameTime разное: " .. phase)
+end
+check(GameTime.Names.Night == "Moon Night", "обычная ночь — " .. GameTime.Names.Night)
+for _, case in
+	{
+		{ DAY + 1, false, "Luck" }, -- обычная ночь
+		{ LAST - 1, false, "Clock" }, -- её конец: до Судной ночи меньше пяти минут
+		{ LAST + DAY - PREP - 1, false, "Clock" }, -- круг ещё громкий: «2:01»
+		{ LAST + DAY - PREP - 1, true, "Quiet" }, -- решили: грабить некого
+		{ LAST + DAY - 1, true, "Quiet" }, -- и до самой ночи
+		{ LAST + DAY + 1, true, "Luck" }, -- лунная вместо Судной
+		{ LENGTH + 1, true, "Minutes" }, -- следующий круг
+	}
+do
+	Env.Attributes.RaidQuiet = if case[2] then CYCLE else nil
+	local t = BASE + case[1]
+	local got = GameTime.Caption(GameTime.At(t), t, CLOCK)
+	check(
+		got == case[3],
+		("%d с, тихий %s: %s, а не %s"):format(case[1], tostring(case[2]), got, case[3])
+	)
+end
 Env.Attributes.RaidQuiet = nil
 
 print("· кого грабить")
@@ -161,6 +200,15 @@ for _, scale in { 1, 40 } do -- и с ускорением Studio, когда т
 				x >= start - lead and x <= start - lead + GameConfig.Time.TickSeconds * scale,
 				("×%d: %s решается на %.2f с, а не у %d"):format(scale, due.phase, x, start)
 			)
+			-- объявление днём (D127, RaidNightController) — только у решения перед подготовкой, иначе их было бы два подряд
+			Env.Attributes.RaidQuiet = due.cycle
+			local state = GameTime.At(BASE + x)
+			local told = GameTime.QuietDay(state) and state.endsAt - (BASE + x) > UITokens.Announce.QuietLeft
+			check(
+				told == (due.phase == "Preparation"),
+				("×%d: объявление днём у решения %s"):format(scale, due.phase)
+			)
+			Env.Attributes.RaidQuiet = nil
 		end
 	end
 	check(

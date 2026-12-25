@@ -1,7 +1,8 @@
 -- Таймер фазы (D37; вид — по референсу владельца 2026-11-17): справа внизу — маленький плоский значок фазы (белый
 -- силуэт с чёрной обводкой) и две короткие строки белым жирным курсивом с чёрной обводкой: «День 0:57» (в последние
 -- секунды отсчёт мигает красным) и подпись: «Raid Night in 23 min», в последние пять минут — часы «4:59» (D119),
--- в подготовку и Судную ночь — что делать (D50). Значок Судной ночи — сиреневая луна. Панели и полосы прогресса нет; под блоком едва заметная
+-- в подготовку и Судную ночь — что делать (D50), обычной ночью — «Luck x2!», в последний день тихого круга — «No one to
+-- raid tonight» (D127). Значок Судной ночи — сиреневая луна. Панели и полосы прогресса нет; под блоком едва заметная
 -- тёмная полоса, как на референсе. На касании блок стоит левее кнопки прыжка (маленький экран) или в углу под ней
 -- (планшет), на ПК — в правом нижнем углу (UI/HudLayout). Касания не перехватывает.
 -- Фазу клиент считает сам той же функцией, что и сервер (Shared/GameTime от общего времени), поэтому таймер верен с
@@ -28,17 +29,21 @@ local function title(state: GameTime.State): string
 	return Loc.Tr(UITokens.TimeHud.Titles[state.phase] or GameTime.Names[state.phase]) -- D105: склейка с часами
 end
 
--- Подпись и её цвет: сколько осталось до Судной ночи — минутами, в последние пять минут — часами (D119).
+-- Подпись и её цвет: сколько осталось до Судной ночи — минутами, в последние пять минут — часами (D119); что важнее —
+-- решает GameTime.Caption (D127).
 local function info(state: GameTime.State, now: number): (Loc.Text, Color3)
 	local cfg = UITokens.TimeHud
-	if state.phase == "DoomNight" then
+	local caption = GameTime.Caption(state, now, cfg.Clock)
+	if caption == "DoomNight" then
 		return "Heist time!", cfg.Danger
-	elseif state.phase == "Preparation" then
+	elseif caption == "Preparation" then
 		return "Set up your defenses", UI.Colors.White
-	end
-	local left = GameTime.NextDoomAt(now) - now
-	if left <= cfg.Clock then
-		return Loc.Msg("Time.DoomClock", GameTime.Clock(left)), cfg.Danger
+	elseif caption == "Quiet" then
+		return "No one to raid tonight", UI.Colors.White
+	elseif caption == "Clock" then
+		return Loc.Msg("Time.DoomClock", GameTime.Clock(GameTime.NextDoomAt(now) - now)), cfg.Danger
+	elseif caption == "Luck" then
+		return "Luck x2!", UI.Colors.White
 	end
 	return Loc.Msg("Guide.RaidIn", GameTime.MinutesToDoom(now)), UI.Colors.White
 end

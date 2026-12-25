@@ -43,6 +43,12 @@ local BUTTONS = { "Shop", "Inventaire", "Museum", "Defense", "Settings" }
 local MIN_DROP = 48 -- px: высота «Бросить» и «Sell» на касании
 -- ширина блоков с текстом при масштабе 1 с запасом: «$999.9K» и «Судная ночь через 28 мин» (207 px в Studio + значок)
 local NOMINAL = { Stats = 180, Timer = 250 }
+-- самые длинные строки таймера: ширина в долях кегля (Montserrat Black, сверено с теми же 207 px) и кегль
+local TIMER_LINES = {
+	{ "Судная ночь через 28 мин", 12.94, "InfoSize" },
+	{ "Сегодня грабить некого", 12, "InfoSize" }, -- D127; «No one to raid tonight» — 10.5
+	{ "Лунная ночь 0:58", 8.5, "PhaseSize" }, -- D127; «Moon Night 0:58» — 7.8
+}
 local KIND_WIDTH = 118 -- «Turbo 9» и «Турбо 9» на шкале, px кадра 540 с запасом (Montserrat Black, кегль 26 — до 113)
 local GUIDE, CARD = UITokens.Tutorial, UITokens.RaidCard
 local TWO_LINES = 41 -- px: в столько на телефоне входят две строки по MinText (кадр Play 844 × 390)
@@ -114,6 +120,15 @@ do
 	check(
 		got == case[4] .. " | " .. case[5],
 		("шаг %s, %s: %s, а нужно %s | %s"):format(tostring(case[1]), case[2], got, case[4], case[5])
+	)
+end
+
+for _, line in TIMER_LINES do
+	local clock = UITokens.TimeHud
+	local width = clock.Icon + clock.Gap + line[2] * clock[line[3]]
+	check(
+		width <= NOMINAL.Timer,
+		("строка таймера «%s» — %.0f px, шире %d"):format(line[1], width, NOMINAL.Timer)
 	)
 end
 

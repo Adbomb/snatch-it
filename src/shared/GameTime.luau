@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(script.Parent.Config.GameConfig)
 
 export type Phase = "Day" | "Preparation" | "Night" | "DoomNight"
+export type Caption = "DoomNight" | "Preparation" | "Quiet" | "Clock" | "Luck" | "Minutes"
 
 export type State = {
 	phase: Phase,
@@ -29,7 +30,7 @@ local GameTime = {}
 GameTime.Names = {
 	Day = "Day",
 	Preparation = "Prep Time",
-	Night = "Night",
+	Night = "Moon Night",
 	DoomNight = "Raid Night",
 }
 
@@ -119,6 +120,26 @@ end
 -- Минут до ближайшей Судной ночи, вверх до целой (меньше 1 не бывает): «Raid Night in 23 min».
 function GameTime.MinutesToDoom(t: number): number
 	return math.max(1, math.ceil((GameTime.NextDoomAt(t) - t) / 60))
+end
+
+-- Последний день тихого круга (D127): ночь впереди — лунная, грабить некого.
+function GameTime.QuietDay(state: State): boolean
+	return state.phase == "Day" and state.day == cfg.DoomEvery and state.cycle == GameTime.Quiet()
+end
+
+-- О чём подпись таймера в момент t (D127) — первое, что подошло: Судная ночь, подготовка, последний день тихого
+-- круга, до Судной ночи не больше clock секунд, обычная ночь; иначе — минуты.
+function GameTime.Caption(state: State, t: number, clock: number): Caption
+	if state.phase == "DoomNight" or state.phase == "Preparation" then
+		return state.phase
+	elseif GameTime.QuietDay(state) then
+		return "Quiet"
+	elseif GameTime.NextDoomAt(t) - t <= clock then
+		return "Clock"
+	elseif state.phase == "Night" then
+		return "Luck"
+	end
+	return "Minutes"
 end
 
 -- Часы «4:59» из секунд (вверх до целой, не меньше нуля).

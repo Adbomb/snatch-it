@@ -165,7 +165,7 @@ UITokens.TimeHud = {
 	Titles = {
 		Day = "Day",
 		Preparation = "Prep Time",
-		Night = "Night",
+		Night = "Moon Night",
 		DoomNight = "Raid Night",
 	},
 	Warning = 15, -- последние секунды фазы: отсчёт мигает цветом Danger
@@ -185,7 +185,9 @@ UITokens.Announce = {
 	Out = 0.3,
 	Queue = 3, -- больше в очереди не держим: лишние объявления пропускаются
 	Margin = 8, -- px до краёв экрана, если строка шире
-	-- «Raid Night in 2 minutes! …», «Raid Night! …» (D119) и «Moon Night! …» (D126): крупнее и цвета лунной ночи
+	QuietLeft = 10, -- круг стал тихим, а до ночи больше стольких секунд — строка сразу, иначе только ночью (D127)
+	-- «Raid Night in 2 minutes! …», «Raid Night! …» (D119), «Moon Night! …» (D126) и «No one to raid tonight» (D127):
+	-- крупнее и цвета лунной ночи
 	Raid = { Size = Vector2.new(760, 56), TextMax = 30, Gradient = gradient("8E6BFF", "3A2A9C") },
 }
 
