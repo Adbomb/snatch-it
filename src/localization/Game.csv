@@ -90,23 +90,23 @@ Plaque.UnlocksAt,unlocks at Lv. {1},,,откроется на ур. {1}
 ,Creature,,,Существо
 Catch.ThrowsLeft,{1} of {2} throws left,,,броски {1} из {2}
 ,practice catch,,,учебная поимка
-,Swipe the Catchaboom up,,,Смахните Ловибум вверх
-,Pull the Catchaboom up and let go,,,Потяните Ловибум вверх и отпустите
-,None left — pick another on the right,,,Вид кончился — выберите справа
+,Swipe the Catchaboom up,,,Смахни Ловибум вверх
+,Pull the Catchaboom up and let go,,,Потяни Ловибум вверх и отпусти
+,None left — pick another on the right,,,Вид кончился — выбери справа
 ,practice,,,учебный
-,Too short — swipe farther,,,Жест короткий — смахните дальше
-,Swipe faster,,,Смахните быстрее
-,Swipe up toward the creature,,,"Смахните вверх, к существу"
+,Too short — swipe farther,,,Жест короткий — смахни дальше
+,Swipe faster,,,Смахни быстрее
+,Swipe up toward the creature,,,"Смахни вверх, к существу"
 Defense.OwnedMore,{1} · owned: {2}{3},,,{1} · куплено: {2}{3}
 ,Buy,,,Купить
 ,Remove,,,Снять
 ,At Entrance,,,На вход
 ,Place,,,Поставить
-Defense.LockpickName,Museum Lv. {1} Lockpick,,,Взлом музея ур. {1}
+Defense.LockpickName,Museum Lv. {1} Lockpick,,,Отмычка для музея ур. {1}
 Defense.Owned,{1} · owned: {2},,,{1} · есть: {2}
 Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно поставить здесь
 ,Cancel,,,Отмена
-,Point at the floor of your hall,,,Наведите на пол своего зала
+,Point at the floor of your hall,,,Наведи на пол своего зала
 ,Tap the floor of your hall,,,Коснись пола своего зала
 ,Museum Defense,,,Защита музея
 ,Defense,,,Защита
@@ -190,13 +190,13 @@ Throw.PerSecShort,+{1}/s,,,+{1}/с
 ,ZONE BOSS,,,БОСС ЗОНЫ
 ,→ to the museum roof,,,→ на крышу музея
 ,Heist time!,,,Кражи разрешены
-,Set up your defenses,,,Расставьте защиту
+,Set up your defenses,,,Расставь защиту
 Tutorial.StepOf,Tutorial · step {1} of {2},,,Обучение · шаг {1} из {2}
 ,Skip,,,Пропустить
-,"Follow the yellow line to level 1, Junkyard — a practice creature is waiting there",,,Идите на уровень 1 «Свалка» по жёлтой линии — там ждёт учебное существо
-,Tap “Catch” by the creature and swipe the Catchaboom up — one hit and it's yours!,,,Нажмите «Поймать» у существа и бросьте Ловибум жестом вверх. Первое попадание — поймано!
-,Practice fight with the dog: stay close — you hit automatically,,,Учебный бой с псом: стойте рядом — удары идут сами
-,Carry the creature to your museum and put it on an empty pedestal,,,Несите существо в свой музей и поставьте на свободный постамент
+,"Follow the yellow line to level 1, Junkyard — a practice creature is waiting there",,,Иди на уровень 1 «Свалка» по жёлтой линии — там ждёт учебное существо
+,Tap “Catch” by the creature and swipe the Catchaboom up — one hit and it's yours!,,,Нажми «Поймать» у существа и брось Ловибум жестом вверх. Первое попадание — поймано!
+,Practice fight with the dog: stay close — you hit automatically,,,Учебный бой с псом: стой рядом — удары идут сами
+,Carry the creature to your museum and put it on an empty pedestal,,,Неси существо в свой музей и поставь на свободный постамент
 ,Great! Your exhibit is in place — now wait for your first coins…,,,Отлично! Экспонат на месте — ждём первый доход…
 ,Tap to fire! Jump to exit,,,Жми — выстрел! Прыжок — выйти
 ,Click to fire! Jump to exit,,,Щёлкни — выстрел! Прыжок — выйти
@@ -207,7 +207,7 @@ Throw.OneOf,1 of {1},,,1 из {1}
 ,Loading the world…,,,Загружаем мир…
 Announce.BossCaught,{1} scored a BOSS: {2}!,,,{1} выбил БОССА: {2}!
 Announce.ZoneBoss,Zone {1} boss,,,босс биома {1}
-,Victory! Bring the loot to your museum,,,Победа! Несите добычу в свой музей
+,Victory! Bring the loot to your museum,,,Победа! Неси добычу в свой музей
 ,"You won, but couldn't take the item",,,"Победа, но предмет забрать не вышло"
 Battle.BossWon,{1} won! Get stronger and try again,,,{1} победил! Набери силы и попробуй снова
 ,Night fell — the fight is off,,,Ночь: бой прерван
@@ -215,61 +215,61 @@ Battle.BossWon,{1} won! Get stronger and try again,,,{1} победил! Наб�
 Battle.BossBusy,The boss is busy fighting {1},,,Босс занят боем с {1}
 ,The boss is busy: someone is catching its creature,,,Босс занят: у него ловят существо
 ,The boss is heading back,,,Босс возвращается на место
-,You're already in a fight,,,Вы уже в бою
+,You're already in a fight,,,Ты уже в бою
 ,The corridor is closed at night,,,Ночью коридор закрыт
 ,Nothing left here,,,Здесь уже пусто
-,Come closer,,,Подойдите ближе
+,Come closer,,,Подойди ближе
 ,Someone is already fighting for this item,,,Этот предмет уже разыгрывается
 Battle.BossWoke,{1} woke up! Fight!,,,{1} проснулся! Бой начался
-,The boss is busy — wait for the fight to end,,,Босс занят: дождитесь конца боя
-,Beat the boss to take the item,,,"Чтобы забрать предмет, победите босса"
+,The boss is busy — wait for the fight to end,,,Босс занят: дождись конца боя
+,Beat the boss to take the item,,,"Чтобы забрать предмет, победи босса"
 ,Catch,,,Поймать
 ,Pick up,,,Поднять
 ,Your save is still loading,,,Профиль ещё не загружен
-,Finish the tutorial first,,,Сначала пройдите обучение
+,Finish the tutorial first,,,Сначала пройди обучение
 ,Creatures are now caught by launching from the platform,,,Существ теперь добывают броском с площадки
-,You're already catching,,,Вы уже ловите
+,You're already catching,,,Ты уже ловишь
 Catch.BossBusy,The boss is busy: {1} is catching,,,Босс занят: ловит {1}
 Catch.OnAlert,This boss's creatures are on alert: {1} s left,,,Существа этого босса насторожены: ещё {1} с
-,You're in a fight,,,Вы в бою
-,You're knocked out,,,Вы в нокауте
+,You're in a fight,,,Ты в бою
+,You're knocked out,,,Ты в нокауте
 ,Someone is already catching this creature,,,Это существо уже ловят
-,Wait,,,Подождите
+,Wait,,,Подожди
 ,You're out of Catchabooms of this kind,,,Ловибумы этого вида кончились
-,Couldn't load your save — please rejoin,,,Не удалось загрузить сохранение. Попробуйте зайти ещё раз.
-,Your save is open on another server — please rejoin,,,Сохранение открыто на другом сервере. Перезайдите.
+,Couldn't load your save — please rejoin,,,Не удалось загрузить сохранение. Попробуй зайти ещё раз.
+,Your save is open on another server — please rejoin,,,Сохранение открыто на другом сервере. Перезайди.
 ,Door broken — it stays open until morning,,,Дверь взломана — она открыта до конца ночи
-,Someone broke your door!,,,Вашу дверь взломали!
+,Someone broke your door!,,,Твою дверь взломали!
 ,Steel Door,,,Стальная дверь
-,Pick a spot on the floor,,,Выберите место на полу
+,Pick a spot on the floor,,,Выбери место на полу
 ,This device goes only on a marked spot,,,Это устройство ставится только на размеченное место
 Defense.Placed,Placed: {1},,,Установлено: {1}
 ,Defense opens after the tutorial,,,«Защита» откроется после обучения
 Defense.Bought,Bought: {1},,,Куплено: {1}
-Defense.BoughtLockpick,Bought a lockpick for a level {1} museum,,,Куплено устройство взлома для музея уровня {1}
+Defense.BoughtLockpick,Bought a lockpick for a level {1} museum,,,Куплена отмычка для музея уровня {1}
 ,You can remove defenses only during Prep Time,,,Снимать защиту можно только в подготовку
 Defense.TrapCaught,Snap Trap caught {1}!,,,Капкан поймал {1}!
-Defense.LaserAlarm,Alarm! Laser: {1} is in your museum,,,Тревога! Лазер: {1} в вашем музее
+Defense.LaserAlarm,Alarm! Laser: {1} is in your museum,,,Тревога! Лазер: {1} в твоём музее
 ,Steel Door: break it open first,,,Стальная дверь: сначала сломай её
-,Your Robo-Guard got broken,,,Вашего робота-охранника сломали
+,Your Robo-Guard got broken,,,Твоего робота-охранника сломали
 ,Robo-Guard broken,,,Робот-охранник сломан
 Gym.NotYoursTrain,This is {1}'s dumbbell — train on your own,,,Это гантель игрока {1} — качаться можно только на своей
 Gym.NotYours,This is {1}'s dumbbell,,,Это гантель игрока {1}
 ,This plot is free,,,Это свободный участок
-,Go to the “Upgrade” sign by your museum,,,Подойдите к табличке «Улучшение» у своего музея
+,Go to the “Upgrade” sign by your museum,,,Подойди к табличке «Улучшить» у своего музея
 ,Your dumbbell is already max level,,,Гантель уже максимального уровня
 Gym.NeedCoins,Not enough coins: you need ${1},,,Не хватает монет: нужно ${1}
 Gym.Upgraded,Dumbbell upgraded: {1} (level {2}),,,Гантель улучшена: {1} (уровень {2})
 ,Dumbbell,,,Гантель
 ,Income/sec,,,Доход/сек
-,Bring an item first,,,Сначала принесите предмет
-,Couldn't save the item — it stays in your hands,,,Не удалось сохранить предмет — он остаётся у вас в руках
-,Couldn't put the item away — it stays in your hands,,,Не удалось убрать предмет — он остаётся у вас в руках
+,Bring an item first,,,Сначала принеси предмет
+,Couldn't save the item — it stays in your hands,,,Не удалось сохранить предмет — он остаётся у тебя в руках
+,Couldn't put the item away — it stays in your hands,,,Не удалось убрать предмет — он остаётся у тебя в руках
 Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,The pedestal is empty,,,Постамент пуст
 ,Couldn't take down the exhibit,,,Не удалось снять экспонат
 ,Your loot is still on its way — you can display it in a moment,,,Украденное ещё передаётся — выставить можно чуть позже
-,This item isn't in your inventory,,,Этого предмета нет в вашем инвентаре
+,This item isn't in your inventory,,,Этого предмета нет в твоём инвентаре
 ,This pedestal is taken,,,Этот постамент уже занят
 ,Only Legendary monsters stand on the roof,,,На крыше стоят только Легендарные монстры
 ,Roof monsters always face the square,,,Монстры на крыше всегда смотрят на площадь
@@ -312,13 +312,13 @@ Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (по
 Museum.Replaced,Pedestal {1}: {2}. {3} is in your inventory,,,Постамент {1}: {2}. {3} — в инвентаре
 ,Couldn't sell the item,,,Не удалось продать предмет
 Inventory.Sold,Sold: {1} — +${2},,,Продано: {1} — +${2}
-,This item isn't on display in your museum,,,Этот предмет не выставлен в вашем музее
+,This item isn't on display in your museum,,,Этот предмет не выставлен в твоём музее
 ,Chest,,,Сундук
 Museum.Pedestal,Pedestal {1},,,Постамент {1}
 ,This isn't your museum,,,Это чужой музей
-,Your save is still loading — please wait,,,"Сохранение ещё загружается, подождите"
-,Couldn't save the exhibit — the item stays in your hands,,,Не удалось сохранить экспонат — предмет остаётся у вас в руках
-,Couldn't display the item — it stays in your hands,,,Не удалось выставить предмет — он остаётся у вас в руках
+,Your save is still loading — please wait,,,"Сохранение ещё загружается, подожди"
+,Couldn't save the exhibit — the item stays in your hands,,,Не удалось сохранить экспонат — предмет остаётся у тебя в руках
+,Couldn't display the item — it stays in your hands,,,Не удалось выставить предмет — он остаётся у тебя в руках
 ,Couldn't move the exhibit,,,Не удалось переставить экспонат
 Museum.Moved,Moved to pedestal {1},,,Переставлено на постамент {1}
 ,Couldn't swap the exhibits,,,Не удалось поменять экспонаты местами
@@ -326,21 +326,21 @@ Museum.Moved,Moved to pedestal {1},,,Переставлено на постам�
 Museum.Swapped,Pedestals {1} and {2} swapped exhibits,,,Постаменты {1} и {2} поменялись экспонатами
 Upgrade.NeedCoins,Not enough coins: level {1} costs ${2},,,Не хватает монет: уровень {1} стоит ${2}
 Upgrade.Done,"Museum upgraded: level {1}, {2} spots",,,"Музей улучшен: уровень {1}, мест {2}"
-,No free museum on this server — try another one,,,На сервере нет свободного музея. Зайдите на другой сервер.
-Session.YourPlot,Your museum is plot {1} — look for the sign with your name,,,Ваш музей — участок {1} (ищите табличку со своим именем)
+,No free museum on this server — try another one,,,На сервере нет свободного музея. Зайди на другой сервер.
+Session.YourPlot,Your museum is plot {1} — look for the sign with your name,,,Твой музей — участок {1} (ищи табличку со своим именем)
 ,The Shop opens after the tutorial,,,Магазин откроется после обучения
 ,The Shop is closed while you're catching,,,Во время поимки магазин закрыт
 ,Purchase failed,,,Покупка не прошла
 Shop.Bought,Bought: {1} ×{2},,,Куплено: {1} ×{2}
 Theft.BackOnPedestal,“{1}” is back on pedestal {2},,,«{1}» вернулся на постамент {2}
 ,Snatch failed,,,Кража сорвалась
-,Too far — get closer to the exhibit,,,Слишком далеко — подойдите к экспонату
+,Too far — get closer to the exhibit,,,Слишком далеко — подойди к экспонату
 ,You can snatch only from inside the museum,,,Красть можно только изнутри музея
-,Can't see the exhibit — get closer,,,Экспонат не видно — подойдите к нему
+,Can't see the exhibit — get closer,,,Экспонат не видно — подойди к нему
 ,Can't snatch this,,,Украсть нельзя
-Theft.GotIt,Got it! Carry “{1}” to your museum chest!,,,Добыча у вас: несите «{1}» к сундуку своего музея!
-Theft.ThiefTook,A thief took “{1}” from pedestal {2} — catch them!,,,Вор унёс «{1}» с постамента {2} — догоните его!
-Theft.TookFromRoof,A thief took “{1}” from your roof — catch them!,,,Вор унёс «{1}» с вашей крыши — догоните его!
+Theft.GotIt,Got it! Carry “{1}” to your museum chest!,,,Добыча у тебя: неси «{1}» к сундуку своего музея!
+Theft.ThiefTook,A thief took “{1}” from pedestal {2} — catch them!,,,Вор унёс «{1}» с постамента {2} — догони его!
+Theft.TookFromRoof,A thief took “{1}” from your roof — catch them!,,,Вор унёс «{1}» с твоей крыши — догони его!
 Theft.BackOnRoof,“{1}” is back on the roof,,,«{1}» вернулся на крышу
 Theft.BackAtEntrance,“{1}” is back at the entrance,,,«{1}» вернулся ко входу
 ,You can snatch this only from the roof,,,Этого монстра крадут только стоя на крыше
@@ -348,37 +348,37 @@ Theft.BackAtEntrance,“{1}” is back at the entrance,,,«{1}» вернулс�
 ,Can't deliver this,,,Сдать нельзя
 ,Couldn't deliver the loot — it went back to its owner,,,Не удалось сдать добычу — она вернулась владельцу
 ,The exhibit's owner left — snatch failed,,,Хозяина экспоната уже нет — кража сорвалась
-Theft.Snatched,Snatched: “{1}” — now in your inventory,,,Украдено: «{1}» — теперь в вашем инвентаре
-Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
+Theft.Snatched,Snatched: “{1}” — now in your inventory,,,Украдено: «{1}» — теперь в твоём инвентаре
+Theft.Robbed,Someone snatched your “{1}”,,,У тебя украли «{1}»
 ,Raid Night is over — snatch failed,,,Судная ночь закончилась — кража сорвалась
 ,Moving too fast — the loot went back to its owner,,,Слишком быстрое перемещение — добыча вернулась владельцу
 ,Time's up — the loot went back to its owner,,,Время доставки вышло — добыча вернулась владельцу
-,You lost — the loot went back to its owner,,,Вы проиграли — добыча вернулась владельцу
+,You lost — the loot went back to its owner,,,Поражение — добыча вернулась владельцу
 ,exhibit,,,экспонат
 ,The loot went back to its owner,,,Добыча вернулась владельцу
-,You're still in flight,,,Вы ещё в полёте
-,Finish catching first,,,Сначала закончите поимку
+,You're still in flight,,,Ты ещё в полёте
+,Finish catching first,,,Сначала закончи поимку
 ,Your hands are full — carry away or sell the monster first,,,Руки заняты — сначала отнеси или продай монстра
-,Not now — you can't move,,,Сейчас не выйдет — вы обездвижены
-,Step on the strip at the edge — the cannon will appear,,,Встаньте на полосу у края — пушка появится
-,It's crowded at the edge — wait a moment,,,У края тесно — подождите немного
-,You're already launching,,,Вы уже бросаете
+,Not now — you can't move,,,Сейчас не выйдет — двигаться нельзя
+,Step on the strip at the edge — the cannon will appear,,,Встань на полосу у края — пушка появится
+,It's crowded at the edge — wait a moment,,,У края тесно — подожди немного
+,You're already launching,,,Ты уже бросаешь
 ,No such Catchaboom,,,Нет такого Ловибума
 ,This zone isn't open yet,,,Эта зона ещё не открыта
-,No such Catchaboom — buy one in the Shop,,,Нет такого Ловибума — купите в магазине
+,No such Catchaboom — buy one in the Shop,,,Нет такого Ловибума — купи в магазине
 ,Hands full — launch canceled,,,Руки заняты — бросок отменён
 ,Couldn't give you the monster — your Catchaboom is back,,,Не удалось выдать монстра — Ловибум возвращён
 ,To Cannon,,,К пушке
-,You're already in the cannon,,,Вы уже в пушке
+,You're already in the cannon,,,Ты уже в пушке
 ,The cannons are right here,,,Пушки уже рядом
-,Wait a few seconds,,,Подождите несколько секунд
+,Wait a few seconds,,,Подожди несколько секунд
 ,You have no monster to sell,,,В руках нет монстра на продажу
 ,The practice creature can't be sold,,,Учебное существо не продаётся
-,You don't have this boss,,,Такого босса у вас нет
-,Practice fight: stay close — you hit automatically,,,Учебный бой: стойте рядом — удары идут сами
-,Victory! Carry the creature to your museum and put it on a pedestal,,,Победа! Несите существо в свой музей и поставьте на постамент
-,Wait for the first coins from your exhibit,,,Сначала дождитесь первого дохода с экспоната
-,The practice creature comes back to you after you respawn,,,Учебное существо вернётся к вам в руки после возрождения
+,You don't have this boss,,,Такого босса у тебя нет
+,Practice fight: stay close — you hit automatically,,,Учебный бой: стой рядом — удары идут сами
+,Victory! Carry the creature to your museum and put it on a pedestal,,,Победа! Неси существо в свой музей и поставь на постамент
+,Wait for the first coins from your exhibit,,,Сначала дождись первого дохода с экспоната
+,The practice creature comes back to you after you respawn,,,Учебное существо вернётся к тебе в руки после возрождения
 ,Put the practice creature on a pedestal in your museum,,,Учебное существо нужно поставить на постамент в музее
 ,Exhibit placed! Waiting for your first coins,,,Экспонат на месте! Ждём первый доход
 ,Tutorial complete! The Catchaboom Shop is open,,,Обучение пройдено! Открыт «Магазин» Ловибумов
@@ -391,10 +391,10 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,To inventory,,,В инвентарь
 ,Snatch,,,Украсть
 ,PvP only during Raid Night,,,PvP — только в Судную ночь
-,You're stunned,,,Вы оглушены
+,You're stunned,,,Тебя оглушили
 ,No fighting near the spawn,,,У места появления драться нельзя
 ,Cooldown,,,Перезарядка
-,You already snatched an item tonight,,,Вы уже украли предмет этой ночью
+,You already snatched an item tonight,,,Этой ночью у тебя уже была кража
 ,This museum already lost an item tonight,,,Этот музей уже потерял предмет этой ночью
 ,Someone is already snatching this exhibit,,,Этот экспонат уже крадут
 ,Someone is already snatching from this museum,,,Из этого музея уже крадут
@@ -404,7 +404,7 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,Time's up,,,Время доставки вышло
 ,You can snatch only during Raid Night,,,Красть можно только в Судную ночь
 Theft.RetryIn,Snatch failed — try again in {1} s,,,Кража сорвалась — новая попытка через {1} с
-,This is your own exhibit,,,Это ваш экспонат
+,This is your own exhibit,,,Это твой экспонат
 ,Starter creatures can't be snatched,,,Стартовое существо защищено от кражи
 ,This exhibit isn't on its pedestal,,,Этого экспоната нет на постаменте
 ,Hands full — a thief carries only one item,,,Руки заняты: вор несёт только один предмет
@@ -420,16 +420,16 @@ Catch.MaxOfKind,You can't hold more than {1} of one kind,,,Больше {1} шт
 ,Robo-Guard,,,Робот-охранник
 ,Snap Trap,,,Капкан
 ,You can place defenses only during Prep Time,,,Ставить защиту можно только в подготовку к Судной ночи
-,You already have this device,,,Такое устройство у вас уже есть
+,You already have this device,,,Такое устройство у тебя уже есть
 ,You already have this device — one of each kind,,,Такое устройство уже стоит — каждого вида только одно
 Defense.NoRoom,No room for more devices: {1} of {2},,,Больше устройств не поставить: {1} из {2}
-Defense.WrongLevel,This device is for another museum level — buy a new one for level {1},,,Это устройство куплено для музея другого уровня — на музей уровня {1} купите новое
-,Buy this device first,,,Сначала купите это устройство
+Defense.WrongLevel,This device is for another museum level — buy a new one for level {1},,,Это устройство куплено для музея другого уровня — на музей уровня {1} купи новое
+,Buy this device first,,,Сначала купи это устройство
 ,Wrong spot,,,Неверное место
 ,Only on your own museum's floor,,,Только на полу своего музея
 ,Don't block the pedestals,,,Нельзя загораживать постаменты
 ,"Don't block the carpet, main pedestal, benches or vault door",,,"Нельзя загораживать ковёр, пьедестал, скамейки и дверь хранилища"
-,"Put it in the yard by the main pedestal, behind it or by the ramps",,,"Ставьте во двор у главного пьедестала, за ним или у пандусов"
+,"Put it in the yard by the main pedestal, behind it or by the ramps",,,"Ставь во двор у главного пьедестала, за ним или у пандусов"
 ,Don't block the chest,,,Нельзя загораживать сундук
 ,Too close to another device,,,Слишком близко к другому устройству
 ,No such device,,,Нет такого устройства
@@ -452,7 +452,7 @@ Defense.WrongLevel,This device is for another museum level — buy a new one for
 ,Close the door!,,,Закрой дверь!
 ,Thieves are coming!,,,Воры идут!
 ,The door held! Hit the thief!,,,Дверь держит! Бей вора!
-,You saved your monster!,,,Ты спас монстра!
+,You saved your monster!,,,Монстр спасён!
 ,Buy a Steel Door!,,,Купи стальную дверь!
 ,Put the Steel Door at the entrance!,,,Поставь стальную дверь на вход!
 ,Door closed! Wait for the night,,,Дверь закрыта! Жди ночи
@@ -473,7 +473,7 @@ Guide.Earn.One,+{1} coins every second!,,,+{1} монета в секунду!
 Guide.Earn.Few,+{1} coins every second!,,,+{1} монеты в секунду!
 Guide.Earn.Many,+{1} coins every second!,,,+{1} монет в секунду!
 Guide.RaidIn,Raid Night in {1} min,,,Судная ночь через {1} мин
-,2 min before: buy a Steel Door,,,За 2 минуты до неё купи стальную дверь
+,Buy a Steel Door. Place it 2 min before,,,Купи стальную дверь. Ставь за 2 минуты до ночи
 ,Real thieves are players. You can snatch too!,,,Воруют другие игроки. И ты можешь!
 ,Got it!,,,Понятно!
 ,"Train here: fly farther, hit harder!",,,"Качайся: летишь дальше, бьёшь сильнее!"
@@ -498,7 +498,7 @@ Inventory.StatsCompact,"Items: <font color=""{1}"">{2}</font>  Spots: <font colo
 Inventory.Stats,"Items: <font color=""{1}"">{2}</font>   Pedestals: <font color=""{3}"">{4}/{5}</font>   Income: <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>   Постаменты: <font color=""{3}"">{4}/{5}</font>   Доход: <font color=""#60E87A"">+{6}/сек</font>"
 Shop.PriceForColored,"Price: <font color=""{1}"">{2}</font> for ×{3}",,,"Цена: <font color=""{1}"">{2}</font> за {3} шт."
 Shop.Have,"Have: <font color=""{1}"">{2}</font>",,,"Есть: <font color=""{1}"">{2}</font>"
-Shop.YouHave,"You have: <font color=""#60E87A"">{1}</font>",,,"У вас: <font color=""#60E87A"">{1}</font>"
+Shop.YouHave,"You have: <font color=""#60E87A"">{1}</font>",,,"У тебя: <font color=""#60E87A"">{1}</font>"
 Upgrade.SpotsMore,"Spots: {1} <font color=""{2}"">(+{3})</font>",,,"Мест: {1} <font color=""{2}"">(+{3})</font>"
 Upgrade.DefenseMore,"Defense: {1} <font color=""{2}"">(+{3})</font>",,,"Защита: {1} <font color=""{2}"">(+{3})</font>"
 Upgrade.BalconyOpens,"<font color=""{1}"">Balcony opens</font>",,,"<font color=""{1}"">Откроется балкон</font>"
@@ -506,8 +506,8 @@ Upgrade.SpotsTo,"Spots: {1} <font color=""{2}"">→ {3}</font>",,,"Места: {
 Upgrade.MaxLevel,"<font color=""{1}"">Museum at max level</font>",,,"<font color=""{1}"">Музей максимального уровня</font>"
 Upgrade.PriceLine,"Level {1} — <font color=""{2}"">{3}</font>",,,"Уровень {1} — <font color=""{2}"">{3}</font>"
 Upgrade.OpensIn,"<font color=""{1}"">{2}</font> · opens in {3}",,,"<font color=""{1}"">{2}</font> · откроется через {3}"
-Upgrade.Short,"Need <font color=""{1}"">{2}</font> more · you have {3}",,,"Не хватает <font color=""{1}"">{2}</font> · у вас {3}"
-Upgrade.Enough,"You have: <font color=""{1}"">{2}</font> — enough",,,"У вас: <font color=""{1}"">{2}</font> — хватает"
+Upgrade.Short,"Need <font color=""{1}"">{2}</font> more · you have {3}",,,"Не хватает <font color=""{1}"">{2}</font> · у тебя {3}"
+Upgrade.Enough,"You have: <font color=""{1}"">{2}</font> — enough",,,"У тебя: <font color=""{1}"">{2}</font> — хватает"
 Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
 ,Desert I,,,Пустыня I
 ,Desert II,,,Пустыня II
@@ -622,7 +622,7 @@ Museum.PlinthReplacedToRoof,Entrance spot {1}: {2}. {3} moved to the roof,,,Ме
 ,RAID NIGHT SPOT,,,МЕСТО НА СУДНУЮ НОЧЬ
 ,Set up your defenses!,,,Поставь защиту музея!
 ,Guard your monsters or snatch one!,,,Береги своих монстров или укради чужого!
-,New dumbbell! Go to the “Upgrade” sign,,,Новая гантель! Иди к табличке „Улучшить“
+,New dumbbell! Go to the “Upgrade” sign,,,Новая гантель! Иди к табличке «Улучшить»
 Gym.PowerUp,+{1}/s > +{2}/s,,,+{1}/с > +{2}/с
 ,This is their only monster,,,Это его единственный монстр
 Theft.Started,Someone is snatching your {1}!,,,Кто-то крадёт: {1}!
@@ -647,3 +647,12 @@ RaidSign.Door,DOOR,,,ДВЕРЬ
 RaidSign.Safe,SAFE,,,ЗАЩИЩЁН
 RaidSign.Robbed,ROBBED,,,ОГРАБЛЕН
 RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУСТО
+,Break-in failed — try again,,,Взлом сорвался — попробуй ещё раз
+,Guard your monsters!,,,Береги своих монстров!
+,You're protected tonight until you attack,,,"Этой ночью ты под защитой, пока не нападёшь сам"
+,This player is protected for now,,,Этот игрок пока под защитой
+,Moon Night,,,Лунная ночь
+,Luck x2!,,,Удача x2!
+,No one to raid tonight,,,Сегодня грабить некого
+Throw.NoKind,No {1} yet — buy some in the Shop,,,{1}: пока нет — купи в «Магазине»
+Defense.LockpickOpens,Opens: {1},,,Подходит: {1}

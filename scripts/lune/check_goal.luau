@@ -259,6 +259,7 @@ for _, text in
 	{
 		"Set up your defenses!",
 		"Guard your monsters or snatch one!",
+		"Guard your monsters!",
 		"New dumbbell! Go to the “Upgrade” sign",
 		"Extra metres = more luck",
 	}
