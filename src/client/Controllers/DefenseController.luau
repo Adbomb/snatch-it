@@ -15,7 +15,8 @@
 -- World.Plots, собираются при каждой перерисовке. Всё проверяет сервер (DefenseAction).
 -- Только в Studio (в фоне, без мыши): атрибут игрока DevPlace «Trap 0.5 0.6» — короткое касание в этой точке экрана
 -- (доли ширины и высоты), «Trap 0.5 0.6 0.7 0.6» — палец проехал от первой точки до второй (образец не ставит), «ok» —
--- «Поставить», «buy Door» — нажать «Buy» двери, nil — убрать.
+-- «Поставить», «buy Door» — нажать «Buy» двери, «buy 2» — отмычки 2-го уровня, «tab Hack» — вкладка «Break-in», nil —
+-- убрать.
 -- D119 п. 5: стальная дверь — первой строкой; не хватает монет — «Need $200», места заняты (стоящими и запасом) —
 -- «No room»; «Buy» гаснет сразу после нажатия (у отмычек — тоже) и пока такое устройство стоит или лежит в запасе; в
 -- подготовку сверху — «Works for one night».
@@ -827,6 +828,11 @@ function DefenseController.Init()
 				confirmPlacing()
 			elseif words[1] == "buy" and DefenseRules.IsType(words[2]) then
 				buyOnce(words[2], "BuyDefense", words[2])
+			elseif words[1] == "buy" and x then
+				buyOnce("L" .. x, "BuyHack", x)
+			elseif words[1] == "tab" and tabButtons[words[2]] then
+				tab = words[2]
+				render()
 			elseif x and y and T.Ghost[words[1]] then
 				if placing ~= words[1] then
 					startPlacing(words[1])
