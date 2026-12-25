@@ -1,10 +1,10 @@
 --!nocheck
 -- Модель темпа первого выпуска (D122, docs/LOGIC_PLAN.md 3и): сколько минут новичок идёт до зоны 12. Правила — как в
--- игре (ThrowRules, CatchRules, MuseumRules, Progression), поведение — по плану: выстрел раз в 24 с; половину времени
--- стреляет, половину качается, 10 % простоя; ошибка нажатия σ 0.09 от верха шкалы, 8 % нажатий наугад; Турбо и Мега —
--- по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из гантели и музея; в лунную ночь
--- удача ×2 (D126); в каждую Судную ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог —
--- медиана 60 прогонов.
+-- игре (ThrowRules, CatchRules, MuseumRules, Progression, HatchRules), поведение — по плану: выстрел раз в 28 с (показ не
+-- пропускается, D128); половину времени стреляет, половину качается, 10 % простоя; ошибка нажатия σ 0.09 от верха шкалы,
+-- 8 % нажатий наугад; Турбо и Мега — по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из
+-- гантели и музея; в лунную ночь удача ×2 (D126); доход монстра — с вылупления (D130), сила музея — сразу; в каждую
+-- Судную ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог — медиана 60 прогонов.
 -- Запуск: lune run scripts/lune/sim_pace.luau [прогонов]. Код 1 — темп разошёлся с целью больше чем на треть.
 
 local process = require("@lune/process")
@@ -14,12 +14,13 @@ local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local Progression = Env.Require("ReplicatedStorage.Shared.Config.Progression")
 local CatchRules = Env.Require("ReplicatedStorage.Shared.CatchRules")
 local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
+local HatchRules = Env.Require("ReplicatedStorage.Shared.HatchRules")
 local MuseumRules = Env.Require("ReplicatedStorage.Shared.MuseumRules")
 local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
 
 local RUNS = tonumber(process.args[1]) or 60
 local STEP = 5 -- шаг времени, с
-local SHOT, IDLE, SPREAD, BLIND = 24, 0.1, 0.09, 0.08
+local SHOT, IDLE, SPREAD, BLIND = 28, 0.1, 0.09, 0.08
 local PACK_SHARE, PACK_MINUTES, LOSS = 0.1, 4, 0.2
 local LIMIT = 600 * 60 -- дольше не считаем, с
 
@@ -33,7 +34,7 @@ end
 local function run(): any
 	local out = { zone = {}, power = {}, dumbbell = {}, museum = {}, boss = nil }
 	local coins, strength, dumbbell, museum = 0, 0, 1, 1
-	local shown: { any } = {} -- экспонаты: { income, rarity }
+	local shown: { any } = {} -- экспонаты: { income, rarity, hatch — когда вылупится }
 	local stock = { Turbo = 0, Mega = 0 }
 	local meters, boss = {}, 0
 	local t, nextShot = 0, 0
@@ -44,7 +45,7 @@ local function run(): any
 	while t < LIMIT do
 		local income, bonus = boss, 0
 		for _, e in shown do
-			income += e.income
+			income += if t >= e.hatch then e.income else 0
 			bonus += Progression.MuseumPower.Rarity[e.rarity]
 		end
 		t += STEP
@@ -98,7 +99,9 @@ local function run(): any
 				out.boss = out.boss or minute
 			end
 			-- в музей, если лучше худшего; лишний — в лавку
-			table.insert(shown, { income = math.floor(ThrowRules.RarityIncome(zone, rarity) + 0.5), rarity = rarity })
+			local gain = math.floor(ThrowRules.RarityIncome(zone, rarity) + 0.5)
+			local hatch = if plain then t else t + HatchRules.Seconds(ThrowRules.SellPrice(gain))
+			table.insert(shown, { income = gain, rarity = rarity, hatch = hatch })
 			table.sort(shown, function(a, b)
 				return a.income > b.income
 			end)

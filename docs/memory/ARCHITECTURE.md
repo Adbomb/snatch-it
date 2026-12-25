@@ -919,6 +919,17 @@
   Конец показа держит сервер: `Pending.ready` = посадка + `Show.ShownShare` × `CaptureScene.Duration` (босс — оба
   акта), ранний «Shown» ждёт до него; пока показ идёт — посадка, «Sell» и «Drop» отвечают «Finish catching first»
   (`CarryService.IsShowing`), действия `AutoSell` у ThrowAction нет. Проверка — `scripts/lune/check_landing.luau`.
+- **D130 вылупление (2026-12-25):** правила — `Shared/HatchRules` (срок по цене, шар, рост шара), числа — `Throw.Hatch`.
+  Поля особи `hatchAt` (время сервера) и `ball` (вид Ловибума) — в реестре, в записи профиля (`Inventory.Normalize`
+  чистит негодные), в строках окна инвентаря и атрибутами детали `HatchAt`, `HatchBall`. Срок ставит
+  `ThrowService.resolve` в миг выстрела (не в обучении и не боссу; множитель `HatchScale` — только Studio). Доход:
+  `IncomeService.TotalFor(userId, now?)` пропускает закрытых, сообщение «hatched!» — оттуда же, раз за такт, первый
+  такт после входа молчит. Клиент: `CreatureController` прячет закрытого (и под завесой) и ведёт список `Closed`;
+  `HatchController` рисует шар «Hatch» внутри корня монстра, подпись (`Shared/ItemLabel`, общий с `ItemFactory`),
+  раскрытие и прыжок с пылью (`PresentationController.Drop`), показ редкого гостя — `PresentationController.Hatched`;
+  за `Hatch.Soon` с собирает карты монстра (`MonsterWarm`), иначе он выскочил бы серым. Инвентарь: закрытый —
+  отдельной карточкой со временем. DevTools: `ThrowHatch <множитель>|off`; атрибуты папки `HatchAfter` (с) и
+  `HatchBall` — монстры `Exhibit`, `Keep` закрыты. Проверка — `scripts/lune/check_hatch.luau`, `check_inventory`.
 - **D101 шаг 12 (уборка):** удалены `World/ThrowPose`, `World/GroundCrack`, обёртка `World/ThrowPath` (путь — прямо
   `Shared/FlightPath`, без `OnEdge`/`NearEdge`), `Throw.Show.Windup`, `Throw.Crack`, `Sounds.GroundCrack`,
   `Capture.Throw`, `LaunchDelay`, числа камеры замаха. `DevShotSound` — слои через «+» (выстрел + свист через 0.05 с).
