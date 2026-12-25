@@ -289,6 +289,7 @@ GameConfig.World = {
 GameConfig.Museum = {
 	SlotsByLevel = Progression.Museum.Slots,
 	MaxSlots = Progression.Museum.Slots[#Progression.Museum.Slots],
+	LockedShown = 2, -- сколько следующих закрытых мест видно за открытыми; остальных в мире нет (PartBuilder.SetLevel)
 	DisplayDistance = MuseumSet.Reach.Display, -- радиус подсказок у постамента
 	ChestSize = Vector3.new(4, 3, 3),
 	ChestDistance = MuseumSet.Reach.Chest, -- радиус подсказки «В инвентарь» на сундуке

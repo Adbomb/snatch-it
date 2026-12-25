@@ -5,7 +5,8 @@
 -- плиту ловушки 7.8 подальше от ступеней, луча, мебели и постаментов; дверь взлома и лазер «Вход» — на своих местах; пять повёрнутых участков, их тумбы, крыши и хранилища не пересекаются и стоят
 -- на земле, место за полосой броска пустое; дальность «Украсть» — как в плане. Пять участков собираются кодом игры
 -- (Util/PartBuilder, World/Models/MuseumB): место крыши 21 — со стороны тумбы, тумба — ровно по размеру и месту, на
--- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается. Лестница на крышу (D123) — тоже кодом
+-- вывеске — имя хозяина или название, статуя стоит на тумбе, прячется и возвращается; из закрытых мест в мире стоят только
+-- два следующих за открытыми. Лестница на крышу (D123) — тоже кодом
 -- игры: закреплена и твёрдая, по ней и мимо неё проходят, табличка и подписи плит ничего не режут, вся она — «в музее»
 -- (MuseumSpace.WithinLocal), а точка за дверью — снаружи и свободна. Старый набор сверяет
 -- dump_museum.luau, общую раскладку обоих — check_museum_layout.luau.
@@ -704,6 +705,32 @@ for i, plot in plots do
 		local spot = origin:PointToObjectSpace(built.roofSpots[slot].CFrame.Position)
 		local lift = Vector3.new(0, L.RoofAccess.Spot.Height, 0)
 		check(close(spot, want + lift), "«Украсть» у места " .. slot .. " не там" .. tag)
+	end
+	-- закрытые места: за открытыми стоят два следующих — тумба, серый верх и табличка, — остальных в мире нет
+	local standing = built.model:FindFirstChild("Showcases")
+	local shown = 8 -- участок собран музеем 1-го уровня: открыты 6
+	check(#standing:GetChildren() == shown, "мест у нового участка " .. #standing:GetChildren() .. tag)
+	for _, case in { { 5, 12 }, { 9, 20 }, { 10, 20 }, { 1, 8 } } do
+		local level, want = case[1], case[2]
+		local at = (" на уровне %d"):format(level) .. tag
+		local added = PartBuilder.SetLevel(built, level)
+		check(#added == math.max(want - shown, 0), "появилось мест " .. #added .. at)
+		shown = want
+		check(#standing:GetChildren() == want, "стоит мест " .. #standing:GetChildren() .. at)
+		for slot, showcase in built.showcases do
+			local open = slot <= GameConfig.Museum.SlotsByLevel[level]
+			check(showcase:GetAttribute("Open") == open, "место " .. slot .. " не по уровню" .. at)
+			check((showcase.Parent == standing) == (slot <= want), "видно ли место " .. slot .. at)
+			if slot <= want then
+				local plaque = showcase:FindFirstChild("Plaque")
+				local bar = plaque and plaque:FindFirstChild("Bar", true)
+				check(showcase.CanCollide and showcase:FindFirstChild("Dress") ~= nil, "пустое место " .. slot .. at)
+				check(
+					bar ~= nil and (showcase:FindFirstChild("FreeCube") ~= nil) == open,
+					"место " .. slot .. ": табличка не та" .. at
+				)
+			end
+		end
 	end
 	local first = origin:PointToObjectSpace(built.roofSpots[21].CFrame.Position)
 	check(first.X * s > 0, "место 21 не со стороны тумбы" .. tag)

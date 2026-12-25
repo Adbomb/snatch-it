@@ -5,7 +5,7 @@
 -- GymService); уровень гантели владельца — атрибут для таблички «Улучшение».
 -- plot.side — с какой стороны входа тумба Легендарного (D117 п. 3): 1, -1 или 0 (тумбы нет), от неё — места крыши.
 -- Атрибуты модели участка для клиента: OwnerUserId, OwnerName, MuseumLevel, FloorOrigin, DumbbellLevel (0 — нет).
--- Зависит от Util/PartBuilder, World/MapLayout, GameConfig, Util/Log.
+-- Зависит от Util/PartBuilder, Util/PedestalRoom, World/MapLayout, GameConfig, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -15,6 +15,7 @@ local Log = require(ServerScriptService.Server.Util.Log)
 local FarWalls = require(ServerScriptService.Server.World.FarWalls)
 local MapLayout = require(ServerScriptService.Server.World.MapLayout)
 local PartBuilder = require(ServerScriptService.Server.Util.PartBuilder)
+local PedestalRoom = require(ServerScriptService.Server.Util.PedestalRoom)
 
 export type Plot = {
 	index: number,
@@ -134,14 +135,16 @@ function PlotService.Assign(player: Player): Plot?
 	return nil
 end
 
--- Показывает музей уровня level на участке (D48-C): здание, галереи с уровня Gallery.Level, открытые места.
--- Если уровень тот же — ничего не меняется.
+-- Показывает музей уровня level на участке (D48-C): открытые места и следующие закрытые. Появилось место там, где
+-- кто-то стоял, — его выводит на пол. Если уровень тот же — ничего не меняется.
 function PlotService.ShowLevel(plot: Plot, level: number)
 	if plot.level == level then
 		return
 	end
 	plot.level = level
-	PartBuilder.SetLevel(plot, level)
+	for _, showcase in PartBuilder.SetLevel(plot, level) do
+		PedestalRoom.Clear(showcase, Vector3.zero)
+	end
 end
 
 -- Уровень гантели владельца участка (nil — участок свободен): атрибут DumbbellLevel для таблички «Улучшение».

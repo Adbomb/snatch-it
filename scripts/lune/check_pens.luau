@@ -653,6 +653,7 @@ local MapLayout = Env.Require("ServerScriptService.Server.World.MapLayout")
 for _, fill in { { "Common" }, { "Rare" }, { "Common", "Rare", "Epic" } } do
 	local folder = roblox.Instance.new("Folder")
 	local plot = PartBuilder.BuildPlot(3, MapLayout.PlotCFrame(3), folder)
+	PartBuilder.SetLevel(plot, 10) -- в мире все 20 мест
 	local pens = 0
 	for slot, showcase in plot.showcases do
 		local id, rarity = kinds[slot % #kinds + 1], fill[slot % #fill + 1]

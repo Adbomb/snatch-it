@@ -9143,16 +9143,19 @@ local function setMuseumLevel(player: any, level: number)
 end
 
 test(
-	"D101: места по уровням (SlotsByLevel), порядок открытия как утверждён, балкон с уровня 6",
-	function(A, _B, ctx)
+	"D101: места по уровням (SlotsByLevel), порядок открытия как утверждён, балкон с уровня 6; из закрытых видны 2 следующих",
+	function(A, B, ctx)
 		local plot = plotOf(A)
 		for level = 1, 10 do
 			setMuseumLevel(A, level)
 			local standing, open, wrong = 0, 0, 0
+			local shown = math.min(GameConfig.Museum.SlotsByLevel[level] + 2, 20)
 			for slot, showcase in plot.showcases do
-				if showcase.Parent then
+				local inWorld = showcase:IsDescendantOf(workspace)
+				if inWorld then
 					standing += 1
 				end
+				check(inWorld == (slot <= shown), ("ур. %d: видно ли место %d"):format(level, slot))
 				local isOpen = showcase:GetAttribute("Open") == true
 				if isOpen then
 					open += 1
@@ -9161,7 +9164,10 @@ test(
 					wrong += 1
 				end
 			end
-			check(standing == 20, ("ур. %d: постаментов %d, ждали 20"):format(level, standing))
+			check(
+				standing == shown,
+				("ур. %d: постаментов %d, ждали %d"):format(level, standing, shown)
+			)
 			check(
 				open == GameConfig.Museum.SlotsByLevel[level],
 				("ур. %d: открыто %d мест"):format(level, open)
@@ -9173,6 +9179,20 @@ test(
 			)
 		end
 		check(Layout.BalconyLevel == 6, "балкон не с уровня 6")
+		-- закрытое место встаёт там, где кто-то стоял: его выводит на пол, внутри тумбы он не остаётся
+		setMuseumLevel(A, 1)
+		local late = plot.showcases[9]
+		check(late.Parent == nil, "место 9 видно на уровне 1")
+		local PedestalRoom = require(Server.Util.PedestalRoom)
+		PedestalRoom.Extra[B] = true
+		B:MoveTo((late.CFrame * CFrame.new(0, 1 - late.Size.Y / 2, 0)).Position)
+		setMuseumLevel(A, 2)
+		PedestalRoom.Extra[B] = nil
+		local off = late.CFrame:PointToObjectSpace(B.Character.HumanoidRootPart.Position)
+		check(
+			late.Parent ~= nil and math.max(math.abs(off.X), math.abs(off.Z)) > late.Size.X / 2,
+			"остался внутри появившегося места: " .. tostring(off)
+		)
 		-- на уровне 5 место 12 (балкон) закрыто: выставить нельзя; на уровне 6 — можно
 		setMuseumLevel(A, 5)
 		near(A, plot.showcases[12])
@@ -10090,6 +10110,10 @@ do
 					("ур. %d: открыто %d мест"):format(level + 1, open)
 				)
 				check(open > openBefore, ("ур. %d: мест не прибавилось"):format(level + 1))
+				check(
+					standing == math.min(open + 2, 20),
+					("ур. %d: постаментов стоит %d"):format(level + 1, standing)
+				)
 				check(
 					MuseumService.SlotCount(A) == open,
 					("ур. %d: сервер считает другое число мест"):format(level + 1)

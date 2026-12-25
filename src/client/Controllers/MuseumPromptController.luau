@@ -214,6 +214,7 @@ function MuseumPromptController.Init()
 	player:GetAttributeChangedSignal("CarryingItemId"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("CarryingUid"):Connect(refreshAll) -- снимается после CarryingItemId: «Replace»
 	player:GetAttributeChangedSignal("StorageCount"):Connect(refreshAll)
+	player:GetAttributeChangedSignal("MuseumSlots"):Connect(refreshAll) -- куплен уровень: места открылись
 	player:GetAttributeChangedSignal("InCannon"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("DumbbellLevel"):Connect(refreshAll)
 	player:GetAttributeChangedSignal("Knocked"):Connect(refreshAll)

@@ -7,7 +7,8 @@
 -- World/Plaque на пюпитре — «СВОБОДНО» с голограммой, название и доход экспоната или «откроется на ур. N», D50; верх-
 -- индикатор свободного и закрытого места, точка лампы Lamp с прожектором презентации и подсветкой), сундук Chest,
 -- поле качалки и табличка «Улучшение» (D34, D36). Здание от уровня не зависит (все крылья стоят сразу): SetLevel
--- решает, какие места открыты (GameConfig.Museum.SlotsByLevel); закрытые — табличка уровня и серый верх, как у D48.
+-- решает, какие места открыты (GameConfig.Museum.SlotsByLevel); из закрытых в мире стоят LockedShown следующих — табличка
+-- уровня и серый верх, как у D48, остальные места — без родителя.
 -- Только геометрия, без логики. Карту строит World/WorldBuilder.
 -- Зависит от GameConfig, Config/Items, Config/MuseumSet, Config/Rarities, Config/Textures, Shared/PenRules, World/MapLayout,
 -- World/ModelBuilder, World/Models/MuseumB, World/Models/Museum, World/Models/Gym, World/Palette, World/Plaque.
@@ -213,6 +214,9 @@ local function refreshPlace(showcase: BasePart, show: { itemId: string, rarity: 
 	local rarity = if show then show.rarity elseif taken then rarityOf(exhibit) else nil
 	local itemId = if show then show.itemId else exhibit and exhibit:GetAttribute("ItemId")
 	PartBuilder.FitShowcase(showcase, itemId, rarity)
+	if not showcase.Parent then
+		return -- места сейчас нет в мире (SetLevel): вид — когда появится
+	end
 	local base = showcase.CFrame * CFrame.new(0, -showcase.Size.Y / 2, 0)
 	local kind = if not open then "locked" elseif taken then "taken" else "free"
 	if place then
@@ -339,7 +343,7 @@ function PartBuilder.BuildPlot(index: number, origin: CFrame, parent: Instance):
 		MuseumB.SetOwner(building, model:GetAttribute("OwnerName") or "")
 	end)
 
-	-- 20 мест музея Б: все стоят, открытые — по уровню (SetLevel).
+	-- 20 мест музея Б: какие стоят и какие открыты — по уровню (SetLevel).
 	local showcaseFolder = Instance.new("Folder")
 	showcaseFolder.Name = "Showcases"
 	showcaseFolder.Parent = model
@@ -458,16 +462,25 @@ function PartBuilder.RefreshPlace(showcase: BasePart)
 end
 
 -- Открытые места музея уровня level (1–10): первые SlotsByLevel[level] мест (порядок мест — по уровням открытия
--- Layout.Places). Здание не меняется.
-function PartBuilder.SetLevel(plot: LevelTarget, level: number)
+-- Layout.Places). За ними стоят LockedShown закрытых, остальных в мире нет: деталь места остаётся только в
+-- plot.showcases. Здание не меняется. Возвращает места, которые сейчас появились.
+function PartBuilder.SetLevel(plot: LevelTarget, level: number): { BasePart }
 	local model = plot.model
 	model:SetAttribute("MuseumLevel", level)
 	local slots = GameConfig.Museum.SlotsByLevel
 	local open = slots[level] or slots[1]
+	local folder = model:FindFirstChild("Showcases")
+	local added = {}
 	for slot, showcase in plot.showcases do
 		showcase:SetAttribute("Open", slot <= open)
+		local shown = slot <= open + GameConfig.Museum.LockedShown
+		if shown and not showcase.Parent then
+			table.insert(added, showcase)
+		end
+		showcase.Parent = if shown then folder else nil
 		refreshPlace(showcase)
 	end
+	return added
 end
 
 return PartBuilder

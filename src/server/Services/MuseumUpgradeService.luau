@@ -6,8 +6,8 @@
 -- Порядок: проверки → запись профиля (DataService.UpgradeMuseum: монеты, уровень и продажа старой защиты, D126 п. 7, —
 -- одним действием) → мир и клиент
 -- (здание и открытые места — PlotService.ShowLevel; атрибуты, инвентарь, защита) → сохранение. Между проверками и
--- записью нет yield. Предметы, их места и доход не меняются: 20 постаментов стоят на участке с самого начала, у
--- нового уровня открываются следующие места.
+-- записью нет yield. Предметы, их места и доход не меняются: у нового уровня открываются следующие места,
+-- а за ними появляются закрытые (PartBuilder.SetLevel).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PlotService, InventoryService, DefenseService, Shared/MuseumRules, Shared/GameTime,
 -- Shared/NumberFormat, Util/RateLimiter, Util/Notify, Util/Log, Remotes, GameConfig.
 

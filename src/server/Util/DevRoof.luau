@@ -260,11 +260,11 @@ local function fill(plot: PlotService.Plot): number
 	local folder = Instance.new("Folder")
 	folder.Name = FILL
 	local count = 0
-	for _, showcase in plot.model:FindFirstChild("Showcases"):GetChildren() do
-		local slot = showcase:GetAttribute("Slot")
-		if slot and not showcase:GetAttribute("Occupied") then
+	for slot, showcase in plot.showcases do
+		if not showcase:GetAttribute("Occupied") then
 			local itemId, rarity = DevRoof.Pick(plot, slot)
 			local before = showcase.Size
+			showcase.Parent = plot.model:FindFirstChild("Showcases") -- дальних закрытых в мире нет (SetLevel)
 			PartBuilder.ShowPlace(showcase, itemId, rarity)
 			PedestalRoom.Clear(showcase, before) -- как у настоящего экспоната (D119)
 			local part = lively(itemId, rarity, "Pedestal")
