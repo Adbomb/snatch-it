@@ -4,7 +4,7 @@
 -- «Нажмите, чтобы бросить!», после нажатия — «Идеально!», и заряженный вид «Boom», «Turbo 2» (D125)), чёрные поля
 -- кино, затемнение и вспышка; в полёте — светлая плашка:
 -- бегущие метры, под ними ветер и удача, и тёмная полоса с названием зоны, над которой летим; с удара — строка итога
--- «Power 430 + Shot 45 − Wind 25 = 450 m» и «NEW RECORD!» (Sum); на раскрытии — «1 из N» сверху, имя по буквам снизу;
+-- «Power 430 + Shot 45 − Wind 25 = 450 m» и «NEW RECORD!» (Sum), под ней — значок силы и «+580» (D131); на раскрытии — «1 из N» сверху, имя по буквам снизу;
 -- на карточке — «Удача!» с лучами за числом, редкость этажа, имя, доход и метка «Новинка!». Шрифт — Montserrat Stud-UI
 -- (D105: кириллица и другие языки). Нажатие в любом месте экрана — бросок. Панель у пушки — UI/ThrowPanel.
 -- Только показ: что показывать, решает Controllers/ThrowController; появления считаются по времени в Update.
@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CatchRules = require(Shared:WaitForChild("CatchRules"))
 local HudMath = require(Shared:WaitForChild("HudMath"))
 local Loc = require(Shared:WaitForChild("Loc"))
+local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 local HudIcons = require(script.Parent:WaitForChild("HudIcons"))
@@ -53,6 +54,8 @@ local zoneLabel: TextLabel
 local sumRow: Frame
 local sumLabel: TextLabel
 local recordLabel: TextLabel
+local gainRow: Frame
+local gainLabel: TextLabel
 local reveal: Frame
 local oneIn: TextLabel
 local lucky: TextLabel
@@ -429,6 +432,26 @@ function ThrowHud.Init(parent: Instance)
 		local size = math.max(M.Min, px(M.Size))
 		recordLabel.TextSize, sumLabel.TextSize = size, size
 	end)
+	-- под ней — сила за полёт (D131): значок и «+580»; слова нет — «Power» в строке итога значит метры
+	local gainList, gainIcon
+	gainRow, gainList = row(gui, "Gain")
+	gainRow.Visible = false
+	gainIcon = new("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Image = (HudIcons.Get("Strength")),
+		ScaleType = Enum.ScaleType.Fit,
+		LayoutOrder = 1,
+		ZIndex = 10,
+	}, gainRow)
+	gainLabel = text(gainRow, "Text", M.Size)
+	gainLabel.LayoutOrder = 2
+	table.insert(layouts, function()
+		gainRow.Position = UDim2.new(0.5, 0, 0, fromTop(M.GainAt))
+		gainList.Padding = UDim.new(0, px(M.GainGap))
+		gainLabel.TextSize = math.max(M.Min, px(M.Size))
+		gainIcon.Size = UDim2.fromOffset(px(M.GainIcon), px(M.GainIcon))
+	end)
 
 	-- раскрытие: «1 из N» сверху (с «Удача!» и лучами на карточке), имя по буквам снизу
 	local R = T.Reveal
@@ -761,7 +784,11 @@ end
 -- обе надписи мельче (длинный перевод, узкий телефон); пока строка всплывает, её ширина не меряется.
 local function placeSum()
 	local M = T.Sum
-	local at = if reveal.Visible and oneIn.Visible then M.UnderLucky else M.At
+	local crowded = reveal.Visible and oneIn.Visible
+	local at = if crowded then M.UnderLucky else M.At
+	if crowded then
+		gainRow.Visible = false -- строке силы места больше нет
+	end
 	sumRow.Position = UDim2.new(0.5, 0, 0, fromTop(at))
 	if pops[scaleOf(sumRow)] then
 		return
@@ -777,10 +804,12 @@ local function placeSum()
 	end
 end
 
--- Итог дальности (ThrowHud.SumText) вместо плашки полёта; record — «NEW RECORD!» перед ним; nil — убрать.
-function ThrowHud.Sum(label: string?, record: boolean?)
+-- Итог дальности (ThrowHud.SumText) вместо плашки полёта; record — «NEW RECORD!» перед ним; gain — сила за полёт
+-- строкой ниже, до «1 из N»; nil — убрать.
+function ThrowHud.Sum(label: string?, record: boolean?, gain: number?)
 	if not label then
 		sumRow.Visible = false
+		gainRow.Visible = false
 		return
 	end
 	plate.Visible = false
@@ -788,6 +817,11 @@ function ThrowHud.Sum(label: string?, record: boolean?)
 	recordLabel.Visible = record == true
 	local size = math.max(T.Sum.Min, px(T.Sum.Size))
 	recordLabel.TextSize, sumLabel.TextSize = size, size
+	if gain and not gainRow.Visible then
+		gainLabel.Text = "+" .. NumberFormat.Short(gain)
+		gainRow.Visible = true
+		pop(gainRow, 1.3, 0.3)
+	end
 	placeSum()
 	if not sumRow.Visible then
 		sumRow.Visible = true

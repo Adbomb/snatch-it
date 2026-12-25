@@ -60,6 +60,9 @@ return {
 		UnderLucky = 65,
 		Gap = 14,
 		Margin = 14,
+		GainAt = 52, -- под строкой — сила за полёт (D131): значок GainIcon и «+580»; с «1 из N» её нет
+		GainIcon = 26,
+		GainGap = 4,
 	},
 	Reveal = {
 		OneIn = 36, -- «1 из N» — золотом и крупнее (владелец 2026-11-28)

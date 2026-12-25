@@ -3,7 +3,8 @@
 -- (World/HandDumbbell, видна всем; подъём рисует клиент, Controllers/TrainingController). Состояние проверяется
 -- каждые GameConfig.Gym.StateCheck секунд и сразу при подъёме экспоната и нокауте; вышел, взял экспонат, нокаут,
 -- смерть — гантель пропадает. Сила = сила гантели × (1 + сила музея, D31) — раз в TickSeconds по общему серверному
--- времени (клиенты по нему же ставят верх подъёма в момент начисления). Чужой в поле — только подсказка «Это гантель
+-- времени (клиенты по нему же ставят верх подъёма в момент начисления). Сколько силы дают N секунд качания — Gain,
+-- начислить — Give: ими же ThrowService даёт силу за полёт (D131). Чужой в поле — только подсказка «Это гантель
 -- игрока X». Улучшение гантели за монеты — подсказка «Улучшить гантель» и кнопка на табличке своего двора; сервер
 -- сам проверяет владельца, расстояние, уровень и монеты. Сила, монеты и уровень гантели — в профиле; для
 -- интерфейса — атрибуты игрока Strength, Coins, DumbbellLevel, Training и MuseumBonus (сила музея в целых процентах — для
@@ -100,16 +101,30 @@ end
 -- Сила прибавилась в своём поле (новая сила) — для обучения (задаёт GuideService, D119).
 GymService.OnTrained = nil :: ((player: any, strength: number) -> ())?
 
-local function train(player: Player)
+-- Сколько силы дают seconds секунд качания своей гантелью с бонусом музея; 0 — профиля нет.
+function GymService.Gain(player: Player, seconds: number): number
 	local data = DataService.GetData(player)
 	if not data then
-		return
+		return 0
 	end
-	local gain = Dumbbell.Power[data.dumbbellLevel] * (1 + GymService.MuseumPower(player))
+	local tick = Dumbbell.Power[data.dumbbellLevel] * (1 + GymService.MuseumPower(player))
+	return tick * seconds / GameConfig.Gym.TickSeconds
+end
+
+-- Начислить силу: профиль, атрибут, скорость. Возвращает новую силу; nil — не начислено.
+function GymService.Give(player: Player, gain: number): number?
 	local strength = DataService.AddStrength(player, gain)
 	if strength then
 		player:SetAttribute("Strength", strength)
 		CarryService.RefreshSpeed(player)
+	end
+	return strength
+end
+
+local function train(player: Player)
+	local gain = GymService.Gain(player, GameConfig.Gym.TickSeconds)
+	local strength = GymService.Give(player, gain)
+	if strength then
 		Remotes.FireClient(Remotes.Names.GymGain, player, gain)
 		local onTrained = GymService.OnTrained
 		if onTrained then

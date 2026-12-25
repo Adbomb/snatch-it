@@ -6122,7 +6122,9 @@ local function throwOnce(player: any, kind: string, perfect: boolean, wind: (num
 		"бросок не начался: " .. table.concat(player:Notices(), "; ")
 	)
 	check(ThrowService.Press(player, workspace:GetServerTimeNow()), "нажатие не принято")
+	local strength = DataService.GetData(player).strength
 	ThrowService.Handlers.Land(player) -- полёт не ждём: сразу в месте покоя
+	DataService.GetData(player).strength = strength -- сила за полёт (D131) — в своём тесте: здесь она сдвигала бы зону
 	local result = lastSent(player, Remotes.Names.ThrowResult)
 	check(result, "нет события результата: " .. table.concat(player:Notices(), "; "))
 	return result
@@ -7169,6 +7171,99 @@ test(
 			)
 			check(told(B, epicText) == 0 and told(B, legendText) == 0, "сообщение чужому")
 		end)
+		if not ok then
+			error(err, 0)
+		end
+	end
+)
+
+test(
+	"D131 сила за полёт: приземление — как 10 с своей гантели с бонусом музея, PERFECT — как 20; ровно число выстрела; обучение не пройдено — ничего",
+	function(A, _B, ctx)
+		ensureDay()
+		local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
+		local GuideService = require(Server.Services.GuideService)
+		local Power = GameConfig.Progression.Dumbbell.Power
+		local S = TestPlayer.new("Тест_ученик_сила")
+		S.UserId = A.UserId + 7700
+		ctx.track(S)
+		check(PlayerSession.Join(S, { mock = true }), "новичок не вошёл")
+		local ok, err = pcall(function()
+			displayOwn(ctx, A, 1, TEST_ITEM, "Epic") -- бонус музея
+			local data = DataService.GetData(A)
+			-- выстрел без посадки: событие результата; сила до посадки — прежняя
+			local function fire(player: any, perfect: boolean): any
+				ThrowService.Scale = { period = 2, phase = if perfect then 0.5 else 0 }
+				ThrowService.ForceWind = 0
+				ThrowService.HatchScale = 0
+				throwRolls(0.1, 0, 0.9)
+				player:ClearSent()
+				onPad(player)
+				local before = DataService.GetData(player).strength
+				check(
+					ThrowService.Start(player, "Boom"),
+					"не началось: " .. table.concat(player:Notices(), "; ")
+				)
+				check(ThrowService.Press(player, workspace:GetServerTimeNow()), "нажатие не принято")
+				check(DataService.GetData(player).strength == before, "сила пришла до посадки")
+				return lastSent(player, Remotes.Names.ThrowResult)
+			end
+			local function free(player: any)
+				ThrowService.Shown(player)
+				CarryService.LoseCarried(player, "тест")
+			end
+			for _, case in { { false, Throw.Training.Land }, { true, Throw.Training.Perfect } } do
+				data.strength, data.dumbbellLevel = 100, 3
+				local bonus = GymService.MuseumPower(A)
+				check(bonus > 0, "у музея нет бонуса")
+				local want = Power[3] * (1 + bonus) * case[2]
+				local result = fire(A, case[1] :: boolean)
+				check(
+					result.training and math.abs(result.training - want) < 1e-6,
+					("в итоге %s, ждали %.2f"):format(tostring(result.training), want)
+				)
+				data.dumbbellLevel = 5 -- гантель стала другой в полёте: число — от выстрела
+				ThrowService.Handlers.Land(A)
+				check(
+					math.abs(data.strength - 100 - want) < 1e-6 and A:GetAttribute("Strength") == data.strength,
+					("после посадки сила %.2f, ждали %.2f"):format(data.strength, 100 + want)
+				)
+				ThrowService.Handlers.Land(A)
+				check(
+					math.abs(data.strength - 100 - want) < 1e-6,
+					"вторая посадка снова дала силу"
+				)
+				check(lastSent(A, Remotes.Names.GymGain) == nil, "«+N» гантели за полёт")
+				free(A)
+			end
+
+			-- обучение: до конца — ничего; выстрел на шаге 6 его кончает, но силы за него ещё нет
+			local last = #GuideRules.Steps
+			for step = 1, last do
+				onPad(S)
+				GuideService.Set(S, step)
+				local result = fire(S, true)
+				ThrowService.Handlers.Land(S)
+				check(
+					result.training == nil and DataService.GetData(S).strength == 0,
+					("шаг %d: сила за полёт %s"):format(step, tostring(result.training))
+				)
+				free(S)
+			end
+			check(
+				GuideRules.StepOf(DataService.GetData(S)) == GuideRules.Done,
+				"выстрел на последнем шаге не кончил обучение"
+			)
+			local result = fire(S, false)
+			ThrowService.Handlers.Land(S)
+			check(
+				result.training == Power[1] * Throw.Training.Land and DataService.GetData(S).strength == result.training,
+				"после обучения силы за полёт нет"
+			)
+			free(S)
+		end)
+		GuideService.Set(S, 0)
+		throwCleanup()
 		if not ok then
 			error(err, 0)
 		end

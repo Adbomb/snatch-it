@@ -1551,9 +1551,9 @@ local function beginCard(rest: Vector3, stop: Vector3?, short: boolean, lucky: b
 	scene = { name = "Card", t = 0, rest = rest, stop = stop, short = short }
 end
 
--- Итог дальности с удара о землю: из чего сложились метры, и «NEW RECORD!» (D121).
+-- Итог дальности с удара о землю: из чего сложились метры, «NEW RECORD!» (D121) и сила за полёт (D131).
 function D79.showSum()
-	ThrowHud.Sum(ThrowHud.SumText(result.shot, result.kind), result.record == true)
+	ThrowHud.Sum(ThrowHud.SumText(result.shot, result.kind), result.record == true, result.training)
 end
 
 -- Выстрел: полёт игрока по плану сервера (c — данные пушки из ThrowResult): время — от вылета по часам сервера.

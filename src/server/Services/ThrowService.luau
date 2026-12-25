@@ -80,6 +80,7 @@ local AnnounceService = require(Server.Services.AnnounceService)
 local BossService = require(Server.Services.BossService)
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
+local GymService = require(Server.Services.GymService)
 local IncomeService = require(Server.Services.IncomeService)
 local MoveGuard = require(Server.Services.MoveGuard)
 local NightService = require(Server.Services.NightService)
@@ -124,7 +125,8 @@ type Session = {
 -- В пушке (D101, D102): модель пушки игрока, корень и как он был закреплён до посадки.
 type Seat = { model: Model, root: BasePart, anchored: boolean }
 -- В полёте: путь, время вылета (сервера), корень, его закрепление до посадки.
-type Flight = { plan: FlightPath.Plan, at: number, root: BasePart, anchored: boolean }
+-- training — сила, которую даст приземление (D131), решена при выстреле
+type Flight = { plan: FlightPath.Plan, at: number, root: BasePart, anchored: boolean, training: number }
 
 local rng = Random.new()
 local limiter = RateLimiter.new(GameConfig.RateLimits.Throw)
@@ -381,8 +383,15 @@ local function onPhase(phase: GameTime.Phase, before: GameTime.Phase)
 	end
 end
 
--- Выстрел: игрок из ствола — в полёт к месту покоя (решено сервером). Возвращает данные полёта для клиентов или nil.
-local function launch(player: any, zone: number, depth: number, landing: { [string]: number }): { [string]: any }?
+-- Выстрел: игрок из ствола — в полёт к месту покоя (решено сервером); training — сила за приземление (D131).
+-- Возвращает данные полёта для клиентов или nil.
+local function launch(
+	player: any,
+	zone: number,
+	depth: number,
+	landing: { [string]: number },
+	training: number
+): { [string]: any }?
 	local seat = seats[player]
 	local model = seat and seat.model
 	local root, humanoid = Validate.GetLiveRoot(player)
@@ -405,7 +414,7 @@ local function launch(player: any, zone: number, depth: number, landing: { [stri
 	showCharge(model, nil)
 	task.delay(Throw.Cannon.VanishAfter, vanish, model) -- игрок уже вылетел: пушка исчезает с облачком
 	MoveGuard.Guide(player, true) -- снимает и капкан
-	flights[player] = { plan = plan, at = now(), root = root, anchored = seat.anchored }
+	flights[player] = { plan = plan, at = now(), root = root, anchored = seat.anchored, training = training }
 	player:SetAttribute("InCannon", nil)
 	player:SetAttribute("InFlight", true)
 	local onGuide = ThrowService.OnGuide
@@ -441,6 +450,9 @@ local function land(player: any)
 		MoveGuard.Teleport(player, FlightPath.PoseAt(plan, plan.total))
 		root.Anchored = flight.anchored
 		Standing.Report(player, "Land")
+	end
+	if flight.training > 0 then
+		GymService.Give(player, flight.training)
 	end
 	local rest = homeLater[player]
 	if rest then
@@ -997,7 +1009,11 @@ local function resolve(session: Session, position: number)
 			if bossPrice then " + БОСС (продан)" elseif boss then " + БОСС" else ""
 		)
 	)
-	local path = launch(player, zone, depth, landing) -- игрок из ствола — в полёт (D101)
+	-- сила за полёт (D131) — один раз, до выстрела: выстрел на шаге 6 кончает обучение, а за него силы ещё нет
+	local quality = ThrowRules.Quality(position) -- звук выстрела и надпись PERFECT
+	local seconds = if quality >= 1 then Throw.Training.Perfect else Throw.Training.Land
+	local training = if GuideRules.StepOf(data) == GuideRules.Done then GymService.Gain(player, seconds) else 0
+	local path = launch(player, zone, depth, landing, training) -- игрок из ствола — в полёт (D101)
 	local flight = flights[player]
 	local p = pending[player]
 	if path and flight and p then
@@ -1009,7 +1025,6 @@ local function resolve(session: Session, position: number)
 		p.ready = flight.at + flight.plan.flight + Throw.Show.ShownShare * show
 	end
 	local at = now()
-	local quality = ThrowRules.Quality(position) -- звук выстрела и надпись PERFECT
 	broadcastFlight(player, {
 		user = player.UserId,
 		name = player.DisplayName or player.Name,
@@ -1047,6 +1062,7 @@ local function resolve(session: Session, position: number)
 		boss = if boss then biome else nil, -- номер биома босса
 		bossPrice = bossPrice, -- босс продан за столько монет; nil — встал на крышу (D125 п. 1)
 		record = isRecord and oldRecord > 0, -- «NEW RECORD!»: первый бросок в жизни профиля — не рекорд
+		training = if path and training > 0 then training else nil, -- сила за приземление (D131)
 		cannon = path, -- D101: полёт игрока (то же, что в ThrowFlight)
 	})
 end
