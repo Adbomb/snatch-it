@@ -121,7 +121,6 @@ Gym.DumbbellOf,{1}'s Dumbbell,,,Гантель игрока {1}
 Gym.LevelName,Level {1}: {2},,,Уровень {1}: {2}
 ,Upgrade,,,Улучшить
 ,MAX,,,МАКСИМУМ
-Gym.LevelUp,Level {1} > Level {2},,,Уровень {1} > Уровень {2}
 ,Search by name,,,Поиск по названию
 Inventory.OnRoofSpot,On the roof · spot {1},,,На крыше · место {1}
 Inventory.RoofSpot,Roof spot {1},,,Место на крыше {1}
@@ -224,7 +223,6 @@ Battle.BossBusy,The boss is busy fighting {1},,,Босс занят боем с 
 ,The boss is heading back,,,Босс возвращается на место
 ,You're already in a fight,,,Вы уже в бою
 ,The corridor is closed at night,,,Ночью коридор закрыт
-,Your hands are full — drop the item first (G),,,Руки заняты — сначала бросьте предмет (G)
 ,Nothing left here,,,Здесь уже пусто
 ,Come closer,,,Подойдите ближе
 ,Someone is already fighting for this item,,,Этот предмет уже разыгрывается
@@ -310,18 +308,18 @@ Inventory.Sent,Sent to inventory: {1},,,В инвентаре: {1}
 ,Geode Basilisk,,,Жеодовый василиск
 ,Couldn't display the item — it stays in your inventory,,,Не удалось выставить предмет — он остаётся в инвентаре
 Museum.RoofDisplayed,On the roof: {1} (spot {2}),,,На крыше: {1} (место {2})
-Museum.RoofReplaced,Roof spot {1}: {2} instead of {3},,,Место на крыше {1}: {2} вместо {3}
+Museum.RoofReplaced,Roof spot {1}: {2}. {3} is in your inventory,,,Место на крыше {1}: {2}. {3} — в инвентаре
 Museum.RoofMoved,Moved to roof spot {1},,,Переставлено на место {1} на крыше
 Museum.RoofSwapped,Roof spots {1} and {2} swapped monsters,,,Места {1} и {2} на крыше поменялись монстрами
 Museum.PlinthDisplayed,At the entrance: {1} (spot 1),,,У входа: {1} (место 1)
-Museum.PlinthReplaced,Entrance spot 1: {1} instead of {2},,,Место у входа 1: {1} вместо {2}
+Museum.PlinthReplaced,Entrance spot {1}: {2}. {3} is in your inventory,,,Место у входа {1}: {2}. {3} — в инвентаре
 ,Moved to the entrance (spot 1),,,Переставлено ко входу (место 1)
 Museum.PlinthSwapped,Entrance spot 1 and roof spot {1} swapped monsters,,,Место у входа 1 и место {1} на крыше поменялись монстрами
 Museum.Displayed,Displayed: {1} (pedestal {2}),,,Выставлено: {1} (постамент {2})
 ,Couldn't replace the exhibit,,,Не удалось заменить экспонат
-Museum.Replaced,Pedestal {1}: {2} instead of {3},,,Постамент {1}: {2} вместо {3}
+Museum.Replaced,Pedestal {1}: {2}. {3} is in your inventory,,,Постамент {1}: {2}. {3} — в инвентаре
 ,Couldn't sell the item,,,Не удалось продать предмет
-Inventory.Sold,Sold: {1} — +{2},,,Продано: {1} — +{2}
+Inventory.Sold,Sold: {1} — +${2},,,Продано: {1} — +${2}
 ,This item isn't on display in your museum,,,Этот предмет не выставлен в вашем музее
 ,Chest,,,Сундук
 Museum.Pedestal,Pedestal {1},,,Постамент {1}
@@ -382,7 +380,6 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,Couldn't give you the monster — your Catchaboom is back,,,Не удалось выдать монстра — Ловибум возвращён
 ,To Cannon,,,К пушке
 ,You're already in the cannon,,,Вы уже в пушке
-,Hands full — put the monster down first,,,Руки заняты — сначала поставьте монстра
 ,The cannons are right here,,,Пушки уже рядом
 ,Wait a few seconds,,,Подождите несколько секунд
 ,You have no monster to sell,,,В руках нет монстра на продажу
@@ -554,17 +551,15 @@ Time.DoomClock,Raid Night in {1},,,Судная ночь через {1}
 ,Castle IV,,,Замок IV
 ,The launch track is closed on Raid Night,,,В Судную ночь трасса закрыта
 ,Raid Night: the zones are closed — you're in the Safe Zone,,,Судная ночь: трасса закрыта — ты в безопасной зоне
-,Raid Night caught you outside the Safe Zone — item lost,,,Судная ночь застала тебя вне безопасной зоны — монстр потерян
 ,Zones are closed until Raid Night ends,,,Трасса закрыта до конца Судной ночи
 ,🌙 RAID NIGHT,,,🌙 СУДНАЯ НОЧЬ
 ,Price changed,,,Цена изменилась
 ,Boom is free — no need to buy it,,,Бум бесплатный — покупать не нужно
 Throw.NoneLeft,No {1} left — using Boom,,,{1}: запас кончился — заряжен Бум
-Goal.Fill,Fill your museum: {1}/{2},,,Заполни музей: {1}/{2}
+Goal.Fill,Catch and place monsters: {1}/{2},,,Лови и ставь монстров: {1}/{2}
 Goal.Museum.One,Upgrade your museum: +{1} spot,,,Улучши музей: +{1} место
 Goal.Museum.Few,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} места
 Goal.Museum.Many,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} мест
-,Upgrade your dumbbell!,,,Улучши гантель!
 Goal.Train,Train: {1} m → {2} at {3} m,,,Качайся: {1} м → {2} на {3} м
 Goal.End,Train: {1} m → End of the map at {2} m,,,Качайся: {1} м → конец карты на {2} м
 ,Extra metres = more luck,,,Лишние метры = больше удачи
@@ -589,7 +584,7 @@ Throw.SumShot,Shot {1},,,Выстрел {1}
 Throw.SumTurbo,Turbo {1},,,Турбо {1}
 Throw.SumWind,Wind {1},,,Ветер {1}
 ,NEW RECORD!,,,НОВЫЙ РЕКОРД!
-Shop.AddMetres,+{1} m,,,+{1} м
+Shop.AddMetres,Flies {1} m farther,,,Летит дальше на {1} м
 ,"Rolls twice, keeps the rarer one",,,"Две попытки, остаётся лучший"
 ,"Boom — free, always",,,"Бум — бесплатно, всегда"
 ,Odds,,,Шансы
@@ -605,7 +600,7 @@ Gym.MuseumBonus,Museum bonus +{1} %,,,Бонус музея +{1} %
 Carry.Sell,Sell +${1},,,Продать +${1}
 Inventory.Sell,Sell ${1},,,Продать ${1}
 Inventory.WorseCount,Worse monsters: {1},,,Слабых монстров: {1}
-Inventory.SoldMany,Monsters sold: {1} — +{2},,,Продано монстров: {1} — +{2}
+Inventory.SoldMany,Monsters sold: {1} — +${2},,,Продано монстров: {1} — +${2}
 Museum.ReplaceFor,Replace (+{1}/s → +{2}/s),,,Заменить (+{1}/с → +{2}/с)
 ,Sell,,,Продать
 ,Sell?,,,Продать?
@@ -619,8 +614,25 @@ Museum.ReplaceFor,Replace (+{1}/s → +{2}/s),,,Заменить (+{1}/с → +{
 ,TO THE ROOF ↑,,,НА КРЫШУ ↑
 ,LEGENDARY SPOT,,,МЕСТО ЛЕГЕНДАРНОГО
 ,BOSS SPOT,,,МЕСТО БОССА
-,The museum closed for the night,,,Музей закрылся на ночь
+,Raid Night! Visitors are out — sneak back in to snatch,,,Судная ночь! Гостей вывели — проберись обратно и укради
 ,Raid Night is coming — your Legendary moved to the roof!,,,Скоро Судная ночь — твой Легендарный на крыше!
 ,Your Legendary is back at the gate!,,,Твой Легендарный снова у входа!
 ,Sounds,,,Звуки
 ,"Training, launch and catching sounds",,,"Звуки гантели, выстрела и поимки"
+Inventory.Back,{1} is back in your inventory,,,{1} снова в инвентаре
+Throw.BossSold,Sold for ${1} — a stronger boss is on your roof,,,Продан за ${1} — на крыше босс сильнее
+Shop.BossOdds,Boss: 1 in {1} … 1 in {2} — deeper is better,,,"Босс: 1 из {1} … 1 из {2} — чем дальше, тем чаще"
+,SELL,,,ПРОДАЖА
+,MONSTER DROP-OFF,,,ПРИЁМ МОНСТРОВ
+,SELL MONSTERS HERE →,,,ПРОДАЙ МОНСТРА ЗДЕСЬ →
+,MONSTER = COINS,,,МОНСТР = МОНЕТЫ
+,+ COINS,,,+ МОНЕТЫ
+,You have an empty spot,,,В музее есть место
+,Earns more than your worst exhibit,,,Приносит больше худшего в музее
+Museum.PlinthReplacedToRoof,Entrance spot {1}: {2}. {3} moved to the roof,,,Место у входа {1}: {2}. {3} — на крыше
+,Pedestals are locked until Raid Night ends — put your monster in the chest or sell it,,,Постаменты заперты до конца Судной ночи — убери монстра в сундук или продай
+,RAID NIGHT SPOT,,,МЕСТО НА СУДНУЮ НОЧЬ
+,Set up your defenses!,,,Поставь защиту музея!
+,Guard your monsters or snatch one!,,,Береги своих монстров или укради чужого!
+,New dumbbell! Go to the “Upgrade” sign,,,Новая гантель! Иди к табличке „Улучшить“
+Gym.PowerUp,+{1}/s > +{2}/s,,,+{1}/с > +{2}/с

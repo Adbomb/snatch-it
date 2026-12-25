@@ -778,8 +778,7 @@ local function resolve(session: Session, position: number)
 	local kind = session.kind
 
 	-- расчёт: дальность, зона, удача, розыгрыш (сервер)
-	local step = GuideRules.StepOf(data)
-	local learning = step ~= GuideRules.Done and step <= GuideRules.Events.Displayed -- D122: без Легендарных и босса
+	local learning = GuideRules.Learning(GuideRules.StepOf(data)) -- D122: без Легендарных и босса
 	local shot = ThrowRules.Shot(data.strength, position, kind, gust(learning))
 	local distance = shot.total
 	local zone, hit, extra = ThrowRules.Landing(distance)
