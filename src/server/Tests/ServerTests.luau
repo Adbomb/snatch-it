@@ -15389,6 +15389,168 @@ test(
 )
 
 test(
+	"D127 кнопка «Raid»: два нажатия — сосед один, монстров три (украденный возмещён), музей — уровня владельца; дверь и ловушка (44, 48) — в каждую подготовку, ночь громкая",
+	function(A)
+		local OwnerTest = require(Server.Util.OwnerTest) :: any
+		local OwnerTestNeighbor = require(Server.Util.OwnerTestNeighbor) :: any
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		local QuietNightService = require(Server.Services.QuietNightService)
+		OwnerTestNeighbor.Remove() -- сосед, поставленный до прогона, не мешает
+		ensureDay()
+
+		-- нажатие «Raid» владельцем: до подготовки — RaidLead секунд, сосед в игре и один
+		local function press(message: string): any
+			A:ClearSent()
+			OwnerTestService.Handlers.Run(A, "Raid", "Test")
+			local host = OwnerTestNeighbor.Current()
+			check(host, message .. ": соседа нет — " .. table.concat(A:Notices(), "; "))
+			local met = 0
+			for _, plot in PlotService.GetPlots() do
+				met += if plot.owner and plot.owner.Name == host.Name then 1 else 0
+			end
+			check(met == 1, ("%s: соседей %d"):format(message, met))
+			local state = TimeService.Current()
+			check(
+				state.phase == "Day" and state.endsAt - GameTime.Now() <= GameConfig.OwnerTest.RaidLead,
+				message .. ": время не перед подготовкой — " .. state.phase
+			)
+			return host
+		end
+		local function three(host: any, message: string)
+			local plot, items = plotOf(host), DataService.GetData(host).items
+			check(
+				DataService.CountItems(host) == 3,
+				("%s: монстров %d"):format(message, DataService.CountItems(host))
+			)
+			for slot = 1, 3 do
+				local uid = ItemRegistry.GetSlotItem(host.UserId, slot)
+				local entry = uid and ItemRegistry.Get(uid)
+				check(
+					entry
+						and entry.state == "Displayed"
+						and items[uid]
+						and items[uid].slot == slot
+						and plot.showcases[slot]:GetAttribute("Occupied") == true,
+					("%s: на месте %d монстра нет"):format(message, slot)
+				)
+			end
+		end
+		local function guarded(host: any, message: string)
+			local phase = TimeService.Current().phase
+			check(phase == "Preparation", message .. ": фаза " .. phase)
+			local installed = DefenseService.Handlers.Museum(host.UserId).installed
+			local notices = table.concat(host:Notices(), "; ")
+			check(
+				installed.Door and installed.Door.model:IsDescendantOf(workspace),
+				message .. ": двери нет — " .. notices
+			)
+			if X3 then -- место ловушки — для музея ×3
+				check(
+					installed.Trap
+						and installed.Trap.model:IsDescendantOf(workspace)
+						and installed.Trap.spot == V3(44, 0, 48),
+					message .. ": ловушки нет — " .. notices
+				)
+			end
+		end
+
+		OwnerTestService.Handlers.Run(A, "Raid", "Test") -- тестовый игрок — не владелец места
+		check(OwnerTestNeighbor.Current() == nil, "сосед вошёл не по кнопке владельца")
+		-- свободных участков нет — отказ строкой (список участков подменён на один вызов без ожиданий)
+		local plots = PlotService.GetPlots
+		PlotService.GetPlots = function()
+			return {}
+		end
+		local called, refusal = pcall(OwnerTestNeighbor.Ensure, A)
+		PlotService.GetPlots = plots
+		check(
+			called and type(refusal) == "string" and OwnerTestNeighbor.Current() == nil,
+			"нет свободного участка: " .. tostring(refusal)
+		)
+
+		local isOwner = OwnerTest.IsOwner
+		local home: PlotService.Plot? = nil
+		local ok, err = pcall(function()
+			OwnerTest.IsOwner = function(player)
+				return player == A
+			end
+			local host = press("первое нажатие")
+			local plot = plotOf(host)
+			home = plot
+			three(host, "первое нажатие")
+			check(
+				DataService.GetData(host).museumLevel == 2 and plot.level == 2,
+				"у владельца музей 1-го уровня, а у соседа — " .. plot.level
+			)
+			check(
+				host.Character.PrimaryPart.Position.Y > 400,
+				"манекен соседа остался в музее"
+			)
+
+			TimeService.SkipTo("Preparation", -1)
+			task.wait(0.3)
+			guarded(host, "первая подготовка")
+
+			-- весь путь: сломать дверь, украсть, донести
+			doomNight()
+			local museum = DefenseService.Handlers.Museum(host.UserId)
+			A:MoveTo(plot.floorOrigin * V3(0, 3, -4)) -- на крыльце у ворот
+			DefenseService.Handlers.HackBegin(A, host, plot)
+			check(museum.hackBegan[A], "взлом не начался: " .. table.concat(A:Notices(), "; "))
+			museum.hackBegan[A].at -= GameConfig.Defense.BreakSeconds + 1
+			DefenseService.Handlers.HackComplete(A, host, plot)
+			check(museum.hacked, "дверь не сломана: " .. table.concat(A:Notices(), "; "))
+			steal(A, host, 3)
+			local uid = ItemRegistry.GetCarriedBy(A)
+			check(uid, "не украдено: " .. table.concat(A:Notices(), "; "))
+			deliverHome(A)
+			local entry = ItemRegistry.Get(uid) :: any
+			check(
+				entry.state == "Stored" and entry.owner == A.UserId and DataService.CountItems(host) == 2,
+				"не донесено: " .. table.concat(A:Notices(), "; ")
+			)
+
+			-- с первого нажатия прошло больше CommandCooldown: кража — 3 с
+			setMuseumLevel(A, 5)
+			check(press("второе нажатие") == host, "второе нажатие: сосед другой")
+			three(host, "второе нажатие")
+			check(
+				plot.level == 5,
+				"музей соседа не поднялся за музеем владельца: " .. plot.level
+			)
+			TimeService.SkipTo("Preparation", -1)
+			task.wait(0.3)
+			guarded(host, "вторая подготовка")
+
+			-- следующая ночь — без нажатия: утром защита снята, в подготовку — снова; кругу разрешено стать тихим
+			doomNight()
+			TimeService.SkipTo("Day", -(GameConfig.Time.DeliveryGrace + 1))
+			task.wait(0.3)
+			check(
+				next(DefenseService.Handlers.Museum(host.UserId).installed) == nil,
+				"утром защита не снята"
+			)
+			QuietNightService.Owners = function() -- настоящий игрок Studio — не в счёт
+				return { A, host }
+			end
+			TimeService.SkipTo("Preparation", -1, true)
+			task.wait(0.3)
+			guarded(host, "третья подготовка")
+			three(host, "третья подготовка")
+		end)
+		OwnerTest.IsOwner = isOwner
+		QuietNightService.Owners = nil
+		OwnerTestNeighbor.Remove()
+		ownerButtonsCleanup()
+		check(ok, tostring(err))
+		check(
+			home and home.owner == nil and #home.exhibits:GetChildren() == 0,
+			"участок соседа не освободился"
+		)
+	end
+)
+
+test(
 	"Кнопки владельца: Tutorial — шаг 1 и профиль новичка в той же сессии; музей и руки пусты, доход шаг не двигает",
 	function(A, _B, ctx)
 		local OwnerTestService = require(Server.Services.OwnerTestService) :: any

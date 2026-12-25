@@ -12,16 +12,18 @@
 -- Exit — на обычный сервер. Приёмка музея ×3 (владелец 2026-12-24), только кнопками:
 --   Fill — «Fill museums»: свой музей — 10-й уровень и настоящие монстры на всех свободных местах (Util/OwnerTestProfile),
 --     музеи без хозяина — показ MuseumFill (Util/DevRoof). Повтор ничего не добавляет;
---   Raid — за RaidLead секунд до подготовки к Судной ночи; профиль не трогает;
+--   Raid — сосед, которого можно ограбить (Util/OwnerTestNeighbor, D127; повтор — тот же, монстров снова три), и время —
+--     за RaidLead секунд до подготовки к Судной ночи. Профиль владельца не трогает;
 --   Tutorial — профиль новичка и мини-обучение с шага 1, игрок — на точку появления; ночью, в подготовку и под
 --     конец дня наступает новый день (иначе шаги закрыты). В бою и в полёте — отказ.
--- Fill и Tutorial пишут в профиль, поэтому, кроме вида сервера, требуют профиль в памяти (OwnerTestProfile.Is): с
--- настоящим — отказ. Пока одно из них идёт, второе ждёт (busy).
+-- Fill и Tutorial пишут в профиль, а соседа Raid можно обокрасть, поэтому, кроме вида сервера, все три требуют профиль в
+-- памяти (OwnerTestProfile.Is): с настоящим — отказ. Пока одно из них идёт, другие ждут (busy).
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
 -- что-либо ещё не попадает в сохранения. Владельцу ставится атрибут игрока OwnerTest = "Normal" | "Test" — по нему
 -- клиент показывает кнопку (сам атрибут прав не даёт).
--- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/DevRoof, BattleService, BossLootService, BossService, DataService, MoveGuard,
--- ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime, Shared/Remotes, Util/Notify, Util/Log.
+-- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/OwnerTestNeighbor, Util/DevRoof, BattleService, BossLootService,
+-- BossService, DataService, MoveGuard, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
+-- Shared/Remotes, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,6 +45,7 @@ local DevRoof = require(Server.Util.DevRoof)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local OwnerTest = require(Server.Util.OwnerTest)
+local OwnerTestNeighbor = require(Server.Util.OwnerTestNeighbor)
 local OwnerTestProfile = require(Server.Util.OwnerTestProfile)
 local MapLayout = require(Server.World.MapLayout)
 
@@ -50,7 +53,7 @@ local OwnerTestService = {}
 
 local lastAction: { [Player]: number } = {}
 local teleporting: { [Player]: boolean } = {}
-local busy: { [Player]: boolean } = {} -- идёт Fill или Tutorial: они меняют профиль и длятся дольше паузы
+local busy: { [Player]: boolean } = {} -- идёт Fill, Raid или Tutorial: они меняют профили и длятся дольше паузы
 
 local HELP =
 	"Тест: кнопка «Тест» или чат — /goto, /fight, /fight 1…10, /win, /day, /night, /exit"
@@ -170,7 +173,8 @@ local function win(player: Player)
 	Notify.Send(player, "У босса 1 HP — следующий удар побеждает", "Go")
 end
 
--- Действие, которое пишет в профиль: только в профиль в памяти и по одному. Ошибка внутри не оставляет busy.
+-- Действие, которое пишет в профиль или ставит соседа: только с профилем в памяти и по одному. Ошибка внутри не
+-- оставляет busy.
 local function withProfile(player: Player, action: (Player) -> ())
 	if busy[player] then
 		Notify.Send(player, "Подождите: прошлое действие ещё идёт", "Stop")
@@ -216,7 +220,7 @@ local function fillMuseums(player: Player)
 	)
 end
 
--- «Raid»: до подготовки к Судной ночи — RaidLead секунд.
+-- «Raid», время: до подготовки к Судной ночи — RaidLead секунд.
 local function raid(player: Player)
 	local lead = GameConfig.OwnerTest.RaidLead
 	local state = TimeService.SkipTo("Preparation", lead)
@@ -227,6 +231,16 @@ local function raid(player: Player)
 			else "Не получилось",
 		"Info"
 	)
+end
+
+-- «Raid» целиком: сначала сосед — защиту он ставит в начале подготовки, — потом время.
+local function raidNeighbor(player: Player)
+	local refusal = OwnerTestNeighbor.Ensure(player)
+	if refusal then
+		Notify.Send(player, refusal, "Stop")
+		return
+	end
+	raid(player)
 end
 
 -- «Tutorial»: игрок — новичок с пустым профилем в памяти, мини-обучение — с шага 1.
@@ -296,7 +310,7 @@ local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: n
 	elseif action == "Fill" then
 		withProfile(player, fillMuseums)
 	elseif action == "Raid" then
-		raid(player)
+		withProfile(player, raidNeighbor)
 	elseif action == "Tutorial" then
 		withProfile(player, tutorial)
 	elseif action == "Exit" then
@@ -397,7 +411,7 @@ function OwnerTestService.Init()
 	Log.Debug("OwnerTestService", "Тестовый режим владельца: сервер " .. kind)
 end
 
--- Для серверных тестов.
+-- Для серверных тестов (Raid — только время, соседа ставит Run).
 OwnerTestService.Handlers = {
 	OnChat = onChat,
 	OnRemote = onRemote,

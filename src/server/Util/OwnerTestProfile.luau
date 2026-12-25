@@ -1,14 +1,15 @@
 -- Профиль и музей владельца на его тестовом сервере (кнопки «Fill museums» и «Tutorial», Services/OwnerTestService): всё,
--- что пишет в профиль. Кто и на каком сервере просит, проверяет OwnerTestService; здесь — свой предохранитель, отдельно от
--- вида сервера: профиль меняется, только если он в памяти.
+-- что пишет в профиль, и музей соседа (Util/OwnerTestNeighbor). Кто и на каком сервере просит, проверяет
+-- OwnerTestService; здесь — свой предохранитель, отдельно от вида сервера: профиль меняется, только если он в памяти.
 --   InMemory(profile, state) — чистая проверка: сессия ProfileStore.Mock (тестовый сервер, серверные тесты) или у места нет
 --     доступа к DataStore (state «NoAccess» / «NoInternet» — Studio этого места: ProfileStore держит профиль в памяти).
 --     Доступ к API в Studio включат — профиль там станет настоящим, и проверка откажет;
 --   Is(player) — то же для загруженного профиля игрока;
---   Fill(player) — музей 10-го уровня и настоящий монстр на каждом свободном месте: 20 постаментов и 4 места крыши
---     (Легендарные). Тот же путь, что вход игрока (MuseumService.LoadMuseum): запись профиля → реестр → место, поэтому
---     замок экспонатов не мешает, как не мешает входу в Судную ночь. Кого поставить — DevRoof.Pick (как у показа
---     MuseumFill). Занятые места не трогаются, повтор ничего не добавляет. Возвращает, сколько поставлено; nil — отказ;
+--   Place(player, level, slots) — музей уровня level и настоящий монстр на каждом свободном месте из slots. Тот же путь,
+--     что вход игрока (MuseumService.LoadMuseum): запись профиля → реестр → место, поэтому замок экспонатов не мешает,
+--     как не мешает входу в Судную ночь. Кого поставить — DevRoof.Pick (как у показа MuseumFill). Занятые места не
+--     трогаются, повтор ничего не добавляет. Возвращает, сколько поставлено; nil — отказ;
+--   Fill(player) — Place для всего музея 10-го уровня: 20 постаментов и 4 места крыши (Легендарные);
 --   Restart(player) — чистый профиль новичка (Config/ProfileTemplate) в той же сессии: музей выгружается, данные — из
 --     шаблона, всё снова показывается игроку; мини-обучение D104 — с шага 1. PlayerSession.Leave и Join здесь не
 --     годятся: конец сессии профиля выкидывает игрока, который ещё в игре (DataService, «Your save is open…»), поэтому
@@ -97,25 +98,18 @@ local function put(player: Player, plot: PlotService.Plot, slot: number): boolea
 	return true
 end
 
-function OwnerTestProfile.Fill(player: Player): number?
+-- Музей игрока — уровня level, на свободных местах из slots — монстры. nil — отказ (профиль не в памяти или не готов).
+function OwnerTestProfile.Place(player: Player, level: number, slots: { number }): number?
 	local data, plot = DataService.GetData(player), PlotService.GetPlotOf(player)
 	if not data or not plot or not OwnerTestProfile.Is(player) then
 		return nil
 	end
 	if plot.model:FindFirstChild("MuseumFill") or plot.model:FindFirstChild("RoofShow") then
-		DevRoof.Clear(plot) -- показ в своём музее (команда Studio) стоял бы в тех же точках, что настоящие
+		DevRoof.Clear(plot) -- показ в своём музее стоял бы в тех же точках, что настоящие
 	end
-	local top = MuseumRules.MaxLevel(GameConfig)
-	if data.museumLevel < top then
-		data.museumLevel = top
+	if data.museumLevel ~= level then
+		data.museumLevel = level
 		MuseumUpgradeService.Refresh(player)
-	end
-	local slots = {}
-	for slot = 1, MuseumRules.Slots(GameConfig, top) do
-		table.insert(slots, slot)
-	end
-	for index = 1, RoofSlots.Count do
-		table.insert(slots, RoofSlots.Slot(index))
 	end
 	local count = 0
 	for _, slot in slots do
@@ -134,6 +128,18 @@ function OwnerTestProfile.Fill(player: Player): number?
 	IncomeService.Handlers.Refresh(player)
 	DataService.RequestSave(player)
 	return count
+end
+
+function OwnerTestProfile.Fill(player: Player): number?
+	local top = MuseumRules.MaxLevel(GameConfig)
+	local slots = {}
+	for slot = 1, MuseumRules.Slots(GameConfig, top) do
+		table.insert(slots, slot)
+	end
+	for index = 1, RoofSlots.Count do
+		table.insert(slots, RoofSlots.Slot(index))
+	end
+	return OwnerTestProfile.Place(player, top, slots)
 end
 
 local function copy(value: any): any
