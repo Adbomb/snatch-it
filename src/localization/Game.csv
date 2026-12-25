@@ -97,19 +97,13 @@ Catch.ThrowsLeft,{1} of {2} throws left,,,броски {1} из {2}
 ,Too short — swipe farther,,,Жест короткий — смахните дальше
 ,Swipe faster,,,Смахните быстрее
 ,Swipe up toward the creature,,,"Смахните вверх, к существу"
-Defense.OwnedMore,{1} · owned: {2}{3}{4},,,{1} · куплено: {2}{3}{4}
+Defense.OwnedMore,{1} · owned: {2}{3},,,{1} · куплено: {2}{3}
 ,Buy,,,Купить
 ,Remove,,,Снять
 ,At Entrance,,,На вход
 ,Place,,,Поставить
-Defense.LevelCount,Lv. {1} ×{2},,,ур. {1} ×{2}
-Defense.OldLevels,From older museum levels — they don't fit level {1},,,Прежние уровни музея — на уровень {1} не ставятся
-Defense.KeptInStock,{1} · kept in stock,,,{1} · остаются в запасе
 Defense.LockpickName,Museum Lv. {1} Lockpick,,,Взлом музея ур. {1}
 Defense.Owned,{1} · owned: {2},,,{1} · есть: {2}
-,"Lockpicks are bought ahead of time, during the day",,,"Устройства взлома покупают заранее, днём"
-,It's not daytime — you can't buy lockpicks now,,,Сейчас не день: купить взлом нельзя
-,You can buy and place defenses only during Prep Time,,,Защиту покупают и ставят только в подготовку к Судной ночи
 Defense.CanPlaceHere,{1}: you can place it here,,,{1}: можно поставить здесь
 ,Cancel,,,Отмена
 ,Point at the floor of your hall,,,Наведите на пол своего зала
@@ -244,7 +238,6 @@ Catch.OnAlert,This boss's creatures are on alert: {1} s left,,,Существа 
 ,You're out of Catchabooms of this kind,,,Ловибумы этого вида кончились
 ,Couldn't load your save — please rejoin,,,Не удалось загрузить сохранение. Попробуйте зайти ещё раз.
 ,Your save is open on another server — please rejoin,,,Сохранение открыто на другом сервере. Перезайдите.
-Defense.NeedLockpick,You need a lockpick for a level {1} museum,,,Нужно устройство взлома для музея уровня {1}
 ,Door broken — it stays open until morning,,,Дверь взломана — она открыта до конца ночи
 ,Someone broke your door!,,,Вашу дверь взломали!
 ,Steel Door,,,Стальная дверь
@@ -255,10 +248,9 @@ Defense.Placed,Placed: {1},,,Установлено: {1}
 Defense.Bought,Bought: {1},,,Куплено: {1}
 Defense.BoughtLockpick,Bought a lockpick for a level {1} museum,,,Куплено устройство взлома для музея уровня {1}
 ,You can remove defenses only during Prep Time,,,Снимать защиту можно только в подготовку
-,Steel Door: you need a lockpick,,,Стальная дверь: нужен взлом
 Defense.TrapCaught,Snap Trap caught {1}!,,,Капкан поймал {1}!
 Defense.LaserAlarm,Alarm! Laser: {1} is in your museum,,,Тревога! Лазер: {1} в вашем музее
-,Steel Door: break it open first,,,Стальная дверь: сначала взломайте её
+,Steel Door: break it open first,,,Стальная дверь: сначала сломай её
 ,Your Robo-Guard got broken,,,Вашего робота-охранника сломали
 ,Robo-Guard broken,,,Робот-охранник сломан
 Gym.NotYoursTrain,This is {1}'s dumbbell — train on your own,,,Это гантель игрока {1} — качаться можно только на своей
@@ -349,7 +341,6 @@ Theft.BackOnPedestal,“{1}” is back on pedestal {2},,,«{1}» вернулс�
 Theft.GotIt,Got it! Carry “{1}” to your museum chest!,,,Добыча у вас: несите «{1}» к сундуку своего музея!
 Theft.ThiefTook,A thief took “{1}” from pedestal {2} — catch them!,,,Вор унёс «{1}» с постамента {2} — догоните его!
 Theft.TookFromRoof,A thief took “{1}” from your roof — catch them!,,,Вор унёс «{1}» с вашей крыши — догоните его!
-Theft.OnRoof,Thief on the roof! They are snatching “{1}”,,,Вор на крыше! Он крадёт «{1}»
 Theft.BackOnRoof,“{1}” is back on the roof,,,«{1}» вернулся на крышу
 Theft.BackAtEntrance,“{1}” is back at the entrance,,,«{1}» вернулся ко входу
 ,You can snatch this only from the roof,,,Этого монстра крадут только стоя на крыше
@@ -399,7 +390,6 @@ Theft.Robbed,Someone snatched your “{1}”,,,У вас украли «{1}»
 ,Display from inventory,,,Выставить из инвентаря
 ,Upgrade dumbbell,,,Улучшить гантель
 ,To inventory,,,В инвентарь
-,Break in,,,Взломать
 ,Snatch,,,Украсть
 ,PvP only during Raid Night,,,PvP — только в Судную ночь
 ,You're stunned,,,Вы оглушены
@@ -505,7 +495,6 @@ Item.RarityIncome,"{1} · <font color=""#{2}"">+{3}/sec</font>",,,"{1} · <font 
 Catch.InfoLine,"{1}   ·   chance <font color=""{2}"">{3} %</font>   ·   {4}",,,"{1}   ·   шанс <font color=""{2}"">{3} %</font>   ·   {4}"
 Defense.PlacedInHall," · <font color=""#60E87A"">placed in the hall</font>",,," · <font color=""#60E87A"">стоит в зале</font>"
 Defense.PlacedAt," · <font color=""#60E87A"">placed: {1}</font>",,," · <font color=""#60E87A"">стоит: {1}</font>"
-Defense.OldCount," · <font color=""#{1}"">older levels: {2}</font>",,," · <font color=""#{1}"">прежних уровней: {2}</font>"
 Defense.Counter,"Museum Lv. {1} · devices: <font color=""{2}"">{3}/{4}</font>",,,"Музей ур. {1} · устройств: <font color=""{2}"">{3}/{4}</font>"
 Inventory.StatsCompact,"Items: <font color=""{1}"">{2}</font>  Spots: <font color=""{3}"">{4}/{5}</font>  <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>  Мест: <font color=""{3}"">{4}/{5}</font>  <font color=""#60E87A"">+{6}/сек</font>"
 Inventory.Stats,"Items: <font color=""{1}"">{2}</font>   Pedestals: <font color=""{3}"">{4}/{5}</font>   Income: <font color=""#60E87A"">+{6}/sec</font>",,,"Предметов: <font color=""{1}"">{2}</font>   Постаменты: <font color=""{3}"">{4}/{5}</font>   Доход: <font color=""#60E87A"">+{6}/сек</font>"
@@ -637,3 +626,17 @@ Museum.PlinthReplacedToRoof,Entrance spot {1}: {2}. {3} moved to the roof,,,Ме
 ,Guard your monsters or snatch one!,,,Береги своих монстров или укради чужого!
 ,New dumbbell! Go to the “Upgrade” sign,,,Новая гантель! Иди к табличке „Улучшить“
 Gym.PowerUp,+{1}/s > +{2}/s,,,+{1}/с > +{2}/с
+,This is their only monster,,,Это его единственный монстр
+Theft.Started,Someone is snatching your {1}!,,,Кто-то крадёт: {1}!
+,Someone is breaking your door!,,,Кто-то ломает твою дверь!
+,Break,,,Сломать
+,Hack,,,Взломать
+,Moon Night! Luck x2!,,,Лунная ночь! Удача x2!
+,No one to raid tonight. Moon Night! Luck x2!,,,Грабить некого. Лунная ночь! Удача x2!
+,You can't buy this during Raid Night,,,В Судную ночь это не продаётся
+,Locks the gate. 12 s to break,,,Закрывает вход. Ломать 12 с
+,"Hurts a thief, slows him for 3 s",,,Ранит вора и замедляет на 3 с
+,"Hurts a thief, sounds an alarm",,,Ранит вора и поднимает тревогу
+,Hits thieves. Breaks after 8 hits,,,Бьёт воров. Ломается за 8 ударов
+,Opens a door quietly in 5 s,,,Тихо открывает дверь за 5 с
+Defense.OldSold,Old defenses sold: +${1},,,Старая защита продана: +${1}
