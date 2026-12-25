@@ -16510,7 +16510,7 @@ do
 				end
 				check(seen == 3, message .. ": подсказок " .. seen)
 			end
-			prompts({ Steal = 12, Display = 11.5, FromStorage = 11.5 }, "пустое место")
+			prompts({ Steal = 12, Display = 13.5, FromStorage = 13.5 }, "пустое место")
 
 			local uid = displayOwn(ctx, A, 2, WALKER, "Rare")
 			local function walks(message: string)

@@ -1398,9 +1398,18 @@ function InventoryController.Init()
 		-- DevPlaceInventory — место: нажать «Поставить» («Сюда») у этого постамента для выбранной карточки
 		player:GetAttributeChangedSignal("DevPlaceInventory"):Connect(function()
 			local slot = player:GetAttribute("DevPlaceInventory")
-			if picking and type(slot) == "number" then
-				place(picking, slot, pickMode == "Move")
+			if not picking or type(slot) ~= "number" then
+				return
 			end
+			for _, item in owned do
+				if item.slot == slot and pickMode ~= "Move" then -- занято: та же просьба, что у кнопки «Заменить»
+					send("Replace", picking.uids[1], slot)
+					picking = nil
+					render()
+					return
+				end
+			end
+			place(picking, slot, pickMode == "Move")
 		end)
 	end
 	Remotes.Get(Remotes.Names.LovibumsChanged).OnClientEvent:Connect(function(payload)

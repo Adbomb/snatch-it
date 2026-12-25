@@ -14,7 +14,8 @@
 
 ## До Play (Edit)
 1. `Workspace.DevProfile` = "New" — новый профиль в памяти, настоящий не читается.
-2. `settings().Network.IncomingReplicationLag` = 0.1. Что действует — видно по `ping` в строках `[Landing]`; записать в отчёт.
+2. `settings().Network.IncomingReplicationLag` = 0.1. Действует: замер 2026-12-25 — в среднем 0.13 с, до 0.15 с (сервер ставит атрибут игрока, клиент
+   смотрит, через сколько он пришёл). В `ping` строк `[Landing]` эта задержка не попадает — там 0–1 мс.
 3. Play, на сервере `Workspace.HonestRun` = true.
 
 ## Команды
