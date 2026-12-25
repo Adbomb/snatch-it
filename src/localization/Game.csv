@@ -549,8 +549,8 @@ Goal.Fill,Catch and place monsters: {1}/{2},,,Лови и ставь монст�
 Goal.Museum.One,Upgrade your museum: +{1} spot,,,Улучши музей: +{1} место
 Goal.Museum.Few,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} места
 Goal.Museum.Many,Upgrade your museum: +{1} spots,,,Улучши музей: +{1} мест
-Goal.Train,Train: {1} m → {2} at {3} m,,,Качайся: {1} м → {2} на {3} м
-Goal.End,Train: {1} m → End of the map at {2} m,,,Качайся: {1} м → конец карты на {2} м
+Goal.Train,Fly or train: {1} m → {2} at {3} m,,,Летай или качайся: {1} м → {2} на {3} м
+Goal.End,Fly or train: {1} m → End of the map at {2} m,,,Летай или качайся: {1} м → конец карты на {2} м
 ,Extra metres = more luck,,,Лишние метры = больше удачи
 ,Green Forest,,,Зелёный лес
 ,Sakura,,,Сакура

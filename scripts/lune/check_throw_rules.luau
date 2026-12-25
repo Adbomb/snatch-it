@@ -9,6 +9,7 @@ local process = require("@lune/process")
 
 local Env = require("./env")
 
+local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")
 local Progression = Env.Require("ReplicatedStorage.Shared.Config.Progression")
 local Items = Env.Require("ReplicatedStorage.Shared.Config.Items")
 local Rarities = Env.Require("ReplicatedStorage.Shared.Config.Rarities")
@@ -467,10 +468,10 @@ check(
 print("· босс: шанс ступени и счётчик (D122)")
 do
 	local ok = true
-	for stage, n in { 1000, 800, 600, 400 } do
+	for stage, n in { 500, 400, 300, 200 } do
 		ok = ok and ThrowRules.OneIn(ThrowRules.BossChance(stage)) == n
 	end
-	check(ok, "1 из 1000 / 800 / 600 / 400 по ступеням")
+	check(ok, "1 из 500 / 400 / 300 / 200 по ступеням (D132)")
 	check(
 		ThrowRules.BossChance(nil) == ThrowRules.BossChance(1)
 			and ThrowRules.BossChance(NAN) == ThrowRules.BossChance(1),
@@ -478,14 +479,14 @@ do
 	)
 	local hit, meter = ThrowRules.BossStep(0.5, 0, 4)
 	check(hit and meter == 0, "выпал бросок — босс, счётчик 0")
-	local miss, next = ThrowRules.BossStep(0.5, 1 / 400, 4)
+	local miss, next = ThrowRules.BossStep(0.5, 1 / 200, 4)
 	check(
-		not miss and near(next, 0.5025, 1e-12),
+		not miss and near(next, 0.505, 1e-12),
 		"не выпал — к счётчику прибавлен шанс зоны"
 	)
 	local bad, from = ThrowRules.BossStep(NAN, NAN, 1)
-	check(not bad and near(from, 0.001, 1e-12), "мусор: счётчик с нуля, бросок не выпал")
-	for stage, n in { 1000, 800, 600, 400 } do
+	check(not bad and near(from, 0.002, 1e-12), "мусор: счётчик с нуля, бросок не выпал")
+	for stage, n in { 500, 400, 300, 200 } do
 		local m, count, got = 0, 0, false
 		repeat
 			count += 1
@@ -569,35 +570,44 @@ do
 	)
 end
 
-print("· доли видов по зонам (D110 п. 2, D113 п. 5)")
+print("· доли видов по зонам: свои, прошлые зоны четвёрки и гости (D110 п. 2, D113 п. 5, D132)")
 do
 	local want = { -- зона: свои виды, их общая доля, всего видов
 		{ 6, 1, 6 },
 		{ 3, 0.5, 9 },
 		{ 3, 0.5, 12 },
 		{ 3, 3 / 7, 15 },
-		{ 1, 0.5, 4 },
-		{ 0, 0, 4 },
-		{ 1, 0.5, 4 },
-		{ 2, 0.5, 4 },
-		{ 1, 0.5, 3 },
-		{ 1, 0.5, 3 },
-		{ 0, 0, 3 },
-		{ 1, 0.5, 3 },
+		{ 1, 3 / 7, 5 },
+		{ 0, 0, 5 },
+		{ 1, 3 / 8, 6 },
+		{ 2, 0.5, 8 },
+		{ 1, 3 / 8, 6 },
+		{ 1, 1 / 3, 7 },
+		{ 0, 0, 6 },
+		{ 1, 1 / 3, 7 },
 	}
+	local Guests = GameConfig.OwnMonsters.Guests
 	for zone, row in want do
 		local own, share, sum, seen = 0, 0, 0, {}
 		for _, item in ThrowRules.Pool(zone) do
 			local def = Items[item.id]
 			sum += item.weight
 			seen[item.id] = true
-			if def.stage == ThrowRules.StageOf(zone) then
+			-- свой — тот же биом и та же ступень: гость другой четвёрки бывает той же ступени
+			local family, stage = def.boss == ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
+			if family and def.stage == stage then
 				own += 1
 				share += item.weight
 			end
 			check(
-				def.boss == ThrowRules.Biome(zone),
-				("зона %d: %s — чужой четвёрки"):format(zone, item.id)
+				(family and def.stage <= stage) or table.find(Guests[zone] or {}, item.id) ~= nil,
+				("зона %d: %s — ни свой, ни прошлой зоны, ни гость"):format(zone, item.id)
+			)
+		end
+		for _, id in Guests[zone] or {} do
+			check(
+				seen[id] and Items[id].boss ~= ThrowRules.Biome(zone),
+				("зона %d: гость %s не ловится или он своей четвёрки"):format(zone, id)
 			)
 		end
 		check(
@@ -671,16 +681,26 @@ do
 	)
 end
 
-print("· зоны 5–8: вепрь и носорог в поимке (владелец 2026-12-22)")
+print("· зоны 5–8: свои, прошлые и гости — доли по видам (D132)")
 do
 	local BOAR, STAG, WHALE, RHINO = "Z5PeppermintBoar", "Z7CloudStag", "Z8CloudWhale", "Z8FrosthornRhino"
-	local HALF, SIXTH, FOURTH = 1 / 2, 1 / 6, 1 / 4
-	local want = {
-		[5] = { [BOAR] = HALF, [STAG] = SIXTH, [WHALE] = SIXTH, [RHINO] = SIXTH },
-		[6] = { [BOAR] = FOURTH, [STAG] = FOURTH, [WHALE] = FOURTH, [RHINO] = FOURTH },
-		[7] = { [STAG] = HALF, [BOAR] = SIXTH, [WHALE] = SIXTH, [RHINO] = SIXTH },
-		[8] = { [BOAR] = FOURTH, [STAG] = FOURTH, [WHALE] = FOURTH, [RHINO] = FOURTH },
-	}
+	local own = { [5] = { BOAR }, [6] = {}, [7] = { STAG }, [8] = { WHALE, RHINO } }
+	local past = { [5] = {}, [6] = { BOAR }, [7] = { BOAR }, [8] = { BOAR, STAG } }
+	local shares = { [5] = 3 / 7, [6] = 0, [7] = 3 / 8, [8] = 1 / 2 } -- доля всех своих вместе
+	local want = {}
+	for zone = 5, 8 do
+		local others = table.clone(past[zone])
+		for _, id in GameConfig.OwnMonsters.Guests[zone] do
+			table.insert(others, id)
+		end
+		want[zone] = {}
+		for _, id in own[zone] do
+			want[zone][id] = shares[zone] / #own[zone]
+		end
+		for _, id in others do
+			want[zone][id] = (1 - shares[zone]) / #others
+		end
+	end
 	for zone = 5, 8 do
 		local row, kinds = {}, 0
 		for _, item in ThrowRules.Pool(zone) do
@@ -699,7 +719,11 @@ do
 			end
 			table.insert(row, ("%s %.1f %%"):format(item.id, item.weight * 100))
 		end
-		check(kinds == 4, ("зона %d: ловятся четверо (%d)"):format(zone, kinds))
+		local all = 0
+		for _ in want[zone] do
+			all += 1
+		end
+		check(kinds == all, ("зона %d: ловятся все %d видов (%d)"):format(zone, all, kinds))
 		print(("  зона %d: %s"):format(zone, table.concat(row, ", ")))
 	end
 end

@@ -332,8 +332,8 @@ export type PoolItem = { id: string, weight: number }
 local pools: { [number]: { PoolItem } } = {}
 
 -- Кто ловится в зоне трассы zone и с какой долей (D110 п. 2, D113 п. 5): weight — доля вида, в сумме 1. Свои — виды
--- самой зоны (boss и stage), чужие — виды прошлых зон той же четвёрки (в GameConfig.OwnMonsters.WholeFour — все
--- остальные виды четвёрки). Свой вид — в OwnTimes раз чаще чужого, но все свои вместе — не больше OwnMax. Нет чужих —
+-- самой зоны (boss и stage), чужие — виды прошлых зон той же четвёрки и гости зоны из других четвёрок
+-- (GameConfig.OwnMonsters.Guests, D132). Свой вид — в OwnTimes раз чаще чужого, но все свои вместе — не больше OwnMax. Нет чужих —
 -- только свои, нет своих — только чужие, поровну. Пусто — в зоне некого ловить.
 function ThrowRules.Pool(zone: number): { PoolItem }
 	if pools[zone] then
@@ -342,11 +342,12 @@ function ThrowRules.Pool(zone: number): { PoolItem }
 	local cfg = GameConfig.OwnMonsters
 	local biome, stage = ThrowRules.Biome(zone), ThrowRules.StageOf(zone)
 	local own, others = {}, {}
+	local guests = cfg.Guests[zone] or {}
 	for id, def in Items do
-		if def.boss == biome and def.stage and not def.noDrop and def.income > 0 then
-			if def.stage == stage then
+		if def.stage and not def.noDrop and def.income > 0 then
+			if def.boss == biome and def.stage == stage then
 				table.insert(own, id)
-			elseif def.stage < stage or cfg.WholeFour[biome] then
+			elseif (def.boss == biome and def.stage < stage) or table.find(guests, id) then
 				table.insert(others, id)
 			end
 		end

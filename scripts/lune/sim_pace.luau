@@ -3,7 +3,8 @@
 -- игре (ThrowRules, CatchRules, MuseumRules, Progression, HatchRules), поведение — по плану: выстрел раз в 28 с (показ не
 -- пропускается, D128); половину времени стреляет, половину качается, 10 % простоя; ошибка нажатия σ 0.09 от верха шкалы,
 -- 8 % нажатий наугад; Турбо и Мега — по 10 % выстрелов, если набор не дороже 4 минут дохода; копит на самое дешёвое из
--- гантели и музея; в лунную ночь удача ×2 (D126); доход монстра — с вылупления (D130), сила музея — сразу; в каждую
+-- гантели и музея; в лунную ночь удача ×2 (D126); доход монстра — с вылупления (D130), сила музея — сразу; за полёт —
+-- сила 10 секунд качания, за PERFECT — 20, кроме двух выстрелов обучения (D131); в каждую
 -- Судную ночь с шансом 20 % теряет лучшего обычного или редкого монстра музея. Итог — медиана 60 прогонов.
 -- Запуск: lune run scripts/lune/sim_pace.luau [прогонов]. Код 1 — темп разошёлся с целью больше чем на треть.
 
@@ -22,6 +23,7 @@ local RUNS = tonumber(process.args[1]) or 60
 local STEP = 5 -- шаг времени, с
 local SHOT, IDLE, SPREAD, BLIND = 28, 0.1, 0.09, 0.08
 local PACK_SHARE, PACK_MINUTES, LOSS = 0.1, 4, 0.2
+local LESSON = 2 -- выстрелов до конца обучения: за них силы нет
 local LIMIT = 600 * 60 -- дольше не считаем, с
 
 -- Цель дизайнера, минуты.
@@ -37,7 +39,7 @@ local function run(): any
 	local shown: { any } = {} -- экспонаты: { income, rarity, hatch — когда вылупится }
 	local stock = { Turbo = 0, Mega = 0 }
 	local meters, boss = {}, 0
-	local t, nextShot = 0, 0
+	local t, nextShot, shots = 0, 0, 0
 	local cycle = GameTime.CycleLength()
 	local nextDoom = cycle * math.random() -- новичок входит в случайное время круга
 	local from = GameTime.NextDoomAt(0) - nextDoom -- то же время по часам игры
@@ -51,7 +53,8 @@ local function run(): any
 		t += STEP
 		coins += income * STEP
 		-- качается: половина времени без простоя
-		strength += Progression.Dumbbell.Power[dumbbell] * (1 + math.min(bonus, cap)) * STEP * (1 - IDLE) / 2
+		local second = Progression.Dumbbell.Power[dumbbell] * (1 + math.min(bonus, cap))
+		strength += second * STEP * (1 - IDLE) / 2
 		local minute = t / 60
 		local reach = ThrowRules.ReachZone(strength)
 		for zone = 1, reach do
@@ -82,6 +85,11 @@ local function run(): any
 			local plain = #shown == 0 -- шаги обучения 1–3: ветер только попутный, ни Легендарных, ни босса
 			wind = if plain then math.abs(wind) else wind
 			local shot = ThrowRules.Shot(strength, position, kind, wind)
+			shots += 1
+			if shots > LESSON then
+				local training = GameConfig.Throw.Training
+				strength += second * (if ThrowRules.Quality(position) >= 1 then training.Perfect else training.Land)
+			end
 			local zone, depth, extra = ThrowRules.Landing(shot.total)
 			for z = 1, zone do
 				out.zone[z] = out.zone[z] or minute

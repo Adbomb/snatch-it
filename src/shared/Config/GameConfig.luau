@@ -1034,12 +1034,21 @@ GameConfig.MonsterLight = {
 }
 
 -- Доли видов в зоне (D110 п. 2, D113 п. 5; считает ThrowRules.Pool): свой вид зоны — в OwnTimes раз чаще чужого, все
--- свои вместе — не больше OwnMax. Чужие — виды прошлых зон той же четвёрки; WholeFour — биомы, где пока чужие — все
--- остальные виды четвёрки (своих мало: зоны 5–12).
+-- свои вместе — не больше OwnMax. Чужие — виды прошлых зон той же четвёрки и гости зоны (Guests, D132) — виды других
+-- зон, пока своих мало (зоны 5–12); доход и сцена у гостя — зоны, где он пойман.
 GameConfig.OwnMonsters = {
 	OwnTimes = 3,
 	OwnMax = 0.5,
-	WholeFour = { [2] = true, [3] = true } :: { [number]: boolean },
+	Guests = {
+		[5] = { "Z3BlossomKirin", "Z1BloomtailPeafowl", "Z1Glowpuff", "Z3PagodaCeratops" },
+		[6] = { "Z3BonsaiCrab", "Z2CactusCockatrice", "Z2SolarScarab", "Z1BloomtailPeafowl" },
+		[7] = { "Z1DaisywingDragonfly", "Z1CanopyJackalope", "Z1IslebackSaur", "Z2CactusHippo" },
+		[8] = { "Z4SporeWolf", "Z4MushroomToad", "Z1GlowringAmphisbaena", "Z2SolarScarab" },
+		[9] = { "Z2CactusCockatrice", "Z3PagodaCeratops", "Z1CanopyJackalope", "Z3BlossomKirin", "Z5PeppermintBoar" },
+		[10] = { "Z4MushroomToad", "Z4SporeWolf", "Z1GlowringAmphisbaena", "Z3BonsaiCrab", "Z8CloudWhale" },
+		[11] = { "Z1IslebackSaur", "Z2CactusHippo", "Z7CloudStag", "Z4MushroomToad" },
+		[12] = { "Z1Glowpuff", "Z2SolarScarab", "Z4StumpChomper", "Z1DaisywingDragonfly" },
+	} :: { [number]: { string } },
 }
 
 -- Рост новых монстров зон по редкости особи, стадов (D111: ×1 / ×3 / ×7 / ×15), по всей высоте модели; числа — в наборе
