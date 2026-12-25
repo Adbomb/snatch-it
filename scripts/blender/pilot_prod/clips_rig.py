@@ -87,7 +87,7 @@ HIND_LIFT = {"JunkBoxCat": 0.6, "JunkCraneGiraffe": 0.45, "JunkBoatDuck": 0.7, "
 # стоит, стопа не скользит); тело чуть ниже (дыхание, рывок) — сустав колена расходится не больше SOLE_GAP (части внахлёст).
 SOLE_GAP = 0.036
 SOLE_SOFT = 0.35  # у таких ног корпус в покое и сопротивлении качается слабее: доля обычного
-SOFT = {"Z8FrostmaneBison": 0.8}  # то же у вида с обычными ногами: перед тяжёлый, прямые ноги его не поднимут
+SOFT = {"Z8FrostmaneBison": 0.8, "Z8IcespineBear": 0.8}  # то же у вида с обычными ногами: перед тяжёлый, прямые ноги его не поднимут
 # Скачок зайца вместо рыси (D110, Дискорог): задние толкаются вместе, передние ловят одна за другой. phase — доля цикла
 # касания; у клипа: T — период, duty — доля опоры, reach — носок в касании впереди покоя и в толчке позади него (доли
 # длины ноги), h — подъём носка; front / hind — высота плеч и таза над покоем (стады) по долям цикла, циклом.
@@ -133,7 +133,8 @@ SLIDE = {"Z1BloomtailPeafowl": {"hip": 0.24, "bend": 58.0, "step": 0.34, "h": 0.
          "Z4MushroomToad": {"hip": 0.25, "bend": 30.0, "step": 0.2, "h": 0.19},
          "Z4StumpChomper": {"hip": 0.25, "bend": 36.0, "step": 0.24, "h": 0.15, "knee": 8.0},
          "Z8FrostplumePenguin": {"hip": 0.22, "bend": 34.0, "step": 0.24, "h": 0.15, "knee": 6.0, "T": 0.4}}
-RUN_T = {"Z3BonsaiCrab": 0.4, "Z9CandleWaxBeast": 0.6, "Z4StumpChomper": 0.6, "Z8FrosthornRhino": 0.6, "Z8FrostmaneBison": 0.6}  # краб семенит, тяжёлый восковой зверь бежит реже обычного
+RUN_T = {"Z3BonsaiCrab": 0.4, "Z9CandleWaxBeast": 0.6, "Z4StumpChomper": 0.6, "Z8FrosthornRhino": 0.6, "Z8FrostmaneBison": 0.6,
+         "Z8IcespineBear": 0.6}  # краб семенит, тяжёлый восковой зверь бежит реже обычного
 TRIPOD = {"FL": 0.0, "MR": 0.0, "BL": 0.0, "FR": 0.5, "ML": 0.5, "BR": 0.5}  # шесть ног F, M, B: по три сразу
 CLAWS = {"Z3BonsaiCrab"}  # ArmL → ClawL — рука с клешнёй (роль leg в rig.json, но не нога): каналы arm и pinch
 HEAVY = {"Tree": 0.35, "Cap": 0.5}  # большая ноша на спине (бонсай, шляпка гриба) качается на такую долю
@@ -148,9 +149,15 @@ FLAME = 1.7  # огоньки свечей (Flame*) качаются сильн�
 RAISED = {"Z7CloudStag": {"FR": {"like": "FL", "foot": 38.0, "shin": 18.0}}}
 # почти прямые в покое ноги: на бегу, шаге и рывке корпус ниже на столько стадов — иначе стопа не достаёт
 CROUCH = {"Z7CloudStag": 0.26, "Z12GeodeBasilisk": 0.2, "Z4SporeWolf": 0.36, "Z4StumpChomper": 0.05,
-          "Z5PeppermintBoar": 0.26, "Z8FrosthornRhino": 0.3, "Z5LollipopPanther": 0.3, "Z8FrostmaneBison": 0.18}
-WALK_STEP = {"Z8FrostmaneBison": 0.13}  # полу-шаг на шаге, доля длины ноги (обычно 0.18): тяжёлый бизон переступает коротко
-BRACE = {"Z5PeppermintBoar": 0.21, "Z8FrostmaneBison": 0.14}  # сопротивление: на столько стадов ниже корпус, если обычного мало (стопа не достаёт)
+          "Z5PeppermintBoar": 0.26, "Z8FrosthornRhino": 0.3, "Z5LollipopPanther": 0.3, "Z8FrostmaneBison": 0.18,
+          "Z12CrystalLion": 0.26, "Z8IcespineBear": 0.2}  # медведю 0.3 много: согнутое бедро выходит за −50°
+# длинная стопа перекатывается с пятки на носок слабее: доля обычного на бегу и на шаге (иначе носок в переносе уходит под пол)
+FOOT_ROLL = {"Z12CrystalLion": (0.4, 0.4), "Z8IcespineBear": (0.3, 0.6)}
+# бедро, колено и стопа на одной вертикали: отступ колена — только вбок (0.02 стада), и локоть гнулся бы наружу — ведём его назад
+ELBOW_BACK = {"Z8IcespineBear": ("FL", "FR")}
+WALK_STEP = {"Z8FrostmaneBison": 0.13, "Z12CrystalLion": 0.16, "Z8IcespineBear": 0.12}  # полу-шаг на шаге, доля длины ноги (обычно 0.18): тяжёлый бизон переступает коротко
+WALK_LIFT = {"Z12CrystalLion": 0.07, "Z8IcespineBear": 0.06}  # подъём стоп на шаге, доля длины ноги (обычно 0.12): выше бедро уходит за предел D78
+BRACE = {"Z5PeppermintBoar": 0.21, "Z8FrostmaneBison": 0.14, "Z12CrystalLion": 0.2, "Z8IcespineBear": 0.16}  # сопротивление: на столько стадов ниже корпус, если обычного мало (стопа не достаёт)
 # D114: дыхание заметнее — в покое корпус опускается и поднимается на столько стадов раз в IDLE (1–2 % роста 5 стадов),
 # стопы стоят (ноги сгибаются по IK). Нет вида в таблице — прежнее, почти незаметное (0.24 % роста). У парящих — поверх их
 # покачивания (у Кита покачивание само идёт раз в IDLE — отдельного нет); Двуглав оседает на землю и поднимается.
@@ -161,9 +168,9 @@ BREATH = {"Z4SporeWolf": 0.075, "Z4StumpChomper": 0.075, "Z4MushroomToad": 0.075
           "Z10OwlGargoyle": 0.055, "Z12GeodeBasilisk": 0.075, "Z2CactusCockatrice": 0.075,
           "Z3BlossomKirin": 0.075, "Z7CloudStag": 0.075, "Z1CanopyJackalope": -0.075, "Z1BloomtailPeafowl": 0.075,
           "Z1IslebackSaur": -0.075, "Z2CactusHippo": 0.075, "Z2SolarScarab": 0.075, "Z5LollipopPanther": 0.075,
-          "Z8FrostplumePenguin": 0.075, "Z8FrostmaneBison": 0.075}
+          "Z8FrostplumePenguin": 0.075, "Z8FrostmaneBison": 0.075, "Z12CrystalLion": 0.075, "Z8IcespineBear": 0.075}
 HEAD_LOW = {"Z4SporeWolf": 9.0, "Z5PeppermintBoar": 8.0, "Z8FrosthornRhino": 9.0, "Z5LollipopPanther": 9.0,
-            "Z8FrostmaneBison": 5.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
+            "Z8FrostmaneBison": 5.0, "Z12CrystalLion": 5.0, "Z8IcespineBear": 5.0}  # крадётся: на бегу и шаге голова опущена на столько °, ниже холки
 # громила на двух ногах с длинными руками (Пень-пожиратель): на бегу и шаге руки висят почти до земли — плечо опущено на
 # drop °, корпус ссутулен на lean °; мах плеча swing °, предплечье отстаёт на четверть шага, кулак — на полшага (fist °)
 BRUTE = {"Z4StumpChomper": {"drop": 27.0, "lean": 9.0, "swing": 15.0, "fore": 11.0, "fist": 13.0, "roll": 1.9, "yaw": 4.0}}
@@ -337,6 +344,8 @@ class RigCreature(CL.Creature):
             self.idle_xy[tag] = (float(ankle[0]), float(ankle[1]))
             mid = hip + np.dot(knee - hip, unit(ankle - hip)) * unit(ankle - hip)
             self.pole[tag] = unit(knee - mid) if np.linalg.norm(knee - mid) > 1e-4 else V(0.0, -1.0, 0.0)
+            if tag in ELBOW_BACK.get(self.ID, ()):
+                self.pole[tag] = V(0.0, 1.0, 0.0)
             if lg["foot"] and tag not in self.raised:
                 self.ROLE[lg["foot"]] = "foot"
         # длина шага — по обычным ногам (длинная нога-пружина кузнечика в неё не входит)
@@ -1133,7 +1142,7 @@ class RigCreature(CL.Creature):
             out.append(self.hop("run", "Бег (заячий скачок)", hop["run"]))
             out.append(self.hop("walk", "Шаг (короткие прыжки)", hop["walk"]))
         else:
-            a_run, h_run, k_phi = 0.26 * L, 0.28 * L, 1.0
+            a_run, h_run, k_phi = 0.26 * L, 0.28 * L, FOOT_ROLL.get(self.ID, (1.0, 1.0))[0]
             if self.slide:
                 a_run, h_run = self.slide["step"] * L, self.slide["h"] * L
             for _ in range(16):  # шаг короче и ниже, пока каждая стопа достаёт до цели (сложенные лапы жабы: колено ≤ 130°)
@@ -1155,7 +1164,7 @@ class RigCreature(CL.Creature):
             def walk_extra(t, ch):
                 run_extra(t, ch, WALK, 0.4)
 
-            a_walk, h_walk, k_phi = WALK_STEP.get(self.ID, 0.18) * L, 0.12 * L, 1.0  # полу-шаг 0.18 ноги
+            a_walk, h_walk, k_phi = WALK_STEP.get(self.ID, 0.18) * L, WALK_LIFT.get(self.ID, 0.12) * L, FOOT_ROLL.get(self.ID, (1.0, 1.0))[1]  # полу-шаг 0.18 ноги
             for _ in range(12):  # короче, только если стопа не достаёт (низкий крадущийся волк, пень на коротких ногах)
                 gw = self.gait(WALK, 0.62, 2 * a_walk / (0.62 * WALK), h_walk, tuple(k_phi * a for a in PHI["walk"]))
                 if self.reach_miss(gw, WALK, walk_extra)[0] <= 0.02:

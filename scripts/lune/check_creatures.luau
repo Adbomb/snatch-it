@@ -35,7 +35,7 @@ for id in Items do
 	table.insert(ids, id)
 end
 table.sort(ids)
-check(#ids == 25, ("в каталоге 25 видов D107 (%d)"):format(#ids))
+check(#ids == 27, ("в каталоге 27 видов D107 (%d)"):format(#ids))
 -- В каталоге, но пока не выпадают (Config/Items noDrop): новый вид ждёт здесь включения в поимку. Включён — убрать
 -- отсюда: за этим следит проверка. Сейчас не ждёт никто (2026-12-25).
 local NO_DROP: { [string]: boolean } = {}

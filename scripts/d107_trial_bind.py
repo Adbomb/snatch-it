@@ -38,11 +38,14 @@ GLOW_SMALL, GLOW_LARGE, LARGE_SHARE = 3, 1.6, 0.02
 # он тот же и на 0.5, и на 1.2
 # Пантера (примерка загруженных мешей в свете зоны 5, 2026-12-23; в Play ещё не смотрели): на 0.8 розовые глаза выгорают
 # до белого, на 0.35 светлая часть уходит в сиреневый (328°), на 0.25 остаются розовыми (330–340°)
+# Медведь и лев (Play, сцена поимки, 2026-12-25): у медведя на 2 выгорает до белого 35 % тела, на 1.2 — 3 % (грани бледные),
+# на 0.6 — 2 % и грани видны; у льва на 1.5 белеют глаза доброго лица, на 0.9 — голубые
 GLOW_FIX = {"Z3BlossomKirin": 1.2, "Z3PagodaCeratops": 1.8, "Z2CactusHippo": 1, "Z2CactusCockatrice": 1.2,
             "Z1CanopyJackalope": 1.2, "Z1BloomtailPeafowl": 1, "Z1Glowpuff": 0.35, "Z7CloudStag": 0.5,
             "Z1DaisywingDragonfly": 0.6, "Z1GlowringAmphisbaena": 1, "Z2SolarScarab": 0.6,
             "Z4StumpChomper": 0.8, "Z4SporeWolf": 0.8, "Z5PeppermintBoar": 0.8, "Z8FrosthornRhino": 0.8,
-            "Z5LollipopPanther": 0.25, "Z8FrostplumePenguin": 1.5, "Z8FrostmaneBison": 2}
+            "Z5LollipopPanther": 0.25, "Z8FrostplumePenguin": 1.5, "Z8FrostmaneBison": 2, "Z8IcespineBear": 0.6,
+            "Z12CrystalLion": 0.9}
 # Оттенок свечения (EmissiveTint) — виду, у которого середина глаза на карте цвета почти белая: без него она выгорает. Пингвин
 # (загруженные меши в свете зоны 8, 2026-12-23; в Play ещё не смотрели): 3D9BFF — глаз голубой (насыщенность 0.6 против 0.5),
 # теневые ноги ярче стены на 20. Бизон (так же, без Play): на 1.5 дальние ноги ярче стены на 14–20, на 2 — на 23–33; снег в маску не входит
@@ -55,7 +58,8 @@ GOLD_SHINE = {"Z2CactusHippo", "Z2SolarScarab"}
 # остальных (кит 187, василиск 170, сова 166 против 138) и выцветает; тёмное место подсвечивает World/MonsterLight.
 # Тон подобран в Play с поля: яркость в пределах ±10 % от среднего кирина, бегемота, павлина и кокатрикса.
 GOLD_DAY = {"Z8CloudWhale": [0.86, 0.78, 0.61], "Z12GeodeBasilisk": GOLD_TINT, "Z10OwlGargoyle": GOLD_TINT,
-            "Z4StumpChomper": GOLD_TINT, "Z4SporeWolf": GOLD_TINT, "Z8FrosthornRhino": GOLD_TINT, "Z8FrostplumePenguin": GOLD_TINT, "Z8FrostmaneBison": GOLD_TINT}
+            "Z4StumpChomper": GOLD_TINT, "Z4SporeWolf": GOLD_TINT, "Z8FrosthornRhino": GOLD_TINT, "Z8FrostplumePenguin": GOLD_TINT, "Z8FrostmaneBison": GOLD_TINT,
+            "Z8IcespineBear": GOLD_TINT, "Z12CrystalLion": GOLD_TINT}
 TEX = os.path.join(ROOT, "assets", "textures", "monsters", "d107")
 SIZE_EPS = 0.01
 

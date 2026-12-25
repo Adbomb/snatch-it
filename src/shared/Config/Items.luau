@@ -72,11 +72,13 @@ creature107("Z5LollipopPanther", 2, 1, "Lollipop Panther", 37.6, "8A35A6", V(4.1
 creature107("Z8FrosthornRhino", 2, 4, "Frosthorn Rhino", 37.6, "7D9DB8", V(3.97, 5, 7.658))
 creature107("Z8FrostplumePenguin", 2, 4, "Frostplume Penguin", 37.6, "263856", V(4.507, 5, 4.299))
 creature107("Z8FrostmaneBison", 2, 4, "Frostmane Bison", 37.6, "A2BECD", V(3.526, 5, 6.768))
+creature107("Z8IcespineBear", 2, 4, "Icespine Bear", 37.6, "7AA6B9", V(3.392, 5, 6.818))
 creature107("Z7CloudStag", 2, 3, "Cloud Stag", 37.6, "C4AEFA", V(2.97, 5, 3.975))
 creature107("Z8CloudWhale", 2, 4, "Cloud Whale", 37.6, "5A97AE", V(4.63, 5, 6.922))
 creature107("Z9CandleWaxBeast", 3, 1, "Candlewax Beast", 108.9, "F0DEB8", V(3.656, 5, 4.938))
 creature107("Z10OwlGargoyle", 3, 2, "Owl Gargoyle", 108.9, "CF3F62", V(4.514, 5, 4.45))
 creature107("Z12GeodeBasilisk", 3, 4, "Geode Basilisk", 108.9, "948779", V(3.689, 5, 6.702))
+creature107("Z12CrystalLion", 3, 4, "Crystal Lion", 108.9, "A3B6C6", V(2.932, 5, 6.8))
 -- D107: конец списка
 
 return Items

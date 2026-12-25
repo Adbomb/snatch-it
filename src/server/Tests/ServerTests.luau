@@ -13528,12 +13528,14 @@ local ZONE_MONSTERS = {
 	"Z8FrosthornRhino",
 	"Z8FrostplumePenguin",
 	"Z8FrostmaneBison",
+	"Z8IcespineBear",
 	"Z2SolarScarab",
 	"Z7CloudStag",
 	"Z8CloudWhale",
 	"Z9CandleWaxBeast",
 	"Z10OwlGargoyle",
 	"Z12GeodeBasilisk",
+	"Z12CrystalLion",
 }
 -- В каталоге, но пока не выпадают (noDrop): новый вид ждёт здесь включения в поимку. Сейчас — никто.
 local WAITING: { [string]: boolean } = {}
@@ -15552,10 +15554,10 @@ test(
 )
 
 test(
-	"D113 виды в игре: в каталоге только 25 видов зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря и пантеру, в зоне 8 — носорога, пингвина и бизона; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
+	"D113 виды в игре: в каталоге только 27 видов зон, выпадают все, кроме ждущих (WAITING); бросок в зоне 1 ловит каждый своей долей, в зоне 4 — пня и волка, в зоне 5 — вепря и пантеру, в зоне 8 — носорога, пингвина, бизона и медведя, в зоне 12 — льва; доход особи — по зоне поимки и редкости, а не по виду, одинаков в сцене, в руках и на постаменте",
 	function(A)
 		ensureDay()
-		check(#ZONE_MONSTERS == 25, "видов " .. #ZONE_MONSTERS)
+		check(#ZONE_MONSTERS == 27, "видов " .. #ZONE_MONSTERS)
 		for id in Items do
 			check(table.find(ZONE_MONSTERS, id), "в каталоге лишний предмет: " .. id)
 		end
@@ -15595,7 +15597,11 @@ test(
 				{
 					{ zone = 4, kinds = { "Z4SporeWolf", "Z4StumpChomper" } },
 					{ zone = 5, kinds = { "Z5PeppermintBoar", "Z5LollipopPanther" } },
-					{ zone = 8, kinds = { "Z8FrosthornRhino", "Z8FrostplumePenguin", "Z8FrostmaneBison" } },
+					{
+						zone = 8,
+						kinds = { "Z8FrosthornRhino", "Z8FrostplumePenguin", "Z8FrostmaneBison", "Z8IcespineBear" },
+					},
+					{ zone = 12, kinds = { "Z12CrystalLion" } },
 				}
 			do
 				local caught = 0
