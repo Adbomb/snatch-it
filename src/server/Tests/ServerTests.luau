@@ -9666,11 +9666,11 @@ test(
 			CarryService.LoseCarried(A, "тест")
 			-- близко: пёс, счётчик прежний
 			data.strength = 0
-			throw.bossMeter["Z1"] = 7
+			throw.bossMeter["Z1"] = 0.4
 			throwRolls(0.1, 0, 0.9)
 			local near = throwOnce(A, "Boom", true)
 			check(near.biome == 1 and near.boss == 1, "просьба не исполнена")
-			check(throw.bossMeter["Z1"] == 7, "счётчик босса " .. tostring(throw.bossMeter["Z1"]))
+			check(throw.bossMeter["Z1"] == 0.4, "счётчик босса " .. tostring(throw.bossMeter["Z1"]))
 			check(ThrowService.NextBoss[A] == nil, "просьба осталась")
 			ThrowService.Shown(A)
 			CarryService.LoseCarried(A, "тест")
