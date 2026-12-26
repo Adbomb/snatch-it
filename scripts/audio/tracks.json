@@ -429,7 +429,7 @@
  "ShowBossDog": {
   "file": "assets/audio/tracks/ShowBossDog.ogg",
   "seconds": 43.753,
-  "peak_dbfs": -1.9,
+  "peak_dbfs": -2.1,
   "hits": [
    {
     "t": 6.234,
