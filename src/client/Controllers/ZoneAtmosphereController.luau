@@ -114,7 +114,7 @@ end
 local goals: { [Instance]: { [string]: any } } = {}
 local cloudsOn: boolean? = nil
 local storm, stormFlash, stormAir = 0, 0, 1
--- вид грозы: поля ZoneAtmosphere.Storm, Bloom — множитель свечения, ColorCorrection и Sky — «Night» (тёмное небо без
+-- вид грозы: поля ZoneAtmosphere.Storm, Bloom — множитель свечения, BloomLook — свойства свечения, ColorCorrection и Sky — «Night» (тёмное небо без
 -- картинок) или «Day» (небо места); nil — ZoneAtmosphere.Storm
 local stormLook: any = nil
 local stormSky: Sky? = nil -- тёмное небо боя
@@ -198,7 +198,12 @@ local function stormApply()
 		local clean = goals[bloom] or {}
 		goals[bloom] = clean
 		clean.Intensity = clean.Intensity or bloom.Intensity
-		bloom.Intensity = clean.Intensity * (S.Bloom or 1)
+		if S.BloomLook then -- свечение своё, одно на все зоны
+			stormPaint(bloom, S.BloomLook)
+			bloom.Intensity *= S.Bloom or 1
+		else
+			bloom.Intensity = clean.Intensity * (S.Bloom or 1)
+		end
 	end
 	if S.ColorCorrection then
 		stormPaint(correction, S.ColorCorrection)

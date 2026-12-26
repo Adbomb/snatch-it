@@ -78,6 +78,9 @@ local function shades(c: Color3): (Color3, Color3)
 		Color3.new(screen(r * lerp(1, 0.34, green)), screen(g * lerp(1, 0.7, green)), screen(b * lerp(1, 1.5, green)))
 end
 
+-- Ночной и финальный цвет — и для кубиков боя (BossFightHits).
+BossFightStorm.Shades = shades
+
 local function collect(feet: Vector3): { Tile }
 	local out: { Tile } = {}
 	local world = workspace:FindFirstChild("World")
@@ -407,6 +410,7 @@ local function stepLook(self: any, t: number, world: any)
 	if free then
 		look.Bloom *= lerp(Fx.WinBloom, 1, storm)
 	end
+	look.BloomLook = Fx.Bloom
 	look.Sky = if storm > Fx.SkyNight then "Night" elseif free then "Day" else nil
 	for _, group in { "Lighting", "Atmosphere", "Clouds", "ColorCorrection" } do
 		local out = {}
@@ -658,12 +662,14 @@ local function cards(self: any, t: number, frame: any)
 				1.5 + 9 * hash(i, 23) + math.sin(w * 3 + i * 2) * 1.2,
 				wrap(hash(i, 24) * 40 + 6 * w, c.Z, 40)
 			)
-			draw:Cube(
-				"leaf" .. i,
-				CFrame.new(p) * CFrame.Angles(w * 5 + i, w * 3, w * 4 + i),
-				Vector3.new(0.42, 0.06, 0.26),
-				hex("8FBF3A")
-			)
+			if (p - eye).Magnitude > 6 then
+				draw:Cube(
+					"leaf" .. i,
+					CFrame.new(p) * CFrame.Angles(w * 5 + i, w * 3, w * 4 + i),
+					Vector3.new(0.42, 0.06, 0.26),
+					hex("8FBF3A"):Lerp(hex("2C6B4A"), storm)
+				)
+			end
 		end
 	end
 	-- окно в тучах: столб света на герое, потом кольцо дня по земле, солнце и лучи

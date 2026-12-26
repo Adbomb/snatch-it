@@ -48,11 +48,12 @@ Fx.Comic = {
 -- Запасы: сколько карточек с каждой картинкой и кубиков живёт сразу (полная и лёгкая версия).
 Fx.Pool = {
 	Cards = {
-		Glow = 44,
-		Streak = 96,
-		Shock = 16,
+		Glow = 48,
+		Streak = 120,
+		Solid = 100,
+		Shock = 22,
 		Spark = 14,
-		Cracks = 14,
+		Cracks = 20,
 		Aura = 8,
 		Glint = 6,
 		Swirl = 4,
@@ -61,7 +62,8 @@ Fx.Pool = {
 	},
 	CardsLow = {
 		Glow = 18,
-		Streak = 40,
+		Streak = 36,
+		Solid = 24,
 		Shock = 8,
 		Spark = 6,
 		Cracks = 6,
@@ -82,22 +84,22 @@ local hex = Color3.fromHex
 -- Вид зоны ночью (Fight) и после победы (FightWin): поля ZoneAtmosphere.Storm. Bloom — из клипа.
 Fx.Fight = {
 	Lighting = {
-		Ambient = hex("2F5568"),
-		OutdoorAmbient = hex("3F7890"),
+		Ambient = hex("515E68"),
+		OutdoorAmbient = hex("4E727C"),
 		Brightness = 1.1,
 		ExposureCompensation = -0.75,
 		EnvironmentDiffuseScale = 0.3,
 		ColorShift_Top = hex("0F3A52"),
 	} :: { [string]: any },
 	Atmosphere = {
-		Color = hex("2F7D8E"),
-		Decay = hex("0F3A52"),
+		Color = hex("2F8390"),
+		Decay = hex("0F4452"),
 		Density = 0.36,
 		Haze = 1.8,
 		Glare = 0,
 	} :: { [string]: any },
 	Clouds = { Cover = 1, Density = 0.9, Color = hex("1D5A6E") } :: { [string]: any },
-	ColorCorrection = { Brightness = 0, Contrast = 0, Saturation = 0.1 } :: { [string]: any },
+	ColorCorrection = { Brightness = -0.01, Contrast = 0.12, Saturation = 0.14 } :: { [string]: any },
 }
 Fx.FightWin = {
 	Lighting = {
@@ -120,6 +122,7 @@ Fx.FightWin = {
 }
 -- Небо: тёмное без картинок — пока гроза сильнее Night, в финале — дневное небо места.
 Fx.SkyNight = 0.7
+Fx.Bloom = { Intensity = 0.55, Size = 24, Threshold = 1.25 } -- свечение боя: у зон своё, у боя одно
 Fx.WinBloom = 0.45 -- свечение кадра в финале: иначе солнце заливает героя
 -- Плотность тумана × k на отрезке T: пёс не тонет.
 Fx.Thin = { From = 23.67, To = 24.7, K = 0.65 }
@@ -160,7 +163,7 @@ Fx.Tint = { Radius = 200, From = Vector3.new(0, 0, -420), Steps = 10, Edge = 30,
 Fx.Rain = {
 	Speed = Vector3.new(17, -64, 7),
 	Far = { Count = { 170, 60 }, Box = 84, Ahead = 34, Size = 7.8, Squash = 0.5, Color = hex("A8E2F0"), O = 0.42 },
-	Near = { Count = { 60, 24 }, Box = 26, Ahead = 12, Size = 1, Squash = 1.6, Color = hex("C8EEFA"), O = 0.4 },
+	Near = { Count = { 60, 24 }, Box = 26, Ahead = 17, Size = 0.8, Squash = 1.6, Color = hex("C8EEFA"), O = 0.4 },
 	Splash = { Count = { 90, 20 }, Box = 40, Ahead = 13, Color = hex("BFF0FF"), O = 0.6 },
 	Drops = { Count = { 60, 0 }, Color = hex("DFF8FF") },
 }
