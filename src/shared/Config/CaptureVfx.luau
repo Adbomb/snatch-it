@@ -191,7 +191,7 @@ CaptureVfx.Grade = {
 	-- экрана (вместо UITokens.Throw.VignetteTier).
 	BossStorm = {
 		Color = "5B7BFF",
-		Edge = 0.35,
+		Edge = 0.15,
 		Saturation = 0.1,
 		Contrast = 0.12,
 		Tint = 0.12,

@@ -3460,6 +3460,7 @@ end
 function beginBoss(s: any)
 	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
 	D79.sight = nil -- поправка кадров первого акта (D80) боссу не нужна: у второго акта свои планы
+	CaptureVfx.Decide() -- полная или лёгкая версия — одна на весь акт
 	if D79.Grade.Active() then -- D79: второй акт — ступень «Босс» (тон, края, план вспышек, тряска), цвет босса
 		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.BossGlow)
 	end

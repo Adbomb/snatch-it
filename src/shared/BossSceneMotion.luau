@@ -179,9 +179,19 @@ local S = Motion.Scale
 
 -- Большому аватару пёс тоже больше, а трасса прежняя: его путь прижимается к оси (Fit), чтобы не задеть кусты.
 local narrow = 1
+local PRESS = track(D.Press)
+local function pressed(x: number, t: number): number
+	return if narrow == 1 then x else x * (1 - (1 - narrow) * at(PRESS, t))
+end
 local function ground(t: number): Vector3
 	local p = at(GROUND, t)
-	return Vector3.new(p.X * narrow, 0, p.Z)
+	return Vector3.new(pressed(p.X, t), 0, p.Z)
+end
+
+-- Точка {вправо, вперёд, вверх}, привязанная к псу в миг t: прижата к оси вместе с ним (эффекты — там же, где пёс).
+function Motion.Spot(p: { number }, t: number): Vector3
+	local v = point(p)
+	return Vector3.new(pressed(v.X, t), v.Y, v.Z)
 end
 
 local function place(t: number): Vector3
@@ -455,18 +465,28 @@ local function legAngles(leg: Leg, samples: { { t: number, w: number, body: Body
 	return side, upper, lower
 end
 
--- Стоит ли лапа name на земле в миг t и где — для проверки «не скользит» и пыли; nil — в воздухе или пашет борозду.
-function Motion.Planted(t: number): { [string]: Vector3 }
+-- Лапы, что в миг t на земле: стоят (drag = false) или упёрлись и пашут (true).
+local function grounded(t: number, drag: boolean): { [string]: Vector3 }
 	local out = {}
 	for _, leg in LEG do
 		local when = late(leg, t)
 		for _, step in STEPS[leg.front] :: any do
-			if when >= step.from and when <= step.to and not step.drag then
+			if when >= step.from and when <= step.to and (step.drag == true) == drag then
 				out[leg.name:format("Lower")] = spot(leg, step, when)
 			end
 		end
 	end
 	return out
+end
+
+-- Какие лапы стоят в миг t и где — для проверки «не скользит».
+function Motion.Planted(t: number): { [string]: Vector3 }
+	return grounded(t, false)
+end
+
+-- Какие лапы пашут землю (упёрся, его тянут) и где — для борозд.
+function Motion.Dragged(t: number): { [string]: Vector3 }
+	return grounded(t, true)
 end
 
 -- Толчки и касания: {когда, где, передняя ли, пашет ли} — пыль из-под лап.

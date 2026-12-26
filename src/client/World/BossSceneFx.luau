@@ -6,7 +6,7 @@
 -- TimeScale). Лёгкая версия — вторые числа пар Config/BossScene.Fx.
 -- Вспышки — только через журнал CaptureGrade.Allow: нельзя — молния без скачка света, вместо рисованного удара — поза и
 -- контур.
--- Зависит от Config/BossScene (Fx), World/CaptureVfx (текстуры, пыль, бюджет), World/CaptureEpic (трещины).
+-- Зависит от Config/BossScene (Fx), Shared/BossSceneMotion (где пёс), World/CaptureVfx (текстуры, пыль, бюджет), World/CaptureEpic (трещины).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,12 +14,13 @@ local Client = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("BossScene"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local Motion = require(Shared:WaitForChild("BossSceneMotion"))
 local CaptureEpic = require(Client:WaitForChild("World"):WaitForChild("CaptureEpic"))
 local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
 
 local Fx = Config.Fx
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
-local HIDDEN = CFrame.new(0, -500, 0)
+local HIDDEN = CFrame.new(0, -300, 0) -- выше границы, за которой Roblox удаляет детали
 local FLOOR_FROM = 30 -- луч вниз за цветом пола — с такой высоты
 
 local BossSceneFx = {}
@@ -42,6 +43,7 @@ type Slab = {
 	part: BasePart,
 	home: Vector3, -- верх плиты на земле (k = 1)
 	far: { number }, -- до каждого удара
+	lane: boolean, -- перед лапами: после волны ложится ровно
 	turn: number,
 	lean: Vector3, -- ось наклона
 	seed: number,
@@ -98,7 +100,7 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 	local S = Fx.Slabs
 	local count, size = pick(S.Count, set.low), pick(S.Size, set.low)
 	local step = size[1]
-	local hit = point(Fx.Hits[1].Where)
+	local hit = Motion.Spot(Fx.Hits[1].Where, Fx.Hits[1].At)
 	local spots = {}
 	local n = math.ceil(S.Reach / step) + 1
 	for i = -n, n do
@@ -144,7 +146,7 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 			end
 			local far = {}
 			for _, h in Fx.Hits do
-				table.insert(far, (at - point(h.Where)).Magnitude)
+				table.insert(far, (at - Motion.Spot(h.Where, h.At)).Magnitude)
 			end
 			local out_ = at - hit
 			out_ = if out_.Magnitude > 0.1 then out_.Unit else Vector3.xAxis
@@ -153,6 +155,7 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 				part = part,
 				home = at,
 				far = far,
+				lane = at.Z - hit.Z > 2 and math.abs(at.X - hit.X) < S.Lane,
 				turn = rng:NextNumber(-6, 6),
 				lean = Vector3.new(0, 1, 0):Cross(out_),
 				seed = rng:NextNumber(),
@@ -189,28 +192,73 @@ local function slabGround(slab: Slab, t: number): (number, number, boolean)
 					else 0
 				up = math.max(up, rise * wave)
 				tilt += S.Tilt * hit.Power * fade * wave * 2.2
-				-- у лап плиты остаются сдвинутыми
-				local broken = hit.Power * (1 - smooth(r / S.Broken)) * smooth(u)
+				-- в кольце вокруг лап плиты остаются сдвинутыми, у самых лап — снова пол
+				local ring = if slab.lane or r < S.Broken[1]
+					then 0
+					else 1 - smooth((r - S.Broken[1]) / (S.Broken[2] - S.Broken[1]))
+				local broken = hit.Power * ring * smooth(u)
 				up = math.max(up, S.Lift * broken * (0.3 + slab.seed))
 				tilt = math.max(tilt, S.Tilt * broken * (0.4 + slab.seed))
-				seen = seen or (r < S.Broken or u < 1.35) and rise > 0.05
+				seen = seen or broken > 0.02 or u < 1.35
 			end
 		end
 	end
 	return up, tilt, seen
 end
 
-local function slabPose(slab: Slab, t: number): CFrame?
+-- Второе значение — видна ли: лежащая вровень с полом спрятана.
+local function slabPose(slab: Slab, t: number, k: number): (CFrame, boolean)
 	local up, tilt, seen = slabGround(slab, t)
-	if not seen then
-		return nil
-	end
 	local S = Fx.Slabs
-	local half = slab.part.Size.Y / 2
-	return CFrame.new(slab.home + Vector3.new(0, S.Above + up, 0))
+	local half = slab.part.Size.Y / 2 / k
+	local cf = CFrame.new(slab.home + Vector3.new(0, S.Above + up, 0))
 		* CFrame.fromAxisAngle(slab.lean, -math.rad(tilt))
 		* CFrame.Angles(0, math.rad(slab.turn * math.min(1, tilt / S.Tilt)), 0)
 		* CFrame.new(0, -half, 0)
+	return cf, seen
+end
+
+-- ── борозды ────────────────────────────────────────────────────────────────────────────────────────────────────────
+-- Когти пашут пол: по Claws полос за каждой передней лапой. Grow(t) — до мига t, nil — спрятать.
+local function makeFurrows(set: Setup, folder: Instance): any
+	local G = Fx.Furrows
+	local lines = {}
+	for _, joint in { "FLowerL", "FLowerR" } do
+		local start = Motion.Dragged(G.At)[joint]
+		if start then
+			for i = 1, G.Claws do
+				local part = Instance.new("Part")
+				part.Name = "BossFurrow"
+				part.Color = Color3.fromHex(G.Color)
+				ghost(part)
+				part.CFrame = HIDDEN
+				part.Parent = folder
+				table.insert(
+					lines,
+					{ part = part, joint = joint, from = start, side = (i - (G.Claws + 1) / 2) * G.Gap }
+				)
+			end
+		end
+	end
+	local furrows = {}
+	function furrows.Grow(_: any, t: number?)
+		local now = if t then Motion.Dragged(t) else {}
+		for _, line in lines do
+			local at = now[line.joint]
+			if at then
+				local way = Vector3.new(at.X - line.from.X, 0, at.Z - line.from.Z)
+				local dir = if way.Magnitude > 0.05 then way.Unit else Vector3.zAxis
+				local long = way.Magnitude + G.Tail * smooth(((t :: number) - G.At) / 0.5)
+				local side = dir:Cross(Vector3.new(0, 1, 0)) * line.side
+				local mid = Vector3.new(at.X, 0, at.Z) + side - dir * long / 2
+				line.part.Size = Vector3.new(G.Width, 0.08, math.max(0.1, long)) * set.k
+				line.part.CFrame = CFrame.lookAt(set.feet + mid * set.k, set.feet + (mid + dir) * set.k)
+			else
+				line.part.CFrame = HIDDEN
+			end
+		end
+	end
+	return furrows
 end
 
 -- ── вихрь ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -229,7 +277,7 @@ local function whirl(orbit: any, from: CFrame, t: number, centre: Vector3, free:
 	local wide = math.min(orbit.radius, free - math.abs(centre.X))
 	local deep = if dir.Z > 0 then math.min(orbit.radius, V.Near) else orbit.radius
 	local at = centre + Vector3.new(dir.X * wide, high * w, dir.Z * deep)
-	return CFrame.new(from.Position:Lerp(at, w)) * from.Rotation:Lerp(from.Rotation * turned(orbit.spin * run), w)
+	return CFrame.new(from.Position:Lerp(at, w)) * from.Rotation * turned(orbit.spin * run * w)
 end
 
 -- ── кубики ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -286,7 +334,7 @@ local function makeCubes(set: Setup, rng: Random, ground: Color3): { Cube }
 	local count = pick(C.Count, set.low)
 	local folder = Instance.new("Folder")
 	folder.Name = "BossCubes"
-	local hit = point(Fx.Hits[1].Where)
+	local hit = Motion.Spot(Fx.Hits[1].Where, Fx.Hits[1].At)
 	local dark = Color3.fromHex(Fx.Cube)
 	local out: { Cube } = {}
 	for i = 1, count do
@@ -318,7 +366,7 @@ local function makeCubes(set: Setup, rng: Random, ground: Color3): { Cube }
 			local way = point(L.Way).Unit
 			local jump: Flight = {
 				at = L.At,
-				from = point(L.Where) + Vector3.new(rng:NextNumber(-6, 6), half, rng:NextNumber(-3, 5)),
+				from = Motion.Spot(L.Where, L.At) + Vector3.new(rng:NextNumber(-6, 6), half, rng:NextNumber(-3, 5)),
 				v = way * -rng:NextNumber(L.Out[1], L.Out[2])
 					+ Vector3.new(rng:NextNumber(-L.Wide, L.Wide), rng:NextNumber(L.Up[1], L.Up[2]), 0),
 				spin = spin * 0.7,
@@ -471,8 +519,8 @@ local function makeDrawn(set: Setup): any
 		return part
 	end
 	local boards = { back = board("Back"), left = board("Left"), right = board("Right"), floor = board("Floor") }
-	boards.back.Size = Vector3.new(160, 180, 0.4)
-	boards.left.Size = Vector3.new(0.4, 180, 200)
+	boards.back.Size = Vector3.new(160, 260, 0.4)
+	boards.left.Size = Vector3.new(0.4, 260, 200)
 	boards.right.Size = boards.left.Size
 	boards.floor.Size = Vector3.new(D.Side * 2, 0.2, 200)
 	local carrier = board("Rays")
@@ -681,11 +729,14 @@ local function stepDrawn(set: Setup, drawn: any, n: number, core: Vector3, camer
 end
 
 -- ── сборка ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-function BossSceneFx.New(set: Setup): Handle
+function BossSceneFx.New(setup: Setup): Handle
 	local rng = Random.new(20)
+	local set = table.clone(setup)
+	set.folder = Instance.new("Folder")
+	set.folder.Name = "BossFx"
 	local slabs, ground = makeSlabs(set, rng)
 	local cubes = makeCubes(set, rng, ground)
-	local hit = set.feet + point(Fx.Hits[1].Where) * set.k
+	local hit = set.feet + Motion.Spot(Fx.Hits[1].Where, Fx.Hits[1].At) * set.k
 	local cracks =
 		CaptureEpic.FloorCracks(set.folder, hit, set.color, Fx.Cracks.Radius * set.k, pick(Fx.Cracks.Branches, set.low))
 	local bolts: { Bolt } = {}
@@ -707,6 +758,7 @@ function BossSceneFx.New(set: Setup): Handle
 	end
 	boltFolder.Parent = set.folder
 	local drawn = makeDrawn(set)
+	local furrows, furrowed = makeFurrows(set, set.folder), false
 	-- звук новых событий: заранее, отдельными Sound в группе «Показ»
 	local sounds = {}
 	for _, s in Fx.Sounds do
@@ -727,9 +779,10 @@ function BossSceneFx.New(set: Setup): Handle
 	local drawnOk: boolean? = nil
 	local dustAt, ringed = 1, false
 	local scale, grown = 1, -1
-	local centre = point(Fx.Hits[1].Where)
+	local centre = Motion.Spot(Fx.Hits[1].Where, Fx.Storm.From)
 	local V = Fx.Storm
 	local free = Config.Room.Free / set.k - 2.5 -- 2.5 — половина плиты с запасом
+	set.folder.Parent = setup.folder
 
 	local handle = {} :: any
 
@@ -759,20 +812,23 @@ function BossSceneFx.New(set: Setup): Handle
 		-- морда крупно: камера внутри круга вихря — видны только те, что за псом
 		local face = Config.Camera.Face
 		local close = t >= face.From and t < face.To
-		local function storm(orbit: any, from: CFrame?): CFrame?
-			if not from or t < V.From then
-				return from
-			end
-			if t >= V.To then
+		local flat = t >= P.At and t < P.Fly.From -- рисованный удар: на картинках только пёс и игрок
+		-- Кусок в вихре: from — место на земле, seen — видно ли его там, stays — остаётся лежать, когда упал.
+		local function storm(orbit: any, from: CFrame, seen: boolean, stays: boolean): CFrame?
+			if flat then
+				return nil
+			elseif t < V.From + orbit.delay then
+				return if seen then from else nil
+			elseif t >= V.To then
 				-- «CAUGHT!»: всё, что кружило, падает
-				local u = (t - Config.Cuts[6]) / V.Fall
-				if u < 0 or u >= 1 then
+				local u = math.min(1, (t - V.To) / V.Fall)
+				if u >= 1 and not stays then
 					return nil
 				end
 				local high = whirl(orbit, from, V.To, centre, free)
 				local p = high.Position
-				return CFrame.new(p.X, math.max(from.Position.Y, p.Y * (1 - u * u)), p.Z)
-					* high.Rotation:Lerp(from.Rotation, u)
+				local low = from.Position.Y
+				return CFrame.new(p.X, low + (p.Y - low) * (1 - u * u), p.Z) * high.Rotation:Lerp(from.Rotation, u)
 			end
 			local cf = whirl(orbit, from, t, centre, free)
 			if close and cf.Position.Z > centre.Z - 4 then
@@ -781,18 +837,29 @@ function BossSceneFx.New(set: Setup): Handle
 			return cf
 		end
 		if t >= Fx.Hits[1].At - 0.02 then
+			local settled = math.min(t, V.From)
 			for _, slab in slabs do
-				local from = slabPose(slab, math.min(t, V.From))
-				put(
-					slab.part,
-					if slab.far[1] <= V.Slabs then storm(slab.orbit, from) elseif t < V.To then from else nil
-				)
+				local from, seen = slabPose(slab, settled, set.k)
+				if slab.far[1] <= V.Slabs then
+					put(slab.part, storm(slab.orbit, from, seen, false))
+				else
+					put(slab.part, if seen and t < P.At then from else nil)
+				end
 			end
 			for _, cube in cubes do
-				put(cube.part, storm(cube.orbit, cubeGround(cube, math.min(t, V.From))))
+				local from = cubeGround(cube, settled)
+				put(cube.part, if from then storm(cube.orbit, from, true, true) else nil)
 			end
 			workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 		end
+		-- борозды тянутся за упёршимися лапами
+		local G = Fx.Furrows
+		if t >= G.At and t < G.End then
+			furrows:Grow(math.min(t, G.To))
+		elseif furrowed then
+			furrows:Grow(nil)
+		end
+		furrowed = t >= G.At and t < G.End
 		local grow = if t < P.At then smooth((t - Fx.Hits[1].At) / 0.18) else 0
 		if grow ~= grown then
 			grown = grow
@@ -834,8 +901,11 @@ function BossSceneFx.New(set: Setup): Handle
 		while Fx.Dust[dustAt] and t >= Fx.Dust[dustAt][2] do
 			local d = Fx.Dust[dustAt] :: any
 			dustAt += 1
-			local at = set.feet + point(d[3]) * set.k + Vector3.new(0, 0.5, 0)
-			local step = CaptureVfx.Event(set.folder, d[1], at, set.color, d[4] * set.k)
+			local at = set.feet + Motion.Spot(d[3], d[2]) * set.k + Vector3.new(0, 0.5, 0)
+			-- пыль, что повиснет вместе с псом, живёт дольше на то, сколько время стояло
+			local W = Fx.Leap
+			local hold = if d[2] < W.To and d[2] + 1.5 > W.From then (W.To - W.From) * (1 - W.Slow) else 0
+			local step = CaptureVfx.Event(set.folder, d[1], at, set.color, d[4] * set.k, hold)
 			if step then
 				set.later(step)
 			end
@@ -873,9 +943,11 @@ function BossSceneFx.New(set: Setup): Handle
 		return light, if n > 0 then 0 else 1
 	end
 
-	-- Детали уходят с папкой показа; здесь — то, что вне её.
+	-- Конец сцены или ошибка посреди неё: всё своё убрано сразу.
 	function handle:Destroy()
 		set.hud.Speed(0)
+		set.outline.OutlineColor = BLACK
+		set.folder:Destroy()
 	end
 	return handle :: Handle
 end

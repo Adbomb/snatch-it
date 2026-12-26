@@ -13,6 +13,8 @@ local Motion = Env.Require("ReplicatedStorage.Shared.BossSceneMotion")
 local Rig = Env.Require("ReplicatedStorage.Shared.Config.Boss1DogRig")
 local Vector3, CFrame = roblox.Vector3, roblox.CFrame
 
+local k = tonumber(process.args[6] or "1") -- рост аватара к обычному: все точки — умноженные на него
+Motion.Fit(k)
 local fx, slabsAndCubes, beams = nil, {}, {}
 if process.args[5] then
 	local folder = roblox.Instance.new("Folder")
@@ -51,7 +53,7 @@ if process.args[5] then
 	fx = BossSceneFx.New({
 		folder = folder,
 		feet = Vector3.zero,
-		k = tonumber(process.args[6] or "1"),
+		k = k,
 		low = process.args[5] == "low",
 		grade = {
 			Allow = function()
@@ -66,7 +68,7 @@ if process.args[5] then
 		later = function() end,
 	})
 	for _, d in folder:GetDescendants() do
-		if d.Name == "BossSlab" or d.Name == "BossCube" then
+		if d.Name == "BossSlab" or d.Name == "BossCube" or d.Name == "BossFurrow" then
 			table.insert(slabsAndCubes, d)
 		elseif d:IsA("Beam") then
 			table.insert(beams, d)
@@ -86,20 +88,21 @@ for i = 0, math.floor((to - from) / step + 1e-6) do
 	local dog = Motion.Dog(t, Vector3.new(0, 4.5, -2.4))
 	local joints = Motion.Joints(dog)
 	local eye, look, fov, roll = Motion.Camera(t)
+	eye, look = eye * k, look * k
 	local parts = {}
 	for _, name in Rig.Order do
 		local info = Rig.Parts[name]
 		local cf = joints[name] * CFrame.new(info.center * Motion.Scale * dog.size)
 		table.insert(parts, {
 			name = name,
-			cf = { cf:GetComponents() },
-			size = list(info.size * Motion.Scale * dog.size),
+			cf = { (cf.Rotation + cf.Position * k):GetComponents() },
+			size = list(info.size * Motion.Scale * dog.size * k),
 			color = info.color,
 		})
 	end
 	local strips = {} -- ленты Beam: лучи рисованного удара и молния
 	if fx then
-		fx:Step(t, Vector3.new(0, 4.5, -2.4), CFrame.lookAt(eye, look))
+		fx:Step(t, Vector3.new(0, 4.5, -2.4) * k, CFrame.lookAt(eye, look))
 		for _, d in slabsAndCubes do
 			if d.CFrame.Position.Y > -100 then
 				table.insert(parts, {
@@ -125,6 +128,7 @@ for i = 0, math.floor((to - from) / step + 1e-6) do
 		beams = strips,
 		drawn = fx ~= nil and dog.drawn ~= nil,
 		t = t,
+		k = k,
 		eye = list(eye),
 		look = list(look),
 		fov = fov,

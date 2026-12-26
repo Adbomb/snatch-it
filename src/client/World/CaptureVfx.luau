@@ -207,7 +207,8 @@ function CaptureVfx.Event(
 	kind: string,
 	at: Vector3,
 	color: Color3,
-	scale: number?
+	scale: number?,
+	hold: number? -- на столько секунд дольше живёт источник: частицы замедлены (TimeScale)
 ): ((number) -> boolean)?
 	local spec = (Config.Events :: any)[kind]
 	if not spec then
@@ -233,7 +234,7 @@ function CaptureVfx.Event(
 			end
 		end
 	end
-	Debris:AddItem(anchor, longest + 0.3)
+	Debris:AddItem(anchor, longest + 0.3 + (hold or 0))
 	local r = spec.ring
 	if r then
 		return CaptureVfx.Ring(parent, at, color, r.from * k, r.to * k, r.time)

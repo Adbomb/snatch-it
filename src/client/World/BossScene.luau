@@ -115,7 +115,7 @@ local function placed(st: State, cf: CFrame): CFrame
 	return cf.Rotation + world(st, cf.Position)
 end
 
-local HIDDEN = CFrame.new(0, -500, 0)
+local HIDDEN = CFrame.new(0, -300, 0) -- выше границы, за которой Roblox удаляет детали
 
 -- ── подготовка: всё создаётся до первого действия и прячется ───────────────────────────────────────────────────────
 local function takeDog(api: Api, k: number): { Piece }
@@ -194,7 +194,6 @@ end
 
 function BossScene.Begin(api: Api)
 	BossScene.Clear()
-	CaptureVfx.Decide()
 	local k = math.clamp(api.body, Config.Body.Min, Config.Body.Max)
 	Motion.Fit(k)
 	local pieces = takeDog(api, k)
@@ -564,8 +563,9 @@ function BossScene.Step(s: any): boolean
 	local t: number = s.t
 	local api = st.api
 	while EVENTS[st.event] and t >= EVENTS[st.event].at do
-		EVENTS[st.event].run(st)
-		st.event += 1
+		local event = EVENTS[st.event]
+		st.event += 1 -- до дела: ошибка в нём не повторится каждый кадр
+		event.run(st)
 	end
 	if not st.slowed and t >= MARKS.Hold then
 		st.slowed = true
@@ -589,7 +589,7 @@ function BossScene.Step(s: any): boolean
 		local d = if flat and not drawn then heldDog(t, target) else Motion.Dog(t, target)
 		local j = Motion.Joints(d)
 		placeDog(st, d, j)
-		stepEyes(st, d, j, Motion.Value("Eyes", t))
+		stepEyes(st, d, j, if flat and not drawn then 0 else Motion.Value("Eyes", t))
 		dog, joints = d, j
 		local fill = if flat and not drawn then 0 else Motion.Value("Fill", t)
 		st.outline.FillTransparency = 1 - fill

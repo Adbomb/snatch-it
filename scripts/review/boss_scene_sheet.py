@@ -98,9 +98,13 @@ def frame(data, mode, w, h):
     items = []
     for part in data["parts"]:
         items.append((corners(part["cf"], part["size"]), part["color"]))
-    items.append((box([0, 2.0, 0], [1.6, 4.0, 1.0]), "3060C0"))
-    items.append((box([0, 4.7, 0], [1.2, 1.2, 1.2]), "F0C040"))
-    items.append((box([0, 4.5, -2.4], [2.6, 2.6, 2.6]), "40C0FF"))
+    k = data.get("k", 1)
+    for at, size, color in (
+        ([0, 2.0, 0], [1.6, 4.0, 1.0], "3060C0"),
+        ([0, 4.7, 0], [1.2, 1.2, 1.2], "F0C040"),
+        ([0, 4.5, -2.4], [2.6, 2.6, 2.6], "40C0FF"),
+    ):
+        items.append((box([v * k for v in at], [v * k for v in size]), color))
     polys = []
     for pts, color in items:
         base = np.array([int(color[i : i + 2], 16) for i in (0, 2, 4)])
