@@ -26,8 +26,8 @@ end
 print("· где идёт")
 local Cfg = Throw.Show.BossFight
 check(
-	Cfg.Live == false,
-	"бой включён в опубликованной игре — до приёмки нельзя"
+	Cfg.Live == true and Throw.Show.BossScene.Live == false,
+	"бой выключен в опубликованной игре или включена «Гроза босса» — владелец принял только бой"
 )
 local bosses = 0
 for boss, on in Cfg.Bosses do

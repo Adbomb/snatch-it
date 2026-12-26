@@ -9591,7 +9591,10 @@ test(
 		local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
 		local rig, off = humanoid.RigType, workspace:GetAttribute("BossFightOff")
 		local ok, err = pcall(function()
-			check(Show.BossFight.Live == false, "бой включён в опубликованной игре")
+			check(
+				Show.BossFight.Live == true and Show.BossScene.Live == false,
+				"бой выключен в опубликованной игре или включена «Гроза босса»"
+			)
 			DataService.GetData(A).strength = 0
 			workspace:SetAttribute("BossFightOff", nil)
 			humanoid.RigType = Enum.HumanoidRigType.R15

@@ -810,13 +810,13 @@ local function hasSame(player: any, itemId: string, income: number): boolean
 	return false
 end
 
--- Studio или тестовый сервер владельца: здесь бой с псом идёт до приёмки (D139) и действует просьба NextBoss.
+-- Studio или тестовый сервер владельца: здесь действует просьба NextBoss, а бой с псом идёт и при Live = false (D139).
 local function testing(): boolean
 	return OwnerTest.IsTestServer() or game:GetService("RunService"):IsStudio()
 end
 
 -- Второй акт пса — бой (D139) или прежний: решается один раз, в миг броска. В подготовку к Судной ночи и у R6 — прежний.
--- workspace.BossFightOff = true (ставить на сервере) — прежний и в Studio.
+-- workspace.BossFightOff = true (ставить на сервере) — прежний везде.
 local function fightAllowed(player: any, biome: number): boolean
 	local cfg = Throw.Show.BossFight
 	local phase = TimeService.Current().phase
@@ -827,7 +827,7 @@ local function fightAllowed(player: any, biome: number): boolean
 	if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
 		return false -- R6: клипа нет
 	end
-	return cfg.Live or (testing() and workspace:GetAttribute("BossFightOff") ~= true)
+	return (cfg.Live or testing()) and workspace:GetAttribute("BossFightOff") ~= true
 end
 
 -- Бросок состоялся: position — место маркера на шкале 0…1. Все проверки заново — между шкалой и нажатием прошло время.
