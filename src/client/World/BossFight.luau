@@ -17,6 +17,8 @@ local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossFightDraw = require(World:WaitForChild("BossFightDraw"))
 local BossFightHero = require(World:WaitForChild("BossFightHero"))
 local BossFightHide = require(World:WaitForChild("BossFightHide"))
+local BossFightHits = require(World:WaitForChild("BossFightHits"))
+local BossFightPower = require(World:WaitForChild("BossFightPower"))
 local BossFightStorm = require(World:WaitForChild("BossFightStorm"))
 local BossScene = require(World:WaitForChild("BossScene"))
 local CaptureVfx = require(World:WaitForChild("CaptureVfx"))
@@ -95,9 +97,32 @@ type State = {
 
 local state: State? = nil
 
+-- ── пёс ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+local function dogJoints(pose: any): { [string]: CFrame }
+	local out: { [string]: CFrame } = {}
+	for _, name in Rig.Order do
+		local info = Rig.Parts[name]
+		if not info.parent then
+			out[name] = pose.torso
+			continue
+		end
+		local turn = pose.dog[name]
+		if not turn then -- веко: в клипе одно число
+			turn = (SHUT[name] :: CFrame):Lerp(OPEN[name], 1 - pose.lid)
+			turn = turn.Rotation + turn.Position * SCALE * pose.size
+		end
+		out[name] = out[info.parent]
+			* CFrame.new((info.pivot - Rig.Parts[info.parent].pivot) * SCALE * pose.size)
+			* turn
+	end
+	return out
+end
+
 -- Модули эффектов: имя → New(контекст).
 local PARTS: { { name: string, new: (any) -> Part } } = {
 	{ name = "Storm", new = BossFightStorm.New },
+	{ name = "Hits", new = BossFightHits.New },
+	{ name = "Power", new = BossFightPower.New },
 }
 
 function BossFight.Preload()
@@ -157,8 +182,15 @@ function BossFight.Begin(api: Api): boolean
 	local st = made :: State
 	state = st
 	for _, part in PARTS do
-		local ok, own =
-			pcall(part.new, { api = api, state = st, folder = folder, low = low, draw = st.draw, feet = feet })
+		local ok, own = pcall(part.new, {
+			api = api,
+			state = st,
+			folder = folder,
+			low = low,
+			draw = st.draw,
+			feet = feet,
+			joints = dogJoints,
+		})
 		if ok then
 			table.insert(st.parts, { name = part.name, part = own })
 		else
@@ -199,27 +231,7 @@ function BossFight.Clear()
 	end
 end
 
--- ── пёс ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-local function dogJoints(pose: any): { [string]: CFrame }
-	local out: { [string]: CFrame } = {}
-	for _, name in Rig.Order do
-		local info = Rig.Parts[name]
-		if not info.parent then
-			out[name] = pose.torso
-			continue
-		end
-		local turn = pose.dog[name]
-		if not turn then -- веко: в клипе одно число
-			turn = (SHUT[name] :: CFrame):Lerp(OPEN[name], 1 - pose.lid)
-			turn = turn.Rotation + turn.Position * SCALE * pose.size
-		end
-		out[name] = out[info.parent]
-			* CFrame.new((info.pivot - Rig.Parts[info.parent].pivot) * SCALE * pose.size)
-			* turn
-	end
-	return out
-end
-
+-- ── пёс на месте ────────────────────────────────────────────────────────────────────────────────────────────────────
 local function placeDog(st: State, joints: { [string]: CFrame }, size: number, seen: boolean)
 	if not seen and not st.dogShown then
 		return
@@ -336,7 +348,7 @@ function BossFight.Step(s: any, dt: number): boolean
 	st.api.ball(CFrame.new(st.feet) * ball, pose.open, pose.ballScale)
 	local cam, fov = placeCamera(st, t, pose)
 	BossFightHide.Step(st.feet + cam.Position, t, os.clock())
-	st.draw:Start(cam, if dt > 0 then world.speed or 1 else 0)
+	st.draw:Start(cam, if dt > 0 then world.speed or 1 else 0, fov)
 	local frame: Frame = {
 		t = t,
 		dt = dt,
