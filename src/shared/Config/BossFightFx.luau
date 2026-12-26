@@ -1,15 +1,13 @@
 --!strict
 -- Числа эффектов боя с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md, разделы 4–6). Движения, камера и время ударов — в клипе
 -- (Shared/BossFightClip), здесь только вид. Точки — {вправо, вперёд, вверх} от ступней игрока при старте, стадов; T — секунды боя.
--- Картинки: старые — ID из CaptureVfx и BossAura; новые, пока не загружены, — файлы Studio (scripts/install-textures.ps1), после
--- загрузки Uploaded = true (тогда локальных адресов быть не должно — scripts/lune/check_boss_fight.luau).
+-- Картинки: старые — ID из CaptureVfx и BossAura; новые загружены 2026-12-26 (файлы — assets/textures/vfx/boss_fight и
+-- art/boss1_comic, в том же порядке, что раздел 8 docs/BOSS_FIGHT_PLAN.md).
 -- Ни от чего не зависит.
-
-local LOCAL = "rbxasset://textures/snatch/"
 
 local Fx = {}
 
-Fx.Uploaded = false
+Fx.Uploaded = true
 Fx.Textures = {
 	Beam = "rbxassetid://139841870542960",
 	Swirl = "rbxassetid://88941698650631",
@@ -24,25 +22,25 @@ Fx.Textures = {
 	Smoke = "rbxassetid://88251907710058",
 	Aura = "rbxassetid://95333945330440",
 	-- новые
-	Vortex = LOCAL .. "new_voronka.png",
-	Clouds = LOCAL .. "new_oblaka.png",
-	Rain = LOCAL .. "new_dozhd.png",
-	Cracks = LOCAL .. "new_treshchiny.png",
-	Flame = LOCAL .. "new_yazyk_4x4.png",
-	InkRush = LOCAL .. "new_mazki_k_centru.png",
-	InkBurst = LOCAL .. "new_vzryv_kraski.png",
-	InkDots = LOCAL .. "new_rastr.png",
-	InkBolts = LOCAL .. "new_molnii.png",
-	InkMarks = LOCAL .. "new_tush.png",
-	InkBlot = LOCAL .. "new_klyaksa.png",
-	InkHole = LOCAL .. "new_dyra.png",
+	Vortex = "rbxassetid://131469265367270",
+	Clouds = "rbxassetid://93350864812391",
+	Rain = "rbxassetid://129789311625693",
+	Cracks = "rbxassetid://111485391761447",
+	Flame = "rbxassetid://115815848709416",
+	InkRush = "rbxassetid://86278807323169",
+	InkBurst = "rbxassetid://114984184647317",
+	InkDots = "rbxassetid://73196005711848",
+	InkBolts = "rbxassetid://120866293431439",
+	InkMarks = "rbxassetid://114113997863331",
+	InkBlot = "rbxassetid://132655299191113",
+	InkHole = "rbxassetid://72714965421535",
 } :: { [string]: string }
 
 -- Перекраски пса в комиксе: рисунок → карты тела и головы.
 Fx.Comic = {
-	{ Body = LOCAL .. "Boss1_DogBody_1_zamah.png", Head = LOCAL .. "Boss1_DogHead_1_zamah.png" },
-	{ Body = LOCAL .. "Boss1_DogBody_2_kasanie.png", Head = LOCAL .. "Boss1_DogHead_2_kasanie.png" },
-	{ Body = LOCAL .. "Boss1_DogBody_3_otdacha.png", Head = LOCAL .. "Boss1_DogHead_3_otdacha.png" },
+	{ Body = "rbxassetid://135728775314036", Head = "rbxassetid://101204674094625" },
+	{ Body = "rbxassetid://89858022727541", Head = "rbxassetid://120456435333266" },
+	{ Body = "rbxassetid://82220703829285", Head = "rbxassetid://109768633193864" },
 }
 
 -- Слово удара: размер и наклон — точки кадра 960 × 540 и радианы. Не переводится (D139).

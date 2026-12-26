@@ -425,5 +425,53 @@
     "volume": 1.285
    }
   ]
+ },
+ "ShowBossDog": {
+  "file": "assets/audio/tracks/ShowBossDog.ogg",
+  "seconds": 43.753,
+  "peak_dbfs": -1.9,
+  "hits": [
+   {
+    "t": 6.234,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 7.779,
+    "sound": "GrowlR"
+   },
+   {
+    "t": 12.349,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 13.22,
+    "sound": "YankR"
+   },
+   {
+    "t": 13.52,
+    "sound": "SnapR"
+   },
+   {
+    "t": 19.428,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 22.856,
+    "sound": "SnapR"
+   },
+   {
+    "t": 23.158,
+    "sound": "GrowlR"
+   },
+   {
+    "t": 27.804,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 36.49,
+    "sound": "BossTaDaR"
+   }
+  ],
+  "library": []
  }
 }

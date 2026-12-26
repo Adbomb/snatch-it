@@ -807,7 +807,7 @@ GameConfig.Sounds = {
 		ShowMythic = "rbxassetid://119164260319324",
 		ShowDiamond = "rbxassetid://89835370761849",
 		ShowBoss = "rbxassetid://89538540664422",
-		ShowBossDog = "", -- бой с Junkyard Dog (D139): пусто, пока дорожка не загружена
+		ShowBossDog = "rbxassetid://131285792892094", -- бой с Junkyard Dog (D139), 43.753 с
 	},
 	TrackVolume = 0.8,
 	-- «Идеально!» (владелец 2026-12-01: мягче, шкатулка, тише на 4–6 дБ, мягкая атака, без резких верхов): три ноты

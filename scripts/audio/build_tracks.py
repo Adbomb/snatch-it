@@ -153,7 +153,9 @@ def limiter(x, ceiling):
 
 def build():
     os.makedirs(OUT, exist_ok=True)
-    meta = {}
+    # готовые дорожки, которых здесь не собирают (ShowBossDog), не терять
+    with open(os.path.join(ROOT, "scripts", "audio", "tracks.json"), encoding="utf-8") as f:
+        meta = {k: v for k, v in json.load(f).items() if k not in TRACKS}
     cache = {}
     for track, (cues, length) in TRACKS.items():
         buf = np.zeros(int(length * SR), dtype=np.float32)
