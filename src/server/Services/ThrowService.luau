@@ -93,6 +93,7 @@ local TimeService = require(Server.Services.TimeService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
+local OwnerTest = require(Server.Util.OwnerTest)
 local RateLimiter = require(Server.Util.RateLimiter)
 local Standing = require(Server.Util.Standing)
 local Validate = require(Server.Util.Validate)
@@ -807,6 +808,26 @@ local function hasSame(player: any, itemId: string, income: number): boolean
 	return false
 end
 
+-- Studio или тестовый сервер владельца: здесь бой с псом идёт до приёмки (D139) и действует просьба NextBoss.
+local function testing(): boolean
+	return OwnerTest.IsTestServer() or game:GetService("RunService"):IsStudio()
+end
+
+-- Второй акт пса — бой (D139) или прежний: решается один раз, в миг броска. В подготовку к Судной ночи и у R6 — прежний.
+-- workspace.BossFightOff = true (ставить на сервере) — прежний и в Studio.
+local function fightAllowed(player: any, biome: number): boolean
+	local cfg = Throw.Show.BossFight
+	local phase = TimeService.Current().phase
+	if cfg.Bosses[biome] ~= true or phase == "Preparation" or phase == "DoomNight" then
+		return false
+	end
+	local _, humanoid = Validate.GetLiveRoot(player)
+	if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return false -- R6: клипа нет
+	end
+	return cfg.Live or (testing() and workspace:GetAttribute("BossFightOff") ~= true)
+end
+
 -- Бросок состоялся: position — место маркера на шкале 0…1. Все проверки заново — между шкалой и нажатием прошло время.
 local function resolve(session: Session, position: number)
 	local player = session.player
@@ -885,6 +906,7 @@ local function resolve(session: Session, position: number)
 	if learning then
 		boss, meter = false, throw.bossMeter[key] or 0
 	end
+	local fight = boss and fightAllowed(player, biome)
 	if boss and not forcedX then
 		landing.x = ThrowRules.BossSide(landing.x, spread) -- сцене босса нужна вся ширина трассы (D138)
 	end
@@ -985,7 +1007,8 @@ local function resolve(session: Session, position: number)
 			end
 		end,
 	}
-	task.delay(Throw.Show.RevealAfter, function()
+	local longer = if fight then CaptureScene.BossDuration(true) - CaptureScene.BossDuration(false) else 0
+	task.delay(Throw.Show.RevealAfter + longer, function()
 		local p = pending[player]
 		if p and p.token == token then
 			reveal(player, true)
@@ -1027,7 +1050,7 @@ local function resolve(session: Session, position: number)
 		p.rest = flight.plan.rest
 		local show = CaptureScene.Duration(CaptureScene.Tier({ rarity = rarity }))
 		if boss then
-			show += CaptureScene.Duration(CaptureScene.BossTier)
+			show += CaptureScene.BossDuration(fight)
 		end
 		p.ready = flight.at + flight.plan.flight + Throw.Show.ShownShare * show
 	end
@@ -1067,6 +1090,8 @@ local function resolve(session: Session, position: number)
 		price = price,
 		uid = uid,
 		boss = if boss then biome else nil, -- номер биома босса
+		bossFight = if fight then true else nil, -- второй акт — бой (D139)
+		ready = if fight and p then p.ready else nil, -- до этого мига сервер держит показ, часы GetServerTimeNow
 		bossPrice = bossPrice, -- босс продан за столько монет; nil — встал на крышу (D125 п. 1)
 		record = isRecord and oldRecord > 0, -- «NEW RECORD!»: первый бросок в жизни профиля — не рекорд
 		training = if path and training > 0 then training else nil, -- сила за приземление (D131)

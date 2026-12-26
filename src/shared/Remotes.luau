@@ -32,7 +32,8 @@ Remotes.Names = {
 	-- просил Турбо или Мегу, а их нет — Бум (D121).
 	-- shot — из чего сложилась дальность, целые метры: { power, press, turbo, wind, total, least } (ThrowRules.Shot).
 	-- ThrowResult — сервер → бросавшему: { distance, shot, zone, biome, stage, depth, luck, itemId, rarity, chance, oneIn,
-	-- duplicate, sold, price, uid?, boss?, bossPrice? (босс слабее стоящего — продан), record, … }.
+	-- duplicate, sold, price, uid?, boss?, bossPrice? (босс слабее стоящего — продан), record,
+	-- bossFight? (второй акт — бой, D139), ready? (до этого мига GetServerTimeNow сервер держит показ боя), … }.
 	-- ThrowFlight — сервер → всем: { user, name, kind,
 	-- distance, shot, zone, depth, quality, at } (чужие полёты и треск земли у ног видны всем).
 	ThrowAction = "ThrowAction",

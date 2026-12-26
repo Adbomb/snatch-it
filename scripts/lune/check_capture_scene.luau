@@ -1086,6 +1086,11 @@ do
 			"D79.Cues.Preload()",
 			"D79.Cues.OnLog = syncMark",
 			'playTrack("ShowBoss")',
+			'playTrack("ShowBossDog")', -- D139: бой с псом
+			"D79.BossFight.Clear,",
+			"pcall(D79.BossFight.Clear)",
+			"D79.clearFight()",
+			"BossDuration(result.bossFight)",
 			"if result and not Show.Scene.Pov then",
 		}
 	do
@@ -1270,6 +1275,31 @@ check(
 	("RevealAfter %d > самый долгий показ %.1f с"):format(Show.RevealAfter, longest)
 )
 
+-- бой с псом (D139) длиннее прежнего второго акта: таймер раскрытия на сервере отодвинут на разницу
+check(
+	CaptureScene.BossDuration(nil) == d.Boss and CaptureScene.BossDuration(false) == d.Boss,
+	"без боя второй акт — прежней длины"
+)
+local fight = CaptureScene.BossDuration(true)
+local fightAfter = Show.RevealAfter + fight - d.Boss
+local fightLongest = longest - d.Boss + fight
+check(
+	fightAfter > fightLongest,
+	("бой: таймер %.2f > самый долгий показ %.2f"):format(fightAfter, fightLongest)
+)
+local fightWatch = Show.FlightMax + Show.Slide + Show.StuckSpare + d.Epic + fight
+check(
+	fightWatch > fightLongest and fightWatch < fightAfter,
+	("бой: сторож клиента %.2f"):format(fightWatch)
+)
+print(
+	("  бой: показ до %.2f с, сторож %.2f, таймер %.2f"):format(
+		fightLongest,
+		fightWatch,
+		fightAfter
+	)
+)
+
 print("· способ бега (CreatureRigs)")
 local kinds = { legs = 0, wheels = 0, float = 0, glide = 0 }
 for _, rig in CreatureRigs do
@@ -1316,6 +1346,11 @@ do
 	check(
 		held < Show.RevealAfter,
 		("сервер держит показ %.1f с — дольше RevealAfter"):format(held)
+	)
+	local heldFight = Show.FlightMax + Show.ShownShare * (d.Epic + fight)
+	check(
+		heldFight < fightAfter,
+		("бой: сервер держит показ %.1f с — дольше таймера"):format(heldFight)
 	)
 	check(
 		CaptureScene.Duration(CaptureScene.Tier({ rarity = "Legendary" })) > CaptureScene.Duration("Legendary"),

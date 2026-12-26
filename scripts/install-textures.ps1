@@ -6,7 +6,12 @@
 $ErrorActionPreference = 'Stop'
 
 $source = Join-Path $PSScriptRoot '..\assets\textures'
-$files = Get-ChildItem -Path $source -Filter 'lego_studs_*.png'
+$files = @(Get-ChildItem -Path $source -Filter 'lego_studs_*.png')
+# Картинки боя с Junkyard Dog (D139): до загрузки в Roblox.
+foreach ($dir in 'vfx\boss_fight', 'art\boss1_comic') {
+    $path = Join-Path $source $dir
+    if (Test-Path $path) { $files += @(Get-ChildItem -Path $path -Filter '*.png') }
+}
 if ($files.Count -eq 0) {
     throw "Нет текстур в $source"
 }

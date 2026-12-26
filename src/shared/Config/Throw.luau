@@ -310,6 +310,10 @@ return {
 		-- она есть, остальные идут по BossAct. Live = false — только в Studio, в опубликованной игре — прежняя: включить
 		-- по слову владельца. В Studio атрибут workspace.BossSceneOld = true показывает прежнюю.
 		BossScene = { Live = false, Bosses = { [1] = true } },
+		-- Бой с Junkyard Dog (D139, World/BossFight) — вместо второго акта. Решает сервер в миг броска (ThrowService.resolve,
+		-- ThrowResult.bossFight). Live = false — только Studio и тестовый сервер владельца, включить по слову владельца.
+		-- Length — число, а не BossFightClip.Duration: иначе сервер загрузит 0,6 МБ клипа; равенство держит check_boss_fight.
+		BossFight = { Live = false, Bosses = { [1] = true }, Length = 43.753 },
 		-- Эпичный показ редкого (владелец 2026-11-29, планка: замах → действие → доводка, ключевая поза держится
 		-- 0.1–0.2 с, вспышки цветом редкости ≤ 0.15 с): поза сопротивления — замах PoseIn, рывок в позу PoseAct,
 		-- фиксация PoseHold, остальное — доводка; облёт карточки на Orbit градусов с приближением Closer; наезд перед

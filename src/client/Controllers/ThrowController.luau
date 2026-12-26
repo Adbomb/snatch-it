@@ -81,6 +81,8 @@ local D79 = {
 	Sight = require(Client:WaitForChild("World"):WaitForChild("CaptureSight")),
 	-- новая сцена босса «Гроза босса» (D138): включена — Config/Throw, Show.BossScene (пока только Studio, пёс)
 	BossScene = require(Client:WaitForChild("World"):WaitForChild("BossScene")),
+	-- бой с Junkyard Dog (D139): играть ли его, решает сервер (ThrowResult.bossFight)
+	BossFight = require(Client:WaitForChild("World"):WaitForChild("BossFight")),
 	sight = nil :: any, -- поправка кадров раскрытия после добегания (сторона, подъём, предел вылета), выбрана один раз
 	arriveSign = 1, -- сторона вида сбоку: 1 — к бросающему (+Z), −1 — другая (D80)
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
@@ -1055,6 +1057,14 @@ local function facePlot()
 	D79.face(root, if flat.Magnitude > 1 then flat.Unit else Vector3.new(0, 0, 1))
 end
 
+-- Уборка боя (D139): ошибка в ней не должна оставить игрока без камеры, управления и «Shown».
+function D79.clearFight()
+	local ok, why = pcall(D79.BossFight.Clear)
+	if not ok then
+		warn("[BossFight] уборка: " .. tostring(why))
+	end
+end
+
 -- ── конец показа ────────────────────────────────────────────────────────────────────────────────────────────────────
 local function restore()
 	local shown = result ~= nil -- показ был: сервер снимает завесу с капсулы, камера — за спиной лицом к башне
@@ -1099,6 +1109,7 @@ local function restore()
 	soundToken += 1
 	fadeRumble(0.2)
 	D79.BossScene.Clear() -- гроза прочь: свет зоны на место
+	D79.clearFight()
 	ThrowHud.FlashTone = nil
 	kickVec, fovPunch = Vector3.zero, 0
 	MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- капсула в руках (или уход со шкалы)
@@ -1142,7 +1153,7 @@ function D79.showLimit(): number
 	local limit = Show.FlightMax + Show.Slide + Show.StuckSpare
 	limit += D79.CaptureScene.Duration(if result then D79.CaptureScene.Tier(result) else "Common")
 	if result and result.boss then
-		limit += D79.CaptureScene.Duration(D79.CaptureScene.BossTier)
+		limit += D79.CaptureScene.BossDuration(result.bossFight)
 	end
 	return limit
 end
@@ -1174,6 +1185,7 @@ function D79.rescue()
 			end,
 			clearFx,
 			D79.BossScene.Clear,
+			D79.BossFight.Clear,
 			CaptureVfx.Clear,
 			D79.Grade.Clear,
 			releaseCamera,
@@ -3371,6 +3383,77 @@ local function bossSpec(final: boolean): any
 	}
 end
 
+-- Бой с Junkyard Dog (World/BossFight, D139) вместо второго акта. false — боя нет (решил сервер) или он не собрался: идёт
+-- прежний второй акт.
+function D79.beginFight(s: any): boolean
+	if not (result.bossFight == true and monster and monsterBoss) then
+		return false -- monsterBoss: нет копии в BossPreviews — в monster всё ещё обычный монстр
+	end
+	local ok, began = pcall(D79.BossFight.Begin, {
+		folder = effects(),
+		model = monster,
+		character = player.Character,
+		pose = pose,
+		feet = D79.landAt or s.rest,
+		-- не placeBall: он сдвигает Ловибум в ладони настоящего персонажа, а бой идёт в другой точке
+		ball = function(cf, open, scale)
+			if ball then
+				LovibumModel.Place(ball, cf, open, scale)
+			end
+		end,
+		light = function(range, brightness)
+			if ball then
+				LovibumModel.SetLight(ball, range, brightness)
+			end
+		end,
+		sound = sound,
+		track = function()
+			return trackSound
+		end,
+		title = function(final)
+			local spec = bossSpec(final)
+			spec.name = "" -- имя босса — в заголовке столбца
+			spec.headerSize = UITokens.Throw.BossSide.HeaderSize
+			ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", not final)
+			ThrowHud.Card(spec)
+			ThrowHud.CardDetails(final)
+		end,
+		clearTitle = function()
+			ThrowHud.Card(nil)
+			ThrowHud.SetReveal(1, "", false)
+		end,
+		music = function()
+			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
+		end,
+		later = function(step)
+			table.insert(fx, step)
+		end,
+		group = showGroup("Показ"),
+		grade = D79.Grade,
+		hud = ThrowHud,
+	})
+	if not (ok and began) then
+		warn("[BossFight] не собрался: " .. tostring(began)) -- причина — в журнал
+		D79.clearFight()
+		if D79.Grade.Active() then -- Begin мог успеть включить вид BossFight: прежнему акту — его тон, вспышки и тряска
+			D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.BossGlow)
+		end
+		return false
+	end
+	D79.Cues.Clear() -- подсказки первого акта: затухают; без этого Cues.Mutes глушит Pop и Wobble
+	playTrack("ShowBossDog")
+	ThrowHud.FlashTone = UITokens.Throw.BossGlow -- затемнение в конце — цветом босса, как у прежних актов
+	scene = { name = "Boss", fight = true, t = 0 } -- имя "Boss" не менять: по нему останавливает DevShowFreeze
+	return true
+end
+
+-- Бой не собрался или упал, а сервер держит показ по его длине (D128): карточка стоит до ready, потом обычный конец.
+-- Настоящий бой длиннее ready — в нём ждать нечего.
+function D79.early(): boolean
+	local till = result and result.ready
+	return type(till) == "number" and workspace:GetServerTimeNow() < till
+end
+
 -- Новая сцена босса «Гроза босса» (World/BossScene, D138): модель и руки — отсюда, звук и надписи показа — функциями.
 -- false — сцена выключена или нет модели: идёт прежняя.
 function D79.beginStorm(s: any): boolean
@@ -3458,15 +3541,10 @@ function D79.beginStorm(s: any): boolean
 end
 
 function beginBoss(s: any)
-	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
 	D79.sight = nil -- поправка кадров первого акта (D80) боссу не нужна: у второго акта свои планы
 	CaptureVfx.Decide() -- полная или лёгкая версия — одна на весь акт
 	if D79.Grade.Active() then -- D79: второй акт — ступень «Босс» (тон, края, план вспышек, тряска), цвет босса
 		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.BossGlow)
-	end
-	if D79.Cues.Active() then -- D79: подсказки ступени «Босс» (джингл после «ПОЙМАН!»); джингл первого акта затухает
-		D79.Cues.Begin(D79.CaptureScene.BossTier)
-		D79.Cues.Mark("Start")
 	end
 	if s.beam then
 		s.beam:Destroy()
@@ -3491,6 +3569,14 @@ function beginBoss(s: any)
 	ThrowHud.Caught(false)
 	ThrowHud.Sum(nil) -- верх экрана — боссу
 	monsterInfo = makeBoss(result.boss)
+	if D79.beginFight(s) then -- до дорожки: не собрался — прежний второй акт идёт под свой звук
+		return
+	end
+	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
+	if D79.Cues.Active() then -- D79: подсказки ступени «Босс» (джингл после «ПОЙМАН!»); джингл первого акта затухает
+		D79.Cues.Begin(D79.CaptureScene.BossTier)
+		D79.Cues.Mark("Start")
+	end
 	if D79.beginStorm(s) then
 		return
 	end
@@ -3625,6 +3711,19 @@ local function shotFrame(s: any, dt: number): (Vector3, Vector3, boolean)
 end
 
 function STEPS.Boss(dt: number, s: any)
+	if s.fight then -- бой (D139): часы — его, до s.t += dt
+		local ok, done = pcall(D79.BossFight.Step, s, dt)
+		if not ok then
+			warn("[BossFight] упал: " .. tostring(done)) -- без pcall ошибка шла бы каждый кадр до сторожа
+			D79.clearFight()
+			ThrowHud.Card(bossSpec(true)) -- игрок ждёт ready с карточкой пса, а не с пустым экраном
+			ThrowHud.CardDetails(true)
+		end
+		if not ok or done then
+			scene = { name = "Fade", t = 0 }
+		end
+		return
+	end
 	s.t += dt
 	if s.storm then -- «Гроза босса» (D138)
 		if D79.BossScene.Step(s) then
@@ -3938,6 +4037,9 @@ end
 
 -- Белая вспышка — и обратно к краю: камера, управление и интерфейс возвращаются.
 function STEPS.Fade(dt: number, s: any)
+	if D79.early() then
+		return
+	end
 	s.t += dt
 	if s.rest then -- D79: сплющивание щелчка договаривается под затемнением
 		placeBall(CFrame.new(s.rest) * CFrame.Angles(0, math.pi, 0), 0, Show.LovibumScale, D79.squash(s))
@@ -4198,6 +4300,7 @@ function ThrowController.Init()
 		preloadSound(CHIME.Id)
 		game:GetService("ContentProvider"):PreloadAsync(list)
 	end)
+	task.spawn(D79.BossFight.Preload) -- отдельно: долгая загрузка картинок боя не задержит звуки остальных показов
 	local gui = player:WaitForChild("PlayerGui")
 	ThrowHud.Init(gui)
 	ThrowPanel.Init(gui)

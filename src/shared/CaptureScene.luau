@@ -188,6 +188,11 @@ function CaptureScene.Duration(tier: string): number
 	return marks.End + t.HitStop + slow
 end
 
+-- Длина второго акта: бой (D139, ThrowResult.bossFight) или прежний. Одна функция у сервера и клиента.
+function CaptureScene.BossDuration(bossFight: boolean?): number
+	return if bossFight == true then Show.BossFight.Length else CaptureScene.Duration(CaptureScene.BossTier)
+end
+
 -- Как монстр бежит в глазах: колёса → "wheels"; ноги (leg, tentacle) → "legs"; парит (float) → "float"; иначе
 -- (ползёт, скользит, нет рига) → "glide". Скрытые части (подставка) не в счёт.
 function CaptureScene.Locomotion(rig: any): string
