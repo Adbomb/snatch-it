@@ -1,6 +1,6 @@
 --!strict
 -- Эффекты новой сцены босса «Гроза босса» (D138, часть 3 docs/BOSS_SCENE_PLAN.md): волна плит, обломки, вихрь, молния со
--- скачком света, рисованный удар, трещины, пыль, линии скорости, звук новых событий, кольцо «CAUGHT!».
+-- скачком света, рисованный удар, трещины, пыль, дождь, линии скорости, звук новых событий, кольцо «CAUGHT!».
 -- Детали создаются один раз в начале сцены и прячутся (создание посреди сцены — рывок кадра); каждый кадр их место —
 -- функция времени сцены t: без часов, накопления и твинов (частицы Roblox — единственное исключение: им ставится
 -- TimeScale). Лёгкая версия — вторые числа пар Config/BossScene.Fx.
@@ -8,6 +8,7 @@
 -- контур.
 -- Зависит от Config/BossScene (Fx), Shared/BossSceneMotion (где пёс), World/CaptureVfx (текстуры, пыль, бюджет), World/CaptureEpic (трещины).
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Client = script.Parent.Parent
@@ -597,6 +598,14 @@ local function makeDrawn(set: Setup): any
 	end
 	local star, starGui = flare("Spark", D.Star, WHITE)
 	local branch, branchGui, branchImage = flare("Cracks", D.Branch, Color3.fromHex(D.Blue))
+	-- картинки выключенного билборда Roblox не грузит, а показ длится 0.3 с: просим заранее, за 10 с до удара
+	local early = {}
+	for _, gui in { starGui, branchGui } do
+		table.insert(early, (gui :: BillboardGui):FindFirstChildOfClass("ImageLabel"))
+	end
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, early)
+	end)
 	if branchGui and branchImage then
 		-- третья стадия из трёх в ряд — самая ветвистая; долями, а не ImageRect: Roblox ужимает картинку до 1024
 		branchImage.Size = UDim2.fromScale(3, 1)
@@ -745,6 +754,44 @@ local function stepDrawn(set: Setup, drawn: any, n: number, core: Vector3, camer
 	drawn.branch.CFrame = CFrame.new(core - look * 1.1 * k)
 end
 
+-- Дождь: капли — мягкое свечение, вытянутое вдоль падения; живут в пространстве детали, а она ездит за камерой.
+local function makeRain(set: Setup): BasePart?
+	local R = Fx.Rain
+	if set.low or not CaptureVfx.Has("Glow") then
+		return nil
+	end
+	local part = Instance.new("Part")
+	part.Name = "BossRain"
+	part.Transparency = 1
+	part.Size = R.Wide
+	ghost(part)
+	part.CFrame = HIDDEN
+	for _, layer in R.Layers do
+		local count = CaptureVfx.Reserve(layer[4], R.To)
+		if count > 0 then
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = CaptureVfx.Texture("Glow") :: string
+			e.Color = ColorSequence.new(Color3.fromHex(R.Color))
+			e.LightEmission = 0.4
+			e.LightInfluence = 0
+			e.Transparency = NumberSequence.new(1 - layer[3])
+			e.Size = NumberSequence.new(layer[1])
+			e.Squash = NumberSequence.new(-layer[2]) -- минус — вытянуть вдоль полёта, плюс — поперёк
+			e.Orientation = Enum.ParticleOrientation.VelocityParallel
+			e.EmissionDirection = Enum.NormalId.Bottom
+			e.SpreadAngle = Vector2.zero
+			e.Speed = NumberRange.new(R.Speed)
+			e.Lifetime = NumberRange.new(R.Life)
+			e.Rate = count / R.Life
+			e.LockedToPart = true
+			e.Enabled = false
+			e.Parent = part
+		end
+	end
+	part.Parent = set.folder
+	return part
+end
+
 -- ── сборка ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 function BossSceneFx.New(setup: Setup): Handle
 	local rng = Random.new(20)
@@ -775,6 +822,7 @@ function BossSceneFx.New(setup: Setup): Handle
 	end
 	boltFolder.Parent = set.folder
 	local drawn = makeDrawn(set)
+	local rain, raining = makeRain(set), false
 	local furrows, furrowed = makeFurrows(set, set.folder), false
 	-- звук новых событий: заранее, отдельными Sound в группе «Показ»
 	local sounds = {}
@@ -956,6 +1004,27 @@ function BossSceneFx.New(setup: Setup): Handle
 			end
 		end
 		set.hud.Speed(if n > 0 then 0 else speed)
+
+		-- дождь
+		if rain then
+			local R = Fx.Rain
+			local on = t >= R.From and t < R.To
+			if on ~= raining then
+				raining = on
+				for _, e in rain:GetChildren() do
+					(e :: ParticleEmitter).Enabled = on
+				end
+			end
+			if n > 0 or t < R.From then
+				rain.CFrame = HIDDEN -- на рисованном ударе — только пёс и игрок
+			else
+				local look = camera.LookVector
+				local ahead = Vector3.new(look.X, 0, look.Z)
+				ahead = if ahead.Magnitude > 0.01 then ahead.Unit else Vector3.zAxis
+				local above = camera.Position + ahead * R.Ahead + Vector3.new(0, R.High, 0)
+				rain.CFrame = CFrame.lookAlong(above, ahead) * CFrame.Angles(0, 0, math.rad(R.Tilt))
+			end
+		end
 
 		-- время замирает — частицы тоже
 		local W = Fx.Leap
