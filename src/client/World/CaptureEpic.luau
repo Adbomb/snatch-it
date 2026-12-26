@@ -274,10 +274,16 @@ end
 export type FloorCracks = { Grow: (self: any, k: number) -> (), Destroy: (self: any) -> () }
 
 -- Трещины расползаются от center по полу (floorY): тёмные борозды с тонкой светящейся сердцевиной цвета color.
--- Grow(k): 0…1 — длина. Поверх пола на 0.03 (не в плоскости).
-function CaptureEpic.FloorCracks(parent: Instance, center: Vector3, color: Color3, radius: number): FloorCracks
+-- Grow(k): 0…1 — длина. Поверх пола на 0.03 (не в плоскости). count — веток (по умолчанию 10, на низкой графике 6).
+function CaptureEpic.FloorCracks(
+	parent: Instance,
+	center: Vector3,
+	color: Color3,
+	radius: number,
+	count: number?
+): FloorCracks
 	local rng = Random.new(7)
-	local branches = if CaptureVfx.Low() then 6 else 10
+	local branches = count or if CaptureVfx.Low() then 6 else 10
 	local folder = Instance.new("Folder")
 	folder.Name = "FloorCracks"
 	folder.Parent = parent

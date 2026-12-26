@@ -186,6 +186,23 @@ CaptureVfx.Grade = {
 		},
 		SlowScale = 0.3, -- = Post.Slow.Scale
 	},
+	-- «Гроза босса» (D138): ступень та же — Boss, вид экрана — эта запись (CaptureGrade.Begin, look). Синяя, без
+	-- затемнения; вспышек с цветной накладкой нет: свет вспышки — скачок яркости мира (CaptureGrade.Allow). Edge — края
+	-- экрана (вместо UITokens.Throw.VignetteTier).
+	BossStorm = {
+		Color = "5B7BFF",
+		Edge = 0.35,
+		Saturation = 0.1,
+		Contrast = 0.12,
+		Tint = 0.12,
+		Brightness = 0,
+		Spots = 0,
+		Spin = 0,
+		Trauma = 0.45,
+		Pulse = 0,
+		Flashes = {},
+		SlowScale = 0.3,
+	},
 }
 -- Тряска по «травме» (World/CaptureGrade): при травме 1 — поворот до MaxAngle° и сдвиг до MaxShift стада (сила ∝
 -- травма²); травма спадает на Decay в секунду; Rate — скорость плавного шума тряски (колебаний в секунду, порядок).

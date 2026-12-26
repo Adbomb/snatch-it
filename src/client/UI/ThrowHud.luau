@@ -89,6 +89,7 @@ local fadeColor = T.Dip
 local clock = 0
 -- Отложенные появления карточки слоями (D79): { at = clock, fn }; убираются вместе с карточкой.
 local later: { { at: number, fn: () -> () } } = {}
+local side = false -- подписи босса столбцом сбоку (BossSide, D138)
 local details = true -- подписи карточки не спрятаны (CardDetails)
 
 local function new(class: string, props: { [string]: any }, parent: Instance?): any
@@ -473,6 +474,10 @@ function ThrowHud.Init(parent: Instance)
 		rays.Position = UDim2.new(0.5, 0, 0, fromTop(R.OneInAt))
 		rays.Size = UDim2.fromOffset(px(R.RaysSize), px(R.RaysSize))
 		nameLabel.Position = UDim2.new(0.5, 0, 0, px(R.NameAt))
+		if side then
+			oneIn.Position = UDim2.new(T.BossSide.X, 0, 0, fromTop(T.BossSide.OneIn))
+			rays.Position = oneIn.Position
+		end
 	end)
 
 	-- экран выпадения (владелец 2026-11-28): сверху «<РЕДКОСТЬ> ЭТАЖ!» (Золотой и выше) или плашка (Мраморный);
@@ -546,6 +551,14 @@ function ThrowHud.Init(parent: Instance)
 		badgePad.PaddingBottom = UDim.new(0, px(K.BadgePad.Y))
 		badgeLabel.TextSize = px(K.Badge)
 		caught.Position = UDim2.new(0.5, 0, 0, px(T.Caught.At))
+		if side then
+			local B = T.BossSide
+			header.Position = UDim2.new(B.X, 0, 0, fromTop(B.Header))
+			kicker.Position = UDim2.new(B.X, 0, 0, fromTop(B.Kicker))
+			income.Position = UDim2.new(B.X, 0, 0, fromTop(B.Income))
+			banner.Position = UDim2.new(0.5, 0, 0, px(B.BannerAt))
+			banner.TextSize = px(B.Banner)
+		end
 	end)
 
 	-- полосы скорости (полёт, рывки) — под интерфейсом показа
@@ -1037,6 +1050,15 @@ function ThrowHud.Banner(on: boolean, colors: Tone?)
 	if on then
 		tone(banner, colors)
 		pop(banner, 1.6, 0.4)
+	end
+end
+
+-- Подписи босса (имя, «ZONE BOSS», «1 из N», «→ на крышу») столбцом сбоку, надпись перед ним — мельче, в нижней трети
+-- (D138); false — на прежних местах.
+function ThrowHud.BossSide(on: boolean)
+	if side ~= on then
+		side = on
+		relayout()
 	end
 end
 

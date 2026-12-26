@@ -79,6 +79,8 @@ local D79 = {
 	Cues = require(Client:WaitForChild("World"):WaitForChild("CaptureCues")),
 	-- линия взгляда камеры (D80 п. 3): стена или дерево закрывает кадр — другая сторона, выше, ближе
 	Sight = require(Client:WaitForChild("World"):WaitForChild("CaptureSight")),
+	-- новая сцена босса «Гроза босса» (D138): включена — Config/Throw, Show.BossScene (пока только Studio, пёс)
+	BossScene = require(Client:WaitForChild("World"):WaitForChild("BossScene")),
 	sight = nil :: any, -- поправка кадров раскрытия после добегания (сторона, подъём, предел вылета), выбрана один раз
 	arriveSign = 1, -- сторона вида сбоку: 1 — к бросающему (+Z), −1 — другая (D80)
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
@@ -757,7 +759,7 @@ local function burst(at: Vector3, color: Color3, count: number, texture: string,
 	emitter.Drag = 3
 	emitter.Rate = 0
 	emitter.Parent = anchor
-	emitter:Emit(count)
+	emitter:Emit(CaptureVfx.Reserve(count, 1.1)) -- общий бюджет частиц (D138)
 	Debris:AddItem(anchor, 1.6)
 end
 
@@ -1096,6 +1098,7 @@ local function restore()
 	end
 	soundToken += 1
 	fadeRumble(0.2)
+	D79.BossScene.Clear() -- гроза прочь: свет зоны на место
 	ThrowHud.FlashTone = nil
 	kickVec, fovPunch = Vector3.zero, 0
 	MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back) -- капсула в руках (или уход со шкалы)
@@ -1170,6 +1173,7 @@ function D79.rescue()
 				end
 			end,
 			clearFx,
+			D79.BossScene.Clear,
 			CaptureVfx.Clear,
 			D79.Grade.Clear,
 			releaseCamera,
@@ -3367,6 +3371,87 @@ local function bossSpec(final: boolean): any
 	}
 end
 
+-- Новая сцена босса «Гроза босса» (World/BossScene, D138): модель и руки — отсюда, звук и надписи показа — функциями.
+-- false — сцена выключена или нет модели: идёт прежняя.
+function D79.beginStorm(s: any): boolean
+	if not (monster and D79.BossScene.Wanted(result.boss)) then
+		return false
+	end
+	local rest = s.rest
+	local rig = LovibumRigs.Types[ballKind]
+	local now = {
+		name = "Boss",
+		storm = true,
+		t = 0,
+		rest = rest,
+		half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2,
+		core = coreOf(rest),
+		popped = false,
+		squashAt = s.squashAt,
+	}
+	scene = now
+	ThrowHud.FlashTone = UITokens.Throw.BossGlow
+	D79.BossScene.Begin({
+		folder = effects(),
+		model = monster,
+		character = player.Character,
+		root = (rootOf()),
+		pose = pose,
+		feet = D79.landAt or rest,
+		body = D79.bodyScale(),
+		ballColor = glowOf(ballKind),
+		beamTexture = beamTexture(),
+		core = function()
+			return coreOf(rest)
+		end,
+		ball = function(cf, open, glow)
+			placeBall(cf, open, Show.LovibumScale * (1 + 0.06 * glow), D79.squash(now))
+			if ball then
+				LovibumModel.SetLight(ball, 6 + 3 * glow, 0.6 + 0.8 * glow)
+			end
+		end,
+		pop = function()
+			now.core = coreOf(rest)
+			popIn(now, true)
+		end,
+		wobble = function(after)
+			now.core = coreOf(rest)
+			-- 3 качания укладываются в CaughtHold с, как в прежней сцене
+			return wobble(now, after * 3 * (Capture.Pause + Capture.Rock) / BossAct.CaughtHold)
+		end,
+		sound = sound,
+		soundLater = function(key, steps)
+			soundLater(key, SHOW_SOUND.Stagger * steps)
+		end,
+		startLoop = startLoop,
+		rumble = function(on)
+			if on then
+				rumble = soundFrom("Rumble", 0)
+			else
+				fadeRumble(0.3)
+			end
+		end,
+		title = function(final)
+			local spec = bossSpec(final)
+			spec.name = "" -- имя босса — в заголовке столбца
+			ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", not final)
+			ThrowHud.Card(spec)
+			ThrowHud.CardDetails(final)
+		end,
+		clearTitle = function()
+			ThrowHud.Card(nil)
+			ThrowHud.SetReveal(1, "", false)
+		end,
+		music = function()
+			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
+		end,
+		grade = D79.Grade,
+		cues = D79.Cues,
+		hud = ThrowHud,
+	})
+	return true
+end
+
 function beginBoss(s: any)
 	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
 	D79.sight = nil -- поправка кадров первого акта (D80) боссу не нужна: у второго акта свои планы
@@ -3400,6 +3485,9 @@ function beginBoss(s: any)
 	ThrowHud.Caught(false)
 	ThrowHud.Sum(nil) -- верх экрана — боссу
 	monsterInfo = makeBoss(result.boss)
+	if D79.beginStorm(s) then
+		return
+	end
 	local rest = s.rest
 	-- кадр: низкий ракурс, три четверти спереди; босс — около Share высоты кадра, Ловибум на переднем плане
 	local tanV = math.tan(math.rad(BossAct.Fov) / 2)
@@ -3532,6 +3620,12 @@ end
 
 function STEPS.Boss(dt: number, s: any)
 	s.t += dt
+	if s.storm then -- «Гроза босса» (D138)
+		if D79.BossScene.Step(s) then
+			scene = { name = "Fade", t = 0 }
+		end
+		return
+	end
 	local t = s.t
 	local tm = s.times
 	local rest = s.rest
@@ -3953,8 +4047,8 @@ local function devTime(sdt: number): number
 	local freeze = player:GetAttribute("DevShowFreeze")
 	if type(freeze) == "string" and scene and type(scene.t) == "number" then
 		local name, at = string.match(freeze, "^(%S+)%s+([%d%.]+)$")
-		if name == scene.name and scene.t >= (tonumber(at) or 0) then
-			return 0
+		if name == scene.name then -- последний шаг обрезан: сцена встаёт ровно на заданном миге
+			return math.clamp((tonumber(at) or 0) - scene.t, 0, sdt)
 		end
 	end
 	return sdt

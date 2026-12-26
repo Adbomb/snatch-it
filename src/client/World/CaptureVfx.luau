@@ -97,6 +97,11 @@ local function budget(want: number, life: number): number
 	return n
 end
 
+-- Бюджет для частиц мимо набора (D138): просят want штук на life секунд — сколько можно (0…want).
+function CaptureVfx.Reserve(want: number, life: number): number
+	return budget(want, life)
+end
+
 -- ── слои событий ────────────────────────────────────────────────────────────────────────────────────────────────────
 local function layerEmitter(anchor: BasePart, spec: any, color: Color3, scale: number): ParticleEmitter?
 	local texture = CaptureVfx.Texture(spec.layer)

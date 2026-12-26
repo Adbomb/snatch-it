@@ -636,6 +636,50 @@ function Motion.Feet(joints: { [string]: CFrame }, size: number): { [string]: Ve
 	return out
 end
 
+-- Корпус пса для луча: точки прицела Config.Beams.Aim (мир сцены, k = 1).
+function Motion.Aim(joints: { [string]: CFrame }, size: number, index: number): Vector3
+	local p = Config.Beams.Aim[index]
+	return joints.Torso * (Vector3.new(p[1], p[3], p[2]) * S * size)
+end
+
+-- Высота пса над землёй и точка под ним — для тени.
+function Motion.Under(t: number): (Vector3, number)
+	return ground(t), at(UP, t)
+end
+
+-- ── дорожки для сцены ──────────────────────────────────────────────────────────────────────────────────────────────
+-- Число дорожки name в миг t: Fill, Eyes, Shield, Raise, Crouch, Open, Glow, Knock.
+local VALUES: { [string]: Track } = {
+	Fill = track(D.Fill),
+	Eyes = track(D.Eyes.On),
+	Shield = track(Config.Player.Shield),
+	Raise = track(Config.Player.Raise),
+	Crouch = track(Config.Player.Crouch),
+	Open = track(Config.Ball.Open),
+	Glow = track(Config.Ball.Glow),
+	Knock = track(Config.Ball.Knock),
+}
+function Motion.Value(name: string, t: number): number
+	return at(VALUES[name], t)
+end
+
+-- Куда лицом игрок в миг t (вдоль земли): к псу, на карточке — к камере. start — куда смотрел до сцены.
+function Motion.Facing(t: number, start: Vector3): Vector3
+	local P = Config.Player
+	local function yaw(v: Vector3): number
+		return math.deg(math.atan2(-v.X, -v.Z))
+	end
+	local when = math.max(math.min(t, D.Drawn.At - 1e-3) - P.Lag, since(math.min(t, D.Drawn.At - 1e-3)))
+	local now = yaw(ground(when))
+	local k = smooth(t / P.Turn)
+	now = yaw(start) + turned(now, yaw(start)) * k
+	if t > MARKS.Card then
+		local final = yaw(point({ P.Final[1], P.Final[2], 0 }))
+		now += turned(final, now) * smooth((t - MARKS.Card) / P.Turn)
+	end
+	return CFrame.Angles(0, math.rad(now), 0).LookVector
+end
+
 -- ── камера ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 local C = Config.Camera
 local EYE, LOOK = track(C.Eye, point), track(C.Look, point)

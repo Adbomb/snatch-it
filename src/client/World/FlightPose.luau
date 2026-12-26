@@ -8,6 +8,8 @@
 -- монстр, в нём раскрытие и втягивание. На ударе — лёгкий присед (R15): колени согнуты, таз ниже ровно на столько же,
 -- стопы на полу. Время полёта поза узнаёт от того, кто ведёт корень (Time), и дальше идёт сама. Ноги до конца отката
 -- держит поза, потом — обычная анимация.
+-- Сцена босса (D138, Act): поверх стойки — закрылся правой рукой (Ловибум в левой), Ловибум над головой, присед любой
+-- глубины; Hold отдаёт место Ловибума для каждой из них.
 -- Зависит от Shared/FlightPath, Config/GameConfig (Throw.Cannon.Show.Land).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -57,6 +59,33 @@ local HOLD_R6: Pose = {
 	["Left Shoulder"] = Vector3.new(0, 0, -55),
 }
 
+-- Закрылся правой рукой от удара, Ловибум — в левой, отведён вбок и вниз.
+local SHIELD_R15: Pose = {
+	RightShoulder = Vector3.new(100, 0, -30),
+	LeftShoulder = Vector3.new(40, 0, -15),
+	RightElbow = Vector3.new(85, 0, 0),
+	LeftElbow = Vector3.new(35, 0, 0),
+}
+local SHIELD_R6: Pose = {
+	["Right Shoulder"] = Vector3.new(0, 0, 110),
+	["Left Shoulder"] = Vector3.new(0, 0, -45),
+}
+-- Ловибум над головой: руки вверх, лицо открыто.
+local RAISE_R15: Pose = {
+	RightShoulder = Vector3.new(165, 0, 12),
+	LeftShoulder = Vector3.new(165, 0, -12),
+	RightElbow = Vector3.new(10, 0, 0),
+	LeftElbow = Vector3.new(10, 0, 0),
+}
+local RAISE_R6: Pose = {
+	["Right Shoulder"] = Vector3.new(0, 0, 168),
+	["Left Shoulder"] = Vector3.new(0, 0, -168),
+}
+local CROUCH_IN = 10 -- градусов приседа, за которые ноги целиком переходят к позе
+-- Ловибум от рук: в левой ладони — вперёд и вверх от неё; над головой — вверх от ладоней (стады обычного R15).
+local PALM = Vector3.new(0, 0.55, 0.35)
+local OVERHEAD = 0.75
+
 -- Ноги приседа (R15): сустав → знак угла бедра (Thigh) и угла голени к нему. Бедро вперёд, колено назад, стопа
 -- возвращается в горизонт.
 local LEGS: { [string]: "Hip" | "Knee" | "Ankle" } = {
@@ -74,6 +103,7 @@ local FADE = 0.18 -- секунды входа позы
 export type Handle = {
 	Hold: (self: Handle) -> CFrame?,
 	Time: (self: Handle, plan: FlightPath.Plan, t: number) -> (),
+	Act: (self: Handle, shield: number, raise: number, crouch: number) -> (),
 	Stop: (self: Handle) -> (),
 }
 
@@ -101,6 +131,9 @@ function FlightPose.Start(character: Model): Handle?
 	local r15 = humanoid.RigType == Enum.HumanoidRigType.R15
 	local fly = if r15 then R15 else R6
 	local hold = if r15 then HOLD_R15 else HOLD_R6
+	local shieldPose = if r15 then SHIELD_R15 else SHIELD_R6
+	local raisePose = if r15 then RAISE_R15 else RAISE_R6
+	local shield, raise, crouch = 0, 0, 0 -- Act: доли поз и градусы приседа
 	local motors: { [string]: any } = {}
 	for _, d in character:GetDescendants() do
 		if d:IsA("Motor6D") or d:IsA("AnimationConstraint") then
@@ -134,7 +167,8 @@ function FlightPose.Start(character: Model): Handle?
 			legs = 1 - math.clamp((t - p.total) / Land.Release, 0, 1)
 			if thigh and shin and thigh > 0 and shin > 0 then
 				local bend = math.sin(math.pi * math.clamp((t - p.flight) / Land.Crouch, 0, 1))
-				a = math.rad(Land.Thigh) * bend -- бедро вперёд
+				a = math.rad(math.max(Land.Thigh * bend, crouch)) -- бедро вперёд
+				legs = math.max(legs, math.clamp(crouch / CROUCH_IN, 0, 1))
 				b = math.asin(math.clamp(thigh / shin * math.sin(a), -1, 1)) -- голень назад: стопа — под тазом
 				drop = thigh * (1 - math.cos(a)) + shin * (1 - math.cos(b))
 			end
@@ -152,6 +186,8 @@ function FlightPose.Start(character: Model): Handle?
 				local leg = r15 and LEGS[name]
 				if hold[name] then
 					standing = from:Lerp(angles(hold[name]), weight)
+						:Lerp(angles(shieldPose[name]), shield)
+						:Lerp(angles(raisePose[name]), raise)
 				elseif leg then
 					local turn = if leg == "Hip" then a elseif leg == "Knee" then -(a + b) else b
 					standing = from:Lerp(CFrame.Angles(turn, 0, 0), legs)
@@ -181,7 +217,17 @@ function FlightPose.Start(character: Model): Handle?
 			return flying
 		end
 		local at = mid + cf.LookVector * (if r15 then 0.45 else 0.9)
+		if shield > 0 then
+			at = at:Lerp(left.Position + up * PALM.Y + cf.LookVector * PALM.Z, math.min(1, shield))
+		end
+		if raise > 0 then
+			at = at:Lerp(mid + up * OVERHEAD, math.min(1, raise))
+		end
 		return flying:Lerp(CFrame.lookAt(at, at + cf.LookVector, up), k) * CFrame.Angles(0, math.pi * k, 0)
+	end
+	-- Поза сцены босса (каждый кадр): доли «закрылся» и «над головой» (0…1, перелёт за 1 можно) и присед, градусы бедра.
+	function handle:Act(shieldTo: number, raiseTo: number, crouchTo: number)
+		shield, raise, crouch = shieldTo, raiseTo, crouchTo
 	end
 	-- Время показа полёта (каждый кадр, пока корень ведёт план); дальше поза считает его сама.
 	function handle:Time(current: FlightPath.Plan, t: number)

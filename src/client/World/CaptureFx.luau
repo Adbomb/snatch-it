@@ -26,12 +26,14 @@ end
 
 -- ── луч ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export type Beam = {
-	Set: (self: Beam, from: Vector3, to: Vector3, width: number, alpha: number) -> (),
+	Set: (self: Beam, from: Vector3, to: Vector3, width: number, alpha: number, at: number?) -> (),
+	Hide: (self: Beam) -> (),
 	Destroy: (self: Beam) -> (),
 }
 
 -- Луч из Ловибума: две полосы (широкая мягкая и узкая яркая) между двумя точками, к камере лицом, с бегущей
--- волной (CurveSize) — «тянет». width — толщина узкой полосы, alpha — прозрачность (1 — не видно).
+-- волной (CurveSize) — «тянет». width — толщина узкой полосы, alpha — прозрачность (1 — не видно); at — время волны (сцена
+-- по своему времени, D138), без него — часы. Hide — спрятать до следующего Set.
 function CaptureFx.Beam(parent: Instance, color: Color3, texture: any?): Beam
 	local carrier = Instance.new("Part")
 	carrier.Name = "CaptureBeam"
@@ -60,13 +62,14 @@ function CaptureFx.Beam(parent: Instance, color: Color3, texture: any?): Beam
 		table.insert(beams, { beam = beam :: any, k = spec[1], base = spec[2] })
 	end
 	local handle = {}
-	function handle.Set(_self: Beam, from: Vector3, to: Vector3, width: number, alpha: number)
+	function handle.Set(_self: Beam, from: Vector3, to: Vector3, width: number, alpha: number, at: number?)
 		carrier.CFrame = CFrame.new(from)
 		a0.WorldPosition = from
 		a1.WorldPosition = to
-		local now = os.clock()
+		local now = at or os.clock()
 		for i, b in beams do
 			local beam = b.beam :: any
+			beam.Enabled = true
 			beam.Width0 = width * b.k * 1.25
 			beam.Width1 = width * b.k * 0.7
 			-- у самого существа луч гаснет: не засвечивает его
@@ -79,6 +82,11 @@ function CaptureFx.Beam(parent: Instance, color: Color3, texture: any?): Beam
 			-- лёгкая волна вдоль луча: изгиб меняет сторону — «тянет и дрожит»
 			beam.CurveSize0 = math.sin(now * 9 + i) * width * 0.6
 			beam.CurveSize1 = -math.sin(now * 11 + i) * width * 0.6
+		end
+	end
+	function handle.Hide(_self: Beam)
+		for _, b in beams do
+			(b.beam :: any).Enabled = false
 		end
 	end
 	function handle.Destroy(_self: Beam)

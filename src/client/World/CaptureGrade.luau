@@ -11,6 +11,8 @@
 --     ShakeCFrame поверх камеры;
 --   * часы сцены: замедление Slow(множитель, с) и остановка кадра Freeze(с) — TimeScale(dt) отдаёт шаг сцены;
 --     Mark(метка) ставит замедление ступени (Throw.Show.Scene.Tiers[*].Slow) и остановку кадра на щелчке (HitStop);
+--   * свой вид второго акта (Begin, look — запись CaptureVfx.Grade, напр. BossStorm, D138) при той же ступени и разрешение
+--     на вспышку без цветной накладки — Allow (молния, рисованный удар): тот же журнал и бюджет;
 --   * настройки игрока «меньше вспышек» и «меньше тряски» (CaptureVfx.Comfort, SetComfort; LessFlashes и ShakeScale —
 --     для эффектов мимо Grade: кадр-удар, толчки пружины камеры).
 -- Без Begin (прежний показ, Throw.Show.Scene.Pov = false) — прежнее «настроение» Mood (бывший setMood ThrowController)
@@ -42,6 +44,7 @@ export type FlashLog = { times: { number }, fullAt: number }
 
 local state = {
 	tier = nil :: string?, -- nil — сцена D79 не начата (прежний показ)
+	look = nil :: string?, -- запись CaptureVfx.Grade вместо записи ступени (D138)
 	color = WHITE, -- цвет ступени (CaptureScene.Signal)
 	tone = 0,
 	flicker = 0, -- мигание света второго акта (прибавка яркости)
@@ -67,7 +70,7 @@ local function smooth(u: number): number
 end
 
 local function grade(): any
-	return Vfx.Grade[state.tier or "Common"] or Vfx.Grade.Common
+	return Vfx.Grade[state.look or state.tier or "Common"] or Vfx.Grade.Common
 end
 
 -- ── бюджет вспышек (чистая логика: проверка — scripts/lune/check_capture_scene.luau) ───────────────────────────────
@@ -111,9 +114,12 @@ end
 -- ── начало и конец ──────────────────────────────────────────────────────────────────────────────────────────────────
 -- Сцена D79 началась (удар Ловибума) или второй акт (tier = "Boss"): ступень и её цвет; тон — с нуля. Журнал вспышек
 -- не сбрасывается — бюджет общий на весь показ. ColorCorrectionEffect появляется в Update, когда есть что показать.
-function CaptureGrade.Begin(tier: string, color: Color3?)
+-- look — другая запись CaptureVfx.Grade для вида экрана (цвет — её Color); ступень остаётся tier.
+function CaptureGrade.Begin(tier: string, color: Color3?, look: string?)
 	state.tier = if Vfx.Grade[tier] then tier else "Common"
-	state.color = color or WHITE
+	state.look = if look and Vfx.Grade[look] then look else nil
+	local own = grade().Color
+	state.color = if own then Color3.fromHex(own) else color or WHITE
 	state.tone = 0
 	state.flicker = 0
 end
@@ -137,7 +143,7 @@ function CaptureGrade.Clear()
 		state.legacy:Destroy()
 		state.legacy = nil
 	end
-	state.tier = nil
+	state.tier, state.look = nil, nil
 	state.tone, state.flicker, state.pulse, state.trauma = 0, 0, 0, 0
 	state.slowUntil, state.freezeUntil, state.slowScale = 0, 0, 1
 	state.stepAt = -math.huge
@@ -225,6 +231,15 @@ local function fire(flash: any)
 	else
 		ThrowHud.Flash(flash.alpha, T.FlashMax, state.color, verdict == "edge")
 	end
+end
+
+-- Можно ли сейчас вспышка, которую сцена рисует сама (скачок света мира, рисованный удар), full — на весь экран: тот же
+-- журнал и бюджет, что у остальных. true — вспышка записана в журнал; «меньше вспышек» — всегда false.
+function CaptureGrade.Allow(full: boolean?): boolean
+	if full and state.now - state.log.fullAt < T.FlashFullEvery then
+		return false
+	end
+	return CaptureGrade.Admit(state.log, state.now, full == true, state.lessFlashes) ~= "pulse"
 end
 
 -- Вспышка на метке kind. В сцене D79 — по плану ступени (Grade[*].Flashes; dt — позже метки), с бюджетом; метки нет в
@@ -378,7 +393,7 @@ function CaptureGrade.Update(dt: number)
 	effect.TintColor = WHITE:Lerp(state.color, g.Tint * k)
 	effect.Brightness = g.Brightness * k + state.flicker + state.pulse
 	-- края: доля ступени, у эпичной — пульс в такт шагам (с шага +, к середине шага −, без шагов — гаснет)
-	local edge = T.VignetteTier[tier] or T.VignetteTier.Common
+	local edge = g.Edge or T.VignetteTier[tier] or T.VignetteTier.Common
 	local beat = T.VignettePulse[tier] or 0
 	if beat > 0 then
 		local x = (state.now - state.stepAt) * Scene.Eyes.Steps
