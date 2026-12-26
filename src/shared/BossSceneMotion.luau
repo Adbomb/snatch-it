@@ -747,6 +747,15 @@ function Motion.Camera(t: number): (Vector3, Vector3, number, number)
 	return at(EYE, t), at(LOOK, t), fov, roll
 end
 
+-- Угол, ° — насколько камера ниже морды пса в осях головы (0 — смотрит прямо в неё, 90 — точно снизу): от середины
+-- габарита головы. До Config.Dog.Face.Max видно глаза и клыки, больше — подбородок.
+function Motion.FaceAngle(t: number, target: Vector3): number
+	local dog = Motion.Dog(t, target)
+	local head = Motion.Joints(dog).Head * CFrame.new(Rig.Parts.Head.center * S * dog.size)
+	local eye = head:PointToObjectSpace((Motion.Camera(t)))
+	return math.deg(math.asin(-eye.Y / eye.Magnitude))
+end
+
 -- Тряска в миг t: сдвиг (вправо, вверх — в осях камеры, стадов) и крен, °.
 function Motion.Shake(t: number): (number, number, number)
 	local Sh = C.Shake

@@ -8,7 +8,7 @@
 -- Пса ведёт прямая кинематика: части закреплены и ставятся каждый кадр по Shared/BossSceneMotion — корень и суставы
 -- меняются в один кадр (Motor6D отстал бы от корня на кадр, на склейках это видно).
 -- Когда сцена включена — Wanted (Config/Throw, Show.BossScene): пока владелец не принял, только в Studio;
--- workspace.BossSceneOld = true — старая.
+-- workspace.BossSceneOld = true — старая; workspace.BossSceneBare = true — новая без эффектов (листы движения).
 -- Функции показа (звук, надписи, руки, Ловибум) даёт ThrowController таблицей Api: в нём нет места новым именам.
 -- Зависит от Shared/BossSceneMotion, Config/BossScene, Config/Throw, World/BossSceneFx (плиты, обломки, молния,
 -- рисованный удар), World/CaptureFx (луч), World/CaptureVfx,
@@ -230,7 +230,8 @@ function BossScene.Begin(api: Api)
 		slowed = false,
 		fx = nil,
 	}
-	local built, fx = pcall(BossSceneFx.New, {
+	local bare = RunService:IsStudio() and workspace:GetAttribute("BossSceneBare") == true
+	local built, fx = pcall(if bare then function() end else BossSceneFx.New, {
 		folder = api.folder,
 		feet = api.feet,
 		k = k,

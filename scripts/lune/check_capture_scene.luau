@@ -7,7 +7,7 @@
 -- движений как в клипах, правило D82 п. 8 «жест у кого придуман, иначе подскок», возврат головы при втягивании), экран по ступени
 -- World/CaptureGrade (бюджет вспышек, тряска, лучи, остановка кадра и замедление, прежнее настроение второго акта),
 -- втягивание по ступеням (шаг 5: качания и щелчок как метки сцены, остановка кадра на щелчке, сплющивание Ловибума,
--- «меньше вспышек / тряски»), новая сцена босса D138 (метки, планы, камера, путь пса, плиты и обломки, вспышки).
+-- «меньше вспышек / тряски»), новая сцена босса D138 (метки, планы, камера, путь пса, угол на морду, плиты и обломки, вспышки).
 -- Запуск из корня репозитория: lune run scripts/lune/check_capture_scene.luau.
 
 local process = require("@lune/process")
@@ -1585,7 +1585,7 @@ do
 end
 
 print(
-	"· новая сцена босса «Гроза босса» (D138): метки, планы, камера, путь пса, вспышки"
+	"· новая сцена босса «Гроза босса» (D138): метки, планы, камера, путь пса, угол на морду, вспышки"
 )
 do
 	local Motion = Env.Require("ReplicatedStorage.Shared.BossSceneMotion")
@@ -1687,6 +1687,40 @@ do
 			)
 		)
 		check(jumpMax <= 40, ("k %.1f: сустав за 1/60 с — %.0f° ≤ 40 (%s)"):format(k, jumpMax, jumpAt))
+
+		-- морда, а не подбородок: угол снизу по кадрам 1/60 с; за предел — только коротким рывком
+		local Face = Boss.Dog.Face
+		for _, span in Face.Spans do
+			local over, slip, slipAt, worst = 0, 0, span[1], 0
+			for i = math.ceil(span[1] * 60 - 1e-6), math.floor(span[2] * 60 + 1e-6) do
+				local angle = Motion.FaceAngle(i / 60, target)
+				over = if angle > Face.Max then over + 1 else 0
+				worst = math.max(worst, angle)
+				if over > slip then
+					slip, slipAt = over, i / 60
+				end
+			end
+			check(
+				slip / 60 <= Face.Slip,
+				("k %.1f: морда снизу на %.2f–%.2f — выше %d° подряд %.2f с ≤ %.2f (до %.2f с, наибольший %.0f°)"):format(
+					k,
+					span[1],
+					span[2],
+					Face.Max,
+					slip / 60,
+					Face.Slip,
+					slipAt,
+					worst
+				)
+			)
+		end
+		for _, point in Face.Points do
+			local angle = Motion.FaceAngle(point[1], target)
+			check(
+				angle <= point[2],
+				("k %.1f: морда снизу на %.2f — %.0f° ≤ %d"):format(k, point[1], angle, point[2])
+			)
+		end
 	end
 	Motion.Fit(1)
 
