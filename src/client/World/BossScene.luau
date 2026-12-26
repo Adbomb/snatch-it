@@ -10,7 +10,8 @@
 -- Когда сцена включена — Wanted (Config/Throw, Show.BossScene): пока владелец не принял, только в Studio;
 -- workspace.BossSceneOld = true — старая.
 -- Функции показа (звук, надписи, руки, Ловибум) даёт ThrowController таблицей Api: в нём нет места новым именам.
--- Зависит от Shared/BossSceneMotion, Config/BossScene, Config/Throw, World/CaptureFx (луч), World/CaptureVfx,
+-- Зависит от Shared/BossSceneMotion, Config/BossScene, Config/Throw, World/BossSceneFx (плиты, обломки, молния,
+-- рисованный удар), World/CaptureFx (луч), World/CaptureVfx,
 -- Controllers/ZoneAtmosphereController (гроза — он один хозяин света).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +25,7 @@ local Motion = require(Shared:WaitForChild("BossSceneMotion"))
 local Throw = require(Shared:WaitForChild("Config"):WaitForChild("Throw"))
 local VfxConfig = require(Shared:WaitForChild("Config"):WaitForChild("CaptureVfx"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
+local BossSceneFx = require(Client:WaitForChild("World"):WaitForChild("BossSceneFx"))
 local CaptureFx = require(Client:WaitForChild("World"):WaitForChild("CaptureFx"))
 local CaptureVfx = require(Client:WaitForChild("World"):WaitForChild("CaptureVfx"))
 local ZoneAtmosphere = require(Client:WaitForChild("Controllers"):WaitForChild("ZoneAtmosphereController"))
@@ -56,6 +58,8 @@ export type Api = {
 	title: (final: boolean) -> (), -- «ZONE BOSS», имя, «1 in …»
 	clearTitle: () -> (),
 	music: () -> (), -- музыка лобби
+	later: (step: (number) -> boolean) -> (), -- отдать шаг эффекта показу: зовёт сам, пока не вернёт false
+	group: SoundGroup, -- звуки показа
 	grade: any, -- World/CaptureGrade
 	cues: any, -- World/CaptureCues
 	hud: any, -- UI/ThrowHud
@@ -77,7 +81,7 @@ type State = {
 	cracks: any,
 	event: number, -- следующее дело EVENTS
 	slowed: boolean,
-	low: boolean,
+	fx: BossSceneFx.Handle?, -- nil — не собрались или упали: сцена идёт без них
 }
 
 local state: State? = nil
@@ -225,8 +229,26 @@ function BossScene.Begin(api: Api)
 		cracks = if CaptureVfx.Has("Cracks") then CaptureVfx.Cracks(api.folder, Color3.fromRGB(255, 240, 170)) else nil,
 		event = 1,
 		slowed = false,
-		low = CaptureVfx.Low(),
+		fx = nil,
 	}
+	local built, fx = pcall(BossSceneFx.New, {
+		folder = api.folder,
+		feet = api.feet,
+		k = k,
+		low = CaptureVfx.Low(),
+		grade = api.grade,
+		hud = api.hud,
+		color = AMBER,
+		character = api.character,
+		outline = outline,
+		group = api.group,
+		later = api.later,
+	})
+	if built then
+		(state :: State).fx = fx
+	else
+		warn("[BossScene] эффекты не собрались: " .. tostring(fx))
+	end
 	api.grade.Begin("Boss", AMBER, "BossStorm")
 	CaptureVfx.Focus(nil)
 	api.hud.BossSide(true)
@@ -239,6 +261,9 @@ function BossScene.Clear()
 	ZoneAtmosphere.Storm(0)
 	if st then
 		st.api.hud.BossSide(false)
+		if st.fx then
+			st.fx:Destroy()
+		end
 	end
 end
 
@@ -501,6 +526,34 @@ local function stepCamera(st: State, t: number)
 	camera.FieldOfView = fov
 end
 
+-- Эффекты: скачок яркости мира, доля дымки, идёт ли рисованный удар. Ошибка в них сцену не роняет.
+local function stepFx(st: State, t: number): (number, number)
+	local fx = st.fx
+	if not fx then
+		return 0, 1
+	end
+	local ok, light, air = pcall(fx.Step, fx, t, st.api.core(), workspace.CurrentCamera.CFrame)
+	if ok then
+		return light, air
+	end
+	warn("[BossScene] эффекты сняты: " .. tostring(light))
+	st.fx = nil
+	pcall(fx.Destroy, fx)
+	return 0, 1
+end
+
+-- Рисованный удар запрещён («меньше вспышек», бюджет вспышек): пёс держит первую позу и к влёту подтягивается к её
+-- последнему кадру.
+local function heldDog(t: number, target: Vector3): Motion.Dog
+	local P = Config.Dog.Drawn
+	local from = Motion.Dog(P.At, target)
+	local to = Motion.Dog(P.Fly.From - 1e-3, target)
+	local k = math.clamp((t - (P.Fly.From - P.Step)) / P.Step, 0, 1)
+	from.root = from.root:Lerp(to.root, k * k)
+	from.size += (to.size - from.size) * k * k
+	return from
+end
+
 -- Шаг сцены: s — запись сцены ThrowController (t, rest, half — радиус Ловибума, popped, poppedAt, clicked). true —
 -- сцена кончилась.
 function BossScene.Step(s: any): boolean
@@ -519,17 +572,26 @@ function BossScene.Step(s: any): boolean
 		api.grade.Slow(VfxConfig.Grade.BossStorm.SlowScale, Show.Scene.Tiers.Boss.Slow.Time)
 	end
 
+	stepPlayer(st, t)
+	stepBall(st, s, t)
+	stepCamera(st, t)
+	local light, air = stepFx(st, t)
+	local P = Config.Dog.Drawn
+	local flat = t >= P.At and t < P.Fly.From -- три картинки: рисованные или поза с контуром
+	local drawn = flat and st.fx ~= nil and st.fx:Drawn()
+
 	-- пёс
 	local seen = t >= Config.Dog.Seen and t < MARKS.Caught and not s.popped
 	local dog: Motion.Dog? = nil
 	local joints: { [string]: CFrame }? = nil
 	if seen then
-		local d = Motion.Dog(t, (api.core() - st.feet) / st.k)
+		local target = (api.core() - st.feet) / st.k
+		local d = if flat and not drawn then heldDog(t, target) else Motion.Dog(t, target)
 		local j = Motion.Joints(d)
 		placeDog(st, d, j)
 		stepEyes(st, d, j, Motion.Value("Eyes", t))
 		dog, joints = d, j
-		local fill = Motion.Value("Fill", t)
+		local fill = if flat and not drawn then 0 else Motion.Value("Fill", t)
 		st.outline.FillTransparency = 1 - fill
 	else
 		if not s.popped then
@@ -540,14 +602,11 @@ function BossScene.Step(s: any): boolean
 		end
 	end
 	stepShadow(st, t, seen)
-	stepPlayer(st, t)
-	stepBall(st, s, t)
-	stepBeams(st, t, dog, joints)
-	stepCamera(st, t)
+	stepBeams(st, t, if drawn then nil else dog, joints)
 
 	local storm = Motion.Storm(t)
-	ZoneAtmosphere.Storm(storm, 0, 1)
-	api.grade.Mood(storm)
+	ZoneAtmosphere.Storm(storm, light, air)
+	api.grade.Mood(if drawn then 0 else storm)
 
 	-- карточка: после щелчка
 	if s.clicked and not s.final then

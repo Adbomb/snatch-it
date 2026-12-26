@@ -7,7 +7,7 @@
 -- движений как в клипах, правило D82 п. 8 «жест у кого придуман, иначе подскок», возврат головы при втягивании), экран по ступени
 -- World/CaptureGrade (бюджет вспышек, тряска, лучи, остановка кадра и замедление, прежнее настроение второго акта),
 -- втягивание по ступеням (шаг 5: качания и щелчок как метки сцены, остановка кадра на щелчке, сплющивание Ловибума,
--- «меньше вспышек / тряски»).
+-- «меньше вспышек / тряски»), новая сцена босса D138 (метки, планы, камера, путь пса, плиты и обломки, вспышки).
 -- Запуск из корня репозитория: lune run scripts/lune/check_capture_scene.luau.
 
 local process = require("@lune/process")
@@ -1298,16 +1298,25 @@ print("· пропуска нет (D128), время показа держит �
 do
 	local fs = require("@lune/fs")
 	local client = fs.readFile("src/client/Controllers/ThrowController.luau")
-	check(string.find(client, "ThrowController.Skip", 1, true) == nil, "ThrowController: касание пропускает показ")
+	check(
+		string.find(client, "ThrowController.Skip", 1, true) == nil,
+		"ThrowController: касание пропускает показ"
+	)
 	check(CaptureScene.SkipAllowed == nil, "CaptureScene.SkipAllowed остался")
 	for _, name in ALL do
 		check(Scene.Tiers[name].SkipAfter == nil, name .. ".SkipAfter остался")
 	end
 	check(Show.BossAct.Skip == nil and Show.BossAct.Jingle.Skip == nil, "пропуск босса остался")
-	check(Show.ShownShare > 0.5 and Show.ShownShare < 1, "ShownShare — доля показа, с запасом на сеть")
+	check(
+		Show.ShownShare > 0.5 and Show.ShownShare < 1,
+		"ShownShare — доля показа, с запасом на сеть"
+	)
 	-- самый долгий показ кончается раньше запасного таймера и у сервера; редкость сама — не ступень
 	local held = Show.FlightMax + Show.ShownShare * (d.Epic + d.Boss)
-	check(held < Show.RevealAfter, ("сервер держит показ %.1f с — дольше RevealAfter"):format(held))
+	check(
+		held < Show.RevealAfter,
+		("сервер держит показ %.1f с — дольше RevealAfter"):format(held)
+	)
 	check(
 		CaptureScene.Duration(CaptureScene.Tier({ rarity = "Legendary" })) > CaptureScene.Duration("Legendary"),
 		"ступень Легендарного не длиннее обычной"
@@ -1573,6 +1582,143 @@ do
 			("%d px: «1 из N» выше плашек карточки"):format(height)
 		)
 	end
+end
+
+print(
+	"· новая сцена босса «Гроза босса» (D138): метки, планы, камера, путь пса, вспышки"
+)
+do
+	local Motion = Env.Require("ReplicatedStorage.Shared.BossSceneMotion")
+	local Boss = Env.Require("ReplicatedStorage.Shared.Config.BossScene")
+	local Rig = Env.Require("ReplicatedStorage.Shared.Config.Boss1DogRig")
+	local Grade = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureGrade")
+	local Vector3, CFrame = Env.roblox.Vector3, Env.roblox.CFrame
+
+	-- включена только в Studio и только у пса, пока владелец не принял
+	check(Show.BossScene.Live == false, "сцена D138 до приёмки — только в Studio")
+	for boss in Show.BossScene.Bosses do
+		check(boss == 1, ("сцена D138 — только Junkyard Dog, а не босс %s"):format(tostring(boss)))
+	end
+
+	-- метки и длина — те же, что у прежней сцены: на них стоят удары дорожки ShowBoss
+	local WANT = {
+		Fall = 2.30,
+		Thud = 3.00,
+		Fight = 4.30,
+		Try2 = 6.70,
+		Try3 = 9.30,
+		Hold = 10.65,
+		Yank = 11.16,
+		Caught = 11.76,
+		Card = 12.76,
+		End = 16.76,
+	}
+	for name, at in WANT do
+		check(near(Motion.Marks[name] or -1, at, 0.005), ("метка %s — %.2f с"):format(name, at))
+	end
+	check(
+		near(Boss.Break[1], 5.79, 0.005) and near(Boss.Break[2], 8.39, 0.005),
+		"луч лопается на 5.79 и 8.39"
+	)
+
+	-- планы: склейки по порядку, каждый план — не короче 0.55 с настоящего времени
+	local tier = Scene.Tiers.Boss
+	local function real(t: number): number
+		return Motion.Real(t, CaptureVfx.Grade.BossStorm.SlowScale, tier.Slow.Time, tier.HitStop or 0)
+	end
+	local last = 0
+	local ends = table.clone(Boss.Cuts)
+	table.insert(ends, Motion.Marks.End)
+	for i, cut in ends do
+		check(real(cut) - real(last) >= 0.55, ("план %d: %.2f с ≥ 0.55"):format(i, real(cut) - real(last)))
+		last = cut
+	end
+
+	-- камера и пёс при обычном и самом большом аватаре
+	local target = Vector3.new(0, 4.5, -2.4)
+	for _, k in { Boss.Body.Min, Boss.Body.Max } do
+		Motion.Fit(k)
+		local eyeMax, eyeLow, dogMax, dogAt = 0, math.huge, 0, 0
+		local jumpMax, jumpAt, before, beforeAt = 0, "", nil, 0
+		for i = 0, math.floor(Motion.Marks.End * 60) do
+			local t = i / 60
+			local eye = Motion.Camera(t)
+			eyeMax = math.max(eyeMax, math.abs(eye.X) * k + Throw.Scatter.BossSide)
+			eyeLow = math.min(eyeLow, eye.Y * k)
+			if t < Boss.Dog.Drawn.At then
+				local dog = Motion.Dog(t, target)
+				local joints = Motion.Joints(dog)
+				for _, name in Rig.Order do
+					local info = Rig.Parts[name]
+					local cf = joints[name] * CFrame.new(info.center * Motion.Scale)
+					local h = info.size * Motion.Scale / 2
+					local x = math.abs(cf.X)
+						+ math.abs(cf.RightVector.X) * h.X
+						+ math.abs(cf.UpVector.X) * h.Y
+						+ math.abs(cf.LookVector.X) * h.Z
+					if x * k + Throw.Scatter.BossSide > dogMax then
+						dogMax, dogAt = x * k + Throw.Scatter.BossSide, t
+					end
+				end
+				-- сустав за кадр — не больше 40° (на склейке 7.05 поза меняется целиком)
+				if before and not (beforeAt < Boss.Cuts[3] and t >= Boss.Cuts[3]) then
+					for name, cf in dog.joints do
+						local _, turn = (before[name]:Inverse() * cf):ToAxisAngle()
+						if math.deg(math.abs(turn)) > jumpMax then
+							jumpMax, jumpAt = math.deg(math.abs(turn)), ("%s на %.2f"):format(name, t)
+						end
+					end
+				end
+				before, beforeAt = dog.joints, t
+			end
+		end
+		check(
+			eyeMax <= Boss.Room.Camera,
+			("k %.1f: камера %.1f ≤ %d от оси"):format(k, eyeMax, Boss.Room.Camera)
+		)
+		check(eyeLow >= 1, ("k %.1f: камера не ниже 1 стада (%.1f)"):format(k, eyeLow))
+		check(
+			dogMax <= Boss.Room.Free,
+			("k %.1f: пёс %.1f ≤ %.1f от оси (кусты) — на %.2f с"):format(
+				k,
+				dogMax,
+				Boss.Room.Free,
+				dogAt
+			)
+		)
+		check(jumpMax <= 40, ("k %.1f: сустав за 1/60 с — %.0f° ≤ 40 (%s)"):format(k, jumpMax, jumpAt))
+	end
+	Motion.Fit(1)
+
+	-- вспышки: молнии и рисованный удар проходят бюджет целиком, как полноэкранные
+	local log = Grade.NewLog()
+	local times = { Boss.Dog.Drawn.At }
+	for _, strike in Boss.Fx.Lightning.Strikes do
+		table.insert(times, strike.At)
+	end
+	table.sort(times)
+	check(#times == 4, ("больших вспышек — 4 (%d)"):format(#times))
+	for i, t in times do
+		check(
+			Grade.Admit(log, real(t), true) == "full",
+			("вспышка на %.2f проходит бюджет"):format(t)
+		)
+		check(
+			i == 1 or real(t) - real(times[i - 1]) >= 1,
+			("вспышка на %.2f — через секунду и больше"):format(t)
+		)
+	end
+	check(#CaptureVfx.Grade.BossStorm.Flashes == 0, "цветных накладок в новой сцене нет")
+	check(
+		Grade.Admit(Grade.NewLog(), 0, true, true) == "pulse",
+		"«меньше вспышек» — ни одной большой"
+	)
+
+	-- плиты и обломки: лёгкая версия легче, частей не больше записанного в плане
+	local Fx = Boss.Fx
+	check(Fx.Slabs.Count[1] == 80 and Fx.Slabs.Count[2] == 36, "плит 80, в лёгкой 36")
+	check(Fx.Cubes.Count[1] == 40 and Fx.Cubes.Count[2] == 18, "кубиков 40, в лёгкой 18")
+	check(Fx.Drawn.Rays[1] <= 40 and Fx.Drawn.Rays[2] >= 24, "лучей рисованного удара 24–40")
 end
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))

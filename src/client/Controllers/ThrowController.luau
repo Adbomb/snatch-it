@@ -3434,6 +3434,7 @@ function D79.beginStorm(s: any): boolean
 		title = function(final)
 			local spec = bossSpec(final)
 			spec.name = "" -- имя босса — в заголовке столбца
+			spec.headerSize = UITokens.Throw.BossSide.HeaderSize
 			ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", not final)
 			ThrowHud.Card(spec)
 			ThrowHud.CardDetails(final)
@@ -3445,6 +3446,10 @@ function D79.beginStorm(s: any): boolean
 		music = function()
 			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
 		end,
+		later = function(step)
+			table.insert(fx, step)
+		end,
+		group = showGroup("Показ"),
 		grade = D79.Grade,
 		cues = D79.Cues,
 		hud = ThrowHud,
