@@ -16,7 +16,9 @@
 --     за RaidLead секунд до подготовки к Судной ночи. Профиль владельца не трогает;
 --   Tutorial — профиль новичка и мини-обучение с шага 1, игрок — на точку появления; ночью, в подготовку и под
 --     конец дня наступает новый день (иначе шаги закрыты). В бою и в полёте — отказ.
--- Fill и Tutorial пишут в профиль, а соседа Raid можно обокрасть, поэтому, кроме вида сервера, все три требуют профиль в
+--   Boss — следующий бросок владельца, упавший в зоны 1–4, встречает Junkyard Dog (D139): просьба ThrowService.NextBoss.
+--     Дальность, зона, рекорд и счётчик босса — настоящие; упал дальше — просьба ждёт. На шагах обучения 1–3 — отказ.
+-- Fill, Tutorial и Boss пишут в профиль, а соседа Raid можно обокрасть, поэтому, кроме вида сервера, все требуют профиль в
 -- памяти (OwnerTestProfile.Is): с настоящим — отказ. Пока одно из них идёт, другие ждут (busy).
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
 -- что-либо ещё не попадает в сохранения. Владельцу ставится атрибут игрока OwnerTest = "Normal" | "Test" — по нему
@@ -32,6 +34,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local GameTime = require(ReplicatedStorage.Shared.GameTime)
+local GuideRules = require(ReplicatedStorage.Shared.GuideRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Server = ServerScriptService.Server
 local BattleService = require(Server.Services.BattleService)
@@ -282,6 +285,21 @@ local function tutorial(player: Player)
 	)
 end
 
+-- «Boss»: следующий подходящий бросок встречает босса NextBoss (D139).
+local function nextBoss(player: Player)
+	local data = DataService.GetData(player)
+	if not data or GuideRules.Learning(GuideRules.StepOf(data)) then
+		Notify.Send(
+			player,
+			"Сначала пройдите обучение: на шагах 1–3 боссов нет",
+			"Stop"
+		)
+		return
+	end
+	ThrowService.NextBoss[player] = GameConfig.OwnerTest.NextBoss
+	Notify.Send(player, "Босс ждёт: бросьте в зоны 1–4", "Go")
+end
+
 -- Действие владельца на сервере вида kind; zone — номер босса для Fight (/fight N, уже проверен). Чужой игрок,
 -- неизвестное действие, слишком частое или не для этого вида сервера — ничего не происходит.
 local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: number?)
@@ -318,6 +336,8 @@ local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: n
 		withProfile(player, raidNeighbor)
 	elseif action == "Tutorial" then
 		withProfile(player, tutorial)
+	elseif action == "Boss" then
+		withProfile(player, nextBoss)
 	elseif action == "Exit" then
 		Notify.Send(player, "Перенос на обычный сервер…", "Info")
 		teleport(player, false)
@@ -424,6 +444,9 @@ OwnerTestService.Handlers = {
 	StartFight = startFight,
 	GoTo = goTo,
 	Win = win,
+	Boss = function(player: Player)
+		withProfile(player, nextBoss)
+	end,
 	Fill = function(player: Player)
 		withProfile(player, fillMuseums)
 	end,

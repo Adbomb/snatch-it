@@ -111,6 +111,8 @@ ThrowService.ForceItem = nil :: string?
 ThrowService.OnGuide = nil :: ((player: any, event: string) -> ())?
 ThrowService.OnShot = nil :: ((player: any, quality: number) -> ())? -- темп честного прогона (Util/HonestRun)
 ThrowService.ForceRarity = nil :: string?
+-- Просьба кнопки «Boss» владельца (D139): биом босса следующего подходящего броска. Действует только там, где testing().
+ThrowService.NextBoss = {} :: { [any]: number }
 ThrowService.HatchScale = 1
 ThrowService.ForceWind = nil :: number?
 ThrowService.ForceLand = nil :: number?
@@ -906,6 +908,10 @@ local function resolve(session: Session, position: number)
 	if learning then
 		boss, meter = false, throw.bossMeter[key] or 0
 	end
+	local asked = if testing() and not learning then ThrowService.NextBoss[player] else nil
+	if asked == biome then
+		boss, meter = true, throw.bossMeter[key] or 0 -- счётчик босса просьба не меняет
+	end
 	local fight = boss and fightAllowed(player, biome)
 	if boss and not forcedX then
 		landing.x = ThrowRules.BossSide(landing.x, spread) -- сцене босса нужна вся ширина трассы (D138)
@@ -981,6 +987,12 @@ local function resolve(session: Session, position: number)
 		uid = created
 	end
 
+	-- просьба «Boss» исполнена: только после выдачи монстра — ни отказ, ни откат её не съедают
+	if asked == biome then
+		ThrowService.NextBoss[player] = nil
+	elseif asked then
+		Notify.Send(player, "Boss is waiting: land in zones 1–4", "Info")
+	end
 	player:SetAttribute("ThrowRecord", math.floor(throw.record + 0.5))
 	if bossPrice then
 		DataService.AddCoins(player, bossPrice) -- монстр уже выдан: отката после этого нет
@@ -1278,6 +1290,7 @@ function ThrowService.OnPlayerRemoving(player: any)
 	onStrip[player] = nil
 	cannonReady[player] = nil
 	soldAt[player] = nil
+	ThrowService.NextBoss[player] = nil
 	release(player, false)
 	sessions[player] = nil
 	reveal(player) -- вышел во время показа: объявления всё равно уходят

@@ -55,7 +55,7 @@ Remotes.Names = {
 	MuseumUpgrade = "MuseumUpgrade", -- клиент → сервер: (уровень, который хочу купить, — только следующий)
 	MuseumUpgradeResult = "MuseumUpgradeResult", -- сервер → владельцу: { ok, code?, message?, level, slots, coins }
 	-- тестовый режим владельца (Server/Services/OwnerTestService): клиент → сервер: имя действия ("Test" | "Goto" |
-	-- "Fight" | "Win" | "Day" | "Night" | "Fill" | "Raid" | "Tutorial" | "Exit"); сервер слушает только в подтверждённом
+	-- "Fight" | "Win" | "Day" | "Night" | "Fill" | "Raid" | "Tutorial" | "Boss" | "Exit"); сервер слушает только в подтверждённом
 	-- DEV-месте и только владельца
 	OwnerTest = "OwnerTest",
 	-- D80, настройки игрока: клиент → сервер: (ключ ProfileTemplate.Settings, значение boolean) — «поставь так»;

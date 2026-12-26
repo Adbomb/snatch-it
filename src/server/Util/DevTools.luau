@@ -288,7 +288,7 @@ function DevTools.Init()
 	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
 	-- "MuseumFill <участки… | all> [off]" (все места музея живыми монстрами для показа — замер D114) |
-	-- "OwnerTest <userId> Fill|Raid|Tutorial" (обработчики кнопок тестового сервера владельца; профиль — только в памяти) |
+	-- "OwnerTest <userId> Fill|Raid|Tutorial|Boss" (обработчики кнопок тестового сервера владельца; профиль — только в памяти) |
 	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
 	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
@@ -805,8 +805,8 @@ function DevTools.Init()
 				end
 				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 				local action = words[3] or ""
-				if not target or not table.find({ "Fill", "Raid", "Tutorial" }, action) then
-					return "OwnerTest <userId> Fill | Raid | Tutorial"
+				if not target or not table.find({ "Fill", "Raid", "Tutorial", "Boss" }, action) then
+					return "OwnerTest <userId> Fill | Raid | Tutorial | Boss"
 				end
 				if not require(ServerScriptService.Server.Util.OwnerTest).IsOwner(target) then
 					return "не владелец места"

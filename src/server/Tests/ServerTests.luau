@@ -9583,6 +9583,111 @@ test(
 )
 
 test(
+	"D139 бой с псом: решает сервер в миг броска — R15 днём и лунной ночью; подготовка, R6, BossFightOff и другой босс — прежний второй акт; ready — по длине боя",
+	function(A, _B)
+		local CaptureScene = require(ReplicatedStorage.Shared.CaptureScene)
+		local Show = Throw.Show
+		AnnounceService.Publish = function() end
+		local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
+		local rig, off = humanoid.RigType, workspace:GetAttribute("BossFightOff")
+		local ok, err = pcall(function()
+			check(Show.BossFight.Live == false, "бой включён в опубликованной игре")
+			DataService.GetData(A).strength = 0
+			workspace:SetAttribute("BossFightOff", nil)
+			humanoid.RigType = Enum.HumanoidRigType.R15
+			local function throwBoss(name: string, fight: boolean, phase: string?)
+				ensureDay()
+				if phase then
+					TimeService.SkipTo(phase, -5)
+				end
+				throwRolls(0.1, 0, 0)
+				local result = throwOnce(A, "Boom", true)
+				local p = ThrowService.Handlers.Pending(A)
+				check(result.boss == 1, name .. ": босс — не пёс")
+				check(
+					result.bossFight == (if fight then true else nil),
+					name .. ": bossFight " .. tostring(result.bossFight)
+				)
+				local show = CaptureScene.Duration(CaptureScene.Tier(result)) + CaptureScene.BossDuration(fight)
+				local want = result.cannon.flight + Show.ShownShare * show
+				check(
+					p and p.ready and math.abs(p.ready - result.at - want) < 0.3,
+					name .. ": ready не по длине показа"
+				)
+				check(
+					result.ready == (if fight then p.ready else nil),
+					name .. ": ready в ответе " .. tostring(result.ready)
+				)
+				ThrowService.Shown(A)
+				CarryService.LoseCarried(A, "тест")
+			end
+			throwBoss("день", true)
+			throwBoss("лунная ночь", true, "Night")
+			throwBoss("подготовка", false, "Preparation")
+			workspace:SetAttribute("BossFightOff", true)
+			throwBoss("BossFightOff", false)
+			workspace:SetAttribute("BossFightOff", nil)
+			humanoid.RigType = Enum.HumanoidRigType.R6
+			throwBoss("R6", false)
+			check(CaptureScene.BossDuration(true) == Show.BossFight.Length, "длина боя")
+			for biome = 2, 12 do
+				check(Show.BossFight.Bosses[biome] ~= true, "бой у босса " .. biome)
+			end
+		end)
+		humanoid.RigType = rig
+		workspace:SetAttribute("BossFightOff", off)
+		throwCleanup()
+		ensureDay()
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"D139 кнопка «Boss»: следующий бросок в зоны 1–4 — пёс, счётчик босса прежний, второй бросок — без просьбы; дальше зоны 4 просьба ждёт",
+	function(A, _B)
+		local OwnerTestService = require(Server.Services.OwnerTestService) :: any
+		AnnounceService.Publish = function() end
+		ensureDay()
+		local ok, err = pcall(function()
+			local data = DataService.GetData(A)
+			local throw = DataService.Throw(A)
+			OwnerTestService.Handlers.Boss(A)
+			check(ThrowService.NextBoss[A] == GameConfig.OwnerTest.NextBoss, "просьба не записана")
+			-- далеко: просьба ждёт
+			data.strength = 1e7
+			throwRolls(0.1, 0, 0.9)
+			local far = throwOnce(A, "Boom", true)
+			check(far.biome ~= 1 and far.boss == nil, "дальний бросок: биом " .. tostring(far.biome))
+			check(
+				ThrowService.NextBoss[A] ~= nil and A:WasNotified("Boss is waiting"),
+				"дальний бросок съел просьбу"
+			)
+			ThrowService.Shown(A)
+			CarryService.LoseCarried(A, "тест")
+			-- близко: пёс, счётчик прежний
+			data.strength = 0
+			throw.bossMeter["Z1"] = 7
+			throwRolls(0.1, 0, 0.9)
+			local near = throwOnce(A, "Boom", true)
+			check(near.biome == 1 and near.boss == 1, "просьба не исполнена")
+			check(throw.bossMeter["Z1"] == 7, "счётчик босса " .. tostring(throw.bossMeter["Z1"]))
+			check(ThrowService.NextBoss[A] == nil, "просьба осталась")
+			ThrowService.Shown(A)
+			CarryService.LoseCarried(A, "тест")
+			throwRolls(0.1, 0, 0.9)
+			check(throwOnce(A, "Boom", true).boss == nil, "второй бросок — снова босс")
+			-- ученик: отказ
+			data.guide = { step = 1 }
+			OwnerTestService.Handlers.Boss(A)
+			check(ThrowService.NextBoss[A] == nil, "просьба ученика принята")
+		end)
+		ThrowService.NextBoss[A] = nil
+		throwCleanup()
+		check(ok, tostring(err))
+	end
+)
+
+test(
 	"D128 время показа держит сервер: ранний «Shown» ждёт, до того — ни посадки, ни продажи, ни броска из рук; стоявшего на полосе пушка берёт сама",
 	function(A, _B)
 		local CaptureScene = require(ReplicatedStorage.Shared.CaptureScene)
@@ -9601,7 +9706,7 @@ test(
 				local p = ThrowService.Handlers.Pending(A)
 				local show = CaptureScene.Duration(CaptureScene.Tier(result))
 				if result.boss then
-					show += CaptureScene.Duration(CaptureScene.BossTier)
+					show += CaptureScene.BossDuration(result.bossFight)
 				end
 				local want = result.cannon.flight + Show.ShownShare * show
 				check(
@@ -15836,7 +15941,7 @@ test(
 		local OwnerTestProfile = require(Server.Util.OwnerTestProfile) :: any
 		local OwnerTest = require(Server.Util.OwnerTest) :: any
 		local run = OwnerTestService.Handlers.Run
-		local ACTIONS = { "Fill", "Raid", "Tutorial" }
+		local ACTIONS = { "Fill", "Raid", "Tutorial", "Boss" }
 		ensureDay()
 		local function state(player: any): string
 			local data = DataService.GetData(player)

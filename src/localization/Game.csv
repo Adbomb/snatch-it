@@ -668,3 +668,5 @@ RaidSign.Empty,EMPTY,Sign above a museum on Raid Night: nothing on display,,ПУ
 ,Snatch a monster from the Robo Museum!,,,Укради монстра из Робо-музея!
 Throw.NoKind,No {1} yet — buy some in the Shop,,,{1}: пока нет — купи в «Магазине»
 Defense.LockpickOpens,Opens: {1},,,Подходит: {1}
+,Boss,,,Босс
+,Boss is waiting: land in zones 1–4,,,Босс ждёт: приземлись в зоне 1–4
