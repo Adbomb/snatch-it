@@ -63,6 +63,9 @@ local CreatureController = {}
 -- Закрытые в Ловибуме и не под завесой: корень → когда вылупится (время сервера).
 CreatureController.Closed = {} :: { [BasePart]: number }
 
+-- Бой с боссом (D139): монстров ближе radius от точки at не видно; nil — все на месте.
+CreatureController.Away = nil :: { at: Vector3, radius: number }?
+
 type Entry = {
 	root: BasePart,
 	itemId: string,
@@ -266,10 +269,15 @@ local function setHidden(entry: Entry, hidden: boolean)
 	table.clear(entry.switches)
 end
 
--- Закрыт в Ловибуме или под завесой — монстра не видно.
+local function away(root: BasePart): boolean
+	local zone = CreatureController.Away
+	return zone ~= nil and (root.Position - zone.at).Magnitude < zone.radius
+end
+
+-- Закрыт в Ловибуме, под завесой или у места боя — монстра не видно.
 local function covered(root: BasePart, now: number): (boolean, boolean)
 	local closed = HatchRules.Closed(root:GetAttribute("HatchAt"), now)
-	return closed or root:GetAttribute("Veiled") ~= nil, closed
+	return closed or away(root) or root:GetAttribute("Veiled") ~= nil, closed
 end
 
 local function track(root: BasePart)
@@ -490,7 +498,9 @@ local function step(dt: number)
 		else
 			local hidden, closed = covered(root, now)
 			setHidden(entry, hidden)
-			CreatureController.Closed[root] = if closed and not root:GetAttribute("Veiled")
+			CreatureController.Closed[root] = if closed
+					and not away(root)
+					and not root:GetAttribute("Veiled")
 				then root:GetAttribute("HatchAt")
 				else nil
 			if entry.renew then

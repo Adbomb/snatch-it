@@ -214,6 +214,36 @@ CaptureVfx.Grade = {
 		Flashes = {},
 		SlowScale = 0.3,
 	},
+	-- Бой с Junkyard Dog (D139): тряска, замедления и вспышки уже в клипе — здесь их нет; края экрана — CaptureGrade.Edges.
+	-- BossFightWin — после победы, когда вышло солнце.
+	BossFight = {
+		Color = "2F9DFF",
+		Edge = 0,
+		Saturation = 0.1,
+		Contrast = 0.1,
+		Tint = 0.08,
+		Brightness = 0,
+		Spots = 0,
+		Spin = 0,
+		Trauma = 0,
+		Pulse = 0,
+		Flashes = {},
+		SlowScale = 1,
+	},
+	BossFightWin = {
+		Color = "FFF6E6",
+		Edge = 0,
+		Saturation = 0.1,
+		Contrast = 0.1,
+		Tint = 1,
+		Brightness = 0,
+		Spots = 0,
+		Spin = 0,
+		Trauma = 0,
+		Pulse = 0,
+		Flashes = {},
+		SlowScale = 1,
+	},
 }
 -- Тряска по «травме» (World/CaptureGrade): при травме 1 — поворот до MaxAngle° и сдвиг до MaxShift стада (сила ∝
 -- травма²); травма спадает на Decay в секунду; Rate — скорость плавного шума тряски (колебаний в секунду, порядок).

@@ -114,9 +114,10 @@ end
 local goals: { [Instance]: { [string]: any } } = {}
 local cloudsOn: boolean? = nil
 local storm, stormFlash, stormAir = 0, 0, 1
+local stormLook: any = nil -- вид грозы: поля ZoneAtmosphere.Storm и Bloom — множитель свечения (nil — ZoneAtmosphere.Storm)
 
 local function stormy(target: Instance): boolean
-	return target == Lighting or target == atmosphere or target == clouds
+	return target == Lighting or target == atmosphere or target == clouds or target == bloom
 end
 
 local function mix(a: any, b: any, k: number): any
@@ -146,7 +147,7 @@ local function stormClean(target: Instance?)
 end
 
 local function stormApply()
-	local S = ZoneAtmosphere.Storm
+	local S = stormLook or ZoneAtmosphere.Storm
 	stormPaint(Lighting, S.Lighting)
 	Lighting.Brightness += stormFlash
 	stormPaint(atmosphere, S.Atmosphere)
@@ -157,6 +158,12 @@ local function stormApply()
 	if clouds then
 		stormPaint(clouds, S.Clouds)
 		clouds.Enabled = true
+	end
+	if bloom then
+		local clean = goals[bloom] or {}
+		goals[bloom] = clean
+		clean.Intensity = clean.Intensity or bloom.Intensity
+		bloom.Intensity = clean.Intensity * (S.Bloom or 1)
 	end
 end
 
@@ -504,6 +511,16 @@ type Scene = {
 }
 
 local scenes: { Scene } = {}
+local scenesAway = false -- бой D139: частиц и островов зоны не видно
+
+local function placeScenes()
+	local parent = if scenesAway or stormAir <= 0 then nil else workspace
+	for _, scene in scenes do
+		if scene.model.Parent ~= parent then
+			scene.model.Parent = parent
+		end
+	end
+end
 
 local function piece(model: Model, shape: Enum.PartType, size: Vector3, color: Color3, neon: boolean?): Part
 	local p = Instance.new("Part")
@@ -729,8 +746,8 @@ local function buildScene(index: number, profile: ZoneAtmosphere.Profile)
 	for _, isl in profile.Islands or {} do
 		buildIsland(scene, isl)
 	end
-	model.Parent = workspace
 	table.insert(scenes, scene)
+	placeScenes()
 end
 
 -- Положение по смещению home в коробке box вокруг камеры (заворачивается: частицы всегда рядом).
@@ -853,7 +870,13 @@ function ZoneAtmosphereController.Hold(index: number?, frame: CFrame?)
 	show(if index then index else current)
 end
 
-function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?)
+-- Спрятать частицы и острова зоны (бой D139): туман и свет зоны остаются.
+function ZoneAtmosphereController.HideScenes(on: boolean)
+	scenesAway = on
+	placeScenes()
+end
+
+function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?, look: any?)
 	k = math.clamp(k, 0, 1)
 	if k <= 0 then
 		if storm <= 0 then
@@ -863,6 +886,8 @@ function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?)
 		stormClean(Lighting)
 		stormClean(atmosphere)
 		stormClean(clouds)
+		stormClean(bloom)
+		stormLook = nil
 		if clouds then
 			clouds.Enabled = cloudsOn == true
 		end
@@ -893,14 +918,10 @@ function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?)
 			end
 		end
 		storm, stormFlash, stormAir = k, flash or 0, math.clamp(air or 1, 0, 1)
+		stormLook = look
 		stormApply()
 	end
-	for _, scene in scenes do
-		local parent = if stormAir <= 0 then nil else workspace
-		if scene.model.Parent ~= parent then
-			scene.model.Parent = parent
-		end
-	end
+	placeScenes()
 end
 
 function ZoneAtmosphereController.Init()

@@ -128,9 +128,10 @@ end
 local HIDDEN = CFrame.new(0, -300, 0) -- выше границы, за которой Roblox удаляет детали
 
 -- ── подготовка: всё создаётся до первого действия и прячется ───────────────────────────────────────────────────────
-local function takeDog(api: Api, k: number): { Piece }
-	local model = api.model
-	model:ScaleTo(Motion.Scale * k)
+-- Разобрать пса на части: масштаб, суставы и сварки сняты, части закреплены и спрятаны под картой. Модель после этого без
+-- суставов — звать на своей копии. Зовёт и бой D139 (World/BossFight).
+function BossScene.TakeDog(model: Model, scale: number): { Piece }
+	model:ScaleTo(scale)
 	local pieces = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("Motor6D") and d.Part1 then
@@ -209,7 +210,7 @@ function BossScene.Begin(api: Api)
 	BossScene.Clear()
 	local k = math.clamp(api.body, Config.Body.Min, Config.Body.Max)
 	Motion.Fit(k)
-	local pieces = takeDog(api, k)
+	local pieces = BossScene.TakeDog(api.model, Motion.Scale * k)
 	local outline = Instance.new("Highlight")
 	outline.Name = "BossOutline"
 	outline.FillColor = BLACK

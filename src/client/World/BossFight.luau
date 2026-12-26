@@ -1,19 +1,365 @@
 --!strict
--- Бой с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md) — второй акт показа вместо «Грозы босса». Играть ли его, решает сервер.
--- Пока пусто: Begin отвечает false, и идёт прежний второй акт.
+-- Бой с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md) — второй акт показа вместо «Грозы босса» (World/BossScene). Играть ли его,
+-- решает сервер (поле bossFight в ThrowResult), исход броска тоже решён до показа: здесь только картинка у бросившего.
+-- Движения, камера, склейки и время ударов — из клипа (Shared/BossFightClip); дерётся копия персонажа (World/BossFightHero).
+-- Всё считается от времени боя s.t: любой миг можно остановить и снять. Эффекты — отдельные модули (Parts): упал один —
+-- снят, бой идёт дальше. Begin вернул false или упал — ThrowController ведёт прежний второй акт.
+-- Зависит от Shared/BossFightClip, Shared/FlightPath, Shared/BossAnim, Config/Boss1DogRig, Config/BossFightFx, World/BossScene
+-- (TakeDog), World/BossFightHero, World/BossFightDraw, World/BossFightHide, World/CaptureVfx (лёгкая версия),
+-- Controllers/ZoneAtmosphereController.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Client = script.Parent.Parent
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local World = Client:WaitForChild("World")
+local BossAnim = require(Shared:WaitForChild("BossAnim"))
+local BossFightDraw = require(World:WaitForChild("BossFightDraw"))
+local BossFightHero = require(World:WaitForChild("BossFightHero"))
+local BossFightHide = require(World:WaitForChild("BossFightHide"))
+local BossScene = require(World:WaitForChild("BossScene"))
+local CaptureVfx = require(World:WaitForChild("CaptureVfx"))
+local Clip = require(Shared:WaitForChild("BossFightClip"))
+local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
+local FlightPath = require(Shared:WaitForChild("FlightPath"))
+local Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig")) :: any
+local ZoneAtmosphere = require(Client:WaitForChild("Controllers"):WaitForChild("ZoneAtmosphereController"))
 
 local BossFight = {}
 
-function BossFight.Preload() end
+local MARKS = Clip.Marks
+local SCALE = Data.DogScale
+local BACK = 86.5 -- камера отъезжает от ступней не дальше: точка боя — не ближе к краю обрыва
+local WIDE = 16 / 9
+local MAX_FOV = 120
+local SOFT = 0.12 -- «меньше тряски»: камера сглажена за это время, но не через склейку
+local HIDDEN = CFrame.new(0, -300, 0)
+local OPEN, SHUT = BossAnim.Pose(Rig, "stand"), BossAnim.Pose(Rig, "sleep")
 
-function BossFight.Begin(_api: any): boolean
-	return false
+export type Api = {
+	folder: Folder, -- временные детали показа: снимаются вместе с показом
+	model: Model, -- копия босса (ThrowController.makeBoss)
+	character: Model?,
+	pose: any,
+	feet: Vector3, -- ступни игрока
+	ball: (cf: CFrame, open: number, scale: number) -> (), -- низ Ловибума в мире
+	light: (range: number, brightness: number) -> (),
+	sound: (key: string) -> (),
+	track: () -> Sound?, -- дорожка боя (nil — своей нет)
+	title: (final: boolean) -> (),
+	clearTitle: () -> (),
+	music: () -> (),
+	later: (step: (number) -> boolean) -> (),
+	group: SoundGroup,
+	grade: any, -- World/CaptureGrade
+	hud: any, -- UI/ThrowHud
+}
+
+type Piece = { part: BasePart, joint: string, offset: CFrame, size: Vector3 }
+
+-- Кадр боя: то, что нужно модулям эффектов. Точки — в осях сцены.
+export type Frame = {
+	t: number, -- время боя
+	dt: number,
+	was: number, -- время боя в прошлом кадре
+	clock: number, -- часы мира
+	speed: number, -- их скорость
+	pose: any, -- Clip.Pose
+	world: { [string]: number }, -- Clip.Fx("World")
+	dog: { [string]: CFrame }, -- точки вращения частей пса
+	seen: boolean, -- пёс виден
+	ball: CFrame, -- низ Ловибума с поправкой на ладонь
+	cam: CFrame,
+	fov: number,
+	now: number, -- настоящее время, с
+}
+
+type Part = { Step: (self: any, frame: Frame) -> (), Destroy: (self: any) -> () }
+
+type State = {
+	api: Api,
+	feet: Vector3,
+	low: boolean,
+	hero: BossFightHero.Hero,
+	dog: Model,
+	pieces: { Piece },
+	draw: BossFightDraw.Draw,
+	parts: { { name: string, part: Part } },
+	parts2: { BasePart },
+	frames: { CFrame },
+	dogShown: boolean,
+	now: number,
+	size: number,
+}
+
+local state: State? = nil
+
+-- Модули эффектов: имя → New(контекст).
+local PARTS: { { name: string, new: (any) -> Part } } = {}
+
+function BossFight.Preload()
+	Clip.Prepare()
+	BossFightDraw.Preload()
 end
 
-function BossFight.Step(_s: any, _dt: number): boolean
+-- Где бой: на оси трассы и не ближе BACK к краю обрыва (k = 1: рост подгоняется у копии).
+local function spot(feet: Vector3): Vector3
+	local edge = FlightPath.Edge()
+	return Vector3.new(0, feet.Y, if edge then math.min(feet.Z, edge.z0 - BACK) else feet.Z)
+end
+
+function BossFight.Begin(api: Api): boolean
+	BossFight.Clear()
+	local character = api.character
+	if not character or not character.Parent then
+		return false
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return false
+	end
+	local feet = spot(api.feet)
+	local low = CaptureVfx.Low()
+	-- всё своё — в одной папке: уборка — одним удалением, api.model до конца сборки не тронута
+	local folder = Instance.new("Folder")
+	folder.Name = "BossFight"
+	folder.Parent = api.folder
+	local built, made = pcall(function(): State
+		local hero = BossFightHero.New(character, folder)
+		local clone = api.model:Clone()
+		clone.Name = "BossFightDog"
+		local pieces = BossScene.TakeDog(clone, SCALE)
+		clone.Parent = folder
+		local draw = BossFightDraw.New(folder, feet, low)
+		return {
+			api = api,
+			feet = feet,
+			low = low,
+			hero = hero,
+			dog = clone,
+			pieces = pieces,
+			draw = draw,
+			parts = {},
+			parts2 = {},
+			frames = {},
+			dogShown = false,
+			now = 0,
+			size = 1,
+		}
+	end)
+	if not built then
+		folder:Destroy()
+		error(made, 0)
+	end
+	local st = made :: State
+	state = st
+	for _, part in PARTS do
+		local ok, own =
+			pcall(part.new, { api = api, state = st, folder = folder, low = low, draw = st.draw, feet = feet })
+		if ok then
+			table.insert(st.parts, { name = part.name, part = own })
+		else
+			warn(("[BossFight] %s не собрался: %s"):format(part.name, tostring(own)))
+		end
+	end
+	-- собралось: прежний пёс и настоящий персонаж — с глаз
+	api.model.Parent = nil
+	BossFightHide.Begin(feet)
+	BossFightHero.Veil(st.hero, 0)
+	CaptureVfx.Focus(nil)
+	api.grade.Begin("Boss", nil, "BossFight")
 	return true
 end
 
-function BossFight.Clear() end
+-- Обрыв, ошибка или конец: своё убрать, спрятанное вернуть. Можно звать всегда.
+function BossFight.Clear()
+	local st = state
+	state = nil
+	BossFightHide.Clear()
+	ZoneAtmosphere.Storm(0)
+	if not st then
+		return
+	end
+	for _, own in st.parts do
+		local ok, why = pcall(own.part.Destroy, own.part)
+		if not ok then
+			warn(("[BossFight] %s: уборка: %s"):format(own.name, tostring(why)))
+		end
+	end
+	BossFightHero.Clear(st.hero)
+	local folder = st.dog.Parent
+	if folder then
+		folder:Destroy()
+	end
+	if st.api.model.Parent == nil then
+		st.api.model:Destroy()
+	end
+end
+
+-- ── пёс ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+local function dogJoints(pose: any): { [string]: CFrame }
+	local out: { [string]: CFrame } = {}
+	for _, name in Rig.Order do
+		local info = Rig.Parts[name]
+		if not info.parent then
+			out[name] = pose.torso
+			continue
+		end
+		local turn = pose.dog[name]
+		if not turn then -- веко: в клипе одно число
+			turn = (SHUT[name] :: CFrame):Lerp(OPEN[name], 1 - pose.lid)
+			turn = turn.Rotation + turn.Position * SCALE * pose.size
+		end
+		out[name] = out[info.parent]
+			* CFrame.new((info.pivot - Rig.Parts[info.parent].pivot) * SCALE * pose.size)
+			* turn
+	end
+	return out
+end
+
+local function placeDog(st: State, joints: { [string]: CFrame }, size: number, seen: boolean)
+	if not seen and not st.dogShown then
+		return
+	end
+	local resize = seen and math.abs(size - st.size) > 0.002
+	if resize then
+		st.size = size
+	end
+	for i, piece in st.pieces do
+		if resize then
+			piece.part.Size = piece.size * size
+		end
+		st.parts2[i] = piece.part
+		local at = joints[piece.joint]
+		st.frames[i] = if seen and at
+			then CFrame.new(st.feet) * at * (piece.offset.Rotation + piece.offset.Position * size)
+			else HIDDEN
+	end
+	st.dogShown = seen
+	workspace:BulkMoveTo(st.parts2, st.frames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+-- ── камера ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+-- План, в котором идёт миг t: от склейки до склейки.
+local function shot(t: number): (number, number)
+	local from, to = 0, Clip.Duration
+	for _, frame in Data.Cuts do
+		local at = frame / Data.Fps
+		if at <= t + 1e-4 then
+			from = at
+		else
+			to = at
+			break
+		end
+	end
+	return from, to
+end
+
+-- «Меньше тряски»: тряска запечена в клип — в её окнах камера сглажена.
+local function calm(t: number, pose: any): (Vector3, Vector3)
+	local eye, look = pose.eye, pose.look
+	local near = 0
+	for _, shake in Data.Shakes do
+		if t >= shake[1] - 0.05 and t <= shake[1] + shake[3] + 0.1 then
+			near = 1
+		end
+	end
+	if near == 0 then
+		return eye, look
+	end
+	local from, to = shot(t)
+	local n = 1
+	for _, d in { -SOFT, -SOFT / 2, SOFT / 2, SOFT } do
+		local p = Clip.Pose(math.clamp(t + d, from + 0.001, to - 1 / 60 - 0.001))
+		eye += p.eye
+		look += p.look
+		n += 1
+	end
+	return eye / n, look / n
+end
+
+local function placeCamera(st: State, t: number, pose: any): (CFrame, number)
+	local eye, look = pose.eye, pose.look
+	if st.api.grade.ShakeScale() < 1 then
+		eye, look = calm(t, pose)
+	end
+	local cam = CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, math.rad(pose.roll))
+	local camera = workspace.CurrentCamera
+	local view = camera.ViewportSize
+	local fov = pose.fov
+	local wide = if view.Y > 0 then view.X / view.Y else WIDE
+	if wide < WIDE then -- узкое окно: ширина кадра — как у 16:9
+		fov = math.min(MAX_FOV, math.deg(2 * math.atan(math.tan(math.rad(fov) / 2) * WIDE / wide)))
+	end
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = CFrame.new(st.feet) * cam
+	camera.FieldOfView = fov
+	return cam, fov
+end
+
+-- ── часы ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+-- Время боя идёт за дорожкой: расходятся меньше чем на полсекунды — догоняем плавно, больше — переставляем звук.
+local function advance(st: State, t: number, dt: number): number
+	local track = st.api.track()
+	if dt <= 0 or not track or not track.IsPlaying or not track.IsLoaded then
+		return t + dt
+	end
+	local apart = track.TimePosition - t
+	if math.abs(apart) >= 0.5 then
+		track.TimePosition = t + dt
+		return t + dt
+	end
+	return t + dt * math.clamp(1 + apart * 2, 0.95, 1.05)
+end
+
+-- Шаг боя: s.t — его время. true — показ окончен.
+function BossFight.Step(s: any, dt: number): boolean
+	local st = state
+	if not st then
+		return true
+	end
+	st.now += math.max(dt, 1 / 240)
+	local was = s.t
+	s.t = math.min(advance(st, s.t, dt), Clip.Duration)
+	local t = s.t
+	local pose = Clip.Pose(t)
+	local world = Clip.Fx("World", t) or {}
+	local seen = t >= MARKS.dogShown[1] and t < MARKS.dogShown[2]
+	local joints = dogJoints(pose)
+	placeDog(st, joints, pose.size, seen)
+	local hand = BossFightHero.Step(st.hero, t, pose, st.feet)
+	BossFightHero.Veil(st.hero, os.clock())
+	local ball = pose.ball + hand
+	st.api.ball(CFrame.new(st.feet) * ball, pose.open, pose.ballScale)
+	local cam, fov = placeCamera(st, t, pose)
+	BossFightHide.Step(st.feet + cam.Position, t, os.clock())
+	st.draw:Start(cam, if dt > 0 then world.speed or 1 else 0)
+	local frame: Frame = {
+		t = t,
+		dt = dt,
+		was = was,
+		clock = world.clock or t,
+		speed = world.speed or 1,
+		pose = pose,
+		world = world,
+		dog = joints,
+		seen = seen,
+		ball = ball,
+		cam = cam,
+		fov = fov,
+		now = os.clock(),
+	}
+	for i = #st.parts, 1, -1 do
+		local own = st.parts[i]
+		local ok, why = pcall(own.part.Step, own.part, frame)
+		if not ok then
+			warn(("[BossFight] %s снят: %s"):format(own.name, tostring(why)))
+			table.remove(st.parts, i)
+			pcall(own.part.Destroy, own.part)
+		end
+	end
+	st.draw:Finish()
+	return t >= Clip.Duration
+end
 
 return BossFight

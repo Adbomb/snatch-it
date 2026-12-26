@@ -45,6 +45,7 @@ export type FlashLog = { times: { number }, fullAt: number }
 local state = {
 	tier = nil :: string?, -- nil — сцена D79 не начата (прежний показ)
 	look = nil :: string?, -- запись CaptureVfx.Grade вместо записи ступени (D138)
+	edges = nil :: { color: Color3, alpha: number }?, -- свои края экрана (бой D139); nil — края ступени
 	color = WHITE, -- цвет ступени (CaptureScene.Signal)
 	tone = 0,
 	flicker = 0, -- мигание света второго акта (прибавка яркости)
@@ -120,6 +121,7 @@ function CaptureGrade.Begin(tier: string, color: Color3?, look: string?)
 	state.look = if look and Vfx.Grade[look] then look else nil
 	local own = grade().Color
 	state.color = if own then Color3.fromHex(own) else color or WHITE
+	state.edges = nil
 	state.tone = 0
 	state.flicker = 0
 end
@@ -143,7 +145,7 @@ function CaptureGrade.Clear()
 		state.legacy:Destroy()
 		state.legacy = nil
 	end
-	state.tier, state.look = nil, nil
+	state.tier, state.look, state.edges = nil, nil, nil
 	state.tone, state.flicker, state.pulse, state.trauma = 0, 0, 0, 0
 	state.slowUntil, state.freezeUntil, state.slowScale = 0, 0, 1
 	state.stepAt = -math.huge
@@ -207,6 +209,11 @@ function CaptureGrade.Mood(k: number, flicker: number?, tint: Color3?)
 	e.Saturation = (if tint then P.TintSaturation else P.Saturation) * amount
 	e.TintColor = if tint then WHITE:Lerp(tint, P.Tint * amount) else WHITE
 	ThrowHud.Vignette(amount)
+end
+
+-- Свои края экрана (бой D139): цвет и доля, каждый кадр; nil — снова края ступени. Звать после Begin.
+function CaptureGrade.Edges(color: Color3?, alpha: number?)
+	state.edges = if color then { color = color, alpha = alpha or 0 } else nil
 end
 
 -- Шаг монстра (бег глазами и добегание): пульс краёв эпичной ступени в такт.
@@ -401,7 +408,12 @@ function CaptureGrade.Update(dt: number)
 		local alive = 1 - smooth((x - 1) / fade)
 		edge += beat * math.cos(2 * math.pi * math.min(x, 1 + fade)) * alive
 	end
-	ThrowHud.Vignette(k, BLACK:Lerp(state.color, T.VignetteTint), edge)
+	local own = state.edges
+	if own then
+		ThrowHud.Vignette(1, own.color, own.alpha)
+	else
+		ThrowHud.Vignette(k, BLACK:Lerp(state.color, T.VignetteTint), edge)
+	end
 end
 
 return CaptureGrade
