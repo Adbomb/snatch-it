@@ -698,6 +698,8 @@ ojo-serve.ps1`).
 - Меши дракона появляются у клиента через ~8–13 с после старта Play (снимки раньше — без дракона).
 
 ## Публикация и обычный клиент (2026-11-16, C.2.4)
+- **Дошла ли публикация** — `open_cloud_invoke` GET `/assets/v1/assets/<PlaceId>/versions?maxPageSize=8`: у опубликованной версии `published: true` (2026-12-26). Время обновления места не годится:
+  оно от сохранения. Доступ — `visibility` в `/cloud/v2/universes/<GameId>`, игроков на сервер — `serverSize` в `…/places/<PlaceId>`; `Players.MaxPlayers` в Studio другой (60).
 - **Roblox Player на этом ПК не входит в игру**: Norton («Web/Mail Shield», сканирование SSL/TLS) подписывает HTTPS
   своим корнем «Norton Web/Mail Shield Root»; Windows и Studio его принимают, клиент Roblox — нет: в журнале
   `TlsVerificationFail` на `clientsettingscdn.roblox.com` → «Critical failure fetching flags», клиент закрывается.
