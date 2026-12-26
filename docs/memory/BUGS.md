@@ -700,6 +700,9 @@ ojo-serve.ps1`).
 ## Публикация и обычный клиент (2026-11-16, C.2.4)
 - **Дошла ли публикация** — `open_cloud_invoke` GET `/assets/v1/assets/<PlaceId>/versions?maxPageSize=8`: у опубликованной версии `published: true` (2026-12-26). Время обновления места не годится:
   оно от сохранения. Доступ — `visibility` в `/cloud/v2/universes/<GameId>`, игроков на сервер — `serverSize` в `…/places/<PlaceId>`; `Players.MaxPlayers` в Studio другой (60).
+- **После каждой публикации проверять доступ:** окно File → Publish в Studio умеет выпускать игру для всех 16+. 2026-12-26 DEV оказался Public. Закрыть — сайт, Manage audience → Manage access → Playtest; через Open Cloud `visibility` не меняется.
+- **Настройки сайта из сессии** — встроенный браузер приложения, вход делает владелец (капчу обходит QR-код в «Other sign-in options»). Разделы: Places → Access (игроки), Localization → Table Management
+  (CSV — `file_upload` в `input type=file`, 670 строк за полторы минуты), Monitoring → Server management (старые серверы). У MCP Studio прав на запись места и перевода нет.
 - **Roblox Player на этом ПК не входит в игру**: Norton («Web/Mail Shield», сканирование SSL/TLS) подписывает HTTPS
   своим корнем «Norton Web/Mail Shield Root»; Windows и Studio его принимают, клиент Roblox — нет: в журнале
   `TlsVerificationFail` на `clientsettingscdn.roblox.com` → «Critical failure fetching flags», клиент закрывается.
