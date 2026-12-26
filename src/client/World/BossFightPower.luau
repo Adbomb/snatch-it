@@ -505,6 +505,11 @@ local function fires(self: any, frame: any)
 					NumberSequenceKeypoint.new(1, z * 0.7, z * 0.2),
 				})
 			end
+			-- пёс вспыхивает сразу от молнии: без первого снопа огонь разгорался бы полсекунды
+			if dog and not own.lit and k > 0.3 then
+				own.lit = true
+				own.emitter:Emit(if self.low then 1 else 2)
+			end
 		end
 		own.emitter.Rate = rate
 	end
