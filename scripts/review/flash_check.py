@@ -1,10 +1,14 @@
 """Счёт вспышек по записи MP4 (план D79 §1 п.5, CAPTURE_SCENE_PLAN.md): правило безопасности экрана сцены поимки.
 
-По каждому кадру — средняя относительная яркость (линейный sRGB, веса Rec.709) всего вида и его середины (центральные
-50 % по ширине и высоте). Скачок — изменение средней яркости больше чем на 10 % от предыдущего кадра (подряд идущие
-скачки одного знака склеиваются в один). Вспышка — пара противоположных скачков (вверх и вниз) не дальше 0.5 с.
-Полноэкранная — когда скачок есть и в середине вида; иначе — по краям (цветные края, краевая вспышка). Затемнение —
-вспышка, которая начинается скачком вниз (переход через чёрное: Fade сцены, ImpactFrame).
+По каждому кадру — средняя относительная яркость (линейный sRGB, веса Rec.709) всего вида, его середины (центральные
+50 % по ширине и высоте) и каждой из 9 клеток 3×3. Скачок — яркость ушла больше чем на 10 % от последнего минимума или
+максимума (не дальше 0.5 с назад): так видна и молния, которая гаснет плавно за несколько кадров (D138); медленная
+смена света — не скачок. Вспышка — пара противоположных скачков (вверх и вниз) не дальше 0.5 с. Полноэкранная — когда
+скачок есть и в середине вида; иначе — по краям (цветные края, краевая вспышка). Затемнение — вспышка, которая
+начинается скачком вниз (переход через чёрное: Fade сцены, ImpactFrame).
+Клетки — та же норма «не больше 3 в секунду» для каждой: мигание в одной части экрана средняя яркость прячет.
+Насыщенный красный — доля точек вида, где R/(R+G+B) ≥ 0.8 в линейном цвете: печатается наибольшая и число красных
+вспышек (доля скакнула больше чем на 10 % вида и вернулась) — их тоже не больше 3 в секунду.
 Норма D79: не больше 3 вспышек любого рода в любую секунду (как WCAG 2.3.1), полноэкранных светлых — не больше 1 в
 секунду (бюджет CaptureGrade); затемнения в бюджет светлых не входят, но считаются в общем.
 
@@ -49,19 +53,22 @@ def viewport(im):
     return (left + 3, top + 3, right - 2, bottom - 3)
 
 JUMP = 0.10  # скачок средней яркости, доля шкалы 0…1
-PAIR = 0.5  # вспышка — противоположные скачки не дальше стольких секунд
+PAIR = 0.5  # вспышка — противоположные скачки не дальше стольких секунд; скачок быстрее этого же
+GRID = 3  # клеток по стороне
+RED = 0.8  # доля красного в сумме каналов (линейный цвет) — насыщенный красный
+RED_DARK = 0.02  # темнее — цвет не виден, не считается
 PER_SECOND = 3
 FULL_PER_SECOND = 1
 
 
-def luminance(rgb):
+def linear(rgb):
     c = rgb.astype(np.float32) / 255.0
-    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-    return lin[..., 0] * 0.2126 + lin[..., 1] * 0.7152 + lin[..., 2] * 0.0722
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
 def series(path, box, t0, t1):
-    times, whole, middle = [], [], []
+    """Рамка вида, времена и ряды по кадрам: яркость вида, середины, клеток (кадр × 9), доля насыщенного красного."""
+    times, whole, middle, cells, red = [], [], [], [], []
     found = box
     with av.open(path) as f:
         for frame in f.decode(video=0):
@@ -74,27 +81,44 @@ def series(path, box, t0, t1):
                     continue
                 found = rect
             x0, y0, x1, y1 = found
-            img = frame.to_ndarray(format="rgb24")[y0 : y1 + 1, x0 : x1 + 1]
-            lum = luminance(img[::2, ::2])
+            lin = linear(frame.to_ndarray(format="rgb24")[y0 : y1 + 1, x0 : x1 + 1][::2, ::2])
+            lum = lin[..., 0] * 0.2126 + lin[..., 1] * 0.7152 + lin[..., 2] * 0.0722
             h, w = lum.shape
             times.append(t)
             whole.append(float(lum.mean()))
             middle.append(float(lum[h // 4 : 3 * h // 4, w // 4 : 3 * w // 4].mean()))
-    return found, np.array(times), np.array(whole), np.array(middle)
+            cells.append(
+                [
+                    float(lum[h * r // GRID : h * (r + 1) // GRID, w * c // GRID : w * (c + 1) // GRID].mean())
+                    for r in range(GRID)
+                    for c in range(GRID)
+                ]
+            )
+            total = lin.sum(axis=-1)
+            red.append(float(((lin[..., 0] >= RED * total) & (total > RED_DARK)).mean()))
+    return found, np.array(times), np.array(whole), np.array(middle), np.array(cells), np.array(red)
 
 
 def jumps(times, values):
+    """Скачки: яркость ушла больше чем на JUMP от крайнего значения за последние PAIR с (после прошлого скачка — от его
+    вершины). t — миг, когда порог пройден; size — весь ход до следующего поворота."""
     out = []
+    start = 0  # раньше этого кадра крайнее значение не ищется
     for i in range(1, len(values)):
-        d = values[i] - values[i - 1]
-        if abs(d) <= JUMP:
+        while times[i] - times[start] > PAIR:
+            start += 1
+        window = values[start : i + 1]
+        low, high = start + int(np.argmin(window)), start + int(np.argmax(window))
+        up, down = values[i] - values[low], values[high] - values[i]
+        if max(up, down) <= JUMP:
             continue
-        sign = 1 if d > 0 else -1
-        if out and out[-1]["sign"] == sign and i - out[-1]["last"] <= 1:
+        sign, origin = (1, low) if up >= down else (-1, high)
+        if out and out[-1]["sign"] == sign and origin <= out[-1]["last"]:
+            out[-1]["size"] = max(out[-1]["size"], float(max(up, down)))
             out[-1]["last"] = i
-            out[-1]["size"] += abs(d)
             continue
-        out.append({"t": float(times[i]), "sign": sign, "last": i, "size": abs(d)})
+        out.append({"t": float(times[i]), "sign": sign, "last": i, "size": float(max(up, down))})
+        start = max(start, origin)
     return out
 
 
@@ -130,7 +154,7 @@ def main():
     ap.add_argument("--json")
     a = ap.parse_args()
     box = tuple(int(v) for v in a.box.split(",")) if a.box else None
-    rect, times, whole, middle = series(a.video, box, a.t0, a.t1)
+    rect, times, whole, middle, cells, red = series(a.video, box, a.t0, a.t1)
     if len(times) < 2:
         print("нет кадров вида игры (рамка Studio не найдена — задайте --box)")
         return 1
@@ -139,7 +163,17 @@ def main():
     n, at = worst(fl)
     bright = [f for f in fl if not f["dark"]]
     nf, atf = worst(bright, "full")
-    ok = n <= PER_SECOND and nf <= FULL_PER_SECOND
+    # клетки: худшая по числу вспышек в секунду
+    cell_n, cell_at, cell = 0, None, None
+    for c in range(cells.shape[1]):
+        cj = jumps(times, cells[:, c])
+        k, at_c = worst(flashes(cj, cj))
+        if k > cell_n:
+            cell_n, cell_at, cell = k, at_c, (c // GRID + 1, c % GRID + 1)
+    rj = jumps(times, red)
+    red_n, red_at = worst(flashes(rj, rj))
+    red_max = int(np.argmax(red))
+    ok = n <= PER_SECOND and nf <= FULL_PER_SECOND and cell_n <= PER_SECOND and red_n <= PER_SECOND
     report = {
         "video": os.path.basename(a.video),
         "box": rect,
@@ -151,6 +185,13 @@ def main():
         "max_per_second_at": at,
         "max_full_per_second": nf,
         "max_full_per_second_at": atf,
+        "cell_max_per_second": cell_n,
+        "cell_max_per_second_at": cell_at,
+        "cell": cell,
+        "red_share_max": round(float(red[red_max]), 4),
+        "red_share_max_at": round(float(times[red_max]), 2),
+        "red_max_per_second": red_n,
+        "red_max_per_second_at": red_at,
         "ok": ok,
     }
     print(
@@ -158,6 +199,12 @@ def main():
         f"(полноэкранных светлых {sum(f['full'] for f in bright)}, затемнений {len(fl) - len(bright)}); в худшую секунду "
         f"{n} (с {(at or 0):.2f}), полноэкранных светлых {nf} — "
         + ("НОРМА" if ok else "НАРУШЕНИЕ")
+    )
+    print(
+        f"  клетки 3×3: в худшую секунду {cell_n}"
+        + (f" (с {cell_at:.2f}, ряд {cell[0]}, столбец {cell[1]})" if cell else "")
+        + f"; насыщенный красный: не больше {red[red_max] * 100:.1f} % вида (на {times[red_max]:.2f} с), "
+        f"красных вспышек в секунду {red_n}"
     )
     for f in fl:
         kind = "полный экран" if f["full"] else "края"
