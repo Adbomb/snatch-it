@@ -320,6 +320,35 @@ function BossFightComic.New(context: any): any
 	floor.Parent = folder
 	self.floor = floor
 
+	-- Картинку Roblox готовит, когда она первый раз видна: в быстрой смене рисунков карты пса выходили мылом, а дыра на
+	-- выходе не успевала появиться совсем. Двенадцать секунд до комикса все они лежат на экране в полный размер, почти
+	-- прозрачные; карты дыры — ещё и на третьем, тёмном рисунке.
+	local warm = Instance.new("ScreenGui")
+	warm.Name = "BossFightWarm"
+	warm.IgnoreGuiInset = true
+	warm.ResetOnSpawn = false
+	warm.DisplayOrder = -2
+	warm.Enabled = false
+	local function keep(id: string): ImageLabel
+		local image = Instance.new("ImageLabel")
+		image.BackgroundTransparency = 1
+		image.ImageTransparency = 0.996
+		image.Image = id
+		image.Size = UDim2.fromOffset(1024, 1024)
+		image.Parent = warm
+		return image
+	end
+	self.warm, self.early = warm, {}
+	for _, look in Fx.Comic do
+		table.insert(self.early, keep(look.Head))
+		table.insert(self.early, keep(look.Body))
+	end
+	for _, name in { "InkRush", "InkBurst", "InkDots", "InkBolts", "InkMarks", "InkBlot" } do
+		table.insert(self.early, keep(Fx.Textures[name]))
+	end
+	keep(Fx.Textures.InkHole)
+	warm.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
 	-- поверх всего: слово, капли, искры
 	local screen = Instance.new("ScreenGui")
 	screen.Name = "BossFightInk"
@@ -704,10 +733,19 @@ end
 function BossFightComic.Destroy(self: any)
 	pcall(rest, self)
 	self.screen:Destroy()
+	self.warm:Destroy()
 end
 
 function BossFightComic.Step(self: any, frame: any)
 	local t = frame.t
+	local early = t > INK[1] - 12 and t < INK[2]
+	self.warm.Enabled = not frame.plain and (early or t >= INK[3] and t < INK[4])
+	if self.warm.Enabled and self.earlyOn ~= early then
+		self.earlyOn = early
+		for _, image in self.early do
+			image.Visible = early
+		end
+	end
 	local plain = frame.plain and t >= INK[1] and t < INK[4]
 	local leaving = not frame.plain and t >= INK[4] and t < INK[4] + LEAVE
 	if frame.ink == 0 and not plain and not leaving then

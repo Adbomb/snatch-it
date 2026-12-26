@@ -365,7 +365,7 @@ function BossFight.Step(s: any, dt: number): boolean
 	end
 	local flat = ink > 0 and t >= MARKS.ink[1] + 0.18
 	-- на выходе стены ждут, пока дыра в рисунке дорастёт до них
-	local alone = flat or (st.plain == false and t >= MARKS.ink[5] and t < MARKS.ink[5] + 0.2)
+	local alone = flat or (st.plain == false and t >= MARKS.ink[5] and t < MARKS.ink[5] + 0.34)
 	BossFightHide.Step(st.feet + cam.Position, t, os.clock(), alone)
 	local frame: Frame = {
 		t = t,
