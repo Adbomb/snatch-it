@@ -923,4 +923,29 @@ ZoneAtmosphere.Aurora = {
 	},
 }
 
+-- Гроза сцены босса (D138): вид при силе 1, ложится поверх профиля любой зоны (ZoneAtmosphereController.Storm). Палитра
+-- сине-фиолетовая; ClockTime, широту и картинки неба не трогает. Clouds — тёмные, на всё небо.
+ZoneAtmosphere.Storm = {
+	Lighting = {
+		Ambient = Color3.fromHex("4A5088"),
+		OutdoorAmbient = Color3.fromHex("5E68B0"),
+		ExposureCompensation = -0.75,
+		Brightness = 1.1,
+		EnvironmentDiffuseScale = 0.3,
+		ColorShift_Top = Color3.fromHex("1E2A66"),
+	} :: { [string]: any },
+	Atmosphere = {
+		Color = Color3.fromHex("4B5190"),
+		Decay = Color3.fromHex("23264F"),
+		Density = 0.36,
+		Haze = 1.6,
+		Glare = 0,
+	} :: { [string]: any },
+	Clouds = {
+		Cover = 1,
+		Density = 0.9,
+		Color = Color3.fromHex("3A3F6E"),
+	} :: { [string]: any },
+}
+
 return ZoneAtmosphere

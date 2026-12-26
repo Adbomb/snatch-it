@@ -14,6 +14,9 @@
 -- Зона под игроком — ZoneController.Changed, координаты зоны — по её полу (ZoneController.Bounds).
 -- Размытие дальнего плана (D84 п.4): свой DepthOfFieldEffect «ZoneDepth» в Lighting — у профиля с Depth плавно
 -- к его FarIntensity, иначе к 0; на графике ниже ZoneAtmosphere.DepthMinQuality — выключен.
+-- Storm(k, flash, air) — гроза сцены босса (D138) поверх профиля зоны: k 0…1 — сила, flash — прибавка к яркости (молния),
+-- air 0…1 — сколько осталось дымки (0 — чистый воздух, частицы и острова зоны спрятаны). Зовётся каждый кадр сцены;
+-- Storm(0) — снова ровно вид зоны. Пока гроза идёт, смена зоны меняет только то, к чему вернуться.
 -- Зависит от Config/ZoneAtmosphere, Config/GameConfig (куски зоны D88), Controllers/ZoneController.
 
 local Lighting = game:GetService("Lighting")
@@ -106,9 +109,70 @@ local function remember()
 	end
 end
 
+-- ── Гроза (D138) ────────────────────────────────────────────────────────────────────────────────────────────────────
+-- Свойства без грозы: goals[экземпляр] — к чему ведёт профиль зоны (последние цели tween), cloudsOn — включены ли облака.
+local goals: { [Instance]: { [string]: any } } = {}
+local cloudsOn: boolean? = nil
+local storm, stormFlash, stormAir = 0, 0, 1
+
+local function stormy(target: Instance): boolean
+	return target == Lighting or target == atmosphere or target == clouds
+end
+
+local function mix(a: any, b: any, k: number): any
+	return if typeof(a) == "Color3" then a:Lerp(b, k) else a + (b - a) * k
+end
+
+-- Свойства target: вид зоны (goals) → гроза (look) на долю storm.
+local function stormPaint(target: Instance?, look: { [string]: any })
+	if not target then
+		return
+	end
+	local clean = goals[target] or {}
+	goals[target] = clean
+	for key, value in look do
+		if clean[key] == nil then
+			clean[key] = (target :: any)[key]
+		end
+		(target :: any)[key] = mix(clean[key], value, storm)
+	end
+end
+
+-- Вернуть target к виду зоны.
+local function stormClean(target: Instance?)
+	for key, value in if target then goals[target] or {} else {} do
+		(target :: any)[key] = value
+	end
+end
+
+local function stormApply()
+	local S = ZoneAtmosphere.Storm
+	stormPaint(Lighting, S.Lighting)
+	Lighting.Brightness += stormFlash
+	stormPaint(atmosphere, S.Atmosphere)
+	if atmosphere then
+		atmosphere.Density *= stormAir
+		atmosphere.Haze *= stormAir
+	end
+	if clouds then
+		stormPaint(clouds, S.Clouds)
+		clouds.Enabled = true
+	end
+end
+
 local function tween(target: Instance, goal: { [string]: any }): Tween?
 	if next(goal) == nil then
 		return nil
+	end
+	if stormy(target) then
+		local clean = goals[target] or {}
+		goals[target] = clean
+		for key, value in goal do
+			clean[key] = value
+		end
+		if storm > 0 then
+			return nil -- вид зоны запомнен, на экране — гроза (Storm)
+		end
 	end
 	local t = TweenService:Create(target, TweenInfo.new(ZoneAtmosphere.Fade, Enum.EasingStyle.Sine), goal)
 	table.insert(tweens, t)
@@ -169,9 +233,11 @@ local function applyClouds(profile: ZoneAtmosphere.Profile, painted: boolean)
 		end
 		local c = clouds :: Clouds
 		c.Enabled = true
+		cloudsOn = true
 		tween(c, { Cover = want.Cover, Density = want.Density, Color = want.Color })
 	elseif clouds then
 		local c = clouds :: Clouds
+		cloudsOn = baseClouds ~= nil and baseClouds.Enabled == true
 		if baseClouds then
 			c.Enabled = baseClouds.Enabled
 			tween(c, { Cover = baseClouds.Cover, Density = baseClouds.Density, Color = baseClouds.Color })
@@ -306,6 +372,9 @@ local function apply(index: number?, profile: ZoneAtmosphere.Profile?)
 	local faces = skyFaces(p)
 	applyClouds(p, faces ~= nil and p.Sky ~= nil and p.Sky.paintedClouds == true)
 	applySky(p, faces)
+	if storm > 0 then
+		stormApply()
+	end
 end
 
 -- ── Сияние ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -782,6 +851,56 @@ function ZoneAtmosphereController.Hold(index: number?, frame: CFrame?)
 	end
 	held, heldFrame = index, frame
 	show(if index then index else current)
+end
+
+function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?)
+	k = math.clamp(k, 0, 1)
+	if k <= 0 then
+		if storm <= 0 then
+			return
+		end
+		storm, stormFlash, stormAir = 0, 0, 1
+		stormClean(Lighting)
+		stormClean(atmosphere)
+		stormClean(clouds)
+		if clouds then
+			clouds.Enabled = cloudsOn == true
+		end
+	else
+		if storm <= 0 then
+			-- начало: переходы к профилю зоны — сразу к концу (сцена босса идёт спустя секунды после смены зоны)
+			for i = #tweens, 1, -1 do
+				local target = tweens[i].Instance
+				if target and stormy(target) then
+					tweens[i]:Cancel()
+					table.remove(tweens, i)
+				end
+			end
+			if not clouds then
+				local c = Instance.new("Clouds")
+				c.Cover = 0
+				c.Parent = workspace.Terrain
+				clouds = c
+				cloudsOn = false
+			elseif cloudsOn == nil then
+				cloudsOn = clouds.Enabled
+			end
+			if clouds and cloudsOn ~= true then
+				-- облаков у зоны не было: гроза наползает с пустого неба
+				local clean = goals[clouds] or {}
+				clean.Cover = 0
+				goals[clouds] = clean
+			end
+		end
+		storm, stormFlash, stormAir = k, flash or 0, math.clamp(air or 1, 0, 1)
+		stormApply()
+	end
+	for _, scene in scenes do
+		local parent = if stormAir <= 0 then nil else workspace
+		if scene.model.Parent ~= parent then
+			scene.model.Parent = parent
+		end
+	end
 end
 
 function ZoneAtmosphereController.Init()
