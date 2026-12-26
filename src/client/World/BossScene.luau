@@ -73,7 +73,17 @@ type State = {
 	stand: Vector3, -- корень игрока
 	facing: Vector3, -- куда смотрел до сцены
 	pieces: { Piece },
-	eyes: { { part: BasePart, glow: ImageLabel?, joint: string, offset: CFrame, size: Vector3 } },
+	eyes: {
+		{
+			part: BasePart,
+			glow: ImageLabel?,
+			joint: string,
+			offset: CFrame,
+			size: Vector3,
+			cheek: CFrame, -- место и размер на рисованном ударе
+			slit: Vector3,
+		}
+	},
 	outline: Highlight,
 	shadow: BasePart,
 	shadowDecal: Decal,
@@ -171,6 +181,9 @@ local function makeEyes(api: Api, k: number): any
 			offset = CFrame.new(Vector3.new(E.At[1] * side, E.At[3], E.At[2]) * scale)
 				* CFrame.Angles(0, 0, math.rad(E.Turn * side)),
 			size = Vector3.new(E.Size[1], E.Size[2], E.Size[3]) * scale,
+			cheek = CFrame.new(Vector3.new(E.Side.At[1] * side, E.Side.At[3], E.Side.At[2]) * scale)
+				* CFrame.Angles(math.rad(E.Side.Slant), 0, 0),
+			slit = Vector3.new(E.Side.Size[1], E.Side.Size[2], E.Side.Size[3]) * scale,
 		})
 	end
 	return out
@@ -426,13 +439,14 @@ local function hideDog(st: State)
 	end
 end
 
-local function stepEyes(st: State, dog: Motion.Dog, joints: { [string]: CFrame }, on: number)
+local function stepEyes(st: State, dog: Motion.Dog, joints: { [string]: CFrame }, on: number, side: boolean)
 	for _, eye in st.eyes do
+		local offset, size = if side then eye.cheek else eye.offset, if side then eye.slit else eye.size
 		if on <= 0.01 then
 			eye.part.CFrame = HIDDEN
 		else
-			eye.part.Size = eye.size * dog.size * Vector3.new(1, math.max(0.1, math.min(1, on)), 1)
-			eye.part.CFrame = placed(st, joints[eye.joint]) * (eye.offset.Rotation + eye.offset.Position * dog.size)
+			eye.part.Size = size * dog.size * Vector3.new(1, math.max(0.1, math.min(1, on)), 1)
+			eye.part.CFrame = placed(st, joints[eye.joint]) * (offset.Rotation + offset.Position * dog.size)
 			if eye.glow then
 				eye.glow.ImageTransparency = 1 - 0.55 * math.min(1, on)
 			end
@@ -590,7 +604,7 @@ function BossScene.Step(s: any): boolean
 		local d = if flat and not drawn then heldDog(t, target) else Motion.Dog(t, target)
 		local j = Motion.Joints(d)
 		placeDog(st, d, j)
-		stepEyes(st, d, j, if flat and not drawn then 0 else Motion.Value("Eyes", t))
+		stepEyes(st, d, j, if flat and not drawn then 0 else Motion.Value("Eyes", t), drawn)
 		dog, joints = d, j
 		local fill = if flat and not drawn then 0 else Motion.Value("Fill", t)
 		st.outline.FillTransparency = 1 - fill

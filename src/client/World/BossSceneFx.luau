@@ -47,7 +47,7 @@ type Slab = {
 	turn: number,
 	lean: Vector3, -- ось наклона
 	seed: number,
-	orbit: { angle: number, radius: number, high: number, delay: number, spin: Vector3 },
+	orbit: { angle: number, radius: number, high: number, delay: number, spin: Vector3 }?, -- есть у плит вихря
 }
 type Cube = {
 	part: BasePart,
@@ -97,7 +97,7 @@ end
 
 -- ── плиты ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
-	local S = Fx.Slabs
+	local S, V = Fx.Slabs, Fx.Storm
 	local count, size = pick(S.Count, set.low), pick(S.Size, set.low)
 	local step = size[1]
 	local hit = Motion.Spot(Fx.Hits[1].Where, Fx.Hits[1].At)
@@ -127,6 +127,7 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 	local folder = Instance.new("Folder")
 	folder.Name = "BossSlabs"
 	local out: { Slab } = {}
+	local near: { Slab } = {}
 	local ground = Color3.new(0.5, 0.5, 0.45)
 	for i = 1, math.min(count, #spots) do
 		local at = spots[i].at
@@ -135,7 +136,8 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 			local part = Instance.new("Part")
 			part.Name = "BossSlab"
 			ghost(part)
-			part.Color = cell.Color
+			local tone = rng:NextNumber(S.Tone[1], S.Tone[2])
+			part.Color = cell.Color:Lerp(if tone < 0 then BLACK else WHITE, math.abs(tone))
 			part.Material = cell.Material
 			part.MaterialVariant = cell.MaterialVariant
 			part.Size = Vector3.new(size[1] - 0.06, size[2], size[3] - 0.06) * set.k
@@ -150,7 +152,6 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 			end
 			local out_ = at - hit
 			out_ = if out_.Magnitude > 0.1 then out_.Unit else Vector3.xAxis
-			local V = Fx.Storm
 			table.insert(out, {
 				part = part,
 				home = at,
@@ -159,15 +160,25 @@ local function makeSlabs(set: Setup, rng: Random): ({ Slab }, Color3)
 				turn = rng:NextNumber(-6, 6),
 				lean = Vector3.new(0, 1, 0):Cross(out_),
 				seed = rng:NextNumber(),
-				orbit = {
-					angle = math.atan2(at.Z - hit.Z, at.X - hit.X) + rng:NextNumber(-0.3, 0.3),
-					radius = rng:NextNumber(V.Radius[1], V.Radius[2]),
-					high = rng:NextNumber(V.High[1], V.High[2]),
-					delay = rng:NextNumber(0, 0.45),
-					spin = Vector3.new(rng:NextNumber(-80, 80), rng:NextNumber(-60, 60), rng:NextNumber(-80, 80)),
-				},
+				orbit = nil,
 			})
+			if (at - hit).Magnitude <= V.Take then
+				table.insert(near, out[#out])
+			end
 		end
+	end
+	-- в вихрь — каждая n-я из ближних, винтом: ровно по кругу и по высоте
+	local whirled = math.min(pick(V.Slabs, set.low), #near)
+	for i = 1, whirled do
+		local slab = near[math.floor((i - 0.5) * #near / whirled) + 1]
+		local along = (i - 0.5) / whirled
+		slab.orbit = {
+			angle = along * V.Coils * math.pi * 2 + rng:NextNumber(-0.2, 0.2),
+			radius = rng:NextNumber(V.Radius[1], V.Radius[2]),
+			high = V.High[1] + (V.High[2] - V.High[1]) * along,
+			delay = rng:NextNumber(0, 0.35),
+			spin = Vector3.new(rng:NextNumber(-80, 80), rng:NextNumber(-60, 60), rng:NextNumber(-80, 80)),
+		}
 	end
 	folder.Parent = set.folder
 	return out, ground
@@ -269,9 +280,11 @@ local function whirl(orbit: any, from: CFrame, t: number, centre: Vector3, free:
 	local w = smooth(run / V.Rise)
 	-- разгон: первые Rise секунд угол растёт квадратично
 	local angle = orbit.angle + math.rad(V.Turn) * (if run < V.Rise then run * run / (2 * V.Rise) else run - V.Rise / 2)
+	-- перед псом куски проносятся быстрее, за ним и по бокам их больше
+	angle -= V.Thin * math.cos(angle)
 	local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-	-- перед псом (к игроку, +Z) — низко: морда открыта
-	local front = smooth((dir.Z + 0.35) / 0.7)
+	-- перед псом (к игроку, +Z) — низко: морда открыта; по бокам — в полную высоту
+	local front = smooth((dir.Z - 0.2) / 0.45)
 	local high = orbit.high + (math.min(orbit.high, V.Front) - orbit.high) * front
 	-- круг сплюснут там, где тесно: к игроку и к кустам (free — сколько свободно от оси)
 	local wide = math.min(orbit.radius, free - math.abs(centre.X))
@@ -559,6 +572,7 @@ local function makeDrawn(set: Setup): any
 		})
 	end
 	-- звезда и голубые ветки у Ловибума
+	-- (поверх всего: Ловибум в руках, иначе их закрыли бы ладони)
 	local function flare(key: string, size: number, color: Color3): (BasePart, BillboardGui?, ImageLabel?)
 		local part = board("Flare" .. key)
 		part.Transparency = 1
@@ -568,6 +582,8 @@ local function makeDrawn(set: Setup): any
 		end
 		local gui = Instance.new("BillboardGui")
 		gui.LightInfluence = 0
+		gui.AlwaysOnTop = true
+		gui.ClipsDescendants = true
 		gui.Size = UDim2.fromScale(size * set.k, size * set.k)
 		gui.Enabled = false
 		gui.Parent = part
@@ -579,11 +595,12 @@ local function makeDrawn(set: Setup): any
 		image.Parent = gui
 		return part, gui, image
 	end
-	local star, starGui = flare("Glint", D.Star, WHITE)
+	local star, starGui = flare("Spark", D.Star, WHITE)
 	local branch, branchGui, branchImage = flare("Cracks", D.Branch, Color3.fromHex(D.Blue))
 	if branchGui and branchImage then
-		branchImage.ImageRectSize = Vector2.new(512, 512)
-		branchImage.ImageRectOffset = Vector2.new(1024, 0) -- третья стадия — самая ветвистая
+		-- третья стадия из трёх в ряд — самая ветвистая; долями, а не ImageRect: Roblox ужимает картинку до 1024
+		branchImage.Size = UDim2.fromScale(3, 1)
+		branchImage.Position = UDim2.fromScale(-2, 0)
 		-- ветки растут из точки (0.22, 0.72) картинки: она — на Ловибуме, ветки уходят вправо и вверх, к псу
 		branchGui.SizeOffset = Vector2.new(0.5 - 0.22, 0.72 - 0.5)
 	end
@@ -822,13 +839,19 @@ function BossSceneFx.New(setup: Setup): Handle
 			elseif t >= V.To then
 				-- «CAUGHT!»: всё, что кружило, падает
 				local u = math.min(1, (t - V.To) / V.Fall)
-				if u >= 1 and not stays then
+				local sink = if stays then 0 else (t - V.To - V.Fall) / V.Sink
+				if sink >= 1 then
 					return nil
 				end
 				local high = whirl(orbit, from, V.To, centre, free)
 				local p = high.Position
-				local low = from.Position.Y
-				return CFrame.new(p.X, low + (p.Y - low) * (1 - u * u), p.Z) * high.Rotation:Lerp(from.Rotation, u)
+				-- в стороны и вглубь, к игроку — нет; в кусты не залетают
+				local away = Vector3.new(p.X - centre.X, 0, math.min(0, p.Z - centre.Z))
+				away = if away.Magnitude > 0.1 then away.Unit * V.Burst * u else Vector3.zero
+				local low = from.Position.Y - 1.2 * smooth(sink)
+				local x = math.clamp(p.X + away.X, -free, free)
+				return CFrame.new(x, low + (p.Y - low) * (1 - u * u), p.Z + away.Z)
+					* high.Rotation:Lerp(from.Rotation, u)
 			end
 			local cf = whirl(orbit, from, t, centre, free)
 			if close and cf.Position.Z > centre.Z - 4 then
@@ -840,7 +863,7 @@ function BossSceneFx.New(setup: Setup): Handle
 			local settled = math.min(t, V.From)
 			for _, slab in slabs do
 				local from, seen = slabPose(slab, settled, set.k)
-				if slab.far[1] <= V.Slabs then
+				if slab.orbit then
 					put(slab.part, storm(slab.orbit, from, seen, false))
 				else
 					put(slab.part, if seen and t < P.At then from else nil)
@@ -901,13 +924,18 @@ function BossSceneFx.New(setup: Setup): Handle
 		while Fx.Dust[dustAt] and t >= Fx.Dust[dustAt][2] do
 			local d = Fx.Dust[dustAt] :: any
 			dustAt += 1
-			local at = set.feet + Motion.Spot(d[3], d[2]) * set.k + Vector3.new(0, 0.5, 0)
+			local spot = set.feet + Motion.Spot(d[3], d[2]) * set.k + Vector3.new(0, d[7] or 0.5, 0)
 			-- пыль, что повиснет вместе с псом, живёт дольше на то, сколько время стояло
 			local W = Fx.Leap
 			local hold = if d[2] < W.To and d[2] + 1.5 > W.From then (W.To - W.From) * (1 - W.Slow) else 0
-			local step = CaptureVfx.Event(set.folder, d[1], at, set.color, d[4] * set.k, hold)
-			if step then
-				set.later(step)
+			-- кругом: под самим псом пыли не видно
+			for i = 1, d[5] or 1 do
+				local a = (i - 0.5) / (d[5] or 1) * math.pi * 2
+				local at = spot + Vector3.new(math.cos(a), 0, math.sin(a)) * (d[6] or 0) * set.k
+				local step = CaptureVfx.Event(set.folder, d[1], at, set.color, d[4] * set.k, hold)
+				if step then
+					set.later(step)
+				end
 			end
 		end
 		for _, s in sounds do

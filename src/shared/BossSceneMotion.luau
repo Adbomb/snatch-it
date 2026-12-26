@@ -662,9 +662,10 @@ function Motion.Aim(joints: { [string]: CFrame }, size: number, index: number): 
 	return joints.Torso * (Vector3.new(p[1], p[3], p[2]) * S * size)
 end
 
--- Высота пса над землёй и точка под ним — для тени.
+-- Высота пса над землёй и точка тени: под ним, а в первом прыжке — там, куда он упадёт.
+local LEAD = track(D.Shadow.Lead)
 function Motion.Under(t: number): (Vector3, number)
-	return ground(t), at(UP, t)
+	return ground(t):Lerp(ground(Config.Fx.Hits[1].At), at(LEAD, t)), at(UP, t)
 end
 
 -- ── дорожки для сцены ──────────────────────────────────────────────────────────────────────────────────────────────

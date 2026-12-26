@@ -541,7 +541,11 @@ function ThrowHud.Init(parent: Instance)
 		pillList.Padding = UDim.new(0, px(K.PillGap))
 		banner.Position = UDim2.new(0.5, 0, 0, px(T.Banner.At))
 		cardName.Position = UDim2.new(0.5, 0, 0, px(K.NameAt))
+		income.AnchorPoint = Vector2.new(0.5, 0.5)
 		income.Position = UDim2.new(0.5, px(K.Coin / 2), 0, px(K.IncomeAt))
+		income.AutomaticSize = Enum.AutomaticSize.XY
+		income.Size = UDim2.new()
+		income.TextWrapped = side
 		coin.Size = UDim2.fromOffset(px(K.Coin), px(K.Coin))
 		coin.Position = UDim2.new(0, -px(4), 0.5, 0)
 		badgeCorner.CornerRadius = UDim.new(1, 0)
@@ -555,7 +559,11 @@ function ThrowHud.Init(parent: Instance)
 			local B = T.BossSide
 			header.Position = UDim2.new(B.X, 0, 0, fromTop(B.Header))
 			kicker.Position = UDim2.new(B.X, 0, 0, fromTop(B.Kicker))
-			income.Position = UDim2.new(B.X, 0, 0, fromTop(B.Income))
+			-- длинная строка («Sold for … — a stronger boss is on your roof») переносится: сбоку она ушла бы за край
+			income.AnchorPoint = Vector2.new(0.5, 0)
+			income.Position = UDim2.new(B.X, 0, 0, fromTop(B.Income) - px(K.Income * 0.6))
+			income.AutomaticSize = Enum.AutomaticSize.Y
+			income.Size = UDim2.fromScale(B.X * B.Wide, 0)
 			banner.Position = UDim2.new(0.5, 0, 0, px(B.BannerAt))
 			banner.TextSize = px(B.Banner)
 		end
