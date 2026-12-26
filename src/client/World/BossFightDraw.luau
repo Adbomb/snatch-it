@@ -524,6 +524,7 @@ function BossFightDraw.Line(
 end
 
 -- Кубик key (место в запасе держится, пока его кладут каждый кадр): cf — в осях сцены.
+local SHADOW = 4 -- кубики мельче тени не бросают: каждая тень — ещё вызов отрисовки
 function BossFightDraw.Cube(self: Draw, key: any, cf: CFrame, size: Vector3, color: Color3)
 	local cube = self.slots[key]
 	if not cube then
@@ -540,6 +541,7 @@ function BossFightDraw.Cube(self: Draw, key: any, cf: CFrame, size: Vector3, col
 	if (cube.size - size).Magnitude > 0.03 then
 		cube.size = size
 		part.Size = size
+		part.CastShadow = size.Magnitude > SHADOW
 	end
 	if cube.color ~= color then
 		cube.color = color

@@ -64,9 +64,9 @@ Fx.Pool = {
 		Beam = 6,
 	},
 	CardsLow = {
-		Glow = 18,
-		Streak = 36,
-		Solid = 24,
+		Glow = 14,
+		Streak = 28,
+		Solid = 18,
 		Shock = 8,
 		Spark = 6,
 		Cracks = 6,
@@ -77,7 +77,7 @@ Fx.Pool = {
 		Beam = 4,
 	},
 	Cubes = 150,
-	CubesLow = 60,
+	CubesLow = 50,
 	Gain = 1, -- общий множитель яркости карточек
 }
 
