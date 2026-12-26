@@ -376,7 +376,7 @@ local function makeBolt(folder: Instance, carrier: BasePart, low: boolean): Bolt
 	local L = Fx.Lightning
 	local edge = Color3.fromHex(L.Edge)
 	local list: { Segment } = {}
-	local function strand(color: Color3, a: Attachment, b: Attachment, alpha: number): Beam
+	local function strand(color: Color3, a: Attachment, b: Attachment, alpha: number, lift: number): Beam
 		local beam = Instance.new("Beam")
 		beam.Attachment0, beam.Attachment1 = a, b
 		beam.Color = ColorSequence.new(color)
@@ -385,6 +385,7 @@ local function makeBolt(folder: Instance, carrier: BasePart, low: boolean): Bolt
 		beam.FaceCamera = true
 		beam.Segments = 1
 		beam.Transparency = NumberSequence.new(alpha)
+		beam.ZOffset = lift
 		beam.Enabled = false
 		beam.Parent = folder
 		return beam
@@ -394,8 +395,8 @@ local function makeBolt(folder: Instance, carrier: BasePart, low: boolean): Bolt
 		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 		a.Parent, b.Parent = carrier, carrier
 		table.insert(list, {
-			white = strand(WHITE, a, b, 0),
-			blue = strand(edge, a, b, 0.45),
+			white = strand(WHITE, a, b, 0, 0.6), -- белая — поверх голубого края
+			blue = strand(edge, a, b, 0.45, 0),
 			a = a,
 			b = b,
 			k = if i <= L.Trunk then 1 else 0.5,
@@ -469,36 +470,44 @@ local function makeDrawn(set: Setup): any
 		part.Parent = folder
 		return part
 	end
-	local wall, floor = board("Back"), board("Floor")
-	wall.Size = Vector3.new(420, 260, 1)
-	floor.Size = Vector3.new(420, 0.2, 260)
+	local boards = { back = board("Back"), left = board("Left"), right = board("Right"), floor = board("Floor") }
+	boards.back.Size = Vector3.new(160, 180, 0.4)
+	boards.left.Size = Vector3.new(0.4, 180, 200)
+	boards.right.Size = boards.left.Size
+	boards.floor.Size = Vector3.new(D.Side * 2, 0.2, 200)
 	local carrier = board("Rays")
 	carrier.Transparency = 1
 	carrier.Size = Vector3.new(0.2, 0.2, 0.2)
 	local rays = {}
 	local rng = Random.new(11)
 	local count = pick(D.Rays, set.low)
-	local hub = Instance.new("Attachment")
-	hub.Parent = carrier
 	for i = 1, count do
-		local a = Instance.new("Attachment")
-		a.Parent = carrier
-		local beam = Instance.new("Beam")
-		beam.Attachment0, beam.Attachment1 = hub, a
-		beam.Color = ColorSequence.new(WHITE)
-		beam.LightEmission = 1
-		beam.LightInfluence = 0
-		beam.FaceCamera = true
-		beam.Segments = 1
-		beam.Width0 = 0.05
-		beam.Enabled = false
-		beam.Parent = folder
+		-- луч — до трёх отрезков: задний щит, боковой, пол
+		local beams, ends = {}, {}
+		for n = 1, 4 do
+			local a = Instance.new("Attachment")
+			a.Parent = carrier
+			table.insert(ends, a)
+			if n > 1 then
+				local beam = Instance.new("Beam")
+				beam.Attachment0, beam.Attachment1 = ends[n - 1], a
+				beam.Color = ColorSequence.new(WHITE)
+				beam.Transparency = NumberSequence.new(0)
+				beam.LightEmission = 1
+				beam.LightInfluence = 0
+				beam.FaceCamera = true
+				beam.Segments = 1
+				beam.Enabled = false
+				beam.Parent = folder
+				table.insert(beams, beam)
+			end
+		end
 		table.insert(rays, {
-			beam = beam,
-			tip = a,
+			beams = beams,
+			ends = ends,
 			angle = (i + rng:NextNumber(-0.35, 0.35)) / count * math.pi * 2,
-			width = D.Width * rng:NextNumber(0.45, 1.35),
-			gap = rng:NextNumber(0.06, 0.16), -- начинается не у самого центра
+			width = D.Width * rng:NextNumber(0.45, 1.35) * 32 / count,
+			gap = rng:NextNumber(0.05, 0.14), -- начинается не у самого центра
 		})
 	end
 	-- звезда и голубые ветки у Ловибума
@@ -546,8 +555,7 @@ local function makeDrawn(set: Setup): any
 	end
 	folder.Parent = set.folder
 	return {
-		wall = wall,
-		floor = floor,
+		boards = boards,
 		carrier = carrier,
 		rays = rays,
 		star = star,
@@ -559,14 +567,26 @@ local function makeDrawn(set: Setup): any
 	}
 end
 
+-- Куда из eye приходит взгляд way (вперёд — на 1): ближайший щит — сколько вперёд и какой. planes — {нормаль, место}.
+local function cast(eye: Vector3, way: Vector3, planes: { { any } }): (number, number)
+	local best, which = 400, 0
+	for i, plane in planes do
+		local toward = way:Dot(plane[1])
+		if toward > 1e-4 then
+			local far = (plane[2] - eye):Dot(plane[1]) / toward
+			if far > 0 and far < best then
+				best, which = far, i
+			end
+		end
+	end
+	return best * 0.985, which -- чуть перед щитом
+end
+
 local function stepDrawn(set: Setup, drawn: any, n: number, core: Vector3, camera: CFrame)
 	local D = Fx.Drawn
 	local on = n > 0
 	if drawn.on ~= on then
 		drawn.on = on
-		for _, ray in drawn.rays do
-			ray.beam.Enabled = on
-		end
 		for _, gui in { drawn.starGui, drawn.branchGui } do
 			gui.Enabled = on
 		end
@@ -575,37 +595,86 @@ local function stepDrawn(set: Setup, drawn: any, n: number, core: Vector3, camer
 		end
 		set.outline.OutlineColor = if on then Color3.fromHex(D.Line) else BLACK
 		if not on then
-			drawn.wall.CFrame, drawn.floor.CFrame = HIDDEN, HIDDEN
+			for _, part in drawn.boards do
+				part.CFrame = HIDDEN
+			end
+			for _, ray in drawn.rays do
+				for _, beam in ray.beams do
+					beam.Enabled = false
+				end
+			end
 		end
 	end
 	if not on then
 		return
 	end
 	local k = set.k
-	local look = camera.LookVector
+	local eye, look = camera.Position, camera.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z).Unit
-	local eye = camera.Position
-	local back = Vector3.new(eye.X, set.feet.Y, eye.Z) + flat * D.Back * k
-	drawn.wall.CFrame = CFrame.lookAt(back, back - flat)
-	drawn.floor.CFrame = CFrame.lookAt(
-		Vector3.new(eye.X, set.feet.Y + 0.25, eye.Z) + flat * D.Back * k / 2,
-		back + Vector3.new(0, 0.25, 0)
-	)
-	-- лучи — в плоскости прямо перед задником: и пёс, и игрок — поверх них
+	local ground = set.feet.Y + 0.25
+	local back = Vector3.new(eye.X, ground, eye.Z) + flat * D.Back * k
+	local boards = drawn.boards
+	boards.back.CFrame = CFrame.lookAt(back, back - flat)
+	boards.left.CFrame = CFrame.new(-D.Side - 0.2, ground, eye.Z)
+	boards.right.CFrame = CFrame.new(D.Side + 0.2, ground, eye.Z)
+	boards.floor.CFrame = CFrame.new(0, ground - 0.1, eye.Z)
+	local planes = {
+		{ flat, back },
+		{ -Vector3.xAxis, Vector3.new(-D.Side, 0, 0) },
+		{ Vector3.xAxis, Vector3.new(D.Side, 0, 0) },
+		{ -Vector3.yAxis, Vector3.new(0, ground, 0) },
+	}
+	-- лучи расходятся на экране от Ловибума и лежат на щитах: и пёс, и игрок — поверх них
+	drawn.carrier.CFrame = CFrame.new(eye)
 	local toCore = core - eye
-	local depth = D.Back * k * 0.94
-	local hub = eye + toCore * (depth / math.max(1, toCore:Dot(flat)))
-	drawn.carrier.CFrame = CFrame.lookAt(hub, hub + flat)
-	local right, up = flat:Cross(Vector3.new(0, 1, 0)), Vector3.new(0, 1, 0)
-	local hubAttachment = drawn.rays[1] and drawn.rays[1].beam.Attachment0
-	if hubAttachment then
-		hubAttachment.WorldPosition = hub
-	end
+	local hub = toCore / math.max(0.1, toCore:Dot(look))
+	local right, up = camera.RightVector, camera.UpVector
 	local grow = D.Grow[n]
 	for _, ray in drawn.rays do
 		local dir = right * math.cos(ray.angle) + up * math.sin(ray.angle)
-		ray.tip.WorldPosition = hub + dir * 130 * k
-		ray.beam.Width1 = ray.width * 6 * grow * k
+		local index = 0
+		local function node(s: number, far: number)
+			index += 1
+			ray.ends[index].WorldPosition = eye + (hub + dir * s) * far
+			local width = ray.width * grow * s * far
+			if index > 1 then
+				ray.beams[index - 1].Width1 = width
+				ray.beams[index - 1].Enabled = true
+			end
+			if index <= #ray.beams then
+				ray.beams[index].Width0 = width
+			end
+		end
+		local s = ray.gap
+		local far, which = cast(eye, hub + dir * s, planes)
+		node(s, far)
+		local step = (D.Far - s) / 24
+		for i = 1, 24 do
+			local nxt = s + step
+			local _, there = cast(eye, hub + dir * nxt, planes)
+			if there ~= which and index < #ray.ends - 1 then
+				-- ребро между щитами — делением пополам
+				local a, b = s, nxt
+				for _ = 1, 8 do
+					local m = (a + b) / 2
+					local _, at = cast(eye, hub + dir * m, planes)
+					if at == which then
+						a = m
+					else
+						b = m
+					end
+				end
+				node(a, (cast(eye, hub + dir * a, planes)))
+			end
+			which = there
+			s = nxt
+			if i == 24 then
+				node(s, (cast(eye, hub + dir * s, planes)))
+			end
+		end
+		for i = index, #ray.beams do
+			ray.beams[i].Enabled = false
+		end
 	end
 	drawn.star.CFrame = CFrame.new(core - look * 1.2 * k)
 	drawn.branch.CFrame = CFrame.new(core - look * 1.1 * k)

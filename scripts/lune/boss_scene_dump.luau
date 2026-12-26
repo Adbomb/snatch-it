@@ -13,14 +13,11 @@ local Motion = Env.Require("ReplicatedStorage.Shared.BossSceneMotion")
 local Rig = Env.Require("ReplicatedStorage.Shared.Config.Boss1DogRig")
 local Vector3, CFrame = roblox.Vector3, roblox.CFrame
 
-local fx, slabsAndCubes = nil, {}
+local fx, slabsAndCubes, beams = nil, {}, {}
 if process.args[5] then
 	local folder = roblox.Instance.new("Folder")
 	local floor = roblox.Instance.new("Part")
 	floor.Color = roblox.Color3.fromHex("B0CD1F")
-	roblox.implementProperty("Attachment", "WorldPosition", function()
-		return Vector3.zero
-	end, function() end)
 	roblox.implementMethod("Sound", "Play", function() end)
 	Env.Globals.RaycastParams = {
 		new = function()
@@ -71,6 +68,8 @@ if process.args[5] then
 	for _, d in folder:GetDescendants() do
 		if d.Name == "BossSlab" or d.Name == "BossCube" then
 			table.insert(slabsAndCubes, d)
+		elseif d:IsA("Beam") then
+			table.insert(beams, d)
 		end
 	end
 end
@@ -98,6 +97,7 @@ for i = 0, math.floor((to - from) / step + 1e-6) do
 			color = info.color,
 		})
 	end
+	local strips = {} -- ленты Beam: лучи рисованного удара и молния
 	if fx then
 		fx:Step(t, Vector3.new(0, 4.5, -2.4), CFrame.lookAt(eye, look))
 		for _, d in slabsAndCubes do
@@ -111,7 +111,19 @@ for i = 0, math.floor((to - from) / step + 1e-6) do
 			end
 		end
 	end
+	for _, b in beams do
+		if b.Enabled then
+			table.insert(strips, {
+				a = list(b.Attachment0.WorldPosition),
+				b = list(b.Attachment1.WorldPosition),
+				w = { b.Width0, b.Width1 },
+				color = b.Color.Keypoints[1].Value:ToHex(),
+			})
+		end
+	end
 	table.insert(out, {
+		beams = strips,
+		drawn = fx ~= nil and dog.drawn ~= nil,
 		t = t,
 		eye = list(eye),
 		look = list(look),
