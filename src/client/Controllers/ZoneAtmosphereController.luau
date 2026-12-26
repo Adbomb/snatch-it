@@ -20,6 +20,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local ZoneAtmosphere =
 	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("ZoneAtmosphere"))
@@ -241,7 +242,8 @@ local function depthAllowed(): boolean
 		return UserSettings():GetService("UserGameSettings").SavedQualityLevel
 	end)
 	if not ok or level == Enum.SavedQualitySetting.Automatic then
-		return true
+		-- «Автоматически» на телефоне (сенсорный экран без клавиатуры) — не высокая графика (D138)
+		return not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
 	end
 	return level.Value >= ZoneAtmosphere.DepthMinQuality
 end

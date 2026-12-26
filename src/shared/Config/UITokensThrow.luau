@@ -130,6 +130,8 @@ return {
 		Secret = Color3.fromHex("080414"),
 	},
 	Boss = { top = Color3.fromHex("FF9AB0"), bottom = Color3.fromHex("EE2F57"), stroke = Color3.fromHex("3C000E") },
+	-- Свет сцены босса (D138): вспышки, контур, молнии, края экрана, заливка в конце — янтарные; красный Boss — только буквы
+	BossGlow = Color3.fromHex("FFB23E"),
 	-- Второй акт (босс-сюрприз): надпись по центру перед появлением босса.
 	Banner = { Text = "SOMETHING ELSE…", Size = 44, At = 250 },
 	Card = {

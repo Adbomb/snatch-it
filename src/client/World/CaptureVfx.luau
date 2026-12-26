@@ -10,6 +10,8 @@ local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("CaptureVfx"))
 
@@ -39,18 +41,41 @@ function CaptureVfx.Has(key: string): boolean
 	return type(id) == "string" and id ~= ""
 end
 
--- Низкая графика: уровень 1…Low.Level (автоматический уровень считается высоким). Только в Studio: атрибут
--- workspace.VfxQuality «High» / «Low» подменяет уровень для записей и сравнений (Studio владельца стоит на графике 1,
--- её не меняем — docs/memory/BUGS.md).
+-- Среднее время кадра (Stats.FrameTime), секунд: копится, пока игра идёт, — по нему решается лёгкая версия.
+local frameTime = 0
+local decided: boolean? = nil -- решение на всю сцену (Decide), nil — считать каждый раз
+
+-- Лёгкая ли версия (D138), чистая логика: level — уровень графики игрока (0 — «Автоматически»), touch — сенсорный
+-- экран без клавиатуры, frame — среднее время кадра, с. Уровень 1…Low.Level — лёгкая; «Автоматически» на телефоне —
+-- тоже (раньше считалось высокой графикой); иначе — если кадр в среднем не короче Low.FrameTime.
+function CaptureVfx.IsLow(level: number, touch: boolean, frame: number): boolean
+	if level >= 1 and level <= Config.Low.Level then
+		return true
+	end
+	return (level < 1 and touch) or frame >= Config.Low.FrameTime
+end
+
+-- Низкая графика. Только в Studio: атрибут workspace.VfxQuality «High» / «Low» подменяет решение для записей и сравнений
+-- (Studio владельца стоит на графике 1, её не меняем — docs/memory/BUGS.md).
 function CaptureVfx.Low(): boolean
 	local forced = if RunService:IsStudio() then workspace:GetAttribute("VfxQuality") else nil
 	if forced == "High" or forced == "Low" then
 		return forced == "Low"
 	end
+	if decided ~= nil then
+		return decided
+	end
 	local ok, level = pcall(function()
 		return UserSettings():GetService("UserGameSettings").SavedQualityLevel.Value
 	end)
-	return ok and type(level) == "number" and level >= 1 and level <= Config.Low.Level
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	return CaptureVfx.IsLow(if ok and type(level) == "number" then level else 0, touch, frameTime)
+end
+
+-- Решить один раз на всю сцену (до Clear): посреди сцены версия не меняется.
+function CaptureVfx.Decide()
+	decided = nil
+	decided = CaptureVfx.Low()
 end
 
 -- ── бюджет частиц ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -419,9 +444,13 @@ function CaptureVfx.Focus(distance: number?)
 	(focus :: DepthOfFieldEffect).FocusDistance = distance
 end
 
--- Каждый кадр: гаснут Bloom и «удар».
+-- Каждый кадр: гаснут Bloom и «удар», копится среднее время кадра.
 function CaptureVfx.Update()
 	local now = os.clock()
+	local frame = Stats.FrameTime
+	if frame > 0 and frame < 1 then
+		frameTime = if frameTime > 0 then frameTime + (frame - frameTime) * Config.Low.FrameShare else frame
+	end
 	if bloom then
 		local k = math.clamp((bloomUntil - now) / Config.Post.Bloom.Time, 0, 1)
 		bloom.Intensity = Config.Post.Bloom.Intensity * k
@@ -444,6 +473,7 @@ function CaptureVfx.Clear()
 		end
 	end
 	bloom, punch, focus = nil, nil, nil
+	decided = nil
 	table.clear(live)
 end
 

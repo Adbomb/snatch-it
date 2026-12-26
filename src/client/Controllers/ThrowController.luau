@@ -3124,7 +3124,7 @@ local function wobble(s: any, after: number, stage: any?): number
 		sound("Click")
 		D79.Cues.Mark("Click")
 		if (s.tier == "Rare" or s.name == "Boss") and result then
-			local color = if s.name == "Boss" then UITokens.Throw.Boss.bottom else showColor(result)
+			local color = if s.name == "Boss" then UITokens.Throw.BossGlow else showColor(result)
 			table.insert(
 				fx,
 				CaptureEpic.Confetti(
@@ -3363,7 +3363,7 @@ local function bossSpec(final: boolean): any
 			elseif result.bossPrice then Loc.Text(Loc.Msg("Throw.BossSold", NumberFormat.Short(result.bossPrice)))
 			else "→ to the museum roof",
 		coin = false,
-		rays = T.Boss.bottom,
+		rays = T.BossGlow,
 	}
 end
 
@@ -3371,7 +3371,7 @@ function beginBoss(s: any)
 	playTrack("ShowBoss") -- второй акт — своя дорожка с его начала
 	D79.sight = nil -- поправка кадров первого акта (D80) боссу не нужна: у второго акта свои планы
 	if D79.Grade.Active() then -- D79: второй акт — ступень «Босс» (тон, края, план вспышек, тряска), цвет босса
-		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.Boss.bottom)
+		D79.Grade.Begin(D79.CaptureScene.BossTier, UITokens.Throw.BossGlow)
 	end
 	if D79.Cues.Active() then -- D79: подсказки ступени «Босс» (джингл после «ПОЙМАН!»); джингл первого акта затухает
 		D79.Cues.Begin(D79.CaptureScene.BossTier)
@@ -3434,11 +3434,11 @@ function beginBoss(s: any)
 	}
 	placeMonster(rest + C.Hidden, face, 1)
 	if monster then
-		scene.outline = CaptureFx.Outline(monster, UITokens.Throw.Boss.bottom)
+		scene.outline = CaptureFx.Outline(monster, UITokens.Throw.BossGlow)
 	end
 	-- прибытие (владелец 2026-11-29): трещины расползаются по полу там, куда упадёт босс; вспышки — цветом босса
-	ThrowHud.FlashTone = UITokens.Throw.Boss.bottom
-	scene.floorCracks = CaptureEpic.FloorCracks(effects(), land, UITokens.Throw.Boss.bottom, BossAct.Width * 0.55)
+	ThrowHud.FlashTone = UITokens.Throw.BossGlow
+	scene.floorCracks = CaptureEpic.FloorCracks(effects(), land, UITokens.Throw.BossGlow, BossAct.Width * 0.55)
 end
 
 -- Голова босса: деталь Head (иначе — верх рамки).
@@ -3535,7 +3535,7 @@ function STEPS.Boss(dt: number, s: any)
 	local t = s.t
 	local tm = s.times
 	local rest = s.rest
-	local boss = UITokens.Throw.Boss
+	local boss, bossGlow = UITokens.Throw.Boss, UITokens.Throw.BossGlow
 	local tilt, knock, open, glow = 0, 0, 0, 0
 	local dim, flicker = 1, 0
 	local gesture: CaptureFx.Gesture? = nil
@@ -3594,7 +3594,7 @@ function STEPS.Boss(dt: number, s: any)
 							effects(),
 							s.land + off + Vector3.new(0, 34, 0),
 							s.land + off,
-							boss.bottom,
+							bossGlow,
 							0.35 + 0.1 * i
 						)
 					)
@@ -3755,10 +3755,10 @@ function STEPS.Boss(dt: number, s: any)
 						popIn(s, true)
 						s.cracks:Destroy()
 						s.cracks = nil
-						event("Caught", rest + Vector3.new(0, 1, 0), boss.bottom, 1.4, true)
-						ring(rest + Vector3.new(0, 0.1, 0), boss.bottom, 2, 60, 1.1) -- ударная волна на всю зону
+						event("Caught", rest + Vector3.new(0, 1, 0), bossGlow, 1.4, true)
+						ring(rest + Vector3.new(0, 0.1, 0), bossGlow, 2, 60, 1.1) -- ударная волна на всю зону
 						if not D79.Grade.LessFlashes() then -- «меньше вспышек» — без кадра-удара
-							table.insert(fx, CaptureEpic.ImpactFrame(boss.bottom))
+							table.insert(fx, CaptureEpic.ImpactFrame(bossGlow))
 						end
 						D79.Grade.Flash("Caught", 1, 0.15)
 						ThrowHud.Caught(true)
@@ -3807,7 +3807,7 @@ function STEPS.Boss(dt: number, s: any)
 	if gesture and monster then
 		CaptureFx.Gesture(monster, gesture, true)
 	end
-	D79.Grade.Mood(dim, flicker, boss.bottom)
+	D79.Grade.Mood(dim, flicker, bossGlow)
 	-- Ловибум: открыт, пока тянет; отброшен при срыве; трещины светятся
 	local rig = LovibumRigs.Types[ballKind]
 	local half = (if rig then rig.Size.Y else 1.3) * Show.LovibumScale / 2

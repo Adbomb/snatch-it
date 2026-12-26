@@ -830,6 +830,16 @@ do
 	local _, _, dz3, edge = ThrowRules.Rest(0, 1, ZL, 24, 3, 0)
 	check(edge == 1 and math.abs(dz3) < 1e-9, "у конца зоны глубже 1 не катится")
 	local _, _, dz4, start = ThrowRules.Rest(0, 0, ZL, 24, 3, math.pi)
+	local side = Throw.Scatter.BossSide
+	check(
+		side == 2
+			and near(ThrowRules.BossSide(24, 24), side, 1e-9)
+			and near(ThrowRules.BossSide(-12, 24), -side / 2, 1e-9)
+			and ThrowRules.BossSide(0, 24) == 0
+			and ThrowRules.BossSide(100, 24) == side
+			and ThrowRules.BossSide(NAN, 24) == 0,
+		"выпал босс — место покоя не дальше 2 стадов от оси (D138)"
+	)
 	check(
 		start == 0 and math.abs(dz4) < 1e-9,
 		"у начала зоны назад не катится: откат зону не меняет"

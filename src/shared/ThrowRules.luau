@@ -140,6 +140,15 @@ function ThrowRules.Rest(
 	return restX, dx, dz, rest
 end
 
+-- Выпал босс (D138): место покоя x (стадов от оси) сжимается к оси трассы — не дальше Scatter.BossSide; глубина, откат и
+-- удача — прежние. halfX — край обычного разброса.
+function ThrowRules.BossSide(x: number, halfX: number): number
+	if not number(x) or not number(halfX) or halfX <= 0 then
+		return 0
+	end
+	return math.clamp(x / halfX, -1, 1) * Throw.Scatter.BossSide
+end
+
 -- ---------- шкала точности ----------
 
 -- Положение маркера на шкале 0…1 через elapsed секунд после начала: ходит туда-обратно за period секунд, начиная с

@@ -4591,7 +4591,8 @@ CaptureVfx.Gag = {
 }
 
 -- Низкая графика (уровень 1–3): частиц меньше, без вихря, бликов плиты, размытия и Bloom.
-CaptureVfx.Low = { Level = 3, Particles = 0.4 }
+-- FrameTime — кадр в среднем не короче стольких секунд — тоже лёгкая (D138); FrameShare — доля нового кадра в среднем.
+CaptureVfx.Low = { Level = 3, Particles = 0.4, FrameTime = 0.025, FrameShare = 0.02 }
 
 -- Не больше стольких частиц от событий показа одновременно (бюджет ~300 на экране).
 CaptureVfx.Budget = 260

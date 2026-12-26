@@ -885,6 +885,9 @@ local function resolve(session: Session, position: number)
 	if learning then
 		boss, meter = false, throw.bossMeter[key] or 0
 	end
+	if boss and not forcedX then
+		landing.x = ThrowRules.BossSide(landing.x, spread) -- сцене босса нужна вся ширина трассы (D138)
+	end
 	local chance = ThrowRules.Chance(biome, luck, kind, rarity, stage, learning) -- «1 из N» — шанс редкости особи
 	local income = IncomeService.Of(itemId, rarity, zone)
 	local duplicate = hasSame(player, itemId, income)
@@ -1002,7 +1005,7 @@ local function resolve(session: Session, position: number)
 			shot.wind,
 			zone,
 			depth,
-			x,
+			landing.x,
 			luck,
 			itemId,
 			Rarities.Names[rarity],
