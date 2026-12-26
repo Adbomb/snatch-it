@@ -44,7 +44,14 @@ Fx.Comic = {
 }
 
 -- Слово удара: размер и наклон — точки кадра 960 × 540 и радианы. Не переводится (D139).
-Fx.ComicLook = { Word = "BAM!", WordColor = Color3.fromHex("FFC62E"), WordSize = 152, WordRoll = -0.12 }
+Fx.ComicLook = {
+	Word = "BAM!",
+	WordColor = Color3.fromHex("FFC62E"),
+	WordSize = 152,
+	WordRoll = -0.12,
+	-- вода за стенами каньона (WorldBuilder.BuildWater): |X| её края и высота, с запасом до клетки Terrain
+	Water = Vector2.new(43.5, 0),
+}
 
 -- Запасы: сколько карточек с каждой картинкой и кубиков живёт сразу (полная и лёгкая версия).
 Fx.Pool = {

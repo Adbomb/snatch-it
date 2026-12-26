@@ -29,6 +29,7 @@ local ENTER, LEAVE = 0.36, 0.42
 local FPS = 7 -- рисунок «дышит» семь раз в секунду
 local HALF = 270 -- половина высоты холста
 local EDGE = 1.04 -- щит шире кадра
+local RIM = 2 -- точек: пустой край доски в углу с водой (corners)
 local LETTER = 90
 local HIDDEN = CFrame.new(0, -300, 0)
 local H = Vector3.new(Data.HitPoint[1], Data.HitPoint[2], Data.HitPoint[3])
@@ -244,6 +245,17 @@ function BossFightComic.New(context: any): any
 	self.backPart, self.backGui, self.page, self.backRoot = board(folder, "InkBack")
 	self.midPart, self.midGui, _, self.midRoot = board(folder, "InkMiddle")
 	self.back, self.mid = sheet(self.backRoot), sheet(self.midRoot)
+	-- углы с водой: у левой и у правой стены. Рисунок не доходит до края доски на RIM точек: край самой доски Roblox рисует
+	-- тёмной линией
+	self.corners = {}
+	for side = 1, 2 do
+		local part, gui, page, root = board(folder, "InkCorner" .. side)
+		page.Position = UDim2.fromOffset(RIM, RIM)
+		page.Size = UDim2.new(1, -2 * RIM, 1, -2 * RIM)
+		page.ClipsDescendants = true
+		root.Parent = page
+		self.corners[side] = { part = part, gui = gui, page = page, root = root, sheet = sheet(root) }
+	end
 
 	-- три перекрашенных пса: текстуры в кадре не меняются
 	local pieces = context.state.pieces
@@ -427,16 +439,16 @@ local function stand(self: any, part: BasePart, gui: SurfaceGui, far: number)
 	gui.Enabled = true
 end
 
--- ── фон рисунка ─────────────────────────────────────────────────────────────────────────────────────────────────────
-local function backdrop(self: any, ink: number, L: Vector2, hit: Vector2)
-	local to, t, w = self.back, self.t, self.w
+-- ── фон рисунка: на лист to и цветом листа — на page ────────────────────────────────────────────────────────────────
+local function backdrop(self: any, to: Sheet, page: Frame, ink: number, L: Vector2, hit: Vector2)
+	local t, w = self.t, self.w
 	local b = math.floor(t * FPS)
 	local j = ({ 0, 0.013, -0.011 })[b % 3 + 1]
 	local z = ({ 1, 1.02, 0.985 })[b % 3 + 1]
 	local from = INK[ink]
 	local u, d, l = clamp((t - from) / (INK[ink + 1] - from)), t - from, t - HIT
-	self.page.BackgroundColor3 = PAGE[ink]
-	self.page.BackgroundTransparency = 0
+	page.BackgroundColor3 = PAGE[ink]
+	page.BackgroundTransparency = 0
 	if ink == 1 then
 		-- тьма, вокруг Ловибума рваный ореол
 		four(to, "InkRush", hex("0B1330"), L, 1250 * z, 0.3 + j - 0.05 * d)
@@ -505,6 +517,70 @@ local function backdrop(self: any, ink: number, L: Vector2, hit: Vector2)
 			own[4],
 			if dark then TU else WHITE
 		)
+	end
+end
+
+-- ── углы с водой ────────────────────────────────────────────────────────────────────────────────────────────────────
+-- Вода за стенами каньона ближе щита и лезет поверх рисунка в нижних углах. Щит к бойцам не придвинуть: сразу перед ним хвост
+-- пса. Поэтому перед водой у каждой стены стоит маленькая доска с тем же куском фона; одна на обе стены закрыла бы пса. Где
+-- вода в кадре — по сетке лучей GX × GY.
+local GX, GY = 24, 12
+type Seen = { i0: number, i1: number, j0: number, j1: number, near: number }
+local function dry(self: any)
+	for _, own in self.corners do
+		own.gui.Enabled = false
+		own.part.CFrame = HIDDEN
+	end
+end
+local function corners(self: any, far: any, ink: number, L: Vector2, hit: Vector2)
+	local cam, eye, wall = self.cam, self.feet + self.cam.Position, Fx.ComicLook.Water
+	local high = self.tan * EDGE
+	local seen: { [number]: Seen } = {}
+	for i = 0, GX do
+		for j = 0, GY do
+			local ray =
+				cam:VectorToWorldSpace(Vector3.new((2 * i / GX - 1) * high * self.wide, (1 - 2 * j / GY) * high, -1))
+			local out = math.abs(ray.X)
+			local d = if out > 1e-3 then (wall.X - eye.X * math.sign(ray.X)) / out else math.huge
+			-- за стеной луч: сразу под водой или опустится в неё до щита
+			if d < far.board and eye.Y + ray.Y * d > wall.Y then
+				d = if ray.Y < -1e-3 then (wall.Y - eye.Y) / ray.Y else math.huge
+			end
+			if d < far.board then
+				local side = if ray.X < 0 then 1 else 2
+				local s = seen[side]
+				if s then
+					s.i0, s.i1, s.near = math.min(s.i0, i), math.max(s.i1, i), math.min(s.near, d)
+					s.j0, s.j1 = math.min(s.j0, j), math.max(s.j1, j)
+				else
+					seen[side] = { i0 = i, i1 = i, j0 = j, j1 = j, near = d }
+				end
+			end
+		end
+	end
+	local w, h = math.round(2 * HALF * EDGE * self.wide), math.round(2 * HALF * EDGE)
+	for side, own in self.corners do
+		local s = seen[side]
+		if not s then
+			own.gui.Enabled = false
+			own.part.CFrame = HIDDEN
+			continue
+		end
+		-- кусок холста щита в точках, с запасом в две клетки
+		local x0, x1 = math.round(math.max(s.i0 - 2, 0) * w / GX), math.round(math.min(s.i1 + 2, GX) * w / GX)
+		local y0, y1 = math.round(math.max(s.j0 - 2, 0) * h / GY), math.round(math.min(s.j1 + 2, GY) * h / GY)
+		local deep = math.max(s.near - 1, far.middle + 0.2)
+		local k = 2 * deep * high / h -- стадов в точке
+		own.part.Size = Vector3.new((x1 - x0) * k, (y1 - y0) * k, 0.05)
+		own.part.CFrame = CFrame.new(self.feet)
+			* cam
+			* CFrame.new(((x0 + x1) / 2 - w / 2) * k, (h / 2 - (y0 + y1) / 2) * k, -deep)
+		own.gui.CanvasSize = Vector2.new(x1 - x0, y1 - y0)
+		own.gui.Enabled = true
+		own.root.Size = UDim2.fromOffset(w, h)
+		own.root.Position = UDim2.fromOffset(-x0 - RIM, -y0 - RIM)
+		backdrop(self, own.sheet, own.page, ink, L, hit)
+		done(own.sheet)
 	end
 end
 
@@ -669,7 +745,7 @@ local function placeDog(self: any, frame: any, parts: { BasePart }, own: any?)
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
--- Вода у стен протыкает щит и не прячется: в рисунке она цвета его фона.
+-- Вода у стен протыкает щит и не прячется: в рисунке она цвета его фона, а углы с ней закрывают corners.
 local WATER = { "WaterColor", "WaterTransparency", "WaterReflectance", "WaterWaveSize" }
 local function water(self: any, page: Color3?)
 	local terrain = workspace.Terrain :: any
@@ -716,6 +792,7 @@ local function rest(self: any)
 	water(self, nil)
 	self.backGui.Enabled, self.midGui.Enabled, self.screen.Enabled = false, false, false
 	self.backPart.CFrame, self.midPart.CFrame, self.floor.CFrame = HIDDEN, HIDDEN, HIDDEN
+	dry(self)
 	hideDogs(self)
 	lines(self, 1, false)
 	for _, bar in self.squint do
@@ -795,6 +872,7 @@ function BossFightComic.Step(self: any, frame: any)
 		done(self.front)
 		self.midGui.Enabled = false
 		self.floor.CFrame = HIDDEN
+		dry(self)
 		hideDogs(self)
 		lines(self, 1, false)
 		for _, bar in self.squint do
@@ -833,7 +911,8 @@ function BossFightComic.Step(self: any, frame: any)
 		pic(self.back, "InkBlot", WHITE, L.X, L.Y, z * 1.06 + 14, z * 1.06 + 14, { roll = 0.5 })
 		pic(self.back, "InkBlot", PAGE[1], L.X, L.Y, z, z, { roll = 0.5 })
 	else
-		backdrop(self, ink, L, hit)
+		backdrop(self, self.back, self.page, ink, L, hit)
+		corners(self, far, ink, L, hit)
 	end
 	middle(self, ink, hit)
 	if painted then
