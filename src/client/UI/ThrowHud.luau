@@ -20,6 +20,7 @@ local Loc = require(Shared:WaitForChild("Loc"))
 local NumberFormat = require(Shared:WaitForChild("NumberFormat"))
 local UI = require(Shared:WaitForChild("StudUI"):WaitForChild("StudUI"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
+local FightFx = require(Shared:WaitForChild("Config"):WaitForChild("BossFightFx"))
 local HudIcons = require(script.Parent:WaitForChild("HudIcons"))
 local HudLayout = require(script.Parent:WaitForChild("HudLayout"))
 
@@ -89,6 +90,7 @@ local fadeColor = T.Dip
 local clock = 0
 -- Отложенные появления карточки слоями (D79): { at = clock, fn }; убираются вместе с карточкой.
 local later: { { at: number, fn: () -> () } } = {}
+local bannerMoved = false -- надпись «SOMETHING ELSE…» стоит по-своему (бой D139)
 local side = false -- подписи босса столбцом сбоку (BossSide, D138)
 local details = true -- подписи карточки не спрятаны (CardDetails)
 
@@ -721,7 +723,13 @@ function ThrowHud.SetSpeedImage(image: string)
 	speed.Image = image
 end
 
-function ThrowHud.Speed(alpha: number)
+-- at — куда сходятся (доли экрана), по умолчанию — середина.
+function ThrowHud.Speed(alpha: number, at: Vector2?)
+	local c = at or Vector2.new(0.5, 0.5)
+	speed.AnchorPoint = Vector2.new(0.5, 0.5)
+	speed.Position = UDim2.fromScale(c.X, c.Y)
+	-- картинка закрывает экран и при сдвиге
+	speed.Size = UDim2.fromScale(2 * math.max(c.X, 1 - c.X), 2 * math.max(c.Y, 1 - c.Y))
 	speed.Visible = alpha > 0.01 and speed.Image ~= ""
 	speed.ImageTransparency = 1 - math.clamp(alpha, 0, 1)
 end
@@ -1053,10 +1061,20 @@ function ThrowHud.After(delay: number, fn: () -> ())
 end
 
 -- Надпись по центру экрана («ЧТО-ТО ЕЩЁ…» перед боссом); false — убрать.
-function ThrowHud.Banner(on: boolean, colors: Tone?)
+-- look — своё место, размер и цвет (бой с псом, D139).
+function ThrowHud.Banner(on: boolean, colors: Tone?, look: any?)
 	banner.Visible = on
+	if (look ~= nil) ~= bannerMoved then
+		bannerMoved = look ~= nil
+		relayout()
+	end
 	if on then
 		tone(banner, colors)
+		banner.TextColor3 = if look then look.Color else WHITE
+		if look then
+			banner.Position = UDim2.new(0.5, 0, 0, px(look.At))
+			banner.TextSize = math.max(T.FightMin, px(look.Size))
+		end
 		pop(banner, 1.6, 0.4)
 	end
 end
@@ -1079,12 +1097,108 @@ function ThrowHud.CardDetails(on: boolean)
 	badge.Visible = on and badgeLabel.Text ~= ""
 end
 
--- «ПОЙМАН!» по центру (финал поимки босса); false — убрать.
-function ThrowHud.Caught(on: boolean)
+-- Прозрачность надписи вместе с обводкой.
+local function fadeText(label: TextLabel, alpha: number)
+	label.TextTransparency = 1 - alpha
+	local stroke = label:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Transparency = 1 - alpha
+	end
+end
+
+-- «ПОЙМАН!» по центру (финал поимки босса); false — убрать. look — свой вид только для боя с псом (D139).
+function ThrowHud.Caught(on: boolean, look: any?)
 	caught.Visible = on
-	tone(caught, T.Boss)
+	tone(caught, if look then nil else T.Boss)
+	fadeText(caught, 1)
 	if on then
-		pop(caught, 2.2, 0.4)
+		local L = look or T.Caught
+		caught.Position = UDim2.new(0.5, 0, 0, px(L.At))
+		caught.TextSize = px(L.Size)
+		caught.TextColor3 = if look then L.Color else WHITE
+		pop(caught, if look then L.Pop else 2.2, if look then L.PopTime else 0.4)
+	end
+end
+
+function ThrowHud.CaughtFade(alpha: number)
+	fadeText(caught, alpha)
+end
+
+-- Подписи боя с псом (D139): три строки столбцом. look — UITokens.Throw.TitleFight (имя на рёве) или CardFight
+-- (карточка в конце), lines — готовые тексты по порядку строк; nil — убрать. Проявление ведёт FightFade.
+local fight: { root: Frame, shadow: ImageLabel, labels: { TextLabel }, look: any }? = nil
+function ThrowHud.FightCard(look: any?, lines: { string }?)
+	if not look then
+		if fight then
+			fight.root:Destroy()
+			fight = nil
+		end
+		return
+	end
+	ThrowHud.FightCard(nil)
+	local root = new("Frame", {
+		Name = "Fight",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 9,
+	}, gui)
+	local shadow = new("ImageLabel", {
+		Name = "Shadow",
+		BackgroundTransparency = 1,
+		Image = FightFx.Textures.Glow,
+		ImageTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Visible = look.Shadow ~= nil,
+		ZIndex = 9,
+	}, root)
+	local own = { root = root, shadow = shadow, labels = {}, look = look }
+	for i in look.Lines do
+		local label = new("TextLabel", {
+			Name = "Line" .. i,
+			BackgroundTransparency = 1,
+			FontFace = FONT,
+			AutoLocalize = false, -- тексты уже переведены
+			Text = lines and lines[i] or "",
+			AutomaticSize = Enum.AutomaticSize.XY,
+			ZIndex = 10,
+		}, root)
+		new("UIStroke", { Color = BLACK, LineJoinMode = Enum.LineJoinMode.Round }, label)
+		own.labels[i] = label
+	end
+	fight = own
+	ThrowHud.FightFade(0, 1)
+end
+
+-- alpha — видимость всех строк, grow — во сколько раз крупнее имя (влетает).
+function ThrowHud.FightFade(alpha: number, grow: number)
+	local own = fight
+	if not own then
+		return
+	end
+	local L = own.look
+	local edge = if L.Right then 1 else 0
+	local first = L.Lines[1]
+	-- верхние строки — ниже кнопок Roblox
+	local bar = math.max(UITokens.Hud.TopBar, GuiService.TopbarInset.Max.Y) + px(4)
+	local shift = if L.Right then 0 else math.max(0, bar - px(first.At - first.Size / 2))
+	for i, label in own.labels do
+		local spec = L.Lines[i]
+		local size = math.max(T.FightMin, px(spec.Size)) * (if i == L.Name then grow else 1)
+		label.AnchorPoint = Vector2.new(edge, 0.5)
+		label.Position = UDim2.new(edge, if L.Right then -px(L.X) else px(L.X), 0, px(spec.At) + shift)
+		label.TextSize = size
+		label.TextColor3 = spec.Color
+		local stroke = label:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Thickness = math.max(1, size * 0.085)
+		end
+		fadeText(label, alpha)
+	end
+	if L.Shadow then
+		own.shadow.Position = UDim2.new(edge, -px(L.Shadow.X), 0, px(L.Shadow.At))
+		own.shadow.Size = UDim2.fromOffset(px(L.Shadow.Size.X), px(L.Shadow.Size.Y))
+		own.shadow.ImageColor3 = L.Shadow.Color
+		own.shadow.ImageTransparency = 1 - L.Shadow.Alpha * alpha
 	end
 end
 

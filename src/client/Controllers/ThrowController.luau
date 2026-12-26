@@ -3412,23 +3412,19 @@ function D79.beginFight(s: any): boolean
 		end,
 		title = function(final)
 			local spec = bossSpec(final)
-			spec.name = "" -- имя босса — в заголовке столбца
-			spec.headerSize = UITokens.Throw.BossSide.HeaderSize
-			ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", not final)
-			ThrowHud.Card(spec)
-			ThrowHud.CardDetails(final)
-		end,
-		clearTitle = function()
-			ThrowHud.Card(nil)
-			ThrowHud.SetReveal(1, "", false)
+			local kicker = Loc.Tr(spec.kicker)
+			local chance = ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage))
+			local oneOf = Loc.Text(Loc.Msg("Throw.OneOf", chance))
+			if final then
+				local income = if result.bossPrice then spec.income else Loc.Tr(spec.income)
+				ThrowHud.FightCard(UITokens.Throw.CardFight, { spec.header, kicker .. " · " .. oneOf, income })
+			else
+				ThrowHud.FightCard(UITokens.Throw.TitleFight, { kicker, spec.header, oneOf })
+			end
 		end,
 		music = function()
 			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
 		end,
-		later = function(step)
-			table.insert(fx, step)
-		end,
-		group = showGroup("Показ"),
 		grade = D79.Grade,
 		hud = ThrowHud,
 	})

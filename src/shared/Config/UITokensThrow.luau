@@ -170,6 +170,30 @@ return {
 		BadgeSold = Color3.fromHex("F59E3A"),
 		BadgeText = Color3.fromHex("3A2A00"),
 	},
+	-- Надписи боя с псом (D139): точки кадра 960 × 540 (X — от левого или правого края), мельче FightMin px не бывают.
+	FightMin = 14,
+	BannerFight = { Size = 24, At = 486, Color = Color3.fromHex("FF8F9D") },
+	CaughtFight = { Size = 72, At = 482, Color = Color3.fromHex("FFD23E"), Pop = 1.8, PopTime = 0.35 },
+	TitleFight = { -- имя на рёве, слева вверху
+		X = 33,
+		Name = 2, -- какая строка — имя (влетает)
+		Lines = {
+			{ At = 69, Size = 15, Color = Color3.fromHex("FFD36A") },
+			{ At = 99, Size = 34, Color = Color3.fromHex("FF8A5C") },
+			{ At = 136, Size = 22, Color = Color3.fromHex("FFD23E") },
+		},
+	},
+	CardFight = { -- карточка в конце, справа внизу
+		X = 30,
+		Right = true,
+		Name = 1,
+		Lines = {
+			{ At = 404, Size = 40, Color = Color3.fromHex("FF8A5C") },
+			{ At = 438, Size = 20, Color = Color3.fromHex("FFD23E") },
+			{ At = 468, Size = 18, Color = Color3.fromHex("FFFFFF") },
+		},
+		Shadow = { X = 140, At = 430, Size = Vector2.new(660, 190), Color = Color3.fromRGB(24, 14, 40), Alpha = 0.5 },
+	},
 	Caught = { Text = "CAUGHT!", Size = 64, At = 250, Color = Color3.fromHex("FFE15A") },
 	-- Панель у пушки (D121, UI/ThrowPanel): сила в метрах и рекорд, под ними — три кнопки вида Ловибума, выбранная —
 	-- зелёная, вида нет в запасе — серая. На касании кнопка не меньше Touch px экрана и стоит над силой, монетами и

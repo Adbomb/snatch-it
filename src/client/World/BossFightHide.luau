@@ -15,12 +15,15 @@ local BossFightHide = {}
 local RADIUS = 160 -- монстров ближе не видно
 local PLANTS = { 18.23, 19.08 } -- план у самых кустов
 local PLANT_NEAR, PLANT_LIST = 4, 60
+local WALLS = 115 -- в комиксе стены и растения ближе не видны: они протыкают щит с рисунком
 local EVERY = 0.5 -- с: прилетели новые — спрятать и их
 
 local shown: { [Instance]: { [string]: any } }? = nil -- спрятанное: свойства как были
 local links: { RBXScriptConnection } = {}
 local plants: { BasePart } = {}
 local plantsOff: { [BasePart]: number } = {}
+local walls: { BasePart } = {}
+local wallsOff: { [BasePart]: number } = {}
 local nextAt = 0
 
 local function keep(d: Instance, key: string, value: any)
@@ -83,6 +86,15 @@ local function watchPlayer(player: Player)
 	table.insert(links, player.CharacterAdded:Connect(watch))
 end
 
+local function boxDistance(part: BasePart, point: Vector3): number
+	local p, half = part.CFrame:PointToObjectSpace(point), part.Size / 2
+	return Vector3.new(
+		math.max(0, math.abs(p.X) - half.X),
+		math.max(0, math.abs(p.Y) - half.Y),
+		math.max(0, math.abs(p.Z) - half.Z)
+	).Magnitude
+end
+
 -- Начало боя в точке at (её ставит World/BossFight, это не место персонажа).
 function BossFightHide.Begin(at: Vector3)
 	BossFightHide.Clear()
@@ -99,13 +111,22 @@ function BossFightHide.Begin(at: Vector3)
 	local world = workspace:FindFirstChild("World")
 	local plots = world and world:FindFirstChild("Plots")
 	for _, d in if plots then plots:GetDescendants() else {} do
-		if d:IsA("Highlight") or d:IsA("BillboardGui") then
+		if
+			d:IsA("Highlight")
+			or d:IsA("BillboardGui")
+			or (d:IsA("SurfaceGui") and d:FindFirstChildWhichIsA("TextLabel", true))
+		then
 			hide(d)
 		end
 	end
 	-- кусты рядом: выбрать сейчас, прятать — на своей склейке
 	local map = world and world:FindFirstChild("Map")
 	local zones = map and map:FindFirstChild("Zones")
+	for _, d in if zones then zones:GetDescendants() else {} do
+		if d:IsA("BasePart") and d.Transparency < 1 and boxDistance(d, at) < WALLS and d.Position.Y > at.Y then
+			table.insert(walls, d)
+		end
+	end
 	for _, zone in if zones then zones:GetChildren() else {} do
 		for _, name in { "PlantMeshes", "Plants" } do
 			local group = zone:FindFirstChild(name)
@@ -118,17 +139,15 @@ function BossFightHide.Begin(at: Vector3)
 	end
 end
 
-local function boxDistance(part: BasePart, point: Vector3): number
-	local p, half = part.CFrame:PointToObjectSpace(point), part.Size / 2
-	return Vector3.new(
-		math.max(0, math.abs(p.X) - half.X),
-		math.max(0, math.abs(p.Y) - half.Y),
-		math.max(0, math.abs(p.Z) - half.Z)
-	).Magnitude
+local function restore(list: { [BasePart]: number })
+	for part, was in list do
+		part.LocalTransparencyModifier = was
+	end
+	table.clear(list)
 end
 
--- Каждый кадр боя: eye — глаз камеры в мире, t — время боя.
-function BossFightHide.Step(eye: Vector3, t: number, now: number)
+-- Каждый кадр боя: eye — глаз камеры в мире, t — время боя, flat — стены закрыли бы рисунок комикса.
+function BossFightHide.Step(eye: Vector3, t: number, now: number, flat: boolean)
 	if not shown then
 		return
 	end
@@ -141,6 +160,14 @@ function BossFightHide.Step(eye: Vector3, t: number, now: number)
 		end
 		sweep(workspace:FindFirstChild("ThrowFlights"))
 	end
+	if flat and not next(wallsOff) then
+		for _, part in walls do
+			wallsOff[part] = part.LocalTransparencyModifier
+			part.LocalTransparencyModifier = 1
+		end
+	elseif not flat and next(wallsOff) then
+		restore(wallsOff)
+	end
 	if t >= PLANTS[1] and t < PLANTS[2] then
 		for _, part in plants do
 			if not plantsOff[part] and boxDistance(part, eye) < PLANT_NEAR then
@@ -149,10 +176,7 @@ function BossFightHide.Step(eye: Vector3, t: number, now: number)
 			end
 		end
 	elseif next(plantsOff) then
-		for part, was in plantsOff do
-			part.LocalTransparencyModifier = was
-		end
-		table.clear(plantsOff)
+		restore(plantsOff)
 	end
 end
 
@@ -161,11 +185,10 @@ function BossFightHide.Clear()
 		link:Disconnect()
 	end
 	table.clear(links)
-	for part, was in plantsOff do
-		part.LocalTransparencyModifier = was
-	end
-	table.clear(plantsOff)
+	restore(plantsOff)
+	restore(wallsOff)
 	table.clear(plants)
+	table.clear(walls)
 	local list = shown
 	shown = nil
 	if not list then

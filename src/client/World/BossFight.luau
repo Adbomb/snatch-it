@@ -14,12 +14,14 @@ local Client = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local World = Client:WaitForChild("World")
 local BossAnim = require(Shared:WaitForChild("BossAnim"))
+local BossFightComic = require(World:WaitForChild("BossFightComic"))
 local BossFightDraw = require(World:WaitForChild("BossFightDraw"))
 local BossFightHero = require(World:WaitForChild("BossFightHero"))
 local BossFightHide = require(World:WaitForChild("BossFightHide"))
 local BossFightHits = require(World:WaitForChild("BossFightHits"))
 local BossFightPower = require(World:WaitForChild("BossFightPower"))
 local BossFightStorm = require(World:WaitForChild("BossFightStorm"))
+local BossFightText = require(World:WaitForChild("BossFightText"))
 local BossScene = require(World:WaitForChild("BossScene"))
 local CaptureVfx = require(World:WaitForChild("CaptureVfx"))
 local Clip = require(Shared:WaitForChild("BossFightClip"))
@@ -50,10 +52,7 @@ export type Api = {
 	sound: (key: string) -> (),
 	track: () -> Sound?, -- дорожка боя (nil — своей нет)
 	title: (final: boolean) -> (),
-	clearTitle: () -> (),
 	music: () -> (),
-	later: (step: (number) -> boolean) -> (),
-	group: SoundGroup,
 	grade: any, -- World/CaptureGrade
 	hud: any, -- UI/ThrowHud
 }
@@ -75,6 +74,9 @@ export type Frame = {
 	cam: CFrame,
 	fov: number,
 	now: number, -- настоящее время, с
+	ink: number, -- номер рисунка комикса, 0 — не комикс
+	flat: boolean, -- бойцы перекрашены, свет ровный
+	plain: boolean, -- комикса в этом бою нет («меньше вспышек»)
 }
 
 type Part = { Step: (self: any, frame: Frame) -> (), Destroy: (self: any) -> () }
@@ -93,6 +95,7 @@ type State = {
 	dogShown: boolean,
 	now: number,
 	size: number,
+	plain: boolean?, -- комикс решено не показывать («меньше вспышек»)
 }
 
 local state: State? = nil
@@ -123,6 +126,8 @@ local PARTS: { { name: string, new: (any) -> Part } } = {
 	{ name = "Storm", new = BossFightStorm.New },
 	{ name = "Hits", new = BossFightHits.New },
 	{ name = "Power", new = BossFightPower.New },
+	{ name = "Comic", new = BossFightComic.New },
+	{ name = "Text", new = BossFightText.New },
 }
 
 function BossFight.Preload()
@@ -347,8 +352,21 @@ function BossFight.Step(s: any, dt: number): boolean
 	local ball = pose.ball + hand
 	st.api.ball(CFrame.new(st.feet) * ball, pose.open, pose.ballScale)
 	local cam, fov = placeCamera(st, t, pose)
-	BossFightHide.Step(st.feet + cam.Position, t, os.clock())
 	st.draw:Start(cam, if dt > 0 then world.speed or 1 else 0, fov)
+	-- комикс: решение одно на весь отрезок; «меньше вспышек» — его нет, остаётся ночная сцена
+	local ink = 0
+	if t >= MARKS.ink[1] and t < MARKS.ink[5] then
+		if st.plain == nil then
+			st.plain = not st.api.grade.Allow(true)
+		end
+		if not st.plain then
+			ink = if t < MARKS.ink[2] then 1 elseif t < MARKS.ink[4] then 2 else 3
+		end
+	end
+	local flat = ink > 0 and t >= MARKS.ink[1] + 0.18
+	-- на выходе стены ждут, пока дыра в рисунке дорастёт до них
+	local alone = flat or (st.plain == false and t >= MARKS.ink[5] and t < MARKS.ink[5] + 0.2)
+	BossFightHide.Step(st.feet + cam.Position, t, os.clock(), alone)
 	local frame: Frame = {
 		t = t,
 		dt = dt,
@@ -363,6 +381,9 @@ function BossFight.Step(s: any, dt: number): boolean
 		cam = cam,
 		fov = fov,
 		now = os.clock(),
+		ink = ink,
+		flat = flat,
+		plain = st.plain == true,
 	}
 	local i = 1
 	while i <= #st.parts do
@@ -370,6 +391,7 @@ function BossFight.Step(s: any, dt: number): boolean
 		local ok, why = pcall(own.part.Step, own.part, frame)
 		if not ok then
 			warn(("[BossFight] %s снят: %s"):format(own.name, tostring(why)))
+			st.plain = st.plain or own.name == "Comic" -- без щита ровный свет комикса ни к чему
 			table.remove(st.parts, i)
 			pcall(own.part.Destroy, own.part)
 		else

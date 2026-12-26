@@ -118,7 +118,7 @@ function BossFightDraw.Preload()
 			table.insert(list, id)
 		end
 	end
-	for _, comic in Fx.Comic do
+	for _, comic in Fx.Comic :: { any } do
 		for _, id in comic :: any do
 			if id ~= "" then
 				table.insert(list, id)

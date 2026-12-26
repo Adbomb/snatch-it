@@ -1008,7 +1008,7 @@ local function rocks(self: any)
 					own.key,
 					CFrame.new(p) * CFrame.Angles((y + sway) * own.t1, own.t2 + (y + sway) * 0.2, own.t2),
 					Vector3.one * size,
-					if self.ink then hex("05070C") else self.tones[own.tone]
+					if self.ink then self.inkRock else self.tones[own.tone]
 				)
 			end
 		end
@@ -1037,7 +1037,8 @@ function BossFightPower.Step(self: any, frame: any)
 	self.mz = (frame.ball * CFrame.new(0, 1.5 * frame.pose.ballScale, 0)).Position
 	self.dog = frame.dog.Torso.Position - UP * self.stand
 	self.pl = frame.pose.hips.Position - UP * self.hipsUp
-	self.ink = t >= INK[1] and t < INK[5]
+	self.ink = frame.ink > 0
+	self.inkRock = if frame.ink == 2 then hex("0A0F2A") else hex("3A4066")
 	self.air = ramp(t, 26.9, 27.2)
 	self.hush = ramp(t, 29.4, 29.62)
 	self.fly = ramp(t, 26.9, 27.18) * (1 - ramp(t, 27.8, 28.15))

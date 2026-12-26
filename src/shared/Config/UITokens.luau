@@ -67,6 +67,7 @@ UITokens.Button = {
 -- Шрифты. Body — один токен на весь текст: если кириллица в Nunito не отрисуется,
 -- меняем BodyFamily на "rbxasset://fonts/families/BuilderSans.json" (Bold).
 UITokens.Fonts = {
+	Comic = Font.fromEnum(Enum.Font.Bangers), -- слово-звук в комиксе боя (D139), только латиница, не переводится
 	Logo = Font.fromEnum(Enum.Font.LuckiestGuy), -- только латиница: логотип SNATCH IT!, не переводится
 	-- D105: переводимый текст и имена игроков — Montserrat (Stud-UI; у LuckiestGuy и FredokaOne кириллицы нет)
 	Translated = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy),

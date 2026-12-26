@@ -22,7 +22,6 @@ BossFightStorm.__index = BossFightStorm
 local hex = Draw.Hex
 local SUN, CAUGHT = Clip.Marks.sun, Clip.Marks.caught
 local RAGE = 21.75
-local INK = Clip.Marks.ink
 local UP = Vector3.new(0, 1, 0)
 local SCALE = Data.DogScale
 -- солнце финала: впереди и на 4° левее, 23° над землёй
@@ -391,7 +390,14 @@ local function stepTiles(self: any, t: number, hero: Vector3)
 	self.settled = if late then t < SUN else t > 3.5
 end
 
-local function stepLook(self: any, t: number, world: any)
+local function stepLook(self: any, t: number, world: any, flat: boolean)
+	if flat then -- комикс: ровный белый свет, без тумана и свечения
+		ZoneAtmosphere.Storm(1, 0, 1, Fx.Flat)
+		self.api.grade.Mood(0)
+		self.api.grade.Edges(Color3.fromRGB(2, 12, 22), 0)
+		self.flash = 0
+		return
+	end
 	local storm, flash = world.storm or 0, world.flash or 0
 	local late = t > Fx.Sun.Turn
 	-- множители солнца и неба: вспышки и приглушение в ярости уже в дорожках
@@ -485,7 +491,7 @@ end
 local function stepVortex(self: any, t: number, frame: any)
 	local v = Clip.Fx("Vortex", t)
 	local gui = self.gui
-	if not v or (t >= INK[1] and t < INK[5]) then
+	if not v or frame.flat then
 		gui.Enabled = false
 		return
 	end
@@ -537,8 +543,14 @@ local function stepRain(self: any, t: number, frame: any)
 	local cam = frame.cam
 	local origin = CFrame.new(self.feet)
 	local wet = ramp(t, 1, 3) * (1 - ramp(t, SUN, SUN + 0.5))
-	if t >= INK[1] and t < INK[5] then
+	if frame.ink > 0 then
 		wet = 0
+	end
+	if frame.flat ~= self.flatWas then -- капли, что уже в воздухе, рисунок не режут
+		self.flatWas = frame.flat
+		for _, rain in if frame.flat then self.rains else {} do
+			rain.emitter:Clear()
+		end
 	end
 	local along = Fx.Rain.Speed.Unit
 	local side = along:Cross(Vector3.new(0, 0, 1)).Unit
@@ -572,7 +584,7 @@ local function cards(self: any, t: number, frame: any)
 	local storm = frame.world.storm or 0
 	local w = frame.clock
 	local flash = self.flash
-	local ink = t >= INK[1] and t < INK[5]
+	local ink = frame.ink > 0
 	local head = frame.dog.Head
 	if ink then
 		return
@@ -744,7 +756,7 @@ end
 
 local function stepLines(self: any, t: number, frame: any)
 	local storm = frame.world.storm or 0
-	local ink = t >= INK[1] and t < INK[5]
+	local ink = frame.flat
 	local power = Clip.Fx("Power", t)
 	local own = self.dogLine
 	-- пёс: до T 4,82 — чёрный силуэт
@@ -794,10 +806,16 @@ end
 function BossFightStorm.Step(self: any, frame: any)
 	local t = frame.t
 	stepFlashes(self, frame)
-	stepLook(self, t, frame.world)
+	stepLook(self, t, frame.world, frame.flat)
 	stepTiles(self, t, frame.pose.hips.Position)
 	stepVortex(self, t, frame)
-	stepLights(self, t, frame.world, frame.cam, frame.pose.hips.Position + UP * 1.6)
+	if frame.flat then
+		for _, own in self.lights do
+			own.light.Enabled = false
+		end
+	else
+		stepLights(self, t, frame.world, frame.cam, frame.pose.hips.Position + UP * 1.6)
+	end
 	stepRain(self, t, frame)
 	cards(self, t, frame)
 	stepLines(self, t, frame)

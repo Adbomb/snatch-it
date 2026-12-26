@@ -45,6 +45,9 @@ Fx.Comic = {
 	{ Body = LOCAL .. "Boss1_DogBody_3_otdacha.png", Head = LOCAL .. "Boss1_DogHead_3_otdacha.png" },
 }
 
+-- Слово удара: размер и наклон — точки кадра 960 × 540 и радианы. Не переводится (D139).
+Fx.ComicLook = { Word = "BAM!", WordColor = Color3.fromHex("FFC62E"), WordSize = 152, WordRoll = -0.12 }
+
 -- Запасы: сколько карточек с каждой картинкой и кубиков живёт сразу (полная и лёгкая версия).
 Fx.Pool = {
 	Cards = {
@@ -119,6 +122,24 @@ Fx.FightWin = {
 	} :: { [string]: any },
 	Clouds = { Cover = 0.45, Density = 0.5, Color = hex("FFECCC") } :: { [string]: any },
 	ColorCorrection = { Brightness = 0.02, Contrast = 0.1, Saturation = 0.15 } :: { [string]: any },
+}
+-- Комикс: бойцы ровным светом, как нарисованы (поля те же).
+Fx.Flat = {
+	Lighting = {
+		Ambient = hex("FFFFFF"),
+		OutdoorAmbient = hex("FFFFFF"),
+		Brightness = 0,
+		ExposureCompensation = 0,
+		EnvironmentDiffuseScale = 0,
+		EnvironmentSpecularScale = 0,
+		ColorShift_Top = hex("000000"),
+	} :: { [string]: any },
+	Atmosphere = { Density = 0, Haze = 0, Glare = 0 } :: { [string]: any },
+	Clouds = { Cover = 1, Density = 0.9, Color = hex("1D5A6E") } :: { [string]: any },
+	ColorCorrection = { Brightness = 0, Contrast = 0, Saturation = 0, TintColor = hex("FFFFFF") } :: { [string]: any },
+	BloomLook = { Intensity = 0, Size = 24, Threshold = 4 } :: { [string]: any },
+	Bloom = 1,
+	Sky = "Night",
 }
 -- Небо: тёмное без картинок — пока гроза сильнее Night, в финале — дневное небо места.
 Fx.SkyNight = 0.7

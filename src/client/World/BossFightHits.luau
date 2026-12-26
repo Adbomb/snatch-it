@@ -406,9 +406,14 @@ function BossFightHits.New(context: any): any
 		SpreadAngle = Vector2.new(17, 17),
 		Speed = NumberRange.new(45, 75),
 		Lifetime = NumberRange.new(0.35, 0.55),
-		Size = NumberSequence.new(2.6),
+		Size = NumberSequence.new(1.8),
 		Color = ColorSequence.new(ICE),
-		Transparency = NumberSequence.new(0.3, 0.9),
+		-- у самой пасти штрихи сливаются в белое пятно: проявляются в полёте
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 0.62),
+			NumberSequenceKeypoint.new(1, 0.95),
+		}),
 		Rate = 0,
 		Enabled = true,
 	})
@@ -1608,7 +1613,7 @@ function BossFightHits.Step(self: any, frame: any)
 	-- время переставили (стоп-кадр Studio) — залпы пропущенного не догонять
 	local jumped = t - frame.was > 0.5
 	for _, event in if jumped then {} else self.events do
-		if event.t > frame.was and event.t <= t and not (t >= INK[1] and t < INK[5]) then
+		if event.t > frame.was and event.t <= t and frame.ink == 0 then
 			event.call(self)
 		end
 	end
@@ -1627,7 +1632,7 @@ function BossFightHits.Step(self: any, frame: any)
 	if skid > 0 then
 		self.skid.Parent.CFrame = CFrame.new(self.hero.X, 0.6, self.hero.Z)
 	end
-	if t >= INK[1] and t < INK[5] then
+	if frame.ink > 0 then
 		return -- комикс
 	end
 	plates(self)
