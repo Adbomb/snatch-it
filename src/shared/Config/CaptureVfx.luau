@@ -82,6 +82,17 @@ CaptureVfx.Events = {
 			{ layer = "Dust", count = 6, size = 2.4, speed = 7, life = 0.9 },
 		},
 	},
+	-- «Гроза босса» (D138): плотная пыль (hold) — обычная в тёмной грозе гаснет раньше, чем её увидят
+	Slam = { -- удар о трассу: зовут кругом из нескольких мест; на низкой графике нет
+		layers = {
+			{ layer = "Dust", count = 3, size = 3, speed = 9, life = 1.1, hold = 0.35 },
+		},
+	},
+	Paw = { -- толчок лап в галопе
+		layers = {
+			{ layer = "Dust", count = 2, size = 1.5, speed = 5, life = 0.8, hold = 0.3 },
+		},
+	},
 	Break = { -- босс вырвался, луч лопнул
 		layers = {
 			{ layer = "Glow", count = 1, size = 6, speed = 0, life = 0.3 },

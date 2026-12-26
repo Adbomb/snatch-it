@@ -224,7 +224,16 @@ function CaptureVfx.Event(
 	anchor.Parent = parent
 	local longest = 0
 	for _, layer in spec.layers do
-		if not (low and layer.layer == "Dust" and kind ~= "Dust" and kind ~= "Land" and kind ~= "Thud") then
+		if
+			not (
+				low
+				and layer.layer == "Dust"
+				and kind ~= "Dust"
+				and kind ~= "Land"
+				and kind ~= "Thud"
+				and kind ~= "Paw"
+			)
+		then
 			local count = math.ceil(layer.count * (if low then Config.Low.Particles else 1))
 			count = budget(count, layer.life)
 			local e = if count > 0 then layerEmitter(anchor, layer, color, k) else nil
