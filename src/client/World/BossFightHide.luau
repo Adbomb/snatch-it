@@ -95,8 +95,15 @@ function BossFightHide.Begin(at: Vector3)
 	end
 	table.insert(links, Players.PlayerAdded:Connect(watchPlayer))
 	watch(workspace:FindFirstChild("ThrowFlights"))
-	-- кусты рядом: выбрать сейчас, прятать — на своей склейке
+	-- обводки статуй и надписи музеев видны сквозь грозу
 	local world = workspace:FindFirstChild("World")
+	local plots = world and world:FindFirstChild("Plots")
+	for _, d in if plots then plots:GetDescendants() else {} do
+		if d:IsA("Highlight") or d:IsA("BillboardGui") then
+			hide(d)
+		end
+	end
+	-- кусты рядом: выбрать сейчас, прятать — на своей склейке
 	local map = world and world:FindFirstChild("Map")
 	local zones = map and map:FindFirstChild("Zones")
 	for _, zone in if zones then zones:GetChildren() else {} do

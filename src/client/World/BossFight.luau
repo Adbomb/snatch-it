@@ -17,6 +17,7 @@ local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossFightDraw = require(World:WaitForChild("BossFightDraw"))
 local BossFightHero = require(World:WaitForChild("BossFightHero"))
 local BossFightHide = require(World:WaitForChild("BossFightHide"))
+local BossFightStorm = require(World:WaitForChild("BossFightStorm"))
 local BossScene = require(World:WaitForChild("BossScene"))
 local CaptureVfx = require(World:WaitForChild("CaptureVfx"))
 local Clip = require(Shared:WaitForChild("BossFightClip"))
@@ -95,7 +96,9 @@ type State = {
 local state: State? = nil
 
 -- Модули эффектов: имя → New(контекст).
-local PARTS: { { name: string, new: (any) -> Part } } = {}
+local PARTS: { { name: string, new: (any) -> Part } } = {
+	{ name = "Storm", new = BossFightStorm.New },
+}
 
 function BossFight.Preload()
 	Clip.Prepare()
@@ -349,13 +352,16 @@ function BossFight.Step(s: any, dt: number): boolean
 		fov = fov,
 		now = os.clock(),
 	}
-	for i = #st.parts, 1, -1 do
+	local i = 1
+	while i <= #st.parts do
 		local own = st.parts[i]
 		local ok, why = pcall(own.part.Step, own.part, frame)
 		if not ok then
 			warn(("[BossFight] %s снят: %s"):format(own.name, tostring(why)))
 			table.remove(st.parts, i)
 			pcall(own.part.Destroy, own.part)
+		else
+			i += 1
 		end
 	end
 	st.draw:Finish()

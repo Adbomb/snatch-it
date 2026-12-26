@@ -114,10 +114,45 @@ end
 local goals: { [Instance]: { [string]: any } } = {}
 local cloudsOn: boolean? = nil
 local storm, stormFlash, stormAir = 0, 0, 1
-local stormLook: any = nil -- вид грозы: поля ZoneAtmosphere.Storm и Bloom — множитель свечения (nil — ZoneAtmosphere.Storm)
+-- вид грозы: поля ZoneAtmosphere.Storm, Bloom — множитель свечения, ColorCorrection и Sky — «Night» (тёмное небо без
+-- картинок) или «Day» (небо места); nil — ZoneAtmosphere.Storm
+local stormLook: any = nil
+local stormSky: Sky? = nil -- тёмное небо боя
+local skyShown: string? = nil -- какое небо стоит вместо неба зоны
 
 local function stormy(target: Instance): boolean
-	return target == Lighting or target == atmosphere or target == clouds or target == bloom
+	return target == Lighting
+		or target == atmosphere
+		or target == clouds
+		or target == bloom
+		or (target == correction and stormLook ~= nil and stormLook.ColorCorrection ~= nil)
+end
+
+-- Небо вместо неба зоны: «Night», «Day» или nil — вернуть.
+local function swapSky(name: string?)
+	if skyShown == name then
+		return
+	end
+	skyShown = name
+	if name == "Night" and not stormSky then
+		local sky = Instance.new("Sky")
+		sky.Name = "StormSky"
+		for _, face in SKY_FACES do
+			(sky :: any)[face] = ""
+		end
+		sky.StarCount = 0
+		sky.CelestialBodiesShown = false
+		stormSky = sky
+	end
+	local own: Sky? = if name == "Night" then stormSky elseif name == "Day" then placeSky else (zoneSky or placeSky)
+	for _, sky in { stormSky, zoneSky, placeSky } :: { Sky } do
+		if sky ~= own and sky.Parent == Lighting then
+			sky.Parent = nil
+		end
+	end
+	if own and own.Parent ~= Lighting then
+		own.Parent = Lighting
+	end
 end
 
 local function mix(a: any, b: any, k: number): any
@@ -165,19 +200,23 @@ local function stormApply()
 		clean.Intensity = clean.Intensity or bloom.Intensity
 		bloom.Intensity = clean.Intensity * (S.Bloom or 1)
 	end
+	if S.ColorCorrection then
+		stormPaint(correction, S.ColorCorrection)
+	end
+	swapSky(S.Sky)
 end
 
 local function tween(target: Instance, goal: { [string]: any }): Tween?
 	if next(goal) == nil then
 		return nil
 	end
-	if stormy(target) then
+	if stormy(target) or target == correction then
 		local clean = goals[target] or {}
 		goals[target] = clean
 		for key, value in goal do
 			clean[key] = value
 		end
-		if storm > 0 then
+		if storm > 0 and stormy(target) then
 			return nil -- вид зоны запомнен, на экране — гроза (Storm)
 		end
 	end
@@ -887,11 +926,16 @@ function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?,
 		stormClean(atmosphere)
 		stormClean(clouds)
 		stormClean(bloom)
+		if stormLook and stormLook.ColorCorrection then
+			stormClean(correction)
+		end
+		swapSky(nil)
 		stormLook = nil
 		if clouds then
 			clouds.Enabled = cloudsOn == true
 		end
 	else
+		stormLook = look
 		if storm <= 0 then
 			-- начало: переходы к профилю зоны — сразу к концу (сцена босса идёт спустя секунды после смены зоны)
 			for i = #tweens, 1, -1 do
@@ -918,7 +962,6 @@ function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?,
 			end
 		end
 		storm, stormFlash, stormAir = k, flash or 0, math.clamp(air or 1, 0, 1)
-		stormLook = look
 		stormApply()
 	end
 	placeScenes()
