@@ -3,8 +3,9 @@
 Основа — прежний бой нового пса (dog2_fight.py): дорожка груди, морда, места и время опор, удары. Поверх — волна от таза,
 сгиб спины, замахи, отдача, дыхание, хватание воздуха, отряхивание; руки и ноги решаются заново с запястьем и щиколоткой.
 Числа исполнения — в dog_flex_shots.py: на план дорожки (T, значение). Повороты — (наклон носом вниз, поворот влево, крен), °.
-Запуск: python scripts/bosses2/dog_flex_fight.py <основа.pkl> <кадры.json> [план…]; основы нет — решит прежний бой и сохранит её
-(минута). Названы планы — считает только их. Дальше кадры берёт scripts/blender/bosses2/boss_motion_show.py.
+Запуск: python scripts/bosses2/dog_flex_fight.py <основа.pkl> <кадры.json> [--write] [план…]; основы нет — решит прежний бой и
+сохранит её (минута). Названы планы — считает только их. --write — записать дорожки для игры (Config/BossFightDog2).
+Кадры для просмотра берёт scripts/blender/bosses2/boss_motion_show.py.
 Зависит от: beast.py, fist_rig.py, dog2_fight.py, dog_flex_shots.py, assets/models/Boss1_DogFight/end.json, numpy, scipy.
 """
 
@@ -233,9 +234,10 @@ def play(base, rig, shot):
     tip = follow([j["Tail"][1] @ exp((0.35 * tail[i][0], 0.5 * tail[i][1], 0)) for i, j in enumerate(js)], dt, 1.9, 0.35, 40, ease=0.3)
     for i, j in enumerate(js):
         rig.child(j, "TailTip", j["Tail"][1].T @ tip[i], size=Z)
-    declick(rig, js, frames, base.d["hold"], Z)
+    declick(rig, js, frames, base.d["hold"], Z, shot.get("hits", HITS))
     lay(rig, js, Z, floor)
     rig.swing(js, dt, cuts={0}, size=np.full(n, Z), gravity=slow.get("chain", 150.0), damp=0.3 if not slow else 0.12, start=shot.get("chains"))
+    leash(rig, js)
     grown = base.value(rows, base.d["size"])
     for j, z in zip(js, grown):  # втягивается в Ловибум: всё тело меньше, поза та же
         if z < 0.999:
@@ -303,6 +305,21 @@ def reeled(rig, reel, T, pos, chest, look, size, a, tr):
     return np.array(out_p), out_c, soft(out_l, 2.0), floor
 
 
+def leash(rig, js, most=30.0):
+    """Цепь от шеи не поворачивается быстрее most градусов за кадр: в вихре она не перебрасывается через голову."""
+    for name in ("ChainL", "ChainR"):
+        up, was = rig.parent[name], None
+        for j in js:
+            now = j[up][1].T @ j[name][1]
+            if was is not None:
+                turn = log(now @ was.T)
+                far = float(np.linalg.norm(turn))
+                if far > most:
+                    now = exp(turn * most / far) @ was
+                    j[name] = (j[name][0], j[up][1] @ now)
+            was = now
+
+
 def grip(n, spans, wide=11):
     """Вес опоры по кадрам: 1 — стоит, до и после — плавно за wide кадров."""
     out = np.zeros(n)
@@ -344,6 +361,7 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, shrugs, lift, zero):
     dt, far_off, floor = np.full(n, 1 / FPS), {}, base.d["floor"]
     reel = shot.get("reel")
     pad = shot.get("paddle")
+    edge = shot.get("edge")  # клип вне боя: опора у края клипа стоит, как в общей позе
     power = keys([(clock.body(t), v) for t, v in pad["on"]], B) if pad else None
     for key in rig.keys:
         up, low, end = rig.names(key)
@@ -384,7 +402,7 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, shrugs, lift, zero):
                     v = min(v, max(u + 3, v - shot["trim"]))  # толкнулся и сразу отрывает: нога не вытягивается в струну
                 spans.append((u, v))
                 w = grip(n, [(u, v)])
-                m = rl[spot if own_stands else u + (v - u) // 3]
+                m = rl[spot if own_stands else u if edge and u == 0 else v if edge and v == n - 1 else u + (v - u) // 3]
                 if key[0] == "B":  # ступня — плашмя, носком туда же
                     ahead = m @ np.array([0.0, 0.0, 1.0])
                     m = about((0, 1, 0), math.degrees(math.atan2(ahead[0], ahead[2])))
@@ -498,7 +516,7 @@ def clicks(mats, frames, most=9.0, hits=HITS):
     return [(i, x) for i, x in enumerate(jump) if x > most and not any(-0.02 < frames[i] / FPS - h < d + 0.06 for h, d in hits)]
 
 
-def declick(rig, js, frames, hold, size):
+def declick(rig, js, frames, hold, size, hits=HITS):
     """Остаток щелчка в воздухе сглаживается на месте, в нескольких кадрах вокруг; стоящая рука и нога не двигаются."""
     x = np.arange(len(js))
     for group in [rig.names(k) + (k,) for k in rig.keys] + [("EarL", None, None, None), ("EarR", None, None, None)]:
@@ -506,11 +524,11 @@ def declick(rig, js, frames, hold, size):
         parts = [q for q in group[:3] if q]
 
         def worst(rows):
-            return sum(v - 8.4 for q in parts for _, v in clicks(rows[q], frames, 8.4))
+            return sum(v - 8.4 for q in parts for _, v in clicks(rows[q], frames, 8.4, hits))
 
         now = {q: [j[q][1] for j in js] for q in parts}
         for _ in range(4):
-            bad = [i for q in parts for i, _ in clicks(now[q], frames, 8.4)]
+            bad = [i for q in parts for i, _ in clicks(now[q], frames, 8.4, hits)]
             if not bad:
                 break
             best, was = None, worst(now)
@@ -709,10 +727,83 @@ def make(path, only=(), workers=6):
     return takes
 
 
+def write(rig, takes):
+    """Дорожки боя для игры — Config/BossFightDog2: все кадры 1/60 с подряд, от появления пса до захлопывания."""
+    import base64
+    import struct
+
+    from dog2_fight import LIMIT, OLD_STEPS, SPACE, lua
+
+    names = [n for n in rig.order if n != "Torso" and not n.startswith("Eyelid")]
+    pose, lid, cuts, end = {}, {}, [], None
+    for shot, frames, js, base in takes:
+        cuts.append(shot["a"])
+        end = shot["a"] if shot.get("part") == "end" else end
+        for f, j in zip(frames, js):
+            pose[int(f)], lid[int(f)] = j, shut(rig, j)
+    first, last = min(pose), max(pose)
+    assert len(pose) == last - first + 1, "в дорожках дыра"
+    raw = bytearray()
+    for f in range(first, last + 1):
+        p, m = pose[f]["Torso"]
+        row = [*(p / SPACE), *(quat(m) * 32767), lid[f] * 32767]
+        for n in names:
+            row += list(quat(pose[f][rig.parent[n]][1].T @ pose[f][n][1])[:3] * 32767)
+        assert all(abs(v) <= 32767.5 for v in row), (f, row[:3])
+        raw += struct.pack(f"<{len(row)}h", *[max(-32767, min(32767, round(v))) for v in row])
+    text = base64.b64encode(bytes(raw)).decode()
+    parts = [text[i : i + LIMIT] for i in range(0, len(text), LIMIT)]
+    folder = os.path.join(ROOT, "src", "shared", "Config", "BossFightDog2")
+    head = "Сгенерировано scripts/bosses2/dog_flex_fight.py — руками не править."
+    for i, part in enumerate(parts):
+        with open(os.path.join(folder, f"Part{i + 1}.luau"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(f'-- Новый пёс в бою (D142), дорожки, часть {i + 1} из {len(parts)}. {head}\n\nreturn "{part}"\n')
+
+    def tip(key, t):
+        p, m = pose[int(round(t * FPS))][rig.names(key)[2]]
+        return p + m @ rig.tip[rig.names(key)[2]] * SCALE
+
+    marks = {}
+    for t, x, ahead in OLD_STEPS:  # след — под ближайшим к прежнему месту кулаком или ступнёй
+        spots = [tip(k, t + 0.03) for k in rig.keys]
+        best = min(spots, key=lambda q: math.hypot(q[0] - x, q[2] + ahead))
+        far = math.hypot(best[0] - x, best[2] + ahead)
+        if far > 8:
+            print(f"FLEX_STEP {t}: от прежнего следа {far:.1f}")
+        marks[t, round(float(best[0]), 1), round(-float(best[2]), 1)] = True
+    both = lambda t: (tip("FL", t) + tip("FR", t)) / 2
+    spot = lambda q: {"x": round(float(q[0]), 1), "ahead": round(-float(q[2]), 1)}
+    hits = {"Slam": spot(both(12.4)), "Hook": spot(tip("FL", 10.55)), "Land": spot(both(18.4))}
+    lines = [
+        "--!strict", "-- Новый пёс (D142) в бою D139 и в конце боя D140: корпус, веки и повороты всех частей по кадрам 1/60 с, подряд с кадра",
+        "-- From; с кадра EndFrom — конец боя (Shared/BossFightEnd). Cuts — кадры склеек: через них позы не смешиваются. Строка — int16:",
+        "-- корпус (место × Space, кватернион), веко (0 — открыто, 32767 — закрыто), потом по три числа кватерниона на часть из Joints.",
+        "-- Steps — касания кулаков и ступней {секунда, вправо, вперёд}; Slam, Hook, Land — середина ударов на 12,35, 10,54 и 18,38 с.",
+        f"-- {head}", "-- Читает Shared/BossFightClip. Ни от чего не зависит.", "", "return {",
+        f"\tJoints = {lua(names)},", f"\tWidth = {8 + 3 * len(names)},", f"\tFrom = {first},", f"\tCount = {len(pose)},", f"\tEndFrom = {end},",
+        f"\tCuts = {{ {', '.join(map(str, sorted(cuts)))} }},", f"\tSpace = {SPACE},", f"\tBytes = {len(raw)},",
+        *[f"\t{k} = {lua(v)}," for k, v in hits.items()], "\tSteps = {", *[f"\t\t{{ {t:g}, {x:g}, {z:g} }}," for t, x, z in marks], "\t},",
+        "\tParts = {", *[f"\t\trequire(script.Part{i + 1})," for i in range(len(parts))], "\t},", "}", ""]
+    with open(os.path.join(folder, "init.luau"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+    print(f"FLEX_WRITE частей модуля {len(parts)}, знаков {len(text)}, кадров {len(pose)}, чисел в строке {8 + 3 * len(names)}; {hits}")
+
+
+def shut(rig, j):
+    """Насколько закрыто веко, 0…1: по повороту века от головы."""
+    rel = j["Head"][1].T @ j["EyelidL"][1]
+    best = min(range(41), key=lambda i: float(np.linalg.norm(rig.lid("L", i / 40)[1] - rel)))
+    return 1 - best / 40
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     rig = Beast("Boss1Dog2Flex", "Boss1Dog2")
+    game = "--write" in sys.argv
+    sys.argv = [a for a in sys.argv if a != "--write"]
     takes = make(sys.argv[1], sys.argv[3:])
+    if game:
+        write(rig, takes)
     for k, v in measure(takes).items():
         print("FLEX", k, "(медленнее 12°/с, %; в среднем °/с):", {q: x for q, x in v.items() if q != "планы"})
         print("   по планам корпус, голова, уши:", v["планы"])

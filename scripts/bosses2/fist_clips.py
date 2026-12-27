@@ -168,6 +168,7 @@ class Clip:
             for fn in self.after:
                 fn(flat, t)
             rows.append(shape(flat))
+        self.lids = [s["lid"] for s in rows]
         js = [self.rig.solve(s) for s in rows]
         if not self.loop:
             for up, low in self.rig.limbs:
@@ -338,9 +339,12 @@ def make(rig):
 
 
 # ── запись и проверки ────────────────────────────────────────────────────────────────────────────────────────────────────────
-TITLES = {"Boss1Dog2": ("Boss1Dog2", "босса 1 «Сторожевой пёс» (новая модель, D142)", "4A3B30")}
+TITLES = {
+    "Boss1Dog2": ("Boss1Dog2", "босса 1 «Сторожевой пёс» (новая модель, D142)", "4A3B30"),
+    "Boss1Dog2Flex": ("Boss1Dog2", "босса 1 «Сторожевой пёс» (новая модель с гибким телом, D142)", "4A3B30"),
+}
 ATTACK = {"bite": "slam", "swipe": "swipe"}  # вид выпада в игре → клип
-HEAD = ("Head", "Jaw", "EyelidL", "EyelidR", "EarL", "EarR")
+HEAD = ("Neck", "Head", "Jaw", "EyelidL", "EyelidR", "EarL", "EarR")
 ROOF = ("sleep_idle", "victory", "fall_asleep")  # что босс делает на крыше музея
 
 
@@ -354,11 +358,10 @@ def box(rig, js):
     return np.min([q.min(0) for q in pts], 0), np.max([q.max(0) for q in pts], 0)
 
 
-def write(rig, made, still):
+def write(rig, made, still, here="scripts/bosses2/fist_clips.py", idle=None):
     name, title, color = TITLES[rig.name]
     config = os.path.join(ROOT, "src", "shared", "Config")
     folder = os.path.join(config, name + "Clips")
-    here = "scripts/bosses2/fist_clips.py"
     parts, order = rig.data["parts"], rig.order
     lo, hi = box(rig, [j for c, _, js in made if c.name in ROOF for j in js])
     out = [
@@ -387,7 +390,11 @@ def write(rig, made, still):
             "\tAttackClips = { " + ", ".join(f"{k} = {lua_str(v)}" for k, v in ATTACK.items()) + " },",
             f"\tAttackDefault = {lua_str(ATTACK['bite'])},",
             "\tHeadParts = { " + ", ".join(lua_str(n) for n in HEAD if n in rig.parent) + " },",
-            f"\tRoom = {{ Min = {vec(lo)}, Max = {vec(hi)} }},", "}"]
+            f"\tRoom = {{ Min = {vec(lo)}, Max = {vec(hi)} }},"]
+    if idle:
+        out += ["\t-- случайные дела в стойке: раз в Every ± Spread секунд, у всех игроков одни и те же (Shared/BossClips)",
+                f"\tIdle = {{ Every = {num(idle['Every'], 2)}, Spread = {num(idle['Spread'], 2)}, Clips = {{ " + ", ".join(lua_str(k) for k in idle["Clips"]) + " } },"]
+    out.append("}")
     save(os.path.join(config, name + "Rig.luau"), "\n".join(out) + "\n")
 
     os.makedirs(folder, exist_ok=True)

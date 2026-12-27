@@ -56,13 +56,9 @@ end
 print("· скелет, меши, карты")
 local model = BossModels[101]
 check(model ~= nil and model.name == BossModels[1].name, "имя нового пса — не прежнее")
-check(#rig.Order == #Old.Order + 2, ("частей %d"):format(#rig.Order))
+check(#rig.Order == 25, ("частей %d"):format(#rig.Order)) -- прежние, две цепи и гибкие места: таз, шея, кисти, стопы, конец хвоста
 for _, name in Old.Order do
 	check(rig.Parts[name] ~= nil, "нет части " .. name)
-	check(
-		rig.Parts[name] == nil or rig.Parts[name].parent == Old.Parts[name].parent,
-		"у части другой родитель: " .. name
-	)
 end
 local seen = {}
 for _, name in rig.Order do
@@ -77,7 +73,7 @@ print("· клипы")
 local BossAnim = Env.Require("ReplicatedStorage.Shared.BossAnim")
 local BossClips = Env.Require("ReplicatedStorage.Shared.BossClips")
 local tl = Env.Require(Config .. "Battle").Timeline
-local LAG = { ChainL = true, ChainR = true, Tail = true } -- качаются с запаздыванием: в позу ровно не приходят
+local LAG = { ChainL = true, ChainR = true, Tail = true, TailTip = true } -- качаются с запаздыванием: в позу ровно не приходят
 local function gap(a, b, stiff: boolean?): (number, number)
 	local deg, pos = 0, 0
 	for _, name in rig.Order do
@@ -229,6 +225,78 @@ print(
 	)
 )
 
+print("· случайные дела в стойке")
+do
+	local idle, last, was, gaps, seen = rig.Idle, nil, nil, {}, {}
+	local base = 1.8e9 + 3.3 -- часы сервера — секунды с 1970 года
+	for i = 0, 30 * 600 do
+		local clock = base + i / 30
+		local clip, t, w = BossClips.Deed(rig, clock)
+		local again, t2 = BossClips.Deed(rig, clock)
+		check(clip == again and t == t2, "на одних часах разные дела")
+		if clip then
+			check(t >= 0 and t < clip.duration and w >= 0 and w <= 1, "дело вне своего клипа")
+			local start = clock - t
+			if not last or start - last > 1 then
+				if last then
+					table.insert(gaps, start - last)
+				end
+				check(clip.name ~= was, "два одинаковых дела подряд: " .. clip.name)
+				last, was, seen[clip.name] = start, clip.name, true
+			end
+		end
+	end
+	local few, many = math.huge, 0
+	for _, gap in gaps do
+		few, many = math.min(few, gap), math.max(many, gap)
+	end
+	check(few >= 5.95 and many <= 10.05, ("между делами %.1f…%.1f с"):format(few, many))
+	for _, name in idle.Clips do
+		check(seen[name] == true, "за десять минут ни разу: " .. name)
+		for _, last_ in { false, true } do
+			local d, p = gap(edge(name, last_), BossAnim.Pose(rig, "combat"), true)
+			check(d < 3 and p < 0.08, ("%s: край не в стойке, %.1f°"):format(name, d))
+		end
+	end
+	-- начался шаг или выпад — дело гаснет, а не обрывается: см. смену состояний ниже по часам, где дело идёт
+	local at = base
+	repeat
+		at += 0.1
+		local clip, t = BossClips.Deed(rig, at)
+	until clip and clip.name == "idle_sniff" and t > 1 and t < 1.2
+	for _, how in { "шаг", "выпад" } do
+		local prev, top = nil, 0
+		for i = -30, 60 do
+			local t = i / 60
+			local pose = BossAnim.Sample(rig, {
+				state = "Combat",
+				t = 20 + t,
+				clock = at + t,
+				moving = how == "шаг" and t >= 0,
+				movingT = if how == "шаг" and t >= 0 then t else nil,
+				planKind = if how == "выпад" then "bite" else nil,
+				planT = if how == "выпад" then t - 0.95 else nil,
+			})
+			if prev then
+				top = math.max(top, (gap(prev, pose)))
+			end
+			prev = pose
+		end
+		check(
+			top <= native,
+			("дело обрывается скачком (%s): %.1f° за кадр"):format(how, top)
+		)
+		print(
+			("  дело гаснет, %s: до %.1f° за кадр; между делами %.1f…%.1f с"):format(
+				how,
+				top,
+				few,
+				many
+			)
+		)
+	end
+end
+
 print("· крыша")
 do
 	local L = Env.Require(Config .. "MuseumSet").Layout
@@ -280,14 +348,31 @@ do
 	local Clip = Env.Require("ReplicatedStorage.Shared.BossFightClip")
 	local End = Env.Require("ReplicatedStorage.Shared.BossFightEnd")
 	local T = Body.Tracks
-	check(T.Count == Data.Blocks.Move.Count, ("строк %d вместо %d"):format(T.Count, Data.Blocks.Move.Count))
-	check(T.Bytes == (T.Count + T.EndCount) * T.Width * 2, "размер дорожек")
+	check(T.Bytes == T.Count * T.Width * 2 and T.Width == 8 + 3 * #T.Joints, "размер дорожек")
+	check(
+		T.From == math.floor(Clip.Marks.dogShown[1] * 60 + 0.5),
+		"дорожки — не с появления пса"
+	)
+	check(
+		T.From + T.Count >= math.floor(End.Marks.snap * 60),
+		"дорожки кончаются раньше захлопывания"
+	)
+	check(
+		T.EndFrom == math.floor(End.Marks.start * 60),
+		"конец боя — не с выхода из комикса"
+	)
+	for _, frame in T.Cuts do
+		check(
+			frame == T.EndFrom or table.find(Data.Cuts, frame) ~= nil,
+			"склейка дорожек не на склейке клипа: " .. frame
+		)
+	end
 	for _, name in fs.readDir("src/shared/Config/BossFightDog2") do
 		local size = #fs.readFile("src/shared/Config/BossFightDog2/" .. name)
 		check(size < 200000, ("%s: %d знаков — предел Roblox 200 000"):format(name, size))
 	end
 	local cuts = {}
-	for _, list in { Data.Cuts, Data.Jumps } do
+	for _, list in { Data.Cuts, T.Cuts } do
 		for _, frame in list do
 			cuts[frame] = true
 		end
@@ -309,7 +394,12 @@ do
 		end
 		return at
 	end
-	local LIMBS = { "FUpperL", "FLowerL", "FUpperR", "FLowerR", "BUpperL", "BLowerL", "BUpperR", "BLowerR" }
+	local LIMBS = {}
+	for _, name in T.Joints do
+		if string.sub(name, 1, 5) ~= "Chain" then
+			table.insert(LIMBS, name)
+		end
+	end
 	local START = End.Marks.start
 	local top, topAt, jolts, prev, was = 0, "", 0, nil, {}
 	for frame = math.floor(Clip.Marks.dogShown[1] * 60), math.floor(End.Marks.snap * 60) - 1 do
@@ -356,6 +446,45 @@ do
 			topAt,
 			jolts,
 			far
+		)
+	)
+	-- конец боя: пёс целиком в кадре (окно 16 : 9; у телефона — шире), камера едет плавно
+	local widest, highest, when, sharp, was2, eye = 0, 0, 0, 0, nil, nil
+	for frame = math.ceil(End.Marks.lift * 60), math.floor(End.Marks.snap * 60) do
+		local t = frame / 60
+		local pose = End.At(t, { shake = 0 }).pose
+		local at, view = bodyOf(pose), CFrame.lookAt(pose.eye, pose.look)
+		local k = 1 / math.tan(math.rad(pose.fov) / 2)
+		for name, cf in at do
+			local info = rig.Parts[name]
+			for i = 0, 7 do
+				local corner = Vector3.new(i % 2 - 0.5, i // 2 % 2 - 0.5, i // 4 - 0.5) * 0.8 * info.size
+				local p = view:PointToObjectSpace(cf * ((info.center + corner) * S * pose.size))
+				widest = math.max(widest, math.abs(p.X / -p.Z) * k)
+				if math.abs(p.Y / -p.Z) * k > highest then
+					highest, when = math.abs(p.Y / -p.Z) * k, t
+				end
+			end
+		end
+		if eye then
+			local go = pose.eye - eye
+			if was2 then
+				sharp = math.max(sharp, (go - was2).Magnitude)
+			end
+			was2 = go
+		end
+		eye = pose.eye
+	end
+	check(
+		widest <= 1.7 and highest <= 1.02,
+		("конец боя: пёс за кадром, %.2f × %.2f на T %.2f"):format(widest, highest, when)
+	)
+	check(sharp <= 0.05, ("камера конца боя дёргается: %.3f"):format(sharp))
+	print(
+		("  конец боя: пёс в кадре до %.2f по ширине (край 1.78) и %.2f по высоте (край 1), ход камеры меняется до %.3f за кадр"):format(
+			widest,
+			highest,
+			sharp
 		)
 	)
 	-- переход к концу боя: пёс не прыгает

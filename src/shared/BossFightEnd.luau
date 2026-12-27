@@ -5,7 +5,8 @@
 -- держит и поднимает Ловибум; пёс упирается и висит в луче), здесь — порядок, переходы, путь пса и камеры.
 -- At(t, place) — кадр в миг t: ничего не копится, любой миг можно остановить и снять. Эффекты — World/BossFightFinale.
 -- Моменты стоят на ударах дорожки ShowBossDog (docs/AUDIO.md), сверяет их scripts/lune/check_boss_fight.luau.
--- У нового пса (D142) корпус и повороты частей посчитаны заранее (Clip.Last); размер и веки — отсюда же.
+-- У нового пса (D142) корпус, веки и повороты частей посчитаны заранее (Clip.Dog), размер — отсюда же; камера до первого рывка
+-- своя (Config/BossFightBody.Arc): пёс крупнее и длиннее прежнего.
 -- Зависит от Shared/BossFightClip, Config/BossFight, Config/BossFightBody, Config/BossFightFx, Config/Throw (Show.BossFight: Clouds, Roof, Length).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -140,6 +141,18 @@ local ARC: { Key } = {
 	key(49.6, Vector3.new(-0.5, 78, 20), Vector3.new(0, 135, -40), 62),
 	key(CLOUDS, Vector3.new(0, 190, -20), Vector3.new(0, 330, -130), 64),
 }
+if Body.Arc then -- у нового пса — свои первые ключи, дальше путь общий
+	local own: { Key } = {}
+	for _, one in Body.Arc do
+		table.insert(own, key(one[1], one[2], one[3], one[4]))
+	end
+	for _, one in ARC do
+		if one.t >= JERKS[1].t then
+			table.insert(own, one)
+		end
+	end
+	ARC = own
+end
 -- Оси музея (начало — середина фасада на земле, x поперёк, вход в −z). Последний ключ — камера за спиной игрока.
 local ROOFTOP: { Key } = {
 	key(CLOUDS, Vector3.new(-76, 300, -96), Vector3.new(-10, 190, 90), 64),
@@ -479,9 +492,9 @@ function BossFightEnd.At(t: number, place: Place): any
 	local pose, src = heroPose(math.min(t, CLOUDS))
 	local muzzle = (pose.ball * CFrame.new(MUZZLE * pose.ballScale)).Position
 	local body, size, own = dogPose(math.min(t, SNAP), muzzle)
-	local tracks = Clip.Last
-	if tracks then
-		body, own.dog = tracks(math.min(t, SNAP))
+	local track = Clip.Dog
+	if track then
+		body, own.dog, own.lid = track(math.min(t, SNAP))
 	end
 	pose.torso, pose.size, pose.dog, pose.lid = body, size, own.dog, own.lid
 	pose.open = 1 - ramp(t, SNAP - 0.05, SNAP + 0.05)

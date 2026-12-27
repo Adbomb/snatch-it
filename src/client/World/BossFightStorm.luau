@@ -667,7 +667,7 @@ local function stepLines(self: any, t: number, frame: any)
 			mine.OutlineTransparency = 1 - storm * lerp(0.6, 0.95, blue)
 		end
 	end
-	local glow = if frame.seen then shape * ramp(t, 3.033, 3.27) else 0
+	local glow = if frame.seen then shape * (if Body.Lit then 1 else ramp(t, 3.033, 3.27)) else 0
 	for _, eye in self.eyes do
 		eye.part.Transparency = 1 - glow
 		if glow > 0 then

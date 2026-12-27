@@ -25,6 +25,7 @@ export type Body = {
 	Bolt: Spot, -- куда бьёт молния
 	Chest: Vector3, -- откуда сила в конце боя, от Torso
 	Eye: { at: Vector3, size: Vector3, roll: number, yaw: number }, -- глаз силуэта, от Head
+	Lit: boolean, -- глаза силуэта горят с первого кадра; false — разгораются к первой молнии
 	Gaze: Vector3, -- сияние глаза
 	Squint: { at: Vector3, apart: number, size: Vector3, roll: number, yaw: number }, -- «> <» комикса
 	Spark: Vector3, -- искра в глазу
@@ -36,6 +37,7 @@ export type Body = {
 	Hook: Vector2, -- удар с разворота, 10,54 с
 	Land: Vector2, -- приземлился на 18,38 с
 	Steps: { { number } },
+	Arc: { { any } }?, -- камера конца боя до первого рывка Ловибума {секунда, откуда, куда, угол}; nil — общая (Shared/BossFightEnd)
 }
 
 local OLD: Body = {
@@ -64,6 +66,7 @@ local OLD: Body = {
 	Bolt = { joint = "Torso", at = V(0, 2.75, 2.6) },
 	Chest = V(0, 1.4, 1.6),
 	Eye = { at = V(0.735, 1.05, 2.62), size = V(1, 0.5, 0.12), roll = 0.32, yaw = 0 },
+	Lit = false,
 	Gaze = V(0.735, 1.05, 2.7),
 	Squint = { at = V(0.84, 1.05, 2.66), apart = 0.17, size = V(0.78, 0.17, 0.1), roll = 0.46, yaw = 0 },
 	Spark = V(-0.98, 1.12, 2.66),
@@ -102,7 +105,8 @@ local OLD: Body = {
 	},
 }
 
--- Новый пёс стоит на кулаках: голова ниже и меньше прежней, руки длинные, корпус шире.
+-- Новый пёс стоит на кулаках: голова ниже и меньше прежней, руки длинные, корпус шире. Тело гибкое (25 частей): таз и грудь
+-- отдельно, кисти и стопы — свои части.
 local NEW: Body = {
 	Rig = nil,
 	Tracks = nil,
@@ -114,26 +118,38 @@ local NEW: Body = {
 	},
 	Loops = {
 		Paw = { joint = "BLowerR", at = V(0.13, -0.95, -0.95), face = false, x = 1, z = 1.15, h = 0.4 },
-		Jaw = { joint = "Head", at = V(0, -0.5, 2.35), face = true, x = 1.25, z = 1.35, h = 0.3 },
+		Jaw = { joint = "Head", at = V(0, -0.59, 2.14), face = true, x = 1.25, z = 1.35, h = 0.3 },
 	},
 	Mouth = { joint = "Jaw", at = V(0, 0.3, 1.5) },
-	Face = { joint = "Head", at = V(0, 0, 1.6) },
+	Face = { joint = "Head", at = V(0, -0.09, 1.39) },
 	Fur = { joint = "Torso", at = V(0, 2, -2.4) },
 	Paws = {
-		FL = { joint = "FLowerL", at = V(0.2, -3.9, 2) },
-		FR = { joint = "FLowerR", at = V(-0.2, -3.9, 2) },
-		BL = { joint = "BLowerL", at = V(0.26, -1.9, -0.4) },
-		BR = { joint = "BLowerR", at = V(-0.26, -1.9, -0.4) },
+		FL = { joint = "FHandL", at = V(0.09, -1.68, 0.28) },
+		FR = { joint = "FHandR", at = V(-0.09, -1.68, 0.28) },
+		BL = { joint = "BFootL", at = V(0.4, -0.2, 0.6) },
+		BR = { joint = "BFootR", at = V(-0.4, -0.2, 0.6) },
 	},
-	Steam = V(0.25, 0.15, 3.35),
+	Steam = V(0.25, 0.06, 3.14),
 	Bolt = { joint = "Torso", at = V(0, 6.3, 0.8) },
 	Chest = V(0, 3.2, 2.4),
-	Eye = { at = V(0.79, 0.71, 2.24), size = V(0.66, 0.34, 0.1), roll = 0.34, yaw = 0.55 },
-	Gaze = V(0.79, 0.71, 2.3),
-	Squint = { at = V(0.79, 0.7, 2.36), apart = 0.13, size = V(0.6, 0.13, 0.08), roll = 0.46, yaw = 0.55 },
-	Spark = V(-0.86, 0.74, 2.3),
-	Speed = V(0, -0.2, 2.8),
-	Flames = OLD.Flames,
+	Eye = { at = V(0.79, 0.62, 2.03), size = V(0.66, 0.34, 0.1), roll = 0.34, yaw = 0.55 },
+	Lit = true,
+	Gaze = V(0.79, 0.62, 2.09),
+	Squint = { at = V(0.79, 0.61, 2.15), apart = 0.13, size = V(0.6, 0.13, 0.08), roll = 0.46, yaw = 0.55 },
+	Spark = V(-0.86, 0.65, 2.09),
+	Speed = V(0, -0.29, 2.59),
+	Flames = {
+		Torso = 4,
+		Pelvis = 2,
+		Head = 3,
+		Tail = 1,
+		FUpperL = 1,
+		FUpperR = 1,
+		BUpperL = 1,
+		BUpperR = 1,
+		FLowerL = 1,
+		BLowerR = 1,
+	},
 	Flat = 0.7,
 	Comic = { -- scripts/bosses2/comic_maps.py
 		{
@@ -156,6 +172,15 @@ local NEW: Body = {
 	Hook = Vector2.zero,
 	Land = Vector2.zero,
 	Steps = {},
+	-- Камера плавно отъезжает: пёс, вытянутый лучом, целиком в кадре, ближняя рука ниже и позади морды (D142 п. 11).
+	Arc = {
+		{ 35.2733, V(19.5, 6.6, 13.5), V(0.6, 9.4, 33), 63 },
+		{ 36.277, V(27, 6.8, 17.5), V(0.4, 8.8, 36), 65 },
+		{ 37.1, V(31.5, 7.4, 20), V(0.4, 8.8, 38), 65 },
+		{ 37.943, V(35, 7.6, 24.5), V(0.2, 10.6, 37), 66 },
+		{ 38.7, V(29, 6.4, 32), V(0.2, 8.6, 32), 62 },
+		{ 39.61, V(14.5, 4.4, 39.5), V(0.2, 4, 26), 54 },
+	},
 }
 
 local body: Body = if BossLooks.IsNew(1) then NEW else OLD

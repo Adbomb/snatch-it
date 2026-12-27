@@ -12,6 +12,8 @@
 -- rig.AttackDefault — клип выпада без своего вида (босс 5), rig.HeadParts — что вздрагивает при ударе поверх выпада,
 -- rig.Turn — шаг на месте, пока модель поворачивается
 -- (input.turnDir, turnT, turnWeight считает BossAnimController); у скелета без них всё как раньше.
+-- rig.Idle (новый Сторожевой пёс, D142 п. 11) — случайные дела в стойке: какое и когда — только от часов сервера (Deed),
+-- поэтому у всех игроков одно и то же; рядом с выпадом и на шагу дело плавно гаснет.
 -- Зависит от Config/Battle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,6 +45,7 @@ local CATCH_UP = 0.15 -- выпад без плана: замах короче �
 local PLAN_MATCH = 0.2 -- выпад позже плана больше чем на столько — считается начатым без плана
 local CANCEL_FADE = 0.3 -- отменённый замах гаснет за столько
 local IDLE_FADE = 0.45 -- раскачка стойки гаснет перед выпадом и набирается после него: между выпадами — поза combat
+local DEED_FADE = 0.3 -- случайное дело набирает силу из стойки и гаснет в неё
 local HIT_IN, HIT_OUT = 0.06, 0.12
 local HIT_ON_TOP = 0.8 -- сила реакции на удар поверх выпада или шага (только голова, морда, уши, платок)
 local HEAD_PARTS = { "Head", "Jaw", "EyelidL", "EyelidR", "BrowL", "BrowR", "EarL", "EarR", "NemesL", "NemesR" }
@@ -314,6 +317,58 @@ local function additive(base: Pose, ref: Pose, layer: Pose, w: number, parts: { 
 	return out
 end
 
+-- Доля 0…1 от целых чисел: одна и та же на всех устройствах.
+local function roll(a: number, b: number): number
+	local x = math.sin(a * 12.9898 + b * 78.233) * 43758.5453
+	return x - math.floor(x)
+end
+
+-- Дело номер n из count: каждая связка из count дел — все по разу, подряд одно и то же не бывает.
+local function pick(n: number, count: number): number
+	local function order(pack: number): { number }
+		local list = table.create(count, 0)
+		for i = 1, count do
+			list[i] = i
+		end
+		for i = count, 2, -1 do
+			local j = 1 + math.floor(roll(pack % 100003, i) * i)
+			list[i], list[j] = list[j], list[i]
+		end
+		return list
+	end
+	local pack = n // count
+	local list = order(pack)
+	if list[1] == order(pack - 1)[count] then
+		list[1], list[2] = list[2], list[1]
+	end
+	return list[n % count + 1]
+end
+
+-- Случайное дело в стойке на часах сервера clock: клип, время в нём и сила; nil — сейчас просто стоит.
+function BossClips.Deed(rig: any, clock: number): (Clip?, number, number)
+	local idle = rig.Idle
+	if not idle then
+		return nil, 0, 0
+	end
+	local slot = math.floor(clock / idle.Every)
+	local t = clock - slot * idle.Every - idle.Spread * roll(slot % 100003, 0)
+	if t < 0 then
+		return nil, 0, 0
+	end
+	local clip = BossClips.Get(rig, idle.Clips[pick(slot, #idle.Clips)])
+	if t >= clip.duration then
+		return nil, 0, 0
+	end
+	return clip, t, smooth(t / DEED_FADE) * smooth((clip.duration - t) / DEED_FADE)
+end
+
+-- Стойка: цикл и поверх — случайное дело.
+local function standing(rig: any, input: any): Pose
+	local pose = play(rig, "combat_idle", input.t)
+	local deed, t, w = BossClips.Deed(rig, input.clock)
+	return if deed and w > 0 then blend(rig, pose, BossClips.At(rig, deed, t), w) else pose
+end
+
 -- Бой: цикл стойки от начала боя, при беге — шаг, сверху выпады и реакция на удар.
 local function fighting(rig: any, input: any): Pose
 	local clip, tau, weight = BossClips.Attack(rig, input)
@@ -327,9 +382,9 @@ local function fighting(rig: any, input: any): Pose
 		if calm <= 0 then
 			pose = combat
 		elseif calm >= 1 then
-			pose = play(rig, "combat_idle", input.t)
+			pose = standing(rig, input)
 		else
-			pose = additive(combat, combat, play(rig, "combat_idle", input.t), calm, rig.Order)
+			pose = additive(combat, combat, standing(rig, input), calm, rig.Order)
 		end
 		if w > 0 then
 			pose = blend(rig, pose, play(rig, "walk", input.clock), w)

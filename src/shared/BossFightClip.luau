@@ -2,8 +2,8 @@
 -- Чтение боя с Junkyard Dog (D139): поза пса и игрока, Ловибум, камера и дорожки эффектов в любой миг показа.
 -- Оси сцены: X — вправо, Y — вверх, −Z — вперёд по трассе; начало — ступни игрока при старте; единица — стад при росте 5.
 -- Повороты суставов — от родителя, в покое единичные. Между ключами — ровный переход, через склейку — никогда.
--- У нового пса (D142, Config/BossFightBody.Tracks) корпус и повороты частей — из своих дорожек, строка к строке с клипом; всё
--- остальное общее. Конец боя у него тоже свой: Last.
+-- У нового пса (D142, Config/BossFightBody.Tracks) корпус, веки и повороты частей — из своих дорожек: строка — кадр 1/60 с, от
+-- появления пса до захлопывания Ловибума (Dog); всё остальное общее.
 -- Зависит от Config/BossFight (делает scripts/boss_fight_to_luau.py), Config/BossFightBody.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -128,47 +128,54 @@ local function placeOf(row: number, at: number): CFrame
 	)
 end
 
--- Новый пёс: строка row дорожек, k — доля пути к следующей. Корпус и повороты частей.
-local function trackOf(row: number, k: number): (CFrame, { [string]: CFrame })
-	BossFightClip.Prepare()
-	local from = own :: buffer
-	local width, space = Tracks.Width, Tracks.Space
-	local function read(line: number, at: number): number
-		return buffer.readi16(from, (line * width + at) * 2)
+local breaks: { [number]: boolean } = {} -- склейки дорожек нового пса
+if Tracks then
+	for _, frame in Tracks.Cuts :: { number } do
+		breaks[frame] = true
 	end
-	local function torso(line: number): CFrame
-		return CFrame.new(
-			read(line, 0) * space,
-			read(line, 1) * space,
-			read(line, 2) * space,
-			read(line, 3) / 32767,
-			read(line, 4) / 32767,
-			read(line, 5) / 32767,
-			read(line, 6) / 32767
-		)
-	end
-	local function turn(line: number, at: number): CFrame
-		local x, y, z = read(line, at) / 32767, read(line, at + 1) / 32767, read(line, at + 2) / 32767
-		return CFrame.new(0, 0, 0, x, y, z, math.sqrt(math.max(0, 1 - x * x - y * y - z * z)))
-	end
-	local body, dog = torso(row), {}
-	if k > 0 then
-		body = body:Lerp(torso(row + 1), k)
-	end
-	for i, name in Tracks.Joints :: { string } do
-		local at = 4 + i * 3
-		local a = turn(row, at)
-		dog[name] = if k > 0 then a:Lerp(turn(row + 1, at), k) else a
-	end
-	return body, dog
 end
 
--- Новый пёс в конце боя (Shared/BossFightEnd), секунда показа t: корпус и повороты. nil — пёс прежний.
-BossFightClip.Last = if Tracks
-	then function(t: number): (CFrame, { [string]: CFrame })
-		local at = math.clamp(t * Data.Fps - Tracks.EndFrom, 0, Tracks.EndCount - 1)
-		local row = math.min(math.floor(at + 1e-3), Tracks.EndCount - 1)
-		return trackOf(Tracks.Count + row, if row < Tracks.EndCount - 1 then math.max(0, at - row) else 0)
+-- Новый пёс в секунду показа t: корпус, повороты частей и веко (0 — открыто, 1 — закрыто). nil — пёс прежний.
+BossFightClip.Dog = if Tracks
+	then function(t: number): (CFrame, { [string]: CFrame }, number)
+		BossFightClip.Prepare()
+		local from = own :: buffer
+		local width, space = Tracks.Width, Tracks.Space
+		-- комикс кончается между кадрами: до этого мига конец боя ещё не начался
+		local last = if t < Data.Marks.ink[5] then Tracks.EndFrom - Tracks.From - 1 else Tracks.Count - 1
+		local at = math.clamp(t * Data.Fps - Tracks.From + 1e-3, 0, last) -- запас на округление: кадр в свой миг уже наступил
+		local row = math.min(math.floor(at), last)
+		local k = if row == last or breaks[row + 1 + Tracks.From] then 0 else at - row
+		local function read(line: number, column: number): number
+			return buffer.readi16(from, (line * width + column) * 2)
+		end
+		local function torso(line: number): CFrame
+			return CFrame.new(
+				read(line, 0) * space,
+				read(line, 1) * space,
+				read(line, 2) * space,
+				read(line, 3) / 32767,
+				read(line, 4) / 32767,
+				read(line, 5) / 32767,
+				read(line, 6) / 32767
+			)
+		end
+		local function turn(line: number, column: number): CFrame
+			local x, y, z = read(line, column) / 32767, read(line, column + 1) / 32767, read(line, column + 2) / 32767
+			return CFrame.new(0, 0, 0, x, y, z, math.sqrt(math.max(0, 1 - x * x - y * y - z * z)))
+		end
+		local mix = k > 0.01
+		local body, dog, lid = torso(row), {}, read(row, 7) / 32767
+		if mix then
+			body = body:Lerp(torso(row + 1), k)
+			lid += (read(row + 1, 7) / 32767 - lid) * k
+		end
+		for i, name in Tracks.Joints :: { string } do
+			local column = 5 + i * 3
+			local a = turn(row, column)
+			dog[name] = if mix then a:Lerp(turn(row + 1, column), k) else a
+		end
+		return body, dog, lid
 	end
 	else nil
 
@@ -188,8 +195,10 @@ function BossFightClip.Pose(t: number): Pose
 		return if k > 0 then a:Lerp(CFrame.new(0, 0, 0, turnOf(row + 1, at)), k) else a
 	end
 	local torso: CFrame, dog: { [string]: CFrame }, hero = CFrame.identity, {}, {}
-	if Tracks then
-		torso, dog = trackOf(row, k)
+	local lid = number(C.lid[1])
+	local track = BossFightClip.Dog
+	if track then
+		torso, dog, lid = track(t)
 	else
 		torso = place(C.torso[1])
 		for _, name in Data.Dog do
@@ -203,7 +212,7 @@ function BossFightClip.Pose(t: number): Pose
 	return {
 		torso = torso,
 		size = number(C.size[1]),
-		lid = number(C.lid[1]),
+		lid = lid,
 		dog = dog,
 		hips = place(C.hips[1]),
 		hero = hero,
