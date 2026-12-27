@@ -56,6 +56,7 @@ start("CreatureController") -- D55: живые существа
 start("CatchController") -- D55: мини-игра поимки (ловящий)
 start("LovibumFxController") -- D55: эффекты поимки у всех рядом
 start("MusicController") -- музыка лобби и броска (по образцу владельца)
+start("StormController") -- D140: гроза на весь сервер, пока кто-то бьётся с псом
 start("ThrowController") -- D75: бросок вдаль с края обрыва
 start("HatchController") -- D130: закрытый Ловибум до вылупления
 start("ToCannonController") -- D116: кнопка «To Cannon» — перенос к пушке

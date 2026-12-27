@@ -18,13 +18,14 @@
 --     конец дня наступает новый день (иначе шаги закрыты). В бою и в полёте — отказ.
 --   Boss — следующий бросок владельца, упавший в зоны 1–4, встречает Junkyard Dog (D139): просьба ThrowService.NextBoss.
 --     Дальность, зона, рекорд и счётчик босса — настоящие; упал дальше — просьба ждёт. На шагах обучения 1–3 — отказ.
+--   Storm — гроза на весь сервер без боя (Services/StormService, D140): посмотреть её и послушать. Профиль не трогает.
 -- Fill, Tutorial и Boss пишут в профиль, а соседа Raid можно обокрасть, поэтому, кроме вида сервера, все требуют профиль в
 -- памяти (OwnerTestProfile.Is): с настоящим — отказ. Пока одно из них идёт, другие ждут (busy).
 -- На тестовом сервере все профили — в памяти (Main: PlayerSession.Join с mock), поэтому ни бой, ни награда, ни
 -- что-либо ещё не попадает в сохранения. Владельцу ставится атрибут игрока OwnerTest = "Normal" | "Test" — по нему
 -- клиент показывает кнопку (сам атрибут прав не даёт).
 -- Зависит от Util/OwnerTest, Util/OwnerTestProfile, Util/DevRoof, BattleService, BossLootService,
--- BossService, DataService, MoveGuard, NeighborService, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
+-- BossService, DataService, MoveGuard, NeighborService, StormService, ThrowService, TimeService, World/MapLayout, GameConfig, Shared/GameTime,
 -- Shared/Remotes, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
@@ -43,6 +44,7 @@ local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
 local MoveGuard = require(Server.Services.MoveGuard)
 local NeighborService = require(Server.Services.NeighborService)
+local StormService = require(Server.Services.StormService)
 local ThrowService = require(Server.Services.ThrowService)
 local TimeService = require(Server.Services.TimeService)
 local DevRoof = require(Server.Util.DevRoof)
@@ -338,6 +340,13 @@ local function run(player: Player, action: string, kind: OwnerTest.Kind, zone: n
 		withProfile(player, tutorial)
 	elseif action == "Boss" then
 		withProfile(player, nextBoss)
+	elseif action == "Storm" then
+		local on = StormService.Start(nil)
+		Notify.Send(
+			player,
+			if on then "Гроза началась" else "Перед Судной ночью грозы нет",
+			"Info"
+		)
 	elseif action == "Exit" then
 		Notify.Send(player, "Перенос на обычный сервер…", "Info")
 		teleport(player, false)

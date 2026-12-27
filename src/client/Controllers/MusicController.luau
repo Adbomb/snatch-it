@@ -6,6 +6,8 @@
 -- Лобби (дизайнер 2026-11-29): 3–4 трека по очереди (Sounds.LobbyPlaylist) с паузами Sounds.LobbyPause, на 6 дБ тише;
 -- вкл/выкл — переключатель «Музыка» в окне «Настройки» (D80, Controllers/SettingsController: сохраняется в профиле и
 -- зовёт SetEnabled).
+-- Гроза на весь сервер (D140, Controllers/StormController): Cover(true) — музыка лобби и броска молчит, Play и Stop только
+-- запоминают трек; Cover(false) — играет запомненный. Hushed — музыку остановил показ поимки (Stop).
 -- Зависит от GameConfig.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +20,7 @@ local Sounds = GameConfig.Sounds
 local MusicController = {}
 
 local enabled = true
+local covered = false -- играет гроза
 local playlistIndex = 0
 local playlistToken = 0
 local playlistConn: RBXScriptConnection? = nil
@@ -84,7 +87,7 @@ local function fadeTo(s: Sound, volume: number, time: number, stop: boolean)
 	end
 	local tween = TweenService:Create(s, TweenInfo.new(time, Enum.EasingStyle.Sine), { Volume = volume })
 	tween.Completed:Connect(function(state)
-		if stop and state == Enum.PlaybackState.Completed and (not enabled or current ~= s.Name:sub(6)) then
+		if stop and state == Enum.PlaybackState.Completed and (not enabled or covered or current ~= s.Name:sub(6)) then
 			halt(s)
 		end
 	end)
@@ -106,7 +109,7 @@ end
 
 playName = function(name: string, time: number?)
 	local t = time or Sounds.MusicFade.Fade
-	if current == name or not enabled then
+	if current == name or not enabled or covered then
 		current = name
 		return
 	end
@@ -137,7 +140,7 @@ playName = function(name: string, time: number?)
 			end
 			playlistConn = s.Ended:Connect(function()
 				task.delay(Sounds.LobbyPause, function()
-					if token == playlistToken and current == name and enabled then
+					if token == playlistToken and current == name and enabled and not covered then
 						current = nil
 						playlistIndex = playlistIndex % #(Sounds.LobbyPlaylist :: { string }) + 1
 						MusicController.Play("Lobby", Sounds.MusicFade.Back)
@@ -171,25 +174,50 @@ function MusicController.Duck(factor: number, hold: number, fadeIn: number, fade
 	end)
 end
 
+-- Всё погасить, трек запомнить; back — сыграть запомненный.
+local function mute(time: number)
+	for _, s in tracks do
+		if s.IsPlaying then
+			fadeTo(s, 0, time, true)
+		end
+	end
+end
+local function back(time: number)
+	local want = current
+	current = nil
+	if want then
+		playName(want, time)
+	end
+end
+
 -- Музыка вкл/выкл (кнопка меню): выкл — всё гаснет, Play только запоминает трек; вкл — играет запомненный.
 function MusicController.SetEnabled(on: boolean)
 	if enabled == on then
 		return
 	end
 	enabled = on
-	local want = current
 	if not on then
-		for _, s in tracks do
-			if s.IsPlaying then
-				fadeTo(s, 0, 0.3, true)
-			end
-		end
-	else
-		current = nil
-		if want then
-			playName(want, Sounds.MusicFade.Back)
-		end
+		mute(0.3)
+	elseif not covered then
+		back(Sounds.MusicFade.Back)
 	end
+end
+
+-- Гроза главнее (D140): on — всё гаснет за time с, Play только запоминает; off — играет запомненный трек.
+function MusicController.Cover(on: boolean, time: number)
+	if covered == on then
+		return
+	end
+	covered = on
+	if on then
+		mute(time)
+	elseif enabled then
+		back(time)
+	end
+end
+
+function MusicController.Hushed(): boolean
+	return current == nil
 end
 
 function MusicController.IsEnabled(): boolean

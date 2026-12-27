@@ -288,7 +288,8 @@ function DevTools.Init()
 	-- "ToCannon <userId>" (кнопка «To Cannon», D116) |
 	-- "Carry <userId> <предмет> [редкость]" (сразу в руки) | "RoofShow <участок> …" (босс и Легендарные на крыше, D112) |
 	-- "MuseumFill <участки… | all> [off]" (все места музея живыми монстрами для показа — замер D114) |
-	-- "OwnerTest <userId> Fill|Raid|Tutorial|Boss" (обработчики кнопок тестового сервера владельца; профиль — только в памяти) |
+	-- "Storm [с какой секунды] | cut | off" (гроза на весь сервер без боя, D140; cut — уходит, как в подготовку к Судной ночи) |
+	-- "OwnerTest <userId> Fill|Raid|Tutorial|Boss|Storm" (обработчики кнопок тестового сервера владельца; профиль — только в памяти) |
 	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
 	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
@@ -805,8 +806,8 @@ function DevTools.Init()
 				end
 				local target = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
 				local action = words[3] or ""
-				if not target or not table.find({ "Fill", "Raid", "Tutorial", "Boss" }, action) then
-					return "OwnerTest <userId> Fill | Raid | Tutorial | Boss"
+				if not target or not table.find({ "Fill", "Raid", "Tutorial", "Boss", "Storm" }, action) then
+					return "OwnerTest <userId> Fill | Raid | Tutorial | Boss | Storm"
 				end
 				if not require(ServerScriptService.Server.Util.OwnerTest).IsOwner(target) then
 					return "не владелец места"
@@ -826,6 +827,23 @@ function DevTools.Init()
 					now.phase,
 					math.ceil(now.endsAt - GameTime.Now())
 				)
+			elseif command == "Storm" then
+				-- гроза на весь сервер без боя (D140, только Studio); на тестовом сервере — кнопка «Storm»
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local StormService = require(ServerScriptService.Server.Services.StormService)
+				if words[2] == "cut" then
+					StormService.Cut()
+					return "гроза уходит"
+				elseif words[2] == "off" then
+					StormService.Forget()
+					return "грозы нет"
+				end
+				local from = workspace:GetServerTimeNow() - (tonumber(words[2]) or 0)
+				return if StormService.Start(nil, from)
+					then "гроза"
+					else "сейчас грозы нет: Судная ночь"
 			elseif command == "RoofShow" then
 				-- крыша D112 (только Studio): «RoofShow <участок> [биом босса] [4 вида | -]», «RoofShow <участок> off»
 				if not RunService:IsStudio() then

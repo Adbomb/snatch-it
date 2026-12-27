@@ -207,6 +207,7 @@ Throw.OneOf,1 of {1},,,1 из {1}
 ,Loading the world…,,,Загружаем мир…
 Announce.BossCaught,{1} scored a BOSS: {2}!,,,{1} выбил БОССА: {2}!
 Announce.ZoneBoss,Zone {1} boss,,,босс биома {1}
+Storm.Fight,{1} is fighting the {2}!,,,{1} вышел на бой: {2}!
 ,Victory! Bring the loot to your museum,,,Победа! Неси добычу в свой музей
 ,"You won, but couldn't take the item",,,"Победа, но предмет забрать не вышло"
 Battle.BossWon,{1} won! Get stronger and try again,,,{1} победил! Набери силы и попробуй снова

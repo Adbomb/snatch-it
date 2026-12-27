@@ -975,6 +975,9 @@ GameConfig.Sounds = {
 	},
 	LobbyPause = 6,
 	MusicVolume = { Lobby = 0.25, Throw = 0.5 },
+	-- Гроза на весь сервер (D140): музыка с громом и дождём внутри, 120 с, не петля (docs/AUDIO.md). Volume — общая громкость,
+	-- заметно громче лобби; Duck — во сколько раз тише под своим показом поимки.
+	Storm = { Id = "rbxassetid://83475843345946", Volume = 0.65, Duck = 0.3 },
 	MusicFade = { Fade = 0.25, Back = 0.5 },
 }
 

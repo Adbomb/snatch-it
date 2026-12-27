@@ -119,6 +119,7 @@ local storm, stormFlash, stormAir = 0, 0, 1
 local stormLook: any = nil
 local stormSky: Sky? = nil -- тёмное небо боя
 local skyShown: string? = nil -- какое небо стоит вместо неба зоны
+local scenesAway = false -- бой D139: частиц и островов зоны не видно
 
 local function stormy(target: Instance): boolean
 	return target == Lighting
@@ -211,6 +212,35 @@ local function stormApply()
 	swapSky(S.Sky)
 end
 
+-- Чего гроза не красит (солнце, оттенок), то и под ней — по зоне игрока. Экран закрыт боем — сразу: перехода никто не видит.
+local function beyondStorm(target: Instance, goal: { [string]: any }): { [string]: any }
+	local S = stormLook or ZoneAtmosphere.Storm
+	local look: { [string]: any } = if target == Lighting
+		then S.Lighting
+		elseif target == atmosphere then S.Atmosphere
+		elseif target == clouds then S.Clouds
+		elseif target == bloom then S.BloomLook or { Intensity = true }
+		else S.ColorCorrection or {}
+	local rest = {}
+	for key, value in goal do
+		if look[key] == nil then
+			if scenesAway then
+				(target :: any)[key] = value
+			else
+				rest[key] = value
+			end
+		end
+	end
+	return rest
+end
+
+local function play(target: Instance, goal: { [string]: any }): Tween
+	local t = TweenService:Create(target, TweenInfo.new(ZoneAtmosphere.Fade, Enum.EasingStyle.Sine), goal)
+	table.insert(tweens, t)
+	t:Play()
+	return t
+end
+
 local function tween(target: Instance, goal: { [string]: any }): Tween?
 	if next(goal) == nil then
 		return nil
@@ -222,13 +252,13 @@ local function tween(target: Instance, goal: { [string]: any }): Tween?
 			clean[key] = value
 		end
 		if storm > 0 and stormy(target) then
-			return nil -- вид зоны запомнен, на экране — гроза (Storm)
+			goal = beyondStorm(target, goal) -- вид зоны запомнен, на экране — гроза (Storm)
+			if next(goal) == nil then
+				return nil
+			end
 		end
 	end
-	local t = TweenService:Create(target, TweenInfo.new(ZoneAtmosphere.Fade, Enum.EasingStyle.Sine), goal)
-	table.insert(tweens, t)
-	t:Play()
-	return t
+	return play(target, goal)
 end
 
 -- ── Солнце ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -344,6 +374,12 @@ local function applySky(profile: ZoneAtmosphere.Profile, faces: { [string]: stri
 		zoneSky = sky
 	elseif placeSky and placeSky.Parent ~= Lighting then
 		placeSky.Parent = Lighting
+	end
+	-- под грозой стоит её небо: из двух сразу движок спустя секунду-другую взял бы новое, и цвет туч прыгнул бы
+	local under = skyShown
+	if under then
+		skyShown = nil
+		swapSky(under)
 	end
 end
 
@@ -555,7 +591,6 @@ type Scene = {
 }
 
 local scenes: { Scene } = {}
-local scenesAway = false -- бой D139: частиц и островов зоны не видно
 
 local function placeScenes()
 	local parent = if scenesAway or stormAir <= 0 then nil else workspace
@@ -948,6 +983,10 @@ function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?,
 				if target and stormy(target) then
 					tweens[i]:Cancel()
 					table.remove(tweens, i)
+					local rest = beyondStorm(target, goals[target] or {})
+					if next(rest) ~= nil then
+						play(target, rest) -- новый — в конец списка, цикл идёт к началу
+					end
 				end
 			end
 			if not clouds then
