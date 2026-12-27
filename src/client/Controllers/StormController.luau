@@ -56,6 +56,7 @@ local function group(): SoundGroup
 	if not bus then
 		local g = Instance.new("SoundGroup")
 		g.Name = "Storm"
+		g.Volume = 1 -- у новой SoundGroup в Roblox 0.5: без этой строки гроза вдвое тише дорожки боя
 		-- те же настройки, что у группы «Показ» с дорожкой боя: одна и та же музыка звучит одинаково громко
 		local comp = Instance.new("CompressorSoundEffect")
 		comp.Threshold, comp.Ratio, comp.Attack, comp.Release = MIX.Threshold, MIX.Ratio, MIX.Attack, MIX.Release
