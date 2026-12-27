@@ -255,8 +255,9 @@ class Rig:
             put(0.0)
         return j[name][1] @ DOWN
 
-    def swing(self, js, dt, floor=0.0, loop=False, cuts=(), size=None, gravity=30.0, damp=0.45):
-        """Маятник цепей по кадрам js: отстают от корпуса и докачиваются. loop — цикл: гоняем до повторения."""
+    def swing(self, js, dt, floor=0.0, loop=False, cuts=(), size=None, gravity=30.0, damp=0.45, start=None):
+        """Маятник цепей по кадрам js: отстают от корпуса и докачиваются. loop — цикл: гоняем до повторения. start — куда
+        цепи отнесены в начале плана (мир): дальше доходят сами."""
         if "ChainL" not in self.parent:
             return
         length = 0.66 * float(np.ptp(self.hull["ChainL"][:, 1]))
@@ -272,7 +273,7 @@ class Rig:
                 self.child(j, "Chain" + t, size=z)
                 p = j["Chain" + t][0]
                 if d is None or k in cuts:
-                    d, v, was = DOWN.copy(), np.zeros(3), [p, p]
+                    d, v, was = DOWN.copy() if start is None else unit(np.asarray(start, float)), np.zeros(3), [p, p]
                     d = self.hang(j, t, d, floor, z)
                     continue
                 step = dt if np.isscalar(dt) else dt[k]

@@ -4,7 +4,9 @@
 из клипа боя (assets/models/Boss1_DogFight/clip.json). В игру ничего не пишет.
 Запуск: blender --background --factory-startup --python boss_motion_show.py -- <кадры.json> <old|new> <папка> <что> [ширина] [проб]
   что — «182:408:2» (кадры 1/60 с: от, до, шаг) или «=182,190,200»; у клипов вне боя номера кадров свои, камера — в кадрах.
-Переменная SHOW_VIEW — side | front | near | top: своя камера вместо камеры клипа (для разбора).
+Переменная SHOW_VIEW — side | front | near | top: своя камера вместо камеры клипа (для разбора). SHOW_DARK=1 — силуэт: пёс
+чёрный, небо светлое, глаза видны (проверка галопа 3,03–4,82). SHOW_END — кадры конца боя (scripts/lune/dog_end_dump.luau):
+из них камера и герой с T 35,27; без неё — assets/models/Boss1_DogFight/end.json.
 Зависит от: <босс>.blend из boss2_export.py join (папка BOSS2_TMP), карты assets/textures/art/<имя>.
 """
 
@@ -22,6 +24,7 @@ AX = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Roblox → Blender
 AX4 = AX.to_4x4()
 LOOKS = {"old": "Boss1Dog2", "new": "Boss1Dog2Flex"}
 VIEW = os.environ.get("SHOW_VIEW")
+DARK = os.environ.get("SHOW_DARK")
 
 
 def bsdf(m):
@@ -74,6 +77,11 @@ class Boss:
             nt.links.new(maps["normal"].outputs[0], bump.inputs["Color"])
             nt.links.new(bump.outputs[0], b.inputs["Normal"])
             b.inputs["Roughness"].default_value = 0.78
+            if DARK:
+                nt.links.remove(b.inputs["Base Color"].links[0])
+                b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+                b.inputs["Roughness"].default_value = 1
+                gain.inputs[1].default_value, gain.inputs[2].default_value = 0.0, 0.0
             mats[kind] = m
         self.parts, self.pivot = {}, {n: Vector(p["pivot"]) for n, p in rig["parts"].items()}
         for o in list(sc.objects):
@@ -199,6 +207,10 @@ def main():
     sc = bpy.context.scene
     boss = Boss(sc, LOOKS[who])
     world(sc, fight)
+    last = {}
+    if fight:
+        with open(os.environ.get("SHOW_END") or os.path.join(ROOT, "assets", "models", "Boss1_DogFight", "end.json"), encoding="utf-8") as f:
+            last = {r["frame"]: r for r in json.load(f)}
     if fight:
         with open(os.path.join(ROOT, "assets", "models", "Boss1_DogFight", "clip.json"), encoding="utf-8") as f:
             clip = json.load(f)
@@ -228,7 +240,7 @@ def main():
     for f in frames:
         path = os.path.join(out, f"{f:05d}.jpg")
         js = rows[str(f)]
-        size = data["size"]
+        size = data["size"] * data.get("sizes", {}).get(str(f), 1)
         boss.put(js, size)
         if fight:
             t = clip["t"]
@@ -239,14 +251,20 @@ def main():
             c = [p + (q - p) * k for p, q in zip(clip["camera"][i], clip["camera"][n])]
             hero.put(clip["player"]["hips"][i], {q: v[i] for q, v in clip["player"]["joints"].items()}, clip["lovibum"][i])
             T, eye, look, fov, roll = f / 60, Vector(c[:3]), Vector(c[3:6]), c[6], c[7]
+            if f >= min(last):
+                r = last[f]
+                hero.put(r["hips"], r["hero"], r["ball"])
+                eye, look, fov, roll = Vector(r["eye"]), Vector(r["look"]), r["fov"], 0
             for q in range(3):
                 hero.beam(q, None, None)
             for beam in clip["beams"]:
-                if beam["a"] <= T <= beam["b"]:
+                if beam["a"] <= T <= beam["b"] and beam["to"] != "Torso":
                     old = "Pelvis" not in js
                     to = {"Jaw": ("Jaw", (0, 0.1, 0.6)), "Belly": ("Torso", (0, 0.6, 1.6)), "Paw": ("BLowerL" if old else "BFootL", (0, -1.6, 0) if old else (0, 0, 0)), "Head": ("Head", (0, 0.2, 2.6))}.get(beam["to"])
                     if to:
                         hero.beam(0, cf(clip["lovibum"][i][:7]) @ Vector((0, 1.8, 0)), boss.point(js, *to, size))
+            if f >= min(last):
+                hero.beam(0, cf(last[f]["ball"]) @ Vector((0, 1.5, 0)), boss.point(js, "Head", (0, 0.2, 2.6), size))
         else:
             eye, look, fov, roll = Vector(data["views"][str(f)][:3]), Vector(data["views"][str(f)][3:6]), data["views"][str(f)][6], 0
         if VIEW:

@@ -1,10 +1,11 @@
-"""Гибкий пёс (D142 п. 10) в бою: ПРОБА на двух кусках — T 3,03–6,8 и 16,62–22,9 с. В игру ничего не пишет.
+"""Гибкий пёс (D142 п. 10–11) в бою D139 и в конце боя D140: живые движения на всех планах, T 3,03–39,61 с.
 
 Основа — прежний бой нового пса (dog2_fight.py): дорожка груди, морда, места и время опор, удары. Поверх — волна от таза,
 сгиб спины, замахи, отдача, дыхание, хватание воздуха, отряхивание; руки и ноги решаются заново с запястьем и щиколоткой.
-Числа исполнения — в SHOTS: на план дорожки (T, значение). Повороты — (наклон носом вниз, поворот влево, крен), градусы.
-Запуск: python scripts/bosses2/dog_flex_fight.py <основа.pkl> <кадры.json>; основы нет — решит прежний бой и сохранит её (полминуты).
-Дальше кадры берёт scripts/blender/bosses2/boss_motion_show.py. Зависит от: beast.py, fist_rig.py, dog2_fight.py, numpy, scipy.
+Числа исполнения — в dog_flex_shots.py: на план дорожки (T, значение). Повороты — (наклон носом вниз, поворот влево, крен), °.
+Запуск: python scripts/bosses2/dog_flex_fight.py <основа.pkl> <кадры.json> [план…]; основы нет — решит прежний бой и сохранит её
+(минута). Названы планы — считает только их. Дальше кадры берёт scripts/blender/bosses2/boss_motion_show.py.
+Зависит от: beast.py, fist_rig.py, dog2_fight.py, dog_flex_shots.py, assets/models/Boss1_DogFight/end.json, numpy, scipy.
 """
 
 import json
@@ -17,129 +18,48 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dog_flex_shots import SHOTS  # noqa: E402
 from fist_rig import Rig  # noqa: E402
 from beast import DOWN, FPS, LEAD, ROOT, SIDES, Beast, Clock, about, angle, cap, even, exp, follow, keys, knock, log, mat, mixr, quat, smooth, speeds, spring, still, sway, unit  # noqa: E402
 
 SCALE = 2.0325
-HOLDS = ((3.0, 0.0), (6.28, 0.13), (10.583, 0.12), (12.398, 0.14), (13.565, 0.12), (18.405, 0.05), (19.484, 0.16), (27.854, 0.14))
-HITS = ((6.234, 0.176), (18.385, 0.07), (19.43, 0.214), (22.856, 0.0))  # миги ударов и остановки за ними
+HOLDS = ((3.0, 0.0), (6.28, 0.13), (10.583, 0.12), (12.398, 0.14), (13.565, 0.12), (18.405, 0.05), (19.484, 0.16), (27.854, 0.14), (32.943, 0.18))
+# миги ударов и остановки за ними
+HITS = ((6.234, 0.176), (10.54, 0.163), (12.349, 0.189), (13.52, 0.165), (18.385, 0.07), (19.43, 0.214), (22.856, 0.0), (27.804, 0.19), (32.943, 0.18), (36.277, 0.0), (37.943, 0.0))
 JUMP, HEAL = 1251, 14  # кадр, где старый клип перескакивает (T 20,85), и за сколько кадров это сгладить
 UP = np.array([0.0, 1.0, 0.0])
 
-# Дорожки плана: drive — волна тела; spine — сгиб спины (− свернулся, + прогнулся); y, x, z — сдвиг груди (стады кадра, оси
-# груди без наклона); head — добавка к повороту морды; jaw — к пасти; shrug — плечи вверх; tail — хвост; ears — уши назад;
-# FL … BR — добавка к месту кулака или ступни в воздухе (оси груди или таза); fist — кисть согнута.
-# knock — (миг, наклон, сдвиг вниз, сгиб): отдача; breath — (вдохов в секунду, сила по времени); shake — отряхивание.
-SHOTS = [
-    dict(name="галоп", a=182, b=287, quit=0.35, trim=6, 
-         spine=[(3.03, 10), (3.28, -27), (3.55, 17), (3.95, -30), (4.21, 15), (4.55, -25), (4.68, 4), (4.80, -24)],
-         # задние встали — грудь вверх, кулаки летят вперёд; кулаки встали — грудь вниз, таз догоняет
-         drive=[(3.03, (4, 0, 0)), (3.26, (-9, -7, -9)), (3.50, (9, 6, 8)), (3.72, (2, 0, 0)), (3.93, (-10, 7, 9)), (4.18, (10, -6, -8)), (4.34, (2, 0, 0)), (4.52, (-9, -6, -7)), (4.68, (6, 0, 0)), (4.80, (14, 0, 0))],
-         y=[(3.03, 0.9), (3.27, -0.6), (3.52, -1.7), (3.64, -1.2), (3.80, 1.4), (3.96, -0.2), (4.21, -1.6), (4.32, -1.0), (4.44, 0.5), (4.55, -0.5), (4.70, -1.5), (4.80, -2.0)],
-         head=[(3.03, (-6, 0, 0)), (3.34, (13, 5, 6)), (3.60, (-12, -4, -6)), (4.00, (14, -5, -6)), (4.28, (-12, 5, 6)), (4.56, (12, 0, 0)), (4.80, (-8, 0, 0))],
-         jaw=[(3.03, 6), (3.36, 16), (3.64, -8), (4.03, 16), (4.30, -8), (4.60, 14), (4.80, 4)],
-         FL=[(3.03, (0, 0, 0)), (3.10, (0, 0, 0)), (3.27, (0.3, 0.7, 0.2)), (3.44, (0, 0, 0)), (3.78, (0, 0, 0)), (3.97, (0.3, 0.7, 0.2)), (4.13, (0, 0, 0)), (4.68, (0, 0, 0))],
-         FR=[(3.03, (0, 0, 0)), (3.14, (0, 0, 0)), (3.32, (-0.3, 0.7, 0.2)), (3.50, (0, 0, 0)), (3.82, (0, 0, 0)), (4.02, (-0.3, 0.7, 0.2)), (4.19, (0, 0, 0)), (4.68, (0, 0, 0))],
-         tail=[(3.03, (-10, 8, 0)), (3.4, (22, -10, 0)), (3.72, (-18, 8, 0)), (4.05, (22, -8, 0)), (4.34, (-18, 10, 0)), (4.62, (20, 0, 0)), (4.80, (-10, 0, 0))],
-         ears=[(3.03, 18), (4.80, 24)], look=0.0),
-    dict(name="прыжок", a=287, b=373,
-         spine=[(4.78, -26), (4.90, -20), (5.12, 24), (5.42, 26), (5.80, -24), (6.02, -30), (6.22, -6)],
-         drive=[(4.78, (14, 0, 0)), (4.88, (10, 0, 0)), (5.14, (-18, 4, 5)), (5.45, (-14, -3, -4)), (5.84, (4, -5, -5)), (6.02, (-10, 0, 0)), (6.22, (16, 0, 0))],
-         y=[(4.78, -2.0), (4.88, -1.6), (5.15, 0.4), (5.5, 0.3), (6.0, 0.4), (6.22, 0)],
-         head=[(4.78, (-8, 0, 0)), (5.1, (-14, 0, 0)), (5.5, (-4, 6, 4)), (5.95, (-12, 0, 0)), (6.22, (12, 0, 0))],
-         jaw=[(4.78, 2), (5.2, 14), (5.9, 4), (6.22, 16)],
-         FL=[(4.78, (0, -0.6, 0)), (5.10, (1.2, 2.4, 2.0)), (5.45, (1.8, 2.8, 0.8)), (5.92, (0.2, 3.0, -1.8)), (6.10, (0, 0.6, 0.4)), (6.22, (0, 0, 0))],
-         FR=[(4.78, (0, -0.6, 0)), (5.14, (-1.2, 2.2, 2.0)), (5.50, (-1.8, 2.8, 0.8)), (5.95, (-0.2, 3.0, -1.8)), (6.12, (0, 0.6, 0.4)), (6.22, (0, 0, 0))],
-         BL=[(4.78, (0, 0, 0)), (5.15, (0.4, -1.0, -2.6)), (5.5, (0.5, -0.6, -2.2)), (5.95, (0.3, 1.6, 1.4)), (6.22, (0, 0, 0))],
-         BR=[(4.78, (0, 0, 0)), (5.22, (-0.4, -1.0, -2.8)), (5.56, (-0.5, -0.4, -1.8)), (5.98, (-0.3, 1.6, 1.4)), (6.22, (0, 0, 0))],
-         tail=[(4.78, (-20, 0, 0)), (5.15, (26, 8, 0)), (5.6, (10, -10, 0)), (6.0, (-22, 0, 0)), (6.22, (12, 0, 0))],
-         ears=[(4.78, 26), (5.3, 34), (6.22, 4)], look=0.0),
-    dict(name="удар оземь", a=373, b=455,
-         spine=[(6.22, -8), (6.62, 6), (6.9, -5), (7.2, -8), (7.5, 14)],
-         drive=[(6.22, (10, 0, 0)), (6.62, (2, 5, 4)), (6.86, (-4, -6, -5)), (7.15, (4, 5, 4)), (7.32, (10, 0, 0)), (7.58, (-14, 0, 0))],
-         y=[(6.22, 0), (6.7, 0), (7.3, -0.7), (7.58, 0.5)],
-         head=[(6.22, (4, 0, 0)), (6.66, (-2, -9, -5)), (6.95, (4, 10, 6)), (7.2, (10, 0, 0)), (7.58, (-12, 0, 0))],
-         jaw=[(6.22, 10), (6.7, 0), (7.58, 10)],
-         tail=[(6.22, (10, 0, 0)), (6.8, (0, 14, 0)), (7.1, (0, -14, 0)), (7.58, (14, 0, 0))],
-         ears=[(6.22, 4), (6.8, 14), (7.58, 26)],
-         knock=[(6.234, 11, 1.6, -15)], breath=(1.1, [(6.6, 0.0), (6.9, 0.7), (7.3, 0.2)]), look=0.0),
-    dict(name="луч под брюхо", a=997, b=1094,
-         spine=[(16.62, -10), (16.79, -14), (16.98, 27), (17.24, -28), (17.50, 25), (17.76, -27), (18.00, 20), (18.22, -14)],
-         drive=[(16.62, (4, 0, 0)), (16.79, (8, 0, 0)), (16.98, (-13, 9, 14)), (17.24, (11, -10, -12)), (17.50, (-12, -8, 15)), (17.76, (12, 10, -13)), (18.00, (-8, 6, 9)), (18.22, (8, 0, 0))],
-         y=[(16.62, 0), (16.95, 0.7), (17.24, -0.4), (17.5, 0.6), (17.76, -0.4), (18.22, 0)],
-         head=[(16.62, (0, 0, 0)), (16.84, (10, 0, 0)), (17.05, (-16, 14, 10)), (17.32, (14, -14, -12)), (17.58, (-14, -12, 12)), (17.84, (13, 12, -10)), (18.08, (-8, 0, 0)), (18.22, (2, 0, 0))],
-         jaw=[(16.62, 0), (16.84, -6), (17.05, 12), (17.32, -8), (17.58, 12), (17.84, -8), (18.08, 8), (18.22, 0)],
-         paddle=dict(freq=1.9, on=[(16.62, 0.25), (16.95, 1.0), (17.9, 1.0), (18.2, 0.0)], FL=(0.0, 1.0), FR=(0.5, 2.7), BL=(0.5, 1.9), BR=(0.0, 1.9)),
-         tail=[(16.62, (0, 0, 0)), (17.05, (28, 16, 0)), (17.32, (-26, -16, 0)), (17.58, (26, -16, 0)), (17.84, (-24, 16, 0)), (18.22, (8, 0, 0))],
-         ears=[(16.62, 10), (17.0, 26), (18.22, 16)], look=0.0),
-    dict(name="споткнулся", a=1094, b=1145,
-         spine=[(18.23, -16), (18.36, -8), (18.62, 20), (18.82, -14), (19.08, 12)],
-         drive=[(18.23, (6, 0, 0)), (18.37, (12, 0, 0)), (18.60, (-7, 10, 8)), (18.82, (13, -8, -9)), (19.08, (6, 6, 12))],
-         y=[(18.23, 0.3), (18.4, 0), (18.62, 0.5), (18.84, -1.0), (19.08, 0.3)],
-         head=[(18.23, (-6, 0, 0)), (18.45, (8, 0, 0)), (18.66, (-12, 12, 6)), (18.90, (14, -8, -8)), (19.08, (-6, 6, 8))],
-         jaw=[(18.23, 6), (18.45, 0), (18.7, 14), (18.95, 2), (19.08, 10)],
-         paddle=dict(freq=2.1, on=[(18.23, 0.0), (18.55, 0.2), (18.75, 0.8), (19.08, 1.0)], FL=(0.0, 2.0), FR=(0.5, 2.0), BL=(0.3, 1.4), BR=(0.8, 1.4)),
-         tail=[(18.23, (10, 0, 0)), (18.5, (-14, 12, 0)), (18.75, (22, -14, 0)), (19.08, (-12, 14, 0))],
-         ears=[(18.23, 10), (19.08, 26)], knock=[(18.385, 8, 1.1, -10)], look=0.0),
-    dict(name="падение", a=1145, b=1226,
-         # бок падает волной: плечо в миг удара, таз и морда позже
-         spine=[(19.08, 14), (19.30, 20), (19.47, 6), (19.74, -14), (19.98, -20), (20.22, -24), (20.42, 8)],
-         drive=[(19.08, (4, 6, 10)), (19.26, (-4, 8, 14)), (19.42, (4, 0, -4)), (19.76, (4, -4, 5)), (20.0, (7, 4, -3)), (20.24, (12, 0, 0)), (20.42, (-6, 0, -10))],
-         lag=[(19.08, 14), (19.36, 24), (19.52, -4), (19.78, 5), (20.0, 0), (20.42, 0)],
-         y=[(19.08, 0.4), (19.24, 0.7), (19.36, -0.9), (19.5, -0.2), (19.76, 0.75), (19.94, 0.0), (20.2, -0.1), (20.42, 0.5)],
-         head=[(19.08, (-10, 8, 0)), (19.38, (-20, 0, 12)), (19.68, (12, 0, -10)), (19.84, (-9, 0, 6)), (20.02, (6, 6, 0)), (20.24, (10, -6, 0)), (20.42, (-14, 0, 14))],
-         jaw=[(19.08, 8), (19.36, 14), (19.70, -10), (20.0, 4), (20.24, -8), (20.42, 6)],
-         paddle=dict(freq=2.3, on=[(19.08, 1.0), (19.36, 0.8), (19.46, 0.4), (19.72, 0.75), (20.0, 0.55), (20.2, 0.7), (20.42, 0.0)], FL=(0.0, 2.2), FR=(0.5, 2.6), BL=(0.3, 1.8), BR=(0.8, 1.8)),
-         tail=[(19.08, (-14, 14, 0)), (19.4, (18, -16, 0)), (19.62, (-14, 10, 0)), (19.9, (12, 6, 0)), (20.42, (-8, 0, 0))],
-         ears=[(19.08, 28), (19.6, 0), (20.42, 14)], breath=(1.5, [(19.75, 0.0), (19.95, 0.9), (20.3, 0.6)]),
-         knock=[(19.43, 3, 0.7, 0)], look=0.0),
-    dict(name="отряхивается", a=1226, b=1306, land=20, wait=0.2,
-         shake=dict(freq=3.3, on=[(20.43, 0.55), (20.6, 1.0), (21.2, 1.0), (21.62, 0.0)], head=34, chest=13, pelvis=17, tail=34, wave=0.075),
-         spine=[(20.43, 0), (20.75, 8), (21.2, -6), (21.55, 4), (21.77, -4)],
-         drive=[(20.43, (4, 0, 0)), (20.7, (9, 0, 0)), (21.2, (7, 0, 0)), (21.5, (-5, 0, 0)), (21.77, (4, 0, 0))],
-         y=[(20.43, 0), (20.8, -0.6), (21.25, -0.5), (21.55, 0.4), (21.77, 0)],
-         head=[(20.43, (8, 0, 0)), (20.9, (14, 0, 0)), (21.3, (8, 0, 0)), (21.6, (-6, 0, 0)), (21.77, (4, 0, 0))],
-         jaw=[(20.43, 0), (21.2, -6), (21.77, 0)],
-         ears=[(20.43, 0), (21.5, 0), (21.77, 26)], tail=[(20.43, (0, 0, 0)), (21.77, (0, 0, 0))],
-         breath=(1.25, [(21.3, 0.0), (21.7, 1.0)]), look=0.0),
-    dict(name="крупный план", a=1306, b=1365,
-         spine=[(21.77, -3), (22.75, -9)], drive=[(21.77, (0, 0, 0)), (22.2, (1, 4, 4)), (22.75, (1, -4, -4))],
-         head=[(21.77, (-6, 0, 0)), (22.3, (-4, 0, 0)), (22.75, (-7, 0, 0))], jaw=[(21.77, 0), (22.75, 0)],
-         ears=[(21.77, 34), (22.75, 40)], tail=[(21.77, (0, 0, 0)), (22.75, (10, 0, 0))],
-         breath=(1.35, [(21.77, 1.25), (22.75, 1.25)]), look=0.0),
-    dict(name="молния", a=1365, b=1421,
-         spine=[(22.75, -9), (22.86, -9), (22.98, 28), (23.3, 22), (23.68, 14)],
-         drive=[(22.75, (3, 0, 0)), (22.86, (6, 0, 0)), (23.0, (-20, 0, 0)), (23.68, (-12, 0, 0))],
-         head=[(22.75, (-4, 0, 0)), (22.88, (6, 0, 0)), (23.02, (-16, 0, 0)), (23.68, (-8, 0, 0))],
-         ears=[(22.75, 38), (22.9, 38), (23.05, -10), (23.68, 10)], tail=[(22.75, (8, 0, 0)), (23.02, (30, 0, 0)), (23.68, (10, 0, 0))],
-         breath=(1.35, [(22.75, 1.25), (22.84, 1.0), (22.95, 0.0)]), look=0.0),
-]
 
 
 def solve(path):
-    """Прежний бой нового пса (dog2_fight.py) → файл-основа: место и поворот частей, опоры, цели."""
+    """Прежний бой и конец боя нового пса (dog2_fight.py) → файл-основа: место и поворот частей, опоры, цели."""
     import dog2_fight as F
 
-    with open(os.path.join(ROOT, "assets", "models", "Boss1_DogFight", "clip.json"), encoding="utf-8") as f:
-        clip = json.load(f)
-    fit = F.Fit(Rig("Boss1Dog2"), F.clip_take(clip), [F.meet, F.open_side, F.nose])
-    fit.solve()
-    if F.aside(fit):
+    def read(name):
+        with open(os.path.join(ROOT, "assets", "models", "Boss1_DogFight", name), encoding="utf-8") as f:
+            return json.load(f)
+
+    rig, out = Rig("Boss1Dog2"), {}
+    for name, take, edit in (("fight", F.clip_take(read("clip.json")), [F.meet, F.open_side, F.nose]), ("end", F.end_take(read("end.json")), [F.tuck])):
+        fit = F.Fit(rig, take, edit)
         fit.solve()
-    k = fit.k
+        if name == "fight" and F.aside(fit):
+            fit.solve()
+        k = fit.k
+        out[name] = {"frames": k.frames, "cuts": k.cuts, "js": fit.js, "hold": fit.hold, "stands": fit.stands, "sides": fit.sides,
+                     "goal": fit.goal, "lids": k.lids, "size": k.size, "upright": fit.upright, "tips": fit.tips}
     with open(path, "wb") as f:
-        pickle.dump({"frames": k.frames, "cuts": k.cuts, "js": fit.js, "hold": fit.hold, "stands": fit.stands, "sides": fit.sides,
-                     "goal": fit.goal, "lids": k.lids, "size": k.size, "upright": fit.upright, "tips": fit.tips}, f)
+        pickle.dump(out, f)
 
 
 class Base:
-    """Прежний бой нового пса на ровной сетке 1/60 с."""
+    """Прежний бой нового пса (part — fight или end) на ровной сетке 1/60 с."""
 
-    def __init__(self, path):
+    def __init__(self, path, part="fight"):
         if not os.path.exists(path):
             solve(path)
         with open(path, "rb") as f:
-            self.d = pickle.load(f)
+            self.d = pickle.load(f)[part]
         self.frames = self.d["frames"]
         self.old = Beast("Boss1Dog2Flex", "Boss1Dog2")
 
@@ -209,7 +129,7 @@ def play(base, rig, shot):
         return keys([(clock.body(t), v) for t, v in got], B + at)
 
     P, R = base.part(rows, "Torso", True)
-    P, R = gaussian_filter1d(P, 1.0, axis=0, mode="nearest"), soft(R, 1.0)
+    P, R = gaussian_filter1d(P, shot.get("body", 1.0), axis=0, mode="nearest"), soft(R, shot.get("body", 1.0))
     _, H = base.part(rows, "Head", True)
     H0, R0, J = base.part(rows, "Head")[1], base.part(rows, "Torso")[1], base.part(rows, "Jaw")[1]
     jaw0 = np.array([log(h.T @ m)[0] for h, m in zip(H0, J)])
@@ -254,7 +174,9 @@ def play(base, rig, shot):
 
     # грудь, таз, голова
     chest = [R[i] @ exp(drive["chest"][i] + air[i] + (pitch[i], 0, 0)) @ exp((0, 0, roll["chest"][i])) for i in range(n)]
+    ahead = [unit(r[:, 2] * (1, 0, 1)) if np.linalg.norm(r[[0, 2], 2]) > 0.3 else r[:, 2] for r in R]
     pos = P + np.outer(y - down, UP) + np.array([r[:, 0] * k for r, k in zip(R, spring(tr("x"), step, 2.0))])
+    pos = pos + np.array([w * k for w, k in zip(ahead, spring(tr("z"), step, 2.6))])
     look = [H[i] @ exp(headadd[i] + drive["head"][i] * 0.35 + (nod[i], 0, 0)) @ exp((0, 0, roll["head"][i])) for i in range(n)]
     pelvis = drive["pelvis"] * 1.25 - drive["chest"] + np.column_stack([spine + bend - 0.8 * pitch, np.zeros(n), roll["pelvis"] - roll["chest"] + lag]) - air * 0.7
 
@@ -268,41 +190,53 @@ def play(base, rig, shot):
         js.append(j)
 
     bare = [dict(j) for j in js]
-    rise = np.zeros(n)
+    rise, toward = sunk(rig, bare, Z), np.zeros((n, 3))
+    js = [{k: (p + UP * h, m) for k, (p, m) in j.items()} for j, h in zip(bare, rise)]
     for again in range(4):
-        over = limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero)
-        short, long = np.zeros(n), np.zeros(n)
+        over = limbs(base, rig, shot, rows, js, P, R, B, step, clock, {q: tr(q) for q in ("shrugL", "shrugR")}, lift, zero)
+        short, long = np.zeros(n), np.zeros((n, 3))
         for key in rig.keys:  # тело не садится ниже, чем складываются ноги: колено не щёлкает
             up, _, end = rig.names(key)
             full = (rig.bones[key][0] + rig.bones[key][1]) * Z
             short = np.maximum(short, [max(0.0, shot.get("fold", 0.46) * full - np.linalg.norm(j[end][0] - j[up][0])) for j in js])
-            for u, v in base.d["spans"][shot["name"], key]:  # и не поднимается выше, чем дотягивается стоящая рука
+            for u, v in base.d["spans"][shot["name"], key]:  # и не уходит дальше, чем дотягивается стоящая рука или нога
                 for i in range(u, v + 1):
-                    long[i] = max(long[i], over[key][i])
-        if max(short.max(), long.max()) < 0.04 or again == 3:
+                    if over[key][i] > 0.02:
+                        long[i] += unit(js[i][end][0] - js[i][up][0]) * over[key][i]
+        if max(short.max(), np.abs(long).max()) < 0.04 or again == 3:
             break
-        rise = rise + even(short * 1.1, 9, 3.0) - even(long * 1.6, 9, 3.0) * (short.max() < 0.05 or again > 0)
-        js = [{k: (p + UP * h, m) for k, (p, m) in j.items()} for j, h in zip(bare, rise)]
+        rise = rise + even(short * 1.1, 9, 3.0)
+        if short.max() < 0.05 or again > 0:
+            toward = toward + 1.3 * np.column_stack([even(np.clip(c, 0, None), 9, 3.0) - even(np.clip(-c, 0, None), 9, 3.0) for c in long.T])
+        js = [{k: (p + UP * h + w, m) for k, (p, m) in j.items()} for j, h, w in zip(bare, rise, toward)]
     ground(rig, js, Z)
 
-    # уши, хвост: на пружинах
+    # уши, хвост: на пружинах; slow — замедленная съёмка: доходят в несколько раз дольше
+    slow = shot.get("slow", {})
     for t, s in SIDES:
         at = np.array([j["Head"][0] + j["Head"][1] @ (rig.pivot["Ear" + t] - rig.pivot["Head"]) * Z for j in js])
         flick = tr("flick" + t)  # дёрнул ухом
         goal = [js[i]["Head"][1] @ exp(ear0[t][i]) @ exp((-ears[i], 0, s * flick[i])) for i in range(n)]
-        got = follow(goal, dt, 2.4, 0.32, 58, force(at), np.array([s * 0.75, -0.6, 0.1]), 0.9, ease=0.35)
+        got = follow(goal, dt, slow.get("ears", 2.4), 0.32, 58, force(at), np.array([s * 0.75, -0.6, 0.1]), 0.9 * slow.get("push", 1.0), ease=0.35)
         for i, j in enumerate(js):
             rig.child(j, "Ear" + t, j["Head"][1].T @ got[i], size=Z)
     at = np.array([j["Pelvis"][0] + j["Pelvis"][1] @ (rig.pivot["Tail"] - rig.pivot["Pelvis"]) * Z for j in js])
     goal = [js[i]["Pelvis"][1] @ exp(np.array(tail0[i]) * 0.7 + tail[i] + (0, 0, roll["tail"][i] - roll["pelvis"][i])) for i in range(n)]
-    got = follow(goal, dt, 2.2, 0.42, 45, force(at), np.array([0, -0.45, -0.9]), 0.5, ease=0.5)
+    got = follow(goal, dt, 2.2, 0.42, 45, force(at), np.array([0, -0.45, -0.9]), 0.5 * slow.get("push", 1.0), ease=0.5)
     for i, j in enumerate(js):
         rig.child(j, "Tail", j["Pelvis"][1].T @ got[i], size=Z)
     tip = follow([j["Tail"][1] @ exp((0.35 * tail[i][0], 0.5 * tail[i][1], 0)) for i, j in enumerate(js)], dt, 1.9, 0.35, 40, ease=0.3)
     for i, j in enumerate(js):
         rig.child(j, "TailTip", j["Tail"][1].T @ tip[i], size=Z)
+    declick(rig, js, frames, base.d["hold"], Z)
     lay(rig, js, Z)
-    rig.swing(js, dt, cuts={0}, size=np.full(n, Z), gravity=150.0, damp=0.3)
+    rig.swing(js, dt, cuts={0}, size=np.full(n, Z), gravity=slow.get("chain", 150.0), damp=0.3 if not slow else 0.12, start=shot.get("chains"))
+    grown = base.value(rows, base.d["size"])
+    for j, z in zip(js, grown):  # втягивается в Ловибум: всё тело меньше, поза та же
+        if z < 0.999:
+            at = j["Torso"][0]
+            for k, (p, m) in j.items():
+                j[k] = (at + (p - at) * z, m)
     return frames, js
 
 
@@ -340,7 +274,7 @@ def steps(tip, u, v, near=0.9):
     return [(a, b) for a, b in out if b - a >= 3]
 
 
-def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
+def limbs(base, rig, shot, rows, js, P, R, B, step, clock, shrugs, lift, zero):
     """Руки и ноги: в воздухе идут за телом с запаздыванием, на земле стоят."""
     n, Z = len(js), SCALE
     old, fr = base.old, base.d["frames"]
@@ -357,10 +291,18 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
         tip0 = np.array([p + m @ (rig.pivot[end] - rig.pivot[low] + rig.tip[end]) * Z for p, m in zip(pr, rl)])
         pole0 = base.value(rows, np.array(base.d["sides"][key]))
         twist = base.d["tips"][key][2]
+        # переступы: (от, до, вправо-влево и вперёд от корпуса, высота) — старая опора делится, дальше стоит на новом месте
+        moves = [(int(round(u * FPS)) - shot["a"], int(round(v * FPS)) - shot["a"], np.asarray(way, float), high) for u, v, way, high in shot.get("moves", {}).get(key, ())]
+        for u, v, way, _ in moves:
+            at = min(max(u, 0), n - 1)
+            z = unit(R[at][:, 2] * (1, 0, 1))
+            tip0 = tip0 + np.outer([ease((i - u) / (v - u)) for i in range(n)], np.array([z[2], 0, -z[0]]) * way[0] + z * way[1])
         # опоры: на каждую — одно место и один поворот кисти
         plant, flat, spans = tip0.copy(), soft(rl, 1.5), []
-        for _, u, v, still_ in base.d["stands"][key]:
-            u, v = fr[u] - shot["a"], fr[v] - shot["a"]
+        own_stands = shot.get("stand", {}).get(key)  # опоры заданы явно: (от, до, где — секунда старого клипа, сдвиг места)
+        for own, u, v, still_ in [(q, *q[:2], True) for q in own_stands] if own_stands else base.d["stands"][key]:
+            spot = min(max(int(round((own[2] if len(own) > 2 else u) * FPS)) - shot["a"], 0), n - 1) if own_stands else None
+            u, v = (int(round(u * FPS)) - shot["a"], int(round(v * FPS)) - shot["a"]) if own_stands else (fr[u] - shot["a"], fr[v] - shot["a"])
             if v < 0 or u >= n or v - u < 2:
                 continue
             u, v = max(u, 0), min(v, n - 1)
@@ -370,17 +312,20 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
                     continue
             if u == JUMP - shot["a"] and v - u < 8:  # и сразу после — шаг, а не опора
                 continue
-            for u, v in [(u, v)] if still_ else steps(tip0, u, v, shot.get("quit", 0.9)):
+            cut = [(u, v)]
+            for p, q, _, _ in moves:
+                cut = [w for a, b in cut for w in ((a, min(b, p)), (max(a, q), b)) if w[1] - w[0] > 2]
+            for u, v in cut if still_ else [w for a, b in cut for w in steps(tip0, a, b, shot.get("quit", 0.9))]:
                 if key[0] == "B" and v < n - 1 and "trim" in shot:
                     v = min(v, max(u + 3, v - shot["trim"]))  # толкнулся и сразу отрывает: нога не вытягивается в струну
                 spans.append((u, v))
                 w = grip(n, [(u, v)])
-                m = rl[u + (v - u) // 3]
+                m = rl[spot if own_stands else u + (v - u) // 3]
                 if key[0] == "B":  # ступня — плашмя, носком туда же
                     ahead = m @ np.array([0.0, 0.0, 1.0])
                     m = about((0, 1, 0), math.degrees(math.atan2(ahead[0], ahead[2])))
                 flat = [mixr(f, m, k) for f, k in zip(flat, w)]
-                plant += (tip0[u : v + 1].mean(axis=0) - plant) * w[:, None]
+                plant += ((tip0[spot] + (np.array([own[3][0], 0, own[3][1]]) if len(own) > 3 else 0) if own_stands else tip0[u : v + 1].mean(axis=0)) - plant) * w[:, None]
         wait = np.zeros(n)  # до своего мига ступня держится над землёй: касание — в тот же кадр, что и было
         for u, _ in spans:
             for i in range(max(u - 7, 0), u):
@@ -390,12 +335,18 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
             top = min(1.6, 0.3 + 0.3 * float(np.linalg.norm((plant[q] - plant[p])[[0, 2]])))
             for i in range(p + 1, q if 9 < q - p < 40 else p):
                 wait[i] = max(wait[i], top * math.sin(math.pi * (i - p) / (q - p)))
+        for u, v, _, high in moves:
+            for i in range(max(u + 1, 0), min(v, n)):
+                wait[i] = max(wait[i], high * math.sin(math.pi * (i - u) / (v - u)))
         base.d.setdefault("spans", {})[shot["name"], key] = row
         hold = grip(n, spans, shot.get("land", 11))
+        base.d.setdefault("hold", {})[key] = hold
         # куда идёт кончик, если он в воздухе: от плеча (бедра), вместе с новым телом
         free, turn, pole = [], [], []
+        wrist = spring(keys([(clock.body(t), v) for t, v in shot["hand" + key]], B), step) if "hand" + key in shot else zero
         shrug = np.array([side * 0.1, 1.0, 0.0]) if key[0] == "F" else np.zeros(3)
-        move = [shrug * lift[i] for i in range(n)]
+        rise = lift + (spring(np.asarray(shrugs["shrug" + key[1]]), step) if key[0] == "F" else 0.0)
+        move = [shrug * rise[i] for i in range(n)]
         full = (rig.bones[key][0] + rig.bones[key][1]) * Z
         for i in range(n):
             root = rig.root(js[i], key, Z, move[i])
@@ -411,7 +362,7 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
             near = shot.get("near", {}).get(key[0], 0.62 if key[0] == "F" else 0.74) * full  # ближе рука не складывается: локоть не щёлкает
             way = way / far * (near + math.log1p(math.exp((far - near) / (0.06 * full))) * 0.06 * full)
             free.append(js[i][holder][1].T @ way)
-            turn.append(w @ rl[i])
+            turn.append(w @ rl[i] @ exp(wrist[i]))
             pole.append(R[i].T @ pole0[i])
         free = gaussian_filter1d(np.array(free), 1.8, axis=0, mode="nearest")
         free = np.array([rig.root(js[i], key, Z, move[i]) + js[i][holder][1] @ free[i] for i in range(n)])
@@ -426,7 +377,7 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
                 tip[i] += (root + way / far * (free_ + 0.2 * full * (1 - math.exp(-(far - free_) / (0.2 * full)))) - tip[i]) * (1 - hold[i] ** 6)
         tip += (gaussian_filter1d(tip, 2.6 if key[0] == "F" else 3.6, axis=0, mode="nearest") - tip) * (1 - hold[:, None] ** 3)
         # кисть отстаёт в воздухе; на земле — как стоит
-        lagged = follow(soft(turn, 1.5), dt, 3.0, 0.5, 34, ease=0.25)
+        lagged = follow(soft(turn, 1.5), dt, shot.get("slow", {}).get("hand", 3.0), 0.5, 34, ease=0.25)
         hand = [mixr(lagged[i], flat[i], hold[i]) for i in range(n)]
         for turn_ in range(4):
             # под землю — никогда, а стоящая опора — ровно на ней
@@ -446,7 +397,7 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
             hand = [js[i][low][1] @ exp(bend[i] * (1 - much[i])) if much[i] > 1e-3 else hand[i] for i in range(n)]
         # в воздухе плечо и локоть идут без щелчков: место кончика там не так важно, как плавность
         ru, rl_, rh = ([js[i][q][1] for i in range(n)] for q in (up, low, end))
-        wide = 2.4 if key[0] == "F" else shot.get("calm", 3.0)
+        wide = shot.get("calmF", 2.4) if key[0] == "F" else shot.get("calm", 3.0)
         su, sl, sh = soft(ru, wide), soft(rl_, wide), soft(rh, 1.6)
         for i in range(n):
             k = 1 - hold[i] ** 4
@@ -465,12 +416,57 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, drive, lift, zero):
     return far_off
 
 
+def clicks(mats, frames, most=9.0, hits=HITS):
+    """Кадры, где скорость поворота меняется рывком: [(номер, на сколько градусов за кадр)…]; миг удара не считается."""
+    v = [np.zeros(3)] + [log(b @ a.T) for a, b in zip(mats, mats[1:])]
+    jump = [0.0, 0.0] + [float(np.linalg.norm(v[i] - v[i - 1])) for i in range(2, len(v))]
+    return [(i, x) for i, x in enumerate(jump) if x > most and not any(-0.02 < frames[i] / FPS - h < d + 0.06 for h, d in hits)]
+
+
+def declick(rig, js, frames, hold, size):
+    """Остаток щелчка в воздухе сглаживается на месте, в нескольких кадрах вокруг; стоящая рука и нога не двигаются."""
+    x = np.arange(len(js))
+    for group in [rig.names(k) + (k,) for k in rig.keys] + [("EarL", None, None, None), ("EarR", None, None, None)]:
+        up, low, end, key = group
+        parts = [q for q in group[:3] if q]
+
+        def worst(rows):
+            return sum(v - 8.4 for q in parts for _, v in clicks(rows[q], frames, 8.4))
+
+        now = {q: [j[q][1] for j in js] for q in parts}
+        for _ in range(4):
+            bad = [i for q in parts for i, _ in clicks(now[q], frames, 8.4)]
+            if not bad:
+                break
+            best, was = None, worst(now)
+            for wide in (3.0, 5.0):  # что сглаживает лучше: шире или уже, ближе к опоре или дальше от неё
+                for far in (2, 4, 8, 16) if key else (1,):
+                    w = np.max([np.exp(-(((x - i) / wide) ** 2)) for i in bad], axis=0) * (1 - (hold[key] ** far if key else 0))
+                    for power in (1.4, 2.4):
+                        new = {q: [mixr(m, f, k) if k > 1e-3 else m for m, f, k in zip(now[q], soft(now[q], power), w)] for q in parts}
+                        left = worst(new)
+                        if left < was - 1e-6:
+                            best, was = new, left
+            if not best:
+                break
+            now = best
+        for i, j in enumerate(js):
+            j[up] = (j[up][0], now[up][i])
+            if key:
+                elbow = j[up][0] + now[up][i] @ (rig.pivot[low] - rig.pivot[up]) * size
+                j[low], j[end] = (elbow, now[low][i]), (elbow + now[low][i] @ (rig.pivot[end] - rig.pivot[low]) * size, now[end][i])
+
+
+def sunk(rig, js, size):
+    """На сколько поднять тело, чтобы грудь, таз и морда не ушли под землю: заранее и плавно."""
+    return even([max(0.0, -0.25 - min(rig.low(j, k, size) for k in ("Torso", "Pelvis", "Head", "Neck"))) for j in js], 9, 3)
+
+
 def ground(rig, js, size):
-    """Тело не уходит под землю: грудь, таз и морда поднимаются заранее и вместе со всем."""
-    deep = np.array([max(0.0, -0.25 - min(rig.low(j, k, size) for k in ("Torso", "Pelvis", "Head", "Neck"))) for j in js])
-    if deep.max() <= 0:
+    """Остаток после рук и ног: тело поднимается, кулаки и ступни — на месте."""
+    up = sunk(rig, js, size)
+    if up.max() <= 1e-3:
         return
-    up = even(deep, 9, 3)
     for j, h in zip(js, up):
         for n in list(j):
             if not n.startswith(("FHand", "BFoot")):
@@ -500,69 +496,64 @@ def lay(rig, js, size):
                 j["TailTip"] = (p + m @ (rig.pivot["TailTip"] - rig.pivot["Tail"]) * size, about(j["Pelvis"][1][:, 0], need[i]) @ j["TailTip"][1])
 
 
-def measure(rig, takes, base):
-    """Было — стало: доли почти неподвижного времени, крупный план, рывки, опоры."""
+def measure(takes):
+    """Было — стало: доли почти неподвижного времени и средняя скорость. Силуэт и остановки на ударах не считаются."""
     out = {}
     stop = lambda f: any(a - 1e-6 <= f / FPS <= a + d + 1e-6 for a, d in HOLDS)
+    names = (("корпус", "Torso", None), ("голова", "Head", None), ("уши", "EarL", "Head"), ("таз", "Pelvis", None), ("рука", "FUpperL", None), ("кисть", "FHandL", "FLowerL"))
     for who in ("было", "стало"):
-        rows = {k: [] for k in ("корпус", "голова", "уши", "рука", "таз", "кисть")}
-        mask, close, worst = [], [], (0.0, "")
-        for shot, frames, js in takes:
+        rows, mask, own = {k: [] for k, _, _ in names}, [], {}
+        for shot, frames, js, base in takes:
             if who == "было":
                 got = base.rows(shot["a"], shot["b"])
-                js = [dict(zip(("Torso", "Head", "EarL", "FUpperL", "FLowerL"), x)) for x in zip(*[[(None, m) for m in base.part(got, k)[1]] for k in ("Torso", "Head", "EarL", "FUpperL", "FLowerL")])]
+                turns = {k: base.part(got, k)[1] for k in ("Torso", "Head", "EarL", "FUpperL", "FLowerL")}
+                js = [{k: (None, m[i]) for k, m in turns.items()} for i in range(len(frames))]
                 for j in js:
                     j["Pelvis"], j["FHandL"] = j["Torso"], j["FLowerL"]
             step = np.full(len(js), 1 / FPS)
-            for name, part, up in (("корпус", "Torso", None), ("голова", "Head", None), ("уши", "EarL", "Head"), ("рука", "FUpperL", None), ("таз", "Pelvis", None), ("кисть", "FHandL", "FLowerL")):
+            sure = np.array([not stop(f) and f / FPS >= 4.996 for f in frames])
+            for name, part, up in names:
                 rows[name].append(speeds(js, part, step, up))
-            mask += [not stop(f) and f / FPS >= 4.996 for f in frames]
-            if shot["name"] == "крупный план":
-                close = rows["корпус"][-1]
-        mask = np.array(mask)
-        rows = {k: np.concatenate(v) for k, v in rows.items()}
-        out[who] = {k: (round(still(v, mask)), round(float(np.nanmean(v[mask])))) for k, v in rows.items()}
-        out[who]["крупный план, грудь °/с"] = round(float(np.nanmean(close)))
+            mask.append(sure)
+            own[shot["name"]] = tuple(round(still(rows[k][-1], sure)) for k in ("корпус", "голова", "уши"))
+        mask = np.concatenate(mask)
+        out[who] = {k: (round(still(np.concatenate(v), mask)), round(float(np.nanmean(np.concatenate(v)[mask])))) for k, v in rows.items()}
+        out[who]["планы"] = own
     return out
 
 
-def jerks(rig, takes, base, old=False, hits=HITS):
+def jerks(takes, old=False, hits=HITS):
     """Рывок — скорость поворота за кадр (1/60 с) меняется больше чем на 9° вне мига удара: глаз видит щелчок."""
     bad = {}
-    for shot, frames, js in takes:
+    for shot, frames, js, base in takes:
         if old:
             got = base.rows(shot["a"], shot["b"])
             parts = {k: base.part(got, k)[1] for k in base.d["js"][0]}
             js = [{k: (None, m[i]) for k, m in parts.items()} for i in range(len(frames))]
         for name in js[0]:
-            if name.startswith(("Eyelid", "Chain")):
-                continue
-            v = [np.zeros(3)] + [log(js[i][name][1] @ js[i - 1][name][1].T) for i in range(1, len(js))]
-            for i in range(2, len(js)):
-                t = frames[i] / FPS
-                jump = float(np.linalg.norm(v[i] - v[i - 1]))
-                if jump > 9 and not any(-0.02 < t - h < d + 0.06 for h, d in hits):
-                    bad.setdefault(name, []).append((round(t, 2), round(jump, 1)))
+            if not name.startswith(("Eyelid", "Chain")):
+                for i, jump in clicks([j[name][1] for j in js], frames, hits=hits):
+                    bad.setdefault(name, []).append((round(frames[i] / FPS, 2), round(jump, 1)))
     return bad
 
 
-def slides(rig, takes, base):
-    """Насколько стоящий кулак или ступня съезжает вбок и отрывается, стады: худшее по каждой опоре."""
+def slides(rig, takes):
+    """Насколько стоящий кулак или ступня съезжает вбок и отрывается, стады: (с какой секунды, съехала, над землёй)."""
     out = {}
-    for shot, _, js in takes:
+    for shot, _, js, base in takes:
         for key in rig.keys:
             end = rig.names(key)[2]
-            for u, v in base.d["spans"][shot["name"], key]:
+            for u, v in base.d["spans"].get((shot["name"], key), ()):
                 p = np.array([js[i][end][0] + js[i][end][1] @ rig.tip[end] * SCALE for i in range(u, v + 1)])
                 low = [rig.low(js[i], end, SCALE) for i in range(u, v + 1)]
                 out.setdefault(key, []).append((round((shot["a"] + u) / 60, 2), round(float(np.ptp(p[:, [0, 2]], axis=0).max()), 2), round(float(np.max(np.abs(low))), 2)))
     return out
 
 
-def touches(rig, takes, base):
+def touches(rig, takes):
     """Касания: в каком кадре кулак или ступня впервые у земли (ниже 0,35) — было и стало; удар боком — ниже всего грудь."""
     was_rig, out = Rig("Boss1Dog2"), []
-    for shot, frames, js in takes:
+    for shot, frames, js, base in takes:
         rows = base.rows(shot["a"], shot["b"])
         old = {k: base.part(rows, k) for k in base.d["js"][0]}
         olds = [{k: (p[i], m[i]) for k, (p, m) in old.items()} for i in range(len(frames))]
@@ -582,29 +573,91 @@ def touches(rig, takes, base):
     return out
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    base = Base(sys.argv[1])
-    rig = Beast("Boss1Dog2Flex", "Boss1Dog2")
-    takes = []
-    for shot in SHOTS:
-        frames, js = play(base, rig, shot)
-        takes.append((shot, frames, js))
-    res = measure(rig, takes, base)
-    for k, v in res.items():
-        print("FLEX", k, "(медленнее 12°/с, %; в среднем °/с):", v)
-    for who in (True, False):
-        bad = jerks(rig, takes, base, who)
-        print("FLEX рывки", "было" if who else "стало", sum(len(v) for v in bad.values()), {k: (len(v), max(v, key=lambda x: x[1]), v[:4]) for k, v in bad.items()})
-    print("FLEX опоры (с какой секунды, съехала, над землёй):", slides(rig, takes, base))
-    print("FLEX касания (план, что, когда было, сдвиг в кадрах 1/60):", touches(rig, takes, base))
-    pack = lambda j: {n: [round(float(c), 4) for c in p] + [round(float(c), 5) for c in quat(m)] for n, (p, m) in j.items()}
-    out = {"size": SCALE, "new": {int(f): pack(j) for _, fr, js in takes for f, j in zip(fr, js)}, "old": {}}
-    for shot in SHOTS:
+def through(rig, takes):
+    """Герой внутри пса глубже 0,5 стада: было и стало, по планам — часть, сколько кадров, глубже всего."""
+    from scipy.spatial import ConvexHull
+
+    with open(os.path.join(ROOT, "assets", "models", "Boss1_DogFight", "clip.json"), encoding="utf-8") as f:
+        clip = json.load(f)
+    row, out = clip["t"], {}
+    was = Rig("Boss1Dog2")
+    planes = {who: {n: ConvexHull(p).equations for n, p in r.hull.items() if not n.startswith(("Eyelid", "Chain", "Ear"))} for who, r in (("было", was), ("стало", rig))}
+    for shot, frames, js, base in takes:
+        if shot.get("part") == "end":
+            continue
         got = base.rows(shot["a"], shot["b"])
         parts = {k: base.part(got, k) for k in base.d["js"][0]}
-        for i, f in enumerate(range(shot["a"], shot["b"])):
-            out["old"][f] = pack({k: (p[i], m[i]) for k, (p, m) in parts.items()})
+        olds = [{k: (p[i], m[i]) for k, (p, m) in parts.items()} for i in range(len(frames))]
+        deep = {}
+        for i, f in enumerate(frames):
+            if f % 2:
+                continue
+            k = max(q for q in range(len(row)) if row[q] <= f)
+            hips, body = np.array(clip["player"]["hips"][k][:3]), mat(clip["player"]["hips"][k][3:]) @ mat(clip["player"]["joints"]["Torso"][k][-4:])
+            ball = np.array(clip["lovibum"][k][:3]) + mat(clip["lovibum"][k][3:7]) @ (0, 0.9, 0)
+            pts = np.array([hips, *(hips + body @ (0, y, 0) for y in (1.0, 1.8, 2.7)), ball])
+            for who, j in (("было", olds[i]), ("стало", js[i])):
+                for n, eq in planes[who].items():
+                    d = (-(((pts - j[n][0]) @ j[n][1] / SCALE) @ eq[:, :3].T + eq[:, 3]).max(1)) * SCALE
+                    for what, x in (("герой", d[:4].max()), ("Ловибум", d[4])):
+                        if x > 0.5:
+                            c = deep.setdefault((who, what), {}).setdefault(n, [0, 0.0, 0.0])
+                            c[0] += 1
+                            if x > c[1]:
+                                c[1:] = [round(float(x), 1), round(f / 60, 2)]
+        if deep:
+            out[shot["name"]] = deep
+    return out
+
+
+def one(job):
+    """Один план — отдельным процессом: планы друг от друга не зависят."""
+    path, shot = job
+    base = Base(path, shot.get("part", "fight"))
+    frames, js = play(base, Beast("Boss1Dog2Flex", "Boss1Dog2"), shot)
+    return frames, js, base.d["spans"]
+
+
+def make(path, only=(), workers=6):
+    """Все планы: [(план, кадры, позы, основа)…]."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    bases = {k: Base(path, k) for k in ("fight", "end")}
+    shots = [s for s in SHOTS if not only or s["name"] in only]
+    with ProcessPoolExecutor(min(workers, len(shots))) as pool:
+        got = list(pool.map(one, [(path, s) for s in shots]))
+    takes = []
+    for shot, (frames, js, spans) in zip(shots, got):
+        base = bases[shot.get("part", "fight")]
+        base.d.setdefault("spans", {}).update(spans)
+        takes.append((shot, frames, js, base))
+    return takes
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    rig = Beast("Boss1Dog2Flex", "Boss1Dog2")
+    takes = make(sys.argv[1], sys.argv[3:])
+    for k, v in measure(takes).items():
+        print("FLEX", k, "(медленнее 12°/с, %; в среднем °/с):", {q: x for q, x in v.items() if q != "планы"})
+        print("   по планам корпус, голова, уши:", v["планы"])
+    for who in (True, False):
+        bad = jerks(takes, who)
+        print("FLEX рывки", "было" if who else "стало", sum(len(v) for v in bad.values()), {} if who else {k: (len(v), max(v, key=lambda x: x[1]), v[:4]) for k, v in bad.items()})
+    print("FLEX опоры, хуже 0,1 (с какой секунды, съехала, над землёй):", {k: [x for x in v if x[1] > 0.1 or x[2] > 0.15] for k, v in slides(rig, takes).items()})
+    print("FLEX касания дальше кадра (план, что, когда было, сдвиг в кадрах 1/60):", [x for x in touches(rig, takes) if x[3] is None or abs(x[3]) > 1])
+    print("FLEX герой внутри пса (часть: кадров, глубже всего, когда):")
+    for name, v in through(rig, takes).items():
+        print("  ", name, v)
+    pack = lambda j: {n: [round(float(c), 4) for c in p] + [round(float(c), 5) for c in quat(m)] for n, (p, m) in j.items()}
+    out = {"size": SCALE, "new": {int(f): pack(j) for _, fr, js, _ in takes for f, j in zip(fr, js)}, "old": {}, "sizes": {}}
+    for shot, frames, _, base in takes:
+        got = base.rows(shot["a"], shot["b"])
+        parts = {k: base.part(got, k) for k in base.d["js"][0]}
+        z = base.value(got, base.d["size"])
+        for i, f in enumerate(frames):
+            out["old"][int(f)] = pack({k: (p[i], m[i]) for k, (p, m) in parts.items()})
+            out["sizes"][int(f)] = round(float(z[i]), 4)
     with open(sys.argv[2], "w") as f:
         json.dump(out, f)
     print("FLEX кадров", len(out["new"]))
