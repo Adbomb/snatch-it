@@ -197,7 +197,8 @@ function BossFightHide.Step(eye: Vector3, t: number, now: number, flat: boolean)
 	elseif not flat and next(wallsOff) then
 		restore(wallsOff)
 	end
-	if Arc and t >= Arc[1][1] and not next(arcOff) then
+	-- после комикса: пока он на экране, эти же кусты спрятаны со стенами
+	if Arc and not flat and t >= Arc[1][1] and not next(arcOff) then
 		for _, part in arcPlants do
 			arcOff[part] = part.LocalTransparencyModifier
 			part.LocalTransparencyModifier = 1
