@@ -93,10 +93,11 @@ local function speak()
 	spare = nil
 end
 
+local FAR = 0.08 -- с: дальше — перескочить (от часов сервера — не больше 0.1 с)
 -- Держать звук на секунде want: далеко — перескочить, рядом — чуть быстрее или медленнее (на слух не заметно).
 local function hold(s: Sound, want: number, tight: number)
 	local off = s.TimePosition - want
-	if math.abs(off) > 0.12 then
+	if math.abs(off) > FAR then
 		s.TimePosition = want
 		s.PlaybackSpeed = 1
 	else
@@ -169,8 +170,8 @@ local function stepVoices(dt: number, now: number, t: number, storm: Storm)
 		elseif s.IsPlaying then
 			if track and track.IsPlaying and t < Cfg.Roof - 0.05 then
 				hold(s, track.TimePosition, 0.004)
-			elseif own then
-				s.PlaybackSpeed = 1 -- уже слышна: дальше идёт сама
+			elseif own and math.abs(storm.at - own.at) < SAME then
+				s.PlaybackSpeed = 1 -- своя уже слышна: дальше идёт сама; чужая — по часам сервера
 			else
 				hold(s, t, 0.03)
 			end
