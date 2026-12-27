@@ -144,6 +144,103 @@ def _flame_color(nt, code, patch):
     return col
 
 
+def _steel_color(nt, code, patch):
+    """Старая сталь (новые боссы): крупные мазки трёх тонов, темнее снизу, царапины, вмятины, ржавчина у заклёпок и стыков —
+    всё в текстуре, треугольников не тратит. patch["steel"]: dark, light — тона мазков; rust, rust_dark — ржавчина; amount —
+    сколько ржавчины (0–1); under — яркость граней, глядящих вниз. Возвращает цвет и высоту для рельефа."""
+    f = patch["steel"]
+    seed = patch.get("seed", 0.0)
+
+    def node(kind, **values):
+        n = nt.nodes.new("ShaderNode" + kind)
+        for name, q in values.items():
+            setattr(n, name, q)
+        return n
+
+    def smooth(x, lo, hi):
+        m = node("MapRange", interpolation_type="SMOOTHSTEP")
+        nt.links.new(x, m.inputs["Value"])
+        m.inputs["From Min"].default_value, m.inputs["From Max"].default_value = lo, hi
+        return m.outputs["Result"]
+
+    def mix(fac, a, b, kind="MIX"):
+        m = node("MixRGB", blend_type=kind)
+        for slot, q in (("Fac", fac), ("Color1", a), ("Color2", b)):
+            if isinstance(q, (int, float, tuple)):
+                m.inputs[slot].default_value = q
+            else:
+                nt.links.new(q, m.inputs[slot])
+        return m.outputs["Color"]
+    at = node("TexCoord").outputs["Object"]
+
+    def noise(scale, turn=(0, 0, 0), move=0.0, detail=2.0, src=None):
+        mp = node("Mapping")
+        nt.links.new(src or at, mp.inputs["Vector"])
+        mp.inputs["Scale"].default_value = scale
+        mp.inputs["Rotation"].default_value = turn
+        mp.inputs["Location"].default_value = (seed + move,) * 3
+        tex = node("TexNoise")
+        tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value = 1.0, detail
+        nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+        return tex.outputs["Fac"]
+    # мазки: угловатые клетки, края размыты шумом
+    mp = node("Mapping")
+    nt.links.new(at, mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = patch.get("scale", (0.85, 0.85, 0.75))
+    mp.inputs["Rotation"].default_value = (0.4, 0.3, 0.5)
+    mp.inputs["Location"].default_value = (seed,) * 3
+    vor = node("TexVoronoi", distance="MANHATTAN")
+    vor.inputs["Scale"].default_value = 1.0
+    nt.links.new(mp.outputs["Vector"], vor.inputs["Vector"])
+    cell = node("SeparateColor")
+    nt.links.new(vor.outputs["Color"], cell.inputs["Color"])
+    tone = _math(nt, "ADD", _math(nt, "MULTIPLY", cell.outputs["Red"], 0.45), _math(nt, "MULTIPLY", noise((1.7, 1.7, 1.2), detail=4.0), 0.75))
+    base, dark, light = ((*lin(q), 1) for q in (code, f["dark"], f["light"]))
+    col = mix(_math(nt, "MULTIPLY", smooth(tone, 0.6, 0.42), 0.8), base, dark)
+    col = mix(_math(nt, "MULTIPLY", smooth(tone, 0.62, 0.82), 0.85), col, light)
+    # старая ржавчина большими бурыми разводами
+    old = _math(nt, "MULTIPLY", smooth(noise((1.0, 1.0, 0.7), move=17, detail=6.0), 0.5, 0.62), 0.75 * f.get("amount", 0.75))
+    col = mix(old, col, (*lin(f.get("stain", "5B4334")), 1))
+    # вмятины: редкие круглые пятна темнее, по краю светлее
+    vor = node("TexVoronoi")
+    vor.inputs["Scale"].default_value = 1.9
+    nt.links.new(at, vor.inputs["Vector"])
+    pick = node("SeparateColor")
+    nt.links.new(vor.outputs["Color"], pick.inputs["Color"])
+    dent = _math(nt, "MULTIPLY", smooth(vor.outputs["Distance"], 0.24, 0.1), _math(nt, "GREATER_THAN", pick.outputs["Green"], 0.62))
+    col = mix(_math(nt, "MULTIPLY", dent, 0.5), col, dark)
+    # царапины: два направления тонких штрихов по плоскости грани, только местами
+    u, v, _ = _face_coords(nt)
+    plane = node("CombineXYZ")
+    nt.links.new(u, plane.inputs["X"])
+    nt.links.new(v, plane.inputs["Y"])
+    height = _math(nt, "MULTIPLY", dent, -1.0)
+    for i, turn in enumerate((0.95, -0.5, 1.9)):
+        turned = node("VectorRotate", rotation_type="Z_AXIS")  # сначала повернуть, потом растянуть — иначе штрих перекосит
+        nt.links.new(plane.outputs["Vector"], turned.inputs["Vector"])
+        turned.inputs["Angle"].default_value = turn
+        line = smooth(noise((26, 1.5, 1), move=3.1 * i, detail=0.0, src=turned.outputs["Vector"]), 0.725, 0.77)
+        some = smooth(noise((1.0, 1.0, 1.0), move=7 + 2.3 * i, detail=0.0), 0.54, 0.62)
+        line = _math(nt, "MULTIPLY", line, some)
+        col = mix(_math(nt, "MULTIPLY", line, 0.5), col, dark if i == 1 else (*lin(f["scratch"]), 1))
+        height = _math(nt, "SUBTRACT", height, _math(nt, "MULTIPLY", line, 0.5))
+    # низ темнее
+    n = node("SeparateXYZ")
+    nt.links.new(node("NewGeometry").outputs["True Normal"], n.inputs["Vector"])
+    k = _math(nt, "ADD", f.get("under", 0.45), _math(nt, "MULTIPLY", smooth(n.outputs["Z"], -0.75, 0.5), 1.0 - f.get("under", 0.45)))
+    shade = node("CombineXYZ")
+    for slot in "XYZ":
+        nt.links.new(k, shade.inputs[slot])
+    col = mix(1.0, col, shade.outputs["Vector"], "MULTIPLY")
+    # ржавчина — в стыках и вокруг заклёпок
+    ao = node("AmbientOcclusion", only_local=True, samples=16)
+    ao.inputs["Distance"].default_value = f.get("near", 0.22)
+    rust = _math(nt, "ADD", _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, ao.outputs["AO"]), 1.5), _math(nt, "MULTIPLY", noise((2.6, 2.6, 1.6), move=11, detail=5.0), 1.0))
+    rust = _math(nt, "MULTIPLY", smooth(rust, 0.66, 0.92), min(1.0, 1.3 * f.get("amount", 0.75)))
+    col = mix(rust, col, mix(smooth(noise((7, 7, 7), move=5), 0.42, 0.6), (*lin(f["rust_dark"]), 1), (*lin(f["rust"]), 1)))
+    return col, height
+
+
 def _patch_color(nt, code, patch):
     """Краска с угловатыми пятнами (новые боссы): клетки Вороного с прямыми краями, без треугольников и рисунков.
     patch: tones — список (hex, доля клеток) поверх основного цвета; scale — клеток на стад (x, y, z), меньше по z —
@@ -189,7 +286,8 @@ def _ring_material(name, code, z0, ring=None):
     выровнена по сетке контуров (клетка = шаг / 2 — блоки ровно по четвертям квадрата); ring["no_ring"] — только
     блоки, без контуров (рога, шипы, щитки); ring["bump"] — сила рельефа контура (по умолчанию 0.8);
     ring["mid"] — середина сетки по x у парных деталей или центр квадрата тройкой (x, y, z) (см. _face_coords);
-    ring["patch"] — угловатые пятна вместо ровного цвета (см. _patch_color)."""
+    ring["patch"] — угловатые пятна вместо ровного цвета (см. _patch_color); patch["steel"] — старая сталь (_steel_color,
+    только вместе с no_ring)."""
     ring = ring or RING
     mat = _flat_material(name, code)
     nt = mat.node_tree
@@ -221,7 +319,14 @@ def _ring_material(name, code, z0, ring=None):
         shade.blend_type = "MULTIPLY"
         shade.inputs["Fac"].default_value = 1.0
         shade.inputs["Color1"].default_value = (*lin(code), 1)
-        if ring.get("patch"):
+        if ring.get("patch", {}).get("steel"):
+            col, height = _steel_color(nt, code, ring["patch"])
+            nt.links.new(col, shade.inputs["Color1"])
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = ring.get("bump", 0.8), 0.03
+            nt.links.new(height, bump.inputs["Height"])
+            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+        elif ring.get("patch"):
             nt.links.new(_patch_color(nt, code, ring["patch"]), shade.inputs["Color1"])
         if isinstance(factor, float):
             shade.inputs["Color2"].default_value = (factor, factor, factor, 1)

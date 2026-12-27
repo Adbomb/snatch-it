@@ -10,7 +10,8 @@
 - кисть: пластина с тремя шипами, четыре пальца и большой, когти загнуты к телу;
 - хвост — пять стальных колпаков внахлёст с шипами, конец — коготь.
 Точки — (отступ от середины вида спереди 413.5, столбец вида сбоку, строка). Морда в −y, левый бок +x, земля z = 0.
-Части: Torso, Head, Jaw, EarL/R, ArmUpper, ArmLower, Hand, LegUpper, LegLower, Foot (L, R), Tail1, Tail2, ChainL/R.
+Части — те же 16 и с теми же именами, что в Config/Boss1DogRig: Torso (с ошейником и цепями), Head, Jaw, EyelidL/R, EarL/R,
+Tail; руки — FUpper (плечо с бронёй) и FLower (наруч с кистью), ноги — BUpper (бедро с коленом) и BLower (L, R).
 
 Запуск: blender --background --factory-startup --python dog2.py -- <папка кадров>
 Окружение — как у d107_boss_kit: D107_CHECK = 1, D107_TRIS = 1, D107_VIEWS = obraz,front…
@@ -21,7 +22,7 @@ import math
 import os
 import sys
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boss_parts2 as P  # noqa: E402
@@ -43,38 +44,37 @@ def _slim(x, y, z):
 
 KIT.V = _slim
 KIT.CFG["YK"] = 1.0
-KIT.BUDGET = 8000  # предел босса (DESIGN)
+KIT.BUDGET = 10000  # предел нового босса (DESIGN D142)
 
-# ── цвета: рыжий мех с тёмными подпалинами, тёплая сталь, кожа, огонь ─────────────────────────────────────────
+# ── цвета: тёмно-коричневый мех с крупными спокойными подпалинами, тёмная холодная сталь, кожа, огонь ─────────
 RING = {"step": 0.6, "size": 0.42, "rad": 0.1, "width": 0.036, "dark": 0.2, "bump": 0.5}
-BASE, DARK, WARM = "5F3C24", "2F221A", "8E5629"  # языки: тёмные пояса и рыжие зубцы по коричневому
-COAT = {"flame": (0.55, 2.2), "tones": ((WARM, -0.1, 0.5, 0.42), (DARK, 0.1, 0.46, 0.0))}
-FACE = {"flame": (0.7, 1.7), "tones": ((WARM, -0.08, 0.5, 0.3), (DARK, 0.0, 0.42, 0.8))}  # на морде — крупно и редко
-WORN = {"scale": (1.15, 1.15, 1.15), "tones": (("827C74", 0.2), ("5A544E", 0.22), ("6E4C35", 0.13)), "vary": 0.05}
-FUR = {"fur": BASE, "furD": "3D2D22", "furL": "73492B", "furT": BASE, "furG": "47372B"}
-STEEL = {"steel": "635D57", "steelL": "837D74", "steelD": "433E3A", "plate": "6C665F", "plateD": "4C4641"}
+SPOTS = {"scale": (0.75, 0.75, 0.5), "vary": 0.05}  # подпалины: клетка около полутора стадов, вытянута вниз
+#        ключ: (основной, [(пятно, доля)]); furB — ноги, furT — морда и стопы, furD и furG — тёмные места, furL — светлые
+FUR = {"fur": ("3A281D", (("241A15", 0.24), ("4B3222", 0.2))), "furB": ("32231A", (("221914", 0.26), ("432C1F", 0.16))), "furD": ("30221A", (("231A15", 0.3),)),
+       "furL": ("4C3222", (("3C281D", 0.3),)), "furT": ("4F3424", (("35251C", 0.2), ("633F28", 0.2))), "furG": ("35281F", (("251B16", 0.25), ("432E21", 0.2)))}
+#        ключ: (основной, тёмные мазки, светлые, ржавчина 0–1)
+STEEL = {"steel": ("535251", "2A2A2F", "918E88", 0.8), "steelL": ("6A6863", "434346", "98948D", 0.5), "steelD": ("34343A", "232328", "4C4C51", 0.5),
+         "plate": ("5A5856", "303035", "918D87", 0.8), "plateD": ("3C3D42", "2B2B30", "54555A", 0.5), "band": ("504C49", "343234", "6E6A65", 0.8),
+         "mask": ("5A5855", "3C3C40", "75726D", 0.45)}  # mask — пластины на лице: не светлее остальной брони
 PLAIN = {"iron": "3F3B39", "ironL": "5A5550", "ironD": "2A2725", "leather": "4A3322", "leatherD": "2B1F18", "collar": "35281F",
-         "rivet": "9C8156", "claw": "5F5145", "clawL": "86725A", "clawD": "463A30", "tooth": "E3CFA8", "toothL": "FFF2D6",
-         "nose": "292422", "noseL": "4A423D", "nostril": "0C0A0A", "lip": "332B28", "lipG": "553F2F", "mouth": "36100C", "gum": "701C10", "tongue": "C23C1A",
+         "rivet": "54402B", "claw": "5F5145", "clawL": "86725A", "clawD": "463A30", "tooth": "E3CFA8", "toothL": "FFF2D6",
+         "nose": "292422", "noseL": "4A423D", "nostril": "0C0A0A", "lip": "332B28", "lipG": "553F2F", "mouth": "4C140E", "cheekin": "5A160F", "lid": "33251D", "gum": "701C10", "tongue": "C23C1A",
          "sock": "2E0A06", "red": "9C1606", "org": "F0590E", "eye": "FFB915", "core": "FFE95A", "glow": "FF6416", "neck": "221A15"}
 GLOW = ("org", "eye", "core", "glow", "tongue")
 EMIT = {"org": 0.14, "eye": 0.35, "core": 0.45, "glow": 0.75, "tongue": 0.12}
-FLAT = {"fur": "furN", "furD": "furM"}
 ROUGH = 0.7
 
 
 def colors(a):
-    for i, (key, code) in enumerate(FUR.items()):
-        patch = {"furT": FACE, "furD": {**COAT, "tones": ((BASE, 0.1, 0.3, 0.45), (DARK, 0.14, 0.4, 0.0))}, "furL": {**COAT, "tones": ((DARK, 0.0, 0.3, 0.1),)},
-                 "furG": {**COAT, "tones": ((BASE, 0.05, 0.25, 0.4), (DARK, 0.08, 0.3, 0.0))}}.get(key, COAT)
-        no = {"no_ring": True} if key in ("furG", "furL", "furT") else {}
-        a.paint(key, code, rings={**RING, "patch": {**patch, "seed": 0.37 * i}, **no})
-    for i, (key, code) in enumerate(STEEL.items()):
-        patch = WORN if key in ("steel", "plate") else {**WORN, "tones": ((code, 0.1),)}
-        a.paint(key, code, rings={**RING, "patch": {**patch, "seed": 2 + 0.41 * i}, "no_ring": True})
+    for i, (key, (code, spots)) in enumerate(FUR.items()):
+        no = {} if key in ("fur", "furB", "furD") else {"no_ring": True}  # контур D39 — только на крупном
+        a.paint(key, code, rings={**RING, "patch": {**SPOTS, "tones": spots, "seed": 0.37 * i}, **no})
+    for i, (key, (code, dark, light, rust)) in enumerate(STEEL.items()):
+        worn = {"dark": dark, "light": light, "scratch": "B4AFA6", "rust": "693F28", "rust_dark": "35231B", "amount": rust, "under": 0.7 if key == "band" else 0.42}
+        a.paint(key, code, rings={**RING, "patch": {"steel": worn, "seed": 2 + 0.41 * i}, "no_ring": True})
     for key, code in PLAIN.items():
         a.paint(key, code)
-    warm, cold = {"shadow": (0.3, 0.17, 0.12)}, {"shadow": (0.24, 0.2, 0.2), "light": 2.5, "rim": 0.9}
+    warm, cold = {"shadow": (0.26, 0.17, 0.13)}, {"shadow": (0.15, 0.14, 0.15), "light": 2.4, "rim": 0.9, "edge": 0.045, "reach": 0.55}
     own = {k: warm for k in (*FUR, "leather", "collar", "leatherD", "neck")}
     own.update({k: cold for k in (*STEEL, "iron", "ironL", "ironD")})
     own.update({k: {"shadow": (0.55, 0.26, 0.14)} for k in ("tooth", "toothL")})
@@ -107,6 +107,8 @@ def body(a):
         for (u, v), h, r in [((5.44, 0.75), 6, 5.6), ((5.4, 1.75), 6, 5.6), ((5.2, 2.85), 6, 5.6), ((4.92, 3.7), 6, 5.6), ((4.3, 4.7), 6, 5.6), ((3.5, 5.7), 6, 5.6),
                              ((4.17, 1.5), 5, 5.4), ((4.2, 2.3), 5, 5.4), ((4.08, 3.1), 5, 5.4), ((3.7, 3.9), 5, 5.4), ((0.6, 4.7), 5, 5.4)]:
             rivet(a, BODY.up(u, v, h), BODY.normal(u, v), r, s)
+    for _, s in SIDES:  # плечевой сустав: сидит внутри наплечника, в поднятой руке закрывает щель у корпуса
+        H(a, "furD", [(x, 1567 + math.cos(t) * q, 626 + math.sin(t) * q) for x, q in ((96, 62), (150, 56), (172, 34)) for t in (math.tau * (i + 0.5) / 8 for i in range(8))], s)
     back(a)
     shield(a)
     collar(a)
@@ -165,19 +167,19 @@ def hoop(ring, deg, k=1.0, d=0.0):
 
 
 def collar(a):
+    """Широкая стальная полоса конусом, шипы посередине; за ней узкая горящая щель и сразу ворот спины."""
     grid = [i * 30 for i in range(12)]
-    a_ = [tuple(hoop(FRONT, t)) for t in grid]
-    b_ = [tuple(hoop(REAR, t)) for t in grid]
-    P.H(a, "collar", a_ + b_)
+    P.H(a, "band", [tuple(hoop(FRONT, t)) for t in grid] + [tuple(hoop(REAR, t)) for t in grid])
     recolour(a, len(a.parts) - 1, "neck", lambda n: n.y < -0.8)
-    H(a, "glow", [tuple(hoop(REAR, t, k, d)) for t in grid for k, d in ((1.045, 3), (1.045, 9))])
-    H(a, "leatherD", [tuple(hoop(REAR, t, k, d)) for t in grid for k, d in ((1.05, 9), (1.0, 24))])
+    H(a, "glow", [tuple(hoop(REAR, t, k, d)) for t in grid for k, d in ((1.075, 0), (1.075, 7))])
+    H(a, "steelD", [tuple(hoop(REAR, t, k, d)) for t in grid for k, d in ((1.1, 6), (1.0, 24))])
     for i in range(12):
         t0, t1 = i * 30, i * 30 + 30
-        H(a, "steelL" if i in (0, 11, 1, 10) else "steel", [tuple(hoop(FRONT, t, k, d)) for t in (t0, t1) for k, d in ((0.93, -5), (1.03, -5), (1.055, 1), (1.05, 8), (0.93, 2))])
-    for deg, ln, w in ((0, 40, 15), (52, 32, 14), (90, 34, 15), (122, 38, 14), (152, 38, 14), (180, 40, 16)):
+        H(a, "steelL", [tuple(hoop(FRONT, t, k, d)) for t in (t0, t1) for k, d in ((0.93, -5), (1.02, -5), (1.045, 0), (1.045, 5), (0.93, 2))])  # край у головы
+        H(a, "steelL", [tuple(hoop(REAR, t, k, d)) for t in (t0, t1) for k, d in ((0.96, -7), (1.035, -7), (1.05, -5), (1.05, 1), (0.96, 1))])  # край у щели
+    for deg, ln, w in ((0, 40, 16), (52, 34, 15), (90, 36, 16), (122, 40, 15), (152, 40, 15), (180, 42, 17)):
         for s in (1, -1) if deg % 180 else (1,):
-            p = hoop(FRONT, deg).lerp(hoop(REAR, deg), 0.5)
+            p = hoop(FRONT, deg).lerp(hoop(REAR, deg), 0.48)
             t = math.radians(deg)
             n = LEAN * math.cos(t) + Vector((1, 0, 0)) * math.sin(t) - AXIS * 0.1
             spike(a, p, n, ln, w, s, up=tuple(AXIS))
@@ -185,12 +187,12 @@ def collar(a):
 
 def chains(a):
     for t, s in SIDES:
-        a.group = "Chain" + t
+        a.group = "Torso"
         for r, wide in ((690, False), (717, True), (745, False), (772, True), (799, False), (825, True), (847, False)):
             if wide:
-                link(a, "ironL", (90, 1430, r), 15, 21, 7.4, s)
+                link(a, "ironL", (90, 1430, r), 18, 23, 10, s)
             else:
-                link(a, "iron", (90, 1430, r), 6.4, 16 if r > 700 else 24, 7.4, s, True)
+                link(a, "iron", (90, 1430, r), 8.8, 17 if r > 700 else 25, 10, s, True)
 
 
 # ── голова ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -217,11 +219,17 @@ def head(a):
         H(a, "lip", [(56, 1341, 618), (62, 1351, 617), (61, 1372, 648), (61.6, 1380, 667), (56, 1369, 650), (55, 1376, 668), (50, 1350, 622), (50, 1380, 660)], s)
         brow(a, s)
         eye(a, s)
+        eyelid(a, "L" if s > 0 else "R", s)
         cheek(a, s)
         teeth_up(a, s)
+        for p, q in ((INNER[0], INNER[1]), (INNER[1], INNER[2])):  # стенка щеки изнутри: сбоку пасть не насквозь
+            H(a, "cheekin", [(x - d, c, r) for x, c, top, _ in (p, q) for d in (0, 3.4) for r in (top, 668)], s)
     M(a, "mouth", [(50, 1376, 624), (52, 1380, 690), (50, 1390, 620), (50, 1396, 692)])  # глотка
     M(a, "gum", [(26, 1372, 640), (30, 1373, 672), (12, 1370, 634), (30, 1384, 640), (30, 1384, 676)])
     crest(a)
+
+
+INNER = ((25, 1312, 634, 694), (42, 1332, 628, 692), (48, 1382, 622, 684))  # стенки щёк: отступ, столбец, строка у нёба и у дёсен
 
 
 def muzzle(a):
@@ -240,15 +248,15 @@ def muzzle(a):
 
 def brow(a, s):
     out = [(15, 1320, 559), (54, 1341, 538.6), (72, 1367, 548), (72.6, 1369, 568), (57, 1341, 557.6), (23, 1320, 574.6)]
-    H(a, "steelL", [q for x, c, r in out for q in ((x, c, r), (x - 7, c + 13, r + 1.5))], s)
+    H(a, "mask", [q for x, c, r in out for q in ((x, c, r), (x - 7, c + 13, r + 1.5))], s)
     i = len(a.parts) - 1
     recolour(a, i, "steelD", lambda n: n.z < -0.5)
 
 
 def cheek(a, s):
-    H(a, "steelL", [(71, 1362, 572), (68, 1347, 593), (76, 1370, 618), (87, 1398, 594), (62, 1368, 574), (56, 1350, 597), (62, 1376, 620), (72, 1402, 595)], s)
+    H(a, "mask", [(71, 1362, 572), (68, 1347, 593), (76, 1370, 618), (87, 1398, 594), (62, 1368, 574), (56, 1350, 597), (62, 1376, 620), (72, 1402, 595)], s)
     rivet(a, (81, 1384.6, 593), (0.92, -0.38, 0), 4.6, s)
-    face(a, "steelL", [(35, 590), (55, 574), (67, 574), (62, 592), (45, 600)], -8, 6, s)  # под глазом: светлая грань
+    face(a, "mask", [(35, 590), (55, 574), (67, 574), (62, 592), (45, 600)], -8, 6, s)  # под глазом: светлая грань
     face(a, "steel", [(35, 592), (45, 600), (62, 592), (70, 590), (62, 608), (48, 618)], -8, 5.2, s)
 
 
@@ -261,6 +269,14 @@ def eye(a, s):
     face(a, "core", [(33, 578), (38, 573), (47, 571.6), (47, 575), (42, 579)], -1, 4.6, s)
 
 
+def eyelid(a, t, s):
+    """Веко закрыто (сон); в бодрых позах уходит под бровь. Свой предмет скелета, как у старого пса."""
+    a.group = "Eyelid" + t
+    face(a, "lid", [(23, 577), (38, 561), (62, 561), (63, 577), (52, 588.6), (31, 588)], 2.4, 7.4, s)
+    face(a, "lip", [(29, 586), (52, 586.4), (62.6, 576), (52.4, 590.4), (31, 589.6)], 2.8, 8.6, s)
+    a.group = "Head"
+
+
 def crest(a):
     """Стальная полоса по темени: от переносицы до затылка."""
     line = [(1321, 575), (1323, 559), (1344, 532), (1366, 514.6), (1396, 506), (1424, 505)]
@@ -271,7 +287,7 @@ def crest(a):
         rings.append([(x, c + n.x * h, r + n.y * h) for x, h in ((13.6, -6), (13.6, 4.4), (11, 6.4))])
     for i in range(5):
         k = 1.0 if i % 2 else 0.97
-        M(a, "steelL" if i in (1, 2) else "steel", [(x * k, c, r) for x, c, r in rings[i] + rings[i + 1]])
+        M(a, "mask", [(x * k, c, r) for x, c, r in rings[i] + rings[i + 1]])
     for c, r, n in ((1316, 562, (0, -1, -0.1)), (1330.4, 541, (0, -0.8, -0.62)), (1351, 520, (0, -0.62, -0.78))):
         rivet(a, (0, c, r), n, 5.8)
 
@@ -293,6 +309,9 @@ def jaw(a):
             tooth(a, [(x, c, r0), (x, c - 2, r1)], w, s)
     M(a, "furT", [(26, 1309, 698), (39, 1323, 697), (49, 1350, 686), (52, 1384, 672), (54, 1396, 690), (30, 1315, 713), (37, 1334, 719), (40, 1348, 706), (44, 1392, 696), (12, 1312, 714), (12, 1332, 720), (30, 1330, 690), (40, 1384, 672)])
     recolour(a, len(a.parts) - 1, "gum", lambda n: n.z > 0.6)
+    for _, s in SIDES:
+        for p, q in ((INNER[0], INNER[1]), (INNER[1], INNER[2])):
+            H(a, "cheekin", [(x - 3 - d, c + 1.5, r) for x, c, _, low in (p, q) for d in (0, 3) for r in (646, low)], s)
     M(a, "tongue", [(20, 1321, 684), (24, 1332, 676), (26, 1370, 660), (12, 1320, 680), (10, 1330, 676.6), (10, 1370, 662), (26, 1328, 692), (28, 1372, 674)])
 
 
@@ -312,7 +331,7 @@ def octa(c0, c1, r, cut=0.3):
 
 def arm(a):
     for t, s in SIDES:
-        a.group = "ArmUpper" + t
+        a.group = "FUpper" + t
         rows = ((646, 118, 214, 1500, 1632), (700, 120, 226, 1500, 1638), (750, 138, 240, 1506, 1638), (788, 160, 226, 1530, 1612))
         for p, q in zip(rows, rows[1:]):
             H(a, "fur", [(x, c, r) for r, x0, x1, c0, c1 in (p, q) for x, c in ((x0, c0 + 14), (x0, c1 - 14), (x0 + 16, c0), (x0 + 16, c1), (x1 - 26, c0), (x1 - 26, c1), (x1, c0 + 34), (x1, c1 - 34))], s)
@@ -348,7 +367,7 @@ def shoulder(a, s):
     band(a, "steel", lame, outs, [40, 52, 62, 64, 64, 64, 60, 50, 40], 5, s, sink=12, up=(0.0, 0, 1))
     for (x, c, r), n in (((217, 1497, 698), (0.6, -1, 0)), ((243, 1524, 694), (1, -0.6, 0)), ((242, 1620, 690), (1, 0.6, 0))):
         rivet(a, (x, c, r), n, 5.2, s)
-    for p, tip, w in (((184, 1552, 568), (195, 1549, 536), 15), ((217, 1556, 600), (243, 1553, 577), 16), ((196, 1494, 612), (214, 1469, 598), 16), ((192, 1630, 602), (205, 1645, 574), 15)):
+    for p, tip, w in (((182, 1552, 571), (197, 1549, 527), 21), ((215, 1557, 604), (250, 1553, 573), 22), ((194, 1496, 616), (219, 1461, 597), 22), ((190, 1628, 606), (208, 1649, 566), 21)):
         spike(a, p, None, 0, w, s, tip=tip)
 
 
@@ -356,7 +375,11 @@ def shoulder(a, s):
 ELBOW, DOWN, FORE = (1580, 770), (-0.524, 0.852), (-0.852, -0.524)
 
 
+TAPER = {"on": False}  # наруч сбоку сужается к кисти
+
+
 def G(x, al, dp):
+    dp *= 0.97 - 0.11 * al / 146 if TAPER["on"] else 1.0
     return (x, ELBOW[0] + DOWN[0] * al + FORE[0] * dp, ELBOW[1] + DOWN[1] * al + FORE[1] * dp)
 
 
@@ -374,9 +397,11 @@ def cuff(a, key, x0, x1, d0, d1, l0, l1, s, cut=22, grow=0.0):
 
 
 def forearm(a):
+    TAPER["on"] = True
     for t, s in SIDES:
-        a.group = "ArmLower" + t
+        a.group = "FLower" + t
         cuff(a, "furT", 176, 272, -56, 50, 4, 146, s)
+        H(a, "furD", [G(x, al, d) for al, q in ((-34, 14), (-20, 34), (12, 40)) for x in (212 - q * 0.8, 212 + q * 0.8) for d in (-16 - q, -16 + q)], s)  # локоть: внутри плеча
         cuff(a, "leather", 170, 282, -64, 58, 12, 37, s)
         cuff(a, "glow", 172.6, 268, -60, 50, 38, 43.6, s)
         cuff(a, "glow", 172.6, 268, -60, 46, 110, 115, s)
@@ -397,46 +422,46 @@ def forearm(a):
 
 
 def hand(a):
+    TAPER["on"] = False
     for t, s in SIDES:
-        a.group = "Hand" + t
+        a.group = "FLower" + t
         H(a, "iron", [G(x, al, d) for al, x0, x1, d0, d1 in ((140, 198, 262, -42, 44), (190, 196, 264, -46, 48), (214, 206, 256, -42, 44)) for x, d in ((x0, d0 + 12), (x0, d1 - 12), (x0 + 14, d1), (x1, d1), (x1, d0), (x0 + 14, d0))], s)
         H(a, "steel", [G(x, al, d) for al, x0, x1, d0, d1 in ((150, 222, 272, -44, 54), (196, 216, 280, -50, 60), (212, 228, 274, -46, 54)) for x, d in ((x0, d1 - 10), (x0 + 10, d1), (x1 - 16, d1), (x1, d1 - 18), (x1, d0 + 10), (x1 - 10, d0), (x1 - 24, d0))], s)
         rivet(a, G(240, 158, 55), gn(0, 0, 1), 5, s)
         for x, al, d, n in ((238, 192, 58, (0.1, 0.1, 1)), (272, 191, 47, (0.8, 0.1, 0.7)), (279, 190, 14, (1, 0.1, 0)), (279, 190, -24, (1, 0.1, 0))):
             spike(a, G(x, al, d), gn(*n), 17, 9.5, s)
-        for i, d in enumerate((40, 13, -14, -39)):
+        for i, d in enumerate((42, 14, -15, -42)):
             x, c, r = G(244, 204, d)
             long = (0, 7, 5, -4)[i]
-            q = [(x, c, r), (x + 5, c - 7 + i * 1.5, r + 26 + long * 0.4), (x - 8, c - 5 + i * 2, r + 48 + long)]
+            q = [(x, c, r), (x + 6, c - 7 + i * 1.5, r + 24 + long * 0.4), (x - 12, c - 4 + i * 2, r + 42 + long * 0.7)]  # полукулак: пёс стоит на второй фаланге
             q0, q1, q2 = (Vector(t_) for t_ in q)
-            limb(a, "steel", [q0 - Vector((0, 0, 6)), q1 + (q1 - q0) * 0.08], (12.8, 12.8), (12, 12), s, side=(0, 1, 0))
-            limb(a, "plateD", [q1 - (q2 - q1) * 0.3, q2], (10.8, 10.8), (10.4, 9.8), s, side=(0, 1, 0))
-            limb(a, "claw", [q2 + Vector((2, 0, -5)), q2 + Vector((-13, 5, 15)), q2 + Vector((-40, 17, 25))], (11.6, 8.6, 0.8), (11.4, 7.6, 0.8), s, side=(0, 1, 0), eight=None)
+            limb(a, "steel", [q0 - Vector((0, 0, 6)), q1 + (q1 - q0) * 0.08], (14, 14), (15, 15), s, side=(0, 1, 0))
+            limb(a, "plateD", [q1 - (q2 - q1) * 0.3, q2], (12.4, 12.4), (13.2, 12.4), s, side=(0, 1, 0))
+            limb(a, "claw", [q2 + Vector((4, 0, -4)), q2 + Vector((-17, 4, 8)), q2 + Vector((-46, 12, 5))], (13, 10, 0.8), (13.4, 9.4, 0.8), s, side=(0, 1, 0), eight=None)
         # большой палец — к телу, коготь вниз
-        limb(a, "steel", [(204, 1496, 870), (172, 1483, 888)], (14.4, 14), (13.6, 13), s, side=(0, 1, 0))
-        limb(a, "plateD", [(180, 1486, 884), (157, 1480, 912)], (11.6, 11.2), (11.2, 10.8), s, side=(0, 1, 0))
+        limb(a, "steel", [(204, 1496, 870), (172, 1483, 888)], (16, 15.6), (15.6, 15), s, side=(0, 1, 0))
+        limb(a, "plateD", [(180, 1486, 884), (157, 1480, 912)], (13.4, 13), (13, 12.6), s, side=(0, 1, 0))
         limb(a, "claw", [(159, 1480, 907), (149, 1480, 932), (154, 1486, 966)], (12, 9.4, 0.8), (12, 8.6, 0.8), s, side=(0, 1, 0), eight=None)
 
 
 # ── ноги ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def leg(a):
     for t, s in SIDES:
-        a.group = "LegUpper" + t
+        a.group = "BUpper" + t
         thigh = [(1652, 832), (1700, 808), (1748, 812), (1768, 846), (1760, 890), (1732, 922), (1684, 934), (1640, 926), (1616, 898), (1628, 860)]
-        m = (1696, 868)
-        H(a, "fur", [(x + (r - 868) * lean, m[0] + (c - m[0]) * k, m[1] + (r - m[1]) * k) for x, k, lean in ((36, 0.72, 0.05), (52, 1.0, 0.12), (96, 1.0, 0.3), (112, 0.72, 0.3)) for c, r in thigh], s)
+        m = (1698, 868)
+        H(a, "furB", [(x + (r - 868) * lean, m[0] + (c - m[0]) * k, m[1] + (r - m[1]) * k) for x, k, lean in ((32, 0.76, 0.05), (48, 1.06, 0.12), (103, 1.06, 0.3), (120, 0.78, 0.3)) for c, r in thigh], s)
         plate = [(1700, 814), (1750, 843), (1716, 905), (1662, 920), (1640, 894), (1655, 850)]
-        H(a, "plateD", [(x + (r - 868) * 0.3, 1688 + (c - 1688) * k, 868 + (r - 868) * k) for x, k in ((104, 1.0), (115, 1.0), (119, 0.86)) for c, r in plate], s)
+        H(a, "plateD", [(x + (r - 868) * 0.3, 1688 + (c - 1688) * k, 868 + (r - 868) * k) for x, k in ((110, 1.0), (123, 1.0), (127, 0.88)) for c, r in plate], s)
         for c, r in ((1734, 846), (1702, 896), (1660, 862)):
-            rivet(a, (117.4 + (r - 868) * 0.3, c, r), (1, 0, -0.3), 5.4, s)
-        H(a, "steelL", [(84, 1617, 899), (126, 1617, 899), (77, 1616, 930), (134, 1616, 930), (94, 1630, 964), (118, 1630, 964), (74, 1660, 892), (137, 1660, 892), (74, 1674, 938), (138, 1674, 938), (90, 1668, 968), (122, 1668, 968),
-                       (87, 1610, 908), (122, 1610, 908), (85, 1610, 933), (125, 1610, 933)], s)
-        i = len(a.parts) - 1
-        recolour(a, i, "plateD", lambda n: n.z < -0.3)
-        a.group = "LegLower" + t
-        H(a, "fur", [(x, c, r) for x, k in ((54, 0), (64, 1), (112, 1), (124, 0)) for c, r in (((1652, 925), (1718, 916), (1750, 940), (1772, 962), (1764, 990), (1700, 988), (1660, 952)) if k else ((1664, 930), (1714, 924), (1742, 944), (1760, 966), (1752, 982), (1706, 980), (1670, 950)))], s)
-        H(a, "furD", [(x, c, r) for x, k in ((52, 0), (62, 1), (106, 1), (117, 0)) for c, r in (((1698, 972), (1774, 962), (1768, 1010), (1760, 1036), (1696, 1036), (1692, 1005)) if k else ((1708, 978), (1764, 970), (1758, 1010), (1750, 1034), (1704, 1034), (1702, 1005)))], s)
-        a.group = "Foot" + t
+            rivet(a, (125.4 + (r - 868) * 0.3, c, r), (1, 0, -0.3), 5.4, s)
+        # колено: круглый меховой сустав и плоская тёмная пластина вплотную к нему
+        H(a, "furD", [(70, 1620, 902), (126, 1620, 902), (70, 1619, 936), (126, 1619, 936), (84, 1632, 960), (114, 1632, 960), (60, 1684, 892), (131, 1684, 892), (60, 1700, 930), (131, 1700, 930), (70, 1694, 962), (122, 1694, 962)], s)
+        H(a, "plateD", [(80, 1612, 908), (122, 1612, 908), (80, 1611, 934), (122, 1611, 934), (90, 1617, 954), (114, 1617, 954), (72, 1624, 897), (130, 1624, 897), (68, 1626, 937), (133, 1626, 937), (84, 1636, 965), (117, 1636, 965),
+                        (133, 1650, 902), (135.5, 1652, 936), (120, 1650, 962)], s)
+        a.group = "BLower" + t
+        H(a, "furB", [(x, c, r) for x, k in ((54, 0), (64, 1), (112, 1), (124, 0)) for c, r in (((1652, 925), (1718, 916), (1750, 940), (1772, 962), (1764, 990), (1700, 988), (1660, 952)) if k else ((1664, 930), (1714, 924), (1742, 944), (1760, 966), (1752, 982), (1706, 980), (1670, 950)))], s)
+        H(a, "furB", [(x, c, r) for x, k in ((52, 0), (62, 1), (106, 1), (117, 0)) for c, r in (((1698, 972), (1774, 962), (1768, 1010), (1760, 1036), (1696, 1036), (1692, 1005)) if k else ((1708, 978), (1764, 970), (1758, 1010), (1750, 1034), (1704, 1034), (1702, 1005)))], s)
         foot(a, s)
 
 
@@ -463,7 +488,7 @@ TAIL = (((1752, 778), (1738, 868), 36), ((1778, 797), (1762, 882), 34), ((1805, 
 def tail(a):
     trunk = Trunk(list(TAIL), ((0, 0), (0, 0.5), (0.2, 0.92), (0.5, 1.0), (0.82, 0.84), (1, 0.4), (1, 0)))
     for i in range(5):
-        a.group = "Tail1" if i < 3 else "Tail2"
+        a.group = "Tail"
         M(a, "furT", [tuple(trunk.at(k, v)) for k in (i, i + 1) for v in range(1, 6)])
         if i == 0:
             continue
@@ -477,11 +502,40 @@ def tail(a):
         spike(a, p, (0, n.y + 0.5, n.z), 25 - i * 1.5, 10 - i * 0.7, up=(1, 0, 0))
         for _, s in SIDES:
             rivet(a, trunk.up(i + 0.5, 2.55, 5), trunk.normal(i + 0.5, 2.55), 4.8, s)
-    a.group = "Tail2"
+    a.group = "Tail"
     limb(a, ["clawL", "claw"], [(0, 1878, 944), (0, 1908, 949), (0, 1944, 953)], (22, 17, 1.4), (22, 17, 1.4), eight=None)
 
 
 # ── сборка, точки скелета, кадры ──────────────────────────────────────────────────────────────────────────────
+# часть → (родитель, точка вращения на листе); имена и порядок — как в Config/Boss1DogRig
+RIG = {"Torso": (None, (0, 1612, 858)), "Head": ("Torso", (0, 1448, 612)), "Jaw": ("Head", (0, 1386, 682)), "Tail": ("Torso", (0, 1752, 822))}
+for _t, _s in SIDES:
+    RIG["Eyelid" + _t] = ("Head", (_s * 43, 1341, 575))
+    RIG["Ear" + _t] = ("Head", (_s * 50, 1412, 519))
+    RIG["FUpper" + _t] = ("Torso", (_s * 150, 1567, 612))
+    RIG["FLower" + _t] = ("FUpper" + _t, (_s * 212, 1592, 778))
+    RIG["BUpper" + _t] = ("Torso", (_s * 78, 1702, 858))
+    RIG["BLower" + _t] = ("BUpper" + _t, (_s * 95, 1672, 938))
+LID = (43, 1332, 563)  # ось века — верхний край под бровью
+
+
+def lid_open(s, k=1.0):
+    """Преобразование века: k = 0 — закрыто (как построено), 1 — открыто: повёрнуто вокруг верхнего края внутрь, под бровь."""
+    p = V(s * LID[0], LID[1], LID[2])
+    turn = Matrix.Rotation(math.radians(80) * k, 4, Vector((1, s * 0.65, 0)).normalized())
+    return Matrix.Translation(p + Vector((0, 0.13, 0.05)) * k) @ turn @ Matrix.Translation(-p)
+
+
+def move_parts(obj, a, places):
+    """Поставить части: places — {часть: Matrix} в координатах модели; без записи часть остаётся как построена."""
+    for f, part in zip(obj.data.polygons, a.face_groups):
+        m = places.get(part)
+        for i in f.vertices if m is not None else ():
+            obj.data.vertices[i].co = m @ REST[i]
+    obj.data.update()
+
+
+REST, MODEL = {}, []
 META = {"id": "Boss1_Dog2", "en": "Junkyard Dog", "ru": "Сторожевой пёс"}
 
 
@@ -492,11 +546,14 @@ def build():
         SLIM["on"] = part in (arm, forearm, hand)
         part(a)
     SLIM["on"] = False
+    MODEL[:] = [a]
     return a
 
 
 def views(prev, obj, out):
     cycles(prev.scene)
+    REST.update({v.index: v.co.copy() for v in obj.data.vertices})
+    move_parts(obj, MODEL[0], {"Eyelid" + t: lid_open(s) for t, s in SIDES})
     only, shot = os.environ.get("D107_VIEWS"), prev.shot
     if only:
         prev.shot = lambda path, *r: shot(path, *r) if os.path.basename(path)[:-4] in only.split(",") else path
