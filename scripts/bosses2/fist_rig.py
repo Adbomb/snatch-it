@@ -20,6 +20,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SIDES = (("L", 1.0), ("R", -1.0))
 REACH = 0.95  # доля длины, с которой рука начинает смягчаться
+CHAIN_TOP = 0.5  # косинус наибольшего отклонения цепи от отвеса
 DOWN = np.array([0.0, -1.0, 0.0])
 
 
@@ -283,6 +284,11 @@ class Rig:
                     force = (pull - d * (pull @ d)) / (length * z)
                     v = (v + force * h) * math.exp(-2 * damp * math.sqrt(gravity / (length * z)) * h)
                     d = unit(d + v * h)
+                    if d[1] > -CHAIN_TOP:  # выше не взлетает: палкой поперёк морды цепь не висит
+                        flat = unit(d * (1, 0, 1))
+                        d = flat * math.sqrt(1 - CHAIN_TOP**2) + DOWN * CHAIN_TOP
+                        v = v - d * (v @ d)
+                        v[1] = min(v[1], 0.0)
                 was = [was[1], p]
                 got = self.hang(j, t, d, floor, z)
                 if np.linalg.norm(got - d) > 0.01:  # упёрлась в тело или пол — дальше не идёт
