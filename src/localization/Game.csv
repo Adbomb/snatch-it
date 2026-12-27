@@ -408,6 +408,7 @@ Theft.Robbed,Someone snatched your “{1}”,,,У тебя украли «{1}»
 ,Nothing to deliver,,,Нечего сдавать
 ,Time's up,,,Время доставки вышло
 ,You can snatch only during Raid Night,,,Красть можно только в Судную ночь
+Theft.Hurry,Hurry! {1} s to your chest!,,,Скорее к сундуку! {1} с
 Theft.RetryIn,Snatch failed — try again in {1} s,,,Кража сорвалась — новая попытка через {1} с
 ,This is your own exhibit,,,Это твой экспонат
 ,Starter creatures can't be snatched,,,Стартовое существо защищено от кражи

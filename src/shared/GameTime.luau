@@ -167,6 +167,12 @@ function GameTime.DeliveryWindowEnd(t: number): number?
 	return nil
 end
 
+-- Сколько целых секунд осталось вору донести добычу (D141): DeliveryGrace…1; nil — t не в окне доставки.
+function GameTime.DeliveryLeft(t: number): number?
+	local closes = GameTime.DeliveryWindowEnd(t)
+	return if closes then math.clamp(math.ceil(closes - t), 1, cfg.DeliveryGrace) else nil
+end
+
 -- Можно ли менять экспонаты (выставить, снять, заменить, переставить) в момент t (D46): днём и обычной ночью —
 -- да; в подготовку, Судную ночь и окно доставки — нет. nil — можно, иначе причина для игрока.
 function GameTime.ExhibitLock(t: number): string?

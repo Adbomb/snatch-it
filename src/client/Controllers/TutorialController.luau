@@ -47,6 +47,7 @@ local practiced = false -- учебная ночь на этом шаге уже
 local showed = false -- камера на этом шаге монстра уже показывала
 local hint: { text: Loc.Text, left: number? }? = nil -- подсказка Судной ночи (RaidHintController); left — разовая строка
 local card: { left: number, view: RaidCard.Card }? = nil
+local yielded = false -- место панели занято строкой важнее (Yield)
 local free = false -- последний ответ Free, о котором сообщили
 local changed = Instance.new("BindableEvent")
 TutorialController.Changed = changed.Event -- ответ Free сменился
@@ -55,7 +56,8 @@ TutorialController.Changed = changed.Event -- ответ Free сменился
 -- шкалу и съела нажатие, а сцена в стволе не начнётся.
 local function blocked(): boolean
 	if
-		player:GetAttribute("Catching") ~= nil
+		yielded
+		or player:GetAttribute("Catching") ~= nil
 		or gui:GetAttribute("HiddenByThrow") == true
 		or screens:FindFirstChild(LOADING) ~= nil
 	then
@@ -251,6 +253,14 @@ end
 function TutorialController.Hint(text: Loc.Text?, seconds: number?)
 	hint = if text then { text = text, left = seconds } else nil
 	refresh()
+end
+
+-- Уступить место сверху строке важнее (отсчёт вору, D141): панель, линия и карточка ждут, их время не идёт.
+function TutorialController.Yield(on: boolean)
+	if on ~= yielded then
+		yielded = on
+		refresh()
+	end
 end
 
 function TutorialController.Init()

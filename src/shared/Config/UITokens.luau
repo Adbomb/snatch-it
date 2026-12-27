@@ -185,6 +185,15 @@ UITokens.Announce = {
 	Raid = { Size = Vector2.new(760, 56), TextMax = 30, Gradient = gradient("8E6BFF", "3A2A9C") },
 }
 
+-- «Hurry! 7 s to your chest!» (D141, Client/UI/HurryLine): вору после конца Судной ночи. Место и масштаб — панели обучения
+-- (HudMath.GuidePanel), цвет — строк Судной ночи (Announce.Raid). Телефон — px, ПК и планшет — px при масштабе 1.
+UITokens.Hurry = {
+	Order = 32, -- слой над объявлениями (31)
+	Phone = { Size = Vector2.new(364, 46), Text = 26, Pad = 8 },
+	Big = { Size = Vector2.new(600, 64), Text = 38, Pad = 12 },
+	MinText = 18, -- px экрана
+}
+
 -- Небо в Судную ночь (D119, Client/World/RaidSky): темно и сине, но всё видно. Лунная ночь (D126) — то же вполсилы.
 UITokens.RaidSky = {
 	Tint = Color3.fromHex("8FA8FF"),

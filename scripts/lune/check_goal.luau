@@ -21,7 +21,9 @@ local Loc = Env.Require("ReplicatedStorage.Shared.Loc")
 local MuseumRules = Env.Require("ReplicatedStorage.Shared.MuseumRules")
 local ThrowRules = Env.Require("ReplicatedStorage.Shared.ThrowRules")
 local UITokens = Env.Require("ReplicatedStorage.Shared.Config.UITokens")
+local GameTime = Env.Require("ReplicatedStorage.Shared.GameTime")
 local GoalLine = Env.Require("StarterPlayer.StarterPlayerScripts.Client.UI.GoalLine")
+local HurryLine = Env.Require("StarterPlayer.StarterPlayerScripts.Client.UI.HurryLine")
 
 local Dumbbell = GameConfig.Progression.Dumbbell
 
@@ -367,6 +369,47 @@ do
 			letters
 		)
 	)
+	-- отсчёт вору (D141): на том же месте; на экране, вне столбика меню, выше ноши с кнопкой «Drop»
+	local mid, hurryScale, hurry = HurryLine.Place(view, touch, layer)
+	local h0, h1 = mid - hurry.Size.X * hurryScale / 2, mid + hurry.Size.X * hurryScale / 2
+	local low = UITokens.Hud.TopBar + UITokens.Tutorial.Top + hurry.Size.Y * hurryScale
+	local _, carryScale, carryBottom = HudMath.Carry(view, touch, layer, 0, 0)
+	local dropTop = screen[3] - carryBottom - UITokens.CarryHud.Slot * carryScale
+	local big = math.floor(hurry.Text * hurryScale)
+	check(
+		h0 >= left
+			and h1 <= layer
+			and low < dropTop
+			and big >= UITokens.Hurry.MinText
+			and big <= (hurry.Size.Y - 8) * hurryScale
+			and big > letters,
+		("%s: отсчёт вору %.0f–%.0f, низ %.0f (ноша с %.0f), буквы %d px"):format(
+			name,
+			h0,
+			h1,
+			low,
+			dropTop,
+			big
+		)
+	)
+end
+
+print("Отсчёт вору после Судной ночи (D141)")
+do
+	local grace = GameConfig.Time.DeliveryGrace
+	local dawn = GameTime.NextDoomAt(GameConfig.Time.Epoch + 1e6) + GameConfig.Time.DoomNightLength
+	check(GameTime.DeliveryLeft(dawn - 0.01) == nil, "ночь ещё идёт — отсчёта нет")
+	check(GameTime.DeliveryLeft(dawn) == grace, "настал день — 10")
+	check(
+		GameTime.DeliveryLeft(dawn + 0.5) == grace and GameTime.DeliveryLeft(dawn + 1.5) == grace - 1,
+		"дальше по секунде"
+	)
+	check(GameTime.DeliveryLeft(dawn + grace - 0.01) == 1, "последняя секунда — 1, нуля нет")
+	check(GameTime.DeliveryLeft(dawn + grace) == nil, "время вышло — отсчёта нет")
+	check(
+		csv:find("\nTheft.Hurry,Hurry! {1} s to your chest!,,,Скорее к сундуку! {1} с\n", 1, true) ~= nil,
+		"перевод строки"
+	)
 end
 
 print("Плашка по тексту (D137)")
@@ -386,7 +429,7 @@ check(
 )
 
 print("Закрытие окон не возвращает строку")
-for _, file in { "Controllers/GoalController", "UI/GoalLine" } do
+for _, file in { "Controllers/GoalController", "UI/GoalLine", "UI/HurryLine" } do
 	local source = fs.readFile("src/client/" .. file .. ".luau"):gsub("%-%-[^\n]*", "")
 	check(source:find("%.Enabled%s*=") == nil, file .. " — слой не включает и не выключает")
 end
