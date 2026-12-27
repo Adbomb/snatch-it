@@ -31,8 +31,8 @@ type Scene = {
 	layers: { ImageLabel },
 	core: ImageLabel?,
 	inner: { ImageLabel },
-	beams: { { a: Attachment, b: Attachment, beam: Beam } },
-	bolt: { points: { Vector3 }, at: number, power: number }?,
+	beams: { { a: Attachment, b: Attachment, beam: Beam, glow: Beam } },
+	bolt: { points: { Vector3 }, fork: { Vector3 }, at: number, power: number }?,
 	open: number, -- 1 — небо над камерой, 0 — крыша
 	covered: boolean,
 	checkAt: number,
@@ -168,19 +168,26 @@ local function build(low: boolean): Scene
 	end
 	local carrier = ghost("Bolt", Vector3.one, folder)
 	carrier.CFrame = CFrame.identity
-	for i = 1, Cfg.Bolt.Steps do
+	for i = 1, Cfg.Bolt.Steps + Cfg.Bolt.Fork.Steps do
 		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 		a.Parent, b.Parent = carrier, carrier
-		local beam = Instance.new("Beam")
-		beam.Attachment0, beam.Attachment1 = a, b
-		beam.FaceCamera = true
-		beam.LightEmission = 1
-		beam.LightInfluence = 0
-		beam.Segments = 1
-		beam.Color = ColorSequence.new(Color3.fromHex("E6F7FF"))
-		beam.Enabled = false
-		beam.Parent = carrier
-		own.beams[i] = { a = a, b = b, beam = beam }
+		local function strip(color: Color3, z: number): Beam
+			local beam = Instance.new("Beam")
+			beam.Attachment0, beam.Attachment1 = a, b
+			beam.FaceCamera = true
+			beam.LightEmission = 1
+			beam.LightInfluence = 0
+			beam.Segments = 1
+			beam.ZOffset = z
+			beam.Color = ColorSequence.new(color)
+			beam.Enabled = false
+			beam.Parent = carrier
+			return beam
+		end
+		local core, glow = strip(Color3.fromHex("F4FCFF"), 1), strip(Cfg.Bolt.Glow.Color, 0)
+		glow.Texture = Fx.Textures.Streak -- мягкие края
+		glow.TextureMode, glow.TextureLength, glow.TextureSpeed = Enum.TextureMode.Stretch, 1, 0
+		own.beams[i] = { a = a, b = b, beam = core, glow = glow }
 	end
 	folder.Parent = workspace
 	return own
@@ -228,6 +235,32 @@ function ServerStorm.Paint(share: number, flash: number, clouds: number, hold: b
 	end
 end
 
+-- Куда бить, чтобы молнию увидели: сторона wanted (градусы от взгляда look), а закрыта — ближайшая открытая.
+local function openSide(eye: Vector3, look: Vector3, wanted: number): Vector3
+	local B = Cfg.Bolt
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { Players.LocalPlayer.Character :: any }
+	local best, bestScore = look, -math.huge
+	local function try(angle: number)
+		local dir = CFrame.Angles(0, -math.rad(angle), 0):VectorToWorldSpace(look)
+		local score = -math.abs(angle - wanted) / 100
+		for _, u in B.See do
+			local spot = Vector3.new(eye.X, B.Top + (B.Low - B.Top) * u, eye.Z) + dir * B.Far
+			if not workspace:Raycast(eye, spot - eye, params) then
+				score += 1
+			end
+		end
+		if score > bestScore then
+			best, bestScore = dir, score
+		end
+	end
+	try(wanted)
+	for _, angle in B.Sides do
+		try(angle)
+	end
+	return best
+end
+
 -- Сильная молния: видна вдали, side — слева или справа от взгляда, как гром в дорожке.
 function ServerStorm.Strike(cam: CFrame, side: number, power: number, seed: number)
 	local own = scene
@@ -237,18 +270,24 @@ function ServerStorm.Strike(cam: CFrame, side: number, power: number, seed: numb
 	local B = Cfg.Bolt
 	local look = Vector3.new(cam.LookVector.X, 0, cam.LookVector.Z)
 	look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
-	local dir = CFrame.Angles(0, -math.rad(B.Spread * side), 0):VectorToWorldSpace(look)
+	local dir = openSide(cam.Position, look, B.Spread * side)
 	local foot = Vector3.new(cam.X, 0, cam.Z) + dir * B.Far
 	local rng = Random.new(seed)
 	local across = dir:Cross(Vector3.yAxis)
+	local fall = (B.Low - B.Top) / B.Steps
 	local points = {}
 	local drift = 0
 	for i = 0, B.Steps do
-		local u = i / B.Steps
 		drift += (rng:NextNumber() - 0.5) * 2 * B.Jag
-		table.insert(points, foot + across * drift + Vector3.yAxis * (B.Top + (B.Low - B.Top) * u))
+		table.insert(points, foot + across * drift + Vector3.yAxis * (B.Top + fall * i))
 	end
-	own.bolt = { points = points, at = os.clock(), power = power }
+	local fork = { points[B.Fork.From] }
+	local away = if rng:NextNumber() < 0.5 then -1 else 1
+	for i = 1, B.Fork.Steps do
+		local out = away * B.Fork.Reach * (0.5 + rng:NextNumber())
+		table.insert(fork, fork[i] + across * out + Vector3.yAxis * fall * (0.4 + 0.5 * rng:NextNumber()))
+	end
+	own.bolt = { points = points, fork = fork, at = os.clock(), power = power }
 end
 
 local function stepBolt(own: Scene)
@@ -258,16 +297,26 @@ local function stepBolt(own: Scene)
 	end
 	local B = Cfg.Bolt
 	local d = os.clock() - bolt.at
-	local k = if d < B.Life then bolt.power * math.exp(-d * 6) else 0
-	local grown = math.clamp(d / 0.05 + 0.2, 0, 1) * #own.beams
+	local k = bolt.power * (1 - math.clamp((d - B.Hold) / (B.Life - B.Hold), 0, 1)) ^ 2
+	local grown = math.clamp(d / 0.05 + 0.2, 0, 1) * B.Steps
 	for i, piece in own.beams do
-		local on = k > 0.02 and i <= grown + 1
-		piece.beam.Enabled = on
+		local branch = i - B.Steps -- звено ветки, если больше нуля
+		local on = k > 0.02 and (if branch > 0 then B.Fork.From + branch else i) <= grown + 1
+		piece.beam.Enabled, piece.glow.Enabled = on, on
 		if on then
-			piece.a.WorldPosition, piece.b.WorldPosition = bolt.points[i], bolt.points[i + 1]
-			local width = B.Width * (1 - 0.6 * i / #own.beams)
+			local from, to, width
+			if branch > 0 then
+				from, to = bolt.fork[branch], bolt.fork[branch + 1]
+				width = B.Width * B.Fork.Width * (1 - 0.6 * branch / B.Fork.Steps)
+			else
+				from, to = bolt.points[i], bolt.points[i + 1]
+				width = B.Width * (1 - 0.6 * i / B.Steps)
+			end
+			piece.a.WorldPosition, piece.b.WorldPosition = from, to
 			piece.beam.Width0, piece.beam.Width1 = width, width
 			piece.beam.Transparency = NumberSequence.new(1 - k)
+			piece.glow.Width0, piece.glow.Width1 = width * B.Glow.Width, width * B.Glow.Width
+			piece.glow.Transparency = NumberSequence.new(1 - k * B.Glow.O)
 		end
 	end
 	if k <= 0 then
