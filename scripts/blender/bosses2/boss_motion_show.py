@@ -6,7 +6,8 @@
   что — «182:408:2» (кадры 1/60 с: от, до, шаг) или «=182,190,200»; у клипов вне боя номера кадров свои, камера — в кадрах.
 Переменная SHOW_VIEW — side | front | near | top: своя камера вместо камеры клипа (для разбора). SHOW_DARK=1 — силуэт: пёс
 чёрный, небо светлое, глаза видны (проверка галопа 3,03–4,82). SHOW_END — кадры конца боя (scripts/lune/dog_end_dump.luau):
-из них камера и герой с T 35,27; без неё — assets/models/Boss1_DogFight/end.json.
+из них камера и герой с T 35,27; без неё — assets/models/Boss1_DogFight/end.json. SHOW_INK=1_zamah | 2_kasanie | 3_otdacha —
+карты комикса (scripts/bosses2/comic_maps.py) вместо обычных, без света сцены.
 Зависит от: <босс>.blend из boss2_export.py join (папка BOSS2_TMP), карты assets/textures/art/<имя>.
 """
 
@@ -77,6 +78,12 @@ class Boss:
             nt.links.new(maps["normal"].outputs[0], bump.inputs["Color"])
             nt.links.new(bump.outputs[0], b.inputs["Normal"])
             b.inputs["Roughness"].default_value = 0.78
+            if os.environ.get("SHOW_INK"):
+                art = os.path.join(ROOT, "assets", "textures", "art", "boss1dog2_comic", f"{name}_{kind}_{os.environ['SHOW_INK']}.png")
+                maps["color"].image = bpy.data.images.load(art)
+                nt.links.remove(b.inputs["Base Color"].links[0])
+                b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+                gain.inputs[1].default_value, gain.inputs[2].default_value = 0.0, 1.0
             if DARK:
                 nt.links.remove(b.inputs["Base Color"].links[0])
                 b.inputs["Base Color"].default_value = (0, 0, 0, 1)

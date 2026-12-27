@@ -153,19 +153,19 @@ local NEW: Body = {
 	Flat = 0.7,
 	Comic = { -- scripts/bosses2/comic_maps.py
 		{
-			Head = "rbxassetid://119973965145324",
-			Body = "rbxassetid://107869674300506",
-			Limbs = "rbxassetid://76682178428533",
+			Head = "rbxassetid://117751477227986",
+			Body = "rbxassetid://110057838067522",
+			Limbs = "rbxassetid://114334347177571",
 		},
 		{
-			Head = "rbxassetid://134612816782040",
-			Body = "rbxassetid://126727109051520",
-			Limbs = "rbxassetid://112975187081297",
+			Head = "rbxassetid://107083735158895",
+			Body = "rbxassetid://130474269627062",
+			Limbs = "rbxassetid://89109300870588",
 		},
 		{
-			Head = "rbxassetid://93676977643076",
-			Body = "rbxassetid://100618240106034",
-			Limbs = "rbxassetid://106255824116128",
+			Head = "rbxassetid://124662668460972",
+			Body = "rbxassetid://93553831080048",
+			Limbs = "rbxassetid://125610353604263",
 		},
 	},
 	Slam = Vector2.zero,

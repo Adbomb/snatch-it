@@ -209,27 +209,35 @@ local YETI_MESHES: { [string]: number } = {
 	UpperArmR = 111124413752864,
 }
 
--- Новый пёс (D142): MeshId 18 частей из Boss1Dog2.fbx (загружен 2026-12-27 через Open Cloud, модель 126298161938459;
--- assets/models/Boss1Dog2_meshids.json). Номер записи — 100 + зона: старого или нового выбирает Config/BossLooks.
+-- Новый пёс (D142 п. 11, гибкий): MeshId 25 частей из Boss1Dog2Flex.fbx (загружен 2026-12-27 через Open Cloud, модель
+-- 84907566596123; assets/models/Boss1Dog2Flex_meshids.json). Номер записи — 100 + зона: старого или нового выбирает
+-- Config/BossLooks.
 local DOG2_MESHES: { [string]: number } = {
-	BLowerL = 76864793409236,
-	BLowerR = 91721604735373,
-	BUpperL = 80439020117705,
-	BUpperR = 122326238721779,
-	ChainL = 98741181856242,
-	ChainR = 132858165715741,
-	EarL = 139670298894653,
-	EarR = 121447089960129,
-	EyelidL = 137691390602680,
-	EyelidR = 112599784532708,
-	FLowerL = 134806394031925,
-	FLowerR = 92762511874493,
-	FUpperL = 124192024210915,
-	FUpperR = 123328959282976,
-	Head = 113623903612188,
-	Jaw = 133960003019972,
-	Tail = 112778809967686,
-	Torso = 107352048067409,
+	BFootL = 117842609414197,
+	BFootR = 97892529122544,
+	BLowerL = 137433974696838,
+	BLowerR = 76619124175903,
+	BUpperL = 132865311788470,
+	BUpperR = 109328565070635,
+	ChainL = 94123162504076,
+	ChainR = 114321301506125,
+	EarL = 128775001451128,
+	EarR = 107595961981083,
+	EyelidL = 78727567628945,
+	EyelidR = 89808245036301,
+	FHandL = 139692318461636,
+	FHandR = 127363553837164,
+	FLowerL = 75176102536318,
+	FLowerR = 96051260455798,
+	FUpperL = 119586173820280,
+	FUpperR = 103488456642525,
+	Head = 94780344692434,
+	Jaw = 126634760788052,
+	Neck = 99585082669035,
+	Pelvis = 108961229192755,
+	Tail = 94316702344957,
+	TailTip = 72476993956350,
+	Torso = 121408091942342,
 }
 
 local function ids(list: { [string]: number }): { [string]: string }
@@ -353,24 +361,24 @@ return table.freeze({
 		meshes = ids(DRAGON_MESHES),
 		turn = 180,
 	} :: BossModel,
-	-- Новый Сторожевой пёс (D142), карты — assets/textures/art/Boss1Dog2_maps.json.
+	-- Новый Сторожевой пёс (D142), карты — assets/textures/art/Boss1Dog2Flex_maps.json.
 	[101] = {
 		name = "Junkyard Dog",
 		maps = {
 			Head = {
-				color = "rbxassetid://114260919221378",
-				normal = "rbxassetid://109689296533995",
-				glow = "rbxassetid://133975484318290",
+				color = "rbxassetid://95878045328403",
+				normal = "rbxassetid://103561687535694",
+				glow = "rbxassetid://107147894633799",
 			},
 			Body = {
-				color = "rbxassetid://97961942193902",
-				normal = "rbxassetid://115911918822051",
-				glow = "rbxassetid://99999788846239",
+				color = "rbxassetid://98612742352291",
+				normal = "rbxassetid://105680264539602",
+				glow = "rbxassetid://103366965375018",
 			},
 			Limbs = {
-				color = "rbxassetid://78053706615578",
-				normal = "rbxassetid://115030943000794",
-				glow = "rbxassetid://95408415217755",
+				color = "rbxassetid://96964893905959",
+				normal = "rbxassetid://140215331885555",
+				glow = "rbxassetid://112691588302378",
 			},
 		},
 		meshes = ids(DOG2_MESHES),

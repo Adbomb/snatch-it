@@ -2,7 +2,7 @@
 (docs/boss_fight_draft/fx_komiks.js, toonMat), только считается без three.js: свет удара, штриховка и линии тушью
 запекаются по развёртке в позе середины рисунка.
 Вход: <меши.npz> — треугольники частей в осях сустава (Roblox), развёртка и нормали
-(scripts/blender/bosses2/boss2_meshdump.py); <бой.json> — позы частей по кадрам (scripts/bosses2/dog2_fight.py --dump); карты цвета и свечения — assets/textures/art/<босс>/.
+(scripts/blender/bosses2/boss2_meshdump.py); <бой.json> — позы частей по кадрам (scripts/bosses2/dog_flex_fight.py); карты цвета и свечения — assets/textures/art/<босс>/.
 Выход: assets/textures/art/boss1dog2_comic/<босс>_<карта>_<рисунок>.png, 1024, 256 цветов.
 Запуск: python scripts/bosses2/comic_maps.py <меши.npz> <бой.json> [--size 2048]"""
 
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-BOSS = "Boss1Dog2"
+BOSS = "Boss1Dog2Flex"
 OUT = os.path.join(ROOT, "assets", "textures", "art", "boss1dog2_comic")
 SCALE = 2.0325  # рост пса в бою
 SHOTS = (  # рисунок, миг T, свет: Ловибум или точка удара, даль света, порог
@@ -96,7 +96,9 @@ def fwidth(q, who):
 
 
 def main():
-    mesh, fight = np.load(sys.argv[1]), json.load(open(sys.argv[2]))["fight"]
+    mesh, rows = np.load(sys.argv[1]), json.load(open(sys.argv[2]))
+    times = sorted(rows["new"], key=int)
+    fight = {"frames": [int(f) for f in times], "js": [rows["new"][f] for f in times], "size": [rows["sizes"][f] for f in times]}
     size = int(sys.argv[sys.argv.index("--size") + 1]) if "--size" in sys.argv else 2048
     rig = json.load(open(os.path.join(ROOT, "assets/models", BOSS + ".rig.json"), encoding="utf-8"))
     clip = json.load(open(os.path.join(ROOT, "assets/models/Boss1_DogFight/clip.json"), encoding="utf-8"))
@@ -149,7 +151,7 @@ def main():
             w = np.einsum("...ij,...j->...i", R[which], p) * z + C[which]
             n_ = unit(np.einsum("...ij,...j->...i", R[which], pn))
             if light == "ball":
-                b = clip["lovibum"][i]
+                b = clip["lovibum"][max(k for k, f in enumerate(clip["t"]) if f <= t * 60 + 1e-6)]
                 L = np.array(b[:3]) + turn(b[3:7]) @ [0, 1.5, 0]
             else:
                 L = hit + [1.6, 0.6, -1.2]
