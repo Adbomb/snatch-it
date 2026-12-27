@@ -84,6 +84,17 @@ BossStorm.Look = {
 	Bloom = 1,
 	Sky = "Day",
 }
+-- Лампа босса на крыше (World/RoofBossLamp, D142 п. 10): Ahead, Above, Range — в наибольших размерах босса, Angle — прожектор;
+-- Glow — вид босса → во сколько раз ярче его карта свечения (в ней слабая подсветка меха).
+BossStorm.Lamp = {
+	Color = hex("FFE3C4"),
+	Brightness = 3,
+	Ahead = 0.8,
+	Above = 0.3,
+	Range = 1.6,
+	Angle = 90,
+	Glow = { [101] = 2.7 } :: { [number]: number },
+}
 BossStorm.SkyAt = 0.6 -- небо места вместо неба зоны, пока доля грозы не меньше (во дворе ничего не меняется: тучи закрывают его целиком)
 -- Вспышка на всё небо: во сколько раз светлее при силе 1.
 BossStorm.Flash = { Sun = 1.1, Ambient = 0.7, Clouds = 1.6, Haze = 0.5 }

@@ -13,7 +13,8 @@
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
 -- (атрибут RoofScale), поэтому сдвиги суставов умножаются на масштаб — иначе дыхание ходит в полный рост. Предела
 -- дальности у него нет: живой, пока в кадре (шар по габариту) или рядом, мелкий на экране обновляется реже
--- (Shared/InView, владелец 2026-12-24); «Z z z» — по его масштабу. У боссов биомов — прежние числа.
+-- (Shared/InView, владелец 2026-12-24); «Z z z» — по его масштабу. У боссов биомов — прежние числа. В грозу сервера у него
+-- горит своя лампа (World/RoofBossLamp), а «Z z z» нет: гром, рык и молния в крышу — не сон (D142 п. 10).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +36,8 @@ local Boss5YetiRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss5Ye
 local Boss10DragonRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10DragonRig"))
 
 local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
+local RoofBossLamp = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RoofBossLamp"))
+local ServerStorm = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ServerStorm"))
 
 local RIGS: { [number]: any } = {
 	[1] = Boss1DogRig,
@@ -69,7 +72,7 @@ type Tracked = {
 	eyeValue: number?, -- последнее значение глаз (rig.Eyes), уже показанное
 	fade: any, -- Shared/PoseFade: разрыв позы при смене источника (только rig.Fade — дракон)
 	scale: number, -- масштаб сдвигов суставов (босс на крыше уменьшен целиком; у боссов зон — 1)
-	roof: { offset: CFrame, size: Vector3, clock: InView.Clock }?, -- босс на крыше: середина габарита от корня, габарит
+	roof: { offset: CFrame, size: Vector3, clock: InView.Clock, lamp: RoofBossLamp.Lamp }?, -- босс на крыше: середина габарита от корня, габарит, лампа грозы
 }
 
 local tracked: { [Model]: Tracked } = {}
@@ -195,7 +198,12 @@ local function track(model: Model)
 	if model.PrimaryPart and CollectionService:HasTag(model, ROOF_TAG) then
 		local box, size = model:GetBoundingBox()
 		local offset = model.PrimaryPart.CFrame:ToObjectSpace(box)
-		roof = { offset = offset, size = size, clock = InView.Clock(zone) }
+		roof = {
+			offset = offset,
+			size = size,
+			clock = InView.Clock(zone),
+			lamp = RoofBossLamp.New(model, box, size, BossLooks.Id(zone)),
+		}
 	end
 	tracked[model] = {
 		model = model,
@@ -263,6 +271,13 @@ local function update(_time: number, dt: number)
 		end
 		local root = model.PrimaryPart
 		local roof = entry.roof
+		local storm = roof ~= nil and ServerStorm.Now.share > 0
+		if roof then
+			roof.lamp:Show(ServerStorm.Now.share)
+			if storm and entry.zzz then
+				entry.zzz.Enabled = false
+			end
+		end
 		if roof and root and view then
 			local center = root.CFrame * roof.offset.Position
 			local share = InView.Share(view, center, roof.size)
@@ -327,7 +342,7 @@ local function update(_time: number, dt: number)
 		end
 		local zzz = entry.zzz
 		if zzz then
-			zzz.Enabled = state == "Sleep" and clock >= (model:GetAttribute("ShowAt") or 0)
+			zzz.Enabled = not storm and state == "Sleep" and clock >= (model:GetAttribute("ShowAt") or 0)
 			if zzz.Enabled then
 				local phase = clock % 2.4 / 2.4
 				zzz.StudsOffsetWorldSpace = Vector3.new(ZZZ.Side * math.sin(phase * 6), ZZZ.Lift + ZZZ.Rise * phase, 0)
