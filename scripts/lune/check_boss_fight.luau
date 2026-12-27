@@ -256,6 +256,165 @@ do
 	)
 end
 
+print("· рывки Ловибума (D140): герой настоящих размеров")
+do
+	local Hero = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.BossFightHero")
+	local V = Vector3.new
+	-- суставы R15 из Studio: обычная фигура и высокая тонкая (рост 1.05, ширина 0.7, пропорции и тип тела 1)
+	local FIGURES = {
+		["обычная"] = {
+			hip = V(0.5, -0.2, 0.4208),
+			knee = { -0.401, 0.379 },
+			ankle = { -0.5472, 0.1019 },
+			foot = V(1, 0.3, 1),
+			waist = { 0.2, -0.8 },
+			shoulder = { V(1, 0.563, 0), V(0.5, 0.3943, 0) },
+			elbow = { -0.3341, 0.2587 },
+			wrist = { -0.5009, 0.125 },
+			neck = { 0.8, -0.586 },
+		},
+		["высокая"] = {
+			hip = V(0.345, -0.2109, 0.619),
+			knee = { -0.59, 0.5177 },
+			ankle = { -0.7472, 0.1213 },
+			foot = V(0.721, 0.357, 0.803),
+			waist = { 0.211, -1.0115 },
+			shoulder = { V(0.6337, 0.7119, 0), V(0.3512, 0.5001, 0) },
+			elbow = { -0.4237, 0.328 },
+			wrist = { -0.6353, 0.1541 },
+			neck = { 1.0116, -0.5244 },
+		},
+	}
+	local TURN = { UpperTorso = "Torso", Head = "Head" }
+	for _, L in { "L", "R" } do
+		local side = if L == "R" then "Right" else "Left"
+		TURN[side .. "UpperArm"], TURN[side .. "LowerArm"] = "UArm" .. L, "FArm" .. L
+		TURN[side .. "UpperLeg"], TURN[side .. "LowerLeg"] = "ULeg" .. L, "LLeg" .. L
+	end
+	local function figure(f: any): any
+		local leg = f.hip.Z - f.knee[1] + f.knee[2] - f.ankle[1] + f.ankle[2] + f.foot.Y / 2
+		local k = math.clamp(2.5 / leg, 0.85, 1.25)
+		local bones = {}
+		local function add(from: string, name: string, a: Vector3, b: Vector3)
+			table.insert(bones, {
+				part = { Name = name },
+				from = from,
+				a = CFrame.new(a * k),
+				b = CFrame.new(b * k):Inverse(),
+				turn = TURN[name],
+			})
+		end
+		add("LowerTorso", "UpperTorso", V(0, f.waist[1], 0), V(0, f.waist[2], 0))
+		add("UpperTorso", "Head", V(0, f.neck[1], 0), V(0, f.neck[2], 0))
+		for _, x in { 1, -1 } do
+			local side = if x > 0 then "Right" else "Left"
+			local a, b = f.shoulder[1], f.shoulder[2]
+			add("LowerTorso", side .. "UpperLeg", V(x * f.hip.X, f.hip.Y, 0), V(0, f.hip.Z, 0))
+			add(side .. "UpperLeg", side .. "LowerLeg", V(0, f.knee[1], 0), V(0, f.knee[2], 0))
+			add(side .. "LowerLeg", side .. "Foot", V(0, f.ankle[1], 0), V(0, f.ankle[2], 0))
+			add("UpperTorso", side .. "UpperArm", V(x * a.X, a.Y, 0), V(-x * b.X, b.Y, 0))
+			add(side .. "UpperArm", side .. "LowerArm", V(0, f.elbow[1], 0), V(0, f.elbow[2], 0))
+			add(side .. "LowerArm", side .. "Hand", V(0, f.wrist[1], 0), V(0, f.wrist[2], 0))
+		end
+		local half = f.foot * k / 2
+		return {
+			bones = bones,
+			hips = CFrame.new(0, -f.hip.Y * k, 0),
+			feet = { { name = "LeftFoot", half = half }, { name = "RightFoot", half = half } },
+			at = {},
+		}
+	end
+	local function lowest(cf: any, half: any): number
+		return cf.Y
+			- math.abs(cf.RightVector.Y) * half.X
+			- math.abs(cf.UpVector.Y) * half.Y
+			- math.abs(cf.LookVector.Y) * half.Z
+	end
+	local E = End.Marks
+	local WANT = { { -1, 8 }, { 1, 14 }, { -1, 22 } } -- куда и на сколько градусов кренится корпус
+	for name, own in FIGURES do
+		local hero = figure(own)
+		local prev = nil
+		local gap, low, high, move, turn = 0, math.huge, -math.huge, 0, 0
+		local lean, back = { 0, 0, 0 }, { 0, 0, 0 }
+		local slid = 0
+		for frame = math.ceil(E.snap * 60), math.floor(E.rise * 60) do
+			local t = frame / 60
+			local final = End.At(t, { shake = 0 })
+			local pose = final.pose
+			local shift = Hero.Solve(hero, final.src, pose)
+			local at = hero.at
+			if pose.hold and pose.hold.k >= 1 then
+				for L, side in { R = "Right", L = "Left" } do
+					gap = math.max(gap, ((pose.ball + shift) * hero.grips[L] - at[side .. "Hand"].Position).Magnitude)
+				end
+			end
+			if pose.plant and pose.plant.k >= 1 then
+				for _, foot in hero.feet do
+					local y = lowest(at[foot.name], foot.half)
+					low, high = math.min(low, y), math.max(high, y)
+				end
+				slid = math.max(slid, -at.LowerTorso.X)
+			end
+			local up = at.UpperTorso.UpVector
+			local roll = math.deg(math.atan2(up.X, up.Y))
+			for i, jerk in E.jerks do
+				local d = t - jerk
+				if d >= 0 and d < 0.4 then
+					lean[i] = math.max(lean[i], roll * WANT[i][1])
+				elseif d >= 0.52 and d < 0.6 then
+					back[i] = math.max(back[i], math.abs(roll))
+				end
+			end
+			if prev then
+				for part, cf in at do
+					move = math.max(move, (cf.Position - prev[part].Position).Magnitude)
+					turn = math.max(turn, angle(prev[part], cf))
+				end
+			end
+			prev = table.clone(at)
+		end
+		check(gap < 0.02, ("%s: ладонь отошла от Ловибума на %.2f"):format(name, gap))
+		check(low > -0.05 and high < 0.05, ("%s: ступни от пола %.2f…%.2f"):format(name, low, high))
+		for i, want in WANT do
+			check(
+				math.abs(lean[i] - want[2]) <= 3,
+				("%s: рывок %d, крен %.1f° вместо %d°"):format(name, i, lean[i], want[2])
+			)
+			check(
+				back[i] < 6,
+				("%s: рывок %d, не вернулся за 0.5 с: %.1f°"):format(name, i, back[i])
+			)
+		end
+		check(
+			move < 1 and turn < 45,
+			("%s: прыжок части %.2f, %.0f° за кадр"):format(name, move, turn)
+		)
+		print(
+			("  %s: крен %.1f°, %.1f°, %.1f°; ладони ≤ %.3f, ступни %.3f…%.3f; за кадр ≤ %.2f и %.0f°; таз ушёл на %.2f"):format(
+				name,
+				lean[1],
+				lean[2],
+				lean[3],
+				gap,
+				low,
+				high,
+				move,
+				turn,
+				slid
+			)
+		)
+	end
+	local a, b = End.At(E.jerks[3], { shake = 0 }).pose.plant.R, End.At(E.jerks[3] + 0.6, { shake = 0 }).pose.plant.R
+	local far = (a.Position - b.Position).Magnitude
+	check(far >= 1 and far <= 1.5, ("третий рывок протащил на %.2f стада"):format(far))
+	local place = { shake = 0 }
+	check(
+		math.abs(End.At(E.caught + 0.6, place).pose.hips.X) < 1e-3,
+		"после прыжка на «CAUGHT!» герой не на прежнем месте"
+	)
+end
+
 print("· вспышки (бюджет World/CaptureGrade)")
 do
 	local Grade = Env.Require("StarterPlayer.StarterPlayerScripts.Client.World.CaptureGrade")

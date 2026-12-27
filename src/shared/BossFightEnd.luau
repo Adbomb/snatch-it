@@ -82,7 +82,7 @@ BossFightEnd.Cover = COVER
 local TURN = CFrame.new(-2.2, 0, 39.8) * CFrame.Angles(0, math.pi, 0)
 local HOLD, HOLD_PULL = 12.95, 0.33 -- поза луча и насколько рывок двигает её вперёд по клипу
 local AIR = { 35.4, 36.1 } -- пёс в воздухе, пастью к Ловибуму
--- Герой после захлопывания {T, секунда клипа}: колено, встал, три рывка в руках, поднял.
+-- Герой после захлопывания {T, секунда клипа}: колено, встал, три рывка в руках (что с ним при этом — TUGS), поднял.
 local HERO = {
 	{ SNAP, 37.70 },
 	{ KNEEL + 0.42, 37.86 },
@@ -97,6 +97,22 @@ local HERO = {
 	{ CAUGHT, 39.49 },
 	{ CAUGHT + 0.53, 40.02 }, -- подпрыгнул и встал, Ловибум над головой
 }
+-- Рывки: Ловибум тянет героя за собой. side — куда (−1 — влево на экране), lean — крен корпуса, °, twist — плечи за
+-- Ловибумом, °, reach — на сколько Ловибум уходит от груди, hip и sink — таз вбок и вниз, drag — протащило по земле, стадов;
+-- hold — сколько тянет, back — к какой секунде рывка герой вернулся.
+local TUGS = {
+	{ side = -1, lean = 9, twist = 9, reach = Vector3.new(0.5, 0.14, 0.1), hip = 0.16, sink = 0.05, drag = 0 },
+	{ side = 1, lean = 16.5, twist = 15, reach = Vector3.new(0.8, 0.3, 0.12), hip = 0.28, sink = 0.1, drag = 0 },
+	{ side = -1, lean = 26, twist = 22, reach = Vector3.new(1.15, 0.24, 0.25), hip = 0.42, sink = 0.2, drag = 1.25 },
+}
+local TUG = { rise = 0.1, hold = { 0.14, 0.15, 0.2 }, back = { 0.44, 0.46, 0.5 }, brace = 0.16, drag = 0.34 }
+local BRACE = { from = 40.5, to = 41.1, sink = 0.3 } -- встал на обе ноги, колени согнуты: упирается
+-- Подошвы, пока упирается (по сторонам героя): стопы на полу, носки врозь.
+local SOLES = {
+	R = CFrame.lookAt(Vector3.new(-1.05, 0, 22.9), Vector3.new(-1.35, 0, 23.9)),
+	L = CFrame.lookAt(Vector3.new(1.12, 0, 23.95), Vector3.new(1.42, 0, 24.95)),
+}
+local GRIP = 38.30 -- секунда клипа: ладони лежат на Ловибуме
 -- Где пёс висит и вихрь, что его крутит.
 local HANG = Vector3.new(0.4, 9.4, 38.2)
 local SPIRAL = { radius = 3.4, turns = 2.25, roll = 3 }
@@ -252,6 +268,91 @@ local function holding(t: number): any
 	return pose
 end
 
+-- Насколько рывок i тянет через d секунд: рванул, держит, отпускает; brace — перед концом чуть перетянул обратно.
+local function tugAt(i: number, d: number): number
+	local hold, back = TUG.hold[i], TUG.back[i]
+	if d <= 0 then
+		return 0
+	elseif d < TUG.rise then
+		return sm(d / TUG.rise)
+	elseif d < hold then
+		return 1
+	elseif d < back then
+		return 1 - sm((d - hold) / (back - hold))
+	end
+	return if d < back + 0.4 then -TUG.brace * math.sin(math.pi * (d - back) / 0.4) ^ 2 else 0
+end
+
+local gripPose: any = nil
+-- Герой упирается, Ловибум рвётся из рук: таз, корпус и голова идут за ним. Руки и ноги дотягивает
+-- World/BossFightHero по настоящей фигуре: hold — ладони на Ловибуме, plant — подошвы на полу (k — насколько).
+local function wrestle(own: any, t: number)
+	local leave = 1 - ramp(t, CAUGHT - 0.24, CAUGHT - 0.04)
+	local stand = ramp(t, BRACE.from, BRACE.to)
+	local slide = Vector3.zero -- протащило; назад — прыжком на «CAUGHT!»
+	local lean, twist, hipLean, hipTwist, look = 0, 0, 0, 0, 0
+	local move, pull = Vector3.new(0, -BRACE.sink * stand * leave, 0), Vector3.zero
+	for i, tug in TUGS do
+		local d = t - JERKS[i].t
+		-- Ловибум первым, за ним корпус, таз и голова
+		local hands, chest, hips, head = tugAt(i, d), tugAt(i, d - 0.02), tugAt(i, d - 0.04), tugAt(i, d - 0.05)
+		local side = tug.side
+		pull += Vector3.new(tug.reach.X * side, tug.reach.Y, tug.reach.Z) * hands
+		lean += side * tug.lean * chest
+		twist += side * tug.twist * chest
+		hipLean += side * tug.lean * 0.5 * hips
+		hipTwist += side * tug.twist * 0.3 * hips
+		look += side * tug.twist * 0.7 * head
+		move += Vector3.new(side * tug.hip * hips, -tug.sink * math.max(0, hips), 0)
+		if tug.drag > 0 and d > 0 then
+			local u = clamp(d / TUG.drag)
+			slide += Vector3.new(side, 0, 0.2).Unit * tug.drag * (1 - (1 - u) ^ 2.2)
+		end
+	end
+	slide *= 1 - ramp(t, CAUGHT + 0.05, CAUGHT + 0.5)
+	-- после третьего рывка прижал к себе
+	local last = JERKS[#JERKS].t
+	local hug = ramp(t, last + 0.36, last + 0.75) * leave
+	pull += Vector3.new(0, 0.75, -0.15) * hug
+	-- дрожит всегда, к рывку сильнее, под конец пёс затихает
+	local shiver = 0.35 * (1 - ramp(t, last + 0.6, CAUGHT - 0.4))
+	for i, jerk in JERKS do
+		local from = if i == 1 then BRACE.from else JERKS[i - 1].t + 0.45
+		if t >= from and t < jerk.t then
+			shiver += jerk.k * ((t - from) / (jerk.t - from)) ^ 2
+		elseif t >= jerk.t then
+			shiver += 0.5 * jerk.k * math.exp(-(t - jerk.t) * 6)
+		end
+	end
+	shiver *= ramp(t, BRACE.to - 0.2, BRACE.to) * leave
+	pull += Vector3.new(math.sin(t * 47), 0.7 * math.sin(t * 53 + 1), 0.4 * math.sin(t * 41 + 2)) * 0.07 * shiver
+	local shake =
+		CFrame.Angles(math.rad(1.2) * shiver * math.sin(t * 51 + 2), 0, math.rad(1.6) * shiver * math.sin(t * 43))
+	local function bend(roll: number, yaw: number, pitch: number): CFrame
+		return CFrame.Angles(0, 0, -math.rad(roll)) * CFrame.Angles(math.rad(pitch), math.rad(yaw), 0)
+	end
+	local hips0 = own.hips
+	local chest0 = hips0 * own.hero.Torso
+	local head0 = chest0.Rotation * own.hero.Head
+	local hips1 = CFrame.new(hips0.Position + move + slide) * bend(hipLean, hipTwist, 0) * hips0.Rotation
+	local chest1 = CFrame.new(hips1.Position) * bend(lean, twist, 11 * hug) * shake * chest0.Rotation
+	-- голова кренится вдвое меньше корпуса и смотрит за Ловибумом
+	local head1 = bend(lean * 0.5, twist * 0.5 + look, 11 * hug) * shake * head0
+	own.hips = hips1
+	own.hero.Torso = hips1.Rotation:Inverse() * chest1.Rotation
+	own.hero.Head = chest1.Rotation:Inverse() * head1
+	own.ball = CFrame.new(pull) * chest1 * chest0:ToObjectSpace(own.ball)
+	if not gripPose then
+		gripPose = Clip.Pose(GRIP)
+	end
+	own.hold = { k = ramp(t, BRACE.to - 0.18, BRACE.to + 0.12) * leave, rest = gripPose, src = GRIP }
+	own.plant = {
+		k = stand * (1 - ramp(t, CAUGHT + 0.02, CAUGHT + 0.14)),
+		R = SOLES.R + slide,
+		L = SOLES.L + slide,
+	}
+end
+
 -- Кадр героя и Ловибума; второе — секунда клипа (по ней — сколько рук на Ловибуме).
 local function heroPose(t: number): (any, number)
 	if t < SNAP then
@@ -281,6 +382,9 @@ local function heroPose(t: number): (any, number)
 	if t < CAUGHT and rattle > 0 then
 		local a = math.rad(5) * rattle
 		own.ball *= CFrame.Angles(a * math.sin(t * 47), 0, a * math.sin(t * 39 + 1))
+	end
+	if t > BRACE.from and t < CAUGHT + 0.5 then
+		wrestle(own, t)
 	end
 	return own, src
 end

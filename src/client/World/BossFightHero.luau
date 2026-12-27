@@ -3,6 +3,8 @@
 -- его поставил сервер, и не виден только у себя. Копию ведёт прямая кинематика от таза к концам — как пса, в том же кадре,
 -- что и камера: суставы сняты, части закреплены. Поза — от времени боя, ничего не копится: любой миг можно остановить.
 -- Ступни ставит на пол (рост аватаров разный), отдаёт поправку места Ловибума на настоящую ладонь.
+-- Поза с hold и plant (Ловибум рвётся из рук, Shared/BossFightEnd): руки сгибаются так, чтобы ладони остались на нём, ноги —
+-- чтобы подошвы стояли на полу; считается по настоящим длинам рук и ног.
 -- Поза — Shared/BossFightClip или Shared/BossFightEnd: сюда приходит готовой.
 -- Зависит от Shared/BossFightClip (ладонь клипа).
 
@@ -50,6 +52,7 @@ export type Hero = {
 	parts: { BasePart },
 	frames: { CFrame },
 	at: { [string]: CFrame },
+	grips: { [string]: Vector3 }?, -- ладони на Ловибуме (от его низа): у каждой фигуры свои
 }
 
 local function smooth(u: number): number
@@ -214,6 +217,7 @@ function BossFightHero.New(character: Model, folder: Instance): Hero
 		parts = {},
 		frames = {},
 		at = {},
+		grips = nil,
 	}
 	copy.Parent = folder
 	return hero
@@ -278,10 +282,160 @@ local function handShift(t: number, pose: any, at: { [string]: CFrame }): Vector
 	return right:Lerp((right + at.LeftHand.Position - Clip.Palm(pose, "L").Position) / 2, two)
 end
 
--- Поза копии (t — секунда клипа, откуда она взята): ставит части (место сцены — feet) и отдаёт поправку места Ловибума.
-function BossFightHero.Step(hero: Hero, t: number, pose: any, feet: Vector3): Vector3
+local function bone(hero: Hero, name: string): Bone
+	for _, own in hero.bones do
+		if own.part.Name == name then
+			return own
+		end
+	end
+	error("нет части " .. name)
+end
+
+-- Поворот, который переводит направление a в b кратчайшим путём.
+local function between(a: Vector3, b: Vector3): CFrame
+	local axis = a:Cross(b)
+	if axis.Magnitude < 1e-6 then
+		return CFrame.identity
+	end
+	return CFrame.fromAxisAngle(axis.Unit, math.atan2(axis.Magnitude, a:Dot(b)))
+end
+
+-- Согнуть конечность из двух частей (плечо или бедро upper, предплечье или голень lower): её конец to приходит в place. Сгиб
+-- смотрит туда же, куда и был, bias — куда его ещё тянет. reach — доля полной длины: дальше не вытянуть.
+local REACH = 0.95
+local function bendLimb(
+	at: { [string]: CFrame },
+	hero: Hero,
+	upper: string,
+	lower: string,
+	tip: Vector3,
+	place: Vector3,
+	bias: Vector3
+): (CFrame, CFrame)
+	local u, l = bone(hero, upper), bone(hero, lower)
+	local a, b = (at[u.from] * u.a).Position, (at[upper] * l.a).Position
+	local l1, l2 = (b - a).Magnitude, (tip - b).Magnitude
+	local way = place - a
+	local far = math.clamp(way.Magnitude, math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.999)
+	local dir = way.Unit
+	local before = (tip - a).Unit
+	local pole = (b - a) - before * (b - a):Dot(before) + bias
+	pole -= dir * pole:Dot(dir)
+	local x = (far * far + l1 * l1 - l2 * l2) / (2 * far)
+	local e = a + dir * x + pole.Unit * math.sqrt(math.max(0, l1 * l1 - x * x))
+	local one = CFrame.new(e) * between(b - a, e - a) * CFrame.new(-b)
+	local two = CFrame.new(e) * between(tip - b, a + dir * far - e) * CFrame.new(-b)
+	at[upper] = one * at[upper]
+	at[lower] = two * at[lower]
+	return one, two
+end
+
+local SIDES = { R = "Right", L = "Left" }
+-- Подошвы — на свои места на полу; ногам не дотянуться — тело ниже.
+local function plant(hero: Hero, pose: any, at: { [string]: CFrame })
+	local own = pose.plant
+	if not own or own.k <= 0 then
+		return
+	end
+	local k = own.k
+	local goal, drop = {}, 0
+	for L, side in SIDES do
+		local foot, lower, upper =
+			bone(hero, side .. "Foot"), bone(hero, side .. "LowerLeg"), bone(hero, side .. "UpperLeg")
+		local half = 0
+		for _, f in hero.feet do
+			if f.name == side .. "Foot" then
+				half = f.half.Y
+			end
+		end
+		local now = at[foot.part.Name]
+		goal[L] = now:Lerp(own[L] * CFrame.new(0, half, 0), k)
+		local hip = (at[upper.from] * upper.a).Position
+		local knee = (at[upper.part.Name] * lower.a).Position
+		local ankle = (at[lower.part.Name] * foot.a).Position
+		local way = (goal[L] * foot.b:Inverse()).Position - hip
+		local long = ((knee - hip).Magnitude + (ankle - knee).Magnitude) * 0.99
+		local flat = math.sqrt(way.X * way.X + way.Z * way.Z)
+		drop = math.max(drop, -way.Y - math.sqrt(math.max(0, long * long - flat * flat)))
+	end
+	if drop > 0 then
+		local down = CFrame.new(0, -drop * k, 0)
+		for name, cf in at do
+			at[name] = down * cf
+		end
+	end
+	local ahead = pose.hips.LookVector
+	for L, side in SIDES do
+		local foot = bone(hero, side .. "Foot")
+		local lower = side .. "LowerLeg"
+		local out = pose.hips.RightVector * (if L == "R" then 0.25 else -0.25)
+		bendLimb(
+			at,
+			hero,
+			side .. "UpperLeg",
+			lower,
+			(at[lower] * foot.a).Position,
+			(goal[L] * foot.b:Inverse()).Position,
+			(ahead + out) * k
+		)
+		-- стопа плоско на полу, а не вслед за голенью
+		at[foot.part.Name] = CFrame.new((at[lower] * foot.a).Position) * goal[L].Rotation * foot.b
+	end
+end
+
+-- Ладони — на Ловибум; не дотянуться — он ближе. shift — поправка его места, отдаёт её же с этой прибавкой.
+local function hold(hero: Hero, pose: any, at: { [string]: CFrame }, shift: Vector3): Vector3
+	local own = pose.hold
+	if not own or own.k <= 0 then
+		return shift
+	end
+	local grips = hero.grips
+	if not grips then
+		-- как эта фигура держит Ловибум в клипе
+		local rest: { [string]: CFrame } = {}
+		solve(hero, own.rest, rest)
+		local ball = own.rest.ball + handShift(own.src, own.rest, rest)
+		local made = {
+			R = ball:PointToObjectSpace(rest.RightHand.Position),
+			L = ball:PointToObjectSpace(rest.LeftHand.Position),
+		}
+		hero.grips = made
+		grips = made
+	end
+	local where = grips :: { [string]: Vector3 }
+	local k = own.k
+	for _ = 1, 4 do
+		for L, side in SIDES do
+			local u, l = bone(hero, side .. "UpperArm"), bone(hero, side .. "LowerArm")
+			local a, b = (at[u.from] * u.a).Position, (at[side .. "UpperArm"] * l.a).Position
+			local long = ((b - a).Magnitude + (at[side .. "Hand"].Position - b).Magnitude) * REACH
+			local way = (pose.ball + shift) * where[L] - a
+			if way.Magnitude > long then
+				shift -= way.Unit * (way.Magnitude - long) * k
+			end
+		end
+	end
+	for L, side in SIDES do
+		local hand = at[side .. "Hand"]
+		local place = hand.Position:Lerp((pose.ball + shift) * where[L], k)
+		local _, two = bendLimb(at, hero, side .. "UpperArm", side .. "LowerArm", hand.Position, place, Vector3.zero)
+		at[side .. "Hand"] = two * hand
+	end
+	return shift
+end
+
+-- Части копии в осях сцены (hero.at) для позы pose; отдаёт поправку места Ловибума.
+function BossFightHero.Solve(hero: Hero, t: number, pose: any): Vector3
 	local at = hero.at
 	solve(hero, pose, at)
+	plant(hero, pose, at)
+	return hold(hero, pose, at, handShift(t, pose, at))
+end
+
+-- Поза копии (t — секунда клипа, откуда она взята): ставит части (место сцены — feet) и отдаёт поправку места Ловибума.
+function BossFightHero.Step(hero: Hero, t: number, pose: any, feet: Vector3): Vector3
+	local shift = BossFightHero.Solve(hero, t, pose)
+	local at = hero.at
 	local origin = CFrame.new(feet)
 	local n = 1
 	hero.parts[1], hero.frames[1] = hero.root, origin * at.LowerTorso
@@ -294,7 +448,7 @@ function BossFightHero.Step(hero: Hero, t: number, pose: any, feet: Vector3): Ve
 		hero.parts[n], hero.frames[n] = extra.part, origin * at[extra.from] * extra.at
 	end
 	workspace:BulkMoveTo(hero.parts, hero.frames, Enum.BulkMoveMode.FireCFrameChanged)
-	return handShift(t, pose, at)
+	return shift
 end
 
 -- Место части копии (имя R15) в осях сцены — после Step.
