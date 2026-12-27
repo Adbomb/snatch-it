@@ -61,3 +61,13 @@
 
 Двое игроков, Судная ночь и кража — только через StudioTestService и только когда владелец написал «ушёл»: окна встают поверх остальных, а
 `start_stop_play` такой тест не останавливает.
+
+## Проба на двоих (проверено 2026-12-27)
+1. Edit: `DevProfile` = "Back", `settings().Network.IncomingReplicationLag` = 0.1, потом
+   `task.spawn(function() game:GetService("StudioTestService"):ExecuteMultiplayerTestAsync(2, "проба") end)`. Открываются три окна: сервер и два
+   клиента. MCP видит каждое своим `studio_id` (`list_roblox_studios`: `name: null`, `responsive: false` — это нормально, `execute_luau` работает).
+2. Игроки — `Player1` (UserId −1) и `Player2` (−2), сохранения в памяти. Команды DevTools — на сервере, с их номерами; `Boss <userId>` — следующий
+   бросок встретит пса; `Saved <userId>` — что лежит в сохранении, работает и после выхода игрока.
+3. Подсказку жмёт клиент игрока: атрибут `DevPrompt` = "". Защита — `Remotes.DefenseAction`: `"BuyDefense", "Door"`, потом `"Install", "Door", "Entrance"`.
+4. Выйти — `StudioTestService:LeaveTest()` на клиенте; войти новому — `AddPlayers(1)` на сервере; закончить — `EndTest("ок")` на сервере.
+5. Украденное сдают в сундук своего музея («To inventory»), не позже 10 с после конца ночи, иначе монстр вернётся хозяину.
