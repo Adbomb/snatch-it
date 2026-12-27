@@ -827,6 +827,41 @@ function DevTools.Init()
 					now.phase,
 					math.ceil(now.endsAt - GameTime.Now())
 				)
+			elseif command == "Boss" or command == "Saved" then
+				-- проба на двоих (только Studio): у игроков пробы нет прав владельца. «Boss <userId>» — следующий бросок в зоны
+				-- 1–4 встретит Junkyard Dog, как кнопка «Boss» (D139); «Saved <userId>» — что лежит в сохранении игрока, в том
+				-- числе уже вышедшего: боссы, крыша, предметы
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local id = tonumber(words[2]) or 0
+				if command == "Boss" then
+					local target = Players:GetPlayerByUserId(id)
+					if not target then
+						return "нет игрока"
+					end
+					require(ServerScriptService.Server.Services.ThrowService).NextBoss[target] =
+						GameConfig.OwnerTest.NextBoss
+					return "ок"
+				end
+				local data, active = DataService.ReadSaved(id)
+				if not data then
+					return "сохранения нет"
+				end
+				local items = {}
+				for _, record in data.items or {} do
+					if type(record) == "table" then
+						table.insert(items, ("%s (%s)"):format(tostring(record.id), tostring(record.place)))
+					end
+				end
+				local HttpService = game:GetService("HttpService")
+				return ("сессия %s; боссы %s, крыша %s, монет %s; предметы: %s"):format(
+					if active then "открыта" else "закрыта",
+					HttpService:JSONEncode(data.throw and data.throw.bosses or {}),
+					tostring(data.throw and data.throw.roof),
+					tostring(data.coins),
+					table.concat(items, ", ")
+				)
 			elseif command == "Storm" then
 				-- гроза на весь сервер без боя (D140, только Studio); на тестовом сервере — кнопка «Storm»
 				if not RunService:IsStudio() then
