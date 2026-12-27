@@ -452,9 +452,9 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, shrugs, lift, zero):
             way = way / far * (near + math.log1p(math.exp((far - near) / (0.06 * full))) * 0.06 * full)
             free.append(js[i][holder][1].T @ way)
             m, elbow = w @ rl[i], R[i].T @ pole0[i]
-            if reel:  # кисть продолжает руку, локти назад, колени вперёд
+            if reel:  # кисть продолжает руку, локти в стороны, колени вперёд
                 m = mixr(m, js[i][holder][1] @ between(rest, unit(to[i])), loose[i])
-                elbow = elbow + (unit(np.array([0.5 * side, 0.35, -0.8]) if key[0] == "F" else np.array([0.3 * side, 0.2, 1.0])) - elbow) * loose[i]
+                elbow = elbow + (unit(np.array([0.8 * side, -0.5, -0.4]) if key[0] == "F" else np.array([0.3 * side, 0.2, 1.0])) - elbow) * loose[i]
             turn.append(m @ exp(wrist[i]))
             pole.append(elbow)
         free = gaussian_filter1d(np.array(free), 1.8, axis=0, mode="nearest")
@@ -465,7 +465,7 @@ def limbs(base, rig, shot, rows, js, P, R, B, step, clock, shrugs, lift, zero):
         for i in range(n):  # до касания рука не вытягивается в струну
             root = rig.root(js[i], key, Z, move[i])
             way = tip[i] - root
-            far, free_ = np.linalg.norm(way), 0.86 * full
+            far, free_ = np.linalg.norm(way), (0.86 + (0.11 * (1 - ease((t[i] - reel["whirl"][0]) / 0.25)) if reel else 0)) * full  # луч тянет — рука почти прямая, в вихре снова мягкая
             if far > free_ and hold[i] < 1:
                 tip[i] += (root + way / far * (free_ + 0.2 * full * (1 - math.exp(-(far - free_) / (0.2 * full)))) - tip[i]) * (1 - hold[i] ** 6)
         tip += (gaussian_filter1d(tip, 2.6 if key[0] == "F" else 3.6, axis=0, mode="nearest") - tip) * (1 - hold[:, None] ** 3)

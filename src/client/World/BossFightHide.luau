@@ -2,19 +2,27 @@
 -- Спрятать лишнее на время боя с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md, 9.3) — только у бросившего: частицы и острова зоны,
 -- чужих игроков, чужие летящие Ловибумы, монстров рядом с боем и кусты вплотную к камере. Clear возвращает всё, что спрятал.
 -- Чужих прячет через LocalTransparencyModifier и Enabled: их Transparency и Parent ведёт сервер.
--- Зависит от Controllers/ZoneAtmosphereController (HideScenes), Controllers/CreatureController (Away).
+-- У нового пса (D142) камера конца боя отъезжает за край дорожки (Config/BossFightBody.Arc): кусты на её пути спрятаны ещё со
+-- склейки после комикса и до конца показа.
+-- Зависит от Controllers/ZoneAtmosphereController (HideScenes), Controllers/CreatureController (Away), Config/BossFightBody.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Client = script.Parent.Parent
 local CreatureController = require(Client:WaitForChild("Controllers"):WaitForChild("CreatureController"))
 local ZoneAtmosphere = require(Client:WaitForChild("Controllers"):WaitForChild("ZoneAtmosphereController"))
+
+local Arc = require(ReplicatedStorage.Shared.Config.BossFightBody).Arc :: { { any } }?
 
 local BossFightHide = {}
 
 local RADIUS = 160 -- монстров ближе не видно
 local PLANTS = { 18.23, 19.08 } -- план у самых кустов
 local PLANT_NEAR, PLANT_LIST = 4, 60
+local ARC_NEAR = 9 -- кусты ближе к пути камеры конца боя закрыли бы низ кадра
+local ARC_PARTS = 4 -- точек пути между ключами камеры
+local ARC_AHEAD = { 0, 0.15, 0.3 } -- и столько пути к тому, на что она смотрит
 local WALLS = 115 -- в комиксе стены и растения ближе не видны: они протыкают щит с рисунком
 local EVERY = 0.5 -- с: прилетели новые — спрятать и их
 
@@ -22,6 +30,8 @@ local shown: { [Instance]: { [string]: any } }? = nil -- спрятанное: �
 local links: { RBXScriptConnection } = {}
 local plants: { BasePart } = {}
 local plantsOff: { [BasePart]: number } = {}
+local arcPlants: { BasePart } = {}
+local arcOff: { [BasePart]: number } = {}
 local walls: { BasePart } = {}
 local wallsOff: { [BasePart]: number } = {}
 local nextAt = 0
@@ -95,6 +105,22 @@ local function boxDistance(part: BasePart, point: Vector3): number
 	).Magnitude
 end
 
+-- Стоит ли куст на пути камеры конца боя (at — точка боя, ключи пути — от неё).
+local function nearArc(part: BasePart, at: Vector3): boolean
+	for i = 1, if Arc then #Arc - 1 else 0 do
+		local a, b = (Arc :: any)[i], (Arc :: any)[i + 1]
+		for n = 0, ARC_PARTS - 1 do
+			local eye, look = a[2]:Lerp(b[2], n / ARC_PARTS), a[3]:Lerp(b[3], n / ARC_PARTS)
+			for _, ahead in ARC_AHEAD do
+				if boxDistance(part, at + eye:Lerp(look, ahead)) < ARC_NEAR then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- Начало боя в точке at (её ставит World/BossFight, это не место персонажа).
 function BossFightHide.Begin(at: Vector3)
 	BossFightHide.Clear()
@@ -133,6 +159,9 @@ function BossFightHide.Begin(at: Vector3)
 			for _, d in if group then group:GetDescendants() else {} do
 				if d:IsA("BasePart") and (d.Position - at).Magnitude < PLANT_LIST + d.Size.Magnitude / 2 then
 					table.insert(plants, d)
+					if nearArc(d, at) then
+						table.insert(arcPlants, d)
+					end
 				end
 			end
 		end
@@ -168,6 +197,12 @@ function BossFightHide.Step(eye: Vector3, t: number, now: number, flat: boolean)
 	elseif not flat and next(wallsOff) then
 		restore(wallsOff)
 	end
+	if Arc and t >= Arc[1][1] and not next(arcOff) then
+		for _, part in arcPlants do
+			arcOff[part] = part.LocalTransparencyModifier
+			part.LocalTransparencyModifier = 1
+		end
+	end
 	if t >= PLANTS[1] and t < PLANTS[2] then
 		for _, part in plants do
 			if not plantsOff[part] and boxDistance(part, eye) < PLANT_NEAR then
@@ -186,8 +221,10 @@ function BossFightHide.Clear()
 	end
 	table.clear(links)
 	restore(plantsOff)
+	restore(arcOff)
 	restore(wallsOff)
 	table.clear(plants)
+	table.clear(arcPlants)
 	table.clear(walls)
 	local list = shown
 	shown = nil
