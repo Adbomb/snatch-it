@@ -18,10 +18,11 @@ local S = Data.DogScale
 local BANNER = { 1.38, 4.33 }
 local TITLE = { 7.78, 10.15 }
 local TITLE_IN, TITLE_GROW, TITLE_OUT = 0.28, 0.4, 9.84 -- появление, полёт имени, начало угасания
-local CAUGHT = { 39.25, 40.37 }
-local CAUGHT_OUT = 40.26
-local CARD, CARD_IN = 40.39, 0.15
-local MUSIC = 43.2 -- музыка лобби возвращается
+-- конец (D140): «CAUGHT!» — на ударе, карточка — следом, обе гаснут, пока камера уходит в тучи
+local CAUGHT = { 46.277, 47.75 }
+local CAUGHT_OUT = 47.55
+local CARD, CARD_IN = { 47.75, 49.75 }, 0.2
+local CARD_OUT = 49.35
 -- линии скорости: окно и куда сходятся
 local SPEED = {
 	{ 4.88, 6.17, "look" },
@@ -29,7 +30,7 @@ local SPEED = {
 	{ 13.79, 14.53, "look" },
 	{ 15.68, 16.55, "look" },
 	{ 26.90, 27.80, "look" },
-	{ 35.27, 36.81, "ball" },
+	{ 37.943, 39.61, "ball" },
 }
 local SPEED_MAX, SPEED_RAMP = 0.24, 0.15
 -- удары: при дорожке — только метка для замера, без неё — запасной звук
@@ -43,11 +44,15 @@ local SOUNDS = {
 	{ 22.856, "Crack" },
 	{ 23.158, "Roar" },
 	{ 27.804, "Land" },
-	{ 36.49, "StingCaught" },
+	{ 36.277, "Yank" },
+	{ 37.943, "Yank" },
+	{ 39.61, "Crack" },
+	{ 46.277, "StingCaught" },
+	{ 51.277, "Crack" },
 }
 -- глаза пса в кристалле: окна, моргания, место в осях Ловибума, размеры в стадах
-local EYES = { { 41.78, 43.00 }, { 43.35, 100 } }
-local BLINKS = { 42.01, 42.15, 42.75, 43.53 }
+local EYES = { { 40.7, 48.5 } }
+local BLINKS = { 41.05, 41.277, 42.3, 42.943, 43.9, 44.61, 45.7, 45.85, 46.277, 47.6 }
 local EYE_AT = Vector3.new(0, 0.52, 0.62)
 local EYE_BOX, EYE_GAP = Vector2.new(0.9, 0.42), 0.205
 local EYE_DARK, EYE_AMBER = Vector2.new(0.37, 0.25), Vector2.new(0.29, 0.185)
@@ -74,7 +79,6 @@ function BossFightText.New(context: any): any
 		api = context.api,
 		hud = context.api.hud,
 		feet = context.feet,
-		music = false,
 	}, BossFightText)
 	-- глаза — на экране, а не BillboardGui: в показе тот не рисуется
 	local gui = Instance.new("ScreenGui")
@@ -192,7 +196,7 @@ function BossFightText.Step(self: any, frame: any)
 	if self.caught then
 		self.hud.CaughtFade(1 - ramp(t, CAUGHT_OUT, CAUGHT[2]))
 	end
-	window(self, "card", t >= CARD, function(on)
+	window(self, "card", t >= CARD[1] and t < CARD[2], function(on)
 		if on then
 			self.api.title(true)
 		else
@@ -200,7 +204,7 @@ function BossFightText.Step(self: any, frame: any)
 		end
 	end)
 	if self.card then
-		self.hud.FightFade(ramp(t, CARD, CARD + CARD_IN), 1)
+		self.hud.FightFade(ramp(t, CARD[1], CARD[1] + CARD_IN) * (1 - ramp(t, CARD_OUT, CARD[2])), 1)
 	end
 	speed(self, t, frame)
 	eyes(self, t, frame)
@@ -211,10 +215,6 @@ function BossFightText.Step(self: any, frame: any)
 				self.api.sound(hit[2])
 			end
 		end
-	end
-	if t >= MUSIC and not self.music then
-		self.music = true
-		self.api.music()
 	end
 end
 

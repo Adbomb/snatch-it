@@ -2,11 +2,12 @@
 -- Бой с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md) — второй акт показа вместо «Грозы босса» (World/BossScene). Играть ли его,
 -- решает сервер (поле bossFight в ThrowResult), исход броска тоже решён до показа: здесь только картинка у бросившего.
 -- Движения, камера, склейки и время ударов — из клипа (Shared/BossFightClip); дерётся копия персонажа (World/BossFightHero).
+-- После комикса (35,273 с) кадр ведёт Shared/BossFightEnd (D140): один план до камеры за спиной игрока у его музея.
 -- Всё считается от времени боя s.t: любой миг можно остановить и снять. Эффекты — отдельные модули (Parts): упал один —
 -- снят, бой идёт дальше. Begin вернул false или упал — ThrowController ведёт прежний второй акт.
--- Зависит от Shared/BossFightClip, Shared/FlightPath, Shared/BossAnim, Config/Boss1DogRig, Config/BossFightFx, World/BossScene
+-- Зависит от Shared/BossFightClip, Shared/BossFightEnd, Shared/FlightPath, Shared/BossAnim, Config/Boss1DogRig, Config/BossFightFx, World/BossScene
 -- (TakeDog), World/BossFightHero, World/BossFightDraw, World/BossFightHide, World/CaptureVfx (лёгкая версия),
--- Controllers/ZoneAtmosphereController.
+-- Config/GameConfig (Throw.Show.BossFight.Length), Controllers/ZoneAtmosphereController.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +17,7 @@ local World = Client:WaitForChild("World")
 local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossFightComic = require(World:WaitForChild("BossFightComic"))
 local BossFightDraw = require(World:WaitForChild("BossFightDraw"))
+local BossFightFinale = require(World:WaitForChild("BossFightFinale"))
 local BossFightHero = require(World:WaitForChild("BossFightHero"))
 local BossFightHide = require(World:WaitForChild("BossFightHide"))
 local BossFightHits = require(World:WaitForChild("BossFightHits"))
@@ -23,10 +25,12 @@ local BossFightPower = require(World:WaitForChild("BossFightPower"))
 local BossFightStorm = require(World:WaitForChild("BossFightStorm"))
 local BossFightText = require(World:WaitForChild("BossFightText"))
 local BossScene = require(World:WaitForChild("BossScene"))
+local BossFightEnd = require(Shared:WaitForChild("BossFightEnd"))
 local CaptureVfx = require(World:WaitForChild("CaptureVfx"))
 local Clip = require(Shared:WaitForChild("BossFightClip"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local FlightPath = require(Shared:WaitForChild("FlightPath"))
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig")) :: any
 local ZoneAtmosphere = require(Client:WaitForChild("Controllers"):WaitForChild("ZoneAtmosphereController"))
 
@@ -34,6 +38,8 @@ local BossFight = {}
 
 local MARKS = Clip.Marks
 local SCALE = Data.DogScale
+local FREE = MARKS.ink[5] -- комикс кончился: дальше — Shared/BossFightEnd
+local LENGTH = GameConfig.Throw.Show.BossFight.Length
 -- Точка боя не ближе к краю обрыва: камера отъезжает от ступней на 86.5, а в комиксе передняя стена каньона должна остаться за
 -- щитом с рисунком (окно до 2.48 : 1), иначе торчит сквозь него.
 local BACK = 102
@@ -54,7 +60,9 @@ export type Api = {
 	sound: (key: string) -> (),
 	track: () -> Sound?, -- дорожка боя (nil — своей нет)
 	title: (final: boolean) -> (),
-	music: () -> (),
+	place: () -> (CFrame?, CFrame?, Vector3?), -- музей игрока, камера за его спиной (когда он уже там), верх крыши — в мире
+	leave: (strikeAt: number) -> (), -- экран закрыт тучами: просьба о переносе; strikeAt — удар в крышу, часы сервера
+	arrive: () -> (), -- камера ушла к музею: поза и Ловибум показа больше не нужны
 	grade: any, -- World/CaptureGrade
 	hud: any, -- UI/ThrowHud
 }
@@ -79,6 +87,7 @@ export type Frame = {
 	ink: number, -- номер рисунка комикса, 0 — не комикс
 	flat: boolean, -- бойцы перекрашены, свет ровный
 	plain: boolean, -- комикса в этом бою нет («меньше вспышек»)
+	final: any, -- конец боя (World/BossFightEnd.At), nil — ещё идёт клип
 }
 
 type Part = { Step: (self: any, frame: Frame) -> (), Destroy: (self: any) -> () }
@@ -98,6 +107,8 @@ type State = {
 	now: number,
 	size: number,
 	plain: boolean?, -- комикс решено не показывать («меньше вспышек»)
+	left: boolean?, -- просьба о переносе ушла
+	away: boolean?, -- камера у музея, трасса прибрана
 }
 
 local state: State? = nil
@@ -129,6 +140,7 @@ local PARTS: { { name: string, new: (any) -> Part } } = {
 	{ name = "Hits", new = BossFightHits.New },
 	{ name = "Power", new = BossFightPower.New },
 	{ name = "Comic", new = BossFightComic.New },
+	{ name = "Finale", new = BossFightFinale.New },
 	{ name = "Text", new = BossFightText.New },
 }
 
@@ -264,7 +276,7 @@ end
 -- ── камера ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 -- План, в котором идёт миг t: от склейки до склейки.
 local function shot(t: number): (number, number)
-	local from, to = 0, Clip.Duration
+	local from, to = 0, FREE
 	for _, frame in Data.Cuts do
 		local at = frame / Data.Fps
 		if at <= t + 1e-4 then
@@ -302,7 +314,7 @@ end
 
 local function placeCamera(st: State, t: number, pose: any): (CFrame, number)
 	local eye, look = pose.eye, pose.look
-	if st.api.grade.ShakeScale() < 1 then
+	if t < FREE and st.api.grade.ShakeScale() < 1 then
 		eye, look = calm(t, pose)
 	end
 	local cam = CFrame.lookAt(eye, look) * CFrame.Angles(0, 0, math.rad(pose.roll))
@@ -334,6 +346,29 @@ local function advance(st: State, t: number, dt: number): number
 	return t + dt * math.clamp(1 + apart * 2, 0.95, 1.05)
 end
 
+-- Конец боя (D140): кадр миг за мигом считает Shared/BossFightEnd; отсюда — где музей и когда туда переехать.
+local function finale(st: State, t: number): any
+	local museum, home, roof = st.api.place()
+	local origin = CFrame.new(-st.feet)
+	local final = BossFightEnd.At(t, {
+		origin = if museum then origin * museum else nil,
+		home = if home then origin * home else nil,
+		roof = if roof then origin * roof else nil,
+		shake = st.api.grade.ShakeScale(),
+	})
+	if final.cover >= 1 and not st.left then
+		st.left = true
+		st.api.leave(workspace:GetServerTimeNow() + BossFightEnd.Marks.roof - t)
+	end
+	if final.away and not st.away then
+		st.away = true
+		BossFightHide.Clear()
+		BossFightHero.Clear(st.hero)
+		st.api.arrive()
+	end
+	return final
+end
+
 -- Шаг боя: s.t — его время. true — показ окончен.
 function BossFight.Step(s: any, dt: number): boolean
 	local st = state
@@ -342,17 +377,20 @@ function BossFight.Step(s: any, dt: number): boolean
 	end
 	st.now += math.max(dt, 1 / 240)
 	local was = s.t
-	s.t = math.min(advance(st, s.t, dt), Clip.Duration)
+	s.t = math.min(advance(st, s.t, dt), LENGTH)
 	local t = s.t
-	local pose = Clip.Pose(t)
-	local world = Clip.Fx("World", t) or {}
-	local seen = t >= MARKS.dogShown[1] and t < MARKS.dogShown[2]
+	local final = if t >= FREE then finale(st, t) else nil
+	local pose = if final then final.pose else Clip.Pose(t)
+	local world = if final then final.world else Clip.Fx("World", t) or {}
+	local seen = if final then final.seen else t >= MARKS.dogShown[1]
 	local joints = dogJoints(pose)
 	placeDog(st, joints, pose.size, seen)
-	local hand = BossFightHero.Step(st.hero, t, pose, st.feet)
-	BossFightHero.Veil(st.hero, os.clock())
-	local ball = pose.ball + hand
-	st.api.ball(CFrame.new(st.feet) * ball, pose.open, pose.ballScale)
+	local ball = pose.ball
+	if not st.away then
+		ball += BossFightHero.Step(st.hero, if final then final.src else t, pose, st.feet)
+		BossFightHero.Veil(st.hero, os.clock())
+		st.api.ball(CFrame.new(st.feet) * ball, pose.open, pose.ballScale)
+	end
 	local cam, fov = placeCamera(st, t, pose)
 	st.draw:Start(cam, if dt > 0 then world.speed or 1 else 0, fov)
 	-- комикс: решение одно на весь отрезок; «меньше вспышек» — его нет, остаётся ночная сцена
@@ -368,7 +406,9 @@ function BossFight.Step(s: any, dt: number): boolean
 	local flat = ink > 0 and t >= MARKS.ink[1] + 0.18
 	-- на выходе стены ждут, пока дыра в рисунке дорастёт до них
 	local alone = flat or (st.plain == false and t >= MARKS.ink[5] and t < MARKS.ink[5] + 0.34)
-	BossFightHide.Step(st.feet + cam.Position, t, os.clock(), alone)
+	if not st.away then
+		BossFightHide.Step(st.feet + cam.Position, t, os.clock(), alone)
+	end
 	local frame: Frame = {
 		t = t,
 		dt = dt,
@@ -386,6 +426,7 @@ function BossFight.Step(s: any, dt: number): boolean
 		ink = ink,
 		flat = flat,
 		plain = st.plain == true,
+		final = final,
 	}
 	local i = 1
 	while i <= #st.parts do
@@ -401,7 +442,7 @@ function BossFight.Step(s: any, dt: number): boolean
 		end
 	end
 	st.draw:Finish()
-	return t >= Clip.Duration
+	return t >= LENGTH
 end
 
 return BossFight

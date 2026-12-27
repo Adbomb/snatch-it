@@ -9646,6 +9646,216 @@ test(
 )
 
 test(
+	"D140 гроза на весь сервер: начинает только бой с псом и один раз, часы — бросившего; второй пёс — отсчёт заново; поздний вход видит начало; подготовка к Судной ночи уводит её",
+	function(A, B)
+		local StormService = require(Server.Services.StormService)
+		local Storm = require(ReplicatedStorage.Shared.Config.BossStorm)
+		AnnounceService.Publish = function() end
+		StormService.Audience = function()
+			return { A, B }
+		end
+		local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
+		local rig, off = humanoid.RigType, workspace:GetAttribute("BossFightOff")
+		local clock = function(): number
+			return workspace:GetServerTimeNow()
+		end
+		local function attr(name: string): any
+			return ReplicatedStorage:GetAttribute(name)
+		end
+		local ok, err = pcall(function()
+			ensureDay()
+			StormService.Forget()
+			workspace:SetAttribute("BossFightOff", nil)
+			humanoid.RigType = Enum.HumanoidRigType.R15
+			DataService.GetData(A).strength = 0
+			local function throwAt(boss: boolean): any
+				throwRolls(0.1, 0, if boss then 0 else 0.9)
+				local result = throwOnce(A, "Boom", true)
+				check((result.bossFight == true) == boss, "бросок: бой " .. tostring(result.bossFight))
+				return ThrowService.Handlers.Pending(A)
+			end
+			local function drop()
+				ThrowService.Shown(A)
+				CarryService.LoseCarried(A, "тест")
+			end
+			-- начало: обычный монстр грозы не даёт, пёс — только когда бой мог начаться
+			throwAt(false)
+			check(not ThrowService.FightBegan(A, clock()) and StormService.At() == nil, "гроза без боя")
+			drop()
+			local p = throwAt(true)
+			p.fightFrom = clock() + 5
+			check(not ThrowService.FightBegan(A, clock()), "гроза раньше боя")
+			p.fightFrom = clock() - 10
+			local began = clock() - 0.3
+			B:ClearSent()
+			A:ClearSent()
+			check(ThrowService.FightBegan(A, began), "бой начался, а грозы нет")
+			check(
+				StormService.At() == began and attr("StormAt") == began,
+				"часы грозы — не часы боя"
+			)
+			check(attr("StormBy") == A.UserId and attr("StormCut") == nil, "чья гроза")
+			check(
+				B:WasNotified("is fighting the Junkyard Dog"),
+				"остальным не сказали, кто бьётся"
+			)
+			check(
+				not A:WasNotified("is fighting the"),
+				"бросившему сказали про него самого"
+			)
+			check(
+				not ThrowService.FightBegan(A, clock()) and StormService.At() == began,
+				"второй раз за бой"
+			)
+			drop()
+			-- второй пёс: отсчёт заново; враньё про время — не дальше двух секунд
+			p = throwAt(true)
+			p.fightFrom = clock() - 100
+			check(ThrowService.FightBegan(A, clock() - 60), "второй пёс не начал грозу")
+			local again = StormService.At() :: number
+			check(again ~= began and clock() - again < 2.5, "часы второй грозы: " .. (clock() - again))
+			drop()
+			p = throwAt(true)
+			p.fightFrom = clock() - 100
+			check(ThrowService.FightBegan(A, clock() + 60), "третий пёс не начал грозу")
+			check(StormService.At() :: number <= clock(), "гроза из будущего")
+			drop()
+			-- поздний вход: гроза — атрибуты ReplicatedStorage, они приходят вместе с игрой; кончилась — нет и часов
+			StormService.Start(nil, clock() - 60)
+			check(attr("StormAt") ~= nil and math.abs(clock() - attr("StormAt") - 60) < 0.5, "поздний вход")
+			check(attr("StormBy") == 0, "проверка без боя — ничья")
+			StormService.Start(nil, clock() - Storm.Length + 0.2)
+			check(StormService.At() ~= nil, "гроза кончилась раньше срока")
+			task.wait(0.4)
+			check(StormService.At() == nil, "гроза не кончилась в срок")
+			task.wait(1.2)
+			check(attr("StormAt") == nil, "атрибуты грозы остались")
+			-- подготовка к Судной ночи: уводит за Cut секунд, новая не начинается
+			StormService.Start(nil, clock() - 10)
+			TimeService.SkipTo("Preparation", -5)
+			task.wait(0.3)
+			local cut = attr("StormCut")
+			check(type(cut) == "number" and clock() - cut < 2, "подготовка не увела грозу")
+			check(
+				StormService.At() ~= nil,
+				"гроза оборвалась сразу, а не за " .. Storm.Cut .. " с"
+			)
+			check(StormService.Start(nil) == false, "в подготовку началась новая гроза")
+			StormService.Cut()
+			check(attr("StormCut") == cut, "второй уход сдвинул первый")
+			StormService.Forget()
+		end)
+		StormService.Audience = nil
+		StormService.Forget()
+		humanoid.RigType = rig
+		workspace:SetAttribute("BossFightOff", off)
+		throwCleanup()
+		ensureDay()
+		check(ok, tostring(err))
+	end
+)
+
+test(
+	"D140 конец боя: «Clouds» — раз за показ и не раньше срока, игрок с монстром едет к музею, пёс на крыше — в миг молнии, рычит и засыпает; на крыше кто-то другой — его не трогаем",
+	function(A, _B)
+		local RoofShow = require(Server.Services.RoofBossService)
+		AnnounceService.Publish = function() end
+		local humanoid = A.Character:FindFirstChildOfClass("Humanoid")
+		local rig, off = humanoid.RigType, workspace:GetAttribute("BossFightOff")
+		local saved = DataService.Throw(A)
+		local roof = saved.roof
+		local plot = plotOf(A)
+		local function boss(): any
+			local holder = plot.model:FindFirstChild(RoofShow.Name)
+			return holder and holder:FindFirstChild("Boss")
+		end
+		local function waitBoss(ready: (any) -> boolean, limit: number): any
+			local deadline = os.clock() + limit
+			repeat
+				task.wait(0.05)
+			until os.clock() > deadline or (boss() and ready(boss()))
+			return boss()
+		end
+		local ok, err = pcall(function()
+			ensureDay()
+			workspace:SetAttribute("BossFightOff", nil)
+			humanoid.RigType = Enum.HumanoidRigType.R15
+			DataService.GetData(A).strength = 0
+			saved.roof = nil
+			RoofShow.Show(A)
+			local function fight(): any
+				throwRolls(0.1, 0, 0)
+				check(throwOnce(A, "Boom", true).bossFight == true, "бросок без боя")
+				return ThrowService.Handlers.Pending(A)
+			end
+			local p = fight()
+			check(saved.roof == 1, "пёс не записан на крышу")
+			check(
+				not ThrowService.Clouds(A, workspace:GetServerTimeNow() + 1),
+				"перенос раньше срока"
+			)
+			p.ready = workspace:GetServerTimeNow() - 0.1
+			local from = A.Character.HumanoidRootPart.Position
+			local strike = workspace:GetServerTimeNow() + 1
+			check(ThrowService.Clouds(A, strike), "перенос не исполнен")
+			check(not ThrowService.Clouds(A, strike), "второй перенос за показ")
+			check(
+				(A.Character.HumanoidRootPart.Position - from).Magnitude > 60,
+				"игрок остался на месте приземления"
+			)
+			check(ItemRegistry.GetCarriedBy(A) ~= nil, "монстр выпал из рук")
+			local dog = waitBoss(function()
+				return true
+			end, 15)
+			check(dog and dog:GetAttribute("Zone") == 1, "пса на крыше нет")
+			check(math.abs(dog:GetAttribute("ShowAt") - strike) < 0.05, "миг молнии другой")
+			dog = waitBoss(function(b)
+				return b:GetAttribute("State") == "Victory"
+			end, 3)
+			check(dog:GetAttribute("State") == "Victory", "не рычит: " .. tostring(dog:GetAttribute("State")))
+			dog = waitBoss(function(b)
+				return b:GetAttribute("State") == "Sleep"
+			end, 10)
+			check(dog:GetAttribute("State") == "Sleep", "не заснул: " .. tostring(dog:GetAttribute("State")))
+			ThrowService.Shown(A)
+			CarryService.LoseCarried(A, "тест")
+			-- на крыше босс сильнее: молния бьёт в него, он как стоял, так и стоит
+			saved.bosses.Z3, saved.roof = 1, 3
+			RoofShow.Show(A)
+			waitBoss(function(b)
+				return b:GetAttribute("Zone") == 3
+			end, 15)
+			local was = boss()
+			check(
+				was ~= nil and was:GetAttribute("Zone") == 3,
+				("босс 3 не встал на крышу: крыша %s, на ней %s"):format(
+					tostring(saved.roof),
+					tostring(was and was:GetAttribute("Zone"))
+				)
+			)
+			p = fight()
+			check(saved.roof == 3, "пёс согнал босса сильнее")
+			p.ready = workspace:GetServerTimeNow() - 0.1
+			check(ThrowService.Clouds(A, workspace:GetServerTimeNow() + 0.3), "перенос не исполнен")
+			task.wait(0.8)
+			check(
+				boss() == was and was:GetAttribute("GrowlAt") == nil,
+				"чужой удар поменял босса крыши"
+			)
+			ThrowService.Shown(A)
+			CarryService.LoseCarried(A, "тест")
+		end)
+		saved.bosses.Z3, saved.roof = nil, roof
+		RoofShow.Show(A)
+		humanoid.RigType = rig
+		workspace:SetAttribute("BossFightOff", off)
+		throwCleanup()
+		ensureDay()
+		check(ok, tostring(err))
+	end
+)
+
+test(
 	"D139 кнопка «Boss»: следующий бросок в зоны 1–4 — пёс, счётчик босса прежний, второй бросок — без просьбы; дальше зоны 4 просьба ждёт",
 	function(A, _B)
 		local OwnerTestService = require(Server.Services.OwnerTestService) :: any

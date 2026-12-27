@@ -312,8 +312,18 @@ return {
 		BossScene = { Live = false, Bosses = { [1] = true } },
 		-- Бой с Junkyard Dog (D139, World/BossFight) — вместо второго акта. Решает сервер в миг броска (ThrowService.resolve,
 		-- ThrowResult.bossFight). Live = true — принят и включён владельцем 2026-12-26; false — только Studio и тестовый сервер.
-		-- Length — число, а не BossFightClip.Duration: иначе сервер загрузит 0,6 МБ клипа; равенство держит check_boss_fight.
-		BossFight = { Live = true, Bosses = { [1] = true }, Length = 43.753 },
+		-- Length — длина дорожки ShowBossDog: клип короче, конец ведёт Shared/BossFightEnd (D140); держит check_boss_fight.
+		-- Clouds — камера внутри туч, экран закрыт: сервер переносит к музею; Roof — молния в крышу; HandOver — за сколько
+		-- секунд обычная камера подхватывает кадр. Growl — сколько пёс рычит на крыше, потом засыпает.
+		BossFight = {
+			Live = true,
+			Bosses = { [1] = true },
+			Length = 53.777,
+			Clouds = 50.2,
+			Roof = 51.277,
+			HandOver = 0.5,
+			Growl = 2.2,
+		},
 		-- Эпичный показ редкого (владелец 2026-11-29, планка: замах → действие → доводка, ключевая поза держится
 		-- 0.1–0.2 с, вспышки цветом редкости ≤ 0.15 с): поза сопротивления — замах PoseIn, рывок в позу PoseAct,
 		-- фиксация PoseHold, остальное — доводка; облёт карточки на Orbit градусов с приближением Closer; наезд перед

@@ -1,8 +1,9 @@
 --!strict
 -- Свет, небо и погода боя с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md, разделы 4 и 5.1; черновик — docs/boss_fight_draft/
--- fx_mir.js): день гаснет волной издалека, воронка туч над трассой, дождь, туман, источники света, контуры бойцов, глаза в дымке,
--- окно в тучах после поимки и возвращение дня кольцом от героя. Свет зоны ведёт ZoneAtmosphereController.Storm — он один хозяин.
--- Сила света и вспышек — готовые дорожки клипа. Точки — в осях сцены. Destroy возвращает цвет деталей мира.
+-- fx_mir.js): день гаснет волной издалека, воронка туч над трассой, дождь, туман, источники света, контуры бойцов, глаза в дымке.
+-- Свет зоны ведёт ZoneAtmosphereController.Storm — он один хозяин. Сила света и вспышек — готовые дорожки клипа, в конце боя
+-- (frame.final, D140) — из Shared/BossFightEnd. В конце показа небо боя переходит в небо грозы сервера (World/ServerStorm.Now); она
+-- же видна под боем, если шла до него. Точки — в осях сцены. Destroy возвращает цвет деталей мира.
 -- Зависит от Shared/BossFightClip, Config/BossFightFx, World/BossFightDraw, Controllers/ZoneAtmosphereController.
 
 local Lighting = game:GetService("Lighting")
@@ -13,19 +14,19 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clip = require(Shared:WaitForChild("BossFightClip"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local Draw = require(Client:WaitForChild("World"):WaitForChild("BossFightDraw"))
+local End = require(Shared:WaitForChild("BossFightEnd"))
 local Fx = require(Shared:WaitForChild("Config"):WaitForChild("BossFightFx"))
+local ServerStorm = require(Client:WaitForChild("World"):WaitForChild("ServerStorm"))
+local StormRules = require(Shared:WaitForChild("BossStormRules"))
 local ZoneAtmosphere = require(Client:WaitForChild("Controllers"):WaitForChild("ZoneAtmosphereController"))
 
 local BossFightStorm = {}
 BossFightStorm.__index = BossFightStorm
 
 local hex = Draw.Hex
-local SUN, CAUGHT = Clip.Marks.sun, Clip.Marks.caught
 local RAGE = 21.75
 local UP = Vector3.new(0, 1, 0)
 local SCALE = Data.DogScale
--- солнце финала: впереди и на 4° левее, 23° над землёй
-local SUN_AT = Vector3.new(-0.0698, 0.4245, -0.9976).Unit
 local LAMPS = { -184.6, -151, -136.6, -103, -88.6, -55, -40.6, -7, 7.4, 41, 55.4, 89, 103.4, 137 }
 
 local function lerp(a: number, b: number, k: number): number
@@ -45,16 +46,13 @@ end
 local function wrap(x: number, c: number, l: number): number
 	return c + (x - c + l / 2) % l - l / 2
 end
-local function mix(a: any, b: any, k: number): any
-	return if typeof(a) == "Color3" then a:Lerp(b, k) else a + (b - a) * k
-end
 local function times(c: Color3, k: number): Color3
 	return Color3.new(math.min(1, c.R * k), math.min(1, c.G * k), math.min(1, c.B * k))
 end
 
-type Tile = { part: BasePart, day: Color3, night: Color3, win: Color3, at: Vector3, step: number }
+type Tile = { part: BasePart, day: Color3, night: Color3, at: Vector3, step: number }
 
--- ── ночной и финальный цвет детали — формула черновика (fx_mir.js, paint), в линейном цвете ────────────────────────
+-- ── ночной цвет детали — формула черновика (fx_mir.js, paint), в линейном цвете ────────────────────────
 local function linear(x: number): number
 	return if x <= 0.04045 then x / 12.92 else ((x + 0.055) / 1.055) ^ 2.4
 end
@@ -62,7 +60,7 @@ local function screen(x: number): number
 	x = math.clamp(x, 0, 1)
 	return if x <= 0.0031308 then x * 12.92 else 1.055 * x ^ (1 / 2.4) - 0.055
 end
-local function shades(c: Color3): (Color3, Color3)
+local function shades(c: Color3): Color3
 	local r, g, b = linear(c.R), linear(c.G), linear(c.B)
 	local green = math.clamp((g - math.max(r * 0.92, b)) / math.max(g, 0.002) * 4, 0, 1)
 	local light = (r * 0.3 + g * 0.6 + b * 0.1) ^ 0.6
@@ -73,11 +71,10 @@ local function shades(c: Color3): (Color3, Color3)
 		night(r, 0.24, 0.022, 0.036, 0.02),
 		night(g, 0.45, 0.075, 0.165, 0.03),
 		night(b, 0.8, 0.13, 0.25, 0)
-	),
-		Color3.new(screen(r * lerp(1, 0.34, green)), screen(g * lerp(1, 0.7, green)), screen(b * lerp(1, 1.5, green)))
+	)
 end
 
--- Ночной и финальный цвет — и для кубиков боя (BossFightHits).
+-- Ночной цвет — и для кубиков боя (BossFightHits).
 BossFightStorm.Shades = shades
 
 local function collect(feet: Vector3): { Tile }
@@ -90,13 +87,11 @@ local function collect(feet: Vector3): { Tile }
 			local near =
 				Vector3.new(math.max(0, math.abs(p.X) - half.X), 0, math.max(0, math.abs(p.Z) - half.Z)).Magnitude
 			if near < Fx.Tint.Radius then
-				local night, win = shades(d.Color)
 				local at = d.Position - feet
 				table.insert(out, {
 					part = d,
 					day = d.Color,
-					night = night,
-					win = win,
+					night = shades(d.Color),
 					at = Vector3.new(at.X, 0, at.Z),
 					step = 0,
 				})
@@ -153,7 +148,6 @@ function BossFightStorm.New(context: any): any
 		feet = context.feet,
 		low = low,
 		tiles = collect(context.feet),
-		won = false,
 		lights = {},
 	}, BossFightStorm)
 	for _, name in
@@ -288,25 +282,6 @@ function BossFightStorm.New(context: any): any
 			self.dropRate = R.Drops.Count[pick] / 0.32
 		end
 	end
-	-- искры солнца
-	self.air = rainBox(self, "Air", { Box = 30 }, Enum.NormalId.Top)
-	self.motes = draw:Emitter("Star", {
-		Speed = NumberRange.new(3, 6),
-		EmissionDirection = Enum.NormalId.Bottom,
-		Lifetime = NumberRange.new(1.2, 2),
-		Rate = 0,
-		Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0),
-			NumberSequenceKeypoint.new(0.5, 0.6),
-			NumberSequenceKeypoint.new(1, 0),
-		}),
-		Color = ColorSequence.new(hex("FFF0B8")),
-		LightEmission = 1,
-		Transparency = NumberSequence.new(0.1),
-		Shape = Enum.ParticleEmitterShape.Box,
-		ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
-		Enabled = true,
-	}, self.air)
 	-- контуры бойцов
 	local function outline(target: Instance): Highlight
 		local h = Instance.new("Highlight")
@@ -339,7 +314,7 @@ function BossFightStorm.New(context: any): any
 	end
 	self.sunRays = Lighting:FindFirstChildOfClass("SunRaysEffect")
 	if self.sunRays then
-		self.raysWas = { self.sunRays.Intensity, self.sunRays.Spread }
+		self.raysWas = self.sunRays.Intensity
 	end
 	return self
 end
@@ -351,58 +326,46 @@ function BossFightStorm.Destroy(self: any)
 		end
 	end
 	if self.sunRays then
-		self.sunRays.Intensity, self.sunRays.Spread = self.raysWas[1], self.raysWas[2]
+		self.sunRays.Intensity = self.raysWas
 	end
 end
 
 -- ── каждый кадр ────────────────────────────────────────────────────────────────────────────────────────────────────
--- Волна: насколько деталь ночная (0…1) и к какому дню она возвращается.
-local function stepTiles(self: any, t: number, hero: Vector3)
+-- Волна ночи: насколько деталь ночная (0…1).
+local function stepTiles(self: any, t: number)
 	local T = Fx.Tint
-	local late = t > 20
-	if late and t < SUN - 0.05 and self.settled then
+	if t > 3.6 and self.settled then
 		return
 	end
-	local radius = if late
-		then (if t < SUN then -40 else -8 + 90 * (t - SUN) + 60 * (t - SUN) ^ 2)
-		else lerp(212, 640, sm(t / 3.3))
-	if not late and t > 3.6 and self.settled then
-		return
-	end
-	local from = if late then Vector3.new(hero.X, 0, hero.Z) else T.From
-	local edge = if late then T.BackEdge else T.Edge
+	local radius = lerp(212, 640, sm(t / 3.3))
 	for _, tile in self.tiles :: { Tile } do
-		local d = (tile.at - from).Magnitude
-		local k = sm((d - radius + edge) / (2 * edge))
-		if not late then
-			k = 1 - k
-		end
-		-- 0 — день, Steps — ночь; в финале 0 — победа (−1: ещё не красили)
-		local step = math.round(k * T.Steps)
-		if late then
-			step -= 1000
-		end
+		local d = (tile.at - T.From).Magnitude
+		local k = 1 - sm((d - radius + T.Edge) / (2 * T.Edge))
+		local step = math.round(k * T.Steps) -- 0 — день, Steps — ночь
 		if step ~= tile.step then
 			tile.step = step
-			tile.part.Color = (if late then tile.win else tile.day):Lerp(tile.night, k)
+			tile.part.Color = tile.day:Lerp(tile.night, k)
 		end
 	end
-	self.settled = if late then t < SUN else t > 3.5
+	self.settled = t > 3.5
 end
 
-local function stepLook(self: any, t: number, world: any, flat: boolean)
+local SKY_EARLY = End.Marks.start - 1.6
+local FLAT_DAY: any = table.clone(Fx.Flat :: any)
+FLAT_DAY.Sky = "Day" -- небо места: с ним же стоит гроза сервера
+local function stepLook(self: any, t: number, world: any, flat: boolean, final: any)
 	if flat then -- комикс: ровный белый свет, без тумана и свечения
-		ZoneAtmosphere.Storm(1, 0, 1, Fx.Flat)
+		-- последние рисунки: небо конца боя уже стоит (его не видно) — свет неба движок пересчитывает больше секунды
+		ZoneAtmosphere.Storm(1, 0, 1, if t >= SKY_EARLY then FLAT_DAY else Fx.Flat)
 		self.api.grade.Mood(0)
 		self.api.grade.Edges(Color3.fromRGB(2, 12, 22), 0)
 		self.flash = 0
 		return
 	end
 	local storm, flash = world.storm or 0, world.flash or 0
-	local late = t > Fx.Sun.Turn
 	-- множители солнца и неба: вспышки и приглушение в ярости уже в дорожках
-	local sun = (world.sun or 1) / lerp(Fx.Sun.Day[if late then 2 else 1], Fx.Sun.Night, storm)
-	local hemi = (world.hemi or 1) / lerp(Fx.Hemi.Day[if late then 2 else 1], Fx.Hemi.Night, storm)
+	local sun = (world.sun or 1) / lerp(Fx.Sun.Day, Fx.Sun.Night, storm)
+	local hemi = (world.hemi or 1) / lerp(Fx.Hemi.Day, Fx.Hemi.Night, storm)
 	if self.dim then -- «меньше вспышек» или вспышка сверх бюджета: в четверть силы
 		local k = (1 + 0.35 * flash) / (1 + 1.39 * flash)
 		sun *= k
@@ -410,20 +373,11 @@ local function stepLook(self: any, t: number, world: any, flat: boolean)
 		flash *= 0.25
 	end
 	self.flash = flash
-	local night, win = Fx.Fight, Fx.FightWin
-	local free = t > SUN - 1 -- на спаде вместо дневного вида зоны — победный, он держится до конца
 	local look: any = { Bloom = world.bloom or 1 }
-	if free then
-		look.Bloom *= lerp(Fx.WinBloom, 1, storm)
-	end
 	look.BloomLook = Fx.Bloom
-	look.Sky = if storm > Fx.SkyNight then "Night" elseif free then "Day" else nil
+	look.Sky = if final then "Day" elseif storm > Fx.SkyNight then "Night" else nil
 	for _, group in { "Lighting", "Atmosphere", "Clouds", "ColorCorrection" } do
-		local out = {}
-		for key, value in (night :: any)[group] do
-			out[key] = if free then mix((win :: any)[group][key], value, storm) else value
-		end
-		look[group] = out
+		look[group] = table.clone((Fx.Fight :: any)[group])
 	end
 	look.Lighting.Brightness *= sun
 	look.Lighting.Ambient = times(look.Lighting.Ambient, hemi)
@@ -433,22 +387,31 @@ local function stepLook(self: any, t: number, world: any, flat: boolean)
 	if t >= Fx.Thin.From and t < Fx.Thin.To then
 		look.Atmosphere.Density *= Fx.Thin.K
 	end
-	ZoneAtmosphere.Storm(if free then 1 else storm, 0, 1, look)
-	if free and not self.won and t >= SUN then
-		self.won = true
-		self.api.grade.Begin("Boss", nil, "BossFightWin")
+	-- под небом боя — гроза сервера: своя в конце показа или чужая, что шла до боя
+	local under = ServerStorm.Now
+	local mine = if final then 1 - StormRules.Entry(t) else 1
+	local own = storm * mine
+	if under.look and under.share > 0 then
+		local both = under.share + own - under.share * own
+		look = ServerStorm.Blend(under.look, look, own / both)
+		ZoneAtmosphere.Storm(both, 0, 1, look)
+	else
+		ZoneAtmosphere.Storm(own, 0, 1, look)
 	end
-	self.api.grade.Mood(if self.won then ramp(t, SUN, SUN + 0.9) else math.max(0.4, storm))
-	self.api.grade.Edges(Color3.fromRGB(2, 12, 22), 0.12 + 0.42 * storm)
+	self.api.grade.Mood(math.max(0.4, storm) * mine)
+	self.api.grade.Edges(Color3.fromRGB(2, 12, 22), (0.12 + 0.42 * storm) * mine)
 	if self.sunRays then
-		local k = if free then ramp(t, SUN, SUN + 0.9) else 0
-		self.sunRays.Intensity = if free then 0.07 * k else self.raysWas[1] * (1 - storm)
-		self.sunRays.Spread = if free then 0.8 else self.raysWas[2]
+		self.sunRays.Intensity = self.raysWas * (1 - storm)
 	end
 end
 
-local function stepLights(self: any, t: number, world: any, cam: CFrame, chest: Vector3)
-	local storm = world.storm or 0
+local LIGHTS = { "Lovibum", "Hit", "Player", "Dog" }
+local function stepLights(self: any, t: number, frame: any, chest: Vector3)
+	local cam: CFrame, storm = frame.cam, frame.world.storm or 0
+	local final = frame.final
+	local function read(name: string): any
+		return if final then final.lights[name] else Clip.Fx("Light" .. name, t)
+	end
 	local lights = self.lights
 	local function set(name: string, track: any, spot: boolean?)
 		local own = lights[name]
@@ -468,28 +431,26 @@ local function stepLights(self: any, t: number, world: any, cam: CFrame, chest: 
 			own.light.Color = Color3.new(math.min(1, track.r), math.min(1, track.g), math.min(1, track.b))
 		end
 	end
-	set("Lovibum", Clip.Fx("LightLovibum", t))
-	set("Hit", Clip.Fx("LightHit", t))
-	set("Player", Clip.Fx("LightPlayer", t))
-	set("Dog", Clip.Fx("LightDog", t))
-	set("Key", Clip.Fx("LightKey", t), true)
-	set("RimDog", Clip.Fx(if t < CAUGHT then "LightRimDog" else "LightRimPlayer", t), true)
+	for _, name in LIGHTS do
+		set(name, read(name))
+	end
+	set("Key", read("Key"), true)
+	set("RimDog", read(if final then "RimPlayer" else "RimDog"), true)
 	local fill = lights.Fill
 	if fill then
 		-- заполнение от камеры на грудь игрока; камера низко — слабее, иначе белеет пол
 		local k = storm * 1.1 * lerp(0.35, 1, math.clamp(cam.Y / 5, 0, 1))
-		local gold = if t > SUN then ramp(t, SUN, SUN + 0.9) else 0
-		local brightness = math.max(k * fill.spec.K, gold * fill.spec.WinK)
+		local brightness = if final and final.away then 0 else k * fill.spec.K
 		fill.light.Enabled = brightness > 0.01
 		fill.light.Brightness = brightness
-		fill.light.Color = if gold > 0 then fill.spec.Win else fill.spec.Color
+		fill.light.Color = fill.spec.Color
 		local side = Vector3.new(cam.RightVector.X, 0, cam.RightVector.Z)
 		fill.at.CFrame = CFrame.lookAt(cam.Position - side * 3 + UP * 5, chest)
 	end
 end
 
 local function stepVortex(self: any, t: number, frame: any)
-	local v = Clip.Fx("Vortex", t)
+	local v: any = if frame.final then frame.final.vortex else Clip.Fx("Vortex", t)
 	local gui = self.gui
 	if not v or frame.flat then
 		gui.Enabled = false
@@ -497,7 +458,7 @@ local function stepVortex(self: any, t: number, frame: any)
 	end
 	gui.Enabled = true
 	local V = Fx.Vortex
-	local flash = self.flash
+	local flash = if frame.final then math.max(self.flash, frame.final.clouds) else self.flash
 	local cam = frame.cam
 	self.sky.CFrame = CFrame.new(self.feet)
 		* CFrame.new(cam.Position + Vector3.new(v.x, v.y, v.z))
@@ -512,8 +473,7 @@ local function stepVortex(self: any, t: number, frame: any)
 		image.ImageTransparency = 1 - math.clamp(v["show" .. i], 0, 1)
 		image.ImageColor3 = times(V.Colors[i], 1 + V.Flash[i] * flash)
 	end
-	local open = if t > CAUGHT then 1 - math.exp(-(t - CAUGHT) * 2.4) else 0
-	local tone = V.Core[1]:Lerp(V.Core[2], open)
+	local tone = V.Core[1]:Lerp(V.Core[2], v.warm or 0)
 	size(self.core, v.core * v.scale)
 	self.core.ImageColor3 = tone
 	self.core.ImageTransparency = 1 - math.clamp(v.coreShow, 0, 1)
@@ -542,7 +502,7 @@ end
 local function stepRain(self: any, t: number, frame: any)
 	local cam = frame.cam
 	local origin = CFrame.new(self.feet)
-	local wet = ramp(t, 1, 3) * (1 - ramp(t, SUN, SUN + 0.5))
+	local wet = ramp(t, 1, 3)
 	if frame.ink > 0 then
 		wet = 0
 	end
@@ -570,11 +530,6 @@ local function stepRain(self: any, t: number, frame: any)
 	if self.drops then
 		self.drops.Rate = self.dropRate * near
 	end
-	local gold = if t > SUN then ramp(t, SUN + 0.05, SUN + 0.5) * (1 - ramp(t, SUN + 2.2, SUN + 4.4)) else 0
-	self.motes.Rate = (if self.low then 8 else 26) * gold
-	if gold > 0 then
-		self.air.CFrame = origin * CFrame.new(cam.Position + cam.LookVector * 15 + UP * 6)
-	end
 end
 
 local function cards(self: any, t: number, frame: any)
@@ -586,7 +541,7 @@ local function cards(self: any, t: number, frame: any)
 	local flash = self.flash
 	local ink = frame.ink > 0
 	local head = frame.dog.Head
-	if ink then
+	if ink or (frame.final and frame.final.away) then
 		return
 	end
 	-- мягкая тень под псом в прыжке
@@ -665,7 +620,7 @@ local function cards(self: any, t: number, frame: any)
 		end
 	end
 	-- листья по ветру
-	local wind = ramp(t, 0.5, 1.4) * (1 - ramp(t, SUN, SUN + 1))
+	local wind = ramp(t, 0.5, 1.4)
 	if wind > 0.05 then
 		local c = eye + look * 18
 		for i = 0, if self.low then 3 else 8 do
@@ -684,80 +639,12 @@ local function cards(self: any, t: number, frame: any)
 			end
 		end
 	end
-	-- окно в тучах: столб света на герое, потом кольцо дня по земле, солнце и лучи
-	local hips = frame.pose.hips.Position
-	local foot = Vector3.new(hips.X, 0, hips.Z)
-	local since = t - CAUGHT
-	if since > 0 then
-		local win = math.clamp(since / 0.5, 0, 1) * (1 - ramp(t, SUN + 0.2, SUN + 1.6))
-		if win > 0.01 then
-			local close = t < 37.2
-			local top = if close
-				then Vector3.new(-0.2, 1, 0.12).Unit
-				else (self.sky.CFrame.Position - self.feet - foot).Unit
-			for q = 1, if self.low then 2 else 5 do
-				local p = foot + Vector3.new((q - 3) * 2.4, 0, 0)
-				draw:Line(
-					"Streak",
-					p + top * 159,
-					p - top * 11,
-					({ 26, 15, 9, 11, 7 })[q],
-					hex("FFE7B0"),
-					win
-						* (if close then 0.35 else 1)
-						* ({ 0.07, 0.1, 0.09, 0.08, 0.08 })[q]
-						* (0.85 + 0.15 * math.sin(w * 1.3 + (q - 1) * 2))
-				)
-			end
-			draw:Card("Glow", {
-				p = foot + UP * 0.1,
-				w = 26,
-				c = hex("FFB44A"),
-				o = 0.3 * win,
-				add = true,
-				n = UP,
-			})
-		end
-	end
-	local free = t - SUN
-	if free > 0 then
-		local gold = ramp(free, 0, 0.9)
-		local r = -8 + 90 * free + 60 * free * free + 4
-		local fade = math.exp(-free * 1.5)
-		if r > 0 and r < 300 then
-			draw:Card("Shock", {
-				p = foot + UP * 0.15,
-				w = 2.15 * r,
-				c = hex("FFE08A"),
-				o = math.min(1, 1.4 * fade),
-				add = true,
-				n = UP,
-			})
-		end
-		local sun = eye + SUN_AT * 450
-		draw:Card("Glow", { p = sun, w = 330, c = hex("FFA93A"), o = 0.12 * gold, add = true })
-		draw:Card("Glow", { p = sun, w = 86, c = hex("FFF6D8"), o = 0.8 * gold, add = true })
-		local from = eye + SUN_AT * 150
-		for q = 0, 10, if self.low then 2 else 1 do
-			local a = q / 11 * 6.283 + 0.12 * w * (if q % 2 == 1 then 0.5 else -0.3) + hash(q, 41)
-			local dir = cam.RightVector * math.cos(a) + cam.UpVector * math.sin(a)
-			local l = 130 + 90 * hash(q, 42)
-			draw:Line(
-				"Glow",
-				from + dir * l * 1.1,
-				from - dir * l * 0.2,
-				13 + 15 * hash(q, 43),
-				hex("FFAE40"),
-				gold * 0.15 * (0.7 + 0.3 * math.sin(w * 0.9 + q * 1.9))
-			)
-		end
-	end
 end
 
 local function stepLines(self: any, t: number, frame: any)
 	local storm = frame.world.storm or 0
-	local ink = frame.flat
-	local power = Clip.Fx("Power", t)
+	local ink = frame.flat or (frame.final ~= nil and frame.final.away)
+	local power: any = if frame.final then frame.final.power else Clip.Fx("Power", t)
 	local own = self.dogLine
 	-- пёс: до T 4,82 — чёрный силуэт
 	local shape = if t < 4.823 then 1 else math.clamp(1 - (t - 4.823) / 0.173, 0, 1)
@@ -793,9 +680,10 @@ end
 
 -- Вспышки клипа: каждую спросить у бюджета экрана (CaptureGrade.Allow); отказ — в четверть силы.
 local function stepFlashes(self: any, frame: any)
-	for _, flash in Data.Flashes do
+	local final = frame.final
+	for _, flash in if final then final.flashes else Data.Flashes do
 		if flash[1] > frame.was and flash[1] <= frame.t then
-			self.dim = not self.api.grade.Allow(flash[2] >= 0.7)
+			self.dim = not self.api.grade.Allow(final ~= nil or flash[2] >= 0.7)
 		end
 	end
 	if self.dim == nil then
@@ -806,15 +694,15 @@ end
 function BossFightStorm.Step(self: any, frame: any)
 	local t = frame.t
 	stepFlashes(self, frame)
-	stepLook(self, t, frame.world, frame.flat)
-	stepTiles(self, t, frame.pose.hips.Position)
+	stepLook(self, t, frame.world, frame.flat, frame.final)
+	stepTiles(self, t)
 	stepVortex(self, t, frame)
 	if frame.flat then
 		for _, own in self.lights do
 			own.light.Enabled = false
 		end
 	else
-		stepLights(self, t, frame.world, frame.cam, frame.pose.hips.Position + UP * 1.6)
+		stepLights(self, t, frame, frame.pose.hips.Position + UP * 1.6)
 	end
 	stepRain(self, t, frame)
 	cards(self, t, frame)

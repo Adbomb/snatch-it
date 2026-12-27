@@ -83,6 +83,7 @@ local D79 = {
 	BossScene = require(Client:WaitForChild("World"):WaitForChild("BossScene")),
 	-- бой с Junkyard Dog (D139): играть ли его, решает сервер (ThrowResult.bossFight)
 	BossFight = require(Client:WaitForChild("World"):WaitForChild("BossFight")),
+	Storm = require(script.Parent:WaitForChild("StormController")), -- гроза на весь сервер, пока идёт бой (D140)
 	sight = nil :: any, -- поправка кадров раскрытия после добегания (сторона, подъём, предел вылета), выбрана один раз
 	arriveSign = 1, -- сторона вида сбоку: 1 — к бросающему (+Z), −1 — другая (D80)
 	duckTween = nil :: Tween?, -- музыка тише на такт перед раскрытием
@@ -142,6 +143,7 @@ local C = {
 	Hops = 6,
 	Bank = 2, -- крен камеры в полёте, градусов
 	Home = require(Config:WaitForChild("MuseumSet")).Home, -- Eye, Look — после показа: за спиной игрока (в осях «лицом к музею»)
+	Museum = require(Config:WaitForChild("MuseumSet")).Layout, -- размеры музея: крыша и место босса
 }
 
 local armed = true -- шкала появится при выходе на полосу (после отказа или показа — только с нового захода)
@@ -1036,25 +1038,61 @@ local function myPlot(): PVInstance?
 	return nil
 end
 
--- Персонаж лицом по dir (вдоль земли), камера за спиной — всегда одинаково, а не куда смотрела сцена.
-function D79.face(root: BasePart, dir: Vector3)
-	local p = root.Position
+-- Персонаж лицом по dir (вдоль земли), камера за спиной — всегда одинаково, а не куда смотрела сцена. Оси и камера.
+function D79.behind(p: Vector3, dir: Vector3): (CFrame, CFrame)
 	local axes = CFrame.lookAt(p, p + dir)
-	root.CFrame = axes
-	workspace.CurrentCamera.CFrame =
-		CFrame.lookAt(axes:PointToWorldSpace(C.Home.Eye), axes:PointToWorldSpace(C.Home.Look))
+	return axes, CFrame.lookAt(axes:PointToWorldSpace(C.Home.Eye), axes:PointToWorldSpace(C.Home.Look))
+end
+
+function D79.face(root: BasePart, dir: Vector3)
+	root.CFrame, workspace.CurrentCamera.CFrame = D79.behind(root.Position, dir)
+end
+
+-- Вдоль земли от персонажа к музею.
+function D79.toPlot(root: BasePart, plot: PVInstance?): Vector3
+	local to = if plot then plot:GetPivot().Position - root.Position else Vector3.new(0, 0, 1)
+	local flat = Vector3.new(to.X, 0, to.Z)
+	return if flat.Magnitude > 1 then flat.Unit else Vector3.new(0, 0, 1)
 end
 
 -- После показа: персонаж лицом к своему музею, камера за спиной.
 local function facePlot()
 	local root = rootOf()
-	if not root then
-		return
+	if root then
+		D79.face(root, D79.toPlot(root, myPlot()))
 	end
-	local plot = myPlot()
-	local to = if plot then plot:GetPivot().Position - root.Position else Vector3.new(0, 0, 1)
-	local flat = Vector3.new(to.X, 0, to.Z)
-	D79.face(root, if flat.Magnitude > 1 then flat.Unit else Vector3.new(0, 0, 1))
+end
+
+-- Сервер уже перенёс персонажа к музею (атрибут HomeAt) — его корень, иначе nil.
+function D79.homeRoot(): BasePart?
+	local root = rootOf()
+	local at = player:GetAttribute("HomeAt")
+	return if root and typeof(at) == "Vector3" and (root.Position - at).Magnitude < 8 then root else nil
+end
+
+-- Конец боя (D140): где музей (начало — середина фасада на земле), камера за спиной игрока, если он уже там, и темя
+-- босса на крыше: в него бьёт молния. Без босса — середина места над плитой.
+function D79.museum(plot: PVInstance?): (CFrame?, CFrame?, Vector3?)
+	local floor = plot and plot:GetAttribute("FloorOrigin")
+	if not plot or typeof(floor) ~= "CFrame" then
+		return nil, nil, nil
+	end
+	local M = C.Museum
+	local base = floor * CFrame.new(0, -M.Size.Floor, 0)
+	local root = D79.homeRoot()
+	local home = nil
+	if root then
+		local _, view = D79.behind(root.Position, D79.toPlot(root, plot))
+		home = view
+	end
+	local top = base * Vector3.new(0, M.Roof.Top + M.Roof.Pad, M.Boss.Front + M.Boss.MaxDepth * 0.3)
+	local holder = plot:FindFirstChild("RoofBoss")
+	local boss = holder and holder:FindFirstChild("Boss")
+	if boss and boss:IsA("Model") then
+		local cf, size = boss:GetBoundingBox()
+		top = cf * Vector3.new(0, size.Y * 0.46, size.Z * 0.25) -- лицо — по +Z модели
+	end
+	return base, home, top
 end
 
 -- Уборка боя (D139): ошибка в ней не должна оставить игрока без камеры, управления и «Shown».
@@ -1063,6 +1101,7 @@ function D79.clearFight()
 	if not ok then
 		warn("[BossFight] уборка: " .. tostring(why))
 	end
+	D79.Storm.ShowOver() -- D140: небо и музыку дальше ведёт гроза сервера, с этого же кадра
 end
 
 -- ── конец показа ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1186,6 +1225,7 @@ function D79.rescue()
 			clearFx,
 			D79.BossScene.Clear,
 			D79.BossFight.Clear,
+			D79.Storm.ShowOver,
 			CaptureVfx.Clear,
 			D79.Grade.Clear,
 			releaseCamera,
@@ -3389,6 +3429,7 @@ function D79.beginFight(s: any): boolean
 	if not (result.bossFight == true and monster and monsterBoss) then
 		return false -- monsterBoss: нет копии в BossPreviews — в monster всё ещё обычный монстр
 	end
+	local plot = myPlot()
 	local ok, began = pcall(D79.BossFight.Begin, {
 		folder = effects(),
 		model = monster,
@@ -3422,8 +3463,20 @@ function D79.beginFight(s: any): boolean
 				ThrowHud.FightCard(UITokens.Throw.TitleFight, { kicker, spec.header, oneOf })
 			end
 		end,
-		music = function()
-			MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
+		place = function()
+			return D79.museum(plot)
+		end,
+		leave = function(strikeAt)
+			Remotes.Get(Remotes.Names.ThrowAction):FireServer("Clouds", strikeAt)
+		end,
+		arrive = function()
+			if pose then -- у музея персонаж стоит как обычно: поза и Ловибум показа остались в бою
+				pose:Stop()
+				pose = nil
+			end
+			if ball then
+				ball.Parent = nil
+			end
 		end,
 		grade = D79.Grade,
 		hud = ThrowHud,
@@ -3439,7 +3492,18 @@ function D79.beginFight(s: any): boolean
 	D79.Cues.Clear() -- подсказки первого акта: затухают; без этого Cues.Mutes глушит Pop и Wobble
 	playTrack("ShowBossDog")
 	ThrowHud.FlashTone = UITokens.Throw.BossGlow -- затемнение в конце — цветом босса, как у прежних актов
-	scene = { name = "Boss", fight = true, t = 0 } -- имя "Boss" не менять: по нему останавливает DevShowFreeze
+	local own = { name = "Boss", fight = true, t = 0 } -- имя "Boss" не менять: по нему останавливает DevShowFreeze
+	scene = own
+	-- гроза на весь сервер (D140): у остальных — с этого мига, у бросившего её часы — часы боя
+	D79.Storm.Fight({
+		time = function()
+			return own.t
+		end,
+		track = function()
+			return trackSound
+		end,
+	})
+	Remotes.Get(Remotes.Names.ThrowAction):FireServer("Fight", workspace:GetServerTimeNow())
 	return true
 end
 
@@ -3706,6 +3770,27 @@ local function shotFrame(s: any, dt: number): (Vector3, Vector3, boolean)
 	return eyeTo, lookTo, rigid
 end
 
+-- Бой кончился камерой за спиной игрока у его музея (D140): заливки нет, обычная камера подхватывает с того же места.
+function D79.handOver()
+	local camera = workspace.CurrentCamera
+	local from, wide = camera.CFrame.Position, camera.FieldOfView
+	ThrowHud.Card(nil)
+	ThrowHud.Caught(false)
+	restore()
+	local own, t = "ThrowHandOver", 0
+	local time = Show.BossFight.HandOver
+	RunService:BindToRenderStep(own, Enum.RenderPriority.Camera.Value + 1, function(dt)
+		t += dt
+		local k = smooth(t / time)
+		if k >= 1 or camera.CameraType ~= Enum.CameraType.Custom then
+			RunService:UnbindFromRenderStep(own)
+			return
+		end
+		camera.CFrame = camera.CFrame.Rotation + from:Lerp(camera.CFrame.Position, k)
+		camera.FieldOfView = wide + (camera.FieldOfView - wide) * k
+	end)
+end
+
 function STEPS.Boss(dt: number, s: any)
 	if s.fight then -- бой (D139): часы — его, до s.t += dt
 		local ok, done = pcall(D79.BossFight.Step, s, dt)
@@ -3715,8 +3800,10 @@ function STEPS.Boss(dt: number, s: any)
 			ThrowHud.Card(bossSpec(true)) -- игрок ждёт ready с карточкой пса, а не с пустым экраном
 			ThrowHud.CardDetails(true)
 		end
-		if not ok or done then
-			scene = { name = "Fade", t = 0 }
+		if ok and done and D79.homeRoot() then
+			D79.handOver()
+		elseif not ok or done then -- перенос не дошёл: ждём его под заливкой цвета туч
+			scene = { name = "Fade", t = 0, color = UITokens.Throw.FightClouds }
 		end
 		return
 	end
@@ -4061,9 +4148,7 @@ function STEPS.Out(dt: number, s: any)
 	s.t += dt
 	local color = s.color or UITokens.Throw.Flash
 	if not s.home then
-		local root = rootOf()
-		local at = player:GetAttribute("HomeAt")
-		local arrived = root ~= nil and typeof(at) == "Vector3" and (root.Position - at).Magnitude < 8
+		local arrived = D79.homeRoot() ~= nil
 		ThrowHud.Fade(0.85 + 0.15 * smooth(s.t / 0.2), color)
 		if arrived or s.t >= CannonShow.HomeWait then
 			s.home, s.t = true, 0

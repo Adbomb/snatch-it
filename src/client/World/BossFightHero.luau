@@ -3,7 +3,8 @@
 -- его поставил сервер, и не виден только у себя. Копию ведёт прямая кинематика от таза к концам — как пса, в том же кадре,
 -- что и камера: суставы сняты, части закреплены. Поза — от времени боя, ничего не копится: любой миг можно остановить.
 -- Ступни ставит на пол (рост аватаров разный), отдаёт поправку места Ловибума на настоящую ладонь.
--- Зависит от Shared/BossFightClip.
+-- Поза — Shared/BossFightClip или Shared/BossFightEnd: сюда приходит готовой.
+-- Зависит от Shared/BossFightClip (ладонь клипа).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,8 +17,7 @@ local SCALE = { 0.85, 1.25 } -- во сколько раз можно измен
 local THIGH, SHIN, HIP_SIDE = 1.15, 1.35, 0.5
 local GROUND = { 0.4, 1.6 } -- ступня ниже — стоит на полу, выше — в воздухе
 local RECHECK = 0.5 -- с: одежда персонажа догружается — спрятать и её
-local HANDS = { { 38.06, 39.55 }, { 41.39, 43.13 } } -- Ловибум в двух руках
-local TOSS = { 40.54, 41.36 } -- подброшен
+local HANDS = { { 38.06, 39.55 } } -- Ловибум в двух руках, секунды клипа
 local BLEND = 0.2
 
 -- часть R15 → сустав клипа, который её поворачивает
@@ -243,18 +243,6 @@ local function clipSole(pose: any): number
 	return low
 end
 
--- Ладонь клипа (L — "L" или "R").
-local function clipPalm(pose: any, L: string): Vector3
-	local side = if L == "R" then 1 else -1
-	return pose.hips
-		* pose.hero.Torso
-		* CFrame.new(1.5 * side, 1.7, 0)
-		* pose.hero["UArm" .. L]
-		* CFrame.new(0, -0.95, 0)
-		* pose.hero["FArm" .. L]
-		* Vector3.new(0, -1.2, 0)
-end
-
 -- Части копии в осях сцены: имя → место.
 local function solve(hero: Hero, pose: any, at: { [string]: CFrame })
 	at.LowerTorso = pose.hips * hero.hips
@@ -278,14 +266,8 @@ local function solve(hero: Hero, pose: any, at: { [string]: CFrame })
 end
 
 -- На сколько настоящая ладонь дальше ладони клипа.
-local function handShift(hero: Hero, t: number, pose: any, at: { [string]: CFrame }): Vector3
-	if t > TOSS[1] and t < TOSS[2] then
-		t = TOSS[1]
-		pose = Clip.Pose(t)
-		at = {}
-		solve(hero, pose, at)
-	end
-	local right = at.RightHand.Position - clipPalm(pose, "R")
+local function handShift(t: number, pose: any, at: { [string]: CFrame }): Vector3
+	local right = at.RightHand.Position - Clip.Palm(pose, "R").Position
 	local two = 0
 	for _, w in HANDS do
 		two = math.max(two, window(t, w[1], w[2]))
@@ -293,10 +275,10 @@ local function handShift(hero: Hero, t: number, pose: any, at: { [string]: CFram
 	if two <= 0 then
 		return right
 	end
-	return right:Lerp((right + at.LeftHand.Position - clipPalm(pose, "L")) / 2, two)
+	return right:Lerp((right + at.LeftHand.Position - Clip.Palm(pose, "L").Position) / 2, two)
 end
 
--- Поза копии в миг t: ставит части (место сцены — feet) и отдаёт поправку места Ловибума.
+-- Поза копии (t — секунда клипа, откуда она взята): ставит части (место сцены — feet) и отдаёт поправку места Ловибума.
 function BossFightHero.Step(hero: Hero, t: number, pose: any, feet: Vector3): Vector3
 	local at = hero.at
 	solve(hero, pose, at)
@@ -312,7 +294,7 @@ function BossFightHero.Step(hero: Hero, t: number, pose: any, feet: Vector3): Ve
 		hero.parts[n], hero.frames[n] = extra.part, origin * at[extra.from] * extra.at
 	end
 	workspace:BulkMoveTo(hero.parts, hero.frames, Enum.BulkMoveMode.FireCFrameChanged)
-	return handShift(hero, t, pose, at)
+	return handShift(t, pose, at)
 end
 
 -- Место части копии (имя R15) в осях сцены — после Step.

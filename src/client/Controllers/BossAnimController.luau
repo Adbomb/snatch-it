@@ -144,12 +144,39 @@ local function turnInput(entry: Tracked, root: BasePart, dt: number): (number?, 
 	return turn.dir, t, turn.weight * turn.weight * (3 - 2 * turn.weight)
 end
 
+-- Босса на крышу приносит молния (D140): до мига ShowAt (часы сервера) его не видно ни у кого.
+local function hideUntil(model: Model)
+	local at = model:GetAttribute("ShowAt")
+	local wait = if type(at) == "number" then at - workspace:GetServerTimeNow() else 0
+	if wait <= 0 then
+		return
+	end
+	local off = {}
+	local function hide(d: Instance)
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			off[d] = true
+			(d :: any).LocalTransparencyModifier = 1
+		end
+	end
+	for _, d in model:GetDescendants() do
+		hide(d)
+	end
+	local link = model.DescendantAdded:Connect(hide)
+	task.delay(wait, function()
+		link:Disconnect()
+		for d in off do
+			(d :: any).LocalTransparencyModifier = 0
+		end
+	end)
+end
+
 local function track(model: Model)
 	local zone = model:GetAttribute("Zone")
 	local rig = RIGS[zone]
 	if not rig or tracked[model] then
 		return
 	end
+	hideUntil(model)
 	local joints = {}
 	for _, name in rig.Order do
 		local part = model:WaitForChild(name, 10)
@@ -295,7 +322,7 @@ local function update(_time: number, dt: number)
 		end
 		local zzz = entry.zzz
 		if zzz then
-			zzz.Enabled = state == "Sleep"
+			zzz.Enabled = state == "Sleep" and clock >= (model:GetAttribute("ShowAt") or 0)
 			if zzz.Enabled then
 				local phase = clock % 2.4 / 2.4
 				zzz.StudsOffsetWorldSpace = Vector3.new(ZZZ.Side * math.sin(phase * 6), ZZZ.Lift + ZZZ.Rise * phase, 0)

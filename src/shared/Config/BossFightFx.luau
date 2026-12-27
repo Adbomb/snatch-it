@@ -89,7 +89,7 @@ Fx.Pool = {
 -- ── свет и небо (World/BossFightStorm) ─────────────────────────────────────────────────────────────────────────────
 local hex = Color3.fromHex
 
--- Вид зоны ночью (Fight) и после победы (FightWin): поля ZoneAtmosphere.Storm. Bloom — из клипа.
+-- Вид зоны ночью: поля ZoneAtmosphere.Storm. Bloom — из клипа.
 Fx.Fight = {
 	Lighting = {
 		Ambient = hex("515E68"),
@@ -109,25 +109,6 @@ Fx.Fight = {
 	Clouds = { Cover = 1, Density = 0.9, Color = hex("1D5A6E") } :: { [string]: any },
 	ColorCorrection = { Brightness = -0.01, Contrast = 0.12, Saturation = 0.14 } :: { [string]: any },
 }
-Fx.FightWin = {
-	Lighting = {
-		Ambient = hex("8A7A66"),
-		OutdoorAmbient = hex("B8A070"),
-		Brightness = 1.7,
-		ExposureCompensation = -0.4,
-		EnvironmentDiffuseScale = 0.6,
-		ColorShift_Top = hex("FFC46A"),
-	} :: { [string]: any },
-	Atmosphere = {
-		Color = hex("FFE3B0"),
-		Decay = hex("6CC6FF"),
-		Density = 0.25,
-		Haze = 1.2,
-		Glare = 0,
-	} :: { [string]: any },
-	Clouds = { Cover = 0.45, Density = 0.5, Color = hex("FFECCC") } :: { [string]: any },
-	ColorCorrection = { Brightness = 0.02, Contrast = 0.1, Saturation = 0.15 } :: { [string]: any },
-}
 -- Комикс: бойцы ровным светом, как нарисованы (поля те же).
 Fx.Flat = {
 	Lighting = {
@@ -146,16 +127,15 @@ Fx.Flat = {
 	Bloom = 1,
 	Sky = "Night",
 }
--- Небо: тёмное без картинок — пока гроза сильнее Night, в финале — дневное небо места.
+-- Небо: тёмное без картинок — пока гроза сильнее Night.
 Fx.SkyNight = 0.7
 Fx.Bloom = { Intensity = 0.55, Size = 24, Threshold = 1.25 } -- свечение боя: у зон своё, у боя одно
-Fx.WinBloom = 0.45 -- свечение кадра в финале: иначе солнце заливает героя
 -- Плотность тумана × k на отрезке T: пёс не тонет.
 Fx.Thin = { From = 23.67, To = 24.7, K = 0.65 }
 
--- Сколько света в клипе — «обычно»: день до и после T 20, ночь.
-Fx.Sun = { Day = { 2.7, 2.15 }, Night = 1.15, Turn = 20 }
-Fx.Hemi = { Day = { 1.5, 2.3 }, Night = 1.15 }
+-- Сколько света в клипе — «обычно»: день и ночь.
+Fx.Sun = { Day = 2.7, Night = 1.15 }
+Fx.Hemi = { Day = 1.5, Night = 1.15 }
 
 -- Источники: Color — свой (нет — из дорожки), K — сила дорожки → Brightness, Range; Spot — угол, градусы.
 Fx.Lights = {
@@ -166,7 +146,7 @@ Fx.Lights = {
 	Key = { Color = hex("FFDCAE"), K = 1, Range = 40, Spot = 71 },
 	RimDog = { K = 0.75, Range = 60, Spot = 57 },
 	RimPlayer = { K = 0.75, Range = 60, Spot = 48 },
-	Fill = { Color = hex("FFF0DC"), Win = hex("FFE9C8"), K = 1, WinK = 0.8, Range = 60, Spot = 57 },
+	Fill = { Color = hex("FFF0DC"), K = 1, Range = 60, Spot = 57 },
 }
 
 -- Воронка туч: слои одной плоскости (SurfaceGui), стадов.
@@ -183,7 +163,7 @@ Fx.Vortex = {
 }
 
 -- Ночная волна: детали мира в Radius от точки боя красятся по мере её хода; день возвращается от героя.
-Fx.Tint = { Radius = 200, From = Vector3.new(0, 0, -420), Steps = 10, Edge = 30, BackEdge = 7 }
+Fx.Tint = { Radius = 200, From = Vector3.new(0, 0, -420), Steps = 10, Edge = 30 }
 
 -- Дождь: скорость, размеры; числа — живых частиц (полная, лёгкая).
 Fx.Rain = {

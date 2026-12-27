@@ -173,6 +173,7 @@ return {
 	-- Надписи боя с псом (D139): точки кадра 960 × 540 (X — от левого или правого края), мельче FightMin px не бывают.
 	FightMin = 14,
 	BannerFight = { Size = 24, At = 486, Color = Color3.fromHex("FF8F9D") },
+	FightClouds = Color3.fromHex("0F2A38"), -- заливка, если перенос к музею из туч не дошёл (D140)
 	CaughtFight = { Size = 72, At = 482, Color = Color3.fromHex("FFD23E"), Pop = 1.8, PopTime = 0.35 },
 	TitleFight = { -- имя на рёве, слева вверху
 		X = 33,

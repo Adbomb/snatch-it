@@ -22,7 +22,8 @@ local S = Data.DogScale
 local UP = Vector3.new(0, 1, 0)
 local FLAT = Vector3.new(1, 0, 1)
 local INK = Clip.Marks.ink
-local CAUGHT = Clip.Marks.caught
+local FREE = Clip.Marks.ink[5] -- дальше — Shared/BossFightEnd
+local DROP = { 39.61, 40.5 } -- камешки, что висели вокруг, разлетаются и падают
 local RAGE, BOLT, WAKE, CLASH = 21.75, 22.856, 24.37, 27.77 -- начало, молния в пса, сила игрока, столкновение
 local AM, AM1, AM2 = hex("FF9A1F"), hex("FFC65A"), hex("FFF0C4")
 local BL, BL1, BL2 = hex("1F9DFF"), hex("6FD9FF"), hex("E2FBFF")
@@ -990,11 +991,13 @@ end
 -- Глыбы парят вокруг столкновения; в комиксе — чёрными силуэтами и реже, на поимке разлетаются.
 local function rocks(self: any)
 	local t = self.t
-	if t < CLASH or t > 37.1 then
+	if t < CLASH or t > DROP[2] then
 		return
 	end
 	local y = if t >= 30.6 then 2.8 else t - CLASH
-	local blow = if t > CAUGHT then 1 + 3.2 * (1 - math.exp(-(t - CAUGHT) * 1.5)) else 1
+	local late = math.max(0, t - DROP[1])
+	local blow = 1 + 1.6 * (1 - math.exp(-late * 3))
+	local gone = 1 - ramp(t, DROP[1] + 0.35, DROP[2])
 	local far = (self.look - self.eye).Magnitude
 	local sway = (t - CLASH) * 0.2
 	for i, own in self.rocks do
@@ -1002,12 +1005,13 @@ local function rocks(self: any)
 			local a = own.a + sway * own.spin
 			local r = own.r * blow
 			local k = 1 - math.exp(-math.max(0, y - own.wait) * (if own.large then 1.5 else 2.4))
-			local h = own.h * k + math.sin((y + sway) * 1.3 + i) * 0.5 - 1
+			local h = own.h * k + math.sin((y + sway) * 1.3 + i) * 0.5 - 1 - 30 * late * late
 			local p = PIT + Vector3.new(math.cos(a) * r, h, math.sin(a) * r)
 			-- только позади бойцов
 			local size = own.z
 				* clamp(k * 3)
-				* sm(((p - self.eye).Magnitude - far + lerp(5, -3, ramp(t, 35.3, 35.8))) / 4)
+				* gone
+				* sm(((p - self.eye).Magnitude - far + lerp(5, -3, ramp(t, FREE, FREE + 0.5))) / 4)
 			if size > 0.1 then
 				self.draw:Cube(
 					own.key,
@@ -1022,13 +1026,14 @@ end
 
 function BossFightPower.Step(self: any, frame: any)
 	local t = frame.t
-	local power = if t >= RAGE and t < CAUGHT + 0.6 then Clip.Fx("Power", t) else nil
+	local final = frame.final
+	local power = if final then final.power elseif t >= RAGE then Clip.Fx("Power", t) else nil
 	if not power then
 		if self.live then
 			self.live = false
 			self:Quiet()
 		end
-		if t >= CLASH and t <= 37.1 then
+		if t >= CLASH and t <= DROP[2] then
 			self.t, self.eye, self.look, self.ink = t, frame.cam.Position, frame.pose.look, false
 			rocks(self)
 		end

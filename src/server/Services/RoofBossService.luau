@@ -7,6 +7,8 @@
 -- Показ — после загрузки музея (PlayerSession) и после смены босса на крыше (ThrowService), снятие — при выходе.
 -- Копия собирается по сети (меши), поэтому у каждого показа номер: устаревшая сборка не ставится.
 -- Пока босса на крыше нет, на его плите — подпись «BOSS SPOT» (RoofAccessService, D123).
+-- Конец боя с псом (D140): Strike — молния ставит босса на крышу: до мига ShowAt клиенты его прячут (BossAnimController),
+-- потом он рычит Throw.Show.BossFight.Growl с и засыпает.
 -- Зависит от BossService, DataService, PlotService, RoofAccessService, Shared/RoofBossRules, Config/MuseumSet.
 
 local CollectionService = game:GetService("CollectionService")
@@ -14,6 +16,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Battle = require(ReplicatedStorage.Shared.Config.Battle)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
 local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
 local Server = ServerScriptService.Server
@@ -63,10 +67,41 @@ function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Mode
 	return boss
 end
 
-local function build(plot: PlotService.Plot, zone: number, source: Model): Model?
+local function setState(boss: Model, state: string, at: number)
+	boss:SetAttribute("FromState", boss:GetAttribute("State"))
+	boss:SetAttribute("FromAt", boss:GetAttribute("StateAt"))
+	boss:SetAttribute("StateAt", at)
+	boss:SetAttribute("State", state)
+end
+
+-- Рык с мига at, потом сон. Новый удар или уборка — прежний порядок бросает.
+local function growl(boss: Model, at: number)
+	boss:SetAttribute("GrowlAt", at)
+	local function later(moment: number, state: string)
+		task.delay(moment - workspace:GetServerTimeNow(), function()
+			if boss.Parent and boss:GetAttribute("GrowlAt") == at then
+				setState(boss, state, moment)
+			end
+		end)
+	end
+	if boss:GetAttribute("State") ~= "Victory" then
+		later(at, "Victory")
+	end
+	local asleep = at + GameConfig.Throw.Show.BossFight.Growl
+	later(asleep, "FallAsleep")
+	later(asleep + Battle.Timeline.FallAsleep, STATE)
+end
+
+-- strikeAt — босса приносит молния (Strike): до неё клиенты его не показывают. fought — с ним был бой: рычит.
+local function build(plot: PlotService.Plot, zone: number, source: Model, strikeAt: number?, fought: boolean): Model?
 	local boss = RoofBossService.Copy(plot, zone, source)
 	if not boss then
 		return nil
+	end
+	boss:SetAttribute("ShowAt", strikeAt)
+	if fought then -- молния приносит его уже рычащим: до неё он скрыт, и спящим его никто не увидит
+		boss:SetAttribute("State", "Victory")
+		boss:SetAttribute("StateAt", strikeAt)
 	end
 	local holder = Instance.new("Model")
 	holder.Name = NAME
@@ -78,8 +113,9 @@ local function build(plot: PlotService.Plot, zone: number, source: Model): Model
 	return holder
 end
 
--- Показать босса крыши владельца (или убрать, если на крыше никого). Повторный вызов заменяет прежний показ.
-function RoofBossService.Show(player: any)
+-- Показать босса крыши владельца (или убрать, если на крыше никого). Повторный вызов заменяет прежний показ. strikeAt —
+-- миг молнии после боя (часы сервера): рычит только тот, с кем был бой.
+local function show(player: any, strikeAt: number?)
 	local version = (versions[player] or 0) + 1
 	versions[player] = version
 	local plot = PlotService.GetPlotOf(player)
@@ -93,7 +129,12 @@ function RoofBossService.Show(player: any)
 		clear(plot)
 		return
 	end
+	local fought = strikeAt ~= nil and GameConfig.Throw.Show.BossFight.Bosses[zone] == true
 	if shown and shown:GetAttribute("Zone") == zone then
+		local boss = shown:FindFirstChild("Boss")
+		if fought and boss and boss:IsA("Model") then
+			growl(boss, strikeAt :: number)
+		end
 		return -- тот же босс уже стоит
 	end
 	task.spawn(function()
@@ -102,10 +143,20 @@ function RoofBossService.Show(player: any)
 			return -- игрок вышел или босса сменили, пока копия собиралась
 		end
 		clear(plot)
-		if source then
-			build(plot, zone, source)
+		local holder = if source then build(plot, zone, source, strikeAt, fought) else nil
+		if fought and holder then
+			growl(holder:FindFirstChild("Boss") :: Model, strikeAt :: number)
 		end
 	end)
+end
+
+function RoofBossService.Show(player: any)
+	show(player)
+end
+
+-- Молния в крышу в миг at (часы сервера) — конец боя (D140).
+function RoofBossService.Strike(player: any, at: number)
+	show(player, at)
 end
 
 -- Убрать босса с крыши участка игрока (выход).

@@ -50,7 +50,7 @@
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
--- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
+-- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), StormService (гроза на весь сервер), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, CaptureScene (длина показа), GameTime, NumberFormat, Config/Catch, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Standing, Notify, Validate, RateLimiter, Log.
 
@@ -89,6 +89,7 @@ local InventoryService = require(Server.Services.InventoryService)
 local ShopService = require(Server.Services.ShopService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
 local RoofBossService = require(Server.Services.RoofBossService)
+local StormService = require(Server.Services.StormService)
 local TimeService = require(Server.Services.TimeService)
 local ItemFactory = require(Server.Util.ItemFactory)
 local Log = require(Server.Util.Log)
@@ -116,6 +117,8 @@ ThrowService.NextBoss = {} :: { [any]: number }
 ThrowService.HatchScale = 1
 ThrowService.ForceWind = nil :: number?
 ThrowService.ForceLand = nil :: number?
+
+local FIGHT_LATE = 2 -- с: на столько в прошлое верим клиенту про начало боя с псом
 
 type Session = {
 	player: any,
@@ -718,6 +721,24 @@ function ThrowService.ToCannon(player: any): boolean
 	return true
 end
 
+-- Снять завесу с капсулы: видна всем, как была. Второй вызов ничего не делает.
+local function unveil(p: any)
+	for d, v in p.saved do
+		local o = d :: any
+		if d.Parent or d == p.part then
+			if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then
+				o.Transparency = v
+			else
+				o.Enabled = v
+			end
+		end
+	end
+	table.clear(p.saved)
+	if p.part then
+		p.part:SetAttribute("Veiled", nil) -- после деталей: у клиента веки оживают не раньше, чем видно тело
+	end
+end
+
 -- Показ кончился: капсула видна всем, объявления уходят; home — и перенос к музею (конец показа у бросавшего или
 -- запасной таймер; не при новом выстреле и не при выходе из игры).
 local function reveal(player: any, home: boolean?)
@@ -737,20 +758,41 @@ local function reveal(player: any, home: boolean?)
 		end
 	end
 	RoofBossService.Show(player) -- новый босс встаёт на крышу только после показа (без спойлера)
-	for d, v in p.saved do
-		local o = d :: any
-		if d.Parent or d == p.part then
-			if d:IsA("BasePart") or d:IsA("Decal") or d:IsA("Texture") then
-				o.Transparency = v
-			else
-				o.Enabled = v
-			end
-		end
-	end
-	if p.part then
-		p.part:SetAttribute("Veiled", nil) -- после деталей: у клиента веки оживают не раньше, чем видно тело
-	end
+	unveil(p)
 	p.announce()
+end
+
+-- «Fight» от клиента (D140): у бросавшего начался бой с псом — в этот миг at (часы сервера) у всех начинается гроза. Один раз за
+-- показ и не раньше, чем бой мог начаться по длине первого акта; врёт про время — в пределах FIGHT_LATE секунд назад.
+local function fightBegan(player: any, at: any): boolean
+	local p = pending[player]
+	local t = now()
+	if not p or not p.fight or p.storm or not p.fightFrom or t < p.fightFrom then
+		return false
+	end
+	p.storm = true
+	local own = if type(at) == "number" and at == at then at else t
+	return StormService.Start(player, math.clamp(own, t - FIGHT_LATE, t))
+end
+
+-- «Clouds» от клиента (D140): в конце боя экран бросавшего закрыт тучами — игрок с монстром в руках едет к своему музею,
+-- а в миг strikeAt (часы сервера) молния ставит пса на крышу. Один раз за показ и не раньше ready. Остальное — по «Shown»:
+-- второй перенос там не случится, игрок уже далеко от места приземления (HomeReach).
+local function clouds(player: any, strikeAt: any): boolean
+	local p = pending[player]
+	if not p or not p.fight or p.clouds or showing(player) then
+		return false
+	end
+	p.clouds = true
+	local cfg = Throw.Show.BossFight
+	local t = now()
+	local own = if type(strikeAt) == "number" and strikeAt == strikeAt then strikeAt else t + cfg.Roof - cfg.Clouds
+	if p.rest and not flights[player] then
+		sendHome(player, p.rest)
+	end
+	unveil(p)
+	RoofBossService.Strike(player, math.clamp(own, t, t + 2 * (cfg.Roof - cfg.Clouds)))
+	return true
 end
 
 -- «Shown» от клиента: показ у него кончился. Раньше ready — ждём до него, один раз (D128: время показа держит сервер).
@@ -1009,6 +1051,7 @@ local function resolve(session: Session, position: number)
 	pending[player] = {
 		part = hidden,
 		saved = saved,
+		fight = fight,
 		token = token,
 		announce = function()
 			-- D100: Легендарная особь — строкой вверху у всех на сервере; босс — на все серверы
@@ -1061,6 +1104,7 @@ local function resolve(session: Session, position: number)
 	if path and flight and p then
 		p.rest = flight.plan.rest
 		local show = CaptureScene.Duration(CaptureScene.Tier({ rarity = rarity }))
+		p.fightFrom = flight.at + flight.plan.flight + Throw.Show.ShownShare * show
 		if boss then
 			show += CaptureScene.BossDuration(fight)
 		end
@@ -1271,6 +1315,10 @@ local function onAction(player: any, action: any, a: any)
 		ThrowService.SetRoof(player, a)
 	elseif action == "Shown" then
 		shown(player) -- показ кончился: капсула видна, объявления уходят, игрок — к своему музею
+	elseif action == "Fight" then
+		fightBegan(player, a) -- D140: начался бой с псом — гроза на весь сервер
+	elseif action == "Clouds" then
+		clouds(player, a) -- D140: конец боя, камера в тучах
 	elseif action == "ToCannon" then
 		ThrowService.ToCannon(player) -- D116: аргументы клиента не читаются
 	else
@@ -1294,6 +1342,16 @@ function ThrowService.OnPlayerRemoving(player: any)
 	release(player, false)
 	sessions[player] = nil
 	reveal(player) -- вышел во время показа: объявления всё равно уходят
+end
+
+-- Начало боя с псом (тесты; клиент шлёт ThrowAction «Fight»). true — гроза началась.
+function ThrowService.FightBegan(player: any, at: any): boolean
+	return fightBegan(player, at)
+end
+
+-- Перенос из туч (тесты; клиент шлёт ThrowAction «Clouds»). true — исполнен.
+function ThrowService.Clouds(player: any, strikeAt: any): boolean
+	return clouds(player, strikeAt)
 end
 
 -- Показ кончился сразу, не дожидаясь ready (тесты и DevTools; клиент шлёт ThrowAction «Shown»).

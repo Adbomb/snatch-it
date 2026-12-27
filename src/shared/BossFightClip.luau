@@ -175,10 +175,24 @@ function BossFightClip.Fx(name: string, t: number): { [string]: number }?
 	return out
 end
 
--- Часы мира: в комиксе идут в 4–9 раз медленнее показа. По ним живут дождь, языки силы, камешки, волны плит.
+-- Ладонь героя (L — "L" или "R"): по ней место Ловибума в руке.
+function BossFightClip.Palm(pose: any, L: string): CFrame
+	local side = if L == "R" then 1 else -1
+	return pose.hips
+		* pose.hero.Torso
+		* CFrame.new(1.5 * side, 1.7, 0)
+		* pose.hero["UArm" .. L]
+		* CFrame.new(0, -0.95, 0)
+		* pose.hero["FArm" .. L]
+		* CFrame.new(0, -1.2, 0)
+end
+
+-- Часы мира: в комиксе идут в 4–9 раз медленнее показа. По ним живут дождь, языки силы, камешки, волны плит. После комикса
+-- (D140) кадр ведёт Shared/BossFightEnd — часы идут вровень с показом.
+local FREE = Data.Marks.ink[5]
 function BossFightClip.Clock(t: number): number
-	local world = BossFightClip.Fx("World", math.max(t, 0))
-	return if world then world.clock else t
+	local world = BossFightClip.Fx("World", math.clamp(t, 0, FREE))
+	return (if world then world.clock else t) + math.max(0, t - FREE)
 end
 
 -- Сколько прошло по часам мира с мига at (секунды показа) к мигу t.

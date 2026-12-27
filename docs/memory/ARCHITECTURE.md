@@ -1571,3 +1571,15 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   `BossFightPower` — ярость и сила; `BossFightComic` — три рисунка и доски в углах перед водой каньона (`corners`); `BossFightText` — надписи, глаза в кристалле, линии скорости, звук.
 - «Меньше вспышек» — без комикса: ночная сцена и «BAM!». Лёгкая версия — `CaptureVfx.Low()`, решается в начале боя.
 - Проверки: `check_boss_fight`, тесты D139; стоп-кадр — `DevShowFreeze` = "Boss <T>"; кнопка «Boss» — панель «Тест», команда `OwnerTest <userId> Boss`.
+
+## Конец боя и гроза на весь сервер (D140, `docs/BOSS_STORM_PLAN.md`)
+- **Конец боя, T ≥ 35.273:** `Shared/BossFightEnd` — чистый расчёт кадра (позы из секунд клипа, путь пса, камера двумя дугами `Arc` и `Rooftop`, огни, тучи `Cover`);
+  `World/BossFightFinale` рисует луч, столб света, тучи во весь кадр и молнию в крышу. Клип после комикса больше не читается (`Clip.Duration` 43.753 короче `Throw.Show.BossFight.Length` 53.777).
+- **Перенос к музею** — внутри туч: клиент шлёт `ThrowAction` «Clouds» (миг молнии), сервер (`ThrowService.clouds`) везёт игрока домой раз за показ и не раньше срока и зовёт
+  `RoofBossService.Strike`: атрибуты босса `ShowAt` (до него клиенты его прячут) и `GrowlAt` (рычит, потом засыпает). На крыше босс сильнее — его не трогаем.
+- **Гроза, сервер:** `Services/StormService` — только «когда»: атрибуты ReplicatedStorage `StormAt`, `StormBy`, `StormCut`. Начинает `ThrowAction` «Fight» от бросившего
+  (`ThrowService.fightBegan`: раз за показ, не раньше конца первого акта, время не дальше 2 с в прошлом). Подготовка к Судной ночи — `Cut`.
+- **Гроза, клиент:** `Shared/BossStormRules` — доли неба, дождя, воронки, вспышки и громкость по секунде грозы; `Controllers/StormController` — часы, музыка и приглушение; `World/ServerStorm` — картинка.
+  Свет красит `ZoneAtmosphereController.Storm`; солнце и прочее, чего гроза не красит, и под ней идёт за зоной игрока. Числа — `Config/BossStorm`, громкость — `GameConfig.Sounds.Storm`.
+- **Музыка:** у бросившего `BossStorm` стоит беззвучно на секунде `ShowBossDog` (держит `PlaybackSpeed`), в 51.277 вступает. `MusicController.Cover` — гроза главнее лобби и броска, `Hushed` — идёт свой показ: грозе быть тише.
+- **Проверка:** DevTools `Storm [с какой секунды] | cut | off`, кнопка «Storm» тестового сервера; `check_boss_fight` (разделы D140), тесты D140.
