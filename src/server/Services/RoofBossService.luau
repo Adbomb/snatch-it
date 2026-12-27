@@ -52,10 +52,10 @@ function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Mode
 	local box, size = boss:GetBoundingBox()
 	local offset = boss:GetPivot():ToObjectSpace(box)
 	local room = BossService.RigOf(zone).Room
+	local scale = RoofBossRules.Fit(size, room and room.Max - room.Min)
 	if room then
 		offset, size = CFrame.new((room.Min + room.Max) / 2), room.Max - room.Min
 	end
-	local scale = RoofBossRules.Scale(size)
 	if scale <= 0 then
 		boss:Destroy()
 		return nil

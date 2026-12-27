@@ -25,6 +25,12 @@ function RoofBossRules.Scale(size: Vector3): number
 	return math.min(B.Height / size.Y, B.MaxWidth / size.X, B.MaxDepth / size.Z)
 end
 
+-- Масштаб босса, которому на крыше нужно место room на все позы (скелет.Room, D142): рост — по стойке (rest), вверх место не
+-- ограничено; ширина и глубина — по всем позам, чтобы лапы не свисали. Без room — по стойке.
+function RoofBossRules.Fit(rest: Vector3, room: Vector3?): number
+	return RoofBossRules.Scale(if room then Vector3.new(room.X, rest.Y, room.Z) else rest)
+end
+
 -- Где стоит габарит уже уменьшенного босса (size): центр и поворот в осях музея — по x середина, низ на плите,
 -- перед у Front, лицом к площади (поворот на 180° вокруг вертикали).
 function RoofBossRules.BoxFrame(size: Vector3): CFrame

@@ -302,12 +302,14 @@ do
 	local L = Env.Require(Config .. "MuseumSet").Layout
 	local Rules = Env.Require("ReplicatedStorage.Shared.RoofBossRules")
 	local size = rig.Room.Max - rig.Room.Min
-	local k = Rules.Scale(size)
+	local rest = 11.725 -- рост модели в стойке (габарит BossPreviews.Boss1)
+	local k = Rules.Fit(Vector3.new(size.X, rest, size.Z), size)
 	local all = size * k
 	check(
-		k > 0 and all.X <= L.Boss.MaxWidth and all.Y <= L.Boss.Height + 1e-3 and all.Z <= L.Boss.MaxDepth,
+		k > 0 and all.X <= L.Boss.MaxWidth + 1e-3 and all.Z <= L.Boss.MaxDepth + 1e-3,
 		"позы крыши шире площадки"
 	)
+	check(rest * k <= L.Boss.Height + 1e-3 and rest * k >= 68, ("рост на крыше %.1f"):format(rest * k)) -- D112: выше Легендарного (67,5)
 	-- точки вращения и середины частей во всех позах крыши — внутри Room
 	local out = 0
 	for _, name in { "sleep_idle", "fall_asleep", "victory" } do
@@ -330,13 +332,14 @@ do
 	end
 	check(out <= 0, ("часть вне места на крыше на %.2f"):format(out))
 	print(
-		("  масштаб %.2f: %.0f × %.0f × %.0f при пределе %.0f × %.0f × %.0f"):format(
+		("  масштаб %.2f: рост в стойке %.1f из %.0f, в рыке %.0f; ширина %.0f из %.0f, глубина %.0f из %.0f"):format(
 			k,
-			all.X,
-			all.Y,
-			all.Z,
-			L.Boss.MaxWidth,
+			rest * k,
 			L.Boss.Height,
+			all.Y,
+			all.X,
+			L.Boss.MaxWidth,
+			all.Z,
 			L.Boss.MaxDepth
 		)
 	)

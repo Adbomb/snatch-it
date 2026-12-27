@@ -11355,19 +11355,23 @@ test(
 				)
 			end
 			local cf, size = boss:GetBoundingBox()
-			local room = BossService.RigOf(1).Room -- у нового пса (D142) место считается по всем позам крыши сразу
+			-- у нового пса (D142) ширина и глубина — по всем позам крыши сразу, рост — по стойке: 75 или меньше, если упёрся в
+			-- ширину места
+			local room = BossService.RigOf(1).Room
+			local tall, rest = if X3 then 75 else 25, size.Y
 			if room then
 				local k = boss:GetAttribute("RoofScale") :: number
 				cf, size = boss:GetPivot() * CFrame.new((room.Min + room.Max) / 2 * k), (room.Max - room.Min) * k
+				if size.X > B.MaxWidth - 0.05 or size.Z > B.MaxDepth - 0.05 then
+					tall = math.min(tall, rest)
+				end
 			end
 			local lim = 1e-2
 			check(
-				math.abs(size.Y - (if X3 then 75 else 25)) < 0.05
-					and size.X <= B.MaxWidth + lim
-					and size.Z <= B.MaxDepth + lim,
+				math.abs(rest - tall) < 0.05 and size.X <= B.MaxWidth + lim and size.Z <= B.MaxDepth + lim,
 				("габарит %.2f × %.2f × %.2f: не рост крыши или шире места"):format(
 					size.X,
-					size.Y,
+					rest,
 					size.Z
 				)
 			)
@@ -11396,7 +11400,7 @@ test(
 				if source then
 					local _, full = source:GetBoundingBox()
 					local all = BossService.RigOf(zone).Room
-					local height = full.Y * RoofBossRules.Scale(if all then all.Max - all.Min else full)
+					local height = full.Y * RoofBossRules.Fit(full, all and all.Max - all.Min)
 					check(
 						height >= TALL.Legendary + 0.5,
 						("босс биома %d на крыше %.1f — ниже %.1f"):format(
