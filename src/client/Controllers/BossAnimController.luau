@@ -7,7 +7,7 @@
 -- здесь по пройденному углу считается шаг на месте (rig.Turn: turnDir, turnT, turnWeight для BossClips), лапы не
 -- скользят; большой босс считается дальше (NEAR_BIG). Этап C: кости перепонок (skinned mesh) сидят на частях своих
 -- суставов (BossService) — их двигает тот же Motor6D, здесь их не трогают; глаза (rig.Eyes) — цвет по каналу клипа.
--- Зависит от Shared/BossAnim, Shared/BossClips, Config/Boss1DogRig, Config/Boss2TraderRig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
+-- Зависит от Shared/BossAnim, Shared/BossClips, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
 -- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
@@ -24,7 +24,9 @@ local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossClips = require(Shared:WaitForChild("BossClips"))
 local InView = require(Shared:WaitForChild("InView"))
 local PoseFade = require(Shared:WaitForChild("PoseFade"))
+local BossLooks = require(Shared:WaitForChild("Config"):WaitForChild("BossLooks"))
 local Boss1DogRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig"))
+local Boss1Dog2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1Dog2Rig"))
 local MuseumSet = require(Shared:WaitForChild("Config"):WaitForChild("MuseumSet"))
 local Boss2TraderRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss2TraderRig"))
 local Boss3RatKingRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss3RatKingRig"))
@@ -34,7 +36,7 @@ local Boss10DragonRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss
 
 local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
 
-local RIGS = {
+local RIGS: { [number]: any } = {
 	[1] = Boss1DogRig,
 	[2] = Boss2TraderRig,
 	[3] = Boss3RatKingRig,
@@ -42,6 +44,9 @@ local RIGS = {
 	[5] = Boss5YetiRig,
 	[10] = Boss10DragonRig,
 }
+if BossLooks.IsNew(1) then
+	RIGS[1] = Boss1Dog2Rig :: any
+end
 local TAG = "Boss"
 local ROOF_TAG = "RoofBoss"
 local MAX_DISTANCE = 220 -- босс биома дальше — анимации не считаются (экономия на телефонах)

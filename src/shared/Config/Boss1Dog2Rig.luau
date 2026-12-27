@@ -113,5 +113,5 @@ return {
 	AttackClips = { bite = "slam", swipe = "swipe" },
 	AttackDefault = "slam",
 	HeadParts = { "Head", "Jaw", "EyelidL", "EyelidR", "EarL", "EarR" },
-	Room = { Min = Vector3.new(-7.745, -0.0334, -8.1295), Max = Vector3.new(7.7446, 12.8715, 8.0009) },
+	Room = { Min = Vector3.new(-7.745, -0.0334, -8.1295), Max = Vector3.new(7.7446, 12.8715, 7.7812) },
 }

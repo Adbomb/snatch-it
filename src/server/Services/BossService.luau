@@ -22,8 +22,9 @@
 -- суставов: Motor6D двигает часть, кость едет с ней, перепонка гнётся как в Blender. Пока закрыт, дракон стоит на
 -- временной площадке сбоку от карты (MapLayout.TestArenas, World/Models/TestArena) — только в Studio с DevMode и на
 -- тестовом сервере владельца (Util/OwnerTest).
+-- Какой вид босса в игре, прежний или новый (D142), — Config/BossLooks: свои скелет, меши и карты.
 -- Карты — копии шаблонов Server/Looks
--- (Boss<N>_<группа>, создаёт Rojo: игровой скрипт карты SurfaceAppearance задать не может). Сейчас модели есть у
+-- (Boss<вид>_<группа>, создаёт Rojo: игровой скрипт карты SurfaceAppearance задать не может). Сейчас модели есть у
 -- боссов 1 (пёс), 2 (торговец), 3 (Крысиный король, D55) и 4 (Сфинкс, закрыт до коллекции); у остальных зон боя нет.
 -- Бой и последовательность состояний ведёт BattleService. Зависит от AssetService, CollectionService, Config,
 -- World/MapLayout, World/Models/TestArena, Util/OwnerTest, Util/Log.
@@ -36,12 +37,14 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
+local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss3RatKingParts = require(ReplicatedStorage.Shared.Config.Boss3RatKingParts)
 local Boss3RatKingRig = require(ReplicatedStorage.Shared.Config.Boss3RatKingRig)
 local Boss4SphinxRig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig)
 local Boss5YetiRig = require(ReplicatedStorage.Shared.Config.Boss5YetiRig)
 local Boss10DragonRig = require(ReplicatedStorage.Shared.Config.Boss10DragonRig)
+local BossLooks = require(ReplicatedStorage.Shared.Config.BossLooks)
 local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Server = ServerScriptService.Server
@@ -63,7 +66,7 @@ export type Boss = {
 }
 
 local TAG = "Boss"
-local RIGS = { -- 3 — D55 (D54)
+local RIGS: { [number]: any } = { -- 3 — D55 (D54)
 	[1] = Boss1DogRig,
 	[2] = Boss2TraderRig,
 	[3] = Boss3RatKingRig,
@@ -71,6 +74,9 @@ local RIGS = { -- 3 — D55 (D54)
 	[5] = Boss5YetiRig,
 	[10] = Boss10DragonRig,
 }
+if BossLooks.IsNew(1) then
+	RIGS[1] = Boss1Dog2Rig :: any
+end
 -- Part-версия по утверждённой модели (пока меши не загружены): детали каждой части. Без неё — блок по габариту части.
 local PART_BLOCKS: { [number]: { [string]: { any } } } = { [3] = Boss3RatKingParts }
 local BLOCK_NAME = "Block"
@@ -107,11 +113,14 @@ local function makePart(zone: number, cfg: BossModels.BossModel, name: string, i
 				if info.color then
 					mesh.Color = Color3.fromHex(info.color)
 				end
-				local look = Looks:FindFirstChild(("Boss%d_%s"):format(zone, info.map))
+				local look = Looks:FindFirstChild(("Boss%d_%s"):format(BossLooks.Id(zone), info.map))
 				if look then
 					look:Clone().Parent = mesh
 				else
-					Log.Warn("BossService", ("Нет шаблона карт Looks/Boss%d_%s"):format(zone, info.map))
+					Log.Warn(
+						"BossService",
+						("Нет шаблона карт Looks/Boss%d_%s"):format(BossLooks.Id(zone), info.map)
+					)
 				end
 			end
 			-- прозрачная часть (rig.Transparent — лёд глыбы Йети): экспонаты внутри видны
@@ -201,11 +210,14 @@ local function extraMesh(zone: number, cfg: BossModels.BossModel, rig: any, name
 		if base then
 			mesh.Color = Color3.fromHex(base)
 		end
-		local look = Looks:FindFirstChild(("Boss%d_%s"):format(zone, info.map))
+		local look = Looks:FindFirstChild(("Boss%d_%s"):format(BossLooks.Id(zone), info.map))
 		if look then
 			look:Clone().Parent = mesh
 		else
-			Log.Warn("BossService", ("Нет шаблона карт Looks/Boss%d_%s"):format(zone, info.map))
+			Log.Warn(
+				"BossService",
+				("Нет шаблона карт Looks/Boss%d_%s"):format(BossLooks.Id(zone), info.map)
+			)
 		end
 	end
 	mesh.Anchored = false
@@ -229,7 +241,7 @@ end
 -- Модель босса зоны zone в позе покоя на месте home (лицо модели — +Z).
 local function build(zone: number, home: CFrame, parent: Instance): Boss
 	local rig = RIGS[zone]
-	local cfg = BossModels[zone] :: BossModels.BossModel
+	local cfg = BossModels[BossLooks.Id(zone)] :: BossModels.BossModel
 	local meshTurn = CFrame.Angles(0, math.rad(cfg.turn), 0)
 	local model = Instance.new("Model")
 	model.Name = ("Boss%d"):format(zone)
@@ -381,7 +393,7 @@ end
 local previewing: { [number]: true } = {} -- копия этой зоны сейчас собирается: второй сборки нет
 
 function BossService.Preview(zone: number): Model?
-	if not RIGS[zone] or not BossModels[zone] then
+	if not RIGS[zone] or not BossModels[BossLooks.Id(zone)] then
 		return nil
 	end
 	while previewing[zone] do
@@ -592,6 +604,11 @@ end
 function BossService.Hit(boss: Boss)
 	boss.model:SetAttribute("HitAt", now())
 	boss.model:SetAttribute("HitSeq", (boss.model:GetAttribute("HitSeq") or 0) + 1)
+end
+
+-- Скелет босса зоны (Config/Boss<N>…Rig) — того вида, что в игре (Config/BossLooks).
+function BossService.RigOf(zone: number): any
+	return RIGS[zone]
 end
 
 -- Скелет босса (Config/Boss<N>…Rig).

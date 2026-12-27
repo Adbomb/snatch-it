@@ -4,7 +4,8 @@
 -- текстурой; средний щит — звезда и брызги; ScreenGui — слово, капли, искры. Вход — растущая клякса, выход — дыра в щите.
 -- Щит ведут точки кадра 960 × 540: высота холста всегда 540, ширина — по окну. Картинки — Fx.Textures (Ink…).
 -- frame.ink — номер рисунка (0 — комикса нет: другой миг или «меньше вспышек», тогда показано только слово).
--- Зависит от Shared/BossFightClip, World/BossFightDraw, Config/BossFightFx, Config/UITokens.
+-- Зависит от Shared/BossFightClip, World/BossFightDraw, Config/BossFightBody (перекраски пса и где у него глаза), Config/BossFightFx,
+-- Config/UITokens.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local World = script.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clip = require(Shared:WaitForChild("BossFightClip"))
+local Body = require(Shared:WaitForChild("Config"):WaitForChild("BossFightBody"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local Draw = require(World:WaitForChild("BossFightDraw"))
 local Fx = require(Shared:WaitForChild("Config"):WaitForChild("BossFightFx"))
@@ -40,8 +42,6 @@ local DOG_LINE = { hex("FFB52E"), hex("010104"), WHITE }
 local HERO_LINE = { hex("8FF0FF"), hex("010104"), WHITE }
 local SHARDS = { WHITE, hex("38C8FF"), hex("FFB52E"), hex("2F5FE0") }
 local LETTERS: { [string]: number } = { B = 0.47, A = 0.5, M = 0.63, ["!"] = 0.27 } -- ширина букв Bangers в долях размера
-local HEAD: { [string]: boolean } =
-	{ Head = true, Jaw = true, EarL = true, EarR = true, EyelidL = true, EyelidR = true } -- карта головы
 local BOLTS = {
 	{ 2.75, 430, 0, AM },
 	{ 3.75, 400, 5, AM },
@@ -259,20 +259,19 @@ function BossFightComic.New(context: any): any
 
 	-- три перекрашенных пса: текстуры в кадре не меняются
 	local pieces = context.state.pieces
-	for i, look in Fx.Comic do
+	for i, look in Body.Comic do
 		local model = Instance.new("Model")
 		model.Name = "InkDog" .. i
 		local own = {}
 		for q, piece in pieces do
 			local copy = piece.part:Clone()
-			local head = HEAD[piece.joint] == true
 			for _, d in copy:GetChildren() do
 				if not d:IsA("SpecialMesh") then
 					d:Destroy()
 				end
 			end
 			if copy:IsA("MeshPart") then
-				copy.TextureID = if head then look.Head else look.Body
+				copy.TextureID = look[Body.Rig.Parts[piece.joint].map]
 				copy.Color = WHITE
 			end
 			copy.Material = Enum.Material.SmoothPlastic
@@ -313,7 +312,9 @@ function BossFightComic.New(context: any): any
 			bar.Parent = folder
 			table.insert(self.squint, {
 				part = bar,
-				at = CFrame.new(Vector3.new(s * 0.84, 1.05 + k * 0.17, 2.66) * S) * CFrame.Angles(0, 0, s * k * 0.46),
+				at = CFrame.new((Body.Squint.at * Vector3.new(s, 1, 1) + Vector3.new(0, k * Body.Squint.apart, 0)) * S)
+					* CFrame.Angles(0, s * Body.Squint.yaw, 0)
+					* CFrame.Angles(0, 0, s * k * Body.Squint.roll),
 			})
 		end
 	end
@@ -351,9 +352,10 @@ function BossFightComic.New(context: any): any
 		return image
 	end
 	self.warm, self.early = warm, {}
-	for _, look in Fx.Comic do
-		table.insert(self.early, keep(look.Head))
-		table.insert(self.early, keep(look.Body))
+	for _, look in Body.Comic do
+		for _, id in look do
+			table.insert(self.early, keep(id))
+		end
 	end
 	for _, name in { "InkRush", "InkBurst", "InkDots", "InkBolts", "InkMarks", "InkBlot" } do
 		table.insert(self.early, keep(Fx.Textures[name]))
@@ -667,7 +669,7 @@ local function front(self: any, ink: number, frame: any, L: Vector2)
 	end
 	star(to, L, (70 + 60 * u) * (1 + 0.06 * math.sin(b * 2.1)), 0.2 * t, WHITE, CY)
 	-- злая искра в глазу пса
-	local e = onPage(self, self:Pushed(frame.dog.Head * (Vector3.new(-0.98, 1.12, 2.66) * S)))
+	local e = onPage(self, self:Pushed(frame.dog.Head * (Body.Spark * S)))
 	local z = 1 + 0.12 * math.sin(b * 1.7)
 	dash(to, 1, AM, e.X, e.Y, 150 * z, 22, -0.35)
 	star(to, e, 46 * z, 0.3 - 0.15 * t, hex("FFF3D0"), AM)
@@ -896,7 +898,7 @@ function BossFightComic.Step(self: any, frame: any)
 	for _, bar in self.squint do
 		if shut then
 			local at = frame.dog.Head * bar.at
-			bar.part.Size = Vector3.new(0.78, 0.17, 0.1) * S * self.push
+			bar.part.Size = Body.Squint.size * S * self.push
 			bar.part.CFrame = CFrame.new(self.feet) * (at.Rotation + self:Pushed(at.Position))
 		else
 			bar.part.CFrame = HIDDEN

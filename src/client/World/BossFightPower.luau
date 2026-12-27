@@ -2,13 +2,14 @@
 -- Ярость Junkyard Dog, сила игрока и столкновение (D139, docs/BOSS_FIGHT_PLAN.md, 5.4; черновик — docs/boss_fight_draft/fx_yarost.js):
 -- T 21,75–30,66 и сила вокруг бойцов до поимки (36,49). Сила пса, игрока, глаз и точка столкновения — из клипа (Fx "Power").
 -- Языки огня, искры, пыль — частицы; земля, разряды, лучи — карточки и ленты; глыбы — кубики. Точки — в осях сцены.
--- Зависит от Shared/BossFightClip, World/BossFightDraw, World/BossFightHero (где части копии), World/BossFightStorm (цвет земли).
+-- Зависит от Shared/BossFightClip, Config/BossFightBody, World/BossFightDraw, World/BossFightHero (где части копии), World/BossFightStorm (цвет земли).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local World = script.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clip = require(Shared:WaitForChild("BossFightClip"))
+local Body = require(Shared:WaitForChild("Config"):WaitForChild("BossFightBody"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local Draw = require(World:WaitForChild("BossFightDraw"))
 local Hero = require(World:WaitForChild("BossFightHero"))
@@ -30,9 +31,6 @@ local BL, BL1, BL2 = hex("1F9DFF"), hex("6FD9FF"), hex("E2FBFF")
 local WHITE = hex("FFFFFF")
 local PIT = Vector3.new(0, 0, 34) -- провал под столкновением
 local FLICKER = { 1, 0.55, 1, 0.8, 0.5, 0.75, 0.4, 0.3, 0.2, 0.12 }
--- откуда растут языки и разряды: сустав → сколько точек
-local DOG_POINTS =
-	{ Torso = 6, Head = 3, Tail = 1, FUpperL = 1, FUpperR = 1, BUpperL = 1, BUpperR = 1, FLowerL = 1, BLowerR = 1 }
 local HERO_POINTS = { "UpperTorso", "Head", "RightLowerArm", "LeftUpperArm", "RightLowerLeg", "LeftLowerLeg" }
 
 local function lerp(a: number, b: number, k: number): number
@@ -101,11 +99,11 @@ function BossFightPower.New(context: any): any
 		end
 	end
 	local rng = Random.new(5)
-	for joint, n in DOG_POINTS do
+	for joint, n in Body.Flames do -- откуда растут языки и разряды
 		local piece = best[joint]
 		if piece then
 			for _ = 1, n do
-				table.insert(self.dogAt, { joint = joint, p = piece.offset * surface(rng, piece.size) })
+				table.insert(self.dogAt, { joint = joint, p = piece.offset * surface(rng, piece.size * Body.Flat) })
 			end
 		end
 	end
@@ -526,7 +524,7 @@ local function dogPower(self: any, frame: any)
 		own.emitter.Rate = steam
 		if steam > 0 then
 			own.emitter.Parent.CFrame = frame.dog.Head
-				* CFrame.new(Vector3.new(own.side * 0.45, 0.45, 3.5) * S)
+				* CFrame.new(Body.Steam * Vector3.new(own.side, 1, 1) * S)
 				* CFrame.Angles(math.rad(120), 0, math.rad(-20) * own.side)
 		end
 	end
@@ -536,7 +534,7 @@ local function dogPower(self: any, frame: any)
 	end
 	-- молния из туч в спину
 	if x >= 0 and x < 0.95 then
-		local hit = frame.dog.Torso * (Vector3.new(0, 2.75, 2.6) * S)
+		local hit = frame.dog[Body.Bolt.joint] * (Body.Bolt.at * S)
 		local top = Vector3.new(dog.X + 4, 118, dog.Z + 14)
 		local pow = FLICKER[math.floor(x / 0.095) + 1] or 0
 		local grown = math.min(x, 0.051)
@@ -765,7 +763,7 @@ local function gazes(self: any, frame: any)
 	local size = frame.pose.size
 	local face = head:VectorToWorldSpace(Vector3.new(0, 0, 1))
 	for _, side in { 1, -1 } do
-		local p = head * (Vector3.new(side * 0.735, 1.05, 2.7) * S * size)
+		local p = head * (Body.Gaze * Vector3.new(side, 1, 1) * S * size)
 		local d = (self.eye - p).Unit
 		local k = ramp(d:Dot(face), 0.05, 0.4) * E
 		if k >= 0.02 then

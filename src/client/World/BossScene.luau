@@ -10,7 +10,7 @@
 -- Когда сцена включена — Wanted (Config/Throw, Show.BossScene): пока владелец не принял, только в Studio;
 -- workspace.BossSceneOld = true — старая; workspace.BossSceneBare = true — новая без эффектов (листы движения).
 -- Функции показа (звук, надписи, руки, Ловибум) даёт ThrowController таблицей Api: в нём нет места новым именам.
--- Зависит от Shared/BossSceneMotion, Config/BossScene, Config/Throw, World/BossSceneFx (плиты, обломки, молния,
+-- Зависит от Shared/BossSceneMotion, Config/BossLooks, Config/BossScene, Config/Throw, World/BossSceneFx (плиты, обломки, молния,
 -- рисованный удар), World/CaptureFx (луч), World/CaptureVfx,
 -- Controllers/ZoneAtmosphereController (гроза — он один хозяин света).
 
@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 
 local Client = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BossLooks = require(Shared:WaitForChild("Config"):WaitForChild("BossLooks"))
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("BossScene"))
 local FlightPath = require(Shared:WaitForChild("FlightPath"))
 local Motion = require(Shared:WaitForChild("BossSceneMotion"))
@@ -99,8 +100,8 @@ local state: State? = nil
 -- Включена ли новая сцена для босса зоны boss.
 function BossScene.Wanted(boss: number): boolean
 	local cfg = Show.BossScene
-	if not cfg.Bosses[boss] then
-		return false
+	if not cfg.Bosses[boss] or BossLooks.IsNew(boss) then
+		return false -- движения этой сцены — под прежнее тело (D142)
 	end
 	if RunService:IsStudio() then
 		return workspace:GetAttribute("BossSceneOld") ~= true

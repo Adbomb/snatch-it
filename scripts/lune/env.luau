@@ -233,6 +233,21 @@ function Env.UseArgSet(): string
 	return name
 end
 
+-- Новый вид босса зоны вместо того, что включён в игре (Config/BossLooks, D142). Звать до первого Env.Require.
+function Env.UseNewBoss(zone: number)
+	local file = "src/shared/Config/BossLooks.luau"
+	assert(cache[file] == nil, "Env.UseNewBoss: Config/BossLooks уже загружен")
+	assert(fs.isFile(file), "Env.UseNewBoss: нет " .. file)
+	cache[file] = {
+		IsNew = function(own: number): boolean
+			return own == zone
+		end,
+		Id = function(own: number): number
+			return if own == zone then 100 + own else own
+		end,
+	}
+end
+
 -- Модуль по пути вида "ServerScriptService.Server.World.MapLayout".
 function Env.Require(dotted: string)
 	return requireModule(proxy(string.split(dotted, ".")))

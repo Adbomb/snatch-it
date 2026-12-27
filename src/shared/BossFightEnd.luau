@@ -5,13 +5,15 @@
 -- держит и поднимает Ловибум; пёс упирается и висит в луче), здесь — порядок, переходы, путь пса и камеры.
 -- At(t, place) — кадр в миг t: ничего не копится, любой миг можно остановить и снять. Эффекты — World/BossFightFinale.
 -- Моменты стоят на ударах дорожки ShowBossDog (docs/AUDIO.md), сверяет их scripts/lune/check_boss_fight.luau.
--- Зависит от Shared/BossFightClip, Config/BossFight, Config/BossFightFx, Config/Throw (Show.BossFight: Clouds, Roof, Length).
+-- У нового пса (D142) корпус и повороты частей посчитаны заранее (Clip.Last); размер и веки — отсюда же.
+-- Зависит от Shared/BossFightClip, Config/BossFight, Config/BossFightBody, Config/BossFightFx, Config/Throw (Show.BossFight: Clouds, Roof, Length).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = Shared:WaitForChild("Config")
 local Clip = require(Shared:WaitForChild("BossFightClip"))
+local Body = require(Config:WaitForChild("BossFightBody"))
 local Data = require(Config:WaitForChild("BossFight"))
 local Fx = require(Config:WaitForChild("BossFightFx"))
 local Throw = require(Config:WaitForChild("Throw"))
@@ -117,7 +119,7 @@ local GRIP = 38.30 -- секунда клипа: ладони лежат на Л
 local HANG = Vector3.new(0.4, 9.4, 38.2)
 local SPIRAL = { radius = 3.4, turns = 2.25, roll = 3 }
 local MUZZLE = Vector3.new(0, 1.5, 0) -- кристалл Ловибума от его низа
-BossFightEnd.Muzzle, BossFightEnd.Jaw = MUZZLE, Vector3.new(0, -0.2, 2.2) * S
+BossFightEnd.Muzzle, BossFightEnd.Jaw = MUZZLE, Body.Aim.Jaw.at * S
 
 -- ── камера ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 type Key = { t: number, eye: Vector3, look: Vector3, fov: number }
@@ -477,6 +479,10 @@ function BossFightEnd.At(t: number, place: Place): any
 	local pose, src = heroPose(math.min(t, CLOUDS))
 	local muzzle = (pose.ball * CFrame.new(MUZZLE * pose.ballScale)).Position
 	local body, size, own = dogPose(math.min(t, SNAP), muzzle)
+	local tracks = Clip.Last
+	if tracks then
+		body, own.dog = tracks(math.min(t, SNAP))
+	end
 	pose.torso, pose.size, pose.dog, pose.lid = body, size, own.dog, own.lid
 	pose.open = 1 - ramp(t, SNAP - 0.05, SNAP + 0.05)
 	pose.roll = 0
@@ -536,7 +542,7 @@ function BossFightEnd.At(t: number, place: Place): any
 	vortex.windowShow, vortex.ringShow = 0, 0
 	-- сила: у пса гаснет, пока его тянет, у героя — когда Ловибум захлопнулся
 	local fade = 1 - ramp(t, SNAP, SNAP + 0.5)
-	local head = body * (Vector3.new(0, 1.4, 1.6) * S * size)
+	local head = body * (Body.Chest * S * size)
 	local power = nil
 	if t < SNAP + 0.5 then
 		local mid = head:Lerp(muzzle, 0.5)

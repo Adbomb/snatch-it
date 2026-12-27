@@ -4,7 +4,7 @@
 -- Свет зоны ведёт ZoneAtmosphereController.Storm — он один хозяин. Сила света и вспышек — готовые дорожки клипа, в конце боя
 -- (frame.final, D140) — из Shared/BossFightEnd. В конце показа небо боя переходит в небо грозы сервера (World/ServerStorm.Now); она
 -- же видна под боем, если шла до него. Точки — в осях сцены. Destroy возвращает цвет деталей мира.
--- Зависит от Shared/BossFightClip, Config/BossFightFx, World/BossFightDraw, Controllers/ZoneAtmosphereController.
+-- Зависит от Shared/BossFightClip, Config/BossFightBody, Config/BossFightFx, World/BossFightDraw, Controllers/ZoneAtmosphereController.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Client = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clip = require(Shared:WaitForChild("BossFightClip"))
+local Body = require(Shared:WaitForChild("Config"):WaitForChild("BossFightBody"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local Draw = require(Client:WaitForChild("World"):WaitForChild("BossFightDraw"))
 local End = require(Shared:WaitForChild("BossFightEnd"))
@@ -302,7 +303,7 @@ function BossFightStorm.New(context: any): any
 		part.Name = "FightEye"
 		part.Material = Enum.Material.Neon
 		part.Color = hex("FFC24A")
-		part.Size = Vector3.new(1, 0.5, 0.12) * SCALE
+		part.Size = Body.Eye.size * SCALE
 		part.Anchored = true
 		part.CanCollide = false
 		part.CanQuery = false
@@ -672,8 +673,9 @@ local function stepLines(self: any, t: number, frame: any)
 		if glow > 0 then
 			eye.part.CFrame = CFrame.new(self.feet)
 				* frame.dog.Head
-				* CFrame.new(Vector3.new(0.735 * eye.side, 1.05, 2.62) * SCALE)
-				* CFrame.Angles(0, 0, 0.32 * eye.side)
+				* CFrame.new(Body.Eye.at * Vector3.new(eye.side, 1, 1) * SCALE)
+				* CFrame.Angles(0, Body.Eye.yaw * eye.side, 0)
+				* CFrame.Angles(0, 0, Body.Eye.roll * eye.side)
 		end
 	end
 end

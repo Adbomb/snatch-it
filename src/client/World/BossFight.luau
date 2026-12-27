@@ -5,7 +5,7 @@
 -- После комикса (35,273 с) кадр ведёт Shared/BossFightEnd (D140): один план до камеры за спиной игрока у его музея.
 -- Всё считается от времени боя s.t: любой миг можно остановить и снять. Эффекты — отдельные модули (Parts): упал один —
 -- снят, бой идёт дальше. Begin вернул false или упал — ThrowController ведёт прежний второй акт.
--- Зависит от Shared/BossFightClip, Shared/BossFightEnd, Shared/FlightPath, Shared/BossAnim, Config/Boss1DogRig, Config/BossFightFx, World/BossScene
+-- Зависит от Shared/BossFightClip, Shared/BossFightEnd, Shared/FlightPath, Shared/BossAnim, Config/BossFightBody (какой пёс), Config/BossFightFx, World/BossScene
 -- (TakeDog), World/BossFightHero, World/BossFightDraw, World/BossFightHide, World/CaptureVfx (лёгкая версия),
 -- Config/GameConfig (Throw.Show.BossFight.Length), Controllers/ZoneAtmosphereController.
 
@@ -31,7 +31,7 @@ local Clip = require(Shared:WaitForChild("BossFightClip"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local FlightPath = require(Shared:WaitForChild("FlightPath"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
-local Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig")) :: any
+local Rig = require(Shared:WaitForChild("Config"):WaitForChild("BossFightBody")).Rig
 local ZoneAtmosphere = require(Client:WaitForChild("Controllers"):WaitForChild("ZoneAtmosphereController"))
 
 local BossFight = {}

@@ -22,7 +22,6 @@ BossFightFinale.__index = BossFightFinale
 local hex = Draw.Hex
 local UP = Vector3.new(0, 1, 0)
 local WHITE, GOLD = hex("FFFFFF"), hex("FFC55A")
-local S = Data.DogScale
 local M = End.Marks
 local LIFT, SPIN, SNAP, CAUGHT, RISE, ROOF = M.lift, M.spin, M.snap, M.caught, M.rise, M.roof
 local JERKS = End.Jerks
@@ -144,9 +143,7 @@ local function funnel(self: any, frame: any, t: number)
 	local grip = 1 + 0.35 * math.max(yank(t, LIFT), yank(t, SPIN))
 	Hits.Ray(self, mz, jaw, 0.85 * grip * lerp(0.55, 1, pose.size), t < LIFT, true)
 	if t < SPIN then
-		local head = frame.dog.Head
-		local at = head * CFrame.new(0, 0.1 * S, 2.3 * S) * CFrame.Angles(math.pi / 2, 0, 0)
-		Hits.Loop(self, at, 1.35 * S, 1.45 * S, 0.3 * S)
+		Hits.Noose(self, frame, "Jaw")
 	end
 	local k, pull = ramp(t, SPIN - 0.25, SPIN + 0.15), ramp(t, SPIN + 0.1, SNAP)
 	self.pull.Rate = 60 * self.few * ramp(t, LIFT, LIFT + 0.2)

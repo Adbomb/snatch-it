@@ -131,11 +131,16 @@ class Clip:
             for i in range(a, b + 1):
                 rows[i][key]["goal"][[0, 2]] = spot[[0, 2]]
             for row in (range(a - 1, -1, -1), range(b + 1, n)):
+                air = []  # до верхней точки шага: дальше кулак идёт уже к другому месту
                 for i in row:
-                    if high[i] >= near or high[i] < 0.02:
+                    if high[i] < 0.02 or (air and high[i] < high[air[-1]] - 1e-4):
                         break
-                    g = rows[i][key]["goal"]
-                    g[[0, 2]] = spot[[0, 2]] + (g[[0, 2]] - spot[[0, 2]]) * smooth(high[i] / near)
+                    air.append(i)
+                top = min(near, high[air[-1]]) if air else near
+                for i in air:
+                    if high[i] < top:
+                        g = rows[i][key]["goal"]
+                        g[[0, 2]] = spot[[0, 2]] + (g[[0, 2]] - spot[[0, 2]]) * smooth(high[i] / top)
             change = True
         return change
 

@@ -2,12 +2,13 @@
 -- Надписи и звук боя с Junkyard Dog (D139, docs/BOSS_FIGHT_PLAN.md, раздел 7): «SOMETHING ELSE…», имя и шанс на рёве,
 -- «CAUGHT!», карточка в конце, линии скорости, запасные звуки в миги ударов и глаза пса в кристалле Ловибума (2.5).
 -- Тексты даёт ThrowController (api.title), рисует UI/ThrowHud; здесь — только время. Своего баланса нет.
--- Зависит от Shared/BossFightClip (время), Config/BossFight, Config/UITokens.
+-- Зависит от Shared/BossFightClip (время), Config/BossFight, Config/BossFightBody, Config/UITokens.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Body = require(Shared:WaitForChild("Config"):WaitForChild("BossFightBody"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local UITokens = require(Shared:WaitForChild("Config"):WaitForChild("UITokens"))
 
@@ -126,7 +127,7 @@ local function speed(self: any, t: number, frame: any)
 	for _, own in SPEED :: { any } do
 		if t >= own[1] and t < own[2] then
 			local p = if own[3] == "jaw"
-				then frame.dog.Head * (Vector3.new(0, 0.2, 2.6) * S)
+				then frame.dog.Head * (Body.Speed * S)
 				elseif own[3] == "ball" then frame.ball.Position
 				else frame.pose.look
 			local k = math.min(ramp(t, own[1], own[1] + SPEED_RAMP), 1 - ramp(t, own[2] - SPEED_RAMP, own[2]))

@@ -2,11 +2,15 @@
 -- Чтение боя с Junkyard Dog (D139): поза пса и игрока, Ловибум, камера и дорожки эффектов в любой миг показа.
 -- Оси сцены: X — вправо, Y — вверх, −Z — вперёд по трассе; начало — ступни игрока при старте; единица — стад при росте 5.
 -- Повороты суставов — от родителя, в покое единичные. Между ключами — ровный переход, через склейку — никогда.
--- Зависит от Config/BossFight (делает scripts/boss_fight_to_luau.py).
+-- У нового пса (D142, Config/BossFightBody.Tracks) корпус и повороты частей — из своих дорожек, строка к строке с клипом; всё
+-- остальное общее. Конец боя у него тоже свой: Last.
+-- Зависит от Config/BossFight (делает scripts/boss_fight_to_luau.py), Config/BossFightBody.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Data = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("BossFight"))
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Data = require(Config:WaitForChild("BossFight"))
+local Tracks = require(Config:WaitForChild("BossFightBody")).Tracks
 
 local BossFightClip = {}
 
@@ -32,23 +36,15 @@ BossFightClip.Duration = Data.Duration
 BossFightClip.Marks = Data.Marks
 BossFightClip.Events = Data.Events
 
-local bytes: buffer? = nil
-
--- Разобрать данные один раз (это долго: полмиллиона знаков): звать заранее, вместе с загрузкой дорожек, а не в первый
--- кадр сцены.
-function BossFightClip.Prepare(): buffer
-	local ready = bytes
-	if ready then
-		return ready
-	end
+local function decode(parts: { string }, size: number): buffer
 	local value = table.create(256, 0) :: { number }
 	local letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 	for i = 1, #letters do
 		value[string.byte(letters, i)] = i - 1
 	end
-	local out = buffer.create(Data.Bytes + 3) -- запас: последняя тройка может быть неполной
+	local out = buffer.create(size + 3) -- запас: последняя тройка может быть неполной
 	local at = 0
-	for _, text in Data.Parts :: { string } do
+	for _, text in parts do
 		for i = 1, #text, 4 do
 			local a, b, c, d = string.byte(text, i, i + 3)
 			local n = value[a] * 262144 + value[b] * 4096 + (value[c] or 0) * 64 + (value[d] or 0)
@@ -58,8 +54,25 @@ function BossFightClip.Prepare(): buffer
 			at += 3
 		end
 	end
-	bytes = out
 	return out
+end
+
+local bytes: buffer? = nil
+local own: buffer? = nil -- дорожки нового пса
+
+-- Разобрать данные один раз (это долго: полмиллиона знаков): звать заранее, вместе с загрузкой дорожек, а не в первый
+-- кадр сцены.
+function BossFightClip.Prepare(): buffer
+	local ready = bytes
+	if ready then
+		return ready
+	end
+	local made = decode(Data.Parts :: { string }, Data.Bytes)
+	bytes = made
+	if Tracks then
+		own = decode(Tracks.Parts, Tracks.Bytes)
+	end
+	return made
 end
 
 local cuts: { [number]: boolean } = {}
@@ -115,6 +128,50 @@ local function placeOf(row: number, at: number): CFrame
 	)
 end
 
+-- Новый пёс: строка row дорожек, k — доля пути к следующей. Корпус и повороты частей.
+local function trackOf(row: number, k: number): (CFrame, { [string]: CFrame })
+	BossFightClip.Prepare()
+	local from = own :: buffer
+	local width, space = Tracks.Width, Tracks.Space
+	local function read(line: number, at: number): number
+		return buffer.readi16(from, (line * width + at) * 2)
+	end
+	local function torso(line: number): CFrame
+		return CFrame.new(
+			read(line, 0) * space,
+			read(line, 1) * space,
+			read(line, 2) * space,
+			read(line, 3) / 32767,
+			read(line, 4) / 32767,
+			read(line, 5) / 32767,
+			read(line, 6) / 32767
+		)
+	end
+	local function turn(line: number, at: number): CFrame
+		local x, y, z = read(line, at) / 32767, read(line, at + 1) / 32767, read(line, at + 2) / 32767
+		return CFrame.new(0, 0, 0, x, y, z, math.sqrt(math.max(0, 1 - x * x - y * y - z * z)))
+	end
+	local body, dog = torso(row), {}
+	if k > 0 then
+		body = body:Lerp(torso(row + 1), k)
+	end
+	for i, name in Tracks.Joints :: { string } do
+		local at = 4 + i * 3
+		local a = turn(row, at)
+		dog[name] = if k > 0 then a:Lerp(turn(row + 1, at), k) else a
+	end
+	return body, dog
+end
+
+-- Новый пёс в конце боя (Shared/BossFightEnd), секунда показа t: корпус и повороты. nil — пёс прежний.
+BossFightClip.Last = if Tracks
+	then function(t: number): (CFrame, { [string]: CFrame })
+		local at = math.clamp(t * Data.Fps - Tracks.EndFrom, 0, Tracks.EndCount - 1)
+		local row = math.min(math.floor(at + 1e-3), Tracks.EndCount - 1)
+		return trackOf(Tracks.Count + row, if row < Tracks.EndCount - 1 then math.max(0, at - row) else 0)
+	end
+	else nil
+
 -- Поза в миг t (секунды показа).
 function BossFightClip.Pose(t: number): Pose
 	local row, k = find(Move, t)
@@ -130,16 +187,21 @@ function BossFightClip.Pose(t: number): Pose
 		local a = CFrame.new(0, 0, 0, turnOf(row, at))
 		return if k > 0 then a:Lerp(CFrame.new(0, 0, 0, turnOf(row + 1, at)), k) else a
 	end
-	local dog, hero = {}, {}
-	for _, name in Data.Dog do
-		dog[name] = turn(C["dog" .. name][1])
+	local torso: CFrame, dog: { [string]: CFrame }, hero = CFrame.identity, {}, {}
+	if Tracks then
+		torso, dog = trackOf(row, k)
+	else
+		torso = place(C.torso[1])
+		for _, name in Data.Dog do
+			dog[name] = turn(C["dog" .. name][1])
+		end
 	end
 	for _, name in Data.Hero do
 		hero[name] = turn(C["hero" .. name][1])
 	end
 	local ball, camera = C.ball[1], C.camera[1]
 	return {
-		torso = place(C.torso[1]),
+		torso = torso,
 		size = number(C.size[1]),
 		lid = number(C.lid[1]),
 		dog = dog,

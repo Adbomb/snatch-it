@@ -47,17 +47,23 @@ end
 -- nil — размеры копии негодны.
 function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Model): Model?
 	local boss = source:Clone()
-	local _, size = boss:GetBoundingBox() -- копия собрана в масштабе 1, оси габарита — оси модели (лицо +Z)
+	-- копия собрана в масштабе 1, оси габарита — оси модели (лицо +Z). rig.Room — место на все позы крыши сразу (сон, рык,
+	-- засыпание): в покое новый пёс (D142) уже, чем во сне, и лапы свисали бы с крыши
+	local box, size = boss:GetBoundingBox()
+	local offset = boss:GetPivot():ToObjectSpace(box)
+	local room = BossService.RigOf(zone).Room
+	if room then
+		offset, size = CFrame.new((room.Min + room.Max) / 2), room.Max - room.Min
+	end
 	local scale = RoofBossRules.Scale(size)
 	if scale <= 0 then
 		boss:Destroy()
 		return nil
 	end
 	boss:ScaleTo(scale)
-	local boxCf, scaled = boss:GetBoundingBox()
-	local offset = boss:GetPivot():ToObjectSpace(boxCf)
+	offset = CFrame.new(offset.Position * scale) * offset.Rotation
 	local origin = plot.floorOrigin * CFrame.new(0, -Layout.Size.Floor, 0) -- начало музея: фасад на земле
-	boss:PivotTo(origin * RoofBossRules.BoxFrame(scaled) * offset:Inverse())
+	boss:PivotTo(origin * RoofBossRules.BoxFrame(size * scale) * offset:Inverse())
 	boss.Name = "Boss"
 	boss:SetAttribute("Zone", zone)
 	boss:SetAttribute("State", STATE)

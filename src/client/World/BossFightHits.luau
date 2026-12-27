@@ -3,13 +3,14 @@
 -- трещины, молнии и следы от них, шаги, когти, рёв, лучи Ловибума. Конец боя — Shared/BossFightEnd (D140).
 -- Почти всё считается заново каждый кадр по времени боя; частицы — одним залпом, когда время прошло отметку.
 -- Часы эффектов — часы мира (в замедлении тянутся), у молний — секунды показа. Точки — в осях сцены.
--- Зависит от Shared/BossFightClip, World/BossFightDraw, World/BossFightStorm (цвет ночной земли).
+-- Зависит от Shared/BossFightClip, Config/BossFightBody (где у пса пасть, живот, подошвы), World/BossFightDraw, World/BossFightStorm (цвет ночной земли).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Client = script.Parent.Parent
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clip = require(Shared:WaitForChild("BossFightClip"))
+local Body = require(Shared:WaitForChild("Config"):WaitForChild("BossFightBody"))
 local Data = require(Shared:WaitForChild("Config"):WaitForChild("BossFight"))
 local Draw = require(Client:WaitForChild("World"):WaitForChild("BossFightDraw"))
 local Storm = require(Client:WaitForChild("World"):WaitForChild("BossFightStorm"))
@@ -71,9 +72,9 @@ local function hit(
 end
 local HITS: { Hit } = {
 	hit(6.23, pt(0, 2), 25, 4.2, 25, 44),
-	hit(10.54, pt(-12, -9.6), 12, 1.9, 11, 22, Vector3.new(-1, 0, 0.12)),
-	hit(12.35, pt(-5.4, -6.6), 27, 3.4, 25, 36),
-	hit(18.38, pt(0, -54), 11, 1.7, 11, 14),
+	hit(10.54, pt(Body.Hook.X, Body.Hook.Y), 12, 1.9, 11, 22, Vector3.new(-1, 0, 0.12)),
+	hit(12.35, pt(Body.Slam.X, Body.Slam.Y), 27, 3.4, 25, 36),
+	hit(18.38, pt(Body.Land.X, Body.Land.Y), 11, 1.7, 11, 14),
 	hit(19.43, pt(-1.5, -67), 21, 3, 21, 44, Vector3.new(0.25, 0, 1)),
 	hit(26.79, pt(-0.8, -64), 11, 2, 0, 16),
 	hit(40.03, pt(0, -23.6), 14, 1.7, 10, 16, nil, true), -- герой опустился на колено (D140)
@@ -86,46 +87,27 @@ local BOLTS = {
 	{ t = 20.3, a = pt(-34, -120, 95), b = pt(-20, -92, 0), n = 8 },
 	{ t = 27.8, a = pt(-22, -66, 95), b = pt(-14, -52, 0), n = 8 },
 }
--- касания лап {T, вправо, вперёд}
--- stylua: ignore
-local STEPS = {
-	{ 3.15, 7.6, 107.7 }, { 3.23, -0.5, 104.8 }, { 3.45, 6.5, 85.7 }, { 3.53, -0.8, 82.1 }, { 3.82, 6, 79.7 },
-	{ 3.9, -2.2, 75.9 }, { 4.13, 4.9, 55 }, { 4.22, -2.4, 51.4 }, { 4.35, 5, 53.7 }, { 4.4, -2.9, 51.9 },
-	{ 4.68, 4.6, 38.1 }, { 6.18, 3.6, 0.5 }, { 6.18, -3.6, 0.5 }, { 6.28, 4, 11.6 }, { 6.28, -4, 11.6 },
-	{ 6.78, -4.5, 2 }, { 6.9, -2, -1 }, { 6.93, 0.3, 12 }, { 7.08, -7.2, 3.8 }, { 7.13, 5.7, 6.2 },
-	{ 7.85, -4.4, -4.7 }, { 7.85, -10.1, 1.6 }, { 7.85, 4, 3.3 }, { 7.85, -1.4, 9.2 }, { 10.45, -12, 0.5 },
-	{ 10.52, -12, -9.6 }, { 10.7, 0.3, -2.6 }, { 10.88, -2.9, 5 }, { 11.12, -8.2, -6.5 }, { 11.62, 2, 3.2 },
-	{ 11.73, -4.9, 6.6 }, { 12.32, -2.5, -8.2 }, { 12.32, -9.1, -5.8 }, { 13.15, 1.2, 8.6 }, { 13.23, -7.4, -2.1 },
-	{ 13.4, 1.8, -1.8 }, { 13.42, -5.3, 9.3 }, { 14.03, 2.3, -0.4 }, { 14.23, -4.2, 0.7 }, { 14.38, 3.9, 12 },
-	{ 14.52, -4, 12.8 }, { 14.63, 3.5, 2.5 }, { 14.63, -3.6, 2.5 }, { 14.65, 4, 13.2 }, { 15.17, 4.1, -0.5 },
-	{ 15.23, -3, -1.6 }, { 15.58, 4.6, 3.9 }, { 15.67, -3.4, 2.4 }, { 15.88, 4.2, -12.6 }, { 15.97, -3, -14.6 },
-	{ 16.23, 4.6, -12.3 }, { 16.3, -3.4, -14.8 }, { 18.35, 3.8, -54 }, { 18.35, -3.8, -54 }, { 19.28, 0.2, -60 },
-	{ 19.38, -1.1, -51.9 }, { 20.6, 3.5, -60.4 }, { 20.65, -6.6, -68.1 }, { 20.67, -7.4, -60.1 },
-	{ 21.07, 3.3, -58.1 }, { 21.12, -5, -58 }, { 21.15, 2.7, -68.9 }, { 21.22, -5, -68.7 },
-	{ 7.23, -15.4, -9.4, 1.5 }, { 11.23, -16.4, -18.3, 1.5 }, { 14.65, 1.4, -39, 1.5 },
-}
+-- касания лап {T, вправо, вперёд} — свои у каждого тела (Config/BossFightBody), следом — подошвы игрока
+local STEPS = table.clone(Body.Steps)
+for _, own in { { 7.23, -15.4, -9.4, 1.5 }, { 11.23, -16.4, -18.3, 1.5 }, { 14.65, 1.4, -39, 1.5 } } do
+	table.insert(STEPS, own)
+end
 local SKIDS = { { 7.2, 9.31 }, { 14.63, 15.33 }, { 16.46, 18.29 } }
-local STONES = { { t = 6.23, f = 2 }, { t = 8.37, f = -4 }, { t = 12.35, f = -6 }, { t = 19.43, f = -66 } }
+local STONES =
+	{ { t = 6.23, f = 2 }, { t = 8.37, f = -4 }, { t = 12.35, f = Body.Slam.Y + 0.6 }, { t = 19.43, f = -66 } }
 local CLAWS = {
 	{ a = 5.83, b = 6.23, paws = { "FL", "FR" }, w = 1.5, big = false },
 	{ a = 10.26, b = 10.54, paws = { "FL" }, w = 1.9, big = true },
 	{ a = 12.14, b = 12.35, paws = { "FL", "FR" }, w = 1.9, big = false },
 }
+local SWIPE = Vector3.new(0, 0, -9.6 - Body.Hook.Y) -- борозды — под той лапой, что бьёт
 local GROOVES = {
-	{ t = 10.51, p = pt(-9.5, -7.1), v = Vector3.new(-1, 0, 0.02), len = 14.5, w = 1.5 },
-	{ t = 10.51, p = pt(-9.5, -9.4), v = Vector3.new(-1, 0, 0.1), len = 17, w = 1.5 },
-	{ t = 10.51, p = pt(-9.5, -11.7), v = Vector3.new(-1, 0, 0.18), len = 14.5, w = 1.5 },
+	{ t = 10.51, p = pt(-9.5, -7.1) + SWIPE, v = Vector3.new(-1, 0, 0.02), len = 14.5, w = 1.5 },
+	{ t = 10.51, p = pt(-9.5, -9.4) + SWIPE, v = Vector3.new(-1, 0, 0.1), len = 17, w = 1.5 },
+	{ t = 10.51, p = pt(-9.5, -11.7) + SWIPE, v = Vector3.new(-1, 0, 0.18), len = 14.5, w = 1.5 },
 	{ t = 19.37, p = pt(-4.1, -49), v = Vector3.new(-0.02, 0, 1), len = 17, w = 3.4 },
 	{ t = 19.37, p = pt(1.1, -49), v = Vector3.new(0.02, 0, 1), len = 17, w = 3.4 },
 }
-local PAWS = { FL = "FLowerL", FR = "FLowerR", BL = "BLowerL", BR = "BLowerR" }
-local AIM = {
-	Jaw = Vector3.new(0, -0.2, 2.2) * S,
-	Belly = Vector3.new(0, -1.3, 0.8) * S,
-	Paw = Vector3.new(0, -1.6, 0) * S,
-	Torso = Vector3.zero,
-}
-local AIM_JOINT = { Jaw = "Jaw", Belly = "Torso", Paw = "BLowerR", Torso = "Torso" }
 
 local function key(x: number, z: number): number
 	return math.round(x / CELL) * 1000 + math.round(z / CELL)
@@ -763,8 +745,8 @@ local function path(self: any, name: string, till: number, span: number, n: numb
 			local pose = Clip.Pose(at)
 			local dog = self.joints(pose)
 			spots = { ball = (pose.ball * CFrame.new(0, 1.2, 0)).Position }
-			for paw, joint in PAWS do
-				spots[paw] = (dog[joint] * CFrame.new(0, -1.6 * S + 1.2, 0)).Position
+			for paw, own in Body.Paws do
+				spots[paw] = dog[own.joint] * (own.at * S + UP * 1.2)
 			end
 			self.past[id] = spots
 			self.pastCount += 1
@@ -783,7 +765,7 @@ local function trails(self: any)
 	-- первый прыжок: за лапами тянутся струи
 	local k = ramp(t, 4.91, 5.06) * (1 - ramp(t, 6.17, 6.23))
 	if k > 0 then
-		for name in PAWS do
+		for name in Body.Paws do
 			local own = if string.sub(name, 1, 1) == "B" then 1 else 0.6
 			local points = path(self, name, t, 0.55, n)
 			if not (self.low and own < 1) then
@@ -992,7 +974,7 @@ local function roar(self: any, frame: any)
 		return
 	end
 	local draw, w = self.draw, self.w
-	local m = frame.dog.Jaw * Vector3.new(0, -0.1 * S, 2.6 * S)
+	local m = frame.dog[Body.Mouth.joint] * (Body.Mouth.at * S)
 	local d = frame.pose.hips.Position + UP * 1.6 - m
 	local len = d.Magnitude
 	d = d.Unit
@@ -1260,19 +1242,26 @@ local function burst(self: any, p: Vector3, d: number, k: number, seed: number, 
 	end
 end
 
+-- Петля луча на псе: name — "Paw" (голень) или "Jaw" (морда).
+function BossFightHits.Noose(self: any, frame: any, name: string)
+	local own = Body.Loops[name]
+	local at = frame.dog[own.joint] * CFrame.new(own.at * S)
+	loop(self, if own.face then at * CFrame.Angles(math.pi / 2, 0, 0) else at, own.x * S, own.z * S, own.h * S)
+end
+
 local function rays(self: any, frame: any)
 	local t, w = self.t, self.w
 	for i, b in Data.Beams do
 		if i <= 3 and t >= b.a and t < b.b then
-			local aim = frame.dog[(AIM_JOINT :: any)[b.to]] * (AIM :: any)[b.to]
+			local to = Body.Aim[b.to]
+			local aim = frame.dog[to.joint] * (to.at * S)
 			local g = clamp((w - Clip.Clock(b.a)) / 0.09)
 			local paw = b.to == "Paw"
 			ray(self, self.muzzle, self.muzzle:Lerp(aim, g), if paw then 1 else 0.8, paw, g >= 1)
 			if g >= 1 and paw then
-				loop(self, frame.dog.BLowerR * CFrame.new(0, -1.55 * S, 0), 0.95 * S, 0.95 * S, 0.42 * S)
+				BossFightHits.Noose(self, frame, "Paw")
 			elseif g >= 1 and b.to == "Jaw" then
-				local at = frame.dog.Head * CFrame.new(0, 0.1 * S, 2.3 * S) * CFrame.Angles(math.pi / 2, 0, 0)
-				loop(self, at, 1.35 * S, 1.45 * S, 0.3 * S)
+				BossFightHits.Noose(self, frame, "Jaw")
 				self.snap = self.muzzle:Lerp(aim, 0.5)
 			end
 		end
@@ -1287,7 +1276,7 @@ local function rays(self: any, frame: any)
 end
 
 -- Луч, петля, удар и кольцо — ещё и концу боя (Shared/BossFightEnd).
-BossFightHits.Ray, BossFightHits.Loop, BossFightHits.Burst, BossFightHits.Disc = ray, loop, burst, disc
+BossFightHits.Ray, BossFightHits.Burst, BossFightHits.Disc = ray, burst, disc
 
 function BossFightHits.Step(self: any, frame: any)
 	if frame.final and frame.final.away then
@@ -1302,7 +1291,7 @@ function BossFightHits.Step(self: any, frame: any)
 	self.faces = {
 		{ p = frame.pose.hips.Position + UP * 2, r = 3.2 },
 		if frame.seen
-			then { p = frame.dog.Head * (Vector3.new(0, 0.6, 1.4) * S), r = 5.5 }
+			then { p = frame.dog[Body.Face.joint] * (Body.Face.at * S), r = 5.5 }
 			else { p = frame.pose.hips.Position + UP * 2, r = 3.2 },
 	}
 	self.swing = if frame.final then frame.final.swing else 0
@@ -1316,7 +1305,7 @@ function BossFightHits.Step(self: any, frame: any)
 	local fur = ramp(t, 4.9, 5) * (1 - ramp(t, 6.1, 6.23))
 	self.fur.Rate = if fur > 0 and not self.low then 70 * fur else 0
 	if fur > 0 then
-		self.fur.Parent.CFrame = frame.dog.Torso * CFrame.new(0, 0, -2 * S)
+		self.fur.Parent.CFrame = frame.dog[Body.Fur.joint] * CFrame.new(Body.Fur.at * S)
 	end
 	local skid = 0
 	for _, s in SKIDS do
