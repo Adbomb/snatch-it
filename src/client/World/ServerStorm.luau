@@ -1,7 +1,8 @@
 --!strict
 -- Гроза на весь сервер у этого игрока (D140): небо, дождь у камеры, воронка туч и молнии вдали. Когда и сколько — решает
 -- Controllers/StormController: зовёт Paint (свет и небо) и Step (дождь, воронка, молния) каждый кадр, End — убрать всё.
--- ServerStorm.Now — вид грозы сейчас: бой с псом (World/BossFightStorm) переходит в него в конце показа без скачка.
+-- ServerStorm.Now — вид грозы сейчас: бой с псом (World/BossFightStorm) переходит в него в конце показа без скачка; own — идёт
+-- свой бой (share до показа крыши тогда 0: небо ведёт бой).
 -- Свет ведёт ZoneAtmosphereController.Storm. Картинки — Config/BossFightFx (уже загружены боем), числа — Config/BossStorm.
 
 local Players = game:GetService("Players")
@@ -18,7 +19,7 @@ local ServerStorm = {}
 local CANVAS = 1024
 local CHECK = 0.25 -- с: как часто искать крышу над камерой
 
-ServerStorm.Now = { share = 0, look = nil :: any }
+ServerStorm.Now = { share = 0, look = nil :: any, own = false }
 
 type Rain = { part: BasePart, emitter: ParticleEmitter, spec: any, rate: number }
 type Scene = {

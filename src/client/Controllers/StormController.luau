@@ -215,6 +215,7 @@ local function step(dt: number)
 			own.t, own.at = t, now - t
 		end
 	end
+	ServerStorm.Now.own = own ~= nil and not own.over
 	stepOld(dt)
 	local storm = leading(now)
 	if not storm then

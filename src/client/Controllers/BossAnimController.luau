@@ -14,7 +14,8 @@
 -- (атрибут RoofScale), поэтому сдвиги суставов умножаются на масштаб — иначе дыхание ходит в полный рост. Предела
 -- дальности у него нет: живой, пока в кадре (шар по габариту) или рядом, мелкий на экране обновляется реже
 -- (Shared/InView, владелец 2026-12-24); «Z z z» — по его масштабу. У боссов биомов — прежние числа. В грозу сервера у него
--- горит своя лампа (World/RoofBossLamp), а «Z z z» нет: гром, рык и молния в крышу — не сон (D142 п. 10).
+-- горит своя лампа (World/RoofBossLamp). «Z z z» нет ни у одного босса, пока идёт гроза, а у бросившего — с начала его боя:
+-- гром, рык и молния в крышу — не сон (D142 п. 11).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -264,6 +265,7 @@ local function update(_time: number, dt: number)
 	local view = if camera
 		then InView.From(camera.CFrame, camera.FieldOfView, viewport.X / math.max(viewport.Y, 1))
 		else nil
+	local storm = ServerStorm.Now.own or ServerStorm.Now.share > 0
 	for model, entry in tracked do
 		if not model.Parent then
 			tracked[model] = nil
@@ -271,12 +273,11 @@ local function update(_time: number, dt: number)
 		end
 		local root = model.PrimaryPart
 		local roof = entry.roof
-		local storm = roof ~= nil and ServerStorm.Now.share > 0
 		if roof then
 			roof.lamp:Show(ServerStorm.Now.share)
-			if storm and entry.zzz then
-				entry.zzz.Enabled = false
-			end
+		end
+		if storm and entry.zzz then
+			entry.zzz.Enabled = false
 		end
 		if roof and root and view then
 			local center = root.CFrame * roof.offset.Position
