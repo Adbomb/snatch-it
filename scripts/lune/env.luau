@@ -233,17 +233,19 @@ function Env.UseArgSet(): string
 	return name
 end
 
--- Новый вид босса зоны вместо того, что включён в игре (Config/BossLooks, D142). Звать до первого Env.Require.
-function Env.UseNewBoss(zone: number)
+-- Вид босса зоны вместо того, что включён в игре (Config/BossLooks, D142): новый, а с on = false — прежний. Звать до первого
+-- Env.Require.
+function Env.UseNewBoss(zone: number, on: boolean?)
+	local new = on ~= false
 	local file = "src/shared/Config/BossLooks.luau"
 	assert(cache[file] == nil, "Env.UseNewBoss: Config/BossLooks уже загружен")
 	assert(fs.isFile(file), "Env.UseNewBoss: нет " .. file)
 	cache[file] = {
 		IsNew = function(own: number): boolean
-			return own == zone
+			return new and own == zone
 		end,
 		Id = function(own: number): number
-			return if own == zone then 100 + own else own
+			return if new and own == zone then 100 + own else own
 		end,
 	}
 end

@@ -1,6 +1,6 @@
 --!nocheck
 -- Старый пёс в конце боя (D140) по кадрам 1/60 с: откуда scripts/bosses2/dog2_fight.py берёт движение для нового пса
--- (D142). Переключатель моделей (Config/BossLooks) должен стоять на старом псе.
+-- (D142).
 -- Запуск из корня репозитория: lune run scripts/lune/dog_end_dump.luau <файл.json>
 
 local fs = require("@lune/fs")
@@ -8,6 +8,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 
 local Env = require("./env")
+Env.UseNewBoss(1, false)
 local End = Env.Require("ReplicatedStorage.Shared.BossFightEnd")
 local Data = Env.Require("ReplicatedStorage.Shared.Config.BossFight")
 
