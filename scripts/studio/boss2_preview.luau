@@ -91,7 +91,8 @@ for _, one in list do
 end
 for _, one in list do
 	local mesh = shape(one.folder)
-	local part = AssetService:CreateMeshPartAsync(Content.fromObject(mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
+	local part =
+		AssetService:CreateMeshPartAsync(Content.fromObject(mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
 	part.Name, part.Material, part.Anchored = one.pose .. "_" .. one.kind, Enum.Material.SmoothPlastic, true
 	part.Color = Color3.new(1, 1, 1)
 	part.CanCollide, part.CanQuery = false, false

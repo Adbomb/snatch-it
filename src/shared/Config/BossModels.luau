@@ -360,17 +360,17 @@ return table.freeze({
 			Head = {
 				color = "rbxassetid://114260919221378",
 				normal = "rbxassetid://109689296533995",
-				glow = "rbxassetid://77882452677926",
+				glow = "rbxassetid://133975484318290",
 			},
 			Body = {
 				color = "rbxassetid://97961942193902",
 				normal = "rbxassetid://115911918822051",
-				glow = "rbxassetid://110294533931431",
+				glow = "rbxassetid://99999788846239",
 			},
 			Limbs = {
 				color = "rbxassetid://78053706615578",
 				normal = "rbxassetid://115030943000794",
-				glow = "rbxassetid://100792284065659",
+				glow = "rbxassetid://95408415217755",
 			},
 		},
 		meshes = ids(DOG2_MESHES),

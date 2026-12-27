@@ -1,8 +1,8 @@
 """Три перекраски босса для комикса боя (D139, D142): тот же рисованный шейдер, что у старого пса
 (docs/boss_fight_draft/fx_komiks.js, toonMat), только считается без three.js: свет удара, штриховка и линии тушью
 запекаются по развёртке в позе середины рисунка.
-Вход: <меши.npz> — треугольники частей в осях сустава (Roblox), развёртка и нормали; <бой.json> — позы частей по кадрам
-(scripts/bosses2/dog2_fight.py --dump); карты цвета и свечения — assets/textures/art/<босс>/.
+Вход: <меши.npz> — треугольники частей в осях сустава (Roblox), развёртка и нормали
+(scripts/blender/bosses2/boss2_meshdump.py); <бой.json> — позы частей по кадрам (scripts/bosses2/dog2_fight.py --dump); карты цвета и свечения — assets/textures/art/<босс>/.
 Выход: assets/textures/art/boss1dog2_comic/<босс>_<карта>_<рисунок>.png, 1024, 256 цветов.
 Запуск: python scripts/bosses2/comic_maps.py <меши.npz> <бой.json> [--size 2048]"""
 
