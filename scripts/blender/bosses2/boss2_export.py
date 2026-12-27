@@ -120,6 +120,18 @@ def colour(o, img, size):
     return "".join(f"{int(round(c * 255)):02X}" for c in total / weight)
 
 
+def hull(points):
+    """Выпуклая оболочка части: по ней генератор поз ищет нижнюю точку."""
+    bm = bmesh.new()
+    for p in points:
+        bm.verts.new(p)
+    got = bmesh.ops.convex_hull(bm, input=bm.verts)
+    inner = {v for v in got["geom_interior"] if isinstance(v, bmesh.types.BMVert)}
+    out = [[round(c, 3) for c in v.co] for v in bm.verts if v not in inner and v.link_faces]
+    bm.free()
+    return out
+
+
 def join(name):
     argv, sys.argv = sys.argv, ["blender"]
     mod = importlib.import_module(name)
@@ -154,11 +166,11 @@ def join(name):
             objs[g] = o
             rows[g] = {"parent": mod.RIG[g][0], "pivot": [round(c, 4) for c in AX @ o.location], "center": [round(float(c), 4) for c in (lo + hi) / 2],
                        "size": [round(float(c), 4) for c in hi - lo], "map": kind, "color": colour(o, px, size),
-                       "tris": sum(len(p.vertices) - 2 for p in o.data.polygons)}
+                       "tris": sum(len(p.vertices) - 2 for p in o.data.polygons), "hull": hull(co)}
     order = list(mod.RIG)
     S.export_fbx([objs[n] for n in order], os.path.join(ROOT, "assets", "models", f"{mod.NAME}.fbx"))
     with open(os.path.join(ROOT, "assets", "models", f"{mod.NAME}.rig.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": mod.NAME, "size": mod.SIZE, "order": order, "tris": tris, "uv": uvs, "parts": {n: rows[n] for n in order}}, f, ensure_ascii=False, indent=1)
+        json.dump({"name": mod.NAME, "size": mod.SIZE, "order": order, "tris": tris, "uv": uvs, "parts": {n: rows[n] for n in order}}, f, ensure_ascii=False)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(TMP, f"{mod.NAME}.blend"))
     print("BOSS2_JOIN_OK", mod.NAME, "треугольников", tris, "частей", len(order), uvs)
 

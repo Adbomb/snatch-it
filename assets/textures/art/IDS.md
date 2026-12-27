@@ -95,3 +95,9 @@ MeshId — `assets/models/Boss1_meshids.json`, в игре — `Config/ItemModel
 
 Карты торговца, загруженные до бана (таблица выше), открываются и нынешним аккаунтом (проверено 2026-11-14 загрузкой
 в ImageLabel) — не перезагружались. Все четыре модели прошли модерацию (Approved). Встроенных картинок в FBX нет.
+
+## 2026-12-27 — новый Сторожевой пёс (D142 п. 6, разрешение владельца в промпте 2026-12-27)
+
+Модель `assets/models/Boss1Dog2.fbx` — Open Cloud, модель-источник 126298161938459 (модерация Approved), 18 частей:
+`assets/models/Boss1Dog2_meshids.json`, `BossModels[101]`. Карты 1024² (`assets/textures/art/Boss1Dog2/`, цвет, рельеф,
+свечение для Head, Body, Limbs — 9 штук): номера — `assets/textures/art/Boss1Dog2_maps.json`, шаблоны `Looks/Boss101_*`.

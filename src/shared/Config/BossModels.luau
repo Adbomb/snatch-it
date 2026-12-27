@@ -2,7 +2,7 @@
 -- общие на группу частей (голова и тело, assets/textures/art/IDS.md). turn — поворот меша частей вокруг вертикали
 -- после импорта, чтобы он совпал со скелетом. Нет меша у части — часть показывается заготовкой (блок цвета из
 -- скелета) до импорта. Скелет и позы — Config/Boss<N>…Rig (1 — пёс, 2 — торговец, 3 — Крысиный король, 4 — Сфинкс,
--- 5 — Йети, 10 — дракон). Ни от чего
+-- 5 — Йети, 10 — дракон, 101 — новый пёс D142: Config/Boss1Dog2Rig, включает Config/BossLooks). Ни от чего
 -- не зависит.
 
 export type BossModel = {
@@ -209,6 +209,29 @@ local YETI_MESHES: { [string]: number } = {
 	UpperArmR = 111124413752864,
 }
 
+-- Новый пёс (D142): MeshId 18 частей из Boss1Dog2.fbx (загружен 2026-12-27 через Open Cloud, модель 126298161938459;
+-- assets/models/Boss1Dog2_meshids.json). Номер записи — 100 + зона: старого или нового выбирает Config/BossLooks.
+local DOG2_MESHES: { [string]: number } = {
+	BLowerL = 76864793409236,
+	BLowerR = 91721604735373,
+	BUpperL = 80439020117705,
+	BUpperR = 122326238721779,
+	ChainL = 98741181856242,
+	ChainR = 132858165715741,
+	EarL = 139670298894653,
+	EarR = 121447089960129,
+	EyelidL = 137691390602680,
+	EyelidR = 112599784532708,
+	FLowerL = 134806394031925,
+	FLowerR = 92762511874493,
+	FUpperL = 124192024210915,
+	FUpperR = 123328959282976,
+	Head = 113623903612188,
+	Jaw = 133960003019972,
+	Tail = 112778809967686,
+	Torso = 107352048067409,
+}
+
 local function ids(list: { [string]: number }): { [string]: string }
 	local out = {}
 	for part, id in list do
@@ -328,6 +351,29 @@ return table.freeze({
 			},
 		},
 		meshes = ids(DRAGON_MESHES),
+		turn = 180,
+	} :: BossModel,
+	-- Новый Сторожевой пёс (D142), карты — assets/textures/art/Boss1Dog2_maps.json.
+	[101] = {
+		name = "Junkyard Dog",
+		maps = {
+			Head = {
+				color = "rbxassetid://114260919221378",
+				normal = "rbxassetid://109689296533995",
+				glow = "rbxassetid://77882452677926",
+			},
+			Body = {
+				color = "rbxassetid://97961942193902",
+				normal = "rbxassetid://115911918822051",
+				glow = "rbxassetid://110294533931431",
+			},
+			Limbs = {
+				color = "rbxassetid://78053706615578",
+				normal = "rbxassetid://115030943000794",
+				glow = "rbxassetid://100792284065659",
+			},
+		},
+		meshes = ids(DOG2_MESHES),
 		turn = 180,
 	} :: BossModel,
 })

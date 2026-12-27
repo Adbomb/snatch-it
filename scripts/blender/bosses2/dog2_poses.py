@@ -7,6 +7,7 @@
 Запуск: blender --background --factory-startup --python dog2_poses.py -- <папка> <кадры через запятую> [old.blend]
 Кадры: fists, roar, slam, sleep[:34|side|front][:big] — новый пёс; pair:<секунда>[:near][:back][:asis] — старый и новый с
 камеры клипа (near — своя камера сбоку, back — камера клипа в 1,45 раза дальше, asis — без пересчёта рук и ног).
+dump — принятые позы для клипов игры (assets/models/Boss1Dog2.poses.json).
 Числа: check — суставы и броня в теле; ride — весь бой, кулаки и ступни у земли; smooth:<от>-<до> — рывки рук и ног.
 old.blend нужен только для pair — старый пёс, 16 частей с началом в точке вращения: scripts/blender/boss1_dog.py до места
 «Studio: меш каждой части», части вернуть в RIG·SCALE, pack_all и save_as_mainfile.
@@ -516,6 +517,26 @@ def smooth(dog, rest, start, end):
         print(f"DOG2_ASIDE {start:g}-{end:g} {n}: кулак от следа лапы, стадов: середина {row[len(row) // 2][0]:.1f}, больше всего {row[-1]}")
 
 
+def dump(dog, rest, path):
+    """Принятые позы для генератора клипов (scripts/bosses2/fist_rig.py): часть → место точки и поворот, оси Roblox, размер игры."""
+    ax = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))
+    out = {"tips": {**{"FLower" + t: [round(c, 4) for c in ax @ (FIST[t] - PIVOT["FLower" + t]) * D.SIZE] for t, _ in SIDES},
+                    **{"BLower" + t: [round(c, 4) for c in ax @ (SOLE[t] - PIVOT["BLower" + t]) * D.SIZE] for t, _ in SIDES}},
+           "lids": {}, "poses": {}}
+    for t, s in SIDES:  # веко относительно головы: открыто на долю k
+        out["lids"][t] = []
+        for i in range(11):
+            m = lid_open(s, i / 10)
+            p, q = ax @ (m @ PIVOT["Eyelid" + t] - PIVOT["Eyelid" + t]) * D.SIZE, (ax @ m.to_3x3() @ ax.transposed()).to_quaternion()
+            out["lids"][t].append([round(c, 5) for c in (*p, q.x, q.y, q.z, q.w)])
+    for name, make in POSES.items():
+        j = rest if name == "fists" else make(dog)
+        out["poses"][name] = {n: [round(c, 5) for c in (*(ax @ j[n].translation * D.SIZE), *[v for row in ax @ j[n].to_3x3() @ ax.transposed() for v in row])] for n in RIG if not n.startswith("Eyelid")}
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(out, f)
+    print("DOG2_DUMP", path)
+
+
 def build_world(out, wide=60.0):
     col = bpy.data.collections.new("poses")
     bpy.context.scene.collection.children.link(col)
@@ -542,7 +563,9 @@ def main():
         high(prev, 1.0)
     for name in names:
         what, *more = name.split(":")
-        if what == "check":
+        if what == "dump":
+            dump(dog, rest, os.path.join(ROOT, "assets", "models", D.NAME + ".poses.json"))
+        elif what == "check":
             check(dog, rest)
         elif what == "ride":
             ride(dog, rest)
