@@ -102,6 +102,85 @@ def _face_coords(nt, mid=None):
     return u, v, top
 
 
+def _flame_color(nt, code, patch):
+    """Подпалины языками: пояса поперёк тела с острыми зубцами вверх и вниз разной длины; на каждой грани — свой сдвиг."""
+    u, v, _ = _face_coords(nt)
+    width, step = patch["flame"]
+    seed = patch.get("seed", 0.0)
+    col = nt.nodes.new("ShaderNodeRGB").outputs[0]
+    col.default_value = (*lin(code), 1)
+
+    def noise(*xyz):
+        cv, wn = nt.nodes.new("ShaderNodeCombineXYZ"), nt.nodes.new("ShaderNodeTexWhiteNoise")
+        wn.noise_dimensions = "3D"
+        for slot, q in zip("XYZ", xyz):
+            if isinstance(q, (int, float)):
+                cv.inputs[slot].default_value = q
+            else:
+                nt.links.new(q, cv.inputs[slot])
+        nt.links.new(cv.outputs["Vector"], wn.inputs["Vector"])
+        return wn.outputs["Value"]
+
+    def mul(p, q):
+        return _math(nt, "MULTIPLY", p, q)
+
+    def add(p, q):
+        return _math(nt, "ADD", p, q)
+    for i, (tone, half, grow, shift) in enumerate(patch["tones"]):
+        uu = _math(nt, "DIVIDE", add(u, seed + 0.31 * i), width * (1 + 0.23 * i))
+        n = _math(nt, "FLOOR", uu)
+        tri = _math(nt, "SUBTRACT", 1.0, _math(nt, "ABSOLUTE", _math(nt, "SUBTRACT", mul(_math(nt, "FRACT", uu), 2.0), 1.0)))
+        vv = add(_math(nt, "DIVIDE", v, step), shift + seed)
+        row = _math(nt, "FLOOR", vv)
+        off = _math(nt, "SUBTRACT", _math(nt, "FRACT", vv), 0.5)
+        up = _math(nt, "GREATER_THAN", off, 0.0)
+        reach = add(half, mul(mul(tri, noise(n, row, add(up, seed + i))), grow))
+        inside = _math(nt, "LESS_THAN", _math(nt, "ABSOLUTE", off), reach)
+        m = nt.nodes.new("ShaderNodeMixRGB")
+        m.inputs["Color2"].default_value = (*lin(tone), 1)
+        nt.links.new(inside, m.inputs["Fac"])
+        nt.links.new(col, m.inputs["Color1"])
+        col = m.outputs["Color"]
+    return col
+
+
+def _patch_color(nt, code, patch):
+    """Краска с угловатыми пятнами (новые боссы): клетки Вороного с прямыми краями, без треугольников и рисунков.
+    patch: tones — список (hex, доля клеток) поверх основного цвета; scale — клеток на стад (x, y, z), меньше по z —
+    пятна вытянуты вниз, как подпалины; vary — разброс яркости клеток; seed — сдвиг узора.
+    patch["flame"] = (ширина зубца, шаг рядов в стадах) — вместо клеток острые языки рядами, как на листе пса: tones —
+    список (hex, полуширина пояса в долях шага, рост зубца, сдвиг ряда)."""
+    if patch.get("flame"):
+        return _flame_color(nt, code, patch)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    nt.links.new(geo.outputs["Position"], mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = patch.get("scale", (1.6, 1.6, 0.9))
+    mp.inputs["Location"].default_value = (patch.get("seed", 0.0),) * 3
+    mp.inputs["Rotation"].default_value = patch.get("turn", (0.5, 0.35, 0.6))
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.distance = patch.get("metric", "MANHATTAN")
+    vor.inputs["Scale"].default_value = 1.0
+    nt.links.new(mp.outputs["Vector"], vor.inputs["Vector"])
+    rnd = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(vor.outputs["Color"], rnd.inputs["Color"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    nt.links.new(rnd.outputs["Red"], ramp.inputs["Fac"])
+    el, at = ramp.color_ramp.elements, 0.0
+    el[0].position, el[0].color = 0.0, (*lin(patch["tones"][0][0]), 1)
+    el[1].position, el[1].color = 1.0, (*lin(code), 1)
+    for (_, share), nxt in zip(patch["tones"], [t[0] for t in patch["tones"][1:]] + [code]):
+        at += share
+        el.new(at).color = (*lin(nxt), 1)
+    k = _math(nt, "ADD", 1.0, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", rnd.outputs["Green"], 0.5), 2 * patch.get("vary", 0.06)))
+    out = nt.nodes.new("ShaderNodeVectorMath")
+    out.operation = "SCALE"
+    nt.links.new(ramp.outputs["Color"], out.inputs[0])
+    nt.links.new(k, out.inputs["Scale"])
+    return out.outputs["Vector"]
+
+
 def _ring_material(name, code, z0, ring=None):
     """Сплошной цвет + отдельные скруглённые квадраты-контуры D39 одной сеткой на весь объект (ряд по центру z0).
     ring — свои числа контура вместо RING (те же ключи); ring["core"] — доля ширины контура с полной глубиной
@@ -109,7 +188,8 @@ def _ring_material(name, code, z0, ring=None):
     ring["blocks"] = (клетка, контраст) — поверх цвета крупные блоки 3 близких оттенков (×1 ± контраст), сетка
     выровнена по сетке контуров (клетка = шаг / 2 — блоки ровно по четвертям квадрата); ring["no_ring"] — только
     блоки, без контуров (рога, шипы, щитки); ring["bump"] — сила рельефа контура (по умолчанию 0.8);
-    ring["mid"] — середина сетки по x у парных деталей или центр квадрата тройкой (x, y, z) (см. _face_coords)."""
+    ring["mid"] — середина сетки по x у парных деталей или центр квадрата тройкой (x, y, z) (см. _face_coords);
+    ring["patch"] — угловатые пятна вместо ровного цвета (см. _patch_color)."""
     ring = ring or RING
     mat = _flat_material(name, code)
     nt = mat.node_tree
@@ -141,6 +221,8 @@ def _ring_material(name, code, z0, ring=None):
         shade.blend_type = "MULTIPLY"
         shade.inputs["Fac"].default_value = 1.0
         shade.inputs["Color1"].default_value = (*lin(code), 1)
+        if ring.get("patch"):
+            nt.links.new(_patch_color(nt, code, ring["patch"]), shade.inputs["Color1"])
         if isinstance(factor, float):
             shade.inputs["Color2"].default_value = (factor, factor, factor, 1)
         else:
@@ -167,6 +249,8 @@ def _ring_material(name, code, z0, ring=None):
     shade.blend_type = "MULTIPLY"
     shade.inputs["Fac"].default_value = 1.0
     shade.inputs["Color1"].default_value = (*lin(code), 1)
+    if ring.get("patch"):
+        nt.links.new(_patch_color(nt, code, ring["patch"]), shade.inputs["Color1"])
     nt.links.new(_math(nt, "MULTIPLY", _math(nt, "SUBTRACT", 1.0, _math(nt, "MULTIPLY", g, ring["dark"])), factor),
                  shade.inputs["Color2"])
     nt.links.new(shade.outputs["Color"], bsdf.inputs["Base Color"])
