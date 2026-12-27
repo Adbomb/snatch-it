@@ -37,17 +37,15 @@ def exp(v):
 
 
 def log(m):
-    """Матрица → вектор поворота, градусы."""
-    c = min(max((np.trace(m) - 1) / 2, -1), 1)
-    a = math.acos(c)
-    if a < 1e-6:
-        return np.zeros(3)
+    """Матрица → вектор поворота, градусы. Угол — по atan2: arccos на неровной от округления матрице врёт до 0,4° у нуля."""
     v = np.array([m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1]])
-    s = np.linalg.norm(v)
-    if s < 1e-4:  # почти полный оборот
-        w, q = np.linalg.eigh((m + m.T) / 2)
-        return q[:, int(np.argmax(w))] * math.degrees(a)
-    return v / s * math.degrees(a)
+    s, c = np.linalg.norm(v), np.trace(m) - 1
+    if s < 1e-4:
+        if c > 0:  # почти нет поворота
+            return v / 2 * (180 / math.pi)
+        w, q = np.linalg.eigh((m + m.T) / 2)  # почти полный оборот
+        return q[:, int(np.argmax(w))] * 180.0
+    return v / s * math.degrees(math.atan2(s, c))
 
 
 def mixr(a, b, k):
@@ -257,7 +255,7 @@ def speeds(js, name, step, parent=None):
     out = [math.nan]
     for i in range(1, len(js)):
         a, b = (js[k][name][1] if parent is None else js[k][parent][1].T @ js[k][name][1] for k in (i - 1, i))
-        out.append(angle(a, b) / step[i])
+        out.append(float(np.linalg.norm(log(a.T @ b))) / step[i])
     return np.array(out)
 
 
