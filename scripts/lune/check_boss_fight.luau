@@ -529,6 +529,37 @@ do
 		Rules.OwnCut(nil, false, 500) == 500,
 		"гроза боя в подготовку не ушла после показа"
 	)
+	-- музыка по часам сервера (D141): скачок от 0.08 с — только в первую секунду, потом от 0.25 с; меньшее — скоростью
+	do
+		local near, far = Rules.Far(0.5), Rules.Far(1)
+		check(
+			near == 0.08 and Rules.Far(0) == 0.08 and far == 0.25 and Rules.Far(60) == 0.25,
+			"пороги скачка"
+		)
+		check(
+			(Rules.Hold(0.1, 0.03, near)) and (Rules.Hold(-0.1, 0.03, near)) and not (Rules.Hold(0.07, 0.03, near)),
+			"первая секунда: скачок от 0.08 с"
+		)
+		check(
+			not (Rules.Hold(0.24, 0.03, far)) and not (Rules.Hold(-0.24, 0.03, far)) and (Rules.Hold(0.26, 0.03, far)),
+			"потом: скачок от 0.25 с"
+		)
+		for _, start in { -0.24, 0.24 } do
+			local off, seconds = start, 0
+			while math.abs(off) > 0.03 and seconds < 60 do
+				local jump, speed = Rules.Hold(off, 0.03, far)
+				check(
+					not jump and math.abs(speed - 1) <= 0.02 + 1e-9,
+					"догоняет скачком или слышной скоростью"
+				)
+				off += (speed - 1) / 60
+				seconds += 1 / 60
+			end
+			check(math.abs(off) <= 0.03 and seconds < 15, ("%.2f с убраны за %.1f с"):format(start, seconds))
+		end
+		local _, speed = Rules.Hold(0.02, 0.03, far)
+		check(speed == 1, "вровень — обычная скорость")
+	end
 	check(GameConfig.Sounds.Storm.Volume > 0 and GameConfig.Sounds.Storm.Duck < 1, "громкость грозы")
 	check(
 		Storm.Rain.Far.Count[2] < Storm.Rain.Far.Count[1],

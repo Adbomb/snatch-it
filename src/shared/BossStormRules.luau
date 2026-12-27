@@ -83,6 +83,20 @@ function BossStormRules.Flash(t: number): (number, number, any)
 	return whole, clouds, last
 end
 
+-- Дальше какого расхождения (с) музыку грозы перескакивать; since — сколько секунд она уже звучит.
+function BossStormRules.Far(since: number): number
+	return if since < Cfg.Sync.Settle then Cfg.Sync.Near else Cfg.Sync.Far
+end
+
+-- Музыка ушла от часов на off с: true — перескочить (дальше far), иначе скорость — чуть быстрее или медленнее, на слух не
+-- заметно; ближе tight — обычная.
+function BossStormRules.Hold(off: number, tight: number, far: number): (boolean, number)
+	if math.abs(off) > far then
+		return true, 1
+	end
+	return false, if math.abs(off) > tight then 1 - math.clamp(off * 0.8, -0.02, 0.02) else 1
+end
+
 -- Громкость грозы у бросившего в секунду его боя t: до удара в крышу — 0, потом громкость боя loud, потом общая common.
 function BossStormRules.OwnVolume(t: number, loud: number, common: number): number
 	local d = t - Cfg.Roof

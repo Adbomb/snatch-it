@@ -34,7 +34,8 @@ local KEEP = 5 -- с: прежнее небо держится хотя бы с�
 local SAME = 3 -- с: гроза сервера с таким расхождением начала — своя же
 local player = Players.LocalPlayer
 
-type Voice = { sound: Sound, gain: number, out: number?, started: boolean }
+-- since — с какого os.clock звучит (nil — ещё не начала).
+type Voice = { sound: Sound, gain: number, out: number?, since: number? }
 -- Часы грозы: at — начало (часы сервера), cut — с какого мига уходит.
 type Storm = { at: number, cut: number? }
 -- Свой бой: time — секунда боя (nil — уже кончился), track — его дорожка.
@@ -89,20 +90,17 @@ local function hush(time: number)
 end
 
 local function speak()
-	voice = { sound = spare or soundOf(), gain = 0, out = nil, started = false }
+	voice = { sound = spare or soundOf(), gain = 0, out = nil, since = nil }
 	spare = nil
 end
 
-local FAR = 0.08 -- с: дальше — перескочить (от часов сервера — не больше 0.1 с)
--- Держать звук на секунде want: далеко — перескочить, рядом — чуть быстрее или медленнее (на слух не заметно).
-local function hold(s: Sound, want: number, tight: number)
-	local off = s.TimePosition - want
-	if math.abs(off) > FAR then
+-- Держать звук на секунде want: дальше far — перескочить, рядом — скоростью.
+local function hold(s: Sound, want: number, tight: number, far: number)
+	local jump, speed = Rules.Hold(s.TimePosition - want, tight, far)
+	if jump then
 		s.TimePosition = want
-		s.PlaybackSpeed = 1
-	else
-		s.PlaybackSpeed = if math.abs(off) > tight then 1 - math.clamp(off * 0.8, -0.02, 0.02) else 1
 	end
+	s.PlaybackSpeed = speed
 end
 
 -- Какая гроза идёт сейчас: своя (бросившего) или сервера.
@@ -160,20 +158,20 @@ local function stepVoices(dt: number, now: number, t: number, storm: Storm)
 	if v and v.sound.IsLoaded and t < Cfg.Length then
 		local s = v.sound
 		local track = if inFight and own then own.api.track() else nil
-		if not v.started then
+		if not v.since then
 			if not inFight or (track and track.IsPlaying) then
-				v.started = true
+				v.since = os.clock()
 				s.TimePosition = if track then track.TimePosition else t
 				s:Play()
 				MusicController.Cover(true, Cfg.Change)
 			end
 		elseif s.IsPlaying then
 			if track and track.IsPlaying and t < Cfg.Roof - 0.05 then
-				hold(s, track.TimePosition, 0.004)
+				hold(s, track.TimePosition, 0.004, Cfg.Sync.Near) -- вровень с дорожкой боя, пока не слышна
 			elseif own and math.abs(storm.at - own.at) < SAME then
 				s.PlaybackSpeed = 1 -- своя уже слышна: дальше идёт сама; чужая — по часам сервера
 			else
-				hold(s, t, 0.03)
+				hold(s, t, 0.03, Rules.Far(os.clock() - (v.since :: number)))
 			end
 		end
 		local volume
