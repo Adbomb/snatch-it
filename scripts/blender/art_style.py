@@ -144,6 +144,75 @@ def _flame_color(nt, code, patch):
     return col
 
 
+def _stripe_color(nt, code, patch):
+    """Тигровые полосы (новый пёс, D142): длинные рваные полосы поперёк тела, край — прямые острые зубцы разной длины,
+    вниз длиннее, чем вверх. Всё считается по месту в пространстве, а не по граням: полоса идёт через рёбра и не дробится
+    в «камуфляж». patch["stripe"]: step — шаг полос в стадах; dir — направление поперёк полос; along — вдоль полосы;
+    tones — список (hex, полуширина в долях шага, зубцы вниз, зубцы вверх); tooth — полуширина зубца в стадах;
+    wave — изгиб полосы в долях шага, tear — насколько полоса сужается и рвётся (доля полуширины)."""
+    st, seed = patch["stripe"], patch.get("seed", 0.0)
+    pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+
+    def add(p, q):
+        return _math(nt, "ADD", p, q)
+
+    def mul(p, q):
+        return _math(nt, "MULTIPLY", p, q)
+
+    def dot(way):
+        d = nt.nodes.new("ShaderNodeVectorMath")
+        d.operation = "DOT_PRODUCT"
+        nt.links.new(pos, d.inputs[0])
+        d.inputs[1].default_value = way
+        return d.outputs["Value"]
+
+    def soft(scale, shift):  # плавный шум −0.5…0.5
+        n, m = nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeMapping")
+        nt.links.new(pos, m.inputs["Vector"])
+        m.inputs["Scale"].default_value = (scale,) * 3
+        m.inputs["Location"].default_value = (seed * 7.1 + shift, seed * 3.7 + shift * 2.3, seed * 5.3)
+        n.inputs["Scale"].default_value, n.inputs["Detail"].default_value = 1.0, 0.0
+        nt.links.new(m.outputs["Vector"], n.inputs["Vector"])
+        return _math(nt, "SUBTRACT", n.outputs["Fac"], 0.5)
+
+    def rnd(n, row, k):
+        cv, wn = nt.nodes.new("ShaderNodeCombineXYZ"), nt.nodes.new("ShaderNodeTexWhiteNoise")
+        wn.noise_dimensions = "3D"
+        nt.links.new(n, cv.inputs["X"])
+        nt.links.new(row, cv.inputs["Y"])
+        cv.inputs["Z"].default_value = k + seed
+        nt.links.new(cv.outputs["Vector"], wn.inputs["Vector"])
+        return wn.outputs["Value"]
+
+    def zig(q, row, k):  # ломаная: чётные точки — впадины, нечётные — острия разной длины, 0…1
+        q = add(q, 0.37 * k)
+        n = _math(nt, "FLOOR", q)
+        f = _math(nt, "SUBTRACT", q, n)
+
+        def peak(m):
+            tip = _math(nt, "ABSOLUTE", _math(nt, "MODULO", m, 2.0))
+            return add(mul(rnd(m, row, k), add(0.12, mul(tip, 0.6))), mul(tip, 0.28))
+        a, b = peak(n), peak(add(n, 1.0))
+        return add(a, mul(_math(nt, "SUBTRACT", b, a), f))
+    w = add(_math(nt, "DIVIDE", dot(st.get("dir", (0, 0, 1))), st["step"]), seed + st.get("shift", 0.0))
+    w = add(w, mul(soft(0.28, 3.0), st.get("wave", 0.5)))
+    row = _math(nt, "FLOOR", w)
+    off = _math(nt, "SUBTRACT", _math(nt, "FRACT", w), 0.5)
+    q = add(_math(nt, "DIVIDE", dot(st.get("along", (0.8, 0.6, 0.0))), st["tooth"]), mul(soft(0.6, 11.0), 2.2))
+    thin = add(1.0, mul(soft(0.45, 7.0), 2 * st.get("tear", 0.5)))
+    col = nt.nodes.new("ShaderNodeRGB").outputs[0]
+    col.default_value = (*lin(code), 1)
+    for i, (tone, half, down, up) in enumerate(st["tones"]):
+        low = _math(nt, "GREATER_THAN", off, mul(mul(add(half, mul(zig(q, row, 1.0 + i), down)), thin), -1.0))
+        high = _math(nt, "LESS_THAN", off, mul(add(half, mul(zig(mul(q, 1.3), row, 5.0 + i), up)), thin))
+        m = nt.nodes.new("ShaderNodeMixRGB")
+        m.inputs["Color2"].default_value = (*lin(tone), 1)
+        nt.links.new(mul(low, high), m.inputs["Fac"])
+        nt.links.new(col, m.inputs["Color1"])
+        col = m.outputs["Color"]
+    return col
+
+
 def _steel_color(nt, code, patch):
     """Старая сталь (новые боссы): крупные мазки трёх тонов, темнее снизу, царапины, вмятины, ржавчина у заклёпок и стыков —
     всё в текстуре, треугольников не тратит. patch["steel"]: dark, light — тона мазков; rust, rust_dark — ржавчина; amount —
@@ -246,7 +315,10 @@ def _patch_color(nt, code, patch):
     patch: tones — список (hex, доля клеток) поверх основного цвета; scale — клеток на стад (x, y, z), меньше по z —
     пятна вытянуты вниз, как подпалины; vary — разброс яркости клеток; seed — сдвиг узора.
     patch["flame"] = (ширина зубца, шаг рядов в стадах) — вместо клеток острые языки рядами, как на листе пса: tones —
-    список (hex, полуширина пояса в долях шага, рост зубца, сдвиг ряда)."""
+    список (hex, полуширина пояса в долях шага, рост зубца, сдвиг ряда).
+    patch["stripe"] — тигровые полосы через всё тело (см. _stripe_color)."""
+    if patch.get("stripe"):
+        return _stripe_color(nt, code, patch)
     if patch.get("flame"):
         return _flame_color(nt, code, patch)
     geo = nt.nodes.new("ShaderNodeNewGeometry")

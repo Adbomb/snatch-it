@@ -71,6 +71,15 @@ def chain(j, name, r):
     j[name] = at(j[parent] @ (PIVOT[name] - PIVOT[parent]), j[parent].to_3x3().to_4x4() @ r)
 
 
+def hang(j, name, s, lay=0.0):
+    """Цепь висит отвесно, но не дальше груди: назад, в живот, её не пускает корпус. lay — градусы от отвеса вперёд и
+    наружу (во сне цепь лежит на крыше)."""
+    body = j["Torso"].to_3x3()
+    down = body.inverted() @ (Matrix.Rotation(math.radians(s * 55), 3, "Z") @ Matrix.Rotation(math.radians(-lay), 3, "X") @ Vector((0, 0, -1)))
+    down.y = min(down.y, 0.0)
+    chain(j, name, align(Vector((0, 0, -1)), down.normalized()))
+
+
 def pose(torso, move=(0, 0, 0), head=rot(), jaw=0.0, tail=rot(), ears=(0, 0), lids=1.0, legs=None, arms=None):
     """Собрать позу. torso — поворот корпуса; move — сдвиг (студы); legs — (бедро, голень) — повороты в мире на сторону;
     arms — на сторону: (цель кулака, куда локоть) или пара поворотов (плечо, локоть). Возвращает {часть: место точки}."""
@@ -94,6 +103,7 @@ def pose(torso, move=(0, 0, 0), head=rot(), jaw=0.0, tail=rot(), ears=(0, 0), li
             twist = one[2] if len(one) > 2 else rot()
             bend(j, world @ twist @ world, "FUpper" + t, "FLower" + t, Vector((s * x, y, z)), Vector((s * px, py, pz)), FIST[t])
         chain(j, "Eyelid" + t, rot())
+        hang(j, "Chain" + t, s)
     j["lids"] = lids
     return j
 
@@ -131,11 +141,8 @@ class Dog:
                 me.vertices[i].co = m @ D.REST[i]
         me.update()
 
-    def low(self, *parts, keys=None):
+    def low(self, *parts):
         me = self.obj.data
-        if keys:  # только эти краски: корпус без цепей
-            mats = [list(self.art.colors).index(k) for k in keys]
-            return min(me.vertices[i].co.z for f, g in zip(me.polygons, self.art.face_groups) if g in parts and f.material_index in mats for i in f.vertices)
         return min(me.vertices[i].co.z for p in parts for i in self.of[p])
 
 
@@ -166,12 +173,12 @@ def grounded(dog, make, feet=("BLowerL", "BLowerR")):
     return j
 
 
-def on_fists(dog, make, reach, elbow, only="LR"):
+def on_fists(dog, make, reach, elbow, twist=rot()):
     """Опустить кулаки на землю: make(z, руки) строит позу; reach — куда ставить кулак (наружу, назад), elbow — куда локоть."""
     z = -1e9
     lift = 0.0
     for i in range(6):
-        j = make(0.0 if i == 0 else z, ((*reach, lift), elbow))
+        j = make(0.0 if i == 0 else z, ((*reach, lift), elbow, twist))
         dog.put(places(j))
         if i == 0:
             z = -dog.low("BLowerL", "BLowerR")
@@ -199,17 +206,34 @@ def slam(dog):
                                         arms=(rot(-62, -26, 0), rot(-82, 26, 0))))
 
 
-def sleep(dog):
-    """Сон на крыше: лежит на брюхе, ноги поджаты, морда между кулаков, веки закрыты. Цепи уходят в крышу — они часть корпуса."""
+NAP = {"torso": 27.0, "thigh": (-11.0, 22.0), "shin": (0.0, 4.0, 24.0), "reach": (3.1, -6.6), "elbow": (1.0, 0.6, -0.45), "tail": -36.0}
+
+
+def sleep(dog, nap=NAP):
+    """Сон на крыше: лежит на брюхе, ноги поджаты, морда между кулаков, веки закрыты, цепи лежат на крыше."""
     thigh = [-60.0]
     for _ in range(10):  # брюхо — на землю: чем сильнее согнуты бёдра, тем ниже корпус
         def make(z, arms):
-            return pose(rot(27), (0, 0.3, z), head=rot(-12), jaw=-25, tail=rot(-42, 0, 26), ears=(12, 0), lids=0.0,
-                        legs=(rot(thigh[0], 0, 22), rot(0, 0, 22)), arms=arms)
+            return pose(rot(nap["torso"]), (0, 0.3, z), head=rot(15 - nap["torso"]), jaw=-25, tail=rot(nap["tail"], 0, 26), ears=(12, 0), lids=0.0,
+                        legs=(rot(thigh[0], *nap["thigh"]), rot(*nap["shin"])), arms=arms)
         j = grounded(dog, lambda z: make(z, (rot(), rot())))
         dog.put(places(j))
-        thigh[0] = max(thigh[0] - dog.low("Torso", keys=("fur",)) * 12, -115)
-    return on_fists(dog, make, (3.1, -6.6), (1.0, 0.6, 0.1))
+        thigh[0] = max(thigh[0] - dog.low("Torso") * 12, -115)
+    j = on_fists(dog, make, nap["reach"], nap["elbow"])
+    for t, s in SIDES:
+        lay_down(dog, j, t, s)
+    return j
+
+
+def lay_down(dog, j, t, s):
+    """Цепь длиннее, чем до крыши: лечь на неё, а не уйти сквозь."""
+    lay = 0.0
+    while lay < 90:
+        hang(j, "Chain" + t, s, lay)
+        dog.put(places(j))
+        if dog.low("Chain" + t) > -0.02:
+            break
+        lay += 3.0
 
 
 POSES = {"fists": fists, "roar": roar, "slam": slam, "sleep": sleep}
@@ -416,7 +440,7 @@ def depth(dog, solids, mats, part, keys, body, body_keys):
 
 
 STEELS = ("steel", "steelL", "steelD", "plate", "plateD", "band", "rivet", "iron", "ironL")
-FURS = ("fur", "furB", "furD", "furL", "furT", "furG")
+FURS = ("fur", "furB", "furD", "furL", "furH", "furT", "furG")
 
 
 def check(dog, rest):
@@ -430,7 +454,7 @@ def check(dog, rest):
                 row.append(max(min(d - (inv[:3, :3] @ q + inv[:3, 3]) @ v for v, d in planes) for _, g, inv, planes in solids if g == part))
             print("DOG2_JOINT", n, "в детали", round(row[0], 2), "в родителе", round(row[1], 2), "" if min(row) > 0 else "ЩЕЛЬ?")
     every = {"built": pose(rot(), legs=(rot(), rot()), arms=(rot(), rot())), **{k: f(dog) if k != "fists" else rest for k, f in POSES.items()}}
-    rows = [("FUpperL", "Torso"), ("FUpperL", "Head"), ("FLowerL", "Torso"), ("FLowerL", "Head"), ("FLowerL", "FUpperL"), ("BUpperL", "Torso"), ("BUpperL", "BLowerL"), ("Torso", "Head"), ("Torso", "FUpperL"), ("Tail", "Torso")]
+    rows = [("ChainL", "Torso"), ("FUpperL", "Torso"), ("FUpperL", "Head"), ("FLowerL", "Torso"), ("FLowerL", "Head"), ("FLowerL", "FUpperL"), ("BUpperL", "Torso"), ("BUpperL", "BLowerL"), ("Torso", "Head"), ("Torso", "FUpperL"), ("Tail", "Torso")]
     for part, body in rows:
         text = []
         for name, j in every.items():
