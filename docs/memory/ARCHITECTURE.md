@@ -257,7 +257,8 @@
   (`buildSafeLine` — только при `Throw.OldLoop`). Ночной барьер — шириной с трассу. Темы зон трассы — `World/TrackThemes` (стены, трава, пол, декор у стен по виду зоны). Карта — около 4 900 частей.
 - **Строка цели (D123):** `Controllers/GoalController` + `UI/GoalLine` (слой `GoalHud`), что показать — `Shared/GoalRules.Pick`. Видна после
   обучения, если свободно место его панели (`TutorialController.Free` / `Changed`) и игрок не в пушке и не в полёте. Соседи сверху сдвигаются
-  вместе — `HudLayout.Under`. Табличка гантели: «Museum bonus +N %» — атрибут игрока `MuseumBonus` (`GymService`).
+  вместе — `HudLayout.Under`. **Отсчёт вору (D141):** `RaidHintController` + `UI/HurryLine` (слой `Hurry`), секунды — `GameTime.DeliveryLeft`; на это время
+  панель и строка цели уступают место (`TutorialController.Yield`). Табличка гантели: «Museum bonus +N %» — атрибут игрока `MuseumBonus` (`GymService`).
 - **Модели боссов для сцены поимки** (`BossPreviews`) собирает `ThrowService.Init` при старте сервера: сборка ждёт меши, между записью
   профиля и реестром ждать нельзя.
 - Объявления (D101 шаг 4): `Services/AnnounceService` — Легендарный и босс (`Rarities.BossAnnounce`: тема,
