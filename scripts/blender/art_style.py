@@ -1125,7 +1125,7 @@ def _downsample(arr, ss, unit=False):
     return arr.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
 
 
-def bake(obj, art, texdir, prefix, ss=1, pack_margin=0.004, margin_type=None, align=False, project_angle=50):
+def bake(obj, art, texdir, prefix, ss=1, pack_margin=0.004, margin_type=None, align=False, project_angle=50, device="CPU"):
     """Развёртка, запекание цвета (эмиссия), окклюзии и нормалей, итоговые карты и материал для превью и FBX.
     Пишет <prefix>_color.png и <prefix>_normal.png; возвращает статистику развёртки.
     ss > 1 — цвет и нормали запекаются в карту в ss раз крупнее и сжимаются до TEX усреднением (Cycles берёт одну точку
@@ -1133,7 +1133,8 @@ def bake(obj, art, texdir, prefix, ss=1, pack_margin=0.004, margin_type=None, al
     pack_margin — зазор между островами (доля карты); margin_type — как заполнять зазор ("ADJACENT_FACES": цветом
     соседней по модели грани, а не соседнего острова карты); align — острова по сетке текселей (_align_islands), при
     упаковке поворот только на 90°; project_angle — предел угла Smart UV Project (при 50° часть крупных граней
-    проецируется вдоль нормали фасок, под 45°, и сжимается по одной оси на ~30 %). По умолчанию — как раньше."""
+    проецируется вдоль нормали фасок, под 45°, и сжимается по одной оси на ~30 %); device — "GPU", если карта уже выбрана в
+    настройках Cycles. По умолчанию — как раньше."""
     scene = bpy.context.scene
     others = [o for o in scene.objects if o is not obj and o.type == "MESH"]
     for o in others:
@@ -1153,7 +1154,7 @@ def bake(obj, art, texdir, prefix, ss=1, pack_margin=0.004, margin_type=None, al
         bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=pack_margin, shape_method="CONCAVE")
     bpy.ops.object.mode_set(mode="OBJECT")
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    scene.cycles.device = device
     if margin_type:
         scene.render.bake.margin_type = margin_type
     scene.world = scene.world or bpy.data.worlds.new("Bake")

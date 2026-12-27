@@ -157,7 +157,7 @@ def freeze(me, mats):
         for link in list(nt.links):
             a, sock = link.from_node, link.from_socket.name
             name = {("TEX_COORD", "Object"): "rest", ("NEW_GEOMETRY", "Position"): "rest", ("NEW_GEOMETRY", "True Normal"): "rest_n"}.get((a.type, sock))
-            if not name or (link.to_node.type == "VECT_MATH" and link.to_node.operation == "DOT_PRODUCT"):
+            if not name or (name == "rest_n" and link.to_node.type == "VECT_MATH" and link.to_node.operation == "DOT_PRODUCT"):  # свет сверху — от нынешней нормали
                 continue
             q = nt.nodes.new("ShaderNodeAttribute")
             q.attribute_name = name

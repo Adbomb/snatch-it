@@ -67,17 +67,36 @@ EMIT = {"org": 0.14, "eye": 0.35, "core": 0.45, "glow": 0.75, "tongue": 0.12}
 ROUGH = 0.7
 
 
+# Игра темнее рендера листа, а в грозу свет сине-зелёный: тёмный мех сливался с фоном (примерка в Studio 2026-12-27). При
+# запекании (LIFT включает boss2_export.py) краски светлее и теплее: группа → (во сколько раз светлее, R, G, B); свет сцены прежний.
+LIFT = {"on": False}
+GAME = {"fur": (2.3, 1.22, 0.98, 0.78), "steel": (1.45, 1.0, 1.0, 1.0), "plain": (1.5, 1.08, 1.0, 0.9)}
+BRIGHT = ("tooth", "toothL", "org", "eye", "core", "glow", "tongue", "red", "sock", "nostril")  # как на листе
+
+
+def lift(code, kind):
+    if not LIFT["on"]:
+        return code
+    k, *tint = GAME[kind]
+    c = [S.lin(code)[i] * tint[i] for i in range(3)]
+    k = k / (1 + (k - 1) * math.sqrt(max(c)))  # светлое поднимается меньше: блики не выгорают
+    c = [min(1.0, q * k) for q in c]
+    return "".join(f"{round(255 * (q * 12.92 if q <= 0.0031308 else 1.055 * q ** (1 / 2.4) - 0.055)):02X}" for q in c)
+
+
 def colors(a):
     for i, (key, (code, mid, dark, step, tooth, k)) in enumerate(FUR.items()):
+        code, mid, dark = (lift(c, "fur") for c in (code, mid, dark))
         no = {} if key in ("fur", "furB", "furD") else {"no_ring": True}  # контур D39 — только на крупном
         tones = ((mid, 0.17 * k, 0.8 * k, 0.4 * k), (dark, 0.1 * k, 0.72 * k, 0.34 * k))
         fur = {"stripe": {"step": step, "tooth": tooth, "dir": (0, 0.3, 1), "tones": tones}} if k else {"tones": ((mid, 0.3),), "scale": (0.75, 0.75, 0.5), "vary": 0.05}
         a.paint(key, code, rings={**RING, "patch": {**fur, "seed": 0.37 * i}, **no})
     for i, (key, (code, dark, light, rust)) in enumerate(STEEL.items()):
+        code, dark, light = (lift(c, "steel") for c in (code, dark, light))
         worn = {"dark": dark, "light": light, "scratch": "B4AFA6", "rust": "693F28", "rust_dark": "35231B", "amount": rust, "under": 0.7 if key == "band" else 0.42}
         a.paint(key, code, rings={**RING, "patch": {"steel": worn, "seed": 2 + 0.41 * i}, "no_ring": True})
     for key, code in PLAIN.items():
-        a.paint(key, code)
+        a.paint(key, code if key in BRIGHT else lift(code, "plain"))
     warm, cold = {"shadow": (0.26, 0.17, 0.13)}, {"shadow": (0.15, 0.14, 0.15), "light": 2.4, "rim": 0.9, "edge": 0.045, "reach": 0.55}
     own = {k: warm for k in (*FUR, "leather", "collar", "leatherD", "neck")}
     own.update({k: cold for k in (*STEEL, "iron", "ironL", "ironD")})
@@ -543,6 +562,14 @@ def move_parts(obj, a, places):
 
 
 REST, MODEL = {}, []
+# для boss2_export.py: имя файлов, карты, во сколько раз игра крупнее листа (рост в кадре боя — как у старого пса)
+NAME, SIZE = "Boss1Dog2", 1.15
+MAPS = {"Head": ("Head", "Jaw", "EyelidL", "EyelidR", "EarL", "EarR"),
+        "Body": ("Torso", "Tail", "ChainL", "ChainR"),
+        "Limbs": ("FUpperL", "FLowerL", "BUpperL", "BLowerL", "FUpperR", "FLowerR", "BUpperR", "BLowerR")}
+FLAT_UV = 0.55  # одноцветным деталям — меньше карты
+UV_BOOST = {}
+GLOW_LEVEL = {"org": 0.7, "eye": 1.0, "core": 1.0, "glow": 1.0, "tongue": 0.12}  # сила свечения в маске
 META = {"id": "Boss1_Dog2", "en": "Junkyard Dog", "ru": "Сторожевой пёс"}
 
 
