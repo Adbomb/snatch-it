@@ -135,7 +135,23 @@ local NEW: Body = {
 	Speed = V(0, -0.2, 2.8),
 	Flames = OLD.Flames,
 	Flat = 0.7,
-	Comic = Fx.Comic,
+	Comic = { -- scripts/bosses2/comic_maps.py
+		{
+			Head = "rbxassetid://119973965145324",
+			Body = "rbxassetid://107869674300506",
+			Limbs = "rbxassetid://76682178428533",
+		},
+		{
+			Head = "rbxassetid://134612816782040",
+			Body = "rbxassetid://126727109051520",
+			Limbs = "rbxassetid://112975187081297",
+		},
+		{
+			Head = "rbxassetid://93676977643076",
+			Body = "rbxassetid://100618240106034",
+			Limbs = "rbxassetid://106255824116128",
+		},
+	},
 	Slam = Vector2.zero,
 	Hook = Vector2.zero,
 	Land = Vector2.zero,

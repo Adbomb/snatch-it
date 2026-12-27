@@ -2,12 +2,15 @@
 -- Проверка боя с Junkyard Dog (D139) без Roblox Studio: выключен до приёмки и только у пса; длина в Config/Throw — та же, что
 -- у клипа; метки по порядку; модули данных меньше предела Roblox; поза не сглажена через склейку и не прыгает; камера в
 -- пределах трассы; дорожки живы до конца; вспышки по бюджету World/CaptureGrade; разбор быстрый; картинки — не локальные.
--- Запуск из корня репозитория: lune run scripts/lune/check_boss_fight.luau.
+-- Запуск из корня репозитория: lune run scripts/lune/check_boss_fight.luau [New — новый пёс, D142].
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
 local Env = require("./env")
+if process.args[1] == "New" then -- те же проверки с новым телом (D142)
+	Env.UseNewBoss(1)
+end
 
 local Throw = Env.Require("ReplicatedStorage.Shared.Config.Throw")
 local Data = Env.Require("ReplicatedStorage.Shared.Config.BossFight")

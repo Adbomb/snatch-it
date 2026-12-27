@@ -24,6 +24,7 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
 local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
+local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -4795,16 +4796,17 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у 16 частей пса загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса — и прежнего, и нового (D142) — загружены настоящие меши (импорт FBX)",
 	function()
-		local dog = BossModels[1]
-		local parts = 0
-		for _, name in Boss1DogRig.Order do
-			if dog.meshes[name] then
-				parts += 1
+		for id, rig in { [1] = Boss1DogRig, [101] = Boss1Dog2Rig } :: { [number]: any } do
+			local parts = 0
+			for _, name in rig.Order do
+				if BossModels[id].meshes[name] then
+					parts += 1
+				end
 			end
+			check(parts == #rig.Order, ("у пса %d мешей %d из %d"):format(id, parts, #rig.Order))
 		end
-		check(parts == #Boss1DogRig.Order, ("у пса мешей %d из %d"):format(parts, #Boss1DogRig.Order))
 	end
 )
 
@@ -11342,6 +11344,11 @@ test(
 			)
 			check(not CollectionService:HasTag(boss, "Boss"), "копия на крыше с тегом боя Boss")
 			local cf, size = boss:GetBoundingBox()
+			local room = BossService.RigOf(1).Room -- у нового пса (D142) место считается по всем позам крыши сразу
+			if room then
+				local k = boss:GetAttribute("RoofScale") :: number
+				cf, size = boss:GetPivot() * CFrame.new((room.Min + room.Max) / 2 * k), (room.Max - room.Min) * k
+			end
 			local lim = 1e-2
 			check(
 				math.abs(size.Y - (if X3 then 75 else 25)) < 0.05
@@ -11377,7 +11384,8 @@ test(
 				local source = BossService.Preview(zone)
 				if source then
 					local _, full = source:GetBoundingBox()
-					local height = full.Y * RoofBossRules.Scale(full)
+					local all = BossService.RigOf(zone).Room
+					local height = full.Y * RoofBossRules.Scale(if all then all.Max - all.Min else full)
 					check(
 						height >= TALL.Legendary + 0.5,
 						("босс биома %d на крыше %.1f — ниже %.1f"):format(

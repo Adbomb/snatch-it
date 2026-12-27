@@ -40,6 +40,18 @@ local Old = Env.Require(Config .. "Boss1DogRig")
 local rig = Env.Require(Config .. "Boss1Dog2Rig")
 local Body = Env.Require(Config .. "BossFightBody")
 check(Body.Rig == rig and Body.Tracks ~= nil, "в бою не новое тело")
+check(#Body.Comic == 3, "перекрасок комикса не три")
+local paints = {}
+for i, look in Body.Comic do
+	for _, name in rig.Order do
+		local id = look[rig.Parts[name].map]
+		check(type(id) == "string", ("комикс %d: нет карты для %s"):format(i, name))
+	end
+	for _, id in look do
+		check(paints[id] == nil, "карта комикса повторяется: " .. id)
+		paints[id] = true
+	end
+end
 
 print("· скелет, меши, карты")
 local model = BossModels[101]

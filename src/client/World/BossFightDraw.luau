@@ -6,12 +6,14 @@
 --   Emitter — частицы на своей точке, идут по часам мира (Speed).
 -- Точки — в осях сцены (от ступней игрока при старте), все Attachment — на одной невидимой детали. Картинка на Beam: верх — у
 -- Attachment0; без FaceCamera ширина идёт по оси Y точки (docs/memory/BUGS.md).
--- Зависит от Config/BossFightFx.
+-- Зависит от Config/BossFightFx, Config/BossFightBody (перекраски пса).
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Fx = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("BossFightFx"))
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local Body = require(Config:WaitForChild("BossFightBody"))
+local Fx = require(Config:WaitForChild("BossFightFx"))
 
 local BossFightDraw = {}
 BossFightDraw.__index = BossFightDraw
@@ -118,8 +120,8 @@ function BossFightDraw.Preload()
 			table.insert(list, id)
 		end
 	end
-	for _, comic in Fx.Comic :: { any } do
-		for _, id in comic :: any do
+	for _, comic in Body.Comic do
+		for _, id in comic do
 			if id ~= "" then
 				table.insert(list, id)
 			end
