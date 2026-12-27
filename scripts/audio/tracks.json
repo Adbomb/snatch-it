@@ -428,8 +428,8 @@
  },
  "ShowBossDog": {
   "file": "assets/audio/tracks/ShowBossDog.ogg",
-  "seconds": 43.753,
-  "peak_dbfs": -2.1,
+  "seconds": 53.777,
+  "peak_dbfs": -1.8,
   "hits": [
    {
     "t": 6.234,
@@ -468,10 +468,45 @@
     "sound": "BossLandR"
    },
    {
-    "t": 36.49,
+    "t": 36.277,
+    "sound": "YankR"
+   },
+   {
+    "t": 37.943,
+    "sound": "YankR"
+   },
+   {
+    "t": 39.61,
+    "sound": "SnapR"
+   },
+   {
+    "t": 41.277,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 42.943,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 44.61,
+    "sound": "BossLandR"
+   },
+   {
+    "t": 46.277,
     "sound": "BossTaDaR"
+   },
+   {
+    "t": 51.277,
+    "sound": "SnapR"
    }
   ],
+  "library": []
+ },
+ "BossStorm": {
+  "file": "assets/audio/tracks/BossStorm.ogg",
+  "seconds": 120.0,
+  "peak_dbfs": -1.7,
+  "hits": [],
   "library": []
  }
 }
