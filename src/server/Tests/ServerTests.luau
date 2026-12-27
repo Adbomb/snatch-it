@@ -22,6 +22,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Battle = require(ReplicatedStorage.Shared.Config.Battle)
+local BossLooks = require(ReplicatedStorage.Shared.Config.BossLooks)
 local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
 local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
 local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
@@ -11343,6 +11344,16 @@ test(
 				"у копии нет тега RoofBoss или зоны (клиент не оживит)"
 			)
 			check(not CollectionService:HasTag(boss, "Boss"), "копия на крыше с тегом боя Boss")
+			-- в профиле только номер зоны: у уже пойманного босса на крыше — та модель, что сейчас в игре (D142)
+			local id = BossLooks.Id(1)
+			for _, name in BossService.RigOf(1).Order do
+				local part = boss:FindFirstChild(name, true)
+				local mesh = BossModels[id].meshes[name]
+				check(
+					part ~= nil and part:IsA("MeshPart") and mesh ~= nil and part.MeshId == mesh,
+					("на крыше не модель %d: часть %s"):format(id, name)
+				)
+			end
 			local cf, size = boss:GetBoundingBox()
 			local room = BossService.RigOf(1).Room -- у нового пса (D142) место считается по всем позам крыши сразу
 			if room then
