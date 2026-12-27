@@ -38,7 +38,8 @@ AX = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))  # Blender → Roblox
 def model(name):
     """Модель целиком: лишние грани убраны, рисунок закреплён за местом в покое."""
     argv, sys.argv = sys.argv, ["blender"]
-    mod, poses = importlib.import_module(name), importlib.import_module(name + "_poses")
+    mod = importlib.import_module(name)
+    poses = importlib.import_module(getattr(mod, "POSES", name + "_poses"))
     sys.argv = argv
     bpy.ops.wm.read_factory_settings(use_empty=True)
     col = bpy.data.collections.new("Export")
