@@ -55,7 +55,7 @@ class Loop(Base):
                 side.append((b - a) - way * ((b - a) @ way))
             d["sides"][key] = np.array(side)
             d["tips"][key] = (None, None, rig.read({k: (p / SCALE, m) for k, (p, m) in js[0].items()}, up, low)[2])
-        self.d, self.frames, self.old = d, d["frames"], Beast("Boss1Dog2Flex", "Boss1Dog2")
+        self.d, self.frames, self.old = d, d["frames"], Beast("Boss1Dog2Fur", "Boss1Dog2")
 
 
 def lift(base, key, a, b):
@@ -276,7 +276,7 @@ def ring(rig, js, start, count):
 
 def turn(name):
     """Один клип 60 к/с (без сведения краёв): считается отдельным процессом."""
-    old, rig = Rig("Boss1Dog2"), Beast("Boss1Dog2Flex", "Boss1Dog2")
+    old, rig = Rig("Boss1Dog2"), Beast("Boss1Dog2Fur", "Boss1Dog2")
     clips, poses = C.make(old)
     by = {c.name: c for c in clips}
     hold = lambda pose, sec: Loop(old, [old.solve(C.shape(poses[pose]))] * int(round(sec * FPS)), [poses[pose]["lid"][0]] * int(round(sec * FPS)))
@@ -314,7 +314,7 @@ def at(js, x):
 
 def make(only=(), workers=6):
     """Клипы (все или only): [(клип, None, кадры для игры)…], общие позы, кадры 60 к/с (для проверок и показа), стыки."""
-    old, rig = Rig("Boss1Dog2"), Beast("Boss1Dog2Flex", "Boss1Dog2")
+    old, rig = Rig("Boss1Dog2"), Beast("Boss1Dog2Fur", "Boss1Dog2")
     clips = {c.name: c for c in C.make(old)[0]}
     for name, (title, long, _) in DEEDS.items():
         clips[name] = C.Clip(old, name, title, long, ends=("combat", "combat"))

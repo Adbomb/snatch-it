@@ -9,7 +9,7 @@ return {
 	Order = { "Torso", "Pelvis", "Neck", "Head", "Jaw", "Tail", "TailTip", "EyelidL", "EarL", "FUpperL", "FLowerL", "BUpperL", "BLowerL", "ChainL", "FHandL", "BFootL", "EyelidR", "EarR", "FUpperR", "FLowerR", "BUpperR", "BLowerR", "ChainR", "FHandR", "BFootR" },
 	Parts = {
 		Torso = { parent = nil, pivot = Vector3.new(0, 3.9026, -0.8114), center = Vector3.new(0, 3.7792, 0.0201), size = Vector3.new(6.6461, 7.087, 5.7976), map = "Body", color = "4A3B30" },
-		Pelvis = { parent = "Torso", pivot = Vector3.new(0, 4.9073, -1.6422), center = Vector3.new(0, 0, 0.0459), size = Vector3.new(4.0774, 3.9799, 4.6127), map = "Body", color = "4A3B30" },
+		Pelvis = { parent = "Torso", pivot = Vector3.new(0, 4.9073, -1.6422), center = Vector3.new(0, 0, 0.0087), size = Vector3.new(4.0774, 3.9799, 4.6871), map = "Body", color = "4A3B30" },
 		Neck = { parent = "Torso", pivot = Vector3.new(0, 8.2303, 1.2944), center = Vector3.new(0, 0.2077, 0.8871), size = Vector3.new(5.5287, 5.4926, 3.2104), map = "Body", color = "4A3B30" },
 		Head = { parent = "Neck", pivot = Vector3.new(0, 8.752, 2.5696), center = Vector3.new(0, 0.1777, 1.4606), size = Vector3.new(3.3617, 3.833, 3.1917), map = "Head", color = "4A3B30" },
 		Jaw = { parent = "Head", pivot = Vector3.new(0, 7.303, 3.5549), center = Vector3.new(0, -0.0193, 0.7206), size = Vector3.new(2.272, 1.4297, 1.8277), map = "Head", color = "4A3B30" },

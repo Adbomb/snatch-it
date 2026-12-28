@@ -23,7 +23,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 ARGV = sys.argv[sys.argv.index("--") + 1:]
 AX = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Roblox → Blender
 AX4 = AX.to_4x4()
-LOOKS = {"old": "Boss1Dog2", "new": "Boss1Dog2Flex"}
+LOOKS = {"old": "Boss1Dog2", "new": "Boss1Dog2Fur"}
 VIEW = os.environ.get("SHOW_VIEW")
 DARK = os.environ.get("SHOW_DARK")
 

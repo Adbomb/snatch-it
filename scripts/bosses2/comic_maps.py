@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-BOSS = "Boss1Dog2Flex"
+BOSS = "Boss1Dog2Fur"
 OUT = os.path.join(ROOT, "assets", "textures", "art", "boss1dog2_comic")
 SCALE = 2.0325  # рост пса в бою
 SHOTS = (  # рисунок, миг T, свет: Ловибум или точка удара, даль света, порог

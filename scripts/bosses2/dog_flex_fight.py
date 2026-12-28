@@ -62,7 +62,7 @@ class Base:
         with open(path, "rb") as f:
             self.d = pickle.load(f)[part]
         self.frames = self.d["frames"]
-        self.old = Beast("Boss1Dog2Flex", "Boss1Dog2")
+        self.old = Beast("Boss1Dog2Fur", "Boss1Dog2")
 
     def rows(self, a, b):
         """Для каждого кадра a…b−1 — (строка, следующая, доля)."""
@@ -707,7 +707,7 @@ def one(job):
     """Один план — отдельным процессом: планы друг от друга не зависят."""
     path, shot = job
     base = Base(path, shot.get("part", "fight"))
-    frames, js = play(base, Beast("Boss1Dog2Flex", "Boss1Dog2"), shot)
+    frames, js = play(base, Beast("Boss1Dog2Fur", "Boss1Dog2"), shot)
     return frames, js, base.d["spans"]
 
 
@@ -798,7 +798,7 @@ def shut(rig, j):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    rig = Beast("Boss1Dog2Flex", "Boss1Dog2")
+    rig = Beast("Boss1Dog2Fur", "Boss1Dog2")
     game = "--write" in sys.argv
     sys.argv = [a for a in sys.argv if a != "--write"]
     takes = make(sys.argv[1], sys.argv[3:])

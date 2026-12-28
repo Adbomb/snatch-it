@@ -1596,9 +1596,10 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 - **Путь модели:** `scripts/blender/bosses2/dog2_flex.py` → `boss2_export.py` (запекание) → `glow_fill.py <босс> 92` (подсветка тела в свечении, грузить `_fill`) → загрузка →
   `dog_flex_life.py`, `dog_flex_fight.py <основа.pkl> <all.json> --write` → `boss2_meshdump.py` → `comic_maps.py`. Кадры — `boss_motion_show.py` (три Blender сразу: 8 к/с, пять — вдесятеро
   медленнее) → `motion_film.py`.
-- **Новая шерсть пса (D142 п. 13, в игру не подключена) — `scripts/blender/bosses2/dog2_fur.py`**, имя `Boss1Dog2Fur`: модель, скелет и точки вращения — из `dog2_flex.py`, поэтому клипы и бой подойдут без
-  пересборки. `after(obj, a)` рисует ~8 500 прядей в одну картинку (атрибут углов `fur_uv`), `tufts(a)` ставит клоки; `boss2_export.py` сам зовёт `after`, если он есть у модуля, — до закрепления рисунка.
-  Подключить после загрузки: номера мешей и карт в `Config/BossModels` и `Looks/Boss101_*`, размеры частей в `Config/Boss1Dog2Rig`, `boss2_meshdump.py` → `comic_maps.py` (развёртка другая — комикс нарисовать заново).
+- **Шерсть пса (D142 п. 13, в игре с 2026-12-28) — `scripts/blender/bosses2/dog2_fur.py`**, имя `Boss1Dog2Fur` (его читают `dog_flex_*.py`, `fist_clips.py`, `comic_maps.py`, `boss_motion_show.py`): модель, скелет и
+  точки вращения — из `dog2_flex.py`, клипы не изменились. `after(obj, a)` рисует ~8 500 прядей в одну картинку (атрибут углов `fur_uv`), `tufts(a)` ставит клоки; `boss2_export.py` сам зовёт `after`, если он есть у модуля, — до закрепления рисунка.
+  Новая модель того же скелета: загрузка → номера в `Config/BossModels`, `Looks/Boss101_*`, `<имя>_meshids.json`, `<имя>_maps.json` → `dog_flex_life.py` (размеры частей в `Config/Boss1Dog2Rig`) → `boss2_meshdump.py` →
+  `comic_maps.py` (развёртка другая — комикс рисовать заново, номера — `Config/BossFightBody` и `boss1dog2_comic/ids.json`).
 - **Проверки:** `check_boss1_dog2`, `check_boss_fight` и `check_boss_fight New`; тесты мешей и крыши считают обоих псов.
 
 ## Конец боя и гроза на весь сервер (D140, `docs/BOSS_STORM_PLAN.md`)
