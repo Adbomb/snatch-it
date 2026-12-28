@@ -401,7 +401,8 @@ end
 
 -- Смешать виды неба: k = 0 — a, 1 — b (у боя и у грозы одинаковые поля).
 function ServerStorm.Blend(a: any, b: any, k: number): any
-	local out: any = {}
+	-- чего нет у вида a (солнце, отражения, оттенок боя) — с долей k: гаснет вместе с b
+	local out: any = { Own = {} }
 	for _, group in { "Lighting", "Atmosphere", "Clouds", "ColorCorrection", "BloomLook" } do
 		local made: any = {}
 		local from, to = a[group] or {}, b[group] or {}
@@ -415,6 +416,7 @@ function ServerStorm.Blend(a: any, b: any, k: number): any
 		for key, value in to do
 			if made[key] == nil then
 				made[key] = value
+				out.Own[key] = k
 			end
 		end
 		out[group] = made

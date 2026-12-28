@@ -452,6 +452,64 @@ end
 
 print("· гроза на весь сервер (D140)")
 do
+	-- бой одного цвета в любой зоне (D142 п. 12): вид боя задаёт всё, чем отличаются зоны
+	do
+		local Zones = Env.Require("ReplicatedStorage.Shared.Config.ZoneAtmosphere")
+		local Fx = Env.Require("ReplicatedStorage.Shared.Config.BossFightFx")
+		for _, name in { "Fight", "Flat" } do
+			local look = Fx[name]
+			local missing = {}
+			for _, profile in Zones.Profiles do
+				for key, value in profile do
+					if
+						(string.find(tostring(key), "^Color") or type(value) == "number" or typeof(value) == "Color3")
+						and key ~= "ColorCorrection"
+					then
+						if look.Lighting[key] == nil then
+							missing[key] = true
+						end
+					end
+				end
+				for _, group in { "Atmosphere", "ColorCorrection" } do
+					for key in profile[group] or {} do
+						if look[group][key] == nil and not (name == "Flat" and group == "Atmosphere") then
+							missing[group .. "." .. key] = true
+						end
+					end
+				end
+			end
+			check(
+				next(missing) == nil,
+				("вид боя %s не задаёт: %s"):format(
+					name,
+					table.concat(
+						(function()
+							local list = {}
+							for key in missing do
+								table.insert(list, key)
+							end
+							return list
+						end)(),
+						", "
+					)
+				)
+			)
+			check(
+				look.Lighting.ClockTime == 12.3 and look.Lighting.GeographicLatitude == 35.5,
+				"солнце боя — не зоны 1: " .. name
+			)
+		end
+		local faces = 0
+		for _, id in Zones.NightSky do
+			faces += if string.find(id, "^rbxassetid://%d+$") then 1 else 0
+		end
+		check(
+			faces == 6,
+			"у ночного неба боя картинок "
+				.. faces
+				.. " из 6: движок оставит небо прошлой зоны"
+		)
+	end
 	local Storm = Env.Require("ReplicatedStorage.Shared.Config.BossStorm")
 	local Rules = Env.Require("ReplicatedStorage.Shared.BossStormRules")
 	local GameConfig = Env.Require("ReplicatedStorage.Shared.Config.GameConfig")

@@ -923,6 +923,9 @@ ZoneAtmosphere.Aurora = {
 	},
 }
 
+-- Ночное небо боя с псом (D139): грани неба зоны 1, в какой бы зоне ни шёл бой, — синий свет в тени у всех один (D142 п. 12).
+ZoneAtmosphere.NightSky = ZoneAtmosphere.SkyIds[1] :: { [string]: string }
+
 -- Гроза сцены босса (D138): вид при силе 1, ложится поверх профиля любой зоны (ZoneAtmosphereController.Storm). Палитра
 -- сине-фиолетовая; ClockTime, широту и картинки неба не трогает. Clouds — тёмные, на всё небо.
 ZoneAtmosphere.Storm = {

@@ -89,7 +89,10 @@ Fx.Pool = {
 -- ── свет и небо (World/BossFightStorm) ─────────────────────────────────────────────────────────────────────────────
 local hex = Color3.fromHex
 
--- Вид зоны ночью: поля ZoneAtmosphere.Storm. Bloom — из клипа.
+-- Вид зоны ночью: поля ZoneAtmosphere.Storm. Bloom — из клипа. Свет задан целиком (D142 п. 12): всё, чем зоны
+-- отличаются, — и солнце, и отражения, и оттенок, — чтобы бой был одного цвета в любой зоне. Солнце — как в зоне 1: в ней вид
+-- и подбирался; небо — ZoneAtmosphere.NightSky.
+local SUN = { ClockTime = 12.3, GeographicLatitude = 35.5 }
 Fx.Fight = {
 	Lighting = {
 		Ambient = hex("515E68"),
@@ -97,17 +100,21 @@ Fx.Fight = {
 		Brightness = 1.1,
 		ExposureCompensation = -0.75,
 		EnvironmentDiffuseScale = 0.3,
+		EnvironmentSpecularScale = 0.4,
 		ColorShift_Top = hex("0F3A52"),
+		ClockTime = SUN.ClockTime,
+		GeographicLatitude = SUN.GeographicLatitude,
 	} :: { [string]: any },
 	Atmosphere = {
 		Color = hex("2F8390"),
 		Decay = hex("0F4452"),
 		Density = 0.36,
+		Offset = 0,
 		Haze = 1.8,
 		Glare = 0,
 	} :: { [string]: any },
 	Clouds = { Cover = 1, Density = 0.9, Color = hex("1D5A6E") } :: { [string]: any },
-	ColorCorrection = { Brightness = -0.01, Contrast = 0.12, Saturation = 0.14 } :: { [string]: any },
+	ColorCorrection = { Brightness = -0.01, Contrast = 0.12, Saturation = 0.14, TintColor = hex("FFFFFF") } :: { [string]: any },
 }
 -- Комикс: бойцы ровным светом, как нарисованы (поля те же).
 Fx.Flat = {
@@ -119,8 +126,10 @@ Fx.Flat = {
 		EnvironmentDiffuseScale = 0,
 		EnvironmentSpecularScale = 0,
 		ColorShift_Top = hex("000000"),
+		ClockTime = SUN.ClockTime,
+		GeographicLatitude = SUN.GeographicLatitude,
 	} :: { [string]: any },
-	Atmosphere = { Density = 0, Haze = 0, Glare = 0 } :: { [string]: any },
+	Atmosphere = { Density = 0, Offset = 0, Haze = 0, Glare = 0 } :: { [string]: any },
 	Clouds = { Cover = 1, Density = 0.9, Color = hex("1D5A6E") } :: { [string]: any },
 	ColorCorrection = { Brightness = 0, Contrast = 0, Saturation = 0, TintColor = hex("FFFFFF") } :: { [string]: any },
 	BloomLook = { Intensity = 0, Size = 24, Threshold = 4 } :: { [string]: any },

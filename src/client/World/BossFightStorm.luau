@@ -352,6 +352,7 @@ local function stepTiles(self: any, t: number)
 end
 
 local SKY_EARLY = End.Marks.start - 1.6
+local SUN_BACK = End.Marks.roof -- молния в крышу
 local FLAT_DAY: any = table.clone(Fx.Flat :: any)
 FLAT_DAY.Sky = "Day" -- небо места: с ним же стоит гроза сервера
 local function stepLook(self: any, t: number, world: any, flat: boolean, final: any)
@@ -379,6 +380,9 @@ local function stepLook(self: any, t: number, world: any, flat: boolean, final: 
 	look.Sky = if final then "Day" elseif storm > Fx.SkyNight then "Night" else nil
 	for _, group in { "Lighting", "Atmosphere", "Clouds", "ColorCorrection" } do
 		look[group] = table.clone((Fx.Fight :: any)[group])
+	end
+	if final and t >= SUN_BACK then -- дома солнце своё: меняется во вспышке молнии, а не ползёт на глазах
+		look.Lighting.ClockTime, look.Lighting.GeographicLatitude = nil, nil
 	end
 	look.Lighting.Brightness *= sun
 	look.Lighting.Ambient = times(look.Lighting.Ambient, hemi)

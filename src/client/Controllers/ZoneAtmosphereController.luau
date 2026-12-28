@@ -138,8 +138,9 @@ local function swapSky(name: string?)
 	if name == "Night" and not stormSky then
 		local sky = Instance.new("Sky")
 		sky.Name = "StormSky"
+		-- картинки — свои: при пустых движок оставляет небо прошлой зоны и светит им на весь бой (D142 п. 12)
 		for _, face in SKY_FACES do
-			(sky :: any)[face] = ""
+			(sky :: any)[face] = if ZoneAtmosphere.SkyboxEnabled then ZoneAtmosphere.NightSky[face] else ""
 		end
 		sky.StarCount = 0
 		sky.CelestialBodiesShown = false
@@ -160,18 +161,20 @@ local function mix(a: any, b: any, k: number): any
 	return if typeof(a) == "Color3" then a:Lerp(b, k) else a + (b - a) * k
 end
 
--- Свойства target: вид зоны (goals) → гроза (look) на долю storm.
+-- Свойства target: вид зоны (goals) → гроза (look) на долю storm. Своё у боя (stormLook.Own: ключ → доля от storm, их нет у
+-- грозы сервера — солнце, отражения, оттенок) гаснет вместе с боем, а не с грозой.
 local function stormPaint(target: Instance?, look: { [string]: any })
 	if not target then
 		return
 	end
 	local clean = goals[target] or {}
 	goals[target] = clean
+	local own = if stormLook then stormLook.Own else nil
 	for key, value in look do
 		if clean[key] == nil then
 			clean[key] = (target :: any)[key]
 		end
-		(target :: any)[key] = mix(clean[key], value, storm)
+		(target :: any)[key] = mix(clean[key], value, storm * (if own and own[key] then own[key] else 1))
 	end
 end
 
@@ -955,6 +958,26 @@ function ZoneAtmosphereController.HideScenes(on: boolean)
 	placeScenes()
 end
 
+-- Переходы света зоны, начатые до грозы: что теперь красит гроза — снять, остальное доиграть.
+local function settle()
+	for i = #tweens, 1, -1 do
+		local target = tweens[i].Instance
+		if target and stormy(target) then
+			tweens[i]:Cancel()
+			table.remove(tweens, i)
+			local rest = beyondStorm(target, goals[target] or {})
+			if next(rest) ~= nil then
+				play(target, rest) -- новый — в конец списка, цикл идёт к началу
+			end
+		end
+	end
+end
+
+-- Красит ли вид и солнце (бой D139 — да, гроза сервера — нет).
+local function sunny(look: any): boolean
+	return look ~= nil and look.Lighting ~= nil and look.Lighting.ClockTime ~= nil
+end
+
 function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?, look: any?)
 	k = math.clamp(k, 0, 1)
 	if k <= 0 then
@@ -975,20 +998,19 @@ function ZoneAtmosphereController.Storm(k: number, flash: number?, air: number?,
 			clouds.Enabled = cloudsOn == true
 		end
 	else
+		local more, less = sunny(look) and not sunny(stormLook), sunny(stormLook) and not sunny(look)
 		stormLook = look
+		if storm > 0 and more then
+			settle() -- бой начался под грозой сервера
+		elseif storm > 0 and less then
+			-- бой кончился, гроза идёт: солнце, отражения и оттенок снова зоны
+			stormClean(Lighting)
+			stormClean(atmosphere)
+			stormClean(correction)
+		end
 		if storm <= 0 then
 			-- начало: переходы к профилю зоны — сразу к концу (сцена босса идёт спустя секунды после смены зоны)
-			for i = #tweens, 1, -1 do
-				local target = tweens[i].Instance
-				if target and stormy(target) then
-					tweens[i]:Cancel()
-					table.remove(tweens, i)
-					local rest = beyondStorm(target, goals[target] or {})
-					if next(rest) ~= nil then
-						play(target, rest) -- новый — в конец списка, цикл идёт к началу
-					end
-				end
-			end
+			settle()
 			if not clouds then
 				local c = Instance.new("Clouds")
 				c.Cover = 0

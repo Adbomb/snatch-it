@@ -6,7 +6,7 @@
 --   Emitter — частицы на своей точке, идут по часам мира (Speed).
 -- Точки — в осях сцены (от ступней игрока при старте), все Attachment — на одной невидимой детали. Картинка на Beam: верх — у
 -- Attachment0; без FaceCamera ширина идёт по оси Y точки (docs/memory/BUGS.md).
--- Зависит от Config/BossFightFx, Config/BossFightBody (перекраски пса).
+-- Зависит от Config/BossFightFx, Config/BossFightBody (перекраски пса), Config/ZoneAtmosphere (ночное небо).
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
 local Body = require(Config:WaitForChild("BossFightBody"))
 local Fx = require(Config:WaitForChild("BossFightFx"))
+local ZoneAtmosphere = require(Config:WaitForChild("ZoneAtmosphere"))
 
 local BossFightDraw = {}
 BossFightDraw.__index = BossFightDraw
@@ -126,6 +127,9 @@ function BossFightDraw.Preload()
 				table.insert(list, id)
 			end
 		end
+	end
+	for _, id in ZoneAtmosphere.NightSky do
+		table.insert(list, id)
 	end
 	ContentProvider:PreloadAsync(list)
 end
