@@ -28,12 +28,9 @@ local function angle(a, b): number
 end
 
 print("· переключатель")
--- Настоящий модуль: строка [1] в таблице NEW. До приёмки — false.
+-- Настоящий модуль: строка [1] в таблице NEW. С 2026-12-28 — true (D142 п. 8).
 local source = fs.readFile("src/shared/Config/BossLooks.luau")
-check(
-	string.find(source, "%[1%] = false") ~= nil,
-	"новый пёс включён до приёмки владельца"
-)
+check(string.find(source, "%[1%] = true") ~= nil, "новый пёс выключен")
 Env.UseNewBoss(1)
 local BossModels = Env.Require(Config .. "BossModels")
 local Old = Env.Require(Config .. "Boss1DogRig")

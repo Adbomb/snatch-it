@@ -9,7 +9,7 @@
 local RunService = game:GetService("RunService")
 
 local NEW: { [number]: boolean } = {
-	[1] = false, -- новый Junkyard Dog: ждёт приёмки владельца
+	[1] = true, -- новый Junkyard Dog (D142 п. 11): проверки пройдены 2026-12-28; в опубликованной 1175 — ещё прежний
 }
 local FIRST = 100
 
