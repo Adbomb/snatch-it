@@ -1600,6 +1600,9 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   точки вращения — из `dog2_flex.py`, клипы не изменились. `after(obj, a)` рисует ~8 500 прядей в одну картинку (атрибут углов `fur_uv`), `tufts(a)` ставит клоки; `boss2_export.py` сам зовёт `after`, если он есть у модуля, — до закрепления рисунка.
   Новая модель того же скелета: загрузка → номера в `Config/BossModels`, `Looks/Boss101_*`, `<имя>_meshids.json`, `<имя>_maps.json` → `dog_flex_life.py` (размеры частей в `Config/Boss1Dog2Rig`) → `boss2_meshdump.py` →
   `comic_maps.py` (развёртка другая — комикс рисовать заново, номера — `Config/BossFightBody` и `boss1dog2_comic/ids.json`).
+- **Барахольщик (D142 п. 7, в игре нет) — `scripts/blender/bosses2/brute2.py`** (формы по точкам листа) **и `brute2_paint.py`** (краски узлами: таблицы `CLOTH`, `METAL`, `PLAIN`, поправки
+  `HAND`; новая краска — строка в таблице). Роспись держится на метках вершин `hand`, `flow`, `spot` (их ставит `after`): перед выгрузкой в Roblox эти атрибуты убрать, как `rest` и `fur_uv` у пса.
+  Кадры: `D107_VIEWS=face_front,bust_front,…`; одна поза, без скелета.
 - **Проверки:** `check_boss1_dog2`, `check_boss_fight` и `check_boss_fight New`; тесты мешей и крыши считают обоих псов.
 
 ## Конец боя и гроза на весь сервер (D140, `docs/BOSS_STORM_PLAN.md`)
