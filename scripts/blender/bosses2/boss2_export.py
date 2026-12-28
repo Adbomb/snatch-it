@@ -48,6 +48,8 @@ def model(name):
     a = mod.build()
     obj = a.build(col)
     mod.KIT.cull(obj, a)
+    if hasattr(mod, "after"):  # рисунок по готовому мешу (шерсть dog2_fur.py)
+        mod.after(obj, a)
     poses.freeze(obj.data, a.materials)
     return mod, a, obj, col
 
@@ -97,7 +99,7 @@ def bake(name, kind, ss):
         me.vertices[i].co.x -= dx
     layer = me.attributes.new("part", "INT", "FACE")
     layer.data.foreach_set("value", [order.index(g) for g in groups])
-    for k in ("rest", "rest_n"):
+    for k in ("rest", "rest_n", "fur_uv"):
         if k in me.attributes:
             me.attributes.remove(me.attributes[k])
     obj.name = me.name = prefix
