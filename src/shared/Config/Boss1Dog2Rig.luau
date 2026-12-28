@@ -148,7 +148,9 @@ return {
 	AttackClips = { bite = "slam", swipe = "swipe" },
 	AttackDefault = "slam",
 	HeadParts = { "Neck", "Head", "Jaw", "EyelidL", "EyelidR", "EarL", "EarR" },
-	Room = { Min = Vector3.new(-8.0593, -0.2311, -8.3168), Max = Vector3.new(8.2082, 12.9293, 7.7371) },
+	Room = { Min = Vector3.new(-8.0593, 0, -8.3168), Max = Vector3.new(8.2082, 12.9293, 7.8249) },
 	-- случайные дела в стойке: раз в Every ± Spread секунд, у всех игроков одни и те же (Shared/BossClips)
 	Idle = { Every = 8, Spread = 2, Clips = { "idle_sniff", "idle_yawn", "idle_itch", "idle_growl", "idle_shake" } },
+	-- дела босса, живущего на крыше музея (Shared/RoofBossLife): клип и сколько секунд; Room — и по ним, низ — подошвы
+	Roof = { { "idle_shake", 2.9 }, { "idle_yawn", 2.4 }, { "idle_itch", 2.35 }, { "idle_sniff", 2.4 } },
 }

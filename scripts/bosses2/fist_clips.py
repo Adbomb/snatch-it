@@ -346,6 +346,7 @@ TITLES = {
 ATTACK = {"bite": "slam", "swipe": "swipe"}  # вид выпада в игре → клип
 HEAD = ("Neck", "Head", "Jaw", "EyelidL", "EyelidR", "EarL", "EarR")
 ROOF = ("sleep_idle", "victory", "fall_asleep")  # что босс делает на крыше музея
+LIVE = ("wake", "combat_idle")  # и что ещё — у живого на крыше (roof в write), вместе с его делами
 
 
 def pose12(rig, j):
@@ -358,12 +359,16 @@ def box(rig, js):
     return np.min([q.min(0) for q in pts], 0), np.max([q.max(0) for q in pts], 0)
 
 
-def write(rig, made, still, here="scripts/bosses2/fist_clips.py", idle=None):
+def write(rig, made, still, here="scripts/bosses2/fist_clips.py", idle=None, roof=()):
+    """roof — дела босса, который живёт на крыше (D142 п. 12): место на крыше — по всем этим позам, низ — подошвы."""
     name, title, color = TITLES[rig.name]
     config = os.path.join(ROOT, "src", "shared", "Config")
     folder = os.path.join(config, name + "Clips")
     parts, order = rig.data["parts"], rig.order
-    lo, hi = box(rig, [j for c, _, js in made if c.name in ROOF for j in js])
+    live = (*ROOF, *(LIVE if roof else ()), *roof)
+    lo, hi = box(rig, [j for c, _, js in made if c.name in live for j in js])
+    if roof:
+        lo[1] = 0.0
     out = [
         f"-- Скелет {title} для Motor6D: части, точки вращения, габариты, позы и клипы. Стоит и ходит",
         f"-- на кулаках. Сгенерировано {here} — руками не править. Оси Roblox, стады; лицо смотрит в +Z",
@@ -394,6 +399,10 @@ def write(rig, made, still, here="scripts/bosses2/fist_clips.py", idle=None):
     if idle:
         out += ["\t-- случайные дела в стойке: раз в Every ± Spread секунд, у всех игроков одни и те же (Shared/BossClips)",
                 f"\tIdle = {{ Every = {num(idle['Every'], 2)}, Spread = {num(idle['Spread'], 2)}, Clips = {{ " + ", ".join(lua_str(k) for k in idle["Clips"]) + " } },"]
+    if roof:
+        long = {c.name: c.duration for c, _, _ in made}
+        out += ["\t-- дела босса, живущего на крыше музея (Shared/RoofBossLife): клип и сколько секунд; Room — и по ним, низ — подошвы",
+                "\tRoof = { " + ", ".join(f"{{ {lua_str(k)}, {num(long[k], 3)} }}" for k in roof) + " },"]
     out.append("}")
     save(os.path.join(config, name + "Rig.luau"), "\n".join(out) + "\n")
 

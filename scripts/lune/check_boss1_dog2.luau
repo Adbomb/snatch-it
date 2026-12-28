@@ -309,7 +309,11 @@ do
 	check(rest * k <= L.Boss.Height + 1e-3 and rest * k >= 68, ("рост на крыше %.1f"):format(rest * k)) -- D112: выше Легендарного (67,5)
 	-- точки вращения и середины частей во всех позах крыши — внутри Room
 	local out = 0
-	for _, name in { "sleep_idle", "fall_asleep", "victory" } do
+	local poses = { "sleep_idle", "wake", "combat_idle", "fall_asleep", "victory" }
+	for _, deed in rig.Roof do
+		table.insert(poses, deed[1])
+	end
+	for _, name in poses do
 		local clip = BossClips.Get(rig, name)
 		for i = 0, math.floor(clip.duration * 10) do
 			local pose = BossClips.At(rig, clip, i / 10)
@@ -495,6 +499,265 @@ do
 			(a.Torso.Position - b.Torso.Position).Magnitude
 		)
 	)
+end
+
+print("· жизнь на крыше (D142 п. 12)")
+do
+	local Life = Env.Require("ReplicatedStorage.Shared.RoofBossLife")
+	local C = Env.Require(Config .. "GameConfig").RoofBossLife
+	local base = 1.8e9 + 17.3
+	local function spec(plot: number, extra: any?): any
+		local out = { phase = (plot - 1) / 5 * C.Every, born = false }
+		for key, value in extra or {} do
+			out[key] = value
+		end
+		return out
+	end
+	local function now(own: any, clock: number): any
+		return Life.Read(Life.Plan(rig, own, clock), clock)
+	end
+	for _, deed in rig.Roof do
+		check(math.abs(BossClips.Get(rig, deed[1]).duration - deed[2]) < 1e-3, "длина дела: " .. deed[1])
+	end
+
+	-- обычный час на пяти крышах
+	local wakes, seen = {}, {}
+	local fewStand, manyStand, fewGap, manyGap, awake = math.huge, 0, math.huge, 0, 0
+	for plot = 1, 5 do
+		local own = spec(plot)
+		-- с начала сна: пробуждение посреди себя не меряется
+		local clock = Life.Plan(rig, own, base).to
+		local plan, state, combatAt, count, last, tick_ = nil, nil, 0, 0, nil, 0
+		wakes[plot] = {}
+		while clock < base + 3600 do
+			if not plan or clock >= plan.to then
+				plan = Life.Plan(rig, own, clock)
+			end
+			check(clock >= plan.from and clock < plan.to, "порядок действий не о том миге")
+			local got = Life.Read(plan, clock)
+			tick_ += 1
+			local again = if tick_ % 7 == 0 then now(own, clock) else got
+			check(
+				got.state == again.state
+					and math.abs(got.t - again.t) < 1e-3
+					and (got.deed and got.deed.name) == (again.deed and again.deed.name),
+				"вошедший позже видит другое: " .. got.state .. " и " .. again.state
+			)
+			if got.state ~= state then
+				if got.state == "Wake" then
+					table.insert(wakes[plot], clock)
+				elseif got.state == "Combat" then
+					combatAt, count = clock, 0
+				elseif got.state == "ToStand" then
+					fewStand, manyStand = math.min(fewStand, clock - combatAt), math.max(manyStand, clock - combatAt)
+					check(count >= 1 and count <= 2, "дел за пробуждение: " .. count)
+				end
+				state = got.state
+			end
+			awake += if state == "Sleep" then 0 else 0.1 / 5
+			local name = got.deed and got.deed.name
+			if name and name ~= last then
+				check(state == "Combat", "дело не в стойке: " .. state)
+				check(count > 0 or clock - combatAt >= C.Look[1] - 0.1, "не осмотрелся")
+				count += 1
+				seen[name] = (seen[name] or 0) + 1
+			end
+			last = name
+			clock += 0.1
+		end
+		for i = 2, #wakes[plot] do
+			local gap_ = wakes[plot][i] - wakes[plot][i - 1]
+			fewGap, manyGap = math.min(fewGap, gap_), math.max(manyGap, gap_)
+		end
+	end
+	check(fewGap >= 60 and manyGap <= 90, ("просыпается раз в %.1f…%.1f с"):format(fewGap, manyGap))
+	check(fewStand >= 11.8 and manyStand <= 15.2, ("стоит %.1f…%.1f с"):format(fewStand, manyStand))
+	for _, deed in rig.Roof do
+		check((seen[deed[1]] or 0) >= 10, "за час ни разу или редко: " .. deed[1])
+	end
+	local apart = math.huge
+	for a = 1, 5 do
+		for b = a + 1, 5 do
+			for _, x in wakes[a] do
+				for _, y in wakes[b] do
+					apart = math.min(apart, math.abs(x - y))
+				end
+			end
+		end
+	end
+	check(apart >= 4, ("две крыши просыпаются почти разом: %.1f с"):format(apart))
+	print(
+		("  обычно: раз в %.0f…%.0f с, стоит %.1f…%.1f с, не спит %.0f %% времени; крыши врозь на %.1f с и больше"):format(
+			fewGap,
+			manyGap,
+			fewStand,
+			manyStand,
+			awake / 36,
+			apart
+		)
+	)
+
+	-- своя гроза: рык, стойка до конца, сон
+	local STORM = Env.Require(Config .. "BossStorm")
+	check(C.Quiet < STORM.Cut, "обрыв грозы отменит начатый рык")
+	local fewRoar, manyRoar, late, storms = math.huge, 0, 0, 0
+	for i = 0, 119 do
+		local growlAt = base + i * 45.7
+		local lieAt = growlAt + (i * 7.31) % 75
+		local own =
+			spec(i % 5 + 1, { growlAt = growlAt, riseAt = growlAt - (i % 4) * 0.4, lieAt = lieAt, born = i % 6 == 0 })
+		storms += 1
+		local clock, lastRoar, state, asleep = growlAt, nil, nil, nil
+		check(now(own, growlAt + 0.001).state == "Victory", "молния — а рыка нет")
+		local plan = Life.Plan(rig, own, clock)
+		while clock < growlAt + 130 do
+			if clock >= plan.to then
+				plan = Life.Plan(rig, own, clock)
+			end
+			local got = Life.Read(plan, clock)
+			if got.state ~= state then
+				if got.state == "Victory" then
+					if lastRoar then
+						fewRoar, manyRoar = math.min(fewRoar, clock - lastRoar), math.max(manyRoar, clock - lastRoar)
+						check(clock <= lieAt - C.Quiet + 0.15, "рык под самый конец грозы")
+					end
+					lastRoar = clock
+				elseif got.state == "Sleep" and not asleep then
+					asleep = clock
+				elseif got.state == "Wake" then
+					check(
+						asleep ~= nil and clock - asleep >= C.Rest - 0.2,
+						"проснулся сразу после грозы"
+					)
+				end
+				state = got.state
+			end
+			if clock < lieAt then
+				check(
+					state == "Victory" or state == "ToCombat" or state == "Combat",
+					"лёг до конца грозы: " .. state
+				)
+			end
+			clock += 0.1
+		end
+		check(asleep ~= nil, "после грозы не уснул")
+		late = math.max(late, (asleep or 0) - lieAt)
+		-- гроза оборвалась в миг cut: до него всё как было
+		local cut = growlAt + (lieAt - growlAt) * 0.6
+		local short = table.clone(own)
+		short.lieAt = math.min(lieAt, cut + STORM.Cut)
+		for k = 0, 20 do
+			local at = growlAt - 1.5 + (cut - growlAt + 1.5) * k / 20.001
+			local a, b = now(own, at), now(short, at)
+			check(
+				a.state == b.state
+					and math.abs(a.t - b.t) < 1e-3
+					and (a.deed and a.deed.name) == (b.deed and b.deed.name),
+				"обрыв грозы меняет прошлое: " .. a.state .. " и " .. b.state
+			)
+		end
+		check(math.abs(Life.Down(rig, own) - (asleep or 0)) < 0.2, "Down не о том миге")
+	end
+	check(fewRoar >= 19.8 and manyRoar <= 25.2, ("рык раз в %.1f…%.1f с"):format(fewRoar, manyRoar))
+	check(late <= 6, ("после грозы не спит ещё %.1f с"):format(late))
+	print(
+		("  гроза (%d проверено): рык раз в %.1f…%.1f с; после её конца спит не позже %.1f с"):format(
+			storms,
+			fewRoar,
+			manyRoar,
+			late
+		)
+	)
+
+	-- поза: без скачков, кулаки и ступни не едут по плите, всё внутри места на крыше
+	local function pointsOf(pose: any): any
+		local at = {}
+		for _, part in rig.Order do
+			local info = rig.Parts[part]
+			at[part] = (
+				if info.parent
+					then at[info.parent] * CFrame.new(info.pivot - rig.Parts[info.parent].pivot)
+					else CFrame.new(info.pivot)
+			) * pose[part]
+		end
+		return at
+	end
+	local HOLD = { "FHandL", "FHandR", "BFootL", "BFootR" }
+	local function soles(at: any): any
+		local out = {}
+		for _, name in HOLD do
+			local info = rig.Parts[name]
+			out[name] = at[name] * (info.center - Vector3.new(0, info.size.Y / 2, 0))
+		end
+		return out
+	end
+	local rest = soles(pointsOf(BossAnim.Pose(rig, "combat")))
+	local fast, whereFast, shift, whereShift, out = 0, "", 0, "", 0
+	local jump = 0 -- вскакивает к молнии: быстрее обычного подъёма, так и надо
+	local function watch(own: any, from: number, to: number, title: string)
+		local prev, planted = nil, {}
+		local plan = Life.Plan(rig, own, from)
+		for i = 0, math.floor((to - from) * 60) do
+			local clock = from + i / 60
+			if clock >= plan.to then
+				plan = Life.Plan(rig, own, clock)
+			end
+			local input = Life.Read(plan, clock)
+			local pose = BossAnim.Sample(rig, input)
+			local at = pointsOf(pose)
+			local own_ = soles(at)
+			if prev then
+				local d = gap(prev, pose)
+				if input.state == "Wake" and own.growlAt and clock < own.growlAt then
+					jump = math.max(jump, d)
+				elseif d > fast then
+					fast, whereFast = d, ("%s, %s %.2f с"):format(title, input.state, input.t)
+				end
+			end
+			for _, name in HOLD do
+				-- на плите — не выше стойки больше чем на 0,05: место касания не меняется
+				local p = own_[name]
+				if input.state == "Sleep" or p.Y > rest[name].Y + 0.05 then
+					planted[name] = nil
+				elseif not planted[name] then
+					planted[name] = p
+				else
+					local go = Vector3.new(p.X - planted[name].X, 0, p.Z - planted[name].Z).Magnitude
+					if go > shift then
+						shift, whereShift = go, ("%s, %s, %s %.2f с"):format(title, name, input.state, input.t)
+					end
+				end
+			end
+			for _, part in rig.Order do
+				local p = at[part] * rig.Parts[part].center
+				for _, axis in { "X", "Y", "Z" } do
+					out = math.max(out, rig.Room.Min[axis] - p[axis], p[axis] - rig.Room.Max[axis])
+				end
+			end
+			prev = pose
+		end
+	end
+	for plot = 1, 5 do
+		local own = spec(plot)
+		local plan = Life.Plan(rig, own, base)
+		watch(own, plan.to - 24, plan.to + 1, "пробуждение " .. plot)
+	end
+	for i = 1, 6 do
+		local growlAt = base + i * 31.7
+		local own = spec(i % 5 + 1, { growlAt = growlAt, riseAt = growlAt - 1, lieAt = growlAt + i * 9.3 })
+		watch(own, growlAt - 3, growlAt + i * 9.3 + 9, "гроза " .. i)
+	end
+	check(
+		fast <= native * 1.25,
+		("скачок позы: %.1f° за кадр (%s), клипы — %.1f°"):format(fast, whereFast, native)
+	)
+	check(jump <= native * 2, ("вскакивает рывком: %.1f° за кадр"):format(jump))
+	check(out <= 0, ("часть вне места на крыше на %.2f"):format(out))
+	print(("  поза: до %.1f° за кадр (%s)"):format(fast, whereFast))
+	print(
+		("  опора проезжает по плите до %.2f ст. модели (%s)"):format(shift, whereShift)
+	)
+	check(rig.Room.Min.Y == 0, "низ места на крыше — не подошвы")
 end
 
 print(("Итог: %d проверок, ошибок %d"):format(passed + failed, failed))

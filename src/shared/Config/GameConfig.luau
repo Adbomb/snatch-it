@@ -596,6 +596,25 @@ GameConfig.Bosses = {
 	TakeHold = 0.5, -- секунды удержания
 }
 
+-- Жизнь босса на крыше (D142 п. 12, Shared/RoofBossLife), секунды; пары — от и до. Пробуждение раз в Every ± Spread, стоит
+-- Stand; первое дело — через Look после подъёма (до него осматривается), второе (доля Twice) — через Between после первого.
+-- Своя гроза: рык раз в Roar, но не за Quiet до её конца, между делами Pause; спал — вскакивает за Rise до молнии. Rest — после грозы сам не встаёт.
+-- Blend — стык состояний: пробуждение, рык, переступание кулаками.
+GameConfig.RoofBossLife = {
+	Every = 75,
+	Spread = 5,
+	Stand = { 12, 15 },
+	Look = { 3.6, 4.6 },
+	Between = { 0.8, 1.4 },
+	Twice = 0.6,
+	Roar = { 20, 25 },
+	Quiet = 4.5,
+	Pause = { 2.5, 5 },
+	Rise = 1,
+	Rest = 25,
+	Blend = { Wake = 0.8, Roar = 0.35, Stand = 0.3 },
+}
+
 -- Сцена записей монстров D78 (только Studio, DevTools «MonsterStage», Controllers/DevStageController): место — на поле
 -- Ahead стадов дальше середины полосы броска, игрок — Aside стадов в стороне; FOV камеры, доля кадра под существо
 -- (Fill; «Морда» — FaceFill по голове), оборот «turn» за Turn с, бег — Track стадов, сглаживание камеры Smooth с.

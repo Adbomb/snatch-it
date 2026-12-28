@@ -47,6 +47,7 @@ local PlayerSession = require(Server.Services.PlayerSession)
 local PlotService = require(Server.Services.PlotService)
 local RoofAccessService = require(Server.Services.RoofAccessService)
 local RoofBossService = require(Server.Services.RoofBossService)
+local RoofBossLife = require(ReplicatedStorage.Shared.RoofBossLife)
 local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
 local RoofSlots = require(ReplicatedStorage.Shared.RoofSlots)
 local ProfileStore = require(Server.Vendor.ProfileStore)
@@ -9758,6 +9759,112 @@ test(
 	end
 )
 
+-- Что делает босс на крыше сейчас: у живого (скелет с Roof) — по Shared/RoofBossLife, у остальных — атрибут State.
+local function roofBossDoes(boss: any): string
+	local rig = BossService.RigOf(boss:GetAttribute("Zone"))
+	if not rig.Roof then
+		return tostring(boss:GetAttribute("State"))
+	end
+	local clock = workspace:GetServerTimeNow()
+	return RoofBossLife.Read(RoofBossLife.Plan(rig, RoofBossLife.Spec(boss), clock), clock).state
+end
+
+test(
+	"D142 п. 12: пёс на крыше стоит до конца своей грозы, обрыв и новая гроза её не продлевают; у каждой крыши своё время",
+	function(A, B)
+		if not BossService.RigOf(1).Roof then
+			return -- в игре прежний пёс
+		end
+		local StormService = require(Server.Services.StormService)
+		local Storm = require(ReplicatedStorage.Shared.Config.BossStorm)
+		local function clock(): number
+			return workspace:GetServerTimeNow()
+		end
+		local records = { DataService.Throw(A), DataService.Throw(B) }
+		local was = { records[1].roof, records[2].roof }
+		local had = { records[1].bosses.Z1, records[2].bosses.Z1 }
+		local function boss(player: any): any
+			local holder = plotOf(player).model:FindFirstChild(RoofBossService.Name)
+			return holder and holder:FindFirstChild("Boss")
+		end
+		StormService.Audience = function()
+			return {}
+		end
+		local ok, err = pcall(function()
+			ensureDay()
+			StormService.Forget()
+			for i, player in { A, B } do
+				RoofBossService.Hide(player)
+				records[i].bosses.Z1, records[i].roof = 1, 1
+				RoofBossService.Show(player)
+				local deadline = os.clock() + 15
+				repeat
+					task.wait(0.05)
+				until boss(player) or os.clock() > deadline
+			end
+			local dog, other = boss(A), boss(B)
+			check(dog ~= nil and other ~= nil, "псов на крышах нет")
+			check(
+				type(dog:GetAttribute("LifePhase")) == "number"
+					and dog:GetAttribute("LifePhase") ~= other:GetAttribute("LifePhase"),
+				"на разных крышах одно время"
+			)
+			check(dog:GetAttribute("GrowlAt") == nil and dog:GetAttribute("LieAt") == nil, "гроза до боя")
+
+			-- своя гроза: рык и стойка до её конца
+			local began = clock() - 50
+			check(StormService.Start(A, began), "гроза не началась")
+			local strike = clock() + 0.4
+			RoofBossService.Strike(A, strike)
+			check(boss(A) == dog, "тот же пёс пересобран")
+			check(math.abs(dog:GetAttribute("GrowlAt") - strike) < 1e-3, "рык не в миг молнии")
+			check(
+				math.abs(dog:GetAttribute("LieAt") - (began + Storm.Length)) < 1e-3,
+				"ляжет не в конце грозы: " .. dog:GetAttribute("LieAt") - began
+			)
+			check(
+				other:GetAttribute("GrowlAt") == nil,
+				"чужая гроза разбудила другого пса"
+			)
+			task.wait(0.6)
+			check(roofBossDoes(dog) == "Victory", "не рычит: " .. roofBossDoes(dog))
+			task.wait(2.8)
+			check(roofBossDoes(dog) == "Combat", "не стоит после рыка: " .. roofBossDoes(dog))
+
+			-- новая гроза поверх: своя кончается, как была решена
+			StormService.Start(nil, clock())
+			check(
+				math.abs(dog:GetAttribute("LieAt") - (began + Storm.Length)) < 1e-3,
+				"чужая гроза продлила стойку"
+			)
+			-- гроза оборвалась: ляжет, когда она уйдёт
+			StormService.Cut()
+			task.wait()
+			local cut = ReplicatedStorage:GetAttribute("StormCut")
+			check(
+				math.abs(dog:GetAttribute("LieAt") - (cut + Storm.Cut)) < 1e-3,
+				"обрыв грозы пса не уложил"
+			)
+			StormService.Forget()
+			task.wait()
+			check(dog:GetAttribute("LieAt") <= clock() + 1e-3, "грозы нет, а пёс ждёт её конца")
+			local deadline = os.clock() + 9 -- начатое дело доводит, потом 0,5 с на шаг назад и 1,6 с ложится
+			repeat
+				task.wait(0.1)
+			until roofBossDoes(dog) == "Sleep" or os.clock() > deadline
+			check(roofBossDoes(dog) == "Sleep", "не лёг: " .. roofBossDoes(dog))
+		end)
+		StormService.Forget()
+		StormService.Audience = nil
+		for i, player in { A, B } do
+			RoofBossService.Hide(player)
+			records[i].bosses.Z1, records[i].roof = had[i], was[i]
+			RoofBossService.Show(player)
+		end
+		check(ok, tostring(err))
+	end
+)
+
 test(
 	"D140 конец боя: «Clouds» — раз за показ и не раньше срока, игрок с монстром едет к музею, пёс на крыше — в миг молнии, рычит и засыпает; на крыше кто-то другой — его не трогаем",
 	function(A, _B)
@@ -9812,14 +9919,15 @@ test(
 			end, 15)
 			check(dog and dog:GetAttribute("Zone") == 1, "пса на крыше нет")
 			check(math.abs(dog:GetAttribute("ShowAt") - strike) < 0.05, "миг молнии другой")
+			-- у пса с новым телом состояние считается из атрибутов (D142 п. 12); грозы нет — рыкнул и лёг
 			dog = waitBoss(function(b)
-				return b:GetAttribute("State") == "Victory"
+				return roofBossDoes(b) == "Victory"
 			end, 3)
-			check(dog:GetAttribute("State") == "Victory", "не рычит: " .. tostring(dog:GetAttribute("State")))
+			check(roofBossDoes(dog) == "Victory", "не рычит: " .. roofBossDoes(dog))
 			dog = waitBoss(function(b)
-				return b:GetAttribute("State") == "Sleep"
+				return roofBossDoes(b) == "Sleep"
 			end, 10)
-			check(dog:GetAttribute("State") == "Sleep", "не заснул: " .. tostring(dog:GetAttribute("State")))
+			check(roofBossDoes(dog) == "Sleep", "не заснул: " .. roofBossDoes(dog))
 			ThrowService.Shown(A)
 			CarryService.LoseCarried(A, "тест")
 			-- на крыше босс сильнее: молния бьёт в него, он как стоял, так и стоит
@@ -11383,6 +11491,10 @@ test(
 				math.abs(bottom - (R.Top + R.Pad)) < 0.05,
 				("низ босса на высоте %.2f, не на плите"):format(bottom)
 			)
+			if BossService.RigOf(1).Roof then -- лапы — на плите, а не над ней (D142 п. 12)
+				local feet = plot.floorOrigin:PointToObjectSpace(boss:GetPivot().Position).Y + Layout.Size.Floor
+				check(math.abs(feet - (R.Top + R.Pad)) < 0.05, ("подошвы на высоте %.2f"):format(feet))
+			end
 			check(
 				center.Z - size.Z / 2 > R.BossFront and center.Z + size.Z / 2 < R.BossBack,
 				"босс свешивается со своей площадки"

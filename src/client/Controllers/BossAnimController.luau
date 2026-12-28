@@ -7,7 +7,8 @@
 -- здесь по пройденному углу считается шаг на месте (rig.Turn: turnDir, turnT, turnWeight для BossClips), лапы не
 -- скользят; большой босс считается дальше (NEAR_BIG). Этап C: кости перепонок (skinned mesh) сидят на частях своих
 -- суставов (BossService) — их двигает тот же Motor6D, здесь их не трогают; глаза (rig.Eyes) — цвет по каналу клипа.
--- Зависит от Shared/BossAnim, Shared/BossClips, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
+-- Босс с новым телом (rig.Roof, D142 п. 12) на крыше живёт сам: состояние, дело и «Z z z» — из Shared/RoofBossLife.
+-- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
 -- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
@@ -26,6 +27,7 @@ local BossAnim = require(Shared:WaitForChild("BossAnim"))
 local BossClips = require(Shared:WaitForChild("BossClips"))
 local InView = require(Shared:WaitForChild("InView"))
 local PoseFade = require(Shared:WaitForChild("PoseFade"))
+local RoofBossLife = require(Shared:WaitForChild("RoofBossLife"))
 local BossLooks = require(Shared:WaitForChild("Config"):WaitForChild("BossLooks"))
 local Boss1DogRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig"))
 local Boss1Dog2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1Dog2Rig"))
@@ -72,6 +74,7 @@ type Tracked = {
 	zzz: BillboardGui?,
 	eyeValue: number?, -- последнее значение глаз (rig.Eyes), уже показанное
 	fade: any, -- Shared/PoseFade: разрыв позы при смене источника (только rig.Fade — дракон)
+	plan: RoofBossLife.Plan?, -- жизнь на крыше: порядок действий вокруг этого мига (до смены атрибутов)
 	scale: number, -- масштаб сдвигов суставов (босс на крыше уменьшен целиком; у боссов зон — 1)
 	roof: { offset: CFrame, size: Vector3, clock: InView.Clock, lamp: RoofBossLamp.Lamp }?, -- босс на крыше: середина габарита от корня, габарит, лампа грозы
 }
@@ -216,6 +219,12 @@ local function track(model: Model)
 		scale = scale,
 		roof = roof,
 	}
+	if roof and rig.Roof then -- сервер сменил молнию или конец грозы — порядок действий считается заново
+		local entry = tracked[model]
+		model.AttributeChanged:Connect(function()
+			entry.plan = nil
+		end)
+	end
 	if rig.Clips then
 		-- клипы разбираются заранее, по одному за кадр (≈ 40 мс на все), а не посреди боя
 		for _, name in rig.Clips.Names do
@@ -256,6 +265,16 @@ local function visible(camera: Camera, at: Vector3, near: number): boolean
 		and point.X < size.X * (1 + MARGIN)
 		and point.Y > -size.Y * MARGIN
 		and point.Y < size.Y * (1 + MARGIN)
+end
+
+-- Живой босс крыши: что он делает сейчас, в полях BossAnim.Sample.
+local function lifeNow(entry: Tracked, clock: number): any
+	local plan = entry.plan
+	if not plan or clock < plan.from or clock >= plan.to then
+		plan = RoofBossLife.Plan(entry.rig, RoofBossLife.Spec(entry.model), clock)
+		entry.plan = plan
+	end
+	return RoofBossLife.Read(plan :: RoofBossLife.Plan, clock)
 end
 
 local function update(_time: number, dt: number)
@@ -307,28 +326,30 @@ local function update(_time: number, dt: number)
 			continue
 		end
 		LifeMeter.Count("Bosses")
-		local state = model:GetAttribute("State") or "Sleep"
-		local input = {
-			state = state,
-			t = since(model, "StateAt") or 0,
-			moving = model:GetAttribute("Moving") == true,
-			movingT = since(model, "MovingAt"),
-			fromState = model:GetAttribute("FromState"),
-			fromT = lasted(model),
-			attackKind = model:GetAttribute("AttackKind"),
-			attackT = since(model, "AttackAt"),
-			hitT = since(model, "HitAt"),
-			clock = clock,
-			attackSeq = model:GetAttribute("AttackSeq"),
-			attackPlanT = since(model, "AttackPlanAt"),
-			planKind = model:GetAttribute("PlanKind"),
-			planSeq = model:GetAttribute("PlanSeq"),
-			planT = since(model, "PlanAt"),
-			planCancelT = since(model, "PlanCancelAt"),
-			turnDir = turnDir,
-			turnT = turnT,
-			turnWeight = turnWeight,
-		}
+		local input: any = if roof and entry.rig.Roof then lifeNow(entry, clock) else nil
+		local state = if input then input.state else model:GetAttribute("State") or "Sleep"
+		input = input
+			or {
+				state = state,
+				t = since(model, "StateAt") or 0,
+				moving = model:GetAttribute("Moving") == true,
+				movingT = since(model, "MovingAt"),
+				fromState = model:GetAttribute("FromState"),
+				fromT = lasted(model),
+				attackKind = model:GetAttribute("AttackKind"),
+				attackT = since(model, "AttackAt"),
+				hitT = since(model, "HitAt"),
+				clock = clock,
+				attackSeq = model:GetAttribute("AttackSeq"),
+				attackPlanT = since(model, "AttackPlanAt"),
+				planKind = model:GetAttribute("PlanKind"),
+				planSeq = model:GetAttribute("PlanSeq"),
+				planT = since(model, "PlanAt"),
+				planCancelT = since(model, "PlanCancelAt"),
+				turnDir = turnDir,
+				turnT = turnT,
+				turnWeight = turnWeight,
+			}
 		local pose = entry.fade:Apply(PoseFade.Key(input), BossAnim.Sample(entry.rig, input), clock)
 		if entry.rig.Eyes then
 			applyEyes(entry, model, BossClips.Eyes(entry.rig, input))

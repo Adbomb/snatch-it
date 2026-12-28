@@ -4,7 +4,7 @@
 -- пришедшее то же состояние ничего не перезапускает.
 --   Sleep — цикл сна; Wake, StandUp, ToCombat — один клип пробуждения по Battle.Timeline (1.0 + 0.9 + 0.5 с);
 --   Combat — цикл стойки, шаг при беге, выпады и реакция на удар; Victory, Defeat, FallAsleep — свои клипы;
---   Return — шаг домой поверх стойки. Смена состояния: прошлое движение продолжается и гаснет за BLEND.
+--   ToStand — обратно из стойки, пробуждение с конца (босс на крыше ложится); Return — шаг домой поверх стойки. Смена состояния: прошлое движение продолжается и гаснет за BLEND.
 -- Выпад: клиент начинает замах заранее по плану атаки (атрибуты PlanKind/PlanAt/PlanSeq/PlanCancelAt, пишет сервер),
 -- выпад, начатый по плану, идёт от времени плана (AttackPlanAt); без плана — сокращённый замах догоняет попадание.
 -- Урон считает только сервер (BattleService, через HitDelay после выпада) — клип только показывает.
@@ -13,7 +13,8 @@
 -- rig.Turn — шаг на месте, пока модель поворачивается
 -- (input.turnDir, turnT, turnWeight считает BossAnimController); у скелета без них всё как раньше.
 -- rig.Idle (новый Сторожевой пёс, D142 п. 11) — случайные дела в стойке: какое и когда — только от часов сервера (Deed),
--- поэтому у всех игроков одно и то же; рядом с выпадом и на шагу дело плавно гаснет.
+-- поэтому у всех игроков одно и то же; рядом с выпадом и на шагу дело плавно гаснет. На крыше дело называет вход:
+-- input.deed = { name, t } или false — сейчас никакого (Shared/RoofBossLife); там же input.span — стык состояния, секунд.
 -- Зависит от Config/Battle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -344,6 +345,10 @@ local function pick(n: number, count: number): number
 	return list[n % count + 1]
 end
 
+local function deedWeight(clip: Clip, t: number): number
+	return smooth(t / DEED_FADE) * smooth((clip.duration - t) / DEED_FADE)
+end
+
 -- Случайное дело в стойке на часах сервера clock: клип, время в нём и сила; nil — сейчас просто стоит.
 function BossClips.Deed(rig: any, clock: number): (Clip?, number, number)
 	local idle = rig.Idle
@@ -359,13 +364,19 @@ function BossClips.Deed(rig: any, clock: number): (Clip?, number, number)
 	if t >= clip.duration then
 		return nil, 0, 0
 	end
-	return clip, t, smooth(t / DEED_FADE) * smooth((clip.duration - t) / DEED_FADE)
+	return clip, t, deedWeight(clip, t)
 end
 
 -- Стойка: цикл и поверх — случайное дело.
 local function standing(rig: any, input: any): Pose
 	local pose = play(rig, "combat_idle", input.t)
-	local deed, t, w = BossClips.Deed(rig, input.clock)
+	local deed, t, w
+	if input.deed then
+		deed, t = BossClips.Get(rig, input.deed.name), input.deed.t
+		w = deedWeight(deed, t)
+	elseif input.deed == nil then
+		deed, t, w = BossClips.Deed(rig, input.clock)
+	end
 	return if deed and w > 0 then blend(rig, pose, BossClips.At(rig, deed, t), w) else pose
 end
 
@@ -441,6 +452,8 @@ local function current(rig: any, input: any): Pose
 		return play(rig, "wake", tl.Wake + t)
 	elseif state == "ToCombat" then
 		return play(rig, "wake", tl.Wake + tl.StandUp + t)
+	elseif state == "ToStand" then
+		return play(rig, "wake", tl.Wake + tl.StandUp + math.max(tl.ToCombat - t, 0))
 	elseif state == "Combat" then
 		return fighting(rig, input)
 	elseif state == "Victory" then
@@ -464,7 +477,7 @@ function BossClips.Sample(rig: any, input: any): Pose
 	if not from or from == input.state then
 		return pose
 	end
-	local span = BLEND
+	local span = input.span or BLEND
 	if from == "FallAsleep" and input.state == "Wake" then
 		span = Battle.Timeline.Wake
 	end
@@ -512,6 +525,8 @@ local function eyesNow(rig: any, input: any): number
 		return at("wake", tl.Wake + t)
 	elseif state == "ToCombat" then
 		return at("wake", tl.Wake + tl.StandUp + t)
+	elseif state == "ToStand" then
+		return at("wake", tl.Wake + tl.StandUp + math.max(tl.ToCombat - t, 0))
 	elseif state == "Combat" then
 		-- как fighting(): моргание стойки гаснет рядом с выпадом (раскачка Calm), во время выпада — его клип
 		local clip, tau, weight = BossClips.Attack(rig, input)
@@ -542,7 +557,7 @@ function BossClips.Eyes(rig: any, input: any): number
 	if not from or from == input.state then
 		return v
 	end
-	local span = BLEND
+	local span = input.span or BLEND
 	if from == "FallAsleep" and input.state == "Wake" then
 		span = Battle.Timeline.Wake
 	end

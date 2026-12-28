@@ -9,7 +9,11 @@
 -- Пока босса на крыше нет, на его плите — подпись «BOSS SPOT» (RoofAccessService, D123).
 -- Конец боя с псом (D140): Strike — молния ставит босса на крышу: до мига ShowAt клиенты его прячут (BossAnimController),
 -- потом он рычит Throw.Show.BossFight.Growl с и засыпает.
--- Зависит от BossService, DataService, PlotService, RoofAccessService, Shared/RoofBossRules, Config/MuseumSet.
+-- Босс с новым телом (у скелета есть Roof, D142 п. 12) на крыше живёт: просыпается сам, а после своего боя стоит до конца
+-- грозы. Что он делает — считает Shared/RoofBossLife, отсюда только атрибуты LifePhase, GrowlAt, RiseAt, LieAt, LastLie;
+-- гроза кончилась раньше — LieAt переносится.
+-- Зависит от BossService, DataService, PlotService, RoofAccessService, StormService, Shared/RoofBossRules,
+-- Shared/RoofBossLife, Config/MuseumSet.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -18,18 +22,22 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Battle = require(ReplicatedStorage.Shared.Config.Battle)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
-local Layout = require(ReplicatedStorage.Shared.Config.MuseumSet).Layout -- раскладка музея по набору (D117)
+local MuseumSet = require(ReplicatedStorage.Shared.Config.MuseumSet)
+local Layout = MuseumSet.Layout -- раскладка музея по набору (D117)
+local RoofBossLife = require(ReplicatedStorage.Shared.RoofBossLife)
 local RoofBossRules = require(ReplicatedStorage.Shared.RoofBossRules)
 local Server = ServerScriptService.Server
 local BossService = require(Server.Services.BossService)
 local DataService = require(Server.Services.DataService)
 local PlotService = require(Server.Services.PlotService)
 local RoofAccessService = require(Server.Services.RoofAccessService)
+local StormService = require(Server.Services.StormService)
 
 local NAME = "RoofBoss"
 local TAG = "RoofBoss"
 -- Босс на крыше дремлет: дыхание сна и «Z z z» — живой, но спокойный (бой и шаг на крыше не нужны).
 local STATE = "Sleep"
+local PLOTS = #MuseumSet.Map.Plots
 
 local RoofBossService = {}
 
@@ -70,7 +78,31 @@ function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Mode
 	boss:SetAttribute("StateAt", workspace:GetServerTimeNow())
 	boss:SetAttribute("Moving", false)
 	boss:SetAttribute("RoofScale", scale)
+	if BossService.RigOf(zone).Roof then -- просыпается сам, на каждой крыше в своё время
+		boss:SetAttribute("LifePhase", (plot.index - 1) / PLOTS * GameConfig.RoofBossLife.Every)
+	end
 	return boss
+end
+
+-- Молния в миг at: живой босс вскакивает и рычит, потом стоит до конца идущей грозы.
+local function rise(boss: Model, at: number, rig: any)
+	local t = workspace:GetServerTimeNow()
+	boss:SetAttribute("LastLie", RoofBossLife.Down(rig, RoofBossLife.Spec(boss)))
+	boss:SetAttribute("RiseAt", t)
+	boss:SetAttribute("LieAt", math.max(at, StormService.Over() or at))
+	boss:SetAttribute("GrowlAt", at)
+end
+
+-- Гроза кончилась, оборвалась или сменилась новой: своя кончается не позже, чем было решено.
+local function calmer()
+	local t = workspace:GetServerTimeNow()
+	local over = StormService.Over() or t
+	for _, boss in CollectionService:GetTagged(TAG) do
+		local lieAt = boss:GetAttribute("LieAt")
+		if type(lieAt) == "number" and lieAt > t and over < lieAt then
+			boss:SetAttribute("LieAt", over)
+		end
+	end
 end
 
 local function setState(boss: Model, state: string, at: number)
@@ -82,6 +114,11 @@ end
 
 -- Рык с мига at, потом сон. Новый удар или уборка — прежний порядок бросает.
 local function growl(boss: Model, at: number)
+	local rig = BossService.RigOf(boss:GetAttribute("Zone") :: number)
+	if rig.Roof then
+		rise(boss, at, rig)
+		return
+	end
 	boss:SetAttribute("GrowlAt", at)
 	local function later(moment: number, state: string)
 		task.delay(moment - workspace:GetServerTimeNow(), function()
@@ -105,7 +142,7 @@ local function build(plot: PlotService.Plot, zone: number, source: Model, strike
 		return nil
 	end
 	boss:SetAttribute("ShowAt", strikeAt)
-	if fought then -- молния приносит его уже рычащим: до неё он скрыт, и спящим его никто не увидит
+	if fought and not BossService.RigOf(zone).Roof then -- молния приносит его уже рычащим: до неё он скрыт, и спящим его никто не увидит
 		boss:SetAttribute("State", "Victory")
 		boss:SetAttribute("StateAt", strikeAt)
 	end
@@ -175,6 +212,9 @@ function RoofBossService.Hide(player: any)
 end
 
 function RoofBossService.Init()
+	for _, name in { "StormAt", "StormCut" } do
+		ReplicatedStorage:GetAttributeChangedSignal(name):Connect(calmer)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		versions[player] = nil
 	end)

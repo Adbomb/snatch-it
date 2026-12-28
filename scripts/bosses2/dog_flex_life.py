@@ -214,6 +214,7 @@ DEEDS = {  # случайные дела в стойке: клип → (назв
     "idle_growl": ("Рыкнул", 1.6, growling()), "idle_shake": ("Отряхнулся", 2.9, SHAKE),
 }
 WALK_ROWS = 45  # кадров в цикле шага: период — не целое число кадров 60 к/с
+ROOF = ("idle_shake", "idle_yawn", "idle_itch", "idle_sniff")  # дела на крыше музея (D142 п. 12)
 IDLE = {"Every": 8, "Spread": 2}  # дело — раз в Every ± Spread секунд, от часов сервера (Shared/BossClips)
 
 
@@ -386,7 +387,7 @@ def main():
     if path:
         show(path, rig, full, list(full))
     elif "--check" not in sys.argv:
-        C.write(rig, made, keys, "scripts/bosses2/dog_flex_life.py", dict(IDLE, Clips=list(DEEDS)))
+        C.write(rig, made, keys, "scripts/bosses2/dog_flex_life.py", dict(IDLE, Clips=list(DEEDS)), ROOF)
 
 
 if __name__ == "__main__":

@@ -31,15 +31,20 @@ local function calm(phase: string): boolean
 	return phase ~= "Preparation" and phase ~= "DoomNight"
 end
 
--- Идёт ли гроза и с какого мига.
-function StormService.At(): number?
+-- Когда кончится идущая гроза (nil — её нет).
+function StormService.Over(): number?
 	local at = ReplicatedStorage:GetAttribute("StormAt")
 	if type(at) ~= "number" then
 		return nil
 	end
 	local cut = ReplicatedStorage:GetAttribute("StormCut")
 	local over = if type(cut) == "number" then math.min(at + Cfg.Length, cut + Cfg.Cut) else at + Cfg.Length
-	return if now() < over then at else nil
+	return if now() < over then over else nil
+end
+
+-- Идёт ли гроза и с какого мига.
+function StormService.At(): number?
+	return if StormService.Over() then ReplicatedStorage:GetAttribute("StormAt") else nil
 end
 
 -- Грозы нет, сразу (проверка).
