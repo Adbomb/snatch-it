@@ -310,6 +310,75 @@ def _steel_color(nt, code, patch):
     return col, height
 
 
+def _cloth_color(nt, code, patch):
+    """Ткань и кожа (босс 2): мягкие разводы трёх тонов, потёки сверху вниз, переплетение нитей, низ темнее. patch["cloth"]:
+    dark, light — тона; weave — (нитей на стад, сила) или None у кожи; streak — сила потёков; under — яркость граней, глядящих
+    вниз; dirt, spots — краска и доля грязных пятен. Возвращает цвет и высоту для рельефа."""
+    f, seed = patch["cloth"], patch.get("seed", 0.0)
+
+    def node(kind, **values):
+        n = nt.nodes.new("ShaderNode" + kind)
+        for name, q in values.items():
+            setattr(n, name, q)
+        return n
+
+    def smooth(x, lo, hi):
+        m = node("MapRange", interpolation_type="SMOOTHSTEP")
+        nt.links.new(x, m.inputs["Value"])
+        m.inputs["From Min"].default_value, m.inputs["From Max"].default_value = lo, hi
+        return m.outputs["Result"]
+
+    def mix(fac, a, b, kind="MIX"):
+        m = node("MixRGB", blend_type=kind)
+        for slot, q in (("Fac", fac), ("Color1", a), ("Color2", b)):
+            if isinstance(q, (int, float, tuple)):
+                m.inputs[slot].default_value = q
+            else:
+                nt.links.new(q, m.inputs[slot])
+        return m.outputs["Color"]
+    at = node("TexCoord").outputs["Object"]
+
+    def noise(scale, move=0.0, detail=3.0):
+        mp = node("Mapping")
+        nt.links.new(at, mp.inputs["Vector"])
+        mp.inputs["Scale"].default_value = scale
+        mp.inputs["Location"].default_value = (seed + move,) * 3
+        tex = node("TexNoise")
+        tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value = 1.0, detail
+        nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+        return tex.outputs["Fac"]
+    base, dark, light = ((*lin(q), 1) for q in (code, f["dark"], f["light"]))
+    k = f.get("scale", 1.0)
+    soft, run = noise((1.5 * k, 1.5 * k, 1.1 * k)), noise((5.5 * k, 5.5 * k, 0.9 * k), move=9)
+    col = mix(_math(nt, "MULTIPLY", smooth(soft, 0.52, 0.34), 0.85), base, dark)
+    col = mix(_math(nt, "MULTIPLY", smooth(soft, 0.52, 0.68), 0.8), col, light)
+    s = f.get("streak", 0.35)
+    col = mix(_math(nt, "MULTIPLY", smooth(run, 0.5, 0.36), s), col, dark)
+    col = mix(_math(nt, "MULTIPLY", smooth(run, 0.54, 0.68), s), col, light)
+    if f.get("spots"):
+        col = mix(_math(nt, "MULTIPLY", smooth(noise((2.3 * k,) * 3, move=21, detail=6.0), 0.68 - 0.2 * f["spots"], 0.78 - 0.2 * f["spots"]), 0.7), col, (*lin(f["dirt"]), 1))
+    height = _math(nt, "MULTIPLY", run, 0.6)
+    if f.get("weave"):
+        rate, power = f["weave"]
+        u, v, _ = _face_coords(nt)
+        a, b = (_math(nt, "ABSOLUTE", _math(nt, "SINE", _math(nt, "MULTIPLY", q, math.pi * rate))) for q in (u, v))
+        thread = _math(nt, "MULTIPLY", a, b)
+        g = node("CombineXYZ")
+        q = _math(nt, "ADD", 1.0 - power * 0.6, _math(nt, "MULTIPLY", thread, power))
+        for slot in "XYZ":
+            nt.links.new(q, g.inputs[slot])
+        col = mix(1.0, col, g.outputs["Vector"], "MULTIPLY")
+        height = _math(nt, "ADD", height, _math(nt, "MULTIPLY", thread, 0.35))
+    n = node("SeparateXYZ")
+    nt.links.new(node("NewGeometry").outputs["True Normal"], n.inputs["Vector"])
+    w = f.get("under", 0.55)
+    q = _math(nt, "ADD", w, _math(nt, "MULTIPLY", smooth(n.outputs["Z"], -0.7, 0.7), 1.12 - w))
+    shade = node("CombineXYZ")
+    for slot in "XYZ":
+        nt.links.new(q, shade.inputs[slot])
+    return mix(1.0, col, shade.outputs["Vector"], "MULTIPLY"), height
+
+
 def _patch_color(nt, code, patch):
     """Краска с угловатыми пятнами (новые боссы): клетки Вороного с прямыми краями, без треугольников и рисунков.
     patch: tones — список (hex, доля клеток) поверх основного цвета; scale — клеток на стад (x, y, z), меньше по z —
@@ -358,8 +427,8 @@ def _ring_material(name, code, z0, ring=None):
     выровнена по сетке контуров (клетка = шаг / 2 — блоки ровно по четвертям квадрата); ring["no_ring"] — только
     блоки, без контуров (рога, шипы, щитки); ring["bump"] — сила рельефа контура (по умолчанию 0.8);
     ring["mid"] — середина сетки по x у парных деталей или центр квадрата тройкой (x, y, z) (см. _face_coords);
-    ring["patch"] — угловатые пятна вместо ровного цвета (см. _patch_color); patch["steel"] — старая сталь (_steel_color,
-    только вместе с no_ring)."""
+    ring["patch"] — угловатые пятна вместо ровного цвета (см. _patch_color); patch["steel"] — старая сталь (_steel_color),
+    patch["cloth"] — ткань и кожа (_cloth_color); обе — только вместе с no_ring."""
     ring = ring or RING
     mat = _flat_material(name, code)
     nt = mat.node_tree
@@ -391,8 +460,8 @@ def _ring_material(name, code, z0, ring=None):
         shade.blend_type = "MULTIPLY"
         shade.inputs["Fac"].default_value = 1.0
         shade.inputs["Color1"].default_value = (*lin(code), 1)
-        if ring.get("patch", {}).get("steel"):
-            col, height = _steel_color(nt, code, ring["patch"])
+        if ring.get("patch", {}).get("steel") or ring.get("patch", {}).get("cloth"):
+            col, height = (_steel_color if ring["patch"].get("steel") else _cloth_color)(nt, code, ring["patch"])
             nt.links.new(col, shade.inputs["Color1"])
             bump = nt.nodes.new("ShaderNodeBump")
             bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = ring.get("bump", 0.8), 0.03
