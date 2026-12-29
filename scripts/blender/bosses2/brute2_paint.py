@@ -31,6 +31,7 @@ CLOTH = {"hood": ("853438", "3E141D", "A34A47", None, 0.12, 0.0), "hoodD": ("1E0
          "scarf": ("9A6B43", "44290F", "C99B69", None, 0.14, 0.0), "scarfD": ("7A5130", "38220F", "9C6F45", None, 0.14, 0.0),
          "patch": ("6E4E3C", "3E281D", "8A6650", None, 0.25, 0.0), "leather": ("5E3020", "2A130C", "86492F", None, 0.25, 0.1),
          "c_rag": ("8C5F3B", "4A2E1B", "B58658", None, 0.2, 0.05), "c_fray": ("845A38", "42291A", "AC7E50", None, 0.2, 0.0), "c_deep": ("2A1C12", "1A110A", "38271A", None, 0.2, 0),
+         "c_neck": ("A8504A", "6A2C2C", "C97A6A", None, 0.14, 0.0), "c_neckD": ("8A3F3C", "582424", "AC5F54", None, 0.14, 0.0),
          "b_vest": ("481B1A", "200B0C", "622724", None, 0.12, 0.0), "b_belly": ("6B4C2E", "2E1D12", "9A7448", None, 0.1, 0.05),
          "b_strap": ("5E3120", "2B140D", "864E33", None, 0.2, 0.1), "b_leather": ("3E2218", "1C0D08", "5E3726", None, 0.2, 0.1), "b_patch": ("654329", "3A2214", "87603C", None, 0.3, 0.1),
          "b_sleeve": ("5E4930", "2A1E13", "8C7048", None, 0.18, 0.1), "b_sleeveD": ("3C2B1D", "20160F", "54402B", None, 0.2, 0.1)}
@@ -81,6 +82,7 @@ HAND = {"m_iron": {"edge": "DCC49A", "wear": 0.85, "shine": 0.4, "sink": 0.95, "
         "b_box": {"edge": "BE9068", "wear": 0.8, "shine": 0.3, "chip": 0.8, "peel": 0.7, "grime": 0.5, "thick": 0.58},
         "b_gold": {"edge": "FFE6A0", "wear": 0.7, "shine": 0.7, "chip": 0.0}, "b_goldD": {"edge": "C8A458", "wear": 0.5, "shine": 0.3, "chip": 0.0}, "bar": {"wear": 0.3, "shine": 0.0, "chip": 0.0},
         "iron": {"edge": "5A4230", "wear": 0.4, "chip": 0.0}, "thread": {"edge": "E4C88C", "shine": 0.2, "rust": 0.0, "chip": 0.0}, "stitch": {"edge": "4A2020", "wear": 0.3, "shine": 0.0, "rust": 0.0, "chip": 0.0},
+        **{key: {"edge": "D99482", "sink": 0.1, "under": 1.0, "fall": 0.1, "lift": 0.1, "fold": 0.15, "vary": 0.4, "crease": 0.16, "pleat": (3.2, 3.2, 0.7), "wear": 0.4, "bald": 0.12} for key in ("c_neck", "c_neckD")},  # горло в глубине шарфа: своя тень уже темна
         "hood": {"edge": "CE8478", "fall": 0.3, "lift": 0.3, "fold": 0.2, "vary": 0.45, "sink": 0.75, "wear": 0.35, "grain": 0.12, "dim": (((0, 1512, 690), 30, 105, 0.6, (0.3, 1, 1)),),
                  "valley": (((1488, 548), (1450, 664), 17, 0.6), ((1506, 566), (1474, 662), 13, 0.55), ((1468, 542), (1512, 560), 12, 0.5))},
         "trim": {"edge": "DDB488", "wear": 0.8, "fall": 0.5, "under": 0.16, "luck": 0.07, "wrinkle": 0.35, "sink": 0.6}, "cord": {"edge": "ECCB86", "fall": 0.2, "luck": 0.05, "wear": 0.6},

@@ -605,6 +605,14 @@ def scarf(a):
         r[0] = c_lift(r[0], o, 3.0)
         mid.append(c_lift(c_hem(k).lerp(r[0], 0.5) + o.normalized() * (2.0 + 1.5 * math.sin(k * 2.7)), o, 5.0))
         low.append(c_lift(mid[-1] - o.normalized() * 3.6, o, 0, -4))  # изнанка начинается в глубине, под подолом
+    # спереди изнанка валика сходит к горлу, обмотанному бордовой тканью: при задранной голове под челюстью видна шея, а не пустота
+    throat = {}
+    for i, k in enumerate(FROM):
+        if abs(k) <= 5:
+            g = math.radians(k * 21)
+            x, c, d = math.sin(g), -math.cos(g), 1.8 * (-1) ** i
+            rows[i][-1] = Vector(((60 + d) * x, 1506 + (45 + d) * c, rows[i][-2].z + 7 - 3 * d))
+            throat[i] = put(Vector(((53 - d) * x, 1504 + (39 - d) * c, 654 + 6 * c)))
     grid = [[put(p) for p in r] for r in rows]
 
     def ring(line):
@@ -638,7 +646,9 @@ def scarf(a):
             elif j in (3, 5, 7) and c_dark(k, j) and not c_dark(FROM[o], j):
                 faces += [([q[0], q[1], q[3]], 1), (q[1:], 0)]
             else:
-                faces.append((q, 2 if j == 9 else int(j == 0 or c_dark(k, j))))
+                faces.append((q, (4 + i % 2 if i in throat and o in throat else 2) if j == 9 else int(j == 0 or c_dark(k, j))))
+        if i in throat and o in throat:
+            faces.append(([grid[i][-1], grid[o][-1], throat[o], throat[i]], 4 + i % 2))
     bm = bmesh.new()
     vs = [bm.verts.new(V(*p)) for p in pts]
     ink = bm.faces.layers.int.new("ink")
@@ -647,7 +657,7 @@ def scarf(a):
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     a._add(bm, "scarf", None, None)
     i = len(a.parts) - 1
-    for c, key in ((1, "scarfD"), (2, "c_deep"), (3, "c_fray")):
+    for c, key in ((1, "scarfD"), (2, "c_deep"), (3, "c_fray"), (4, "c_neck"), (5, "c_neckD")):
         recolour(a, i, key, None, [f for f in bm.faces if f[ink] == c])
     for row in C_TORN:
         c_torn(a, *row)
