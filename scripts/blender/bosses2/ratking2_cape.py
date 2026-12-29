@@ -58,7 +58,7 @@ def cloth(a, grid, jag=None, holes=(), open_top=False):
     faces, mids, walls = [], {}, []
     if jag:
         for j, q in enumerate(jag):
-            if q:
+            if q and (nu - 2, j) not in holes:  # под дырой край ровный: зубцу не за что держаться
                 p = (grid[-1][j] + grid[-1][j + 1]) / 2
                 mids[j] = len(top)
                 top.append(Vector((p.x, p.y, p.z + q)))

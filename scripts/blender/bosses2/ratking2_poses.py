@@ -257,7 +257,7 @@ def roar():
     """Рык: грудь вперёд, посох вскинут, лапа растопырена, пасть настежь, плащ развёрнут."""
     return pose(rot(-14, 0, -4), (0, -6, 22), {"L": ((142, 1572, 1184), rot(0, 0, 20), KNEE["L"]), "R": ((-140, 1622, 1184), rot(0, 0, -20), KNEE["R"])},
                 {"L": ((372, 1572, 640), Vector((0.5, 0.6, 1)), rot(-160, 24, -20)), "R": ((-318, 1500, 640), Vector((-0.6, 0.6, 1)), rot(-8, -16, 0))},
-                Pelvis=rot(12), Neck=rot(-3), Head=rot(-9, 0, -6), Jaw=rot(42), FingersL=fist(-0.35), Skirt=rot(-5), Cape=rot(4), Cape2=rot(10), CapeL=rot(12, -12), CapeR=rot(12, 12),
+                Pelvis=rot(12), Neck=rot(-3), Head=rot(-9, 0, -6), Jaw=rot(36), FingersL=fist(-0.35), Skirt=rot(-5), Cape=rot(4), Cape2=rot(10), CapeL=rot(12, -12), CapeR=rot(12, 12),
                 tail=(0, 24, 46), Tassels=rot(6, 6), EarL=rot(0, 0, 14), EarR=rot(0, 0, -14), BrowL=rot(0, 6), BrowR=rot(0, -6))
 
 
