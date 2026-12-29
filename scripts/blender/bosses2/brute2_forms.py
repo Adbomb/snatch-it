@@ -25,14 +25,14 @@ RIG = {"Torso": (None, (0, 1590, 846)), "Pelvis": ("Torso", (0, 1590, 846)), "Ne
        "LidL": ("Head", (27.58, 1370.61, 630)), "LidR": ("Head", (-27.58, 1370.61, 630)), "ScarfTail": ("Neck", (-76, 1462, 742)),
        "PadL": ("Torso", (150, 1598, 676)), "PadR": ("Torso", (-150, 1598, 676)),
        "ArmUpperL": ("Torso", (165, 1600, 690)), "ArmLowerL": ("ArmUpperL", (197, 1600, 802)), "HandL": ("ArmLowerL", (238, 1590, 926)),
-       "Hook": ("HandL", (236, 1578, 972)), "Chain": ("Hook", (178, 1728, 910)),
+       "Hook": ("HandL", (236, 1578, 972)), "Chain": ("Hook", (178, 1728, 910)), "Loop": ("Hook", (229, 1505, 1008)),
        "ArmUpperR": ("Torso", (-168, 1600, 690)), "ArmLowerR": ("ArmUpperR", (-212, 1600, 804)), "HandR": ("ArmLowerR", (-236, 1590, 940)),
        "Fingers": ("HandR", (-246, 1575, 1006)), "GearArm": ("ArmLowerR", (-283, 1590, 802)),
        "LegUpperL": ("Pelvis", (92, 1602, 930)), "LegLowerL": ("LegUpperL", (97, 1606, 1046)), "FootL": ("LegLowerL", (102, 1618, 1142)),
        "LegUpperR": ("Pelvis", (-92, 1602, 930)), "LegLowerR": ("LegUpperR", (-97, 1606, 1046)), "FootR": ("LegLowerR", (-102, 1618, 1142)),
        "SkirtF": ("Pelvis", (4, 1486, 890)), "SkirtB": ("Pelvis", (0, 1694, 900)),
        "Sack": ("Torso", (0, 1690, 700)), "LampL": ("Sack", (215, 1722, 412)), "LampR": ("Sack", (-214, 1615, 408)),
-       "GearSack": ("Sack", (62, 1572, 410)), "Pans": ("Sack", (140, 1790, 652))}
+       "GearSack": ("Sack", (62, 1572, 410)), "Pans": ("Sack", (140, 1812, 652))}
 
 
 def spline(pts, t):

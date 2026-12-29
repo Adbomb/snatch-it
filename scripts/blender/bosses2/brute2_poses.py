@@ -174,7 +174,7 @@ def bend(k=1):
     return out, (0, 0, 0)
 
 
-def pose(torso=None, move=(0, 0, 0), feet=None, arms=None, **parts):
+def pose(torso=None, move=(0, 0, 0), feet=None, arms=None, parts_pads=None, **parts):
     """Собрать позу. torso — поворот груди, move — её сдвиг (точки листа: вбок, назад, вниз); feet — {сторона: (щиколотка, поворот стопы в
     мире, куда колено)}; arms — {сторона: (запястье, куда локоть, поворот кисти в мире)}, наплечник идёт за плечом; parts — повороты частей от
     родителя, а
@@ -183,24 +183,50 @@ def pose(torso=None, move=(0, 0, 0), feet=None, arms=None, **parts):
     lids = parts.pop("Lids", (1, 1))
     swings = {n: parts.pop(n, rot()) for n in HANGS}
     turns.update({"LidL": lid(1, lids[0]), "LidR": lid(-1, lids[1])}, **parts)
+    pads = parts_pads or {}
     move = Vector((move[0], move[1], -move[2])) * KP
     for t, (ankle, foot, knee) in (feet or {}).items():
         reach(turns, move, "LegUpper" + t, "LegLower" + t, PIVOT["Foot" + t], spot(*ankle), knee)
         world(turns, move, "Foot" + t, foot)
     for t, (wrist, elbow, hand) in (arms or {}).items():
         reach(turns, move, "ArmUpper" + t, "ArmLower" + t, PIVOT["Hand" + t], spot(*wrist), elbow)
+        if callable(hand):
+            hand = hand(lay(turns, move)["ArmLower" + t].to_3x3())
         if hand:
             world(turns, move, "Hand" + t, hand)
-        lift = Matrix.Identity(3).to_quaternion().slerp(turns["ArmUpper" + t].to_3x3().to_quaternion(), PAD)
+        lift = Matrix.Identity(3).to_quaternion().slerp(turns["ArmUpper" + t].to_3x3().to_quaternion(), pads.get(t, PAD))
         turns["Pad" + t] = lift.to_matrix().to_4x4() @ turns.get("Pad" + t, rot())
     ahead = turns["Torso"].to_3x3() @ Vector((0, -1, 0))
     face = Matrix.Rotation(math.atan2(ahead.x, -ahead.y), 4, "Z")
     for n, r in swings.items():
         world(turns, move, n, face @ r)
+    held = lay(turns, move)["Hook"].to_3x3()  # петля цепи: вокруг рукояти, пока её низ не смотрит вниз; рукоять отвесно — как в покое
+    axis, down, sag = ROD.normalized(), held.inverted() @ Vector((0, 0, -1)), Vector((0, 0, -1))
+    sag, down = sag - axis * sag.dot(axis), down - axis * down.dot(axis)
+    k = min(max((down.length - 0.2) / 0.3, 0), 1)
+    turns["Loop"] = Matrix.Rotation(math.atan2(axis.dot(sag.cross(down)), sag.dot(down)) * k, 4, axis)
     return turns, move
 
 
 PAD = 0.45  # какую долю поворота плеча повторяет наплечник
+
+
+def grip(aim, lean=0):
+    """Кисть с крюком на продолжении предплечья: повёрнута вокруг него так, чтобы крюк смотрел на aim (мир); lean — ещё столько градусов
+    запястье доводит крюк к aim."""
+
+    def hand(low):
+        f = (low @ (PIVOT["HandL"] - PIVOT["ArmLowerL"])).normalized()
+        h, to = low @ ROD, Vector(aim)
+        h, to = (h - f * h.dot(f)).normalized(), (to - f * to.dot(f)).normalized()
+        spin = Matrix.Rotation(math.atan2(f.dot(h.cross(to)), h.dot(to)), 3, f)
+        bend = Matrix.Rotation(math.radians(lean if Vector(aim).dot(f) > 0 else -lean), 3, to.cross(f))
+        return (bend @ spin @ low).to_4x4()
+
+    return hand
+
+
+ROD = Vector((0.13, -1, -0.47))  # куда в покое смотрит рукоять крюка от кулака
 HANGS = ("LampL", "LampR", "Pans", "Chain")
 OUT = {"L": Vector((1, 0.5, 0)), "R": Vector((-1, 0.5, 0))}  # локти — наружу и назад
 KNEE = {"L": Vector((0.25, -1, 0)), "R": Vector((-0.25, -1, 0))}
@@ -214,43 +240,44 @@ def stand():
 
 
 def step():
-    """Шаг: левая нога далеко впереди, правая толкается носком, корпус навалился вперёд, руки вразмах, груз сзади отстаёт."""
-    return pose(rot(13, -5, -12), (14, -26, 26), {"L": ((108, 1452, 1132), rot(-16, 0, 4), KNEE["L"]), "R": ((-112, 1762, 1082), rot(42, 0, -8), KNEE["R"])},
+    """Шаг: левая нога далеко впереди и уже держит вес, правая толкается носком, корпус навалился вперёд, руки вразмах, груз сзади отстаёт."""
+    return pose(rot(13, -5, -12), (14, -30, 34), {"L": ((108, 1452, 1140), rot(-3, 0, 4), KNEE["L"]), "R": ((-112, 1748, 1106), rot(27, 0, -8), KNEE["R"])},
                 {"L": ((270, 1640, 868), OUT["L"], rot(-20, 0, -34)), "R": ((-256, 1420, 850), OUT["R"], rot(-34, 0, 8))},
-                Pelvis=rot(-10, 5, 16), Neck=rot(-4), Head=rot(-7, 4, 10), Sack=rot(-5, 5), Fingers=fist(0.2), Chain=rot(-22), SkirtF=rot(-20), SkirtB=rot(14), Pans=rot(10, 4),
-                LampL=rot(12), LampR=rot(12), ScarfTail=rot(-8))
+                Pelvis=rot(-6, 5, 10), Neck=rot(-3), Head=rot(-6, 4, -4), Sack=rot(-4, 3), Fingers=fist(0.2), Chain=rot(8), Pans=rot(10), LampL=rot(10), LampR=rot(10),
+                SkirtF=rot(-16), SkirtB=rot(14), ScarfTail=rot(-6))
 
 
 def swing():
-    """Замах крюком из-за спины: левое плечо ушло назад, крюк за головой, железная рука вынесена вперёд для равновесия."""
-    return pose(rot(-5, -7, 34), (10, 10, 22), {"L": ((128, 1716, 1142), rot(0, 0, 34), KNEE["L"]), "R": ((-116, 1500, 1142), rot(0, 0, -4), KNEE["R"])},
-                {"L": ((318, 1716, 516), Vector((1, -0.5, 0.1)), rot(-190, 0, -40)), "R": ((-250, 1350, 850), Vector((-1, 0.2, 0.3)), rot(-50, 0, 14))},
-                Pelvis=rot(3, 4, -14), Neck=rot(4, 0, -8), Head=rot(3, 4, -22), Jaw=rot(12), Sack=rot(3, 3), Fingers=fist(-0.1), Chain=rot(20), BrowL=rot(0, 7),
+    """Замах крюком из-за спины: корпус скручен влево и откинут, локоть согнут, кулак за плечом у затылка, крюк занесён; железная рука вынесена
+    вперёд для равновесия."""
+    return pose(rot(-10, -8, 42), (14, 24, 34), {"L": ((132, 1716, 1142), rot(0, 0, 36), KNEE["L"]), "R": ((-116, 1480, 1142), rot(0, 0, -4), KNEE["R"])},
+                {"L": ((262, 1790, 560), Vector((1, -0.6, 0.1)), grip((0.3, 0.6, 0.75), 20)), "R": ((-236, 1330, 790), Vector((-1, 0.2, -0.3)), rot(-62, 0, 14))},
+                {"L": 0.75}, Pelvis=rot(6, 5, -24), Neck=rot(6, 0, -12), Head=rot(6, 4, -28), Jaw=rot(14), Sack=rot(3, 3), Fingers=fist(-0.1), Chain=rot(20), BrowL=rot(0, 7),
                 BrowR=rot(0, -7), SkirtF=rot(-8, 0, -6), Pans=rot(-12), LampL=rot(-8, 8), LampR=rot(-8, 8))
 
 
 def slam():
-    """Удар механической рукой о землю: корпус упал вперёд за кулаком, левая рука с крюком взлетела назад и вверх, груз навис."""
-    return pose(rot(38, -14, 24), (-16, -40, 78), {"L": ((122, 1700, 1142), rot(0, 0, 14), KNEE["L"]), "R": ((-122, 1484, 1142), rot(0, 0, -14), KNEE["R"])},
-                {"L": ((300, 1800, 640), Vector((1, 0.2, -0.4)), rot(-150, 0, -60)), "R": ((-190, 1318, 1096), Vector((-1, 0.3, 0)), rot(6, 0, 0))},
-                Pelvis=rot(-22, 7, -14), Neck=rot(-10), Head=rot(-18, 8, -12), Jaw=rot(20), Sack=rot(-6), Fingers=fist(), Chain=rot(-24), BrowL=rot(0, 8), BrowR=rot(0, -8),
+    """Удар механической рукой о землю: корпус упал вперёд за кулаком, кулак лёг костяшками далеко перед стопой, левая рука с крюком отлетела назад."""
+    return pose(rot(41, -14, 32), (-16, -50, 92), {"L": ((122, 1710, 1142), rot(0, 0, 16), KNEE["L"]), "R": ((-128, 1510, 1142), rot(0, 0, -14), KNEE["R"])},
+                {"L": ((330, 1790, 720), Vector((1, 0.2, -0.2)), grip((0.4, 0.5, 1), 15)), "R": ((-196, 1262, 1108), Vector((-1, 0.3, 0)), rot(6, 0, 0))},
+                Pelvis=rot(-22, 7, -20), Neck=rot(-10), Head=rot(-18, 8, -18), Jaw=rot(20), Sack=rot(-14), Fingers=fist(), Chain=rot(-24), BrowL=rot(0, 8), BrowR=rot(0, -8),
                 SkirtF=rot(-30), SkirtB=rot(12), Pans=rot(-14), LampL=rot(-16), LampR=rot(-16), ScarfTail=rot(-30))
 
 
 def roar():
-    """Рык: грудь вперёд и вверх, руки разведены, железная лапа растопырена, челюсть до упора, за ней — топка."""
-    return pose(rot(-10, 0, -4), (0, 8, 22), {"L": ((144, 1570, 1142), rot(0, 0, 20), KNEE["L"]), "R": ((-142, 1620, 1142), rot(0, 0, -22), KNEE["R"])},
-                {"L": ((398, 1480, 720), Vector((0.5, 0.6, 1)), rot(-100, 0, -60)), "R": ((-380, 1420, 740), Vector((-0.5, 0.6, 1)), rot(-150, 0, 30))},
-                Pelvis=rot(8), Neck=rot(-4), Head=rot(-10, 0, -6), Jaw=rot(32), Sack=rot(4), Fingers=fist(-0.25), Chain=rot(14), BrowL=rot(0, 9), BrowR=rot(0, -9),
-                SkirtF=rot(-4), Pans=rot(8), LampL=rot(0, -10), LampR=rot(0, 10), ScarfTail=rot(6))
+    """Рык: присел и подался вперёд, голова задрана, крюк вскинут над плечом, железная лапа растопырена внизу, челюсть до упора, за ней — топка."""
+    return pose(rot(6, 0, -8), (0, -6, 46), {"L": ((150, 1580, 1142), rot(0, 0, 24), KNEE["L"]), "R": ((-148, 1560, 1142), rot(0, 0, -26), KNEE["R"])},
+                {"L": ((322, 1590, 590), Vector((1, -0.5, -0.6)), grip((0.25, -0.1, 1), 0)), "R": ((-366, 1420, 830), Vector((-0.6, 0.6, 0.6)), rot(-130, 0, 30))},
+                {"L": 0.6}, Pelvis=rot(-4), Neck=rot(-10), Head=rot(-20, 0, -4), Jaw=rot(34), Sack=rot(-5), Fingers=fist(-0.25), Chain=rot(14), BrowL=rot(0, 9), BrowR=rot(0, -9),
+                SkirtF=rot(-10), Pans=rot(8), LampL=rot(0, -10), LampR=rot(0, 10), ScarfTail=rot(6))
 
 
 def sleep():
-    """Сон: сидит на земле, привалился спиной к рюкзаку, подбородок на груди, заслонки закрыты, крюк на коленях."""
-    return pose(rot(-33, 3, 5), (0, 60, 177), {"L": ((128, 1366, 1102), rot(-44, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-136, 1394, 1126), rot(-16, 0, -22), Vector((-0.4, -0.5, 1)))},
-                {"L": ((200, 1500, 1032), OUT["L"], rot(-60, 0, -20)), "R": ((-272, 1560, 1112), OUT["R"], rot(-66, 0, -14))},
-                Pelvis=rot(17), Neck=rot(14), Head=rot(24, 6, 8), Jaw=rot(6), Sack=rot(-13), Fingers=fist(0.1), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5),
-                SkirtF=rot(-60), SkirtB=rot(20), ScarfTail=rot(16))
+    """Сон: сидит на земле, привалился спиной к рюкзаку, рюкзак стоит на земле, голова свесилась на грудь и набок, крюк лежит на коленях."""
+    return pose(rot(-40, 3, 5), (0, 66, 177), {"L": ((128, 1360, 1102), rot(-44, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-136, 1388, 1126), rot(-16, 0, -22), Vector((-0.4, -0.5, 1)))},
+                {"L": ((196, 1500, 1050), OUT["L"], rot(-36, 0, -58)), "R": ((-272, 1560, 1112), OUT["R"], rot(-66, 0, -14))},
+                Pelvis=rot(24), Neck=rot(20), Head=rot(38, 14, 10), Jaw=rot(8), Sack=rot(-20), Fingers=fist(0.1), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5),
+                SkirtF=rot(-30), SkirtB=rot(20), ScarfTail=rot(16))
 
 
 POSES = {"built": built, "stand": stand, "step": step, "swing": swing, "slam": slam, "roar": roar, "sleep": sleep, "gape": gape, "bend": bend, "bend2": lambda: bend(-1)}

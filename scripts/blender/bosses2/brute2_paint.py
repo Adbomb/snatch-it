@@ -30,7 +30,7 @@ CLOTH = {"hood": ("853438", "3E141D", "A34A47", None, 0.12, 0.0), "hoodD": ("1E0
          "trim": ("7E4F39", "2E160F", "9E6A4C", None, 0.2, 0.1), "cord": ("9C7038", "553618", "C6994F", None, 0.2, 0),
          "scarf": ("9A6B43", "44290F", "C99B69", None, 0.14, 0.0), "scarfD": ("7A5130", "38220F", "9C6F45", None, 0.14, 0.0),
          "patch": ("6E4E3C", "3E281D", "8A6650", None, 0.25, 0.0), "leather": ("5E3020", "2A130C", "86492F", None, 0.25, 0.1),
-         "c_rag": ("9E6E46", "553621", "CA9A6A", None, 0.2, 0.05), "c_fray": ("A67A4E", "5C3E26", "D2A878", None, 0.2, 0.0), "c_deep": ("2A1C12", "1A110A", "38271A", None, 0.2, 0),
+         "c_rag": ("8C5F3B", "4A2E1B", "B58658", None, 0.2, 0.05), "c_fray": ("845A38", "42291A", "AC7E50", None, 0.2, 0.0), "c_deep": ("2A1C12", "1A110A", "38271A", None, 0.2, 0),
          "b_vest": ("481B1A", "200B0C", "622724", None, 0.12, 0.0), "b_belly": ("6B4C2E", "2E1D12", "9A7448", None, 0.1, 0.05),
          "b_strap": ("5E3120", "2B140D", "864E33", None, 0.2, 0.1), "b_leather": ("3E2218", "1C0D08", "5E3726", None, 0.2, 0.1), "b_patch": ("654329", "3A2214", "87603C", None, 0.3, 0.1),
          "b_sleeve": ("5E4930", "2A1E13", "8C7048", None, 0.18, 0.1), "b_sleeveD": ("3C2B1D", "20160F", "54402B", None, 0.2, 0.1)}
@@ -86,9 +86,9 @@ HAND = {"m_iron": {"edge": "DCC49A", "wear": 0.85, "shine": 0.4, "sink": 0.95, "
         "trim": {"edge": "DDB488", "wear": 0.8, "fall": 0.5, "under": 0.16, "luck": 0.07, "wrinkle": 0.35, "sink": 0.6}, "cord": {"edge": "ECCB86", "fall": 0.2, "luck": 0.05, "wear": 0.6},
         "scarf": {"edge": "D6B486", "fall": 0.28, "lift": 0.3, "fold": 0.26, "vary": 0.4, "flow": 1.0, "sink": 0.6, "wear": 0.38, "under": 0.62, "crease": 0.12, "grain": 0.1, "dim": (((0, 1400, 738), 8, 36, 0.4, (0.74, 0.5, 1.5)),)},
         "scarfD": {"edge": "9A744A", "fall": 0.4, "fold": 0.3, "vary": 0.4, "flow": 0.6, "wear": 0.3, "under": 0.6, "crease": 0.12, "grain": 0.1, "dim": (((0, 1400, 738), 8, 38, 0.35, (0.74, 0.5, 1.5)),)},
-        "c_rag": {"edge": "EBC898", "fall": 0.25, "wear": 0.5, "vary": 0.4, "crease": 0.26, "pleat": (5, 5, 1.2), "grain": 0.1}, "patch": {"edge": "B08A6A", "fall": 0.35, "wear": 0.5, "vary": 0.4, "grain": 0.16},
+        "c_rag": {"edge": "CDA270", "fall": 0.25, "wear": 0.5, "vary": 0.4, "crease": 0.26, "pleat": (5, 5, 1.2), "grain": 0.1}, "patch": {"edge": "B08A6A", "fall": 0.35, "wear": 0.5, "vary": 0.4, "grain": 0.16},
         "leather": {"edge": "B87E54", "wear": 0.5, "wrinkle": 0.4}, "b_strap": {"edge": "C48C5C", "wear": 0.6, "fall": 0.25, "vary": 0.5, "wrinkle": 0.5, "under": 0.3},
-        "c_fray": {"edge": "E8C594", "fall": 0.2, "lift": 0.3, "fold": 0.2, "vary": 0.2, "flow": 0.6, "sink": 0.8, "wear": 0.5, "crease": 0.05, "grain": 0.1},
+        "c_fray": {"edge": "BE9462", "fall": 0.2, "lift": 0.3, "fold": 0.2, "vary": 0.2, "flow": 0.6, "sink": 0.8, "wear": 0.5, "crease": 0.05, "grain": 0.1},
         "b_vest": {"edge": "8E4238", "fall": 0.3, "sink": 0.9, "wear": 0.3, "vary": 0.4, "crease": 0.1, "pleat": (1.8, 1.8, 0.3), "grain": 0.1},
         "b_belly": {"bald": 0.06, "edge": "B08A5C", "fall": 0.0, "luck": 0.0, "wear": 0.3, "vary": 0.25, "crease": 0.16, "pleat": (1.6, 1.6, 0.7), "grain": 0.1}, "b_sleeve": {"edge": "BE9E70", "fall": 0.35, "wear": 0.4, "vary": 0.6, "crease": 0.24, "pleat": (1.4, 1.4, 2.6), "grain": 0.1}}
 
@@ -706,7 +706,7 @@ def after(obj, a):
         if key == "m_blaze":  # топка за челюстью: белая середина, к железу — рыжее
             q = Brush(mat)
             d = q.vec("LENGTH", q.vec("MULTIPLY", q.vec("SUBTRACT", q.at, tuple(V(0, 1384, 706))), (0.75, 0.5, 1.0)))
-            q.burn(q.ramp(q.add(q.times(d, 1 / (20 * KP)), q.mid(q.noise(7, detail=1.0, src=q.at), 0.2)), (0.0, "FFF6D0"), (0.4, "FFDD86"), (0.75, "FFB040"), (1.0, "F88A24"), way="B_SPLINE"))
+            q.burn(q.ramp(q.add(q.times(d, 1 / (20 * KP)), q.mid(q.noise(7, detail=1.0, src=q.at), 0.2)), (0.0, "FFF0B8"), (0.3, "FFC95C"), (0.55, "F08A24"), (0.8, "A83E0C"), (1.0, "3A1206"), way="B_SPLINE"))
         elif key in GLOW:
             hand_fire(mat, key)
         elif key in VOID:  # без отблесков неба

@@ -30,7 +30,7 @@ CLOTH = {"l_belly": ("6B4C2E", "2E1D12", "9A7448", None, 0.1, 0.05), "l_canvas":
          "l_side": ("6C482C", "2E1B0E", "906A42", None, 0.1, 0.0), "l_red": ("7E3A35", "381618", "A6544A", None, 0.1, 0.0),
          "l_brown": ("64402C", "2E1A11", "94644A", None, 0.1, 0.0), "l_patch": ("523628", "2A1912", "745040", None, 0.12, 0.0),
          "l_in": ("2C1D13", "150D08", "42301F", None, 0.1, 0.0),
-         "l_pants": ("332A1A", "120E09", "4A3E26", None, 0.1, 0.0), "l_belt": ("5E301F", "2A130B", "8E5636", None, 0.1, 0.0),
+         "l_pants": ("52452B", "1F190E", "76643E", None, 0.1, 0.0), "l_belt": ("5E301F", "2A130B", "8E5636", None, 0.1, 0.0),
          "l_beltL": ("56301D", "26120A", "804E2D", None, 0.1, 0.0), "l_pouch": ("482B1B", "180C07", "6E472B", None, 0.1, 0.0),
          "l_flap": ("4E2D1B", "1F110A", "74482A", None, 0.1, 0.0), "l_wrap": ("5C3A26", "24130B", "8C5C3E", None, 0.12, 0.0),
          "l_strap": ("683826", "2C150D", "945C3C", None, 0.1, 0.0), "l_boot": ("5A3623", "24120B", "865438", None, 0.12, 0.0),
@@ -45,7 +45,7 @@ HAND = {"l_belly": {"bald": 0.06, "edge": "8C6840", "fall": 0.3, "wear": 0.3, "v
         "l_red": {"bald": 0.06, "edge": "CC7E6E", "fall": 0.4, "wear": 0.5, "vary": 0.2, "crease": 0.2, "pleat": (3.4, 3.4, 0.4), "grain": 0.08},
         "l_brown": {"bald": 0.06, "edge": "D09C70", "fall": 0.45, "wear": 0.6, "vary": 0.2, "crease": 0.18, "pleat": (3.4, 3.4, 0.4), "grain": 0.1},
         "l_patch": {"bald": 0.06, "edge": "9C785E", "fall": 0.3, "wear": 0.5, "vary": 0.25, "grain": 0.16},
-        "l_pants": {"bald": 0.06, "edge": "6A5C38", "fall": 0.15, "wear": 0.2, "vary": 0.25, "crease": 0.08, "pleat": (1.2, 1.2, 3.2), "grain": 0.08, "sink": 0.3},
+        "l_pants": {"bald": 0.06, "edge": "6A5C38", "fall": 0.15, "wear": 0.2, "vary": 0.25, "crease": 0.16, "pleat": (1.2, 1.2, 3.2), "grain": 0.08, "sink": 0.1},
         "l_belt": {"bald": 0.06, "edge": "C48C5C", "wear": 0.6, "vary": 0.2, "wrinkle": 0.4, "under": 0.3},
         "l_beltL": {"bald": 0.06, "edge": "C48E5C", "wear": 0.6, "vary": 0.2, "wrinkle": 0.4, "under": 0.3},
         "l_pouch": {"bald": 0.04, "edge": "A8703F", "wear": 0.0, "vary": 0.4, "wrinkle": 0.3, "fall": 0.6, "under": 0.3},
@@ -78,7 +78,7 @@ BUTTONS = ((1, 46, -34, 1138, (1, -0.35)), (-1, 47, -10, 1138, (1, 0.1)))  # б�
 GLINT = {"l_ball": ((Vector((69, 1737, 901)), (1, 1, 1), 3, 23, 0.7),),
          "l_gold": ((Vector((72, 1455, 916)), (1, 1, 1), 5, 12, 0.95), (Vector((77, 1470, 935)), (1, 1, 1), 2, 9, 0.7))}
 # резкие блики кистью: ломаная (вдоль, строка, полуширина); вдоль — по дуге от середины, у задника — отступ наружу
-KNEE_GLEAM = (((-12, 1035, 0), (-5, 1027, 1.5), (5, 1020, 2.0), (12, 1016, 0)), ((-1, 1036, 0), (6, 1030, 0.9), (13, 1026, 0)))
+KNEE_GLEAM = (((-12, 1035, 0), (-5, 1027, 0.9), (5, 1020, 1.2), (12, 1016, 0)), ((-20, 1012, 0), (-9, 1019, 0.8), (3, 1022, 1.1), (15, 1030, 0)))
 SHIN_GLEAM = ((-25, 1128, 0), (-12, 1124, 0.9), (4, 1121, 1.4), (18, 1118.5, 1.9), (28, 1119.5, 1.0), (44, 1122, 0))
 TOE_GLEAM = ((-62, 1164, 0), (-44, 1160, 0.9), (-22, 1156.5, 1.6), (-6, 1153, 2.3), (8, 1155, 1.7), (24, 1159.5, 1.2), (38, 1157.5, 1.7), (54, 1161, 0))
 HEEL_GLEAM = ((-21, 1159, 0), (-9, 1156.5, 1.5), (3, 1155.5, 1.1), (14, 1155, 0))
@@ -444,6 +444,11 @@ def gleam(q, u, r, rows, more=0.0):
     return q.smooth(d, 0.45, -0.45), e
 
 
+def broken(q, k):
+    """Сила блика вразнобой: от почти ничего до k — на левой и правой ноге по-своему."""
+    return q.times(q.smooth(q.noise(2.4, move=57, detail=2.0, src=q.at), 0.38, 0.62), k)
+
+
 def leg_axes(q, x, o, deg):
     """Оси ноги в росписи, обе ноги разом: наружу и вперёд."""
     k, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
@@ -482,8 +487,8 @@ def knee(q, col, x, r):
     col = q.mix(q.times(q.smooth(q.noise(2.9, move=33, detail=2.0, warp=0.5), 0.55, 0.6), 0.5), col, q.mix(1.0, col, "B06A48", "MULTIPLY"))
     face = q.times(q.times(q.smooth(arc, -16, -13), q.smooth(arc, 18, 15)), q.smooth(q.add(r, q.mid(q.noise(3.4, move=73, detail=2.0, src=q.at), 6)), 1041, 1038))
     col = q.mix(q.times(face, 0.4), col, "A07A52")
-    for path in KNEE_GLEAM:
-        col = q.mix(q.times(gleam(q, arc, r, path)[0], 0.9), col, HAND["l_knee"]["edge"])
+    for path, side in zip(KNEE_GLEAM, (q.smooth(x, 5, -5), q.smooth(x, -5, 5))):  # царапины на коленях разные
+        col = q.mix(q.times(q.times(gleam(q, arc, r, path)[0], side), 0.6), col, "C8AA7C")
     return col, rim(q, arc, r, KNEE_PLATE[0], KNEE_PLATE[-1])
 
 
@@ -501,7 +506,7 @@ def guard(q, col, x, r):
     spot, e = gleam(q, arc, r, SHIN_GLEAM)
     rise = q.times(q.smooth(q.add(e, q.times(q.noise((9, 9, 0.5), move=75, detail=1.0, src=q.at), 16)), 0, 4), q.smooth(e, 0.4, -0.4))  # штрихи вверх от блика
     col = q.mix(q.times(q.times(rise, q.smooth(q.math("ABSOLUTE", q.add(arc, -8)), 36, 14)), 0.4), col, "A47C48")
-    return q.mix(spot, col, HAND["l_shin"]["edge"]), edge
+    return q.mix(q.times(spot, broken(q, 0.55)), col, "D8BE8E"), edge
 
 
 def cap(q, col, x, r):
@@ -516,7 +521,7 @@ def cap(q, col, x, r):
         col = q.mix(q.times(q.times(q.times(q.smooth(e, 24, 2), q.smooth(e, -0.4, 0.4)), flat), 0.75), col, "3E2516")
         col = rusty(q, col, way, r, spots, here)
         col = q.mix(q.times(halo, q.times(here, 0.7)), col, "B08A58")
-        col = q.mix(q.times(spot, here), col, HAND["l_toe"]["edge"])
+        col = q.mix(q.times(q.times(spot, here), broken(q, 0.6)), col, "E0C694")
     toe = q.add(f, q.times(track(q, r, ((1136, 36), (1161, 31), (1183, 22))), -1))
     heel = q.times(q.add(r, q.times(track(q, f, ((-77, 1144), (-65, 1152), (-36, 1183))), -1)), 0.75)
     return col, q.math("MAXIMUM", q.add(q.mix(q.math("GREATER_THAN", f, 0), heel, toe), 0), q.times(q.smooth(r, 1173, 1177), 40))

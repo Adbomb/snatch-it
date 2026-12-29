@@ -33,7 +33,7 @@ GUARD = {"L": (0.77, 0.64, 0), "R": (0.9, -0.43, 0)}  # куда разведе�
 FLAME = 97
 KEY = Vector((-0.35, -0.62, 0.7))  # откуда главный свет (оси модели)
 COIL = (Vector((116, 1826, 548)), Vector((118, 1845, 652)))  # змеевик: верх, низ
-TURN, SKEW = 4, 3.0  # рёбер, наклон витка
+TURN, SKEW = 6, 3.0  # витков, их наклон
 DRUM = (Vector((51, 1742, 375)), Vector((37, 1742, 497)))  # бочка: верх, низ
 # раструбы: середина, наружу, радиус, краска обода; чёрная дыра и светлый обод нарисованы на торце
 HOLES = {
@@ -418,7 +418,7 @@ def winding(mat, key):
     d, r, out = along(q, COIL[0], COIL[1] - COIL[0])
     _, u, _ = basis(COIL[1] - COIL[0])
     lean = q.math("DIVIDE", q.vec("DOT_PRODUCT", out, (u.x, u.y, -u.z)), r)
-    step = ((COIL[1] - COIL[0]).length - 9) / TURN / 2
+    step = ((COIL[1] - COIL[0]).length - 9) / TURN
     col = sheen(q, col, "D06A34", out, COIL[1] - COIL[0], 0.5)
     k = q.math("FRACT", q.times(q.add(d, q.times(lean, -SKEW), -1), 1 / step))
     gap = q.math("MINIMUM", k, q.math("SUBTRACT", 1.0, k))
@@ -503,17 +503,16 @@ def lamp(a, side):
 
 
 def pans(a):
-    """Связка на левом боку: на штыре — длинное звено цепи, на нём сковорода; назад от звена отходит крюк, на его конце — медный ковш."""
+    """Связка на левом боку: на штыре — длинное звено цепи, на нём сковорода; медный ковш — на крючке под пружиной (`coil`)."""
     a.group = "Pans"
-    x, c, r = RIG["Pans"][1]
+    x, c, r = 140, 1790, 652
     hoop(a, "j_iron", (x + 2, c, r + 20), (1, 0.15, 0), 11, 5, 4, 2.4)
     o, n = PAN
     spin(a, o, n, [(34, -10, "j_iron"), (43.5, 7, "j_pan"), (31.5, -5, "j_pan")], 9)
     grasp(a, "j_iron", o, n, PAN_TOP, 36, (8, 6), (0, 6))
     o, n = LADLE
-    spin(a, o, n, [(26, -36, "j_copper"), (39, 11, "j_copper"), (34, 12, "j_copper"), (26, -19, "j_copper")], 7)
+    spin(a, o, n, [(26, -36, "j_copper"), (39, 11, "j_copper"), (34, 12, "j_copper"), (26, -19, "j_copper")], 9)
     grasp(a, "j_copper", o, n, LADLE_TOP, 32, (8, 6), (3, 9))
-    wire(a, "j_iron", [(x + 3, c, r + 33), (x + 9, LADLE_TOP[1] + 8, r + 30)], 7, (1, 0, 0), 3)
     a.group = "Sack"
     wire(a, "j_iron", [(x - 30, c, r + 5), (x + 9, c, r + 1)], 8, (0, 0, -1))
 
@@ -553,11 +552,12 @@ def drum(a):
 
 
 def coil(a):
-    """Медный змеевик на левом боку сзади: четыре ребра с наклоном (на каждом нарисовано по два витка), снизу железная крышка."""
+    """Медная пружина на левом боку сзади: шесть витков с глубокими щелями, снизу железный стержень с крючком для ковша."""
     a.group = "Sack"
     size = (COIL[1] - COIL[0]).length - 9
-    rows = [(28.5 if i % 2 else 25, size * i / (2 * TURN), "j_coil") for i in range(1, 2 * TURN)]
-    spin(a, COIL[0], COIL[1] - COIL[0], [*rows, (21, size, "j_iron"), (0, size + 11, "j_iron")], 6, slant=SKEW)
+    rows = [(29 if i % 2 else 20.5, size * i / (2 * TURN), "j_coil") for i in range(1, 2 * TURN)]
+    spin(a, COIL[0], COIL[1] - COIL[0], [*rows, (15, size, "j_iron"), (0, size + 9, "j_iron")], 6, slant=SKEW)
+    wire(a, "j_iron", [(119, 1845, 640), (120, 1848, 668), (149, 1860, 675), (149, 1861, 690)], 8, (0, 0, 1), 3)
 
 
 def kettle(a):
@@ -617,6 +617,7 @@ def keys(a):
     key(a, (112, 1818, 832), (0, 0.03, 1), (0.7, -0.71, 0), 76, 5.4, 6, ((1.6, 3.2), (4.0, 2.4)))
     key(a, (90, 1849, 810), (0, 0.06, 1), (0.7, -0.71, 0), 60, 5.4, 6, ((1.6, 3.2), (4.0, 2.4)))
     wire(a, "j_iron", [(82, 1814, 803), (112, 1818, 819)], 6, (0, 0, -1), 3)
+    wire(a, "j_iron", [(72, 1840, 778), (91, 1849, 798)], 6, (0, 0, -1), 3)
 
 
 def wrench(a):

@@ -1,7 +1,7 @@
-# show.py -- <папка модуля|base> <папка кадров> <кадры через ;>: Барахольщик рядом с новым псом и героем; издалека днём и в грозу
+# show.py -- <папка модуля|base> <папка кадров> <кадры через ;>: Барахольщик рядом с новым псом и героем; издалека днём и в грозу (кадры pair, far_day, far_storm); запуск — blend.sh
 import sys, os, json, math, types
 i=sys.argv.index('--'); src,out,names=sys.argv[i+1:i+4]
-R='C:/Users/uzhgb/snatch-it/scripts/blender/bosses2'; sys.path[:0]=[src,R]; os.makedirs(out,exist_ok=True)
+R='C:/Users/uzhgb/snatch-it/scripts/blender/bosses2'; sys.path[:0]=[src,R,R+'/tools']; os.makedirs(out,exist_ok=True)
 import bpy
 from mathutils import Matrix, Vector
 DOG='C:/Users/uzhgb/snatch-it-tools/bosses2/Boss1Dog2Fur.blend'
@@ -13,7 +13,9 @@ text=open(R+'/boss_motion_show.py',encoding='utf-8').read().rsplit('main()',1)[0
 show=types.ModuleType('show'); show.__file__=R+'/boss_motion_show.py'; exec(compile(text,'show','exec'),show.__dict__)
 boss=show.Boss(sc,'Boss1Dog2Fur')
 import boss_parts2, z4_stump_boss
-import brute2_poses as Q
+import brute2_cache, brute2_poses as Q
+os.environ.setdefault('BRUTE_ONLY','main,pack,junk,arml,armr,legs')
+brute2_cache.use(Q,os.path.join(os.path.dirname(os.path.abspath(out)),'brute2_full.blend'))  # готовая сборка, та же, что у brute2_fast
 SIZE=Q.F.SIZE; K=1/SIZE
 for n,o in boss.parts.items(): o.hide_render=n.startswith('Eyelid')
 frame={n:[*boss.pivot[n],0,0,0,1] for n in boss.parts}
@@ -49,7 +51,7 @@ def scene(kind):
     made.clear(); old=set(bpy.data.objects)
     if kind=='studio':
         p=Q.S.Preview(sc.collection); sc.view_settings.exposure=-.58; Q.cycles(sc); sc.cycles.samples=int(os.environ.get('SAMPLES',32))
-        for l,_ in p.lights: l.location=Vector(l.location)*1.7; l.data.energy*=3.1; l.data.size*=1.7
+        for l,_ in p.lights: l.location=Vector(l.location)*2.4; l.data.energy*=6; l.data.size*=2.4
     else:
         show.world(sc,kind=='storm'); sc.view_settings.exposure=0
         for o in set(bpy.data.objects)-old:
