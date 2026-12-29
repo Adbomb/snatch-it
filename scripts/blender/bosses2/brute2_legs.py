@@ -9,11 +9,13 @@ LegLower — голень: ремни, обмотка, щиток, бляхи; F
 Зависит от: boss_parts2.py, brute2_forms.py, brute2_paint.py.
 """
 
+import copy
 import math
 import os
 import sys
 
 import bmesh
+import bpy
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,37 +26,39 @@ import brute2_paint as paint  # noqa: E402
 from brute2_paint import KP  # noqa: E402
 
 RUST = ("6E3E22", "361D10", "5C3C24")
-CLOTH = {"l_belly": ("8A633A", "38241A", "B48A58", None, 0.1, 0.0), "l_canvas": ("996A40", "4A2A18", "CB9A62", None, 0.1, 0.0),
-         "l_red": ("7E3A35", "381618", "A6544A", None, 0.1, 0.0), "l_brown": ("64402C", "2E1A11", "94644A", None, 0.1, 0.0),
-         "l_patch": ("523628", "2A1912", "745040", None, 0.12, 0.0), "l_in": ("2C1D13", "150D08", "42301F", None, 0.1, 0.0),
-         "l_pants": ("4F4027", "1C150D", "75603A", None, 0.1, 0.0), "l_belt": ("5E301F", "2A130B", "8E5636", None, 0.1, 0.0),
-         "l_beltL": ("683824", "2F160C", "A0663E", None, 0.1, 0.0), "l_pouch": ("683822", "2A140C", "9C5E3A", None, 0.1, 0.0),
-         "l_flap": ("80492A", "3A1D10", "B87E4C", None, 0.1, 0.0), "l_wrap": ("5C3A26", "24130B", "8C5C3E", None, 0.12, 0.0),
+CLOTH = {"l_belly": ("6B4C2E", "2E1D12", "9A7448", None, 0.1, 0.05), "l_canvas": ("996A40", "4A2A18", "CB9A62", None, 0.1, 0.0),
+         "l_side": ("6C482C", "2E1B0E", "906A42", None, 0.1, 0.0), "l_red": ("7E3A35", "381618", "A6544A", None, 0.1, 0.0),
+         "l_brown": ("64402C", "2E1A11", "94644A", None, 0.1, 0.0), "l_patch": ("523628", "2A1912", "745040", None, 0.12, 0.0),
+         "l_in": ("2C1D13", "150D08", "42301F", None, 0.1, 0.0),
+         "l_pants": ("332A1A", "120E09", "4A3E26", None, 0.1, 0.0), "l_belt": ("5E301F", "2A130B", "8E5636", None, 0.1, 0.0),
+         "l_beltL": ("56301D", "26120A", "804E2D", None, 0.1, 0.0), "l_pouch": ("482B1B", "180C07", "6E472B", None, 0.1, 0.0),
+         "l_flap": ("4E2D1B", "1F110A", "74482A", None, 0.1, 0.0), "l_wrap": ("5C3A26", "24130B", "8C5C3E", None, 0.12, 0.0),
          "l_strap": ("683826", "2C150D", "945C3C", None, 0.1, 0.0), "l_boot": ("5A3623", "24120B", "865438", None, 0.12, 0.0),
          "l_sole": ("5E3E2A", "24150D", "8C6040", None, 0.12, 0.0)}
-METAL = {"l_knee": ("5A3A24", "1D100A", "C49C70", 0.45, RUST), "l_shin": ("553720", "1D1008", "C09A66", 0.5, RUST), "l_toe": ("765030", "2A180C", "DDB67C", 0.4, RUST),
-         "l_claw": ("5E4230", "1E120B", "A07C5A", 0.3, RUST), "l_rivet": ("7C4E30", "24120A", "BC8A5C", 0.15, RUST), "l_buckle": ("5A5047", "1E1814", "948878", 0.3, RUST),
+METAL = {"l_knee": ("5A3A24", "1D100A", "C49C70", 0.45, RUST), "l_shin": ("4E3420", "1D110A", "7E5A34", 0.35, RUST), "l_toe": ("6E4C2E", "2A180C", "A88252", 0.3, RUST),
+         "l_claw": ("5E4230", "1E120B", "8E6C4C", 0.3, RUST), "l_rivet": ("7C4E30", "24120A", "B48050", 0.15, RUST), "l_buckle": ("5A5047", "1E1814", "948878", 0.3, RUST),
          "l_iron": ("5C534A", "1C1612", "B4AA9C", 0.35, RUST), "l_ball": ("6C4830", "26150C", "CB9C70", 0.35, RUST),
          "l_gold": ("BC8C38", "5E4012", "FFE08C", 0.0, ("7A5428", "4A331C", "94692F"))}
-HAND = {"l_belly": {"bald": 0.06, "edge": "B08A5C", "fall": 0.3, "wear": 0.3, "vary": 0.25, "crease": 0.16, "pleat": (1.6, 1.6, 0.7), "grain": 0.1},
+HAND = {"l_belly": {"bald": 0.06, "edge": "8C6840", "fall": 0.3, "wear": 0.3, "vary": 0.25, "crease": 0.16, "pleat": (1.6, 1.6, 0.7), "grain": 0.1},
         "l_canvas": {"bald": 0.06, "edge": "F0CB90", "fall": 0.4, "wear": 0.7, "vary": 0.2, "crease": 0.2, "pleat": (3.2, 3.2, 0.5), "grain": 0.1},
+        "l_side": {"bald": 0.0, "edge": "B08A58", "fall": 0.2, "wear": 0.4, "vary": 0.25, "grain": 0.14},
         "l_red": {"bald": 0.06, "edge": "CC7E6E", "fall": 0.4, "wear": 0.5, "vary": 0.2, "crease": 0.2, "pleat": (3.4, 3.4, 0.4), "grain": 0.08},
         "l_brown": {"bald": 0.06, "edge": "D09C70", "fall": 0.45, "wear": 0.6, "vary": 0.2, "crease": 0.18, "pleat": (3.4, 3.4, 0.4), "grain": 0.1},
         "l_patch": {"bald": 0.06, "edge": "9C785E", "fall": 0.3, "wear": 0.5, "vary": 0.25, "grain": 0.16},
-        "l_pants": {"bald": 0.06, "edge": "9A8452", "fall": 0.15, "wear": 0.35, "vary": 0.25, "crease": 0.26, "pleat": (1.2, 1.2, 3.2), "grain": 0.08, "sink": 0.3},
+        "l_pants": {"bald": 0.06, "edge": "6A5C38", "fall": 0.15, "wear": 0.2, "vary": 0.25, "crease": 0.08, "pleat": (1.2, 1.2, 3.2), "grain": 0.08, "sink": 0.3},
         "l_belt": {"bald": 0.06, "edge": "C48C5C", "wear": 0.6, "vary": 0.2, "wrinkle": 0.4, "under": 0.3},
-        "l_beltL": {"bald": 0.06, "edge": "E6B07C", "wear": 0.8, "vary": 0.2, "wrinkle": 0.4, "under": 0.3},
-        "l_pouch": {"bald": 0.06, "edge": "D69A66", "wear": 0.8, "vary": 0.2, "wrinkle": 0.12, "fall": 0.45, "under": 0.3},
-        "l_flap": {"bald": 0.06, "edge": "ECB680", "wear": 0.9, "vary": 0.2, "wrinkle": 0.12, "fall": 0.4, "under": 0.3},
+        "l_beltL": {"bald": 0.06, "edge": "C48E5C", "wear": 0.6, "vary": 0.2, "wrinkle": 0.4, "under": 0.3},
+        "l_pouch": {"bald": 0.04, "edge": "A8703F", "wear": 0.0, "vary": 0.4, "wrinkle": 0.3, "fall": 0.6, "under": 0.3},
+        "l_flap": {"bald": 0.04, "edge": "B07848", "wear": 0.0, "vary": 0.4, "wrinkle": 0.0, "fall": 0.4, "under": 0.3},
         "l_wrap": {"bald": 0.06, "edge": "BC8258", "wear": 0.5, "vary": 0.25, "fall": 0.2},
         "l_strap": {"bald": 0.06, "edge": "CC9264", "wear": 0.8, "vary": 0.2, "wrinkle": 0.3, "under": 0.3},
         "l_boot": {"bald": 0.06, "edge": "B07C52", "wear": 0.5, "vary": 0.25, "wrinkle": 0.5, "fall": 0.4},
         "l_sole": {"bald": 0.06, "edge": "D0A070", "wear": 0.8, "vary": 0.25, "fall": 0.3},
         "l_knee": {"edge": "EAD4AE", "wear": 0.0, "shine": 0.2, "fall": 0.3, "vary": 0.7, "chip": 0.15, "grime": 0.8, "brush": 0.1},
-        "l_shin": {"edge": "E8C898", "wear": 0.0, "shine": 0.2, "fall": -0.5, "vary": 0.8, "chip": 0.15, "grime": 0.6, "brush": 0.1},
-        "l_toe": {"edge": "F6DCAE", "wear": 0.15, "shine": 0.35, "fall": 0.7, "vary": 0.8, "chip": 0.15, "grime": 0.8, "brush": 0.1},
-        "l_claw": {"edge": "F2DCBA", "wear": 0.8, "shine": 0.1, "fall": 1.1, "chip": 0.0, "scratch": 0.0},
-        "l_rivet": {"edge": "E4BE90", "wear": 0.3, "shine": 0.5, "chip": 0.0, "fall": 0.7},
+        "l_shin": {"edge": "F0DEB4", "wear": 0.0, "shine": 0.0, "fall": -0.35, "vary": 0.5, "chip": 0.0, "grime": 0.6, "brush": 0.1},
+        "l_toe": {"edge": "F6E4BC", "wear": 0.0, "shine": 0.0, "fall": 0.4, "vary": 0.5, "chip": 0.0, "grime": 0.8, "brush": 0.1},
+        "l_claw": {"edge": "D8C098", "wear": 0.8, "shine": 0.1, "fall": 1.1, "chip": 0.0, "scratch": 0.0},
+        "l_rivet": {"edge": "D8A86C", "wear": 0.3, "shine": 0.5, "chip": 0.0, "fall": 0.7},
         "l_buckle": {"edge": "F4ECDE", "wear": 0.9, "shine": 0.15, "fall": 0.6, "chip": 0.2, "line": 0.04},
         "l_iron": {"edge": "F4ECDE", "wear": 0.9, "shine": 0.5, "chip": 0.0, "line": 0.04},
         "l_ball": {"edge": "F6DCB4", "wear": 0.15, "shine": 0.3, "fall": 0.9, "chip": 0.0, "brush": 0.1},
@@ -69,12 +73,20 @@ def frame(o, deg, s):
 
 
 KNEE, SHIN, FOOT = ((97, 1606), 12), ((102, 1618), 12), ((102, 1618), 17)  # оси ноги: место, разворот носка
-BUTTONS = ((1, 46, -37, 1141, (1, -0.35)), (-1, 47, -10, 1138, (1, 0.1)))  # бляхи у щиколотки: сторона, наружу, вперёд, строка, куда смотрит
-# нарисованные блики: точка, сжатие осей, радиусы «полный» и «нет», сила; круги на бляхах — середины
-GLINT = {"l_knee": ((frame(*KNEE, 1)(-6, 72, 1027), (1.1, 0.8, 1.3), 7, 28, 0.8),),
-         "l_toe": ((frame(*FOOT, 1)(-6, 88, 1155), (0.7, 0.7, 2.6), 9, 38, 0.85),
-                  (frame(*FOOT, 1)(-6, -78, 1152), (0.7, 0.8, 1.9), 7, 36, 0.5)), "l_ball": ((Vector((69, 1737, 901)), (1, 1, 1), 3, 23, 0.7),),
+BUTTONS = ((1, 46, -34, 1138, (1, -0.35)), (-1, 47, -10, 1138, (1, 0.1)))  # бляхи у щиколотки: сторона, наружу, вперёд, строка, куда смотрит
+# мягкие блики: точка, сжатие осей, радиусы «полный» и «нет», сила; круги на бляхах — середины
+GLINT = {"l_ball": ((Vector((69, 1737, 901)), (1, 1, 1), 3, 23, 0.7),),
          "l_gold": ((Vector((72, 1455, 916)), (1, 1, 1), 5, 12, 0.95), (Vector((77, 1470, 935)), (1, 1, 1), 2, 9, 0.7))}
+# резкие блики кистью: ломаная (вдоль, строка, полуширина); вдоль — по дуге от середины, у задника — отступ наружу
+KNEE_GLEAM = (((-12, 1035, 0), (-5, 1027, 1.5), (5, 1020, 2.0), (12, 1016, 0)), ((-1, 1036, 0), (6, 1030, 0.9), (13, 1026, 0)))
+SHIN_GLEAM = ((-25, 1128, 0), (-12, 1124, 0.9), (4, 1121, 1.4), (18, 1118.5, 1.9), (28, 1119.5, 1.0), (44, 1122, 0))
+TOE_GLEAM = ((-62, 1164, 0), (-44, 1160, 0.9), (-22, 1156.5, 1.6), (-6, 1153, 2.3), (8, 1155, 1.7), (24, 1159.5, 1.2), (38, 1157.5, 1.7), (54, 1161, 0))
+HEEL_GLEAM = ((-21, 1159, 0), (-9, 1156.5, 1.5), (3, 1155.5, 1.1), (14, 1155, 0))
+# пятна ржавчины: вдоль, строка, полуоси
+SHIN_RUST = ((-23, 1092, 11, 7), (41, 1098, 10, 9), (88, 1112, 13, 8))
+TOE_RUST = ((10, 1145, 26, 6), (-46, 1150, 13, 5), (62, 1148, 16, 6), (-30, 1175, 14, 5), (42, 1173, 16, 5))
+HEEL_RUST = ((17, 1173, 16, 6),)
+TRIM = {"l_knee": 0.2, "l_shin": 0.12, "l_toe": 0.12}  # стальная кромка: у наколенника борт острее, поэтому шире
 STUDS = {}  # места заклёпок по краскам пластин: собирает stud, тень вокруг рисует forged
 ROUND = {"l_shin": [(frame(*SHIN, 1)(e * (u + x * 4), f + y * 4, r), 10.6) for e, u, f, r, (x, y) in BUTTONS], "l_gold": [((85, 1470, 947), 13.2), ((69, 1455, 921), 12.6)]}
 # швы: (ось, сторона) грани → ломаные (вдоль, строка); справа по ходу — нижний слой: на нём тень. Верхний и нижний швы сзади встречают дугу в разных местах, чтобы не вышел крест
@@ -131,9 +143,29 @@ def most(q, a, b):
     return b if a is None else q.math("MAXIMUM", a, b)
 
 
-def seam(q, u, r, path, step=6.6, long=8.0):
+def boxed(q, draw, *flat):
+    """Рисунок draw(кисть, *flat) → два числа в своей группе узлов: в общей схеме на тысячи узлов каждый новый узел ставится всё дольше."""
+    tree = bpy.data.node_groups.new("brute_seam", "ShaderNodeTree")
+    for i in range(len(flat)):
+        tree.interface.new_socket(f"in{i}", in_out="INPUT", socket_type="NodeSocketFloat")
+    tree.interface.new_socket("at", in_out="INPUT", socket_type="NodeSocketVector")
+    for name in ("a", "b"):
+        tree.interface.new_socket(name, in_out="OUTPUT", socket_type="NodeSocketFloat")
+    inner = copy.copy(q)
+    inner.nt = tree
+    start, end = tree.nodes.new("NodeGroupInput"), tree.nodes.new("NodeGroupOutput")
+    inner.at = inner.own = start.outputs["at"]
+    for sock, x in zip(end.inputs, draw(inner, *start.outputs[: len(flat)])):
+        tree.links.new(x, sock)
+    box = q.node("Group", node_tree=tree)
+    for sock, x in zip(box.inputs, (*flat, q.at)):
+        q.put(sock, x)
+    return box.outputs["a"], box.outputs["b"]
+
+
+def seam(q, u, r, path, step=6.6, long=8.0, fine=False):
     """Шов: нитка и тень под верхним слоем. Стежки косые, через один по разные стороны шва: ни один его не пересекает — крестов нет;
-    у концов шва стежков нет, чтобы не легли на соседний шов."""
+    у концов шва стежков нет, чтобы не легли на соседний шов. fine — стежки вдвое тоньше, длина и наклон вразнобой."""
     thread = shade = None
     wave = q.mid(q.noise(5.0, move=16, detail=1.0, src=q.at), 3.0)
     for p0, p1 in zip(path, path[1:]):
@@ -143,9 +175,9 @@ def seam(q, u, r, path, step=6.6, long=8.0):
         i = q.math("FLOOR", q.times(t, 1 / step))
         luck, turn = (q.math("FRACT", q.times(q.math("SINE", q.add(q.times(i, w), p0[0] * 0.37 + p0[1] * 0.11)), 437.58)) for w in (12.99, 78.23))
         h = q.times(e, q.add(1.0, q.times(q.math("FLOORED_MODULO", i, 2.0), -2.0)))
-        f = q.add(q.times(q.add(q.math("FRACT", q.times(t, 1 / step)), -0.5), step), q.times(h, q.mid(turn, 0.9)))
-        tip = q.smooth(q.add(h, q.times(luck, -0.45 * long)), long * 0.6 + 0.6, long * 0.6 - 0.6)
-        stitch = q.times(q.smooth(q.math("ABSOLUTE", f), 1.15, 0.6), q.times(q.smooth(h, -0.4, 0.4), tip))
+        f = q.add(q.times(q.add(q.math("FRACT", q.times(t, 1 / step)), -0.5), step), q.times(h, q.mid(turn, 1.4 if fine else 0.9)))
+        tip = q.smooth(q.add(h, q.times(luck, (-0.7 if fine else -0.45) * long)), long * 0.6 + 0.6, long * 0.6 - 0.6)
+        stitch = q.times(q.smooth(q.math("ABSOLUTE", f), *((0.65, 0.3) if fine else (1.15, 0.6))), q.times(q.smooth(h, -0.4, 0.4), tip))
         if p0 == path[0] != path[-1]:
             stitch = q.times(stitch, q.smooth(t, 4.6, 5.4))
         if p1 == path[-1] != path[0]:
@@ -163,12 +195,12 @@ def border(q, u, r, quad):
     return out
 
 
-def folds(q, col, scale, shift, dark, light, k, move=12, src=None):
-    """Складки: рельеф из шума, освещённый со стороны shift: светлый скат и тёмный скат рядом."""
+def folds(q, col, scale, shift, dark, light, k, move=12, src=None, crest=(0.03, 0.14)):
+    """Складки: рельеф из шума, освещённый со стороны shift: светлый скат и тёмный скат рядом. crest — от какой крутизны светлеет скат."""
     a, b = (q.noise(scale, move=move, detail=0.0, warp=0.3, src=p) for p in (src or q.at, q.vec("ADD", src or q.at, shift)))
     d = q.math("SUBTRACT", a, b)
     col = q.mix(q.times(q.smooth(d, -0.015, -0.12), k), col, dark)
-    return q.mix(q.times(q.smooth(d, 0.03, 0.14), k * 0.7), col, light)
+    return q.mix(q.times(q.smooth(d, *crest), q.times(k, 0.7)), col, light)
 
 
 def line(q, x, r, p0, p1, wide):
@@ -178,42 +210,76 @@ def line(q, x, r, p0, p1, wide):
 
 
 def sewn(mat, key):
-    """Юбка: общая ткань, складки от пояса, швы и заплаты, вытертый край с тёмными надрывами."""
+    """Юбка: общая ткань, складки от пояса, швы и заплаты, вытертый край с тёмными надрывами. Бок (l_side) темнее переда, свои складки."""
     cloth(mat, key)
     q, col, x, r = over(mat)
     c = column(q)
     nx, ny, _ = q.split(q.n)
-    col = folds(q, col, (3.6, 3.6, 0.3), (-0.08, -0.08, 0.03), CLOTH[key][1], CLOTH[key][2], 0.5)
+    side = q.smooth(q.math("ABSOLUTE", nx), 0.35, 0.65) if key == "l_side" else 0.0
+    if key == "l_side":
+        col = q.mix(side, q.mix(1.0, col, (1.42, 1.42, 1.42, 1), "MULTIPLY"), flank_folds(q, col, c, r))
+    col = folds(q, col, (3.6, 3.6, 0.3), (-0.08, -0.08, 0.03), CLOTH[key][1], CLOTH[key][2], q.times(q.add(1.0, q.times(side, -1)), 0.5))
     flank = q.math("GREATER_THAN", q.math("ABSOLUTE", nx), q.math("ABSOLUTE", ny))
     thread = shade = None
-    for (axis, side), paths in SEAMS.items():
+    for (axis, way), paths in SEAMS.items():
         u, n = (x, ny) if axis == "y" else (c, nx)
-        face = q.times(q.math("GREATER_THAN", q.times(n, side), 0.03), flank if axis == "x" else q.math("SUBTRACT", 1.0, flank))
+        face = q.times(q.math("GREATER_THAN", q.times(n, way), 0.03), flank if axis == "x" else q.math("SUBTRACT", 1.0, flank))
         paths = list(paths)
-        if (axis, side) in PATCHES:
-            quad, tint = PATCHES[axis, side]
+        if (axis, way) in PATCHES:
+            quad, tint = PATCHES[axis, way]
             col = q.mix(q.times(face, q.smooth(border(q, u, r, quad), 0.5, -0.5)), col, tint, "MULTIPLY")
             paths.append(quad + quad[:1])
-        if (axis, side) == ("x", 1) and key == "l_canvas":
+        if (axis, way) == ("x", 1) and key == "l_side":
             col = q.mix(q.times(face, q.smooth(border(q, u, r, ((1640, 880), (1640, 924), (1652, 956), (1700, 962), (1700, 880))), 0.5, -0.5)), col, CLARET, "MULTIPLY")
         for path in paths:
-            a, b = seam(q, u, r, path)
+            a, b = boxed(q, lambda *flat: seam(*flat, path, fine=axis == "x"), u, r)  # noqa: B023 — вызов сразу
             thread, shade = most(q, thread, q.times(a, face)), most(q, shade, q.times(b, face))
     col = q.mix(q.times(shade, 0.5), col, q.mix(1.0, col, "5A3A34", "MULTIPLY"))
     raw, _ = q.edge(0.03)
     worn = q.add(0.25, q.times(q.smooth(q.noise(3.0, move=5, detail=1.0), 0.42, 0.55), 0.75))
-    col = q.mix(q.times(q.times(q.smooth(raw, 0.4, 0.75), worn), 0.7), col, HAND[key]["edge"])
-    broad, _ = q.edge(0.085)
-    tear = q.smooth(q.add(broad, q.mid(q.noise((12, 12, 1.6), move=44, detail=0.0, src=q.at), 1.9)), 0.74, 0.82)
-    col = q.mix(q.times(tear, 0.9), col, "1A0E08")
-    lay(q, q.mix(q.times(thread, 0.94), col, "1A0C08"))
+    col = q.mix(q.times(q.times(q.smooth(raw, 0.4, 0.75), worn), 0.35 if key == "l_side" else 0.7), col, HAND[key]["edge"])
+    if key == "l_side":
+        col = q.mix(q.times(slits(q, c, r), 0.92), col, "1C0F08")
+    else:
+        broad, _ = q.edge(0.085)
+        tear = q.smooth(q.add(broad, q.mid(q.noise((12, 12, 1.6), move=44, detail=0.0, src=q.at), 1.9)), 0.74, 0.82)
+        col = q.mix(q.times(tear, 0.9), col, "1A0E08")
+    lay(q, q.mix(q.times(thread, 0.94), col, q.mix(flank, "1A0C08", "2C160C")))
+
+
+# складки бока: ломаная (строка, столбец), ширина тени внизу
+FLANK_FOLDS = ((((884, 1600), (925, 1612), (992, 1618)), 15), (((915, 1548), (950, 1536), (992, 1530)), 13), (((915, 1652), (992, 1664)), 14))
+
+
+def flank_folds(q, col, c, r):
+    """Бок юбки: три складки — край тени чёткий, рядом светлый гребень; снизу на треть высоты грязь."""
+    for path, wide in FLANK_FOLDS:
+        v = q.add(c, q.times(track(q, r, path), -1), q.mid(q.noise(3.0, move=61, detail=1.0, src=q.at), 5))
+        w = track(q, r, ((path[0][0], 2.0), (path[-1][0], wide)))
+        top = q.smooth(r, path[0][0], path[0][0] + 16)
+        dark = q.times(q.smooth(v, -0.4, 0.4), q.math("SUBTRACT", 1.0, q.math("MINIMUM", q.math("DIVIDE", v, w), 1.0)))
+        col = q.mix(q.times(q.times(q.smooth(v, -7, -1), q.smooth(v, 0.4, -0.4)), q.times(top, 0.45)), col, CLOTH["l_side"][2])
+        col = q.mix(q.times(dark, q.times(top, 0.8)), col, "26140A")
+    mud = q.add(r, q.mid(q.noise((3.4, 3.4, 1.6), move=63, detail=2.0, src=q.at), 46))
+    return q.mix(q.times(q.smooth(mud, 946, 976), 0.68), col, "2A190E")
+
+
+def slits(q, c, r):
+    """Короткие надрывы от рваного края вверх, вразнобой."""
+    near, _ = q.edge(0.11)
+    t = q.times(q.add(c, q.times(r, 0.12)), 1 / 7.5)
+    i = q.math("FLOOR", t)
+    luck, turn = (q.math("FRACT", q.times(q.math("SINE", q.times(i, w)), 437.58)) for w in (12.99, 78.23))
+    f = q.times(q.math("ABSOLUTE", q.add(q.math("FRACT", t), -0.5, q.mid(turn, 0.4))), 7.5)
+    deep = q.add(near, q.times(luck, -0.55))
+    return q.times(q.times(q.smooth(f, 1.0, 0.5), q.times(q.math("GREATER_THAN", turn, 0.3), q.math("GREATER_THAN", r, 930))), q.smooth(deep, 0.12, 0.18))
 
 
 def belly(mat, key):
     """Живот: холст в складках, бордовые лямки и застёжка."""
     cloth(mat, key)
     q, col, x, r = over(mat)
-    col = folds(q, col, (2.2, 2.2, 2.6), (-0.08, 0, 0.08), CLOTH[key][1], CLOTH[key][2], 0.6)
+    col = folds(q, col, (2.2, 2.2, 2.6), (-0.08, 0, 0.08), CLOTH[key][1], CLOTH[key][2], 0.45)
     front = q.smooth(q.split(q.n)[1], -0.2, -0.5)
     for x0, wide, code in ((-55, 17, "6A2E2A"), (55, 17, "6A2E2A"), (3, 8, "5A2824")):
         d = q.math("ABSOLUTE", q.add(x, -x0))
@@ -231,7 +297,7 @@ def pants(mat, key):
     lean = q.node("VectorRotate", rotation_type="X_AXIS")
     q.put(lean.inputs["Vector"], q.at)
     q.put(lean.inputs["Angle"], -0.35)
-    col = folds(q, col, (0.7, 0.7, 2.9), (-0.02, 0.02, 0.09), CLOTH[key][1], CLOTH[key][2], 0.8, src=lean.outputs["Vector"])
+    col = folds(q, col, (0.7, 0.7, 2.9), (-0.02, 0.02, 0.09), CLOTH[key][1], CLOTH[key][2], 0.8, src=lean.outputs["Vector"], crest=(0.11, 0.17))
     lay(q, col)
 
 
@@ -254,7 +320,7 @@ def wraps(mat, key):
 def belts(mat, key):
     """Пояс и ремень под коленом: прошитые кромки; сзади пояс темнее — там тень рюкзака."""
     cloth(mat, key)
-    q, col, _, r = over(mat)
+    q, col, x, r = over(mat)
     y = column(q)
     v = q.add(r, -BELT[0], q.times(q.add(y, -1474), (BELT[0] - BELT[1]) / 224))
     d = q.add(q.math("ABSOLUTE", v), -14.5) if key == "l_belt" else q.add(q.math("ABSOLUTE", q.add(r, -1071)), -15)
@@ -262,6 +328,12 @@ def belts(mat, key):
     col = q.mix(q.times(q.times(q.smooth(d, -3.0, -2.4), q.smooth(d, 0.4, 0.0)), 0.25), col, HAND[key]["edge"])
     if key == "l_belt":
         col = q.mix(q.times(q.smooth(y, 1600, 1690), 0.6), col, q.mix(1.0, col, "8A6A5E", "MULTIPLY"))
+        place = mirrored(q, x, r)
+        for o, yaw in BAGS:  # латунная пуговица на язычке сумки
+            p = satchel(1, o, yaw)(0, 21, 893)
+            d, shine = (q.vec("DISTANCE", place, tuple(p + Vector(e))) for e in ((0, 0, 0), (0.6, -1, -1.6)))
+            col = q.mix(q.smooth(d, 5.8, 5.0), col, "1E0F07")
+            col = q.mix(q.smooth(d, 4.6, 4.0), col, q.mix(q.smooth(shine, 4.6, 0.8), "8A6426", "F0CC74"))
     lay(q, col)
 
 
@@ -278,32 +350,182 @@ def boots(mat, key):
     lay(q, col)
 
 
-BAGS = (((116, 1543), 28), ((117, 1651), -24))  # сумки: середина (отступ, столбец), разворот
+BAGS = (((121, 1556), 28), ((117, 1651), -24))  # сумки: середина (отступ, столбец), разворот; у передней место под поднятый наколенник
+
+
+def satchel(s, o, yaw):
+    """Оси сумки: (вдоль пояса, наружу, строка) → точка листа; низ отставлен наружу."""
+    k, q = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+    def at(t, n, r):
+        n += (r - 850) * 0.15
+        return Vector((s * (o[0] + t * q + n * k), o[1] + t * k - n * q, r))
+    return at
+
+
+def bag_axes(q, x, y, r, o, yaw):
+    """Те же оси в росписи: место вдоль пояса и наружу; x — без стороны."""
+    k, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    dx, dy = q.add(x, -o[0]), q.add(y, -o[1])
+    return q.add(q.times(dx, s), q.times(dy, k)), q.add(q.times(dx, k), q.times(dy, -s), q.times(q.add(r, -850), -0.15))
+
+
+def rubbed(q, col, code, k):
+    """Потёртость по сгибам кожи: широкая, рваная, местами сходит на нет."""
+    raw, sun = q.edge(0.13, 8)
+    near = q.add(raw, q.mid(q.noise(5.5, move=51, detail=3.0), 0.2))
+    some = q.add(0.25, q.times(q.smooth(q.noise(1.9, move=53, detail=1.0), 0.4, 0.55), 0.75))
+    return q.mix(q.times(q.times(q.smooth(near, 0.07, 0.16), some), q.times(q.add(0.4, q.times(sun, 0.6)), k)), col, code)
 
 
 def bag(mat, key):
-    """Сумка: на узком боку клапан виден с торца — светлая дуга, под ней тёмная щель и стенка с прошитым ребром."""
+    """Сумка: щель под клапаном и низ почти чёрные; на узком боку клапан виден с торца — светлая дуга, под ней тёмная щель и стенка."""
     cloth(mat, key)
     q, col, x, r = over(mat)
     y = column(q)
     nx, ny, _ = q.split(q.n)
     nx, x = q.times(nx, q.math("SIGN", x)), q.math("ABSOLUTE", x)
-    for (o0, o1), yaw in BAGS:
+    col = rubbed(q, col, HAND[key]["edge"], 0.75)
+    col = q.mix(q.times(q.smooth(q.add(r, q.mid(q.noise(3.0, move=55, detail=1.0), 12)), 912, 938), 0.8), col, "170B06")
+    for o, yaw in BAGS:
         k, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         e = -1 if yaw > 0 else 1
-        dx, dy = q.add(x, -o0), q.add(y, -o1)
-        n = q.add(q.times(dx, k), q.times(dy, -s), q.times(q.add(r, -850), -0.15))
-        end = q.times(q.smooth(q.times(q.add(q.times(nx, s), q.times(ny, k)), e), 0.6, 0.8), q.smooth(q.times(q.add(q.times(dx, s), q.times(dy, k)), e), 25, 28))
+        t, n = bag_axes(q, x, y, r, o, yaw)
+        here = q.smooth(q.math("ABSOLUTE", t), 42, 40)
+        gap = q.add(r, -902, q.times(q.math("ABSOLUTE", t), 14 / 33))  # ниже края клапана
+        col = q.mix(q.times(q.times(here, q.smooth(n, 8, 11)), q.times(q.smooth(gap, 9, 1), 0.85)), col, "120804")
+        end = q.times(q.smooth(q.times(q.add(q.times(nx, s), q.times(ny, k)), e), 0.6, 0.8), q.smooth(q.times(t, e), 25, 28))
         dn, dr = q.add(q.math("ABSOLUTE", q.add(n, 1)), -5), q.math("MAXIMUM", q.add(864, q.times(r, -1)), 0.0)
         d = q.math("SQRT", q.add(q.math("POWER", q.math("MAXIMUM", dn, 0.0), 2.0), q.times(dr, dr)))  # до скруглённого верха стенки
-        col = q.mix(q.times(end, q.smooth(d, 6.2, 7.2)), col, q.mix(q.smooth(r, 920, 850), "6C3E25", "9A6240"))
-        col = q.mix(q.times(end, q.times(q.smooth(d, 3.4, 4.4), q.smooth(d, 7.0, 6.2))), col, "1A0A05")
+        col = q.mix(q.times(end, q.smooth(d, 6.2, 7.2)), col, q.mix(q.smooth(r, 915, 850), "3E2416", "7A4C2C"))
+        col = q.mix(q.times(end, q.times(q.smooth(d, 3.4, 4.4), q.smooth(d, 7.0, 6.2))), col, "140804")
         col = q.mix(q.times(end, q.times(q.smooth(q.math("ABSOLUTE", q.add(n, -1.5)), 1.5, 0.7), q.times(q.smooth(r, 866, 872), 0.45))), col, HAND[key]["edge"])
     lay(q, col)
 
 
+FLAP_FOLDS = (((-33, 873, 0), (-20, 867.5, 0.8), (-2, 864.5, 0.5), (14, 865, 0)), ((9, 888, 0), (18, 884, 0.7), (27, 880, 0.8), (33, 879, 0)))
+
+
+def cover(mat, key):
+    """Клапан сумки: сгибы кожи поперёк, пятно грязи, вытертые рёбра."""
+    cloth(mat, key)
+    q, col, x, r = over(mat)
+    y, x = column(q), q.math("ABSOLUTE", x)
+    blot = q.smooth(q.noise(2.1, move=57, detail=2.0, warp=0.4), 0.53, 0.57)
+    col = q.mix(q.times(blot, 0.55), col, "2C190E")
+    for o, yaw in BAGS:
+        t, n = bag_axes(q, x, y, r, o, yaw)
+        face = q.times(q.smooth(q.math("ABSOLUTE", t), 38, 36), q.smooth(n, 10, 13))
+        drop = q.add(r, q.mid(q.luck, 6), q.mid(q.noise(3.0, move=59, detail=1.0, src=q.at), 6))
+        for path in FLAP_FOLDS:
+            spot, e = gleam(q, t, drop, path)
+            ends = q.times(q.smooth(t, path[0][0] + 2, path[0][0] + 7), q.smooth(t, path[-1][0] - 2, path[-1][0] - 7))
+            under = q.times(q.smooth(q.math("ABSOLUTE", q.add(e, -2.2)), 1.7, 0.7), ends)
+            col = q.mix(q.times(q.times(under, face), 0.2), col, HAND[key]["edge"])
+            col = q.mix(q.times(q.times(spot, face), 0.7), col, "1E0F08")
+    lay(q, rubbed(q, col, HAND[key]["edge"], 0.9))
+
+
+# ── роспись железа ────────────────────────────────────────────────────────────────────────────────────────────────────
+def track(q, x, rows):
+    """Ломаная: значение в месте x между узлами (место, значение)."""
+    out = rows[0][1]
+    for (x0, v0), (x1, v1) in zip(rows, rows[1:]):
+        n = q.node("MapRange")
+        q.put(n.inputs["Value"], x)
+        for name, v in (("From Min", x0), ("From Max", x1), ("To Min", 0.0), ("To Max", v1 - v0)):
+            n.inputs[name].default_value = v
+        out = q.add(out, n.outputs["Result"])
+    return out
+
+
+def gleam(q, u, r, rows, more=0.0):
+    """Мазок с резким краем вдоль ломаной (место, строка, полуширина); more — шире на столько. Возвращает мазок и место поперёк: ниже — плюс."""
+    e = q.add(r, q.times(track(q, u, [(p, v) for p, v, _ in rows]), -1))
+    d = q.add(q.math("ABSOLUTE", e), q.times(track(q, u, [(p, w + more if w else -0.6) for p, _, w in rows]), -1))
+    return q.smooth(d, 0.45, -0.45), e
+
+
+def leg_axes(q, x, o, deg):
+    """Оси ноги в росписи, обе ноги разом: наружу и вперёд."""
+    k, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    dx, dc = q.add(q.math("ABSOLUTE", x), -o[0]), q.add(column(q), -o[1])
+    return q.add(q.times(dx, k), q.times(dc, s)), q.add(q.times(dx, s), q.times(dc, -k))
+
+
+def around(q, u, f):
+    """Место по дуге вокруг ноги от середины передка, около точки листа на единицу."""
+    return q.times(q.math("ARCTAN2", u, f), 66.0)
+
+
+def rim(q, arc, r, top, low):
+    """Расстояние до края гнутого щитка; top, low — точки верхнего и нижнего края (наружу, вперёд, строка), боковые края между их концами."""
+    top, low = ([(66.0 * math.atan2(u, f), row) for u, f, row in line] for line in (top, low))
+    out = q.math("MINIMUM", q.add(r, q.times(track(q, arc, top), -1)), q.add(track(q, arc, low), q.times(r, -1)))
+    for i, way in ((0, 1), (-1, -1)):
+        line = track(q, r, sorted(((top[i][1], top[i][0]), (low[i][1], low[i][0]))))
+        out = q.math("MINIMUM", out, q.times(q.add(arc, q.times(line, -1)), way))
+    return out
+
+
+def rusty(q, col, u, r, spots, here):
+    """Пятна ржавчины, край рваный и чёткий."""
+    rag = q.mid(q.noise(3.6, move=65, detail=3.0, src=q.at, warp=0.6), 3.4)
+    for u0, r0, a, b in spots:
+        d = q.add(q.math("SQRT", q.add(q.math("POWER", q.times(q.add(u, -u0), 1 / a), 2.0), q.math("POWER", q.times(q.add(r, -r0), 1 / b), 2.0))), rag)
+        col = q.mix(q.times(q.times(q.smooth(d, 1.04, 0.96), here), 0.8), col, q.mix(q.smooth(q.noise(5.0, move=67), 0.35, 0.65), "4A2412", "78401F"))
+    return col
+
+
+def knee(q, col, x, r):
+    """Наколенник: рыжие пятна, светлая верхняя грань и два косых блика на ней."""
+    u, f = leg_axes(q, x, *KNEE)
+    arc = around(q, u, f)
+    col = q.mix(q.times(q.smooth(q.noise(2.9, move=33, detail=2.0, warp=0.5), 0.55, 0.6), 0.5), col, q.mix(1.0, col, "B06A48", "MULTIPLY"))
+    face = q.times(q.times(q.smooth(arc, -16, -13), q.smooth(arc, 18, 15)), q.smooth(q.add(r, q.mid(q.noise(3.4, move=73, detail=2.0, src=q.at), 6)), 1041, 1038))
+    col = q.mix(q.times(face, 0.4), col, "A07A52")
+    for path in KNEE_GLEAM:
+        col = q.mix(q.times(gleam(q, arc, r, path)[0], 0.9), col, HAND["l_knee"]["edge"])
+    return col, rim(q, arc, r, KNEE_PLATE[0], KNEE_PLATE[-1])
+
+
+def guard(q, col, x, r):
+    """Щиток голени: тёмная бронза, к отгибу внизу теплее, три пятна ржавчины, один резкий блик по отгибу."""
+    u, f = leg_axes(q, x, *SHIN)
+    arc = around(q, u, f)
+    run = q.noise((5.5, 5.5, 0.7), move=7, detail=1.0, warp=0.2, src=q.at)  # следы молота сверху вниз
+    col = q.mix(q.times(q.smooth(run, 0.5, 0.6), 0.12), col, "2A160B")
+    col = q.mix(q.times(q.smooth(run, 0.45, 0.37), 0.12), col, "94582C")
+    col = q.mix(q.times(q.smooth(r, 1104, 1122), 0.4), col, "7E5A32")
+    col = q.mix(q.times(q.smooth(r, 1104, 1078), 0.5), col, "26180E")
+    edge = rim(q, arc, r, SHIN_PLATE[:7], SHIN_PLATE[14:7:-1])
+    col = rusty(q, col, arc, r, SHIN_RUST, q.smooth(edge, 0, 1))
+    spot, e = gleam(q, arc, r, SHIN_GLEAM)
+    rise = q.times(q.smooth(q.add(e, q.times(q.noise((9, 9, 0.5), move=75, detail=1.0, src=q.at), 16)), 0, 4), q.smooth(e, 0.4, -0.4))  # штрихи вверх от блика
+    col = q.mix(q.times(q.times(rise, q.smooth(q.math("ABSOLUTE", q.add(arc, -8)), 36, 14)), 0.4), col, "A47C48")
+    return q.mix(spot, col, HAND["l_shin"]["edge"]), edge
+
+
+def cap(q, col, x, r):
+    """Носок и задник: блик ломаной по перелому, над ним светлая плоскость, под ним тёмная, выше — рыжие пятна. Край — только к коже."""
+    u, f = leg_axes(q, x, *FOOT)
+    arc = around(q, u, q.add(f, -20))
+    for way, path, spots, here in ((arc, TOE_GLEAM, TOE_RUST, q.smooth(f, 4, 8)), (u, HEEL_GLEAM, HEEL_RUST, q.smooth(f, -20, -24))):
+        spot, e = gleam(q, way, r, path)
+        halo, _ = gleam(q, way, r, path, 1.2)
+        flat = q.times(here, q.add(0.35, q.times(q.smooth(q.math("ABSOLUTE", way), 78, 44), 0.65)))
+        col = q.mix(q.times(q.times(q.times(q.smooth(e, -17, -1), q.smooth(e, 0.4, -0.4)), flat), 0.75), col, "9C784A")
+        col = q.mix(q.times(q.times(q.times(q.smooth(e, 24, 2), q.smooth(e, -0.4, 0.4)), flat), 0.75), col, "3E2516")
+        col = rusty(q, col, way, r, spots, here)
+        col = q.mix(q.times(halo, q.times(here, 0.7)), col, "B08A58")
+        col = q.mix(q.times(spot, here), col, HAND["l_toe"]["edge"])
+    toe = q.add(f, q.times(track(q, r, ((1136, 36), (1161, 31), (1183, 22))), -1))
+    heel = q.times(q.add(r, q.times(track(q, f, ((-77, 1144), (-65, 1152), (-36, 1183))), -1)), 0.75)
+    return col, q.math("MAXIMUM", q.add(q.mix(q.math("GREATER_THAN", f, 0), heel, toe), 0), q.times(q.smooth(r, 1173, 1177), 40))
+
+
 def forged(mat, key):
-    """Гнутое железо и бронза: к краям темнее, мягкий блик на выпуклости, яркая стёртая кромка только по краю пластины, круг на бляхах."""
+    """Гнутое железо и бронза: свет, ржавчина и блики, круг на бляхах, последней — общая стальная кромка пластин."""
     code, dark, light = METAL[key][:3]
     paint.hand_metal(mat, *METAL[key], HAND[key])
     q, col, x, r = over(mat)
@@ -312,18 +534,12 @@ def forged(mat, key):
     b = q.node("Bevel", samples=8)
     b.inputs["Radius"].default_value = 0.3
     lit = q.vec("DOT_PRODUCT", b.outputs["Normal"], tuple(Vector((-0.42, -0.72, 0.55)).normalized()))
-    blot = q.smooth(q.noise(2.6, move=19, detail=1.0, warp=0.4), 0.46, 0.51)
-    if key == "l_shin":  # щиток тянули молотом сверху вниз: рыжие и тёмные полосы
-        run = q.noise((5.5, 5.5, 0.7), move=7, detail=1.0, warp=0.2, src=q.at)
-        col = q.mix(q.times(q.smooth(run, 0.5, 0.6), 0.45), col, "2A160B")
-        col = q.mix(q.times(q.smooth(run, 0.45, 0.37), 0.5), col, "94582C")
-        rise = q.add(r, q.mid(q.noise((7.5, 7.5, 0.5), move=3, detail=1.0, src=q.at), 34))  # низ отогнут к свету: блик поднимается мазками
-        front = q.smooth(q.split(q.n)[1], -0.45, -0.75)
-        col = q.mix(q.times(q.times(q.smooth(rise, 1106, 1130), front), 0.55), col, light)
-        col = q.mix(q.times(q.times(q.smooth(rise, 1124, 1138), front), 0.45), col, edge)
-    col = q.mix(q.times(q.times(q.smooth(lit, 0.7, 1.0), q.add(0.3, q.times(blot, 0.7))), 0.4), col, light)
-    if key in ("l_knee", "l_toe"):  # рыжие пятна ржавчины, край чёткий
-        col = q.mix(q.times(q.smooth(q.noise(2.9, move=33, detail=2.0, warp=0.5), 0.55, 0.6), 0.5), col, q.mix(1.0, col, "B06A48", "MULTIPLY"))
+    edged = None
+    if key in TRIM:
+        col, edged = {"l_knee": knee, "l_shin": guard, "l_toe": cap}[key](q, col, x, r)
+    else:
+        blot = q.smooth(q.noise(2.6, move=19, detail=1.0, warp=0.4), 0.46, 0.51)
+        col = q.mix(q.times(q.times(q.smooth(lit, 0.7, 1.0), q.add(0.3, q.times(blot, 0.7))), 0.4), col, light)
     for p, squash, near, far, k in GLINT.get(key, ()):
         ragged = q.mid(q.noise(3.4, move=7, detail=1.0, warp=0.8), far * (1.2 if far > 20 else 0.3))
         d = q.add(q.vec("LENGTH", q.vec("MULTIPLY", q.vec("SUBTRACT", place, tuple(p)), squash)), ragged)
@@ -341,13 +557,13 @@ def forged(mat, key):
         col = q.mix(q.smooth(d, 0.96, 0.84), col, q.mix(q.smooth(r, 953, 940), "BE8A34", "F4D070"))
     for p in sorted(STUDS.get(key, ())):
         col = q.mix(q.times(q.smooth(q.vec("DISTANCE", place, p), 10.4, 7.0), 0.8), col, dark)
-    if key == "l_toe":  # перелом носка: яркая стёртая полоса
-        m = q.times(q.smooth(q.math("ABSOLUTE", q.add(r, q.mid(q.noise(2.4, move=3, detail=1.0), 9), -1160.5)), 2.8, 1.0), q.smooth(q.split(q.at)[1], -0.02, -0.12))
-        col = q.mix(q.times(m, q.times(q.smooth(q.noise(2.6, move=31, detail=2.0), 0.42, 0.6), 0.85)), col, edge)
-    raw, sun = q.edge(0.06)
-    free = q.smooth(q.ao(0.07), 0.6, 0.9)
-    worn = q.add(0.55, q.times(q.smooth(q.noise(4.5, move=23, detail=2.0), 0.4, 0.55), 0.45))
-    col = q.mix(q.times(q.times(q.smooth(raw, 0.15, 0.21), q.times(free, worn)), q.add(0.3, q.times(sun, 0.65))), col, edge) if key == "l_gold" else paint.iron_trim(q, col)
+    if key == "l_gold":
+        raw, sun = q.edge(0.06)
+        free = q.smooth(q.ao(0.07), 0.6, 0.9)
+        worn = q.add(0.55, q.times(q.smooth(q.noise(4.5, move=23, detail=2.0), 0.4, 0.55), 0.45))
+        col = q.mix(q.times(q.times(q.smooth(raw, 0.15, 0.21), q.times(free, worn)), q.add(0.3, q.times(sun, 0.65))), col, edge)
+    if edged is not None:  # сталь — только по краю пластины, пологие изломы внутри чистые
+        col = q.mix(q.smooth(edged, 12, 8), col, paint.iron_trim(q, col, TRIM[key]))
     lay(q, col)
 
 
@@ -366,10 +582,14 @@ def rivets(mat, key):
     lay(q, q.mix(q.smooth(rim, 5.2, 6.4), col, dark))
 
 
+TREAD = ((86, 9), (58, 11), (28, 11), (-34, 10), (-60, 9))  # полосы протектора: середина вперёд от щиколотки, полуширина
+
+
 def treads(mat, key):
-    """Подошва: прорези протектора по нижнему краю, выемка перед каблуком."""
+    """Подошва: прорези протектора по нижнему краю, выемка перед каблуком; снизу кант и пять поперечных полос."""
     cloth(mat, key)
     q, col, x, r = over(mat)
+    below = q.smooth(q.split(q.n)[2], -0.8, -0.95)
     c = q.times(q.split(q.at)[1], 1 / KP)
     t = q.times(q.add(q.math("ABSOLUTE", x), c), 1 / 21)
     i = q.math("FLOOR", t)
@@ -379,10 +599,23 @@ def treads(mat, key):
     col = q.mix(q.times(q.times(q.smooth(r, 1183.2, 1184.2), q.smooth(r, 1187.5, 1184.6)), 0.7), col, "1C0F08")  # бортик рантом
     d = q.math("ABSOLUTE", q.add(c, q.times(r, 0.5), -678))
     col = q.mix(q.times(q.times(q.smooth(d, 14.6, 13.4), q.smooth(r, 1189.4, 1190.6)), 0.95), col, "0E0705")
-    lay(q, col)
+    u, f = leg_axes(q, x, *FOOT)
+    rim = border(q, u, f, tuple((a * 0.975, b * 0.975) for a, b in SOLE))
+    bar = q.add(f, q.times(q.times(u, u), 0.006))
+    mud = q.smooth(q.noise(3.2, move=71, detail=2.0, src=q.at), 0.42, 0.58)
+    rubber, base = q.mix(mud, "946646", "70492F"), q.mix(mud, "22130B", "2E1B11")
+    out = base
+    for f0, wide in TREAD:
+        e = q.math("MAXIMUM", q.add(q.math("ABSOLUTE", q.add(bar, -f0)), -wide), q.add(rim, 14))
+        lip = q.times(q.smooth(e, -3.2, -2.2), q.smooth(q.add(bar, -f0), wide - 5, wide - 3.5))
+        out = q.mix(q.smooth(e, 0.5, -0.5), out, q.mix(lip, rubber, "C89466"))
+    out = q.mix(q.smooth(rim, -10.4, -9.4), out, rubber)
+    out = q.mix(q.times(q.smooth(q.math("ABSOLUTE", q.add(rim, 2.2)), 1.5, 0.7), 0.6), out, "C89466")
+    lay(q, q.mix(below, col, out))
 
 
-OWN = {**dict.fromkeys(("l_canvas", "l_red", "l_brown", "l_patch"), sewn), "l_belly": belly, "l_pants": pants, "l_wrap": wraps, "l_pouch": bag, "l_belt": belts, "l_strap": belts,
+OWN = {**dict.fromkeys(("l_canvas", "l_side", "l_red", "l_brown", "l_patch"), sewn),
+       "l_belly": belly, "l_pants": pants, "l_wrap": wraps, "l_pouch": bag, "l_flap": cover, "l_belt": belts, "l_strap": belts,
        "l_boot": boots, "l_sole": treads,
        **dict.fromkeys(("l_knee", "l_shin", "l_toe", "l_ball", "l_gold"), forged), "l_rivet": rivets}
 paint.add(cloth=CLOTH, metal=METAL, hand=HAND, own=OWN)
@@ -550,14 +783,10 @@ def belt(a):
 def pouch(a, s, o, yaw):
     """Сумка на бедре: тело, клапан внахлёст, ремешок; yaw — разворот вдоль пояса, лицо — наружу."""
     a.group = "Pelvis"
-    k, q = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-
-    def at(t, n, r):
-        n += (r - 850) * 0.15  # низ отставлен наружу
-        return Vector((s * (o[0] + t * q + n * k), o[1] + t * k - n * q, r))
+    at = satchel(s, o, yaw)
     H(a, "l_pouch", [at(i * t, n, r) for i in (-1, 1) for t, n, r in ((33, -16, 854), (33, 10, 854), (36, 15, 863), (37, 14, 926), (33, 7, 937), (33, -16, 934))])
     H(a, "l_flap", [at(i * t, n, r) for i in (-1, 1) for t, n, r in ((30, -14, 854.5), (31, 11, 849), (33, 20, 861), (33, 18.5, 888), (30, 2, 884))] + [at(0, 19, 902)])
-    H(a, "l_belt", [at(t, n, r) for t, n, r in ((-5.5, 22, 885), (5.5, 22, 885), (-5.5, 18.5, 916), (5.5, 18.5, 916), (0, 4, 899))])
+    H(a, "l_belt", [at(t, n, r) for t, n, r in ((-5.5, 22, 879), (5.5, 22, 879), (-5.5, 18.5, 917), (5.5, 18.5, 917), (0, 4, 899))])
 
 
 def loop(a, key, c, r, w, axis=(0, 1, 0), n=6):
@@ -607,7 +836,7 @@ def side_skirt(a, s):
         return Vector((s * (lerp(x0, x1, k) + n.x * h), lerp(c0, c1, k) + n.y * h, lerp(884, 980, k)))
     ts = (0, 1, 2, 3, 4.5, 6)
     mid = {1: (0.5, 0.55, 0.5, 0.55, 0.5, 0.5), -1: (0.52, 0.66, 0.82, 0.7, 0.6, 0.55)}[s]
-    bulge = (0, 6, 6, 10, 8, 0)
+    bulge = {1: (0, 4, 0, 8, 8, 0), -1: (0, 5, 5, 10, 8, 0)}[s]
     n, rag = len(ts), RAGS[s]
     top = [at(t, 0) for t in ts] + [at(t, k, h) for t, k, h in zip(ts, mid, bulge)] + [at(t, k, (0, 2.5, -1.5)[i % 3]) for i, (t, k) in enumerate(rag)]
     upper = [[i, i + 1, n + i + 1, n + i] for i in range(n - 1)]
@@ -621,7 +850,7 @@ def side_skirt(a, s):
         lower.append([2 * n - 1, 2 * n + j + 1, 2 * n + j])
         j += 1
     edge = list(range(n)) + [2 * n - 1] + [2 * n + j for j in reversed(range(len(rag)))] + [n]
-    shell(a, "l_canvas", top, lower + (upper if s > 0 else []), edge, lambda i, p: None, (("l_red", upper),) if s < 0 else (), "l_in")
+    shell(a, "l_side", top, lower + (upper if s > 0 else []), edge, lambda i, p: None, (("l_red", upper),) if s < 0 else (), "l_in")
 
 
 def ladder(rows, r):
@@ -675,14 +904,16 @@ def skirt_back(a):
 
 
 # ── ноги ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+KNEE_PLATE = (((-37, 47, 1022), (-15, 64, 1011), (18, 65, 1003), (41, 46, 1002)), ((-43, 45, 1040), (-17, 73, 1041), (19, 74, 1040), (49, 41, 1038)),
+              ((-32, 51, 1070), (-14, 62, 1077), (16, 63, 1077), (39, 48, 1068)))
+
+
 def thigh(a, s):
     """Бедро: шар в тазу, складки штанов, шар в колене; наколенник сидит на бедре — при сгибе голень уходит из-под него."""
     a.group = "LegUpper" + ("L" if s > 0 else "R")
     up, low = frame((92, 1602), 8, s), frame((97, 1606), 12, s)
     rings(a, "l_pants", [octo(up, 26, 32, 892, -5), octo(up, 41, 54, 930, -7), octo(low, 47, 54, 1021, 0, -1, -4), octo(low, 52, 58, 1046, 0, 0, 2), octo(low, 38, 43, 1084)])
-    grid = [[low(*p) for p in row] for row in
-            (((-37, 47, 1022), (-15, 64, 1011), (18, 65, 1003), (41, 46, 1002)),
-             ((-43, 45, 1040), (-17, 73, 1041), (19, 74, 1040), (49, 41, 1038)), ((-32, 51, 1070), (-14, 62, 1077), (16, 63, 1077), (39, 48, 1068)))]
+    grid = [[low(*p) for p in row] for row in KNEE_PLATE]
     axis = low(0, 0, 1040)
 
     def inner(i, p):
@@ -696,12 +927,12 @@ def thigh(a, s):
 
 
 # щиток: край по кругу от внутреннего верхнего угла (углы срезаны), потом середина; верх вогнут под наколенник, низ — дугой над сапогом
-SHIN_PLATE = ((-43, 42, 1075), (-37, 50, 1067), (-19, 63, 1078), (21, 66, 1083), (48, 45, 1077), (60, 5, 1064), (62, -10, 1069),
-              (60, -6, 1101), (63, -12, 1134), (61, 5, 1140), (48, 49, 1131), (21, 70, 1128), (-20, 67, 1136), (-37, 51, 1147), (-44, 42, 1139), (-38, 43, 1103),
+SHIN_PLATE = ((-43, 42, 1075), (-37, 50, 1067), (-19, 63, 1078), (21, 66, 1083), (48, 45, 1077), (57, 5, 1064), (57, -10, 1069),
+              (53, -6, 1101), (51, -12, 1134), (52, 5, 1140), (48, 49, 1131), (21, 70, 1128), (-20, 67, 1136), (-37, 51, 1147), (-44, 42, 1139), (-38, 43, 1103),
               (-18, 57, 1110), (21, 59, 1112), (49, 42, 1108))
 SHIN_FACES = [[0, 1, 15], [1, 16, 15], [1, 2, 16], [2, 3, 17], [2, 17, 16], [3, 4, 18], [3, 18, 17], [4, 5, 18], [5, 7, 18], [5, 6, 7],
               [15, 16, 13], [15, 13, 14], [16, 12, 13], [16, 17, 12], [17, 11, 12], [17, 18, 10], [17, 10, 11], [18, 9, 10], [18, 7, 9], [7, 8, 9]]
-SHIN_STUDS = (((1, 2, 16), (0.45, 0.25, 0.3)), ((4, 5, 18), (0.12, 0.58, 0.3)), ((16, 12, 13), (0.24, 0.24, 0.52)), ((18, 9, 10), (0.3, 0.56, 0.14)))
+SHIN_STUDS = (((1, 2, 16), (0.45, 0.25, 0.3)), ((4, 5, 18), (0.12, 0.58, 0.3)), ((16, 12, 13), (0.24, 0.24, 0.52)), ((18, 9, 10), (0.36, 0.5, 0.14)))
 
 
 def shin(a, s):

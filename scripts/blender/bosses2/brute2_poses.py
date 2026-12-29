@@ -247,9 +247,9 @@ def roar():
 
 def sleep():
     """Сон: сидит на земле, привалился спиной к рюкзаку, подбородок на груди, заслонки закрыты, крюк на коленях."""
-    return pose(rot(-33, 3, 5), (0, 60, 177), {"L": ((128, 1380, 1108), rot(-30, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-134, 1420, 1138), rot(-4, 0, -22), Vector((-0.4, -0.5, 1)))},
+    return pose(rot(-33, 3, 5), (0, 60, 177), {"L": ((128, 1366, 1102), rot(-44, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-136, 1394, 1126), rot(-16, 0, -22), Vector((-0.4, -0.5, 1)))},
                 {"L": ((200, 1500, 1032), OUT["L"], rot(-60, 0, -20)), "R": ((-272, 1560, 1112), OUT["R"], rot(-66, 0, -14))},
-                Pelvis=rot(17), Neck=rot(14), Head=rot(24, 6, 8), Jaw=rot(6), Sack=rot(-4), Fingers=fist(0.1), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5),
+                Pelvis=rot(17), Neck=rot(14), Head=rot(24, 6, 8), Jaw=rot(6), Sack=rot(-13), Fingers=fist(0.1), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5),
                 SkirtF=rot(-60), SkirtB=rot(20), ScarfTail=rot(16))
 
 

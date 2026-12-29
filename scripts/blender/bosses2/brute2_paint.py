@@ -28,10 +28,10 @@ RING = {"step": 0.6, "size": 0.42, "rad": 0.1, "width": 0.036, "dark": 0.2, "bum
 # ткань и кожа: ключ: (основной, тёмный, светлый, None, мазки 0–1, грязь 0–1)
 CLOTH = {"hood": ("853438", "3E141D", "A34A47", None, 0.12, 0.0), "hoodD": ("1E0B0A", "0E0504", "2C1210", None, 0.2, 0),
          "trim": ("7E4F39", "2E160F", "9E6A4C", None, 0.2, 0.1), "cord": ("9C7038", "553618", "C6994F", None, 0.2, 0),
-         "scarf": ("97704A", "302010", "CEAA7C", None, 0.28, 0.0), "scarfD": ("52351E", "1C1009", "7E5836", None, 0.25, 0.0),
+         "scarf": ("9A6B43", "44290F", "C99B69", None, 0.14, 0.0), "scarfD": ("7A5130", "38220F", "9C6F45", None, 0.14, 0.0),
          "patch": ("6E4E3C", "3E281D", "8A6650", None, 0.25, 0.0), "leather": ("5E3020", "2A130C", "86492F", None, 0.25, 0.1),
-         "c_rag": ("84553A", "482A1C", "A4724E", None, 0.3, 0.15), "c_fray": ("8E6641", "4E321F", "B88E60", None, 0.2, 0.0), "c_deep": ("2A1C12", "1A110A", "38271A", None, 0.2, 0),
-         "b_vest": ("481B1A", "200B0C", "622724", None, 0.12, 0.0), "b_belly": ("4A3222", "2A1B12", "634430", None, 0.12, 0.1),
+         "c_rag": ("9E6E46", "553621", "CA9A6A", None, 0.2, 0.05), "c_fray": ("A67A4E", "5C3E26", "D2A878", None, 0.2, 0.0), "c_deep": ("2A1C12", "1A110A", "38271A", None, 0.2, 0),
+         "b_vest": ("481B1A", "200B0C", "622724", None, 0.12, 0.0), "b_belly": ("6B4C2E", "2E1D12", "9A7448", None, 0.1, 0.05),
          "b_strap": ("5E3120", "2B140D", "864E33", None, 0.2, 0.1), "b_leather": ("3E2218", "1C0D08", "5E3726", None, 0.2, 0.1), "b_patch": ("654329", "3A2214", "87603C", None, 0.3, 0.1),
          "b_sleeve": ("5E4930", "2A1E13", "8C7048", None, 0.18, 0.1), "b_sleeveD": ("3C2B1D", "20160F", "54402B", None, 0.2, 0.1)}
 # металл: ключ: (основной, тёмный, светлый, ржавчина 0–1, (ржавчина, тёмная ржавчина, разводы))
@@ -52,7 +52,7 @@ METAL = {"m_iron": ("7C6A54", "2C2016", "BCA686", 0.6, ("74421F", "38200F", "654
          "b_box": ("70442B", "2C1810", "B07C52", 0.8, ("84421E", "3C2010", "7A4322")),
          "b_gold": ("B5842F", "6A4616", "E6BC62", 0.05, ("7A5428", "4A331C", "94692F")), "b_goldD": ("A87A2A", "5E4216", "DCAE56", 0.05, ("5E4022", "33241A", "6E5028"))}
 PLAIN = {"iron": "2A1C14", "ironD": "0D0705", "bar": "1C130D", "thread": "A0804E", "stitch": "220E0E", "lensL": "F2C670", "lensR": "EA6E14", "fireD": "F07A22", "socket": "140904",
-         "m_rivet": "7E6F5B", "m_fire": "FF9A34", "m_blaze": "FFD884", "b_in": "2E211A", "b_rivet": "736652", "b_stitch": "64452A"}
+         "m_rivet": "7E6F5B", "m_fire": "FF9A34", "m_blaze": "FFD884", "b_in": "2E211A", "b_rivet": "736652"}
 FIRE = ("fireD", "m_fire")
 GLOW = ["lensL", "lensR", "m_blaze", *FIRE]
 EMIT = {**{key: 1.5 for key in GLOW}, "m_blaze": 2.0}  # кадр снят с экспозицией −0,58: 1,5 — цвет как в карте
@@ -84,13 +84,13 @@ HAND = {"m_iron": {"edge": "DCC49A", "wear": 0.85, "shine": 0.4, "sink": 0.95, "
         "hood": {"edge": "CE8478", "fall": 0.3, "lift": 0.3, "fold": 0.2, "vary": 0.45, "sink": 0.75, "wear": 0.35, "grain": 0.12, "dim": (((0, 1512, 690), 30, 105, 0.6, (0.3, 1, 1)),),
                  "valley": (((1488, 548), (1450, 664), 17, 0.6), ((1506, 566), (1474, 662), 13, 0.55), ((1468, 542), (1512, 560), 12, 0.5))},
         "trim": {"edge": "DDB488", "wear": 0.8, "fall": 0.5, "under": 0.16, "luck": 0.07, "wrinkle": 0.35, "sink": 0.6}, "cord": {"edge": "ECCB86", "fall": 0.2, "luck": 0.05, "wear": 0.6},
-        "scarf": {"edge": "D6B486", "fall": 0.28, "lift": 0.3, "fold": 0.26, "vary": 0.4, "flow": 1.0, "sink": 0.8, "wear": 0.5, "crease": 0.14, "grain": 0.1, "dim": (((0, 1400, 744), 22, 50, 0.7, (0.74, 0.5, 1.55)),)},
-        "scarfD": {"edge": "9A744A", "fall": 0.4, "fold": 0.3, "vary": 0.4, "flow": 0.6, "wear": 0.35, "crease": 0.14, "grain": 0.1, "dim": (((0, 1400, 744), 26, 60, 0.6, (0.74, 0.5, 1.5)),)},
-        "c_rag": {"edge": "C49468", "fall": 0.4, "wear": 0.5, "vary": 0.5, "crease": 0.16, "pleat": (5, 5, 1.2), "grain": 0.1}, "patch": {"edge": "B08A6A", "fall": 0.35, "wear": 0.5, "vary": 0.4, "grain": 0.16},
+        "scarf": {"edge": "D6B486", "fall": 0.28, "lift": 0.3, "fold": 0.26, "vary": 0.4, "flow": 1.0, "sink": 0.6, "wear": 0.38, "under": 0.62, "crease": 0.12, "grain": 0.1, "dim": (((0, 1400, 738), 8, 36, 0.4, (0.74, 0.5, 1.5)),)},
+        "scarfD": {"edge": "9A744A", "fall": 0.4, "fold": 0.3, "vary": 0.4, "flow": 0.6, "wear": 0.3, "under": 0.6, "crease": 0.12, "grain": 0.1, "dim": (((0, 1400, 738), 8, 38, 0.35, (0.74, 0.5, 1.5)),)},
+        "c_rag": {"edge": "EBC898", "fall": 0.25, "wear": 0.5, "vary": 0.4, "crease": 0.26, "pleat": (5, 5, 1.2), "grain": 0.1}, "patch": {"edge": "B08A6A", "fall": 0.35, "wear": 0.5, "vary": 0.4, "grain": 0.16},
         "leather": {"edge": "B87E54", "wear": 0.5, "wrinkle": 0.4}, "b_strap": {"edge": "C48C5C", "wear": 0.6, "fall": 0.25, "vary": 0.5, "wrinkle": 0.5, "under": 0.3},
-        "c_fray": {"edge": "D6B486", "fall": 0.28, "lift": 0.3, "fold": 0.2, "vary": 0.2, "flow": 0.6, "sink": 0.8, "wear": 0.5, "crease": 0.05, "grain": 0.1, "dim": (((0, 1400, 744), 22, 50, 0.7, (0.74, 0.5, 1.55)),)},
+        "c_fray": {"edge": "E8C594", "fall": 0.2, "lift": 0.3, "fold": 0.2, "vary": 0.2, "flow": 0.6, "sink": 0.8, "wear": 0.5, "crease": 0.05, "grain": 0.1},
         "b_vest": {"edge": "8E4238", "fall": 0.3, "sink": 0.9, "wear": 0.3, "vary": 0.4, "crease": 0.1, "pleat": (1.8, 1.8, 0.3), "grain": 0.1},
-        "b_belly": {"edge": "80603F", "fall": 0.3, "sink": 0.9, "wear": 0.3, "vary": 0.4, "grain": 0.1}, "b_sleeve": {"edge": "BE9E70", "fall": 0.35, "wear": 0.4, "vary": 0.6, "crease": 0.24, "pleat": (1.4, 1.4, 2.6), "grain": 0.1}}
+        "b_belly": {"bald": 0.06, "edge": "B08A5C", "fall": 0.0, "luck": 0.0, "wear": 0.3, "vary": 0.25, "crease": 0.16, "pleat": (1.6, 1.6, 0.7), "grain": 0.1}, "b_sleeve": {"edge": "BE9E70", "fall": 0.35, "wear": 0.4, "vary": 0.6, "crease": 0.24, "pleat": (1.4, 1.4, 2.6), "grain": 0.1}}
 
 
 STEEL = ("4E4840", "9C9286", "F2ECE0")  # стёртая кромка железа: тень, свет, блик
@@ -570,6 +570,112 @@ def hand_fire(mat, key):
     x, high = q.times(x, 0.8), q.times(q.add(high, -0.28), 1.2)
     t = q.add(q.math("SQRT", q.add(q.times(x, x), q.times(high, high))), q.mid(q.noise(7, detail=1.0, src=q.at), 0.25))
     q.burn(q.ramp(t, (0.0, "FFB048"), (0.3, "FB922E"), (0.65, "F47E20"), (1.0, "E86C18"), way="B_SPLINE"))
+
+
+def over(mat):
+    """Кисть поверх готовой росписи: сама кисть, её цвет, место в точках листа — отступ, столбец, строка."""
+    q = Brush(mat)
+    x, c, z = q.split(q.at)
+    return q, q.bsdf.inputs["Base Color"].links[0].from_socket, q.times(x, 1 / KP), q.add(q.times(c, 1 / KP), 1560), q.add(q.times(z, -1 / KP), 1200)
+
+
+def lay(q, col):
+    for name in ("Base Color", "Emission Color"):
+        q.put(q.bsdf.inputs[name], col)
+
+
+def oval(q, c, r, mid, a, b):
+    """Овал на виде сбоку: расстояние до него в точках листа (внутри — минус) и место вдоль него."""
+    x, y = q.add(c, -mid[0]), q.add(r, -mid[1])
+    u, v = q.times(x, 1 / a), q.times(y, 1 / b)
+    return q.times(q.add(q.math("SQRT", q.add(q.times(u, u), q.times(v, v))), -1.0), (a + b) / 2), q.times(q.math("ARCTAN2", y, x), (a + b) / 2)
+
+
+# рубаха под жилетом: краска и поправки росписи; valley — косые складки от подмышки
+SHIRT = (("6E5434", "2A1C10", "A08052", 0.12, 0.03),
+         {"edge": "BE9E70", "fall": 0.1, "luck": 0.0, "wear": 0.3, "vary": 0.4, "crease": 0.12, "pleat": (1.4, 1.4, 2.6), "grain": 0.1,
+          "valley": (((1494, 708), (1584, 748), 15, 0.62), ((1506, 748), (1596, 774), 13, 0.62), ((1704, 690), (1644, 742), 14, 0.55), ((1702, 752), (1640, 800), 14, 0.5))})
+ARMHOLE = ((1592, 707), 90, 95)  # пройма жилета: середина, полуоси
+SLING = ((1600, 700), 96, 108, 14)  # ремень рюкзака вокруг плеча: середина, полуоси, ширина
+
+
+def vest(mat, key):
+    """Верх тела: спереди бордовый жилет, от проймы назад — рубаха в косых складках; по пройме подгиб, тёмный шов и стежки, за рукой —
+    ремень рюкзака, уходящий под жилет."""
+    (code, dark, light, brush, dirt), o = SHIRT
+    hand_cloth(mat, code, dark, light, brush, dirt, o)
+    shirt = over(mat)[1]
+    code, dark, light, _, brush, dirt = CLOTH[key]
+    hand_cloth(mat, code, dark, light, brush, dirt, HAND[key])
+    q, red, x, c, r = over(mat)
+    d, _ = oval(q, c, r, *SLING[:3])
+    wide = SLING[3] / 2
+    far, back = q.math("ABSOLUTE", d), q.smooth(c, 1597, 1601)
+    shirt = q.mix(q.times(q.times(q.smooth(far, wide + 6, wide), back), 0.8), shirt, "140A06")
+    band = q.mix(q.smooth(q.add(far, q.mid(q.noise(3.0, move=9, detail=2.0), 3)), wide - 3.4, wide - 2.4), CLOTH["b_strap"][0], HAND["b_strap"]["edge"])
+    shirt = q.mix(q.times(q.smooth(far, wide + 0.3, wide - 0.3), back), shirt, band)
+    d, along = oval(q, c, r, *ARMHOLE)
+    d = q.math("MINIMUM", d, q.math("MAXIMUM", q.add(q.times(c, -1.0), 1600), q.add(q.times(r, -1.0), 655)))
+    corner = q.math("MINIMUM", q.add(124, q.times(q.math("ABSOLUTE", x), -1.0)), q.add(q.times(c, -1.0), 1560))
+    d = q.math("SMOOTH_MAX", d, corner, 9.0)  # у плеча шов идёт по углу груди
+    d = q.add(d, q.mid(q.noise(5.0, move=16, detail=1.0, src=q.at), 2.6))
+    shirt = q.mix(q.times(q.smooth(d, -11, -1), 0.7), shirt, CLOTH["b_vest"][1])
+    red = q.mix(q.times(q.times(q.smooth(d, 1.0, 2.0), q.smooth(d, 7.0, 6.0)), 0.55), red, HAND[key]["edge"])
+    col = q.mix(q.smooth(d, -0.4, 0.4), shirt, red)
+    col = q.mix(q.times(q.smooth(q.math("ABSOLUTE", d), 1.7, 0.9), 0.95), col, "120605")
+    t = q.times(q.add(along, q.times(d, 0.45)), 1 / 10)
+    f = q.math("ABSOLUTE", q.times(q.add(q.math("FRACT", t), -0.5), 10))
+    luck = q.math("FRACT", q.times(q.math("SINE", q.times(q.math("FLOOR", t), 12.99)), 437.58))  # стежки разной длины
+    reach = q.add(q.math("ABSOLUTE", q.add(d, -0.8)), q.times(luck, 1.8))
+    front = q.smooth(c, 1588, 1584)
+    col = q.mix(q.times(q.times(q.smooth(f, 2.4, 1.7), q.smooth(reach, 5.8, 5.2)), front), col, "120605")
+    lay(q, q.mix(q.times(q.times(q.smooth(f, 1.4, 0.8), q.smooth(reach, 4.8, 4.2)), front), col, PLAIN["thread"]))
+
+
+def belly(mat, key):
+    """Рубаха на животе — то же, что живот на тазу (brute2_legs): складки от места, бордовые лямки на тех же местах, застёжка; середина
+    освещена, края в тени. Над перекрестьем ремней — ещё жилет."""
+    code, dark, light, _, brush, dirt = CLOTH[key]
+    hand_cloth(mat, code, dark, light, brush, dirt, HAND[key])
+    q, col, x, c, r = over(mat)
+    a, b = (q.noise((2.2, 2.2, 2.6), move=12, detail=0.0, warp=0.3, src=p) for p in (q.at, q.vec("ADD", q.at, (-0.08, 0, 0.08))))
+    d = q.math("SUBTRACT", a, b)
+    col = q.mix(q.times(q.smooth(d, -0.015, -0.12), 0.6), col, dark)
+    col = q.mix(q.times(q.smooth(d, 0.03, 0.14), 0.42), col, light)
+    away = q.math("ABSOLUTE", x)
+    mid, left = q.smooth(away, 66, 30), q.smooth(x, 2, -2)  # освещённая середина; складки слева и справа — на разной высоте
+    col = q.mix(q.times(mid, 0.32), col, light)
+    e = q.add(r, q.times(away, -0.3), q.times(left, -7), q.mid(q.noise(2.6, move=33, detail=1.0, src=q.at), 12), -829)
+    for up, k in ((0, 0.75), (15, q.times(left, 0.3)), (-16, q.math("SUBTRACT", 0.3, q.times(left, 0.3)))):
+        d, k = q.add(e, up), q.times(mid, k)
+        col = q.mix(q.times(q.times(q.smooth(d, -13, -2), q.smooth(d, 2, -1.5)), k), col, "B08056")
+        col = q.mix(q.times(q.times(q.smooth(d, -1, 2), q.smooth(d, 11, 2)), q.times(k, 0.8)), col, dark)
+    col = q.mix(q.times(q.smooth(away, 62, 112), 0.5), col, dark)
+    front = q.smooth(q.split(q.n)[1], -0.2, -0.5)
+    for x0, wide, code in ((-55, 17, "6A2E2A"), (55, 17, "6A2E2A"), (3, 8, "5A2824")):
+        d = q.math("ABSOLUTE", q.add(x, -x0))
+        col = q.mix(q.times(front, q.smooth(d, wide / 2 + 2.4, wide / 2 + 0.6)), col, "24110C")
+        col = q.mix(q.times(front, q.smooth(d, wide / 2 + 0.3, wide / 2 - 0.3)), col, code)
+    for wide, tall, code in ((7.4, 3.2, "24110C"), (6.2, 1.9, "C08C4E")):  # застёжка на средней лямке
+        clasp = q.times(q.smooth(q.math("ABSOLUTE", q.add(x, -3)), wide + 0.3, wide - 0.3), q.smooth(q.math("ABSOLUTE", q.add(r, -843)), tall + 0.3, tall - 0.3))
+        col = q.mix(q.times(front, clasp), col, code)
+    above = q.smooth(q.add(r, q.times(away, -0.3)), 800.6, 800.0)  # середина ремней: строка 803 у ромба, 832 на боку
+    lay(q, q.mix(q.times(above, q.smooth(c, 1601, 1597)), col, mul(CLOTH["b_vest"][0], 0.72)))
+
+
+def frayed(mat, key):
+    """Рваный край шарфа и его концы: по краю — светлая растрёпанная нитка, местами оборвана. Концы толстые, край подола острый — порог свой."""
+    lo, hi = (0.12, 0.19) if key == "c_rag" else (0.22, 0.34)
+    code, dark, light, _, brush, dirt = CLOTH[key]
+    hand_cloth(mat, code, dark, light, brush, dirt, HAND[key])
+    q, col, *_ = over(mat)
+    raw, _ = q.edge(0.04)
+    worn = q.add(0.3, q.times(q.smooth(q.noise(3.6, move=5, detail=1.0, src=q.at), 0.4, 0.54), 0.7))
+    free = q.smooth(q.ao(0.07), 0.55, 0.85)  # у корня, под валом, нитки нет
+    lay(q, q.mix(q.times(q.times(q.times(q.smooth(raw, lo, hi), worn), free), 0.85), col, HAND[key]["edge"]))
+
+
+OWN.update(b_vest=vest, b_belly=belly, c_rag=frayed, c_fray=frayed)
 
 
 def lens(obj):

@@ -1,11 +1,13 @@
 """Барахольщик (босс 2, D142): хлам на рюкзаке — всё, что торчит, висит и крутится.
 
 Подвижное: GearSack — золотая шестерня спереди (ось GEAR_AXIS через точку RIG); LampL, LampR — фонари на кольцах, качаются на крючках;
-Pans — сковорода и медный ковш на одном кольце, висят на штыре. Остальное едет с рюкзаком (Sack): вторая шестерня, труба с коленом, бочка,
-змеевик, котелок, жестяной свёрток, обрезки труб, жестянки, ключи, железное кольцо, гаечный ключ, кронштейны фонарей.
+Pans — сковорода на звене цепи и медный ковш на крюке от него, висят на штыре. Остальное едет с рюкзаком (Sack): вторая шестерня, труба
+с коленом, бочка, змеевик, медный и чугунный котелки, жестяной свёрток, обрезки труб, маслёнка с кольцом, банка, ключи, гаечный ключ,
+кронштейны фонарей.
 Формы: spin — тело вращения с краской на каждый пояс, wire — прут по точкам, hoop — кольцо, gear — шестерня одной деталью, bend — колено.
 Мелкий рельеф нарисован: fire — огонь за стеклом (свечение) и сетка, lit — бронза с отсветом огня, disc — шестерни, winding — змеевик,
-polish — круглый металл (блики, канавки, ржавчина), skillet — сковорода изнутри, forged — ключ, iron и beam — дыра в ручке и болты.
+polish — круглый металл (блики, канавки, ржавчина), barrel — бочка, oiler — маслёнка, cast — чугунный котелок, skillet — сковорода изнутри,
+forged — гаечный ключ, iron — дыра в ручке сковороды, beam — балки фонарей: кромка железных пластин и болты.
 Зависит от: boss_parts2.py, brute2_forms.py (RIG, solid, b_tint), brute2_paint.py.
 """
 
@@ -24,30 +26,33 @@ from brute2_forms import RIG, b_tint, solid  # noqa: E402
 from brute2_paint import KP  # noqa: E402
 
 GEAR_AXIS = Vector((0.2, -0.98, 0)).normalized()  # ось большой шестерни: вперёд и чуть к левому боку
-GEAR2 = (Vector((66, 1694, 346)), Vector((0.12, -1, 0)).normalized())  # вторая шестерня: середина, ось
+GEAR2 = (Vector((66, 1698, 346)), Vector((0.12, -1, 0)).normalized())  # вторая шестерня: середина, ось
 # фонарь: куда свисает (к низу чуть наружу), место огня вниз от крючка
-HANG = {"L": Vector((0.07, 0, 1)).normalized(), "R": Vector((-0.09, 0, 1)).normalized()}
+HANG = {"L": Vector((0.07, 0, 1)).normalized(), "R": Vector((-0.2, -0.08, 1)).normalized()}
 GUARD = {"L": (0.77, 0.64, 0), "R": (0.9, -0.43, 0)}  # куда разведены дужки: на всех видах листа обе — по бокам стекла
 FLAME = 97
 KEY = Vector((-0.35, -0.62, 0.7))  # откуда главный свет (оси модели)
 COIL = (Vector((116, 1826, 548)), Vector((118, 1845, 652)))  # змеевик: верх, низ
-TURN, SKEW = 5, 3.0  # рёбер, наклон витка
-DRUM = (Vector((51, 1742, 350)), Vector((37, 1742, 472)))  # бочка: верх, низ
+TURN, SKEW = 4, 3.0  # рёбер, наклон витка
+DRUM = (Vector((51, 1742, 375)), Vector((37, 1742, 497)))  # бочка: верх, низ
 # раструбы: середина, наружу, радиус, краска обода; чёрная дыра и светлый обод нарисованы на торце
 HOLES = {
-    "stack": (Vector((178, 1739, 331)), Vector((0.88, 0.29, -0.38)).normalized(), 16.5, "CDB898"),
+    "stack": (Vector((178, 1739, 331)), Vector((0.88, 0.29, -0.38)).normalized(), 16.5, "A89E90"),
+    "pot": (Vector((86, 1653, 376)), Vector((0.24, 0.2, -1)).normalized(), 34, "A09688"),
     "kettle": (Vector((101, 1794, 420)), Vector((0.05, 0.1, -1)).normalized(), 26, "E8A05C"),
-    "stub1": (Vector((-9, 1756, 402)), Vector((0.03, 1, 0.02)).normalized(), 18, "F0A05A"),
+    "stub1": (Vector((-3, 1756, 402)), Vector((0.03, 1, 0.02)).normalized(), 18, "F0A05A"),
     "stub2": (Vector((-101, 1748, 404)), Vector((-0.5, 0.84, -0.14)).normalized(), 18, "F0A05A"),
-    "roll": (Vector((42, 1822, 588)), Vector((1, 0, 0.05)).normalized(), 26.5, "CDB898"),
+    "roll": (Vector((42, 1822, 588)), Vector((1, 0, 0.05)).normalized(), 26.5, "A89E90"),
 }
-PAN, PAN_TOP = (Vector((146, 1771, 774)), Vector((0.92, 0.33, -0.1)).normalized()), (147, 1788, 676)  # сковорода: середина, куда смотрит; конец ручки
-LADLE, LADLE_TOP = (Vector((143, 1843, 752)), Vector((0.55, 0.8, -0.22)).normalized()), (139, 1793, 676)  # ковш
-FLASK, CAN = Vector((-141, 1794, 660)), Vector((-117, 1796, 757))  # фляга и жестяная банка под ней: верх
+PAN, PAN_TOP = (Vector((146, 1776, 765)), Vector((0.86, 0.5, -0.12)).normalized()), (145, 1788, 694)  # сковорода: середина, куда смотрит; конец ручки
+LADLE, LADLE_TOP = (Vector((146, 1868, 738)), Vector((0.55, 0.8, -0.22)).normalized()), (148, 1861, 680)  # ковш
+FLASK, CAN = Vector((-129, 1800, 658)), Vector((-112, 1800, 748))  # маслёнка и жестяная банка под ней: верх
 DOWN = Vector((0, 0, 1))
 WRENCH = (Vector((-108, 1604, 448)), Vector((-150, 1596, 379)))  # гаечный ключ: низ ручки, рожок
-# болты на балках фонарей: у крючка и у основания, с обеих сторон
-BOLTS = [(s * (abs(x) - d), c + k, r + h) for s, (x, c, r) in ((1, RIG["LampL"][1]), (-1, RIG["LampR"][1])) for d, h in ((20, 3), (45, 17)) for k in (-6, 6)]
+# балки фонарей от крючка к чемоданам (отступ — без знака): левая с коленом уходит в красный, правая — в серый спереди
+BEAMS = {"L": ((205, 1722, 414), (162, 1735, 440), (142, 1762, 486)), "R": ((204, 1615, 409), (124, 1622, 457))}
+BOLTS = [(s * p.x, p.y + k, p.z) for side, s, places in (("L", 1, (0.14, 0.92)), ("R", -1, (0.1, 0.62)))
+         for p in (Vector(BEAMS[side][0]).lerp(Vector(BEAMS[side][1]), f) for f in places) for k in (-5.5, 5.5)]
 
 
 # ── формы ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -204,13 +209,14 @@ def groove(q, col, x, places, wide, dark, light):
     return col
 
 
-def sheen(q, col, light, out, n, power=0.5):
-    """Блики круглого металла: три мягкие полосы вдоль тела, между ними тень. Считается по месту вокруг оси n, а не по граням — тело круглое."""
+def sheen(q, col, light, out, n, power=0.5, tight=False):
+    """Блики круглого металла: три полосы вдоль тела, между ними тень. Считается по месту вокруг оси n, а не по граням — тело круглое.
+    tight — старая сталь: полосы втрое уже и резче, края тела темнее."""
     n = spot((0, 0, 0), n)[1]
     u = (KEY - n * KEY.dot(n)).normalized()
     k = q.math("COSINE", q.times(q.math("ARCTAN2", q.vec("DOT_PRODUCT", out, tuple(n.cross(u))), q.vec("DOT_PRODUCT", out, tuple(u))), 3.0))
-    col = q.mix(q.times(q.smooth(k, 0.3, -1.0), 0.55), col, q.mix(1.0, col, "6A4630", "MULTIPLY"))
-    return q.mix(q.times(q.smooth(k, 0.0, 1.0), power), col, light)
+    col = q.mix(q.times(q.smooth(k, 0.5 if tight else 0.3, -1.0), 0.64 if tight else 0.55), col, q.mix(1.0, col, "6A4630", "MULTIPLY"))
+    return q.mix(q.times(q.smooth(k, 0.86, 0.95) if tight else q.smooth(k, 0.0, 1.0), power), col, light)
 
 
 def along(q, p, n):
@@ -222,6 +228,17 @@ def along(q, p, n):
     return d, q.vec("LENGTH", out), out
 
 
+def hoops(q, col, d, places, half, light, dark, tone=None):
+    """Обручи поперёк тела: d — место вдоль оси сверху вниз, half — полуширина; сверху светлая линия, снизу тёмная, между ними — tone."""
+    for m in places:
+        x = q.add(d, -m)
+        if tone:
+            col = q.mix(q.smooth(q.math("ABSOLUTE", x), half, half - 0.8), col, tone)
+        col = q.mix(q.times(q.smooth(q.math("ABSOLUTE", q.add(x, half - 0.8)), 1.3, 0.7), 0.85), col, light)
+        col = q.mix(q.times(q.smooth(q.math("ABSOLUTE", q.add(x, -half - 0.6)), 2.0, 1.2), 0.9), col, dark)
+    return col
+
+
 def nails(q, col, light, dark, places, size=1.0):
     """Заклёпки и болты: светлая точка с тёмной каймой."""
     for p in places:
@@ -231,9 +248,9 @@ def nails(q, col, light, dark, places, size=1.0):
     return col
 
 
-def polish(*bodies, wide=1.4, rivets=()):
+def polish(*bodies, wide=1.4, rivets=(), tight=False):
     """Круглый металл: пятна ржавчины, блики вдоль тела, канавки. Тело: точка оси, направление, начало, конец, радиус, места канавок;
-    wide — ширина канавки."""
+    wide — ширина канавки, tight — старая сталь: узкие блики."""
     def draw(mat, key):
         q, col = old(mat, key)
         _, dark, light, much, rusts = paint.METAL[key]
@@ -242,10 +259,45 @@ def polish(*bodies, wide=1.4, rivets=()):
             d, r, out = along(q, p, n)
             here = q.times(q.math("LESS_THAN", r, size), q.times(q.math("GREATER_THAN", d, low), q.math("LESS_THAN", d, high)))
             side = q.smooth(q.math("ABSOLUTE", q.vec("DOT_PRODUCT", q.n, tuple(spot(p, n)[1]))), 0.95, 0.8)  # на дне бликов нет
-            round_ = q.mix(side, col, sheen(q, col, light, out, n))
+            round_ = q.mix(side, col, sheen(q, col, light, out, n, 0.7 if tight else 0.5, tight))
             col = q.mix(here, col, groove(q, round_, d, places, wide, dark, light))
         fix(q, nails(q, col, light, dark, rivets))
     return draw
+
+
+def barrel(mat, key):
+    """Бочка: серо-бурая сталь, узкие блики, три обруча; у обручей — ржавчина с чётким рваным краем."""
+    q, col = old(mat, key)
+    _, dark, light, _, rusts = paint.METAL[key]
+    d, _, out = along(q, DRUM[0], DRUM[1] - DRUM[0])
+    col = sheen(q, col, light, out, DRUM[1] - DRUM[0], 0.7, True)
+    near = 0.0
+    for m in RIBS:
+        near = q.math("MAXIMUM", near, q.smooth(q.math("ABSOLUTE", q.add(d, -m)), 15, 3))
+    rust = q.add(q.noise(4.2, move=31, detail=2.0, warp=0.3, src=q.at), q.times(near, 0.2))
+    col = q.mix(q.times(q.smooth(rust, 0.65, 0.665), 0.9), col, q.mix(q.smooth(q.noise(5, move=7, src=q.at), 0.42, 0.55), rusts[1], rusts[0]))
+    fix(q, hoops(q, col, d, RIBS, 4.0, light, dark))
+
+
+def oiler(mat, key):
+    """Маслёнка (ею же покрашена поварёшка): медное тело, стальные крышка и два обруча."""
+    q, col = old(mat, key)
+    _, dark, light, _, _ = paint.METAL[key]
+    d, r, out = along(q, FLASK, DOWN)
+    here = q.times(q.math("LESS_THAN", r, 40), q.times(q.math("GREATER_THAN", d, -3), q.math("LESS_THAN", d, 100)))
+    body = sheen(q, col, light, out, DOWN, 0.4)
+    steel = sheen(q, "6E6458", "B0A492", out, DOWN, 0.6, True)
+    body = q.mix(q.smooth(d, 14, 13), body, steel)
+    fix(q, q.mix(here, col, hoops(q, body, d, (33, 90), 4.6, "CDC1AF", dark, steel)))
+
+
+def cast(mat, key):
+    """Чугунный котелок: чёрное тело с узким бликом, у края воротника — светлая стёртая полоса."""
+    q, col = old(mat, key)
+    c, n, size, rim = HOLES["pot"]
+    _, r, out = along(q, c, n)
+    col = sheen(q, col, paint.METAL[key][2], out, n, 0.6, True)
+    fix(q, q.mix(q.smooth(q.add(r, q.mid(q.noise(5, detail=1.0, src=q.at), 4)), size - 5, size - 4), col, rim))
 
 
 def mouth(mat, key):
@@ -270,9 +322,9 @@ def disc(c, axis, places, wide, hole, teeth, turn=0.0, dark="0D0705", nut=0.0):
         q, col = old(mat, key)
         _, r, out = along(q, c, axis)
         flat = q.smooth(q.math("ABSOLUTE", q.vec("DOT_PRODUCT", q.n, tuple(spot(c, axis)[1]))), 0.55, 0.65)
-        cut = groove(q, col, r, places, wide, "3A260C", "F2CC80")
+        cut = groove(q, col, r, places, wide, "2E1F08", "D0A85C")
         if nut:
-            cut = groove(q, cut, r, (hole + 1,), 1.3, "1C0F06", "F2CC80")
+            cut = groove(q, cut, r, (hole + 1,), 1.3, "1C0F06", "D0A85C")
         cut = q.mix(q.smooth(r, hole + 0.6, hole - 0.4), cut, q.mix(q.times(q.smooth(r, hole * 0.7, hole * 0.4), nut), dark, "D8CDBC"))
         x, y = (q.vec("DOT_PRODUCT", out, (e.x, e.y, -e.z)) for e in (u, v))
         k = q.math("FRACT", q.add(q.times(q.math("ARCTAN2", y, x), teeth / math.tau), 8.5 - turn * teeth / math.tau))
@@ -289,12 +341,12 @@ def skillet(mat, key):
     q, col = old(mat, key)
     d, r, _ = along(q, *PAN)
     r = q.add(q.times(r, 1 / 31.5), q.mid(q.noise(5, move=9, detail=2.0, src=q.at), 0.35))
-    spots = q.ramp(q.noise(2.6, move=17, detail=2.0, src=q.at), (0.3, "443C34"), (0.5, "5E554B"), (0.7, "7E7467"))
+    spots = q.ramp(q.noise(2.6, move=17, detail=2.0, src=q.at), (0.3, "3E342C"), (0.5, "584B3F"), (0.7, "74665A"))
     burnt = q.mix(q.smooth(q.noise(1.7, move=5, detail=1.0, src=q.at), 0.42, 0.58), "2E241C", "70482C")
     floor = q.mix(q.smooth(r, 0.68, 0.84), spots, q.mix(q.smooth(r, 0.84, 0.95), burnt, "1E1713"))
-    wall = q.mix(q.smooth(q.facing(0, 0, 1), -0.35, 0.6), "211A16", "786C5E")
+    wall = q.mix(q.smooth(q.facing(0, 0, 1), -0.35, 0.6), "100B09", "3A3028")
     tone = q.mix(q.smooth(d, -4.7, -4.0), floor, wall)
-    fix(q, q.mix(q.smooth(d, 4.0, 4.5), q.mix(0.75, col, tone), "C6BEB0"))
+    fix(q, q.mix(q.smooth(d, 4.6, 5.0), q.mix(0.85, col, tone), "7A6F62"))
 
 
 def forged(mat, key):
@@ -314,9 +366,13 @@ def iron(mat, key):
 
 
 def beam(mat, key):
-    """Кованое железо кронштейнов: болты на балках."""
+    """Кованое железо кронштейнов: у балок — общая стёртая кромка железных пластин, болты; крючки тонкие, их рёбра только подсвечены."""
     q, col = old(mat, key)
-    fix(q, nails(q, col, "C8B49C", "1A0E08", BOLTS, 1.15))
+    hook = 1.0
+    for side, s in (("L", 1), ("R", -1)):
+        p = BEAMS[side][0]
+        hook = q.math("MINIMUM", hook, q.math("GREATER_THAN", q.vec("DISTANCE", q.at, tuple(V(s * (p[0] + 13), p[1], p[2] - 9))), 21 * KP))
+    fix(q, nails(q, q.mix(hook, col, paint.iron_trim(q, col, 0.08)), "B8AC9C", "1A0E08", BOLTS, 1.15))
 
 
 def fire(side):
@@ -347,7 +403,7 @@ def lit(mat, key):
         d, r, out = along(q, RIG["Lamp" + side][1], HANG[side])
         low = q.math("GREATER_THAN", d, FLAME)
         body = q.math("LESS_THAN", r, q.add(23.5, q.times(low, 9.5)))
-        col = q.mix(body, col, groove(q, sheen(q, col, paint.METAL[key][2], out, HANG[side]), d, (45, 54, 135, 146), 1.2, "24100A", "F2BE80"))
+        col = q.mix(body, col, groove(q, sheen(q, col, paint.METAL[key][2], out, HANG[side]), d, (45, 54, 134, 143), 1.2, "24100A", "F2BE80"))
         p, down = spot(RIG["Lamp" + side][1], HANG[side])
         to = q.vec("SUBTRACT", tuple(p + down * FLAME * KP), q.at)
         near = q.smooth(q.vec("LENGTH", to), 64 * KP, 24 * KP)
@@ -371,6 +427,7 @@ def winding(mat, key):
     fix(q, q.mix(q.smooth(gap, 0.17, 0.09), col, "160602"))
 
 
+RIBS = (4, 42, 82)  # обручи бочки
 # круглые тела с бликами: стакан трубы, колено, свёрток, банка; котелок, обрезки медных труб, ковш
 CUP = (Vector((124, 1720, 500)), Vector((141, 1726, 391)))
 RIVETS = [HOLES["roll"][0] + HOLES["roll"][1] * d + Vector((0, y, z)) * 25.2 for d in (-15, -59, -103) for y, z in ((0.8, -0.6), (0.95, 0.3))]
@@ -379,51 +436,52 @@ TIN = ((CUP[0], CUP[1] - CUP[0], -5, 124, 40, (30, 108)), (Vector((143, 1727, 38
 COPPER = ((*HOLES["kettle"][:2], -70, -1, 34, (-15,)), (*HOLES["stub1"][:2], -110, 0, 24, (-8,)), (*HOLES["stub2"][:2], -80, 0, 24, (-8, -18, -28)),
           (*LADLE, -36, 8.5, 35, (3,)))
 # поправки росписи: золото шестерён; круглые тела — без разнобоя граней, блики по месту вокруг оси
-GOLD = {"edge": "F6D284", "wear": 0.9, "shine": 0.3, "fall": 0.45, "luck": 0.12, "vary": 1.2, "brush": 0.08, "chip": 0.0, "grime": 0.6, "under": 0.36,
+GOLD = {"edge": "DDB868", "wear": 0.9, "shine": 0.3, "fall": 0.45, "luck": 0.12, "vary": 1.2, "brush": 0.08, "chip": 0.0, "grime": 0.6, "under": 0.36,
         "side": 0.72, "line": 0.04, "scratch": 0.25}
 ROUND = {"wear": 0.95, "shine": 0.4, "fall": 0.4, "vary": 1.4, "brush": 0.08, "chip": 0.0, "grime": 0.7, "scratch": 0.15, "lift": 0.05, "luck": 0.0, "under": 0.6}
 BAR = {"wear": 1.0, "shine": 0.4, "brush": 0.08, "scratch": 0.25, "chip": 0.0, "grime": 0.5}
-GOLDS = ("825920", "3A220A", "BE8C3A", 0.14, ("7A5222", "4A3014", "84602A"))
+GOLDS = ("70501F", "30200B", "A67C32", 0.14, ("66461A", "3E2A10", "70501F"))
 paint.add(
     metal={"j_gear": GOLDS, "j_gear2": GOLDS,
            "j_bronze": ("6E4524", "281408", "CC9450", 0.25, ("6E3A1C", "3A1C0E", "6E4022")),
-           "j_tin": ("746050", "221812", "CDBA9C", 0.7, ("8A4420", "46220F", "84502C")),
-           "j_drum": ("6C5236", "23160C", "BE9E70", 0.8, ("86441C", "442110", "7C4A28")),
+           "j_tin": ("846A4C", "281B11", "B6A084", 0.6, ("8A4420", "46220F", "84502C")),
+           "j_drum": ("785E42", "22170E", "B29C7C", 0.3, ("80451F", "4C2814", "6C4E38")),
+           "j_pot": ("4C3826", "170F09", "806A50", 0.3, ("5A3420", "2A1810", "4A342A")),
            "j_pan": ("48413A", "17120E", "7C7268", 0.25, ("5A3A24", "2A1A10", "463628")),
-           "j_iron": ("585048", "1C1613", "AA9E90", 0.35, ("6E4628", "34221A", "56463A")),
-           "j_arm": ("6C4630", "26140C", "B68A66", 0.45, ("7A4222", "3C2012", "6E452C")),
+           "j_iron": ("524A42", "1A1411", "8E8478", 0.35, ("6E4628", "34221A", "56463A")),
+           "j_arm": ("644632", "22140D", "927458", 0.45, ("7A4422", "3C2012", "60432C")),
            "j_steel": ("8E8880", "34302B", "C8C1B6", 0.12, ("7E6048", "4A3A2C", "7E7264")),
            "j_brass": ("8E5022", "34170A", "DC9A50", 0.3, ("74401E", "3A1E0E", "82502A")),
            "j_copper": ("984A22", "381406", "E8924C", 0.12, ("6E3216", "3A180A", "7E4020")),
            "j_coil": ("8A3412", "300D05", "CC662C", 0.0, ("5E2A12", "2C1207", "7E3C1A")),
-           "j_key": ("A2722A", "442C0E", "E2B456", 0.08, ("8A5C24", "4E3414", "A07430"))},
+           "j_key": ("906526", "3C270D", "CDA24C", 0.08, ("8A5C24", "4E3414", "A07430"))},
     hand={"j_gear": GOLD, "j_gear2": GOLD,
           "j_bronze": {**ROUND, "edge": "FFCF94", "fall": 0.25, "vary": 1.0, "grime": 0.5, "glow": 0.0},
-          "j_tin": {**ROUND, "edge": "E6D6B8", "foot": 0.6, "grime": 0.8, "joint": 0.35},
-          "j_drum": {**ROUND, "edge": "E2C48E", "foot": 0.4, "grime": 0.8, "joint": 0.3},
+          "j_tin": {**ROUND, "edge": "C6BEB0", "foot": 0.6, "grime": 0.8, "joint": 0.35},
+          "j_drum": {**ROUND, "edge": "B8AA96", "grime": 0.6, "joint": 0.3},
           "j_brass": {**ROUND, "edge": "FFD48E"},
           "j_copper": {**ROUND, "edge": "FFC47E", "fall": 0.6},
           "j_coil": {**ROUND, "edge": "FFC48A", "wear": 0.8, "fall": 0.1, "vary": 0.8, "brush": 0.0, "scratch": 0.0, "grime": 0.0, "under": 0.4},
-          "j_iron": {**BAR, "edge": "D8CEC0"}, "j_arm": {**BAR, "edge": "E6C0A0", "fall": 0.6, "scratch": 0.5},
+          "j_iron": {**BAR, "edge": "B4AA9C"}, "j_pot": {**ROUND, "edge": "A09688"}, "j_arm": {**BAR, "edge": "B4A48E", "wear": 0.6, "fall": 0.6, "scratch": 0.4},
           "j_key": {**BAR, "edge": "FFE6A0", "scratch": 0.12, "fall": 0.75, "vary": 1.5},
           "j_pan": {**BAR, "edge": "A89C8E", "wear": 0.7, "shine": 0.2, "fall": 0.2, "vary": 1.4, "grime": 0.7},
           "j_steel": {**BAR, "edge": "FFFAF0", "shine": 0.5, "fall": 0.5, "vary": 1.2, "side": 0.65, "line": 0.045, "grime": 0.0}},
     plain={"j_fireL": "FFC860", "j_fireR": "FFC860", "j_mouth": "2A140A"}, glow={"j_fireL": 1.5, "j_fireR": 1.5},
     own={"j_fireL": fire("L"), "j_fireR": fire("R"), "j_bronze": lit, "j_coil": winding, "j_mouth": mouth,
          "j_gear": disc(RIG["GearSack"][1], GEAR_AXIS, (45, 17, 11.5), 0.9, 5, 18, dark="6A6058", nut=0.8), "j_gear2": disc(*GEAR2, (38,), 0.9, 6.0, 14, 0.26),
-         "j_pan": skillet, "j_steel": forged, "j_arm": beam, "j_iron": iron, "j_tin": polish(*TIN, rivets=RIVETS), "j_copper": polish(*COPPER),
-         "j_brass": polish((FLASK, DOWN, 0, 120, 40, (30, 42, 86)), wide=1.8), "j_drum": polish((DRUM[0], DRUM[1] - DRUM[0], -5, 130, 60, (6, 48, 84)), wide=2.2)})
+         "j_pan": skillet, "j_steel": forged, "j_arm": beam, "j_iron": iron, "j_pot": cast, "j_tin": polish(*TIN, rivets=RIVETS, tight=True), "j_copper": polish(*COPPER),
+         "j_brass": oiler, "j_drum": barrel})
 
 
 # ── подвижные части ───────────────────────────────────────────────────────────────────────────────────────────────────
 def big_gear(a):
-    """Золотая шестерня: 18 зубьев, 8 спиц, ступица с гайкой; вал до бочки и прорезь под ней остаются в рюкзаке."""
+    """Золотая шестерня: 18 зубьев, 8 спиц, ступица с гайкой; подпорка от ступицы в чемодан и прорезь под ней остаются в рюкзаке."""
     c = Vector(RIG["GearSack"][1])
     a.group = "GearSack"
-    gear(a, "j_gear", c - GEAR_AXIS * 5.5, GEAR_AXIS, 59, 51.5, 40.5, 18, 12, 10.5, 8, 17)
+    gear(a, "j_gear", c - GEAR_AXIS * 3.5, GEAR_AXIS, 57.5, 50.5, 40, 18, 12, 10.5, 8, 17)
     spin(a, c, GEAR_AXIS, [(22.5, -11, "j_gear"), (22, 2.5, "j_gear"), (0, 10, "j_gear")], 8)
     a.group = "Sack"
-    wire(a, "j_iron", [c - GEAR_AXIS * 6, c - GEAR_AXIS * 138], 11, (0, 0, 1))
+    wire(a, "j_iron", [c - GEAR_AXIS * 7, (58, 1602, 454)], 11, (0, 1, 0), 3)
     # тёмная прорезь в крышке зелёного чемодана: туда уходит низ шестерни
     slot = ((17, 1561, -1.1), (17, 1577, -1.1), (107, 1579, -1.1), (107, 1595, -1.1), (62, 1577, 9))
     H(a, "ironD", [(x, y, 439 + (x - 80.5) * 0.068 - (y - 1623.8) * 0.2213 + z) for x, y, z in slot])
@@ -435,26 +493,27 @@ def lamp(a, side):
     p, down = Vector(RIG["Lamp" + side][1]), HANG[side]
     e = Vector(GUARD[side])
     e = (e - down * e.dot(down)).normalized()
-    hoop(a, "j_iron", p + down * 11, down.cross(Vector((0.8, -0.6, 0))).cross(down), 9.5, 4.8, 6, 1.4, up=tuple(down))
+    hoop(a, "j_iron", p + down * 11, down.cross(Vector((0.8, -0.6, 0))).cross(down), 9.5, 4.8, 5, 1.4, up=tuple(down))
     b, f = "j_bronze", "j_fire" + side
     spin(a, p, down, [(0, 20, b), (16.5, 30, b), (11, 34, b), (19.5, 45, b), (13.5, 66, b)], 7)
     spin(a, p, down, [(14, 64, f), (23, 85, f), (18.5, 123, f)], 7)
-    spin(a, p, down, [(21, 121, b), (25, 133, b), (31, 141, b), (30, 154, b)], 7)
+    spin(a, p, down, [(21, 121, b), (25, 132, b), (30, 138, b), (29, 148, b)], 7)
     for s in (1, -1):
         wire(a, b, [p + down * d + e * u * s for u, d in ((15, 46), (35, 55), (37, 115), (22, 133))], [7, 8, 8, 7], e * s, 3)
 
 
 def pans(a):
-    """Связка на левом боку: кольцо на штыре, на нём за ручки — сковорода и медный ковш."""
+    """Связка на левом боку: на штыре — длинное звено цепи, на нём сковорода; назад от звена отходит крюк, на его конце — медный ковш."""
     a.group = "Pans"
     x, c, r = RIG["Pans"][1]
-    hoop(a, "j_iron", (x + 2, c, r + 12), (1, 0.15, 0), 11, 5.5, 4, 1.35)
+    hoop(a, "j_iron", (x + 2, c, r + 20), (1, 0.15, 0), 11, 5, 4, 2.4)
     o, n = PAN
     spin(a, o, n, [(34, -10, "j_iron"), (43.5, 7, "j_pan"), (31.5, -5, "j_pan")], 9)
     grasp(a, "j_iron", o, n, PAN_TOP, 36, (8, 6), (0, 6))
     o, n = LADLE
-    spin(a, o, n, [(21, -30, "j_copper"), (32, 9, "j_copper"), (28, 10, "j_copper"), (21, -16, "j_copper")], 7)
-    grasp(a, "j_copper", o, n, LADLE_TOP, 26, (7, 5.5), (3, 9))
+    spin(a, o, n, [(26, -36, "j_copper"), (39, 11, "j_copper"), (34, 12, "j_copper"), (26, -19, "j_copper")], 7)
+    grasp(a, "j_copper", o, n, LADLE_TOP, 32, (8, 6), (3, 9))
+    wire(a, "j_iron", [(x + 3, c, r + 33), (x + 9, LADLE_TOP[1] + 8, r + 30)], 7, (1, 0, 0), 3)
     a.group = "Sack"
     wire(a, "j_iron", [(x - 30, c, r + 5), (x + 9, c, r + 1)], 8, (0, 0, -1))
 
@@ -474,7 +533,7 @@ def top_gear(a):
     a.group = "Sack"
     c, n = GEAR2
     gear(a, "j_gear2", c, n, 51.5, 44.5, 34, 14, 9, 11, 4, 11, 0.26)
-    spin(a, c, n, [(14, -19, "j_gear2"), (14, 7, "j_gear2")], 6)
+    spin(a, c, n, [(14, -9, "j_gear2"), (14, 7, "j_gear2")], 6)
 
 
 def stack(a):
@@ -488,13 +547,13 @@ def stack(a):
 
 
 def drum(a):
-    """Железная бочка: края шире середины, посередине выступает обруч; ещё два обруча нарисованы."""
+    """Железная бочка за красным чемоданом: края шире середины, посередине выступает обруч; ещё два обруча нарисованы."""
     a.group = "Sack"
-    spin(a, DRUM[0], DRUM[1] - DRUM[0], [(42, 0, "j_drum"), (38.5, 40, "j_drum"), (42, 43, "j_drum"), (38, 120, "j_drum")], 7)
+    spin(a, DRUM[0], DRUM[1] - DRUM[0], [(42, 0, "j_drum"), (38.5, 38, "j_drum"), (42.5, 42, "j_drum"), (38.5, 96, "j_drum")], 7)
 
 
 def coil(a):
-    """Медный змеевик на левом боку сзади: пять рёбер с наклоном (на каждом нарисовано по два витка), снизу железная крышка."""
+    """Медный змеевик на левом боку сзади: четыре ребра с наклоном (на каждом нарисовано по два витка), снизу железная крышка."""
     a.group = "Sack"
     size = (COIL[1] - COIL[0]).length - 9
     rows = [(28.5 if i % 2 else 25, size * i / (2 * TURN), "j_coil") for i in range(1, 2 * TURN)]
@@ -511,10 +570,17 @@ def kettle(a):
     spin(a, t, t - b, [(9, -5, "j_brass"), (7.5, 8, "j_brass")], 5)
 
 
+def pot(a):
+    """Чугунный котелок с широким отогнутым воротником: стоит на зелёном чемодане между ящиком и трубой."""
+    a.group = "Sack"
+    top, ax, size, _ = HOLES["pot"]
+    spin(a, top, ax, [(24, -62, "j_pot"), (26, -8, "j_pot"), (size - 1.5, -6, "j_pot"), (size, 0, "j_mouth")], 7)
+
+
 def scrap(a):
     """Сзади: два обрезка медных труб на зелёном чемодане и жестяной свёрток под верёвками."""
     a.group = "Sack"
-    for name, size in (("stub1", 98), ("stub2", 70)):
+    for name, size in (("stub1", 58), ("stub2", 70)):
         c, n, r, _ = HOLES[name]
         spin(a, c, n, [(r - 1.5, -size, "j_copper"), (r, 0, "j_mouth")], 7)
     c, n, r, _ = HOLES["roll"]
@@ -522,11 +588,11 @@ def scrap(a):
 
 
 def cans(a):
-    """Правый бок сзади: бронзовая фляга с горлышком и под ней жестяная банка; выше — железное кольцо."""
+    """Правый бок сзади: бронзовая маслёнка, за горлышко — в железном кольце; под ней жестяная банка, вдвинутая в бок ранца."""
     a.group = "Sack"
-    spin(a, FLASK, DOWN, [(8.5, 0, "j_iron"), (9.5, 13, "j_brass"), (26.5, 28, "j_brass"), (26, 96, "j_brass")], 6, turn=0)
+    spin(a, FLASK, DOWN, [(8.5, 0, "j_brass"), (9.5, 13, "j_brass"), (26.5, 28, "j_brass"), (26, 96, "j_brass")], 6)
     spin(a, CAN, DOWN, [(21, 0, "j_tin"), (23, 58, "j_tin")], 6)
-    hoop(a, "j_iron", (-131, 1816, 621), (-0.62, 0.78, 0), 20, 11, 6, 1.35, t=12)
+    hoop(a, "j_iron", FLASK + Vector((0, 0, -16)), (-0.62, 0.78, 0), 17, 9, 6, 1.35, t=10)
 
 
 def key(a, ring, down, side, size, k, n, bits, bow=None):
@@ -544,11 +610,13 @@ def key(a, ring, down, side, size, k, n, bits, bow=None):
 
 
 def keys(a):
-    """Большой золотой ключ на спине, на верёвке, и два поменьше под рюкзаком."""
+    """Большой золотой ключ на спине, на верёвке, и два поменьше под рюкзаком у левого края."""
     a.group = "Sack"
     key(a, (8, 1872.5, 724), (0, -0.03, 1), (-1, 0, 0), 74, 6.2, 7, ((1.5, 3.0), (3.7, 2.2)), (0, 0.25, 1))
-    key(a, (62, 1816, 842), (0, 0.05, 1), (0, -1, 0), 76, 5.4, 6, ((1.8, 3.0),))
-    key(a, (28, 1853, 815), (0, 0.12, 1), (0, 1, 0), 62, 5.4, 6, ((1.8, 3.0),))
+    # малые: плоскостью между боком и спиной — кольцо и бородка читаются с обеих сторон
+    key(a, (112, 1818, 832), (0, 0.03, 1), (0.7, -0.71, 0), 76, 5.4, 6, ((1.6, 3.2), (4.0, 2.4)))
+    key(a, (90, 1849, 810), (0, 0.06, 1), (0.7, -0.71, 0), 60, 5.4, 6, ((1.6, 3.2), (4.0, 2.4)))
+    wire(a, "j_iron", [(82, 1814, 803), (112, 1818, 819)], 6, (0, 0, -1), 3)
 
 
 def wrench(a):
@@ -571,14 +639,13 @@ def wrench(a):
 
 
 def brackets(a):
-    """Кронштейны фонарей: балка из-за чемоданов наружу, на конце — круглый крючок; низ крючка — точка качания фонаря."""
+    """Кронштейны фонарей: длинная балка из чемодана наружу, на конце — круглый крючок; низ крючка — точка качания фонаря."""
     a.group = "Sack"
     for side, s in (("L", 1), ("R", -1)):
         x, c, r = RIG["Lamp" + side][1]
-        x = abs(x)
-        H(a, "j_arm", [(x + dx, c + dc, r + dr) for dx, dr in ((-15, -7), (-11, 8), (-66, 21), (-58, 37)) for dc in (-6, 6)], s)
-        path = [(-17, -3), (-5, 1.5), (6, -0.5), (13, -9), (11, -20), (1, -25.5)]
-        wire(a, "j_arm", [((x + dx) * s, c, r + dr) for dx, dr in path], [10, 11, 11, 11, 9.5, 5.5], (0, 1, 0), 3, 10)
+        wire(a, "j_arm", [(s * p[0], p[1], p[2]) for p in BEAMS[side]], 14, (0, 1, 0), 4, 11)
+        path = [(-17, -2), (-3, 2), (10, -3), (13, -16), (1, -25)]
+        wire(a, "j_arm", [((abs(x) + dx) * s, c, r + dr) for dx, dr in path], [10, 11, 11, 10, 5.5], (0, 1, 0), 3, 10)
 
 
-PARTS = (big_gear, lambda a: lamp(a, "L"), lambda a: lamp(a, "R"), pans, top_gear, stack, drum, coil, kettle, scrap, cans, keys, wrench, brackets)
+PARTS = (big_gear, lambda a: lamp(a, "L"), lambda a: lamp(a, "R"), pans, top_gear, stack, drum, coil, kettle, pot, scrap, cans, keys, wrench, brackets)

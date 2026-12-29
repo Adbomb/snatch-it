@@ -59,19 +59,26 @@ class Box:
         d = q.vec("SUBTRACT", q.at, tuple(V(*self.mid)))
         return [q.vec("DOT_PRODUCT", d, tuple(e / KP)) for e in self.axes]
 
+    def far(self, p):
+        """Сколько точек листа от точки p до короба; внутри — 0."""
+        d = Vector(p) - self.mid
+        d.z = -d.z
+        return Vector([max(0.0, abs(d.dot(e)) - h) for e, h in zip(self.axes, self.half)]).length
+
 
 # чемоданы: размер — по крышке, корпус на LIP у́же
 LIP = 1.4
 BROWN = Box((1, 1648, 532), (318, 184, 46), pitch=11, roll=-0.6)
 GREEN = Box((78, 1632, 476), (148, 140, 76), pitch=12.5, roll=-3.9)
-GREY = Box((-72, 1623, 465), (138, 132, 79), yaw=-3, pitch=3, roll=16)
+GREY = Box((-77, 1623, 466.4), (148, 132, 79), yaw=-3, pitch=3, roll=16)
 RED = Box((77, 1791, 512), (162, 98, 92), yaw=2, pitch=5, roll=-9)
 GREEN2 = Box((-99, 1785, 468), (153, 98, 80), yaw=4, pitch=4, roll=13.9)
 GREY2 = Box((-90, 1766, 537), (142, 134, 49), pitch=6, roll=10.8)
 CRATE = Box((-54, 1636, 366), (97, 104, 106), yaw=57, pitch=-6, roll=6)
 SIDE = Box((4, 1755, 644), (252, 140, 134), pitch=12)
 PLATE = Box((-51, 1857, 681.5), (62, 14, 50), pitch=8, roll=-8)
-TAG = Box(GREY.on("-v", 14, 2, 2.0), (41, 9, 88), yaw=-3, pitch=3, roll=18)
+BAG = Box((-5, 1776, 697), (190, 152, 272))  # ранец без кармана
+TAG = Box(GREY.on("-v", 19, 2, 2.0), (41, 9, 88), yaw=-3, pitch=3, roll=18)
 
 # ── краски ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 WOODY = {"edge": "F2CC92", "wear": 0.9}
@@ -80,41 +87,45 @@ FRAME = {"T": ("B28250", "5A391B", "DCAE70"), "S": ("80502C", "301A0D", "B67B48"
 PLANK = {"T": ("9A6C3E", "462B15", "C89658"), "S": ("6A4326", "26140A", "9C683C")}
 RUST = ("7E4822", "3E2414", "6A4A30")
 # чемоданы: короб, высота щели под крышкой, (основной, тёмный, светлый), светлая кромка
-CASE = {"p_green": (GREEN, 17, ("565A36", "1F210F", "9C9C68"), "CCCB98"), "p_grey": (GREY, 17, ("726C54", "2A261B", "B2A888"), "E0D8BC"),
-        "p_red": (RED, 20, ("803B2A", "30120C", "AC6549"), "E09A78"), "p_green2": (GREEN2, 15, ("4E4D2C", "1C1B0D", "8E8A5A"), "C6BC84"),
+CASE = {"p_green": (GREEN, 17, ("585439", "1F1C10", "918C68"), "CBC29A"), "p_grey": (GREY, 17, ("6E684D", "28251A", "A9A282"), "DAD2B2"),
+        "p_red": (RED, 20, ("6E3020", "2B110B", "8C4730"), "C2825E"), "p_green2": (GREEN2, 15, ("4D4A2E", "1C1A0E", "8A835C"), "C4B888"),
         "p_grey2": (GREY2, 10, ("625E4C", "26231A", "A29C84"), "D6CFB4"), "p_brown": (BROWN, 9, ("7A4926", "2C180C", "B47C48"), "EDB274")}
 # дерево: (короб, волокно в осях короба или None — из атрибута, доски (ширина, ось поперёк), стыки брусьев по высоте)
 WOOD = {"p_railT": (CRATE, "side", None, ()), "p_postT": (CRATE, (0, 0, 1), None, (36, -37)), "p_plankT": (CRATE, "side", 15.4, ()), "p_slantT": (CRATE, None, None, ()),
         "p_railS": (SIDE, "side", None, ()), "p_postS": (SIDE, (0, 0, 1), None, (48, -47)), "p_plankS": (SIDE, (0, 0, 1), 17.6, ()), "p_slantS": (SIDE, None, None, ())}
-FITS = ("p_steel", "p_tan", "p_brass", "p_grip")  # железо и кожа накладок: рисунок — по меткам mark
+RUSTY = {"p_grey": 0.75, "p_grey2": 0.4}  # чемоданы с ржавчиной у углов: сила
+IRON = {"p_steel": 0.08, "p_plate": 0.13}  # железные накладки: ширина стёртой кромки (стады)
+FITS = (*IRON, "p_tan", "p_brass", "p_grip")  # железо и кожа накладок: рисунок — по меткам mark
 
 paint.add(
     cloth={**{key: (*row[2], None, 0.22, 0.0) for key, row in CASE.items()}, **{key: (*(PLANK if "plank" in key else FRAME)[key[-1]], None, 0.2, 0.0) for key in WOOD},
-           "p_rope": ("A07B46", "49301A", "D2AF74", None, 0.12, 0.0), "p_bag": ("643828", "26110B", "98634A", None, 0.25, 0.0),
-           "p_pocket": ("74422E", "2E150E", "AC7252", None, 0.25, 0.0),
+           "p_rope": ("906B3A", "3E2A15", "BA955A", None, 0.08, 0.0), "p_bag": ("5C3C28", "21120A", "8E6444", None, 0.15, 0.0),
+           "p_pocket": ("664430", "28160D", "987050", None, 0.15, 0.0),
            "p_belt": ("70432A", "2B150C", "A26C42", None, 0.2, 0.0), "p_grip": ("6A3A24", "28110A", "A06240", None, 0.2, 0.0),
            "p_tan": ("8A5E34", "38220F", "C4955A", None, 0.25, 0.0),
            "p_dark": ("3A2418", "150B06", "5A3C28", None, 0.2, 0.0), "p_tag": ("CDB586", "7A5E36", "EEDDB4", None, 0.2, 0.0)},
-    metal={"p_steel": ("625A50", "241E19", "A0978A", 0.45, RUST), "p_brass": ("8A5F2C", "33200E", "D3A254", 0.15, RUST), "p_coin": ("96682E", "3A2410", "DCAC5C", 0.1, RUST),
+    metal={"p_steel": ("665C50", "241C16", "9A8E7E", 0.3, RUST), "p_plate": ("6E6455", "261D16", "9C907E", 0.3, RUST),
+           "p_brass": ("8A5F2C", "33200E", "D3A254", 0.15, RUST), "p_coin": ("96682E", "3A2410", "DCAC5C", 0.1, RUST),
            "p_nail": ("8A6A42", "38240F", "CBA46A", 0.2, RUST)},
     hand={**{key: {"edge": row[3], "wear": 0.95, "fall": 0.5, "lift": 0.35, "vary": 0.3, "sink": 0.7, "grain": 0.08, "under": 0.3, "bald": 0.0,
                   "wrinkle": 0.3} for key, row in CASE.items()},
           **{key: dict(WOODY) for key in WOOD},
-          "p_rope": {"edge": "EACF96", "bald": 0.0, "wear": 0.3, "fall": 0.25, "vary": 0.35, "luck": 0.1, "sink": 0.35, "under": 0.32},
-          "p_bag": {"edge": "D09A6C", "bald": 0.0, "wear": 0.7, "fall": 0.3, "vary": 0.6, "wrinkle": 0.35, "sink": 0.6},
-          "p_pocket": {"edge": "DCA878", "bald": 0.0, "wear": 0.9, "fall": 0.55, "vary": 0.5, "wrinkle": 0.35, "sink": 0.4},
+          "p_rope": {"edge": "C8A66C", "bald": 0.0, "wear": 0.2, "fall": 0.25, "vary": 0.25, "luck": 0.08, "sink": 0.35, "under": 0.32},
+          "p_bag": {"edge": "BE8E62", "bald": 0.0, "wear": 0.7, "fall": 0.3, "vary": 0.2, "wrinkle": 0.35, "sink": 0.6},
+          "p_pocket": {"edge": "CC9A6C", "bald": 0.0, "wear": 0.9, "fall": 0.55, "vary": 0.2, "wrinkle": 0.35, "sink": 0.4},
           "p_belt": {"edge": "D29A68", "bald": 0.0, "wear": 0.8, "wrinkle": 0.4, "fall": 0.2},
           "p_dark": {"bald": 0.0}, "p_grip": {"edge": "E0A070", "bald": 0.0, "wear": 0.9, "lift": 0.45, "fall": 0.45},
           "p_tan": {"edge": "F2CC90", "bald": 0.0, "wear": 0.9, "lift": 0.35, "vary": 0.7, "fall": 0.35},
           "p_tag": {"edge": "FFF2D2", "bald": 0.0, "wear": 0.6, "vary": 0.5, "fall": 0.25},
-          "p_steel": {"edge": "D6CCBC", "wear": 0.9, "shine": 0.18, "lift": 0.2, "chip": 0.5, "glow": 0.0},
+          **{key: {"wear": 0.0, "shine": 0.1, "lift": 0.2, "chip": 0.0, "scratch": 0.4, "vary": 0.5, "glow": 0.0} for key in IRON},
           "p_brass": {"edge": "FAD890", "wear": 1.0, "shine": 0.6, "chip": 0.0, "glow": 0.0},
           "p_coin": {"edge": "F6D28C", "wear": 0.6, "shine": 0.4, "chip": 0.0, "glow": 0.0},
           "p_nail": {"edge": "EFD09C", "wear": 0.7, "shine": 0.3, "chip": 0.0, "rust": 0.0, "glow": 0.0}},
     own={})
 
-LAMPS = ((229, 1722, 505), (-221, 1690, 489))  # фонари соседа: от них рыжий отсвет на бортах
+LAMPS = ((222, 1722, 509), (-233, 1607, 503))  # фонари соседа: от них рыжий отсвет на бортах
 NOTES = {}  # краска → [(точка меша, значения p_a … p_d)]
+ROPES = []  # звенья верёвок: по два конца (точки листа)
 
 
 def notes(mat, key):
@@ -151,6 +162,13 @@ def stripe(q, x, mid, half, soft=0.6):
     return q.smooth(q.math("ABSOLUTE", q.math("SUBTRACT", x, mid)), half + soft, half)
 
 
+def pack3(q, *xyz):
+    n = q.node("CombineXYZ")
+    for sock, x in zip(n.inputs, xyz):
+        q.put(sock, x)
+    return n.outputs["Vector"]
+
+
 def slab(q, x, y, hx, hy):
     """Расстояние до края прямоугольника (внутри — меньше нуля); hx, hy — полуразмеры."""
     return q.math("MAXIMUM", q.math("SUBTRACT", q.math("ABSOLUTE", x), hx), q.math("SUBTRACT", q.math("ABSOLUTE", y), hy))
@@ -179,6 +197,19 @@ def lamplight(q, col):
     q.put(q.bsdf.inputs["Emission Color"], col)
 
 
+def rope_shade(q, col, box):
+    """Мягкая тень вдоль верёвок, лежащих на коробе box; сдвинута вниз и к левому боку: свет сверху, с правого бока."""
+    near = 1.0
+    for p, o in ROPES:
+        if min(box.far(p.lerp(o, i / 4)) for i in range(5)) > 9:
+            continue
+        a, b = (V(x + 2.5, c, r + 3.5) for x, c, r in (p, o))
+        d, run = q.vec("SUBTRACT", q.at, tuple(a)), b - a
+        t = q.math("MINIMUM", q.math("MAXIMUM", q.vec("DOT_PRODUCT", d, tuple(run / run.length_squared)), 0.0), 1.0)
+        near = q.math("MINIMUM", near, q.vec("DISTANCE", d, q.vec("SCALE", tuple(run), scale=t)))
+    return q.mix(q.times(q.smooth(near, 16 * KP, 5 * KP), 0.7), col, q.mix(1.0, col, "442C20", "MULTIPLY"))
+
+
 def base(mat, key):
     """Общая роспись ткани, кожи или железа."""
     o = {"edge": "C0A080", **paint.HAND.get(key, {})}
@@ -194,33 +225,73 @@ def p_plain(mat, key):
     lamplight(*base(mat, key))
 
 
-def wear(q, col, light, dark, k=1.0):
+def wear(q, col, light, dark):
     """Потёртая кожа: широкие мягкие мазки, вытертые сколы полосой у рёбер, редкие царапины."""
     run = q.strokes(1.1, 0.24)
-    col = q.mix(q.times(q.smooth(run, 0.52, 0.72), 0.14 * k), col, light)
-    col = q.mix(q.times(q.smooth(run, 0.48, 0.3), 0.2 * k), col, dark)
+    col = q.mix(q.times(q.smooth(run, 0.52, 0.72), 0.14), col, light)
+    col = q.mix(q.times(q.smooth(run, 0.48, 0.3), 0.2), col, dark)
     broad, sun = q.edge(0.1, 4)
     strip = q.times(q.smooth(q.add(broad, q.mid(q.noise(7, move=8, detail=1.0), 0.06)), 0.012, 0.03), q.smooth(q.ao(0.07), 0.78, 0.95))
     chip, under = q.flakes(15, 5.0, 0.55)
-    col = q.mix(q.times(q.times(under, strip), 0.5 * k), col, dark)
-    col = q.mix(q.times(q.times(chip, strip), q.times(q.add(0.4, q.times(sun, 0.6)), 0.6 * k)), col, light)
+    col = q.mix(q.times(q.times(under, strip), 0.5), col, dark)
+    col = q.mix(q.times(q.times(chip, strip), q.times(q.add(0.4, q.times(sun, 0.6)), 0.6)), col, light)
     lit, deep = q.scratches()
     rare = q.smooth(q.noise(1.7, move=23, detail=0.0), 0.54, 0.62)
-    col = q.mix(q.times(q.times(deep, rare), 0.45 * k), col, dark)
-    return q.mix(q.times(q.times(lit, rare), 0.14 * k), col, light)
+    col = q.mix(q.times(q.times(deep, rare), 0.45), col, dark)
+    return q.mix(q.times(q.times(lit, rare), 0.14), col, light)
+
+
+def hide(q, col, light, dark, on):
+    """Обшарпанная кожа ранца: гранёные потёртости и тёмные сколы с чётким краем, гуще у рёбер; редкие царапины. on — сила на этой грани."""
+    rim = q.smooth(q.edge(0.16, 6)[0], 0.01, 0.09)
+    for cells, size, limit, move, tone, k in ((6.5, 2.0, 0.63, 5, light, 0.36), (8, 3.0, 0.68, 19, dark, 0.45), (15, 7.0, 0.74, 31, "A67E56", 0.45)):
+        spot, line = q.flakes(cells, size, q.add(limit, q.times(rim, -0.09)), move)
+        col = q.mix(q.times(q.times(line, 0.55), on), col, dark)
+        col = q.mix(q.times(q.times(spot, k), on), col, tone)
+    lit, deep = q.scratches()
+    return q.mix(q.times(lit, 0.2), q.mix(q.times(deep, 0.5), col, dark), light)
+
+
+def rusty(q, col, k, limit):
+    """Ржавчина на железе: гранёные пятна с ясным тёмным краем."""
+    spot, line = q.flakes(8, 2.8, limit, 37)
+    col = q.mix(q.times(line, k), col, "38190C")
+    return q.mix(q.times(spot, k), col, q.mix(q.smooth(q.noise(5.0, move=9), 0.4, 0.6), "5A2F1A", "80482A"))
+
+
+def forge(q, col, d, lit, on, code):
+    """Нарисованная железка: d — расстояние до края (внутри меньше нуля), lit — где кромка светлая, on — где рисовать."""
+    col = q.mix(q.times(q.times(q.smooth(d, 4.5, 0.0), on), 0.8), col, "140A06")
+    body = rusty(q, q.mix(q.smooth(q.noise(3.0, move=7, src=q.at), 0.35, 0.65), paint.mul(code, 0.8), paint.mul(code, 1.15)), 0.6, 0.64)
+    body = q.mix(q.times(stripe(q, d, -1.9, 0.2, 0.6), 0.35), body, "1C110B")
+    body = q.mix(q.smooth(q.add(d, q.mid(q.noise(4.6, move=41, src=q.at), 1.6)), -1.3, -0.8), body, q.mix(lit, "4A443C", "948A7A"))
+    return q.mix(q.times(q.smooth(d, 0.4, -0.4), on), col, body)
 
 
 def p_case(mat, key):
-    """Чемодан: крышка светлее корпуса, тёмная щель и свет на губе крышки, потёртости и царапины; у рыжего — накладные стойки."""
+    """Чемодан: крышка светлее корпуса, тёмная щель и свет на губе крышки, потёртости и царапины; у рыжего — накладные стойки, у большого
+    зелёного — вытертые рёбра и грязь у низа, у серых — ржавчина ближе к углам."""
     box, seam, (_, dark, light), edge = CASE[key]
     q, col = base(mat, key)
     u, v, w = box.local(q)
-    hu, hv, _ = box.half
+    hu, hv, hw = box.half
     col = wear(q, col, light, dark)
     lid = q.smooth(w, seam - 0.5, seam + 0.5)
     col = q.mix(q.times(lid, 0.12), col, light)
     col = q.mix(q.times(q.times(q.smooth(w, seam - 13, seam - 1), q.math("SUBTRACT", 1.0, lid)), 0.6), col, dark)
     side = q.smooth(q.math("ABSOLUTE", q.vec("DOT_PRODUCT", q.n, tuple(box.axes[2]))), 0.6, 0.4)
+    if key == "p_green":  # широко вытертые углы и ребро крышки, грязь у низа
+        du, dv, dw = (q.math("SUBTRACT", h, x) for h, x in zip(box.half, (q.math("ABSOLUTE", u), q.math("ABSOLUTE", v), w)))
+        near = q.math("MAXIMUM", q.math("MINIMUM", du, dv), q.math("MINIMUM", q.math("MAXIMUM", du, dv), dw))  # до ребра: средний из трёх отступов
+        rib = q.add(q.math("ABSOLUTE", q.add(w, -seam - 1.5)), 1.0)
+        rub = q.add(q.math("MINIMUM", near, rib), q.mid(q.noise(5.5, move=17), 17.0))
+        col = q.mix(q.times(q.smooth(rub, 4.0, 3.0), 0.3), col, dark)
+        col = q.mix(q.times(q.smooth(rub, 3.0, 2.2), 0.45), col, "A89E78")
+        low = q.add(w, hw, q.mid(q.noise(3.0, move=29), 34.0))
+        col = q.mix(q.times(q.times(q.smooth(low, 20, 5), side), 0.75), col, "2A1C10")
+    if key in RUSTY:
+        far = q.vec("LENGTH", q.vec("SUBTRACT", q.vec("ABSOLUTE", pack3(q, u, v, w)), tuple(box.half)))
+        col = rusty(q, col, RUSTY[key], q.add(0.72, q.times(q.smooth(far, 50, 14), -0.21)))
     worn = q.add(0.45, q.times(q.smooth(q.noise(4.0, move=6), 0.4, 0.55), 0.55))
     lines = [(w, seam + 0.2, 0.7, dark, 1.0), (w, seam + 2.0, 0.35, edge, 0.6)]
     if key == "p_brown":  # тёмные щели вдоль стоек между уголками
@@ -230,7 +301,7 @@ def p_case(mat, key):
     for x, d, half, tone, k in lines:
         k = q.times(q.times(stripe(q, x, d, half, 0.45), side), k)
         col = q.mix(q.times(k, worn) if tone == edge else k, col, tone)
-    lamplight(q, col)
+    lamplight(q, rope_shade(q, col, box))
 
 
 def p_fit(mat, key):
@@ -240,6 +311,8 @@ def p_fit(mat, key):
     q, col = base(mat, key)
     notes(mat, key)
     dark, light = (paint.METAL.get(key) or paint.CLOTH[key])[1:3]
+    if key in IRON:
+        col = paint.iron_trim(q, rusty(q, col, 0.7, 0.55 if key == "p_plate" else 0.6), IRON[key])
     x, y, kind = q.split(q.attr("p_a"))
     w, h, seam = q.split(q.attr("p_b"))
     lock, corner, tab, sheet_, keyhole = (q.math("COMPARE", kind, n, 0.4) for n in (1, 2, 3, 4, 5))
@@ -252,10 +325,11 @@ def p_fit(mat, key):
     d = slab(q, q.math("DIVIDE", x, q.add(2.9, q.times(y, -0.2))), q.times(q.add(y, 2.5), 0.17), 1, 1)
     col = q.mix(q.times(q.times(q.smooth(d, 0.3, 0.12), keyhole), 0.8), col, "5A3A18")
     col = q.mix(q.times(q.smooth(d, 0.06, -0.06), keyhole), col, "120905")
-    # уголок: тёмный контур, светлый кант, заклёпка на каждом лепестке
+    # уголок: тёмный контур, светлый кант (у железа — общая кромка), заклёпка на каждом лепестке
     rim = q.times(x, y)
-    col = q.mix(q.times(q.times(q.smooth(rim, 1.0, 0.5), corner), 0.85), col, dark)
-    col = q.mix(q.times(q.times(stripe(q, rim, 1.7, 0.3, 0.4), corner), 0.6), col, light)
+    if key not in IRON:
+        col = q.mix(q.times(q.times(q.smooth(rim, 1.0, 0.5), corner), 0.85), col, dark)
+        col = q.mix(q.times(q.times(stripe(q, rim, 1.7, 0.3, 0.4), corner), 0.6), col, light)
     far = 99.0
     for spot in ((0.4, 0.4, 0), (0.4, 0, 0.4), (0, 0.4, 0.4)):
         far = q.math("MINIMUM", far, q.vec("DISTANCE", q.attr("p_b"), q.vec("SCALE", spot, scale=y)))
@@ -264,9 +338,8 @@ def p_fit(mat, key):
     col = q.mix(q.times(q.times(stripe(q, slab(q, x, y, w, h), -1.9, 0.25, 0.35), tab), 0.55), col, dark)
     # пластина: ряды заклёпок у боковых краёв, под ними ржавые полосы
     rows = q.math("MINIMUM", q.math("ABSOLUTE", y), q.math("ABSOLUTE", q.add(q.math("ABSOLUTE", y), -17)))
-    col = q.mix(q.times(sheet_, 0.35), col, "A39884")
-    band = q.times(stripe(q, q.math("ABSOLUTE", x), 23, 5.0, 0.8), q.smooth(q.noise(5, move=12), 0.36, 0.5))
-    col = q.mix(q.times(q.times(band, sheet_), 0.55), col, "8E5630")
+    band = q.times(stripe(q, q.math("ABSOLUTE", x), 23, 5.0, 0.5), q.smooth(q.noise(5, move=12), 0.44, 0.47))
+    col = q.mix(q.times(q.times(band, sheet_), 0.75), col, "7E4826")
     side = round_(q, q.add(q.math("ABSOLUTE", x), -23), rows)
     for d, on, r, code in ((far, corner, 1.7, light), (low, tab, 1.9, "D0A868"), (side, sheet_, 2.8, "9A7650")):
         col = stud(q, col, d, r, code, on)
@@ -327,7 +400,7 @@ def p_wood(mat, key):
         d = round_(q, q.add(q.math("ABSOLUTE", v), -61), q.add(q.math("ABSOLUTE", w), -57))
         col = stud(q, col, d, 2.9, "8E8576", q.smooth(q.vec("DOT_PRODUCT", q.n, tuple(-box.axes[0])), 0.7, 0.9))
     q.done(col, q.add(q.times(veins, 0.4), q.times(line, -0.6)), rough=0.92, spec=0.04)
-    lamplight(q, col)
+    lamplight(q, rope_shade(q, col, box) if key[-1] == "S" else col)
 
 
 def p_rope(mat, key):
@@ -336,61 +409,49 @@ def p_rope(mat, key):
     q, col = base(mat, key)
     r = q.vec("SUBTRACT", q.at, q.attr("p_a"))
     turn = q.math("ARCTAN2", q.vec("DOT_PRODUCT", r, q.attr("p_c")), q.vec("DOT_PRODUCT", r, q.attr("p_b")))
-    f = q.math("FRACT", q.add(q.times(q.split(q.attr("p_d"))[0], 1 / (10.5 * KP)), q.times(turn, -3 / math.tau), 40.0))
+    f = q.math("FRACT", q.add(q.times(q.split(q.attr("p_d"))[0], 1 / (9 * KP)), q.times(turn, -3 / math.tau), 40.0))
     crest = q.math("SINE", q.times(f, math.pi))
-    col = q.mix(q.times(q.smooth(f, 0.4, 1.0), 0.3), col, "6E4C26")  # прядь круглая: один бок в тени
-    col = q.mix(q.times(q.smooth(crest, 0.34, 0.08), 0.7), col, "452B12")
-    col = q.mix(q.times(stripe(q, f, 0.34, 0.08, 0.14), 0.32), col, "F0D49A")
+    col = q.mix(q.times(q.smooth(f, 0.3, 1.05), 0.45), col, "513618")  # прядь круглая: один бок плавно уходит в тень
+    col = q.mix(q.times(stripe(q, f, 0.32, 0.05, 0.2), 0.13), col, "F0D49A")
+    col = q.mix(q.times(q.smooth(crest, 0.18, 0.05), 0.75), col, "2C1A0A")
     lamplight(q, col)
 
 
-# ранец сзади: заплатки (отступ, строка, полуширина, полувысота, наклон, краска) и ржавый лист под жестянкой
-PATCHES = ((62, 654, 17, 19, 0.1, "9C6C44"), (-74, 640, 15, 22, -0.08, "855234"), (12, 684, 23, 11, 0.05, "72301F"))
-SHEET = (52, 585, 36, 21)
+# на спинке ранца: бурое пятно и ржавый лист (отступ, строка, полуширина, полувысота), полоса с проушиной (отступ и строка дыры)
+STAIN, SHEET, STRIP = (0, 674, 21, 11), (52, 585, 36, 21), (57, 694)
 
 
 def p_bag(mat, key):
-    """Кожа ранца: крупные пятна вытертой кожи, заплатки со стежками через край, лист железа; на боках — швы и клёпки; к днищу темнее."""
+    """Кожа ранца: потёртости и сколы, лист железа и полоса с проушиной под замком; на боках — швы и клёпки; к днищу темнее."""
     q, col = base(mat, key)
     _, dark, light = paint.CLOTH[key][:3]
-    col = wear(q, col, light, dark, 0.8)
     x, c, z = q.split(q.at)
     x, c, z = q.times(x, 1 / KP), q.add(q.times(c, 1 / KP), 1560), q.math("SUBTRACT", 1200, q.times(z, 1 / KP))
     back = q.smooth(q.facing(0, 1, 0), 0.6, 0.8)
-    n = q.noise(2.0, move=33, detail=2.0, src=q.at, warp=0.7)
-    col = q.mix(q.times(q.smooth(n, 0.53, 0.62), 0.2), col, light)
-    col = q.mix(q.times(q.smooth(n, 0.46, 0.36), 0.28), col, dark)
-    if key == "p_pocket":  # редкие сколы и прут застёжки под клапаном
-        chip, under = q.flakes(13, 31.0, 0.7)
-        some = q.times(back, q.smooth(q.noise(1.9, move=41, src=q.at), 0.47, 0.53))
-        col = q.mix(q.times(q.times(under, some), 0.6), col, dark)
-        col = q.mix(q.times(q.times(chip, some), 0.4), col, "B07A50")
+    col = hide(q, col, light, dark, q.add(0.3, q.times(q.smooth(q.facing(0, 1, 0), -0.1, 0.5), 0.7)))
+    if key == "p_pocket":  # прут застёжки под клапаном
         col = q.mix(q.times(q.times(stripe(q, z, 754, 1.6), back), 0.9), col, "57504A")
         col = q.mix(q.times(q.times(stripe(q, z, 756.6, 0.7), back), 0.9), col, "1A0E08")
-        return lamplight(q, col)
+        return lamplight(q, rope_shade(q, col, BAG))
     wave = q.mid(q.noise(5.0, move=3, src=q.at), 5.0)
-    for px, row, hx, hz, tilt, tone in PATCHES:
-        dx, dz = q.add(x, -px), q.add(z, -row)
-        dx, dz = q.add(dx, q.times(dz, tilt), wave), q.add(dz, q.times(dx, -tilt), wave)
-        d = slab(q, dx, dz, hx, hz)
-        col = q.mix(q.times(q.times(q.smooth(d, 2.4, 0.0), back), 0.6), col, "1E0F08")
-        body = q.mix(q.noise(6, move=px, src=q.at), paint.mul(tone, 0.6), paint.mul(tone, 1.2))
-        col = q.mix(q.times(q.times(q.smooth(d, 0.4, -0.4), back), 0.85), col, body)
-        # стежки поперёк края
-        tall = q.math("GREATER_THAN", q.add(q.math("ABSOLUTE", dx), -hx), q.add(q.math("ABSOLUTE", dz), -hz))
-        t = q.times(q.math("FRACT", q.times(q.mix(tall, dx, dz), 1 / 7)), 7)
-        col = q.mix(q.times(q.times(q.times(stripe(q, t, 3.5, 0.7, 0.4), stripe(q, d, -0.6, 2.6, 0.5)), back), 0.9), col, "B8925E")
+    px, row, hx, hz = STAIN
+    d = slab(q, q.add(x, -px, wave), q.add(z, -row, wave), hx, hz)
+    col = q.mix(q.times(q.times(q.smooth(d, 0.4, -0.4), back), 0.6), col, "6A2C1E")
     px, row, hx, hz = SHEET
     hole = round_(q, q.add(x, -74), q.add(z, -603))
     d = q.add(q.math("MINIMUM", slab(q, q.add(x, -px), q.add(z, -row), hx, hz), q.add(hole, -15)), q.mid(q.noise(4.0, move=3, src=q.at), 9.0))
-    some = q.times(back, q.smooth(q.noise(3.6, move=29, src=q.at), 0.42, 0.6))
-    iron = q.mix(q.smooth(q.noise(3.0, move=7, src=q.at, detail=3.0), 0.35, 0.65), "453F36", "766E5C")
-    iron = q.mix(q.times(q.smooth(q.noise(2.6, move=17, src=q.at, detail=3.0), 0.46, 0.6), 0.7), iron, "74432A")
-    col = q.mix(q.times(q.times(q.smooth(d, 3.0, 0.0), back), 0.75), col, "150B06")
-    col = q.mix(q.times(q.smooth(d, 0.4, -0.4), back), col, iron)
-    col = q.mix(q.times(q.times(stripe(q, d, -1.4, 0.4), some), 0.45), col, "A08C6C")
-    col = q.mix(q.times(q.times(stripe(q, hole, 6.2, 0.6), some), 0.55), col, "A89878")
+    col = forge(q, col, d, q.smooth(z, 585, 570), back, "5E5648")
     col = q.mix(q.times(q.smooth(hole, 5.4, 4.6), back), col, "0E0805")
+    # полоса: проушина с дырой и острым концом слева, стержень уходит под пластину с замком
+    px, row = STRIP
+    dx, dz = q.add(x, -px), q.add(z, -row)
+    hole = round_(q, dx, dz)
+    t = q.math("MINIMUM", q.math("MAXIMUM", q.times(dx, 1 / 18), 0.0), 1.0)
+    claw = q.add(round_(q, q.add(dx, q.times(t, -18)), q.add(dz, 1, q.times(t, 7))), q.times(t, 7.5), -12)
+    rod = q.math("MAXIMUM", q.add(q.math("ABSOLUTE", q.add(dz, 0.5)), q.times(dx, 0.045), -5.2), q.math("MAXIMUM", dx, q.add(q.times(dx, -1.0), -82)))
+    d = q.math("MINIMUM", q.add(hole, -13), q.math("MINIMUM", claw, rod))
+    col = forge(q, col, d, q.smooth(dz, 3, -5), back, "585045")
+    col = q.mix(q.times(q.smooth(hole, 5.9, 5.1), back), col, "0E0805")
     for px, row in ((80, 568), (56, 567)):
         col = stud(q, col, round_(q, q.add(x, -px), q.add(z, -row)), 2.4, "9C8C70", back)
     # бока: шов со стежками вдоль спинки и вдоль задней стенки, клёпки, залом над днищем
@@ -406,7 +467,7 @@ def p_bag(mat, key):
     col = q.mix(q.times(q.times(q.times(q.smooth(fold, -14, 0), q.smooth(fold, 1.2, 0.2)), side), 0.5), col, dark)
     col = q.mix(q.times(q.times(stripe(q, fold, 2.6, 0.8, 2.0), side), 0.22), col, light)
     col = q.mix(q.times(q.smooth(z, 775, 832), 0.8), col, q.mix(1.0, col, "7A5040", "MULTIPLY"))
-    lamplight(q, col)
+    lamplight(q, rope_shade(q, col, BAG))
 
 
 STRAPS = (47, -60)  # ремни ранца: отступ
@@ -560,6 +621,7 @@ def rope(a, pts, out, r=5.0):
     """Верёвка по точкам листа: сечение в пять граней, плоской стороной наружу — так круглее; out — наружу (одно или на каждую точку)."""
     c = [V(*p) for p in pts]
     n, s, verts = len(c), 0.0, []
+    ROPES.extend((Vector(p), Vector(o)) for p, o in zip(pts, pts[1:]))
     outs = out if isinstance(out, list) else [out] * n
     for i, p in enumerate(c):
         d0, d1 = ((c[min(j + 1, n - 1)] - c[max(j, 0)]) if 0 <= j < n - 1 else None for j in (i - 1, i))
@@ -594,10 +656,10 @@ def satchel(a):
     H(a, "p_pocket", [(x - 5, c, r) for c, w, r0, r1 in ((1846, 97, 728, 806), (1868, 92, 736, 797)) for x in (-w, w) for r in (r0, r1)])
     H(a, "p_pocket", [(x - 5, c, r) for c, w, r0, r1 in ((1844, 99, 718, 748), (1866, 99, 723, 748), (1873, 94, 727, 744)) for x in (-w, w) for r in (r0, r1)])
     for x in STRAPS:
-        path = [(x, 1850, 698), (x, 1873.6, 724), (x, 1869, 799), (x, 1850, 806), (x, 1825, 828)]
+        path = [(x, 1849, 709), (x, 1873.6, 725), (x, 1869, 799), (x, 1850, 806), (x, 1825, 828)]
         ribbon(a, "p_belt", path, [(0, 1, -0.4), (0, 1, -0.3), (0, 1, 0.5), (0, 0.7, 0.7), (0, 0.7, 0.7)], 15, 3.2)
         frame4(a, "p_brass", (x, 1874, 757), (0, 1, 0.12), 21, 22, 3.8, 5.5, 0, 4.0)
-    clasp(a, "p_steel", PLATE, "+v", 0, 0, 62, 50, 3.0, 4)
+    clasp(a, "p_plate", PLATE, "+v", 0, 0, 62, 50, 3.0, 4)
     clasp(a, "p_brass", PLATE, "+v", 0, -2, 17, 24, 6.4, 5)
     for k in (1, -1):
         ribbon(a, "p_belt", [(104 * k, 1566, 579), (106 * k, 1640, 574), (100 * k, 1712, 596)], [(0.35 * k, -0.1, -1)] * 3, 22, 4.0)
@@ -641,17 +703,17 @@ def cases(a):
     for corner in ((1, -1, 1), (-1, -1, 1), (1, -1, -1), (-1, -1, -1)):
         cap(a, "p_steel", BROWN, corner)
     # язычки (рисунок 3) и замки (рисунок 1): место на стенке, ширина, высота
-    for key, side, rows in (("p_green", "-v", ((-58, 11, 10, 32, "p_grip", 3), (52, 0, 9, 13, "p_tan", 3))), ("p_green", "+u", ((-46, 10, 11, 28, "p_grip", 3),)),
-                            ("p_grey", "-v", ((-47, 10, 12, 25, "p_grip", 3), (52, 27, 13, 14, "p_tan", 3))),
+    for key, side, rows in (("p_green", "-v", ((-58, 11, 10, 32, "p_grip", 3), (66, 0, 9, 13, "p_tan", 3))), ("p_green", "+u", ((-46, 10, 11, 28, "p_grip", 3),)),
+                            ("p_grey", "-v", ((-42, 10, 12, 25, "p_grip", 3), (57, 27, 13, 14, "p_tan", 3))),
                             ("p_red", "+v", ((44, 18, 14, 32, "p_steel", 1), (-38, 18, 14, 32, "p_steel", 1))), ("p_red", "+u", ((8, 18, 12, 32, "p_steel", 1),)),
                             ("p_green2", "+v", ((46, 14, 14, 30, "p_tan", 3), (-48, 14, 14, 30, "p_tan", 3))),
                             ("p_grey2", "+v", ((44, 9, 10, 15, "p_grip", 3), (-50, 9, 14, 22, "p_steel", 1)))):
         box, seam = CASE[key][:2]
         for s, z, w, h, code, kind in rows:
             clasp(a, code, box, side, s, z, w, h, 3.0, kind, seam - z)
-    for x in (-104, 104):  # петли, которыми длинный чемодан пристёгнут к ранцу
+    for x in (-104, 127):  # петли, которыми длинный чемодан пристёгнут к ранцу
         H(a, "p_belt", [(x + i, c, r) for i in (-7, 7) for c, r in ((1558, 552), (1553, 556), (1560, 586), (1590, 592))])
-    for box, side, s, z, span, drop, ear in ((GREEN, "-v", 3, 2, 62, 17, "p_brass"), (GREEN, "+u", 7, 3, 60, 16, "p_steel"), (RED, "+v", 5, 1, 54, 18, "p_steel"),
+    for box, side, s, z, span, drop, ear in ((GREEN, "-v", -4, 2, 62, 17, "p_brass"), (GREEN, "+u", 7, 3, 60, 16, "p_steel"), (RED, "+v", 5, 1, 54, 18, "p_steel"),
                                              (GREEN2, "+v", -2, 1, 58, 18, "p_tan")):
         grip(a, box, side, s, z, span, drop)
         for k in (-1, 1):  # оковки ушек
@@ -666,29 +728,30 @@ def ropes(a):
     """Верёвки: две пары петель спереди, петли по бокам, крест-накрест сзади."""
     a.group = "Sack"
     lean = [UP, (0, -0.7, -0.7), (0, -0.9, -0.3), FRONT, FRONT]
-    for n, (box, u, x0, x1, root) in enumerate(((GREY, -24, -89, -80, ()), (GREY, -12, -78, -70, ()), (GREEN, 12.5, 78.5, 69, ((34, -16),)))):  # n — соседние чуть врозь
+    # n — соседние чуть врозь; у зелёного чемодана петли правее большой шестерни: её круг свободен
+    for n, (box, u, x0, x1, root) in enumerate(((GREY, -19, -89, -80, ()), (GREY, -7, -78, -70, ()), (GREEN, 46, 107, 95, ((48, -26),)))):
         hu, hv, hw = box.half
-        path = [*(box.at(*p, hw + HIGH - 0.6) for p in root), box.at(u + 2, (30 if root else 46) - hv, hw + HIGH), box.at(u, 5 - hv, hw + HIGH), box.at(u, -hv - HIGH, hw - 6),
-                BROWN.on("-v", x0, 20, HIGH + 0.25 * n), BROWN.on("-v", x1, -25, 1.5)]
+        path = [*(box.at(*p, hw - 4) for p in root), box.at(u + 1, (30 if root else 46) - hv, hw + HIGH), box.at(u, 5 - hv, hw + HIGH), box.at(u, -hv - HIGH, hw - 6),
+                BROWN.on("-v", x0, 20, HIGH + 0.25 * n), BROWN.on("-v", x1, -27, -2.5)]
         rope(a, path, [UP] * len(root) + lean)
     # крайняя передняя идёт дальше: заворачивает по крышке зелёного на левый бок и висит петлёй
     hu, hv, hw = GREEN.half
-    rope(a, [BROWN.on("-v", 80, -25, 1.5), BROWN.on("-v", 90, 20, HIGH + 0.75), GREEN.at(24.5, -hv - HIGH, hw - 6), GREEN.at(24.5, 5 - hv, hw + HIGH),
-             GREEN.at(29, 34 - hv, hw + HIGH), GREEN.at(48, 60 - hv, hw + HIGH), GREEN.at(hu - 5, 68 - hv, hw + HIGH), GREEN.at(hu + HIGH, 72 - hv, hw - 7),
+    rope(a, [BROWN.on("-v", 106, -27, -2.5), BROWN.on("-v", 118.5, 20, HIGH + 0.75), GREEN.at(57.5, -hv - HIGH, hw - 6), GREEN.at(57.5, 5 - hv, hw + HIGH),
+             GREEN.at(59, 36 - hv, hw + HIGH), GREEN.at(hu - 5, 66 - hv, hw + HIGH), GREEN.at(hu + HIGH, 72 - hv, hw - 7),
              (167, 1654, 492), (174, 1667, 528), (165, 1680, 558), (125, 1691, 584), (118, 1693, 606)],
-         [FRONT, FRONT, (0, -0.9, -0.3), (0, -0.7, -0.7), UP, UP, (0.6, 0, -0.8), (1, 0, -0.2), (1, 0, 0), (1, 0, 0), (1, 0, 0.4), (0.8, 0, 0.6), (1, 0, 0)])
+         [FRONT, FRONT, (0, -0.9, -0.3), (0, -0.7, -0.7), UP, (0.6, 0, -0.8), (1, 0, -0.2), (1, 0, 0), (1, 0, 0), (1, 0, 0.4), (0.8, 0, 0.6), (1, 0, 0)])
     hu, hv, hw = GREY.half
     rope(a, [GREY.at(-hu + 66, 6, hw + HIGH), GREY.at(-hu + 5, 10, hw + HIGH), GREY.at(-hu - HIGH, 13, hw - 7), (-163, 1648, 498),
              (-172, 1660, 530), (-164, 1672, 556), (-126, 1682, 576)],
          [UP, (-0.6, 0, -0.8), (-1, 0, -0.2), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0.4), (-0.6, 0, 1)])
-    # крест-накрест: с левого борта короба назад вокруг ранца и на правый борт
+    # крест-накрест: с левого борта короба назад вокруг ранца и на правый борт, там — за переднюю стойку
     wide, side, tall = SIDE.half
     rope(a, [(112, 1620, 590), (134, 1682, 602), SIDE.on("+u", side - 14, -38, HIGH), (121, 1845, 684), (60, 1853, 668), (-82, 1838, 612), SIDE.on("-u", side - 4, 34, HIGH),
-             SIDE.on("-u", -side - 4, -4, HIGH + 0.2), SIDE.at(26 - wide, -side - 6, -4)],
-         [(1, 0, -0.4), (1, -0.3, 0), (1, 0.3, 0), (0.7, 1, 0), BACK, (-0.3, 1, 0), (-1, 0.4, 0), (-1, -0.4, 0), FRONT])
+             SIDE.on("-u", -44, 6, 1.5), SIDE.on("-u", -60, 2, -10)],
+         [(1, 0, -0.4), (1, -0.3, 0), (1, 0.3, 0), (0.7, 1, 0), BACK, (-0.3, 1, 0), (-1, 0.4, 0), (-1, 0, 0), (-1, 0, 0)])
     rope(a, [SIDE.at(wide - 14, 22, tall + 2), SIDE.at(wide + 2, 30, tall + 1), SIDE.on("+u", side - 3, 31, HIGH), (84, 1841, 611), (0, 1851, 634), (-80, 1851, 650),
-             SIDE.on("-u", side - 3, -28, HIGH - 1.4), SIDE.on("-u", -side - 4, -58, HIGH - 1.8), SIDE.at(26 - wide, -side - 6, -58)],
-         [UP, (1, 0, 0.7), (1, 0.4, 0), BACK, BACK, (-0.3, 1, 0), (-1, 0.4, 0), (-1, -0.4, 0), FRONT])
+             SIDE.on("-u", side - 3, -28, HIGH - 1.4), SIDE.on("-u", -44, -36, 1.5), SIDE.on("-u", -60, -38, -10)],
+         [UP, (1, 0, 0.7), (1, 0.4, 0), BACK, BACK, (-0.3, 1, 0), (-1, 0.4, 0), (-1, 0, 0), (-1, 0, 0)])
     # через красный и зелёный чемоданы вниз по ранцу: одна — к ключу, другая — к пластине с замком
     hu, hv, hw = RED.half
     rope(a, [RED.at(12, hv - 58, hw + HIGH), RED.at(9, hv - 5, hw + HIGH), RED.at(8, hv + HIGH, hw - 7), RED.at(-14, hv + HIGH, -hw + 1), (32, 1847, 622), (8, 1857, 712)],
