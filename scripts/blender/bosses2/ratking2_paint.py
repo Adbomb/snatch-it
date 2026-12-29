@@ -21,7 +21,7 @@ from ratking2_forms import KP, V  # noqa: E402
 RING = {"step": 0.6, "size": 0.42, "rad": 0.1, "width": 0.036, "dark": 0.2, "bump": 0.5, "no_ring": True}
 # металл: основной, тёмный, светлый, кромка
 METAL = {"gold": ("B97E28", "55290A", "EBB650", "FFE9A4"), "goldD": ("9A6824", "43210A", "CC963E", "EEC670"), "goldH": ("C0852A", "5E300A", "F3BF57", "FFEDB0"),
-         "steel": ("6B6869", "242024", "C2BDB6", "F8F2E6"), "steelD": ("504C50", "1C191C", "8C8785", "D8D2C8"), "stud": ("A8874E", "46300F", "E2C684", "FFF0BE")}
+         "steel": ("555254", "1B181B", "98938E", "EDE6DA"), "steelD": ("403C40", "151215", "6D6866", "C6C0B6"), "steelB": ("2F2C33", "100E12", "545158", "A29EA0"), "stud": ("A8874E", "46300F", "E2C684", "FFF0BE")}
 # ткань, кожа, голая шкура: основной, тёмный, светлый, кромка
 CLOTH = {"cap": ("8E2438", "3C0A18", "BE4256", "DE7480"), "wrap": ("54141F", "20050A", "742632", "9A4650"), "cord": ("5E182A", "280612", "802E44", "A65266"),
          "tassel": ("5C1830", "260614", "802C46", "A8566C"), "ribbon": ("C8B28C", "77603E", "E6D6B2", "F8EED2"), "leather": ("5E3524", "28130C", "87543A", "AE7A58"),
@@ -41,8 +41,9 @@ EYE = (30.5, 1521.0, 536.0)  # раскалённая середина глаз�
 LAMPS = []  # отсвет: (точка листа, ближний и дальний радиусы, цвет, сила); посох добавляет свои
 # поправки: facet — разница граней к свету, line — ширина кромки (стады), wear — сила кромки, scratch — царапины, vary — пятна, fall — светлый верх
 HAND = {"gold": {"base": 0.4, "facet": 0.5, "wear": 0.95, "line": 0.03, "scratch": 0.15, "fall": 0.3}, "goldH": {"base": 0.38, "facet": 0.55, "wear": 1.0, "line": 0.03, "fall": 0.35},
-        "goldD": {"facet": 0.3, "wear": 0.6, "line": 0.025, "fall": 0.2}, "steel": {"base": 0.21, "facet": 0.7, "wear": 0.95, "line": 0.034, "scratch": 1.0, "fall": 0.42, "vary": 0.1, "cut": 0.26},
-        "steelD": {"base": 0.4, "facet": 0.5, "wear": 0.9, "line": 0.03, "scratch": 0.85, "fall": 0.4, "vary": 0.1, "cut": 0.2}, "stud": {"facet": 0.5, "wear": 0.9, "fall": 0.4}}
+        "goldD": {"facet": 0.3, "wear": 0.6, "line": 0.025, "fall": 0.2}, "steel": {"base": 0.24, "facet": 0.72, "wear": 0.95, "line": 0.017, "scratch": 0.8, "fall": 0.42, "vary": 0.22, "cut": 0.12},
+        "steelD": {"base": 0.38, "facet": 0.5, "wear": 0.9, "line": 0.017, "scratch": 0.7, "fall": 0.4, "vary": 0.2, "cut": 0.1}, "stud": {"facet": 0.5, "wear": 0.9, "fall": 0.4}}
+HAND["steelB"] = HAND["steelD"]  # голенища сзади: самая тёмная сталь
 
 
 def colors(a):
@@ -51,6 +52,45 @@ def colors(a):
             code = row if isinstance(row, str) else row[0][2] if key in GEM else row[2] if key in FUR.PAL else row[0]
             a.paint(key, code, rings=None if key in GLOW or key in ("dark", "socket") else dict(RING))
     a.finish = {"skip": tuple(a.colors)}  # тени и кромки рисует after()
+
+
+def facets(me, isl):
+    """Случай грани 0–1: половинки одной грани (один и тот же поворот в той же детали) — одного тона, иначе на латах видны диагонали."""
+    n = np.empty(len(me.polygons) * 3)
+    me.polygons.foreach_get("normal", n)
+    own = isl[np.array([f.vertices[0] for f in me.polygons])]
+    _, kind = np.unique(np.column_stack((np.floor(n.reshape(-1, 3) * 3.5 + 0.31), own)), axis=0, return_inverse=True)
+    return np.random.default_rng(5).random(kind.max() + 1)[kind.ravel()]
+
+
+def rims(me):
+    """Метки рёбер для стали: rim — удаление угла треугольника от каждого из трёх его рёбер (по грани меняется ровно, как настоящее расстояние),
+    rim_lit — свет на этих рёбрах. Считаются только выпуклые рёбра самой детали, чужая деталь рядом кромки не даёт — ореола нет."""
+    sun = Vector((-0.3, -0.42, 0.86)).normalized()
+    far, lit, pairs = np.full((len(me.loops), 3), 9.0), np.zeros((len(me.loops), 3)), {}
+    for f in me.polygons:  # соседи по рёбрам — по месту: у деталей с двумя красками вершины не общие
+        if len(f.vertices) == 3:
+            p = [me.vertices[i].co for i in f.vertices]
+            at = [tuple(round(x * 2000) for x in q) for q in p]
+            for k in range(3):
+                pairs.setdefault(frozenset((at[k], at[(k + 1) % 3])), []).append((f.loop_start, k, f.normal, p[k], p[(k + 1) % 3], p[(k + 2) % 3]))
+    for row in pairs.values():
+        if len(row) != 2:
+            continue
+        (_, _, n0, a, b, _), (_, _, n1, _, _, c1) = row
+        turn = math.degrees(n0.angle(n1, 0.0))
+        if turn < 18 or (c1 - a).dot(n0) > -1e-5:  # пологое или вогнутое — без кромки
+            continue
+        n = (n0 + n1).normalized()
+        power = min((turn - 18) / 32, 1.0) * (0.2 + 0.8 * min(max((n.dot(sun) + 0.25) / 0.9, 0.0), 1.0))
+        for start, k, _, a, b, c in row:
+            far[start:start + 3, k] = 0.0
+            far[start + (k + 2) % 3, k] = (c - a).cross(b - a).length / max((b - a).length, 1e-6)
+            lit[start:start + 3, k] = power
+    for name, row in (("rim", far), ("rim_lit", lit)):
+        if name in me.attributes:
+            me.attributes.remove(me.attributes[name])
+        me.attributes.new(name, "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", row.ravel())
 
 
 def marks(obj):
@@ -92,7 +132,7 @@ def marks(obj):
         hand[m, 2] = (p[:, k] - lo[k]) / max(hi[k] - lo[k], 1e-6)
         d = np.linalg.norm(p - c, axis=1)
         core[m] = (d.max() - d) / max(d.max() - d.min(), 1e-6)
-    for name, kind, place, row in (("core", "FLOAT", "POINT", core), ("cut", "FLOAT", "FACE", np.random.default_rng(5).random(len(me.polygons)))):
+    for name, kind, place, row in (("core", "FLOAT", "POINT", core), ("cut", "FLOAT", "FACE", facets(me, isl))):
         if name in me.attributes:
             me.attributes.remove(me.attributes[name])
         me.attributes.new(name, kind, place).data.foreach_set("value", row)
@@ -281,7 +321,7 @@ class Brush:
 def hand_metal(mat, key):
     q, o = Brush(mat), HAND[key]
     code, dark, light, edge = METAL[key]
-    gold = key != "steel" and key != "steelD"
+    gold = not key.startswith("steel")
     wide, near = q.ao(0.24), q.ao(0.05 if gold else 0.085)
     lit = q.math("MAXIMUM", q.facing(-0.42, -0.62, 0.66), q.add(q.facing(0.42, 0.62, 0.66), -0.12))  # рисованный свет: спереди слева и такой же сзади — спина не проваливается
     tone = q.add(o.get("base", 0.46), q.times(lit, o["facet"]), q.mid(q.high, o["fall"]), q.mid(q.noise(2.0, detail=2.0, warp=0.5), o.get("vary", 0.6)), q.mid(q.luck, 0.12),
@@ -296,10 +336,18 @@ def hand_metal(mat, key):
         col = q.mix(q.times(light_, 0.75 * o["scratch"]), col, light)
         dent = q.times(dark_, 0.6)
     col = q.shadow(col, wide, near, "5A2E1C" if gold else "3C3448", "1A0A04" if gold else "0C0A10")
-    (raw, sun), (broad, _) = q.edge(o.get("line", 0.03)), q.edge(0.07, 4)
-    lit = q.times(q.smooth(near if gold else q.ao(0.13), 0.74, 0.95), sun, q.add(0.5, q.times(q.smooth(q.noise(5.0, move=21, detail=2.0), 0.4, 0.55), 0.5)))
-    col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), lit, (0.5 if gold else 0.2) * o["wear"]), col, light)
-    col = q.mix(q.times(q.smooth(raw, 0.02, 0.055), lit, o["wear"]), col, edge)
+    if gold:
+        (raw, sun), (broad, _) = q.edge(o.get("line", 0.03)), q.edge(0.07, 4)
+        lit = q.times(q.smooth(near, 0.74, 0.95), sun, q.add(0.5, q.times(q.smooth(q.noise(5.0, move=21, detail=2.0), 0.4, 0.55), 0.5)))
+        col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), lit, 0.5 * o["wear"]), col, light)
+        col = q.mix(q.times(q.smooth(raw, 0.02, 0.055), lit, o["wear"]), col, edge)
+    else:  # тонкая чёткая светлая грань по своим рёбрам; местами стёрта
+        worn = q.smooth(q.noise(5.0, move=21, detail=2.0), 0.36, 0.52)
+        wide_ = q.add(0.6, q.times(worn, 0.4))
+        line = 0.0
+        for d, lit in zip(q.split(q.attr("rim")), q.split(q.attr("rim_lit"))):
+            line = q.math("MAXIMUM", line, q.times(q.smooth(q.math("DIVIDE", d, wide_), o["line"], o["line"] * 0.55), lit))
+        col = q.mix(q.times(line, q.add(0.55, q.times(worn, 0.45)), q.smooth(near, 0.35, 0.7), o["wear"]), col, edge)
     q.done(q.glow(col), q.times(dent, -0.5) if dent else None, rough=0.8, spec=0.015)
 
 
@@ -439,6 +487,7 @@ def mix2(a, b, k):
 def after(obj, a):
     """Роспись по готовому мешу."""
     marks(obj)
+    rims(obj.data)
 
     img = FUR.paint(obj, a)
     used = {p.material_index for p in obj.data.polygons}

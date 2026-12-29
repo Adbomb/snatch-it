@@ -23,7 +23,7 @@ SIZE = 1.6
 MID, GROUND = 1630, 1240  # столбец оси тела и строка земли
 KIT.setup(KP, MID, GROUND)
 KIT.CFG["YK"] = 1.0
-KIT.BUDGET = 12000
+KIT.BUDGET = 12600
 
 RIG = {"Torso": (None, (0, 1625, 800)), "Pelvis": ("Torso", (0, 1625, 815)), "Neck": ("Torso", (0, 1610, 625)), "Head": ("Neck", (0, 1600, 572)),
        "Jaw": ("Head", (0, 1556, 594)), "BrowL": ("Head", (30, 1506, 520)), "BrowR": ("Head", (-30, 1506, 520)),
