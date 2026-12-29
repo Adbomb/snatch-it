@@ -22,7 +22,7 @@ from brute2_paint import KP  # noqa: E402
 
 RIG = {"Torso": (None, (0, 1590, 846)), "Pelvis": ("Torso", (0, 1590, 846)), "Neck": ("Torso", (0, 1540, 650)), "Head": ("Neck", (0, 1490, 640)),
        "Jaw": ("Head", (0, 1416, 667)), "BrowL": ("Head", (29.5, 1366, 610)), "BrowR": ("Head", (-29.5, 1366, 610)),
-       "LidL": ("Head", (27.58, 1370.61, 630)), "LidR": ("Head", (-27.58, 1370.61, 630)), "ScarfTail": ("Neck", (-76, 1462, 742)),
+       "Lids": ("Head", (0, 1370.61, 630)), "ScarfTail": ("Neck", (-76, 1462, 742)),
        "PadL": ("Torso", (150, 1598, 676)), "PadR": ("Torso", (-150, 1598, 676)),
        "ArmUpperL": ("Torso", (165, 1600, 690)), "ArmLowerL": ("ArmUpperL", (197, 1600, 802)), "HandL": ("ArmLowerL", (238, 1590, 926)),
        "Hook": ("HandL", (236, 1578, 972)), "Chain": ("Hook", (178, 1728, 910)), "Loop": ("Hook", (229, 1505, 1008)),
@@ -32,7 +32,7 @@ RIG = {"Torso": (None, (0, 1590, 846)), "Pelvis": ("Torso", (0, 1590, 846)), "Ne
        "LegUpperR": ("Pelvis", (-92, 1602, 930)), "LegLowerR": ("LegUpperR", (-97, 1606, 1046)), "FootR": ("LegLowerR", (-102, 1618, 1142)),
        "SkirtF": ("Pelvis", (4, 1486, 890)), "SkirtB": ("Pelvis", (0, 1694, 900)),
        "Sack": ("Torso", (0, 1690, 700)), "LampL": ("Sack", (215, 1722, 412)), "LampR": ("Sack", (-214, 1615, 408)),
-       "GearSack": ("Sack", (62, 1572, 410)), "Pans": ("Sack", (140, 1812, 652))}
+       "GearSack": ("Sack", (62, 1572, 410)), "Pans": ("Sack", (140, 1790, 652)), "Ladle": ("Sack", (149, 1861, 687))}
 
 
 def spline(pts, t):

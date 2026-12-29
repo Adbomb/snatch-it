@@ -22,7 +22,7 @@ import brute2_flex as F  # noqa: E402
 from brute2 import LID_OPEN  # noqa: E402
 from brute2_armr import FIST_TURN, HAND  # noqa: E402
 from brute2_flex import EMIT, GLOW, KIT, RIG, S, SIDES, V, cycles  # noqa: E402
-from brute2_paint import AIM, KP  # noqa: E402
+from brute2_paint import KP  # noqa: E402
 
 PIVOT = {n: V(*p) for n, (_, p) in RIG.items()}
 
@@ -37,9 +37,9 @@ def spot(x, c, r):
     return V(x, c, r)
 
 
-def lid(s, k):
-    """Заслонка очков: k — на сколько открыта (1 — как построена, 0 — закрыта)."""
-    return Matrix.Rotation(math.radians(LID_OPEN * (1 - k)), 4, Vector((1, AIM * s, 0)).normalized())
+def lid(k):
+    """Заслонки очков, обе разом: k — на сколько открыта (1 — как построена, 0 — закрыта)."""
+    return Matrix.Rotation(math.radians(LID_OPEN * (1 - k)), 4, "X")
 
 
 def fist(k=1.0):
@@ -154,14 +154,14 @@ def built():
 
 
 def gape():
-    """Проба лица: челюсть открыта, заслонки наполовину, брови врозь."""
-    return {"Jaw": rot(30), "LidL": lid(1, 0.45), "LidR": lid(-1, 0.0), "BrowL": rot(0, 10), "BrowR": rot(0, 10)}, (0, 0, 0)
+    """Проба лица: челюсть открыта, заслонки прикрыты наполовину, брови врозь."""
+    return {"Jaw": rot(30), "Lids": lid(0.45), "BrowL": rot(0, 10), "BrowR": rot(0, 10)}, (0, 0, 0)
 
 
 def bend(k=1):
     """Проба сгибов: все суставы разом далеко в одну сторону (k = 1) или в другую (−1)."""
     out = {"Torso": rot(12 * k, 5 * k, 10 * k), "Pelvis": rot(-20 * k, -8 * k, -14 * k), "Neck": rot(8 * k), "Head": rot(8 * k, 0, 20 * k), "Jaw": rot(26 if k > 0 else 0),
-           "Sack": rot(-7 * k, 4 * k), "Pans": rot(18 * k, 12 * k), "ScarfTail": rot(-14 * k), "SkirtF": rot(-32 if k > 0 else 6), "SkirtB": rot(28 if k > 0 else -6),
+           "Sack": rot(-7 * k, 4 * k), "Pans": rot(18 * k, 12 * k), "Ladle": rot(18 * k, 12 * k), "ScarfTail": rot(-14 * k), "SkirtF": rot(-32 if k > 0 else 6), "SkirtB": rot(28 if k > 0 else -6),
            "LampL": rot(20 * k, 16 * k), "LampR": rot(20 * k, 16 * k), "GearSack": rot(0, 11), "Hook": rot(12 * k), "Chain": rot(20 * k), "Fingers": fist(1 if k > 0 else -0.2)}
     for t, s in SIDES:
         out["ArmUpper" + t] = rot(-50 if k > 0 else 35, -30 * s if k > 0 else -10 * s)
@@ -178,11 +178,12 @@ def pose(torso=None, move=(0, 0, 0), feet=None, arms=None, parts_pads=None, **pa
     """Собрать позу. torso — поворот груди, move — её сдвиг (точки листа: вбок, назад, вниз); feet — {сторона: (щиколотка, поворот стопы в
     мире, куда колено)}; arms — {сторона: (запястье, куда локоть, поворот кисти в мире)}, наплечник идёт за плечом; parts — повороты частей от
     родителя, а
-    Lids = (левая, правая) — насколько открыты заслонки. Висящее (HANGS) висит отвесно, его повороты — отклонение от отвеса."""
+    Lids — насколько открыты заслонки. Ковш без своего поворота качается как сковорода. Висящее (HANGS) висит отвесно, его повороты — отклонение от отвеса."""
     turns = {"Torso": torso or rot()}
-    lids = parts.pop("Lids", (1, 1))
+    lids = parts.pop("Lids", 1)
+    parts.setdefault("Ladle", parts.get("Pans", rot()))
     swings = {n: parts.pop(n, rot()) for n in HANGS}
-    turns.update({"LidL": lid(1, lids[0]), "LidR": lid(-1, lids[1])}, **parts)
+    turns.update(Lids=lid(lids), **parts)
     pads = parts_pads or {}
     move = Vector((move[0], move[1], -move[2])) * KP
     for t, (ankle, foot, knee) in (feet or {}).items():
@@ -227,7 +228,7 @@ def grip(aim, lean=0):
 
 
 ROD = Vector((0.13, -1, -0.47))  # куда в покое смотрит рукоять крюка от кулака
-HANGS = ("LampL", "LampR", "Pans", "Chain")
+HANGS = ("LampL", "LampR", "Pans", "Ladle", "Chain")
 OUT = {"L": Vector((1, 0.5, 0)), "R": Vector((-1, 0.5, 0))}  # локти — наружу и назад
 KNEE = {"L": Vector((0.25, -1, 0)), "R": Vector((-0.25, -1, 0))}
 
@@ -276,7 +277,7 @@ def sleep():
     """Сон: сидит на земле, привалился спиной к рюкзаку, рюкзак стоит на земле, голова свесилась на грудь и набок, крюк лежит на коленях."""
     return pose(rot(-40, 3, 5), (0, 66, 177), {"L": ((128, 1360, 1102), rot(-44, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-136, 1388, 1126), rot(-16, 0, -22), Vector((-0.4, -0.5, 1)))},
                 {"L": ((196, 1500, 1050), OUT["L"], rot(-36, 0, -58)), "R": ((-272, 1560, 1112), OUT["R"], rot(-66, 0, -14))},
-                Pelvis=rot(24), Neck=rot(20), Head=rot(38, 14, 10), Jaw=rot(8), Sack=rot(-20), Fingers=fist(0.1), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5),
+                Pelvis=rot(24), Neck=rot(20), Head=rot(38, 14, 10), Jaw=rot(8), Sack=rot(-20), Fingers=fist(0.1), Lids=0, BrowL=rot(0, -5), BrowR=rot(0, 5),
                 SkirtF=rot(-30), SkirtB=rot(20), ScarfTail=rot(16))
 
 

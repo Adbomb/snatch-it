@@ -227,7 +227,7 @@ def mask(a):
         goggle(a, s)
         a.group = "Brow" + t
         brow(a, s)
-        a.group = "Lid" + t
+        a.group = "Lids"
         shutter(a, s)
     a.group = "Head"
     nose(a)
@@ -303,13 +303,13 @@ LID_OPEN = 106  # поворот открытой заслонки назад-в
 
 def shutter(a, s):
     """Железная заслонка внутри очков: купол из трёх полос внахлёст ходит вокруг поперечной оси, как веко. Построена открытой —
-    спрятана за ободом и бровью; закрыть — повернуть часть Lid на LID_OPEN вниз."""
+    спрятана за ободом и бровью; закрыть — повернуть часть Lids на LID_OPEN вниз: ось у обеих заслонок одна."""
     (x, c, r), _, _ = EYE
     ax, z = Vector((AIM * s, -1, 0)).normalized(), Vector((0, 0, -1))
     side = Vector((1, AIM * s, 0)).normalized()
     back, rad, span = LID
     o = Vector((x * s, c, r)) - ax * back
-    lift = Matrix.Rotation(math.radians(LID_OPEN), 3, side)
+    lift = Matrix.Rotation(math.radians(LID_OPEN), 3, "X")
     if (lift @ ax).dot(z) < 0:
         lift = lift.transposed()
 
@@ -321,8 +321,8 @@ def shutter(a, s):
     for i, (hi, lo) in enumerate(bands):
         rows = []
         for up, h in ((hi, -1.2 if i else 0), (lo, 0.9), (lo, -1.6)):
-            wide = math.degrees(math.acos(min(1, math.cos(math.radians(span)) / math.cos(math.radians(min(abs(up), span - 6))))))
-            rows.append([at(up, wide * k, h) for k in (-1, -0.45, 0.45, 1)])
+            wide = math.degrees(math.acos(min(1, math.cos(math.radians(span)) / math.cos(math.radians(min(abs(up), span - 6))))))  # края уходят под обод и выгнуты вперёд: стекло там не выглядывает
+            rows.append([at(up, wide * k, h + 2.3 * (abs(k) == 1)) for k in (-1, -0.45, 0.45, 1)])
         q = [p for row in rows for p in row]
         k = solid(a, "m_lid", q, [[m * 4 + j, m * 4 + j + 1, (m + 1) % 3 * 4 + j + 1, (m + 1) % 3 * 4 + j] for m in range(3) for j in range(3)] + [[0, 4, 8], [3, 11, 7]])
         m_face(a, k, "m_lidL", rows[1] + rows[2])
