@@ -38,7 +38,8 @@ def leg(a, t, s):
     a.group = "LegLower" + t
     calf = ((102, 1602, 1022, 20), (102, 1606, 1038, 37), (102, 1622, 1072, 38), (103, 1638, 1073, 41), (103, 1642, 1104, 43), (103, 1642, 1116, 40), (103, 1642, 1117, 37), (103, 1642, 1136, 35),
             (103, 1642, 1137, 37), (102, 1642, 1160, 32), (102, 1643, 1161, 37), (101, 1643, 1180, 36), (99, 1640, 1198, 25))
-    rings = [[on((x + r * math.sin(g), c - r * 1.1 * math.cos(g), q)) for g in (math.tau * k / 7 for k in range(7))] for x, c, q, r in calf]
+    rings = [[on((x + r * m * math.sin(g), c - r * m * 1.1 * math.cos(g), q)) for g, m in ((math.tau * k / 7, 0.82 if k in (0, 1, 6) else 1.0) for k in range(7))]
+             for x, c, q, r in calf]  # спереди уже: голенище не вылезает сквозь понож
     i = loft(a, "steelB", rings)
     tint(a, i, "fur", lambda p, n: p.z < 1072.3)
     tint(a, i, "leather", lambda p, n: 1117.2 < p.z < 1136.3 or p.z > 1181)

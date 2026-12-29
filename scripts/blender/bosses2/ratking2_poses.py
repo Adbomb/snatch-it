@@ -258,7 +258,7 @@ def roar():
     return pose(rot(-14, 0, -4), (0, -6, 22), {"L": ((142, 1572, 1184), rot(0, 0, 20), KNEE["L"]), "R": ((-140, 1622, 1184), rot(0, 0, -20), KNEE["R"])},
                 {"L": ((372, 1572, 640), Vector((0.5, 0.6, 1)), rot(-160, 24, -20)), "R": ((-318, 1500, 640), Vector((-0.6, 0.6, 1)), rot(-8, -16, 0))},
                 Pelvis=rot(12), Neck=rot(-3), Head=rot(-9, 0, -6), Jaw=rot(36), FingersL=fist(-0.35), Skirt=rot(-5), Cape=rot(4), Cape2=rot(10), CapeL=rot(12, -12), CapeR=rot(12, 12),
-                tail=(0, 24, 46), Tassels=rot(6, 6), EarL=rot(0, 0, 14), EarR=rot(0, 0, -14), BrowL=rot(0, 6), BrowR=rot(0, -6))
+                tail=(0, 24, 46), Tassels=rot(6, 6), EarL=rot(0, 0, 14), EarR=rot(0, 0, -14), Brows=rot(5))
 
 
 def sleep():
@@ -266,7 +266,7 @@ def sleep():
     return pose(rot(17, -4, 3), (-6, 10, 152), {"L": ((122, 1490, 1184), rot(0, 0, 12), Vector((0.25, -1, 0.5))), "R": ((-104, 1692, 1099), rot(44, 0, -6), Vector((-0.2, -0.6, -1)))},
                 {"L": ((186, 1452, 992), OUT["L"], rot(-52, 0, -26)), "R": ((-206, 1424, 836), OUT["R"], rot(-27, -4, 0))},
                 eyes=0.0, Pelvis=rot(-14), Neck=rot(9), Head=rot(17, -10, -10), Jaw=rot(2), FingersL=fist(0.15), Skirt=rot(-24), Cape=rot(-6), Cape2=rot(4), CapeL=rot(6), CapeR=rot(4),
-                tail=(16, 44, 80), high=70, Tassels=rot(4), EarL=rot(0, 0, 18), EarR=rot(0, 0, -18), BrowL=rot(0, -5), BrowR=rot(0, 5), Chain=rot(-4))
+                tail=(16, 44, 80), high=70, Tassels=rot(4), EarL=rot(0, 0, 18), EarR=rot(0, 0, -18), Brows=rot(-4), Chain=rot(-4))
 
 
 POSES = {"built": built, "stand": stand, "step": step, "swing": swing, "slam": slam, "roar": roar, "sleep": sleep, "bend": bend, "bend2": lambda: bend(-1)}
