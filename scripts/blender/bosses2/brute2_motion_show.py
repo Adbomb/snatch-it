@@ -54,10 +54,11 @@ class Boss:
                 self.parts[part] = o
         assert set(self.parts) == set(self.rig["order"]), set(self.parts) ^ set(self.rig["order"])
 
-    def put(self, frame):
+    def put(self, frame, size=1.0):
+        """size — во сколько раз мельче или крупнее: для сравнения роста."""
         for n, o in self.parts.items():
             v = frame[n]
-            o.matrix_world = Matrix.Translation(AX @ Vector(v[:3])) @ (AX @ turn(v) @ AX.transposed()).to_4x4()
+            o.matrix_world = Matrix.Scale(size, 4) @ Matrix.Translation(AX @ Vector(v[:3])) @ (AX @ turn(v) @ AX.transposed()).to_4x4()
 
 
 class Hero:
@@ -102,7 +103,7 @@ def world(sc):
         light = bpy.data.lights.new("sun", "SUN")
         light.energy, light.color, light.angle = energy, color, 0.08
         o = bpy.data.objects.new("sun", light)
-        o.rotation_euler = [math.radians(q) for q in deg]
+        o.rotation_euler, o["deg"] = [math.radians(q) for q in deg], deg
         sc.collection.objects.link(o)
 
 
@@ -140,11 +141,14 @@ def draw(sc, boss, data):
         if os.path.exists(path) and not os.environ.get("AGAIN"):
             continue
         r = rows[i]
-        boss.put(r["parts"])
+        boss.put(r["parts"], r.get("scale", 1.0))
         hero.put(*r["hero"])
         eye, look = AX @ Vector(r["cam"][:3]), AX @ Vector(r["cam"][3:6])
         cam.angle = math.radians(r["cam"][6])
         co.location = eye
+        for o in [o for o in sc.objects if "deg" in o]:  # солнце со стороны камеры: бок в тени не разглядеть
+            x, y, z = o["deg"]
+            o.rotation_euler = [math.radians(q) for q in ((x, y, z) if eye.x > 0 else (x, -y, -z))]
         co.rotation_euler = (eye - look).to_track_quat("Z", "Y").to_euler()
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)

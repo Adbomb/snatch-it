@@ -41,12 +41,12 @@ PLAN = [
     ("victory", "victory", 0.2, 0.3, "v", "Победа"),
     ("defeat", "defeat", 0.2, 0.4, "q", "Поражение"),
     ("doze", "fall_asleep", 0.2, 0, "q", "Засыпает"),
-    ("sleep", "sleep_idle", 0, 0, "q", "Сон"),
+    ("sleep", "sleep_idle", 0, 0, "l", "Сон"),
     ("wake", "wake", 0, 0.9, "q", "Просыпается и встаёт"),
 ]
 WALK, SLEEP = 4.3, 4.2  # сколько показывать шаг и сон, с
 # ракурс: угол от лица (плюс — к левому боку), даль, угол зрения, на что смотрит по высоте
-VIEWS = {"n": (32, 35, 34, 9.4), "z": (12, 31, 34, 10.0), "v": (28, 41, 35, 11.0), "q": (32, 40, 34, HEAD_Y), "r": (-34, 34, 34, 9.4), "f": (10, 40, 35, HEAD_Y), "s": (88, 41, 35, HEAD_Y), "sr": (-88, 41, 35, HEAD_Y), "w": (38, 40, 34, HEAD_Y)}
+VIEWS = {"l": (30, 31, 32, 6.4), "n": (32, 35, 34, 9.4), "z": (12, 33, 34, 9.4), "v": (28, 41, 35, 11.0), "q": (32, 40, 34, HEAD_Y), "r": (-34, 34, 34, 9.4), "f": (10, 40, 35, HEAD_Y), "s": (88, 41, 35, HEAD_Y), "sr": (-88, 41, 35, HEAD_Y), "w": (38, 40, 34, HEAD_Y)}
 EYE = 5.0  # высота глаз игрока
 
 
@@ -78,7 +78,7 @@ def scene(src, dst):
         a = math.radians(yaw)
         mid = np.array([0, high, state["z"] + lead])
         eye = np.array([math.sin(a) * far, EYE, math.cos(a) * far + mid[2]])
-        spot = {"q": (-9.5, 0, 5.5), "n": (-8.6, 0, 5.0), "z": (-7.6, 0, 5.0), "v": (-9.5, 0, 5.5), "w": (-10.5, 0, 6.0), "f": (-9.0, 0, 7.0), "s": (3.0, 0, 12.5), "sr": (-3.0, 0, 12.5), "r": (8.6, 0, 5.0)}[view]
+        spot = {"q": (-9.5, 0, 5.5), "n": (-8.6, 0, 5.0), "z": (-7.6, 0, 5.0), "v": (-9.5, 0, 5.5), "l": (-7.8, 0, 5.6), "w": (-10.5, 0, 6.0), "f": (-9.0, 0, 7.0), "s": (3.0, 0, 12.5), "sr": (-3.0, 0, 12.5), "r": (8.6, 0, 5.0)}[view]
         spot = np.array(spot) + (0, 0, state["z"])
         way = np.array([0, 0, state["z"]]) - spot
         frames.append({"parts": pack(j), "cam": [round(float(v), 3) for v in (*eye, *mid, fov)], "hero": [[round(float(v), 3) for v in spot], round(math.degrees(math.atan2(way[0], way[2])), 1)]})
@@ -152,7 +152,7 @@ def sheet(src, folder, dst, *keys):
     from PIL import Image, ImageDraw
     with open(src, encoding="utf-8") as f:
         data = json.load(f)
-    rows, high = [], 400
+    rows, wide, high, cols = [], 506, 380, 5
     for key in keys:
         m = next(q for q in data["marks"] if q["key"] == key)
         n = len([1 for _ in range(m["start"], m["to"], 3)])
@@ -160,16 +160,15 @@ def sheet(src, folder, dst, *keys):
             i = m["start"] + q * 3
             with Image.open(os.path.join(folder, f"{i:05d}.jpg")) as im:
                 w, h = im.size
-                side = int(h * 0.94)
-                im = im.convert("RGB").crop(((w - side) // 2, h - side, (w + side) // 2, h)).resize((high, high), Image.LANCZOS)
+                side = int(h * wide / high)
+                im = im.convert("RGB").crop(((w - side) // 2, 0, (w + side) // 2, h)).resize((wide, high), Image.LANCZOS)
             ImageDraw.Draw(im).text((10, 6), f"{q / 10:.1f} с", font=font(26), fill=(255, 250, 220), stroke_width=3, stroke_fill=(20, 20, 26))
             rows.append(im)
-        while len(rows) % 6 and key != keys[-1]:
-            rows.append(Image.new("RGB", (high, high), (24, 26, 32)))
-    cols = 6
-    im = Image.new("RGB", (cols * high, -(-len(rows) // cols) * high), (24, 26, 32))
+        while len(rows) % cols and key != keys[-1]:
+            rows.append(Image.new("RGB", (wide, high), (24, 26, 32)))
+    im = Image.new("RGB", (cols * wide, -(-len(rows) // cols) * high), (24, 26, 32))
     for k, r in enumerate(rows):
-        im.paste(r, (k % cols * high, k // cols * high))
+        im.paste(r, (k % cols * wide, k // cols * high))
     im.save(dst, quality=90)
     print("SHEET", dst, im.size)
 
