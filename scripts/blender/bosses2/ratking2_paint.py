@@ -27,8 +27,8 @@ CLOTH = {"cap": ("8E2438", "3C0A18", "BE4256", "DE7480"), "wrap": ("54141F", "20
          "tassel": ("5C1830", "260614", "802C46", "A8566C"), "ribbon": ("C8B28C", "77603E", "E6D6B2", "F8EED2"), "leather": ("5E3524", "28130C", "87543A", "AE7A58"),
          "ear": ("CF7E68", "7C3A2E", "F0AC96", "FFD0BC"), "earD": ("9A4636", "4C1C16", "BC6450", "D88A74"), "nose": ("EC8C84", "A84646", "FFBEB2", "FFE4DA"),
          "tooth": ("DCCBA2", "8C7448", "F4EACC", "FFFBEA"), "whisk": ("DCD0BC", "9C8E78", "F6F0E2", "FFFFFF"), "mouth": ("3C1214", "180607", "5C2224", "6C2C2C"),
-         "leatherL": ("7C4A30", "36190E", "A66C48", "CE9A74"), "belt": ("6E2A24", "2C0D0C", "943F36", "BC6E60"), "seal": ("741C34", "2E0612", "A03450", "CC6A80"),
-         "cape": ("A02638", "3A0A1A", "C43E4A", "DE706E"), "capeD": ("5C162C", "22060F", "7E2440", "9C4058"), "flag": ("8E2036", "340714", "B43648", "DA6C70"),
+         "leatherL": ("6A3E29", "2E150C", "915B3C", "C28E68"), "belt": ("5C221F", "240A0A", "82352E", "B4685A"), "seal": ("741C34", "2E0612", "A03450", "CC6A80"),
+         "cape": ("7E1C30", "280713", "A83040", "D86A66"), "capeD": ("6A1C38", "2C0A1C", "8E2C4C", "AC4C66"), "flag": ("8E2036", "340714", "B43648", "DA6C70"),
          "tail": ("C08874", "6C3A30", "E2B09C", "FAD6C6"),
          "lid": ("6E594C", "33251D", "8E7665", "B09684")}
 # камни: четыре тона огранки и сила света
@@ -41,8 +41,8 @@ EYE = (30.5, 1521.0, 536.0)  # раскалённая середина глаз�
 LAMPS = []  # отсвет: (точка листа, ближний и дальний радиусы, цвет, сила); посох добавляет свои
 # поправки: facet — разница граней к свету, line — ширина кромки (стады), wear — сила кромки, scratch — царапины, vary — пятна, fall — светлый верх
 HAND = {"gold": {"base": 0.4, "facet": 0.5, "wear": 0.95, "line": 0.03, "scratch": 0.15, "fall": 0.3}, "goldH": {"base": 0.38, "facet": 0.55, "wear": 1.0, "line": 0.03, "fall": 0.35},
-        "goldD": {"facet": 0.3, "wear": 0.6, "line": 0.025, "fall": 0.2}, "steel": {"base": 0.25, "facet": 0.7, "wear": 0.95, "line": 0.034, "scratch": 1.0, "fall": 0.42, "vary": 0.1, "cut": 0.26},
-        "steelD": {"base": 0.47, "facet": 0.5, "wear": 0.9, "line": 0.03, "scratch": 0.85, "fall": 0.4, "vary": 0.1, "cut": 0.2}, "stud": {"facet": 0.5, "wear": 0.9, "fall": 0.4}}
+        "goldD": {"facet": 0.3, "wear": 0.6, "line": 0.025, "fall": 0.2}, "steel": {"base": 0.21, "facet": 0.7, "wear": 0.95, "line": 0.034, "scratch": 1.0, "fall": 0.42, "vary": 0.1, "cut": 0.26},
+        "steelD": {"base": 0.4, "facet": 0.5, "wear": 0.9, "line": 0.03, "scratch": 0.85, "fall": 0.4, "vary": 0.1, "cut": 0.2}, "stud": {"facet": 0.5, "wear": 0.9, "fall": 0.4}}
 
 
 def colors(a):
@@ -283,7 +283,7 @@ def hand_metal(mat, key):
     code, dark, light, edge = METAL[key]
     gold = key != "steel" and key != "steelD"
     wide, near = q.ao(0.24), q.ao(0.05 if gold else 0.085)
-    lit = q.facing(-0.42, -0.62, 0.66)  # рисованный свет: грань к свету — светлая, от света — тёмная
+    lit = q.math("MAXIMUM", q.facing(-0.42, -0.62, 0.66), q.add(q.facing(0.42, 0.62, 0.66), -0.12))  # рисованный свет: спереди слева и такой же сзади — спина не проваливается
     tone = q.add(o.get("base", 0.46), q.times(lit, o["facet"]), q.mid(q.high, o["fall"]), q.mid(q.noise(2.0, detail=2.0, warp=0.5), o.get("vary", 0.6)), q.mid(q.luck, 0.12),
                  q.mid(q.noise((9, 9, 2.0), move=4, detail=1.0), 0.16 if gold else 0.05), q.mid(q.value("cut"), o.get("cut", 0.0)))
     if not gold:  # нижние грани стали тёмные, но не чёрные
@@ -315,7 +315,8 @@ def hand_cloth(mat, key):
         fold = q.smooth(q.math("ABSOLUTE", q.math("SUBTRACT", q.split(q.at)[2], V(0, 0, 878).z)), 0.05, 0.16)
         near = q.math("MAXIMUM", near, q.flip(fold))
     run = q.noise((8, 8, 1.4), move=3.7, detail=2.0, warp=0.3)
-    tone = q.add(0.5 if not robe else 0.4, q.times(q.facing(-0.62, 0.42, 0.66) if robe else q.facing(-0.35, -0.5, 0.8), 0.5 if robe else 0.32), q.mid(q.high, 0.3), q.mid(q.noise(2.4, detail=2.0, warp=0.6), 0.6 if not robe else 0.2), q.mid(run, 0.25 if not robe else 0.5), q.mid(q.luck, 0.1))
+    inner = key == "capeD"  # изнанка видна спереди: свет на неё — с лица
+    tone = q.add(0.5 if not robe or inner else 0.38, q.times(q.facing(-0.5, -0.8, 0.3) if inner else q.facing(-0.62, 0.42, 0.66) if robe else q.facing(-0.35, -0.5, 0.8), 0.5 if robe else 0.32), q.mid(q.high, 0.3), q.mid(q.noise(2.4, detail=2.0, warp=0.6), 0.6 if not robe else 0.2), q.mid(run, 0.25 if not robe else 0.5), q.mid(q.luck, 0.1))
     height = q.times(run, 0.3)
     if key == "wrap":  # оплётка: косая сетка полос, нахлёст тёмной линией
         x, y, z = q.split(q.at)
@@ -340,7 +341,7 @@ def hand_cloth(mat, key):
     if robe:  # драпировка под воротником: пологие дуги складок
         x, _, z = q.split(q.at)
         bow = q.math("FRACT", q.add(q.times(z, 1.75), q.times(x, x, -0.5), q.times(x, 0.16), q.mid(q.noise(1.1, detail=0.0), 0.5), 20.0))  # скат светлый, под ним резкая тень
-        tone = q.add(tone, q.times(q.mid(q.times(q.smooth(bow, 0.0, 0.8), q.smooth(bow, 1.0, 0.94)), 0.42), q.smooth(z, V(0, 0, 840).z, V(0, 0, 700).z)))
+        tone = q.add(tone, q.times(q.mid(q.times(q.smooth(bow, 0.0, 0.8), q.smooth(bow, 1.0, 0.94)), 0.75), q.smooth(z, V(0, 0, 840).z, V(0, 0, 700).z)))
     col = q.ramp(tone, (0.06, dark), (0.34, mul(code, 0.76)), (0.5, code), (0.66, mix2(code, light, 0.4)), (0.94, light))
     if robe:  # к рваному низу — лиловый, языками вверх
         rag = q.add(z, q.mid(q.noise((6.5, 6.5, 0.7), move=8, detail=2.0, warp=0.25), 1.9))

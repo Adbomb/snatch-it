@@ -34,7 +34,7 @@ def torso(a):
     loft(a, "mail", [[(rx * math.sin(q), (c0 + c1) / 2 - (c1 - c0) / 2 * math.cos(q), r) for q in (math.tau * i / 9 for i in range(9))] for r, rx, c0, c1 in rows])
     loft(a, "steel", [[(x, c, r) for x, c in ((-w, c0 + 9), (0, c0), (w, c0 + 9), (w, c0 + 24), (-w, c0 + 24))] for r, w, c0 in ((770, 48, 1507), (816, 42, 1512))])
     for _, s in SIDES:
-        sweep(a, "gold", [(s * 57, 1518, 762), (s * 50, 1519, 790), (s * 45, 1522, 817)], (5.5, 5, 4.5), (6, 6, 6), (1, 0.3 * s, 0), 4, caps=(False, False))
+        sweep(a, "gold", [(s * 57, 1518, 762), (s * 51, 1520, 786), (s * 48, 1528, 806)], (5, 4.5, 4), (6, 6, 6), (1, 0.3 * s, 0), 4, caps=(False, False))
 
 
 def breast(a):
