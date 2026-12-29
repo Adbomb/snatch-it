@@ -189,7 +189,7 @@ def pad(a, t, s):
         ring.append([on(p + e * i + Vector((j, 0, 0))) for i, j in ((-25, -5), (0, -5.5), (3, 1), (-6, 7))])
     loft(a, "goldH", ring)
     rim = [(0.3, 0), (1.6, 0), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (3, 6), (1.6, 6), (0.3, 6)]
-    edging(a, "goldH", [sh.up(*q, 0) for q in rim], [sh.normal(*q) for q in rim], 14, 5, inward=on(big((160, 1648, 600))), sink=6)
+    edging(a, "goldH", [sh.up(*q, 0) for q in rim], [sh.normal(*q) for q in rim], 14, 5.5, inward=on(big((160, 1648, 600))), sink=6, slim=True)
     for u, v, h in ((0.42, 1.4, 4.5), (0.42, 2.45, 4.5), (0.42, 3.55, 4.5), (0.42, 4.6, 4.5), (2.8, 1.55, 4), (2.8, 2.6, 4), (2.8, 3.4, 4), (2.8, 4.45, 4)):
         stud(a, "stud", sh.up(u, v, h), sh.normal(u, v), 4.4, 3.4, 4)
     for u, v, d, long, w in SPIKES:  # шип: четырёхгранный, на низком постаменте
@@ -212,10 +212,9 @@ def pad(a, t, s):
             rows.append([on(big((112 + (x - 112) * k, 1648 + (c - 1648) * k, r + (low if i in (0, 4) else -low * 0.3 if i == 2 else 0)))) for i, (x, c) in enumerate(ARC)])
         q = Shell(rows, (s * 130, 1648, 680))
         q.fill(a, "steelD", on((160, 1650, (r0 + r1) / 2 - 6)))
-        edging(a, "goldH", [q.up(1, v, 0) for v in range(5)], [q.normal(1, v) for v in range(5)], 9, 3.2, inward=on(big((180, 1648, 600))))
+        edging(a, "goldH", [q.up(1, v, 0) for v in range(5)], [q.normal(1, v) for v in range(5)], 9, 3.8, inward=on(big((180, 1648, 600))), slim=True)
         stud(a, "stud", q.up(0.55, 0.5, 0), q.normal(0.55, 0.5), 3.6, 3, 4)
-    a.group = "ArmUpper" + t  # плечо в шерсти — до второго этапа заглушка
-    loft(a, "fur", [[on((x + rx * math.sin(g), 1650 - ry * math.cos(g), r)) for g in (math.tau * i / 7 for i in range(7))] for x, r, rx, ry in ((158, 585, 16, 20), (164, 650, 29, 38), (176, 715, 31, 40), (186, 768, 30, 38))])
+
 
 
 def chest(a):

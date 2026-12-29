@@ -26,9 +26,10 @@ from ratking2_forms import KIT, KP, MID, RIG, SIZE, V  # noqa: E402,F401
 from ratking2_paint import EMIT, GLOW, after, colors  # noqa: E402,F401
 
 NAME = "Boss3RatKing2"
-FILES = {"head": "ratking2", "chest": "ratking2_chest", "staff": "ratking2_staff"}
-ONLY = os.environ.get("KING_ONLY", "head,chest,staff").split(",")
-FLOAT = ("Scepter", "TasselL", "TasselR")  # посох стоит отдельно, пока нет руки (этап 2)
+FILES = {"head": "ratking2", "chest": "ratking2_chest", "staff": "ratking2_staff", "arms": "ratking2_arms", "belt": "ratking2_belt", "legs": "ratking2_legs", "cape": "ratking2_cape",
+         "tail": "ratking2_tail"}
+ONLY = os.environ.get("KING_ONLY", ",".join(FILES)).split(",")
+FLOAT = () if set(ONLY) == set(FILES) else tuple(RIG)  # собран не весь — части могут стоять отдельно
 MODEL = []
 
 

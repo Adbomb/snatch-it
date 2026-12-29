@@ -23,20 +23,20 @@ SIZE = 1.6
 MID, GROUND = 1630, 1240  # столбец оси тела и строка земли
 KIT.setup(KP, MID, GROUND)
 KIT.CFG["YK"] = 1.0
-KIT.BUDGET = 10000
+KIT.BUDGET = 12000
 
 RIG = {"Torso": (None, (0, 1625, 800)), "Pelvis": ("Torso", (0, 1625, 815)), "Neck": ("Torso", (0, 1610, 625)), "Head": ("Neck", (0, 1600, 572)),
        "Jaw": ("Head", (0, 1556, 594)), "BrowL": ("Head", (30, 1506, 520)), "BrowR": ("Head", (-30, 1506, 520)),
-       "EyelidL": ("Head", (32, 1530, 535)), "EyelidR": ("Head", (-32, 1530, 535)), "EarL": ("Head", (62, 1580, 512)), "EarR": ("Head", (-62, 1580, 512)),
+       "Eyelids": ("Head", (0, 1586, 554)), "EarL": ("Head", (62, 1580, 512)), "EarR": ("Head", (-62, 1580, 512)),
        "Chain": ("Torso", (0, 1525, 668)),
        "PadL": ("Torso", (118, 1645, 640)), "PadR": ("Torso", (-118, 1645, 640)),
        "ArmUpperL": ("Torso", (150, 1650, 665)), "ArmLowerL": ("ArmUpperL", (190, 1655, 770)), "HandL": ("ArmLowerL", (214, 1625, 885)), "FingersL": ("HandL", (212, 1600, 920)),
-       "ArmUpperR": ("Torso", (-150, 1650, 665)), "ArmLowerR": ("ArmUpperR", (-186, 1640, 770)), "HandR": ("ArmLowerR", (-236, 1470, 770)),
-       "Scepter": ("HandR", (-241, 1423, 765)), "TasselL": ("Scepter", (-232, 1412, 512)), "TasselR": ("Scepter", (-264, 1412, 512)),
-       "LegUpperL": ("Pelvis", (70, 1625, 940)), "LegLowerL": ("LegUpperL", (92, 1600, 1050)), "FootL": ("LegLowerL", (100, 1640, 1180)),
-       "LegUpperR": ("Pelvis", (-70, 1625, 940)), "LegLowerR": ("LegUpperR", (-92, 1600, 1050)), "FootR": ("LegLowerR", (-100, 1640, 1180)),
-       "Skirt": ("Pelvis", (0, 1515, 890)), "Cape": ("Torso", (0, 1735, 640)), "Cape2": ("Cape", (0, 1790, 880)),
-       "Tail1": ("Pelvis", (0, 1700, 960)), "Tail2": ("Tail1", (0, 1800, 1120)), "Tail3": ("Tail2", (0, 1930, 1200))}
+       "ArmUpperR": ("Torso", (-150, 1650, 665)), "ArmLowerR": ("ArmUpperR", (-192, 1610, 775)), "HandR": ("ArmLowerR", (-233, 1477, 770)),
+       "Scepter": ("HandR", (-240, 1424, 768)), "Tassels": ("Scepter", (-248, 1412, 512)),
+       "LegUpperL": ("Pelvis", (78, 1625, 925)), "LegLowerL": ("LegUpperL", (102, 1602, 1050)), "FootL": ("LegLowerL", (99, 1640, 1184)),
+       "LegUpperR": ("Pelvis", (-78, 1625, 925)), "LegLowerR": ("LegUpperR", (-102, 1602, 1050)), "FootR": ("LegLowerR", (-99, 1640, 1184)),
+       "Skirt": ("Pelvis", (0, 1512, 880)), "Cape": ("Torso", (0, 1735, 640)), "Cape2": ("Cape", (0, 1815, 880)), "CapeL": ("Cape", (112, 1790, 880)), "CapeR": ("Cape", (-112, 1790, 880)),
+       "Tail1": ("Pelvis", (0, 1700, 945)), "Tail2": ("Tail1", (4, 1775, 1118)), "Tail3": ("Tail2", (118, 1944, 1203))}
 
 
 def solid(a, key, verts, faces):
@@ -107,6 +107,20 @@ def loft(a, key, rings, caps=(True, True), tip=None, root=None):
         elif on:
             faces.append(row)
     return solid(a, key, [tuple(p) for p in pts], faces)
+
+
+def tube(a, key, pts, rads, side, n=7, turn=0.5, caps=(True, True), tip=None):
+    """Рукав вдоль ломаной pts: rads — [(полуширина вдоль side, поперёк)] на каждой точке; срезы — поперёк линии."""
+    pts = [Vector(p) for p in pts]
+    rings, m = [], len(pts) - 1
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, m)] - pts[max(i - 1, 0)]).normalized()
+        u = Vector(side)
+        u = (u - d * u.dot(d)).normalized()
+        v = d.cross(u)
+        ru, rv = rads[i] if isinstance(rads[i], tuple) else (rads[i], rads[i])
+        rings.append([p + u * ru * math.sin(t) + v * rv * math.cos(t) for t in (math.tau * (j + turn) / n for j in range(n))])
+    return loft(a, key, rings, caps, tip=tip)
 
 
 def lathe(a, key, c, axis, prof, n=10, turn=0.5, squash=1.0):
@@ -203,9 +217,9 @@ class Shell:
         return solid(a, key, [tuple(p) for p in pts], faces)
 
 
-def edging(a, key, pts, outs, w, h, sink=4.0, closed=False, inward=None, ridge=0.5):
+def edging(a, key, pts, outs, w, h, sink=4.0, closed=False, inward=None, ridge=0.5, slim=False):
     """Кант: лента шириной w вдоль линии pts (наружный край), outs — наружу из плиты; сечение — скос, гребень, скос. inward — точка, к
-    которой лежит лента (по умолчанию — середина линии)."""
+    которой лежит лента (по умолчанию — середина линии); slim — без верхней площадки: стенка и один скос."""
     pts, outs = [Vector(p) for p in pts], [Vector(o).normalized() for o in outs]
     n = len(pts)
     mid = Vector(inward) if inward is not None else sum(pts, Vector()) / n
@@ -221,8 +235,10 @@ def edging(a, key, pts, outs, w, h, sink=4.0, closed=False, inward=None, ridge=0
         side = [-e for e in side]
     ws = w if isinstance(w, (list, tuple)) else [w] * n
     rings = [[p - o * sink - e * 0.6, p + o * h * 0.7 - e * 0.6, p + e * q * ridge + o * h, p + e * q - o * 1.6] for p, o, e, q in zip(pts, outs, side, ws)]
+    if slim:
+        rings = [[p - o * sink - e * 0.6, p + e * 1.2 + o * h, p + e * q - o * 1.6] for p, o, e, q in zip(pts, outs, side, ws)]
     if closed:
-        m = 4
+        m = len(rings[0])
         faces = [[i * m + j, i * m + j + 1, (i + 1) % n * m + j + 1, (i + 1) % n * m + j] for i in range(n) for j in range(m - 1)]
         faces += [[i * m + m - 1, i * m, (i + 1) % n * m, (i + 1) % n * m + m - 1] for i in range(n)]
         return solid(a, key, [tuple(p) for r in rings for p in r], faces)
@@ -252,15 +268,19 @@ def gem(a, key, c, n, outline, h, up=(0, 0, -1), deep=3.0, table=0.0, s=1):
     c = Vector(c)
     n, y, x = basis(n, up)
     ring = [c + x * i + y * j for i, j in outline]
-    pts = [p - n * deep for p in ring] + ring
     m = len(ring)
-    faces = [[j, (j + 1) % m, m + (j + 1) % m, m + j] for j in range(m)] + [list(range(m))]
+    faces = [list(range(m))]
+    if deep > 3:  # с боковыми стенками; мелкий камень сидит в поверхности без них
+        pts, k = [p - n * deep for p in ring] + ring, m
+        faces += [[j, (j + 1) % m, m + (j + 1) % m, m + j] for j in range(m)]
+    else:
+        pts, k = [p - n * min(deep, 1.5) for p in ring], 0
     if table:
         pts += [c + (p - c) * table + n * h for p in ring]
-        faces += [[m + j, m + (j + 1) % m, 2 * m + (j + 1) % m, 2 * m + j] for j in range(m)] + [[2 * m + j for j in range(m)]]
+        faces += [[k + j, k + (j + 1) % m, k + m + (j + 1) % m, k + m + j] for j in range(m)] + [[k + m + j for j in range(m)]]
     else:
         pts.append(c + n * h + y * max(j for _, j in outline) * 0.3)  # вершина выше середины: рёбра не сходятся крестом
-        faces += [[m + j, m + (j + 1) % m, 2 * m] for j in range(m)]
+        faces += [[k + j, k + (j + 1) % m, k + m] for j in range(m)]
     return solid(a, key, [(s * p.x, p.y, p.z) for p in pts], faces)
 
 
@@ -290,4 +310,4 @@ def stud(a, key, p, n, r, h, sides=6, s=1):
 
 
 __all__ = ["GROUND", "H", "KIT", "KP", "LOCKS", "MID", "P", "RIG", "SIZE", "Shell", "V", "back", "basis", "edging", "gem", "lathe", "lerp", "lock", "loft", "mirror", "recolour", "setting", "solid",
-           "spline", "stud", "sweep", "tint"]
+           "spline", "stud", "sweep", "tint", "tube"]
