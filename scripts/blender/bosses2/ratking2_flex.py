@@ -1,11 +1,12 @@
 """Крысиный король (босс 3 King Squeak, D142 п. 8): сборка частей, кадры рядом с листом. В игре нет.
 
 Лист владельца 2026-12-27 — assets/concepts/refs_bosses/boss3_ratking_ref.jpg, не в git.
-Части: ratking2.py — голова, корона, воротник; ratking2_chest.py — грудь, наплечники, цепь, герб; ratking2_staff.py — посох.
+Части: ratking2.py — голова, корона, воротник; ratking2_chest.py — грудь, наплечники, цепь, герб; ratking2_staff.py — посох;
+ratking2_arms.py — руки; ratking2_belt.py — пояс и набедренник; ratking2_legs.py — ноги; ratking2_cape.py — плащ; ratking2_tail.py — хвост.
 Общие формы и RIG — ratking2_forms.py, краски — ratking2_paint.py, шерсть прядями — ratking2_fur.py.
 
 Запуск: tools/blend.sh scripts/blender/bosses2/ratking2_flex.py <папка кадров>
-Окружение — как у d107_boss_kit (D107_CHECK, D107_TRIS); KING_ONLY = head,chest,staff — собрать только эти части; D107_VIEWS — кадры:
+Окружение — как у d107_boss_kit (D107_CHECK, D107_TRIS); KING_ONLY = head,chest,staff,arms,… — собрать только эти части; D107_VIEWS — кадры:
 <вид>[:<окно листа x0,y0,x1,y1>] через «;», вид — front, q34, side, back или имя из SHOTS; SAMPLES, PIX — качество; KING_GREY=1 — без росписи.
 Зависит от: части выше, d107_boss_kit.py, art_style.py.
 """
