@@ -272,7 +272,7 @@ def shoot(prev, turn, brute, j, view, path):
         flat = Matrix.Rotation(math.radians(ang), 3, "Z")
         xs, zs = [(flat @ c).x for c in co], [c.z for c in co]
         mid = flat.inverted() @ Vector(((min(xs) + max(xs)) / 2, 0, (min(zs) + max(zs)) / 2))
-        wide, tall = (max(xs) - min(xs)) * 1.12, (max(zs) - min(zs)) * 1.12
+        wide, tall = (max(xs) - min(xs)) * 1.26, (max(zs) - min(zs)) * 1.2
     turn.rotation_euler = (0, 0, -math.radians(ang))
     c, far, big = Matrix.Rotation(math.radians(ang), 4, "Z") @ mid, 34.0, max(wide, tall)
     prev.shot(path, c + Vector((0, -far, far * up)), c, 36 * far / big, (round(side * wide / big), round(side * tall / big)))

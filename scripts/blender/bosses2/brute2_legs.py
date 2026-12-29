@@ -276,17 +276,15 @@ def slits(q, c, r):
 
 
 def belly(mat, key):
-    """Живот: холст в складках, бордовые лямки и застёжка."""
+    """Живот: холст в складках, бордовые лямки (застёжка — на рубахе)."""
     cloth(mat, key)
     q, col, x, r = over(mat)
     col = folds(q, col, (2.2, 2.2, 2.6), (-0.08, 0, 0.08), CLOTH[key][1], CLOTH[key][2], 0.45)
     front = q.smooth(q.split(q.n)[1], -0.2, -0.5)
-    for x0, wide, code in ((-55, 17, "6A2E2A"), (55, 17, "6A2E2A"), (3, 8, "5A2824")):
+    for x0, wide, code in ((-55, 17, "5E2826"), (55, 17, "5E2826"), (3, 8, "502320")):
         d = q.math("ABSOLUTE", q.add(x, -x0))
         col = q.mix(q.times(front, q.smooth(d, wide / 2 + 2.4, wide / 2 + 0.6)), col, "24110C")
         col = q.mix(q.times(front, q.smooth(d, wide / 2 + 0.3, wide / 2 - 0.3)), col, code)
-    for wide, code in ((6.6, "24110C"), (4.0, "AC7A42")):
-        col = q.mix(q.times(front, line(q, x, r, (3 - wide * 1.6, 852), (3 + wide * 1.6, 852), wide)), col, code)
     lay(q, col)
 
 
@@ -742,7 +740,7 @@ def on_belt(x, dr, h):
 def pelvis(a):
     """Купол живота вокруг точки сгиба, ниже — таз в штанах."""
     a.group = "Pelvis"
-    rings(a, "l_belly", [hip(62, 1526, 1640, 780), hip(110, 1479, 1674, 843), hip(109, 1482, 1680, (892, 880)), hip(62, 1530, 1664, 955)], (((2,), "l_pants"),))
+    rings(a, "l_belly", [hip(58, 1532, 1636, 780), hip(100, 1489, 1664, 843), hip(100, 1489, 1670, (892, 880)), hip(62, 1530, 1664, 955)], (((2,), "l_pants"),))
 
 
 def belt(a):
