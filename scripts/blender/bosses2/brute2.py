@@ -1,6 +1,6 @@
-"""Босс 2 «Барахольщик» (Bargain Brute), новый вид (лист владельца 2026-12-27: assets/concepts/refs_bosses/boss2_brute_ref.jpg, не в git).
+"""Барахольщик (босс 2 Bargain Brute, D142 п. 7 и 9): голова, капюшон, шарф, наплечники, грудь до пояса. В игре нет.
 
-ЭТАП 1 — лицо с плечами (DESIGN D142 п. 7 и 9): голова, капюшон, шарф, наплечники, грудь до пояса. В игре нет.
+Лист владельца 2026-12-27 — assets/concepts/refs_bosses/boss2_brute_ref.jpg, не в git. Сборка всей модели — brute2_flex.py.
 Решения владельца: лица-черепа нет — под капюшоном железная маска из склёпанных пластин, без дыры носа, зубов и дёсен; на месте
 рта решётка из вертикальных прорезей с тёплым светом; круглые горящие очки, медная челюсть с двумя выступами, бордовый
 капюшон и шарф остаются; выражение хитрое и ворчливое. Он мощный — сразу видно босса (2026-12-28): сила в массе — плечи, шея, челюсть,
@@ -8,14 +8,15 @@
 Конструкция:
 - маска: полоса от лба до носа с заклёпками, лобные пластины, тяжёлые брови козырьком над очками, щёки, губа, печная дверца рта;
 - хитрость: левая бровь глубже лежит на стекле — прищур, правая чуть выше; ворчливость: брови сходятся вниз, угол губы опущен;
+- подвижное: челюсть на верхних болтах (за ней топка), две брови, заслонки внутри очков — веки;
 - очки — тела вращения: чашка, обод, стекло; переход жёлтый → оранжевый рисует материал (after), треугольников не тратит;
 - челюсть: железный щит подбородка в глубине, два свободных клыка-стойки в башмаках, литая губа, плечи к ушам с заклёпками;
-- капюшон и шарф — цельные оболочки по кривым листа (Shell), кайма из ломаных пластин, шнур, стежки, заплатка на левом боку.
+- капюшон и шарф — цельные оболочки по кривым листа (Shell), кайма из ломаных пластин, шнур, стежки, заплатка на левом боку; у шарфа глубокие
+  складки и рваный край по всей длине.
 Точки — (отступ от середины вида спереди 370, столбец вида сбоку, строка). Лицо в −y, левый бок +x, земля z = 0.
 
-Запуск: blender --background --factory-startup --python brute2.py -- <папка кадров>
-Окружение — как у d107_boss_kit: D107_CHECK = 1, D107_TRIS = 1, D107_VIEWS = face_front,face_q34,face_side.
-Зависит от: boss_parts2.py, d107_boss_kit.py, art_style.py.
+Кадры — brute2_flex.py с BRUTE_ONLY=main.
+Зависит от: boss_parts2.py, brute2_forms.py, brute2_paint.py.
 """
 
 import math
@@ -27,171 +28,10 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import boss_parts2 as P  # noqa: E402
-from boss_parts2 import H, KIT, M, S, SIDES, V, basis, lerp, recolour, rivet  # noqa: E402
+from boss_parts2 import H, M, SIDES, V, basis, lerp, recolour, rivet  # noqa: E402
 
-from z4_stump_boss import cycles  # noqa: E402  (до setup: чужой модуль ставит свой масштаб)
-
-from brute2_paint import AIM, EMIT, EYE, GLOW, KP, after, colors  # noqa: E402,F401
-
-
-# ── формы: кривые, оболочки, тела вращения ────────────────────────────────────────────────────────────────────────────
-
-
-def spline(pts, t):
-    """Гладкая кривая через точки (Catmull–Rom); t — от 0 до len − 1."""
-    n = len(pts)
-    i = min(max(int(math.floor(t)), 0), n - 2)
-    f = t - i
-    p0, p1, p2, p3 = (Vector(pts[min(max(j, 0), n - 1)]) for j in (i - 1, i, i + 1, i + 2))
-    if i == 0:
-        p0 = p1 * 2 - p2
-    if i == n - 2:
-        p3 = p2 * 2 - p1
-    return (p1 * 2 + (p2 - p0) * f + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * f * f + (p1 * 3 - p0 - p2 * 3 + p3) * f * f * f) * 0.5
-
-
-def solid(a, key, verts, faces):
-    """Цельная (в том числе вогнутая) замкнутая деталь по точкам листа."""
-    bm = bmesh.new()
-    vs = [bm.verts.new(V(*p)) for p in verts]
-    for f in faces:
-        bm.faces.new([vs[i] for i in f])
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
-    a._add(bm, key, None, None)
-    return len(a.parts) - 1
-
-
-def sheet(p):
-    """Точка модели (студы) → точка листа: обратное к V."""
-    return Vector((p.x / KP, p.y / KP + KIT.CFG["CY"], KIT.CFG["GROUND"] - p.z / KP))
-
-
-class Shell:
-    """Оболочка по сетке кривых: rows[u] — кривая поперёк (точки листа), вдоль u — тоже гладко. at(u, v), normal — наружу.
-    cusp — номер точки, где первая кривая ломается углом (острый край капюшона над лбом); к третьей кривой излом сходит на нет."""
-
-    def __init__(self, rows, mid, cusp=None):
-        self.rows, self.mid, self.cusp = rows, mid, cusp
-        self.nu, self.nv = len(rows) - 1, len(rows[0]) - 1
-
-    def across(self, i, v):
-        row = self.rows[i]
-        if self.cusp is None:
-            return spline(row, v)
-        p = spline(row[self.cusp:], abs(v - self.cusp))
-        if v < self.cusp:
-            p.x = -p.x
-        return p.lerp(spline(row, v), min(1.0, i / 2)) if self.nu > 1 else p
-
-    def at(self, u, v):
-        return spline([self.across(i, v) for i in range(self.nu + 1)], u)
-
-    def normal(self, u, v):
-        e = 0.06
-        d1 = self.at(min(u + e, self.nu), v) - self.at(max(u - e, 0), v)
-        d2 = self.at(u, min(v + e, self.nv)) - self.at(u, max(v - e, 0))
-        n = d1.cross(d2).normalized()
-        return n if n.dot(self.at(u, v) - self.mid(u, v)) > 0 else -n
-
-    def up(self, u, v, h):
-        return self.at(u, v) + self.normal(u, v) * h
-
-    def build(self, a, key, us, vs, thick, inner=None, wave=None):
-        """us, vs — деления; thick — толщина внутрь; inner — краска изнанки; wave(u, v) — складки, добавка наружу."""
-        w = wave or (lambda u, v: 0.0)
-        nu, nv = len(us), len(vs)
-        top = [self.up(u, v, w(u, v)) for u in us for v in vs]
-        low = [self.up(u, v, w(u, v) - thick) for u in us for v in vs]
-        k = nu * nv
-        faces = []
-        for i in range(nu - 1):
-            for j in range(nv - 1):
-                q = [i * nv + j, i * nv + j + 1, (i + 1) * nv + j + 1, (i + 1) * nv + j]
-                faces += [q, [k + m for m in reversed(q)]]
-        for i in range(nu - 1):
-            for j in (0, nv - 1):
-                faces.append([i * nv + j, (i + 1) * nv + j, k + (i + 1) * nv + j, k + i * nv + j])
-        for j in range(nv - 1):
-            for i in (0, nu - 1):
-                faces.append([i * nv + j, i * nv + j + 1, k + i * nv + j + 1, k + i * nv + j])
-        n = solid(a, key, [tuple(p) for p in top + low], faces)
-        if inner:
-            bm = a.parts[n][0]
-            bm.verts.ensure_lookup_table()
-            bm.verts.index_update()
-            cut = [f for f in bm.faces if all(q.index >= k for q in f.verts)]
-            recolour(a, n, inner, None, cut)
-        return n
-
-
-def lathe(a, key, c, axis, prof, n=14, turn=0.5):
-    """Тело вращения: prof — замкнутый профиль [(радиус, вдоль оси)], ось — наружу из лица."""
-    axis, u, v = basis(axis)
-    c = Vector(c)
-    verts, ids = [], []
-    for r, d in prof:
-        if r < 1e-6:
-            ids.append([len(verts)] * n)
-            verts.append(tuple(c + axis * d))
-            continue
-        ids.append([len(verts) + i for i in range(n)])
-        verts += [tuple(c + axis * d + (u * math.cos(t) + v * math.sin(t)) * r) for t in (math.tau * (i + turn) / n for i in range(n))]
-    faces = []
-    m = len(prof)
-    for q in range(m if prof[0][0] > 1e-6 and prof[-1][0] > 1e-6 else m - 1):
-        p, o = ids[q], ids[(q + 1) % m]
-        for i in range(n):
-            j = (i + 1) % n
-            f = list(dict.fromkeys((p[i], p[j], o[j], o[i])))
-            if len(f) > 2:
-                faces.append(f)
-    return solid(a, key, verts, faces)
-
-
-def slab(a, key, pts, t, s=1, both=False):
-    """Пластина: pts — лицевые точки (x, столбец, строка), t — толщина назад."""
-    q = [p for x, c, r in pts for p in ((x, c, r), (x * 0.985, c + t, r))]
-    M(a, key, q) if both else H(a, key, q, s)
-    return len(a.parts) - 1
-
-
-def plaque(a, key, pts, t, cut=2.0, s=1, light=None, top=(), face=None):
-    """Толстая плита с фаской по контуру: pts — лицевой край, t — толщина вглубь; фаска кромок с номерами top — краской light;
-    face — разбивка лица на выпуклые куски (номера точек), если контур вогнутый или с изломом."""
-    p = [Vector((s * x, c, r)) for x, c, r in pts]
-    n = len(p)
-    nor = Vector((0, 0, 0))
-    for i in range(n):
-        nor = nor + p[i].cross(p[(i + 1) % n])
-    nor = nor.normalized()
-    mid = Vector((sum(q.x for q in p) / n, sum(q.y for q in p) / n, sum(q.z for q in p) / n))
-    out = nor if nor.dot(mid - Vector((0, 1450, 680))) > 0 else -nor
-    d = [(p[(i + 1) % n] - p[i]).normalized() for i in range(n)]
-    ins = [nor.cross(e).normalized() for e in d]
-    ring = []
-    for i in range(n):
-        u, v = ins[i - 1], ins[i]
-        ring.append(p[i] + (u + v) * (cut / (1 + u.dot(v))))
-    verts = [tuple(q) for q in ring] + [tuple(q - out * cut) for q in p] + [tuple(q - out * t) for q in p]
-    face = face or [list(range(n))]
-    faces = [list(f) for f in face] + [[2 * n + i for i in reversed(f)] for f in face]
-    for i in range(n):
-        j = (i + 1) % n
-        faces += [[i, j, n + j, n + i], [n + i, n + j, 2 * n + j, 2 * n + i]]
-    k = solid(a, key, verts, faces)
-    if light:
-        bm = a.parts[k][0]
-        bm.verts.ensure_lookup_table()
-        bm.verts.index_update()
-        edge = [{m * n + q for m in range(2) for q in (i, (i + 1) % n)} for i in top]
-        recolour(a, k, light, None, [f for f in bm.faces if any(all(v.index in e for v in f.verts) for e in edge)])
-    return k
-
-
-def under(a, key="m_ironD", z=-0.55):
-    """Низ последней детали темнее: нависает."""
-    recolour(a, len(a.parts) - 1, key, lambda n: n.z < z)
+from brute2_forms import BODY, Shell, b_cone, b_tint, belt, edging, flat, frame4, lathe, level, m_face, on_body, plaque, sheet, slab, solid, spline, under  # noqa: E402
+from brute2_paint import AIM, EYE, KP  # noqa: E402
 
 
 # ── капюшон ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -369,14 +209,6 @@ def stitches(a):
 PATCH = Vector((0.93, -0.12, -0.34)).normalized()  # куда смотрит заплатка
 
 
-def m_face(a, k, key, pts):
-    """Краска тех граней детали k, у которых все углы — из точек листа pts: фаска, скос."""
-    spot = [V(*p) for p in pts]
-    cut = [f for f in a.parts[k][0].faces if all(any((v.co - p).length < 1e-4 for p in spot) for v in f.verts)]
-    if cut:
-        recolour(a, k, key, None, cut)
-
-
 # ── маска ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -386,16 +218,22 @@ def mask(a):
     M(a, "ironD", [(30, 1390, 584), (48, 1406, 596), (54, 1416, 624), (48, 1414, 660), (25, 1394, 664), (18, 1391, 690), (44, 1440, 590), (56, 1440, 640), (40, 1440, 692)])
     M(a, "ironD", [(22, 1392, 680), (32, 1398, 690), (32, 1398, 709), (22, 1393, 710), (36, 1440, 684), (34, 1466, 700), (32, 1462, 717)])
     M(a, "ironD", [(34, 1378, 603), (34, 1378, 622), (46, 1400, 600), (46, 1400, 624)])
-    for _, s in SIDES:
+    for t, s in SIDES:
+        a.group = "Head"
         # лоб: две пластины внахлёст на сторону
         slab(a, "m_iron", [(7, 1376, 603), (7, 1391, 580), (25, 1392.6, 582), (27, 1380, 604)], 8, s)
         slab(a, "m_iron", [(24, 1381, 605), (24, 1394, 582), (45, 1404, 594), (53, 1407, 612)], 8, s)
         cheek(a, s)
-        brow(a, s)
         goggle(a, s)
+        a.group = "Brow" + t
+        brow(a, s)
+        a.group = "Lid" + t
+        shutter(a, s)
+    a.group = "Head"
     nose(a)
     lip(a)
     grille(a)
+    furnace(a)
 
 
 def nose(a):
@@ -459,12 +297,49 @@ def goggle(a, s):
     H(a, "m_brass", [(38 + 0.62 * t + 0.79 * n, 1386 + 0.79 * t - 0.62 * n, q) for t in (9, 14) for n, w in ((-4, 9.6), (2.2, 9.6), (3.4, 8.2)) for q in (630 - w + t * 0.06, 630 + w + t * 0.06)], s)  # петля
 
 
+LID = (9.8, 20.9, 51)  # заслонка очков: ось позади середины стекла, радиус, размах (градусы); на столько же с запасом она уходит вверх
+LID_OPEN = 106  # поворот открытой заслонки назад-вверх
+
+
+def shutter(a, s):
+    """Железная заслонка внутри очков: купол из трёх полос внахлёст ходит вокруг поперечной оси, как веко. Построена открытой —
+    спрятана за ободом и бровью; закрыть — повернуть часть Lid на LID_OPEN вниз."""
+    (x, c, r), _, _ = EYE
+    ax, z = Vector((AIM * s, -1, 0)).normalized(), Vector((0, 0, -1))
+    side = Vector((1, AIM * s, 0)).normalized()
+    back, rad, span = LID
+    o = Vector((x * s, c, r)) - ax * back
+    lift = Matrix.Rotation(math.radians(LID_OPEN), 3, side)
+    if (lift @ ax).dot(z) < 0:
+        lift = lift.transposed()
+
+    def at(up, turn, h):
+        """Точка купола: up — вверх от середины, turn — вбок (градусы, по кругу стекла), h — над куполом."""
+        u, w = math.radians(up), math.radians(turn)
+        return tuple(o + lift @ ((ax * math.cos(u) + z * math.sin(u)) * math.cos(w) + side * math.sin(w)) * (rad + h))
+    bands = ((51, 15), (17, -19), (-17, -51))
+    for i, (hi, lo) in enumerate(bands):
+        rows = []
+        for up, h in ((hi, -1.2 if i else 0), (lo, 0.9), (lo, -1.6)):
+            wide = math.degrees(math.acos(min(1, math.cos(math.radians(span)) / math.cos(math.radians(min(abs(up), span - 6))))))
+            rows.append([at(up, wide * k, h) for k in (-1, -0.45, 0.45, 1)])
+        q = [p for row in rows for p in row]
+        k = solid(a, "m_lid", q, [[m * 4 + j, m * 4 + j + 1, (m + 1) % 3 * 4 + j + 1, (m + 1) % 3 * 4 + j] for m in range(3) for j in range(3)] + [[0, 4, 8], [3, 11, 7]])
+        m_face(a, k, "m_lidL", rows[1] + rows[2])
+
+
 def cheek(a, s):
-    """Щека под очками: узкая плита от щитка назад, под ней — тёмный провал до челюсти."""
+    """Щека под очками: узкая плита от щитка назад, под ней — вторая, тёмная, до самой челюсти."""
     d = 6.0 if s < 0 else -1.5
     slab(a, "m_iron", [(15, 1371, 649), (17, 1371, 662 + d), (34, 1385, 663.6 + d), (45, 1397, 657 + d * 0.5), (52, 1407, 649.6), (52.6, 1408, 640), (34, 1384, 645)], 9, s)
     under(a)
     rivet(a, (40.6, 1391.6, 654 + d * 0.4), (0.7, -0.75, 0), 4.0, s, "m_rivet")
+    # щека ниже — тёмное клёпаное железо в глубине, от косяка дверцы до виска: за челюстью нет чёрного провала
+    q = ((25.6, 1381, 657), (40, 1398.6, 655), (52, 1410.6, 645), (53.6, 1413, 692), (45, 1404, 708), (26.4, 1384, 710))
+    plaque(a, "m_cheek", [(x, c, r + (d if i == 0 else 0)) for i, (x, c, r) in enumerate(q)], 8, 2.4, s, "m_cheekL", (4, 5))
+    H(a, "m_cheek", [(x + n * 0.78, c - n * 0.62, r) for x, c, r in ((37.4, 1395.6, 660), (43.2, 1402.8, 660), (37.4, 1395.6, 704), (43.2, 1402.8, 704)) for n in (-2, 3.2)], s)  # полоса по шву
+    for r in (670, 684, 698):
+        rivet(a, (42.4, 1397.0, r), (0.78, -0.62, 0), 3.0, s, "m_rivet")
     # висок: железная плита за щекой, на ней держится плечо челюсти
     H(a, "m_iron", [(x - t, c, r) for x, c, r in ((50, 1403, 641), (54.6, 1420, 630), (57, 1437, 634), (56.4, 1437, 688), (52.6, 1418, 690), (49.4, 1404, 668)) for t in (0, 7)], s)
 
@@ -492,21 +367,22 @@ def mouth(x):
 
 def sill(x):
     """Низ прорезей: спрятан за медной губой, виден только при открытой челюсти."""
-    return 696.5 - 0.05 * x
+    return 694.5 - 0.05 * x
 
 
+M_DOOR = 699.5  # низ дверцы: за медной губой; ниже — открытая топка
 M_SLOT = (4, 9.0, 1.5)  # прорезей, шаг, половина ширины: железа между ними больше, чем света
 
 
 def grille(a):
-    """Рот — дверца печи: гнутая железная плита с узкими прорезями, жар только в глубине; перекладина, косяки, порог."""
+    """Рот — дверца печи: гнутая железная плита с узкими прорезями, жар только в глубине; перекладина и косяки."""
     n, step, w = M_SLOT
     xs = [-22.0] + [(i - (n - 1) / 2) * step + k for i in range(n) for k in (-w, w)] + [22.0]
     m = len(xs)
     rows = []
     for x in xs:
         c, r = mouth(x)
-        rows.append((x, c, (r, r + 7.4, sill(x), 711.0)))
+        rows.append((x, c, (r, r + 7.4, sill(x), M_DOOR)))
     verts = [(x, c, r) for x, c, q in rows for r in q]
     verts += [(x, 1384, r) for x, _, q in (rows[0], rows[-1]) for r in (q[0], q[3])]
     b = m * 4  # задние углы: b, b + 1 — справа, b + 2, b + 3 — слева
@@ -524,10 +400,19 @@ def grille(a):
     bm.verts.index_update()
     recolour(a, k, "m_fire", None, [f for f in bm.faces if any(v.index >= deep for v in f.verts)])
     H(a, "m_ironD", [(x, mouth(x)[0] + d, 672 - 0.2 * x + r) for x in (-21, -11, 0, 11, 21) for d, r in ((-1.6, -1.0), (-1.6, 1.0), (0.6, -1.8), (0.6, 1.8))])
-    M(a, "m_brow", [(x, mouth(x)[0] + d, r) for x in (0, 11, 23) for d, r in ((-2.2, 701.4), (-2.2, 709.8), (0.6, 700.2), (0.6, 711.6))])
     for _, s in SIDES:  # косяки
         x = mouth(s * 22)[1]
         H(a, "m_iron", [(k, mouth(k)[0] + d, r) for k, d in ((19, -0.6), (20.4, -1.8), (26, -1.0), (27.4, 13), (19, 12)) for r in (x, 712)], s)
+
+
+def furnace(a):
+    """Топка под дверцей: видна, только когда челюсть открыта. Гнутая раскалённая стенка ярче прорезей, по бокам — железо."""
+    ring = [(-29, 1380.4), (-19, 1388.6), (0, 1391), (19, 1388.6), (29, 1380.4)]
+    n = len(ring)
+    pts = [(x, c + t, r) for t, r in ((0, 693), (0, 725), (5, 725), (5, 693)) for x, c in ring]
+    k = solid(a, "m_ironD", pts, [[i * n + j, i * n + j + 1, (i + 1) % 4 * n + j + 1, (i + 1) % 4 * n + j] for i in range(4) for j in range(n - 1)] +
+              [[i * n for i in range(4)], [i * n + n - 1 for i in range(4)]])
+    m_face(a, k, "m_blaze", pts[:2 * n])
 
 
 # ── челюсть ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -535,7 +420,8 @@ M_POST = ((711.8, 14.6, 36.8, 1358.4, 22), (696, 15.4, 36.5, 1355, 26), (683, 18
 
 
 def jaw(a):
-    """Челюсть — главная масса лица: два гранёных клыка-стойки в башмаках, литая губа, железный щит подбородка, плечи к ушам."""
+    """Челюсть — главная масса лица: два гранёных клыка-стойки в башмаках, литая губа, железный щит подбородка, плечи к ушам.
+    Ходит на верхних болтах плеч (RIG["Jaw"]): открывается до 32°, за ней — топка."""
     a.group = "Jaw"
     # щит подбородка в глубине между стойками и башмаками: два наклона, снизу губа вперёд
     M(a, "m_chin", [(16, 1360.6, 692), (16, 1364.4, 712), (16, 1382, 692), (16, 1382, 712)])
@@ -563,17 +449,22 @@ def jaw(a):
         rivet(a, (52.2, 1403.6, 704), (0.86, -0.5, 0), 5.2, s, "m_rivet")
         rivet(a, (57.6, 1416, 667.6), (0.9, -0.42, 0), 5.4, s, "m_rivet")
     # дно и нутро
-    M(a, "ironD", [(20, 1376, 696), (40, 1398, 700), (48, 1414, 698), (46, 1408, 710), (36, 1392, 727), (24, 1380, 730), (40, 1428, 692), (40, 1428, 700)])
+    k = len(a.parts)
+    coals = [(18, 1377, 715), (38, 1396, 713), (46, 1412, 706)]
+    M(a, "m_ironD", coals + [(40, 1424, 712), (24, 1380, 730), (36, 1392, 727), (46, 1409, 713), (40, 1428, 709)])
+    recolour(a, k, "m_fire", lambda n: n.z > 0.8)  # на дне челюсти — жар, как на поду печи
 
 # ── шарф ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 # Места вдоль кольца: 0 — спереди, 5 — левое плечо, ±10 — загривок, −5 — правое. Таблицы — в местах −8, −6 … 10.
 # Главный вал: ось (отступ, столбец, строка), куда смотрит гребень, полуширина, высота; верхний валик: радиус, глубина борозды
-# под ним; косая складка по главному валу: место поперёк (−1 низ … 1 верх) и глубина.
-WRAP = ((-88, 1521, 590, -0.35, -0.35, -0.87, 18, 12, 5, 0.7, 0.2, 0), (-101, 1492, 648, -0.64, -0.6, -0.48, 18, 13, 4.5, 0.8, 0.35, 0),
-        (-78, 1455, 703, -0.42, -0.85, -0.3, 16, 11, 3, 0.4, 0.75, 0), (-43, 1439, 747, -0.2, -0.93, -0.28, 15, 12.5, 0.5, 0, 0.72, 0.15),
-        (-2, 1431, 760, 0, -0.96, -0.28, 13.5, 12.5, 3.4, 0.6, 0.42, 0.36), (40, 1438, 746, 0.2, -0.93, -0.3, 12, 11, 5, 0.9, 0.1, 0.45),
-        (77, 1455, 702, 0.42, -0.85, -0.3, 14, 11, 6.2, 0.9, -0.3, 0.45), (100, 1492, 646, 0.64, -0.6, -0.48, 17, 12, 5, 0.1, -0.7, 0.2),
-        (88, 1521, 589, 0.35, -0.35, -0.87, 17, 11, 5, 0.3, -0.2, 0), (0, 1541, 560, 0, -0.12, -1, 17, 11, 5, 0.9, 0, 0))
+# под ним. Две косые складки по главному валу — FOLDS: место поперёк (−1 низ … 1 верх) и глубина, сначала нижняя.
+WRAP = ((-88, 1521, 590, -0.35, -0.35, -0.87, 18, 12, 5, 0.7), (-101, 1492, 648, -0.64, -0.6, -0.48, 18, 13, 4.5, 0.8),
+        (-78, 1455, 703, -0.42, -0.85, -0.3, 16, 11, 3, 0.6), (-43, 1439, 747, -0.2, -0.93, -0.28, 15, 12.5, 1.5, 0.4),
+        (-2, 1431, 760, 0, -0.96, -0.28, 13.5, 12.5, 3.4, 0.6), (40, 1438, 746, 0.2, -0.93, -0.3, 12, 11, 5, 0.9),
+        (77, 1455, 702, 0.42, -0.85, -0.3, 14, 11, 6.2, 0.9), (100, 1492, 646, 0.64, -0.6, -0.48, 17, 12, 5, 0.6),
+        (88, 1521, 589, 0.35, -0.35, -0.87, 17, 11, 5, 0.3), (0, 1541, 560, 0, -0.12, -1, 17, 11, 5, 0.9))
+FOLDS = ((-0.3, 0.3, 0.3, 0.2), (-0.12, 0.62, 0.4, 0.3), (-0.22, 0.66, 0.46, 0.55), (-0.4, 0.3, 0.5, 0.66), (-0.3, 0, 0.34, 0.62),
+         (-0.3, 0.5, 0.36, 0.3), (-0.12, 0.68, 0.45, 0), (-0.3, 0.66, 0.36, 0.5), (-0.4, 0.3, 0.2, 0.5), (-0.3, 0, 0.3, 0.2))
 FROM = (-9.2, -8, -7, -6, -5, -4, -3, -2, -1.2, -0.4, 0.4, 1.2, 2, 3, 4, 5, 6, 7, 8, 9.2)  # места сечений
 
 
@@ -596,12 +487,13 @@ def c_lean(k):
 
 
 def c_sect(k):
-    """Сечение в месте k от борозды над подолом до горла: 9 точек."""
-    p, e, o, (w, d, r, g, q, h) = c_lean(k)
-    r, g, h = max(r, 0.6), min(max(g, 0), 1), max(h, 0)
+    """Сечение в месте k от борозды над подолом до горла: 11 точек; складки — точки 3 и 5, борозда под валиком — 7."""
+    p, e, o, (w, d, r, g) = c_lean(k)
+    r, g = max(r, 0.6), min(max(g, 0), 1)
+    q1, h1, q2, h2 = loop(FOLDS, k)
     bump = 1.0 * math.sin(k * 2.3 + 0.7)
-    row = ((-1.02 * w, -3), (-0.84 * w, 0.6 * d), (lerp(-0.84, q, 0.55) * w, d + bump), (q * w, d * (1 - h)), (lerp(q, 0.9, 0.36) * w, d * 1.02 - bump),
-           (0.93 * w, lerp(0.62 * d, 0.1 * d, g)), (w + r * 1.1, 0.3 * d + r * 0.9), (w + r * 2.1, 0.1 * d), (w + r * 2.1 + 3, -20))
+    row = ((-1.02 * w, -3), (-0.84 * w, 0.6 * d), (lerp(-0.84, q1, 0.6) * w, d + bump), (q1 * w, d * (1 - max(h1, 0))), (lerp(q1, q2, 0.45) * w, d * 1.06 - bump),
+           (q2 * w, d * (1 - max(h2, 0))), (lerp(q2, 0.93, 0.42) * w, d * 1.02), (0.93 * w, lerp(0.62 * d, 0.1 * d, g)), (w + r * 1.1, 0.3 * d + r * 0.9), (w + r * 2.1, 0.1 * d), (w + r * 2.1 + 3, -20))
     return [p + e * u + o * v for u, v in row]
 
 
@@ -657,11 +549,13 @@ def c_torn(a, k0, tips, k1):
     edge = [root[0], *((6 + i, k) for i, (k, _) in enumerate(tips)), root[2]]
     solid(a, "c_fray", [tuple(p) for p in pts], c_strip(root, edge) + [f[::-1] for f in c_strip(low, edge)] + [[0, 1, 4, 3], [1, 2, 5, 4]])
 # лохмотья: (начало, острия (место, вылет), конец); вылет меньше нуля — зарубка
-TATTERS = ((-6.75, ((-6.6, 5), (-6.42, 8), (-6.36, 5)), -6.2), (-5.85, ((-5.7, 5), (-5.4, 12), (-5.3, 8.5), (-5.18, 10)), -4.9), (-4.4, ((-4.28, -3.5),), -4.15),
-           (-4.0, ((-3.82, 6), (-3.62, 12), (-3.5, 9), (-3.35, 11)), -3.1), (-2.4, ((-2.3, -3),), -2.15),
-           (-1.98, ((-1.84, 5), (-1.68, 13), (-1.56, 9.5), (-1.2, 18), (-1.05, 23), (-0.92, 16), (-0.74, 18.5), (-0.52, 11), (-0.36, 13), (-0.2, 6)), 0.0), (0.45, ((0.55, -3),), 0.7),
-           (0.95, ((1.05, 5), (1.3, 13), (1.4, 9), (1.56, 11.5), (1.7, 5)), 1.85), (2.45, ((2.55, 5), (2.68, 7)), 2.9), (3.15, ((3.24, -4),), 3.35),
-           (4.5, ((4.66, 6), (4.86, 18), (4.95, 9), (5.12, 11), (5.22, 5)), 5.5), (5.95, ((6.06, 6), (6.12, 4), (6.25, 7)), 6.45))
+TATTERS = ((-6.75, ((-6.6, 5), (-6.42, 8), (-6.36, 5)), -6.2), (-6.16, ((-6.04, 8), (-5.95, 5)), -5.88), (-5.85, ((-5.7, 5), (-5.4, 12), (-5.3, 8.5), (-5.18, 10)), -4.9),
+           (-4.87, ((-4.72, 9), (-4.58, 5)), -4.43), (-4.4, ((-4.28, -3.5),), -4.15),
+           (-4.0, ((-3.82, 6), (-3.62, 12), (-3.5, 9), (-3.35, 11)), -3.1), (-3.05, ((-2.92, 6), (-2.74, 12), (-2.64, 7), (-2.52, 10)), -2.42), (-2.4, ((-2.3, -3),), -2.15),
+           (-1.98, ((-1.84, 5), (-1.68, 13), (-1.56, 9.5), (-1.2, 18), (-1.05, 23), (-0.92, 16), (-0.74, 18.5), (-0.52, 11), (-0.36, 13), (-0.2, 6)), 0.0), (0.03, ((0.14, 6), (0.3, 10)), 0.43), (0.45, ((0.55, -3),), 0.7),
+           (0.95, ((1.05, 5), (1.3, 13), (1.4, 9), (1.56, 11.5), (1.7, 5)), 1.85), (1.88, ((2.0, 6), (2.2, 13), (2.32, 7)), 2.43), (2.45, ((2.55, 5), (2.68, 9)), 2.9), (3.15, ((3.24, -4),), 3.35),
+           (3.38, ((3.52, 6), (3.74, 12), (3.86, 7), (4.14, 13), (4.28, 6)), 4.47),
+           (4.5, ((4.66, 6), (4.86, 18), (4.95, 9), (5.12, 11), (5.22, 5)), 5.5), (5.53, ((5.7, 11), (5.82, 6)), 5.92), (5.95, ((6.06, 6), (6.12, 4), (6.25, 7)), 6.45))
 # обтрёпанный край самого вала на плечах: (начало, острия, конец) — лежит поверх подола
 C_TORN = ((-6.4, ((-6.25, 7), (-6.05, 11), (-5.9, 7)), -5.2), (-4.2, ((-4.05, 6), (-3.9, 10), (-3.75, 6)), -3.3), (3.1, ((3.25, 6), (3.42, 10), (3.55, 6)), 4.0),
           (4.2, ((4.35, 7), (4.5, 11), (4.6, 7), (4.8, 9)), 5.2), (7.8, ((7.95, 7), (8.15, 11), (8.3, 6)), 8.8), (-7.5, ((-7.3, 7), (-7.12, 12), (-7.0, 8), (-6.85, 10)), -6.5), (-5.0, ((-4.86, 6), (-4.72, 9)), -4.45), (5.35, ((5.5, 6), (5.74, 14), (5.86, 7), (6.1, 9)), 6.4),
@@ -686,9 +580,10 @@ HEM = ((-147, 1624, 602, -0.1, 0, -1, 4), (-122, 1518, 651, -0.45, -0.75, -0.5, 
 
 
 def c_dark(k, j):
-    """Глубокая ли складка в месте k: j = 3 — косая на валу, 5 — борозда под верхним валиком."""
-    _, _, _, (_, _, r, g, _, h) = c_lean(k)
-    return (j == 3 and h > 0.2) or (j == 5 and g > 0.35 and r > 2)
+    """Глубокая ли складка в месте k: j = 3 и 5 — косые на валу, 7 — борозда под верхним валиком."""
+    r, g = c_lean(k)[3][2:]
+    _, h1, _, h2 = loop(FOLDS, k)
+    return (j == 3 and h1 > 0.28) or (j == 5 and h2 > 0.28) or (j == 7 and g > 0.35 and r > 2)
 
 
 def scarf(a):
@@ -737,12 +632,12 @@ def scarf(a):
         faces.append(([top[i][0], top[i + 1][0], grid[o][0], grid[i][0]], 0))
         for j in range(m - 1):
             q = [grid[i][j], grid[o][j], grid[o][j + 1], grid[i][j + 1]]
-            if j in (3, 5) and c_dark(k, j) and not c_dark(FROM[i - 1], j):  # складка начинается и кончается остриём
+            if j in (3, 5, 7) and c_dark(k, j) and not c_dark(FROM[i - 1], j):  # складка начинается и кончается остриём
                 faces += [(q[:3], 1), ([q[0], q[2], q[3]], 0)]
-            elif j in (3, 5) and c_dark(k, j) and not c_dark(FROM[o], j):
+            elif j in (3, 5, 7) and c_dark(k, j) and not c_dark(FROM[o], j):
                 faces += [([q[0], q[1], q[3]], 1), (q[1:], 0)]
             else:
-                faces.append((q, 2 if j == 7 else int(j == 0 or c_dark(k, j))))
+                faces.append((q, 2 if j == 9 else int(j == 0 or c_dark(k, j))))
     bm = bmesh.new()
     vs = [bm.verts.new(V(*p)) for p in pts]
     ink = bm.faces.layers.int.new("ink")
@@ -755,6 +650,7 @@ def scarf(a):
         recolour(a, i, key, None, [f for f in bm.faces if f[ink] == c])
     for row in C_TORN:
         c_torn(a, *row)
+    a.group = "ScarfTail"
     # свисающие рваные концы — слева на листе: выходят из-под подола и лежат на груди
     strip(a, "c_rag", c_hang([(-79, -47, 740, 1, 1), (-80, -46, 768, 2.6, 4.5), (-76, -48, 788, 3.6, 6), (-77, -49, 808, 3, 5.5)]), 4.2, c_hang([(-68, -68, 832, 0, 4), (-52, -52, 820, 0, 4)], True))
     strip(a, "c_fray", c_hang([(-90, -70, 690, 1, 1.0), (-95, -74, 712, 1.6, 4), (-99, -77, 744, 2.6, 10.5), (-95, -79, 772, 2.4, 6)]), 3.6, c_hang([(-93, -93, 800, 0, 4), (-83, -83, 785, 0, 4)], True))
@@ -790,68 +686,6 @@ def strip(a, key, rows, t, tails):
     solid(a, key, v, faces)
 
 # ── плечи и грудь ─────────────────────────────────────────────────────────────────────────────────────────────────────
-BODY = P.Trunk([((1582, 567), (1640, 561), 60), ((1560, 578), (1672, 580), 104), ((1536, 603), (1700, 622), 140), ((1475, 748), (1709, 748), 139),
-                ((1470, 816), (1698, 816), 122), ((1475, 843), (1688, 843), 115)],
-               ((0.0, 0.0), (0.01, 0.5), (0.1, 0.92), (0.26, 1.0), (0.74, 1.0), (0.95, 0.7), (1.0, 0.0)))  # верх — покатый загривок
-
-
-def level(r):
-    """Номер сечения туловища на строке r."""
-    rows = [q[0][1] for q in BODY.rings]
-    i = max(k for k in range(len(rows) - 1) if rows[k] <= r)
-    return i + (r - rows[i]) / (rows[i + 1] - rows[i])
-
-
-def on_body(x, r):
-    """Точка груди спереди на отступе x и строке r → (u, v) туловища."""
-    u = level(r)
-    i = min(int(u), len(BODY.rings) - 2)
-    f = min(1.0, abs(x) / lerp(BODY.rings[i][2], BODY.rings[i + 1][2], u - i))
-    k = next(k for k in range(3) if BODY.profile[k + 1][1] >= f)
-    a0, a1 = BODY.profile[k][1], BODY.profile[k + 1][1]
-    return u, k + (f - a0) / (a1 - a0)
-
-
-def ribbon(a, key, pts, outs, w, t, sink=3.0):
-    """Ремень одной деталью: точки по телу, outs — наружу, w — ширина, t — толщина над телом."""
-    pts, outs = [Vector(p) for p in pts], [Vector(o).normalized() for o in outs]
-    n, verts = len(pts), []
-    for i, (p, o) in enumerate(zip(pts, outs)):
-        e = o.cross((pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()).normalized()
-        verts += [tuple(p + e * k * w / 2 + o * h) for k, h in ((1, -sink), (0.94, t), (-0.94, t), (-1, -sink))]
-    faces = [[4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j] for i in range(n - 1) for j in range(4)]
-    return solid(a, key, verts, faces + [[0, 1, 2, 3], [4 * n - 4 + j for j in (3, 2, 1, 0)]])
-
-
-def belt(a, key, path, w, t, s=1):
-    """Ремень по туловищу: точка — (отступ, строка) спереди или (строка, v, сторона) — на боку и спине."""
-    pts, outs = [], []
-    for q in path:
-        uv, k = (on_body(*q), -1 if q[0] < 0 else 1) if len(q) == 2 else ((level(q[0]), q[1]), q[2])
-        for to, p in ((pts, BODY.at(*uv)), (outs, BODY.normal(*uv))):
-            to.append(Vector((p.x * k * s, p.y, p.z)))
-    return ribbon(a, key, pts, outs, w, t)
-
-
-def frame4(a, key, c, n, w, h, b, t, turn=0.0, sink=2.0):
-    """Рамка пряжки w × h с полосой b: четыре угла, turn — поворот в градусах."""
-    n, y, x = basis(n)
-    k, q = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-    ex, ey = x * k + y * q, y * k - x * q
-    c = Vector(c)
-    verts = [tuple(c + ex * i * (w / 2 - d) + ey * j * (h / 2 - d) + n * z) for d, z in ((0, -sink), (0.8, t), (b, t), (b + 0.6, -sink)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    return solid(a, key, verts, [[4 * m + i, 4 * m + (i + 1) % 4, 4 * ((m + 1) % 4) + (i + 1) % 4, 4 * ((m + 1) % 4) + i] for m in range(4) for i in range(4)])
-
-
-def b_tint(a, i, key, cut):
-    """Грани cut детали i — отдельной деталью краски key точно на месте: без щелей, скрытое под ними отсекается."""
-    bm, _, _, group = a.parts[i]
-    new = bmesh.new()
-    for f in cut:
-        new.faces.new([new.verts.new(v.co) for v in f.verts])
-    bmesh.ops.delete(bm, geom=cut, context="FACES")
-    new.normal_update()
-    a.parts.append((new, key, None, group))
 
 
 def b_seam(a, s):
@@ -863,6 +697,26 @@ def b_seam(a, s):
             p, n = BODY.at(u, v), BODY.normal(u, v)
             pts += [tuple(p + n * h + Vector((0, 0, e))) for h, w in ((1.4, 1.1), (-2.4, 1.5)) for e in (-w, w)]
         H(a, "b_stitch", pts, s)
+
+
+def b_patch(a, s, cols, marks):
+    """Заплатка на жилете, край неровный: cols — (место v поперёк бока, верхняя строка, нижняя); marks — стежки через край:
+    (место v, строка, поворот в градусах)."""
+    def at(r, v, h):
+        p, n = BODY.at(level(r), v), BODY.normal(level(r), v)
+        p = p + n * h
+        return Vector((p.x * s, p.y, p.z)), Vector((n.x * s, n.y, n.z))
+    n = len(cols)
+    pts = [tuple(at(r, v, h)[0]) for h in (2.3, -2.5) for v, *rows in cols for r in rows]
+    quads = [[i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2] for i in range(n - 1)]
+    rim = [i * 2 for i in range(n)] + [i * 2 + 1 for i in reversed(range(n))]
+    solid(a, "b_patch", pts, quads + [[i + 2 * n for i in reversed(f)] for f in quads] + [[p, q, q + 2 * n, p + 2 * n] for p, q in zip(rim, rim[1:] + rim[:1])])
+    for v, r, turn in marks:
+        p, o = at(r, v, 0)
+        _, y, x = basis(o)
+        x = Matrix.Rotation(math.radians(turn), 3, o) @ x
+        y = o.cross(x)
+        H(a, "thread", [tuple(p + x * k * w + y * j + o * h) for k in (-1, 1) for w, j, h in ((3.9, -1.3, -0.5), (3.9, 1.3, -0.5), (3.2, -0.9, 3.8), (3.2, 0.9, 3.8))])
 
 
 def torso(a):
@@ -881,6 +735,9 @@ def torso(a):
     M(a, "iron", [(38, 1456, 645), (38, 1458, 728), (42, 1520, 650), (42, 1520, 730)])  # шея
     for _, s in SIDES:
         b_seam(a, s)
+    b_patch(a, 1, ((1.06, 768, 805), (1.32, 763, 812), (1.7, 767, 815), (1.97, 761, 807)), ((1.12, 767, 85), (1.27, 764, 95), (1.86, 763, 95), (1.98, 776, 5), (1.98, 795, -8), (1.84, 812, 88), (1.2, 809, 80)))
+    b_patch(a, 1, ((1.5, 701, 733), (1.98, 694, 739), (2.4, 703, 731)), ((1.8, 697, 95), (2.2, 698, 85), (2.41, 716, 0), (2.2, 735, 95), (1.82, 737, 85)))
+    b_patch(a, -1, ((1.74, 777, 811), (2, 772, 815), (2.5, 779, 808)), ((1.73, 786, 0), (1.73, 802, 8), (1.88, 774, 95), (2.25, 775, 85), (2.5, 793, 0)))
 
 
 def b_buckle(a, x, row, s):
@@ -945,38 +802,6 @@ SPIKES = {1: (((1.2, 3.3), (0.6, -0.12, -0.8), 48, 16), ((0.62, 4.4), (0.35, 0.0
           -1: (((2.0, 2.58), (0.62, -0.1, -0.76), 51, 17), ((1.38, 4.0), (0.12, 0.05, -1), 38, 16), ((1.9, 1.12), (0.7, -0.42, -0.52), 40, 16))}
 
 
-def mitre(p, o):
-    """Стороны поперёк замкнутого пути, на изломах — по биссектрисе; смотрят внутрь плиты."""
-    n, res = len(p), []
-    for i in range(n):
-        e0, e1 = (o[i].cross((p[k % n] - p[k - 1]).normalized()).normalized() for k in (i, i + 1))
-        res.append((e0 + e1) / max(0.35, 1 + e0.dot(e1)))
-    c = sum(p, Vector()) / n
-    k = sum(res[i].dot(c - p[i]) for i in range(n))
-    return [e if k > 0 else -e for e in res]
-
-
-def edging(a, key, p, o, w, h, lip=2.8, deep=12.0, nicks=None):
-    """Кант: замкнутая лента с фаской по краю плиты; h — высота над плитой в каждой точке. Наружная стенка и низ — тёмная
-    толща железа. nicks — забоины: {номер отрезка: ((место 0–1, глубина), …)}."""
-    n, rows = len(p), []
-    for i in range(n):
-        j = (i + 1) % n
-        rows.append((p[i], o[i], w[i], h[i], 0.0))
-        rows += [(p[i].lerp(p[j], f), o[i].lerp(o[j], f).normalized(), lerp(w[i], w[j], f), lerp(h[i], h[j], f), d) for f, d in (nicks or {}).get(i, ())]
-    p, o = [q[0] for q in rows], [q[1] for q in rows]
-    n, verts = len(rows), []
-    for i, (e, (_, _, w, h, d)) in enumerate(zip(mitre(p, o), rows)):
-        z = 0.8 * ((i * 5) % 3 - 1)  # край чуть неровный, помятый
-        verts += [tuple(p[i] + e * x + o[i] * y) for x, y in ((d * 0.8 - lip - 4.5, -deep), (d - lip - 0.4 + z, h - 1.4 - d * 0.3), (w, h * 0.78 + z), (w + 0.8, -3))]
-    faces = [[4 * i + j, 4 * i + (j + 1) % 4, 4 * ((i + 1) % n) + (j + 1) % 4, 4 * ((i + 1) % n) + j] for i in range(n) for j in range(4)]
-    k = solid(a, key, verts, faces)
-    bm = a.parts[k][0]
-    bm.verts.index_update()
-    b_tint(a, k, "b_steelD", [f for f in bm.faces if {q.index % 4 for q in f.verts} in ({0, 1}, {0, 3})])
-    return k
-
-
 def lame(a, top, low, s, thick=8.5, rim=0.89):
     """Пластина внахлёст, клином: top — верхний край под соседней, low — нижний с узким кантом и тёмной толщей снизу."""
     m = len(low)
@@ -996,30 +821,6 @@ def lame(a, top, low, s, thick=8.5, rim=0.89):
     return sh
 
 
-def flat(pad, u, v):
-    """Точка на грани плиты (сетка гранёная — грани чуть ниже гладкой кривой)."""
-    i, j = min(int(u), pad.nu - 1), min(int(v), pad.nv - 1)
-    q = [Vector(pad.rows[i + m][j]).lerp(Vector(pad.rows[i + m][j + 1]), v - j) for m in (0, 1)]
-    return q[0].lerp(q[1], u - i)
-
-
-def b_cone(a, p, n, tip, r):
-    """Шип: короткий толстый конус в шесть граней, основание лежит на плите (n — её нормаль), вокруг — тёмный воротник; одна грань —
-    к свету."""
-    n, u, v = basis(n)
-    ring = [(u * math.cos(k) + v * math.sin(k)) for k in (math.tau * (i + 0.5) / 6 for i in range(6))]
-    pts = [tuple(p + e * r * q + n * h) for q, h in ((1.16, -4), (1, 3.0)) for e in ring] + [tuple(tip)]
-    k = solid(a, "b_spike", pts, [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [[6 + j, 6 + (j + 1) % 6, 12] for j in range(6)] + [list(range(6))])
-    bm = a.parts[k][0]
-    bm.verts.index_update()
-    bm.normal_update()
-    cone = [f for f in bm.faces if any(q.index == 12 for q in f.verts)]
-    lit = max(cone, key=lambda f: f.normal.dot(Vector((-0.45, -0.5, 0.74))))
-    collar = [f for f in bm.faces if f not in cone]
-    b_tint(a, k, "b_lameR", collar)
-    b_tint(a, k, "b_spikeL", [lit])
-
-
 def b_dome(a, pad):
     """Купол плиты: снаружи грани по сетке, снизу — одна тёмная дуга от канта до канта."""
     nu, m = pad.nu, pad.nv + 1
@@ -1037,7 +838,7 @@ def b_dome(a, pad):
 
 def pauldron(a, s):
     """Плечо: s = 1 — левое (три пластины по руке), −1 — правое, больше: купол, три шипа, кант зубцом, две пластины."""
-    a.group = "ShoulderL" if s > 0 else "ShoulderR"
+    a.group = "PadL" if s > 0 else "PadR"
     pad = Shell(side(PAD[s], s), lambda u, v: Vector((150 * s, 1586, 712)))
     nu, nv = pad.nu, pad.nv
     b_dome(a, pad)
@@ -1073,87 +874,12 @@ def pauldron(a, s):
         b_cone(a, p, pad.normal(*uv), p + Vector((x * s, c, r)).normalized() * length, w)
 
 
-def octa(x0, x1, c0, c1, r, k=0.3):
-    dx, dc = (x1 - x0) * k, (c1 - c0) * k
-    return [(x0, c0 + dc, r), (x0 + dx, c0, r), (x1 - dx, c0, r), (x1, c0 + dc, r), (x1, c1 - dc, r), (x1 - dx, c1, r), (x0 + dx, c1, r), (x0, c1 - dc, r)]
-# рукава: сечения сверху вниз до среза туловища; второе на левой руке — перехват под ремнём
-SLEEVE = {1: [octa(136, 212, 1546, 1654, 690), octa(126, 212, 1548, 1652, 774), octa(118, 224, 1540, 1662, 806), octa(112, 216, 1546, 1656, 845)],
-          -1: [octa(-218, -136, 1544, 1654, 690), octa(-226, -120, 1546, 1656, 800), octa(-222, -112, 1550, 1654, 845)]}
-
-
-def b_loft(a, key, rings):
-    """Рукав одной деталью: сечения сверху вниз, срез закрыт, верх открыт — он под плитой."""
-    n, m = len(rings), len(rings[0])
-    faces = [[i * m + j, i * m + (j + 1) % m, i * m + m + (j + 1) % m, i * m + m + j] for i in range(n - 1) for j in range(m)]
-    return solid(a, key, [q for r in rings for q in r], faces + [[n * m - 1 - j for j in range(m)]])
-
-
-def arms(a):
-    """Толстые руки до среза туловища: левая — рукав, перетянутый ремнём, правая — тёмный рукав, на нём медный короб с железным
-    обручем: плечо механической руки."""
-    for s, group, key in ((1, "ShoulderL", "b_sleeve"), (-1, "ShoulderR", "b_sleeveD")):
-        a.group = group
-        b_loft(a, key, [[(x, c, r - (abs(x) - 175) * 0.3 * (s > 0 and i in (1, 2))) for x, c, r in ring] for i, ring in enumerate(SLEEVE[s])])
-    a.group = "ShoulderL"
-    q = [Vector((x, c, r - (x - 175) * 0.3)) for x, c, r in SLEEVE[1][1][:6]]
-    ribbon(a, "b_strap", q, [(-1, -0.4, 0), (-0.4, -1, 0), (0.4, -1, 0), (1, -0.4, 0), (1, 0.4, 0), (0.4, 1, 0)], 17, 5.0, 4.0)
-    a.group = "ShoulderR"
-    d, e = Vector((-0.22, 0, 0.976)), Vector((-0.976, 0, -0.22))  # вниз по руке и наружу
-    o = Vector((-180, 1600, 766))
-    for key, z0, z1, g in (("b_box", -36, 30, 0), ("b_steelD", 28, 36, 3.5)):
-        ring = ((-50, -40), (-34, -64), (30, -64), (52, -40), (52, 62), (-50, 64))
-        H(a, key, [tuple(o + d * z + e * (x + g * (1 if x > 0 else -1)) + Vector((0, c + g * (1 if c > 0 else -1), 0))) for z in (z0, z1) for x, c in ring])
-    rivet(a, tuple(o + d * 13 + e * 19 + Vector((0, -63, 0))), (0, -1, 0), 6.0, 1, "b_copper", sides=5)
-
-
 def chest(a):
-    """Верх тела от шеи до пояса: жилет, ремни, руки-обрубки и плечи. Живот, руки, рюкзак — на этапе 2."""
+    """Верх тела от шеи до пояса: жилет, ремни, наплечники. Живот и ноги — brute2_legs, руки — brute2_arms, рюкзак — brute2_pack."""
     torso(a)
     straps(a)
-    arms(a)
     for _, s in SIDES:
         pauldron(a, s)
 
 
-# ── сборка и кадры ────────────────────────────────────────────────────────────────────────────────────────────────────
-MODEL = []
-
-
-def build():
-    a = S.Art("Boss2_Brute2", ring_z0=1.2)
-    colors(a)
-    for part in (chest, cowl, stitches, mask, jaw, scarf):
-        part(a)
-    MODEL[:] = [a]
-    return a
-
-
-def views(prev, obj, out):
-    """Кадры лица с тех же сторон, что на листе; камера далеко — перспектива слабая, как у листа."""
-    after(obj, MODEL[0])
-    cycles(prev.scene)
-    prev.scene.cycles.samples = int(os.environ.get("SAMPLES", 48))
-    only = os.environ.get("D107_VIEWS")
-    t = KIT.turntable(prev)
-    # окно листа 300 × 320 точек; объектив: ширина кадра = 300 точек на расстоянии d
-    d = 30.0
-    for name, ang, elev, mid, wide, tall in (("face_front", 0, 0.03, (0, 1400, 670), 300, 320), ("face_q34", -33, 0.05, (0, 1424, 670), 300, 320),
-                                              ("face_side", -84, 0.0, (0, 1450, 670), 310, 320), ("face_zoom", -14, 0.02, (0, 1400, 652), 170, 160),
-                                              ("face_low", -20, -0.16, (0, 1410, 660), 230, 230), ("face_right", 40, 0.05, (0, 1424, 670), 300, 320),
-                                              ("face_top", -30, 0.5, (0, 1424, 640), 300, 300),
-                                              # бюст: видно, какой он мощный; bust_hero — снизу, как смотрит игрок рядом с боссом
-                                              ("bust_front", 0, 0.03, (0, 1480, 640), 630, 330), ("bust_q34", -33, 0.05, (0, 1510, 640), 630, 330),
-                                              ("bust_side", -84, 0.0, (0, 1575, 640), 630, 330), ("bust_hero", -22, -0.24, (0, 1480, 650), 600, 380)):
-        if only and name not in only.split(","):
-            continue
-        t.rotation_euler = (0, 0, -math.radians(ang))
-        c = Matrix.Rotation(math.radians(ang), 4, "Z") @ V(*mid)
-        res = (1200, round(1200 * tall / wide))
-        big = max(wide, tall) * KP
-        far = 14.0 if name == "bust_hero" else d  # снизу — ближе, иначе камера уходит под пол
-        prev.shot(os.path.join(out, f"{name}.png"), c + Vector((0, -far, far * elev)), c, 36 * far / big, res)
-    t.rotation_euler = (0, 0, 0)
-
-
-if __name__ == "__main__":
-    KIT.run(sys.modules[__name__], "brute2")
+PARTS = (chest, cowl, stitches, mask, jaw, scarf)  # порядок важен: шарф ложится на готовую грудь

@@ -20,7 +20,7 @@ from boss_parts2 import KIT, S, V  # noqa: E402
 KP = 0.0115  # студов в точке листа: рост с рюкзаком 902 точки — 10,4 стада
 KIT.setup(KP, 1560, 1200)
 KIT.CFG["YK"] = 1.0
-KIT.BUDGET = 10000  # предел нового босса (DESIGN D142)
+KIT.BUDGET = 14000  # предел Барахольщика (владелец 2026-12-28), у остальных новых боссов — 10 000
 EYE = ((29.5, 1361, 630), 21.8, 15.6)  # середина стекла (отступ, столбец, строка), радиус обода, радиус стекла
 AIM = 0.2  # очки разведены наружу: сбоку видно горящий диск
 
@@ -32,11 +32,13 @@ CLOTH = {"hood": ("853438", "3E141D", "A34A47", None, 0.12, 0.0), "hoodD": ("1E0
          "patch": ("6E4E3C", "3E281D", "8A6650", None, 0.25, 0.0), "leather": ("5E3020", "2A130C", "86492F", None, 0.25, 0.1),
          "c_rag": ("84553A", "482A1C", "A4724E", None, 0.3, 0.15), "c_fray": ("8E6641", "4E321F", "B88E60", None, 0.2, 0.0), "c_deep": ("2A1C12", "1A110A", "38271A", None, 0.2, 0),
          "b_vest": ("481B1A", "200B0C", "622724", None, 0.12, 0.0), "b_belly": ("4A3222", "2A1B12", "634430", None, 0.12, 0.1),
-         "b_strap": ("5E3120", "2B140D", "864E33", None, 0.2, 0.1), "b_leather": ("3E2218", "1C0D08", "5E3726", None, 0.2, 0.1), "b_patch": ("75593C", "4A3625", "8F7048", None, 0.2, 0.0),
+         "b_strap": ("5E3120", "2B140D", "864E33", None, 0.2, 0.1), "b_leather": ("3E2218", "1C0D08", "5E3726", None, 0.2, 0.1), "b_patch": ("654329", "3A2214", "87603C", None, 0.3, 0.1),
          "b_sleeve": ("5E4930", "2A1E13", "8C7048", None, 0.18, 0.1), "b_sleeveD": ("3C2B1D", "20160F", "54402B", None, 0.2, 0.1)}
 # металл: ключ: (основной, тёмный, светлый, ржавчина 0–1, (ржавчина, тёмная ржавчина, разводы))
 METAL = {"m_iron": ("7C6A54", "2C2016", "BCA686", 0.6, ("74421F", "38200F", "65432C")), "m_ironD": ("35291F", "1C140E", "4E3E30", 0.4, ("643820", "301C11", "4A3324")),
          "m_brow": ("34281F", "150E0A", "534433", 0.55, ("6E3C20", "331D11", "54361F")), "m_browL": ("7E705C", "463C30", "A09078", 0.2, ("7A5030", "4A3422", "6E5C48")),
+         "m_cheek": ("3E3228", "17100B", "7C6A56", 0.5, ("6A3E22", "341E12", "4E3826")), "m_cheekL": ("6A5A48", "2C2219", "A8967C", 0.3, ("6A3E22", "341E12", "54402E")),
+         "m_lid": ("5A4C3E", "231B15", "A09078", 0.35, ("66422A", "33231A", "4A3828")), "m_lidL": ("8A7A66", "3A2F26", "C8B898", 0.2, ("66422A", "33231A", "5E4A38")),
          "m_door": ("150D09", "080504", "2C2018", 0.2, ("2E180C", "160A05", "20130B")), "m_chin": ("74654F", "2A2016", "B8A482", 0.55, ("74472A", "3A2518", "5E4630")),
          "m_copper": ("723819", "280F07", "BC753A", 0.6, ("5E2A14", "2C1207", "7E3C1A")), "m_copperL": ("8A4E24", "3A1A0A", "E0A050", 0.05, ("7A4522", "40220F", "8E5428")),
          "m_copperD": ("5A2913", "200C05", "96532A", 0.45, ("562610", "241007", "5A2C14")), "m_brass": ("80592C", "2E1C0D", "CB9A50", 0.15, ("5A3C1C", "2C1C0E", "543A22")),
@@ -50,10 +52,10 @@ METAL = {"m_iron": ("7C6A54", "2C2016", "BCA686", 0.6, ("74421F", "38200F", "654
          "b_box": ("70442B", "2C1810", "B07C52", 0.8, ("84421E", "3C2010", "7A4322")),
          "b_gold": ("B5842F", "6A4616", "E6BC62", 0.05, ("7A5428", "4A331C", "94692F")), "b_goldD": ("A87A2A", "5E4216", "DCAE56", 0.05, ("5E4022", "33241A", "6E5028"))}
 PLAIN = {"iron": "2A1C14", "ironD": "0D0705", "bar": "1C130D", "thread": "A0804E", "stitch": "220E0E", "lensL": "F2C670", "lensR": "EA6E14", "fireD": "F07A22", "socket": "140904",
-         "m_rivet": "7E6F5B", "m_fire": "FF9A34", "b_in": "2E211A", "b_rivet": "736652", "b_stitch": "64452A"}
+         "m_rivet": "7E6F5B", "m_fire": "FF9A34", "m_blaze": "FFD884", "b_in": "2E211A", "b_rivet": "736652", "b_stitch": "64452A"}
 FIRE = ("fireD", "m_fire")
-GLOW = ("lensL", "lensR", *FIRE)
-EMIT = {key: 1.5 for key in GLOW}  # кадр снят с экспозицией −0,58: 1,5 — цвет как в карте
+GLOW = ["lensL", "lensR", "m_blaze", *FIRE]
+EMIT = {**{key: 1.5 for key in GLOW}, "m_blaze": 2.0}  # кадр снят с экспозицией −0,58: 1,5 — цвет как в карте
 VOID = ("ironD", "socket", "hoodD", "c_deep", "b_in")  # глубина: ровная тёплая тьма, без кромок
 BARS = ("m_brow", "bar")  # из этих красок бывают прутья решётки
 SPIKES = ("b_spike", "b_spikeL")
@@ -61,11 +63,12 @@ SPIKES = ("b_spike", "b_spikeL")
 # трети), fall — перепад светлый верх → тёмный низ внутри детали, lift — свет на гранях, глядящих вверх, vary — размах пятен, brush — след
 # кисти, luck — разнобой соседних деталей, side и under — во сколько раз темнее грани, глядящие вбок и вниз, sink — радиус глубокой тени
 # (стады), glow — отсвет очков и топки, spec — отблеск света. Железо: chip — сколы у кромок, peel — крупные отслоения (thick — насколько краска цела, 0.5–0.65), foot — ржавчина
-# понизу, joint — как далеко от стыка ржавчина (стады), grime — грязь вдоль канта и стыков. Ткань: grain — зерно, fold — складки меша,
+# понизу, joint — как далеко от стыка ржавчина (стады), grime — грязь вдоль канта и стыков, scratch — царапины. Ткань: bald — потёртости, grain — зерно, fold — складки меша,
 # crease — рисованные волны (pleat — их частота на стад), wrinkle — заломы кожи, flow — мазки вдоль кольца (шарф), valley — глубокие
 # складки: (столбец, строка) – (столбец, строка), ширина, глубина; dim — мягкая тень: точка листа, радиусы «полная» и «нет», сила, сжатие осей
 HAND = {"m_iron": {"edge": "DCC49A", "wear": 0.85, "shine": 0.4, "sink": 0.95, "chip": 0.7, "grime": 0.4}, "m_ironD": {"edge": "9A8060", "wear": 0.5, "sink": 0.95, "chip": 0.0},
         "m_brow": {"edge": "B49C7A", "wear": 0.75, "shine": 0.2, "glow": 0.6, "chip": 0.5, "under": 0.3}, "m_browL": {"edge": "C8B898", "wear": 0.5, "shine": 0.1, "chip": 0.0},
+        "m_cheek": {"edge": "B49C7A", "wear": 0.9, "shine": 0.25, "sink": 0.8, "chip": 0.5, "glow": 0.5, "scratch": 0.6}, "m_lid": {"edge": "C8B898", "wear": 0.9, "shine": 0.4, "glow": 0.0, "scratch": 0.6},
         "m_door": {"edge": "5E4430", "wear": 0.35, "shine": 0.0, "chip": 0.0, "glow": 0.5, "spec": 0.02},
         "m_chin": {"edge": "D8C296", "wear": 0.9, "shine": 0.4, "fall": 0.6, "vary": 1.3, "chip": 0.7, "foot": 0.4, "grime": 0.6}, "m_copper": {"edge": "FFC46C", "wear": 1.0, "shine": 0.28, "fall": 1.0, "side": 0.55, "under": 0.32, "chip": 0.8, "brush": 0.1, "grime": 0.7, "line": 0.05},
         "m_copperL": {"edge": "FFD68A", "wear": 1.0, "shine": 0.25, "lift": 0.4, "side": 0.6, "under": 0.3, "chip": 0.0, "brush": 0.1, "line": 0.05}, "m_copperD": {"edge": "F2B45E", "wear": 1.0, "shine": 0.2, "fall": 1.0, "chip": 0.7, "brush": 0.1, "line": 0.05, "grime": 0.6},
@@ -88,6 +91,20 @@ HAND = {"m_iron": {"edge": "DCC49A", "wear": 0.85, "shine": 0.4, "sink": 0.95, "
         "c_fray": {"edge": "D6B486", "fall": 0.28, "lift": 0.3, "fold": 0.2, "vary": 0.2, "flow": 0.6, "sink": 0.8, "wear": 0.5, "crease": 0.05, "grain": 0.1, "dim": (((0, 1400, 744), 22, 50, 0.7, (0.74, 0.5, 1.55)),)},
         "b_vest": {"edge": "8E4238", "fall": 0.3, "sink": 0.9, "wear": 0.3, "vary": 0.4, "crease": 0.1, "pleat": (1.8, 1.8, 0.3), "grain": 0.1},
         "b_belly": {"edge": "80603F", "fall": 0.3, "sink": 0.9, "wear": 0.3, "vary": 0.4, "grain": 0.1}, "b_sleeve": {"edge": "BE9E70", "fall": 0.35, "wear": 0.4, "vary": 0.6, "crease": 0.24, "pleat": (1.4, 1.4, 2.6), "grain": 0.1}}
+
+
+OWN = {}  # своя роспись: ключ → функция (материал, ключ)
+
+
+def add(cloth=None, metal=None, plain=None, hand=None, own=None, glow=()):
+    """Краски частей (рюкзак, руки, ноги): таблицы — как здесь; own — своя роспись; glow — {светящийся ключ: сила в кадре}."""
+    for table, more in ((CLOTH, cloth), (METAL, metal), (PLAIN, plain), (HAND, hand), (OWN, own)):
+        same = set(table) & set(more or ())
+        assert not same, f"краска уже есть: {same}"
+        table.update(more or {})
+    for key, power in dict(glow).items():
+        GLOW.append(key)
+        EMIT[key] = power
 
 
 def manner(key):
@@ -354,6 +371,25 @@ class Brush:
         self.put(r.inputs["Angle"], self.add(0.5, self.times(self.luck, 0.9)))
         return self.noise((1 / wide, 1 / long, 1), detail=1.0, src=r.outputs["Vector"], warp=0.3)
 
+    def scratches(self):
+        """Царапины на железе: тонкие почти прямые линии по плоскости грани в две стороны, короткие и редкие. Свет и тень рядом.
+        Разные стороны — на разных участках: крестиков из царапин нет."""
+        u, v, _ = S._face_coords(self.nt)
+        c = self.node("CombineXYZ")
+        self.put(c.inputs["X"], self.add(u, self.times(self.luck, 5.0)))
+        self.put(c.inputs["Y"], v)
+        light = dark = 0.0
+        place = self.noise((2.6, 2.6, 1), move=15, detail=0.0, src=c.outputs["Vector"])
+        for turn, move, here in ((0.62, 3.0, self.smooth(place, 0.5, 0.54)), (-0.95, 8.0, self.smooth(place, 0.46, 0.42))):
+            r = self.node("VectorRotate", rotation_type="Z_AXIS")
+            self.put(r.inputs["Vector"], c.outputs["Vector"])
+            self.put(r.inputs["Angle"], self.add(turn, self.mid(self.luck, 0.7)))
+            n = self.math("SUBTRACT", self.noise((3.4, 0.3, 1), move=move, detail=1.0, src=r.outputs["Vector"]), 0.5)
+            some = self.times(here, self.smooth(self.noise((4.0, 2.2, 1), move=move + 5, detail=0.0, src=r.outputs["Vector"]), 0.45, 0.5))
+            light = self.math("MAXIMUM", light, self.times(some, self.times(self.smooth(n, -0.003, 0.002), self.smooth(n, 0.02, 0.013))))
+            dark = self.math("MAXIMUM", dark, self.times(some, self.times(self.smooth(n, -0.022, -0.012), self.smooth(n, 0.0, -0.004))))
+        return light, dark
+
     def glow(self, col, power=1.0):
         """Отсвет очков и топки рта на соседнем железе: по расстоянию и повороту грани к источнику."""
         (x, c, r), _, ri = EYE
@@ -420,6 +456,12 @@ def hand_metal(mat, code, dark, light, amount, rusts, o):
         chip, under = q.flakes(5.5, 2.4, q.add(o.get("thick", 0.65), q.times(q.smooth(wide, 0.95, 0.6), -0.1)))
         col = q.mix(q.times(chip, 0.6 * o["peel"]), col, rusts[0])
         col = q.mix(q.times(under, 0.9 * o["peel"]), col, dark)
+    cut = o.get("scratch", 0.55 if wear >= 0.75 else 0.0)
+    if cut:
+        lit_, dark_ = q.scratches()
+        col = q.mix(q.times(dark_, 0.75 * cut), col, mul(dark, 0.8))
+        col = q.mix(q.times(lit_, cut), col, q.mix(0.5, light, edge))
+        dent = q.add(dent, q.times(dark_, 0.6))
     # ржавчина: у стыков, вокруг заклёпок, снизу
     rust = q.add(q.times(q.math("SUBTRACT", 1.0, wide), 1.0), q.times(q.noise(4.0, move=11, detail=2.0), 0.7), q.times(q.high, -0.16))
     col = q.mix(q.times(q.smooth(rust, 0.42, 0.76), min(1.0, 1.4 * amount)), col, q.mix(q.smooth(q.noise(6, move=3), 0.4, 0.62), rusts[1], rusts[0]))
@@ -477,6 +519,10 @@ def hand_cloth(mat, code, dark, light, brush, dirt, o):
         d = q.vec("MULTIPLY", q.vec("SUBTRACT", q.at, tuple(V(*p))), squash)
         tone = q.add(tone, q.times(q.smooth(q.vec("LENGTH", d), far_ * KP, near_ * KP), -k))
     col = q.ramp(tone, (0.06, dark), (0.32, mul(code, 0.74)), (0.47, code), (0.62, code), (0.94, light))
+    bald = o.get("bald", 0.3)
+    if bald:  # потёртости: пятна вытертой ткани на выступах, с неровным краем
+        n = q.add(q.noise(3.1, move=41, detail=3.0, warp=0.5), q.times(q.fold, 0.06), q.mid(q.high, 0.05))
+        col = q.mix(q.times(q.smooth(n, 0.58, 0.66), bald), col, q.mix(0.35, light, edge))
     if dirt:
         col = q.mix(q.times(q.smooth(q.noise(2.2, move=21, detail=2.0, warp=0.3), 0.48, 0.75), 2.2 * dirt), col, mul(dark, 1.3))
     line = 0.0
@@ -527,7 +573,14 @@ def after(obj, a):
         o = {"edge": mul(row[2], 1.35), "tip": key in SPIKES, "bar": key in BARS, **manner(key)}  # без поправок: кромка — светлый тон, ещё светлее
         if key.startswith("lens"):
             continue
-        if key in GLOW:
+        if key in OWN:
+            OWN[key](mat, key)
+            continue
+        if key == "m_blaze":  # топка за челюстью: белая середина, к железу — рыжее
+            q = Brush(mat)
+            d = q.vec("LENGTH", q.vec("MULTIPLY", q.vec("SUBTRACT", q.at, tuple(V(0, 1384, 706))), (0.75, 0.5, 1.0)))
+            q.burn(q.ramp(q.add(q.times(d, 1 / (20 * KP)), q.mid(q.noise(7, detail=1.0, src=q.at), 0.2)), (0.0, "FFF6D0"), (0.4, "FFDD86"), (0.75, "FFB040"), (1.0, "F88A24"), way="B_SPLINE"))
+        elif key in GLOW:
             hand_fire(mat, key)
         elif key in VOID:  # без отблесков неба
             q = Brush(mat)
