@@ -78,7 +78,7 @@ def chain(a, sh):
     def at(x):
         p, _ = sh.onto(x, 692 - 30 * (abs(x) / 66) ** 1.7, 0)
         n = Vector((0.45 * x / 66, -0.95, -0.3)).normalized()
-        return p + n * (6 + 4 * max(0, 1 - abs(x) / 20)), n
+        return p + n * (6 + 1.5 * max(0, 1 - abs(x) / 20)), n
     for i in range(-4, 5):
         x = i * 14.6
         (p, n), (q0, _), (q1, _) = at(x), at(x - 4), at(x + 4)

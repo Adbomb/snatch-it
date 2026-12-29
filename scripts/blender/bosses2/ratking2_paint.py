@@ -38,8 +38,8 @@ EYE = (30.5, 1521.0, 536.0)  # раскалённая середина глаз�
 LAMPS = []  # отсвет: (точка листа, ближний и дальний радиусы, цвет, сила); посох добавляет свои
 # поправки: facet — разница граней к свету, line — ширина кромки (стады), wear — сила кромки, scratch — царапины, vary — пятна, fall — светлый верх
 HAND = {"gold": {"base": 0.4, "facet": 0.5, "wear": 0.95, "line": 0.03, "scratch": 0.15, "fall": 0.3}, "goldH": {"base": 0.38, "facet": 0.55, "wear": 1.0, "line": 0.03, "fall": 0.35},
-        "goldD": {"facet": 0.3, "wear": 0.6, "line": 0.025, "fall": 0.2}, "steel": {"base": 0.29, "facet": 0.58, "wear": 0.95, "line": 0.034, "scratch": 0.85, "fall": 0.6, "vary": 0.5, "dent": 0.22},
-        "steelD": {"facet": 0.35, "wear": 0.8, "line": 0.03, "scratch": 0.6, "fall": 0.5, "vary": 0.5, "dent": 0.2}, "stud": {"facet": 0.5, "wear": 0.9, "fall": 0.4}}
+        "goldD": {"facet": 0.3, "wear": 0.6, "line": 0.025, "fall": 0.2}, "steel": {"base": 0.26, "facet": 0.68, "wear": 0.95, "line": 0.034, "scratch": 1.0, "fall": 0.42, "vary": 0.1, "cut": 0.2},
+        "steelD": {"facet": 0.5, "wear": 0.9, "line": 0.03, "scratch": 0.85, "fall": 0.4, "vary": 0.1, "cut": 0.2}, "stud": {"facet": 0.5, "wear": 0.9, "fall": 0.4}}
 
 
 def colors(a):
@@ -51,7 +51,8 @@ def colors(a):
 
 
 def marks(obj):
-    """Метка hand в вершинах: (высота внутри детали 0–1, случай детали 0–1, место вдоль самой длинной оси 0–1)."""
+    """Метка hand в вершинах: (высота внутри детали 0–1, случай детали 0–1, место вдоль самой длинной оси 0–1); core — близость к середине
+    детали (вершина и площадка камня — 1, край — 0); cut — случай грани."""
     me = obj.data
     n = len(me.vertices)
     co = np.empty(n * 3)
@@ -75,7 +76,7 @@ def marks(obj):
         isl = isl[isl]
         if (old == isl).all():
             break
-    hand = np.full((n, 3), 0.5)
+    hand, core = np.full((n, 3), 0.5), np.zeros(n)
     for i in np.unique(isl):
         m = isl == i
         p = co[m]
@@ -86,6 +87,12 @@ def marks(obj):
         hand[m, 1] = (math.sin(c @ np.array((12.9898, 78.233, 37.719))) * 43758.5453) % 1.0
         k = int(np.argmax(hi - lo))
         hand[m, 2] = (p[:, k] - lo[k]) / max(hi[k] - lo[k], 1e-6)
+        d = np.linalg.norm(p - c, axis=1)
+        core[m] = (d.max() - d) / max(d.max() - d.min(), 1e-6)
+    for name, kind, place, row in (("core", "FLOAT", "POINT", core), ("cut", "FLOAT", "FACE", np.random.default_rng(5).random(len(me.polygons)))):
+        if name in me.attributes:
+            me.attributes.remove(me.attributes[name])
+        me.attributes.new(name, kind, place).data.foreach_set("value", row)
     if "hand" in me.attributes:
         me.attributes.remove(me.attributes["hand"])
     me.attributes.new("hand", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", hand.ravel())
@@ -153,6 +160,9 @@ class Brush:
     def attr(self, name):
         return self.node("Attribute", attribute_name=name).outputs["Vector"]
 
+    def value(self, name):
+        return self.node("Attribute", attribute_name=name).outputs["Fac"]
+
     def split(self, v):
         n = self.node("SeparateXYZ")
         self.put(n.inputs[0], v)
@@ -219,15 +229,15 @@ class Brush:
         at = self.join(self.add(u, self.times(self.luck, 5.0)), v)
         light = dark = 0.0
         place = self.noise((2.6, 2.6, 1), move=15, detail=0.0, src=at)
-        for turn, move, here in ((0.62, 3.0, self.smooth(place, 0.55, 0.6)), (-0.95, 8.0, self.smooth(place, 0.41, 0.36))):
+        for turn, move, here in ((0.62, 3.0, self.smooth(place, 0.52, 0.56)), (-0.95, 8.0, self.smooth(place, 0.44, 0.4))):
             r = self.node("VectorRotate", rotation_type="Z_AXIS")
             self.put(r.inputs["Vector"], at)
             self.put(r.inputs["Angle"], self.add(turn, self.mid(self.luck, 0.7)))
             bend = self.noise((1.1, 0.5, 1), move=move, detail=0.0, src=r.outputs["Vector"])
             n = self.math("SUBTRACT", self.math("FRACT", self.add(self.times(self.split(r.outputs["Vector"])[0], 3.1), self.times(bend, 0.8))), 0.5)
             some = self.times(here, self.smooth(self.noise((4.6, 2.6, 1), move=move + 5, detail=0.0, src=r.outputs["Vector"]), 0.43, 0.48))
-            light = self.math("MAXIMUM", light, self.times(some, self.smooth(n, -0.003, 0.002), self.smooth(n, 0.02, 0.013)))
-            dark = self.math("MAXIMUM", dark, self.times(some, self.smooth(n, -0.022, -0.012), self.smooth(n, 0.0, -0.004)))
+            light = self.math("MAXIMUM", light, self.times(some, self.smooth(n, -0.004, 0.003), self.smooth(n, 0.032, 0.02)))
+            dark = self.math("MAXIMUM", dark, self.times(some, self.smooth(n, -0.036, -0.02), self.smooth(n, 0.0, -0.006)))
         return light, dark
 
     def glow(self, col, power=1.0):
@@ -269,25 +279,21 @@ def hand_metal(mat, key):
     q, o = Brush(mat), HAND[key]
     code, dark, light, edge = METAL[key]
     gold = key != "steel" and key != "steelD"
-    wide, near = q.ao(0.24), q.ao(0.05)
+    wide, near = q.ao(0.24), q.ao(0.05 if gold else 0.085)
     lit = q.facing(-0.42, -0.62, 0.66)  # рисованный свет: грань к свету — светлая, от света — тёмная
     tone = q.add(o.get("base", 0.46), q.times(lit, o["facet"]), q.mid(q.high, o["fall"]), q.mid(q.noise(2.0, detail=2.0, warp=0.5), o.get("vary", 0.6)), q.mid(q.luck, 0.12),
-                 q.mid(q.noise((9, 9, 2.0), move=4, detail=1.0), 0.16))
+                 q.mid(q.noise((9, 9, 2.0), move=4, detail=1.0), 0.16 if gold else 0.05), q.mid(q.value("cut"), o.get("cut", 0.0)))
     col = q.ramp(tone, (0.04, dark), (0.34, mul(code, 0.76)), (0.52, code), (0.7, mix2(code, light, 0.5)), (0.95, light))
     dent = 0.0
-    if o.get("dent"):  # вмятины и пятна старой полировки
-        spot = q.noise(3.2, move=23, detail=3.0, warp=0.6)
-        col = q.mix(q.times(q.smooth(spot, 0.56, 0.7), 0.5 * o["dent"]), col, dark)
-        col = q.mix(q.times(q.smooth(spot, 0.4, 0.3), 0.4 * o["dent"]), col, light)
     if o.get("scratch"):
         light_, dark_ = q.scratches()
-        col = q.mix(q.times(dark_, 0.8 * o["scratch"]), col, mul(dark, 0.8))
-        col = q.mix(q.times(light_, 0.6 * o["scratch"]), col, light)
+        col = q.mix(q.times(dark_, 0.9 * o["scratch"]), col, mul(dark, 0.8))
+        col = q.mix(q.times(light_, 0.75 * o["scratch"]), col, light)
         dent = q.times(dark_, 0.6)
     col = q.shadow(col, wide, near, "5A2E1C" if gold else "3C3448", "1A0A04" if gold else "0C0A10")
     (raw, sun), (broad, _) = q.edge(o.get("line", 0.03)), q.edge(0.07, 4)
     lit = q.times(q.smooth(near if gold else q.ao(0.13), 0.74, 0.95), sun, q.add(0.5, q.times(q.smooth(q.noise(5.0, move=21, detail=2.0), 0.4, 0.55), 0.5)))
-    col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), lit, 0.5 * o["wear"]), col, light)
+    col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), lit, (0.5 if gold else 0.2) * o["wear"]), col, light)
     col = q.mix(q.times(q.smooth(raw, 0.02, 0.055), lit, o["wear"]), col, edge)
     q.done(q.glow(col), q.times(dent, -0.5) if dent else None, rough=0.8, spec=0.015)
 
@@ -316,6 +322,8 @@ def hand_cloth(mat, key):
         line = q.math("ABSOLUTE", q.math("SUBTRACT", q.math("ABSOLUTE", q.math("SUBTRACT", q.high, 0.42)), 0.05))
         tone = q.add(tone, q.times(q.smooth(line, 0.022, 0.012), -0.45))
     col = q.ramp(tone, (0.06, dark), (0.34, mul(code, 0.76)), (0.5, code), (0.66, mix2(code, light, 0.4)), (0.94, light))
+    if key == "lid":  # тонкий горящий ободок вокруг глаза; на шерсть свет не ложится
+        col = q.mix(q.times(q.smooth(eye_far(q), 1.2, 1.02), 0.9), col, "35C45C")
     if key == "ear":  # к раструбу темнее, жилки
         vein = q.math("ABSOLUTE", q.math("SUBTRACT", q.noise((3, 3, 1.6), move=9, detail=1.0, warp=0.8), 0.5))
         col = q.mix(q.times(q.smooth(vein, 0.02, 0.0), 0.16), col, dark)
@@ -330,16 +338,27 @@ def hand_cloth(mat, key):
 STAFF = {"x": 0.0, "y": 0.0}  # середина обмотанной части посоха (студы): ставит ratking2_staff.py
 
 
+def eye_far(q):
+    """Удаление от раскалённой середины глаза: 1 — край глаза."""
+    x, y, z = q.split(q.at)
+    p = V(*EYE)
+    return q.vec("LENGTH", q.join(q.math("DIVIDE", q.math("SUBTRACT", q.math("ABSOLUTE", x), p.x), 19 * KP), q.math("DIVIDE", q.math("SUBTRACT", z, p.z), 10.5 * KP),
+                                  q.math("DIVIDE", q.math("SUBTRACT", y, p.y), 19 * KP)))
+
+
 def hand_gem(mat, key):
-    """Камень светится изнутри: каждая грань своего тона, верх светлее, рёбра белые, в глубине — тёмные трещины огранки."""
+    """Камень светится изнутри: середина почти белая, к краям сочная зелень, каждая грань своего тона, рёбра видны и на свету."""
     q = Brush(mat)
     (a, b, c, d), _ = GEM[key]
     lit = q.facing(-0.5, -0.35, 0.8)
     deep = q.noise(4.5, move=5, detail=1.0, warp=0.4)
-    tone = q.add(0.42, q.times(lit, 0.42 if key != "glass" else 0.15), q.mid(q.high, 0.35), q.mid(deep, 0.5), q.mid(q.luck, 0.1))
-    if key == "orb":  # шар: жаркая середина ниже, гранями
-        tone = q.add(0.43, q.times(lit, 0.5), q.mid(q.high, -0.8), q.mid(deep, 0.25))
-    col = q.ramp(tone, (0.08, a), (0.4, b), (0.66, c), (0.95, d))
+    core = q.value("core")
+    if key == "orb":  # шар: раскалённый пояс посередине, тёмные верх и низ
+        core = q.flip(q.math("ABSOLUTE", q.times(q.math("SUBTRACT", q.high, 0.46), 1.9)))
+    tone = q.add(0.36, q.times(lit, 0.34 if key != "glass" else 0.15), q.mid(q.high, 0.2 if key != "orb" else 0.0), q.mid(deep, 0.35), q.mid(q.value("cut"), 0.2))
+    if key != "glass":
+        tone = q.add(tone, q.mid(q.smooth(core, 0.1, 1.0), 0.62), 0.06)
+    col = q.ramp(tone, (0.08, a), (0.36, b), (0.6, c), (0.84, d), (1.05, "F6FFF8"))
     raw, sun = q.edge(0.022)
     col = q.mix(q.times(q.smooth(raw, 0.004, 0.05), q.add(0.25, q.times(sun, 0.75)), {"glass": 0.3, "orb": 0.12}.get(key, 0.45)), col, d)
     col = q.mix(q.times(q.smooth(q.ao(0.07), 0.8, 0.35), 0.75), col, a)
@@ -349,12 +368,8 @@ def hand_gem(mat, key):
 def hand_eye(mat):
     """Глаз: бело-зелёная раскалённая середина ближе к носу, сочная зелень, тёмный край. Обе середины смотрят в одну точку."""
     q = Brush(mat)
-    x, y, z = q.split(q.at)
-    p = V(*EYE)
-    d = q.join(q.math("DIVIDE", q.math("SUBTRACT", q.math("ABSOLUTE", x), p.x), 19 * KP), q.math("DIVIDE", q.math("SUBTRACT", z, p.z), 10.5 * KP),
-               q.math("DIVIDE", q.math("SUBTRACT", y, p.y), 19 * KP))
-    t = q.add(q.vec("LENGTH", d), q.mid(q.noise(9, detail=1.0, src=q.at), 0.12))
-    q.burn(q.ramp(t, (0.0, "F4FFF2"), (0.2, "D2FFD8"), (0.36, "62FF92"), (0.56, "14D850"), (0.78, "078A30"), (0.95, "03401A"), way="B_SPLINE"))
+    t = q.add(eye_far(q), q.mid(q.noise(9, detail=1.0, src=q.at), 0.12))
+    q.burn(q.ramp(t, (0.0, "FAFFF8"), (0.3, "EAFFEA"), (0.44, "7CFFA4"), (0.6, "18E058"), (0.8, "078A30"), (0.96, "03401A")))
 
 
 def hand_mail(mat):
@@ -383,7 +398,7 @@ def hand_fur(mat, key, img):
     white = key == "white"
     col = q.shadow(col, wide, near, "B39C8A" if white else "4A2C22", "5E4A3A" if white else "0C0604")
     raw, sun = q.edge(0.028)
-    col = q.mix(q.times(q.smooth(raw, 0.02, 0.12), q.smooth(near, 0.7, 0.92), sun, 0.6), col, "FFFAF0" if white else "D8B494")
+    col = q.mix(q.times(q.smooth(raw, 0.02, 0.12), q.smooth(near, 0.7, 0.92), sun, 0.6 if key != "furB" else 0.22), col, "FFFAF0" if white else "D8B494")
     q.done(q.glow(col), None, rough=0.95, spec=0.02)
 
 
@@ -398,9 +413,7 @@ def mix2(a, b, k):
 def after(obj, a):
     """Роспись по готовому мешу."""
     marks(obj)
-    x, c, r = EYE
-    if not any(lamp[4] == 0.55 for lamp in LAMPS):
-        LAMPS.extend(((s * (x + 4), c - 14, r + 3), 6, 34, "3CFF80", 0.55) for s in (1, -1))
+
     img = FUR.paint(obj, a)
     used = {p.material_index for p in obj.data.polygons}
     for i, (mat, key) in enumerate(zip(a.materials, a.colors)):
