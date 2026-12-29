@@ -27,13 +27,13 @@ GREY = bool(os.environ.get("YETI_GREY"))
 #        ступени от глубокой тени к самому светлому
 RAMP = {"fur": ("1F3650", "4F7592", "8CACC2", "BACDD9", "D8E3EA", "EDF2F5"), "skin": ("182231", "3F4E63", "6B7D91", "94A4B3", "B9C6D0", "DFE7EB"),
         "stone": ("121C29", "2C3D50", "4B6074", "6E8395", "98A9B7", "CAD6DE"), "ice": ("0E4468", "1F719E", "4BA3C8", "82C5DC", "B4E0EC", "E6F8FB"),
-        "tooth": ("3C6480", "7FA6B8", "B3C8D0", "D5DFE1", "ECEFEC", "FBFBF6"), "glow": ("071320", "0B3658", "1287BE", "37CDF0", "96F2FC", "F0FFFF")}
-KIND = {"fur": "fur", "furD": "fur", "brow": "fur", "skin": "skin", "ear": "skin", "gum": "skin", "socket": "glow", "eye": "glow", "maw": "glow", "heart": "glow", "core": "glow", "tooth": "tooth",
+        "tongue": ("171B3C", "383E78", "6067AC", "8B93CE", "B6C0E6", "E6ECFA"), "tooth": ("3C6480", "7FA6B8", "B3C8D0", "D5DFE1", "ECEFEC", "FBFBF6"), "glow": ("071320", "0B3658", "1287BE", "37CDF0", "96F2FC", "F0FFFF")}
+KIND = {"fur": "fur", "furD": "fur", "brow": "fur", "skin": "skin", "ear": "skin", "gum": "skin", "socket": "glow", "eye": "glow", "maw": "glow", "heart": "glow", "core": "glow", "tooth": "tooth", "tongue": "tongue",
         "ice": "ice", "stone": "stone", "grey": "stone"}
 GLOW = ["eye", "maw", "heart", "core", "ice"]  # карта свечения
 EMIT = {"eye": 1.35, "maw": 0.36, "heart": 1.35, "core": 1.25, "ice": 0.28}  # кадр снят с экспозицией −1,2
-SHADE = {"fur": (0.36, 0.5, 0.64), "skin": (0.3, 0.32, 0.45), "stone": (0.24, 0.32, 0.42), "ice": (0.3, 0.55, 0.72), "tooth": (0.35, 0.5, 0.62), "glow": (1, 1, 1)}
-REACH = {"fur": 0.42, "skin": 0.25, "stone": 0.3, "ice": 0.3, "tooth": 0.12, "glow": 0.05}
+SHADE = {"fur": (0.55, 0.67, 0.78), "skin": (0.3, 0.32, 0.45), "stone": (0.24, 0.32, 0.42), "ice": (0.3, 0.55, 0.72), "tooth": (0.35, 0.5, 0.62), "tongue": (0.3, 0.34, 0.55), "glow": (1, 1, 1)}
+REACH = {"fur": 0.42, "skin": 0.25, "stone": 0.3, "ice": 0.3, "tooth": 0.12, "tongue": 0.12, "glow": 0.05}
 
 
 def colors(a):
@@ -140,32 +140,58 @@ def strands(q, t, s, half, v, many, power=1.0):
     return v
 
 
-TEETH = ((28, 591, 10), (64, 598, 12), (-6, 595, 9), (102, 592, 10), (-46, 593, 11), (-98, 596, 10), (150, 593, 9))  # мелкие кончики на шапке плеча: угол, строка, полуширина (градусы)
+_H = np.random.default_rng(23).random((256, 256, 8)).astype(np.float32)
+STEP_Y, STEP_X = 0.36, 0.13  # шаг корней вдоль и поперёк, студы
+TONES = np.array((-0.21, -0.06, 0.02, 0.11), np.float32)  # четыре близких тона пряди
 
 
-def cap(q):
-    """Шапка плеча: гладкий мех, к краю светлее; мелкие кончики — светлый край и тень под ним."""
-    import yeti2_body as B
-    v = np.interp(q.r, [r[0] for r in B.DOME.rows], np.arange(len(B.DOME.rows)))
-    k = np.arange(len(B.DOME.rows))
-    x, c, rx, rc = (np.interp(v, k, [r[i] for r in B.DOME.rows]) for i in (1, 2, 3, 4))
-    u = np.degrees(np.arctan2((c - q.c) / rc, (np.abs(q.x) - x) / rx))
-    streak = noise(np.column_stack((u / 7, q.r / 42, u * 0)), 1.0, 5)
-    v = 0.6 + 0.1 * step(q.r, 575, 616) + 0.1 * q.n[:, 2] + 0.07 * np.clip(streak * 2.5, -1, 1) * step(q.r, 570, 590) + 0.03 * noise(q.p, 1.1, 7)
-    for u0, r0, w in TEETH:
-        du = np.abs((u - u0 + 180) % 360 - 180) / w
-        d = q.r - (r0 - 9 * du ** 1.3)  # ниже края — плюс
-        m = np.clip((1.05 - du) * 6, 0, 1)
-        v = v - 0.24 * m * np.exp(-np.maximum(d, 0) / 3.4) * step(d, -0.5, 1.0) + 0.1 * m * np.clip(1 - np.abs(d + 2.4) / 2.4, 0, 1)
-    v = v + 0.15 * step(q.rim(0.045), 0.0, 0.7) * step(q.r, 596, 604)
-    low = 0.3 + 0.07 * noise(q.p, 3.0, 9) + 0.16 * q.rim(0.025)
-    return ramp("fur", np.where(q.f % 10 < 6, v, low))
+def locks(x, y, base, power):
+    """Шерсть мазками, как у нового пса: каждая прядь — свой мазок от корня к острому концу, свой тон; верхние лежат на корнях нижних, под прядью
+    короткая тень. x — поперёк, y — вдоль роста (студы); base — тон места; power — сила рисунка."""
+    aa, v = 1.3 / PX, base - 0.05 * power
+    i0, j0 = np.floor(x / STEP_X).astype(int), np.floor(y / STEP_Y).astype(int)
+    for k in range(8):  # от корней рядом (они внизу) к прядям, что начались выше
+        for d in range(-3, 4):
+            r = _H[(j0 - k) % 256, (i0 + d) % 256]
+            ln = 0.8 + 1.0 * r[:, 0] ** 1.4
+            t = (y - (j0 - k + r[:, 3]) * STEP_Y) / ln
+            m = np.nonzero((t > 0) & (t < 1.08))[0]
+            if not len(m):
+                continue
+            r, t, ln = r[m], t[m], ln[m]
+            off = x[m] - (i0[m] + d + r[:, 2]) * STEP_X - ln * ((r[:, 5] - 0.5) * 0.13 * t + (r[:, 4] - 0.5) * 0.15 * t * t)
+            w = (0.045 + 0.075 * (0.6 * r[:, 0] + 0.4 * r[:, 1])) * np.minimum(1, 0.5 + 1.8 * t) * np.clip((1 - t) / 0.6, 0, 1) ** 0.85
+            far = np.abs(off) - w
+            loud = np.where(r[:, 6] < 0.24, 1.3, 0.55) * power[m]
+            v[m] -= 0.1 * loud * np.clip(1 - far / 0.02, 0, 1) * step(t, 0.12, 0.5)
+            tone = TONES[(r[:, 7] * 4).astype(int)]
+            own = base[m] + loud * (tone - 0.03 * (1 - t) + 0.05 * t + 0.02 * np.sign(off)) + 0.012 * (r[:, 1] - 0.5)
+            v[m] += (own - v[m]) * np.clip(0.5 - far / aa, 0, 1) * step(t, 0.0, 0.18)
+    return v
+
+
+def combed(q):
+    """Мех ступеней и отдельных клоков: место в причёске — из углов граней, пряди идут через сгибы."""
+    x, y, k = (np.zeros(len(q.p)) for _ in range(3))
+    for f in np.unique(q.f):
+        con = q.m["comb"][f]
+        co = np.array([st(c[:3]) for c in con])
+        val = np.array([c[3:] for c in con]) * (KP, KP, 1)
+        m = q.f == f
+        g = np.linalg.lstsq(co - co[0], val - val[0], rcond=1e-4)[0]
+        x[m], y[m], k[m] = ((q.p[m] - co[0]) @ g + val[0]).T
+    top = q.f < q.m["top"]
+    base = 0.715 + 0.05 * (q.m["tone"] - 0.5) + 0.1 * q.n[:, 2] - 0.17 * (1 - step(k, 0.0, 0.55)) + 0.09 * step(k, 0.55, 1.0) + 0.05 * noise(q.p, 1.0, 7)
+    base = base - q.m.get("dim", 0) - 0.13 * step(q.r, 610, 750)  # верх белее, книзу синее, как на листе
+    base = np.where(top, base, 0.49 + 0.08 * q.n[:, 2] + 0.05 * noise(q.p, 2.2, 9) + 0.1 * step(k, 1.3, 1.0))
+    v = locks(x + 0.03 * noise(q.p, 1.6, 4), y, base, np.where(top, 0.5 + 0.45 * step(k, 0.3, 0.9), 0.35))  # масса спокойная, пряди чёткие к кончикам
+    return ramp("fur", v + 0.09 * step(q.rim(0.04), 0.0, 0.7) * step(k, 0.7, 0.9) * top)
 
 
 def fur(q):
     m = q.m
-    if m.get("cap"):
-        return cap(q)
+    if m.get("comb"):
+        return combed(q)
     if not m.get("clump"):
         return undercoat(q)
     root, tip = st(m["root"]), st(m["tip"])
@@ -192,13 +218,13 @@ def fur(q):
     v = v + 0.022 * np.where(q.f % 2 == 0, 1, -1) * (1 if out[2] >= 0 else -1) + 0.04 * noise(q.p, 1.1, 7)
     v = strands(q, t, s, half, v, 6 + int(prof[:, 1].max() * KP * 5), 0.72)
     v = v + 0.15 * step(q.rim(0.045), 0.0, 0.7) * step(t, 0.25, 0.6)
-    low = 0.25 + 0.14 * t + 0.07 * noise(q.p, 3.0, 9) + 0.16 * q.rim(0.025) - 0.1 * deep
+    low = 0.25 + 0.14 * t + 0.07 * noise(q.p, 3.0, 9) + 0.16 * q.rim(0.025) - 0.1 * deep + 0.4 * step(q.n[:, 1], -0.15, 0.4)  # сзади чёлка белая, не синяя
     return ramp("fur", np.where(top, v, low))
 
 
 def undercoat(q):
     """Мех под клоками: глубокий, синий, штрихи вниз."""
-    v = 0.38 + 0.07 * noise(q.p, (4.0, 4.0, 0.9), 12) + 0.06 * noise(q.p, 1.0, 5) + 0.05 * q.n[:, 2]
+    v = 0.38 + 0.07 * noise(q.p, (4.0, 4.0, 0.9), 12) + 0.06 * noise(q.p, 1.0, 5) + 0.05 * q.n[:, 2] - q.m.get("dim", 0)
     return ramp("fur", v)
 
 
@@ -383,11 +409,21 @@ def tooth(q):
     return mix(ramp("tooth", v), S.rgb("6FD0EA"), 0.3 * glow)
 
 
+def tongue(q):
+    """Язык — холодный сиреневый, к кончику светлее, по середине тёмная ложбинка, бугорки; нёбо — темнее, гребни складок светлые."""
+    if q.m["part"] == "roof":
+        v = 0.3 + 0.16 * step(q.n[:, 1], 0.35, -0.5) + 0.05 * noise(q.p, 3, 2) + 0.2 * q.rim(0.03) - 0.12 * step(q.c, 1356, 1376)
+    else:
+        v = 0.56 + 0.12 * q.n[:, 2] + 0.12 * step(q.c, 1366, 1346) - 0.2 * step(q.c, 1366, 1384) - 0.2 * np.exp(-((q.x / 2.2) ** 2)) + 0.05 * noise(q.p, 9, 5) + 0.12 * q.rim(0.03)
+    near = np.exp(-(((q.r - 652) / 11) ** 2)) * step(q.c, 1350, 1372)  # отсвет глотки
+    return mix(ramp("tongue", v), S.rgb("5FC4E6"), 0.35 * near)
+
+
 def grey(q):
     return ramp("stone", 0.6 + 0.1 * q.n[:, 2])
 
 
-HOW = {"fur": fur, "furD": undercoat, "brow": brow, "skin": skin, "ear": ear, "gum": gum, "socket": socket, "eye": eye, "maw": maw, "heart": heart, "core": core, "tooth": tooth, "ice": ice, "stone": stone, "grey": grey}
+HOW = {"fur": fur, "furD": undercoat, "brow": brow, "skin": skin, "ear": ear, "gum": gum, "socket": socket, "eye": eye, "maw": maw, "heart": heart, "core": core, "tooth": tooth, "ice": ice, "stone": stone, "grey": grey, "tongue": tongue}
 
 
 # ── картинка ──────────────────────────────────────────────────────────────────────────────────────────────────────────
