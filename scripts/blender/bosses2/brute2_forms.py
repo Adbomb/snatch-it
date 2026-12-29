@@ -31,7 +31,7 @@ RIG = {"Torso": (None, (0, 1590, 846)), "Pelvis": ("Torso", (0, 1590, 846)), "Ne
        "LegUpperL": ("Pelvis", (92, 1602, 930)), "LegLowerL": ("LegUpperL", (97, 1606, 1046)), "FootL": ("LegLowerL", (102, 1618, 1142)),
        "LegUpperR": ("Pelvis", (-92, 1602, 930)), "LegLowerR": ("LegUpperR", (-97, 1606, 1046)), "FootR": ("LegLowerR", (-102, 1618, 1142)),
        "SkirtF": ("Pelvis", (4, 1486, 890)), "SkirtB": ("Pelvis", (0, 1694, 900)),
-       "Sack": ("Torso", (0, 1690, 700)), "LampL": ("Sack", (203, 1728, 432)), "LampR": ("Sack", (-198, 1728, 424)),
+       "Sack": ("Torso", (0, 1690, 700)), "LampL": ("Sack", (215, 1722, 412)), "LampR": ("Sack", (-212, 1690, 408)),
        "GearSack": ("Sack", (62, 1572, 410)), "Pans": ("Sack", (140, 1790, 652))}
 
 

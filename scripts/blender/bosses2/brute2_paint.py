@@ -93,6 +93,27 @@ HAND = {"m_iron": {"edge": "DCC49A", "wear": 0.85, "shine": 0.4, "sink": 0.95, "
         "b_belly": {"edge": "80603F", "fall": 0.3, "sink": 0.9, "wear": 0.3, "vary": 0.4, "grain": 0.1}, "b_sleeve": {"edge": "BE9E70", "fall": 0.35, "wear": 0.4, "vary": 0.6, "crease": 0.24, "pleat": (1.4, 1.4, 2.6), "grain": 0.1}}
 
 
+STEEL = ("4E4840", "9C9286", "F2ECE0")  # стёртая кромка железа: тень, свет, блик
+
+
+def iron_trim(q, col, wide=0.15, chips=0.8, rust=("8E4420", "38190C"), dark="1C110B"):
+    """Общая отделка железной пластины, одна на всём теле: по краю холодная стёртая сталь одной ширины, рваная, под ней тёмная линия, у края
+    рыжие сколы с чётким контуром. Внутренние пологие рёбра не обводятся. wide — ширина кромки (стады), chips — сила сколов."""
+    raw, sun = q.edge(wide, 8)
+    near = q.add(raw, q.mid(q.noise(4.6, move=41, detail=2.0), 0.07))
+    free = q.smooth(q.ao(0.07), 0.55, 0.85)
+    if chips:
+        broad, _ = q.edge(wide * 4, 8)
+        zone = q.times(q.smooth(q.add(broad, q.mid(q.noise(2.2, move=43, detail=1.0), 0.12)), 0.08, 0.095), free)
+        spot, line = q.flakes(7.0, 2.4, 0.55, move=47)
+        col = q.mix(q.times(q.times(line, zone), chips), col, rust[1])
+        col = q.mix(q.times(q.times(spot, zone), chips), col, q.mix(q.smooth(q.noise(6.0, move=49), 0.38, 0.6), rust[1], rust[0]))
+    col = q.mix(q.times(q.times(q.smooth(near, 0.06, 0.075), free), 0.85), col, dark)
+    steel = q.mix(q.smooth(sun, 0.1, 0.65), STEEL[0], STEEL[1])
+    steel = q.mix(q.times(q.smooth(q.add(near, q.times(sun, 0.05)), 0.2, 0.26), q.smooth(sun, 0.35, 0.8)), steel, STEEL[2])
+    return q.mix(q.times(q.smooth(near, 0.1, 0.115), q.smooth(q.ao(0.05), 0.5, 0.75)), col, steel)
+
+
 OWN = {}  # своя роспись: ключ → функция (материал, ключ)
 
 

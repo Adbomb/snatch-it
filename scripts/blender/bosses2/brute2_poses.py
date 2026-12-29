@@ -4,7 +4,8 @@
 в точках листа, как у всех частей: (отступ, столбец сбоку, строка).
 
 Запуск: blender --background --factory-startup --python brute2_poses.py -- <папка> <кадры через «;»>
-Кадр: <поза>[:<вид>]; поза — имя из POSES; вид — front, 34, side, back, right или <часть>@<угол>@<ширина окна>[@<подъём>] — сгиб крупно.
+Кадр: <поза>[:<вид>]; поза — имя из POSES; вид — front, 34, side, back, right или <часть>@<угол>@<ширина окна>[@<подъём>] — сгиб крупно;
+touch — вместо кадра счёт: какие части входят друг в друга в этой позе, чего нет в покое. FAST=1 — черновые кадры без красок, за секунды.
 Зависит от: brute2_flex.py, d107_boss_kit.py.
 """
 
@@ -14,10 +15,12 @@ import sys
 
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brute2_flex as F  # noqa: E402
 from brute2 import LID_OPEN  # noqa: E402
+from brute2_armr import FIST_TURN, HAND  # noqa: E402
 from brute2_flex import EMIT, GLOW, KIT, RIG, S, SIDES, V, cycles  # noqa: E402
 from brute2_paint import AIM, KP  # noqa: E402
 
@@ -37,6 +40,12 @@ def spot(x, c, r):
 def lid(s, k):
     """Заслонка очков: k — на сколько открыта (1 — как построена, 0 — закрыта)."""
     return Matrix.Rotation(math.radians(LID_OPEN * (1 - k)), 4, Vector((1, AIM * s, 0)).normalized())
+
+
+def fist(k=1.0):
+    """Пальцы механической руки: 1 — кулак, 0 — как построены, меньше нуля — растопырены."""
+    f = HAND.f
+    return Matrix.Rotation(math.radians(FIST_TURN * k), 4, Vector((f[0], f[1], -f[2])).normalized())
 
 
 def lay(turns, move=(0, 0, 0)):
@@ -101,6 +110,23 @@ class Brute:
                 me.vertices[i].co = m @ self.rest[i]
         me.update()
 
+    def touch(self, j):
+        """Пары частей, которые пересекаются в позе: {(а, б): сколько пар треугольников}."""
+        me = self.obj.data
+        faces, trees, hits = {}, {}, {}
+        for f, part in zip(me.polygons, self.art.face_groups):
+            faces.setdefault(part, []).append(tuple(f.vertices))
+        for part, fs in faces.items():
+            m = j[part] @ Matrix.Translation(-PIVOT[part])
+            trees[part] = BVHTree.FromPolygons([m @ c for c in self.rest], fs)
+        names = sorted(trees)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                n = len(trees[a].overlap(trees[b]))
+                if n:
+                    hits[a, b] = n
+        return hits
+
     def low(self, *parts):
         me = self.obj.data
         return min((me.vertices[i].co.z for p in parts for i in self.of.get(p, ())), default=0.0)
@@ -136,7 +162,7 @@ def bend(k=1):
     """Проба сгибов: все суставы разом далеко в одну сторону (k = 1) или в другую (−1)."""
     out = {"Torso": rot(12 * k, 5 * k, 10 * k), "Pelvis": rot(-20 * k, -8 * k, -14 * k), "Neck": rot(8 * k), "Head": rot(8 * k, 0, 20 * k), "Jaw": rot(26 if k > 0 else 0),
            "Sack": rot(-7 * k, 4 * k), "Pans": rot(18 * k, 12 * k), "ScarfTail": rot(-14 * k), "SkirtF": rot(-32 if k > 0 else 6), "SkirtB": rot(28 if k > 0 else -6),
-           "LampL": rot(20 * k, 16 * k), "LampR": rot(20 * k, 16 * k), "GearSack": rot(0, 11), "Hook": rot(12 * k), "Chain": rot(20 * k), "Fingers": rot(-40 if k > 0 else 25)}
+           "LampL": rot(20 * k, 16 * k), "LampR": rot(20 * k, 16 * k), "GearSack": rot(0, 11), "Hook": rot(12 * k), "Chain": rot(20 * k), "Fingers": fist(1 if k > 0 else -0.2)}
     for t, s in SIDES:
         out["ArmUpper" + t] = rot(-50 if k > 0 else 35, -30 * s if k > 0 else -10 * s)
         out["Pad" + t] = rot(-18 if k > 0 else 10, -12 * s if k > 0 else 0)
@@ -179,47 +205,47 @@ KNEE = {"L": Vector((0.25, -1, 0)), "R": Vector((-0.25, -1, 0))}
 def stand():
     """Стойка: тяжело осел, крюк наготове, железная рука чуть впереди, голова повёрнута к зрителю."""
     return pose(rot(5, 0, 6), (4, 0, 12), {"L": ((112, 1590, 1142), rot(0, 0, 10), KNEE["L"]), "R": ((-108, 1636, 1142), rot(0, 0, -12), KNEE["R"])},
-                {"L": ((246, 1550, 912), OUT["L"], rot(-14, 0, 8)), "R": ((-256, 1540, 918), OUT["R"], rot(-8, 0, -6))},
-                Pelvis=rot(-4, 0, -4), Neck=rot(2), Head=rot(-2, 0, -14), Fingers=rot(-16), BrowL=rot(0, 5), SkirtF=rot(-3))
+                {"L": ((250, 1540, 906), OUT["L"], rot(-14, 0, -46)), "R": ((-256, 1540, 918), OUT["R"], rot(-8, 0, -6))},
+                Pelvis=rot(-4, 0, -4), Neck=rot(2), Head=rot(-2, 0, -14), Fingers=fist(0.14), BrowL=rot(0, 5), SkirtF=rot(-3))
 
 
 def step():
     """Шаг: левая нога впереди, правая толкается носком, корпус качнулся, руки вразмах, груз сзади отстаёт."""
-    return pose(rot(9, -3, -10), (8, -10, 16), {"L": ((104, 1500, 1138), rot(-14, 0, 4), KNEE["L"]), "R": ((-100, 1742, 1096), rot(34, 0, -6), KNEE["R"])},
-                {"L": ((250, 1640, 906), OUT["L"], rot(24, 0, 0)), "R": ((-246, 1476, 880), OUT["R"], rot(-30, 0, 6))},
-                Pelvis=rot(-8, 4, 14), Neck=rot(-2), Head=rot(-6, 3, 8), Sack=rot(-3, 3), Fingers=rot(-24), Chain=rot(-22), SkirtF=rot(-20), SkirtB=rot(14), Pans=rot(10, 4),
+    return pose(rot(9, -3, -10), (8, -10, 16), {"L": ((104, 1500, 1134), rot(-14, 0, 4), KNEE["L"]), "R": ((-100, 1742, 1093), rot(34, 0, -6), KNEE["R"])},
+                {"L": ((262, 1626, 890), OUT["L"], rot(-20, 0, -34)), "R": ((-246, 1476, 880), OUT["R"], rot(-30, 0, 6))},
+                Pelvis=rot(-8, 4, 14), Neck=rot(-2), Head=rot(-6, 3, 8), Sack=rot(-3, 3), Fingers=fist(0.2), Chain=rot(-22), SkirtF=rot(-20), SkirtB=rot(14), Pans=rot(10, 4),
                 LampL=rot(12), LampR=rot(12), ScarfTail=rot(-8))
 
 
 def swing():
     """Замах крюком из-за спины: левое плечо ушло назад, крюк за головой, железная рука вынесена вперёд для равновесия."""
     return pose(rot(-5, -7, 34), (10, 10, 22), {"L": ((128, 1716, 1142), rot(0, 0, 34), KNEE["L"]), "R": ((-116, 1500, 1142), rot(0, 0, -4), KNEE["R"])},
-                {"L": ((318, 1720, 556), Vector((1, -0.5, 0.1)), rot(-212, 0, 24)), "R": ((-190, 1400, 760), Vector((-1, 0.2, -0.4)), rot(-70, 0, 10))},
-                Pelvis=rot(3, 4, -14), Neck=rot(4, 0, -8), Head=rot(6, 4, -22), Jaw=rot(12), Sack=rot(3, 3), Fingers=rot(14), PadL=rot(6, -24), Chain=rot(20), BrowL=rot(0, 7), BrowR=rot(0, -7),
-                SkirtF=rot(-8, 0, -6), Pans=rot(-12), LampL=rot(-8, 8), LampR=rot(-8, 8))
+                {"L": ((330, 1700, 520), Vector((1, -0.5, 0.1)), rot(-190, 0, -40)), "R": ((-200, 1392, 740), Vector((-1, 0.2, -0.4)), rot(-60, 0, 14))},
+                Pelvis=rot(3, 4, -14), Neck=rot(4, 0, -8), Head=rot(6, 4, -22), Jaw=rot(12), Sack=rot(3, 3), Fingers=fist(-0.1), PadL=rot(6, -24), PadR=rot(-14, 10), Chain=rot(20), BrowL=rot(0, 7),
+                BrowR=rot(0, -7), SkirtF=rot(-8, 0, -6), Pans=rot(-12), LampL=rot(-8, 8), LampR=rot(-8, 8))
 
 
 def slam():
     """Удар механической рукой о землю: корпус упал вперёд за кулаком, левая рука с крюком отброшена назад, груз навис."""
     return pose(rot(42, -12, 18), (-18, -46, 74), {"L": ((118, 1690, 1142), rot(0, 0, 14), KNEE["L"]), "R": ((-116, 1500, 1142), rot(0, 0, -14), KNEE["R"])},
-                {"L": ((330, 1680, 760), Vector((1, 0.6, 0.6)), rot(40, 0, 20)), "R": ((-200, 1300, 1112), Vector((-1, 0.4, 0)), rot(6, 0, 0))},
-                Pelvis=rot(-24, 6, -10), Neck=rot(-10), Head=rot(-20, 6, -8), Jaw=rot(20), Sack=rot(-6), Fingers=rot(-70), PadR=rot(-14, 6), Chain=rot(-24), BrowL=rot(0, 8), BrowR=rot(0, -8),
+                {"L": ((330, 1690, 740), Vector((1, 0.6, 0.6)), rot(20, 0, -40)), "R": ((-206, 1296, 1106), Vector((-1, 0.4, 0)), rot(4, 0, 0))},
+                Pelvis=rot(-24, 6, -10), Neck=rot(-10), Head=rot(-20, 6, -8), Jaw=rot(20), Sack=rot(-6), Fingers=fist(), PadR=rot(-14, 6), Chain=rot(-24), BrowL=rot(0, 8), BrowR=rot(0, -8),
                 SkirtF=rot(-30), SkirtB=rot(12), Pans=rot(-14), LampL=rot(-16), LampR=rot(-16), ScarfTail=rot(-30))
 
 
 def roar():
     """Рык: грудь вверх, руки в стороны, челюсть до упора, за ней — топка."""
     return pose(rot(-11, 0, -4), (0, 20, 20), {"L": ((132, 1570, 1142), rot(0, 0, 18), KNEE["L"]), "R": ((-130, 1620, 1142), rot(0, 0, -20), KNEE["R"])},
-                {"L": ((388, 1480, 742), Vector((0.5, 0.6, -1)), rot(-70, -24, 24)), "R": ((-392, 1470, 716), Vector((-0.5, 0.6, -1)), rot(-96, 24, -20))},
-                Pelvis=rot(6), Neck=rot(0), Head=rot(-8, 0, 2), Jaw=rot(32), Sack=rot(4), Fingers=rot(24), PadL=rot(0, -16), PadR=rot(0, 16), Chain=rot(14), BrowL=rot(0, 9), BrowR=rot(0, -9),
+                {"L": ((392, 1490, 700), Vector((0.5, 0.6, -1)), rot(-100, 0, -60)), "R": ((-388, 1450, 660), Vector((-0.5, 0.6, -1)), rot(-150, 20, -20))},
+                Pelvis=rot(6), Neck=rot(0), Head=rot(-8, 0, -6), Jaw=rot(32), Sack=rot(4), Fingers=fist(-0.2), PadL=rot(0, -16), PadR=rot(0, 16), Chain=rot(14), BrowL=rot(0, 9), BrowR=rot(0, -9),
                 SkirtF=rot(-4), Pans=rot(8), LampL=rot(0, -10), LampR=rot(0, 10), ScarfTail=rot(6))
 
 
 def sleep():
     """Сон: сидит на земле, привалился спиной к рюкзаку, подбородок на груди, заслонки закрыты, крюк на коленях."""
-    return pose(rot(-33, 3, 5), (0, 60, 188), {"L": ((128, 1376, 1140), rot(-30, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-134, 1420, 1142), rot(-4, 0, -22), Vector((-0.4, -0.5, 1)))},
-                {"L": ((200, 1500, 1040), OUT["L"], rot(-60, 0, -20)), "R": ((-272, 1560, 1120), OUT["R"], rot(-66, 0, -14))},
-                Pelvis=rot(18), Neck=rot(20), Head=rot(30, 6, 8), Jaw=rot(9), Sack=rot(-7), Fingers=rot(-10), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5), 
+    return pose(rot(-33, 3, 5), (0, 60, 180), {"L": ((128, 1376, 1116), rot(-30, 0, 24), Vector((0.5, -0.4, 1))), "R": ((-134, 1420, 1138), rot(-4, 0, -22), Vector((-0.4, -0.5, 1)))},
+                {"L": ((200, 1500, 1032), OUT["L"], rot(-60, 0, -20)), "R": ((-272, 1560, 1112), OUT["R"], rot(-66, 0, -14))},
+                Pelvis=rot(18), Neck=rot(20), Head=rot(30, 6, 8), Jaw=rot(9), Sack=rot(-7), Fingers=fist(0.1), Lids=(0, 0), BrowL=rot(0, -5), BrowR=rot(0, 5),
                 SkirtF=rot(-60), SkirtB=rot(20), ScarfTail=rot(16))
 
 
@@ -260,12 +286,23 @@ def main():
     prev.scene.view_settings.exposure = -0.58
     cycles(prev.scene)
     prev.scene.cycles.samples = int(os.environ.get("SAMPLES", 48))
+    if os.environ.get("FAST"):
+        prev.scene.render.engine = "BLENDER_WORKBENCH"
+        look = prev.scene.display.shading
+        look.light, look.color_type, look.show_cavity, look.show_shadows = "STUDIO", "MATERIAL", True, True
+        for mat, code in zip(brute.art.materials, brute.art.colors.values()):
+            mat.diffuse_color = [int(code[0][i : i + 2], 16) / 255 for i in (0, 2, 4)] + [1.0]
     turn = KIT.turntable(prev)
+    calm = {}
     for name in names:
         what, _, view = name.partition(":")
         j = lay(*POSES[what]())
         brute.put(j)
         print("BRUTE_POSE", what, "низ", {p: round(brute.low(p), 2) for p in ("FootL", "FootR", "Fingers", "Hook", "Pelvis", "Sack")})
+        if view == "touch":
+            calm = calm or brute.touch(lay({}))
+            print("BRUTE_TOUCH", what, sorted(((n - calm.get(k, 0), *k) for k, n in brute.touch(j).items() if n > calm.get(k, 0) + 6), reverse=True))
+            continue
         for one in [view] if view else ("34", "front", "side"):
             shoot(prev, turn, brute, j, one, os.path.join(out, f"{what}_{one.replace('@', '_')}.png"))
 
