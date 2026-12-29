@@ -25,11 +25,11 @@ KIT.CFG["YK"] = 1.0
 KIT.BUDGET = 10000
 
 # ключ: (основной, тёмный, светлый, кромка)
-STONE = {"stone": ("CCA069", "6A4428", "F0D29C", "FFECC4"), "stoneF": ("C4945A", "643A1E", "F0CE92", "FFECC0"), "stoneL": ("D4A668", "744626", "F8DCA6", "FFF2CC"), "stoneD": ("7E5030", "341B0E", "A8743F", "CE9C62"),
-         "neck": ("7C5030", "2E180C", "A87644", "C89860"), "noseS": ("6A4024", "32180A", "986438", "C89458"), "hollow": ("5C3822", "341C0E", "7C5030", "94643C"),
+STONE = {"stone": ("D2A76F", "6E482A", "F0D29C", "FFECC4"), "stoneF": ("CC9C62", "6A4022", "F4D49A", "FFEEC4"), "stoneL": ("D4A668", "744626", "F8DCA6", "FFF2CC"), "stoneD": ("7E5030", "341B0E", "A8743F", "CE9C62"),
+         "neck": ("7C5030", "2E180C", "A87644", "C89860"), "noseS": ("6A4024", "32180A", "986438", "C89458"), "hollow": ("5C3822", "341C0E", "7C5030", "94643C"), "mouth": ("7E2C24", "33100C", "A8463A", "C86A58"), "tongue": ("C25446", "6A241C", "E48270", "F6A898"), "fang": ("F0E2C0", "A88458", "FFF8E4", "FFFFFF"), "seam": ("94683C", "6A4426", "B08250", "C89A62"),
          "stoneH": ("E4C48A", "8E6238", "FCEBC0", "FFF6DA")}
 GOLD = {"gold": ("C98526", "6A340A", "F6C75E", "FFEBA8"), "goldL": ("DB9C34", "7A4210", "FFDC82", "FFF4C4"), "goldD": ("965415", "451E06", "CE8A32", "F4C070"),
-        "feather": ("B8701E", "562607", "E8A844", "FFDC90"), "bone": ("B4762A", "62360E", "E0A648", "FAD48A"), "boneL": ("E2B054", "A06A24", "FADA8C", "FFF2C4"), "groove": ("5E3414", "2C1406", "8A5624", "B88040")}
+        "claw": ("E8A638", "8A4C12", "FFE48E", "FFF6CC"), "feather": ("B8701E", "562607", "E8A844", "FFDC90"), "featherB": ("D79E40", "844E14", "F6D27E", "FFEEB8"), "bone": ("B4762A", "62360E", "E0A648", "FAD48A"), "boneL": ("E2B054", "A06A24", "FADA8C", "FFF2C4"), "groove": ("5E3414", "2C1406", "8A5624", "B88040")}
 BLUE = {"blue": ("1D499A", "0A1842", "4A80D4", "98C4FF"), "blueD": ("193F86", "081638", "3C70C2", "7CB0F2"), "blueF": ("1E489A", "0A1A44", "4A80D4", "90C0FF"),
         "blueP": ("22458C", "0C1A40", "4678C4", "8CBCF4"), "blueS": ("3A6FC4", "173A78", "74A8F0", "B4D8FF")}
 DEEP = {"void": "1C0D06", "socket": "0B1A34"}
@@ -46,11 +46,13 @@ HAND = {"stone": {"seam": (0.44, 0.015, 0.5), "wear": 0.8, "fall": 0.3, "lift": 
         "stoneF": {"wear": 0.8, "fall": 0.4, "lift": 0.3, "vary": 0.25, "mott": 0.1, "chip": 0.3, "luck": 0.08, "under": 0.4, "side": 0.62, "grime": 0.5, "line": 0.03},
         "stoneH": {"wear": 0.8, "fall": 0.25, "lift": 0.2, "vary": 0.2, "mott": 0.08, "luck": 0.04, "side": 0.8, "grime": 0.35, "line": 0.03},
         "stoneL": {"wear": 0.85, "fall": 0.45, "lift": 0.32, "vary": 0.25, "mott": 0.1, "chip": 0.3, "luck": 0.05, "under": 0.42, "side": 0.62, "grime": 0.5, "line": 0.03},
-        "stoneD": {"wear": 0.3, "vary": 0.6}, "neck": {"seam": (1.1, 0.02, 0.7), "wear": 0.4, "vary": 0.6, "sink": 1.3}, "noseS": {"wear": 0.5, "shine": 0.35, "fall": 0.5, "luck": 0},
+        "stoneD": {"wear": 0.3, "vary": 0.6}, "seam": {"wear": 0, "vary": 0.2, "grime": 0.0}, "neck": {"seam": (1.1, 0.02, 0.7), "wear": 0.4, "vary": 0.6, "sink": 1.3}, "noseS": {"wear": 0.5, "shine": 0.35, "fall": 0.5, "luck": 0},
         "gold": {"wear": 0.9, "vary": 0.45, "mott": 0.2, "shine": 0.55, "fall": 0.42, "lift": 0.26, "chip": 0.35, "grime": 0.8, "luck": 0.12, "side": 0.72},
         "goldL": {"wear": 1.0, "vary": 0.4, "mott": 0.18, "shine": 0.55, "fall": 0.45, "lift": 0.24, "chip": 0.3, "grime": 0.8, "luck": 0.06, "side": 0.72},
+        "claw": {"wear": 0.8, "vary": 0.2, "shine": 0.6, "fall": 0.5, "luck": 0.04, "grime": 0.3},
         "goldD": {"wear": 0.8, "shine": 0.3, "fall": 0.4, "chip": 0.3, "grime": 0.8, "luck": 0.15},
         "feather": {"wear": 1.0, "vary": 0.4, "mott": 0.2, "shine": 0.4, "fall": 0.85, "tip": True, "grime": 0.45, "luck": 0.22, "line": 0.034},
+        "featherB": {"wear": 1.0, "vary": 0.4, "mott": 0.2, "shine": 0.3, "fall": 0.7, "tip": True, "grime": 0.5, "luck": 0.16, "line": 0.034},
         "bone": {"wear": 1.0, "vary": 0.2, "mott": 0.1, "shine": 0.6, "fall": 0.4, "lift": 0.34, "chip": 0.6, "grime": 0.6, "luck": 0.14, "side": 0.75, "under": 0.45, "line": 0.04},
         "boneL": {"wear": 1.0, "vary": 0.12, "mott": 0.06, "shine": 0.4, "fall": 0.3, "lift": 0.3, "chip": 0.5, "grime": 0.2, "luck": 0.1, "side": 0.85, "line": 0.04},
         "groove": {"wear": 0.4, "vary": 0.3},
@@ -70,7 +72,6 @@ def colors(a):
     for table in (GEM, AMBER):
         for key, row in table.items():
             a.paint(key, row[1])
-    a.paint("block", "8A8A8A")  # болванка
     a.finish = {"skip": tuple(a.colors)}  # тени и кромки рисует after(): общую подкраску не класть
 
 

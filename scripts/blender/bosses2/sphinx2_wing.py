@@ -15,7 +15,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sphinx2_forms import SIDES, lerp, scaled, skin, slabs, stack  # noqa: E402
 
-BOTH = os.environ.get("SPHINX_WINGS", "L")  # на первом показе — одно крыло
+BOTH = os.environ.get("SPHINX_WINGS", "LR")  # какие крылья собрать
 
 
 def out_at(c, r, h=0.0):
@@ -39,13 +39,14 @@ def feather(a, key, p, q, w, h, s, tilt=1.4, skew=0.25, back=None, blunt=1.5, ro
     verts += [out_at(u.x, u.y, z + k2 * h) for k2 in (1, -1) for u in mid]
     f, faces = (0, 5), []
     for m, b in enumerate(f):
-        ink = key if m == 0 else (back or key)
+        ink = key if m == 0 else (back or REAR.get(key, key))
         c0, c1 = 10 + 2 * m, 11 + 2 * m
         faces += [((b, b + 1, c1, c0), ink), ((b + 1, b + 2, c1), ink), ((b + 2, b + 3, c1), ink), ((b + 3, b + 4, c0, c1), ink)]
     faces += [((i, i + 1, i + 6, i + 5), key) for i in range(4)] + [((4, 10, 0, 5, 12, 9), key)]
     skin(a, verts, faces, s)
 
 
+REAR = {"feather": "featherB"}  # сзади золотые перья светлее, как на листе
 SMALL = (((1631, 511), (1703, 561)), ((1627, 519), (1693, 570)), ((1629, 531), (1687, 582)), ((1634, 546), (1679, 598)))
 # золотые кроющие: длинные вдоль переднего края и короткие от локтя к корню
 COVER = (((1722, 548), (1777, 665), 13.4), ((1692, 540), (1750, 658), 11), ((1672, 550), (1727, 653), 10), ((1656, 566), (1706, 643), 9.6), ((1652, 592), (1687, 650), 9.4))
@@ -92,13 +93,13 @@ def hem(pts, ds):
 def plumage(a, s, t):
     a.group = "WingTip" + t
     for k, (p, q) in enumerate(SMALL):
-        feather(a, "blueF", p, q, 8.6, 7.6, s, back="feather", tilt=1.2, z=0.5 * k)
+        feather(a, "blueF", p, q, 8.6, 7.6, s, back="featherB", tilt=1.2, z=0.5 * k)
     for p, q, w in COVER:
         feather(a, "feather", p, q, w * 1.14, 5.8, s)
     for pts in PRIME:
         blade(a, "blueP", pts, 4.6, 0, s, strip=11 if pts is PRIME[-1] else 3)
     for pts in EMBER:  # сверху тонкие, книзу шире и вливаются в янтарь
-        blade(a, "ember", pts, 3.4, 0, s, 0.8)
+        blade(a, "ember", pts, 1.0, 2.4, s, 0.8)  # лежит у лицевой стороны: сзади её закрывают маховые
     for pts in TIPS:
         blade(a, "amber", pts, 2.6, 0, s, 2.6)
     a.group = "Wing" + t

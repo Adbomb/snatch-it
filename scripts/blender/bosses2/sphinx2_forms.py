@@ -1,8 +1,8 @@
 """Сфинкс (босс 4, D142): общие формы для всех частей и скелет.
 
 Точки — в пикселях листа, как у всех новых боссов: (отступ от середины вида спереди 392, + — левый бок; столбец вида сбоку; строка листа);
-морда в −y, земля — строка 1068. RIG — подвижные части: {часть: (родитель, точка вращения)}, 34 штуки (предел владельца — 36). Имена 27 частей
-прежнего Сфинкса сохранены; новые — Pelvis, Neck, Pendant, WingL/R, WingTipL/R.
+морда в −y, земля — строка 1068. RIG — подвижные части: {часть: (родитель, точка вращения)}, 36 штук — предел владельца. Имена 27 частей
+прежнего Сфинкса сохранены; новые — Pelvis, Neck, Pendant, WingL/R, WingTipL/R, BHockL/R (плюсна).
 Зависит от: boss_parts2.py, sphinx2_paint.py (масштаб KP).
 """
 
@@ -24,14 +24,12 @@ def _pair(name, parent, p):
 
 RIG = {"Torso": (None, (0, 1540, 800)), "Pelvis": ("Torso", (0, 1640, 850)), "Neck": ("Torso", (0, 1470, 730)), "Head": ("Neck", (0, 1450, 640)),
        "Jaw": ("Head", (0, 1422, 650)), "Pendant": ("Torso", (0, 1396, 796)),
-       **_pair("Brow", "Head", (33, 1376, 590)), **_pair("Eyelid", "Head", (33, 1392, 599)), **_pair("Ear", "Head", (64, 1428, 604)), **_pair("Nemes", "Head", (84, 1448, 662)),
-       **{"FUpper" + t: ("Torso", (s * 118, 1512, 770)) for t, s in SIDES}, **{"FLower" + t: ("FUpper" + t, (s * 118, 1520, 884)) for t, s in SIDES},
-       **{"FPaw" + t: ("FLower" + t, (s * 118, 1470, 1012)) for t, s in SIDES}, **{"BUpper" + t: ("Pelvis", (s * 72, 1700, 868)) for t, s in SIDES},
-       **{"BLower" + t: ("BUpper" + t, (s * 74, 1655, 962)) for t, s in SIDES}, **{"BPaw" + t: ("BLower" + t, (s * 74, 1735, 1010)) for t, s in SIDES},
+       **_pair("Brow", "Head", (33, 1376, 590)), **_pair("Eyelid", "Head", (26.3, 1382.1, 599)), **_pair("Ear", "Head", (64, 1428, 604)), **_pair("Nemes", "Head", (84, 1448, 662)),
+       **{"FUpper" + t: ("Torso", (s * 118, 1512, 770)) for t, s in SIDES}, **{"FLower" + t: ("FUpper" + t, (s * 116, 1520, 884)) for t, s in SIDES},
+       **{"FPaw" + t: ("FLower" + t, (s * 113, 1470, 1010)) for t, s in SIDES}, **{"BUpper" + t: ("Pelvis", (s * 72, 1700, 868)) for t, s in SIDES},
+       **{"BLower" + t: ("BUpper" + t, (s * 74, 1655, 962)) for t, s in SIDES}, **{"BHock" + t: ("BLower" + t, (s * 72, 1732, 974)) for t, s in SIDES}, **{"BPaw" + t: ("BHock" + t, (s * 74, 1706, 1044)) for t, s in SIDES},
        **{"Wing" + t: ("Torso", (s * 62, 1580, 692)) for t, s in SIDES}, **{"WingTip" + t: ("Wing" + t, (s * 160, 1612, 500)) for t, s in SIDES},
-       "Tail1": ("Pelvis", (0, 1750, 850)), "Tail2": ("Tail1", (0, 1790, 930)), "Tail3": ("Tail2", (0, 1850, 992)), "Tassel": ("Tail3", (0, 1922, 1002))}
-
-
+       "Tail1": ("Pelvis", (0, 1754, 858)), "Tail2": ("Tail1", (4, 1779, 912)), "Tail3": ("Tail2", (40, 1840, 992)), "Tassel": ("Tail3", (142, 1918, 1005))}
 
 
 def skin(a, verts, faces, s=1, inside=None, flat=0.004):
