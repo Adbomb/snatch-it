@@ -35,6 +35,10 @@ WEBS = [(F2, F1, [(494, (0.0, 1.0)), (530, (0.0, 0.5, 1.0)), (575, (0.0, 0.33, 0
         (ARM, F2, [(500, (0.0, 1.0)), (548, (0.0, 0.5, 1.0)), (600, (0.0, 0.5, 1.0)), (645, (0.0, 0.35, 0.7, 1.0))], [(110, 684), (134, 676), (156, 694), (174, 684), (186, 692), (196, 668), (204, 694), (221, 700), (236, 712)])]
 
 
+FOLD = (ARM, F2, [(502, (0.0, 1.02)), (548, (0.0, 0.5, 1.05)), (600, (0.0, 0.5, 1.06)), (640, (0.0, 0.5, 1.06))], [(112, 672), (156, 678), (196, 660), (243, 700)])  # складка за второй перепонкой: в покое её не видно, крыло раскрылось —
+# закрывает просвет у предплечья
+
+
 def finger(a, f, w, s, group):
     a.group = group
     n = [w, w * 1.0, w * 0.95, w * 0.86]
@@ -48,12 +52,12 @@ def finger(a, f, w, s, group):
     loft(a, "horn", [Vector(f[3]) - Vector((0, 0, 4)), f[4], f[5], f[6]], [w * 0.7, w * 0.78, w * 0.55, 0], [w * 0.7, w * 0.78, w * 0.55, 0], s, (0.7, -0.6, 0))
 
 
-def webbing(a, s, f, g, rows, rag, sag=9.0):
+def webbing(a, s, f, g, rows, rag, sag=9.0, back=0.0):
     """Перепонка между линиями f и g: тонкая гранёная пластина, ряды точек по строкам, снизу рваный край; чуть прогнута назад."""
     def at(x, r):
         p, q = along(f, r), along(g, r)
         k = (x - p.x) / (q.x - p.x)
-        return Vector((x, lerp(p.y, q.y, k) + sag * 4 * k * (1 - k), r))
+        return Vector((x, lerp(p.y, q.y, k) + sag * 4 * k * (1 - k) + back, r))
     pts, ids = [], []
     for i, (r, ks) in enumerate(rows):
         ids.append([])
@@ -107,6 +111,8 @@ def forearm(a, s):
         a.group = group + t
         H(a, "bone", ring(x, y - x, w0, w0 * 0.92, side) + ring(y, y - x, w1, w1 * 0.92, side), s)
         grad(a, (s * x.x, x.y, x.z), (s * y.x, y.y, y.z))
+    a.group = "WingArm" + t  # корень кости: сидит глубоко в спине, при любом взмахе не вылезает торцом
+    H(a, "bone", ring(e, e - q, 24, 22, side) + ring((44, 1634, 676), (-1, 0.6, 0.5), 24, 22, side), s)
     d = (e - q - Vector((0, 0, 6))).normalized()
     a.group = "WingFore" + t  # локоть: к кости лопатки повёрнут ровной гранью, стык чистый
     H(a, "bone", ring(q + Vector((0, 0, -20)), (0, 0, 1), 24, 22, side) + ring(q + Vector((-1, 1, 2)), (0, 0, 1), 29, 27, side) + ring(q + Vector((-3, 2, 18)), (0, 0, 1), 25, 23, side) + ring(q + Vector((-5, 4, 31)), (0, 0, 1), 12, 11, side)
@@ -123,6 +129,8 @@ def side(a, s):
     for args in WEBS:
         a.group = "Finger" + t
         webbing(a, s, *args)
+    a.group = "WingFore" + t
+    webbing(a, s, *FOLD, back=7.0)
     forearm(a, s)
 
 

@@ -1,8 +1,9 @@
 """Дракон (босс 10, D142): сборка частей, скелет, кадры рядом с листом. В игре нет.
 
-Части: dragon2.py — голова, шея, грудь, плечи; dragon2_wing.py — кусок крыла. Формы и RIG — dragon2_forms.py, краски — dragon2_paint.py.
+Части: dragon2.py — голова, шея, спина, грудь, плечи; dragon2_wing.py — крылья; dragon2_arms.py — предплечья и кисти; dragon2_legs.py — таз
+и ноги; dragon2_tail.py — хвост с булавой; позы — dragon2_poses.py. Формы и RIG — dragon2_forms.py, краски — dragon2_paint.py.
 Запуск: tools/blend.sh dragon2_flex.py <папка кадров>
-Окружение — как у d107_boss_kit (D107_CHECK, D107_TRIS); DRAGON_ONLY = main,wing — какие части собрать; SAMPLES, PIX — качество и размер;
+Окружение — как у d107_boss_kit (D107_CHECK, D107_TRIS); DRAGON_ONLY = main,wing,arms,legs,tail — какие части собрать; SAMPLES, PIX — качество и размер;
 DRAGON_GREY=1 — всё серым; D107_VIEWS — кадры: <вид>[:<окно листа x0,y0,x1,y1>] через «;», вид — front, q34, side, back или имя из SHOTS.
 Зависит от: части выше, d107_boss_kit.py, art_style.py.
 """
@@ -22,7 +23,7 @@ from z4_stump_boss import cycles  # noqa: E402  (до dragon2_forms: чужой 
 from dragon2_forms import GRAD, KP, RIG  # noqa: E402
 from dragon2_paint import EMIT, GLOW, after, colors, note  # noqa: E402,F401
 
-ONLY = os.environ.get("DRAGON_ONLY", "main").split(",")
+ONLY = os.environ.get("DRAGON_ONLY", "main,wing,arms,legs,tail").split(",")
 MODULES = [importlib.import_module("dragon2" + ("" if n == "main" else "_" + n)) for n in ONLY]
 MODEL = []
 
@@ -62,23 +63,28 @@ def window(text):
     return kind + ("_" + box.replace(",", "_") if box else ""), ang, 0.0, mid, x1 - x0, y1 - y0, 60.0
 
 
-def views(prev, obj, out):
-    """Кадры с тех же сторон и в тех же окнах, что на листе; камера далеко — перспектива слабая, как у листа."""
-    after(obj, MODEL[0])
+def studio(prev):
+    """Свет и камера: студия рассчитана на героя вдвое ниже — свет и задник отодвинуты во столько же раз, сила — в квадрат."""
+    prev.scene.view_settings.exposure = -0.58
     cycles(prev.scene)
-    if os.environ.get("DRAGON_GREY"):  # серая заготовка: силуэт и объёмы без красок
-        import bpy
-        mat = bpy.data.materials.new("Grey")
-        prev.scene.view_layers[0].material_override = mat
     prev.scene.cycles.samples = int(os.environ.get("SAMPLES", 48))
-    pix = int(os.environ.get("PIX", 1300))  # большая сторона кадра
     prev.cam_data.clip_end = 400
-    big = 2.4  # студия рассчитана на героя вдвое ниже: свет и задник отодвинуты во столько же раз, сила — в квадрат
+    big = 2.4
     for light, loc in prev.lights:
         light.location = loc * big
         light.rotation_euler = (light.location - Vector((0, 0, 1.5 * big))).to_track_quat("Z", "Y").to_euler()
         light.data.energy, light.data.size = light.data.energy * big * big * (0.45 if light.name.startswith("Rim") else 0.92), light.data.size * big
     next(o for o in prev.scene.objects if o.name.startswith("Floor")).scale = (big,) * 3
+
+
+def views(prev, obj, out):
+    """Кадры с тех же сторон и в тех же окнах, что на листе; камера далеко — перспектива слабая, как у листа."""
+    after(obj, MODEL[0])
+    studio(prev)
+    if os.environ.get("DRAGON_GREY"):  # серая заготовка: силуэт и объёмы без красок
+        import bpy
+        prev.scene.view_layers[0].material_override = bpy.data.materials.new("Grey")
+    pix = int(os.environ.get("PIX", 1300))  # большая сторона кадра
     t = KIT.turntable(prev)
     for text in os.environ.get("D107_VIEWS", "front;q34;side;back").split(";"):
         name, ang, up, mid, wide, tall, far = window(text)

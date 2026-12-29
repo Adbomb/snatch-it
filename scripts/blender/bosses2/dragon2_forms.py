@@ -23,19 +23,19 @@ from boss_parts2 import H, KIT, M, SIDES, V, basis, lerp  # noqa: E402,F401
 KP, SIZE = 0.0165, 4.0
 KIT.setup(KP, 1500, 1060)
 KIT.CFG["YK"] = 1.0
-KIT.BUDGET = 10000
+KIT.BUDGET = 12000  # владелец 2026-12-29
 
 RIG = {"Pelvis": (None, (0, 1640, 850)), "Torso": ("Pelvis", (0, 1590, 790)), "Neck": ("Torso", (0, 1520, 650)), "Head": ("Neck", (0, 1400, 605)),
-       "Jaw": ("Head", (0, 1378, 622)), "BrowL": ("Head", (34, 1345, 566)), "BrowR": ("Head", (-34, 1345, 566)), "LidL": ("Head", (31, 1342, 584)),
-       "LidR": ("Head", (-31, 1342, 584)), "PadL": ("Torso", (120, 1540, 640)), "PadR": ("Torso", (-120, 1540, 640)),
-       "ArmUpperL": ("Torso", (140, 1545, 690)), "ArmLowerL": ("ArmUpperL", (190, 1545, 800)), "HandL": ("ArmLowerL", (215, 1500, 890)),
-       "ArmUpperR": ("Torso", (-140, 1545, 690)), "ArmLowerR": ("ArmUpperR", (-190, 1545, 800)), "HandR": ("ArmLowerR", (-215, 1500, 890)),
-       "LegUpperL": ("Pelvis", (70, 1650, 840)), "LegLowerL": ("LegUpperL", (100, 1620, 940)), "FootL": ("LegLowerL", (105, 1700, 1010)),
-       "LegUpperR": ("Pelvis", (-70, 1650, 840)), "LegLowerR": ("LegUpperR", (-100, 1620, 940)), "FootR": ("LegLowerR", (-105, 1700, 1010)),
+       "Jaw": ("Head", (0, 1378, 622)), "BrowL": ("Head", (34, 1345, 566)), "BrowR": ("Head", (-34, 1345, 566)), "LidL": ("Head", (31, 1372, 602)),
+       "LidR": ("Head", (-31, 1372, 602)), "PadL": ("Torso", (120, 1540, 640)), "PadR": ("Torso", (-120, 1540, 640)),
+       "ArmUpperL": ("Torso", (140, 1545, 690)), "ArmLowerL": ("ArmUpperL", (190, 1545, 800)), "HandL": ("ArmLowerL", (214, 1496, 892)),
+       "ArmUpperR": ("Torso", (-140, 1545, 690)), "ArmLowerR": ("ArmUpperR", (-190, 1545, 800)), "HandR": ("ArmLowerR", (-214, 1496, 892)),
+       "LegUpperL": ("Pelvis", (70, 1668, 836)), "LegLowerL": ("LegUpperL", (100, 1624, 940)), "FootL": ("LegLowerL", (100, 1701, 1018)),
+       "LegUpperR": ("Pelvis", (-70, 1668, 836)), "LegLowerR": ("LegUpperR", (-100, 1624, 940)), "FootR": ("LegLowerR", (-100, 1701, 1018)),
        "WingArmL": ("Torso", (48, 1640, 640)), "WingForeL": ("WingArmL", (160, 1676, 600)), "WingTipL": ("WingForeL", (186, 1608, 472)),
        "WingArmR": ("Torso", (-48, 1640, 640)), "WingForeR": ("WingArmR", (-160, 1676, 600)), "WingTipR": ("WingForeR", (-186, 1608, 472)),
-       "Tail1": ("Pelvis", (0, 1720, 860)), "Tail2": ("Tail1", (0, 1790, 925)), "Tail3": ("Tail2", (0, 1860, 970)), "Tail4": ("Tail3", (0, 1920, 985)),
-       "FingerL": ("WingTipL", (200, 1612, 480)), "FingerR": ("WingTipR", (-200, 1612, 480)), "Club": ("Tail4", (0, 1950, 990))}
+       "Tail1": ("Pelvis", (0, 1700, 838)), "Tail2": ("Tail1", (0, 1753, 896)), "Tail3": ("Tail2", (0, 1807, 939)), "Tail4": ("Tail3", (0, 1861, 971)),
+       "FingerL": ("WingTipL", (200, 1612, 480)), "FingerR": ("WingTipR", (-200, 1612, 480)), "Club": ("Tail4", (0, 1918, 989.5))}
 
 # туловище от затылка до таза: (верх, низ, полуширина); по нему ложатся чешуя, шипы и горло
 BODY = P.Trunk([((1388, 556), (1372, 664), 36), ((1430, 541), (1402, 676), 50), ((1475, 544), (1424, 692), 58), ((1517, 558), (1434, 712), 66),
@@ -126,20 +126,100 @@ def tile(a, key, at, pts, h, cut=2.5, deep=10.0, s=1, lift=None, flat=0.85):
     return solid(a, key, verts, faces, s)
 
 
+def slab(a, key, at, pts, h, deep=8.0, s=1, gap=0.06):
+    """Гранёная плитка без фаски, лежит плотно: pts — углы в точках поверхности, h — высота углов (одна или по углам), gap — щель к соседям."""
+    n = len(pts)
+    hs = h if isinstance(h, (list, tuple)) else [h] * n
+    c = sum((Vector(p) for p in pts), Vector((0, 0))) / n
+    pts = [tuple(Vector(p).lerp(c, gap)) for p in pts]
+    H(a, key, [at(*p, z) for p, z in zip(pts, hs)] + [at(*p, -deep) for p in pts], s)
+
+
 def scale(a, key, trunk, quad, h0, h1, s=1, both=False, deep=-3.0, ridge=0.0):
     """Чешуя внахлёст: quad — (u, v) корня a, b и свободного края b, a; h0 — высота у корня, h1 — у края: край нависает над следующей."""
+    if not crisp(a, lambda d: scale_once(a, key, trunk, quad, h0, h1 + d, s, both, deep, ridge + d)):
+        print("DRAGON_BENT", key, a.group, quad)
+    (a0, b0, b1, a1) = quad
+    mid = [tuple(trunk.at((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) for p, q in ((a0, b0), (a1, b1))]
+    grad(a, *[(0 if both else s * m[0], m[1], m[2]) for m in mid])
+
+
+def crisp(a, make):
+    """Собрать деталь make(d); если грани легли почти в одну плоскость и оболочка вышла невыпуклой — ещё раз, чуть выше."""
+    for d in (0.0, 0.25, 0.5, 0.8, -0.3, 1.1, -0.6):
+        n = len(a.parts)
+        make(d)
+        if all(f.normal.dot(v.co - f.calc_center_median()) < 0.8e-4 for bm, *_ in a.parts[n:] for f in bm.faces for v in bm.verts):
+            return True
+        if d != -0.6:
+            for bm, *_ in a.parts[n:]:
+                bm.free()
+            del a.parts[n:]
+    return False
+
+
+def scale_once(a, key, trunk, quad, h0, h1, s, both, deep, ridge):
     (a0, b0, b1, a1), pts = quad, []
     for (u, v), (u1, v1), h in ((a0, b0, h0), (a1, b1, h1)):
         lo, hi = min(v, v1), max(v, v1)
         ks = [0.0] + [(j - v) / (v1 - v) for j in range(math.ceil(lo + 0.3), math.floor(hi - 0.3) + 1)] + [1.0]
         for k in ks:
             w, z = lerp(u, u1, k), lerp(v, v1, k)
-            e = ridge * max(0.0, 1 - z)
+            e = ridge * max(0.0, 1 - z) + (0.4 if 0 < k < 1 else 0.0)  # на изломе — чуть выше: грани не ложатся в одну плоскость
             pts += [trunk.up(w, z, deep)]
             pts += [trunk.up(w, z, h + e)] if h == h0 else [trunk.up(w - (u1 - u) * 0.16, z, h + e), trunk.up(w, z, h + e - 5.0)]  # фаска по краю
     M(a, key, pts) if both else H(a, key, pts, s)
-    mid = [tuple(trunk.at((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) for p, q in ((a0, b0), (a1, b1))]
-    grad(a, *[(0 if both else s * m[0], m[1], m[2]) for m in mid])
+
+
+class Limb:
+    """Гранёная конечность или хвост: rings — (центр, ось, куда смотрит v = 0, полуширина вбок, полувысота к лицу). u — номер сечения, v — восьмушка
+    круга от лица к наружному боку: 0 лицо, 2 наружу, 4 тыл, 6 к середине. Годится для scale и tile вместо туловища."""
+
+    def __init__(self, rings):
+        self.rings = []
+        for c, axis, face, w, d in rings:
+            axis = Vector(axis).normalized()
+            face = Vector(face)
+            face = (face - axis * face.dot(axis)).normalized()
+            side = axis.cross(face)
+            self.rings.append((Vector(c), face, side if side.x > 0 else -side, w, d))
+
+    def corner(self, i, v):
+        c, face, side, w, d = self.rings[i]
+        t = math.tau * v / 8
+        return c + face * d * math.cos(t) + side * w * math.sin(t)
+
+    def at(self, u, v):
+        i, j = min(max(int(math.floor(u)), 0), len(self.rings) - 2), math.floor(v)
+        p, q = (self.corner(k, j).lerp(self.corner(k, j + 1), v - j) for k in (i, i + 1))
+        return p.lerp(q, u - i)
+
+    def normal(self, u, v):
+        n = (self.at(u + 0.1, v) - self.at(u - 0.1, v)).cross(self.at(u, v + 0.3) - self.at(u, v - 0.3)).normalized()
+        i = min(max(int(math.floor(u)), 0), len(self.rings) - 2)
+        return n if n.dot(self.at(u, v) - self.rings[i][0].lerp(self.rings[i + 1][0], u - i)) > 0 else -n
+
+    def up(self, u, v, h):
+        return tuple(self.at(u, v) + self.normal(u, v) * h)
+
+    def core(self, a, key, i, k, s=1, both=False, fat=1.0):
+        """Тело между сечениями i и k."""
+        pts = [tuple(self.rings[n][0].lerp(self.corner(n, v), fat)) for n in range(i, k + 1) for v in range(8)]
+        M(a, key, pts) if both else H(a, key, pts, s)
+        p, q = self.rings[i][0], self.rings[k][0]
+        grad(a, (0 if both else s * p.x, p.y, p.z), (0 if both else s * q.x, q.y, q.z))
+
+
+def ball(a, key, c, r, s=1, squash=(1, 1, 1), both=False):
+    """Гранёный шар в суставе: в любом сгибе щели нет."""
+    c, k = Vector(c), (1 + math.sqrt(5)) / 2
+    pts = []
+    for i in (-1, 1):
+        for j in (-k, k):
+            for e in ((0, i, j), (i, j, 0), (j, 0, i)):
+                e = Vector(e).normalized() * r
+                pts.append(tuple(c + Vector((e.x * squash[0], e.y * squash[1], e.z * squash[2]))))
+    M(a, key, pts) if both else H(a, key, pts, s)
 
 
 def ring(p, d, w, h, side, six=True):

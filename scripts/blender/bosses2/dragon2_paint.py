@@ -20,14 +20,16 @@ from boss_parts2 import S, V  # noqa: E402
 from dragon2_forms import GRAD, KP  # noqa: E402
 
 # чешуя и кость: ключ: (низ, тень, основной, светлый, верх)
-RED = {"scale": ("34040A", "72090F", "AE1114", "D02A20", "E85A40"), "scaleL": ("46060C", "8E0F14", "C21C1C", "DE3E2E", "F47A5C"), "scaleD": ("200206", "42050A", "6C0B0E", "931613", "BC3626"),
-       "body": ("180203", "340506", "5E0A0A", "801410", "A42E1E"), "bone": ("2A0408", "5E090D", "9C1214", "C62C20", "E8664C")}
+RED = {"scale": ("34040A", "72090F", "AE1114", "D02A20", "E85A40"), "scaleL": ("46060C", "8E0F14", "C21C1C", "DE3E2E", "F47A5C"), "scaleD": ("260307", "4E070C", "7E0D10", "A61A16", "CC402C"),
+       "body": ("200305", "44070A", "760D0E", "9C1A14", "BC3A26"), "bone": ("2A0408", "5E090D", "9C1214", "C62C20", "E8664C"),
+       "tongue": ("7A0A1E", "B0182C", "DC3440", "F2585A", "FFA090")}
 # золото: ключ: (низ, тень, основной, светлый, верх, кромка)
 GOLD = {"horn": ("6A3408", "A8661A", "DCA23E", "F2C666", "FFE59E", "FFF6D2"), "tooth": ("8A5A20", "C89A4C", "ECCF8A", "F8E6B4", "FFF6DC", "FFFBEC"), "rim": ("5E3410", "9A6020", "CC943C", "E8BE68", "FADE98", "FFF2C8"),
-        "plate": ("3E1C06", "7E4814", "B27628", "D29C48", "EEC880", "FFE8AE"), "plateD": ("2C1405", "58300E", "885420", "AC7430", "D09C50", "F2CC84"), "bolt": ("4E2A0C", "8A5A24", "C8A05A", "E6CA8C", "FBEAC0", "FFF6D8")}
+        "plate": ("3E1C06", "7E4814", "B27628", "D29C48", "EEC880", "FFE8AE"), "plateD": ("2C1405", "58300E", "885420", "AC7430", "D09C50", "F2CC84"), "bolt": ("4E2A0C", "8A5A24", "C8A05A", "E6CA8C", "FBEAC0", "FFF6D8"),
+        "flare": ("A83404", "D8600C", "F2951E", "FAC04C", "FFEAA0", "FFF8D8")}
 PLAIN = {"dark": "2A0507", "hole": "2A0504", "eye": "FFD84A", "fire": "FF8A1C", "ember": "FF9A24", "seam": "FF8A24", "web": "D8281C"}
-GLOW = ["eye", "fire", "ember", "seam", "web"]
-EMIT = {"eye": 1.6, "fire": 1.5, "ember": 1.5, "seam": 1.4, "web": 1.0}
+GLOW = ["eye", "fire", "ember", "seam", "web", "flare"]
+EMIT = {"eye": 1.6, "fire": 1.5, "ember": 1.5, "seam": 1.4, "web": 1.0, "flare": 1.0}
 NOTE = {}
 
 
@@ -54,28 +56,32 @@ def note(a):
         for v in bm.verts:
             high = (v.co.z - min(z)) / max(1e-5, max(z) - min(z))
             t = high if p0 is None else min(1.0, max(0.0, (v.co - p0).dot(p1 - p0) / max(1e-9, (p1 - p0).length_squared)))
-            NOTE[key, spot(v.co)] = (high, t, q - math.floor(q))
+            NOTE.setdefault((key, spot(v.co)), {})[i] = (high, t, q - math.floor(q))
 
 
 def marks(obj, keys):
+    """Метки берутся у той детали, чья грань: у соседних деталей бывают общие точки, а чужая метка растягивает узор в полоски."""
     me = obj.data
     out, lost = np.full((len(me.vertices), 3), 0.5), 0
     for f in me.polygons:
         key = keys[f.material_index]
-        for i in f.vertices:
-            row = NOTE.get((key, spot(me.vertices[i].co)))
-            if row is None:
-                p = spot(me.vertices[i].co)
-                row = next((NOTE[key, (p[0] + x, p[1] + y, p[2] + z)] for x in (0, -1, 1) for y in (0, -1, 1) for z in (0, -1, 1) if (key, (p[0] + x, p[1] + y, p[2] + z)) in NOTE), None)
-            if row is None:
-                lost += 1
+        found = [near_note(key, spot(me.vertices[i].co)) for i in f.vertices]
+        same = set.intersection(*(set(q) for q in found))
+        for i, q in zip(f.vertices, found):
+            if q:
+                out[i] = q[min(same)] if same else next(iter(q.values()))
             else:
-                out[i] = row
+                lost += 1
     if lost:
         print("DRAGON_NOTE без меток:", lost)
     if "hand" in me.attributes:
         me.attributes.remove(me.attributes["hand"])
     me.attributes.new("hand", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", out.ravel())
+
+
+def near_note(key, p):
+    """Метки деталей в точке p; место округлено — смотрим и соседние клетки."""
+    return NOTE.get((key, p)) or next((NOTE[key, q] for q in ((p[0] + x, p[1] + y, p[2] + z) for x in (0, -1, 1) for y in (0, -1, 1) for z in (0, -1, 1)) if (key, q) in NOTE), {})
 
 
 class Brush:
@@ -278,7 +284,7 @@ def hand_red(mat, row, chest, o):
     low, shade, main, light, top = row
     up = q.facing(0, -0.35, 1)
     wide, near = q.ao(0.42), q.ao(0.08)
-    tone = q.add(0.36, q.mid(q.noise(1.6, detail=2.0, warp=0.5), 0.45), q.mid(q.high, 0.22), q.mid(q.tip, o.get("run", 0.34)), q.times(q.facing(-0.12, -0.5, 0.85), 0.36), q.mid(q.luck, 0.14),
+    tone = q.add(0.36, q.mid(q.noise(1.6, detail=2.0, warp=0.5), 0.45), q.mid(q.high, 0.22), q.mid(q.tip, o.get("run", 0.34)), q.times(q.math("MAXIMUM", q.facing(-0.12, -0.5, 0.85), -0.45), 0.36), q.mid(q.luck, 0.14),
                  q.mid(q.noise((7, 7, 2.2), move=4, detail=2.0, warp=0.3), 0.16))
     col = q.ramp(tone, (0.04, low), (0.28, shade), (0.5, main), (0.68, light), (0.98, top))
     sky = q.times(q.smooth(q.facing(0.25, 0.75, 0.62), 0.45, 0.95), 0.42)
@@ -286,7 +292,7 @@ def hand_red(mat, row, chest, o):
     lit, cut = q.scratches(more=-0.05)
     col = q.mix(q.times(cut, 0.4), col, low)
     col = q.mix(q.times(lit, 0.32), col, light)
-    under = q.add(0.42, q.times(q.smooth(up, -0.8, 0.1), 0.58))
+    under = q.add(0.6, q.times(q.smooth(up, -0.8, 0.1), 0.4))  # низ не чёрный: ладонь в рыке повёрнута к игроку
     col = q.mix(1.0, col, q.mix(under, "5A1638", "FFFFFF"), "MULTIPLY")
     col = q.mix(q.inv(q.math("POWER", wide, 1.6)), col, q.mix(1.0, col, "5C1016", "MULTIPLY"))
     col = q.mix(q.times(q.smooth(q.ao(1.0), 0.6, 0.1), 0.8), col, q.mix(1.0, col, "4A0E16", "MULTIPLY"))
@@ -312,10 +318,9 @@ def hand_gold(mat, row, chest, o):
     low, shade, main, light, top, rim = row
     up = q.facing(-0.1, -0.45, 1)
     wide, near = q.ao(0.36), q.ao(0.07)
-    tone = q.add(0.4, q.mid(q.noise(1.9, detail=2.0, warp=0.5), 0.5), q.mid(q.high, o.get("fall", 0.2)), q.mid(q.tip, o.get("run", 0.55)), q.times(up, 0.28), q.mid(q.luck, 0.14),
-                 q.mid(q.noise((9, 9, 2.0), move=4, detail=2.0, warp=0.3), o.get("grain", 0.2)))
+    tone = q.add(0.4, q.mid(q.noise(1.3, detail=1.0), o.get("spot", 0.3)), q.mid(q.high, o.get("fall", 0.2)), q.mid(q.tip, o.get("run", 0.55)), q.times(up, 0.34), q.times(q.facing(-0.8, -0.5, 0.2), 0.12), q.mid(q.luck, 0.14))
     col = q.ramp(tone, (0.04, low), (0.28, shade), (0.5, main), (0.7, light), (1.0, top))
-    dirt = q.noise(3.4, move=27, detail=3.0, warp=0.4)
+    dirt = q.noise(2.4, move=27, detail=1.0)
     col = q.mix(q.times(q.smooth(dirt, 0.54, 0.72), o.get("dirt", 0.35)), col, shade)
     lit, cut = q.scratches(more=o.get("scratch", 0.05))
     dent = 0.0
@@ -327,7 +332,7 @@ def hand_gold(mat, row, chest, o):
         col = q.mix(q.times(dent, 0.7), col, shade)
     col = q.mix(q.times(cut, o.get("cut", 0.42)), col, low)
     col = q.mix(q.times(lit, o.get("cut", 0.42), 0.7), col, top)
-    under = q.add(0.4, q.times(q.smooth(up, -0.8, 0.1), 0.6))
+    under = q.add(0.6, q.times(q.smooth(up, -0.8, 0.1), 0.4))
     col = q.mix(1.0, col, q.mix(under, "9A4A18", "FFFFFF"), "MULTIPLY")
     col = q.mix(q.inv(q.math("POWER", wide, 1.5)), col, q.mix(1.0, col, "8A4416", "MULTIPLY"))
     col = q.mix(q.times(q.smooth(near, 0.72, 0.36), 0.88), col, "1E0B03")
@@ -336,6 +341,7 @@ def hand_gold(mat, row, chest, o):
     col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), line, 0.55), col, light)
     col = q.mix(q.times(q.smooth(raw, 0.02, 0.055), line, o.get("edge", 0.95)), col, rim)
     q.done(hot(q, col, chest, o.get("hot", 1.0)), q.times(q.add(dent, q.times(cut, 0.8)), -0.5), rough=0.6, spec=0.14)
+    return q, col
 
 
 def hand_fire(mat):
@@ -376,7 +382,7 @@ def hand_web(mat, veins):
     shard = q.cells(1.05, src=q.vec("MULTIPLY", flat, (1.0, 0, 0.6)))
     far = q.add(q.near(veins, flat), q.mid(q.noise(2.6, src=flat, detail=2.0), 5.0))  # жила то толще, то тоньше
     shade = q.ao(0.5)
-    t = q.add(q.times(q.add(row, -520.0), 1 / 205), q.mid(shard, 0.2), q.mid(q.noise((2.6, 2.6, 0.9), src=q.at, detail=2.0, warp=0.4), 0.4), q.times(q.smooth(far, 26, 2), 0.1), q.mid(q.facing(0.62, -0.55, 0.56), 0.55), q.times(q.inv(shade), -0.35), -0.06)
+    t = q.add(q.times(q.add(row, -520.0), 1 / 205), q.mid(shard, 0.2), q.mid(q.noise((2.6, 2.6, 0.9), src=q.at, detail=2.0, warp=0.4), 0.4), q.times(q.smooth(far, 26, 2), 0.1), q.mid(q.math("ABSOLUTE", q.facing(0.3, -0.8, 0.5)), 0.55), q.times(q.inv(shade), -0.35), -0.06)
     col = q.ramp(t, (0.0, "7E070C"), (0.25, "B01312"), (0.48, "D62E12"), (0.66, "EC6414"), (0.82, "F6981F"), (1.0, "FFC838"), way="LINEAR")
     col = q.mix(q.times(q.smooth(q.edge(0.05)[0], 0.02, 0.1), 0.2), col, "FFB050")
     halo, core = q.times(q.smooth(far, 8, 0.3), 0.45), q.smooth(far, 0.75, -0.2)
@@ -390,8 +396,8 @@ def hand_web(mat, veins):
 
 # поправки: run — перепад от корня к концу, fall — верх–низ, chip — сколы, scratch — больше царапин, line и edge — кромка, dirt — потемнение, hot — отсвет огня
 HAND = {"scaleL": {"rim": "FFC4A0", "split": True}, "scaleD": {"rim": "F07A60", "edge": 0.75}, "body": {"rim": "B04030", "edge": 0.5, "hot": 0.3}, "bone": {"rim": "F29A86", "run": 0.1},
-        "horn": {"run": 0.75, "chip": 0.35, "cut": 0.0, "grain": 0.05}, "tooth": {"run": 0.7, "scratch": -0.1, "hot": 0.7, "cut": 0.0}, "rim": {"chip": 0.4, "cut": 0.55, "scratch": 0.02, "run": 0.0, "line": 0.04}, "plate": {"chip": 0.8, "cut": 0.6, "scratch": 0.05, "run": 0.2, "line": 0.045},
-        "plateD": {"chip": 0.6, "cut": 0.55, "scratch": 0.03, "run": 0.2}, "bolt": {"scratch": -0.1, "run": 0.0, "fall": 0.5}}
+        "horn": {"run": 0.75, "chip": 0.35, "cut": 0.35, "scratch": -0.06, "dirt": 0.15, "spot": 0.2}, "tooth": {"run": 0.7, "scratch": -0.1, "hot": 0.7, "cut": 0.0}, "rim": {"chip": 0.4, "cut": 0.55, "scratch": 0.02, "run": 0.0, "line": 0.04}, "plate": {"chip": 0.8, "cut": 0.6, "scratch": 0.05, "run": 0.2, "line": 0.045},
+        "plateD": {"chip": 0.6, "cut": 0.55, "scratch": 0.03, "run": 0.2}, "bolt": {"scratch": -0.1, "run": 0.0, "fall": 0.5}, "flare": {"run": 1.0, "cut": 0.0, "dirt": 0.0, "hot": 0.0, "spot": 0.2}}
 
 
 def after(obj, a):
@@ -405,7 +411,9 @@ def after(obj, a):
         if key in RED:
             hand_red(mat, RED[key], crack, o)
         elif key in GOLD:
-            hand_gold(mat, GOLD[key], crack, o)
+            q, col = hand_gold(mat, GOLD[key], crack, o)
+            if key in GLOW:  # огненный кристалл: у корня горит изнутри, к острию — просто золото
+                q.put(q.bsdf.inputs["Emission Color"], q.mix(q.times(q.smooth(q.tip, 0.62, 0.08), 0.75), "000000", q.mix(1.0, col, "FF8A2C", "MULTIPLY")))
         elif key == "fire":
             hand_fire(mat)
         elif key == "ember":
