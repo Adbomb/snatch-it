@@ -25,7 +25,7 @@ from z4_stump_boss import cycles  # noqa: E402  (до setup: чужой моду
 from brute2_forms import RIG  # noqa: E402,F401
 from brute2_paint import EMIT, GLOW, KP, after, colors  # noqa: E402,F401
 
-NAME, SIZE, POSES = "Boss2Brute2", 1.5, "brute2_poses"
+NAME, SIZE, POSES = "Boss2Brute2", 1.6, "brute2_poses"
 ONLY = os.environ.get("BRUTE_ONLY", "main,pack,junk,arml,armr,legs").split(",")
 MODULES = [importlib.import_module("brute2" + ("" if n == "main" else "_" + n)) for n in ONLY]
 MODEL = []
