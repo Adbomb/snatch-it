@@ -46,7 +46,7 @@ PLAN = [
 ]
 WALK, SLEEP = 4.3, 4.2  # сколько показывать шаг и сон, с
 # ракурс: угол от лица (плюс — к левому боку), даль, угол зрения, на что смотрит по высоте
-VIEWS = {"l": (30, 31, 32, 6.4), "n": (32, 35, 34, 9.4), "z": (12, 33, 34, 9.4), "v": (28, 41, 35, 11.0), "q": (32, 40, 34, HEAD_Y), "r": (-34, 34, 34, 9.4), "f": (10, 40, 35, HEAD_Y), "s": (88, 41, 35, HEAD_Y), "sr": (-88, 41, 35, HEAD_Y), "w": (38, 40, 34, HEAD_Y)}
+VIEWS = {"l": (30, 31, 32, 6.4), "n": (32, 35, 34, 9.4), "z": (12, 33, 34, 9.4), "v": (28, 41, 35, 11.0), "q": (32, 40, 34, HEAD_Y), "r": (-34, 34, 34, 9.4), "f": (10, 40, 35, HEAD_Y), "s": (88, 43, 35, 11.4), "sr": (-88, 41, 35, HEAD_Y), "w": (38, 40, 34, HEAD_Y)}
 EYE = 5.0  # высота глаз игрока
 
 
@@ -104,9 +104,10 @@ def scene(src, dst):
         elif clip:
             for j in joints[clip][::2]:
                 push(j, clip, view)
+        end = len(frames)
         state["idle"] = 0.0 if clip else state["idle"]
         idle(after, view)
-        marks.append({"key": key, "clip": clip, "from": a, "start": at, "to": len(frames), "title": title})
+        marks.append({"key": key, "clip": clip, "from": a, "start": at, "end": end, "to": len(frames), "title": title})
     with open(dst, "w", encoding="utf-8") as f:
         json.dump({"fps": RATE, "frames": frames, "marks": marks}, f, ensure_ascii=False)
     print("BRUTE_FILM", dst, "кадров", len(frames), "секунд", round(len(frames) / RATE, 2))
@@ -155,7 +156,7 @@ def sheet(src, folder, dst, *keys):
     rows, wide, high, cols = [], 506, 380, 5
     for key in keys:
         m = next(q for q in data["marks"] if q["key"] == key)
-        n = len([1 for _ in range(m["start"], m["to"], 3)])
+        n = len([1 for _ in range(m["start"], m["end"], 3)])
         for q in range(n):
             i = m["start"] + q * 3
             with Image.open(os.path.join(folder, f"{i:05d}.jpg")) as im:
