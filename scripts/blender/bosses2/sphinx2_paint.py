@@ -32,7 +32,7 @@ GOLD = {"gold": ("C98526", "6A340A", "F6C75E", "FFEBA8"), "goldL": ("DB9C34", "7
         "claw": ("E8A638", "8A4C12", "FFE48E", "FFF6CC"), "feather": ("B8701E", "562607", "E8A844", "FFDC90"), "featherB": ("D79E40", "844E14", "F6D27E", "FFEEB8"), "bone": ("B4762A", "62360E", "E0A648", "FAD48A"), "boneL": ("E2B054", "A06A24", "FADA8C", "FFF2C4"), "groove": ("5E3414", "2C1406", "8A5624", "B88040")}
 BLUE = {"blue": ("1D499A", "0A1842", "4A80D4", "98C4FF"), "blueD": ("193F86", "081638", "3C70C2", "7CB0F2"), "blueF": ("1E489A", "0A1A44", "4A80D4", "90C0FF"),
         "blueP": ("22458C", "0C1A40", "4678C4", "8CBCF4"), "blueS": ("3A6FC4", "173A78", "74A8F0", "B4D8FF")}
-DEEP = {"void": "1C0D06", "socket": "0B1A34"}
+DEEP = {"void": "1C0D06", "nostril": "42220F", "warm": "6A3E20", "socket": "0B1A34"}
 GEM = {"eye": ("FFFFFF", "86E2FF", "2C9FE8", "0A3A80"), "gem": ("E4FFFF", "62DCFF", "1C86D8", "0C3E88"), "spark": ("CFF6FF", "7ADAF6", "3AA2DA", "1E6CB0")}
 AMBER = {"amber": ("FFE894", "FFBE3E", "E2831A", "A34E0E"), "ember": ("FFE27C", "FFC03A", "F8961C", "D0620E")}
 GLOW = [*GEM, *AMBER]
@@ -41,12 +41,12 @@ SMOOTH = {"step": 0.6, "size": 0.42, "rad": 0.1, "width": 0.036, "dark": 0.2, "b
 
 # поправки: seam — швы камня (клеток на стад, ширина линии, сила), crack — светлые трещины лазурита (клеток, сила), wear — стёртая кромка,
 # line — её ширина, shine — блик верха, fall — перепад верх → низ внутри детали, lift — свет на гранях вверх, vary — пятна, luck — разнобой
-# соседних деталей, mott — мелкая рябь, side, under — темнее грани вбок и вниз, sink — радиус глубокой тени, grime — тень у стыков, chip — сколы
+# соседних деталей, deep — темнота в самых узких щелях, mott — мелкая рябь, side, under — темнее грани вбок и вниз, sink — радиус глубокой тени, grime — тень у стыков, chip — сколы
 HAND = {"stone": {"seam": (0.44, 0.015, 0.5), "wear": 0.8, "fall": 0.3, "lift": 0.26, "vary": 0.22, "mott": 0.12, "chip": 0.5, "luck": 0.1, "under": 0.66, "grime": 0.3},
         "stoneF": {"wear": 0.8, "fall": 0.4, "lift": 0.3, "vary": 0.25, "mott": 0.1, "chip": 0.3, "luck": 0.08, "under": 0.4, "side": 0.62, "grime": 0.5, "line": 0.03},
         "stoneH": {"wear": 0.8, "fall": 0.25, "lift": 0.2, "vary": 0.2, "mott": 0.08, "luck": 0.04, "side": 0.8, "grime": 0.35, "line": 0.03},
         "stoneL": {"wear": 0.85, "fall": 0.45, "lift": 0.32, "vary": 0.25, "mott": 0.1, "chip": 0.3, "luck": 0.05, "under": 0.42, "side": 0.62, "grime": 0.5, "line": 0.03},
-        "stoneD": {"wear": 0.3, "vary": 0.6}, "seam": {"wear": 0, "vary": 0.2, "grime": 0.0}, "neck": {"seam": (1.1, 0.02, 0.7), "wear": 0.4, "vary": 0.6, "sink": 1.3}, "noseS": {"wear": 0.5, "shine": 0.35, "fall": 0.5, "luck": 0},
+        "stoneD": {"wear": 0.3, "vary": 0.6}, "seam": {"wear": 0, "vary": 0.2, "grime": 0.0, "deep": 0.3}, "neck": {"seam": (1.1, 0.02, 0.7), "wear": 0.4, "vary": 0.6, "sink": 1.3}, "noseS": {"wear": 0.5, "shine": 0.35, "fall": 0.5, "luck": 0},
         "gold": {"wear": 0.9, "vary": 0.45, "mott": 0.2, "shine": 0.55, "fall": 0.42, "lift": 0.26, "chip": 0.35, "grime": 0.8, "luck": 0.12, "side": 0.72},
         "goldL": {"wear": 1.0, "vary": 0.4, "mott": 0.18, "shine": 0.55, "fall": 0.45, "lift": 0.24, "chip": 0.3, "grime": 0.8, "luck": 0.06, "side": 0.72},
         "claw": {"wear": 0.8, "vary": 0.2, "shine": 0.6, "fall": 0.5, "luck": 0.04, "grime": 0.3},
@@ -336,7 +336,7 @@ def paint(mat, row, o, kind):
     col = q.mix(q.times(q.less(1.0, q.math("POWER", wide, 1.6)), 0.5 + 0.5 * o.get("grime", 0.5)), col, q.mix(1.0, col, warm, "MULTIPLY"))
     if o.get("sink"):
         col = q.mix(q.smooth(q.ao(o["sink"]), 0.62, 0.12), col, q.mix(1.0, col, "4A2418", "MULTIPLY"))
-    col = q.mix(q.times(q.smooth(near, 0.7, 0.36), 0.85), col, {"stone": "2A140A", "gold": "2C1204", "blue": "060A1E"}[kind])
+    col = q.mix(q.times(q.smooth(near, 0.7, 0.36), o.get("deep", 0.85)), col, {"stone": "3C1E0E", "gold": "2C1204", "blue": "060A1E"}[kind])
     worn = q.add(0.45, q.times(q.smooth(q.noise(4.5, move=21, detail=2.0), 0.4, 0.55), 0.55))
     lit = q.times(free, sun, worn)
     col = q.mix(q.times(q.smooth(broad, 0.008, 0.12), lit, 0.5 * o.get("wear", 0.6)), col, light)

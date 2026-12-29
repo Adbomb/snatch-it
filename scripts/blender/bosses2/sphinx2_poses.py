@@ -6,7 +6,8 @@
 
 Запуск: tools/blend.sh sphinx2_poses.py <папка> <кадры через «;»>
 Кадр: <поза>[:<вид>]; поза — имя из POSES; вид — front, 34, side, back, right, low или <часть>@<угол>@<ширина окна>[@<подъём>] — сгиб крупно;
-touch — вместо кадра счёт: какие части входят друг в друга в этой позе, чего нет в покое. FAST=1 — черновые кадры без красок, за секунды.
+touch — вместо кадра счёт: какие части входят друг в друга в этой позе, чего нет в покое. FAST=1 — черновые кадры без красок, за секунды;
+CACHE=<файл .blend> — брать готовую сборку, если модель не менялась.
 Устройство — по образцу brute2_poses.py (копия, а не import: чужой файл правит другой чат, и он ставит свой масштаб).
 Зависит от: sphinx2_flex.py, d107_boss_kit.py.
 """
@@ -215,19 +216,20 @@ def tail_strike():
 
 
 def roar():
-    """Рык: лапы упёрлись, грудь вперёд и вверх, пасть открыта до упора, крылья во всю ширь."""
-    return pose(rot(-6, 0, 0), (0, -6, 14), {"L": (12, -26, 0, rot(0, 0, 8)), "R": (12, -14, 0, rot(0, 0, -8))}, {"L": (12, 24, 0, rot(8), rot(0, 0, 10)), "R": (12, 14, 0, rot(4), rot(0, 0, -10))},
-                Pelvis=rot(6), Neck=rot(8), Head=rot(-20), Jaw=rot(42), BrowL=rot(0, -11), BrowR=rot(0, 11), Pendant=rot(0), Tail1=rot(22), Tail2=rot(24, 0, 6), Tail3=rot(24), Tassel=rot(14),
-                **both("Wing", 6, -12, -34), **both("WingTip", 0, -3, 0), **both("Ear", 0, 0, 18), **both("Nemes", 8))
+    """Рык: лапы упёрлись, голова подана вперёд, пасть открыта до упора, брови сдвинуты вниз, крылья во всю ширь."""
+    return pose(rot(3, 0, 0), (0, -24, 21), {"L": (14, -34, 0, rot(0, 0, 9)), "R": (14, -20, 0, rot(0, 0, -9))}, {"L": (14, 26, 0, rot(8), rot(0, 0, 10)), "R": (14, 14, 0, rot(4), rot(0, 0, -10))},
+                Pelvis=rot(4), Neck=rot(24), Head=rot(-39), Jaw=rot(54), BrowL=rot(8, -14), BrowR=rot(8, 14), Pendant=rot(0), Tail1=rot(24), Tail2=rot(26, 0, 6), Tail3=rot(26), Tassel=rot(14),
+                **both("Wing", -4, -6, -42), **both("WingTip", 8, -26, -6), **both("Ear", 0, 0, 20), **both("Nemes", 4))
 
 
 def sleep():
-    """Сон лёжа — поза сфинкса: брюхо на земле, передние лапы вытянуты, голова склонилась к лапам, веки закрыты, крылья сложены, хвост вокруг."""
+    """Сон лёжа — поза сфинкса: брюхо на земле, передние лапы вытянуты, голова склонилась к лапам, веки закрыты, крылья сложены
+    вдоль спины и бёдер (верх ниже платка, решение владельца 2026-12-29), хвост вокруг."""
     return pose(rot(5, 0, 0), (0, 0, 137), {"L": (2, -164, 0, rot(0, 0, 3), (0.25, 0.2, -1)), "R": (4, -146, 0, rot(0, 0, -3), (-0.25, 0.2, -1))},
                 {"L": (16, -54, 0, rot(-50), rot(0, 0, 8), (0, -1, 0.35)), "R": (16, -44, 0, rot(-50), rot(0, 0, -8), (0, -1, 0.35))}, (0, 0),
                 ((0.35, 1, -0.75), (0.8, 0.8, -0.3), (1, -0.1, 0), (0.75, -1, 0.05)),
                 Pelvis=rot(-4), Neck=rot(44, 0, 3), Head=rot(-16, 6, 6), BrowL=rot(0, 8), BrowR=rot(0, -8), Pendant=rot(-6),
-                **both("Wing", -4, 6, 22), **both("Ear", 0, 0, -10), **both("Nemes", -34))
+                **both("Wing", -61, 0, 4), **both("WingTip", 71, -18, 14), **both("Ear", 0, 0, -10), **both("Nemes", -34))
 
 
 def bend(k=1):
@@ -272,6 +274,11 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     col = bpy.data.collections.new("poses")
     bpy.context.scene.collection.children.link(col)
+    if os.environ.get("CACHE"):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+        import sphinx2_cache
+
+        sphinx2_cache.use(sys.modules[__name__], os.path.abspath(os.environ["CACHE"]))
     boss = Sphinx(col)
     prev = S.Preview(col)
     prev.scene.view_settings.exposure = -0.58
