@@ -29,6 +29,7 @@ local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
+local Boss5Yeti2Rig = require(ReplicatedStorage.Shared.Config.Boss5Yeti2Rig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -4800,7 +4801,7 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у нового Сфинкса — загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Сфинкса и Йети — загружены настоящие меши (импорт FBX)",
 	function()
 		for id, rig in
 			{
@@ -4809,8 +4810,16 @@ test(
 				[2] = Boss2TraderRig,
 				[102] = Boss2Brute2Rig,
 				[104] = Boss4Sphinx2Rig,
+				[105] = Boss5Yeti2Rig,
 			} :: { [number]: any }
 		do
+			if not BossModels[id] then
+				check(
+					id > 100 and not BossLooks.IsNew(id - 100),
+					("вид %d включён, а модель не загружена"):format(id)
+				)
+				continue
+			end
 			local parts = 0
 			for _, name in rig.Order do
 				if BossModels[id].meshes[name] then
@@ -9921,6 +9930,23 @@ local function newBossOnRoof(A: any, zone: number, name: string)
 				(joint:GetAttribute("Still") == true) == (table.find(rig.Still, own) ~= nil),
 				"сустав " .. own .. ": запрет качания не тот"
 			)
+			check(
+				joint:GetAttribute("Gesture") == (rig.Gesture and rig.Gesture[own]),
+				"сустав " .. own .. ": доля жеста показа не та"
+			)
+			if rig.Breath and rig.Breath.Part == own then
+				local mouth = part:FindFirstChild("Breath")
+				local pivot = part.CFrame * joint.C1
+				local at = pivot * CFrame.new(rig.Breath.At * (it:GetAttribute("RoofScale") :: number))
+				check(
+					mouth ~= nil and (mouth.WorldPosition - at.Position).Magnitude < 0.05,
+					"точка пара — не в пасти"
+				)
+				check(
+					mouth.WorldCFrame.LookVector:Dot(pivot:VectorToWorldSpace(rig.Breath.Dir.Unit)) > 0.999,
+					"пар идёт не туда"
+				)
+			end
 		end
 		-- рост — по макушке: либо ровно рост крыши, либо упёрся в ширину или глубину места
 		local B, k = Layout.Boss, it:GetAttribute("RoofScale") :: number
@@ -9968,6 +9994,13 @@ test(
 	"D142 п. 17: новый Сфинкс на крыше — своя модель, рост по макушке, место — по телу без крыльев, подошвы на плите; просыпается сам, гроза пса его не трогает",
 	function(A)
 		newBossOnRoof(A, 4, "Сфинкс")
+	end
+)
+
+test(
+	"D142 п. 18: новый Йети на крыше — своя модель, рога в самом высоком движении — по пределу роста, подошвы на плите; точка пара в пасти, доля жеста показа у головы; просыпается сам, гроза пса его не трогает",
+	function(A)
+		newBossOnRoof(A, 5, "Йети")
 	end
 )
 
