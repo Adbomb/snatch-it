@@ -25,14 +25,14 @@ from yeti2_forms import CY, GROUND, KP, META, S, V  # noqa: E402
 PX = float(os.environ.get("YETI_PX", 110))
 GREY = bool(os.environ.get("YETI_GREY"))
 #        ступени от глубокой тени к самому светлому
-RAMP = {"fur": ("1F3650", "4F7592", "8CACC2", "BACDD9", "D8E3EA", "EDF2F5"), "skin": ("182231", "3F4E63", "6B7D91", "94A4B3", "B9C6D0", "DFE7EB"),
+RAMP = {"fur": ("274A68", "5F8DAE", "9FC1D6", "CADDE8", "E3EDF4", "F6FAFC"), "skin": ("182231", "3F4E63", "6B7D91", "94A4B3", "B9C6D0", "DFE7EB"),
         "stone": ("121C29", "2C3D50", "4B6074", "6E8395", "98A9B7", "CAD6DE"), "ice": ("0E4468", "1F719E", "4BA3C8", "82C5DC", "B4E0EC", "E6F8FB"),
         "tongue": ("0C2748", "174372", "225986", "3F9CC2", "7DD8E8", "D2F6FB"), "tooth": ("3C6480", "7FA6B8", "B3C8D0", "D5DFE1", "ECEFEC", "FBFBF6"), "glow": ("071320", "0B3658", "1287BE", "37CDF0", "96F2FC", "F0FFFF")}
 KIND = {"fur": "fur", "furD": "fur", "brow": "fur", "skin": "skin", "ear": "skin", "gum": "skin", "socket": "glow", "eye": "glow", "maw": "glow", "heart": "glow", "core": "glow", "tooth": "tooth", "tongue": "tongue",
         "ice": "ice", "stone": "stone", "grey": "stone"}
 GLOW = ["eye", "maw", "heart", "core", "ice", "tongue"]  # карта свечения
 EMIT = {"eye": 1.35, "maw": 1.3, "tongue": 0.55, "heart": 1.35, "core": 1.25, "ice": 0.28}  # кадр снят с экспозицией −1,2
-SHADE = {"fur": (0.55, 0.67, 0.78), "skin": (0.3, 0.32, 0.45), "stone": (0.24, 0.32, 0.42), "ice": (0.3, 0.55, 0.72), "tooth": (0.35, 0.5, 0.62), "tongue": (0.3, 0.34, 0.55), "glow": (1, 1, 1)}
+SHADE = {"fur": (0.6, 0.73, 0.85), "skin": (0.3, 0.32, 0.45), "stone": (0.24, 0.32, 0.42), "ice": (0.3, 0.55, 0.72), "tooth": (0.35, 0.5, 0.62), "tongue": (0.3, 0.34, 0.55), "glow": (1, 1, 1)}
 REACH = {"fur": 0.42, "skin": 0.25, "stone": 0.3, "ice": 0.3, "tooth": 0.12, "tongue": 0.12, "glow": 0.05}
 
 
@@ -181,8 +181,8 @@ def combed(q):
         g = np.linalg.lstsq(co - co[0], val - val[0], rcond=1e-4)[0]
         x[m], y[m], k[m] = ((q.p[m] - co[0]) @ g + val[0]).T
     top = q.f < q.m["top"]
-    base = 0.715 + 0.05 * (q.m["tone"] - 0.5) + 0.1 * q.n[:, 2] - 0.17 * (1 - step(k, 0.0, 0.55)) + 0.09 * step(k, 0.55, 1.0) + 0.05 * noise(q.p, 1.0, 7)
-    base = base - q.m.get("dim", 0) - 0.13 * step(q.r, 610, 750)  # верх белее, книзу синее, как на листе
+    base = 0.73 + 0.05 * (q.m["tone"] - 0.5) + 0.1 * q.n[:, 2] - 0.17 * (1 - step(k, 0.0, 0.55)) + 0.09 * step(k, 0.55, 1.0) + 0.05 * noise(q.p, 1.0, 7)
+    base = base - 0.6 * q.m.get("dim", 0) - 0.03 * step(q.r, 610, 750)  # мех почти белый сверху донизу (владелец 2026-12-30)
     base = np.where(top, base, 0.49 + 0.08 * q.n[:, 2] + 0.05 * noise(q.p, 2.2, 9) + 0.1 * step(k, 1.3, 1.0))
     v = locks(x + 0.03 * noise(q.p, 1.6, 4), y, base, np.where(top, 0.5 + 0.45 * step(k, 0.3, 0.9) + q.m.get("bold", 0) * step(k, 0.9, 0.3), 0.35))  # масса спокойная, пряди чёткие к кончикам
     return ramp("fur", v + 0.09 * step(q.rim(0.04), 0.0, 0.7) * step(k, 0.7, 0.9) * top)
@@ -232,7 +232,7 @@ def pelt(q):
     x, y = q.p @ np.cross(d, n), q.p @ d
     face = q.n @ n
     k = np.clip((st(q.m["mid"])[2] - q.p[:, 2]) / 0.5, -1, 1)
-    base = 0.79 + q.m["pelt"] + 0.04 * (q.m["tone"] - 0.5) + 0.12 * q.n[:, 2] - 0.07 * k + 0.05 * noise(q.p, 1.0, 7) - 0.1 * step(q.r, 820, 920)
+    base = 0.79 + 0.6 * q.m["pelt"] + 0.04 * (q.m["tone"] - 0.5) + 0.12 * q.n[:, 2] - 0.05 * k + 0.05 * noise(q.p, 1.0, 7)
     v = locks(x + 0.03 * noise(q.p, 1.6, 4), y, base, np.full(len(x), 0.55))
     v = np.where(face > 0.72, v + 0.1 * step(q.rim(0.045), 0.0, 0.7), 0.42 + 0.1 * q.n[:, 2] + 0.05 * noise(q.p, 2.2, 9))
     return ramp("fur", v)
@@ -240,8 +240,11 @@ def pelt(q):
 
 def undercoat(q):
     """Мех под клоками: глубокий, синий, штрихи вниз."""
-    v = 0.38 + 0.07 * noise(q.p, (4.0, 4.0, 0.9), 12) + 0.06 * noise(q.p, 1.0, 5) + 0.05 * q.n[:, 2] - q.m.get("dim", 0)
-    return ramp("fur", v + q.m.get("cap", 0) * step(-q.n[:, 2], 0.3, 0.8))  # срез руки снизу виден в замахе: он светлый
+    v = 0.47 + 0.05 * noise(q.p, 1.0, 5) + 0.07 * q.n[:, 2] - q.m.get("dim", 0) + 0.6 * q.m.get("cap", 0) * step(-q.n[:, 2], 0.3, 0.8)  # срез руки снизу виден в замахе: он светлый
+    flat = np.stack([q.n[:, 1], -q.n[:, 0]], -1)
+    x = (q.p[:, :2] * flat).sum(1) / np.maximum(np.hypot(*flat.T), 0.2)
+    y = np.where(np.abs(q.n[:, 2]) > 0.7, q.p[:, 1], -q.p[:, 2])
+    return ramp("fur", locks(x + 0.03 * noise(q.p, 1.6, 4), y, v, np.full(len(x), 0.9)))
 
 
 def brow(q):
@@ -264,8 +267,6 @@ def skin(q):
     ax, part = np.abs(q.x), q.m.get("part")
     v = 0.56 + 0.22 * q.n[:, 2] + 0.06 * noise(q.p, 2.6, 2) + 0.03 * noise(q.p, 6, 4)
     front = q.n[:, 1] < 0.35
-    if part == "pit":  # кожа в перехвате руки: тёмная, под мехом почти чёрная
-        return ramp("skin", 0.27 + 0.1 * step(q.r, 655, 690) + 0.08 * q.n[:, 2] + 0.05 * noise(q.p, (3, 3, 1.2), 2))
     if part in ("lip", "nose", "bridge", "cheek"):
         v = v + 0.08 * step(-q.n[:, 1], 0.2, 0.9)
         for p0, p1, p2, w in FOLDS:
@@ -337,7 +338,8 @@ def cracks():
     if not _CR:
         import yeti2_arms as A
         import yeti2_body as B
-        for line in B.crack_lines() + A.crack_lines():
+        import yeti2_fur as M
+        for line in B.crack_lines() + A.crack_lines() + M.crack_lines():
             _CR.extend((st(p), st(r), w * KP, u * KP) for (p, w), (r, u) in zip(line, line[1:]))
     return _CR
 
@@ -363,13 +365,26 @@ def core(q):
     col = ramp("glow", np.maximum(v, 0.07 + 0.04 * noise(q.p, 2, 3)))
     if q.m.get("part") == "arm":  # наруч: щели между плитами не чёрные, а тёмно-серые
         col = mix(col, S.rgb("34475A"), step(v, 0.3, 0.06))
+    else:  # спина и поясница: вдали от трещин под мехом камень, а не синяя дыра
+        col = mix(col, S.rgb("2C3B4B"), step(q.c, 1530, 1580) * step(v, 0.3, 0.1))
     return col
+
+
+def rubble(q):
+    """Перехват руки: тёмный битый камень — швы рисунком, край камня светлый, по одному шву горит трещина."""
+    crack, cell = shards(q.p, (1.9, 1.9, 1.5), 17, 0.05)
+    v = 0.42 + 0.22 * (cell - 0.5) + 0.12 * q.n[:, 2] + 0.06 * noise(q.p, 2.2, 2) + 0.03 * noise(q.p, (6, 6, 2.5), 4) + 0.1 * step(crack, 0.02, 0.2)
+    col = mix(ramp("stone", v), S.rgb("15202C"), step(crack, 0.35, 0.6))
+    d, rel = fire(q.p)
+    glow = np.where(rel < 1, 0.86 - 0.2 * np.clip(rel, 0, 1) ** 1.5, 0.62 * np.exp(-np.maximum(d, 0) / 0.05))
+    return mix(col, ramp("glow", glow), step(glow, 0.08, 0.45))
 
 
 # ── лёд, камень, зуб ──────────────────────────────────────────────────────────────────────────────────────────────────
 def shards(p, f, seed, w):
     """Прямые изломы: границы клеток Вороного (0 … 1) и случайное число клетки."""
-    g = p * f + seed * 7.3
+    g = p * np.asarray(f) + seed * 7.3
+    f = np.mean(f)
     base = np.floor(g).astype(int)
     f1, f2, own = np.full(len(p), 9.0), np.full(len(p), 9.0), np.zeros(len(p))
     for i in range(27):
@@ -407,6 +422,8 @@ def ice(q):
 
 
 def stone(q):
+    if q.m.get("part") == "pit":
+        return rubble(q)
     mid = q.m.get("mid")
     v = 0.55 - q.m.get("dark", 0) + 0.13 * (q.m["tone"] - 0.5) + 0.2 * q.n[:, 2] + 0.09 * noise(q.p, 1.2, 2) + 0.05 * noise(q.p, (6, 6, 2.5), 4)
     if mid is not None:
@@ -422,6 +439,8 @@ def stone(q):
         t = np.clip((q.p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1) + 0.12 * noise(q.p, 1.6, 31)
         col = mix(col, ramp("ice", 0.52 + 0.34 * t + 0.16 * q.n[:, 2] + 0.06 * noise(q.p, (5, 5, 1.5), 8) + 0.14 * q.rim(0.045)), step(t, 0.28, 0.72))
     if q.m.get("pale"):  # наколенник: светлый, почти как мех
+        if q.m.get("knee"):  # передняя и верхняя грани светлые, нижние — в тени, как на листе; без сетки сколов
+            v = np.choose(np.minimum(q.f, 6).astype(int), (0.86, 0.92, 0.74, 0.62, 0.5, 0.6, 0.5)) + 0.04 * noise(q.p, 1.5, 3) + 0.03 * noise(q.p, (7, 7, 2.5), 4) + 0.12 * step(q.rim(0.05, 0.4), 0.1, 0.7)
         col = mix(col, ramp("fur", v + 0.04), q.m["pale"])
     if mid is None or not (q.m.get("sides") or q.m.get("out")):
         return col
@@ -455,9 +474,12 @@ def grey(q):
     return ramp("stone", 0.6 + 0.1 * q.n[:, 2])
 
 
-def cool(q, col):
-    """Ниже пояса, как на листе, всё синее: тень от туловища и снег снизу."""
-    k = 0.6 * step(q.r, 800, 900) * (np.abs(q.x) < 150)
+def cool(q, col, kind):
+    """Ниже пояса камень и лёд синее: тень от туловища и снег снизу. Мех остаётся белым (владелец 2026-12-30)."""
+    k = 0.6 * step(q.r, 800, 900) * (np.abs(q.x) < 150) * (KIND[kind] != "fur") * (0 if q.m.get("pale") else 1)
+    if KIND[kind] == "fur":  # ноги освещены слабее груди: мех здесь белее, чтобы на кадре ноги были не темнее
+        up = (0.16 * step(q.r, 800, 880) * (np.abs(q.x) < 150))[:, None]
+        return 1 - (1 - col) * (1 - 2.2 * up) + up * np.array((-0.05, 0.0, 0.05), np.float32)
     return col * (1 + k[:, None] * np.array((-0.1, 0.03, 0.12), np.float32))
 
 
@@ -572,7 +594,7 @@ def after(obj, a):
             E.append(edge)
             IDX.append((spot[fi][1] + Y.ravel()[keep]) * side + spot[fi][0] + X.ravel()[keep])
         q = Spot(np.concatenate(P), np.concatenate(N), np.concatenate(FC), np.concatenate(E), META.get(i, {"tone": 0.5}), shape, 100 + i)
-        image[np.concatenate(IDX), :3] = np.clip(cool(q, HOW[shape[2]](q)), 0, 1)
+        image[np.concatenate(IDX), :3] = np.clip(cool(q, HOW[shape[2]](q), shape[2]), 0, 1)
     img = bpy.data.images.new("yeti_color", side, side, alpha=False)
     img.pixels.foreach_set(image.ravel())
     img.update()

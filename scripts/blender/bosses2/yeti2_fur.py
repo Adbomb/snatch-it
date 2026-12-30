@@ -360,7 +360,7 @@ MANTLE = Shell([((0, 1424, 534), (28, 1426, 538), (56, 1431, 549), (76, 1437, 56
                 ((0, 1689, 645), (44, 1688, 647), (80, 1679, 659), (103, 1660, 678), (113, 1632, 701), (113, 1602, 720), (111, 1574, 734)),
                 ((0, 1690, 702), (41, 1689, 703), (75, 1680, 708), (96, 1660, 718), (106, 1632, 730), (106, 1604, 742), (103, 1578, 750)),
                 ((0, 1684, 758), (33, 1683, 756), (62, 1674, 752), (84, 1655, 749), (92, 1628, 751), (92, 1602, 756), (90, 1582, 760)),
-                ((0, 1672, 812), (26, 1671, 809), (50, 1664, 803), (70, 1648, 798), (78, 1626, 797), (78, 1602, 799), (76, 1584, 802))], lambda v: (0, 1470 + v * 17, 610 + v * 14))
+                ((0, 1692, 812), (26, 1691, 809), (50, 1680, 803), (70, 1655, 798), (78, 1626, 797), (78, 1602, 799), (76, 1584, 802))], lambda v: (0, 1470 + v * 17, 610 + v * 14))
 #        ступени: (u ≥ 0, v кончика, вес ширины, высота, раздвоение); u = 0 — хребет, остальное — на обе стороны
 BACK = (((0, 1.6, 1.0, 7, 0), (0.75, 1.3, 0.8, 5, 0), (1.95, 1.75, 1.3, 7, 1), (3.35, 1.8, 1.3, 8, 0), (4.7, 1.55, 1.4, 8, 0)),
         ((0, 2.75, 1.0, 10, 0), (0.6, 2.38, 0.6, 6, 0), (1.5, 2.87, 1.4, 8, 0), (2.75, 2.97, 1.3, 8, 0), (3.4, 2.65, 0.6, 6, 0), (4.7, 2.9, 1.7, 8, 1)),
@@ -381,7 +381,7 @@ def mantle(a):
     SKIN.clear()
     # подшёрсток: закрывает светящееся ядро камня за плечом и низ спины
     back = [(c, r, side_trunk(c, r)[0]) for r in (555, 575, 605, 650, 700, 745) for c in (1514, 1550, 1590, 1625, 1650) if r > 560 + (c - 1550) * 0.4 or c < 1560]
-    block(a, "furD", [(p.x + 1, c, r) for c, r, p in back] + [(20, 1662, r) for r in (610, 650, 745)] + [(60, 1660, 700), (30, 1664, 790), (30, 1600, 790)], both=True)
+    block(a, "stone", [(p.x + 1, c, r) for c, r, p in back] + [(20, 1662, r) for r in (610, 650, 745)] + [(60, 1660, 700), (30, 1664, 790), (30, 1600, 790)], both=True, part="pit")
     over = None
     for i, row in enumerate(BACK):
         teeth, last = [], max(q[0] for q in row)
@@ -390,7 +390,7 @@ def mantle(a):
                 d = RND.uniform(-0.16, 0.16) if u == 0 else RND.uniform(-0.06, 0.06)
                 teeth.append(Tooth(s * u + d, v + (0 if u == 0 else RND.uniform(-0.12, 0.12)), w, h, fork * s, s * u * 1.8 + RND.uniform(-3, 3) if u else 0))
         end = (6 if i < 6 else 5.6) if last > 4 else last + 0.42
-        hem = tier(a, MANTLE, teeth, over, -0.3, ends=(-end, end), mids=((0.55, 6.5),) if i == 0 else (), rise=0.4 if i == 0 else 0.7, sunk=6, cut=1.75 if i < 2 else 1.3)
+        hem = tier(a, MANTLE, teeth, over, -0.3, ends=(-end, end), mids=((0.55, 6.5),) if i == 0 else (), rise=0.4 if i == 0 else 0.7, sunk=6 if last > 4 else 16, cut=1.75 if i < 2 else 1.3)
         over = hem if last > 4 else over
     for v, u, w, ln, h, fork in COLLAR:
         for _, s in SIDES:
@@ -427,15 +427,40 @@ ARM = (((74, 722, 1.2, 9, 0), (30, 733, 1.3, 11, 0), (-10, 718, 0.9, 11, 0), (-5
        ((62, 756, 1.4, 8, 0), (4, 760, 1.4, 8, 0), (-56, 757, 1.3, 8, 0), (122, 763, 1.4, 7, 1), (-124, 760, 1.5, 7, 0)))
 
 
+#        трещина на камнях подмышки: строка, угол вокруг (180 — внутрь, 90 — назад), полуширина света; видна, когда рука поднята
+PIT_CRACK = ((640, 150, 1.0), (652, 168, 2.2), (664, 148, 2.6), (678, 172, 2.6), (690, 152, 2.2), (704, 170, 1.0))
+
+
+def pit(row, ang):
+    """Точка семигранного перехвата PIT."""
+    i = max(k for k in range(len(PIT) - 1) if PIT[k][0] <= row or k == 0)
+    f = (row - PIT[i][0]) / (PIT[i + 1][0] - PIT[i][0])
+    x, c, w, d = (PIT[i][k] + (PIT[i + 1][k] - PIT[i][k]) * f for k in (1, 2, 3, 4))
+    j, g = divmod(ang % 360 / 360 * 7, 1)
+    a, b = (Vector((x + w * math.cos(k * math.tau / 7), c + d * math.sin(k * math.tau / 7), row)) for k in (j, j + 1))
+    return a.lerp(b, g)
+
+
+def crack_lines():
+    """Трещины перехвата: [(точка, полуширина)], обе руки."""
+    out = []
+    for s in (1, -1):
+        pts = []
+        for (r0, a0, w0), (r1, a1, w1) in zip(PIT_CRACK, PIT_CRACK[1:]):
+            pts += [(pit(r0 + (r1 - r0) * k / 4, a0 + (a1 - a0) * k / 4), w0 + (w1 - w0) * k / 4) for k in range(4)]
+        out.append([(Vector((p.x * s, p.y, p.z)), w * 0.45) for p, w in pts])
+    return out
+
+
 def arms(a):
     vs, us = range(20, 150, 3), range(-180, 180, 4)
     spot = {q: aim(DOME, *q[:3], vs, us) for q in TOP_HEM + UPPER_HEM + LOWER_HEM + LOOSE}
     for t, s in SIDES:
         a.group = "ArmUpper" + t
         loft(a, "furD", [[Vector((s * 160, 1543, 625)).lerp(DOME.at(v, u, s), 0.76) for u in range(0, 360, 36)] for v in (12, 40, 70, 100, 125)], dim=0.2, cap=0.3)
-        loft(a, "skin", [[Vector((s * (x + w * math.cos(k * math.tau / 7)), c + d * math.sin(k * math.tau / 7), r)) for k in range(7)] for r, x, c, w, d in PIT], part="pit")
+        loft(a, "stone", [[Vector((s * (x + w * math.cos(k * math.tau / 7)), c + d * math.sin(k * math.tau / 7), r)) for k in range(7)] for r, x, c, w, d in PIT], part="pit")
         loft(a, "furD", [[SLEEVE.r.at(SLEEVE.r.find(v), u, s, 0.86) for u in range(0, 360, 60)] for v in (690, 725, 766)])
-        loft(a, "skin", [[SLEEVE.r.at(SLEEVE.r.find(v), u, s) for u in range(0, 360, 45)] for v in (652, 674, 696)], part="pit")  # перехват под плечом
+        loft(a, "stone", [[SLEEVE.r.at(SLEEVE.r.find(v), u, s) for u in range(0, 360, 45)] for v in (652, 674, 696)], part="pit")  # перехват под плечом
         near = lambda k: RND.uniform(-k, k)
         over = None
         SKIN.clear()

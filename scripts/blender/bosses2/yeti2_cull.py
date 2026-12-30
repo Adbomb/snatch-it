@@ -21,7 +21,7 @@ def sphere(n):
     return res
 
 
-def make(kit, step=0.08, kmax=24, faint=0.006, share=0.2):
+def make(kit, step=0.08, kmax=24, faint=0.0066, share=0.21):
     """faint, share — грань, от которой ни с одной стороны не видно больше faint (площадь) и больше share своей площади, тоже убирается."""
     def cull(obj, a):
         kit.drop_inner(obj, a)
