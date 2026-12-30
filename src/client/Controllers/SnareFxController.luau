@@ -5,7 +5,7 @@
 --   видна всем), под диско-шаром — цветной свет.
 -- Плитки диско-пола и шар всех ловушек (метки DiscoTile, DiscoBall) — раз в UITokens.Defense.Disco.Period (не чаще 3 смен в
 -- секунду) меняют цвет; «Less Flashes» — цвета и свет стоят. Сработавшая ловушка (атрибут модели Used) — серая, её пузыри
--- лопнули. Зависит от Config/UITokens, Util/Joints.
+-- лопнули; диско-пол сервер гасит, когда вор дотанцевал. Зависит от Config/UITokens, Util/Joints.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -18,7 +18,7 @@ local Joints = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("J
 local BUBBLE, DISCO = UITokens.Defense.Bubble, UITokens.Defense.Disco
 local TILE, BALL = "DiscoTile", "DiscoBall"
 local KEY = "BubbleTrap" -- смещение сустава таза (Joints)
-local BODY = 1.2 -- середина пузыря выше корня на столько, стадов
+local R6_LEGS = 2 -- стадов: ноги персонажа R6 — HipHeight их не считает
 local me = Players.LocalPlayer
 
 type Effect = {
@@ -27,6 +27,8 @@ type Effect = {
 	root: BasePart,
 	hip: Joints.Joint?,
 	bubble: BasePart?,
+	size: number, -- поперечник пузыря
+	middle: number, -- его середина — выше корня на столько
 	light: PointLight?,
 	lamp: BasePart?,
 	dance: AnimationTrack?,
@@ -95,10 +97,15 @@ local function begin(player: Player, look: string)
 	if not character or not root or not root:IsA("BasePart") then
 		return
 	end
-	local fx: Effect = { look = look, character = character, root = root, since = os.clock() }
+	local fx: Effect = { look = look, character = character, root = root, size = 0, middle = 0, since = os.clock() }
 	if look == "Bubble" then
 		-- R15: сустав таза Root; у R6 его роль — RootJoint
 		fx.hip = Joints.Find(character, "Root") or Joints.Find(character, "RootJoint")
+		-- пузырь — от ступней до Top: у высокого аватара он больше
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		local legs = if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 then R6_LEGS else 0
+		local low = legs + (if humanoid then humanoid.HipHeight else 2) + root.Size.Y / 2 + BUBBLE.Under
+		fx.size, fx.middle = low + BUBBLE.Top, (BUBBLE.Top - low) / 2
 		local bubble = ghost("TrapBubble", workspace)
 		bubble.Shape = Enum.PartType.Ball
 		bubble.Material = Enum.Material.Glass
@@ -147,8 +154,8 @@ local function floatUp(player: Player, fx: Effect, now: number)
 		Joints.SetOffset(fx.hip, KEY, CFrame.new(axis * up.Y) * turn)
 	end
 	local bubble = fx.bubble :: BasePart
-	bubble.Size = Vector3.one * math.max(BUBBLE.Size * k, 0.1)
-	bubble.CFrame = CFrame.new(fx.root.Position + up + Vector3.new(0, BODY * k, 0))
+	bubble.Size = Vector3.one * math.max(fx.size * k, 0.1)
+	bubble.CFrame = CFrame.new(fx.root.Position + up + Vector3.new(0, fx.middle * k, 0))
 	bubble.LocalTransparencyModifier = if fx.out then 1 - k else 0
 end
 

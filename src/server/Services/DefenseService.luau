@@ -738,14 +738,23 @@ local function snareWith(m: Museum, kind: string, owner: any, thief: any, from: 
 		return
 	end
 	device.broken = true
-	glow(device, "broken")
-	for _, part in device.model:GetDescendants() do
-		if part:IsA("BasePart") then
-			part.Transparency = 0.6
+	local function spent()
+		glow(device, "broken")
+		for _, part in device.model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Transparency = 0.6
+			end
+		end
+		if DefenseRules.IsPaid(kind) then
+			device.model:SetAttribute("Used", true) -- огни гаснут (SnareFxController)
 		end
 	end
+	if kind == "Disco" then
+		task.delay(rule.Seconds, spent) -- пол горит, пока вор на нём танцует
+	else
+		spent()
+	end
 	if DefenseRules.IsPaid(kind) then
-		device.model:SetAttribute("Used", true) -- огни гаснут (SnareFxController)
 		local defense = DataService.Defense(owner)
 		local entry = defense and defense.installed[kind]
 		if entry then

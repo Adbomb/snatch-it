@@ -328,7 +328,6 @@ end
 
 -- ── Только Studio ────────────────────────────────────────────────────────────────────────────────────────────
 
--- Команда DevStore <товар>: поддельный чек или пропуск — дальше тем же кодом, что и настоящие. Возвращает строку итога.
 -- Что у игрока сейчас: по этой строке видно, что именно изменила покупка.
 local function holdings(player: any): string
 	local function list(map: any): string
@@ -340,7 +339,7 @@ local function holdings(player: any): string
 		return table.concat(rows, ",")
 	end
 	local record = DataService.Store(player) :: any
-	return ("монеты %d | Ловибумы %s | ловушки %s | сила ×%d, деньги ×%d, вылупление ×%.1f | усиление %d с, праздник %d с | VIP %s | чеков %d"):format(
+	return ("coins %d | booms %s | traps %s | strength x%d, money x%d, hatch x%.1f | boost %d s, party %d s | VIP %s | receipts %d"):format(
 		DataService.GetData(player).coins,
 		list(DataService.Lovibums(player)),
 		list(record.traps),
@@ -354,6 +353,7 @@ local function holdings(player: any): string
 	)
 end
 
+-- Команда DevStore <товар>: поддельный чек или пропуск — дальше тем же кодом, что и настоящие. Возвращает строку итога.
 function StoreService.Dev(player: any, key: string): string
 	assert(RunService:IsStudio(), "DevStore — только в Studio")
 	local product = Store.Products[key]
