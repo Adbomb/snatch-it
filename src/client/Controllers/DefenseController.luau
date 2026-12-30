@@ -610,6 +610,7 @@ startPlacing = function(kind: string)
 	part.Size = T.Ghost[kind] * Vector3.new(wide, 1, wide)
 	ghost = part
 	byTouch = startsByTouch()
+	bar.Position = UDim2.new(0.5, 0, 1, -(if byTouch then T.BarBottom.Touch else T.BarBottom.Mouse))
 	resetBar()
 	bar.Visible = true
 	player:SetAttribute("PlacingDefense", true)
@@ -623,7 +624,7 @@ local function buildBar()
 	bar.Name = "Barre"
 	bar.BackgroundTransparency = 1
 	bar.Size = UDim2.fromOffset(T.Bar.X, T.Bar.Y)
-	bar.Position = UDim2.new(0.5, 0, 1, -16)
+	bar.Position = UDim2.new(0.5, 0, 1, -T.BarBottom.Mouse)
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	bar.Visible = false
 	bar.Parent = hud
@@ -635,8 +636,8 @@ local function buildBar()
 	barText = UI.Text(box, "", {
 		Name = "Aide",
 		Font = "Bold",
-		Size = UDim2.new(1, -24, 0, 34),
-		Position = UDim2.new(0.5, 0, 0, 26),
+		Size = UDim2.new(1, -24, 0, T.BarText),
+		Position = UDim2.new(0.5, 0, 0, 10 + T.BarText / 2),
 		Max = 24,
 		Min = UITokens.Inventory.MinText,
 		ZIndex = 6,

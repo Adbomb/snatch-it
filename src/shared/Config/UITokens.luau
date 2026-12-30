@@ -714,7 +714,9 @@ UITokens.Defense = {
 	NameText = 26,
 	InfoText = 20,
 	Button = Vector2.new(150, 52),
-	Bar = Vector2.new(560, 120), -- панель расстановки внизу экрана
+	Bar = Vector2.new(560, 138), -- панель расстановки внизу экрана
+	BarText = 52, -- высота строки на ней: на телефоне длинный отказ — в две строки по 12 (одна теряла конец)
+	BarBottom = { Mouse = 16, Touch = 44 }, -- от низа экрана; на телефоне — над часами подготовки
 	Ghost = { -- ширина ловушки и капкана — ещё × DefenseRules.ModelScale (как у модели)
 		Trap = Vector3.new(2.4, 0.6, 2.4),
 		Robot = Vector3.new(2.4, 5.8, 1.8),
