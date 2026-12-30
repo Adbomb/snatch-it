@@ -21,7 +21,8 @@ local ThrowService = require(Server.Services.ThrowService)
 local TimeService = require(Server.Services.TimeService)
 
 -- Что можно и в честном прогоне: шаги, нажатия и кнопка игры «To Cannon». Остальное — отказ.
-local ALLOWED = { DevWalk = true, ThrowPress = true, ToCannon = true, CannonCancel = true }
+-- DevStore — покупка без Robux, разрешена владельцем для прогона магазина (D143 п. 13).
+local ALLOWED = { DevWalk = true, ThrowPress = true, ToCannon = true, CannonCancel = true, DevStore = true }
 
 local HonestRun = {}
 

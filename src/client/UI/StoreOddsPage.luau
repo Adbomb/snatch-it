@@ -53,6 +53,11 @@ function StoreOddsPage.Columns(w: number): (number, { { X: number, Width: number
 	return O.Name + add, out
 end
 
+-- Ширина таблицы на странице шириной width: от O.Left до полосы прокрутки.
+function StoreOddsPage.TableWidth(width: number): number
+	return width - O.Left - S.List.Bar.Width - S.List.Bar.Right
+end
+
 -- Построить страницу в теле окна body размером size; onBack — вернуться к ленте.
 function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: () -> ()): Frame
 	local page = StoreKit.Box(body, "Odds", 0, 0, size.X, size.Y, 15)
@@ -160,7 +165,8 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 
 		list:ClearAllChildren()
 		local at = 0
-		local nameW, columns = StoreOddsPage.Columns(w)
+		local tableX, tableW = O.Left, StoreOddsPage.TableWidth(size.X)
+		local nameW, columns = StoreOddsPage.Columns(tableW)
 		local function text(value: Loc.Text?, x: number, width: number, height: number, color: Color3?, side: boolean?)
 			return StoreKit.Label(list, value, x, at, width, height, {
 				Text = O.Small,
@@ -171,7 +177,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 			})
 		end
 		local function band(height: number, strong: boolean)
-			local f = StoreKit.Box(list, "Band", O.Pad - 4, at, w + 8, height, 1)
+			local f = StoreKit.Box(list, "Band", tableX - 4, at, tableW + 4, height, 1)
 			f.BackgroundColor3 = S.Tile.Dark
 			f.BackgroundTransparency = if strong then S.Tile.Transparency else O.Even
 			UI.Corner(f, 4)
@@ -182,7 +188,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 				Loc.Raw(
 					text(
 						nil,
-						O.Pad + columns[i].X,
+						tableX + columns[i].X,
 						columns[i].Width,
 						O.Line,
 						if rarity then UITokens.RarityColor(rarity) else nil
@@ -192,7 +198,7 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 			end
 		end
 		local function line(value: Loc.Text, lines: number, color: Color3?)
-			local label = text(value, O.Pad, w, lines * 15 + 2, color, true)
+			local label = text(value, tableX, w, lines * 15 + 2, color, true)
 			label.TextYAlignment = Enum.TextYAlignment.Top
 			at += lines * 15 + 4
 		end
@@ -205,31 +211,31 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 			1
 		)
 		band(O.Line, true)
-		text("Monster", O.Pad, nameW, O.Line, S.Muted, true)
+		text("Monster", tableX, nameW, O.Line, S.Muted, true)
 		for i, rarity in Rarities.Order do
 			text(
 				HEADS[rarity] or Rarities.Names[rarity],
-				O.Pad + columns[i].X,
+				tableX + columns[i].X,
 				columns[i].Width,
 				O.Line,
 				UITokens.RarityColor(rarity)
 			)
 		end
 		local total = columns[#columns]
-		text("Total", O.Pad + total.X, total.Width, O.Line, S.Muted)
+		text("Total", tableX + total.X, total.Width, O.Line, S.Muted)
 		at += O.Line
 		for i, item in odds.items do
 			if i % 2 == 0 then
 				band(O.Line, false)
 			end
-			text(item.name, O.Pad, nameW, O.Line, nil, true)
+			text(item.name, tableX, nameW, O.Line, nil, true)
 			local values = table.clone(item.chances)
 			table.insert(values, item.total)
 			numbers(values)
 			at += O.Line
 		end
 		band(O.Line, true)
-		text("All monsters", O.Pad, nameW, O.Line, S.Slogan, true)
+		text("All monsters", tableX, nameW, O.Line, S.Slogan, true)
 		local totals = table.clone(odds.rarities)
 		table.insert(totals, 1)
 		numbers(totals)
@@ -237,9 +243,9 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 
 		-- босс — отдельный розыгрыш того же выстрела
 		band(O.Line, true)
-		text("Boss, extra roll of the same shot", O.Pad, w * 0.5, O.Line, S.Slogan, true)
-		text(Loc.Msg("StoreOdds.Boss", StoreOdds.Percent(odds.boss)), O.Pad + w * 0.5, w * 0.25, O.Line)
-		text(Loc.Msg("StoreOdds.NoBoss", StoreOdds.Percent(1 - odds.boss)), O.Pad + w * 0.75, w * 0.25, O.Line)
+		text("Boss, extra roll of the same shot", tableX, w * 0.5, O.Line, S.Slogan, true)
+		text(Loc.Msg("StoreOdds.Boss", StoreOdds.Percent(odds.boss)), tableX + w * 0.5, w * 0.25, O.Line)
+		text(Loc.Msg("StoreOdds.NoBoss", StoreOdds.Percent(1 - odds.boss)), tableX + w * 0.75, w * 0.25, O.Line)
 		at += O.Line + 4
 		line(Loc.Msg("StoreOdds.Meter", StoreOdds.Percent(meter), StoreOdds.Percent(odds.bossStep)), 2)
 

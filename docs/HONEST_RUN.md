@@ -28,6 +28,7 @@
 | Кнопка меню | клиент, `DevMenuPress` = `Shop`, `Museum`, `Inventory`… |
 | Покупка | клиент, окно открыто: `DevShopBuy` = вид Ловибума, `DevUpgradeBuy` = true; у своей таблички — `DevGymBuy` = true |
 | Вид Ловибума у полосы, «Sell» у ноши, окно продажи | клиент, `DevThrowKind` = `Turbo`; `DevCarrySell` = true; `DevSellAsk` = `Sell` или `Keep` |
+| Магазин за Robux (D143) | клиент, `DevPlus` = true («+» у монет), `DevStoreUi` = `tile`, `odds`, `back`, `scroll 300`, `buy Omega`, `coins Mega`, `close`; выдача — сервер, `DevStore <userId> <товар>` (разрешена владельцем для этого прогона) |
 | Инвентарь, защита | клиент, `DevPickInventory`, `DevPlaceInventory`, `DevPlace` |
 
 Пока открыто окно, кнопок меню нет: `DevMenuPress` молчит. Сначала закрыть окно.

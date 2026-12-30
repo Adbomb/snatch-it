@@ -1634,7 +1634,8 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 - **Настройки:** `Config/Store` — флаг `Live`, 20 товаров (`Products`: номер, состав, цена для сайта), монеты по зонам, выходные,
   пределы; номера товаров — только здесь, 0 — товара нет. `Config/StoreImages` — номера картинок (`assets/store`),
   `Config/UITokensStore` — размеры и цвета макета (раздел `UITokens.Store`). Товары для сайта — `docs/DONATE_PRODUCTS.md`,
-  значки — `assets/store/site` (`scripts/store/site_icons.py`), сверка — `scripts/store/check_products.py`.
+  значки — `assets/store/site` (`scripts/store/site_icons.py`), сверка — `scripts/store/check_products.py`. Создание на сайте —
+  `scripts/store/site_products.py` (Open Cloud; без `--send` — пробный запуск), проверка на поддельном сервере — `check_site_products.py`.
 - **Правила:** `Shared/StoreRules` — чистые: включён ли магазин (`On`), виден ли товар, можно ли купить (`CheckBuy`), выдача чека
   вместе с записью номера (`Grant`), множители, выходные; `Force` — подмена для проверок. `Shared/StoreOdds` — шансы страницы Odds,
   считает теми же функциями `ThrowRules`, что и сервер; `Percent` — первая значащая цифра и ещё четыре (правило Roblox).

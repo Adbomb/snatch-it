@@ -245,9 +245,19 @@ local function buildPlus(row: Frame): (x: number, scale: number) -> ()
 	StudUI.Stroke(face, UITokens.Store.Ink, UITokens.Store.Border)
 	local sign = StudUI.Text(face, "", { TextSize = P.Text, Stroke = UITokens.Store.Ink, Thickness = 2 })
 	Loc.Raw(sign, "+")
-	Motion.BindButton(button, UITokens.Store.Button.Hover, nil, function()
+	local function press()
 		StoreController.Open("coins")
-	end)
+	end
+	Motion.BindButton(button, UITokens.Store.Button.Hover, nil, press)
+	-- только Studio, проверки без мыши: атрибут игрока DevPlus — нажать «+», если он на экране
+	if RunService:IsStudio() then
+		player:GetAttributeChangedSignal("DevPlus"):Connect(function()
+			if player:GetAttribute("DevPlus") and button.Visible then
+				press()
+			end
+			player:SetAttribute("DevPlus", nil)
+		end)
+	end
 	local function refresh()
 		local sold = false
 		for _, key in { "Handful", "Bag", "Chest", "Boost" } do
