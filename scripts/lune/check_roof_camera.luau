@@ -42,6 +42,7 @@ local BOSSES = {
 	{ 10, "Boss10DragonRig" },
 	{ 101, "Boss1Dog2Rig" }, -- новые модели D142: на крыше им нужно место на все позы (Room)
 	{ 102, "Boss2Brute2Rig" }, -- и рост — по макушке (Crown)
+	{ 104, "Boss4Sphinx2Rig" },
 }
 local PART, PARTS = 1, 1 -- какая часть проверки: k из n
 if process.args[1] then

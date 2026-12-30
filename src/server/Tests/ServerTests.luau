@@ -5225,7 +5225,7 @@ local function watchSwings(boss: BossService.Boss, fight: any): { Swing }
 end
 
 test(
-	"Босс 4: Сфинкс на карте (открыт с коллекцией, D59), 27 частей на суставах, клипы; числа боя прежние, сила 150 000",
+	"Босс 4: Сфинкс на карте (открыт с коллекцией, D59), все части на суставах, клипы; числа боя прежние, сила 150 000",
 	function()
 		local boss = BossService.Get(4)
 		check(BossService.ClosedAllowed(), "тесты идут не в Studio с DevMode")
@@ -5233,7 +5233,7 @@ test(
 		if not boss then
 			return
 		end
-		local rig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig) :: any
+		local rig = BossService.RigOf(4) :: any
 		local joints = 0
 		for _, name in rig.Order do
 			local part = boss.model:FindFirstChild(name)
@@ -5242,7 +5242,7 @@ test(
 				joints += 1
 			end
 		end
-		check(#rig.Order == 27 and joints == 27, ("суставов %d из %d"):format(joints, #rig.Order))
+		check(#rig.Order >= 27 and joints == #rig.Order, ("суставов %d из %d"):format(joints, #rig.Order))
 		check(BossService.HasClips(boss), "у Сфинкса нет клипов")
 		for zone = 1, 3 do
 			local other = BossService.Get(zone) :: BossService.Boss
@@ -5449,7 +5449,7 @@ test(
 		local points: { [string]: { Vector3 } } = {}
 		local exact = Preview.Has(4)
 		if exact then
-			for _, part in (require(ReplicatedStorage.Shared.Config.Boss4SphinxRig) :: any).Order do
+			for _, part in (BossService.RigOf(4) :: any).Order do
 				points[part] = Preview.Points(4, part)
 			end
 		end
@@ -5458,7 +5458,7 @@ test(
 				then "по вершинам мешей (7 916 треугольников)"
 				else "по габаритам частей (данных мешей нет)"
 		)
-		local rig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig) :: any
+		local rig = BossService.RigOf(4) :: any
 		local BossClips = require(ReplicatedStorage.Shared.BossClips) :: any
 		local turn = CFrame.Angles(0, math.rad(BossModels[4].turn), 0)
 		local home = boss.home
@@ -9868,92 +9868,99 @@ test(
 	end
 )
 
+-- Новый босс зоны zone (D142) на крыше A: своя модель с картами, запрет качания, рост по макушке, подошвы на плите, живёт сам.
+local function newBossOnRoof(A: any, zone: number, name: string)
+	local rig = BossService.RigOf(zone)
+	if not rig.Crown then
+		return -- в игре прежний босс
+	end
+	local StormService = require(Server.Services.StormService)
+	local record = DataService.Throw(A)
+	local key = "Z" .. zone
+	local was, had = record.roof, record.bosses[key]
+	local plot = plotOf(A)
+	local function boss(): any
+		local holder = plot.model:FindFirstChild(RoofBossService.Name)
+		return holder and holder:FindFirstChild("Boss")
+	end
+	StormService.Audience = function()
+		return {}
+	end
+	local ok, err = pcall(function()
+		ensureDay()
+		StormService.Forget()
+		RoofBossService.Hide(A)
+		record.bosses[key], record.roof = 1, zone
+		RoofBossService.Show(A)
+		local deadline = os.clock() + 15
+		repeat
+			task.wait(0.05)
+		until boss() or os.clock() > deadline
+		local it = boss()
+		check(it ~= nil and it:GetAttribute("Zone") == zone, name .. " не встал на крышу")
+		local id = BossLooks.Id(zone)
+		for _, own in rig.Order do
+			local part = it:FindFirstChild(own, true)
+			check(
+				part ~= nil and part:IsA("MeshPart") and part.MeshId == BossModels[id].meshes[own],
+				("на крыше не модель %d: часть %s"):format(id, own)
+			)
+			check(part:FindFirstChildOfClass("SurfaceAppearance") ~= nil, "часть " .. own .. " без карт")
+			if rig.DoubleSided[own] then
+				check(part.DoubleSided, "изнанка части " .. own .. " не показывается")
+			end
+			local joint = part:FindFirstChildOfClass("Motor6D")
+			check(
+				(joint:GetAttribute("Still") == true) == (table.find(rig.Still, own) ~= nil),
+				"сустав " .. own .. ": запрет качания не тот"
+			)
+		end
+		-- рост — по макушке: либо ровно рост крыши, либо упёрся в ширину или глубину места
+		local B, k = Layout.Boss, it:GetAttribute("RoofScale") :: number
+		local size = (rig.Room.Max - rig.Room.Min) * k
+		local crown = rig.Crown * k
+		check(
+			math.abs(crown - B.Height) < 0.05
+				or math.abs(size.X - B.MaxWidth) < 0.05
+				or math.abs(size.Z - B.MaxDepth) < 0.05,
+			("макушка %.1f, а место ещё есть"):format(crown)
+		)
+		check(
+			crown <= B.Height + 0.05 and size.X <= B.MaxWidth + 0.05 and size.Z <= B.MaxDepth + 0.05,
+			("%.1f × %.1f × %.1f — не помещается"):format(size.X, crown, size.Z)
+		)
+		local feet = plot.floorOrigin:PointToObjectSpace(it:GetPivot().Position).Y + Layout.Size.Floor
+		check(
+			math.abs(feet - (Layout.Roof.Top + Layout.Roof.Pad)) < 0.05,
+			("подошвы на высоте %.2f"):format(feet)
+		)
+		check(type(it:GetAttribute("LifePhase")) == "number", "сам не проснётся: нет LifePhase")
+		-- чужая гроза его не будит и не поднимает
+		check(StormService.Start(nil, workspace:GetServerTimeNow()), "гроза не началась")
+		task.wait(0.3)
+		for _, own in { "GrowlAt", "RiseAt", "LieAt", "ShowAt" } do
+			check(it:GetAttribute(own) == nil, ("гроза пса перенесена: %s, %s"):format(name, own))
+		end
+	end)
+	StormService.Forget()
+	StormService.Audience = nil
+	RoofBossService.Hide(A)
+	record.bosses[key], record.roof = had, was
+	RoofBossService.Show(A)
+	check(ok, tostring(err))
+end
+
 test(
 	"D142 п. 15: новый Барахольщик на крыше — своя модель, рост по макушке, подошвы на плите; просыпается сам, гроза пса его не трогает; в показе поимки веки и рюкзак не качаются",
 	function(A)
-		local rig = BossService.RigOf(2)
-		if not rig.Crown then
-			return -- в игре прежний Барахольщик
-		end
-		local StormService = require(Server.Services.StormService)
-		local record = DataService.Throw(A)
-		local was, had = record.roof, record.bosses.Z2
-		local plot = plotOf(A)
-		local function boss(): any
-			local holder = plot.model:FindFirstChild(RoofBossService.Name)
-			return holder and holder:FindFirstChild("Boss")
-		end
-		StormService.Audience = function()
-			return {}
-		end
-		local ok, err = pcall(function()
-			ensureDay()
-			StormService.Forget()
-			RoofBossService.Hide(A)
-			record.bosses.Z2, record.roof = 1, 2
-			RoofBossService.Show(A)
-			local deadline = os.clock() + 15
-			repeat
-				task.wait(0.05)
-			until boss() or os.clock() > deadline
-			local it = boss()
-			check(it ~= nil and it:GetAttribute("Zone") == 2, "Барахольщик не встал на крышу")
-			local id = BossLooks.Id(2)
-			for _, name in rig.Order do
-				local part = it:FindFirstChild(name, true)
-				check(
-					part ~= nil and part:IsA("MeshPart") and part.MeshId == BossModels[id].meshes[name],
-					("на крыше не модель %d: часть %s"):format(id, name)
-				)
-				check(
-					part:FindFirstChildOfClass("SurfaceAppearance") ~= nil,
-					"часть " .. name .. " без карт"
-				)
-				if rig.DoubleSided[name] then
-					check(part.DoubleSided, "изнанка части " .. name .. " не показывается")
-				end
-				local joint = part:FindFirstChildOfClass("Motor6D")
-				check(
-					(joint:GetAttribute("Still") == true) == (table.find(rig.Still, name) ~= nil),
-					"сустав " .. name .. ": запрет качания не тот"
-				)
-			end
-			-- рост — по макушке: либо ровно рост крыши, либо упёрся в ширину или глубину места
-			local B, k = Layout.Boss, it:GetAttribute("RoofScale") :: number
-			local size = (rig.Room.Max - rig.Room.Min) * k
-			local crown = rig.Crown * k
-			check(
-				math.abs(crown - B.Height) < 0.05
-					or math.abs(size.X - B.MaxWidth) < 0.05
-					or math.abs(size.Z - B.MaxDepth) < 0.05,
-				("макушка %.1f, а место ещё есть"):format(crown)
-			)
-			check(
-				crown <= B.Height + 0.05 and size.X <= B.MaxWidth + 0.05 and size.Z <= B.MaxDepth + 0.05,
-				("%.1f × %.1f × %.1f — не помещается"):format(size.X, crown, size.Z)
-			)
-			local feet = plot.floorOrigin:PointToObjectSpace(it:GetPivot().Position).Y + Layout.Size.Floor
-			check(
-				math.abs(feet - (Layout.Roof.Top + Layout.Roof.Pad)) < 0.05,
-				("подошвы на высоте %.2f"):format(feet)
-			)
-			check(type(it:GetAttribute("LifePhase")) == "number", "сам не проснётся: нет LifePhase")
-			-- чужая гроза его не будит и не поднимает
-			check(StormService.Start(nil, workspace:GetServerTimeNow()), "гроза не началась")
-			task.wait(0.3)
-			for _, name in { "GrowlAt", "RiseAt", "LieAt", "ShowAt" } do
-				check(
-					it:GetAttribute(name) == nil,
-					"гроза пса перенесена на Барахольщика: " .. name
-				)
-			end
-		end)
-		StormService.Forget()
-		StormService.Audience = nil
-		RoofBossService.Hide(A)
-		record.bosses.Z2, record.roof = had, was
-		RoofBossService.Show(A)
-		check(ok, tostring(err))
+		newBossOnRoof(A, 2, "Барахольщик")
+	end
+)
+
+test(
+	"D142 п. 17: новый Сфинкс на крыше — своя модель, рост по макушке, место — по телу без крыльев, подошвы на плите; просыпается сам, гроза пса его не трогает",
+	function(A)
+		newBossOnRoof(A, 4, "Сфинкс")
 	end
 )
 
@@ -11296,9 +11303,9 @@ test(
 )
 
 test(
-	"Босс 4 после импорта: меши 27 частей Сфинкса загружены, с картами",
+	"Босс 4 после импорта: меши всех частей Сфинкса загружены, с картами",
 	function()
-		local sphinxOrder = (require(ReplicatedStorage.Shared.Config.Boss4SphinxRig) :: any).Order
+		local sphinxOrder = (BossService.RigOf(4) :: any).Order
 		local problems = {}
 		local boss = BossService.Get(4) :: BossService.Boss
 		for _, name in sphinxOrder do
