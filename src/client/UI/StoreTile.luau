@@ -139,6 +139,13 @@ function StoreTile.Refresh()
 	end
 end
 
+-- Только Studio, проверки без мыши (StoreController, DevStoreUi = «tile»): нажать плитку, если она на экране.
+function StoreTile.Press()
+	if root then
+		open()
+	end
+end
+
 -- Купленные пропуска (StoreChanged).
 function StoreTile.SetPasses(value: StoreRules.Passes, known: boolean)
 	passes, checked = value, known
