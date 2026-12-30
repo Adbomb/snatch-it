@@ -36,12 +36,19 @@ for _t in SIDES:
 for _l in LEGS:
     CHANNELS |= {"ft" + _l: 3, "fr" + _l: 3, "kn" + _l: 3}
 HINGE = unit(np.array([0.70754, -0.31212, 0.63401]))  # ось веера левого крыла: конец крыла ходит только вокруг неё (sphinx2_wing.HINGE)
-FAN = (-14.0, 54.0)  # градусы веера: сложен … раскрыт, дальше перья сгиба расходятся
+FLEX = (-2.5, 4.5, 0.35)  # крыло — одно целое: верх только пружинит вместе с низом, середина ± размах, градусы, и доля от позы (шире — кажется, что крыльев два)
 
 
 def spread(q, s):
-    """Поворот конца крыла из позы: число — на столько градусов раскрыт веер; тройка — как у всех частей (от неё останется только веер). s — сторона."""
+    """Поворот конца крыла из позы: число — градусы вокруг оси запястья; тройка — как у всех частей. От обоих останется лёгкий прогиб, FLEX. s — сторона."""
     return rot(q[0], q[1] * s, q[2] * s) if isinstance(q, (tuple, list)) else about(HINGE * np.array([s, 1.0, 1.0]), s * q)
+
+
+def fly(rise, back, lean=0.0):
+    """Крыло целиком, поза для wing: rise — раскрыто и поднято в своей плоскости; back — отведено назад вдоль тела (0 — почти вбок, 22 — стойка): кость впереди, перья сзади,
+    меньше −25 нельзя — крыло посмотрит вперёд; lean — наклон вперёд. Градусы."""
+    m = rot(lean, 0, back) @ about(HINGE, rise)  # rot = RY(z)·RZ(−y)·RX(x), здесь — обратно в углы
+    return math.degrees(math.atan2(-m[1, 2], m[1, 1])), -math.degrees(math.asin(m[1, 0])), math.degrees(math.atan2(-m[2, 0], m[0, 0]))
 
 
 HUNG = ("WingL", "WingR", "WingTipL", "WingTipR", *TAIL, "NemesL", "NemesR", "Pendant")
@@ -354,24 +361,17 @@ class Sphinx:
         return js
 
     def fan(self, js, t):
-        """Конец крыла поворачивается только вокруг оси запястья, веером: чаша крыла совпадает сама с собой, перья не режут друг друга."""
+        """Крыло раскрывается целиком от плеча; верх лишь пружинит на несколько градусов вокруг оси запястья — перья верха и низа не расходятся и не режут друг друга."""
         name, up, axis = "WingTip" + t, "Wing" + t, HINGE * np.array([SIGN[t], 1.0, 1.0])
-        lo, hi = FAN
+        mid, most, share = FLEX
         for j in js:
             q = quat(j[up][1].T @ j[name][1])
             a = SIGN[t] * math.degrees(2 * math.atan2(float(np.dot(q[:3], axis)), float(q[3])))
-            a = (a + 180) % 360 - 180
-            a = hi - 6 + 6 * math.tanh((a - hi + 6) / 6) if a > hi - 6 else lo + 6 + 6 * math.tanh((a - lo - 6) / 6) if a < lo + 6 else a  # у пределов — мягко
+            a = mid + most * math.tanh((share * ((a + 180) % 360 - 180) + 0.5) / most)
             j[name] = (j[name][0], j[up][1] @ about(axis, SIGN[t] * a))
-            if self.low(j, name) < 0.1:  # перья у земли — веер раскрывается, пока не поднимутся
-                down, top = a, hi
-                for _ in range(10):
-                    mid = (down + top) / 2
-                    j[name] = (j[name][0], j[up][1] @ about(axis, SIGN[t] * mid))
-                    down, top = (mid, top) if self.low(j, name) < 0.1 else (down, mid)
 
     def lift(self, js, t, gap=0.06):
-        """Крыло лежит на спине, а перья всё ещё в земле (грудь поднялась или вдохнула): крыло целиком приподнимается от плеча, плавно."""
+        """Перья в земле (грудь наклонилась или вдохнула): крыло целиком приподнимается от плеча, плавно."""
         name, tip = "Wing" + t, "WingTip" + t
 
         def raised(j, a):
