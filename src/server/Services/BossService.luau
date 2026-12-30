@@ -15,7 +15,8 @@
 -- VolleyFireAt, VolleyOrigin, VolleyEndL/C/R (конец снаряда) и VolleyCancelAt — пишет BattleService (Volley…).
 -- Босс 5 «Йети-коллекционер» (D64): скелет и клипы Config/Boss5YetiRig, закрыт до выпуска (D64 п. 7); глыба — его
 -- части (во сне стоит рядом, при пробуждении — на спине: это клипы); лёд глыбы прозрачный (rig.Transparent), линза
--- монокля (rig.Eyes, часть Lens) — Neon, гаснет во сне по каналу клипа (клиент). Дальность удара — до контура тела.
+-- монокля (rig.Eyes, часть Lens) — Neon, гаснет во сне по каналу клипа (клиент). Дальность удара — до контура тела. Новый
+-- Йети (D142 п. 18): rig.Breath — точка пара на голове, rig.Gesture — доля жеста показа у сустава.
 -- Этап C: настоящие меши и карты дракона (6 групп). Добавочные меши rig.Extras (Body_2 — правая половина корпуса,
 -- EyeL/R — глаза, цвет глаз меняет клиент по каналу клипа) приварены к своему суставу. Перепонки rig.MembraneMesh —
 -- skinned MeshPart на сварке к корпусу; их кости (Bone с именами суставов, покой — из импорта) сидят на частях своих
@@ -45,6 +46,7 @@ local Boss3RatKingRig = require(ReplicatedStorage.Shared.Config.Boss3RatKingRig)
 local Boss4SphinxRig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
 local Boss5YetiRig = require(ReplicatedStorage.Shared.Config.Boss5YetiRig)
+local Boss5Yeti2Rig = require(ReplicatedStorage.Shared.Config.Boss5Yeti2Rig)
 local Boss10DragonRig = require(ReplicatedStorage.Shared.Config.Boss10DragonRig)
 local BossLooks = require(ReplicatedStorage.Shared.Config.BossLooks)
 local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
@@ -84,6 +86,9 @@ if BossLooks.IsNew(2) then
 end
 if BossLooks.IsNew(4) then
 	RIGS[4] = Boss4Sphinx2Rig :: any
+end
+if BossLooks.IsNew(5) then
+	RIGS[5] = Boss5Yeti2Rig :: any
 end
 -- Part-версия по утверждённой модели (пока меши не загружены): детали каждой части. Без неё — блок по габариту части.
 local PART_BLOCKS: { [number]: { [string]: { any } } } = { [3] = Boss3RatKingParts }
@@ -302,7 +307,17 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 		if rig.Still and table.find(rig.Still, name) then
 			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины, крылья
 		end
+		if rig.Gesture and rig.Gesture[name] then
+			joint:SetAttribute("Gesture", rig.Gesture[name]) -- жест показа — только на эту долю (World/CaptureFx): голова Йети
+		end
 		joint.Parent = part
+		if rig.Breath and rig.Breath.Part == name then
+			-- точка пара из пасти: место и направление (сами частицы — у клиента, World/BossBreath)
+			local mouth = Instance.new("Attachment")
+			mouth.Name = "Breath"
+			mouth.CFrame = joint.C1 * CFrame.lookAlong(rig.Breath.At, rig.Breath.Dir)
+			mouth.Parent = part
+		end
 	end
 
 	-- добавочные меши и перепонки (этап C): параллельно, как части; ставятся в покое — до первого кадра анимации

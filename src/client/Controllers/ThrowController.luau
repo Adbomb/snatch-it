@@ -70,6 +70,7 @@ local D79 = {
 	-- мягкий свет у монстра, если зона броска тёмная (D110 п. 4)
 	MonsterLight = require(Client:WaitForChild("World"):WaitForChild("MonsterLight")),
 	light = nil :: any,
+	BossBreath = require(Client:WaitForChild("World"):WaitForChild("BossBreath")), -- пар из пасти босса (Йети, D142 п. 18)
 	-- облик пойманной особи грузится, пока летит Ловибум: в первый показ монстр не серый
 	MonsterWarm = require(Client:WaitForChild("World"):WaitForChild("MonsterWarm")),
 	-- экран сцены по ступени: тон, края, лучи, вспышки с бюджетом, тряска, замедление и остановка кадра (шаг 4)
@@ -4099,6 +4100,13 @@ function STEPS.Boss(dt: number, s: any)
 	end
 	if gesture and monster then
 		CaptureFx.Gesture(monster, gesture, true)
+	end
+	if monster and s.steam == nil then
+		s.steam = D79.BossBreath.Steam(monster, monster:GetScale()) or false
+	end
+	if s.steam then -- пар — только на рыке; когда держится за край, морда у самой камеры: не заслоняет
+		local roar = gesture and (gesture.arms or 0) >= BossAct.SteamArms
+		s.steam:Show(if roar then BossAct.Steam else 0)
 	end
 	D79.Grade.Mood(dim, flicker, bossGlow)
 	-- Ловибум: открыт, пока тянет; отброшен при срыве; трещины светятся

@@ -391,7 +391,7 @@ export type Gesture = { arms: number?, head: number?, jaw: number?, legs: number
 -- Добавка к позе (поверх Joints:Pose): поворот рук, головы и челюсти вокруг оси «вправо» самой модели, градусы.
 -- arms > 0 — руки (передние лапы) вперёд и вверх (150 — над головой); head > 0 — голова назад (смотрит вверх);
 -- jaw > 0 — пасть открыта; legs > 0 — ноги (лапы) вперёд: упирается, < 0 — назад. Суставы боссов и существ (ArmL/ArmR,
--- Leg…). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов.
+-- Leg…). Атрибут сустава Gesture — какая доля жеста ему (Services/BossService, rig.Gesture). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов.
 function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 	-- у скелетов боссов «вперёд» — +Z: ось «вправо» у них обратная
 	local right = model:GetPivot().RightVector * (if frontPlusZ then -1 else 1)
@@ -413,6 +413,7 @@ function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 			elseif name == "Jaw" then
 				angle = -(g.jaw or 0)
 			end
+			angle *= d:GetAttribute("Gesture") or 1 -- скелет босса просит только долю жеста (rig.Gesture: голова сгорбленного Йети)
 			if angle ~= 0 then
 				local frame = (d.Part0 :: BasePart).CFrame * d.C0
 				local axis = frame:VectorToObjectSpace(right)

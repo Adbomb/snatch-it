@@ -15,6 +15,7 @@
 -- rig.Idle (новый Сторожевой пёс, D142 п. 11) — случайные дела в стойке: какое и когда — только от часов сервера (Deed),
 -- поэтому у всех игроков одно и то же; рядом с выпадом и на шагу дело плавно гаснет. На крыше дело называет вход:
 -- input.deed = { name, t } или false — сейчас никакого (Shared/RoofBossLife); там же input.span — стык состояния, секунд.
+-- Level(…, канал) — прочие каналы клипов (levels): пар из пасти и свет трещин нового Йети (D142 п. 18), показ — World/BossBreath.
 -- Зависит от Config/Battle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +32,7 @@ export type Clip = {
 	frames: { { [string]: CFrame } },
 	lead: number, -- от начала клипа до начала выпада в игре (AttackAt), секунд; у не-выпадов 0
 	moved: { string }, -- части, у которых в клипе есть сдвиг; у остальных — только поворот
+	levels: { [string]: { number } }?, -- прочие каналы: время, значение, … (Level) — пар из пасти, свет карт
 	eyes: { number }?, -- канал глаз (rig.Eyes): время, значение, … — 0 закрыты, 1 открыты; нет — открыты весь клип
 }
 
@@ -119,6 +121,7 @@ function BossClips.Get(rig: any, name: string): Clip
 		moved = data.moved,
 		lead = data.events[LEAD_EVENT] or 0,
 		eyes = data.eyes,
+		levels = data.levels,
 	}
 	byRig[name] = clip
 	return clip
@@ -521,11 +524,11 @@ function BossClips.Sample(rig: any, input: any): Pose
 	return blend(rig, current(rig, prev), pose, smooth(t / span))
 end
 
--- Канал глаз клипа в момент t (как поза: циклы — по кругу, остальные — от первого до последнего кадра).
-local function eyesAt(clip: Clip, t: number): number
-	local keys = clip.eyes
+-- Канал клипа keys (время, число, …) в момент t (как поза: циклы — по кругу, остальные — от первого до последнего кадра);
+-- канала нет — none.
+local function channel(clip: Clip, keys: { number }?, t: number, none: number): number
 	if not keys then
-		return 1
+		return none
 	end
 	t = if clip.loop then t % clip.duration else math.clamp(t, 0, clip.duration)
 	if t <= keys[1] then
@@ -539,6 +542,10 @@ local function eyesAt(clip: Clip, t: number): number
 		end
 	end
 	return keys[#keys]
+end
+
+local function eyesAt(clip: Clip, t: number): number
+	return channel(clip, clip.eyes, t, 1)
 end
 
 local function eyesNow(rig: any, input: any): number
@@ -599,6 +606,83 @@ function BossClips.Eyes(rig: any, input: any): number
 	prev.t = (input.fromT or 0) + t
 	prev.fromState = nil
 	local p = eyesNow(rig, prev)
+	return p + (v - p) * smooth(t / span)
+end
+
+local function levelNow(rig: any, input: any, key: string, none: number): number
+	local tl = Battle.Timeline
+	local state, t = input.state, input.t
+	local function of(clip: Clip, time: number): number
+		return channel(clip, clip.levels and clip.levels[key], time, none)
+	end
+	local function at(name: string, time: number): number
+		return of(BossClips.Get(rig, name), time)
+	end
+	if state == "Sleep" then
+		return at("sleep_idle", t)
+	elseif state == "Wake" then
+		return at("wake", t)
+	elseif state == "StandUp" then
+		return at("wake", tl.Wake + t)
+	elseif state == "ToCombat" then
+		return at("wake", tl.Wake + tl.StandUp + t)
+	elseif state == "ToStand" then
+		return at("wake", tl.Wake + tl.StandUp + math.max(tl.ToCombat - t, 0))
+	elseif state == "Combat" then
+		-- как fighting(): стойка со случайным делом гаснет рядом с выпадом, поверх — шаг, выпад и удар по нему
+		local v = at("combat_idle", t)
+		local deed, dt, dw
+		if input.deed then
+			deed, dt = BossClips.Get(rig, input.deed.name), input.deed.t
+			dw = deedWeight(deed, dt)
+		elseif input.deed == nil then
+			deed, dt, dw = BossClips.Deed(rig, input.clock)
+		end
+		if deed and dw > 0 then
+			v += (of(deed, dt) - v) * dw
+		end
+		local rest = at("combat_idle", 0)
+		v = rest + (v - rest) * BossClips.Calm(rig, input)
+		v += (at("walk", input.clock) - v) * walkWeight(rig, input)
+		local clip, tau, weight = BossClips.Attack(rig, input)
+		if clip and weight > 0 then
+			v += (of(clip, tau) - v) * weight
+		end
+		local ht = input.hitT
+		local hit = BossClips.Get(rig, "hit")
+		if ht and ht >= 0 and ht < hit.duration then
+			v += (of(hit, ht) - v) * smooth(ht / HIT_IN) * smooth((hit.duration - ht) / HIT_OUT)
+		end
+		return v
+	elseif state == "Victory" then
+		return at("victory", t)
+	elseif state == "Defeat" then
+		return at("defeat", t)
+	elseif state == "Return" then
+		return at("walk", input.clock)
+	elseif state == "FallAsleep" then
+		return at("fall_asleep", t)
+	end
+	return at("combat_idle", 0)
+end
+
+-- Канал клипов key (levels: пар из пасти, свет карт — Boss5Yeti2Clips) в нынешнем состоянии; у клипа его нет — none. Стык
+-- состояний — как у позы (BossClips.Sample).
+function BossClips.Level(rig: any, input: any, key: string, none: number): number
+	local v = levelNow(rig, input, key, none)
+	local from, t = input.fromState, input.t
+	if not from or from == input.state then
+		return v
+	end
+	local span = if from == "FallAsleep" and input.state == "Wake" then Battle.Timeline.Wake else input.span or BLEND
+	if t >= span then
+		return v
+	end
+	local prev = table.clone(input)
+	prev.state = from
+	prev.t = (input.fromT or 0) + t
+	prev.fromState = nil
+	local p = levelNow(rig, prev, key, none)
 	return p + (v - p) * smooth(t / span)
 end
 
