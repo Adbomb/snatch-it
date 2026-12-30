@@ -17,7 +17,7 @@ local SET = Env.UseArgSet() -- набор музея: Old или X3 (D117)
 local CFrame, Vector3 = Env.roblox.CFrame, Env.roblox.Vector3
 local Config = "ReplicatedStorage.Shared.Config."
 local ZONE, LOOK = 2, 102
-local ON = false -- включён ли новый вид в игре; когда включат (Config/BossLooks) — поменять и здесь
+local ON = true -- включён ли новый вид в игре; когда включат (Config/BossLooks) — поменять и здесь
 
 local failed, passed = 0, 0
 local shown: { [string]: boolean } = {}
