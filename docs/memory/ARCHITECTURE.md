@@ -1630,7 +1630,7 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
 - **Музыка:** у бросившего `BossStorm` стоит беззвучно на секунде `ShowBossDog` (держит `PlaybackSpeed`), в 51.277 вступает. `MusicController.Cover` — гроза главнее лобби и броска, `Hushed` — идёт свой показ: грозе быть тише.
 - **Проверка:** DevTools `Storm [с какой секунды] | cut | off`, кнопка «Storm» тестового сервера; `check_boss_fight` (разделы D140), тесты D140.
 
-## Магазин за Robux (D143, `docs/DONATE_PLAN.md`) — ветка donate, в Studio ещё не запускался
+## Магазин за Robux (D143, `docs/DONATE_PLAN.md`) — в main с 2026-12-30, выключен (`Store.Live = false`)
 - **Настройки:** `Config/Store` — флаг `Live`, 20 товаров (`Products`: номер, состав, цена для сайта), монеты по зонам, выходные,
   пределы; номера товаров — только здесь, 0 — товара нет. `Config/StoreImages` — номера картинок (`assets/store`),
   `Config/UITokensStore` — размеры и цвета макета (раздел `UITokens.Store`). Товары для сайта — `docs/DONATE_PRODUCTS.md`,
