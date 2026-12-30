@@ -28,6 +28,7 @@ local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
 local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
+local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -4799,10 +4800,16 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142) — загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у нового Сфинкса — загружены настоящие меши (импорт FBX)",
 	function()
 		for id, rig in
-			{ [1] = Boss1DogRig, [101] = Boss1Dog2Rig, [2] = Boss2TraderRig, [102] = Boss2Brute2Rig } :: { [number]: any }
+			{
+				[1] = Boss1DogRig,
+				[101] = Boss1Dog2Rig,
+				[2] = Boss2TraderRig,
+				[102] = Boss2Brute2Rig,
+				[104] = Boss4Sphinx2Rig,
+			} :: { [number]: any }
 		do
 			local parts = 0
 			for _, name in rig.Order do
