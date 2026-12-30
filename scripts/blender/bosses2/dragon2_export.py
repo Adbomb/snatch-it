@@ -9,8 +9,8 @@ dragon2_paint.after, модель берётся готовой из кэша to
     python dragon2_export.py <папка кадров> [model draft Head Body Wings Limbs join check pair sheet]   — без списка — всё подряд
 Один шаг в Blender: bash tools/blend.sh dragon2_export.py <папка кадров> <шаг>
   model — собрать модель в кэш <папка кадров>/dragon_full.blend, напечатать площади частей и найти грани, видные только с изнанки (turn.json);
-  draft — 36 частей без карт: Boss10Dragon2_draft.blend и .rig.json в BOSS2_TMP — считать движения, пока идёт запекание; выпуклые куски частей —
-    assets/models/Boss10Dragon2.solid.json (по ним dragon_body.py следит, чтобы крылья и хвост не резали тело);
+  draft — 36 частей без карт: Boss10Dragon2_draft.blend и .rig.json в BOSS2_TMP — считать движения, пока идёт запекание; выпуклые куски частей и доли
+    вершин (за какие части держится кожа) — assets/models/Boss10Dragon2.solid.json: по ним считаются движения, показ и мягкие меши для игры;
   <карта> — запечь одну карту; join — собрать 36 частей, FBX и rig.json; check — грани, острова, плотность; pair — кадры «до» и «после»;
   sheet — лист «до и после запекания» (Pillow, без Blender).
 Окружение: BOSS2_TMP — папка промежуточных .blend; BAKE_SS — сглаживание (4); SAMPLES — проходы кадров pair (64).
@@ -33,7 +33,7 @@ TMP = os.environ.setdefault("BOSS2_TMP", "C:/Users/uzhgb/snatch-it-tools/bosses2
 NAME = "Boss10Dragon2"
 MAPS = {"Head": ("Head", "Jaw", "BrowL", "BrowR", "LidL", "LidR", "Neck", "PadL", "PadR"),
         "Body": ("Torso", "Pelvis"),
-        "Wings": ("WingArmL", "WingForeL", "WingTipL", "FingerL", "WingArmR", "WingForeR", "WingTipR", "FingerR", "Tail1", "Tail2", "Tail3", "Tail4", "Club"),
+        "Wings": ("WingArmL", "WingForeL", "Finger1L", "Finger2L", "WingArmR", "WingForeR", "Finger1R", "Finger2R", "Tail1", "Tail2", "Tail3", "Tail4", "Club"),
         "Limbs": ("ArmUpperL", "ArmLowerL", "HandL", "ArmUpperR", "ArmLowerR", "HandR", "LegUpperL", "LegLowerL", "FootL", "LegUpperR", "LegLowerR", "FootR")}
 FLAT = ("dark",)  # краски без рисунка
 FLAT_UV = 0.5  # им — половина масштаба развёртки
@@ -147,7 +147,10 @@ def draft(out):
     S, F, obj, rows, tris, mats, solid = Q.S, Q.F, boss.obj, {}, 0, [], {}
     keys = list(boss.art.colors)
     obj.name = NAME + "Draft"
-    glow = Q.GLOW
+    glow, held = Q.GLOW, boss.skin()  # доли — пока модель цела: деление на части её уберёт
+    faces = {}
+    for f, g in zip(obj.data.polygons, boss.art.face_groups):
+        faces.setdefault(g, []).append(tuple(f.vertices))
     for i, (key, code) in enumerate(boss.art.colors.items()):
         m = bpy.data.materials.new("d_" + key)
         m.use_nodes = True
@@ -158,30 +161,25 @@ def draft(out):
             b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = color, 0.8
         mats.append(m)
     for g, o in S.split_groups(obj, SimpleNamespace(face_groups=list(boss.art.face_groups)), {g: F.V(*F.RIG[g][1]) for g in F.RIG}, col).items():
+        index = [p.material_index for p in o.data.polygons]
         o.data.materials.clear()
         for m in mats:
             o.data.materials.append(m)
+        o.data.polygons.foreach_set("material_index", index)
         o.data.transform(Matrix.Scale(F.SIZE, 4))
         o.location = o.location * F.SIZE
         co = np.array([X.AX @ v.co for v in o.data.vertices])
         lo, hi = co.min(0), co.max(0)
         tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
-        up = list(range(len(co)))  # куски части: что связано общими вершинами
-
-        def root(i):
-            while up[i] != i:
-                up[i] = up[up[i]]
-                i = up[i]
-            return i
-
-        for p in o.data.polygons:
-            for i in p.vertices[1:]:
-                up[root(i)] = root(p.vertices[0])
-        lump = {}
-        for p in o.data.polygons:
-            lump.setdefault(root(p.vertices[0]), [keys[p.material_index], set()])[1].update(p.vertices)
+        pivot = np.array(X.AX @ o.location)
+        mine = [None] * len(co)  # вершина куска → её номер в целой модели: по граням, порядок граней тот же
+        for p, q in zip(o.data.polygons, faces[g], strict=True):
+            for n in p.vertices:
+                mine[n] = min(q, key=lambda i: float(np.linalg.norm(np.array(Q.AX.transposed() @ boss.rest[i]) * F.SIZE - co[n] - pivot)))
+                assert np.linalg.norm(np.array(Q.AX.transposed() @ boss.rest[mine[n]]) * F.SIZE - co[n] - pivot) < 0.01, (g, n)
+        lumps = {i: n for n, (_, q) in enumerate(boss.lumps[g]) for i in q}
         solid[g] = {"v": [[round(float(c), 3) for c in p] for p in co], "tris": [[p.vertices[0], p.vertices[i], p.vertices[i + 1]] for p in o.data.polygons for i in range(1, len(p.vertices) - 1)],
-                    "pieces": [[k, sorted(ids)] for k, ids in lump.values()]}
+                    "pieces": [[key, [n for n, i in enumerate(mine) if lumps[i] == k]] for k, (key, _) in enumerate(boss.lumps[g])], "hold": [held[i] for i in mine]}
         rows[g] = {"parent": F.RIG[g][0], "pivot": [round(c, 4) for c in X.AX @ o.location], "center": [round(float(c), 4) for c in (lo + hi) / 2], "size": [round(float(c), 4) for c in hi - lo], "hull": X.hull(co)}
     with open(os.path.join(TMP, NAME + "_draft.rig.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"name": NAME, "size": F.SIZE, "order": list(F.RIG), "tris": tris, "parts": {n: rows[n] for n in F.RIG}}, f)
@@ -432,6 +430,23 @@ def look(kind):
     return m
 
 
+def slack(boss):
+    """Где кожа в движении открывается, 0…1 на грань, по самой открытой вершине: держится за чужую часть (у рук и ног — за любую, у туловища и таза — только за руку или
+    ногу) либо это бок и таз, которые в покое закрывает рука или нога (ближе 1,2 стада)."""
+    from mathutils.bvhtree import BVHTree
+
+    limb, of, me = ("Arm", "Hand", "Leg", "Foot", "Pad"), {}, boss.obj.data
+    for g, ids in boss.of.items():
+        of.update(dict.fromkeys(ids, g))
+    cover = BVHTree.FromPolygons(boss.rest, [tuple(f.vertices) for f, g in zip(me.polygons, boss.art.face_groups) if g.startswith(limb)])
+    out = []
+    for i, row in enumerate(boss.skin()):
+        far = 9.0 if of[i].startswith(limb) else cover.find_nearest(boss.rest[i])[3] * 4  # стады
+        share = sum(a for b, a in row if b != of[i] and (of[i].startswith(limb) or b.startswith(limb)))
+        out.append(min(max((share - 0.03) / 0.1, (2.4 - far) / 1.2, 0), 1))
+    return [max(out[i] for i in f.vertices) for f in me.polygons]
+
+
 def bake(out, kind, ss):
     import bpy
     import numpy as np
@@ -445,6 +460,8 @@ def bake(out, kind, ss):
     with open(os.path.join(out, "turn.json"), encoding="utf-8") as f:
         turn = json.load(f)
     assert turn["faces"] == len(obj.data.polygons), "модель изменилась: сначала шаг model"
+    loose = obj.data.attributes.new("loose", "FLOAT", "FACE")  # места у плеч, локтей, кистей, бёдер, колен и стоп: на сгибе открываются
+    loose.data.foreach_set("value", slack(boss))
     for i in turn["turn"]:  # подкладка, видная в щель только с изнанки: в игре там была бы дырка
         obj.data.polygons[i].flip()
         q = obj.data.attributes["rest_n"].data[i]
@@ -520,6 +537,39 @@ def baked():
     return rig, dict(zip(rig["parts"], there.objects))
 
 
+def bend(Q, boss, rig, parts):
+    """Мягкая кожа у запечённых частей: функция поза → {часть: вершины}. Доли — от той же грани и вершины собранной модели."""
+    import numpy as np
+    from mathutils import Matrix
+    from mathutils.kdtree import KDTree
+
+    held, me, made = boss.skin(), boss.obj.data, {}
+    for n, o in parts.items():
+        faces = [f for f, g in zip(me.polygons, boss.art.face_groups) if g == n]
+        tree = KDTree(len(faces))
+        mid = {f.index: sum((boss.rest[i] for i in f.vertices), Q.Vector()) / len(f.vertices) for f in faces}
+        for k, f in enumerate(faces):
+            tree.insert(mid[f.index], k)
+        tree.balance()
+        looks = [Q.Vector(np.cross(*(np.array(boss.rest[f.vertices[i]] - boss.rest[f.vertices[0]]) for i in (1, 2)))).normalized() for f in faces]
+        co, rows = [Q.PIVOT[n] + v.co / rig["size"] for v in o.data.vertices], [None] * len(o.data.vertices)
+        for f in o.data.polygons:
+            near = [k for _, k, _ in tree.find_range(sum((co[i] for i in f.vertices), Q.Vector()) / len(f.vertices), 0.002)]
+            assert near, (n, f.index, "запечённые части от другой модели")
+            pick = lambda k, i: min(faces[k].vertices, key=lambda q: (boss.rest[q] - co[i]).length)  # noqa: E731
+            k = min(near, key=lambda k: (round(sum((boss.rest[pick(k, i)] - co[i]).length for i in f.vertices), 3), -looks[k].dot(f.normal)))  # соседние куски касаются гранями: нужна та, что смотрит туда же
+            for i in f.vertices:
+                rows[i] = held[pick(k, i)]
+        names = sorted({b for r in rows if r for b, _ in r})
+        made[n] = np.c_[np.array(co), np.ones(len(co))], names, np.array([[dict(r or ()).get(b, 0.0) for b in names] for r in rows])
+
+    def place(j):
+        m = {n: np.array(j[n] @ Matrix.Translation(-Q.PIVOT[n]))[:3] for n in parts}
+        return {n: sum((co @ m[b].T) * w[:, k : k + 1] for k, b in enumerate(names)) for n, (co, names, w) in made.items()}
+
+    return place
+
+
 def check(out):
     """Треугольники как в модели; снаружи нигде не видна изнанка; острова не наезжают; плотность частей."""
     import numpy as np
@@ -554,8 +604,10 @@ def check(out):
         owner += [n] * len(o.data.polygons)
         base += len(o.data.vertices)
 
+    soft = bend(Q, boss, rig, parts)
+
     def place(j):
-        return [j[n] @ (v.co / rig["size"]) for n, o in parts.items() for v in o.data.vertices]
+        return [tuple(p) for rows in soft(j).values() for p in rows]
 
     for name, count in around(Q, faces, place).items():
         back = {}
@@ -569,6 +621,8 @@ def pair(out):
     from mathutils import Matrix
 
     Q, boss, col = load(out)
+    rig, parts = baked()
+    soft = bend(Q, boss, rig, parts)
     prev = Q.S.Preview(col)
     prev.scene.view_settings.exposure = -0.58
     Q.cycles(prev.scene)
@@ -576,10 +630,12 @@ def pair(out):
     turn = Q.KIT.turntable(prev)
     j = Q.lay(*Q.POSES["stand"]())
     boss.put(j)
-    rig, parts = baked()
+    at = soft(j)
     for n, o in parts.items():
         col.objects.link(o)
-        o.matrix_world = j[n] @ Matrix.Scale(1 / rig["size"], 4)
+        o.matrix_world = Matrix.Identity(4)
+        o.data.vertices.foreach_set("co", at[n].ravel())
+        o.data.update()
     for late in (False, True):
         boss.obj.hide_render = late
         for o in parts.values():

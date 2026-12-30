@@ -2,7 +2,7 @@
 
 Точки — как у всех новых боссов: (отступ от середины вида спереди 413, + — левый бок; столбец вида сбоку; строка листа), морда в −y,
 земля — строка 1060. Масштаб KP: рост 630 точек листа — 10,4 стада; SIZE — во сколько раз крупнее он будет в игре (старый дракон: рост 36,9,
-размах крыльев 46,8 стада; новый при SIZE 4 — 41,6 и 47,3).
+размах крыльев 46,8 стада; новый при SIZE 4 — 41,6; крылья с 2026-12-30 в полтора раза больше листа).
 RIG — подвижные части {часть: (родитель, точка вращения)}, 36 штук (предел владельца — 36).
 Формы: solid — любая замкнутая деталь, tile — плита с фаской по поверхности, scale — чешуя внахлёст по туловищу, loft — рог ступенями,
 thorn — шип, strip — кант. grad — запомнить, где у детали корень и конец: по нему краски ведут от тёмного к светлому.
@@ -17,6 +17,9 @@ import bmesh
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bosses2"))
+import dragon_skin as SKIN  # noqa: E402
+
 import boss_parts2 as P  # noqa: E402
 from boss_parts2 import H, KIT, M, SIDES, V, basis, lerp  # noqa: E402,F401
 
@@ -24,6 +27,7 @@ KP, SIZE = 0.0165, 4.0
 KIT.setup(KP, 1500, 1060)
 KIT.CFG["YK"] = 1.0
 KIT.BUDGET = 12000  # владелец 2026-12-29
+WING_ROOT, WING_BIG = Vector(SKIN.ROOT), SKIN.BIG  # плечо крыла и во сколько раз крыло больше листа (владелец 2026-12-30)
 
 RIG = {"Pelvis": (None, (0, 1640, 850)), "Torso": ("Pelvis", (0, 1590, 790)), "Neck": ("Torso", (0, 1520, 650)), "Head": ("Neck", (0, 1400, 605)),
        "Jaw": ("Head", (0, 1378, 622)), "BrowL": ("Head", (34, 1345, 566)), "BrowR": ("Head", (-34, 1345, 566)), "LidL": ("Head", (31, 1372, 602)),
@@ -32,10 +36,10 @@ RIG = {"Pelvis": (None, (0, 1640, 850)), "Torso": ("Pelvis", (0, 1590, 790)), "N
        "ArmUpperR": ("Torso", (-140, 1545, 690)), "ArmLowerR": ("ArmUpperR", (-190, 1545, 800)), "HandR": ("ArmLowerR", (-214, 1496, 892)),
        "LegUpperL": ("Pelvis", (70, 1668, 836)), "LegLowerL": ("LegUpperL", (100, 1624, 940)), "FootL": ("LegLowerL", (100, 1701, 1018)),
        "LegUpperR": ("Pelvis", (-70, 1668, 836)), "LegLowerR": ("LegUpperR", (-100, 1624, 940)), "FootR": ("LegLowerR", (-100, 1701, 1018)),
-       "WingArmL": ("Torso", (48, 1640, 640)), "WingForeL": ("WingArmL", (160, 1676, 600)), "WingTipL": ("WingForeL", (186, 1608, 472)),
-       "WingArmR": ("Torso", (-48, 1640, 640)), "WingForeR": ("WingArmR", (-160, 1676, 600)), "WingTipR": ("WingForeR", (-186, 1608, 472)),
+       **{n + t: (up + (t if up != "Torso" else ""), (k * p[0], *p[1:])) for t, k in (("L", 1), ("R", -1)) for n, up, p in (
+           ("WingArm", "Torso", SKIN.ROOT), ("WingFore", "WingArm", SKIN.grown(SKIN.ELBOW)), ("Finger1", "WingFore", SKIN.grown(SKIN.WRIST)), ("Finger2", "WingFore", SKIN.grown(SKIN.WRIST)))},
        "Tail1": ("Pelvis", (0, 1700, 838)), "Tail2": ("Tail1", (0, 1753, 896)), "Tail3": ("Tail2", (0, 1807, 939)), "Tail4": ("Tail3", (0, 1861, 971)),
-       "FingerL": ("WingTipL", (200, 1612, 480)), "FingerR": ("WingTipR", (-200, 1612, 480)), "Club": ("Tail4", (0, 1918, 989.5))}
+       "Club": ("Tail4", (0, 1918, 989.5))}
 
 # туловище от затылка до таза: (верх, низ, полуширина); по нему ложатся чешуя, шипы и горло
 BODY = P.Trunk([((1388, 556), (1372, 664), 36), ((1430, 541), (1402, 676), 50), ((1475, 544), (1424, 692), 58), ((1517, 558), (1434, 712), 66),

@@ -4,7 +4,8 @@
 Запуск: bash tools/blend.sh dragon2_motion_show.py <кадры.json> <папка> <от:до:шаг | =1,2,3> [ширина] [проб]   — рисует кадры NNNNN.jpg, готовые пропускает
 DRAGON_DRAFT=1 — черновая модель без карт (шаг draft в dragon2_export.py). Свет огня: у каждой части свой множитель свечения (Object Info → Color),
 в игре это сила свечения части. Входы частей друг в друга считает scripts/bosses2/dragon_moves.py --cuts. Устройство — по образцу sphinx2_motion_show.py.
-Зависит от: <BOSS2_TMP>/Boss10Dragon2.blend и rig.json из dragon2_export.py, карты assets/textures/art/Boss10Dragon2.
+Кожа мягкая: вершины у суставов держатся за несколько частей — доли из assets/models/Boss10Dragon2.solid.json (dragon_skin.py), как в игре у меша с костями.
+Зависит от: <BOSS2_TMP>/Boss10Dragon2.blend, rig.json и solid.json из dragon2_export.py, карты assets/textures/art/Boss10Dragon2.
 """
 
 import json
@@ -13,6 +14,7 @@ import os
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
@@ -50,6 +52,7 @@ class Boss:
                 o.parent = None
                 self.parts[part] = o
         assert set(self.parts) == set(self.rig["order"]), set(self.parts) ^ set(self.rig["order"])
+        self.skin()
         for m in {q for o in self.parts.values() for q in o.data.materials}:  # сила свечения — своя у каждой части
             nt, b = m.node_tree, bsdf(m)
             sock = b.inputs["Emission Strength"]
@@ -68,9 +71,56 @@ class Boss:
         for i, names in GLOW.items():
             for n in names:
                 self.parts[n].color = (glow[i], glow[i], glow[i], 1)
+        order = self.rig["order"]
+        m = np.array([np.array(turn(frame[n])) for n in order])
+        p = np.array([frame[n][:3] for n in order]) - np.einsum("nij,nj->ni", m, self.pivot)
         for n, o in self.parts.items():
-            v = frame[n]
-            o.matrix_world = Matrix.Translation(AX @ Vector(v[:3])) @ (AX @ turn(v) @ AX.transposed()).to_4x4()
+            co, idx, w = self.held[n]
+            out = sum((np.einsum("nij,nj->ni", m[idx[:, k]], co) + p[idx[:, k]]) * w[:, k : k + 1] for k in range(4))
+            o.data.vertices.foreach_set("co", np.c_[out[:, 0], -out[:, 2], out[:, 1]].ravel())
+            o.data.update()
+
+    def skin(self):
+        """Вершинам частей — их доли из solid.json: по месту в покое."""
+        with open(os.path.join(ROOT, "assets", "models", f"{NAME}.solid.json"), encoding="utf-8") as f:
+            solid = json.load(f)["parts"]
+        order = self.rig["order"]
+        self.pivot, self.held = np.array([self.rig["parts"][n]["pivot"] for n in order]), {}
+        for n, o in self.parts.items():
+            co = np.array([AX.transposed() @ v.co for v in o.data.vertices])
+            there = np.array(solid[n]["v"])
+            idx, w = np.zeros((len(co), 4), int), np.zeros((len(co), 4))
+            far = np.linalg.norm(there[None] - co[:, None], axis=2)  # вершина меша × вершина solid.json
+            for lump in lumps(o.data):  # у соседних кусков вершины бывают в одном месте, а доли разные: сперва ищется кусок целиком
+                ids = min((q for _, q in solid[n]["pieces"]), key=lambda q: float(far[np.ix_(lump, q)].min(1).max()))
+                ids = ids if far[np.ix_(lump, ids)].min(1).max() < 0.01 else range(len(there))
+                for i in lump:
+                    k = min(ids, key=lambda q: far[i, q])
+                    assert far[i, k] < 0.01, (n, i, far[i, k], "solid.json от другой модели: шаг draft")
+                    for q, (b, a) in enumerate(solid[n]["hold"][k]):
+                        idx[i, q], w[i, q] = order.index(b), a
+            self.held[n] = co + self.pivot[order.index(n)], idx, w
+            o.matrix_world = Matrix.Identity(4)
+
+
+def lumps(me):
+    """Связные куски меша: номера вершин."""
+    up = list(range(len(me.vertices)))
+
+    def top(i):
+        while up[i] != i:
+            up[i] = up[up[i]]
+            i = up[i]
+        return i
+
+    for e in me.edges:
+        up[top(e.vertices[0])] = top(e.vertices[1])
+    out = {}
+    for i in up:
+        out.setdefault(top(i), [])
+    for i in range(len(up)):
+        out[top(i)].append(i)
+    return list(out.values())
 
 
 class Hero:

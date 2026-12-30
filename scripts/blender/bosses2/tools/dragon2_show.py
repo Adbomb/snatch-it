@@ -51,8 +51,8 @@ col = bpy.data.collections.new("b")
 sc.collection.children.link(col)
 b = Q.Dragon(col)
 b.put(Q.lay(*Q.POSES["stand"]()))
-top = {p: max(b.obj.data.vertices[i].co.z for i in b.of[p]) * SIZE for p in ("Head", "WingTipL")}
-print("DRAGON_SIZE в стойке: рога %.1f, крылья %.1f; по листу: рога %.1f, крылья %.1f" % (top["Head"], top["WingTipL"], *(max(b.rest[i].z for i in b.of[p]) * SIZE for p in ("Head", "WingTipL"))))
+top = {p: max(b.obj.data.vertices[i].co.z for i in b.of[p]) * SIZE for p in ("Head", "Finger1L")}
+print("DRAGON_SIZE в стойке: рога %.1f, крылья %.1f; по листу: рога %.1f, крылья %.1f" % (top["Head"], top["Finger1L"], *(max(b.rest[i].z for i in b.of[p]) * SIZE for p in ("Head", "Finger1L"))))
 hero = []
 
 

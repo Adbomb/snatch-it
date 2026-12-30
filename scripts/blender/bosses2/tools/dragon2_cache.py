@@ -13,7 +13,7 @@ SKIP = ("poses", "flex", "export", "show")
 
 
 def use(Q, cache):
-    new = max(os.path.getmtime(os.path.join(HERE, f)) for f in os.listdir(HERE) if f.startswith("dragon2") and f.endswith(".py") and not any(s in f for s in SKIP))
+    new = max(os.path.getmtime(os.path.join(HERE, f)) for f in os.listdir(HERE) if f.startswith("dragon2") and f.endswith((".py", ".json")) and not any(s in f for s in SKIP))
     built = Q.Dragon.__init__
 
     def init(self, col):
@@ -24,7 +24,7 @@ def use(Q, cache):
             self.obj = there.objects[0]
             col.objects.link(self.obj)
             me, d = self.obj.data, json.loads(self.obj["d"])
-            self.art = types.SimpleNamespace(face_groups=d["groups"], colors=d["colors"], materials=list(me.materials))
+            self.art = types.SimpleNamespace(face_groups=d["groups"], colors=d["colors"], materials=list(me.materials), pieces=d["pieces"])
             self.rest, self.of = [v.co.copy() for v in me.vertices], {}
             for f, part in zip(me.polygons, self.art.face_groups):
                 for k in f.vertices:
@@ -35,7 +35,7 @@ def use(Q, cache):
                 if img.has_data and not img.packed_file and img.source == "GENERATED":
                     img.pack()
             self.obj.name = "DragonFast"
-            self.obj["d"] = json.dumps({"groups": list(self.art.face_groups), "colors": {k: [v[0]] for k, v in self.art.colors.items()}})
+            self.obj["d"] = json.dumps({"groups": list(self.art.face_groups), "pieces": self.art.pieces, "colors": {k: [v[0]] for k, v in self.art.colors.items()}})
             bpy.data.libraries.write(cache, {self.obj}, fake_user=True)
         print("DRAGON_READY", round(time.time() - t, 1))
 

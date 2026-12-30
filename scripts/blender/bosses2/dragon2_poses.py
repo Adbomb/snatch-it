@@ -8,7 +8,7 @@
 Кадр: <поза>[:<вид>]; вид — front, 34, side, back, right, low или <часть>@<угол>@<ширина окна>[@<подъём>] — сгиб крупно; touch — вместо
 кадра счёт: какие части входят друг в друга в этой позе, чего нет в покое. FAST=1 — черновые кадры без красок; CACHE=<папка> — взять готовую
 сборку оттуда (tools/dragon2_cache.py).
-Зависит от: dragon2_flex.py, d107_boss_kit.py.
+Зависит от: dragon2_flex.py, dragon2_bare.py (спрятанные грани), d107_boss_kit.py.
 """
 
 import math
@@ -16,17 +16,21 @@ import os
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dragon2_bare  # noqa: E402
 import dragon2_flex as F  # noqa: E402
 from boss_parts2 import KIT, S, V  # noqa: E402
 from dragon2_flex import EMIT, GLOW, cycles  # noqa: E402
-from dragon2_forms import KP, RIG  # noqa: E402
+from dragon2_forms import KP, RIG, SIZE, SKIN  # noqa: E402
 
 PIVOT = {n: V(*p) for n, (_, p) in RIG.items()}
 SIDES = (("L", 1), ("R", -1))
+AX = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # оси Roblox → оси модели
+FAN = SKIN.Fan()
 
 
 def rot(x=0.0, y=0.0, z=0.0):
@@ -85,8 +89,10 @@ def world(turns, move, name, r):
 class Dragon:
     def __init__(self, col):
         self.art = F.build()
+        pieces = dragon2_bare.snapshot(self.art)
         self.obj = self.art.build(col)
         KIT.cull(self.obj, self.art)
+        dragon2_bare.regrow(self.obj, self.art, pieces)  # кожа мягкая: спрятанное в покое открывается на сгибах
         F.after(self.obj, self.art)
         for i, key in enumerate(self.art.colors):
             if key in GLOW:
@@ -100,12 +106,39 @@ class Dragon:
                 self.of.setdefault(part, set()).add(i)
         freeze(me, self.art.materials)
 
+    def skin(self):
+        """За какие части держится каждая вершина (dragon_skin.hold): [(часть, доля)…] по номеру вершины."""
+        if not getattr(self, "held", None):
+            import dragon2_wing
+
+            grip = dragon2_wing.grip()
+            me = self.obj.data
+            own, info, mates = [q.value for q in me.attributes["piece"].data], self.art.pieces, dragon2_bare.hearts(self.art.pieces)
+            lumps = {}
+            for i, n in enumerate(own):
+                lumps.setdefault(info[n][0], {}).setdefault(n, []).append(i)
+            self.held = [None] * len(self.rest)
+            self.lumps = {part: [(info[n][1], ids) for n, ids in rows.items()] for part, rows in lumps.items()}
+            for part in self.lumps:
+                ids = sorted(self.of[part])
+                at = {i: n for n, i in enumerate(ids)}
+                x = np.array([AX.transposed() @ self.rest[i] for i in ids]) * SIZE
+                for i, w in zip(ids, SKIN.hold(part, x, [(info[n][1], [at[i] for i in q], mates[n], info[n][3]) for n, q in lumps[part].items()], grip)):
+                    self.held[i] = w
+        return self.held
+
     def put(self, j):
-        me = self.obj.data
-        for part, ids in self.of.items():
-            m = j[part] @ Matrix.Translation(-PIVOT[part])
-            for i in ids:
-                me.vertices[i].co = m @ self.rest[i]
+        me, m = self.obj.data, {n: np.array(j[n] @ Matrix.Translation(-PIVOT[n]))[:3] for n in RIG}
+        order = {n: i for i, n in enumerate(RIG)}
+        if not hasattr(self, "table"):
+            held = self.skin()
+            self.table = np.zeros((len(held), 4), int), np.zeros((len(held), 4))
+            for i, row in enumerate(held):
+                for k, (b, a) in enumerate(row):
+                    self.table[0][i, k], self.table[1][i, k] = order[b], a
+        all_, x = np.array([m[n] for n in RIG]), np.c_[np.array(self.rest), np.ones(len(self.rest))]
+        co = sum(np.einsum("nij,nj->ni", all_[self.table[0][:, k]], x) * self.table[1][:, k : k + 1] for k in range(4))
+        me.vertices.foreach_set("co", co.ravel())
         me.update()
 
     def touch(self, j):
@@ -156,8 +189,8 @@ KNEE = {"L": Vector((0.3, -1, 0.1)), "R": Vector((-0.3, -1, 0.1))}
 
 def pose(pelvis=None, move=(0, 0, 0), feet=None, arms=None, wings=None, tail=(), lids=0.0, **parts):
     """Собрать позу. pelvis, move — поворот и сдвиг таза (точки листа: вбок, назад, вниз); feet — {сторона: (щиколотка, поворот стопы в мире)};
-    arms — {сторона: (запястье, куда локоть, поворот кисти в мире)}, наплечник идёт за плечом, кисть None — как продолжение руки; wings — {сторона: (плечо крыла, локоть, сгиб,
-    пальцы)}, повороты записаны для левого, правое — зеркало; tail — повороты четырёх частей хвоста и булавы; lids — насколько закрыты глаза."""
+    arms — {сторона: (запястье, куда локоть, поворот кисти в мире)}, наплечник идёт за плечом, кисть None — как продолжение руки; wings — {сторона: (раскрытие, азимут,
+    подъём, наклон)}, числа dragon_skin.Fan, правое — зеркало; tail — повороты четырёх частей хвоста и булавы; lids — насколько закрыты глаза."""
     turns = {"Pelvis": pelvis or rot(), "LidL": rot(30 * lids), "LidR": rot(30 * lids), **parts}
     move = Vector((move[0], move[1], -move[2])) * KP
     for t, (ankle, foot) in (feet or {}).items():
@@ -169,9 +202,14 @@ def pose(pelvis=None, move=(0, 0, 0), feet=None, arms=None, wings=None, tail=(),
             world(turns, move, "Hand" + t, hand)
         lift = Matrix.Identity(3).to_quaternion().slerp(turns["ArmUpper" + t].to_3x3().to_quaternion(), PAD)
         turns["Pad" + t] = lift.to_matrix().to_4x4()
+    if wings:
+        chest = lay(turns, move)["Torso"].to_3x3()
+        face = chest @ Vector((0, -1, 0))
+        yaw = Matrix.Rotation(math.atan2(face.x, -face.y), 3, "Z")
     for t, turn in (wings or {}).items():
-        for n, (x, y, z) in zip(("WingArm", "WingFore", "WingTip", "Finger"), turn):
-            turns[n + t] = rot(x, y, z) if t == "L" else rot(x, -y, -z)
+        for n, r in zip(("WingArm", "WingFore", "Finger1", "Finger2"), FAN.turns(turn)):
+            r = AX @ Matrix((r if t == "L" else SKIN.FLIP @ r @ SKIN.FLIP).tolist()) @ AX.transposed()
+            turns[n + t] = (chest.inverted() @ yaw @ r if n == "WingArm" else r).to_4x4()
     for n, r in zip(("Tail1", "Tail2", "Tail3", "Tail4", "Club"), tail):
         turns[n] = rot(*r)
     return turns, move
@@ -194,14 +232,11 @@ def bend(k=1):
         out["LegUpper" + t] = rot((-50 if s > 0 else 25) if k > 0 else -25, -8 * s)
         out["LegLower" + t] = rot((50 if s > 0 else -20) if k > 0 else 40)
         out["Foot" + t] = rot(-25 * k)
-        out["WingArm" + t] = rot(10 * k, 18 * k * s, 15 * k * s)
-        out["WingFore" + t] = rot(0, 14 * k * s, 10 * k * s)
-        out["Finger" + t] = rot(0, -30 * s if k > 0 else 10 * s, 0)
-    return out, (0, 0, 0)
+    return pose(out.pop("Pelvis", None), wings=both(*((1.0, 0, 30, 20) if k > 0 else (0.0, 80, 0, 10))), **out)
 
 
-def both(*turn):
-    return {"L": turn, "R": turn}
+def both(*pose):
+    return {"L": pose, "R": pose}
 
 
 def claw(up, out=0.0, turn=0.0):
@@ -218,28 +253,28 @@ def tail():
 def stand():
     """Стойка: тяжело осел, когти наготове, крылья приоткрыты, голова опущена и повёрнута к зрителю: глаза видны снизу."""
     return pose(rot(3, 0, 3), (0, 0, 12), {"L": ((112, 1682, 1018), rot(0, 0, 12)), "R": ((-108, 1730, 1018), rot(0, 0, -12))},
-                {"L": ((236, 1440, 868), None, claw(12, 0, -8)), "R": ((-230, 1470, 880), None, claw(6, 0, 10))}, both((4, 5, 8), (0, 4, 0), (0, 0, 0), (0, -8, 0)),
+                {"L": ((236, 1440, 868), None, claw(12, 0, -8)), "R": ((-230, 1470, 880), None, claw(6, 0, 10))}, both(0.5, 42, 3, 8),
                 ((2, 0, 14), (-1, 0, 20), (-4, 0, 20), (-7, 0, 16), (-3, 0, 6)), Torso=rot(-2, 0, 3), Neck=rot(7, 0, -8), Head=rot(10, 0, -10), Jaw=rot(-4))
 
 
 def step():
     """Шаг: левая нога далеко впереди, правая толкается носком, корпус навалился вперёд, руки вразмах, хвост в противовес."""
     return pose(rot(8, -4, -10), (6, -30, 30), {"L": ((104, 1560, 1018), rot(0, 0, 4)), "R": ((-100, 1796, 968), rot(30, 0, -6))},
-                {"L": ((246, 1540, 872), None, claw(-6, 6, 0)), "R": ((-222, 1350, 836), None, claw(60, 0, 6))}, both((-6, 8, 14), (0, 6, 0), (0, 0, 0), (0, -14, 0)),
+                {"L": ((246, 1540, 872), None, claw(-6, 6, 0)), "R": ((-222, 1350, 836), None, claw(60, 0, 6))}, both(0.45, 46, 4, 10),
                 ((-4, 0, -3), (-3, 0, -6), (-1, 0, -8), (2, 0, -8)), Torso=rot(4, 4, 16), Neck=rot(-4, 0, -4), Head=rot(0, 0, -4), Jaw=rot(-10))
 
 
 def swing():
     """Замах: правая лапа высоко над рогами, когти раскрыты вперёд, корпус развёрнут, левая выставлена вперёд, крылья вскинуты."""
     return pose(rot(-6, 4, -12), (-8, 14, 16), {"L": ((116, 1590, 1018), rot(0, 0, 8)), "R": ((-118, 1790, 1018), rot(0, 0, -30))},
-                {"L": ((246, 1390, 800), None, claw(56, 0, -10)), "R": ((-286, 1540, 520), Vector((-1, 0.3, 0.2)), claw(140, -14, -10))}, both((-10, 4, 12), (0, 8, 0), (0, 0, 0), (0, -30, 0)),
+                {"L": ((246, 1390, 800), None, claw(56, 0, -10)), "R": ((-286, 1540, 520), Vector((-1, 0.3, 0.2)), claw(140, -14, -10))}, both(0.7, 34, 10, 12),
                 ((9, 0, 14), (0, 0, 16), (-4, 0, 14), (-7, 0, 10)), Torso=rot(-8, 6, -26), Neck=rot(6, 0, 12), Head=rot(6, 0, 12), Jaw=rot(-4))
 
 
 def slam():
     """Удар в землю: корпус рухнул вперёд за правой лапой, ладонь плашмя в землю, левая лапа отведена в сторону, крылья вздыблены."""
     return pose(rot(26, -5, 6), (0, -30, 52), {"L": ((118, 1720, 1018), rot(0, 0, 14)), "R": ((-112, 1560, 1018), rot(0, 0, -10))},
-                {"L": ((336, 1500, 806), Vector((0.7, 0.7, -0.6)), claw(70, 25, 0)), "R": ((-186, 1330, 996), Vector((-1, 0.2, -0.3)), claw(66, 0, 6))}, both((-10, -12, 6), (-14, 0, 0), (0, 0, 0), (0, -26, 0)),
+                {"L": ((336, 1500, 806), Vector((0.7, 0.7, -0.6)), claw(70, 25, 0)), "R": ((-186, 1330, 996), Vector((-1, 0.2, -0.3)), claw(66, 0, 6))}, both(0.8, 38, 28, 25),
                 ((-24, 0, 6), (-5, 0, 8), (2, 0, 8), (6, 0, 8)), Torso=rot(12, -11, 18), Neck=rot(-14, 0, -4), Head=rot(-18, 5, -4), Jaw=rot(8))
 
 
@@ -247,15 +282,15 @@ def roar():
     """Рык: грудь вперёд и вверх, ладони раскрыты к зрителю когтями вверх, крылья вскинуты и раскрыты во всю ширь, пасть до упора."""
     return pose(rot(-9), (0, 6, 14), {"L": ((128, 1660, 1018), rot(0, 0, 18)), "R": ((-128, 1730, 1018), rot(0, 0, -20))},
                 {"L": ((326, 1450, 742), Vector((0.5, 0.8, -0.9)), claw(128, 26)), "R": ((-322, 1430, 762), Vector((-0.5, 0.8, -0.9)), claw(128, -26))},
-                both((2, 8, -8), (0, 0, 0), (0, 0, 0), (0, -38, 0)), ((16, 0, 10), (2, 0, 14), (-3, 0, 14), (-6, 0, 12)), Torso=rot(-8), Neck=rot(4, 0, -5), Head=rot(6, 0, -5), Jaw=rot(16),
+                both(1.0, 16, 14, 16), ((16, 0, 10), (2, 0, 14), (-3, 0, 14), (-6, 0, 12)), Torso=rot(-8), Neck=rot(4, 0, -5), Head=rot(6, 0, -5), Jaw=rot(16),
                 BrowL=rot(0, 6), BrowR=rot(0, -6))
 
 
 def sleep():
-    """Сон: лёг на брюхо, морда на земле между лапами, глаза закрыты, крылья сложены низко и накрывают бока, как плащ, хвост обвил бок (углы крыльев подобраны счётом: сквозь тело не идут)."""
+    """Сон: лёг на брюхо, морда на земле между лапами, глаза закрыты, крылья сложены вдоль боков, хвост обвил бок."""
     return pose(rot(30), (0, 0, 124), {"L": ((176, 1610, 1018), rot(0, 0, 34)), "R": ((-176, 1610, 1018), rot(0, 0, -34))},
                 {"L": ((168, 1318, 986), Vector((1, 0.4, 0.2)), claw(66, 0, 10)), "R": ((-160, 1340, 986), Vector((-1, 0.4, 0.2)), claw(66, 0, -10))},
-                {"L": ((-62, 45, -28), (48, 41, 35), (6, -5, -4), (5, -5, -4)), "R": ((-14, 64, -22), (-3, 35, -17), (9, -6, -3), (11, -7, -2))},
+                both(0.0, 68, -14, 14),
                 ((-17, 0, 33), (11, 0, 31), (17, 0, 31), (17, 0, 31), (16, 0, 21)), 1.0, Torso=rot(6), Neck=rot(4, 0, 6), Head=rot(-28, 5, 8), Jaw=rot(SHUT), BrowL=rot(4), BrowR=rot(4))
 
 
@@ -326,7 +361,7 @@ def main():
         what, _, view = name.partition(":")
         j = lay(*POSES[what]())
         model.put(j)
-        print("DRAGON_POSE", what, "ниже земли (точки листа):", {p: model.low(p) for p in ("FootL", "FootR", "HandL", "HandR", "Tail2", "Tail4", "Club", "Pelvis", "Torso", "Jaw", "FingerL")})
+        print("DRAGON_POSE", what, "ниже земли (точки листа):", {p: model.low(p) for p in ("FootL", "FootR", "HandL", "HandR", "Tail2", "Tail4", "Club", "Pelvis", "Torso", "Jaw", "Finger1L")})
         if view == "touch":
             calm = calm or model.touch(lay({}))
             print("DRAGON_TOUCH", what, sorted(((n - calm.get(k, 0), *k) for k, n in model.touch(j).items() if n > calm.get(k, 0) + 6), reverse=True))

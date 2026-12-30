@@ -15,7 +15,7 @@ from beast import even, knock, spring
 from dragon_body import CHANNELS, FPS, HUNG, RX, SIDES, Solid, exp, log, smooth
 from scipy.interpolate import PchipInterpolator
 
-WAVE = {"hip": -0.08, "pel": -0.12, "chest": -0.02, "neck": 0.04, "head": 0.09, "jaw": 0.06, "ha": 0.05, "hr": 0.1, "w1": 0.03, "w2": 0.07, "w3": 0.09, "w4": 0.13, "t1": 0.0, "t2": 0.06, "t3": 0.12, "t4": 0.18, "t5": 0.23}
+WAVE = {"hip": -0.08, "pel": -0.12, "chest": -0.02, "neck": 0.04, "head": 0.09, "jaw": 0.06, "ha": 0.05, "hr": 0.1, "wg": 0.06, "t1": 0.0, "t2": 0.06, "t3": 0.12, "t4": 0.18, "t5": 0.23}
 SOFT = {"hip": (1.9, 0.66), "pel": (1.8, 0.62), "chest": (1.8, 0.58), "neck": (1.9, 0.58), "head": (1.8, 0.56), "ha": (2.3, 0.62), "hr": (2.0, 0.55), "sh": (2.4, 0.6)}  # Гц, затухание
 FEET = ("ft", "fr")
 REST, CALM = 0.3, 0.42  # за сколько секунд до конца клипа успокаиваются тело, крылья и хвост
@@ -126,9 +126,9 @@ class Clip:
             out["chest"][:, 0] += nod * k
             out["neck"][:, 0] += 0.8 * nod * knock(t, at + 0.05, freq, fade)
             out["head"][:, 0] += 1.1 * nod * knock(t, at + 0.1, freq, fade)
-            for s, k in zip(SIDES, (1, -1)):
-                out["w1" + s][:, 2] -= 0.5 * k * wings * knock(t, at + 0.05, freq, fade)
-                out["w4" + s][:, 2] -= k * wings * knock(t, at + 0.14, freq, fade)
+            for s in SIDES:
+                out["wg" + s][:, 2] -= wings * knock(t, at + 0.05, freq, fade)
+                out["wg" + s][:, 0] -= 0.012 * wings * knock(t, at + 0.14, freq, fade)
         for ch in out:
             hz = SOFT.get(base(ch))
             if hz and len(t) > 2:
@@ -183,7 +183,7 @@ class Clip:
         """Тело не уходит в землю и само в себя (D142 п. 16): таз выше — живот лежит на земле; шея выше — на земле лежит подбородок; раскрытая
         челюсть чуть отвисает, а где этого мало, шея подаётся вперёд и голова откидывается — челюсть не входит в шею и грудь. Поправки заранее и плавно, миг касания не сдвигается."""
         rig, n = self.rig, len(v["hip"])
-        rig.solid = rig.solid or Solid()
+        rig.solid = rig.solid or Solid(rig)
         body = lambda i, **more: rig.body({ch: more.get(ch, v[ch][i]) for ch in v})  # noqa: E731
         rows = [body(i) for i in range(n)]
         v["hip"][:, 1] += even([max(0.0, BELLY - rig.low(j, "Pelvis"), CHIN - rig.low(j, "Torso")) for j in rows], 17, 5.0)
