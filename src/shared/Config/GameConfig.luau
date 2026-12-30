@@ -1059,6 +1059,9 @@ GameConfig.MonsterLight = {
 	Zones = { [4] = 1, [8] = 0.4, [10] = 2, [12] = 1 } :: { [number]: number },
 	-- яркость света в руках (Carry) по зонам, где нужна своя; в остальных тёмных — Carry.Brightness
 	CarryZones = { [8] = 1 } :: { [number]: number },
+	-- босс второго акта (D142 п. 16): вид модели (Config/BossLooks) — доля яркости прожектора сцены, в любой зоне. Тон акта
+	-- темнее обычного (CaptureVfx.Grade.Boss), и тёмная кожа нового Барахольщика уходит в чёрное; у остальных боссов света нет
+	Bosses = { [102] = 3 } :: { [number]: number },
 	-- холодный белый: тёплый красит белую шерсть в персик; сцена поимки — сильнее и холоднее (её кадр окрашен ступенью).
 	-- Ahead, Above, Aim, Range — в наибольших размерах монстра; Angle — прожектор (World/MonsterLight)
 	Carry = { Color = Color3.fromHex("DCE8FF"), Brightness = 0.6, Ahead = 1.1, Above = 1.1, Range = 3 },

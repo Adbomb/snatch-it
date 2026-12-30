@@ -3,11 +3,13 @@
 -- клиента без теней; стоит между монстром и камерой (свет изнутри тела его не освещает), место и дальность — от размера
 -- монстра. В руках — PointLight чуть выше; в сцене поимки — узкий SpotLight на уровне груди (у вида есть Angle): смотрит
 -- на тело, а на пол ложится вскользь — точечный выжигал светлый пол зоны 4 до белого.
--- Числа и тёмные зоны — GameConfig.MonsterLight. Зависит от Config/GameConfig.
+-- Числа и тёмные зоны — GameConfig.MonsterLight. Зависит от Config/GameConfig, Config/BossLooks (свет у босса — по виду модели).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("GameConfig"))
+local Config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config")
+local BossLooks = require(Config:WaitForChild("BossLooks"))
+local GameConfig = require(Config:WaitForChild("GameConfig"))
 
 local L = GameConfig.MonsterLight
 
@@ -38,6 +40,11 @@ end
 -- Доля яркости прожектора сцены поимки в зоне zone (GameConfig.MonsterLight.Zones).
 function MonsterLight.Power(zone: number?): number
 	return zone and L.Zones[zone] or 1
+end
+
+-- Доля яркости прожектора у босса второго акта (GameConfig.MonsterLight.Bosses по виду модели); nil — света у него нет.
+function MonsterLight.Boss(zone: number?): number?
+	return if zone then L.Bosses[BossLooks.Id(zone)] else nil
 end
 
 -- Доля яркости света в руках в зоне zone: своё число зоны — GameConfig.MonsterLight.CarryZones.

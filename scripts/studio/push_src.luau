@@ -1,8 +1,9 @@
--- Перенос src/ в Studio без плагина Rojo: Edit, через MCP execute_luau (вставить целиком). Сначала — scripts/studio/push_src.py.
+-- Перенос src/ в Studio без плагина Rojo. Лежит в том же файле, что собирает scripts/studio/push_src.py; звать одной строкой
+-- в Edit через MCP execute_luau:
+--   local box = game:GetObjects("rbxasset://textures/snatch_push.rbxm")[1] return require(box.Push)(box)
 -- Меняет только отличия: исходники скриптов, шаблоны Looks; лишнее убирает, новое добавляет. В конце сверяет всё ещё раз.
 -- Ручные правки в Studio затрёт, как и Rojo. Живой плагин Rojo («Disconnect» в его окне) — не запускать.
 local SES = game:GetService("ScriptEditorService")
-local box = game:GetObjects("rbxasset://textures/snatch_push.rbxm")[1]
 local LOOK =
 	{ "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap", "EmissiveMaskContent", "EmissiveStrength", "AlphaMode" }
 local said, scripts, writes = {}, 0, 0
@@ -68,40 +69,45 @@ local function sync(from: Instance, to: Instance, fix: boolean)
 	end
 end
 
-for pass = 1, 2 do
-	for _, node in box:GetChildren() do
-		local path = string.split(node.Name, ".")
-		local at: Instance = game:GetService(path[1] :: any)
-		for i = 2, #path - 1 do
-			at = (at :: any)[path[i]]
-		end
-		local last = path[#path]
-		local whole = #path == 1 -- папка целиком ложится в службу (ReplicatedFirst)
-		local target = if whole then at else at:FindFirstChild(last)
-		if target and (whole or target.ClassName == node.ClassName) then
-			if node:IsA("LocalizationTable") then
-				if #(node :: any):GetEntries() ~= #(target :: any):GetEntries() then
-					table.insert(said, "таблица " .. last .. ": число строк другое")
+return function(box: Instance): string
+	for pass = 1, 2 do
+		for _, node in box:GetChildren() do
+			if node.Name == "Push" then
+				continue -- сам переносчик
+			end
+			local path = string.split(node.Name, ".")
+			local at: Instance = game:GetService(path[1] :: any)
+			for i = 2, #path - 1 do
+				at = (at :: any)[path[i]]
+			end
+			local last = path[#path]
+			local whole = #path == 1 -- папка целиком ложится в службу (ReplicatedFirst)
+			local target = if whole then at else at:FindFirstChild(last)
+			if target and (whole or target.ClassName == node.ClassName) then
+				if node:IsA("LocalizationTable") then
+					if #(node :: any):GetEntries() ~= #(target :: any):GetEntries() then
+						table.insert(said, "таблица " .. last .. ": число строк другое")
+					end
+				else
+					if differs(node, target) then
+						table.insert(said, "правка " .. last)
+						if pass == 1 then
+							local source = (node :: any).Source
+							SES:UpdateSourceAsync(target :: any, function()
+								return source
+							end)
+						end
+					end
+					sync(node, target, pass == 1)
 				end
 			else
-				if differs(node, target) then
-					table.insert(said, "правка " .. last)
-					if pass == 1 then
-						local source = (node :: any).Source
-						SES:UpdateSourceAsync(target :: any, function()
-							return source
-						end)
-					end
-				end
-				sync(node, target, pass == 1)
+				table.insert(said, "нет узла " .. node.Name)
 			end
-		else
-			table.insert(said, "нет узла " .. node.Name)
+		end
+		if pass == 1 then
+			table.insert(said, "— сверка —")
 		end
 	end
-	if pass == 1 then
-		table.insert(said, "— сверка —")
-	end
+	box:Destroy()
+	return ("скриптов %d, записано %d\n%s"):format(scripts, writes, table.concat(said, "\n"))
 end
-box:Destroy()
-return ("скриптов %d, записано %d\n%s"):format(scripts, writes, table.concat(said, "\n"))

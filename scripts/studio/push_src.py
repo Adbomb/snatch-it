@@ -1,7 +1,8 @@
 """Перенос src/ в открытую Studio без плагина Rojo (плагин висит на «Connect», владельца нет; BUGS «Перенос без Rojo»).
 
   python scripts/studio/push_src.py            собрать src/ в content/textures/snatch_push.rbxm запущенной Studio
-  → в Studio (Edit, execute_luau) — текст scripts/studio/push_src.luau целиком: переносит только отличия и сверяет всё
+  → в Studio (Edit, execute_luau) — одна строка, она переносит только отличия и сверяет всё (scripts/studio/push_src.luau):
+    local box = game:GetObjects("rbxasset://textures/snatch_push.rbxm")[1] return require(box.Push)(box)
   python scripts/studio/push_src.py --clean    убрать файл
 
 Собирает rojo build (сервер не нужен), пути берёт из default.project.json. Папка другая (рабочее дерево другого чата) —
@@ -38,6 +39,8 @@ def walk(node, path):
 
 
 walk(tree, [])
+here = os.path.dirname(os.path.abspath(__file__))
+box["Push"] = {"$path": os.path.join(here, "push_src.luau").replace("\\", "/")}
 with tempfile.TemporaryDirectory() as tmp:
     project = os.path.join(tmp, "push.project.json")
     json.dump({"name": "SnatchPush", "tree": box}, open(project, "w", encoding="utf-8"))
@@ -46,4 +49,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if done.returncode:
         sys.exit(done.stderr or done.stdout)
 print(f"собрано: {out}, {os.path.getsize(out) // 1024} КБ, узлы: {', '.join(k for k in box if k[0] != '$')}")
-print("дальше — execute_luau (Edit) с текстом scripts/studio/push_src.luau, потом --clean")
+print('дальше — execute_luau (Edit): local box = game:GetObjects("rbxasset://textures/snatch_push.rbxm")[1] return require(box.Push)(box)')
+print("потом --clean")

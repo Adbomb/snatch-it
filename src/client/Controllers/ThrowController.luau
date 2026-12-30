@@ -912,9 +912,11 @@ local function fullStop(rest: Vector3): Vector3
 	return rest + Vector3.new(C.MonsterSide * (C.MonsterGap + halfWidth), 0, -0.4)
 end
 
--- Мягкий свет у монстра показа в тёмной зоне броска (D110 п. 4): идёт за монстром, уходит вместе с ним; у босса его нет.
+-- Мягкий свет у монстра показа в тёмной зоне броска (D110 п. 4): идёт за монстром, уходит вместе с ним. У босса — только
+-- там, где он назначен виду модели (GameConfig.MonsterLight.Bosses, D142 п. 16), зато в любой зоне.
 function D79.lightMonster(model: Model, centre: Vector3, size: Vector3)
-	local dark = not monsterBoss and result ~= nil and D79.MonsterLight.Dark(result.zone)
+	local own = if monsterBoss then D79.MonsterLight.Boss(result and result.boss) else nil
+	local dark = own ~= nil or (not monsterBoss and result ~= nil and D79.MonsterLight.Dark(result.zone))
 	local light = D79.light
 	if light and (not dark or light.model ~= model) then
 		light.handle:Destroy()
@@ -925,7 +927,7 @@ function D79.lightMonster(model: Model, centre: Vector3, size: Vector3)
 		return
 	end
 	if not light then
-		local power = D79.MonsterLight.Power(result and result.zone)
+		local power = own or D79.MonsterLight.Power(result and result.zone)
 		light = { model = model, handle = D79.MonsterLight.New(effects(), GameConfig.MonsterLight.Scene, power) }
 		D79.light = light
 		model.Destroying:Once(function()
