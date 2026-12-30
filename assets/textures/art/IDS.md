@@ -108,3 +108,10 @@ MeshId — `assets/models/Boss1_meshids.json`, в игре — `Config/ItemModel
 `assets/models/Boss2Brute2_meshids.json`, `BossModels[102]`. Карты (`assets/textures/art/Boss2Brute2/`, цвет и рельеф для Head,
 Body, Pack, Limbs, свечение — только Head и Pack, всего 10 штук): номера — `assets/textures/art/Boss2Brute2_maps.json`, шаблоны
 `Looks/Boss102_*`. Цвет перед загрузкой осветлён на 15–20 % (`LIFT` в `brute2_export.py`) — по примерке в зоне 2.
+
+## 2026-12-30 — новый Сфинкс (D142 п. 17, разрешение владельца 2026-12-30: одна загрузка, 13 файлов)
+
+Модель `assets/models/Boss4Sphinx2.fbx` — Open Cloud, модель-источник 122669852271935 (модерация Approved), 36 частей:
+`assets/models/Boss4Sphinx2_meshids.json`, `BossModels[104]`. Карты (`assets/textures/art/Boss4Sphinx2/`, цвет, рельеф и свечение для Head,
+Body, Wings, Limbs — 12 штук): номера — `assets/textures/art/Boss4Sphinx2_maps.json`, шаблоны `Looks/Boss104_*`. Цвет перед загрузкой
+осветлён (`LIFT = 1,35` в `sphinx2_export.py`) — по примерке в зоне 4 и у музеев.

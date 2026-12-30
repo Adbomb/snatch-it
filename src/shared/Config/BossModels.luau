@@ -281,6 +281,47 @@ local BRUTE2_MESHES: { [string]: number } = {
 	Torso = 98478605708348,
 }
 
+-- Новый Сфинкс (D142 п. 17): MeshId 36 частей из Boss4Sphinx2.fbx (загружен 2026-12-30, модель 122669852271935;
+-- assets/models/Boss4Sphinx2_meshids.json; карты — assets/textures/art/Boss4Sphinx2_maps.json).
+local SPHINX2_MESHES: { [string]: number } = {
+	BHockL = 73808395850840,
+	BHockR = 102574758992905,
+	BLowerL = 93614896733477,
+	BLowerR = 97799979714710,
+	BPawL = 94845719848470,
+	BPawR = 87680590469886,
+	BUpperL = 114409918811976,
+	BUpperR = 138471568523086,
+	BrowL = 113918681457311,
+	BrowR = 93469323390094,
+	EarL = 84124037487059,
+	EarR = 134418112678250,
+	EyelidL = 82075624503786,
+	EyelidR = 78918539957788,
+	FLowerL = 110124730614160,
+	FLowerR = 131050901557350,
+	FPawL = 83516272549267,
+	FPawR = 92329355220430,
+	FUpperL = 88998151740129,
+	FUpperR = 118469553087892,
+	Head = 112928491746344,
+	Jaw = 94928358819438,
+	Neck = 110731902661889,
+	NemesL = 84000317491036,
+	NemesR = 121041402319619,
+	Pelvis = 139908684352769,
+	Pendant = 125654174902903,
+	Tail1 = 110658706807506,
+	Tail2 = 125363825876172,
+	Tail3 = 117826720120216,
+	Tassel = 95171767318919,
+	Torso = 74871146346874,
+	WingL = 99525659473720,
+	WingR = 136275261063023,
+	WingTipL = 101267329899483,
+	WingTipR = 73432854462640,
+}
+
 local function ids(list: { [string]: number }): { [string]: string }
 	local out = {}
 	for part, id in list do
@@ -448,6 +489,33 @@ return table.freeze({
 			},
 		},
 		meshes = ids(BRUTE2_MESHES),
+		turn = 180,
+	} :: BossModel,
+	[104] = {
+		name = "Snoozy Sphinx",
+		maps = {
+			Head = {
+				color = "rbxassetid://101927161089989",
+				normal = "rbxassetid://106269470589430",
+				glow = "rbxassetid://122052422627877",
+			},
+			Body = {
+				color = "rbxassetid://118489790755781",
+				normal = "rbxassetid://77851739854887",
+				glow = "rbxassetid://83855760048553",
+			},
+			Wings = {
+				color = "rbxassetid://73492526042436",
+				normal = "rbxassetid://133418313515809",
+				glow = "rbxassetid://106584047254373",
+			},
+			Limbs = {
+				color = "rbxassetid://111658413606817",
+				normal = "rbxassetid://113661922434155",
+				glow = "rbxassetid://138926897258879",
+			},
+		},
+		meshes = ids(SPHINX2_MESHES),
 		turn = 180,
 	} :: BossModel,
 })
