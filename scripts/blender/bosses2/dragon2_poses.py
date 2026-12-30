@@ -6,7 +6,8 @@
 
 Запуск: tools/blend.sh dragon2_poses.py <папка> "<кадры через ;>"
 Кадр: <поза>[:<вид>]; вид — front, 34, side, back, right, low или <часть>@<угол>@<ширина окна>[@<подъём>] — сгиб крупно; touch — вместо
-кадра счёт: какие части входят друг в друга в этой позе, чего нет в покое. FAST=1 — черновые кадры без красок.
+кадра счёт: какие части входят друг в друга в этой позе, чего нет в покое. FAST=1 — черновые кадры без красок; CACHE=<папка> — взять готовую
+сборку оттуда (tools/dragon2_cache.py).
 Зависит от: dragon2_flex.py, d107_boss_kit.py.
 """
 
@@ -147,6 +148,7 @@ def freeze(me, mats):
 
 
 # ── позы: функция → (повороты, сдвиг) ─────────────────────────────────────────────────────────────────────────────────
+SHUT = -24  # пасть закрыта, градусы
 PAD = 0.5  # какую долю поворота плеча повторяет наплечник
 OUT = {"L": Vector((1, 0.6, 0.1)), "R": Vector((-1, 0.6, 0.1))}  # локти — наружу и назад
 KNEE = {"L": Vector((0.3, -1, 0.1)), "R": Vector((-0.3, -1, 0.1))}
@@ -217,7 +219,7 @@ def stand():
     """Стойка: тяжело осел, когти наготове, крылья приоткрыты, голова опущена и повёрнута к зрителю: глаза видны снизу."""
     return pose(rot(3, 0, 3), (0, 0, 12), {"L": ((112, 1682, 1018), rot(0, 0, 12)), "R": ((-108, 1730, 1018), rot(0, 0, -12))},
                 {"L": ((236, 1440, 868), None, claw(12, 0, -8)), "R": ((-230, 1470, 880), None, claw(6, 0, 10))}, both((4, 5, 8), (0, 4, 0), (0, 0, 0), (0, -8, 0)),
-                ((4, 0, 8), (-2, 0, 12), (-5, 0, 12), (-6, 0, 10)), Torso=rot(-2, 0, 3), Neck=rot(7, 0, -8), Head=rot(10, 0, -10), Jaw=rot(-4))
+                ((2, 0, 14), (-1, 0, 20), (-4, 0, 20), (-7, 0, 16), (-3, 0, 6)), Torso=rot(-2, 0, 3), Neck=rot(7, 0, -8), Head=rot(10, 0, -10), Jaw=rot(-4))
 
 
 def step():
@@ -250,13 +252,14 @@ def roar():
 
 
 def sleep():
-    """Сон: лёг на брюхо, морда на земле между лапами, глаза закрыты, крылья опущены на бока, хвост обвил бок."""
+    """Сон: лёг на брюхо, морда на земле между лапами, глаза закрыты, крылья сложены низко и накрывают бока, как плащ, хвост обвил бок (углы крыльев подобраны счётом: сквозь тело не идут)."""
     return pose(rot(30), (0, 0, 124), {"L": ((176, 1610, 1018), rot(0, 0, 34)), "R": ((-176, 1610, 1018), rot(0, 0, -34))},
-                {"L": ((168, 1318, 986), Vector((1, 0.4, 0.2)), claw(66, 0, 10)), "R": ((-160, 1340, 986), Vector((-1, 0.4, 0.2)), claw(66, 0, -10))}, both((-28, 52, 0), (0, 8, 0), (0, 0, 0), (0, 4, 0)),
-                ((-6, 0, 26), (10, 0, 34), (16, 0, 38), (14, 0, 34)), 1.0, Torso=rot(6), Neck=rot(4, 0, 6), Head=rot(-28, 5, 8), Jaw=rot(-20), BrowL=rot(4), BrowR=rot(4))
+                {"L": ((168, 1318, 986), Vector((1, 0.4, 0.2)), claw(66, 0, 10)), "R": ((-160, 1340, 986), Vector((-1, 0.4, 0.2)), claw(66, 0, -10))},
+                {"L": ((-62, 45, -28), (48, 41, 35), (6, -5, -4), (5, -5, -4)), "R": ((-14, 64, -22), (-3, 35, -17), (9, -6, -3), (11, -7, -2))},
+                ((-17, 0, 33), (11, 0, 31), (17, 0, 31), (17, 0, 31), (16, 0, 21)), 1.0, Torso=rot(6), Neck=rot(4, 0, 6), Head=rot(-28, 5, 8), Jaw=rot(SHUT), BrowL=rot(4), BrowR=rot(4))
 
 
-POSES = {"built": built, "tail": tail, "stand": stand, "step": step, "swing": swing, "slam": slam, "roar": roar, "sleep": sleep, "bend": bend, "bend2": lambda: bend(-1)}
+POSES = {"built": built, "tail": tail, "stand": stand, "step": step, "swing": swing, "slam": slam, "roar": roar, "sleep": sleep, "bend": bend, "bend2": lambda: bend(-1), "shut": lambda: ({"Jaw": rot(SHUT)}, (0, 0, 0))}
 
 
 # ── кадры ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -291,6 +294,9 @@ def shoot(prev, turn, model, j, view, path):
         wide, tall = (max(xs) - min(xs)) * 1.14, (max(zs) - min(zs)) * 1.14
     turn.rotation_euler = (0, 0, -math.radians(ang))
     c, far, big = Matrix.Rotation(math.radians(ang), 4, "Z") @ mid, 60.0, max(wide, tall)
+    for o in prev.scene.objects:  # взгляд снизу — без пола
+        if o.name.startswith("Floor"):
+            o.hide_render = up < -0.05
     prev.shot(path, c + Vector((0, -far, far * up)), c, 36 * far / big, (round(side * wide / big), round(side * tall / big)))
 
 
@@ -299,6 +305,10 @@ def main():
     out, names = os.path.abspath(argv[0]), argv[1].split(";")
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    if os.environ.get("CACHE"):  # готовая сборка из файла: черновики за секунды
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+        import dragon2_cache
+        dragon2_cache.use(sys.modules["dragon2_poses"] if "dragon2_poses" in sys.modules else sys.modules[__name__], os.path.join(os.environ["CACHE"], "dragon_full.blend"))
     col = bpy.data.collections.new("poses")
     bpy.context.scene.collection.children.link(col)
     model = Dragon(col)
