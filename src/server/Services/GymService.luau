@@ -9,7 +9,7 @@
 -- сам проверяет владельца, расстояние, уровень и монеты. Сила, монеты и уровень гантели — в профиле; для
 -- интерфейса — атрибуты игрока Strength, Coins, DumbbellLevel, Training и MuseumBonus (сила музея в целых процентах — для
 -- таблички; обновляется, когда экспонат встал на место или ушёл с него).
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PlotService, CarryService, ItemRegistry,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, PerkService, PlotService, CarryService, ItemRegistry,
 -- Config/Items, Config/Rarities, GameConfig, Remotes, NumberFormat, World/HandDumbbell, Util/Prompts, Util/Notify,
 -- Util/RateLimiter, Util/Validate.
 
@@ -28,6 +28,7 @@ local Server = ServerScriptService.Server
 local CarryService = require(Server.Services.CarryService)
 local DataService = require(Server.Services.DataService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
+local PerkService = require(Server.Services.PerkService)
 local PlotService = require(Server.Services.PlotService)
 local HandDumbbell = require(Server.World.HandDumbbell)
 local Notify = require(Server.Util.Notify)
@@ -102,14 +103,15 @@ end
 -- Сила прибавилась в своём поле (новая сила) — для обучения (задаёт GuideService, D119).
 GymService.OnTrained = nil :: ((player: any, strength: number) -> ())?
 
--- Сколько силы дают seconds секунд качания своей гантелью с бонусом музея; 0 — профиля нет.
+-- Сколько силы дают seconds секунд качания своей гантелью с бонусом музея и множителем Strength Power-Up (D143); 0 —
+-- профиля нет.
 function GymService.Gain(player: Player, seconds: number): number
 	local data = DataService.GetData(player)
 	if not data then
 		return 0
 	end
 	local tick = Dumbbell.Power[data.dumbbellLevel] * (1 + GymService.MuseumPower(player))
-	return tick * seconds / GameConfig.Gym.TickSeconds
+	return tick * seconds / GameConfig.Gym.TickSeconds * PerkService.Strength(player)
 end
 
 -- Начислить силу: профиль, атрибут, скорость. Возвращает новую силу; nil — не начислено.

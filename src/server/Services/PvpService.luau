@@ -216,6 +216,7 @@ local function release(player: any)
 	MoveGuard.Unpin(player)
 	if player:GetAttribute("Snared") then
 		player:SetAttribute("Snared", nil)
+		player:SetAttribute("SnareLook", nil)
 	end
 end
 
@@ -387,13 +388,15 @@ function PvpService.DamagePlayer(target: any, share: number, from: Vector3)
 	end
 end
 
--- Капкан (D37): seconds обездвижен и не бьёт, по нему можно бить; нокаут снимает капкан.
-function PvpService.Snare(target: any, seconds: number): boolean
+-- Капкан (D37): seconds обездвижен и не бьёт, по нему можно бить; нокаут снимает капкан. look — вид у всех на экране
+-- (D143, Controllers/SnareFxController): "Bubble" | "Disco"; nil — обычный капкан.
+function PvpService.Snare(target: any, seconds: number, look: string?): boolean
 	if target:GetAttribute("Knocked") or target:GetAttribute("Snared") then
 		return false -- уже лежит или пойман: капкан не тратится
 	end
 	snareCount += 1
 	local token = snareCount
+	target:SetAttribute("SnareLook", look)
 	target:SetAttribute("Snared", true)
 	target:SetAttribute("SnareToken", token)
 	setFrozen(target, true)

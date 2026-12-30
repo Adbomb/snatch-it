@@ -26,6 +26,9 @@
 -- Stock) и ставится только на музей этого уровня; снятое и не отработавшее возвращается в запас своего уровня покупки.
 -- D126 п. 7: запас прежних уровней продаётся по полной цене — при улучшении музея (DataService.UpgradeMuseum) и при
 -- входе (OnPlayerLoaded).
+-- D143: Bubble Trap и Disco Trap — за Robux, основа — капкан (PvpService.Snare на 5 с с видом). Запас — DataService.Store
+-- (traps), место защиты — обычное. Поймала — потрачена, остальные утром, при выходе хозяина и после падения сервера снова в
+-- запасе (DefenseRules.SettlePaid).
 -- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, MoveGuard (D52), DataService, ItemRegistry, NightService (IsThrowing),
 -- PlotService, PvpService, RaidService, TimeService, VaultService (IsInside), Shared/DefenseRules, Shared/GameTime,
 -- Shared/MuseumSpace, Shared/NumberFormat, World/Models/Defense,
@@ -92,6 +95,9 @@ type Museum = {
 
 local museums: { [number]: Museum } = {}
 local limiter = RateLimiter.new(GameConfig.RateLimits.Storage)
+
+-- одноразовые, держат вора на месте: капкан и ловушки за Robux (D143)
+local SNARES = { "Snare", "Bubble", "Disco" }
 
 local HANDS_FULL = "Your hands are full — carry away or sell the monster first"
 
@@ -226,6 +232,7 @@ function DefenseService.Sync(player: any)
 		level = level,
 		max = DefenseRules.MaxDevices(cfg, level),
 		hacked = m.hacked,
+		traps = table.clone((DataService.Store(player) :: any).traps), -- запас ловушек за Robux (D143): вид → штук
 	})
 end
 
@@ -578,13 +585,15 @@ local function install(player: any, kind: any, spot: any)
 	end
 	local m = museumOf(player.UserId)
 	local level = levelOf(player)
+	local traps = if DefenseRules.IsPaid(kind) then (DataService.Store(player) :: any).traps else nil -- D143
 	local reason = DefenseRules.CanInstall(
 		cfg,
 		kind,
 		phase(),
 		level,
 		m.installed,
-		DefenseRules.Stock(defense.owned, kind, level), -- только купленные для музея этого уровня (D56)
+		-- только купленные для музея этого уровня (D56); ловушки за Robux — для любого
+		if traps then traps[kind] or 0 else DefenseRules.Stock(defense.owned, kind, level),
 		DefenseRules.OtherStock(defense.owned, kind, level)
 	)
 	if not reason then
@@ -613,7 +622,9 @@ local function install(player: any, kind: any, spot: any)
 	end
 	local model, center = buildDevice(plot, kind, spot)
 	-- списание из запаса своего уровня (D56) — в том же кадре, что и проверка CanInstall выше (между ними нет yield)
-	if not DefenseRules.Take(defense.owned, kind, level) then
+	if traps then
+		traps[kind] = if traps[kind] > 1 then traps[kind] - 1 else nil
+	elseif not DefenseRules.Take(defense.owned, kind, level) then
 		model:Destroy()
 		return
 	end
@@ -694,12 +705,47 @@ local function tryAction(player: any, action: any, a: any, b: any)
 			local entry = defense.installed[a]
 			local level = if type(entry) == "table" then entry.level else device.level
 			removeDevice(m, a)
-			DefenseRules.Add(defense.owned, a, level, 1)
+			if DefenseRules.IsPaid(a) then
+				local traps = (DataService.Store(player) :: any).traps
+				traps[a] = (traps[a] or 0) + 1
+			else
+				DefenseRules.Add(defense.owned, a, level, 1)
+			end
 			defense.installed[a] = nil
 			DataService.RequestSave(player)
 		end
 		DefenseService.Sync(player)
 	end
+end
+
+-- Капкан или ловушка за Robux (kind) поймали вора на пути from → at: одноразовые — тратятся, только если поймали.
+local function snareWith(m: Museum, kind: string, owner: any, thief: any, from: Vector3?, at: Vector3)
+	local device, rule = m.installed[kind], (cfg :: any)[kind]
+	if
+		not device
+		or device.broken
+		or not DefenseRules.ZoneHit(device.at, rule.Radius, cfg.TrapHeight, from, at)
+		or not PvpService.Snare(thief, rule.Seconds, if DefenseRules.IsPaid(kind) then kind else nil)
+	then
+		return
+	end
+	device.broken = true
+	glow(device, "broken")
+	for _, part in device.model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Transparency = 0.6
+		end
+	end
+	if DefenseRules.IsPaid(kind) then
+		device.model:SetAttribute("Used", true) -- огни гаснут (SnareFxController)
+		local defense = DataService.Defense(owner)
+		local entry = defense and defense.installed[kind]
+		if entry then
+			entry.used = true -- потрачена: утром и при выходе хозяина в запас не вернётся
+			DataService.RequestSave(owner)
+		end
+	end
+	Notify.Send(owner, Loc.Msg("Defense.TrapCaught", thief.Name), "Go")
 end
 
 -- Один такт защиты всех музеев (Судная ночь).
@@ -776,22 +822,8 @@ local function tick()
 							end
 						end
 					end
-					local snare = m.installed.Snare
-					if
-						snare
-						and not snare.broken
-						and inside
-						and DefenseRules.ZoneHit(snare.at, cfg.Snare.Radius, cfg.TrapHeight, from, at)
-						and PvpService.Snare(thief, cfg.Snare.Seconds) -- одноразовый: тратится, только если поймал
-					then
-						snare.broken = true
-						glow(snare, "broken")
-						for _, part in snare.model:GetDescendants() do
-							if part:IsA("BasePart") then
-								part.Transparency = 0.6
-							end
-						end
-						Notify.Send(owner, Loc.Msg("Defense.TrapCaught", thief.Name), "Go")
+					for _, kind in if inside then SNARES else {} do
+						snareWith(m, kind, owner, thief, from, at)
 					end
 					local laser = m.installed.Laser
 					if laser then
@@ -849,6 +881,7 @@ local function endNight()
 		end
 		local defense = owner and DataService.Defense(owner)
 		if defense and type(defense.installed) == "table" and next(defense.installed) then
+			DefenseRules.SettlePaid(defense.installed, (DataService.Store(owner) :: any).traps) -- D143
 			defense.installed = {} -- отработали ночь (списаны при установке)
 			DataService.RequestSave(owner)
 		end
@@ -879,7 +912,8 @@ function DefenseService.OnPlayerLoaded(player: any)
 		return
 	end
 	local level = levelOf(player)
-	local returned = DefenseRules.Settle(defense, GameTime.Now(), nightStart, level)
+	local returned = DefenseRules.SettlePaid(defense.installed, (DataService.Store(player) :: any).traps)
+	returned += DefenseRules.Settle(defense, GameTime.Now(), nightStart, level)
 	local sold, removed = DefenseRules.SellOther(cfg, defense.owned, level)
 	if sold > 0 then
 		DataService.AddCoins(player, sold)
@@ -895,6 +929,9 @@ end
 -- Модели устройств игрока убираются; now — поставленное к ночи, которая в этот момент ещё не наступила, снова в запасе.
 local function takeDown(player: any, now: number?)
 	local defense = DataService.Defense(player)
+	if defense then
+		DefenseRules.SettlePaid(defense.installed, (DataService.Store(player) :: any).traps) -- и посреди ночи (D143)
+	end
 	if defense and now then
 		DefenseRules.Settle(defense, now, nightStart, levelOf(player))
 	end

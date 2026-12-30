@@ -2,7 +2,7 @@
 -- (Main вызывает Join/Leave на PlayerAdded/PlayerRemoving, Server/Tests — для тестовых игроков с профилем в памяти).
 -- Зависит от CarryService, DataService, GymService, MuseumService, PlotService, InventoryService, TheftService, DefenseService,
 -- VaultService, ShopService и TutorialService (D55), SettingsService (D80), RoofBossService (D101), GuideService (D104),
--- PvpService и RaidService (гость Судной ночи, D126), Util/Notify, Util/Log.
+-- PvpService и RaidService (гость Судной ночи, D126), StoreService (D143), Util/Notify, Util/Log.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -25,6 +25,7 @@ local TheftService = require(Server.Services.TheftService)
 local DefenseService = require(Server.Services.DefenseService)
 local VaultService = require(Server.Services.VaultService)
 local ShopService = require(Server.Services.ShopService)
+local StoreService = require(Server.Services.StoreService)
 local SettingsService = require(Server.Services.SettingsService)
 local TutorialService = require(Server.Services.TutorialService)
 local GuideService = require(Server.Services.GuideService)
@@ -71,6 +72,7 @@ function PlayerSession.Join(player: Player, options: JoinOptions?): boolean
 	DefenseService.OnPlayerLoaded(player) -- поставленное к ещё не прошедшей ночи — снова в запасе
 	DefenseService.Sync(player)
 	ShopService.Sync(player) -- запас Ловибумов и доступность магазина (D55)
+	StoreService.OnPlayerLoaded(player) -- магазин за Robux (D143): пропуска и регион спрашивает в фоне
 	SettingsService.Sync(player) -- «Меньше вспышек» и «Меньше тряски» — атрибутами игрока (D80)
 	TutorialService.OnPlayerLoaded(player) -- обязательное обучение новичка (D55)
 	GuideService.OnPlayerLoaded(player, options and options.veteran) -- мини-обучение нового цикла (D104)
@@ -92,6 +94,7 @@ function PlayerSession.Leave(player: Player)
 	local steps = {
 		{ "кража", TheftService.OnPlayerLeaving }, -- вор провалил, у ушедшего владельца — отменена (D46)
 		{ "защита", DefenseService.OnPlayerLeaving }, -- установленная защита убирается (не сохраняется, D37)
+		{ "Store", StoreService.OnPlayerLeaving }, -- D143: остаток праздника
 		{ "обучение", TutorialService.OnPlayerLeaving }, -- учебные поимка, существо и пёс убираются (D55)
 		{ "мини-обучение", GuideService.OnPlayerLeaving }, -- D104
 		{ "RaidGuide", RaidGuideService.OnPlayerLeaving }, -- D119

@@ -14,7 +14,7 @@
 -- D80: настройки игрока Settings (Settings / SetSetting) — без смены схемы: поле добавляет Reconcile, запись проверяет
 -- Settings при каждом чтении.
 -- Зависит от Vendor/ProfileStore, ProfileTemplate, GameConfig, Config/Items, Config/ItemRenames, Shared/Inventory,
--- Shared/CatchRules, Shared/DefenseRules, Shared/MuseumRules, Shared/TutorialRules, Util/TransferJournal, Util/Log.
+-- Shared/CatchRules, Shared/DefenseRules, Shared/MuseumRules, Shared/StoreRules, Shared/TutorialRules, Util/TransferJournal, Util/Log.
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -27,6 +27,7 @@ local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local DefenseRules = require(ReplicatedStorage.Shared.DefenseRules)
 local Inventory = require(ReplicatedStorage.Shared.Inventory)
 local MuseumRules = require(ReplicatedStorage.Shared.MuseumRules)
+local StoreRules = require(ReplicatedStorage.Shared.StoreRules)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local ProfileTemplate = require(ReplicatedStorage.Shared.Config.ProfileTemplate)
@@ -112,8 +113,9 @@ local function getActiveProfile(player: Player): any
 end
 
 -- Последняя запись профиля, сессия ещё открыта (остановка сервера, перехват другим сервером): задают InventoryService —
--- ноша игрока успевает в профиль — и поверх него DefenseService: поставленная к этой ночи защита — в запас (D127).
-DataService.OnClosing = nil :: ((player: Player) -> ())?
+-- ноша игрока успевает в профиль — и поверх него DefenseService: поставленная к этой ночи защита — в запас (D127) — и
+-- PerkService: остаток праздника — покупателю (D143). reason — "Shutdown" (сервер закрывается) | "External" (другой сервер).
+DataService.OnClosing = nil :: ((player: Player, reason: string?) -> ())?
 
 local finishLoad: (Player, any) -> boolean
 
@@ -158,14 +160,14 @@ finishLoad = function(player: Player, profile: any): boolean
 		end
 		return false
 	end
-	profile.OnLastSave:Connect(function()
+	profile.OnLastSave:Connect(function(reason)
 		if profiles[player] ~= profile then
 			return -- обычный выход (Release): ноша и время выхода уже записаны (PlayerSession.Leave)
 		end
 		DataService.SetStat(player, "leftAt", os.time()) -- D126 п. 8: как RaidService.OnPlayerLeaving
 		local onClosing = DataService.OnClosing
 		if onClosing then
-			onClosing(player)
+			onClosing(player, reason)
 		end
 	end)
 
@@ -212,6 +214,7 @@ finishLoad = function(player: Player, profile: any): boolean
 	end
 	-- Башня снята (D101 шаг 5): следы прежней башни DEV стираются, записи остаются предметами.
 	stripTower(profile.Data)
+	StoreRules.Load(profile.Data) -- запись магазина (D143): номера чеков, усиление, запас ловушек
 	-- D55: обучение — по своим предметам (pending не считается); проверка записи обучения при каждой загрузке. Схема обучения — своя (TutorialRules.Schema), не шаблона.
 	if TutorialRules.Migrate(profile.Data, TutorialRules.Schema) then
 		Log.Debug(
@@ -786,6 +789,18 @@ function DataService.SaveAndWait(player: Player, timeout: number, check: ((any) 
 	return saved
 end
 
+-- Есть ли в последней записанной копии профиля то, что проверяет check (чек уже сохранён — ждать нечего, D143).
+function DataService.IsSaved(player: Player, check: (any) -> boolean): boolean
+	local profile = getActiveProfile(player)
+	return profile ~= nil and type(profile.LastSavedData) == "table" and check(profile.LastSavedData)
+end
+
+-- Запись магазина за Robux (D143, StoreRules.Record); nil — профиль не загружен.
+function DataService.Store(player: Player): StoreRules.Record?
+	local data = DataService.GetData(player)
+	return if data then StoreRules.Normalize(data) else nil
+end
+
 -- Списать монеты (покупки защиты и взлома, D37). false — не хватает или профиль не загружен.
 function DataService.Spend(player: Player, amount: number): boolean
 	local data = DataService.GetData(player)
@@ -798,7 +813,7 @@ end
 
 -- ── Ловибумы (D55) ─────────────────────────────────────────────────────────────────────────────────────────
 
--- Запас Ловибумов (throw.lovibums = { Turbo, Mega }, D121), проверенный; nil — профиль не загружен.
+-- Запас Ловибумов (throw.lovibums = { Turbo, Mega, Omega }, D121, D143), проверенный; nil — профиль не загружен.
 function DataService.Lovibums(player: Player): { [string]: number }?
 	local throw = DataService.Throw(player)
 	return if throw then throw.lovibums else nil

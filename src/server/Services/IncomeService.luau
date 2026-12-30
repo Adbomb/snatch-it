@@ -4,7 +4,9 @@
 -- (leaderstats «Income/sec», HUD v3: отдельной строки дохода на экране нет). Надпись «+X/сек» над экспонатом ставит
 -- MuseumService (IncomeService.Label). Закрытый в Ловибуме (D130, entry.hatchAt впереди) стоит с полной надписью, а доход
 -- приносит с вылупления; Эпический или Легендарный вылупился — хозяину сообщение (тот же такт).
--- Зависит от ItemRegistry, DataService, Shared/ThrowRules, Shared/HatchRules, Shared/Loc, Config/GameConfig, Config/Items,
+-- Множитель денег (D143, PerkService: пропуск, усиление, праздник — до ×4) — на то, что начисляет такт, и на оба числа
+-- общего дохода; деньги Судной ночи и продажа — без него.
+-- Зависит от ItemRegistry, DataService, PerkService, Shared/ThrowRules, Shared/HatchRules, Shared/Loc, Config/GameConfig, Config/Items,
 -- Config/Throw, Shared/NumberFormat, Config/MuseumSet (дальность надписи), Util/Notify.
 
 local Players = game:GetService("Players")
@@ -22,6 +24,7 @@ local Loc = require(ReplicatedStorage.Shared.Loc)
 local Server = ServerScriptService.Server
 local DataService = require(Server.Services.DataService)
 local ItemRegistry = require(Server.Services.ItemRegistry)
+local PerkService = require(Server.Services.PerkService)
 local Notify = require(Server.Util.Notify)
 
 local TICK = 1 -- секунд между начислениями
@@ -137,9 +140,14 @@ local function publishIncome(player: any, total: number)
 	end
 end
 
+-- Сколько игрок получает в секунду сейчас: экспонаты и крыша с множителем денег.
+local function earned(player: any, now: number?): number
+	return (IncomeService.TotalFor(player.UserId, now) + IncomeService.RoofOf(player)) * PerkService.Money(player)
+end
+
 -- Обновить общий доход игрока.
 local function refreshIncome(player: any)
-	publishIncome(player, IncomeService.TotalFor(player.UserId) + IncomeService.RoofOf(player))
+	publishIncome(player, earned(player))
 end
 
 -- Время прошлого такта игрока: кто вылупился с тех пор (D130). Первый такт — молча: вылупились без него.
@@ -178,7 +186,7 @@ local function tick(players: { any }, at: number?): { [any]: number }
 	local now = at or workspace:GetServerTimeNow()
 	for _, player in players do
 		tellHatched(player, now)
-		local total = IncomeService.TotalFor(player.UserId, now) + IncomeService.RoofOf(player)
+		local total = earned(player, now)
 		publishIncome(player, total)
 		if total > 0 then
 			local coins = DataService.AddCoins(player, total)
@@ -194,6 +202,7 @@ local function tick(players: { any }, at: number?): { [any]: number }
 			end
 		end
 	end
+	PerkService.Tick(players, TICK)
 	return paid
 end
 

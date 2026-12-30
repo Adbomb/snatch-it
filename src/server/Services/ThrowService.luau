@@ -50,7 +50,7 @@
 -- ThrowService.ForceLand — только Studio (проверка D80 п. 3 — камера у стены): x места покоя следующего броска, без
 -- отката поперёк (клиент держит его в пределах каньона); глубина, удача и розыгрыш — как обычно.
 -- Зависит от MoveGuard, NightService (ночь ждёт конца показа), PlotService (музей игрока), World/Models/Cannon, Shared/FlightPath,
--- DataService, BossService (копия босса для показа), RoofBossService (босс на крыше музея), StormService (гроза на весь сервер), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
+-- DataService, PerkService (Fast Hatch, D143), BossService (копия босса для показа), RoofBossService (босс на крыше музея), StormService (гроза на весь сервер), ItemRegistry, CarryService, IncomeService, AnnounceService, TimeService, Remotes,
 -- Shared/ThrowRules, CatchRules, TutorialRules, ToCannonRules, GuideRules, CaptureScene (длина показа), GameTime, NumberFormat, Config/Catch, Config/Throw, Config/Items,
 -- Config/Rarities, World/MapLayout, Util/ItemFactory, Standing, Notify, Validate, RateLimiter, Log.
 
@@ -84,6 +84,7 @@ local GymService = require(Server.Services.GymService)
 local IncomeService = require(Server.Services.IncomeService)
 local MoveGuard = require(Server.Services.MoveGuard)
 local NightService = require(Server.Services.NightService)
+local PerkService = require(Server.Services.PerkService)
 local PlotService = require(Server.Services.PlotService)
 local InventoryService = require(Server.Services.InventoryService)
 local ShopService = require(Server.Services.ShopService)
@@ -1007,9 +1008,11 @@ local function resolve(session: Session, position: number)
 		part.Anchored = true
 		part.CFrame = if root then root.CFrame * CFrame.new(0, 0, -3) else CFrame.new(MapLayout.ThrowSpot)
 		part.Parent = itemsFolder or workspace
-		-- вылупление (D130): срок — от цены, раз и навсегда; на шагах обучения 1–3 монстр сразу открыт
+		-- вылупление (D130): срок — от цены и пропуска Fast Hatch (D143), раз и навсегда; на шагах обучения 1–3 монстр сразу открыт
 		local scale = if game:GetService("RunService"):IsStudio() then ThrowService.HatchScale else 1
-		local hatchAt = if learning or scale <= 0 then nil else now() + HatchRules.Seconds(price) * scale
+		local hatchAt = if learning or scale <= 0
+			then nil
+			else now() + HatchRules.Seconds(price) * scale * PerkService.Hatch(player)
 		local created = ItemRegistry.CreateReward(itemId, part, biome, rarity, zone, hatchAt, kind)
 		if not ItemRegistry.Transition(created, "Carried", { carrier = player }) then
 			-- откат записи профиля: Ловибум, рекорд, босс и его счётчик возвращаются как были
@@ -1114,6 +1117,7 @@ local function resolve(session: Session, position: number)
 	broadcastFlight(player, {
 		user = player.UserId,
 		name = player.DisplayName or player.Name,
+		vip = player:GetAttribute("VIP"), -- D143: золотой след
 		kind = kind,
 		distance = distance,
 		shot = shot, -- D121: слагаемые дальности, целые метры { power, press, turbo, wind, total, least }

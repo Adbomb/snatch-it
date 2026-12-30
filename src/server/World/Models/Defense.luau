@@ -1,14 +1,17 @@
 -- Устройства защиты музея кодом (D37, D46) — временная Part-версия в стиле D48-C (пачка Pack4_d48_defense, рендеры
 -- assets/concepts/d48/c2/devices): тёмно-синий, белый, золото; детали Glow — подсветка состояния (цвет States,
 -- ставит DefenseService: дежурит — бирюзовый, сработал — красный, сломан — серый). Ловушка, капкан, робот-охранник,
--- усиленная дверь, лазер. Начало координат — центр устройства на уровне пола зала (у лазера — середина луча на полу,
+-- усиленная дверь, лазер; Bubble Trap и Disco Trap (D143): огни пола и шара переключает клиент (SnareFxController).
+-- Начало координат — центр устройства на уровне пола зала (у лазера — середина луча на полу,
 -- луч вдоль X). Всё Plastic, кроме неона (подсветка, луч, глаз робота). Совпадающих граней нет: накладки выступают ≥ 0.1
 -- или детали встык. Размеры от набора музея передаёт DefenseService: ловушка и капкан — во сколько раз шире (высота не
 -- меняется), дверь — размер и вид (Layout.Plot.Door), лазер — длина, высота и толщина луча; робот один и тот же.
--- Без загрузок в Roblox. Зависит от ModelBuilder.
+-- Без загрузок в Roblox. Зависит от ModelBuilder, Config/UITokens (цвета диско-пола).
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local UITokens = require(ReplicatedStorage.Shared.Config.UITokens)
 local ModelBuilder = require(ServerScriptService.Server.World.ModelBuilder)
 
 local B = ModelBuilder.Brick
@@ -26,7 +29,13 @@ local C = {
 	gold = hex("E9B43C"),
 	steel = hex("5E7186"),
 	red = hex("FF3B3B"),
+	blue = hex("1F6FE0"),
+	bubble = hex("BFEFFF"),
+	violet = hex("5A14C8"),
 }
+
+-- цвета плиток диско-пола (эти же — у клиента: Config/UITokens.Defense.Disco)
+local DISCO = UITokens.Defense.Disco.Colors
 
 local NEON = { material = Enum.Material.Neon, name = "Glow", shadow = false }
 
@@ -74,6 +83,62 @@ function Defense.Snare(k: number): { ModelBuilder.Brick }
 		B(V(1.7 * k, 0.45, 0.24 * k), V(0, 0.425, 0.72 * k), C.steel),
 		disc(0.25 * k, 0.3, 0.4, C.gold),
 	}
+end
+
+-- Bubble Trap (D143): светящаяся площадка и прозрачный пузырь над ней с пузырьками поменьше. k — как у ловушки.
+function Defense.Bubble(k: number): { ModelBuilder.Brick }
+	local function bubble(size: number, at: Vector3): ModelBuilder.Brick
+		return B(V(size, size, size), at, C.bubble, {
+			shape = "Ball",
+			material = Enum.Material.Glass,
+			transparency = 0.6,
+			name = "Bubble",
+			shadow = false,
+			tags = { "BubbleTrap" },
+		})
+	end
+	return {
+		disc(1.25 * k, 0.24, 0.12, C.blue),
+		disc(1.05 * k, 0.12, 0.3, C.white),
+		disc(0.8 * k, 0.1, 0.41, C.red, NEON),
+		bubble(1.3 * k, V(0, 0.65 * k + 0.7, 0)),
+		bubble(0.36 * k, V(0.75 * k, 0.5 * k + 0.7, 0.3 * k)),
+		bubble(0.24 * k, V(-0.7 * k, 1.1 * k + 0.7, -0.35 * k)),
+	}
+end
+
+-- Disco Trap (D143): цветной пол 3 × 3 и диско-шар на стойке над головой вора. Плитки и грани шара — «Tile»: цвета
+-- переключает клиент. k — как у ловушки (шар и стойка по высоте те же).
+function Defense.Disco(k: number): { ModelBuilder.Brick }
+	local bricks = {
+		B(V(2.5 * k, 0.2, 2.5 * k), V(0, 0.1, 0), C.violet),
+		B(V(2.3 * k, 0.1, 2.3 * k), V(0, 0.25, 0), C.red, NEON),
+		B(V(0.4, 8.6, 0.4), V(0, 4.5, 1.4 * k), C.steel), -- стойка сзади площадки
+		B(V(0.4, 0.4, 1.4 * k + 0.4), V(0, 9, 0.7 * k), C.steel), -- перекладина
+		B(V(0.2, 0.5, 0.2), V(0, 8.55, 0), C.steel),
+		B(
+			V(1.9, 1.9, 1.9),
+			V(0, 7.4, 0),
+			C.white,
+			{ shape = "Ball", name = "DiscoBall", shadow = false, tags = { "DiscoBall" } }
+		),
+	}
+	local step = 0.74 * k
+	for x = -1, 1 do
+		for z = -1, 1 do
+			local color = DISCO[(x + 1 + (z + 1) * 2) % #DISCO + 1]
+			table.insert(
+				bricks,
+				B(V(0.68 * k, 0.16, 0.68 * k), V(x * step, 0.38, z * step), color, {
+					material = Enum.Material.Neon,
+					name = "Tile",
+					shadow = false,
+					tags = { "DiscoTile" },
+				})
+			)
+		end
+	end
+	return bricks
 end
 
 -- Робот-охранник: стоит на месте, лицо −Z (визор «Eye» — неон, над ним шкала HP).

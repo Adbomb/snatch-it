@@ -5,7 +5,7 @@
 -- пройдено, идёт поимка (CatchService; старый цикл). Повторная покупка раньше Catch.BuyGap после принятой не принимается
 -- (двойное нажатие — одна покупка), поток запросов режет RateLimits.Shop. Владельцу — LovibumsChanged: запас, монеты,
 -- открыт ли магазин; цену клиент считает сам по атрибуту Strength теми же правилами.
--- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, Shared/CatchRules, Shared/ThrowRules,
+-- Тексты со вставками — Loc.Msg (D105). Зависит от Loc, DataService, Shared/CatchRules, Shared/StoreRules, Shared/ThrowRules,
 -- Shared/TutorialRules, Remotes, Config/GameConfig, Util/RateLimiter, Util/Notify, Util/Log.
 
 local Players = game:GetService("Players")
@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local StoreRules = require(ReplicatedStorage.Shared.StoreRules)
 local ThrowRules = require(ReplicatedStorage.Shared.ThrowRules)
 local TutorialRules = require(ReplicatedStorage.Shared.TutorialRules)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -32,6 +33,10 @@ local ShopService = {}
 
 -- Идёт ли у игрока поимка (задаёт CatchService): во время поимки магазин закрыт.
 ShopService.IsCatching = nil :: ((player: any) -> boolean)?
+
+-- Нельзя ли игроку продавать платные случайные предметы (D143: монеты продаются за Robux, поэтому и Turbo с Mega):
+-- задаёт StoreService.
+ShopService.IsRestricted = nil :: ((player: any) -> boolean)?
 
 -- Магазин открыт: обучение D55 пройдено, а пока оно выключено (D75, Throw.OldLoop) — всегда (D103).
 local function shopOpen(data: any): boolean
@@ -78,6 +83,11 @@ local function tryAction(player: any, action: any, kind: any, seen: any)
 	end
 	if not shopOpen(data) then
 		Notify.Send(player, "The Shop opens after the tutorial", "Stop")
+		return
+	end
+	local restricted = ShopService.IsRestricted
+	if restricted and restricted(player) then
+		Notify.Send(player, StoreRules.Restricted, "Stop")
 		return
 	end
 	local catching = ShopService.IsCatching

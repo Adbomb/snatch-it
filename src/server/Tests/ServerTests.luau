@@ -17540,6 +17540,35 @@ do
 	)
 end
 
+-- D143: тесты магазина за Robux — своим файлом (у этого почти кончились 200 local)
+require(Server.Tests.StoreTests).Add({
+	test = test,
+	check = check,
+	new = TestPlayer.new,
+	join = join,
+	leave = leave,
+	plotOf = plotOf,
+	carry = carry,
+	displayOwn = displayOwn,
+	settle = settle,
+	lastSent = lastSent,
+	farAway = farAway,
+	face = face,
+	doomNight = doomNight,
+	ensureDay = ensureDay,
+	eventually = eventually,
+	giveLovibums = giveLovibums,
+	throwRolls = throwRolls,
+	throwOnce = throwOnce,
+	throwCleanup = throwCleanup,
+	-- показ окончен, пойманное из рук — убрать
+	clearHands = function(player: any)
+		ThrowService.Shown(player)
+		CarryService.LoseCarried(player, "тест")
+	end,
+	spot = SPOT,
+})
+
 local ServerTests = {}
 
 -- Прогоняет все тесты по очереди: свежие игроки A и B на каждый, после — выход и уборка. Отчёт строкой.

@@ -293,6 +293,7 @@ function DevTools.Init()
 	-- "Keep <userId> <предмет> [редкость]" (особь в инвентарь через сундук) | "Card <userId> <действие> <uid | предмет> [место]"
 	-- (кнопки карточки инвентаря: Display, Remove, Replace, Move, Rotate) |
 	-- "ThrowSell <userId>" (продать пойманное из рук) |
+	-- "DevStore <userId> <товар | restricted | allowed>" (магазин за Robux без покупки, D143) |
 	-- "CannonBoard <userId> [x]" | "CannonCancel <userId>" (D102: на полосу — пушка и посадка; выход прыжком) |
 	-- "CannonGhost <userId> <x> [с]" (D102: чужая пушка рядом, заряд и полёт — копия персонажа) |
 	-- "ThrowLand <x> | off" (Ловибум следующего броска — у стены каньона, D80) |
@@ -954,6 +955,30 @@ function DevTools.Init()
 					return "нет игрока или шаг не 0…6"
 				end
 				return "шаг " .. step
+			elseif command == "DevStore" then
+				-- D143 (только Studio): «DevStore <userId> <товар>» — поддельный чек или пропуск тем же кодом, что и настоящие;
+				-- товар — ключ из Config/Store.Products; «restricted» | «allowed» — ответ PolicyService для этого игрока
+				if not RunService:IsStudio() then
+					return "только в Studio"
+				end
+				local player = Players:GetPlayerByUserId(tonumber(words[2]) or 0)
+				local StoreService = require(ServerScriptService.Server.Services.StoreService)
+				local Products = require(ReplicatedStorage.Shared.Config.Store).Products
+				if not player then
+					return "нет такого игрока"
+				elseif words[3] == "restricted" or words[3] == "allowed" then
+					StoreService.Handlers.SetRandom(player, words[3] == "allowed")
+					StoreService.Sync(player)
+					return words[3]
+				elseif not Products[words[3]] then
+					local keys = {}
+					for key in Products do
+						table.insert(keys, key)
+					end
+					table.sort(keys)
+					return "товары: " .. table.concat(keys, ", ")
+				end
+				return StoreService.Dev(player, words[3])
 			elseif command == "Strength" then
 				-- проверка капкана и нокаута на трёх клиентах (D53): сила игрока — урон в PvP. Только в локальном
 				-- Studio: в опубликованной игре DevTools не создаётся, и команда сама проверяет Studio ещё раз.
@@ -1026,9 +1051,9 @@ function DevTools.Init()
 					local CatchRules = require(ReplicatedStorage.Shared.CatchRules)
 					local kind, n = words[3], math.floor(tonumber(words[4]) or 1)
 					local lovibums = DataService.Lovibums(player) :: any
-					if not lovibums or GameConfig.Catch.KindPrice[kind] == nil or n < 0 then
-						return "вид Turbo | Mega и сколько оставить (0…"
-							.. GameConfig.Catch.MaxStock
+					if not lovibums or not table.find({ "Turbo", "Mega", "Omega" }, kind) or n < 0 then
+						return "вид Turbo | Mega | Omega и сколько оставить (0…"
+							.. GameConfig.Catch.MaxStored
 							.. ")"
 					end
 					lovibums[kind] = n
