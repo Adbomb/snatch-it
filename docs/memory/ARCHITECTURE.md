@@ -1628,3 +1628,24 @@ UITokens.Раздел` → каждое `x.Имя` есть в разделе); 
   одного цвета; чего у грозы сервера нет, гаснет с долей боя (`stormLook.Own`). У грозы сервера солнце и прочее, чего гроза не красит, и под ней идёт за зоной игрока. Числа — `Config/BossStorm`, громкость — `GameConfig.Sounds.Storm`.
 - **Музыка:** у бросившего `BossStorm` стоит беззвучно на секунде `ShowBossDog` (держит `PlaybackSpeed`), в 51.277 вступает. `MusicController.Cover` — гроза главнее лобби и броска, `Hushed` — идёт свой показ: грозе быть тише.
 - **Проверка:** DevTools `Storm [с какой секунды] | cut | off`, кнопка «Storm» тестового сервера; `check_boss_fight` (разделы D140), тесты D140.
+
+## Магазин за Robux (D143, `docs/DONATE_PLAN.md`) — ветка donate, в Studio ещё не запускался
+- **Настройки:** `Config/Store` — флаг `Live`, 20 товаров (`Products`: номер, состав, цена для сайта), монеты по зонам, выходные,
+  пределы; номера товаров — только здесь, 0 — товара нет. `Config/StoreImages` — номера картинок (`assets/store`),
+  `Config/UITokensStore` — размеры и цвета макета (раздел `UITokens.Store`). Товары для сайта — `docs/DONATE_PRODUCTS.md`,
+  значки — `assets/store/site` (`scripts/store/site_icons.py`), сверка — `scripts/store/check_products.py`.
+- **Правила:** `Shared/StoreRules` — чистые: включён ли магазин (`On`), виден ли товар, можно ли купить (`CheckBuy`), выдача чека
+  вместе с записью номера (`Grant`), множители, выходные; `Force` — подмена для проверок. `Shared/StoreOdds` — шансы страницы Odds,
+  считает теми же функциями `ThrowRules`, что и сервер. Клиент и сервер читают одно и то же.
+- **Сервер:** `Services/StoreService` — `ProcessReceipt`, окно покупки, пропуска (`UserOwnsGamePassAsync`), регион (`PolicyService`);
+  `Services/PerkService` — что действует: сила (`GymService.Gain`), деньги (`IncomeService`), срок вылупления (`ThrowService`), VIP,
+  праздник сервера. Поля профиля — `store` (чеки, Starter, усиление, остаток праздника, запас ловушек, просмотр Offers).
+  Turbo и Mega за монеты продаёт прежний `ShopService`. Ловушки Bubble и Disco — в `DefenseService` (`DefenseRules.Paid`):
+  стоят как капкан, запас — `store.traps`, утром не сработавшие возвращаются (`DefenseRules.SettlePaid`).
+- **Клиент:** `Controllers/StoreController` — окно, лента, цены, события; `UI/StoreKit` — кирпичики вида, `UI/StoreCards` — что в
+  ленте, `UI/StoreOddsPage` — шансы, `UI/StoreTile` — плитка силы справа (компьютер). `SnareFxController` — пузырь и танец,
+  `VipController` — золотое имя и [VIP] в чате. При выключенном магазине окно открывает прежний `ShopController`.
+- **Проверки:** `check_store.luau` (правила и шансы), `check_store_view.luau` (окно настоящим кодом из экземпляров Lune),
+  `scripts/store/preview.py <папка>` — то же окно страницей для браузера, `sim_pace.luau <прогонов> магазин` — темп с множителями;
+  серверные тесты «D143» (`Tests/StoreTests`). В Studio: DevTools `DevStore <userId> <товар | restricted | allowed>` — поддельный
+  чек или пропуск тем же кодом; атрибут `DevStoreUi` — «open coins», «odds», «back», «buy Omega», «scroll 300», «close».
