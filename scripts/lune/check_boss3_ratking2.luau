@@ -102,7 +102,8 @@ local BossModels = Env.Require(Config .. "BossModels")
 local rig = Env.Require(Config .. "Boss3RatKing2Rig")
 local model = BossModels[LOOK]
 local LOADED = fs.isFile("assets/models/Boss3RatKing2_meshids.json") -- модель и карты уже в Roblox
-local HELD = { ArmUpperR = true, ArmLowerR = true, HandR = true, Scepter = true } -- рука с посохом: в показе поимки не двигается
+-- в показе поимки не двигаются: рука с посохом и шея (иначе морда закрыла бы глаза)
+local HELD = { Neck = true, ArmUpperR = true, ArmLowerR = true, HandR = true, Scepter = true }
 if not LOADED then
 	print(
 		"  модель ещё не загружена: меши и карты не проверяются, вид 103 должен быть выключен"
@@ -881,6 +882,10 @@ do
 		string.find(fx, "hold%[motor%] or CFrame%.identity") ~= nil,
 		"CaptureFx.Joints не ставит позу показа (атрибут Show)"
 	)
+	check(
+		string.find(fx, 'angle %*= d:GetAttribute%("Nod"%) or 1') ~= nil,
+		"жест не слушает долю сустава (атрибут Nod)"
+	)
 	for name in rig.Show do
 		check(
 			HELD[name] ~= nil and table.find(rig.Still, name) ~= nil,
@@ -923,7 +928,7 @@ do
 				else CFrame.new(info.pivot)
 			local turn = if string.match(name, "^ArmUpper")
 				then g.arms or 0
-				elseif name == "Head" then g.head or 0
+				elseif name == "Head" then (g.head or 0) * (if (g.head or 0) > 0 then rig.Nod.Head else 1)
 				elseif name == "Jaw" then -(g.jaw or 0)
 				else 0
 			if turn ~= 0 and not still[name] then
@@ -1005,7 +1010,7 @@ do
 	local C = Env.Require(Config .. "Throw").Show.Capture
 	local worst, whereWorst, left, whereLeft, close = math.huge, "", math.huge, "", math.huge
 	for _, shot in SHOTS do
-		local gapMin, leftMin = math.huge, math.huge
+		local gapMin, leftMin, low = math.huge, math.huge, 0
 		for step = 0, 40 do
 			local t = step * 0.137
 			local at = pose(t, shot[3], shot[4])
@@ -1046,6 +1051,8 @@ do
 			end
 			eye = Vector3.new(eye.X, math.max(eye.Y, rest.Y + 0.6), eye.Z)
 			local camera = CFrame.lookAt(eye, look)
+			local seen = (home.Rotation * at.Head.Rotation):VectorToObjectSpace(eye - head)
+			low += math.deg(math.atan2(-seen.Y, math.max(seen.Z, 0.01))) / 41
 			-- проекция выпуклой оболочки части на кадр (доли высоты кадра от середины)
 			local function shown(part: string): ({ any }, number)
 				local out, near = {}, math.huge
@@ -1070,11 +1077,19 @@ do
 			end
 		end
 		print(
-			("  %-15s план %-6s: посох от морды %.3f высоты кадра, левый край головы %.2f ширины"):format(
+			("  %-15s план %-6s: посох от морды %.3f высоты кадра, левый край головы %.2f ширины, камера видит морду снизу на %.0f°"):format(
 				shot[1],
 				shot[2],
 				gapMin,
-				leftMin
+				leftMin,
+				low
+			)
+		)
+		check(
+			shot[2] ~= "face" or (low < 28 and low > -12),
+			("в крупном плане глаза закрыты мордой или бровями: камера снизу на %.0f°, %s"):format(
+				low,
+				shot[1]
 			)
 		)
 		if gapMin < worst then

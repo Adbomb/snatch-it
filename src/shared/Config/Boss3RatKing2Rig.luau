@@ -1,7 +1,8 @@
 -- Скелет босса 3 «Крысиный король» (новая модель, D142 п. 18) для Motor6D: части, точки вращения, габариты, позы и клипы.
 -- Сгенерировано scripts/bosses2/ratking_game.py — руками не править. Оси Roblox, стады; лицо смотрит в +Z модели. pivot — точка
 -- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип;
--- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются и жесту рук не отвечают, Show — как они там стоят (World/CaptureFx);
+-- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются и жесту рук не отвечают, Show — как они там стоят,
+-- Nod — какую долю жеста головы вверх берёт сустав (World/CaptureFx);
 -- DoubleSided — части, у которых видна изнанка (Services/BossService); Room — сколько места занимает на крыше музея во всех позах,
 -- Crown — рост по короне в стойке, Top — верх посоха во всём, что он делает на крыше: корона — рост, посох — не выше предела
 -- (Shared/RoofBossRules, решение владельца, D142 п. 18). Зависит только от Config/Boss3RatKing2Clips.
@@ -167,8 +168,9 @@ return {
 	AttackClips = { bite = "bite", swipe = "slam" },
 	AttackDefault = "bite",
 	HeadParts = { "Neck", "Head", "Jaw", "Brows", "Nose", "Eyelids", "EarL", "EarR" },
-	Still = { "Brows", "Nose", "Eyelids", "Chain", "PadL", "PadR", "FingersL", "ArmUpperR", "ArmLowerR", "HandR", "Scepter", "Skirt", "Cape" },
-	Show = { ArmUpperR = CFrame.Angles(0, math.rad(-14), 0) },
+	Still = { "Neck", "Brows", "Nose", "Eyelids", "Chain", "PadL", "PadR", "FingersL", "ArmUpperR", "ArmLowerR", "HandR", "Scepter", "Skirt", "Cape" },
+	Show = { Neck = CFrame.Angles(math.rad(10), 0, 0), ArmUpperR = CFrame.Angles(0, math.rad(-14), 0) },
+	Nod = { Head = 0 },
 	DoubleSided = { FingersL = true, HandR = true, Pelvis = true },
 	Room = { Min = Vector3.new(-8.6641, 0, -12.3155), Max = Vector3.new(7.2302, 20.0048, 8.4721) },
 	Crown = 15.535,

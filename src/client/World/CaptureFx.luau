@@ -395,6 +395,7 @@ export type Gesture = { arms: number?, head: number?, jaw: number?, legs: number
 -- jaw > 0 — пасть открыта; legs > 0 — ноги (лапы) вперёд: упирается, < 0 — назад. Суставы боссов и существ (ArmL/ArmR,
 -- Leg…). Ось берётся в мире и переводится в оси сустава — работает при любых C0 у скелетов боссов. Сустав с атрибутом Still
 -- (скелет босса, rig.Still) жесту не отвечает: рука Крысиного короля держит посох, на 150° он прошёл бы через весь кадр.
+-- Атрибут Nod (rig.Nod) — доля жеста вверх у сустава: закинутая длинная морда закрывала бы Королю глаза.
 function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 	-- у скелетов боссов «вперёд» — +Z: ось «вправо» у них обратная
 	local right = model:GetPivot().RightVector * (if frontPlusZ then -1 else 1)
@@ -415,6 +416,9 @@ function CaptureFx.Gesture(model: Model, g: Gesture, frontPlusZ: boolean?)
 				angle = g.head or 0
 			elseif name == "Jaw" then
 				angle = -(g.jaw or 0)
+			end
+			if angle > 0 then
+				angle *= d:GetAttribute("Nod") or 1
 			end
 			if angle ~= 0 then
 				local frame = (d.Part0 :: BasePart).CFrame * d.C0

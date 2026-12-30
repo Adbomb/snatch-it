@@ -307,6 +307,7 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 			joint:SetAttribute("Show", rig.Show and rig.Show[name]) -- и своя поза там же: рука короля отводит посох от морды
 			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины, крылья, посох
 		end
+		joint:SetAttribute("Nod", rig.Nod and rig.Nod[name]) -- доля жеста в показе: Король не закидывает голову, глаза видны
 		joint.Parent = part
 	end
 

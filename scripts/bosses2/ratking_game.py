@@ -31,8 +31,11 @@ SKIP = ("roar",)  # в игре рычать негде: у победы сво�
 ROOF = ("sleep_idle", "wake", "combat_idle", "fall_asleep", *ROOF_DEEDS)  # что он делает на крыше
 # в показе поимки суставы босса качаются на 5–19° вокруг своих осей (CaptureFx.Joints), а руки взлетают на 150° (CaptureFx.Gesture) — этим
 # нельзя: посох прошёл бы через весь кадр и морду, веки и брови легли бы на щёки, плащ и ткань вошли бы в тело
-STILL = ("Brows", "Nose", "Eyelids", "Chain", "PadL", "PadR", "FingersL", "ArmUpperR", "ArmLowerR", "HandR", "Scepter", "Skirt", "Cape")
-SHOW = {"ArmUpperR": -14}  # там же рука с посохом отведена наружу вокруг вертикали, градусы: иначе посох и его кисть вплотную к глазу
+STILL = ("Neck", "Brows", "Nose", "Eyelids", "Chain", "PadL", "PadR", "FingersL", "ArmUpperR", "ArmLowerR", "HandR", "Scepter", "Skirt", "Cape")
+# как они там стоят, градусы вокруг X, Y, Z. Рука с посохом отведена наружу: иначе посох и его кисть вплотную к глазу. Шея наклонена к низкой
+# камере и не качается: вместе с головой она ходила бы на ±38°, и длинная морда закрывала бы глаза
+SHOW = {"Neck": (10, 0, 0), "ArmUpperR": (0, -14, 0)}
+NOD = {"Head": 0}  # какую долю жеста головы берёт сустав: общий жест рёва закидывает её на 15–35°, и глаза уходят за морду — король рычит, не поднимая головы
 DOUBLE = ("FingersL", "HandR", "Pelvis")  # в щели видна изнанка только у них (0,03–0,06 % лучей)
 HEAD = ("Neck", "Head", "Jaw", "Brows", "Nose", "Eyelids", "EarL", "EarR")
 
@@ -58,7 +61,8 @@ def rig_text(rig, full, long):
         f"-- Скелет {TITLE} для Motor6D: части, точки вращения, габариты, позы и клипы.",
         f"-- Сгенерировано {HERE} — руками не править. Оси Roblox, стады; лицо смотрит в +Z модели. pivot — точка",
         "-- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип;",
-        "-- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются и жесту рук не отвечают, Show — как они там стоят (World/CaptureFx);",
+        "-- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются и жесту рук не отвечают, Show — как они там стоят,",
+        "-- Nod — какую долю жеста головы вверх берёт сустав (World/CaptureFx);",
         "-- DoubleSided — части, у которых видна изнанка (Services/BossService); Room — сколько места занимает на крыше музея во всех позах,",
         "-- Crown — рост по короне в стойке, Top — верх посоха во всём, что он делает на крыше: корона — рост, посох — не выше предела",
         f"-- (Shared/RoofBossRules, решение владельца, D142 п. 18). Зависит только от Config/{NAME}Clips.",
@@ -85,7 +89,8 @@ def rig_text(rig, full, long):
         f"\tAttackDefault = {lua_str(ATTACK['bite'])},",
         "\tHeadParts = { " + ", ".join(lua_str(n) for n in HEAD) + " },",
         "\tStill = { " + ", ".join(lua_str(n) for n in STILL) + " },",
-        "\tShow = { " + ", ".join(f"{n} = CFrame.Angles(0, math.rad({a}), 0)" for n, a in SHOW.items()) + " },",
+        "\tShow = { " + ", ".join(f"{n} = CFrame.Angles({', '.join(f'math.rad({a})' if a else '0' for a in q)})" for n, q in SHOW.items()) + " },",
+        "\tNod = { " + ", ".join(f"{n} = {v}" for n, v in NOD.items()) + " },",
         "\tDoubleSided = { " + ", ".join(f"{n} = true" for n in DOUBLE) + " },",
         f"\tRoom = {{ Min = {vec(lo)}, Max = {vec(hi)} }},",
         f"\tCrown = {num(crown, 3)},",

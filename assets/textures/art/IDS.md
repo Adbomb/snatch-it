@@ -116,7 +116,7 @@ Body, Pack, Limbs, свечение — только Head и Pack, всего 10
 Body, Wings, Limbs — 12 штук): номера — `assets/textures/art/Boss4Sphinx2_maps.json`, шаблоны `Looks/Boss104_*`. Цвет перед загрузкой
 осветлён (`LIFT = 1,35` в `sphinx2_export.py`) — по примерке в зоне 4 и у музеев.
 
-## Новый Крысиный король (D142 п. 18) — загружен 2026-12-30
+## 2026-12-30 — новый Крысиный король (D142 п. 18, разрешение владельца 2026-12-30: одна загрузка, 12 файлов)
 
 Модель `assets/models/Boss3RatKing2.fbx` — Open Cloud, модель-источник 82600136694211 (модерация Approved), 36 частей:
 `assets/models/Boss3RatKing2_meshids.json`, `BossModels[103]`. Карты (`assets/textures/art/Boss3RatKing2/`, цвет и свечение для Head,
