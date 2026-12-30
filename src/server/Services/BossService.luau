@@ -43,6 +43,7 @@ local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss3RatKingParts = require(ReplicatedStorage.Shared.Config.Boss3RatKingParts)
 local Boss3RatKingRig = require(ReplicatedStorage.Shared.Config.Boss3RatKingRig)
 local Boss4SphinxRig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig)
+local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
 local Boss5YetiRig = require(ReplicatedStorage.Shared.Config.Boss5YetiRig)
 local Boss10DragonRig = require(ReplicatedStorage.Shared.Config.Boss10DragonRig)
 local BossLooks = require(ReplicatedStorage.Shared.Config.BossLooks)
@@ -80,6 +81,9 @@ if BossLooks.IsNew(1) then
 end
 if BossLooks.IsNew(2) then
 	RIGS[2] = Boss2Brute2Rig :: any
+end
+if BossLooks.IsNew(4) then
+	RIGS[4] = Boss4Sphinx2Rig :: any
 end
 -- Part-версия по утверждённой модели (пока меши не загружены): детали каждой части. Без неё — блок по габариту части.
 local PART_BLOCKS: { [number]: { [string]: { any } } } = { [3] = Boss3RatKingParts }
@@ -296,7 +300,7 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 		end
 		joint.Part1 = part
 		if rig.Still and table.find(rig.Still, name) then
-			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины
+			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины, крылья
 		end
 		joint.Parent = part
 	end
@@ -369,7 +373,7 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 	model:SetAttribute("Zone", zone)
 	model:SetAttribute("BossName", cfg.name)
 	if rig.Crown then
-		model:SetAttribute("Crown", rig.Crown) -- рост по макушке, если над головой ещё рюкзак: показ поимки мерит по нему
+		model:SetAttribute("Crown", rig.Crown) -- рост по макушке, если выше головы ещё рюкзак или крылья: показ поимки мерит по нему
 	end
 	model:SetAttribute("State", "Sleep")
 	model:SetAttribute("StateAt", now())

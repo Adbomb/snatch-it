@@ -2,7 +2,7 @@
 -- позу отсюда — кадры анимаций из Blender (Config/Boss4SphinxClips), а не две позы на состояние, как у боссов 1–3.
 -- Всё считается из атрибутов модели и серверного времени, поэтому все клиенты видят одну и ту же фазу, а повторно
 -- пришедшее то же состояние ничего не перезапускает.
---   Sleep — цикл сна; Wake, StandUp, ToCombat — один клип пробуждения по Battle.Timeline (1.0 + 0.9 + 0.5 с);
+--   Sleep — цикл сна, в начале — конец засыпания, если клип длиннее Timeline.FallAsleep (новый Сфинкс); Wake, StandUp, ToCombat — один клип пробуждения по Battle.Timeline (1.0 + 0.9 + 0.5 с);
 --   Combat — цикл стойки, шаг при беге, выпады и реакция на удар; Victory, Defeat, FallAsleep — свои клипы;
 --   ToStand — обратно из стойки, пробуждение с конца (босс на крыше ложится); Return — шаг домой поверх стойки. Смена состояния: прошлое движение продолжается и гаснет за BLEND.
 -- Выпад: клиент начинает замах заранее по плану атаки (атрибуты PlanKind/PlanAt/PlanSeq/PlanCancelAt, пишет сервер),
@@ -458,12 +458,24 @@ local function returning(rig: any, input: any): Pose
 	return blend(rig, stand, play(rig, "walk", input.clock), w)
 end
 
+-- Сон: цикл. Клип засыпания длиннее, чем даёт игра (новый Сфинкс, D142 п. 17: 2,4 с из 1,6), — его конец идёт уже во сне и
+-- гаснет в цикл: тело оседает мягко, а бой и крыша живут по прежним часам. У клипов в 1,6 с ничего не меняется.
+local function sleeping(rig: any, t: number): Pose
+	local pose = play(rig, "sleep_idle", t)
+	local clip = BossClips.Get(rig, "fall_asleep")
+	local rest = clip.duration - Battle.Timeline.FallAsleep
+	if rest <= 1e-3 or t >= rest then
+		return pose
+	end
+	return blend(rig, BossClips.At(rig, clip, Battle.Timeline.FallAsleep + t), pose, smooth(t / rest))
+end
+
 -- Поза состояния без стыка с прошлым.
 local function current(rig: any, input: any): Pose
 	local tl = Battle.Timeline
 	local state, t = input.state, input.t
 	if state == "Sleep" then
-		return play(rig, "sleep_idle", t)
+		return sleeping(rig, t)
 	elseif state == "Wake" then
 		return play(rig, "wake", t)
 	elseif state == "StandUp" then

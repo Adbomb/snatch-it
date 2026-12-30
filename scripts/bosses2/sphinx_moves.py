@@ -1,9 +1,9 @@
 """Движения Сфинкса (босс 4, D142 п. 14): царственный лежебока — медленный, огромный, движется как большая кошка.
 
 Клипы: сон, пробуждение, стойка, шаг, тяжёлая лапа (bite — прямой удар), удар хвостом (swipe — каждый третий), получил удар, победа, поражение,
-рык, засыпание и четыре дела в стойке: зевнул, потянулся по-кошачьи, встряхнул крыльями, лениво махнул хвостом. Смысл ударов и время касания —
+рык, засыпание и четыре дела в стойке: зевнул, потянулся по-кошачьи, встряхнул крыльями (на крыше — выше и уже), лениво махнул хвостом. Смысл ударов и время касания —
 как у прежнего Сфинкса: лапа — AttackAt 0,45 с, касание 0,7 с; хвост — AttackAt 0,5 с, касание 0,75 с; между выпадами 1,4 с.
-Стык клипов — по общим позам: стойка — первый кадр её цикла, сон — первый кадр сна. В игру пока ничего не пишет (этап 4).
+Стык клипов — по общим позам: стойка — первый кадр её цикла, сон — первый кадр сна. В игру — sphinx_game.py.
 Запуск: python scripts/bosses2/sphinx_moves.py [--show кадры.json] [клип…] — считает клипы, печатает замеры D142 п. 14.
 Зависит от: sphinx_body.py, sphinx_clip.py, beast.py и fist_rig.py (только чтение).
 """
@@ -13,6 +13,7 @@ import math
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import numpy as np
 
@@ -337,16 +338,18 @@ def stretch(rig):
     return breath(c, 2.2, 0.6)
 
 
-def ruffle(rig):
-    """Встряхнул крыльями: раскрыл во всю ширь, тело прокрутилось волной от плеч к тазу, крылья трижды хлопнули и улеглись."""
+def ruffle(rig, roof=False):
+    """Встряхнул крыльями: раскрыл во всю ширь, тело прокрутилось волной от плеч к тазу, крылья трижды хлопнули и улеглись.
+    На крыше (roof) — выше и уже: по бокам стоят Легендарные (решение владельца 2026-12-30, D142 п. 17)."""
     S = rig.pose(**STAND)
-    c = Clip(rig, "idle_wings", "Встряхнул крыльями", 3.0, S)
+    c = Clip(rig, "roof_wings" if roof else "idle_wings", "Встряхнул крыльями" + " на крыше" * roof, 3.0, S)
+    wide, half, side = (fly(42, 3, -12), fly(34, 5, -8), 5) if roof else (fly(33, -15), fly(26, -10), 8)
     c.key(0.35, rig.pose(**of(STAND, torso=(4, 0, 3), move=(2, 0, 30), neck=(8, 0, -2), wing=fly(-4, 32), lid=0.7)))
-    O = of(STAND, torso=(-4, 0, 2), move=(2, 2, 14), neck=(4, 0, -2), head=(3, 0, -5), jaw=3, lid=0.35, ear=10, wing=fly(33, -15), tip=6)
-    c.key(0.85, rig.pose(**O)).key(1.75, rig.pose(**of(O, wing=fly(26, -10)))).key(2.35, rig.pose(**of(STAND, move=(2, 2, 24), wing=fly(8, 22))))
+    O = of(STAND, torso=(-4, 0, 2), move=(2, 2, 14), neck=(4, 0, -2), head=(3, 0, -5), jaw=3, lid=0.35, ear=10, wing=wide, tip=6)
+    c.key(0.85, rig.pose(**O)).key(1.75, rig.pose(**of(O, wing=half))).key(2.35, rig.pose(**of(STAND, move=(2, 2, 24), wing=fly(8, 22))))
     k = lambda t: bump(t, 0.75, 2.0, 0.3)  # noqa: E731
     w = lambda t, late=0.0: math.sin(TAU * 2.0 * (t - 0.8 - late))  # noqa: E731
-    c.both("wi", lambda t, s: (4 * w(t, 0.02) * k(t), 7 * s * w(t, 0.04) * k(t), -s * 8 * w(t) * k(t))).both("wt", lambda t, s: (7 * w(t, 0.12) * k(t), -s * 9 * w(t, 0.1) * k(t), 0))
+    c.both("wi", lambda t, s: (4 * w(t, 0.02) * k(t), 7 * s * w(t, 0.04) * k(t), -s * side * w(t) * k(t))).both("wt", lambda t, s: (7 * w(t, 0.12) * k(t), -s * 9 * w(t, 0.1) * k(t), 0))
     c.add("head", lambda t: (0, 4 * w(t) * k(t), 9 * w(t) * k(t))).add("neck", lambda t: (0, 2 * w(t, 0.02) * k(t), 5 * w(t, 0.03) * k(t))).add("chest", lambda t: (0, -2 * w(t, 0.08) * k(t), 5 * w(t, 0.08) * k(t))).add("pel", lambda t: (0, 3 * w(t, 0.16) * k(t), 5 * w(t, 0.16) * k(t)))
     c.blink(2.3)
     return breath(c, 3.0, 0.5)
@@ -365,7 +368,7 @@ def lazy(rig):
 
 
 MAKE = {"sleep_idle": asleep, "wake": wake, "combat_idle": idle, "walk": walk, "heavy_paw": paw, "tail_strike": tail, "hit": hurt, "victory": victory, "defeat": defeat, "roar": roar, "fall_asleep": doze,
-        "idle_yawn": yawn, "idle_stretch": stretch, "idle_wings": ruffle, "idle_tail": lazy}
+        "idle_yawn": yawn, "idle_stretch": stretch, "idle_wings": ruffle, "idle_tail": lazy, "roof_wings": partial(ruffle, roof=True)}
 ENDS = {"wake": ("sleep", "stand"), "fall_asleep": ("stand", "sleep")}
 LOOPS = {"combat_idle": 6.4, "sleep_idle": 6.4, "walk": PERIOD}
 FEET_CH = {k + q for k in ("ft", "fr") for q in LEGS}

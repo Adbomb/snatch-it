@@ -9,7 +9,7 @@
 -- суставов (BossService) — их двигает тот же Motor6D, здесь их не трогают; глаза (rig.Eyes) — цвет по каналу клипа.
 -- Босс с новым телом (rig.Roof, D142 п. 12) на крыше живёт сам: состояние, дело и «Z z z» — из Shared/RoofBossLife.
 -- Части из rig.Spin крутятся сами поверх клипа (шестерня Барахольщика, D142 п. 15).
--- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss2Brute2Rig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
+-- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss2Brute2Rig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss4Sphinx2Rig, Config/Boss5YetiRig (линза — rig.Eyes),
 -- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
@@ -37,6 +37,7 @@ local MuseumSet = require(Shared:WaitForChild("Config"):WaitForChild("MuseumSet"
 local Boss2TraderRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss2TraderRig"))
 local Boss3RatKingRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss3RatKingRig"))
 local Boss4SphinxRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4SphinxRig"))
+local Boss4Sphinx2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4Sphinx2Rig"))
 local Boss5YetiRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss5YetiRig"))
 local Boss10DragonRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10DragonRig"))
 
@@ -57,6 +58,9 @@ if BossLooks.IsNew(1) then
 end
 if BossLooks.IsNew(2) then
 	RIGS[2] = Boss2Brute2Rig :: any
+end
+if BossLooks.IsNew(4) then
+	RIGS[4] = Boss4Sphinx2Rig :: any
 end
 local TAG = "Boss"
 local ROOF_TAG = "RoofBoss"
