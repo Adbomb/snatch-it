@@ -711,34 +711,38 @@ Store.EndsHours,ENDS IN {1}D {2}H,,,ЕЩЁ {1}Д {2}Ч
 Store.EndsMinutes,ENDS IN {1} MIN,,,ЕЩЁ {1} МИН
 ,Coin Chest + Bag,,,Сундук монет + мешок
 ,Both traps + Bag,,,Обе ловушки + мешок
-,2 Money Parties + Bag,,,2 денежных праздника + мешок
+,2 Money Parties + Bag,,,2 праздника + мешок
 ,MONEY PARTY,,,ДЕНЕЖНЫЙ ПРАЗДНИК
 ,FOR EVERYONE!,,,ДЛЯ ВСЕХ!
-,×2 Money for the whole server,,,×2 деньги всем на сервере
+,×2 Money for the,,,×2 деньги всем
+,whole server,,,на сервере
 Store.Minutes,{1} min,,,{1} мин
 Store.MetresHave,+{1} m · have {2},,,+{1} м · есть {2}
 Store.RollsHave,Best of {1} rolls · {2},,,Лучший из {1} · {2}
 Store.OmegaTitle,OMEGA ×{1},,,ОМЕГА ×{1}
 Store.BestOf,BEST OF {1} ROLLS!,,,ЛУЧШИЙ ИЗ {1}!
 Store.PlusMetres,+{1} m,,,+{1} м
-Store.Rolls,{1} rolls,,,{1} розыгр.
-,Flies further and keeps the rarest,,,Летит дальше и берёт самого редкого
+Store.Rolls,{1} rolls,,,{1} раз
+,Flies further and,,,Летит дальше и
+,keeps the rarest,,,берёт самого редкого
 ,BIG CRATE,,,БОЛЬШОЙ ЯЩИК
 Store.CrateSlogan,{1} CATCHABOOMS!,,,{1} ЛОВИБУМОВ!
 Store.PlusTurbo,+{1} Turbo,,,+{1} Турбо
 Store.PlusMega,+{1} Mega,,,+{1} Мега
 ,A trap is used up only when it catches a thief,,,"Ловушка тратится, только когда поймает вора"
 ,×2 MONEY,,,×2 ДЕНЬГИ
-,Your museum earns twice as much,,,Музей приносит вдвое больше
+,Your museum earns,,,Музей приносит
+,twice as much,,,вдвое больше
 ,Gold name and trail,,,Золотые имя и след
 ,Fast Hatch,,,Быстрый вылуп
-,Hatch twice as fast,,,Вылупление вдвое быстрее
+,Hatch twice as fast,,,Вдвое быстрее
 ,Handful,,,Горсть
 ,Bag,,,Мешок
 ,MONEY BOOST,,,УСИЛЕНИЕ ДЕНЕГ
 ,30 MINUTES!,,,30 МИНУТ!
 Store.BoostLeft,{1} MIN LEFT,,,ОСТАЛОСЬ {1} МИН
-,Time runs only while you play,,,"Время идёт, только пока играешь"
+,Time runs only,,,"Время идёт, только"
+,while you play,,,пока ты играешь
 ,You got,,,Получено
 Store.Forever,{1} is yours forever,,,{1} — твоё навсегда
 Store.Delivered,{1} delivered,,,{1}: получено
@@ -766,7 +770,9 @@ StoreOdds.Past,Past the end: {1} m,,,За концом: {1} м
 ,Monster,,,Монстр
 ,Total,,,Всего
 ,All monsters,,,Все монстры
-,"Boss, extra roll of the same shot",,,Босс — отдельный розыгрыш того же выстрела
+,"Boss, extra roll of the same shot",,,Босс — отдельный розыгрыш
+StoreOdds.ColEpic,Epic ,,,Эпик
+StoreOdds.ColLegendary,Legendary ,,,Легенд.
 StoreOdds.Boss,Boss {1},,,Босс {1}
 StoreOdds.NoBoss,No boss {1},,,Без босса {1}
 StoreOdds.Meter,"Your boss meter in this biome: {1}. Every shot without the boss adds {2}. When it reaches 100%, the boss is certain.",,,Твой счётчик босса в этом биоме: {1}. Каждый выстрел без босса прибавляет {2}. Дойдёт до 100% — босс точно.

@@ -223,6 +223,14 @@ function Env.UseSet(name: string)
 	cache[file] = name
 end
 
+-- Подменить модуль file («src/….luau») значением value: например, анимации окон там, где движка нет. Звать до Env.Require,
+-- которому он нужен.
+function Env.Use(file: string, value: any)
+	assert(cache[file] == nil, "Env.Use: уже загружен " .. file)
+	assert(fs.isFile(file), "Env.Use: нет " .. file)
+	cache[file] = value
+end
+
 -- Набор из первого слова командной строки («lune run scripts/lune/check_….luau Old»; пусто — набор игры,
 -- Config/MuseumSetName). Возвращает имя.
 function Env.UseArgSet(): string

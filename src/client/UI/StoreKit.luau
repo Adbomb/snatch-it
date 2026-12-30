@@ -567,15 +567,17 @@ function StoreKit.Nav(
 	StoreKit.Label(face, name, 0, size.Y - N.TextBottom - 15, size.X, 15, { Text = N.Text })
 
 	local W = S.New
-	local badge = box(view, "New", W.X, W.Y, W.Size.X, W.Size.Y, 5)
+	local word = Loc.Tr("NEW!") -- перевод бывает длиннее: ярлык шире
+	local badgeW = math.max(W.Size.X, (utf8.len(word) or 0) * W.Letter + W.Pad)
+	local badge = box(view, "New", W.X, W.Y, badgeW, W.Size.Y, 5)
 	badge.Rotation = W.Rotation
-	local tag, tagSize = StoreKit.Plate(badge, 0, 0, W.Size.X, W.Size.Y, {
+	local tag, tagSize = StoreKit.Plate(badge, 0, 0, badgeW, W.Size.Y, {
 		Border = W.Border,
 		Radius = W.Radius,
 		Colors = { W.Top, W.Bottom },
 		Rotation = 90,
 	})
-	StoreKit.Label(tag, "NEW!", 0, 0, tagSize.X, tagSize.Y, { Text = W.Text, Stroke = 1 })
+	Loc.Raw(StoreKit.Label(tag, nil, 0, 0, tagSize.X, tagSize.Y, { Text = W.Text, Stroke = 1 }), word)
 	badge.Visible = false
 
 	local function setOn(value: boolean)

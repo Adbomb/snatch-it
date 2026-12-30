@@ -64,7 +64,9 @@ return {
 	New = {
 		X = -7,
 		Y = -7,
-		Size = Vector2.new(42, 19),
+		Size = Vector2.new(42, 19), -- для «NEW!»; длинное слово — Letter на букву и Pad
+		Letter = 9,
+		Pad = 6,
 		Radius = 5,
 		Border = 2,
 		Text = 12,
@@ -222,7 +224,7 @@ return {
 		Gap = 6,
 		Text = 13,
 		Line = 19, -- строка таблицы
-		Name = 0.3, -- доля ширины под имя монстра
+		Name = 0.33, -- доля ширины под имя монстра
 		Small = 12,
 		Even = 0.55, -- прозрачность подложки строк
 		Metres = { 0, 100, 200 }, -- за концом карты: Throw.Distance.ExtraMax — 200

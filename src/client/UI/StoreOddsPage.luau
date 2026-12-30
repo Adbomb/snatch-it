@@ -21,6 +21,13 @@ local S = UITokens.Store
 local O = S.Odds
 local Throw = GameConfig.Throw
 
+-- Короткие имена редкостей в шапке таблицы: по-русски полные не влезают в столбец телефона. В Game.csv английский текст
+-- этих строк — с пробелом на конце: у одинаковых английских строк перевод должен быть один.
+local HEADS: { [string]: Loc.Text } = {
+	Epic = Loc.Msg("StoreOdds.ColEpic"),
+	Legendary = Loc.Msg("StoreOdds.ColLegendary"),
+}
+
 local StoreOddsPage = {}
 
 export type State = {
@@ -181,7 +188,13 @@ function StoreOddsPage.Build(body: Frame, size: Vector2, state: State, onBack: (
 		band(O.Line, true)
 		text("Monster", O.Pad, nameW, O.Line, S.Muted, true)
 		for i, rarity in Rarities.Order do
-			text(Rarities.Names[rarity], O.Pad + nameW + (i - 1) * cellW, cellW, O.Line, UITokens.RarityColor(rarity))
+			text(
+				HEADS[rarity] or Rarities.Names[rarity],
+				O.Pad + nameW + (i - 1) * cellW,
+				cellW,
+				O.Line,
+				UITokens.RarityColor(rarity)
+			)
 		end
 		text("Total", O.Pad + w - cellW, cellW, O.Line, S.Muted)
 		at += O.Line

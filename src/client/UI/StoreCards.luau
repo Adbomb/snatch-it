@@ -226,7 +226,7 @@ function StoreCards.Build(parent: Instance, width: number, first: View, act: Act
 			local total = StoreRules.OneByOne(key, view.price)
 			label.Visible = total ~= nil
 			if total then
-				Loc.Set(label, Loc.Msg("Store.OneByOne", StoreKit.ROBUX .. total))
+				Loc.Set(label, Loc.Msg("Store.OneByOne", StoreKit.ROBUX .. " " .. total))
 			end
 		end)
 	end
@@ -326,7 +326,7 @@ function StoreCards.Build(parent: Instance, width: number, first: View, act: Act
 				{ Icon = "cash", Text = "×2" },
 				{ Icon = "watch", Text = minutes(Products.Party.party or 0) },
 			},
-			Lines = { "×2 Money for the whole server" },
+			Lines = { "×2 Money for the", "whole server" },
 			OnBuy = buyer("Party"),
 		})
 	end
@@ -404,7 +404,7 @@ function StoreCards.Build(parent: Instance, width: number, first: View, act: Act
 				{ Icon = "far", Text = Loc.Msg("Store.PlusMetres", throw.Metres) },
 				{ Icon = "dice", Text = Loc.Msg("Store.Rolls", throw.Rolls) },
 			},
-			Lines = { "Flies further and keeps the rarest" },
+			Lines = { "Flies further and", "keeps the rarest" },
 			OnBuy = buyer("Omega"),
 		})
 	end
@@ -460,7 +460,7 @@ function StoreCards.Build(parent: Instance, width: number, first: View, act: Act
 			Title = "×2 MONEY",
 			Slogan = "FOREVER!",
 			Tiles = { { Icon = "coins", Text = "×2", Color = S.Money } },
-			Lines = { "Your museum earns twice as much" },
+			Lines = { "Your museum earns", "twice as much" },
 			OnBuy = buyer("Money2"),
 		})
 	end
@@ -491,7 +491,6 @@ function StoreCards.Build(parent: Instance, width: number, first: View, act: Act
 				Fill = "Navy",
 				Icon = ICONS[key],
 				Name = "",
-				NameColor = S.Money,
 				Line = Products[key].name,
 				OnBuy = buyer(key),
 			})
@@ -511,7 +510,7 @@ function StoreCards.Build(parent: Instance, width: number, first: View, act: Act
 				{ Icon = "cash", Text = "×2" },
 				{ Icon = "watch", Text = minutes(Products.Boost.boost or 0) },
 			},
-			Lines = { "Time runs only while you play" },
+			Lines = { "Time runs only", "while you play" },
 			OnBuy = buyer("Boost"),
 		})
 		table.insert(updates, function(view)
