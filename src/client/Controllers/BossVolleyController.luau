@@ -3,8 +3,9 @@
 -- формуле, что у сервера (Shared/BossVolley), короткая вспышка выстрела и всплеск там, где снаряд погас. Всё исчезает
 -- по отмене (бой кончился, VolleyCancelAt), по новому залпу и само после последнего снаряда. Урон и попадания решает
 -- только сервер (BattleService) — здесь вид. Атрибуты модели босса — BossService.Volley…; время — сервера.
--- Бюджет на залп: ≤ 25 частей, 3 Trail, без источников света и частиц. Цвета дракона: бирюза, золото, фиолет.
--- Зависит от Config/Battle, Shared/BossVolley.
+-- Бюджет на залп: ≤ 25 частей, 3 Trail, без источников света и частиц. Цвета прежнего Дракона: бирюза, золото,
+-- фиолет; у нового (D142) — огонь: фиолетового у него нет.
+-- Зависит от Config/Battle, Config/BossLooks, Shared/BossVolley.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -13,22 +14,26 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Battle = require(Shared:WaitForChild("Config"):WaitForChild("Battle"))
+local BossLooks = require(Shared:WaitForChild("Config"):WaitForChild("BossLooks"))
 local BossVolley = require(Shared:WaitForChild("BossVolley"))
 
 local TAG = "Boss"
-local TURQUOISE = Color3.fromHex("2FE6D8")
 local GOLD = Color3.fromHex("F5B21C")
-local PURPLE = Color3.fromHex("8E44FF")
+-- круг, снаряд (он же вспышка и полоса после фиксации), хвост снаряда
+local MAGIC = { circle = Color3.fromHex("8E44FF"), bolt = Color3.fromHex("2FE6D8"), tail = Color3.fromHex("8E44FF") }
+local FIRE = { circle = Color3.fromHex("FF6A1A"), bolt = Color3.fromHex("FFA024"), tail = Color3.fromHex("D9321A") }
 local CIRCLE_RADIUS = 3.2 -- стада: магический круг (как в ролике)
 local RUNES = 8
 local FADE = 0.3 -- с: круг раскрывается и гаснет
 local AFTER = 0.6 -- с: сколько живёт всплеск после конца снаряда
 local SIDE_KEY = { [-1] = "L", [0] = "C", [1] = "R" }
 
+type Look = typeof(MAGIC)
 type Shot = { ball: BasePart, lane: BasePart, ended: boolean, burst: BasePart? }
 type Fx = {
 	model: Model,
 	seq: number,
+	look: Look,
 	folder: Folder,
 	disc: BasePart,
 	runes: { BasePart },
@@ -65,7 +70,7 @@ local function part(
 	return p
 end
 
-local function build(model: Model, seq: number, cfg: any): Fx
+local function build(model: Model, seq: number, cfg: any, look: Look): Fx
 	local folder = Instance.new("Folder")
 	folder.Name = "VolleyFx"
 	local disc = part(
@@ -73,25 +78,25 @@ local function build(model: Model, seq: number, cfg: any): Fx
 		"Circle",
 		Enum.PartType.Cylinder,
 		Vector3.new(0.15, CIRCLE_RADIUS * 2, CIRCLE_RADIUS * 2),
-		PURPLE,
+		look.circle,
 		1
 	)
 	local runes = {}
 	for i = 1, RUNES do
 		runes[i] = part(folder, "Rune", Enum.PartType.Block, Vector3.new(0.25, 0.6, 0.35), GOLD, 1)
 	end
-	local flash = part(folder, "Flash", Enum.PartType.Ball, Vector3.one * 0.5, TURQUOISE, 1)
+	local flash = part(folder, "Flash", Enum.PartType.Ball, Vector3.one * 0.5, look.bolt, 1)
 	local shots = {}
 	for _, side in BossVolley.Sides do
 		local lane = part(folder, "Lane", Enum.PartType.Block, Vector3.new(cfg.Radius * 2, 0.12, 1), GOLD, 1)
-		local ball = part(folder, "Bolt", Enum.PartType.Ball, Vector3.one * cfg.Radius * 2, TURQUOISE, 1)
+		local ball = part(folder, "Bolt", Enum.PartType.Ball, Vector3.one * cfg.Radius * 2, look.bolt, 1)
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Position, a1.Position = Vector3.new(0, cfg.Radius * 0.6, 0), Vector3.new(0, -cfg.Radius * 0.6, 0)
 		a0.Parent, a1.Parent = ball, ball
 		local trail = Instance.new("Trail")
 		trail.Attachment0, trail.Attachment1 = a0, a1
 		trail.Lifetime = 0.25
-		trail.Color = ColorSequence.new(TURQUOISE, PURPLE)
+		trail.Color = ColorSequence.new(look.bolt, look.tail)
 		trail.Transparency = NumberSequence.new(0.2, 1)
 		trail.LightEmission = 0.6
 		trail.FaceCamera = true
@@ -100,7 +105,16 @@ local function build(model: Model, seq: number, cfg: any): Fx
 		shots[side] = { ball = ball, lane = lane, ended = false, burst = nil }
 	end
 	folder.Parent = workspace
-	return { model = model, seq = seq, folder = folder, disc = disc, runes = runes, flash = flash, shots = shots }
+	return {
+		model = model,
+		seq = seq,
+		look = look,
+		folder = folder,
+		disc = disc,
+		runes = runes,
+		flash = flash,
+		shots = shots,
+	}
 end
 
 local function clear(model: Model)
@@ -191,12 +205,12 @@ local function update(fx: Fx, cfg: any, now: number)
 		local endAt = model:GetAttribute("VolleyEnd" .. SIDE_KEY[side])
 		local endAge = if type(endAt) == "number" then endAt - fireAt else limit / cfg.Speed
 		local age = now - fireAt
-		-- полоса: с начала слежения до конца снаряда; золотая — следит, бирюзовая и пульсирует — зафиксирована
+		-- полоса: с начала слежения до конца снаряда; золотая — следит, цвета снаряда и пульсирует — зафиксирована
 		if t >= cfg.TrackFrom and age < endAge then
 			local from, to = BossVolley.Lane(origin, dir, cfg, groundY, limit)
 			placeLane(shot.lane, from, to, cfg.Radius * 2)
 			local locked = type(lockAt) == "number" and now >= lockAt
-			shot.lane.Color = if locked then TURQUOISE else GOLD
+			shot.lane.Color = if locked then fx.look.bolt else GOLD
 			shot.lane.Transparency = if locked then 0.45 + 0.2 * math.sin(now * 14) else 0.7
 		else
 			shot.lane.Transparency = 1
@@ -278,7 +292,7 @@ local function step()
 				continue
 			end
 			if type(startAt) == "number" and now - startAt < cfg.Duration + 1 then
-				fx = build(model, seq, cfg)
+				fx = build(model, seq, cfg, if BossLooks.IsNew(zone) then FIRE else MAGIC)
 				active[model] = fx
 			else
 				continue

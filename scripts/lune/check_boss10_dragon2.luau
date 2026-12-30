@@ -1091,6 +1091,12 @@ do
 		string.find(aura, "not BossLooks.IsNew%(BossAura.Zone%)") ~= nil,
 		"аура горит и у нового вида"
 	)
+	-- и залп у него огненный, а не бирюзово-фиолетовый
+	local volley = fs.readFile("src/client/Controllers/BossVolleyController.luau")
+	check(
+		string.find(volley, "BossLooks.IsNew%(zone%) then FIRE else MAGIC") ~= nil,
+		"залп у нового вида — в цветах прежнего"
+	)
 end
 
 print("· крыша, набор " .. SET)
