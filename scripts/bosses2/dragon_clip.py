@@ -18,6 +18,7 @@ from scipy.interpolate import PchipInterpolator
 WAVE = {"hip": -0.08, "pel": -0.12, "chest": -0.02, "neck": 0.04, "head": 0.09, "jaw": 0.06, "ha": 0.05, "hr": 0.1, "w1": 0.03, "w2": 0.07, "w3": 0.09, "w4": 0.13, "t1": 0.0, "t2": 0.06, "t3": 0.12, "t4": 0.18, "t5": 0.23}
 SOFT = {"hip": (1.9, 0.66), "pel": (1.8, 0.62), "chest": (1.8, 0.58), "neck": (1.9, 0.58), "head": (1.8, 0.56), "ha": (2.3, 0.62), "hr": (2.0, 0.55), "sh": (2.4, 0.6)}  # Гц, затухание
 FEET = ("ft", "fr")
+REST, CALM = 0.3, 0.42  # за сколько секунд до конца клипа успокаиваются тело, крылья и хвост
 
 
 def base(ch):
@@ -112,6 +113,8 @@ class Clip:
                 else:
                     x.append(a)
                     y.append(v)
+            if not self.loop and len(x) > 1:  # с места и до места: на краях скорость — ноль
+                x, y = [x[0] - 0.2, *x, x[-1] + 0.2], [y[0], *y, y[-1]]
             v = np.repeat(np.array(y), len(t), axis=0) if len(x) == 1 else PchipInterpolator(np.array(x), np.array(y))(np.clip(t, x[0], x[-1]))
             out[ch] = v.reshape(len(t), wide)
         for ch, fn in self.adds:
@@ -133,6 +136,11 @@ class Clip:
             out["lid"][:, 0] = np.minimum(out["lid"][:, 0], [1 - bump(s, at, at + 0.26, 0.1, 0.13) for s in t])
         for fn in self.after:
             fn(out, t)
+        if not self.loop:  # к последнему кадру тело успокоилось: каналы плавно сходятся в общую позу
+            w = np.array([smooth((s - self.long + REST) / REST) for s in t])[:, None]
+            for ch in out:
+                if base(ch) not in FEET:
+                    out[ch] = out[ch] * (1 - w) + np.asarray(self.last[ch], float).reshape(1, -1) * w
         self.feet(out, t)
         return out
 
@@ -224,7 +232,10 @@ def meet(rig, js, first=None, last=None, span=0.35):
         for i in range(n):
             w = 1 - smooth(abs(i - at) / FPS / span)
             if w > 0:
-                ts[i] = {k: (p + gap[k][0] * w, exp(gap[k][1] * w) @ m) for k, (p, m) in ts[i].items()}
+                ts[i] = {k: v if at and k in HUNG else (v[0] + gap[k][0] * w, exp(gap[k][1] * w) @ v[1]) for k, v in ts[i].items()}
+            w = 1 - smooth((n - 1 - i) / FPS / min(CALM, 0.6 * n / FPS))
+            if at and w > 0:  # крылья и хвост в конце клипа останавливаются, а не обрываются на ходу
+                ts[i].update({k: (ts[i][k][0], exp(log(g[k][1] @ ts[i][k][1].T) * w) @ ts[i][k][1]) for k in HUNG})
     return [rig.back(t) for t in ts], far
 
 

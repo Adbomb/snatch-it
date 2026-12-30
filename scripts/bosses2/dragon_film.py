@@ -22,7 +22,7 @@ from dragon_body import RY, Dragon, exp, log, pack, smooth  # noqa: E402
 from fist_rig import mat  # noqa: E402
 
 RATE = 30
-FADE = 0.18  # переход между клипами, с — как BossAnim
+FADE, SOFT = 0.18, 0.32  # переход между клипами, с — как BossAnim; в шаг и поворот и из них — мягче (в игре — число этапа 4)
 HEAD_Y = 19.0  # на что смотрит камера, стады
 # имя отрывка, клип, секунд до него в стойке, сколько после, ракурс, подпись
 PLAN = [
@@ -52,10 +52,10 @@ PLAN = [
     ("sleep", "sleep_idle", 0, 0, "l", "Сон"),
     ("wake", "wake", 0, 0.5, "q", "Просыпается и встаёт"),
 ]
-LONG = {"walk": 3.8, "sleep_idle": 4.4, "turn_step_left": 1.8, "turn_step_right": 1.8}  # сколько показывать циклы, с
+LONG = {"walk": 4.1, "sleep_idle": 4.4, "turn_step_left": 2.1, "turn_step_right": 2.1}  # сколько показывать циклы, с
 SPIN = {"turn_step_left": 50.0, "turn_step_right": -50.0}  # градусов в секунду
 # ракурс: угол от лица (плюс — к левому боку), даль, угол зрения, на что смотрит по высоте
-VIEWS = {"l": (40, 68, 36, 9.5), "n": (30, 76, 39, HEAD_Y), "h": (-26, 66, 41, 16.5), "e": (12, 58, 34, 25.0), "q": (34, 84, 39, 19.0), "f": (10, 88, 40, 19.5), "ft": (28, 88, 39, 17.5), "s": (82, 86, 39, 18.0), "sr": (-82, 86, 39, 18.0), "w": (42, 86, 38, 18.5)}
+VIEWS = {"l": (40, 68, 36, 9.5), "n": (30, 76, 39, HEAD_Y), "h": (-26, 66, 41, 16.5), "e": (12, 58, 34, 25.0), "q": (34, 84, 39, 19.0), "f": (10, 88, 40, 19.5), "ft": (28, 88, 39, 17.5), "s": (82, 104, 39, 23.0), "sr": (-82, 104, 39, 23.0), "w": (42, 86, 38, 18.5)}
 SPOTS = {"q": (-15, 0, 23), "n": (-13, 0, 25), "h": (12, 0, 24), "e": (-7.5, 0, 31), "l": (-13, 0, 27), "w": (-19, 0, 17), "f": (-15, 0, 26), "ft": (21, 0, 17), "s": (3, 0, 33), "sr": (-3, 0, 31)}  # где стоит герой
 EYE = 5.0  # высота глаз игрока
 
@@ -77,8 +77,9 @@ def scene(src, dst, draft=None):
     def push(t, clip, view, glow):
         """Кадр: суставы t; смена клипа — плавный переход от того, что было на экране."""
         if clip != state["last"]:
+            state["fade"] = SOFT if {clip, state["last"]} & set(SPIN) | {clip, state["last"]} & {"walk"} else FADE
             state["from"], state["since"], state["last"] = state.get("shown"), 0.0, clip
-        w = smooth(state["since"] / FADE) if state["from"] else 1.0
+        w = smooth(state["since"] / state["fade"]) if state["from"] else 1.0
         if w < 1:
             t = {k: (state["from"][k][0] * (1 - w) + p * w, exp(log(m @ state["from"][k][1].T) * w) @ state["from"][k][1]) for k, (p, m) in t.items()}
             glow = [a * (1 - w) + b * w for a, b in zip(state["light"], glow)]
@@ -112,12 +113,15 @@ def scene(src, dst, draft=None):
         at = len(frames)
         if clip in LONG or (draft and clip == "combat_idle"):
             rows, n = joints[clip], int(round(LONG.get(clip, 3.6) * RATE))
+            at_frame = 0.0
             for i in range(n):
-                k = smooth((i + 1) / 6) * smooth((n - i) / 6)
+                k = smooth((i + 1) / 9) * smooth((n - i) / 9) if clip in SPIN or clip == "walk" else 1.0  # разгон и остановка: клип и ход замедляются вместе, стопа не едет
                 if clip == "walk":
                     state["z"] += data["walk"] / RATE * k
-                state["yaw"] += SPIN.get(clip, 0.0) / RATE
-                push(rows[(i * 2) % (len(rows) - 1)], clip, view, glows[clip][(i * 2) % (len(rows) - 1)])
+                state["yaw"] += SPIN.get(clip, 0.0) / RATE * k
+                q = int(round(at_frame)) % (len(rows) - 1)
+                push(rows[q], clip, view, glows[clip][q])
+                at_frame += 2 * k
         elif clip:
             for i in range(0, len(joints[clip]), 2):
                 push(joints[clip][i], clip, view, glows[clip][i])
