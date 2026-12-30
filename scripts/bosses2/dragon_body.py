@@ -31,7 +31,8 @@ WING = ("WingArm", "WingFore", "WingTip", "Finger")
 TAIL = ("Tail1", "Tail2", "Tail3", "Tail4", "Club")
 HUNG = tuple(n + t for n in WING for t in SIDES) + TAIL
 SHUT, REACH, PAD = -24.0, 0.93, 0.5  # пасть закрыта; с какой доли длины рука и нога тянутся мягко; какую долю плеча повторяет наплечник
-CHANNELS = {"hip": 3, "pel": 3, "chest": 3, "neck": 3, "head": 3, "jaw": 1, "lid": 1, "brow": 2, "gl": 3} | {f"t{i}": 3 for i in range(1, 6)}
+JAW_WAY = np.array([0.0, -0.866, 0.5])  # куда отвисает челюсть: так она обходит уступ горла на любом наклоне головы
+CHANNELS = {"hip": 3, "pel": 3, "chest": 3, "neck": 3, "head": 3, "jaw": 1, "js": 1, "lid": 1, "brow": 2, "gl": 3} | {f"t{i}": 3 for i in range(1, 6)}
 for _t in SIDES:
     CHANNELS |= {"ha" + _t: 3, "hr" + _t: 3, "hg" + _t: 3, "hq" + _t: 3, "hw" + _t: 1, "po" + _t: 3, "ft" + _t: 3, "fr" + _t: 3, "kn" + _t: 3, "sh" + _t: 1}
     CHANNELS |= {f"w{i}" + _t: 3 for i in range(1, 5)}
@@ -118,7 +119,7 @@ class Solid:
     def __init__(self, path=MODEL + ".solid.json", step=1.3):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        self.body, self.pts = {}, {}
+        self.body, self.pts, self.calm = {}, {}, {}
         for n, part in data["parts"].items():
             rows, co = [], np.array(part["v"])
             for key, ids in part["pieces"]:
@@ -146,6 +147,13 @@ class Solid:
         """На сколько точки мира вошли в часть n."""
         p, m = j[n]
         return deepest((pts - p) @ m, *self.body[n], gap) if n in self.body else np.zeros(len(pts))
+
+    def over(self, rig, j, a, b, pts=None):
+        """На сколько часть a вошла в b глубже, чем в покое, стады."""
+        if (a, b) not in self.calm:
+            r = rig.body_rest()
+            self.calm[a, b] = float(self.deep(self.world(r, a), r, b).max())
+        return float(self.deep(self.world(j, a) if pts is None else pts, j, b).max()) - self.calm[a, b]
 
 
 # ── тело ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -232,7 +240,7 @@ class Dragon:
         base = rot(*pel)
         chest = base @ rot(*torso)
         nape = chest @ rot(*neck)
-        c = {"hip": np.array([move[0], -move[2], -move[1]]) * self.k, "pel": log(base), "chest": log(chest), "neck": log(nape), "head": log(nape @ rot(*head)), "jaw": [jaw], "lid": [lid], "brow": brow, "gl": glow}
+        c = {"hip": np.array([move[0], -move[2], -move[1]]) * self.k, "pel": log(base), "chest": log(chest), "neck": log(nape), "head": log(nape @ rot(*head)), "jaw": [jaw], "js": [0.0], "lid": [lid], "brow": brow, "gl": glow}
         p = self.pivot["Pelvis"] + c["hip"] + base @ (self.pivot["Torso"] - self.pivot["Pelvis"])
         for t in SIDES:
             s = SIGN[t]
@@ -261,6 +269,7 @@ class Dragon:
             p, m = j[up]
             j[n] = (p + m @ (self.pivot[n] - self.pivot[up]), exp(c[ch]))
         self.child(j, "Jaw", RX(max(float(c["jaw"][0]), SHUT)))
+        j["Jaw"] = (j["Jaw"][0] + j["Head"][1] @ (JAW_WAY * float(c["js"][0])), j["Jaw"][1])  # раскрытая челюсть чуть отвисает: вниз и вперёд
         root, chest = j["Torso"]
         for t in SIDES:
             s = SIGN[t]
@@ -320,6 +329,8 @@ class Dragon:
             self.clear(js, "Finger" + t, 0.08, "WingArm" + t)
         for name in ("Tail2", "Tail3", "Tail4", "Club"):
             self.clear(js, name, 0.06)
+        for t in SIDES:
+            self.untangle(js, t)
         return js
 
     def avoid(self, js, t, gap=0.12, most=0.25):
@@ -345,6 +356,42 @@ class Dragon:
         for j, a in zip(js, turn):
             if a > 0.05:
                 self.turn_branch(j, "WingArm" + t, about(j["Torso"][1] @ axis, a))
+
+    def untangle(self, js, t, most=0.27, floor=-0.05):
+        """Остаток после avoid и clear, по каждому кадру: где крыло вошло глубже most (сверх покоя) в тело, руку, ногу или хвост либо ушло под
+        землю, оно чуть отходит — в ту сторону, куда ближе. Повторяется, пока есть что поправлять."""
+        self.solid = self.solid or Solid()
+        web = ("WingFore", "WingTip", "Finger")
+        near = ("Torso", "Pelvis", "Neck", "Head", "Tail1", "Tail2", "Tail3", "Tail4", "Club", *(n + t for n in ("Pad", "ArmUpper", "ArmLower", "Hand", "LegUpper", "LegLower")))
+
+        def bad(j, r=None):
+            p0, worst = j["WingArm" + t][0], 0.0
+            for n in web:
+                pts = self.solid.world(j, n + t)
+                if r is not None:
+                    pts = (pts - p0) @ r.T + p0
+                worst = max(worst, floor - float(pts[:, 1].min()), *(self.solid.over(self, j, n + t, b, pts) - most for b in near))
+            return worst
+
+        ways = [unit(np.array(a, float)) for a in ((0, 0.55, 0.85), (0, -0.55, -0.85), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0))]
+        for _ in range(5):
+            hot = [i for i, j in enumerate(js) if bad(j) > 0]
+            if not hot:
+                break
+            best = None
+            for way in ways:
+                turn, lost = np.zeros(len(js)), 0.0
+                for i in hot:
+                    axis = js[i]["Torso"][1] @ (way * SIGN[t])
+                    rows = [(bad(js[i], about(axis, a)), a) for a in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0)]
+                    turn[i] = next((a for d, a in rows if d <= 0), min(rows)[1])
+                    lost = max(lost, min(rows)[0])
+                score = (round(max(lost, 0.0), 2), turn.max())
+                if best is None or score < best[0]:
+                    best = (score, way, turn)
+            for j, a in zip(js, even(best[2], 15, 3.5)):
+                if a > 0.02:
+                    self.turn_branch(j, "WingArm" + t, about(j["Torso"][1] @ (best[1] * SIGN[t]), a))
 
     def turn_branch(self, j, name, r):
         """Повернуть часть name и всё, что на ней держится, на r (мир) вокруг её точки."""

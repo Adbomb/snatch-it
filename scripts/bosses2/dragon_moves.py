@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dragon_body import claw as claw_of  # noqa: E402
-from dragon_body import FPS, RY, SIDES, SIGN, Dragon, Solid, log, pack, smooth  # noqa: E402
+from dragon_body import FPS, RY, SIDES, SIGN, Dragon, Solid, about, exp, log, pack, smooth, unit  # noqa: E402
 from dragon_clip import Clip, bump, meet, ring, settle  # noqa: E402
 
 TAU = 2 * math.pi
@@ -226,7 +226,7 @@ def tail(rig):
     W = of(STAND, pel=(6, -4, 24), move=(-10, 0, 30), torso=(3, 0, 12), neck=(5, 0, 4), head=(8, 0, -8), jaw=-20, brow=(2, 4), wing=both((-2, 2, 6), (0, 5, 0), (0, 0, 0), (0, -10, 0)),
            arms={"L": ((262, 1500, 846), None, (24, 8, -4)), "R": ((-236, 1440, 846), None, (24, 0, 12))}, tail=((22, 0, 20), (8, 0, 19), (2, 0, 18), (-4, 0, 15), (0, 0, 8)))
     c.key(0.34, rig.pose(**W), skip=T).key(0.41, rig.pose(**of(W, pel=(6, -4, 25))), skip=T, wave=0.4)
-    B = of(STAND, pel=(10, 8, -60), move=(10, -6, 42), torso=(3, -2, 20), neck=(6, 0, 26), head=(4, 0, 26), jaw=-2, brow=(0, 6), wing=both((-8, -6, 4), (-6, -2, -8), (0, 0, 0), (5, -10, -12)), wingR=both((-6, -12, -4), (-6, -2, -8), (0, 0, 0), (5, -12, -12)),
+    B = of(STAND, pel=(10, 8, -60), move=(10, -6, 42), torso=(3, -2, 20), neck=(6, 0, 22), head=(4, 0, 22), jaw=-2, brow=(0, 6), wing=both((-8, -6, 4), (-6, -2, -8), (0, 0, 0), (5, -10, -12)), wingR=both((-6, -12, -4), (-6, -2, -8), (0, 0, 0), (5, -12, -12)),
            arms={"L": ((270, 1424, 826), (1, 0.6, 0.1), (40, 16, -40)), "R": ((-268, 1500, 820), (-1, 0.6, 0.2), (30, -8, -30))}, tail=((12, 0, -22), (5, 0, -16), (1, 0, -12), (0, 0, -8), (0, 0, -6)))
     c.key(0.73, rig.pose(**B), skip=T, wave=0.3).key(0.9, rig.pose(**of(B, pel=(11, 8, -66), jaw=-8)), skip=T, wave=0.2)
     v, e = rig.pose(**B), rig.pose(**of(B, tail=((14, 0, -26), (6, 0, -25), (0, 0, -24), (-2, 0, -20), (0, 0, -14))))
@@ -334,9 +334,9 @@ def victory(rig):
 
 
 FLAT = {"L": ((200, 1322, 1024), (1, 0.4, 0.1), (89, 6, 8)), "R": ((-206, 1336, 1024), (-1, 0.4, 0.1), (89, -6, -8))}
-SLEEP = dict(pel=(30, 0, 0), move=(0, 0, 112), torso=(8, 0, 0), neck=(18, 0, 6), head=(-40, 5, 8), jaw=-24, lid=0.0, brow=(4, 0), feet={"L": ((176, 1610), (0, 34)), "R": ((-176, 1610), (0, -34))}, glow=(0.6, 0.55, 0.5), plant=1.0,
+SLEEP = dict(pel=(30, 0, 0), move=(0, 0, 101.5), torso=(9, 0, 0), neck=(18, 0, 6), head=(-40, 5, 8), jaw=-24, lid=0.0, brow=(4, 0), feet={"L": ((176, 1610), (0, 34)), "R": ((-176, 1610), (0, -34))}, glow=(0.6, 0.55, 0.5), plant=1.0,
              arms={"L": ((186, 1326, 1030), (1, 0.4, 0.2), (90, 6, 10)), "R": ((-182, 1332, 1030), (-1, 0.4, 0.2), (90, -6, -10))}, wing=both((-62, 45, -28), (48, 41, 35), (6, -5, -4), (5, -5, -4)), wingR=both((-14, 64, -22), (-3, 35, -17), (9, -6, -3), (11, -7, -2)),
-             tail=((-17, 0, 33), (11, 0, 31), (17, 0, 31), (17, 0, 31), (16, 0, 21)))
+             tail=((-19, 0, 14), (-1, 0, 39), (12, 0, 40), (21, 0, 29), (11, 0, 30)))
 
 
 def defeat(rig):
@@ -345,8 +345,8 @@ def defeat(rig):
     c = Clip(rig, "defeat", "Поражение", 2.4, S, events={"упал": 0.95, "встаёт": 1.62})
     c.key(0.24, rig.pose(**of(STAND, pel=(-8, 5, -5), move=(8, 14, 20), torso=(-8, 5, -6), neck=(-6, 0, -8), head=(-8, 10, -8), jaw=8, lid=0.3, brow=(5, 0), wing=both((0, -8, -8), (2, 0, -12), (0, 0, 0), (8, -12, -12)), arms={"L": ((300, 1470, 790), (1, 0.6, 0), (50, 20, 0)), "R": ((-270, 1500, 820), (-1, 0.6, 0), (40, -16, 0))})), wave=0.5)
     c.key(0.62, rig.pose(**of(STAND, pel=(16, -3, 2), move=(0, -4, 64), torso=(10, -4, 0), neck=(8, 0, 4), head=(0, -6, 6), jaw=-4, lid=0.4, wing=both((-10, 10, 8), (0, 10, 0), (0, 0, 0), (0, -16, 0)), arms={"L": ((236, 1350, 900), None, (50, 4, 0)), "R": ((-240, 1360, 890), None, (50, -4, 0))})), wave=0.5)
-    D = of(STAND, pel=(27, 0, 0), move=(0, -14, 96), torso=(10, 0, 0), neck=(4, 0, 4), head=(-14, 8, 6), jaw=-14, lid=0.3, brow=(6, -2), glow=(0.7, 0.6, 0.6), arms=FLAT, plant=1.0, wing=both((-10, 38, 4), (4, 18, 6), (0, 0, 0), (0, -8, 0)), tail=((-16, 0, 12), (2, 0, 14), (8, 0, 14), (8, 0, 12), (4, 0, 6)))
-    c.key(0.95, rig.pose(**D), wave=0.1).key(1.3, rig.pose(**of(D, pel=(26, 0, 0), move=(0, -14, 95), torso=(10, 0, 0), head=(-10, 9, 7), lid=0.5)), wave=0.5).key(1.62, rig.pose(**of(D, move=(0, -15, 99), neck=(6, 0, 2), head=(-17, 5, 2), lid=0.8)), wave=0.5)
+    D = of(STAND, pel=(27, 0, 0), move=(0, -14, 93), torso=(10, 0, 0), neck=(4, 0, 4), head=(-14, 8, 6), jaw=-14, lid=0.3, brow=(6, -2), glow=(0.7, 0.6, 0.6), arms=FLAT, plant=1.0, wing=both((-10, 38, 4), (4, 18, 6), (0, 0, 0), (0, -8, 0)), tail=((-16, 0, 12), (2, 0, 14), (8, 0, 14), (8, 0, 12), (4, 0, 6)))
+    c.key(0.95, rig.pose(**D), wave=0.1).key(1.3, rig.pose(**of(D, pel=(26, 0, 0), move=(0, -14, 92), torso=(10, 0, 0), head=(-10, 9, 7), lid=0.5)), wave=0.5).key(1.62, rig.pose(**of(D, move=(0, -15, 96), neck=(6, 0, 2), head=(-17, 5, 2), lid=0.8)), wave=0.5)
     c.key(2.02, rig.pose(**of(STAND, pel=(15, 0, 2), move=(0, -10, 48), torso=(8, 0, 2), neck=(4, 0, -1), head=(0, 0, -1), jaw=-18, wing=both((-6, 10, 8), (0, 6, 0), (0, 0, 0), (0, -14, 0)), arms={"L": ((236, 1400, 890), None, (36, 0, -4)), "R": ((-232, 1420, 896), None, (34, 0, 6))})), wave=0.5)
     c.stiff = 1.1
     return c.hit(0.95, 0.7, 2.4, wings=7.0)
@@ -358,14 +358,17 @@ def asleep(rig):
     late = {"lid", "neck", "head", "t1", "t2", "t3", "t4", "t5", "w1", "w2", "w3", "w4"}
     c.key(0.42, rig.pose(**of(STAND, pel=(14, 0, 1), move=(0, -2, 56), torso=(6, 0, 1), neck=(4, 0, 0), head=(2, 0, 0), jaw=-20, lid=0.7, arms={"L": ((214, 1370, 872), None, (46, 0, 0)), "R": ((-210, 1384, 872), None, (46, 0, 0))}, wing=both((-12, 20, 0), (6, 16, 6), (0, 0, 0), (0, -4, 0)))))
     c.key(0.9, rig.pose(**SLEEP), skip=late, wave=0.3).key(0.9, rig.pose(**of(SLEEP, neck=(8, 0, 4), head=(-28, 3, 6), lid=0.5)), only=("neck", "head", "lid"), wave=0.3)
-    c.key(1.2, rig.pose(**of(SLEEP, lid=0.4, move=(0, 0, 111))), only=("neck", "head", "lid", "hip"), wave=0.3).key(1.38, {"lid": [0.0]}, wave=0.0)
+    c.key(1.2, rig.pose(**of(SLEEP, lid=0.4, move=(0, 0, 100.5))), only=("neck", "head", "lid", "hip"), wave=0.3).key(1.38, {"lid": [0.0]}, wave=0.0)
+    v = rig.pose(**SLEEP)
+    fold = {f"w{x}{s}": v[f"w{x}{s}"] for x in range(1, 5) for s in SIDES}  # крылья складываются, отойдя от спины, и только потом ложатся на бока
+    c.key(0.95, {**fold, **{"w1" + s: log(about(unit(np.array([0, 0.55, 0.85])) * SIGN[s], 18) @ exp(v["w1" + s])) for s in SIDES}}, wave=0.0)
     for x in range(1, 5):
-        c.key(1.12 + 0.05 * x, {f"w{x}{s}": rig.pose(**SLEEP)[f"w{x}{s}"] for s in SIDES}, wave=0.0)
+        c.key(1.12 + 0.05 * x, {f"w{x}{s}": fold[f"w{x}{s}"] for s in SIDES}, wave=0.0)
     for x in range(1, 6):
         c.key(1.0 + 0.08 * x, {f"t{x}": rig.pose(**SLEEP)[f"t{x}"]}, wave=0.0)
     c.step("L", 0.08, 0.44, (176, 1610), 34, 1.3, roll=12).step("R", 0.44, 0.82, (-176, 1610), -34, 1.1, roll=12)
     c.free, c.tight = 0.7, 1.3
-    return c.hit(0.88, 0.35, 1.0, wings=3.0)
+    return c.hit(0.88, 0.2, 1.0, wings=3.0)
 
 
 def doze(rig):
@@ -373,7 +376,7 @@ def doze(rig):
     long = 6.4
     c = Clip(rig, "sleep_idle", "Сон", long, rig.pose(**SLEEP), loop=True)
     a = lambda t, late=0.0, n=2: math.sin(TAU * n * (t - late) / long)  # noqa: E731
-    c.add("hip", lambda t: (0.18 * a(t, 0.4, 1), 0.3 * a(t), 0)).add("chest", lambda t: (-1.9 * a(t, 0.12), 0.7 * a(t, 0.5, 1), 0)).add("neck", lambda t: (-1.2 * a(t, 0.4), 0, 0.5 * a(t, 0.8, 1))).add("head", lambda t: (0.6 * a(t, 0.6), 0, 0.5 * a(t, 1.0, 1)))
+    c.add("hip", lambda t: (0.18 * a(t, 0.4, 1), 0.19 * a(t), 0)).add("chest", lambda t: (-1.9 * a(t, 0.12), 0.7 * a(t, 0.5, 1), 0)).add("neck", lambda t: (-1.2 * a(t, 0.4), 0, 0.5 * a(t, 0.8, 1))).add("head", lambda t: (0.6 * a(t, 0.6), 0, 0.5 * a(t, 1.0, 1)))
     c.both("sh", lambda t, s: 0.35 * a(t, 0.2)).both("w1", lambda t, s: (0, -1.8 * s * a(t, 0.35), 0)).both("w4", lambda t, s: (0, -1.4 * s * a(t, 0.7), 0))
     c.add("jaw", lambda t: 1.3 + 1.3 * a(t, 0.8)).add("gl", lambda t: [0.18 * a(t, 0.1), 0.18 * a(t, 0.5), 0.2 * a(t, 0.9)])
     for i, k in enumerate((0, 0.6, 1.4, 3.0, 5.0)):
@@ -387,7 +390,7 @@ def wake(rig):
     c = Clip(rig, "wake", "Просыпается и встаёт", 2.4, rig.pose(**SLEEP), rig.pose(**STAND), events={"глаза открыты": 0.3, "встаёт": 1.0, "стоит": 1.9, "рыкнул": 2.15})
     c.key(0.18, {"lid": [0.0]}, wave=0.0).key(0.3, {"lid": [0.85]}, wave=0.0).key(0.42, {"lid": [0.35]}, wave=0.0).key(0.6, {"lid": [1.0]}, wave=0.0)
     up = of(SLEEP, neck=(-22, 0, 8), head=(-14, 0, 10), jaw=-20, lid=1.0, brow=(0, 3), glow=(1.0, 0.9, 0.9))
-    c.key(0.62, rig.pose(**up), only=("neck", "head", "jaw", "brow", "gl"), wave=0.3).key(0.98, rig.pose(**of(up, pel=(29, 0, 0), move=(0, -4, 112), neck=(-22, 0, -6), head=(-12, 0, -8))), wave=0.3)
+    c.key(0.62, rig.pose(**up), only=("neck", "head", "jaw", "brow", "gl"), wave=0.3).key(0.98, rig.pose(**of(up, pel=(29, 0, 0), move=(0, -4, 101), neck=(-22, 0, -6), head=(-12, 0, -8))), wave=0.3)
     c.key(1.3, rig.pose(**of(STAND, feet=SLEEP["feet"], pel=(22, 0, 0), move=(0, -10, 78), torso=(9, 0, 0), neck=(0, 0, -2), head=(-6, 0, -2), arms=SLEEP["arms"], plant=1.0, wing=both((-24, 30, 2), (10, 20, 10), (0, 0, 0), (0, -10, 0)), tail=((-8, 0, 24), (4, 0, 26), (8, 0, 26), (6, 0, 24), (4, 0, 14)))), wave=0.4)
     c.key(1.62, rig.pose(**of(STAND, pel=(9, 0, 2), move=(0, -4, 34), torso=(4, 0, 2), neck=(4, 0, -2), head=(4, 0, -2), wing=HALF, arms={"L": ((236, 1410, 880), None, (28, 0, -8)), "R": ((-230, 1430, 884), None, (24, 0, 10))})), wave=0.4)
     c.key(1.92, rig.pose(**of(STAND, pel=(-1, 0, 2), move=(0, 4, 10), torso=(-6, 0, 2), neck=(3, 0, -2), head=(6, 0, -2), jaw=-20, wing=both((3, -8, -13), (3, 2, -18), (0, 0, 0), (11, -12, -14)))), wave=0.4)
@@ -543,8 +546,8 @@ PAIRS += [(a + t, b) for a in ("ArmLower", "Hand") for t in SIDES for b in ("Tor
 PAIRS += [("Jaw", b) for b in ("Neck", "Torso")] + [("Head", b) for b in ("Torso", "PadL", "PadR")] + [("FootL", "FootR"), ("LegLowerL", "LegLowerR"), ("HandL", "HandR")]
 
 
-def cuts(solid, js, every=4, most=0.35, rest=None):
-    """Входы частей друг в друга глубже most стадов сверх того, что есть в покое: {(а, б): (стады, секунда)}."""
+def cuts(solid, js, every=1, most=0.25, rest=None):
+    """Входы частей друг в друга глубже most стадов сверх того, что есть в покое: {(а, б): (стады, секунда)}. Норма — 0,35 (D142 п. 16)."""
     worst = {}
     for i in range(0, len(js), every):
         j = js[i]
@@ -567,8 +570,9 @@ def check(rig, name, js, note, clip):
         if far:
             bad[k] = max(far, key=lambda q: q[1])
     deep = min((round(rig.low(j, k), 2), k, round(i / FPS, 2)) for i, j in enumerate(js) for k in rig.order)
-    row = dict(name=name, title=clip.title, long=round((len(js) - 1) / FPS, 2), jerks=bad, slide=slides(rig, name, js), still=still(js, loop), deep=deep, seam=note)
-    print(f"DRAGON {name:15s} {row['long']:.2f} с · рывки {bad or 'нет'} · опора {row['slide']} · замер {row['still']} с · ниже всего {deep} · стык {note}", flush=True)
+    ground = {k: y for k in rig.order if (y := round(min(rig.low(j, k) for j in js), 2)) < -0.02}
+    row = dict(name=name, title=clip.title, long=round((len(js) - 1) / FPS, 2), jerks=bad, slide=slides(rig, name, js), still=still(js, loop), deep=deep, ground=ground, seam=note)
+    print(f"DRAGON {name:15s} {row['long']:.2f} с · рывки {bad or 'нет'} · опора {row['slide']} · замер {row['still']} с · ниже всего {deep}, под землёй {ground or 'ничего'} · стык {note}", flush=True)
     return row
 
 

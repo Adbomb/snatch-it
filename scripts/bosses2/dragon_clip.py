@@ -12,13 +12,14 @@ import math
 
 import numpy as np
 from beast import even, knock, spring
-from dragon_body import CHANNELS, FPS, HUNG, SIDES, exp, log, smooth
+from dragon_body import CHANNELS, FPS, HUNG, RX, SIDES, Solid, exp, log, smooth
 from scipy.interpolate import PchipInterpolator
 
 WAVE = {"hip": -0.08, "pel": -0.12, "chest": -0.02, "neck": 0.04, "head": 0.09, "jaw": 0.06, "ha": 0.05, "hr": 0.1, "w1": 0.03, "w2": 0.07, "w3": 0.09, "w4": 0.13, "t1": 0.0, "t2": 0.06, "t3": 0.12, "t4": 0.18, "t5": 0.23}
 SOFT = {"hip": (1.9, 0.66), "pel": (1.8, 0.62), "chest": (1.8, 0.58), "neck": (1.9, 0.58), "head": (1.8, 0.56), "ha": (2.3, 0.62), "hr": (2.0, 0.55), "sh": (2.4, 0.6)}  # Гц, затухание
 FEET = ("ft", "fr")
 REST, CALM = 0.3, 0.42  # за сколько секунд до конца клипа успокаиваются тело, крылья и хвост
+BELLY, CHIN, JAW, SLIDE = -0.26, -0.05, 0.31, 0.45  # живот и подбородок не ниже (стады от земли); челюсть в шею и грудь — не глубже (сверх покоя), отвисает она не дальше SLIDE; D142 п. 16
 
 
 def base(ch):
@@ -178,6 +179,32 @@ class Clip:
                 spot, turned = to, end
             out["ft" + q], out["fr" + q] = pos, turn
 
+    def tidy(self, v):
+        """Тело не уходит в землю и само в себя (D142 п. 16): таз выше — живот лежит на земле; шея выше — на земле лежит подбородок; раскрытая
+        челюсть чуть отвисает, а где этого мало, шея подаётся вперёд и голова откидывается — челюсть не входит в шею и грудь. Поправки заранее и плавно, миг касания не сдвигается."""
+        rig, n = self.rig, len(v["hip"])
+        rig.solid = rig.solid or Solid()
+        body = lambda i, **more: rig.body({ch: more.get(ch, v[ch][i]) for ch in v})  # noqa: E731
+        rows = [body(i) for i in range(n)]
+        v["hip"][:, 1] += even([max(0.0, BELLY - rig.low(j, "Pelvis"), CHIN - rig.low(j, "Torso")) for j in rows], 17, 5.0)
+        neck = lambda i, a: {"neck": log(exp(v["neck"][i]) @ RX(-a))}  # noqa: E731
+        head = lambda i, a: {"neck": log(exp(v["neck"][i]) @ RX(0.6 * a)), "head": log(exp(v["head"][i]) @ RX(-0.4 * a))}  # noqa: E731
+        slide = lambda i, a: {"js": v["js"][i] + min(a / 8.0 * SLIDE, SLIDE - v["js"][i][0])}  # noqa: E731
+        deep = lambda j: max(rig.solid.over(rig, j, "Jaw", b) for b in ("Neck", "Torso")) - JAW  # noqa: E731
+        for turn, bad in ((neck, lambda j: CHIN - rig.low(j, "Jaw")), (slide, deep), (head, deep), (neck, lambda j: CHIN - rig.low(j, "Jaw"))):
+            for _ in range(3):
+                need = np.zeros(n)
+                for i in range(n):
+                    if bad(body(i)) > 0.004:
+                        a = [(bad(body(i, **turn(i, 0.5 * k))), 0.5 * k) for k in range(1, 17)]
+                        need[i] = next((x for d, x in a if d <= 0), min(a)[1])
+                if not need.any():
+                    break
+                for i, a in enumerate(even(need, 17, 4.0)):
+                    if a > 0.01:
+                        for ch, x in turn(i, a).items():
+                            v[ch][i] = x
+
     # ── кадры
     def frames(self, long=None, start=0.0):
         """Кадры 60 к/с (у цикла — long секунд со start)."""
@@ -198,6 +225,7 @@ class Clip:
             if need.max() <= 0.01:
                 break
             v["hip"][:, 1] -= even(np.clip(need, 0, None) * 1.2, 17, 6.0) * edge
+        self.tidy(v)
         js = []
         for i in range(n + 1):
             j = body(i)

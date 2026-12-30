@@ -2,7 +2,8 @@
 
 Камера — на высоте глаз игрока, в три четверти; каждый удар — дважды: спереди и сбоку. Кадры рисует
 scripts/blender/bosses2/dragon2_motion_show.py, здесь — сцена (json) и сборка: ролик MP4 без звука или лист кадров.
-Запуск: python scripts/bosses2/dragon_film.py scene <клипы.json> <сцена.json> [draft]    — клипы из dragon_moves.py --show; draft — все клипы подряд, по разу
+Запуск: python scripts/bosses2/dragon_film.py scene <клипы.json> <сцена.json> [draft|fixes]    — клипы из dragon_moves.py --show; draft — все клипы подряд, по разу;
+        fixes — короткий показ правок
         python scripts/bosses2/dragon_film.py film <сцена.json> <папка кадров> <ролик.mp4>
         python scripts/bosses2/dragon_film.py sheet <сцена.json> <папка кадров> <лист.jpg> <отрывок…>
 Устройство — по образцу sphinx_film.py (копия: чужой файл правит другой чат).
@@ -22,7 +23,7 @@ from dragon_body import RY, Dragon, exp, log, pack, smooth  # noqa: E402
 from fist_rig import mat  # noqa: E402
 
 RATE = 30
-FADE, SOFT = 0.18, 0.32  # переход между клипами, с — как BossAnim; в шаг и поворот и из них — мягче (в игре — число этапа 4)
+FADE, SOFT = 0.18, 0.32  # переход между клипами в ролике, с; в шаг и поворот и из них — мягче (в игре — этап 4, docs/bosses2/BOSS10.md)
 HEAD_Y = 19.0  # на что смотрит камера, стады
 # имя отрывка, клип, секунд до него в стойке, сколько после, ракурс, подпись
 PLAN = [
@@ -52,11 +53,23 @@ PLAN = [
     ("sleep", "sleep_idle", 0, 0, "l", "Сон"),
     ("wake", "wake", 0, 0.5, "q", "Просыпается и встаёт"),
 ]
+# короткий показ правок D142 п. 16: только движения, где части заходили друг в друга или в землю
+FIXES = [
+    ("roar", "roar", 0.2, 0.1, "f", "Рык: челюсть не входит в шею"),
+    ("fire", "magic_volley", 0.1, 0.1, "sn", "Залп: челюсть не входит в шею"),
+    ("biteS", "bite", 0.1, 0.1, "sn", "Укус: крылья не задевают наплечники"),
+    ("tail", "tail_strike", 0.1, 0.1, "ft", "Удар хвостом: челюсть не входит в грудь"),
+    ("victory", "victory", 0.1, 0.1, "q", "Победа"),
+    ("defeat", "defeat", 0.1, 0.2, "b", "Поражение: живот лежит на земле, крылья не режут бок"),
+    ("doze", "fall_asleep", 0.2, 0, "q", "Засыпает: крылья сначала отходят от спины, потом ложатся"),
+    ("sleep", "sleep_idle", 0, 0, "l", "Сон: живот, подбородок и хвост лежат на земле"),
+    ("wake", "wake", 0, 0.3, "q", "Просыпается и встаёт"),
+]
 LONG = {"walk": 4.1, "sleep_idle": 4.4, "turn_step_left": 2.1, "turn_step_right": 2.1}  # сколько показывать циклы, с
 SPIN = {"turn_step_left": 50.0, "turn_step_right": -50.0}  # градусов в секунду
 # ракурс: угол от лица (плюс — к левому боку), даль, угол зрения, на что смотрит по высоте
-VIEWS = {"l": (40, 68, 36, 9.5), "n": (30, 76, 39, HEAD_Y), "h": (-26, 66, 41, 16.5), "e": (12, 58, 34, 25.0), "q": (34, 84, 39, 19.0), "f": (10, 88, 40, 19.5), "ft": (28, 88, 39, 17.5), "s": (82, 104, 39, 23.0), "sr": (-82, 104, 39, 23.0), "w": (42, 86, 38, 18.5)}
-SPOTS = {"q": (-15, 0, 23), "n": (-13, 0, 25), "h": (12, 0, 24), "e": (-7.5, 0, 31), "l": (-13, 0, 27), "w": (-19, 0, 17), "f": (-15, 0, 26), "ft": (21, 0, 17), "s": (3, 0, 33), "sr": (-3, 0, 31)}  # где стоит герой
+VIEWS = {"l": (40, 68, 36, 9.5), "n": (30, 76, 39, HEAD_Y), "h": (-26, 66, 41, 16.5), "e": (12, 58, 34, 25.0), "q": (34, 84, 39, 19.0), "f": (10, 88, 40, 19.5), "ft": (28, 88, 39, 17.5), "s": (82, 104, 39, 23.0), "sr": (-82, 104, 39, 23.0), "sn": (62, 80, 40, 19.0), "b": (58, 78, 38, 14.0), "w": (42, 86, 38, 18.5)}
+SPOTS = {"q": (-15, 0, 23), "n": (-13, 0, 25), "h": (12, 0, 24), "e": (-7.5, 0, 31), "l": (-13, 0, 27), "w": (-19, 0, 17), "f": (-15, 0, 26), "ft": (21, 0, 17), "s": (3, 0, 33), "sr": (-3, 0, 31), "sn": (-3, 0, 33), "b": (-9, 0, 30)}  # где стоит герой
 EYE = 5.0  # высота глаз игрока
 
 
@@ -67,8 +80,9 @@ def scene(src, dst, draft=None):
     clips = {n: [{k: (np.array(v[:3]), mat(v[3:])) for k, v in j.items()} for j in js] for n, js in data["clips"].items()}
     joints = {n: [rig.joints(j) for j in js] for n, js in clips.items()}
     stand, glows = joints["combat_idle"], data["glow"]
-    plan = [q for q in PLAN if q[1] in (None, *clips)]
-    if draft:
+    plan = [q for q in (FIXES if draft == "fixes" else PLAN) if q[1] in (None, *clips)]
+    long = {**LONG, **({"sleep_idle": 3.2} if draft == "fixes" else {})}
+    if draft == "draft":
         seen = set()
         plan = [q for q in plan if q[1] and not (q[1] in seen or seen.add(q[1]))]
     frames, marks = [], []
@@ -106,13 +120,13 @@ def scene(src, dst, draft=None):
 
     for key, clip, before, after, view, title in plan:
         state["z"] = state["yaw"] = 0.0
-        if draft:
+        if draft == "draft":
             before = after = 0.0
         a = len(frames)
         idle(before, view)
         at = len(frames)
-        if clip in LONG or (draft and clip == "combat_idle"):
-            rows, n = joints[clip], int(round(LONG.get(clip, 3.6) * RATE))
+        if clip in long or (draft and clip == "combat_idle"):
+            rows, n = joints[clip], int(round(long.get(clip, 3.6) * RATE))
             at_frame = 0.0
             for i in range(n):
                 k = smooth((i + 1) / 9) * smooth((n - i) / 9) if clip in SPIN or clip == "walk" else 1.0  # разгон и остановка: клип и ход замедляются вместе, стопа не едет
