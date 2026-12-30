@@ -264,10 +264,10 @@ return {
 		Glow = { Color = hex("FFBE3C"), Spread = 14, Transparency = 0.5 },
 		Icon = 52,
 		IconY = 40,
-		Text = 13,
+		Text = 12, -- в Studio буквы шире макета: 13 касались краёв
 		TextBottom = 9,
 		Lip = 6,
-		Price = { X = 10, Y = -13, Height = 24, Text = 14, Rotation = 7, Radius = 6 },
+		Price = { X = 10, Y = -13, Height = 24, Text = 13, Rotation = 7, Radius = 6 },
 		PriceTop = hex("7DFF5A"),
 		PriceBottom = hex("1CAE38"),
 		Layer = 3,
