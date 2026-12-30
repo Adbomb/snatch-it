@@ -61,6 +61,7 @@ local Log = require(Server.Util.Log)
 local Notify = require(Server.Util.Notify)
 local Prompts = require(Server.Util.Prompts)
 local RateLimiter = require(Server.Util.RateLimiter)
+local Standing = require(Server.Util.Standing)
 local Validate = require(Server.Util.Validate)
 local ModelBuilder = require(Server.World.ModelBuilder)
 local DefenseModels = require(Server.World.Models.Defense)
@@ -718,13 +719,20 @@ local function tryAction(player: any, action: any, a: any, b: any)
 	end
 end
 
--- Капкан или ловушка за Robux (kind) поймали вора на пути from → at: одноразовые — тратятся, только если поймали.
-local function snareWith(m: Museum, kind: string, owner: any, thief: any, from: Vector3?, at: Vector3)
+-- До какой высоты корня ловушка достаёт вора: у высокого аватара корень стоящего выше обычного — порог на столько же
+-- выше, иначе такой вор ходит по ловушкам; сколько надо подпрыгнуть, для всех одинаково.
+local function trapHeight(root: BasePart, humanoid: Humanoid): number
+	return cfg.TrapHeight + math.max(0, Standing.Height(root, humanoid) - cfg.StandHeight)
+end
+
+-- Капкан или ловушка за Robux (kind) поймали вора на пути from → at не выше top: одноразовые — тратятся, только если
+-- поймали.
+local function snareWith(m: Museum, kind: string, owner: any, thief: any, from: Vector3?, at: Vector3, top: number)
 	local device, rule = m.installed[kind], (cfg :: any)[kind]
 	if
 		not device
 		or device.broken
-		or not DefenseRules.ZoneHit(device.at, rule.Radius, cfg.TrapHeight, from, at)
+		or not DefenseRules.ZoneHit(device.at, rule.Radius, top, from, at)
 		or not PvpService.Snare(thief, rule.Seconds, if DefenseRules.IsPaid(kind) then kind else nil)
 	then
 		return
@@ -810,8 +818,8 @@ local function tick()
 						m.last[thief] = nil -- защищённого устройства не видят (D126), и путь под защитой — не в счёт
 						continue
 					end
-					local trap = m.installed.Trap
-					if trap and inside and DefenseRules.ZoneHit(trap.at, cfg.Trap.Radius, cfg.TrapHeight, from, at) then
+					local trap, top = m.installed.Trap, trapHeight(root, humanoid)
+					if trap and inside and DefenseRules.ZoneHit(trap.at, cfg.Trap.Radius, top, from, at) then
 						if ready(m, "Trap:" .. id, cfg.Trap.Cooldown) then
 							glow(trap, "active", 1)
 							PvpService.DamagePlayer(thief, cfg.Trap.Damage, push)
@@ -823,7 +831,7 @@ local function tick()
 						end
 					end
 					for _, kind in if inside then SNARES else {} do
-						snareWith(m, kind, owner, thief, from, at)
+						snareWith(m, kind, owner, thief, from, at, top)
 					end
 					local laser = m.installed.Laser
 					if laser then

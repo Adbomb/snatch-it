@@ -158,6 +158,7 @@ GameConfig.Defense = {
 	HallMargin = MuseumSet.Defense.HallMargin, -- «в музее»: внутренний пол + запас к стенам
 	HallHeight = Vector2.new(MuseumLayout.Plot.Inside.MinY, MuseumLayout.Plot.Inside.MaxY), -- «в музее»: от пола 1-го этажа
 	TrapHeight = MuseumSet.Defense.TrapHeight, -- ловушка срабатывает, если вор не выше этого над полом
+	StandHeight = 3, -- высота корня обычного аватара над полом: лишний рост высокого к TrapHeight прибавляется
 	LaserHeight = MuseumSet.Defense.LaserHeight, -- лазер — если вор не выше луча на столько
 	RobotAim = 2.3, -- высота корпуса робота (цель для ударов)
 	PushDepth = MuseumSet.Defense.PushDepth, -- отброс от устройства — к выходу: источник на столько глубже в зал

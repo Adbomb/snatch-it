@@ -28,6 +28,7 @@ local PvpService = require(Server.Services.PvpService)
 local ShopService = require(Server.Services.ShopService)
 local StoreService = require(Server.Services.StoreService)
 local TimeService = require(Server.Services.TimeService)
+local Standing = require(Server.Util.Standing)
 
 local GRANTED = Enum.ProductPurchaseDecision.PurchaseGranted
 local LATER = Enum.ProductPurchaseDecision.NotProcessedYet
@@ -428,9 +429,9 @@ function StoreTests.Add(t: any)
 		DefenseService.Handlers.Action(player, "Install", kind, spot)
 		return DefenseService.Handlers.Museum(player.UserId).installed[kind]
 	end
-	-- вор B стоит на точке spot зала A один такт
-	local function stand(A: any, B: any, spot: Vector3)
-		B:MoveTo(t.plotOf(A).floorOrigin * (spot + Vector3.new(0, 3, 0)))
+	-- вор B стоит на точке spot зала A один такт; height — высота корня (3 — обычный рост)
+	local function stand(A: any, B: any, spot: Vector3, height: number?)
+		B:MoveTo(t.plotOf(A).floorOrigin * (spot + Vector3.new(0, height or 3, 0)))
 		table.clear(DefenseService.Handlers.Museum(A.UserId).last)
 		DefenseService.Handlers.Tick()
 	end
@@ -485,6 +486,46 @@ function StoreTests.Add(t: any)
 				"не поймала, а потрачена: " .. tostring(store(A).traps.Disco)
 			)
 			check(next(DataService.Defense(A).installed) == nil, "утром запись осталась")
+		end
+	)
+
+	test(
+		"ловушки: ловят и высокого — корень стоит выше порога; в прыжке не ловят никого",
+		function(A, B, ctx)
+			t.displayOwn(ctx, A, 1)
+			DataService.GetData(A).museumLevel = 3
+			store(A).traps = { Bubble = 5, Disco = 5 }
+			TimeService.SkipTo("Preparation", -5)
+			check(
+				place(A, "Bubble", SPOT.Trap) and place(A, "Disco", SPOT.TrapRight),
+				"не встали: " .. notices(A)
+			)
+			t.doomNight()
+			PvpService.Handlers.Reset()
+			PvpService.Unprotect(B)
+			-- вор стоит на ловушке (over — на сколько ступни над полом) один такт; поймала ли
+			local humanoid = B.Character:FindFirstChildOfClass("Humanoid")
+			local function caught(spot: Vector3, over: number): boolean
+				stand(A, B, spot, Standing.Height(B.Character.PrimaryPart, humanoid) + over)
+				return B:GetAttribute("Snared") == true
+			end
+			check(not caught(SPOT.Trap, 1.5), "обычный: поймала в прыжке")
+			humanoid.HipHeight = 1.84 -- вместе с ногами R6 корень на 4.84: столько же у аватара владельца
+			check(not caught(SPOT.Trap, 1.5), "высокий: поймала в прыжке")
+			check(
+				caught(SPOT.Trap, 0) and B:GetAttribute("SnareLook") == "Bubble",
+				"высокого пузырь не поймал"
+			)
+			check(
+				t.eventually(6, function()
+					return B:GetAttribute("Snared") == nil
+				end),
+				"не отпустила"
+			)
+			check(
+				caught(SPOT.TrapRight, 0) and B:GetAttribute("SnareLook") == "Disco",
+				"высокого диско не поймало"
+			)
 		end
 	)
 

@@ -10,7 +10,7 @@
 -- камера гасит их, как настоящих (UITokens.MuseumCamera.RoofTags). «MuseumFill <участок…|all> [off]» — то же для
 -- замера: все 20 мест музея, крыша и босс (виды по кругу). «RoofRaid host [@2] <вид…>» — тестовый хозяин на свободном участке
 -- (@2 — на участке 2) с настоящими Легендарными на крыше («вид:редкость» — на постаменте); «RoofRaid guard Door:Entrance
--- Trap:-42,48 …» — его защита (в подготовку); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же
+-- Trap:-42,48 Bubble:42,48 …» — его защита (в подготовку); «RoofRaid steal <userId> [номер]» — игрок крадёт с его крыши теми же
 -- обработчиками, что подсказка «Украсть» (у хозяина — не меньше двух видов: единственного не крадут, D126); «RoofRaid off»
 -- — хозяин выходит. Возвращает размеры поставленного.
 -- Таблица роста — scripts/lune/roof_heights.luau.
@@ -216,7 +216,12 @@ function DevRoof.Raid(words: { string }): string
 			if DefenseRules.IsType(kind) then
 				local x, z = string.match(place or "", "^(%-?[%d%.]+),(%-?[%d%.]+)$")
 				local spot: any = if x then Vector3.new(tonumber(x) :: number, 0, tonumber(z) :: number) else place
-				DefenseRules.Add(DataService.Defense(host).owned, kind, 10, 1)
+				if DefenseRules.IsPaid(kind) then
+					local traps = (DataService.Store(host) :: any).traps -- ловушка за Robux (D143): запас отдельный
+					traps[kind] = (traps[kind] or 0) + 1
+				else
+					DefenseRules.Add(DataService.Defense(host).owned, kind, 10, 1)
+				end
 				DefenseService.Handlers.Action(host, "Install", kind, spot)
 				local installed = DefenseService.Handlers.Museum(host.UserId).installed[kind]
 				table.insert(done, kind .. (if installed then " стоит" else " — отказ"))
