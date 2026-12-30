@@ -363,6 +363,42 @@ local RATKING2_MESHES: { [string]: number } = {
 	Torso = 110318987199466,
 }
 
+-- Новый Йети (D142 п. 18): MeshId 31 частей из Boss5Yeti2.fbx (загружен 2026-12-30, модель 140302102252400;
+-- assets/models/Boss5Yeti2_meshids.json; карты — assets/textures/art/Boss5Yeti2_maps.json).
+local YETI2_MESHES: { [string]: number } = {
+	ArmLowerL = 95482948033286,
+	ArmLowerR = 84534732366424,
+	ArmUpperL = 126193988470679,
+	ArmUpperR = 133587088409370,
+	Beard = 111896068824021,
+	BrowL = 97514378981429,
+	BrowR = 99808128949425,
+	EarL = 110843989314675,
+	EarR = 96052439841865,
+	FingersL = 87618946469798,
+	FingersR = 133174819232175,
+	FootL = 111785821844900,
+	FootR = 128760816245820,
+	HandL = 123333799136729,
+	HandR = 92071799819578,
+	Head = 121613995387105,
+	Jaw = 97271740764742,
+	LegLowerL = 133897404983871,
+	LegLowerR = 82609969067305,
+	LegUpperL = 74532577357179,
+	LegUpperR = 139925998854541,
+	LidL = 79286310259368,
+	LidR = 106666235011973,
+	Neck = 134590239470783,
+	Pelvis = 90110401913669,
+	SkirtF = 103670300203190,
+	TailA = 116992624297508,
+	TailB = 131674219650849,
+	ThumbL = 86655688831461,
+	ThumbR = 85464230279302,
+	Torso = 124941381042219,
+}
+
 local function ids(list: { [string]: number }): { [string]: string }
 	local out = {}
 	for part, id in list do
@@ -584,6 +620,29 @@ return table.freeze({
 			},
 		},
 		meshes = ids(SPHINX2_MESHES),
+		turn = 180,
+	} :: BossModel,
+	[105] = {
+		name = "Collector Yeti",
+		maps = {
+			Head = {
+				color = "rbxassetid://71341337704748",
+				normal = "rbxassetid://0",
+				glow = "rbxassetid://119151463052091",
+			},
+			Torso = {
+				color = "rbxassetid://94819839686487",
+				normal = "rbxassetid://0",
+				glow = "rbxassetid://91587009541735",
+			},
+			Limbs = { color = "rbxassetid://96679699027400", normal = "rbxassetid://0" },
+			Arms = {
+				color = "rbxassetid://71569235012483",
+				normal = "rbxassetid://0",
+				glow = "rbxassetid://75796687789493",
+			},
+		},
+		meshes = ids(YETI2_MESHES),
 		turn = 180,
 	} :: BossModel,
 })

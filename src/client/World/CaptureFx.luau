@@ -172,7 +172,7 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 		end
 		for i, motor in list do
 			local f = 5 + (i % 4) * 1.7
-			local a = math.rad(5 + 11 * e)
+			local a = math.rad(5 + 11 * e) * (motor:GetAttribute("Sway") or 1) -- своя доля у сустава (rig.Sway): голова Йети
 			motor.Transform = CFrame.Angles(
 				math.sin(t * f + i * 1.3) * a,
 				math.sin(t * f * 0.7 + i * 2.1) * a * 0.25,

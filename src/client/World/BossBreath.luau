@@ -11,12 +11,13 @@ local BossClips = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 
 local POINT = "Breath"
 local TEXTURE = "rbxasset://textures/particles/smoke_main.dds" -- встроенная текстура Roblox
-local COLOR = ColorSequence.new(Color3.fromHex("E8F8FF"), Color3.fromHex("BFE6F5")) -- морозный: белый с голубым
+local COLOR = ColorSequence.new(Color3.fromHex("D8EEF8"), Color3.fromHex("A8D4E8")) -- морозный: белый с голубым
 -- размеры — в стадах босса зоны (масштаб 1), как в ролике движений (scripts/bosses2/yeti_film.py)
-local SIZE = { { 0, 1.1 }, { 0.35, 3.2 }, { 1, 5.2 } }
-local FADE = { { 0, 0.75 }, { 0.12, 0.5 }, { 0.5, 0.72 }, { 1, 1 } } -- прозрачность за жизнь клуба
+local SIZE = { { 0, 0.9 }, { 0.35, 2.9 }, { 1, 5 } }
+-- прозрачность за жизнь клуба: гуще всего у самой пасти. Плотнее нельзя — днём на крыше струя выгорала в белое пятно (подобрано в Studio)
+local FADE = { { 0, 0.5 }, { 0.15, 0.62 }, { 0.5, 0.8 }, { 1, 1 } }
 local RATE, LIFE = 34, NumberRange.new(0.8, 1.2) -- клубов в секунду в полную силу
-local SPEED, SPREAD, DRAG, RISE = NumberRange.new(12, 17), 9, 1.9, 1.2
+local SPEED, SPREAD, DRAG, RISE = NumberRange.new(10, 14), 9, 1.7, 1.2
 local STEP = 0.1 -- ступень силы пара и света
 
 export type Steam = { Show: (self: Steam, level: number) -> () }
@@ -46,8 +47,8 @@ function BossBreath.Steam(model: Instance, scale: number): Steam?
 	emitter.Name = "Steam"
 	emitter.Texture = TEXTURE
 	emitter.Color = COLOR
-	emitter.LightEmission = 0.2
-	emitter.LightInfluence = 0.7
+	emitter.LightEmission = 0 -- сам не светится: свет зоны и так яркий
+	emitter.LightInfluence = 1
 	emitter.EmissionDirection = Enum.NormalId.Front
 	emitter.SpreadAngle = Vector2.new(SPREAD, SPREAD)
 	emitter.Size = sequence(SIZE, scale)

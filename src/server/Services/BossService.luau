@@ -313,6 +313,7 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины, крылья, посох
 		end
 		joint:SetAttribute("Nod", rig.Nod and rig.Nod[name]) -- доля жеста в показе: Король и Йети не закидывают голову, глаза видны
+		joint:SetAttribute("Sway", rig.Sway and rig.Sway[name]) -- и доля раскачки, пока он рвётся: у Йети под бородой открывался проём
 		joint.Parent = part
 		if rig.Breath and rig.Breath.Part == name then
 			-- точка пара из пасти: место и направление (сами частицы — у клиента, World/BossBreath)

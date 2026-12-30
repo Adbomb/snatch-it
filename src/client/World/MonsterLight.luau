@@ -42,9 +42,15 @@ function MonsterLight.Power(zone: number?): number
 	return zone and L.Zones[zone] or 1
 end
 
--- Доля яркости прожектора у босса второго акта (GameConfig.MonsterLight.Bosses по виду модели); nil — света у него нет.
-function MonsterLight.Boss(zone: number?): number?
-	return if zone then L.Bosses[BossLooks.Id(zone)] else nil
+-- Доля яркости прожектора у босса boss второго акта в зоне zone (GameConfig.MonsterLight: Bosses — в любой зоне, DarkBosses — белый
+-- босс, только в по-настоящему тёмной); nil — света у него нет.
+function MonsterLight.Boss(boss: number?, zone: number?): number?
+	if not boss then
+		return nil
+	end
+	local look = BossLooks.Id(boss)
+	local dark, power = L.DarkBosses[look], zone and L.Zones[zone] or 0
+	return L.Bosses[look] or if dark and power >= 1 then dark * power else nil
 end
 
 -- Доля яркости света в руках в зоне zone: своё число зоны — GameConfig.MonsterLight.CarryZones.

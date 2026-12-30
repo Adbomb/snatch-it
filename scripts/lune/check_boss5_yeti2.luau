@@ -255,15 +255,23 @@ do
 	real(rig.Still, "Still")
 	real(rig.HeadParts, "HeadParts")
 	real(keys(rig.Nod), "Nod")
+	real(keys(rig.Sway), "Sway")
 	for _, group in rig.Glow do
 		check(
 			groups[group] == true and GLOW[group] == true,
 			"свет по клипу — у карты без свечения: " .. group
 		)
 	end
-	check(next(rig.DoubleSided) == nil, "изнанки у модели не видно, а DoubleSided не пуст")
+	real(keys(rig.DoubleSided), "DoubleSided")
+	for _, name in { "Torso", "Head", "ArmUpperL", "ArmUpperR", "ArmLowerL", "ArmLowerR" } do
+		check(rig.DoubleSided[name] == true, "в щели камня светится небо: " .. name)
+	end
 	for name, share in rig.Nod do
 		check(finite(share) and share >= 0 and share <= 1, "доля жеста показа: " .. name)
+	end
+	for name, share in rig.Sway do
+		check(finite(share) and share > 0 and share <= 1, "доля раскачки показа: " .. name)
+		check(table.find(rig.Still, name) == nil, "не качается, а доля раскачки есть: " .. name)
 	end
 	for _, name in { "LidL", "LidR", "BrowL", "BrowR", "SkirtF", "TailA", "TailB" } do
 		check(table.find(rig.Still, name) ~= nil, "в показе поимки качается " .. name)
@@ -282,6 +290,11 @@ do
 		string.find(fs.readFile("src/server/Services/BossService.luau"), 'SetAttribute("Nod"', 1, true) ~= nil
 			and string.find(fs.readFile("src/client/World/CaptureFx.luau"), 'GetAttribute("Nod")', 1, true) ~= nil,
 		"доля жеста не доходит до показа"
+	)
+	check(
+		string.find(fs.readFile("src/server/Services/BossService.luau"), 'SetAttribute("Sway"', 1, true) ~= nil
+			and string.find(fs.readFile("src/client/World/CaptureFx.luau"), 'GetAttribute("Sway")', 1, true) ~= nil,
+		"доля раскачки не доходит до показа"
 	)
 	-- контур тела сверху — выпуклый, вокруг корня, без рук: от него меряется дальность удара (Battle.Bosses[5].BodyRange)
 	local body = rig.Body

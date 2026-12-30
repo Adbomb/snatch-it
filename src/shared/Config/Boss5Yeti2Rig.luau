@@ -2,7 +2,7 @@
 -- Сгенерировано scripts/bosses2/yeti_game.py — руками не править. Оси Roblox, стады; лицо смотрит в +Z модели. pivot — точка
 -- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип;
 -- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются, Nod — какую долю жеста головы вверх берёт
--- сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка: таких нет; Body — контур тела сверху (X, Z)
+-- сустав, Sway — какую долю раскачки, пока он рвётся (World/CaptureFx); DoubleSided — части, у которых в щели камня видна изнанка; Body — контур тела сверху (X, Z)
 -- для дальности ближнего боя (Battle.Bosses[5].BodyRange); Room — сколько места нужно на крыше музея на все его дела там;
 -- Crown — рога в самом высоком из них, «морозный пар» (Shared/RoofBossRules): выше предела крыши он не поднимается, в стойке
 -- рога на 24.32; Breath — откуда и куда идёт пар, от точки вращения части (World/BossBreath); Glow — группы карт, свет которых
@@ -151,7 +151,8 @@ return {
 	HeadParts = { "Neck", "Head", "Jaw", "Beard", "BrowL", "BrowR", "LidL", "LidR", "EarL", "EarR" },
 	Still = { "BrowL", "BrowR", "LidL", "LidR", "Neck", "Pelvis", "SkirtF", "TailA", "TailB", "LegUpperL", "LegUpperR", "FingersL", "FingersR", "ThumbL", "ThumbR" },
 	Nod = { Head = 0.3 },
-	DoubleSided = {},
+	Sway = { Head = 0.35 },
+	DoubleSided = { Torso = true, Head = true, ArmUpperL = true, ArmUpperR = true, ArmLowerL = true, ArmLowerR = true },
 	Body = { Vector2.new(8.54, -0.04), Vector2.new(5.45, 7.22), Vector2.new(4.6, 7.91), Vector2.new(0.77, 10.14), Vector2.new(0.48, 10.3), Vector2.new(0.41, 10.32), Vector2.new(-0.03, 10.38), Vector2.new(-0.41, 10.23), Vector2.new(-0.5, 10.18), Vector2.new(-3.59, 6.97), Vector2.new(-4.11, 6.12), Vector2.new(-5.81, 2.55), Vector2.new(-8.45, -3.21), Vector2.new(-7.85, -4.6), Vector2.new(-7.45, -5.22), Vector2.new(-6.76, -6.2), Vector2.new(-5.79, -7.11), Vector2.new(-4.72, -7.59), Vector2.new(-3.63, -7.35), Vector2.new(4.25, -5.19), Vector2.new(5.28, -4.71), Vector2.new(6.03, -4.03), Vector2.new(6.95, -3.08), Vector2.new(7.6, -2.08), Vector2.new(7.98, -1.45) },
 	Room = { Min = Vector3.new(-16.1504, 0, -11.4616), Max = Vector3.new(14.9515, 26.457, 16.2097) },
 	Crown = 26.457,

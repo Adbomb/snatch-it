@@ -9934,7 +9934,8 @@ local function newBossOnRoof(A: any, zone: number, name: string)
 			)
 			check(
 				joint:GetAttribute("Show") == (if rig.Show then rig.Show[own] else nil)
-					and joint:GetAttribute("Nod") == (if rig.Nod then rig.Nod[own] else nil),
+					and joint:GetAttribute("Nod") == (if rig.Nod then rig.Nod[own] else nil)
+					and joint:GetAttribute("Sway") == (if rig.Sway then rig.Sway[own] else nil),
 				"сустав " .. own .. ": поза показа поимки не та"
 			)
 			if rig.Breath and rig.Breath.Part == own then

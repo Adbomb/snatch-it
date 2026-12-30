@@ -122,3 +122,10 @@ Body, Wings, Limbs — 12 штук): номера — `assets/textures/art/Boss4
 `assets/models/Boss3RatKing2_meshids.json`, `BossModels[103]`. Карты (`assets/textures/art/Boss3RatKing2/`, цвет и свечение для Head,
 Body, Cloth, Limbs, рельеф — кроме Cloth: там он пустой, — 11 штук): номера — `assets/textures/art/Boss3RatKing2_maps.json`, шаблоны
 `Looks/Boss103_*`. Цвет перед загрузкой осветлён в 1,35 раза (`ratking2_export.py lift`).
+
+## 2026-12-30 — новый Йети (D142 п. 18, разрешение владельца 2026-12-30: одна загрузка, 8 файлов)
+
+Модель `assets/models/Boss5Yeti2.fbx` — Open Cloud, модель-источник 140302102252400 (модерация Approved), 31 часть:
+`assets/models/Boss5Yeti2_meshids.json`, `BossModels[105]`. Карты (`assets/textures/art/Boss5Yeti2/`, цвет для Head, Torso, Limbs, Arms,
+свечение — кроме Limbs, рельефа нет: он ровный, — 7 штук): номера — `assets/textures/art/Boss5Yeti2_maps.json`, шаблоны `Looks/Boss105_*`.
+Цвет перед загрузкой осветлён в 1,15 раза (`yeti2_export.py lift`) — по примерке в зоне 5 и у музеев.
