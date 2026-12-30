@@ -168,6 +168,7 @@ return {
 	HeadParts = { "Neck", "Head", "Jaw", "BrowL", "BrowR", "Lids" },
 	Spin = { GearSack = { Axis = Vector3.new(0.2, 0, 0.9798), Speed = 24 } },
 	Still = { "BrowL", "BrowR", "Lids", "PadL", "PadR", "Sack", "SkirtF", "SkirtB", "Fingers", "GearArm", "GearSack", "Hook" },
+	DoubleSided = { Pelvis = true, SkirtB = true, ArmLowerR = true },
 	Room = { Min = Vector3.new(-8.5872, 0, -13.1517), Max = Vector3.new(8.3642, 22.5544, 11.8675) },
 	Crown = 14.068,
 	-- случайные дела в стойке: раз в Every ± Spread секунд, у всех игроков одни и те же (Shared/BossClips)

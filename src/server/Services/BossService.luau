@@ -106,6 +106,9 @@ local function makePart(zone: number, cfg: BossModels.BossModel, name: string, i
 			mesh.Size = info.size
 			mesh.Material = Enum.Material.SmoothPlastic
 			local rig = RIGS[zone]
+			if rig.DoubleSided and rig.DoubleSided[name] then
+				mesh.DoubleSided = true -- в щели видна изнанка части: таз под юбкой у Барахольщика
+			end
 			if info.eye then
 				-- линза Йети (rig.Eyes): без карт, Neon открытого цвета — гаснет по каналу клипа (клиент)
 				mesh.Material = Enum.Material.Neon

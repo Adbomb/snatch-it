@@ -29,6 +29,7 @@ SKIP = ("roar",)  # в игре рычать негде: у победы сво�
 ROOF = ("sleep_idle", "wake", "combat_idle", "victory", "fall_asleep", *DEEDS)  # что он делает на крыше
 # в показе поимки суставы босса качаются на 5–19° (CaptureFx.Joints) — этим нельзя: веки лягут на щёки, рюкзак пройдёт сквозь спину
 STILL = ("BrowL", "BrowR", "Lids", "PadL", "PadR", "Sack", "SkirtF", "SkirtB", "Fingers", "GearArm", "GearSack", "Hook")
+DOUBLE = ("Pelvis", "SkirtB", "ArmLowerR")  # лучи по 25 позам: в щели видна изнанка только у них (до 0.1 % кадра)
 HEAD = ("Neck", "Head", "Jaw", "BrowL", "BrowR", "Lids")
 GEAR = 24.0  # большая шестерня рюкзака, градусов в секунду
 
@@ -107,6 +108,7 @@ def main():
         "\tHeadParts = { " + ", ".join(lua_str(n) for n in HEAD) + " },",
         f"\tSpin = {{ GearSack = {{ Axis = {vec(rig.gear_sack)}, Speed = {num(GEAR, 2)} }} }},",
         "\tStill = { " + ", ".join(lua_str(n) for n in STILL) + " },",
+        "\tDoubleSided = { " + ", ".join(f"{n} = true" for n in DOUBLE) + " },",
         f"\tRoom = {{ Min = {vec(lo)}, Max = {vec(hi)} }},",
         f"\tCrown = {num(crown, 3)},",
         "\t-- случайные дела в стойке: раз в Every ± Spread секунд, у всех игроков одни и те же (Shared/BossClips)",

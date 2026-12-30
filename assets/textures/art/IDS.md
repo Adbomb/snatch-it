@@ -101,3 +101,10 @@ MeshId — `assets/models/Boss1_meshids.json`, в игре — `Config/ItemModel
 Модель `assets/models/Boss1Dog2.fbx` — Open Cloud, модель-источник 126298161938459 (модерация Approved), 18 частей:
 `assets/models/Boss1Dog2_meshids.json`, `BossModels[101]`. Карты 1024² (`assets/textures/art/Boss1Dog2/`, цвет, рельеф,
 свечение для Head, Body, Limbs — 9 штук): номера — `assets/textures/art/Boss1Dog2_maps.json`, шаблоны `Looks/Boss101_*`.
+
+## 2026-12-30 — новый Барахольщик (D142 п. 15, разрешение владельца в промпте 2026-12-30: одна загрузка)
+
+Модель `assets/models/Boss2Brute2.fbx` — Open Cloud, модель-источник 115837537923764 (модерация Approved), 36 частей:
+`assets/models/Boss2Brute2_meshids.json`, `BossModels[102]`. Карты (`assets/textures/art/Boss2Brute2/`, цвет и рельеф для Head,
+Body, Pack, Limbs, свечение — только Head и Pack, всего 10 штук): номера — `assets/textures/art/Boss2Brute2_maps.json`, шаблоны
+`Looks/Boss102_*`. Цвет перед загрузкой осветлён на 15–20 % (`LIFT` в `brute2_export.py`) — по примерке в зоне 2.
