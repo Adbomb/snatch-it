@@ -829,7 +829,7 @@ function DevTools.Init()
 				)
 			elseif command == "Boss" or command == "Saved" then
 				-- проба на двоих (только Studio): у игроков пробы нет прав владельца. «Boss <userId>» — следующий бросок в зоны
-				-- 1–4 встретит Junkyard Dog, как кнопка «Boss» (D139); «Saved <userId>» — что лежит в сохранении игрока, в том
+				-- 1–4 встретит Junkyard Dog, как кнопка «Boss» (D139), «Boss <userId> 2» — в зоны 5–8 — Bargain Brute; «Saved <userId>» — что лежит в сохранении игрока, в том
 				-- числе уже вышедшего: боссы, крыша, предметы
 				if not RunService:IsStudio() then
 					return "только в Studio"
@@ -840,8 +840,8 @@ function DevTools.Init()
 					if not target then
 						return "нет игрока"
 					end
-					require(ServerScriptService.Server.Services.ThrowService).NextBoss[target] =
-						GameConfig.OwnerTest.NextBoss
+					require(ServerScriptService.Server.Services.ThrowService).NextBoss[target] = tonumber(words[3])
+						or GameConfig.OwnerTest.NextBoss
 					return "ок"
 				end
 				local data, active = DataService.ReadSaved(id)

@@ -1,6 +1,6 @@
 -- Босс на крыше музея (D101 шаг 6): у игрока, чей пойманный босс выбран на крышу (DataService.Throw(player).roof —
 -- биом босса), на крыше музея Б стоит живая копия босса — BossService.Preview, уменьшенная целиком и поставленная по
--- Shared/RoofBossRules (рост 25 — самый большой на крыше, лицом к площади), лапами на плите места (отделка — меш
+-- Shared/RoofBossRules (рост 25, у скелета с Crown — по макушке; самый большой на крыше, лицом к площади), лапами на плите места (отделка — меш
 -- RoofStone). Модель — Plot_N.RoofBoss с копией Boss; у Boss тег RoofBoss и атрибуты
 -- Zone, State, StateAt — позы считает каждый клиент (Controllers/BossAnimController), сервер его не двигает.
 -- Без столкновений. У биома без модели босса крыша пустая (доход идёт — IncomeService.RoofOf).
@@ -59,8 +59,10 @@ function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Mode
 	-- засыпание): в покое новый пёс (D142) уже, чем во сне, и лапы свисали бы с крыши
 	local box, size = boss:GetBoundingBox()
 	local offset = boss:GetPivot():ToObjectSpace(box)
-	local room = BossService.RigOf(zone).Room
-	local scale = RoofBossRules.Fit(size, room and room.Max - room.Min)
+	-- rig.Crown — рост по макушке: рюкзак Барахольщика выше головы в счёт роста не идёт
+	local rig = BossService.RigOf(zone)
+	local room = rig.Room
+	local scale = RoofBossRules.Fit(size, room and room.Max - room.Min, rig.Crown)
 	if room then
 		offset, size = CFrame.new((room.Min + room.Max) / 2), room.Max - room.Min
 	end
@@ -78,7 +80,7 @@ function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Mode
 	boss:SetAttribute("StateAt", workspace:GetServerTimeNow())
 	boss:SetAttribute("Moving", false)
 	boss:SetAttribute("RoofScale", scale)
-	if BossService.RigOf(zone).Roof then -- просыпается сам, на каждой крыше в своё время
+	if rig.Roof then -- просыпается сам, на каждой крыше в своё время
 		boss:SetAttribute("LifePhase", (plot.index - 1) / PLOTS * GameConfig.RoofBossLife.Every)
 	end
 	return boss

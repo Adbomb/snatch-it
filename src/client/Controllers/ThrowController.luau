@@ -887,7 +887,10 @@ local function makeBoss(zone: number): any
 		if monster then
 			monster:Destroy()
 		end
-		local info = adopt(source, BossAct.Height, BossAct.Width)
+		-- рост в кадре — по макушке, если над ней ещё рюкзак (атрибут Crown, D142 п. 15)
+		local _, full = source:GetBoundingBox()
+		local crown = source:GetAttribute("Crown") or full.Y
+		local info = adopt(source, BossAct.Height * full.Y / crown, BossAct.Width)
 		monsterBoss = true
 		return info
 	end
@@ -1090,7 +1093,9 @@ function D79.museum(plot: PVInstance?): (CFrame?, CFrame?, Vector3?)
 	local boss = holder and holder:FindFirstChild("Boss")
 	if boss and boss:IsA("Model") then
 		local cf, size = boss:GetBoundingBox()
-		top = cf * Vector3.new(0, size.Y * 0.46, size.Z * 0.25) -- лицо — по +Z модели
+		local crown = boss:GetAttribute("Crown") -- над головой ещё рюкзак — лицо ниже верха габарита
+		local face = if crown then crown * boss:GetScale() * 0.92 - size.Y / 2 else size.Y * 0.46
+		top = cf * Vector3.new(0, face, size.Z * 0.25) -- лицо — по +Z модели
 	end
 	return base, home, top
 end

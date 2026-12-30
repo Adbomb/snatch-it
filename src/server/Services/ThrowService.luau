@@ -1033,7 +1033,7 @@ local function resolve(session: Session, position: number)
 	if asked == biome then
 		ThrowService.NextBoss[player] = nil
 	elseif asked then
-		Notify.Send(player, "Boss is waiting: land in zones 1–4", "Info")
+		Notify.Send(player, ("Boss is waiting: land in zones %d–%d"):format(asked * 4 - 3, asked * 4), "Info")
 	end
 	player:SetAttribute("ThrowRecord", math.floor(throw.record + 0.5))
 	if bossPrice then

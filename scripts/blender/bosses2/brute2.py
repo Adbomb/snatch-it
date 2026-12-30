@@ -90,7 +90,7 @@ def cowl(a):
     pts = [hood.up(u, v, folds(u, v)) for u in us for v in vs]
     k = len(pts)
     deep = ((0.0, -4.5), (0.7, -7.0), (1.7, -8.0))  # изнанка: только видимая спереди полость, дальше тёмное дно
-    pts += [hood.up(u, v, h) for u, h in deep for v in vs] + [Vector((0, 1474, 640))]
+    pts += [hood.up(u, v, h) for u, h in deep for v in vs] + [Vector((0, 1474, 640)), Vector((0, 1498, 706))]
     faces = []
     for i in range(nu - 1):
         for j in range(nv - 1):  # диагонали везде сверху вниз и назад: складки идут ровными полосами, без осколков
@@ -98,11 +98,12 @@ def cowl(a):
             faces += [[p, q_, r], [p, r, o]] if vs[j] >= TOP else [[p, q_, o], [q_, r, o]]
     faces += [[j + 1, j, k + j, k + j + 1] for j in range(nv - 1)]
     faces += [[k + i * nv + j + 1, k + i * nv + j, k + (i + 1) * nv + j, k + (i + 1) * nv + j + 1] for i in range(2) for j in range(nv - 1)]
-    faces += [[k + 2 * nv + j + 1, k + 2 * nv + j, len(pts) - 1] for j in range(nv - 1)]
+    faces += [[k + 2 * nv + j + 1, k + 2 * nv + j, len(pts) - 2] for j in range(nv - 1)]
+    faces += [[(nu - 1) * nv + j, (nu - 1) * nv + j + 1, len(pts) - 1] for j in range(nv - 1)]  # дно сзади: во сне край отходит от шарфа
     n = solid(a, "hood", [tuple(p) for p in pts], faces)
     bm = a.parts[n][0]
     bm.verts.index_update()
-    recolour(a, n, "hoodD", None, [f for f in bm.faces if sum(p.index >= k for p in f.verts) > 1])
+    recolour(a, n, "hoodD", None, [f for f in bm.faces if sum(p.index >= k for p in f.verts) > 1 or any(p.index == len(pts) - 1 for p in f.verts)])
     SEAT[:] = [BVHTree.FromBMesh(a.parts[n][0])]
     # кайма: толстые пластины одной ширины, углы обломаны; (от, до по шнуру; ширина в начале, на изломе, в конце; место излома; подъём)
     plates = {1: ((0, 1.4, 13.5, 12.4, 8.6, 0.8, 3.0), (1.44, 2.72, 12.6, 13.4, 11.0, 0.35, 4.6), (2.76, 3.86, 9.0, 12.8, 12.6, 0.25, 2.8), (3.9, 4.96, 12.8, 13.4, 9.4, 0.72, 4.4),

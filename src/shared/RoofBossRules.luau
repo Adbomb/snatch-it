@@ -27,8 +27,11 @@ end
 
 -- Масштаб босса, которому на крыше нужно место room на все позы (скелет.Room, D142): рост — по стойке (rest), вверх место не
 -- ограничено; ширина и глубина — по всем позам, чтобы лапы не свисали. Без room — по стойке.
-function RoofBossRules.Fit(rest: Vector3, room: Vector3?): number
-	return RoofBossRules.Scale(if room then Vector3.new(room.X, rest.Y, room.Z) else rest)
+-- crown (скелет.Crown, D142 п. 15) — рост по макушке у того, у кого над головой ещё рюкзак или корона: Height меряется по ней,
+-- а остальное — выше. Без crown — по габариту стойки, как всегда. Мусор — 0 (не ставить).
+function RoofBossRules.Fit(rest: Vector3, room: Vector3?, crown: number?): number
+	local own = room or rest
+	return RoofBossRules.Scale(Vector3.new(own.X, crown or rest.Y, own.Z))
 end
 
 -- Где стоит габарит уже уменьшенного босса (size): центр и поворот в осях музея — по x середина, низ на плите,

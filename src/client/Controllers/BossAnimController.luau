@@ -8,7 +8,8 @@
 -- скользят; большой босс считается дальше (NEAR_BIG). Этап C: кости перепонок (skinned mesh) сидят на частях своих
 -- суставов (BossService) — их двигает тот же Motor6D, здесь их не трогают; глаза (rig.Eyes) — цвет по каналу клипа.
 -- Босс с новым телом (rig.Roof, D142 п. 12) на крыше живёт сам: состояние, дело и «Z z z» — из Shared/RoofBossLife.
--- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
+-- Части из rig.Spin крутятся сами поверх клипа (шестерня Барахольщика, D142 п. 15).
+-- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss2Brute2Rig, Config/Boss3RatKingRig (D55), Config/Boss4SphinxRig, Config/Boss5YetiRig (линза — rig.Eyes),
 -- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
@@ -31,6 +32,7 @@ local RoofBossLife = require(Shared:WaitForChild("RoofBossLife"))
 local BossLooks = require(Shared:WaitForChild("Config"):WaitForChild("BossLooks"))
 local Boss1DogRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1DogRig"))
 local Boss1Dog2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss1Dog2Rig"))
+local Boss2Brute2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss2Brute2Rig"))
 local MuseumSet = require(Shared:WaitForChild("Config"):WaitForChild("MuseumSet"))
 local Boss2TraderRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss2TraderRig"))
 local Boss3RatKingRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss3RatKingRig"))
@@ -52,6 +54,9 @@ local RIGS: { [number]: any } = {
 }
 if BossLooks.IsNew(1) then
 	RIGS[1] = Boss1Dog2Rig :: any
+end
+if BossLooks.IsNew(2) then
+	RIGS[2] = Boss2Brute2Rig :: any
 end
 local TAG = "Boss"
 local ROOF_TAG = "RoofBoss"
@@ -354,9 +359,14 @@ local function update(_time: number, dt: number)
 		if entry.rig.Eyes then
 			applyEyes(entry, model, BossClips.Eyes(entry.rig, input))
 		end
+		local spin = entry.rig.Spin
 		for name, joint in entry.joints do
 			local transform = pose[name]
 			if transform then
+				if spin and spin[name] then -- крутится само, поверх клипа (шестерня рюкзака Барахольщика)
+					local s = spin[name]
+					transform *= CFrame.fromAxisAngle(s.Axis, math.rad(clock * s.Speed % 360))
+				end
 				joint.Transform = if entry.scale == 1
 					then transform
 					else CFrame.new(transform.Position * entry.scale) * transform.Rotation

@@ -121,10 +121,10 @@ function CaptureFx.Joints(model: Model, itemId: string?): Joints
 			end
 		end
 	end
-	-- качаются только суставы, чья опора сама на суставе (не корневые)
+	-- качаются только суставы, чья опора сама на суставе (не корневые) и кому можно (Still — скелет босса запретил)
 	local list: { Motor6D } = {}
 	for _, motor in all do
-		if motor.Part0 and driven[motor.Part0] then
+		if motor.Part0 and driven[motor.Part0] and not motor:GetAttribute("Still") then
 			table.insert(list, motor)
 		end
 	end

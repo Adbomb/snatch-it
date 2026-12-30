@@ -118,6 +118,8 @@ def main():
         if pose == first:  # карты одни на все позы
             for tag, what, k in (("Color", "color", 1), ("Normal", "normal", 2), ("Emis", "fill", 2)):  # RGBA: в Studio без перебора пикселей
                 file = os.path.join(tex, f"{data['name']}_{kind}_{what}.png")
+                if what == "fill" and not os.path.exists(file):  # без заливки свечения (Барахольщик) — сама маска
+                    file = file.replace("_fill.", "_glow.")
                 img = Image.open(file).convert("RGBA") if os.path.exists(file) else Image.new("RGBA", (size, size), (0, 0, 0, 255))
                 info[tag] = chunks(folder, tag, img.resize((size // k, size // k), Image.BOX).tobytes())
         put(folder, "Info", "return { " + ", ".join(f"{k} = {v}" for k, v in info.items()) + " }\n")
