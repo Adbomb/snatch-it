@@ -11,6 +11,7 @@ local STRENGTH = 1.5 -- сила свечения карт: проба, гото
 
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
+local Rig = require(game:GetService("ReplicatedStorage").Shared.Config.Boss10Dragon2Rig)
 local fixture = game:FindFirstChild("MeshFixture", true)
 
 local function load(folder, name, count)
@@ -41,7 +42,7 @@ end
 local parts, order = {}, {}
 for _, f in fixture:GetChildren() do
 	local name = string.match(f.Name, "^BOSS10_(%w+)$")
-	if name and name ~= "Poses" then
+	if name and name ~= "Poses" and name ~= "Preview" then
 		local info = require(f.Info:Clone())
 		parts[name] = { folder = f, info = info }
 		order[info.Index] = name
@@ -68,7 +69,8 @@ local function shape(name)
 				if joint > 0 then
 					if not bones[joint] then
 						local at = parts[order[joint]].info.Pivot - (info.Pivot + info.Center)
-						bones[joint] = mesh:AddBone({ Name = order[joint] .. "Bone", CFrame = CFrame.new(at) })
+						bones[joint] =
+							mesh:AddBone({ Name = order[joint] .. "Bone", CFrame = CFrame.new(at), Virtual = false })
 					end
 					table.insert(ids, bones[joint])
 					table.insert(shares, buffer.readf32(hb, i * 20 + 4 + k * 4))
@@ -119,6 +121,7 @@ for _, name in order do
 		{ CollisionFidelity = Enum.CollisionFidelity.Box }
 	)
 	part.Name, part.Material, part.Anchored = name, Enum.Material.SmoothPlastic, true
+	part.DoubleSided = Rig.DoubleSided[name] == true
 	part.Color, part.CanCollide, part.CanQuery = Color3.new(1, 1, 1), false, false
 	part.CFrame = CFrame.new(info.Pivot + info.Center)
 	looks[info.Map]:Clone().Parent = part
@@ -141,6 +144,17 @@ for i, pose in poses do
 			* CFrame.new(j.Position * SCALE)
 			* j.Rotation
 			* CFrame.new(parts[name].info.Center * SCALE)
+	end
+	-- кожа находит кости соседних частей, только когда все части — одна сборка: в игре их держат Motor6D, здесь — тоже
+	for _, name in order do
+		if name ~= "Pelvis" then
+			local hold = Instance.new("Motor6D")
+			hold.Name = "Fix"
+			hold.Part0, hold.Part1 = model.Pelvis, model[name]
+			hold.C0 = model.Pelvis.CFrame:ToObjectSpace(model[name].CFrame)
+			hold.Parent = model[name]
+			model[name].Anchored = false
+		end
 	end
 	model.Parent = all
 end

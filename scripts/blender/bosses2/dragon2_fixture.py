@@ -2,7 +2,8 @@
 
 Берёт <BOSS2_TMP>/Boss10Dragon2.blend, rig.json, solid.json и карты; пишет src/server/Tests/MeshFixture/ (папка в .gitignore): BOSS10_<Часть> — меш вокруг
 своей середины в осях Roblox и за какие суставы держатся вершины, BOSS10MAP_<Карта> — цвет, рельеф, свечение, BOSS10_Poses — места суставов в
-выбранных мигах клипов. Собирает в Studio scripts/studio/boss10_preview.luau. Убрать: --clean (только файлы, папки остаются).
+выбранных мигах клипов. Собирает в Studio scripts/studio/boss10_preview.luau — он же
+модулем BOSS10_Preview: require(MeshFixture.BOSS10_Preview.Info:Clone())(ORIGIN, GAP, SCALE, STRENGTH). Убрать: --clean (только файлы, папки остаются).
 Запуск: python scripts/blender/bosses2/dragon2_fixture.py <клипы.json из dragon_moves.py --show> "combat_idle@0,claw_swipe@0.45,…" [размер карты] [только карты: maps]
 Зависит от: dragon2_hold.py, d107_studio_fixture.py (chunks, put), Pillow; Blender — через tools/blend.sh.
 """
@@ -72,6 +73,13 @@ def main():
     from d107_studio_fixture import chunks, put
     from PIL import Image
 
+    with open(os.path.join(ROOT, "scripts", "studio", "boss10_preview.luau"), encoding="utf-8") as f:
+        text = f.read()
+    folder = os.path.join(OUT, "BOSS10_Preview")
+    os.makedirs(folder, exist_ok=True)
+    names = ("ORIGIN", "GAP", "SCALE", "STRENGTH")  # строки настроек — параметрами: в Studio остаётся один короткий вызов
+    body = "\n".join(q for q in text.splitlines() if not q.startswith(tuple(f"local {n} = " for n in names)))
+    put(folder, "Info", f"return function({', '.join(names)})\n{body}\nend\n")
     size = int(sys.argv[3]) if len(sys.argv) > 3 else 1024
     rig = read("assets", "models", f"{NAME}.rig.json")
     order, parts = rig["order"], rig["parts"]
