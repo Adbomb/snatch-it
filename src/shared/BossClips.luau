@@ -15,6 +15,9 @@
 -- rig.Idle (новый Сторожевой пёс, D142 п. 11) — случайные дела в стойке: какое и когда — только от часов сервера (Deed),
 -- поэтому у всех игроков одно и то же; рядом с выпадом и на шагу дело плавно гаснет. На крыше дело называет вход:
 -- input.deed = { name, t } или false — сейчас никакого (Shared/RoofBossLife); там же input.span — стык состояния, секунд.
+-- rig.Blend (новый Дракон, D142 п. 18) — за сколько секунд набирают силу и гаснут шаг (Walk) и шаг на месте (Turn). rig.RoofClips —
+-- клипы состояний, которые на крыше свои (input.roof, Shared/RoofBossLife). Клип с base — это клип base, в котором другие только части
+-- parts. Каналы клипа: eyes — глаза (Eyes), glow — свет огня: грудь, горло, пасть (Glow).
 -- Зависит от Config/Battle.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +35,7 @@ export type Clip = {
 	lead: number, -- от начала клипа до начала выпада в игре (AttackAt), секунд; у не-выпадов 0
 	moved: { string }, -- части, у которых в клипе есть сдвиг; у остальных — только поворот
 	eyes: { number }?, -- канал глаз (rig.Eyes): время, значение, … — 0 закрыты, 1 открыты; нет — открыты весь клип
+	glow: { number }?, -- свет огня (rig.Glow): время, грудь, горло, пасть, … — во сколько раз ярче своей карты
 }
 
 type Pose = { [string]: CFrame }
@@ -88,12 +92,17 @@ function BossClips.Get(rig: any, name: string): Clip
 	for _, part in data.moved do
 		moved[part] = true
 	end
+	local base = data.base and BossClips.Get(rig, data.base) -- клип крыши: другие в нём только крылья
+	assert(
+		not base or base.count == data.frames,
+		"Клип " .. name .. ": кадров не столько, сколько у base"
+	)
 	local d = data.data
 	local frames = table.create(data.frames)
 	local k = 1
 	for f = 1, data.frames do
-		local frame = {}
-		for _, part in rig.Order do
+		local frame = if base then table.clone(base.frames[f]) else {}
+		for _, part in data.parts or rig.Order do
 			local qx, qy, qz, qw = d[k], d[k + 1], d[k + 2], d[k + 3]
 			k += 4
 			local n = math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw)
@@ -116,9 +125,10 @@ function BossClips.Get(rig: any, name: string): Clip
 		count = data.frames,
 		events = data.events,
 		frames = frames,
-		moved = data.moved,
+		moved = if base then base.moved else data.moved,
 		lead = data.events[LEAD_EVENT] or 0,
 		eyes = data.eyes,
+		glow = data.glow,
 	}
 	byRig[name] = clip
 	return clip
@@ -200,8 +210,13 @@ function BossClips.BlendInto(rig: any, clip: Clip, t: number, w: number, out: Po
 	return out
 end
 
-local function play(rig: any, name: string, t: number): Pose
-	return BossClips.At(rig, BossClips.Get(rig, name), t)
+-- Клип состояния: на крыше (input.roof) у скелета с rig.RoofClips — свой.
+local function own(rig: any, input: any, name: string): Clip
+	return BossClips.Get(rig, input.roof and rig.RoofClips and rig.RoofClips[name] or name)
+end
+
+local function play(rig: any, input: any, name: string, t: number): Pose
+	return BossClips.At(rig, own(rig, input, name), t)
 end
 
 -- Часть part между a и b. Шестерня (rig.Teeth — градусов между зубьями) за дело делает несколько оборотов: коротким
@@ -234,13 +249,13 @@ local function blend(rig: any, a: Pose, b: Pose, alpha: number): Pose
 	return out
 end
 
--- Доля шага: 1 — идёт, 0 — стоит; после смены Moving — плавно за полцикла шага.
+-- Доля шага: 1 — идёт, 0 — стоит; после смены Moving — плавно за rig.Blend.Walk, без него — за полцикла шага.
 local function walkWeight(rig: any, input: any): number
 	local t = input.movingT
 	if t == nil then
 		return if input.moving then 1 else 0
 	end
-	local w = smooth(t / (BossClips.Get(rig, "walk").duration / 2))
+	local w = smooth(t / (if rig.Blend then rig.Blend.Walk else BossClips.Get(rig, "walk").duration / 2))
 	return if input.moving then w else 1 - w
 end
 
@@ -385,16 +400,21 @@ function BossClips.Deed(rig: any, clock: number): (Clip?, number, number)
 	return clip, t, deedWeight(clip, t)
 end
 
+-- Дело сейчас: на крыше его называет вход, в бою — часы сервера.
+local function deedNow(rig: any, input: any): (Clip?, number, number)
+	if input.deed then
+		local clip, t = BossClips.Get(rig, input.deed.name), input.deed.t
+		return clip, t, deedWeight(clip, t)
+	elseif input.deed == nil then
+		return BossClips.Deed(rig, input.clock)
+	end
+	return nil, 0, 0
+end
+
 -- Стойка: цикл и поверх — случайное дело.
 local function standing(rig: any, input: any): Pose
-	local pose = play(rig, "combat_idle", input.t)
-	local deed, t, w
-	if input.deed then
-		deed, t = BossClips.Get(rig, input.deed.name), input.deed.t
-		w = deedWeight(deed, t)
-	elseif input.deed == nil then
-		deed, t, w = BossClips.Deed(rig, input.clock)
-	end
+	local pose = play(rig, input, "combat_idle", input.t)
+	local deed, t, w = deedNow(rig, input)
 	return if deed and w > 0 then blend(rig, pose, BossClips.At(rig, deed, t), w) else pose
 end
 
@@ -416,7 +436,7 @@ local function fighting(rig: any, input: any): Pose
 			pose = additive(rig, combat, combat, standing(rig, input), calm, rig.Order)
 		end
 		if w > 0 then
-			pose = blend(rig, pose, play(rig, "walk", input.clock), w)
+			pose = blend(rig, pose, play(rig, input, "walk", input.clock), w)
 		end
 		-- поворот модели на месте (rig.Turn): шаги лап по пройденному углу — лапы не скользят
 		local tw = input.turnWeight or 0
@@ -455,14 +475,15 @@ local function returning(rig: any, input: any): Pose
 	if w <= 0 then
 		return stand
 	end
-	return blend(rig, stand, play(rig, "walk", input.clock), w)
+	return blend(rig, stand, play(rig, input, "walk", input.clock), w)
 end
 
 -- Сон: цикл. Клип засыпания длиннее, чем даёт игра (новый Сфинкс, D142 п. 17: 2,4 с из 1,6), — его конец идёт уже во сне и
 -- гаснет в цикл: тело оседает мягко, а бой и крыша живут по прежним часам. У клипов в 1,6 с ничего не меняется.
-local function sleeping(rig: any, t: number): Pose
-	local pose = play(rig, "sleep_idle", t)
-	local clip = BossClips.Get(rig, "fall_asleep")
+local function sleeping(rig: any, input: any): Pose
+	local t = input.t
+	local pose = play(rig, input, "sleep_idle", t)
+	local clip = own(rig, input, "fall_asleep")
 	local rest = clip.duration - Battle.Timeline.FallAsleep
 	if rest <= 1e-3 or t >= rest then
 		return pose
@@ -475,25 +496,25 @@ local function current(rig: any, input: any): Pose
 	local tl = Battle.Timeline
 	local state, t = input.state, input.t
 	if state == "Sleep" then
-		return sleeping(rig, t)
+		return sleeping(rig, input)
 	elseif state == "Wake" then
-		return play(rig, "wake", t)
+		return play(rig, input, "wake", t)
 	elseif state == "StandUp" then
-		return play(rig, "wake", tl.Wake + t)
+		return play(rig, input, "wake", tl.Wake + t)
 	elseif state == "ToCombat" then
-		return play(rig, "wake", tl.Wake + tl.StandUp + t)
+		return play(rig, input, "wake", tl.Wake + tl.StandUp + t)
 	elseif state == "ToStand" then
-		return play(rig, "wake", tl.Wake + tl.StandUp + math.max(tl.ToCombat - t, 0))
+		return play(rig, input, "wake", tl.Wake + tl.StandUp + math.max(tl.ToCombat - t, 0))
 	elseif state == "Combat" then
 		return fighting(rig, input)
 	elseif state == "Victory" then
-		return play(rig, "victory", t)
+		return play(rig, input, "victory", t)
 	elseif state == "Defeat" then
-		return play(rig, "defeat", t)
+		return play(rig, input, "defeat", t)
 	elseif state == "Return" then
 		return returning(rig, input)
 	elseif state == "FallAsleep" then
-		return play(rig, "fall_asleep", t)
+		return play(rig, input, "fall_asleep", t)
 	end
 	return keyPose(rig, "stand")
 end
@@ -541,11 +562,57 @@ local function eyesAt(clip: Clip, t: number): number
 	return keys[#keys]
 end
 
-local function eyesNow(rig: any, input: any): number
+-- Свет огня клипа в момент t: во сколько раз ярче своей карты горят грудь (X), горло (Y) и пасть (Z). Без канала — как карта.
+local function glowAt(clip: Clip, t: number): Vector3
+	local keys = clip.glow
+	if not keys then
+		return Vector3.one
+	end
+	t = if clip.loop then t % clip.duration else math.clamp(t, 0, clip.duration)
+	local last = #keys - 3
+	local function value(i: number): Vector3
+		return Vector3.new(keys[i + 1], keys[i + 2], keys[i + 3])
+	end
+	for i = 5, last, 4 do
+		if t <= keys[i] then
+			local t0, t1 = keys[i - 4], keys[i]
+			return value(i - 4):Lerp(value(i), if t1 > t0 then math.clamp((t - t0) / (t1 - t0), 0, 1) else 1)
+		end
+	end
+	return value(last)
+end
+
+type Channel = {
+	read: (Clip, number) -> any, -- значение клипа в момент t
+	rest: (any) -> any, -- поза combat, к ней стойка гаснет рядом с выпадом (скелет)
+	hit: (any, any, number) -> any, -- реакция на удар: что было, значение её клипа, её сила
+}
+
+local EYES: Channel = {
+	read = eyesAt,
+	rest = function()
+		return 1
+	end,
+	hit = function(v, now)
+		return math.min(v, now) -- прищур от удара — и поверх выпада
+	end,
+}
+local GLOW: Channel = {
+	read = glowAt,
+	rest = function(rig)
+		return glowAt(BossClips.Get(rig, "combat_idle"), 0)
+	end,
+	hit = function(v, now, w)
+		return v + (v:Max(now) - v) * w -- удар только добавляет света: залп и укус он не гасит
+	end,
+}
+
+-- Канал клипов без стыка с прошлым состоянием: какой клип и когда — как у позы (current).
+local function channelNow(rig: any, input: any, channel: Channel): any
 	local tl = Battle.Timeline
 	local state, t = input.state, input.t
-	local function at(name: string, time: number): number
-		return eyesAt(BossClips.Get(rig, name), time)
+	local function at(name: string, time: number): any
+		return channel.read(own(rig, input, name), time)
 	end
 	if state == "Sleep" then
 		return at("sleep_idle", t)
@@ -558,16 +625,21 @@ local function eyesNow(rig: any, input: any): number
 	elseif state == "ToStand" then
 		return at("wake", tl.Wake + tl.StandUp + math.max(tl.ToCombat - t, 0))
 	elseif state == "Combat" then
-		-- как fighting(): моргание стойки гаснет рядом с выпадом (раскачка Calm), во время выпада — его клип
+		-- как fighting(): стойка и её дело гаснут рядом с выпадом (раскачка Calm), во время выпада — его клип
 		local clip, tau, weight = BossClips.Attack(rig, input)
-		local v = 1 + (at("combat_idle", t) - 1) * BossClips.Calm(rig, input)
+		local rest, v = channel.rest(rig), at("combat_idle", t)
+		local deed, dt, w = deedNow(rig, input)
+		if deed and w > 0 then
+			v += (channel.read(deed, dt) - v) * w
+		end
+		v = rest + (v - rest) * BossClips.Calm(rig, input)
 		if clip and weight > 0 then
-			v += (eyesAt(clip, tau) - v) * weight
+			v += (channel.read(clip, tau) - v) * weight
 		end
 		local ht = input.hitT
 		local hit = BossClips.Get(rig, "hit")
 		if ht and ht >= 0 and ht < hit.duration then
-			v = math.min(v, eyesAt(hit, ht)) -- прищур от удара — и поверх выпада
+			v = channel.hit(v, channel.read(hit, ht), smooth(ht / HIT_IN) * smooth((hit.duration - ht) / HIT_OUT))
 		end
 		return v
 	elseif state == "Victory" then
@@ -577,12 +649,12 @@ local function eyesNow(rig: any, input: any): number
 	elseif state == "FallAsleep" then
 		return at("fall_asleep", t)
 	end
-	return 1
+	return channel.rest(rig)
 end
 
--- Глаза (rig.Eyes): 0 — закрыты, 1 — открыты; стык состояний — как у позы (BossClips.Sample).
-function BossClips.Eyes(rig: any, input: any): number
-	local v = eyesNow(rig, input)
+-- Канал со стыком состояний — как у позы (BossClips.Sample).
+local function channelAt(rig: any, input: any, channel: Channel): any
+	local v = channelNow(rig, input, channel)
 	local from, t = input.fromState, input.t
 	if not from or from == input.state then
 		return v
@@ -598,8 +670,18 @@ function BossClips.Eyes(rig: any, input: any): number
 	prev.state = from
 	prev.t = (input.fromT or 0) + t
 	prev.fromState = nil
-	local p = eyesNow(rig, prev)
+	local p = channelNow(rig, prev, channel)
 	return p + (v - p) * smooth(t / span)
+end
+
+-- Глаза (rig.Eyes): 0 — закрыты, 1 — открыты.
+function BossClips.Eyes(rig: any, input: any): number
+	return channelAt(rig, input, EYES)
+end
+
+-- Свет огня (rig.Glow): во сколько раз ярче своей карты горят грудь (X), горло (Y) и пасть (Z).
+function BossClips.Glow(rig: any, input: any): Vector3
+	return channelAt(rig, input, GLOW)
 end
 
 BossClips.AttackClip = ATTACK_CLIP

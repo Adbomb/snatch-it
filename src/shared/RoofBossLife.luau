@@ -262,6 +262,7 @@ function RoofBossLife.Read(plan: Plan, clock: number): any
 		fromT = if prev then (row.at - prev.at) * (prev.rate or 1) else nil,
 		span = row.span,
 		deed = deed,
+		roof = true, -- у скелета с rig.RoofClips здесь свои клипы: новый Дракон держит крылья уже и выше
 		moving = false,
 		clock = clock,
 	}

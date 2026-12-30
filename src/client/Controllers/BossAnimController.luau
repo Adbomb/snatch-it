@@ -8,9 +8,10 @@
 -- скользят; большой босс считается дальше (NEAR_BIG). Этап C: кости перепонок (skinned mesh) сидят на частях своих
 -- суставов (BossService) — их двигает тот же Motor6D, здесь их не трогают; глаза (rig.Eyes) — цвет по каналу клипа.
 -- Босс с новым телом (rig.Roof, D142 п. 12) на крыше живёт сам: состояние, дело и «Z z z» — из Shared/RoofBossLife.
--- Части из rig.Spin крутятся сами поверх клипа (шестерня Барахольщика, D142 п. 15).
+-- Части из rig.Spin крутятся сами поверх клипа (шестерня Барахольщика, D142 п. 15). Огонь нового Дракона (rig.Glow, D142 п. 18) —
+-- свечение груди, горла и пасти по каналу glow клипа, силу карт пишет World/BossGlow.
 -- Зависит от Shared/BossAnim, Shared/BossClips, Shared/RoofBossLife, Config/BossLooks, Config/Boss1DogRig, Config/Boss1Dog2Rig, Config/Boss2TraderRig, Config/Boss2Brute2Rig, Config/Boss3RatKingRig (D55), Config/Boss3RatKing2Rig, Config/Boss4SphinxRig, Config/Boss4Sphinx2Rig, Config/Boss5YetiRig (линза — rig.Eyes),
--- Config/Boss10DragonRig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
+-- Config/Boss10DragonRig, Config/Boss10Dragon2Rig, Shared/PoseFade (этап C.2: разрыв позы при смене источника — план → залп в одном шаге
 -- сервера, возврат в кадр — сглаживается только у скелета с rig.Fade, у дракона).
 -- Босс на крыше музея (D101 шаг 6, тег RoofBoss, Services/RoofBossService): те же позы; копия уменьшена целиком
 -- (атрибут RoofScale), поэтому сдвиги суставов умножаются на масштаб — иначе дыхание ходит в полный рост. Предела
@@ -41,8 +42,10 @@ local Boss4SphinxRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4
 local Boss4Sphinx2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss4Sphinx2Rig"))
 local Boss5YetiRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss5YetiRig"))
 local Boss10DragonRig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10DragonRig"))
+local Boss10Dragon2Rig = require(Shared:WaitForChild("Config"):WaitForChild("Boss10Dragon2Rig"))
 
 local LifeMeter = require(script.Parent.Parent:WaitForChild("Util"):WaitForChild("LifeMeter"))
+local BossGlow = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("BossGlow"))
 local RoofBossLamp = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("RoofBossLamp"))
 local ServerStorm = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ServerStorm"))
 
@@ -66,6 +69,9 @@ end
 if BossLooks.IsNew(4) then
 	RIGS[4] = Boss4Sphinx2Rig :: any
 end
+if BossLooks.IsNew(10) then
+	RIGS[10] = Boss10Dragon2Rig :: any
+end
 local TAG = "Boss"
 local ROOF_TAG = "RoofBoss"
 local MAX_DISTANCE = 220 -- босс биома дальше — анимации не считаются (экономия на телефонах)
@@ -76,7 +82,7 @@ local ROOF_NEAR = MuseumSet.See.RoofBoss -- то же для босса на к�
 -- «Z z z»: выше головы (стадов), размах вбок и вверх, видно с (стадов) — всё умножается на масштаб босса на крыше
 local ZZZ = { Lift = 4.5, Side = 0.6, Rise = 2, Far = 90, Size = UDim2.fromOffset(90, 60) }
 local TURN_MIN = 4 -- °/с: медленнее — модель стоит, шага нет
-local TURN_FADE = 0.25 -- с: шаг на месте набирает силу и гаснет
+local TURN_FADE = 0.25 -- с: шаг на месте набирает силу и гаснет (своё — rig.Blend.Turn)
 
 type Turn = { yaw: number?, acc: number, dir: number, weight: number }
 type Tracked = {
@@ -85,6 +91,7 @@ type Tracked = {
 	joints: { [string]: Motor6D },
 	turn: Turn?,
 	zzz: BillboardGui?,
+	glow: BossGlow.Glow, -- сила свечения карт: гроза и огонь (rig.Glow)
 	eyeValue: number?, -- последнее значение глаз (rig.Eyes), уже показанное
 	fade: any, -- Shared/PoseFade: разрыв позы при смене источника (только rig.Fade — дракон)
 	plan: RoofBossLife.Plan?, -- жизнь на крыше: порядок действий вокруг этого мига (до смены атрибутов)
@@ -161,7 +168,7 @@ local function turnInput(entry: Tracked, root: BasePart, dt: number): (number?, 
 		turn.dir = if d > 0 then 1 else -1
 		turn.acc += math.abs(d)
 	end
-	local step = if TURN_FADE > 0 then dt / TURN_FADE else 1
+	local step = dt / (if entry.rig.Blend then entry.rig.Blend.Turn else TURN_FADE)
 	turn.weight = math.clamp(turn.weight + (if turning then step else -step), 0, 1)
 	local cfg = entry.rig.Turn
 	local clip = BossClips.Get(entry.rig, if turn.dir > 0 then cfg.Left else cfg.Right)
@@ -212,6 +219,7 @@ local function track(model: Model)
 	end
 	local scale = model:GetAttribute("RoofScale") or 1
 	local roof = nil
+	local glow = BossGlow.New(model, rig.Glow)
 	if model.PrimaryPart and CollectionService:HasTag(model, ROOF_TAG) then
 		local box, size = model:GetBoundingBox()
 		local offset = model.PrimaryPart.CFrame:ToObjectSpace(box)
@@ -219,7 +227,7 @@ local function track(model: Model)
 			offset = offset,
 			size = size,
 			clock = InView.Clock(zone),
-			lamp = RoofBossLamp.New(model, box, size, BossLooks.Id(zone)),
+			lamp = RoofBossLamp.New(model, box, size, BossLooks.Id(zone), glow),
 		}
 	end
 	tracked[model] = {
@@ -228,6 +236,7 @@ local function track(model: Model)
 		joints = joints,
 		turn = if rig.Turn then { yaw = nil, acc = 0, dir = 1, weight = 0 } else nil,
 		zzz = zzzLabel(model, scale),
+		glow = glow,
 		fade = PoseFade.new(rig),
 		scale = scale,
 		roof = roof,
@@ -366,6 +375,9 @@ local function update(_time: number, dt: number)
 		local pose = entry.fade:Apply(PoseFade.Key(input), BossAnim.Sample(entry.rig, input), clock)
 		if entry.rig.Eyes then
 			applyEyes(entry, model, BossClips.Eyes(entry.rig, input))
+		end
+		if entry.rig.Glow then
+			entry.glow:Fire(BossClips.Glow(entry.rig, input))
 		end
 		local spin = entry.rig.Spin
 		for name, joint in entry.joints do

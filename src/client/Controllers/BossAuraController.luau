@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local BossAura = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("BossAura"))
+local BossLooks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("BossLooks"))
 
 local TAG = "Boss"
 local STEP = 0.1 -- с между пересчётами силы
@@ -752,8 +753,8 @@ end
 
 local function syncAll()
 	local variant = workspace:GetAttribute(BossAura.Attribute)
-	if variant == nil then
-		variant = BossAura.Active -- настоящий босс без атрибута сравнения
+	if variant == nil and not BossLooks.IsNew(BossAura.Zone) then
+		variant = BossAura.Active -- настоящий босс без атрибута сравнения; у нового Дракона ауры нет (D142 п. 18)
 	end
 	for model, aura in auras do
 		if aura.variant ~= variant or not model.Parent then

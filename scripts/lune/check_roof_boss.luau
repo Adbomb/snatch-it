@@ -3,7 +3,7 @@
 -- Height (25, у музея ×3 — 75), ширина не больше MaxWidth, глубина не больше MaxDepth, хотя бы одно из трёх ровно на пределе; мусор — 0;
 -- босс лицом к площади (−z), низ — на плите места, габарит — внутри площадки босса. Fit (D142): без crown — ровно
 -- прежний результат (рост по стойке, ширина и глубина по Room), с crown — рост по макушке, а рюкзак выше неё.
--- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig, Config/Boss3RatKing2Rig (с Top), Config/Boss4Sphinx2Rig.
+-- Источники — Shared/RoofBossRules, Config/MuseumSet, скелеты с Room: Config/Boss1Dog2Rig, Config/Boss2Brute2Rig, Config/Boss3RatKing2Rig (с Top), Config/Boss4Sphinx2Rig, Config/Boss10Dragon2Rig.
 -- Запуск из корня репозитория: lune run scripts/lune/check_roof_boss.luau [Old | X3]. Ошибка — код 1.
 
 local process = require("@lune/process")
@@ -100,18 +100,21 @@ local Dog = Env.Require("ReplicatedStorage.Shared.Config.Boss1Dog2Rig")
 local Brute = Env.Require("ReplicatedStorage.Shared.Config.Boss2Brute2Rig")
 local King = Env.Require("ReplicatedStorage.Shared.Config.Boss3RatKing2Rig")
 local Sphinx = Env.Require("ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig")
+local Dragon = Env.Require("ReplicatedStorage.Shared.Config.Boss10Dragon2Rig")
 local rooms = {
 	{ "без места", nil },
 	{ "место пса", Dog.Room.Max - Dog.Room.Min },
 	{ "место Барахольщика", Brute.Room.Max - Brute.Room.Min },
 	{ "место короля", King.Room.Max - King.Room.Min },
 	{ "место Сфинкса", Sphinx.Room.Max - Sphinx.Room.Min },
+	{ "место Дракона", Dragon.Room.Max - Dragon.Room.Min },
 }
 local fits = table.clone(cases)
 table.insert(fits, { "пёс", restOf(Dog) })
 table.insert(fits, { "Барахольщик", restOf(Brute) })
 table.insert(fits, { "король", restOf(King) })
 table.insert(fits, { "Сфинкс", restOf(Sphinx) })
+table.insert(fits, { "Дракон", restOf(Dragon) })
 for _, case in fits do
 	local name, rest = case[1], case[2]
 	for _, place in rooms do

@@ -3,7 +3,7 @@
 -- лапам и хвосту (скелет.Room), поэтому раскрытые крылья могут выходить за край места, но в соседних Легендарных входить не
 -- должны. На всех четырёх местах по очереди стоят все виды, что бывают на крыше, в росте крыши и в разных мигах покоя; босс
 -- проигрывает всё, что делает на крыше: сон, пробуждение, стойку, засыпание, дела и рык победы — только у кого есть бой D139. Крыло — его выпуклая оболочка из
--- assets/models/<босс>.rig.json, часть соседа — повёрнутая коробка: обе не меньше настоящих, поэтому «не касается» — с запасом.
+-- assets/models/<босс>.rig.json (у мягкой кожи — куски меша из solid.json, по долям суставов), часть соседа — повёрнутая коробка: обе не меньше настоящих, поэтому «не касается» — с запасом.
 -- Зазор — по лучшей разделяющей оси из набора направлений: настоящий не меньше. Печатает самый малый зазор каждого клипа.
 -- Новый крылатый босс — строка в WINGED. Масштаб и место — как у Services/RoofBossService.
 -- Источники — Shared/RoofBossRules, Shared/RoofSlots, Shared/BossClips, скелеты боссов и монстров, Config/MuseumSet, rig.json.
@@ -35,6 +35,25 @@ local WINGED = {
 		rig = "Boss3RatKing2Rig",
 		model = "Boss3RatKing2",
 		wings = { "Scepter", "Tassels", "HandL", "ArmLowerL", "ArmLowerR", "Cape2", "CapeL", "CapeR", "Tail2", "Tail3" },
+	},
+	{
+		zone = 10, -- кожа мягкая: перепонка держится за пальцы, плечо и корпус (Boss10Dragon2.solid.json) — считаются сами вершины кусками
+		rig = "Boss10Dragon2Rig",
+		model = "Boss10Dragon2",
+		soft = true,
+		wings = {
+			"WingArmL",
+			"WingForeL",
+			"Finger1L",
+			"Finger2L",
+			"WingArmR",
+			"WingForeR",
+			"Finger1R",
+			"Finger2R",
+			"Tail3",
+			"Tail4",
+			"Club",
+		},
 	},
 	{ zone = 4, rig = "Boss4Sphinx2Rig", model = "Boss4Sphinx2", wings = { "WingL", "WingR", "WingTipL", "WingTipR" } },
 }
@@ -74,6 +93,9 @@ end
 local function gap(hull, b): number
 	local d = b.at - hull.at
 	local best = d.Magnitude - hull.radius - b.radius
+	if hull.soft and best > 12 then
+		return best -- у мягкой кожи кусков много: далёкие — по шарам, зазор только занижен
+	end
 	local function along(n)
 		local low, high = math.huge, -math.huge
 		for _, p in hull.points do
@@ -89,7 +111,7 @@ local function gap(hull, b): number
 	for i = 1, 3 do
 		along(b.axes[i])
 	end
-	if best <= 0 or best < 6 then
+	if best < 6 then
 		for _, n in AXES do
 			along(n)
 		end
@@ -182,19 +204,60 @@ for _, spec in WINGED do
 	)
 	local parts = serde.decode("json", fs.readFile(("assets/models/%s.rig.json"):format(spec.model))).parts
 	local wing = {}
+	local solid = if spec.soft
+		then serde.decode("json", fs.readFile(("assets/models/%s.solid.json"):format(spec.model))).parts
+		else nil
 	for _, name in spec.wings do
 		check(rig.Parts[name] ~= nil and parts[name] ~= nil, spec.rig .. ": нет части " .. name)
 		wing[name] = {}
+		if solid then
+			continue
+		end
 		for _, p in parts[name].hull do
 			table.insert(wing[name], Vector3.new(p[1], p[2], p[3]) * k)
 		end
 	end
-	local clips = { "sleep_idle", "wake", "combat_idle", "fall_asleep" }
+	-- на крыше у скелета с RoofClips клипы состояний свои
+	local function own(name: string): string
+		return rig.RoofClips and rig.RoofClips[name] or name
+	end
+	local clips = { "sleep_idle", own("wake"), own("combat_idle"), own("fall_asleep") }
 	if FIGHTS[spec.zone] then
-		table.insert(clips, "victory") -- рычит на крыше только после боя (Services/RoofBossService)
+		table.insert(clips, own("victory")) -- рычит на крыше только после боя (Services/RoofBossService)
 	end
 	for _, deed in rig.Roof do
 		table.insert(clips, deed[1])
+	end
+	-- Оболочка жёсткого крыла в мире.
+	local function shell(part: string, joint: any): any
+		local points, at, radius = {}, (joint * CFrame.new(rig.Parts[part].center * k)).Position, 0
+		for n, p in wing[part] do
+			points[n] = joint * p
+			radius = math.max(radius, (points[n] - at).Magnitude)
+		end
+		return { points = points, at = at, radius = radius }
+	end
+	-- Куски мягкой части в мире: каждая вершина — по долям своих суставов, как у меша с костями.
+	local function lumps(mesh: any, joints: any, part: string): { any }
+		local out, here = {}, rig.Parts[part].pivot
+		for _, piece in mesh.pieces do
+			local points, sum = {}, Vector3.zero
+			for n, id in piece[2] do
+				local v = mesh.v[id + 1]
+				local rest, p = here + Vector3.new(v[1], v[2], v[3]), Vector3.zero
+				for _, hold in mesh.hold[id + 1] do
+					p += (joints[hold[1]] * ((rest - rig.Parts[hold[1]].pivot) * k)) * hold[2]
+				end
+				points[n] = p
+				sum += p
+			end
+			local at, radius = sum / #points, 0
+			for _, p in points do
+				radius = math.max(radius, (p - at).Magnitude)
+			end
+			table.insert(out, { points = points, at = at, radius = radius, soft = true })
+		end
+		return out
 	end
 	for _, name in clips do
 		local clip = BossClips.Get(rig, name)
@@ -210,18 +273,32 @@ for _, spec in WINGED do
 					else home * CFrame.new(info.pivot * k)
 				local move = pose[part]
 				joints[part] = up * CFrame.new(move.Position * k) * (move - move.Position)
-				if not wing[part] then
-					continue
+			end
+			for part in wing do
+				local hulls = if solid then lumps(solid[part], joints, part) else { shell(part, joints[part]) }
+				-- кто из соседей вообще близко к части: кусков у мягкой кожи много
+				local middle, wide = Vector3.zero, 0
+				for _, hull in hulls do
+					middle += hull.at / #hulls
 				end
-				local points, at, radius = {}, (joints[part] * CFrame.new(info.center * k)).Position, 0
-				for n, p in wing[part] do
-					points[n] = joints[part] * p
-					radius = math.max(radius, (points[n] - at).Magnitude)
-					reach = math.max(reach, math.abs(points[n].X))
+				for _, hull in hulls do
+					wide = math.max(wide, (hull.at - middle).Magnitude + hull.radius)
 				end
-				local hull = { points = points, at = at, radius = radius }
+				local close = {}
 				for _, near in neighbors do
 					for _, other in near.parts do
+						if (other.at - middle).Magnitude - other.radius - wide < best then
+							table.insert(close, { near, other })
+						end
+					end
+				end
+				for _, hull in hulls do
+					local at, radius = hull.at, hull.radius
+					for _, p in hull.points do
+						reach = math.max(reach, math.abs(p.X))
+					end
+					for _, pair in close do
+						local near, other = pair[1], pair[2]
 						if (other.at - at).Magnitude - other.radius - radius < best then
 							local g = gap(hull, other)
 							if g < best then

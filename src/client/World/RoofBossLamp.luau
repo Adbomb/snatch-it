@@ -1,18 +1,20 @@
 -- Лампа босса на крыше в грозу (D142 п. 10): тёмный мех сливался с тучами. Мягкий прожектор без тени спереди и сверху и
 -- вместе с ним подсветка меха (карта свечения, у кого она есть — Lamp.Glow): с площади до крыши 330 стадов, на низкой графике
 -- свет оттуда не виден. Горит вместе с грозой (доля — World/ServerStorm.Now.share), в обычную погоду выключена.
--- Числа — Config/BossStorm.Lamp. Ставит и гасит Controllers/BossAnimController. Зависит от Config/BossStorm.
+-- Числа — Config/BossStorm.Lamp. Ставит и гасит Controllers/BossAnimController. Зависит от Config/BossStorm, World/BossGlow (силу
+-- свечения карт пишет он).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BossGlow = require(script.Parent:WaitForChild("BossGlow"))
 local L = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("BossStorm")).Lamp
 
 export type Lamp = { Show: (self: Lamp, share: number) -> () }
 
 local RoofBossLamp = {}
 
--- centre, size — габарит босса в мире (лицо — +Z его осей); look — номер вида (Config/BossLooks.Id).
-function RoofBossLamp.New(model: Model, centre: CFrame, size: Vector3, look: number): Lamp
+-- centre, size — габарит босса в мире (лицо — +Z его осей); look — номер вида (Config/BossLooks.Id); power — сила свечения его карт.
+function RoofBossLamp.New(model: Model, centre: CFrame, size: Vector3, look: number, power: BossGlow.Glow): Lamp
 	local part = Instance.new("Part")
 	part.Name = "StormLamp"
 	part.Size = Vector3.one * 0.1
@@ -37,7 +39,6 @@ function RoofBossLamp.New(model: Model, centre: CFrame, size: Vector3, look: num
 	part.Parent = model
 
 	local shown, glow = 0, L.Glow[look]
-	local own: { [any]: number } = {} -- своя сила свечения карты
 	local self = {}
 	function self.Show(_self: Lamp, share: number)
 		local now = math.floor(share * 50 + 0.5) / 50 -- шаг 2 %: без записи в каждом кадре
@@ -47,14 +48,8 @@ function RoofBossLamp.New(model: Model, centre: CFrame, size: Vector3, look: num
 		shown = now
 		light.Brightness = L.Brightness * now
 		light.Enabled = now > 0
-		if not glow then
-			return
-		end
-		for _, d in model:GetDescendants() do
-			if d:IsA("SurfaceAppearance") then
-				own[d] = own[d] or d.EmissiveStrength
-				d.EmissiveStrength = own[d] * (1 + (glow - 1) * now)
-			end
+		if glow then
+			power:Storm(1 + (glow - 1) * now)
 		end
 	end
 	return self

@@ -22,6 +22,8 @@
 -- суставов: Motor6D двигает часть, кость едет с ней, перепонка гнётся как в Blender. Пока закрыт, дракон стоит на
 -- временной площадке сбоку от карты (MapLayout.TestArenas, World/Models/TestArena) — только в Studio с DevMode и на
 -- тестовом сервере владельца (Util/OwnerTest).
+-- Мягкая кожа нового Дракона (D142 п. 18, rig.Soft): меши частей — skinned, их вершины у стыков держатся за соседние суставы. Кость
+-- сустава одна на модель и сидит в его части, покой — точка вращения и поворот rig.BoneTurn; Motor6D двигает часть, кость едет с ней.
 -- Какой вид босса в игре, прежний или новый (D142), — Config/BossLooks: свои скелет, меши и карты.
 -- Карты — копии шаблонов Server/Looks
 -- (Boss<вид>_<группа>, создаёт Rojo: игровой скрипт карты SurfaceAppearance задать не может). Сейчас модели есть у
@@ -47,6 +49,7 @@ local Boss4SphinxRig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
 local Boss5YetiRig = require(ReplicatedStorage.Shared.Config.Boss5YetiRig)
 local Boss10DragonRig = require(ReplicatedStorage.Shared.Config.Boss10DragonRig)
+local Boss10Dragon2Rig = require(ReplicatedStorage.Shared.Config.Boss10Dragon2Rig)
 local BossLooks = require(ReplicatedStorage.Shared.Config.BossLooks)
 local BossModels = require(ReplicatedStorage.Shared.Config.BossModels)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
@@ -89,9 +92,13 @@ end
 if BossLooks.IsNew(4) then
 	RIGS[4] = Boss4Sphinx2Rig :: any
 end
+if BossLooks.IsNew(10) then
+	RIGS[10] = Boss10Dragon2Rig :: any
+end
 -- Part-версия по утверждённой модели (пока меши не загружены): детали каждой части. Без неё — блок по габариту части.
 local PART_BLOCKS: { [number]: { [string]: { any } } } = { [3] = Boss3RatKingParts }
 local BLOCK_NAME = "Block"
+local BONE = "%sBone" -- кость сустава в мешах мягкой кожи (scripts/blender/bosses2/dragon2_export.py): не путать с Motor6D того же сустава
 
 local bosses: { [number]: Boss } = {}
 
@@ -352,6 +359,20 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 			b.Name = name
 			b.CFrame = holder.CFrame:Inverse() * wings.CFrame * bone.cframe
 			b.Parent = holder
+		end
+	end
+
+	-- мягкая кожа (rig.Soft): по кости на каждый сустав, за который держатся вершины
+	local held: { [string]: true } = {}
+	for _, names in rig.Soft or {} do
+		for _, name in names do
+			if not held[name] then
+				held[name] = true
+				local bone = Instance.new("Bone")
+				bone.Name = BONE:format(name)
+				bone.CFrame = parts[name].CFrame:Inverse() * home * CFrame.new(rig.Parts[name].pivot) * rig.BoneTurn
+				bone.Parent = parts[name]
+			end
 		end
 	end
 

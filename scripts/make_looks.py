@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "src", "shared", "Config")
 OUT = os.path.join(ROOT, "src", "server", "Looks")
 GLOW_STRENGTH = 3  # сила свечения по маске glow (кристаллы дракона; подобрано на снимках Studio, этап C.1)
-GLOW = {"Boss101": 1.5, "Boss102": 1.5, "Boss103": 1.5, "Boss104": 1.5}  # свои силы: новые пёс, Барахольщик, Крысиный король и Сфинкс D142 — примерка в своих зонах и в грозу
+GLOW = {"Boss101": 1.5, "Boss102": 1.5, "Boss103": 1.5, "Boss104": 1.5, "Boss110": 1.5}  # свои силы: новые пёс, Барахольщик, Крысиный король, Сфинкс и Дракон D142 — примерка в своих зонах и в грозу
 # Золотые карты цвета Легендарного (D100): { предмет: id карты } — делает scripts/d100_gold_map.py, загружаем мы.
 # Для каждого предмета отсюда пишется ещё шаблон <предмет>_Gold — те же карты, только ColorMap золотая.
 GOLD = os.path.join(ROOT, "assets", "textures", "gold_maps.json")

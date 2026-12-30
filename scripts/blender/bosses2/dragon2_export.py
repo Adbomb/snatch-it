@@ -6,12 +6,12 @@ dragon2_paint.after, модель берётся готовой из кэша to
 время запекания разнесены: чужих теней в карте нет. В игру ничего не загружает.
 
 Всё одной командой (Blender по очереди через tools/blend.sh, обычным Python):
-    python dragon2_export.py <папка кадров> [model draft Head Body Wings Limbs join check pair sheet]   — без списка — всё подряд
+    python dragon2_export.py <папка кадров> [model draft Head Body Wings Limbs join skin check pair sheet]   — без списка — всё подряд
 Один шаг в Blender: bash tools/blend.sh dragon2_export.py <папка кадров> <шаг>
   model — собрать модель в кэш <папка кадров>/dragon_full.blend, напечатать площади частей и найти грани, видные только с изнанки (turn.json);
   draft — 36 частей без карт: Boss10Dragon2_draft.blend и .rig.json в BOSS2_TMP — считать движения, пока идёт запекание; выпуклые куски частей и доли
     вершин (за какие части держится кожа) — assets/models/Boss10Dragon2.solid.json: по ним считаются движения, показ и мягкие меши для игры;
-  <карта> — запечь одну карту; join — собрать 36 частей, FBX и rig.json; check — грани, острова, плотность; pair — кадры «до» и «после»;
+  <карта> — запечь одну карту (и сразу lift); lift — краски светлее для игры, без Blender: DRAGON_LIFT или LIFT, из <BOSS2_TMP>/<имя>_<Карта>_raw.png; join — собрать 36 частей, FBX и rig.json; skin — тот же FBX с костями мягкой кожи (в игру идёт он); check — грани, острова, плотность; pair — кадры «до» и «после»;
   sheet — лист «до и после запекания» (Pillow, без Blender).
 Окружение: BOSS2_TMP — папка промежуточных .blend; BAKE_SS — сглаживание (4); SAMPLES — проходы кадров pair (64).
 Пишет assets/textures/art/Boss10Dragon2/Boss10Dragon2_<Карта>_{color,normal,glow}.png, assets/models/Boss10Dragon2.{fbx,rig.json},
@@ -44,12 +44,34 @@ CRISP = 0.7  # сила резкости готовой карты цвета
 GLOW_TOP = 1.5  # белое в карте свечения — такая сила света в кадре (EMIT)
 BURNS = ("eye", "fire", "ember", "seam")  # горят сами: своего цвета под чужим светом нет
 LOOK = {"Roughness": 0.76, "Specular IOR Level": 0.08}  # среднее между чешуёй (0,8 / 0,06) и золотом (0,6 / 0,14) из dragon2_paint
-STEPS = ("model", "draft", *MAPS, "join", "check", "pair", "sheet")
+LIFT = 1.0  # во сколько раз краски светлее, чем в Blender: решит примерка в Studio днём и в грозу (у пса 1,2, у Короля и Сфинкса 1,35)
+STEPS = ("model", "draft", *MAPS, "join", "skin", "check", "pair", "sheet")
 VIEWS = (("34", "весь босс", 1650), ("Head@-30@330@0.03", "голова", 1270), ("Torso@-24@420@0.04", "грудь и наплечники", 1270), ("back34", "сзади", 1650))  # виды dragon2_poses.shoot, подпись, точек
 
 
 def art(kind, what):
     return os.path.join(ROOT, "assets", "textures", "art", NAME, f"{NAME}_{kind}_{what}.png")
+
+
+def raw(kind):
+    """Цвет, как запёкся: в игру идёт карта после lift."""
+    return os.path.join(TMP, f"{NAME}_{kind}_raw.png")
+
+
+def lift(kind, power=None, to=None):
+    """Краски светлее для игры: тёмные — почти в LIFT раз, белое на месте, оттенок и сочность те же; огонь и кристаллы не трогает.
+    Из raw(карта) — в карту игры (или в файл to), сколько ни повторяй."""
+    import numpy as np
+    from PIL import Image
+
+    power = power or float(os.environ.get("DRAGON_LIFT", LIFT))
+    was = np.asarray(Image.open(raw(kind)).convert("RGB"), float) / 255
+    fire = np.asarray(Image.open(art(kind, "glow")).convert("L"), float)[..., None] / 255
+    top = np.maximum(was.max(2, keepdims=True), 1e-4)
+    more = (1 - (1 - top) ** power) / top
+    img = was * (1 + (more - 1) * (1 - np.clip(fire * 8, 0, 1)))
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(to or art(kind, "color"))
+    print("DRAGON_LIFT", kind, power, f"медиана {np.median(was.max(2)) * 255:.0f} → {np.median(img.max(2)) * 255:.0f}")
 
 
 def outside(out, steps):
@@ -59,6 +81,9 @@ def outside(out, steps):
         t = time.time()
         if step == "sheet":
             sheet(out)
+        elif step == "lift":
+            for kind in MAPS:
+                lift(kind)
         else:
             env = {**os.environ, "BLEND_TIMEOUT": os.environ.get("BLEND_TIMEOUT", "840")}
             with open(os.path.join(out, f"{step}.log"), "w", encoding="utf-8") as log:
@@ -69,6 +94,8 @@ def outside(out, steps):
             print("\n".join(q for q in lines if q.startswith("DRAGON_")), flush=True)
             if code or not any(q.startswith("DRAGON_STEP_OK") for q in lines):
                 sys.exit("\n".join([f"шаг {step} не прошёл, код {code}", *lines[-25:]]))
+            if step in MAPS:
+                lift(step)
         print(f"== {step}: {time.time() - t:.0f} с", flush=True)
 
 
@@ -490,7 +517,7 @@ def bake(out, kind, ss):
     Q.cycles(bpy.context.scene)
     os.makedirs(os.path.dirname(art(kind, "color")), exist_ok=True)
     light, color, normal = (burn(S, obj, list(me.materials), keys, what, ss) for what in ("glow", "color", "normal"))
-    S._save_png(art(kind, "color"), crisp(S.to_srgb(color), CRISP))
+    S._save_png(raw(kind), crisp(S.to_srgb(color), CRISP))  # в карту игры — lift
     S._save_png(art(kind, "normal"), normal)
     t3 = time.time()
     lum = np.array([0.2126, 0.7152, 0.0722])
@@ -525,6 +552,81 @@ def join():
     me.RIG, me.V, me.SIZE = F.RIG, F.V, F.SIZE
     X.TMP = TMP
     X.join("dragon2_export")
+
+
+def skin():
+    """FBX для игры: части, у которых вершины держатся и за соседей, — с костями (по одной на сустав, имя — сустав + Bone, все смотрят вдоль +Y),
+    остальные — жёсткие меши. Проверка: FBX читается обратно, кости ставятся в случайную позу, кожа сходится с solid.json."""
+    import bpy
+    import numpy as np
+    from mathutils import Euler, Matrix, Vector
+
+    sys.path.insert(0, HERE)
+    from dragon2_hold import shares
+
+    with open(os.path.join(ROOT, "assets", "models", f"{NAME}.rig.json"), encoding="utf-8") as f:
+        rig = json.load(f)
+    with open(os.path.join(ROOT, "assets", "models", f"{NAME}.solid.json"), encoding="utf-8") as f:
+        solid = json.load(f)["parts"]
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(TMP, f"{NAME}.blend"))
+    objs = {n: bpy.data.objects[f"{NAME}{p['map']}_{n}"] for n, p in rig["parts"].items()}
+    flip = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Roblox → Blender
+    rows = {n: shares(o.data, np.array([flip.transposed() @ v.co for v in o.data.vertices]), solid[n]) for n, o in objs.items()}
+    arm = bpy.data.objects.new(NAME + "Bones", bpy.data.armatures.new(NAME + "Bones"))
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for n in rig["order"]:
+        b = arm.data.edit_bones.new(n + "Bone")
+        b.head = objs[n].location
+        b.tail = b.head + Vector((0, 2, 0))
+        up = rig["parts"][n]["parent"]
+        b.parent = arm.data.edit_bones[up + "Bone"] if up else None
+    bpy.ops.object.mode_set(mode="OBJECT")
+    soft = [n for n in rig["order"] if any(q != [[n, 1.0]] and [b for b, _ in q] != [n] for q in rows[n])]
+    for n in soft:
+        o = objs[n]
+        o.vertex_groups.clear()
+        made = {b: o.vertex_groups.new(name=b + "Bone") for b in dict.fromkeys(b for q in rows[n] for b, _ in q)}
+        for i, q in enumerate(rows[n]):
+            whole = sum(a for _, a in q)
+            for b, a in q:
+                made[b].add([i], a / whole, "REPLACE")
+        o.parent = arm
+        o.modifiers.new("Bones", "ARMATURE").object = arm
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in (arm, *objs.values()):
+        o.select_set(True)
+    path = os.path.join(ROOT, "assets", "models", f"{NAME}.fbx")
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+                             mesh_smooth_type="FACE", path_mode="STRIP", object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False,
+                             use_armature_deform_only=False)
+    co = {n: np.array([o.matrix_world @ v.co for v in o.data.vertices]) for n, o in objs.items()}
+    home = {n: o.location.copy() for n, o in objs.items()}
+    # обратно: случайная поза, все суставы врозь — кожа должна сойтись с долями
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    assert len(arm.data.bones) == len(rig["order"]), len(arm.data.bones)
+    dice, move = np.random.default_rng(10), {}
+    for n in rig["order"]:  # родители раньше детей
+        turn = Euler(dice.uniform(-0.6, 0.6, 3)).to_matrix().to_4x4()
+        move[n] = Matrix.Translation(home[n] + Vector(dice.uniform(-2, 2, 3))) @ turn @ Matrix.Translation(-home[n])
+        b = arm.pose.bones[n + "Bone"]
+        b.matrix = arm.matrix_world.inverted() @ move[n] @ arm.matrix_world @ b.bone.matrix_local
+        bpy.context.view_layer.update()
+    graph, worst = bpy.context.evaluated_depsgraph_get(), {}
+    for n in soft:
+        o = bpy.context.scene.objects[f"{NAME}{rig['parts'][n]['map']}_{n}"].evaluated_get(graph)
+        got = np.array([o.matrix_world @ v.co for v in o.data.vertices])
+        want = np.zeros_like(got)
+        for i, q in enumerate(rows[n]):
+            for b, a in q:
+                want[i] += np.array(move[b] @ Vector(co[n][i])) * a
+        worst[n] = float(np.linalg.norm(got - want, axis=1).max())
+        most = max(len(v.groups) for v in o.data.vertices)
+        assert most <= 4 and worst[n] < 0.02, (n, most, worst[n])
+    print("DRAGON_SKIN мягких частей", len(soft), "жёстких", len(objs) - len(soft), "костей", len(rig["order"]), "расхождение после FBX", round(max(worst.values()), 4), "размер", os.path.getsize(path))
 
 
 def baked():
@@ -676,7 +778,7 @@ if __name__ == "__main__":
         folder, what = sys.argv[sys.argv.index("--") + 1:][:2]
         folder = os.path.abspath(folder)
         os.makedirs(folder, exist_ok=True)
-        {"model": lambda: model(folder), "draft": lambda: draft(folder), "join": join, "check": lambda: check(folder), "pair": lambda: pair(folder)}.get(
+        {"model": lambda: model(folder), "draft": lambda: draft(folder), "join": join, "skin": skin, "check": lambda: check(folder), "pair": lambda: pair(folder)}.get(
             what, lambda: bake(folder, what, int(os.environ.get("BAKE_SS", 4))))()
         print("DRAGON_STEP_OK", what)
     else:

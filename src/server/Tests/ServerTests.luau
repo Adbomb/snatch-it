@@ -30,6 +30,7 @@ local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
 local Boss3RatKing2Rig = require(ReplicatedStorage.Shared.Config.Boss3RatKing2Rig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
+local Boss10Dragon2Rig = require(ReplicatedStorage.Shared.Config.Boss10Dragon2Rig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Loc = require(ReplicatedStorage.Shared.Loc)
@@ -4801,7 +4802,7 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Крысиного короля и Сфинкса — загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Крысиного короля, Сфинкса и Дракона — загружены настоящие меши (импорт FBX)",
 	function()
 		for id, rig in
 			{
@@ -4811,9 +4812,11 @@ test(
 				[102] = Boss2Brute2Rig,
 				[103] = Boss3RatKing2Rig,
 				[104] = Boss4Sphinx2Rig,
+				[110] = Boss10Dragon2Rig,
 			} :: { [number]: any }
 		do
 			local parts = 0
+			check(BossModels[id] ~= nil, ("вид %d не загружен: нет BossModels[%d]"):format(id, id))
 			for _, name in rig.Order do
 				if BossModels[id].meshes[name] then
 					parts += 1
@@ -9982,6 +9985,35 @@ test(
 	"D142 п. 17: новый Сфинкс на крыше — своя модель, рост по макушке, место — по телу без крыльев, подошвы на плите; просыпается сам, гроза пса его не трогает",
 	function(A)
 		newBossOnRoof(A, 4, "Сфинкс")
+	end
+)
+
+test(
+	"D142 п. 18: новый Дракон на крыше — своя модель с мягкой кожей, рост по рогам, место — по телу без крыльев, подошвы на плите; просыпается сам, гроза пса его не трогает; в показе поимки веки, плечи и крылья не качаются",
+	function(A)
+		newBossOnRoof(A, 10, "Дракон")
+		local rig = BossService.RigOf(10)
+		if not rig.Soft then
+			return -- в игре прежний Дракон
+		end
+		-- мягкая кожа: у каждого сустава, за который она держится, — ровно одна кость, на его точке вращения
+		local model = BossService.Preview(10) :: Model
+		check(model ~= nil, "копия Дракона не собрана")
+		local need = {}
+		for _, joints in rig.Soft do
+			for _, joint in joints do
+				need[joint] = true
+			end
+		end
+		for joint in need do
+			local bones = 0
+			for _, d in model:GetDescendants() do
+				if d:IsA("Bone") and d.Name == joint .. "Bone" then
+					bones += 1
+				end
+			end
+			check(bones == 1, ("костей %sBone — %d"):format(joint, bones))
+		end
 	end
 )
 

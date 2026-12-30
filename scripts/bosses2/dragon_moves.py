@@ -45,6 +45,8 @@ FEET = {"L": ((112, 1682), (0, 12)), "R": ((-108, 1730), (0, -12))}
 STAND = dict(pel=(3, -1, 1), move=(0, 0, 12), torso=(-2, -1, 1), neck=(7, 0, -3), head=(10, 0, -3), jaw=-18, feet=FEET,
              arms={"L": ((236, 1440, 866), None, (12, 0, -8)), "R": ((-233, 1465, 874), None, (6, 0, 10))}, wing=(0.5, 42, 3, 8),
              tail=((3, 0, 9), (-1, 0, 20), (-4, 0, 20), (-7, 0, 16), (-3, 0, 6)))
+# на крыше музея рядом Легендарные: в стойке крылья уже и выше (владелец, D142 п. 18). Клипы крыши (ROOFED) — те же клипы от этой стойки, другие в них только крылья
+GROUND, ROOF = STAND, dict(STAND, wing=(0.55, 56, 20, 10))
 FUP = {"L": (0.5, 0.8, -0.9), "R": (-0.5, 0.8, -0.9)}  # локти вниз и назад
 ROAR = dict(STAND, pel=(-11, 0, 0), move=(0, 5, 10), torso=(-8, 0, -1), neck=(6, 0, -2), head=(3, 0, -2), jaw=12, brow=(0, 6), wing=WIDE,
             arms={"L": ((319, 1451, 745), FUP["L"], (49, 22, 1)), "R": ((-320, 1431, 764), FUP["R"], (48, -22, 0))}, tail=((14, 1, 7), (2, 0, 14), (-3, 0, 14), (-6, 0, 12), (0, 0, 6)), glow=(1.7, 1.9, 1.6))
@@ -337,12 +339,12 @@ SLEEP = dict(knees=1.0, pel=(31, 0, 0), move=(0, -6, 96), torso=(9, 0, 0), neck=
 
 
 def defeat(rig):
-    """Поражение: отшатнулся, ноги подломились, рухнул на лапы и грудь (0,95 с), тяжело дышит, с 1,62 с поднимается."""
+    """Поражение: отшатнулся, поджал крылья, ноги подломились, рухнул на лапы и грудь (0,95 с), тяжело дышит, с 1,62 с поднимается."""
     S = rig.pose(**STAND)
     c = Clip(rig, "defeat", "Поражение", 2.4, S, events={"упал": 0.95, "встаёт": 1.62})
-    c.key(0.24, rig.pose(**of(STAND, pel=(-8, 2, -6), move=(7, 17, 21), torso=(-7, 2, -6), neck=(-6, 0, -8), head=(-8, 10, -8), jaw=8, lid=0.3, brow=(5, 0), wing=(0.7, 28, 16, 16), arms={"L": ((301, 1464, 792), (1, 0.6, 0), (50, 20, 0)), "R": ((-270, 1494, 815), (-1, 0.6, 0), (40, -16, -1))})), wave=0.5)
-    c.key(0.62, rig.pose(**of(STAND, pel=(11, 0, -1), move=(-1, -14, 50), torso=(5, -2, -1), neck=(8, 0, 4), head=(0, -6, 6), jaw=-4, lid=0.4, wing=(0.5, 44, 14, 14), arms={"L": ((235, 1356, 902), None, (50, 4, 0)), "R": ((-248, 1363, 901), None, (50, -4, 0))})), wave=0.5)
-    D = of(STAND, pel=(26, -4, 1), move=(3, -27, 81), torso=(6, -1, -4), neck=(4, 0, 4), head=(-14, 8, 6), jaw=-14, lid=0.3, brow=(6, -2), glow=(0.7, 0.6, 0.6), arms=FLAT, plant=1.0, wing=(0.74, 34, -24, 60), tail=((-16, 0, 12), (2, 0, 14), (8, 0, 14), (8, 0, 12), (4, 0, 6)))
+    c.key(0.24, rig.pose(**of(STAND, pel=(-8, 2, -6), move=(7, 17, 21), torso=(-7, 2, -6), neck=(-6, 0, -8), head=(-8, 10, -8), jaw=8, lid=0.3, brow=(5, 0), wing=(0.5, 42, 12, 14), arms={"L": ((301, 1464, 792), (1, 0.6, 0), (50, 20, 0)), "R": ((-270, 1494, 815), (-1, 0.6, 0), (40, -16, -1))})), wave=0.5)
+    c.key(0.62, rig.pose(**of(STAND, pel=(11, 0, -1), move=(-1, -14, 50), torso=(5, -2, -1), neck=(8, 0, 4), head=(0, -6, 6), jaw=-4, lid=0.4, wing=(0.2, 58, 4, 24), arms={"L": ((235, 1356, 902), None, (50, 4, 0)), "R": ((-248, 1363, 901), None, (50, -4, 0))})), wave=0.5)
+    D = of(STAND, pel=(26, -4, 1), move=(3, -27, 81), torso=(6, -1, -4), neck=(4, 0, 4), head=(-14, 8, 6), jaw=-14, lid=0.3, brow=(6, -2), glow=(0.7, 0.6, 0.6), arms=FLAT, plant=1.0, wing=(0.0, 72, -8, 36), tail=((-16, 0, 12), (2, 0, 14), (8, 0, 14), (8, 0, 12), (4, 0, 6)))
     c.key(0.95, rig.pose(**D), wave=0.1).key(1.3, rig.pose(**of(D, pel=(24, -5, -2), move=(0, -22, 79), torso=(7, -3, -3), head=(-10, 9, 7), lid=0.5)), wave=0.5).key(1.62, rig.pose(**of(D, move=(3, -23, 91), neck=(6, 0, 2), head=(-17, 5, 2), lid=0.8)), wave=0.5)
     c.key(2.02, rig.pose(**of(STAND, pel=(9, -1, -3), move=(0, -7, 31), torso=(5, -1, -2), neck=(4, 0, -1), head=(0, 0, -1), jaw=-18, wing=(0.45, 46, 5, 10), arms={"L": ((240, 1391, 895), None, (36, 0, -4)), "R": ((-246, 1410, 908), None, (34, 0, 6))})), wave=0.5)
     c.stiff = 1.1
@@ -448,6 +450,19 @@ MAKE = {"combat_idle": idle, "sleep_idle": doze, "idle_growl": growl, "idle_wing
         "claw_swipe": claw, "bite": bite, "wing_buffet": wings, "tail_strike": tail, "magic_volley": volley, "hit": hurt, "victory": victory, "defeat": defeat, "roar": roar, "fall_asleep": asleep, "wake": wake}
 LOOPS = {"combat_idle": 3, "sleep_idle": 1.65, "walk": 6, "turn_step_left": 5, "turn_step_right": 5}  # цикл → сколько кругов прогнать
 ENDS = {"fall_asleep": ("stand", "sleep"), "wake": ("sleep", "stand")}
+ROOFED = ("combat_idle", "wake", "fall_asleep", "victory", "idle_growl", "idle_wings", "idle_scrape", "idle_tilt")  # что он делает на крыше стоя → клип roof_…
+
+
+def plain(name):
+    """Клип крыши → от какого он клипа."""
+    return name.removeprefix("roof_")
+
+
+def build(rig, name):
+    """Клип по имени; roof_… — от стойки крыши."""
+    global STAND
+    STAND = ROOF if name.startswith("roof_") else GROUND
+    return MAKE[plain(name)](rig)
 
 
 def turn(job):
@@ -455,9 +470,9 @@ def turn(job):
     name, common = job
     rig = Dragon()
     if common:
-        plain = rig.pose
-        rig.pose = lambda **q: {**plain(**q), **{k: v for k, v in common["stand" if q == STAND else "sleep"].items() if k not in FEET_CH}} if q in (STAND, SLEEP) else plain(**q)
-    c = MAKE[name](rig)
+        own = rig.pose
+        rig.pose = lambda **q: {**own(**q), **{k: v for k, v in common["stand" if q == STAND else "sleep"].items() if k not in FEET_CH}} if q in (STAND, SLEEP) else own(**q)
+    c, name = build(rig, name), plain(name)
     if name in LOOPS:  # длинный прогон, берётся середина: пружины вошли в круг
         n, turns = int(round(c.long * FPS)), LOOPS[name]
         warm = 0 if turns > 2 else int(round((turns - 1.25) * n))  # длинному сну хватает короткого разгона
@@ -472,26 +487,27 @@ def turn(job):
 
 def make(only=(), workers=8):
     """Клипы (все или only): {имя: кадры 60 к/с}, описания, остатки на стыках, свечение."""
-    names = [n for n in MAKE if not only or n in only]
-    base = [n for n in ("combat_idle", "sleep_idle") if n in MAKE]
-    jobs = list(dict.fromkeys([*base, *names]))
-    with ProcessPoolExecutor(min(workers, len(jobs))) as pool:
+    every = [*MAKE, *("roof_" + n for n in ROOFED)]
+    names = [n for n in every if not only or n in only]
+    base = ("combat_idle", "sleep_idle", "roof_combat_idle")
+    stand = lambda n: "roof" if n.startswith("roof_") else "stand"  # noqa: E731
+    with ProcessPoolExecutor(min(workers, len(names) + 3)) as pool:
         got = dict(zip(base, pool.map(turn, [(n, None) for n in base])))
-        common = {k: got[n][2] for k, n in (("stand", "combat_idle"), ("sleep", "sleep_idle")) if n in got}
-        rest = [n for n in jobs if n not in base]
-        got |= dict(zip(rest, pool.map(turn, [(n, common) for n in rest])))
+        common = {k: got[n][2] for k, n in zip(("stand", "sleep", "roof"), base)}
+        rest = [n for n in names if n not in base]
+        got |= dict(zip(rest, pool.map(turn, [(n, {"stand": common[stand(n)], "sleep": common["sleep"]}) for n in rest])))
     rig = Dragon()
-    keys = {k: got[n][0][0] for k, n in (("stand", "combat_idle"), ("sleep", "sleep_idle")) if n in got}
+    keys = {k: got[n][0][0] for k, n in zip(("stand", "sleep", "roof"), base)}
     full, notes, glow = {}, {}, {}
     for n in names:
         js, note = got[n][:2]
-        if n not in LOOPS:
-            a, b = ENDS.get(n, ("stand", "stand"))
+        if plain(n) not in LOOPS:
+            a, b = (stand(n) if q == "stand" else q for q in ENDS.get(plain(n), ("stand", "stand")))
             js, note = meet(rig, js, keys[a], keys[b], 0.12 if n == "hit" else 0.35)
         full[n], notes[n] = js, note
         g = got[n][3]
         glow[n] = [[round(float(q), 3) for q in r] for r in g] if g is not None else [[round(float(q), 3) for q in got[n][2]["gl"]]] * len(js)
-    return rig, full, notes, {n: MAKE[n](rig) for n in names}, glow
+    return rig, full, notes, {n: build(rig, n) for n in names}, glow
 
 
 # ── замеры D142 п. 14
@@ -563,7 +579,7 @@ def cut_job(job):
 
 
 def check(rig, name, js, note, clip):
-    loop = name in LOOPS
+    loop = plain(name) in LOOPS
     hits = [t for k, t in clip.events.items() if k != LEAD]
     bad = {}
     for k in rig.order:
@@ -597,7 +613,7 @@ def main():
             print(f"DRAGON {n:15s} входы:", ", ".join(f"{a} в {b} {v[0]} на {v[1]} с" for (a, b), v in sorted(got.items(), key=lambda q: -q[1][0])) or "нет", flush=True)
     if path:
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"fps": FPS, "walk": SPEED, "period": PERIOD, "clips": {n: [pack(j) for j in js] for n, js in full.items()}, "glow": glow, "titles": {n: clips[n].title for n in full},
+            json.dump({"fps": FPS, "walk": SPEED, "period": PERIOD, "loops": [n for n in full if plain(n) in LOOPS], "clips": {n: [pack(j) for j in js] for n, js in full.items()}, "glow": glow, "titles": {n: clips[n].title + (" (на крыше)" if n != plain(n) else "") for n in full},
                        "events": {n: clips[n].events for n in full}, "check": rows}, f, ensure_ascii=False)
         print("DRAGON кадры", path, {n: len(js) for n, js in full.items()})
 

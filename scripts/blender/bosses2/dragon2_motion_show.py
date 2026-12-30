@@ -17,6 +17,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dragon2_hold import shares  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 TMP = os.environ.get("BOSS2_TMP", "C:/Users/uzhgb/snatch-it-tools/bosses2")
 NAME, DRAFT = "Boss10Dragon2", os.environ.get("DRAGON_DRAFT")
@@ -88,39 +91,12 @@ class Boss:
         self.pivot, self.held = np.array([self.rig["parts"][n]["pivot"] for n in order]), {}
         for n, o in self.parts.items():
             co = np.array([AX.transposed() @ v.co for v in o.data.vertices])
-            there = np.array(solid[n]["v"])
             idx, w = np.zeros((len(co), 4), int), np.zeros((len(co), 4))
-            far = np.linalg.norm(there[None] - co[:, None], axis=2)  # вершина меша × вершина solid.json
-            for lump in lumps(o.data):  # у соседних кусков вершины бывают в одном месте, а доли разные: сперва ищется кусок целиком
-                ids = min((q for _, q in solid[n]["pieces"]), key=lambda q: float(far[np.ix_(lump, q)].min(1).max()))
-                ids = ids if far[np.ix_(lump, ids)].min(1).max() < 0.01 else range(len(there))
-                for i in lump:
-                    k = min(ids, key=lambda q: far[i, q])
-                    assert far[i, k] < 0.01, (n, i, far[i, k], "solid.json от другой модели: шаг draft")
-                    for q, (b, a) in enumerate(solid[n]["hold"][k]):
-                        idx[i, q], w[i, q] = order.index(b), a
+            for i, row in enumerate(shares(o.data, co, solid[n])):
+                for q, (b, a) in enumerate(row):
+                    idx[i, q], w[i, q] = order.index(b), a
             self.held[n] = co + self.pivot[order.index(n)], idx, w
             o.matrix_world = Matrix.Identity(4)
-
-
-def lumps(me):
-    """Связные куски меша: номера вершин."""
-    up = list(range(len(me.vertices)))
-
-    def top(i):
-        while up[i] != i:
-            up[i] = up[up[i]]
-            i = up[i]
-        return i
-
-    for e in me.edges:
-        up[top(e.vertices[0])] = top(e.vertices[1])
-    out = {}
-    for i in up:
-        out.setdefault(top(i), [])
-    for i in range(len(up)):
-        out[top(i)].append(i)
-    return list(out.values())
 
 
 class Hero:
