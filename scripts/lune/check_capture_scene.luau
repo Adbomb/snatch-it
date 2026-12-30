@@ -1617,6 +1617,39 @@ do
 			("%d px: «1 из N» выше плашек карточки"):format(height)
 		)
 	end
+	-- второй акт всех боссов (D142 п. 17): столбец сбоку — левее морды крупного плана (замер в Studio 2026-12-30, 16:9:
+	-- рамка головы Барахольщика — от 0.33 ширины, глаза боссов 3, 4, 5, 10 — ещё правее), строки друг на друга не заходят
+	local B = TT.BossSide
+	for name, half in { ["имя"] = B.HeaderWide / 2, ["строка под шансом"] = B.X * B.Wide / 2 } do
+		check(
+			B.X - half >= 0.03 and B.X + half <= 0.33,
+			"столбец босса: " .. name .. " не заходит на морду"
+		)
+	end
+	for _, height in { 1080, 673, 540, 390, 375, 320 } do
+		local unit = math.max(TT.MinUnit, height / TT.Design)
+		local shift = math.max(0, math.round(bar + (TT.TopMargin - TT.TopEdge) * unit))
+		check(
+			math.round(B.Kicker * unit) + shift - HH.Kicker * unit / 2 >= bar + 2,
+			("%d px: столбец босса ниже кнопок Roblox"):format(height)
+		)
+	end
+	check(
+		B.Kicker + HH.Kicker / 2 <= B.Header - B.HeaderSize / 2,
+		"столбец босса: «БОСС ЗОНЫ» над именем"
+	)
+	check(
+		B.Header + B.HeaderSize / 2 <= B.OneIn - RR.OneIn / 2 + 2,
+		"столбец босса: имя над «1 из N»"
+	)
+	check(
+		B.OneIn + RR.OneIn / 2 <= B.Income + KK.Income / 2,
+		"столбец босса: «1 из N» над строкой о крыше"
+	)
+	check(
+		B.BannerAt >= TT.Design * 2 / 3,
+		"«ЧТО-ТО ЕЩЁ…» — в нижней трети: падающий босс открыт"
+	)
 end
 
 print(

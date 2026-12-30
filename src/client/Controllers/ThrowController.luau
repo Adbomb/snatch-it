@@ -1154,6 +1154,7 @@ local function restore()
 	soundToken += 1
 	fadeRumble(0.2)
 	D79.BossScene.Clear() -- гроза прочь: свет зоны на место
+	ThrowHud.BossSide(false)
 	D79.clearFight()
 	ThrowHud.FlashTone = nil
 	kickVec, fovPunch = Vector3.zero, 0
@@ -3522,6 +3523,17 @@ function D79.early(): boolean
 	return type(till) == "number" and workspace:GetServerTimeNow() < till
 end
 
+-- Подписи второго акта столбцом сбоку (ThrowHud.BossSide, D142 п. 17): имя, «1 of N», лучи; final — карточка после
+-- поимки, с «→ to the museum roof».
+function D79.bossTitle(final: boolean)
+	local spec = bossSpec(final)
+	spec.name = "" -- имя босса — в заголовке столбца
+	spec.headerSize = UITokens.Throw.BossSide.HeaderSize
+	ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", not final)
+	ThrowHud.Card(spec)
+	ThrowHud.CardDetails(final)
+end
+
 -- Новая сцена босса «Гроза босса» (World/BossScene, D138): модель и руки — отсюда, звук и надписи показа — функциями.
 -- false — сцена выключена или нет модели: идёт прежняя.
 function D79.beginStorm(s: any): boolean
@@ -3582,14 +3594,7 @@ function D79.beginStorm(s: any): boolean
 				fadeRumble(0.3)
 			end
 		end,
-		title = function(final)
-			local spec = bossSpec(final)
-			spec.name = "" -- имя босса — в заголовке столбца
-			spec.headerSize = UITokens.Throw.BossSide.HeaderSize
-			ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", not final)
-			ThrowHud.Card(spec)
-			ThrowHud.CardDetails(final)
-		end,
+		title = D79.bossTitle,
 		clearTitle = function()
 			ThrowHud.Card(nil)
 			ThrowHud.SetReveal(1, "", false)
@@ -3648,6 +3653,7 @@ function beginBoss(s: any)
 	if D79.beginStorm(s) then
 		return
 	end
+	ThrowHud.BossSide(true) -- морда открыта на всех планах (D142 п. 17); на прежнее место — restore()
 	local rest = s.rest
 	-- кадр: низкий ракурс, три четверти спереди; босс — около Share высоты кадра, Ловибум на переднем плане
 	local tanV = math.tan(math.rad(BossAct.Fov) / 2)
@@ -3895,9 +3901,7 @@ function STEPS.Boss(dt: number, s: any)
 				sound("Land")
 				soundLater("StingBoss", SHOW_SOUND.Stagger * 2)
 				fadeRumble(0.3)
-				ThrowHud.SetReveal(ThrowRules.OneIn(ThrowRules.BossChance(result and result.stage)), "", true)
-				ThrowHud.Card(bossSpec(false))
-				ThrowHud.CardDetails(false)
+				D79.bossTitle(false)
 			end
 			if t < tm.fight then -- рёв: руки вверх, голова назад, пасть открыта
 				local k = smooth((t - tm.land) / 0.35)
@@ -4081,8 +4085,7 @@ function STEPS.Boss(dt: number, s: any)
 			s.final = true
 			s.finalAt = t
 			ThrowHud.Caught(false)
-			ThrowHud.Card(bossSpec(true))
-			ThrowHud.CardDetails(true)
+			D79.bossTitle(true)
 			if not D79.Cues.Holding() then -- джингл босса звучит один, музыка лобби — после него (D80)
 				MusicController.Play("Lobby", GameConfig.Sounds.MusicFade.Back)
 			end

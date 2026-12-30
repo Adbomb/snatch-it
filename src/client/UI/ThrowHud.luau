@@ -493,6 +493,7 @@ function ThrowHud.Init(parent: Instance)
 	card =
 		new("Frame", { Name = "Card", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, gui)
 	header = text(card, "Header", H.Size)
+	local headerFit = new("UITextSizeConstraint", {}) -- сбоку: длинное имя (русское) мельче, а не под мордой
 	kicker = text(card, "Kicker", H.Kicker)
 	headerPill = makePill(card, H.PillText)
 	local pillList
@@ -552,6 +553,10 @@ function ThrowHud.Init(parent: Instance)
 		income.AutomaticSize = Enum.AutomaticSize.XY
 		income.Size = UDim2.new()
 		income.TextWrapped = side
+		header.TextScaled = side
+		header.AutomaticSize = if side then Enum.AutomaticSize.None else Enum.AutomaticSize.XY
+		header.Size = UDim2.new()
+		headerFit.Parent = if side then header else nil
 		coin.Size = UDim2.fromOffset(px(K.Coin), px(K.Coin))
 		coin.Position = UDim2.new(0, -px(4), 0.5, 0)
 		badgeCorner.CornerRadius = UDim.new(1, 0)
@@ -564,6 +569,8 @@ function ThrowHud.Init(parent: Instance)
 		if side then
 			local B = T.BossSide
 			header.Position = UDim2.new(B.X, 0, 0, fromTop(B.Header))
+			header.Size = UDim2.new(B.HeaderWide, 0, 0, px(B.HeaderSize * 1.25)) -- одна строка
+			headerFit.MaxTextSize = px(B.HeaderSize)
 			kicker.Position = UDim2.new(B.X, 0, 0, fromTop(B.Kicker))
 			-- длинная строка («Sold for … — a stronger boss is on your roof») переносится: сбоку она ушла бы за край
 			income.AnchorPoint = Vector2.new(0.5, 0)
@@ -1084,7 +1091,7 @@ function ThrowHud.Banner(on: boolean, colors: Tone?, look: any?)
 end
 
 -- Подписи босса (имя, «ZONE BOSS», «1 из N», «→ на крышу») столбцом сбоку, надпись перед ним — мельче, в нижней трети
--- (D138); false — на прежних местах.
+-- (D138, с D142 п. 17 — второй акт всех боссов); false — на прежних местах.
 function ThrowHud.BossSide(on: boolean)
 	if side ~= on then
 		side = on
