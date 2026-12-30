@@ -668,7 +668,7 @@ if process.args[1] then
 	-- все строки таблицы шансов, какие бывают на телефоне: просмотр меряет настоящим шрифтом, не касаются ли столбцы
 	local O = S.Odds
 	local body = build(PHONE, 1, view()).window.BodySize
-	local nameW, columns = StoreOddsPage.Columns(body.X - O.Pad - S.List.Right)
+	local nameW, columns = StoreOddsPage.Columns(StoreOddsPage.TableWidth(body.X))
 	local rows, seen = {}, {}
 	local function row(cells: { string })
 		local key = table.concat(cells, "|")
@@ -736,6 +736,20 @@ if process.args[1] then
 			shots = shots,
 			odds = { rows = rows, widths = widths, text = math.ceil(O.Small * S.FontLine) / S.FontLine, stroke = 1.25 },
 		})
+	)
+end
+
+-- таблица шансов на телефоне: самое длинное имя (мерка Roblox) помещается целиком, столбцы — ровно вся таблица
+do
+	local O = S.Odds
+	local total = O.Name
+	for _, width in O.Columns do
+		total += width
+	end
+	check(O.Name > O.Longest, "шансы: имя помещается в столбец")
+	check(
+		total == StoreOddsPage.TableWidth(build(PHONE, 1, view()).window.BodySize.X),
+		"шансы: столбцы — вся таблица"
 	)
 end
 

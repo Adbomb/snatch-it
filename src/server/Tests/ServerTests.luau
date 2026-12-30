@@ -28,6 +28,7 @@ local Boss1DogRig = require(ReplicatedStorage.Shared.Config.Boss1DogRig)
 local Boss1Dog2Rig = require(ReplicatedStorage.Shared.Config.Boss1Dog2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
+local Boss3RatKing2Rig = require(ReplicatedStorage.Shared.Config.Boss3RatKing2Rig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
 local Boss5Yeti2Rig = require(ReplicatedStorage.Shared.Config.Boss5Yeti2Rig)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -4801,7 +4802,7 @@ local function fightTo(fight: any, timeout: number): boolean
 end
 
 test(
-	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Сфинкса и Йети — загружены настоящие меши (импорт FBX)",
+	"Модели: у всех частей пса и Барахольщика — и прежних, и новых (D142), у новых Крысиного короля, Сфинкса и Йети — загружены настоящие меши (импорт FBX)",
 	function()
 		for id, rig in
 			{
@@ -4809,6 +4810,7 @@ test(
 				[101] = Boss1Dog2Rig,
 				[2] = Boss2TraderRig,
 				[102] = Boss2Brute2Rig,
+				[103] = Boss3RatKing2Rig,
 				[104] = Boss4Sphinx2Rig,
 				[105] = Boss5Yeti2Rig,
 			} :: { [number]: any }
@@ -9931,8 +9933,9 @@ local function newBossOnRoof(A: any, zone: number, name: string)
 				"сустав " .. own .. ": запрет качания не тот"
 			)
 			check(
-				joint:GetAttribute("Gesture") == (rig.Gesture and rig.Gesture[own]),
-				"сустав " .. own .. ": доля жеста показа не та"
+				joint:GetAttribute("Show") == (if rig.Show then rig.Show[own] else nil)
+					and joint:GetAttribute("Nod") == (if rig.Nod then rig.Nod[own] else nil),
+				"сустав " .. own .. ": поза показа поимки не та"
 			)
 			if rig.Breath and rig.Breath.Part == own then
 				local mouth = part:FindFirstChild("Breath")
@@ -9953,7 +9956,7 @@ local function newBossOnRoof(A: any, zone: number, name: string)
 		local size = (rig.Room.Max - rig.Room.Min) * k
 		local crown = rig.Crown * k
 		check(
-			math.abs(crown - B.Height) < 0.05
+			math.abs(math.max(crown, (rig.Top or 0) * k) - B.Height) < 0.05 -- Top — посох короля: и он не выше предела
 				or math.abs(size.X - B.MaxWidth) < 0.05
 				or math.abs(size.Z - B.MaxDepth) < 0.05,
 			("макушка %.1f, а место ещё есть"):format(crown)
@@ -9987,6 +9990,13 @@ test(
 	"D142 п. 15: новый Барахольщик на крыше — своя модель, рост по макушке, подошвы на плите; просыпается сам, гроза пса его не трогает; в показе поимки веки и рюкзак не качаются",
 	function(A)
 		newBossOnRoof(A, 2, "Барахольщик")
+	end
+)
+
+test(
+	"D142 п. 18: новый Крысиный король на крыше — своя модель, рост по короне, верх посоха не выше предела, подошвы на плите; просыпается сам, гроза пса его не трогает; в показе поимки рука с посохом, веки и плащ не качаются",
+	function(A)
+		newBossOnRoof(A, 3, "Крысиный король")
 	end
 )
 
@@ -11650,8 +11660,9 @@ test(
 				local source = BossService.Preview(zone)
 				if source then
 					local _, full = source:GetBoundingBox()
-					local all, crown = BossService.RigOf(zone).Room, BossService.RigOf(zone).Crown
-					local height = full.Y * RoofBossRules.Fit(full, all and all.Max - all.Min, crown)
+					local rig = BossService.RigOf(zone)
+					local all = rig.Room
+					local height = full.Y * RoofBossRules.Fit(full, all and all.Max - all.Min, rig.Crown, rig.Top)
 					check(
 						height >= TALL.Legendary + 0.5,
 						("босс биома %d на крыше %.1f — ниже %.1f"):format(

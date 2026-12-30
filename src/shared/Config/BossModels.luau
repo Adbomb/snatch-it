@@ -322,6 +322,47 @@ local SPHINX2_MESHES: { [string]: number } = {
 	WingTipR = 73432854462640,
 }
 
+-- Новый Крысиный король (D142 п. 18): MeshId 36 частей из Boss3RatKing2.fbx (загружен 2026-12-30, модель 82600136694211;
+-- assets/models/Boss3RatKing2_meshids.json; карты — assets/textures/art/Boss3RatKing2_maps.json).
+local RATKING2_MESHES: { [string]: number } = {
+	ArmLowerL = 124838102808794,
+	ArmLowerR = 109731324526073,
+	ArmUpperL = 89178489731389,
+	ArmUpperR = 117989923728985,
+	Brows = 84473757421098,
+	Cape = 75588126088744,
+	Cape2 = 91422916872622,
+	CapeL = 73422357787028,
+	CapeR = 96937491444525,
+	Chain = 136633823028275,
+	EarL = 137394352402389,
+	EarR = 75409958442579,
+	Eyelids = 111133354781138,
+	FingersL = 82909906834058,
+	FootL = 139595235748679,
+	FootR = 131553449693798,
+	HandL = 129193788686589,
+	HandR = 117832880378012,
+	Head = 108417407166736,
+	Jaw = 103130983090821,
+	LegLowerL = 76144729048569,
+	LegLowerR = 123321772621284,
+	LegUpperL = 82180566335392,
+	LegUpperR = 135214275126539,
+	Neck = 134780193540604,
+	Nose = 77336859665013,
+	PadL = 96295712082480,
+	PadR = 126590432280627,
+	Pelvis = 71171817953553,
+	Scepter = 70384728996881,
+	Skirt = 113432170252427,
+	Tail1 = 92104971648364,
+	Tail2 = 85100461378236,
+	Tail3 = 113701599558376,
+	Tassels = 139328271699701,
+	Torso = 110318987199466,
+}
+
 local function ids(list: { [string]: number }): { [string]: string }
 	local out = {}
 	for part, id in list do
@@ -489,6 +530,33 @@ return table.freeze({
 			},
 		},
 		meshes = ids(BRUTE2_MESHES),
+		turn = 180,
+	} :: BossModel,
+	[103] = {
+		name = "King Squeak",
+		maps = {
+			Head = {
+				color = "rbxassetid://76975571128422",
+				normal = "rbxassetid://88759462178996",
+				glow = "rbxassetid://73815041888168",
+			},
+			Body = {
+				color = "rbxassetid://109415954624653",
+				normal = "rbxassetid://125714236126614",
+				glow = "rbxassetid://97326961437929",
+			},
+			Cloth = {
+				color = "rbxassetid://125047527145169",
+				normal = "rbxassetid://0",
+				glow = "rbxassetid://127481606940287",
+			},
+			Limbs = {
+				color = "rbxassetid://85503193505046",
+				normal = "rbxassetid://81832054142107",
+				glow = "rbxassetid://77233438265785",
+			},
+		},
+		meshes = ids(RATKING2_MESHES),
 		turn = 180,
 	} :: BossModel,
 	[104] = {

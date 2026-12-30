@@ -1,9 +1,9 @@
 """Движения Крысиного короля (босс 3, D142 п. 14): надменный король — тело ходит важно и медленно, нос, усы, уши и кончик хвоста — быстро.
 
 Клипы: сон, пробуждение, стойка, шаг, укус в броске (bite), удар посохом о землю (swipe), получил удар, победа, поражение, рык, засыпание и
-четыре дела в стойке: принюхался, поправил корону, стукнул посохом, отбросил плащ и огляделся свысока. Смысл ударов и время касания — как у
+четыре дела в стойке: принюхался, поправил корону, стукнул посохом (на крыше — ниже), отбросил плащ и огляделся свысока. Смысл ударов и время касания — как у
 прежнего короля: bite — выпад «чавк», swipe — скипетром по земле, касание через 0,2 с после AttackAt, между выпадами 1,4 с (Config/Battle,
-Shared/BossAnim). Стык клипов — по общим позам: стойка — первый кадр её цикла, сон — первый кадр сна. В игру пока ничего не пишет (этап 4).
+Shared/BossAnim). Стык клипов — по общим позам: стойка — первый кадр её цикла, сон — первый кадр сна. В игру — ratking_game.py.
 Запуск: python scripts/bosses2/ratking_moves.py [--show кадры.json] [клип…] — считает клипы, печатает замеры D142 п. 14.
 Зависит от: ratking_body.py, ratking_clip.py, beast.py и fist_rig.py (только чтение).
 """
@@ -13,6 +13,7 @@ import math
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import numpy as np
 
@@ -58,8 +59,9 @@ def lean(*rows):
     return lambda t: (smile(t, [(a, v[0]) for a, v in rows]), smile(t, [(a, v[1]) for a, v in rows]), 0)
 
 
-def carry(c, a, b, p, q, tilt, lift=0.8):
-    """Посох весь клип держится низом: до a секунд стоит в p, к b перенесён по воздуху в q (точки листа)."""
+def carry(c, a, b, p, q, tilt, lift=0.25):
+    """Посох весь клип держится низом: до a секунд стоит в p, к b перенесён над самой землёй в q (точки листа): верх не выше, чем в стойке, —
+    на крыше музея посох ровно под пределом роста (решение владельца 2026-12-30, D142 п. 18)."""
     p, q = c.rig.at(p), c.rig.at(q)
 
     def spot(t):
@@ -436,17 +438,22 @@ def crown(rig):
     return breath(alive(c.blink(0.9, 2.45)), 3.8, 0.6)
 
 
-def tap(rig):
-    """Стукнул посохом о землю: приподнял, ударил, кисти подскочили; грозно уставился, пригнув голову."""
+def tap(rig, roof=False):
+    """Стукнул посохом о землю: приподнял, ударил, кисти подскочили; грозно уставился, пригнув голову.
+    На крыше (roof) — посох поднят ниже и отклонён наружу: верх не выше, чем в стойке (решение владельца 2026-12-30, D142 п. 18)."""
     S = rig.pose(**STAND)
-    c = Clip(rig, "idle_tap", "Стукнул посохом о землю", 3.2, S)
+    c = Clip(rig, "roof_tap" if roof else "idle_tap", "Стукнул посохом о землю" + " на крыше" * roof, 3.2, S)
     c.key(0.62, rig.pose(**of(STAND, torso=(-6, -4, 4), move=(-2, 6, 4), pel=(4, 0, -2), head=(-8, -2, -12), sh=(0.05, 0.3), brow=4, lid=0.85, aR=((-246, 1462, 690), OR, (-3, 2, 0)))))
     c.key(0.78, rig.pose(**of(STAND, torso=(-8, -5, 4), move=(-4, 8, 2), pel=(5, 0, -2), head=(-9, -2, -12), sh=(0.05, 0.35), brow=5, aR=((-247, 1464, 678), OR, (-4, 2, 0)))))
     c.key(0.94, rig.pose(**of(STAND, torso=(13, 4, 8), move=(6, -8, 34), pel=(-8, 0, -4), head=(-4, 0, -14), brow=9, jaw=6, ears=(14, 0))), wave=0.4)
     c.key(1.12, rig.pose(**of(STAND, torso=(16, 4, 8), move=(6, -10, 40), pel=(-8, 0, -4), neck=(2, 0, 0), head=(-6, 0, -16), brow=10, jaw=3, ears=(10, 2))))
     c.key(1.95, rig.pose(**of(STAND, torso=(13, 2, 2), move=(2, -12, 34), pel=(-6, 0, -2), neck=(2, 0, 0), head=(-4, 0, 8), brow=10, jaw=5, ears=(6, 4))))
     c.key(2.45, rig.pose(**of(STAND, torso=(-1, 0, 6), move=(4, 0, 10), head=(-8, 0, -8), brow=3)))
-    c.plant(-1, 0.2, CANE, (0, 0, 0), 0.1, 0.3).plant(0.93, 99, CANE, lean((0.93, (0, 0)), (1.2, (5, -2)), (1.95, (5, -1)), (2.7, (0, 0))), 0.1)
+    if roof:
+        up, foot = (lambda t: 0.5 * smooth((t - 0.2) / 0.5) * (1 - smooth((t - 0.8) / 0.13) ** 1.5)), rig.at(CANE)
+        c.canes.append((-1, 1e6, 0.1, 0.1, lambda t: foot + (0, up(t), 0), lean((0.1, (0, 0)), (0.72, (7, -13)), (0.8, (7, -13)), (0.94, (0, 0)), (1.2, (5, -2)), (1.95, (5, -1)), (2.7, (0, 0)))))
+    else:
+        c.plant(-1, 0.2, CANE, (0, 0, 0), 0.1, 0.3).plant(0.93, 99, CANE, lean((0.93, (0, 0)), (1.2, (5, -2)), (1.95, (5, -1)), (2.7, (0, 0))), 0.1)
     c.hit(0.94, 0.2, 2.2)
     sniff(sniff(flick(flick(c, "L", 0.97, 34), "R", 1.0, 30), 1.35, 1.8, 0.9), 2.55, 2.9, 0.7)
     return breath(alive(whip(c, 0.98, 30).blink(0.97, 2.3)), 3.2, 0.6)
@@ -470,7 +477,7 @@ def toss(rig):
 
 
 MAKE = {"sleep_idle": asleep, "wake": wake, "combat_idle": idle, "walk": walk, "bite": bite, "slam": slam, "hit": hurt, "victory": victory, "defeat": defeat, "roar": roar, "fall_asleep": doze,
-        "idle_sniff": smell, "idle_crown": crown, "idle_tap": tap, "idle_cape": toss}
+        "idle_sniff": smell, "idle_crown": crown, "idle_tap": tap, "idle_cape": toss, "roof_tap": partial(tap, roof=True)}
 ENDS = {"wake": ("sleep", "stand"), "fall_asleep": ("stand", "sleep")}
 LOOPS = {"combat_idle": 6.4, "sleep_idle": 7.2, "walk": PERIOD}
 FEET_CH = {k + t for k in ("ft", "fr", "kn") for t in SIDES}

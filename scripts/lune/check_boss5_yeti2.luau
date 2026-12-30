@@ -254,7 +254,7 @@ do
 	end
 	real(rig.Still, "Still")
 	real(rig.HeadParts, "HeadParts")
-	real(keys(rig.Gesture), "Gesture")
+	real(keys(rig.Nod), "Nod")
 	for _, group in rig.Glow do
 		check(
 			groups[group] == true and GLOW[group] == true,
@@ -262,7 +262,7 @@ do
 		)
 	end
 	check(next(rig.DoubleSided) == nil, "изнанки у модели не видно, а DoubleSided не пуст")
-	for name, share in rig.Gesture do
+	for name, share in rig.Nod do
 		check(finite(share) and share >= 0 and share <= 1, "доля жеста показа: " .. name)
 	end
 	for _, name in { "LidL", "LidR", "BrowL", "BrowR", "SkirtF", "TailA", "TailB" } do
@@ -279,9 +279,8 @@ do
 		"точка пара — не у челюсти"
 	)
 	check(
-		string.find(fs.readFile("src/server/Services/BossService.luau"), 'SetAttribute("Gesture"', 1, true) ~= nil
-			and string.find(fs.readFile("src/client/World/CaptureFx.luau"), 'GetAttribute("Gesture")', 1, true)
-				~= nil,
+		string.find(fs.readFile("src/server/Services/BossService.luau"), 'SetAttribute("Nod"', 1, true) ~= nil
+			and string.find(fs.readFile("src/client/World/CaptureFx.luau"), 'GetAttribute("Nod")', 1, true) ~= nil,
 		"доля жеста не доходит до показа"
 	)
 	-- контур тела сверху — выпуклый, вокруг корня, без рук: от него меряется дальность удара (Battle.Bosses[5].BodyRange)

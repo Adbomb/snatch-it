@@ -42,6 +42,7 @@ local BOSSES = {
 	{ 10, "Boss10DragonRig" },
 	{ 101, "Boss1Dog2Rig" }, -- новые модели D142: на крыше им нужно место на все позы (Room)
 	{ 102, "Boss2Brute2Rig" }, -- и рост — по макушке (Crown)
+	{ 103, "Boss3RatKing2Rig" }, -- а посох — не выше предела (Top)
 	{ 104, "Boss4Sphinx2Rig" },
 	{ 105, "Boss5Yeti2Rig" }, -- Crown — рога в самом высоком движении
 }
@@ -183,7 +184,7 @@ local function boss(zone: number, name: string, moment: number)
 		grow(rig.MembraneMesh.center, rig.MembraneMesh.size)
 	end
 	local room = rig.Room
-	local k = RoofBossRules.Fit(hi - lo, room and room.Max - room.Min, rig.Crown)
+	local k = RoofBossRules.Fit(hi - lo, room and room.Max - room.Min, rig.Crown, rig.Top)
 	local size = (hi - lo) * k
 	-- у кого есть место на все позы, тот и стоит серединой этого места, а не габарита в покое
 	local from, to = if room then room.Min else lo, if room then room.Max else hi

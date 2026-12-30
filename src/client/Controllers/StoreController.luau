@@ -584,13 +584,15 @@ local function onBought(payload: any)
 end
 
 -- Только Studio, проверки без мыши: атрибут игрока DevStoreUi = «open coins», «odds», «back», «buy Omega», «coins Mega»,
--- «scroll 300», «close».
+-- «scroll 300», «close», «tile» — нажать плитку справа.
 local function devCommand(text: string)
 	local words = text:split(" ")
 	if words[1] == "open" then
 		StoreController.Open(words[2])
 	elseif words[1] == "close" then
 		StoreController.Close()
+	elseif words[1] == "tile" then
+		StoreTile.Press()
 	elseif isOpen() then
 		if words[1] == "odds" then
 			openOdds()

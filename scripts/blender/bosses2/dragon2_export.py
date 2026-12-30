@@ -432,7 +432,7 @@ def look(kind):
 
 def slack(boss):
     """Где кожа в движении открывается, 0…1 на грань, по самой открытой вершине: держится за чужую часть (у рук и ног — за любую, у туловища и таза — только за руку или
-    ногу) либо это бок и таз, которые в покое закрывает рука или нога (ближе 1,2 стада)."""
+    ногу) либо это бок и таз, которые в покое закрывает рука или нога (ближе 1,2 стада); ещё низ челюсти и плиты таза."""
     from mathutils.bvhtree import BVHTree
 
     limb, of, me = ("Arm", "Hand", "Leg", "Foot", "Pad"), {}, boss.obj.data
@@ -443,8 +443,9 @@ def slack(boss):
     for i, row in enumerate(boss.skin()):
         far = 9.0 if of[i].startswith(limb) else cover.find_nearest(boss.rest[i])[3] * 4  # стады
         share = sum(a for b, a in row if b != of[i] and (of[i].startswith(limb) or b.startswith(limb)))
-        out.append(min(max((share - 0.03) / 0.1, (2.4 - far) / 1.2, 0), 1))
-    return [max(out[i] for i in f.vertices) for f in me.polygons]
+        out.append(min(max((share - 0.03) / 0.1, (2.4 - far) / 1.2, 1.0 * (of[i] == "Pelvis"), 0), 1))
+    low = [g == "Jaw" and f.normal.z < -0.3 for f, g in zip(me.polygons, boss.art.face_groups)]  # низ челюсти в покое закрывает шея
+    return [max(1.0 * k, *(out[i] for i in f.vertices)) for f, k in zip(me.polygons, low)]
 
 
 def bake(out, kind, ss):

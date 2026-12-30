@@ -59,10 +59,10 @@ function RoofBossService.Copy(plot: PlotService.Plot, zone: number, source: Mode
 	-- засыпание): в покое новый пёс (D142) уже, чем во сне, и лапы свисали бы с крыши
 	local box, size = boss:GetBoundingBox()
 	local offset = boss:GetPivot():ToObjectSpace(box)
-	-- rig.Crown — рост по макушке: рюкзак Барахольщика выше головы в счёт роста не идёт
+	-- rig.Crown — рост по макушке: рюкзак Барахольщика выше головы в счёт роста не идёт; rig.Top — а посох короля не выше предела
 	local rig = BossService.RigOf(zone)
 	local room = rig.Room
-	local scale = RoofBossRules.Fit(size, room and room.Max - room.Min, rig.Crown)
+	local scale = RoofBossRules.Fit(size, room and room.Max - room.Min, rig.Crown, rig.Top)
 	if room then
 		offset, size = CFrame.new((room.Min + room.Max) / 2), room.Max - room.Min
 	end

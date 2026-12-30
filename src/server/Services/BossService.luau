@@ -16,7 +16,7 @@
 -- Босс 5 «Йети-коллекционер» (D64): скелет и клипы Config/Boss5YetiRig, закрыт до выпуска (D64 п. 7); глыба — его
 -- части (во сне стоит рядом, при пробуждении — на спине: это клипы); лёд глыбы прозрачный (rig.Transparent), линза
 -- монокля (rig.Eyes, часть Lens) — Neon, гаснет во сне по каналу клипа (клиент). Дальность удара — до контура тела. Новый
--- Йети (D142 п. 18): rig.Breath — точка пара на голове, rig.Gesture — доля жеста показа у сустава.
+-- Йети (D142 п. 18): rig.Breath — точка пара на голове.
 -- Этап C: настоящие меши и карты дракона (6 групп). Добавочные меши rig.Extras (Body_2 — правая половина корпуса,
 -- EyeL/R — глаза, цвет глаз меняет клиент по каналу клипа) приварены к своему суставу. Перепонки rig.MembraneMesh —
 -- skinned MeshPart на сварке к корпусу; их кости (Bone с именами суставов, покой — из импорта) сидят на частях своих
@@ -43,6 +43,7 @@ local Boss2Brute2Rig = require(ReplicatedStorage.Shared.Config.Boss2Brute2Rig)
 local Boss2TraderRig = require(ReplicatedStorage.Shared.Config.Boss2TraderRig)
 local Boss3RatKingParts = require(ReplicatedStorage.Shared.Config.Boss3RatKingParts)
 local Boss3RatKingRig = require(ReplicatedStorage.Shared.Config.Boss3RatKingRig)
+local Boss3RatKing2Rig = require(ReplicatedStorage.Shared.Config.Boss3RatKing2Rig)
 local Boss4SphinxRig = require(ReplicatedStorage.Shared.Config.Boss4SphinxRig)
 local Boss4Sphinx2Rig = require(ReplicatedStorage.Shared.Config.Boss4Sphinx2Rig)
 local Boss5YetiRig = require(ReplicatedStorage.Shared.Config.Boss5YetiRig)
@@ -83,6 +84,9 @@ if BossLooks.IsNew(1) then
 end
 if BossLooks.IsNew(2) then
 	RIGS[2] = Boss2Brute2Rig :: any
+end
+if BossLooks.IsNew(3) then
+	RIGS[3] = Boss3RatKing2Rig :: any
 end
 if BossLooks.IsNew(4) then
 	RIGS[4] = Boss4Sphinx2Rig :: any
@@ -305,11 +309,10 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 		end
 		joint.Part1 = part
 		if rig.Still and table.find(rig.Still, name) then
-			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины, крылья
+			joint:SetAttribute("Show", rig.Show and rig.Show[name]) -- и своя поза там же: рука короля отводит посох от морды
+			joint:SetAttribute("Still", true) -- в показе поимки не качается (World/CaptureFx): веки, рюкзак, пластины, крылья, посох
 		end
-		if rig.Gesture and rig.Gesture[name] then
-			joint:SetAttribute("Gesture", rig.Gesture[name]) -- жест показа — только на эту долю (World/CaptureFx): голова Йети
-		end
+		joint:SetAttribute("Nod", rig.Nod and rig.Nod[name]) -- доля жеста в показе: Король и Йети не закидывают голову, глаза видны
 		joint.Parent = part
 		if rig.Breath and rig.Breath.Part == name then
 			-- точка пара из пасти: место и направление (сами частицы — у клиента, World/BossBreath)
@@ -388,7 +391,7 @@ local function build(zone: number, home: CFrame, parent: Instance): Boss
 	model:SetAttribute("Zone", zone)
 	model:SetAttribute("BossName", cfg.name)
 	if rig.Crown then
-		model:SetAttribute("Crown", rig.Crown) -- рост по макушке, если выше головы ещё рюкзак или крылья: показ поимки мерит по нему
+		model:SetAttribute("Crown", rig.Crown) -- рост по макушке, если выше головы ещё рюкзак, крылья или посох: показ поимки мерит по нему
 	end
 	model:SetAttribute("State", "Sleep")
 	model:SetAttribute("StateAt", now())

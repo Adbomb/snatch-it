@@ -35,7 +35,7 @@ HEAD = ("Neck", "Head", "Jaw", "Beard", "BrowL", "BrowR", "LidL", "LidR", "EarL"
 # в показе поимки суставы босса качаются на 5–19° вокруг своих осей (CaptureFx.Joints) — этим нельзя: веки лягут на щёки, хвост и таз
 # войдут в спину и бёдра, когти — в голени (проверено на модели, вход части в часть)
 STILL = ("BrowL", "BrowR", "LidL", "LidR", "Neck", "Pelvis", "SkirtF", "TailA", "TailB", "LegUpperL", "LegUpperR", "FingersL", "FingersR", "ThumbL", "ThumbR")
-GESTURE = {"Head": 0.3}  # рёв показа откидывает голову на 35°: у сгорбленного глаза уходят за нос, рога — в спину; ему — треть
+NOD = {"Head": 0.3}  # рёв показа откидывает голову на 35°: у сгорбленного глаза уходят за нос, рога — в спину; ему — треть
 BODY = ("Torso", "Pelvis", "Neck", "Head", "LegUpperL", "LegUpperR", "LegLowerL", "LegLowerR", "FootL", "FootR")  # контур тела для дальности удара: без рук
 GLOW = ("Torso", "Head", "Arms")  # группы карт в порядке чисел glow: трещины груди, глаза и пасть, трещины рук
 MOUTH = ((0.0, -2.9, 4.6), (0.0, -0.42, 1.0))  # откуда и куда пар, от точки вращения головы, стады
@@ -100,8 +100,8 @@ def rig_text(rig, full, long):
         f"-- Скелет {TITLE} для Motor6D: части, точки вращения, габариты, позы и клипы.",
         f"-- Сгенерировано {HERE} — руками не править. Оси Roblox, стады; лицо смотрит в +Z модели. pivot — точка",
         "-- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип;",
-        "-- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются, Gesture — какая доля жеста показа",
-        "-- достаётся суставу (World/CaptureFx); DoubleSided — части, у которых видна изнанка: таких нет; Body — контур тела сверху (X, Z)",
+        "-- HeadParts — вздрагивают при ударе поверх выпада; Still — в показе поимки не качаются, Nod — какую долю жеста головы вверх берёт",
+        "-- сустав (World/CaptureFx); DoubleSided — части, у которых видна изнанка: таких нет; Body — контур тела сверху (X, Z)",
         "-- для дальности ближнего боя (Battle.Bosses[5].BodyRange); Room — сколько места нужно на крыше музея на все его дела там;",
         "-- Crown — рога в самом высоком из них, «морозный пар» (Shared/RoofBossRules): выше предела крыши он не поднимается, в стойке",
         f"-- рога на {num(stand, 2)}; Breath — откуда и куда идёт пар, от точки вращения части (World/BossBreath); Glow — группы карт, свет которых",
@@ -129,7 +129,7 @@ def rig_text(rig, full, long):
         f"\tAttackDefault = {lua_str(ATTACK['bite'])},",
         "\tHeadParts = { " + ", ".join(lua_str(n) for n in HEAD) + " },",
         "\tStill = { " + ", ".join(lua_str(n) for n in STILL) + " },",
-        "\tGesture = { " + ", ".join(f"{n} = {num(v, 2)}" for n, v in GESTURE.items()) + " },",
+        "\tNod = { " + ", ".join(f"{n} = {num(v, 2)}" for n, v in NOD.items()) + " },",
         "\tDoubleSided = {},",
         "\tBody = { " + ", ".join(f"Vector2.new({num(x, 2)}, {num(z, 2)})" for x, z in body) + " },",
         f"\tRoom = {{ Min = {vec(lo)}, Max = {vec(hi)} }},",
