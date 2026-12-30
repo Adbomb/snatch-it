@@ -204,6 +204,23 @@ local function play(rig: any, name: string, t: number): Pose
 	return BossClips.At(rig, BossClips.Get(rig, name), t)
 end
 
+-- Часть part между a и b. Шестерня (rig.Teeth — градусов между зубьями) за дело делает несколько оборотов: коротким
+-- путём она на половине круга перескочила бы в другую сторону, поэтому идёт к ближайшему зубу — круг через зуб тот же.
+local function mix(rig: any, part: string, a: CFrame, b: CFrame, alpha: number): CFrame
+	local tooth = rig.Teeth and rig.Teeth[part]
+	if not tooth then
+		return a:Lerp(b, alpha)
+	end
+	local way = a:Inverse() * b
+	local axis, turn = way:ToAxisAngle()
+	local step = math.rad(tooth)
+	turn -= step * math.round(turn / step)
+	if math.abs(turn) < 1e-4 then
+		return a + (b.Position - a.Position) * alpha
+	end
+	return a * (CFrame.fromAxisAngle(axis, turn * alpha) + way.Position * alpha)
+end
+
 local function blend(rig: any, a: Pose, b: Pose, alpha: number): Pose
 	if alpha <= 0 then
 		return a
@@ -212,7 +229,7 @@ local function blend(rig: any, a: Pose, b: Pose, alpha: number): Pose
 	end
 	local out = {}
 	for _, part in rig.Order do
-		out[part] = a[part]:Lerp(b[part], alpha)
+		out[part] = mix(rig, part, a[part], b[part], alpha)
 	end
 	return out
 end
@@ -301,19 +318,20 @@ end
 -- выпадов начинаются и кончаются позой combat — между ними стойка не раскачивается, хвост и голова не дёргаются.
 function BossClips.Calm(rig: any, input: any): number
 	local near = 0
-	local clip, tau = lastAttack(rig, input)
+	local clip, tau, weight = lastAttack(rig, input)
 	if clip then
-		near = if tau < clip.duration then 1 else 1 - smooth((tau - clip.duration) / IDLE_FADE)
+		-- выпад без плана входит в силу не сразу: стойка и начатое дело гаснут вместе с ним, а не за кадр
+		near = if tau < clip.duration then weight else 1 - smooth((tau - clip.duration) / IDLE_FADE)
 	end
 	local _, _, _, soon = nextAttack(rig, input)
 	return 1 - math.max(near, soon)
 end
 
 -- Поверх позы base — отклонение layer от ref у частей parts с силой w.
-local function additive(base: Pose, ref: Pose, layer: Pose, w: number, parts: { string }): Pose
+local function additive(rig: any, base: Pose, ref: Pose, layer: Pose, w: number, parts: { string }): Pose
 	local out = table.clone(base)
 	for _, part in parts do
-		out[part] = base[part] * IDENTITY:Lerp(ref[part]:Inverse() * layer[part], w)
+		out[part] = base[part] * mix(rig, part, IDENTITY, ref[part]:Inverse() * layer[part], w)
 	end
 	return out
 end
@@ -395,7 +413,7 @@ local function fighting(rig: any, input: any): Pose
 		elseif calm >= 1 then
 			pose = standing(rig, input)
 		else
-			pose = additive(combat, combat, standing(rig, input), calm, rig.Order)
+			pose = additive(rig, combat, combat, standing(rig, input), calm, rig.Order)
 		end
 		if w > 0 then
 			pose = blend(rig, pose, play(rig, "walk", input.clock), w)
@@ -418,11 +436,11 @@ local function fighting(rig: any, input: any): Pose
 		local k = math.max(weight, w) -- сила выпада или шага: 0 — стойка, 1 — в полную силу
 		if rig.Fade and k > 0 and k < 1 then
 			-- дракон (этап C.2): выпад начался посреди реакции — тело выходит из неё по силе выпада, а не за кадр
-			local headOnly = additive(pose, hit.frames[1], reaction, hw * HIT_ON_TOP, rig.HeadParts or HEAD_PARTS)
+			local headOnly = additive(rig, pose, hit.frames[1], reaction, hw * HIT_ON_TOP, rig.HeadParts or HEAD_PARTS)
 			pose = blend(rig, blend(rig, pose, reaction, hw), headOnly, k)
 		elseif k > 0 then
 			-- выпад или шаг не ломаются: вздрагивают только голова, морда, уши и платок
-			pose = additive(pose, hit.frames[1], reaction, hw * HIT_ON_TOP, rig.HeadParts or HEAD_PARTS)
+			pose = additive(rig, pose, hit.frames[1], reaction, hw * HIT_ON_TOP, rig.HeadParts or HEAD_PARTS)
 		else
 			pose = blend(rig, pose, reaction, hw)
 		end

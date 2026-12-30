@@ -1,8 +1,8 @@
 -- Скелет босса 2 «Барахольщик» (новая модель, D142 п. 15) для Motor6D: части, точки вращения, габариты, позы и клипы.
 -- Сгенерировано scripts/bosses2/brute_game.py — руками не править. Оси Roblox, стады; лицо смотрит в +Z модели. pivot — точка
 -- вращения в покое (подошвы на y = 0), center и size — габарит меша от неё. AttackClips — вид выпада → клип;
--- HeadParts — вздрагивают при ударе поверх выпада; Spin — крутится само: ось, градусов в секунду; Still — в показе поимки не качаются (World/CaptureFx); DoubleSided —
--- части, у которых видна изнанка (Services/BossService); Room — сколько места занимает на крыше музея, Crown — рост
+-- HeadParts — вздрагивают при ударе поверх выпада; Spin — крутится само: ось, градусов в секунду; Still — в показе поимки не качаются (World/CaptureFx);
+-- Teeth — шестерня: градусов между зубьями, дело гаснет до ближайшего зуба (Shared/BossClips); DoubleSided — части, у которых видна изнанка (Services/BossService); Room — сколько места занимает на крыше музея, Crown — рост
 -- по макушке в стойке: рюкзак выше головы (Config/RoofBossRules). Зависит только от Config/Boss2Brute2Clips.
 
 return {
@@ -167,6 +167,7 @@ return {
 	AttackDefault = "hook",
 	HeadParts = { "Neck", "Head", "Jaw", "BrowL", "BrowR", "Lids" },
 	Spin = { GearSack = { Axis = Vector3.new(0.2, 0, 0.9798), Speed = 24 } },
+	Teeth = { GearArm = 40 },
 	Still = { "BrowL", "BrowR", "Lids", "PadL", "PadR", "Sack", "SkirtF", "SkirtB", "Fingers", "GearArm", "GearSack", "Hook" },
 	DoubleSided = { Pelvis = true, SkirtB = true, ArmLowerR = true },
 	Room = { Min = Vector3.new(-8.5872, 0, -13.1517), Max = Vector3.new(8.3642, 22.5544, 11.8675) },
